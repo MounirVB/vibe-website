@@ -329,6 +329,29 @@ function provinciesMetPagina() {
   return provincies.map((p) => ({ p, route: routeProvincie(p.slug) })).filter((x) => motor.isIndex(x.route));
 }
 
+/* ------------------------------------------------------------- claimbasis
+   Een uitspraak over GEREALISEERD WERK wordt altijd uit projBron afgeleid,
+   nooit uit de paginadekking. gemeentenMetPagina() beantwoordt een andere
+   vraag — welke gemeenten een eigen pagina hebben — en die twee zijn door
+   elkaar gehaald: /regios claimde 'gerealiseerde projecten in 12 provincies
+   en 337 gemeenten' terwijl het 16 projecten in 11 gemeenten in 4 provincies
+   zijn, en vier provinciepagina's noemden samen 162 gemeenten waar niets is
+   opgeleverd. De paginadekking mag nooit de drager van een projectclaim zijn,
+   ook niet wanneer de twee verzamelingen vandaag toevallig samenvallen.
+   Poort 17 in audit.mjs toetst dit nu per pagina. */
+function gemeentenMetProject(p) {
+  return gemeenten
+    .filter((g) => g.provinciecode === p.provinciecode)
+    .filter((g) => (projBron.per_gemeente[g.gemeentecode] || []).length > 0)
+    .map((g) => ({ g, route: routeGemeente(g.provincie_slug, g.slug) }));
+}
+
+function projectenVanProvincie(p) {
+  return gemeentenMetProject(p).flatMap((x) =>
+    (projBron.per_gemeente[x.g.gemeentecode] || []).map((pr) => ({ ...pr, gemeente: x.g.naam }))
+  );
+}
+
 /** De verwante-blokken, altijd gefilterd op INDEX. */
 function verwantBlok(route, groepen) {
   const schoon = groepen
@@ -346,20 +369,30 @@ function bouwRegioWortel() {
 
   const rijen = lijst
     .map(({ p, route: pr }) => {
-      const gem = gemeentenMetPagina(p);
-      const projecten = gem.reduce((a, x) => a + (projBron.per_gemeente[x.g.gemeentecode] || []).length, 0);
+      /* De opsomming hoort bij de telling ervoor: gemeenten MET een project,
+         niet gemeenten met een pagina. Een provincie zonder opgeleverd werk
+         krijgt een eigen, ontkennende formulering in plaats van een nul met
+         een gemeentelijst erachter. */
+      const metProject = gemeentenMetProject(p);
+      const projecten = projectenVanProvincie(p).length;
+      const paginas = gemeentenMetPagina(p).length;
       return {
         kop: p.naam,
-        tekst: `${getal(projecten)} gerealiseerd${projecten === 1 ? ' project' : 'e projecten'} in ${getal(gem.length)} gemeente${gem.length === 1 ? '' : 'n'}: ${gem
-          .map((x) => esc(x.g.naam))
-          .join(', ')}.`,
+        tekst: projecten
+          ? `${getal(projecten)} gerealiseerd${projecten === 1 ? ' project' : 'e projecten'} in ${getal(metProject.length)} gemeente${metProject.length === 1 ? '' : 'n'}: ${metProject
+              .map((x) => esc(x.g.naam))
+              .join(', ')}.`
+          : `Nog geen opgeleverd project. ${getal(paginas)} gemeente${paginas === 1 ? '' : 'n'} met een gebiedspagina over de zakelijke energiecontext.`,
         route: pr,
         label: `Bekijk ${p.naam}`,
       };
     });
   motor.tel(route, lijst.map((x) => ({ route: x.route, naam: x.p.naam })));
 
-  const totaalGem = lijst.reduce((a, x) => a + gemeentenMetPagina(x.p).length, 0);
+  /* Landelijke claimbasis — uitsluitend uit projBron. */
+  const provMetProject = lijst.filter((x) => projectenVanProvincie(x.p).length > 0);
+  const gemMetProject = lijst.flatMap((x) => gemeentenMetProject(x.p));
+  const projTotaal = lijst.reduce((a, x) => a + projectenVanProvincie(x.p).length, 0);
 
   const inhoud = ritme([
     opening({
@@ -368,9 +401,10 @@ function bouwRegioWortel() {
       naLead: regioHero(null, route),
       h1: 'Waar Vibe Energy heeft gebouwd',
       lead:
-        'Vibe Energy werkt door heel Nederland. Deze regiopagina&rsquo;s gaan alleen over gebieden waar er ' +
-        'daadwerkelijk iets is opgeleverd. Staat uw gemeente er niet bij, dan betekent dat niet dat we er niet ' +
-        'komen &mdash; alleen dat we er nog geen project hebben dat we kunnen laten zien.',
+        'Vibe Energy werkt door heel Nederland. Deze regiopagina&rsquo;s beschrijven de zakelijke energiecontext ' +
+        'per gebied &mdash; netbeheerder, bedrijvigheid, bedrijventerreinen &mdash; en laten zien w&aacute;&aacute;r ' +
+        'er al iets is opgeleverd. Staat er bij uw gemeente geen project, dan betekent dat niet dat we er niet komen: ' +
+        'alleen dat we er nog geen werk hebben dat we kunnen laten zien.',
       acties: [
         `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href('contact')}">Plan een adviesgesprek${ic('pijl')}</a>`,
         `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${href('projecten')}">Alle projecten</a>`,
@@ -379,12 +413,16 @@ function bouwRegioWortel() {
     directAntwoord({
       vraag: 'In welke regio&rsquo;s is Vibe Energy actief?',
       antwoord:
-        `Vibe Energy is gevestigd in Arnhem en levert landelijk. Er zijn op dit moment gerealiseerde projecten in ` +
-        `${getal(lijst.length)} provincie${lijst.length === 1 ? '' : 's'} en ${getal(totaalGem)} gemeenten: ` +
-        lijst.map((x) => esc(x.p.naam)).join(', ') +
-        `. Voor die gebieden staat hieronder wat er is gebouwd en wat de zakelijke energiecontext er is.`,
+        `Vibe Energy is gevestigd in Arnhem en levert landelijk. Er zijn ` +
+        `${getal(projTotaal)} opgeleverd${projTotaal === 1 ? ' project' : 'e projecten'} in ` +
+        `${getal(gemMetProject.length)} gemeente${gemMetProject.length === 1 ? '' : 'n'}, verdeeld over ` +
+        `${getal(provMetProject.length)} provincie${provMetProject.length === 1 ? '' : 's'}: ` +
+        gemMetProject.map((x) => esc(x.g.naam)).join(', ') +
+        `. Daarnaast staan er gebiedspagina&rsquo;s voor ${getal(lijst.length)} provincie${lijst.length === 1 ? '' : 's'} ` +
+        `met de zakelijke energiecontext, ook waar nog geen project is opgeleverd.`,
       voorbehoud:
-        'Deze lijst is beperkt tot gebieden met een gepubliceerd, opgeleverd project. Het is geen uitspraak over ' +
+        'Het aantal opgeleverde projecten en het aantal gebiedspagina&rsquo;s zijn twee verschillende dingen. ' +
+        'Een gebiedspagina zegt niets over gerealiseerd werk in dat gebied, en deze lijst is geen uitspraak over ' +
         'waar Vibe Energy wel of niet kan leveren.',
     }),
     kaarten({
@@ -460,7 +498,11 @@ function bouwProvincie(p) {
   const gem = gemeentenMetPagina(p);
   const alleGem = gemeenten.filter((g) => g.provinciecode === p.provinciecode);
   const fams = familiesVanProvincie(p);
-  const projectLijst = gem.flatMap((x) => (projBron.per_gemeente[x.g.gemeentecode] || []).map((pr) => ({ ...pr, gemeente: x.g.naam })));
+  /* projectLijst komt uit de projectbron, niet uit de paginadekking — zie de
+     toelichting bij gemeentenMetProject(). projectGemeenten is de opsomming
+     die bij de projecttelling hoort. */
+  const projectLijst = projectenVanProvincie(p);
+  const projectGemeenten = gemeentenMetProject(p).map((x) => x.g.naam);
   /* Release 3.1: een provinciehub kan nu ook bestaan zonder eigen project
      (zie de toelichting bij de provinciehubs in bouw-routes.mjs). Dan mag de
      pagina geen gerealiseerd werk suggereren. */
@@ -532,11 +574,13 @@ function bouwProvincie(p) {
           vraag: `Wat heeft Vibe Energy in ${esc(p.naam)} gerealiseerd?`,
           antwoord:
             `In ${esc(p.naam)} heeft Vibe Energy ${getal(projectLijst.length)} ${projectLijst.length === 1 ? 'project' : 'projecten'} opgeleverd, ` +
-            `in ${getal(gem.length)} gemeente${gem.length === 1 ? '' : 'n'}: ${gem.map((x) => esc(x.g.naam)).join(', ')}. ` +
+            `in ${getal(projectGemeenten.length)} gemeente${projectGemeenten.length === 1 ? '' : 'n'}: ${projectGemeenten.map(esc).join(', ')}. ` +
+            `De provincie telt ${getal(gem.length)} gemeente${gem.length === 1 ? '' : 'n'} met een eigen gebiedspagina. ` +
             (nbLijst.length === 1
               ? `De netbeheerder voor elektriciteit in deze provincie is ${esc(nbLijst[0][0])}.`
-              : `De provincie wordt bediend door ${nbLijst.length} netbeheerders: ${nbLijst.map(([n, c]) => `${esc(n)} (${c} gemeenten)`).join(', ')}.`),
+              : `De provincie wordt bediend door ${nbLijst.length} netbeheerders: ${nbLijst.map(([n, c]) => `${esc(n)} (${c} ${c === 1 ? 'gemeente' : 'gemeenten'})`).join(', ')}.`),
           voorbehoud:
+            'Het aantal opgeleverde projecten en het aantal gebiedspagina’s zijn twee verschillende dingen. ' +
             'De netbeheerderverdeling is bepaald per gemeente en per gemeente afgerond; een gemeente kan door meer dan ' +
             'één netbeheerder worden bediend.',
           bronnen: [BRON.netbeheer, BRON.geo],
@@ -547,7 +591,7 @@ function bouwProvincie(p) {
             (nbLijst.length === 1
               ? `In ${esc(p.naam)} is dat ${esc(nbLijst[0][0])} voor de hele provincie. `
               : `Dat verschilt per gemeente. ${esc(p.naam)} wordt bediend door ${nbLijst.length} netbeheerders: ` +
-                `${nbLijst.map(([n, c]) => `${esc(n)} (${c} gemeenten)`).join(', ')}. `) +
+                `${nbLijst.map(([n, c]) => `${esc(n)} (${c} ${c === 1 ? 'gemeente' : 'gemeenten'})`).join(', ')}. `) +
             `De provincie telt ${getal(alleGem.length)} gemeenten met samen ${getal(vestTotaal)} ingeschreven ` +
             `vestigingen en ${getal(terreinTotaal)} bedrijventerreinen.`,
           voorbehoud:
