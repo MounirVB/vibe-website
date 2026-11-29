@@ -11,18 +11,23 @@
   "kruimel_label": "Energieadvies",
   "gewijzigd": "2026-10-10",
   "dienst_naam": "Energieadvies en energiescan voor bedrijven",
-
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een energiescan aan" },
-    { "soort": "ghost", "anker": "#wat-we-meten", "label": "Wat er gemeten wordt" }
+    {
+      "soort": "primair",
+      "route": "contact",
+      "label": "Vraag een energiescan aan"
+    },
+    {
+      "soort": "ghost",
+      "anker": "#wat-we-meten",
+      "label": "Wat er gemeten wordt"
+    }
   ],
-
   "direct_antwoord": {
     "vraag": "Wat levert een energiescan voor een bedrijf op?",
     "antwoord": "Een energiescan voor een bedrijfslocatie legt vier gegevens naast elkaar: het kwartiersprofiel van de aansluiting, de fysieke aansluitcapaciteit in kVA of ampère per fase, het gecontracteerde transportvermogen in kW, en de plannen die extra vermogen vragen, zoals laden, koeling of een productielijn. Daaruit volgt welke ingrepen de piek verlagen, in welke orde ze zinvol zijn en wat elk van hen aan het profiel verandert. Een jaarverbruik in kWh is daarvoor niet genoeg: dat getal middelt juist de pieken weg die bepalen of de aansluiting het houdt.",
     "voorbehoud": "Een scan is geen ontwerp en geen keuring. Hij geeft de richting en de grens, niet de definitieve componentmaat of merkkeuze. En zonder meetdata van de locatie zelf is elke uitkomst een aanname, hoe gedetailleerd hij ook is opgeschreven."
   },
-
   "secties": [
     {
       "soort": "tekst",
@@ -39,13 +44,34 @@
       "soort": "specs",
       "kop": "Wat een scan van uw locatie nodig heeft",
       "rijen": [
-        ["Kwartiersprofiel", "Afname en teruglevering per kwartier over een volledig jaar, zodat seizoen, werkweek en vakantieperiode erin zitten. Bij een grootverbruikaansluiting zijn die waarden doorgaans op te vragen bij uw netbeheerder of meetbedrijf."],
-        ["Fysieke aansluitcapaciteit", "Wat de kabel en de aansluitkast technisch dragen, uit de aansluitovereenkomst: kVA of ampère per fase, bijvoorbeeld 3 × 80 A. Dit is de harde bovengrens."],
-        ["Gecontracteerd transportvermogen", "Het vermogen in kW dat u met de netbeheerder bent overeengekomen te mogen afnemen, uit de transportovereenkomst. Dit is het getal waarvoor u betaalt en waarop een congestiebeperking aangrijpt. Het is niet hetzelfde als de aansluitwaarde."],
-        ["Dak en draagvermogen", "Dakvlak, oriëntatie, opbouw en restdraagvermogen, doorvoeren en obstakels, en de leeftijd van de dakbedekking. Een dak dat binnen enkele jaren vervangen moet worden, verandert de orde van de ingrepen."],
-        ["Laadbehoefte", "Niet het aantal laadpunten, maar het aantal voertuigen, de energie per voertuig per dag en de tijd dat ze stilstaan. Daaruit volgt de gelijktijdigheid, en die bepaalt het vermogen."],
-        ["Ruimte en infrastructuur", "Opstelplek voor een batterijkast en de afstand tot de hoofdverdeler, aanvoerroute voor plaatsing, vrije velden en meetpunten in de verdeler, en wat er al aan sturing en meting ligt."],
-        ["Plannen voor de komende jaren", "Uitbreiding, een extra lijn, extra koeling, een warmtepomp in plaats van een gasketel. Elektrificatie verhoogt de piek; dat hoort in de dimensionering en niet in een herontwerp een jaar later."]
+        [
+          "Kwartiersprofiel",
+          "Afname en teruglevering per kwartier over een volledig jaar, zodat seizoen, werkweek en vakantieperiode erin zitten. Bij een grootverbruikaansluiting zijn die waarden doorgaans op te vragen bij uw netbeheerder of meetbedrijf."
+        ],
+        [
+          "Fysieke aansluitcapaciteit",
+          "Wat de kabel en de aansluitkast technisch dragen, uit de aansluitovereenkomst: kVA of ampère per fase, bijvoorbeeld 3 × 80 A. Dit is de harde bovengrens."
+        ],
+        [
+          "Gecontracteerd transportvermogen",
+          "Het vermogen in kW dat u met de netbeheerder bent overeengekomen te mogen afnemen, uit de transportovereenkomst. Dit is het getal waarvoor u betaalt en waarop een congestiebeperking aangrijpt. Het is niet hetzelfde als de aansluitwaarde."
+        ],
+        [
+          "Dak en draagvermogen",
+          "Dakvlak, oriëntatie, opbouw en restdraagvermogen, doorvoeren en obstakels, en de leeftijd van de dakbedekking. Een dak dat binnen enkele jaren vervangen moet worden, verandert de orde van de ingrepen."
+        ],
+        [
+          "Laadbehoefte",
+          "Niet het aantal laadpunten, maar het aantal voertuigen, de energie per voertuig per dag en de tijd dat ze stilstaan. Daaruit volgt de gelijktijdigheid, en die bepaalt het vermogen."
+        ],
+        [
+          "Ruimte en infrastructuur",
+          "Opstelplek voor een batterijkast en de afstand tot de hoofdverdeler, aanvoerroute voor plaatsing, vrije velden en meetpunten in de verdeler, en wat er al aan sturing en meting ligt."
+        ],
+        [
+          "Plannen voor de komende jaren",
+          "Uitbreiding, een extra lijn, extra koeling, een warmtepomp in plaats van een gasketel. Elektrificatie verhoogt de piek; dat hoort in de dimensionering en niet in een herontwerp een jaar later."
+        ]
       ],
       "noot": "Ontbreekt het kwartiersprofiel, dan is er nog geen scan mogelijk, alleen een inschatting. Dat zeggen wij dan ook zo."
     },
@@ -85,7 +111,11 @@
         "<p><a class=\"ve-link\" href=\"https://capaciteitskaart.netbeheernederland.nl/\" rel=\"nofollow noopener\" target=\"_blank\">Capaciteitskaart elektriciteitsnet — zoek op uw postcode</a></p>"
       ],
       "bronnen": [
-        { "naam": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland", "url": "https://capaciteitskaart.netbeheernederland.nl/", "datum": "2026-10-10" }
+        {
+          "naam": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+          "url": "https://capaciteitskaart.netbeheernederland.nl/",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
@@ -93,12 +123,30 @@
       "kop": "Welke wilt u wanneer",
       "variant": "ve-sec--sunken ve-sec--line-y",
       "rijen": [
-        ["U heeft een hoge rekening en geen beeld waarom", "Energiescan. Begin bij het profiel; de oorzaak zit vaak in een paar kwartieren per maand."],
-        ["Een uitbreiding of nieuwbouw krijgt geen vermogen", "Netcongestieanalyse. De vraag is of dat plan binnen de bestaande grens past, niet welk systeem het mooiste is."],
-        ["De netbeheerder heeft de aanvraag afgewezen of op een wachtlijst gezet", "Netcongestieanalyse, met de capaciteitssituatie van uw voedingsgebied erbij."],
-        ["U wilt laadpunten plaatsen en twijfelt of de aansluiting dat draagt", "Netcongestieanalyse of een gerichte laadscan: hier bepaalt de gelijktijdigheid alles."],
-        ["Het ontwerp ligt er en de directie vraagt om een terugverdientijd", "Businesscase-aanvraag, met uw eigen contract en tarieven als ingang."],
-        ["U heeft alleen een jaarfactuur en geen kwartierdata", "Eerst data. Een scan zonder meetwaarden geeft een getal met een onzekerheid die groter is dan het verschil tussen de varianten."]
+        [
+          "U heeft een hoge rekening en geen beeld waarom",
+          "Energiescan. Begin bij het profiel; de oorzaak zit vaak in een paar kwartieren per maand."
+        ],
+        [
+          "Een uitbreiding of nieuwbouw krijgt geen vermogen",
+          "Netcongestieanalyse. De vraag is of dat plan binnen de bestaande grens past, niet welk systeem het mooiste is."
+        ],
+        [
+          "De netbeheerder heeft de aanvraag afgewezen of op een wachtlijst gezet",
+          "Netcongestieanalyse, met de capaciteitssituatie van uw voedingsgebied erbij."
+        ],
+        [
+          "U wilt laadpunten plaatsen en twijfelt of de aansluiting dat draagt",
+          "Netcongestieanalyse of een gerichte laadscan: hier bepaalt de gelijktijdigheid alles."
+        ],
+        [
+          "Het ontwerp ligt er en de directie vraagt om een terugverdientijd",
+          "Businesscase-aanvraag, met uw eigen contract en tarieven als ingang."
+        ],
+        [
+          "U heeft alleen een jaarfactuur en geen kwartierdata",
+          "Eerst data. Een scan zonder meetwaarden geeft een getal met een onzekerheid die groter is dan het verschil tussen de varianten."
+        ]
       ],
       "noot": "De drie sluiten elkaar niet uit. Een scan eindigt regelmatig in een netcongestieanalyse voor één concreet plan, en die weer in een businesscase voor één variant."
     },
@@ -129,16 +177,45 @@
       "kop": "De vraag achter de aanvraag",
       "lead": "De aanleidingen waarmee een scanaanvraag binnenkomt. Herkent u uw situatie, dan kunt u die direct meenemen in de aanvraag.",
       "kaarten": [
-        { "kop": "Een uitbreiding die niet past", "tekst": "Een extra lijn, een hal of een koelhuis vraagt vermogen dat er op papier niet is.", "route": "toepassingen/netcongestie-bij-uitbreiding", "label": "Netcongestie bij uitbreiding" },
-        { "kop": "Pieken die de rekening bepalen", "tekst": "Eén hoog kwartier kan uw transportkosten voor langere tijd vastzetten; een scan wijst aan wanneer dat kwartier viel en wat er toen aanstond.", "route": "toepassingen/pieken-in-verbruik", "label": "Pieken in verbruik" },
-        { "kop": "Laden binnen wat er ligt", "tekst": "De bedrijfswagens moeten elektrisch, maar niet alle laadpunten kunnen gelijktijdig vol trekken.", "route": "toepassingen/laden-met-beperkte-aansluiting", "label": "Laden met een beperkte aansluiting" },
-        { "kop": "De bestaande aansluiting beter gebruiken", "tekst": "Geen uitbreidingsplan, wel het vermoeden dat er ruimte onbenut blijft binnen de huidige grens.", "route": "toepassingen/bestaande-aansluiting-optimaliseren", "label": "Bestaande aansluiting optimaliseren" },
-        { "kop": "Meerdere locaties tegelijk", "tekst": "Een portefeuille waarvan u wilt weten welke locatie als eerste iets oplevert.", "route": "toepassingen/meerdere-locaties", "label": "Meerdere locaties" },
-        { "kop": "Processen aansturen", "tekst": "Verbruikers die niet op hetzelfde moment hoeven te draaien, maar dat nu wel doen.", "route": "toepassingen/processen-sturen-met-ems", "label": "Processen sturen met een EMS" }
+        {
+          "kop": "Een uitbreiding die niet past",
+          "tekst": "Een extra lijn, een hal of een koelhuis vraagt vermogen dat er op papier niet is.",
+          "route": "toepassingen/netcongestie-bij-uitbreiding",
+          "label": "Netcongestie bij uitbreiding"
+        },
+        {
+          "kop": "Pieken die de rekening bepalen",
+          "tekst": "Eén hoog kwartier kan uw transportkosten voor langere tijd vastzetten; een scan wijst aan wanneer dat kwartier viel en wat er toen aanstond.",
+          "route": "toepassingen/pieken-in-verbruik",
+          "label": "Pieken in verbruik"
+        },
+        {
+          "kop": "Laden binnen wat er ligt",
+          "tekst": "De bedrijfswagens moeten elektrisch, maar niet alle laadpunten kunnen gelijktijdig vol trekken.",
+          "route": "toepassingen/laden-met-beperkte-aansluiting",
+          "label": "Laden met een beperkte aansluiting"
+        },
+        {
+          "kop": "De bestaande aansluiting beter gebruiken",
+          "tekst": "Geen uitbreidingsplan, wel het vermoeden dat er ruimte onbenut blijft binnen de huidige grens.",
+          "route": "toepassingen/bestaande-aansluiting-optimaliseren",
+          "label": "Bestaande aansluiting optimaliseren"
+        },
+        {
+          "kop": "Meerdere locaties tegelijk",
+          "tekst": "Een portefeuille waarvan u wilt weten welke locatie als eerste iets oplevert.",
+          "route": "toepassingen/meerdere-locaties",
+          "label": "Meerdere locaties"
+        },
+        {
+          "kop": "Processen aansturen",
+          "tekst": "Verbruikers die niet op hetzelfde moment hoeven te draaien, maar dat nu wel doen.",
+          "route": "toepassingen/processen-sturen-met-ems",
+          "label": "Processen sturen met een EMS"
+        }
       ]
     }
   ],
-
   "faq_kop": "Vragen over energieadvies",
   "faq": [
     {
@@ -166,55 +243,112 @@
       "antwoord": "Alleen de aanpak, niet de uitkomst. Elke aansluiting heeft een eigen profiel, een eigen aansluitwaarde en een eigen voedingsgebied. Bij een portefeuille is de eerste vraag dus niet wat er moet gebeuren, maar welke locatie het grootste verschil oplevert per bestede euro."
     }
   ],
-
   "verwant": [
     {
       "kop": "De begrippen uit een scan",
       "items": [
-        { "route": "kennis/kw-versus-kwh", "naam": "kW versus kWh" },
-        { "route": "kennis/transportvermogen-versus-aansluitwaarde", "naam": "Transportvermogen en aansluitwaarde" },
-        { "route": "kennis/peak-shaving", "naam": "Peak shaving" },
-        { "route": "kennis/batterij-dimensioneren", "naam": "Een batterij dimensioneren" },
-        { "route": "kennis/businesscase-batterij", "naam": "Businesscase batterij" },
-        { "route": "kennis/energieprestatie-meten", "naam": "Energieprestatie meten" }
+        {
+          "route": "kennis/kw-versus-kwh",
+          "naam": "kW versus kWh"
+        },
+        {
+          "route": "kennis/transportvermogen-versus-aansluitwaarde",
+          "naam": "Transportvermogen en aansluitwaarde"
+        },
+        {
+          "route": "kennis/peak-shaving",
+          "naam": "Peak shaving"
+        },
+        {
+          "route": "kennis/batterij-dimensioneren",
+          "naam": "Een batterij dimensioneren"
+        },
+        {
+          "route": "kennis/businesscase-batterij",
+          "naam": "Businesscase batterij"
+        },
+        {
+          "route": "kennis/energieprestatie-meten",
+          "naam": "Energieprestatie meten"
+        }
       ]
     },
     {
       "kop": "Als het plan al vastloopt",
       "items": [
-        { "route": "netcongestie", "naam": "Netcongestie" },
-        { "route": "kennis/netaansluiting-aanvragen", "naam": "Netaansluiting aanvragen" },
-        { "route": "kennis/load-balancing", "naam": "Load balancing" },
-        { "route": "kennis/terugleverbeperking", "naam": "Terugleverbeperking" }
+        {
+          "route": "netcongestie",
+          "naam": "Netcongestie"
+        },
+        {
+          "route": "kennis/netaansluiting-aanvragen",
+          "naam": "Netaansluiting aanvragen"
+        },
+        {
+          "route": "kennis/load-balancing",
+          "naam": "Load balancing"
+        },
+        {
+          "route": "kennis/terugleverbeperking",
+          "naam": "Terugleverbeperking"
+        }
       ]
     },
     {
       "kop": "De systemen",
       "items": [
-        { "route": "systeem-energieopslag", "naam": "Energieopslag" },
-        { "route": "systeem-zonnepanelen", "naam": "Zonne-energie" },
-        { "route": "systeem-laadpalen", "naam": "Laadinfrastructuur" },
-        { "route": "vibe-control", "naam": "VIBE.CONTROL" }
+        {
+          "route": "systeem-energieopslag",
+          "naam": "Energieopslag"
+        },
+        {
+          "route": "systeem-zonnepanelen",
+          "naam": "Zonne-energie"
+        },
+        {
+          "route": "systeem-laadpalen",
+          "naam": "Laadinfrastructuur"
+        },
+        {
+          "route": "vibe-control",
+          "naam": "VIBE.CONTROL"
+        }
       ]
     },
     {
       "kop": "Verder kijken",
       "items": [
-        { "route": "verduurzaming-bedrijfspanden", "naam": "Verduurzaming bedrijfspanden" },
-        { "route": "sectoren", "naam": "Sectoren" },
-        { "route": "subsidies", "naam": "Subsidies en regelingen" },
-        { "route": "projecten", "naam": "Projecten" }
+        {
+          "route": "verduurzaming-bedrijfspanden",
+          "naam": "Verduurzaming bedrijfspanden"
+        },
+        {
+          "route": "sectoren",
+          "naam": "Sectoren"
+        },
+        {
+          "route": "subsidies",
+          "naam": "Subsidies en regelingen"
+        },
+        {
+          "route": "projecten",
+          "naam": "Projecten"
+        }
       ]
     }
   ],
-
   "conversie": {
     "kop": "Stuur het profiel, dan rekenen wij",
     "tekst": "Met het kwartiersprofiel van uw aansluiting, de aansluitwaarde en het gecontracteerde transportvermogen kunnen wij aan het werk. U krijgt terug welke ingrepen op uw locatie effect hebben, in welke orde, en waar de grens ligt. Is er geen businesscase, of is verzwaren de enige route, dan is dat de uitkomst die u van ons hoort.",
-    "primair": { "route": "contact", "label": "Vraag een energiescan aan" },
-    "secundair": { "route": "kennis", "label": "Lees eerst de kennisbank" }
+    "primair": {
+      "route": "contact",
+      "label": "Vraag een energiescan aan"
+    },
+    "secundair": {
+      "route": "kennis",
+      "label": "Lees eerst de kennisbank"
+    }
   },
-
   "claims": [
     {
       "tekst": "Netbeheerders publiceren de beschikbare capaciteit per voedingsgebied; een voedingsgebied is een verzameling postcodes rond één onderstation en volgt geen gemeentegrens.",
@@ -228,5 +362,10 @@
       "bron_url": "https://capaciteitskaart.netbeheernederland.nl/info/faq/",
       "bron_datum": "2026-10-10"
     }
-  ]
+  ],
+  "aanvraagformulier": {
+    "kop": "Vraag een energieadvies aan",
+    "belofte": "Laat weten waar het om gaat. Wij kijken naar uw locatie, uw netbeheerder en uw situatie, en komen bij u terug met wat er mogelijk is — en waar de grens ligt.",
+    "termijn": "binnen twee werkdagen"
+  }
 }

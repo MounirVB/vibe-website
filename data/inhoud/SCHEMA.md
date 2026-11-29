@@ -24,6 +24,7 @@ zodat er nooit twee mensen of processen in dezelfde pagina zitten.
 | `faq` | nee | `[{vraag, antwoord}]`, alleen als de vragen ook zichtbaar op de pagina staan |
 | `verwant` | ja | `[{kop, items:[{route, naam}]}]` |
 | `conversie` | ja | `{kop, tekst, primair:{route,label}, secundair?}` |
+| `aanvraagformulier` | nee | `true` of `{kop, belofte, termijn}`. **Vervangt** `conversie` in de uitvoer — zie hieronder |
 | `claims` | ja als er een cijfer in de tekst staat | `[{tekst, bron, bron_url, bron_datum}]` |
 | `gewijzigd` | ja | ISO-datum van de laatste inhoudelijke wijziging |
 
@@ -32,6 +33,33 @@ zodat er nooit twee mensen of processen in dezelfde pagina zitten.
 Eén alinea die **los van de pagina te citeren is**. Een antwoordmachine moet hem kunnen overnemen
 zonder de rest gelezen te hebben. Dus: geen "zoals hierboven beschreven", geen "wij", wel het
 onderwerp voluit. 300–700 tekens. `voorbehoud` benoemt wat dit antwoord **niet** zegt.
+
+### `aanvraagformulier` — alleen op een pagina die zelf de bestemming is
+
+Een pagina waar conversieknoppen van elders naartoe wijzen, moet zelf
+converteren. Zet dan `aanvraagformulier` en laat `conversie` staan als
+terugval; de generator kiest het formulier en negeert de knop.
+
+Waarom het de knop **vervangt** en niet aanvult: twee call-to-actions onder
+elkaar met dezelfde bedoeling is geen keuze maar ruis, en een knop die naar de
+eigen pagina wijst is een doodlopend pad. Gemeten op 2026-11-29 stond dat er
+precies zo: `/energieadvies` bezat de scan- en analyse-intentie, had geen
+enkel `<form>`, en wees met het label *"Vraag een energiescan aan"* dóór naar
+`/contact` — een generiek contactformulier. Op de 349 regiopagina's stonden
+698 knoppen met datzelfde label voor een product dat niet bestond.
+
+Drie regels bij dit veld:
+
+- **De eerste drempel blijft laag.** Twee verplichte velden, naam en e-mail.
+  Kwartierdata, aansluitwaarde, gecontracteerd transportvermogen en
+  jaarverbruik horen tot de commerciële verdieping en mogen hier niet worden
+  gevraagd. De oude tekst vroeg alle drie vóór de eerste klik.
+- **De belofte noemt een termijn en geen rapport.** Zolang de Report Engine er
+  niet is, is dit een handmatig opgevolgde aanvraag. Poort 13 faalt wanneer een
+  propositie een rapport belooft terwijl `automatisch` op false staat.
+- **De bestemming moet in `scripts/seo/lib/conversiepropositie.mjs` staan.**
+  Poort 13 leest die tabel en eist van elke bestemming een `<form>` én het
+  lead-endpoint. Een bestemming toevoegen zonder werkende conversie faalt.
 
 ### Sectiesoorten
 

@@ -13,7 +13,7 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { url, href } from './lib/paden.mjs';
-import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic,
+import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, aanvraagformulier, esc, bronregel, ic,
          mediaBlok, projectband, statement, beeldband, canvasband,
          railsectie, kaartrij12, specblok, feitenstrook, artikelrij, uitspraakband, noot, artikelkop } from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor, projectFiltersVoor } from './lib/beeld.mjs';
@@ -547,14 +547,21 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
           })
         : '',
       verwant(verwantGroepen),
-      j.conversie
-        ? conversie({
-            kop: j.conversie.kop,
-            tekst: j.conversie.tekst,
-            primair: j.conversie.primair && motor.isIndex(j.conversie.primair.route) ? j.conversie.primair : { route: 'contact', label: 'Plan een adviesgesprek' },
-            secundair: j.conversie.secundair && motor.isIndex(j.conversie.secundair.route) ? j.conversie.secundair : null,
-          })
-        : '',
+      /* Een pagina die zelf de conversiebestemming IS, krijgt het formulier in
+         plaats van een knop naar elders. Twee call-to-actions onder elkaar met
+         dezelfde bedoeling is geen keuze maar ruis, en een knop die naar de
+         eigen pagina wijst is een doodlopend pad. Zie `aanvraagformulier` in
+         data/inhoud/SCHEMA.md. */
+      j.aanvraagformulier
+        ? aanvraagformulier(typeof j.aanvraagformulier === 'object' ? j.aanvraagformulier : {})
+        : j.conversie
+          ? conversie({
+              kop: j.conversie.kop,
+              tekst: j.conversie.tekst,
+              primair: j.conversie.primair && motor.isIndex(j.conversie.primair.route) ? j.conversie.primair : { route: 'contact', label: 'Plan een adviesgesprek' },
+              secundair: j.conversie.secundair && motor.isIndex(j.conversie.secundair.route) ? j.conversie.secundair : null,
+            })
+          : '',
     ].filter(Boolean);
 
     const extra = [];

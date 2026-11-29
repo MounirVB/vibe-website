@@ -13,6 +13,7 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HOST, href, url, bestand, routeGemeente, routeGemeenteFamilie, routeProvincie, routeProvincieFamilie, REGIO_WORTEL } from './lib/paden.mjs';
+import { conversieVoor, PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband} from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor } from './lib/beeld.mjs';
 
@@ -556,7 +557,7 @@ function bouwProvincie(p) {
           `bedrijventerreinen. Bij welke netbeheerders u hier terechtkomt en waar de zakelijke energievraag in ` +
           `${esc(p.naam)} zit &mdash; met de bron bij elk cijfer.`,
       acties: [
-        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href('contact')}">Vraag een energiescan aan${ic('pijl')}</a>`,
+        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(PROPOSITIES.gebied.bestemming)}?van=${encodeURIComponent(route)}&amp;p=${PROPOSITIES.gebied.propositie}">${PROPOSITIES.gebied.label}${ic('pijl')}</a>`,
         heeftWerk
           ? `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#bewijs">Bekijk het gerealiseerde werk</a>`
           : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#gemeenten">Kies uw gemeente</a>`,
@@ -666,14 +667,13 @@ ${gemLijst}
         { route: REGIO_WORTEL, naam: naamVan(REGIO_WORTEL) },
       ] },
     ]),
-    conversie({
-      kop: `Een locatie in ${esc(p.naam)} die niet verder kan?`,
-      tekst:
-        'Stuur ons het kwartiersprofiel of de aansluitgegevens. Wij rekenen door wat er binnen de bestaande ' +
-        'aansluiting mogelijk is, en wat niet.',
-      primair: { route: 'contact', label: 'Vraag een energiescan aan' },
-      secundair: { route: 'projecten', label: 'Bekijk alle projecten' },
-    }),
+    conversie(
+      conversieVoor('gebied', {
+        kop: `Een locatie in ${esc(p.naam)} die niet verder kan?`,
+        route,
+        secundair: { route: 'projecten', label: 'Bekijk alle projecten' },
+      })
+    ),
   ], beeldbreuk(route, 'regio'));
 
   const paginaUrl = url(route);
@@ -911,7 +911,7 @@ function bouwGemeente(g) {
             : ' en een gemengd bedrijvenprofiel') +
           `. Wat dat betekent voor een aansluiting die knelt &mdash; met de bron bij elk cijfer.`,
       acties: [
-        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href('contact')}">Vraag een energiescan aan${ic('pijl')}</a>`,
+        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(PROPOSITIES.gebied.bestemming)}?van=${encodeURIComponent(route)}&amp;p=${PROPOSITIES.gebied.propositie}">${PROPOSITIES.gebied.label}${ic('pijl')}</a>`,
         heeftWerk
           ? `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#bewijs">Bekijk het werk hier</a>`
           : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#profiel">Bekijk de cijfers</a>`,
@@ -1085,14 +1085,13 @@ function bouwGemeente(g) {
         { route: 'projecten', naam: naamVan('projecten') },
       ] },
     ]),
-    conversie({
-      kop: `Een pand in ${esc(g.naam)} dat niet verder kan?`,
-      tekst:
-        'Wij beginnen met de aansluitgegevens en het kwartiersprofiel. Daarna weet u wat er binnen de bestaande ' +
-        'aansluiting mogelijk is &mdash; en of verzwaren echt nodig is.',
-      primair: { route: 'contact', label: 'Vraag een energiescan aan' },
-      secundair: { route: 'projecten', label: 'Bekijk alle projecten' },
-    }),
+    conversie(
+      conversieVoor('pand', {
+        kop: `Een pand in ${esc(g.naam)} dat niet verder kan?`,
+        route,
+        secundair: { route: 'projecten', label: 'Bekijk alle projecten' },
+      })
+    ),
   ], beeldbreuk(route, 'regio'));
 
   const paginaUrl = url(route);

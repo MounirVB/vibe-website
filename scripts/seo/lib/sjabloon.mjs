@@ -954,6 +954,14 @@ ${kolommen}
 }
 
 /** Afsluitende conversie. Gebruikt de bestaande, werkende paden. */
+/** Een querystring uit een object, leeg wanneer er niets is. */
+function queryreeks(q) {
+  if (!q) return '';
+  const paren = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== '');
+  if (!paren.length) return '';
+  return '?' + paren.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&amp;');
+}
+
 export function conversie({ kop, tekst, primair, secundair }) {
   const p = primair || { route: 'contact', label: 'Plan een adviesgesprek' };
   return `  <section class="ve-sec ve-sec--xl">
@@ -963,7 +971,7 @@ export function conversie({ kop, tekst, primair, secundair }) {
           <h2 class="ve-h2">${kop}</h2>
           <p class="ve-lead" style="margin-top:var(--ve-s-md)">${tekst}</p>
           <div class="ve-row" style="margin-top:var(--ve-s-xl)">
-            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(p.route)}">${p.label}${ic('pijl')}</a>${
+            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(p.route)}${queryreeks(p.query)}">${p.label}${ic('pijl')}</a>${
     secundair
       ? `
             <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="${href(secundair.route)}">${secundair.label}</a>`
@@ -974,6 +982,202 @@ export function conversie({ kop, tekst, primair, secundair }) {
       </div>
     </div>
   </section>`;
+}
+
+/* ============================================================================
+   AANVRAAGFORMULIER — de enige echte conversiebestemming naast /contact
+   ----------------------------------------------------------------------------
+   Gemeten op 2026-11-29: 698 knoppen met het label "Vraag een energiescan aan"
+   op 349 regiopagina's, alle naar /contact — een generiek contactformulier.
+   /energieadvies, dat de scan- en analyse-intentie bezit, had zelf geen enkel
+   <form> en wees met hetzelfde label dóór naar /contact. Er bestond dus geen
+   energiescan: niet als product, niet als formulier.
+
+   Dit blok maakt van die bestemming een werkende conversie, met hetzelfde
+   contract dat sinds 1db91b0 (16 sep 2026) in productie staat: POST JSON naar
+   /api/public/site/lead met lead_type, site, page_url, referrer en metadata.
+   Tenancy komt server-authoritatief uit de Origin.
+
+   DRIE DINGEN DIE HIER MET OPZET ANDERS ZIJN DAN OP contact.html:
+
+   1 · De drempel. Twee verplichte velden, naam en e-mail. Het oude blok vroeg
+       om het kwartiersprofiel, de aansluitwaarde EN het gecontracteerde
+       transportvermogen voordat er iets kon gebeuren. Dat zijn precies de
+       gegevens die tot de commerciële verdieping horen, niet tot de eerste
+       drempel. Ze worden gevraagd als er iets te rekenen valt.
+
+   2 · De herkomst. ?van= draagt de route van de pagina waar de bezoeker op
+       klikte, ?p= de propositie. Beide gaan mee als metadata, zodat de lead
+       vooraf verrijkt is en niemand hoeft te herhalen wat wij al weten.
+
+   3 · De rol. Een particulier of appartementseigenaar hoeft geen organisatie
+       te verstrekken; dat veld verdwijnt dan in plaats van optioneel te
+       blijven staan.
+
+   De belofte is een MENSELIJK opgevolgde aanvraag met een genoemde termijn, en
+   dat staat er letterlijk. Zodra de Report Engine landt wordt dit een
+   automatisch rapport — tot die tijd mag het niet zo worden gepresenteerd.
+   ========================================================================== */
+export function aanvraagformulier({ kop, belofte, termijn = 'binnen twee werkdagen' } = {}) {
+  return `  <section class="ve-sec ve-sec--xl" id="aanvraag">
+    <div class="ve-wrap">
+      <div class="ve-slot ve-slot--dark">
+        <div class="ve-slot__inhoud">
+          <h2 class="ve-h2" id="ea-kop">${esc(kop || 'Vraag een energieadvies aan')}</h2>
+          <p class="ve-lead" style="margin-top:var(--ve-s-md)" id="ea-belofte">${esc(
+            belofte ||
+              'Laat weten waar het om gaat. Wij kijken naar uw locatie, uw netbeheerder en uw situatie en komen bij u terug met wat er mogelijk is — en waar de grens ligt.'
+          )} U hoort <strong>${esc(termijn)}</strong> van ons.</p>
+          <p class="ve-body" style="margin-top:var(--ve-s-sm);opacity:.85">U hoeft nu geen kwartierdata, aansluitwaarde of jaarverbruik te hebben. Die vragen wij pas als er iets te rekenen valt.</p>
+
+          <form id="ea-formulier" class="ct-form" style="margin-top:var(--ve-s-xl)" novalidate>
+            <div class="ct-veld">
+              <label for="ea-naam">Uw naam <span aria-hidden="true">*</span></label>
+              <input type="text" id="ea-naam" name="naam" autocomplete="name" required>
+            </div>
+            <div class="ct-veld">
+              <label for="ea-email">E-mailadres <span aria-hidden="true">*</span></label>
+              <input type="email" id="ea-email" name="email" autocomplete="email" required>
+            </div>
+            <div class="ct-veld">
+              <label for="ea-rol">U vraagt dit aan als</label>
+              <select id="ea-rol" name="rol">
+                <option value="">Maakt niet uit of weet ik niet</option>
+                <option value="zakelijk">Ondernemer of bedrijf</option>
+                <option value="vastgoedeigenaar">Vastgoedeigenaar of belegger</option>
+                <option value="vastgoedbeheerder">Vastgoedbeheerder</option>
+                <option value="vve">VvE-bestuurder of -beheerder</option>
+                <option value="corporatie">Woningcorporatie</option>
+                <option value="particulier">Particulier of appartementseigenaar</option>
+              </select>
+            </div>
+            <div class="ct-veld" id="ea-bedrijf-veld">
+              <label for="ea-bedrijf">Organisatie</label>
+              <input type="text" id="ea-bedrijf" name="bedrijf" autocomplete="organization">
+            </div>
+            <div class="ct-veld">
+              <label for="ea-locatie">Adres of gebied</label>
+              <input type="text" id="ea-locatie" name="locatie" autocomplete="street-address" placeholder="Een adres, of alleen de gemeente">
+            </div>
+            <div class="ct-veld">
+              <label for="ea-tel">Telefoonnummer</label>
+              <input type="tel" id="ea-tel" name="tel" autocomplete="tel">
+            </div>
+            <div class="ct-veld ct-veld--breed">
+              <label for="ea-bericht">Waar gaat het om?</label>
+              <textarea id="ea-bericht" name="bericht" rows="4" placeholder="Bijvoorbeeld: wij willen laadpunten bijplaatsen maar onze aansluiting zit vol."></textarea>
+            </div>
+            <div class="ct-honing" aria-hidden="true">
+              <label for="ea-company">Laat dit veld leeg</label>
+              <input type="text" id="ea-company" name="company" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="ct-veld ct-veld--breed">
+              <button class="ve-btn ve-btn--primair ve-btn--lg" type="submit" id="ea-verstuur">Vraag het advies aan${ic('pijl')}</button>
+              <p class="ct-status" id="ea-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+(function () {
+  var EINDPUNT = (window.VIBE_LEAD && window.VIBE_LEAD.endpoint) || 'https://dashboard.vibeenergy.nl/api/public/site/lead';
+  var START = Date.now();
+  var form = document.getElementById('ea-formulier');
+  var status = document.getElementById('ea-status');
+  var knop = document.getElementById('ea-verstuur');
+  if (!form) return;
+
+  /* Spiegelt scripts/seo/lib/conversiepropositie.mjs. Een onbekende of
+     ontbrekende propositie valt terug op de algemene tekst die al in de HTML
+     staat — nooit op een foutmelding, want de bezoeker kan er niets aan doen. */
+  var PROPOSITIES = {
+    gebiedsadvies: { kop: 'Vraag een energieadvies voor dit gebied aan', lead_type: 'contact', belofte: 'Wij kijken naar deze regio: welke netbeheerder er zit, waar de knelpunten liggen en welke ingrepen hier aantoonbaar werken.' },
+    pandadvies: { kop: 'Vraag een energieadvies voor uw pand aan', lead_type: 'contact', belofte: 'Wij kijken naar uw pand en uw gemeente, en komen terug met wat er binnen de bestaande aansluiting mogelijk is.' },
+    netcongestie: { kop: 'Vraag een netcongestie-analyse aan', lead_type: 'netcongestie', belofte: 'Wij zoeken op welke netbeheerder u heeft, wat daar de status is voor afname en teruglevering, en welke contractvormen er voor uw situatie bestaan.' },
+    oplossingadvies: { kop: 'Vraag een energieadvies aan', lead_type: 'contact', belofte: 'Wij kijken of deze oplossing bij uw situatie past, en wat ervoor nodig is.' }
+  };
+
+  var params = new URLSearchParams(location.search);
+  var van = params.get('van') || '';
+  var propKey = params.get('p') || '';
+  var prop = PROPOSITIES[propKey] || null;
+
+  if (prop) {
+    var kopEl = document.getElementById('ea-kop');
+    var belofteEl = document.getElementById('ea-belofte');
+    if (kopEl) kopEl.textContent = prop.kop;
+    if (belofteEl) belofteEl.textContent = prop.belofte + ' U hoort binnen twee werkdagen van ons.';
+  }
+
+  var rol = document.getElementById('ea-rol');
+  var bedrijfVeld = document.getElementById('ea-bedrijf-veld');
+  function rolToegepast() {
+    if (!rol || !bedrijfVeld) return;
+    var particulier = rol.value === 'particulier';
+    bedrijfVeld.hidden = particulier;
+    if (particulier) document.getElementById('ea-bedrijf').value = '';
+  }
+  if (rol) rol.addEventListener('change', rolToegepast);
+  rolToegepast();
+
+  function meld(tekst, soort) {
+    status.textContent = tekst;
+    status.className = 'ct-status' + (soort ? ' ct-status--' + soort : '');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    if (knop.dataset.bezig === '1') return;
+    knop.dataset.bezig = '1';
+    knop.disabled = true;
+    var oorspronkelijk = knop.innerHTML;
+    knop.textContent = 'Versturen\\u2026';
+    meld('', '');
+
+    var data = Object.fromEntries(new FormData(form).entries());
+    var honing = data.company || '';
+    delete data.company;
+
+    data.lead_type = (prop && prop.lead_type) || 'contact';
+    data.site = 'vibe';
+    data.page_url = location.href;
+    data.referrer = document.referrer || '';
+    data.metadata = {
+      form_id: 'energieadvies',
+      propositie: propKey || 'onbepaald',
+      herkomst_route: van,
+      elapsed_ms: Date.now() - START,
+      company: honing
+    };
+
+    fetch(EINDPUNT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json().catch(function () { return {}; });
+      })
+      .then(function () {
+        form.hidden = true;
+        meld('Dank u wel. Uw aanvraag is ontvangen; u hoort binnen twee werkdagen van ons.', 'goed');
+        if (window.dataLayer) {
+          window.dataLayer.push({ event: 'vibe_lead', lead_type: data.lead_type, propositie: data.metadata.propositie, herkomst_route: van });
+        }
+      })
+      .catch(function () {
+        knop.dataset.bezig = '';
+        knop.disabled = false;
+        knop.innerHTML = oorspronkelijk;
+        meld('Het versturen is niet gelukt. Mail uw vraag naar info@vibeenergy.nl of bel +31 85 060 2600.', 'fout');
+      });
+  });
+})();
+  </script>`;
 }
 
 /** Bronregel onder een feit. Verplicht zodra er een cijfer of status staat. */

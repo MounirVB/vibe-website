@@ -32,6 +32,9 @@ const terrBron = lees('data', 'bewijs', 'bedrijventerreinen.json');
 const vestBron = lees('data', 'bewijs', 'vestigingen.json');
 const takBron = lees('data', 'bewijs', 'bedrijfstakken.json');
 const besluit = lees('data', 'seo', 'publicatiebesluit.json');
+/* De conversiebestemmingen staan in één tabel; poort 13 leest die in plaats
+   van /contact hard te coderen. Zie scripts/seo/lib/conversiepropositie.mjs. */
+const { PROPOSITIES } = await import('./lib/conversiepropositie.mjs');
 
 const register = new Map(reg.routes.map((r) => [r.route, r]));
 const indexRoutes = reg.routes.filter((r) => r.staat === 'INDEX');
@@ -694,15 +697,45 @@ poort('12 Kannibalisatie: dubbele titels en koppen', true, () => {
 poort('13 Conversiepaden', true, () => {
   const fouten = [];
   const BOEKING = 'calendly.com/vibeenergy-sales/30min';
-  /* Het formulier op contact.html moet een backend hebben; dit script
-     verifieert het bestaan van de verwijzing, niet de werking van de dienst. */
-  const contact = htmlVan('contact');
-  if (!contact) fouten.push('contact.html ontbreekt');
-  else {
-    if (!/<form/.test(contact)) fouten.push('contact.html heeft geen <form>');
-    if (!/api\/public\/site\/lead/.test(contact)) fouten.push('contact.html noemt het lead-endpoint niet');
+
+  /* Elke bestemming waar een conversiepropositie naartoe wijst MOET zelf
+     converteren: een formulier én het lead-endpoint. Zonder die eis zou deze
+     poort losser worden zodra de bestemming verschuift — een pagina mag naar
+     /energieadvies wijzen, maar alleen als daar iets gebeurt. Gemeten op
+     2026-11-29: /energieadvies had geen enkel <form> en wees zelf met
+     hetzelfde misleidende label naar /contact. */
+  const bestemmingen = [...new Set(['contact', ...Object.values(PROPOSITIES).map((p) => p.bestemming)])];
+  for (const b of bestemmingen) {
+    const h = htmlVan(b);
+    if (!h) {
+      fouten.push(`${b}.html ontbreekt terwijl een conversiepropositie ernaar wijst [NIEUW — blokkeert]`);
+      continue;
+    }
+    if (!/<form/.test(h)) fouten.push(`${b}.html is een conversiebestemming zonder <form> [NIEUW — blokkeert]`);
+    if (!/api\/public\/site\/lead/.test(h)) fouten.push(`${b}.html noemt het lead-endpoint niet [NIEUW — blokkeert]`);
   }
+
+  /* Elke conversiebestemming die een lead_type gebruikt, moet een soort
+     gebruiken die het platform voor dit merk accepteert. */
+  const TOEGESTAAN = new Set(['netcongestie', 'contact', 'brochure']);
+  for (const [soort, p] of Object.entries(PROPOSITIES)) {
+    if (!TOEGESTAAN.has(p.lead_type)) {
+      fouten.push(
+        `propositie '${soort}' gebruikt lead_type '${p.lead_type}' dat het platform voor merk vibe niet accepteert [NIEUW — blokkeert]`
+      );
+    }
+    /* Een handmatig opgevolgde aanvraag mag niet als automatisch rapport
+       worden gepresenteerd. Zolang `automatisch` false is, moet de belofte een
+       termijn noemen in plaats van een rapport. */
+    if (!p.automatisch && /\brapport\b/i.test(p.label)) {
+      fouten.push(
+        `propositie '${soort}' belooft een rapport in het label terwijl automatisch=false [NIEUW — blokkeert]`
+      );
+    }
+  }
+
   /* Elke commerciële en regionale pagina moet een weg naar conversie hebben. */
+  const paden = bestemmingen.map((b) => new RegExp(`href="/?${b}(?:[?#"])`));
   const commercieel = indexRoutes.filter(
     (r) =>
       r.soort === 'regio' ||
@@ -713,10 +746,21 @@ poort('13 Conversiepaden', true, () => {
     if (!s) continue;
     const m = mainVan(s);
     /* Zowel /contact als het relatieve contact telt: de bestaande pagina's
-       staan in de wortel en gebruiken de relatieve vorm. */
-    if (!/href="\/?contact"/.test(m) && !m.includes(BOEKING)) fouten.push(`${r.route}: geen link naar contact en geen boekings-CTA in <main>`);
+       staan in de wortel en gebruiken de relatieve vorm. Een propositie-URL
+       draagt een querystring, vandaar de [?#"] in het patroon. */
+    const heeftPad = paden.some((re) => re.test(m)) || m.includes(BOEKING);
+    if (!heeftPad) fouten.push(`${r.route}: geen link naar een conversiebestemming en geen boekings-CTA in <main>`);
   }
-  return { ok: fouten.length === 0, meting: `${commercieel.length} commerciële pagina's getoetst · formulier en lead-endpoint aanwezig`, details: fouten };
+
+  const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
+  return {
+    ok: fouten.length === 0,
+    meting:
+      `${commercieel.length} commerciële pagina's getoetst · ${bestemmingen.length} conversiebestemming(en) ` +
+      `(${bestemmingen.join(', ')}) met formulier en lead-endpoint · ${Object.keys(PROPOSITIES).length} proposities` +
+      (blokkerend.length ? ` · ${blokkerend.length} blokkerend` : ''),
+    details: fouten,
+  };
 });
 
 /* ======================================================= 14 · MOBIEL */
