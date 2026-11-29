@@ -1,0 +1,486 @@
+/* ============================================================================
+   REPORT ENGINE — BRONADAPTERS MET DATACONTRACT
+   ----------------------------------------------------------------------------
+   Eén adapter per bron. Elke adapter geeft hetzelfde omhulsel terug:
+
+     { status, waarde, herkomst, bron, bron_url, opgehaald, dataversie, waarom }
+
+   `status` is het belangrijkste veld en kent vier waarden:
+
+     GEMETEN      er is een waarde, uit de genoemde bron
+     ONBEKEND     de bron weet het niet — en dat is GEEN nulwaarde
+     GEWEIGERD    wij mogen het niet gebruiken (licentie)
+     FOUT         de bron was onbereikbaar of gaf iets onverwachts
+
+   `herkomst` zegt wat voor soort gegeven het is, en dat is iets anders dan de
+   bron: VASTGESTELD_FEIT, BEREKEND, INDICATIEVE_SCHATTING, AFGELEID of
+   DOOR_GEBRUIKER_VERSTREKT.
+
+   DRIE REGELS DIE IN DE CODE STAAN EN NIET IN EEN AFSPRAAK:
+
+     1. Een ontbrekend energielabel betekent NIET dat een gebouw een slecht
+        label heeft. Status ONBEKEND, nooit een geschatte waarde.
+     2. Gebiedsgebonden netcongestie betekent NIET dat een individuele
+        aansluiting geen transportcapaciteit heeft. De module draagt dat
+        voorbehoud mee.
+     3. Een dakoppervlak betekent NIET dat het dak technisch geschikt is voor
+        zonnepanelen. De opbrengstindicatie draagt al haar aannames mee.
+
+   LICENTIE. Elke adapter draagt zijn eigen `mag` met drie rechten: intern,
+   klantrapport en publiek. Een bron met `klantrapport: false` kan technisch
+   werken en wordt dan alsnog GEWEIGERD — zie `capaciteitskaart()`. Een
+   technisch toegankelijk endpoint is geen bewijs van gebruiksrecht.
+   ========================================================================== */
+import { beoordeelTreffer, UITKOMST } from '../seo/lib/adresmatch.mjs';
+
+export const STATUS = {
+  GEMETEN: 'GEMETEN',
+  ONBEKEND: 'ONBEKEND',
+  GEWEIGERD: 'GEWEIGERD',
+  FOUT: 'FOUT',
+};
+
+export const HERKOMST = {
+  VASTGESTELD_FEIT: 'VASTGESTELD_FEIT',
+  BEREKEND: 'BEREKEND',
+  INDICATIEVE_SCHATTING: 'INDICATIEVE_SCHATTING',
+  AFGELEID: 'AFGELEID',
+  DOOR_GEBRUIKER_VERSTREKT: 'DOOR_GEBRUIKER_VERSTREKT',
+};
+
+/* De licentiepositie per bron, uit het API- en databronregister van fase 0.
+   Dit is de ENIGE plek waar die rechten staan; een module die ze opnieuw
+   opschrijft, loopt uit de pas. */
+export const RECHTEN = {
+  pdok_locatieserver: { intern: true, klantrapport: true, publiek: true, licentie: 'open data, bronvermelding gebruikelijk' },
+  pdok_bag_wfs: { intern: true, klantrapport: true, publiek: true, licentie: 'open data (BAG)' },
+  drie_d_bag: { intern: true, klantrapport: true, publiek: true, licentie: 'open data (3DBAG, CC BY 4.0 volgens de bron)' },
+  pvgis: { intern: true, klantrapport: true, publiek: true, licentie: 'Europese Commissie JRC, vrij gebruik met bronvermelding' },
+  netbeheerder_register: { intern: true, klantrapport: true, publiek: true, licentie: 'eigen afgeleide uit mijnaansluiting open data' },
+  projecten_eigen: { intern: true, klantrapport: true, publiek: true, licentie: 'eigen gegevens' },
+  ep_online: { intern: true, klantrapport: true, publiek: false, licentie: 'gepubliceerde gebruiksvoorwaarden; publieke weergave per adres ONBEVESTIGD' },
+  capaciteitskaart: { intern: true, klantrapport: false, publiek: false, licentie: 'ONBEVESTIGD — open omgeving Energie Dataportaal, schriftelijke bevestiging niet binnen' },
+  ibis: { intern: true, klantrapport: false, publiek: false, licentie: 'ONBEVESTIGD — CC-0 op data.overheid.nl, geen licentieverklaring op het WFS-endpoint' },
+};
+
+const UA = 'vibe-report-engine/0.1 (fase 1 lokaal; read-only)';
+const TIMEOUT_MS = Number(process.env.RAPPORT_TIMEOUT_MS || 15000);
+
+/** Eén plek voor het netwerk: timeout, retry en een eerlijke foutvorm. */
+async function haal(url, { pogingen = 2 } = {}) {
+  let laatste = null;
+  for (let i = 1; i <= pogingen; i += 1) {
+    const ac = new AbortController();
+    const t = setTimeout(() => ac.abort(), TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: ac.signal });
+      const ct = r.headers.get('content-type') || '';
+      const body = /json/.test(ct) ? await r.json() : await r.text();
+      return { ok: r.ok, status: r.status, body, ct };
+    } catch (e) {
+      laatste = e.name === 'AbortError' ? 'timeout' : String(e.message);
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  return { ok: false, status: 0, fout: laatste };
+}
+
+function omhulsel(status, waarde, extra = {}) {
+  return { status, waarde, opgehaald: new Date().toISOString().slice(0, 10), ...extra };
+}
+
+/* ------------------------------------------------------------------ 1 · adres
+   Levert de BAG-identiteit. Gebruikt beoordeelTreffer() uit fase 0, dus een
+   fuzzy treffer die niet bij de vraag hoort wordt GEWEIGERD en niet gerapporteerd.
+   Dat is de hele reden dat die module bestaat. */
+const LS = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
+
+export async function adres({ postcode, huisnummer, toevoeging, straat, plaats, gemeente }) {
+  const delen = [straat, huisnummer, toevoeging, postcode, plaats || gemeente].filter(Boolean);
+  const vraag = delen.join(' ').trim();
+  if (!vraag) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK Locatieserver',
+      waarom: 'geen adresgegevens opgegeven',
+      herkomst: HERKOMST.DOOR_GEBRUIKER_VERSTREKT,
+    });
+  }
+
+  const fl = 'type,weergavenaam,gemeentecode,gemeentenaam,provincienaam,adresseerbaarobject_id,nummeraanduiding_id,pandid,centroide_ll,postcode,huisnummer,huisletter,huisnummertoevoeging,straatnaam,woonplaatsnaam';
+  const url = `${LS}/free?q=${encodeURIComponent(vraag)}&fq=type:adres&rows=20&fl=${fl}&wt=json`;
+  const r = await haal(url);
+  if (!r.ok) {
+    return omhulsel(STATUS.FOUT, null, {
+      bron: 'PDOK Locatieserver', bron_url: url,
+      waarom: `de bron gaf ${r.status || r.fout}`,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+
+  const docs = (r.body?.response?.docs || []).filter((d) => d.gemeentecode);
+  const oordeel = beoordeelTreffer(
+    { plaats: plaats || gemeente || '', straat, huisnummer },
+    docs,
+    { numFound: r.body?.response?.numFound }
+  );
+
+  if (oordeel.uitkomst === UITKOMST.GEEN) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK Locatieserver', bron_url: url,
+      waarom: oordeel.waarom,
+      afgewezen: oordeel.afgewezen || [],
+      matchkwaliteit: 'D',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  if (oordeel.uitkomst === UITKOMST.AMBIGU) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK Locatieserver', bron_url: url,
+      waarom: oordeel.waarom,
+      kandidaten: oordeel.kandidaten,
+      matchkwaliteit: 'C',
+      bevestiging_nodig: true,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+
+  const t = oordeel.treffer;
+  /* Hoeveel ADRESSEN in de zoekuitslag dragen hetzelfde huisnummer? Dat zegt
+     dat de vraag niet één adres aanwijst, en drukt de matchkwaliteit naar B.
+
+     WAT HET NIET ZEGT. Dit is een telling van ZOEKTREFFERS en GEEN telling van
+     verblijfsobjecten in een pand. Gemeten op Utrechtseweg 310 Arnhem: 20
+     treffers, terwijl `bag:pand` voor het gevonden pand
+     `aantal_verblijfsobjecten = 1` geeft — die twintig liggen over meer panden
+     verdeeld. Wie dit getal als complexindicatie gebruikt, weigert een dak dat
+     wél aan één adres toehoort. De complexvraag wordt uitsluitend op
+     `bag:pand` beantwoord; zie `dakEnOpbrengst()`. */
+  const zelfdeNummer = docs.filter(
+    (d) => d.postcode === t.postcode && String(d.huisnummer) === String(t.huisnummer)
+  );
+  const kwaliteit = oordeel.uitkomst === UITKOMST.ONVOLDOENDE_ZEKER || zelfdeNummer.length > 1 ? 'B' : 'A';
+
+  return omhulsel(STATUS.GEMETEN, {
+    weergavenaam: t.weergavenaam,
+    vbo_id: t.adresseerbaarobject_id || null,
+    nummeraanduiding_id: t.nummeraanduiding_id || null,
+    /* GEMETEN: de Locatieserver geeft GEEN pand-identificatie terug, op `free`
+       noch op `lookup?fl=*`, en een onbekend veld in `fl` wordt stil genegeerd
+       in plaats van afgewezen. Het pand komt daarom uit `verblijfsobject()`
+       hieronder, op `bag:verblijfsobject.pandidentificatie`. */
+    gemeentecode: t.gemeentecode,
+    gemeentenaam: t.gemeentenaam,
+    provincienaam: t.provincienaam,
+    postcode: t.postcode || null,
+    straat: t.straatnaam || null,
+    huisnummer: t.huisnummer ?? null,
+    woonplaats: t.woonplaatsnaam || null,
+    coordinaat: t.centroide_ll || null,
+    adressen_met_dit_huisnummer: zelfdeNummer.length,
+  }, {
+    bron: 'PDOK Locatieserver', bron_url: url,
+    matchkwaliteit: kwaliteit,
+    waarom: oordeel.waarom,
+    herkomst: HERKOMST.VASTGESTELD_FEIT,
+    mag: RECHTEN.pdok_locatieserver,
+  });
+}
+
+/* --------------------------------------------------------------- 2 · BAG-pand
+   fes:Filter en NIET cql_filter. Dat is geen stijlkeuze: op
+   service.pdok.nl wordt cql_filter volgens het fase-2-onderzoek stil genegeerd,
+   en dan krijg je de eerste rijen van de hele laag met HTTP 200. De negatieve
+   test in de testsuite eist dat een kapotte filter 400 geeft. */
+const BAG_WFS = 'https://service.pdok.nl/lv/bag/wfs/v2_0';
+
+function fesFilter(veld, waarde) {
+  return (
+    '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0">' +
+    '<fes:PropertyIsEqualTo><fes:ValueReference>' + veld + '</fes:ValueReference>' +
+    '<fes:Literal>' + waarde + '</fes:Literal>' +
+    '</fes:PropertyIsEqualTo></fes:Filter>'
+  );
+}
+
+/* Het verblijfsobject. Dit is de brug van een adres naar een pand, en de enige
+   bron in deze keten die de WERKELIJKE oppervlakte en het officiële
+   gebruiksdoel geeft — twee gegevens waar een rapportage over een bedrijfspand
+   op staat. */
+export async function verblijfsobject(vboId) {
+  if (!vboId) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK BAG WFS', waarom: 'geen verblijfsobject-id beschikbaar uit de adresstap',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  const url =
+    `${BAG_WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject` +
+    `&outputFormat=application/json&srsName=EPSG:4326&count=2` +
+    `&filter=${encodeURIComponent(fesFilter('identificatie', vboId))}`;
+  const r = await haal(url);
+  if (!r.ok) {
+    return omhulsel(STATUS.FOUT, null, {
+      bron: 'PDOK BAG WFS', bron_url: url, waarom: `de bron gaf ${r.status || r.fout}`,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  const f = r.body?.features?.[0]?.properties;
+  if (!f) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK BAG WFS', bron_url: url,
+      waarom: `de BAG kent geen verblijfsobject met identificatie ${vboId}`,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  return omhulsel(STATUS.GEMETEN, {
+    identificatie: f.identificatie,
+    pand_id: f.pandidentificatie || null,
+    oppervlakte_m2: typeof f.oppervlakte === 'number' ? f.oppervlakte : null,
+    gebruiksdoel: f.gebruiksdoel || null,
+    status: f.status || null,
+    pandstatus: f.pandstatus || null,
+    bouwjaar: f.bouwjaar ?? null,
+  }, {
+    bron: 'PDOK BAG WFS (bag:verblijfsobject)', bron_url: url,
+    herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.pdok_bag_wfs,
+  });
+}
+
+export async function pand(pandId) {
+  if (!pandId) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK BAG WFS', waarom: 'geen pand-id beschikbaar uit de adresstap',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  const url =
+    `${BAG_WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand` +
+    `&outputFormat=application/json&srsName=EPSG:4326&count=5` +
+    `&filter=${encodeURIComponent(fesFilter('identificatie', pandId))}`;
+  const r = await haal(url);
+  if (!r.ok) {
+    return omhulsel(STATUS.FOUT, null, {
+      bron: 'PDOK BAG WFS', bron_url: url, waarom: `de bron gaf ${r.status || r.fout}`,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  const f = r.body?.features?.[0]?.properties;
+  if (!f) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PDOK BAG WFS', bron_url: url,
+      waarom: `de BAG kent geen pand met identificatie ${pandId}`,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  return omhulsel(STATUS.GEMETEN, {
+    identificatie: f.identificatie,
+    bouwjaar: f.bouwjaar ?? f.oorspronkelijkbouwjaar ?? null,
+    status: f.status || null,
+    gebruiksdoel: f.gebruiksdoel || null,
+    oppervlakte_min: f.oppervlakte_min ?? null,
+    oppervlakte_max: f.oppervlakte_max ?? null,
+    aantal_verblijfsobjecten: f.aantal_verblijfsobjecten ?? null,
+  }, {
+    bron: 'PDOK BAG WFS (bag:pand)', bron_url: url,
+    herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.pdok_bag_wfs,
+  });
+}
+
+/* ----------------------------------------------------------------- 3 · 3DBAG
+   De respons is CityJSON en GEEN GeoJSON: de attributen staan op
+   `feature.CityObjects[<id>].attributes`. Mijn eerste proef zocht
+   `features[0].properties` en concludeerde 'onbruikbaar'; dat was een foute
+   aanname over de vorm, niet een kapotte bron.
+
+   En `b3_opp_dak_plat` is NIET zonder meer het bruikbare dakoppervlak: het kan
+   volgens het onderzoek tot +99,6 % afwijken van de LoD2.2-geometrie. Daarom
+   geven wij plat en schuin apart terug, met het voorbehoud erbij. */
+const DRIEDBAG = 'https://api.3dbag.nl/collections/pand/items';
+
+export async function dak(pandId) {
+  if (!pandId) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: '3DBAG', waarom: 'geen pand-id beschikbaar uit de adresstap',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  /* GEMETEN: de 3DBAG wil de volledige BAG-URI als sleutel. Met de kale
+     identificatie geeft hij HTTP 404 — en dat zou in deze keten als "dit pand
+     zit niet in de collectie" in het rapport belanden. Een valse lege staat die
+     eruitziet als een eerlijke is erger dan een fout, dus het voorvoegsel staat
+     hier en niet bij de aanroeper. */
+  const uriSleutel = /^NL\.IMBAG\.Pand\./.test(pandId) ? pandId : `NL.IMBAG.Pand.${pandId}`;
+  const url = `${DRIEDBAG}/${encodeURIComponent(uriSleutel)}`;
+  const r = await haal(url);
+  if (!r.ok) {
+    /* 404 betekent hier: dit pand zit niet in deze collectieversie. Dat is iets
+       anders dan 'dit pand bestaat niet' — nieuwbouw ontbreekt stelselmatig. */
+    const nieuwbouw = r.status === 404;
+    return omhulsel(nieuwbouw ? STATUS.ONBEKEND : STATUS.FOUT, null, {
+      bron: '3DBAG', bron_url: url,
+      waarom: nieuwbouw
+        ? 'dit pand zit niet in de huidige 3DBAG-collectie; dat komt bij recente nieuwbouw voor en betekent niet dat er geen dak is'
+        : `de bron gaf ${r.status || r.fout}`,
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  const objecten = r.body?.feature?.CityObjects || {};
+  const sleutel = Object.keys(objecten).find((k) => objecten[k]?.attributes) || null;
+  const a = sleutel ? objecten[sleutel].attributes : null;
+  if (!a) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: '3DBAG', bron_url: url,
+      waarom: 'de 3DBAG gaf geen attributen voor dit pand',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+    });
+  }
+  const plat = typeof a.b3_opp_dak_plat === 'number' ? a.b3_opp_dak_plat : null;
+  const schuin = typeof a.b3_opp_dak_schuin === 'number' ? a.b3_opp_dak_schuin : null;
+  return omhulsel(STATUS.GEMETEN, {
+    collectieversie: r.body?.metadata?.collection_version || r.body?.metadata?.version || null,
+    opp_dak_plat_m2: plat,
+    opp_dak_schuin_m2: schuin,
+    opp_dak_totaal_m2: plat === null && schuin === null ? null : Number(((plat || 0) + (schuin || 0)).toFixed(1)),
+    dak_type: a.b3_dak_type || null,
+    /* b3_bouwlagen is volgens de documentatie alleen beschikbaar tot vijf
+       verdiepingen; bij grotere panden is het null en dat is geen nul. */
+    bouwlagen: typeof a.b3_bouwlagen === 'number' ? a.b3_bouwlagen : null,
+    /* HOOGTE BOVEN DE GROND, niet boven NAP. `b3_h_dak_50p` is een absolute
+       hoogte in het NAP-stelsel; `b3_h_maaiveld` is het maaiveld op dezelfde
+       plek. Gemeten op Utrechtseweg 310 Arnhem: dak 45,15 en maaiveld 25,36 —
+       een pand van 19,8 m dat als 45,2 m in het rapport zou staan. Zonder het
+       maaiveld geven wij liever niets dan een getal dat 25 m te hoog is. */
+    hoogte_boven_maaiveld_m: typeof a.b3_h_dak_50p === 'number' && typeof a.b3_h_maaiveld === 'number'
+      ? Number((a.b3_h_dak_50p - a.b3_h_maaiveld).toFixed(1)) : null,
+    hoogte_dak_nap_m: typeof a.b3_h_dak_50p === 'number' ? Number(a.b3_h_dak_50p.toFixed(1)) : null,
+    opp_grondvlak_m2: typeof a.b3_opp_grond === 'number' ? Number(a.b3_opp_grond.toFixed(1)) : null,
+    glasdak: a.b3_is_glas_dak === true,
+    bouwjaar: a.oorspronkelijkbouwjaar ?? null,
+  }, {
+    bron: '3DBAG', bron_url: url,
+    herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.drie_d_bag,
+    voorbehoud:
+      'Het dakoppervlak komt uit een landelijk 3D-model en is geen opmeting. Het attribuut voor ' +
+      'plat dak kan afwijken van de gemodelleerde dakvlakken. Een dakoppervlak zegt niets over de ' +
+      'technische geschiktheid voor zonnepanelen: dakconstructie, obstakels, schaduw en de ' +
+      'aansluiting bepalen dat.',
+  });
+}
+
+/* ------------------------------------------------------------------ 4 · PVGIS
+   Een opbrengstgetal zonder hellingshoek, oriëntatie, verlies en modelversie is
+   onweerlegbaar. Alle vier gaan daarom mee in de waarde, niet in een voetnoot. */
+const PVGIS = 'https://re.jrc.ec.europa.eu/api/v5_2/PVcalc';
+
+export async function opbrengst({ coordinaat, hoek = 35, azimut = 0, verlies = 14, kwp = 1 }) {
+  if (!coordinaat) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'PVGIS', waarom: 'geen coördinaat beschikbaar uit de adresstap',
+      herkomst: HERKOMST.INDICATIEVE_SCHATTING,
+    });
+  }
+  const [lat, lon] = String(coordinaat).replace(/POINT\(|\)/g, '').trim().split(/\s+/).reverse();
+  const url = `${PVGIS}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&peakpower=${kwp}&loss=${verlies}&angle=${hoek}&aspect=${azimut}&outputformat=json`;
+  const r = await haal(url);
+  const ey = r.body?.outputs?.totals?.fixed?.E_y;
+  if (!r.ok || typeof ey !== 'number') {
+    return omhulsel(STATUS.FOUT, null, {
+      bron: 'PVGIS', bron_url: url, waarom: `de bron gaf ${r.status || r.fout || 'geen E_y'}`,
+      herkomst: HERKOMST.INDICATIEVE_SCHATTING,
+    });
+  }
+  return omhulsel(STATUS.GEMETEN, {
+    kwh_per_kwp_per_jaar: Math.round(ey / kwp),
+    aannames: { hellingshoek_graden: hoek, azimut_graden: azimut, systeemverlies_procent: verlies },
+    modelversie: r.body?.inputs?.meteo_data?.radiation_db || 'PVGIS v5_2',
+  }, {
+    bron: 'PVGIS (JRC, Europese Commissie)', bron_url: url,
+    herkomst: HERKOMST.INDICATIEVE_SCHATTING, mag: RECHTEN.pvgis,
+    voorbehoud:
+      'Een indicatie bij de genoemde aannames. Een andere hellingshoek of oriëntatie verandert de ' +
+      'uitkomst met tientallen procenten; dit is geen opbrengstgarantie en geen dimensionering.',
+  });
+}
+
+/* ------------------------------------------------- 5 · netbeheerder (lokaal)
+   Uit het gecommitte bewijsbestand, met de zekerheidsklasse die daar al staat.
+   Gebiedsinformatie is NOOIT een uitspraak over een individuele aansluiting, en
+   dat voorbehoud reist mee. */
+export function netbeheerder(gemeentecode, register) {
+  const nb = register?.per_gemeente?.[gemeentecode];
+  if (!nb) {
+    return omhulsel(STATUS.ONBEKEND, null, {
+      bron: 'Netbeheerderregister (eigen afgeleide)',
+      waarom: `geen netbeheerder vastgelegd voor gemeentecode ${gemeentecode}`,
+      herkomst: HERKOMST.AFGELEID,
+    });
+  }
+  return omhulsel(STATUS.GEMETEN, {
+    netbeheerder: nb.netbeheerder,
+    zekerheid: nb.zekerheid || (nb.zeker ? 'EENDUIDIG' : 'ONBEKEND'),
+    alternatieven: nb.alternatieven || nb.anderen || [],
+  }, {
+    bron: register.bron || 'Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)',
+    bron_url: register.bron_url || null,
+    opgehaald: register.opgehaald || register.ophaaldatum || null,
+    herkomst: HERKOMST.AFGELEID, mag: RECHTEN.netbeheerder_register,
+    voorbehoud:
+      'De netbeheerder is per gemeente bepaald. Een gemeente kan door meer dan één netbeheerder ' +
+      'worden bediend; controleer uw eigen aansluiting voordat u een aanvraag doet.',
+  });
+}
+
+/* ------------------------------------------------------- 6 · eigen projecten */
+export function projecten(gemeentecode, provincienaam, projGeo, projectenLijst, gemeenten) {
+  const hier = projGeo?.[gemeentecode] || [];
+  if (hier.length) {
+    const vol = hier.map((p) => projectenLijst.find((x) => x.slug === p.slug) || p);
+    return omhulsel(STATUS.GEMETEN, { niveau: 'gemeente', projecten: vol }, {
+      bron: 'Eigen projectregister', herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.projecten_eigen,
+    });
+  }
+  /* Geen project in deze gemeente: dan de provincie, en als die ook leeg is een
+     EERLIJKE lege staat. Nooit een project uit een andere plaats opvoeren als
+     lokaal bewijs — dat is wat poort 15 tegenhoudt. */
+  const inProvincie = (gemeenten || [])
+    .filter((g) => g.provincienaam === provincienaam || g.provincie === provincienaam)
+    .flatMap((g) => (projGeo?.[g.gemeentecode] || []).map((p) => ({ ...p, gemeente: g.naam })));
+  if (inProvincie.length) {
+    return omhulsel(STATUS.GEMETEN, { niveau: 'provincie', projecten: inProvincie }, {
+      bron: 'Eigen projectregister', herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.projecten_eigen,
+      voorbehoud: 'Deze projecten liggen in dezelfde provincie, niet in deze gemeente.',
+    });
+  }
+  return omhulsel(STATUS.ONBEKEND, null, {
+    bron: 'Eigen projectregister',
+    waarom: 'Vibe Energy heeft in dit gebied nog geen project opgeleverd dat wij kunnen laten zien',
+    herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.projecten_eigen,
+  });
+}
+
+/* -------------------------------------------------- 7 · netcongestie (dicht)
+   Technisch bereikbaar, juridisch niet vrijgegeven. Deze adapter bestaat met
+   opzet en geeft GEWEIGERD, zodat de module in het rapport zichtbaar is als
+   ONTBREKEND met de reden — en zodat hij later aan gaat door één veld in
+   RECHTEN te wijzigen, zonder architectuurwijziging. */
+export function capaciteitskaart() {
+  return omhulsel(STATUS.GEWEIGERD, null, {
+    bron: 'Capaciteitskaart Netbeheer Nederland',
+    bron_url: 'https://capaciteitskaart.netbeheernederland.nl/',
+    waarom:
+      'Het hergebruiksrecht voor verwerking in een commercieel klantrapport is niet schriftelijk ' +
+      'bevestigd. Tot die bevestiging binnen is, nemen wij geen congestiestatus op.',
+    herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.capaciteitskaart,
+    verwijzing: {
+      naam: 'Capaciteitskaart elektriciteitsnet',
+      url: 'https://capaciteitskaart.netbeheernederland.nl/',
+      toelichting: 'De actuele congestiestatus voor afname en teruglevering staat bij de bron zelf.',
+    },
+  });
+}
+
+/** Alle adapters op een rij, voor het bronregister in het rapport. */
+export const ADAPTERS = {
+  adres, pand, dak, opbrengst, netbeheerder, projecten, capaciteitskaart,
+};

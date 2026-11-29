@@ -1,0 +1,529 @@
+/* ============================================================================
+   REPORT ENGINE — HTML VOOR DE PDF
+   ----------------------------------------------------------------------------
+   Vier printbeslissingen, elk uit een gemeten valkuil en niet uit voorkeur:
+
+   1. `@page { margin: 0 }`. Een @page-marge blijft WIT, ook achter een element
+      dat eroverheen zou moeten liggen. Dus nul marge, en elke pagina is een
+      eigen container met zijn eigen padding. Daardoor kan een kop wél tot de
+      rand lopen.
+
+   2. GEEN `position: fixed` voor de voetregel. Fixed herhaalt op élke
+      afgedrukte pagina — handig, maar je verliest de controle over waar hij
+      staat. De voet zit in de paginacontainer zelf.
+
+   3. GEEN media query onder 1024 px. De printopmaak van A4 is exact 793,7 px
+      breed: dat valt tussen de tabletbreedte en de desktopbreedte, dus een
+      `max-width: 1023px`-regel zou in de PDF aanslaan en de desktopopmaak
+      slopen. De printopmaak heeft daarom eigen, breedte-onafhankelijke regels.
+
+   4. Geen enkele maat exact op 297 mm. De paginahoogte wordt in de PDF in
+      stappen van 1,2 pt afgerond; wie precies past, past soms net niet en
+      krijgt een lege vervolgpagina.
+
+   Het font staat als base64 in het document. Niet uit netheid: Chrome haalt bij
+   een `file://`-document geen relatieve woff2 op zodra het pad buiten de map
+   ligt, en dan valt hij stil terug op een systeemfont.
+   ========================================================================== */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { WORTEL } from './engine.mjs';
+import { MODULESTATUS } from './modules.mjs';
+import { HERKOMST } from './bronnen.mjs';
+
+const esc = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/** Nieuwe regels in een voorbehoudtekst worden alinea's. */
+const alinea = (s) => String(s ?? '').split(/\n{2,}|\n/).filter((x) => x.trim())
+  .map((x) => `<p>${esc(x.trim())}</p>`).join('');
+
+/* HET FONT. De site gebruikt Space Grotesk als VARIABEL font (`wght 300..700`).
+   Gemeten: zo'n font komt in de PDF als Type 3 terecht — de tekst is dan niet
+   doorzoekbaar en niet selecteerbaar, en het bestand wordt twee keer zo groot
+   (477 kB tegen 236 kB op hetzelfde rapport).
+
+   Daarom draait de printketen op STATISCHE instanties van exact hetzelfde
+   font, gemaakt met `scripts/rapport/maak-printfonts.py` en vastgelegd in
+   `scripts/rapport/fonts/`. Zelfde letterbeeld, geen Type 3. Ontbreken ze, dan
+   valt de renderer terug op een systeemfont en NIET op het variabele bestand:
+   een PDF die er goed uitziet maar niet doorzoekbaar is, is de slechtste
+   uitkomst van de drie. */
+const PRINTFONTS = [
+  { gewicht: 400, pad: 'scripts/rapport/fonts/space-grotesk-latin-400.woff2' },
+  { gewicht: 700, pad: 'scripts/rapport/fonts/space-grotesk-latin-700.woff2' },
+  { gewicht: 400, pad: 'scripts/rapport/fonts/space-grotesk-latin-ext-400.woff2', ext: true },
+  { gewicht: 700, pad: 'scripts/rapport/fonts/space-grotesk-latin-ext-700.woff2', ext: true },
+];
+
+/* De tekens buiten latin-1 die een rapport werkelijk gebruikt. Zonder deze
+   unicode-range zou Chrome het ext-bestand nooit aanspreken. */
+const EXT_RANGE = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F';
+
+function fontRegels() {
+  const uit = [];
+  for (const f of PRINTFONTS) {
+    try {
+      const b64 = readFileSync(join(WORTEL, f.pad)).toString('base64');
+      uit.push(
+        `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:${f.gewicht};` +
+        `src:url(data:font/woff2;base64,${b64}) format('woff2');` +
+        (f.ext ? `unicode-range:${EXT_RANGE};` : '') + '}'
+      );
+    } catch { /* ontbreekt: dan het systeemfont, zie de toelichting hierboven */ }
+  }
+  return uit.join('\n');
+}
+
+const HERKOMSTLABEL = {
+  [HERKOMST.VASTGESTELD_FEIT]: 'vastgesteld feit',
+  [HERKOMST.BEREKEND]: 'berekend',
+  [HERKOMST.INDICATIEVE_SCHATTING]: 'indicatieve schatting',
+  [HERKOMST.AFGELEID]: 'afgeleid',
+  [HERKOMST.DOOR_GEBRUIKER_VERSTREKT]: 'door u verstrekt',
+};
+
+/* ------------------------------------------------------------------- stijl */
+function stijl(fonts) {
+  return `
+${fonts || ''}
+
+/* VALKUIL 1 — nul marge; elke pagina draagt zijn eigen padding */
+@page{size:A4;margin:0}
+
+:root{
+  --blauw:#0052ff; --blauw-700:#003ec7; --blauw-050:#dfe3ff;
+  --ink:#0b1c30; --ink-900:#070b12; --slate:#434656; --slate-400:#737688;
+  --paper:#fff; --canvas:#f8f9ff; --canvas-low:#eff4ff; --canvas-mid:#e5eeff;
+  --hairline:#e2e8f0; --live:#10b981; --warn:#f59e0b;
+  --r-8:8px; --r-12:12px; --r-16:16px; --r-24:24px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Space Grotesk',-apple-system,'Helvetica Neue',Arial,sans-serif;
+  color:var(--ink); background:#fff;
+  font-size:10.5pt; line-height:1.55; font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+/* Het grijs is alleen een hulpmiddel om de bladranden op het SCHERM te zien.
+   In de PDF zou het als vulling onder een overlopend blad terechtkomen, en dan
+   staat er een grijs vlak op papier. */
+@media screen{body{background:#d8dde8}}
+
+/* VALKUIL 4 — hoogte als min-height, niet als height */
+.blad{
+  position:relative; width:210mm; min-height:296mm;
+  padding:17mm 16mm 22mm; margin:0 auto 8mm;
+  background:var(--paper); overflow:hidden;
+  break-after:page; page-break-after:always;
+}
+.blad:last-child{break-after:auto;page-break-after:auto;margin-bottom:0}
+.blad--donker{background:var(--ink-900);color:#eaf1ff}
+
+/* VALKUIL 2 — de voet staat IN het blad, niet fixed */
+.voet{
+  position:absolute; left:16mm; right:16mm; bottom:10mm;
+  display:flex; justify-content:space-between; gap:8mm;
+  padding-top:3mm; border-top:1px solid var(--hairline);
+  font-size:7.5pt; color:var(--slate-400); line-height:1.4;
+}
+.blad--donker .voet{border-top-color:rgba(255,255,255,.14);color:rgba(234,241,255,.6)}
+
+/* ---- titelblad ---- */
+.merk{display:flex;align-items:baseline;gap:.5rem;font-weight:700;letter-spacing:-.02em;font-size:13pt}
+.merk span{color:var(--blauw)}
+.blad--donker .merk span{color:#b7c4ff}
+.vlag{
+  display:inline-block;margin-top:34mm;padding:.3rem .7rem;border-radius:var(--r-8);
+  background:rgba(0,82,255,.16);color:#b7c4ff;font-size:8pt;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;
+}
+h1{font-size:30pt;line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:5mm 0 3mm;max-width:150mm}
+.onder{font-size:12pt;color:#b7c4ff;font-weight:500;margin:0 0 10mm}
+.blad--donker .kenmerk-raster{border-top:1px solid rgba(255,255,255,.14)}
+.kenmerk-raster{display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm;padding-top:5mm;margin-top:6mm}
+.kenmerk-raster div{font-size:9pt}
+.kenmerk-raster dt{color:rgba(234,241,255,.58);font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .6mm}
+.kenmerk-raster dd{margin:0;font-weight:600}
+
+/* ---- koppen ---- */
+h2{
+  font-size:15pt;line-height:1.2;letter-spacing:-.02em;font-weight:700;
+  margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:2px solid var(--blauw);
+}
+h3{font-size:10.5pt;font-weight:700;letter-spacing:-.01em;margin:6mm 0 2mm}
+p{margin:0 0 2.5mm}
+.lead{font-size:11pt;color:var(--slate);margin-bottom:5mm}
+
+/* ---- kenmerkenlijst ---- */
+.kenmerken{margin:0 0 4mm;padding:0;list-style:none;break-inside:avoid}
+.kenmerken li{
+  display:grid;grid-template-columns:62mm 1fr;gap:4mm;
+  padding:2.2mm 0;border-bottom:1px solid var(--hairline);align-items:baseline;
+}
+.kenmerken li:last-child{border-bottom:0}
+.kenmerken .lab{color:var(--slate);font-size:9.5pt}
+.kenmerken .waa{font-weight:600}
+.herk{display:block;font-size:7pt;color:var(--slate-400);font-weight:400;margin-top:.4mm}
+
+/* ---- voorbehoud ---- */
+.voorbehoud{
+  background:var(--canvas-low);border-left:3px solid var(--blauw);
+  border-radius:0 var(--r-12) var(--r-12) 0;padding:4mm 5mm;margin:0 0 4mm;
+  break-inside:avoid;
+}
+.voorbehoud h3{margin-top:0}
+.voorbehoud p{font-size:9.5pt;color:var(--slate);margin-bottom:2mm}
+.voorbehoud p:last-child{margin-bottom:0}
+.voorbehoud--weiger{background:#fdf6e8;border-left-color:var(--warn)}
+.verwijs{font-size:8.5pt;margin-top:2mm}
+.verwijs a{color:var(--blauw-700);text-decoration:none;font-weight:600}
+
+/* ---- rekenstap ---- */
+.reken{border:1px solid var(--hairline);border-radius:var(--r-12);overflow:hidden;margin:0 0 4mm;break-inside:avoid}
+.reken ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.reken li{
+  display:grid;grid-template-columns:7mm 1fr 34mm;gap:3mm;align-items:baseline;
+  padding:3mm 5mm;border-bottom:1px solid var(--hairline);counter-increment:s;
+}
+.reken li::before{content:counter(s);color:var(--slate-400);font-size:8pt;font-weight:600}
+.reken li:last-child{border-bottom:0}
+.reken .wat{font-size:9.5pt}
+.reken .br{display:block;font-size:7pt;color:var(--slate-400);margin-top:.4mm}
+.reken .get{text-align:right;font-weight:600;font-size:10pt}
+.reken li.nadruk{background:var(--canvas-mid)}
+.reken li.nadruk .get{color:var(--blauw-700);font-size:12pt}
+.voet-blok{font-size:8.5pt;color:var(--slate);margin:0 0 4mm}
+
+/* ---- tabel ---- */
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm;break-inside:avoid}
+th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:var(--slate-400);font-weight:600;padding:0 3mm 2mm 0;border-bottom:1px solid var(--hairline)}
+th:last-child,td:last-child{text-align:right;padding-right:0}
+td{padding:2.2mm 3mm 2.2mm 0;border-bottom:1px solid var(--hairline)}
+tr:last-child td{border-bottom:0}
+
+/* ---- cases ---- */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:0 0 4mm}
+.case{border:1px solid var(--hairline);border-radius:var(--r-12);padding:4mm;break-inside:avoid}
+.case h3{margin:0 0 1mm;font-size:10pt}
+.case .plaats{font-size:8pt;color:var(--slate-400);margin:0 0 2.5mm}
+.case ul{margin:0;padding-left:4mm;font-size:8.5pt;color:var(--slate)}
+.case li{margin-bottom:.6mm}
+
+/* ---- stappen ---- */
+.stappen{margin:0;padding:0;list-style:none}
+.stappen li{
+  display:grid;grid-template-columns:24mm 1fr;gap:4mm;
+  padding:3.5mm 0;border-bottom:1px solid var(--hairline);break-inside:avoid;
+}
+.stappen li:last-child{border-bottom:0}
+.wie{font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--blauw-700)}
+.wie--u{color:var(--slate)}
+.stappen .wat{font-weight:600;margin:0 0 1mm;font-size:10pt}
+.stappen .waarom{font-size:9pt;color:var(--slate);margin:0}
+
+/* ---- lege staat ---- */
+.leeg{
+  border:1px dashed var(--slate-400);border-radius:var(--r-12);
+  padding:4mm 5mm;margin:0 0 4mm;background:var(--canvas);break-inside:avoid;
+}
+.leeg h3{margin:0 0 1.5mm;color:var(--slate)}
+.leeg p{font-size:9.5pt;color:var(--slate);margin:0}
+.leeg .stempel{font-size:7pt;text-transform:uppercase;letter-spacing:.06em;color:var(--slate-400);font-weight:600;margin-bottom:1.5mm}
+
+/* ---- colofon ---- */
+.colofon{font-size:8.5pt;color:var(--slate)}
+.colofon table{font-size:8.5pt}
+.colofon td:last-child{text-align:left;padding-right:0}
+.colofon th:last-child{text-align:left}
+.dv{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:8pt;letter-spacing:-.02em}
+
+.synth{
+  background:#fdf6e8;border:1px solid var(--warn);border-radius:var(--r-12);
+  padding:4mm 5mm;margin:0 0 5mm;font-size:9.5pt;
+}
+.synth strong{color:#92400e}
+`;
+}
+
+/* --------------------------------------------------------------- blokken */
+function regelsHtml(regels) {
+  return `<ul class="kenmerken">${regels.map((r) => `<li><span class="lab">${esc(r.label)}</span><span class="waa">${esc(r.waarde)}${
+    r.herkomst && r.herkomst !== HERKOMST.VASTGESTELD_FEIT
+      ? `<span class="herk">${esc(HERKOMSTLABEL[r.herkomst] || r.herkomst)}${r.bron ? ` · ${esc(r.bron)}` : ''}</span>`
+      : r.bron ? `<span class="herk">${esc(r.bron)}</span>` : ''
+  }</span></li>`).join('')}</ul>`;
+}
+
+function blokHtml(b) {
+  if (b.soort === 'kenmerken') {
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${regelsHtml(b.regels || [])}`;
+  }
+  if (b.soort === 'voorbehoud') {
+    return `<div class="voorbehoud${/niet opgenomen|niet verwerkt|geen schriftelijke/.test(b.tekst || '') ? ' voorbehoud--weiger' : ''}">` +
+      `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${alinea(b.tekst)}` +
+      (b.verwijzing ? `<p class="verwijs"><a href="${esc(b.verwijzing.url)}">${esc(b.verwijzing.naam)}</a>${b.verwijzing.toelichting ? ` — ${esc(b.verwijzing.toelichting)}` : ''}</p>` : '') +
+      '</div>';
+  }
+  if (b.soort === 'rekenstap') {
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<div class="reken"><ol>${
+      (b.stappen || []).map((s) => `<li class="${s.nadruk ? 'nadruk' : ''}"><span class="wat">${esc(s.wat)}${s.bron ? `<span class="br">${esc(s.bron)}</span>` : ''}</span><span class="get">${esc(s.getal)}</span></li>`).join('')
+    }</ol></div>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+  }
+  if (b.soort === 'tabel') {
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<table><thead><tr>${
+      (b.kolommen || []).map((k) => `<th>${esc(k)}</th>`).join('')
+    }</tr></thead><tbody>${
+      (b.rijen || []).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+    }</tbody></table>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+  }
+  if (b.soort === 'cases') {
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${b.toelichting ? `<p class="voet-blok">${esc(b.toelichting)}</p>` : ''}<div class="cases">${
+      (b.cases || []).map((c) => `<div class="case"><h3>${esc(c.titel)}</h3><p class="plaats">${
+        [c.plaats, c.sector, c.opgeleverd].filter(Boolean).map(esc).join(' · ')
+      }</p>${c.assets?.length ? `<ul>${c.assets.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div>`).join('')
+    }</div>`;
+  }
+  if (b.soort === 'stappen') {
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="stappen">${
+      (b.stappen || []).map((s) => `<li><span class="wie ${s.wie === 'u' ? 'wie--u' : ''}">${esc(s.wie === 'u' ? 'u' : s.wie)}</span><div><p class="wat">${esc(s.wat)}</p><p class="waarom">${esc(s.waarom)}</p></div></li>`).join('')
+    }</ul>`;
+  }
+  return '';
+}
+
+function moduleHtml(m) {
+  if (m.status === MODULESTATUS.LEEG) {
+    return `<section><h2>${esc(m.naam)}</h2><div class="leeg"><p class="stempel">Geen gegevens — en geen schatting</p><p>${esc(m.waarom)}</p></div></section>`;
+  }
+  if (m.status === MODULESTATUS.GEWEIGERD) {
+    return `<section><h2>${esc(m.naam)}</h2>${(m.blokken || []).map(blokHtml).join('') || `<div class="leeg"><p class="stempel">Niet opgenomen</p><p>${esc(m.waarom || '')}</p></div>`}</section>`;
+  }
+  return `<section><h2>${esc(m.naam)}</h2>${(m.blokken || []).map(blokHtml).join('')}</section>`;
+}
+
+/* ---------------------------------------------------------------- bladen
+   De module-indeling over de bladen: niet één module per blad (dat geeft halve
+   witte pagina's) maar gegroepeerd, met een harde paginabreuk waar een module
+   te groot is om te volgen. */
+/* ---------------------------------------------------------------- bladen
+   De modules worden over de bladen verdeeld naar hun WERKELIJKE lengte, niet
+   naar een vaste indeling. Een vaste indeling werkt zolang elk rapport
+   evenveel tekst draagt, en dat doet het niet: een gebiedsrapportage mist twee
+   modules, een leeg dak is drie regels en een gevuld dak is een halve pagina.
+   Een blad dat overloopt, kost een grijze restpagina zonder voet.
+
+   De schattingen hieronder zijn in millimeter en met opzet aan de ruime kant.
+   Ze hoeven niet te kloppen tot op de millimeter: de PDF-poort meet achteraf
+   of het aantal bladen gelijk is aan het aantal pagina's, en slaat alarm als
+   deze schatting ernaast zit. */
+const BLADHOOGTE_MM = 296 - 17 - 22;  // paginahoogte minus de padding boven en onder
+const BUDGET_MM = BLADHOOGTE_MM - 12; // speling, want tekst breekt nooit precies
+
+function hoogteVan(blok) {
+  const tekens = (s) => String(s || '').length;
+  switch (blok.soort) {
+    case 'kenmerken':
+      return (blok.kop ? 8 : 0) + (blok.regels || []).length * 6.2 + 4;
+    case 'voorbehoud':
+      return 14 + Math.ceil(tekens(blok.tekst) / 92) * 4.6 + (blok.verwijzing ? 6 : 0);
+    case 'rekenstap':
+      return (blok.kop ? 8 : 0) + (blok.stappen || []).length * 10.5
+        + Math.ceil(tekens(blok.voet) / 100) * 4.2 + 6;
+    case 'tabel':
+      return (blok.kop ? 8 : 0) + 8 + (blok.rijen || []).length * 6.4
+        + Math.ceil(tekens(blok.voet) / 100) * 4.2 + 4;
+    case 'cases':
+      return (blok.kop ? 8 : 0) + Math.ceil((blok.cases || []).length / 2) * 32
+        + (blok.toelichting ? 8 : 0) + 4;
+    case 'stappen':
+      return (blok.kop ? 8 : 0) + (blok.stappen || []).reduce(
+        (n, s) => n + 10 + Math.ceil(tekens(s.waarom) / 78) * 4.4, 0) + 4;
+    default:
+      return 10;
+  }
+}
+
+export function hoogteVanModule(m) {
+  const KOP = 12; // de h2 met zijn blauwe onderlijn
+  if (m.status === MODULESTATUS.LEEG) {
+    return KOP + 14 + Math.ceil(String(m.waarom || '').length / 92) * 4.6;
+  }
+  return KOP + (m.blokken || []).reduce((n, b) => n + hoogteVan(b), 0);
+}
+
+/**
+ * Verdeelt de modules over bladen zonder een module te splitsen.
+ *
+ * `gemeten` is de uitkomst van `meetSectiehoogtes()`: sleutel → hoogte in mm,
+ * door de browser gemeten. Die gaat altijd vóór de schatting. De schatting
+ * blijft bestaan als terugval voor een omgeving zonder browser, maar is
+ * aantoonbaar te optimistisch — vandaar de extra veiligheidsmarge daar.
+ *
+ * `voorschot` is de ruimte die op het eerste blad al bezet is (de inleiding en
+ * eventueel de testmarkering).
+ */
+export function bladenVoor(modules, voorschot = 0, gemeten = null) {
+  const SCHATMARGE = 1.6; // gemeten afwijking van de tekenschatting, zie hierboven
+  const hoogte = (m) => {
+    const g = gemeten?.[m.sleutel];
+    return typeof g === 'number' ? g : hoogteVanModule(m) * SCHATMARGE;
+  };
+  const bladen = [];
+  let huidig = [];
+  let gebruikt = voorschot;
+  for (const m of modules) {
+    const h = hoogte(m);
+    if (huidig.length && gebruikt + h > BUDGET_MM) {
+      bladen.push(huidig);
+      huidig = [];
+      gebruikt = 0;
+    }
+    huidig.push(m);
+    gebruikt += h;
+  }
+  if (huidig.length) bladen.push(huidig);
+  return bladen;
+}
+
+/**
+ * Pas 1 — het vlakke meetdocument. Alle secties onder elkaar op exact de
+ * printbreedte, zonder paginabreuken, elk met een `data-sectie` zodat de
+ * browser ze kan aanwijzen. De stijl is identiek aan pas 2; alleen de
+ * bladcontainer is vervangen door één doorlopende kolom met dezelfde
+ * binnenbreedte.
+ */
+export function meetHtml(rapport) {
+  const secties = [...rapport.modules, ...colofonSecties(rapport)];
+  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>meting</title>
+<style>${stijl(fontRegels())}
+/* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
+.blad{min-height:0;padding:0 16mm;margin:0;break-after:auto;page-break-after:auto}
+</style></head><body><div class="blad">
+${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleHtml(m)}</div>`).join('')}
+</div></body></html>`;
+}
+
+/* ------------------------------------------------------------------ export */
+export function renderHtml(rapport, opties = {}) {
+  const fonts = opties.font === false ? '' : fontRegels();
+  const d = new Date(rapport.generatiedatum + 'T12:00:00Z');
+  const datum = d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  if (rapport.status === 'ONVOLDOENDE_DATA') {
+    const onvoldoende = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Onvoldoende gegevens</title><style>${stijl(fonts)}</style></head><body>
+<div class="blad"><div class="merk">Vibe <span>Energy</span></div>
+<h2 style="margin-top:20mm">Wij kunnen hier geen rapportage van maken</h2>
+<p class="lead">${esc(rapport.waarom)}</p>
+<p>Een rapportage die niets zegt, is geen rapportage. Wij sturen daarom liever niets dan een document met lege velden. Vult u het adres aan, dan proberen wij het opnieuw.</p>
+<div class="voet"><span>Vibe Energy · Arnhem · +31 85 060 0489</span><span class="dv">${esc(rapport.dataversie)}</span></div></div></body></html>`;
+    return opties.metTelling ? { html: onvoldoende, bladen: 1 } : onvoldoende;
+  }
+
+  /* De verantwoording loopt door dezelfde bladverdeling als de modules. Dat is
+     niet alleen netter: toen de verantwoording een eigen vast blad had, liep
+     hij over naar een negende pagina zonder voetregel. */
+  const secties = [...rapport.modules, ...colofonSecties(rapport)];
+  const voorschot = (rapport.synthetisch ? 26 : 0) + 24; // testmarkering + inleiding
+  const bladen = bladenVoor(secties, voorschot, opties.gemeten || null);
+  const totaalBladen = bladen.length + 1; // de bladen plus het titelblad
+  const voet = (n) => `<div class="voet"><span>Vibe Energy · ${esc(rapport.titel)} · ${esc(datum)}</span><span>blad ${n} van ${totaalBladen}</span></div>`;
+
+  const synthBlok = rapport.synthetisch
+    ? `<div class="synth"><strong>VIBE-ACQUISITION-E2E-TEST — voorbeeldrapportage.</strong> Dit document is opgemaakt met
+       een bestaand, openbaar adres en uitsluitend uit openbare bronnen. De contactgegevens van de aanvrager zijn
+       synthetisch. Het is bedoeld voor beoordeling van de rapportagevorm en is geen advies aan een eigenaar.</div>`
+    : '';
+
+  const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<title>${esc(rapport.titel)} — ${esc(rapport.typelabel)}</title>
+<style>${stijl(fonts)}</style></head><body>
+
+<div class="blad blad--donker">
+  <div class="merk">Vibe <span>Energy</span></div>
+  <span class="vlag">${esc(rapport.typelabel)}</span>
+  <h1>${esc(rapport.titel)}</h1>
+  <p class="onder">${esc(rapport.ondertitel)}</p>
+  <dl class="kenmerk-raster">
+    <div><dt>Opgemaakt</dt><dd>${esc(datum)}</dd></div>
+    <div><dt>Dataversie</dt><dd class="dv">${esc(rapport.dataversie)}</dd></div>
+    <div><dt>Gemeente</dt><dd>${esc(rapport.gemeente.naam)}</dd></div>
+    <div><dt>Netbeheerder</dt><dd>${esc(netbeheerderUit(rapport) || 'zie de netbeheerdermodule')}</dd></div>
+    ${rapport.pand_id ? `<div><dt>BAG-pand</dt><dd class="dv">${esc(rapport.pand_id)}</dd></div>` : ''}
+    ${rapport.matchkwaliteit ? `<div><dt>Zekerheid adresmatch</dt><dd>klasse ${esc(rapport.matchkwaliteit)}</dd></div>` : ''}
+  </dl>
+  ${voet(1)}
+</div>
+
+${bladen.map((groep, i) => `<div class="blad">
+  ${i === 0 ? synthBlok : ''}
+  ${i === 0 ? `<p class="lead">Deze rapportage is opgemaakt <strong>zonder dat u verbruiksgegevens hoefde aan te leveren</strong>. Alles hieronder komt uit openbare registers, met de bron en de herkomst per gegeven. Waar een gegeven ontbreekt, staat dat er — wij vullen het niet in met een schatting.</p>` : ''}
+  ${groep.map(moduleHtml).join('')}
+  ${voet(i + 2)}
+</div>`).join('')}
+</body></html>`;
+
+  /* Het verwachte aantal bladen reist mee naar de PDF-poort: die meet of de
+     PDF er evenveel heeft. Wijkt het af, dan is een blad overgelopen en staat
+     er een pagina zonder voetregel in het document. */
+  return opties.metTelling ? { html, bladen: totaalBladen } : html;
+}
+
+/** De verantwoording, in dezelfde vorm als een module zodat hij meeloopt. */
+function colofonSecties(rapport) {
+  const bronRijen = rapport.modules
+    .filter((m) => m.bronnen?.length)
+    .map((m) => [[...new Set(m.bronnen)].join('; '), m.naam]);
+
+  return [
+    {
+      naam: 'Verantwoording', sleutel: '_bronnen', status: MODULESTATUS.GEREED,
+      blokken: [
+        { soort: 'tabel', kop: 'Gebruikte bronnen', kolommen: ['Bron', 'Waarvoor'], rijen: bronRijen },
+        {
+          soort: 'tabel', kop: 'Wat wij bewust NIET hebben gebruikt',
+          kolommen: ['Bron', 'Welk gegeven', 'Waarom niet'],
+          rijen: (rapport.geweigerd || []).map((g) => [g.bron, g.veld, g.reden]),
+          voet: 'Een bron die technisch bereikbaar is, mag daarmee nog niet in een commercieel ' +
+            'rapport. Waar het gebruiksrecht niet schriftelijk vastligt, laten wij het gegeven weg ' +
+            'en verwijzen wij naar de bron zelf.',
+        },
+      ],
+      bronnen: [],
+    },
+    {
+      naam: 'Drie dingen die deze rapportage niet beweert', sleutel: '_grenzen', status: MODULESTATUS.GEREED,
+      blokken: [{
+        soort: 'stappen',
+        stappen: [
+          { wie: '1', wat: 'Een ontbrekend energielabel is geen slecht label', waarom: 'Staat er geen label, dan weten wij het niet. Dat is iets anders dan een lage score.' },
+          { wie: '2', wat: 'Netcongestie in een gebied zegt niets over úw aansluiting', waarom: 'Congestie geldt voor een netvlak en een richting. Bestaande aansluitingen houden hun contractvermogen; alleen uw netbeheerder kan uw EAN toetsen.' },
+          { wie: '3', wat: 'Een dakoppervlak is geen technische geschiktheid', waarom: 'Constructie, obstakels, schaduw, restlevensduur van de dakbedekking en de aansluiting bepalen dat, en die zijn hier niet onderzocht.' },
+        ],
+      }],
+      bronnen: [],
+    },
+    {
+      naam: 'Reproduceerbaarheid en contact', sleutel: '_reproductie', status: MODULESTATUS.GEREED,
+      blokken: [{
+        soort: 'voorbehoud', kop: null,
+        tekst:
+          `Deze rapportage draagt dataversie ${rapport.dataversie}. Die versie dekt de inhoud van ` +
+          'alle gebruikte bronnen op het moment van opmaak. Met dezelfde dataversie is dit document ' +
+          'opnieuw te genereren met dezelfde uitkomsten, ook wanneer de bronnen later veranderen.\n\n' +
+          'Vibe Energy · Arnhem · +31 85 060 0489 · www.vibeenergy.nl',
+      }],
+      bronnen: [],
+    },
+  ];
+}
+
+function netbeheerderUit(rapport) {
+  const m = rapport.modules.find((x) => x.sleutel === 'netbeheerder');
+  const r = m?.blokken?.[0]?.regels?.[0];
+  return r ? r.waarde : null;
+}
