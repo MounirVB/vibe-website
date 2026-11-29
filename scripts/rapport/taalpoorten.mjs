@@ -39,12 +39,34 @@ export function plat(s) {
    precies de bewering die T1 moet tegenhouden. Een vrijwaring moet een
    ONTKENNING VAN EEN GEVOLGTREKKING zijn, niet zomaar een ontkenning. */
 const VRIJWARING = /\b(betekent niet|betekent nog niet|zegt niets|zegt nog niets|niet dat|wil niet zeggen|hoeft niet|geen garantie|geen opbrengstgarantie|niet vastgesteld|niet onderzocht|is geen slecht label|is nog geen|vaak verkeerd (?:wordt )?gelezen|geen ontwerp|is een indicatie)\b/;
-const VRIJWARINGSAFSTAND = 220;
+/* GEMETEN FOUT, en de ernstigste in dit bestand. De vrijwaring keek 220 tekens
+   naar BEIDE kanten — ruim een hele alinea. Daardoor glipte elke verkoopzin
+   erdoor die naast een voorbehoud stond:
+
+     "Een dakoppervlak betekent niet dat het dak geschikt is voor zonnepanelen.
+      Dit dak is uitstekend geschikt voor zonnepanelen."            -> PASS
+
+   En drie van de vijf doorglippers gebruikten de voorbehoudtekst die de engine
+   ZELF afdrukt als aanloop. Dat is precies het patroon dat een tekstschrijver
+   produceert: "ja, maar".
+
+   De vrijwaring kijkt nu binnen DE ZIN waarin de treffer staat, niet in de
+   omgeving. Een ontkenning hoort bij de bewering die zij ontkent; staat zij in
+   een andere zin, dan ontkent zij niets. */
+export const VRIJWARINGSAFSTAND = 220; // behouden voor de tests die hem toetsen
+
+/** Het zinsdeel rond een treffer: van het vorige zinseinde tot het volgende. */
+export function zinRond(tekst, index, lengte) {
+  let van = 0;
+  for (const m of tekst.slice(0, index).matchAll(/[.!?:;\n]\s+/g)) van = m.index + m[0].length;
+  const naIndex = index + lengte;
+  const rest = tekst.slice(naIndex);
+  const eind = rest.search(/[.!?\n]/);
+  return tekst.slice(van, eind === -1 ? tekst.length : naIndex + eind + 1);
+}
 
 function vrijgewaard(tekst, index, lengte) {
-  const van = Math.max(0, index - VRIJWARINGSAFSTAND);
-  const tot = Math.min(tekst.length, index + lengte + VRIJWARINGSAFSTAND);
-  return VRIJWARING.test(tekst.slice(van, tot));
+  return VRIJWARING.test(zinRond(tekst, index, lengte));
 }
 
 export const TAALPOORTEN = [
@@ -115,8 +137,15 @@ export const TAALPOORTEN = [
   },
 ];
 
-/** Alle tekst uit een rapportobject, met het pad waar hij staat. */
-export function tekstenUit(rapport) {
+/**
+ * Alle tekst uit een rapportobject, met het pad waar hij staat.
+ *
+ * `extraTekst` is voor tekst die alleen in de RENDERER bestaat: de inleiding,
+ * de verantwoordingsbladen en de drie grenzen. Die werden nooit getoetst —
+ * een mutatie die regel 1 van de drie grenzen verving door "Vibe Energy levert
+ * turnkey" bleef groen.
+ */
+export function tekstenUit(rapport, extraTekst = []) {
   const uit = [];
   const duw = (pad, s) => { if (typeof s === 'string' && s.trim()) uit.push({ pad, tekst: s }); };
   duw('titel', rapport.titel);
@@ -141,6 +170,7 @@ export function tekstenUit(rapport) {
       for (const [j, c] of (b.cases || []).entries()) duw(`${p}.case${j}`, [c.titel, c.plaats, ...(c.assets || [])].join(' · '));
     }
   }
+  for (const [i, t] of extraTekst.entries()) duw(`render.${i}`, t);
   return uit;
 }
 
@@ -148,10 +178,10 @@ export function tekstenUit(rapport) {
  * Toetst een rapportobject (of een losse string) op de vier regels.
  * @returns {{ok: boolean, bevindingen: Array, getoetst: number}}
  */
-export function toets(rapportOfTekst) {
+export function toets(rapportOfTekst, extraTekst = []) {
   const stukken = typeof rapportOfTekst === 'string'
     ? [{ pad: 'tekst', tekst: rapportOfTekst }]
-    : tekstenUit(rapportOfTekst);
+    : tekstenUit(rapportOfTekst, extraTekst);
 
   const bevindingen = [];
   for (const { pad, tekst } of stukken) {

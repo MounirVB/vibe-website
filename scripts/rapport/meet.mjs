@@ -53,11 +53,20 @@ function maakClient(ws) {
   });
   return (methode, params = {}, sessionId) => new Promise((klaar, mis) => {
     const id = volgende++;
-    open.set(id, { klaar, mis });
-    ws.send(JSON.stringify({ id, method: methode, params, ...(sessionId ? { sessionId } : {}) }));
-    setTimeout(() => {
+    /* De tijdklok moet GEWIST worden bij een antwoord. Zonder dat blijft hij
+       in de gebeurtenislus staan en houdt hij het proces 30 seconden in leven
+       ná de laatste aanroep — gemeten: aanroep klaar na 349 ms, proces weg na
+       30.318 ms. De CLI verborg dat met `process.exit()`; een serverroute of
+       een test hangt er wel op. */
+    const klok = setTimeout(() => {
       if (open.has(id)) { open.delete(id); mis(new Error(`${methode} gaf geen antwoord`)); }
     }, 30000);
+    klok.unref?.();
+    open.set(id, {
+      klaar: (v) => { clearTimeout(klok); klaar(v); },
+      mis: (e) => { clearTimeout(klok); mis(e); },
+    });
+    ws.send(JSON.stringify({ id, method: methode, params, ...(sessionId ? { sessionId } : {}) }));
   });
 }
 
@@ -81,9 +90,25 @@ export async function meetSectiehoogtes(html, { browser = vindBrowser() } = {}) 
     'about:blank',
   ], { stdio: 'ignore' });
 
+  /* EEN SPAWN-FOUT KOMT UIT EEN EVENTEMITTER EN NIET UIT DE PROMISE. Zonder
+     deze luisteraar valt het hele proces om met een onafgevangen 'error'-event
+     — ENOENT bij een verkeerd CHROME_PAD, EACCES bij een wrapper zonder
+     uitvoerrecht — en de try/catch in de CLI die naar de schatting zou
+     terugvallen, ziet er niets van. */
+  let spawnFout = null;
+  kind.on('error', (e) => { spawnFout = e; });
+
   let ws;
   try {
-    const url = await wsUrlVan(profiel);
+    const url = await Promise.race([
+      wsUrlVan(profiel),
+      new Promise((_, mis) => {
+        const t = setInterval(() => {
+          if (spawnFout) { clearInterval(t); mis(new Error(`de browser startte niet: ${spawnFout.code || spawnFout.message}`)); }
+        }, 50);
+        t.unref?.();
+      }),
+    ]);
     ws = new WebSocket(url);
     await new Promise((klaar, mis) => {
       ws.addEventListener('open', klaar, { once: true });
@@ -129,8 +154,19 @@ export async function meetSectiehoogtes(html, { browser = vindBrowser() } = {}) 
   } finally {
     try { ws?.close(); } catch { /* al dicht */ }
     kind.kill('SIGTERM');
-    /* Alleen de eigen tijdelijke map, met een pad dat deze functie zelf heeft
-       aangemaakt. Nooit een patroon. */
+    /* WACHTEN tot de browser werkelijk weg is. Zonder dat verliest `rmSync`
+       de wedloop: Chrome schrijft na SIGTERM nog in `<werkmap>/profiel` en de
+       map blijft staan. Gemeten: 56 achtergebleven mappen van eerdere runs,
+       vier erbij per aanroep van --voorbeelden.
+
+       Alleen de eigen map, met een pad dat deze functie zelf heeft aangemaakt.
+       Nooit een patroon, en nooit een proces dat wij niet zelf startten. */
+    await new Promise((klaar) => {
+      if (kind.exitCode !== null || kind.signalCode !== null) return klaar();
+      const t = setTimeout(() => { try { kind.kill('SIGKILL'); } catch { /* weg */ } klaar(); }, 3000);
+      t.unref?.();
+      kind.once('exit', () => { clearTimeout(t); klaar(); });
+    });
     try { rmSync(werkmap, { recursive: true, force: true }); } catch { /* laat staan */ }
   }
 }

@@ -13,9 +13,10 @@
    doorzoekbaar en niet selecteerbaar is.
    ========================================================================== */
 import { execFile } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { promisify } from 'node:util';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const uitvoer = promisify(execFile);
 
@@ -104,7 +105,13 @@ export async function naarPdf(htmlPad, pdfPad, { browser = vindBrowser(), tijdsl
     throw new Error('geen Chrome, Chromium of Edge gevonden. Zet CHROME_PAD naar het uitvoerbare bestand.');
   }
   mkdirSync(dirname(pdfPad), { recursive: true });
-  const profiel = `${process.env.TMPDIR || '/tmp'}vibe-rapport-chrome-${process.pid}`;
+  /* GEMETEN FOUT: hier stond `${process.env.TMPDIR || '/tmp'}vibe-...` zonder
+     scheider. Op macOS werkte dat bij toeval omdat TMPDIR op een schuine
+     streep eindigt; met `TMPDIR=/var/tmp` wordt het `/var/tmpvibe-...`, en
+     zonder TMPDIR — zoals in een Linux-CI — `/tmpvibe-...` in de wortel van
+     het bestandssysteem. `mkdtemp` doet dit goed en geeft bovendien een unieke
+     map, zodat twee gelijktijdige aanroepen elkaar niet in de weg zitten. */
+  const profiel = mkdtempSync(join(tmpdir(), 'vibe-rapport-chrome-'));
   await uitvoer(browser, [
     '--headless',
     '--disable-gpu',
@@ -122,6 +129,10 @@ export async function naarPdf(htmlPad, pdfPad, { browser = vindBrowser(), tijdsl
     `--print-to-pdf=${pdfPad}`,
     `file://${htmlPad}`,
   ], { timeout: tijdslimiet, maxBuffer: 1024 * 1024 * 16 });
+
+  /* Het eigen profiel opruimen. Dit gebeurde niet, dus er bleef er één staan
+     per aanroep. Alleen dit pad, dat deze functie zelf heeft aangemaakt. */
+  try { rmSync(profiel, { recursive: true, force: true }); } catch { /* laat staan */ }
 
   const meting = meetPdf(pdfPad);
   return { meting, bevindingen: keurPdf(meting, verwachteBladen), browser };

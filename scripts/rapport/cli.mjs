@@ -16,6 +16,7 @@ import { renderHtml, meetHtml } from './render.mjs';
 import { meetSectiehoogtes } from './meet.mjs';
 import { naarPdf, vindBrowser } from './pdf.mjs';
 import { toets } from './taalpoorten.mjs';
+import { toetsLicenties } from './licentiepoort.mjs';
 
 const argv = process.argv.slice(2);
 const vlag = (n, d = null) => {
@@ -51,13 +52,36 @@ export const VOORBEELDEN = [
   },
 ];
 
-async function een(aanvraag, bestand, map, opties) {
+/** De tekst van een gerenderd document, zonder stijl en zonder markup. */
+function platteTekstUit(html) {
+  return String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ');
+}
+
+/**
+ * Een bestandsnaam die niet uit zijn map kan ontsnappen.
+ * `--naam "../../ontsnapt"` schreef buiten de doelmap; zodra de naam uit een
+ * aanvraag komt is dat een willekeurige bestandsschrijving.
+ */
+export function veiligeNaam(n) {
+  const schoon = String(n || 'rapport')
+    .replace(/[^\w.-]+/g, '-')
+    .replace(/\.{2,}/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '')
+    .slice(0, 120);
+  return schoon || 'rapport';
+}
+
+async function een(aanvraag, bestandRuw, map, opties) {
+  const bestand = veiligeNaam(bestandRuw);
   const zonder = String(vlag('zonder', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
   const { rapport, feiten, bewaarMomentopname } = await maakRapport(aanvraag, {
     uit: zonder, momentopnameMap: join(map, 'momentopnamen'),
   });
-
-  const t = toets(rapport);
 
   /* TWEE PASSEN. Eerst laat de browser de werkelijke hoogte van elke sectie
      meten, daarna pakt de opmaak met die getallen. Zonder browser valt hij
@@ -75,8 +99,16 @@ async function een(aanvraag, bestand, map, opties) {
   writeFileSync(htmlPad, html);
   writeFileSync(join(map, `${bestand}.json`), JSON.stringify(rapport, null, 2));
 
+  /* De taalpoort toetst nu OOK de tekst die alleen in de renderer bestaat:
+     de inleiding, de verantwoordingsbladen en de drie grenzen. Die ontbraken,
+     en een mutatie die daar een verkoopzin neerzette bleef groen. */
+  const t = toets(rapport, [platteTekstUit(html)]);
+  const lic = toetsLicenties(rapport, html);
+
   const r = {
     bestand, type: aanvraag.vastgoedtype, status: rapport.status,
+    licentiepoort: lic.ok ? `PASS (${lic.bronnen.length} bronnen)` : `FAIL — ${lic.bevindingen.length} bevinding(en)`,
+    licentiebevindingen: lic.bevindingen,
     dataversie: rapport.dataversie,
     modules: (rapport.modules || []).map((m) => `${m.sleutel}=${m.status}`),
     taalpoorten: t.ok ? `PASS (${t.getoetst} tekstdelen)` : `FAIL — ${t.bevindingen.map((b) => b.code).join(', ')}`,
@@ -151,6 +183,8 @@ async function hoofd() {
     if (u.dataversie) console.log(`  dataversie  ${u.dataversie}`);
     if (u.modules) console.log(`  modules     ${u.modules.join('  ')}`);
     if (u.taalpoorten) console.log(`  taalpoorten ${u.taalpoorten}`);
+    if (u.licentiepoort) console.log(`  licenties   ${u.licentiepoort}`);
+    for (const b of u.licentiebevindingen || []) console.log(`              ${b.code} ${b.bron}: ${b.waarom}`);
     for (const b of u.bevindingen || []) console.log(`              ${b.code} in ${b.pad}: …${b.fragment}…`);
     if (u.pdfmeting) {
       const m = u.pdfmeting;
@@ -159,21 +193,61 @@ async function hoofd() {
       for (const b of u.pdfbevindingen) console.log(`              · ${b}`);
     }
   }
-  const stuk = uitslagen.filter((u) => u.status === 'FOUT' || (u.bevindingen || []).length || (u.pdfbevindingen || []).length);
+  const stuk = uitslagen.filter((u) => u.status === 'FOUT' || (u.bevindingen || []).length || (u.pdfbevindingen || []).length || (u.licentiebevindingen || []).length);
   console.log(`\nEINDOORDEEL = ${stuk.length === 0 ? 'PASS' : `FAIL (${stuk.length} van ${uitslagen.length})`}`);
   process.exit(stuk.length === 0 ? 0 : 1);
 }
 
-/** "Utrechtseweg 310 Arnhem" → {straat, huisnummer, plaats} */
+/**
+ * "Utrechtseweg 310 Arnhem" → {straat, huisnummer, plaats}
+ *
+ * TWEE GEMETEN FOUTEN IN DE VORIGE VERSIE, beide met echte adressen gevonden:
+ *
+ * 1. De toevoeging werd uit de CIJFERS van het huisnummer gehaald:
+ *    `"170".match(/\d+(.+)$/)` geeft toevoeging `"0"`. Elk meercijferig
+ *    huisnummer kreeg zo een verzonnen toevoeging, die vervolgens meeging in
+ *    de zoekvraag naar de geocoder ("Esdoorn 118 8 Naaldwijk") en dus bepaalde
+ *    wélke treffer bovenaan kwam. Een toevoeging is een LETTER of staat achter
+ *    een streep; cijfers binnen het huisnummer zijn het huisnummer.
+ *
+ * 2. De straatnaam werd LUI gematcht. Bij "Plein 1944 12 Nijmegen" leverde dat
+ *    straat "Plein", huisnummer 1944 en plaats "12 Nijmegen" — en daarmee een
+ *    rapport over een ander gebouw. Gulzig matchen lost dat op: de regex neemt
+ *    zoveel mogelijk voor de straatnaam en laat het LAATSTE getal het
+ *    huisnummer zijn. Dat is ook juist voor "Utrechtseweg 310 Arnhem", want
+ *    daar valt niets meer te nemen.
+ */
 export function ontleedAdres(s) {
-  const m = String(s).match(/^(.+?)\s+(\d+[a-zA-Z]?(?:-\d+)?)\s*,?\s*(?:(\d{4}\s?[A-Za-z]{2})\s*)?(.*)$/);
-  if (!m) return { plaats: s };
+  let rest = String(s).trim();
+  if (!rest) return {};
+
+  /* Stap 1 — de postcode eruit. Doe je dat niet eerst, dan leest de
+     huisnummerregex de vier cijfers van de postcode als huisnummer:
+     "Teststraat 12, 1234AB Amsterdam" werd straat "Teststraat 12," met
+     huisnummer 1234. */
+  let postcode;
+  rest = rest.replace(/\b(\d{4})\s?([A-Za-z]{2})\b/, (heel, cijfers, letters) => {
+    postcode = `${cijfers}${letters.toUpperCase()}`;
+    return ' ';
+  }).replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ').trim();
+
+  /* Stap 2 — GULZIG naar de straatnaam, zodat het LAATSTE getal het
+     huisnummer wordt. Lui matchen gaf bij "Plein 1944 12 Nijmegen" straat
+     "Plein" en huisnummer 1944, en dus een rapport over een ander gebouw.
+
+     De huisletter zit VAST aan het nummer en mag niet gevolgd worden door nog
+     een letter — anders eet hij de eerste letter van de plaatsnaam
+     ("Arnhem" → toevoeging "A", plaats "rnhem"). */
+  const g = rest.match(/^(.+)\s+(\d+)([A-Za-z](?![A-Za-z]))?(?:\s*[-/]\s*([A-Za-z0-9]+))?(?:\s+(.*))?$/);
+  if (!g) return { plaats: rest || undefined, postcode };
+
+  const toevoeging = [g[3] || '', g[4] || ''].filter(Boolean).join('-') || undefined;
   return {
-    straat: m[1].trim(),
-    huisnummer: m[2].replace(/\D.*$/, ''),
-    toevoeging: (m[2].match(/\d+(.+)$/) || [])[1] || undefined,
-    postcode: m[3] ? m[3].replace(/\s/g, '') : undefined,
-    plaats: m[4]?.trim() || undefined,
+    straat: g[1].trim(),
+    huisnummer: g[2],
+    toevoeging,
+    postcode,
+    plaats: g[5]?.trim() || undefined,
   };
 }
 

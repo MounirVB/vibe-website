@@ -29,7 +29,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WORTEL } from './engine.mjs';
 import { MODULESTATUS } from './modules.mjs';
-import { HERKOMST } from './bronnen.mjs';
+import { HERKOMST, RECHTEN } from './bronnen.mjs';
+import { gebruikteBronnen, sleutelVoor } from './licentiepoort.mjs';
 
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -201,6 +202,11 @@ p{margin:0 0 2.5mm}
 
 /* verplichte bronvermelding bij een CC BY-bron */
 .credit{font-size:7.5pt;color:var(--slate-400);margin:0 0 4mm;letter-spacing:.01em}
+h2 .vervolg{font-weight:400;font-size:10pt;color:var(--slate-400)}
+.credits{margin:0 0 3mm;padding:0;list-style:none;font-size:8.5pt}
+.credits li{padding:1.8mm 0;border-bottom:1px solid var(--hairline)}
+.credits li:last-child{border-bottom:0}
+.credits .vw{display:block;font-size:7.5pt;color:var(--slate-400);margin-top:.4mm}
 
 /* ---- tabel ---- */
 table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm;break-inside:avoid}
@@ -291,6 +297,12 @@ function blokHtml(b) {
       }</p>${c.assets?.length ? `<ul>${c.assets.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div>`).join('')
     }</div>`;
   }
+  if (b.soort === 'credits') {
+    if (!(b.regels || []).length) return '';
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="credits">${
+      (b.regels || []).map((r) => `<li>${esc(r.credit)}${r.voorwaarde ? `<span class="vw">${esc(r.voorwaarde)}</span>` : ''}</li>`).join('')
+    }</ul>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+  }
   if (b.soort === 'credit') {
     /* De verplichte bronvermelding van een CC BY-bron. Klein, maar niet
        weglaatbaar: de 3DBAG-voorwaarden eisen hem letterlijk bij elk gebruik. */
@@ -304,14 +316,26 @@ function blokHtml(b) {
   return '';
 }
 
-function moduleHtml(m) {
+function moduleKop(m, vervolg = false) {
+  return `<h2>${esc(m.naam)}${vervolg ? ' <span class="vervolg">(vervolg)</span>' : ''}</h2>`;
+}
+
+function legeStaatHtml(m) {
   if (m.status === MODULESTATUS.LEEG) {
-    return `<section><h2>${esc(m.naam)}</h2><div class="leeg"><p class="stempel">Geen gegevens — en geen schatting</p><p>${esc(m.waarom)}</p></div></section>`;
+    return `<div class="leeg"><p class="stempel">Geen gegevens — en geen schatting</p><p>${esc(m.waarom)}</p></div>`;
   }
-  if (m.status === MODULESTATUS.GEWEIGERD) {
-    return `<section><h2>${esc(m.naam)}</h2>${(m.blokken || []).map(blokHtml).join('') || `<div class="leeg"><p class="stempel">Niet opgenomen</p><p>${esc(m.waarom || '')}</p></div>`}</section>`;
+  if (m.status === MODULESTATUS.GEWEIGERD && !(m.blokken || []).length) {
+    return `<div class="leeg"><p class="stempel">Niet opgenomen</p><p>${esc(m.waarom || '')}</p></div>`;
   }
-  return `<section><h2>${esc(m.naam)}</h2>${(m.blokken || []).map(blokHtml).join('')}</section>`;
+  return '';
+}
+
+/** Een module of een DEEL van een module, als één sectie op een blad. */
+function moduleHtml(m, blokken = null, vervolg = false) {
+  const b = blokken === null ? (m.blokken || []) : blokken;
+  return `<section>${moduleKop(m, vervolg)}${b.map(blokHtml).join('')}${
+    blokken === null || vervolg === false ? legeStaatHtml(m) : ''
+  }</section>`;
 }
 
 /* ---------------------------------------------------------------- bladen
@@ -353,6 +377,9 @@ function hoogteVan(blok) {
         (n, s) => n + 10 + Math.ceil(tekens(s.waarom) / 78) * 4.4, 0) + 4;
     case 'credit':
       return 6;
+    case 'credits':
+      return (blok.kop ? 8 : 0) + (blok.regels || []).reduce((n, r) => n + 5.5 + (r.voorwaarde ? 4 : 0), 0)
+        + Math.ceil(String(blok.voet || '').length / 100) * 4.2 + 4;
     default:
       return 10;
   }
@@ -383,18 +410,81 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     const g = gemeten?.[m.sleutel];
     return typeof g === 'number' ? g : hoogteVanModule(m) * SCHATMARGE;
   };
+  /* De gemeten hoogte van één blok. De kop van de module zit in de
+     modulehoogte en niet in een blok, dus die wordt er apart bij geteld. */
+  const KOPHOOGTE = 12;
+  /* `getBoundingClientRect().height` telt de MARGES tussen de blokken niet
+     mee. Gemeten op de dakmodule: vijf blokken van samen 287,8 mm tegen een
+     modulehoogte van 321,1 mm — ruim 4 mm marge per blok. In plaats van die
+     marge te schatten, schalen wij de blokken zó dat ze optellen tot de
+     gemeten modulehoogte. Dat gebruikt beide metingen en corrigeert zichzelf
+     wanneer de stijl verandert. */
+  const schaalVoor = (m) => {
+    const totaal = gemeten?.[m.sleutel];
+    if (typeof totaal !== 'number') return 1;
+    const som = (m.blokken || []).reduce((n, _, i) => {
+      const g = gemeten?.[`${m.sleutel}#${i}`];
+      return n + (typeof g === 'number' ? g : 0);
+    }, 0);
+    if (som <= 0) return 1;
+    return Math.max(1, (totaal - KOPHOOGTE) / som);
+  };
+  const blokHoogte = (m, i, schaal = 1) => {
+    const g = gemeten?.[`${m.sleutel}#${i}`];
+    return typeof g === 'number' ? g * schaal : hoogteVan(m.blokken[i]) * SCHATMARGE;
+  };
+
   const bladen = [];
   let huidig = [];
   let gebruikt = voorschot;
+  const nieuwBlad = () => { if (huidig.length) bladen.push(huidig); huidig = []; gebruikt = 0; };
+
   for (const m of modules) {
     const h = hoogte(m);
-    if (huidig.length && gebruikt + h > BUDGET_MM) {
-      bladen.push(huidig);
-      huidig = [];
-      gebruikt = 0;
+
+    /* Past de hele module op een leeg blad? Dan houden wij hem bij elkaar —
+       een module die over twee bladen hangt leest slechter dan een halflege
+       pagina. */
+    if (h <= BUDGET_MM) {
+      if (huidig.length && gebruikt + h > BUDGET_MM) nieuwBlad();
+      huidig.push({ module: m, blokken: null });
+      gebruikt += h;
+      continue;
     }
-    huidig.push(m);
-    gebruikt += h;
+
+    /* PAST NIET. Dan MOET hij gesplitst worden, op een blokgrens. Tot hier
+       mocht dat niet, en dus liep hij over: de dakmodule groeide naar 321 mm
+       op een blad van 245 mm, en de PDF kreeg een pagina zonder voetregel
+       terwijl de bladnummering één lager bleef staan. De PDF-poort ving dat —
+       maar een poort die altijd rood staat, is geen oplossing. */
+    const schaal = schaalVoor(m);
+    let deel = [];
+    let deelH = KOPHOOGTE;
+    let eerste = true;
+    for (let i = 0; i < (m.blokken || []).length; i += 1) {
+      const bh = blokHoogte(m, i, schaal);
+      if (gebruikt + deelH + bh > BUDGET_MM) {
+        /* Past dit blok niet meer? Dan sluiten wij het blad. Ook wanneer
+           `deel` nog leeg is: de vorige module kan het blad al gevuld hebben.
+           Dat was de fout — de splitser begon altijd op het huidige blad, hoe
+           vol dat ook was, en legde het eerste dakblok van 71 mm bovenop een
+           gebouwkenmerkenmodule van 226 mm. */
+        if (deel.length) {
+          huidig.push({ module: m, blokken: deel, vervolg: !eerste });
+          eerste = false;
+          deel = [];
+        }
+        if (huidig.length) nieuwBlad();
+        deelH = KOPHOOGTE;
+      }
+      deel.push(m.blokken[i]);
+      deelH += bh;
+    }
+    if (deel.length) {
+      if (huidig.length && gebruikt + deelH > BUDGET_MM) nieuwBlad();
+      huidig.push({ module: m, blokken: deel, vervolg: !eerste });
+      gebruikt += deelH;
+    }
   }
   if (huidig.length) bladen.push(huidig);
   return bladen;
@@ -414,7 +504,9 @@ export function meetHtml(rapport) {
 /* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
 .blad{min-height:0;padding:0 16mm;margin:0;break-after:auto;page-break-after:auto}
 </style></head><body><div class="blad">
-${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleHtml(m)}</div>`).join('')}
+${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
+    (m.blokken || []).map((b, i) => `<div data-sectie="${esc(m.sleutel)}#${i}">${blokHtml(b)}</div>`).join('')
+  }${legeStaatHtml(m)}</div>`).join('')}
 </div></body></html>`;
 }
 
@@ -477,7 +569,7 @@ export function renderHtml(rapport, opties = {}) {
 ${bladen.map((groep, i) => `<div class="blad">
   ${i === 0 ? synthBlok : ''}
   ${i === 0 ? `<p class="lead">Deze rapportage is opgemaakt <strong>zonder dat u verbruiksgegevens hoefde aan te leveren</strong>. Alles hieronder komt uit openbare registers, met de bron en de herkomst per gegeven. Waar een gegeven ontbreekt, staat dat er — wij vullen het niet in met een schatting.</p>` : ''}
-  ${groep.map(moduleHtml).join('')}
+  ${groep.map((x) => moduleHtml(x.module, x.blokken, x.vervolg)).join('')}
   ${voet(i + 2)}
 </div>`).join('')}
 </body></html>`;
@@ -486,6 +578,27 @@ ${bladen.map((groep, i) => `<div class="blad">
      PDF er evenveel heeft. Wijkt het af, dan is een blad overgelopen en staat
      er een pagina zonder voetregel in het document. */
   return opties.metTelling ? { html, bladen: totaalBladen } : html;
+}
+
+/**
+ * Elke verplichte bronvermelding van elke bron die het rapport werkelijk
+ * gebruikt. Gevuld uit RECHTEN, zodat deze lijst en de licentiepoort dezelfde
+ * waarheid lezen.
+ */
+function bronvermeldingen(rapport) {
+  const sleutels = new Set();
+  for (const s of gebruikteBronnen(rapport)) {
+    const k = sleutelVoor(s.bron);
+    if (k && !k.startsWith('_')) sleutels.add(k);
+  }
+  const uit = [];
+  for (const k of [...sleutels].sort()) {
+    const r = RECHTEN[k];
+    const credit = r?.credit_print || r?.credit;
+    if (!credit) continue;
+    uit.push({ credit, voorwaarde: r.voorwaarde || null });
+  }
+  return uit;
 }
 
 /** De verantwoording, in dezelfde vorm als een module zodat hij meeloopt. */
@@ -499,6 +612,17 @@ function colofonSecties(rapport) {
       naam: 'Verantwoording', sleutel: '_bronnen', status: MODULESTATUS.GEREED,
       blokken: [
         { soort: 'tabel', kop: 'Gebruikte bronnen', kolommen: ['Bron', 'Waarvoor'], rijen: bronRijen },
+        /* DE VERPLICHTE BRONVERMELDINGEN, uit RECHTEN en niet met de hand.
+           Een lijst die met de hand wordt bijgehouden, loopt achter zodra er
+           een bron bij komt; deze wordt gevuld uit dezelfde tabel die de
+           licentiepoort toetst, dus de twee kunnen niet uit de pas lopen. */
+        {
+          soort: 'credits',
+          kop: 'Bronvermelding',
+          regels: bronvermeldingen(rapport),
+          voet: 'Deze vermeldingen zijn een voorwaarde van de betreffende licenties. Zij horen bij ' +
+            'de gegevens in dit document en mogen er niet van gescheiden worden.',
+        },
         {
           soort: 'tabel', kop: 'Wat wij bewust NIET hebben gebruikt',
           kolommen: ['Bron', 'Welk gegeven', 'Waarom niet'],
@@ -559,6 +683,11 @@ function colofonSecties(rapport) {
 
 function netbeheerderUit(rapport) {
   const m = rapport.modules.find((x) => x.sleutel === 'netbeheerder');
-  const r = m?.blokken?.[0]?.regels?.[0];
-  return r ? r.waarde : null;
+  const regels = m?.blokken?.[0]?.regels || [];
+  if (!regels.length) return null;
+  /* Bij een verdeelde gemeente staan er meer regels. Dan mag de omslag GEEN
+     naam claimen: die zou als vaststelling lezen terwijl het rapport twee
+     bladen verderop zegt dat wij er geen kiezen. */
+  if (regels.length > 1) return 'zie blad over de netbeheerder';
+  return regels[0].waarde;
 }

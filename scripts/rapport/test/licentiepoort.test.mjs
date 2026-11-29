@@ -1,0 +1,158 @@
+/* ============================================================================
+   LICENTIEPOORT — TESTS
+   ----------------------------------------------------------------------------
+   De poort bestaat omdat een onafhankelijke beoordelaar vijf licentiefouten
+   vond in een rapport waarvan alle poorten PASS gaven. Dezelfde fout mag deze
+   poort niet overkomen: de tests hieronder zijn daarom overwegend NEGATIEF.
+   Een poort die alleen groen is op een goed document, bewijst niets.
+   ========================================================================== */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { toetsLicenties, sleutelVoor, gebruikteBronnen, BRONSLEUTEL } from '../licentiepoort.mjs';
+import { RECHTEN } from '../bronnen.mjs';
+import { MODULESTATUS } from '../modules.mjs';
+
+/** Een rapportje met één regel uit één bron. */
+function rapportMet(bron, { status = MODULESTATUS.GEREED } = {}) {
+  return {
+    status: 'GEREED',
+    modules: [{
+      naam: 'Proef', sleutel: 'proef', status,
+      blokken: [{ soort: 'kenmerken', regels: [{ label: 'Iets', waarde: '1', bron }] }],
+      bronnen: [bron],
+    }],
+  };
+}
+
+/* Een document dat elke credit draagt, zodat L3 niet meeruist wanneer een
+   test alleen L1 of L2 wil toetsen. */
+const ALLE_CREDITS = Object.values(RECHTEN)
+  .map((r) => r.credit_print || r.credit).filter(Boolean).join(' · ');
+
+describe('L1 · een onbekende bron is een bevinding, geen stilte', () => {
+  test('een bron die niet in BRONSLEUTEL staat wordt afgekeurd', () => {
+    const u = toetsLicenties(rapportMet('Kadaster Koopsommenregister'), ALLE_CREDITS);
+    assert.equal(u.ok, false);
+    assert.ok(u.bevindingen.some((b) => b.code === 'L1'), JSON.stringify(u.bevindingen));
+  });
+
+  test('eigen gegevens en gebruikersinvoer zijn geen bron', () => {
+    for (const bron of ['aanname van Vibe Energy', 'berekend uit de stappen hierboven', 'door u opgegeven']) {
+      const u = toetsLicenties(rapportMet(bron), ALLE_CREDITS);
+      assert.equal(u.ok, true, `'${bron}' werd als externe bron gelezen`);
+    }
+  });
+
+  test('elke sleutel in BRONSLEUTEL bestaat ook in RECHTEN', () => {
+    for (const [, sleutel] of BRONSLEUTEL) {
+      if (sleutel.startsWith('_')) continue;
+      assert.ok(RECHTEN[sleutel], `BRONSLEUTEL wijst naar '${sleutel}', maar RECHTEN kent die niet`);
+    }
+  });
+});
+
+describe('L2 · een verboden bron mag geen waarde dragen', () => {
+  test('de Locatieserver wordt afgekeurd als bron van een waarde', () => {
+    const u = toetsLicenties(rapportMet('PDOK Locatieserver'), ALLE_CREDITS);
+    assert.equal(u.ok, false);
+    const b = u.bevindingen.find((x) => x.code === 'L2');
+    assert.ok(b, 'L2 vuurde niet');
+    assert.match(b.waarom, /klantrapport: false/);
+  });
+
+  test('EP-Online wordt afgekeurd — ook al hebben wij straks een sleutel', () => {
+    const u = toetsLicenties(rapportMet('EP-Online'), ALLE_CREDITS);
+    assert.ok(u.bevindingen.some((x) => x.code === 'L2'));
+  });
+
+  test('de capaciteitskaart wordt afgekeurd', () => {
+    const u = toetsLicenties(rapportMet('Capaciteitskaart Netbeheer Nederland'), ALLE_CREDITS);
+    assert.ok(u.bevindingen.some((x) => x.code === 'L2'));
+  });
+
+  test('een LEGE module draagt geen waarde en vuurt dus niet', () => {
+    /* Een module die zegt "wij hebben dit niet" noemt zijn bron wél, maar
+       publiceert er niets uit. Die mag niet als overtreding tellen, anders
+       wordt de poort afgezet. */
+    const u = toetsLicenties(rapportMet('EP-Online', { status: MODULESTATUS.LEEG }), ALLE_CREDITS);
+    assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
+  });
+});
+
+describe('L3 · de verplichte bronvermelding moet in het DOCUMENT staan', () => {
+  const metDak = rapportMet('3DBAG');
+
+  test('zonder de 3DBAG-creditregel faalt de poort', () => {
+    const u = toetsLicenties(metDak, '<p>Een document zonder enige bronvermelding.</p>');
+    assert.equal(u.ok, false);
+    const b = u.bevindingen.find((x) => x.code === 'L3');
+    assert.ok(b, 'L3 vuurde niet');
+    assert.match(b.waarom, /3DBAG door tudelft3d en 3DGI/);
+  });
+
+  test('met de creditregel slaagt hij', () => {
+    const u = toetsLicenties(metDak, `<p>${RECHTEN.drie_d_bag.credit_print}</p>`);
+    assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
+  });
+
+  test('een HALVE creditregel telt niet', () => {
+    /* "© 3DBAG" zonder de rest is geen attributie. */
+    const u = toetsLicenties(metDak, '<p>© 3DBAG</p>');
+    assert.equal(u.ok, false);
+  });
+
+  test('de credit mag ge-escapet in de HTML staan', () => {
+    const u = toetsLicenties(rapportMet('CBS OData, tabel 81575NED'),
+      '<p>Bron: CBS, CC BY 4.0 &quot;Vestigingen&quot;</p>');
+    assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
+  });
+
+  test('zonder document draait L3 niet, maar L1 en L2 wel', () => {
+    const u = toetsLicenties(rapportMet('3DBAG'), null);
+    assert.equal(u.ok, true, 'L3 hoort over te slaan zonder document');
+    const v = toetsLicenties(rapportMet('PDOK Locatieserver'), null);
+    assert.equal(v.ok, false, 'L2 hoort ook zonder document te draaien');
+  });
+});
+
+describe('de poort op echte rapporten', () => {
+  test('gebruikteBronnen vindt de bron van elke regel én van elke rekenstap', () => {
+    const r = {
+      modules: [{
+        sleutel: 'dak', status: MODULESTATUS.GEREED,
+        blokken: [
+          { soort: 'kenmerken', regels: [{ label: 'A', waarde: '1', bron: '3DBAG' }] },
+          { soort: 'rekenstap', stappen: [{ wat: 'B', getal: '2', bron: 'PVGIS' }, { wat: 'C' }] },
+        ],
+        bronnen: ['3DBAG'],
+      }],
+    };
+    const g = gebruikteBronnen(r);
+    assert.ok(g.some((x) => x.bron === '3DBAG'));
+    assert.ok(g.some((x) => x.bron === 'PVGIS'));
+    assert.equal(g.length, 3, 'een stap zonder getal hoort niet mee te tellen');
+  });
+
+  test('sleutelVoor herkent de bronnamen zoals ze in het rapport staan', () => {
+    const paren = [
+      ['PDOK BAG WFS (bag:verblijfsobject)', 'pdok_bag_wfs'],
+      ['PDOK BAG WFS (bag:pand)', 'pdok_bag_wfs'],
+      ['3DBAG', 'drie_d_bag'],
+      ['PVGIS (JRC, Europese Commissie)', 'pvgis'],
+      ['PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied', 'bestuurlijke_gebieden'],
+      ['CBS OData, tabel 81575NED "Vestigingen van bedrijven; bedrijfstak, gemeente"', 'cbs'],
+      ['Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)', 'netbeheerder_register'],
+      ['Eigen projectregister', 'projecten_eigen'],
+    ];
+    for (const [naam, verwacht] of paren) {
+      assert.equal(sleutelVoor(naam), verwacht, `'${naam}'`);
+    }
+  });
+
+  test('de Locatieserver wordt NIET als BAG gelezen', () => {
+    /* De volgorde in BRONSLEUTEL doet ertoe: 'PDOK Locatieserver' bevat geen
+       'bag wfs', maar een slordig patroon zou het alsnog kunnen vangen. */
+    assert.equal(sleutelVoor('PDOK Locatieserver'), 'pdok_locatieserver');
+    assert.equal(sleutelVoor('PDOK Locatieserver v3_1'), 'pdok_locatieserver');
+  });
+});

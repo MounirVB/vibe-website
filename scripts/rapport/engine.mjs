@@ -47,6 +47,7 @@ export function lokaleBronnen() {
     projGeo: 'data/bewijs/projecten-geo.json',
     vestigingen: 'data/bewijs/vestigingen.json',
     bedrijfstakken: 'data/bewijs/bedrijfstakken.json',
+    bestuurlijk: 'data/geo/bestuurlijke-gebieden.json',
     projecten: 'scripts/projecten.json',
   };
   const uit = { _hashes: {} };
@@ -97,8 +98,33 @@ export function hellingVoorDak(dak) {
 }
 
 /* ---------------------------------------------------------- stap 1: feiten */
+/**
+ * Normaliseert het vastgoedtype, of geeft null bij een onbekende waarde.
+ *
+ * GEMETEN FOUT. Hier stond `VASTGOEDTYPEN[x] ? x : 'bedrijfspand'`. Daardoor
+ * werd `--type Appartement` — met een hoofdletter — stil een BEDRIJFSPAND, en
+ * dat is precies het type dat het dak wél toeschrijft. Op een echt adres gaf
+ * dat een rapport waarin het dak van een complex van 69 woningen aan één
+ * appartement van 60 m² werd toegerekend: 140,6 kWp, 133.008 kWh per jaar.
+ *
+ * Een typefout in één veld mag nooit de weigering uitschakelen die het hele
+ * acceptatiecriterium A1.7 draagt. Onbekend is voortaan een FOUT.
+ */
+export function normaliseerType(t) {
+  if (t === undefined || t === null || t === '') return 'bedrijfspand';
+  const sleutel = String(t).toLowerCase().trim();
+  return VASTGOEDTYPEN[sleutel] ? sleutel : null;
+}
+
 export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
-  const type = VASTGOEDTYPEN[aanvraag.vastgoedtype] ? aanvraag.vastgoedtype : 'bedrijfspand';
+  const type = normaliseerType(aanvraag.vastgoedtype);
+  if (type === null) {
+    return {
+      _aanvraag: { ...aanvraag },
+      _blokkade: `'${aanvraag.vastgoedtype}' is geen bekend vastgoedtype. Bekend zijn: ` +
+        `${Object.keys(VASTGOEDTYPEN).join(', ')}.`,
+    };
+  }
   const feiten = { _aanvraag: { ...aanvraag, vastgoedtype: type } };
 
   /* 1a · adres, tenzij het een gebiedsrapportage is */
@@ -111,8 +137,19 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     ? feiten.adres.waarde.gemeentecode
     : null;
   const gem = gemeenteUit(bronnen, { gemeentecode: code || aanvraag.gemeentecode, gemeente: aanvraag.gemeente });
-  feiten.gemeente = gem;
-  feiten.geoBron = bronnen.geoBron;
+  /* DE GETOONDE NAAM KOMT UIT EEN BRON MET EEN LICENTIE. Het register
+     `data/geo/gemeenten.json` is bij de Locatieserver opgehaald en die draagt
+     geen licentieverklaring; zijn velden mogen dus niet in een klantdocument.
+     `bestuurlijke-gebieden.json` levert dezelfde gemeente onder CC BY 4.0 —
+     gemeten: 340 van 342 namen en 342 van 342 provincienamen gelijk. Waar ze
+     verschillen nemen wij de formele naam, want dat is de naam waarvan wij het
+     gebruiksrecht kunnen aantonen. */
+  const formeel = gem ? bronnen.bestuurlijk?.per_gemeente?.[gem.gemeentecode] : null;
+  feiten.gemeente = gem ? { ...gem, naam: formeel?.naam || gem.naam, provincie: formeel?.provincie || gem.provincie } : gem;
+  feiten.gemeenteNaamGelicentieerd = Boolean(formeel);
+  feiten.geoBron = formeel
+    ? { bron: bronnen.bestuurlijk.bron, endpoint: bronnen.bestuurlijk.bron_url, ophaaldatum: bronnen.bestuurlijk.ophaaldatum, credit: bronnen.bestuurlijk.credit }
+    : bronnen.geoBron;
 
   if (!gem) {
     feiten._blokkade = code || aanvraag.gemeente || aanvraag.gemeentecode
@@ -192,27 +229,44 @@ export function dataversie(feiten) {
   /* De hash mag NIET over het hele feitenobject: `opgehaald` verandert elke
      dag en dan is geen twee rapporten ooit dezelfde versie. De versie dekt de
      inhoud van de bronnen, niet het moment van ophalen. */
+  /* GEMETEN FOUT. Deze lijst dekte `verblijfsobject` en `netbeheerder` niet.
+     Gevolg: een rapport over een ANDER adres met een TIENVOUDIGE oppervlakte
+     en een ANDERE netbeheerder kreeg dezelfde dataversie — terwijl het
+     verblijfsobject juist de bron is van de adresregel, de oppervlakte en het
+     gebruiksdoel. Ook de uitgezette modules telden niet mee, dus twee
+     documenten met verschillende inhoud deelden één versienummer.
+
+     Het blad 'Reproduceerbaarheid' drukte intussen af dat hetzelfde nummer
+     hetzelfde document oplevert. Een onjuiste bewering in een klantdocument
+     is erger dan een ontbrekende. */
   const kern = {
     lokaal: feiten._bronhashes,
     aanvraag: { ...feiten._aanvraag },
-    extern: ['adres', 'pand', 'dak', 'opbrengst'].map((k) => {
-      const f = feiten[k];
-      return f ? { k, status: f.status, waarde: f.waarde } : { k, status: 'AFWEZIG' };
-    }),
+    uit: [...(feiten._uitgeschakeld || [])].sort(),
+    extern: ['adres', 'verblijfsobject', 'pand', 'dak', 'opbrengst', 'netbeheerder', 'projecten', 'vestigingen', 'bedrijfstakken']
+      .map((k) => {
+        const f = feiten[k];
+        return f ? { k, status: f.status, waarde: f.waarde } : { k, status: 'AFWEZIG' };
+      }),
+    gemeente: feiten.gemeente ? { code: feiten.gemeente.gemeentecode, naam: feiten.gemeente.naam } : null,
   };
   return `dv1-${hash(kern).slice(0, 16)}`;
 }
 
 /* ------------------------------------------------------- stap 3: samenstellen */
-export function stelSamen(feiten, { uit = [] } = {}) {
-  const type = feiten._aanvraag.vastgoedtype;
-  const ctx = { vastgoedtype: type, entiteit: VASTGOEDTYPEN[type].entiteit };
+export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
+  /* De uitgeschakelde modules horen bij de IDENTITEIT van het rapport: twee
+     documenten met dezelfde bronnen maar een andere moduleselectie zijn niet
+     hetzelfde document. */
+  feiten._uitgeschakeld = uit;
+  const type = normaliseerType(feiten._aanvraag?.vastgoedtype);
+  const ctx = { vastgoedtype: type, entiteit: type ? VASTGOEDTYPEN[type].entiteit : null };
 
   if (feiten._blokkade) {
     return {
       status: 'ONVOLDOENDE_DATA', waarom: feiten._blokkade,
-      vastgoedtype: type, modules: [], dataversie: dataversie(feiten),
-      generatiedatum: new Date().toISOString().slice(0, 10),
+      vastgoedtype: type || null, modules: [], dataversie: dataversie(feiten),
+      generatiedatum: generatiedatum || feiten._generatiedatum || new Date().toISOString().slice(0, 10),
     };
   }
 
@@ -238,7 +292,7 @@ export function stelSamen(feiten, { uit = [] } = {}) {
       status: 'ONVOLDOENDE_DATA',
       waarom: `de minimumset is niet compleet: ${ontbreekt.map((x) => `${x.sleutel} is ${x.status.toLowerCase()}`).join(' en ')}`,
       vastgoedtype: type, modules, dataversie: dataversie(feiten),
-      generatiedatum: new Date().toISOString().slice(0, 10),
+      generatiedatum: generatiedatum || feiten._generatiedatum || new Date().toISOString().slice(0, 10),
     };
   }
 
@@ -249,33 +303,62 @@ export function stelSamen(feiten, { uit = [] } = {}) {
     typelabel: VASTGOEDTYPEN[type].label,
     titel: titelVoor(feiten, type),
     ondertitel: ondertitelVoor(feiten, type),
-    gemeente: feiten.gemeente,
-    adres: feiten.adres?.status === B.STATUS.GEMETEN ? feiten.adres.waarde : null,
+    /* Alleen de drie velden die het rapport toont. Het volledige
+       gemeenteobject draagt ook slug, aliassen en centroïde uit het
+       Locatieserver-register — plumbing van de engine, geen inhoud van een
+       klantdocument, en het gaat straks als JSON naar het CRM. */
+    gemeente: {
+      gemeentecode: feiten.gemeente.gemeentecode,
+      naam: feiten.gemeente.naam,
+      provincie: feiten.gemeente.provincie,
+    },
+    /* Het rapportOBJECT draagt dezelfde grens als het document: geen
+       Locatieserver-velden. De architectuurregel was alleen in de renderer
+       gehandhaafd, waardoor `weergavenaam` en `coordinaat` wél in het JSON
+       naast de PDF stonden — en dat JSON gaat straks naar het CRM. */
+    adres: feiten.verblijfsobject?.status === B.STATUS.GEMETEN
+      ? {
+        adresregel: feiten.verblijfsobject.waarde.adresregel,
+        postcode: feiten.verblijfsobject.waarde.postcode,
+        woonplaats: feiten.verblijfsobject.waarde.woonplaats,
+        vbo_id: feiten.verblijfsobject.waarde.identificatie,
+      }
+      : null,
     pand_id: feiten.verblijfsobject?.waarde?.pand_id || null,
     matchkwaliteit: feiten.adres?.matchkwaliteit || null,
     modules,
     bronnen,
     geweigerd: feiten._geweigerd || [],
     dataversie: dataversie(feiten),
-    generatiedatum: new Date().toISOString().slice(0, 10),
+    generatiedatum: generatiedatum || feiten._generatiedatum || new Date().toISOString().slice(0, 10),
     synthetisch: Boolean(feiten._aanvraag.synthetisch),
   };
 }
 
 function titelVoor(feiten, type) {
   if (type === 'gebied') return `Energie-inzicht ${feiten.gemeente.naam}`;
-  const a = feiten.adres?.waarde;
-  if (!a) return `Energie-inzicht ${feiten.gemeente.naam}`;
-  const straat = [a.straat, a.huisnummer].filter((x) => x !== null && x !== undefined).join(' ');
-  return straat || a.weergavenaam;
+  /* De titel komt uit de BAG, dan uit wat de aanvrager zelf opgaf, en anders
+     uit de gemeente. NOOIT uit de `weergavenaam` van de Locatieserver — die
+     terugval stond er wel, en dan belandt een veld van een bron zonder
+     licentie in de <h1> en de <title> van het document. */
+  const v = feiten.verblijfsobject?.waarde;
+  if (v?.adresregel) {
+    const links = String(v.adresregel).split(',')[0].trim();
+    if (links) return links;
+  }
+  const inv = feiten._aanvraag || {};
+  const ingetypt = [inv.straat, inv.huisnummer].filter(Boolean).join(' ').trim();
+  if (ingetypt) return ingetypt;
+  return `Energie-inzicht ${feiten.gemeente.naam}`;
 }
 
 function ondertitelVoor(feiten, type) {
   const g = feiten.gemeente;
   const L = VASTGOEDTYPEN[type].label;
   if (type === 'gebied') return `Gebiedsrapportage · gemeente ${g.naam}, provincie ${g.provincie}`;
-  const a = feiten.adres?.waarde;
-  return `${L} · ${a?.postcode ? `${a.postcode} ` : ''}${a?.woonplaats || g.naam}`;
+  /* Postcode en woonplaats uit de BAG, niet uit de Locatieserver. */
+  const v = feiten.verblijfsobject?.waarde;
+  return `${L} · ${v?.postcode ? `${v.postcode} ` : ''}${v?.woonplaats || g.naam}`;
 }
 
 /* --------------------------------------------------------------- de volle gang */
@@ -291,7 +374,10 @@ export async function maakRapport(aanvraag, opties = {}) {
       if (!opties.momentopnameMap) return null;
       mkdirSync(opties.momentopnameMap, { recursive: true });
       const pad = join(opties.momentopnameMap, `${rapport.dataversie}.json`);
-      writeFileSync(pad, JSON.stringify({ feiten, aanvraag, gemeten: gemeten || null }, null, 2));
+      writeFileSync(pad, JSON.stringify({
+        feiten: { ...feiten, _generatiedatum: rapport.generatiedatum },
+        aanvraag, gemeten: gemeten || null, generatiedatum: rapport.generatiedatum,
+      }, null, 2));
       return pad;
     },
   };
@@ -306,8 +392,29 @@ export async function maakRapport(aanvraag, opties = {}) {
  * byte-identiek wordt. Reproduceerbaarheid mag niet van toeval afhangen.
  */
 export function uitMomentopname(pad, opties = {}) {
-  const { feiten, gemeten } = JSON.parse(readFileSync(pad, 'utf8'));
-  return { rapport: stelSamen(feiten, opties), gemeten: gemeten || null };
+  let ruw;
+  try {
+    ruw = readFileSync(pad, 'utf8');
+  } catch (e) {
+    throw new Error(`de momentopname ${pad} is niet te lezen: ${e.code || e.message}`);
+  }
+  let inhoud;
+  try {
+    inhoud = JSON.parse(ruw);
+  } catch {
+    throw new Error(`de momentopname ${pad} is geen geldige JSON`);
+  }
+  const { feiten, gemeten, generatiedatum } = inhoud || {};
+  if (!feiten || !feiten._aanvraag) {
+    throw new Error(`de momentopname ${pad} draagt geen feiten; dit is geen momentopname van deze engine`);
+  }
+  /* De generatiedatum komt UIT de momentopname en niet uit de klok. Anders
+     levert dezelfde dataversie morgen een ander document op, en dat is precies
+     wat het rapport zelf belooft dat niet gebeurt. */
+  return {
+    rapport: stelSamen(feiten, { ...opties, generatiedatum: generatiedatum || feiten._generatiedatum }),
+    gemeten: gemeten || null,
+  };
 }
 
 export { existsSync };

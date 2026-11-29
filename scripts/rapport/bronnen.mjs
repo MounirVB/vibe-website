@@ -90,8 +90,26 @@ export const RECHTEN = {
     intern: true, klantrapport: true, publiek: true,
     licentie: 'CC BY 4.0 (Properties.License)',
     credit: 'CBS, CC BY 4.0',
+    voorwaarde: 'altijd met de tabel-id en, waar de tabel er een draagt, de eenheid uit MeasureCodes',
   },
-  netbeheerder_register: { intern: true, klantrapport: true, publiek: true, licentie: 'eigen afgeleide uit mijnaansluiting open data' },
+  /* Gemeente- en provincienaam. Gemeten op de collectiewortel:
+     `license: CC BY 4.0`. Dit vervangt de Locatieserver voor de twee velden
+     die in elk klantrapport staan. */
+  bestuurlijke_gebieden: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC BY 4.0 (licentieverwijzing op de collectiewortel van de dienst)',
+    credit: 'Bestuurlijke Gebieden, Kadaster — CC BY 4.0',
+  },
+  /* Het netbeheerderregister is een AFGELEIDE van twee bronnen, en de tweede
+     daarvan draagt een naamsvermeldingsplicht. Hier stond alleen
+     'eigen afgeleide uit mijnaansluiting open data' — dat is een
+     herkomstbewering en geen licentie, en het liet de CC BY 4.0-ingrediënt
+     onvermeld in elk rapport. */
+  netbeheerder_register: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).',
+    credit: 'Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0.',
+  },
   projecten_eigen: { intern: true, klantrapport: true, publiek: true, licentie: 'eigen gegevens' },
   /* GECORRIGEERD. Het registerrecord op data.overheid.nl geeft
      `license_id = geslotenlicentie`, `license_title = "Geen open licentie"`.
@@ -119,8 +137,30 @@ export const RECHTEN = {
 const UA = 'vibe-report-engine/0.1 (fase 1 lokaal; read-only)';
 const TIMEOUT_MS = Number(process.env.RAPPORT_TIMEOUT_MS || 15000);
 
+/* HET INJECTIEPUNT VOOR TESTS.
+   Een mutatieharnas stelde vast dat `adres()`, `verblijfsobject()`, `pand()`,
+   `dak()` en `opbrengst()` door GEEN ENKELE test werden aangeroepen: 18 van
+   26 mutaties overleefden, waaronder het weghalen van het
+   `NL.IMBAG.Pand.`-voorvoegsel en van de maaiveldaftrek. De oorzaak was
+   praktisch — die functies raken het netwerk, en een test die van PDOK afhangt
+   is op een slechte dag rood zonder dat er iets kapot is.
+
+   Daarom één plek waar het netwerk vervangbaar is. Alleen tests zetten hem;
+   productie laat hem op null en gebruikt `fetch`. */
+let haalVervanger = null;
+
+/** Alleen voor tests. Geef null mee om het echte netwerk terug te zetten. */
+export function _zetHaalVoorTests(fn) {
+  haalVervanger = fn;
+}
+
 /** Eén plek voor het netwerk: timeout, retry en een eerlijke foutvorm. */
-async function haal(url, { pogingen = 2 } = {}) {
+async function haal(url, opties = {}) {
+  if (haalVervanger) return haalVervanger(url, opties);
+  return haalEcht(url, opties);
+}
+
+async function haalEcht(url, { pogingen = 2 } = {}) {
   let laatste = null;
   for (let i = 1; i <= pogingen; i += 1) {
     const ac = new AbortController();
@@ -128,7 +168,24 @@ async function haal(url, { pogingen = 2 } = {}) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: ac.signal });
       const ct = r.headers.get('content-type') || '';
+      /* GEMETEN VAL. `r.ok` alleen is niet genoeg. Een proxy, een
+         gastennetwerk of een onderhoudspagina antwoordt met HTTP 200 én HTML.
+         Dan is `body.features` undefined en concludeerde de adapter "de BAG
+         kent geen verblijfsobject met identificatie X" — een POSITIEVE
+         bewering over het register, terwijl het register niets heeft gezegd.
+         Een storing moet als storing aankomen. */
+      if (r.ok && !/json/.test(ct)) {
+        laatste = `de bron antwoordde met ${ct || 'een onbekend type'} in plaats van JSON`;
+        continue;
+      }
       const body = /json/.test(ct) ? await r.json() : await r.text();
+      /* Een 5xx is een tijdelijke storing en verdient de tweede poging die
+         alleen transportfouten kregen. Register A beweerde "één herhaling";
+         dat gold niet voor een 500. */
+      if (!r.ok && r.status >= 500 && i < pogingen) {
+        laatste = `HTTP ${r.status}`;
+        continue;
+      }
       return { ok: r.ok, status: r.status, body, ct };
     } catch (e) {
       laatste = e.name === 'AbortError' ? 'timeout' : String(e.message);
@@ -149,7 +206,29 @@ function omhulsel(status, waarde, extra = {}) {
    Dat is de hele reden dat die module bestaat. */
 const LS = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
 
-export async function adres({ postcode, huisnummer, toevoeging, straat, plaats, gemeente }) {
+/* GEMETEN VAL. "Spui 70 Den Haag" leverde ONVOLDOENDE_DATA met de reden
+   "geen enkele past bij de vraag (beste: 'Spui 70, 2511BT 's-Gravenhage')".
+   De registers dragen de formele naam, de klant typt de spreektaalnaam, en de
+   woordgrensmatching van `adresmatch` weigert dan terecht — maar daarmee is
+   geen enkel adres in Den Haag te rapporteren. Deze tabel vertaalt de vraag
+   vóór hij de geocoder in gaat; hij verzwakt de matching niet. */
+const SPREEKTAAL = new Map([
+  ['den haag', "'s-Gravenhage"],
+  ['s-gravenhage', "'s-Gravenhage"],
+  ['den bosch', "'s-Hertogenbosch"],
+  ['s-hertogenbosch', "'s-Hertogenbosch"],
+  ['sgravenhage', "'s-Gravenhage"],
+]);
+
+export function formelePlaats(p) {
+  if (!p) return p;
+  const n = String(p).toLowerCase().replace(/[''`]/g, '').trim();
+  return SPREEKTAAL.get(n) || p;
+}
+
+export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: plaatsRuw, gemeente: gemeenteRuw }) {
+  const plaats = formelePlaats(plaatsRuw);
+  const gemeente = formelePlaats(gemeenteRuw);
   const delen = [straat, huisnummer, toevoeging, postcode, plaats || gemeente].filter(Boolean);
   const vraag = delen.join(' ').trim();
   if (!vraag) {
@@ -215,7 +294,15 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats, 
   const kwaliteit = oordeel.uitkomst === UITKOMST.ONVOLDOENDE_ZEKER || zelfdeNummer.length > 1 ? 'B' : 'A';
 
   return omhulsel(STATUS.GEMETEN, {
-    weergavenaam: t.weergavenaam,
+    /* GEEN `weergavenaam`. Die is van de Locatieserver, en die draagt geen
+       licentie. De weergave komt uit `verblijfsobject().adresregel`, gebouwd
+       uit BAG-velden onder CC0. Hij stond hier nog en reisde daardoor mee in
+       elke momentopname — mijn eigen nieuwe test betrapte dat.
+
+       In `waarom` staat hij WEL, en dat is bewust: dat veld is diagnostiek
+       voor de aanvrager zelf ("beste treffer: Spui 70 in 's-Gravenhage"), en
+       het helpt iemand die Den Haag intypte zijn vraag te corrigeren. Het is
+       geen gegeven dat wij over een pand publiceren. */
     vbo_id: t.adresseerbaarobject_id || null,
     nummeraanduiding_id: t.nummeraanduiding_id || null,
     /* GEMETEN: de Locatieserver geeft GEEN pand-identificatie terug, op `free`
@@ -428,6 +515,23 @@ export async function dak(pandId) {
     hoogte_dak_nap_m: typeof a.b3_h_dak_50p === 'number' ? Number(a.b3_h_dak_50p.toFixed(1)) : null,
     opp_grondvlak_m2: typeof a.b3_opp_grond === 'number' ? Number(a.b3_opp_grond.toFixed(1)) : null,
     glasdak: a.b3_is_glas_dak === true,
+    /* Een kas is geen draagvlak voor panelen, en de glasdakvlag alleen vangt
+       hem niet: er bestaan panden met `b3_kas_warenhuis = true` én
+       `b3_is_glas_dak = false`. Een daarvan meet 60.952 m² dak — dat zou
+       7.680 kWp opleveren in een klantdocument. */
+    kas: a.b3_kas_warenhuis === true,
+    /* DE KWALITEITSVLAGGEN. Zonder deze drie drukt het rapport een
+       modelartefact af als VASTGESTELD_FEIT:
+       - `b3_extrusie === 'lod11_fallback'` betekent dat er GEEN dak is
+         gemodelleerd maar een doosdeksel op het grondvlak gelegd. Dan is
+         `b3_opp_dak_plat` per definitie gelijk aan het grondvlak;
+       - `b3_kwaliteitsindicator === false` is het oordeel van de bron zelf;
+       - `b3_nodata_fractie_ahn*` van 1 betekent dat er geen hoogtemeting
+         onder dit pand lag. */
+    extrusie: a.b3_extrusie || null,
+    doosdeksel: a.b3_extrusie === 'lod11_fallback',
+    kwaliteit_ok: a.b3_kwaliteitsindicator !== false,
+    nodata_hoogte: a.b3_nodata_fractie_ahn5 === 1 || a.b3_nodata_fractie_ahn4 === 1,
     bouwjaar: a.oorspronkelijkbouwjaar ?? null,
   }, {
     bron: '3DBAG', bron_url: url,
@@ -443,7 +547,11 @@ export async function dak(pandId) {
 /* ------------------------------------------------------------------ 4 · PVGIS
    Een opbrengstgetal zonder hellingshoek, oriëntatie, verlies en modelversie is
    onweerlegbaar. Alle vier gaan daarom mee in de waarde, niet in een voetnoot. */
-const PVGIS = 'https://re.jrc.ec.europa.eu/api/v5_2/PVcalc';
+/* v5_3 en niet v5_2. Gemeten 29 november 2026: v5_2 rekent met PVGIS-SARAH2,
+   v5_3 met PVGIS-SARAH3 + ERA5 over 2005–2023 én met de horizon uit het
+   hoogtemodel. Het register claimde SARAH3 terwijl de code v5_2 aanriep — een
+   claim die alleen klopte omdat de test hem uit een verzonnen fixture las. */
+const PVGIS = 'https://re.jrc.ec.europa.eu/api/v5_3/PVcalc';
 
 export async function opbrengst({ coordinaat, hoek = 35, azimut = 0, verlies = 14, kwp = 1 }) {
   if (!coordinaat) {
@@ -464,8 +572,19 @@ export async function opbrengst({ coordinaat, hoek = 35, azimut = 0, verlies = 1
   }
   return omhulsel(STATUS.GEMETEN, {
     kwh_per_kwp_per_jaar: Math.round(ey / kwp),
-    aannames: { hellingshoek_graden: hoek, azimut_graden: azimut, systeemverlies_procent: verlies },
-    modelversie: r.body?.inputs?.meteo_data?.radiation_db || 'PVGIS v5_2',
+    /* Alle aannames in ÉÉN object, inclusief de modelversie. Die stond er
+       eerder naast en werd daardoor nergens gerenderd, terwijl het register
+       beweerde dat alle vier meereizen. */
+    aannames: {
+      hellingshoek_graden: hoek,
+      azimut_graden: azimut,
+      systeemverlies_procent: verlies,
+      modelversie: r.body?.inputs?.meteo_data?.radiation_db || 'PVGIS v5_3',
+      jaren: r.body?.inputs?.meteo_data
+        ? `${r.body.inputs.meteo_data.year_min}–${r.body.inputs.meteo_data.year_max}`
+        : null,
+    },
+    modelversie: r.body?.inputs?.meteo_data?.radiation_db || 'PVGIS v5_3',
   }, {
     bron: 'PVGIS (JRC, Europese Commissie)', bron_url: url,
     herkomst: HERKOMST.INDICATIEVE_SCHATTING, mag: RECHTEN.pvgis,
@@ -488,10 +607,25 @@ export function netbeheerder(gemeentecode, register) {
       herkomst: HERKOMST.AFGELEID,
     });
   }
+  /* GEMETEN FOUT. Hier stond `nb.alternatieven || nb.anderen`, en geen van
+     beide velden bestaat in `netbeheerders.json`. Het bestand draagt
+     `verdeling`: een lijst van {label, aandeel}. De alternatieven vielen dus
+     stil weg, en in 31 gemeenten stond in het rapport de regel
+     "Netbeheerders in deze gemeente: Enexis" — een meervoudslabel met één
+     naam — pal naast de zin "Wij kiezen er daarom geen voor".
+     Erger nog: op twee gecontroleerde adressen was de genoemde netbeheerder
+     ook nog de verkeerde, omdat alleen de grootste werd getoond. */
+  const verdeling = Array.isArray(nb.verdeling) ? nb.verdeling : [];
+  const anderen = verdeling
+    .filter((v) => v.label && v.label !== nb.netbeheerder)
+    .sort((a, b) => (b.aandeel || 0) - (a.aandeel || 0));
+
   return omhulsel(STATUS.GEMETEN, {
     netbeheerder: nb.netbeheerder,
     zekerheid: nb.zekerheid || (nb.zeker ? 'EENDUIDIG' : 'ONBEKEND'),
-    alternatieven: nb.alternatieven || nb.anderen || [],
+    aandeel_grootste: nb.aandeel_grootste ?? null,
+    verdeling,
+    alternatieven: anderen,
   }, {
     bron: register.bron || 'Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)',
     bron_url: register.bron_url || null,

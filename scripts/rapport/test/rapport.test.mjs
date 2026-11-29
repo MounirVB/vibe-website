@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { STATUS, HERKOMST, RECHTEN, capaciteitskaart, netbeheerder, projecten } from '../bronnen.mjs';
 import { MODULES, MODULESTATUS, dakEnOpbrengst, gebouwkenmerken, netbeheerderModule, praktijkcases } from '../modules.mjs';
-import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen } from '../engine.mjs';
+import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen, normaliseerType, hellingVoorDak } from '../engine.mjs';
 import { toets, TAALPOORTEN, plat } from '../taalpoorten.mjs';
 import { renderHtml, bladenVoor, hoogteVanModule } from '../render.mjs';
 import { meetPdf, keurPdf, A4_PT } from '../pdf.mjs';
@@ -370,6 +370,187 @@ describe('A1.7 · toeschrijving van het dak', () => {
   });
 });
 
+/* ========================================= plausibiliteit en tegenspraak
+   Alles hieronder komt uit een vijandige review die met echte adressen en een
+   lokale stub probeerde een fout getal in een klantrapport te krijgen. */
+describe('de engine weigert een onhoudbaar getal', () => {
+  const metDak = (over) => feitenBasis({
+    dak: { status: STATUS.GEMETEN, bron: '3DBAG', herkomst: HERKOMST.VASTGESTELD_FEIT,
+      waarde: { opp_dak_plat_m2: 600, opp_dak_schuin_m2: 0, opp_dak_totaal_m2: 600,
+        dak_type: 'horizontal', bouwlagen: 2, hoogte_boven_maaiveld_m: 8.2,
+        opp_grondvlak_m2: 620, glasdak: false, ...over } },
+  });
+
+  test('een dak van 9 biljoen m² levert GEEN opbrengst', () => {
+    const m = dakEnOpbrengst(metDak({ opp_dak_plat_m2: 9e12, opp_dak_totaal_m2: 9e12 }), {});
+    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'),
+      'een absurd oppervlak gaf eerder 1,15 petawattuur in een klantdocument');
+    assert.match(alleTekst(m), /buiten elke realistische grens/);
+  });
+
+  test('een negatieve opbrengst per kWp levert GEEN opbrengst', () => {
+    const f = metDak();
+    f.opbrengst.waarde.kwh_per_kwp_per_jaar = -400;
+    const m = dakEnOpbrengst(f, {});
+    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.ok(!/-[\d.]+\s*kWh/.test(alleTekst(m)), 'er stond een negatieve jaaropbrengst in het rapport');
+  });
+
+  test('2.500 kWh per kWp is in Nederland onmogelijk en wordt geweigerd', () => {
+    const f = metDak();
+    f.opbrengst.waarde.kwh_per_kwp_per_jaar = 2500;
+    assert.ok(!dakEnOpbrengst(f, {}).blokken.some((b) => b.soort === 'rekenstap'));
+  });
+
+  test('een normale waarde komt er gewoon door', () => {
+    assert.ok(dakEnOpbrengst(metDak(), {}).blokken.some((b) => b.soort === 'rekenstap'),
+      'de grenzen mogen een gewoon dak niet tegenhouden');
+  });
+
+  test('een doosdeksel levert geen oppervlak en geen opbrengst', () => {
+    /* `b3_extrusie = lod11_fallback` betekent dat het model het grondvlak als
+       dak heeft aangenomen. Dat als VASTGESTELD_FEIT afdrukken is onjuist. */
+    const m = dakEnOpbrengst(metDak({ doosdeksel: true, opp_dak_plat_m2: 60952 }), {});
+    assert.ok(!/m²/.test(alleTekst(m)), 'een aangenomen dak hoort geen oppervlak te tonen');
+    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.match(alleTekst(m), /geen dakvlak hebben kunnen afleiden|geen gemodelleerde vorm/);
+  });
+
+  test('een kas krijgt geen panelen, ook zonder glasdakvlag', () => {
+    const m = dakEnOpbrengst(metDak({ kas: true, glasdak: false }), {});
+    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.match(alleTekst(m), /kas of warenhuis/);
+  });
+
+  test('de kwaliteitsvlag van de bron wordt aan de lezer gemeld', () => {
+    const m = dakEnOpbrengst(metDak({ kwaliteit_ok: false }), {});
+    assert.match(alleTekst(m), /minder zeker van zichzelf/);
+  });
+});
+
+describe('de hellingshoek volgt uit het gemeten dak', () => {
+  const dakMet = (plat, schuin) => ({ waarde: { opp_dak_plat_m2: plat, opp_dak_schuin_m2: schuin } });
+
+  test('een plat dak krijgt een lage hoek, geen 35 graden', () => {
+    /* 35° is de hoek van een schuin dak op het zuiden en levert per kWp het
+       meeste op. Die invullen op een plat dak maakt van een indicatie het
+       gunstigste geval dat bestaat. */
+    assert.equal(hellingVoorDak(dakMet(600, 0)), 12);
+    assert.equal(hellingVoorDak(dakMet(657.6, 142.7)), 12, '82 % plat is overwegend plat');
+  });
+
+  test('een schuin dak krijgt 35 graden', () => {
+    assert.equal(hellingVoorDak(dakMet(0, 80)), 35);
+    assert.equal(hellingVoorDak(dakMet(10, 90)), 35);
+  });
+
+  test('een gemengd dak zit ertussenin', () => {
+    assert.equal(hellingVoorDak(dakMet(50, 50)), 20);
+  });
+
+  test('zonder dakgegevens valt hij terug op 35, en dan is er toch geen opbrengst', () => {
+    assert.equal(hellingVoorDak(null), 35);
+    assert.equal(hellingVoorDak({ waarde: {} }), 35);
+  });
+});
+
+describe('de opbrengst is een bandbreedte waar oriëntatie onbekend is', () => {
+  /* De fixture moet INTERN CONSISTENT zijn, anders slaat de kruiscontrole aan
+     en is er helemaal geen rekenstap om te toetsen. Dat overkwam de eerste
+     versie van deze test — de poort deed precies zijn werk. */
+  const metSchuin = (plat, schuin) => feitenBasis({
+    verblijfsobject: { status: STATUS.GEMETEN, bron: 'PDOK BAG WFS (bag:verblijfsobject)',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+      waarde: { identificatie: 'x', pand_id: 'y', oppervlakte_m2: 80, adresregel: 'Teststraat 1, 1234AB Arnhem' } },
+    dak: { status: STATUS.GEMETEN, bron: '3DBAG', herkomst: HERKOMST.VASTGESTELD_FEIT,
+      waarde: { opp_dak_plat_m2: plat, opp_dak_schuin_m2: schuin,
+        opp_dak_totaal_m2: plat + schuin, dak_type: 'slanted', bouwlagen: 2,
+        hoogte_boven_maaiveld_m: 8.2, opp_grondvlak_m2: Math.max(plat + schuin, 100), glasdak: false } },
+  });
+
+  test('een zadeldak telt maar ÉÉN schild voor de ondergrens', () => {
+    /* Beide schilden op het zuiden waarderen gaf een factor twee te hoog op
+       elk zadeldak in Nederland. */
+    const m = dakEnOpbrengst(metSchuin(0, 80), {});
+    const rk = m.blokken.find((b) => b.soort === 'rekenstap');
+    assert.ok(rk, 'er hoort een rekenstap te zijn');
+    const eind = rk.stappen[rk.stappen.length - 1];
+    assert.match(eind.getal, /tot/, 'een dak met twee schilden hoort een bandbreedte te krijgen');
+    assert.match(eind.wat, /bandbreedte/);
+  });
+
+  test('een volledig plat dak krijgt GEEN bandbreedte', () => {
+    const m = dakEnOpbrengst(metSchuin(600, 0), {});
+    const rk = m.blokken.find((b) => b.soort === 'rekenstap');
+    const eind = rk.stappen[rk.stappen.length - 1];
+    assert.ok(!/tot/.test(eind.getal), 'een plat dak heeft geen tweede schild');
+  });
+
+  test('de voet legt uit waar de bandbreedte vandaan komt', () => {
+    const m = dakEnOpbrengst(metSchuin(0, 80), {});
+    const rk = m.blokken.find((b) => b.soort === 'rekenstap');
+    assert.match(rk.voet, /geen oriëntatie van de dakvlakken geeft/);
+    assert.match(rk.voet, /80 %/, 'de factor voor het tweede schild hoort benoemd');
+  });
+});
+
+describe('de onderlinge toets oppervlakte tegen grondvlak', () => {
+  const geval = (vbOpp, grond, hoogte, lagen) => feitenBasis({
+    verblijfsobject: { status: STATUS.GEMETEN, bron: 'PDOK BAG WFS (bag:verblijfsobject)',
+      herkomst: HERKOMST.VASTGESTELD_FEIT,
+      waarde: { identificatie: 'x', pand_id: 'y', oppervlakte_m2: vbOpp, adresregel: 'Teststraat 1, 1234AB Arnhem' } },
+    dak: { status: STATUS.GEMETEN, bron: '3DBAG', herkomst: HERKOMST.VASTGESTELD_FEIT,
+      waarde: { opp_dak_plat_m2: grond, opp_dak_schuin_m2: 0, opp_dak_totaal_m2: grond,
+        dak_type: 'horizontal', bouwlagen: lagen, hoogte_boven_maaiveld_m: hoogte,
+        opp_grondvlak_m2: grond, glasdak: false } },
+  });
+
+  test('198 m² woning op 8,2 m² grondvlak: tegenspraak, GEEN opbrengst', () => {
+    /* Het gevaarlijkste geval: de klant leest anders "mijn dak is 8 m², zon
+       heeft geen zin" en belt nooit meer. */
+    const m = dakEnOpbrengst(geval(198, 8.2, 2.8, 2), {});
+    assert.match(alleTekst(m), /spreken elkaar tegen/);
+    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+  });
+
+  test('1.741 m² kantoor op 788 m² grondvlak is GEEN tegenspraak', () => {
+    /* Utrechtseweg 310: 19,8 m hoog, dus ruim twee lagen. De 3DBAG geeft
+       `bouwlagen = null` boven vijf verdiepingen; wie dan met één laag rekent,
+       verklaart elk kantoorgebouw tot tegenstrijdig. */
+    const m = dakEnOpbrengst(geval(1741, 788.4, 19.8, null), {});
+    assert.ok(!/spreken elkaar tegen/.test(alleTekst(m)),
+      'een gewoon kantoorgebouw werd als tegenstrijdig afgewezen');
+    assert.ok(m.blokken.some((b) => b.soort === 'rekenstap'));
+  });
+});
+
+describe('het vastgoedtype wordt niet stil omgebogen', () => {
+  test('een hoofdletter verandert de weigering niet', () => {
+    /* `--type Appartement` werd stil een BEDRIJFSPAND, en dat is precies het
+       type dat het dak wél toeschrijft. Op een echt adres gaf dat het dak van
+       een complex van 69 woningen aan één appartement van 60 m². */
+    assert.equal(normaliseerType('Appartement'), 'appartement');
+    assert.equal(normaliseerType('COMPLEX'), 'complex');
+    assert.equal(normaliseerType(' gebied '), 'gebied');
+  });
+
+  test('een onbekend type is een FOUT en geen terugval', () => {
+    assert.equal(normaliseerType('onzin'), null);
+    assert.equal(normaliseerType('bedrijfs-pand'), null);
+  });
+
+  test('geen opgaaf blijft bedrijfspand', () => {
+    assert.equal(normaliseerType(undefined), 'bedrijfspand');
+    assert.equal(normaliseerType(''), 'bedrijfspand');
+  });
+
+  test('een onbekend type levert ONVOLDOENDE_DATA met de bekende typen erbij', () => {
+    const r = stelSamen({ _aanvraag: { vastgoedtype: 'onzin' }, _blokkade: "'onzin' is geen bekend vastgoedtype. Bekend zijn: gebied, bedrijfspand." });
+    assert.equal(r.status, 'ONVOLDOENDE_DATA');
+    assert.match(r.waarom, /geen bekend vastgoedtype/);
+  });
+});
+
 /* =============================================================== minimumset */
 describe('de minimumset en het uitschakelen van modules', () => {
   test('elke module is afzonderlijk uit te schakelen', () => {
@@ -427,16 +608,36 @@ describe('licentiegrenzen staan in de code, niet in een afspraak', () => {
     }
   });
 
-  test('de netbeheerdermodule kiest NIET bij een verdeelde gemeente', () => {
+  test('de netbeheerdermodule toont ALLE netbeheerders met hun aandeel', () => {
+    /* Eerder stond hier één naam onder een meervoudslabel, naast de zin dat
+       wij er geen kiezen. Op twee gecontroleerde adressen was die ene naam
+       ook nog de verkeerde. */
+    const m = netbeheerderModule(feitenBasis({
+      netbeheerder: {
+        status: STATUS.GEMETEN, bron: 'Netbeheerderregister', herkomst: HERKOMST.AFGELEID,
+        waarde: {
+          netbeheerder: 'Enexis', zekerheid: 'VERDEELD', aandeel_grootste: 81.1,
+          verdeling: [{ label: 'Enexis', aandeel: 81.1 }, { label: 'Liander', aandeel: 12.2 }, { label: 'Rendo', aandeel: 6.8 }],
+          alternatieven: [{ label: 'Liander', aandeel: 12.2 }, { label: 'Rendo', aandeel: 6.8 }],
+        },
+      },
+    }));
+    const tekst = alleTekst(m);
+    for (const naam of ['Enexis', 'Liander', 'Rendo']) {
+      assert.ok(tekst.includes(naam), `${naam} ontbreekt, terwijl hij in de verdeling staat`);
+    }
+    assert.match(tekst, /81,1 %/, 'het aandeel hoort erbij, anders leest de lijst als een keuze');
+    assert.match(tekst, /hangt af van uw adres/);
+  });
+
+  test('zonder verdeling valt hij terug op de namenlijst, nooit op één naam', () => {
     const m = netbeheerderModule(feitenBasis({
       netbeheerder: {
         status: STATUS.GEMETEN, bron: 'Netbeheerderregister', herkomst: HERKOMST.AFGELEID,
         waarde: { netbeheerder: 'Liander', zekerheid: 'VERDEELD', alternatieven: [{ label: 'Enexis' }] },
       },
     }));
-    const tekst = alleTekst(m);
-    assert.match(tekst, /Liander of Enexis|Enexis of Liander/);
-    assert.match(tekst, /hangt af van het adres/);
+    assert.match(alleTekst(m), /Liander of Enexis|Enexis of Liander/);
   });
 
   test('praktijkcases voert nooit een project uit een andere regio op als lokaal bewijs', () => {
@@ -480,6 +681,46 @@ describe('de opmaak', () => {
     assert.equal(bladen.length, 2);
     /* Met kleine gemeten hoogtes passen ze wel. */
     assert.equal(bladenVoor(modules, 0, { a: 40, b: 40 }).length, 1);
+  });
+
+  test('een module die niet op één blad past, wordt op een blokgrens gesplitst', () => {
+    /* De dakmodule groeide naar 321 mm op een blad van 245 mm. Een pakker die
+       niet mag splitsen, laat hem dan overlopen: de PDF krijgt een pagina
+       zonder voetregel en de bladnummering klopt niet meer. */
+    const blokken = Array.from({ length: 5 }, (_, i) => ({ soort: 'voorbehoud', tekst: `blok ${i}` }));
+    const m = { sleutel: 'groot', naam: 'Groot', status: MODULESTATUS.GEREED, blokken };
+    const gemeten = { groot: 321, 'groot#0': 66, 'groot#1': 36, 'groot#2': 145, 'groot#3': 36, 'groot#4': 4 };
+    const bladen = bladenVoor([m], 0, gemeten);
+    assert.ok(bladen.length >= 2, 'een module van 321 mm hoort over meer bladen te lopen');
+    const delen = bladen.flat().filter((x) => x.module.sleutel === 'groot');
+    assert.equal(delen.reduce((n, d) => n + d.blokken.length, 0), 5, 'er mag geen blok verdwijnen');
+    assert.equal(delen[0].vervolg, false);
+    assert.equal(delen[1].vervolg, true, 'het tweede deel hoort als vervolg gemerkt');
+  });
+
+  test('de splitser begint NIET op een al volgelopen blad', () => {
+    /* Hier zat de fout: het eerste blok van de te grote module werd altijd op
+       het huidige blad gelegd, ook als daar een module van 226 mm op stond. */
+    const groot = {
+      sleutel: 'groot', naam: 'Groot', status: MODULESTATUS.GEREED,
+      blokken: Array.from({ length: 3 }, (_, i) => ({ soort: 'voorbehoud', tekst: `b${i}` })),
+    };
+    const vol = { sleutel: 'vol', naam: 'Vol', status: MODULESTATUS.GEREED, blokken: [] };
+    const gemeten = { vol: 226, groot: 321, 'groot#0': 100, 'groot#1': 100, 'groot#2': 87 };
+    const bladen = bladenVoor([vol, groot], 0, gemeten);
+    const bladMetVol = bladen.find((b) => b.some((x) => x.module.sleutel === 'vol'));
+    assert.ok(!bladMetVol.some((x) => x.module.sleutel === 'groot'),
+      'er staat een deel van de grote module op het blad dat al 226 mm draagt');
+  });
+
+  test('geen enkel blad overschrijdt het budget', () => {
+    const m = (sleutel, h) => ({ sleutel, naam: sleutel, status: MODULESTATUS.GEREED, blokken: [] });
+    const gemeten = { a: 96, b: 226, c: 118, d: 45, e: 103 };
+    const bladen = bladenVoor(['a', 'b', 'c', 'd', 'e'].map((k) => m(k)), 0, gemeten);
+    for (const blad of bladen) {
+      const som = blad.reduce((n, x) => n + (gemeten[x.module.sleutel] || 0), 0);
+      assert.ok(som <= 245, `een blad draagt ${som} mm op een budget van 245 mm`);
+    }
   });
 
   test('zonder meting valt hij terug op de schatting en breekt niet', () => {
@@ -666,12 +907,36 @@ describe('het ontleden van een ingetypt adres', () => {
 
 /* =========================================================== lokale bronnen */
 describe('de lokale bewijsbestanden', () => {
-  test('alle zeven bestanden bestaan en worden gehasht', () => {
+  test('elk lokaal bewijsbestand bestaat en wordt gehasht', () => {
+    /* Op NAAM en niet op aantal. Een telling faalt zodra er een bron bijkomt
+       en zegt dan niets over wat er ontbreekt; deze lijst wel. */
+    const verwacht = [
+      'data/geo/gemeenten.json',
+      'data/geo/bron.json',
+      'data/geo/bestuurlijke-gebieden.json',
+      'data/bewijs/netbeheerders.json',
+      'data/bewijs/projecten-geo.json',
+      'data/bewijs/vestigingen.json',
+      'data/bewijs/bedrijfstakken.json',
+      'scripts/projecten.json',
+    ];
     const b = lokaleBronnen();
-    assert.equal(Object.keys(b._hashes).length, 7);
-    for (const [pad, h] of Object.entries(b._hashes)) {
-      assert.match(h, /^[0-9a-f]{12}$/, `${pad} heeft geen hash`);
+    for (const pad of verwacht) {
+      assert.ok(b._hashes[pad], `${pad} ontbreekt in de dataversie`);
+      assert.match(b._hashes[pad], /^[0-9a-f]{12}$/, `${pad} heeft geen hash`);
     }
+    assert.equal(Object.keys(b._hashes).length, verwacht.length,
+      'er wordt een bestand gehasht dat niet in deze lijst staat');
+  });
+
+  test('het gelicentieerde gemeenteregister dekt alle gemeenten', () => {
+    const b = lokaleBronnen();
+    const codes = (b.gemeenten.gemeenten || b.gemeenten).map((g) => g.gemeentecode);
+    const ontbreekt = codes.filter((c) => !b.bestuurlijk.per_gemeente[c]);
+    assert.equal(ontbreekt.length, 0,
+      `${ontbreekt.length} gemeenten zonder gelicentieerde naam: ${ontbreekt.slice(0, 5).join(', ')}`);
+    assert.match(b.bestuurlijk.licentie, /CC BY 4\.0/);
+    assert.ok(b.bestuurlijk.credit, 'het register draagt geen bronvermelding');
   });
 
   test('netbeheerder() geeft ONBEKEND voor een gemeente die niet bestaat', () => {

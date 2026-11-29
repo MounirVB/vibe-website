@@ -90,6 +90,11 @@ function getal(n, decimalen = 0) {
  */
 export function gebiedsbron(geoBron) {
   const ruw = geoBron?.bron || '';
+  /* De oude terugval: `data/geo/bron.json` noteert "PDOK Locatieserver v3_1
+     (bron: BZK Bestuurlijke Grenzen)" — kanaal eerst. Die vorm komt alleen nog
+     voor wanneer het gelicentieerde register ontbreekt, en dan is de
+     dataset-eerst-weergave eerlijker dan het kanaal. Maar het blijft een bron
+     zonder licentie, en de licentiepoort meldt dat dan ook. */
   const m = ruw.match(/^(.*?)\s*\(bron:\s*(.+?)\)\s*$/);
   if (m) return `${m[2]} (geleverd via ${m[1]})`;
   return ruw || 'gemeenteregister';
@@ -133,7 +138,14 @@ export function locatieprofiel(f) {
         herkomst: HERKOMST.DOOR_GEBRUIKER_VERSTREKT, bron: 'door u opgegeven',
       }));
     }
-    if (a.waarde.vbo_id) regels.push(regel('BAG-verblijfsobject', a.waarde.vbo_id, v || a));
+    /* De identificatie uit de BAG ZELF, niet die van de Locatieserver. Het
+       zijn in de praktijk dezelfde cijfers, maar wie de Locatieserver-waarde
+       toont en er 'PDOK BAG WFS' onder zet, schrijft een gegeven toe aan een
+       bron die het niet geleverd heeft. En bij een BAG die het object niet
+       kent, stond er een id onder de naam van de BAG terwijl die net had
+       geantwoord dat zij het niet kent. */
+    const vboUitBag = v?.status === STATUS.GEMETEN ? v.waarde.identificatie : null;
+    if (vboUitBag) regels.push(regel('BAG-verblijfsobject', vboUitBag, v));
     const pid = v?.waarde?.pand_id;
     if (pid) regels.push(regel('BAG-pand', pid, v));
   }
@@ -174,9 +186,15 @@ export function locatieprofiel(f) {
   return {
     naam: 'Locatieprofiel', sleutel: 'locatieprofiel', status: MODULESTATUS.GEREED,
     blokken,
+    /* Alleen bronnen die in DIT rapport een getal hebben geleverd. CBS stond
+       hier onvoorwaardelijk, ook in de drie pandrapporten waar geen enkel
+       CBS-cijfer staat: een verantwoording die bronnen opvoert die niets
+       hebben bijgedragen, is onwaar in de andere richting. */
     bronnen: [
       f.verblijfsobject?.status === STATUS.GEMETEN ? f.verblijfsobject.bron : null,
-      gebiedsbron(f.geoBron), vest?.bron, bt?.bron,
+      gebiedsbron(f.geoBron),
+      isGebied && vest?.status === STATUS.GEMETEN ? vest.bron : null,
+      isGebied && bt?.status === STATUS.GEMETEN ? bt.bron : null,
     ].filter(Boolean),
   };
 }
@@ -403,10 +421,108 @@ export function dakEnOpbrengst(f, ctx) {
     regels,
   }];
 
+  /* ONDERLINGE TOETS: past het gebouw op dit grondvlak?
+     Gemeten geval: een woning van 198 m² met 2 bouwlagen kreeg een grondvlak
+     van 8,2 m² en dus een dak van 8,2 m² — 1,0 kWp, 995 kWh. Het verblijfsobject
+     hing aan het verkeerde van twee naast elkaar liggende BAG-panden. Dat is de
+     GEVAARLIJKSTE richting: de klant leest "mijn dak is 8 m², zon heeft geen
+     zin" en belt nooit meer. De engine had 198, 2 en 8,2 in dezelfde module
+     staan en merkte niets. */
+  const vbOpp = f.verblijfsobject?.waarde?.oppervlakte_m2;
+  const grond = d.waarde.opp_grondvlak_m2;
+  /* HET AANTAL BOUWLAGEN IS VAAK ONBEKEND. De 3DBAG geeft `b3_bouwlagen`
+     alleen tot vijf verdiepingen; daarboven is het null. Wie dan met één laag
+     rekent, verklaart elk kantoorgebouw tot tegenstrijdig: Utrechtseweg 310 is
+     1.741 m² op 788 m² grondvlak — gewoon ruim twee lagen — en viel bij de
+     eerste versie van deze controle om.
+
+     Zonder opgaaf leiden wij de lagen af uit de hoogte boven maaiveld, met een
+     ruime 3 m per laag. De controle moet een ECHTE tegenspraak vinden, niet
+     een onbekende waarde bestraffen. */
+  const lagenOpgaaf = d.waarde.bouwlagen;
+  const lagenUitHoogte = d.waarde.hoogte_boven_maaiveld_m > 0
+    ? Math.max(1, Math.floor(d.waarde.hoogte_boven_maaiveld_m / 3))
+    : null;
+  const lagen = Math.max(lagenOpgaaf || 0, lagenUitHoogte || 0, 1);
+  if (vbOpp > 0 && grond > 0 && vbOpp > grond * lagen * 1.3) {
+    blokken.push({
+      soort: 'voorbehoud', kop: 'Deze gegevens spreken elkaar tegen',
+      tekst:
+        `Volgens de Basisregistratie is dit object ${getal(vbOpp)} m² groot, terwijl het pand ` +
+        `waaraan het hangt een grondvlak van ${getal(grond, 1)} m² heeft` +
+        (lagen ? ` over ${getal(lagen)} bouwlagen` : '') + '. Dat kan niet allebei kloppen; ' +
+        'meestal betekent het dat het adres aan een van twee aangrenzende panden is gekoppeld. ' +
+        'Wij laten het dakoppervlak hier daarom voor wat het is in plaats van er een opbrengst ' +
+        'op te baseren — een te klein dak is net zo misleidend als een te groot.',
+    });
+    blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
+    return { naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron] };
+  }
+
+  /* De bron geeft zelf een kwaliteitsoordeel. Dat verzwijgen en de getallen
+     wel afdrukken, is de lezer een zekerheid geven die de bron niet heeft. */
+  if (d.waarde.kwaliteit_ok === false || d.waarde.nodata_hoogte) {
+    blokken.push({
+      soort: 'voorbehoud', kop: 'Het 3D-model is hier minder zeker van zichzelf',
+      tekst:
+        (d.waarde.kwaliteit_ok === false
+          ? 'Het landelijke 3D-model markeert de reconstructie van dit pand als van mindere ' +
+            'kwaliteit. '
+          : '') +
+        (d.waarde.nodata_hoogte
+          ? 'Voor (een deel van) dit pand ontbrak hoogtemeting in het landelijke hoogtebestand. '
+          : '') +
+        'De oppervlakken hierboven kunnen daardoor afwijken van de werkelijkheid. Wij noemen ze ' +
+        'omdat ze de beste beschikbare schatting zijn, en wij noemen dit voorbehoud omdat u ' +
+        'anders een zekerheid zou lezen die er niet is.',
+    });
+  }
+
   /* De opbrengstindicatie. Van oppervlak naar kWh zijn twee stappen die beide
      een aanname zijn, en beide staan in de tekst: hoeveel kWp op een vierkante
      meter past, en hoeveel kWh een kWp levert. Zonder die twee is het getal
      niet navolgbaar. */
+  /* HET MODEL ZEGT ZELF DAT HET DIT DAK NIET KENT. `b3_extrusie =
+     'lod11_fallback'` betekent dat er geen dakvlak is gemodelleerd maar een
+     doosdeksel op het grondvlak is gelegd; `b3_opp_dak_plat` is dan per
+     definitie gelijk aan het grondvlak. Dat als "Plat dakdeel" afdrukken met
+     herkomst VASTGESTELD_FEIT is onjuist — het is een invulling, geen meting. */
+  if (d.waarde.doosdeksel) {
+    /* De oppervlakken zelf gaan WEG. Bij een doosdeksel is `opp_dak_plat`
+       gelijk aan het grondvlak — een aanname, geen meting — en hem als
+       "Plat dakdeel" met herkomst VASTGESTELD_FEIT afdrukken is precies de
+       fout die deze tak moet voorkomen. Op het gemeten kaspand ging het om
+       60.952 m². */
+    blokken.length = 0;
+    blokken.push({
+      soort: 'voorbehoud', kop: 'Van dit dak bestaat geen gemodelleerde vorm',
+      tekst:
+        'Het landelijke 3D-model heeft voor dit pand geen dakvlak kunnen afleiden en heeft in ' +
+        'plaats daarvan het grondvlak als plat dak aangenomen. Wij nemen dat niet over: een ' +
+        'aangenomen dak is geen gemeten dak, en een opbrengst die erop gebaseerd is zou net zo ' +
+        'aangenomen zijn. Een opname op locatie levert hier binnen een uur het echte antwoord.',
+    });
+    blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
+    return { naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron] };
+  }
+
+  /* Een kas is geen draagvlak voor panelen — en de glasdakvlag alleen vangt
+     hem niet: er bestaan panden met `b3_kas_warenhuis = true` én
+     `b3_is_glas_dak = false`. Op een daarvan zou dit 7.680 kWp hebben
+     opgeleverd. */
+  if (d.waarde.kas) {
+    blokken.push({
+      soort: 'voorbehoud', kop: 'Dit is een kas of warenhuis',
+      tekst:
+        'Het 3D-model merkt dit pand aan als kas of warenhuis. Daarop leggen wij geen panelen, ' +
+        'en een opbrengstindicatie zou dus een oplossing suggereren die niet bestaat. Voor ' +
+        'glastuinbouw is het gesprek een ander: warmte, belichting, WKK en de ' +
+        'teruglevercapaciteit van de aansluiting.',
+    });
+    blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
+    return { naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron] };
+  }
+
   /* Een glasdak is geen draagvlak voor panelen. Het 3D-model markeert het zelf,
      en dan is een opbrengstindicatie niet behoedzaam maar onjuist. */
   if (d.waarde.glasdak) {
@@ -429,22 +545,99 @@ export function dakEnOpbrengst(f, ctx) {
   if (o?.status === STATUS.GEMETEN && opp != null && opp > 0) {
     const BENUTTING = 0.6;     // deel van het dak dat na obstakels, randen en onderhoudspad resteert
     const KWP_PER_M2 = 0.21;   // vlakke opstelling, modules van circa 430 Wp
-    const kwp = Math.round(opp * BENUTTING * KWP_PER_M2 * 10) / 10;
-    const kwh = Math.round(kwp * o.waarde.kwh_per_kwp_per_jaar);
+
+    /* HET SCHUINE DEEL TELT MAAR VOOR DE HELFT. Een zadeldak heeft twee
+       schilden en die kunnen niet allebei op het zuiden liggen. De engine
+       rekende het hele schuine oppervlak tegen de zuidopbrengst — op een
+       gemeten adres gaf dat 10.938 kWh waar de eigen aannames op één schild
+       5.500 toestaan. Een factor twee, op elk zadeldak in Nederland.
+
+       De 3DBAG geeft GEEN oriëntatie, dus het juiste antwoord is niet een
+       ander getal maar een BANDBREEDTE. De ondergrens is het gunstigste
+       schild; de bovengrens beide schilden in oost-westopstelling. */
+    const bruikbaarPlat = (platA || 0) * BENUTTING;
+    const schuinTotaal = (schuinA || 0) * BENUTTING;
+    const bruikbaarSchuinOnder = schuinTotaal / 2;          // één schild
+    const kwpOnder = Math.round((bruikbaarPlat + bruikbaarSchuinOnder) * KWP_PER_M2 * 10) / 10;
+    const kwpBoven = Math.round((bruikbaarPlat + schuinTotaal) * KWP_PER_M2 * 10) / 10;
+    /* Het tweede dakschild ligt per definitie NIET op het zuiden. Gemeten met
+       PVGIS op een Nederlands adres bij 35°: zuid 1.083, oost 833, west 864,
+       noord 554 kWh per kWp. Een oost-westopstelling levert dus ruwweg 80 %
+       van zuid. Dat tweede schild op de zuidopbrengst waarderen zou de
+       bovengrens opnieuw te gunstig maken — dezelfde fout als hiervoor, een
+       verdieping hoger. */
+    const OOST_WEST_FACTOR = 0.8;
+    const kwp = kwpOnder;
+    const bandbreedte = kwpBoven > kwpOnder * 1.05;
+
+    /* PLAUSIBILITEITSGRENZEN. Een stub die 9 × 10^12 m² dak teruggaf leverde
+       1,15 petawattuur in een klantdocument, en een negatieve E_y gaf een
+       negatieve jaaropbrengst — beide met EINDOORDEEL PASS. Een getal dat
+       buiten deze grenzen valt, is geen gegeven maar een storing. */
+    const GRENZEN = {
+      opp_max_m2: 200000,            // groter dan het grootste gebouw van Nederland
+      kwh_per_kwp_min: 600,          // onder deze waarde ligt geen Nederlands dak
+      kwh_per_kwp_max: 1400,         // boven deze waarde ligt geen Nederlands dak
+    };
+    const specifiek = o.waarde.kwh_per_kwp_per_jaar;
+    const onhoudbaar =
+      !(opp > 0 && opp <= GRENZEN.opp_max_m2)
+      || !(specifiek >= GRENZEN.kwh_per_kwp_min && specifiek <= GRENZEN.kwh_per_kwp_max)
+      || !(kwp > 0);
+
+    if (onhoudbaar) {
+      blokken.push({
+        soort: 'voorbehoud', kop: 'Geen opbrengstindicatie',
+        tekst:
+          'De gegevens die wij voor dit dak ophaalden, leveren een uitkomst op die buiten elke ' +
+          'realistische grens valt. Dat wijst op een fout in de brongegevens en niet op een ' +
+          'bijzonder dak. Wij drukken dan liever niets af dan een getal waar u op zou kunnen ' +
+          'rekenen. Een opname op locatie geeft hier uitsluitsel.',
+      });
+      blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
+      return {
+        naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,
+        bronnen: [d.bron],
+      };
+    }
+
+    const kwh = Math.round(kwp * specifiek);
+    const kwhBoven = Math.round(
+      (kwpOnder + (kwpBoven - kwpOnder) * OOST_WEST_FACTOR) * specifiek
+    );
     blokken.push({
       soort: 'rekenstap',
       kop: 'Wat dit dak zou kunnen opwekken',
       stappen: [
         { wat: 'Dakoppervlak uit het 3D-model', getal: `${getal(opp, 1)} m²`, bron: d.bron },
         { wat: `Bruikbaar deel na obstakels en randen (aanname ${Math.round(BENUTTING * 100)} %)`, getal: `${getal(opp * BENUTTING, 1)} m²`, bron: 'aanname van Vibe Energy' },
+        ...(bandbreedte ? [{
+          wat: platA && platA > (schuinA || 0)
+            ? 'Waarvan gunstig georiënteerd — het platte deel plus één helling van het schuine deel'
+            : 'Waarvan bruikbaar op één dakhelling — een zadeldak heeft twee schilden en die kunnen niet allebei op het zuiden liggen',
+          getal: `${getal(bruikbaarPlat + bruikbaarSchuinOnder, 1)} m²`,
+          bron: 'aanname van Vibe Energy',
+        }] : []),
         { wat: `Vermogen bij ${getal(KWP_PER_M2, 2)} kWp per m²`, getal: `${getal(kwp, 1)} kWp`, bron: 'aanname van Vibe Energy' },
-        { wat: `Opbrengst bij ${o.waarde.aannames.hellingshoek_graden}° helling, ${o.waarde.aannames.azimut_graden}° azimut, ${o.waarde.aannames.systeemverlies_procent} % verlies`, getal: `${getal(o.waarde.kwh_per_kwp_per_jaar)}\u00a0kWh per\u00a0kWp per\u00a0jaar`, bron: o.bron },
-        { wat: 'Indicatieve jaaropbrengst', getal: `${getal(kwh)}\u00a0kWh per\u00a0jaar`, bron: 'berekend uit de stappen hierboven', nadruk: true },
+        { wat: `Opbrengst bij ${o.waarde.aannames.hellingshoek_graden}° helling, ${o.waarde.aannames.azimut_graden}° azimut (zuid), ${o.waarde.aannames.systeemverlies_procent} % systeemverlies — stralingsmodel ${o.waarde.aannames.modelversie}${o.waarde.aannames.jaren ? `, meetjaren ${o.waarde.aannames.jaren}` : ''}`, getal: `${getal(o.waarde.kwh_per_kwp_per_jaar)}\u00a0kWh per\u00a0kWp per\u00a0jaar`, bron: o.bron },
+        {
+          wat: bandbreedte ? 'Indicatieve jaaropbrengst — bandbreedte' : 'Indicatieve jaaropbrengst',
+          getal: bandbreedte
+            ? `${getal(kwh)} tot ${getal(kwhBoven)}\u00a0kWh per\u00a0jaar`
+            : `${getal(kwh)}\u00a0kWh per\u00a0jaar`,
+          bron: 'berekend uit de stappen hierboven', nadruk: true,
+        },
       ],
       voet:
-        'Dit is een indicatie en geen ontwerp. Twee van de vijf stappen zijn een aanname van Vibe ' +
-        'Energy; de twee bronstappen komen uit een landelijk 3D-model en een Europees ' +
-        'stralingsmodel, niet uit een opmeting van dit dak.',
+        'Dit is een indicatie en geen ontwerp. De aannames zijn van Vibe Energy; de bronstappen ' +
+        'komen uit een landelijk 3D-model en een Europees stralingsmodel, niet uit een opmeting ' +
+        'van dit dak.' +
+        (bandbreedte
+          ? ' De bandbreedte komt doordat het 3D-model geen oriëntatie van de dakvlakken geeft. ' +
+            'De ondergrens telt alleen het gunstig georiënteerde deel; de bovengrens telt het ' +
+            'resterende schuine deel mee tegen 80 % van de zuidopbrengst, wat ruwweg een ' +
+            'oost-westopstelling is. Welke van de twee geldt, blijkt uit een opname op locatie.'
+          : ''),
     });
     blokken.push({
       soort: 'voorbehoud',
@@ -499,16 +692,24 @@ export function netbeheerderModule(f) {
        fase-1-specificatie als de lege staat van deze module, en het is de
        enige eerlijke uitkomst — een aansluiting hangt aan een adres, niet aan
        een gemeente. */
-    const alle = [w.netbeheerder, ...(w.alternatieven || []).map((a) => a.label || a)].filter(Boolean);
-    blokken.push({
-      soort: 'kenmerken', kop: 'Uw netbeheerder',
-      regels: [regel('Netbeheerders in deze gemeente', [...new Set(alle)].join(' of '), n)],
-    });
+    /* MET DE AANDELEN ERBIJ. Eerder stond hier één naam onder het label
+       "Netbeheerders in deze gemeente" — een meervoud met één waarde — pal
+       naast de zin "wij kiezen er geen voor". Dat las als een keuze, en op
+       twee gecontroleerde adressen was het ook nog de verkeerde. */
+    const verdeling = (w.verdeling || []).filter((v) => v.label);
+    const regels = verdeling.length
+      ? verdeling.map((v, i) => regel(
+        i === 0 ? 'Netbeheerders in deze gemeente' : '',
+        `${v.label} — ${getal(v.aandeel, 1)} % van het gemeentegebied`, n))
+      : [regel('Netbeheerders in deze gemeente',
+        [...new Set([w.netbeheerder, ...(w.alternatieven || []).map((a) => a.label || a)])].filter(Boolean).join(' of '), n)];
+    blokken.push({ soort: 'kenmerken', kop: 'Uw netbeheerder', regels });
     blokken.push({
       soort: 'voorbehoud', kop: 'Waarom hier meer dan één netbeheerder staat',
       tekst:
-        'Deze gemeente wordt door meer dan één netbeheerder bediend. Welke van hen uw aansluiting ' +
-        'beheert, hangt af van het adres en niet van de gemeente. Wij kiezen er daarom geen voor. ' +
+        'Deze gemeente wordt door meer dan één netbeheerder bediend. De percentages hierboven zijn ' +
+        'het aandeel van het gemeenteOPPERVLAK, niet de kans dat u bij die beheerder zit: welke ' +
+        'van hen uw aansluiting beheert, hangt af van uw adres. Wij kiezen er daarom geen voor. ' +
         'Op uw energierekening of via het landelijke aansluitingenregister staat het exact.',
       verwijzing: { naam: 'Wie is mijn netbeheerder?', url: 'https://www.mijnaansluiting.nl/' },
     });

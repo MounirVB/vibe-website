@@ -1,0 +1,1382 @@
+{
+  "_toelichting": "Gemeente- en provincienaam uit een bron MET een licentie, voor gebruik in klantrapportages. De PDOK Locatieserver draagt geen licentieverklaring en mag daarom geen veld in een klantdocument leveren; deze dienst wel. Gegenereerd door scripts/rapport/haal-bestuurlijke-gebieden.mjs — niet met de hand bijwerken.",
+  "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+  "bron_url": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+  "licentie": "CC BY 4.0",
+  "licentie_url": "https://creativecommons.org/licenses/by/4.0/deed.nl",
+  "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0",
+  "ophaaldatum": "2026-11-29",
+  "aantal_gemeenten": 342,
+  "aantal_provincies": 12,
+  "waarschuwing": "Het register verandert bij herindelingen, doorgaans per 1 januari. Draai dit script opnieuw vóór elke release.",
+  "per_gemeente": {
+    "1507": {
+      "naam": "Horst aan de Maas",
+      "provincie": "Limburg"
+    },
+    "1509": {
+      "naam": "Oude IJsselstreek",
+      "provincie": "Gelderland"
+    },
+    "1525": {
+      "naam": "Teylingen",
+      "provincie": "Zuid-Holland"
+    },
+    "1581": {
+      "naam": "Utrechtse Heuvelrug",
+      "provincie": "Utrecht"
+    },
+    "1586": {
+      "naam": "Oost Gelre",
+      "provincie": "Gelderland"
+    },
+    "1598": {
+      "naam": "Koggenland",
+      "provincie": "Noord-Holland"
+    },
+    "1621": {
+      "naam": "Lansingerland",
+      "provincie": "Zuid-Holland"
+    },
+    "1640": {
+      "naam": "Leudal",
+      "provincie": "Limburg"
+    },
+    "1641": {
+      "naam": "Maasgouw",
+      "provincie": "Limburg"
+    },
+    "1652": {
+      "naam": "Gemert-Bakel",
+      "provincie": "Noord-Brabant"
+    },
+    "1655": {
+      "naam": "Halderberge",
+      "provincie": "Noord-Brabant"
+    },
+    "1658": {
+      "naam": "Heeze-Leende",
+      "provincie": "Noord-Brabant"
+    },
+    "1659": {
+      "naam": "Laarbeek",
+      "provincie": "Noord-Brabant"
+    },
+    "1667": {
+      "naam": "Reusel-De Mierden",
+      "provincie": "Noord-Brabant"
+    },
+    "1669": {
+      "naam": "Roerdalen",
+      "provincie": "Limburg"
+    },
+    "1674": {
+      "naam": "Roosendaal",
+      "provincie": "Noord-Brabant"
+    },
+    "1676": {
+      "naam": "Schouwen-Duiveland",
+      "provincie": "Zeeland"
+    },
+    "1680": {
+      "naam": "Aa en Hunze",
+      "provincie": "Drenthe"
+    },
+    "1681": {
+      "naam": "Borger-Odoorn",
+      "provincie": "Drenthe"
+    },
+    "1690": {
+      "naam": "De Wolden",
+      "provincie": "Drenthe"
+    },
+    "1695": {
+      "naam": "Noord-Beveland",
+      "provincie": "Zeeland"
+    },
+    "1696": {
+      "naam": "Wijdemeren",
+      "provincie": "Noord-Holland"
+    },
+    "1699": {
+      "naam": "Noordenveld",
+      "provincie": "Drenthe"
+    },
+    "1700": {
+      "naam": "Twenterand",
+      "provincie": "Overijssel"
+    },
+    "1701": {
+      "naam": "Westerveld",
+      "provincie": "Drenthe"
+    },
+    "1705": {
+      "naam": "Lingewaard",
+      "provincie": "Gelderland"
+    },
+    "1706": {
+      "naam": "Cranendonck",
+      "provincie": "Noord-Brabant"
+    },
+    "1708": {
+      "naam": "Steenwijkerland",
+      "provincie": "Overijssel"
+    },
+    "1709": {
+      "naam": "Moerdijk",
+      "provincie": "Noord-Brabant"
+    },
+    "1711": {
+      "naam": "Echt-Susteren",
+      "provincie": "Limburg"
+    },
+    "1714": {
+      "naam": "Sluis",
+      "provincie": "Zeeland"
+    },
+    "1719": {
+      "naam": "Drimmelen",
+      "provincie": "Noord-Brabant"
+    },
+    "1721": {
+      "naam": "Bernheze",
+      "provincie": "Noord-Brabant"
+    },
+    "1723": {
+      "naam": "Alphen-Chaam",
+      "provincie": "Noord-Brabant"
+    },
+    "1724": {
+      "naam": "Bergeijk",
+      "provincie": "Noord-Brabant"
+    },
+    "1728": {
+      "naam": "Bladel",
+      "provincie": "Noord-Brabant"
+    },
+    "1729": {
+      "naam": "Gulpen-Wittem",
+      "provincie": "Limburg"
+    },
+    "1730": {
+      "naam": "Tynaarlo",
+      "provincie": "Drenthe"
+    },
+    "1731": {
+      "naam": "Midden-Drenthe",
+      "provincie": "Drenthe"
+    },
+    "1734": {
+      "naam": "Overbetuwe",
+      "provincie": "Gelderland"
+    },
+    "1735": {
+      "naam": "Hof van Twente",
+      "provincie": "Overijssel"
+    },
+    "1740": {
+      "naam": "Neder-Betuwe",
+      "provincie": "Gelderland"
+    },
+    "1742": {
+      "naam": "Rijssen-Holten",
+      "provincie": "Overijssel"
+    },
+    "1771": {
+      "naam": "Geldrop-Mierlo",
+      "provincie": "Noord-Brabant"
+    },
+    "1773": {
+      "naam": "Olst-Wijhe",
+      "provincie": "Overijssel"
+    },
+    "1774": {
+      "naam": "Dinkelland",
+      "provincie": "Overijssel"
+    },
+    "1783": {
+      "naam": "Westland",
+      "provincie": "Zuid-Holland"
+    },
+    "1842": {
+      "naam": "Midden-Delfland",
+      "provincie": "Zuid-Holland"
+    },
+    "1859": {
+      "naam": "Berkelland",
+      "provincie": "Gelderland"
+    },
+    "1876": {
+      "naam": "Bronckhorst",
+      "provincie": "Gelderland"
+    },
+    "1883": {
+      "naam": "Sittard-Geleen",
+      "provincie": "Limburg"
+    },
+    "1884": {
+      "naam": "Kaag en Braassem",
+      "provincie": "Zuid-Holland"
+    },
+    "1891": {
+      "naam": "Dantumadiel",
+      "provincie": "Fryslân"
+    },
+    "1892": {
+      "naam": "Zuidplas",
+      "provincie": "Zuid-Holland"
+    },
+    "1894": {
+      "naam": "Peel en Maas",
+      "provincie": "Limburg"
+    },
+    "1895": {
+      "naam": "Oldambt",
+      "provincie": "Groningen"
+    },
+    "1896": {
+      "naam": "Zwartewaterland",
+      "provincie": "Overijssel"
+    },
+    "1900": {
+      "naam": "Súdwest-Fryslân",
+      "provincie": "Fryslân"
+    },
+    "1901": {
+      "naam": "Bodegraven-Reeuwijk",
+      "provincie": "Zuid-Holland"
+    },
+    "1903": {
+      "naam": "Eijsden-Margraten",
+      "provincie": "Limburg"
+    },
+    "1904": {
+      "naam": "Stichtse Vecht",
+      "provincie": "Utrecht"
+    },
+    "1911": {
+      "naam": "Hollands Kroon",
+      "provincie": "Noord-Holland"
+    },
+    "1916": {
+      "naam": "Leidschendam-Voorburg",
+      "provincie": "Zuid-Holland"
+    },
+    "1924": {
+      "naam": "Goeree-Overflakkee",
+      "provincie": "Zuid-Holland"
+    },
+    "1926": {
+      "naam": "Pijnacker-Nootdorp",
+      "provincie": "Zuid-Holland"
+    },
+    "1930": {
+      "naam": "Nissewaard",
+      "provincie": "Zuid-Holland"
+    },
+    "1931": {
+      "naam": "Krimpenerwaard",
+      "provincie": "Zuid-Holland"
+    },
+    "1940": {
+      "naam": "De Fryske Marren",
+      "provincie": "Fryslân"
+    },
+    "1942": {
+      "naam": "Gooise Meren",
+      "provincie": "Noord-Holland"
+    },
+    "1945": {
+      "naam": "Berg en Dal",
+      "provincie": "Gelderland"
+    },
+    "1948": {
+      "naam": "Meierijstad",
+      "provincie": "Noord-Brabant"
+    },
+    "1949": {
+      "naam": "Waadhoeke",
+      "provincie": "Fryslân"
+    },
+    "1950": {
+      "naam": "Westerwolde",
+      "provincie": "Groningen"
+    },
+    "1952": {
+      "naam": "Midden-Groningen",
+      "provincie": "Groningen"
+    },
+    "1954": {
+      "naam": "Beekdaelen",
+      "provincie": "Limburg"
+    },
+    "1955": {
+      "naam": "Montferland",
+      "provincie": "Gelderland"
+    },
+    "1959": {
+      "naam": "Altena",
+      "provincie": "Noord-Brabant"
+    },
+    "1960": {
+      "naam": "West Betuwe",
+      "provincie": "Gelderland"
+    },
+    "1961": {
+      "naam": "Vijfheerenlanden",
+      "provincie": "Utrecht"
+    },
+    "1963": {
+      "naam": "Hoeksche Waard",
+      "provincie": "Zuid-Holland"
+    },
+    "1966": {
+      "naam": "Het Hogeland",
+      "provincie": "Groningen"
+    },
+    "1969": {
+      "naam": "Westerkwartier",
+      "provincie": "Groningen"
+    },
+    "1970": {
+      "naam": "Noardeast-Fryslân",
+      "provincie": "Fryslân"
+    },
+    "1978": {
+      "naam": "Molenlanden",
+      "provincie": "Zuid-Holland"
+    },
+    "1979": {
+      "naam": "Eemsdelta",
+      "provincie": "Groningen"
+    },
+    "1980": {
+      "naam": "Dijk en Waard",
+      "provincie": "Noord-Holland"
+    },
+    "1982": {
+      "naam": "Land van Cuijk",
+      "provincie": "Noord-Brabant"
+    },
+    "1991": {
+      "naam": "Maashorst",
+      "provincie": "Noord-Brabant"
+    },
+    "1992": {
+      "naam": "Voorne aan Zee",
+      "provincie": "Zuid-Holland"
+    },
+    "0263": {
+      "naam": "Maasdriel",
+      "provincie": "Gelderland"
+    },
+    "0441": {
+      "naam": "Schagen",
+      "provincie": "Noord-Holland"
+    },
+    "0193": {
+      "naam": "Zwolle",
+      "provincie": "Overijssel"
+    },
+    "0766": {
+      "naam": "Dongen",
+      "provincie": "Noord-Brabant"
+    },
+    "0668": {
+      "naam": "West Maas en Waal",
+      "provincie": "Gelderland"
+    },
+    "0848": {
+      "naam": "Son en Breugel",
+      "provincie": "Noord-Brabant"
+    },
+    "0484": {
+      "naam": "Alphen aan den Rijn",
+      "provincie": "Zuid-Holland"
+    },
+    "0626": {
+      "naam": "Voorschoten",
+      "provincie": "Zuid-Holland"
+    },
+    "0106": {
+      "naam": "Assen",
+      "provincie": "Drenthe"
+    },
+    "0537": {
+      "naam": "Katwijk",
+      "provincie": "Zuid-Holland"
+    },
+    "0383": {
+      "naam": "Castricum",
+      "provincie": "Noord-Holland"
+    },
+    "0479": {
+      "naam": "Zaanstad",
+      "provincie": "Noord-Holland"
+    },
+    "0109": {
+      "naam": "Coevorden",
+      "provincie": "Drenthe"
+    },
+    "0301": {
+      "naam": "Zutphen",
+      "provincie": "Gelderland"
+    },
+    "0189": {
+      "naam": "Wierden",
+      "provincie": "Overijssel"
+    },
+    "0275": {
+      "naam": "Rheden",
+      "provincie": "Gelderland"
+    },
+    "0158": {
+      "naam": "Haaksbergen",
+      "provincie": "Overijssel"
+    },
+    "0345": {
+      "naam": "Veenendaal",
+      "provincie": "Utrecht"
+    },
+    "0546": {
+      "naam": "Leiden",
+      "provincie": "Zuid-Holland"
+    },
+    "0703": {
+      "naam": "Reimerswaal",
+      "provincie": "Zeeland"
+    },
+    "0758": {
+      "naam": "Breda",
+      "provincie": "Noord-Brabant"
+    },
+    "0375": {
+      "naam": "Beverwijk",
+      "provincie": "Noord-Holland"
+    },
+    "0296": {
+      "naam": "Wijchen",
+      "provincie": "Gelderland"
+    },
+    "0160": {
+      "naam": "Hardenberg",
+      "provincie": "Overijssel"
+    },
+    "0289": {
+      "naam": "Wageningen",
+      "provincie": "Gelderland"
+    },
+    "0299": {
+      "naam": "Zevenaar",
+      "provincie": "Gelderland"
+    },
+    "0351": {
+      "naam": "Woudenberg",
+      "provincie": "Utrecht"
+    },
+    "0034": {
+      "naam": "Almere",
+      "provincie": "Flevoland"
+    },
+    "0307": {
+      "naam": "Amersfoort",
+      "provincie": "Utrecht"
+    },
+    "0828": {
+      "naam": "Oss",
+      "provincie": "Noord-Brabant"
+    },
+    "0534": {
+      "naam": "Hillegom",
+      "provincie": "Zuid-Holland"
+    },
+    "0632": {
+      "naam": "Woerden",
+      "provincie": "Utrecht"
+    },
+    "0944": {
+      "naam": "Mook en Middelaar",
+      "provincie": "Limburg"
+    },
+    "0232": {
+      "naam": "Epe",
+      "provincie": "Gelderland"
+    },
+    "0335": {
+      "naam": "Montfoort",
+      "provincie": "Utrecht"
+    },
+    "0765": {
+      "naam": "Pekela",
+      "provincie": "Groningen"
+    },
+    "0377": {
+      "naam": "Bloemendaal",
+      "provincie": "Noord-Holland"
+    },
+    "0356": {
+      "naam": "Nieuwegein",
+      "provincie": "Utrecht"
+    },
+    "0889": {
+      "naam": "Beesel",
+      "provincie": "Limburg"
+    },
+    "0273": {
+      "naam": "Putten",
+      "provincie": "Gelderland"
+    },
+    "0183": {
+      "naam": "Tubbergen",
+      "provincie": "Overijssel"
+    },
+    "0216": {
+      "naam": "Culemborg",
+      "provincie": "Gelderland"
+    },
+    "0072": {
+      "naam": "Harlingen",
+      "provincie": "Fryslân"
+    },
+    "0579": {
+      "naam": "Oegstgeest",
+      "provincie": "Zuid-Holland"
+    },
+    "0770": {
+      "naam": "Eersel",
+      "provincie": "Noord-Brabant"
+    },
+    "0498": {
+      "naam": "Drechterland",
+      "provincie": "Noord-Holland"
+    },
+    "0074": {
+      "naam": "Heerenveen",
+      "provincie": "Fryslân"
+    },
+    "0431": {
+      "naam": "Oostzaan",
+      "provincie": "Noord-Holland"
+    },
+    "0228": {
+      "naam": "Ede",
+      "provincie": "Gelderland"
+    },
+    "0285": {
+      "naam": "Voorst",
+      "provincie": "Gelderland"
+    },
+    "0175": {
+      "naam": "Ommen",
+      "provincie": "Overijssel"
+    },
+    "0473": {
+      "naam": "Zandvoort",
+      "provincie": "Noord-Holland"
+    },
+    "0879": {
+      "naam": "Zundert",
+      "provincie": "Noord-Brabant"
+    },
+    "0344": {
+      "naam": "Utrecht",
+      "provincie": "Utrecht"
+    },
+    "0388": {
+      "naam": "Enkhuizen",
+      "provincie": "Noord-Holland"
+    },
+    "0310": {
+      "naam": "De Bilt",
+      "provincie": "Utrecht"
+    },
+    "0531": {
+      "naam": "Hendrik-Ido-Ambacht",
+      "provincie": "Zuid-Holland"
+    },
+    "0153": {
+      "naam": "Enschede",
+      "provincie": "Overijssel"
+    },
+    "0716": {
+      "naam": "Tholen",
+      "provincie": "Zeeland"
+    },
+    "0168": {
+      "naam": "Losser",
+      "provincie": "Overijssel"
+    },
+    "0246": {
+      "naam": "Heerde",
+      "provincie": "Gelderland"
+    },
+    "0317": {
+      "naam": "Eemnes",
+      "provincie": "Utrecht"
+    },
+    "0627": {
+      "naam": "Waddinxveen",
+      "provincie": "Zuid-Holland"
+    },
+    "0267": {
+      "naam": "Nijkerk",
+      "provincie": "Gelderland"
+    },
+    "0744": {
+      "naam": "Baarle-Nassau",
+      "provincie": "Noord-Brabant"
+    },
+    "0358": {
+      "naam": "Aalsmeer",
+      "provincie": "Noord-Holland"
+    },
+    "0308": {
+      "naam": "Baarn",
+      "provincie": "Utrecht"
+    },
+    "0995": {
+      "naam": "Lelystad",
+      "provincie": "Flevoland"
+    },
+    "0177": {
+      "naam": "Raalte",
+      "provincie": "Overijssel"
+    },
+    "0173": {
+      "naam": "Oldenzaal",
+      "provincie": "Overijssel"
+    },
+    "0797": {
+      "naam": "Heusden",
+      "provincie": "Noord-Brabant"
+    },
+    "0059": {
+      "naam": "Achtkarspelen",
+      "provincie": "Fryslân"
+    },
+    "0214": {
+      "naam": "Buren",
+      "provincie": "Gelderland"
+    },
+    "0824": {
+      "naam": "Oisterwijk",
+      "provincie": "Noord-Brabant"
+    },
+    "0880": {
+      "naam": "Wormerland",
+      "provincie": "Noord-Holland"
+    },
+    "0147": {
+      "naam": "Borne",
+      "provincie": "Overijssel"
+    },
+    "0050": {
+      "naam": "Zeewolde",
+      "provincie": "Flevoland"
+    },
+    "0532": {
+      "naam": "Stede Broec",
+      "provincie": "Noord-Holland"
+    },
+    "0293": {
+      "naam": "Westervoort",
+      "provincie": "Gelderland"
+    },
+    "0845": {
+      "naam": "Sint-Michielsgestel",
+      "provincie": "Noord-Brabant"
+    },
+    "0717": {
+      "naam": "Veere",
+      "provincie": "Zeeland"
+    },
+    "0437": {
+      "naam": "Ouder-Amstel",
+      "provincie": "Noord-Holland"
+    },
+    "0221": {
+      "naam": "Doesburg",
+      "provincie": "Gelderland"
+    },
+    "0037": {
+      "naam": "Stadskanaal",
+      "provincie": "Groningen"
+    },
+    "0523": {
+      "naam": "Hardinxveld-Giessendam",
+      "provincie": "Zuid-Holland"
+    },
+    "0762": {
+      "naam": "Deurne",
+      "provincie": "Noord-Brabant"
+    },
+    "0888": {
+      "naam": "Beek",
+      "provincie": "Limburg"
+    },
+    "0715": {
+      "naam": "Terneuzen",
+      "provincie": "Zeeland"
+    },
+    "0502": {
+      "naam": "Capelle aan den IJssel",
+      "provincie": "Zuid-Holland"
+    },
+    "0737": {
+      "naam": "Tytsjerksteradiel",
+      "provincie": "Fryslân"
+    },
+    "0363": {
+      "naam": "Amsterdam",
+      "provincie": "Noord-Holland"
+    },
+    "0268": {
+      "naam": "Nijmegen",
+      "provincie": "Gelderland"
+    },
+    "0331": {
+      "naam": "Lopik",
+      "provincie": "Utrecht"
+    },
+    "0610": {
+      "naam": "Sliedrecht",
+      "provincie": "Zuid-Holland"
+    },
+    "0986": {
+      "naam": "Voerendaal",
+      "provincie": "Limburg"
+    },
+    "0569": {
+      "naam": "Nieuwkoop",
+      "provincie": "Zuid-Holland"
+    },
+    "0148": {
+      "naam": "Dalfsen",
+      "provincie": "Overijssel"
+    },
+    "0882": {
+      "naam": "Landgraaf",
+      "provincie": "Limburg"
+    },
+    "0281": {
+      "naam": "Tiel",
+      "provincie": "Gelderland"
+    },
+    "0575": {
+      "naam": "Noordwijk",
+      "provincie": "Zuid-Holland"
+    },
+    "0085": {
+      "naam": "Ooststellingwerf",
+      "provincie": "Fryslân"
+    },
+    "0119": {
+      "naam": "Meppel",
+      "provincie": "Drenthe"
+    },
+    "0417": {
+      "naam": "Laren",
+      "provincie": "Noord-Holland"
+    },
+    "0907": {
+      "naam": "Gennep",
+      "provincie": "Limburg"
+    },
+    "0489": {
+      "naam": "Barendrecht",
+      "provincie": "Zuid-Holland"
+    },
+    "0340": {
+      "naam": "Rhenen",
+      "provincie": "Utrecht"
+    },
+    "0209": {
+      "naam": "Beuningen",
+      "provincie": "Gelderland"
+    },
+    "0171": {
+      "naam": "Noordoostpolder",
+      "provincie": "Flevoland"
+    },
+    "0202": {
+      "naam": "Arnhem",
+      "provincie": "Gelderland"
+    },
+    "0439": {
+      "naam": "Purmerend",
+      "provincie": "Noord-Holland"
+    },
+    "0376": {
+      "naam": "Blaricum",
+      "provincie": "Noord-Holland"
+    },
+    "0687": {
+      "naam": "Middelburg",
+      "provincie": "Zeeland"
+    },
+    "0090": {
+      "naam": "Smallingerland",
+      "provincie": "Fryslân"
+    },
+    "0014": {
+      "naam": "Groningen",
+      "provincie": "Groningen"
+    },
+    "0269": {
+      "naam": "Oldebroek",
+      "provincie": "Gelderland"
+    },
+    "0946": {
+      "naam": "Nederweert",
+      "provincie": "Limburg"
+    },
+    "0757": {
+      "naam": "Boxtel",
+      "provincie": "Noord-Brabant"
+    },
+    "0096": {
+      "naam": "Vlieland",
+      "provincie": "Fryslân"
+    },
+    "0166": {
+      "naam": "Kampen",
+      "provincie": "Overijssel"
+    },
+    "0225": {
+      "naam": "Druten",
+      "provincie": "Gelderland"
+    },
+    "0262": {
+      "naam": "Lochem",
+      "provincie": "Gelderland"
+    },
+    "0303": {
+      "naam": "Dronten",
+      "provincie": "Flevoland"
+    },
+    "0736": {
+      "naam": "De Ronde Venen",
+      "provincie": "Utrecht"
+    },
+    "0794": {
+      "naam": "Helmond",
+      "provincie": "Noord-Brabant"
+    },
+    "0873": {
+      "naam": "Woensdrecht",
+      "provincie": "Noord-Brabant"
+    },
+    "0899": {
+      "naam": "Brunssum",
+      "provincie": "Limburg"
+    },
+    "0809": {
+      "naam": "Loon op Zand",
+      "provincie": "Noord-Brabant"
+    },
+    "0994": {
+      "naam": "Valkenburg aan de Geul",
+      "provincie": "Limburg"
+    },
+    "0355": {
+      "naam": "Zeist",
+      "provincie": "Utrecht"
+    },
+    "0432": {
+      "naam": "Opmeer",
+      "provincie": "Noord-Holland"
+    },
+    "0547": {
+      "naam": "Leiderdorp",
+      "provincie": "Zuid-Holland"
+    },
+    "0928": {
+      "naam": "Kerkrade",
+      "provincie": "Limburg"
+    },
+    "0222": {
+      "naam": "Doetinchem",
+      "provincie": "Gelderland"
+    },
+    "0118": {
+      "naam": "Hoogeveen",
+      "provincie": "Drenthe"
+    },
+    "0866": {
+      "naam": "Waalre",
+      "provincie": "Noord-Brabant"
+    },
+    "0981": {
+      "naam": "Vaals",
+      "provincie": "Limburg"
+    },
+    "0313": {
+      "naam": "Bunschoten",
+      "provincie": "Utrecht"
+    },
+    "0988": {
+      "naam": "Weert",
+      "provincie": "Limburg"
+    },
+    "0597": {
+      "naam": "Ridderkerk",
+      "provincie": "Zuid-Holland"
+    },
+    "0642": {
+      "naam": "Zwijndrecht",
+      "provincie": "Zuid-Holland"
+    },
+    "0230": {
+      "naam": "Elburg",
+      "provincie": "Gelderland"
+    },
+    "0213": {
+      "naam": "Brummen",
+      "provincie": "Gelderland"
+    },
+    "0840": {
+      "naam": "Rucphen",
+      "provincie": "Noord-Brabant"
+    },
+    "0505": {
+      "naam": "Dordrecht",
+      "provincie": "Zuid-Holland"
+    },
+    "0743": {
+      "naam": "Asten",
+      "provincie": "Noord-Brabant"
+    },
+    "0935": {
+      "naam": "Maastricht",
+      "provincie": "Limburg"
+    },
+    "0847": {
+      "naam": "Someren",
+      "provincie": "Noord-Brabant"
+    },
+    "0184": {
+      "naam": "Urk",
+      "provincie": "Flevoland"
+    },
+    "0784": {
+      "naam": "Gilze en Rijen",
+      "provincie": "Noord-Brabant"
+    },
+    "0851": {
+      "naam": "Steenbergen",
+      "provincie": "Noord-Brabant"
+    },
+    "0542": {
+      "naam": "Krimpen aan den IJssel",
+      "provincie": "Zuid-Holland"
+    },
+    "0512": {
+      "naam": "Gorinchem",
+      "provincie": "Zuid-Holland"
+    },
+    "0060": {
+      "naam": "Ameland",
+      "provincie": "Fryslân"
+    },
+    "0352": {
+      "naam": "Wijk bij Duurstede",
+      "provincie": "Utrecht"
+    },
+    "0150": {
+      "naam": "Deventer",
+      "provincie": "Overijssel"
+    },
+    "0244": {
+      "naam": "Hattem",
+      "provincie": "Gelderland"
+    },
+    "0297": {
+      "naam": "Zaltbommel",
+      "provincie": "Gelderland"
+    },
+    "0361": {
+      "naam": "Alkmaar",
+      "provincie": "Noord-Holland"
+    },
+    "0637": {
+      "naam": "Zoetermeer",
+      "provincie": "Zuid-Holland"
+    },
+    "0893": {
+      "naam": "Bergen (L)",
+      "provincie": "Limburg"
+    },
+    "0613": {
+      "naam": "Albrandswaard",
+      "provincie": "Zuid-Holland"
+    },
+    "0753": {
+      "naam": "Best",
+      "provincie": "Noord-Brabant"
+    },
+    "0823": {
+      "naam": "Oirschot",
+      "provincie": "Noord-Brabant"
+    },
+    "0450": {
+      "naam": "Uitgeest",
+      "provincie": "Noord-Holland"
+    },
+    "0917": {
+      "naam": "Heerlen",
+      "provincie": "Limburg"
+    },
+    "0233": {
+      "naam": "Ermelo",
+      "provincie": "Gelderland"
+    },
+    "0093": {
+      "naam": "Terschelling",
+      "provincie": "Fryslân"
+    },
+    "0622": {
+      "naam": "Vlaardingen",
+      "provincie": "Zuid-Holland"
+    },
+    "0342": {
+      "naam": "Soest",
+      "provincie": "Utrecht"
+    },
+    "0798": {
+      "naam": "Hilvarenbeek",
+      "provincie": "Noord-Brabant"
+    },
+    "0420": {
+      "naam": "Medemblik",
+      "provincie": "Noord-Holland"
+    },
+    "0277": {
+      "naam": "Rozendaal",
+      "provincie": "Gelderland"
+    },
+    "0415": {
+      "naam": "Landsmeer",
+      "provincie": "Noord-Holland"
+    },
+    "0983": {
+      "naam": "Venlo",
+      "provincie": "Limburg"
+    },
+    "0855": {
+      "naam": "Tilburg",
+      "provincie": "Noord-Brabant"
+    },
+    "0279": {
+      "naam": "Scherpenzeel",
+      "provincie": "Gelderland"
+    },
+    "0086": {
+      "naam": "Opsterland",
+      "provincie": "Fryslân"
+    },
+    "0243": {
+      "naam": "Harderwijk",
+      "provincie": "Gelderland"
+    },
+    "0984": {
+      "naam": "Venray",
+      "provincie": "Limburg"
+    },
+    "0820": {
+      "naam": "Nuenen, Gerwen en Nederwetten",
+      "provincie": "Noord-Brabant"
+    },
+    "0556": {
+      "naam": "Maassluis",
+      "provincie": "Zuid-Holland"
+    },
+    "0402": {
+      "naam": "Hilversum",
+      "provincie": "Noord-Holland"
+    },
+    "0339": {
+      "naam": "Renswoude",
+      "provincie": "Utrecht"
+    },
+    "0252": {
+      "naam": "Heumen",
+      "provincie": "Gelderland"
+    },
+    "0451": {
+      "naam": "Uithoorn",
+      "provincie": "Noord-Holland"
+    },
+    "0399": {
+      "naam": "Heiloo",
+      "provincie": "Noord-Holland"
+    },
+    "0448": {
+      "naam": "Texel",
+      "provincie": "Noord-Holland"
+    },
+    "0197": {
+      "naam": "Aalten",
+      "provincie": "Gelderland"
+    },
+    "0718": {
+      "naam": "Vlissingen",
+      "provincie": "Zeeland"
+    },
+    "0274": {
+      "naam": "Renkum",
+      "provincie": "Gelderland"
+    },
+    "0590": {
+      "naam": "Papendrecht",
+      "provincie": "Zuid-Holland"
+    },
+    "0385": {
+      "naam": "Edam-Volendam",
+      "provincie": "Noord-Holland"
+    },
+    "0629": {
+      "naam": "Wassenaar",
+      "provincie": "Zuid-Holland"
+    },
+    "0114": {
+      "naam": "Emmen",
+      "provincie": "Drenthe"
+    },
+    "0098": {
+      "naam": "Weststellingwerf",
+      "provincie": "Fryslân"
+    },
+    "0518": {
+      "naam": "'s-Gravenhage",
+      "provincie": "Zuid-Holland"
+    },
+    "0777": {
+      "naam": "Etten-Leur",
+      "provincie": "Noord-Brabant"
+    },
+    "0200": {
+      "naam": "Apeldoorn",
+      "provincie": "Gelderland"
+    },
+    "0180": {
+      "naam": "Staphorst",
+      "provincie": "Overijssel"
+    },
+    "0589": {
+      "naam": "Oudewater",
+      "provincie": "Utrecht"
+    },
+    "0867": {
+      "naam": "Waalwijk",
+      "provincie": "Noord-Brabant"
+    },
+    "0852": {
+      "naam": "Waterland",
+      "provincie": "Noord-Holland"
+    },
+    "0858": {
+      "naam": "Valkenswaard",
+      "provincie": "Noord-Brabant"
+    },
+    "0957": {
+      "naam": "Roermond",
+      "provincie": "Limburg"
+    },
+    "0748": {
+      "naam": "Bergen op Zoom",
+      "provincie": "Noord-Brabant"
+    },
+    "0302": {
+      "naam": "Nunspeet",
+      "provincie": "Gelderland"
+    },
+    "0606": {
+      "naam": "Schiedam",
+      "provincie": "Zuid-Holland"
+    },
+    "0779": {
+      "naam": "Geertruidenberg",
+      "provincie": "Noord-Brabant"
+    },
+    "0826": {
+      "naam": "Oosterhout",
+      "provincie": "Noord-Brabant"
+    },
+    "0513": {
+      "naam": "Gouda",
+      "provincie": "Zuid-Holland"
+    },
+    "0971": {
+      "naam": "Stein",
+      "provincie": "Limburg"
+    },
+    "0141": {
+      "naam": "Almelo",
+      "provincie": "Overijssel"
+    },
+    "0321": {
+      "naam": "Houten",
+      "provincie": "Utrecht"
+    },
+    "0678": {
+      "naam": "Kapelle",
+      "provincie": "Zeeland"
+    },
+    "0785": {
+      "naam": "Goirle",
+      "provincie": "Noord-Brabant"
+    },
+    "0373": {
+      "naam": "Bergen (NH)",
+      "provincie": "Noord-Holland"
+    },
+    "0865": {
+      "naam": "Vught",
+      "provincie": "Noord-Brabant"
+    },
+    "0938": {
+      "naam": "Meerssen",
+      "provincie": "Limburg"
+    },
+    "0654": {
+      "naam": "Borsele",
+      "provincie": "Zeeland"
+    },
+    "0203": {
+      "naam": "Barneveld",
+      "provincie": "Gelderland"
+    },
+    "0599": {
+      "naam": "Rotterdam",
+      "provincie": "Zuid-Holland"
+    },
+    "0353": {
+      "naam": "IJsselstein",
+      "provincie": "Utrecht"
+    },
+    "0796": {
+      "naam": "'s-Hertogenbosch",
+      "provincie": "Noord-Brabant"
+    },
+    "0294": {
+      "naam": "Winterswijk",
+      "provincie": "Gelderland"
+    },
+    "0406": {
+      "naam": "Huizen",
+      "provincie": "Noord-Holland"
+    },
+    "0226": {
+      "naam": "Duiven",
+      "provincie": "Gelderland"
+    },
+    "0394": {
+      "naam": "Haarlemmermeer",
+      "provincie": "Noord-Holland"
+    },
+    "0312": {
+      "naam": "Bunnik",
+      "provincie": "Utrecht"
+    },
+    "0400": {
+      "naam": "Den Helder",
+      "provincie": "Noord-Holland"
+    },
+    "0861": {
+      "naam": "Veldhoven",
+      "provincie": "Noord-Brabant"
+    },
+    "0664": {
+      "naam": "Goes",
+      "provincie": "Zeeland"
+    },
+    "0384": {
+      "naam": "Diemen",
+      "provincie": "Noord-Holland"
+    },
+    "0965": {
+      "naam": "Simpelveld",
+      "provincie": "Limburg"
+    },
+    "0396": {
+      "naam": "Heemskerk",
+      "provincie": "Noord-Holland"
+    },
+    "0482": {
+      "naam": "Alblasserdam",
+      "provincie": "Zuid-Holland"
+    },
+    "0164": {
+      "naam": "Hengelo (O)",
+      "provincie": "Overijssel"
+    },
+    "0163": {
+      "naam": "Hellendoorn",
+      "provincie": "Overijssel"
+    },
+    "0638": {
+      "naam": "Zoeterwoude",
+      "provincie": "Zuid-Holland"
+    },
+    "0677": {
+      "naam": "Hulst",
+      "provincie": "Zeeland"
+    },
+    "0503": {
+      "naam": "Delft",
+      "provincie": "Zuid-Holland"
+    },
+    "0603": {
+      "naam": "Rijswijk",
+      "provincie": "Zuid-Holland"
+    },
+    "0755": {
+      "naam": "Boekel",
+      "provincie": "Noord-Brabant"
+    },
+    "0397": {
+      "naam": "Heemstede",
+      "provincie": "Noord-Holland"
+    },
+    "0362": {
+      "naam": "Amstelveen",
+      "provincie": "Noord-Holland"
+    },
+    "0047": {
+      "naam": "Veendam",
+      "provincie": "Groningen"
+    },
+    "0327": {
+      "naam": "Leusden",
+      "provincie": "Utrecht"
+    },
+    "0553": {
+      "naam": "Lisse",
+      "provincie": "Zuid-Holland"
+    },
+    "0080": {
+      "naam": "Leeuwarden",
+      "provincie": "Fryslân"
+    },
+    "0772": {
+      "naam": "Eindhoven",
+      "provincie": "Noord-Brabant"
+    },
+    "0088": {
+      "naam": "Schiermonnikoog",
+      "provincie": "Fryslân"
+    },
+    "0453": {
+      "naam": "Velsen",
+      "provincie": "Noord-Holland"
+    },
+    "0392": {
+      "naam": "Haarlem",
+      "provincie": "Noord-Holland"
+    },
+    "0405": {
+      "naam": "Hoorn",
+      "provincie": "Noord-Holland"
+    }
+  }
+}
