@@ -1,0 +1,158 @@
+/* ============================================================================
+   MAILADAPTER — echte verzendlogica, vervangbare dienst
+   ----------------------------------------------------------------------------
+   §16 van de opdracht is hier scherp: "Implementeer de daadwerkelijke
+   integratielogica, niet uitsluitend een interfacebeschrijving. Een mock is
+   uitsluitend toegestaan als vervanging van een externe dienst tijdens tests."
+
+   Dus: de opbouw van het bericht, de idempotentie, de foutafhandeling en de
+   beslissing wat een mislukking betekent, staan HIER en worden in tests
+   gedraaid. Alleen de HTTP-aanroep naar Resend is vervangbaar.
+
+   DRIE BESLISSINGEN DIE ERTOE DOEN:
+
+   1. EEN MISLUKTE MAIL MAAKT DE RAPPORTAGE NIET ONGEDAAN. De rapportage is
+      gemaakt en opgeslagen; de bezoeker kan hem via zijn link ophalen. Een
+      harde fout hier zou een geslaagde rapportage weggooien.
+
+   2. GEEN BIJLAGE. De PDF gaat niet mee in de mail maar achter een
+      ondertekende, verlopende link. Een PDF met het adres van een pand in een
+      mailbox blijft daar jaren staan; een link verloopt na zeven dagen.
+
+   3. DE TESTADAPTER VERSTUURT NIETS EN LEGT ALLES VAST. Hij is herkenbaar aan
+      `adapter: 'test'` in elke uitkomst, zodat een rapportage nooit per
+      ongeluk als 'geleverd' geldt terwijl er niets is verzonden.
+   ========================================================================== */
+import { createHash } from 'node:crypto';
+
+const VAN = process.env.MAIL_VAN || 'Vibe Energy <no-reply@vibeenergy.nl>';
+const SALES = 'sales@vibeenergy.nl'; // vast, niet overschrijfbaar vanuit een verzoek
+const BASIS = process.env.PUBLIEKE_BASIS || 'https://www.vibeenergy.nl';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+/* ---------------------------------------------------------- berichtopbouw */
+
+export function rapportageBericht({ naam, titel, link, vervalt, rapport_id, status }) {
+  const tot = vervalt ? new Date(vervalt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+  const url = link ? `${BASIS}${link}` : null;
+  const aanhef = naam ? `Beste ${esc(naam.split(' ')[0])},` : 'Goedendag,';
+
+  if (status === 'ONVOLDOENDE_DATA') {
+    return {
+      onderwerp: 'Over uw aanvraag bij Vibe Energy',
+      html: `<p>${aanhef}</p>
+<p>U vroeg een energierapportage aan. Wij konden er geen opmaken die iets zegt, en dan sturen wij
+liever niets dan een document met lege velden.</p>
+<p>Meestal komt dat doordat het adres niet eenduidig in de Basisregistratie staat. Belt u ons
+gerust — dan zoeken wij het samen uit: <strong>+31 85 060 0489</strong>.</p>
+<p>Met vriendelijke groet,<br>Vibe Energy</p>`,
+      tekst: `${naam ? `Beste ${naam.split(' ')[0]},` : 'Goedendag,'}\n\nWij konden geen rapportage opmaken die iets zegt. Belt u gerust: +31 85 060 0489.\n\nVibe Energy`,
+    };
+  }
+
+  return {
+    onderwerp: `Uw energierapportage — ${titel || 'Vibe Energy'}`,
+    html: `<p>${aanhef}</p>
+<p>Uw rapportage is klaar${titel ? ` voor <strong>${esc(titel)}</strong>` : ''}.</p>
+${url ? `<p><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#0052ff;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Open uw rapportage</a></p>` : ''}
+<p>De rapportage is opgemaakt uit openbare registers, met de bron per gegeven. U hoefde er geen
+verbruiksgegevens voor aan te leveren — die vragen wij pas als er iets te rekenen valt.</p>
+${tot ? `<p style="color:#434656;font-size:14px">De link blijft werken tot <strong>${esc(tot)}</strong>. Daarna vervalt hij, omdat de rapportage gegevens over een specifiek pand bevat. Vraagt u daarna gerust een nieuwe aan; die is dan ook actueler.</p>` : ''}
+<p style="color:#434656;font-size:14px">Rapportnummer: ${esc(rapport_id)}</p>
+<p>Vragen? Bel <strong>+31 85 060 0489</strong> of antwoord op deze mail.</p>
+<p>Met vriendelijke groet,<br>Vibe Energy</p>`,
+    tekst: [
+      naam ? `Beste ${naam.split(' ')[0]},` : 'Goedendag,', '',
+      `Uw rapportage is klaar${titel ? ` voor ${titel}` : ''}.`,
+      url ? `Openen: ${url}` : '',
+      tot ? `De link blijft werken tot ${tot}.` : '',
+      `Rapportnummer: ${rapport_id}`, '',
+      'Vragen? Bel +31 85 060 0489.', '', 'Vibe Energy',
+    ].filter(Boolean).join('\n'),
+  };
+}
+
+export function salesBericht({ lead }) {
+  const rijen = Object.entries(lead.velden || {})
+    .filter(([, v]) => v && v.waarde !== null && v.waarde !== undefined && v.waarde !== '')
+    .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#434656">${esc(k)}</td><td style="padding:4px 0"><strong>${esc(v.waarde)}</strong> <span style="color:#737688;font-size:12px">${esc(v.herkomst)}</span></td></tr>`)
+    .join('');
+  return {
+    onderwerp: `Nieuwe rapportageaanvraag — ${lead.titel || lead.velden?.adres?.waarde || 'onbekend adres'}`,
+    html: `<h2>Nieuwe rapportageaanvraag</h2><table>${rijen}</table>
+<p style="color:#737688;font-size:12px">Elk veld draagt zijn herkomstklasse: vastgesteld feit, afgeleid, berekend of door de aanvrager verstrekt.</p>`,
+    tekst: Object.entries(lead.velden || {}).map(([k, v]) => `${k}: ${v?.waarde} [${v?.herkomst}]`).join('\n'),
+  };
+}
+
+/* --------------------------------------------------------------- adapters */
+
+/** De echte dienst. Wordt alleen aangeroepen als er een sleutel is. */
+async function verstuurViaResend({ aan, van, antwoordNaar, onderwerp, html, tekst }, idempotentie) {
+  const sleutel = process.env.RESEND_API_KEY;
+  if (!sleutel) return { ok: false, status: 503, fout: 'niet_geconfigureerd' };
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${sleutel}`,
+      'Content-Type': 'application/json',
+      ...(idempotentie ? { 'Idempotency-Key': idempotentie } : {}),
+    },
+    body: JSON.stringify({
+      from: van, to: [aan], reply_to: antwoordNaar, subject: onderwerp, html, text: tekst,
+    }),
+  });
+  if (!r.ok) return { ok: false, status: r.status, fout: 'verzending_mislukt' };
+  const body = await r.json().catch(() => ({}));
+  return { ok: true, id: body.id || null };
+}
+
+/**
+ * @param {{modus?: 'test'|'live', verstuur?: Function}} opties
+ *   modus 'test' verstuurt NIETS en legt alles vast in `verzonden`.
+ */
+export function maakMailadapter({ modus, verstuur } = {}) {
+  const gekozen = modus || (process.env.MAIL_MODUS === 'live' ? 'live' : 'test');
+  const verzonden = [];
+  const versturen = verstuur || (gekozen === 'live' ? verstuurViaResend : null);
+
+  async function doe(bericht, ontvanger, idempotentie) {
+    if (gekozen !== 'live') {
+      verzonden.push({ ...bericht, aan: ontvanger, idempotentie, tijd: new Date().toISOString() });
+      return { ok: true, adapter: 'test', id: `test-${verzonden.length}` };
+    }
+    const uit = await versturen({
+      aan: ontvanger, van: VAN, antwoordNaar: SALES,
+      onderwerp: bericht.onderwerp, html: bericht.html, tekst: bericht.tekst,
+    }, idempotentie);
+    return { ...uit, adapter: 'live' };
+  }
+
+  return {
+    modus: gekozen,
+    get verzonden() { return verzonden; },
+    leegVerzonden() { verzonden.length = 0; },
+
+    async stuurRapportage({ aan, naam, titel, link, vervalt, rapport_id, status }) {
+      if (!aan) return { ok: false, adapter: gekozen, fout: 'geen_ontvanger' };
+      const bericht = rapportageBericht({ naam, titel, link, vervalt, rapport_id, status });
+      const idem = `rapportage-${createHash('sha256').update(`${rapport_id}|${aan}`).digest('hex').slice(0, 24)}`;
+      try {
+        return await doe(bericht, aan, idem);
+      } catch (e) {
+        /* Een mislukte mail maakt de rapportage niet ongedaan. */
+        return { ok: false, adapter: gekozen, fout: String(e?.message || e) };
+      }
+    },
+
+    async stuurSales({ lead }) {
+      const bericht = salesBericht({ lead });
+      const idem = `sales-${createHash('sha256').update(String(lead.rapport_id)).digest('hex').slice(0, 24)}`;
+      try { return await doe(bericht, SALES, idem); }
+      catch (e) { return { ok: false, adapter: gekozen, fout: String(e?.message || e) }; }
+    },
+  };
+}

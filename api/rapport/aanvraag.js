@@ -1,0 +1,167 @@
+/* ============================================================================
+   POST /api/public/site/rapport — een rapportage aanvragen
+   ----------------------------------------------------------------------------
+   Deze route maakt GEEN rapportage. Hij accepteert er een, zet hem in de rij
+   en geeft een id terug. Waarom dat zo is, staat in `wachtrij.js`.
+
+   WAT DEZE ROUTE MOET TEGENHOUDEN, en wat elk een eigen test heeft:
+
+     · een aanvraag met een veld dat wij NOOIT vragen (jaarverbruik,
+       aansluitwaarde, kwartierdata). Dat is acceptatiecriterium A1.1, en de
+       enige manier om het af te dwingen is bij de ingang weigeren;
+     · een onbekend vastgoedtype. Een hoofdletter mag de weigering die het hele
+       dak-toeschrijvingscriterium draagt niet uitschakelen — dat is op een
+       echt adres gemeten: `--type Appartement` gaf het dak van een complex van
+       69 woningen aan één appartement;
+     · dezelfde aanvraag twee keer (idempotentie);
+     · te veel aanvragen van hetzelfde adres of IP;
+     · een body die te groot is;
+     · een honeypotveld dat is ingevuld.
+
+   WAT DEZE ROUTE NIET DOET: beoordelen of het adres klopt. Dat is de taak van
+   `/adres`. Wie hier een vbo-id meestuurt zonder bevestiging, krijgt dezelfde
+   adresketen als anders — inclusief de weigering.
+   ========================================================================== */
+import { createHash, randomUUID } from 'node:crypto';
+import { VASTGOEDTYPEN, ROLLEN, VERBODEN_AANVRAAGVELDEN } from '../../scripts/rapport/contracten.mjs';
+
+export const MAX_BODY = 8 * 1024;
+export const VENSTER_MS = 10 * 60 * 1000;
+export const MAX_PER_IP = 8;
+export const MAX_PER_EMAIL = 4;
+
+/** Genormaliseerd vastgoedtype, of null bij onbekend. */
+export function leesType(ruw) {
+  if (ruw === undefined || ruw === null || ruw === '') return 'bedrijfspand';
+  const s = String(ruw).toLowerCase().trim();
+  return VASTGOEDTYPEN[s] ? s : null;
+}
+
+export function leesRol(ruw) {
+  if (!ruw) return null;
+  const s = String(ruw).toLowerCase().trim();
+  return ROLLEN[s] ? s : undefined; // undefined = opgegeven maar onbekend
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Valideert een aanvraag.
+ * @returns {{ok: true, aanvraag: object, contact: object} | {ok: false, fout: string, status: number, veld?: string}}
+ */
+export function valideer(body = {}) {
+  /* Honeypot. Een bot die dit veld invult, krijgt een nep-succes — dezelfde
+     vorm die de bestaande brochure-API al gebruikt. */
+  if (typeof body.website === 'string' && body.website.trim() !== '') {
+    return { ok: false, fout: 'honeypot', status: 200, stil: true };
+  }
+
+  for (const verboden of VERBODEN_AANVRAAGVELDEN) {
+    if (body[verboden] !== undefined) {
+      return {
+        ok: false, status: 422, veld: verboden,
+        fout: `het veld '${verboden}' wordt bij een eerste rapportage niet gevraagd en niet verwerkt`,
+      };
+    }
+  }
+
+  const type = leesType(body.vastgoedtype);
+  if (type === null) {
+    return {
+      ok: false, status: 422, veld: 'vastgoedtype',
+      fout: `'${String(body.vastgoedtype).slice(0, 40)}' is geen bekend vastgoedtype`,
+      bekend: Object.keys(VASTGOEDTYPEN),
+    };
+  }
+
+  const rol = leesRol(body.rol);
+  if (rol === undefined) {
+    return {
+      ok: false, status: 422, veld: 'rol',
+      fout: `'${String(body.rol).slice(0, 40)}' is geen bekende aanvragersrol`,
+      bekend: Object.keys(ROLLEN),
+    };
+  }
+
+  const email = String(body.email || '').trim().slice(0, 254);
+  if (!EMAIL.test(email)) {
+    return { ok: false, status: 422, veld: 'email', fout: 'geen geldig e-mailadres' };
+  }
+
+  const tekst = (v, max) => (v === undefined || v === null ? undefined : String(v).trim().slice(0, max) || undefined);
+
+  const aanvraag = {
+    vastgoedtype: type,
+    ...(rol ? { rol } : {}),
+    straat: tekst(body.straat, 120),
+    huisnummer: tekst(body.huisnummer, 20),
+    toevoeging: tekst(body.toevoeging, 20),
+    postcode: tekst(body.postcode, 10)?.toUpperCase().replace(/\s/g, ''),
+    plaats: tekst(body.plaats, 80),
+    gemeente: tekst(body.gemeente, 80),
+    vbo_id: /^[0-9]{16}$/.test(String(body.vbo_id || '')) ? String(body.vbo_id) : undefined,
+    pand_id: /^[0-9]{16}$/.test(String(body.pand_id || '')) ? String(body.pand_id) : undefined,
+    doelstelling: tekst(body.doelstelling, 400),
+  };
+
+  const heeftLocatie = aanvraag.vbo_id || aanvraag.pand_id
+    || (aanvraag.straat && aanvraag.huisnummer) || aanvraag.postcode
+    || aanvraag.gemeente || aanvraag.plaats;
+  if (!heeftLocatie) {
+    return { ok: false, status: 422, veld: 'adres', fout: 'er is geen locatie opgegeven' };
+  }
+
+  const contact = {
+    naam: tekst(body.naam, 200),
+    email,
+    telefoon: tekst(body.telefoon, 40),
+    organisatie: tekst(body.organisatie, 200),
+  };
+
+  return { ok: true, aanvraag, contact };
+}
+
+/**
+ * De idempotentiesleutel. Twee keer dezelfde aanvraag van hetzelfde adres
+ * binnen het venster levert hetzelfde rapport-id — en dus niet twee
+ * rapportages, twee mails en twee leads.
+ *
+ * Een meegestuurde `Idempotency-Key` wint, want dan weet de client zelf dat
+ * het een herhaling is (bijvoorbeeld na een netwerkfout).
+ */
+export function idempotentiesleutel(aanvraag, contact, meegestuurd) {
+  if (meegestuurd && /^[\w.-]{8,128}$/.test(meegestuurd)) return `k:${meegestuurd}`;
+  const kern = JSON.stringify({
+    t: aanvraag.vastgoedtype, r: aanvraag.rol || null,
+    s: aanvraag.straat || null, h: aanvraag.huisnummer || null,
+    p: aanvraag.postcode || null, pl: aanvraag.plaats || null,
+    g: aanvraag.gemeente || null, v: aanvraag.vbo_id || null,
+    e: (contact.email || '').toLowerCase(),
+  });
+  return `h:${createHash('sha256').update(kern).digest('hex').slice(0, 32)}`;
+}
+
+/** Een eenvoudige vensterteller — dezelfde vorm als de bestaande brochure-API. */
+export function maakTeller() {
+  const treffers = new Map();
+  return {
+    raak(sleutel, max, nu = Date.now()) {
+      const lijst = (treffers.get(sleutel) || []).filter((t) => t > nu - VENSTER_MS);
+      if (lijst.length >= max) return false;
+      lijst.push(nu);
+      treffers.set(sleutel, lijst);
+      return true;
+    },
+    schoon(nu = Date.now()) {
+      for (const [k, v] of treffers) {
+        const over = v.filter((t) => t > nu - VENSTER_MS);
+        if (over.length) treffers.set(k, over); else treffers.delete(k);
+      }
+    },
+    get omvang() { return treffers.size; },
+  };
+}
+
+export function nieuweCorrelatie() {
+  return randomUUID();
+}

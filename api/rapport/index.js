@@ -1,0 +1,265 @@
+/* ============================================================================
+   DE RAPPORTAGEROUTES — drie publieke endpoints plus de uitgifte
+   ----------------------------------------------------------------------------
+     POST /api/public/site/adres            zoeken en bevestigen
+     POST /api/public/site/rapport          aanvragen
+     GET  /api/public/site/rapport/:id      status opvragen
+     GET  /r/:id?t=&s=                      de PDF, achter een handtekening
+
+   Dit bestand is de ENIGE plek waar de routes, de wachtrij, de opslag, de
+   mailadapter en de CRM-adapter elkaar raken. Dat is met opzet: §41 verbiedt
+   losse deelproducten, en een tweede plek waar een rapportage ontstaat, is
+   precies hoe een tweede rapportagegenerator ontstaat.
+
+   WAT HIER NIET IN ZIT: de inhoud van een rapportage. Die komt uit
+   `scripts/rapport/engine.mjs`, ongewijzigd. Deze laag voegt niets toe aan wat
+   er in een rapport staat — hij bepaalt alleen wie het wanneer krijgt.
+   ========================================================================== */
+import express from 'express';
+import { resolve, join } from 'node:path';
+import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+import { maakRapport } from '../../scripts/rapport/engine.mjs';
+import { renderHtml, meetHtml } from '../../scripts/rapport/render.mjs';
+import { meetSectiehoogtes } from '../../scripts/rapport/meet.mjs';
+import { naarPdf, vindBrowser } from '../../scripts/rapport/pdf.mjs';
+import { toets } from '../../scripts/rapport/taalpoorten.mjs';
+import { toetsLicenties } from '../../scripts/rapport/licentiepoort.mjs';
+import { maakVerwijzing, toetsVerwijzing, meldingBij, REDEN } from '../../scripts/rapport/uitgifte.mjs';
+
+import * as opslag from './opslag.js';
+import { Wachtrij } from './wachtrij.js';
+import { zoek, bevestig, UITKOMST } from './adres.js';
+import {
+  valideer, idempotentiesleutel, maakTeller, nieuweCorrelatie,
+  MAX_PER_IP, MAX_PER_EMAIL, VENSTER_MS,
+} from './aanvraag.js';
+import { maakMailadapter } from '../adapters/mail.js';
+import { maakCrmAdapter } from '../adapters/crm.js';
+import { naarLead } from './leadmapping.js';
+
+/* ------------------------------------------------------------------ de werker
+   Van een aanvraag naar een opgeslagen rapportage. Dit is de enige functie die
+   de engine aanroept. */
+async function maakEnBewaar({ rapport_id, aanvraag, contact, correlatie }, { mail, crm, log }) {
+  const { rapport, feiten, bewaarMomentopname } = await maakRapport(aanvraag, {});
+
+  /* De hoogtemeting en de PDF vragen een browser. Zonder browser leveren wij
+     de HTML — een rapportage zonder PDF is minder, maar geen mislukking. */
+  let gemeten = null;
+  let pdf = null;
+  const heeftBrowser = Boolean(vindBrowser());
+  if (heeftBrowser) {
+    try { gemeten = await meetSectiehoogtes(meetHtml(rapport)); }
+    catch (e) { log?.('meting mislukt, schatting gebruikt', { fout: String(e.message), correlatie }); }
+  }
+  bewaarMomentopname(gemeten);
+
+  const { html, bladen } = renderHtml(rapport, { metTelling: true, gemeten });
+
+  const taal = toets(rapport, [platteTekst(html)]);
+  const lic = toetsLicenties(rapport, html);
+
+  if (heeftBrowser) {
+    const werkmap = mkdtempSync(join(tmpdir(), 'vibe-rapport-api-'));
+    try {
+      const htmlPad = join(werkmap, 'rapport.html');
+      const pdfPad = join(werkmap, 'rapport.pdf');
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(htmlPad, html);
+      const { bevindingen } = await naarPdf(resolve(htmlPad), resolve(pdfPad), { verwachteBladen: bladen });
+      if (bevindingen.length) log?.('pdf-keuring meldde bevindingen', { bevindingen, correlatie });
+      if (existsSync(pdfPad)) pdf = readFileSync(pdfPad);
+    } finally {
+      try { rmSync(werkmap, { recursive: true, force: true }); } catch { /* laat staan */ }
+    }
+  }
+
+  const meta = opslag.bewaarResultaat(rapport_id, {
+    rapport, html, pdf,
+    momentopname: { feiten, aanvraag, gemeten, generatiedatum: rapport.generatiedatum },
+  });
+
+  /* DE POORTEN BLOKKEREN DE UITGIFTE. Een rapportage die een taal- of
+     licentiebevinding draagt, gaat niet naar een klant. Dat is dezelfde regel
+     die de opdrachtregel hanteert; hij hoort ook hier te gelden, want dit is
+     het pad waarlangs een echte klant hem krijgt. */
+  if (!taal.ok || !lic.ok) {
+    opslag.werkBij(rapport_id, {
+      status: opslag.STATUS.MISLUKT,
+      waarom: 'de rapportage kwam niet door de kwaliteitspoorten',
+      poortbevindingen: [...taal.bevindingen, ...lic.bevindingen],
+    });
+    log?.('rapportage geweigerd door een poort', {
+      correlatie, taal: taal.bevindingen.length, licentie: lic.bevindingen.length,
+    });
+    return { geweigerd: true, taal, lic };
+  }
+
+  const verwijzing = maakVerwijzing(rapport_id);
+  const link = verwijzing.pad || null;
+
+  const lead = naarLead({ rapport_id, aanvraag, contact, rapport, correlatie });
+  const crmUitkomst = await crm.registreer(lead);
+
+  const mailUitkomst = await mail.stuurRapportage({
+    aan: contact.email, naam: contact.naam, titel: rapport.titel,
+    rapport_id, link, vervalt: meta.vervalt, status: rapport.status,
+  });
+
+  opslag.werkBij(rapport_id, {
+    geleverd: mailUitkomst.ok ? new Date().toISOString() : null,
+    crm: { ok: crmUitkomst.ok, id: crmUitkomst.id || null, adapter: crmUitkomst.adapter },
+    mail: { ok: mailUitkomst.ok, adapter: mailUitkomst.adapter },
+  });
+
+  return { rapport_id, status: meta.status, mail: mailUitkomst, crm: crmUitkomst };
+}
+
+function platteTekst(html) {
+  return String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ');
+}
+
+/* ------------------------------------------------------------------- router */
+export function maakRapportRoutes({ mail, crm, log } = {}) {
+  const mailadapter = mail || maakMailadapter();
+  const crmadapter = crm || maakCrmAdapter();
+  const logger = log || (() => {});
+
+  const wachtrij = new Wachtrij((taak) => maakEnBewaar(taak, { mail: mailadapter, crm: crmadapter, log: logger }));
+  wachtrij.on('mislukt', ({ taak, fout }) => {
+    opslag.markeerMislukt(taak.rapport_id, fout?.message);
+    logger('rapportage mislukt', { rapport_id: taak.rapport_id, fout: String(fout?.message) });
+  });
+
+  const perIp = maakTeller();
+  const perEmail = maakTeller();
+  const idempotent = new Map(); // sleutel -> {rapport_id, tijd}
+  const schoonmaak = setInterval(() => {
+    perIp.schoon(); perEmail.schoon();
+    const grens = Date.now() - VENSTER_MS;
+    for (const [k, v] of idempotent) if (v.tijd < grens) idempotent.delete(k);
+    opslag.ruimVerlopenOp();
+  }, 60_000);
+  schoonmaak.unref?.();
+
+  const r = express.Router();
+
+  /* --------------------------------------------------- POST /adres */
+  r.post('/adres', async (req, res) => {
+    const b = req.body || {};
+    try {
+      if (b.bevestig) {
+        const uit = await bevestig(b.bevestig);
+        return res.json({ ok: uit.uitkomst === UITKOMST.EXACT, ...uit });
+      }
+      const uit = await zoek(b);
+      return res.json({ ok: uit.uitkomst !== UITKOMST.GEEN, ...uit });
+    } catch (e) {
+      if (e.code === 'BRON_ONBEREIKBAAR') {
+        /* Een bronstoring is GEEN uitspraak over het adres van de bezoeker. */
+        return res.status(503).json({
+          ok: false, uitkomst: null,
+          fout: 'bron_onbereikbaar',
+          waarom: 'de Basisregistratie is op dit moment niet bereikbaar. Dit zegt niets over uw adres.',
+        });
+      }
+      logger('adresroute faalde', { fout: String(e?.message) });
+      return res.status(500).json({ ok: false, fout: 'onverwachte_fout' });
+    }
+  });
+
+  /* ------------------------------------------------- POST /rapport */
+  r.post('/rapport', async (req, res) => {
+    const correlatie = nieuweCorrelatie();
+    const v = valideer(req.body || {});
+    if (!v.ok) {
+      if (v.stil) return res.json({ ok: true, rapport_id: null, status: 'IN_BEHANDELING' });
+      return res.status(v.status).json({ ok: false, fout: v.fout, veld: v.veld, ...(v.bekend ? { bekend: v.bekend } : {}) });
+    }
+
+    const ip = req.ip || 'onbekend';
+    if (!perIp.raak(ip, MAX_PER_IP) || !perEmail.raak(v.contact.email.toLowerCase(), MAX_PER_EMAIL)) {
+      res.setHeader('Retry-After', '600');
+      return res.status(429).json({ ok: false, fout: 'te_veel_aanvragen' });
+    }
+
+    const sleutel = idempotentiesleutel(v.aanvraag, v.contact, req.get('Idempotency-Key'));
+    const eerder = idempotent.get(sleutel);
+    if (eerder) {
+      const meta = opslag.lees(eerder.rapport_id);
+      return res.json({ ok: true, herhaling: true, ...opslag.publiekeStatus(meta) });
+    }
+
+    const rapport_id = opslag.nieuwId();
+    opslag.maakAan(rapport_id, v.aanvraag);
+    idempotent.set(sleutel, { rapport_id, tijd: Date.now() });
+
+    const aangeboden = wachtrij.bied({ rapport_id, aanvraag: v.aanvraag, contact: v.contact, correlatie });
+    if (!aangeboden.ok) {
+      opslag.markeerMislukt(rapport_id, aangeboden.reden);
+      idempotent.delete(sleutel);
+      res.setHeader('Retry-After', String(aangeboden.retryNa));
+      return res.status(503).json({ ok: false, fout: 'druk', waarom: 'het is nu te druk; probeert u het over enkele minuten opnieuw' });
+    }
+
+    logger('rapportage aangevraagd', { rapport_id, correlatie, type: v.aanvraag.vastgoedtype });
+    return res.status(202).json({
+      ok: true, rapport_id, status: opslag.STATUS.IN_BEHANDELING,
+      volgen: `/api/public/site/rapport/${rapport_id}`,
+    });
+  });
+
+  /* -------------------------------------------- GET /rapport/:id */
+  r.get('/rapport/:id', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(404).json({ ok: false, fout: 'niet_gevonden' });
+    const meta = opslag.lees(id);
+    /* Een onbekend id en een verlopen id geven dezelfde vorm. Een verschil zou
+       verraden welke id's bestaan. */
+    if (!meta || opslag.isVerlopen(meta)) return res.status(404).json({ ok: false, fout: 'niet_gevonden' });
+
+    const status = opslag.publiekeStatus(meta);
+    if (meta.status === opslag.STATUS.GEREED && meta.heeftPdf) {
+      const v = maakVerwijzing(id);
+      if (v.pad) status.pdf = v.pad;
+    }
+    return res.json({ ok: true, ...status });
+  });
+
+  /* ---------------------------------------- GET /r/:id (de PDF) */
+  const uitgifte = express.Router();
+  uitgifte.get('/r/:id', (req, res) => {
+    const { id } = req.params;
+    const u = toetsVerwijzing({ rapportId: id, t: req.query.t, s: req.query.s });
+    if (!u.ok) {
+      const m = meldingBij(u.reden);
+      return res.status(m.status).json({ ok: false, fout: u.reden, kop: m.kop, waarom: m.tekst });
+    }
+    const meta = opslag.lees(id);
+    if (!meta || opslag.isVerlopen(meta)) {
+      const m = meldingBij(REDEN.VERLOPEN);
+      return res.status(m.status).json({ ok: false, fout: REDEN.VERLOPEN, kop: m.kop, waarom: m.tekst });
+    }
+    const pdf = opslag.leesPdf(id);
+    if (!pdf) {
+      const m = meldingBij(REDEN.ONGELDIG);
+      return res.status(m.status).json({ ok: false, fout: 'geen_pdf', kop: m.kop, waarom: m.tekst });
+    }
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="vibe-energie-rapportage.pdf"`);
+    /* Een ondertekende, verlopende verwijzing hoort niet in een cache van een
+       tussenliggende partij. */
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.send(pdf);
+  });
+
+  return { routes: r, uitgifteRoutes: uitgifte, wachtrij, opslag, mail: mailadapter, crm: crmadapter };
+}

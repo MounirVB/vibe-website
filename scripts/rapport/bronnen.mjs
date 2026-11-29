@@ -293,6 +293,13 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
   );
   const kwaliteit = oordeel.uitkomst === UITKOMST.ONVOLDOENDE_ZEKER || zelfdeNummer.length > 1 ? 'B' : 'A';
 
+  /* Welke documenten passen bij de vraag? Bij ONVOLDOENDE_ZEKER zijn dat er
+     meer in dezelfde gemeente; bij een dubbel huisnummer zijn het de adressen
+     op dat nummer. De treffer staat altijd vooraan, zodat de voorkant hem als
+     voorstel kan tonen. */
+  const passendeDocs = [t, ...(zelfdeNummer.length > 1 ? zelfdeNummer : docs)
+    .filter((d) => d !== t && d.gemeentecode === t.gemeentecode)];
+
   return omhulsel(STATUS.GEMETEN, {
     /* GEEN `weergavenaam`. Die is van de Locatieserver, en die draagt geen
        licentie. De weergave komt uit `verblijfsobject().adresregel`, gebouwd
@@ -318,6 +325,29 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
     woonplaats: t.woonplaatsnaam || null,
     coordinaat: t.centroide_ll || null,
     adressen_met_dit_huisnummer: zelfdeNummer.length,
+    /* DE KANDIDATEN VOOR EEN KEUZESCHERM — en alleen daarvoor.
+       Bij matchkwaliteit B past meer dan één adres bij de vraag. De voorkant
+       moet die kunnen tonen zodat de gebruiker aanwijst welk pand hij bedoelt;
+       de engine mag niet stil de eerste nemen (dat is op echte adressen
+       gemeten: `Kerkstraat 1 Land van Cuijk` geeft tien kandidaten).
+
+       DE LICENTIEGRENS BLIJFT STAAN. Dit zijn Locatieserver-velden en zij
+       dienen uitsluitend om een IDENTITEIT te kiezen — de resolverfunctie waar
+       die dienst wél voor mag. Zodra er gekozen is, haalt de engine het object
+       opnieuw op bij de BAG, en het RAPPORT draagt uitsluitend BAG-velden.
+       Daarom komen deze kandidaten ook niet in het rapportobject terecht. */
+    kandidaten: kwaliteit === 'B'
+      ? passendeDocs.slice(0, 12).map((d) => ({
+        vbo_id: d.adresseerbaarobject_id || null,
+        straatnaam: d.straatnaam || null,
+        huisnummer: d.huisnummer ?? null,
+        huisletter: d.huisletter || null,
+        huisnummertoevoeging: d.huisnummertoevoeging || null,
+        postcode: d.postcode || null,
+        woonplaatsnaam: d.woonplaatsnaam || null,
+        gemeentenaam: d.gemeentenaam || null,
+      }))
+      : [],
   }, {
     bron: 'PDOK Locatieserver', bron_url: url,
     matchkwaliteit: kwaliteit,

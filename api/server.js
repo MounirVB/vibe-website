@@ -14,6 +14,7 @@
    ============================================================ */
 import express from "express";
 import crypto from "node:crypto";
+import { maakRapportRoutes } from "./rapport/index.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -71,8 +72,8 @@ app.use((req, res, next) => {
   if (origin && ALLOWED_ORIGINS.includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
-    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Idempotency-Key");
     res.setHeader("Access-Control-Max-Age", "86400");
   }
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -86,6 +87,39 @@ app.use((err, _req, res, next) => {
 });
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
+
+/* ---------- rapportageroutes ----------
+   De Report Engine hangt hier onder. Eén plek waar de routes, de wachtrij, de
+   opslag en de adapters elkaar raken — zie api/rapport/index.js. De mail- en
+   CRM-adapter staan standaard in TESTMODUS: er gaat niets naar een echte
+   ontvanger tenzij MAIL_MODUS respectievelijk CRM_MODUS op "live" staat. */
+const rapportage = maakRapportRoutes({
+  log: (bericht, context) => {
+    /* Geen persoonsgegevens in de log, en nooit een ondertekende verwijzing:
+       een link in een serverlog is een link die iedereen met logtoegang kan
+       gebruiken. */
+    const veilig = { ...context };
+    delete veilig.email; delete veilig.naam; delete veilig.link;
+    console.log(`[rapportage] ${bericht}`, JSON.stringify(veilig));
+  },
+});
+app.use("/api/public/site", rapportage.routes);
+app.use("/", rapportage.uitgifteRoutes);
+
+app.get("/api/intern/rapportage/toestand", (req, res) => {
+  /* Operationeel inzicht voor het dashboard (§47). Geen klantgegevens, alleen
+     tellingen. Afgeschermd met een gedeelde sleutel wanneer die is gezet. */
+  const sleutel = process.env.BEHEER_SLEUTEL;
+  if (sleutel && req.get("X-Beheer-Sleutel") !== sleutel) {
+    return res.status(404).json({ ok: false, error: "not_found" });
+  }
+  return res.json({
+    ok: true,
+    wachtrij: rapportage.wachtrij.toestand(),
+    mail: { modus: rapportage.mail.modus },
+    crm: { modus: rapportage.crm.modus },
+  });
+});
 if (STUB) app.get("/__stub/sent", (_req, res) => res.json(stubSent));
 
 /* ---------- Resend ---------- */

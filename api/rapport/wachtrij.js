@@ -1,0 +1,132 @@
+/* ============================================================================
+   WACHTRIJ — rapportages worden niet in het verzoek gemaakt
+   ----------------------------------------------------------------------------
+   Een rapportage kost vijf externe aanroepen plus een browser die een PDF
+   drukt: twee tot vijf seconden. Dat in het HTTP-verzoek doen betekent dat
+   tien gelijktijdige aanvragen tien verbindingen openhouden en dat een trage
+   bron de hele site traag maakt.
+
+   Dus: de route accepteert, zet het werk in de rij en geeft direct een
+   rapport-id terug. De aanvrager vraagt de status op.
+
+   VIER DINGEN DIE HIER MET OPZET ZO ZIJN:
+
+   1. EEN HARDE GELIJKTIJDIGHEIDSGRENS. Chrome start per PDF een proces. Zonder
+      grens draait een drukke minuut de machine vast. De grens is een getal in
+      één omgevingsvariabele, niet een architectuur.
+
+   2. EEN WACHTRIJLENGTE MET AFWIJZING. Een rij die oneindig groeit, vertelt de
+      aanvrager niets en valt uiteindelijk alsnog om. Vol is vol, met een
+      eerlijke 503 en een `Retry-After`.
+
+   3. RETRY MET OPLOPENDE WACHTTIJD, en daarna een UITZONDERINGENWACHTRIJ. Een
+      mislukte rapportage verdwijnt niet: hij wordt bewaard met zijn fout,
+      zodat een beheerder hem handmatig opnieuw kan aanbieden (§47).
+
+   4. GEEN PERSISTENTE RIJ. Bij een herstart is de rij leeg en staan de
+      openstaande rapportages op IN_BEHANDELING. Dat is een bewuste grens van
+      deze fase; `herstelOnderbroken()` zet ze bij het opstarten op MISLUKT,
+      zodat niemand eeuwig op een rapportage wacht die nooit komt.
+   ========================================================================== */
+import { EventEmitter } from 'node:events';
+
+export const GRENZEN = {
+  gelijktijdig: Number(process.env.RAPPORT_GELIJKTIJDIG || 2),
+  rijlengte: Number(process.env.RAPPORT_RIJLENGTE || 50),
+  pogingen: Number(process.env.RAPPORT_POGINGEN || 2),
+  tijdslimietMs: Number(process.env.RAPPORT_TIJDSLIMIET_MS || 120000),
+};
+
+export class Wachtrij extends EventEmitter {
+  constructor(werker, grenzen = GRENZEN) {
+    super();
+    this.werker = werker;
+    this.grenzen = { ...GRENZEN, ...grenzen };
+    this.rij = [];
+    this.bezig = 0;
+    this.uitzonderingen = [];
+    this.statistiek = { aangeboden: 0, geslaagd: 0, mislukt: 0, afgewezen: 0, herkansingen: 0 };
+  }
+
+  /** @returns {{ok: true} | {ok: false, reden: string, retryNa: number}} */
+  bied(taak) {
+    if (this.rij.length >= this.grenzen.rijlengte) {
+      this.statistiek.afgewezen += 1;
+      /* Een schatting van de wachttijd op basis van de huidige rij. Liever een
+         ruwe schatting die klopt in orde van grootte dan geen antwoord. */
+      const schatting = Math.ceil((this.rij.length / Math.max(this.grenzen.gelijktijdig, 1)) * 5);
+      return { ok: false, reden: 'wachtrij vol', retryNa: Math.min(schatting, 120) };
+    }
+    this.statistiek.aangeboden += 1;
+    this.rij.push({ ...taak, poging: 0 });
+    queueMicrotask(() => this.#pomp());
+    return { ok: true, positie: this.rij.length };
+  }
+
+  get diepte() { return this.rij.length; }
+  get actief() { return this.bezig; }
+
+  async #pomp() {
+    while (this.bezig < this.grenzen.gelijktijdig && this.rij.length) {
+      const taak = this.rij.shift();
+      this.bezig += 1;
+      this.#voerUit(taak).finally(() => {
+        this.bezig -= 1;
+        if (this.rij.length) queueMicrotask(() => this.#pomp());
+      });
+    }
+  }
+
+  async #voerUit(taak) {
+    taak.poging += 1;
+    try {
+      const uitkomst = await this.#metTijdslimiet(this.werker(taak), this.grenzen.tijdslimietMs);
+      this.statistiek.geslaagd += 1;
+      this.emit('klaar', { taak, uitkomst });
+    } catch (e) {
+      const nogEenKeer = taak.poging < this.grenzen.pogingen;
+      if (nogEenKeer) {
+        this.statistiek.herkansingen += 1;
+        /* Oplopende wachttijd. Een bron die net 503 gaf, is 200 ms later
+           meestal nog steeds stuk. */
+        const wacht = 500 * 2 ** (taak.poging - 1);
+        const klok = setTimeout(() => { this.rij.unshift(taak); this.#pomp(); }, wacht);
+        klok.unref?.();
+        this.emit('herkansing', { taak, fout: e, overNaMs: wacht });
+        return;
+      }
+      this.statistiek.mislukt += 1;
+      this.uitzonderingen.push({
+        taak, fout: String(e?.message || e), tijd: new Date().toISOString(), pogingen: taak.poging,
+      });
+      if (this.uitzonderingen.length > 200) this.uitzonderingen.shift();
+      this.emit('mislukt', { taak, fout: e });
+    }
+  }
+
+  #metTijdslimiet(belofte, ms) {
+    return new Promise((klaar, mis) => {
+      const klok = setTimeout(() => mis(new Error(`tijdslimiet van ${ms} ms overschreden`)), ms);
+      klok.unref?.();
+      belofte.then((v) => { clearTimeout(klok); klaar(v); }, (e) => { clearTimeout(klok); mis(e); });
+    });
+  }
+
+  /** Voor het beheerdashboard (§47): opnieuw aanbieden vanuit de uitzonderingen. */
+  herkansUitzondering(rapportId) {
+    const i = this.uitzonderingen.findIndex((u) => u.taak?.rapport_id === rapportId);
+    if (i === -1) return { ok: false, reden: 'niet in de uitzonderingenwachtrij' };
+    const [u] = this.uitzonderingen.splice(i, 1);
+    return this.bied({ ...u.taak, poging: 0 });
+  }
+
+  toestand() {
+    return {
+      diepte: this.rij.length,
+      actief: this.bezig,
+      uitzonderingen: this.uitzonderingen.length,
+      ...this.statistiek,
+      grenzen: this.grenzen,
+    };
+  }
+}
