@@ -61,7 +61,8 @@ Catalogus: **4.930 datasets** (fase 2). Val: `odata4.cbs.nl` resolveert niet; de
 **Ontsluit:** geometrie onder elk gebiedsproduct; de RES-as is hiermee publiceerbaar zonder de RES-documenten zelf aan te raken (die hebben geen licentie).
 
 ### B7 · PVGIS
-Zonopbrengst. `re.jrc.ec.europa.eu/api/v5_2/PVcalc` · EC 2011/833/EU, **CC BY 4.0 met voorbehoud** · **€ 0** · in gebruik als **eigen berekening**.
+Zonopbrengst. `re.jrc.ec.europa.eu/api/v5_3/PVcalc` · EC 2011/833/EU, **CC BY 4.0 met voorbehoud** · **€ 0** · in gebruik als **eigen berekening**.
+Gemeten 29-11: v5_2 geeft PVGIS-SARAH2, **v5_3 geeft SARAH3 + ERA5 (2005–2023)** en rekent met de horizon uit het hoogtemodel.
 **Open juridische vraag:** is een PVGIS-opbrengst een eigen afgeleide of een herpublicatie van EU-data? Tot die vraag beantwoord is, geen kale PVGIS-opbrengst in een offerte.
 
 ### B8 · KOOP — officiële bekendmakingen (SRU)

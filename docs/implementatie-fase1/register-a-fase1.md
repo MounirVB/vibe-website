@@ -106,12 +106,13 @@ klantdocument halen, en de Locatieserver mag niet als zelfstandige bron in de ve
 | gebruikt voor | **alleen de gebiedsrapportage.** In een pandrapportage is het aantal vestigingen in de gemeente ruis |
 | val | een locatiequotiënt op een kleine teller zegt niets. Het bewijsbestand markeert zelf welke takken publiceerbaar zijn (`lq_publiceerbaar`); de module toont alleen die |
 
-## A7 · BZK Bestuurlijke Grenzen — gemeente en provincie
+## A7 · Het gemeenteregister — intern, NIET in een klantdocument
 
 | | |
 |---|---|
 | in de repo | `data/geo/gemeenten.json` (342), `data/geo/provincies.json` (12), `data/geo/bron.json` |
-| geleverd via | de PDOK Locatieserver, ophaaldatum 10 oktober 2026 |
+| opgehaald bij | de **PDOK Locatieserver**. `bron.json` noemt BZK Bestuurlijke Grenzen als onderliggende dataset, maar die is **niet bevraagd** en die join is **NIET GEMETEN** — dus die naam mag ik niet als bron voeren |
+| gebruikt voor | slugs, aliassen, centroïden en de provincie-indeling van de SEO-keten. **Niet** voor de namen in een rapport; die komen uit A10 |
 | licentie | **GECORRIGEERD.** Voor de Locatieserver is **geen** licentieverklaring gevonden; die claim stond hier ten onrechte. De gemeente- en provincienaam in het rapport komen daarom uit **A10** |
 | **presentatie** | de **dataset** staat voorop in de verantwoording, het kanaal tussen haakjes: *"BZK Bestuurlijke Grenzen (geleverd via PDOK Locatieserver v3_1)"*. De Locatieserver draagt zelf geen licentie; Bestuurlijke Grenzen wel |
 | val | het register verandert bij herindelingen, doorgaans per 1 januari. **Vóór elke release opnieuw ophalen** |
