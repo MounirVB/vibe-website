@@ -1,0 +1,72 @@
+{
+  "status": {
+    "ACQ-01": {
+      "status": "KLAAR",
+      "notitie": "POST /adres met vier uitkomsten, kandidaten, 5 tests",
+      "tijd": "2026-11-29T23:05:16.097Z"
+    },
+    "ACQ-02": {
+      "status": "KLAAR",
+      "notitie": "POST /rapport met idempotentie, rate limiting, honeypot, A1.1-poort",
+      "tijd": "2026-11-29T23:05:16.099Z"
+    },
+    "ACQ-03": {
+      "status": "KLAAR",
+      "notitie": "GET /r/:id ondertekend; IDOR-, handtekening- en vervaltijdtests",
+      "tijd": "2026-11-29T23:05:16.100Z"
+    },
+    "ACQ-05": {
+      "status": "KLAAR",
+      "notitie": "bevestiging met server-side hercontrole op plaats en straat",
+      "tijd": "2026-11-29T23:05:16.101Z"
+    },
+    "ACQ-06": {
+      "status": "KLAAR",
+      "notitie": "mailadapter: echte logica, testmodus, geen bijlage",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    "ACQ-07": {
+      "status": "KLAAR",
+      "notitie": "CRM-adapter met succesbepaling ok+leadId, leadmapping, 8 statussen",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    }
+  },
+  "log": [
+    {
+      "id": "ACQ-01",
+      "status": "KLAAR",
+      "notitie": "POST /adres met vier uitkomsten, kandidaten, 5 tests",
+      "tijd": "2026-11-29T23:05:16.098Z"
+    },
+    {
+      "id": "ACQ-02",
+      "status": "KLAAR",
+      "notitie": "POST /rapport met idempotentie, rate limiting, honeypot, A1.1-poort",
+      "tijd": "2026-11-29T23:05:16.099Z"
+    },
+    {
+      "id": "ACQ-03",
+      "status": "KLAAR",
+      "notitie": "GET /r/:id ondertekend; IDOR-, handtekening- en vervaltijdtests",
+      "tijd": "2026-11-29T23:05:16.100Z"
+    },
+    {
+      "id": "ACQ-05",
+      "status": "KLAAR",
+      "notitie": "bevestiging met server-side hercontrole op plaats en straat",
+      "tijd": "2026-11-29T23:05:16.101Z"
+    },
+    {
+      "id": "ACQ-06",
+      "status": "KLAAR",
+      "notitie": "mailadapter: echte logica, testmodus, geen bijlage",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    {
+      "id": "ACQ-07",
+      "status": "KLAAR",
+      "notitie": "CRM-adapter met succesbepaling ok+leadId, leadmapping, 8 statussen",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    }
+  ]
+}

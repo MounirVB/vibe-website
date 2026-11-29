@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/* ============================================================================
+   ONTWIKKELSERVER — de statische site én de API op één poort
+   ----------------------------------------------------------------------------
+   node scripts/dev-server.mjs [--poort 4000]
+
+   In productie zijn dit twee dingen: een statische site en een API op een
+   eigen host (ADR-001). Lokaal zet die scheiding alleen CORS in de weg, en
+   een browsertest die op CORS stukloopt, test CORS en niet de aanvraagreis.
+
+   De mail- en CRM-adapter staan hier ALTIJD in testmodus, ongeacht de
+   omgeving. Een ontwikkelserver die per ongeluk een echte lead aanmaakt, is
+   precies het scenario dat de opdracht verbiedt.
+   ========================================================================== */
+import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs';
+import { join, extname, dirname, resolve, normalize } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { tmpdir } from 'node:os';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const WORTEL = resolve(HIER, '..');
+
+/* Express staat in api/node_modules en niet in de wortel. Dat is met opzet:
+   de statische site heeft geen afhankelijkheden, en daar komt er ook geen bij
+   voor een ontwikkelhulpmiddel. Deze server leent hem van de API. */
+const { default: express } = await import(
+  pathToFileURL(join(WORTEL, 'api', 'node_modules', 'express', 'index.js')).href
+);
+
+const argv = process.argv.slice(2);
+const vlag = (n, d) => {
+  const i = argv.indexOf(`--${n}`);
+  return i === -1 ? d : argv[i + 1];
+};
+const POORT = Number(vlag('poort', process.env.PORT || 4000));
+
+process.env.MAIL_MODUS = 'test';
+process.env.CRM_MODUS = 'test';
+process.env.RAPPORT_UITGIFTE_SLEUTEL = process.env.RAPPORT_UITGIFTE_SLEUTEL
+  || 'ontwikkelsleutel-uitsluitend-lokaal-48-tekens!!';
+process.env.RAPPORT_OPSLAG = process.env.RAPPORT_OPSLAG
+  || mkdtempSync(join(tmpdir(), 'vibe-dev-rapporten-'));
+
+const { maakRapportRoutes } = await import(join(WORTEL, 'api', 'rapport', 'index.js'));
+
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '8kb' }));
+
+const keten = maakRapportRoutes({
+  log: (bericht, ctx) => console.log(`[rapportage] ${bericht}`, JSON.stringify(ctx || {})),
+});
+app.use('/api/public/site', keten.routes);
+app.use('/', keten.uitgifteRoutes);
+
+app.get('/api/intern/rapportage/toestand', (_req, res) => res.json({
+  ok: true, wachtrij: keten.wachtrij.toestand(),
+  mail: { modus: keten.mail.modus, verzonden: keten.mail.verzonden.length },
+  crm: { modus: keten.crm.modus, geregistreerd: keten.crm.geregistreerd.length },
+}));
+
+/* Wat de testadapters hebben vastgelegd — zodat een browsertest de mail en de
+   lead kan controleren zonder in de serveruitvoer te hoeven lezen. */
+app.get('/api/intern/rapportage/testadapters', (_req, res) => res.json({
+  ok: true,
+  mail: keten.mail.verzonden.map((m) => ({ aan: m.aan, onderwerp: m.onderwerp, html: m.html })),
+  crm: keten.crm.geregistreerd.map((g) => ({
+    rapport_id: g.lead.rapport_id, uitkomst: g.uitkomst,
+    velden: g.lead.velden, signalen: g.lead.signalen, verzoek: g.verzoek,
+  })),
+}));
+
+/* ------------------------------------------------------------ statische site */
+const TYPEN = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif',
+  '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.xml': 'application/xml',
+};
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const vraagPad = decodeURIComponent(req.path);
+  /* Padtraversal: normaliseren en daarna eisen dat het binnen de wortel blijft.
+     Een `..` in een verzoek mag nooit buiten de site kunnen lezen. */
+  const kandidaten = [vraagPad];
+  if (!extname(vraagPad)) kandidaten.push(`${vraagPad}.html`, join(vraagPad, 'index.html'));
+  if (vraagPad.endsWith('/')) kandidaten.push(join(vraagPad, 'index.html'));
+
+  for (const k of kandidaten) {
+    const vol = normalize(join(WORTEL, k));
+    if (!vol.startsWith(WORTEL)) continue;
+    if (!existsSync(vol) || !statSync(vol).isFile()) continue;
+    res.setHeader('Content-Type', TYPEN[extname(vol)] || 'application/octet-stream');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(readFileSync(vol));
+  }
+  return next();
+});
+
+app.use((_req, res) => res.status(404).type('html').send('<h1>404</h1>'));
+
+const server = app.listen(POORT, '127.0.0.1', () => {
+  const p = server.address().port;
+  console.log(`ontwikkelserver op http://127.0.0.1:${p}`);
+  console.log(`  aanvraagreis   http://127.0.0.1:${p}/aanvraag/`);
+  console.log(`  toestand       http://127.0.0.1:${p}/api/intern/rapportage/toestand`);
+  console.log(`  opslag         ${process.env.RAPPORT_OPSLAG}`);
+  console.log('  mail en CRM staan in TESTMODUS — er gaat niets naar buiten');
+});

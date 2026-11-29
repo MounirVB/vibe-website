@@ -191,6 +191,12 @@ export async function bevestig({ vbo_id, query, straat, plaats, gemeente }) {
     };
   }
 
+  /* De LOSSE adresdelen gaan mee terug. Een vbo-id alleen is niet genoeg om
+     een rapportage te maken: de engine heeft een gemeente nodig, en die leidt
+     hij af uit het adres. Zonder deze velden strandde de reis op
+     ONVOLDOENDE_DATA terwijl het adres net bevestigd was. */
+  const delen = String(w.adresregel || '').match(/^(.+?)\s+(\d+)([A-Za-z]?)(?:-([A-Za-z0-9]+))?/);
+
   return {
     uitkomst: UITKOMST.EXACT,
     bevestigd: true,
@@ -198,6 +204,9 @@ export async function bevestig({ vbo_id, query, straat, plaats, gemeente }) {
       vbo_id: w.identificatie,
       pand_id: w.pand_id,
       adresregel: w.adresregel,
+      straat: delen ? delen[1].trim() : null,
+      huisnummer: delen ? delen[2] : null,
+      toevoeging: delen ? [delen[3], delen[4]].filter(Boolean).join('-') || null : null,
       postcode: w.postcode,
       plaats: w.woonplaats,
       gebruiksdoel: w.gebruiksdoel,

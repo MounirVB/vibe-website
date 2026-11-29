@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energierapportage aanvragen — Vibe Energy</title>
+<meta name="description" content="Vraag een energierapportage aan voor uw pand of gebied. Opgemaakt uit openbare registers, zonder dat u verbruiksgegevens hoeft aan te leveren.">
+<meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="/vibe/tokens.css">
+<link rel="stylesheet" href="/vibe/vibe.css">
+<link rel="stylesheet" href="/aanvraag/aanvraag.css">
+</head>
+<body>
+
+<main class="aa" id="aa">
+
+  <!-- ============================================ voortgang -->
+  <nav class="aa-stappen" aria-label="Voortgang">
+    <ol>
+      <li data-stap="locatie" class="is-nu"><span>1</span> Locatie</li>
+      <li data-stap="object"><span>2</span> Uw pand</li>
+      <li data-stap="contact"><span>3</span> Contact</li>
+      <li data-stap="klaar"><span>4</span> Rapportage</li>
+    </ol>
+  </nav>
+
+  <!-- ============================================ 1 · locatie -->
+  <section class="aa-stap is-nu" data-stap="locatie">
+    <h1>Waarover wilt u een rapportage?</h1>
+    <p class="aa-lead">Wij maken hem op uit openbare registers. <strong>U hoeft geen kwartierdata,
+    aansluitwaarde of jaarverbruik aan te leveren</strong> — die vragen wij pas als er iets te
+    rekenen valt.</p>
+
+    <div class="aa-keuze" role="radiogroup" aria-label="Soort rapportage">
+      <button type="button" class="aa-kaart is-gekozen" data-soort="pand" role="radio" aria-checked="true">
+        <strong>Een pand of woning</strong>
+        <span>U weet het adres. Wij kijken naar het gebouw, het dak en de netbeheerder.</span>
+      </button>
+      <button type="button" class="aa-kaart" data-soort="gebied" role="radio" aria-checked="false">
+        <strong>Een gebied</strong>
+        <span>Een gemeente of bedrijventerrein. Voor wie over meer dan één pand gaat.</span>
+      </button>
+    </div>
+
+    <div class="aa-veld" data-voor="pand">
+      <label for="adres">Adres</label>
+      <input id="adres" name="adres" type="text" autocomplete="street-address"
+             placeholder="Utrechtseweg 310, Arnhem" enterkeyhint="search">
+      <p class="aa-hint">Straat, huisnummer en plaats. De postcode mag ook.</p>
+    </div>
+
+    <div class="aa-veld is-verborgen" data-voor="gebied">
+      <label for="gemeente">Gemeente</label>
+      <input id="gemeente" name="gemeente" type="text" autocomplete="address-level2"
+             placeholder="Arnhem" enterkeyhint="search">
+    </div>
+
+    <div class="aa-melding" id="locatie-melding" role="status" aria-live="polite"></div>
+
+    <div class="aa-knoppen">
+      <button type="button" class="ve-btn ve-btn--primair" id="zoek">Zoek mijn locatie</button>
+    </div>
+  </section>
+
+  <!-- ============================================ 1b · kandidaten -->
+  <section class="aa-stap" data-stap="kandidaten">
+    <h1>Welk adres bedoelt u?</h1>
+    <p class="aa-lead" id="kandidaten-reden">Er passen meerdere adressen bij uw vraag. Wij kiezen er
+    geen voor u — dan zou de rapportage over het verkeerde pand kunnen gaan.</p>
+    <ul class="aa-kandidaten" id="kandidaten" role="listbox" aria-label="Gevonden adressen"></ul>
+    <div class="aa-knoppen">
+      <button type="button" class="ve-btn" id="kandidaten-terug">Ander adres invullen</button>
+    </div>
+  </section>
+
+  <!-- ============================================ 2 · object en rol -->
+  <section class="aa-stap" data-stap="object">
+    <h1>Over welk soort vastgoed gaat het?</h1>
+    <p class="aa-lead" id="object-adres"></p>
+
+    <div class="aa-veld">
+      <label for="vastgoedtype">Vastgoedtype</label>
+      <select id="vastgoedtype" name="vastgoedtype"></select>
+      <p class="aa-hint" id="type-hint"></p>
+    </div>
+
+    <div class="aa-veld">
+      <label for="rol">In welke rol vraagt u dit aan?</label>
+      <select id="rol" name="rol">
+        <option value="">— kiest u een rol —</option>
+      </select>
+      <p class="aa-hint">Uw rol bepaalt waar de rapportage de nadruk op legt. Een VvE-bestuurder
+      krijgt andere vervolgstappen dan een huurder.</p>
+    </div>
+
+    <div class="aa-veld">
+      <label for="doelstelling">Waar gaat het u om? <span class="aa-optioneel">optioneel</span></label>
+      <textarea id="doelstelling" name="doelstelling" rows="3"
+                placeholder="Bijvoorbeeld: wij willen het wagenpark elektrificeren maar krijgen geen extra aansluitvermogen."></textarea>
+    </div>
+
+    <div class="aa-knoppen">
+      <button type="button" class="ve-btn" data-terug="locatie">Terug</button>
+      <button type="button" class="ve-btn ve-btn--primair" id="naar-contact">Verder</button>
+    </div>
+  </section>
+
+  <!-- ============================================ 3 · contact -->
+  <section class="aa-stap" data-stap="contact">
+    <h1>Waar mogen wij de rapportage naartoe sturen?</h1>
+    <p class="aa-lead">U krijgt een link die zeven dagen werkt. Wij sturen de rapportage niet als
+    bijlage: een PDF met het adres van een pand blijft jaren in een mailbox staan.</p>
+
+    <form id="contactformulier" novalidate>
+      <div class="aa-rij">
+        <div class="aa-veld">
+          <label for="naam">Uw naam <span aria-hidden="true">*</span></label>
+          <input id="naam" name="naam" type="text" autocomplete="name" required>
+        </div>
+        <div class="aa-veld">
+          <label for="organisatie">Organisatie <span class="aa-optioneel">optioneel</span></label>
+          <input id="organisatie" name="organisatie" type="text" autocomplete="organization">
+        </div>
+      </div>
+      <div class="aa-rij">
+        <div class="aa-veld">
+          <label for="email">E-mailadres <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required inputmode="email">
+        </div>
+        <div class="aa-veld">
+          <label for="telefoon">Telefoon <span class="aa-optioneel">optioneel</span></label>
+          <input id="telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel">
+        </div>
+      </div>
+
+      <!-- honeypot: verborgen voor mensen, zichtbaar voor bots -->
+      <div class="aa-honing" aria-hidden="true">
+        <label for="website">Laat dit veld leeg</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="aa-melding" id="contact-melding" role="status" aria-live="polite"></div>
+
+      <div class="aa-knoppen">
+        <button type="button" class="ve-btn" data-terug="object">Terug</button>
+        <button type="submit" class="ve-btn ve-btn--primair" id="verstuur">Vraag de rapportage aan</button>
+      </div>
+      <p class="aa-klein">Wij gebruiken uw gegevens om deze rapportage te maken en op te volgen.
+      De rapportage zelf vervalt na zeven dagen.</p>
+    </form>
+  </section>
+
+  <!-- ============================================ 4 · status -->
+  <section class="aa-stap" data-stap="klaar">
+    <div id="status-bezig">
+      <h1>Wij maken uw rapportage</h1>
+      <p class="aa-lead">Dit duurt meestal een paar seconden. Wij halen uw pand op bij de
+      Basisregistratie, kijken naar het dak en zoeken uit wie uw netbeheerder is.</p>
+      <div class="aa-voortgang" role="status" aria-live="polite">
+        <div class="aa-balk"><span></span></div>
+        <p id="status-tekst">Bezig…</p>
+      </div>
+    </div>
+
+    <div id="status-klaar" class="is-verborgen">
+      <h1>Uw rapportage is klaar</h1>
+      <p class="aa-lead" id="klaar-titel"></p>
+      <div class="aa-knoppen">
+        <a class="ve-btn ve-btn--primair" id="open-pdf" href="#" target="_blank" rel="noopener">Open uw rapportage</a>
+      </div>
+      <p class="aa-klein" id="klaar-vervalt"></p>
+
+      <div class="aa-vervolg">
+        <h2>Wat u hierna kunt doen</h2>
+        <ul>
+          <li><strong>Doorsturen.</strong> De rapportage is bedoeld om intern te delen — met uw
+            directie, uw VvE of uw vastgoedbeheerder.</li>
+          <li><strong>Een jaarnota aanleveren.</strong> Dan kunnen wij de eerste doorrekening maken.
+            Zonder verbruik is er geen terugverdientijd.</li>
+          <li><strong>Een opname op locatie.</strong> Dakconstructie, obstakels, schaduw en de
+            meterkast zijn op afstand niet vast te stellen. Die opname is kosteloos.</li>
+        </ul>
+        <p>Bellen kan ook: <a href="tel:+31850600489"><strong>+31 85 060 0489</strong></a>.</p>
+      </div>
+    </div>
+
+    <div id="status-leeg" class="is-verborgen">
+      <h1>Wij kunnen hier geen rapportage van maken</h1>
+      <p class="aa-lead" id="leeg-reden"></p>
+      <p>Een rapportage die niets zegt, is geen rapportage. Wij sturen daarom liever niets dan een
+      document met lege velden. Belt u gerust: <a href="tel:+31850600489"><strong>+31 85 060 0489</strong></a>.</p>
+      <div class="aa-knoppen">
+        <button type="button" class="ve-btn" data-terug="locatie">Een ander adres proberen</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="/aanvraag/aanvraag.js"></script>
+</body>
+</html>
