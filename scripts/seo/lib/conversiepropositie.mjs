@@ -114,7 +114,12 @@ export function conversieVoor(soort, { kop, route, secundair }) {
     /* De belofte en de termijn staan in de tekst, niet alleen in het label.
        Een bezoeker moet vóór de klik weten wat hij krijgt en wanneer. */
     tekst: `${p.belofte} Een aanvraag kost een minuut; u hoort ${TERMIJN_HANDMATIG} van ons.`,
-    primair: { route: p.bestemming, label: p.label, query: { van: route, p: p.propositie } },
+    /* Het anker hoort erbij. Zonder #aanvraag landt de bezoeker bovenaan een
+       pagina van ~2.590 woorden en staat het formulier 22 schermen lager op
+       mobiel — gemeten in Chromium: 18.886 van 22.270 px. Een knop die een
+       aanvraag belooft en een artikel levert, is nog steeds een misleidende
+       CTA, ook als het label nu klopt. */
+    primair: { route: p.bestemming, label: p.label, query: { van: route, p: p.propositie }, anker: '#aanvraag' },
     secundair,
   };
 }

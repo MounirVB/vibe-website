@@ -494,13 +494,18 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         h1: j.h1,
         lead: normaliseerHrefs(j.lead, motor),
         naLead: heroBeeld,
-        acties: (j.acties || []).map((a) =>
-          a.soort === 'primair'
-            ? `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(a.route)}">${esc(a.label)}${ic('pijl')}</a>`
-            : a.anker
-            ? `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${a.anker}">${esc(a.label)}</a>`
-            : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${href(a.route)}">${esc(a.label)}</a>`
-        ),
+        /* `anker` geldt voor ELKE actiesoort. Het gold eerst alleen voor de
+           ghost-variant, dus een primaire actie met een anker en zonder route
+           rendeerde `href(undefined)` en daarmee een dode link naar
+           '/undefined'. Poort 7 betrapte dat. Een hero-CTA naar een anker op
+           dezelfde pagina is een legitiem patroon: op /energieadvies springt
+           hij naar het formulier, dat anders 22 schermen lager staat. */
+        acties: (j.acties || []).map((a) => {
+          const doel = a.anker || href(a.route);
+          return a.soort === 'primair'
+            ? `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${doel}">${esc(a.label)}${ic('pijl')}</a>`
+            : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${doel}">${esc(a.label)}</a>`;
+        }),
       }),
       j.direct_antwoord
         ? directAntwoord({

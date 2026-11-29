@@ -971,7 +971,7 @@ export function conversie({ kop, tekst, primair, secundair }) {
           <h2 class="ve-h2">${kop}</h2>
           <p class="ve-lead" style="margin-top:var(--ve-s-md)">${tekst}</p>
           <div class="ve-row" style="margin-top:var(--ve-s-xl)">
-            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(p.route)}${queryreeks(p.query)}">${p.label}${ic('pijl')}</a>${
+            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(p.route)}${queryreeks(p.query)}${p.anker || ''}">${p.label}${ic('pijl')}</a>${
     secundair
       ? `
             <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="${href(secundair.route)}">${secundair.label}</a>`
@@ -1019,7 +1019,34 @@ export function conversie({ kop, tekst, primair, secundair }) {
    automatisch rapport — tot die tijd mag het niet zo worden gepresenteerd.
    ========================================================================== */
 export function aanvraagformulier({ kop, belofte, termijn = 'binnen twee werkdagen' } = {}) {
-  return `  <section class="ve-sec ve-sec--xl" id="aanvraag">
+  /* De .ct-*-regels stonden UITSLUITEND in de inline <style> van contact.html
+     en niet in vibe/vibe.css. Gemeten: 0 treffers op 'ct-honing' in vibe.css,
+     0 <style>-blokken in de gegenereerde pagina. Daardoor stond de honeypot
+     als zichtbaar tekstveld met het label 'Laat dit veld leeg' boven de
+     verzendknop, en was het hele formulier ongestyled. Een honeypot die de
+     bezoeker ziet, vult de bezoeker in — en dan wordt elke echte aanvraag als
+     bot behandeld. */
+  return `  <style>
+    #aanvraag .ct-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ve-s-md)}
+    #aanvraag .ct-veld{display:flex;flex-direction:column;gap:.375rem}
+    #aanvraag .ct-veld--breed{grid-column:1/-1}
+    #aanvraag .ct-veld label{font-size:.875rem;font-weight:600;opacity:.9}
+    #aanvraag .ct-veld input,#aanvraag .ct-veld select,#aanvraag .ct-veld textarea{
+      width:100%;padding:.75rem .875rem;border:1px solid rgba(255,255,255,.28);border-radius:.5rem;
+      background:rgba(255,255,255,.06);color:inherit;font:inherit;min-height:2.75rem}
+    #aanvraag .ct-veld textarea{min-height:6rem;resize:vertical}
+    #aanvraag .ct-veld input:focus-visible,#aanvraag .ct-veld select:focus-visible,#aanvraag .ct-veld textarea:focus-visible{
+      outline:2px solid currentColor;outline-offset:2px}
+    /* De honeypot hoort voor een mens onvindbaar te zijn en voor een
+       schermlezer niet bestaand. clip-path en niet display:none, want een deel
+       van de bots slaat velden met display:none over. */
+    #aanvraag .ct-honing{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    #aanvraag .ct-status{grid-column:1/-1;margin:0;min-height:1.5rem}
+    #aanvraag .ct-status--goed{color:#8ef0b8}
+    #aanvraag .ct-status--fout{color:#ffb4a8}
+    @media (max-width:40rem){#aanvraag .ct-form{grid-template-columns:1fr}}
+  </style>
+  <section class="ve-sec ve-sec--xl" id="aanvraag">
     <div class="ve-wrap">
       <div class="ve-slot ve-slot--dark">
         <div class="ve-slot__inhoud">
@@ -1159,11 +1186,21 @@ export function aanvraagformulier({ kop, belofte, termijn = 'binnen twee werkdag
       body: JSON.stringify(data)
     })
       .then(function (r) {
-        if (!r.ok) throw new Error('status ' + r.status);
-        return r.json().catch(function () { return {}; });
+        return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
       })
-      .then(function () {
-        form.hidden = true;
+      .then(function (res) {
+        /* SUCCES IS NIET HTTP 200. Alleen een door het platform duurzaam
+           opgeslagen lead telt: ok === true EN een leadId. contact.html doet
+           dit sinds 1db91b0 en zegt er letterlijk bij dat het bewust
+           ongewijzigd is — en ik liep daar langs. Zonder deze controle leest de
+           bezoeker 'Dank u wel' bij 200 + {ok:false} en is de aanvraag weg.
+           De eigen brochure-API bewijst in haar eigen tests dat 200 hier niet
+           'opgeslagen' betekent: 'honeypot -> 200 zonder mail' is een groene
+           test. */
+        if (!res.r.ok || !res.j || res.j.ok !== true || !res.j.leadId) throw new Error('niet bevestigd');
+        /* reset() en niet hidden: bij een latere fout kan de bezoeker opnieuw
+           versturen zonder alles opnieuw te typen. */
+        form.reset();
         meld('Dank u wel. Uw aanvraag is ontvangen; u hoort binnen twee werkdagen van ons.', 'goed');
         if (window.dataLayer) {
           window.dataLayer.push({ event: 'vibe_lead', lead_type: data.lead_type, propositie: data.metadata.propositie, herkomst_route: van });
@@ -1173,7 +1210,7 @@ export function aanvraagformulier({ kop, belofte, termijn = 'binnen twee werkdag
         knop.dataset.bezig = '';
         knop.disabled = false;
         knop.innerHTML = oorspronkelijk;
-        meld('Het versturen is niet gelukt. Mail uw vraag naar info@vibeenergy.nl of bel +31 85 060 2600.', 'fout');
+        meld('Het versturen is niet gelukt. Mail uw vraag naar info@vibeenergy.nl of bel +31 85 060 0489.', 'fout');
       });
   });
 })();

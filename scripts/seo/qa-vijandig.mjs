@@ -687,6 +687,31 @@ const SCENARIOS = [
       writeFileSync(doel, wordt);
     }
   },
+
+  {
+    naam: 'de opsomming staat achter de verkeerde eenheid',
+    waarom:
+      'De acceptatiereview vond dit: na de eerste claimreparatie stond op /regios "in 11 gemeenten, verdeeld over ' +
+      '4 provincies: <11 gemeentenamen>". De telling klopte en de lijst had 11 leden, dus invariant (a) van poort 17 ' +
+      'zag niets — maar de lijst hoorde bij "gemeenten" en niet bij "provincies", en een lezer kan dat niet zien. ' +
+      'Het patroon van poort 17 eiste de eenheid direct voor de dubbele punt en miste de vorm volledig: het vond 4 ' +
+      'claims op 431 pagina\'s. Dit scenario eist dat het er nu 10 vindt en deze afkeurt.',
+    poort: 17,
+    naKeten: true,
+    breek(map) {
+      const doel = resolve(map, 'regios.html');
+      if (!existsSync(doel)) throw new Error('regios.html is niet gegenereerd; scenario niet uitvoerbaar');
+      const was = readFileSync(doel, 'utf8');
+      /* Zet de ontsnapte vorm terug: schuif de provincietelling tussen de
+         gemeentetelling en de opsomming. */
+      const wordt = was.replace(
+        /in 11 gemeenten: (Hengelo[^.]*?)\. Dat zijn 4 provincies: [^.]*?\./,
+        'in 11 gemeenten, verdeeld over 4 provincies: $1.'
+      );
+      if (wordt === was) throw new Error('de claimzin van /regios is niet gevonden; is de formulering gewijzigd?');
+      writeFileSync(doel, wordt);
+    },
+  },
 ];
 
 /* De poortinventaris van audit.mjs toetsen vóór de scenario's draaien: een

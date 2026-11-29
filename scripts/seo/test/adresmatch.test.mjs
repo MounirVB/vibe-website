@@ -151,6 +151,58 @@ test('een lege trefferlijst geeft GEEN en werpt niet', () => {
   assert.equal(beoordeelTreffer({ plaats: 'Arnhem' }, null).uitkomst, UITKOMST.GEEN);
 });
 
+/* ------------------------- de substringfout uit de acceptatiereview (BL) ---- */
+
+test('ACCEPTATIEREVIEW: Ede matcht niet op Heemstede', () => {
+  /* `'heemstede'.includes('ede')` is waar. De plaatstoets was een substring en
+     gaf daarom EXACT op een adres in een andere provincie, met een andere
+     netbeheerder. Een enumeratie over de 342 registernamen gaf 48 zulke paren,
+     waarvan 30 over een provinciegrens. */
+  const r = beoordeelTreffer(
+    { plaats: 'Ede', straat: 'Zandvoortselaan', huisnummer: '1' },
+    [doc('Zandvoortselaan 84A-1, 2106CS Heemstede', '0397', 'Heemstede')]
+  );
+  assert.equal(r.uitkomst, UITKOMST.GEEN);
+});
+
+test('ACCEPTATIEREVIEW: Oss matcht niet op Losser', () => {
+  const r = beoordeelTreffer(
+    { plaats: 'Oss', straat: 'Gronausestraat', huisnummer: '1' },
+    [doc('Gronausestraat 1, 7581CC Losser', '0168', 'Losser')]
+  );
+  assert.equal(r.uitkomst, UITKOMST.GEEN);
+});
+
+test('maar Oss matcht WEL op Oss — geen valse afwijzing', () => {
+  /* Een valse afwijzing is ook een defect: dan verdwijnt een legitieme
+     aanvraag. Woordgrens is daarom het criterium en niet een minimumlengte;
+     'Oss' is een echte gemeentenaam van drie letters. */
+  const r = beoordeelTreffer(
+    { plaats: 'Oss', straat: 'Gronausestraat', huisnummer: '1' },
+    [doc('Gronausestraat 1, 5341 Oss', '0828', 'Oss')]
+  );
+  assert.equal(r.uitkomst, UITKOMST.EXACT);
+});
+
+test('samengestelde gemeentenamen blijven werken', () => {
+  for (const [plaats, naam, code] of [
+    ['Bergen op Zoom', 'Dorpsstraat 1, 4611 Bergen op Zoom', '0748'],
+    ["'s-Hertogenbosch", "Markt 1, 5211 's-Hertogenbosch", '0796'],
+    ['Súdwest-Fryslân', 'Marktstraat 1, 8601 Sudwest-Fryslan', '1900'],
+  ]) {
+    const r = beoordeelTreffer({ plaats, straat: naam.split(' 1,')[0], huisnummer: '1' }, [doc(naam, code, plaats)]);
+    assert.equal(r.uitkomst, UITKOMST.EXACT, `${plaats} werd afgewezen op '${naam}'`);
+  }
+});
+
+test('een straatnaam-fragment matcht niet: "weg" niet op "Hazenweg"', () => {
+  const r = beoordeelTreffer(
+    { plaats: 'Hengelo', straat: 'weg', huisnummer: '61' },
+    [doc('Hazenweg 61, 7556BM Hengelo', '0164', 'Hengelo (O)')]
+  );
+  assert.equal(r.uitkomst, UITKOMST.GEEN);
+});
+
 /* ------------------------------------------------------ de harde eindregel */
 
 test('EINDREGEL: geen enkel geval levert stil een verkeerde gemeente op', () => {
@@ -162,6 +214,8 @@ test('EINDREGEL: geen enkel geval levert stil een verkeerde gemeente op', () => 
     [{ plaats: 'Rotterdam', straat: 'Dorpsstraat', huisnummer: '1' }, [doc('Dorpsstraat 1, 1861KV Bergen', '0373', 'Bergen (NH)')]],
     [{ plaats: 'Groningen', straat: 'Kleiburg', huisnummer: '100' }, [doc('Kleiburg 100-A, 1104 Amsterdam', '0363', 'Amsterdam')]],
     [{ plaats: 'Maastricht' }, [doc('Vergeet mij niet 9, 4261CZ Wijk en Aalburg', '0874', 'Altena')]],
+    [{ plaats: 'Ede', straat: 'Zandvoortselaan', huisnummer: '1' }, [doc('Zandvoortselaan 84A-1, 2106CS Heemstede', '0397', 'Heemstede')]],
+    [{ plaats: 'Oss', straat: 'Gronausestraat', huisnummer: '1' }, [doc('Gronausestraat 1, 7581CC Losser', '0168', 'Losser')]],
   ];
   for (const [vraag, docs] of gevallen) {
     const r = beoordeelTreffer(vraag, docs);

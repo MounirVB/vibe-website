@@ -14,8 +14,8 @@
   "acties": [
     {
       "soort": "primair",
-      "route": "contact",
-      "label": "Vraag een energiescan aan"
+      "anker": "#aanvraag",
+      "label": "Vraag een energieadvies aan"
     },
     {
       "soort": "ghost",
@@ -338,11 +338,11 @@
     }
   ],
   "conversie": {
-    "kop": "Stuur het profiel, dan rekenen wij",
-    "tekst": "Met het kwartiersprofiel van uw aansluiting, de aansluitwaarde en het gecontracteerde transportvermogen kunnen wij aan het werk. U krijgt terug welke ingrepen op uw locatie effect hebben, in welke orde, en waar de grens ligt. Is er geen businesscase, of is verzwaren de enige route, dan is dat de uitkomst die u van ons hoort.",
+    "kop": "Vraag een energieadvies aan",
+    "tekst": "Laat weten waar het om gaat. Wij kijken naar uw locatie, uw netbeheerder en uw situatie, en komen binnen twee werkdagen bij u terug met wat er mogelijk is — en waar de grens ligt. U hoeft nu geen kwartierdata, aansluitwaarde of jaarverbruik te hebben.",
     "primair": {
       "route": "contact",
-      "label": "Vraag een energiescan aan"
+      "label": "Vraag een energieadvies aan"
     },
     "secundair": {
       "route": "kennis",

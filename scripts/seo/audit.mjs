@@ -24,7 +24,8 @@ const reg = lees('data', 'seo', 'routes.json');
 const provincies = lees('data', 'geo', 'provincies.json').provincies;
 const gemeenten = lees('data', 'geo', 'gemeenten.json').gemeenten;
 const opl = lees('data', 'seo', 'oplossingen.json');
-const projGeo = lees('data', 'bewijs', 'projecten-geo.json').per_gemeente;
+const projBewijs = lees('data', 'bewijs', 'projecten-geo.json');
+const projGeo = projBewijs.per_gemeente;
 const projecten = lees('scripts', 'projecten.json').projecten;
 /* Release 3.1: poort 3 toetst het bewijs achter een vrijgegeven gemeente, dus
    heeft hij de bewijsbestanden en het publicatiebesluit nodig. */
@@ -748,8 +749,24 @@ poort('13 Conversiepaden', true, () => {
     /* Zowel /contact als het relatieve contact telt: de bestaande pagina's
        staan in de wortel en gebruiken de relatieve vorm. Een propositie-URL
        draagt een querystring, vandaar de [?#"] in het patroon. */
-    const heeftPad = paden.some((re) => re.test(m)) || m.includes(BOEKING);
+    /* Een pagina die ZELF een conversiebestemming is, voldoet via haar
+       formulier en niet via een link naar elders. Een knop die naar de eigen
+       pagina wijst is een doodlopend pad, en het formulier is een strengere
+       eis dan een link: hij wordt hierboven al getoetst op <form> én het
+       lead-endpoint. Gemeten toen deze uitzondering ontbrak: /energieadvies
+       faalde op 'geen link naar een conversiebestemming' terwijl het de
+       bestemming IS. */
+    const isZelfBestemming = bestemmingen.includes(r.route);
+    const heeftPad = isZelfBestemming || paden.some((re) => re.test(m)) || m.includes(BOEKING);
     if (!heeftPad) fouten.push(`${r.route}: geen link naar een conversiebestemming en geen boekings-CTA in <main>`);
+    /* En een bestemmingspagina moet zijn eigen formulier BEREIKBAAR maken: een
+       aanvraagblok onderaan een pagina van 2.590 woorden is formeel aanwezig en
+       praktisch onvindbaar. */
+    if (isZelfBestemming && /id="aanvraag"/.test(m) && !/href="#aanvraag"/.test(m)) {
+      fouten.push(
+        `${r.route}: heeft een aanvraagblok maar geen enkele link naar #aanvraag in <main> [NIEUW — blokkeert]`
+      );
+    }
   }
 
   const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
@@ -783,6 +800,47 @@ poort('14 Mobiele regressierisico\'s', true, () => {
 poort('15 Projectverwijzingen', true, () => {
   const fouten = [];
   const slugs = new Set(projecten.map((p) => p.slug));
+
+  /* DE BRONNEN KRUISEN. audit.mjs las projGeo en projecten al beide in, maar
+     vergeleek ze nooit. Daardoor zou een verzonnen regel in
+     data/bewijs/projecten-geo.json alle poorten halen: dan claimt een pagina
+     werk in een gemeente waar niets is opgeleverd, met een geldige link naar
+     een bestaande projectpagina uit een andere plaats. De acceptatiereview
+     demonstreerde dat met een verzonnen Arnhems project onder de gemeentecode
+     van 's-Hertogenbosch; de keten gaf exit 0 en EINDOORDEEL PASS.
+
+     Nu kloppen de twee bronnen: 16 tegen 16, nul verschil. Dat is precies het
+     moment om de poort te zetten — hij kost niets zolang hij groen is. */
+  const geoSlugs = new Set(
+    Object.values(projGeo).flatMap((lijst) => (lijst || []).map((x) => x.slug).filter(Boolean))
+  );
+  for (const sl of geoSlugs) {
+    if (!slugs.has(sl)) {
+      fouten.push(
+        `projecten-geo.json draagt project '${sl}' dat niet in scripts/projecten.json staat [NIEUW — blokkeert]`
+      );
+    }
+  }
+  for (const sl of slugs) {
+    if (!geoSlugs.has(sl)) {
+      fouten.push(
+        `scripts/projecten.json draagt project '${sl}' dat in projecten-geo.json geen gemeente heeft [NIEUW — blokkeert]`
+      );
+    }
+  }
+  /* En de eigen telling in het bewijsbestand moet kloppen met wat erin staat:
+     projecten_totaal werd door geen enkele poort gelezen. */
+  const geoTotaal = Object.values(projGeo).reduce((a, l) => a + (l || []).length, 0);
+  if (projBewijs.projecten_totaal !== undefined && projBewijs.projecten_totaal !== geoTotaal) {
+    fouten.push(
+      `projecten-geo.json meldt projecten_totaal=${projBewijs.projecten_totaal} maar per_gemeente telt ${geoTotaal} [NIEUW — blokkeert]`
+    );
+  }
+  if (projecten.length !== geoTotaal) {
+    fouten.push(
+      `scripts/projecten.json telt ${projecten.length} projecten en projecten-geo.json ${geoTotaal} [NIEUW — blokkeert]`
+    );
+  }
   for (const r of indexRoutes.filter((x) => !x.bestaand)) {
     const s = htmlVan(r.route);
     if (!s) continue;
@@ -835,7 +893,7 @@ poort('15 Projectverwijzingen', true, () => {
   }
   return {
     ok: fouten.length === 0,
-    meting: `${slugs.size} echte projecten · verwijzingen op ${indexRoutes.filter((x) => !x.bestaand).length} nieuwe pagina's · ${beoordeeldeProjectlinks} projectlink(s) op lokaliteit beoordeeld`,
+    meting: `${slugs.size} echte projecten, gekruist met projecten-geo.json (${Object.keys(projGeo).length} gemeenten) · verwijzingen op ${indexRoutes.filter((x) => !x.bestaand).length} nieuwe pagina's · ${beoordeeldeProjectlinks} projectlink(s) op lokaliteit beoordeeld`,
     details: fouten,
   };
 });
@@ -1097,8 +1155,31 @@ poort('17 Samengestelde claims: telling tegen opsomming', true, () => {
      gemeenten staan, want elk project ligt in precies één gemeente. */
   const DRAGER = /(gemeente|gemeenten|provincie|provincies|bedrijventerrein|bedrijventerreinen)/;
   const GEDRAGEN = /(project|projecten|installatie|installaties|systeem|systemen|locatie|locaties)/;
+
+  /* TWEE patronen, en dat is een reparatie op dit eigen bestand.
+
+     Het eerste patroon eiste 'in <getal> <drager>:' en vond daardoor maar 4
+     claims op 431 pagina's. /regios ontsnapte eraan met
+     'in 11 gemeenten, verdeeld over 4 provincies: <11 gemeentenamen>' — een
+     onjuiste bewering in precies de vorm die de poort hoorde te vangen, want
+     tussen 'gemeenten' en de dubbele punt stond nog een tussenzin. De poort
+     meldde PASS en de acceptatiereview vond het.
+
+     Patroon B vangt daarom de ALGEMENE vorm: een getal met een drager, daarna
+     een dubbele punt met een opsomming, ongeacht wat ertussen staat. Dat
+     levert meer treffers en dus meer kans op een valse, maar een poort die de
+     echte fout mist is erger dan een poort die soms te veel vraagt. */
   const PATROON = new RegExp(
     String.raw`(\d[\d.]*)\s+${GEDRAGEN.source}\b[^.]{0,80}?\bin\s+(\d[\d.]*)\s+${DRAGER.source}\s*:\s*([^.]{1,4000}?)\.`,
+    'gi'
+  );
+  /* Patroon B zoekt het laatste 'getal + eenheid' VOOR een dubbele punt met
+     een opsomming, plus alles wat ertussen staat. Daarmee is de echte fout te
+     vangen die patroon A miste: niet een verkeerde telling, maar een
+     opsomming die bij een ANDERE eenheid hoort dan de eenheid die er direct
+     voor staat. */
+  const PATROON_B = new RegExp(
+    String.raw`\b(\d[\d.]*)\s+${DRAGER.source}\b([^.:]{0,70}?):\s*([^.]{1,4000}?)\.`,
     'gi'
   );
 
@@ -1133,6 +1214,48 @@ poort('17 Samengestelde claims: telling tegen opsomming', true, () => {
       if (nDrager > nGedragen) {
         fouten.push(
           `${r.route}: ${nGedragen} ${eenheidGedragen} kunnen niet in ${nDrager} ${eenheidDrager} liggen [NIEUW — blokkeert]`
+        );
+      }
+    }
+
+    /* Patroon B: elke telling met een opsomming erachter, ongeacht de
+       tussenzin. Hier is alleen invariant (a) te toetsen — er is geen drager
+       om tegen te vergelijken. */
+    for (const m of tekst.matchAll(PATROON_B)) {
+      const nDrager = Number(m[1].replace(/\./g, ''));
+      const eenheid = m[2];
+      const tussen = m[3] || '';
+      const leden = m[4]
+        .split(/,\s*|\s+en\s+/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+      /* Een opsomming van één is vaak een gewone zin en geen lijst; en een
+         lijst die met '…' wordt afgebroken is bewust ingekort. */
+      if (leden.length <= 1 || /[…]|\.\.\./.test(m[4])) continue;
+      getoetst += 1;
+
+      if (leden.length !== nDrager) {
+        fouten.push(
+          `${r.route}: zegt '${nDrager} ${eenheid}' en somt er ${leden.length} op [NIEUW — blokkeert]`
+        );
+      }
+
+      /* DE ONDUIDELIJKE BINDING. Staat er tussen de eenheid en de dubbele punt
+         nóg een 'getal + eenheid', dan kan een lezer niet zien bij welke van de
+         twee de opsomming hoort — en in de gemeten fout hoorde hij bij de
+         eerste, niet bij de laatste.
+
+         Gemeten op /regios: 'in 11 gemeenten, verdeeld over 4 provincies:
+         <11 gemeentenamen>'. De telling 11 klopte en de lijst had 11 leden, dus
+         invariant (a) zag niets. De lijst hoorde alleen bij 'gemeenten' en niet
+         bij 'provincies'. Een opsomming hoort direct achter zijn eigen eenheid;
+         staat er iets tussen, dan is de zin onduidelijk en daarmee onjuist. */
+      const tussenliggend = new RegExp(String.raw`\b\d[\d.]*\s+${DRAGER.source}\b`, 'i');
+      if (tussenliggend.test(tussen)) {
+        const andere = tussen.match(tussenliggend);
+        fouten.push(
+          `${r.route}: de opsomming van ${leden.length} namen staat achter '${andere[0].trim()}' ` +
+            `maar hoort bij '${nDrager} ${eenheid}' — een lezer kan de binding niet zien [NIEUW — blokkeert]`
         );
       }
     }

@@ -58,6 +58,26 @@ export function straatdeel(s) {
   return (i >= 0 ? n.slice(0, i) : n).trim();
 }
 
+/**
+ * Komt `naald` als heel woord (of hele woordreeks) voor in `hooiberg`?
+ *
+ * Dit was `hooiberg.includes(naald)` en dat is fout: `'heemstede'.includes('ede')`
+ * is waar, dus een vraag om **Ede** kreeg EXACT op een adres in **Heemstede** —
+ * andere provincie, andere netbeheerder. Een enumeratie over de 342
+ * registernamen gaf 48 zulke paren, waarvan 30 over een provinciegrens.
+ * Gemeten gevallen: Ede/Heemstede, Oss/Losser.
+ *
+ * Woordgrens is hier het juiste criterium en niet een minimumlengte: 'Oss' is
+ * een echte gemeentenaam van drie letters en moet matchen op 'Oss', maar niet
+ * op 'Losser'.
+ */
+export function heelWoord(hooiberg, naald) {
+  if (!naald) return false;
+  const h = ` ${hooiberg} `;
+  const n = ` ${naald} `;
+  return h.includes(n);
+}
+
 export const UITKOMST = {
   EXACT: 'EXACT',
   AMBIGU: 'AMBIGU',
@@ -96,17 +116,21 @@ export function beoordeelTreffer({ plaats, straat, huisnummer }, docs, opt = {})
 
     /* De plaats of de gemeente moet in de treffer voorkomen. "Hengelo (O)" en
        "Hengelo" horen bij elkaar; "Bleiswijk" en "Amsterdam" niet. */
+    /* Woordgrens, niet substring. Zie heelWoord() voor wat er anders fout gaat.
+       De derde tak (gemeente binnen de vraag) blijft nodig voor 'Hengelo' in de
+       vraag tegen 'Hengelo (O)' in het register, en gaat nu ook over een
+       woordgrens. */
     const plaatsKlopt =
       !gevraagdePlaats ||
-      naam.includes(gevraagdePlaats) ||
-      gemeente.includes(gevraagdePlaats) ||
-      gevraagdePlaats.includes(gemeente);
+      heelWoord(naam, gevraagdePlaats) ||
+      heelWoord(gemeente, gevraagdePlaats) ||
+      heelWoord(gevraagdePlaats, gemeente);
     if (!plaatsKlopt) return false;
 
     /* Is er een straat gevraagd, dan moet die erin staan. Een geocoder die
        "Vergeet mij niet 9" teruggeeft op "Dit Adres Bestaat Niet 999" faalt
        hier, en dat is precies de bedoeling. */
-    if (gevraagdeStraat && gevraagdeStraat.length >= 3 && !naam.includes(gevraagdeStraat)) return false;
+    if (gevraagdeStraat && gevraagdeStraat.length >= 3 && !heelWoord(naam, gevraagdeStraat)) return false;
 
     /* Is er een huisnummer gevraagd, dan moet dat er exact in staan. Zonder
        deze controle levert huisnummer 61 een treffer op huisnummer 3 op. */

@@ -413,12 +413,20 @@ function bouwRegioWortel() {
     }),
     directAntwoord({
       vraag: 'In welke regio&rsquo;s is Vibe Energy actief?',
+      /* De opsomming hoort DIRECT achter de eenheid die hij opsomt. In de
+         eerste reparatie stond er 'in 11 gemeenten, verdeeld over 4
+         provincies: <11 gemeentenamen>' — de spiegelvorm van precies de fout
+         die werd gerepareerd, en poort 17 zag hem niet omdat zijn patroon de
+         eenheid direct na het getal verwacht. Daarom staat de gemeentelijst nu
+         meteen achter 'gemeenten' en krijgen de provincies hun eigen zin met
+         hun eigen namen. */
       antwoord:
         `Vibe Energy is gevestigd in Arnhem en levert landelijk. Er zijn ` +
         `${getal(projTotaal)} opgeleverd${projTotaal === 1 ? ' project' : 'e projecten'} in ` +
-        `${getal(gemMetProject.length)} gemeente${gemMetProject.length === 1 ? '' : 'n'}, verdeeld over ` +
-        `${getal(provMetProject.length)} provincie${provMetProject.length === 1 ? '' : 's'}: ` +
+        `${getal(gemMetProject.length)} gemeente${gemMetProject.length === 1 ? '' : 'n'}: ` +
         gemMetProject.map((x) => esc(x.g.naam)).join(', ') +
+        `. Dat zijn ${getal(provMetProject.length)} provincie${provMetProject.length === 1 ? '' : 's'}: ` +
+        provMetProject.map((x) => esc(x.p.naam)).join(', ') +
         `. Daarnaast staan er gebiedspagina&rsquo;s voor ${getal(lijst.length)} provincie${lijst.length === 1 ? '' : 's'} ` +
         `met de zakelijke energiecontext, ook waar nog geen project is opgeleverd.`,
       voorbehoud:
@@ -557,7 +565,7 @@ function bouwProvincie(p) {
           `bedrijventerreinen. Bij welke netbeheerders u hier terechtkomt en waar de zakelijke energievraag in ` +
           `${esc(p.naam)} zit &mdash; met de bron bij elk cijfer.`,
       acties: [
-        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(PROPOSITIES.gebied.bestemming)}?van=${encodeURIComponent(route)}&amp;p=${PROPOSITIES.gebied.propositie}">${PROPOSITIES.gebied.label}${ic('pijl')}</a>`,
+        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(PROPOSITIES.gebied.bestemming)}?van=${encodeURIComponent(route)}&amp;p=${PROPOSITIES.gebied.propositie}#aanvraag">${PROPOSITIES.gebied.label}${ic('pijl')}</a>`,
         heeftWerk
           ? `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#bewijs">Bekijk het gerealiseerde werk</a>`
           : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#gemeenten">Kies uw gemeente</a>`,
@@ -911,7 +919,7 @@ function bouwGemeente(g) {
             : ' en een gemengd bedrijvenprofiel') +
           `. Wat dat betekent voor een aansluiting die knelt &mdash; met de bron bij elk cijfer.`,
       acties: [
-        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(PROPOSITIES.gebied.bestemming)}?van=${encodeURIComponent(route)}&amp;p=${PROPOSITIES.gebied.propositie}">${PROPOSITIES.gebied.label}${ic('pijl')}</a>`,
+        `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(PROPOSITIES.gebied.bestemming)}?van=${encodeURIComponent(route)}&amp;p=${PROPOSITIES.gebied.propositie}#aanvraag">${PROPOSITIES.gebied.label}${ic('pijl')}</a>`,
         heeftWerk
           ? `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#bewijs">Bekijk het werk hier</a>`
           : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="#profiel">Bekijk de cijfers</a>`,

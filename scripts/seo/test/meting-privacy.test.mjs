@@ -97,6 +97,56 @@ test('PRIVACY: bij tel: en mailto: gaat alleen DAT er geklikt is mee', () => {
   assert.equal(mail[1].trim(), "'vibe_mail'", `de mailto:-regel geeft extra data mee: ${mail[1]}`);
 });
 
+/* ----------- de dataLayer-push IN HET FORMULIER, die deze test eerst miste --- */
+
+/* De acceptatiereview wees het aan: deze test las uitsluitend vibe/chrome.js
+   vanaf de string CONVERSIEMETING. De dataLayer-push in het formulier staat in
+   scripts/seo/lib/sjabloon.mjs, pal naast data.naam, data.email, data.tel en
+   data.locatie — en werd door geen test en geen poort gelezen. Een mutatie die
+   e-mail, adres en telefoon aan die push toevoegde, haalde de volledige keten:
+   bouw exit 0, POORT = PASS, 20/20 tests PASS, VIJANDIGE QA = PASS. */
+function formulierblok() {
+  const p = resolve(wortel, 'scripts', 'seo', 'lib', 'sjabloon.mjs');
+  assert.ok(existsSync(p), `sjabloon.mjs niet gevonden op ${p}`);
+  const s = readFileSync(p, 'utf8');
+  const i = s.indexOf('export function aanvraagformulier');
+  assert.ok(i > 0, 'aanvraagformulier() staat niet meer in sjabloon.mjs');
+  return s.slice(i);
+}
+
+test('PRIVACY in het formulier: de dataLayer-push draagt alleen toegestane velden', () => {
+  const s = formulierblok();
+  const m = s.match(/dataLayer\.push\(\{([^}]*)\}\)/);
+  assert.ok(m, 'geen dataLayer.push gevonden in het formulierblok');
+  const sleutels = [...m[1].matchAll(/([a-zA-Z_][\w]*)\s*:/g)].map((x) => x[1]);
+  const TOEGESTAAN = new Set(['event', 'lead_type', 'propositie', 'herkomst_route']);
+  const verboden = sleutels.filter((k) => !TOEGESTAAN.has(k));
+  assert.deepEqual(
+    verboden,
+    [],
+    `de push draagt velden die er niet in horen: ${verboden.join(', ')}. ` +
+      `Toegestaan: ${[...TOEGESTAAN].join(', ')}`
+  );
+});
+
+test('PRIVACY in het formulier: geen persoonsveld in de buurt van de push', () => {
+  const s = formulierblok();
+  const m = s.match(/dataLayer\.push\(\{([^}]*)\}\)/);
+  const inhoud = m ? m[1] : '';
+  for (const veld of ['data.email', 'data.naam', 'data.tel', 'data.locatie', 'data.bericht', 'data.bedrijf']) {
+    assert.ok(!inhoud.includes(veld), `${veld} staat in de dataLayer-push`);
+  }
+});
+
+test('het formulier eist ok===true EN een leadId voordat het succes meldt', () => {
+  /* Niet strikt privacy, maar wel dezelfde klasse: een bewering die niet
+     gedekt is door wat de server zei. Succes is niet HTTP 200. */
+  const s = formulierblok();
+  assert.match(s, /res\.j\.ok !== true/, 'het formulier controleert ok !== true niet');
+  assert.match(s, /!res\.j\.leadId/, 'het formulier controleert leadId niet');
+  assert.ok(!/form\.hidden = true/.test(s), 'het formulier wordt verborgen; dan kan de bezoeker niet opnieuw versturen');
+});
+
 test('elk event vuurt één keer per pagina-instantie', () => {
   const s = meetblok();
   assert.match(s, /gezien\[sleutel\]/, 'er is geen dedupe; dubbele conversietellingen zijn dan mogelijk');
