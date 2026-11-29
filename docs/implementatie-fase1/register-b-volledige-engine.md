@@ -197,8 +197,15 @@ Fase 2 adviseert drie velden per bron in het register, mét een controle erop:
 `licentie`, `share_alike` en `mag_in_klantrapport`.
 
 **Twee van de drie staan er** — `RECHTEN` in `scripts/rapport/bronnen.mjs` draagt `licentie`,
-`klantrapport`, `intern`, `publiek`, `credit` en `voorwaarde`, en een test eist dat elke bron met
-`klantrapport: true` een bronvermelding heeft.
+`klantrapport`, `intern`, `publiek`, `credit` en `voorwaarde`.
+
+**En sinds 29 november staat er een POORT op.** `scripts/rapport/licentiepoort.mjs` toetst elk
+gerenderd document op drie dingen: elke gebruikte bron staat in `RECHTEN` (L1), een bron met
+`klantrapport: false` draagt nergens een waarde (L2), en een verplichte bronvermelding staat in het
+DOCUMENT (L3). Die laatste controle is er omdat een eerdere versie van dit register beweerde dat
+een test dat afdwong — die test controleerde alleen of het VELD bestond, niet of het de bladzijde
+haalde. De poort vond daarop vijf echte licentiefouten in rapporten die alle andere poorten
+passeerden.
 
 **`share_alike` ontbreekt nog**, en daarmee de poort die een SA- of ODbL-bron weigert in de
 joingraaf. Dat is openstaand werk; vandaag draagt geen enkele gebruikte bron share-alike, dus de

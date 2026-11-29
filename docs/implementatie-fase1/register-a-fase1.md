@@ -85,12 +85,12 @@ klantdocument halen, en de Locatieserver mag niet als zelfstandige bron in de ve
 
 | | |
 |---|---|
-| endpoint | `https://re.jrc.ec.europa.eu/api/v5_2/PVcalc` |
+| endpoint | `https://re.jrc.ec.europa.eu/api/v5_3/PVcalc` — **gecorrigeerd**: v5_2 rekent met PVGIS-SARAH2, niet SARAH3. Dit register claimde SARAH3 terwijl de code v5_2 aanriep, en de test las die claim uit een verzonnen fixture. v5_3 geeft SARAH3 + ERA5 (2005–2023) én rekent met de horizon uit het hoogtemodel |
 | auth / kosten | geen / **€ 0** |
 | licentie | EC-hergebruiksbesluit 2011/833/EU, CC BY 4.0 — **met voorbehoud**: er staat geen licentietekst op de bron zelf, en de EC-kennisgeving scopet zich op *"this website"* |
 | rechten | intern ✓ · klantrapport ✓ — **uitsluitend als eigen berekening** |
 | **de voorwaarde** | het rapport presenteert een **eigen berekening** met PVGIS-SARAH3 als invoerstap, niet een herpublicatie van de stralingsreeks. De vijf rekenstappen staan afzonderlijk in het document, met per stap de bron |
-| gemeten | `E_y` aanwezig; alle vier de aannames (hoek, azimut, verlies, modelversie) reizen mee in `waarde.aannames` |
+| gemeten | `E_y` aanwezig. De aannames reizen mee in `waarde.aannames`: hellingshoek, azimut, systeemverlies, **modelversie en meetjaren**. Die laatste twee stonden eerder náást het object en werden daardoor nergens gerenderd |
 | open vraag | de juridische bevestiging staat nog uit. Zolang die uitblijft: geen PVGIS-getal als kale opbrengstbelofte in een offerte |
 | noot | `re.jrc.ec.europa.eu/robots.txt` = `Disallow: /`. Dat gaat over crawlen, niet over de API, maar het hoort hier genoteerd |
 
@@ -112,17 +112,30 @@ klantdocument halen, en de Locatieserver mag niet als zelfstandige bron in de ve
 |---|---|
 | in de repo | `data/geo/gemeenten.json` (342), `data/geo/provincies.json` (12), `data/geo/bron.json` |
 | geleverd via | de PDOK Locatieserver, ophaaldatum 10 oktober 2026 |
-| licentie | PDOK/BZK open data, bronvermelding verplicht |
+| licentie | **GECORRIGEERD.** Voor de Locatieserver is **geen** licentieverklaring gevonden; die claim stond hier ten onrechte. De gemeente- en provincienaam in het rapport komen daarom uit **A10** |
 | **presentatie** | de **dataset** staat voorop in de verantwoording, het kanaal tussen haakjes: *"BZK Bestuurlijke Grenzen (geleverd via PDOK Locatieserver v3_1)"*. De Locatieserver draagt zelf geen licentie; Bestuurlijke Grenzen wel |
 | val | het register verandert bij herindelingen, doorgaans per 1 januari. **Vóór elke release opnieuw ophalen** |
+
+## A10 · PDOK Bestuurlijke Gebieden — gemeente- en provincienaam
+
+| | |
+|---|---|
+| endpoint | `https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items` |
+| in de repo | `data/geo/bestuurlijke-gebieden.json`, gegenereerd door `scripts/rapport/haal-bestuurlijke-gebieden.mjs` |
+| auth / kosten | geen / **€ 0** |
+| licentie | **CC BY 4.0**, met de licentieverwijzing op de collectiewortel van de dienst — het script WEIGERT te draaien als die verwijzing ontbreekt |
+| bronvermelding | `Bestuurlijke Gebieden, Kadaster — CC BY 4.0` |
+| **waarom deze bron bestaat** | de gemeente- en provincienaam kwamen uit de Locatieserver, en die draagt geen licentie. Dit is de bron die dezelfde namen WEL met een licentie levert |
+| gemeten 29-11 | **340 van 342** gemeentenamen en **342 van 342** provincienamen gelijk aan het oude register. De twee afwijkingen zijn `Hengelo` tegen `Hengelo (O)` en `Den Haag` tegen `'s-Gravenhage` — het rapport neemt de formele naam |
+| val | een klant typt `Den Haag`; de registers kennen `'s-Gravenhage`. `formelePlaats()` vertaalt dat vóór de geocoder, anders is **geen enkel adres in Den Haag** te rapporteren |
 
 ## A8 · Netbeheerderregister — eigen afgeleide
 
 | | |
 |---|---|
 | in de repo | `data/bewijs/netbeheerders.json`, 342 gemeenten, bron_datum 10 oktober 2026 |
-| herkomst | eigen afgeleide uit open netbeheergebieden × gemeentegrenzen, met steekproefpunten per gemeente |
-| zekerheidsklassen | `EENDUIDIG`, `OVERWEGEND`, `VERDEELD`, `GESPLITST` |
+| herkomst | eigen afgeleide uit **twee** bronnen, en beide horen in de bronvermelding: netbeheergebieden van **Stichting Mijnaansluiting.nl** (Public Domain Mark 1.0) × gemeentegrenzen uit **CBS Gebiedsindelingen 2026** (**CC BY 4.0**, naamsvermelding verplicht). Die tweede werd in elk rapport verzwegen |
+| zekerheidsklassen | **drie in de data**: `EENDUIDIG` (311), `OVERWEGEND` (21), `VERDEELD` (10). `GESPLITST` komt in het bestand voor als veldnaam maar op **nul** gemeenten — dit register noemde hem eerder als vierde klasse |
 | **gedragsregel** | bij alles behalve `EENDUIDIG` noemt het rapport **beide** netbeheerders en **maakt geen keuze**. Een aansluiting hangt aan een adres, niet aan een gemeente |
 | rechten | intern ✓ · klantrapport ✓ · publiek ✓ |
 
@@ -165,7 +178,7 @@ document; ze verschijnen erin als ontbrekend.
 
 | post | bedrag | basis |
 |---|---|---|
-| externe API-aanroepen | **€ 0** | vier aanroepen, alle vier gratis en zonder abonnement |
+| externe API-aanroepen | **€ 0** | **vijf** aanroepen — adres, verblijfsobject, pand, dak, opbrengst — alle gratis en zonder abonnement. Elk met één herhaling bij een storing, dus ten hoogste tien verzoeken |
 | lokale bronnen | **€ 0** | in de repository |
 | generatie en PDF | verwaarloosbaar | Chrome headless, circa twee seconden per rapport inclusief de hoogtemeting |
 | **totaal** | **€ 0** | |
