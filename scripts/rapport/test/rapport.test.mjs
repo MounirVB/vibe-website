@@ -297,8 +297,39 @@ describe('A1.7 · toeschrijving van het dak', () => {
   test('één appartement in een complex van 30: het dak wordt GEWEIGERD', () => {
     const m = dakEnOpbrengst(complexFeiten(30), { vastgoedtype: 'appartement' });
     assert.equal(m.status, MODULESTATUS.GEWEIGERD);
-    assert.ok(!/\d[\d.,]*\s*m²/.test(alleTekst(m)), 'er mag geen enkel oppervlak in de weigering staan');
     assert.match(alleTekst(m), /vereniging van eigenaars|verhuurder/);
+  });
+
+  test('de weigering schrijft GEEN opbrengst toe', () => {
+    /* Dit is de kern van A1.7, en scherper dan "geen enkel getal". Het
+       dakoppervlak van het GEBOUW mag genoemd worden — het is openbare
+       3DBAG-data over een pand, en het achterhouden maakt het rapport alleen
+       onbruikbaar. Wat niet mag is een OPBRENGST, want die leest als een
+       belofte per woning. */
+    const m = dakEnOpbrengst(complexFeiten(30), { vastgoedtype: 'appartement' });
+    const t = alleTekst(m);
+    assert.ok(!/kwh/i.test(t), 'er staat een opbrengst in de weigering');
+    assert.ok(!/kwp/i.test(t), 'er staat een vermogen in de weigering');
+    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'), 'er staat een rekenstap in de weigering');
+  });
+
+  test('een oppervlak in de weigering is altijd dat van het GEBOUW', () => {
+    const m = dakEnOpbrengst(complexFeiten(30), { vastgoedtype: 'appartement' });
+    const t = alleTekst(m);
+    const oppervlakken = t.match(/\d[\d.,]*\s*m²/g) || [];
+    if (oppervlakken.length) {
+      assert.match(t, /voor dit gebouw|van het (?:hele )?gebouw|van het complex/i,
+        'er staat een oppervlak zonder dat erbij staat dat het van het gebouw is');
+      assert.ok(!/uw dak|uw woning[^.]{0,20}m²/i.test(t),
+        'het oppervlak wordt aan de bewoner toegeschreven');
+    }
+  });
+
+  test('de weigering wijst de bewoner een concrete route', () => {
+    const m = dakEnOpbrengst(complexFeiten(30), { vastgoedtype: 'appartement' });
+    const t = alleTekst(m);
+    assert.match(t, /\+31 85 060 0489/, 'er staat geen telefoonnummer bij de vervolgroute');
+    assert.match(t, /Wat u nu kunt doen/, 'er staat geen handelingsperspectief in');
   });
 
   test('hetzelfde pand als COMPLEX: het dak wordt wel toegerekend', () => {

@@ -54,6 +54,26 @@ function daktypeNl(t) {
   return DAKTYPE[String(t).toLowerCase()] || String(t);
 }
 
+/** `2026JJ00` is een CBS-perioderecord. Een lezer leest een jaartal. */
+function cbsPeriode(p) {
+  const m = String(p || '').match(/^(\d{4})JJ00$/);
+  if (m) return m[1];
+  const k = String(p || '').match(/^(\d{4})KW(\d{2})$/);
+  if (k) return `${k[1]}, kwartaal ${Number(k[2])}`;
+  return String(p || 'onbekend');
+}
+
+/** De projectdata dragen 'Juli 2024'. In het Nederlands is dat 'juli 2024'. */
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni',
+  'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+function kleineMaand(s) {
+  if (!s) return s;
+  return String(s).replace(/\b([A-Z][a-z]+)\b/g, (heel, woord) => {
+    const klein = woord.toLowerCase();
+    return MAANDEN.includes(klein) ? klein : heel;
+  });
+}
+
 function getal(n, decimalen = 0) {
   if (n === null || n === undefined) return null;
   return Number(n).toLocaleString('nl-NL', {
@@ -143,7 +163,7 @@ export function locatieprofiel(f) {
           t.naam, getal(t.vestigingen), `${getal(t.aandeel_pct, 1)} %`,
           t.lq >= 1.25 ? `${getal(t.lq, 2)} × (bovengemiddeld)` : t.lq <= 0.8 ? `${getal(t.lq, 2)} × (ondergemiddeld)` : `${getal(t.lq, 2)} × (gemiddeld)`,
         ]),
-        voet: `Bron: ${bt.bron}, peilperiode ${bt.waarde.periode}. Licentie CC BY 4.0. ` +
+        voet: `Bron: ${bt.bron}, peiljaar ${cbsPeriode(bt.waarde.periode)}. Licentie CC BY 4.0. ` +
           'De verhouding tot het landelijke gemiddelde is een locatiequotiënt; alleen takken met ' +
           'voldoende vestigingen om dat betrouwbaar te berekenen staan hier.',
       });
@@ -185,7 +205,11 @@ export function gebouwkenmerken(f, ctx) {
   /* De oppervlakte van het VERBLIJFSOBJECT is wat de gebruiker ervaart; die van
      het pand is de som. Bij één verblijfsobject zijn ze gelijk en noemen wij
      het één keer. */
-  if (v?.status === STATUS.GEMETEN && v.waarde.oppervlakte_m2 != null) {
+  /* In een rapportage over een COMPLEX heeft "deze eenheid" geen betekenis:
+     de lezer is de vereniging of de verhuurder, niet de bewoner van 4A-20.
+     Het oppervlak van dat ene appartement hoort daar dus niet. */
+  const overHetComplex = ctx?.vastgoedtype === 'complex';
+  if (!overHetComplex && v?.status === STATUS.GEMETEN && v.waarde.oppervlakte_m2 != null) {
     const zelfde = w.oppervlakte_min === v.waarde.oppervlakte_m2 && w.oppervlakte_max === v.waarde.oppervlakte_m2;
     regels.push(regel(zelfde ? 'Oppervlakte' : 'Oppervlakte van deze eenheid', `${getal(v.waarde.oppervlakte_m2)} m²`, v));
     if (!zelfde && w.oppervlakte_min != null) {
@@ -193,6 +217,12 @@ export function gebouwkenmerken(f, ctx) {
         ? `${getal(w.oppervlakte_min)} m²`
         : `${getal(w.oppervlakte_min)} tot ${getal(w.oppervlakte_max)} m² per eenheid`, p));
     }
+  } else if (overHetComplex && w.oppervlakte_min != null) {
+    /* Het complex krijgt de band van het hele pand, niet het getal van één
+       woning. Dat is wat een vereniging of verhuurder moet weten. */
+    regels.push(regel('Oppervlakte per woning', w.oppervlakte_min === w.oppervlakte_max
+      ? `${getal(w.oppervlakte_min)} m²`
+      : `${getal(w.oppervlakte_min)} tot ${getal(w.oppervlakte_max)} m²`, p));
   }
   if (w.aantal_verblijfsobjecten != null) {
     regels.push(regel('Verblijfsobjecten in dit pand', getal(w.aantal_verblijfsobjecten), p));
@@ -276,23 +306,39 @@ export function dakEnOpbrengst(f, ctx) {
   const isComplex = aantalVbo === null ? overEenAppartement : aantalVbo > 1;
 
   if (isComplex && overEenAppartement) {
+    /* Het dakoppervlak van het GEBOUW, afgerond op tientallen: precies genoeg
+       om het gesprek met de vereniging te openen, en grof genoeg om niet als
+       een toezegging per woning te lezen. */
+    const oppG = d?.status === STATUS.GEMETEN ? d.waarde.opp_dak_totaal_m2 : null;
+    const complexDak = oppG != null && oppG > 0
+      ? `${getal(Math.round(oppG / 10) * 10)} m² dak.`
+      : null;
     return {
       naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEWEIGERD,
       blokken: [{
         soort: 'voorbehoud',
-        kop: 'Waarom hier geen dakoppervlak staat',
+        kop: 'Dit dak is van het hele gebouw',
         tekst:
           (aantalVbo === null
             ? 'Wij hebben niet kunnen vaststellen hoeveel woningen er in dit pand zitten. '
-            : `Dit adres ligt in een pand met ${getal(aantalVbo)} verblijfsobjecten. `) +
-          'Het dak is van het gebouw en niet van één woning: wij kunnen het ' +
-          'dakoppervlak en de opbrengst daarom niet aan dit adres toeschrijven. Een opbrengstgetal ' +
-          'per appartement zou een eigen dak suggereren dat er niet is.\n\n' +
-          'Voor een dak op een appartementencomplex is de vereniging van eigenaars of de ' +
-          'verhuurder de partij die erover beschikt. Vraag een rapportage op complexniveau aan; ' +
-          'die rekent het dak toe aan het hele gebouw en benoemt de besluitvorming die erbij hoort.',
+            : `Uw woning ligt in een pand met ${getal(aantalVbo)} woningen. `) +
+          'Het dak hoort bij het gebouw en niet bij één woning, dus een opbrengst "voor uw ' +
+          'woning" bestaat niet — die zou een eigen dak suggereren dat er niet is.' +
+          /* HET GETAL DAT WIJ TOCH AL HEBBEN. Het achterhouden maakt het rapport
+             niet zorgvuldiger maar alleen onbruikbaar: dit is openbare
+             3DBAG-data over een gebouw, geen gegeven van een bewoner. Wat niet
+             mag is het aan ÉÉN adres toeschrijven, en dat doen wij ook niet. */
+          (complexDak
+            ? `\n\nWat wij voor dit gebouw wél zien: ongeveer ${complexDak} ` +
+              'Dat is een zaak van de vereniging van eigenaars of de verhuurder, niet van één bewoner.'
+            : '') +
+          '\n\nWat u nu kunt doen: stuur deze rapportage door naar uw bestuur of verhuurder. ' +
+          'Wij maken kosteloos de rapportage op complexniveau, met het volledige dak en het ' +
+          'besluittraject dat erbij hoort. Bel +31 85 060 0489 of mail info@vibeenergy.nl, en ' +
+          'noem daarbij het rapportnummer op de voorkant.',
       }],
-      bronnen: [], waarom: 'het dak is niet aan één verblijfsobject in een complex toe te schrijven',
+      bronnen: complexDak ? [d.bron] : [],
+      waarom: 'het dak is niet aan één verblijfsobject in een complex toe te schrijven',
     };
   }
 
@@ -302,12 +348,54 @@ export function dakEnOpbrengst(f, ctx) {
       [d?.bron].filter(Boolean));
   }
 
-  const opp = d.waarde.opp_dak_totaal_m2;
+  /* DE GETOONDE DELEN MOETEN OPTELLEN TOT HET GETOONDE TOTAAL. Eerder werd het
+     totaal uit de ONAFGERONDE waarden berekend en daarna afgerond: 657,6 +
+     142,7 stond dan naast een totaal van 800,4. Een lezer die optelt, vindt
+     een fout van 0,1 — en gaat de rest ook natellen. */
+  const plat = d.waarde.opp_dak_plat_m2;
+  const schuin = d.waarde.opp_dak_schuin_m2;
+  const platA = plat == null ? null : Math.round(plat * 10) / 10;
+  const schuinA = schuin == null ? null : Math.round(schuin * 10) / 10;
+  /* Een dakdeel onder een vierkante meter is modelruis, geen dakdeel. Het
+     afdrukken van 'Schuin dakdeel — 0,1 m²' maakt het rapport niet
+     nauwkeuriger maar machinaler.
+
+     EN: een onderdrukt deel telt ook NIET mee in het getoonde totaal. Anders
+     staat er 758,6 plat naast een totaal van 758,7 — dezelfde optelfout als
+     hierboven, in spiegelvorm. Het verschil blijft per definitie onder de
+     vierkante meter en is dus zonder betekenis; wat telt is dat de lezer kan
+     natellen. */
+  const NOEMENSWAARD = 1;
+  const toonPlat = platA != null && platA >= NOEMENSWAARD;
+  const toonSchuin = schuinA != null && schuinA >= NOEMENSWAARD;
+  const opp = !toonPlat && !toonSchuin
+    ? (platA === null && schuinA === null ? d.waarde.opp_dak_totaal_m2 : Math.round(((platA || 0) + (schuinA || 0)) * 10) / 10)
+    : Math.round(((toonPlat ? platA : 0) + (toonSchuin ? schuinA : 0)) * 10) / 10;
+
   const regels = [];
-  if (d.waarde.opp_dak_plat_m2 != null) regels.push(regel('Plat dakdeel', `${getal(d.waarde.opp_dak_plat_m2, 1)} m²`, d));
-  if (d.waarde.opp_dak_schuin_m2 != null) regels.push(regel('Schuin dakdeel', `${getal(d.waarde.opp_dak_schuin_m2, 1)} m²`, d));
-  if (opp != null) regels.push(regel('Dakoppervlak totaal', `${getal(opp, 1)} m²`, d));
-  if (d.waarde.dak_type) regels.push(regel('Daktype', daktypeNl(d.waarde.dak_type), d));
+  if (toonPlat) regels.push(regel('Plat dakdeel', `${getal(platA, 1)} m²`, d));
+  if (toonSchuin) regels.push(regel('Schuin dakdeel', `${getal(schuinA, 1)} m²`, d));
+  /* Bij één dakdeel is 'totaal' een herhaling van de regel erboven. */
+  if (opp != null && (toonPlat ? 1 : 0) + (toonSchuin ? 1 : 0) !== 1) {
+    regels.push(regel('Dakoppervlak totaal', `${getal(opp, 1)} m²`, d));
+  }
+
+  /* HET DAKTYPE UIT DE EIGEN CIJFERS, niet uit het etiket van de bron. De
+     3DBAG noemde een dak 'slanted' terwijl 657,6 van de 800,4 m² plat was —
+     82 procent. Iedere installateur ziet dat in drie seconden, en dan is de
+     rest van het rapport ook verdacht. De classificatie van de bron blijft
+     staan als die niet met de oppervlakken in tegenspraak is. */
+  if (opp != null && opp > 0 && (platA != null || schuinA != null)) {
+    const pct = Math.round(((platA || 0) / opp) * 100);
+    regels.push(regel('Daktype',
+      pct >= 90 ? 'plat'
+        : pct >= 60 ? `overwegend plat (${pct} % plat, ${100 - pct} % schuin)`
+          : pct > 40 ? `gemengd (${pct} % plat, ${100 - pct} % schuin)`
+            : pct > 10 ? `overwegend schuin (${100 - pct} % schuin, ${pct} % plat)`
+              : 'schuin', d));
+  } else if (d.waarde.dak_type) {
+    regels.push(regel('Daktype', daktypeNl(d.waarde.dak_type), d));
+  }
 
   const blokken = [{
     soort: 'kenmerken',
@@ -350,8 +438,8 @@ export function dakEnOpbrengst(f, ctx) {
         { wat: 'Dakoppervlak uit het 3D-model', getal: `${getal(opp, 1)} m²`, bron: d.bron },
         { wat: `Bruikbaar deel na obstakels en randen (aanname ${Math.round(BENUTTING * 100)} %)`, getal: `${getal(opp * BENUTTING, 1)} m²`, bron: 'aanname van Vibe Energy' },
         { wat: `Vermogen bij ${getal(KWP_PER_M2, 2)} kWp per m²`, getal: `${getal(kwp, 1)} kWp`, bron: 'aanname van Vibe Energy' },
-        { wat: `Opbrengst bij ${o.waarde.aannames.hellingshoek_graden}° helling, ${o.waarde.aannames.azimut_graden}° azimut, ${o.waarde.aannames.systeemverlies_procent} % verlies`, getal: `${getal(o.waarde.kwh_per_kwp_per_jaar)} kWh per kWp per jaar`, bron: o.bron },
-        { wat: 'Indicatieve jaaropbrengst', getal: `${getal(kwh)} kWh per jaar`, bron: 'berekend uit de stappen hierboven', nadruk: true },
+        { wat: `Opbrengst bij ${o.waarde.aannames.hellingshoek_graden}° helling, ${o.waarde.aannames.azimut_graden}° azimut, ${o.waarde.aannames.systeemverlies_procent} % verlies`, getal: `${getal(o.waarde.kwh_per_kwp_per_jaar)}\u00a0kWh per\u00a0kWp per\u00a0jaar`, bron: o.bron },
+        { wat: 'Indicatieve jaaropbrengst', getal: `${getal(kwh)}\u00a0kWh per\u00a0jaar`, bron: 'berekend uit de stappen hierboven', nadruk: true },
       ],
       voet:
         'Dit is een indicatie en geen ontwerp. Twee van de vijf stappen zijn een aanname van Vibe ' +
@@ -473,7 +561,7 @@ export function praktijkcases(f) {
       toelichting: p.voorbehoud || null,
       cases: lijst.map((c) => ({
         titel: c.titel, plaats: c.plaats, sector: c.sector || null,
-        opgeleverd: c.opgeleverd || null,
+        opgeleverd: kleineMaand(c.opgeleverd) || null,
         assets: (c.assetlijst || '').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 4),
         route: c.route ? `https://www.vibeenergy.nl/${c.route}` : null,
       })),
@@ -489,19 +577,48 @@ export function vervolgstappen(f, ctx) {
   const stappen = [];
   const a = f.adres;
 
-  if (a?.status !== STATUS.GEMETEN) {
+  /* Alleen vragen om een adres als er ÉÉN GEVRAAGD IS. Bij een
+     gebiedsrapportage is er nooit een adres opgegeven, en dan opende het
+     rapport met "Wij hebben dit adres niet eenduidig kunnen vaststellen" — de
+     interne faalmodus van de engine, als eerste actiepunt op een klantblad. */
+  if (ctx?.vastgoedtype !== 'gebied' && a?.status !== STATUS.GEMETEN) {
     stappen.push({
       wie: 'u', wat: 'Het adres bevestigen',
       waarom: 'Wij hebben dit adres niet eenduidig kunnen vaststellen. Zonder een vastgesteld adres blijven de gebouwgegevens leeg.',
     });
   }
+  const isWoning = ctx?.vastgoedtype === 'appartement';
   stappen.push({
-    wie: 'u', wat: 'Een recente jaarnota of kwartierdata aanleveren',
+    wie: 'u',
+    wat: isWoning ? 'Een recente jaarafrekening aanleveren' : 'Een recente jaarnota of kwartierdata aanleveren',
     waarom:
-      'Deze rapportage is opgesteld ZONDER uw verbruiksgegevens — dat is met opzet, zodat u geen ' +
+      'Deze rapportage is opgesteld zonder uw verbruiksgegevens — dat is met opzet, zodat u geen ' +
       'gegevens hoeft aan te leveren voordat u iets terugkrijgt. Maar zonder verbruik is er geen ' +
-      'terugverdientijd en geen dimensionering. Met een jaarnota kunnen wij de eerste doorrekening maken.',
+      'terugverdientijd en geen dimensionering. Met een jaarafrekening kunnen wij de eerste ' +
+      'doorrekening maken.',
   });
+  if (isWoning) {
+    /* Een bewoner van 46 m² vraagt geen capaciteitstoets aan en heeft geen
+       kwartierdata. De stappen die daarna volgden waren voor een
+       grootverbruiker geschreven en lazen voor deze lezer als onzin. */
+    stappen.push({
+      wie: 'u', wat: 'Uw vereniging of verhuurder benaderen',
+      waarom:
+        'Het dak, de aansluiting en de meterkast van het gebouw zijn van de vereniging van ' +
+        'eigenaars of de verhuurder. Zij beslissen; u kunt het op de agenda zetten.',
+    });
+    stappen.push({
+      wie: 'Vibe Energy', wat: 'De rapportage op complexniveau opmaken',
+      waarom:
+        'Zodra wij weten om welk complex het gaat, maken wij kosteloos de rapportage met het ' +
+        'volledige dak en het besluittraject erbij. Die kunt u meenemen naar de vergadering.',
+    });
+    return {
+      naam: 'Vervolgstappen', sleutel: 'vervolgstappen', status: MODULESTATUS.GEREED,
+      blokken: [{ soort: 'stappen', kop: 'Wat er nu nodig is', stappen }],
+      bronnen: [],
+    };
+  }
   if (ctx?.vastgoedtype === 'complex') {
     stappen.push({
       wie: 'u', wat: 'Nagaan wie over het dak en de aansluiting beschikt',

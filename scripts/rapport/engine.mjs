@@ -71,6 +71,31 @@ function gemeenteUit(bronnen, { gemeentecode, gemeente }) {
     || null;
 }
 
+/**
+ * De hellingshoek die bij dit dak hoort, uit de GEMETEN verhouding plat/schuin.
+ *
+ * Een plat dak draagt panelen in opgestelde rijen van circa 10 tot 15 graden;
+ * 35 graden is de hoek van een schuin dak op het zuiden en levert per kWp het
+ * meeste op. Wie 35 invult op een plat dak, rekent met het gunstigste geval dat
+ * bestaat en noemt dat dan een indicatie.
+ *
+ * Bij onbekende dakgeometrie geven wij 35 terug, maar dan staat er in het
+ * rapport ook geen opbrengst: zonder oppervlak is er niets om mee te
+ * vermenigvuldigen.
+ */
+export function hellingVoorDak(dak) {
+  const w = dak?.waarde;
+  if (!w) return 35;
+  const plat = w.opp_dak_plat_m2 || 0;
+  const schuin = w.opp_dak_schuin_m2 || 0;
+  const totaal = plat + schuin;
+  if (totaal <= 0) return 35;
+  const aandeelPlat = plat / totaal;
+  if (aandeelPlat >= 0.6) return 12;   // overwegend plat: opgestelde rijen
+  if (aandeelPlat <= 0.2) return 35;   // overwegend schuin
+  return 20;                            // gemengd dak; tussen beide in
+}
+
 /* ---------------------------------------------------------- stap 1: feiten */
 export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   const type = VASTGOEDTYPEN[aanvraag.vastgoedtype] ? aanvraag.vastgoedtype : 'bedrijfspand';
@@ -108,6 +133,15 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     feiten.dak = await B.dak(pandId);
     const coord = feiten.adres?.waarde?.coordinaat
       || (gem.centroide ? `POINT(${gem.centroide.lon} ${gem.centroide.lat})` : null);
+
+    /* DE HELLINGSHOEK VOLGT UIT HET GEMETEN DAK, niet uit een standaardwaarde.
+       Hier stond 35° — de gunstigste hoek die er is — ook voor een dak dat voor
+       82 % plat bleek. Op een plat dak liggen panelen in opgestelde rijen van
+       circa 10 tot 15 graden, niet op 35. Het verschil is geen detail: het
+       eindgetal was daarmee de bovengrens van de bovengrens, op een pagina die
+       juist eerlijk belooft te zijn over haar aannames. */
+    const pv = { ...(aanvraag.pv || {}) };
+    if (pv.hoek === undefined) pv.hoek = hellingVoorDak(feiten.dak);
     /* Bij een appartement in een complex vragen wij de opbrengst niet eens op:
        de module weigert hem toch, en een niet-gedane aanroep kan niet lekken.
        Dezelfde regel als in `dakEnOpbrengst()`: bij een onbekend aantal
@@ -116,7 +150,7 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     const weigert = type === 'appartement' && (vboInPand === null || vboInPand > 1);
     feiten.opbrengst = weigert
       ? { status: B.STATUS.GEWEIGERD, waarde: null, waarom: 'niet opgevraagd: het dak is niet aan dit verblijfsobject toe te schrijven' }
-      : await B.opbrengst({ coordinaat: coord, ...(aanvraag.pv || {}) });
+      : await B.opbrengst({ coordinaat: coord, ...pv });
   }
 
   /* 1d · lokale bronnen */
@@ -139,10 +173,15 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
 
   /* 1e · bronnen die wij NIET gebruiken, met de reden. Dit is geen restpost:
      het colofon toont ze, zodat een lezer ziet wat ontbreekt en waarom. */
+  /* Uitsluitend bronnen die wij NIET MOGEN gebruiken, met de reden waarom niet.
+     IBIS stond hier met zijn eigen CC-0-licentie als reden — er stond dus
+     letterlijk "wij hebben dit weggelaten omdat het vrij te gebruiken is".
+     Een lezer die dat doorheeft, vertrouwt de hele tabel niet meer. Een bron
+     die mag maar nog niet in een module zit, is geen weigering maar
+     openstaand werk, en dat hoort niet op een klantblad. */
   feiten._geweigerd = [
-    { bron: 'IBIS Bedrijventerreinen', reden: B.RECHTEN.ibis.licentie, veld: 'gebiedskenmerk bedrijventerrein' },
     { bron: 'Capaciteitskaart Netbeheer Nederland', reden: B.RECHTEN.capaciteitskaart.licentie, veld: 'congestiestatus' },
-    { bron: 'EP-Online', reden: 'geen API-sleutel aangevraagd; publieke weergave per adres onbevestigd', veld: 'energielabel' },
+    { bron: 'EP-Online', reden: B.RECHTEN.ep_online.licentie, veld: 'energielabel' },
   ];
   feiten._bronhashes = bronnen._hashes;
   return feiten;

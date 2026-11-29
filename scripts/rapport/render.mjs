@@ -187,14 +187,14 @@ p{margin:0 0 2.5mm}
 .reken{border:1px solid var(--hairline);border-radius:var(--r-12);overflow:hidden;margin:0 0 4mm;break-inside:avoid}
 .reken ol{margin:0;padding:0;list-style:none;counter-reset:s}
 .reken li{
-  display:grid;grid-template-columns:7mm 1fr 34mm;gap:3mm;align-items:baseline;
+  display:grid;grid-template-columns:7mm 1fr 42mm;gap:3mm;align-items:baseline;
   padding:3mm 5mm;border-bottom:1px solid var(--hairline);counter-increment:s;
 }
 .reken li::before{content:counter(s);color:var(--slate-400);font-size:8pt;font-weight:600}
 .reken li:last-child{border-bottom:0}
 .reken .wat{font-size:9.5pt}
 .reken .br{display:block;font-size:7pt;color:var(--slate-400);margin-top:.4mm}
-.reken .get{text-align:right;font-weight:600;font-size:10pt}
+.reken .get{text-align:right;font-weight:600;font-size:10pt;overflow-wrap:break-word}
 .reken li.nadruk{background:var(--canvas-mid)}
 .reken li.nadruk .get{color:var(--blauw-700);font-size:12pt}
 .voet-blok{font-size:8.5pt;color:var(--slate);margin:0 0 4mm}
@@ -439,6 +439,11 @@ export function renderHtml(rapport, opties = {}) {
      hij over naar een negende pagina zonder voetregel. */
   const secties = [...rapport.modules, ...colofonSecties(rapport)];
   const voorschot = (rapport.synthetisch ? 26 : 0) + 24; // testmarkering + inleiding
+  /* Een rapportage zonder houdbaarheidsdatum wordt over een jaar nog
+     voorgehouden als actueel. De registers veranderen; dit document niet. */
+  const geldigDagen = 60;
+  const tot = new Date(d.getTime() + geldigDagen * 24 * 3600 * 1000);
+  const geldigTot = tot.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const bladen = bladenVoor(secties, voorschot, opties.gemeten || null);
   const totaalBladen = bladen.length + 1; // de bladen plus het titelblad
   const voet = (n) => `<div class="voet"><span>Vibe Energy · ${esc(rapport.titel)} · ${esc(datum)}</span><span>blad ${n} van ${totaalBladen}</span></div>`;
@@ -460,11 +465,11 @@ export function renderHtml(rapport, opties = {}) {
   <p class="onder">${esc(rapport.ondertitel)}</p>
   <dl class="kenmerk-raster">
     <div><dt>Opgemaakt</dt><dd>${esc(datum)}</dd></div>
-    <div><dt>Dataversie</dt><dd class="dv">${esc(rapport.dataversie)}</dd></div>
+    <div><dt>Geldig tot</dt><dd>${esc(geldigTot)}</dd></div>
     <div><dt>Gemeente</dt><dd>${esc(rapport.gemeente.naam)}</dd></div>
     <div><dt>Netbeheerder</dt><dd>${esc(netbeheerderUit(rapport) || 'zie de netbeheerdermodule')}</dd></div>
-    ${rapport.pand_id ? `<div><dt>BAG-pand</dt><dd class="dv">${esc(rapport.pand_id)}</dd></div>` : ''}
-    ${rapport.matchkwaliteit ? `<div><dt>Zekerheid adresmatch</dt><dd>klasse ${esc(rapport.matchkwaliteit)}</dd></div>` : ''}
+    <div><dt>Rapportnummer</dt><dd class="dv">${esc(rapport.dataversie)}</dd></div>
+    <div><dt>Opgesteld door</dt><dd>Vibe Energy · +31 85 060 0489</dd></div>
   </dl>
   ${voet(1)}
 </div>
@@ -522,10 +527,30 @@ function colofonSecties(rapport) {
       blokken: [{
         soort: 'voorbehoud', kop: null,
         tekst:
-          `Deze rapportage draagt dataversie ${rapport.dataversie}. Die versie dekt de inhoud van ` +
-          'alle gebruikte bronnen op het moment van opmaak. Met dezelfde dataversie is dit document ' +
-          'opnieuw te genereren met dezelfde uitkomsten, ook wanneer de bronnen later veranderen.\n\n' +
-          'Vibe Energy · Arnhem · +31 85 060 0489 · www.vibeenergy.nl',
+          `Deze rapportage draagt rapportnummer ${rapport.dataversie}. Dat nummer legt vast welke ` +
+          'versie van elke bron is gebruikt, zodat wij dit document later met dezelfde uitkomsten ' +
+          'kunnen reproduceren — ook wanneer de registers intussen zijn gewijzigd. Noemt u het bij ' +
+          'elk contact, dan weten wij precies welk document u voor u heeft.\n\n' +
+          'De adrestoewijzing van deze rapportage heeft zekerheidsklasse ' +
+          `${rapport.matchkwaliteit || 'n.v.t.'}. Klasse A betekent dat het adres eenduidig in de ` +
+          'Basisregistratie is teruggevonden; klasse B dat er op dit huisnummer meer adressen ' +
+          'bestaan en wij de meest waarschijnlijke hebben genomen. Klopt het adres op de voorzijde ' +
+          'niet, laat het ons dan weten — dan maken wij hem opnieuw.',
+      }],
+      bronnen: [],
+    },
+    {
+      naam: 'Contact', sleutel: '_contact', status: MODULESTATUS.GEREED,
+      blokken: [{
+        soort: 'voorbehoud', kop: null,
+        tekst:
+          'Heeft u een vraag over deze rapportage, of wilt u de volgende stap zetten? Bel ons, ' +
+          'dan kijken wij samen naar uw situatie. Een opname op locatie is kosteloos en ' +
+          'vrijblijvend.\n\n' +
+          'Vibe Energy · Arnhem\n' +
+          'Telefoon +31 85 060 0489\n' +
+          'E-mail info@vibeenergy.nl\n' +
+          'www.vibeenergy.nl',
       }],
       bronnen: [],
     },
