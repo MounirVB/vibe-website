@@ -505,3 +505,140 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
+
+/* ============================================================================
+   CONVERSIEMETING — de drie events die ontbraken, plus attributie
+   ----------------------------------------------------------------------------
+   Waarom dit blok bestaat.
+
+   Gemeten op 29 november 2026: van de eenentwintig stappen tussen vertoning en
+   brutowinst waren er zes meetbaar en dertien onbestaand. Alles tussen de klik
+   en het ingezonden formulier was onzichtbaar, en daarmee was geen enkele
+   commerciële doelstelling verifieerbaar. Er bestonden precies twee
+   dataLayer-events op de hele site: `gtm.js` en `vibe_lead`.
+
+   Drie conversies waren volledig onzichtbaar terwijl ze op honderden pagina's
+   stonden: de Calendly-boeking (30 pagina's), `tel:` (8) en `mailto:` (4).
+   Dat zijn in B2B-energie de dominante kanalen.
+
+   WAT HIER MET OPZET NIET GEBEURT.
+
+   Geen persoonsgegevens, nooit. Geen veldwaarden, geen e-mailadres, geen
+   telefoonnummer, geen volledig adres. Bij `mailto:` en `tel:` gaat alléén
+   mee DAT er geklikt is, niet waarop. Consent Mode v2 staat al in _consent.js
+   en GTM filtert zelf op `analytics_storage` — maar daar vertrouwen we niet
+   blind op: wat er niet in zit, kan ook niet lekken bij een verkeerd
+   geconfigureerde tag.
+
+   Geen dubbeltellingen. Elk event vuurt één keer per pagina-instantie; een
+   bezoeker die drie keer op hetzelfde telefoonnummer klikt levert één
+   conversie op.
+
+   ATTRIBUTIE. De landingspagina en de referrer worden bij het eerste bezoek in
+   sessionStorage vastgelegd en reizen mee met élk later event. Zonder die
+   capture is een conversie niet aan een landingspagina of cluster toe te
+   wijzen, en dan zijn de events waardeloos — dat was de gemeten reden dat
+   losse events niet volstaan.
+   ========================================================================== */
+(function () {
+  if (typeof window === 'undefined') return;
+  window.dataLayer = window.dataLayer || [];
+
+  var SLEUTEL = 'vibe_attributie_v1';
+
+  /* Alleen het PAD, niet de volledige URL met querystring: daar kan een
+     adres of een naam in staan die iemand uit een mail heeft geplakt. De
+     bekende, eigen parameters laten we wel staan want die zijn van ons. */
+  function veiligPad(u) {
+    try {
+      var x = new URL(u, location.href);
+      var toegestaan = ['van', 'p', 'utm_source', 'utm_medium', 'utm_campaign'];
+      var q = [];
+      x.searchParams.forEach(function (v, k) {
+        if (toegestaan.indexOf(k) >= 0) q.push(k + '=' + v);
+      });
+      return x.pathname + (q.length ? '?' + q.join('&') : '');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function attributie() {
+    try {
+      var raw = sessionStorage.getItem(SLEUTEL);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    var a = {
+      landingspagina: veiligPad(location.href),
+      /* Alleen de HOST van de referrer. Een volledige externe URL kan een
+         zoekopdracht bevatten en die is van de bezoeker, niet van ons. */
+      referrer_host: (function () {
+        try {
+          return document.referrer ? new URL(document.referrer).host : '';
+        } catch (e) {
+          return '';
+        }
+      })(),
+    };
+    try {
+      sessionStorage.setItem(SLEUTEL, JSON.stringify(a));
+    } catch (e) {}
+    return a;
+  }
+
+  var gezien = {};
+  function duw(naam, extra) {
+    var sleutel = naam + '|' + JSON.stringify(extra || {});
+    if (gezien[sleutel]) return;
+    gezien[sleutel] = true;
+    var a = attributie();
+    var payload = {
+      event: naam,
+      pagina: veiligPad(location.href),
+      paginasoort: document.body ? document.body.getAttribute('data-pagina') || '' : '',
+      landingspagina: a.landingspagina,
+      referrer_host: a.referrer_host,
+    };
+    for (var k in extra || {}) payload[k] = extra[k];
+    window.dataLayer.push(payload);
+  }
+
+  /* Eén gedelegeerde listener in plaats van een listener per link: de
+     regiopagina's dragen vier knoppen elk en een listener per knop is 1.400
+     listeners voor niets. */
+  document.addEventListener(
+    'click',
+    function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a,button') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+
+      if (/^tel:/i.test(href)) return duw('vibe_telefoon');
+      if (/^mailto:/i.test(href)) return duw('vibe_mail');
+      if (/calendly\.com/i.test(href)) return duw('vibe_boeking', { bestemming: 'calendly' });
+
+      /* Een CTA is een knop in de huisstijl. De bestemming gaat mee als pad,
+         zodat per cluster te zien is welke propositie wordt aangeklikt. */
+      if (a.classList && a.classList.contains('ve-btn')) {
+        duw('vibe_cta_klik', {
+          bestemming: href.charAt(0) === '#' ? href : veiligPad(href),
+          label: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+        });
+      }
+    },
+    true
+  );
+
+  /* Formulierstart: de eerste aanraking van een veld, niet de eerste
+     toetsaanslag — anders vuurt het bij elke letter. De VELDWAARDE gaat
+     nooit mee. */
+  document.addEventListener(
+    'focusin',
+    function (e) {
+      var f = e.target && e.target.closest ? e.target.closest('form') : null;
+      if (!f) return;
+      duw('vibe_formulier_start', { formulier: f.getAttribute('id') || 'onbenoemd' });
+    },
+    true
+  );
+})();
