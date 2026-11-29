@@ -19,7 +19,7 @@
    in de module, niet in een tekstafspraak, en `appartement_in_complex` is de
    enige plek waar de keuze valt.
    ========================================================================== */
-import { STATUS, HERKOMST } from './bronnen.mjs';
+import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
 
 export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
 
@@ -61,6 +61,20 @@ function getal(n, decimalen = 0) {
   });
 }
 
+/**
+ * Zet de bronregel van het gemeenteregister om naar DATASET-EERST.
+ * `data/geo/bron.json` noteert "PDOK Locatieserver v3_1 (bron: BZK Bestuurlijke
+ * Grenzen)" — kanaal eerst, dataset tussen haakjes. In een verantwoording hoort
+ * dat andersom: de Locatieserver draagt zelf geen licentie, Bestuurlijke
+ * Grenzen wel. Wie de bron wil controleren, moet bij de dataset uitkomen.
+ */
+export function gebiedsbron(geoBron) {
+  const ruw = geoBron?.bron || '';
+  const m = ruw.match(/^(.*?)\s*\(bron:\s*(.+?)\)\s*$/);
+  if (m) return `${m[2]} (geleverd via ${m[1]})`;
+  return ruw || 'gemeenteregister';
+}
+
 /* ------------------------------------------------------- 1 · locatieprofiel */
 export function locatieprofiel(f) {
   const a = f.adres;
@@ -69,21 +83,45 @@ export function locatieprofiel(f) {
     return leeg('Locatieprofiel', 'locatieprofiel',
       'Zonder een vastgestelde gemeente is er geen locatieprofiel.');
   }
+  /* De bron van de gemeente- en provincienaam is de DATASET, niet het kanaal.
+     Hier stond 'CBS/Kadaster gemeenteregister' en dat was simpelweg onjuist:
+     `data/geo/bron.json` zegt BZK Bestuurlijke Grenzen, geleverd via de PDOK
+     Locatieserver. Een verkeerde bronvermelding is erger dan geen, want zij
+     is niet te controleren. */
+  const geoBron = {
+    bron: gebiedsbron(f.geoBron),
+    bron_url: f.geoBron?.endpoint || f.geoBron?.bron_url || null,
+    opgehaald: f.geoBron?.ophaaldatum || null,
+  };
   const regels = [
-    regel('Gemeente', gem.naam, { bron: 'CBS/Kadaster gemeenteregister', bron_url: f.geoBron?.bron_url || null, opgehaald: f.geoBron?.ophaaldatum || null }),
-    regel('Provincie', gem.provincie, { bron: 'CBS/Kadaster gemeenteregister', opgehaald: f.geoBron?.ophaaldatum || null }),
+    regel('Gemeente', gem.naam, geoBron),
+    regel('Provincie', gem.provincie, geoBron),
   ];
   if (a?.status === STATUS.GEMETEN) {
-    regels.unshift(regel('Adres', a.waarde.weergavenaam, a));
-    if (a.waarde.vbo_id) regels.push(regel('BAG-verblijfsobject', a.waarde.vbo_id, a));
-    const pid = f.verblijfsobject?.waarde?.pand_id;
-    if (pid) regels.push(regel('BAG-pand', pid, f.verblijfsobject));
+    /* Het adres komt uit de BAG en NIET uit de Locatieserver. Die laatste
+       draagt geen licentie; zijn `weergavenaam` hoort niet in een
+       klantdocument. Alleen wanneer de BAG het verblijfsobject niet geeft,
+       valt dit terug op wat de aanvrager zelf heeft ingetypt — dat is diens
+       eigen gegeven en geen herpublicatie. */
+    const v = f.verblijfsobject;
+    const uitBag = v?.status === STATUS.GEMETEN ? v.waarde.adresregel : null;
+    const ingetypt = [f._aanvraag?.straat, f._aanvraag?.huisnummer, f._aanvraag?.postcode, f._aanvraag?.plaats]
+      .filter(Boolean).join(' ') || null;
+    if (uitBag) regels.unshift(regel('Adres', uitBag, v));
+    else if (ingetypt) {
+      regels.unshift(regel('Adres (zoals u het opgaf)', ingetypt, {
+        herkomst: HERKOMST.DOOR_GEBRUIKER_VERSTREKT, bron: 'door u opgegeven',
+      }));
+    }
+    if (a.waarde.vbo_id) regels.push(regel('BAG-verblijfsobject', a.waarde.vbo_id, v || a));
+    const pid = v?.waarde?.pand_id;
+    if (pid) regels.push(regel('BAG-pand', pid, v));
   }
 
   /* Bedrijvigheid uit CBS. CC BY 4.0, dus het mag in een klantrapport, met
      bronvermelding. Bij een gebiedsrapportage is dit de kern; bij een pand is
      het context. Een gemeente zonder waarde krijgt geen nul maar niets. */
-  const v = f.vestigingen;
+  const vest = f.vestigingen;
   const bt = f.bedrijfstakken;
   const blokken = [{ soort: 'kenmerken', kop: 'Locatie', regels }];
 
@@ -91,8 +129,8 @@ export function locatieprofiel(f) {
      een pandrapportage: wie over één pand leest, heeft niets aan het aantal
      vestigingen in de hele gemeente. Daarom alleen bij een gebiedsrapport. */
   const isGebied = f._aanvraag?.vastgoedtype === 'gebied';
-  if (isGebied && v?.status === STATUS.GEMETEN) {
-    const takRegels = [regel('Vestigingen in de gemeente', getal(v.waarde.vestigingen), v)];
+  if (isGebied && vest?.status === STATUS.GEMETEN) {
+    const takRegels = [regel('Vestigingen in de gemeente', getal(vest.waarde.vestigingen), vest)];
     if (bt?.status === STATUS.GEMETEN && bt.waarde.takken?.length) {
       /* Alleen takken met een publiceerbare locatiequotiënt. Het bewijsbestand
          markeert zelf welke dat zijn; een LQ op een kleine teller zegt niets. */
@@ -116,7 +154,10 @@ export function locatieprofiel(f) {
   return {
     naam: 'Locatieprofiel', sleutel: 'locatieprofiel', status: MODULESTATUS.GEREED,
     blokken,
-    bronnen: [f.geoBron?.bron, v?.bron, bt?.bron].filter(Boolean),
+    bronnen: [
+      f.verblijfsobject?.status === STATUS.GEMETEN ? f.verblijfsobject.bron : null,
+      gebiedsbron(f.geoBron), vest?.bron, bt?.bron,
+    ].filter(Boolean),
   };
 }
 
@@ -289,6 +330,7 @@ export function dakEnOpbrengst(f, ctx) {
         'kan wel aanleiding zijn voor een ander gesprek: over koellast, zonwering en de ' +
         'piekvraag die daaruit volgt.',
     });
+    blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
     return {
       naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,
       bronnen: [d.bron],
@@ -332,6 +374,15 @@ export function dakEnOpbrengst(f, ctx) {
       tekst: `Het dakoppervlak is bekend, maar de opbrengstindicatie is niet opgenomen: ${o?.waarom || 'het stralingsmodel was niet bereikbaar'}. Wij vullen dat niet met een vuistregel.`,
     });
   }
+
+  /* DE VERPLICHTE 3DBAG-CREDIT. De CC BY 4.0-voorwaarden van de 3DBAG eisen
+     deze regel letterlijk, en in gedrukte media de uitgebreide variant met een
+     verwijzing naar 3dbag.nl. Hij staat daarom in de module die de dakdata
+     gebruikt — niet in een colofon dat iemand later kan weglaten. */
+  blokken.push({
+    soort: 'credit',
+    tekst: RECHTEN.drie_d_bag.credit_print,
+  });
 
   return {
     naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,

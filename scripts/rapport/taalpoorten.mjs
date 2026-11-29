@@ -130,6 +130,7 @@ export function tekstenUit(rapport) {
       duw(`${p}.tekst`, b.tekst);
       duw(`${p}.toelichting`, b.toelichting);
       duw(`${p}.voet`, b.voet);
+      duw(`${p}.credit`, b.soort === 'credit' ? b.tekst : null);
       for (const [j, r] of (b.regels || []).entries()) duw(`${p}.regel${j}`, `${r.label}: ${r.waarde}`);
       for (const [j, s] of (b.stappen || []).entries()) {
         duw(`${p}.stap${j}.wat`, s.wat);

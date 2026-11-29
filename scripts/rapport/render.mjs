@@ -199,6 +199,9 @@ p{margin:0 0 2.5mm}
 .reken li.nadruk .get{color:var(--blauw-700);font-size:12pt}
 .voet-blok{font-size:8.5pt;color:var(--slate);margin:0 0 4mm}
 
+/* verplichte bronvermelding bij een CC BY-bron */
+.credit{font-size:7.5pt;color:var(--slate-400);margin:0 0 4mm;letter-spacing:.01em}
+
 /* ---- tabel ---- */
 table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm;break-inside:avoid}
 th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:var(--slate-400);font-weight:600;padding:0 3mm 2mm 0;border-bottom:1px solid var(--hairline)}
@@ -288,6 +291,11 @@ function blokHtml(b) {
       }</p>${c.assets?.length ? `<ul>${c.assets.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div>`).join('')
     }</div>`;
   }
+  if (b.soort === 'credit') {
+    /* De verplichte bronvermelding van een CC BY-bron. Klein, maar niet
+       weglaatbaar: de 3DBAG-voorwaarden eisen hem letterlijk bij elk gebruik. */
+    return `<p class="credit">${esc(b.tekst)}</p>`;
+  }
   if (b.soort === 'stappen') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="stappen">${
       (b.stappen || []).map((s) => `<li><span class="wie ${s.wie === 'u' ? 'wie--u' : ''}">${esc(s.wie === 'u' ? 'u' : s.wie)}</span><div><p class="wat">${esc(s.wat)}</p><p class="waarom">${esc(s.waarom)}</p></div></li>`).join('')
@@ -343,6 +351,8 @@ function hoogteVan(blok) {
     case 'stappen':
       return (blok.kop ? 8 : 0) + (blok.stappen || []).reduce(
         (n, s) => n + 10 + Math.ceil(tekens(s.waarom) / 78) * 4.4, 0) + 4;
+    case 'credit':
+      return 6;
     default:
       return 10;
   }

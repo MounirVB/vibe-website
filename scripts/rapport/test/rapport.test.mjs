@@ -36,7 +36,7 @@ function feitenBasis(over = {}) {
   return {
     _aanvraag: { vastgoedtype: 'bedrijfspand' },
     gemeente: { gemeentecode: '0202', naam: 'Arnhem', provincie: 'Gelderland', slug: 'arnhem' },
-    geoBron: { bron_url: 'https://example.invalid/geo', ophaaldatum: '2026-10-10' },
+    geoBron: { bron: 'PDOK Locatieserver v3_1 (bron: BZK Bestuurlijke Grenzen)', endpoint: 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free', ophaaldatum: '2026-10-10' },
     adres: {
       status: STATUS.GEMETEN, matchkwaliteit: 'A', bron: 'PDOK Locatieserver',
       herkomst: HERKOMST.VASTGESTELD_FEIT, opgehaald: '2026-11-29',
@@ -50,7 +50,11 @@ function feitenBasis(over = {}) {
     verblijfsobject: {
       status: STATUS.GEMETEN, bron: 'PDOK BAG WFS (bag:verblijfsobject)',
       herkomst: HERKOMST.VASTGESTELD_FEIT, opgehaald: '2026-11-29',
-      waarde: { identificatie: '0202010000000001', pand_id: '0202100000000001', oppervlakte_m2: 500, gebruiksdoel: 'industriefunctie', bouwjaar: 1996 },
+      waarde: {
+        identificatie: '0202010000000001', pand_id: '0202100000000001',
+        oppervlakte_m2: 500, gebruiksdoel: 'industriefunctie', bouwjaar: 1996,
+        adresregel: 'Teststraat 1, 1234AB Arnhem', postcode: '1234AB', woonplaats: 'Arnhem',
+      },
     },
     pand: {
       status: STATUS.GEMETEN, bron: 'PDOK BAG WFS (bag:pand)',
@@ -483,10 +487,93 @@ describe('de opmaak', () => {
 
   test('alle gebruikerstekst wordt ge-escaped', () => {
     const f = feitenBasis();
-    f.adres.waarde.weergavenaam = '<script>alert(1)</script>';
+    f.verblijfsobject.waarde.adresregel = '<script>alert(1)</script>';
     const h = renderHtml(stelSamen(f), { font: false });
     assert.ok(!h.includes('<script>alert(1)</script>'));
     assert.ok(h.includes('&lt;script&gt;'));
+  });
+});
+
+/* ================================================================ licentie
+   De Locatieserver draagt geen licentie. Hij mag resolven, maar geen enkel
+   VELD van hem mag in een klantdocument belanden. Dat is een architectuurregel
+   uit het fase-2-onderzoek, en hier staat hij als test. */
+describe('licentiegrenzen in het gerenderde document', () => {
+  test('de weergavenaam van de Locatieserver komt NIET in het rapport', () => {
+    const f = feitenBasis();
+    f.adres.waarde.weergavenaam = 'LOCATIESERVER-WEERGAVENAAM-MAG-NIET-ZICHTBAAR-ZIJN';
+    const h = renderHtml(stelSamen(f), { font: false });
+    assert.ok(!h.includes('LOCATIESERVER-WEERGAVENAAM-MAG-NIET-ZICHTBAAR-ZIJN'),
+      'een Locatieserver-veld staat in het klantdocument; die bron heeft geen licentie');
+    /* De Locatieserver MAG in de verantwoording genoemd worden als KANAAL —
+       `data/geo/gemeenten.json` is er werkelijk langsgekomen, en dat verzwijgen
+       maakt de herkomst oncontroleerbaar. Wat niet mag is hem als BRON opvoeren:
+       de dataset is BZK Bestuurlijke Grenzen en die draagt de licentie. */
+    assert.ok(/Bestuurlijke Grenzen \(geleverd via PDOK Locatieserver/.test(h),
+      'de dataset hoort voorop te staan, het kanaal tussen haakjes');
+    assert.ok(!/<td>PDOK Locatieserver[^<]*<\/td>/.test(h),
+      'de Locatieserver staat als zelfstandige bron in de verantwoording');
+  });
+
+  test('het adres in het rapport komt uit de BAG', () => {
+    const h = renderHtml(stelSamen(feitenBasis()), { font: false });
+    assert.ok(h.includes('Teststraat 1, 1234AB Arnhem'), 'de BAG-adresregel ontbreekt');
+    assert.ok(/bag:verblijfsobject/.test(h), 'de BAG wordt niet als bron genoemd bij het adres');
+  });
+
+  test('zonder BAG-treffer toont het rapport wat de aanvrager zelf opgaf, als zodanig gemerkt', () => {
+    const f = feitenBasis({
+      verblijfsobject: { status: STATUS.ONBEKEND, waarde: null, waarom: 'onbekend', bron: 'PDOK BAG WFS' },
+      _aanvraag: { vastgoedtype: 'bedrijfspand', straat: 'Teststraat', huisnummer: 1, plaats: 'Arnhem' },
+    });
+    const r = stelSamen(f);
+    const loc = r.modules.find((m) => m.sleutel === 'locatieprofiel');
+    const adres = loc.blokken[0].regels.find((x) => /Adres/.test(x.label));
+    assert.match(adres.label, /zoals u het opgaf/);
+    assert.equal(adres.herkomst, HERKOMST.DOOR_GEBRUIKER_VERSTREKT);
+  });
+
+  test('de verplichte 3DBAG-creditregel staat bij de dakdata', () => {
+    const r = stelSamen(feitenBasis());
+    const dak = r.modules.find((m) => m.sleutel === 'dak');
+    const credit = dak.blokken.find((b) => b.soort === 'credit');
+    assert.ok(credit, 'de dakmodule draagt geen creditblok');
+    assert.match(credit.tekst, /© 3DBAG door tudelft3d en 3DGI/,
+      'de letterlijk voorgeschreven creditregel ontbreekt');
+    assert.match(credit.tekst, /3dbag\.nl/, 'de printvariant moet naar 3dbag.nl verwijzen');
+    const h = renderHtml(r, { font: false });
+    assert.ok(h.includes('3DBAG door tudelft3d en 3DGI'), 'de credit haalt het document niet');
+  });
+
+  test('ook een glasdak draagt de 3DBAG-credit', () => {
+    const f = feitenBasis();
+    f.dak.waarde.glasdak = true;
+    const m = dakEnOpbrengst(f, { vastgoedtype: 'bedrijfspand' });
+    assert.ok(m.blokken.some((b) => b.soort === 'credit'));
+  });
+
+  test('EP-Online mag NIET in een klantrapport, ook niet met een sleutel', () => {
+    /* Het registerrecord geeft "Geen open licentie". Een API-sleutel ontsluit
+       het gegeven intern; voor een commercieel rapport is losse toestemming
+       van RVO nodig. */
+    assert.equal(RECHTEN.ep_online.klantrapport, false);
+    assert.equal(RECHTEN.ep_online.intern, true);
+    assert.match(RECHTEN.ep_online.licentie, /Geen open licentie/);
+  });
+
+  test('IBIS mag WEL: het registerrecord van het IPO geeft CC-0', () => {
+    assert.equal(RECHTEN.ibis.klantrapport, true);
+    assert.match(RECHTEN.ibis.licentie, /CC-0/);
+    assert.ok(RECHTEN.ibis.voorwaarde.includes('peiljaar'));
+  });
+
+  test('elke bron met klantrapport=true draagt een licentieveld', () => {
+    for (const [naam, r] of Object.entries(RECHTEN)) {
+      assert.ok(r.licentie, `${naam} heeft geen licentieveld`);
+      if (r.klantrapport && /bag|pvgis|cbs|ibis/.test(naam)) {
+        assert.ok(r.credit, `${naam} mag in een klantrapport maar draagt geen bronvermelding`);
+      }
+    }
   });
 });
 

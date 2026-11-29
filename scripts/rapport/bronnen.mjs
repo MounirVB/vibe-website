@@ -52,15 +52,68 @@ export const HERKOMST = {
    Dit is de ENIGE plek waar die rechten staan; een module die ze opnieuw
    opschrijft, loopt uit de pas. */
 export const RECHTEN = {
-  pdok_locatieserver: { intern: true, klantrapport: true, publiek: true, licentie: 'open data, bronvermelding gebruikelijk' },
-  pdok_bag_wfs: { intern: true, klantrapport: true, publiek: true, licentie: 'open data (BAG)' },
-  drie_d_bag: { intern: true, klantrapport: true, publiek: true, licentie: 'open data (3DBAG, CC BY 4.0 volgens de bron)' },
-  pvgis: { intern: true, klantrapport: true, publiek: true, licentie: 'Europese Commissie JRC, vrij gebruik met bronvermelding' },
+  /* DE LOCATIESERVER IS EEN RESOLVER, GEEN BRON. Gemeten in fase 2: geen
+     licentieveld in de openapi, geen datasetrecord op data.overheid.nl. Dus
+     `klantrapport: false` — en dat betekent niet dat wij hem niet gebruiken,
+     maar dat geen enkel VELD van hem in een rapport terechtkomt. De identiteit
+     die hij teruggeeft (vbo-id) slaan wij op; de weergave bouwen wij uit de
+     BAG. Zie `adresregel()` hieronder. */
+  pdok_locatieserver: {
+    intern: true, klantrapport: false, publiek: false,
+    licentie: 'GEEN licentieverklaring gevonden. Uitsluitend als resolver gebruiken; de getoonde gegevens komen uit de BAG.',
+  },
+  pdok_bag_wfs: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC0 1.0 (ows:AccessConstraints), ows:Fees = none',
+    credit: 'Basisregistratie Adressen en Gebouwen (BAG), Kadaster',
+  },
+  drie_d_bag: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC BY 4.0',
+    /* De 3DBAG-voorwaarden eisen deze regel LETTERLIJK, en in gedrukte media
+       de uitgebreide variant met een verwijzing naar 3dbag.nl. Hij staat
+       daarom in de code naast de bron, niet in een stijlgids. */
+    credit: '© 3DBAG door tudelft3d en 3DGI',
+    credit_print: '© 3DBAG door tudelft3d en 3DGI — 3dbag.nl. Gegevens bewerkt door Vibe Energy.',
+  },
+  pvgis: {
+    intern: true, klantrapport: true, publiek: true,
+    /* Gemeten in fase 2: er is geen PVGIS-eigen licentietekst; de
+       EC-kennisgeving scopet zich op "this website". Een EIGEN BEREKENING met
+       PVGIS als invoer is een afgeleide en mag; de ruwe stralingsreeks
+       herpubliceren is een open vraag. Het rapport doet het eerste. */
+    licentie: 'EC-hergebruiksbesluit 2011/833/EU, CC BY 4.0 — met voorbehoud: geen licentietekst op de bron zelf',
+    credit: 'Eigen berekening van Vibe Energy op basis van PVGIS (JRC, Europese Commissie)',
+    voorwaarde: 'uitsluitend als eigen berekening presenteren, nooit als herpublicatie van de stralingsreeks',
+  },
+  cbs: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC BY 4.0 (Properties.License)',
+    credit: 'CBS, CC BY 4.0',
+  },
   netbeheerder_register: { intern: true, klantrapport: true, publiek: true, licentie: 'eigen afgeleide uit mijnaansluiting open data' },
   projecten_eigen: { intern: true, klantrapport: true, publiek: true, licentie: 'eigen gegevens' },
-  ep_online: { intern: true, klantrapport: true, publiek: false, licentie: 'gepubliceerde gebruiksvoorwaarden; publieke weergave per adres ONBEVESTIGD' },
+  /* GECORRIGEERD. Het registerrecord op data.overheid.nl geeft
+     `license_id = geslotenlicentie`, `license_title = "Geen open licentie"`.
+     Dit stond eerder op `klantrapport: true` op grond van de
+     gebruiksvoorwaardenpagina; het registerrecord is harder en strenger. Een
+     sleutel ontsluit het gegeven dus INTERN, niet in een klantrapport. */
+  ep_online: {
+    intern: true, klantrapport: false, publiek: false,
+    licentie: 'Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.',
+  },
   capaciteitskaart: { intern: true, klantrapport: false, publiek: false, licentie: 'ONBEVESTIGD — open omgeving Energie Dataportaal, schriftelijke bevestiging niet binnen' },
-  ibis: { intern: true, klantrapport: false, publiek: false, licentie: 'ONBEVESTIGD — CC-0 op data.overheid.nl, geen licentieverklaring op het WFS-endpoint' },
+  /* GECORRIGEERD, de andere kant op. Het registerrecord `ibis-bedrijventerreinen`
+     geeft `license_id = publicdomain/zero/1.0`, `license_title = "CC-0 (1.0)"`,
+     `authority = Interprovinciaal Overleg`. Dat het WFS-endpoint zelf geen
+     licentieverklaring draagt, maakt het dataproduct niet rechteloos. Wel met
+     IPO-vermelding én het peiljaar erbij, want de bulkbestanden zijn ouder. */
+  ibis: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC-0 1.0 volgens het registerrecord van het Interprovinciaal Overleg',
+    credit: 'IBIS Bedrijventerreinen, Interprovinciaal Overleg',
+    voorwaarde: 'altijd met het peiljaar erbij; de bulkbestanden lopen achter op de dienst',
+  },
 };
 
 const UA = 'vibe-report-engine/0.1 (fase 1 lokaal; read-only)';
@@ -203,6 +256,18 @@ function fesFilter(veld, waarde) {
   );
 }
 
+/** Een adresregel uit BAG-velden. `Utrechtseweg 310-B01, 6812AR Arnhem`. */
+export function adresUitBag(f) {
+  const nummer = [
+    f.huisnummer,
+    f.huisletter && String(f.huisletter).trim() ? String(f.huisletter).trim() : '',
+  ].filter((x) => x !== null && x !== undefined && x !== '').join('');
+  const toev = f.toevoeging && String(f.toevoeging).trim() ? `-${String(f.toevoeging).trim()}` : '';
+  const links = [f.openbare_ruimte, `${nummer}${toev}`].filter(Boolean).join(' ').trim();
+  const rechts = [f.postcode, f.woonplaats].filter(Boolean).join(' ').trim();
+  return [links, rechts].filter(Boolean).join(', ') || null;
+}
+
 /* Het verblijfsobject. Dit is de brug van een adres naar een pand, en de enige
    bron in deze keten die de WERKELIJKE oppervlakte en het officiële
    gebruiksdoel geeft — twee gegevens waar een rapportage over een bedrijfspand
@@ -241,6 +306,13 @@ export async function verblijfsobject(vboId) {
     status: f.status || null,
     pandstatus: f.pandstatus || null,
     bouwjaar: f.bouwjaar ?? null,
+    /* HET ADRES ZOALS HET IN HET RAPPORT KOMT, uit de BAG en niet uit de
+       Locatieserver. De Locatieserver draagt geen licentie, dus zijn
+       `weergavenaam` hoort nergens in een klantdocument; deze velden komen uit
+       bag:verblijfsobject en vallen onder CC0. */
+    adresregel: adresUitBag(f),
+    postcode: f.postcode || null,
+    woonplaats: f.woonplaats || null,
   }, {
     bron: 'PDOK BAG WFS (bag:verblijfsobject)', bron_url: url,
     herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.pdok_bag_wfs,
