@@ -125,7 +125,14 @@ function poortFaalt(r, n) {
    verzwakking van de keten en hoort niet stil te gebeuren. Deze lijst is geen
    documentatie maar een TOETS: wijkt audit.mjs ervan af, dan faalt de QA en
    moet iemand deze lijst met opzet bijwerken. */
-const POORTINVENTARIS = 16;
+/* 18 sinds 2026-11-29: poort 17 (samengestelde claims) en poort 18
+   (sjabloonuniciteit na normalisatie) zijn toegevoegd omdat de bestaande
+   zestien een hele klasse fout niet zagen. Poort 11 en 12 toetsen VORM — is
+   het uniek, is er een bron — en geen enkele toetste of een zin iets zegt dat
+   waar is. /regios claimde "gerealiseerde projecten in 12 provincies en 337
+   gemeenten" bij 16 projecten in 11 gemeenten, en poort 12 meldde PASS over
+   431 titels waarvan 339 hetzelfde skelet dragen. */
+const POORTINVENTARIS = 18;
 
 /** Een willekeurig script in de kopie draaien, met de exitcode erbij. */
 function draaiScript(map, pad, env = {}) {
@@ -557,24 +564,128 @@ const SCENARIOS = [
          Daarom een poort die ALLEEN dit scenario toevoegt en die met opzet
          rood is, met `verplicht` op false. Dan is er precies één rode rij en
          is de tegenspraak — rij FAIL, eindoordeel PASS, exit 0 — zuiver te
-         meten, zonder afhankelijkheid van welke andere poort meevuurt. */
+         meten, zonder afhankelijkheid van welke andere poort meevuurt.
+
+         Het nummer is 99 en niet 17. Dat was eerst 17, en dat botste zodra
+         poort 17 een ECHTE poort werd: twee rijen die met hetzelfde getal
+         beginnen, en een regex die niet meer weet welke hij bedoelt. 99 ligt
+         buiten het bereik van de echte poorten en kan dus niet botsen. */
       const p = resolve(map, 'scripts', 'seo', 'audit.mjs');
       const s = readFileSync(p, 'utf8');
       const anker = "/* ============================================================== rapport */";
       if (!s.includes(anker)) throw new Error('het rapportanker in audit.mjs is niet gevonden; is het herschreven?');
-      const proef = `poort('17 proefpoort — met opzet rood en niet-verplicht', false, () => ({\n  ok: false,\n  meting: 'opzettelijk rood',\n  details: ['deze poort hoort de keten te blokkeren maar staat op niet-verplicht'],\n}));\n\n`;
+      const proef = `poort('99 proefpoort — met opzet rood en niet-verplicht', false, () => ({\n  ok: false,\n  meting: 'opzettelijk rood',\n  details: ['deze poort hoort de keten te blokkeren maar staat op niet-verplicht'],\n}));\n\n`;
       writeFileSync(p, s.replace(anker, proef + anker));
     },
     toets(map) {
       const a = ketenEnAudit(map);
-      const rijFaalt = /^\s*17\s+\S.*\sFAIL\s/m.test(a.uit);
+      const rijFaalt = /^\s*99\s+\S.*\sFAIL\s/m.test(a.uit);
       if (!rijFaalt) return { ok: false, waarom: 'de proefpoort staat niet als FAIL in de tabel; het scenario heeft niets opgezet' };
       if (a.code !== 0) return { ok: false, waarom: `audit.mjs gaf exit ${a.code} — een niet-verplichte poort blokkeert dus al; dit scenario is achterhaald` };
-      const r = poortFaalt(a, 17);
+      const r = poortFaalt(a, 99);
       if (r.ok) return { ok: false, waarom: `de QA keurde een poort goed die FAIL meldt terwijl het script exit 0 geeft: ${r.waarom}` };
       if (!/verplicht/.test(r.waarom)) return { ok: false, waarom: `de QA faalde, maar noemt de oorzaak niet: ${r.waarom}` };
       return { ok: true, waarom: 'de QA ziet dat de rij FAIL meldt terwijl het eindoordeel PASS is en de exitcode 0' };
     },
+  },
+
+  {
+    naam: 'de provinciezin claimt meer gemeenten dan er projecten zijn',
+    waarom:
+      'Gemeten op 2026-11-29 in productie: /regios beweerde "gerealiseerde projecten in 12 provincies en 337 ' +
+      'gemeenten" terwijl het 16 projecten in 11 gemeenten in 4 provincies zijn, en Noord-Brabant zei "1 project ' +
+      'opgeleverd, in 56 gemeenten" met 56 gemeentenamen erachter. Twee juiste getallen, een onjuiste bewering. ' +
+      'Geen van de zestien poorten zag het: 11 niet want de zinnen verschillen onderling, 12 niet want titels zijn ' +
+      'uniek, de bronpoort niet want de bron was correct vermeld. Poort 17 bestaat voor deze klasse.',
+    poort: 17,
+    naKeten: true,
+    breek(map) {
+      /* De telling blijft 1 project; de drager wordt de paginadekking. De
+         opsomming krijgt exact zoveel namen als de drager zegt, zodat
+         invariant (a) WEL klopt en alleen invariant (b) vuurt. Anders bewijst
+         het scenario niet welke van de twee controles werkt. */
+      const doel = resolve(map, 'regios', 'overijssel.html');
+      if (!existsSync(doel)) throw new Error('regios/overijssel.html is niet gegenereerd; scenario niet uitvoerbaar');
+      const was = readFileSync(doel, 'utf8');
+      const namen = [
+        'Almelo', 'Borne', 'Dalfsen', 'Deventer', 'Dinkelland', 'Enschede', 'Haaksbergen', 'Hardenberg',
+        'Hellendoorn', 'Hengelo', 'Hof van Twente', 'Kampen', 'Losser', 'Oldenzaal', 'Olst-Wijhe', 'Ommen',
+        'Raalte', 'Rijssen-Holten', 'Staphorst', 'Steenwijkerland', 'Tubbergen', 'Twenterand', 'Wierden',
+        'Zwartewaterland', 'Zwolle',
+      ];
+      const wordt = was.replace(
+        /in 1 gemeente: Hengelo\./,
+        'in ' + namen.length + ' gemeenten: ' + namen.join(', ') + '.'
+      );
+      if (wordt === was) throw new Error('de projectzin van Overijssel is niet gevonden; is de formulering gewijzigd?');
+      writeFileSync(doel, wordt);
+    },
+  },
+
+  {
+    naam: 'een opsomming heeft minder leden dan de telling zegt',
+    waarom:
+      'De eerste invariant van poort 17: een zin die "in 5 gemeenten" zegt en er drie noemt is onjuist, ook als ' +
+      'beide getallen los verdedigbaar zijn. Dit is de variant die ontstaat bij een afgekapte lijst — een slice() ' +
+      'in een sjabloon die de telling niet meeneemt.',
+    poort: 17,
+    naKeten: true,
+    breek(map) {
+      const doel = resolve(map, 'regios', 'gelderland.html');
+      if (!existsSync(doel)) throw new Error('regios/gelderland.html is niet gegenereerd; scenario niet uitvoerbaar');
+      const was = readFileSync(doel, 'utf8');
+      const wordt = was.replace(
+        /in 5 gemeenten: Arnhem, Duiven, Nijmegen, Renkum, Rheden\./,
+        'in 5 gemeenten: Arnhem, Duiven, Nijmegen.'
+      );
+      if (wordt === was) throw new Error('de projectzin van Gelderland is niet gevonden; is de formulering gewijzigd?');
+      writeFileSync(doel, wordt);
+    },
+  },
+
+  {
+    naam: 'nog een pagina krijgt hetzelfde titelskelet',
+    waarom:
+      'Poort 12 toetst string-identiteit, dus een sjabloon met een plaatsnaamslot haalt hem altijd. Gemeten: na ' +
+      'normalisatie van de plaatsnaam delen 339 van de 431 pagina\'s een titelskelet. Poort 18 houdt dat getal als ' +
+      'ratel vast. Dit scenario duwt er een bij en eist dat de ratel klikt.',
+    poort: 18,
+    naKeten: true,
+    breek(map) {
+      /* Twee eisen aan het doelwit, en ze botsen bijna:
+         - het SKELET moet gelijk worden aan de dominante groep, anders klikt
+           de ratel niet;
+         - de STRING moet uniek blijven, anders vuurt poort 12 (string-
+           identiteit) en bewijst dit scenario niets over poort 18.
+
+         Daarom een pagina van een ANDER soort dan gemeente/provincie — die
+         dragen het dominante skelet al, en dan verandert de mutatie niets
+         (gemeten: 'de <title> is niet gevonden' omdat was === wordt) — met de
+         naam van een gemeente die NIET is gepubliceerd. Die naam staat dus in
+         geen enkele andere titel. */
+      const reg = lees(map, 'data', 'seo', 'routes.json');
+      const doelwit = reg.routes.find(
+        (r) => r.staat === 'INDEX' && ['kennis', 'toepassing', 'sector'].includes(r.subsoort)
+      );
+      if (!doelwit) throw new Error('geen kennis-, toepassing- of sectorpagina op INDEX; scenario niet uitvoerbaar');
+
+      const geo = lees(map, 'data', 'geo', 'gemeenten.json');
+      const gepubliceerd = new Set(
+        reg.routes.filter((r) => r.subsoort === 'gemeente' && r.staat === 'INDEX').map((r) => r.gemeentecode)
+      );
+      const ongebruikt = geo.gemeenten.find((g) => !gepubliceerd.has(g.gemeentecode));
+      if (!ongebruikt) throw new Error('alle gemeenten zijn gepubliceerd; geen ongebruikte plaatsnaam beschikbaar');
+
+      const doel = resolve(map, doelwit.route + '.html');
+      if (!existsSync(doel)) throw new Error(doelwit.route + '.html is niet gegenereerd; scenario niet uitvoerbaar');
+      const was = readFileSync(doel, 'utf8');
+      const wordt = was.replace(
+        /<title>[^<]*<\/title>/,
+        '<title>Zakelijke energie in ' + ongebruikt.naam + ' | Vibe Energy</title>'
+      );
+      if (wordt === was) throw new Error('de <title> van ' + doelwit.route + ' is niet gevonden of al identiek');
+      writeFileSync(doel, wordt);
+    }
   },
 ];
 

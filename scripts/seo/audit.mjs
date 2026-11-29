@@ -1023,6 +1023,195 @@ poort('16 Nieuwskanaal', true, () => {
   };
 });
 
+/* ============================================ 17 · SAMENGESTELDE CLAIMS */
+/* Twee afzonderlijk juiste getallen kunnen samen een onjuiste bewering
+   opleveren, en geen van de zestien bestaande poorten zag dat. Gemeten op
+   2026-11-29: /regios beweerde "gerealiseerde projecten in 12 provincies en
+   337 gemeenten" terwijl het 16 projecten in 11 gemeenten in 4 provincies
+   zijn, en vier provinciepagina's noemden samen 162 gemeenten waar niets is
+   opgeleverd. Poort 11 zag het niet (de zinnen verschillen onderling), poort
+   12 zag het niet (titels zijn uniek) en de bronpoort zag het niet (de bron
+   was correct vermeld). Elke poort toetste VORM; geen enkele toetste of de
+   zin iets zegt dat waar is.
+
+   Deze poort toetst twee invarianten die onafhankelijk van de formulering
+   gelden:
+     (a) een opsomming heeft precies zoveel leden als het getal ervoor zegt;
+     (b) de drager kan niet groter zijn dan wat hij draagt — 16 projecten
+         kunnen niet in 56 gemeenten liggen.
+   Het is een patroonpoort en dus geen volledige dekking; de structurele
+   oplossing is FIX-03 (claims met een uitspraak-id). Tot die er is, is dit
+   de ratel die deze klasse fout tegenhoudt. */
+poort('17 Samengestelde claims: telling tegen opsomming', true, () => {
+  const fouten = [];
+  const advies = [];
+  let getoetst = 0;
+
+  /* De eenheden die als DRAGER kunnen optreden, met hun rangorde. Een
+     fijnere eenheid kan niet in minder grove eenheden passen dan er van de
+     fijne zijn: projecten ≤ gemeenten is onzin als er 16 projecten en 56
+     gemeenten staan, want elk project ligt in precies één gemeente. */
+  const DRAGER = /(gemeente|gemeenten|provincie|provincies|bedrijventerrein|bedrijventerreinen)/;
+  const GEDRAGEN = /(project|projecten|installatie|installaties|systeem|systemen|locatie|locaties)/;
+  const PATROON = new RegExp(
+    String.raw`(\d[\d.]*)\s+${GEDRAGEN.source}\b[^.]{0,80}?\bin\s+(\d[\d.]*)\s+${DRAGER.source}\s*:\s*([^.]{1,4000}?)\.`,
+    'gi'
+  );
+
+  for (const r of indexRoutes) {
+    const s = htmlVan(r.route);
+    if (!s) continue;
+    const tekst = s
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&rsquo;|&#39;/g, "'")
+      .replace(/\s+/g, ' ');
+
+    for (const m of tekst.matchAll(PATROON)) {
+      getoetst += 1;
+      const nGedragen = Number(m[1].replace(/\./g, ''));
+      const nDrager = Number(m[3].replace(/\./g, ''));
+      const eenheidGedragen = m[2];
+      const eenheidDrager = m[4];
+      const leden = m[5]
+        .split(/,\s*|\s+en\s+/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+
+      if (leden.length !== nDrager) {
+        fouten.push(
+          `${r.route}: zegt '${nDrager} ${eenheidDrager}' maar somt ${leden.length} namen op [NIEUW — blokkeert]`
+        );
+      }
+      if (nDrager > nGedragen) {
+        fouten.push(
+          `${r.route}: ${nGedragen} ${eenheidGedragen} kunnen niet in ${nDrager} ${eenheidDrager} liggen [NIEUW — blokkeert]`
+        );
+      }
+    }
+  }
+
+  /* Een poort die niets vindt moet dat MELDEN, niet stilzwijgend PASS geven.
+     Zonder deze regel is een gebroken patroon niet te onderscheiden van een
+     schone site. */
+  if (getoetst === 0) {
+    advies.push(
+      'geen enkele samengestelde claim matchte het patroon — controleer of het patroon de huidige formuleringen nog dekt'
+    );
+  }
+
+  const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
+  return {
+    ok: blokkerend.length === 0,
+    meting: `${getoetst} samengestelde claim(s) getoetst op ${indexRoutes.length} pagina's · ${fouten.length} bevindingen`,
+    details: fouten,
+    advies,
+  };
+});
+
+/* ========================================== 18 · SJABLOONUNICITEIT */
+/* Poort 12 toetst string-identiteit van <title> en <h1>, dus een sjabloon met
+   een plaatsnaamslot haalt hem ALTIJD: 'Batterijopslag Vught' is niet gelijk
+   aan 'Batterijopslag Waalre'. Bij 431 pagina's meldt hij PASS over 431
+   titels die dezelfde zin zijn. Gemeten op 2026-11-29: na normalisatie van de
+   plaatsnaam blijven er 90 titelskeletten en 87 H1-skeletten over, en 341
+   pagina's delen één titelskelet.
+
+   Deze poort meet dat getal en houdt het als RATEL vast: het mag niet
+   slechter worden dan de stand bij invoering. Een absolute eis zou honderden
+   bestaande pagina's afkeuren en dan wordt de poort uitgezet — dat is precies
+   hoe een kwaliteitspoort zijn waarde verliest. */
+poort('18 Sjabloonuniciteit van titel en H1 na normalisatie', true, () => {
+  const fouten = [];
+  const advies = [];
+
+  /* Normaliseer alles wat per instantie varieert: plaatsnamen, provincie-
+     namen, getallen en de scheidingstekens eromheen. Wat overblijft is het
+     skelet. Twee pagina's met hetzelfde skelet zijn voor een zoeker dezelfde
+     belofte. */
+  const plaatsen = new Set();
+  for (const g of gemeenten) plaatsen.add(g.naam.toLowerCase());
+  for (const p of provincies) plaatsen.add(p.naam.toLowerCase());
+
+  function skelet(t) {
+    let x = String(t || '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    /* Langste namen eerst, anders knipt 'Bergen' in 'Bergen op Zoom'. */
+    for (const n of [...plaatsen].sort((a, b) => b.length - a.length)) {
+      if (n.length < 4) continue;
+      x = x.split(n).join('«plaats»');
+    }
+    return x
+      .replace(/\d[\d.,]*/g, '«getal»')
+      .replace(/«plaats»(\s*[-–—,|]\s*«plaats»)+/g, '«plaats»')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  const perTitelSkelet = new Map();
+  const perH1Skelet = new Map();
+  let gemeten = 0;
+
+  for (const r of indexRoutes) {
+    const s = htmlVan(r.route);
+    if (!s) continue;
+    gemeten += 1;
+    const titel = (een(/<title>([\s\S]*?)<\/title>/i, s) || '').trim();
+    const h1 = (een(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i, s) || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (titel) {
+      const k = skelet(titel);
+      if (!perTitelSkelet.has(k)) perTitelSkelet.set(k, []);
+      perTitelSkelet.get(k).push(r.route);
+    }
+    if (h1) {
+      const k = skelet(h1);
+      if (!perH1Skelet.has(k)) perH1Skelet.set(k, []);
+      perH1Skelet.get(k).push(r.route);
+    }
+  }
+
+  const grootsteTitel = Math.max(0, ...[...perTitelSkelet.values()].map((v) => v.length));
+  const grootsteH1 = Math.max(0, ...[...perH1Skelet.values()].map((v) => v.length));
+
+  /* De ratel. Deze twee getallen zijn de gemeten stand op 2026-11-29 bij
+     431 INDEX-pagina's, NA de claimreparatie. Verhogen mag alleen met een expliciete reden in de
+     commit, want het betekent dat de site méér op zichzelf gaat lijken. */
+  const MAX_TITEL_SKELETTEN = 339;
+  const MAX_H1_SKELETTEN = 343;
+
+  if (grootsteTitel > MAX_TITEL_SKELETTEN) {
+    const [k, v] = [...perTitelSkelet.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    fouten.push(
+      `${v.length} pagina's delen het titelskelet '${k}' (ratel staat op ${MAX_TITEL_SKELETTEN}) [NIEUW — blokkeert]`
+    );
+  }
+  if (grootsteH1 > MAX_H1_SKELETTEN) {
+    const [k, v] = [...perH1Skelet.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    fouten.push(
+      `${v.length} pagina's delen het H1-skelet '${k}' (ratel staat op ${MAX_H1_SKELETTEN}) [NIEUW — blokkeert]`
+    );
+  }
+
+  for (const [k, v] of [...perTitelSkelet.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5)) {
+    if (v.length > 1) advies.push(`${v.length}× titelskelet '${k.slice(0, 70)}'`);
+  }
+
+  const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
+  return {
+    ok: blokkerend.length === 0,
+    meting:
+      `${perTitelSkelet.size} titelskeletten en ${perH1Skelet.size} H1-skeletten op ${gemeten} pagina's · ` +
+      `grootste groep ${grootsteTitel} (titel) en ${grootsteH1} (H1) · ratel ${MAX_TITEL_SKELETTEN}/${MAX_H1_SKELETTEN}`,
+    details: fouten,
+    advies,
+  };
+});
+
 /* ============================================================== rapport */
 const breedte = 52;
 console.log('');
