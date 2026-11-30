@@ -195,7 +195,16 @@ Welke oplossingen dat zijn, is nagerekend en niet aangenomen:
 
 ## 5. Mutatieacceptatie
 
-**Kritieke groep: 25 van 25 gevangen — 100 %. EINDOORDEEL PASS.**
+**Volledige set: 35 van 35 gevangen — 100 %. EINDOORDEEL PASS.**
+
+| Groep | Gevangen | |
+|---|---:|---:|
+| kritiek | 25 / 25 | 100 % |
+| belangrijk | 10 / 10 | 100 % |
+| **totaal** | **35 / 35** | **100 %** |
+
+De eis uit de opdracht is dat de kritieke groep op 100 % staat en de volledige
+set op minstens 90 %. Beide zijn gehaald.
 
 Elke mutatie zet met opzet een regel om waarvan dit product afhangt: de
 toerekening van een dak, de weigering van jaarverbruik, de beheerpoort, een
@@ -221,11 +230,16 @@ tabelmargeronde `ruimte`. Een mutatie waarvan het anker niet meer past, muteert
 niets en telt in de uitslag als overlever — hij stuurt de aandacht dus naar een
 toetsgat dat er niet is.
 
-**Wat hier NIET staat:** de volledige set. Alleen de groep `kritiek` is
-gedraaid. De groepen `belangrijk` en de rest zijn in deze ronde NIET GEDRAAID,
-omdat één ronde over de kritieke groep op deze machine ruim een uur kostte
-terwijl er parallel werd gebouwd. De eis uit de opdracht dat de volledige set
-op minstens 90 % staat, is daarmee niet aangetoond.
+**Eén kanttekening bij de meetwijze, en zij is nagerekend.** De proef muteert
+een wegwerpkopie die bij de START wordt gemaakt; de uitslag beschrijft dus de
+code op dat moment en niet de eindstand. De run begon op `9f29201` en er zijn
+daarna vier commits bijgekomen.
+
+Nagerekend met `git diff --name-only 9f29201..HEAD`: van de zestien bestanden
+die de set muteert, is er GEEN ENKELE gewijzigd, en van de vijf toetsbundels
+die de proef draait ook niet. Wat wel veranderde, is `cli.mjs` (de aansluiting
+van de lekpoort), `financieel/index.mjs`, twee toetsbestanden buiten de bundels
+en dit verslag. De uitslag geldt daarmee onverkort voor de eindstand.
 
 ## 6. Wat NIET is gedaan, en waarom
 
