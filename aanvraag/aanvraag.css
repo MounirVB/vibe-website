@@ -26,16 +26,37 @@
   padding: .5rem 0 .75rem; border-top: 3px solid var(--ve-hairline);
   min-width: 0;
 }
-.aa-stappen li span {
+.aa-stappen li .aa-stapnr {
   display: grid; place-items: center; flex: 0 0 auto;
   width: 1.5rem; height: 1.5rem; border-radius: 50%;
   background: var(--ve-hairline); color: var(--ve-slate-500);
   font-size: .75rem; font-weight: 600;
 }
+.aa-stappen li .aa-staplabel { min-width: 0; }
 .aa-stappen li.is-nu { color: var(--ve-ink-700); border-top-color: var(--ve-blue-600); font-weight: 600; }
-.aa-stappen li.is-nu span { background: var(--ve-blue-600); color: #fff; }
+.aa-stappen li.is-nu .aa-stapnr { background: var(--ve-blue-600); color: #fff; }
 .aa-stappen li.is-gedaan { color: var(--ve-slate-500); border-top-color: var(--ve-blue-200); }
-.aa-stappen li.is-gedaan span { background: var(--ve-blue-100); color: var(--ve-blue-700); }
+.aa-stappen li.is-gedaan .aa-stapnr { background: var(--ve-blue-100); color: var(--ve-blue-700); }
+
+/* GEMETEN OP 390px — de breedte van een iPhone 14/15/16. Vier labels naast
+   elkaar passen daar niet: 'Rapportage' viel buiten het scherm en 'Uw pand'
+   brak over twee regels, waardoor de balk scheef stond. `flex:1` met
+   `min-width:0` hielp niet, want de tekst zelf kan niet smaller dan haar
+   langste woord.
+
+   Op een smal scherm blijft het label van de HUIDIGE stap staan en vallen de
+   andere weg. Vier bolletjes met één naam zegt 'u bent bij stap 2 van 4' —
+   precies wat een voortgangsbalk hoort te zeggen. De namen van de andere
+   stappen blijven voor een schermlezer leesbaar via het aria-label. */
+@media (max-width: 30rem) {
+  .aa-stappen ol { gap: .375rem; }
+  .aa-stappen li { gap: .375rem; }
+  .aa-stappen li:not(.is-nu) .aa-staplabel {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .aa-stappen li.is-nu { flex: 2 1 auto; }
+}
 
 /* ----------------------------------------------------------------- stap */
 .aa-stap { display: none; }
@@ -165,3 +186,49 @@
 
    Een donkere modus hoort in vibe.css en voor de hele site tegelijk, niet
    voor één pagina. Tot die er is, volgt deze pagina de rest. */
+
+/* ------------------------------------------------- optionele kwalificatie */
+/* GEMETEN FOUT: deze regels stonden eerst op `--ve-blauw`, `--ve-lijn` en
+   `--ve-grijs`. Die tokens bestaan niet — tokens.css kent `--ve-blue-600`
+   (#0052ff), `--ve-hairline` en `--ve-slate-*`. Elke regel viel dus terug op
+   zijn eigen reservekleur, en het gekozen antwoord kreeg een ander blauw dan
+   de knop 'Verder' er direct onder. Een verzonnen tokennaam faalt stil: de
+   pagina rendert, alleen niet in de huisstijl. */
+.aa-kwal { display: grid; gap: .75rem; margin: 1.25rem 0 1.5rem; }
+
+.aa-kwal-vraag {
+  border: 1px solid var(--ve-hairline);
+  border-radius: var(--ve-r-12, 12px);
+  padding: .9rem 1rem;
+  background: var(--ve-paper);
+}
+/* `:first-child` en niet `> p`: die laatste is specifieker dan `.aa-kwal-waarom`
+   (0,1,1 tegen 0,1,0) en zette de toelichting vet in inktkleur, waarmee het
+   verschil tussen de vraag en de reden verdween. */
+.aa-kwal-vraag > p:first-child { margin: 0 0 .5rem; font-weight: 600; line-height: 1.35; color: var(--ve-ink-700); }
+.aa-kwal-waarom {
+  font-weight: 400; font-size: .875rem; line-height: 1.45;
+  color: var(--ve-slate-500); margin: 0 0 .7rem;
+}
+
+/* Drie knoppen en geen vinkje: 'nee' sluit een oplossing uit en 'weet ik niet'
+   laat haar open. Een checkbox kan dat verschil niet dragen. */
+.aa-kwal-keuze { display: flex; flex-wrap: wrap; gap: .4rem; }
+.aa-kwal-keuze button {
+  font: inherit; font-size: .9375rem;
+  min-width: 5.5rem;
+  padding: .45rem 1rem;
+  border: 1px solid var(--ve-edge-control, #737688);
+  border-radius: 999px;
+  background: var(--ve-paper); color: var(--ve-ink-700); cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.aa-kwal-keuze button:hover { border-color: var(--ve-blue-600); }
+.aa-kwal-keuze button[aria-pressed="true"] {
+  background: var(--ve-blue-600); border-color: var(--ve-blue-600); color: #fff;
+}
+.aa-kwal-keuze button:focus-visible { outline: 3px solid var(--ve-blue-600); outline-offset: 2px; }
+
+@media (max-width: 30rem) {
+  .aa-kwal-keuze button { flex: 1 1 auto; min-width: 0; }
+}

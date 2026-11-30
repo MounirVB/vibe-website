@@ -40,11 +40,22 @@
     gemeente: null,
     begonnen: Date.now(),
     rapport_id: null,
+    /* Waar de bezoeker vandaan komt. Geen persoonsgegeven en geen tracker:
+       alleen de interne pagina die naar dit formulier wees, zodat de
+       rapportage kan beginnen bij het onderwerp waarvoor iemand kwam. */
+    intentie: null,
+    herkomst_url: null,
   };
 
   /* -------------------------------------------------------------- stappen */
-  var VOLGORDE = ['locatie', 'kandidaten', 'object', 'contact', 'klaar'];
-  var VOORTGANG = { locatie: 'locatie', kandidaten: 'locatie', object: 'object', contact: 'contact', klaar: 'klaar' };
+  var VOLGORDE = ['locatie', 'kandidaten', 'object', 'kwalificatie', 'contact', 'klaar'];
+  /* De kwalificatiestap krijgt GEEN eigen bolletje in de voortgangsbalk. Vier
+     bolletjes die een optionele stap als een verplichte vierde fase tonen,
+     maken overslaan tot iets wat je mist. Hij hoort bij 'object'. */
+  var VOORTGANG = {
+    locatie: 'locatie', kandidaten: 'locatie', object: 'object',
+    kwalificatie: 'object', contact: 'contact', klaar: 'klaar',
+  };
 
   function toon(naam) {
     els('.aa-stap').forEach(function (s) { s.classList.toggle('is-nu', s.dataset.stap === naam); });
@@ -286,8 +297,15 @@
     var voorstel = /kantoor/i.test(staat.gebruiksdoel || '') ? 'kantoorpand'
       : /woon/i.test(staat.gebruiksdoel || '') ? 'appartement'
         : (staat.soort === 'gebied' ? 'gebied' : 'bedrijfspand');
+    /* Een voorstel uit de URL weegt zwaarder dan het gebruiksdoel uit de BAG:
+       wie op een pagina over bedrijventerreinen op 'vraag een analyse aan'
+       klikt, heeft zijn type al gekozen. Het blijft een voorstel — de lijst
+       staat open. */
+    if (staat.voorgesteldType && typen.some(function (x) { return x[0] === staat.voorgesteldType; })) {
+      voorstel = staat.voorgesteldType;
+    }
     vulKeuze(el('#vastgoedtype'), typen, voorstel);
-    vulKeuze(el('#rol'), [['', '— kiest u een rol —']].concat(ROLLEN), '');
+    vulKeuze(el('#rol'), [['', '— kiest u een rol —']].concat(ROLLEN), staat.voorgesteldeRol || '');
 
     el('#object-adres').textContent = staat.adresregel
       ? 'Voor ' + staat.adresregel
@@ -298,13 +316,126 @@
       : '';
   }
 
-  el('#naar-contact').addEventListener('click', function () {
+  el('#naar-contact').addEventListener('click', async function () {
     if (!el('#rol').value) {
       el('#rol').focus();
       return;
     }
+    await naarKwalificatie();
+  });
+
+  /* ---------------------------------------------- 3 · optionele kwalificatie
+     DRIE REGELS DIE DEZE STAP NIET MAG BREKEN.
+
+     1. OVERSLAAN IS GEEN UITZONDERING. Niets invullen en 'Verder' doen is
+        hetzelfde als 'Overslaan': beide sturen geen kwalificatie mee en
+        leveren exact de rapportage die er zonder deze stap ook was. De
+        toets 'overslaan levert dezelfde rapportage als voorheen' dekt dat
+        aan de rekenkant; hier mag niets een stille voorwaarde worden.
+     2. DEZE STAP BLOKKEERT NOOIT. Haalt de route de vragen niet op — geen
+        netwerk, een oude server, een fout — dan slaan wij de stap over en
+        gaan rechtstreeks naar contact. Een optionele vraag mag een aanvraag
+        niet kosten.
+     3. DRIE ANTWOORDEN, NIET TWEE. 'Ja', 'Nee' en 'Weet ik niet' zijn
+        verschillende dingen: een NEE sluit een oplossing uit, 'weet ik niet'
+        laat haar open. Een vinkje kan dat onderscheid niet maken — dat is
+        waarom hier knoppen staan en geen checkboxen. Niets kiezen is
+        hetzelfde als 'weet ik niet' en wordt niet meegestuurd. */
+  var kwalificatie = {};
+
+  async function haalVragen() {
+    var zoek = new URLSearchParams({ type: el('#vastgoedtype').value });
+    if (el('#rol').value) zoek.set('rol', el('#rol').value);
+    if (staat.intentie) zoek.set('intentie', staat.intentie);
+    try {
+      var r = await fetch(API + '/kwalificatie?' + zoek.toString(), { headers: { accept: 'application/json' } });
+      if (!r.ok) return [];
+      var j = await r.json();
+      return Array.isArray(j.vragen) ? j.vragen : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function bouwVraag(v) {
+    var kaart = document.createElement('div');
+    kaart.className = 'aa-kwal-vraag';
+
+    var vraag = document.createElement('p');
+    vraag.textContent = v.vraag;
+    kaart.appendChild(vraag);
+
+    /* WAAROM WIJ HET VRAGEN. Niet weg te laten: een vraag zonder reden voelt
+       als gegevensverzameling, en dit formulier vraagt al om een e-mailadres. */
+    if (v.toelichting) {
+      var waarom = document.createElement('p');
+      waarom.className = 'aa-kwal-waarom';
+      waarom.textContent = v.toelichting;
+      kaart.appendChild(waarom);
+    }
+
+    var keuze = document.createElement('div');
+    keuze.className = 'aa-kwal-keuze';
+    keuze.setAttribute('role', 'group');
+    keuze.setAttribute('aria-label', v.vraag);
+
+    [['ja', true], ['nee', false], ['weet ik niet', null]].forEach(function (paar) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = paar[0].charAt(0).toUpperCase() + paar[0].slice(1);
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        els('button', keuze).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        if (paar[1] === null) {
+          delete kwalificatie[v.sleutel];
+        } else {
+          kwalificatie[v.sleutel] = paar[1];
+        }
+        b.setAttribute('aria-pressed', 'true');
+      });
+      keuze.appendChild(b);
+    });
+
+    kaart.appendChild(keuze);
+    return kaart;
+  }
+
+  async function naarKwalificatie() {
+    var knop = el('#naar-contact');
+    bezig(knop, true, 'Even kijken…');
+    var vragen;
+    try {
+      vragen = await haalVragen();
+    } finally {
+      bezig(knop, false);
+    }
+    /* REGEL 2: geen vragen, geen stap. */
+    if (!vragen.length) { toon('contact'); return; }
+
+    kwalificatie = {};
+    var doel = el('#kwal-vragen');
+    doel.innerHTML = '';
+    vragen.forEach(function (v) { doel.appendChild(bouwVraag(v)); });
+
+    /* De kop telde 'Vier korte vragen' terwijl het aantal per vastgoedtype
+       en rol verschilt — bij een bewoner zijn het er drie. Een kop die een
+       ander getal noemt dan er staat, ondermijnt de rest van het blad. */
+    var KOP = [
+      '', 'Eén korte vraag — u mag hem overslaan',
+      'Twee korte vragen — u mag ze overslaan',
+      'Drie korte vragen — u mag ze overslaan',
+      'Vier korte vragen — u mag ze overslaan',
+    ];
+    el('#kwal-kop').textContent = KOP[vragen.length]
+      || (vragen.length + ' korte vragen — u mag ze overslaan');
+    toon('kwalificatie');
+  }
+
+  el('#kwal-overslaan').addEventListener('click', function () {
+    kwalificatie = {};
     toon('contact');
   });
+  el('#kwal-verder').addEventListener('click', function () { toon('contact'); });
 
   els('[data-terug]').forEach(function (b) {
     b.addEventListener('click', function () { toon(b.dataset.terug); });
@@ -335,6 +466,13 @@
       doelstelling: el('#doelstelling').value.trim() || undefined,
       website: el('#website').value,
     };
+    /* Een LEGE kwalificatie is geen kwalificatie. Zou hier `{}` meegaan, dan
+       zou de server een veld opslaan dat niets zegt, en zou de rapportage
+       'u heeft niets bevestigd' kunnen gaan onderscheiden van 'u bent niets
+       gevraagd'. Dat onderscheid bestaat niet en mag niet ontstaan. */
+    if (Object.keys(kwalificatie).length) body.kwalificatie = kwalificatie;
+    if (staat.intentie) body.intentie = staat.intentie;
+    if (staat.herkomst_url) body.herkomst_url = staat.herkomst_url;
     if (staat.vbo_id) body.vbo_id = staat.vbo_id;
     if (staat.pand_id) body.pand_id = staat.pand_id;
     if (staat.straat) body.straat = staat.straat;
@@ -455,15 +593,31 @@
     }, { once: true });
   });
 
-  /* Context uit de verwijzende pagina, voor de conversiecomponent (§25). */
+  /* ----------------------------------- context uit de verwijzende pagina (§25)
+     GEMETEN DEFECT: dit blok zette `staat.herkomst`, `staat.voorgesteldType`
+     en `staat.voorgesteldeRol`, en NIETS las ze. De verzendcode stuurde
+     `staat.herkomst_url` mee, een veld dat nergens werd gevuld. Daardoor kwam
+     van 350 pagina's die naar dit formulier wijzen geen enkele herkomst in de
+     aanvraag terecht, en werd een voorgesteld vastgoedtype in de URL genegeerd.
+     De sleutel 'p' stond wel in de lijst en had geen tak.
+
+     Een voorstel uit een URL mag ALLEEN een optie selecteren die wij zelf
+     kennen; anders bepaalt de querystring de inhoud van een keuzelijst. */
+  function geldigeWaarde(paren, v) {
+    return paren.some(function (x) { return x[0] === v; }) ? v : null;
+  }
+
   try {
-    var p = new URLSearchParams(location.search);
-    ['van', 'p', 'type', 'rol', 'gebied'].forEach(function (k) {
-      var v = p.get(k);
+    var zp = new URLSearchParams(location.search);
+    ['van', 'intentie', 'type', 'rol', 'gebied'].forEach(function (k) {
+      var v = zp.get(k);
       if (!v) return;
-      if (k === 'van') staat.herkomst = v.slice(0, 200);
-      if (k === 'type') staat.voorgesteldType = v.slice(0, 40);
-      if (k === 'rol') staat.voorgesteldeRol = v.slice(0, 40);
+      if (k === 'van') staat.herkomst_url = v.slice(0, 200);
+      if (k === 'intentie') staat.intentie = v.slice(0, 60);
+      if (k === 'type') {
+        staat.voorgesteldType = geldigeWaarde(TYPEN_PAND.concat(TYPEN_GEBIED), v.slice(0, 40));
+      }
+      if (k === 'rol') staat.voorgesteldeRol = geldigeWaarde(ROLLEN, v.slice(0, 40));
       if (k === 'gebied') { staat.soort = 'gebied'; el('#gemeente').value = v.slice(0, 80); }
     });
     if (staat.soort === 'gebied') {

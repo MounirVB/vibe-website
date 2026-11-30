@@ -1,0 +1,523 @@
+/* ============================================================================
+   POORT — CONVERSIE-ENGINE
+   ----------------------------------------------------------------------------
+   Deze toetsen bewaken een belofte, niet een opmaak. De vraag die zij elke keer
+   stellen is: belooft deze knop iets wat deze repository kan leveren?
+
+   Zij draaien daarom over ALLE 448 pagina's uit de classificatie en niet over
+   een voorbeeld. Een regressie waarbij een van de 351 gemeentepagina's ineens
+   een congestieanalyse belooft, is op een voorbeeld niet te zien.
+
+   NEGATIEVE TOETSEN, want dat is waar het om gaat:
+     - een rapportagetype met de vlag UIT komt nergens in een knoptekst voor;
+     - de terugval bewaart de oorspronkelijke bedoeling van de pagina;
+     - elke parameter is een AANVRAAGVELD of een benoemde attributieparameter;
+     - een juridische pagina en een doorverwijsstub leveren niets;
+     - elke ctaUrl wijst naar een bestand dat werkelijk bestaat;
+     - geen enkele tekst belooft een getal of een automatisme dat er niet is.
+
+   En zij toetsen de VLAGGEN zelf opnieuw tegen de lagen waar hun reden uit
+   komt: modules.mjs, contracten.mjs, integratiebeheer.mjs en aanvraag.js. Een
+   vlag die aan staat terwijl zijn poort faalt, hoort hier rood te worden en niet
+   in productie.
+
+   Draaien:  node --test scripts/seo/test/conversie.test.mjs
+             npm run test:seo
+   ========================================================================== */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  WORTEL, classificatie, vlaggen, conversieVoor, conversieBlokHtml,
+  conversieOverzicht, pagina, normaliseerUrl, geenConversieweg, vlagVoor,
+  routeBestaat, noemtProduct, parametersVoor, querystring, routeVan,
+  PARAMETERALIASSEN, ATTRIBUTIEPARAMETERS, toegestaneParameters, MAXLENGTE,
+  VERBODEN_BELOFTEN, VERBODEN_PARAMETERS, PRODUCTWOORDEN, BESTEMMING,
+} from '../conversie.mjs';
+
+import { MODULES } from '../../rapport/modules.mjs';
+import { AANVRAAGVELDEN, VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
+import * as ib from '../../rapport/integratiebeheer.mjs';
+import { PROPOSITIES } from '../lib/conversiepropositie.mjs';
+
+const bestand = classificatie();
+const paginas = bestand.paginas;
+const LEGENDA = bestand._legenda.rapportagetypen;
+const VL = vlaggen();
+const ALLE = conversieOverzicht();
+
+const MODULEDEF = new Map(MODULES.map((m) => [m.sleutel, m]));
+
+/* De velden die de AANVRAAGREIS werkelijk verzamelt. Deze lijst is met de hand
+   gezet en wordt hieronder tegen aanvraag/aanvraag.js gecontroleerd, zodat hij
+   niet stil achterloopt wanneer die reis verandert. */
+const REISVELDEN = [
+  'vastgoedtype', 'rol', 'straat', 'huisnummer', 'toevoeging', 'postcode',
+  'plaats', 'gemeente', 'vbo_id', 'pand_id', 'doelstelling', 'kwalificatie',
+  'intentie', 'herkomst_url',
+];
+
+const AANVRAAGJS = readFileSync(join(WORTEL, 'aanvraag', 'aanvraag.js'), 'utf8');
+
+/* ============================================================ 1 · DE VLAGGEN */
+
+test('vlaggen.json dekt precies de rapportagetypen uit de classificatie', () => {
+  const inVlaggen = Object.keys(VL.vlaggen).sort();
+  const inLegenda = Object.keys(LEGENDA).sort();
+  assert.deepEqual(inVlaggen, inLegenda,
+    'een rapportagetype zonder vlag krijgt stilzwijgend geen conversieweg, en een vlag zonder type is dode regelgeving');
+});
+
+test('elke vlag schrijft de modulelijst van zijn type over, niet een eigen variant', () => {
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    assert.deepEqual(vlag.modules, LEGENDA[sleutel].modules, `${sleutel}: modulelijst wijkt af van de classificatie`);
+    assert.equal(vlag.entiteit, LEGENDA[sleutel].entiteit, `${sleutel}: entiteit wijkt af`);
+    assert.deepEqual(vlag.datavereisten, LEGENDA[sleutel].datavereisten, `${sleutel}: datavereisten wijken af`);
+  }
+});
+
+test('G1 — elke module die een vlag nodig heeft, staat in MODULES en mag bij die entiteit', () => {
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    for (const m of vlag.modules) {
+      const def = MODULEDEF.get(m);
+      assert.ok(def, `${sleutel} noemt module '${m}', maar modules.mjs kent die niet`);
+      assert.ok(!def.nietBijEntiteit?.includes(vlag.entiteit),
+        `${sleutel}: de engine weigert module '${m}' voor entiteit '${vlag.entiteit}'`);
+      if (def.alleenBijEntiteit) {
+        assert.ok(def.alleenBijEntiteit.includes(vlag.entiteit),
+          `${sleutel}: module '${m}' bestaat alleen voor ${def.alleenBijEntiteit.join('/')}`);
+      }
+    }
+  }
+});
+
+test('G2 en G3 — een vlag die AAN staat vraagt alleen velden die bestaan EN die de aanvraagreis verzamelt', () => {
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    if (!vlag.aan) continue;
+    for (const veld of vlag.datavereisten) {
+      assert.ok(AANVRAAGVELDEN.includes(veld),
+        `${sleutel} staat AAN maar vraagt '${veld}', en dat is geen veld in AANVRAAGVELDEN`);
+      assert.ok(REISVELDEN.includes(veld),
+        `${sleutel} staat AAN maar vraagt '${veld}', en de aanvraagreis verzamelt dat veld niet`);
+    }
+  }
+});
+
+test('de lijst REISVELDEN klopt nog met aanvraag/aanvraag.js', () => {
+  for (const veld of REISVELDEN) {
+    const gezien = AANVRAAGJS.includes(`body.${veld}`) || new RegExp(`\\b${veld}:`).test(AANVRAAGJS);
+    assert.ok(gezien, `REISVELDEN noemt '${veld}', maar aanvraag.js stuurt dat veld niet mee`);
+  }
+  /* De keerzijde: twee velden die de reis NIET verzamelt. Zodra dat verandert,
+     hoort portefeuillescan opnieuw gewogen te worden en niet stil aan te
+     blijven staan. */
+  for (const veld of ['portefeuille_csv', 'portefeuille_naam']) {
+    assert.ok(!AANVRAAGJS.includes(veld),
+      `aanvraag.js verzamelt '${veld}' nu wel — weeg de vlag portefeuillescan opnieuw`);
+  }
+});
+
+test('G4 — capaciteitskaart is nog steeds de enige geblokkeerde bron die een module raakt', () => {
+  const staat = ib.beginstaat();
+  const LEVEREND = new Set(['ACTIEF', 'GECONFIGUREERD', 'VEROUDERD']);
+  const raakt = [];
+  for (const s of ib.bronsleutels()) {
+    if (LEVEREND.has(ib.statusVan(s, staat, { omgeving: process.env }))) continue;
+    const a = ib.afhankelijkeModules(s);
+    if (a.modules.length) raakt.push(`${s}->${a.modules.map((m) => `${m.sleutel}:${m.gevolg}`).join(',')}`);
+  }
+  assert.deepEqual(raakt, ['capaciteitskaart->netbeheerder:DEGRADEERT'],
+    `het bronlandschap is veranderd; weeg elke vlag opnieuw. Gemeten: ${raakt.join(' | ')}`);
+});
+
+test('G6 — de modules van een actieve vlag zijn een deelverzameling van wat er gemeten is geleverd', () => {
+  const metingen = VL._gemeten_leveringen;
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    if (!vlag.aan) continue;
+    const meting = metingen[vlag.entiteit];
+    assert.ok(meting, `${sleutel} staat AAN maar voor entiteit '${vlag.entiteit}' is geen levering vastgelegd`);
+    assert.equal(meting.status, 'GEREED',
+      `${sleutel} staat AAN terwijl de gemeten levering voor '${vlag.entiteit}' ${meting.status} is`);
+    const gereed = new Set(meting.gereed);
+    for (const m of vlag.modules) {
+      assert.ok(gereed.has(m),
+        `${sleutel} staat AAN maar module '${m}' werd in de gemeten ${vlag.entiteit}-run niet GEREED`);
+    }
+  }
+});
+
+test('G7 — een vlag die AAN staat raakt ten minste een pagina', () => {
+  const telling = bestand.samenvatting.per_rapportagetype;
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    if (!vlag.aan) continue;
+    assert.ok((telling[sleutel] || 0) > 0, `${sleutel} staat AAN maar geen enkele pagina vraagt dat type`);
+  }
+});
+
+test('een vlag die AAN staat draagt een knoptekst en een belofte; een vlag die UIT staat geen van beide', () => {
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    if (vlag.aan) {
+      assert.ok(vlag.cta_label && vlag.cta_label.length > 8, `${sleutel}: geen knoptekst`);
+      assert.ok(vlag.belofte && vlag.belofte.length > 40, `${sleutel}: geen belofte`);
+    } else {
+      assert.equal(vlag.cta_label, null, `${sleutel} staat UIT maar draagt een knoptekst — die gaat ooit per ongeluk mee`);
+      assert.equal(vlag.belofte, null, `${sleutel} staat UIT maar draagt een belofte`);
+    }
+    assert.ok(typeof vlag.reden === 'string' && vlag.reden.length > 40, `${sleutel}: geen reden`);
+    assert.ok(PROPOSITIES[vlag.fallback], `${sleutel}: '${vlag.fallback}' is geen bestaande propositie`);
+  }
+});
+
+test('elke vlag die UIT staat heeft precies benoemd wat hem omzet', () => {
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    if (vlag.aan) continue;
+    assert.ok(typeof vlag.wat_de_vlag_omzet === 'string' && vlag.wat_de_vlag_omzet.length > 20,
+      `${sleutel} staat UIT zonder te zeggen welke meting of welk recht hem aanzet`);
+  }
+});
+
+test('de vastgelegde naad met de landingspagina bestaat nog precies zo', () => {
+  /* vlaggen.json noteert dat /energieadvies de belofte van een actieve vlag
+     degradeert omdat er geen propositie per rapportagetype bestaat. Zodra die
+     er WEL is, hoort die notitie weg — en dan hoort deze toets rood te worden
+     en niet stil mee te liften. */
+  assert.ok(VL._openstaand?.landingspagina_degradeert_de_belofte,
+    'de naad met de landingspagina is niet meer vastgelegd');
+  const aanTypen = Object.entries(VL.vlaggen).filter(([, v]) => v.aan).map(([k]) => k);
+  const metPropositie = aanTypen.filter((t) => Object.hasOwn(PROPOSITIES, t));
+  assert.deepEqual(metPropositie, [],
+    `conversiepropositie.mjs kent nu wel een propositie voor ${metPropositie.join(', ')} — werk _openstaand bij en laat de knop die propositie meesturen`);
+  assert.deepEqual(Object.keys(PROPOSITIES).sort(), ['gebied', 'netcongestie', 'oplossing', 'pand'],
+    'de set proposities is veranderd; herzie de terugval en de notitie in _openstaand');
+});
+
+/* ========================================== 2 · GEEN CONVERSIEWEG LEVERT NULL */
+
+test('NEGATIEF: een juridische pagina levert null', () => {
+  const juridisch = paginas.filter((p) => p.paginatype === 'juridisch');
+  assert.ok(juridisch.length >= 3, 'de classificatie kent geen juridische pagina meer');
+  for (const p of juridisch) {
+    assert.equal(conversieVoor(p.url), null, `${p.url} levert een conversieweg`);
+    assert.equal(conversieVoor(p), null, `${p.url} levert een conversieweg via het object`);
+  }
+});
+
+test('NEGATIEF: een doorverwijsstub levert null', () => {
+  const stubs = paginas.filter((p) => p.doorverwijzing_naar);
+  assert.equal(stubs.length, 16, 'het aantal doorverwijsstubs is veranderd');
+  for (const p of stubs) {
+    assert.equal(conversieVoor(p.url), null, `${p.url} is een stub maar levert een conversieweg`);
+  }
+});
+
+test('NEGATIEF: een pagina zonder rapportagetype levert null, en de reden komt uit de classificatie', () => {
+  const zonder = paginas.filter((p) => !p.rapportagetype);
+  assert.equal(zonder.length, 25);
+  for (const p of zonder) {
+    assert.equal(conversieVoor(p.url), null, `${p.url} levert een conversieweg zonder rapportagetype`);
+    assert.ok(geenConversieweg(p), `${p.url} geeft geen reden`);
+  }
+});
+
+test('een onbekende url levert null en gooit niet', () => {
+  assert.equal(conversieVoor('/bestaat-niet-xyz'), null);
+  assert.equal(pagina('/bestaat-niet-xyz'), null);
+});
+
+test('elke pagina MET een rapportagetype levert wel een conversieweg', () => {
+  const met = paginas.filter((p) => p.rapportagetype && !p.doorverwijzing_naar && p.paginatype !== 'juridisch');
+  assert.equal(ALLE.length, met.length, 'niet elke pagina met een rapportagetype krijgt een conversieweg');
+  assert.equal(ALLE.length, 423, 'het bereik is veranderd — 448 pagina\'s min 25 zonder rapportagetype');
+});
+
+/* ===================================================== 3 · DE HARDE BELOFTE */
+
+test('NEGATIEF: een product met de vlag UIT komt in geen enkele knoptekst, kop of belofte voor', () => {
+  const uit = Object.entries(VL.vlaggen).filter(([, v]) => !v.aan).map(([k]) => k);
+  assert.ok(uit.length >= 1, 'er staat geen enkele vlag uit — dan toetst dit niets');
+  for (const c of ALLE) {
+    const tekst = `${c.kop} ${c.tekst} ${c.ctaTekst}`;
+    for (const type of uit) {
+      assert.ok(!noemtProduct(tekst, type),
+        `${c.url} noemt '${type}' terwijl die vlag UIT staat — tekst: ${tekst}`);
+    }
+  }
+});
+
+test('NEGATIEF: een pagina die een UIT-type wil, belooft dat type niet maar valt terug', () => {
+  const uitTypen = new Set(Object.entries(VL.vlaggen).filter(([, v]) => !v.aan).map(([k]) => k));
+  const geraakt = ALLE.filter((c) => uitTypen.has(c.rapportagetype));
+  assert.ok(geraakt.length > 0, 'geen enkele pagina wil een UIT-type — dan toetst dit niets');
+  for (const c of geraakt) {
+    assert.equal(c.aan, false, `${c.url}: aan is true terwijl de vlag uit staat`);
+    assert.ok(c.fallback, `${c.url}: geen terugval`);
+    assert.ok(PROPOSITIES[c.fallback.propositie], `${c.url}: '${c.fallback.propositie}' is geen bestaande propositie`);
+    assert.equal(c.ctaTekst, PROPOSITIES[c.fallback.propositie].label,
+      `${c.url}: de knoptekst is niet die van de bestaande adviesaanvraag`);
+  }
+});
+
+test('NEGATIEF: de terugval bewaart de oorspronkelijke intentie in zijn parameters', () => {
+  const uitTypen = new Set(Object.entries(VL.vlaggen).filter(([, v]) => !v.aan).map(([k]) => k));
+  const geraakt = ALLE.filter((c) => uitTypen.has(c.rapportagetype));
+  for (const c of geraakt) {
+    const p = pagina(c.url);
+    assert.equal(c.parameters.rapportagetype, p.rapportagetype,
+      `${c.url}: het gewenste rapportagetype is uit de parameters verdwenen`);
+    assert.equal(c.parameters.paginatype, p.paginatype, `${c.url}: paginatype verdwenen`);
+    if (p.intentie_primair) {
+      assert.ok(c.parameters.intentie, `${c.url}: de intentie van de pagina is niet bewaard`);
+      assert.ok(p.intentie_primair.startsWith(c.parameters.intentie.slice(0, 40)),
+        `${c.url}: de bewaarde intentie hoort niet bij deze pagina`);
+    }
+    if (p.product?.length) {
+      assert.equal(c.parameters.product, p.product[0], `${c.url}: het product van de pagina is niet bewaard`);
+    }
+    assert.ok(c.fallback.bewaard_in_parameters.includes('rapportagetype'),
+      `${c.url}: de terugval zegt niet dat hij het rapportagetype bewaart`);
+  }
+});
+
+test('NEGATIEF: de netcongestiepropositie wordt nooit als terugval gebruikt', () => {
+  /* Haar label belooft "Vraag een netcongestie-analyse aan" en dat is precies
+     wat het document weigert. De classificatie zet die propositie wel op 22
+     pagina's; deze engine wijkt daar bewust van af. */
+  for (const c of ALLE) {
+    assert.notEqual(c.fallback?.propositie, 'netcongestie', `${c.url} valt terug op de netcongestiepropositie`);
+    assert.notEqual(c.parameters.p, 'netcongestie', `${c.url} stuurt p=netcongestie mee`);
+  }
+});
+
+test('NEGATIEF: geen enkele tekst belooft een getal of een automatisme dat er niet is', () => {
+  for (const c of ALLE) {
+    const tekst = `${c.kop} ${c.tekst} ${c.ctaTekst}`.toLowerCase();
+    for (const { woord, waarom } of VERBODEN_BELOFTEN) {
+      assert.ok(!tekst.includes(woord), `${c.url} bevat '${woord}' — ${waarom}`);
+    }
+  }
+});
+
+test('NEGATIEF: zolang automatische uitgifte niet is gemeten, belooft elke tekst menselijke opvolging', () => {
+  assert.equal(VL._automatische_uitgifte.mag, false,
+    'automatische uitgifte staat aan — herzie dan ook de teksten en deze toets');
+  for (const c of ALLE) {
+    assert.equal(c.automatisch, false, `${c.url}: automatisch is true`);
+    assert.ok(/binnen twee werkdagen/.test(c.tekst), `${c.url}: de tekst noemt de termijn niet`);
+  }
+});
+
+/* ======================================================== 4 · DE PARAMETERS */
+
+test('NEGATIEF: elke parameter is een AANVRAAGVELD, een alias daarvan, of een benoemde attributieparameter', () => {
+  const toegestaan = toegestaneParameters();
+  for (const c of ALLE) {
+    for (const k of Object.keys(c.parameters)) {
+      assert.ok(toegestaan.has(k),
+        `${c.url} stuurt parameter '${k}' mee; dat is geen AANVRAAGVELD en staat niet in ATTRIBUTIEPARAMETERS`);
+      assert.ok(!VERBODEN_PARAMETERS.includes(k),
+        `${c.url} stuurt het verboden veld '${k}' mee`);
+    }
+  }
+});
+
+test('elke alias wijst naar een veld dat werkelijk in AANVRAAGVELDEN staat', () => {
+  for (const [alias, veld] of Object.entries(PARAMETERALIASSEN)) {
+    assert.ok(AANVRAAGVELDEN.includes(veld),
+      `alias '${alias}' wijst naar '${veld}', en dat is geen AANVRAAGVELD`);
+    assert.ok(!AANVRAAGVELDEN.includes(alias),
+      `'${alias}' is zelf een AANVRAAGVELD; dan hoort hij geen alias te zijn maar zijn eigen naam te dragen`);
+  }
+});
+
+test('elke attributieparameter zegt wie hem leest', () => {
+  for (const [naam, waarom] of Object.entries(ATTRIBUTIEPARAMETERS)) {
+    assert.ok(waarom.length > 20, `attributieparameter '${naam}' heeft geen toelichting`);
+    assert.ok(!AANVRAAGVELDEN.includes(naam),
+      `'${naam}' staat zowel in AANVRAAGVELDEN als in ATTRIBUTIEPARAMETERS`);
+  }
+});
+
+test('de parameters die de pagina\'s werkelijk lezen staan er altijd op', () => {
+  for (const c of ALLE) {
+    assert.ok(c.parameters.van, `${c.url}: geen van=`);
+    assert.ok(c.parameters.p, `${c.url}: geen p=`);
+    assert.equal(c.parameters.van, routeVan(c.url), `${c.url}: van= is niet de bron-url`);
+  }
+  /* De homepage is de val: haar url is '/' en een lege parameter valt uit de
+     querystring weg. Dan is juist van de drukst bezochte pagina de herkomst
+     verdwenen. */
+  const home = ALLE.find((c) => c.url === '/');
+  if (home) assert.equal(home.parameters.van, 'index', 'de homepage draagt geen herkomst');
+});
+
+test('de aanvraagreis leest de namen die deze engine uitgeeft', () => {
+  /* Gemeten in aanvraag/aanvraag.js: de lijst sleutels die hij uit de
+     querystring haalt, en waar `van` en `intentie` landen. */
+  assert.ok(/\['van', 'intentie', 'type', 'rol', 'gebied'\]/.test(AANVRAAGJS),
+    'de aanvraagreis leest een andere set parameters dan deze engine uitgeeft');
+  assert.ok(/staat\.herkomst_url = v/.test(AANVRAAGJS), 'van= landt niet in herkomst_url');
+  assert.ok(/v\.slice\(0, 60\)/.test(AANVRAAGJS),
+    'de aanvraagreis kapt intentie niet meer op 60 af — pas MAXLENGTE.intentie aan');
+});
+
+test('gebied= draagt alleen een gemeentenaam, en type= alleen een bestaand vastgoedtype', () => {
+  for (const c of ALLE) {
+    const p = pagina(c.url);
+    if (c.parameters.gebied) {
+      assert.ok(['gemeente', 'plaats'].includes(p.geografie.niveau),
+        `${c.url}: gebied= staat erop terwijl het geografieniveau '${p.geografie.niveau}' is — een provincie is geen gemeente`);
+      assert.equal(c.parameters.gebied, p.geografie.naam);
+    }
+    if (c.parameters.type) {
+      assert.ok(Object.hasOwn(VASTGOEDTYPEN, c.parameters.type),
+        `${c.url}: type=${c.parameters.type} is geen vastgoedtype`);
+    }
+  }
+});
+
+test('campagneattributie komt van de aanroeper en wordt nooit verzonnen', () => {
+  const doel = paginas.find((p) => p.rapportagetype);
+  const zonder = conversieVoor(doel.url);
+  assert.ok(!Object.hasOwn(zonder.parameters, 'campagne'),
+    'campagne staat erop zonder dat iemand hem gaf; deze repository heeft geen campagneregister');
+  const met = conversieVoor(doel.url, { campagne: 'nieuwsbrief-2026-12' });
+  assert.equal(met.parameters.campagne, 'nieuwsbrief-2026-12');
+  assert.ok(AANVRAAGVELDEN.includes('campagne'),
+    'campagne is geen AANVRAAGVELD meer; dan hoort hij in ATTRIBUTIEPARAMETERS of hij hoort weg');
+});
+
+test('een te lange waarde wordt afgekapt waar de ontvanger hem ook afkapt', () => {
+  const doel = paginas.find((p) => p.rapportagetype);
+  const c = conversieVoor(doel.url, { campagne: 'x'.repeat(200) });
+  assert.equal(c.parameters.campagne.length, 60);
+  for (const x of ALLE) {
+    if (x.parameters.intentie) {
+      assert.ok(x.parameters.intentie.length <= 60,
+        `${x.url}: intentie is ${x.parameters.intentie.length} tekens en de aanvraagreis kapt op 60 af`);
+    }
+  }
+});
+
+test('een parameter zonder waarde komt niet in de querystring', () => {
+  assert.equal(querystring({ van: 'x', leeg: '', niets: null, ook_niet: undefined }), '?van=x');
+  assert.equal(querystring({}), '');
+});
+
+/* ========================================================= 5 · DE BESTEMMING */
+
+test('elke ctaUrl wijst naar een pagina die werkelijk in de repository bestaat', () => {
+  const gezien = new Set();
+  for (const c of ALLE) {
+    const pad = c.ctaUrl.split('?')[0].split('#')[0];
+    gezien.add(pad);
+    assert.ok(routeBestaat(pad), `${c.url}: de knop wijst naar ${pad} en daar staat geen bestand`);
+    if (c.secundair) {
+      const s = c.secundair.href.split('?')[0].split('#')[0];
+      if (s.startsWith('/')) {
+        assert.ok(routeBestaat(s), `${c.url}: de tweede knop wijst naar ${s} en daar staat geen bestand`);
+      }
+    }
+  }
+  assert.deepEqual([...gezien], ['/energieadvies'],
+    'er is een tweede bestemming bijgekomen; toets dan ook of daar een werkend formulier staat');
+});
+
+test('de bestemming blijft het formulier waarvan de leadketen getoetst is', () => {
+  assert.equal(BESTEMMING.route, 'energieadvies');
+  assert.equal(BESTEMMING.anker, '#aanvraag');
+  const ea = readFileSync(join(WORTEL, 'energieadvies.html'), 'utf8');
+  assert.ok(ea.includes('id="aanvraag"') || ea.includes("id='aanvraag'"),
+    'energieadvies.html heeft geen anker #aanvraag; dan landt de bezoeker bovenaan de pagina');
+  assert.ok(/params\.get\('van'\)/.test(ea), 'energieadvies.html leest van= niet');
+  assert.ok(/params\.get\('p'\)/.test(ea), 'energieadvies.html leest p= niet');
+  assert.ok(ea.includes('page_url'), 'energieadvies.html stuurt page_url niet mee; dan bereikt de attributie het CRM niet');
+});
+
+test('elke ctaUrl draagt het anker, en de parameters staan erin', () => {
+  for (const c of ALLE) {
+    assert.ok(c.ctaUrl.endsWith('#aanvraag'), `${c.url}: ${c.ctaUrl} mist het anker`);
+    const q = new URL(`https://www.vibeenergy.nl${c.ctaUrl}`).searchParams;
+    for (const [k, v] of Object.entries(c.parameters)) {
+      assert.equal(q.get(k), String(v), `${c.url}: parameter ${k} staat niet in de url`);
+    }
+  }
+});
+
+/* =============================================================== 6 · HET HTML */
+
+test('het blok draagt de klassen die vibe.css werkelijk heeft', () => {
+  const c = conversieVoor(paginas.find((p) => p.rapportagetype === 'gebiedsrapportage').url);
+  const html = conversieBlokHtml(c);
+  for (const klasse of ['ve-sec ve-sec--xl', 've-wrap', 've-slot ve-slot--dark', 've-slot__inhoud', 've-h2', 've-lead', 've-row', 've-btn ve-btn--primair ve-btn--lg']) {
+    assert.ok(html.includes(klasse), `het blok draagt '${klasse}' niet`);
+  }
+  /* Zoals het blok op de regiopagina's: de ampersand gaat als entiteit mee. */
+  assert.ok(html.includes('&amp;'), 'de querystring in de href is niet ge-escaped');
+  assert.ok(!/href="[^"]*[^p]&[^a]/.test(html), 'er staat een losse & in een href');
+  assert.ok(html.includes('<use href="#ve-i-pijl"/>'), 'het pijlicoon staat er niet');
+  assert.equal(conversieBlokHtml(null), '', 'null hoort leeg te renderen en niet te gooien');
+});
+
+test('het blok lekt geen HTML uit een tekst', () => {
+  const c = conversieVoor(paginas.find((p) => p.rapportagetype).url, { kop: '<script>alert(1)</script>' });
+  const html = conversieBlokHtml(c);
+  assert.ok(!html.includes('<script>'), 'een kop met HTML erin komt ongefilterd in het blok');
+  assert.ok(html.includes('&lt;script&gt;'));
+});
+
+/* ============================================================== 7 · DE VORM */
+
+test('het antwoord draagt de velden die de opdracht vraagt', () => {
+  const c = conversieVoor('/regios/gelderland/arnhem');
+  assert.ok(c, '/regios/gelderland/arnhem staat niet in de classificatie');
+  for (const veld of ['aan', 'product', 'ctaTekst', 'ctaUrl', 'parameters', 'fallback']) {
+    assert.ok(Object.hasOwn(c, veld), `het antwoord mist '${veld}'`);
+  }
+  assert.equal(typeof c.aan, 'boolean');
+  assert.equal(typeof c.ctaTekst, 'string');
+  assert.equal(typeof c.parameters, 'object');
+});
+
+test('een vlag die AAN staat noemt zijn eigen type en heeft geen terugval', () => {
+  const aanTypen = Object.entries(VL.vlaggen).filter(([, v]) => v.aan).map(([k]) => k);
+  for (const type of aanTypen) {
+    const doel = paginas.find((p) => p.rapportagetype === type);
+    if (!doel) continue;
+    const c = conversieVoor(doel.url);
+    assert.equal(c.aan, true, `${doel.url}: aan is false terwijl de vlag aan staat`);
+    assert.equal(c.product, type);
+    assert.equal(c.fallback, null, `${doel.url}: een actieve vlag hoort geen terugval te dragen`);
+    assert.equal(c.ctaTekst, vlagVoor(type).cta_label);
+    assert.ok(noemtProduct(c.ctaTekst, type), `${doel.url}: de knoptekst noemt '${type}' niet, dus wat belooft hij dan?`);
+  }
+});
+
+test('elk UIT-type heeft woorden om op te toetsen', () => {
+  for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
+    if (vlag.aan) continue;
+    assert.ok(PRODUCTWOORDEN[sleutel]?.length,
+      `${sleutel} staat UIT maar PRODUCTWOORDEN kent hem niet, dus de negatieve toets slaat hem over`);
+  }
+});
+
+test('url, url met slash, met .html en het paginaobject leiden tot hetzelfde antwoord', () => {
+  const p = paginas.find((x) => x.rapportagetype === 'gebiedsrapportage');
+  const varianten = [p.url, `${p.url}/`, p.url.replace(/^\//, ''), `${p.url}.html`, p];
+  const eerste = JSON.stringify(conversieVoor(p.url));
+  for (const v of varianten) {
+    assert.equal(JSON.stringify(conversieVoor(v)), eerste, `variant ${typeof v === 'string' ? v : 'object'} wijkt af`);
+  }
+  assert.equal(normaliseerUrl('index.html'), '/');
+  assert.equal(normaliseerUrl('/'), '/');
+  assert.equal(normaliseerUrl('/regios/x?a=1#b'), '/regios/x');
+});
+
+test('parametersVoor draagt geen veld dat de pagina niet heeft', () => {
+  const p = paginas.find((x) => x.geografie?.niveau === 'land' && x.rapportagetype);
+  if (!p) return;
+  const prm = parametersVoor(p, { propositie: 'oplossing', rapportagetype: p.rapportagetype });
+  assert.ok(!Object.hasOwn(prm, 'gebied'),
+    `${p.url} heeft geografieniveau 'land' maar krijgt toch een gebied= mee`);
+});

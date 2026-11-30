@@ -1,0 +1,491 @@
+/* ============================================================================
+   CONVERSIE-ENGINE — EEN PLEK WAAR DE CONVERSIEWEG VAN EEN PAGINA VANDAAN KOMT
+   ----------------------------------------------------------------------------
+   Deze module BOUWT niets aan de pagina's. Zij antwoordt op een vraag:
+
+     conversieVoor('/regios/gelderland/arnhem')
+       -> { aan, product, ctaTekst, ctaUrl, parameters, fallback, ... }
+
+   Wie dat antwoord in HTML wil, geeft het aan `conversieBlokHtml()`. Een
+   volgende stap sluit de paginageneratoren erop aan; dit bestand raakt geen
+   enkele .html.
+
+   WAAROM DIT BESTAAT. De conversieweg van 448 pagina's zat op drie plekken:
+   het label in `scripts/seo/lib/conversiepropositie.mjs`, de opmaak in
+   `scripts/seo/lib/sjabloon.mjs` en het gewenste type in
+   `data/seo/paginaclassificatie.json`. Niets bond die drie aan de vraag of de
+   belofte waargemaakt kan worden. Dat bindmiddel is `data/seo/vlaggen.json`.
+
+   DE REGEL DIE ALLES BEPAALT. Een knop mag een rapportagetype alleen BIJ NAAM
+   beloven wanneer zijn vlag aan staat. Staat de vlag uit, dan valt de knop
+   terug op de bestaande adviesaanvraag en noemt hij dat type NIET — maar de
+   oorspronkelijke bedoeling van de pagina reist wel mee in de parameters, zodat
+   de lead niet armer wordt dan de pagina was.
+
+   WAT DEZE MODULE NOOIT DOET
+     - een rapportagetype noemen waarvan de vlag uit staat;
+     - een document op het moment zelf beloven: `_automatische_uitgifte.mag` is
+       false en blijft dat tot iemand een geslaagde uitgifte heeft gemeten;
+     - een bedrag, een rendement of een terugverdientijd noemen: er staat geen
+       financiele module in MODULES, en PRIJSSTATUS verbiedt een getal zonder
+       goedgekeurde prijs;
+     - een congestiestatus noemen zolang de capaciteitskaart op
+       WACHT_OP_LICENTIE staat;
+     - een parameter meesturen die geen AANVRAAGVELD is en niet in de
+       attributielijst hieronder staat.
+
+   De toetsen in `scripts/seo/test/conversie.test.mjs` dwingen elk van die vijf
+   af over alle 448 pagina's, en niet op een voorbeeld.
+   ========================================================================== */
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { href } from './lib/paden.mjs';
+import { ic, esc } from './lib/sjabloon.mjs';
+import { PROPOSITIES, TERMIJN_HANDMATIG } from './lib/conversiepropositie.mjs';
+import { AANVRAAGVELDEN, VERBODEN_AANVRAAGVELDEN, VASTGOEDTYPEN } from '../rapport/contracten.mjs';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const WORTEL = join(HIER, '..', '..');
+
+export const CLASSIFICATIEPAD = join(WORTEL, 'data', 'seo', 'paginaclassificatie.json');
+export const VLAGGENPAD = join(WORTEL, 'data', 'seo', 'vlaggen.json');
+
+/* ============================================================================
+   DE PARAMETERS
+   ----------------------------------------------------------------------------
+   Drie soorten, en alleen deze drie.
+
+   1 · AANVRAAGVELDEN. Een parameter die zo heet als een veld in
+       `AANVRAAGVELDEN` draagt dat veld. Niets te vertalen.
+
+   2 · ALIASSEN. Drie parameters heten anders dan hun veld omdat de
+       AANVRAAGREIS ze onder die naam leest. Gemeten in aanvraag/aanvraag.js:
+       hij leest `van`, `intentie`, `type`, `rol` en `gebied` uit de
+       querystring, en zet `van` door naar het veld `herkomst_url`, `type` naar
+       een voorstel voor `vastgoedtype` en `gebied` naar `gemeente`. Een alias
+       MOET een AANVRAAGVELD als doel hebben; de toets dwingt dat af. Zo komt er
+       geen derde spelling van hetzelfde veld bij.
+
+   3 · ATTRIBUTIE. Parameters die geen aanvraagveld zijn en dat ook nooit worden.
+       Zij zeggen van welke pagina de bezoeker kwam en wat die pagina wilde.
+       Geen enkele pagina LEEST ze; zij komen in het CRM terecht omdat
+       energieadvies.html `page_url: location.href` meestuurt — de volledige URL
+       met querystring. Dat is de gemeten route, niet een aanname.
+
+   GEEN BEZOEKERSGEGEVENS. Elke waarde hieronder komt uit de classificatie van
+   de PAGINA: een paginatype, een productsleutel, een gemeentenaam, de intentie
+   van de pagina. Nooit iets wat een bezoeker heeft ingetypt. `vibe/chrome.js`
+   knipt om diezelfde reden de querystring weg voordat hij iets naar de meetlaag
+   duwt, en laat daar alleen `van`, `p` en de drie utm-parameters staan.
+   ========================================================================== */
+
+/** Parameternaam -> het AANVRAAGVELD dat hij draagt. */
+export const PARAMETERALIASSEN = {
+  van: 'herkomst_url',
+  type: 'vastgoedtype',
+  gebied: 'gemeente',
+};
+
+/**
+ * Parameters die geen aanvraagveld zijn. Elke regel noemt wie hem leest; staat
+ * daar `niemand`, dan reist hij uitsluitend mee in `page_url`.
+ */
+export const ATTRIBUTIEPARAMETERS = {
+  p: 'de propositiesleutel. Gelezen door energieadvies.html, dat er zijn kop en zijn belofte op zet. De aanvraagreis leest hem niet meer.',
+  paginatype: 'het paginatype uit de classificatie. Gelezen door niemand.',
+  product: 'de eerste productsleutel van de pagina. Gelezen door niemand.',
+  rapportagetype: 'het rapportagetype dat de PAGINA wil — ook, en vooral, wanneer de vlag ervan uit staat. Dit is hoe de terugval de oorspronkelijke bedoeling bewaart. Gelezen door niemand.',
+};
+
+/**
+ * De lengte waarop een waarde wordt afgekapt, en waarom precies daar.
+ * `intentie` gaat op 60 omdat aanvraag/aanvraag.js hem daar zelf afkapt
+ * (`v.slice(0, 60)`); langer meesturen levert een parameter op die in de
+ * aanvraag anders luidt dan in de URL.
+ */
+export const MAXLENGTE = { intentie: 60, campagne: 60, gebied: 80 };
+
+/** Elke parameternaam die deze engine mag uitgeven. */
+export function toegestaneParameters() {
+  return new Set([
+    ...AANVRAAGVELDEN,
+    ...Object.keys(PARAMETERALIASSEN),
+    ...Object.keys(ATTRIBUTIEPARAMETERS),
+  ]);
+}
+
+/* De bestemming. Geen besluit van deze module: hij staat in vlaggen.json onder
+   `_automatische_uitgifte`, met de meting die hem kan verzetten. Zolang
+   automatische uitgifte niet is aangetoond, is /energieadvies#aanvraag de enige
+   bestemming waarvan de leadketen getoetst is. */
+export const BESTEMMING = { route: 'energieadvies', anker: '#aanvraag' };
+
+/* ------------------------------------------------------------------- inlezen */
+
+let _classificatie = null;
+let _index = null;
+let _vlaggen = null;
+
+export function classificatie() {
+  if (!_classificatie) _classificatie = JSON.parse(readFileSync(CLASSIFICATIEPAD, 'utf8'));
+  return _classificatie;
+}
+
+export function vlaggen() {
+  if (!_vlaggen) _vlaggen = JSON.parse(readFileSync(VLAGGENPAD, 'utf8'));
+  return _vlaggen;
+}
+
+/** Alleen voor toetsen die een ander bestand willen laten lezen. */
+export function herlaad() {
+  _classificatie = null;
+  _index = null;
+  _vlaggen = null;
+}
+
+function index() {
+  if (!_index) {
+    _index = new Map();
+    for (const p of classificatie().paginas) _index.set(p.url, p);
+  }
+  return _index;
+}
+
+/** '/regios/x' en 'regios/x' en 'regios/x.html' leiden alle naar dezelfde pagina. */
+export function normaliseerUrl(u) {
+  let r = String(u).trim();
+  r = r.replace(/[?#].*$/, '');
+  r = r.replace(/\.html$/, '');
+  r = r.replace(/^\/+/, '').replace(/\/+$/, '');
+  /* `index` is de wortel. Dezelfde regel als in lib/paden.mjs, zodat een route
+     daar en hier hetzelfde betekent. */
+  if (r === '' || r === 'index') return '/';
+  return `/${r}`;
+}
+
+/**
+ * De waarde van `van=`: de route zonder schuine streep ervoor, zoals het blok
+ * op de regiopagina's hem vandaag draagt (`van=regios%2Fgelderland%2Farnhem`).
+ * De homepage heet daar `index` en niet een lege tekst — een lege parameter
+ * valt uit de querystring weg en dan is de herkomst van de homepage weg.
+ */
+export function routeVan(url) {
+  const r = normaliseerUrl(url);
+  return r === '/' ? 'index' : r.replace(/^\//, '');
+}
+
+export function pagina(url) {
+  return index().get(normaliseerUrl(url)) || null;
+}
+
+/* ------------------------------------------------------------------ waarheid */
+
+/** De vlag van een rapportagetype, of null wanneer het type niet bestaat. */
+export function vlagVoor(rapportagetype) {
+  if (!rapportagetype) return null;
+  return vlaggen().vlaggen[rapportagetype] || null;
+}
+
+export function staatAan(rapportagetype) {
+  return vlagVoor(rapportagetype)?.aan === true;
+}
+
+/**
+ * Mag deze pagina een conversieweg hebben?
+ *
+ * Drie keer nee, en elke keer om een andere reden die in de classificatie
+ * staat. Een doorverwijsstub hoort niet te converteren maar door te verwijzen;
+ * een juridische pagina hoort te informeren; en een pagina zonder
+ * rapportagetype heeft niets om aan te vragen — de classificatie zegt dat zelf
+ * in `cta_gewenst_grond`: "zonder rapportagetype is er geen aanvraag om te
+ * doen; een knop zou een product beloven dat deze pagina niet heeft".
+ */
+export function geenConversieweg(p) {
+  if (!p) return 'deze url staat niet in de paginaclassificatie';
+  if (p.doorverwijzing_naar) return `doorverwijsstub naar ${p.doorverwijzing_naar}`;
+  if (p.paginatype === 'juridisch') return 'juridische pagina';
+  if (!p.rapportagetype) return p.cta_gewenst_grond || 'geen rapportagetype, dus geen aanvraag om te doen';
+  return null;
+}
+
+/* ---------------------------------------------------------------- terugval */
+
+/** Welke bestaande propositie hoort bij de entiteit van dit rapportagetype? */
+export function terugvalSleutel(p, vlag) {
+  const tabel = vlaggen()._terugvalproposities;
+  /* De vlag noemt zijn eigen terugval; dat is beleid en gaat voor. */
+  if (vlag?.fallback && PROPOSITIES[vlag.fallback]) return vlag.fallback;
+  const entiteit = p?.rapportagetype_entiteit || p?.vastgoedcontext_entiteit;
+  const uit = tabel[entiteit] || tabel.overig;
+  return PROPOSITIES[uit] ? uit : 'oplossing';
+}
+
+/* -------------------------------------------------------------- parameters */
+
+function kort(s, n) {
+  const t = String(s).trim().replace(/\s+/g, ' ');
+  return t.length <= n ? t : t.slice(0, n).trimEnd();
+}
+
+/**
+ * De parameters die met de knop meegaan.
+ *
+ * `rapportagetype` draagt ALTIJD het type dat de pagina wil, ook wanneer de
+ * vlag uit staat. Dat is de kern van de terugval: de knop belooft minder, de
+ * lead weet nog precies waar hij vandaan komt.
+ */
+export function parametersVoor(p, { propositie, rapportagetype, campagne = null } = {}) {
+  const prm = {};
+
+  /* 1 · de herkomst. `van` is de naam die beide pagina's lezen; aan de andere
+         kant landt hij in het AANVRAAGVELD `herkomst_url`. */
+  prm.van = routeVan(p.url);
+  prm.p = PROPOSITIES[propositie].propositie;
+
+  /* 2 · aliassen naar een AANVRAAGVELD, alleen wanneer de waarde dat veld ook
+         werkelijk kan vullen */
+  if (p.vastgoedcontext && Object.hasOwn(VASTGOEDTYPEN, p.vastgoedcontext)) {
+    prm.type = p.vastgoedcontext;
+  }
+  /* Een provincie is geen gemeente en `land` is al helemaal niets. Alleen op
+     niveau gemeente en plaats is `geografie.naam` een gemeentenaam — zo staat
+     het in de legenda van de classificatie. */
+  const geo = p.geografie || {};
+  if (geo.naam && (geo.niveau === 'gemeente' || geo.niveau === 'plaats')) {
+    prm.gebied = kort(geo.naam, MAXLENGTE.gebied);
+  }
+
+  /* 3 · twee AANVRAAGVELDEN onder hun eigen naam */
+  if (p.intentie_primair) prm.intentie = kort(p.intentie_primair, MAXLENGTE.intentie);
+  if (campagne) prm.campagne = kort(campagne, MAXLENGTE.campagne);
+
+  /* 4 · attributie */
+  prm.paginatype = p.paginatype;
+  if (p.product?.length) prm.product = p.product[0];
+  if (rapportagetype) prm.rapportagetype = rapportagetype;
+
+  return prm;
+}
+
+/** Een querystring. Scheidt met `&`; de HTML-kant maakt daar `&amp;` van. */
+export function querystring(prm) {
+  const paren = Object.entries(prm).filter(([, v]) => v !== undefined && v !== null && v !== '');
+  if (!paren.length) return '';
+  return `?${paren.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&')}`;
+}
+
+/* -------------------------------------------------------------------- koppen */
+
+function gebiedsnaam(p) {
+  const geo = p.geografie || {};
+  if (!geo.naam) return null;
+  if (geo.niveau === 'gemeente' || geo.niveau === 'provincie') return geo.naam;
+  if (geo.niveau === 'plaats') return geo.plaats || geo.naam;
+  return null;
+}
+
+function kopVoor(p, { aan, entiteit }) {
+  const naam = gebiedsnaam(p);
+  const overGebied = entiteit === 'gebied';
+  if (aan) {
+    if (overGebied) return naam ? `Een rapportage over ${naam}` : 'Een rapportage over dit gebied';
+    return 'Een rapportage over uw pand';
+  }
+  if (overGebied) return naam ? `Een energieadvies voor ${naam}` : 'Een energieadvies voor dit gebied';
+  if (entiteit === 'pand' || entiteit === 'verblijfsobject') return 'Een energieadvies voor uw pand';
+  return 'Een energieadvies voor uw situatie';
+}
+
+/* ================================================================= ANTWOORD */
+
+/**
+ * De conversieweg van een pagina.
+ *
+ * @param {string|object} urlOfPagina  een url ('/regios/gelderland/arnhem'),
+ *        of een paginaobject uit de classificatie.
+ * @param {object} [opties]
+ * @param {string} [opties.kop]        eigen kop; de generator van een pagina
+ *        heeft vaak een betere dan deze module kan bedenken.
+ * @param {string} [opties.campagne]   de campagneattributie, als tekst. Dit is
+ *        het AANVRAAGVELD `campagne`. Vibe Energy heeft in deze repository geen
+ *        campagneregister, dus de waarde komt van de aanroeper — een
+ *        advertentielink, een nieuwsbrief. Hij wordt nooit verzonnen.
+ * @returns {object|null} null wanneer deze pagina geen conversieweg hoort te
+ *        hebben. De reden staat dan in `geenConversieweg(pagina)`.
+ */
+export function conversieVoor(urlOfPagina, opties = {}) {
+  const p = typeof urlOfPagina === 'string' ? pagina(urlOfPagina) : urlOfPagina;
+  if (geenConversieweg(p)) return null;
+
+  const gewenst = p.rapportagetype;
+  const vlag = vlagVoor(gewenst);
+  const aan = vlag?.aan === true;
+
+  const terugval = aan ? null : terugvalSleutel(p, vlag);
+  const propositie = aan ? null : terugval;
+  const prop = aan ? null : PROPOSITIES[terugval];
+
+  /* De propositiesleutel die in de parameter `p` komt. Bij een actieve vlag
+     bestaat er geen propositie voor dat type in conversiepropositie.mjs, dus
+     dragen wij de propositie van de ENTITEIT — energieadvies.html kent alleen
+     die vier en valt op een onbekende sleutel netjes terug op zijn eigen
+     tekst. */
+  const propositieSleutel = propositie || terugvalSleutel(p, vlag);
+
+  const parameters = parametersVoor(p, {
+    propositie: propositieSleutel,
+    rapportagetype: gewenst,
+    campagne: opties.campagne || null,
+  });
+
+  const staart = ` Een aanvraag kost een minuut; u hoort ${TERMIJN_HANDMATIG} van ons.`;
+  const ctaTekst = aan ? vlag.cta_label : prop.label;
+  const tekst = (aan ? vlag.belofte : prop.belofte) + staart;
+
+  const ctaRoute = BESTEMMING.route;
+  const ctaUrl = `${href(ctaRoute)}${querystring(parameters)}${BESTEMMING.anker}`;
+
+  return {
+    aan,
+    product: aan ? gewenst : terugval,
+    rapportagetype: gewenst,
+    entiteit: p.rapportagetype_entiteit || null,
+    kop: opties.kop || kopVoor(p, { aan, entiteit: p.rapportagetype_entiteit }),
+    tekst,
+    ctaTekst,
+    ctaRoute,
+    ctaUrl,
+    parameters,
+    /* Een handmatig opgevolgde aanvraag mag nooit als automatisch rapport
+       worden gepresenteerd. Deze vlag staat in het antwoord zodat niemand hem
+       hoeft op te zoeken. */
+    automatisch: false,
+    secundair: p.cta_secundair
+      ? { href: p.cta_secundair.href, label: p.cta_secundair.label }
+      : null,
+    fallback: aan ? null : {
+      propositie: terugval,
+      naar: ctaRoute,
+      van_rapportagetype: gewenst,
+      reden: vlag ? vlag.reden : `${gewenst} heeft geen vlag in data/seo/vlaggen.json`,
+      bewaard_in_parameters: ['rapportagetype', 'paginatype', 'product', 'intentie']
+        .filter((k) => Object.hasOwn(parameters, k)),
+    },
+  };
+}
+
+/** Elke pagina met een conversieweg, in de volgorde van de classificatie. */
+export function conversieOverzicht(opties = {}) {
+  const uit = [];
+  for (const p of classificatie().paginas) {
+    const c = conversieVoor(p, opties);
+    if (c) uit.push({ url: p.url, ...c });
+  }
+  return uit;
+}
+
+/* ===================================================================== HTML */
+
+/**
+ * Het conversieblok.
+ *
+ * De opmaak volgt letterlijk het blok dat vandaag op de 349 regiopagina's
+ * staat — gemeten in regios/gelderland/arnhem.html: `.ve-sec.ve-sec--xl` >
+ * `.ve-wrap` > `.ve-slot.ve-slot--dark` > `.ve-slot__inhoud`, met `.ve-h2`,
+ * `.ve-lead` en een `.ve-row` met `.ve-btn--primair.ve-btn--lg` en een
+ * `.ve-btn--ghost-dark.ve-btn--lg`. Afwijken zou een tweede opmaak voor
+ * hetzelfde blok opleveren, en vibe.css draagt er maar een.
+ */
+export function conversieBlokHtml(conversie, { id = 'aanvraag-cta' } = {}) {
+  if (!conversie) return '';
+  const url = esc(conversie.ctaUrl);
+  const tweede = conversie.secundair
+    ? `
+            <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="${esc(conversie.secundair.href)}">${esc(conversie.secundair.label)}</a>`
+    : '';
+  return `  <section class="ve-sec ve-sec--xl" id="${esc(id)}">
+    <div class="ve-wrap">
+      <div class="ve-slot ve-slot--dark">
+        <div class="ve-slot__inhoud">
+          <h2 class="ve-h2">${esc(conversie.kop)}</h2>
+          <p class="ve-lead" style="margin-top:var(--ve-s-md)">${esc(conversie.tekst)}</p>
+          <div class="ve-row" style="margin-top:var(--ve-s-xl)">
+            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${url}">${esc(conversie.ctaTekst)}${ic('pijl')}</a>${tweede}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ================================================================== POORTEN
+   Hulpstukken die de toetsen gebruiken. Zij staan hier en niet in het
+   toetsbestand omdat een volgende stap ze ook nodig heeft: wie het blok op een
+   pagina zet, hoort eerst te kunnen vragen of de knop ergens op uitkomt.
+   ========================================================================== */
+
+/** Bestaat de pagina waar deze route naar wijst, als bestand in de repository? */
+export function routeBestaat(route) {
+  const r = String(route).replace(/^\/+|\/+$/g, '');
+  const kandidaten = r === '' || r === 'index'
+    ? ['index.html']
+    : [`${r}.html`, join(r, 'index.html')];
+  return kandidaten.some((k) => existsSync(join(WORTEL, k)));
+}
+
+/**
+ * Woorden die een rapportagetype bij name noemen. Een vlag die uit staat mag
+ * geen van deze woorden in zijn knoptekst of belofte hebben staan.
+ *
+ * De lijst is per type met de hand gezet en niet uit de sleutel gegenereerd:
+ * 'zonpotentieel' zou anders alleen op zichzelf matchen, terwijl de misleidende
+ * variant 'zonpotentieelrapportage' of 'potentieel van uw dak' heet.
+ */
+export const PRODUCTWOORDEN = {
+  netcongestieanalyse: ['netcongestieanalyse', 'netcongestie-analyse', 'congestieanalyse', 'congestiestatus', 'congestie'],
+  bedrijventerreinrapportage: ['bedrijventerreinrapportage', 'bedrijventerrein'],
+  portefeuillescan: ['portefeuillescan', 'portefeuillerapportage', 'portefeuille'],
+  appartementenrapportage: ['appartementenrapportage', 'appartementenscan'],
+  gebiedsrapportage: ['gebiedsrapportage'],
+  vastgoedenergieanalyse: ['vastgoedenergieanalyse'],
+  'vve-analyse': ['vve-analyse'],
+  zonpotentieel: ['zonpotentieel', 'zonpotentieelrapportage'],
+  laadpleinanalyse: ['laadpleinanalyse'],
+  batterijverkenning: ['batterijverkenning'],
+  'ems-verkenning': ['ems-verkenning', 'emsverkenning'],
+  subsidieverkenning: ['subsidieverkenning'],
+  elektrificatieanalyse: ['elektrificatieanalyse'],
+  'collectieve-verkenning': ['collectieve verkenning', 'collectieve-verkenning'],
+};
+
+/** Noemt deze tekst dit rapportagetype? */
+export function noemtProduct(tekst, rapportagetype) {
+  const woorden = PRODUCTWOORDEN[rapportagetype] || [rapportagetype];
+  const t = String(tekst).toLowerCase();
+  return woorden.some((w) => t.includes(w.toLowerCase()));
+}
+
+/**
+ * Beloftes die niemand hier mag doen, met de gemeten reden erbij. Dit is geen
+ * stijllijst: elke regel verwijst naar een laag die het getal of de uitspraak
+ * vandaag niet kan leveren.
+ */
+export const VERBODEN_BELOFTEN = [
+  { woord: 'energiescan', waarom: 'er bestaat geen energiescan, niet als product en niet als formulier — dat was de gemeten reden dat conversiepropositie.mjs is gemaakt' },
+  { woord: 'terugverdientijd', waarom: 'er staat geen financiele module in MODULES en PRIJSSTATUS verbiedt een getal zonder goedgekeurde prijs' },
+  { woord: 'terugverdien', waarom: 'zie terugverdientijd' },
+  { woord: 'rendement', waarom: 'zie terugverdientijd' },
+  { woord: 'businesscase', waarom: 'zie terugverdientijd' },
+  { woord: 'congestiestatus', waarom: 'capaciteitskaart staat op WACHT_OP_LICENTIE; de netbeheerdermodule zet er een voorbehoud in plaats van een status' },
+  { woord: 'automatisch', waarom: '_automatische_uitgifte.mag is false: er is geen gemeten uitgifte zonder mens' },
+  { woord: 'binnen enkele seconden', waarom: 'zie automatisch' },
+  { woord: 'meteen in uw mailbox', waarom: 'zie automatisch' },
+  { woord: 'kwartierdata', waarom: 'die vraag hoort bij de commerciele verdieping en niet bij de eerste conversiedrempel' },
+  { woord: 'aansluitwaarde', waarom: 'zie kwartierdata' },
+  { woord: 'jaarverbruik', waarom: 'zie kwartierdata' },
+];
+
+/** Alle verboden velden, voor de toets op de parameters. */
+export const VERBODEN_PARAMETERS = VERBODEN_AANVRAAGVELDEN;

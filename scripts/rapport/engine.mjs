@@ -27,6 +27,7 @@ import { MODULES, MODULESTATUS } from './modules.mjs';
 import { VASTGOEDTYPEN } from './contracten.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
 import { verwerkPortefeuille } from './portefeuille.mjs';
+import { schoonKwalificatie } from './kwalificatie.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -156,6 +157,19 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     };
   }
   const feiten = { _aanvraag: { ...aanvraag, vastgoedtype: type } };
+
+  /* DE OPTIONELE KWALIFICATIE, opgeschoond. Zij komt uit een publiek
+     formulier, dus een onbekende sleutel of een niet-booleanwaarde mag nooit
+     als signaal in de kansenmatrix belanden. `schoonKwalificatie()` weigert
+     bovendien hard op een verboden veld: wie jaarverbruik hierin probeert te
+     smokkelen, moet dat merken in plaats van stil genegeerd te worden. */
+  const kw = schoonKwalificatie(aanvraag.kwalificatie);
+  if (!kw.ok) {
+    feiten._blokkade = kw.waarom;
+    return feiten;
+  }
+  feiten._kwalificatie = kw.kwalificatie;
+  feiten._intentie = typeof aanvraag.intentie === 'string' ? aanvraag.intentie : null;
 
   /* 1a · adres, tenzij de rapportage geen adres heeft */
   if (!isAdresloos(type)) {
@@ -337,6 +351,7 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
     entiteit: type ? VASTGOEDTYPEN[type].entiteit : null,
     collectief: type ? VASTGOEDTYPEN[type].collectief : null,
     rol: feiten._aanvraag?.rol || null,
+    intentie: feiten._intentie || null,
     toerekening: feiten.toerekening,
   };
 

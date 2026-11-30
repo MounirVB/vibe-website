@@ -17,10 +17,10 @@
   <!-- ============================================ voortgang -->
   <nav class="aa-stappen" aria-label="Voortgang">
     <ol>
-      <li data-stap="locatie" class="is-nu"><span>1</span> Locatie</li>
-      <li data-stap="object"><span>2</span> Uw pand</li>
-      <li data-stap="contact"><span>3</span> Contact</li>
-      <li data-stap="klaar"><span>4</span> Rapportage</li>
+      <li data-stap="locatie" class="is-nu"><span class="aa-stapnr">1</span><span class="aa-staplabel">Locatie</span></li>
+      <li data-stap="object"><span class="aa-stapnr">2</span><span class="aa-staplabel">Uw pand</span></li>
+      <li data-stap="contact"><span class="aa-stapnr">3</span><span class="aa-staplabel">Contact</span></li>
+      <li data-stap="klaar"><span class="aa-stapnr">4</span><span class="aa-staplabel">Rapportage</span></li>
     </ol>
   </nav>
 
@@ -106,6 +106,28 @@
   </section>
 
   <!-- ============================================ 3 · contact -->
+  <!-- ====================================================== 3 · kwalificatie
+       OPTIONEEL EN OVERSLAANBAAR. De vragen komen van de server, zodat er
+       één lijst bestaat; staat de route niet, dan verschijnt deze stap
+       helemaal niet en gaat 'Verder' rechtstreeks naar contact.
+
+       De knop 'Overslaan' staat VOOR 'Verder' en is net zo zichtbaar. Een
+       overslaanknop die je moet zoeken, is geen overslaanknop. -->
+  <section class="aa-stap" data-stap="kwalificatie">
+    <h2 class="aa-kop" id="kwal-kop">Een paar korte vragen — u mag ze overslaan</h2>
+    <p class="aa-lead">Deze antwoorden hoeven wij niet te hebben. Zij maken de rapportage wel
+      scherper: wat u hier bevestigt, hoeven wij niet als aanname te noteren. Elke vraag
+      mag onbeantwoord blijven.</p>
+
+    <div class="aa-kwal" id="kwal-vragen"></div>
+
+    <div class="aa-acties">
+      <button type="button" class="ve-btn" data-terug="object">Terug</button>
+      <button type="button" class="ve-btn" id="kwal-overslaan">Overslaan</button>
+      <button type="button" class="ve-btn ve-btn--primair" id="kwal-verder">Verder</button>
+    </div>
+  </section>
+
   <section class="aa-stap" data-stap="contact">
     <h1>Waar mogen wij de rapportage naartoe sturen?</h1>
     <p class="aa-lead">U krijgt een link die zeven dagen werkt. Wij sturen de rapportage niet als

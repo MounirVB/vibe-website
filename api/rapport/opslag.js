@@ -86,6 +86,12 @@ export function schoonAanvraag(a = {}) {
   const toegestaan = [
     'vastgoedtype', 'rol', 'straat', 'huisnummer', 'toevoeging', 'postcode',
     'plaats', 'gemeente', 'vbo_id', 'pand_id', 'synthetisch', 'doelstelling',
+    /* De kwalificatie en de herkomst zijn GEEN contactgegevens: het zijn
+       uitspraken over het pand en over waar de bezoeker vandaan kwam. Zij
+       mogen bewaard blijven, want zonder hen is een herkansing een andere
+       rapportage dan het origineel. `herkomst_url` is een pad op de eigen
+       site en bevat per definitie geen persoonsgegeven. */
+    'kwalificatie', 'intentie', 'herkomst_url', 'campagne',
   ];
   const uit = {};
   for (const k of toegestaan) if (a[k] !== undefined && a[k] !== null && a[k] !== '') uit[k] = a[k];

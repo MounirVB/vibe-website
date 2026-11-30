@@ -24,6 +24,7 @@
    ========================================================================== */
 import { createHash, randomUUID } from 'node:crypto';
 import { VASTGOEDTYPEN, ROLLEN, VERBODEN_AANVRAAGVELDEN } from '../../scripts/rapport/contracten.mjs';
+import { schoonKwalificatie } from '../../scripts/rapport/kwalificatie.mjs';
 
 export const MAX_BODY = 8 * 1024;
 
@@ -127,6 +128,26 @@ export function valideer(body = {}) {
     pand_id: /^[0-9]{16}$/.test(String(body.pand_id || '')) ? String(body.pand_id) : undefined,
     doelstelling: tekst(body.doelstelling, 400),
   };
+
+  /* DE OPTIONELE KWALIFICATIE. `schoonKwalificatie()` weigert hard op een
+     verboden veld — dat is het punt: wie jaarverbruik hierin smokkelt, krijgt
+     422 met de reden, niet een stille verwijdering. Onbekende sleutels en
+     niet-booleanwaarden verdwijnen wél stil; die zijn hooguit rommel. */
+  const kw = schoonKwalificatie(body.kwalificatie);
+  if (!kw.ok) {
+    return { ok: false, status: 422, veld: kw.veld || 'kwalificatie', fout: kw.waarom };
+  }
+  if (kw.kwalificatie) aanvraag.kwalificatie = kw.kwalificatie;
+
+  /* DE HERKOMST. Stuurt welke vragen verschijnen en welke modules de nadruk
+     krijgen; verandert geen enkel gemeten gegeven. Daarom mag hij ruim zijn,
+     maar wel begrensd: een intentie is een sleutel en geen vrije tekst. */
+  const intentie = tekst(body.intentie, 60);
+  if (intentie && /^[a-z0-9-]{3,60}$/.test(intentie)) aanvraag.intentie = intentie;
+  const herkomst = tekst(body.herkomst_url, 300);
+  if (herkomst && /^\/[\w\-./?=&%]{0,299}$/.test(herkomst)) aanvraag.herkomst_url = herkomst;
+  const campagne = tekst(body.campagne, 80);
+  if (campagne && /^[\w.-]{1,80}$/.test(campagne)) aanvraag.campagne = campagne;
 
   const heeftLocatie = aanvraag.vbo_id || aanvraag.pand_id
     || (aanvraag.straat && aanvraag.huisnummer) || aanvraag.postcode

@@ -30,6 +30,7 @@ const heeft = (n) => argv.includes(`--${n}`);
 
 const BASIS = vlag('basis', 'http://127.0.0.1:4000');
 const DOEL = vlag('map', join(tmpdir(), 'vibe-reis'));
+const KWAL = process.env.KWAL || 'antwoord';   /* antwoord | overslaan */
 const MOBIEL = heeft('mobiel');
 const ADRES = vlag('adres', 'Kerkstraat 1 Land van Cuijk');
 const TYPE = vlag('type', 'bedrijfspand');
@@ -194,9 +195,51 @@ try {
     r.dispatchEvent(new Event('change', {bubbles:true})); return true; })()`);
   meld('vastgoedtype en rol zijn gekozen', true, `${TYPE} · ${ROL}`);
 
+  /* ------------------------------------- de optionele kwalificatiestap (§10)
+     TWEE UITGANGEN, en de reis moet ze beide kunnen. Met KWAL=overslaan
+     wordt de overslaanknop gebruikt; standaard worden de vragen beantwoord.
+     Dat de stap HELEMAAL kan ontbreken is geen fout: zij verschijnt alleen
+     als de server vragen teruggeeft. */
   await draai('document.querySelector("#naar-contact").click(); true');
-  await wachtTot('!!document.querySelector(\'.aa-stap[data-stap="contact"].is-nu\')', 'de contactstap');
+  await wachtTot(
+    '!!document.querySelector(\'.aa-stap[data-stap="kwalificatie"].is-nu\') || !!document.querySelector(\'.aa-stap[data-stap="contact"].is-nu\')',
+    'de kwalificatie- of contactstap'
+  );
   await wacht(300);
+
+  const opKwal = await draai('!!document.querySelector(\'.aa-stap[data-stap="kwalificatie"].is-nu\')');
+  if (opKwal) {
+    const vragen = await draai('document.querySelectorAll(".aa-kwal-vraag").length');
+    meld('de optionele kwalificatiestap verschijnt', vragen > 0 && vragen <= 4, `${vragen} vragen`);
+
+    const metReden = await draai('[...document.querySelectorAll(".aa-kwal-vraag")].every(v => (v.querySelector(".aa-kwal-waarom")||{}).textContent?.trim())');
+    meld('elke vraag zegt waarom wij hem stellen', metReden === true);
+
+    const drieKnoppen = await draai('[...document.querySelectorAll(".aa-kwal-keuze")].every(k => k.querySelectorAll("button").length === 3)');
+    meld('elke vraag heeft ja, nee en weet ik niet', drieKnoppen === true);
+
+    const overslaanZichtbaar = await draai('(() => { const b = document.querySelector("#kwal-overslaan"); if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 40 && r.height > 20; })()');
+    meld('de overslaanknop is even zichtbaar als verder', overslaanZichtbaar === true);
+
+    await afdruk('kwalificatie');
+
+    if (KWAL === 'overslaan') {
+      await draai('document.querySelector("#kwal-overslaan").click(); true');
+      meld('de stap is overgeslagen', true, 'geen kwalificatie meegestuurd');
+    } else {
+      /* Elke vraag op JA. Dat is de zwaarste kant: een antwoord mag een
+         kans wel verrijken en nooit GEMETEN worden. */
+      await draai('[...document.querySelectorAll(".aa-kwal-keuze")].forEach(k => k.querySelectorAll("button")[0].click()); true');
+      const gekozen = await draai('document.querySelectorAll(\'.aa-kwal-keuze button[aria-pressed="true"]\').length');
+      meld('de antwoorden zijn vastgelegd', gekozen === vragen, `${gekozen}/${vragen} op ja`);
+      await afdruk('kwalificatie-beantwoord');
+      await draai('document.querySelector("#kwal-verder").click(); true');
+    }
+    await wachtTot('!!document.querySelector(\'.aa-stap[data-stap="contact"].is-nu\')', 'de contactstap');
+    await wacht(300);
+  } else {
+    meld('de kwalificatiestap is overgeslagen omdat er geen vragen zijn', true);
+  }
   await afdruk('contactgegevens');
 
   await draai(`(() => {

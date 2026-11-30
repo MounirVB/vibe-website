@@ -228,6 +228,15 @@ export const AANVRAAGVELDEN = [
   /* De objectlijst bij een portefeuillerapportage, als TEKST. Nooit als pad —
      zie VERBODEN_AANVRAAGVELDEN hieronder. */
   'portefeuille_csv', 'portefeuille_naam',
+  /* De OPTIONELE kwalificatie (paragraaf 10). Een object met uitsluitend
+     booleans op sleutels uit `kwalificatie.mjs`; `schoonKwalificatie()`
+     bewaakt dat. Hij is nooit verplicht — overslaan levert dezelfde
+     rapportage als voorheen. */
+  'kwalificatie',
+  /* Waar de bezoeker vandaan kwam. Stuurt WELKE kwalificatievragen
+     verschijnen en welke modules de nadruk krijgen; hij verandert geen enkel
+     gemeten gegeven. */
+  'intentie', 'herkomst_url', 'campagne',
 ];
 
 /** Velden die een aanvraag NOOIT mag dragen — §4 van de fase-1-acceptatie. */

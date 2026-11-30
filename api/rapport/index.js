@@ -38,6 +38,7 @@ import {
 import { maakMailadapter } from '../adapters/mail.js';
 import { maakCrmAdapter } from '../adapters/crm.js';
 import { naarLead } from './leadmapping.js';
+import { vragenVoor } from '../../scripts/rapport/kwalificatie.mjs';
 import * as integratiestaat from './integratiestaat.js';
 
 /* ------------------------------------------------------------------ de werker
@@ -181,6 +182,25 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
       logger('adresroute faalde', { fout: String(e?.message) });
       return res.status(500).json({ ok: false, fout: 'onverwachte_fout' });
     }
+  });
+
+  /* ---------------------------------------------- GET /kwalificatie
+     WELKE OPTIONELE VRAGEN BIJ DEZE AANVRAAG HOREN.
+     De vragen staan in `kwalificatie.mjs` en nergens anders. Zou de
+     aanvraagpagina ze zelf dragen, dan lopen twee lijsten uiteen zodra er een
+     vraag bijkomt — en dan stelt het formulier een vraag waarvan de
+     signaallaag niets weet.
+
+     Deze route LEEST alleen en raakt geen opslag; hij heeft daarom geen
+     tempogrens nodig. Hij geeft ook geen enkel gegeven over een pand terug. */
+  r.get('/kwalificatie', (req, res) => {
+    const vragen = vragenVoor({
+      vastgoedtype: typeof req.query.type === 'string' ? req.query.type : null,
+      rol: typeof req.query.rol === 'string' ? req.query.rol : null,
+      intentie: typeof req.query.intentie === 'string' ? req.query.intentie : null,
+    });
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.json({ ok: true, vragen, optioneel: true });
   });
 
   /* ------------------------------------------------- POST /rapport */
