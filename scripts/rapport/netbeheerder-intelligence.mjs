@@ -492,14 +492,27 @@ export function gegevensNogAanTeLeverenVoor(sleutel, opties = {}) {
 
 /* --------------------------------------------- 5 · de vormen voor één adres */
 
+/* De regel die bij een landelijke vorm ALTIJD meereist, ongeacht haar status.
+   Hier stond die regel eerst alleen in de LANDELIJK-tak van `geldtHier()`, en
+   daardoor viel hij weg bij een landelijke vorm met status ONBEKEND — precies
+   de vorm waarbij een lezer het hardst zou aannemen dat er lokaal iets te
+   halen is. */
+export const LANDELIJK_VOORBEHOUD =
+  'Dit is een landelijke regeling. Landelijk is GEEN lokale beschikbaarheid: hieruit volgt niet '
+  + 'dat er op dit adres transportcapaciteit of een vergoeding te krijgen is.';
+
 function verrijk(vorm, uitspraak, nu) {
   const redenen = verouderdWaarom(vorm, { nu });
+  const landelijk = vorm.landelijk === true;
+  const waarom = landelijk
+    ? `${LANDELIJK_VOORBEHOUD} ${uitspraak.waarom}`
+    : uitspraak.waarom;
   return {
     ...vorm,
     /* EXPLICIET, op elke vorm, ook als de aanroeper de lijsten samenvoegt. */
-    landelijk: vorm.landelijk === true,
+    landelijk,
     geldt_hier: uitspraak.geldigheid,
-    geldt_hier_waarom: uitspraak.waarom,
+    geldt_hier_waarom: waarom,
     verouderd: redenen.length > 0,
     verouderd_redenen: redenen,
   };

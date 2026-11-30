@@ -12,7 +12,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { maakRapport, uitMomentopname, WORTEL } from './engine.mjs';
-import { renderHtml, meetHtml } from './render.mjs';
+import { renderHtml, meetHtml, heeftBijlage } from './render.mjs';
 import { meetSectiehoogtes } from './meet.mjs';
 import { naarPdf, vindBrowser } from './pdf.mjs';
 import { toets } from './taalpoorten.mjs';
@@ -188,6 +188,26 @@ async function een(aanvraag, bestandRuw, map, opties) {
   mkdirSync(map, { recursive: true });
   const htmlPad = join(map, `${bestand}.html`);
   writeFileSync(htmlPad, html);
+
+  /* DE TECHNISCHE BIJLAGE, als er modules zijn die er een hebben. Een apart
+     document en niet een hoofdstuk: §28 vraagt dat hij afzonderlijk
+     beschikbaar kan zijn, en een inkoper die alleen de onderbouwing wil,
+     hoeft dan niet het hele kernrapport door te sturen. */
+  let bijlagePad = null;
+  let bijlageBladen = 0;
+  if (heeftBijlage(rapport)) {
+    /* Een EIGEN meting voor de bijlage: haar sectiesleutels komen in de
+       meting van het kernrapport niet voor. */
+    let gemetenBijlage = null;
+    if (!opties.geenMeting && vindBrowser()) {
+      try { gemetenBijlage = await meetSectiehoogtes(meetHtml(rapport, { bijlage: true })); }
+      catch { gemetenBijlage = null; }
+    }
+    const b = renderHtml(rapport, { metTelling: true, gemeten: gemetenBijlage, bijlage: true });
+    bijlagePad = join(map, `${bestand}-bijlage.html`);
+    bijlageBladen = b.bladen;
+    writeFileSync(bijlagePad, b.html);
+  }
   writeFileSync(join(map, `${bestand}.json`), JSON.stringify(rapport, null, 2));
 
   /* De taalpoort toetst nu OOK de tekst die alleen in de renderer bestaat:
@@ -214,6 +234,18 @@ async function een(aanvraag, bestandRuw, map, opties) {
     r.pdfmeting = meting;
     r.pdfbevindingen = bevindingen;
     r.bladen = bladen;
+
+    if (bijlagePad) {
+      const bPdf = join(map, `${bestand}-bijlage.pdf`);
+      const b = await naarPdf(resolve(bijlagePad), resolve(bPdf), { verwachteBladen: bijlageBladen });
+      r.bijlagePdf = bPdf;
+      r.bijlagemeting = b.meting;
+      /* De bijlage doorloopt DEZELFDE PDF-keuring als het kernrapport. Een
+         bijlage die overloopt is net zo kapot; hij wordt alleen minder vaak
+         gelezen, en dat is precies waarom een poort hem moet bewaken. */
+      r.pdfbevindingen = [...r.pdfbevindingen, ...b.bevindingen.map((x) => `bijlage: ${x}`)];
+      r.bijlageBladen = bijlageBladen;
+    }
   }
   return r;
 }
@@ -293,6 +325,9 @@ async function hoofd() {
     if (u.pdfmeting) {
       const m = u.pdfmeting;
       console.log(`  pdf         ${m.paginas} pagina's · ${m.mediabox ? `${m.mediabox.breedte.toFixed(1)}×${m.mediabox.hoogte.toFixed(1)} pt` : 'geen mediabox'} · fonts ${m.fontTypes.join(', ') || 'geen'}`);
+      if (u.bijlagemeting) {
+        console.log(`  bijlage     ${u.bijlagemeting.paginas} pagina's · ${(u.bijlagemeting.bytes / 1024).toFixed(0)} kB`);
+      }
       console.log(`  pdfkeuring  ${u.pdfbevindingen.length === 0 ? 'PASS' : 'FAIL'}`);
       for (const b of u.pdfbevindingen) console.log(`              · ${b}`);
     }

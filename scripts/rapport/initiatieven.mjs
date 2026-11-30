@@ -416,7 +416,13 @@ export function treffers(tekst, woorden, { verbogen = false } = {}) {
          ingebruikname; hij bewijst het tegendeel. Een poort die de ontkenning
          niet ziet, leest hier OPERATIONEEL uit een zin die zegt dat het niet
          zo is — en dat is precies de ernstigste fout die dit bestand moet
-         voorkomen. */
+         voorkomen.
+
+         GEMETEN BIJWERKING, en hij valt de goede kant op. Een titel van een
+         bekendmaking draagt vaak géén punt, en dan is "de zin" volgens
+         `zinRond()` de hele tekst. Eén ontkenning ergens in die titel
+         onderdrukt dus álle treffers erin. Het gevolg is ONBEKEND in plaats
+         van een status — minder informatie, nooit een onwaarheid. */
       if (ONTKENNING.test(zin)) continue;
       /* `woord` is de vorm UIT DE LIJST en `gevonden` de vorm UIT DE TEKST.
          Dat onderscheid telt: poort I2 toetst een beweerd bewijswoord exact

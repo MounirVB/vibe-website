@@ -15,8 +15,14 @@
     "artikel-URL als via een tweede ophaler. De geconsolideerde teksten komen daarom van de",
     "officiele bronhouder zelf: de FRBR-repository van KOOP op",
     "repository.officiele-overheidspublicaties.nl, gevonden via de BWB-zoekdienst",
-    "zoekservice.overheid.nl/sru. Dat is dezelfde toestand die wetten.overheid.nl toont, maar",
-    "zonder de tussenlaag. Per verplichting staat de toestandsdatum erbij.",
+    "zoekservice.overheid.nl/sru. Die zoekdienst koppelt in elk record de toestand-URI van",
+    "wetten.overheid.nl aan precies dit XML-bestand (de velden overheidbwb:toestand en",
+    "overheidbwb:locatie_toestand); dat is de hele reden dat wij deze weg mogen nemen. Per",
+    "verplichting staat de toestandsdatum erbij, met de geldigheidsperiode die de zoekdienst",
+    "noemt. Elke toestand die als GRONDSLAG dient, loopt door tot 9999-12-31 en is dus de",
+    "geldende; de toestanden die alleen onder `aanvullende_bronnen` staan, zijn met opzet",
+    "historisch — zij dienen om een ingangsdatum vast te stellen, niet om te zeggen wat er nu",
+    "geldt.",
     "",
     "DE LEESBARE URL IS NIET GEMETEN. Bij elke grondslag staat `leesbare_url`: de deeplink naar",
     "wetten.overheid.nl die een lezer kan openen. Die URL is deze sessie NIET met succes",
@@ -739,7 +745,7 @@
       ],
       "niet_vastgesteld": [
         "Of er nieuwbouw aan de orde is. Dat volgt niet uit een register.",
-        "Het aantal parkeervakken.",
+        "Het aantal parkeervakken in het gebouw en op hetzelfde bouwwerkperceel. Er is in fase 1 geen bron voor parkeercapaciteit.",
         "Of het gebouw bestemd is om te worden verwarmd of gekoeld voor personen (vierde lid).",
         "De dimensioneringseis van het vijfde lid: voorbekabeling en leidingdoorvoeren moeten gelijktijdig en efficient gebruik van de laadpunten mogelijk maken. Welk vermogen dat per geval vraagt, staat niet in het artikel.",
         "De eerdere redactie van artikel 4.160b, gemeten in de toestand van 1 januari 2025, ging alleen over een woongebouw. Wanneer het utiliteitsregime van het eerste en tweede lid precies is ontstaan, is niet verder teruggezocht dan de wijzigingsvoetnoot."
@@ -796,7 +802,7 @@
       },
       "niet_vastgesteld": [
         "Of er een ingrijpende renovatie aan de orde is, en of die de parkeergelegenheid of de elektrische infrastructuur raakt.",
-        "Het aantal parkeervakken.",
+        "Het aantal parkeervakken in het gebouw en op hetzelfde bouwwerkperceel. Er is in fase 1 geen bron voor parkeercapaciteit.",
         "De kosten van de renovatie en van de aanleg, waarmee de 10%-grens van het tweede lid wordt getoetst.",
         "Wat een 'ingrijpende renovatie' in dit artikel precies omvat; de begripsbepaling is niet opgehaald."
       ],
@@ -941,7 +947,7 @@
       ],
       "niet_vastgesteld": [
         "DE NEDERLANDSE REGELING BESTAAT NOG NIET. Een richtlijn bindt de lidstaat; de verplichting voor een onderneming ontstaat pas met de Nederlandse omzetting. RVO verwacht die na het eerste kwartaal van 2027 en noemt daarbij artikel 18 van de Wet uitvoering EU-handelingen energie-efficientie en de artikelen 1 tot en met 6 van het Besluit energie-efficiency. In de gemeten toestand van die wet (1 januari 2026) verwijst artikel 18 nog naar richtlijn 2012/27/EU.",
-          "De ingangsdatum hieronder is de datum uit de RICHTLIJN, niet uit een Nederlandse regeling. Welke datum de Nederlandse regeling gaat noemen, is niet vastgesteld.",
+        "De ingangsdatum hieronder is de datum uit de RICHTLIJN, niet uit een Nederlandse regeling. Welke datum de Nederlandse regeling gaat noemen, is niet vastgesteld.",
         "Hoe het energiegebruik van een onderneming over drie jaar wordt bepaald, en welke energiedragers hoe worden omgerekend naar TJ.",
         "Welke eisen de Nederlandse regeling aan een energiebeheersysteem gaat stellen, en welk orgaan het beoordeelt."
       ],

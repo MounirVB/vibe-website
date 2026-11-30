@@ -792,8 +792,15 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
  * bladcontainer is vervangen door één doorlopende kolom met dezelfde
  * binnenbreedte.
  */
-export function meetHtml(rapport) {
-  const secties = [...rapport.modules, ...colofonSecties(rapport)];
+export function meetHtml(rapport, opties = {}) {
+  /* DE BIJLAGE MOET APART GEMETEN WORDEN. Haar secties dragen een eigen
+     sleutel (`<module>-bijlage`), en die komt in de meting van het
+     kernrapport niet voor. Zonder deze parameter viel de bladvuller voor de
+     bijlage terug op de schatting; gemeten gevolg: de opmaak telde 5 bladen
+     en de PDF werd er 7. */
+  const secties = opties.bijlage === true
+    ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
+    : [...kernSecties(rapport), ...colofonSecties(rapport)];
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>meting</title>
 <style>${stijl(fontRegels())}
 /* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
@@ -819,6 +826,48 @@ ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
 }
 
 /* ------------------------------------------------------------------ export */
+/* ==========================================================================
+   KERNRAPPORT EN TECHNISCHE BIJLAGE
+   --------------------------------------------------------------------------
+   §28: de rapportages zijn te lang geworden. De oplossing is niet schrappen
+   maar SCHEIDEN. Het kernrapport is wat een beslisser leest; de technische
+   bijlage is wat een adviseur of een inkoper nodig heeft.
+
+   WAT ER NOOIT NAAR DE BIJLAGE MAG: een bronvermelding, een voorbehoud of
+   een beperking. Die horen bij de bewering en niet bij de verantwoording
+   achteraf. Een kernrapport dat een getal noemt en de beperking naar een
+   apart document verwijst, is precies het soort document waar deze hele
+   motor zich van probeert te onderscheiden.
+
+   Een module levert haar bijlagedeel in het veld `bijlage`. Heeft zij dat
+   niet, dan heeft zij niets apart te bieden en staat alles in de kern. */
+
+/** De secties van het KERNRAPPORT: de modules zonder hun bijlageblokken. */
+export function kernSecties(rapport) {
+  return rapport.modules.map((m) => {
+    if (!m.bijlage) return m;
+    /* `bijlage` is een EIGEN veld en geen deelverzameling van `blokken`:
+       een module die beide vult, heeft al besloten wat waar hoort. */
+    const { bijlage, ...kern } = m;
+    return kern;
+  });
+}
+
+/** De secties van de TECHNISCHE BIJLAGE. Leeg als geen module er een heeft. */
+export function bijlageSecties(rapport) {
+  const uit = [];
+  for (const m of rapport.modules) {
+    if (!m.bijlage?.blokken?.length) continue;
+    uit.push({
+      naam: m.naam, sleutel: `${m.sleutel}-bijlage`,
+      status: m.status, blokken: m.bijlage.blokken, bronnen: m.bronnen || [],
+    });
+  }
+  return uit;
+}
+
+export const heeftBijlage = (rapport) => bijlageSecties(rapport).length > 0;
+
 export function renderHtml(rapport, opties = {}) {
   const fonts = opties.font === false ? '' : fontRegels();
   const d = new Date(rapport.generatiedatum + 'T12:00:00Z');
@@ -837,7 +886,12 @@ export function renderHtml(rapport, opties = {}) {
   /* De verantwoording loopt door dezelfde bladverdeling als de modules. Dat is
      niet alleen netter: toen de verantwoording een eigen vast blad had, liep
      hij over naar een negende pagina zonder voetregel. */
-  const secties = [...rapport.modules, ...colofonSecties(rapport)];
+  /* HET KERNRAPPORT laat de bijlageblokken weg; `--bijlage` rendert alleen
+     die blokken, met hun eigen voorblad en dezelfde verantwoording. */
+  const alsBijlage = opties.bijlage === true;
+  const secties = alsBijlage
+    ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
+    : [...kernSecties(rapport), ...colofonSecties(rapport)];
   const voorschot = (rapport.synthetisch ? 26 : 0) + 24; // testmarkering + inleiding
   /* Een rapportage zonder houdbaarheidsdatum wordt over een jaar nog
      voorgehouden als actueel. De registers veranderen; dit document niet. */
@@ -854,15 +908,24 @@ export function renderHtml(rapport, opties = {}) {
        synthetisch. Het is bedoeld voor beoordeling van de rapportagevorm en is geen advies aan een eigenaar.</div>`
     : '';
 
+  /* De bijlage draagt dezelfde omslag met een ANDERE vlag en ondertitel, en
+     hetzelfde rapportnummer. Dat laatste is belangrijk: zo is achteraf vast
+     te stellen dat kern en bijlage bij elkaar horen en uit dezelfde
+     momentopname komen. */
+  const vlagTekst = alsBijlage ? 'Technische bijlage' : rapport.typelabel;
+  const onderTekst = alsBijlage
+    ? `Technische bijlage bij ${rapport.titel} · ${rapport.ondertitel}`
+    : rapport.ondertitel;
+
   const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8">
-<title>${esc(rapport.titel)} — ${esc(rapport.typelabel)}</title>
+<title>${esc(rapport.titel)} — ${esc(vlagTekst)}</title>
 <style>${stijl(fonts)}</style></head><body>
 
 <div class="blad blad--donker">
   <div class="merk">Vibe <span>Energy</span></div>
-  <span class="vlag">${esc(rapport.typelabel)}</span>
+  <span class="vlag">${esc(vlagTekst)}</span>
   <h1>${esc(rapport.titel)}</h1>
-  <p class="onder">${esc(rapport.ondertitel)}</p>
+  <p class="onder">${esc(onderTekst)}</p>
   <dl class="kenmerk-raster">
     <div><dt>Opgemaakt</dt><dd>${esc(datum)}</dd></div>
     <div><dt>Geldig tot</dt><dd>${esc(geldigTot)}</dd></div>

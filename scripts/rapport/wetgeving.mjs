@@ -104,9 +104,13 @@ export const CRITERIUMUITKOMST = {
    voorbehoud schrijft met 'u voldoet' erin, krijgt de poort rood. */
 export const VERBODEN_BEWERINGEN = [
   {
+    /* Beide woordvolgordes, en met ruimte voor een tussengeschoven voornaamwoord:
+       'voldoet aan de wet', 'voldoet u aan de wet', 'aan de wettelijke eis wordt
+       voldaan'. De eerste versie van dit patroon ving alleen de kortste vorm, en
+       de toets eronder liep daar meteen door. */
     code: 'W1',
-    patroon: /voldoet\s+aan\s+de\s+wet/i,
-    waarom: 'Of iets aan de wet voldoet, stelt het bevoegd gezag vast, niet een rapportage.',
+    patroon: /(voldo\w*[^.]{0,25}\bde\s+wet(?!tekst)|aan\s+de\s+wet(?!tekst)\w*[^.]{0,25}voldo\w*)/i,
+    waarom: 'Zo\'n uitspraak doet het bevoegd gezag, niet een leverancier en niet een rapportage.',
   },
   {
     code: 'W2',
