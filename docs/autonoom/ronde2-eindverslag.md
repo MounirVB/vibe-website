@@ -32,6 +32,14 @@ en wat er open blijft.
 Dit zijn de fouten die deze ronde zichtbaar heeft gemaakt. Zij staan vooraan
 omdat zij meer zeggen over de staat van het systeem dan de nieuwe regels code.
 
+**Vijf van de zeven hebben dezelfde vorm: een naad tussen twee lagen die elk
+hun eigen toetsen groen hadden.** De rol werd berekend maar niet gerenderd. De
+intentie werd doorgegeven maar niet gelezen. De initiatievenlaag gaf een object
+terug waar de module een lijst las. De conversielink vulde een ander veld dan
+de motor leest. De bronnen stonden in een eigen constante in plaats van in het
+register. Geen van deze vijf is een fout BINNEN een laag; alle vijf zitten
+ertussen, en daar keek niemand.
+
 ### De rol deed niets voor een huurder
 
 `bepaalToerekening()` rekende netjes uit dat een ondernemer het pand huurt en
@@ -52,6 +60,20 @@ De datalaag gaf `waarde` terug als object `{aantal_publicaties, treffers}`, de
 module las het als lijst. Op élke rapportage stond `initiatieven=LEEG` — ook op
 Twenterand, waar het register twee energy hubs draagt. Datalaag 110 groene
 toetsen, module ook; alleen de naad ertussen was door niemand gemeten.
+
+### Nul van de 423 conversielinks droeg een bruikbare zoekintentie
+
+Toen de intentielaag er eenmaal was, bleek de link ernaartoe het verkeerde veld
+te vullen. De conversiecomponent zet in `intentie=` de zoekintentie van de
+PAGINA als vrije tekst — "energieadvies en energiescan voor bedrijven" — en de
+rapportagemotor kent alleen de tien sleutels uit `INTENTIES`. Die staan in
+`rapportagetype=`.
+
+Gemeten over de werkelijke uitvoer van de component: **423 links, nul met een
+bruikbare `intentie=`, 65 met een bruikbaar `rapportagetype=`.** De zojuist
+gebouwde laag zou voor een echte bezoeker dus niets hebben gedaan — en een
+toets in de conversiesuite hield de verkeerde kant vast, waardoor het gat werd
+afgedekt in plaats van gevonden.
 
 ### Elf bron-URL's liepen van het blad af
 
