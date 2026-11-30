@@ -653,7 +653,11 @@ export const BRONREGISTER = {
     kosten: '€ 0',
     secretnaam: null,
     actualisatie: { dagen: null, grond: GROND.GEEN_KLOK },
-    modules: {},
+    /* De wetgevingsmodule LEEST de tekst niet live; zij leunt op
+       data/wetgeving/verplichtingen.json, dat met de hand uit KOOP is
+       gevuld. Daarom levert deze bron wél uit een bestand. */
+    levert_uit_bestand: true,
+    modules: { wetgeving: GEVOLG.MODULE_LEEG },
     gevolg: GEVOLG.GEEN,
     cascade: [],
     bij_activering: 'niets machinaal. VERWIJZEN mag wel, en dat doet de gebouwkenmerkenmodule al voor Bbl art. 3.87',

@@ -18,7 +18,7 @@
    DAT IS GEEN WEGLATEN. Elke oplossing komt voor, elke reden staat er, en de
    bijlage draagt de volledige onderbouwing. Wat verdwijnt is de herhaling.
    ========================================================================== */
-import { MODULESTATUS } from './modules.mjs';
+import { MODULESTATUS } from './contracten.mjs';
 import { kansenmatrix } from './kansen/matrix.mjs';
 import { gegevenTekst } from './kansen/regels.mjs';
 import {

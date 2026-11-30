@@ -50,7 +50,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATUS, HERKOMST } from './bronnen.mjs';
-import { MODULESTATUS } from './modules.mjs';
+import { MODULESTATUS } from './contracten.mjs';
 import { OPLOSSINGEN } from './contracten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));

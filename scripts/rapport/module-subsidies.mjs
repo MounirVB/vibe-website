@@ -26,7 +26,7 @@
    expliciet uit. Een gemeenteambtenaar een blad voorhouden met bedragen
    waarop zijn organisatie geen recht heeft, is geen service maar ruis.
    ========================================================================== */
-import { MODULESTATUS } from './modules.mjs';
+import { MODULESTATUS } from './contracten.mjs';
 import { laadPrijzen } from './financieel.mjs';
 import { PRIJSSTATUS } from './contracten.mjs';
 

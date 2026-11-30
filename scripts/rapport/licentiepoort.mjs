@@ -44,6 +44,10 @@ export const BRONSLEUTEL = [
   [/\bcbs\b/i, 'cbs'],
   [/netbeheerder/i, 'netbeheerder_register'],
   [/projectregister/i, 'projecten_eigen'],
+  /* De wetgevingsmodule noemt de regeling bij naam met het achtervoegsel
+     '(wetgeving, …)'. Dat achtervoegsel is de sleutel: zonder vaste vorm zou
+     elke nieuwe regeling een eigen patroon vragen. */
+  [/\(wetgeving,/i, 'wetten_overheid'],
   [/\brvo\b|sprila/i, 'rvo_subsidies'],
   [/ep-online/i, 'ep_online'],
   [/capaciteitskaart/i, 'capaciteitskaart'],
@@ -59,7 +63,13 @@ export const BRONSLEUTEL = [
      omdat de klant ons het adres gaf: dat is een registergegeven en draagt de
      licentie van dat register. */
   [/door u opgegeven|door de aanvrager|uw objectlijst|objectlijst van/i, '_gebruiker'],
-  [/aanname van vibe|berekend uit de stappen|eigen berekening/i, '_eigen'],
+  /* EIGEN REDENERING. Een aanname, een berekening of een BEOORDELING van
+     Vibe Energy zelf. Daar rust geen recht van een derde op, en de bron is
+     navolgbaar omdat de redenering in het document staat.
+     `eigen beoordeling` is er bijgekomen toen de kansenmatrix uitsluitingen
+     ging tonen: "dit hoeft u niet" is geen meting en geen berekening maar
+     ons oordeel, en dat hoort als zodanig benoemd te worden. */
+  [/aanname van vibe|berekend uit de stappen|eigen berekening|eigen beoordeling van vibe/i, '_eigen'],
 ];
 
 export function sleutelVoor(bronnaam) {

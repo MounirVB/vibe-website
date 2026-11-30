@@ -30,8 +30,19 @@ import { portefeuilleModule } from './module-portefeuille.mjs';
 import { samenvattingModule } from './module-samenvatting.mjs';
 import { tijdlijn, hoogteUitSvg } from './design/grafiek.mjs';
 import { subsidiesModule } from './module-subsidies.mjs';
+import { wetgevingModule } from './module-wetgeving.mjs';
+import { initiatievenModule } from './module-initiatieven.mjs';
+import { infrastructuurModule } from './module-infrastructuur.mjs';
 
-export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
+/* MODULESTATUS woont in `contracten.mjs`. Hier staat hij alleen nog als
+   her-export, zodat bestaande invoer blijft werken — maar een NIEUWE module
+   of datalaag hoort hem uit het contract te halen en niet hier, want dit
+   bestand importeert elke module en sluit daarmee de cirkel. */
+/* Een IMPORT naast de her-export: `export { X } from '…'` bindt de naam niet
+   lokaal, en dit bestand gebruikt hem zelf in elke module. */
+import { MODULESTATUS } from './contracten.mjs';
+
+export { MODULESTATUS };
 
 /** Eén regel in een rapport. Draagt altijd zijn eigen herkomst mee (A1.3). */
 function regel(label, waarde, bron) {
@@ -927,24 +938,59 @@ export function vervolgstappen(f, ctx) {
 }
 
 /** De moduleregistratie. De sleutel is wat `uit: [...]` uitschakelt. */
+/* ============================================================================
+   DE MODULEREGISTRATIE
+   ----------------------------------------------------------------------------
+   De sleutel is wat `uit: [...]` uitschakelt.
+
+   `kern` BEPAALT WAAR EEN MODULE TERECHTKOMT.
+   true  → het KERNRAPPORT, wat een beslisser leest
+   false → de TECHNISCHE BIJLAGE, wat een adviseur of inkoper nodig heeft
+
+   §28 vraagt een kernrapport van 6 tot 9 bladen voor een bedrijfspand. Met
+   alle twaalf modules erin werd het er negentien. Dat is niet op te lossen
+   door te schrappen — elke module zegt iets waars — maar wel door te
+   SCHEIDEN.
+
+   DE AFWEGING PER MODULE, zodat iemand hem kan betwisten:
+
+     samenvatting    KERN. Dit IS het rapport voor wie één blad leest.
+     locatieprofiel  bijlage. Het adres staat op de omslag; BAG-identificaties
+                     zijn leidingwerk en geen inhoud.
+     gebouwkenmerken bijlage. De drie cijfers die ertoe doen staan al in de
+                     samenvatting, met hun herkomst.
+     dak             KERN. Het enige gemeten potentieel dat wij hebben.
+     kansen          KERN. De reden dat dit document bestaat.
+     subsidies       bijlage. Vier bladen bedragen en voorbehouden; de
+                     samenvatting noemt de regeling, de bijlage de tabel.
+     infrastructuur  KERN. Wat de netbeheerder hier aanbiedt, staat nergens
+                     anders en is precies waar een ondernemer op vastloopt.
+     wetgeving       bijlage. Vandaag komt geen enkele verplichting op
+                     VASTGESTELD; dat hoort in de onderbouwing en niet voorin.
+     initiatieven    KERN. Kort, en het verandert wat er mogelijk is.
+     netbeheerder    bijlage. De naam staat op de omslag en in de
+                     samenvatting; de verdeling is onderbouwing.
+     praktijkcases   KERN. Kort, en het is het enige bewijs dat wij dit
+                     werkelijk doen.
+     vervolgstappen  KERN. Zonder vervolgstap is het geen acquisitiedocument.
+
+   DE VERANTWOORDING BLIJFT IN BEIDE. §28: "Verwijder geen noodzakelijke
+   bronvermeldingen of beperkingen uit het kernrapport." Elke bewering in de
+   kern draagt daar zijn bron; de bijlage herhaalt ze voor wie alleen die
+   leest.
+   ========================================================================== */
 export const MODULES = [
-  /* DE SAMENVATTING STAAT VOOROP. Niet omdat zij het belangrijkst is maar
-     omdat zij als eerste gelezen wordt; zij is geen minimummodule, want een
-     rapportage zonder kerncijfers is nog steeds een rapportage. */
-  { sleutel: 'samenvatting', fn: samenvattingModule, minimumset: false },
-  { sleutel: 'locatieprofiel', fn: locatieprofiel, minimumset: true },
-  /* `nietBijEntiteit` en niet `nietBij`: er zijn dertien vastgoedtypen maar
-     vier entiteiten, en wat een module nodig heeft is een entiteit. Een
-     gebouwkenmerkenblad vraagt een BAG-pand; `gebied` en `portefeuille`
-     hebben dat niet, welk van de dertien labels er ook op staat. */
-  { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
-  { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
-  /* `alleenBijEntiteit`: de portefeuillemodule heeft geen betekenis bij één
-     pand, en het pandblad geen betekenis bij een lijst van vierhonderd. */
-  { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, alleenBijEntiteit: ['portefeuille'] },
-  { sleutel: 'kansen', fn: kansenModule, minimumset: false },
-  { sleutel: 'subsidies', fn: subsidiesModule, minimumset: false },
-  { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true },
-  { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false },
-  { sleutel: 'vervolgstappen', fn: vervolgstappen, minimumset: false },
+  { sleutel: 'samenvatting', fn: samenvattingModule, minimumset: false, kern: true },
+  { sleutel: 'locatieprofiel', fn: locatieprofiel, minimumset: true, kern: false },
+  { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, kern: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
+  { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, kern: true, nietBijEntiteit: ['gebied', 'portefeuille'] },
+  { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, kern: true, alleenBijEntiteit: ['portefeuille'] },
+  { sleutel: 'kansen', fn: kansenModule, minimumset: false, kern: true },
+  { sleutel: 'subsidies', fn: subsidiesModule, minimumset: false, kern: false },
+  { sleutel: 'infrastructuur', fn: infrastructuurModule, minimumset: false, kern: true },
+  { sleutel: 'wetgeving', fn: wetgevingModule, minimumset: false, kern: false },
+  { sleutel: 'initiatieven', fn: initiatievenModule, minimumset: false, kern: true },
+  { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true, kern: false },
+  { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false, kern: true },
+  { sleutel: 'vervolgstappen', fn: vervolgstappen, minimumset: false, kern: true },
 ];

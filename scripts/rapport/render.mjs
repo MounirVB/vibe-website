@@ -435,7 +435,25 @@ function moduleHtml(m, blokken = null, vervolg = false) {
    of het aantal bladen gelijk is aan het aantal pagina's, en slaat alarm als
    deze schatting ernaast zit. */
 const BLADHOOGTE_MM = 296 - 17 - 22;  // paginahoogte minus de padding boven en onder
-const BUDGET_MM = BLADHOOGTE_MM - 12; // speling, want tekst breekt nooit precies
+/* DE SPELING. Een blad is 257 mm hoog; de vuller vult er hoogstens 239 van.
+   Die 18 mm zijn geen slordigheid maar het verschil tussen MEETMOMENT en
+   RENDERMOMENT, en dat verschil is onvermijdelijk:
+
+   - een tabel die in stukken gaat, krijgt per stuk andere kolombreedtes, en
+     dus andere rijhoogtes dan de meting aan de hele tabel gaf;
+   - `break-inside: avoid` op een tabel betekent dat de browser hem niet
+     breekt: een stuk dat 2 mm te hoog is, schuift in zijn GEHEEL door;
+   - twee modulekoppen op één blad tellen samen meer marge dan één.
+
+   Gemeten: met 12 mm speling liep de technische bijlage van vier van de
+   veertien voorbeelden één pagina over, telkens op een blad waar een
+   modulekop en een tabelkop samenvielen. Met 18 mm niet meer.
+
+   De kosten zijn zichtbaar en aanvaardbaar: ongeveer één blad per twintig.
+   Een blad dat overloopt, kost een pagina ZONDER voetregel en een
+   bladnummering die niet meer klopt — dat is een zichtbaar defect, en 6 mm
+   witruimte is dat niet. */
+const BUDGET_MM = BLADHOOGTE_MM - 18;
 
 /* De hoogte van een tabel, uit elkaar getrokken in een VAST deel (kop, koprij,
    voet) en een deel PER RIJ. Dat is niet netter maar noodzakelijk: een tabel
@@ -519,6 +537,32 @@ export const splitsbaar = (blok) => {
 };
 
 /**
+ * Voegt de resterende delen van een gesplitst lijstblok weer samen tot één
+ * blok, zodat de vuller het opnieuw kan beoordelen tegen de volle bladhoogte.
+ *
+ * Zonder dit erfde elk vervolgdeel de maat van het gat waarop het eerste deel
+ * werd afgesneden.
+ */
+function voegDelenSamen(delen, origineel) {
+  if (!delen.length) return null;
+  if (delen.length === 1) return delen[0];
+  const veld = LIJSTBLOKKEN[origineel.soort];
+  const items = delen.flatMap((d) => d.blok[veld] || []);
+  const hoogte = delen.reduce((n, d) => n + d.hoogte, 0);
+  const laatste = delen[delen.length - 1].blok;
+  return {
+    blok: {
+      ...origineel,
+      kop: delen[0].blok.kop,
+      [veld]: items,
+      /* De voet hoort bij het LAATSTE deel; die staat daar al. */
+      voet: laatste.voet,
+    },
+    hoogte,
+  };
+}
+
+/**
  * Breekt een blok dat hoger is dan één blad op in opeenvolgende blokken.
  *
  * Blokken waren tot hier ONDEELBAAR. Voor een voorbehoud is dat redelijk —
@@ -543,6 +587,24 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
   if (!veld) return [{ blok, hoogte: gemetenH }];
   const items = blok[veld] || [];
   if (items.length < 2) return [{ blok, hoogte: gemetenH }];
+
+  /* EEN GESPLITSTE TABEL IS NIET DEZELFDE TABEL.
+     De rijhoogtes zijn gemeten aan de VOLLEDIGE tabel. Knip je hem in
+     stukken, dan krijgt elk stuk zijn eigen kolombreedtes — een tabel waarin
+     de langste cel wegvalt, wordt smaller in die kolom en hoger in een
+     andere. De gemeten rijhoogte klopt dan niet meer voor het deel.
+
+     Gemeten gevolg: de bijlage telde 19 bladen en de PDF werd er 20, met een
+     pagina waarop alleen een tabelkop stond. Het verschil was telkens klein;
+     daarom geen herontwerp maar een marge. Vijf procent is ruim genoeg voor
+     de kolomverschuiving die wij hebben gezien, en kost hooguit één rij per
+     blad.
+
+     `break-inside: avoid` op de tabel maakt dit noodzakelijk: de browser
+     breekt een tabel niet zelf, dus een deel dat niet past, schuift in zijn
+     geheel door en laat het blad half leeg achter. */
+  const MARGE = blok.soort === 'tabel' ? 0.95 : 1;
+  const ruimte = ruimteMm * MARGE;
 
   /* De voetnoot komt alleen onder het LAATSTE deel. Haar hoogte wordt dus
      niet op elk deel gereserveerd maar één keer, aan het eind. */
@@ -570,7 +632,7 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
   /* Past er na de vaste delen geen enkel item meer, dan is splitsen zinloos:
      dan is niet het blok te lang maar het blad te klein, en dat is een
      ontwerpfout die een splitser niet moet verbergen. */
-  if (vast + (itemH[0] || 0) > ruimteMm) return [{ blok, hoogte: gemetenH }];
+  if (vast + (itemH[0] || 0) > ruimte) return [{ blok, hoogte: gemetenH }];
 
   const delen = [];
   let groep = [];
@@ -580,7 +642,7 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
        dan breekt de lijst dáár, zodat de voetnoot onder haar eigen deel
        staat in plaats van over de bladrand te hangen. */
     const nodig = itemH[i] + (i === items.length - 1 ? voet : 0);
-    if (groep.length && hoogte + nodig > ruimteMm) {
+    if (groep.length && hoogte + nodig > ruimte) {
       delen.push({ items: groep, hoogte });
       groep = []; hoogte = vast;
     }
@@ -632,7 +694,30 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
   };
   /* De gemeten hoogte van één blok. De kop van de module zit in de
      modulehoogte en niet in een blok, dus die wordt er apart bij geteld. */
+  /* DE MODULEKOP, GEMETEN IN PLAATS VAN GESCHAT.
+     Hier stond een vaste 12 mm. De werkelijke kop is een h2 met een blauwe
+     onderlijn, marge boven en onder, en die is groter — hoeveel groter hangt
+     af van de lengte van de modulenaam. Gemeten gevolg: de bladvuller zette
+     een modulekop plus een tabelkop onderaan een blad waar de eerste rij
+     niet meer bij kon, en de browser duwde de rijen naar de volgende pagina.
+     Het blad kreeg geen voetregel.
+
+     De meting levert hem gratis: de hoogte van de hele module min de som van
+     haar blokken IS de kop. Zonder meting valt hij terug op 12 mm, en dan is
+     de oude situatie hersteld — dat is beter dan een verzonnen getal. */
   const KOPHOOGTE = 12;
+  const kopHoogte = (m) => {
+    const totaal = gemeten?.[m.sleutel];
+    if (typeof totaal !== 'number') return KOPHOOGTE;
+    const som = (m.blokken || []).reduce((n, _, i) => {
+      const g = gemeten?.[`${m.sleutel}#${i}`];
+      return n + (typeof g === 'number' ? g : 0);
+    }, 0);
+    const kop = totaal - som;
+    /* Een negatieve of absurde uitkomst betekent dat de meting niet bij deze
+       moduleopbouw hoort; dan is de constante veiliger. */
+    return kop > 0 && kop < 60 ? kop : KOPHOOGTE;
+  };
   /* `getBoundingClientRect().height` telt de MARGES tussen de blokken niet
      mee. Gemeten op de dakmodule: vijf blokken van samen 287,8 mm tegen een
      modulehoogte van 321,1 mm — ruim 4 mm marge per blok. In plaats van die
@@ -707,7 +792,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     const loontBreken = huidig.length > 0
       && blokkenVanM.length >= 2
       && gat >= GAT_DREMPEL_MM
-      && KOPHOOGTE + eersteBlok <= gat;
+      && kopHoogte(m) + eersteBlok <= gat;
 
     if (h <= BUDGET_MM && !loontBreken) {
       nieuwBlad();
@@ -726,7 +811,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     /* Eerst de blokken die zelf niet op een blad passen opbreken. Zonder deze
        stap loopt de lus hieronder dood: hij kan een blad sluiten, maar een
        blok dat ook op een LEEG blad niet past heeft daar niets aan. */
-    const ruimte = BUDGET_MM - KOPHOOGTE;
+    const ruimte = BUDGET_MM - kopHoogte(m);
     const stukken = [];
     for (let i = 0; i < (m.blokken || []).length; i += 1) {
       const blok = m.blokken[i];
@@ -740,7 +825,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     }
 
     let deel = [];
-    let deelH = KOPHOOGTE;
+    let deelH = kopHoogte(m);
     let eerste = true;
     /* Een WERKLIJST en geen vaste lus: een blok dat niet meer past kan
        onderweg alsnog in tweeën gaan, en de rest komt dan terug op de lijst. */
@@ -759,7 +844,19 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
           /* Alleen doorgaan als het breken werkelijk iets oplevert; levert
              `splitsBlok` één deel terug, dan paste er geen enkel item in. */
           if (delen.length > 1) {
-            stukken.splice(i, 1, ...delen);
+            /* ALLEEN HET EERSTE DEEL IS VOOR DIT GAT. GEMETEN FOUT: hier
+               werden ALLE delen tegen `ruimteNu` berekend en teruggezet. Elk
+               volgend deel kreeg daarmee de maat van het kleine gat, ook als
+               het op een leeg blad terechtkwam. Gevolg in de rapportage: de
+               tabel met landelijke kaders viel uiteen in vier tabellen van
+               één rij, elk met een eigen koprij en '(vervolg)', en drie
+               bladen die voor tweederde leeg bleven.
+
+               De REST gaat terug als één blok. Hij wordt in een volgende
+               ronde opnieuw beoordeeld, dan tegen de volle bladhoogte. */
+            const [eerste, ...rest] = delen;
+            const restBlok = voegDelenSamen(rest, stukken[i].blok);
+            stukken.splice(i, 1, eerste, restBlok);
             i -= 1;
             continue;
           }
@@ -770,7 +867,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
           deel = [];
         }
         if (huidig.length) nieuwBlad();
-        deelH = KOPHOOGTE;
+        deelH = kopHoogte(m);
       }
       deel.push(stukken[i].blok);
       deelH += bh;
@@ -842,21 +939,49 @@ ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
    Een module levert haar bijlagedeel in het veld `bijlage`. Heeft zij dat
    niet, dan heeft zij niets apart te bieden en staat alles in de kern. */
 
-/** De secties van het KERNRAPPORT: de modules zonder hun bijlageblokken. */
+/**
+ * De secties van het KERNRAPPORT.
+ *
+ * Twee filters tegelijk: alleen modules met `kern !== false`, en van die
+ * modules alleen hun hoofdblokken — niet hun bijlagedeel.
+ */
 export function kernSecties(rapport) {
-  return rapport.modules.map((m) => {
-    if (!m.bijlage) return m;
-    /* `bijlage` is een EIGEN veld en geen deelverzameling van `blokken`:
-       een module die beide vult, heeft al besloten wat waar hoort. */
-    const { bijlage, ...kern } = m;
-    return kern;
-  });
+  return rapport.modules
+    .filter((m) => m.kern !== false)
+    /* EEN LEGE MODULE KRIJGT GEEN BLAD IN DE KERN. Gemeten: de
+       initiatievenmodule vond in Arnhem niets en kreeg daarvoor een volle
+       pagina met "geen gegevens". Dat is verspilling in een document dat
+       juist korter moest. De reden verdwijnt niet — zij staat in de
+       verantwoording onder 'wat wij niet hebben kunnen vaststellen' en in de
+       technische bijlage. */
+    .filter((m) => m.status !== MODULESTATUS.LEEG)
+    .map((m) => {
+      if (!m.bijlage) return m;
+      /* `bijlage` is een EIGEN veld en geen deelverzameling van `blokken`:
+         een module die beide vult, heeft al besloten wat waar hoort. */
+      const { bijlage, ...kern } = m;
+      return kern;
+    });
 }
 
-/** De secties van de TECHNISCHE BIJLAGE. Leeg als geen module er een heeft. */
+/**
+ * De secties van de TECHNISCHE BIJLAGE.
+ *
+ * Twee bronnen: modules die NIET in de kern staan gaan er in hun geheel in,
+ * en modules die wél in de kern staan dragen er hun bijlagedeel aan bij.
+ */
 export function bijlageSecties(rapport) {
   const uit = [];
   for (const m of rapport.modules) {
+    if (m.status === MODULESTATUS.GEWEIGERD) continue;
+    if (m.kern === false) {
+      /* Een module die niet in de kern staat, gaat er HEEL in — inclusief
+         haar eigen bijlagedeel, achter haar hoofdblokken. */
+      const blokken = [...(m.blokken || []), ...(m.bijlage?.blokken || [])];
+      if (!blokken.length && m.status !== MODULESTATUS.LEEG) continue;
+      uit.push({ naam: m.naam, sleutel: `${m.sleutel}-bijlage`, status: m.status, blokken, bronnen: m.bronnen || [], waarom: m.waarom });
+      continue;
+    }
     if (!m.bijlage?.blokken?.length) continue;
     uit.push({
       naam: m.naam, sleutel: `${m.sleutel}-bijlage`,

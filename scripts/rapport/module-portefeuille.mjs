@@ -24,7 +24,7 @@
       bestand van de klant. Dat staat er ook, in de kop van de tabel én in de
       verantwoording.
    ========================================================================== */
-import { MODULESTATUS } from './modules.mjs';
+import { MODULESTATUS } from './contracten.mjs';
 import { PORTEFEUILLESTATUS, DEKKINGSDREMPEL } from './portefeuille.mjs';
 
 const NAAM = 'Uw portefeuille';

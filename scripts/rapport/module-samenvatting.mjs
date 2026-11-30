@@ -26,7 +26,7 @@
       streepje lezen als 'wij weten niets', terwijl twee gevulde vakken
       zeggen wat wij wél weten.
    ========================================================================== */
-import { MODULESTATUS } from './modules.mjs';
+import { MODULESTATUS } from './contracten.mjs';
 import { STATUS } from './bronnen.mjs';
 import { gestapeldeStaaf, hoogteUitSvg } from './design/grafiek.mjs';
 
@@ -228,7 +228,43 @@ export function samenvattingModule(feiten, ctx = {}) {
     };
   }
 
+  /* HET OBJECT ZELF, MET ZIJN BRON. §29 vraagt dat de eerste inhoudelijke
+     pagina antwoord geeft op "wat weten wij over deze locatie". Dat begint
+     bij WELKE locatie, en dat gegeven hoort hier met zijn herkomst te staan
+     — niet alleen op de omslag, waar geen bron bij past.
+
+     Dit blok is er bijgekomen toen het locatieprofiel naar de technische
+     bijlage verhuisde: de adresregel uit de BAG verdween daarmee uit het
+     kernrapport, en dat is het enige gegeven dat zegt over welk gebouw dit
+     document gaat. */
+  const v = feiten.verblijfsobject?.status === STATUS.GEMETEN ? feiten.verblijfsobject : null;
+  const objectregels = [];
+  if (v?.waarde?.adresregel) {
+    objectregels.push({
+      label: 'Adres', waarde: v.waarde.adresregel,
+      herkomst: 'VASTGESTELD_FEIT',
+      bron: 'Basisregistratie Adressen en Gebouwen (BAG), bag:verblijfsobject',
+      bron_url: v.bron_url || null, opgehaald: v.opgehaald || null,
+    });
+  } else if (feiten._aanvraag?.straat) {
+    objectregels.push({
+      label: 'Adres (door u opgegeven)',
+      waarde: [feiten._aanvraag.straat, feiten._aanvraag.huisnummer, feiten._aanvraag.plaats].filter(Boolean).join(' '),
+      herkomst: 'DOOR_GEBRUIKER_VERSTREKT',
+      bron: 'door u opgegeven; niet in de Basisregistratie teruggevonden',
+    });
+  }
+  if (feiten.gemeente?.naam) {
+    objectregels.push({
+      label: 'Gemeente', waarde: `${feiten.gemeente.naam}, ${feiten.gemeente.provincie}`,
+      herkomst: 'VASTGESTELD_FEIT',
+      bron: feiten.geoBron?.bron || 'PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied',
+      bron_url: feiten.geoBron?.endpoint || null,
+    });
+  }
+
   const blokken = [
+    ...(objectregels.length ? [{ soort: 'kenmerken', kop: 'Waar deze rapportage over gaat', regels: objectregels }] : []),
     { soort: 'kpi', kpis },
     { soort: 'voorbehoud', kop: 'Wat deze rapportage zegt', tekst: kernzin(feiten, ctx) },
     grafiek,

@@ -351,13 +351,16 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
   const modules = [];
   for (const m of MODULES) {
     if (uit.includes(m.sleutel)) {
-      modules.push({ naam: m.sleutel, sleutel: m.sleutel, status: MODULESTATUS.GEWEIGERD, blokken: [], bronnen: [], waarom: 'uitgeschakeld in deze aanvraag' });
+      modules.push({ naam: m.sleutel, sleutel: m.sleutel, status: MODULESTATUS.GEWEIGERD, blokken: [], bronnen: [], waarom: 'uitgeschakeld in deze aanvraag', kern: m.kern !== false });
       continue;
     }
     if ((m.nietBij || []).includes(type)) continue;
     if ((m.nietBijEntiteit || []).includes(ctx.entiteit)) continue;
     if (m.alleenBijEntiteit && !m.alleenBijEntiteit.includes(ctx.entiteit)) continue;
-    modules.push(m.fn(feiten, ctx));
+    /* De KERNVLAG reist mee met de module. De renderer moet hem kunnen lezen
+       zonder de modulelijst te kennen, en het rapportobject gaat straks naar
+       het CRM — daar is dezelfde scheiding bruikbaar. */
+    modules.push({ ...m.fn(feiten, ctx), kern: m.kern !== false });
   }
 
   /* De minimumset. Een uitgeschakelde of lege minimummodule maakt het rapport

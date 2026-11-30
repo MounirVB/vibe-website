@@ -92,6 +92,31 @@ export const RECHTEN = {
     licentie: 'Geen licentieverklaring gemeten. Overgenomen zijn de BEDRAGEN uit een gepubliceerde subsidieregeling, niet de paginatekst.',
     credit: 'Subsidiebedragen: RVO — SPRILA',
   },
+  /* WETTEN EN BESLUITEN. Artikel 11 van de Auteurswet sluit wetten, besluiten
+     en verordeningen die door de openbare macht zijn uitgevaardigd expliciet
+     uit van auteursrecht. Op de TEKST van een regeling rust dus geen
+     gebruiksrecht dat wij moeten vragen.
+
+     Dat is een uitzondering en geen vrijbrief. Wat hier onder valt: de tekst
+     van de regeling en haar artikelnummers. Wat er NIET onder valt: de
+     toelichtingen, de voorlichtingspagina's en de samenvattingen van RVO of
+     een uitgever — dat zijn wel beschermde werken, en die staan hier dus ook
+     niet onder maar onder `rvo_subsidies` of nergens.
+
+     `publiek: true`: een wetsartikel citeren mag ook op een openbare pagina.
+     De CREDIT noemt de regeling, want een lezer moet kunnen nazoeken welke
+     tekst wij hebben gelezen en wanneer.
+
+     DE SLEUTEL IS `wetten_overheid` EN NIET `wetgeving`. Het bronregister
+     kent deze bron al onder die naam, met de gemeten val erbij: wetten.
+     overheid.nl geeft HTTP 200 met een browsercontrole en is niet machinaal
+     leesbaar. De teksten komen daarom via KOOP. Twee posten voor dezelfde
+     bron zou twee plekken opleveren waar een recht kan staan. */
+  wetten_overheid: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'Auteurswet artikel 11: op wetten, besluiten en verordeningen van de openbare macht rust geen auteursrecht. Geldt voor de REGELINGSTEKST, niet voor toelichtingen of voorlichting.',
+    credit: 'Wettekst via KOOP (officielebekendmakingen.nl)',
+  },
   pdok_bag_wfs: {
     intern: true, klantrapport: true, publiek: true,
     licentie: 'CC0 1.0 (ows:AccessConstraints), ows:Fees = none',
