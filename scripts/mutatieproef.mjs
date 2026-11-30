@@ -417,9 +417,16 @@ console.log('groen\n');
 const overlevers = [];
 const gevangen = [];
 
-/* De kopie opruimen bij elke afloop die wij kunnen zien. Lukt dat niet — bij
-   SIGKILL bijvoorbeeld — dan blijft er een map in /tmp staan, en dat is het
-   ergste wat er kan gebeuren. De broncode is onaanraakbaar. */
+/* De kopie opruimen bij elke afloop die wij kunnen zien.
+   GEMETEN BEPERKING: een signaal komt pas aan NADAT de lopende `spawnSync`
+   terug is. Die blokkeert de lus, en een toetsenbundel duurt tot een minuut.
+   Een SIGTERM laat de proef dus niet direct stoppen maar aan het eind van de
+   huidige mutatie; een SIGKILL laat de kopie in /tmp staan.
+
+   Dat is aanvaardbaar en het staat hier zodat niemand zich erover verbaast.
+   De broncode blijft onder alle omstandigheden onaangeraakt, en dat is het
+   enige wat werkelijk moet. Wie de kopie kwijt wil:
+     rm -rf ${TMPDIR}vibe-mutatie-* */
 for (const signaal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(signaal, () => { ruimKopieOp(); process.exit(130); });
 }
