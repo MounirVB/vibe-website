@@ -1,0 +1,379 @@
+/* ============================================================================
+   TOETSEN — DE KANDIDATEN, DE ENTITEITEN EN DE PAGINA
+   ----------------------------------------------------------------------------
+   Drie soorten toetsen:
+     1 · de entiteitlaag leest wat er werkelijk staat en verzint niets;
+     2 · elke kandidaat is bruikbaar voor de bestaande lagen (conversie.mjs en
+         overlap.mjs lezen hem als een paginaobject);
+     3 · de gerenderde pagina kan niet voor een publiceerbare pagina doorgaan.
+   ========================================================================== */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  WORTEL, FAMILIES, FAMILIEBOUWERS, ADVIES, alleEntiteiten, adviesVoor,
+  entiteitregister, netbeheerders, transportvormen, verplichtingen,
+  STATUS_DRAAGT_AANBOD, TRANSPORTVORM_REGISTERRIJ, VERPLICHTING_REGISTERRIJ, GELDBEDRAG,
+} from '../entiteiten.mjs';
+import {
+  alleKandidaten, kandidaatVoor, routeVoor, FAMILIE_RAPPORTAGETYPE, bewijssterkte,
+} from '../kandidaten.mjs';
+import { paginaHtml, hoofdtekstVan } from '../pagina.mjs';
+import { beslis, beslisAlles, STATUS } from '../besluit.mjs';
+import {
+  conversieVoor, vlagVoor, VERBODEN_BELOFTEN, noemtProduct, classificatie,
+} from '../../conversie.mjs';
+import { VORMSTATUS } from '../../../rapport/netbeheerder-intelligence.mjs';
+import { MODULES } from '../../../rapport/modules.mjs';
+
+const KANDIDATEN = alleKandidaten();
+
+/* ============================================================ 1 · ENTITEITEN */
+
+test('het entiteitregister draagt 53 adviezen met een herkomst erbij', () => {
+  const r = entiteitregister();
+  assert.equal(r.adviezen.length, 53);
+  assert.ok(r._herkomst.bestand && r._herkomst.head && r._herkomst.gelezen_op);
+  assert.deepEqual(r._telling, { AFWIJZEN: 23, BOUWEN: 12, UITSTELLEN: 8, PROEF: 10 });
+});
+
+test('een registerrij die niet bestaat levert ONGEMETEN en geen standaardadvies', () => {
+  assert.equal(adviesVoor('deze rij bestaat niet').advies, ADVIES.ONGEMETEN);
+  assert.equal(adviesVoor(null).advies, ADVIES.ONGEMETEN);
+  assert.equal(adviesVoor('').advies, ADVIES.ONGEMETEN);
+});
+
+test('elke registerrij die een familie noemt, bestaat werkelijk in het register', () => {
+  const namen = new Set(entiteitregister().adviezen.map((a) => a.naam));
+  for (const [familie, f] of Object.entries(FAMILIES)) {
+    if (!f.registerrij) continue;
+    assert.ok(namen.has(f.registerrij), `familie ${familie} noemt een rij die niet bestaat`);
+  }
+  for (const [vf, rij] of Object.entries(TRANSPORTVORM_REGISTERRIJ)) {
+    if (rij) assert.ok(namen.has(rij), `transportvormfamilie ${vf} noemt een rij die niet bestaat`);
+  }
+  for (const [v, rij] of Object.entries(VERPLICHTING_REGISTERRIJ)) {
+    if (rij) assert.ok(namen.has(rij), `verplichting ${v} noemt een rij die niet bestaat`);
+  }
+});
+
+test('elke familie heeft een bouwer, en elke bouwer een familie', () => {
+  assert.deepEqual(Object.keys(FAMILIES).sort(), Object.keys(FAMILIEBOUWERS).sort());
+});
+
+test('de statussen die een aanbod dragen zijn precies de twee van netbeheerder-intelligence', () => {
+  assert.deepEqual(
+    [...STATUS_DRAAGT_AANBOD].sort(),
+    [VORMSTATUS.BESCHIKBAAR, VORMSTATUS.VOORWAARDELIJK].sort()
+  );
+});
+
+test('de netbeheerderlaag herhaalt de benodigde gegevens van haar vormen NIET', () => {
+  /* Anders is de overzichtspagina de som van haar vormpagina's. Gemeten defect:
+     daarmee weigerde de uniciteitspoort zes van de zeven netbeheerders. */
+  const vormen = transportvormen();
+  const gegevens = new Set(vormen.flatMap((v) => v.benodigde_gegevens || []));
+  for (const nb of netbeheerders()) {
+    for (const f of nb.feiten) {
+      assert.equal(gegevens.has(f), false,
+        `${nb.sleutel} herhaalt het gegeven "${f}" van een vormpagina`);
+    }
+  }
+});
+
+test('geen enkel feit of waarschuwing noemt een BEDRAG', () => {
+  for (const e of alleEntiteiten()) {
+    for (const f of [...e.feiten, ...e.waarschuwingen]) {
+      assert.equal(GELDBEDRAG.test(f), false, `${e.familie}/${e.sleutel}: bedrag in "${f}"`);
+    }
+  }
+});
+
+test('de bedragenfilter wist de MUNT niet waar er geen bedrag staat', () => {
+  /* "De prijs in euro per MWh die u vraagt" is een gegeven dat de KLANT
+     aanlevert en geen bedrag dat wij noemen. Een filter dat dat weggooit,
+     verliest een echt gegeven. */
+  assert.equal(GELDBEDRAG.test('De prijs in euro per MWh die u vraagt'), false);
+  assert.equal(GELDBEDRAG.test('indicatieve aanpassingskosten van 1.500 euro'), true);
+  assert.equal(GELDBEDRAG.test('€ 4.500 voor een controller'), true);
+  const vorm = transportvormen().find((v) => v.sleutel === 'congestieverzachter');
+  assert.ok(
+    vorm.feiten.some((f) => f.includes('De prijs in euro per MWh die u vraagt')),
+    'dat gegeven hoort op de pagina te staan'
+  );
+});
+
+test('een let_op-regel met een genoemd bedrag komt niet op de pagina', () => {
+  const zonbalans = transportvormen().find((v) => v.sleutel === 'zonbalans_enexis');
+  const bron = JSON.parse(readFileSync(join(WORTEL, 'data', 'netbeheerders', 'transportvormen.json'), 'utf8'))
+    .transportvormen.find((v) => v.sleutel === 'zonbalans_enexis');
+  const metBedrag = (bron.let_op || []).filter((r) => GELDBEDRAG.test(r));
+  assert.ok(metBedrag.length >= 1, 'de bron draagt geen bedrag meer; deze toets meet dan niets');
+  for (const r of metBedrag) {
+    assert.equal(zonbalans.waarschuwingen.includes(r), false, `het bedrag "${r}" staat er alsnog`);
+  }
+});
+
+test('de niet-vastgestelde punten van een verplichting staan bij de GRENZEN en niet bij de feiten', () => {
+  const reg = JSON.parse(readFileSync(join(WORTEL, 'data', 'wetgeving', 'verplichtingen.json'), 'utf8'));
+  for (const v of verplichtingen()) {
+    const bron = reg.verplichtingen.find((x) => x.sleutel === v.sleutel);
+    for (const n of bron.niet_vastgesteld || []) {
+      assert.equal(v.feiten.includes(n), false,
+        `${v.sleutel}: een niet-vastgesteld punt staat onder de gemeten feiten`);
+      assert.ok(v.waarschuwingen.includes(n), `${v.sleutel}: het punt staat nergens`);
+    }
+  }
+});
+
+test('elke verouderde transportvorm draagt dat als waarschuwing', () => {
+  for (const v of transportvormen()) {
+    if (!v.verouderd) continue;
+    assert.ok(
+      v.waarschuwingen.some((w) => w.startsWith('Verouderd:')),
+      `${v.sleutel} is verouderd maar zegt het niet`
+    );
+  }
+});
+
+test('elke landelijke vorm draagt het voorbehoud dat landelijk geen lokale beschikbaarheid is', () => {
+  for (const v of transportvormen()) {
+    if (!v.landelijk) continue;
+    assert.ok(
+      v.waarschuwingen.some((w) => w.includes('Landelijk is GEEN lokale beschikbaarheid')),
+      `${v.sleutel} is landelijk maar draagt het voorbehoud niet`
+    );
+  }
+});
+
+/* ============================================================ 2 · KANDIDATEN */
+
+test('er zijn minstens dertig kandidaten, uit minstens vijf families', () => {
+  assert.ok(KANDIDATEN.length >= 30, `maar ${KANDIDATEN.length}`);
+  assert.ok(new Set(KANDIDATEN.map((k) => k.familie)).size >= 5);
+});
+
+test('elke kandidaat draagt de velden die conversie.mjs en overlap.mjs lezen', () => {
+  for (const k of KANDIDATEN) {
+    for (const veld of [
+      'url', 'titel', 'h1', 'beschrijving', 'intentie_primair', 'paginatype',
+      'product', 'geografie', 'rapportagetype', 'rapportagetype_entiteit',
+      'subjectmodule', 'feiten', 'bronnen', 'waarschuwingen', 'blokken',
+    ]) {
+      assert.ok(k[veld] !== undefined, `${k.url} mist ${veld}`);
+    }
+    assert.equal(k.doorverwijzing_naar, null, `${k.url} is geen doorverwijsstub`);
+    assert.equal(k.indexeerbaar, false, `${k.url} staat op indexeerbaar`);
+    assert.match(k.robots, /noindex/, `${k.url} staat niet op noindex`);
+  }
+});
+
+test('elke url is uniek, extensieloos en zonder afsluitende schuine streep', () => {
+  const gezien = new Set();
+  for (const k of KANDIDATEN) {
+    assert.equal(gezien.has(k.url), false, `${k.url} komt twee keer voor`);
+    gezien.add(k.url);
+    assert.match(k.url, /^\/[a-z0-9/-]+$/, `${k.url} is geen schone route`);
+    assert.equal(k.url.endsWith('/'), false);
+    assert.equal(k.url.endsWith('.html'), false);
+  }
+});
+
+test('de nieuwe wortels botsen niet met een bestaand bestand in de werkboom', () => {
+  const nieuweWortels = ['netbeheerders', 'transportvormen', 'verplichtingen', 'bedrijventerreinen', 'initiatieven'];
+  for (const w of nieuweWortels) {
+    assert.equal(existsSync(join(WORTEL, `${w}.html`)), false, `${w}.html bestaat al`);
+    assert.equal(existsSync(join(WORTEL, w, 'index.html')), false, `${w}/index.html bestaat al`);
+  }
+});
+
+test('de families gemeente en provincie gebruiken MET OPZET de bestaande route', () => {
+  /* Zo toont de kannibalisatiepoort zijn eerste regel in plaats van dat wij er
+     op voorhand omheen bouwen. */
+  const urls = new Set(classificatie().paginas.map((p) => p.url));
+  for (const k of KANDIDATEN.filter((x) => ['gemeente', 'provincie'].includes(x.familie))) {
+    assert.ok(urls.has(k.url), `${k.url} zou een bestaande pagina moeten zijn`);
+  }
+});
+
+test('elke familie declareert een rapportagetype dat in vlaggen.json bestaat', () => {
+  for (const [familie, decl] of Object.entries(FAMILIE_RAPPORTAGETYPE)) {
+    assert.ok(decl.type, `${familie} declareert geen type`);
+    assert.ok(decl.waarom && decl.waarom.length > 40, `${familie} geeft geen reden`);
+    assert.ok(vlagVoor(decl.type), `${familie} declareert '${decl.type}' en die vlag bestaat niet`);
+  }
+});
+
+test('de bedrijventerreinfamilie declareert MET OPZET een type waarvan de vlag uit staat', () => {
+  const decl = FAMILIE_RAPPORTAGETYPE.bedrijventerrein;
+  assert.equal(decl.type, 'bedrijventerreinrapportage');
+  assert.equal(vlagVoor(decl.type).aan, false,
+    'de vlag staat weer aan; dan is deze familie geen weigeringsgeval meer');
+});
+
+test('elke subjectmodule is een bestaande modulesleutel uit modules.mjs', () => {
+  const sleutels = new Set(MODULES.map((m) => m.sleutel));
+  for (const k of KANDIDATEN) {
+    assert.ok(sleutels.has(k.subjectmodule), `${k.url}: '${k.subjectmodule}' is geen module`);
+  }
+});
+
+test('de ordening zet de best onderbouwde kandidaat van een familie vooraan', () => {
+  const perFamilie = new Map();
+  for (const k of KANDIDATEN) {
+    if (!perFamilie.has(k.familie)) perFamilie.set(k.familie, []);
+    perFamilie.get(k.familie).push(k);
+  }
+  const sterkte = new Map(alleEntiteiten().map((e) => [`${e.familie}/${e.sleutel}`, bewijssterkte(e)]));
+  for (const [familie, lijst] of perFamilie) {
+    for (let i = 1; i < lijst.length; i++) {
+      const a = sterkte.get(`${familie}/${lijst[i - 1].entiteitsleutel}`);
+      const b = sterkte.get(`${familie}/${lijst[i].entiteitsleutel}`);
+      assert.ok(a >= b, `${familie}: ${lijst[i].entiteitsleutel} staat voor een sterkere kandidaat`);
+    }
+  }
+});
+
+test('routeVoor gooit op een onbekende familie in plaats van iets te verzinnen', () => {
+  assert.throws(() => routeVoor({ familie: 'bestaat-niet', sleutel: 'x' }), /geen routeregel/);
+});
+
+test('kandidaatVoor gooit op een entiteit zonder tekstbouwer', () => {
+  assert.throws(() => kandidaatVoor({ familie: 'bestaat-niet', sleutel: 'x' }), /geen tekstbouwer/);
+});
+
+test('geen enkele titel of kop draagt een enkelvoud-meervoudfout als "1 vormen"', () => {
+  for (const k of KANDIDATEN) {
+    for (const t of [k.titel, k.h1, k.beschrijving]) {
+      assert.equal(/\b1 (?:vormen|gemeenten|gegevens|criteria|punten|voorwaarden|transportvormen)\b/.test(t),
+        false, `${k.url}: "${t}"`);
+    }
+  }
+});
+
+test('geen enkele kop draagt een nul die iets onwaars beweert', () => {
+  for (const k of KANDIDATEN) {
+    assert.equal(/\bin 0 gemeenten\b/.test(k.h1), false, `${k.url}: "${k.h1}"`);
+  }
+});
+
+/* =============================================================== 3 · PAGINA */
+
+const DOORGEKOMEN = beslisAlles(KANDIDATEN)
+  .filter((b) => b.besluit.status === STATUS.WACHT_OP_VRIJGAVE);
+
+test('er komt minstens één pagina door, zodat er iets te toetsen valt', () => {
+  assert.ok(DOORGEKOMEN.length > 0);
+});
+
+test('geen gerenderde pagina draagt een canonical, GTM of Clarity', () => {
+  for (const b of DOORGEKOMEN) {
+    const html = paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie);
+    assert.equal(/rel="canonical"/.test(html), false, `${b.kandidaat.url} draagt een canonical`);
+    assert.equal(/googletagmanager|GTM-|clarity/i.test(html), false, `${b.kandidaat.url} draagt analytics`);
+    assert.equal(/www\.vibeenergy\.nl/.test(html), false, `${b.kandidaat.url} verwijst naar de live host`);
+  }
+});
+
+test('elke gerenderde pagina staat op noindex, nofollow en zegt dat zij niet gepubliceerd is', () => {
+  for (const b of DOORGEKOMEN) {
+    const html = paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie);
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    assert.match(html, /LOKALE PILOT — NIET GEPUBLICEERD/);
+  }
+});
+
+test('elke gerenderde pagina draagt alle zes poorten met hun uitslag', () => {
+  for (const b of DOORGEKOMEN) {
+    const html = paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie);
+    for (const p of b.besluit.poorten) {
+      assert.ok(html.includes(p.poort), `${b.kandidaat.url} noemt ${p.poort} niet`);
+    }
+  }
+});
+
+test('geen enkele pagina doet een belofte die conversie.mjs verbiedt', () => {
+  for (const b of DOORGEKOMEN) {
+    const conv = b.besluit.conversie;
+    assert.ok(conv, `${b.kandidaat.url} heeft geen conversieweg maar kwam er wel door`);
+    const tekst = `${conv.kop} ${conv.tekst} ${conv.ctaTekst}`.toLowerCase();
+    for (const v of VERBODEN_BELOFTEN) {
+      assert.equal(tekst.includes(v.woord.toLowerCase()), false,
+        `${b.kandidaat.url}: de conversietekst zegt "${v.woord}" — ${v.waarom}`);
+    }
+  }
+});
+
+test('geen enkele pagina noemt een rapportagetype waarvan de vlag uit staat', () => {
+  const uit = Object.entries(JSON.parse(
+    readFileSync(join(WORTEL, 'data', 'seo', 'vlaggen.json'), 'utf8')
+  ).vlaggen).filter(([, v]) => v.aan !== true).map(([k]) => k);
+  assert.ok(uit.length >= 4, 'er staan minder vlaggen uit dan verwacht');
+  for (const b of DOORGEKOMEN) {
+    const conv = b.besluit.conversie;
+    const tekst = `${conv.kop} ${conv.tekst} ${conv.ctaTekst}`;
+    for (const type of uit) {
+      assert.equal(noemtProduct(tekst, type), false,
+        `${b.kandidaat.url}: de conversietekst noemt '${type}' terwijl die vlag uit staat`);
+    }
+  }
+});
+
+test('elke pagina belooft handmatige opvolging en nooit een document op het moment zelf', () => {
+  for (const b of DOORGEKOMEN) {
+    assert.equal(b.besluit.conversie.automatisch, false);
+    assert.match(b.besluit.conversie.tekst, /binnen twee werkdagen/);
+  }
+});
+
+test('de hoofdtekst van een pagina draagt de eigen feiten en niet alleen de opmaak', () => {
+  for (const b of DOORGEKOMEN) {
+    const tekst = hoofdtekstVan(b.kandidaat, b.besluit.conversie);
+    const treffers = b.kandidaat.feiten.filter((f) => tekst.includes(f)).length;
+    assert.ok(treffers >= 3, `${b.kandidaat.url}: maar ${treffers} feiten in de tekst`);
+  }
+});
+
+test('conversieVoor geeft voor elke doorgekomen kandidaat een knop met zijn eigen herkomst mee', () => {
+  for (const b of DOORGEKOMEN) {
+    const c = conversieVoor(b.kandidaat);
+    assert.ok(c, `${b.kandidaat.url}: geen conversieweg`);
+    assert.equal(c.aan, true);
+    assert.equal(c.parameters.van, b.kandidaat.url.replace(/^\//, ''));
+    assert.equal(c.parameters.rapportagetype, b.kandidaat.rapportagetype);
+  }
+});
+
+test('elke doorgekomen kandidaat draagt minstens één bron met url en ophaaldatum', () => {
+  for (const b of DOORGEKOMEN) {
+    const goed = b.kandidaat.bronnen.filter((x) => x.url && x.opgehaald);
+    assert.ok(goed.length >= 1, `${b.kandidaat.url}: geen naspeurbare bron`);
+  }
+});
+
+test('een kandidaat van een familie die het register AFWIJST komt nooit door', () => {
+  for (const b of beslisAlles(KANDIDATEN)) {
+    if (b.kandidaat.advies !== ADVIES.AFWIJZEN) continue;
+    assert.notEqual(b.besluit.status, STATUS.WACHT_OP_VRIJGAVE, `${b.kandidaat.url} kwam door`);
+    assert.notEqual(b.besluit.status, STATUS.GEPUBLICEERD);
+  }
+});
+
+test('geen enkele gemeente- of gemeente×productkandidaat komt door', () => {
+  /* De geografische as is gemeten en weerlegd. Een engine die hem opnieuw
+     opbouwt, is kapot. */
+  for (const b of beslisAlles(KANDIDATEN)) {
+    if (!['gemeente', 'gemeente_product', 'provincie', 'netbeheerder_gemeente'].includes(b.kandidaat.familie)) continue;
+    assert.notEqual(b.besluit.status, STATUS.WACHT_OP_VRIJGAVE,
+      `${b.kandidaat.url} kwam door: ${b.besluit.reden}`);
+  }
+});
+
+test('beslis() op een kandidaat met een kapot veld weigert in plaats van te crashen', () => {
+  const b = beslis({ ...KANDIDATEN[0], feiten: null, bronnen: null, blokken: null });
+  assert.ok(b.status.startsWith('GEWEIGERD'));
+  assert.equal(b.poorten.length, 6);
+  for (const p of b.poorten) assert.ok(p.waarom.length > 5);
+});

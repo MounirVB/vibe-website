@@ -1,0 +1,648 @@
+/* ============================================================================
+   PSEO — DE PUBLICATIEBESLISSING
+   ----------------------------------------------------------------------------
+   DIT IS HET PRODUCT. De paginagenerator is het bijproduct.
+
+   In deze repository is al één keer een pagina-laag gebouwd omdat het KON:
+   349 regionale gebiedspagina's. Gemeten over 2026-08-28 t/m 2026-11-27
+   leverden die samen 29 klikken op 4.014 vertoningen, bij een niet-merkopbrengst
+   van 3 klikken voor de hele site. De pagina's ranken — 27 ervan haalden hun
+   enige klik vanaf positie 1,0 tot 7,8 — dus meer woorden of meer links
+   veranderen daar niets. Een engine die pagina's maakt omdat het kan, maakt dus
+   aantoonbaar waardeloze pagina's.
+
+   Daarom staat hier een LADDER met tien standen en zes poorten. Elke poort
+   WEIGERT standaard: hij laat alleen door op een POSITIEVE meting. Een
+   ontbrekende meting is nooit een stilzwijgend ja.
+
+   DE TIEN STANDEN
+     1  ALLEEN_DATABASE             de entiteit staat in een gemeten laag; er is
+                                    geen pagina van gemaakt
+     2  KANDIDAAT                   er is een paginaobject; nog geen poort gedraaid
+     3  GEWEIGERD_VRAAGBEWIJS       P1 — de zoekvraag is niet gemeten, afgewezen,
+                                    uitgesteld, of de PROEF-plek is al bezet
+     4  GEWEIGERD_GEEN_EIGEN_INHOUD P2 — te weinig feiten die nergens anders staan
+     5  GEWEIGERD_KANNIBALISEERT    P3 — een bestaande of eerder goedgekeurde
+                                    pagina pakt dezelfde vraag
+     6  GEWEIGERD_GEEN_RAPPORTAGE   P4 — de motor levert voor deze entiteit geen
+                                    rapportage, of niet over dit onderwerp
+     7  GEWEIGERD_GEEN_CONVERSIEWEG P5 — er is geen vlag die deze belofte mag doen
+     8  GEWEIGERD_TE_VEEL_OVERLAP   P6 — de tekst zit in de band van de weerlegde as
+     9  WACHT_OP_VRIJGAVE           alle zes poorten door; het bestand is lokaal
+                                    gemaakt en wacht op een mens
+    10  GEPUBLICEERD                een mens heeft vrijgegeven EN de route staat
+                                    als INDEX in data/seo/routes.json
+
+   STAND 10 IS VOOR DEZE ENGINE ONBEREIKBAAR, EN DAT IS HET ONTWERP.
+   `data/seo/publicatiebesluit.json` zegt het al: "Zonder een regel in
+   `vrijgegeven` promoveert een route NOOIT automatisch naar INDEX, ook niet als
+   het bewijs toereikend is. Dit bestand is de plek waar een mens de
+   verantwoordelijkheid neemt." Deze module leest dat bestand en kan er niets in
+   schrijven. Zie `isVrijgegeven()`.
+
+   WAT DEZE MODULE NIET OPNIEUW BOUWT
+     · de vlaggen en de conversieweg  → scripts/seo/conversie.mjs
+     · de overlapmaatstaf             → scripts/seo/pseo/overlap.mjs, met de
+                                        definitie van poort 11 in audit.mjs
+     · de rapportagedekking           → scripts/seo/pseo/dekking.mjs, gemeten met
+                                        scripts/rapport/engine.mjs
+     · het vrijgavebesluit            → data/seo/publicatiebesluit.json
+   ========================================================================== */
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { conversieVoor, vlagVoor } from '../conversie.mjs';
+import {
+  shingles, hoogsteOverlap, feitenNietElders, kannibalisatie,
+  PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11,
+} from './overlap.mjs';
+import { dekkingVoor } from './dekking.mjs';
+import { ADVIES } from './entiteiten.mjs';
+import { hoofdtekstVan } from './pagina.mjs';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const WORTEL = join(HIER, '..', '..', '..');
+export const PUBLICATIEBESLUITPAD = join(WORTEL, 'data', 'seo', 'publicatiebesluit.json');
+export const ROUTESPAD = join(WORTEL, 'data', 'seo', 'routes.json');
+
+export const STATUS = Object.freeze({
+  ALLEEN_DATABASE: 'ALLEEN_DATABASE',
+  KANDIDAAT: 'KANDIDAAT',
+  GEWEIGERD_VRAAGBEWIJS: 'GEWEIGERD_VRAAGBEWIJS',
+  GEWEIGERD_GEEN_EIGEN_INHOUD: 'GEWEIGERD_GEEN_EIGEN_INHOUD',
+  GEWEIGERD_KANNIBALISEERT: 'GEWEIGERD_KANNIBALISEERT',
+  GEWEIGERD_GEEN_RAPPORTAGE: 'GEWEIGERD_GEEN_RAPPORTAGE',
+  GEWEIGERD_GEEN_CONVERSIEWEG: 'GEWEIGERD_GEEN_CONVERSIEWEG',
+  GEWEIGERD_TE_VEEL_OVERLAP: 'GEWEIGERD_TE_VEEL_OVERLAP',
+  WACHT_OP_VRIJGAVE: 'WACHT_OP_VRIJGAVE',
+  GEPUBLICEERD: 'GEPUBLICEERD',
+});
+
+/** De standen in de volgorde van de ladder, voor een telling die leesbaar is. */
+export const STATUSVOLGORDE = Object.freeze([
+  STATUS.ALLEEN_DATABASE,
+  STATUS.KANDIDAAT,
+  STATUS.GEWEIGERD_VRAAGBEWIJS,
+  STATUS.GEWEIGERD_GEEN_EIGEN_INHOUD,
+  STATUS.GEWEIGERD_KANNIBALISEERT,
+  STATUS.GEWEIGERD_GEEN_RAPPORTAGE,
+  STATUS.GEWEIGERD_GEEN_CONVERSIEWEG,
+  STATUS.GEWEIGERD_TE_VEEL_OVERLAP,
+  STATUS.WACHT_OP_VRIJGAVE,
+  STATUS.GEPUBLICEERD,
+]);
+
+/** Welke poort bij welke weigering hoort. */
+export const POORTSTATUS = Object.freeze({
+  P1_VRAAGBEWIJS: STATUS.GEWEIGERD_VRAAGBEWIJS,
+  P2_EIGEN_INHOUD: STATUS.GEWEIGERD_GEEN_EIGEN_INHOUD,
+  P3_KANNIBALISATIE: STATUS.GEWEIGERD_KANNIBALISEERT,
+  P4_RAPPORTAGEDEKKING: STATUS.GEWEIGERD_GEEN_RAPPORTAGE,
+  P5_CONVERSIEWEG: STATUS.GEWEIGERD_GEEN_CONVERSIEWEG,
+  P6_UNICITEIT: STATUS.GEWEIGERD_TE_VEEL_OVERLAP,
+});
+
+/* -------------------------------------------------------- het vrijgavebesluit */
+
+let _vrijgave = null;
+let _index = null;
+
+export function publicatiebesluit(pad = PUBLICATIEBESLUITPAD) {
+  if (!_vrijgave) _vrijgave = JSON.parse(readFileSync(pad, 'utf8'));
+  return _vrijgave;
+}
+
+export function herlaad() {
+  _vrijgave = null;
+  _index = null;
+}
+
+function indexRoutes(pad = ROUTESPAD) {
+  if (!_index) {
+    const reg = existsSync(pad) ? JSON.parse(readFileSync(pad, 'utf8')) : { routes: [] };
+    _index = new Set((reg.routes || []).filter((r) => r.staat === 'INDEX').map((r) => r.route));
+  }
+  return _index;
+}
+
+/**
+ * Heeft een mens deze route vrijgegeven, EN staat hij als INDEX in het
+ * routeregister?
+ *
+ * Twee voorwaarden en geen van beide is af te leiden uit iets wat deze engine
+ * zelf berekent. Daarom is stand 10 hier onbereikbaar: `vrijgegeven` is een
+ * handmatige regel in data/seo/publicatiebesluit.json en `routes.json` wordt
+ * door de bouwketen geschreven.
+ */
+export function isVrijgegeven(route) {
+  const besluit = publicatiebesluit();
+  const sleutel = String(route).replace(/^\/+/, '');
+  return Boolean(besluit.vrijgegeven?.[sleutel]) && indexRoutes().has(sleutel);
+}
+
+/* ============================================================================
+   DE ZES POORTEN
+   ----------------------------------------------------------------------------
+   Elke poort is een functie die `{ ok, waarom, meting }` teruggeeft. `ok: true`
+   betekent: er is een POSITIEVE meting gevonden. Elke andere uitkomst, ook een
+   uitzondering of een ontbrekend bestand, is `ok: false`.
+   ========================================================================== */
+
+/* -- P1 · is de zoekvraag voor deze soort gemeten, en mag hij gebouwd worden? */
+
+export function p1Vraagbewijs(k, { proefPlekken = new Map() } = {}) {
+  if (!k.registerrij) {
+    return {
+      ok: false,
+      waarom: `de soort '${k.familie}' heeft geen rij in het entiteitregister, dus is er geen `
+        + 'meting die zegt dat er vraag naar is. De geografische as is precies zo gebouwd: '
+        + '349 pagina\'s, 29 klikken',
+      meting: { advies: ADVIES.ONGEMETEN, registerrij: null },
+    };
+  }
+  if (k.advies === ADVIES.AFWIJZEN) {
+    return {
+      ok: false,
+      waarom: `het entiteitregister wijst de soort '${k.registerrij}' AF. Een poort die deze `
+        + 'soort toch doorlaat, is kapot',
+      meting: { advies: k.advies, registerrij: k.registerrij },
+    };
+  }
+  if (k.advies === ADVIES.UITSTELLEN) {
+    return {
+      ok: false,
+      waarom: `het entiteitregister zet de soort '${k.registerrij}' op UITSTELLEN: niet nu, en de `
+        + 'ontbrekende voorwaarde staat in de bron',
+      meting: { advies: k.advies, registerrij: k.registerrij },
+    };
+  }
+  if (k.advies === ADVIES.PROEF) {
+    const bezet = proefPlekken.get(k.registerrij);
+    if (bezet && bezet !== k.url) {
+      return {
+        ok: false,
+        waarom: `PROEF betekent: bouw er precies ÉÉN en meet. Die plek voor '${k.registerrij}' is `
+          + `bezet door ${bezet}`,
+        meting: { advies: k.advies, registerrij: k.registerrij, bezet_door: bezet },
+      };
+    }
+    return {
+      ok: true,
+      waarom: `het entiteitregister zet deze soort op PROEF: precies één pagina mag, en dit is hem`,
+      meting: { advies: k.advies, registerrij: k.registerrij, proef: true },
+    };
+  }
+  if (k.advies === ADVIES.BOUWEN) {
+    return {
+      ok: true,
+      waarom: `het entiteitregister adviseert BOUWEN voor '${k.registerrij}': zoekvraag aangetoond, `
+        + 'zakelijke intentie, en informatie die per entiteit echt verschilt',
+      meting: { advies: k.advies, registerrij: k.registerrij },
+    };
+  }
+  return {
+    ok: false,
+    waarom: `onbekend advies '${k.advies}' — een onbekende waarde is geen toestemming`,
+    meting: { advies: k.advies, registerrij: k.registerrij },
+  };
+}
+
+/* -- P2 · draagt deze pagina eigen inhoud die nergens anders al staat? ------- */
+
+export function p2EigenInhoud(k, opties = {}) {
+  const nieuw = feitenNietElders(k.feiten, opties);
+  const bronnenMetUrl = (k.bronnen || []).filter((b) => b.url && b.opgehaald);
+  const drempel = PILOTDREMPEL.min_eigen_feiten;
+
+  if (nieuw.length < drempel) {
+    return {
+      ok: false,
+      waarom: `${nieuw.length} van de ${k.feiten.length} feiten komen nergens in de 448 bestaande `
+        + `pagina's voor; de drempel is ${drempel}. Minder dan dat is geen onderwerp maar een `
+        + 'herschikking van wat er al staat',
+      meting: { eigen_feiten: nieuw.length, feiten_totaal: k.feiten.length, drempel },
+    };
+  }
+  if (!bronnenMetUrl.length) {
+    return {
+      ok: false,
+      waarom: 'geen enkele bron draagt zowel een url als een ophaaldatum. Een feit zonder '
+        + 'naspeurbare bron is op een Vibe-pagina geen feit',
+      meting: { eigen_feiten: nieuw.length, bronnen_met_url: 0 },
+    };
+  }
+  return {
+    ok: true,
+    waarom: `${nieuw.length} van de ${k.feiten.length} feiten staan letterlijk nergens in de 448 `
+      + `bestaande pagina's, en er ${bronnenMetUrl.length === 1 ? 'is' : 'zijn'} `
+      + `${bronnenMetUrl.length} bron(nen) met url en ophaaldatum`,
+    meting: {
+      eigen_feiten: nieuw.length,
+      feiten_totaal: k.feiten.length,
+      drempel,
+      bronnen_met_url: bronnenMetUrl.length,
+      voorbeelden: nieuw.slice(0, 3),
+    },
+  };
+}
+
+/* -- P3 · kannibaliseert hij een bestaande of eerder goedgekeurde pagina? ---- */
+
+export function p3Kannibalisatie(k, { wortel = WORTEL, goedgekeurd = [] } = {}) {
+  const tegenBestaand = kannibalisatie(k, { wortel });
+  const tegenEigen = goedgekeurd.length ? kannibalisatie(k, { wortel, tegen: goedgekeurd }) : [];
+  const alles = [...tegenBestaand, ...tegenEigen];
+
+  if (alles.length) {
+    return {
+      ok: false,
+      waarom: `${alles.length} botsing(en): ${alles.slice(0, 3).map((b) => `${b.regel} met ${b.url}`).join('; ')}`
+        + `${alles.length > 3 ? ` en ${alles.length - 3} meer` : ''}`,
+      meting: { botsingen: alles, drempel_kernsignaal: KERNSIGNAAL_DREMPEL },
+    };
+  }
+  return {
+    ok: true,
+    waarom: `geen botsing met de 448 bestaande pagina's en geen met de ${goedgekeurd.length} eerder `
+      + `goedgekeurde kandidaten: geen gelijke url, geen gelijk aanbod op hetzelfde gebied, en `
+      + `het kernsignaal blijft onder ${KERNSIGNAAL_DREMPEL}`,
+    meting: { botsingen: [], drempel_kernsignaal: KERNSIGNAAL_DREMPEL },
+  };
+}
+
+/* -- P4 · draagt de rapportagemotor voor deze entiteit werkelijk inhoud? ----- */
+
+export function p4Rapportagedekking(k, opties = {}) {
+  let d;
+  try {
+    d = dekkingVoor(k.rapportagetype_entiteit, opties.dekkingspad);
+  } catch (e) {
+    return {
+      ok: false,
+      waarom: `de dekkingsmeting is niet te lezen: ${e.message}`,
+      meting: null,
+    };
+  }
+  if (!d) {
+    return {
+      ok: false,
+      waarom: `voor entiteit '${k.rapportagetype_entiteit}' is geen rapportage gemeten. `
+        + 'Niet gemeten is geen dekking; er is geen standaardwaarde',
+      meting: { entiteit: k.rapportagetype_entiteit, gemeten: false },
+    };
+  }
+  if (d.status !== 'GEREED') {
+    return {
+      ok: false,
+      waarom: `de gemeten rapportage voor '${k.rapportagetype_entiteit}' is ${d.status}: ${d.waarom || 'zonder reden'}. `
+        + 'Een pagina die een rapportage belooft die ONVOLDOENDE_DATA oplevert, wordt niet gepubliceerd',
+      meting: { entiteit: k.rapportagetype_entiteit, status: d.status, meetgeval: d.meetgeval },
+    };
+  }
+  if (!d.gereed.includes(k.subjectmodule)) {
+    return {
+      ok: false,
+      waarom: `de rapportage is wel GEREED, maar de module '${k.subjectmodule}' die het ONDERWERP van `
+        + `deze pagina draagt, werd niet GEREED (wel: ${d.gereed.join(', ')}). Dan gaat het document `
+        + 'over iets anders dan de pagina',
+      meting: { entiteit: k.rapportagetype_entiteit, status: d.status, gereed: d.gereed, subjectmodule: k.subjectmodule },
+    };
+  }
+  return {
+    ok: true,
+    waarom: `gemeten met ${d.meetgeval}: status ${d.status}, dataversie ${d.dataversie}, `
+      + `${d.gereed.length} modules GEREED waaronder '${k.subjectmodule}'. ${d.bereik}`,
+    meting: {
+      entiteit: k.rapportagetype_entiteit, status: d.status, dataversie: d.dataversie,
+      gereed: d.gereed, leeg: d.leeg, meetgeval: d.meetgeval, momentopname: d.momentopname,
+    },
+  };
+}
+
+/* -- P5 · is er een conversieweg die deze belofte mag doen? ------------------ */
+
+export function p5Conversieweg(k, opties = {}) {
+  const vlag = vlagVoor(k.rapportagetype);
+  if (!vlag) {
+    return {
+      ok: false,
+      waarom: `'${k.rapportagetype}' heeft geen vlag in data/seo/vlaggen.json`,
+      meting: { rapportagetype: k.rapportagetype, vlag: null },
+    };
+  }
+  if (vlag.aan !== true) {
+    return {
+      ok: false,
+      waarom: `de vlag van '${k.rapportagetype}' staat UIT: ${vlag.reden}`,
+      meting: { rapportagetype: k.rapportagetype, aan: false, poorten: vlag.poorten },
+    };
+  }
+  if (vlag.entiteit !== k.rapportagetype_entiteit) {
+    return {
+      ok: false,
+      waarom: `de vlag van '${k.rapportagetype}' hoort bij entiteit '${vlag.entiteit}' en deze `
+        + `kandidaat bij '${k.rapportagetype_entiteit}'`,
+      meting: { rapportagetype: k.rapportagetype, vlagentiteit: vlag.entiteit },
+    };
+  }
+
+  let d;
+  try {
+    d = dekkingVoor(k.rapportagetype_entiteit, opties.dekkingspad);
+  } catch {
+    d = null;
+  }
+  if (!d || d.status !== 'GEREED') {
+    return {
+      ok: false,
+      waarom: 'zonder gemeten GEREED-rapportage voor deze entiteit is niet na te rekenen of de '
+        + 'modules die de vlag belooft ook geleverd worden',
+      meting: { rapportagetype: k.rapportagetype, dekking: d ? d.status : 'niet gemeten' },
+    };
+  }
+  const ontbreekt = (vlag.modules || []).filter((m) => !d.gereed.includes(m));
+  if (ontbreekt.length) {
+    return {
+      ok: false,
+      waarom: `de vlag belooft de modules ${vlag.modules.join(', ')}, maar ${ontbreekt.join(', ')} `
+        + 'werd niet GEREED in de gemeten rapportage',
+      meting: { rapportagetype: k.rapportagetype, ontbreekt },
+    };
+  }
+
+  const conversie = conversieVoor(k);
+  if (!conversie) {
+    return {
+      ok: false,
+      waarom: 'scripts/seo/conversie.mjs geeft voor deze kandidaat geen conversieweg terug',
+      meting: { rapportagetype: k.rapportagetype, conversie: null },
+    };
+  }
+  if (conversie.aan !== true) {
+    return {
+      ok: false,
+      waarom: `conversie.mjs valt terug op '${conversie.fallback?.propositie}' in plaats van het `
+        + 'rapportagetype bij naam te noemen',
+      meting: { rapportagetype: k.rapportagetype, fallback: conversie.fallback },
+    };
+  }
+
+  /* GEMETEN NUANCE, GEEN WEIGERING. De module die het onderwerp van de pagina
+     draagt, hoeft niet in de modulelijst van de vlag te staan. Staat hij er
+     niet in, dan belooft de knop MINDER dan de pagina belooft — en dat is de
+     veilige richting, dezelfde die conversie.mjs voor zijn terugval gebruikt.
+     Het hoort wel zichtbaar te zijn, dus het staat in de meting en op de
+     pagina. */
+  const zwakker = !(vlag.modules || []).includes(k.subjectmodule);
+
+  return {
+    ok: true,
+    waarom: `de vlag van '${k.rapportagetype}' staat AAN voor entiteit '${vlag.entiteit}', al haar `
+      + `${(vlag.modules || []).length} modules werden GEREED, en conversie.mjs levert de knop `
+      + `"${conversie.ctaTekst}" naar ${conversie.ctaRoute}`
+      + `${zwakker ? `. LET OP: de onderwerpmodule '${k.subjectmodule}' staat niet in die modulelijst, dus de knop belooft minder dan deze pagina behandelt` : ''}`,
+    meting: {
+      rapportagetype: k.rapportagetype,
+      aan: true,
+      cta: conversie.ctaTekst,
+      bestemming: conversie.ctaUrl,
+      automatisch: conversie.automatisch,
+      belofte_zwakker_dan_onderwerp: zwakker,
+    },
+    conversie,
+  };
+}
+
+/* -- P6 · is de inhoud uniek genoeg? ---------------------------------------- */
+
+/**
+ * HET CONVERSIEBLOK ZIT IN DE METING, EN DAT IS EEN KEUZE MET EEN GEVOLG.
+ *
+ * De knop en zijn belofte komen uit één centrale component
+ * (scripts/seo/conversie.mjs) en zijn dus op elke pagina met hetzelfde
+ * rapportagetype woordelijk gelijk. HOE GROOT DAT BLOK IS, STAAT NIET HIER MAAR
+ * IN `CONVERSIEBLOK` in pagina.mjs, en `test/pagina.test.mjs` rekent elk getal
+ * daar opnieuw na. Een getal in dit commentaar zou stil verjaren zodra een
+ * gedeelde laag verandert — dat is op 2026-11-30 ook gebeurd, en daarom staat
+ * het nu één plek verderop met een toets eronder.
+ *
+ * Het blijft meetellen, om twee redenen. Het STAAT straks in `<main>`, net als
+ * op de 448 bestaande pagina's waarop de drempel is gekalibreerd; het eruit
+ * halen zou kandidaten met een andere maat meten dan de ijkpopulatie. En het
+ * gevolg is juist: bij de kortste kandidaten komt volgens
+ * `CONVERSIEBLOK.grootste_aandeel` tweederde van de hoofdtekst uit dat gedeelde
+ * blok, en zo'n pagina is naar inhoud grotendeels hetzelfde als elke andere
+ * pagina van haar soort. Dat is een goede reden om haar niet te publiceren.
+ */
+export function p6Uniciteit(k, { wortel = WORTEL, conversie = null, extra = null } = {}) {
+  const tekst = hoofdtekstVan(k, conversie);
+  const set = shingles(tekst);
+  if (set.size < 40) {
+    /* Dezelfde ondergrens als poort 11 in audit.mjs. Daar slaat hij een paar
+       over; hier is hij een WEIGERING, want een kandidaat met minder dan veertig
+       vijfwoordreeksen is een pagina van minder dan ongeveer vijfenveertig
+       woorden en dan valt er niets te meten. */
+    return {
+      ok: false,
+      waarom: `de pagina heeft ${set.size} vijfwoordreeksen; onder de 40 van poort 11 valt er niets `
+        + 'te meten en is er ook niets te lezen',
+      meting: { shingles: set.size, ondergrens: 40 },
+    };
+  }
+  const h = hoogsteOverlap(set, { wortel, extra });
+  if (h.jaccard > PILOTDREMPEL.jaccard) {
+    return {
+      ok: false,
+      waarom: `jaccard ${h.jaccard.toFixed(4)} met ${h.url} boven de pilotdrempel `
+        + `${PILOTDREMPEL.jaccard}. Die drempel is het midden van de LEGE BAND tussen de bestaande `
+        + `pagina's met een eigen onderwerp (hoogste ${PILOTDREMPEL.eigen_onderwerp_max_jaccard}) en `
+        + `de enige sjabloonfamilie die deze site heeft (laagste `
+        + `${PILOTDREMPEL.sjabloonfamilie_min_jaccard}); de weerlegde geografische as begint pas bij `
+        + `${PILOTDREMPEL.weerlegde_as_min_jaccard} en die laag bracht 29 klikken op. Nagerekend met `
+        + 'node scripts/seo/pseo/kalibratie.mjs',
+      meting: { jaccard: h.jaccard, tegen: h.url, drempel: PILOTDREMPEL.jaccard, shingles: set.size },
+    };
+  }
+  if (h.hoogste_dekking > PILOTDREMPEL.dekking) {
+    return {
+      ok: false,
+      waarom: `${(h.hoogste_dekking * 100).toFixed(1)} % van de kleinste van beide pagina's wordt `
+        + `gedeeld met ${h.hoogste_dekking_url}; de grens is ${(PILOTDREMPEL.dekking * 100).toFixed(0)} % `
+        + `(poort 11 houdt ${(POORT11.dekking * 100).toFixed(0)} % aan voor pagina's die al bestaan)`,
+      meting: { dekking: h.hoogste_dekking, tegen: h.hoogste_dekking_url, drempel: PILOTDREMPEL.dekking },
+    };
+  }
+  return {
+    ok: true,
+    waarom: `${set.size} vijfwoordreeksen · hoogste jaccard ${h.jaccard.toFixed(4)} met `
+      + `${h.url || 'niets'} (drempel ${PILOTDREMPEL.jaccard}) · hoogste dekking `
+      + `${(h.hoogste_dekking * 100).toFixed(1)} % (drempel ${(PILOTDREMPEL.dekking * 100).toFixed(0)} %)`,
+    meting: {
+      shingles: set.size,
+      jaccard: h.jaccard,
+      tegen: h.url,
+      dekking: h.hoogste_dekking,
+      dekking_tegen: h.hoogste_dekking_url,
+      vergeleken_met: h.paren,
+      drempels: { jaccard: PILOTDREMPEL.jaccard, dekking: PILOTDREMPEL.dekking },
+    },
+    tekstShingles: set,
+  };
+}
+
+/* ============================================================================
+   HET BESLUIT
+   ========================================================================== */
+
+export const POORTEN = Object.freeze([
+  ['P1_VRAAGBEWIJS', p1Vraagbewijs],
+  ['P2_EIGEN_INHOUD', p2EigenInhoud],
+  ['P3_KANNIBALISATIE', p3Kannibalisatie],
+  ['P4_RAPPORTAGEDEKKING', p4Rapportagedekking],
+  ['P5_CONVERSIEWEG', p5Conversieweg],
+  ['P6_UNICITEIT', p6Uniciteit],
+]);
+
+/**
+ * Het besluit over één kandidaat.
+ *
+ * ALLE ZES POORTEN DRAAIEN, OOK NA EEN WEIGERING. De stand volgt uit de EERSTE
+ * weigering — dat houdt de uitkomst voorspelbaar — maar een mens die moet
+ * nareken wil alle zes uitslagen zien en niet alleen de eerste. Een poort die
+ * na een eerdere weigering niet meer kan meten (P6 heeft de conversieweg van P5
+ * nodig) meldt dat als zijn reden.
+ *
+ * @returns {{status, reden, poorten, conversie, tekstShingles}}
+ */
+export function beslis(k, opties = {}) {
+  const poorten = [];
+  let eerste = null;
+  let conversie = null;
+  let tekstShingles = null;
+
+  for (const [naam, fn] of POORTEN) {
+    const extraOpties = naam === 'P6_UNICITEIT' ? { ...opties, conversie } : opties;
+    let uit;
+    try {
+      uit = fn(k, extraOpties);
+    } catch (e) {
+      uit = { ok: false, waarom: `de poort gooide een uitzondering: ${e.message}`, meting: null };
+    }
+    if (naam === 'P5_CONVERSIEWEG' && uit.conversie) conversie = uit.conversie;
+    if (naam === 'P6_UNICITEIT' && uit.tekstShingles) tekstShingles = uit.tekstShingles;
+    poorten.push({ poort: naam, ok: uit.ok, waarom: uit.waarom, meting: uit.meting ?? null });
+    if (!uit.ok && !eerste) eerste = naam;
+  }
+
+  if (eerste) {
+    const p = poorten.find((x) => x.poort === eerste);
+    return {
+      status: POORTSTATUS[eerste],
+      reden: `${eerste} weigert: ${p.waarom}`,
+      geweigerd_door: eerste,
+      poorten,
+      conversie,
+      tekstShingles,
+    };
+  }
+
+  if (isVrijgegeven(k.route)) {
+    return {
+      status: STATUS.GEPUBLICEERD,
+      reden: `alle zes poorten door, en een mens heeft ${k.route} vrijgegeven in `
+        + 'data/seo/publicatiebesluit.json terwijl de route als INDEX in data/seo/routes.json staat',
+      geweigerd_door: null,
+      poorten,
+      conversie,
+      tekstShingles,
+    };
+  }
+
+  return {
+    status: STATUS.WACHT_OP_VRIJGAVE,
+    reden: 'alle zes poorten door. De pagina is lokaal gemaakt en wacht op een mens: zonder regel '
+      + `voor '${k.route}' onder \`vrijgegeven\` in data/seo/publicatiebesluit.json komt hij nooit op `
+      + 'INDEX. Deze engine kan dat bestand niet schrijven',
+    geweigerd_door: null,
+    poorten,
+    conversie,
+    tekstShingles,
+  };
+}
+
+/**
+ * Het besluit over een hele lijst, in volgorde.
+ *
+ * DE VOLGORDE DOET TER ZAKE, en dat is geen tekort maar het ontwerp. Twee
+ * kandidaten die elkaar kannibaliseren mogen er samen hoogstens één opleveren;
+ * dan moet er een regel zijn die zegt WELKE. Dat is de eerste in de lijst, en de
+ * lijst is deterministisch gesorteerd (familie, dan entiteitsleutel) zodat
+ * dezelfde invoer dezelfde uitkomst geeft. De tweede krijgt een weigering die de
+ * eerste bij naam noemt.
+ *
+ * Hetzelfde geldt voor de PROEF-plekken: het register zegt "bouw er precies
+ * één", dus de eerste kandidaat van zo'n soort pakt de plek.
+ */
+export function beslisAlles(kandidaten, opties = {}) {
+  const uit = [];
+  const goedgekeurd = [];
+  const extra = new Map();
+  const proefPlekken = new Map();
+
+  for (const k of kandidaten) {
+    const b = beslis(k, { ...opties, goedgekeurd, extra, proefPlekken });
+    uit.push({ kandidaat: k, besluit: b });
+    if (b.status === STATUS.WACHT_OP_VRIJGAVE || b.status === STATUS.GEPUBLICEERD) {
+      goedgekeurd.push(k);
+      if (b.tekstShingles) extra.set(k.url, b.tekstShingles);
+      if (k.advies === ADVIES.PROEF && k.registerrij && !proefPlekken.has(k.registerrij)) {
+        proefPlekken.set(k.registerrij, k.url);
+      }
+    }
+  }
+  return uit;
+}
+
+/**
+ * De telling: van N kandidaten naar M die wachten op vrijgave.
+ *
+ * TWEE TELLINGEN PER POORT, want zij antwoorden op verschillende vragen.
+ *   per_poort_eerste  hoe vaak deze poort de EERSTE weigering was. Dit telt op
+ *                     tot het aantal geweigerde kandidaten.
+ *   per_poort_alle    hoe vaak deze poort weigerde, ongeacht of een eerdere
+ *                     poort hem voor was. Hiermee is te zien dat een poort
+ *                     werkelijk iets doet; zonder deze tweede telling lijkt een
+ *                     late poort nooit te vuren terwijl hij wel weigert.
+ */
+export function telling(besluiten) {
+  const per = {};
+  for (const s of STATUSVOLGORDE) per[s] = 0;
+  for (const b of besluiten) per[b.besluit.status] = (per[b.besluit.status] || 0) + 1;
+  const door = per[STATUS.WACHT_OP_VRIJGAVE] + per[STATUS.GEPUBLICEERD];
+  return {
+    kandidaten: besluiten.length,
+    door,
+    geweigerd: besluiten.length - door,
+    per_status: per,
+    per_poort_eerste: POORTEN.reduce((a, [naam]) => {
+      a[naam] = besluiten.filter((b) => b.besluit.geweigerd_door === naam).length;
+      return a;
+    }, {}),
+    per_poort_alle: POORTEN.reduce((a, [naam]) => {
+      a[naam] = besluiten.filter(
+        (b) => b.besluit.poorten.some((p) => p.poort === naam && !p.ok)
+      ).length;
+      return a;
+    }, {}),
+    per_familie: besluiten.reduce((a, b) => {
+      const f = b.kandidaat.familie;
+      a[f] = a[f] || { kandidaten: 0, door: 0 };
+      a[f].kandidaten += 1;
+      if (b.besluit.status === STATUS.WACHT_OP_VRIJGAVE || b.besluit.status === STATUS.GEPUBLICEERD) {
+        a[f].door += 1;
+      }
+      return a;
+    }, {}),
+  };
+}

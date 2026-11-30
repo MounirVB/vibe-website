@@ -1,0 +1,402 @@
+{
+  "_toelichting": "Het ENTITEITREGISTER: per kandidaat-entiteitsoort het advies BOUWEN, PROEF, UITSTELLEN of AFWIJZEN. Dit bestand is een KOPIE van een meting die in een ANDERE WERKBOOM van deze repository is gedaan en daar is gecommit op een ongepushte branch (zie _herkomst); het is hier geen bron maar een vastgelegde invoer, zodat de publicatiebeslissing van scripts/seo/pseo/besluit.mjs na te rekenen is zonder die andere werkboom. Alleen de vijf velden die de poort gebruikt zijn overgenomen; de onderbouwing per rij staat in de bron en is daar veel langer.",
+  "_herkomst": {
+    "bestand": "docs/seo-geo-strategy/datasets/entiteiten.csv",
+    "worktree": "/Users/mounirvanbinsbergen/projects/vibe-wt-seogeo",
+    "branch": "onderzoek/seo-geo-20261129",
+    "head": "629d09edb5a38149cde7f59293b24585b69b238f",
+    "gecommit": "JA — vastgelegd in commit bde1b2a3960420fe19ac653b274982e3ac3be688 'Onderzoeksdossier fase 1 vastleggen (71 bestanden)' van 2026-11-29 21:23:29 +0100, een voorouder van de hierboven genoemde HEAD. De werkkopie daar is identiek aan de commit (git diff HEAD is leeg).",
+    "gepusht": "NEE — geen enkele remote branch bevat die HEAD (git branch -r --contains HEAD geeft niets). De commit bestaat dus alleen op deze machine.",
+    "in_deze_werkboom": "NEE — vibe-wt-fase0 staat op branch impl/fase1-rapportengine-20261129 en heeft docs/seo-geo-strategy/ niet op schijf.",
+    "bereikbaar_vanuit_fase0": "JA, als git-object. Beide werkbomen delen één objectdatabase (/Users/mounirvanbinsbergen/projects/vibe-website/.git), dus `git show 629d09edb5a38149cde7f59293b24585b69b238f:docs/seo-geo-strategy/datasets/entiteiten.csv` levert vanuit vibe-wt-fase0 blob 65600f7363c91f4ceb13a0e3bf6ad9da22b58e3d: 1 kopregel plus 53 rijen.",
+    "naad": "Deze kopie blijft de invoer die adviesVoor() leest, want de CSV staat niet op schijf in deze werkboom en de branch is ongepusht — een leeslaag die naar een git-object van een ongepushte branch grijpt, valt stil zodra die branch wordt herschreven of opgeruimd. Wat WEL kan en wat test/entiteitregister.test.mjs doet: zolang het object bereikbaar is, elke rij hier naast de CSV leggen en rood worden bij afwijking. Wil de hoofdsessie de omweg weg hebben, dan is de stap: de CSV (of alleen deze vijf kolommen) in de branch van vibe-wt-fase0 opnemen; daarna kan adviesVoor() een pad in de eigen werkboom lezen.",
+    "gelezen_op": "2026-11-30",
+    "meetwijze": "Google Autocomplete (hl=nl, gl=nl) 2026-11-29, GSC-export 2026-08-28 t/m 2026-11-27, en een SERP-lijst via een US-only harnas. Zie de bron voor de onderbouwing per rij.",
+    "commitstaat_gemeten_met": "git -C /Users/mounirvanbinsbergen/projects/vibe-wt-seogeo ls-files --error-unmatch <pad> | git log --oneline -- <pad> | git merge-base --is-ancestor bde1b2a HEAD | git branch -r --contains HEAD | git rev-parse --git-common-dir — alle vijf gedraaid op 2026-11-30"
+  },
+  "_adviesbetekenis": {
+    "BOUWEN": "zoekvraag aangetoond, zakelijke intentie, en informatie die per entiteit echt verschilt",
+    "PROEF": "bouw er precies een en meet, geen laag",
+    "UITSTELLEN": "niet nu; de voorwaarde die ontbreekt staat in de bron",
+    "AFWIJZEN": "niet bouwen. Een poort die deze entiteitsoort toch doorlaat, is kapot"
+  },
+  "_telling": {
+    "AFWIJZEN": 23,
+    "BOUWEN": 12,
+    "UITSTELLEN": 8,
+    "PROEF": 10
+  },
+  "adviezen": [
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "Batterijmodel of -systeem per fabrikant (merk x model)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "Capaciteit of configuratie als entiteit (<n> kWh batterij, <n> kVA, <n> laadpunten, <n> kW snellader)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "Aansluitcapaciteit en aansluitwaarde (3x25A t/m 3x80A, kleinverbruik/grootverbruik)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "Laadpaalmodel, omvormer, EMS-model en koppelvlakstandaarden (OCPP, OCPI, Modbus, EEBUS)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "Technische toepassing per branche (techniek x branche)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AFWEZIG",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "Vergelijkingen (kWh vs kW, AC vs DC laden, batterij vs netverzwaring, SDE++ vs EIA)",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "EMS / energiemanagementsysteem als entiteit",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "NIEUW: Netbeheerprocedure x netbeheerder (non-firm ATO, GTV, congestiemanagement, capaciteitsbeperkingscontract, verzwaring, traforuimte, bouwaansluiting)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "NIEUW: PGS 37-2 en de vergunnings-/veiligheidsentiteit van batterijopslag",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Technische en productentiteiten",
+      "naam": "NIEUW: Laadplein voor zwaar vervoer (elektrische vrachtwagens en trucks)",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "Energiehubs en collectieve energieprojecten (per hub, met naam)",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "Nieuwe distributiecentra en logistieke ontwikkelingen (per DC)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "Nieuwe of uitbreidende bedrijventerreinen (per terrein)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "Verduurzamings- en renovatieprogramma's van woningcorporaties (per project/complex)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AFWEZIG",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "Elektriciteitsinfrastructuurprojecten (hoogspanningsstations, netuitbreidingen)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "Aanbestedingen als entiteit (TenderNed)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AFWEZIG",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "EIGEN KANDIDAAT A: batterijparken en grootschalige opslagprojecten (BESS, per project)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "EIGEN KANDIDAAT B: contractvorm x netbeheerder (GTO, G-CBC, GDS, VVTR)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Project- en initiatiefentiteiten (het Unrealtor-equivalent): energiehubs, distributiecentra, bedrijventerreinontwikkelingen, corporatieprogramma's, netinfraprojecten, aanbestedingen",
+      "naam": "EIGEN KANDIDAAT C: het collectief op het terrein (energiecooperatie, parkmanagement, ondernemersvereniging)",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Bedrijventerrein (IBIS)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Energiehub / smart energy hub per locatie (zelf toegevoegd)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Netbeheerder als verzorgingsgebied, zónder plaatsnaam (zelf toegevoegd)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Commercieel vastgoedobject / adres (eigen projectobjecten)",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Provincie",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Netcongestiegebied / voedingsgebied",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Gemeente",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Netbeheerder × gemeente",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Postcodegebied PC4 en PC6",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Geografische entiteiten — en de hoofdaanname (bedrijventerrein) onder vuur",
+      "naam": "Logistieke corridor / snelweglocatie / logistiek park (zelf toegevoegd)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Laadpuntverplichting bestaande niet-woongebouwen (EPBD IV / Bbl)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Energiebesparingsplicht en informatieplicht (deadline 1 december 2027)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Non-firm ATO en flexibele transportcontracten per netbeheerder (zelfbedacht)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "EIA, MIA, Vamil en KIA — de combinatie- en rekenvraag",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "SPRILA",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Flex-e (subsidie flexibel elektriciteitsverbruik)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "PGS 37-1 (stationaire lithium-ion energieopslagsystemen)",
+      "advies": "BOUWEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Subsidie zakelijke batterij als overzichtspagina (bestaande /subsidies verrijken)",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Energielabel C voor kantoren",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Energielabel per gebouwtype en EP-Online als databron",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "EED-auditplicht",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Gecontracteerd vermogen en capaciteitstarief (zelfbedacht)",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "HOOG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Dak verhuren voor zonnepanelen (de enige financieringsvorm met zoekvraag)",
+      "advies": "PROEF",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "SCIOS scope 10 en scope 12",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "SDE++",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Erkende Maatregelenlijst (EML) als maatregelenregister",
+      "advies": "UITSTELLEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "MIDDEL"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Programmatic laag van 162 subsidieregelingen uit de RVO open-data-API",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AFWEZIG",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Provinciale en gemeentelijke subsidieregelingen",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "ONBEKEND",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Financieringsvormen: koop, lease, huur, exploitatie zonder investering, ESCo, PPA",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AFWEZIG",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "PGS 37-2 (opslag van losse lithiumhoudende energiedragers)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "NEN 1010, NEN 3140 en NEN-EN-IEC 62933",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "GEEN"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "CSRD",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Paris Proof",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_ZWAK",
+      "commercieel": "LAAG"
+    },
+    {
+      "klasse": "Financiële, juridische en verplichtingsentiteiten",
+      "naam": "Energiebelasting en teruggaafregelingen (zelfbedacht)",
+      "advies": "AFWIJZEN",
+      "zoekvraag_oordeel": "AANGETOOND_STERK",
+      "commercieel": "LAAG"
+    }
+  ]
+}

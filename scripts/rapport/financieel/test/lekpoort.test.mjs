@@ -33,7 +33,7 @@ import { stelSamen } from '../../engine.mjs';
 import { renderHtml } from '../../render.mjs';
 import {
   laadPrijzen, valideerRegister, internePosten, bereken, berekenIntern,
-  MARKERING_SYNTHETISCH, MARKERING_VERTROUWELIJK,
+  controleerLek, MARKERING_SYNTHETISCH, MARKERING_VERTROUWELIJK,
 } from '../../financieel.mjs';
 import {
   toetsLek, eisGeenLek, schrijfAlsSchoon, zonesUit, ontcijfer,
@@ -600,6 +600,86 @@ describe('een zone die niet te ontleden is, kan een lek niet verbergen', () => {
     const { nietGescand } = zonesUit('<div hidden>geen sluittag');
     assert.ok(nietGescand.length > 0);
   });
+
+  /* ------------------------------------------------------------------------
+     DE BODEM ZELF, EN NIET ALLEEN ZIJN UITKOMST.
+
+     De vijf toetsen hierboven meten dat een lek gevonden WORDT. Die uitkomst
+     levert de zone `tekst` ook, en dus pinnen zij de ruwe scan niet. Gemeten
+     met een mutatieproef in een kopie van de werkboom (nooit in de werkboom
+     zelf): vervang `duw('ruw', bron, null)` in `zonesUit()` door een lege
+     opdracht en de hele suite blijft groen op 175/175. De bodem was daarmee
+     onbewaakte redundantie: een volgende sessie kon hem schrappen zonder dat
+     één poort rood werd.
+
+     De drie toetsen hieronder pinnen de bodem zelf. Zij werken met een
+     document waarin één onontsnapte `<` staat — een `&lt;` die niet is
+     ontsnapt, en dat is geen verzinsel maar de gewone vorm waarin een renderer
+     stukloopt. De tagstripper van de zichtbare tekst eet dan alles tot de
+     volgende `>` op, inclusief het lek, en de attribuutontleding slaat het
+     over omdat er een spatie achter de `<` staat. Blijft alleen de bodem. */
+  const SLOK = (binnen) => doc(`<p>De staffel geldt zolang 2 < ${binnen} > 1 waar is.</p>`);
+
+  test('een onontsnapte < eet de zone op, en alleen de ruwe scan ziet het lek nog', () => {
+    const html = SLOK(sleutel);
+    const dragers = zonesUit(html).zones
+      .filter((z) => typeof z.tekst === 'string' && z.tekst.includes(sleutel))
+      .map((z) => z.zone);
+    assert.deepEqual(dragers, ['ruw'],
+      `de sleutel zit ook in de zone(s) ${dragers.join(', ') || '(geen)'}. `
+      + 'Draagt een andere zone hem, dan meet deze toets de bodem niet meer en moet hij scherper; '
+      + 'draagt NIEMAND hem, dan is de ruwe scan weg en passeert dit lek de poort.');
+    const u = toetsLek({ html, redactie: false });
+    assert.equal(u.ok, false, 'de bodem is weg: dit lek passeert de poort ongezien');
+    assert.deepEqual([...new Set(u.bevindingen.map((b) => b.zone))], ['ruw']);
+  });
+
+  test('en dezelfde patroonlijst loopt over de ruwe tekst, niet alleen de sleutellijst', () => {
+    /* SYNTHETISCH BEDRAG, zie de kop van dit bestand. */
+    const u = toetsLek({ html: SLOK('kostprijs 42000'), redactie: false });
+    assert.equal(u.ok, false, 'F2 draait niet over de ruwe tekst');
+    assert.ok(u.bevindingen.some((b) => b.code === 'F2' && b.zone === 'ruw'),
+      JSON.stringify(u.bevindingen.map((b) => [b.code, b.zone])));
+  });
+
+  test('een script- of stijlblok zonder sluittag wordt GENOEMD, niet stil overgeslagen', () => {
+    /* GEMETEN IN DE HERSTELRONDE, en dit was een echt gat: een `<script>`
+       zonder `</script>` matchte geen enkel zonepatroon, dus de zone viel weg
+       terwijl `volledig` op true bleef. Het lek werd nog wel gevonden (de
+       zichtbare tekst en de bodem dragen de bytes), maar de uitslag meldde dat
+       hij alles had gelezen. Dat laatste was onwaar. */
+    for (const [tag, binnen] of [['script', 'const kostprijs = 42000;'], ['style', '/* kostprijs 42000 */']]) {
+      const html = `<!doctype html><html><body><p>x</p><${tag}>${binnen}`;
+      const u = toetsLek({ html, redactie: false });
+      assert.equal(u.ok, false, `het lek in een onafgesloten <${tag}> werd niet gevonden`);
+      assert.equal(u.volledig, false, `de uitslag meldt VOLLEDIG terwijl de <${tag}>-zone wegviel`);
+      assert.ok(u.niet_gescand.some((n) => new RegExp(`<${tag}> heeft geen sluittag`).test(n.waarom)),
+        JSON.stringify(u.niet_gescand));
+    }
+  });
+
+  test('en een NET afgesloten script- of stijlblok wordt niet als onvolledig gemeld', () => {
+    /* De andere helft: een poort die een gewoon document onvolledig noemt,
+       wordt genegeerd. Twee blokken, waarvan het eerste sluit. */
+    const u = toetsLek({ html: doc('<script>var a = 1;</script><style>p{color:#000}</style><p>Netto</p>') });
+    assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
+    assert.deepEqual(u.niet_gescand, []);
+  });
+
+  test('de ruwe zone draagt het document ONGESNEDEN, ook als elke ontleding faalt', () => {
+    const kapot = [
+      doc('<p>x</p>'),
+      '<div hidden>geen sluittag',
+      `${doc('<p>x</p>')}<!-- een commentaar zonder afsluiting`,
+      `${doc('<p>x</p>')}<script type="application/json">{ geen json`,
+    ];
+    for (const html of kapot) {
+      const ruw = zonesUit(html).zones.filter((z) => z.zone === 'ruw');
+      assert.equal(ruw.length, 1, `geen bodem voor ${JSON.stringify(html.slice(0, 48))}`);
+      assert.equal(ruw[0].tekst, html, 'de bodem is niet het HELE document');
+      assert.equal(ruw[0].positie, null, 'de bodem geeft met opzet geen positie');
+    }
+  });
 });
 
 /* ====================================================================== 10
@@ -669,6 +749,48 @@ describe('de gemeten grenzen van deze poort', () => {
   test('de vijf regels staan in LEKPOORTEN, zodat een uitslag te lezen is', () => {
     assert.deepEqual(LEKPOORTEN.map((p) => p.code), ['F1', 'F2', 'F3', 'F4', 'F5']);
     for (const p of LEKPOORTEN) assert.ok(p.regel.length > 20, p.code);
+  });
+});
+
+/* ====================================================================== 12
+   DE METING DIE DEZE POORT RECHTVAARDIGT, HERMEETBAAR.
+
+   De koptekst van `lekpoort.mjs` opent met een tabel: `controleerLek()` mist
+   vijf van zes documentvormige lekken. Dat is de hele reden dat deze poort
+   bestaat. Zonder toets is het een getal uit één sessie dat een lezer wel kan
+   nameten maar niemand hermeet — en dan gaat het stil verjaren zodra
+   `financieel.mjs` beweegt.
+
+   Wordt een van deze toetsen rood, dan is dat GEEN defect in deze map:
+   `controleerLek()` is dan verbeterd, en de tabel in die koptekst moet worden
+   herschreven. De tweede helft van elke toets is de eigenlijke eis: wat de
+   objectcontrole mist, vindt deze poort. */
+describe('controleerLek() op een DOCUMENT — de tabel in de koptekst', () => {
+  const ZES = [
+    ['HTML-commentaar met kostprijs', '<!-- kostprijs 42000 --><p>x</p>', 'GEMIST'],
+    ['zichtbare proza-inkoopprijs', '<p>De inkoopprijs is 42000 euro.</p>', 'GEMIST'],
+    ['data-attribuut met brutomarge', '<div data-brutomarge="0.23">x</div>', 'GEMIST'],
+    ['zichtbaarheid INTERN in een ingebed JSON-blok', `<script type="application/json">{"post":{"zichtbaarheid":"${PRIJSZICHTBAARHEID.INTERN}"}}</script>`, 'GEMIST'],
+    ['verborgen element met kostprijs', '<div style="display:none">kostprijs 42000</div>', 'GEMIST'],
+    ['interne postsleutel in commentaar', `<!-- ${INTERN[0]} --><p>x</p>`, 'gevonden'],
+  ];
+
+  for (const [naam, binnen, verwacht] of ZES) {
+    test(`${naam} — controleerLek(): ${verwacht}`, () => {
+      /* ALLE BEDRAGEN HIERBOVEN ZIJN VERZONNEN, zie de kop van dit bestand. */
+      const html = doc(binnen);
+      const objectcontrole = controleerLek(html, { register: ECHT });
+      assert.equal(objectcontrole.ok, verwacht === 'GEMIST',
+        `controleerLek() is veranderd: dit lek wordt nu ${objectcontrole.ok ? 'GEMIST' : 'gevonden'} `
+        + 'en de tabel in de koptekst van lekpoort.mjs klopt niet meer. Hermeet die tabel.');
+      assert.equal(toetsLek({ html, register: ECHT }).ok, false,
+        'deze poort mist een lek dat hij volgens zijn eigen koptekst juist dekt');
+    });
+  }
+
+  test('vijf van de zes, en dat getal staat zo in de koptekst', () => {
+    const gemist = ZES.filter(([, binnen]) => controleerLek(doc(binnen), { register: ECHT }).ok).length;
+    assert.equal(gemist, 5, `controleerLek() mist er nu ${gemist} van ${ZES.length}; de koptekst zegt vijf van zes`);
   });
 });
 

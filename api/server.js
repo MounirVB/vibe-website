@@ -108,9 +108,34 @@ app.use("/", rapportage.uitgifteRoutes);
 
 app.get("/api/intern/rapportage/toestand", (req, res) => {
   /* Operationeel inzicht voor het dashboard (§47). Geen klantgegevens, alleen
-     tellingen. Afgeschermd met een gedeelde sleutel wanneer die is gezet. */
-  const sleutel = process.env.BEHEER_SLEUTEL;
-  if (sleutel && req.get("X-Beheer-Sleutel") !== sleutel) {
+     tellingen.
+
+     TWEE DINGEN GEMETEN EN GEREPAREERD.
+
+     1. TWEE NAMEN VOOR DEZELFDE SLEUTEL. Hier stond `BEHEER_SLEUTEL`,
+        terwijl de rest van het systeem — scripts/dev-server.mjs en
+        api/rapport/beheer.js — `RAPPORT_BEHEER_SLEUTEL` gebruikt. Wie de
+        laatste zet, en dat is wat elke andere laag voorschrijft, laat deze
+        route dus volledig open staan. Beide namen worden nu gelezen.
+
+     2. "WANNEER DIE IS GEZET" IS GEEN GRENDEL. Een route onder /api/intern/
+        die zonder sleutel gewoon antwoordt, is open — en of hij open staat,
+        hing af van een omgevingsvariabele die iemand moest onthouden.
+        Zonder sleutel antwoordt hij nu 503 met wat er moet worden gezet,
+        zoals api/rapport/beheer.js dat al deed. Dat is een gedragsverandering
+        voor een opstelling waar de variabele ontbreekt; de melding zegt
+        precies wat er moet gebeuren. */
+  const sleutel = process.env.RAPPORT_BEHEER_SLEUTEL || process.env.BEHEER_SLEUTEL;
+  if (!sleutel) {
+    return res.status(503).json({
+      ok: false,
+      error: "niet_ingericht",
+      waarom: "deze route is afgeschermd; zet RAPPORT_BEHEER_SLEUTEL om hem te gebruiken",
+    });
+  }
+  if (req.get("X-Beheer-Sleutel") !== sleutel) {
+    /* 404 en niet 401: een route onder /api/intern/ hoort voor iemand zonder
+       sleutel niet te bestaan. */
     return res.status(404).json({ ok: false, error: "not_found" });
   }
   return res.json({

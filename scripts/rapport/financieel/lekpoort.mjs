@@ -7,14 +7,18 @@
    `financieel.mjs` heeft al een lekcontrole: `controleerLek()`. Die loopt een
    JAVASCRIPT-OBJECT af en is goed in wat hij doet. Maar hij wordt op precies
    één plek aangeroepen — `bewaakPubliekeUitkomst()` binnen `bereken()` — en
-   `bereken()` wordt door de rapportmotor vandaag nergens aangeroepen. Gemeten
-   in deze sessie met een grep over de hele repo: de enige invoer uit
-   `financieel.mjs` buiten de eigen toets is `laadPrijzen` in
-   `module-subsidies.mjs`. Er is dus NIETS dat naar het document kijkt dat de
-   klant werkelijk in handen krijgt.
+   `bereken()` wordt door de rapportmotor nergens aangeroepen. Gemeten over
+   `scripts/`, `api/`, `aanvraag/` en `vibe/`, en alleen op echte invoer
+   (`from '…'`, niet op een pad in commentaar): de enige PRODUCTIE-invoer uit
+   `financieel.mjs` is `laadPrijzen` in `module-subsidies.mjs`; verder voeren
+   alleen toetsen hem in. Er is dus niets in het pad dat naar het document
+   kijkt dat de klant werkelijk in handen krijgt. Die meting verjaart niet in
+   proza: `test/naden.test.mjs` doet haar bij elke run opnieuw en wordt rood
+   zodra een productiemodule de rekenkern invoert.
 
    En een document is geen object. Gemeten met zes documentvormige lekken tegen
-   `controleerLek()` op een HTML-string:
+   `controleerLek()` op een HTML-string — de tabel hieronder wordt bij elke run
+   hermeten door 'controleerLek() op een DOCUMENT' in `test/lekpoort.test.mjs`:
 
      HTML-commentaar met kostprijs .................... GEMIST
      zichtbare proza-inkoopprijs ...................... GEMIST
@@ -68,7 +72,25 @@
    die stilvalt op wat hij niet begrijpt, is geen poort. Daarom gaat dezelfde
    patroonlijst ALTIJD ook over de hele ruwe tekst. Een zone die niet te
    ontleden is, kan daardoor een treffer nooit verbergen; hij levert alleen een
-   minder precieze vindplaats op. Dat is met een toets vastgelegd.
+   minder precieze vindplaats op.
+
+   WAT DIE BODEM VASTHOUDT, en wat niet. Tot deze ronde stond hier "dat is met
+   een toets vastgelegd" en dat was ONWAAR. De vier toetsen onder 'een zone die
+   niet te ontleden is, kan een lek niet verbergen' meten de UITKOMST, en die
+   uitkomst levert de zone `tekst` net zo goed. Gemeten met een mutatieproef in
+   een kopie van de werkboom: `duw('ruw', bron, null)` uit `zonesUit()` halen
+   liet de suite zoals zij er toen stond VOLLEDIG groen — alle 175 toetsen. De
+   bodem was onbewaakte redundantie.
+
+   Sinds deze ronde pinnen drie toetsen hem wél, en zij hangen aan een document
+   waarin de bodem de ENIGE zone is die het lek nog ziet: één onontsnapte `<`
+   (een `&lt;` die niet is ontsnapt) laat de tagstripper van de zichtbare tekst
+   alles tot de volgende `>` opeten, en de attribuutontleding slaat het over
+   omdat er een spatie achter de `<` staat. Dezelfde mutatieproef op de suite
+   van NA deze ronde: zonder de bodem passeert dat lek de poort (`ok: true`) en
+   vallen die drie toetsen om — gemeten 194 van 197 op dat moment. Met de bodem
+   valt het lek als F1 in zone `ruw`. Zie 'een onontsnapte < eet de zone op' in
+   `test/lekpoort.test.mjs`.
 
    WAT DEZE POORT NIET VINDT, gemeten en niet vergeten:
      - een LOS GETAL dat gelijk is aan een interne prijs. Dezelfde grens als
@@ -312,6 +334,27 @@ export function zonesUit(html) {
   }
   for (const m of bron.matchAll(/<style([^>]*)>([\s\S]*?)<\/style\s*>/gi)) {
     duw('stijl', m[2], m.index);
+  }
+
+  /* 2b — EEN SCRIPT- OF STIJLBLOK ZONDER SLUITTAG. Gemeten in de
+     herstelronde: zo'n blok matcht de twee patronen hierboven niet, dus de
+     zone viel stil weg terwijl `volledig` op true bleef staan. De BYTES waren
+     gedekt — de zichtbare tekst en de bodem hebben ze — maar een poort die
+     niet noemt wat hij kwijt is, meldt groen over iets wat hij niet heeft
+     gelezen, en dat is precies de blinde poort waar de koptekst van dit
+     bestand tegen waarschuwt. */
+  for (const tag of ['script', 'style']) {
+    const open = new RegExp(`<${tag}(?:\\s[^>]*)?>`, 'gi');
+    const sluit = new RegExp(`</${tag}\\s*>`, 'i');
+    let m;
+    while ((m = open.exec(bron)) !== null) {
+      if (sluit.test(bron.slice(m.index + m[0].length))) continue;
+      nietGescand.push({
+        zone: tag === 'script' ? 'script' : 'stijl',
+        positie: m.index,
+        waarom: `<${tag}> heeft geen sluittag; de zonegrens is onbekend en dit blok is alleen als zichtbare tekst en via de ruwe scan getoetst`,
+      });
+    }
   }
 
   /* 3 — attributen. Naam EN waarde. `data-brutomarge="0.23"` lekt in de naam,

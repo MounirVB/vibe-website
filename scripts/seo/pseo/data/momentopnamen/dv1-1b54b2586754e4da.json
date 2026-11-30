@@ -1,0 +1,75 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "bedrijfspand",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "adres": {
+      "status": "ONBEKEND",
+      "waarde": null,
+      "opgehaald": "2026-11-30",
+      "bron": "PDOK Locatieserver",
+      "waarom": "geen adresgegevens opgegeven",
+      "herkomst": "DOOR_GEBRUIKER_VERSTREKT"
+    },
+    "gemeente": null,
+    "gemeenteNaamGelicentieerd": false,
+    "geoBron": {
+      "_toelichting": "Gegenereerd door scripts/seo/haal-geo.mjs. Niet met de hand bijwerken — draai het script opnieuw.",
+      "bron": "PDOK Locatieserver v3_1 (bron: BZK Bestuurlijke Grenzen)",
+      "endpoint": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free",
+      "ophaaldatum": "2026-10-10",
+      "stabiele_sleutel": "CBS-gemeentecode (vier tekens, met voorloopnul)",
+      "aantal_gemeenten": 342,
+      "aantal_provincies": 12,
+      "numfound_bij_ophalen": 342,
+      "licentie": "PDOK/BZK — open data, bronvermelding verplicht. Zie https://www.pdok.nl/",
+      "waarschuwing": "Het gemeenteregister verandert bij herindelingen, doorgaans per 1 januari. Draai dit script opnieuw voor elke release; de poort stelt het aantal dan opnieuw vast in plaats van het aan te nemen."
+    },
+    "_blokkade": "er is geen gemeente vastgesteld en geen gemeente opgegeven",
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "bedrijfspand",
+      "entiteit": "pand",
+      "collectief": false,
+      "rol": null,
+      "panden": [],
+      "dak": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "Zonder pandidentiteit uit de Basisregistratie is er geen pand om het dak aan toe te rekenen. Wij vullen dat niet in met het adres.",
+        "panden": [],
+        "dubbel_overgeslagen": 0,
+        "aantal_verblijfsobjecten": null,
+        "genegeerd": null
+      },
+      "oppervlak": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "Zonder pandidentiteit uit de Basisregistratie is er geen pand om het dak aan toe te rekenen. Wij vullen dat niet in met het adres.",
+        "basis": null,
+        "m2": null,
+        "m2_min": null,
+        "m2_max": null
+      },
+      "potentieel": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "zonder pandidentiteit is er geen dak waar een potentieel op gebaseerd kan worden.",
+        "panden": [],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": null
+      }
+    },
+    "_generatiedatum": "2026-11-30"
+  },
+  "aanvraag": {
+    "vastgoedtype": "bedrijfspand",
+    "synthetisch": true
+  },
+  "gemeten": null,
+  "generatiedatum": "2026-11-30"
+}

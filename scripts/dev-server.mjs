@@ -12,7 +12,7 @@
    omgeving. Een ontwikkelserver die per ongeluk een echte lead aanmaakt, is
    precies het scenario dat de opdracht verbiedt.
    ========================================================================== */
-import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, extname, dirname, resolve, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -78,11 +78,26 @@ app.use('/api/intern/beheer', maakBeheerRoutes({
   verwerkOpnieuw: keten.verwerkOpnieuw,
 }));
 
-app.get('/api/intern/rapportage/toestand', (_req, res) => res.json({
-  ok: true, wachtrij: keten.wachtrij.toestand(),
-  mail: { modus: keten.mail.modus, verzonden: keten.mail.verzonden.length },
-  crm: { modus: keten.crm.modus, geregistreerd: keten.crm.geregistreerd.length },
-}));
+/* DEZELFDE GRENDEL ALS IN api/server.js. GEMETEN: deze route gaf hier 200 met
+   én zonder sleutel — er zat helemaal geen controle op, terwijl zij
+   /api/intern/ heet. De ontwikkelserver luistert alleen op 127.0.0.1, dus het
+   risico is klein; maar een route die in de ontwikkelopstelling open staat en
+   in productie dicht, is een route waarvan niemand het gedrag kent. */
+app.get('/api/intern/rapportage/toestand', (req, res) => {
+  const sleutel = process.env.RAPPORT_BEHEER_SLEUTEL;
+  if (!sleutel) {
+    return res.status(503).json({ ok: false, waarom: 'RAPPORT_BEHEER_SLEUTEL ontbreekt' });
+  }
+  if (req.get('x-beheer-sleutel') !== sleutel) {
+    return res.status(404).json({ ok: false, error: 'not_found' });
+  }
+  return res.json({
+    ok: true,
+    wachtrij: keten.wachtrij.toestand(),
+    mail: { modus: keten.mail.modus, verzonden: keten.mail.verzonden.length },
+    crm: { modus: keten.crm.modus, geregistreerd: keten.crm.geregistreerd.length },
+  });
+});
 
 /* Wat de testadapters hebben vastgelegd — zodat een browsertest de mail en de
    lead kan controleren zonder in de serveruitvoer te hoeven lezen. */
@@ -143,7 +158,30 @@ const server = app.listen(POORT, '127.0.0.1', () => {
   console.log(`ontwikkelserver op http://127.0.0.1:${p}`);
   console.log(`  aanvraagreis   http://127.0.0.1:${p}/aanvraag/`);
   console.log(`  beheer         http://127.0.0.1:${p}/beheer/`);
-  console.log(`  beheersleutel  ${process.env.RAPPORT_BEHEER_SLEUTEL}`);
+  /* DE SLEUTEL GAAT NAAR EEN BESTAND, NIET NAAR STDOUT.
+
+     GEMETEN: `console.log(... ${RAPPORT_BEHEER_SLEUTEL})` zette de WAARDE op
+     stdout. Wie de server start met `> log.txt` — en dat doet iedereen die
+     hem op de achtergrond draait — maakt daarmee een bestand met een geldig
+     geheim erin. Gemeten in de scratchpad van deze machine: 13 logbestanden
+     over 12 ontwikkelsessies, waarvan er één bij een op dat moment DRAAIENDE
+     server hoorde.
+
+     `api/server.js` doet het al goed: die drukt `present` of `MISSING` af en
+     nooit de waarde. Hier kan dat niet helemaal, want wie het beheerscherm
+     wil openen heeft de sleutel nodig. Dus: het bestand draagt hem, met
+     rechten 0600, en stdout draagt alleen het PAD.
+
+     Het bestand staat in de opslagmap, die al wegwerpmateriaal is en per
+     sessie verschilt. */
+  const sleutelbestand = join(process.env.RAPPORT_OPSLAG, 'beheersleutel.txt');
+  try {
+    mkdirSync(process.env.RAPPORT_OPSLAG, { recursive: true });
+    writeFileSync(sleutelbestand, `${process.env.RAPPORT_BEHEER_SLEUTEL}\n`, { mode: 0o600 });
+    console.log(`  beheersleutel  ${sleutelbestand} (rechten 0600; staat met opzet NIET in dit log)`);
+  } catch (e) {
+    console.log(`  beheersleutel  staat in RAPPORT_BEHEER_SLEUTEL; niet weg te schrijven: ${e.code || e.message}`);
+  }
   console.log(`  toestand       http://127.0.0.1:${p}/api/intern/rapportage/toestand`);
   console.log(`  opslag         ${process.env.RAPPORT_OPSLAG}`);
   console.log('  mail en CRM staan in TESTMODUS — er gaat niets naar buiten');

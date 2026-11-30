@@ -148,11 +148,28 @@ describe('Q01 · een vrijwaring die altijd geldt, is geen taalpoort', () => {
     assert.deepEqual(codes, ['T1', 'T2', 'T3', 'T4'], JSON.stringify(u.bevindingen));
   });
 
-  test('en de WAARSCHUWING blijft door, anders is de poort een muur', () => {
-    /* Het andere been. Een mutatie die de vrijwaring uitzet in plaats van hem
-       altijd te laten gelden (`if (false) continue;`) maakt de poort onbruikbaar
-       streng; deze toets vangt die richting. */
-    const u = toets('Dat het label hier ontbreekt, zegt niets over de hoogte ervan.');
+  test('Q03 · en de WAARSCHUWING blijft door, anders is de poort een muur', () => {
+    /* Het andere been: `if (false) continue;` zet de vrijwaring uit in plaats
+       van hem altijd te laten gelden. Dan wordt de poort onbruikbaar streng en
+       keurt hij de voorbehoudtekst af die de engine ZELF afdrukt — en een poort
+       die altijd rood staat, wordt uitgezet.
+
+       GEMETEN VAL IN DEZE TOETS ZELF. Hier stond eerst 'Dat het label hier
+       ontbreekt, zegt niets over de hoogte ervan.' Die zin raakt GEEN ENKEL
+       patroon, dus zij bewees niets over de vrijwaring: met de vrijwaring uit
+       bleef zij even groen, en de mutatie overleefde. Een zin die de vrijwaring
+       toetst, moet een patroon RAKEN en alleen door de ontkenning in dezelfde
+       zin worden doorgelaten. */
+    const zin = 'Dat het label hier ontbreekt, zegt niets over de hoogte ervan: '
+      + 'een ontbrekend label is geen slecht label.';
+    const u = toets(zin);
     assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
+
+    /* En het bewijs dat deze zin de poort werkelijk raakt: haal de ontkenning
+       eruit en dezelfde woorden worden wél afgekeurd. Zonder dit tweede been
+       zou een zin die niets raakt deze toets ook halen. */
+    const zonderOntkenning = 'Dit pand heeft een ontbrekend label en daarmee een slecht label.';
+    assert.equal(toets(zonderOntkenning).ok, false,
+      'de zin zonder ontkenning raakt T1 niet, dus de eerste helft van deze toets bewijst niets');
   });
 });

@@ -1,0 +1,232 @@
+/* ============================================================================
+   TOETSEN — DE OVERLAPMAATSTAF EN HAAR DREMPELS
+   ----------------------------------------------------------------------------
+   Deze toetsen houden twee dingen vast die anders stil wegglijden:
+
+   1 · DE DEFINITIE. Als de shingles hier anders worden gemaakt dan in poort 11
+       van `scripts/seo/audit.mjs`, staan er twee cijfers voor hetzelfde begrip
+       in de repository en weet niemand welke de release tegenhoudt.
+   2 · DE DREMPELS. Zij zijn gekalibreerd op twee populaties in dit corpus. Een
+       drempel die buiten de gemeten band schuift, is geen drempel meer maar een
+       voorkeur.
+   ========================================================================== */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  WORTEL, SHINGLELENGTE, POORT11, PILOTDREMPEL, KERNSIGNAAL_DREMPEL,
+  KERNSIGNAAL_SHINGLELENGTE, KERNSIGNAAL_BAND, GEBIEDSNIVEAUS,
+  shingles, shinglesVanHtml, jaccard, dekking, mainVan, tekstVan,
+  bestaandePaginas, corpusShingles, feitenNietElders, kannibalisatie, kernsignaal,
+} from '../overlap.mjs';
+
+/* ------------------------------------------------------ 1 · de definitie */
+
+test('de shinglelengte is vijf, zoals poort 11', () => {
+  assert.equal(SHINGLELENGTE, 5);
+});
+
+test('shingles maakt elke reeks van vijf opeenvolgende woorden, en niet meer', () => {
+  const s = shingles('een twee drie vier vijf zes');
+  assert.deepEqual([...s].sort(), ['een twee drie vier vijf', 'twee drie vier vijf zes']);
+});
+
+test('een tekst van minder dan vijf woorden levert geen enkele shingle', () => {
+  assert.equal(shingles('een twee drie vier').size, 0);
+});
+
+test('tekstVan haalt script, style, tags en entiteiten weg', () => {
+  const html = '<p>een <b>twee</b> &amp; drie</p><script>kwaad()</script><style>p{}</style>';
+  assert.equal(tekstVan(html), 'een twee drie');
+});
+
+test('mainVan pakt de inhoud van main en niets eromheen', () => {
+  assert.equal(mainVan('<header>x</header><main id="a">kern</main><footer>y</footer>'), 'kern');
+});
+
+test('jaccard en dekking zijn nul bij een lege verzameling', () => {
+  assert.equal(jaccard(new Set(), new Set(['a'])), 0);
+  assert.equal(dekking(new Set(['a']), new Set()), 0);
+});
+
+test('jaccard van een verzameling met zichzelf is één, dekking ook', () => {
+  const a = shingles('een twee drie vier vijf zes zeven');
+  assert.equal(jaccard(a, a), 1);
+  assert.equal(dekking(a, a), 1);
+});
+
+test('dekking is de deling door de KLEINSTE en loopt dus hoger op dan jaccard', () => {
+  const klein = shingles('een twee drie vier vijf');
+  const groot = shingles('een twee drie vier vijf zes zeven acht negen tien');
+  assert.equal(dekking(klein, groot), 1, 'de kleine zit volledig in de grote');
+  assert.ok(jaccard(klein, groot) < 0.2, `jaccard was ${jaccard(klein, groot)}`);
+});
+
+/* -------------------------------------- 2 · pariteit met poort 11 van audit */
+
+test('de definitie van poort 11 in audit.mjs is woordelijk dezelfde als hier', () => {
+  /* Geen gedeelde module: poort 11 zit midden in audit.mjs en is niet
+     geëxporteerd. Daarom toetsen wij de TEKST van die poort op de drie regels
+     die de maat bepalen. Verandert audit.mjs zijn maat, dan faalt dit en weet
+     de volgende lezer dat overlap.mjs mee moet. */
+  const audit = readFileSync(join(WORTEL, 'scripts', 'seo', 'audit.mjs'), 'utf8');
+  assert.match(audit, /const DREMPEL = 0\.6;/, 'poort 11 houdt geen 0.6 meer aan');
+  assert.match(
+    audit,
+    /for \(let i = 0; i \+ 5 <= woorden\.length; i\+\+\) set\.add\(woorden\.slice\(i, i \+ 5\)\.join\(' '\)\)/,
+    'poort 11 maakt geen vijfwoordreeksen meer'
+  );
+  assert.match(
+    audit,
+    /const jaccard = gedeeld \/ \(sa\.size \+ sb\.size - gedeeld\)/,
+    'poort 11 rekent de jaccard anders'
+  );
+  assert.match(audit, /dekking > 0\.85/, 'poort 11 houdt geen dekking van 0.85 meer aan');
+  assert.equal(POORT11.jaccard, 0.6);
+  assert.equal(POORT11.dekking, 0.85);
+});
+
+test('shinglesVanHtml reproduceert op een echte pagina de maat van poort 11', () => {
+  /* Eén bestaande pagina, met de hand nagerekend langs de stappen van poort 11:
+     main → tekst → kleine letters → splitsen op ruimte → vijfwoordreeksen. */
+  const html = readFileSync(join(WORTEL, 'regios', 'gelderland', 'arnhem.html'), 'utf8');
+  const woorden = tekstVan(mainVan(html)).toLowerCase().split(' ').filter(Boolean);
+  const naPoort11 = new Set();
+  for (let i = 0; i + 5 <= woorden.length; i++) naPoort11.add(woorden.slice(i, i + 5).join(' '));
+  const hier = shinglesVanHtml(html);
+  assert.equal(hier.size, naPoort11.size);
+  assert.equal(jaccard(hier, naPoort11), 1);
+});
+
+/* -------------------------------------------- 3 · de drempels in hun band */
+
+test('de pilotdrempel ligt in de lege band tussen eigen onderwerp en sjabloonfamilie', () => {
+  assert.ok(
+    PILOTDREMPEL.jaccard > PILOTDREMPEL.eigen_onderwerp_max_jaccard,
+    'de drempel laat geen enkele bestaande pagina met een eigen onderwerp vallen'
+  );
+  assert.ok(
+    PILOTDREMPEL.jaccard < PILOTDREMPEL.sjabloonfamilie_min_jaccard,
+    'de drempel weigert de sjabloonfamilie'
+  );
+  assert.ok(
+    PILOTDREMPEL.dekking > PILOTDREMPEL.eigen_onderwerp_max_dekking
+      && PILOTDREMPEL.dekking < PILOTDREMPEL.sjabloonfamilie_min_dekking,
+    'de dekkingsdrempel ligt niet in haar band'
+  );
+});
+
+test('de pilotdrempel is strenger dan poort 11, en strenger dan de weerlegde as', () => {
+  assert.ok(PILOTDREMPEL.jaccard < POORT11.jaccard);
+  assert.ok(
+    PILOTDREMPEL.jaccard < PILOTDREMPEL.weerlegde_as_min_jaccard,
+    'een nieuwe pagina mag niet in de band komen van de laag die 29 klikken opleverde'
+  );
+});
+
+test('de kernsignaaldrempel ligt tussen de twee gemeten banden', () => {
+  assert.equal(KERNSIGNAAL_SHINGLELENGTE, 3);
+  assert.ok(KERNSIGNAAL_DREMPEL > KERNSIGNAAL_BAND.eigen_onderwerp_p95);
+  assert.ok(KERNSIGNAAL_DREMPEL < KERNSIGNAAL_BAND.zelfde_onderwerp_min);
+});
+
+test('de drempel voor eigen feiten is drie en wordt niet stil verlaagd', () => {
+  assert.equal(PILOTDREMPEL.min_eigen_feiten, 3);
+});
+
+/* ----------------------------------------------------- 4 · tegen het corpus */
+
+test('het corpus is de 448 pagina’s uit de classificatie', () => {
+  assert.equal(bestaandePaginas().length, 448);
+  assert.ok(corpusShingles().size >= 440, `maar ${corpusShingles().size} pagina's gelezen`);
+});
+
+test('feitenNietElders ziet een feit dat al op een bestaande pagina staat', () => {
+  /* "Energie-infrastructuur voor bedrijven in Arnhem" is de h1 van
+     /regios/gelderland/arnhem en staat dus in het corpus. */
+  const uit = feitenNietElders([
+    'Energie-infrastructuur voor bedrijven in Arnhem',
+    'zqx-een-tekst-die-nergens-in-dit-corpus-voorkomt-4821',
+  ]);
+  assert.deepEqual(uit, ['zqx-een-tekst-die-nergens-in-dit-corpus-voorkomt-4821']);
+});
+
+test('feitenNietElders vergelijkt letterlijk en in kleine letters, zonder synonymie', () => {
+  const uit = feitenNietElders(['ENERGIE-INFRASTRUCTUUR VOOR BEDRIJVEN IN ARNHEM']);
+  assert.deepEqual(uit, [], 'hoofdletters mogen geen nieuw feit maken');
+});
+
+/* ------------------------------------------------- 5 · de kannibalisatieregels */
+
+const kaleKandidaat = {
+  url: '/een-route-die-niet-bestaat-7781',
+  titel: 'Een volstrekt eigen titel over zqx vierenveertig',
+  h1: 'Een volstrekt eigen kop over zqx vierenveertig',
+  beschrijving: 'Een beschrijving met woorden die hier nergens anders staan: zqx vierenveertig.',
+  intentie_primair: 'zqx vierenveertig',
+  rapportagetype: null,
+  geografie: { niveau: 'land', naam: 'Nederland', plaats: null },
+};
+
+test('een kandidaat met een volstrekt eigen kernsignaal botst met niets', () => {
+  assert.deepEqual(kannibalisatie(kaleKandidaat), []);
+});
+
+test('een kandidaat op een bestaande url wordt geweigerd met regel URL_BESTAAT', () => {
+  const b = kannibalisatie({ ...kaleKandidaat, url: '/regios/gelderland/arnhem' });
+  assert.ok(b.some((x) => x.regel === 'URL_BESTAAT' && x.url === '/regios/gelderland/arnhem'));
+});
+
+test('hetzelfde aanbod op hetzelfde gebied botst, ook op een andere url', () => {
+  const b = kannibalisatie({
+    ...kaleKandidaat,
+    url: '/netbeheerders/liander/arnhem',
+    rapportagetype: 'gebiedsrapportage',
+    geografie: { niveau: 'gemeente', naam: 'Arnhem', plaats: null },
+  });
+  const raak = b.find((x) => x.regel === 'ZELFDE_AANBOD_ZELFDE_GEBIED');
+  assert.ok(raak, 'de gemeentepagina van Arnhem had moeten botsen');
+  assert.equal(raak.url, '/regios/gelderland/arnhem');
+});
+
+test('op niveau land geldt de gebiedsregel NIET — anders botst elke nationale pagina', () => {
+  /* Elke nationale pagina draagt geografie.naam 'Nederland'. Zou de
+     gebiedsregel daar gelden, dan weigert hij elke nieuwe nationale kandidaat
+     met een bestaand rapportagetype, om een reden die niets met het onderwerp
+     te maken heeft. */
+  assert.equal(GEBIEDSNIVEAUS.has('land'), false);
+  assert.equal(GEBIEDSNIVEAUS.has('geen'), false);
+  const b = kannibalisatie({ ...kaleKandidaat, rapportagetype: 'batterijverkenning' });
+  assert.deepEqual(b.filter((x) => x.regel === 'ZELFDE_AANBOD_ZELFDE_GEBIED'), []);
+});
+
+test('een kandidaat met de titel en kop van een bestaande pagina botst op het kernsignaal', () => {
+  const arnhem = bestaandePaginas().find((p) => p.url === '/regios/gelderland/arnhem');
+  const b = kannibalisatie({
+    url: '/een-andere-route-8821',
+    titel: arnhem.titel,
+    h1: arnhem.h1,
+    beschrijving: arnhem.beschrijving,
+    intentie_primair: arnhem.intentie_primair,
+    rapportagetype: null,
+    geografie: { niveau: 'land', naam: 'Nederland', plaats: null },
+  });
+  const raak = b.find((x) => x.regel === 'ZELFDE_KERNSIGNAAL');
+  assert.ok(raak, 'een kopie van titel, h1 en beschrijving moet botsen');
+  assert.ok(raak.jaccard > KERNSIGNAAL_DREMPEL);
+});
+
+test('kannibalisatie kan ook tegen een eigen lijst lopen, niet alleen tegen het corpus', () => {
+  const eigen = [{ ...kaleKandidaat, url: '/eerder-goedgekeurd-1' }];
+  const b = kannibalisatie({ ...kaleKandidaat, url: '/nummer-twee' }, { tegen: eigen });
+  assert.ok(b.some((x) => x.regel === 'ZELFDE_KERNSIGNAAL' && x.url === '/eerder-goedgekeurd-1'));
+});
+
+test('kernsignaal gebruikt titel, h1, beschrijving en intentie — en niet de url', () => {
+  const t = kernsignaal({
+    titel: 'a', h1: 'b', beschrijving: 'c', intentie_primair: 'd', url: '/moet-er-niet-in',
+  });
+  assert.equal(t, 'a · b · c · d');
+});
