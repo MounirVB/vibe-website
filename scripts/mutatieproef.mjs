@@ -38,6 +38,7 @@
    afbreking hooguit een map in /tmp achterlaten.
    ========================================================================== */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync } from 'node:fs';
+import { AANVULLENDE_MUTATIES, AANVULLENDE_BUNDELS } from './qa/mutatie-aanvullingen.mjs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -99,6 +100,7 @@ const heeft = (n) => argv.includes(`--${n}`);
 const BUNDEL_TIJDSLIMIET_MS = 180000;
 
 const BUNDELS = {
+  ...AANVULLENDE_BUNDELS,
   rapport: 'scripts/rapport/test/rapport.test.mjs',
   uitgifte: 'scripts/rapport/test/uitgifte.test.mjs',
   licentiepoort: 'scripts/rapport/test/licentiepoort.test.mjs',
@@ -368,7 +370,12 @@ const MUTATIES = [
     id: 'B08', groep: 'belangrijk', bundels: ['rapport'],
     waarom: 'een lijstblok wordt nooit gesplitst en loopt dus over',
     bestand: 'scripts/rapport/render.mjs',
-    van: '  if (vast + (itemH[0] || 0) > ruimteMm) return [{ blok, hoogte: gemetenH }];',
+    /* HET ANKER VERLIEP. De variabele heette `ruimteMm` en heet sinds de
+       tabelmargeronde `ruimte`. Een mutatie waarvan het anker niet meer op
+       de code past, is DOOD: hij muteert niets en telt in de uitslag als
+       overlever, waarmee hij de aandacht naar een toetsgat stuurt dat er
+       niet is. Gemeten: de oude tekst komt 0 keer voor, de nieuwe 1 keer. */
+    van: '  if (vast + (itemH[0] || 0) > ruimte) return [{ blok, hoogte: gemetenH }];',
     naar: '  return [{ blok, hoogte: gemetenH }];',
   },
 
@@ -391,7 +398,16 @@ const MUTATIES = [
 
 /* ========================================================================== */
 const GROEP = vlag('groep', null);
-const teDraaien = MUTATIES.filter((m) => !m.overslaan && (!GROEP || m.groep === GROEP));
+/* DE AANVULLENDE MUTATIES VAN QA-05. Zij dichten gaten die de bestaande set
+   niet raakte en staan in een eigen bestand, zodat de set hier leesbaar
+   blijft. Een mutatie met een bestaand id wint NIET van het origineel —
+   anders zou een aanvulling stil een bestaande mutatie kunnen verzachten. */
+const AANGEVULD = [
+  ...MUTATIES,
+  ...AANVULLENDE_MUTATIES.filter((a) => !MUTATIES.some((m) => m.id === a.id)),
+];
+
+const teDraaien = AANGEVULD.filter((m) => !m.overslaan && (!GROEP || m.groep === GROEP));
 
 function draaiBundels(namen) {
   const paden = namen.map((n) => BUNDELS[n]).filter(Boolean);
