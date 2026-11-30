@@ -3,7 +3,28 @@
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const PORT = 8971;
+/* EEN VASTE POORT IS EEN BOTSING DIE WACHT. Hier stond 8971.
+
+   GEMETEN: deze suite slaagt alleen (62/62) en valt om zodra zij samen met
+   de acht andere suites draait — node --test voert bestanden parallel uit en
+   dan bindt een andere run dezelfde poort. Op deze machine draaien bovendien
+   tientallen werkbomen naast elkaar; een vaste poort maakt de uitslag
+   afhankelijk van wat er toevallig nog meer luistert.
+
+   De poort wordt nu door het besturingssysteem toegekend: luister op 0, lees
+   terug welke poort dat werd, en geef hem door. Tussen vrijgeven en opnieuw
+   binden zit een kort venster, maar dat is onvergelijkbaar veel kleiner dan
+   de kans op een vaste poort. */
+import { createServer } from "node:net";
+
+const PORT = await new Promise((klaar, mis) => {
+  const s = createServer();
+  s.on("error", mis);
+  s.listen(0, "127.0.0.1", () => {
+    const { port } = s.address();
+    s.close(() => klaar(port));
+  });
+});
 const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN_OK = "https://www.vibeenergy.nl";
 
