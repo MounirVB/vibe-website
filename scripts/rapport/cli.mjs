@@ -18,6 +18,7 @@ import { meetSectiehoogtes } from './meet.mjs';
 import { naarPdf, vindBrowser } from './pdf.mjs';
 import { toets } from './taalpoorten.mjs';
 import { toetsLicenties } from './licentiepoort.mjs';
+import { toetsLek } from './financieel/lekpoort.mjs';
 
 const argv = process.argv.slice(2);
 const vlag = (n, d = null) => {
@@ -188,6 +189,33 @@ async function een(aanvraag, bestandRuw, map, opties) {
   const { html, bladen } = renderHtml(rapport, { metTelling: true, gemeten });
   mkdirSync(map, { recursive: true });
   const htmlPad = join(map, `${bestand}.html`);
+
+  /* DE LEKPOORT DRAAIT VÓÓR HET SCHRIJVEN, en dat is het hele punt.
+
+     De taalpoort en de licentiepoort draaien hieronder NA het wegschrijven, en
+     voor die twee is dat onschuldig: zij rapporteren over een document dat
+     mag bestaan. Voor een LEKPOORT is die volgorde fataal — zodra een intern
+     bedrag op schijf staat, is het lek onomkeerbaar, en een melding achteraf
+     verandert daar niets aan.
+
+     De poort bestond al in scripts/rapport/financieel/lekpoort.mjs en werd
+     door GEEN ENKELE aanroeper gebruikt; de koptekst van financieel/index.mjs
+     beschreef de naad tot op de ankers. Een poort die niemand aanroept, is
+     geen poort. Dit is de aansluiting. */
+  const json = JSON.stringify(rapport, null, 2);
+  const lek = toetsLek({ rapport, html, json, naam: bestand });
+  const lekUitslag = (lek.bevindingen || []).length
+    ? `FAIL — ${lek.bevindingen.length} bevinding(en)`
+    : `PASS (${lek.getoetst?.zones ?? 0} zones)`;
+  if ((lek.bevindingen || []).length) {
+    /* Niets wegschrijven. Ook de bijlage en de JSON niet: die dragen dezelfde
+       rekenopbouw, en een bijlage wordt juist minder vaak gelezen. */
+    return {
+      bestand, status: 'GEWEIGERD_LEKPOORT',
+      lekbevindingen: lek.bevindingen,
+      fout: `de lekpoort vond ${lek.bevindingen.length} bevinding(en); er is niets weggeschreven`,
+    };
+  }
   writeFileSync(htmlPad, html);
 
   /* DE TECHNISCHE BIJLAGE, als er modules zijn die er een hebben. Een apart
@@ -207,9 +235,21 @@ async function een(aanvraag, bestandRuw, map, opties) {
     const b = renderHtml(rapport, { metTelling: true, gemeten: gemetenBijlage, bijlage: true });
     bijlagePad = join(map, `${bestand}-bijlage.html`);
     bijlageBladen = b.bladen;
+    /* NAAD 2: een EIGEN aanroep en niet meeliften op de uitslag van het
+       kernrapport. De bijlage draagt juist de rekenopbouw en wordt minder
+       vaak gelezen — precies het document waarin een lek lang onopgemerkt
+       blijft. */
+    const lekBijlage = toetsLek({ rapport, html: b.html, naam: `${bestand}-bijlage` });
+    if ((lekBijlage.bevindingen || []).length) {
+      return {
+        bestand, status: 'GEWEIGERD_LEKPOORT',
+        lekbevindingen: lekBijlage.bevindingen,
+        fout: `de lekpoort vond ${lekBijlage.bevindingen.length} bevinding(en) in de bijlage`,
+      };
+    }
     writeFileSync(bijlagePad, b.html);
   }
-  writeFileSync(join(map, `${bestand}.json`), JSON.stringify(rapport, null, 2));
+  writeFileSync(join(map, `${bestand}.json`), json);
 
   /* De taalpoort toetst nu OOK de tekst die alleen in de renderer bestaat:
      de inleiding, de verantwoordingsbladen en de drie grenzen. Die ontbraken,
@@ -221,6 +261,8 @@ async function een(aanvraag, bestandRuw, map, opties) {
     bestand, type: aanvraag.vastgoedtype, status: rapport.status,
     licentiepoort: lic.ok ? `PASS (${lic.bronnen.length} bronnen)` : `FAIL — ${lic.bevindingen.length} bevinding(en)`,
     licentiebevindingen: lic.bevindingen,
+    lekpoort: lekUitslag,
+    lekbevindingen: lek.bevindingen || [],
     dataversie: rapport.dataversie,
     modules: (rapport.modules || []).map((m) => `${m.sleutel}=${m.status}`),
     taalpoorten: t.ok ? `PASS (${t.getoetst} tekstdelen)` : `FAIL — ${t.bevindingen.map((b) => b.code).join(', ')}`,
@@ -331,6 +373,13 @@ async function hoofd() {
     if (u.modules) console.log(`  modules     ${u.modules.join('  ')}`);
     if (u.taalpoorten) console.log(`  taalpoorten ${u.taalpoorten}`);
     if (u.licentiepoort) console.log(`  licenties   ${u.licentiepoort}`);
+    /* De lekpoort hoort naast de andere twee te staan. Een poort die alleen
+       bij een treffer iets zegt, is voor een lezer niet te onderscheiden van
+       een poort die helemaal niet draait — en dat was deze tot vandaag. */
+    if (u.lekpoort) console.log(`  lekpoort    ${u.lekpoort}`);
+    for (const b of (u.lekbevindingen || []).slice(0, 5)) {
+      console.log(`    ${b.code}  ${b.zone || ''}  ${b.waarom}`);
+    }
     for (const b of u.licentiebevindingen || []) console.log(`              ${b.code} ${b.bron}: ${b.waarom}`);
     for (const b of u.bevindingen || []) console.log(`              ${b.code} in ${b.pad}: …${b.fragment}…`);
     if (u.pdfmeting) {
@@ -343,7 +392,11 @@ async function hoofd() {
       for (const b of u.pdfbevindingen) console.log(`              · ${b}`);
     }
   }
-  const stuk = uitslagen.filter((u) => u.status === 'FOUT' || (u.bevindingen || []).length || (u.pdfbevindingen || []).length || (u.licentiebevindingen || []).length);
+  /* `lekbevindingen` hoort hier ook in — zonder die term drukt de CLI de
+     bevindingen af en geeft hij exitcode 0, en dan is het geen poort maar een
+     opmerking. De naadbeschrijving in financieel/index.mjs noemt dit
+     uitdrukkelijk als de stap die wordt vergeten. */
+  const stuk = uitslagen.filter((u) => u.status === 'FOUT' || u.status === 'GEWEIGERD_LEKPOORT' || (u.bevindingen || []).length || (u.pdfbevindingen || []).length || (u.licentiebevindingen || []).length || (u.lekbevindingen || []).length);
   console.log(`\nEINDOORDEEL = ${stuk.length === 0 ? 'PASS' : `FAIL (${stuk.length} van ${uitslagen.length})`}`);
   process.exit(stuk.length === 0 ? 0 : 1);
 }

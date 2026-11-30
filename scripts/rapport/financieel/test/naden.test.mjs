@@ -79,7 +79,7 @@ const inEigenMap = (pad) => pad.split(sep).join('/').startsWith(EIGEN_MAP.split(
 /* ====================================================================== 1
    `index.mjs`: "Gemeten: buiten de eigen toetsen importeert niets in deze
    repository deze map. De poort staat dus klaar en hij staat nog UIT." */
-describe('index.mjs · de poort staat klaar en hij staat UIT', () => {
+describe('index.mjs · de poort is AANGESLOTEN', () => {
   test('de scope van deze meting is niet leeg — anders bewijst zij niets', () => {
     assert.ok(BESTANDEN.length > 100, `slechts ${BESTANDEN.length} codebestanden gevonden onder ${SCOPE.join(', ')}`);
     assert.ok(BESTANDEN.some((b) => b.pad === 'scripts/rapport/cli.mjs'), 'cli.mjs zit niet in de scope');
@@ -89,10 +89,24 @@ describe('index.mjs · de poort staat klaar en hij staat UIT', () => {
     const invoerders = BESTANDEN.filter((b) => !inEigenMap(b.pad))
       .filter((b) => invoerpaden(b.tekst).some((p) => /(?:^|\/)financieel\/[\w.-]+\.mjs$/.test(p) || /(?:^|\/)financieel\/?$/.test(p)))
       .map((b) => b.pad);
-    assert.deepEqual(invoerders, [],
-      'De lekpoort is AANGESLOTEN. Dat is goed nieuws en het maakt de koptekst van '
-      + 'index.mjs onwaar ("de poort staat nog UIT"). Werk die koptekst bij en, als de '
-      + 'aansluiting in cli.mjs zit, ook NAAD 1 en NAAD 2.');
+    /* DEZE TOETS IS OMGEKEERD TOEN DE POORT WERD AANGESLOTEN. Hij eiste eerst
+       dat NIETS buiten deze map de lekpoort invoerde, als struikeldraad: zodra
+       iemand hem aansloot, werd de toets rood en zei de melding wat er moest
+       worden bijgewerkt. Dat is precies gebeurd. Nu bewaakt hij de andere kant
+       op: `cli.mjs` MOET de poort invoeren, want anders is zij er weer uit. */
+    assert.ok(invoerders.includes('scripts/rapport/cli.mjs'),
+      'cli.mjs voert de lekpoort niet meer in; de poort hangt dan nergens '
+      + 'en een intern bedrag komt ongezien op schijf');
+    /* Een TOETS die de poort invoert, is geen tweede aansluiting maar juist
+       de controle erop — scripts/rapport/test/lekpoortnaad.test.mjs bewaakt
+       de volgorde en vuurt een geprepareerd lek af op de poort. Alleen
+       PRODUCTIEcode mag hier bij. */
+    const productie = invoerders
+      .filter((p) => p !== 'scripts/rapport/cli.mjs')
+      .filter((p) => !/\.test\.mjs$/.test(p));
+    assert.deepEqual(productie, [],
+      'een ANDER productiebestand buiten financieel/ voert de lekpoort in; '
+      + 'de aansluiting hoort op één plek te staan');
   });
 });
 
@@ -154,23 +168,31 @@ describe('NAAD 1 · cli.mjs schrijft het document voordat de poorten draaien', (
     }
   });
 
-  test('de eerste wegschrijving staat VOOR de eerste poortaanroep', () => {
+  test('de LEKpoort draait vóór de wegschrijving, de andere twee erna', () => {
+    /* HET ONDERSCHEID WAAR NAAD 1 OM DRAAIT. De taalpoort en de
+       licentiepoort rapporteren over een document dat mag bestaan; dat zij
+       erna draaien is onschuldig en blijft zo. De lekpoort moet ervóór,
+       want een intern bedrag op schijf is onomkeerbaar. */
     const schrijf = cli.indexOf('writeFileSync(htmlPad, html)');
-    const poort = cli.indexOf('toetsLicenties(');
+    const lek = cli.indexOf('const lek = toetsLek(');
+    const licentie = cli.indexOf('toetsLicenties(');
     assert.notEqual(schrijf, -1);
-    assert.notEqual(poort, -1, 'cli.mjs roept toetsLicenties() niet meer aan');
-    assert.ok(schrijf < poort,
-      'De volgorde in cli.mjs is GEWIJZIGD: de poorten draaien nu voor de wegschrijving. '
-      + 'Dat is de verbetering die NAAD 1 vraagt — werk NAAD 1 in financieel/index.mjs bij, '
-      + 'want de beschrijving van de volgordewisseling klopt dan niet meer.');
+    assert.notEqual(lek, -1, 'cli.mjs roept de lekpoort niet aan');
+    assert.notEqual(licentie, -1, 'cli.mjs roept toetsLicenties() niet meer aan');
+    assert.ok(lek < schrijf, 'de lekpoort draait NA het wegschrijven');
+    assert.ok(schrijf < licentie, 'de licentiepoort is naar voren verplaatst — opnieuw meten');
   });
 
-  test('de filter die de exitcode bepaalt, kent de lekbevindingen nog niet', () => {
+  test('de filter die de exitcode bepaalt, kent de lekbevindingen', () => {
+    /* STAP 4 VAN NAAD 1, de stap die wordt vergeten. Zonder deze term drukt
+       de CLI de bevindingen af en geeft hij exitcode 0 — dan is het geen
+       poort maar een opmerking. Deze toets eiste eerst het tegendeel, als
+       struikeldraad; hij bewaakt nu de uitgevoerde stap. */
     const regel = cli.split('\n').find((r) => r.includes('const stuk = uitslagen.filter'));
     assert.ok(regel, 'de filter `const stuk = uitslagen.filter(…)` staat niet meer in cli.mjs; NAAD 1 stap 4 opnieuw meten');
     assert.ok(regel.includes('licentiebevindingen'), 'de filter leest de licentiebevindingen niet meer');
-    assert.ok(!regel.includes('lekbevindingen'),
-      'De filter leest de lekbevindingen al. Stap 4 van NAAD 1 is dan gedaan en die stap moet uit de koptekst.');
+    assert.ok(regel.includes('lekbevindingen'),
+      'de filter leest de lekbevindingen niet; een lek levert dan exitcode 0');
   });
 });
 

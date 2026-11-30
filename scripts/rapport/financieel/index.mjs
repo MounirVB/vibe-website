@@ -28,13 +28,33 @@
                         rood, dan is de werkelijkheid veranderd en moet DIT
                         bestand worden bijgewerkt — niet die toets.
 
-   WAT DIT NIET DOET. Niets hiervan is aangesloten op `engine.mjs`, `cli.mjs`
-   of `render.mjs`. Die bestanden zijn van de hoofdsessie en zijn hier alleen
-   GELEZEN. Gemeten over `scripts/`, `api/`, `aanvraag/` en `vibe/`, op echte
-   invoer en niet op een pad in commentaar: niets buiten deze map voert deze
-   map in. De poort staat dus klaar en hij staat nog UIT. Die meting staat
-   vastgepind in `test/naden.test.mjs` en wordt rood op de dag dat iemand hem
-   aansluit — dan moet deze alinea weg.
+   DE LEKPOORT IS AANGESLOTEN. Deze alinea zei tot 30 november 2026 het
+   tegenovergestelde: de poort stond klaar en stond UIT, en `test/naden.test.mjs`
+   pinde die toestand vast als struikeldraad. Die draad heeft gewerkt — bij het
+   aansluiten werden drie toetsen rood, met in de meldingen wat er moest worden
+   bijgewerkt. Dit is wat er is gebeurd.
+
+   `cli.mjs` roept `toetsLek()` aan VÓÓR de eerste `writeFileSync`, en de
+   bijlage krijgt een eigen aanroep. Vindt de poort iets, dan wordt er NIETS
+   weggeschreven — ook de bijlage en de JSON niet — en krijgt de uitslag de
+   status `GEWEIGERD_LEKPOORT`. Die status en `lekbevindingen` tellen mee voor
+   de exitcode; zonder die vierde stap zou de CLI de bevindingen afdrukken en
+   exitcode 0 geven, en dan is het geen poort maar een opmerking.
+
+   De uitslag toont de lekpoort naast de taalpoorten en de licentiepoort. Een
+   poort die alleen bij een treffer iets zegt, is voor een lezer niet te
+   onderscheiden van een poort die niet draait.
+
+   NAAD 1 en NAAD 2 hieronder zijn daarmee GESLOTEN. Zij staan er nog omdat
+   zij beschrijven waaróm de volgorde zo is, en dat blijft waar: de taalpoort
+   en de licentiepoort rapporteren over een document dat mag bestaan, en voor
+   die twee is 'erna' onschuldig. Voor een lekpoort is het fataal.
+
+   NAAD 3 en NAAD 4 zijn NIET gesloten: er is geen enkel bedrag goedgekeurd,
+   dus er is ook geen bedrag dat door `rekenMetGoedkeuring()` heen komt.
+
+   WAT DIT NOG STEEDS NIET DOET: `engine.mjs` en `render.mjs` zijn hier alleen
+   GELEZEN.
 
    ----------------------------------------------------------------------------
    DE NADEN, PRECIES — voor wie dit aansluit
