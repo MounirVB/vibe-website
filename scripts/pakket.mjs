@@ -83,19 +83,71 @@ const GEHEIMEN = [
     naam: 'toegewezen geheim',
     /* `SOMETHING_SECRET=...`, `api_key: "..."`, met een waarde die geen
        plaatshouder is. Vier tekens minimum zou elk `KEY=x` melden. */
-    patroon: /\b([A-Z_]*(?:SECRET|TOKEN|PASSWORD|APIKEY|API_KEY)[A-Z_]*)\s*[:=]\s*["']?(?!(?:<|\$\{|\*|x{3,}|…|placeholder|CHANGEME|hier|uw-))[0-9A-Za-z/+_-]{12,}/i,
+    patroon: /\b([A-Z_]*(?:SECRET|TOKEN|PASSWORD|APIKEY|API_KEY)[A-Z_]*)\s*[:=]\s*["']?(?!(?:<|\$\{|\*|x{3,}|…|placeholder|CHANGEME|hier|uw-))([0-9A-Za-z/+_-]{12,})/i,
+    /* EEN SCHREEUWENDE NAAM IS GEEN WAARDE. GEMETEN: `secretnaam:
+       'RAPPORT_EP_ONLINE_SLEUTEL'` in integratiebeheer.mjs werd gemeld — het
+       woord 'secretnaam' draagt SECRET en de waarde is lang genoeg. Maar dat
+       is de NAAM van een omgevingsvariabele, precies wat een register over
+       bronnen hoort vast te leggen. Een echte sleutel is gemengd van kast;
+       KAPITALEN_MET_UNDERSCORES is in deze codebasis altijd een naam. */
+    uitzondering: (treffer) => {
+      const waarde = /["']?([0-9A-Za-z/+_-]{12,})$/.exec(treffer)?.[1] || '';
+      return /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(waarde);
+    },
   },
 ];
 
 /* Persoonsgegevens die van een AANVRAGER kunnen komen. Een openbaar adres is
    géén persoonsgegeven in deze zin: dat is juist wat het product aantoont. */
+/* ==========================================================================
+   E-MAILADRESSEN — en het verschil dat ertoe doet
+   --------------------------------------------------------------------------
+   Het verbod gaat over persoonsgegevens VAN EEN AANVRAGER. Niet elk adres in
+   een pakket is dat. Gemeten bij het bouwen van dit pakket vonden wij er drie
+   soorten, en zij vragen een ander antwoord:
+
+     een aanvragersadres      hard weigeren — dit is waar de regel over gaat
+     een synthetisch adres    toestaan; 'aanvaller@evil.com' in een
+                              aanvalstoets is juist de bedoeling
+     een functionele postbus  toestaan; 'secretariaat.dte@acm.nl' komt uit een
+                              openbare Staatscourantpublicatie, is van een
+                              organisatie en niet van een persoon, en staat in
+                              een fixture waarop een parser wordt getoetst
+
+   DE TOESTEMMING WORDT NIET VERZWEGEN. Elk toegestaan adres komt in het
+   manifest te staan, met de grond waarop het is toegelaten. Een uitzondering
+   die onzichtbaar is, is geen uitzondering maar een gat: wie het pakket
+   ontvangt, hoort te zien wat de controle heeft doorgelaten en waarom.
+
+   De lijsten zijn met opzet kort en elke regel heeft een vindplaats. Een
+   lijst die groeit met elk nieuw domein is een woordenboek, en dat is nooit
+   af — zie dezelfde les bij de bladkeuring. */
+const ADRESGRONDEN = [
+  {
+    grond: 'eigen adres van Vibe Energy',
+    patroon: /@(vibeenergy\.nl|vibe-energy\.nl)$/i,
+  },
+  {
+    grond: 'synthetisch toetsadres',
+    /* `.invalid` is door RFC 2606 gereserveerd en kan per definitie niet
+       bestaan — elk adres erop is synthetisch, ongeacht wat ervoor staat.
+       Gemeten: 'iemand@synthetisch.invalid' in de privacytoetsen viel buiten
+       een eerdere, te enge versie van dit patroon. */
+    patroon: /@([^@\s]*\.)?(example\.(com|org|net)|test\.nl|evil\.com)$|\.invalid$/i,
+  },
+  {
+    grond: 'functionele postbus van een overheidsorganisatie uit een openbare publicatie',
+    /* ACM-post@acm.nl en secretariaat.dte@acm.nl, gemeten in de
+       Staatscourant-fixtures van de Authority-laag. */
+    patroon: /@(acm|rvo|kadaster|cbs|overheid)\.nl$/i,
+  },
+];
+
 const PERSOONSGEGEVENS = [
   {
     naam: 'e-mailadres',
     patroon: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
-    /* De eigen adressen van Vibe Energy en de duidelijk synthetische
-       toetsadressen horen er wél in te staan. */
-    toegestaan: /@(vibeenergy\.nl|vibe-energy\.nl|example\.(com|org)|test\.nl)$|^(info|sales|noreply|no-reply)@/i,
+    grondVoor: (adres) => ADRESGRONDEN.find((g) => g.patroon.test(adres))?.grond || null,
   },
 ];
 
@@ -117,6 +169,9 @@ function sha256(pad) {
   return createHash('sha256').update(readFileSync(pad)).digest('hex');
 }
 
+/* Wat de controle heeft TOEGELATEN, met de grond. Gaat naar het manifest. */
+const toegelaten = [];
+
 function scan(pad) {
   const bevindingen = [];
   if (BINAIR.test(pad)) return bevindingen;
@@ -125,7 +180,7 @@ function scan(pad) {
 
   for (const g of GEHEIMEN) {
     const m = g.patroon.exec(tekst);
-    if (m) {
+    if (m && !(g.uitzondering && g.uitzondering(m[0]))) {
       bevindingen.push({
         soort: 'GEHEIM', wat: g.naam,
         /* NOOIT de waarde zelf loggen: dan staat het geheim in de uitvoer van
@@ -136,9 +191,9 @@ function scan(pad) {
   }
 
   for (const p of PERSOONSGEGEVENS) {
-    const treffers = [...new Set(tekst.match(p.patroon) || [])]
-      .filter((t) => !p.toegestaan || !p.toegestaan.test(t));
-    for (const t of treffers.slice(0, 5)) {
+    for (const t of [...new Set(tekst.match(p.patroon) || [])]) {
+      const grond = p.grondVoor ? p.grondVoor(t) : null;
+      if (grond) { toegelaten.push({ adres: t, grond, bestand: pad }); continue; }
       bevindingen.push({ soort: 'PERSOONSGEGEVEN', wat: p.naam, waar: t });
     }
   }
@@ -166,7 +221,19 @@ if (alleBevindingen.length) {
   console.log(`\n  ${alleBevindingen.length} bevinding(en). Het pakket wordt NIET gebouwd.`);
   process.exit(1);
 }
-console.log('  schoon — geen geheim, geen sleutel, geen persoonsgegeven van een aanvrager\n');
+console.log('  schoon — geen geheim, geen sleutel, geen persoonsgegeven van een aanvrager');
+if (toegelaten.length) {
+  const perGrond = new Map();
+  for (const t of toegelaten) {
+    if (!perGrond.has(t.grond)) perGrond.set(t.grond, new Set());
+    perGrond.get(t.grond).add(t.adres);
+  }
+  console.log('  toegelaten adressen, met de grond:');
+  for (const [grond, set] of perGrond) {
+    console.log(`    ${[...set].join(', ')}  — ${grond}`);
+  }
+}
+console.log('');
 
 /* ------------------------------------------------------------- het manifest */
 const regels = [];
@@ -192,6 +259,13 @@ const manifest = [
   `bestanden     ${regels.length}`,
   `totaal        ${(totaal / 1024 / 1024).toFixed(2)} MB`,
   '',
+  ...(toegelaten.length ? [
+    'TOEGELATEN ADRESSEN. De controle heeft deze e-mailadressen doorgelaten,',
+    'met de grond erbij. Geen ervan is van een aanvrager:',
+    ...[...new Map(toegelaten.map((t) => [t.adres, t.grond]))]
+      .map(([adres, grond]) => `  ${adres.padEnd(34)} ${grond}`),
+    '',
+  ] : []),
   'SECRETSCONTROLE: schoon. Gescand op private keys, cloudsleutels, tokens,',
   'verbindings-URLs met wachtwoord, toegewezen geheimen en e-mailadressen van',
   'aanvragers. Binaire bestanden zijn niet op tekst gescand; zij zijn wel',
