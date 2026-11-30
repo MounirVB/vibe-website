@@ -41,6 +41,7 @@ import { MODULES } from '../../rapport/modules.mjs';
 import { AANVRAAGVELDEN, VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
 import * as ib from '../../rapport/integratiebeheer.mjs';
 import { PROPOSITIES } from '../lib/conversiepropositie.mjs';
+import { INTENTIES, intentieVan } from '../../rapport/intentie.mjs';
 
 const bestand = classificatie();
 const paginas = bestand.paginas;
@@ -49,6 +50,11 @@ const VL = vlaggen();
 const ALLE = conversieOverzicht();
 
 const MODULEDEF = new Map(MODULES.map((m) => [m.sleutel, m]));
+
+/* De sleutels die de intentielaag kent, uit die laag zelf en niet uit een
+   eigen lijstje hier. Een lijst met de hand zou precies het verschil
+   verbergen dat de naadtoetsen onderaan dit bestand moeten vinden. */
+const INTENTIESLEUTELS = new Set(Object.keys(INTENTIES));
 
 /* De velden die de AANVRAAGREIS werkelijk verzamelt. Deze lijst is met de hand
    gezet en wordt hieronder tegen aanvraag/aanvraag.js gecontroleerd, zodat hij
@@ -602,4 +608,136 @@ test('parametersVoor draagt geen veld dat de pagina niet heeft', () => {
   const prm = parametersVoor(p, { propositie: 'oplossing', rapportagetype: p.rapportagetype });
   assert.ok(!Object.hasOwn(prm, 'gebied'),
     `${p.url} heeft geografieniveau 'land' maar krijgt toch een gebied= mee`);
+});
+
+/* ============================================================================
+   DE NAAD TUSSEN TWEE WOORDENBOEKEN — rapportagetype en zoekintentie
+   ----------------------------------------------------------------------------
+   HET GAT DAT HIER WERD GEMETEN. De conversiecomponent geeft `rapportagetype=`
+   uit met een sleutel uit het vlaggenregister (14 sleutels). `aanvraag.js`
+   leest die parameter en maakt er de ZOEKINTENTIE van, en de intentielaag
+   heeft zijn EIGEN woordenboek (10 sleutels in INTENTIES). Niets toetste dat
+   die twee lijsten iets met elkaar te maken hebben.
+
+   Gemeten over de 393 pagina's die werkelijk een aangesloten knop dragen:
+
+     351  gebiedsrapportage           geen intentie — met opzet
+      16  netcongestieanalyse         intentie werkt
+       6  laadpleinanalyse            intentie werkt
+       5  batterijverkenning          intentie werkt
+       4  vastgoedenergieanalyse      geen intentie — met opzet
+       3  ems                         geen intentie — SLEUTELVERSCHIL
+       2  zonpotentieel               intentie werkt
+       2  subsidieverkenning          geen intentie — met opzet
+       2  elektrificatieanalyse       intentie werkt
+       1  portefeuillescan            intentie werkt
+       1  bedrijventerreinrapportage  intentie werkt
+
+   Dat 360 van de 393 geen intentie dragen, is op zichzelf GEEN fout: een
+   gebiedsrapportage heeft geen smalle vraag, en dan is "geen intentie" het
+   juiste antwoord in plaats van een verzonnen voorkeur. Die afweging staat
+   uitgeschreven in aanvraag/aanvraag.js.
+
+   EEN MEETVAL DIE HIER IS INGELOPEN, en die in de regel hierboven nog te zien
+   is: de eerste meting gebruikte `grep -oE 'rapportagetype=[a-z]+'` en kapte
+   daarmee af op het koppelteken. `ems-verkenning` las als `ems`, en dat zag
+   eruit als een sleutelverschil tussen de component en INTENTIES. Met
+   `[a-z-]+` gemeten geeft de component elf waarden uit en is elk van de elf
+   een echte vlagsleutel. Er was geen verschil; er was een regex.
+
+   WAT DEZE TOETS WEL VOND: `appartementenrapportage` staat in het register,
+   staat niet in INTENTIES en had geen reden waarom niet. Hij wordt vandaag
+   door geen enkele pagina uitgegeven — de vlag staat uit en hij heeft geen
+   cta_label — dus er lekte niets. Maar een type dat ooit aan gaat zonder dat
+   iemand de intentievraag heeft gesteld, levert stil een rapportage zonder
+   rangorde. Daarom staat hij nu met een reden in de lijst.
+
+   TWEE TOETSEN EN GEEN ÉÉN. De eerste loopt over het REGISTER, want daar komt
+   een nieuw type binnen. De tweede loopt over wat de component WERKELIJK
+   uitgeeft, want dat is de enige manier om een waarde te vinden die in geen
+   register staat — precies het defect dat de afgekapte regex leek te tonen.
+   ========================================================================== */
+test('elk rapportagetype dat de component uitgeeft, is of een intentie of met reden géén intentie', () => {
+  /* De typen die met OPZET geen smalle vraag hebben. Elke regel noemt waarom;
+     een nieuw type erbij zetten zonder reden is net zo stil als het gat dat
+     deze toets vond. */
+  const ZONDER_INTENTIE = {
+    gebiedsrapportage: 'een gebied heeft geen enkele smalle vraag; de kansen horen op klasse te staan en niet op een voorkeur',
+    vastgoedenergieanalyse: 'dekt het hele pand, dus elke oplossing is even relevant',
+    subsidieverkenning: 'de vraag is een regeling en geen techniek; de rangorde volgt de regeling',
+    appartementenrapportage:
+      'entiteit verblijfsobject: één appartement en niet de vereniging, dus dezelfde brede '
+      + 'vraag als vastgoedenergieanalyse. De collectieve variant heeft wél een intentie '
+      + '(vve-analyse); dit type is met opzet de individuele.',
+  };
+
+  const uitgegeven = new Set(
+    Object.keys(VL.vlaggen).filter((k) => !k.startsWith('_')),
+  );
+  const verweesd = [];
+  for (const type of uitgegeven) {
+    if (intentieVan(type)) continue;
+    if (Object.hasOwn(ZONDER_INTENTIE, type)) continue;
+    verweesd.push(type);
+  }
+  assert.deepEqual(verweesd, [],
+    'deze rapportagetypen leveren STIL geen intentie: ze staan niet in INTENTIES en niet in '
+    + `ZONDER_INTENTIE met een reden. Gemeten: ${verweesd.join(', ')}`);
+
+  /* En de keerzijde: een reden opschrijven voor een type dat de intentielaag
+     wél kent, zou de toets hierboven blind maken voor een echte wegval. */
+  for (const type of Object.keys(ZONDER_INTENTIE)) {
+    assert.ok(!intentieVan(type),
+      `${type} staat in ZONDER_INTENTIE maar INTENTIES kent hem wél; haal hem uit de lijst`);
+    assert.ok(uitgegeven.has(type),
+      `${type} staat in ZONDER_INTENTIE maar is geen rapportagetype meer; haal hem uit de lijst`);
+  }
+});
+
+test('elke rapportagetype-waarde die de component UITGEEFT, is een echte vlagsleutel', () => {
+  /* DE ANDERE KANT VAN DE NAAD. De toets hierboven loopt over het register;
+     deze over de uitvoer. Een waarde die in geen register staat, is hierboven
+     onvindbaar — en dat is precies het defect dat de afgekapte regex leek te
+     tonen. Gemeten: elf verschillende waarden over 393 knoppen, alle elf een
+     sleutel uit vlaggen.json. */
+  const sleutels = new Set(Object.keys(VL.vlaggen).filter((k) => !k.startsWith('_')));
+  const gezien = new Map();
+  const vreemd = [];
+  for (const rij of ALLE) {
+    const url = rij.ctaUrl || rij.cta_url || null;
+    if (!url) continue;
+    const m = /[?&]rapportagetype=([^&#]*)/.exec(url);
+    if (!m) continue;
+    const waarde = decodeURIComponent(m[1]);
+    gezien.set(waarde, (gezien.get(waarde) || 0) + 1);
+    if (!sleutels.has(waarde)) vreemd.push(`${rij.url} → '${waarde}'`);
+  }
+  assert.deepEqual(vreemd, [],
+    `deze knoppen dragen een rapportagetype dat in vlaggen.json niet bestaat: ${vreemd.join(' | ')}`);
+  assert.ok(gezien.size > 0,
+    'er is geen enkele rapportagetype-parameter gevonden; dan meet deze toets niets '
+    + '(controleer of conversieOverzicht() nog een ctaUrl geeft)');
+
+  /* En elke uitgegeven waarde is of een intentie of met reden géén intentie —
+     dezelfde eis als hierboven, nu afgedwongen op wat er echt in een URL
+     staat in plaats van op wat er in het register staat. */
+  const ZONDER = new Set(['gebiedsrapportage', 'vastgoedenergieanalyse', 'subsidieverkenning', 'appartementenrapportage']);
+  for (const waarde of gezien.keys()) {
+    assert.ok(INTENTIESLEUTELS.has(waarde) || ZONDER.has(waarde),
+      `de knoppen geven '${waarde}' uit, en dat is geen intentie en staat ook niet in de lijst met redenen`);
+  }
+});
+
+test('geen enkele sleutel loopt over de 60 tekens die aanvraag.js afkapt', () => {
+  /* `aanvraag.js` doet `v.slice(0, 60)` op de waarde van `rapportagetype`.
+     Gaat een sleutel daarover, dan luidt de parameter in de aanvraag anders
+     dan in de URL — en die twee worden nergens tegen elkaar gelegd. De
+     langste sleutel is vandaag `bedrijventerreinrapportage` met 26 tekens. */
+  const AFKAP = 60;
+  const telang = Object.keys(VL.vlaggen)
+    .filter((k) => !k.startsWith('_') && k.length > AFKAP);
+  assert.deepEqual(telang, [],
+    `deze sleutels worden door aanvraag.js afgekapt op ${AFKAP}: ${telang.join(', ')}`);
+  assert.match(AANVRAAGJS, /slice\(0, 60\)/,
+    'aanvraag.js kapt niet meer op 60 af; dan klopt de grens in deze toets niet meer');
 });

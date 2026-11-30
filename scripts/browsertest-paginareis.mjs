@@ -262,6 +262,21 @@ try {
       document.querySelector('#naam').value = 'Paginareis';
       document.querySelector('#email').value = ${JSON.stringify(EMAIL)};
       return true; })()`);
+    /* WELKE LEADS ER AL WAREN, vlak vóór het versturen. Daarmee is de lead van
+       DEZE reis straks aan te wijzen zonder iets uit de pagina te hoeven
+       raden: het is de rapport_id die er nog niet bij stond.
+
+       Waarom niet uit de statusstap: `#open-pdf` krijgt zijn href pas na een
+       latere polling en is op dit moment leeg — gemeten, de eerste versie van
+       deze toets viel daardoor terug op "de laatste lead". En waarom niet "de
+       laatste": de testadapter bewaart elke registratie van de hele
+       serverlevensduur, en bij een vaste e-mail deelt een herhaalde aanvraag
+       hetzelfde rapport. */
+    const alBekend = new Set(
+      ((await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json()).crm || [])
+        .map((g) => g.rapport_id),
+    );
+
     await draai('document.querySelector("#verstuur").click(); true');
     await wachtTot('!!document.querySelector(\'.aa-stap[data-stap="klaar"].is-nu\')', 'de statusstap');
     await wachtTot(
@@ -274,8 +289,34 @@ try {
 
     /* ============ 5 · DE TOETS DIE ER HET MEEST TOE DOET ============== */
     if (klaar) {
-      const t = await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json();
-      const lead = (t.crm || []).slice(-1)[0];
+      /* DE LEAD VAN DÉZE REIS, en niet "de laatste in de lijst".
+                                                                     ·
+         GEMETEN VALSE PASS. Hier stond `(t.crm || []).slice(-1)[0]`. De
+         testadapter bewaart ELKE registratie van de hele serverlevensduur, en
+         de CRM-registratie gebeurt ná het antwoord aan de browser. Draai je
+         vier reizen tegen één server, dan leest reis 2 de lead van reis 1:
+         gemeten gaf de reis vanaf /systeem-energieopslag een groene stap 8
+         met herkomst `/systeem-zonnepanelen`. Een attributietoets die de
+         attributie van een ANDERE pagina goedkeurt, is erger dan geen toets.
+
+         Het rapport-id komt uit de ondertekende PDF-link in de statusstap —
+         dat is het enige id dat deze reis zelf in handen heeft. Er wordt op
+         gewacht, want de registratie kan nog onderweg zijn. */
+      let lead = null;
+      const tot = Date.now() + 15000;
+      for (;;) {
+        const crm = (await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json()).crm || [];
+        lead = crm.find((g) => !alBekend.has(g.rapport_id)) || null;
+        if (lead || Date.now() > tot) break;
+        await new Promise((ok) => { const h = setTimeout(ok, 300); h.unref?.(); });
+      }
+      meld('de lead hoort bij DEZE reis', Boolean(lead),
+        lead
+          ? `rapport_id ${lead.rapport_id} — nieuw t.o.v. de ${alBekend.size} die er al waren`
+          : `geen NIEUWE lead binnen 15 s; er waren er al ${alBekend.size}. Draait deze reis met een `
+            + 'e-mail die al eerder is gebruikt, dan hergebruikt de keten het bestaande rapport — '
+            + 'geef --email een eigen waarde per reis');
+      if (!lead) mislukt = true;
       const signalen = (lead?.signalen || []).map((x) => (typeof x === 'string' ? x : x.sleutel || JSON.stringify(x)));
       const velden = lead?.velden || {};
       const herkomst = velden.herkomst_url?.waarde || velden.herkomst_url || null;

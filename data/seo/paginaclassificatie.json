@@ -41461,6 +41461,10 @@
           "tekst": "Bespreek de mogelijkheden"
         },
         {
+          "href": "/aanvraag?van=systeem-energieopslag&p=pandadvies&intentie=zakelijke%20batterij&paginatype=oplossing&product=zon&rapportagetype=batterijverkenning",
+          "tekst": "Vraag de batterijverkenning aan"
+        },
+        {
           "href": "projecten",
           "tekst": "Bekijk alle projecten"
         }
@@ -41507,7 +41511,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "de huidige conversieknop(pen) (contact, contact) dragen niet de propositie \"oplossingadvies\" die bij batterijverkenning hoort",
-      "vingerafdruk": "fe02dc0b970bbc3c"
+      "vingerafdruk": "8efbb69415cd504e"
     },
     {
       "url": "/systeem-laadpalen",
@@ -41663,6 +41667,10 @@
           "tekst": "Over VIBE.CONTROL"
         },
         {
+          "href": "/aanvraag?van=systeem-zonnepanelen&p=pandadvies&intentie=zonnepanelen%20voor%20bedrijven&paginatype=oplossing&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
+        },
+        {
           "href": "projecten",
           "tekst": "Bekijk alle projecten"
         }
@@ -41710,7 +41718,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "de huidige conversieknop(pen) (contact) dragen niet de propositie \"oplossingadvies\" die bij zonpotentieel hoort",
-      "vingerafdruk": "808adec6f4e63efb"
+      "vingerafdruk": "042cdd5f651f36ed"
     },
     {
       "url": "/toepassingen",

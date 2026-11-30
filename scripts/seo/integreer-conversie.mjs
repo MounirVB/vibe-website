@@ -3,10 +3,15 @@
    CONVERSIE-INTEGRATIE — de bestaande pagina's daadwerkelijk aansluiten
    ----------------------------------------------------------------------------
    Gebruik:
-     node scripts/seo/integreer-conversie.mjs            toon wat er zou gebeuren
-     node scripts/seo/integreer-conversie.mjs --schrijf  voer het uit
-     node scripts/seo/integreer-conversie.mjs --terug    draai alles terug
-     node scripts/seo/integreer-conversie.mjs --json <p> schrijf de matrix weg
+     node scripts/seo/integreer-conversie.mjs                     toon wat er zou gebeuren
+     node scripts/seo/integreer-conversie.mjs --schrijf           voer het uit
+     node scripts/seo/integreer-conversie.mjs --terug             toon de terugdraai
+     node scripts/seo/integreer-conversie.mjs --terug --schrijf   draai alles terug
+     node scripts/seo/integreer-conversie.mjs --json <p>          schrijf de matrix weg
+
+   `--schrijf` is bij BEIDE richtingen nodig. Hier stond "--terug draai alles
+   terug" zonder die toevoeging, en `--terug` alleen drukt een volledige
+   uitslag af terwijl het geen enkel bestand aanraakt.
 
    WAAROM DIT BESTAAT. Ronde 2 bepaalde voor 423 van de 448 pagina's een
    conversieroute en veranderde er NUL. Een route in een JSON-bestand is geen
@@ -122,8 +127,42 @@ const AANSLUITBAAR = [
   { patroon: /^\/contact(\?|#|$)/, groep: 'generiek contact' },
 ];
 
-function magAansluiten(href) {
-  return AANSLUITBAAR.find((a) => a.patroon.test(String(href || '')))?.groep || null;
+/**
+ * De href als PAD, opgelost tegen de pagina waarin hij staat.
+ *
+ * GEMETEN GAT, en het kostte twee pagina's. De patronen hierboven eisen een
+ * leidende streep, en `systeem-energieopslag.html` en
+ * `systeem-zonnepanelen.html` dragen `href="contact"` — relatief, zonder
+ * streep. Beide knoppen heten "Vraag een opslaganalyse aan" en "Vraag een
+ * dakanalyse aan": zij VRAGEN om de rapportageroute. Ze vielen in de uitslag
+ * onder "navigatie binnen de site (contact)", en dat was onwaar.
+ *
+ * Een relatieve href mag NIET blind als wortelpad worden gelezen. Vanaf
+ * `/kennis/ems-energiemanagementsysteem` wijst `contact` naar
+ * `/kennis/contact` en niet naar `/contact`; dat is een andere pagina, en die
+ * aansluiten zou een knop omleiden die ergens anders heen gaat. Daarom wordt
+ * de href opgelost tegen de MAP van de pagina, net als een browser doet.
+ */
+export function hrefAlsPad(href, paginaUrl = '/') {
+  const h = String(href || '').trim();
+  if (!h || /^[a-z][a-z0-9+.-]*:/i.test(h) || h.startsWith('//') || h.startsWith('#')) return h;
+  if (h.startsWith('/')) return h;
+  /* De map van de pagina: /systeem-zonnepanelen → /, /kennis/x → /kennis/ */
+  const basis = String(paginaUrl || '/').replace(/[^/]*$/, '');
+  const samen = (basis.startsWith('/') ? basis : `/${basis}`) + h;
+  /* `..` en `.` wegwerken zonder een URL-object, want de invoer is geen URL. */
+  const uit = [];
+  for (const deel of samen.split('/')) {
+    if (deel === '' || deel === '.') continue;
+    if (deel === '..') { uit.pop(); continue; }
+    uit.push(deel);
+  }
+  return `/${uit.join('/')}`;
+}
+
+function magAansluiten(href, paginaUrl = '/') {
+  const pad = hrefAlsPad(href, paginaUrl);
+  return AANSLUITBAAR.find((a) => a.patroon.test(pad))?.groep || null;
 }
 
 function waaromNiet(href) {
@@ -255,13 +294,13 @@ for (const p of paginas()) {
 
   /* HET GROEPSBELEID. Alleen een knop die vandaag al naar de aanvraagreis of
      naar het generieke contactformulier wijst, wordt aangesloten. */
-  const groep = magAansluiten(bewaardeHref);
+  const groep = magAansluiten(bewaardeHref, url);
   if (!groep) {
     uitkomsten.push({
       url, uitkomst: 'BEWUSTE_UITZONDERING',
       paginatype: p.paginatype || null,
       huidigeCta: bewaardeHref,
-      waarom: waaromNiet(bewaardeHref),
+      waarom: waaromNiet(hrefAlsPad(bewaardeHref, url)),
       zouZijn: conv.ctaUrl,
     });
     continue;
@@ -351,5 +390,21 @@ if (jsonPad) {
 
 const aangesloten = (tel.AANGESLOTEN || 0) + (tel.BIJGEWERKT || 0) + (tel.ONGEWIJZIGD || 0);
 console.log('');
-console.log(`AANGESLOTEN = ${aangesloten} van ${uitkomsten.length}`);
-if (!SCHRIJF && !TERUG) console.log('Draai met --schrijf om dit uit te voeren.');
+if (TERUG) {
+  console.log(`TERUGGEDRAAID = ${tel.TERUGGEDRAAID || 0} van ${uitkomsten.length}`);
+} else {
+  console.log(`AANGESLOTEN = ${aangesloten} van ${uitkomsten.length}`);
+}
+/* DE HINT MOET OOK BIJ --terug KOMEN, en dat hij dat niet deed was een stille
+   no-op. `--terug` schrijft niets zonder `--schrijf` (zie de regel met
+   `if (SCHRIJF) writeFileSync` in de terugdraai-tak), maar de voorwaarde
+   hieronder was `!SCHRIJF && !TERUG`. Gevolg: `--terug` zonder `--schrijf`
+   drukte een volledige uitslag af, meldde "AANGESLOTEN = 0 van 448" en liet
+   elk bestand ongemoeid — en dat las als een geslaagde terugdraai. Gemeten in
+   deze sessie: ik heb er zelf een omkeerbaarheidsproef op gebaseerd en de
+   verkeerde conclusie getrokken. */
+if (!SCHRIJF) {
+  console.log(TERUG
+    ? 'DROOGLOOP — er is NIETS geschreven. Draai met --terug --schrijf om dit uit te voeren.'
+    : 'DROOGLOOP — er is NIETS geschreven. Draai met --schrijf om dit uit te voeren.');
+}

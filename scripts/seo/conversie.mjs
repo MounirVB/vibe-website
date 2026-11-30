@@ -96,14 +96,46 @@ export const ATTRIBUTIEPARAMETERS = {
   p: 'de propositiesleutel. Gelezen door energieadvies.html, dat er zijn kop en zijn belofte op zet. De aanvraagreis leest hem niet meer.',
   paginatype: 'het paginatype uit de classificatie. Gelezen door niemand.',
   product: 'de eerste productsleutel van de pagina. Gelezen door niemand.',
-  rapportagetype: 'het rapportagetype dat de PAGINA wil — ook, en vooral, wanneer de vlag ervan uit staat. Dit is hoe de terugval de oorspronkelijke bedoeling bewaart. Gelezen door niemand.',
+  /* "Gelezen door niemand" stond hier, en dat is sinds deze ronde onwaar.
+     `aanvraag/aanvraag.js` leest hem en maakt er de ZOEKINTENTIE van — niet
+     uit `intentie=`, want dat veld draagt vrije tekst die de rapportagemotor
+     niet kent. Dat is met opzet zo gebouwd, maar het betekent dat deze
+     parameter GEDRAG raakt en niet alleen attributie.
+
+     DE GEVOLGTREKKING DIE DAARBIJ HOORT. Deze parameter draagt het type dat de
+     PAGINA wil, OOK wanneer de vlag ervan uit staat — zo bewaart de terugval
+     de oorspronkelijke bedoeling. Gemeten: 16 pagina's dragen
+     `rapportagetype=netcongestieanalyse` terwijl die vlag op aan: false staat.
+     De propositie valt daar correct terug (`p=pandadvies`), dus de BELOFTE op
+     de pagina is in orde; wat meereist is de vraag van de bezoeker, en die
+     ordent alleen de kansen. Een uitgeschakelde vlag kan hierlangs dus geen
+     rapportagetype laten uitgeven — `intentieVan()` kiest geen type, hij
+     sorteert. Zie de naadtoets in test/conversie.test.mjs. */
+  rapportagetype:
+    'het rapportagetype dat de PAGINA wil — ook, en vooral, wanneer de vlag ervan uit staat. '
+    + 'Dit is hoe de terugval de oorspronkelijke bedoeling bewaart. Gelezen door '
+    + 'aanvraag/aanvraag.js, die er de zoekintentie van maakt.',
 };
 
 /**
  * De lengte waarop een waarde wordt afgekapt, en waarom precies daar.
- * `intentie` gaat op 60 omdat aanvraag/aanvraag.js hem daar zelf afkapt
- * (`v.slice(0, 60)`); langer meesturen levert een parameter op die in de
- * aanvraag anders luidt dan in de URL.
+ *
+ * `intentie` gaat op 60, en de GROND die hier stond is vervallen: er stond
+ * "omdat aanvraag/aanvraag.js hem daar zelf afkapt", en die pagina leest
+ * `intentie` niet meer — zij leest `rapportagetype`. De grens zelf blijft
+ * staan, nu op haar eigen grond: dit veld is vrije tekst uit de classificatie
+ * en hoort een URL niet te laten groeien. Gemeten over de 393 uitgegeven
+ * links: de langste GEDECODEERDE waarde is exact 60 tekens, dus de grens
+ * bijt werkelijk. Gecodeerd loopt diezelfde waarde op tot 74 tekens — wie op
+ * de URL meet in plaats van op de waarde, leest een overschrijding die er
+ * niet is.
+ *
+ * `rapportagetype` staat er met opzet NIET in, en dat is een meting en geen
+ * vergetelheid: aanvraag.js kapt hem af op 60, en de langste sleutel in het
+ * vlaggenregister is `bedrijventerreinrapportage` met 26 tekens. Een grens
+ * hier zou vandaag nooit bijten. Zou een toekomstige sleutel over de 60 gaan,
+ * dan luidt de parameter in de aanvraag anders dan in de URL; de naadtoets in
+ * test/conversie.test.mjs meet daarom de langste sleutel tegen die 60.
  */
 export const MAXLENGTE = { intentie: 60, campagne: 60, gebied: 80 };
 
