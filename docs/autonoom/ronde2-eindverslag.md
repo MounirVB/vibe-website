@@ -233,7 +233,28 @@ op minstens 90 % staat, is daarmee niet aangetoond.
 gebouwd en gemeten — 423 van 448 pagina's krijgen een conversieweg — maar geen
 enkele `.html` is aangeraakt. Dat raakt de live site en is een directiebesluit.
 
-**Er is niets gepubliceerd.** De programmatic-SEO-pilot staat lokaal. De vorige
+**Er is niets gepubliceerd.** De programmatic-SEO-pilot is lokaal gedraaid en
+zelf nagerekend: **78 kandidaten, 9 door alle zes poorten, 0 gepubliceerd.**
+
+| Poort | Wijst af |
+|---|---:|
+| P1 · is er bewijs dat iemand dit vraagt | 26 |
+| P6 · is de inhoud uniek genoeg | 39 |
+| P2 · heeft de pagina eigen inhoud | 25 |
+| P3 · kannibaliseert hij een bestaande pagina | 19 |
+| P4 · draagt de rapportage hier inhoud | 3 |
+| P5 · is er een conversieweg | 3 |
+
+De engine kan de stand GEPUBLICEERD niet bereiken: dat vraagt een regel in
+`data/seo/publicatiebesluit.json` én een INDEX-regel in `data/seo/routes.json`,
+en het script schrijft geen van beide. De negen gegenereerde pagina's dragen
+een rode banner "LOKALE PILOT — NIET GEPUBLICEERD", `noindex, nofollow` en geen
+canonical.
+
+De negen die doorkomen zijn inhoudelijk niet leeg. De Enexis-pagina opent met
+"Enexis is in 123 gemeenten de enige gemeten netbeheerder. Dit zijn de 7 vormen
+waarmee u binnen uw aansluiting kunt schuiven" — een uitspraak die uit het
+transportvormenregister volgt en nergens anders op de site staat. De vorige
 geografische SEO-as is in deze repo aantoonbaar weerlegd (349 regiopagina's,
 29 klikken), dus een engine die pagina's maakt omdat het kan, maakt aantoonbaar
 waardeloze pagina's. De publicatiebeslissing is daarom het product.
