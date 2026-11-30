@@ -125,6 +125,27 @@ export function normaliseerType(t) {
   return VASTGOEDTYPEN[sleutel] ? sleutel : null;
 }
 
+/**
+ * Mag er voor deze aanvraag een opbrengst worden opgevraagd?
+ *
+ * Eén regel, en toch een eigen functie met een eigen naam. Reden: zolang zij
+ * inline in `verzamelFeiten()` stond, was zij alleen te toetsen met een echte
+ * BAG-aanroep, en dus in de praktijk niet. De mutatieproef brak haar
+ * (`const weigert = false`) en de hele suite bleef groen — terwijl dit
+ * acceptatiecriterium A1.7 is, de regel die voorkomt dat het dak van een
+ * complex van 69 woningen aan één appartement van 60 m2 wordt toegerekend.
+ *
+ * De toerekening zelf zit in `toerekening.mjs` en is daar uitvoerig getoetst.
+ * Wat hier getoetst moet worden is de AANSLUITING: dat de engine haar
+ * uitkomst ook werkelijk volgt.
+ */
+export function weigertOpbrengst(toerekening) {
+  /* Geen toerekening is geen toestemming. Een ontbrekend object mag nooit
+     als 'dan maar wel' gelezen worden. */
+  if (!toerekening || !toerekening.dak) return true;
+  return !toerekening.dak.magToerekenen;
+}
+
 export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   const type = normaliseerType(aanvraag.vastgoedtype);
   if (type === null) {
@@ -196,7 +217,7 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       pand: feiten.pand, verblijfsobject: feiten.verblijfsobject,
       adres: feiten.adres, vastgoedtype: type, rol: aanvraag.rol,
     });
-    const weigert = !vooruit.dak.magToerekenen;
+    const weigert = weigertOpbrengst(vooruit);
     feiten.opbrengst = weigert
       ? { status: B.STATUS.GEWEIGERD, waarde: null, waarom: `niet opgevraagd: ${vooruit.dak.waarom}` }
       : await B.opbrengst({ coordinaat: coord, ...pv });

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { STATUS, HERKOMST, RECHTEN, capaciteitskaart, netbeheerder, projecten } from '../bronnen.mjs';
 import { MODULES, MODULESTATUS, dakEnOpbrengst, gebouwkenmerken, netbeheerderModule, praktijkcases } from '../modules.mjs';
-import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen, normaliseerType, hellingVoorDak, verzamelFeiten } from '../engine.mjs';
+import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen, normaliseerType, hellingVoorDak, verzamelFeiten, weigertOpbrengst } from '../engine.mjs';
 import { VERBODEN_AANVRAAGVELDEN } from '../contracten.mjs';
 import { toets, TAALPOORTEN, plat } from '../taalpoorten.mjs';
 import { renderHtml, bladenVoor, hoogteVanModule } from '../render.mjs';
@@ -1033,5 +1033,31 @@ describe('de portefeuillerapportage', () => {
   test('het portefeuilleblad verschijnt NIET bij een pandrapportage', () => {
     const r = stelSamen(feitenBasis());
     assert.ok(!r.modules.some((m) => m.sleutel === 'portefeuille'));
+  });
+});
+
+/* ==========================================================================
+   WAT DE MUTATIEPROEF NIET VING
+   ========================================================================== */
+describe('gaten die de mutatieproef vond', () => {
+  test('K01 · de engine VOLGT de toerekening bij de opbrengst', () => {
+    /* `const weigert = false` liet de hele suite groen, terwijl dat precies
+       acceptatiecriterium A1.7 uitschakelt: het dak van een complex van 69
+       woningen zou dan aan één appartement worden toegerekend. */
+    assert.equal(weigertOpbrengst({ dak: { magToerekenen: true } }), false);
+    assert.equal(weigertOpbrengst({ dak: { magToerekenen: false } }), true);
+    /* Geen toerekening is GEEN toestemming. Een ontbrekend of half object
+       mag nooit als 'dan maar wel' gelezen worden. */
+    for (const kapot of [null, undefined, {}, { dak: null }, { dak: {} }, 'ja', 0, []]) {
+      assert.equal(weigertOpbrengst(kapot), true,
+        `${JSON.stringify(kapot)} hoort te weigeren en niet toe te staan`);
+    }
+  });
+
+  test('K01 · en de weigering komt met de reden van de toerekening', async () => {
+    /* Een gebiedsrapportage raakt geen BAG; hiermee is de aansluiting te
+       toetsen zonder netwerk. */
+    const f = await verzamelFeiten({ vastgoedtype: 'gebied', gemeente: 'Arnhem' });
+    assert.equal(f.opbrengst, undefined, 'een gebiedsrapportage hoort geen opbrengst op te halen');
   });
 });

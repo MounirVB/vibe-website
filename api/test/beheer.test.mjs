@@ -258,3 +258,30 @@ describe('de integratiestaat', () => {
     assert.equal(statusVan('ibis', staat), 'NIET_GECONFIGUREERD');
   });
 });
+
+/* ==========================================================================
+   WAT DE MUTATIEPROEF NIET VING
+   --------------------------------------------------------------------------
+   scripts/mutatieproef.mjs brak deze regels met opzet en de suite bleef
+   groen. Elke toets hieronder sluit precies één van die gaten.
+   ========================================================================== */
+describe('gaten die de mutatieproef vond', () => {
+  test('K19 · de sleutelvergelijking gebruikt timingSafeEqual, en geen ===', async () => {
+    /* Een FUNCTIONELE toets kan dit niet vangen: `a === b` en
+       `timingSafeEqual(a,b)` geven hetzelfde antwoord, alleen niet in
+       dezelfde tijd. Daarom toetsen wij de CODE. Dat is geen armoede maar de
+       enige manier: het verschil zit in iets wat de uitkomst niet laat zien.
+
+       `a === b` stopt bij het eerste afwijkende teken. Bij een sleutel van 48
+       tekens is dat het verschil tussen 48 x 64 pogingen en 64^48. */
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const { dirname, join } = await import('node:path');
+    const hier = dirname(fileURLToPath(import.meta.url));
+    const bron = readFileSync(join(hier, '..', 'rapport', 'beheer.js'), 'utf8');
+    const fn = bron.slice(bron.indexOf('export function sleutelKlopt'), bron.indexOf('function leesSleutel'));
+    assert.match(fn, /timingSafeEqual\(/, 'sleutelKlopt gebruikt geen timingSafeEqual');
+    assert.ok(!/\bgegeven\s*===\s*verwacht\b/.test(fn),
+      'sleutelKlopt vergelijkt de sleutels met === en lekt daarmee hoeveel tekens klopten');
+  });
+});

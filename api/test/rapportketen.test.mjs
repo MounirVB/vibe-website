@@ -396,3 +396,101 @@ describe('de tempogrenzen', () => {
     assert.equal(String(uit.stdout).trim(), '250');
   });
 });
+
+/* ==========================================================================
+   WAT DE MUTATIEPROEF NIET VING
+   ========================================================================== */
+describe('gaten die de mutatieproef vond', () => {
+  test('K20 · een rapportage-identificatie kan nooit een pad worden', async () => {
+    const opslag = await import('../rapport/opslag.js');
+    /* Het patroon /^[A-Za-z0-9_-]{16,64}$/ is de enige grendel tussen een
+       verzoek en het bestandssysteem. Werd het /.*\/ dan is elk verzoek een
+       padlezing; de mutatieproef liet de suite daarop groen. */
+    for (const stuk of [
+      '../../../etc/passwd', '..', '.', '/', 'a/b', 'a\\b', 'id met spatie',
+      'kort', '', null, undefined, 123, {}, [],
+      'x'.repeat(65), 'id.met.punten', 'id%2fmet%2fcodes',
+    ]) {
+      assert.equal(opslag.geldigId(stuk), false, `'${String(stuk)}' hoort geweigerd te worden`);
+    }
+    /* En wat WEL mag, moet blijven werken — anders is de grendel een muur. */
+    for (const goed of [opslag.nieuwId(), 'A'.repeat(16), 'a-b_c'.repeat(4)]) {
+      assert.equal(opslag.geldigId(goed), true, `'${goed}' hoort toegestaan te zijn`);
+    }
+  });
+
+  test('K21 · contactgegevens komen NIET in de opslag terecht', async () => {
+    const opslag = await import('../rapport/opslag.js');
+    const vuil = {
+      vastgoedtype: 'kantoorpand', rol: 'eigenaar', gemeente: 'Arnhem',
+      naam: 'Jan Pieters', email: 'jan@voorbeeld.nl', telefoon: '0612345678',
+      organisatie: 'Pieters BV', ip: '203.0.113.9',
+      /* Ook een veld dat wij vandaag niet kennen hoort te verdwijnen: de
+         lijst is een TOELATINGSlijst en geen verbodslijst. */
+      onbekend_nieuw_veld: 'iets',
+    };
+    const schoon = opslag.schoonAanvraag(vuil);
+    for (const verboden of ['naam', 'email', 'telefoon', 'organisatie', 'ip', 'onbekend_nieuw_veld']) {
+      assert.equal(schoon[verboden], undefined, `'${verboden}' staat nog in de opgeslagen aanvraag`);
+    }
+    const tekst = JSON.stringify(schoon);
+    assert.ok(!tekst.includes('jan@voorbeeld.nl'));
+    assert.ok(!tekst.includes('0612345678'));
+    assert.ok(!tekst.includes('Jan Pieters'));
+    /* Wat er WEL in hoort te staan, want zonder dat is een beheerscherm leeg. */
+    assert.equal(schoon.vastgoedtype, 'kantoorpand');
+    assert.equal(schoon.gemeente, 'Arnhem');
+  });
+
+  test('B02 · de wachtrij weigert werk zodra hij vol is', async () => {
+    const { Wachtrij } = await import('../rapport/wachtrij.js');
+    const w = new Wachtrij(() => new Promise((k) => { setTimeout(k, 5000); }));
+    const grens = w.grenzen.rijlengte;
+    let ok = 0; let nee = 0;
+    for (let i = 0; i < grens + 20; i += 1) (w.bied({ i }).ok ? ok += 1 : nee += 1);
+    assert.ok(nee > 0, 'de wachtrij nam alles aan; de rijlengte beschermt niets');
+    assert.ok(ok <= grens + w.grenzen.gelijktijdig,
+      `er zijn ${ok} taken aangenomen op een rijlengte van ${grens}`);
+    const afgewezen = w.bied({ laatste: true });
+    assert.equal(afgewezen.ok, false);
+    assert.ok(afgewezen.retryNa > 0, 'een weigering hoort te zeggen wanneer het wel kan');
+  });
+
+  test('B03 · de wachtrij draait nooit meer dan de grens tegelijk', async () => {
+    const { Wachtrij } = await import('../rapport/wachtrij.js');
+    let nu = 0; let piek = 0;
+    const w = new Wachtrij(async () => {
+      nu += 1; piek = Math.max(piek, nu);
+      await new Promise((k) => { setTimeout(k, 30); });
+      nu -= 1;
+    });
+    for (let i = 0; i < 12; i += 1) w.bied({ i });
+    await new Promise((k) => { setTimeout(k, 600); });
+    assert.ok(piek <= w.grenzen.gelijktijdig,
+      `er draaiden er ${piek} tegelijk op een grens van ${w.grenzen.gelijktijdig}`);
+    assert.ok(piek > 0, 'er is helemaal niets gedraaid; deze toets meet dan niets');
+  });
+
+  test('B04 en B05 · een lead bestaat pas bij ok:true én een leadId', async () => {
+    const { beoordeelAntwoord } = await import('../adapters/crm.js');
+    /* Dit is de regel die fase 0 fout had: HTTP 200 werd als succes gelezen,
+       en er werden leads geteld die nooit zijn opgeslagen. */
+    assert.equal(beoordeelAntwoord(true, { ok: true, leadId: 'L-1' }).ok, true);
+    for (const [httpOk, body, waarom] of [
+      [false, { ok: true, leadId: 'L-1' }, 'geen 2xx'],
+      [true, { ok: true }, 'ok:true maar geen leadId'],
+      [true, { ok: false, leadId: 'L-1' }, 'een leadId maar ok:false'],
+      [true, { leadId: 'L-1' }, 'een leadId zonder ok'],
+      [true, {}, 'een leeg object'],
+      [true, null, 'geen lichaam'],
+      [true, 'ok', 'geen object'],
+      [true, { ok: 'true', leadId: 'L-1' }, "ok als TEKST 'true'"],
+      [true, { ok: true, leadId: '' }, 'een leeg leadId'],
+      [true, { ok: true, leadId: null }, 'leadId null'],
+    ]) {
+      const u = beoordeelAntwoord(httpOk, body);
+      assert.equal(u.ok, false, `${waarom} werd als geslaagd gelezen`);
+      assert.ok(u.waarom, `${waarom} geeft geen reden terug`);
+    }
+  });
+});
