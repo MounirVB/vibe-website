@@ -129,6 +129,29 @@ Drieëntwintig rapportages, elk met zijn technische bijlage. **23 van 23 GEREED*
 - Kernrapport: 9–13 bladen, mediaan 12
 - Technische bijlage: 16–21 bladen, mediaan 19
 
+### Hoe "elke pagina nagekeken" is gelezen
+
+De opdracht vraagt een visuele controle van elke PDF-pagina. Dat is op 698
+bladen niet met het oog te doen, en doen alsof het wel is gebeurd zou precies
+de soort bewering zijn die dit product weigert te maken. Het is daarom in
+tweeën gesplitst:
+
+- **Alle 698 bladen zijn MEETBAAR nagekeken** door `bladkeuring.mjs`: tekst
+  buiten het tekstvlak (uit de werkelijke woordrechthoeken in de PDF, niet uit
+  de CSS), een blad dat alleen een voetregel draagt, bijna lege bladen, een
+  losse kop onderaan, afgekapte woorden, onopgeloste waarden, getallen zonder
+  duizendscheiding. Uitkomst: **0 fouten, 0 punten om na te kijken.**
+- **Achttien bladen zijn met het oog bekeken**, verdeeld over acht van de
+  dertien typen, plus vijf schermafdrukken van de aanvraagreis. Dat is een
+  steekproef en geen volledige telling, en het staat hier als steekproef.
+
+De verhouding is met opzet zo: elke opmaakfout van dit project is met het oog
+gevonden, dus is er een meetbare controle gebouwd die dezelfde soort fout
+vangt zonder te hoeven kijken. Drie fouten die alle poorten passeerden, zijn
+er in de eerste run mee gevonden.
+
+### De matrix zelf
+
 Dertien vastgoedtypen op werkelijk gemeten adressen — elk adres is in deze
 sessie gecontroleerd op gebruiksdoel, bouwjaar en dakoppervlak, zodat er geen
 pand "supermarkt" heet omdat de straatnaam goed klonk. De twee
