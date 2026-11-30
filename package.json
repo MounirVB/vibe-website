@@ -11,6 +11,8 @@
     "seo:vijandig": "node scripts/seo/qa-vijandig.mjs",
     "seo:lastmod": "node scripts/seo/qa-lastmod.mjs",
     "seo:artefact": "node scripts/publiek-artefact.mjs",
+    "seo:classificatie": "node scripts/seo/classificeer.mjs",
+    "seo:classificatie:controle": "node scripts/seo/classificeer.mjs --controle",
     "qa:nieuws": "node scripts/seo/qa-nieuws.mjs",
     "test:seo": "node --test \"scripts/seo/test/*.test.mjs\"",
     "qa:host": "node scripts/seo/qa-host.mjs"

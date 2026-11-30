@@ -1,0 +1,1066 @@
+{
+  "versie": "wetgeving-2026-11-30",
+  "opgesteld": "2026-11-30",
+  "toelichting": [
+    "HET VERPLICHTINGENREGISTER. Elke verplichting hieronder is op 30 november 2026 opgehaald bij",
+    "een officiele bron, met de URL, de HTTP-status en het aantal bytes erbij. Wat hier niet staat,",
+    "is niet gemeten -- en een verplichting die wij niet hebben gemeten, staat hier niet.",
+    "",
+    "DIT REGISTER IS GEEN JURIDISCH ADVIES EN GEEN TOETS. Het legt vast WAT een regeling eist en",
+    "WELKE GEGEVENS nodig zijn om te bepalen of die eis een adres raakt. De beoordeling zelf doet",
+    "scripts/rapport/wetgeving.mjs, en die geeft nooit de uitkomst VASTGESTELD op een aanname.",
+    "",
+    "DE WETTENBANK WAS DEZE SESSIE NIET LEESBAAR. wetten.overheid.nl antwoordde met HTTP 200 maar",
+    "leverde een browsercontrole (Anubis) in plaats van wettekst -- gemeten op zowel de",
+    "artikel-URL als via een tweede ophaler. De geconsolideerde teksten komen daarom van de",
+    "officiele bronhouder zelf: de FRBR-repository van KOOP op",
+    "repository.officiele-overheidspublicaties.nl, gevonden via de BWB-zoekdienst",
+    "zoekservice.overheid.nl/sru. Dat is dezelfde toestand die wetten.overheid.nl toont, maar",
+    "zonder de tussenlaag. Per verplichting staat de toestandsdatum erbij.",
+    "",
+    "DE LEESBARE URL IS NIET GEMETEN. Bij elke grondslag staat `leesbare_url`: de deeplink naar",
+    "wetten.overheid.nl die een lezer kan openen. Die URL is deze sessie NIET met succes",
+    "opgehaald (zie hierboven); hij staat er voor de lezer, niet als bewijs. Het bewijs is `url`."
+  ],
+  "meting": {
+    "methode": [
+      "1. De BWB-zoekdienst (SRU) geeft per regeling alle toestanden met hun geldigheidsperiode en",
+      "   de locatie van het XML-bestand. Wij nemen de toestand waarvan de geldigheidsperiode op",
+      "   30 november 2026 open staat (einddatum 9999-12-31).",
+      "2. Het XML-bestand van die toestand halen wij op bij de KOOP-repository en lezen het",
+      "   artikel eruit op artikelnummer.",
+      "3. Waar RVO als uitvoerder een datum of drempel publiceert die de wettekst niet noemt",
+      "   (bijvoorbeeld de eerstvolgende rapportagedatum), staat RVO erbij als tweede bron, met de",
+      "   datum waarop RVO zelf zegt de pagina te hebben gecontroleerd."
+    ],
+    "opgehaald": [
+      {
+        "wat": "BWB-zoekdienst (SRU) -- toestandenlijst per regeling",
+        "url": "https://zoekservice.overheid.nl/sru/Search?x-connection=BWB&operation=searchRetrieve&version=1.2&query=dcterms.identifier=BWBR0041330",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 87081
+      },
+      {
+        "wat": "Besluit activiteiten leefomgeving (Bal), toestand 2026-11-20, geldig tot 9999-12-31",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041330/2026-11-20_0/xml/BWBR0041330_2026-11-20_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 18864439
+      },
+      {
+        "wat": "Besluit bouwwerken leefomgeving (Bbl), toestand 2026-09-24, geldig tot 9999-12-31",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      {
+        "wat": "Bbl, toestand 2024-01-01 -- gebruikt om vast te stellen dat artikel 3.87b toen al bestond",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2024-01-01_0/xml/BWBR0041297_2024-01-01_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 6487877
+      },
+      {
+        "wat": "Bbl, toestand 2025-01-01 -- gebruikt om de oudere redactie van 3.87b en 4.160b te vergelijken",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2025-01-01_0/xml/BWBR0041297_2025-01-01_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 6458436
+      },
+      {
+        "wat": "Bouwbesluit 2012, toestand 2023-01-01 -- de ingangsdatum van de labelverplichting kantoren",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0030461/2023-01-01_0/xml/BWBR0030461_2023-01-01_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 4993161
+      },
+      {
+        "wat": "Wet uitvoering EU-handelingen energie-efficientie, toestand 2026-01-01, geldig tot 9999-12-31",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0029672/2026-01-01_0/xml/BWBR0029672_2026-01-01_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 253023
+      },
+      {
+        "wat": "Besluit energie-audit, toestand 2024-01-01, geldig tot 9999-12-31",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0045194/2024-01-01_0/xml/BWBR0045194_2024-01-01_0.xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 32248
+      },
+      {
+        "wat": "Richtlijn (EU) 2023/1791 (EED), Nederlandse tekst uit het Publicatieblad via CELLAR",
+        "url": "https://publications.europa.eu/resource/cellar/0e432499-5752-11ee-9220-01aa75ed71a1",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 1080453,
+        "hoe": "Accept: application/xhtml+xml, Accept-Language: nld"
+      },
+      {
+        "wat": "Richtlijn (EU) 2023/1791, Engelse tekst -- nodig omdat de Nederlandse tekst van artikel 11, eerste lid, in het Publicatieblad halverwege een zin afbreekt",
+        "url": "https://publications.europa.eu/resource/cellar/0e432499-5752-11ee-9220-01aa75ed71a1",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 1028779,
+        "hoe": "Accept: application/xhtml+xml, Accept-Language: eng"
+      },
+      {
+        "wat": "RVO -- Energiebesparingsplicht (startpagina). RVO meldt op de pagina: inhoud gecontroleerd op 6 november 2026",
+        "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 280649
+      },
+      {
+        "wat": "RVO -- Informatieplicht energiebesparing. Gecontroleerd op 6 november 2026",
+        "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/informatieplicht-energiebesparing",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 241098
+      },
+      {
+        "wat": "RVO -- Onderzoeksplicht energiebesparing. Gecontroleerd op 5 oktober 2026",
+        "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/onderzoeksplicht",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 258922
+      },
+      {
+        "wat": "RVO -- Energielabel C kantoren. Gecontroleerd op 20 juli 2026",
+        "url": "https://www.rvo.nl/onderwerpen/wetten-en-regels-gebouwen/energielabel-c-kantoren",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 158936
+      },
+      {
+        "wat": "RVO -- EED-auditplicht. Gecontroleerd op 10 november 2026",
+        "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eed-auditplicht",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 219434
+      },
+      {
+        "wat": "RVO -- Herziene EED-auditplicht. Gecontroleerd op 4 november 2026; RVO zet de hele pagina onder voorbehoud van de definitieve regelgeving",
+        "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eed-auditplicht/herziene-eed-auditplicht",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 242354
+      }
+    ],
+    "niet_bereikbaar": [
+      {
+        "wat": "wetten.overheid.nl -- de geconsolideerde wettenbank, artikeldeeplink",
+        "url": "https://wetten.overheid.nl/jci1.3:c:BWBR0041330&hoofdstuk=5&afdeling=5.4&artikel=5.15",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 7929,
+        "waarom": "HTTP 200, maar de inhoud is een browsercontrole (Anubis) die JavaScript eist. Geen wettekst geleverd. Een tweede ophaler kreeg dezelfde controle. Daarom is de wettekst bij de bronhouder (KOOP-repository) gelezen."
+      },
+      {
+        "wat": "repository.overheid.nl -- FRBR-pad zonder BWB-zoekdienst",
+        "url": "https://repository.overheid.nl/frbr/bwb/BWBR0041330/2026-01-01/1/xml",
+        "opgehaald": "2026-11-30",
+        "http_status": 404,
+        "waarom": "Het pad bestaat niet in deze vorm. De juiste manifestatielocatie komt uit het veld locatie_toestand van de BWB-zoekdienst."
+      },
+      {
+        "wat": "EUR-Lex HTML-weergave van richtlijn (EU) 2023/1791",
+        "url": "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32023L1791",
+        "opgehaald": "2026-11-30",
+        "http_status": 202,
+        "bytes": 0,
+        "waarom": "HTTP 202 met een leeg antwoord. De richtlijntekst is daarom bij CELLAR opgehaald, de publicatiedienst van de EU zelf."
+      },
+      {
+        "wat": "Staatsblad 2018, 293 -- de oorspronkelijke tekst van het Bal",
+        "url": "https://zoek.officielebekendmakingen.nl/stb-2018-293.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 9968498,
+        "waarom": "Wel opgehaald, maar NIET als grondslag gebruikt: dit is de tekst van 2018 en artikel 5.15 is daarna meermaals gewijzigd. Een oorspronkelijke publicatie is geen geldende tekst."
+      }
+    ]
+  },
+  "criteriavocabulaire": {
+    "gebruiksdoel": {
+      "feit": "gebruiksdoel_bag",
+      "vergelijking": "een_van",
+      "omschrijving": "Het gebruiksdoel moet een van de genoemde waarden zijn. Gemeten uit de BAG."
+    },
+    "gebruiksdoel_niet": {
+      "feit": "gebruiksdoel_bag",
+      "vergelijking": "geen_van",
+      "omschrijving": "Het gebruiksdoel mag geen van de genoemde waarden zijn. Gemeten uit de BAG."
+    },
+    "oppervlakte_min_m2": {
+      "feit": "gebruiksoppervlakte_m2",
+      "vergelijking": "minimaal",
+      "omschrijving": "De gebruiksoppervlakte van het gebouw in m2. De BAG levert de oppervlakte van een verblijfsobject; die is alleen gelijk aan de oppervlakte van het gebouw als het pand een verblijfsobject heeft."
+    },
+    "oppervlakte_kantoorfuncties_min_m2": {
+      "feit": "gebruiksoppervlakte_kantoorfuncties_m2",
+      "vergelijking": "minimaal",
+      "omschrijving": "De gebruiksoppervlakte aan kantoorfuncties en nevengebruiksfuncties. GEEN BRON: de BAG kent dit begrip niet."
+    },
+    "aandeel_kantoorfuncties_min_pct": {
+      "feit": "aandeel_kantoorfuncties_pct",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het aandeel kantoorfuncties in de totale gebruiksoppervlakte, in procenten. GEEN BRON."
+    },
+    "monument": {
+      "feit": "monument",
+      "vergelijking": "gelijk",
+      "omschrijving": "Of het gebouw een (voorbeschermd) gemeentelijk, provinciaal of rijksmonument is. GEEN BRON in fase 1."
+    },
+    "energieverbruik_min_kwh": {
+      "feit": "jaarverbruik_elektriciteit_kwh",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het jaarlijkse elektriciteitsgebruik op de locatie in kWh. GEEN BRON: dit veld staat in VERBODEN_AANVRAAGVELDEN en wordt niet gevraagd."
+    },
+    "aardgasequivalent_min_m3": {
+      "feit": "jaarverbruik_aardgasequivalent_m3",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het jaarlijkse gebruik aan aardgasequivalenten op de locatie in m3. GEEN BRON."
+    },
+    "energiegebruik_min_tj": {
+      "feit": "energiegebruik_onderneming_tj",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het gemiddelde jaarlijkse energiegebruik van de onderneming over de afgelopen drie jaar in TJ, alle energiedragers samen. GEEN BRON."
+    },
+    "aantal_parkeerplaatsen_min": {
+      "feit": "aantal_parkeervakken",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het aantal parkeervakken in het gebouw of daarbuiten op hetzelfde bouwwerkperceel. GEEN BRON in fase 1."
+    },
+    "aantal_werknemers_min": {
+      "feit": "aantal_werknemers",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het aantal werknemers op 1 januari van het kalenderjaar waarover wordt gerapporteerd. GEEN BRON."
+    },
+    "fte_min": {
+      "feit": "fte",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het aantal fte inclusief deelnemingen van of in partner- en verbonden ondernemingen. GEEN BRON."
+    },
+    "jaaromzet_min_eur": {
+      "feit": "jaaromzet_eur",
+      "vergelijking": "minimaal",
+      "omschrijving": "De jaaromzet in euro, op concernniveau. GEEN BRON."
+    },
+    "balanstotaal_min_eur": {
+      "feit": "balanstotaal_eur",
+      "vergelijking": "minimaal",
+      "omschrijving": "Het balanstotaal in euro, op concernniveau. GEEN BRON."
+    },
+    "bouwjaar_voor": {
+      "feit": "bouwjaar",
+      "vergelijking": "voor",
+      "omschrijving": "Het bouwjaar moet voor dit jaartal liggen. Gemeten uit de BAG. GEEN van de gemeten verplichtingen draagt een bouwjaarcriterium; de sleutel bestaat omdat de beoordelaar hem moet kunnen toetsen zodra er wel een verplichting met een bouwjaargrens in dit register komt."
+    },
+    "gebeurtenis": {
+      "feit": "gebeurtenis",
+      "vergelijking": "een_van",
+      "omschrijving": "Een gebeurtenis die de verplichting aanzet: verkoop, verhuur, oplevering, ingrijpende_renovatie, nieuwbouw. Dit is geen gebouwkenmerk en komt nooit uit een register."
+    },
+    "mobiliteitsvoorziening_beschikbaar": {
+      "feit": "mobiliteitsvoorziening_beschikbaar",
+      "vergelijking": "gelijk",
+      "omschrijving": "Of de onderneming een vergoeding, fiets, bromfiets, motorvoertuig, ov-bewijs of andere mobiliteitsvoorziening beschikbaar stelt. GEEN BRON."
+    }
+  },
+  "verplichtingen": [
+    {
+      "sleutel": "energiebesparingsplicht_activiteit",
+      "naam": "Energiebesparingsplicht voor de activiteit",
+      "korte_omschrijving": "Alle maatregelen ter verduurzaming van het energiegebruik met een terugverdientijd van ten hoogste vijf jaar worden getroffen. De plicht hangt aan de milieubelastende activiteit op de locatie, niet aan het gebouw.",
+      "soort": "energiebesparing",
+      "grondslag": {
+        "regeling": "Besluit activiteiten leefomgeving",
+        "afkorting": "Bal",
+        "bwb_id": "BWBR0041330",
+        "artikel": "artikel 5.15",
+        "toestand": "2026-11-20",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041330/2026-11-20_0/xml/BWBR0041330_2026-11-20_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041330/2026-11-20#Hoofdstuk5_Afdeling5.4_Paragraaf5.4.1_Artikel5.15",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 18864439
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO -- Energiebesparingsplicht",
+          "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-11-06",
+          "waarvoor": "RVO beschrijft de plicht als geldend voor bedrijven en maatschappelijke instellingen vanaf een bepaald energiegebruik per locatie."
+        }
+      ],
+      "toepassingscriteria": {
+        "energieverbruik_min_kwh": 50000,
+        "aardgasequivalent_min_m3": 25000
+      },
+      "criteria_logica": {
+        "of": [["energieverbruik_min_kwh"], ["aardgasequivalent_min_m3"]],
+        "waarom": "Artikel 5.15, derde lid, onder a, sluit de plicht uit als het energiegebruik KLEINER is dan 50.000 kWh elektriciteit EN 25.000 m3 aardgasequivalenten. De plicht geldt dus zodra een van de twee grenzen wordt gehaald."
+      },
+      "criteria_toelichting": {
+        "energieverbruik_min_kwh": "Gemeten over enig kalenderjaar, per locatie waarop de milieubelastende activiteit wordt verricht.",
+        "aardgasequivalent_min_m3": "Op het berekenen van de aardgasequivalenten zijn volgens artikel 5.15, vijfde lid, bij ministeriele regeling gestelde regels van toepassing. Die regeling is niet gelezen."
+      },
+      "niet_vastgesteld": [
+        "Of op deze locatie een milieubelastende activiteit wordt verricht waarop paragraaf 5.4.1 van het Bal van toepassing is. Dat volgt uit de aanwijzing in hoofdstuk 3 van het Bal en is per adres niet getoetst.",
+        "De uitzonderingen van artikel 5.15, derde lid, onder b, c en d: een gebruiksfunctie als bedoeld in artikel 3.84 Bbl, uitsluitend hernieuwbare energie van de eigen locatie, en een activiteit als bedoeld in artikel 3.3a, eerste lid, onder b. Die zijn niet in machineleesbare criteria omgezet.",
+        "De ministeriele regeling met de erkende maatregelen en de rekenregels voor de terugverdientijd is niet opgehaald. Welke maatregelen op deze locatie van toepassing zijn, staat dus niet vast.",
+        "De ingangsdatum hieronder is de inwerkingtreding van het Bal. De energiebesparingsplicht bestond daarvoor onder het Activiteitenbesluit milieubeheer; die eerdere datum is niet gemeten."
+      ],
+      "ingangsdatum": "2024-01-01",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij artikel 5.15 noemt Staatsblad 2023, 113 met inwerkingtreding 1 januari 2024.",
+      "einddatum": null,
+      "termijn": null,
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Welk bestuursorgaan handhaaft en met welke sanctie, is in de gemeten artikelen niet geregeld en is niet elders gemeten.",
+      "relevante_oplossingen": ["zon", "ems", "warmtepomp", "klimaat", "peakshaving"],
+      "benodigde_gegevens": [
+        "het jaarlijkse elektriciteitsgebruik op deze locatie in kWh, over een kalenderjaar",
+        "het jaarlijkse gebruik aan aardgas of aardgasequivalenten op deze locatie in m3",
+        "welke milieubelastende activiteit op de locatie wordt verricht",
+        "of de locatie uitsluitend hernieuwbare energie van het eigen terrein gebruikt"
+      ]
+    },
+    {
+      "sleutel": "energiebesparingsplicht_gebouw",
+      "naam": "Energiebesparingsplicht voor de gebruiksfunctie",
+      "korte_omschrijving": "Aan een gebruiksfunctie worden alle maatregelen ter verduurzaming van het energiegebruik met een terugverdientijd van ten hoogste vijf jaar getroffen. Dit is de gebouwgebonden kant van de energiebesparingsplicht: isolatie, installaties, opwek op of aan het gebouw.",
+      "soort": "vastgoedverduurzaming",
+      "grondslag": {
+        "regeling": "Besluit bouwwerken leefomgeving",
+        "afkorting": "Bbl",
+        "bwb_id": "BWBR0041297",
+        "artikel": "artikel 3.84",
+        "toestand": "2026-09-24",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041297/2026-09-24#Hoofdstuk3_Afdeling3.3_Paragraaf3.3.2_Artikel3.84",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO -- Informatieplicht energiebesparing",
+          "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/informatieplicht-energiebesparing",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-11-06",
+          "waarvoor": "RVO schrijft dat de eigenaar van het gebouw meestal verantwoordelijk is voor de gebouwmaatregelen, tenzij daarover andere afspraken zijn gemaakt."
+        }
+      ],
+      "toepassingscriteria": {
+        "energieverbruik_min_kwh": 50000,
+        "aardgasequivalent_min_m3": 25000
+      },
+      "criteria_logica": {
+        "of": [["energieverbruik_min_kwh"], ["aardgasequivalent_min_m3"]],
+        "waarom": "Artikel 3.84, derde lid, onder a, sluit de plicht uit als het energiegebruik kleiner is dan 50.000 kWh elektriciteit en 25.000 m3 aardgasequivalenten."
+      },
+      "criteria_toelichting": {
+        "energieverbruik_min_kwh": "Artikel 3.84, vierde lid, bepaalt dat dit energiegebruik het TOTALE energiegebruik omvat van de milieubelastende activiteit waarop paragraaf 5.4.1 van het Bal van toepassing is. Gebouw en activiteit worden voor de drempel dus samen genomen."
+      },
+      "niet_vastgesteld": [
+        "Artikel 3.84, derde lid, onder b, verwijst naar artikel 6.28, aanhef en onder e, f of h, van het Bbl. Het gemeten artikel 6.28 in de toestand van 24 september 2026 kent de onderdelen a tot en met g -- er is geen onderdeel h. Welke uitzonderingen deze verwijzing aanwijst, is NIET vastgesteld.",
+        "Of op of aan deze gebruiksfunctie hernieuwbare energie wordt opgewekt die met toepassing van NTA 8800 aan de gebruiksfunctie is toe te rekenen (derde lid, onder c).",
+        "De ministeriele regeling met de erkende maatregelen en de rekenregels voor de terugverdientijd is niet opgehaald."
+      ],
+      "ingangsdatum": "2024-01-01",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij artikel 3.84 noemt Staatsblad 2023, 113 met inwerkingtreding 1 januari 2024.",
+      "einddatum": null,
+      "termijn": null,
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Artikel 3.86 regelt alleen dat een maatwerkvoorschrift een gefaseerde uitvoering kan toestaan. Een sanctie is in de gemeten artikelen niet geregeld.",
+      "relevante_oplossingen": ["zon", "warmtepomp", "klimaat", "ems"],
+      "benodigde_gegevens": [
+        "het jaarlijkse elektriciteitsgebruik op deze locatie in kWh",
+        "het jaarlijkse gebruik aan aardgas of aardgasequivalenten op deze locatie in m3",
+        "of er al hernieuwbare energie op of aan het gebouw wordt opgewekt, en hoeveel",
+        "welke gebouwmaatregelen al zijn uitgevoerd"
+      ]
+    },
+    {
+      "sleutel": "informatieplicht_energiebesparing",
+      "naam": "Informatieplicht energiebesparing",
+      "korte_omschrijving": "Wie een energiebesparingsplicht heeft, verstrekt eenmaal per vier jaar aan het bevoegd gezag een overzicht van de getroffen maatregelen en het energiegebruik over een kalenderjaar.",
+      "soort": "energiebesparing",
+      "grondslag": {
+        "regeling": "Besluit activiteiten leefomgeving",
+        "afkorting": "Bal",
+        "bwb_id": "BWBR0041330",
+        "artikel": "artikel 5.15a",
+        "toestand": "2026-11-20",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041330/2026-11-20_0/xml/BWBR0041330_2026-11-20_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041330/2026-11-20#Hoofdstuk5_Afdeling5.4_Paragraaf5.4.1_Artikel5.15a",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 18864439
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO -- Informatieplicht energiebesparing",
+          "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/informatieplicht-energiebesparing",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-11-06",
+          "waarvoor": "RVO noemt 1 december 2027 als de volgende uiterste datum en meldt dat het rapportageloket naar verwachting in april 2027 opent."
+        }
+      ],
+      "toepassingscriteria": {
+        "energieverbruik_min_kwh": 50000,
+        "aardgasequivalent_min_m3": 25000
+      },
+      "criteria_logica": {
+        "of": [["energieverbruik_min_kwh"], ["aardgasequivalent_min_m3"]],
+        "waarom": "Artikel 5.15a, eerste lid, geldt als artikel 5.15, eerste lid, van toepassing is; die toepasselijkheid hangt aan dezelfde twee drempels."
+      },
+      "criteria_toelichting": {},
+      "niet_vastgesteld": [
+        "Artikel 5.15a is niet van toepassing als artikel 5.15b van toepassing is (de onderzoeksplicht) of als het gaat om een activiteit als bedoeld in artikel 3.3a, eerste lid, onder a. Welke van de twee rapportages op deze locatie geldt, is daarom niet vast te stellen zonder het energiegebruik en de aangewezen activiteit.",
+        "Wie formeel moet rapporteren. RVO meldt dat tot 1 december 2027 het overgangsrecht van de Omgevingswet geldt voor locaties die op 1 december 2023 een informatieplicht hadden, en dat daar de drijver van de inrichting formeel verantwoordelijk is. Of dat op deze locatie geldt, is niet gemeten.",
+        "Of voor deze locatie eerder is gerapporteerd."
+      ],
+      "ingangsdatum": "2023-12-01",
+      "ingangsdatum_grondslag": "Artikel 5.15a, eerste lid, noemt zelf de datum: uiterlijk op 1 december 2023 en daarna eenmaal per vier jaar.",
+      "einddatum": null,
+      "termijn": "Eenmaal per vier jaar. De wettekst noemt 1 december 2023 als eerste datum; RVO noemt 1 december 2027 als de volgende uiterste datum.",
+      "eerstvolgende_datum": "2027-12-01",
+      "eerstvolgende_datum_bron": "RVO, pagina Informatieplicht energiebesparing, gecontroleerd op 6 november 2026. Dezelfde datum volgt uit de vierjaarstermijn in de wettekst, maar wij nemen hem over van de uitvoerder en niet uit eigen rekenwerk.",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "In de gemeten artikelen staat geen sanctie. RVO roept wie nog niet rapporteerde op dat zo snel mogelijk te doen, zonder een gevolg te noemen.",
+      "relevante_oplossingen": ["ems"],
+      "benodigde_gegevens": [
+        "het energiegebruik over een kalenderjaar in kWh elektriciteit en m3 aardgasequivalent",
+        "het nummer van inschrijving in het handelsregister",
+        "welke erkende maatregelen zijn getroffen en welke niet van toepassing zijn",
+        "of eerder, uiterlijk 1 december 2023, voor deze locatie is gerapporteerd"
+      ]
+    },
+    {
+      "sleutel": "onderzoeksplicht_energiebesparing",
+      "naam": "Onderzoeksplicht energiebesparing",
+      "korte_omschrijving": "Grootverbruikers onderzoeken alle mogelijke maatregelen met een terugverdientijd van ten hoogste vijf jaar en rapporteren daarover, inclusief een analyse van het energiegebruik, van de installaties en een beschrijving van de structurele energiezorg.",
+      "soort": "energiebeheer",
+      "grondslag": {
+        "regeling": "Besluit activiteiten leefomgeving",
+        "afkorting": "Bal",
+        "bwb_id": "BWBR0041330",
+        "artikel": "artikel 5.15b",
+        "toestand": "2026-11-20",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041330/2026-11-20_0/xml/BWBR0041330_2026-11-20_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041330/2026-11-20#Hoofdstuk5_Afdeling5.4_Paragraaf5.4.1_Artikel5.15b",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 18864439
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO -- Onderzoeksplicht energiebesparing",
+          "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/onderzoeksplicht",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-10-05",
+          "waarvoor": "RVO noemt dezelfde drempels (10 miljoen kWh of 170.000 m3) en voegt toe dat de plicht geldt voor bedrijfstakken waarvoor het Rijk onder de Omgevingswet de milieuregels bepaalt."
+        }
+      ],
+      "toepassingscriteria": {
+        "energieverbruik_min_kwh": 10000000,
+        "aardgasequivalent_min_m3": 170000
+      },
+      "criteria_logica": {
+        "of": [["energieverbruik_min_kwh"], ["aardgasequivalent_min_m3"]],
+        "waarom": "Artikel 5.15b, eerste lid: groter dan 10.000.000 kWh elektriciteit OF 170.000 m3 aardgasequivalenten."
+      },
+      "criteria_toelichting": {
+        "energieverbruik_min_kwh": "De wettekst zegt GROTER DAN 10.000.000 kWh. Wij toetsen op minimaal 10.000.000 kWh; op exact de grens is de uitkomst daarom niet beslissend en hoort een nadere toets."
+      },
+      "niet_vastgesteld": [
+        "Of deze locatie tot een bedrijfstak hoort waarvoor het Rijk de milieuregels bepaalt. RVO noemt dat als tweede voorwaarde; welke activiteiten dat zijn, is per adres niet getoetst.",
+        "Artikel 5.15b is niet van toepassing bij een activiteit als bedoeld in artikel 3.3a van het Bal. Dat is niet getoetst.",
+        "De ministeriele regeling met de regels voor het onderzoek is niet opgehaald."
+      ],
+      "ingangsdatum": "2023-12-01",
+      "ingangsdatum_grondslag": "Artikel 5.15b, tweede lid, noemt zelf de datum: uiterlijk op 1 december 2023 en daarna eenmaal per vier jaar.",
+      "einddatum": null,
+      "termijn": "Eenmaal per vier jaar.",
+      "eerstvolgende_datum": "2027-12-01",
+      "eerstvolgende_datum_bron": "RVO, pagina Energiebesparingsplicht, gecontroleerd op 6 november 2026: de nieuwe rapportages voor informatieplicht en onderzoeksplicht moeten uiterlijk 1 december 2027 worden ingediend.",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Geen sanctie gemeten.",
+      "relevante_oplossingen": ["ems", "peakshaving", "batterij", "flexibiliteit"],
+      "benodigde_gegevens": [
+        "het jaarlijkse elektriciteitsgebruik op deze locatie in kWh",
+        "het jaarlijkse gebruik aan aardgasequivalenten op deze locatie in m3",
+        "een analyse van het energiegebruik en van de productieapparatuur en installaties",
+        "een beschrijving van de structurele energiezorg in de organisatie"
+      ]
+    },
+    {
+      "sleutel": "label_c_kantoor",
+      "naam": "Labelverplichting kantoorgebouw (energielabel C)",
+      "korte_omschrijving": "Een kantoorgebouw mag niet in gebruik worden genomen of gebruikt worden zonder een geldig energielabel met maximaal 225 kWh/m2 per jaar primair fossiel energiegebruik volgens NTA 8800, of met de letter C of beter.",
+      "soort": "energielabel",
+      "grondslag": {
+        "regeling": "Besluit bouwwerken leefomgeving",
+        "afkorting": "Bbl",
+        "bwb_id": "BWBR0041297",
+        "artikel": "artikel 3.87",
+        "toestand": "2026-09-24",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041297/2026-09-24#Hoofdstuk3_Afdeling3.3_Paragraaf3.3.3_Artikel3.87",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "Bouwbesluit 2012, artikel 5.11, toestand 1 januari 2023",
+          "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0030461/2023-01-01_0/xml/BWBR0030461_2023-01-01_0.xml",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "waarvoor": "De voorloper van artikel 3.87 Bbl noemt de datum letterlijk: het is VANAF 1 JANUARI 2023 verboden een kantoorgebouw te gebruiken zonder dat label."
+        },
+        {
+          "naam": "RVO -- Energielabel C kantoren",
+          "url": "https://www.rvo.nl/onderwerpen/wetten-en-regels-gebouwen/energielabel-c-kantoren",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-07-20",
+          "waarvoor": "RVO: haalt het gebouw de eisen niet, dan mag het niet meer als kantoor worden gebruikt; gemeenten en omgevingsdiensten handhaven hierop sinds 1 januari 2023. Een energielabel is tien jaar geldig."
+        }
+      ],
+      "toepassingscriteria": {
+        "gebruiksdoel": ["kantoorfunctie"],
+        "oppervlakte_kantoorfuncties_min_m2": 100,
+        "aandeel_kantoorfuncties_min_pct": 50,
+        "monument": false
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Alle vier criteria moeten zijn voldaan. Het zijn de uitzonderingen van artikel 3.87, tweede, derde en vierde lid, omgekeerd geformuleerd."
+      },
+      "criteria_toelichting": {
+        "oppervlakte_kantoorfuncties_min_m2": "Derde lid: de eis geldt niet als de totale gebruiksoppervlakte aan kantoorfuncties en nevengebruiksfuncties kleiner is dan 100 m2. Dit is NIET de oppervlakte van het verblijfsobject uit de BAG.",
+        "aandeel_kantoorfuncties_min_pct": "Tweede lid: de eis geldt niet als de gebruiksoppervlakte aan kantoorfuncties kleiner is dan 50% van de totale gebruiksoppervlakte van het gebouw waarvan het kantoorgebouw deel uitmaakt.",
+        "monument": "Vierde lid, onder b: gemeentelijke, provinciale en rijksmonumenten en hun voorbeschermde varianten zijn uitgezonderd."
+      },
+      "niet_vastgesteld": [
+        "Het energielabel zelf. Fase 1 heeft geen geautomatiseerde toegang tot EP-Online. Een ontbrekend label is geen slecht label; het is geen label.",
+        "De overige uitzonderingen van artikel 3.87, vierde lid: niet bestemd om te worden verwarmd of gekoeld voor personen, gebruik voor erediensten, gebruik van ten hoogste twee jaar, een alleenstaand gebouw onder 50 m2, en verwerving met het oog op sloop.",
+        "De uitzondering van artikel 3.87a: een geldig label met een energie-index van 1,3 of beter volgens het Besluit energieprestatie gebouwen zoals dat gold op 31 december 2020.",
+        "De terugverdientijdgrens van het vijfde lid: zijn de benodigde maatregelen duurder dan tien jaar terugverdientijd, dan kan met de maatregelen tot en met tien jaar worden volstaan. Wat dat voor dit pand betekent, vraagt een maatwerkberekening."
+      ],
+      "ingangsdatum": "2023-01-01",
+      "ingangsdatum_grondslag": "Bouwbesluit 2012, artikel 5.11, eerste lid, in de toestand van 1 januari 2023: 'Het is vanaf 1 januari 2023 verboden om een kantoorgebouw in gebruik te nemen of te gebruiken zonder een geldig energielabel ...'. RVO bevestigt dat gemeenten en omgevingsdiensten vanaf diezelfde datum handhaven.",
+      "einddatum": null,
+      "termijn": "Een energielabel is tien jaar geldig, gerekend vanaf de datum van opname van de gegevens (artikel 6.29, vierde lid, Bbl).",
+      "gevolg_bij_niet_voldoen": "Artikel 3.87, eerste lid, is een verbod: zonder geldig label mag het kantoorgebouw niet in gebruik worden genomen of gebruikt worden. RVO schrijft het zo op: haalt het gebouw de eisen niet, dan mag u het niet meer als kantoor gebruiken, en gemeenten en omgevingsdiensten handhaven hierop sinds 1 januari 2023.",
+      "relevante_oplossingen": ["zon", "warmtepomp", "klimaat", "ems"],
+      "benodigde_gegevens": [
+        "het geregistreerde energielabel van dit adres uit EP-Online, met de opnamedatum",
+        "de gebruiksoppervlakte aan kantoorfuncties en nevengebruiksfuncties in m2",
+        "de totale gebruiksoppervlakte van het gebouw waarvan het kantoor deel uitmaakt",
+        "of het gebouw een (voorbeschermd) monument is",
+        "of het gebouw bestemd is om te worden verwarmd of gekoeld voor personen"
+      ]
+    },
+    {
+      "sleutel": "energielabel_bij_transactie",
+      "naam": "Energielabel bij verkoop, verhuur en oplevering",
+      "korte_omschrijving": "Bij oplevering, verkoop en verhuur stelt de verkoper of eigenaar een geldig energielabel beschikbaar aan de koper of de nieuwe huurder. Na een ingrijpende renovatie zorgt de eigenaar voor een geldig label.",
+      "soort": "energielabel",
+      "grondslag": {
+        "regeling": "Besluit bouwwerken leefomgeving",
+        "afkorting": "Bbl",
+        "bwb_id": "BWBR0041297",
+        "artikel": "artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29",
+        "toestand": "2026-09-24",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041297/2026-09-24#Hoofdstuk6_Afdeling6.4_Artikel6.27",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      "aanvullende_bronnen": [],
+      "toepassingscriteria": {
+        "gebeurtenis": ["verkoop", "verhuur", "oplevering", "ingrijpende_renovatie"],
+        "gebruiksdoel_niet": ["industriefunctie"],
+        "oppervlakte_min_m2": 50
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Er moet een transactie of oplevering zijn, het gebouw mag geen industriefunctie hebben, en de oppervlaktegrens van artikel 6.28, onder f, mag niet van toepassing zijn."
+      },
+      "criteria_toelichting": {
+        "oppervlakte_min_m2": "Artikel 6.28, onder f, zondert alleen een ALLEENSTAAND gebouw met een gebruiksoppervlakte van minder dan 50 m2 uit. Voor een gebouw dat deel uitmaakt van een groter gebouw werkt deze grens niet; of dit gebouw alleenstaand is, is niet gemeten.",
+        "gebeurtenis": "Zonder transactie, oplevering of ingrijpende renovatie zet dit artikel geen verplichting aan. Een rapportage over een pand kan dat nooit uit een register weten."
+      },
+      "niet_vastgesteld": [
+        "Of er een transactie, oplevering of ingrijpende renovatie aan de orde is. Dat is geen gebouwkenmerk en komt uit geen enkel register.",
+        "Of het gebouw alleenstaand is in de zin van artikel 6.28, onder f.",
+        "De overige uitzonderingen van artikel 6.28: niet bestemd om te worden verwarmd of gekoeld voor personen, erediensten, gebruik van ten hoogste twee jaar, een woon- of logiesfunctie die minder dan vier maanden per jaar wordt gebruikt met minder dan 25% van het verbruik bij permanent gebruik, en verwerving met het oog op sloop.",
+        "De ingangsdatum hieronder is de inwerkingtreding van de GEMETEN tekst. De energielabelverplichting bij verkoop en verhuur bestond daarvoor onder het Besluit energieprestatie gebouwen; die eerdere datum is niet gemeten.",
+        "Of er voor dit gebouw al een geldig energielabel is afgegeven."
+      ],
+      "ingangsdatum": "2026-05-29",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij de artikelen 6.27, 6.28 en 6.29 noemt Staatsblad 2026, 103 met inwerkingtreding 29 mei 2026.",
+      "einddatum": null,
+      "termijn": "Een energielabel is tien jaar geldig, gerekend vanaf de datum van opname van de gegevens (artikel 6.29, vierde lid).",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Geen sanctie gemeten in de artikelen 6.27 tot en met 6.29.",
+      "relevante_oplossingen": ["zon", "warmtepomp", "klimaat"],
+      "benodigde_gegevens": [
+        "of verkoop, verhuur, oplevering of een ingrijpende renovatie aan de orde is",
+        "het geregistreerde energielabel van dit adres uit EP-Online, met de opnamedatum",
+        "de gebruiksoppervlakte van het gebouw en of het alleenstaand is",
+        "het gebruiksdoel van het gebouw"
+      ]
+    },
+    {
+      "sleutel": "laadpunt_bestaand_gebouw",
+      "naam": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken",
+      "korte_omschrijving": "Een gebouw met een parkeergelegenheid in het gebouw of daarbuiten op hetzelfde bouwwerkperceel met meer dan 20 parkeervakken heeft ten minste een laadpunt, en dat laadpunt is geschikt voor slim laden.",
+      "soort": "laadinfrastructuur",
+      "grondslag": {
+        "regeling": "Besluit bouwwerken leefomgeving",
+        "afkorting": "Bbl",
+        "bwb_id": "BWBR0041297",
+        "artikel": "artikel 3.87b",
+        "toestand": "2026-09-24",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041297/2026-09-24#Hoofdstuk3_Afdeling3.3_Paragraaf3.3.3_Artikel3.87b",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "Bbl, artikel 3.87b in de toestand van 1 januari 2024",
+          "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2024-01-01_0/xml/BWBR0041297_2024-01-01_0.xml",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "waarvoor": "Vastgesteld dat de verplichting van ten minste een laadpunt bij meer dan 20 parkeervakken op 1 januari 2024 al in het Bbl stond, met als grondslag Staatsblad 2020, 84."
+        }
+      ],
+      "toepassingscriteria": {
+        "aantal_parkeerplaatsen_min": 21,
+        "gebruiksdoel_niet": ["woonfunctie", "logiesfunctie"]
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Beide criteria moeten zijn voldaan."
+      },
+      "criteria_toelichting": {
+        "aantal_parkeerplaatsen_min": "De wettekst zegt MEER DAN 20 parkeervakken; machineleesbaar is dat minimaal 21.",
+        "gebruiksdoel_niet": "Tweede lid: niet van toepassing op een gebouw met een of meer woonfuncties en op een gebouw met een logiesfunctie dat niet in een logiesgebouw ligt."
+      },
+      "niet_vastgesteld": [
+        "Het aantal parkeervakken bij dit gebouw. Er is in fase 1 geen register waaruit wij dat meten.",
+        "Of het gebouw bestemd is om te worden verwarmd of gekoeld voor personen (tweede lid, onder a).",
+        "Of er al een laadpunt aanwezig is, en of dat geschikt is voor slim laden.",
+        "Of overgangsrecht de verplichting voor bestaande gebouwen heeft uitgesteld. De verplichting staat in de toestand van 1 januari 2024, maar of zij vanaf die datum ook werd gehandhaafd, is niet gemeten.",
+        "Wat 'geschikt voor slim laden' technisch eist. Het derde lid noemt de eis zonder een norm; een nadere regeling is niet opgehaald."
+      ],
+      "ingangsdatum": "2024-01-01",
+      "ingangsdatum_grondslag": "De verplichting is gemeten in de Bbl-toestand van 1 januari 2024, de datum waarop het Bbl in werking trad (Staatsblad 2023, 113). De huidige redactie, met de eis van slim laden, komt uit Staatsblad 2026, 103 en geldt vanaf 29 mei 2026.",
+      "einddatum": null,
+      "termijn": null,
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Artikel 3.87c regelt alleen dat een maatwerkvoorschrift bi-directioneel laden kan eisen. Een sanctie is niet gemeten.",
+      "relevante_oplossingen": ["laden", "ems", "aansluiting", "batterij", "peakshaving"],
+      "benodigde_gegevens": [
+        "het aantal parkeervakken in het gebouw en op hetzelfde bouwwerkperceel",
+        "of het gebouw een woonfunctie heeft, of een logiesfunctie buiten een logiesgebouw",
+        "of het gebouw bestemd is om te worden verwarmd of gekoeld voor personen",
+        "of er al een laadpunt aanwezig is en of dat geschikt is voor slim laden",
+        "de beschikbare aansluitwaarde op de netaansluiting"
+      ]
+    },
+    {
+      "sleutel": "laadpunten_nieuwbouw",
+      "naam": "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw",
+      "korte_omschrijving": "Een nieuw te bouwen gebouw met meer dan vijf parkeervakken krijgt ten minste een laadpunt per vijf parkeervakken, voorbekabeling voor ten minste de helft van de parkeervakken en leidingdoorvoeren voor de rest. Bij een kantoorfunctie is het ten minste een laadpunt per twee parkeervakken.",
+      "soort": "laadinfrastructuur",
+      "grondslag": {
+        "regeling": "Besluit bouwwerken leefomgeving",
+        "afkorting": "Bbl",
+        "bwb_id": "BWBR0041297",
+        "artikel": "artikel 4.160b",
+        "toestand": "2026-09-24",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041297/2026-09-24#Hoofdstuk4_Afdeling4.7_Paragraaf4.7.3_Artikel4.160b",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      "aanvullende_bronnen": [],
+      "toepassingscriteria": {
+        "gebeurtenis": ["nieuwbouw"],
+        "aantal_parkeerplaatsen_min": 6,
+        "gebruiksdoel_niet": ["woonfunctie", "logiesfunctie"]
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Alle drie criteria moeten zijn voldaan voor het regime van het eerste lid."
+      },
+      "criteria_toelichting": {
+        "aantal_parkeerplaatsen_min": "Eerste lid: meer dan vijf parkeervakken, machineleesbaar minimaal zes.",
+        "gebruiksdoel_niet": "Voor een gebouw met een of meer woonfuncties, of met een logiesfunctie buiten een logiesgebouw, geldt het DERDE lid: meer dan drie parkeervakken, ten minste een laadpunt, voorbekabeling voor ten minste de helft. Dat is een ander regime met andere getallen; zie `varianten`."
+      },
+      "varianten": [
+        {
+          "wanneer": "gebouw met een of meer woonfuncties, of met een logiesfunctie buiten een logiesgebouw",
+          "drempel_parkeervakken": 4,
+          "eis": "ten minste een laadpunt, voorbekabeling voor ten minste de helft van de parkeervakken en leidingdoorvoeren voor de rest",
+          "artikel": "artikel 4.160b, derde lid"
+        },
+        {
+          "wanneer": "gebouw met een kantoorfunctie",
+          "drempel_parkeervakken": 6,
+          "eis": "ten minste een laadpunt voor elke twee parkeervakken",
+          "artikel": "artikel 4.160b, tweede lid"
+        }
+      ],
+      "niet_vastgesteld": [
+        "Of er nieuwbouw aan de orde is. Dat volgt niet uit een register.",
+        "Het aantal parkeervakken.",
+        "Of het gebouw bestemd is om te worden verwarmd of gekoeld voor personen (vierde lid).",
+        "De dimensioneringseis van het vijfde lid: voorbekabeling en leidingdoorvoeren moeten gelijktijdig en efficient gebruik van de laadpunten mogelijk maken. Welk vermogen dat per geval vraagt, staat niet in het artikel.",
+        "De eerdere redactie van artikel 4.160b, gemeten in de toestand van 1 januari 2025, ging alleen over een woongebouw. Wanneer het utiliteitsregime van het eerste en tweede lid precies is ontstaan, is niet verder teruggezocht dan de wijzigingsvoetnoot."
+      ],
+      "ingangsdatum": "2026-05-29",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij artikel 4.160b noemt Staatsblad 2026, 103 met inwerkingtreding 29 mei 2026. In de Bbl-toestand van 1 januari 2025 had het artikel een andere inhoud.",
+      "einddatum": null,
+      "termijn": null,
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Geen sanctie gemeten.",
+      "relevante_oplossingen": ["laden", "ems", "aansluiting", "carport", "zon", "batterij"],
+      "benodigde_gegevens": [
+        "of er nieuwbouw aan de orde is, en voor welke gebruiksfunctie",
+        "het aantal parkeervakken in het gebouw en op hetzelfde bouwwerkperceel",
+        "of het gebouw een woonfunctie of kantoorfunctie heeft",
+        "het beschikbare vermogen op de netaansluiting"
+      ]
+    },
+    {
+      "sleutel": "laadpunten_ingrijpende_renovatie",
+      "naam": "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie",
+      "korte_omschrijving": "Bij een ingrijpende renovatie die de parkeergelegenheid of de elektrische infrastructuur raakt, gelden de nieuwbouwvoorschriften voor laadpunten en leidingdoorvoeren -- tenzij die aanleg meer dan 10% van de renovatiekosten bedraagt.",
+      "soort": "laadinfrastructuur",
+      "grondslag": {
+        "regeling": "Besluit bouwwerken leefomgeving",
+        "afkorting": "Bbl",
+        "bwb_id": "BWBR0041297",
+        "artikel": "artikel 5.21c",
+        "toestand": "2026-09-24",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041297/2026-09-24_0/xml/BWBR0041297_2026-09-24_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041297/2026-09-24#Hoofdstuk5_Afdeling5.1_Paragraaf5.1.4_Artikel5.21c",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 8520326
+      },
+      "aanvullende_bronnen": [],
+      "toepassingscriteria": {
+        "gebeurtenis": ["ingrijpende_renovatie"],
+        "aantal_parkeerplaatsen_min": 6
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Er moet een ingrijpende renovatie zijn die de parkeergelegenheid of de elektrische infrastructuur raakt, en de drempel van artikel 4.160b moet worden gehaald."
+      },
+      "criteria_toelichting": {
+        "aantal_parkeerplaatsen_min": "Artikel 5.21c verklaart de voorschriften van artikel 4.160b van toepassing, met uitzondering van het derde lid, onder a. De drempel komt dus uit dat artikel: meer dan vijf parkeervakken.",
+        "gebeurtenis": "Het eerste lid eist bovendien dat de renovatie betrekking heeft op de parkeergelegenheid of op de elektrische infrastructuur van het gebouw of van de parkeergelegenheid."
+      },
+      "kostengrens": {
+        "aandeel_max_pct": 10,
+        "waarvan": "de kosten van het aanleggen van de laadpunten en de leidingdoorvoeren ten opzichte van de kosten van de ingrijpende renovatie",
+        "artikel": "artikel 5.21c, tweede lid"
+      },
+      "niet_vastgesteld": [
+        "Of er een ingrijpende renovatie aan de orde is, en of die de parkeergelegenheid of de elektrische infrastructuur raakt.",
+        "Het aantal parkeervakken.",
+        "De kosten van de renovatie en van de aanleg, waarmee de 10%-grens van het tweede lid wordt getoetst.",
+        "Wat een 'ingrijpende renovatie' in dit artikel precies omvat; de begripsbepaling is niet opgehaald."
+      ],
+      "ingangsdatum": "2026-05-29",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij artikel 5.21c noemt Staatsblad 2026, 103 met inwerkingtreding 29 mei 2026.",
+      "einddatum": null,
+      "termijn": null,
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Geen sanctie gemeten.",
+      "relevante_oplossingen": ["laden", "ems", "aansluiting"],
+      "benodigde_gegevens": [
+        "of een ingrijpende renovatie is gepland en wat die omvat",
+        "het aantal parkeervakken",
+        "de begrote kosten van de renovatie",
+        "de begrote kosten van laadpunten en leidingdoorvoeren"
+      ]
+    },
+    {
+      "sleutel": "eed_energie_audit",
+      "naam": "EED-auditplicht voor grote ondernemingen",
+      "korte_omschrijving": "Grote ondernemingen ondergaan ten minste eens per vier jaar een energie-audit en sturen daarvan een verslag aan de minister. De audit brengt alle energiestromen in kaart, inclusief gebouwen, installaties, processen en zakelijk vervoer.",
+      "soort": "energie-audit",
+      "grondslag": {
+        "regeling": "Wet uitvoering EU-handelingen energie-efficientie",
+        "afkorting": null,
+        "bwb_id": "BWBR0029672",
+        "artikel": "artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194)",
+        "toestand": "2026-01-01",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0029672/2026-01-01_0/xml/BWBR0029672_2026-01-01_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0029672/2026-01-01#Hoofdstuk4_Artikel18",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 253023
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "Besluit energie-audit, toestand 1 januari 2024",
+          "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0045194/2024-01-01_0/xml/BWBR0045194_2024-01-01_0.xml",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "waarvoor": "De eisen aan het auditverslag (artikelen 1 tot en met 3) en de termijn van vier weken voor het versturen (artikel 4)."
+        },
+        {
+          "naam": "RVO -- EED-auditplicht",
+          "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eed-auditplicht",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-11-10",
+          "waarvoor": "RVO maakt het begrip grote onderneming hard: 250 fte of meer inclusief deelnemingen, of een jaaromzet van meer dan 50 miljoen euro EN een balanstotaal van meer dan 43 miljoen euro, inclusief partner- en verbonden ondernemingen. Rapporteren kan sinds 3 juli 2023."
+        }
+      ],
+      "toepassingscriteria": {
+        "fte_min": 250,
+        "jaaromzet_min_eur": 50000000,
+        "balanstotaal_min_eur": 43000000
+      },
+      "criteria_logica": {
+        "of": [["fte_min"], ["jaaromzet_min_eur", "balanstotaal_min_eur"]],
+        "waarom": "RVO noemt twee ingangen: 250 fte of meer, OF een jaaromzet boven 50 miljoen euro samen met een balanstotaal boven 43 miljoen euro. Een van de twee groepen volstaat."
+      },
+      "criteria_toelichting": {
+        "fte_min": "Inclusief deelnemingen van of in partnerondernemingen en verbonden ondernemingen. Dit is een CONCERNTOETS, geen vestigingstoets.",
+        "jaaromzet_min_eur": "RVO zegt: meer dan 50 miljoen euro. Wij toetsen op minimaal 50 miljoen; op exact de grens is de uitkomst niet beslissend.",
+        "balanstotaal_min_eur": "RVO zegt: meer dan 43 miljoen euro."
+      },
+      "niet_vastgesteld": [
+        "Of de onderneming een economische activiteit uitvoert. RVO formuleert de plicht voor ondernemingen en voor instellingen met een economische activiteit.",
+        "De concernstructuur. Zonder de deelnemingen en verbonden ondernemingen is de toets op fte, omzet en balanstotaal niet te maken.",
+        "Of de onderneming invulling geeft aan de plicht via een aangewezen energie- of milieubeheersysteem of keurmerk (artikel 5 van het Besluit energie-audit). De ministeriele regeling met die aanwijzingen is niet opgehaald.",
+        "Wie handhaaft. Artikel 19 van de wet belast de ACM met het toezicht op de artikelen 2, 4, 5, 6, 6a en 7, derde lid -- artikel 18 staat daar NIET bij. Welk bestuursorgaan op de auditplicht toeziet en met welke sanctie, is niet vastgesteld.",
+        "De auditplicht vloeit voort uit richtlijn 2012/27/EU. De herziene richtlijn (EU) 2023/1791 vervangt de voorwaarden door een drempel op energiegebruik; zie de verplichting energiebeheersysteem_herziene_eed."
+      ],
+      "ingangsdatum": "2021-07-01",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij artikel 18 noemt Staatsblad 2020, 390 en Staatsblad 2021, 313 met inwerkingtreding 1 juli 2021; het Besluit energie-audit trad op dezelfde datum in werking. De auditplicht zelf is ouder -- zij stamt uit de omzetting van richtlijn 2012/27/EU -- maar die eerdere datum is niet gemeten.",
+      "einddatum": null,
+      "termijn": "Ten minste eens per vier jaar. Het verslag gaat binnen vier weken na de totstandkoming naar de minister (artikel 4 Besluit energie-audit). RVO meldt dat rapporteren sinds 3 juli 2023 mogelijk is.",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Zie hierboven: artikel 19 wijst de ACM aan voor andere artikelen dan artikel 18. Een sanctie op de auditplicht is niet gemeten.",
+      "relevante_oplossingen": ["ems", "zon", "peakshaving", "flexibiliteit"],
+      "benodigde_gegevens": [
+        "het aantal fte inclusief deelnemingen en verbonden ondernemingen",
+        "de jaaromzet en het balanstotaal op concernniveau",
+        "de concernstructuur: moeder, dochters, partner- en verbonden ondernemingen",
+        "het totale gemeten energieverbruik over het meest recente boekjaar in gigajoule",
+        "de datum van het laatst ingediende auditverslag"
+      ]
+    },
+    {
+      "sleutel": "energiebeheersysteem_herziene_eed",
+      "naam": "Energiebeheersysteem bij meer dan 85 TJ (herziene EED)",
+      "korte_omschrijving": "De herziene Europese energie-efficientierichtlijn verlangt dat ondernemingen met een gemiddeld jaarlijks energiegebruik van meer dan 85 TJ over de afgelopen drie jaar een energiebeheersysteem invoeren. Boven 10 TJ geldt in plaats daarvan een energie-audit.",
+      "soort": "energiebeheer",
+      "grondslag": {
+        "regeling": "Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie",
+        "afkorting": "EED",
+        "bwb_id": null,
+        "artikel": "artikel 11, eerste en tweede lid",
+        "toestand": "PbEU 2023, L 231/1, bekendgemaakt 20 september 2023",
+        "url": "https://publications.europa.eu/resource/cellar/0e432499-5752-11ee-9220-01aa75ed71a1",
+        "leesbare_url": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023L1791",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 1080453,
+        "hoe": "Opgehaald bij CELLAR met Accept: application/xhtml+xml en Accept-Language: nld, omdat de EUR-Lex-weergave HTTP 202 met een leeg antwoord gaf."
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "Richtlijn (EU) 2023/1791, Engelse tekst",
+          "url": "https://publications.europa.eu/resource/cellar/0e432499-5752-11ee-9220-01aa75ed71a1",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "waarvoor": "De NEDERLANDSE tekst van artikel 11, eerste lid, breekt in het Publicatieblad halverwege een zin af: 'De lidstaten zien erop toe dat de in de eerste alinea bedoelde ondernemingen uiterlijk op 11 oktober 2027.' De Engelse tekst van dezelfde manifestatie maakt de zin af: 'have an energy management system in place at the latest by 11 October 2027'. Daarom staat die datum hier als ingangsdatum."
+        },
+        {
+          "naam": "RVO -- Herziene EED-auditplicht",
+          "url": "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eed-auditplicht/herziene-eed-auditplicht",
+          "opgehaald": "2026-11-30",
+          "http_status": 200,
+          "bron_gecontroleerd_op": "2026-11-04",
+          "waarvoor": "RVO: de gewijzigde Nederlandse wetgeving gaat naar verwachting na het eerste kwartaal van 2027 in; tot die tijd geldt de huidige EED-auditplicht. RVO zet de hele pagina onder voorbehoud van de publicatie van de definitieve regelgeving."
+        }
+      ],
+      "toepassingscriteria": {
+        "energiegebruik_min_tj": 85
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Een criterium: het gemiddelde jaarlijkse energiegebruik over de afgelopen drie jaar, alle energiedragers samen."
+      },
+      "criteria_toelichting": {
+        "energiegebruik_min_tj": "De richtlijn zegt MEER DAN 85 TJ gemiddeld over de afgelopen drie jaar. Wij toetsen op minimaal 85 TJ; op exact de grens is de uitkomst niet beslissend."
+      },
+      "varianten": [
+        {
+          "wanneer": "gemiddeld jaarlijks energiegebruik van meer dan 10 TJ over de afgelopen drie jaar, zonder energiebeheersysteem",
+          "drempel_tj": 10,
+          "eis": "een energie-audit, een eerste keer uiterlijk 11 oktober 2026 en daarna ten minste om de vier jaar, met een actieplan op basis van de aanbevelingen",
+          "artikel": "artikel 11, tweede lid, van richtlijn (EU) 2023/1791"
+        }
+      ],
+      "niet_vastgesteld": [
+        "DE NEDERLANDSE REGELING BESTAAT NOG NIET. Een richtlijn bindt de lidstaat; de verplichting voor een onderneming ontstaat pas met de Nederlandse omzetting. RVO verwacht die na het eerste kwartaal van 2027 en noemt daarbij artikel 18 van de Wet uitvoering EU-handelingen energie-efficientie en de artikelen 1 tot en met 6 van het Besluit energie-efficiency. In de gemeten toestand van die wet (1 januari 2026) verwijst artikel 18 nog naar richtlijn 2012/27/EU.",
+          "De ingangsdatum hieronder is de datum uit de RICHTLIJN, niet uit een Nederlandse regeling. Welke datum de Nederlandse regeling gaat noemen, is niet vastgesteld.",
+        "Hoe het energiegebruik van een onderneming over drie jaar wordt bepaald, en welke energiedragers hoe worden omgerekend naar TJ.",
+        "Welke eisen de Nederlandse regeling aan een energiebeheersysteem gaat stellen, en welk orgaan het beoordeelt."
+      ],
+      "ingangsdatum": "2027-10-11",
+      "ingangsdatum_grondslag": "Artikel 11, eerste lid, van richtlijn (EU) 2023/1791: de lidstaten zien erop toe dat de bedoelde ondernemingen uiterlijk op 11 oktober 2027 een energiebeheersysteem hebben ingevoerd. Gelezen in de Engelse tekst van dezelfde manifestatie, omdat de Nederlandse tekst de zin niet afmaakt.",
+      "einddatum": null,
+      "termijn": "Het energiebeheersysteem moet volgens de richtlijn uiterlijk 11 oktober 2027 zijn ingevoerd. Voor de auditvariant: een eerste audit uiterlijk 11 oktober 2026 en daarna ten minste om de vier jaar.",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Een richtlijn richt zich tot de lidstaat. Welke sanctie de Nederlandse regeling gaat stellen, is niet vastgesteld.",
+      "relevante_oplossingen": ["ems", "flexibiliteit"],
+      "benodigde_gegevens": [
+        "het gemiddelde jaarlijkse energiegebruik van de onderneming over de afgelopen drie jaar in TJ, alle energiedragers samen",
+        "de concernstructuur: welke verbonden ondernemingen meetellen",
+        "of er al een energiebeheersysteem in gebruik is, en volgens welke norm"
+      ]
+    },
+    {
+      "sleutel": "rapportage_werkgebonden_personenmobiliteit",
+      "naam": "Rapportage werkgebonden personenmobiliteit",
+      "korte_omschrijving": "Ondernemingen en rechtspersonen met 250 werknemers of meer verstrekken jaarlijks uiterlijk 30 juni gegevens over het woon-werkverkeer en het zakelijk verkeer van hun werknemers: reismodaliteit, brandstof en kilometers.",
+      "soort": "energiebeheer",
+      "grondslag": {
+        "regeling": "Besluit activiteiten leefomgeving",
+        "afkorting": "Bal",
+        "bwb_id": "BWBR0041330",
+        "artikel": "artikel 18.15, met de aanwijzing en uitzonderingen van artikel 18.11",
+        "toestand": "2026-11-20",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041330/2026-11-20_0/xml/BWBR0041330_2026-11-20_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041330/2026-11-20#Hoofdstuk18_Afdeling18.1_Artikel18.15",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 18864439
+      },
+      "aanvullende_bronnen": [],
+      "toepassingscriteria": {
+        "aantal_werknemers_min": 250,
+        "mobiliteitsvoorziening_beschikbaar": true
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "Artikel 18.11, tweede lid, onder c en d, sluit ondernemingen met minder dan 250 werknemers uit; onder b sluit ondernemingen uit die geen mobiliteitsvoorziening beschikbaar stellen. Beide moeten dus zijn voldaan."
+      },
+      "criteria_toelichting": {
+        "aantal_werknemers_min": "Geteld op 1 januari van het kalenderjaar waarover wordt gerapporteerd. Een werknemer is in artikel 18.1 degene die ten minste 20 uur betaalde arbeid per maand verricht; uitzendkrachten met een uitzendbeding tellen niet mee. Deze grens is NIEUW: Staatsblad 2026, 381 bracht hem op 250, met inwerkingtreding 14 november 2026 en toepassing vanaf 1 januari 2026.",
+        "mobiliteitsvoorziening_beschikbaar": "Artikel 18.11, tweede lid, onder b: een onderneming die geen financiele vergoeding, fiets, bromfiets, motorvoertuig, ov-bewijs of andere mobiliteitsvoorziening beschikbaar stelt, valt niet onder de aanwijzing."
+      },
+      "vrijstelling": {
+        "wat": "Artikel 18.15, vijfde lid: de gegevens over reismodaliteit, brandstof en kilometers hoeven niet te worden verstrekt als de CO2-emissie in kalenderjaargemiddelde in het jaar en het jaar daarvoor niet hoger is dan 3 g per reizigerskilometer.",
+        "drempel_g_per_reizigerskilometer": 3
+      },
+      "niet_vastgesteld": [
+        "Het aantal werknemers op 1 januari van het kalenderjaar.",
+        "Of de onderneming een mobiliteitsvoorziening beschikbaar stelt.",
+        "Of de vrijstelling van het vijfde lid geldt. Dat vraagt de CO2-emissie per reizigerskilometer over twee opeenvolgende jaren, en die volgt uit de kilometers en de bij ministeriele regeling vastgestelde emissiefactoren. Die regeling is niet opgehaald.",
+        "Of een van de uitzonderingen van artikel 18.11, tweede lid, onder e tot en met h, van toepassing is: vliegtuigen, vaartuigen, goederenvervoer, hulpdiensten, politie, brandweer en beroepschauffeurs.",
+        "Welke gemeente het bevoegd gezag is. Dat is volgens artikel 18.4 de gemeente van de vestiging, of bij meerdere vestigingen die van de hoofdvestiging."
+      ],
+      "ingangsdatum": "2024-07-01",
+      "ingangsdatum_grondslag": "De wijzigingsvoetnoot bij de artikelen 18.1 tot en met 18.15 noemt Staatsblad 2023, 472 met inwerkingtreding 1 juli 2024. De drempel van 250 werknemers komt uit Staatsblad 2026, 381, in werking 14 november 2026 en van toepassing vanaf 1 januari 2026.",
+      "einddatum": null,
+      "termijn": "Jaarlijks, uiterlijk 30 juni, over het daaraan voorafgaande kalenderjaar.",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Geen sanctie gemeten. De artikelen 18.7 en 18.8 regelen alleen maatwerk over artikel 18.12.",
+      "relevante_oplossingen": ["laden", "ems", "carport"],
+      "benodigde_gegevens": [
+        "het aantal werknemers op 1 januari van het kalenderjaar",
+        "of de onderneming een vergoeding, fiets, bromfiets, motorvoertuig, ov-bewijs of andere mobiliteitsvoorziening beschikbaar stelt",
+        "de gereisde kilometers per reismodaliteit en per brandstof, gesplitst in woon-werk en zakelijk",
+        "het nummer van inschrijving in het handelsregister en het adres van de hoofdvestiging"
+      ]
+    },
+    {
+      "sleutel": "co2_grenswaarde_werkgebonden_mobiliteit",
+      "naam": "CO2-grenswaarde werkgebonden personenmobiliteit in 2050",
+      "korte_omschrijving": "Voor de CO2-emissie door woon-werkverkeer en zakelijk verkeer geldt met ingang van 1 januari 2050 een emissiegrenswaarde van 0 gram per reizigerskilometer, in kalenderjaargemiddelde.",
+      "soort": "laadinfrastructuur",
+      "grondslag": {
+        "regeling": "Besluit activiteiten leefomgeving",
+        "afkorting": "Bal",
+        "bwb_id": "BWBR0041330",
+        "artikel": "artikel 18.12, eerste lid",
+        "toestand": "2026-11-20",
+        "url": "https://repository.officiele-overheidspublicaties.nl/bwb/BWBR0041330/2026-11-20_0/xml/BWBR0041330_2026-11-20_0.xml",
+        "leesbare_url": "https://wetten.overheid.nl/BWBR0041330/2026-11-20#Hoofdstuk18_Afdeling18.1_Artikel18.12",
+        "leesbare_url_gemeten": false,
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "bytes": 18864439
+      },
+      "aanvullende_bronnen": [],
+      "toepassingscriteria": {
+        "aantal_werknemers_min": 250,
+        "mobiliteitsvoorziening_beschikbaar": true
+      },
+      "criteria_logica": {
+        "of": [],
+        "waarom": "De grenswaarde geldt voor dezelfde aangewezen milieubelastende activiteiten als de rapportageplicht, dus met dezelfde uitzonderingen van artikel 18.11."
+      },
+      "criteria_toelichting": {
+        "aantal_werknemers_min": "Zelfde grens en zelfde telwijze als bij de rapportageplicht."
+      },
+      "niet_vastgesteld": [
+        "Het tweede en derde lid van artikel 18.12 zijn volgens de gemeten toestand NOG NIET IN WERKING GETREDEN. Welke tussengrenswaarden zij stellen en per wanneer, is dus niet vastgesteld -- de tekst is in de geldende toestand niet leesbaar.",
+        "Het aantal werknemers en de mobiliteitsvoorzieningen, net als bij de rapportageplicht.",
+        "De emissiefactoren per reismodaliteit. Die staan volgens artikel 18.14 in een ministeriele regeling die niet is opgehaald."
+      ],
+      "ingangsdatum": "2050-01-01",
+      "ingangsdatum_grondslag": "Artikel 18.12, eerste lid, noemt de datum zelf: de emissiegrenswaarde waaraan met ingang van 1 januari 2050 wordt voldaan is 0 g per reizigerskilometer.",
+      "einddatum": null,
+      "termijn": "Kalenderjaargemiddelde.",
+      "gevolg_bij_niet_voldoen": null,
+      "gevolg_niet_gemeten": "Geen sanctie gemeten. De artikelen 18.7, 18.8 en 18.13 regelen dat maatwerk alleen het tweede lid mag versoepelen.",
+      "relevante_oplossingen": ["laden", "ems", "carport", "zon"],
+      "benodigde_gegevens": [
+        "het aantal werknemers op 1 januari van het kalenderjaar",
+        "de gereisde kilometers per reismodaliteit en per brandstof",
+        "de huidige CO2-emissie per reizigerskilometer, berekend met de emissiefactoren uit de ministeriele regeling"
+      ]
+    }
+  ]
+}

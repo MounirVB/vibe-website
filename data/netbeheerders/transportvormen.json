@@ -1,0 +1,1529 @@
+{
+  "versie": "1.0.0",
+  "opgesteld": "2026-11-30",
+  "actualiteitsdatum": "2026-11-30",
+  "_toelichting": [
+    "Register van transportvormen en flexibiliteitsprogramma's van de Nederlandse netbeheerders.",
+    "",
+    "DIT REGISTER BEVAT UITSLUITEND WAT OP 30 NOVEMBER 2026 IS GEMETEN. Elke regel draagt de",
+    "URL waar hij is gelezen, de ophaaldatum en de HTTP-status. Wat niet is gemeten, staat op",
+    "ONBEKEND met de reden erbij. Een lege staat met een reden is hier de juiste uitkomst; een",
+    "plausibele maar ongemeten voorwaarde is schadelijker dan geen voorwaarde.",
+    "",
+    "MEETMETHODE. Alle pagina's zijn read-only met een GET opgehaald (curl, volgt redirects).",
+    "Er is geen enkel formulier verzonden, geen enkele pagina achter een login bezocht en geen",
+    "account aangemaakt. Van elke bron is de HTTP-status en de bytegrootte van het antwoord",
+    "vastgelegd. De bytegrootte staat erbij omdat een HTTP 200 met een onderhoudspagina of een",
+    "cookiewall anders als een geslaagde meting leest.",
+    "",
+    "WAAROM ER PER NETBEHEERDER EEN EIGEN RECORD STAAT. Blokstroom bij Liander is niet hetzelfde",
+    "product als Blokstroom bij Enexis: de gebieden, de tijdsblokken, de looptijd en zelfs de",
+    "vraag of u vast vermogen mag inwisselen verschillen aantoonbaar. Een record per vorm met",
+    "een lijst netbeheerders zou dan één status moeten dragen voor zes verschillende",
+    "werkelijkheden. Daarom is de eenheid in dit register (vorm x netbeheerder), met `familie`",
+    "om ze alsnog te groeperen.",
+    "",
+    "LANDELIJK IS GEEN LOKALE BESCHIKBAARHEID. Vier posten zijn landelijk: zij dragen",
+    "`landelijk: true` en `netbeheerders: \"landelijk\"`. Een landelijke regeling mag nooit als",
+    "lokaal beschikbaar aan een klant worden voorgehouden; `transportvormenVoor()` in",
+    "scripts/rapport/netbeheerder-intelligence.mjs houdt beide lijsten daarom strikt gescheiden.",
+    "",
+    "GEEN TARIEVEN. Op verschillende pagina's staan rekenvoorbeelden met bedragen (bijvoorbeeld",
+    "een fictieve brouwerij bij Liander). Die bedragen zijn GEEN gepubliceerd tarief en staan",
+    "hier dus niet in. Waar een netbeheerder wel een tariefregel publiceert (Blokstroom = 25%",
+    "van het reguliere tarief voor gecontracteerd transportvermogen), staat die regel in",
+    "`voorwaarden` met de bron erbij."
+  ],
+  "_statusbetekenis": {
+    "BESCHIKBAAR": "Vandaag te gebruiken of van kracht, en de bron noemt geen beperking tot een pilot, een gebied of een nog vast te stellen voorwaarde.",
+    "VOORWAARDELIJK": "Aan te vragen, maar de netbeheerder noemt zelf een harde voorwaarde waarvan de uitkomst per locatie of per aansluiting verschilt (restcapaciteit, netcheck, congestiegebied, drempelvermogen).",
+    "PILOT": "Alleen met een vooraf beperkte groep eerste gebruikers; nog niet open voor nieuwe klanten in het algemeen.",
+    "AANGEKONDIGD": "De netbeheerder kondigt de vorm aan of noemt hem in ontwikkeling, maar hij is nog niet te contracteren.",
+    "NIET_BESCHIKBAAR": "De netbeheerder zegt expliciet dat dit op de meetdatum niet kan, of de inschrijving is gesloten.",
+    "BEEINDIGD": "De vorm is gestopt voor nieuwe deelnemers.",
+    "ONBEKEND": "Niet gemeten, of de enige gemeten uitspraak is te oud om er vandaag een status op te baseren. Dit is GEEN NIET_BESCHIKBAAR."
+  },
+  "_veldbetekenis": {
+    "landelijk": "true = dit is een landelijke regeling, platform of codebepaling. Mag niet als lokale beschikbaarheid worden gepresenteerd.",
+    "aanvraagbaar": "true = er is een aanvraag- of interesseroute op de gemeten pagina. false = het is een kader of een verplichting, geen product. 'ONBEKEND' = niet gemeten.",
+    "voorwaarden": "Alleen voorwaarden die LETTERLIJK op de gemeten pagina staan, elk met de netbeheerder ervoor als de bron een specifieke netbeheerder is.",
+    "benodigde_gegevens": "Wat een klant moet aanleveren voordat deze vorm te beoordelen is. Afgeleid uit de gemeten voorwaarden, niet uit een aanname over het proces.",
+    "niet_gemeten_voor": "Netbeheerdersleutels waarvoor deze vorm in deze ronde NIET is onderzocht. Afwezigheid in `netbeheerders` betekent dus niet dat die netbeheerder de vorm niet heeft.",
+    "datum_bron": "De datum die de bron zelf draagt (publicatiedatum van een nieuwsbericht, of een in de tekst genoemde peildatum). null als de pagina geen datum draagt.",
+    "geldig_tot": "Einddatum die de bron zelf noemt. null met `geldig_tot_reden` als de bron geen einddatum noemt."
+  },
+  "werkgebied_bron": {
+    "bestand": "data/bewijs/netbeheerders.json",
+    "veld": "per_gemeente",
+    "sleutel_in_dat_bestand": "register_label",
+    "toelichting": [
+      "Welke netbeheerder bij een gemeente hoort, staat NIET in dit bestand. Die afleiding bestaat",
+      "al in data/bewijs/netbeheerders.json en wordt gelezen via netbeheerder() in",
+      "scripts/rapport/bronnen.mjs. Dit register verwijst er alleen naar.",
+      "",
+      "Dat bestand draagt per gemeente ook een zekerheidsklasse (EENDUIDIG, OVERWEGEND, VERDEELD).",
+      "Bij VERDEELD mag geen enkele netbeheerder als DE netbeheerder van die gemeente worden",
+      "genoemd, en dus ook geen transportvorm als de vorm die daar geldt."
+    ]
+  },
+  "netbeheerders": [
+    {
+      "sleutel": "liander",
+      "naam": "Liander N.V",
+      "register_label": "Liander",
+      "soort": "regionaal",
+      "werkgebied": {
+        "bron": "data/bewijs/netbeheerders.json",
+        "veld": "per_gemeente",
+        "label": "Liander",
+        "toelichting": "Gemeenten waarvoor het bewijsregister Liander noemt. Niet in dit bestand herhaald."
+      },
+      "informatiebronnen": [
+        { "wat": "Transportovereenkomsten (ATO, Blokstroom, Reststroom)", "url": "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 157093 },
+        { "wat": "Congestieproducten (overzicht CBC-A, CBC-T, CSC, biedplicht, groeps-CBC)", "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 154325 }
+      ],
+      "actualiteitsdatum": "2026-11-30"
+    },
+    {
+      "sleutel": "enexis",
+      "naam": "Enexis Netbeheer B.V.",
+      "register_label": "Enexis",
+      "soort": "regionaal",
+      "werkgebied": {
+        "bron": "data/bewijs/netbeheerders.json",
+        "veld": "per_gemeente",
+        "label": "Enexis",
+        "toelichting": "Gemeenten waarvoor het bewijsregister Enexis noemt. Niet in dit bestand herhaald."
+      },
+      "informatiebronnen": [
+        { "wat": "Flexibiliteitsoplossingen (overzicht)", "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 266700 },
+        { "wat": "Alternatieve transportrechten (Blokstroom, Reststroom)", "url": "https://www.enexis.nl/zakelijk/netcapaciteit/transportcapaciteit/alternatieve-transportrechten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 211074 }
+      ],
+      "actualiteitsdatum": "2026-11-30"
+    },
+    {
+      "sleutel": "stedin",
+      "naam": "Stedin",
+      "register_label": "Stedin",
+      "soort": "regionaal",
+      "werkgebied": {
+        "bron": "data/bewijs/netbeheerders.json",
+        "veld": "per_gemeente",
+        "label": "Stedin",
+        "toelichting": "Gemeenten waarvoor het bewijsregister Stedin noemt. Niet in dit bestand herhaald."
+      },
+      "informatiebronnen": [
+        { "wat": "Onze flexoplossingen (overzicht)", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 107022 },
+        { "wat": "Alternatieve transportrechten (Blokstroom, Reststroom)", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/transportrechten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 96196 }
+      ],
+      "opmerking_meting": "https://www.stedin.net/sitemap.xml gaf HTTP 404 en /sitemap_index.xml ook. De productpagina's zijn gevonden via de interne links op de flexoplossingenpagina. Een deel van de site antwoordt op de host web.stedin.net.",
+      "actualiteitsdatum": "2026-11-30"
+    },
+    {
+      "sleutel": "westland_infra",
+      "naam": "Westland Infra Netbeheer B.V.",
+      "register_label": "Westland Infra",
+      "soort": "regionaal",
+      "werkgebied": {
+        "bron": "data/bewijs/netbeheerders.json",
+        "veld": "per_gemeente",
+        "label": "Westland Infra",
+        "toelichting": "Gemeenten waarvoor het bewijsregister Westland Infra noemt. Westland Infra noemt het verzorgingsgebied zelf 'regio Westland en Midden-Delfland'."
+      },
+      "informatiebronnen": [
+        { "wat": "Flexoplossingen: contracten voor congestiemanagement", "url": "https://westlandinfra.nl/grootzakelijk/netcapaciteit/flexoplossingen/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 485821 }
+      ],
+      "gemeten_uitspraak_over_eigen_net": "In ons verzorgingsgebied (regio Westland en Midden-Delfland) is er op dit moment nog voldoende capaciteit om elektriciteit af te nemen. Voor de teruglevering van energie staan de veiligheidsgrenzen in ons net echter onder druk.",
+      "actualiteitsdatum": "2026-11-30"
+    },
+    {
+      "sleutel": "coteq",
+      "naam": "Coteq Netbeheer B.V.",
+      "register_label": "Coteq",
+      "soort": "regionaal",
+      "werkgebied": {
+        "bron": "data/bewijs/netbeheerders.json",
+        "veld": "per_gemeente",
+        "label": "Coteq",
+        "toelichting": "Gemeenten waarvoor het bewijsregister Coteq noemt. Niet in dit bestand herhaald."
+      },
+      "informatiebronnen": [
+        { "wat": "Nieuwsbericht 'Alternatieve transportrechten' (1 april 2025)", "url": "https://coteqnetbeheer.nl/nieuws/alternatieve-transportrechten-2", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 130365, "datum_bron": "2025-04-01" },
+        { "wat": "Nieuwsbericht 'Groepstransportovereenkomst (GTO)' (17 december 2025)", "url": "https://coteqnetbeheer.nl/nieuws/groepstransportovereenkomst", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 132811, "datum_bron": "2025-12-17" }
+      ],
+      "opmerking_meting": "Coteq heeft op de gemeten site GEEN productpagina voor transportvormen; de enige bronnen zijn twee nieuwsberichten uit 2025. Daarom staan de Coteq-vormen hieronder op ONBEKEND of AANGEKONDIGD en niet op een status van vandaag.",
+      "actualiteitsdatum": "2026-11-30"
+    },
+    {
+      "sleutel": "rendo",
+      "naam": "N.V. Rendo",
+      "register_label": "Rendo",
+      "soort": "regionaal",
+      "werkgebied": {
+        "bron": "data/bewijs/netbeheerders.json",
+        "veld": "per_gemeente",
+        "label": "Rendo",
+        "toelichting": "Gemeenten waarvoor het bewijsregister Rendo noemt. Niet in dit bestand herhaald."
+      },
+      "informatiebronnen": [
+        { "wat": "Congestieverzachters (maatschappelijk prioriteren)", "url": "https://www.rendonetwerken.nl/maatschappelijk-prioriteren/congestieverzachters/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 1127010 }
+      ],
+      "opmerking_meting": "Op de gemeten Rendo-site is GEEN eigen productpagina voor Blokstroom, Reststroom, CSC, CBC of een GTO gevonden. De congestieverzachterpagina noemt wel dat een congestieverzachter bij Rendo een capaciteitssturingscontract EN een biedplichtcontract voor redispatch moet tekenen; dat is de enige gemeten aanwijzing dat die contractvormen bij Rendo bestaan. De voorwaarden ervan zijn niet gemeten.",
+      "actualiteitsdatum": "2026-11-30"
+    },
+    {
+      "sleutel": "tennet",
+      "naam": "TenneT TSO B.V.",
+      "register_label": null,
+      "soort": "landelijk",
+      "werkgebied": {
+        "bron": null,
+        "veld": null,
+        "label": null,
+        "toelichting": "TenneT is de landelijke netbeheerder van het hoogspanningsnet en komt NIET voor in data/bewijs/netbeheerders.json; dat register bevat uitsluitend regionale elektriciteitsnetbeheerders. TenneT hoort daarom nooit als 'de netbeheerder van deze gemeente' in een rapport."
+      },
+      "informatiebronnen": [
+        { "wat": "TenneT, Nederlandse landingspagina", "url": "https://www.tennet.eu/nl", "opgehaald": "2026-11-30", "http_status": 403, "bytes": 5591, "toelichting": "GEWEIGERD. De site van TenneT antwoordt met HTTP 403 op een gewone GET, zowel via curl als via de fetch-laag. Er is in deze ronde dus GEEN ENKELE uitspraak van TenneT zelf gemeten." }
+      ],
+      "gemeten_uitspraken_van_derden": [
+        { "wat": "TenneT berekent de restruimte op het net die de regionale netbeheerders via tijdsblokgebonden transportrechten kunnen inzetten.", "bron": "Coteq Netbeheer", "url": "https://coteqnetbeheer.nl/nieuws/alternatieve-transportrechten-2", "opgehaald": "2026-11-30", "http_status": 200 },
+        { "wat": "Blokstroom kan alleen in daluren van Stedin die overlappen met de daluren van TenneT; dat moet per locatie vanuit beide netbeheerders worden berekend.", "bron": "Stedin", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/transportrechten", "opgehaald": "2026-11-30", "http_status": 200 },
+        { "wat": "Een congestieverzachter moet door de regionale netbeheerder, Enexis EN TenneT worden goedgekeurd; het vermogen moet door alle drie de netten getransporteerd kunnen worden.", "bron": "N.V. Rendo", "url": "https://www.rendonetwerken.nl/maatschappelijk-prioriteren/congestieverzachters/", "opgehaald": "2026-11-30", "http_status": 200 },
+        { "wat": "Erkende Congestie Service Providers staan op de website van TenneT.", "bron": "Enexis Netbeheer en Stedin", "url": "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/fasen/deelnameverplichting", "opgehaald": "2026-11-30", "http_status": 200 }
+      ],
+      "waarschuwing": "Dit zijn uitspraken van ANDERE netbeheerders over TenneT, niet van TenneT. Ze mogen nooit als een mededeling van TenneT worden weergegeven.",
+      "actualiteitsdatum": "2026-11-30"
+    }
+  ],
+  "transportvormen": [
+    {
+      "sleutel": "congestiemanagement_wettelijk_kader",
+      "naam": "Congestiemanagement als wettelijke taak van de netbeheerder",
+      "familie": "congestiemanagement",
+      "soort": "congestiemanagement",
+      "landelijk": true,
+      "netbeheerders": "landelijk",
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "LANDELIJK", "provincies": [], "gemeenten": [], "toelichting": "Geldt voor alle Nederlandse netbeheerders. Of er in een specifiek gebied congestiemanagement loopt, staat NIET in dit register." },
+      "doelgroep": "Kader. Raakt grootverbruikers in gebieden waar de netbeheerder netcongestie heeft afgekondigd.",
+      "voorwaarden": [
+        "Netbeheer Nederland: netbeheerders zijn verplicht om congestiemanagement toe te passen om overbelasting van het elektriciteitsnet te verminderen of op te lossen.",
+        "Netbeheer Nederland: de maatregelen worden ingrijpender naarmate de drukte op het net toeneemt.",
+        "Netbeheer Nederland: belangenorganisaties, overheden, ACM en netbeheerders werken samen via het Landelijk Actieprogramma Netcongestie (LAN), langs drie sporen: sneller bouwen, het net slimmer gebruiken en elektriciteit flexibeler afnemen."
+      ],
+      "status": "BESCHIKBAAR",
+      "status_reden": "Gemeten op de themapagina van Netbeheer Nederland: de verplichting bestaat en is beschreven. Dit is een kader, geen product dat een klant aanvraagt.",
+      "bron": { "url": "https://www.netbeheernederland.nl/netcapaciteit-en-flexibiliteit/congestiemanagement", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 134180, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "De pagina noemt geen einddatum. Een wettelijke taak kent die ook niet.",
+      "benodigde_gegevens": [],
+      "let_op": [
+        "De Netcode en de Systeemcode elektriciteit zijn in deze ronde NIET gelezen. Wat hier staat is de weergave van Netbeheer Nederland, niet de codetekst."
+      ]
+    },
+    {
+      "sleutel": "gopacs_platform",
+      "naam": "GOPACS — landelijk congestiemanagementplatform",
+      "familie": "redispatch",
+      "soort": "flexdienst",
+      "landelijk": true,
+      "netbeheerders": "landelijk",
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "LANDELIJK", "provincies": [], "gemeenten": [], "toelichting": "GOPACS is een landelijk platform. Of er in uw gebied een oproep komt, hangt af van de congestie daar en staat niet in dit register." },
+      "doelgroep": "Congestie Service Providers (CSP's) en, via een CSP, grootverbruikers met flexibel vermogen.",
+      "voorwaarden": [
+        "Enexis: GOPACS (Grid Operators Platform for Congestion Solutions) is een congestiemanagementplatform en een initiatief van de Nederlandse netbeheerders.",
+        "Enexis: doet u vrije biedingen via GOPACS of heeft u een biedplichtcontract, dan bent u verplicht een Congestie Service Provider (CSP) in te schakelen; alleen zij zijn gemachtigd om biedingen via GOPACS te plaatsen.",
+        "Liander: GOPACS combineert een kooporder in het congestiegebied altijd met een tegengestelde order van een marktpartij buiten het congestiegebied, zodat de balans op het net niet wordt verstoord.",
+        "Liander: de financiële afhandeling loopt via het handelsplatform waarmee u via de CSP aan GOPACS bent gekoppeld."
+      ],
+      "status": "BESCHIKBAAR",
+      "status_reden": "Het platform bestaat en is in bedrijf; gemeten op gopacs.eu (HTTP 200) en op de GOPACS-pagina van Enexis.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/hoe-werkt-het/gopacs", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 269312, "datum_bron": null },
+      "aanvullende_bron": { "url": "https://www.gopacs.eu/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 172917, "toelichting": "Alleen de bereikbaarheid en de aard van het platform zijn hier gemeten; de voorwaarden op gopacs.eu zelf zijn niet gelezen." },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen einddatum op de gemeten pagina's.",
+      "benodigde_gegevens": [
+        "Of u een Congestie Service Provider heeft, en welke",
+        "Of u bent aangesloten bij een handelsplatform dat aan GOPACS is gekoppeld"
+      ],
+      "let_op": [
+        "GOPACS is landelijk. Dat een platform landelijk werkt, betekent NIET dat er op uw adres een vraag naar flexibel vermogen is."
+      ]
+    },
+    {
+      "sleutel": "deelnameverplichting_congestiemanagement",
+      "naam": "Deelnameverplichting congestiemanagement",
+      "familie": "congestiemanagement",
+      "soort": "congestiemanagement",
+      "landelijk": true,
+      "netbeheerders": "landelijk",
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "LANDELIJK", "provincies": [], "gemeenten": [], "toelichting": "De bevoegdheid is landelijk geregeld, maar wordt per congestiegebied opgelegd. Of zij op uw adres is opgelegd, staat NIET in dit register." },
+      "doelgroep": "Grootzakelijke klanten met een gecontracteerd transportvermogen van 1 MW of meer; vanaf 60 MW gelden afspraken over flexibiliteit volgens de gemeten bron altijd.",
+      "voorwaarden": [
+        "Enexis, met verwijzing naar de Systeemcode elektriciteit artikel 9.1: netbeheerders kunnen grootzakelijke klanten met een gecontracteerd transportvermogen van 1 megawatt of meer verplichten hun volledige flexibele vermogen aan te bieden.",
+        "Enexis: bedrijven vanaf 60 megawatt zijn sowieso verplicht om afspraken te maken over flexibiliteit.",
+        "Enexis: de deelnameverplichting geldt voor zowel teruglevering als afname van elektriciteit.",
+        "Enexis: in fase 2a bepaalt u zelf de vergoeding, die marktconform moet zijn; is die onverantwoord hoog, dan volgt fase 2b met een in de wet bepaalde vergoeding.",
+        "Enexis: bij een deelnameverplichting is het inschakelen van een Congestie Service Provider verplicht.",
+        "Enexis: u behoudt uw gecontracteerd transportvermogen; verplicht is het AANBIEDEN van uw flexibel vermogen.",
+        "Enexis: kunt u niet uw volledige GTV aanbieden, dan moet u onderbouwen welk deel niet en waarom.",
+        "Enexis: de verplichting stopt als genoeg bedrijven vrijwillig flexibel vermogen aanbieden of als de netcongestie door netuitbreiding is opgelost."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "De bevoegdheid bestaat landelijk, maar wordt alleen opgelegd in gebieden waar het vrijwillige aanbod van flexibel vermogen onvoldoende is.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/fasen/deelnameverplichting", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 333858, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "De bron noemt geen einddatum, maar wel een einde-voorwaarde: voldoende vrijwillig aanbod of opgeloste congestie.",
+      "benodigde_gegevens": [
+        "Uw gecontracteerd transportvermogen (GTV) in kW of MW, voor afname en voor teruglevering",
+        "Welk deel van dat vermogen u flexibel kunt aanbieden, en de onderbouwing van het deel dat u niet kunt aanbieden",
+        "De perioden waarin uw vermogen beperkt of niet beschikbaar is"
+      ],
+      "let_op": [
+        "De Systeemcode elektriciteit is in deze ronde NIET zelf gelezen. Artikel 9.1 en de getallen 1 MW en 60 MW staan hier zoals Enexis ze weergeeft.",
+        "Dit is een verplichting, geen aanbod. Het hoort nooit als een kans in een klantrapport te staan zonder die aard te noemen."
+      ]
+    },
+    {
+      "sleutel": "raamcontract_csp_landelijk",
+      "naam": "Landelijk raamcontract congestiemanagement met een CSP",
+      "familie": "congestiemanagement",
+      "soort": "collectief",
+      "landelijk": true,
+      "netbeheerders": "landelijk",
+      "aanvraagbaar": "ONBEKEND",
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Het gemeten bericht noemt zonneparken verspreid over Nederland, zonder gebiedsafbakening." },
+      "doelgroep": "Congestie Service Providers, niet eindklanten.",
+      "voorwaarden": [],
+      "status": "ONBEKEND",
+      "status_reden": "De enige gemeten bron is een nieuwsbericht van 3 januari 2025 over het EERSTE raamcontract (Next Kraftwerke, ruim 150 MW uit zonneparken, ondertekend op 19 december door alle netbeheerders en TenneT). Of er vandaag meer raamcontracten zijn, of een nieuwe CSP er een kan afsluiten, en onder welke voorwaarden: niet gemeten. Daarom ONBEKEND en geen status van vandaag.",
+      "bron": { "url": "https://coteqnetbeheer.nl/nieuws/congestiemanagement-eenvoudiger-door-landelijk-raamcontract", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 121723, "datum_bron": "2025-01-03" },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Het bericht noemt geen looptijd.",
+      "benodigde_gegevens": [],
+      "let_op": [
+        "Een eindklant bereikt dit niet zelf; het is een contract tussen de netbeheerders en een CSP."
+      ]
+    },
+    {
+      "sleutel": "ato_regulier",
+      "naam": "Aansluit- en transportovereenkomst (ATO) met vast transportvermogen",
+      "familie": "ato",
+      "soort": "regulier",
+      "landelijk": false,
+      "netbeheerders": ["liander", "enexis", "stedin", "westland_infra", "coteq"],
+      "niet_gemeten_voor": ["rendo", "tennet"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "VERZORGINGSGEBIED", "provincies": [], "gemeenten": [], "toelichting": "De contractvorm bestaat in het hele verzorgingsgebied van de genoemde netbeheerders. Of er VERMOGEN beschikbaar is, verschilt per station en staat niet in dit register." },
+      "doelgroep": "Grootverbruikers; bij Liander en Westland Infra gemeten als aansluiting groter dan 3x80 ampère.",
+      "voorwaarden": [
+        "Liander: de ATO is de basisovereenkomst met de netbeheerder; daarmee contracteert u een vaststaand transportvermogen dat 24 uur per dag en 7 dagen per week beschikbaar is, en het beschikbare vermogen wordt voor u gereserveerd.",
+        "Enexis: u krijgt maximaal het vermogen dat binnen de aansluitwaarde van uw huidige of aangevraagde aansluiting past; die aansluitwaarde staat op de ATO.",
+        "Stedin: een aanvraag voor een vast (firm) transportrecht komt in een congestiegebied op de wachtlijst, en die aanvraag staat los van een aanvraag voor Blokstroom.",
+        "Enexis: de wachtperiode voor (extra) transportcapaciteit kan oplopen tot zo'n 10 jaar; voor teruglevering noemt Enexis gemiddeld 4 à 5 jaar en tot 8 à 10 jaar.",
+        "Coteq: tot nu toe kreeg een grootzakelijke klant transportcapaciteit voor onbepaalde tijd, maar aanvragen voor vaste transportcapaciteit komen nu eerst op een wachtlijst."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "De contractvorm bestaat overal, maar nieuw of extra VAST transportvermogen is in congestiegebieden niet zonder meer te krijgen: de aanvraag komt op een wachtlijst met door de netbeheerders zelf genoemde wachttijden tot ongeveer tien jaar.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 157093, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Een ATO is naar de gemeten omschrijving voor onbepaalde tijd.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer van de aansluiting",
+        "De huidige aansluitwaarde en het huidige gecontracteerd transportvermogen",
+        "Het gewenste transportvermogen voor afname en voor teruglevering"
+      ],
+      "let_op": [
+        "De tarieven van een ATO zijn gereguleerd en staan op het tariefblad van de netbeheerder. Er staat in dit register GEEN tarief."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_liander",
+      "naam": "Blokstroom (Tijdsblok Gebonden Transportrecht) — Liander",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": {
+        "soort": "PROVINCIES_EN_GEMEENTEN",
+        "provincies": ["Fryslân"],
+        "gemeenten": ["0171"],
+        "toelichting": "Liander: 'In de eerste fase bieden we Blokstroom alleen voor verbruik aan in Friesland en de Noordoostpolder in de nachturen tussen 0.00 en 06.00 uur.' Friesland is in data/geo/provincies.json de provincie Fryslân; Noordoostpolder is gemeentecode 0171. Daarbuiten is Blokstroom bij Liander volgens dezelfde pagina 'nog niet overal beschikbaar'."
+      },
+      "doelgroep": "Grootzakelijke klanten met een grootverbruikaansluiting groter dan 3x80 ampère.",
+      "voorwaarden": [
+        "Liander: u heeft een grootverbruikaansluiting die groter is dan 3x80 ampère.",
+        "Liander: het contract wordt afgesloten voor onbepaalde tijd, naast uw huidige gecontracteerde transportvermogen, en blijft gelden als de congestie in uw gebied is opgelost.",
+        "Liander: uw huidig gecontracteerd transportvermogen (GTV) kunt u NIET inwisselen voor Blokstroom; Blokstroom betreft altijd extra vermogen in een tijdsblok.",
+        "Liander: of u in aanmerking komt hangt af van het aangevraagde transportvermogen, de beschikbare transportcapaciteit in uw buurt en de ruimte op het station waarop u bent aangesloten; daarna volgt een netcheck.",
+        "Liander: bij een aanvraag komt u op een wachtlijst die losstaat van de wachtlijst voor vast gecontracteerd transportvermogen.",
+        "Liander: voor Blokstroom in de nacht van 0.00 tot 6.00 uur betaalt u 25% van het tarief voor regulier gecontracteerd transportvermogen; de tarieven voor maximaal transportvermogen, verbruik en vastrecht veranderen niet.",
+        "Liander: bij blijvende overschrijding van het tijdsvenster kan het toegekende transportvermogen worden teruggetrokken."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen, maar met drie beperkingen die Liander zelf noemt: een eerste fase die alleen Friesland en de Noordoostpolder dekt, een netcheck per locatie, en een wachtlijst.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten/blokstroom", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 168822, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Het contract is naar de gemeten omschrijving voor onbepaalde tijd.",
+      "benodigde_gegevens": [
+        "Uw klantnummer bij Liander",
+        "De EAN-code van de aansluiting",
+        "De aansluitwaarde (is deze groter dan 3x80 ampère?)",
+        "Het gewenste extra transportvermogen in het tijdsblok, in kW",
+        "Of uw proces elektriciteit kan gebruiken of terugleveren tussen 00.00 en 06.00 uur"
+      ],
+      "let_op": [
+        "De overzichtspagina Transportovereenkomsten van Liander schrijft nog 'Wij verwachten het eind 2025 aan te kunnen bieden', terwijl de Blokstroompagina een lopende eerste fase en een pilot beschrijft. Die twee pagina's spreken elkaar op de meetdatum tegen; hier is de productpagina gevolgd.",
+        "Liander noemt daarnaast een pilot met enkele klanten met een tijdsblok overdag in de zomermaanden. Dat is een pilot, geen aanbod; zie blokstroom_zomerpilot_liander."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_zomerpilot_liander",
+      "naam": "Blokstroom met een tijdsblok overdag in de zomer (pilot) — Liander",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Liander noemt geen gebied voor deze pilot." },
+      "doelgroep": "Enkele bestaande klanten; de pagina noemt geen openstelling.",
+      "voorwaarden": [
+        "Liander: 'Daarnaast zijn we nu met enkele klanten een pilot gestart waarbij zij tijdens de zomermaanden gebruik kunnen maken van een tijdsblok overdag.'",
+        "Liander: het vervolg wordt bepaald door de beschikbare capaciteit per gebied, geanalyseerd samen met TenneT."
+      ],
+      "status": "PILOT",
+      "status_reden": "Liander beschrijft een lopende pilot met enkele klanten en noemt geen route om mee te doen.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten/blokstroom", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 168822, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen einddatum op de pagina.",
+      "benodigde_gegevens": [],
+      "let_op": [
+        "Een pilot met enkele klanten mag nooit als een beschikbaar product worden gepresenteerd.",
+        "Het klantvoorbeeld op de Liander-site (Apenheul, juli t/m september, 10.00-16.00 uur) is één genoemd geval en GEEN productvoorwaarde."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_afname_enexis",
+      "naam": "Blokstroom voor afname (tijdsblokgebonden transportrecht) — Enexis",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": {
+        "soort": "PER_STATION",
+        "provincies": [],
+        "gemeenten": [],
+        "toelichting": "Enexis: 'We bieden Blokstroom voor afname alleen aan als er op het transformatorstation, waarop u aangesloten bent of moet worden aangesloten, capaciteit beschikbaar is tussen 0.00 en 6.00 uur.' Het antwoord is dus per station, en dit register bevat GEEN stationsgegevens."
+      },
+      "doelgroep": "Grootzakelijke klanten die elektriciteit kunnen afnemen tussen 00.00 en 06.00 uur, binnen én buiten congestiegebieden.",
+      "voorwaarden": [
+        "Enexis: Blokstroom werkt met een vast tijdsblok van 0.00 tot 6.00 uur; dat venster staat vast in het contract en kunt u niet aanpassen.",
+        "Enexis: Enexis behoudt tijdens de looptijd het recht het tijdsvenster aan te passen, maar doet dat alleen als overbelasting op het net dreigt.",
+        "Enexis: Blokstroom is een contract als aanvulling op de bestaande Aansluit- en Transportovereenkomst, met een onbepaalde looptijd die blijft gelden nadat de congestie is opgelost.",
+        "Enexis: u behoudt uw huidige gecontracteerd transportvermogen voor afname, en u mag dat vermogen desgewenst geheel of gedeeltelijk inwisselen voor Blokstroom.",
+        "Enexis: u krijgt maximaal het vermogen dat binnen de aansluitwaarde van uw huidige of aangevraagde aansluiting past.",
+        "Enexis: u betaalt voor 6 van de 24 uur, oftewel 25% van het gecontracteerd transportvermogen voor Blokstroom; de overige 75% wordt gecrediteerd op dezelfde maandfactuur.",
+        "Enexis: is er in uw gebied niet genoeg capaciteit, dan kunt u uw aanvraag op een wachtlijst laten zetten; die staat los van een bestaande aanvraag voor extra transportvermogen.",
+        "Enexis: bij blijvende overschrijding van het tijdsvenster kan het toegekende transportrecht worden opgeschort of ontbonden.",
+        "Enexis: ook met meerdere meetpunten op één aansluiting (MLOEA) is Blokstroom mogelijk."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Het aanvraagproces voor Blokstroom voor afname is volgens Enexis gestart op 1 april 2025, maar toekenning hangt af van de capaciteit op het transformatorstation.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen/blokstroom", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 317121, "datum_bron": null },
+      "aanvullende_bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/transportcapaciteit/alternatieve-transportrechten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 211074, "toelichting": "Hier staat de startdatum 1 april 2025 van het aanvraagproces." },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Onbepaalde looptijd volgens de gemeten pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Het huidige gecontracteerd transportvermogen voor afname",
+        "Het gewenste extra vermogen in het tijdsblok 00.00-06.00 uur, in kW",
+        "Of u uw huidige vaste vermogen geheel of gedeeltelijk wilt inwisselen",
+        "Het transformatorstation waarop u bent aangesloten of aangesloten moet worden"
+      ],
+      "let_op": [
+        "Bij Enexis MAG u vast vermogen inwisselen voor Blokstroom; bij Liander mag dat juist niet. Dezelfde productnaam, een andere afspraak."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_teruglevering_enexis",
+      "naam": "Blokstroom voor teruglevering — Enexis",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "GEEN", "provincies": [], "gemeenten": [], "toelichting": "Niet beschikbaar, dus ook geen gebied." },
+      "doelgroep": "Grootzakelijke klanten die willen terugleveren.",
+      "voorwaarden": [
+        "Enexis: 'Op dit moment is Blokstroom voor terugleveren nog niet mogelijk.' Er is alleen een interesseformulier om op de hoogte te blijven."
+      ],
+      "status": "NIET_BESCHIKBAAR",
+      "status_reden": "Enexis zegt expliciet dat Blokstroom voor teruglevering op de meetdatum niet mogelijk is.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen/blokstroom", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 317121, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Enexis noemt geen datum waarop dit wel kan.",
+      "benodigde_gegevens": [],
+      "let_op": [
+        "Bij Liander en Stedin is Blokstroom volgens hun eigen pagina's wél voor teruglevering mogelijk. Deze post geldt uitsluitend voor Enexis."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_stedin",
+      "naam": "Blokstroom — Stedin",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["stedin"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": {
+        "soort": "PROVINCIES",
+        "provincies": ["Zeeland", "Zuid-Holland", "Utrecht"],
+        "gemeenten": [],
+        "tijdsblokken": [
+          { "provincies": ["Zeeland", "Zuid-Holland"], "venster": "00.00-06.00 uur", "richting": "afname", "periode": "het hele jaar" },
+          { "provincies": ["Utrecht"], "venster": "10.00-16.00 uur", "richting": "afname", "periode": "april tot en met september" }
+        ],
+        "toelichting": "Stedin: 'Op dit moment kunt u in Zeeland en Zuid-Holland tussen 00.00 en 06.00 uur gebruikmaken van Blokstroom voor afname van elektriciteit. In Utrecht is Blokstroom beschikbaar van 10.00 tot 16.00 uur, van april tot en met september.' Stedin beheert maar een deel van Zuid-Holland en Utrecht; het bewijsregister bepaalt of een gemeente bij Stedin hoort."
+      },
+      "doelgroep": "Grootzakelijke klanten, voor afname en volgens Stedin ook voor teruglevering.",
+      "voorwaarden": [
+        "Stedin: met Blokstroom krijgt u niet sneller extra transportcapaciteit; een aanvraag komt net als een aanvraag voor vast transportvermogen op de wachtlijst, en beschikbare ruimte wordt op volgorde van die wachtlijst verdeeld.",
+        "Stedin: u kunt alleen het tijdsvenster aanvragen dat Stedin beschikbaar stelt; een eigen venster is niet mogelijk, omdat het een dalproduct is.",
+        "Stedin: Blokstroom kan alleen worden aangeboden in tijdsvensters waarin op alle netvlakken ruimte is, dus alleen in daluren van Stedin die overlappen met de daluren van TenneT; dat wordt per locatie vanuit beide netbeheerders berekend.",
+        "Stedin: Blokstroom is een afspraak voor onbepaalde duur en blijft gelden nadat het net is verzwaard en de congestie voorbij is.",
+        "Stedin: een aanvraag voor vast transportrecht en een aanvraag voor Blokstroom staan los van elkaar en beïnvloeden elkaars volgorde of prioriteit niet.",
+        "Stedin: Blokstroom is ook voor teruglevering mogelijk, maar levert daar geen financiële meerwaarde op omdat voor teruglevering (nagenoeg) geen transportkosten in rekening worden gebracht.",
+        "Stedin: in gebieden waar het congestieonderzoek nog niet is afgerond, kan niet worden bepaald of er dalcapaciteit beschikbaar is."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Beschikbaar in drie genoemde provincies met vastgestelde vensters, maar met een wachtlijst en een berekening per locatie samen met TenneT.",
+      "bron": { "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/transportrechten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 96196, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Onbepaalde duur volgens de gemeten pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer van de aansluiting",
+        "Het gewenste extra vermogen in kW en de richting (afname of teruglevering)",
+        "Of uw proces in het voor uw provincie beschikbare venster kan draaien",
+        "Of u al op de wachtlijst staat voor vast transportvermogen"
+      ],
+      "let_op": [
+        "Het Utrechtse venster (10.00-16.00 uur, april t/m september) is een ANDER venster dan de nachturen elders. Een rapport dat 'tussen 00.00 en 06.00 uur' schrijft voor een Utrechtse klant van Stedin, is onjuist."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_westland",
+      "naam": "Blokstroom (alternatief transportrecht) — Westland Infra",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["westland_infra"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": {
+        "soort": "PER_STATION",
+        "provincies": [],
+        "gemeenten": [],
+        "stations": [
+          { "station": "Westerlee", "uitspraak": "Achter station Westerlee zijn er nu geen vaste tijdsblokken voor extra teruglevering." },
+          { "station": "De Lier", "uitspraak": "Achter station De Lier zijn er geen beperkingen in tijdsblokken." }
+        ],
+        "toelichting": "Westland Infra geeft de uitkomst per transformatorstation. Welk station bij een adres hoort, staat NIET in dit register en is niet te bepalen uit een gemeentecode."
+      },
+      "doelgroep": "Grootzakelijke klanten in regio Westland en Midden-Delfland.",
+      "voorwaarden": [
+        "Westland Infra: u kunt in dit verzorgingsgebied altijd stroom zonder beperkingen afnemen; voor teruglevering kunnen er wel beperkingen zijn, bijvoorbeeld achter transformatorstation Westerlee.",
+        "Westland Infra: met Blokstroom kunt u stroom afnemen of terugleveren op vaste tijdsblokken, u weet vooraf wanneer, en het recht blijft geldig ook als het later minder druk wordt op het net.",
+        "Westland Infra: u krijgt alleen transportrechten als dit technisch mogelijk is op het net.",
+        "Westland Infra: staat u op de wachtlijst, dan krijgt u voorrang.",
+        "Westland Infra: 'De beschikbare restcapaciteit loopt tot en met 31 december 2026.'"
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, maar de uitkomst hangt af van het station en van restcapaciteit die volgens de pagina zelf tot en met 31 december 2026 loopt.",
+      "bron": { "url": "https://westlandinfra.nl/grootzakelijk/netcapaciteit/flexoplossingen/alternatieve-transportrechten/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 499786, "datum_bron": null },
+      "geldig_tot": "2026-12-31",
+      "geldig_tot_reden": null,
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Het transformatorstation waarachter de aansluiting zit (Westerlee, De Lier of anders)",
+        "De richting: afname of teruglevering",
+        "Of u op de wachtlijst staat"
+      ],
+      "let_op": [
+        "Westland Infra zet een einddatum op de beschikbare restcapaciteit: 31 december 2026. Na die datum zegt deze pagina niets meer over vandaag en moet de post opnieuw worden gemeten."
+      ]
+    },
+    {
+      "sleutel": "blokstroom_coteq",
+      "naam": "Blokstroom (tijdsblok gebonden transportrecht) — Coteq",
+      "familie": "blokstroom",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["coteq"],
+      "aanvraagbaar": "ONBEKEND",
+      "geografische_beschikbaarheid": {
+        "soort": "ONBEKEND",
+        "provincies": [],
+        "gemeenten": [],
+        "toelichting": "Coteq: 'omdat de drukke en rustige momenten in het elektriciteitsnet niet overal gelijk en soms ook onvoorspelbaar zijn, kan het per gemeente verschillen of er tijdsblokken beschikbaar zijn én welke tijdsblokken beschikbaar zijn.' Welke gemeenten dat zijn, is niet gepubliceerd op de gemeten pagina's."
+      },
+      "doelgroep": "Grootzakelijke klanten van Coteq.",
+      "voorwaarden": [],
+      "status": "ONBEKEND",
+      "status_reden": "De enige gemeten Coteq-bron is een nieuwsbericht van 1 april 2025 dat eindigt met 'Zodra wij deze contractvorm kunnen aanbieden, informeren wij onze grootzakelijke klanten hierover per brief en via de website'. Of Coteq Blokstroom vandaag aanbiedt, is NIET gemeten: er is op coteqnetbeheer.nl geen productpagina gevonden. Een twintig maanden oude aankondiging is geen status van vandaag, en 'nog niet' van toen is ook geen NIET_BESCHIKBAAR van nu.",
+      "bron": { "url": "https://coteqnetbeheer.nl/nieuws/alternatieve-transportrechten-2", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 130365, "datum_bron": "2025-04-01" },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Het bericht noemt geen datum.",
+      "benodigde_gegevens": [],
+      "let_op": [
+        "Vraag dit bij Coteq na voordat het in een klantrapport komt. Het register zegt hier bewust niets."
+      ]
+    },
+    {
+      "sleutel": "reststroom_liander",
+      "naam": "Reststroom (Volledig Variabel Transportrecht) — Liander",
+      "familie": "reststroom",
+      "soort": "alternatief",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Liander: de beschikbaarheid hangt af van de restcapaciteit in het gebied waar de aanvraag wordt gedaan; is die ruimte er niet, dan wordt geen transportrecht afgesloten. Er is geen gebiedslijst gepubliceerd." },
+      "doelgroep": "Grootzakelijke klanten; volgens Liander toepasbaar voor alle grootverbruikers, zowel afname als teruglevering.",
+      "voorwaarden": [
+        "Liander: met Reststroom contracteert u VARIABEL transportvermogen; Liander kijkt welke restruimte tijdelijk en voor specifieke momenten beschikbaar is.",
+        "Liander: de beschikbare ruimte wordt uiterlijk een dag van tevoren verdeeld onder klanten met een Reststroom-transportovereenkomst, voor een periode van 12 maanden.",
+        "Liander: er bestaat geen zekerheid dat het gewenste vermogen daadwerkelijk beschikbaar is.",
+        "Liander: Reststroom is nog in ontwikkeling, waaronder het vaststellen van de productvoorwaarden en de analyse van de restcapaciteit op de verschillende netvlakken.",
+        "Liander: omdat invoeders geen transporttarieven betalen, leiden de tariefkortingen van transportrechten voor invoeders niet tot lagere transportkosten."
+      ],
+      "status": "AANGEKONDIGD",
+      "status_reden": "Liander noemt Reststroom op de meetdatum 'nog in ontwikkeling' en zegt dat de productvoorwaarden nog worden vastgesteld. Er is wel een aanvraag- en wachtlijstroute.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 157093, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen datum op de pagina. De pagina noemt wel een verwachting ('eind 2025') die op de meetdatum is verstreken; zie let_op.",
+      "benodigde_gegevens": [
+        "Uw klantnummer bij Liander en de EAN-code van de aansluiting",
+        "Het gewenste variabele vermogen in kW en de richting",
+        "Of uw proces kan werken met vermogen dat pas een dag vooraf bekend is"
+      ],
+      "let_op": [
+        "De pagina zegt 'Wij verwachten het eind 2025 aan te kunnen bieden'. Die verwachting is op de meetdatum (30 november 2026) bijna een jaar verstreken zonder dat de pagina is bijgewerkt. Een rapport mag die belofte dus niet overnemen.",
+        "Geen garantie op vermogen is de kern van dit product. Een rapport dat Reststroom als capaciteit opvoert, verkoopt zekerheid die er niet is."
+      ]
+    },
+    {
+      "sleutel": "reststroom_enexis",
+      "naam": "Reststroom (volledig variabel transportrecht) — Enexis",
+      "familie": "reststroom",
+      "soort": "alternatief",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Enexis: Reststroom 'is alleen mogelijk in congestiegebieden'. Welke gebieden dat zijn, staat niet in dit register." },
+      "doelgroep": "Grootzakelijke klanten in congestiegebieden.",
+      "voorwaarden": [
+        "Enexis: hiermee kunt u, tijdelijk, op specifieke momenten stroom afnemen als er restcapaciteit is; dit is alleen mogelijk in congestiegebieden.",
+        "Enexis: 'Wat de precieze randvoorwaarden van volledig variabel transportrecht zijn, wordt de komende tijd onderzocht.'",
+        "Enexis: 'op dit moment is er onvoldoende zicht op hoeveel transportcapaciteit er beschikbaar is om volledig variabel transportrecht in te zetten.'"
+      ],
+      "status": "AANGEKONDIGD",
+      "status_reden": "Enexis noemt Reststroom in ontwikkeling, zegt dat de randvoorwaarden nog worden onderzocht en biedt alleen een inschrijving voor een nieuwsbrief, geen aanvraag.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/transportcapaciteit/alternatieve-transportrechten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 211074, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen datum op de pagina.",
+      "benodigde_gegevens": [],
+      "let_op": [
+        "De randvoorwaarden bestaan volgens Enexis zelf nog niet. Elke voorwaarde die een rapport hier zou noemen, zou verzonnen zijn."
+      ]
+    },
+    {
+      "sleutel": "reststroom_stedin",
+      "naam": "Reststroom — Stedin",
+      "familie": "reststroom",
+      "soort": "alternatief",
+      "landelijk": false,
+      "netbeheerders": ["stedin"],
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Stedin: 'Op dit moment onderzoeken wij nog hoeveel capaciteit beschikbaar is voor Reststroom en hoe wij dit kunnen aanbieden.'" },
+      "doelgroep": "Grootzakelijke klanten in congestiegebieden.",
+      "voorwaarden": [
+        "Stedin: Reststroom is capaciteit die tijdelijk beschikbaar komt en biedt geen garantie op beschikbaarheid; in bepaalde gebieden kan er geen capaciteit zijn.",
+        "Stedin: bij Reststroom is er in de basis geen recht op transportvermogen; alleen als en zodra Stedin vermogen toekent, mag u afnemen of invoeden voor de toegekende periode en het toegekende vermogen.",
+        "Stedin: zodra het vaste transportrecht beschikbaar komt waarvoor u op de wachtlijst staat, wordt aan Reststroom géén vermogen meer toegekend.",
+        "Stedin: 'Reststroom kunnen we komende tijd nog niet aanbieden.'"
+      ],
+      "status": "AANGEKONDIGD",
+      "status_reden": "Stedin beschrijft het product en zegt tegelijk dat het de komende tijd nog niet kan worden aangeboden.",
+      "bron": { "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/transportrechten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 96196, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen datum op de pagina.",
+      "benodigde_gegevens": [],
+      "let_op": []
+    },
+    {
+      "sleutel": "reststroom_westland",
+      "naam": "Volledig variabel transportrecht — Westland Infra",
+      "familie": "reststroom",
+      "soort": "alternatief",
+      "landelijk": false,
+      "netbeheerders": ["westland_infra"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": {
+        "soort": "PER_STATION",
+        "provincies": [],
+        "gemeenten": [],
+        "stations": [
+          { "station": "Westerlee", "uitspraak": "Achter station Westerlee is er op dit moment geen restcapaciteit beschikbaar." },
+          { "station": "De Lier", "uitspraak": "Achter station De Lier is dit product nu niet van toepassing." }
+        ],
+        "toelichting": "Voor de twee stations die Westland Infra noemt, is het antwoord op de meetdatum in beide gevallen nee."
+      },
+      "doelgroep": "Grootzakelijke klanten in regio Westland en Midden-Delfland.",
+      "voorwaarden": [
+        "Westland Infra: met dit recht kunt u flexibel stroom afnemen of terugleveren als er ruimte is op het net, en gebruikt u capaciteit alleen op momenten dat het mogelijk is.",
+        "Westland Infra: u krijgt alleen transportrechten als dit technisch mogelijk is op het net.",
+        "Westland Infra: 'De beschikbare restcapaciteit loopt tot en met 31 december 2026.'"
+      ],
+      "status": "NIET_BESCHIKBAAR",
+      "status_reden": "Voor beide stations die Westland Infra zelf noemt, staat op de meetdatum dat er geen restcapaciteit is (Westerlee) of dat het product niet van toepassing is (De Lier).",
+      "bron": { "url": "https://westlandinfra.nl/grootzakelijk/netcapaciteit/flexoplossingen/alternatieve-transportrechten/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 499786, "datum_bron": null },
+      "geldig_tot": "2026-12-31",
+      "geldig_tot_reden": null,
+      "benodigde_gegevens": [
+        "Het transformatorstation waarachter de aansluiting zit"
+      ],
+      "let_op": [
+        "Westland Infra noemt alleen Westerlee en De Lier. Zit een aansluiting achter een ander station, dan is er geen meting en dus geen uitspraak."
+      ]
+    },
+    {
+      "sleutel": "reststroom_coteq",
+      "naam": "Reststroom (volledig variabel transportrecht, Non-Firm ATO) — Coteq",
+      "familie": "reststroom",
+      "soort": "alternatief",
+      "landelijk": false,
+      "netbeheerders": ["coteq"],
+      "aanvraagbaar": "ONBEKEND",
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Niet gemeten." },
+      "doelgroep": "Grootzakelijke klanten van Coteq.",
+      "voorwaarden": [],
+      "status": "ONBEKEND",
+      "status_reden": "Het nieuwsbericht van 1 april 2025 zegt 'Op dit moment kunnen we deze contractvorm nog niet aanbieden' en noemt de vorm ook Non-Firm ATO. Die uitspraak is twintig maanden oud en er is geen actuele Coteq-pagina gevonden; daarom ONBEKEND.",
+      "bron": { "url": "https://coteqnetbeheer.nl/nieuws/alternatieve-transportrechten-2", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 130365, "datum_bron": "2025-04-01" },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen datum in het bericht.",
+      "benodigde_gegevens": [],
+      "let_op": []
+    },
+    {
+      "sleutel": "gto_liander",
+      "naam": "Groepscontract / groepstransportovereenkomst (GTO) — Liander",
+      "familie": "gto",
+      "soort": "groepscontract",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "VERZORGINGSGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Geen gebiedsbeperking gemeten; de beperking zit in de eis dat alle deelnemers op hetzelfde elektriciteitsstation zitten." },
+      "doelgroep": "Groepen grootzakelijke bedrijven die samen een energiehub vormen.",
+      "voorwaarden": [
+        "Liander: u bent een grootzakelijke klant met een elektriciteitsaansluiting groter dan 3x80 ampère.",
+        "Liander: u vormt een energiehub met andere bedrijven.",
+        "Liander: uw aansluiting beschikt over een meetinrichting met een hoge meetfrequentie; voor een groepscontract is een telemetriegrootverbruikmeetinrichting een vereiste.",
+        "Liander: alle deelnemende bedrijven zijn op hetzelfde elektriciteitsstation aangesloten.",
+        "Liander: klanten met een AC4- en AC5-aansluiting kunnen samen deelnemen; klanten met AC6 kunnen onderling samenwerken en klanten met AC7 ook onderling; andere combinaties worden nog onderzocht.",
+        "Liander: een groepscontract is niet afhankelijk van de wachtrij, en zelfs met 0 kW gecontracteerd vermogen kunt u meedoen, mits ten minste één klant in de groep over vermogen beschikt.",
+        "Liander: houd rekening met een gemiddelde doorlooptijd van ongeveer 2 jaar voor het vormen van een groep en het overeenkomen van een groepscontract.",
+        "Liander: u behoudt uw eigen aansluiting; de groep heeft gezamenlijk één transportcontract.",
+        "Liander: tot 3 jaar na oprichting van de energiehub kunt u uitstappen met behoud van uw oorspronkelijke individueel gecontracteerd transportvermogen; daarna volgens de verdeelsleutel in de overeenkomst.",
+        "Liander: u ontvangt twee facturen, een individuele voor aansluitdienst en kWh-verbruik en een groepsfactuur voor de transportdienst."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Liander beschrijft het als een bestaand product met een aanvraagroute en harde toelatingsvoorwaarden; het hangt af van de samenstelling van de groep en het station.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/transportovereenkomst-voor-groepen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 181637, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen einddatum op de pagina.",
+      "benodigde_gegevens": [
+        "De EAN-nummers en aansluitwaarden van alle beoogde deelnemers",
+        "De aansluitcategorie van elke deelnemer (AC4 tot en met AC7)",
+        "Het elektriciteitsstation waarop elke deelnemer is aangesloten",
+        "Of elke aansluiting een telemetriemeetinrichting met hoge meetfrequentie heeft",
+        "De energieprofielen van de deelnemers (verbruik en opwek per tijdstip)",
+        "De juridische entiteit die namens de groep optreedt",
+        "De onderlinge overeenkomst met de verdeelsleutel en de aansprakelijkheid"
+      ],
+      "let_op": [
+        "De gemiddelde doorlooptijd van twee jaar hoort in elk advies te staan. Een groepscontract lost geen capaciteitsvraag van dit kwartaal op."
+      ]
+    },
+    {
+      "sleutel": "gto_enexis",
+      "naam": "Groepstransportovereenkomst (GTO) — Enexis",
+      "familie": "gto",
+      "soort": "groepscontract",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "PILOTDEELNEMERS", "provincies": [], "gemeenten": [], "toelichting": "Enexis: 'We werken samen met 10 bedrijventerreinen aan de ontwikkeling van onze groepstransportovereenkomst.' Welke tien dat zijn, is niet gepubliceerd op de gemeten pagina." },
+      "doelgroep": "Groepen bedrijven met een grootzakelijke elektriciteitsaansluiting, binnen een energiehub.",
+      "voorwaarden": [
+        "Enexis: de GTO is op dit moment alleen beschikbaar voor bedrijven met een grootzakelijke aansluiting voor elektriciteit, groter dan 3x80 ampère.",
+        "Enexis: u kunt een groep vormen als alle bedrijven dezelfde aansluiting hebben (laagspanning óf middenspanning óf hoogspanning); bij verschillende aansluitingen is een GTO vaak niet mogelijk.",
+        "Enexis: alle deelnemers moeten achter hetzelfde transportverdeelstation zitten.",
+        "Enexis: de groep stelt een juridische entiteit op die het transportvermogen beheert en de afspraken met Enexis maakt.",
+        "Enexis: nodig zijn een individuele aansluitovereenkomst, meetinrichtingen die aan de technische specificaties voldoen, een gezamenlijk energieprofiel (energiehub-ontwerp) en een document met alle onderlinge afspraken inclusief aansprakelijkheid.",
+        "Enexis: voor het verdelen van de capaciteit is een energiemanagementsysteem nodig.",
+        "Enexis: er is een optionele transitieperiode van maximaal 3 jaar; werkt het niet, dan kan de GTO worden gestopt en worden de individuele transportrechten teruggezet zoals ze waren."
+      ],
+      "status": "PILOT",
+      "status_reden": "Enexis werkt met tien eerste gebruikers en schrijft: 'Vanaf 2027 verwachten we de GTO aan een bredere groep klanten aan te bieden.' Dat is op de meetdatum nog geen algemeen aanbod.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen/groepstransportovereenkomst", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 368254, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen einddatum; wel een door Enexis genoemde verbreding vanaf 2027.",
+      "benodigde_gegevens": [
+        "De EAN-nummers en aansluitwaarden van alle beoogde deelnemers",
+        "Het spanningsniveau van elke aansluiting (laag-, midden- of hoogspanning)",
+        "Het transportverdeelstation waarachter elke deelnemer zit",
+        "Het gezamenlijke energieprofiel van de groep",
+        "De juridische entiteit en de onderlinge overeenkomst",
+        "Of er een energiemanagementsysteem is of komt"
+      ],
+      "let_op": [
+        "'Vanaf 2027' is een verwachting van Enexis, geen toezegging. Zet er in een rapport altijd de bron en de meetdatum bij."
+      ]
+    },
+    {
+      "sleutel": "gto_coteq",
+      "naam": "Groepstransportovereenkomst (GTO) — Coteq",
+      "familie": "gto",
+      "soort": "groepscontract",
+      "landelijk": false,
+      "netbeheerders": ["coteq"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Niet gemeten; Coteq noemt alleen dat de mogelijkheden van de situatie en de technische randvoorwaarden afhangen." },
+      "doelgroep": "Groepen bedrijven met een grootzakelijke elektriciteitsaansluiting groter dan 3x80 ampère.",
+      "voorwaarden": [
+        "Coteq: de GTO is bedoeld voor bedrijven met een grootzakelijke elektriciteitsaansluiting groter dan 3x80 ampère.",
+        "Coteq: in principe hebben alle deelnemers dezelfde aansluitcategorie, laagspanning of middenspanning.",
+        "Coteq: de deelnemende bedrijven zijn aangesloten op hetzelfde transportverdeelstation EN dezelfde ring.",
+        "Coteq: nodig zijn een individuele aansluitovereenkomst, een juridische entiteit namens de groep met instemming van alle deelnemers, meetinrichtingen die aan de technische eisen voldoen, een gezamenlijk energieprofiel of energiehub-ontwerp, en vastgelegde onderlinge afspraken inclusief aansprakelijkheid.",
+        "Coteq: er kan gebruik worden gemaakt van een optionele transitieperiode van maximaal drie jaar."
+      ],
+      "status": "AANGEKONDIGD",
+      "status_reden": "Coteq schreef op 17 december 2025: 'Coteq werkt momenteel aan de verdere ontwikkeling van de GTO. Naar verwachting kan de GTO in de loop van 2026 beschikbaar komen voor een bredere groep klanten.' Of dat is gebeurd, is NIET gemeten; er is geen actuele productpagina gevonden.",
+      "bron": { "url": "https://coteqnetbeheer.nl/nieuws/groepstransportovereenkomst", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 132811, "datum_bron": "2025-12-17" },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen datum in het bericht.",
+      "benodigde_gegevens": [
+        "De EAN-nummers en aansluitwaarden van alle beoogde deelnemers",
+        "De aansluitcategorie van elke deelnemer",
+        "Het transportverdeelstation én de ring waarop elke deelnemer is aangesloten",
+        "Het gezamenlijke energieprofiel",
+        "De juridische entiteit en de onderlinge afspraken"
+      ],
+      "let_op": [
+        "De bron is bijna een jaar oud en spreekt van 'in de loop van 2026'. Die periode is op de meetdatum vrijwel verstreken; dit moet opnieuw worden nagevraagd voordat het in een rapport komt."
+      ]
+    },
+    {
+      "sleutel": "csc_liander",
+      "naam": "Capaciteitssturingscontract (CSC) — Liander",
+      "familie": "csc",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander stelt als voorwaarde 'U bevindt zich in een congestiegebied'. Welke gebieden dat zijn, staat niet in dit register." },
+      "doelgroep": "Grootzakelijke klanten op de wachtlijst voor extra vermogen of met een vaste aansluiting die hun gebruik tegen vergoeding willen aanpassen.",
+      "voorwaarden": [
+        "Liander: u staat op de wachtlijst met een aanvraag voor extra vermogen of een nieuwe aansluiting, óf u heeft een vaste aansluiting en wilt tegen een vergoeding uw gebruik aanpassen.",
+        "Liander: u heeft een elektriciteitsaansluiting vanaf 3x80 ampère.",
+        "Liander: u bevindt zich in een congestiegebied.",
+        "Liander: u heeft flexibel vermogen beschikbaar voor verbruik en/of teruglevering.",
+        "Liander: u kunt uw energieverbruik op de aangewezen momenten de volgende dag aanpassen.",
+        "Liander: u heeft een slimme meter en eventueel een Energie Management Systeem (EMS).",
+        "Liander: u krijgt een dag van tevoren om uiterlijk 7.00 uur een verzoek via GOPACS, met de gevraagde hoeveelheid flexibel vermogen en het tijdsvenster.",
+        "Liander: u kunt het aanpassen zelf handmatig doen, automatisch via een EMS, of laten doen door een Congestie Service Provider."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, maar alleen binnen een congestiegebied en met de genoemde technische voorwaarden.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/csc", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 174909, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de gemeten pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Hoeveel flexibel vermogen u beschikbaar heeft, in kW, voor afname en voor teruglevering",
+        "Of u een slimme meter en eventueel een EMS heeft",
+        "Of u op de wachtlijst staat voor extra vermogen",
+        "Of uw proces een dag vooruit kan worden bijgestuurd"
+      ],
+      "let_op": [
+        "Liander noemt bij het CSC GEEN ondergrens van 100 kW; bij het CBC-A en het CBC-T wel. Die drempel hoort dus niet bij deze vorm."
+      ]
+    },
+    {
+      "sleutel": "csc_enexis",
+      "naam": "Capaciteitssturingscontract (CSC) — Enexis",
+      "familie": "csc",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Enexis: u zit in een regio waar transportschaarste is afgekondigd; de actuele situatie staat op de capaciteitskaarten van Enexis." },
+      "doelgroep": "Bedrijven op de wachtlijst voor extra vermogen of een nieuwe aansluiting, en bedrijven met een vaste aansluiting die tegen vergoeding hun gebruik willen aanpassen.",
+      "voorwaarden": [
+        "Enexis: u heeft minimaal een gecontracteerd transportvermogen van 100 kilowatt voor afname en/of teruglevering, óf u bent een Congestie Service Provider die één of meer klanten vertegenwoordigt die samen minimaal 100 kilowatt GTV hebben.",
+        "Enexis: u kunt uw stroomverbruik of teruglevering op afroep of op vaste tijden aanpassen, of heeft langere tijd structureel minder of meer transportvermogen nodig.",
+        "Enexis: u bent in het bezit van een slimme meter of energiemanagementsysteem, of bent bereid die aan te schaffen.",
+        "Enexis: u zit in een regio waar transportschaarste is afgekondigd.",
+        "Enexis: voor bedrijven op de wachtlijst geldt dat er op sommige momenten nog ruimte beschikbaar moet zijn op het net in uw regio; is die ruimte er, dan benadert Enexis bedrijven op volgorde van aanmelding.",
+        "Enexis: er zijn twee soorten, met vaste tijdsvensters en op afroep; bij afroep ontvangt u een dag van tevoren om 7.00 uur een bericht.",
+        "Enexis: de gevraagde aanpassing is nooit meer dan nodig is om overbelasting te voorkomen, en zodra de congestie is opgelost kunt u uw volledige gecontracteerd transportvermogen weer gebruiken.",
+        "Enexis: in het contract worden onder andere het maximum aantal momenten, de duur en de hoogte van de actieve inzet vastgelegd.",
+        "Enexis: mogelijke vergoedingen zijn een vaste vergoeding per maand, een vergoeding per MW (vast of gekoppeld aan de EPEX-spotprijs met een toeslag) en in sommige gevallen compensatie voor gemiste SDE-subsidie en gemiste Garanties van Oorsprong."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, maar met een drempel van 100 kW en alleen in een regio met afgekondigde transportschaarste.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/manieren-van-deelnemen/capaciteitssturingscontract", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 341876, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina. Enexis zegt wel: 'Het liefst maken we deze afspraken met u tot de netuitbreiding in uw regio klaar is.'",
+      "benodigde_gegevens": [
+        "Uw gecontracteerd transportvermogen in kW, voor afname en voor teruglevering",
+        "Hoeveel daarvan flexibel is en in welke richting",
+        "Of u een slimme meter of energiemanagementsysteem heeft",
+        "Of u op de wachtlijst staat en sinds wanneer",
+        "Of u met een Congestie Service Provider werkt"
+      ],
+      "let_op": [
+        "Enexis vervangt het CBC per 'begin mei' grotendeels door het CSC; zie cbc_enexis. Het jaartal staat NIET op de pagina."
+      ]
+    },
+    {
+      "sleutel": "csc_afroep_stedin",
+      "naam": "Capaciteitssturingscontract op afroep — Stedin",
+      "familie": "csc",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["stedin"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Stedin noemt op deze pagina geen gebiedsvoorwaarde; wel dat in sommige gebieden de deelname zelfs verplicht kan zijn. Een gebiedslijst is niet gemeten." },
+      "doelgroep": "Bedrijven die flexibel met hun energieverbruik of teruglevering kunnen omgaan.",
+      "voorwaarden": [
+        "Stedin: u kunt uw installaties zo instellen dat ze op basis van afroep tijdelijk meer of minder stroom verbruiken.",
+        "Stedin: Stedin laat u een dag van tevoren, uiterlijk om 07.00 uur, weten wanneer de tijdelijke aanpassing nodig is, en hoeveel u in dat tijdsblok mag of moet gebruiken of terugleveren.",
+        "Stedin: buiten het afgesproken tijdsvenster kunt u verbruiken en terugleveren zoals afgesproken in uw vaste aansluit- en transportovereenkomst.",
+        "Stedin: u bent zelf verantwoordelijk voor het bijsturen binnen de afgesproken grenzen en tijdsvensters.",
+        "Stedin: uw aansluiting moet een op afstand uitleesbare elektriciteitsmeter hebben, omdat Stedin monitort of u zich aan de afspraken houdt.",
+        "Stedin: u bepaalt zelf welke vergoeding u wilt ontvangen, bijvoorbeeld voor gemiste inkomsten en extra kosten.",
+        "Stedin: in sommige gebieden is de ruimte zo schaars dat Stedin een deelnameverplichting aan congestiemanagement kan opleggen; dit contract is een van de vormen die daarbij wordt ingezet."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te melden via een aanmeldformulier of accountmanager, maar alleen met een op afstand uitleesbare meter en stuurbare installaties; de gesprekken gaan per situatie.",
+      "bron": { "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/capaciteitssturingscontract-op-afroep", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 109841, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer van de aansluiting",
+        "Welke installaties stuurbaar zijn en hoeveel vermogen daarmee te verschuiven is",
+        "Of de aansluiting een op afstand uitleesbare elektriciteitsmeter heeft",
+        "Welke vergoeding u vraagt en waarop die is gebaseerd"
+      ],
+      "let_op": [
+        "Stedin noemt op deze pagina GEEN ondergrens in kW. De 100 kW van Enexis en Liander mag hier niet worden overgenomen."
+      ]
+    },
+    {
+      "sleutel": "csc_tijdvenster_stedin",
+      "naam": "Capaciteitssturingscontract met vaste tijdvensters — Stedin",
+      "familie": "csc",
+      "soort": "capaciteitsbeperkend",
+      "landelijk": false,
+      "netbeheerders": ["stedin"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Geen gebiedsvoorwaarde op de gemeten pagina." },
+      "doelgroep": "Bedrijven die hun stroomverbruik flexibel kunnen inrichten op voorspelbare piekmomenten.",
+      "voorwaarden": [
+        "Stedin: u gaat tijdens vooraf overeengekomen tijdsblokken minder elektriciteit verbruiken of geen of minder elektriciteit terugleveren; buiten die blokken geldt uw vaste ATO.",
+        "Stedin: de afspraken worden gemaakt op basis van terugkerende, voorspelbare pieken, bijvoorbeeld voor bepaalde werkdagen, maanden of seizoenen.",
+        "Stedin: u kunt uw installaties zo instellen dat ze tijdens vooraf vastgestelde momenten minder stroom verbruiken.",
+        "Stedin: u bent zelf verantwoordelijk voor het bijsturen, en uw aansluiting moet een op afstand uitleesbare energiemeter hebben.",
+        "Stedin: u bepaalt zelf welke vergoeding u wilt ontvangen.",
+        "Stedin: ook dit contract kan worden ingezet bij een deelnameverplichting aan congestiemanagement."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te melden, maar de tijdvensters volgen uit de voorspelbare pieken in uw gebied en worden per situatie afgesproken.",
+      "bron": { "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/capaciteitssturingscontract-met-vaste-tijdvensters", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 104007, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer van de aansluiting",
+        "In welke uren, dagen en maanden uw verbruik of teruglevering te verschuiven is",
+        "Hoeveel vermogen in die vensters te verschuiven is, in kW",
+        "Of de aansluiting een op afstand uitleesbare energiemeter heeft"
+      ],
+      "let_op": [
+        "De piekuren die Stedin noemt (winter 07.00-10.00 en 16.00-21.00 uur voor verbruik, zomer 10.00-17.00 uur voor teruglevering) zijn een landelijke beschrijving van het patroon, GEEN contractvenster voor uw locatie."
+      ]
+    },
+    {
+      "sleutel": "csc_westland",
+      "naam": "Capaciteitssturingscontract (CSC) — Westland Infra",
+      "familie": "csc",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["westland_infra"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Westland Infra stelt als voorwaarde 'U bevindt zich in een congestiegebied'." },
+      "doelgroep": "Klanten op de wachtlijst voor extra vermogen, aanvragers van een nieuwe aansluiting, en klanten met een vaste aansluiting die tegen vergoeding hun gebruik willen aanpassen.",
+      "voorwaarden": [
+        "Westland Infra: u heeft een aansluiting groter dan 3x80 ampère.",
+        "Westland Infra: u heeft flexibel vermogen beschikbaar voor afname en/of teruglevering.",
+        "Westland Infra: u kunt uw energieverbruik de volgende dag op het aangewezen moment aanpassen.",
+        "Westland Infra: u heeft een slimme meter of een energiemanagementsysteem.",
+        "Westland Infra: u bevindt zich in een congestiegebied.",
+        "Westland Infra: een CSC wordt altijd op afroep ingezet, met een oproep uiterlijk één dag van tevoren vóór 07.00 uur.",
+        "Westland Infra: u mag een Congestion Service Provider inschakelen, maar dat is niet verplicht.",
+        "Westland Infra: met een CSC kunt u tijdelijk extra vermogen krijgen in een congestiegebied, ook als u op de wachtlijst staat."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier (reactie binnen 5 werkdagen), maar alleen in een congestiegebied en met de genoemde technische voorwaarden.",
+      "bron": { "url": "https://westlandinfra.nl/grootzakelijk/netcapaciteit/flexoplossingen/capaciteitssturingscontract/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 499611, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Hoeveel flexibel vermogen beschikbaar is, in kW, en in welke richting",
+        "Of u een slimme meter of EMS heeft",
+        "Of u op de wachtlijst staat"
+      ],
+      "let_op": [
+        "Bij Westland Infra is een CSP niet verplicht; bij redispatch van dezelfde netbeheerder wél."
+      ]
+    },
+    {
+      "sleutel": "cbc_enexis",
+      "naam": "Capaciteitsbeperkingscontract (CBC) — Enexis",
+      "familie": "cbc",
+      "soort": "capaciteitsbeperkend",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Enexis: u bent gevestigd in een regio met netcongestie of in een regio waar Enexis onderzoek doet naar congestiemanagement." },
+      "doelgroep": "Bedrijven die flexibel kunnen omgaan met het verbruiken of terugleveren van stroom.",
+      "voorwaarden": [
+        "Enexis: u heeft een gecontracteerd transportvermogen voor afname en/of teruglevering van minimaal 100 kilowatt.",
+        "Enexis: u bent in staat uw gecontracteerd transportvermogen tijdelijk aan te passen.",
+        "Enexis: u bent gevestigd in een regio met netcongestie of in een regio waar Enexis onderzoek doet naar congestiemanagement.",
+        "Enexis: er zijn twee soorten, met vaste tijdsvensters en op afroep; bij afroep ontvangt u een dag van tevoren om 7.00 uur een bericht.",
+        "Enexis: mogelijke vergoedingen zijn een vaste vergoeding per maand, een vergoeding per MWh (vast of gekoppeld aan de EPEX-spotprijs met toeslag) en in sommige gevallen compensatie voor gemiste SDE-subsidie en gemiste Garanties van Oorsprong.",
+        "Enexis: 'Begin mei stappen we grotendeels over van het CBC naar het capaciteitssturingscontract (CSC). (...) Heeft u nu een CBC? Dan blijft deze gewoon geldig.'"
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "De pagina bestaat nog, noemt voorwaarden en verwijst naar een interesseformulier, maar Enexis zegt ook dat het CBC per 'begin mei' grotendeels wordt vervangen door het CSC. Of een NIEUW CBC vandaag nog kan worden afgesloten, staat er niet; daarom staat deze vorm niet op BEEINDIGD en ook niet op BESCHIKBAAR.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/manieren-van-deelnemen/capaciteitsbeperkingscontract", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 299162, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "De pagina noemt 'begin mei' ZONDER JAARTAL. Er is dus geen datum die hier verantwoord kan staan; een jaartal invullen zou een aanname zijn.",
+      "benodigde_gegevens": [
+        "Uw gecontracteerd transportvermogen in kW, voor afname en voor teruglevering",
+        "Welk deel daarvan u tijdelijk kunt aanpassen",
+        "Of in uw regio netcongestie of congestiemanagementonderzoek loopt"
+      ],
+      "let_op": [
+        "'Begin mei' zonder jaartal is de enige tijdsaanduiding die Enexis geeft voor de overgang naar het CSC. Vraag het na voordat u een klant op een datum wijst.",
+        "Een bestaand CBC blijft volgens Enexis geldig. Dat is iets anders dan: u kunt er nu nog een afsluiten."
+      ]
+    },
+    {
+      "sleutel": "cbc_a_liander",
+      "naam": "Capaciteitsbeperkingscontract op afroep (CBC-A) — Liander",
+      "familie": "cbc",
+      "soort": "capaciteitsbeperkend",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander stelt als voorwaarde 'U zit binnen een congestiegebied'." },
+      "doelgroep": "Grootzakelijke klanten met een middenspanningsaansluiting en minimaal 100 kW flexibel vermogen.",
+      "voorwaarden": [
+        "Liander: uw elektriciteitsaansluiting is groter dan 3x80 ampère.",
+        "Liander: u heeft een middenspanningsaansluiting (MS).",
+        "Liander: u zit binnen een congestiegebied.",
+        "Liander: u heeft minimaal 100 kW flexibel vermogen beschikbaar voor verbruik en/of teruglevering.",
+        "Liander: u kunt uw elektriciteitsverbruik op afroep aanpassen.",
+        "Liander: u heeft een slimme meter en eventueel een Energie Management Systeem.",
+        "Liander: een afroep geldt alleen voor uw flexibel vermogen, nooit voor uw vaste vermogen, en wordt 24 uur van tevoren aangekondigd.",
+        "Liander: het verzoek komt een dag van tevoren uiterlijk om 7.00 uur via GOPACS, met de gevraagde hoeveelheid en het tijdsvenster.",
+        "Liander: naast de vergoeding voor het afgeroepen vermogen kunt u compensatie ontvangen voor gemiste invoeding."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, maar alleen met een MS-aansluiting, 100 kW flexibel vermogen en binnen een congestiegebied.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-a", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 173635, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de gemeten pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Of het een middenspanningsaansluiting is",
+        "Hoeveel flexibel vermogen beschikbaar is, in kW, en in welke richting",
+        "Of u een slimme meter en eventueel een EMS heeft",
+        "Hoe u de afroep technisch uitvoert: zelf, via een EMS of via een CSP"
+      ],
+      "let_op": [
+        "Anders dan het CSC van Liander eist het CBC-A wél een middenspanningsaansluiting en minimaal 100 kW flexibel vermogen."
+      ]
+    },
+    {
+      "sleutel": "cbc_t_liander",
+      "naam": "Capaciteitsbeperkingscontract met vast tijdvenster (CBC-T) — Liander",
+      "familie": "cbc",
+      "soort": "capaciteitsbeperkend",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander stelt als voorwaarde 'U zit binnen een congestiegebied'." },
+      "doelgroep": "Grootzakelijke klanten met minimaal 100 kW flexibel vermogen die op vaste momenten kunnen afschalen.",
+      "voorwaarden": [
+        "Liander: uw elektriciteitsaansluiting is groter dan 3x80 ampère.",
+        "Liander: u heeft minimaal 100 kW flexibel vermogen beschikbaar voor verbruik en/of teruglevering.",
+        "Liander: u kunt uw elektriciteitsverbruik en/of teruglevering op specifieke tijden of periodes aanpassen.",
+        "Liander: u heeft een slimme meter of energiemanagementsysteem.",
+        "Liander: u zit binnen een congestiegebied.",
+        "Liander: in het contract wordt vastgelegd op welke momenten (tijdstip en/of periode in het jaar) u uw flexibel vermogen inzet.",
+        "Liander: het contract loopt zolang er in uw gebied drukte is op het net; voor teruglevering mag u opzeggen met een opzegtermijn van zes maanden, voor verbruik kan het contract NIET tussentijds worden gestopt.",
+        "Liander: een contract voor zowel verbruik als teruglevering kan, zolang het past bij de situatie in uw gebied en uw aansluiting het toelaat."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, met harde voorwaarden en een looptijd die aan de congestie in het gebied hangt.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-t", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 165122, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen einddatum; de looptijd hangt aan de drukte in het gebied.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Hoeveel flexibel vermogen beschikbaar is, in kW, en in welke richting",
+        "In welke uren en maanden u kunt afschalen",
+        "Of u een slimme meter of EMS heeft"
+      ],
+      "let_op": [
+        "Op de Liander-pagina staan twee rekenvoorbeelden met bedragen (onder andere 180 euro per MW per uur bij een fictieve brouwerij). Dat zijn VOORBEELDEN in een uitleg, geen gepubliceerd tarief; ze staan daarom niet in dit register.",
+        "Voor verbruik is het contract niet tussentijds op te zeggen. Dat hoort in elk advies te staan."
+      ]
+    },
+    {
+      "sleutel": "groeps_cbc_liander",
+      "naam": "Groeps capaciteitsbeperkingscontract op afroep (groeps-CBC) — Liander",
+      "familie": "cbc",
+      "soort": "collectief",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander: 'zitten binnen een congestiegebied' en 'zitten met de aansluiting achter dezelfde installatie van hetzelfde elektriciteitsstation'." },
+      "doelgroep": "Groepen van minimaal twee aangeslotenen met een middenspanningsaansluiting achter dezelfde installatie van hetzelfde elektriciteitsstation.",
+      "voorwaarden": [
+        "Liander: u en uw netburen hebben een elektriciteitsaansluiting die groter is dan 3x80 ampère.",
+        "Liander: u en uw netburen hebben een middenspanningsaansluiting (MS).",
+        "Liander: u kunt gezamenlijk energieverbruik en/of opwek op afroep aanpassen.",
+        "Liander: u heeft een slimme meter of energiemanagementsysteem.",
+        "Liander: u zit binnen een congestiegebied.",
+        "Liander: de groep bestaat uit minimaal 2 aangeslotenen.",
+        "Liander: alle aansluitingen zitten achter dezelfde installatie van hetzelfde elektriciteitsstation.",
+        "Liander: minimaal één aangeslotene in de groep heeft al een individueel CBC-A met Liander afgesloten of wil dat.",
+        "Liander: de groep heeft een Congestie Service Provider.",
+        "Liander: de CSP krijgt een dag van tevoren vóór 08.30 uur het bericht om het verbruik of de teruglevering van de groep te verminderen, en de vergoeding wordt op basis van onderliggende afspraken tussen de bedrijven en de CSP verdeeld."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, maar met negen voorwaarden die alle deelnemers samen moeten halen.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/groeps-cbc", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 150406, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "De EAN-nummers en aansluitwaarden van alle deelnemers",
+        "Of alle deelnemers een middenspanningsaansluiting hebben",
+        "De installatie en het elektriciteitsstation waarachter elke deelnemer zit",
+        "Of er al een deelnemer met een individueel CBC-A is",
+        "Welke Congestie Service Provider de groep inschakelt",
+        "De onderlinge afspraken over de verdeling van de vergoeding"
+      ],
+      "let_op": [
+        "Een groeps-CBC is een CBC, geen groepstransportovereenkomst. Het verdeelt geen transportvermogen; het beperkt het gezamenlijk op afroep."
+      ]
+    },
+    {
+      "sleutel": "redispatch_vrije_biedingen_liander",
+      "naam": "Redispatch met vrije biedingen — Liander",
+      "familie": "redispatch",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander: 'U zit binnen een congestiegebied.'" },
+      "doelgroep": "Marktpartijen met flexibel vermogen die op korte termijn kunnen bijsturen, via een Congestie Service Provider.",
+      "voorwaarden": [
+        "Liander: u bent geregistreerd als marktpartij bij Partners in Energie.",
+        "Liander: u heeft minimaal 100 kW transportvermogen per kwartier beschikbaar om in te bieden.",
+        "Liander: u bent een Congestie Service Provider of u wordt vertegenwoordigd door een CSP.",
+        "Liander: u bent aangesloten bij een handelsplatform dat aan GOPACS is gekoppeld.",
+        "Liander: u heeft flexibel vermogen voor verbruik en/of teruglevering dat u op korte termijn kunt aanpassen.",
+        "Liander: u zit binnen een congestiegebied.",
+        "Liander: biedingen doet u een dag van tevoren vanaf 15.00 uur tot 45 minuten voor het moment van levering (intraday), via een CSP die een bieding op GOPACS inlegt.",
+        "Liander: u ontvangt alleen een vergoeding bij een geaccepteerde bieding."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Mogelijk via een interesseformulier, maar alleen met een CSP, een gekoppeld handelsplatform en een aansluiting in een congestiegebied.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/alles-over-netcongestie/redispatch-vrije-biedingen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 169435, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Vrije biedingen kennen geen contractlooptijd; er is geen contract.",
+      "benodigde_gegevens": [
+        "Of u als marktpartij bij Partners in Energie geregistreerd bent",
+        "Hoeveel vermogen u per kwartier kunt inbieden, in kW",
+        "Welke Congestie Service Provider u vertegenwoordigt",
+        "Via welk handelsplatform u aan GOPACS gekoppeld bent"
+      ],
+      "let_op": [
+        "Vrije biedingen leveren geen beschikbaarheidsvergoeding op. Zonder geaccepteerde bieding is er geen inkomst."
+      ]
+    },
+    {
+      "sleutel": "biedplichtcontract_liander",
+      "naam": "Biedplichtcontract voor redispatch — Liander",
+      "familie": "redispatch",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander: 'U zit binnen een congestiegebied.'" },
+      "doelgroep": "Grootzakelijke klanten met minimaal 100 kW flexibel vermogen, via een Congestie Service Provider.",
+      "voorwaarden": [
+        "Liander: uw elektriciteitsaansluiting is groter dan 3x80 ampère.",
+        "Liander: u heeft minimaal 100 kW flexibel vermogen beschikbaar voor verbruik of teruglevering dat u op korte termijn kunt aanpassen.",
+        "Liander: u bent een Congestie Service Provider of u wordt vertegenwoordigd door een CSP.",
+        "Liander: u zit binnen een congestiegebied.",
+        "Liander: het biedplichtcontract blijft van kracht totdat de netuitbreiding in uw gebied is voltooid.",
+        "Liander: bij een order moet de CSP reageren en een bod uitbrengen volgens de afspraken in het contract; GOPACS kiest het best passende en laagste bod.",
+        "Liander: de financiële afhandeling loopt via het handelsplatform waarmee u via de CSP aan GOPACS bent gekoppeld."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier, maar met een CSP-verplichting en alleen binnen een congestiegebied.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/biedplichtcontract-voor-redispatch", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 163028, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen datum; de looptijd hangt aan de netuitbreiding in het gebied.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Hoeveel flexibel vermogen op korte termijn beschikbaar is, in kW",
+        "Welke Congestie Service Provider u inschakelt"
+      ],
+      "let_op": [
+        "Biedplicht betekent dat de CSP MOET bieden bij een oproep. Dat is een verplichting en hoort nooit alleen als inkomstenkans te worden beschreven."
+      ]
+    },
+    {
+      "sleutel": "redispatch_enexis",
+      "naam": "Redispatch (vrije biedingen of biedplichtcontract) — Enexis",
+      "familie": "redispatch",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Redispatch wordt ingezet waar op korte termijn congestie wordt verwacht in een deel van het Enexis-net." },
+      "doelgroep": "Bedrijven die op zeer korte termijn hun verbruik of teruglevering kunnen aanpassen.",
+      "voorwaarden": [
+        "Enexis: redispatch wordt op de dag zelf ingezet bij onverwachte knelpunten, tot uiterlijk 2 uur van tevoren.",
+        "Enexis: u doet via de CSP een dag van tevoren een bieding via GOPACS, waarin u aangeeft hoeveel stroom u kunt aanpassen en tussen welke tijden.",
+        "Enexis: bij vrije biedingen bepaalt u zelf wanneer, hoeveel en tegen welke prijs u aanbiedt, en ontvangt u een vergoeding per afgeroepen MWh.",
+        "Enexis: bij een biedplichtcontract wordt vastgelegd hoeveel vermogen u aanbiedt, op welke momenten en tegen welke vergoedingen; u krijgt dan een vaste maandvergoeding ongeacht afroep, plus een vergoeding per afgeroepen MWh.",
+        "Enexis: voor vrije biedingen en voor een biedplichtcontract bent u verplicht een Congestie Service Provider in te schakelen; alleen zij mogen biedingen op GOPACS plaatsen.",
+        "Enexis: in sommige gevallen is compensatie mogelijk voor gemiste SDE-subsidie en gemiste Garanties van Oorsprong."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Mogelijk, maar alleen via een Congestie Service Provider en alleen waar Enexis een oproep plaatst.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/manieren-van-deelnemen/redispatch", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 308808, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Hoeveel vermogen u op zeer korte termijn kunt aanpassen, in kW of MW",
+        "Hoe snel uw proces kan reageren",
+        "Welke Congestie Service Provider u inschakelt",
+        "Of u een vaste beschikbaarheidsvergoeding wilt (biedplicht) of volledige vrijheid (vrije biedingen)"
+      ],
+      "let_op": [
+        "Enexis noemt op deze pagina GEEN ondergrens in kW voor redispatch. De 100 kW van Liander en Westland Infra hoort hier niet bij."
+      ]
+    },
+    {
+      "sleutel": "redispatch_stedin",
+      "naam": "Redispatch, met of zonder biedplichtcontract — Stedin",
+      "familie": "redispatch",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["stedin"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Stedin stuurt een biedverzoek voor een specifiek gebied en tijdsvenster; de pagina noemt geen gebiedslijst." },
+      "doelgroep": "Bedrijven die hun verbruik of teruglevering op korte termijn kunnen aanpassen, zoals koel- en vrieshuizen, wind- en zonneparken en tuinders met een WKK.",
+      "voorwaarden": [
+        "Stedin: het biedverzoek wordt verstuurd tussen 15.30 uur op de dag van tevoren tot 45 minuten voor aanvang op de dag zelf, en komt binnen via GOPACS.",
+        "Stedin: in het verzoek staan het gebied, het tijdsvenster en de hoeveelheid vermogen.",
+        "Stedin: om biedingen te kunnen doen bent u verplicht samen te werken met een Congestie Service Provider; afspraken over hoe vaak en tegen welke vergoeding u deelneemt maakt Stedin via uw CSP.",
+        "Stedin: u bent zelf verantwoordelijk voor het bijsturen van uw verbruik of levering.",
+        "Stedin: uw aansluiting moet een op afstand uitleesbare energiemeter hebben.",
+        "Stedin: met een biedplichtcontract spreekt u af altijd te bieden; u kunt ook deelnemen aan redispatch zonder biedplichtcontract.",
+        "Stedin: u ontvangt een vergoeding als uw inzet daadwerkelijk wordt gebruikt; de hoogte bepaalt u zelf via uw bod op GOPACS.",
+        "Stedin: in sommige gebieden kan Stedin een verplichte deelname aan congestiemanagement opleggen; redispatch is een van de vormen die daarbij wordt ingezet."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te melden, maar alleen met een CSP en een op afstand uitleesbare meter, en alleen waar Stedin een biedverzoek plaatst.",
+      "bron": { "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/redispatch-met-biedplicht", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 111491, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer van de aansluiting",
+        "Hoeveel vermogen u binnen 45 minuten kunt aanpassen",
+        "Welke Congestie Service Provider u inschakelt",
+        "Of de aansluiting een op afstand uitleesbare energiemeter heeft"
+      ],
+      "let_op": []
+    },
+    {
+      "sleutel": "redispatch_westland",
+      "naam": "Redispatch, vrij of met biedplicht — Westland Infra",
+      "familie": "redispatch",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["westland_infra"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Westland Infra stelt als voorwaarde 'In een congestiegebied zit'." },
+      "doelgroep": "Grootzakelijke klanten met minimaal 100 kW flexibel vermogen, via of als Congestie Service Provider.",
+      "voorwaarden": [
+        "Westland Infra: u heeft een aansluiting groter dan 3x80 ampère.",
+        "Westland Infra: u heeft minimaal 100 kW flexibel vermogen dat u snel kunt aanpassen.",
+        "Westland Infra: u werkt met een Congestie Service Provider of u bent er zelf een.",
+        "Westland Infra: u zit in een congestiegebied.",
+        "Westland Infra: redispatch wordt op afroep ingezet tot 45 minuten voor het moment van levering (intraday), via een CSP.",
+        "Westland Infra: bij de vrije variant bent u niet verplicht te bieden; met een biedplichtcontract spreekt u af dat u altijd een bieding doet.",
+        "Westland Infra: de betaling loopt via het handelsplatform waarmee u aan GOPACS bent gekoppeld."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een interesseformulier (reactie binnen 5 werkdagen), met een CSP-eis en een drempel van 100 kW.",
+      "bron": { "url": "https://westlandinfra.nl/grootzakelijk/netcapaciteit/flexoplossingen/redispatch/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 500715, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en de aansluitwaarde van de aansluiting",
+        "Hoeveel flexibel vermogen u snel kunt aanpassen, in kW",
+        "Welke Congestie Service Provider u inschakelt"
+      ],
+      "let_op": []
+    },
+    {
+      "sleutel": "gepland_koelen_liander",
+      "naam": "Gepland koelen — Liander",
+      "familie": "csc",
+      "soort": "flexdienst",
+      "landelijk": false,
+      "netbeheerders": ["liander"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Liander: 'Deze afspraken gelden alleen voor koel- en vrieshuizen binnen het Liander verzorgingsgebied waar congestie is.' en 'Locatie in Liander congestiegebied'." },
+      "doelgroep": "Koel- en vrieshuizen. Liander werkt hierin samen met Nekovri en de koel- en vriessector.",
+      "voorwaarden": [
+        "Liander: minimaal 200 kW flexibel koelvermogen.",
+        "Liander: koelinstallaties die enige uren kunnen voor- of nakoelen.",
+        "Liander: locatie in een Liander congestiegebied.",
+        "Liander: de afspraken worden vastgelegd in een capaciteitssturingscontract (CSC).",
+        "Liander: u kunt uiterlijk één dag van tevoren gevraagd worden om minder elektriciteit te verbruiken; u hoort het 24 uur vooraf.",
+        "Liander: hoe flexibeler u bent, hoe hoger de vergoeding per kWh, en u ontvangt een gegarandeerde vaste vergoeding voor het beschikbaar stellen van flexibel vermogen.",
+        "Liander: uw huidige gecontracteerde transportvermogen verandert niet."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen via een formulier, maar alleen voor koel- en vrieshuizen met minimaal 200 kW flexibel koelvermogen in een Liander congestiegebied.",
+      "bron": { "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/gepland-koelen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 159032, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het flexibele koelvermogen in kW",
+        "Hoeveel uur aaneengesloten u kunt afschalen",
+        "Of de installaties kunnen voor- of nakoelen en binnen welke temperatuurbandbreedte",
+        "Het EAN-nummer van de aansluiting"
+      ],
+      "let_op": [
+        "Dit is een sectorspecifieke vorm. Hij hoort niet in een rapport voor een ander soort pand."
+      ]
+    },
+    {
+      "sleutel": "net_neutraal_aansluiten_stedin",
+      "naam": "Net-neutraal aansluiten — Stedin",
+      "familie": "csc",
+      "soort": "capaciteitsbeperkend",
+      "landelijk": false,
+      "netbeheerders": ["stedin"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Stedin noemt geen gebied, maar wel dat het bedoeld is voor gebieden waar het net al (bijna) vol zit." },
+      "doelgroep": "Nieuwe klanten met grote stuurbare installaties zoals batterijen, e-boilers, WKK's en elektrolyzers.",
+      "voorwaarden": [
+        "Stedin: het gaat om nieuwe klanten met grote elektrische apparaten die een grote impact hebben op de lokale belasting van het net.",
+        "Stedin: op basis van een berekening van de verwachte krapte worden meerjarige afspraken gemaakt over de maximale beperking per jaar in uw verbruik of teruglevering.",
+        "Stedin: als Stedin een dag van tevoren overbelasting verwacht, geeft Stedin aan wat het maximale vermogen tijdens een bepaald tijdsvenster mag zijn.",
+        "Stedin: de afspraken worden vastgelegd in een capaciteitssturingscontract, dat naast de bestaande of nieuwe ATO staat.",
+        "Stedin: uw installatie moet stuurbaar zijn en u bent zelf verantwoordelijk voor het sturen binnen de afgesproken vermogensgrenzen en tijdsvensters.",
+        "Stedin: uw aansluiting moet een op afstand uitleesbare elektriciteitsmeter hebben.",
+        "Stedin: de vergoeding is afhankelijk van de tijdsduur en de hoogte van de beperking.",
+        "Stedin: net-neutraal aansluiten wordt ook gebruikt bij het aansluiten van energieopslagsystemen, met aanvullende afspraken over het maximum aantal momenten, de duur en de hoogte van de beperking."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te melden via een aanmeldformulier of accountmanager, maar alleen met een stuurbare installatie en op basis van een berekening van de krapte in het gebied.",
+      "bron": { "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/net-neutraal-aansluiten", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 121804, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Meerjarige afspraken, zonder genoemde einddatum.",
+      "benodigde_gegevens": [
+        "Welke grote stuurbare installaties u plaatst of heeft, en hun vermogen in kW of MW",
+        "Of die installaties op afstand stuurbaar zijn",
+        "Het EAN-nummer van de aansluiting en of er een op afstand uitleesbare meter is",
+        "Hoeveel beperking per jaar u bedrijfsmatig kunt dragen"
+      ],
+      "let_op": [
+        "Het rekenvoorbeeld op de pagina (PowerX, 5 MW batterij, 12.00-14.00 uur maximaal 2 MW) is een illustratie, geen voorwaarde."
+      ]
+    },
+    {
+      "sleutel": "congestieneutrale_batterij_enexis",
+      "naam": "Congestieneutrale batterij (meer dan 1 MW) — Enexis",
+      "familie": "opslag",
+      "soort": "capaciteitsbeperkend",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "VERZORGINGSGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Geen gebiedsbeperking gemeten; de beperking zit in de batterijgrootte en in de beschikbaarheid van transportvermogen." },
+      "doelgroep": "Partijen die een batterij met een vermogen van meer dan 1 MW willen aansluiten.",
+      "voorwaarden": [
+        "Enexis: batterijen groter dan 1 megawatt worden alleen congestieneutraal aangesloten; daarvoor tekent u een aansluit- en transportovereenkomst (ATO) én een capaciteitssturingscontract (CSC).",
+        "Enexis: heeft u al een aansluiting met voldoende transportvermogen, dan heeft u al een ATO en is een CSC niet nodig, maar moet u de batterij in de meeste gevallen wel melden.",
+        "Enexis: heeft u nog geen aansluiting met voldoende vermogen, dan vraagt u een nieuwe aansluiting of verzwaring aan en komt u op de wachtlijst zodra u de offerte heeft getekend.",
+        "Enexis: er zijn twee vormen van dynamische capaciteitsbeperking: dagelijkse beperkingen, die vóór 7.00 uur een dag vooraf per kwartier worden opgelegd, en afroepbare flexibiliteit, waarvoor uw batterij op afstand aanpasbaar moet zijn via vermogenssturing met de Realtime Interface (RTI).",
+        "Enexis: Enexis geeft een indicatie van het aantal verwachte beperkingen, maar aan die indicatie kunnen geen rechten worden ontleend.",
+        "Enexis: binnen de beperkingen van het contract kunt u zelf blijven handelen op markten zoals FCR, aFRR en mFRR.",
+        "Enexis: de vergoeding bij een beperking is gebaseerd op het beperkte vermogen in kW, de duur in uren en het afgesproken tarief."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Mogelijk, maar uitsluitend congestieneutraal met een CSC, en alleen wanneer er transportvermogen beschikbaar komt; anders geldt de wachtlijst.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen/congestieneutrale-batterij", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 294844, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen looptijd op de pagina.",
+      "benodigde_gegevens": [
+        "Het vermogen van de batterij in MW en de opslagcapaciteit in MWh",
+        "Of de batterij op afstand stuurbaar is via een Realtime Interface",
+        "Het EAN-nummer, de aansluitwaarde en het huidige gecontracteerd transportvermogen",
+        "Of er al een ATO met voldoende transportvermogen is"
+      ],
+      "let_op": [
+        "Enexis zegt expliciet dat een batterij congestie ook kan VEROORZAKEN. Dat is de reden voor de eis, en het hoort in een advies te staan.",
+        "Enexis merkt op dat kleinere batterijen (bijvoorbeeld 5 MW) vaak makkelijker in te passen zijn dan grote (bijvoorbeeld 25 MW). Dat is een observatie van Enexis, geen drempel."
+      ]
+    },
+    {
+      "sleutel": "zonbalans_enexis",
+      "naam": "ZonBalans — Enexis",
+      "familie": "zonbalans",
+      "soort": "tijdsgebonden",
+      "landelijk": false,
+      "netbeheerders": ["enexis"],
+      "aanvraagbaar": false,
+      "geografische_beschikbaarheid": { "soort": "ONBEKEND", "provincies": [], "gemeenten": [], "toelichting": "Enexis verdeelt de capaciteit op basis van de wachtlijstvolgorde en de beschikbare ruimte in de omgeving van de aansluiting; er is geen gebiedslijst." },
+      "doelgroep": "Zakelijke klanten op de wachtlijst voor terugleververmogen met een grootverbruikaansluiting van 1750 kVA of kleiner.",
+      "voorwaarden": [
+        "Enexis: ZonBalans is alleen geschikt voor zakelijke klanten met een grootverbruikaansluiting kleiner dan of gelijk aan 1750 kVA.",
+        "Enexis: u staat op de wachtlijst om met een zonne-installatie elektriciteit terug te leveren.",
+        "Enexis: ZonBalans mag alleen worden gebruikt voor DIRECTE teruglevering; uitgestelde teruglevering, bijvoorbeeld met een batterij, is niet toegestaan.",
+        "Enexis: u heeft een zonsensor (pyranometer) nodig die de zonkracht meet en een controller die de op- en afschakeling regelt; een bestaande extra omvormer met panelen kan ook als zonsensor dienen.",
+        "Enexis: per inschrijfperiode is een vastgestelde hoeveelheid megawatt te verdelen, de inschrijftermijn is 3 weken, en de capaciteit wordt verdeeld op basis van de wachtlijstvolgorde en de beschikbare ruimte in de omgeving van de aansluiting.",
+        "Enexis: uw aanvraag voor extra terugleververmogen en uw plek op de wachtlijst veranderen niet door deelname.",
+        "Enexis: de verwachting is dat u op jaarbasis tot ongeveer 70% van uw niet-gebruikte zonne-energie kunt terugleveren."
+      ],
+      "status": "NIET_BESCHIKBAAR",
+      "status_reden": "Enexis meldt bovenaan de pagina 'Inschrijfronde gesloten' en 'Momenteel is er geen mogelijkheid tot inschrijven'. Een nieuwe klant kan hier op de meetdatum niet in.",
+      "bron": { "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen/zonbalans", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 312233, "datum_bron": null },
+      "geldig_tot": null,
+      "geldig_tot_reden": "Enexis noemt geen datum voor een volgende inschrijfronde.",
+      "benodigde_gegevens": [
+        "De aansluitwaarde in kVA (moet 1750 kVA of kleiner zijn)",
+        "Het EAN-nummer en de positie op de wachtlijst voor terugleververmogen",
+        "Het opgestelde zonvermogen en het eigen verbruik",
+        "Of er een pyranometer en een controller aanwezig zijn, of een extra omvormer die als zonsensor kan dienen"
+      ],
+      "let_op": [
+        "Enexis noemt indicatieve aanpassingskosten van 1.500 euro (pyranometer zonder controller) en 4.500 euro (pyranometer plus controller), met de uitdrukkelijke kanttekening dat het een INDICATIE is en dat de materialen niet bij Enexis verkrijgbaar zijn. Gebruik die bedragen nooit als prijs.",
+        "De 70% is een VERWACHTING van Enexis op jaarbasis, geen gegarandeerde opbrengst."
+      ]
+    },
+    {
+      "sleutel": "congestieverzachter",
+      "naam": "Congestieverzachter (maatschappelijk prioriteren)",
+      "familie": "maatschappelijk_prioriteren",
+      "soort": "congestiemanagement",
+      "landelijk": false,
+      "netbeheerders": ["liander", "enexis", "stedin", "rendo"],
+      "niet_gemeten_voor": ["coteq", "westland_infra", "tennet"],
+      "aanvraagbaar": true,
+      "geografische_beschikbaarheid": { "soort": "ALLEEN_CONGESTIEGEBIED", "provincies": [], "gemeenten": [], "toelichting": "Alle vier de gemeten netbeheerders beoordelen per congestiegebied of een aanvrager de congestie daadwerkelijk kan verminderen." },
+      "doelgroep": "Klanten op de wachtlijst voor (extra) vermogen die aantoonbaar bijdragen aan het verminderen van netcongestie, bijvoorbeeld met een batterij of een gasgenerator.",
+      "voorwaarden": [
+        "Liander, Enexis en Stedin: congestieverzachters vormen één van de drie categorieën binnen maatschappelijk prioriteren; alleen klanten die aantoonbaar bijdragen aan het verminderen van netcongestie en technisch goed inpasbaar zijn, kunnen congestieverzachter worden.",
+        "Liander, Enexis en Stedin: 'De regels voor congestieverzachters zijn vastgelegd in de Energiewet.'",
+        "Rendo: 'We gebruiken hiervoor de voorwaarden in de Systeemcode Elektriciteit.'",
+        "Rendo: u staat op de wachtlijst en kunt een significante bijdrage leveren aan het verminderen van de congestie; verergert u de congestie niet maar vermindert u die ook niet, dan bent u geen congestieverzachter.",
+        "Rendo: u moet in ieder geval een capaciteitssturingscontract EN een biedplichtcontract voor redispatch tekenen.",
+        "Rendo: kunt u niet continu vermogen leveren, dan moet u aantonen dat u voldoende energievolume kunt bieden; als vuistregel geldt minimaal viermaal het aangevraagde vermogen, dus minimaal 4 uur aaneengesloten.",
+        "Rendo: een congestieverzachter bestaat op dit moment uit één enkele aansluiting.",
+        "Rendo: u krijgt evenveel extra gecontracteerd vermogen als u aan congestieverzachtend vermogen aanbiedt (ratio 1 op 1).",
+        "Rendo: het totale vermogen moet door het net van Rendo, dat van Enexis en dat van TenneT getransporteerd kunnen worden; alle drie moeten akkoord geven.",
+        "Rendo: aanbiedingen in hetzelfde congestiegebied worden vergeleken op onder andere aangeboden vermogen (MW) en volume (MWh), startmoment, periode en de gevraagde prijs in euro per MWh, en ingepast op volgorde van doelmatigheid tot de technische of financiële grens van congestiemanagement is bereikt.",
+        "Rendo: pas als uw aanvraag daadwerkelijk wordt ingepast en het gevraagde transportvermogen wordt toegekend, krijgt u de status van congestieverzachter; tot die tijd behoudt u uw positie op de wachtlijst."
+      ],
+      "status": "VOORWAARDELIJK",
+      "status_reden": "Aan te vragen bij alle vier de gemeten netbeheerders, maar met een beoordeling per situatie, een vergelijking met andere aanbiedingen in hetzelfde gebied en een technische en financiële grens.",
+      "bron": { "url": "https://www.rendonetwerken.nl/maatschappelijk-prioriteren/congestieverzachters/", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 1127010, "datum_bron": null },
+      "aanvullende_bronnen": [
+        { "netbeheerder": "liander", "url": "https://www.liander.nl/grootzakelijk/energietransitie/maatschappelijk-prioriteren/congestieverzachters", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 165162 },
+        { "netbeheerder": "enexis", "url": "https://www.enexis.nl/zakelijk/netcapaciteit/transportcapaciteit/maatschappelijk-prioriteren/congestieverzachters", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 280649 },
+        { "netbeheerder": "stedin", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/maatschappelijk-prioriteren/congestieverzachters", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 109253 }
+      ],
+      "geldig_tot": null,
+      "geldig_tot_reden": "Geen einddatum op de gemeten pagina's.",
+      "benodigde_gegevens": [
+        "Het EAN-nummer en uw positie op de wachtlijst",
+        "Het aangeboden congestieverzachtend vermogen in MW en het volume in MWh",
+        "Hoeveel uur aaneengesloten u dat vermogen kunt leveren",
+        "Het startmoment en de periode waarin het vermogen beschikbaar is",
+        "De prijs in euro per MWh die u vraagt",
+        "Welke installatie het vermogen levert (bijvoorbeeld batterij of gasgenerator) en haar vermogen"
+      ],
+      "let_op": [
+        "Liander, Enexis en Stedin wijzen naar de Energiewet, Rendo naar de Systeemcode Elektriciteit. Die twee verwijzingen staan hier zoals gemeten; GEEN van beide teksten is in deze ronde zelf gelezen.",
+        "De voorwaarden met 'Rendo:' ervoor zijn alleen bij Rendo gemeten. Ze mogen niet aan Liander, Enexis of Stedin worden toegeschreven."
+      ]
+    }
+  ],
+  "_gemeten_maar_niet_beoordeeld": {
+    "toelichting": [
+      "Deze pagina's zijn in dezelfde ronde opgehaald en gaven HTTP 200, maar de inhoud is NIET",
+      "beoordeeld. Er staat dus geen transportvorm voor in het register. Dit is geen uitspraak over",
+      "het bestaan of de voorwaarden van die vormen; het is de lijst waarmee een volgende ronde",
+      "verder kan."
+    ],
+    "paginas": [
+      { "wat": "Blindvermogen (congestieproduct)", "netbeheerder": "liander", "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/blindvermogen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 239116 },
+      { "wat": "Flexibel vermogen beschikbaar stellen", "netbeheerder": "liander", "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/flexibel-vermogen-beschikbaar-stellen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 167744 },
+      { "wat": "Energiehub", "netbeheerder": "liander", "url": "https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/energiehub", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 166443 },
+      { "wat": "Cablepooling", "netbeheerder": "liander", "url": "https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/cablepooling", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 149044 },
+      { "wat": "Vermogenssturing met RTI (Realtime Interface)", "netbeheerder": "enexis", "url": "https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen/vermogenssturing-met-rti", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 319817 },
+      { "wat": "Energiehub", "netbeheerder": "stedin", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/energiehub", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 103334 },
+      { "wat": "Cable pooling", "netbeheerder": "stedin", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/cable-pooling", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 98211 },
+      { "wat": "Energieopslagsystemen", "netbeheerder": "stedin", "url": "https://www.stedin.net/zakelijk/energietransitie/beschikbare-netcapaciteit/flexoplossingen/energieopslagsystemen", "opgehaald": "2026-11-30", "http_status": 200, "bytes": 106157 }
+    ]
+  },
+  "_niet_vastgesteld": [
+    "TENNET. De site van TenneT antwoordt met HTTP 403 op een gewone GET, zowel via curl als via de fetch-laag. Er is dus GEEN ENKELE transportvorm of voorwaarde van TenneT zelf gemeten. Wat dit register over TenneT bevat, zijn uitspraken van andere netbeheerders.",
+    "COTEQ. Op coteqnetbeheer.nl is geen productpagina voor transportvormen gevonden; de enige bronnen zijn twee nieuwsberichten uit 2025. Blokstroom, Reststroom, CSC, CBC en redispatch bij Coteq staan daarom op ONBEKEND of AANGEKONDIGD.",
+    "RENDO. Op rendonetwerken.nl is geen eigen productpagina voor Blokstroom, Reststroom, CSC, CBC of een GTO gevonden. Dat een CSC en een biedplichtcontract bij Rendo bestaan, blijkt alleen indirect uit de congestieverzachterpagina; de voorwaarden ervan zijn niet gemeten.",
+    "WELKE GEBIEDEN CONGESTIEGEBIED ZIJN. Veel vormen eisen 'binnen een congestiegebied'. Welke gebieden dat zijn, staat NIET in dit register. De capaciteitskaart van Netbeheer Nederland is in bronnen.mjs bewust GEWEIGERD: het hergebruiksrecht voor een commercieel klantrapport is niet schriftelijk bevestigd.",
+    "WELK TRANSFORMATORSTATION BIJ EEN ADRES HOORT. Verschillende vormen (Blokstroom bij Enexis en Westland Infra, een GTO bij alle netbeheerders) worden per station of per transportverdeelstation beoordeeld. Die koppeling adres-station is niet gemeten en is niet uit een gemeentecode af te leiden.",
+    "TARIEVEN EN VERGOEDINGEN. Behalve de tariefregel voor Blokstroom (25% van het reguliere tarief, bij Liander en Enexis gelijkluidend gemeten) publiceren de netbeheerders geen bedragen voor deze vormen: de vergoeding komt per contract tot stand. De rekenvoorbeelden op hun pagina's zijn geen tarieven.",
+    "DE WETTEKSTEN. De Energiewet, de Netcode elektriciteit en de Systeemcode elektriciteit zijn in deze ronde NIET gelezen. Verwijzingen daarnaar (artikel 9.1, 1 MW, 60 MW, de drie categorieën van maatschappelijk prioriteren) staan hier zoals de netbeheerders ze weergeven.",
+    "HET JAARTAL VAN DE OVERGANG CBC NAAR CSC BIJ ENEXIS. De pagina zegt 'begin mei' zonder jaartal."
+  ]
+}

@@ -21,6 +21,7 @@
    in dit hele bestand: het is de reden voor het volgende gesprek.
    ========================================================================== */
 import { BEWIJS, TECHNISCH, COLLECTIEF, URGENTIE } from './assen.mjs';
+import { ROLLEN } from '../contracten.mjs';
 
 /* --------------------------------------------------------------- helpers
    Kleine voorwaardebouwers, zodat een regel leesbaar blijft. Elk geeft een
@@ -48,8 +49,17 @@ export const veldMinstens = (veld, n) => (s) => Boolean(s) && Number(s.waarde?.[
 export const DREMPEL = {
   /* Onder deze dakoppervlakte is een zakelijke installatie zelden het gesprek
      waard. Dit is een COMMERCIËLE ondergrens van Vibe Energy, geen technische:
-     ook 100 m² dak levert stroom op. */
+     ook 100 m² dak levert stroom op.
+
+     DEZE WAARDE IS NIET GEMETEN. Zij is een aanname van deze implementatie;
+     wat Vibe Energy werkelijk als ondergrens hanteert, is niet vastgelegd en
+     staat als vraag in de directie-actielijst. Zolang dat zo is, VERBERGT de
+     drempel niets: een gemeten dak eronder levert een KANSRIJK met het
+     werkelijke getal en de drempel erbij, zodat de lezer zelf kan zien
+     waarom het geen concrete kans heet. */
   DAK_ZAKELIJK_M2: 250,
+  /* Daaronder is er technisch nog steeds een dak, en dat zeggen wij ook. */
+  DAK_MINIMAAL_M2: 40,
   /* Boven deze oppervlakte is het dak groot genoeg dat de aansluiting
      doorgaans eerder knelt dan het dak. */
   DAK_GROOT_M2: 1500,
@@ -139,14 +149,40 @@ const COLLECTIEVE_TYPEN = new Set([
 ]);
 
 /**
- * Het collectieve oordeel op grond van het object zelf.
+ * Het collectieve oordeel op grond van het object ÉN de rol van de aanvrager.
+ *
+ * TWEEDE GEMETEN FOUT, na de bedrijvendichtheid. Bij elk collectief
+ * vastgoedtype werd ELKE oplossing 'collectief te onderzoeken'. Gemeten over
+ * de veertien voorbeelden: 19 van de 144 beoordelingen, en in die zeven
+ * rapportages viel de klasse samen met het rapport zelf — dan onderscheidt
+ * zij niets meer.
+ *
+ * Erger: een VvE-BESTUURDER die een rapportage over zijn complex aanvraagt,
+ * IS de collectieve beslisser. Hem vertellen dat hij hierover met anderen
+ * moet overleggen, is precies verkeerd om. Hetzelfde geldt voor een
+ * parkmanager op een bedrijventerrein en een corporatie over haar bezit.
+ *
+ * COLLECTIEF betekent daarom: het besluit ligt NIET bij deze aanvrager
+ * alleen. Beslist de rol wél over het collectief, dan is het zijn besluit.
+ *
  * @param {Map} sig de signalen
  * @param {string} alleenWaarom reden bij een individueel besluit
+ * @param {object} ctx { rol }
  */
-export function collectiefUitObject(sig, alleenWaarom) {
+export function collectiefUitObject(sig, alleenWaarom, ctx = {}) {
   const type = sig.get('vastgoedtype')?.waarde;
+  const rol = ctx.rol || null;
+  const rolInfo = rol ? ROLLEN[rol] : null;
+  const beslistCollectief = Boolean(rolInfo?.collectief);
+
   if (COLLECTIEVE_TYPEN.has(type)) {
-    return { status: COLLECTIEF.GEBIED, waarom: `een rapportage over ${type} gaat per definitie over meer dan één beslisser` };
+    if (beslistCollectief) {
+      return {
+        status: COLLECTIEF.ALLEEN,
+        waarom: `u vraagt dit aan als ${rolInfo.label.toLowerCase()}; dit is uw besluit`,
+      };
+    }
+    return { status: COLLECTIEF.GEBIED, waarom: `een rapportage over ${type} gaat over meer dan één beslisser, en u bent niet degene die daarover gaat` };
   }
   if (sig.get('dakoppervlak_gebouw')) {
     return { status: COLLECTIEF.GEDEELD, waarom: 'dit object deelt het gebouw met andere eigenaren' };
@@ -155,7 +191,7 @@ export function collectiefUitObject(sig, alleenWaarom) {
   if (Number.isFinite(n) && n >= DREMPEL.VBO_COLLECTIEF) {
     return { status: COLLECTIEF.GEDEELD, waarom: `dit pand telt ${n} verblijfsobjecten, dus er is meer dan één belanghebbende` };
   }
-  if (sig.get('collectief_onderzoeken')?.waarde === true) {
+  if (sig.get('collectief_onderzoeken')?.waarde === true && !beslistCollectief) {
     return { status: COLLECTIEF.GEBIED, waarom: 'u gaf zelf aan collectieve mogelijkheden te willen onderzoeken' };
   }
   return { status: COLLECTIEF.ALLEEN, waarom: alleenWaarom };
@@ -176,6 +212,17 @@ export const REGELS = [
       },
     ],
     wijstAan: [
+      {
+        /* EEN GEMETEN DAK ONDER DE COMMERCIËLE DREMPEL VERDWIJNT NIET.
+           Zonder deze regel viel een gemeten dak van 110 m² terug op
+           'afhankelijk van aanvullende gegevens' — en dan staat er dat wij
+           een jaarnota nodig hebben, terwijl de werkelijke reden is dat het
+           dak klein is. Dat is informatieverlies en het leest als een
+           uitvlucht. */
+        signaal: 'dakoppervlak',
+        voorwaarde: (s) => Number(s.waarde) >= DREMPEL.DAK_MINIMAAL_M2 && Number(s.waarde) < DREMPEL.DAK_ZAKELIJK_M2,
+        waarom: (s) => `er is ${Math.round(Number(s.waarde))} m² dak gemeten; dat is minder dan de ${DREMPEL.DAK_ZAKELIJK_M2} m² waarboven wij doorgaans een zakelijke installatie voorstellen, maar het is er wel`,
+      },
       {
         signaal: 'daggebruik_waarschijnlijk', voorwaarde: er(),
         waarom: () => 'het verbruik ligt vermoedelijk overdag, wanneer de zon schijnt',
@@ -204,7 +251,7 @@ export const REGELS = [
          dan WAARSCHIJNLIJK zonder een opname. */
       return { status: TECHNISCH.WAARSCHIJNLIJK, waarom: 'het oppervlak is er; de draagkracht van het dak is op afstand niet vast te stellen' };
     },
-    collectief: (sig) => collectiefUitObject(sig, 'u beschikt zelf over dit dak'),
+    collectief: (sig, ctx) => collectiefUitObject(sig, 'u beschikt zelf over dit dak', ctx),
   },
 
   /* --------------------------------------------------------- batterij */
@@ -241,7 +288,7 @@ export const REGELS = [
       status: TECHNISCH.ONBEKEND,
       waarom: 'de omvang van een batterij volgt uit het verbruiksverloop, en dat is zonder kwartierdata niet vast te stellen',
     }),
-    collectief: (sig) => collectiefUitObject(sig, 'dit is een besluit van deze organisatie'),
+    collectief: (sig, ctx) => collectiefUitObject(sig, 'dit is een besluit van deze organisatie', ctx),
   },
 
   /* ------------------------------------------------------------ laden */
@@ -270,7 +317,7 @@ export const REGELS = [
       status: TECHNISCH.ONBEKEND,
       waarom: 'het aantal parkeerplaatsen staat in geen enkel openbaar register dat wij gebruiken',
     }),
-    collectief: (sig) => collectiefUitObject(sig, 'dit gaat over uw eigen terrein'),
+    collectief: (sig, ctx) => collectiefUitObject(sig, 'dit gaat over uw eigen terrein', ctx),
   },
 
   /* -------------------------------------------------------------- ems */
@@ -444,7 +491,7 @@ export const REGELS = [
       status: TECHNISCH.ONBEKEND,
       waarom: 'flexibiliteit vraagt stuurbaar vermogen; zolang dat er niet is, is er niets om aan te bieden',
     }),
-    collectief: (sig) => collectiefUitObject(sig, 'dit gaat over uw eigen vermogen'),
+    collectief: (sig, ctx) => collectiefUitObject(sig, 'dit gaat over uw eigen vermogen', ctx),
   },
 
   /* ------------------------------------------------------- aansluiting */

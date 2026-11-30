@@ -168,7 +168,7 @@ export function kansenmatrix(feiten, ctx = {}, opties = {}) {
     const plausibel = treffers(regel.wijstAan, sig);
 
     const tech = regel.technisch(sig);
-    const coll = regel.collectief(sig);
+    const coll = regel.collectief(sig, ctx);
     const fin = financieleAs(regel, sig, prijzenBeschikbaar);
     const urg = urgentieAs(regel, sig);
 
