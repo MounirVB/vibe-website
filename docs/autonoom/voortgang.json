@@ -49,6 +49,58 @@
     "PROP-02": {
       "status": "KLAAR",
       "notitie": "portefeuilleModule aangesloten; weigert zonder objectlijst; padlezing uit de engine verwijderd"
+    },
+    "RPT-01": {
+      "status": "KLAAR",
+      "notitie": "managementsamenvatting met kerncijfers en grafiek; geen lege pagina groter dan 35% meer; bladvuller breekt op een gat van 70mm"
+    },
+    "RPT-02": {
+      "status": "KLAAR",
+      "notitie": "design/grafiek.mjs aangesloten: bloksoorten grafiek en kpi in de renderer, gestapelde staaf op de samenvatting"
+    },
+    "FIN-01": {
+      "status": "KLAAR",
+      "notitie": "prijsregister met 32 posten; module bevat geen bedrag; subsidieblad toont de goedgekeurde SPRILA-bedragen"
+    },
+    "FIN-02": {
+      "status": "KLAAR",
+      "notitie": "controleerLek + bewaakPubliekeUitkomst; zonder goedgekeurde prijs bestaan de sleutels bedrag/onder/boven niet"
+    },
+    "DATA-03": {
+      "status": "KLAAR",
+      "notitie": "integratiestaat bijgehouden uit echte rapportages; beheerscherm toont 9 actief / 16 met aandacht per reden"
+    },
+    "QA-02": {
+      "status": "KLAAR",
+      "notitie": "bewaartermijn 7 dagen; contactgegevens bij aanmaken verwijderd; beheerscherm kan ze niet tonen"
+    },
+    "QA-03": {
+      "status": "KLAAR",
+      "notitie": "aanvalsproef 62/62 over 11 groepen; een stacktracelek met absolute paden gevonden en gedicht"
+    },
+    "QA-04": {
+      "status": "KLAAR",
+      "notitie": "belastingproef: 70 aangeboden, 52 aangenomen, 18 geweigerd bij volle rij; p90 39,0s; 74,4/min"
+    },
+    "RPT-03": {
+      "status": "BEZIG",
+      "notitie": "negen van de zestien modules; ontbrekend: infrastructuur, wetgeving, initiatieven, collectief, kansenmatrix, roadmap"
+    },
+    "RPT-05": {
+      "status": "BEZIG",
+      "notitie": "rol stuurt de samenvattingstekst, de toerekening en de vervolgstappen; nog niet elke module"
+    },
+    "AREA-02": {
+      "status": "BEZIG",
+      "notitie": "adapters/bag-aggregatie.mjs gebouwd en getoetst, nog niet aangesloten op een module"
+    },
+    "DATA-01": {
+      "status": "BEZIG",
+      "notitie": "9 van 25 bronnen leveren; ahn, bag-aggregatie, cbs-gebiedsindelingen en koop-sru gebouwd maar niet aangesloten"
+    },
+    "QA-01": {
+      "status": "BEZIG",
+      "notitie": "mutatieharnas gebouwd; eerste meting kritiek 15/21, tien gaten gedicht met een toets per gat"
     }
   },
   "log": [

@@ -22,18 +22,65 @@
    verbruiksgegeven vragen. Een overlever daar is geen statistiek maar een
    gat.
 
-   HOE HET WERKT. Elke mutatie is een letterlijke tekstvervanging in een
-   bronbestand. Het bestand wordt gewijzigd, de genoemde toetsen draaien, en
-   het bestand wordt ALTIJD teruggezet — ook als de proef wordt afgebroken.
+   HOE HET WERKT, EN WAAROM IN EEN KOPIE.
+   Elke mutatie is een letterlijke tekstvervanging in een bronbestand. Dat
+   gebeurt NIET in de werkboom maar in een wegwerpkopie van de repository.
+
+   De eerste versie muteerde wél in de werkboom, met try/finally en
+   signaalafhandelaars om terug te zetten. Dat was niet genoeg: de proef duurt
+   langer dan tien minuten, werd door een harde time-out gedood, en SIGKILL is
+   niet af te vangen. Gevolg, twee keer gemeten: de mutatie `if (false)` bleef
+   in api/rapport/aanvraag.js staan — de honeypot stond uit en de hele
+   toetsensuite was rood zonder dat zichtbaar was waarom.
+
+   Een gereedschap dat de broncode kan slopen wanneer het zelf wordt
+   afgebroken, hoort niet aan de broncode te komen. In een kopie kan een
+   afbreking hooguit een map in /tmp achterlaten.
    ========================================================================== */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { argv, exit } from 'node:process';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
-const WORTEL = join(HIER, '..');
+const ECHT = join(HIER, '..');
+
+/* DE WEGWERPKOPIE. `git archive` zou netter zijn maar neemt alleen gevolgde
+   bestanden mee; dan mist de kopie node_modules en draait er niets. Daarom
+   een kopie van wat de toetsen nodig hebben, met node_modules als SYMLINK —
+   kopiëren daarvan kost minuten en levert niets op. */
+const KOPIEER = ['scripts', 'api', 'data', 'aanvraag', 'beheer', 'vibe', 'package.json'];
+const KOPPEL = ['api/node_modules', 'node_modules'];
+
+let WORTEL = ECHT;
+let werkmap = null;
+
+function maakKopie() {
+  werkmap = mkdtempSync(join(tmpdir(), 'vibe-mutatie-'));
+  const doel = join(werkmap, 'repo');
+  for (const naam of KOPIEER) {
+    const van = join(ECHT, naam);
+    if (!existsSync(van)) continue;
+    cpSync(van, join(doel, naam), {
+      recursive: true,
+      filter: (bron) => !bron.includes('node_modules'),
+    });
+  }
+  for (const naam of KOPPEL) {
+    const van = join(ECHT, naam);
+    if (!existsSync(van)) continue;
+    try { symlinkSync(van, join(doel, naam), 'dir'); } catch { /* bestaat al */ }
+  }
+  return doel;
+}
+
+function ruimKopieOp() {
+  if (!werkmap) return;
+  try { rmSync(werkmap, { recursive: true, force: true }); } catch { /* laat staan */ }
+  werkmap = null;
+}
 
 const vlag = (n, d) => {
   const i = argv.indexOf(`--${n}`);
@@ -352,6 +399,10 @@ console.log(`MUTATIEPROEF — ${teDraaien.length} mutaties${GROEP ? ` (groep ${G
 /* Eerst: is de suite groen ZONDER mutatie? Zonder die controle meet de hele
    proef niets — elke mutatie lijkt dan gevangen. */
 const bundelsInGebruik = [...new Set(teDraaien.flatMap((m) => m.bundels))];
+process.stdout.write('een wegwerpkopie maken … ');
+WORTEL = maakKopie();
+console.log(werkmap);
+
 process.stdout.write('vooraf: de toetsen zonder mutatie … ');
 if (!draaiBundels(bundelsInGebruik)) {
   console.log('ROOD');
@@ -361,49 +412,18 @@ if (!draaiBundels(bundelsInGebruik)) {
 }
 console.log('groen\n');
 
-/* De werkboom MOET schoon zijn voordat er gemuteerd wordt. Draait de proef
-   bovenop ongecommitte wijzigingen, dan is achteraf niet meer vast te stellen
-   wat van de proef kwam en wat van de ontwikkelaar. */
-const vuil = spawnSync('git', ['status', '--porcelain'], { cwd: WORTEL, encoding: 'utf8' });
-if (vuil.status === 0 && vuil.stdout.trim()) {
-  console.log('LET OP: de werkboom draagt ongecommitte wijzigingen.');
-  console.log('De proef zet elk gemuteerd bestand terug naar de staat van VOOR de mutatie,');
-  console.log('niet naar HEAD — uw werk blijft dus staan. Maar bij een harde afbreking is');
-  console.log('dat onderscheid niet meer te maken. Overweeg eerst te committen.\n');
-}
+
 
 const overlevers = [];
 const gevangen = [];
 
-/* ALLES WAT NU GEMUTEERD IS, met zijn oorspronkelijke inhoud.
-   `try/finally` is niet genoeg. Een SIGTERM of SIGINT onderbreekt het proces
-   vóór de finally; GEMETEN: na een afgebroken run stond
-   `if (typeof body.website === 'string' ...)` nog als `if (false)` in
-   api/rapport/aanvraag.js, en de hele toetsensuite was rood zonder dat
-   zichtbaar was waarom. Een proef die de repository kan slopen, moet dat
-   onder ELKE afbreking niet doen. */
-const openstaand = new Map();
-
-function zetTerug() {
-  for (const [pad, inhoud] of openstaand) {
-    try { writeFileSync(pad, inhoud); } catch { /* beter proberen dan niets */ }
-  }
-  openstaand.clear();
-}
-
+/* De kopie opruimen bij elke afloop die wij kunnen zien. Lukt dat niet — bij
+   SIGKILL bijvoorbeeld — dan blijft er een map in /tmp staan, en dat is het
+   ergste wat er kan gebeuren. De broncode is onaanraakbaar. */
 for (const signaal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-  process.on(signaal, () => {
-    zetTerug();
-    console.log(`\n${signaal} ontvangen — alle gemuteerde bestanden zijn teruggezet.`);
-    process.exit(130);
-  });
+  process.on(signaal, () => { ruimKopieOp(); process.exit(130); });
 }
-process.on('uncaughtException', (e) => {
-  zetTerug();
-  console.error('\nonverwachte fout — alle gemuteerde bestanden zijn teruggezet:', e.message);
-  process.exit(1);
-});
-process.on('exit', zetTerug);
+process.on('exit', ruimKopieOp);
 const overgeslagen = MUTATIES.filter((m) => m.overslaan);
 
 for (const m of teDraaien) {
@@ -437,7 +457,6 @@ for (const m of teDraaien) {
     : origineel.split(m.van).join(m.naar);
 
   try {
-    openstaand.set(pad, origineel);
     writeFileSync(pad, gemuteerd);
     const groen = draaiBundels(m.bundels);
     if (groen) {
@@ -448,8 +467,9 @@ for (const m of teDraaien) {
       console.log(`  dood  ${m.id}  ${m.waarom}`);
     }
   } finally {
+    /* Ook in een kopie netjes terugzetten: anders stapelen mutaties zich op
+       en meet de tiende proef het effect van negen eerdere. */
     writeFileSync(pad, origineel);
-    openstaand.delete(pad);
   }
 }
 
