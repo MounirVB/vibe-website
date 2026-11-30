@@ -199,9 +199,129 @@ function gebiedssignalen(feiten) {
     }));
   }
 
+  /* ==========================================================================
+     CONGESTIE ALS COMMERCIEEL SIGNAAL
+     --------------------------------------------------------------------------
+     DIT ONTBRAK, en het was het grootste gat in deze laag. Er stond precies
+     één congestiesignaal: `congestie_geweigerd`, dat afgaat bij
+     `status === GEWEIGERD`. Sinds de Capaciteitskaart is vrijgegeven komt die
+     status er niet meer uit, dus dat signaal vuurde nooit meer — en er was
+     GEEN signaal voor een gemeten status. De kansenmatrix kon congestie dus
+     niet gebruiken, terwijl het de sterkste commerciële aanleiding is die dit
+     dossier heeft.
+
+     VIER SIGNALEN EN NIET ÉÉN, en de reden is de bron zelf. Afname en
+     teruglevering zijn twee verschillende vragen, en het middenspanningsnet
+     van de regionale netbeheerder en het hoogspanningsnet van TenneT zijn twee
+     verschillende netten. §13 van de opdracht verbiedt ze samen te voegen, en
+     commercieel zijn het ook echt verschillende gesprekken:
+
+       afname beperkt        -> uitbreiden kan niet; peakshaving, batterij, EMS
+                                en slim laden maken ruimte binnen wat er is
+       teruglevering beperkt -> opwek kan niet weg; opslag, eigen verbruik
+                                verschuiven, flexibiliteit
+       beide beperkt         -> de zwaarste aanleiding, en de enige waarin een
+                                collectieve oplossing vaak de enige weg is
+       geen beperking        -> OOK een signaal: dan is er geen knelpunt om op
+                                te sturen en hoort de rangorde op rendement te
+                                staan en niet op urgentie
+
+     WAT HIER MET OPZET NIET GEBEURT: een uitspraak over de AANSLUITING van de
+     lezer. §11 verbiedt dat, en de tekst zegt daarom "in dit gebied". Ook geen
+     MW-getal in de signaaltekst: dat is een bronwaarde en hoort in het
+     document, waar de bronvermelding en de meetdatum erbij staan.
+     ========================================================================== */
+  const cong = feiten.congestie;
+  if (cong && cong.status === STATUS.GEMETEN && cong.waarde?.per_richting) {
+    const kleurVan = (richting) => {
+      const r = cong.waarde.per_richting[richting];
+      const vlakken = r?.netvlakken || [];
+      /* ROOD op ÉÉN netvlak is beperkend: wie op het hoogspanningsnet niet
+         door kan, heeft er niets aan dat het middenspanningsnet ruimte heeft. */
+      const kleuren = vlakken.map((v) => v.status?.kleur).filter(Boolean);
+      if (!kleuren.length) return null;
+      if (kleuren.includes('ROOD')) return 'ROOD';
+      if (kleuren.includes('ORANJE')) return 'ORANJE';
+      if (kleuren.includes('GEEL')) return 'GEEL';
+      return kleuren.includes('TRANSPARANT') ? 'TRANSPARANT' : kleuren[0];
+    };
+    const beperkt = (k) => k === 'ROOD' || k === 'ORANJE' || k === 'GEEL';
+    const afname = kleurVan('AFNAME');
+    const teruglevering = kleurVan('TERUGLEVERING');
+    const BRON = cong.bron || 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland';
+
+    if (beperkt(afname)) {
+      uit.push(signaal({
+        sleutel: 'congestie_afname_beperkt', familie: FAMILIE.GEBIED, waarde: afname,
+        tekst: 'de netbeheerder meldt voor dit gebied een beperking op AFNAME: '
+          + 'extra vermogen van het net is hier niet zonder meer beschikbaar',
+        herkomst: BEWIJS.GEMETEN, bron: BRON,
+      }));
+    }
+    if (beperkt(teruglevering)) {
+      uit.push(signaal({
+        sleutel: 'congestie_teruglevering_beperkt', familie: FAMILIE.GEBIED, waarde: teruglevering,
+        tekst: 'de netbeheerder meldt voor dit gebied een beperking op TERUGLEVERING: '
+          + 'opwek kan hier niet zonder meer het net op',
+        herkomst: BEWIJS.GEMETEN, bron: BRON,
+      }));
+    }
+    if (beperkt(afname) && beperkt(teruglevering)) {
+      uit.push(signaal({
+        sleutel: 'congestie_beide_richtingen', familie: FAMILIE.GEBIED,
+        waarde: { afname, teruglevering },
+        tekst: 'in dit gebied is zowel afname als teruglevering beperkt',
+        herkomst: BEWIJS.GEMETEN, bron: BRON,
+      }));
+    }
+    if (afname && teruglevering && !beperkt(afname) && !beperkt(teruglevering)) {
+      /* DE LEGE UITKOMST IS EEN UITKOMST. Zonder dit signaal is "geen
+         congestie gemeten" niet te onderscheiden van "niet gekeken", en dan
+         kan de urgentie-as het verschil niet maken. */
+      uit.push(signaal({
+        sleutel: 'congestie_geen_beperking', familie: FAMILIE.GEBIED,
+        waarde: { afname, teruglevering },
+        tekst: 'de netbeheerder meldt voor dit gebied geen beperking op afname en geen op teruglevering',
+        herkomst: BEWIJS.GEMETEN, bron: BRON,
+      }));
+    }
+  }
+
+  /* EEN GEBIEDSRAPPORTAGE KRIJGT DE MEERDUIDIGE VORM: een lijst gebieden
+     zonder `per_richting`. Dan is er met opzet GEEN status, en dat is zelf een
+     signaal — het zegt dat er een adres nodig is. */
+  if (cong && cong.status === STATUS.GEMETEN && !cong.waarde?.per_richting
+      && Array.isArray(cong.waarde?.gebieden)) {
+    uit.push(signaal({
+      sleutel: 'congestie_meerduidig_in_gebied', familie: FAMILIE.GEBIED,
+      waarde: cong.waarde.gebieden.length,
+      tekst: `dit gebied valt onder ${cong.waarde.gebieden.length} congestiegebieden, `
+        + 'die onderling kunnen verschillen; met een adres is er één aan te wijzen',
+      herkomst: BEWIJS.GEMETEN,
+      bron: cong.bron || 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+    }));
+  }
+
+  /* EN DE ONBEKENDE STAND. Geen voorraad opgehaald, of een postcode die niet
+     in de bron staat: dan is er niets gemeten en dat mag niet als "geen
+     congestie" lezen. */
+  if (cong && (cong.status === STATUS.ONBEKEND || cong.status === STATUS.FOUT)) {
+    uit.push(signaal({
+      sleutel: 'congestie_niet_vastgesteld', familie: FAMILIE.GEBIED, waarde: null,
+      tekst: 'de congestiegegevens voor dit gebied zijn niet vastgesteld; dit is GEEN uitspraak '
+        + 'dat er geen beperking is',
+      herkomst: BEWIJS.GEEN,
+    }));
+  }
+
   /* CONGESTIE IS GEWEIGERD OP LICENTIE. Ook dat is een signaal: het zegt dat
      de belangrijkste gebiedsvraag onbeantwoord is, en dat hoort door te
-     werken in de urgentie-as in plaats van stil te verdwijnen. */
+     werken in de urgentie-as in plaats van stil te verdwijnen.
+
+     DEZE TAK BLIJFT STAAN, en met opzet. `capaciteitskaart()` in bronnen.mjs
+     geeft nog steeds GEWEIGERD — dat is de PUBLIEKE poort, die de SEO-keten
+     leest. Zou de klantrapportweg ooit terugvallen op die functie, dan hoort
+     dit signaal er weer te zijn in plaats van stil te verdwijnen. */
   if (feiten.congestie && feiten.congestie.status === STATUS.GEWEIGERD) {
     uit.push(signaal({
       sleutel: 'congestie_geweigerd', familie: FAMILIE.GEBIED, waarde: null,

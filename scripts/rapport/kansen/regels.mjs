@@ -205,6 +205,61 @@ export function collectiefUitObject(sig, alleenWaarom, ctx = {}) {
 /* ==========================================================================
    DE REGELS
    ========================================================================== */
+/* ============================================================================
+   WELKE OPLOSSING RAAKT WELKE RICHTING VAN CONGESTIE
+   ----------------------------------------------------------------------------
+   WAAROM DEZE LIJST BESTAAT, en waarom een gedeelde terugval niet volstond.
+
+   De urgentie-as kreeg eerst één congestieblok dat voor ELKE regel gold. Over
+   Westblaak 100 Rotterdam gemeten gaf dat twaalf van de twaalf oplossingen
+   urgentie KNELPUNT — ook een carport, een noodstroomvoorziening en een
+   klimaatinstallatie. Een urgentie die voor alles geldt, rangschikt niets.
+
+   De relevantie hangt niet af van de oplossing maar van de RICHTING waarin zij
+   het net belast:
+
+     AFNAME beperkt         raakt alles wat vermogen VRAAGT of ruimte maakt
+                            binnen de bestaande aansluiting
+     TERUGLEVERING beperkt  raakt alles wat vermogen TERUGGEEFT of dat kan
+                            vasthouden
+
+   Een oplossing die geen van beide doet, hoort geen congestie-urgentie te
+   krijgen. Dat is geen bescheidenheid maar precisie: §13 verbiedt het
+   samenvoegen van de twee richtingen, en een lijst die beide richtingen aan
+   elke oplossing hangt, doet precies dat op de uitkomst.
+
+   PER OPLOSSING, met de grond:
+
+     batterij       BEIDE  — maakt ruimte bij afname én houdt opwek vast
+     ems            BEIDE  — sturing werkt aan beide kanten
+     aansluiting    BEIDE  — gaat over de aansluiting zelf
+     collectief     BEIDE  — onderling uitwisselen helpt aan beide kanten
+     flexibiliteit  BEIDE  — stuurbaar vermogen is aan beide kanten te verkopen
+     peakshaving    AFNAME — vlakt de vraagpiek af; raakt teruglevering niet
+     laden          AFNAME — laden vraagt vermogen
+     warmtepomp     AFNAME — een warmtepomp verhoogt de elektrische vraag
+     klimaat        AFNAME — idem; koeling en ventilatie vragen vermogen
+     zon            TERUG  — opwek moet ergens heen
+     carport        TERUG  — een zonnecarport is opwek met laden eronder;
+                             de laadkant valt onder `laden`
+     noodstroom     GEEN   — dient bij uitval van het net en verandert de
+                             belasting in normaal bedrijf niet
+   ========================================================================== */
+export const CONGESTIERICHTING = Object.freeze({
+  batterij: ['AFNAME', 'TERUGLEVERING'],
+  ems: ['AFNAME', 'TERUGLEVERING'],
+  aansluiting: ['AFNAME', 'TERUGLEVERING'],
+  collectief: ['AFNAME', 'TERUGLEVERING'],
+  flexibiliteit: ['AFNAME', 'TERUGLEVERING'],
+  peakshaving: ['AFNAME'],
+  laden: ['AFNAME'],
+  warmtepomp: ['AFNAME'],
+  klimaat: ['AFNAME'],
+  zon: ['TERUGLEVERING'],
+  carport: ['TERUGLEVERING'],
+  noodstroom: [],
+});
+
 export const REGELS = [
   /* -------------------------------------------------------------- zon */
   {
@@ -286,6 +341,20 @@ export const REGELS = [
         signaal: 'minder_netafhankelijk', voorwaarde: is(true),
         waarom: () => 'u gaf aan minder afhankelijk van het net te willen worden',
       },
+      /* ---- CONGESTIE, GEMETEN UIT DE CAPACITEITSKAART ----
+         Hier stond niets. Er was één congestiesignaal in de hele laag
+         (`congestie_geweigerd`) en dat vuurde na de vrijgave van de bron nooit
+         meer. Opslag is juist de ingreep die bij een beperking ruimte maakt;
+         zonder deze regels kon de matrix de sterkste aanleiding van dit
+         dossier niet gebruiken. */
+      {
+        signaal: 'congestie_afname_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt een beperking op afname in dit gebied; een batterij maakt vermogen vrij binnen de aansluiting die er al ligt, zonder op een verzwaring te wachten',
+      },
+      {
+        signaal: 'congestie_teruglevering_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt een beperking op teruglevering in dit gebied; opslag houdt opwek op de locatie in plaats van hem het net op te duwen',
+      },
     ],
     sluitUit: [],
     nodig: ['kwartierdata', 'transportvermogen', 'bestaande_opwek'],
@@ -304,6 +373,14 @@ export const REGELS = [
       {
         signaal: 'elektrificatie_wagenpark', voorwaarde: is(true),
         waarom: () => 'u gaf aan het wagenpark te willen elektrificeren; dan is laadinfrastructuur geen optie maar een voorwaarde',
+      },
+      /* GEEN AANLEIDING MAAR EEN RANDVOORWAARDE. Een beperking op afname
+         maakt laden niet aantrekkelijker — zij maakt SLIM laden noodzakelijk.
+         Daarom staat dit in `aantoont` en niet in `wijstAan`: het verandert
+         niet OF er geladen wordt maar HOE. */
+      {
+        signaal: 'congestie_afname_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt een beperking op afname in dit gebied; laden zonder sturing verhoogt juist de piek, dus laadpunten horen hier met vermogensbeheer te worden uitgevoerd',
       },
     ],
     wijstAan: [
@@ -342,6 +419,16 @@ export const REGELS = [
       {
         signaal: 'energiekosten_verlagen', voorwaarde: is(true),
         waarom: () => 'sturing verlaagt de kosten zonder dat er iets bij hoeft te komen',
+      },
+      /* Sturing is bij een beperking de ingreep met de kortste doorlooptijd:
+         er komt niets bij, er wordt anders geschakeld. */
+      {
+        signaal: 'congestie_afname_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt een beperking op afname in dit gebied; sturing houdt uw vraag binnen wat er beschikbaar is zonder dat er apparatuur bij komt',
+      },
+      {
+        signaal: 'congestie_beide_richtingen', voorwaarde: er(),
+        waarom: () => 'in dit gebied is zowel afname als teruglevering beperkt; dan is het verschuiven van verbruik naar de eigen opwek de enige ingreep die aan beide kanten helpt',
       },
     ],
     sluitUit: [],
@@ -472,6 +559,10 @@ export const REGELS = [
         signaal: 'vloeroppervlak', voorwaarde: minstens(DREMPEL.VLOER_GROOTVERBRUIK_M2),
         waarom: () => 'bij deze omvang is er doorgaans een grootverbruikaansluiting, en daar telt de piek mee in de rekening',
       },
+      {
+        signaal: 'congestie_afname_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt een beperking op afname in dit gebied; de piek afvlakken is dan geen besparing maar een voorwaarde om binnen het beschikbare vermogen te blijven',
+      },
     ],
     sluitUit: [],
     nodig: ['kwartierdata', 'transportvermogen'],
@@ -488,6 +579,17 @@ export const REGELS = [
       {
         signaal: 'netbeperking', voorwaarde: is(true),
         waarom: () => 'waar het net knelt, betaalt de netbeheerder vaker voor flexibiliteit',
+      },
+      /* `netbeperking` is wat de BEZOEKER meldt; deze twee zijn wat de
+         NETBEHEERDER meldt. Dat is een sterker bewijs en een andere bron, dus
+         een eigen regel in plaats van dezelfde tekst. */
+      {
+        signaal: 'congestie_afname_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt hier een beperking op afname; in congestiegebieden koopt de netbeheerder vaker flexibiliteit in, en dat is een inkomstenkant in plaats van een kostenpost',
+      },
+      {
+        signaal: 'congestie_teruglevering_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt hier een beperking op teruglevering; stuurbaar vermogen dat opwek kan verschuiven, is dan precies wat er gevraagd wordt',
       },
     ],
     sluitUit: [],
@@ -518,6 +620,17 @@ export const REGELS = [
         signaal: 'congestie_geweigerd', voorwaarde: er(),
         waarom: () => 'wij hebben de actuele congestiegegevens niet kunnen ophalen; in een groot deel van Nederland is afname of teruglevering beperkt',
       },
+      /* DE GEMETEN STAND, die hier eerder niet bestond. Dit is een sterkere
+         grond dan de regel erboven: die zegt "wij weten het niet", deze zegt
+         wat de netbeheerder meldt. */
+      {
+        signaal: 'congestie_afname_beperkt', voorwaarde: er(),
+        waarom: () => 'de netbeheerder meldt een beperking op afname in dit gebied; verzwaren is hier geen korte route, dus de bestaande aansluiting beter benutten is het eerste om naar te kijken',
+      },
+      {
+        signaal: 'congestie_niet_vastgesteld', voorwaarde: er(),
+        waarom: () => 'de congestiestand van dit gebied is niet vastgesteld; dat is geen uitspraak dat er ruimte is, en het is zelf een reden om de aansluiting na te lopen',
+      },
     ],
     sluitUit: [],
     nodig: ['ean', 'transportvermogen', 'kwartierdata'],
@@ -526,14 +639,70 @@ export const REGELS = [
       waarom: 'alleen uw netbeheerder kan op uw EAN zeggen wat er aan transportvermogen beschikbaar is',
     }),
     collectief: () => ({ status: COLLECTIEF.ALLEEN, waarom: 'dit gaat over uw eigen aansluiting' }),
-    /* De enige regel met een ingebouwde urgentie: wachttijden voor
-       verzwaring lopen in delen van Nederland in jaren. Dat is geen
-       verkoopargument maar een gemeten marktomstandigheid uit de
-       capaciteitskaart — die wij niet mogen tonen, en waarvan het bestaan
-       zelf wél vaststaat. */
-    urgentie: (sig) => (sig.get('congestie_geweigerd')
-      ? { status: URGENTIE.KNELPUNT, reden: 'de capaciteit op het net is schaars; wie later aanvraagt, staat achter in de rij' }
-      : { status: URGENTIE.ONBEKEND, reden: null }),
+    /* DE URGENTIE RUST NU OP EEN METING EN NIET OP EEN ALGEMEENHEID.
+       Hier stond: "een gemeten marktomstandigheid uit de capaciteitskaart —
+       die wij niet mogen tonen, en waarvan het bestaan zelf wél vaststaat",
+       met een urgentie die afging op `congestie_geweigerd`. Dat laatste
+       signaal betekent "wij weten het niet", en daarop KNELPUNT zetten is een
+       aanname over heel Nederland.
+
+       Wij mogen de status nu wél in een klantrapport tonen, en de signalen
+       dragen hem. De urgentie volgt dus de gemeten stand:
+
+         beide richtingen beperkt   KNELPUNT, en de zwaarste
+         één richting beperkt       KNELPUNT
+         niets beperkt              GEEN — dan is er geen knelpunt om op te
+                                    sturen, en hoort de rangorde op rendement
+                                    te staan. Dit was de belangrijkste
+                                    vertekening: een gebied zonder beperking
+                                    kreeg dezelfde urgentie als een rood
+                                    gebied.
+         niet vastgesteld           ONBEKEND met de reden
+         geweigerd op licentie      ONBEKEND; de oude tekst beloofde hier
+                                    schaarste die niet was gemeten */
+    urgentie: (sig) => {
+      if (sig.get('congestie_beide_richtingen')) {
+        return {
+          status: URGENTIE.KNELPUNT,
+          reden: 'de netbeheerder meldt in dit gebied een beperking op zowel afname als '
+            + 'teruglevering; uitbreiden en terugleveren vragen hier beide een andere route',
+        };
+      }
+      if (sig.get('congestie_afname_beperkt')) {
+        return {
+          status: URGENTIE.KNELPUNT,
+          reden: 'de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen '
+            + 'van het net is hier niet zonder meer beschikbaar',
+        };
+      }
+      if (sig.get('congestie_teruglevering_beperkt')) {
+        return {
+          status: URGENTIE.KNELPUNT,
+          reden: 'de netbeheerder meldt in dit gebied een beperking op teruglevering; opwek kan '
+            + 'hier niet zonder meer het net op',
+        };
+      }
+      if (sig.get('congestie_geen_beperking')) {
+        return {
+          status: URGENTIE.GEEN,
+          reden: 'de netbeheerder meldt in dit gebied geen beperking; er is dus geen knelpunt dat '
+            + 'deze ingreep urgent maakt',
+        };
+      }
+      if (sig.get('congestie_meerduidig_in_gebied')) {
+        return {
+          status: URGENTIE.ONBEKEND,
+          reden: 'dit gebied valt onder meerdere congestiegebieden; met een adres is er één aan '
+            + 'te wijzen',
+        };
+      }
+      return {
+        status: URGENTIE.ONBEKEND,
+        reden: sig.get('congestie_niet_vastgesteld') || sig.get('congestie_geweigerd')
+          ? 'de congestiestand van dit gebied is niet vastgesteld'
+          : null,
+      };
+    },
   },
 
   /* --------------------------------------------------------- collectief */
@@ -550,6 +719,14 @@ export const REGELS = [
       {
         signaal: 'aantal_verblijfsobjecten', voorwaarde: minstens(DREMPEL.VBO_COLLECTIEF),
         waarom: (s) => `dit pand telt ${s.waarde} verblijfsobjecten; een gezamenlijke voorziening is dan vaak goedkoper per deelnemer`,
+      },
+      /* COLLECTIEF IS BIJ TWEEZIJDIGE CONGESTIE VAAK DE ENIGE WEG, en dat
+         staat met zoveel woorden in §18 van de opdracht. Daarom alleen bij
+         `beide_richtingen` en niet bij elke beperking: bij één richting is er
+         meestal nog een eigen ingreep die werkt. */
+      {
+        signaal: 'congestie_beide_richtingen', voorwaarde: er(),
+        waarom: () => 'in dit gebied is zowel afname als teruglevering beperkt; wanneer het net aan beide kanten knelt, is onderling uitwisselen met buren vaak de enige route die nog ruimte maakt',
       },
       /* De gemeentelijke bedrijvendichtheid is hier WEL bruikbaar, want de
          vraag is nu juist of er in de omgeving partijen zijn om mee samen te

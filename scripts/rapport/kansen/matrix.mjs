@@ -28,7 +28,7 @@ import {
   KLASSE, KLASSEVOLGORDE, datavolledigheid, kans,
 } from './assen.mjs';
 import { verzamelSignalen, bewijskracht } from './signalen.mjs';
-import { REGELS, gegevenTekst } from './regels.mjs';
+import { REGELS, gegevenTekst, CONGESTIERICHTING } from './regels.mjs';
 
 /* Welke herkomstklassen tellen als BEWIJS voor een concrete kans.
    SECTORHYPOTHESE staat er met opzet niet bij — zie §7 van de opdracht. */
@@ -100,6 +100,73 @@ function urgentieAs(regel, sig) {
   if (sig.get('netbeperking')?.waarde === true) {
     return { status: URGENTIE.KNELPUNT, reden: 'u loopt nu al tegen een netbeperking aan' };
   }
+
+  /* ==========================================================================
+     DE GEMETEN CONGESTIE, per RICHTING en per oplossing
+     --------------------------------------------------------------------------
+     DIT ONTBRAK VOLLEDIG. Deze as kende drie bronnen van urgentie, alle drie
+     uit wat de BEZOEKER opgaf: uitbreidingsplannen, elektrificatie en een
+     ervaren netbeperking. Wat de NETBEHEERDER meldt, kwam er niet in voor —
+     terwijl dat de enige gemeten marktomstandigheid in dit dossier is. Alleen
+     de regel `aansluiting` had een eigen urgentiefunctie; alle andere
+     oplossingen vielen op GEEN, ook in een gebied waar afname op ROOD staat.
+
+     EN NIET VOOR ELKE OPLOSSING DEZELFDE. Een eerste versie liet dit blok
+     voor alle twaalf regels gelden, en gaf over Westblaak 100 Rotterdam
+     twaalf keer KNELPUNT — ook voor een carport, een noodstroomvoorziening en
+     een klimaatinstallatie. Een urgentie die voor alles geldt, rangschikt
+     niets. `CONGESTIERICHTING` in regels.mjs zegt per oplossing WELKE richting
+     haar raakt, met de grond erbij.
+
+     WAAROM ONDER `netbeperking`: wie zegt er NU tegenaan te lopen, heeft een
+     probleem vandaag. De kaart zegt iets over het GEBIED en niet over zijn
+     aansluiting (§11). Een eigen melding is specifieker en mag niet door een
+     gebiedsgegeven worden overschreven.
+     ========================================================================== */
+  const richtingen = CONGESTIERICHTING[regel.sleutel] || [];
+  const raaktAfname = richtingen.includes('AFNAME');
+  const raaktTerug = richtingen.includes('TERUGLEVERING');
+
+  if (raaktAfname && raaktTerug && sig.get('congestie_beide_richtingen')) {
+    return {
+      status: URGENTIE.KNELPUNT,
+      reden: 'de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering',
+    };
+  }
+  if (raaktAfname && sig.get('congestie_afname_beperkt')) {
+    return {
+      status: URGENTIE.KNELPUNT,
+      reden: 'de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het '
+        + 'net is hier niet zonder meer beschikbaar',
+    };
+  }
+  if (raaktTerug && sig.get('congestie_teruglevering_beperkt')) {
+    return {
+      status: URGENTIE.KNELPUNT,
+      reden: 'de netbeheerder meldt in dit gebied een beperking op teruglevering; opwek kan hier '
+        + 'niet zonder meer het net op',
+    };
+  }
+  /* ONBEKEND alleen voor een oplossing die congestie ÜBERHAUPT raakt. Een
+     noodstroomvoorziening hoort geen "stand niet vastgesteld" te dragen over
+     een vraag die haar niet aangaat. */
+  if (richtingen.length && sig.get('congestie_meerduidig_in_gebied')) {
+    return {
+      status: URGENTIE.ONBEKEND,
+      reden: 'dit gebied valt onder meerdere congestiegebieden; met een adres is er één aan te wijzen',
+    };
+  }
+  if (richtingen.length && sig.get('congestie_niet_vastgesteld')) {
+    return {
+      status: URGENTIE.ONBEKEND,
+      reden: 'de congestiestand van dit gebied is niet vastgesteld; dat is geen uitspraak dat er '
+        + 'ruimte is',
+    };
+  }
+  /* `congestie_geen_beperking` valt met opzet dóór naar GEEN. Dat is niet
+     hetzelfde als ONBEKEND: hier IS gemeten, en de uitkomst is dat er geen
+     knelpunt is. De rangorde hoort dan op rendement te staan.
+     Een oplossing die geen richting raakt, komt hier ook uit — terecht. */
   return { status: URGENTIE.GEEN, reden: null };
 }
 
