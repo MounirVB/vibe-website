@@ -353,13 +353,27 @@ test('de parameters die de pagina\'s werkelijk lezen staan er altijd op', () => 
 });
 
 test('de aanvraagreis leest de namen die deze engine uitgeeft', () => {
-  /* Gemeten in aanvraag/aanvraag.js: de lijst sleutels die hij uit de
-     querystring haalt, en waar `van` en `intentie` landen. */
-  assert.ok(/\['van', 'intentie', 'type', 'rol', 'gebied'\]/.test(AANVRAAGJS),
+  /* Gemeten in aanvraag/aanvraag.js: welke sleutels hij uit de querystring
+     haalt, en waar zij landen.
+
+     DEZE TOETS EISTE EERST `intentie` EN DAT WAS FOUT. Het veld `intentie=`
+     dat deze engine uitgeeft, is de zoekintentie van de PAGINA als vrije
+     tekst ('energieadvies en energiescan voor bedrijven'). De
+     rapportagemotor kent alleen de tien sleutels uit INTENTIES, en die staan
+     in `rapportagetype=`.
+
+     Gemeten over de werkelijke uitvoer: van de 423 links droegen er NUL een
+     bruikbare `intentie=` en 65 een bruikbaar `rapportagetype=`. Zolang de
+     pagina `intentie` las, deed de hele intentielaag voor een bezoeker
+     niets — en deze toets dekte dat af in plaats van het te vinden.
+
+     De naad zelf wordt nu getoetst in
+     scripts/rapport/test/conversienaad.test.mjs, van beide kanten. */
+  assert.ok(/\['van', 'rapportagetype', 'type', 'rol', 'gebied'\]/.test(AANVRAAGJS),
     'de aanvraagreis leest een andere set parameters dan deze engine uitgeeft');
   assert.ok(/staat\.herkomst_url = v/.test(AANVRAAGJS), 'van= landt niet in herkomst_url');
   assert.ok(/v\.slice\(0, 60\)/.test(AANVRAAGJS),
-    'de aanvraagreis kapt intentie niet meer op 60 af — pas MAXLENGTE.intentie aan');
+    'de aanvraagreis kapt de waarde niet meer op 60 af — pas MAXLENGTE aan');
 });
 
 test('gebied= draagt alleen een gemeentenaam, en type= alleen een bestaand vastgoedtype', () => {
