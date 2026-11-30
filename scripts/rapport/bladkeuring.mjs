@@ -137,7 +137,13 @@ const TEKSTCONTROLES = [
       || new RegExp(`${treffer}[A-Z]{2,}`).test(regel)
       /* Een reeks cijfers binnen een hexadecimale sleutel is geen getal.
          GEMETEN: de dataversie `dv1-76e9db6f1cd08936` leverde '08936' op. */
-      || new RegExp(`[0-9a-f]${treffer}|${treffer}[0-9a-f]`).test(regel)
+      /* CIJFERS DIE AAN EEN GROTER TEKEN VASTZITTEN, ZIJN GEEN GETAL.
+         Een hoeveelheid staat los tussen spaties: '17.734 m²'. Zit de reeks
+         vast aan een letter, een koppelteken of een onderstreep, dan is zij
+         deel van een identificatie: 'dv1-76e9db6f1cd08936',
+         'gmb-2024-436255', '81575NED'. Dit vervangt de eerdere, engere
+         hexadecimale toets. */
+      || new RegExp(`[\\w-]${treffer}|${treffer}[\\w-]`).test(regel)
       /* Een coördinaat is een plaats en geen hoeveelheid; een duizendpunt
          erin zou hem onleesbaar maken. GEMETEN: de omhullende rechthoek van
          Arnhem staat als '183548, 438459, 196442, 454549' in de bijlage.
@@ -451,9 +457,18 @@ export function keurPdf(pad) {
   teksten.forEach((tekst, i) => {
     for (const c of TEKSTCONTROLES) {
       const regels = tekst.split('\n');
-      for (const regel of regels) {
+      for (let r = 0; r < regels.length; r += 1) {
+        const regel = regels[r];
         const treffers = regel.match(c.patroon);
         if (!treffers) continue;
+        /* EEN AFGEBROKEN IDENTIFICATIE IS GEEN GETAL. GEMETEN: het
+           publicatiekenmerk 'gmb-2025-468361' breekt in een smalle tabelcel
+           na het koppelteken, en dan staat '468361' alleen op de volgende
+           regel. Zonder de vorige regel is dat niet van een hoeveelheid te
+           onderscheiden. Eindigt die op een koppelteken, dan hoort dit getal
+           bij het woord ervoor. */
+        const vorige = r > 0 ? regels[r - 1].trimEnd() : '';
+        if (/[-/]$/.test(vorige)) continue;
         for (const t of treffers) {
           if (c.uitzondering && c.uitzondering(t, regel)) continue;
           bevindingen.push({

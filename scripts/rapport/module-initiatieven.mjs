@@ -35,6 +35,24 @@ const SLEUTEL = 'initiatieven';
    rangorde in `initiatieven.mjs` zet de meest gevorderde bovenaan. */
 const TOON = 6;
 
+/* DE TITEL VAN EEN BEKENDMAKING IS GEEN NAAM. Gemeten op Twenterand: de
+   publicatietitel is 258 tekens en bestaat uit een postadres, twee
+   kadastrale aanduidingen, de plaatsnaam en de besluitdatum, in die
+   volgorde. Dat is de administratieve kop van het Gemeenteblad en niet iets
+   wat een lezer in een tabelcel kan verwerken.
+
+   Wij knippen op de eerste komma na het onderwerp en vallen terug op een
+   afkapping op woordgrens. De volledige titel blijft in de bijlage staan,
+   want die is nodig om de publicatie terug te vinden. */
+function kortetitel(ruw) {
+  const t = String(ruw || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= 70) return t;
+  const komma = t.indexOf(', ');
+  if (komma > 20 && komma <= 70) return t.slice(0, komma);
+  const knip = t.slice(0, 70).lastIndexOf(' ');
+  return `${t.slice(0, knip > 30 ? knip : 70)} …`;
+}
+
 const datum = (iso) => {
   if (!iso) return null;
   const d = new Date(iso);
@@ -68,7 +86,30 @@ export function initiatievenModule(feiten, ctx = {}) {
     };
   }
 
-  const lijst = Array.isArray(uit?.waarde) ? uit.waarde : [];
+  /* GEMETEN CONTRACTBREUK. Hier stond `Array.isArray(uit?.waarde) ? … : []`,
+     maar `initiatievenVoor()` geeft `waarde` terug als OBJECT:
+     `{ aantal_publicaties, treffers: [...] }`. De lijst was dus altijd leeg
+     en deze module stond bij ELKE rapportage op LEEG — ook op Twenterand,
+     waar het register een energy hub draagt. De datalaag had 110 groene
+     toetsen en de module ook; alleen de naad ertussen was niet gemeten. */
+  /* GEMETEN CONTRACTBREUK, OP TWEE NIVEAUS.
+     1. `initiatievenVoor()` geeft `waarde` terug als OBJECT
+        `{ aantal_publicaties, treffers: [...] }` en niet als lijst. De module
+        las `Array.isArray(uit.waarde)` en kwam dus ALTIJD op leeg uit — ook
+        op Twenterand, waar het register een energy hub draagt.
+     2. Elke treffer is zelf een omhulsel: `{ sleutel, niveau, waarom,
+        initiatief: {...} }`. Na reparatie van (1) stonden er rijen met
+        `null | | Stand van zaken onbekend | datum onbekend`, want de
+        velden zitten één laag dieper. Dat was zichtbaar erger dan leeg.
+
+     De datalaag had 110 groene toetsen en deze module ook. Alleen de naad
+     ertussen was door niemand gemeten; beide kanten toetsten hun eigen vorm. */
+  const treffers = Array.isArray(uit?.waarde?.treffers)
+    ? uit.waarde.treffers
+    : (Array.isArray(uit?.waarde) ? uit.waarde : []);
+  const lijst = treffers
+    .map((t) => (t && typeof t === 'object' && t.initiatief ? { ...t.initiatief, _waarom: t.waarom } : t))
+    .filter((i) => i && i.naam);
 
   /* EEN LEGE UITKOMST IS EEN UITKOMST. Zij zegt niet dat er niets gebeurt;
      zij zegt dat wij in de bronnen die wij raadplegen niets hebben gevonden.
@@ -95,7 +136,7 @@ export function initiatievenModule(feiten, ctx = {}) {
     kop: 'Openbaar aangekondigde initiatieven in de omgeving',
     kolommen: ['Initiatief', 'Soort', 'Stand van zaken', 'Gepubliceerd'],
     rijen: top.map((i) => [
-      i.naam,
+      kortetitel(i.naam),
       String(i.soort || '').replace(/-/g, ' '),
       statusLabel(i.status),
       datum(i.publicatiedatum) || 'datum onbekend',
@@ -120,15 +161,34 @@ export function initiatievenModule(feiten, ctx = {}) {
 
   return {
     naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen,
-    bijlage: gesorteerd.length > TOON ? {
+    /* DE BIJLAGE IS HIER GEEN EXTRA MAAR EEN LICENTIEVOORWAARDE.
+       `RECHTEN.koop_sru` stelt: altijd met het publicatiekenmerk en de
+       publicatiedatum erbij, en met een directe link naar de publicatie.
+       Die drie passen niet in de kerntabel — de titel alleen is al 258
+       tekens — dus staan zij hier, en daarom staat deze bijlage er ALTIJD
+       als er iets gevonden is. Zij stond er eerst alleen bij meer dan zes
+       initiatieven; bij twee was de voorwaarde dus niet nagekomen. */
+    bijlage: gesorteerd.length ? {
       blokken: [{
         soort: 'tabel',
-        kop: 'Alle gevonden initiatieven',
-        kolommen: ['Initiatief', 'Soort', 'Stand van zaken', 'Bron', 'Identificatie'],
+        kop: 'Alle gevonden initiatieven, met vindplaats',
+        /* KENMERK EN VINDPLAATS IN ÉÉN KOLOM. Met vijf kolommen werd de
+           kenmerkkolom zo smal dat 'gmb-2025-468361' na het koppelteken
+           brak en '468361' alleen op een regel belandde — onleesbaar, en de
+           bladkeuring las het terecht als een getal zonder duizendscheiding.
+           Samen in één cel blijft het kenmerk heel en breekt de URL, die
+           daar wél tegen kan. */
+        kolommen: ['Initiatief', 'Stand van zaken', 'Gepubliceerd', 'Publicatiekenmerk en vindplaats'],
         rijen: gesorteerd.map((i) => [
-          i.naam, String(i.soort || '').replace(/-/g, ' '), statusLabel(i.status),
-          i.bron?.naam || '—', i.bron?.identificatie || '—',
+          i.naam,
+          statusLabel(i.status),
+          datum(i.publicatiedatum) || 'datum onbekend',
+          [i.bron?.identificatie || i.sleutel, i.bron?.url].filter(Boolean).join(' · ') || '—',
         ]),
+        voet:
+          'De volledige titel staat hier zoals de bekendmaking hem draagt; in de tabel op het '
+          + 'kernblad is hij ingekort. Het publicatiekenmerk en de vindplaats staan erbij omdat '
+          + 'de bron dat als voorwaarde stelt én omdat u de publicatie er zelf mee terugvindt.',
       }],
     } : undefined,
   };

@@ -734,7 +734,16 @@ export function gebiedModule(feiten, ctx = {}) {
   /* De aanname-bron reist alleen mee wanneer zij werkelijk in een blok staat.
      Een bronregel in het colofon bij een getal dat er niet is, maakt het
      colofon onbetrouwbaar. */
-  const bronnen = [BRON_BAG, ...(grond.kwp != null ? [BRON_AANNAME] : [])];
+  /* DE GRENS HOORT IN DE BRONNENLIJST. Zij bepaalt welke panden zijn geteld,
+     staat onder CC BY 4.0 en verplicht dus tot naamsvermelding. Zonder deze
+     regel noemde het blad alleen de BAG — de bron van de pandgegevens — en
+     niet de bron van de afbakening waarbinnen zij zijn opgeteld. */
+  const grensBron = feiten.gebiedsgrens?.bron || null;
+  const bronnen = [
+    BRON_BAG,
+    ...(grensBron ? [grensBron] : []),
+    ...(grond.kwp != null ? [BRON_AANNAME] : []),
+  ];
 
   return {
     naam: NAAM,

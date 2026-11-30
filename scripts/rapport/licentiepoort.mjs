@@ -41,6 +41,16 @@ export const BRONSLEUTEL = [
   [/bag wfs|bag:pand|bag:verblijfsobject|basisregistratie adressen/i, 'pdok_bag_wfs'],
   [/locatieserver/i, 'pdok_locatieserver'],
   [/bestuurlijke gebieden/i, 'bestuurlijke_gebieden'],
+  /* VOOR de algemene cbs-regel. 'CBS Gebiedsindelingen' zou anders op `cbs`
+     uitkomen — de OData-statistiektabellen — en dan stond er de verkeerde
+     licentie onder een kaartlaag. Volgorde is hier betekenis. */
+  [/gebiedsindelingen/i, 'cbs_gebiedsindelingen'],
+  /* De initiatievenmodule en de Authority-laag noemen de bron per publicatie:
+     'KOOP SRU (officiële publicaties, Gemeenteblad)'. Zonder dit patroon
+     herkent L1 die naam niet en weigert hij ELK document waarin een
+     initiatief staat — gemeten op Twenterand. Vóór de wetgeving-regel, want
+     die zoekt op '(wetgeving,' en raakt deze namen niet. */
+  [/\bkoop\b|repository\.overheid\.nl|officiële (publicaties|bekendmakingen)/i, 'koop_sru'],
   [/\bcbs\b/i, 'cbs'],
   [/netbeheerder/i, 'netbeheerder_register'],
   [/projectregister/i, 'projecten_eigen'],

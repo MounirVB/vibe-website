@@ -150,6 +150,38 @@ export const RECHTEN = {
   /* Gemeente- en provincienaam. Gemeten op de collectiewortel:
      `license: CC BY 4.0`. Dit vervangt de Locatieserver voor de twee velden
      die in elk klantrapport staan. */
+  /* CBS Gebiedsindelingen levert de gemeentegrens waarop de GEHELE
+     gebiedsaggregatie rust: zonder die polygoon is er niets te tellen, want
+     `bag:pand` draagt geen gemeentecode. Elk getal op het blad 'Dit gebied in
+     cijfers' hangt er dus aan, terwijl het rapport alleen de BAG noemde.
+
+     DE LICENTIE IS GEMETEN EN NIET AANGENOMEN. `licentie()` in
+     adapters/cbs-gebiedsindelingen.mjs haalt hem op bij de collectiewortel
+     van de dienst; gemeten op 30 november 2026 gaf die CC BY 4.0 terug met
+     deze URL. CC BY verplicht tot naamsvermelding — vandaar `credit`, en
+     vandaar dat de gebiedsmodule hem noemt. */
+  /* KOOP — officiële bekendmakingen via het SRU-repository. De positie stond
+     als `RECHTEN_KOOP_SRU` in adapters/koop-sru.mjs, met de opdracht erbij om
+     hem bij integratie hiernaartoe te verhuizen; die integratie is nu gedaan.
+     Het initiatievenregister en de Authority-laag rusten er allebei op.
+
+     De licentiebepaling CC0 1.0 komt uit een eerdere meetronde en niet uit
+     deze sessie; dat staat er met zoveel woorden bij, zodat niemand hem voor
+     een verse meting aanziet. De VOORWAARDE is wél inhoudelijk: een
+     bekendmaking zonder publicatiekenmerk en datum is niet terug te vinden,
+     en dan is de verwijzing waardeloos. */
+  koop_sru: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC0 1.0 — officiële publicaties via het KOOP-repository (vastgesteld in een eerdere meetronde, niet in deze sessie)',
+    credit: 'Officiële bekendmakingen via KOOP (repository.overheid.nl) — CC0 1.0',
+    voorwaarde: 'altijd met het publicatiekenmerk en de publicatiedatum erbij, en met een directe link naar de publicatie',
+  },
+  cbs_gebiedsindelingen: {
+    intern: true, klantrapport: true, publiek: true,
+    licentie: 'CC BY 4.0 (licentieverwijzing op de collectiewortel van de dienst)',
+    licentie_url: 'https://creativecommons.org/licenses/by/4.0/deed.nl',
+    credit: 'CBS Gebiedsindelingen — CC BY 4.0',
+  },
   bestuurlijke_gebieden: {
     intern: true, klantrapport: true, publiek: true,
     licentie: 'CC BY 4.0 (licentieverwijzing op de collectiewortel van de dienst)',

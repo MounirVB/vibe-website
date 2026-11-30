@@ -302,6 +302,25 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       const polygoon = grens?.waarde?.geometrie || null;
       if (polygoon) {
         await vulGebiedsaggregatie(feiten, { polygoon });
+        /* DE GRENS IS EEN BRON EN GEEN HULPMIDDEL. Elk getal in de
+           gebiedsmodule gaat over de panden BINNEN deze polygoon; een andere
+           grens levert andere getallen. CBS Gebiedsindelingen staat onder
+           CC BY 4.0 — gemeten bij de dienst zelf — en die licentie verplicht
+           tot naamsvermelding.
+
+           GEMETEN GAT: de gebiedsrapportage Arnhem noemde zeven bronnen en
+           deze stond er niet bij, terwijl hij bepaalde WELKE 93.276 panden
+           zijn geteld. De module leest dit veld en zet hem in zijn bronnen. */
+        feiten.gebiedsgrens = {
+          status: B.STATUS.GEMETEN,
+          waarde: {
+            statcode, naam: grens?.waarde?.naam || null,
+            jaarcode: grens?.waarde?.jaarcode || null,
+          },
+          bron: grens?.bron || 'CBS Gebiedsindelingen (PDOK OGC API Features)',
+          bron_url: grens?.bron_url || null,
+          opgehaald: grens?.opgehaald || null,
+        };
       } else {
         feiten[GEBIEDSAGGREGATIE] = {
           status: B.STATUS.ONBEKEND, waarde: null,
