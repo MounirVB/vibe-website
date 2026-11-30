@@ -242,6 +242,37 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
   });
 
   /* ---------------------------------------- GET /r/:id (de PDF) */
+  /* ---------------------------------------------- de foutafhandeling
+     GEMETEN LEK. Een POST met kapotte JSON kwam nooit bij een eigen route
+     aan: `express.json()` gooit ervoor, en zonder eigen foutafhandelaar
+     antwoordt express met zijn standaard HTML-pagina — inclusief een
+     volledige stacktrace met ABSOLUTE PADEN:
+
+       at parse (/Users/…/api/node_modules/body-parser/lib/types/json.js:96:19)
+
+     Dat verraadt de mappenstructuur van de server, de gebruikte
+     bibliotheken en hun versies, aan iedereen die een accolade weglaat.
+
+     Deze afhandelaar staat NA de routes en vóór de uitgifte, zodat elke
+     fout die uit deze router komt hier langs moet. Hij geeft JSON terug
+     met een reden en zonder enig detail over de binnenkant. De volledige
+     fout gaat naar het logboek, want daar hoort hij. */
+  // eslint-disable-next-line no-unused-vars
+  r.use((fout, req, res, _next) => {
+    const correlatie = nieuweCorrelatie();
+    logger('verzoek liep vast', {
+      correlatie, fout: String(fout?.message || fout), soort: fout?.type || fout?.name || null,
+    });
+    /* `entity.too.large` en `entity.parse.failed` komen van body-parser;
+       allebei zijn het fouten van de AANVRAGER en geen serverfout. */
+    const status = fout?.status && fout.status >= 400 && fout.status < 500 ? fout.status : 400;
+    const waarom = status === 413
+      ? 'het verzoek is te groot'
+      : 'het verzoek is niet te lezen; verwacht wordt JSON';
+    if (res.headersSent) return;
+    res.status(status).json({ ok: false, fout: 'onleesbaar_verzoek', waarom, correlatie });
+  });
+
   const uitgifte = express.Router();
   uitgifte.get('/r/:id', (req, res) => {
     const { id } = req.params;

@@ -111,6 +111,17 @@ app.use((req, res, next) => {
 
 app.use((_req, res) => res.status(404).type('html').send('<h1>404</h1>'));
 
+/* Het laatste vangnet. De routers vangen hun eigen fouten af; dit vangt wat
+   daarbuiten valt — en vooral: het vervangt de standaardpagina van express,
+   die een stacktrace met absolute paden afdrukt. */
+// eslint-disable-next-line no-unused-vars
+app.use((fout, _req, res, _next) => {
+  console.error('[fout]', fout?.message || fout);
+  if (res.headersSent) return;
+  const status = fout?.status && fout.status >= 400 && fout.status < 500 ? fout.status : 500;
+  res.status(status).json({ ok: false, fout: 'onverwacht', waarom: 'het verzoek kon niet worden afgehandeld' });
+});
+
 const server = app.listen(POORT, '127.0.0.1', () => {
   const p = server.address().port;
   console.log(`ontwikkelserver op http://127.0.0.1:${p}`);
