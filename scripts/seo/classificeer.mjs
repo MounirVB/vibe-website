@@ -52,7 +52,11 @@ import { fileURLToPath } from 'node:url';
 
 import { MODULES } from '../rapport/modules.mjs';
 import { VASTGOEDTYPEN, AANVRAAGVELDEN } from '../rapport/contracten.mjs';
-import { PROPOSITIES, TERMIJN_HANDMATIG } from './lib/conversiepropositie.mjs';
+import { PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING } from './lib/conversiepropositie.mjs';
+import {
+  CONVERSIESTATUS, conversiestatusVan, implementatiestatusVan,
+  publicatiestatusVan, productiestatusVan,
+} from './lib/ctastatus.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -742,8 +746,22 @@ function geografieVoor(bestand, p, gemeenten, provincies, plaatsen) {
    de pagina zelf, een knop naar /energieadvies of /contact (de enige twee
    pagina's met een <form>), of de externe agenda. Een interne anker, een
    verwijzing naar /projecten of een stubdoorverwijzing is navigatie. */
-const CONVERSIEBESTEMMING = /^\/?(energieadvies|contact)(\?|#|$)/;
+/* `aanvraag` STOND HIER NIET IN, en dat heeft 14 pagina's verkeerd
+   geclassificeerd. Gemeten op 30 november 2026: veertien pagina's met een
+   aangesloten knop naar `/aanvraag?van=…` kregen
+   `publicatiestatus: bestaand-zonder-conversieweg` — "geen enkele manier om
+   gegevens achter te laten" — terwijl juist die pagina's de nieuwste en beste
+   weg hadden. En de grond bij /sectoren noemde alleen `/contact`, omdat de
+   aangesloten knop niet als conversieweg werd herkend.
+
+   De bestemming is verzet in scripts/seo/lib/conversiepropositie.mjs; deze
+   lijst volgt die. `energieadvies` en `contact` blijven erin staan: zij zijn
+   de HISTORISCHE bestemmingen en de nulmeting moet ze kunnen herkennen. */
+const CONVERSIEBESTEMMING = /^\/?(aanvraag|energieadvies|contact)(\/|\?|#|$)/;
 const CONVERSIE_EXTERN = /^https:\/\/calendly\.com\//;
+
+/* Dezelfde twee patronen in de vorm die lib/ctastatus.mjs verwacht. */
+const BESTEMMINGSPATRONEN = [CONVERSIEBESTEMMING];
 
 function conversieVoor(p) {
   const wegen = p.knoppen.filter((k) => CONVERSIEBESTEMMING.test(k.href) || CONVERSIE_EXTERN.test(k.href));
@@ -766,11 +784,20 @@ function ctaGewenstVoor(rapportagetype, url) {
   return {
     cta: {
       label: prop.label,
-      href: `/${prop.bestemming}?van=${encodeURIComponent(route)}&p=${prop.propositie}#aanvraag`,
+      href: `/${BESTEMMING.route}?van=${encodeURIComponent(route)}&p=${prop.propositie}${BESTEMMING.anker}`,
       propositie: prop.propositie,
       lead_type: prop.lead_type,
-      automatisch: prop.automatisch,
-      reden: `Het rapportagetype ${rapportagetype} vraagt ${RAPPORTAGETYPEN[rapportagetype].entiteit}-gegevens, en de propositie "${prop.propositie}" landt op /${prop.bestemming}#aanvraag — de enige pagina met een formulier dat die context meeneemt (opvolging ${TERMIJN_HANDMATIG}).`,
+      /* `automatisch` STOND HIER en is weg. Hij kwam uit `prop.automatisch`,
+         stond daar vast op false, en `scripts/seo/conversie.mjs` leest
+         intussen de vlag `_automatische_uitgifte` — die op true staat. Twee
+         antwoorden op dezelfde vraag.
+
+         Het hoort hier ook niet: of de uitgifte automatisch is, hangt aan een
+         vlag in data/seo/vlaggen.json, en dat bestand is deels UIT deze
+         classificatie afgeleid. De classificatie zou dan haar eigen afgeleide
+         gaan lezen. Eén plek antwoordt: conversie.mjs. */
+      automatisch_wordt_bepaald_in: 'scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte',
+      reden: `Het rapportagetype ${rapportagetype} vraagt ${RAPPORTAGETYPEN[rapportagetype].entiteit}-gegevens, en de propositie "${prop.propositie}" landt op /${BESTEMMING.route} — de aanvraagreis, die de context meeneemt en het document zelf oplevert.`,
     },
     grond: `propositie "${soort}" uit scripts/seo/lib/conversiepropositie.mjs`,
   };
@@ -795,37 +822,16 @@ function ctaSecundairVoor(p, paginatype) {
   };
 }
 
-function publicatiestatusVoor({ p, conversie, rapportagetype, ctaGewenst }) {
-  if (p.doorverwijzing) {
-    return {
-      status: 'bestaand',
-      grond: `doorverwijsstub naar ${p.doorverwijzing}: zijn functie is een oude URL in leven houden, niet converteren`,
-    };
-  }
-  if (!conversie.heeft_weg) {
-    return {
-      status: 'bestaand-zonder-conversieweg',
-      grond: 'geen <form> op de pagina en geen knop naar /energieadvies, /contact of de agenda',
-    };
-  }
-  if (ctaGewenst && rapportagetype) {
-    const juist = conversie.wegen.some((k) => k.href.startsWith(`/${PROPOSITIES[PROPOSITIE_PER_RAPPORTAGETYPE[rapportagetype]].bestemming}`)
-      && k.href.includes(`p=${PROPOSITIES[PROPOSITIE_PER_RAPPORTAGETYPE[rapportagetype]].propositie}`));
-    if (!juist) {
-      return {
-        status: 'bestaand-te-verbeteren',
-        grond: `de huidige conversieknop(pen) (${conversie.wegen.map((k) => k.href).join(', ')}) dragen niet de propositie "${PROPOSITIES[PROPOSITIE_PER_RAPPORTAGETYPE[rapportagetype]].propositie}" die bij ${rapportagetype} hoort`,
-      };
-    }
-  }
-  if (!rapportagetype) {
-    return {
-      status: 'bestaand',
-      grond: `er is een conversieweg (${conversie.wegen.map((k) => k.href).join(', ') || 'een formulier op de pagina zelf'}), en zonder rapportagetype is er geen propositie om hem aan af te meten`,
-    };
-  }
-  return { status: 'bestaand', grond: 'de huidige conversieknop draagt al de propositie die bij dit rapportagetype hoort' };
-}
+/* `publicatiestatusVoor()` STOND HIER, en hij is weg in plaats van aangepast.
+
+   Hij leidde de publicatiestatus af uit de ACTUELE knoppen. Dat was de
+   cirkel: na de integratie beschreef hij zijn eigen uitvoer. De regel woont
+   nu in scripts/seo/lib/ctastatus.mjs als `publicatiestatusVan()` en leest de
+   OORSPRONKELIJKE stand uit data/seo/cta-nulmeting.json.
+
+   Hem hier laten staan 'voor het geval dat' zou twee implementaties van
+   dezelfde regel opleveren, en dat is in deze ronde al drie keer de oorzaak
+   van een stille afwijking geweest. */
 
 /* ---------------------------------------------------------------- INTENTIE
    De primaire intentie komt, waar die vastligt, uit het veld `bezit` van
@@ -936,6 +942,36 @@ function vingerafdruk(p) {
 }
 
 export function classificeerAlles(wortel = WORTEL) {
+  /* ---- DE TWEE BESTANDEN DIE DEZE GENERATOR LEEST MAAR NOOIT SCHRIJFT ----
+
+     cta-nulmeting.json      de historische CTA-stand. Zou deze generator hem
+                             schrijven, dan was de cirkel terug.
+     conversie-integratie.json  de uitslag van de integratiepas, met per
+                             overgeslagen pagina de REDEN. Daarmee kan
+                             `implementatiestatus` het verschil maken tussen
+                             "nog niet gedaan" en "met opzet niet gedaan".
+
+     Beide zijn OPTIONEEL. Ontbreken zij, dan wordt de oorspronkelijke stand
+     ONBEKEND en de uitzondering null — nooit geraden. */
+  const nulmeting = (() => {
+    const pad = join(wortel, 'data', 'seo', 'cta-nulmeting.json');
+    if (!existsSync(pad)) return new Map();
+    try {
+      const n = JSON.parse(readFileSync(pad, 'utf8'));
+      return new Map((n.paginas || []).map((x) => [x.url, x]));
+    } catch { return new Map(); }
+  })();
+  const uitzonderingen = (() => {
+    const pad = join(wortel, 'data', 'seo', 'conversie-integratie.json');
+    if (!existsSync(pad)) return new Map();
+    try {
+      const m = JSON.parse(readFileSync(pad, 'utf8'));
+      return new Map((m.paginas || [])
+        .filter((x) => x.uitkomst === 'BEWUSTE_UITZONDERING' || x.uitkomst === 'UITGEZONDERD')
+        .map((x) => [x.url, x.waarom || null]));
+    } catch { return new Map(); }
+  })();
+
   const modulesPerType = keurTabellen();
 
   const gemeenten = leesJson('data/geo/gemeenten.json').gemeenten;
@@ -964,8 +1000,45 @@ export function classificeerAlles(wortel = WORTEL) {
     const bedrijfstak = (p.beschrijving || '').match(BEDRIJFSTAK_IN_BESCHRIJVING)?.[1]?.trim() ?? null;
     const doelgroep = doelgroepVoor(p, tekst, geo, bedrijfstak);
     const intentie = intentieVoor({ bestand, p, url, paginatype, geo, bezitPerRoute });
-    const status = publicatiestatusVoor({ p, conversie, rapportagetype, ctaGewenst });
     const def = rapportagetype ? RAPPORTAGETYPEN[rapportagetype] : null;
+
+    /* ---- DE DRIE TIJDEN, en zij komen uit drie verschillende bronnen ----
+       Zie lib/ctastatus.mjs voor waarom dit geen administratie is. */
+    const nul = nulmeting.get(url) || null;
+    const ctaActueel = p.knoppen.map((k) => ({ href: k.href, tekst: k.tekst }));
+
+    const statusActueel = conversiestatusVan({
+      knoppen: ctaActueel,
+      heeftFormulier: p.heeft_formulier,
+      bestemmingen: BESTEMMINGSPATRONEN,
+      externPatroon: CONVERSIE_EXTERN,
+    });
+    const statusOorspronkelijk = conversiestatusVan({
+      knoppen: nul ? nul.cta_oorspronkelijk : null,
+      heeftFormulier: nul ? nul.heeft_formulier_oorspronkelijk === true : false,
+      bestemmingen: BESTEMMINGSPATRONEN,
+      externPatroon: CONVERSIE_EXTERN,
+    });
+    const statusGewenst = ctaGewenst
+      ? {
+        status: CONVERSIESTATUS.MET_RAPPORTAGETYPE,
+        grond: `de propositie "${ctaGewenst.propositie}" hoort met het rapportagetype naar ${ctaGewenst.href.split('?')[0]} te leiden`,
+      }
+      : {
+        status: CONVERSIESTATUS.NIET_GEWENST,
+        grond: ctaGrond,
+      };
+    const implementatie = implementatiestatusVan({
+      actueel: statusActueel,
+      gewenst: ctaGewenst,
+      uitzondering: uitzonderingen.get(url) || null,
+    });
+    const status = publicatiestatusVan({
+      oorspronkelijk: statusOorspronkelijk,
+      gewenst: ctaGewenst,
+      doorverwijzing: p.doorverwijzing,
+    });
+    const productie = productiestatusVan();
 
     /* De canonical hoort het pad te zijn dat de site serveert. Bij een
        doorverwijsstub hoort hij juist naar de OPVOLGER te wijzen, dus daar is
@@ -995,12 +1068,36 @@ export function classificeerAlles(wortel = WORTEL) {
       vastgoedcontext,
       vastgoedcontext_label: vastgoedcontext ? VASTGOEDTYPEN[vastgoedcontext].label : null,
       vastgoedcontext_entiteit: vastgoedcontext ? VASTGOEDTYPEN[vastgoedcontext].entiteit : null,
-      cta_huidig: p.knoppen.map((k) => ({ href: k.href, tekst: k.tekst })),
-      cta_huidig_formulier: p.heeft_formulier,
-      conversieweg: conversie.heeft_weg,
+      /* ---------------- de drie CTA-standen ----------------
+         `cta_huidig` heette dit veld, en die naam was het probleem: hij
+         suggereerde één waarheid waar er drie tijden zijn. Zie
+         scripts/seo/lib/ctastatus.mjs. */
+      cta_oorspronkelijk: nul ? nul.cta_oorspronkelijk : null,
+      cta_oorspronkelijk_herkomst: nul ? nul.herkomst : 'ONBEKEND',
+      cta_oorspronkelijk_volledig: nul ? nul.volledig : false,
+      cta_actueel: ctaActueel,
+      cta_actueel_formulier: p.heeft_formulier,
       cta_gewenst: ctaGewenst,
       cta_gewenst_grond: ctaGrond,
       cta_secundair: ctaSecundairVoor(p, paginatype),
+
+      /* ---------------- de zes statussen ---------------- */
+      conversiestatus_oorspronkelijk: statusOorspronkelijk.status,
+      conversiestatus_oorspronkelijk_grond: statusOorspronkelijk.grond,
+      conversiestatus_actueel: statusActueel.status,
+      conversiestatus_actueel_grond: statusActueel.grond,
+      conversiestatus_gewenst: statusGewenst.status,
+      conversiestatus_gewenst_grond: statusGewenst.grond,
+      implementatiestatus: implementatie.status,
+      implementatiestatus_grond: implementatie.grond,
+      productiestatus: productie.status,
+      productiestatus_grond: productie.grond,
+
+      /* `conversieweg` blijft bestaan en betekent nog precies hetzelfde: is er
+         ACTUEEL een weg. Vier modules in scripts/seo/pseo/ en twee poorten
+         lezen dit veld; hem omdopen zou die stil breken zonder dat er iets
+         aan de betekenis verandert. */
+      conversieweg: conversie.heeft_weg,
       rapportagetype,
       rapportagetype_entiteit: def?.entiteit ?? null,
       modules: rapportagetype ? modulesPerType.get(rapportagetype) : [],
@@ -1103,7 +1200,7 @@ function bouwBestand(paginas) {
       vastgoedtypen: Object.fromEntries(Object.entries(VASTGOEDTYPEN).map(([k, v]) => [k, v.label])),
       modulesleutels: MODULES.map((m) => m.sleutel),
       rapportagetypen: rapportagetypenLegenda,
-      proposities: Object.fromEntries(Object.entries(PROPOSITIES).map(([k, v]) => [k, { label: v.label, bestemming: v.bestemming, automatisch: v.automatisch }])),
+      proposities: Object.fromEntries(Object.entries(PROPOSITIES).map(([k, v]) => [k, { label: v.label, bestemming: BESTEMMING.route, lead_type: v.lead_type }])),
       publicatiestatussen: {
         bestaand: 'de pagina staat er en doet wat hij hoort te doen',
         'bestaand-te-verbeteren': 'de pagina heeft een conversieweg, maar die draagt niet de propositie die bij zijn rapportagetype hoort',

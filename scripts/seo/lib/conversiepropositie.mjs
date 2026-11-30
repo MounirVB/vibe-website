@@ -30,6 +30,33 @@
    als automatisch rapport worden gepresenteerd.
    ========================================================================== */
 
+/* ============================================================================
+   DE BESTEMMING — één plek, en dat was zij niet
+   ----------------------------------------------------------------------------
+   GEMETEN AFWIJKING OP 30 NOVEMBER 2026. Dit bestand zette per propositie
+   `bestemming: 'energieadvies'` met anker `#aanvraag`. `scripts/seo/conversie.mjs`
+   had intussen zijn eigen `BESTEMMING = { route: 'aanvraag/', anker: '' }`, en
+   gaf 395 knoppen uit naar `/aanvraag`. De classificatie las DIT bestand en
+   schreef dus voor alle 423 routes een `cta_gewenst` naar `/energieadvies` —
+   een gewenste CTA die afweek van de geïmplementeerde, zonder dat iets rood
+   werd.
+
+   De kop van dit bestand voorspelde die stap trouwens zelf: "Wanneer de Report
+   Engine landt, verandert hier het veld bestemming en lead_type per soort, en
+   alle pagina's volgen in één ketenrun."
+
+   WAAROM DE BESTEMMING IS VERZET en niet alleen hier opgeschreven:
+   `/energieadvies` draagt een BROCHUREformulier — geen adresmatching, geen
+   rapportage. De aanvraagreis op `/aanvraag/` is de enige route die een
+   document oplevert; gemeten met een volledige browserreis tot rapport en
+   lead.
+
+   Het anker is leeg: `/aanvraag/` IS het formulier en heeft geen artikel
+   erboven. Op `/energieadvies` was `#aanvraag` nodig omdat het formulier daar
+   22 schermen lager stond (18.886 van 22.270 px, gemeten in Chromium).
+   ========================================================================== */
+export const BESTEMMING = { route: 'aanvraag', anker: '' };
+
 /** De termijn die wij in fase 0 kunnen nakomen zonder Report Engine. */
 export const TERMIJN_HANDMATIG = 'binnen twee werkdagen';
 
@@ -47,40 +74,32 @@ export const TERMIJN_HANDMATIG = 'binnen twee werkdagen';
 export const PROPOSITIES = {
   gebied: {
     label: 'Vraag een energieadvies voor dit gebied aan',
-    bestemming: 'energieadvies',
     lead_type: 'contact',
     propositie: 'gebiedsadvies',
-    automatisch: false,
     belofte:
       'U krijgt een advies op maat voor deze regio: welke netbeheerder er zit, waar de knelpunten ' +
       'liggen en welke ingrepen hier aantoonbaar werken.',
   },
   pand: {
     label: 'Vraag een energieadvies voor uw pand aan',
-    bestemming: 'energieadvies',
     lead_type: 'contact',
     propositie: 'pandadvies',
-    automatisch: false,
     belofte:
       'Wij kijken naar uw pand en uw gemeente, en komen terug met wat er binnen de bestaande ' +
       'aansluiting mogelijk is.',
   },
   netcongestie: {
     label: 'Vraag een netcongestie-analyse aan',
-    bestemming: 'energieadvies',
     lead_type: 'netcongestie',
     propositie: 'netcongestie',
-    automatisch: false,
     belofte:
       'Wij zoeken op welke netbeheerder u heeft, wat daar de status is voor afname en teruglevering, ' +
       'en welke contractvormen er bestaan voor uw situatie.',
   },
   oplossing: {
     label: 'Vraag een energieadvies aan',
-    bestemming: 'energieadvies',
     lead_type: 'contact',
     propositie: 'oplossingadvies',
-    automatisch: false,
     belofte:
       'Wij kijken of deze oplossing bij uw situatie past, en wat ervoor nodig is.',
   },
@@ -119,7 +138,7 @@ export function conversieVoor(soort, { kop, route, secundair }) {
        mobiel — gemeten in Chromium: 18.886 van 22.270 px. Een knop die een
        aanvraag belooft en een artikel levert, is nog steeds een misleidende
        CTA, ook als het label nu klopt. */
-    primair: { route: p.bestemming, label: p.label, query: { van: route, p: p.propositie }, anker: '#aanvraag' },
+    primair: { route: BESTEMMING.route, label: p.label, query: { van: route, p: p.propositie }, anker: BESTEMMING.anker },
     secundair,
   };
 }

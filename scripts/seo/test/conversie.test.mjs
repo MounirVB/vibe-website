@@ -40,7 +40,7 @@ import {
 import { MODULES } from '../../rapport/modules.mjs';
 import { AANVRAAGVELDEN, VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
 import * as ib from '../../rapport/integratiebeheer.mjs';
-import { PROPOSITIES } from '../lib/conversiepropositie.mjs';
+import { PROPOSITIES, BESTEMMING as LIB_BESTEMMING } from '../lib/conversiepropositie.mjs';
 import { INTENTIES, intentieVan } from '../../rapport/intentie.mjs';
 
 const bestand = classificatie();
@@ -507,10 +507,32 @@ test('de bestemming is de reis die werkelijk een rapportage oplevert', () => {
      aangesloten pagina's wezen daarheen, en de eerste browserreis vanaf een
      bestaande pagina strandde dus precies op de stap die §62 vraagt.
 
-     De bestemming is nu /aanvraag/ — de reis die in deze sessie is gemeten:
-     adres, kandidaatkeuze, kwalificatie, rapportage, ondertekende PDF, lead. */
-  assert.equal(BESTEMMING.route, 'aanvraag/');
+     De bestemming is nu /aanvraag — de reis die in deze sessie is gemeten:
+     adres, kandidaatkeuze, kwalificatie, rapportage, ondertekende PDF, lead.
+
+     DE SLUITENDE STREEP IS WEG, en dat is geen wijziging van de bestemming.
+     Hier stond `aanvraag/`. `href()` in lib/paden.mjs strooft leidende en
+     sluitende strepen (`/^\/+|\/+$/g`), dus de uitgegeven URL was altijd al
+     `/aanvraag?…`. De streep stond er dus voor niemand en week af van de
+     schrijfwijze van elke andere route in dit bestand.
+
+     BELANGRIJKER: de waarde woont niet meer in conversie.mjs maar in
+     lib/conversiepropositie.mjs, samen met de proposities die haar gebruiken.
+     Gemeten probleem met twee plekken: conversie.mjs had `aanvraag/` en de lib
+     had per propositie `energieadvies`, en de CLASSIFICATIE las de lib — 423
+     records met een gewenste CTA naar een brochureformulier, terwijl de
+     geïmplementeerde knoppen naar de aanvraagreis wezen. */
+  assert.equal(BESTEMMING.route, 'aanvraag');
   assert.equal(BESTEMMING.anker, '');
+
+  /* En de twee lezers zijn het eens. Zonder deze assertie kan de lib opnieuw
+     uiteenlopen met de component zonder dat iets omvalt. */
+  assert.equal(LIB_BESTEMMING.route, BESTEMMING.route,
+    'conversie.mjs en lib/conversiepropositie.mjs noemen een andere bestemming');
+  for (const c of ALLE) {
+    assert.ok(c.ctaUrl.startsWith(`/${BESTEMMING.route}?`) || c.ctaUrl === `/${BESTEMMING.route}`,
+      `${c.url}: de ctaUrl (${c.ctaUrl.split('?')[0]}) landt niet op /${BESTEMMING.route}`);
+  }
   const reis = readFileSync(join(WORTEL, 'aanvraag', 'index.html'), 'utf8');
   assert.ok(/id="adres"/.test(reis), 'de aanvraagreis heeft geen adresveld');
   assert.ok(/data-stap="kandidaten"/.test(reis), 'de aanvraagreis kent geen kandidaatstap');

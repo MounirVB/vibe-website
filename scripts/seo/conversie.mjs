@@ -24,17 +24,32 @@
 
    WAT DEZE MODULE NOOIT DOET
      - een rapportagetype noemen waarvan de vlag uit staat;
-     - een document op het moment zelf beloven: `_automatische_uitgifte.mag` is
-       false en blijft dat tot iemand een geslaagde uitgifte heeft gemeten;
      - een bedrag, een rendement of een terugverdientijd noemen: er staat geen
        financiele module in MODULES, en PRIJSSTATUS verbiedt een getal zonder
        goedgekeurde prijs;
-     - een congestiestatus noemen zolang de capaciteitskaart op
-       WACHT_OP_LICENTIE staat;
+     - een congestiestatus op een OPENBARE pagina noemen: PER_GEBRUIKSVORM
+       .SEO_PAGINA staat op GEWEIGERD in scripts/rapport/capaciteit/bron.mjs.
+       Het klantrapport mag die status wél dragen, en draagt hem ook;
      - een parameter meesturen die geen AANVRAAGVELD is en niet in de
        attributielijst hieronder staat.
 
-   De toetsen in `scripts/seo/test/conversie.test.mjs` dwingen elk van die vijf
+   TWEE REGELS DIE HIER STONDEN EN NIET MEER GELDEN, met de meting erbij:
+
+     "een document op het moment zelf beloven: `_automatische_uitgifte.mag` is
+      false en blijft dat tot iemand een geslaagde uitgifte heeft gemeten"
+        Die meting is gedaan op 30 november 2026 en de vlag staat op true. POST
+        /api/public/site/rapport gaf status GEREED met elf modules en een
+        ondertekende link met 178.939 bytes PDF; dezelfde link zonder
+        handtekening gaf 404. De belofte MAG dus, en `automatisch()` leest die
+        vlag in plaats van een vaste waarde.
+
+     "een congestiestatus noemen zolang de capaciteitskaart op
+      WACHT_OP_LICENTIE staat"
+        Die status bestaat niet meer; de directie heeft de kaart vrijgegeven.
+        Wat blijft is de gebruiksvormgrens hierboven — openbaar niet, in het
+        klantrapport wel. Dat is een ANDERE grond met een andere grens.
+
+   De toetsen in `scripts/seo/test/conversie.test.mjs` dwingen elk van die vier
    af over alle 448 pagina's, en niet op een voorbeeld.
    ========================================================================== */
 import { readFileSync, existsSync } from 'node:fs';
@@ -43,7 +58,7 @@ import { fileURLToPath } from 'node:url';
 
 import { href } from './lib/paden.mjs';
 import { ic, esc } from './lib/sjabloon.mjs';
-import { PROPOSITIES, TERMIJN_HANDMATIG } from './lib/conversiepropositie.mjs';
+import { PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING } from './lib/conversiepropositie.mjs';
 import { AANVRAAGVELDEN, VERBODEN_AANVRAAGVELDEN, VASTGOEDTYPEN } from '../rapport/contracten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -162,7 +177,16 @@ export function toegestaneParameters() {
    adresmatching en zonder rapportage. De 393 zojuist aangesloten pagina's
    wezen daar naartoe, en daarmee brak de keten uit §62 bij de eerste stap —
    terwijl elke knop wél netjes zijn context meedroeg. */
-export const BESTEMMING = { route: 'aanvraag/', anker: '' };
+/* DE WAARDE STAAT NIET MEER HIER. Zij woont in lib/conversiepropositie.mjs,
+   samen met de proposities die haar gebruiken, en wordt hier alleen
+   doorgegeven zodat bestaande invoeren blijven werken.
+
+   WAAROM: dit bestand had `aanvraag/` en de lib had `energieadvies`. Twee
+   plekken, twee waarden, en de classificatie las de verkeerde — 423 records
+   met een gewenste CTA naar een brochureformulier. De route stond hier ook
+   mét sluitende streep, wat niets uitmaakte omdat `href()` die strooft, maar
+   het verschil was niet te zien zonder beide bestanden te lezen. */
+export { BESTEMMING };
 
 /* Of de bezoeker het document op het moment zelf krijgt. Leest de vlag en
    staat niet los vast: wie de vlag terugzet, zet ook de teksten terug.

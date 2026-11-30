@@ -19,7 +19,7 @@
    ========================================================================== */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -238,25 +238,89 @@ test('indexeerbaar volgt de meta robots van de pagina', () => {
 });
 
 test('elke conversieknop die als gewenst wordt voorgesteld, landt op een pagina met een formulier', () => {
-  const metFormulier = new Set(paginas.filter((p) => p.cta_huidig_formulier).map((p) => p.url));
-  assert.ok(metFormulier.size > 0, 'geen enkele pagina heeft een formulier — dan kan geen CTA ergens landen');
+  /* DEZE TOETS LEEST HET BESTAND EN NIET DE CLASSIFICATIE, en dat is een
+     correctie.
+
+     Hij zocht de bestemming op in de classificatie zelf:
+     `paginas.filter((p) => p.cta_huidig_formulier)`. Dat werkte zolang de
+     bestemming /energieadvies was — een gewone sitepagina. De bestemming is
+     nu /aanvraag, en `aanvraag/index.html` staat MET OPZET niet in de
+     classificatie: het is een applicatiepagina en geen SEO-pagina, en
+     `zoekPaginas()` slaat hem over. De toets kon de bestemming dus niet meer
+     vinden en viel om op zijn eigen aanname.
+
+     Het bestand lezen is bovendien de sterkere toets: de vraag is of er
+     WERKELIJK een formulier staat, niet of de classificatie dat beweert. */
+  let gecontroleerd = 0;
+  const gezien = new Map();
   for (const p of paginas) {
     if (!p.cta_gewenst) continue;
-    const bestemming = `/${p.cta_gewenst.href.replace(/^\//, '').split(/[?#]/)[0]}`;
-    assert.ok(metFormulier.has(bestemming),
-      `${p.url}: gewenste CTA wijst naar ${bestemming}, maar daar staat geen <form>`);
+    const route = p.cta_gewenst.href.replace(/^\//, '').split(/[?#]/)[0];
+    if (!gezien.has(route)) {
+      const kandidaten = [
+        join(WORTEL, `${route}.html`),
+        join(WORTEL, route, 'index.html'),
+      ];
+      const pad = kandidaten.find((k) => existsSync(k));
+      gezien.set(route, pad ? /<form\b/i.test(readFileSync(pad, 'utf8')) : null);
+    }
+    assert.notEqual(gezien.get(route), null,
+      `${p.url}: gewenste CTA wijst naar /${route}, en daar staat geen bestand`);
+    assert.equal(gezien.get(route), true,
+      `${p.url}: gewenste CTA wijst naar /${route}, maar daar staat geen <form>`);
     assert.ok(p.cta_gewenst.reden, `${p.url}: gewenste CTA zonder reden`);
+    gecontroleerd += 1;
   }
+  assert.ok(gecontroleerd > 400, `er zijn maar ${gecontroleerd} gewenste CTA's gecontroleerd`);
 });
 
 test('een pagina zonder conversieweg heeft die status, en omgekeerd', () => {
+  /* DEZE TOETS MEET NU `conversiestatus_actueel` EN NIET `publicatiestatus`,
+     en dat is een correctie en geen versoepeling.
+
+     `publicatiestatus` leidde zijn waarde af uit de knoppen die op DAT MOMENT
+     op schijf stonden. Daarmee verdween na de conversie-integratie de vraag
+     die het veld stelt — "moet hier voor publicatie nog iets gebeuren?" —
+     want de pagina was al verbeterd. Het veld hangt sinds 30 november 2026
+     aan de NULMETING in data/seo/cta-nulmeting.json.
+
+     De eigenschap die deze toets wil bewaken, is er nog en hoort bij de
+     ACTUELE stand: heeft de bezoeker vandaag een weg, ja of nee. Dat is
+     precies `conversiestatus_actueel`. */
   for (const p of paginas) {
     if (p.doorverwijzing_naar) continue; /* een stub hoort niet te converteren */
     if (!p.conversieweg) {
-      assert.equal(p.publicatiestatus, 'bestaand-zonder-conversieweg', `${p.url}: geen conversieweg maar status "${p.publicatiestatus}"`);
+      assert.equal(p.conversiestatus_actueel, 'GEEN_WEG',
+        `${p.url}: conversieweg=false maar conversiestatus_actueel is "${p.conversiestatus_actueel}"`);
     } else {
-      assert.notEqual(p.publicatiestatus, 'bestaand-zonder-conversieweg', `${p.url}: wel een conversieweg maar status zegt van niet`);
+      assert.notEqual(p.conversiestatus_actueel, 'GEEN_WEG',
+        `${p.url}: wel een conversieweg maar conversiestatus_actueel zegt GEEN_WEG`);
     }
+  }
+});
+
+test('publicatiestatus hangt aan de NULMETING en niet aan de actuele knoppen', () => {
+  /* De tegenproef op de correctie hierboven. Zou `publicatiestatus` ooit weer
+     uit de actuele stand worden afgeleid, dan zou elke aangesloten pagina
+     'bestaand' worden en dit veld zinloos. Gemeten over de nulmeting 1fcc9b1:
+     422 pagina's hadden verbetering nodig en 25 niet.
+
+     De assertie is niet het GETAL maar de VERHOUDING: na de integratie staat
+     395 pagina's op implementatiestatus AANGESLOTEN, en als publicatiestatus
+     daaraan hing, zou 'bestaand-te-verbeteren' bijna leeg zijn. */
+  const teVerbeteren = paginas.filter((p) => p.publicatiestatus === 'bestaand-te-verbeteren').length;
+  const aangesloten = paginas.filter((p) => p.implementatiestatus === 'AANGESLOTEN').length;
+  assert.ok(aangesloten > 300, `er zijn maar ${aangesloten} aangesloten pagina's; dan meet deze toets niets`);
+  assert.ok(teVerbeteren > aangesloten * 0.8,
+    `${teVerbeteren} pagina's staan op 'bestaand-te-verbeteren' terwijl er ${aangesloten} zijn `
+    + 'aangesloten. Dat wijst erop dat publicatiestatus weer uit de ACTUELE knoppen wordt '
+    + 'afgeleid in plaats van uit de nulmeting.');
+
+  /* En elke grond noemt de nulmeting of het ontbreken van een propositie. */
+  for (const p of paginas) {
+    if (p.publicatiestatus !== 'bestaand-te-verbeteren') continue;
+    assert.match(p.publicatiestatus_grond, /bij de nulmeting/,
+      `${p.url}: de grond noemt de nulmeting niet — "${p.publicatiestatus_grond}"`);
   }
 });
 
