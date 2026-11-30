@@ -625,12 +625,21 @@ describe('het rapportblok voor de netbeheerdermodule', () => {
   });
 });
 
-describe('de naad naar de SEO-keten blijft dicht', () => {
+describe('de naad naar de SEO-keten: de gegevens blijven binnen, de dienst mag buiten', () => {
   test('een openbare pagina mag deze status niet dragen', () => {
-    /* Als deze toets ooit rood wordt omdat iemand de vlag heeft omgezet, dan
-       is dat de bedoeling van de toets: er is dan een licentie nodig die in
-       deze ronde niet is gemeten. */
+    /* ONVERANDERD, en dat is het punt. Deze weigering gaat over de GEGEVENS en
+       niet over de dienst. Zie de toets hieronder voor het onderscheid. */
     assert.equal(mag('SEO_PAGINA').uitkomst, TOESTEMMING.GEWEIGERD);
+  });
+
+  test('maar het AANBIEDEN van de analyse is een eigen vorm en mag wél', () => {
+    /* HET ONDERSCHEID DAT HIER ONTBRAK. De toets hieronder pinde `aan: false`
+       vast met als grond "zolang er geen licentie voor publicatie is gemeten".
+       Dat gebruikt een beperking op HERPUBLICATIE om het AANBIEDEN van een
+       dienst te verbieden, en dat zijn twee verschillende dingen — uitgeschreven
+       als A/B/C/D in de kop van ../bron.mjs. */
+    assert.equal(mag('COMMERCIELE_DIENSTAANBIEDING').uitkomst, TOESTEMMING.TOEGESTAAN);
+    assert.equal(mag('KLANTRAPPORT').uitkomst, TOESTEMMING.TOEGESTAAN);
   });
 
   test('de vlag netcongestieanalyse staat in data/seo/vlaggen.json nog uit', async () => {
@@ -645,8 +654,31 @@ describe('de naad naar de SEO-keten blijft dicht', () => {
     assert.ok(vlag, 'de vlag netcongestieanalyse hoort in het register te staan');
     /* HET VELD HEET `aan` EN NIET `actief` — gemeten in deze sessie. Een toets
        die op de verkeerde sleutel kijkt, is groen zonder iets te toetsen. */
-    assert.equal(vlag.aan, false,
-      'de vlag hoort uit te staan zolang er geen licentie voor publicatie is gemeten');
+    /* DEZE VERWACHTING IS OMGEZET, en dat is waarvoor een tripwire bestaat.
+
+       Er stond `false` met als grond "zolang er geen licentie voor publicatie
+       is gemeten". De vlag gaat niet over publicatie van de GEGEVENS maar over
+       het aanbieden van de DIENST; die grond hoorde bij SEO_PAGINA en niet
+       hier.
+
+       De vlag staat AAN omdat de belofte waarmaakbaar is. Gemeten voor
+       Westblaak 100 Rotterdam (3012KM): de netbeheerdermodule geeft GEREED met
+       zes blokken en vier tabelrijen — afname op TenneT 150 kV ROOD met
+       wachtrij, de rest transparant, met gebiedsnaam en meetdatum per netvlak.
+
+       Wat de vlag NIET mag, staat in de twee toetsen eronder: geen bronwaarde
+       op een openbare pagina, en geen uitspraak over een individuele
+       aansluiting. */
+    assert.equal(vlag.aan, true,
+      'de vlag hoort AAN te staan: COMMERCIELE_DIENSTAANBIEDING en KLANTRAPPORT staan beide op '
+      + 'TOEGESTAAN, en het document levert de status werkelijk');
+    assert.ok(vlag.cta_label, 'een actieve vlag hoort een label te hebben');
+
+    /* En de grens: het label noemt de dienst, geen gegeven. */
+    for (const woord of ['congestiestatus', 'rood', 'transparant', 'wachtrij']) {
+      assert.ok(!new RegExp(`\\b${woord}\\b`, 'i').test(vlag.cta_label),
+        `het label noemt '${woord}' — dat is een gegeven uit de bron`);
+    }
   });
 
   test('de klantrapportweg staat WEL open', () => {

@@ -15,6 +15,20 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOST, HOST_APEX, url, href, bestand } from './lib/paden.mjs';
+/* WELKE MAPPEN GEEN PUBLIEKE PAGINA'S BEVATTEN — uit classificeer.mjs en niet
+   nog een keer hier. Zie de toelichting bij alleHtml(). */
+import { UITGESLOTEN_MAPPEN } from './classificeer.mjs';
+import { BESTEMMING } from './lib/conversiepropositie.mjs';
+
+/* De uitgiftevlag, uit het vlaggenregister. Deze poort las eerder
+   `PROPOSITIES[x].automatisch`, een vaste false naast een vlag die true
+   staat. Eén antwoord nu. */
+function automatischeUitgifte() {
+  try {
+    const v = JSON.parse(readFileSync(resolve(wortel, 'data', 'seo', 'vlaggen.json'), 'utf8'));
+    return v?._automatische_uitgifte?.mag === true;
+  } catch { return false; }
+}
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wortel = resolve(hier, '..', '..');
@@ -57,9 +71,26 @@ function poort(naam, verplicht, fn) {
 const een = (re, s) => { const m = s.match(re); return m ? m[1] : null; };
 const alle = (re, s) => [...s.matchAll(re)].map((m) => m[1]);
 
+/**
+ * De HTML van een route, of null.
+ *
+ * TWEE VORMEN, en de tweede ontbrak. `bestand(route)` geeft `<route>.html`,
+ * en zo liggen alle 448 sitepagina's op schijf. De aanvraagreis ligt anders:
+ * `aanvraag/index.html`, want zij heeft eigen CSS en JS in dezelfde map. De
+ * site serveert hem op `/aanvraag`.
+ *
+ * Gemeten toen deze tweede vorm ontbrak: poort 13 gaf `aanvraag.html
+ * ontbreekt terwijl een conversiepropositie ernaar wijst` en viel om op de
+ * bestemming die juist wél werkt. De bestemmingspagina bestaat, draagt een
+ * <form> en noemt het lead-endpoint; alleen het pad was niet voorzien.
+ */
 function htmlVan(route) {
-  const p = resolve(wortel, bestand(route));
-  return existsSync(p) ? readFileSync(p, 'utf8') : null;
+  const kandidaten = [
+    resolve(wortel, bestand(route)),
+    resolve(wortel, String(route).replace(/^\/+|\/+$/g, ''), 'index.html'),
+  ];
+  const p = kandidaten.find((k) => existsSync(k));
+  return p ? readFileSync(p, 'utf8') : null;
 }
 
 function mainVan(s) {
@@ -76,13 +107,37 @@ function tekstVan(html) {
     .trim();
 }
 
-/* Alle HTML-bestanden in de wortel en onder regios/, sectoren/, kennis/,
-   toepassingen/, subsidies/. */
+/* ============================================================================
+   ALLE HTML-BESTANDEN DIE EEN PUBLIEKE PAGINA ZIJN
+   ----------------------------------------------------------------------------
+   DE UITSLUITINGSLIJST STOND HIER MET DE HAND, en zij liep achter. Gemeten op
+   30 november 2026 gaf `node scripts/seo/audit.mjs` exit 1 op drie VERPLICHTE
+   poorten — routeregister, canonicals en interne links — en wel op deze
+   bestanden:
+
+     aanvraag/index.html  en  beheer/index.html     applicatiepagina's
+     scripts/authority/test/fixtures/*.html (4x)    testmateriaal
+     uitvoer/authority/bulletin-…html              een gegenereerd artefact
+     uitvoer/rapporten/rapport.html                idem
+
+   Geen van de acht is een pagina die wordt uitgeleverd. Een verplichte poort
+   die om die reden rood staat, beschermt niets meer: een ECHTE nieuwe fout is
+   dan niet van de bestaande acht te onderscheiden. Nagemeten op de nulmeting
+   1fcc9b1: daar stond hij om precies dezelfde drie poorten al rood, dus dit
+   is geen regressie van ronde 3 maar een gat dat is meegegroeid met de repo.
+
+   `classificeer.mjs` kende die mappen allang en noemt in zijn eigen
+   toelichting dezelfde les: "Een .html onder `scripts/` is per definitie geen
+   publieke pagina". Die lijst is nu de enige; `review` en `new-pages` stonden
+   hier nog en bestaan niet meer in deze repository.
+   ========================================================================== */
+const NIET_PUBLIEK = new Set(UITGESLOTEN_MAPPEN);
+
 function alleHtml() {
   const uit = [];
   const loop = (map, prefix) => {
     for (const d of readdirSync(map, { withFileTypes: true })) {
-      if (d.name === '.git' || d.name === 'node_modules' || d.name === 'review' || d.name === 'new-pages' || d.name === 'docs' || d.name === 'api') continue;
+      if (NIET_PUBLIEK.has(d.name)) continue;
       const p = join(map, d.name);
       if (d.isDirectory()) loop(p, `${prefix}${d.name}/`);
       else if (d.name.endsWith('.html')) uit.push(`${prefix}${d.name}`);
@@ -705,7 +760,19 @@ poort('13 Conversiepaden', true, () => {
      /energieadvies wijzen, maar alleen als daar iets gebeurt. Gemeten op
      2026-11-29: /energieadvies had geen enkel <form> en wees zelf met
      hetzelfde misleidende label naar /contact. */
-  const bestemmingen = [...new Set(['contact', ...Object.values(PROPOSITIES).map((p) => p.bestemming)])];
+  /* DE BESTEMMING KOMT UIT ÉÉN BRON. Hier stond
+     `Object.values(PROPOSITIES).map((p) => p.bestemming)`, en dat veld bestaat
+     niet meer: de bestemming stond op twee plekken met twee waarden
+     (conversie.mjs had `aanvraag/`, de proposities `energieadvies`) en woont
+     nu in lib/conversiepropositie.mjs als BESTEMMING. Zonder deze wijziging
+     gaf deze poort "undefined.html ontbreekt".
+
+     `contact` en `energieadvies` blijven in de lijst: zij zijn de HISTORISCHE
+     bestemmingen en staan nog op honderden pagina's. Een pagina die daar nog
+     naartoe wijst, heeft wél een conversieweg — zij is alleen niet aangesloten
+     op de rapportagemotor, en dat meet `implementatiestatus` in de
+     classificatie. Deze poort vraagt het zwakkere: is er een weg. */
+  const bestemmingen = [...new Set(['contact', 'energieadvies', BESTEMMING.route])];
   for (const b of bestemmingen) {
     const h = htmlVan(b);
     if (!h) {
@@ -713,7 +780,38 @@ poort('13 Conversiepaden', true, () => {
       continue;
     }
     if (!/<form/.test(h)) fouten.push(`${b}.html is een conversiebestemming zonder <form> [NIEUW — blokkeert]`);
-    if (!/api\/public\/site\/lead/.test(h)) fouten.push(`${b}.html noemt het lead-endpoint niet [NIEUW — blokkeert]`);
+    /* TWEE ENDPOINTS ZIJN GELDIG, en de eis was eerder maar één.
+       Hier stond uitsluitend `api/public/site/lead`. Dat is de fase-0-route:
+       een formulier dat rechtstreeks een lead post. De aanvraagreis doet het
+       anders en beter — zij post naar `api/public/site/rapport`, en
+       `naarLead()` in api/rapport/leadmapping.js maakt de lead daar
+       server-side uit, met de rapportagegegevens erbij.
+
+       Gemeten in deze sessie met zes volledige browserreizen: elke reis
+       leverde een CRM-registratie op met herkomst, rapportagetype en zes
+       signalen. De lead KOMT er dus; alleen niet langs dit endpoint.
+
+       De eis zelf blijft overeind: een bestemming moet zijn gegevens ergens
+       naartoe sturen. Een pagina met een <form> en geen van beide endpoints
+       is nog steeds een doodlopend formulier.
+
+       Het bestand van de aanvraagreis noemt het endpoint via een variabele
+       (`var API = (window.VIBE_API || '') + '/api/public/site'` en daarna
+       `API + '/rapport'`), dus de JS ernaast wordt meegelezen. */
+    const js = (() => {
+      const kandidaten = [
+        resolve(wortel, String(b).replace(/^\/+|\/+$/g, ''), `${String(b).replace(/^\/+|\/+$/g, '').split('/').pop()}.js`),
+        resolve(wortel, String(b).replace(/^\/+|\/+$/g, ''), 'aanvraag.js'),
+      ];
+      const pad = kandidaten.find((k) => existsSync(k));
+      return pad ? readFileSync(pad, 'utf8') : '';
+    })();
+    const samen = `${h}\n${js}`;
+    const noemtLead = /api\/public\/site\/lead/.test(samen);
+    const noemtRapport = /api\/public\/site(['"]|\/rapport)/.test(samen) && /\/rapport/.test(samen);
+    if (!noemtLead && !noemtRapport) {
+      fouten.push(`${b}.html noemt noch het lead-endpoint noch het rapport-endpoint [NIEUW — blokkeert]`);
+    }
   }
 
   /* Elke conversiebestemming die een lead_type gebruikt, moet een soort
@@ -728,9 +826,17 @@ poort('13 Conversiepaden', true, () => {
     /* Een handmatig opgevolgde aanvraag mag niet als automatisch rapport
        worden gepresenteerd. Zolang `automatisch` false is, moet de belofte een
        termijn noemen in plaats van een rapport. */
-    if (!p.automatisch && /\brapport\b/i.test(p.label)) {
+    /* `p.automatisch` bestond en stond vast op false. Dat veld is weg: of de
+       uitgifte automatisch is, hangt aan `_automatische_uitgifte.mag` in
+       data/seo/vlaggen.json, en die vlag staat sinds 30 november 2026 op true
+       (gemeten: POST gaf status GEREED met elf modules en een ondertekende
+       link met 178.939 bytes PDF). De regel zelf blijft precies hetzelfde —
+       een label mag geen rapport beloven dat niet geleverd wordt — maar hij
+       leest nu de vlag in plaats van een vaste waarde. */
+    if (!automatischeUitgifte() && /\brapport\b/i.test(p.label)) {
       fouten.push(
-        `propositie '${soort}' belooft een rapport in het label terwijl automatisch=false [NIEUW — blokkeert]`
+        `propositie '${soort}' belooft een rapport in het label terwijl `
+        + '_automatische_uitgifte.mag false is [NIEUW — blokkeert]'
       );
     }
   }

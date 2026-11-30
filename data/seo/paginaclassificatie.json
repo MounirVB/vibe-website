@@ -394,7 +394,7 @@
       "nieuws": 1
     },
     "per_product": {
-      "aansluiting": 395,
+      "aansluiting": 397,
       "laden": 381,
       "batterij": 378,
       "zon": 378,
@@ -2268,8 +2268,8 @@
           "tekst": "Waar u het beste begint"
         },
         {
-          "href": "/aanvraag?van=kennis&p=pandadvies&intentie=kennisbank&paginatype=overzicht&product=batterij&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=kennis&p=netcongestie&intentie=kennisbank&paginatype=overzicht&product=batterij&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/projecten",
@@ -2329,7 +2329,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "9f15e1456f56dee0"
+      "vingerafdruk": "3c8a451c610ffe19"
     },
     {
       "url": "/kennis/batterij-dimensioneren",
@@ -2377,7 +2377,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fbatterij-dimensioneren&p=pandadvies&intentie=een%20batterij%20dimensioneren&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+          "href": "/aanvraag?van=kennis%2Fbatterij-dimensioneren&p=oplossingadvies&intentie=een%20batterij%20dimensioneren&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
           "tekst": "Vraag de batterijverkenning aan"
         },
         {
@@ -2437,7 +2437,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "c8899a70b09f2f53"
+      "vingerafdruk": "e6f9d8ffeb50b4e6"
     },
     {
       "url": "/kennis/batterijdegradatie",
@@ -2485,7 +2485,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fbatterijdegradatie&p=pandadvies&intentie=batterijdegradatie%20en%20levensduur&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+          "href": "/aanvraag?van=kennis%2Fbatterijdegradatie&p=oplossingadvies&intentie=batterijdegradatie%20en%20levensduur&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
           "tekst": "Vraag de batterijverkenning aan"
         },
         {
@@ -2545,7 +2545,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "83a7fba663e970ad"
+      "vingerafdruk": "825cae124ff6fbcb"
     },
     {
       "url": "/kennis/batterijveiligheid",
@@ -2593,7 +2593,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fbatterijveiligheid&p=pandadvies&intentie=brandveiligheid%20van%20batterijopslag&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+          "href": "/aanvraag?van=kennis%2Fbatterijveiligheid&p=oplossingadvies&intentie=brandveiligheid%20van%20batterijopslag&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
           "tekst": "Vraag de batterijverkenning aan"
         },
         {
@@ -2653,7 +2653,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "8c30700df66f77e7"
+      "vingerafdruk": "606d8456214c1cfb"
     },
     {
       "url": "/kennis/businesscase-batterij",
@@ -2699,7 +2699,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fbusinesscase-batterij&p=pandadvies&intentie=de%20businesscase%20van%20een%20zakelijke%20batterij&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+          "href": "/aanvraag?van=kennis%2Fbusinesscase-batterij&p=oplossingadvies&intentie=de%20businesscase%20van%20een%20zakelijke%20batterij&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
           "tekst": "Vraag de batterijverkenning aan"
         },
         {
@@ -2759,7 +2759,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, /energieadvies, maar zonder enige context over de pagina",
-      "vingerafdruk": "6211f5e1d32ece8d"
+      "vingerafdruk": "910299994e09b2bf"
     },
     {
       "url": "/kennis/ems-energiemanagementsysteem",
@@ -2912,7 +2912,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fenergiehandel-en-flexibiliteit&p=pandadvies&intentie=energiehandel%20en%20flexmarkten&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+          "href": "/aanvraag?van=kennis%2Fenergiehandel-en-flexibiliteit&p=oplossingadvies&intentie=energiehandel%20en%20flexmarkten&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
           "tekst": "Vraag de EMS-verkenning aan"
         },
         {
@@ -2971,7 +2971,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "bd6914c87b31c4cd"
+      "vingerafdruk": "00d8aaea93ba4a5d"
     },
     {
       "url": "/kennis/energieprestatie-meten",
@@ -3017,7 +3017,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fenergieprestatie-meten&p=pandadvies&intentie=energieprestatie%20en%20monitoring&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+          "href": "/aanvraag?van=kennis%2Fenergieprestatie-meten&p=oplossingadvies&intentie=energieprestatie%20en%20monitoring&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
           "tekst": "Vraag de EMS-verkenning aan"
         },
         {
@@ -3076,7 +3076,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "bdf484966fd36043"
+      "vingerafdruk": "5b051052b7bc4a3f"
     },
     {
       "url": "/kennis/kw-versus-kwh",
@@ -3122,8 +3122,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fkw-versus-kwh&p=pandadvies&intentie=kW%20versus%20kWh&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=kennis%2Fkw-versus-kwh&p=netcongestie&intentie=kW%20versus%20kWh&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/kennis",
@@ -3183,7 +3183,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "c9d7f21e3747918a"
+      "vingerafdruk": "5c842c675b9d717b"
     },
     {
       "url": "/kennis/laadinfrastructuur-dimensioneren",
@@ -3231,7 +3231,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Flaadinfrastructuur-dimensioneren&p=pandadvies&intentie=laadinfrastructuur%20dimensioneren&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=kennis%2Flaadinfrastructuur-dimensioneren&p=oplossingadvies&intentie=laadinfrastructuur%20dimensioneren&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -3291,7 +3291,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "afaec5c26db5099c"
+      "vingerafdruk": "5dff582dbbcfad81"
     },
     {
       "url": "/kennis/load-balancing",
@@ -3339,7 +3339,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fload-balancing&p=pandadvies&intentie=load%20balancing%2C%20statisch%20en%20dynamisch&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=kennis%2Fload-balancing&p=oplossingadvies&intentie=load%20balancing%2C%20statisch%20en%20dynamisch&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -3399,7 +3399,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "ce476a357b1aaad1"
+      "vingerafdruk": "f2c7ef8e04920938"
     },
     {
       "url": "/kennis/netaansluiting-aanvragen",
@@ -3445,8 +3445,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fnetaansluiting-aanvragen&p=pandadvies&intentie=een%20netaansluiting%20aanvragen%20of%20verzwaren&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=kennis%2Fnetaansluiting-aanvragen&p=netcongestie&intentie=een%20netaansluiting%20aanvragen%20of%20verzwaren&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/kennis",
@@ -3506,7 +3506,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "6cc1665892c2f210"
+      "vingerafdruk": "6187713cb02c73e3"
     },
     {
       "url": "/kennis/netcongestie-uitgelegd",
@@ -3554,8 +3554,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fnetcongestie-uitgelegd&p=pandadvies&intentie=wat%20netcongestie%20is&paginatype=kennis&product=zon&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=kennis%2Fnetcongestie-uitgelegd&p=netcongestie&intentie=wat%20netcongestie%20is&paginatype=kennis&product=zon&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/project-ratio-16",
@@ -3615,7 +3615,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "0b644deb9fe547f5"
+      "vingerafdruk": "3ca8f0e29e1dd685"
     },
     {
       "url": "/kennis/normen-en-keuringen",
@@ -3713,10 +3713,12 @@
       "doelgroep": null,
       "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
       "product": [
-        "peakshaving"
+        "peakshaving",
+        "aansluiting"
       ],
       "product_herkomst": {
-        "peakshaving": "titel"
+        "peakshaving": "titel",
+        "aansluiting": "knoptekst"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -3743,8 +3745,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fpeak-shaving&p=pandadvies&intentie=peak%20shaving&paginatype=kennis&product=peakshaving&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=kennis%2Fpeak-shaving&p=netcongestie&intentie=peak%20shaving&paginatype=kennis&product=peakshaving&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/kennis",
@@ -3804,7 +3806,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "b74086140e4eb073"
+      "vingerafdruk": "d1813a3ecf5674df"
     },
     {
       "url": "/kennis/subsidiemechanismen",
@@ -3846,7 +3848,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fsubsidiemechanismen&p=pandadvies&intentie=hoe%20subsidiemechanismen%20werken&paginatype=kennis&rapportagetype=subsidieverkenning",
+          "href": "/aanvraag?van=kennis%2Fsubsidiemechanismen&p=oplossingadvies&intentie=hoe%20subsidiemechanismen%20werken&paginatype=kennis&rapportagetype=subsidieverkenning",
           "tekst": "Vraag de subsidieverkenning aan"
         },
         {
@@ -3905,7 +3907,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "19180a8412a557c8"
+      "vingerafdruk": "22cb9b3d7cc7069e"
     },
     {
       "url": "/kennis/terugleverbeperking",
@@ -3951,7 +3953,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fterugleverbeperking&p=pandadvies&intentie=terugleverbeperking%20en%20curtailment&paginatype=kennis&product=zon&rapportagetype=zonpotentieel",
+          "href": "/aanvraag?van=kennis%2Fterugleverbeperking&p=oplossingadvies&intentie=terugleverbeperking%20en%20curtailment&paginatype=kennis&product=zon&rapportagetype=zonpotentieel",
           "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
@@ -4012,7 +4014,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "2f092e0314ad0c89"
+      "vingerafdruk": "c657b38b058e2f00"
     },
     {
       "url": "/kennis/transportvermogen-versus-aansluitwaarde",
@@ -4058,8 +4060,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Ftransportvermogen-versus-aansluitwaarde&p=pandadvies&intentie=transportvermogen%2C%20aansluitwaarde%20en%20gecontracteerd%20vermogen&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=kennis%2Ftransportvermogen-versus-aansluitwaarde&p=netcongestie&intentie=transportvermogen%2C%20aansluitwaarde%20en%20gecontracteerd%20vermogen&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/kennis",
@@ -4119,7 +4121,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "f8c8623827ef5eea"
+      "vingerafdruk": "7d7bbe860480d25a"
     },
     {
       "url": "/laadplein-zonder-verzwaring",
@@ -4263,7 +4265,7 @@
           "tekst": "Hoe het wordt gedimensioneerd"
         },
         {
-          "href": "/aanvraag?van=laadplein&p=pandadvies&intentie=laadplein%20realiseren%20en%20exploiteren&paginatype=oplossing&product=batterij&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=laadplein&p=oplossingadvies&intentie=laadplein%20realiseren%20en%20exploiteren&paginatype=oplossing&product=batterij&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -4323,7 +4325,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "4110e85060a4872a"
+      "vingerafdruk": "88c08a1cb137916b"
     },
     {
       "url": "/microgrids",
@@ -4665,8 +4667,8 @@
           "tekst": "Wat netcongestie precies is"
         },
         {
-          "href": "/aanvraag?van=netcongestie&p=pandadvies&intentie=netcongestie&paginatype=oplossing&product=zon&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=netcongestie&p=netcongestie&intentie=netcongestie&paginatype=oplossing&product=zon&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/projecten",
@@ -4726,7 +4728,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "7548369d89f10464"
+      "vingerafdruk": "2263c9bc99744a37"
     },
     {
       "url": "/nieuws",
@@ -52058,8 +52060,8 @@
           "tekst": "De drie variabelen"
         },
         {
-          "href": "/aanvraag?van=sectoren&p=pandadvies&intentie=sectoroverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=sectoren&p=netcongestie&intentie=sectoroverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/projecten",
@@ -52119,7 +52121,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "00e25ac6ac86c540"
+      "vingerafdruk": "856ebea72a1d740f"
     },
     {
       "url": "/sectoren/automotive",
@@ -52179,7 +52181,7 @@
           "tekst": "Waarom het aantal punten niet de vraag is"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fautomotive&p=pandadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -52239,7 +52241,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "cba36019628c00ad"
+      "vingerafdruk": "62a72cd04fd12eee"
     },
     {
       "url": "/sectoren/bedrijventerreinen",
@@ -52416,8 +52418,8 @@
           "tekst": "Wat mobiele opslag niet dekt"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fbouw&p=pandadvies&intentie=bouwplaatsen%20en%20tijdelijke%20stroom&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=sectoren%2Fbouw&p=netcongestie&intentie=bouwplaatsen%20en%20tijdelijke%20stroom&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/netcongestie",
@@ -52477,7 +52479,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "2645f0102bd561e4"
+      "vingerafdruk": "4e73370ec2528946"
     },
     {
       "url": "/sectoren/gebiedsontwikkeling",
@@ -52654,8 +52656,8 @@
           "tekst": "Het keukenprofiel"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fhoreca&p=pandadvies&type=bedrijfspand&intentie=hotels%2C%20restaurants%2C%20horeca&paginatype=sector&product=laden&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=sectoren%2Fhoreca&p=netcongestie&type=bedrijfspand&intentie=hotels%2C%20restaurants%2C%20horeca&paginatype=sector&product=laden&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/projecten",
@@ -52715,7 +52717,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "0d248d276d397602"
+      "vingerafdruk": "aa2b32b43db9b776"
     },
     {
       "url": "/sectoren/opslag-en-distributie",
@@ -52907,7 +52909,7 @@
           "tekst": "Waarom bezettingsduur alles bepaalt"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fparkeren&p=pandadvies&intentie=parkeergarages%20en%20parkeerterreinen&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=sectoren%2Fparkeren&p=oplossingadvies&intentie=parkeergarages%20en%20parkeerterreinen&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -52967,7 +52969,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "17fdf86f7cb031d7"
+      "vingerafdruk": "60335bc6b5c41f9d"
     },
     {
       "url": "/sectoren/productie-en-industrie",
@@ -53031,8 +53033,8 @@
           "tekst": "Aanloopstroom versus nominaal vermogen"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fproductie-en-industrie&p=pandadvies&type=industrie&intentie=maakindustrie%2C%20procesinstallaties&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=sectoren%2Fproductie-en-industrie&p=netcongestie&type=industrie&intentie=maakindustrie%2C%20procesinstallaties&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/kennis/peak-shaving",
@@ -53092,7 +53094,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "773801f24b8c8fb8"
+      "vingerafdruk": "911e263823164fd6"
     },
     {
       "url": "/sectoren/retail",
@@ -53280,7 +53282,7 @@
           "tekst": "Het nachtvenster uitgerekend"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Ftransport-en-wagenparken&p=pandadvies&type=logistiek&intentie=transport%2C%20wagenparken%2C%20elektrificatie%20bedrijfswagens&paginatype=sector&product=batterij&rapportagetype=elektrificatieanalyse",
+          "href": "/aanvraag?van=sectoren%2Ftransport-en-wagenparken&p=oplossingadvies&type=logistiek&intentie=transport%2C%20wagenparken%2C%20elektrificatie%20bedrijfswagens&paginatype=sector&product=batterij&rapportagetype=elektrificatieanalyse",
           "tekst": "Vraag de elektrificatieanalyse aan"
         },
         {
@@ -53339,7 +53341,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "26b8d1abc217b7ae"
+      "vingerafdruk": "044b20774414596d"
     },
     {
       "url": "/sectoren/zorgvastgoed",
@@ -53523,7 +53525,7 @@
           "tekst": "Direct naar de regelingen"
         },
         {
-          "href": "/aanvraag?van=subsidies&p=pandadvies&intentie=subsidies%20en%20regelingen&paginatype=overzicht&product=batterij&rapportagetype=subsidieverkenning",
+          "href": "/aanvraag?van=subsidies&p=oplossingadvies&intentie=subsidies%20en%20regelingen&paginatype=overzicht&product=batterij&rapportagetype=subsidieverkenning",
           "tekst": "Vraag de subsidieverkenning aan"
         },
         {
@@ -53582,7 +53584,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "e3f1f356fd8f32f7"
+      "vingerafdruk": "ca43c8cf9f45b2c1"
     },
     {
       "url": "/systeem-ems",
@@ -53748,7 +53750,7 @@
           "tekst": "Bespreek de mogelijkheden"
         },
         {
-          "href": "/aanvraag?van=systeem-energieopslag&p=pandadvies&intentie=zakelijke%20batterij&paginatype=oplossing&product=zon&rapportagetype=batterijverkenning",
+          "href": "/aanvraag?van=systeem-energieopslag&p=oplossingadvies&intentie=zakelijke%20batterij&paginatype=oplossing&product=zon&rapportagetype=batterijverkenning",
           "tekst": "Vraag de batterijverkenning aan"
         },
         {
@@ -53808,7 +53810,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar contact, contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "8efbb69415cd504e"
+      "vingerafdruk": "c63931a2623e7831"
     },
     {
       "url": "/systeem-laadpalen",
@@ -54022,7 +54024,7 @@
           "tekst": "Over VIBE.CONTROL"
         },
         {
-          "href": "/aanvraag?van=systeem-zonnepanelen&p=pandadvies&intentie=zonnepanelen%20voor%20bedrijven&paginatype=oplossing&product=zon&rapportagetype=zonpotentieel",
+          "href": "/aanvraag?van=systeem-zonnepanelen&p=oplossingadvies&intentie=zonnepanelen%20voor%20bedrijven&paginatype=oplossing&product=zon&rapportagetype=zonpotentieel",
           "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
@@ -54083,7 +54085,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "042cdd5f651f36ed"
+      "vingerafdruk": "36774e5fc26c6f60"
     },
     {
       "url": "/toepassingen",
@@ -54099,10 +54101,12 @@
       "doelgroep": null,
       "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
       "product": [
-        "peakshaving"
+        "peakshaving",
+        "aansluiting"
       ],
       "product_herkomst": {
-        "peakshaving": "h1"
+        "peakshaving": "h1",
+        "aansluiting": "knoptekst"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -54141,8 +54145,8 @@
           "tekst": "De drie soorten knelpunt"
         },
         {
-          "href": "/aanvraag?van=toepassingen&p=pandadvies&intentie=toepassingenoverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=toepassingen&p=netcongestie&intentie=toepassingenoverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/projecten",
@@ -54202,7 +54206,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "9f22998b0cddd8b8"
+      "vingerafdruk": "f29cf85cad332be3"
     },
     {
       "url": "/toepassingen/batterij-slim-inzetten",
@@ -54262,7 +54266,7 @@
           "tekst": "De vier taken op een rij"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fbatterij-slim-inzetten&p=pandadvies&intentie=slimme%20inzet%20van%20batterijopslag&paginatype=toepassing&product=batterij&rapportagetype=batterijverkenning",
+          "href": "/aanvraag?van=toepassingen%2Fbatterij-slim-inzetten&p=oplossingadvies&intentie=slimme%20inzet%20van%20batterijopslag&paginatype=toepassing&product=batterij&rapportagetype=batterijverkenning",
           "tekst": "Vraag de batterijverkenning aan"
         },
         {
@@ -54322,7 +54326,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "e33a131f96940d42"
+      "vingerafdruk": "10ff8e1171e036a8"
     },
     {
       "url": "/toepassingen/bestaande-aansluiting-optimaliseren",
@@ -54380,8 +54384,8 @@
           "tekst": "De drie grenzen op een rij"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fbestaande-aansluiting-optimaliseren&p=pandadvies&intentie=optimalisatie%20van%20een%20bestaande%20aansluiting&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=toepassingen%2Fbestaande-aansluiting-optimaliseren&p=netcongestie&intentie=optimalisatie%20van%20een%20bestaande%20aansluiting&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/energieadvies",
@@ -54441,7 +54445,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, /energieadvies, maar zonder enige context over de pagina",
-      "vingerafdruk": "896345d52049f65d"
+      "vingerafdruk": "dcb93edaa1a6d2df"
     },
     {
       "url": "/toepassingen/elektrificatie-bedrijfswagens",
@@ -54501,7 +54505,7 @@
           "tekst": "Direct naar de rekengang"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Felektrificatie-bedrijfswagens&p=pandadvies&intentie=elektrificatie%20van%20bedrijfswagens&paginatype=toepassing&product=laden&rapportagetype=elektrificatieanalyse",
+          "href": "/aanvraag?van=toepassingen%2Felektrificatie-bedrijfswagens&p=oplossingadvies&intentie=elektrificatie%20van%20bedrijfswagens&paginatype=toepassing&product=laden&rapportagetype=elektrificatieanalyse",
           "tekst": "Vraag de elektrificatieanalyse aan"
         },
         {
@@ -54560,7 +54564,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "f88ce0180dd5e018"
+      "vingerafdruk": "c90002c0fc6faac1"
     },
     {
       "url": "/toepassingen/geen-extra-transportvermogen",
@@ -54618,8 +54622,8 @@
           "tekst": "Wat een wachtrij precies is"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fgeen-extra-transportvermogen&p=pandadvies&intentie=geen%20extra%20transportvermogen%20beschikbaar&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=toepassingen%2Fgeen-extra-transportvermogen&p=netcongestie&intentie=geen%20extra%20transportvermogen%20beschikbaar&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/netcongestie",
@@ -54679,7 +54683,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "48d195dbca105f3b"
+      "vingerafdruk": "c7fd090deb0cd558"
     },
     {
       "url": "/toepassingen/laden-met-beperkte-aansluiting",
@@ -54739,7 +54743,7 @@
           "tekst": "Waarom de som niet klopt"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fladen-met-beperkte-aansluiting&p=pandadvies&intentie=elektrisch%20laden%20met%20een%20beperkte%20aansluiting&paginatype=toepassing&product=laden&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=toepassingen%2Fladen-met-beperkte-aansluiting&p=oplossingadvies&intentie=elektrisch%20laden%20met%20een%20beperkte%20aansluiting&paginatype=toepassing&product=laden&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -54799,7 +54803,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "788ff3c6a1e1a822"
+      "vingerafdruk": "12d3590ba3a52091"
     },
     {
       "url": "/toepassingen/meerdere-locaties",
@@ -54976,8 +54980,8 @@
           "tekst": "Hoe de gezamenlijke piek wordt bepaald"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fnetcongestie-bij-uitbreiding&p=pandadvies&intentie=netcongestie%20bij%20bedrijfsuitbreiding&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=toepassingen%2Fnetcongestie-bij-uitbreiding&p=netcongestie&intentie=netcongestie%20bij%20bedrijfsuitbreiding&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/netcongestie",
@@ -55037,7 +55041,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "8c5aedbe33901034"
+      "vingerafdruk": "8bf8f4b9d20eba32"
     },
     {
       "url": "/toepassingen/pieken-in-verbruik",
@@ -55097,8 +55101,8 @@
           "tekst": "Uw eigen piek vinden"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fpieken-in-verbruik&p=pandadvies&intentie=pieken%20in%20elektriciteitsverbruik&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
-          "tekst": "Vraag een energieadvies voor uw pand aan"
+          "href": "/aanvraag?van=toepassingen%2Fpieken-in-verbruik&p=netcongestie&intentie=pieken%20in%20elektriciteitsverbruik&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "/kennis/peak-shaving",
@@ -55158,7 +55162,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "55fe9acf5d28249d"
+      "vingerafdruk": "8fe26a42f54624e6"
     },
     {
       "url": "/toepassingen/processen-sturen-met-ems",
@@ -55218,7 +55222,7 @@
           "tekst": "Begrenzen, verschuiven of uitschakelen"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fprocessen-sturen-met-ems&p=pandadvies&intentie=bedrijfsprocessen%20sturen%20met%20een%20EMS&paginatype=toepassing&product=ems&rapportagetype=ems-verkenning",
+          "href": "/aanvraag?van=toepassingen%2Fprocessen-sturen-met-ems&p=oplossingadvies&intentie=bedrijfsprocessen%20sturen%20met%20een%20EMS&paginatype=toepassing&product=ems&rapportagetype=ems-verkenning",
           "tekst": "Vraag de EMS-verkenning aan"
         },
         {
@@ -55277,7 +55281,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "69ef6a298ab033e7"
+      "vingerafdruk": "3d935c98aaa0200c"
     },
     {
       "url": "/toepassingen/terugleverbeperking",
@@ -55339,7 +55343,7 @@
           "tekst": "Hoeveel u werkelijk verliest"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fterugleverbeperking&p=pandadvies&intentie=terugleverbeperking%20bij%20zonnepanelen&paginatype=toepassing&product=zon&rapportagetype=zonpotentieel",
+          "href": "/aanvraag?van=toepassingen%2Fterugleverbeperking&p=oplossingadvies&intentie=terugleverbeperking%20bij%20zonnepanelen&paginatype=toepassing&product=zon&rapportagetype=zonpotentieel",
           "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
@@ -55400,7 +55404,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "0c816288cf7fb69d"
+      "vingerafdruk": "f88fcef31b980319"
     },
     {
       "url": "/verduurzaming-bedrijfspanden",

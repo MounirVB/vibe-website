@@ -106,6 +106,37 @@ export const PROPOSITIES = {
 };
 
 /**
+ * Welke propositie bij welk rapportagetype hoort.
+ *
+ * Vier proposities en veertien rapportagetypen, dus dit is een SAMENVOEGING:
+ * wat de bezoeker op de knop ziet, is grover dan wat de engine levert.
+ *
+ * DEZE TABEL STOND IN classificeer.mjs en niet hier, en daardoor kende
+ * conversie.mjs hem niet. Die leidde de propositie af uit de ENTITEIT van de
+ * pagina, wat voor de meeste typen hetzelfde antwoord geeft maar niet voor
+ * netcongestieanalyse: entiteit `pand` gaf `pandadvies`, terwijl er een
+ * propositie `netcongestie` bestaat met lead_type 'netcongestie' — een soort
+ * die het platform accepteert. Een netcongestie-aanvraag landde daardoor als
+ * `contact` in het CRM.
+ */
+export const PROPOSITIE_PER_RAPPORTAGETYPE = Object.freeze({
+  netcongestieanalyse: 'netcongestie',
+  gebiedsrapportage: 'gebied',
+  bedrijventerreinrapportage: 'gebied',
+  'collectieve-verkenning': 'gebied',
+  vastgoedenergieanalyse: 'pand',
+  appartementenrapportage: 'pand',
+  'vve-analyse': 'pand',
+  portefeuillescan: 'pand',
+  batterijverkenning: 'oplossing',
+  laadpleinanalyse: 'oplossing',
+  zonpotentieel: 'oplossing',
+  'ems-verkenning': 'oplossing',
+  subsidieverkenning: 'oplossing',
+  elektrificatieanalyse: 'oplossing',
+});
+
+/**
  * De conversiesectie voor een paginasoort, klaar voor `conversie()`.
  *
  * @param {string} soort    sleutel in PROPOSITIES

@@ -58,7 +58,9 @@ import { fileURLToPath } from 'node:url';
 
 import { href } from './lib/paden.mjs';
 import { ic, esc } from './lib/sjabloon.mjs';
-import { PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING } from './lib/conversiepropositie.mjs';
+import {
+  PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING, PROPOSITIE_PER_RAPPORTAGETYPE,
+} from './lib/conversiepropositie.mjs';
 import { AANVRAAGVELDEN, VERBODEN_AANVRAAGVELDEN, VASTGOEDTYPEN } from '../rapport/contracten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -404,12 +406,28 @@ export function conversieVoor(urlOfPagina, opties = {}) {
   const propositie = aan ? null : terugval;
   const prop = aan ? null : PROPOSITIES[terugval];
 
-  /* De propositiesleutel die in de parameter `p` komt. Bij een actieve vlag
-     bestaat er geen propositie voor dat type in conversiepropositie.mjs, dus
-     dragen wij de propositie van de ENTITEIT — energieadvies.html kent alleen
-     die vier en valt op een onbekende sleutel netjes terug op zijn eigen
-     tekst. */
-  const propositieSleutel = propositie || terugvalSleutel(p, vlag);
+  /* De propositiesleutel die in de parameter `p` komt.
+
+     BIJ EEN ACTIEVE VLAG DE PROPOSITIE VAN HET TYPE, en dat was hier fout.
+     Er stond: "bij een actieve vlag bestaat er geen propositie voor dat type
+     in conversiepropositie.mjs, dus dragen wij de propositie van de
+     ENTITEIT". Dat laatste klopte als gedrag maar de grond was onjuist — de
+     tabel PROPOSITIE_PER_RAPPORTAGETYPE bestond wél, alleen stond zij in
+     classificeer.mjs en kende deze module haar niet.
+
+     GEMETEN GEVOLG. `netcongestieanalyse` heeft entiteit `pand`, dus gaf de
+     entiteitsroute `p=pandadvies` met lead_type `contact`. De propositie
+     `netcongestie` bestaat, draagt haar eigen label EN lead_type
+     `netcongestie` — een soort die het platform voor merk vibe accepteert.
+     Een aanvraag voor een netcongestieanalyse kwam daardoor als een gewone
+     contactlead binnen, zonder dat iets rood werd.
+
+     De entiteitsroute blijft de TERUGVAL: voor een type zonder eigen
+     propositie, en voor elke uitgeschakelde vlag. */
+  const propositieVanType = aan ? PROPOSITIE_PER_RAPPORTAGETYPE[gewenst] : null;
+  const propositieSleutel = propositie
+    || (propositieVanType && PROPOSITIES[propositieVanType] ? propositieVanType : null)
+    || terugvalSleutel(p, vlag);
 
   const parameters = parametersVoor(p, {
     propositie: propositieSleutel,
@@ -564,7 +582,23 @@ export const VERBODEN_BELOFTEN = [
   { woord: 'terugverdien', waarom: 'zie terugverdientijd' },
   { woord: 'rendement', waarom: 'zie terugverdientijd' },
   { woord: 'businesscase', waarom: 'zie terugverdientijd' },
-  { woord: 'congestiestatus', waarom: 'capaciteitskaart staat op WACHT_OP_LICENTIE; de netbeheerdermodule zet er een voorbehoud in plaats van een status' },
+  /* DE UITKOMST BLIJFT, DE GROND IS ANDERS. Hier stond "capaciteitskaart
+     staat op WACHT_OP_LICENTIE; de netbeheerdermodule zet er een voorbehoud in
+     plaats van een status". Die status bestaat niet meer en het document
+     draagt de status wél — gemeten voor Westblaak 100 Rotterdam: vier rijen
+     met kleur, gebiedsnaam en meetdatum.
+
+     De juiste grond is de GEBRUIKSVORM. PER_GEBRUIKSVORM.SEO_PAGINA in
+     scripts/rapport/capaciteit/bron.mjs staat op GEWEIGERD: de bron geeft
+     geen licentieverklaring voor openbaar hergebruik, alleen een disclaimer,
+     en robots.txt zet Content-Signal use=reference. Een OPENBARE pagina mag
+     dus geen status uit deze bron dragen.
+
+     Dat verbiedt het woord in een knoptekst en een paginabelofte, en niet de
+     DIENST: `netcongestieanalyse` mag wel op de knop staan, want dat is een
+     dienstnaam en geen gegeven. Zie het onderscheid A/C in de kop van
+     bron.mjs. */
+  { woord: 'congestiestatus', waarom: 'PER_GEBRUIKSVORM.SEO_PAGINA staat op GEWEIGERD: geen brongegevens op een openbare pagina. Het KLANTRAPPORT draagt de status wel, en de knop mag de dienst bij naam noemen' },
   /* DEZE DRIE WAREN VERBODEN OMDAT DE UITGIFTE NIET WAS GEMETEN, en zijn dat
      niet meer sinds zij wél is gemeten. Zij staan hier met hun voorwaarde,
      zodat het terugzetten van de vlag ze vanzelf weer verbiedt. */

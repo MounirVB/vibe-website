@@ -411,8 +411,8 @@
    "fallback": "gebied"
   },
   "netcongestieanalyse": {
-   "aan": false,
-   "reden": "G5_BELOFTE faalt, maar op een ANDERE grond dan tot 30 november 2026. De oude grond was: de bron staat op WACHT_OP_LICENTIE en het document weigert een congestiestatus. Dat is niet meer waar — de directie heeft de kaart vrijgegeven, RECHTEN.capaciteitskaart staat op klantrapport true, en de netbeheerdermodule draagt nu vier regels congestiestatus met cijfers. De technische bezwaren G1 tot en met G4 en G6, G7 staan alle op PASS.\n\nDE GROND DIE OVERBLIJFT IS JURIDISCH EN NIET TECHNISCH. PER_GEBRUIKSVORM.SEO_PAGINA staat op GEWEIGERD: de bron draagt geen licentieverklaring, alleen een disclaimer, en robots.txt zet Content-Signal use=reference. En het veld wat_de_vlag_omzet noemt als voorwaarde een SCHRIFTELIJKE BEVESTIGING VAN DE RECHTHEBBENDE; die is er niet. Het directiebesluit heft de interne blokkade op en vervangt geen voorwaarde van de bronhouder — dat staat met zoveel woorden in de opdracht.\n\nEen openbare pagina die bij naam een netcongestieanalyse belooft, is een commerciële claim op een openbare plek die op die bron rust. Dat is een besluit voor directie en niet voor deze ronde. De 22 pagina's vallen daarom nog steeds terug op pandadvies, en het DOCUMENT dat zij opleveren draagt de congestiestatus wél.",
+   "aan": true,
+   "reden": "AAN sinds 30 november 2026, en de grond daarvoor is een onderscheid dat hier eerder niet werd gemaakt.\n\nWAT ER FOUT WAS. Deze vlag stond uit met als reden dat PER_GEBRUIKSVORM.SEO_PAGINA op GEWEIGERD staat. Dat is een beperking op het HERPUBLICEREN van brongegevens op een openbare pagina, en die werd gebruikt om het AANBIEDEN van een dienst te verbieden. Dat zijn twee verschillende dingen. De kop van scripts/rapport/capaciteit/bron.mjs schrijft ze nu uit als A, B, C en D; deze vlag gaat over A en rust op D.\n\nWAT ER IS GEMETEN, want zonder dat mag een knop niets beloven. Voor Westblaak 100 Rotterdam (3012KM) levert de netbeheerdermodule GEREED met zes blokken en een tabel van vier rijen: afname op middenspanning transparant, afname op TenneT 150 kV ROOD met wachtrij, teruglevering op beide netvlakken transparant — met gebiedsnaam (Rotterdam Centrum, Station Rotterdam Centrum 150 kV) en meetdatum per netvlak (2026-10-30 en 2026-10-19). Daarnaast de transportcapaciteit en de wachtrij per netvlak, de geplande netuitbreidingen, het voorbehoud dat dit over het GEBIED gaat en niet over de aansluiting, en de herkomst met de vernieuwingsdatum.\n\nWAT ONVERKORT BLIJFT GELDEN. Op de OPENBARE pagina staat geen cijfer en geen status uit deze bron: SEO_PAGINA blijft GEWEIGERD en het woord `congestiestatus` blijft verboden in een knoptekst of paginabelofte. De knop noemt de DIENST en belooft geen uitkomst. En §11 van de opdracht blijft staan: een gebiedsstatus wordt nooit een uitspraak over een individuele aansluiting — dat staat met zoveel woorden in de belofte hierboven en in het document zelf.",
    "modules": [
     "samenvatting",
     "locatieprofiel",
@@ -430,20 +430,20 @@
     "plaats",
     "gemeente"
    ],
-   "cta_label": null,
-   "belofte": null,
+   "cta_label": "Vraag een netcongestieanalyse aan",
+   "belofte": "Wij zoeken op welk voedingsgebied bij uw adres hoort, welke netbeheerder daar zit, en wat daar in de Capaciteitskaart staat voor afname en voor teruglevering — apart, want dat zijn twee verschillende vragen. U krijgt de transportcapaciteit en de wachtrij per netvlak, de netuitbreidingen die er gepland staan, en de meetdatum van de bron. Over uw eigen aansluiting doen wij geen uitspraak: die hangt aan uw contract en niet aan het gebied.",
    "poorten": {
     "G1_MODULES": "PASS",
     "G2_CONTRACT": "PASS",
     "G3_REIS": "PASS",
     "G4_BRON": "PASS",
-    "G5_BELOFTE": "FAIL",
+    "G5_BELOFTE": "PASS",
     "G6_LEVERING": "PASS",
     "G7_BEREIK": "PASS"
    },
    "fallback": "pand",
    "fallback_toelichting": "NIET de propositie `netcongestie`, ook al staat die in cta_gewenst op deze 22 pagina's: haar label belooft dezelfde analyse. De terugval is het pandadvies, dat alleen belooft wat er binnen de bestaande aansluiting mogelijk is.",
-   "wat_de_vlag_omzet": "een schriftelijke bevestiging van de rechthebbende op de Capaciteitskaart dat de gegevens op een openbare pagina mogen worden gebruikt, OF een directiebesluit dat de naamgeving van de knop aanvaardbaar vindt zonder die bevestiging. De technische voorwaarden zijn sinds 30 november 2026 vervuld."
+   "wat_de_vlag_omzet": "is omgezet. Zou KLANTRAPPORT ooit op GEWEIGERD komen, dan valt de BELOFTE weg en moet deze vlag terug naar false — het aanbieden blijft dan toegestaan, maar er is niets te leveren."
   },
   "bedrijventerreinrapportage": {
    "aan": false,

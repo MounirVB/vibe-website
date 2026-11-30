@@ -1,10 +1,11 @@
 {
- "gedraaid": "droog",
+ "gedraaid": "geschreven",
  "modus": "aansluiten",
  "telling": {
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 28,
-  "ONGEWIJZIGD": 395
+  "BIJGEWERKT": 38,
+  "ONGEWIJZIGD": 357
  },
  "paginas": [
   {
@@ -49,7 +50,7 @@
    "paginatype": "dienst",
    "huidigeCta": "#aanvraag",
    "waarom": "dit is de aanvraagpagina zelf; naar zichzelf verwijzen met context maakt een lus",
-   "zouZijn": "/aanvraag?van=energieadvies&p=pandadvies&intentie=energieadvies%20en%20energiescan%20voor%20bedrijven&paginatype=dienst&product=peakshaving&rapportagetype=netcongestieanalyse"
+   "zouZijn": "/aanvraag?van=energieadvies&p=netcongestie&intentie=energieadvies%20en%20energiescan%20voor%20bedrijven&paginatype=dienst&product=peakshaving&rapportagetype=netcongestieanalyse"
   },
   {
    "url": "/energiehandel-flexmarkten",
@@ -83,7 +84,7 @@
    "paginatype": "home",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=index&p=pandadvies&intentie=merknavigatie&paginatype=home&product=zon&rapportagetype=netcongestieanalyse"
+   "zouZijn": "/aanvraag?van=index&p=netcongestie&intentie=merknavigatie&paginatype=home&product=zon&rapportagetype=netcongestieanalyse"
   },
   {
    "url": "/industrie-logistiek",
@@ -91,7 +92,7 @@
    "paginatype": "sector",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=industrie-logistiek&p=pandadvies&type=logistiek&intentie=logistiek%2C%20transport%2C%20koeling&paginatype=sector&product=zon&rapportagetype=elektrificatieanalyse"
+   "zouZijn": "/aanvraag?van=industrie-logistiek&p=oplossingadvies&type=logistiek&intentie=logistiek%2C%20transport%2C%20koeling&paginatype=sector&product=zon&rapportagetype=elektrificatieanalyse"
   },
   {
    "url": "/industrie-recreatie",
@@ -127,28 +128,48 @@
   },
   {
    "url": "/kennis",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis&p=netcongestie&intentie=kennisbank&paginatype=overzicht&product=batterij&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/kennis/batterij-dimensioneren",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "batterijverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "batterijverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fbatterij-dimensioneren&p=oplossingadvies&intentie=een%20batterij%20dimensioneren&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+   "tekst": "Vraag de batterijverkenning aan"
   },
   {
    "url": "/kennis/batterijdegradatie",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "batterijverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "batterijverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fbatterijdegradatie&p=oplossingadvies&intentie=batterijdegradatie%20en%20levensduur&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+   "tekst": "Vraag de batterijverkenning aan"
   },
   {
    "url": "/kennis/batterijveiligheid",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "batterijverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "batterijverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fbatterijveiligheid&p=oplossingadvies&intentie=brandveiligheid%20van%20batterijopslag&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+   "tekst": "Vraag de batterijverkenning aan"
   },
   {
    "url": "/kennis/businesscase-batterij",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "batterijverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "batterijverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fbusinesscase-batterij&p=oplossingadvies&intentie=de%20businesscase%20van%20een%20zakelijke%20batterij&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
+   "tekst": "Vraag de batterijverkenning aan"
   },
   {
    "url": "/kennis/ems-energiemanagementsysteem",
@@ -156,42 +177,70 @@
    "paginatype": "kennis",
    "huidigeCta": "/vibe-control",
    "waarom": "de knop is navigatie binnen de site (/vibe-control) en geen conversiepunt",
-   "zouZijn": "/aanvraag?van=kennis%2Fems-energiemanagementsysteem&p=pandadvies&intentie=wat%20een%20EMS%20doet&paginatype=kennis&product=ems&rapportagetype=ems-verkenning"
+   "zouZijn": "/aanvraag?van=kennis%2Fems-energiemanagementsysteem&p=oplossingadvies&intentie=wat%20een%20EMS%20doet&paginatype=kennis&product=ems&rapportagetype=ems-verkenning"
   },
   {
    "url": "/kennis/energiehandel-en-flexibiliteit",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "ems-verkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "ems-verkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fenergiehandel-en-flexibiliteit&p=oplossingadvies&intentie=energiehandel%20en%20flexmarkten&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+   "tekst": "Vraag de EMS-verkenning aan"
   },
   {
    "url": "/kennis/energieprestatie-meten",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "ems-verkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "ems-verkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fenergieprestatie-meten&p=oplossingadvies&intentie=energieprestatie%20en%20monitoring&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+   "tekst": "Vraag de EMS-verkenning aan"
   },
   {
    "url": "/kennis/kw-versus-kwh",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fkw-versus-kwh&p=netcongestie&intentie=kW%20versus%20kWh&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/kennis/laadinfrastructuur-dimensioneren",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Flaadinfrastructuur-dimensioneren&p=oplossingadvies&intentie=laadinfrastructuur%20dimensioneren&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/kennis/load-balancing",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fload-balancing&p=oplossingadvies&intentie=load%20balancing%2C%20statisch%20en%20dynamisch&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/kennis/netaansluiting-aanvragen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fnetaansluiting-aanvragen&p=netcongestie&intentie=een%20netaansluiting%20aanvragen%20of%20verzwaren&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/kennis/netcongestie-uitgelegd",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fnetcongestie-uitgelegd&p=netcongestie&intentie=wat%20netcongestie%20is&paginatype=kennis&product=zon&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/kennis/normen-en-keuringen",
@@ -201,23 +250,39 @@
   },
   {
    "url": "/kennis/peak-shaving",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fpeak-shaving&p=netcongestie&intentie=peak%20shaving&paginatype=kennis&product=peakshaving&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/kennis/subsidiemechanismen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "subsidieverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "subsidieverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fsubsidiemechanismen&p=oplossingadvies&intentie=hoe%20subsidiemechanismen%20werken&paginatype=kennis&rapportagetype=subsidieverkenning",
+   "tekst": "Vraag de subsidieverkenning aan"
   },
   {
    "url": "/kennis/terugleverbeperking",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "zonpotentieel",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fterugleverbeperking&p=oplossingadvies&intentie=terugleverbeperking%20en%20curtailment&paginatype=kennis&product=zon&rapportagetype=zonpotentieel",
+   "tekst": "Vraag de zonpotentieelrapportage aan"
   },
   {
    "url": "/kennis/transportvermogen-versus-aansluitwaarde",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Ftransportvermogen-versus-aansluitwaarde&p=netcongestie&intentie=transportvermogen%2C%20aansluitwaarde%20en%20gecontracteerd%20vermogen&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/laadplein-zonder-verzwaring",
@@ -227,8 +292,12 @@
   },
   {
    "url": "/laadplein",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=laadplein&p=oplossingadvies&intentie=laadplein%20realiseren%20en%20exploiteren&paginatype=oplossing&product=batterij&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/microgrids",
@@ -236,7 +305,7 @@
    "paginatype": "oplossing",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=microgrids&p=pandadvies&intentie=microgrid&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning"
+   "zouZijn": "/aanvraag?van=microgrids&p=oplossingadvies&intentie=microgrid&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning"
   },
   {
    "url": "/netcongestie-check",
@@ -252,8 +321,12 @@
   },
   {
    "url": "/netcongestie",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=netcongestie&p=netcongestie&intentie=netcongestie&paginatype=oplossing&product=zon&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/nieuws",
@@ -323,7 +396,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-bart-crumstraat&p=pandadvies&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-bart-crumstraat&p=oplossingadvies&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-burchtstraat",
@@ -331,7 +404,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-burchtstraat&p=pandadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-burchtstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-dormio-medemblik",
@@ -347,7 +420,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-formupgrade&p=pandadvies&type=bedrijfspand&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-formupgrade&p=oplossingadvies&type=bedrijfspand&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-hazenweg-61",
@@ -355,7 +428,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-hazenweg-61&p=pandadvies&type=kantoorpand&gebied=Hengelo%20(O)&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo&paginatype=project&product=zon&rapportagetype=netcongestieanalyse"
+   "zouZijn": "/aanvraag?van=project-hazenweg-61&p=netcongestie&type=kantoorpand&gebied=Hengelo%20(O)&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo&paginatype=project&product=zon&rapportagetype=netcongestieanalyse"
   },
   {
    "url": "/project-hedin-alkmaar",
@@ -363,7 +436,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-hedin-alkmaar&p=pandadvies&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse"
+   "zouZijn": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse"
   },
   {
    "url": "/project-hedin-amsterdam",
@@ -371,7 +444,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-hedin-amsterdam&p=pandadvies&gebied=Amsterdam&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse"
+   "zouZijn": "/aanvraag?van=project-hedin-amsterdam&p=netcongestie&gebied=Amsterdam&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse"
   },
   {
    "url": "/project-ketsheuvel",
@@ -379,7 +452,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-ketsheuvel&p=pandadvies&type=complex&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-ketsheuvel&p=oplossingadvies&type=complex&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-kwakkenbergflat",
@@ -387,7 +460,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-kwakkenbergflat&p=pandadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-kwakkenbergflat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-nieuw-schoonoord",
@@ -395,7 +468,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-nieuw-schoonoord&p=pandadvies&type=complex&gebied=Rheden&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-nieuw-schoonoord&p=oplossingadvies&type=complex&gebied=Rheden&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-piersonstraat",
@@ -403,7 +476,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-piersonstraat&p=pandadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-piersonstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-purmerend",
@@ -411,7 +484,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-purmerend&p=pandadvies&type=bedrijfspand&gebied=Purmerend&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-purmerend&p=oplossingadvies&type=bedrijfspand&gebied=Purmerend&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-ratio-16",
@@ -419,7 +492,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-ratio-16&p=pandadvies&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse"
+   "zouZijn": "/aanvraag?van=project-ratio-16&p=netcongestie&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse"
   },
   {
    "url": "/project-schouwburgring",
@@ -427,7 +500,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-schouwburgring&p=pandadvies&type=complex&gebied=Tilburg&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-schouwburgring&p=oplossingadvies&type=complex&gebied=Tilburg&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/project-van-beethovenstraat",
@@ -435,7 +508,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-van-beethovenstraat&p=pandadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
+   "zouZijn": "/aanvraag?van=project-van-beethovenstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel"
   },
   {
    "url": "/projecten",
@@ -2195,13 +2268,21 @@
   },
   {
    "url": "/sectoren",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren&p=netcongestie&intentie=sectoroverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/sectoren/automotive",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/sectoren/bedrijventerreinen",
@@ -2210,8 +2291,12 @@
   },
   {
    "url": "/sectoren/bouw",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fbouw&p=netcongestie&intentie=bouwplaatsen%20en%20tijdelijke%20stroom&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/sectoren/gebiedsontwikkeling",
@@ -2220,8 +2305,12 @@
   },
   {
    "url": "/sectoren/horeca",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fhoreca&p=netcongestie&type=bedrijfspand&intentie=hotels%2C%20restaurants%2C%20horeca&paginatype=sector&product=laden&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/sectoren/opslag-en-distributie",
@@ -2230,13 +2319,21 @@
   },
   {
    "url": "/sectoren/parkeren",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fparkeren&p=oplossingadvies&intentie=parkeergarages%20en%20parkeerterreinen&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/sectoren/productie-en-industrie",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fproductie-en-industrie&p=netcongestie&type=industrie&intentie=maakindustrie%2C%20procesinstallaties&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/sectoren/retail",
@@ -2245,8 +2342,12 @@
   },
   {
    "url": "/sectoren/transport-en-wagenparken",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "elektrificatieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "elektrificatieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Ftransport-en-wagenparken&p=oplossingadvies&type=logistiek&intentie=transport%2C%20wagenparken%2C%20elektrificatie%20bedrijfswagens&paginatype=sector&product=batterij&rapportagetype=elektrificatieanalyse",
+   "tekst": "Vraag de elektrificatieanalyse aan"
   },
   {
    "url": "/sectoren/zorgvastgoed",
@@ -2255,8 +2356,12 @@
   },
   {
    "url": "/subsidies",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "subsidieverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "subsidieverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=subsidies&p=oplossingadvies&intentie=subsidies%20en%20regelingen&paginatype=overzicht&product=batterij&rapportagetype=subsidieverkenning",
+   "tekst": "Vraag de subsidieverkenning aan"
   },
   {
    "url": "/systeem-ems",
@@ -2266,8 +2371,12 @@
   },
   {
    "url": "/systeem-energieopslag",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "batterijverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "batterijverkenning",
+   "aan": true,
+   "van": "contact",
+   "naar": "/aanvraag?van=systeem-energieopslag&p=oplossingadvies&intentie=zakelijke%20batterij&paginatype=oplossing&product=zon&rapportagetype=batterijverkenning",
+   "tekst": "Vraag de batterijverkenning aan"
   },
   {
    "url": "/systeem-laadpalen",
@@ -2275,42 +2384,70 @@
    "paginatype": "oplossing",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=systeem-laadpalen&p=pandadvies&intentie=zakelijke%20laadpalen&paginatype=oplossing&product=laden&rapportagetype=laadpleinanalyse"
+   "zouZijn": "/aanvraag?van=systeem-laadpalen&p=oplossingadvies&intentie=zakelijke%20laadpalen&paginatype=oplossing&product=laden&rapportagetype=laadpleinanalyse"
   },
   {
    "url": "/systeem-zonnepanelen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "zonpotentieel",
+   "aan": true,
+   "van": "contact",
+   "naar": "/aanvraag?van=systeem-zonnepanelen&p=oplossingadvies&intentie=zonnepanelen%20voor%20bedrijven&paginatype=oplossing&product=zon&rapportagetype=zonpotentieel",
+   "tekst": "Vraag de zonpotentieelrapportage aan"
   },
   {
    "url": "/toepassingen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen&p=netcongestie&intentie=toepassingenoverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/toepassingen/batterij-slim-inzetten",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "batterijverkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "batterijverkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fbatterij-slim-inzetten&p=oplossingadvies&intentie=slimme%20inzet%20van%20batterijopslag&paginatype=toepassing&product=batterij&rapportagetype=batterijverkenning",
+   "tekst": "Vraag de batterijverkenning aan"
   },
   {
    "url": "/toepassingen/bestaande-aansluiting-optimaliseren",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fbestaande-aansluiting-optimaliseren&p=netcongestie&intentie=optimalisatie%20van%20een%20bestaande%20aansluiting&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/toepassingen/elektrificatie-bedrijfswagens",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "elektrificatieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "elektrificatieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Felektrificatie-bedrijfswagens&p=oplossingadvies&intentie=elektrificatie%20van%20bedrijfswagens&paginatype=toepassing&product=laden&rapportagetype=elektrificatieanalyse",
+   "tekst": "Vraag de elektrificatieanalyse aan"
   },
   {
    "url": "/toepassingen/geen-extra-transportvermogen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fgeen-extra-transportvermogen&p=netcongestie&intentie=geen%20extra%20transportvermogen%20beschikbaar&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/toepassingen/laden-met-beperkte-aansluiting",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fladen-met-beperkte-aansluiting&p=oplossingadvies&intentie=elektrisch%20laden%20met%20een%20beperkte%20aansluiting&paginatype=toepassing&product=laden&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/toepassingen/meerdere-locaties",
@@ -2319,23 +2456,39 @@
   },
   {
    "url": "/toepassingen/netcongestie-bij-uitbreiding",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fnetcongestie-bij-uitbreiding&p=netcongestie&intentie=netcongestie%20bij%20bedrijfsuitbreiding&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/toepassingen/pieken-in-verbruik",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fpieken-in-verbruik&p=netcongestie&intentie=pieken%20in%20elektriciteitsverbruik&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/toepassingen/processen-sturen-met-ems",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "ems-verkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "ems-verkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fprocessen-sturen-met-ems&p=oplossingadvies&intentie=bedrijfsprocessen%20sturen%20met%20een%20EMS&paginatype=toepassing&product=ems&rapportagetype=ems-verkenning",
+   "tekst": "Vraag de EMS-verkenning aan"
   },
   {
    "url": "/toepassingen/terugleverbeperking",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "zonpotentieel",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fterugleverbeperking&p=oplossingadvies&intentie=terugleverbeperking%20bij%20zonnepanelen&paginatype=toepassing&product=zon&rapportagetype=zonpotentieel",
+   "tekst": "Vraag de zonpotentieelrapportage aan"
   },
   {
    "url": "/verduurzaming-bedrijfspanden",
@@ -2348,7 +2501,7 @@
    "paginatype": "oplossing",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=vibe-control&p=pandadvies&intentie=EMS&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning"
+   "zouZijn": "/aanvraag?van=vibe-control&p=oplossingadvies&intentie=EMS&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning"
   },
   {
    "url": "/waarom-vibe",

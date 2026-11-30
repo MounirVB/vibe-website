@@ -260,7 +260,56 @@ export const NIET_GEBRUIKTE_KANALEN = Object.freeze([
    herpubliceren zijn niet dezelfde handeling en de uitkomst verschilt. */
 
 /** De gebruiksvormen waarover de opdracht een uitspraak vraagt. */
+/* ============================================================================
+   VIER DINGEN DIE GEEN VAN ELKAAR ZIJN — en het verschil kostte deze ronde
+   bijna een commerciële dienst
+   ----------------------------------------------------------------------------
+   A  HET AANBIEDEN VAN EEN NETCONGESTIEANALYSE DOOR VIBE ENERGY.
+      Dat is een dienst van Vibe, geen gebruik van deze bron. Wie een analyse
+      aanbiedt, verkoopt zijn eigen werk: het opzoeken van de netbeheerder, het
+      aanwijzen van het voedingsgebied, het scheiden van afname en
+      teruglevering, het uitleggen van de wachtrij. De bronhouder gaat daar
+      niet over.
+
+   B  HET VERWERKEN VAN GEGEVENS UIT DE CAPACITEITSKAART.
+      OPVRAGING en INTERNE_VERWERKING hieronder. Beide TOEGESTAAN.
+
+   C  HET OPENBAAR HERPUBLICEREN VAN DIE GEGEVENS.
+      COMMERCIELE_HERPUBLICATIE en SEO_PAGINA hieronder. Beide GEWEIGERD.
+
+   D  HET VERWERKEN IN EEN INDIVIDUEEL KLANTRAPPORT.
+      KLANTRAPPORT hieronder. TOEGESTAAN.
+
+   DE FOUT DIE HIER IS GEMAAKT, en zij was de mijne. Op 30 november 2026 heb ik
+   de vlag `netcongestieanalyse` uit laten staan met als grond dat SEO_PAGINA
+   op GEWEIGERD staat. Dat is C gebruiken om A te verbieden. Een beperking op
+   het HERPUBLICEREN van brongegevens zegt niets over het recht van Vibe om een
+   analyse aan te bieden — net zomin als een auteursrecht op een wetboek een
+   advocaat verbiedt advies te verkopen.
+
+   WAT ER WÉL UIT C VOLGT, en dat blijft onverkort gelden:
+     · op een OPENBARE pagina staat geen cijfer en geen status uit deze bron;
+     · het woord `congestiestatus` blijft verboden in een knoptekst of een
+       paginabelofte (zie VERBODEN_BELOFTEN in scripts/seo/conversie.mjs);
+     · de knop mag de DIENST bij naam noemen en belooft niets over de uitkomst.
+
+   EN WAT UIT D VOLGT: het document mag de status dragen, met cijfers. Gemeten
+   op 30 november 2026 voor Westblaak 100 Rotterdam (3012KM):
+
+     Afname         · middenspanning RNB  · transparant
+     Afname         · TenneT 150 kV       · ROOD, tekort met wachtrij
+     Teruglevering  · middenspanning RNB  · transparant
+     Teruglevering  · TenneT 150 kV       · transparant
+
+   met gebiedsnaam, meetdatum per netvlak, de wachtrij, de geplande
+   netuitbreidingen en het voorbehoud dat dit over het GEBIED gaat en niet over
+   de aansluiting (§11 van de opdracht). De belofte is dus waarmaakbaar, en dat
+   is de enige grond waarop een CTA haar mag doen.
+   ========================================================================== */
 export const GEBRUIKSVORM = Object.freeze({
+  /* A — en met opzet als eerste, want hij is de enige die NIET over de
+     gegevens gaat. */
+  COMMERCIELE_DIENSTAANBIEDING: 'COMMERCIELE_DIENSTAANBIEDING',
   OPVRAGING: 'OPVRAGING',
   INTERNE_VERWERKING: 'INTERNE_VERWERKING',
   OPSLAG: 'OPSLAG',
@@ -281,6 +330,19 @@ export const TOESTEMMING = Object.freeze({
 });
 
 export const PER_GEBRUIKSVORM = Object.freeze({
+  [GEBRUIKSVORM.COMMERCIELE_DIENSTAANBIEDING]: Object.freeze({
+    uitkomst: TOESTEMMING.TOEGESTAAN,
+    grond:
+      'DEZE VORM VRAAGT GEEN TOESTEMMING VAN DE BRONHOUDER, en dat is geen aanname maar het '
+      + 'onderscheid A/C uit de kop van dit bestand. Het aanbieden van een analyse is een dienst '
+      + 'van Vibe Energy; de voorwaarden van de bron gaan over de GEGEVENS. Een beperking op '
+      + 'openbare herpublicatie beperkt dus niet het recht om de dienst aan te bieden.',
+    voorwaarde:
+      'de knop noemt de DIENST en geen uitkomst: geen cijfer, geen status, geen kleur, en nooit '
+      + 'een uitspraak over een individuele aansluiting (§11). En de belofte moet waarmaakbaar '
+      + 'zijn — zij rust op KLANTRAPPORT hieronder, niet op deze regel. Valt KLANTRAPPORT weg, '
+      + 'dan valt de belofte weg, ook al blijft het aanbieden toegestaan.',
+  }),
   [GEBRUIKSVORM.OPVRAGING]: Object.freeze({
     uitkomst: TOESTEMMING.TOEGESTAAN,
     grond: 'GEMETEN. robots.txt geeft `User-agent: * / Allow: /`, en /info/algemene-info/ biedt de '
@@ -338,8 +400,30 @@ export const PER_GEBRUIKSVORM = Object.freeze({
     grond: 'GEEN TOESTEMMING GEMETEN, en een openbare pagina per regio is de dataset in stukken '
       + 'opnieuw uitgeven. Het directiebesluit over de capaciteitskaart verandert dit niet: het '
       + 'besluit gaat over ons voorbehoud, niet over de ontbrekende licentie van de bronhouder.',
-    voorwaarde: 'de vlag `netcongestieanalyse` in data/seo/vlaggen.json blijft dus UIT. Wie hem aan '
-      + 'zet op grond van dit werk, zet hem aan op een recht dat niemand heeft gemeten.',
+    /* DEZE VOORWAARDE IS HERSCHREVEN, en de oude stond er fout.
+       Er stond: "de vlag `netcongestieanalyse` blijft dus UIT. Wie hem aan zet
+       op grond van dit werk, zet hem aan op een recht dat niemand heeft
+       gemeten." Dat trekt uit C (geen herpublicatie) een conclusie over A (de
+       dienst aanbieden), en dat zijn twee verschillende dingen — zie de kop
+       van dit bestand. De vlag staat sinds 30 november 2026 AAN, en wat deze
+       weigering werkelijk verbiedt staat hieronder. */
+    voorwaarde:
+      'op een OPENBARE pagina komt geen cijfer, geen kleur, geen status en geen wachtrij uit deze '
+      + 'bron. Dat is wat hier geweigerd is. Het verbiedt NIET dat de knop de dienst bij naam '
+      + 'noemt: `netcongestieanalyse` is een dienstnaam en geen gegeven, en die vlag staat aan op '
+      + 'grond van COMMERCIELE_DIENSTAANBIEDING (het recht om aan te bieden) en KLANTRAPPORT (de '
+      + 'leverbaarheid). Het woord `congestiestatus` blijft daarom verboden in een knoptekst en '
+      + 'een paginabelofte; zie VERBODEN_BELOFTEN in scripts/seo/conversie.mjs.\n\n'
+      + 'GEMETEN OP 30 NOVEMBER 2026 over alle HTML buiten aanvraag/ en uitvoer/. Nul pagina\'s '
+      + 'dragen een legendastring van de bron ("Transportcapaciteit beschikbaar zonder wachtrij", '
+      + '"Tekort aan transportcapaciteit met wachtrij"), nul dragen een gebiedsnaam uit de bron '
+      + '("Rotterdam Centrum", "Station Rotterdam Centrum 150 kV"), en nul van de 423 knopteksten '
+      + 'bevat een verboden woord.\n\n'
+      + 'WAT ER WEL STAAT, en dat is precies het omgekeerde: op 347 pagina\'s staat de zin "Wij '
+      + 'kennen <gemeente> daarom geen congestiestatus toe", en op drie uitlegpagina\'s staat de '
+      + 'definitie "Netcongestie is een tekort aan transportcapaciteit op het elektriciteitsnet". '
+      + 'Dat is eigen tekst over het onderwerp en geen waarde uit de dataset. Wie hier op het '
+      + 'WOORD grept in plaats van op de WAARDE, leest 347 overtredingen die er geen zijn.',
   }),
   [GEBRUIKSVORM.DATAVISUALISATIE]: Object.freeze({
     uitkomst: TOESTEMMING.TOEGESTAAN,

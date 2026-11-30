@@ -52,7 +52,9 @@ import { fileURLToPath } from 'node:url';
 
 import { MODULES } from '../rapport/modules.mjs';
 import { VASTGOEDTYPEN, AANVRAAGVELDEN } from '../rapport/contracten.mjs';
-import { PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING } from './lib/conversiepropositie.mjs';
+import {
+  PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING, PROPOSITIE_PER_RAPPORTAGETYPE,
+} from './lib/conversiepropositie.mjs';
 import {
   CONVERSIESTATUS, conversiestatusVan, implementatiestatusVan,
   publicatiestatusVan, productiestatusVan,
@@ -265,25 +267,16 @@ function moduleSleutel(naam) {
   return null;
 }
 
-/* De propositie uit conversiepropositie.mjs die bij een rapportagetype hoort.
-   Er zijn vier proposities en veertien rapportagetypen, dus dit is een
-   samenvoeging: wat de bezoeker ziet is grover dan wat de engine levert. */
-const PROPOSITIE_PER_RAPPORTAGETYPE = {
-  netcongestieanalyse: 'netcongestie',
-  gebiedsrapportage: 'gebied',
-  bedrijventerreinrapportage: 'gebied',
-  'collectieve-verkenning': 'gebied',
-  vastgoedenergieanalyse: 'pand',
-  appartementenrapportage: 'pand',
-  'vve-analyse': 'pand',
-  portefeuillescan: 'pand',
-  batterijverkenning: 'oplossing',
-  laadpleinanalyse: 'oplossing',
-  zonpotentieel: 'oplossing',
-  'ems-verkenning': 'oplossing',
-  subsidieverkenning: 'oplossing',
-  elektrificatieanalyse: 'oplossing',
-};
+/* `PROPOSITIE_PER_RAPPORTAGETYPE` STOND HIER en woont nu in
+   lib/conversiepropositie.mjs, bij de proposities zelf.
+
+   GEMETEN REDEN. `scripts/seo/conversie.mjs` kende deze tabel niet en leidde
+   de propositie af uit de ENTITEIT van de pagina. Voor netcongestieanalyse
+   (entiteit `pand`) gaf dat `p=pandadvies` terwijl er een propositie
+   `netcongestie` bestaat — met een eigen label EN met lead_type
+   'netcongestie', een soort die het platform werkelijk accepteert. Een
+   aanvraag voor een netcongestieanalyse kwam daardoor als `contact` in het
+   CRM. Twee lagen, twee antwoorden op dezelfde vraag. */
 
 /* ------------------------------------------------------------ ROUTEBESLUITEN
    Per nationale route: paginatype, conversieproduct, vastgoedcontext en de

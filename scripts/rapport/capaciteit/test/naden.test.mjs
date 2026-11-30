@@ -227,16 +227,53 @@ describe('NAAD 3 — het rapportblok in de netbeheerdermodule (modules.mjs)', ()
   });
 });
 
-describe('NAAD 4 — de SEO-vlag blijft uit', () => {
-  test('netcongestieanalyse staat in data/seo/vlaggen.json op aan: false', () => {
+describe('NAAD 4 — de dienst mag worden aangeboden, de gegevens niet herpubliceerd', () => {
+  /* DEZE TRIPWIRE IS OMGEZET, en dat is waarvoor hij bestond.
+
+     Hij pinde `aan: false` vast met als grond dat SEO_PAGINA op GEWEIGERD
+     staat. Dat gebruikte een beperking op HERPUBLICATIE om het AANBIEDEN van
+     een dienst te verbieden, en dat zijn twee verschillende dingen — zie het
+     onderscheid A/B/C/D in de kop van ../bron.mjs.
+
+     De vlag staat nu aan, en de twee eisen die eruit volgen staan hieronder:
+     de dienst mag bij naam worden aangeboden, en er komt geen cijfer en geen
+     status uit deze bron op een openbare pagina. */
+  test('netcongestieanalyse staat AAN, met een label dat alleen de dienst noemt', () => {
     const v = JSON.parse(lees('data', 'seo', 'vlaggen.json'));
     const vlag = v.vlaggen?.netcongestieanalyse;
     assert.ok(vlag, 'de vlag hoort in het register te staan');
-    assert.equal(vlag.aan, false);
+    assert.equal(vlag.aan, true);
+    assert.ok(vlag.cta_label, 'een actieve vlag zonder label heeft niets om aan te bieden');
+    assert.ok(vlag.belofte, 'een actieve vlag zonder belofte belooft niets toetsbaars');
+
+    /* Het label mag geen GEGEVEN noemen. De dienstnaam mag. */
+    for (const woord of ['congestiestatus', 'rood', 'transparant', 'MW', 'wachtrij']) {
+      assert.ok(!new RegExp(`\\b${woord}\\b`, 'i').test(vlag.cta_label),
+        `het label noemt '${woord}' — dat is een gegeven uit de bron en geen dienstnaam`);
+    }
   });
 
   test('en de gebruiksvorm SEO_PAGINA blijft GEWEIGERD', () => {
     assert.equal(PER_GEBRUIKSVORM[GEBRUIKSVORM.SEO_PAGINA].uitkomst, TOESTEMMING.GEWEIGERD);
+  });
+
+  test('het AANBIEDEN van de dienst is een eigen gebruiksvorm en staat TOEGESTAAN', () => {
+    const a = PER_GEBRUIKSVORM[GEBRUIKSVORM.COMMERCIELE_DIENSTAANBIEDING];
+    assert.ok(a, 'COMMERCIELE_DIENSTAANBIEDING hoort te bestaan; zonder die vorm wordt C opnieuw voor A gebruikt');
+    assert.equal(a.uitkomst, TOESTEMMING.TOEGESTAAN);
+    assert.match(a.grond, /geen toestemming van de bronhouder/i);
+    assert.match(a.voorwaarde, /geen cijfer/i);
+  });
+
+  test('de belofte rust op KLANTRAPPORT en niet op het aanbiedingsrecht', () => {
+    /* De voorwaarde die de vlag zelf noemt: valt KLANTRAPPORT weg, dan valt de
+       belofte weg. Zonder deze toets zou een geweigerd klantrapport een
+       actieve vlag achterlaten die iets belooft wat niemand kan leveren. */
+    assert.equal(PER_GEBRUIKSVORM[GEBRUIKSVORM.KLANTRAPPORT].uitkomst, TOESTEMMING.TOEGESTAAN,
+      'KLANTRAPPORT is niet meer toegestaan; dan hoort netcongestieanalyse terug naar aan: false');
+    const v = JSON.parse(lees('data', 'seo', 'vlaggen.json'));
+    assert.match(v.vlaggen.netcongestieanalyse.wat_de_vlag_omzet, /KLANTRAPPORT/,
+      'het register hoort die afhankelijkheid te benoemen');
   });
 });
 

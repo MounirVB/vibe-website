@@ -312,14 +312,36 @@ test('NEGATIEF: de terugval bewaart de oorspronkelijke intentie in zijn paramete
   }
 });
 
-test('NEGATIEF: de netcongestiepropositie wordt nooit als terugval gebruikt', () => {
-  /* Haar label belooft "Vraag een netcongestie-analyse aan" en dat is precies
-     wat het document weigert. De classificatie zet die propositie wel op 22
-     pagina's; deze engine wijkt daar bewust van af. */
+test('de netcongestiepropositie is geen TERUGVAL, maar wel de propositie van een ACTIEF type', () => {
+  /* DE EIS IS VERSCHOVEN EN NIET WEGGEVALLEN, en het verschil is precies wat
+     deze toets moet bewaken.
+
+     Er stond: `p=netcongestie` mag NERGENS voorkomen, met als grond "haar
+     label belooft een netcongestie-analyse en dat is precies wat het document
+     weigert". Het document weigert dat niet meer: gemeten voor Westblaak 100
+     Rotterdam geeft de netbeheerdermodule vier rijen met kleur, gebiedsnaam en
+     meetdatum. De vlag `netcongestieanalyse` staat daarom aan.
+
+     WAT WEL MOET BLIJVEN GELDEN: deze propositie mag nooit een TERUGVAL zijn.
+     Een terugval wordt gekozen voor een pagina waarvan de eigen vlag UIT staat,
+     en dan zou de knop een analyse beloven die voor dat type niet is
+     vrijgegeven. Een pagina mag `p=netcongestie` dus alleen dragen wanneer
+     haar EIGEN rapportagetype netcongestieanalyse is en die vlag aan staat. */
+  let actief = 0;
   for (const c of ALLE) {
-    assert.notEqual(c.fallback?.propositie, 'netcongestie', `${c.url} valt terug op de netcongestiepropositie`);
-    assert.notEqual(c.parameters.p, 'netcongestie', `${c.url} stuurt p=netcongestie mee`);
+    assert.notEqual(c.fallback?.propositie, 'netcongestie',
+      `${c.url} valt TERUG op de netcongestiepropositie; dat belooft een analyse voor een type `
+      + 'waarvan de vlag uit staat');
+    if (c.parameters.p !== 'netcongestie') continue;
+    actief += 1;
+    assert.equal(c.rapportagetype, 'netcongestieanalyse',
+      `${c.url} stuurt p=netcongestie mee terwijl haar rapportagetype ${c.rapportagetype} is`);
+    assert.equal(c.aan, true,
+      `${c.url} stuurt p=netcongestie mee terwijl de vlag niet actief is op die pagina`);
   }
+  assert.ok(actief > 0,
+    'geen enkele pagina draagt p=netcongestie, terwijl die vlag aan staat en zestien pagina\'s '
+    + 'het label dragen. Dan komt de propositie niet aan.');
 });
 
 test('NEGATIEF: geen enkele tekst belooft een getal of een automatisme dat er niet is', () => {

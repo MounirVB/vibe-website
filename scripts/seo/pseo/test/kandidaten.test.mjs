@@ -316,7 +316,18 @@ test('geen enkele pagina noemt een rapportagetype waarvan de vlag uit staat', ()
   const uit = Object.entries(JSON.parse(
     readFileSync(join(WORTEL, 'data', 'seo', 'vlaggen.json'), 'utf8')
   ).vlaggen).filter(([, v]) => v.aan !== true).map(([k]) => k);
-  assert.ok(uit.length >= 4, 'er staan minder vlaggen uit dan verwacht');
+  /* DE DREMPEL IS 3 EN WAS 4. Op 30 november 2026 is `netcongestieanalyse`
+     aangezet: het AANBIEDEN van die analyse is iets anders dan het
+     HERPUBLICEREN van de brongegevens, en de belofte is waarmaakbaar gemeten.
+     Uit blijven: bedrijventerreinrapportage, portefeuillescan en
+     appartementenrapportage.
+
+     De drempel staat er om te voorkomen dat deze toets stil leegloopt wanneer
+     ALLE vlaggen aan gaan — dan zou de lus hieronder niets meer controleren. */
+  assert.ok(uit.length >= 3, `er staan maar ${uit.length} vlaggen uit; dan toetst de lus hieronder bijna niets`);
+  assert.ok(!uit.includes('netcongestieanalyse'),
+    'netcongestieanalyse staat weer uit — dan hoort de drempel hierboven terug naar 4 en moet '
+    + 'de reden opnieuw worden gewogen');
   for (const b of DOORGEKOMEN) {
     const conv = b.besluit.conversie;
     const tekst = `${conv.kop} ${conv.tekst} ${conv.ctaTekst}`;

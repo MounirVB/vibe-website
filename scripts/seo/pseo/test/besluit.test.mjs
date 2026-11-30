@@ -266,13 +266,31 @@ test('PROEF levert precies één pagina per soort op; de tweede wordt geweigerd'
 });
 
 test('een rapportagetype met een UITGEZETTE vlag komt er niet door', () => {
-  /* netcongestieanalyse staat uit: G5_BELOFTE faalt, want de naam belooft een
-     uitspraak over netcongestie en dat is precies wat het document weigert. */
-  const k = goedeKandidaat({ _stam: 'vlu', rapportagetype: 'netcongestieanalyse' });
+  /* HET VOORBEELD IS VERHUISD, de regel niet.
+
+     Hier stond `netcongestieanalyse` met als grond "de naam belooft een
+     uitspraak over netcongestie en dat is precies wat het document weigert".
+     Dat weigert het document niet meer: gemeten voor Westblaak 100 Rotterdam
+     draagt de netbeheerdermodule vier rijen met kleur, gebiedsnaam en
+     meetdatum, en de vlag staat sinds 30 november 2026 aan.
+
+     `portefeuillescan` draagt de blokkade nu, en op een eigen grond: de
+     aanvraagreis verzamelt `portefeuille_csv` en `portefeuille_naam` niet, dus
+     G3_REIS faalt. De REGEL die deze toets bewaakt is onveranderd — een
+     uitgezette vlag komt niet door de pilotpoort. */
+  const k = goedeKandidaat({ _stam: 'vlu', rapportagetype: 'portefeuillescan' });
   const uit = p5Conversieweg(k);
   assert.equal(uit.ok, false);
   assert.match(uit.waarom, /staat UIT/);
   assert.equal(beslis(k).status, STATUS.GEWEIGERD_GEEN_CONVERSIEWEG);
+});
+
+test('en een rapportagetype met een AANGEZETTE vlag komt er wél door de conversiepoort', () => {
+  /* De tegenproef. Zonder deze kant zou P5 ook groen blijven wanneer hij ELKE
+     kandidaat weigert, en dan is de poort hierboven geen poort maar een muur. */
+  const k = goedeKandidaat({ _stam: 'vla', rapportagetype: 'netcongestieanalyse' });
+  const uit = p5Conversieweg(k);
+  assert.equal(uit.ok, true, `netcongestieanalyse hoort door P5 te komen: ${uit.waarom}`);
 });
 
 test('bedrijventerreinrapportage komt er niet door — er is geen veld voor een terreinnaam', () => {
