@@ -16,6 +16,7 @@ import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs';
 import { join, extname, dirname, resolve, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
+import { randomBytes } from 'node:crypto';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = resolve(HIER, '..');
@@ -36,13 +37,28 @@ const POORT = Number(vlag('poort', process.env.PORT || 4000));
 
 process.env.MAIL_MODUS = 'test';
 process.env.CRM_MODUS = 'test';
-process.env.RAPPORT_UITGIFTE_SLEUTEL = process.env.RAPPORT_UITGIFTE_SLEUTEL
-  || 'ontwikkelsleutel-uitsluitend-lokaal-48-tekens!!';
+/* DE ONTWIKKELSLEUTELS WORDEN PER START GEGENEREERD.
+   Hier stonden vaste waarden in de broncode. Dat is om twee redenen fout.
+
+   Ten eerste is een sleutel in een repository geen sleutel meer: hij staat in
+   elke kloon, in elke back-up en in elk opleveringspakket. De controle op het
+   manifest van deze oplevering vond hem precies daar.
+
+   Ten tweede is een VASTE ontwikkelsleutel degene die ooit in productie komt
+   te staan, omdat hij werkt en niemand hem hoeft te verzinnen. Een sleutel
+   die bij elke start verandert, dwingt af dat productie er een eigen krijgt.
+
+   De gegenereerde sleutel wordt bij het starten afgedrukt, zodat een
+   browsertest of een proef hem kan overnemen. Wie een vaste sleutel wil —
+   bijvoorbeeld om tussen herstarts ingelogd te blijven — zet hem in de
+   omgeving. */
+const nieuweSleutel = () => randomBytes(36).toString('base64url');
+
+process.env.RAPPORT_UITGIFTE_SLEUTEL = process.env.RAPPORT_UITGIFTE_SLEUTEL || nieuweSleutel();
 process.env.RAPPORT_OPSLAG = process.env.RAPPORT_OPSLAG
   || mkdtempSync(join(tmpdir(), 'vibe-dev-rapporten-'));
 
-process.env.RAPPORT_BEHEER_SLEUTEL = process.env.RAPPORT_BEHEER_SLEUTEL
-  || 'ontwikkelsleutel-beheer-uitsluitend-lokaal-48-tekens';
+process.env.RAPPORT_BEHEER_SLEUTEL = process.env.RAPPORT_BEHEER_SLEUTEL || nieuweSleutel();
 
 const { maakRapportRoutes } = await import(join(WORTEL, 'api', 'rapport', 'index.js'));
 const { maakBeheerRoutes } = await import(join(WORTEL, 'api', 'rapport', 'beheer.js'));
