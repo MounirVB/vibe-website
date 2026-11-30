@@ -211,7 +211,8 @@ h2 .vervolg{font-weight:400;font-size:10pt;color:var(--slate-400)}
 /* ---- tabel ---- */
 table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm;break-inside:avoid}
 th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:var(--slate-400);font-weight:600;padding:0 3mm 2mm 0;border-bottom:1px solid var(--hairline)}
-th:last-child,td:last-child{text-align:right;padding-right:0}
+th:last-child,td:last-child{padding-right:0}
+th.getal,td.getal{text-align:right}
 td{padding:2.2mm 3mm 2.2mm 0;border-bottom:1px solid var(--hairline)}
 tr:last-child td{border-bottom:0}
 
@@ -247,7 +248,7 @@ tr:last-child td{border-bottom:0}
 /* ---- colofon ---- */
 .colofon{font-size:8.5pt;color:var(--slate)}
 .colofon table{font-size:8.5pt}
-.colofon td:last-child{text-align:left;padding-right:0}
+.colofon td:last-child{padding-right:0}
 .colofon th:last-child{text-align:left}
 .dv{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:8pt;letter-spacing:-.02em}
 
@@ -266,6 +267,43 @@ function regelsHtml(regels) {
       ? `<span class="herk">${esc(HERKOMSTLABEL[r.herkomst] || r.herkomst)}${r.bron ? ` · ${esc(r.bron)}` : ''}</span>`
       : r.bron ? `<span class="herk">${esc(r.bron)}</span>` : ''
   }</span></li>`).join('')}</ul>`;
+}
+
+/* De voetnoot onder een lijstblok. In het MEETDOCUMENT krijgt zij een eigen
+   sleutel, want zij staat straks maar onder ÉÉN deel.
+
+   Zonder die aparte meting reserveerde de bladvuller haar hoogte op elk deel.
+   Bij de tabel met de twaalf oplossingen is die voetnoot vijf regels: op elk
+   van de vier bladen bleef daardoor ruimte voor een rij onbenut, en de lezer
+   kreeg vier bladen met een kwart wit eronder. */
+function voetHtml(b, meetsleutel = null) {
+  if (!b.voet) return '';
+  return `<p class="voet-blok"${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@voet"` : ''}>${esc(b.voet)}</p>`;
+}
+
+/* Welke kolommen RECHTS uitgelijnd worden.
+   Hier stond `td:last-child{text-align:right}`: de laatste kolom altijd
+   rechts. Dat was geschreven voor een kenmerkentabel waarvan de rechterkolom
+   een getal met een eenheid draagt — 657,6 m² leest zo prettiger, want de
+   komma's staan onder elkaar. Zodra een tabel in de rechterkolom PROZA draagt,
+   zoals de beoordeling van de twaalf oplossingen, levert diezelfde regel vier
+   alinea's met een rafelrand aan de linkerkant op. Dat leest als een fout,
+   en in een document dat zorgvuldigheid moet uitstralen is dat duur.
+
+   Een kolom is een getalkolom wanneer ELKE gevulde cel erin met een cijfer
+   begint en kort is. Eén cel met een zin maakt de hele kolom tekst — anders
+   schuift een tabel van uitlijning zodra er één uitzondering in staat. */
+const GETALCEL = /^[−–-]?\d[\d.,\s]*(%|‰|[a-zA-Z²³/€·]{1,12})?$/;
+
+export function getalkolommen(blok) {
+  const rijen = blok.rijen || [];
+  const n = (blok.kolommen || []).length || (rijen[0] || []).length;
+  const uit = [];
+  for (let i = 0; i < n; i += 1) {
+    const cellen = rijen.map((r) => String(r?.[i] ?? '').trim()).filter(Boolean);
+    uit.push(cellen.length > 0 && cellen.every((c) => c.length <= 24 && GETALCEL.test(c)));
+  }
+  return uit;
 }
 
 /* `meetsleutel` is alleen gezet in het MEETDOCUMENT. Dan krijgt elke tabelrij
@@ -290,12 +328,14 @@ function blokHtml(b, meetsleutel = null) {
     }</ol></div>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
   }
   if (b.soort === 'tabel') {
+    const rechts = getalkolommen(b);
+    const kl = (i) => (rechts[i] ? ' class="getal"' : '');
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<table><thead><tr>${
-      (b.kolommen || []).map((k) => `<th>${esc(k)}</th>`).join('')
+      (b.kolommen || []).map((k, i) => `<th${kl(i)}>${esc(k)}</th>`).join('')
     }</tr></thead><tbody>${
       (b.rijen || []).map((r, j) => `<tr${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}>${
-        r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
-    }</tbody></table>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+        r.map((c, i) => `<td${kl(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')
+    }</tbody></table>${voetHtml(b, meetsleutel)}`;
   }
   if (b.soort === 'cases') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${b.toelichting ? `<p class="voet-blok">${esc(b.toelichting)}</p>` : ''}<div class="cases">${
@@ -308,7 +348,7 @@ function blokHtml(b, meetsleutel = null) {
     if (!(b.regels || []).length) return '';
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="credits">${
       (b.regels || []).map((r, j) => `<li${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}>${esc(r.credit)}${r.voorwaarde ? `<span class="vw">${esc(r.voorwaarde)}</span>` : ''}</li>`).join('')
-    }</ul>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+    }</ul>${voetHtml(b, meetsleutel)}`;
   }
   if (b.soort === 'credit') {
     /* De verplichte bronvermelding van een CC BY-bron. Klein, maar niet
@@ -455,20 +495,24 @@ export const splitsbaar = (blok) => {
  * de vuller met een ANDERE maat dan waarmee hij pakt, en precies daarop liepen
  * drie van de veertien voorbeeldrapportages één pagina over.
  */
-export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null) {
+export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemetenVoet = 0) {
   const veld = LIJSTBLOKKEN[blok.soort];
   if (!veld) return [{ blok, hoogte: gemetenH }];
   const items = blok[veld] || [];
   if (items.length < 2) return [{ blok, hoogte: gemetenH }];
+
+  /* De voetnoot komt alleen onder het LAATSTE deel. Haar hoogte wordt dus
+     niet op elk deel gereserveerd maar één keer, aan het eind. */
+  const voet = blok.voet ? (Number(gemetenVoet) || 0) : 0;
 
   let vast;
   let itemH;
   if (Array.isArray(gemetenItems) && gemetenItems.length === items.length
       && gemetenItems.every((h) => typeof h === 'number' && h > 0)) {
     itemH = gemetenItems.slice();
-    /* Wat er NAAST de items staat — kop, koprij, voet — is het verschil
-       tussen de gemeten blokhoogte en de som van de items. */
-    vast = Math.max(0, gemetenH - itemH.reduce((n, h) => n + h, 0));
+    /* Wat er BOVEN de items staat — kop en koprij — is het verschil tussen de
+       gemeten blokhoogte, de som van de items en de voetnoot. */
+    vast = Math.max(0, gemetenH - itemH.reduce((n, h) => n + h, 0) - voet);
   } else {
     const geschat = hoogteVan(blok) || 1;
     const factor = gemetenH / geschat;
@@ -489,12 +533,16 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null) {
   let groep = [];
   let hoogte = vast;
   for (let i = 0; i < items.length; i += 1) {
-    if (groep.length && hoogte + itemH[i] > ruimteMm) {
+    /* Bij het LAATSTE item moet de voetnoot er ook nog bij. Past dat niet,
+       dan breekt de lijst dáár, zodat de voetnoot onder haar eigen deel
+       staat in plaats van over de bladrand te hangen. */
+    const nodig = itemH[i] + (i === items.length - 1 ? voet : 0);
+    if (groep.length && hoogte + nodig > ruimteMm) {
       delen.push({ items: groep, hoogte });
       groep = []; hoogte = vast;
     }
     groep.push(items[i]);
-    hoogte += itemH[i];
+    hoogte += nodig;
   }
   if (groep.length) delen.push({ items: groep, hoogte });
 
@@ -611,7 +659,8 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
         stukken.push({ blok, hoogte: bh });
         continue;
       }
-      stukken.push(...splitsBlok(blok, bh, ruimte, itemHoogtes(m, i, schaal)));
+      const voetH = (gemeten?.[`${m.sleutel}#${i}@voet`] || 0) * schaal;
+      stukken.push(...splitsBlok(blok, bh, ruimte, itemHoogtes(m, i, schaal), voetH));
     }
 
     let deel = [];
