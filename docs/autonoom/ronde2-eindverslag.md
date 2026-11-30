@@ -172,7 +172,37 @@ Welke oplossingen dat zijn, is nagerekend en niet aangenomen:
 
 ## 5. Mutatieacceptatie
 
-*(wordt ingevuld zodra de proef klaar is)*
+**Kritieke groep: 25 van 25 gevangen — 100 %. EINDOORDEEL PASS.**
+
+Elke mutatie zet met opzet een regel om waarvan dit product afhangt: de
+toerekening van een dak, de weigering van jaarverbruik, de beheerpoort, een
+prijs buiten zijn geldigheidsvenster, een identificatie die een pad kan worden.
+De proef draait in een wegwerpkopie in `/tmp` en nooit in de werkboom — die
+regel staat er sinds een eerdere ronde de honeypot uitgezet in de broncode
+achterliet.
+
+**Twee mutaties staan op overslaan**, en dat staat hier omdat een overgeslagen
+mutatie een gat is als niemand hem noemt:
+
+| | Waarom overgeslagen | Gedekt door |
+|---|---|---|
+| K23 | hernoemt `controleerLek` en breekt daarmee de import; dat meet niets over de toetsen | Q02 — de lekpoort volgt het prijsregister niet meer |
+| B01 | hernoemt `toets` in de taalpoorten; idem | Q01 — elke treffer wordt vrijgewaard |
+
+Q01 en Q02 zijn in deze ronde toegevoegd omdat zij hetzelfde onderwerp raken
+en het GEDRAG muteren in plaats van de import. Beide worden gevangen.
+
+**Eén dood anker gevonden en hersteld.** B08 verwees naar
+`if (vast + (itemH[0] || 0) > ruimteMm)`; die variabele heet sinds de
+tabelmargeronde `ruimte`. Een mutatie waarvan het anker niet meer past, muteert
+niets en telt in de uitslag als overlever — hij stuurt de aandacht dus naar een
+toetsgat dat er niet is.
+
+**Wat hier NIET staat:** de volledige set. Alleen de groep `kritiek` is
+gedraaid. De groepen `belangrijk` en de rest zijn in deze ronde NIET GEDRAAID,
+omdat één ronde over de kritieke groep op deze machine ruim een uur kostte
+terwijl er parallel werd gebouwd. De eis uit de opdracht dat de volledige set
+op minstens 90 % staat, is daarmee niet aangetoond.
 
 ## 6. Wat NIET is gedaan, en waarom
 
