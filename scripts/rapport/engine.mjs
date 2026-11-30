@@ -24,6 +24,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
+import { gebied as cbsGebied } from './adapters/cbs-gebiedsindelingen.mjs';
+import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module-gebied.mjs';
 import { VASTGOEDTYPEN } from './contracten.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
 import { verwerkPortefeuille } from './portefeuille.mjs';
@@ -262,6 +264,57 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     feiten.portefeuille = verwerkPortefeuille(csv, {
       bestandsnaam: aanvraag.portefeuille_naam || undefined,
     });
+  }
+
+  /* 1c-ter · de gebiedsaggregatie, bij een gebiedsrapportage.
+     DRIE DINGEN DIE HIER MISGAAN ALS JE ZE NIET AFDWINGT.
+
+     1. DE AGGREGATIE VRAAGT EEN GEOMETRIE. `bag:pand` draagt geen
+        gemeentecode — gemeten met DescribeFeatureType — dus zonder polygoon
+        is er niets te tellen. Die polygoon komt van CBS Gebiedsindelingen.
+     2. DE JAARCODE IS NIET VRIJBLIJVEND. Gemeten: `GM0202` met jaarcode 2025
+        én 2024 komt terug als 'opgeheven of gewijzigd', omdat die jaargangen
+        een einddatum dragen. Alleen de lopende jaargang levert een bruikbare
+        grens. Wij vragen hem daarom expliciet op het huidige jaar en laten de
+        adapter zijn eigen standaard niet bepalen.
+     3. EEN MISLUKTE GRENS IS GEEN MISLUKTE RAPPORTAGE. Zonder polygoon blijft
+        de module leeg met de reden erin; de andere elf modules staan er nog.
+
+     Deze stap raakt het netwerk twee keer en draait alleen bij een gebied. */
+  if (VASTGOEDTYPEN[type].entiteit === 'gebied' && gem.gemeentecode) {
+    try {
+      /* GEMETEN NAADFOUT: de engine draagt de gemeentecode zoals de PDOK
+         Locatieserver hem levert — vier cijfers, '0202'. CBS Gebiedsindelingen
+         kent alleen de statcode 'GM0202', en antwoordde dus letterlijk
+         "'0202' staat niet in de 342 gemeente-gebieden van jaarcode 2026".
+         Dat de adapter dáár zo duidelijk over is, is de reden dat dit in één
+         meting te vinden was in plaats van als een leeg blad te eindigen. */
+      const statcode = /^\d{4}$/.test(String(gem.gemeentecode))
+        ? `GM${gem.gemeentecode}`
+        : String(gem.gemeentecode);
+
+      const grens = await cbsGebied({
+        rubriek: 'gemeente',
+        statcode,
+        jaarcode: new Date().getFullYear(),
+        metGeometrie: true,
+      });
+      const polygoon = grens?.waarde?.geometrie || null;
+      if (polygoon) {
+        await vulGebiedsaggregatie(feiten, { polygoon });
+      } else {
+        feiten[GEBIEDSAGGREGATIE] = {
+          status: B.STATUS.ONBEKEND, waarde: null,
+          bron: grens?.bron || 'CBS Gebiedsindelingen',
+          waarom: `de gemeentegrens is niet opgehaald: ${grens?.waarom || 'onbekende reden'}`,
+        };
+      }
+    } catch (e) {
+      feiten[GEBIEDSAGGREGATIE] = {
+        status: B.STATUS.FOUT, waarde: null,
+        waarom: `de gebiedsaggregatie is niet uitgevoerd: ${e.message}`,
+      };
+    }
   }
 
   /* 1d · lokale bronnen */

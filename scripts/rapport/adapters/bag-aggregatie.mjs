@@ -84,6 +84,9 @@ import { STATUS, HERKOMST, RECHTEN } from '../bronnen.mjs';
 
 const BAG_WFS = 'https://service.pdok.nl/lv/bag/wfs/v2_0';
 const UA = 'vibe-report-engine/0.1 (gebiedsaggregatie; read-only)';
+
+/* Getallen in teksten die een klant leest. */
+const nl = (n) => (typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('nl-NL') : String(n));
 /* Ruimer dan de 15 s van `bronnen.mjs`: een hits-telling over een hele
    gemeente is bij PDOK een echte ruimtelijke vraag en geen sleutelzoekactie. */
 const TIMEOUT_MS = Number(process.env.RAPPORT_GEBIED_TIMEOUT_MS || 30000);
@@ -545,7 +548,11 @@ export async function gebiedsaggregatie({
       panden_gemeten: 0,
       volledig: false,
       waarom:
-        `dit gebied heeft ${totaal.getal} panden en het budget staat op ${max_panden}. Een ` +
+        /* MET DUIZENDSCHEIDING. Deze `waarom` is geen logregel: hij reist
+           letterlijk mee naar het blad en stond daar als "93276 panden en het
+           budget staat op 2000". Een adapter die tekst schrijft die een klant
+           leest, schrijft die tekst in het Nederlands. */
+        `dit gebied heeft ${nl(totaal.getal)} panden en het budget staat op ${nl(max_panden)}. Een ` +
         'volledige geometrie-ophaling is gemeten op 555 kB per 869 panden; voor dit gebied is dat ' +
         'tientallen megabytes. Een steekproef zou hier een extrapolatie worden en die geven wij niet.',
     };

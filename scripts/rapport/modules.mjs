@@ -32,6 +32,7 @@ import { tijdlijn, hoogteUitSvg } from './design/grafiek.mjs';
 import { subsidiesModule } from './module-subsidies.mjs';
 import { wetgevingModule } from './module-wetgeving.mjs';
 import { initiatievenModule } from './module-initiatieven.mjs';
+import { gebiedModule } from './module-gebied.mjs';
 import { infrastructuurModule } from './module-infrastructuur.mjs';
 
 /* MODULESTATUS woont in `contracten.mjs`. Hier staat hij alleen nog als
@@ -985,6 +986,9 @@ export const MODULES = [
   { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, kern: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
   { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, kern: true, nietBijEntiteit: ['gebied', 'portefeuille'] },
   { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, kern: true, alleenBijEntiteit: ['portefeuille'] },
+  /* Alleen bij een gebied: bij een pand telt deze module de panden van de
+     hele gemeente en dat is niet waar de lezer om vroeg. */
+  { sleutel: 'gebied', fn: gebiedModule, minimumset: false, kern: true, alleenBijEntiteit: ['gebied'] },
   { sleutel: 'kansen', fn: kansenModule, minimumset: false, kern: true },
   { sleutel: 'subsidies', fn: subsidiesModule, minimumset: false, kern: false },
   { sleutel: 'infrastructuur', fn: infrastructuurModule, minimumset: false, kern: true },

@@ -231,6 +231,7 @@ tr:last-child td{border-bottom:0}
   padding:3.5mm 0;border-bottom:1px solid var(--hairline);break-inside:avoid;
 }
 .stappen li:last-child{border-bottom:0}
+.stappen--kaal li{grid-template-columns:1fr}
 .wie{font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--blauw-700)}
 .wie--u{color:var(--slate)}
 .stappen .wat{font-weight:600;margin:0 0 1mm;font-size:10pt}
@@ -390,8 +391,19 @@ function blokHtml(b, meetsleutel = null) {
     return `<p class="credit">${esc(b.tekst)}</p>`;
   }
   if (b.soort === 'stappen') {
-    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="stappen">${
-      (b.stappen || []).map((s, j) => `<li${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}><span class="wie ${s.wie === 'u' ? 'wie--u' : ''}">${esc(s.wie === 'u' ? 'u' : s.wie)}</span><div><p class="wat">${esc(s.wat)}</p><p class="waarom">${esc(s.waarom)}</p></div></li>`).join('')
+    /* DE WIE-KOLOM VERDWIJNT ALS ZIJ NIETS ONDERSCHEIDT. Bij vervolgstappen
+       staat er afwisselend 'u' en 'Vibe Energy' en is die kolom de kern van
+       het blad: zij zegt wie aan zet is. In de wachtlijst van de kansenmodule
+       is élke regel 'u', en dan stond er acht keer een eenzame kleine letter
+       in de linkermarge — gemeten op blad 6 van de gebiedsrapportage Arnhem.
+       Een kolom met één waarde is geen kolom. */
+    const stappen = b.stappen || [];
+    const wieën = new Set(stappen.map((s) => s.wie).filter(Boolean));
+    const metWie = wieën.size > 1;
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="stappen${metWie ? '' : ' stappen--kaal'}">${
+      stappen.map((s, j) => `<li${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}>${
+        metWie ? `<span class="wie ${s.wie === 'u' ? 'wie--u' : ''}">${esc(s.wie === 'u' ? 'u' : s.wie)}</span>` : ''
+      }<div><p class="wat">${esc(s.wat)}</p><p class="waarom">${esc(s.waarom)}</p></div></li>`).join('')
     }</ul>`;
   }
   return '';
@@ -1187,3 +1199,6 @@ function netbeheerderUit(rapport) {
   if (regels.length > 1) return 'zie blad over de netbeheerder';
   return regels[0].waarde;
 }
+
+/* Alleen voor de opmaakregressietoetsen; de renderer bouwt zelf hele documenten. */
+export { blokHtml as _blokHtmlVoorTests };

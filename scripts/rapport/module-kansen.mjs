@@ -86,6 +86,17 @@ function handelingsblok(kansen) {
    zes rijen die elk 'wij hebben uw verbruik nodig' zeggen, staat er één zin:
    deze zes oplossingen wachten op hetzelfde gegeven.
    ========================================================================== */
+/**
+ * Een zinsdeel wordt een zin: hoofdletter voorop, afsluitend leesteken achter.
+ * Laat bestaande interpunctie staan en raakt een lege tekst niet aan.
+ */
+function alsZin(tekst) {
+  const t = String(tekst || '').trim();
+  if (!t) return '';
+  const met = t.charAt(0).toUpperCase() + t.slice(1);
+  return /[.!?…]$/.test(met) ? met : `${met}.`;
+}
+
 function wachtblok(kansen) {
   const wachtend = kansen.filter((k) => k.klasse === KLASSE.AFHANKELIJK);
   if (!wachtend.length) return null;
@@ -108,7 +119,8 @@ function wachtblok(kansen) {
     .map(([sleutel, namen]) => {
       const tekst = gegevenTekst(sleutel);
       return {
-        wie: 'u',
+        /* GEEN `wie`: in dit blok is dat altijd 'u' en de renderer laat de
+           kolom dan weg. Zie de toelichting bij `soort: 'stappen'`. */
         wat: tekst.charAt(0).toUpperCase() + tekst.slice(1),
         waarom: namen.length === 1
           ? `Hiermee kunnen wij ${namen[0].toLowerCase()} beoordelen.`
@@ -222,7 +234,13 @@ export function kansenModule(feiten, ctx = {}) {
     (k) => k.urgentie === URGENTIE.KNELPUNT || k.urgentie === URGENTIE.TERMIJN,
   );
   if (dringend.length) {
-    const redenen = [...new Set(dringend.map((k) => k.urgentieReden))];
+    /* De urgentieredenen zijn ZINSDELEN. Zij worden elders midden in een zin
+       gebruikt en beginnen daarom klein en eindigen zonder punt. Achter elkaar
+       geplakt met een spatie leverde dat op blad 6 letterlijk op:
+       "…staat achter in de rij Dat raakt optimalisatie…" — twee zinnen zonder
+       punt ertussen, beginnend met een kleine letter. Een zinsdeel wordt hier
+       een zin, en dat gebeurt op één plek zodat elke volgende reden het erft. */
+    const redenen = [...new Set(dringend.map((k) => k.urgentieReden))].map(alsZin);
     blokken.push({
       soort: 'voorbehoud',
       kop: 'Waarom dit niet kan wachten',

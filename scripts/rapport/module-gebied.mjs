@@ -102,12 +102,32 @@ function zonderPunt(s) {
   return String(s || '').trim().replace(/\.$/, '');
 }
 
-/** Een percentage in het Nederlands. Onder 1 % met een decimaal, anders heel. */
+/**
+ * Een percentage in het Nederlands.
+ *
+ * EEN AFRONDING MAG DE UITKOMST NIET VERANDEREN. Gemeten op de
+ * gebiedsrapportage Arnhem: 93.196 van 93.276 panden is 99,914 %, en dat
+ * werd afgerond "100 %" — op een blad dat er direct onder zet dat 80 panden
+ * geen bouwjaar dragen. Een lezer ziet dan een tabel die zichzelf tegenspreekt
+ * en gaat terecht aan de rest twijfelen.
+ *
+ * Twee grenzen, en beide kant op: 100 % betekent ALLES, 0 % betekent NIETS.
+ * Is het dat niet, dan wordt er niet naartoe afgerond maar vanaf.
+ */
 function pct(deel, heel) {
   if (!isGetal(deel) || !isGetal(heel) || heel <= 0) return null;
   const p = (deel / heel) * 100;
-  const dec = p > 0 && p < 1 ? 1 : 0;
-  return `${p.toLocaleString('nl-NL', { minimumFractionDigits: dec, maximumFractionDigits: dec })} %`;
+  const volledig = deel >= heel;
+  const leeg = deel <= 0;
+
+  let dec = p > 0 && p < 1 ? 1 : 0;
+  if (!volledig && Number(p.toFixed(dec)) >= 100) dec = 1;
+
+  let toon = Number(p.toFixed(dec));
+  if (!volledig && toon >= 100) toon = Math.floor(p * 10 ** dec) / 10 ** dec;
+  if (!leeg && toon <= 0) { dec = 1; toon = Math.ceil(p * 10) / 10; }
+
+  return `${toon.toLocaleString('nl-NL', { minimumFractionDigits: dec, maximumFractionDigits: dec })} %`;
 }
 
 /**
@@ -119,6 +139,12 @@ function pct(deel, heel) {
  */
 export function dekking(n, van) {
   if (!isGetal(n) || !isGetal(van) || van <= 0 || n < 0) return null;
+  /* EEN DEEL KAN NIET GROTER ZIJN DAN HET GEHEEL. Gebeurt dat toch, dan is er
+     dubbel geteld of staat de noemer verkeerd, en zou hier "over 900 van de
+     869 panden (104 %)" komen te staan. Dat is geen dekking maar een storing,
+     en een storing hoort het getal te laten vervallen in plaats van het op te
+     maken. Dit was een gat: de drempel bestond alleen aan de onderkant. */
+  if (n > van) return null;
   return `over ${getal(n)} van de ${getal(van)} panden (${pct(n, van)})`;
 }
 
@@ -353,8 +379,17 @@ function gebruiksfunctieBlok(w, t) {
   const som = posten.reduce((s, p) => s + p.panden, 0);
   const geteld = som + (onbekend || 0);
   const sluit = isGetal(t.aantal) && geteld === t.aantal;
-  const dek = dekking(som, t.aantal);
-  if (!dek) {
+  /* DIT BLOK LEENT DE DEKKINGSREGEL NIET.
+     `dekking()` weigert sinds de opmaakronde een deel dat groter is dan het
+     geheel, omdat zoiets bij een TELLING een storing is. Hier is het dat
+     juist niet: één pand kan twee gebruiksdoelen dragen, dus kunnen de posten
+     bij elkaar hoger uitkomen dan het aantal panden. Die uitkomst is echt en
+     wordt daarom getoond — met het voorbehoud eronder dat de rijen niet bij
+     elkaar opgeteld mogen worden.
+
+     Wat dit blok wél nodig heeft, is een NOEMER. Zonder aantal panden is een
+     verdeling geen verdeling, en dat is de enige weigering die hier past. */
+  if (!isGetal(t.aantal) || t.aantal <= 0) {
     return {
       soort: 'voorbehoud',
       kop: 'Naar gebruiksfunctie hebben wij niet geteld',
@@ -363,6 +398,8 @@ function gebruiksfunctieBlok(w, t) {
         + 'zij gaan. Zonder die noemer is een verdeling geen verdeling.',
     };
   }
+  const dek = dekking(som, t.aantal)
+    || `over een verdeling die ${getal(som)} keer een functie telt bij ${getal(t.aantal)} panden`;
 
   return {
     soort: 'tabel',
@@ -719,3 +756,6 @@ export async function vulGebiedsaggregatie(feiten, opties = {}) {
   feiten[FEITSLEUTEL] = await gebiedsaggregatie(opties);
   return feiten;
 }
+
+/* Alleen voor de opmaakregressietoetsen; `pct` is bewust niet openbaar. */
+export { pct as _pctVoorTests };

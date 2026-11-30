@@ -65,12 +65,22 @@ const VOORBEHOUD_ZINNEN = [
   /LET OP: landelijk is geen lokale beschikbaarheid\.?/gi,
 ];
 
-function kort(tekst, max = 150) {
+/* GEMETEN: de terugval kapte op teken 147 af, midden in een woord — "dan
+   wordt geen trans…" en "de capaciteitskaart is voor een commercieel…" stonden
+   zo in de gebiedsrapportage Arnhem. Een afkapping hoort op een zinsgrens te
+   vallen, en als die er niet is op een woordgrens; nooit in een woord. */
+function kort(tekst, max = 170) {
   const t = String(tekst || '').trim();
   if (!t) return '';
   if (t.length <= max) return t;
-  const knip = t.slice(0, max).lastIndexOf('. ');
-  return knip > 60 ? t.slice(0, knip + 1) : `${t.slice(0, max - 3)}…`;
+
+  const venster = t.slice(0, max);
+  const zin = venster.lastIndexOf('. ');
+  if (zin > 60) return t.slice(0, zin + 1);
+
+  const woord = venster.lastIndexOf(' ');
+  const knip = woord > 40 ? woord : max;
+  return `${t.slice(0, knip).replace(/[\s,;:]+$/, '')}…`;
 }
 
 function korteReden(v, landelijk = false) {
@@ -208,3 +218,6 @@ export function infrastructuurModule(feiten, ctx = {}) {
 }
 
 export { VORMSTATUS };
+
+/* Alleen voor de opmaakregressietoetsen. */
+export { kort as _kortVoorTests };
