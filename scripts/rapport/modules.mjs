@@ -678,6 +678,28 @@ export function dakEnOpbrengst(f, ctx) {
     });
   }
 
+  /* WIE HIEROVER BESLIST.
+     `bepaalToerekening()` rekent dit al uit en zet het in `potentieel.besluit`:
+     een ondernemer huurt en beslist niet over het dak, een beheerder adviseert
+     maar beslist niet. GEMETEN: dat veld werd berekend en door GEEN ENKELE
+     module gerenderd. Daardoor was de rapportage voor een huurder van een
+     kantoorpand met 23 eenheden LETTERLIJK gelijk aan die voor de eigenaar —
+     op het rapportnummer na. Dat is precies het verwijt dat een rapportage
+     onvoldoende op de aanvrager is toegesneden, en het was één blok.
+
+     Het blok staat hier en niet in de vervolgstappen: de lezer moet het zien
+     bij het getal waar het over gaat, niet drie bladen verderop. */
+  const besluit = f?.toerekening?.potentieel?.besluit;
+  if (besluit?.nodig && besluit.stap) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: besluit.beschikt_over_dak === false
+        ? 'Dit potentieel is niet van u om over te beslissen'
+        : 'Hier hoort een besluit bij',
+      tekst: besluit.stap,
+    });
+  }
+
   /* DE VERPLICHTE 3DBAG-CREDIT. De CC BY 4.0-voorwaarden van de 3DBAG eisen
      deze regel letterlijk, en in gedrukte media de uitgebreide variant met een
      verwijzing naar 3dbag.nl. Hij staat daarom in de module die de dakdata

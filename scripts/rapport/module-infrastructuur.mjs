@@ -80,7 +80,11 @@ function kort(tekst, max = 170) {
 
   const woord = venster.lastIndexOf(' ');
   const knip = woord > 40 ? woord : max;
-  return `${t.slice(0, knip).replace(/[\s,;:]+$/, '')}…`;
+  /* DE SPATIE VOOR HET BELETSELTEKEN IS EEN AFSPRAAK, geen opmaakkeuze.
+     Zij maakt het verschil tussen een woord dat is afgekapt ('trans…') en een
+     heel woord gevolgd door weggelaten tekst ('niet …') leesbaar — voor een
+     mens én voor de bladkeuring, die precies op dat onderscheid zoekt. */
+  return `${t.slice(0, knip).replace(/[\s,;:]+$/, '')} …`;
 }
 
 function korteReden(v, landelijk = false) {

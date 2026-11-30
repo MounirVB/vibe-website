@@ -20,6 +20,7 @@
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
 import { kansenmatrix } from './kansen/matrix.mjs';
+import { sorteerNaarIntentie, antwoordOpDeVraag } from './intentie.mjs';
 import { gegevenTekst } from './kansen/regels.mjs';
 import {
   KLASSE, KLASSELABEL, KLASSEUITLEG, COMMERCIEEL, TECHNISCH, FINANCIEEL, BEWIJS, URGENTIE,
@@ -218,9 +219,23 @@ export function kansenModule(feiten, ctx = {}) {
   const uitkomst = kansenmatrix(feiten, ctx, {
     prijzenBeschikbaar: Boolean(ctx.prijzenBeschikbaar),
   });
-  const { kansen } = uitkomst;
+
+  /* DE ZOEKINTENTIE BEPAALT DE VOLGORDE EN NOOIT DE BEOORDELING.
+     `kansenmatrix` heeft de klassen al vastgesteld op bewijs; hier schuift
+     alleen binnen een klasse de oplossing naar voren waarvoor iemand kwam.
+     Een kernoplossing die hier NIET relevant is, schuift dus NIET voor een
+     concrete kans — dat zou van een advies een folder maken. */
+  const intentie = ctx.intentie || feiten._intentie || null;
+  const kansen = sorteerNaarIntentie(uitkomst.kansen, intentie);
+
+  /* HET ANTWOORD OP DE VRAAG WAARMEE IEMAND BINNENKWAM, bovenaan het blad.
+     Juist als het antwoord NEE is, hoort het er te staan: wie van een
+     laadpleinpagina komt en hier leest dat laden niet de eerste stap is,
+     krijgt informatie die hij nergens anders gratis krijgt. */
+  const antwoord = antwoordOpDeVraag(kansen, intentie);
 
   const blokken = [
+    antwoord,
     handelingsblok(kansen),
     wachtblok(kansen),
     uitsluitblok(kansen),

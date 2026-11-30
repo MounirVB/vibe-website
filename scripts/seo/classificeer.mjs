@@ -64,6 +64,17 @@ export const UITVOERPAD = join(WORTEL, 'data', 'seo', 'paginaclassificatie.json'
    intelligence/, beheer/ en aanvraag/ zijn applicaties achter een grendel. */
 export const UITGESLOTEN_MAPPEN = [
   'node_modules', 'api', 'uitvoer', 'docs', 'intelligence', 'beheer', 'aanvraag', '.git',
+  /* `scripts` erbij, en de reden is gemeten: een nieuwe laag zette vier
+     HTML-fixtures in `scripts/authority/test/fixtures/` — besluitteksten uit
+     de Staatscourant waar een parser op getoetst wordt. De scan telde die als
+     publieke pagina's en de poort 'elke publieke pagina heeft een
+     classificatie' werd rood op bestanden die nooit worden uitgeleverd.
+
+     Een .html onder `scripts/` is per definitie geen publieke pagina: dat is
+     gereedschap of testmateriaal. De regel hoort hier en niet in de poort,
+     want anders moet elke volgende laag die een fixture neerzet hem opnieuw
+     ontdekken via een rood scherm. */
+  'scripts',
 ];
 
 /* ------------------------------------------------------------- PAGINATYPEN

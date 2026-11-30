@@ -37,7 +37,7 @@
    GELDIGE uitkomst met een reden, nooit een schatting.
    ========================================================================== */
 import { STATUS } from './bronnen.mjs';
-import { VASTGOEDTYPEN, ROLLEN } from './contracten.mjs';
+import { VASTGOEDTYPEN, ROLLEN, beslissingsgebieden } from './contracten.mjs';
 
 /** Waaraan iets wordt toegerekend. `null` betekent: aan niets. */
 export const AAN = {
@@ -190,7 +190,14 @@ function besluitstap({ rol, rolInfo, beschiktOverDak, dakElders, meerEigenaren }
     return {
       nodig: true, rol: rol ?? null, beschikt_over_dak: false,
       stap: naam
-        ? `Een ${naam} beslist over ${rolInfo.beslist_over.join(', ')} en niet over het dak. ` +
+        /* TWEE DINGEN GEMETEN AAN DEZE ENE ZIN.
+           1. Hier stond `rolInfo.beslist_over.join(', ')`, en dat zette
+              "eigen_installatie, eigen_aansluiting" letterlijk op het blad.
+           2. Na het vertalen botste de persoon: "Een ondernemer beslist over
+              UW eigen installaties" — derde persoon in de eerste helft, tweede
+              persoon in de tweede. De rest van de rapportage spreekt de lezer
+              aan met u, dus doet deze zin dat ook. */
+        ? `U beslist als ${naam} over ${beslissingsgebieden(rolInfo.beslist_over)}, en niet over het dak. ` +
           'Het potentieel staat hier om het gesprek te openen; het besluit vraagt de eigenaar.'
         : 'De rol van de aanvrager is niet opgegeven. Wij nemen niet aan dat de lezer over het ' +
           'dak beschikt: het potentieel staat hier onder voorbehoud van instemming van de eigenaar.',

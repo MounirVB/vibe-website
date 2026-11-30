@@ -8,6 +8,7 @@
    node scripts/rapport/cli.mjs --uit <momentopname.json>  # herbouw, zonder netwerk
 
    Vlaggen: --map <uit>  --geen-pdf  --zonder <module,module>  --synthetisch
+            --intentie <sleutel>  --kwalificatie '{"netbeperking":true}'
    ========================================================================== */
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
@@ -294,6 +295,16 @@ async function hoofd() {
           huisnummer: vlag('huisnummer') || undefined,
           postcode: vlag('postcode') || undefined,
           synthetisch: heeft('synthetisch'),
+          /* ZOEKINTENTIE EN KWALIFICATIE, zoals de aanvraagpagina ze meestuurt.
+             Zonder deze twee kon via de CLI geen rapportage worden gemaakt die
+             gelijk is aan wat een bezoeker krijgt, en dus ook geen vergelijking
+             van hetzelfde pand onder een andere intentie of met andere
+             antwoorden. `schoonKwalificatie()` in de engine weigert hier
+             evengoed een verboden veld — de CLI is geen achterdeur. */
+          intentie: vlag('intentie') || undefined,
+          kwalificatie: vlag('kwalificatie')
+            ? JSON.parse(String(vlag('kwalificatie')))
+            : undefined,
           ...(vlag('adres') ? ontleedAdres(String(vlag('adres'))) : {}),
         },
       }];

@@ -51,6 +51,51 @@ export const HERKOMSTKLASSE = {
    §10 en PROP-03. Dezelfde gebiedsdata moet per rol tot andere inzichten
    leiden. De rol bepaalt WAT er wordt getoond en WELKE vervolgstap past —
    nooit WELKE getallen er uitkomen. */
+/* ==========================================================================
+   WAAR EEN ROL OVER BESLIST, IN HET NEDERLANDS
+   --------------------------------------------------------------------------
+   `beslist_over` draagt codesleutels, en die reisden tot nu toe ONVERTAALD
+   naar het klantdocument: "Een ondernemer beslist over eigen_installatie,
+   eigen_aansluiting en niet over het dak." Een lezer ziet daar een storing,
+   en terecht — dat is een variabelenaam en geen Nederlands.
+
+   `beslissingsgebied()` weigert een onbekende sleutel in plaats van hem door
+   te laten: een nieuwe sleutel in ROLLEN zonder vertaling hoort hier zichtbaar
+   stuk te gaan en niet stil op een blad te eindigen.
+   ========================================================================== */
+export const BESLISSINGSGEBIED = {
+  dak: 'het dak',
+  aansluiting: 'de aansluiting',
+  installatie: 'de installaties',
+  eigen_aansluiting: 'uw eigen aansluiting',
+  eigen_installatie: 'uw eigen installaties',
+  eigen_woning: 'uw eigen woning',
+  collectief: 'gezamenlijke voorzieningen',
+  gebied: 'het gebied',
+  beleid: 'het beleid',
+  advies: 'het advies dat u uitbrengt',
+  portefeuille: 'de portefeuille',
+  nieuwbouw: 'nieuwbouw',
+};
+
+/** De leesbare naam van een beslissingsgebied. Werpt bij een onbekende sleutel. */
+export function beslissingsgebied(sleutel) {
+  const t = BESLISSINGSGEBIED[sleutel];
+  if (!t) {
+    throw new Error(
+      `beslissingsgebied: '${sleutel}' heeft geen Nederlandse naam; vul BESLISSINGSGEBIED aan`,
+    );
+  }
+  return t;
+}
+
+/** Een opsomming van gebieden: 'het dak, de aansluiting en de installaties'. */
+export function beslissingsgebieden(sleutels) {
+  const namen = (sleutels || []).map(beslissingsgebied);
+  if (namen.length <= 1) return namen[0] || '';
+  return `${namen.slice(0, -1).join(', ')} en ${namen[namen.length - 1]}`;
+}
+
 export const ROLLEN = {
   ondernemer: { label: 'Ondernemer', beslist_over: ['eigen_installatie', 'eigen_aansluiting'], collectief: false },
   eigenaar: { label: 'Vastgoedeigenaar', beslist_over: ['dak', 'aansluiting', 'installatie'], collectief: false },
