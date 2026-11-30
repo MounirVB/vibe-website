@@ -91,6 +91,13 @@ const heeft = (n) => argv.includes(`--${n}`);
 /* De toetsenbundels. Een mutatie draait alleen de bundel die hem hoort te
    vangen; de hele suite draaien kost dertig keer zoveel tijd en voegt niets
    toe — wat elders faalt, hoort daar een eigen mutatie te hebben. */
+/* Hoe lang één toetsenbundel mag duren onder een mutatie.
+   Normaal is dat onder de minuut. Tien minuten — de eerste waarde — betekent
+   dat één hangende mutatie de hele proef tien minuten stillegt, en dat is
+   gebeurd. Drie minuten is ruim drie keer de normale duur en snel genoeg om
+   een hanger als hanger te herkennen. */
+const BUNDEL_TIJDSLIMIET_MS = 180000;
+
 const BUNDELS = {
   rapport: 'scripts/rapport/test/rapport.test.mjs',
   uitgifte: 'scripts/rapport/test/uitgifte.test.mjs',
@@ -389,8 +396,14 @@ const teDraaien = MUTATIES.filter((m) => !m.overslaan && (!GROEP || m.groep === 
 function draaiBundels(namen) {
   const paden = namen.map((n) => BUNDELS[n]).filter(Boolean);
   const uit = spawnSync(process.execPath, ['--test', ...paden], {
-    cwd: WORTEL, encoding: 'utf8', timeout: 600000,
+    cwd: WORTEL, encoding: 'utf8', timeout: BUNDEL_TIJDSLIMIET_MS,
   });
+  /* EEN TIJDSLIMIET IS GEEN GROEN. Gemeten: een mutatie liet een bundel
+     hangen in plaats van falen — de code wachtte op iets wat nooit kwam.
+     `spawnSync` geeft dan status null, en `status === 0` is daarop false, dus
+     de mutatie telt terecht als gevangen. Dit staat er zodat niemand de
+     vergelijking "verbetert" naar `status !== 0`, want dan zou een hangende
+     bundel als overlever lezen. */
   return uit.status === 0;
 }
 
