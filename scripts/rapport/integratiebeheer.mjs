@@ -202,6 +202,8 @@ export const BRONREGISTER = {
   },
 
   cbs: {
+    /* data/bewijs/vestigingen.json en bedrijfstakken.json — door de engine ingelezen */
+    levert_uit_bestand: true,
     naam: 'CBS OData',
     register: 'A', register_b: ['B5'], klasse: 'A',
     endpoint: 'https://datasets.cbs.nl/odata/v1/CBS/81575NED',
@@ -226,6 +228,8 @@ export const BRONREGISTER = {
   },
 
   bestuurlijke_gebieden: {
+    /* data/geo/bestuurlijke-gebieden.json — levert de formele gemeentenaam onder CC BY 4.0 */
+    levert_uit_bestand: true,
     naam: 'PDOK Bestuurlijke Gebieden',
     register: 'A', register_b: [], klasse: 'A',
     endpoint: 'https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items',
@@ -445,6 +449,8 @@ export const BRONREGISTER = {
      tekstwijziging als gegevenswijziging lezen. Opnieuw meten is mensenwerk
      en gebeurt uiterlijk bij de gemeten sluitingsdatum. */
   rvo_subsidies: {
+    /* data/prijzen/prijsstaffels.json — de SPRILA-bedragen, met de meting in docs/implementatie-fase1/sprila-herverificatie.md */
+    levert_uit_bestand: true,
     naam: 'RVO — subsidiepagina’s',
     register: 'B', register_b: ['B9'], klasse: 'A',
     endpoint: null,   // register B noteert paden, geen volledige URL met host
@@ -893,7 +899,21 @@ export function statusVan(sleutel, staat = {}, { nu = Date.now(), omgeving = pro
   if (b.licentie_onbevestigd) return INTEGRATIESTATUS.WACHT_OP_LICENTIE;
 
   if (b.secretnaam && !omgeving?.[b.secretnaam]) return INTEGRATIESTATUS.WACHT_OP_SLEUTEL;
-  if (!b.adapter) return INTEGRATIESTATUS.NIET_GECONFIGUREERD;
+
+  /* LEVERT DEZE BRON? Een adapterfunctie is één manier; een bestand in de
+     repository dat de engine inleest, is een andere.
+
+     Hier stond alleen `if (!b.adapter)`. Gevolg op het beheerscherm: PDOK
+     Bestuurlijke Gebieden en de CBS-cijfers stonden op NIET_GECONFIGUREERD
+     naast een rapportage die hun waarden toonde. Een operationeel scherm dat
+     'niet ingericht' zegt over een bron die zojuist geleverd heeft, is erger
+     dan geen scherm — het leidt de aandacht naar de verkeerde regel.
+
+     `levert_uit_bestand` zegt dat de bron via de repository loopt. Hij staat
+     op de bron en niet op `opslag === IN_REPOSITORY`: IBIS ligt óók in de
+     repository maar wordt door geen enkele module gelezen, en die hoort wél
+     als niet-ingericht te lezen. */
+  if (!b.adapter && !b.levert_uit_bestand) return INTEGRATIESTATUS.NIET_GECONFIGUREERD;
 
   const fout = r.laatste_fout;
   if (fout && (!r.laatste_ok || fout.wanneer >= r.laatste_ok)) {

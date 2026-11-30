@@ -107,7 +107,7 @@ export function werkBij(id, velden) {
 }
 
 /** Legt de voltooide artefacten vast en zet de status op GEREED. */
-export function bewaarResultaat(id, { rapport, html, pdf, momentopname }) {
+export function bewaarResultaat(id, { rapport, html, pdf, momentopname, duurMs = null }) {
   const map = mapVoor(id);
   mkdirSync(map, { recursive: true });
   if (html) writeFileSync(join(map, 'rapport.html'), html);
@@ -119,8 +119,18 @@ export function bewaarResultaat(id, { rapport, html, pdf, momentopname }) {
     dataversie: rapport?.dataversie || null,
     generatiedatum: rapport?.generatiedatum || null,
     titel: rapport?.titel || null,
+    /* DE REDEN VAN EEN WEIGERING HOORT BEWAARD TE BLIJVEN. Zonder deze regel
+       stond er in het beheerscherm een rij ONVOLDOENDE_DATA zonder uitleg, en
+       dan moet een beheerder de serveruitvoer in om te zien of het aan het
+       adres lag of aan een bron die eruit lag. */
+    waarom: rapport?.status === 'ONVOLDOENDE_DATA' ? (rapport.waarom || null) : null,
     modules: (rapport?.modules || []).map((m) => ({ naam: m.naam, sleutel: m.sleutel, status: m.status, waarom: m.waarom })),
     heeftPdf: Boolean(pdf),
+    /* TWEE GETALLEN VOOR HET BEHEERSCHERM. Zonder deze twee kan een beheerder
+       niet zien of de keten trager wordt of dat documenten uit hun maat
+       lopen, en dan merkt hij het pas als een klant belt. */
+    pdf_bytes: pdf ? pdf.length : null,
+    duur_ms: typeof duurMs === 'number' ? Math.round(duurMs) : null,
   });
 }
 
@@ -193,6 +203,60 @@ export function verwijderVoorSleutel(zoeksleutel) {
 }
 
 /** Het publieke statusobject — wat de API aan een aanvrager mag teruggeven. */
+/**
+ * Alle rapportages, nieuwste eerst — voor het beheerscherm.
+ *
+ * GEEN CONTACTGEGEVENS. Die staan er ook niet: `schoonAanvraag()` haalt ze er
+ * bij het aanmaken al uit, en de postbus zit in de mailadapter. Een
+ * beheerscherm dat per ongeluk een e-mailadres toont, is een beheerscherm dat
+ * je niet kunt delen; dit scherm kan dat wel, omdat het die gegevens
+ * eenvoudigweg niet heeft.
+ *
+ * Een map met een onleesbare of ontbrekende meta.json wordt OVERGESLAGEN en
+ * niet als lege regel opgevoerd: een lijst met gaten erin leest als verlies.
+ * Het aantal overgeslagen mappen komt wel mee, zodat het niet stil blijft.
+ */
+export function lijst({ limiet = 200, nu = Date.now() } = {}) {
+  let mappen;
+  try {
+    mappen = readdirSync(WORTEL, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && geldigId(d.name))
+      .map((d) => d.name);
+  } catch {
+    return { rapportages: [], overgeslagen: 0, totaal: 0 };
+  }
+
+  const rijen = [];
+  let overgeslagen = 0;
+  for (const id of mappen) {
+    const meta = lees(id);
+    if (!meta || !meta.rapport_id) { overgeslagen += 1; continue; }
+    rijen.push({
+      rapport_id: meta.rapport_id,
+      status: meta.status,
+      aangemaakt: meta.aangemaakt || null,
+      bijgewerkt: meta.bijgewerkt || null,
+      vervalt: meta.vervalt || null,
+      verlopen: isVerlopen(meta, { nu }),
+      titel: meta.titel || null,
+      dataversie: meta.dataversie || null,
+      vastgoedtype: meta.aanvraag?.vastgoedtype || null,
+      rol: meta.aanvraag?.rol || null,
+      gemeente: meta.aanvraag?.gemeente || meta.aanvraag?.plaats || null,
+      synthetisch: Boolean(meta.aanvraag?.synthetisch),
+      waarom: meta.waarom || null,
+      poortbevindingen: meta.poortbevindingen || [],
+      modules: meta.modules || [],
+      heeft_pdf: Boolean(meta.pdf_bytes),
+      pdf_bytes: meta.pdf_bytes || null,
+      duur_ms: meta.duur_ms ?? null,
+    });
+  }
+
+  rijen.sort((a, b) => String(b.aangemaakt || '').localeCompare(String(a.aangemaakt || '')));
+  return { rapportages: rijen.slice(0, limiet), overgeslagen, totaal: rijen.length };
+}
+
 export function publiekeStatus(meta) {
   if (!meta) return null;
   return {

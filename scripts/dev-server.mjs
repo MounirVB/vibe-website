@@ -41,7 +41,11 @@ process.env.RAPPORT_UITGIFTE_SLEUTEL = process.env.RAPPORT_UITGIFTE_SLEUTEL
 process.env.RAPPORT_OPSLAG = process.env.RAPPORT_OPSLAG
   || mkdtempSync(join(tmpdir(), 'vibe-dev-rapporten-'));
 
+process.env.RAPPORT_BEHEER_SLEUTEL = process.env.RAPPORT_BEHEER_SLEUTEL
+  || 'ontwikkelsleutel-beheer-uitsluitend-lokaal-48-tekens';
+
 const { maakRapportRoutes } = await import(join(WORTEL, 'api', 'rapport', 'index.js'));
+const { maakBeheerRoutes } = await import(join(WORTEL, 'api', 'rapport', 'beheer.js'));
 
 const app = express();
 app.disable('x-powered-by');
@@ -52,6 +56,11 @@ const keten = maakRapportRoutes({
 });
 app.use('/api/public/site', keten.routes);
 app.use('/', keten.uitgifteRoutes);
+
+app.use('/api/intern/beheer', maakBeheerRoutes({
+  wachtrij: keten.wachtrij, mail: keten.mail, crm: keten.crm,
+  verwerkOpnieuw: keten.verwerkOpnieuw,
+}));
 
 app.get('/api/intern/rapportage/toestand', (_req, res) => res.json({
   ok: true, wachtrij: keten.wachtrij.toestand(),
@@ -106,6 +115,8 @@ const server = app.listen(POORT, '127.0.0.1', () => {
   const p = server.address().port;
   console.log(`ontwikkelserver op http://127.0.0.1:${p}`);
   console.log(`  aanvraagreis   http://127.0.0.1:${p}/aanvraag/`);
+  console.log(`  beheer         http://127.0.0.1:${p}/beheer/`);
+  console.log(`  beheersleutel  ${process.env.RAPPORT_BEHEER_SLEUTEL}`);
   console.log(`  toestand       http://127.0.0.1:${p}/api/intern/rapportage/toestand`);
   console.log(`  opslag         ${process.env.RAPPORT_OPSLAG}`);
   console.log('  mail en CRM staan in TESTMODUS — er gaat niets naar buiten');

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beheer — Vibe Acquisition Engine</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/vibe/tokens.css">
+<link rel="stylesheet" href="/vibe/vibe.css">
+<link rel="stylesheet" href="/beheer/beheer.css">
+</head>
+<body>
+
+<header class="bh-kop">
+  <div class="bh-merk">Vibe <span>Energy</span> — beheer</div>
+  <div class="bh-kopknoppen">
+    <span class="bh-gemeten" id="gemeten"></span>
+    <button type="button" class="ve-btn" id="ververs">Ververs</button>
+  </div>
+</header>
+
+<main class="bh">
+
+  <!-- de sleutel. Zonder sleutel is er geen scherm. -->
+  <section class="bh-poort" id="poort">
+    <h1>Beheersleutel</h1>
+    <p class="bh-lead">Dit scherm toont bedrijfsvoering: aanvragen, mislukkingen en de staat van de
+    databronnen. Het staat dicht zonder sleutel — ook op deze machine.</p>
+    <div class="bh-veld">
+      <label for="sleutel">Sleutel</label>
+      <input id="sleutel" type="password" autocomplete="off" spellcheck="false">
+      <p class="bh-hint">De sleutel staat in <code>RAPPORT_BEHEER_SLEUTEL</code> op de server. Hij
+      wordt in deze sessie bewaard en nergens heen gestuurd behalve naar deze server.</p>
+    </div>
+    <div class="bh-melding" id="poort-melding" role="status" aria-live="polite"></div>
+    <button type="button" class="ve-btn ve-btn--primair" id="open">Openen</button>
+  </section>
+
+  <div id="scherm" class="is-verborgen">
+
+    <!-- kerncijfers -->
+    <section>
+      <h2>De keten nu</h2>
+      <div class="bh-kpi" id="kpi"></div>
+    </section>
+
+    <!-- wachtrij -->
+    <section>
+      <h2>Wachtrij</h2>
+      <div class="bh-paneel" id="wachtrij"></div>
+    </section>
+
+    <!-- bronnen die aandacht vragen -->
+    <section>
+      <h2>Bronnen die aandacht vragen <span class="bh-telling" id="aandacht-telling"></span></h2>
+      <p class="bh-lead">Een bron met gevolg <strong>RAPPORT_VALT_OM</strong> legt de hele keten stil;
+      <strong>MODULE_LEEG</strong> kost één blad en <strong>DEGRADEERT</strong> alleen diepgang.</p>
+      <div class="bh-paneel" id="aandacht"></div>
+    </section>
+
+    <!-- rapportages -->
+    <section>
+      <h2>Rapportages <span class="bh-telling" id="rapport-telling"></span></h2>
+      <div class="bh-filters" role="group" aria-label="Filter op status">
+        <button type="button" class="bh-filter is-aan" data-status="">Alles</button>
+        <button type="button" class="bh-filter" data-status="GEREED">Gereed</button>
+        <button type="button" class="bh-filter" data-status="BEZIG">Bezig</button>
+        <button type="button" class="bh-filter" data-status="MISLUKT">Mislukt</button>
+        <button type="button" class="bh-filter" data-status="ONVOLDOENDE_DATA">Onvoldoende data</button>
+      </div>
+      <div class="bh-paneel" id="rapportages"></div>
+    </section>
+
+    <!-- alle bronnen -->
+    <section>
+      <h2>Alle databronnen</h2>
+      <div class="bh-paneel" id="bronnen"></div>
+    </section>
+
+    <section class="bh-acties">
+      <h2>Onderhoud</h2>
+      <p class="bh-lead">Verlopen rapportages worden bij elke aanvraag al opgeruimd. Deze knop doet
+      dat nu, bijvoorbeeld vlak voor een back-up.</p>
+      <button type="button" class="ve-btn" id="ruim">Verlopen rapportages opruimen</button>
+      <span class="bh-melding" id="ruim-melding" role="status" aria-live="polite"></span>
+    </section>
+
+  </div>
+</main>
+
+<script src="/beheer/beheer.js"></script>
+</body>
+</html>

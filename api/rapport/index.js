@@ -38,11 +38,13 @@ import {
 import { maakMailadapter } from '../adapters/mail.js';
 import { maakCrmAdapter } from '../adapters/crm.js';
 import { naarLead } from './leadmapping.js';
+import * as integratiestaat from './integratiestaat.js';
 
 /* ------------------------------------------------------------------ de werker
    Van een aanvraag naar een opgeslagen rapportage. Dit is de enige functie die
    de engine aanroept. */
 async function maakEnBewaar({ rapport_id, aanvraag, contact, correlatie }, { mail, crm, log }) {
+  const begonnenOp = Date.now();
   const { rapport, feiten, bewaarMomentopname } = await maakRapport(aanvraag, {});
 
   /* De hoogtemeting en de PDF vragen een browser. Zonder browser leveren wij
@@ -79,7 +81,13 @@ async function maakEnBewaar({ rapport_id, aanvraag, contact, correlatie }, { mai
   const meta = opslag.bewaarResultaat(rapport_id, {
     rapport, html, pdf,
     momentopname: { feiten, aanvraag, gemeten, generatiedatum: rapport.generatiedatum },
+    duurMs: Date.now() - begonnenOp,
   });
+
+  /* WAT DE BRONNEN DEDEN, vastgelegd uit de feiten die wij toch al hebben.
+     Dit mag nooit de rapportage laten mislukken: het is bedrijfsinformatie
+     voor het beheerscherm en geen onderdeel van het document. */
+  integratiestaat.noteer(feiten, { dataversie: rapport.dataversie, rapport, log });
 
   /* DE POORTEN BLOKKEREN DE UITGIFTE. Een rapportage die een taal- of
      licentiebevinding draagt, gaat niet naar een klant. Dat is dezelfde regel
@@ -261,5 +269,39 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
     return res.send(pdf);
   });
 
-  return { routes: r, uitgifteRoutes: uitgifte, wachtrij, opslag, mail: mailadapter, crm: crmadapter };
+  /**
+   * Een mislukte rapportage opnieuw aanbieden, vanuit het beheerscherm.
+   *
+   * ZONDER CONTACTGEGEVENS, en dat is geen tekortkoming maar de prijs van een
+   * keuze die eerder is gemaakt: `opslag.schoonAanvraag()` haalt naam, adres
+   * en e-mail er bij het aanmaken uit, zodat een opslagmap die uitlekt geen
+   * klantenbestand is. Een herkansing kan dus geen mail sturen en geen lead
+   * aanmaken — hij maakt de RAPPORTAGE opnieuw, en de beheerder ziet in het
+   * antwoord dat hij de klant zelf moet benaderen.
+   *
+   * Dat hardop zeggen is belangrijker dan het oplossen. Een herkansing die
+   * stil geen mail stuurt, laat een beheerder denken dat de klant bediend is.
+   */
+  async function verwerkOpnieuw(rapport_id) {
+    const meta = opslag.lees(rapport_id);
+    if (!meta) throw new Error('onbekende rapportage');
+    opslag.werkBij(rapport_id, {
+      status: opslag.STATUS.BEZIG, waarom: null, poortbevindingen: [],
+    });
+    const uit = await maakEnBewaar(
+      { rapport_id, aanvraag: meta.aanvraag || {}, contact: null, correlatie: `herkans-${rapport_id}` },
+      { mail: mailadapter, crm: crmadapter, log: logger },
+    );
+    return {
+      ...uit,
+      mail: 'niet verstuurd: de contactgegevens zijn bij het aanmaken verwijderd',
+      crm: 'geen lead aangemaakt, om dezelfde reden',
+      actie_voor_beheerder: 'benader de aanvrager zelf; de rapportage staat klaar',
+    };
+  }
+
+  return {
+    routes: r, uitgifteRoutes: uitgifte, wachtrij, opslag,
+    mail: mailadapter, crm: crmadapter, verwerkOpnieuw,
+  };
 }
