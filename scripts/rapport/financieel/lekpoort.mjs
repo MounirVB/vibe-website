@@ -215,8 +215,54 @@ function vormen(ruw) {
   return {
     ruw: ontcijferd,
     kleine,
-    onderstreept: kleine.replace(/[\s-]+/g, '_'),
+    /* RUNS INEENSCHUIVEN, niet één voor één vervangen. Gemeten met een eigen
+       aanvalsproef: `pv_inkoop<span>_per_kwp` levert na het strippen van de
+       tag de tekst `pv_inkoop _per_kwp`, en die werd met een losse vervanging
+       `pv_inkoop__per_kwp` — twee onderstrepen, geen treffer. Vier van de
+       negen aanvallen kwamen zo door de poort: gesplitst over twee tags,
+       gesplitst door een leeg element, gesplitst door een commentaar, en een
+       sleutel met een dubbele onderstreep erin. */
+    onderstreept: kleine.replace(/[\s_-]+/g, '_'),
   };
+}
+
+/* ------------------------------------------------------------ base64-blobs
+   EEN RAPPORTOBJECT IN EEN ATTRIBUUT. Gemeten als ontsnapping: een JSON-blob
+   base64 in `data-state="…"` of in een scriptvariabele kwam er ongezien door.
+   Dat is geen vergezochte aanval maar de gewone vorm waarin een pagina zijn
+   staat meeneemt.
+
+   De moeilijkheid is dat dit document ook VIER woff2-fonts als base64 draagt.
+   Die decoderen naar binair, en daarom laten wij alleen blobs door de patronen
+   gaan die na decodering grotendeels LEESBAAR zijn. Zonder die zeef zou de
+   poort elk ingebed font als zone behandelen, met vier nutteloze zones per
+   document. */
+const BASE64_BLOB = /[A-Za-z0-9+/]{32,}={0,2}/g;
+const MAX_BLOB = 200000;
+
+function leesbaar(s) {
+  if (s.length < 16) return false;
+  let goed = 0;
+  for (const teken of s) {
+    const c = teken.codePointAt(0);
+    if (c === 9 || c === 10 || c === 13 || (c >= 32 && c <= 126) || (c >= 160 && c <= 0x2122)) goed += 1;
+  }
+  return goed / s.length > 0.9;
+}
+
+function base64Zones(bron) {
+  const uit = [];
+  BASE64_BLOB.lastIndex = 0;
+  let m;
+  while ((m = BASE64_BLOB.exec(bron)) !== null) {
+    if (m[0].length > MAX_BLOB) continue;
+    let ontcijferd;
+    try { ontcijferd = Buffer.from(m[0], 'base64').toString('utf8'); }
+    catch { continue; }
+    if (!leesbaar(ontcijferd)) continue;
+    uit.push({ zone: 'base64', tekst: ontcijferd, positie: m.index, waar: 'een base64-blob in het document' });
+  }
+  return uit;
 }
 
 /* ------------------------------------------------------------------ zones */
@@ -309,6 +355,9 @@ export function zonesUit(html) {
       nietGescand.push({ zone: 'data_uri', positie: m.index, waarom: `een data-URI van het type ${mime} is niet te ontcijferen` });
     }
   }
+
+  /* 5b — base64-blobs, waar ze ook staan. Zie `base64Zones()`. */
+  for (const z of base64Zones(bron)) duw(z.zone, z.tekst, z.positie, z.waar);
 
   /* 6 — de zichtbare tekst. Zelfde bewerking als `documenttekst()` in de
      licentiepoort: tags eruit, entiteiten terug. Posities kloppen hierna niet

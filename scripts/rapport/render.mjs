@@ -209,7 +209,40 @@ h2 .vervolg{font-weight:400;font-size:10pt;color:var(--slate-400)}
 .credits .vw{display:block;font-size:7.5pt;color:var(--slate-400);margin-top:.4mm}
 
 /* ---- tabel ---- */
+/* BINNEN DEZE CSS GEEN ACCENT GRAVE: het hele stijlblad staat in een
+   template-literal, dus een accent in een commentaar sluit de string. Dat
+   kostte hier een run met 'Unexpected identifier table'.
+
+   overflow-wrap:anywhere ALLEEN op cellen met een lang woord zonder spaties,
+   en NIET op elke cel en niet met table-layout:fixed. GEMETEN op blad 8 en 9 van de technische bijlage: elf bron-URL's
+   liepen de bladrand uit en werden door overflow:hidden op het blad
+   afgeknipt. De hele kolom BRON was onleesbaar en de kolom GEMETEN OP stond
+   helemaal buiten het papier — in een bijlage die juist bestaat om te laten
+   zien waar elk gegeven vandaan komt.
+
+   Een URL bevat geen spaties, dus is hij voor de regelafbreking één woord van
+   zeventig tekens; zonder anywhere breekt de browser hem nergens.
+
+   TWEE BREDERE OPLOSSINGEN ZIJN GEMETEN EN ALLEBEI TERUGGEDRAAID.
+
+   table-layout:fixed maakt alle kolommen even breed; de technische bijlage
+   liep daarmee van 17 naar 53 bladen. Een document dat drie keer zo dik wordt
+   om elf URL's te laten passen, lost het verkeerde probleem op.
+
+   overflow-wrap:anywhere op ELKE cel is subtieler en daarom gevaarlijker: het
+   verandert ook de MINIMUMBREEDTE die de auto-opmaak aan een kolom toekent,
+   want de browser mag nu overal breken. Gemeten gevolg: de bronnentabel in de
+   verantwoording kreeg een smallere kolom, werd hoger, en blad 10 van de
+   gebiedsrapportage Arnhem werd 304,1 mm op een blad van 296 — waarna de
+   printer hem in tweeën knipte en er een halfleeg blad met een losse
+   creditregel ontstond. De bladvuller had met de gemeten hoogte gerekend en
+   die klopte niet meer.
+
+   Daarom staat het op de CEL en wordt de klasse alleen gezet als de inhoud
+   een woord zonder spaties van meer dan 28 tekens draagt. Elke andere tabel
+   in het document blijft precies zoals hij was. */
 table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm;break-inside:avoid}
+td.lang{overflow-wrap:anywhere;font-size:8.5pt}
 th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:var(--slate-400);font-weight:600;padding:0 3mm 2mm 0;border-bottom:1px solid var(--hairline)}
 th:last-child,td:last-child{padding-right:0}
 th.getal,td.getal{text-align:right}
@@ -322,6 +355,17 @@ export function getalkolommen(blok) {
    te lange tabel op een rijgrens te splitsen; deed hij dat op de SCHATTING,
    dan splitste hij met een andere maat dan waarmee hij pakt, en dan loopt het
    laatste blad alsnog over. In het echte document staat het attribuut niet. */
+/* Hoe lang een aaneengesloten woord mag zijn voordat een cel 'lang' heet.
+   GEMETEN: de langste bron-URL in de bijlage is 71 tekens, de langste gewone
+   celwaarde zonder spaties is 'capaciteitsbeperkingscontract' met 29. De
+   grens ligt daar net boven, zodat een gewoon Nederlands samenstelsel niet
+   ineens overal mag breken. */
+const LANG_WOORD = 32;
+
+function isLangWoord(c) {
+  return String(c || '').split(/\s+/).some((w) => w.length > LANG_WOORD);
+}
+
 function blokHtml(b, meetsleutel = null) {
   if (b.soort === 'kenmerken') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${regelsHtml(b.regels || [])}`;
@@ -340,11 +384,15 @@ function blokHtml(b, meetsleutel = null) {
   if (b.soort === 'tabel') {
     const rechts = getalkolommen(b);
     const kl = (i) => (rechts[i] ? ' class="getal"' : '');
+    /* Een cel is LANG als zij een woord zonder spaties draagt dat niet in een
+       kolom past: een URL, een lange identificatie. Alleen die cel mag overal
+       breken — zie de toelichting bij `td.lang` in het stijlblad. */
+    const celKl = (c, i) => (rechts[i] ? ' class="getal"' : (isLangWoord(c) ? ' class="lang"' : ''));
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<table><thead><tr>${
       (b.kolommen || []).map((k, i) => `<th${kl(i)}>${esc(k)}</th>`).join('')
     }</tr></thead><tbody>${
       (b.rijen || []).map((r, j) => `<tr${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}>${
-        r.map((c, i) => `<td${kl(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')
+        r.map((c, i) => `<td${celKl(c, i)}>${esc(c)}</td>`).join('')}</tr>`).join('')
     }</tbody></table>${voetHtml(b, meetsleutel)}`;
   }
   /* EEN GRAFIEK IS AL EEN SVG. De module heeft hem gemaakt met

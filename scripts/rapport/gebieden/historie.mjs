@@ -27,9 +27,16 @@
       codes en dezelfde 342 namen.
 
    3. NAMEN ZIJN NIET STABIEL, CODES WEL. Gemeten tussen 2016 en 2026 kregen
-      zeven gemeenten een andere naam bij een ongewijzigde code, waaronder
+      ZEVEN gemeenten een andere naam bij een ongewijzigde code, waaronder
       GM0164 'Hengelo' → 'Hengelo (O.)' en GM0888 'Beek' → 'Beek (L.)'. Een
       rapport dat op naam sleutelt, verliest die zeven stil.
+
+      `vergelijkJaargangen()` meldt er ZES, en dat is geen fout maar een
+      definitie: de zevende is GM0820 'Nuenen. Gerwen en Nederwetten' →
+      'Nuenen, Gerwen en Nederwetten', waar alleen een punt een komma werd. Op
+      de platte vorm (zonder leestekens) is dat dezelfde naam, en zo wordt hij
+      hier ook vergeleken — anders zou elke leestekencorrectie bij de bron als
+      een naamswijziging in een rapport belanden.
 
    4. DE BRON DRAAGT GEEN OPVOLGER. De kenmerken per feature zijn exact
       einddatum, id, jaarcode, jrstatcode, rubriek, startdatum, statcode,

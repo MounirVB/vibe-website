@@ -245,6 +245,55 @@ describe('F1 · codering is geen ontsnapping', () => {
   });
 });
 
+/* ====================================================================== 3b
+   DE EIGEN AANVALSPROEF. Negen pogingen om een interne sleutel langs de poort
+   te krijgen. Acht kwamen er bij de eerste meting DOOR; dat staat in de
+   koptekst van `vormen()` en `base64Zones()` met de reden erbij. Deze toetsen
+   houden ze dicht. */
+describe('de aanvalsproef op de poort zelf', () => {
+  const sleutel = INTERN[0];
+  const knip = Math.ceil(sleutel.length / 2);
+  const links = sleutel.slice(0, knip);
+  const rechts = sleutel.slice(knip);
+
+  const aanvallen = {
+    'gesplitst over twee elementen': `<p><span>${links}</span><span>${rechts}</span></p>`,
+    'gesplitst door een leeg element': `<p>${links}<b></b>${rechts}</p>`,
+    'gesplitst door een leeg commentaar': `<p>${links}<!---->${rechts}</p>`,
+    'met een dubbele onderstreep erin': `<p>${sleutel.replace('_', '__')}</p>`,
+    'als base64-blob in een data-attribuut': `<div data-state="${Buffer.from(JSON.stringify({ [sleutel]: 777.77 })).toString('base64')}">x</div>`,
+    'als base64-blob in een scriptvariabele': `<script>const S="${Buffer.from(JSON.stringify({ [sleutel]: 777.77 })).toString('base64')}";</script>`,
+    'als base64 van een hele interne berekening': `<div data-x="${Buffer.from(JSON.stringify({ vertrouwelijk: true, kostprijs: 1 })).toString('base64')}">x</div>`,
+    'in een SVG-titel': `<svg><title>${sleutel}</title></svg>`,
+    'in een CSS content-regel': `<style>.x::after{content:"kostprijs 42000"}</style>`,
+  };
+
+  for (const [naam, binnen] of Object.entries(aanvallen)) {
+    test(`vangt een sleutel ${naam}`, () => {
+      const u = toetsLek({ html: doc(binnen), redactie: false });
+      assert.equal(u.ok, false, `${naam}: kwam er doorheen`);
+    });
+  }
+
+  test('maar NIET wanneer de naam in code is samengevoegd — gemeten grens', () => {
+    /* `const k = "kost" + "prijs"` staat nergens als woord in het bestand.
+       Dat is niet te vinden zonder de code uit te voeren, en een poort die
+       dat suggereert, belooft meer dan hij levert. */
+    const u = toetsLek({ html: `${doc('<p>x</p>')}<script>const k="kost"+"prijs";</script>` });
+    assert.equal(u.ok, true, 'de poort claimt meer dekking dan hij heeft');
+  });
+
+  test('en de base64-zeef laat ingebedde fonts met rust', () => {
+    /* Zonder de leesbaarheidszeef zou elk woff2-font een zone worden. Gemeten
+       op het echte rapport: vier fonts, nul extra bevindingen. */
+    const u = toetsLek({
+      html: doc(`<p>x</p><style>@font-face{src:url(data:font/woff2;base64,${'d09GMgABAAAAAA'.repeat(40)})}</style>`),
+      redactie: false,
+    });
+    assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
+  });
+});
+
 /* ====================================================================== 4
    F2 — DE WOORDENSCHAT VAN DE INKOOPKANT. */
 describe('F2 · interne prijslogica in de tekst', () => {

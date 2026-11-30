@@ -105,7 +105,14 @@ const TEKSTCONTROLES = [
   {
     sleutel: 'onopgeloste_waarde',
     ernst: ERNST.FOUT,
-    patroon: /\b(undefined|NaN|\[object Object\]|null)\b/g,
+    /* `\b` VOOR EEN BLOKHAAK IS GEEN WOORDGRENS. Het eerste patroon was
+       /\b(undefined|NaN|\[object Object\]|null)\b/ en dat vond "undefined"
+       en "null" wél, maar "[object Object]" NOOIT — want tussen een spatie en
+       een '[' staat geen woordgrens. Het patroon miste daarmee precies de
+       fout die het bestaansrecht van deze controle is: "[object Object]"
+       stond letterlijk in een uitgeleverde portefeuillerapportage.
+       Het literal krijgt daarom zijn eigen tak, zonder grenzen eromheen. */
+    patroon: /\[object [A-Z]\w*\]|\b(undefined|NaN|null)\b/g,
     waarom: 'een waarde uit de code staat onvertaald op het blad',
     /* VINDPLAATS: de portefeuillerapportage toonde "[object Object]" doordat
        een veld `melding` heette en de renderer `waarom` las. */
@@ -131,6 +138,19 @@ const TEKSTCONTROLES = [
       /* Een reeks cijfers binnen een hexadecimale sleutel is geen getal.
          GEMETEN: de dataversie `dv1-76e9db6f1cd08936` leverde '08936' op. */
       || new RegExp(`[0-9a-f]${treffer}|${treffer}[0-9a-f]`).test(regel)
+      /* Een coördinaat is een plaats en geen hoeveelheid; een duizendpunt
+         erin zou hem onleesbaar maken. GEMETEN: de omhullende rechthoek van
+         Arnhem staat als '183548, 438459, 196442, 454549' in de bijlage.
+
+         Op het label alleen toetsen is niet genoeg: `pdftotext -layout` zet
+         de labelkolom en de getallenkolom soms op dezelfde uitvoerregel en
+         soms niet, afhankelijk van de kolombreedte. Daarom ook een toets op
+         de VORM — drie of meer getallen van zes cijfers op een rij is een
+         coördinatenreeks en geen hoeveelheid. */
+      || /rechthoek|co.rdinaat|\bRD\b|bbox|EPSG|rijksdriehoek/i.test(regel)
+      || /(\b\d{6}\b[,\s]+){2,}\b\d{6}\b/.test(regel)
+      /* Een wetsidentificatie als BWBR0045194 is een naam. */
+      || new RegExp(`[A-Z]{2,}0*${treffer}`).test(regel)
       || treffer.length > 8,
     waarom: 'een getal van vijf cijfers of meer zonder duizendscheiding',
     /* VINDPLAATS: "dit gebied heeft 93276 panden en het budget staat op 2000"
@@ -383,11 +403,38 @@ export function keurPdf(pad) {
       });
     }
 
-    const woorden = blad.woorden.filter((w) => w.tekst.trim()).length;
-    if (woorden < LEEG_ONDER_WOORDEN) {
+    /* EEN BLAD MET ALLEEN EEN VOETREGEL IS EEN GESPLITST BLAD, en dat is
+       een FOUT en geen waarschuwing.
+
+       GEMETEN: blad 10 van de gebiedsrapportage Arnhem werd 304,1 mm op een
+       bladhoogte van 296. De printer knipte hem in tweeën en het tweede stuk
+       droeg één creditregel plus de voetregel van blad 10 — met de rest van
+       het papier leeg eronder en een paginateller die 'blad 10 van 12' zei
+       terwijl het document dertien vellen telde.
+
+       Deze controle vangt dat ook wanneer er niets anders overloopt: valt er
+       nauwelijks tekst buiten de voetband, dan is dit geen blad maar het
+       restant van het vorige. */
+    const inhoud = blad.woorden.filter((w) => {
+      if (!w.tekst.trim()) return false;
+      const vanOnder = blad.hoogte - w.y2;
+      return vanOnder > VOETBAND.tot;
+    }).length;
+
+    if (inhoud <= 4) {
+      bevindingen.push({
+        ernst: ERNST.FOUT, blad: blad.nummer, sleutel: 'gesplitst_blad',
+        wat: `dit blad draagt ${inhoud} woorden boven de voetregel; `
+          + 'het is vrijwel zeker het restant van een blad dat te hoog werd',
+      });
+    } else if (inhoud < LEEG_ONDER_WOORDEN && blad.nummer > 1) {
+      /* Blad 1 is de omslag en draagt met opzet weinig tekst: een titel, een
+         adres, een datum en vier kenmerken. Gemeten: 35 woorden. Hem elke
+         keuring als 'bijna leeg' melden levert ruis op een blad dat precies
+         is zoals het bedoeld is. */
       bevindingen.push({
         ernst: ERNST.LET_OP, blad: blad.nummer, sleutel: 'bijna_leeg',
-        wat: `${woorden} woorden op dit blad`,
+        wat: `${inhoud} woorden op dit blad`,
       });
     }
 
