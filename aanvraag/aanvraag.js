@@ -609,11 +609,25 @@
 
   try {
     var zp = new URLSearchParams(location.search);
-    ['van', 'intentie', 'type', 'rol', 'gebied'].forEach(function (k) {
+    ['van', 'rapportagetype', 'type', 'rol', 'gebied'].forEach(function (k) {
       var v = zp.get(k);
       if (!v) return;
       if (k === 'van') staat.herkomst_url = v.slice(0, 200);
-      if (k === 'intentie') staat.intentie = v.slice(0, 60);
+      /* DE ZOEKINTENTIE KOMT UIT `rapportagetype` EN NIET UIT `intentie`.
+
+         GEMETEN over de 423 links die de conversiecomponent uitgeeft: NUL
+         dragen een `intentie=` die de rapportagemotor kent — dat veld bevat
+         de zoekintentie van de PAGINA als vrije tekst ("energieadvies en
+         energiescan voor bedrijven"). `rapportagetype=` draagt wél een
+         sleutel uit INTENTIES, en dat is bij 65 van de 423 links het geval.
+
+         Las deze pagina `intentie`, dan deed de hele intentielaag voor een
+         echte bezoeker niets — precies het gebrek dat deze ronde moest
+         oplossen. De overige 358 dragen gebiedsrapportage,
+         vastgoedenergieanalyse of subsidieverkenning; die staan met opzet
+         niet in INTENTIES omdat zij geen smalle vraag hebben, en dan is
+         'geen intentie' het juiste antwoord. */
+      if (k === 'rapportagetype') staat.intentie = v.slice(0, 60);
       if (k === 'type') {
         staat.voorgesteldType = geldigeWaarde(TYPEN_PAND.concat(TYPEN_GEBIED), v.slice(0, 40));
       }
