@@ -49,6 +49,11 @@ const STATUSLABEL = {
    met zijn bron-URL en meetdatum. */
 const TOON = 4;
 
+/* Kleine aantallen schrijft een mens voluit. 'Voor alle 2 vormen' leest als
+   machine-uitvoer, en dat is precies de indruk die deze voetnoot moest
+   wegnemen. Boven de tien wordt het cijfer weer leesbaarder dan het woord. */
+const TELWOORD = [null, null, 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
+
 /* GEMETEN: bij een LANDELIJKE vorm bestaat `geldt_hier_waarom` uit niets
    anders dan het voorbehoud, driemaal achter elkaar — "Dit is een landelijke
    regeling. Landelijk is GEEN lokale beschikbaarheid: … Landelijke regeling.
@@ -149,11 +154,27 @@ export function infrastructuurModule(feiten, ctx = {}) {
   const blokken = [];
 
   if (lokaal.length) {
+    /* DELEN ALLE RIJEN DEZELFDE REDEN, DAN STAAT HIJ ÉÉN KEER.
+       GEMETEN op de industriële rapportage Energieweg 50: beide rijen droegen
+       woord voor woord "De netbeheerder noemt geen gebiedsbeperking binnen
+       zijn verzorgingsgebied, en deze gemeente valt volgens het
+       netbeheerderregister in dat gebied." Dat is geen fout in de data — de
+       reden geldt werkelijk voor beide — maar twee identieke cellen onder
+       elkaar lezen als een sjabloon dat is blijven hangen, en de lezer gaat
+       dan aan de rest twijfelen. */
+    const redenen = rijenVoor(lokaal);
+    const gedeeld = redenen.length > 1 && redenen.every((r) => r[2] === redenen[0][2]);
     blokken.push({
       soort: 'tabel',
       kop: 'Aantoonbaar van toepassing in dit gebied',
-      kolommen: ['Transportvorm', 'Status', 'Wat erbij hoort'],
-      rijen: rijenVoor(lokaal),
+      kolommen: gedeeld
+        ? ['Transportvorm', 'Status']
+        : ['Transportvorm', 'Status', 'Wat erbij hoort'],
+      rijen: gedeeld ? redenen.map((r) => [r[0], r[1]]) : redenen,
+      voet: gedeeld
+        ? `${lokaal.length === 2 ? 'Voor beide vormen' : `Voor alle ${TELWOORD[lokaal.length] || lokaal.length} vormen`} `
+          + `hierboven geldt hetzelfde: ${redenen[0][2].charAt(0).toLowerCase()}${redenen[0][2].slice(1)}`
+        : undefined,
     });
   }
 
