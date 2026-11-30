@@ -105,3 +105,45 @@ describe('een afkapping valt nooit midden in een woord', () => {
     assert.equal(kort(kortje), kortje);
   });
 });
+
+/* ========================================================================== */
+describe('BRONSLEUTEL wordt op volgorde doorlopen, en dat is betekenis', () => {
+  test('een wettekst via KOOP blijft wetten_overheid', async () => {
+    /* GEMETEN REGRESSIE, door mijzelf veroorzaakt. Toen er een patroon voor de
+       bekendmakingen bijkwam (\bkoop\b), stond dat VOOR de wetgevingsregel.
+       De wetgevingsmodule schrijft 'Besluit activiteiten leefomgeving
+       (wetgeving, geraadpleegd via KOOP)' — met het woord KOOP erin. Vijf
+       wetgevingsbronnen in 23 rapportages sloegen daardoor om naar de
+       licentie van de bekendmakingen in plaats van die van wetten.overheid.nl.
+
+       De eerste treffer wint, dus een specifieker patroon hoort eerder. */
+    const { BRONSLEUTEL } = await import('../licentiepoort.mjs');
+    const sleutel = (t) => (BRONSLEUTEL.find(([re]) => re.test(t)) || [])[1] || null;
+
+    assert.equal(sleutel('Besluit activiteiten leefomgeving (wetgeving, geraadpleegd via KOOP)'), 'wetten_overheid');
+    assert.equal(sleutel('Richtlijn (EU) 2023/1791 … (wetgeving, geraadpleegd via KOOP)'), 'wetten_overheid');
+    assert.equal(sleutel('KOOP SRU (officiële publicaties, Gemeenteblad)'), 'koop_sru');
+  });
+
+  test('CBS Gebiedsindelingen is niet dezelfde bron als CBS OData', async () => {
+    /* Zelfde soort val: /\bcbs\b/ zou de kaartlaag de licentie van de
+       statistiektabellen geven. */
+    const { BRONSLEUTEL } = await import('../licentiepoort.mjs');
+    const sleutel = (t) => (BRONSLEUTEL.find(([re]) => re.test(t)) || [])[1] || null;
+
+    assert.equal(sleutel('CBS Gebiedsindelingen (PDOK OGC API Features, gemeente)'), 'cbs_gebiedsindelingen');
+    assert.equal(sleutel('CBS OData, tabel 81575NED "Vestigingen van bedrijven"'), 'cbs');
+  });
+
+  test('elke sleutel waar BRONSLEUTEL naar wijst, bestaat in RECHTEN', async () => {
+    /* Een patroon dat naar een onbekende sleutel wijst, laat L1 het hele
+       document weigeren — en pas op het moment dat die bron een keer in een
+       rapportage voorkomt. Dat is maanden later. */
+    const { BRONSLEUTEL } = await import('../licentiepoort.mjs');
+    const { RECHTEN } = await import('../bronnen.mjs');
+    for (const [, sleutel] of BRONSLEUTEL) {
+      if (sleutel.startsWith('_')) continue;
+      assert.ok(RECHTEN[sleutel], `BRONSLEUTEL wijst naar '${sleutel}' en dat staat niet in RECHTEN`);
+    }
+  });
+});

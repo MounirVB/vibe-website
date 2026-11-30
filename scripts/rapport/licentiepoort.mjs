@@ -45,12 +45,6 @@ export const BRONSLEUTEL = [
      uitkomen — de OData-statistiektabellen — en dan stond er de verkeerde
      licentie onder een kaartlaag. Volgorde is hier betekenis. */
   [/gebiedsindelingen/i, 'cbs_gebiedsindelingen'],
-  /* De initiatievenmodule en de Authority-laag noemen de bron per publicatie:
-     'KOOP SRU (officiële publicaties, Gemeenteblad)'. Zonder dit patroon
-     herkent L1 die naam niet en weigert hij ELK document waarin een
-     initiatief staat — gemeten op Twenterand. Vóór de wetgeving-regel, want
-     die zoekt op '(wetgeving,' en raakt deze namen niet. */
-  [/\bkoop\b|repository\.overheid\.nl|officiële (publicaties|bekendmakingen)/i, 'koop_sru'],
   [/\bcbs\b/i, 'cbs'],
   [/netbeheerder/i, 'netbeheerder_register'],
   [/projectregister/i, 'projecten_eigen'],
@@ -58,6 +52,22 @@ export const BRONSLEUTEL = [
      '(wetgeving, …)'. Dat achtervoegsel is de sleutel: zonder vaste vorm zou
      elke nieuwe regeling een eigen patroon vragen. */
   [/\(wetgeving,/i, 'wetten_overheid'],
+  /* NA de wetgevingsregel, en dat is geen smaakkwestie.
+     De initiatievenmodule noemt haar bron per publicatie: 'KOOP SRU
+     (officiële publicaties, Gemeenteblad)'. Zonder dit patroon herkent L1 die
+     naam niet en weigert hij ELK document waarin een initiatief staat —
+     gemeten op Twenterand.
+
+     Maar de wetgevingsmodule schrijft 'Besluit activiteiten leefomgeving
+     (wetgeving, geraadpleegd via KOOP)', en daar staat het woord KOOP óók in.
+     Stond dit patroon ervóór, dan kreeg de wettekst de licentie van de
+     bekendmakingen in plaats van die van wetten.overheid.nl. Dat is precies
+     gebeurd toen dit patroon werd toegevoegd, en het is hier gemeten: vijf
+     wetgevingsbronnen in 23 rapportages sloegen om naar koop_sru.
+
+     BRONSLEUTEL wordt op volgorde doorlopen en de eerste treffer wint. Een
+     specifieker patroon hoort dus eerder. */
+  [/\bkoop\b|repository\.overheid\.nl|officiële (publicaties|bekendmakingen)/i, 'koop_sru'],
   [/\brvo\b|sprila/i, 'rvo_subsidies'],
   [/ep-online/i, 'ep_online'],
   [/capaciteitskaart/i, 'capaciteitskaart'],
