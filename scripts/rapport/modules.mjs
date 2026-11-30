@@ -23,6 +23,7 @@ import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
 import { oplossingenModule } from './oplossingen.mjs';
 import { portefeuilleModule } from './module-portefeuille.mjs';
 import { samenvattingModule } from './module-samenvatting.mjs';
+import { tijdlijn, hoogteUitSvg } from './design/grafiek.mjs';
 import { subsidiesModule } from './module-subsidies.mjs';
 
 export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
@@ -778,6 +779,71 @@ export function praktijkcases(f) {
 /* -------------------------------------------------------- 6 · vervolgstappen
    Vast, en met opzet zonder belofte die wij niet kunnen nakomen. Elke stap
    zegt wie hem zet en wat hij oplevert. */
+/**
+ * DE ROADMAP — waar deze rapportage staat in een traject van vijf stappen.
+ *
+ * Een stappenlijst zegt WAT er moet gebeuren; die staat er al. Wat zij niet
+ * laat zien is WAAR DE LEZER NU IS. Een rapportage die eindigt met acht
+ * puntjes leest als werk; dezelfde acht puntjes met één gemarkeerde fase
+ * ervoor lezen als voortgang.
+ *
+ * EERLIJKHEID BOVEN OPTIMISME. Alleen stap 1 staat op `gereed` — die is
+ * werkelijk af, u houdt hem in handen. Stap 2 `loopt`, want daar ligt de bal
+ * bij de lezer. De rest is `gepland` en krijgt geen datum: een datum die
+ * nergens op rust, is een belofte.
+ *
+ * GEEN DOORLOOPTIJDEN. Er staat niet 'binnen twee weken'. Hoe lang een opname
+ * duurt, hangt af van de agenda van twee partijen, en dat is in deze
+ * rapportage niet vast te stellen.
+ */
+function roadmapBlok(ctx) {
+  const collectief = ctx?.collectief === true;
+  const gebied = ctx?.entiteit === 'gebied' || ctx?.entiteit === 'portefeuille';
+
+  const fasen = [
+    {
+      label: 'Deze rapportage', status: 'gereed',
+      toelichting: gebied
+        ? 'Opgemaakt uit openbare registers, zonder dat u gegevens hoefde aan te leveren.'
+        : 'Uw pand opgezocht, het dak gemeten, de netbeheerder vastgesteld. Zonder dat u iets hoefde aan te leveren.',
+    },
+    {
+      label: gebied ? 'De panden aanwijzen' : 'Uw verbruik',
+      status: 'loopt',
+      toelichting: gebied
+        ? 'U kiest de adressen waarover u verder wilt. Daarop doen wij de meting per pand.'
+        : 'Een jaarnota, en bij voorkeur kwartierdata. Zonder verbruik in de tijd bestaat er geen terugverdientijd.',
+    },
+    {
+      label: 'De doorrekening', status: 'gepland',
+      toelichting: 'Dezelfde rapportage, maar dan met bedragen: investering, besparing en terugverdientijd per oplossing.',
+    },
+    {
+      label: 'Opname op locatie', status: 'gepland',
+      toelichting: 'Dakconstructie, obstakels, schaduw en de meterkast zijn op afstand niet vast te stellen. Deze opname is kosteloos.',
+    },
+    {
+      label: collectief ? 'Het besluit van de eigenaren' : 'Het voorstel',
+      status: 'gepland',
+      toelichting: collectief
+        ? 'Bij een gezamenlijk object is de laatste stap bestuurlijk en niet technisch: een besluit van de eigenaren.'
+        : 'Een voorstel met een vaste prijs, een planning en wat er van u verwacht wordt.',
+    },
+  ];
+
+  let svg;
+  try {
+    svg = tijdlijn({ titel: 'Waar u nu staat', fasen });
+  } catch {
+    /* Past de tijdlijn niet op de kolombreedte, dan slaan wij hem over. Een
+       rapportage zonder grafiek is minder; een rapportage met een stukgelopen
+       grafiek is kapot. */
+    return null;
+  }
+  if (!svg) return null;
+  return { soort: 'grafiek', svg, hoogteMm: hoogteUitSvg(svg) };
+}
+
 export function vervolgstappen(f, ctx) {
   const stappen = [];
   const a = f.adres;
@@ -842,9 +908,15 @@ export function vervolgstappen(f, ctx) {
     waarom: 'Dakconstructie, obstakels, schaduw, meterkast en kabeltracé zijn op afstand niet vast te stellen. Die opname maakt van een indicatie een ontwerp.',
   });
 
+  /* DE ROADMAP BOVEN DE STAPPEN. Eerst waar u staat, dan wat u moet doen.
+     Andersom leest de lijst als werk zonder richting. */
+  const roadmap = roadmapBlok(ctx);
   return {
     naam: 'Vervolgstappen', sleutel: 'vervolgstappen', status: MODULESTATUS.GEREED,
-    blokken: [{ soort: 'stappen', kop: 'Wat er nu nodig is', stappen }],
+    blokken: [
+      ...(roadmap ? [roadmap] : []),
+      { soort: 'stappen', kop: 'Wat er nu nodig is', stappen },
+    ],
     bronnen: [],
   };
 }
