@@ -247,6 +247,15 @@ tr:last-child td{border-bottom:0}
 
 /* ---- colofon ---- */
 .colofon{font-size:8.5pt;color:var(--slate)}
+/* ---- grafiek en kerncijfers ---- */
+.grafiek{margin:0 0 4mm;break-inside:avoid;page-break-inside:avoid}
+.grafiek svg{display:block;width:100%;height:auto}
+.kpi{display:flex;flex-wrap:wrap;gap:0;margin:0 0 5mm;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.kpi-vak{flex:1 1 0;min-width:0;padding:3.5mm 4mm 3.5mm 0;border-left:1px solid var(--hairline);padding-left:4mm}
+.kpi-vak:first-child{border-left:0;padding-left:0}
+.kpi-getal{display:block;font-size:17pt;line-height:1.05;letter-spacing:-.02em;color:var(--ink-900);font-weight:600}
+.kpi-label{display:block;margin-top:1.2mm;font-size:8pt;color:var(--slate-600)}
+.kpi-herkomst{display:block;margin-top:.6mm;font-size:6.5pt;color:var(--slate-400);line-height:1.3}
 .colofon table{font-size:8.5pt}
 .colofon td:last-child{padding-right:0}
 .colofon th:last-child{text-align:left}
@@ -337,6 +346,31 @@ function blokHtml(b, meetsleutel = null) {
         r.map((c, i) => `<td${kl(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')
     }</tbody></table>${voetHtml(b, meetsleutel)}`;
   }
+  /* EEN GRAFIEK IS AL EEN SVG. De module heeft hem gemaakt met
+     design/grafiek.mjs en kent zijn hoogte in millimeter; hier wordt hij
+     alleen ingevoegd. Bewust GEEN escape: dit is opmaak die wij zelf hebben
+     opgebouwd uit gecontroleerde waarden, geen tekst van een gebruiker. De
+     grafiekmodule escapet zelf elk label dat zij afdrukt. */
+  if (b.soort === 'grafiek') {
+    if (!b.svg) return '';
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<div class="grafiek">${b.svg}</div>${
+      b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+  }
+
+  /* KERNCIJFERS. Drie tot zes getallen groot op een rij, elk met een label en
+     een herkomstregel eronder. Een getal zonder label zegt niets, en een
+     getal zonder herkomst is in dit document niet toegestaan. */
+  if (b.soort === 'kpi') {
+    const k = (b.kpis || []).filter((x) => x && x.label && x.waarde != null);
+    if (!k.length) return '';
+    return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<div class="kpi kpi--${Math.min(k.length, 4)}">${
+      k.map((x) => `<div class="kpi-vak"><span class="kpi-getal">${esc(x.waarde)}</span>` +
+        `<span class="kpi-label">${esc(x.label)}</span>` +
+        (x.herkomst ? `<span class="kpi-herkomst">${esc(x.herkomst)}</span>` : '') +
+        '</div>').join('')
+    }</div>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+  }
+
   if (b.soort === 'cases') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${b.toelichting ? `<p class="voet-blok">${esc(b.toelichting)}</p>` : ''}<div class="cases">${
       (b.cases || []).map((c) => `<div class="case"><h3>${esc(c.titel)}</h3><p class="plaats">${
@@ -451,6 +485,15 @@ function hoogteVan(blok) {
     case 'stappen':
       return (blok.kop ? 8 : 0) + (blok.stappen || []).reduce(
         (n, s) => n + 10 + Math.ceil(tekens(s.waarom) / 78) * 4.4, 0) + 4;
+    case 'grafiek':
+      /* De grafiekmodule REKENT haar hoogte uit; schatten hoeft niet. */
+      return (blok.kop ? 8 : 0) + (Number(blok.hoogteMm) || 30) + 3
+        + Math.ceil(tekens(blok.voet) / 100) * 4.2;
+    case 'kpi': {
+      const n = (blok.kpis || []).length;
+      const rijen = Math.ceil(n / Math.min(n || 1, 4));
+      return (blok.kop ? 8 : 0) + rijen * 22 + 4;
+    }
     case 'credit':
       return 6;
     case 'credits':
@@ -578,6 +621,11 @@ export function hoogteVanModule(m) {
  */
 export function bladenVoor(modules, voorschot = 0, gemeten = null) {
   const SCHATMARGE = 1.6; // gemeten afwijking van de tekenschatting, zie hierboven
+  /* Vanaf welk gat het de moeite waard is een module te breken in plaats van
+     een nieuw blad te beginnen. 70 mm is ongeveer een kwart blad: genoeg voor
+     een kop met een tabel van vijf regels of een voorbehoud. Daaronder levert
+     breken een snipper op en leest het slechter dan het wit. */
+  const GAT_DREMPEL_MM = 70;
   const hoogte = (m) => {
     const g = gemeten?.[m.sleutel];
     return typeof g === 'number' ? g : hoogteVanModule(m) * SCHATMARGE;
@@ -630,17 +678,45 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
   for (const m of modules) {
     const h = hoogte(m);
 
-    /* Past de hele module op een leeg blad? Dan houden wij hem bij elkaar —
-       een module die over twee bladen hangt leest slechter dan een halflege
-       pagina. */
-    if (h <= BUDGET_MM) {
-      if (huidig.length && gebruikt + h > BUDGET_MM) nieuwBlad();
+    /* Past de module HIER nog helemaal? Dan blijft zij bij elkaar. */
+    if (h <= BUDGET_MM && (!huidig.length || gebruikt + h <= BUDGET_MM)) {
       huidig.push({ module: m, blokken: null });
       gebruikt += h;
       continue;
     }
 
-    /* PAST NIET. Dan MOET hij gesplitst worden, op een blokgrens. Tot hier
+    /* PAST NIET MEER OP DIT BLAD, maar wel op een leeg blad.
+       Hier begon de vuller altijd een nieuw blad. Het argument daarvoor is
+       goed — een module die over twee bladen hangt leest slechter dan een
+       halflege pagina — maar het werd ZONDER UITZONDERING toegepast, en dat
+       kostte meer dan het opleverde.
+
+       GEMETEN op de kantoorpandrapportage: elf bladen met 606 mm wit, ruim
+       twee lege pagina's. Blad 2 was voor 61 % leeg, blad 4 voor 53 %, blad
+       11 voor 58 %. Een lezer die drie keer een halve pagina wit tegenkomt,
+       leest niet 'hier is zorgvuldig afgebroken' maar 'hier is iets
+       misgegaan'.
+
+       De uitzondering: laat de module alsnog breken wanneer het GAT groot is
+       én er werkelijk een blok in past. Een gat van twintig millimeter
+       opvullen met een halve kop is geen winst; een gat van honderd
+       millimeter openlaten is dat evenmin. */
+    const gat = BUDGET_MM - gebruikt;
+    const blokkenVanM = m.blokken || [];
+    const eersteBlok = blokkenVanM.length ? blokHoogte(m, 0, schaalVoor(m)) : Infinity;
+    const loontBreken = huidig.length > 0
+      && blokkenVanM.length >= 2
+      && gat >= GAT_DREMPEL_MM
+      && KOPHOOGTE + eersteBlok <= gat;
+
+    if (h <= BUDGET_MM && !loontBreken) {
+      nieuwBlad();
+      huidig.push({ module: m, blokken: null });
+      gebruikt += h;
+      continue;
+    }
+
+    /* Vanaf hier wordt de module GESPLITST, op een blokgrens. Tot hier
        mocht dat niet, en dus liep hij over: de dakmodule groeide naar 321 mm
        op een blad van 245 mm, en de PDF kreeg een pagina zonder voetregel
        terwijl de bladnummering één lager bleef staan. De PDF-poort ving dat —

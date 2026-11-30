@@ -22,6 +22,7 @@
 import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
 import { oplossingenModule } from './oplossingen.mjs';
 import { portefeuilleModule } from './module-portefeuille.mjs';
+import { samenvattingModule } from './module-samenvatting.mjs';
 
 export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
 
@@ -849,6 +850,10 @@ export function vervolgstappen(f, ctx) {
 
 /** De moduleregistratie. De sleutel is wat `uit: [...]` uitschakelt. */
 export const MODULES = [
+  /* DE SAMENVATTING STAAT VOOROP. Niet omdat zij het belangrijkst is maar
+     omdat zij als eerste gelezen wordt; zij is geen minimummodule, want een
+     rapportage zonder kerncijfers is nog steeds een rapportage. */
+  { sleutel: 'samenvatting', fn: samenvattingModule, minimumset: false },
   { sleutel: 'locatieprofiel', fn: locatieprofiel, minimumset: true },
   /* `nietBijEntiteit` en niet `nietBij`: er zijn dertien vastgoedtypen maar
      vier entiteiten, en wat een module nodig heeft is een entiteit. Een

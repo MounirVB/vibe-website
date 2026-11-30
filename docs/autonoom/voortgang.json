@@ -29,6 +29,26 @@
       "status": "KLAAR",
       "notitie": "CRM-adapter met succesbepaling ok+leadId, leadmapping, 8 statussen",
       "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    "ACQ-04": {
+      "status": "KLAAR",
+      "notitie": "reis in de browser 17/17 op desktop, mobiel 390px en appartement; eigen donkere modus verwijderd"
+    },
+    "RPT-04": {
+      "status": "KLAAR",
+      "notitie": "oplossingenModule in MODULES; alle vijf relevantieklassen bereikbaar over 14 voorbeelden"
+    },
+    "RPT-06": {
+      "status": "KLAAR",
+      "notitie": "dertien typen uit contracten.mjs, niet vijf; filter op entiteit in plaats van typenaam"
+    },
+    "PROP-01": {
+      "status": "KLAAR",
+      "notitie": "bepaalToerekening() stuurt de dakweigering in de engine; appartement in pand met 69 woningen = magToerekenen false"
+    },
+    "PROP-02": {
+      "status": "KLAAR",
+      "notitie": "portefeuilleModule aangesloten; weigert zonder objectlijst; padlezing uit de engine verwijderd"
     }
   },
   "log": [
