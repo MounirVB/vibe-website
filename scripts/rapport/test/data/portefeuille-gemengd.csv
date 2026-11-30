@@ -1,0 +1,38 @@
+# SYNTHETISCHE TESTPORTEFEUILLE - GEEN KLANTGEGEVENS
+# Testmateriaal voor scripts/rapport/portefeuille.mjs (PROP-02).
+#
+# DE ADRESSEN ZIJN ECHT. Ze komen uit het eigen projectregister van deze
+# repository (scripts/projecten.json) en uit het vestigingsadres op
+# contact.html. Een verzonnen adres bewijst niets over de keten: de
+# adresherkenning, de ontdubbeling en de normalisatie moeten hun werk doen op
+# bestaande straten in bestaande plaatsen.
+#
+# DE POSTCODE STAAT ALLEEN WAAR DEZE REPOSITORY HEM NOEMT: 6812 AR in Arnhem.
+# Een postcode die wij niet hebben gemeten, vullen wij niet in - ook niet in
+# een testbestand, want daar reist hij als feit uit weg.
+#
+# DE PANDIDENTIFICATIES ZIJN FICTIEF en dragen gemeentecode 0000. Die
+# gemeentecode bestaat niet in de BAG, dus niemand kan deze waarden voor een
+# echte pandidentificatie aanzien. Ze staan er om te kunnen toetsen dat twee
+# adressen in hetzelfde pand EEN pand zijn voor het dakpotentieel.
+#
+# OPPERVLAKTEN, BOUWJAREN EN LABELS ZIJN VERZONNEN. Ze zeggen niets over de
+# werkelijke panden op deze adressen.
+#
+# MET OPZET FOUT IN DIT BESTAND:
+#  - vier regels zonder huisnummer; het projectregister noemt van die
+#    complexen alleen de straat. Elk daarvan moet een FOUT met regelnummer
+#    opleveren in plaats van stil te verdwijnen
+#  - een huisnummerreeks (75-77), die wij melden en niet uitklappen
+#  - hetzelfde adres twee keer, anders geschreven
+#  - een kolom met een contactpersoon, die geweigerd moet worden
+#  - te weinig dakoppervlakken voor een toonbaar totaal
+Objectnummer,Straat,Huisnummer,Woonplaats,Gebruiksdoel,Dakoppervlak,Oppervlakte,Bouwjaar,Label,Pandid,Contactpersoon
+G-001,Bart Crumstraat,20,Heelsum,Wooncomplex,1.150,2.400,1962,F,0000200000000001,J. de Vries
+G-002,Piersonstraat,75-77,Nijmegen,"Wooncomplex, twee portieken",,1.850,1958,E,0000200000000002,J. de Vries
+G-003,Van Beethovenstraat,,Nijmegen,Wooncomplex,,3.100,1971,D,,A. Jansen
+G-004,Edisonweg,15,Purmerend,Bedrijfsruimte,,2.950,1991,E,0000200000000004,A. Jansen
+G-005,Ketsheuvel,,Renkum,Wooncomplex,,1.400,1966,F,,A. Jansen
+G-006,Kwakkenbergflat,,Nijmegen,Flat,,5.600,1969,E,,A. Jansen
+G-007,Schouwburgring,,Tilburg,Wooncomplex,,2.750,1973,D,,A. Jansen
+G-008,Bart Crumstraat,20,Heelsum,Wooncomplex,1150,2400,1962,F,0000200000000001,J. de Vries

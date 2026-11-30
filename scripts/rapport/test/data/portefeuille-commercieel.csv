@@ -1,0 +1,38 @@
+﻿# SYNTHETISCHE TESTPORTEFEUILLE - GEEN KLANTGEGEVENS
+# Testmateriaal voor scripts/rapport/portefeuille.mjs (PROP-02).
+#
+# DE ADRESSEN ZIJN ECHT. Ze komen uit het eigen projectregister van deze
+# repository (scripts/projecten.json) en uit het vestigingsadres op
+# contact.html. Een verzonnen adres bewijst niets over de keten: de
+# adresherkenning, de ontdubbeling en de normalisatie moeten hun werk doen op
+# bestaande straten in bestaande plaatsen.
+#
+# DE POSTCODE STAAT ALLEEN WAAR DEZE REPOSITORY HEM NOEMT: 6812 AR in Arnhem.
+# Een postcode die wij niet hebben gemeten, vullen wij niet in - ook niet in
+# een testbestand, want daar reist hij als feit uit weg.
+#
+# DE PANDIDENTIFICATIES ZIJN FICTIEF en dragen gemeentecode 0000. Die
+# gemeentecode bestaat niet in de BAG, dus niemand kan deze waarden voor een
+# echte pandidentificatie aanzien. Ze staan er om te kunnen toetsen dat twee
+# adressen in hetzelfde pand EEN pand zijn voor het dakpotentieel.
+#
+# OPPERVLAKTEN, BOUWJAREN EN LABELS ZIJN VERZONNEN. Ze zeggen niets over de
+# werkelijke panden op deze adressen.
+#
+# MET OPZET FOUT IN DIT BESTAND:
+#  - een regel zonder huisnummer; die moet een FOUT met regelnummer opleveren
+#  - een veld dat met '=' begint: formule-injectie
+#  - een onleesbaar getal, dat leeg moet blijven en geen nul mag worden
+#  - hetzelfde pand twee keer: een keer op het adres en een keer op de
+#    pandidentificatie
+#  - een kolom met verbruiksgegevens, die geweigerd moet worden
+Referentie;Adres;Postcode;Plaats;Type;Dakoppervlak (m2);BVO;Bouwjaar;Energielabel;BAG pand id;Jaarverbruik kWh
+C-001;Utrechtseweg 310-B01;6812 AR;Arnhem;Kantoorpand;1.240;3.400;1968;D;0000100000000001;142000
+C-002;Ratio 16;;Duiven;Bedrijfspand;2.350;5.100;2004;C;0000100000000002;268000
+C-003;Edisonweg 15;;Purmerend;Bedrijfspand;1.780;onbekend;1991;E;0000100000000003;198000
+C-004;Hazenweg 61;;Hengelo;Kantoorpand;860;2.100;1974;F;0000100000000004;121000
+C-005;Hazenweg 61-A;;Hengelo;Kantoorpand;860;640;1974;F;0000100000000004;38000
+C-006;utrechtseweg  310 B01;6812AR;Arnhem;Kantoor;1240;3400;1968;D;;142000
+C-007;"Ratio 16, Duiven";;Duiven;"Bedrijfspand, hal 2; unit B";2.350;1.200;2004;C;0000100000000002;41000
+C-008;Formupgrade;;Arnhem;Bedrijfspand;1.100;1.900;1998;D;;64000
+C-009;=HYPERLINK("http://voorbeeld.invalid";;Arnhem;Kantoorpand;500;800;2010;B;;12000

@@ -268,7 +268,13 @@ function regelsHtml(regels) {
   }</span></li>`).join('')}</ul>`;
 }
 
-function blokHtml(b) {
+/* `meetsleutel` is alleen gezet in het MEETDOCUMENT. Dan krijgt elke tabelrij
+   een eigen `data-sectie`, zodat de browser niet alleen de hoogte van de hele
+   tabel meet maar ook die van elke rij. De bladvuller heeft dat nodig om een
+   te lange tabel op een rijgrens te splitsen; deed hij dat op de SCHATTING,
+   dan splitste hij met een andere maat dan waarmee hij pakt, en dan loopt het
+   laatste blad alsnog over. In het echte document staat het attribuut niet. */
+function blokHtml(b, meetsleutel = null) {
   if (b.soort === 'kenmerken') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${regelsHtml(b.regels || [])}`;
   }
@@ -287,7 +293,8 @@ function blokHtml(b) {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<table><thead><tr>${
       (b.kolommen || []).map((k) => `<th>${esc(k)}</th>`).join('')
     }</tr></thead><tbody>${
-      (b.rijen || []).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      (b.rijen || []).map((r, j) => `<tr${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}>${
+        r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
     }</tbody></table>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
   }
   if (b.soort === 'cases') {
@@ -300,7 +307,7 @@ function blokHtml(b) {
   if (b.soort === 'credits') {
     if (!(b.regels || []).length) return '';
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="credits">${
-      (b.regels || []).map((r) => `<li>${esc(r.credit)}${r.voorwaarde ? `<span class="vw">${esc(r.voorwaarde)}</span>` : ''}</li>`).join('')
+      (b.regels || []).map((r, j) => `<li${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}>${esc(r.credit)}${r.voorwaarde ? `<span class="vw">${esc(r.voorwaarde)}</span>` : ''}</li>`).join('')
     }</ul>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
   }
   if (b.soort === 'credit') {
@@ -310,7 +317,7 @@ function blokHtml(b) {
   }
   if (b.soort === 'stappen') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<ul class="stappen">${
-      (b.stappen || []).map((s) => `<li><span class="wie ${s.wie === 'u' ? 'wie--u' : ''}">${esc(s.wie === 'u' ? 'u' : s.wie)}</span><div><p class="wat">${esc(s.wat)}</p><p class="waarom">${esc(s.waarom)}</p></div></li>`).join('')
+      (b.stappen || []).map((s, j) => `<li${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''}><span class="wie ${s.wie === 'u' ? 'wie--u' : ''}">${esc(s.wie === 'u' ? 'u' : s.wie)}</span><div><p class="wat">${esc(s.wat)}</p><p class="waarom">${esc(s.waarom)}</p></div></li>`).join('')
     }</ul>`;
   }
   return '';
@@ -333,7 +340,7 @@ function legeStaatHtml(m) {
 /** Een module of een DEEL van een module, als één sectie op een blad. */
 function moduleHtml(m, blokken = null, vervolg = false) {
   const b = blokken === null ? (m.blokken || []) : blokken;
-  return `<section>${moduleKop(m, vervolg)}${b.map(blokHtml).join('')}${
+  return `<section>${moduleKop(m, vervolg)}${b.map((x) => blokHtml(x)).join('')}${
     blokken === null || vervolg === false ? legeStaatHtml(m) : ''
   }</section>`;
 }
@@ -356,6 +363,36 @@ function moduleHtml(m, blokken = null, vervolg = false) {
 const BLADHOOGTE_MM = 296 - 17 - 22;  // paginahoogte minus de padding boven en onder
 const BUDGET_MM = BLADHOOGTE_MM - 12; // speling, want tekst breekt nooit precies
 
+/* De hoogte van een tabel, uit elkaar getrokken in een VAST deel (kop, koprij,
+   voet) en een deel PER RIJ. Dat is niet netter maar noodzakelijk: een tabel
+   die hoger is dan een blad moet op een rijgrens gesplitst kunnen worden, en
+   dan moet bekend zijn wat één rij kost.
+
+   GEMETEN FOUT. Hier stond 6,4 mm per rij, vast. Dat klopt voor een tabel met
+   korte cellen en is ver mis zodra een cel terugloopt: de module met de twaalf
+   oplossingen draagt per rij een zin van circa 150 tekens, dus drie regels, en
+   werd op 77 mm geschat terwijl zij er 250 nodig had. Het blad liep over en de
+   PDF kreeg twee pagina's zonder voetregel. */
+const TABEL_REGEL_MM = 4.6;   // regelhoogte binnen een cel
+const TABEL_RIJ_MARGE = 3.4;  // celpadding boven en onder plus de scheidingslijn
+
+function tabelRijHoogte(rij) {
+  const cellen = Array.isArray(rij) ? rij : [rij];
+  /* De langste cel bepaalt de rijhoogte. Hoeveel tekens er op een regel passen
+     hangt af van de kolombreedte, en die kennen wij hier niet; 46 tekens is de
+     gemeten ondergrens van een smalle kolom in dit raster. Te hoog schatten
+     kost een halflege pagina, te laag schatten kost een overlopend blad — en
+     van die twee is alleen de eerste te verdragen. */
+  const regels = cellen.reduce(
+    (n, c) => Math.max(n, Math.ceil(String(c ?? '').length / 46) || 1), 1);
+  return regels * TABEL_REGEL_MM + TABEL_RIJ_MARGE;
+}
+
+function tabelVast(blok) {
+  return (blok.kop ? 8 : 0) + 8
+    + Math.ceil(String(blok.voet || '').length / 100) * 4.2 + 4;
+}
+
 function hoogteVan(blok) {
   const tekens = (s) => String(s || '').length;
   switch (blok.soort) {
@@ -367,8 +404,7 @@ function hoogteVan(blok) {
       return (blok.kop ? 8 : 0) + (blok.stappen || []).length * 10.5
         + Math.ceil(tekens(blok.voet) / 100) * 4.2 + 6;
     case 'tabel':
-      return (blok.kop ? 8 : 0) + 8 + (blok.rijen || []).length * 6.4
-        + Math.ceil(tekens(blok.voet) / 100) * 4.2 + 4;
+      return tabelVast(blok) + (blok.rijen || []).reduce((n, r) => n + tabelRijHoogte(r), 0);
     case 'cases':
       return (blok.kop ? 8 : 0) + Math.ceil((blok.cases || []).length / 2) * 32
         + (blok.toelichting ? 8 : 0) + 4;
@@ -383,6 +419,94 @@ function hoogteVan(blok) {
     default:
       return 10;
   }
+}
+
+/* Welke blokken uit een LIJST bestaan, en hoe die lijst heet. Alleen deze
+   kunnen gesplitst worden; een voorbehoud is één alinea en breekt niet. */
+const LIJSTBLOKKEN = {
+  tabel: 'rijen',
+  stappen: 'stappen',
+  credits: 'regels',
+  kenmerken: 'regels',
+};
+
+export const splitsbaar = (blok) => {
+  const veld = LIJSTBLOKKEN[blok?.soort];
+  return Boolean(veld) && (blok[veld] || []).length >= 2;
+};
+
+/**
+ * Breekt een blok dat hoger is dan één blad op in opeenvolgende blokken.
+ *
+ * Blokken waren tot hier ONDEELBAAR. Voor een voorbehoud is dat redelijk —
+ * dat is één alinea. Voor een lijst niet: de module met de twaalf oplossingen
+ * draagt een tabel van twaalf rijen (486 mm gemeten) en een stappenlijst van
+ * 264 mm, en allebei zijn ze hoger dan het blad van 245 mm waarop ze moesten
+ * passen. Zo'n blok kon nergens heen; het werd neergelegd op een blad dat het
+ * niet kon dragen, en de PDF kreeg een pagina zonder voetregel.
+ *
+ * Elk deel houdt de KOP, met '(vervolg)' erbij, en bij een tabel ook de
+ * KOLOMMEN — een vervolgtabel zonder koprij laat de lezer raden wat de tweede
+ * kolom betekent. De VOET gaat alleen naar het LAATSTE deel: hij legt het
+ * geheel uit en hoort niet onder elk stuk.
+ *
+ * `gemetenItems` zijn de door de browser gemeten itemhoogtes. Ontbreken die,
+ * dan verdeelt de schatting de gemeten blokhoogte naar rato — maar dan splitst
+ * de vuller met een ANDERE maat dan waarmee hij pakt, en precies daarop liepen
+ * drie van de veertien voorbeeldrapportages één pagina over.
+ */
+export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null) {
+  const veld = LIJSTBLOKKEN[blok.soort];
+  if (!veld) return [{ blok, hoogte: gemetenH }];
+  const items = blok[veld] || [];
+  if (items.length < 2) return [{ blok, hoogte: gemetenH }];
+
+  let vast;
+  let itemH;
+  if (Array.isArray(gemetenItems) && gemetenItems.length === items.length
+      && gemetenItems.every((h) => typeof h === 'number' && h > 0)) {
+    itemH = gemetenItems.slice();
+    /* Wat er NAAST de items staat — kop, koprij, voet — is het verschil
+       tussen de gemeten blokhoogte en de som van de items. */
+    vast = Math.max(0, gemetenH - itemH.reduce((n, h) => n + h, 0));
+  } else {
+    const geschat = hoogteVan(blok) || 1;
+    const factor = gemetenH / geschat;
+    const perItem = blok.soort === 'tabel'
+      ? items.map((r) => tabelRijHoogte(r))
+      : items.map(() => (hoogteVan(blok) - 12) / items.length);
+    const somItems = perItem.reduce((n, h) => n + h, 0);
+    itemH = perItem.map((h) => h * factor);
+    vast = Math.max(0, (geschat - somItems) * factor);
+  }
+
+  /* Past er na de vaste delen geen enkel item meer, dan is splitsen zinloos:
+     dan is niet het blok te lang maar het blad te klein, en dat is een
+     ontwerpfout die een splitser niet moet verbergen. */
+  if (vast + (itemH[0] || 0) > ruimteMm) return [{ blok, hoogte: gemetenH }];
+
+  const delen = [];
+  let groep = [];
+  let hoogte = vast;
+  for (let i = 0; i < items.length; i += 1) {
+    if (groep.length && hoogte + itemH[i] > ruimteMm) {
+      delen.push({ items: groep, hoogte });
+      groep = []; hoogte = vast;
+    }
+    groep.push(items[i]);
+    hoogte += itemH[i];
+  }
+  if (groep.length) delen.push({ items: groep, hoogte });
+
+  return delen.map((d, i) => ({
+    blok: {
+      ...blok,
+      kop: blok.kop ? (i === 0 ? blok.kop : `${blok.kop} (vervolg)`) : undefined,
+      [veld]: d.items,
+      voet: i === delen.length - 1 ? blok.voet : undefined,
+    },
+    hoogte: d.hoogte,
+  }));
 }
 
 export function hoogteVanModule(m) {
@@ -434,6 +558,22 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     return typeof g === 'number' ? g * schaal : hoogteVan(m.blokken[i]) * SCHATMARGE;
   };
 
+  /* De gemeten hoogte van elk item van een lijstblok, in volgorde. `null` als
+     de meting ze niet draagt — dan valt `splitsBlok` terug op de schatting. */
+  const itemHoogtes = (m, i, schaal = 1) => {
+    const blok = m.blokken[i];
+    const veld = LIJSTBLOKKEN[blok?.soort];
+    const n = veld ? (blok[veld] || []).length : 0;
+    if (!gemeten || !n) return null;
+    const uit = [];
+    for (let j = 0; j < n; j += 1) {
+      const h = gemeten[`${m.sleutel}#${i}@${j}`];
+      if (typeof h !== 'number') return null;
+      uit.push(h * schaal);
+    }
+    return uit;
+  };
+
   const bladen = [];
   let huidig = [];
   let gebruikt = voorschot;
@@ -458,11 +598,27 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
        terwijl de bladnummering één lager bleef staan. De PDF-poort ving dat —
        maar een poort die altijd rood staat, is geen oplossing. */
     const schaal = schaalVoor(m);
+
+    /* Eerst de blokken die zelf niet op een blad passen opbreken. Zonder deze
+       stap loopt de lus hieronder dood: hij kan een blad sluiten, maar een
+       blok dat ook op een LEEG blad niet past heeft daar niets aan. */
+    const ruimte = BUDGET_MM - KOPHOOGTE;
+    const stukken = [];
+    for (let i = 0; i < (m.blokken || []).length; i += 1) {
+      const blok = m.blokken[i];
+      const bh = blokHoogte(m, i, schaal);
+      if (bh <= ruimte || !splitsbaar(blok)) {
+        stukken.push({ blok, hoogte: bh });
+        continue;
+      }
+      stukken.push(...splitsBlok(blok, bh, ruimte, itemHoogtes(m, i, schaal)));
+    }
+
     let deel = [];
     let deelH = KOPHOOGTE;
     let eerste = true;
-    for (let i = 0; i < (m.blokken || []).length; i += 1) {
-      const bh = blokHoogte(m, i, schaal);
+    for (let i = 0; i < stukken.length; i += 1) {
+      const bh = stukken[i].hoogte;
       if (gebruikt + deelH + bh > BUDGET_MM) {
         /* Past dit blok niet meer? Dan sluiten wij het blad. Ook wanneer
            `deel` nog leeg is: de vorige module kan het blad al gevuld hebben.
@@ -477,7 +633,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
         if (huidig.length) nieuwBlad();
         deelH = KOPHOOGTE;
       }
-      deel.push(m.blokken[i]);
+      deel.push(stukken[i].blok);
       deelH += bh;
     }
     if (deel.length) {
@@ -505,7 +661,8 @@ export function meetHtml(rapport) {
 .blad{min-height:0;padding:0 16mm;margin:0;break-after:auto;page-break-after:auto}
 </style></head><body><div class="blad">
 ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
-    (m.blokken || []).map((b, i) => `<div data-sectie="${esc(m.sleutel)}#${i}">${blokHtml(b)}</div>`).join('')
+    (m.blokken || []).map((b, i) => `<div data-sectie="${esc(m.sleutel)}#${i}">${
+      blokHtml(b, `${m.sleutel}#${i}`)}</div>`).join('')
   }${legeStaatHtml(m)}</div>`).join('')}
 </div></body></html>`;
 }

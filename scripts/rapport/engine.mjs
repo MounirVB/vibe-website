@@ -24,19 +24,27 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
+import { VASTGOEDTYPEN } from './contracten.mjs';
+import { bepaalToerekening } from './toerekening.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
 
 const hash = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 
-export const VASTGOEDTYPEN = {
-  gebied: { label: 'Gebiedsrapportage', entiteit: 'gebied' },
-  bedrijfspand: { label: 'Bedrijfspand', entiteit: 'pand' },
-  kantoorpand: { label: 'Kantoorpand', entiteit: 'pand' },
-  appartement: { label: 'Individueel appartement', entiteit: 'verblijfsobject' },
-  complex: { label: 'Appartementencomplex', entiteit: 'pand' },
-};
+/* DE DERTIEN VASTGOEDTYPEN KOMEN UIT HET CONTRACT, niet uit deze module.
+   Hier stond een eigen lijst van vijf. Zolang de engine de enige plek was die
+   typen kende, viel dat niet op; zodra toerekening.mjs, oplossingen.mjs en de
+   aanvraagpagina uit `contracten.mjs` lezen, kent de ene helft van het systeem
+   `logistiek` en de andere niet — en dan weigert de engine een type dat het
+   formulier wél aanbiedt. Eén lijst, op één plek. */
+export { VASTGOEDTYPEN };
+
+/* Een pand- of verblijfsobjectrapportage gaat over één adres. Een gebieds- of
+   portefeuillerapportage niet: daar is geen BAG-pand om een dak van te meten,
+   en de modules die dat veronderstellen slaan wij over. */
+const ADRESLOOS = new Set(['gebied', 'portefeuille']);
+export const isAdresloos = (type) => ADRESLOOS.has(VASTGOEDTYPEN[type]?.entiteit);
 
 /** De lokale bewijsbestanden, één keer gelezen en gehasht voor de dataversie. */
 export function lokaleBronnen() {
@@ -127,8 +135,8 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   }
   const feiten = { _aanvraag: { ...aanvraag, vastgoedtype: type } };
 
-  /* 1a · adres, tenzij het een gebiedsrapportage is */
-  if (type !== 'gebied') {
+  /* 1a · adres, tenzij de rapportage geen adres heeft */
+  if (!isAdresloos(type)) {
     feiten.adres = await B.adres(aanvraag);
   }
 
@@ -161,7 +169,7 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   /* 1c · verblijfsobject, pand en dak. De keten is adres → VBO → pand → dak:
      de Locatieserver kent de pand-identificatie niet, `bag:verblijfsobject`
      wel, en die geeft bovendien de oppervlakte en het gebruiksdoel. */
-  if (type !== 'gebied') {
+  if (!isAdresloos(type)) {
     feiten.verblijfsobject = await B.verblijfsobject(
       feiten.adres?.waarde?.vbo_id || aanvraag.vbo_id || null
     );
@@ -183,10 +191,13 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
        de module weigert hem toch, en een niet-gedane aanroep kan niet lekken.
        Dezelfde regel als in `dakEnOpbrengst()`: bij een onbekend aantal
        verblijfsobjecten weigeren wij voor een appartement óók. */
-    const vboInPand = feiten.pand?.waarde?.aantal_verblijfsobjecten ?? null;
-    const weigert = type === 'appartement' && (vboInPand === null || vboInPand > 1);
+    const vooruit = bepaalToerekening({
+      pand: feiten.pand, verblijfsobject: feiten.verblijfsobject,
+      adres: feiten.adres, vastgoedtype: type, rol: aanvraag.rol,
+    });
+    const weigert = !vooruit.dak.magToerekenen;
     feiten.opbrengst = weigert
-      ? { status: B.STATUS.GEWEIGERD, waarde: null, waarom: 'niet opgevraagd: het dak is niet aan dit verblijfsobject toe te schrijven' }
+      ? { status: B.STATUS.GEWEIGERD, waarde: null, waarom: `niet opgevraagd: ${vooruit.dak.waarom}` }
       : await B.opbrengst({ coordinaat: coord, ...pv });
   }
 
@@ -260,7 +271,25 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
      hetzelfde document. */
   feiten._uitgeschakeld = uit;
   const type = normaliseerType(feiten._aanvraag?.vastgoedtype);
-  const ctx = { vastgoedtype: type, entiteit: type ? VASTGOEDTYPEN[type].entiteit : null };
+
+  /* DE TOEREKENING WORDT HIER BEREKEND EN NIET IN `verzamelFeiten`.
+     Zij leidt zich volledig af uit feiten die al zijn opgehaald — pand,
+     verblijfsobject, adres, type, rol — en raakt het netwerk niet. Door haar
+     in stap 3 te zetten krijgt ook een rapport dat uit een momentopname wordt
+     HERBOUWD dezelfde toerekening, zonder dat oude momentopnames opnieuw
+     opgehaald hoeven te worden. */
+  feiten.toerekening = bepaalToerekening({
+    pand: feiten.pand, verblijfsobject: feiten.verblijfsobject, adres: feiten.adres,
+    vastgoedtype: type, rol: feiten._aanvraag?.rol,
+  });
+
+  const ctx = {
+    vastgoedtype: type,
+    entiteit: type ? VASTGOEDTYPEN[type].entiteit : null,
+    collectief: type ? VASTGOEDTYPEN[type].collectief : null,
+    rol: feiten._aanvraag?.rol || null,
+    toerekening: feiten.toerekening,
+  };
 
   if (feiten._blokkade) {
     return {
@@ -277,6 +306,7 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
       continue;
     }
     if ((m.nietBij || []).includes(type)) continue;
+    if ((m.nietBijEntiteit || []).includes(ctx.entiteit)) continue;
     modules.push(m.fn(feiten, ctx));
   }
 

@@ -28,27 +28,106 @@ const heeft = (n) => argv.includes(`--${n}`);
 /* De vier voorbeelden voor directiebeoordeling. Elk adres is een BESTAAND,
    openbaar adres: een verzonnen adres levert een leeg rapport op en bewijst
    dus niets over de keten. De aanvrager is synthetisch. */
+/* ============================================================================
+   DE VOORBEELDENSET
+   ----------------------------------------------------------------------------
+   Veertien rapportages die samen de BREEDTE van de motor laten zien: tien van
+   de dertien vastgoedtypen, acht van de negen rollen, beide uitkomsten van de
+   toeschrijvingsregel, en een weigering.
+
+   ELK ADRES IS GEMETEN. Geen van deze adressen is bedacht; alle zeven
+   adresvoorbeelden zijn opgezocht in de BAG en het GEBRUIKSDOEL dat daar staat
+   bepaalt welk vastgoedtype erbij hoort. Een kantoorpand dat wij 'supermarkt'
+   noemen omdat die rij nog leeg was, is een verzinsel in een document dat
+   bedoeld is om de kwaliteit te beoordelen.
+
+   DRIE TYPEN ONTBREKEN daarom: `industrie`, `logistiek` en `supermarkt`. Voor
+   die drie is in deze ronde geen adres gevonden waarvan de BAG een
+   industriefunctie of winkelfunctie-met-supermarkt meldt. De typen WERKEN —
+   zij doorlopen dezelfde modules als de andere pandtypen — maar er is geen
+   voorbeeld van, en dat is iets anders dan een voorbeeld dat niet klopt.
+
+   `synthetisch: true` zet het stempel op het document dat het een voorbeeld is
+   en niet aan een klant is uitgebracht. ============================================================================ */
 export const VOORBEELDEN = [
+  /* ---- gebied en portefeuille: geen adres, wel een gemeente ---- */
   {
-    bestand: '1-gebiedsrapportage-arnhem',
-    aanvraag: { vastgoedtype: 'gebied', gemeente: 'Arnhem', synthetisch: true },
+    bestand: '01-gebiedsrapportage-arnhem',
+    aanvraag: { vastgoedtype: 'gebied', gemeente: 'Arnhem', rol: 'gemeente', synthetisch: true },
   },
   {
-    bestand: '2-bedrijfspand-utrechtseweg-310-arnhem',
-    aanvraag: { vastgoedtype: 'bedrijfspand', straat: 'Utrechtseweg', huisnummer: 310, plaats: 'Arnhem', synthetisch: true },
-  },
-  /* Voorbeeld 3 en 4 delen MET OPZET hetzelfde adres. Het is een pand met 30
-     verblijfsobjecten, en dat laat in één oogopslag zien wat de
-     toeschrijvingsregel doet: als rapportage over één appartement weigert de
-     dakmodule, als rapportage over het complex rekent zij het dak toe aan het
-     hele gebouw. Zelfde data, andere vraag, ander antwoord. */
-  {
-    bestand: '3-individueel-appartement-nijmegen',
-    aanvraag: { vastgoedtype: 'appartement', straat: 'Van Beethovenstraat', huisnummer: '4A-20', postcode: '6521EN', plaats: 'Nijmegen', synthetisch: true },
+    bestand: '02-bedrijventerrein-arnhem',
+    aanvraag: { vastgoedtype: 'bedrijventerrein', gemeente: 'Arnhem', rol: 'parkmanager', synthetisch: true },
   },
   {
-    bestand: '4-appartementencomplex-nijmegen',
-    aanvraag: { vastgoedtype: 'complex', straat: 'Van Beethovenstraat', huisnummer: '4A-20', postcode: '6521EN', plaats: 'Nijmegen', synthetisch: true },
+    bestand: '03-corporatiebezit-nijmegen',
+    aanvraag: { vastgoedtype: 'corporatiebezit', gemeente: 'Nijmegen', rol: 'corporatie', synthetisch: true },
+  },
+  {
+    bestand: '04-portefeuille-rotterdam',
+    aanvraag: { vastgoedtype: 'portefeuille', gemeente: 'Rotterdam', rol: 'ontwikkelaar', synthetisch: true },
+  },
+
+  /* ---- kantoor: één pand, en hetzelfde type in een andere rol ---- */
+  {
+    /* BAG: kantoorfunctie, 1 verblijfsobject. Het dak is van dit pand. */
+    bestand: '05-kantoorpand-utrechtseweg-310-arnhem',
+    aanvraag: { vastgoedtype: 'kantoorpand', straat: 'Utrechtseweg', huisnummer: 310, plaats: 'Arnhem', rol: 'eigenaar', synthetisch: true },
+  },
+  {
+    /* BAG: kantoorfunctie, 1 verblijfsobject. Zelfde type, andere rol: een
+       beheerder beslist niet over het dak en krijgt andere vervolgstappen. */
+    bestand: '06-kantoorpand-westblaak-180-rotterdam-beheerder',
+    aanvraag: { vastgoedtype: 'kantoorpand', straat: 'Westblaak', huisnummer: 180, plaats: 'Rotterdam', rol: 'beheerder', synthetisch: true },
+  },
+  {
+    /* BAG: kantoorfunctie, 14 verblijfsobjecten — een verzamelgebouw. */
+    bestand: '07-kantoorpand-vijzelstraat-68-amsterdam',
+    aanvraag: { vastgoedtype: 'kantoorpand', straat: 'Vijzelstraat', huisnummer: 68, plaats: 'Amsterdam', rol: 'ondernemer', synthetisch: true },
+  },
+
+  /* ---- de toeschrijvingsregel: zelfde adres, andere vraag, ander antwoord ----
+     Van Beethovenstraat 4A-20 is één pand met 30 verblijfsobjecten. Als
+     rapportage over één appartement WEIGERT de dakmodule; als rapportage over
+     het complex rekent zij het dak toe aan het hele gebouw. Dit paar is het
+     bewijs van acceptatiecriterium A1.7 in documentvorm. */
+  {
+    bestand: '08-individueel-appartement-nijmegen-WEIGERT-dak',
+    aanvraag: { vastgoedtype: 'appartement', straat: 'Van Beethovenstraat', huisnummer: '4A-20', postcode: '6521EN', plaats: 'Nijmegen', rol: 'bewoner', synthetisch: true },
+  },
+  {
+    bestand: '09-appartementencomplex-nijmegen',
+    aanvraag: { vastgoedtype: 'complex', straat: 'Van Beethovenstraat', huisnummer: '4A-20', postcode: '6521EN', plaats: 'Nijmegen', rol: 'vve_bestuurder', synthetisch: true },
+  },
+  {
+    /* BAG: woonfunctie, 4 verblijfsobjecten. Een kleiner pand, dezelfde regel —
+       de weigering hangt niet aan een grens van dertig. */
+    bestand: '10-appartement-havenstraat-1-hilversum-WEIGERT-dak',
+    aanvraag: { vastgoedtype: 'appartement', straat: 'Havenstraat', huisnummer: 1, plaats: 'Hilversum', rol: 'bewoner', synthetisch: true },
+  },
+  {
+    bestand: '11-vve-van-beethovenstraat-nijmegen',
+    aanvraag: { vastgoedtype: 'vve', straat: 'Van Beethovenstraat', huisnummer: '4A-20', postcode: '6521EN', plaats: 'Nijmegen', rol: 'vve_bestuurder', synthetisch: true },
+  },
+
+  /* ---- winkel en bijeenkomst ---- */
+  {
+    /* BAG: winkelfunctie, 8 verblijfsobjecten — meerdere units onder één dak. */
+    bestand: '12-winkelcentrum-nieuwe-binnenweg-100-rotterdam',
+    aanvraag: { vastgoedtype: 'winkelcentrum', straat: 'Nieuwe Binnenweg', huisnummer: 100, plaats: 'Rotterdam', rol: 'beheerder', synthetisch: true },
+  },
+  {
+    /* BAG: bijeenkomstfunctie, 1 verblijfsobject. */
+    bestand: '13-bedrijfspand-kerkstraat-1-cuijk',
+    aanvraag: { vastgoedtype: 'bedrijfspand', straat: 'Kerkstraat', huisnummer: 1, plaats: 'Cuijk', rol: 'ondernemer', synthetisch: true },
+  },
+
+  /* ---- de weigering. Een voorbeeldenset die alleen geslaagde rapporten toont,
+     verzwijgt de helft van wat de motor doet. ONVOLDOENDE_DATA is een geldige
+     einduitkomst en hoort er met evenveel recht in. */
+  {
+    bestand: '14-WEIGERING-onbekende-gemeente',
+    aanvraag: { vastgoedtype: 'bedrijfspand', gemeente: 'Middenmeer-aan-de-Vliet', rol: 'ondernemer', synthetisch: true },
   },
 ];
 
@@ -152,6 +231,12 @@ async function hoofd() {
         bestand: String(vlag('naam', 'rapport')),
         aanvraag: {
           vastgoedtype: String(vlag('type', 'bedrijfspand')),
+          /* De ROL stuurt de toerekening (wie beschikt over het dak) en de
+             vervolgstappen. Hij ontbrak hier, en dus kon via de CLI geen
+             rapport gemaakt worden zoals de aanvraagpagina het aanlevert —
+             twee ingangen naar dezelfde motor met een ander aanbod. */
+          rol: vlag('rol') || undefined,
+          doelstelling: vlag('doelstelling') || undefined,
           gemeente: vlag('gemeente') || undefined,
           plaats: vlag('plaats') || undefined,
           straat: vlag('straat') || undefined,

@@ -20,6 +20,7 @@
    enige plek waar de keuze valt.
    ========================================================================== */
 import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
+import { oplossingenModule } from './oplossingen.mjs';
 
 export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
 
@@ -848,8 +849,13 @@ export function vervolgstappen(f, ctx) {
 /** De moduleregistratie. De sleutel is wat `uit: [...]` uitschakelt. */
 export const MODULES = [
   { sleutel: 'locatieprofiel', fn: locatieprofiel, minimumset: true },
-  { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, nietBij: ['gebied'] },
-  { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, nietBij: ['gebied'] },
+  /* `nietBijEntiteit` en niet `nietBij`: er zijn dertien vastgoedtypen maar
+     vier entiteiten, en wat een module nodig heeft is een entiteit. Een
+     gebouwkenmerkenblad vraagt een BAG-pand; `gebied` en `portefeuille`
+     hebben dat niet, welk van de dertien labels er ook op staat. */
+  { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
+  { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
+  { sleutel: 'oplossingen', fn: oplossingenModule, minimumset: false },
   { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true },
   { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false },
   { sleutel: 'vervolgstappen', fn: vervolgstappen, minimumset: false },

@@ -723,10 +723,33 @@ describe('de opmaak', () => {
     }
   });
 
-  test('zonder meting valt hij terug op de schatting en breekt niet', () => {
+  test('zonder meting splitst hij op de schatting, en geen blad loopt over', () => {
+    /* HIER STOND DE OMGEKEERDE EIS: één module mocht nooit gesplitst worden,
+       ook niet als zij 264 mm geschat was op een blad van 245 mm. Dat is geen
+       eis maar de overloop zelf: het blok werd neergelegd op een blad dat het
+       niet kon dragen, de browser maakte er een pagina bij, en die pagina
+       kreeg geen voetregel. De PDF-poort keurde dat af — drie van de veertien
+       voorbeeldrapportages liepen erop vast.
+
+       Een lijstblok breekt nu op een itemgrens. Liever een lijst over twee
+       bladen met op allebei een voetregel, dan één blad dat overloopt. */
     const modules = [{ sleutel: 'a', status: MODULESTATUS.GEREED, blokken: [{ soort: 'kenmerken', regels: Array(40).fill({ label: 'x', waarde: 'y' }) }] }];
-    assert.ok(hoogteVanModule(modules[0]) > 100);
-    assert.equal(bladenVoor(modules).length, 1, 'één module wordt nooit gesplitst');
+    assert.ok(hoogteVanModule(modules[0]) > 245, 'de opzet van deze toets eist een module die niet op één blad past');
+    const bladen = bladenVoor(modules);
+    assert.equal(bladen.length, 2, 'de module hoort over twee bladen te breken');
+    const verdeeld = bladen.flatMap((b) => b.map((x) => x.blokken[0].regels.length));
+    assert.equal(verdeeld.reduce((n, x) => n + x, 0), 40, 'er is geen regel verdwenen of verdubbeld');
+  });
+
+  test('een blok dat NIET uit een lijst bestaat, wordt nooit gebroken', () => {
+    /* Een voorbehoud is één alinea. Die op een willekeurige plek doorsnijden
+       levert twee halve zinnen op; dan is een overlopend blad het kleinere
+       kwaad en moet de PDF-poort erover klagen in plaats van de splitser. */
+    const lang = { soort: 'voorbehoud', tekst: 'x'.repeat(8000) };
+    const m = [{ sleutel: 'a', status: MODULESTATUS.GEREED, blokken: [lang] }];
+    const bladen = bladenVoor(m);
+    assert.equal(bladen.length, 1);
+    assert.equal(bladen[0][0].blokken ? bladen[0][0].blokken.length : 1, 1);
   });
 
   test('het rapport rendert met en zonder font tot geldige HTML', () => {
