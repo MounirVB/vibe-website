@@ -46,6 +46,11 @@ export const veldMinstens = (veld, n) => (s) => Boolean(s) && Number(s.waarde?.[
    Een drempel in een `if` verdwijnt uit het zicht. Hier staat hij met zijn
    onderbouwing, zodat iemand hem kan betwisten.
    ========================================================================== */
+/* Getallen in zinnen die een klant leest, met duizendscheiding. GEMETEN op
+   het winkelcentrum aan Stationsplein 45: "er is 17734 m² dak gemeten".
+   Een dakoppervlak van vijf cijfers zonder punt leest als een storing. */
+const getal = (n) => (typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('nl-NL') : String(n));
+
 export const DREMPEL = {
   /* Onder deze dakoppervlakte is een zakelijke installatie zelden het gesprek
      waard. Dit is een COMMERCIËLE ondergrens van Vibe Energy, geen technische:
@@ -208,7 +213,7 @@ export const REGELS = [
     aantoont: [
       {
         signaal: 'dakoppervlak', voorwaarde: minstens(DREMPEL.DAK_ZAKELIJK_M2),
-        waarom: (s) => `er is ${Math.round(Number(s.waarde))} m² dak gemeten dat aan dit object toebehoort`,
+        waarom: (s) => `er is ${getal(Math.round(Number(s.waarde)))} m² dak gemeten dat aan dit object toebehoort`,
       },
     ],
     wijstAan: [
@@ -221,7 +226,7 @@ export const REGELS = [
            uitvlucht. */
         signaal: 'dakoppervlak',
         voorwaarde: (s) => Number(s.waarde) >= DREMPEL.DAK_MINIMAAL_M2 && Number(s.waarde) < DREMPEL.DAK_ZAKELIJK_M2,
-        waarom: (s) => `er is ${Math.round(Number(s.waarde))} m² dak gemeten; dat is minder dan de ${DREMPEL.DAK_ZAKELIJK_M2} m² waarboven wij doorgaans een zakelijke installatie voorstellen, maar het is er wel`,
+        waarom: (s) => `er is ${getal(Math.round(Number(s.waarde)))} m² dak gemeten; dat is minder dan de ${getal(DREMPEL.DAK_ZAKELIJK_M2)} m² waarboven wij doorgaans een zakelijke installatie voorstellen, maar het is er wel`,
       },
       {
         signaal: 'daggebruik_waarschijnlijk', voorwaarde: er(),

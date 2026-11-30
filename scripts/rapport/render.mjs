@@ -377,9 +377,19 @@ function blokHtml(b, meetsleutel = null) {
       '</div>';
   }
   if (b.soort === 'rekenstap') {
+    /* ELKE STAP DRAAGT ZIJN EIGEN MEETSLEUTEL. Zonder die sleutel vindt de
+       splitser geen gemeten itemhoogtes en valt hij terug op de ruwe
+       schatting `(hoogteVan(blok) - 12) / items.length`. GEMETEN gevolg op
+       Westblaak 100: de splitser zette vier van de zes rekenstappen op blad 3
+       en liet 97,5 mm onbenut — bijna een derde blad — omdat hij elke stap te
+       hoog inschatte. Alle andere lijstblokken dragen deze sleutel al; bij
+       rekenstap ontbrak hij, en dat viel niet op zolang het blok toch nooit
+       gesplitst werd. */
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}<div class="reken"><ol>${
-      (b.stappen || []).map((s) => `<li class="${s.nadruk ? 'nadruk' : ''}"><span class="wat">${esc(s.wat)}${s.bron ? `<span class="br">${esc(s.bron)}</span>` : ''}</span><span class="get">${esc(s.getal)}</span></li>`).join('')
-    }</ol></div>${b.voet ? `<p class="voet-blok">${esc(b.voet)}</p>` : ''}`;
+      (b.stappen || []).map((s, j) => `<li class="${s.nadruk ? 'nadruk' : ''}"${
+        meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''
+      }><span class="wat">${esc(s.wat)}${s.bron ? `<span class="br">${esc(s.bron)}</span>` : ''}</span><span class="get">${esc(s.getal)}</span></li>`).join('')
+    }</ol></div>${voetHtml(b, meetsleutel)}`;
   }
   if (b.soort === 'tabel') {
     const rechts = getalkolommen(b);
@@ -589,7 +599,21 @@ const LIJSTBLOKKEN = {
   stappen: 'stappen',
   credits: 'regels',
   kenmerken: 'regels',
+  /* `rekenstap` mag sinds deze ronde ook breken. GEMETEN op de rapportage-
+     matrix: twaalf van de 23 rapportages hadden een blad 3 met 33 woorden —
+     alleen de dakkenmerken — omdat de berekening erna als geheel niet paste
+     en in haar geheel doorschoof. Een genummerde rekenreeks is bij uitstek
+     splitsbaar: elke stap draagt zijn eigen nummer, en de vervolgkop staat
+     er al. */
+  rekenstap: 'stappen',
 };
+
+/* Hoeveel items er MINIMAAL in het laatste deel moeten overblijven.
+   Bij een berekening is dat er twee: de slotregel is de uitkomst, en een
+   uitkomst alleen op een blad zonder de stap die ernaartoe leidt, is geen
+   berekening meer maar een bewering. Bij een tabel of een lijst speelt dat
+   niet — daar is elke regel op zichzelf leesbaar. */
+const MINIMUM_STAART = { rekenstap: 2 };
 
 export const splitsbaar = (blok) => {
   const veld = LIJSTBLOKKEN[blok?.soort];
@@ -710,6 +734,24 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
     hoogte += nodig;
   }
   if (groep.length) delen.push({ items: groep, hoogte });
+
+  /* DE STAART MAG NIET TE KORT ZIJN. Bij een berekening zou de uitkomst
+     anders alleen op een blad kunnen belanden. Is dat zo, dan schuift er een
+     item uit het voorlaatste deel mee naar achteren — en kan het voorlaatste
+     deel daardoor leeg raken, dan vervalt het helemaal. */
+  const minimum = MINIMUM_STAART[blok.soort] || 0;
+  if (minimum > 1 && delen.length > 1) {
+    const staart = delen[delen.length - 1];
+    const ervoor = delen[delen.length - 2];
+    while (staart.items.length < minimum && ervoor.items.length > 1) {
+      const verplaatst = ervoor.items.pop();
+      staart.items.unshift(verplaatst);
+      const i = items.indexOf(verplaatst);
+      const h = itemH[i] || 0;
+      ervoor.hoogte -= h;
+      staart.hoogte += h;
+    }
+  }
 
   return delen.map((d, i) => ({
     blok: {
@@ -876,11 +918,22 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     for (let i = 0; i < (m.blokken || []).length; i += 1) {
       const blok = m.blokken[i];
       const bh = blokHoogte(m, i, schaal);
+      const voetH = (gemeten?.[`${m.sleutel}#${i}@voet`] || 0) * schaal;
       if (bh <= ruimte || !splitsbaar(blok)) {
-        stukken.push({ blok, hoogte: bh });
+        /* DE METING REIST MEE. Een blok dat op een heel blad past, wordt hier
+           niet gesplitst — maar verderop kan het alsnog in een GAT moeten
+           breken, en die tak riep `splitsBlok` aan zonder gemeten
+           itemhoogtes. Hij viel dan terug op de ruwe schatting
+           `(hoogteVan(blok) - 12) / items.length`.
+
+           GEMETEN op Westblaak 100: de rekenreeks van zes stappen werd op
+           vier stappen afgekapt en er bleef 97,5 mm onbenut op blad 3 —
+           bijna een derde blad, op een document waarvan de directie zegt dat
+           het te lang is. De meting lag al klaar; zij werd alleen niet
+           doorgegeven. */
+        stukken.push({ blok, hoogte: bh, items: itemHoogtes(m, i, schaal), voetH });
         continue;
       }
-      const voetH = (gemeten?.[`${m.sleutel}#${i}@voet`] || 0) * schaal;
       stukken.push(...splitsBlok(blok, bh, ruimte, itemHoogtes(m, i, schaal), voetH));
     }
 
@@ -900,7 +953,9 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
            groot genoeg en is het blok een lijst, dan breekt het blok hier. */
         const ruimteNu = BUDGET_MM - gebruikt - deelH;
         if (ruimteNu >= GAT_DREMPEL_MM && splitsbaar(stukken[i].blok)) {
-          const delen = splitsBlok(stukken[i].blok, bh, ruimteNu);
+          const delen = splitsBlok(
+            stukken[i].blok, bh, ruimteNu, stukken[i].items || null, stukken[i].voetH || 0,
+          );
           /* Alleen doorgaan als het breken werkelijk iets oplevert; levert
              `splitsBlok` één deel terug, dan paste er geen enkel item in. */
           if (delen.length > 1) {
@@ -973,7 +1028,20 @@ export function meetHtml(rapport, opties = {}) {
    display:flow-root maakt van elke wikkel een eigen opmaakcontext. De marge
    blijft binnen en wordt dus meegemeten. Dit staat ALLEEN in het
    meetdocument; aan het echte document verandert niets. */
-[data-sectie]{display:flow-root}
+/* NIET OP EEN li OF EEN tr. 'display:flow-root' maakt van een element een
+   blok met een eigen opmaakcontext — precies wat een WIKKEL nodig heeft, en
+   precies wat een lijstitem of een tabelrij kapotmaakt.
+
+   GEMETEN: '.reken li' is 'display:grid' met drie kolommen (nummer, tekst,
+   getal). Met flow-root erbovenop stapelden die drie onder elkaar en mat de
+   browser 15,9 tot 25,7 mm per rekenstap in plaats van ongeveer 8. De
+   bladvuller zette daarop vier van de zes stappen op een blad en liet 97,5 mm
+   onbenut. Hetzelfde gold voor '.stappen li' (ook een grid) en voor elke
+   tabelrij, want een 'tr' met flow-root is geen tabelrij meer.
+
+   Een li en een tr hebben deze regel ook niet nodig: hun marges vallen
+   binnen een grid- of tabelcontext en lopen niet weg. */
+[data-sectie]:not(li):not(tr){display:flow-root}
 </style></head><body><div class="blad">
 ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
     (m.blokken || []).map((b, i) => `<div data-sectie="${esc(m.sleutel)}#${i}">${
