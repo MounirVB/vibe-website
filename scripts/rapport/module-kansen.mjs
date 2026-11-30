@@ -1,0 +1,250 @@
+/* ============================================================================
+   MODULE — DE KANSENMATRIX
+   ----------------------------------------------------------------------------
+   De rapportagekant van `kansen/`. Vervangt de oude oplossingenmodule.
+
+   WAAROM HIJ KORTER IS DAN ZIJN VOORGANGER.
+   De oude module drukte twaalf oplossingen af met per oplossing een alinea
+   van circa 150 tekens. Gemeten: vier bladen, waarvan drie met rijen die
+   'nader te onderzoeken' zeiden in twaalf varianten. Een lezer die drie
+   bladen lang hetzelfde antwoord krijgt, leest het vierde niet meer.
+
+   Nu staat in het KERNRAPPORT alleen wat er te doen is: de concrete kansen,
+   de kansrijke, en de collectieve — elk met de reden en de vervolgstap. De
+   oplossingen die op aanvullende gegevens wachten, staan samengevat in één
+   blok: welke het zijn en welk gegeven ze alle tegelijk zou ontsluiten. De
+   volledige matrix met alle acht assen gaat naar de TECHNISCHE BIJLAGE.
+
+   DAT IS GEEN WEGLATEN. Elke oplossing komt voor, elke reden staat er, en de
+   bijlage draagt de volledige onderbouwing. Wat verdwijnt is de herhaling.
+   ========================================================================== */
+import { MODULESTATUS } from './modules.mjs';
+import { kansenmatrix } from './kansen/matrix.mjs';
+import { gegevenTekst } from './kansen/regels.mjs';
+import {
+  KLASSE, KLASSELABEL, KLASSEUITLEG, COMMERCIEEL, TECHNISCH, FINANCIEEL, BEWIJS, URGENTIE,
+} from './kansen/assen.mjs';
+
+const NAAM = 'Waar hier energiekansen liggen';
+const SLEUTEL = 'kansen';
+
+const BEWIJSLABEL = {
+  GEMETEN: 'gemeten in een openbaar register',
+  BEREKEND: 'berekend uit gemeten gegevens',
+  AANGELEVERD: 'door u opgegeven',
+  AFGELEID: 'afgeleid',
+  SECTORHYPOTHESE: 'wat in deze sector gebruikelijk is',
+  GEEN: 'geen',
+};
+
+const TECHNISCHLABEL = {
+  AANGETOOND: 'aangetoond', WAARSCHIJNLIJK: 'waarschijnlijk',
+  BELEMMERD: 'belemmerd', ONMOGELIJK: 'niet mogelijk', ONBEKEND: 'nog niet vastgesteld',
+};
+
+const FINANCIEELLABEL = {
+  RENDABEL: 'rendabel', WAARSCHIJNLIJK: 'waarschijnlijk rendabel', MARGINAAL: 'marginaal',
+  NIET_RENDABEL: 'niet rendabel',
+  GEEN_PRIJS: 'geen vastgestelde prijs beschikbaar',
+  GEEN_VERBRUIK: 'niet te bepalen zonder uw verbruik',
+  ONBEKEND: 'nog niet doorgerekend',
+};
+
+const COMMERCIEELLABEL = {
+  AANGETOOND: 'aangetoond', PLAUSIBEL: 'plausibel', AFHANKELIJK: 'hangt af van een gegeven',
+  GEEN: 'geen aanleiding', ONBEKEND: 'onbekend',
+};
+
+/* ==========================================================================
+   HET KERNBLOK — wat er te doen is
+   ========================================================================== */
+function handelingsblok(kansen) {
+  const teDoen = kansen.filter((k) => [KLASSE.CONCREET, KLASSE.KANSRIJK, KLASSE.COLLECTIEF].includes(k.klasse));
+  if (!teDoen.length) return null;
+
+  return {
+    soort: 'tabel',
+    kop: 'Wat hier te onderzoeken valt',
+    kolommen: ['Oplossing', 'Beoordeling', 'Waarop dit rust'],
+    rijen: teDoen.map((k) => [
+      k.naam,
+      KLASSELABEL[k.klasse],
+      k.waarom,
+    ]),
+    voet:
+      'Een CONCRETE KANS rust op een gegeven dat wij in een openbaar register hebben gemeten of dat '
+      + 'u zelf heeft opgegeven. KANSRIJK betekent dat er een uitlegbare reden is maar geen gemeten '
+      + 'gegeven; die reden staat erbij, zodat u zelf kunt beoordelen of zij voor uw situatie opgaat. '
+      + 'COLLECTIEF betekent dat de kans bestaat maar dat het besluit niet bij u alleen ligt.',
+  };
+}
+
+/* ==========================================================================
+   HET WACHTBLOK — wat één gegeven tegelijk zou ontsluiten
+   --------------------------------------------------------------------------
+   Commercieel het belangrijkste blok van de hele rapportage. In plaats van
+   zes rijen die elk 'wij hebben uw verbruik nodig' zeggen, staat er één zin:
+   deze zes oplossingen wachten op hetzelfde gegeven.
+   ========================================================================== */
+function wachtblok(kansen) {
+  const wachtend = kansen.filter((k) => k.klasse === KLASSE.AFHANKELIJK);
+  if (!wachtend.length) return null;
+
+  /* Groeperen op de SLEUTEL van het eerste benodigde gegeven, niet op de
+     tekst. Twee regels die beide kwartierdata nodig hebben, schreven dat net
+     anders op en groepeerden daardoor niet; de kop meldde dan '6 oplossingen
+     wachten op één gegeven' met drie regels eronder. */
+  const perGegeven = new Map();
+  for (const k of wachtend) {
+    const sleutel = k.vervolggegevens[0];
+    if (!sleutel) continue;
+    if (!perGegeven.has(sleutel)) perGegeven.set(sleutel, []);
+    perGegeven.get(sleutel).push(k.naam);
+  }
+  if (!perGegeven.size) return null;
+
+  const stappen = [...perGegeven.entries()]
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([sleutel, namen]) => {
+      const tekst = gegevenTekst(sleutel);
+      return {
+        wie: 'u',
+        wat: tekst.charAt(0).toUpperCase() + tekst.slice(1),
+        waarom: namen.length === 1
+          ? `Hiermee kunnen wij ${namen[0].toLowerCase()} beoordelen.`
+          : `Hiermee kunnen wij ${namen.length} oplossingen tegelijk beoordelen: ${namen.join(', ').toLowerCase()}.`,
+      };
+    });
+
+  /* DE KOP TELT WAT ER ONDER STAAT. Hij noemde het aantal OPLOSSINGEN en
+     suggereerde daarmee één gegeven, terwijl er meer regels onder stonden. */
+  const n = perGegeven.size;
+  return {
+    soort: 'stappen',
+    kop: n === 1
+      ? `${wachtend.length} oplossingen wachten op één gegeven`
+      : `${wachtend.length} oplossingen wachten op ${n} gegevens`,
+    stappen,
+  };
+}
+
+/* ==========================================================================
+   HET UITSLUITBLOK — wat hier niet hoeft
+   ========================================================================== */
+function uitsluitblok(kansen) {
+  const niet = kansen.filter((k) => k.klasse === KLASSE.NIET_RELEVANT);
+  if (!niet.length) return null;
+  return {
+    soort: 'kenmerken',
+    kop: 'Wat hier niet aan de orde is',
+    regels: niet.map((k) => ({
+      label: k.naam,
+      waarde: k.uitsluitingen[0] || k.waarom,
+      herkomst: 'AFGELEID',
+      bron: 'eigen beoordeling van Vibe Energy',
+    })),
+  };
+}
+
+/* ==========================================================================
+   HET ONVOLDOENDE-BLOK
+   ========================================================================== */
+function onvoldoendeblok(kansen) {
+  const geen = kansen.filter((k) => k.klasse === KLASSE.ONVOLDOENDE);
+  if (!geen.length) return null;
+  return {
+    soort: 'voorbehoud',
+    kop: `Over ${geen.length === 1 ? 'één oplossing' : `${geen.length} oplossingen`} kunnen wij niets zeggen`,
+    tekst:
+      `${geen.map((k) => k.naam).join(', ')}. Over deze hebben wij geen enkel gegeven waarop een `
+      + 'beoordeling kan rusten. Dat is geen afwijzing: het betekent dat wij niet gokken.',
+  };
+}
+
+/* ==========================================================================
+   DE TECHNISCHE BIJLAGE — de volledige matrix
+   --------------------------------------------------------------------------
+   Acht assen per oplossing. Hoort niet in het kernrapport: wie dit leest, is
+   een adviseur of een technisch inkoper, en die heeft de tabel in deze vorm
+   juist wel nodig.
+   ========================================================================== */
+export function kansenBijlage(kansen) {
+  return {
+    soort: 'tabel',
+    kop: 'De volledige beoordeling per oplossing',
+    kolommen: ['Oplossing', 'Commercieel', 'Technisch', 'Financieel', 'Bewijs', 'Gegevens'],
+    rijen: kansen.map((k) => [
+      k.naam,
+      COMMERCIEELLABEL[k.commercieel],
+      TECHNISCHLABEL[k.technisch],
+      FINANCIEELLABEL[k.financieel],
+      BEWIJSLABEL[k.bewijs],
+      k.data.tekst,
+    ]),
+    voet:
+      'Deze zes kolommen zijn afzonderlijke beoordelingen en geen onderdelen van één cijfer. Een '
+      + 'oplossing kan commercieel aangetoond relevant zijn terwijl de techniek nog niet is '
+      + 'vastgesteld — dat is de normale volgorde en geen tegenspraak. De kolom BEWIJS zegt waarop '
+      + 'de commerciële beoordeling rust; alleen een meting, een berekening of uw eigen opgave kan '
+      + 'een concrete kans dragen.',
+  };
+}
+
+/* ==========================================================================
+   DE MODULE
+   ========================================================================== */
+export function kansenModule(feiten, ctx = {}) {
+  if (!feiten || typeof feiten !== 'object' || feiten._blokkade) {
+    return {
+      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      waarom: feiten?._blokkade
+        ? `Er is voor deze aanvraag geen rapportage opgesteld: ${String(feiten._blokkade).replace(/\.$/, '')}.`
+        : 'Er zijn geen feiten aangeleverd om kansen tegen te beoordelen.',
+    };
+  }
+
+  const uitkomst = kansenmatrix(feiten, ctx, {
+    prijzenBeschikbaar: Boolean(ctx.prijzenBeschikbaar),
+  });
+  const { kansen } = uitkomst;
+
+  const blokken = [
+    handelingsblok(kansen),
+    wachtblok(kansen),
+    uitsluitblok(kansen),
+    onvoldoendeblok(kansen),
+  ].filter(Boolean);
+
+  /* URGENTIE KRIJGT EEN EIGEN BLOK, maar alleen als er werkelijk iets dringt.
+     Een urgentieblok dat bij elke rapportage verschijnt, is een
+     verkoopformule en geen informatie. */
+  const dringend = kansen.filter(
+    (k) => k.urgentie === URGENTIE.KNELPUNT || k.urgentie === URGENTIE.TERMIJN,
+  );
+  if (dringend.length) {
+    const redenen = [...new Set(dringend.map((k) => k.urgentieReden))];
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: 'Waarom dit niet kan wachten',
+      tekst: `${redenen.join(' ')} Dat raakt ${dringend.map((k) => k.naam.toLowerCase()).join(', ')}.`,
+    });
+  }
+
+  /* De bronnen: alleen wat werkelijk een signaal heeft geleverd dat in een
+     beoordeling is gebruikt. */
+  const gebruikt = new Set();
+  for (const k of kansen) for (const s of k.signalen) if (s.bron) gebruikt.add(s.bron);
+
+  return {
+    naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED,
+    blokken,
+    bronnen: [...gebruikt],
+    /* De volledige matrix reist mee voor de technische bijlage en voor het
+       CRM. Hij wordt NIET in het kernrapport gerenderd. */
+    bijlage: { blokken: [kansenBijlage(kansen)] },
+    kansen,
+    telling: uitkomst.telling,
+  };
+}
+
+export { KLASSE, KLASSELABEL, KLASSEUITLEG };

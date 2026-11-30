@@ -322,6 +322,246 @@ export const TAKEN = [
     test: 'synthetische belasting in een geïsoleerde omgeving',
     status: 'TODO',
   },
+
+  /* ======================================================= RONDE 2
+     Toegevoegd op 30 november 2026 uit de directieopdracht
+     "AUTONOMOUS DEVELOPMENT ROUND 2". De nummering begint opnieuw per
+     werkstroom; de taken uit ronde 1 blijven staan met hun eigen status,
+     want een backlog die zijn geschiedenis weggooit is geen backlog. */
+
+  /* ---- DEEL B · Opportunity Intelligence (P0) ---- */
+  {
+    id: 'OPP-01', ws: 'B · Opportunity Intelligence', prio: 1, klasse: 'A',
+    titel: 'Acht assen gescheiden: relevantie, haalbaarheid, bewijs, urgentie',
+    req: ['OPP-01'], afh: [],
+    bestanden: ['scripts/rapport/kansen/assen.mjs'],
+    acceptatie: 'commerciele relevantie, technische haalbaarheid, financiele haalbaarheid, bewijsbeschikbaarheid, datavolledigheid, vervolggegevens, urgentie en collectieve relevantie zijn afzonderlijk uitleesbaar; GEEN samengestelde score',
+    test: 'een oplossing kan commercieel relevant zijn met technische haalbaarheid ONBEKEND',
+    status: 'TODO',
+  },
+  {
+    id: 'OPP-02', ws: 'B · Opportunity Intelligence', prio: 1, klasse: 'A',
+    titel: 'Signaalbibliotheek: vastgoed, gebied, commercieel',
+    req: ['OPP-02'], afh: ['OPP-01'],
+    bestanden: ['scripts/rapport/kansen/signalen.mjs'],
+    acceptatie: 'elk signaal draagt herkomstklasse VASTGESTELD_FEIT / AFGELEID / SECTORHYPOTHESE / DOOR_GEBRUIKER / ONBEKEND',
+    test: 'een sectorhypothese kan nooit een concrete kans dragen',
+    status: 'TODO',
+  },
+  {
+    id: 'OPP-03', ws: 'B · Opportunity Intelligence', prio: 1, klasse: 'A',
+    titel: 'Productregels per Vibe-oplossing',
+    req: ['OPP-03'], afh: ['OPP-02'],
+    bestanden: ['scripts/rapport/kansen/regels.mjs'],
+    acceptatie: 'per oplossing: welke signalen tellen, welke sluiten uit, welke gegevens ontbreken nog',
+    test: 'elke regel noemt minstens een signaal en een vervolggegeven',
+    status: 'TODO',
+  },
+  {
+    id: 'OPP-04', ws: 'B · Opportunity Intelligence', prio: 1, klasse: 'A',
+    titel: 'Kansenmatrix 2.0 met zes klantgerichte klassen',
+    req: ['OPP-04'], afh: ['OPP-03'],
+    bestanden: ['scripts/rapport/module-kansen.mjs'],
+    acceptatie: 'concrete kans / kansrijk te onderzoeken / afhankelijk van gegevens / collectief / niet relevant / onvoldoende informatie',
+    test: 'een concrete kans zonder aantoonbaar bewijs is onmogelijk te construeren',
+    status: 'TODO',
+  },
+  {
+    id: 'OPP-05', ws: 'B · Opportunity Intelligence', prio: 1, klasse: 'A',
+    titel: 'Herhaalde nulmeting tegen de 144 beoordelingen',
+    req: ['OPP-05'], afh: ['OPP-04'],
+    bestanden: ['scripts/kansenvergelijking.mjs'],
+    acceptatie: 'de verschuiving per klasse is gemeten en per oplossing herleidbaar',
+    test: 'de vergelijking draait op dezelfde veertien voorbeelden',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL C · Progressive qualification (P0) ---- */
+  {
+    id: 'KWAL-01', ws: 'C · kwalificatie', prio: 1, klasse: 'A',
+    titel: 'Optionele contextafhankelijke kwalificatievragen',
+    req: ['KWAL-01'], afh: ['OPP-02'],
+    bestanden: ['scripts/rapport/kwalificatie.mjs', 'aanvraag/aanvraag.js'],
+    acceptatie: 'vragen volgen vastgoedtype en zoekintentie, zijn over te slaan, en niveau 1 blijft bereikbaar zonder enig technisch document',
+    test: 'overslaan levert dezelfde rapportage als voorheen; antwoorden verrijken de kansen',
+    status: 'TODO',
+  },
+  {
+    id: 'KWAL-02', ws: 'C · kwalificatie', prio: 1, klasse: 'A',
+    titel: 'Drie rapportageniveaus met een werkende overgang',
+    req: ['KWAL-02'], afh: ['KWAL-01'],
+    bestanden: ['scripts/rapport/niveaus.mjs'],
+    acceptatie: 'vanuit niveau 1 is een verdieping aan te vragen; het rapport zegt welke gegevens daarvoor nodig zijn',
+    test: 'niveau 2 en 3 weigeren zonder de benodigde gegevens, met de reden',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL D · Area Intelligence 2.0 (P0) ---- */
+  {
+    id: 'AREA-03', ws: 'D · Area Intelligence', prio: 1, klasse: 'A',
+    titel: 'BAG-aggregatie daadwerkelijk aangesloten op de gebiedsrapportage',
+    req: ['AREA-03'], afh: [],
+    bestanden: ['scripts/rapport/adapters/bag-aggregatie.mjs', 'scripts/rapport/module-gebied.mjs'],
+    acceptatie: 'panden, bouwjaren, gebruiksfuncties en dakoppervlak per gebied in de rapportage, met dekking en steekproef erbij',
+    test: 'geen landelijk gemiddelde gepresenteerd als lokale meting',
+    status: 'TODO',
+  },
+  {
+    id: 'AREA-04', ws: 'D · Area Intelligence', prio: 1, klasse: 'A',
+    titel: 'Geografische entiteitsstructuur met stabiele identificaties',
+    req: ['AREA-04'], afh: [],
+    bestanden: ['scripts/geo/entiteiten.mjs'],
+    acceptatie: 'land, provincie, gemeente, woonplaats, wijk, buurt, postcodegebied, bedrijventerrein, netgebied; stabiele bronsleutels en versiebeheer',
+    test: 'overlappende gebieden tellen niet dubbel',
+    status: 'TODO',
+  },
+  {
+    id: 'AREA-05', ws: 'D · Area Intelligence', prio: 2, klasse: 'A',
+    titel: 'Gebiedsvergelijking met dekking en onzekerheid',
+    req: ['AREA-05'], afh: ['AREA-04'],
+    bestanden: ['scripts/geo/vergelijking.mjs'],
+    acceptatie: 'absolute aantallen en genormaliseerde indicatoren apart; dekking per indicator zichtbaar',
+    test: 'een vergelijking tussen gebieden van verschillende grootte waarschuwt daarvoor',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL E/F/G · Netbeheerder, initiatieven, subsidies (P1) ---- */
+  {
+    id: 'NET-01', ws: 'E · Netbeheerder Intelligence', prio: 2, klasse: 'A',
+    titel: 'Netbeheerderdatabase met transportcontracten en flexibiliteit',
+    req: ['NET-01'], afh: [],
+    bestanden: ['data/netbeheerders/transportvormen.json', 'scripts/rapport/netbeheerder.mjs'],
+    acceptatie: 'per mogelijkheid: netbeheerder, geografie, doelgroep, voorwaarden, status, bron, geldigheid',
+    test: 'een landelijke regeling wordt niet als lokaal beschikbaar gepresenteerd',
+    status: 'TODO',
+  },
+  {
+    id: 'INIT-01', ws: 'F · Lokale initiatieven', prio: 2, klasse: 'A',
+    titel: 'Initiatievendatabase met status en herkomst',
+    req: ['INIT-01'], afh: [],
+    bestanden: ['scripts/rapport/initiatieven.mjs'],
+    acceptatie: 'aangekondigd / in onderzoek / in voorbereiding / in uitvoering / operationeel / afgerond / beeindigd / onbekend',
+    test: 'een aangekondigd initiatief wordt nooit als operationeel gepresenteerd; Vibe-betrokkenheid wordt nooit gesuggereerd',
+    status: 'TODO',
+  },
+  {
+    id: 'WET-01', ws: 'G · Wetgeving', prio: 2, klasse: 'A',
+    titel: 'Wetgevings- en verplichtingenmodule',
+    req: ['WET-01'], afh: [],
+    bestanden: ['data/wetgeving/verplichtingen.json', 'scripts/rapport/module-wetgeving.mjs'],
+    acceptatie: 'vastgesteld / mogelijk van toepassing / toekomstig / onvoldoende gegevens / niet van toepassing',
+    test: 'een verplichting wordt alleen gekoppeld als de toepassingscriteria bekend zijn',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL H · Report Engine 3.0 (P0) ---- */
+  {
+    id: 'RPT-08', ws: 'A · Report Engine', prio: 1, klasse: 'A',
+    titel: 'Kernrapport en technische bijlage scheiden',
+    req: ['RPT-08'], afh: [],
+    bestanden: ['scripts/rapport/render.mjs', 'scripts/rapport/modules.mjs'],
+    acceptatie: 'gebied 5-8, bedrijfspand 6-9, appartement 4-6, complex 6-9 bladen als richtlijn; de bijlage is apart op te leveren',
+    test: 'geen bronvermelding of beperking verdwijnt uit het kernrapport',
+    status: 'TODO',
+  },
+  {
+    id: 'RPT-09', ws: 'A · Report Engine', prio: 1, klasse: 'A',
+    titel: 'Vier ontbrekende modules: infrastructuur, potentieel, wetgeving, initiatieven',
+    req: ['RPT-09'], afh: ['NET-01', 'INIT-01', 'WET-01'],
+    bestanden: ['scripts/rapport/module-infrastructuur.mjs', 'scripts/rapport/module-potentieel.mjs'],
+    acceptatie: 'alle vier draaien in de modulelijst en respecteren de licentie- en taalpoorten',
+    test: 'elk van de vier levert een lege staat met reden als de data ontbreekt',
+    status: 'TODO',
+  },
+  {
+    id: 'RPT-10', ws: 'A · Report Engine', prio: 1, klasse: 'A',
+    titel: 'Contextafhankelijke rapportage naar zoekintentie',
+    req: ['RPT-10'], afh: ['RPT-08'],
+    bestanden: ['scripts/rapport/intentie.mjs'],
+    acceptatie: 'een netcongestieanalyse verschilt aantoonbaar van een laadpleinanalyse op hetzelfde adres',
+    test: 'twee intenties op een adres leveren verschillende modulesets en teksten',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL I/J · Conversie en programmatic SEO (P0/P1) ---- */
+  {
+    id: 'CONV-01', ws: 'I · conversie', prio: 1, klasse: 'A',
+    titel: 'Alle publieke paginas classificeren',
+    req: ['CONV-01'], afh: [],
+    bestanden: ['data/seo/paginaclassificatie.json', 'scripts/seo/classificeer.mjs'],
+    acceptatie: 'per pagina: URL, type, intentie, doelgroep, product, geografie, huidige CTA, gewenste CTA, rapportagetype, indexeerbaarheid',
+    test: 'geen pagina zonder bewuste classificatie',
+    status: 'TODO',
+  },
+  {
+    id: 'CONV-02', ws: 'I · conversie', prio: 1, klasse: 'A',
+    titel: 'Centrale contextafhankelijke conversiecomponent',
+    req: ['CONV-02'], afh: ['CONV-01'],
+    bestanden: ['scripts/seo/conversie.mjs', 'vibe/conversie.js'],
+    acceptatie: 'neemt URL, paginatype, product, gebied, vastgoedtype, intentie en attributie mee naar de aanvraagreis',
+    test: 'de context komt aantoonbaar aan in de rapportaanvraag',
+    status: 'TODO',
+  },
+  {
+    id: 'CONV-03', ws: 'I · conversie', prio: 1, klasse: 'A',
+    titel: 'Conversiefallback met feature flags',
+    req: ['CONV-03'], afh: ['CONV-02'],
+    bestanden: ['data/seo/vlaggen.json'],
+    acceptatie: 'een niet-operationele module levert nooit een misleidende CTA maar de bestaande adviesaanvraag',
+    test: 'met de vlag uit verschijnt de fallback, met de vlag aan het rapportageproduct',
+    status: 'TODO',
+  },
+  {
+    id: 'PSEO-01', ws: 'J · programmatic SEO', prio: 2, klasse: 'A',
+    titel: 'Entity-to-Page engine met publicatiebeslissingen',
+    req: ['PSEO-01'], afh: ['AREA-04'],
+    bestanden: ['scripts/seo/entiteitpagina.mjs'],
+    acceptatie: 'tien statussen van alleen-database tot gepubliceerd, met de reden per kandidaat',
+    test: 'een kandidaat zonder unieke waarde wordt geblokkeerd',
+    status: 'TODO',
+  },
+  {
+    id: 'PSEO-02', ws: 'J · programmatic SEO', prio: 2, klasse: 'A',
+    titel: 'Lokale pilot met minstens dertig kandidaatpaginas',
+    req: ['PSEO-02'], afh: ['PSEO-01'],
+    bestanden: ['uitvoer/seo-pilot/'],
+    acceptatie: 'uit meerdere families, door alle kwaliteitspoorten, niet gepubliceerd',
+    test: 'elke pagina draagt unieke inhoud en een geldige bronvermelding',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL K · GEO en Authority (P1) ---- */
+  {
+    id: 'AUTH-02', ws: 'K · Authority', prio: 2, klasse: 'A',
+    titel: 'Een werkend lokaal Authority-product',
+    req: ['AUTH-02'], afh: ['AREA-04'],
+    bestanden: ['uitvoer/authority/'],
+    acceptatie: 'zelfstandige informatiewaarde, reproduceerbare methodologie, bronnen en beperkingen, werkende pagina',
+    test: 'de methodologie is na te rekenen uit de bijgeleverde data',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL M/N · Actualisatie en dashboard (P1) ---- */
+  {
+    id: 'SYNC-01', ws: 'M · actualisatie', prio: 2, klasse: 'A',
+    titel: 'Dependency Graph tussen bronnen, modules, paginas en kansen',
+    req: ['SYNC-01'], afh: [],
+    bestanden: ['scripts/rapport/afhankelijkheden.mjs'],
+    acceptatie: 'bij een bronwijziging is zichtbaar welke rapportages en paginas geraakt worden',
+    test: 'een wijziging in een bron markeert precies de afhankelijke onderdelen en niet meer',
+    status: 'TODO',
+  },
+
+  /* ---- DEEL O · Acceptatie (P0) ---- */
+  {
+    id: 'QA-05', ws: 'O · acceptatie', prio: 1, klasse: 'A',
+    titel: 'De volledige mutatieset afronden, inclusief de groep belangrijk',
+    req: ['QA-05'], afh: [],
+    bestanden: ['scripts/mutatieproef.mjs'],
+    acceptatie: 'kritiek 100 procent, volledige set minimaal 90 procent, met uitvoeringsduur per groep',
+    test: 'geen mutatie verwijderd om de score te verbeteren',
+    status: 'TODO',
+  }
 ];
 
 /* --------------------------------------------------------------------- CLI */

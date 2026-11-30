@@ -20,7 +20,12 @@
    enige plek waar de keuze valt.
    ========================================================================== */
 import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
-import { oplossingenModule } from './oplossingen.mjs';
+/* `oplossingen.mjs` blijft bestaan en blijft getoetst — zijn domeinkennis is
+   in kansen/regels.mjs overgenomen en zijn toetsen bewaken die overname. Hij
+   staat alleen niet meer in de modulelijst: de kansenmatrix vervangt hem in
+   het document, want vier bladen met twaalf keer 'nader te onderzoeken'
+   leveren commercieel minder op dan anderhalf blad met zes klassen. */
+import { kansenModule } from './module-kansen.mjs';
 import { portefeuilleModule } from './module-portefeuille.mjs';
 import { samenvattingModule } from './module-samenvatting.mjs';
 import { tijdlijn, hoogteUitSvg } from './design/grafiek.mjs';
@@ -937,7 +942,7 @@ export const MODULES = [
   /* `alleenBijEntiteit`: de portefeuillemodule heeft geen betekenis bij één
      pand, en het pandblad geen betekenis bij een lijst van vierhonderd. */
   { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, alleenBijEntiteit: ['portefeuille'] },
-  { sleutel: 'oplossingen', fn: oplossingenModule, minimumset: false },
+  { sleutel: 'kansen', fn: kansenModule, minimumset: false },
   { sleutel: 'subsidies', fn: subsidiesModule, minimumset: false },
   { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true },
   { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false },
