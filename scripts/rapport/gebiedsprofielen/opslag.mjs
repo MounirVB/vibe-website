@@ -73,12 +73,21 @@ export function padVan(gebied, { wortel = WORTEL } = {}) {
  */
 export function bewaar(profiel, { wortel = WORTEL, nu = null } = {}) {
   if (!profiel?.gebied) return { ok: false, waarom: 'dit is geen profiel' };
-  if (profiel.dekking?.zonder_noemer) {
+  /* GEEN LEEG PROFIEL OP SCHIJF. De grens is NIET "geen pandtelling": een
+     bedrijventerrein heeft geen pandtelling en wél oppervlakte in hectares met
+     de terreinen als noemer, en dat is een bruikbaar profiel. De grens is dat
+     er minstens één veld GEVULD is — een bestand met alleen redenen erin leest
+     als een meting, en dat is het niet. */
+  if (!(profiel.dekking?.velden_gevuld > 0)) {
     return {
       ok: false,
       waarom:
-        'dit profiel draagt geen pandtelling en dus geen noemer. Een bestand op schijf leest als ' +
-        'een meting; een profiel dat alleen redenen bevat, wordt niet bewaard.',
+        'dit profiel draagt geen enkel gevuld veld; er staan alleen redenen in. Een bestand op ' +
+        'schijf leest als een meting, dus dit wordt niet bewaard.' +
+        (profiel.dekking?.zonder_noemer
+          ? ' De oorzaak is dat er geen pandtelling is: zonder die noemer heeft geen enkel ' +
+            'pandgetal een dekking.'
+          : ''),
     };
   }
   const p = padVan(profiel.gebied, { wortel });

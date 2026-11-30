@@ -198,8 +198,15 @@ export function waaromNietMeetbaar(bron, modus, { extern, bestandsleutels, basis
         waarom: `adapter ${namen} levert in de basismeting al niets: ${statussen.join(', ')}. `
           + 'Er valt dus niets te laten uitvallen — een ablatie zou per definitie dezelfde '
           + 'rapportage geven als de basis, en dat is geen meting van een gevolg. '
+          /* "de weigeringstekst van de adapter" stond hier, en dat was voor
+             één bron waar en voor de rest een aanname. Een adapter die niets
+             levert, WEIGERT niet per se: hij kan ook ONBEKEND geven omdat het
+             proefadres fictief is. Gemeten: `capaciteitskaart` geeft
+             congestie=ONBEKEND voor postcode 1234AB, en dat is geen weigering
+             maar een adres dat niet bestaat. De tekst noemt daarom nu de LEGE
+             STAAT met de reden van de adapter, en vult de grond niet in. */
           + `De modules die het feit lezen (${info.modules.map((m) => m.module).join(', ') || 'geen'}) `
-          + 'tonen vandaag al de weigeringstekst van de adapter.',
+          + 'tonen vandaag al de lege staat van dit feit, met de reden die de adapter zelf meegeeft.',
       };
     }
     return {

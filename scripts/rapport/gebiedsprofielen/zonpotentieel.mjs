@@ -346,7 +346,11 @@ export function sportFinancieel({ haalbaar_kwp = null, objecten_beoordeeld = nul
  *      panden.
  */
 export function zonladder(sporten = {}) {
-  const theoretisch = sporten.theoretisch || geenSport(TRAP.THEORETISCH_DAKOPPERVLAK, 'Theoretisch dakoppervlak', 'niet meegegeven');
+  /* De lege sporten komen uit DEZELFDE functies als de gevulde, zodat een
+     ontbrekende sport de echte reden draagt en niet 'niet meegegeven'. Dat was
+     het verschil tussen een ladder die uitlegt wat er mist en een ladder waar
+     een lezer niets aan heeft. */
+  const theoretisch = sporten.theoretisch || sportTheoretisch({});
   const geometrisch = sporten.geometrisch || sportGeometrisch({});
   const teOnderzoeken = sporten.te_onderzoeken || sportTeOnderzoeken({});
   const geinstalleerd = sporten.geinstalleerd || sportGeinstalleerd({});

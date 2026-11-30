@@ -119,7 +119,24 @@ test('de lijst REISVELDEN klopt nog met aanvraag/aanvraag.js', () => {
   }
 });
 
-test('G4 — capaciteitskaart is nog steeds de enige geblokkeerde bron die een module raakt', () => {
+test('G4 — GEEN geblokkeerde bron raakt nog een module', () => {
+  /* DE VERWACHTING IS OMGEDRAAID, en dat is de bedoeling van een tripwire.
+     Tot 30 november 2026 stond hier `['capaciteitskaart->netbeheerder:DEGRADEERT']`
+     met de boodschap "weeg elke vlag opnieuw". De kaart is vrijgegeven en
+     staat nu op GECONFIGUREERD, dus de lijst is leeg — en de vlaggen ZIJN
+     opnieuw gewogen:
+
+       netcongestieanalyse  blijft UIT. G1 t/m G4, G6 en G7 staan op PASS;
+                            G5_BELOFTE faalt nog, maar op een andere grond:
+                            PER_GEBRUIKSVORM.SEO_PAGINA staat op GEWEIGERD en
+                            de bron heeft geen schriftelijke bevestiging
+                            afgegeven. Dat is een directiebesluit en geen
+                            technische blokkade. Zie de reden in vlaggen.json.
+       de andere vlaggen    ongewijzigd; geen van hen hing aan deze bron.
+
+     Gemeten in dezelfde sessie: van de veertien niet-leverende bronnen raakt
+     er nu geen enkele een module. Komt er één bij, dan wordt deze toets rood
+     en hoort dezelfde weging opnieuw te gebeuren. */
   const staat = ib.beginstaat();
   const LEVEREND = new Set(['ACTIEF', 'GECONFIGUREERD', 'VEROUDERD']);
   const raakt = [];
@@ -128,8 +145,17 @@ test('G4 — capaciteitskaart is nog steeds de enige geblokkeerde bron die een m
     const a = ib.afhankelijkeModules(s);
     if (a.modules.length) raakt.push(`${s}->${a.modules.map((m) => `${m.sleutel}:${m.gevolg}`).join(',')}`);
   }
-  assert.deepEqual(raakt, ['capaciteitskaart->netbeheerder:DEGRADEERT'],
+  assert.deepEqual(raakt, [],
     `het bronlandschap is veranderd; weeg elke vlag opnieuw. Gemeten: ${raakt.join(' | ')}`);
+
+  /* EN DE KAART LEVERT WERKELIJK. Zou zij terugvallen naar een geblokkeerde
+     status, dan wordt de assertie hierboven rood; zou zij uit het register
+     verdwijnen, dan zou hij STIL groen blijven. Daarom ook de keerzijde. */
+  assert.equal(ib.statusVan('capaciteitskaart', staat, { omgeving: process.env }), 'GECONFIGUREERD');
+  assert.deepEqual(
+    ib.afhankelijkeModules('capaciteitskaart').modules.map((m) => m.sleutel),
+    ['netbeheerder'],
+  );
 });
 
 test('G6 — de modules van een actieve vlag zijn een deelverzameling van wat er gemeten is geleverd', () => {

@@ -16,8 +16,14 @@ import {
   scanBestand, scanIsBetrouwbaar, lees, bestandenOnder, importspecificaties,
   eigenImports, importsluiting, functieblok, functieblokken, rechtenverwijzingen,
   feitverwijzingen, datapaden, datamappen, padbindingen, feittoewijzingen, statementEinde,
+  verklaardeBronnen,
   WORTEL,
 } from '../codelezer.mjs';
+/* Uit de graaf en niet uit de lezer: de toets over de rechtstreeks
+   geïmporteerde laag moet meten dat de rand WERKELIJK in de graaf terechtkomt
+   en niet alleen dat de lezer hem ziet. Dat zijn twee verschillende beweringen
+   en precies tussen die twee zat het gat. */
+import { feitHerkomst } from '../graaf.mjs';
 
 const MAPPEN = ['scripts/rapport', 'scripts/seo', 'scripts/authority', 'scripts/sync', 'api'];
 const ALLE = MAPPEN.flatMap((m) => bestandenOnder(m, { metTests: true }));
@@ -222,10 +228,39 @@ describe('de feittoewijzingen uit de engine', () => {
   const toewijzingen = feittoewijzingen();
 
   test('elke adapteraanroep in de engine is gevonden', () => {
-    const perFeit = new Map(toewijzingen.map((t) => [t.feit, t]));
-    assert.deepEqual(perFeit.get('adres').adapters, ['adres']);
-    assert.deepEqual(perFeit.get('dak').adapters, ['dak']);
-    assert.deepEqual(perFeit.get('congestie').adapters, ['capaciteitskaart']);
+    /* PER FEIT DE VERENIGING, en niet de laatste toewijzing.
+       Hier stond `new Map(toewijzingen.map((t) => [t.feit, t]))`. Dat is
+       last-wins, en `feiten.congestie` wordt op DRIE plekken gezet: de lege
+       staat zonder voorraad, de gemeten waarde, en het catch-blok met status
+       FOUT. De laatste is het catch-blok en die roept geen adapter aan, dus
+       de assertie las `[]` terwijl de rand er wél was. `graaf.mjs` deed het
+       al goed met `feitHerkomst()`; alleen deze toets collapste. */
+    const perFeit = new Map();
+    for (const t of toewijzingen) {
+      const v = perFeit.get(t.feit) || [];
+      perFeit.set(t.feit, [...new Set([...v, ...t.adapters])]);
+    }
+    assert.deepEqual(perFeit.get('adres'), ['adres']);
+    assert.deepEqual(perFeit.get('dak'), ['dak']);
+    assert.deepEqual(perFeit.get('congestie'), ['capaciteitskaart']);
+  });
+
+  test('een RECHTSTREEKS geïmporteerde laag wordt ook als bron gezien', () => {
+    /* GEMETEN GAT. De capaciteitslaag wordt niet via `B.capaciteitskaart()`
+       aangeroepen maar rechtstreeks geïmporteerd, en daarmee verdween de rand
+       congestie→capaciteitskaart STIL uit de graaf: een lege adapterlijst is
+       een geldige uitkomst, dus er viel niets om.
+
+       De laag verklaart nu zelf wie hij is met `export const BRONSLEUTEL` en
+       de lezer volgt die verklaring. Deze toets meet beide helften, zodat een
+       volgende laag die de verklaring vergeet, hier opvalt. */
+    const verklaard = verklaardeBronnen('scripts/rapport/engine.mjs');
+    assert.deepEqual(
+      [...verklaard].sort(),
+      [['gebiedsstatusVoorGemeente', 'capaciteitskaart'], ['gebiedsstatusVoorPostcode', 'capaciteitskaart']],
+    );
+    /* En de graaf draagt de rand werkelijk — niet alleen de lezer. */
+    assert.deepEqual(feitHerkomst().get('congestie').adapters, ['capaciteitskaart']);
   });
 
   test('de twee CBS-velden zijn gevonden — zij staan in een ternair van vier regels', () => {

@@ -35,6 +35,16 @@ import { initiatievenModule } from './module-initiatieven.mjs';
 import { gebiedModule } from './module-gebied.mjs';
 import { rapportblok as capaciteitsblok } from './capaciteit/index.mjs';
 
+import { infrastructuurModule } from './module-infrastructuur.mjs';
+
+/* MODULESTATUS woont in `contracten.mjs`. Hier staat hij alleen nog als
+   her-export, zodat bestaande invoer blijft werken — maar een NIEUWE module
+   of datalaag hoort hem uit het contract te halen en niet hier, want dit
+   bestand importeert elke module en sluit daarmee de cirkel. */
+/* Een IMPORT naast de her-export: `export { X } from '…'` bindt de naam niet
+   lokaal, en dit bestand gebruikt hem zelf in elke module. */
+import { MODULESTATUS } from './contracten.mjs';
+
 /* ==========================================================================
    TWEE VORMEN CONGESTIE, EN ZIJ VRAGEN EEN ANDER BLAD
    --------------------------------------------------------------------------
@@ -80,15 +90,7 @@ function congestieBlokken(c) {
   }
   return capaciteitsblok(c).blokken;
 }
-import { infrastructuurModule } from './module-infrastructuur.mjs';
 
-/* MODULESTATUS woont in `contracten.mjs`. Hier staat hij alleen nog als
-   her-export, zodat bestaande invoer blijft werken — maar een NIEUWE module
-   of datalaag hoort hem uit het contract te halen en niet hier, want dit
-   bestand importeert elke module en sluit daarmee de cirkel. */
-/* Een IMPORT naast de her-export: `export { X } from '…'` bindt de naam niet
-   lokaal, en dit bestand gebruikt hem zelf in elke module. */
-import { MODULESTATUS } from './contracten.mjs';
 
 export { MODULESTATUS };
 

@@ -675,4 +675,10 @@ export function voegProfielenSamen(profielen, { gebied, aandeelVan = null, peild
   };
 }
 
+/* DOORGEEFLUIK EN GEEN TWEEDE WOONPLAATS. Alleen `OBJECTSOORT` wordt in dit
+   bestand werkelijk gebruikt; de andere vier staan hier zodat een aanroeper
+   het profiel en zijn routetabel uit één module kan halen. `magRoute` is
+   daarmee NIET de plek waar de grendel wordt uitgeoefend — dat is `grendel()`
+   in bouw.mjs, de enige laag die het netwerk raakt. Wie hier een
+   toegangscontrole verwacht, zoekt op de verkeerde plaats. */
 export { NOEMERWOORD, ROUTES, MOMENT, magRoute, OBJECTSOORT };

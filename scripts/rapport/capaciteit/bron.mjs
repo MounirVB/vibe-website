@@ -14,9 +14,18 @@
                voorbehouden.
 
    ─────────────────── GEMETEN OP 30 NOVEMBER 2026, 18:40–18:55 UTC ──────────
-   Alle metingen hieronder zijn in DEZE sessie gedaan, read-only, met
-   User-Agent `vibe-report-engine/0.1 (capaciteitskaart-meting; read-only)`.
-   Het aantal verzoeken staat per kanaal in `verzoeken`.
+   Alle metingen hieronder zijn read-only gedaan met User-Agent
+   `vibe-report-engine/0.1 (capaciteitskaart-meting; read-only)`. Het aantal
+   verzoeken staat per kanaal in `verzoeken`.
+
+   HERMETEN IN DE HERSTELRONDE VAN 2026-11-30, 20:45–21:15 UTC: alle zeven
+   bestanden zijn nog één keer opgehaald om de getallen in dit bestand na te
+   rekenen. Negen verzoeken: congestie_pc6 drie keer (één afgebroken pijp, twee
+   volledig) en de andere zes elk één keer. Alle zeven gaven HTTP 200 en
+   PRECIES de omvang die hieronder staat; `ExpiredToken` kwam in die ronde niet
+   één keer voor. De `verzoeken` per kanaal hieronder zijn de som van beide
+   rondes. Wat die ronde heeft gecorrigeerd, staat bij het kanaal of de post
+   zelf, altijd met "een eerdere ronde noteerde" erbij.
 
    1 · HET PORTAAL. `https://capaciteitskaart.netbeheernederland.nl/` geeft
        HTTP 302 naar `/totaal/afname`; die geeft HTTP 200, text/html,
@@ -45,16 +54,45 @@
        met `X-Amz-Expires=10800`. DE REDIRECT MOET GEVOLGD WORDEN en de
        voorgetekende URL mag NOOIT worden opgeslagen: hij verloopt.
 
-   4 · TWEE VAN DE ZEVEN WERKEN VANDAAG NIET. `voedingsgebieden.csv` en
-       `tennetgebieden.csv` geven na de redirect HTTP 400 met
-       `application/xml` en `<Code>ExpiredToken</Code>`. Drie pogingen,
-       18:46–18:52 UTC, alle drie 400; de redirect komt uit de
-       Cloudflare-cache (`cf-cache-status: HIT`, `age` 1.120–1.131 s) en draagt
-       een STS-token dat al verlopen is — onafhankelijk van `X-Amz-Expires`.
-       DIT IS DE BELANGRIJKSTE VAL VAN DIT KANAAL: de eerste hop geeft 302 en
-       de tweede 400 met een XML-body. Een adapter die alleen de eerste hop
-       bekijkt, of die `!ok` als "dit gebied heeft geen congestie" verwerkt,
-       zet een lege staat in een klantdocument die eruitziet als een meting.
+   4 · `ExpiredToken` — EN DIE IS TIJDELIJK, NIET STRUCTUREEL. Dit is de
+       belangrijkste val van dit kanaal, en zij is in deze sessie TWEE KEER
+       gemeten, met een andere uitkomst:
+
+         18:46–18:52 UTC  `voedingsgebieden.csv` en `tennetgebieden.csv` geven
+                          na de redirect HTTP 400 met `application/xml` en
+                          `<Code>ExpiredToken</Code>`. Drie pogingen, drie keer
+                          400. De redirect komt uit de Cloudflare-cache
+                          (`cf-cache-status: HIT`, `age` 1.120–1.131 s) en
+                          draagt een STS-token dat al verlopen is —
+                          ONAFHANKELIJK van `X-Amz-Expires`, dat op 10.800 s
+                          stond en dus nog geldig leek.
+         19:27–19:35 UTC  `voedingsgebieden.csv` geeft HTTP 200 met 87.475 B en
+                          605 rijen. `tennetgebieden.csv` geeft nog steeds 400;
+                          vijf pogingen over vijfenveertig minuten, alle vijf
+                          dezelfde fout.
+         19:30 UTC        MET EEN UNIEKE QUERYPARAMETER geeft
+                          `tennetgebieden.csv` HTTP 200 met 6.077 B en 23
+                          rijen. De respons op de eerste hop draagt dan
+                          `cf-cache-status: MISS` in plaats van `HIT`, en de
+                          backend tekent een VERSE URL. Een `Cache-Control:
+                          no-cache` in het verzoek hielp NIET — ook gemeten.
+                          Daarna waren alle zeven bestanden bereikbaar.
+
+       DAARUIT VOLGT WAT DE ADAPTER DOET: hij stuurt `?_=<tijdstempel>` mee, en
+       `ExpiredToken` blijft als foutcode bestaan met `herhaalbaar: true` voor
+       het geval de bron het alsnog teruggeeft. Nooit een lege staat.
+
+       EN DAARUIT VOLGT EEN WAARSCHUWING OVER METEN. De eerste meetronde van
+       deze sessie zou twee van de zeven bestanden als ONBEREIKBAAR hebben
+       vastgelegd. Dat was geen verkeerde meting — de HTTP 400 was echt — maar
+       wel een verkeerde CONCLUSIE: drie pogingen binnen zes minuten op een
+       gecachet antwoord zijn één poging.
+
+       EN WAT ER OOK UIT VOLGT: de eerste hop geeft 302 en de tweede 400 met
+       een XML-body. Een adapter die alleen de eerste hop bekijkt, of die `!ok`
+       als "dit gebied heeft geen congestie" verwerkt, zet een lege staat in een
+       klantdocument die eruitziet als een meting. Daarom kijkt
+       `haalBestand()` naar de BODY vóór de HTTP-code.
 
    5 · WAT WIJ NIET HEBBEN GEBRUIKT, met de reden:
        · DE ESRI-FEATURESERVER. Niet opgevraagd. Het register van fase 0
@@ -86,9 +124,12 @@ export const KANALEN = Object.freeze({
     responsvorm: 'text (application/octet-stream)',
     omvang_bytes: 4068,
     status: 200,
-    inhoud: 'veldbeschrijving, versie 2.0, gedateerd 2024-11-20',
+    inhoud: 'veldbeschrijving, versie 2.0, gedateerd 2024-11-20. Vijf secties: congestie_pc6 (7 '
+      + 'velden), voedingsgebieden (11), tennetgebieden (10), tennetcongestie (5) en projecten (7). '
+      + 'De jaargranulariteitstabel ontbreekt helemaal, en bij projecten beschrijft de documentatie '
+      + 'een veld `einddatum` dat in het bestand niet bestaat — daar heet het `einddatum_string`.',
     gemeten: '2026-11-30',
-    verzoeken: 2,
+    verzoeken: 3,
   }),
   congestie_pc6: Object.freeze({
     pad: '/api/download/congestie_pc6.csv',
@@ -98,7 +139,7 @@ export const KANALEN = Object.freeze({
     status: 200,
     inhoud: 'postcode → kleurcode afname/opwek, voedingsgebied_id, tennet_id, RNB, gemeentecode, gemeentenaam, provincie',
     gemeten: '2026-11-30',
-    verzoeken: 1,
+    verzoeken: 4,
   }),
   tennetcongestie: Object.freeze({
     pad: '/api/download/tennetcongestie.csv',
@@ -108,7 +149,7 @@ export const KANALEN = Object.freeze({
     status: 200,
     inhoud: 'tennet_id → congestiegebied afname/opwek + kleurcode afname/opwek',
     gemeten: '2026-11-30',
-    verzoeken: 1,
+    verzoeken: 2,
   }),
   projecten: Object.freeze({
     pad: '/api/download/projecten.csv',
@@ -118,7 +159,7 @@ export const KANALEN = Object.freeze({
     status: 200,
     inhoud: 'netuitbreidingen: projectnaam, gebied_id, jaar, kwartaal, project_fase, bron, netbeheerder',
     gemeten: '2026-11-30',
-    verzoeken: 1,
+    verzoeken: 2,
   }),
   voedingsgebieden_year_granularity: Object.freeze({
     pad: '/api/download/voedingsgebieden_year_granularity.csv',
@@ -128,37 +169,59 @@ export const KANALEN = Object.freeze({
     status: 200,
     inhoud: 'per voedingsgebied per jaar 2026–2036: aanwezige en benodigde capaciteit, wachtrij, '
       + 'unieke verzoeken, jaartal congestie opgelost, congestie-URL, RNB, provincie',
-    /* DEZE TABEL STAAT NIET IN DE DOCUMENTATIE v2.0 van 2024-11-20. Zij
-       bestaat wél en draagt de MW-getallen; vijf van haar 21 kolommen
-       (voorspelde_capaciteit_*, jaartal_opgelost_*, congestie_url, start,
-       eind) komen in dat tekstbestand niet voor. Een veldbeschrijving die
-       achterloopt op het bestand is een reden om het bestand te lezen, niet
-       om de kolom te vertrouwen. */
+    /* DEZE TABEL STAAT NIET IN DE DOCUMENTATIE v2.0 van 2024-11-20. Dat
+       tekstbestand kent vijf secties — congestie_pc6, voedingsgebieden,
+       tennetgebieden, tennetcongestie en projecten — en deze tabel is er geen
+       van. Zij bestaat wél en draagt de MW-getallen.
+       GEMETEN OP 2026-11-30, tegen de sectie `voedingsgebieden` die dezelfde
+       21 kolommen beschrijft: elf kolomnamen staan daar, en TIEN NIET — jaar,
+       kwartaal, start, eind, provincie, voorspelde_capaciteit_invoeding,
+       voorspelde_capaciteit_afname, jaartal_opgelost_invoeding,
+       jaartal_opgelost_afname en congestie_url. Een eerdere ronde noteerde hier
+       "vijf"; dat klopte niet met de lijst die er zelf bij stond.
+       Een veldbeschrijving die achterloopt op het bestand is een reden om het
+       bestand te lezen, niet om de kolom te vertrouwen. */
     documentatie: 'ONTBREEKT in brondata_documentatie.txt v2.0',
     gemeten: '2026-11-30',
-    verzoeken: 1,
+    verzoeken: 2,
   }),
   voedingsgebieden: Object.freeze({
     pad: '/api/download/voedingsgebieden.csv',
-    responsvorm: 'application/xml — S3-foutdocument',
-    omvang_bytes: 1056,
-    status: 400,
-    fout: 'ExpiredToken',
-    inhoud: 'ONBEREIKBAAR. Zou de huidige MW-standen per voedingsgebied dragen; '
-      + 'de jaargranulariteitstabel draagt dezelfde grootheden per jaar en is wél bereikbaar.',
+    responsvorm: 'CSV',
+    omvang_bytes: 87475,
+    rijen: 605,
+    status: 200,
+    inhoud: 'de HUIDIGE stand per voedingsgebied: dezelfde 21 kolommen als de '
+      + 'jaargranulariteitstabel, met jaar 2026 in elke rij. 605 rijen — precies het aantal unieke '
+      + 'voedingsgebieden in congestie_pc6.csv.',
+    /* EERST 400, DAARNA 200. Om 18:46 UTC gaf dit bestand drie keer
+       ExpiredToken; om 19:27 UTC gaf het 200. Dat is de reden dat
+       `herhaalbaar` bestaat en dat deze post niet op ONBEREIKBAAR staat. */
+    eerste_meting: '18:46 UTC HTTP 400 ExpiredToken (3 pogingen)',
     gemeten: '2026-11-30',
-    verzoeken: 3,
+    verzoeken: 7,
   }),
   tennetgebieden: Object.freeze({
     pad: '/api/download/tennetgebieden.csv',
-    responsvorm: 'application/xml — S3-foutdocument',
-    omvang_bytes: 1056,
-    status: 400,
-    fout: 'ExpiredToken',
-    inhoud: 'ONBEREIKBAAR. Zou de MW-standen en de wachtrij per TenneT-gebied dragen. '
-      + 'Er is in deze export GEEN tweede bestand dat die getallen draagt.',
+    responsvorm: 'CSV',
+    omvang_bytes: 6077,
+    rijen: 23,
+    status: 200,
+    inhoud: 'per TenneT-congestiegebied: aanwezige en benodigde capaciteit, wachtrij en unieke '
+      + 'verzoeken voor afname én invoeding, plus afname_beperking, afname_tso_limiet, '
+      + 'opwek_beperking, opwek_tso_limiet, jaartal_opgelost per richting, info en congestie_url. '
+      + '23 kolommen; de documentatie v2.0 noemt er tien. Zestien van de 23 rijen dragen jaar 2026 '
+      + 'en zeven dragen geen jaar — dat zijn de gebieden waarvoor TenneT (nog) geen cijfers '
+      + 'publiceert, volgens de FAQ omdat er nog geen congestie is vastgesteld.',
+    /* VIJF KEER 400 EN DAARNA 200 MET EEN CACHEBUSTER. Dit bestand is de reden
+       dat `haalBestand()` een unieke queryparameter meestuurt; zie de val
+       hierboven. Zonder die parameter was het hele hoogspanningsnet in dit
+       product cijferloos gebleven. */
+    eerste_meting: '18:46–19:35 UTC vijf keer HTTP 400 ExpiredToken; met een unieke '
+      + 'queryparameter (cf-cache-status MISS) om 19:30 UTC HTTP 200',
+    documentatie: 'ONVOLLEDIG in brondata_documentatie.txt v2.0: tien van de 23 kolommen',
     gemeten: '2026-11-30',
-    verzoeken: 2,
+    verzoeken: 9,
   }),
 });
 
@@ -300,21 +363,24 @@ export const PER_GEBRUIKSVORM = Object.freeze({
 });
 
 /**
- * De post zoals `RECHTEN.capaciteitskaart` in bronnen.mjs hem moet dragen.
+ * De post zoals `RECHTEN.capaciteitskaart` in bronnen.mjs hem draagt.
  *
- * DE NAAD. bronnen.mjs is een gedeeld bestand; deze werkstroom wijzigt hem
- * niet. Wat de hoofdsessie moet doen, exact:
+ * DE NAAD IS GELEGD, gemeten op 2026-11-30 met
+ *     grep -n "capaciteitskaart: RECHTEN_CAPACITEITSKAART" scripts/rapport/bronnen.mjs
+ * en
+ *     grep -n "capaciteit/bron.mjs" scripts/rapport/bronnen.mjs
+ * Beide treffen. bronnen.mjs importeert deze post en draagt hem in `RECHTEN`.
+ * Deze werkstroom heeft dat bestand niet gewijzigd; de hoofdsessie deed dat.
  *
- *   1. in scripts/rapport/bronnen.mjs, bovenaan:
- *          import { RECHTEN_CAPACITEITSKAART } from './capaciteit/bron.mjs';
- *   2. regel 210 vervangen door:
- *          capaciteitskaart: RECHTEN_CAPACITEITSKAART,
- *   3. `capaciteitskaart()` op regel 790 laten staan. Die functie geeft
- *      GEWEIGERD en moet dat BLIJVEN doen: zij is de poort voor een PUBLIEKE
- *      laag, en daar is nog steeds geen recht voor. De klantrapportweg loopt
- *      via `gebiedsstatusVoorPostcode()` in ./index.mjs.
+ * WAT MOET BLIJVEN: de functie `capaciteitskaart()` in datzelfde bestand geeft
+ * GEWEIGERD, en dat is geen restant. Zij is de poort voor een PUBLIEKE laag en
+ * daar is nog steeds geen recht voor gemeten. De klantrapportweg loopt NIET via
+ * die functie maar via `gebiedsstatusVoorPostcode()` in ./index.mjs.
  *
- * Beide stappen zijn synchroon en raken geen netwerk.
+ * HIER STOND EERST een instructie met regelnummers ("regel 210 vervangen",
+ * "regel 790 laten staan"). Die nummers waren binnen een dag verschoven. Een
+ * naad naar een bestand dat je niet beheert, hoort een grep-anker te dragen en
+ * geen regelnummer.
  */
 export const RECHTEN_CAPACITEITSKAART = Object.freeze({
   intern: true,

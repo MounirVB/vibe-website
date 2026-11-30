@@ -128,7 +128,8 @@ export const ROUTES = Object.freeze({
       waar_gemeten: 'links[rel=license] op /collections, opgehaald 2026-11-30',
     },
     actualisatie: 'per jaargang; de indeling wijzigt bij herindelingen, doorgaans per 1 januari',
-    vult: ['gebiedsgrens'],
+    vult: [],
+    vult_overig: ['gebiedsgrens'],
     kan_niet: ['woonplaats', 'postcodegebied', 'netbeheergebied'],
   },
 
@@ -163,6 +164,7 @@ export const ROUTES = Object.freeze({
     },
     actualisatie: 'dagactueel register',
     vult: ['panden_totaal', 'bouwjaar_klassen', 'verblijfsobjecten_totaal'],
+    vult_overig: [],
     /* DIT IS DE BELANGRIJKSTE MEETUITKOMST VOOR §24. `bag:verblijfsobject`
        draagt postcode EN woonplaats als gewoon kenmerk (gemeten met
        DescribeFeatureType: bouwjaar, gebruiksdoel, geom, huisletter,
@@ -171,7 +173,7 @@ export const ROUTES = Object.freeze({
        per postcodegebied vraagt dus GEEN polygoon en kost één aanroep. Dat is
        de reden dat die twee gebiedssoorten in deze laag bestaan terwijl CBS
        Gebiedsindelingen ze niet heeft. */
-    kan_niet: ['grondvlak_som', 'dakoppervlak_som'],
+    kan_niet: ['grondvlak_som_m2', 'dakoppervlak_som_m2'],
   },
 
   /* ------------------------------------------------------------------ 3 */
@@ -201,8 +203,9 @@ export const ROUTES = Object.freeze({
       waar_gemeten: 'RECHTEN.pdok_bag_wfs; in deze ronde niet opnieuw gemeten',
     },
     actualisatie: 'dagactueel register',
-    vult: ['grondvlak_som', 'bouwjaar_klassen', 'gebruiksdoel_posten'],
-    kan_niet: ['dakoppervlak_som'],
+    vult: ['grondvlak_som_m2', 'bouwjaar_klassen', 'gebruiksdoel_posten'],
+    vult_overig: [],
+    kan_niet: ['dakoppervlak_som_m2'],
   },
 
   /* ------------------------------------------------------------------ 4 */
@@ -234,8 +237,9 @@ export const ROUTES = Object.freeze({
       waar_gemeten: 'links[rel=license] op /collections van api.3dbag.nl, opgehaald 2026-11-30',
     },
     actualisatie: 'de API stond op collectieversie v2023.10.08 terwijl de bulkuitgave v20250903 is; de API loopt dus achter op de data',
-    vult: ['dakoppervlak_som', 'daktypen'],
-    kan_niet: ['telling op de gemeentegrens'],
+    vult: ['dakoppervlak_som_m2', 'dakoppervlak_plat_m2', 'dakoppervlak_schuin_m2', 'dakvlakken_aantal'],
+    vult_overig: [],
+    kan_niet: ['panden_totaal'],
   },
 
   /* ------------------------------------------------------------------ 5 */
@@ -279,7 +283,9 @@ export const ROUTES = Object.freeze({
       voorwaarde: 'de creditregel van RECHTEN.drie_d_bag is letterlijk voorgeschreven',
     },
     actualisatie: 'per uitgave; /latest verwees op 2026-11-30 naar v20250903',
-    vult: ['dakoppervlak_som', 'daktypen', 'grondvlak_som', 'bouwjaar_klassen'],
+    vult: ['dakoppervlak_som_m2', 'dakoppervlak_plat_m2', 'dakoppervlak_schuin_m2',
+      'dakvlakken_aantal', 'grondvlak_som_m2', 'bouwjaar_klassen'],
+    vult_overig: [],
     kan_niet: [],
   },
 
@@ -305,6 +311,7 @@ export const ROUTES = Object.freeze({
     licentie: { tekst: 'CC BY 4.0 (van de bron, niet van dit pad)', waar_gemeten: null },
     actualisatie: 'onbekend',
     vult: [],
+    vult_overig: [],
     kan_niet: ['alles — deze route is niet gebruikt'],
   },
 
@@ -339,8 +346,10 @@ export const ROUTES = Object.freeze({
       waar_gemeten: 'RECHTEN.pdok_bag_wfs; de ATOM-feed zelf is in deze ronde niet op een licentieverwijzing gemeten',
     },
     actualisatie: 'maandelijks; het extract van 8 november 2026 stond er op 30 november 2026',
-    vult: ['panden_totaal', 'grondvlak_som', 'bouwjaar_klassen', 'verblijfsobjecten_totaal', 'gebruiksdoel_posten'],
-    kan_niet: ['dakoppervlak_som'],
+    vult: ['panden_totaal', 'grondvlak_som_m2', 'bouwjaar_klassen', 'verblijfsobjecten_totaal',
+      'gebruiksdoel_posten'],
+    vult_overig: [],
+    kan_niet: ['dakoppervlak_som_m2'],
   },
 
   /* ------------------------------------------------------------------ 8 */
@@ -396,7 +405,8 @@ export const ROUTES = Object.freeze({
     },
     actualisatie: 'twee keer per jaar; Modified stond op 2026-11-13 en de reeks loopt 2019-2025',
     vult: ['zon_geinstalleerd_kwp', 'zon_installaties'],
-    kan_niet: ['zon_theoretisch', 'zon_haalbaar'],
+    vult_overig: [],
+    kan_niet: ['dakoppervlak_som_m2'],
   },
 
   /* ------------------------------------------------------------------ 9 */
@@ -426,6 +436,7 @@ export const ROUTES = Object.freeze({
     },
     actualisatie: 'eenmalig, geen vervolg gemeten',
     vult: [],
+    vult_overig: [],
     kan_niet: ['alles — niet gemeten, dus niet aangesloten'],
   },
 
@@ -452,6 +463,7 @@ export const ROUTES = Object.freeze({
     licentie: { tekst: 'CC0 1.0 (ows:AccessConstraints, otherRestrictions: geen beperkingen)', waar_gemeten: 'GetCapabilities, gemeten in een eerdere ronde' },
     actualisatie: 'per AHN-uitgave',
     vult: [],
+    vult_overig: [],
     kan_niet: ['alles — de decoder bestaat niet'],
   },
 
@@ -465,11 +477,25 @@ export const ROUTES = Object.freeze({
     kosten: KOSTEN.BULK_ALLE_GEBIEDEN,
     moment: MOMENT.PER_RAPPORTAGE,
     gemeten: {
+      /* ALLE GETALLEN HIERONDER KOMEN UIT HET BESTAND ZELF en worden door
+         `bronmeting.test.mjs` → 'de IBIS-raming komt uit het bestand zelf'
+         tegen dat bestand aangehouden. Dat is nodig omdat hier een ronde lang
+         twee tellingen door elkaar stonden: het bestand draagt
+         `features_in_bron: 3744` — dat is wat de BRON leverde — terwijl
+         `per_gemeente` 3.646 terreinen draagt. Het verschil zijn de 88 features
+         zonder gemeentesleutel en de 10 buiten het gemeenteregister, die het
+         bestand zelf bijhoudt. Een raming moet rekenen met wat het REGISTER
+         draagt, niet met wat de bron stuurde. */
       datum: '2026-11-30',
       verzoeken: 0,
-      bytes: 735180,
+      bytes: 735134,
+      bytes_hoe: 'wc -c data/bewijs/bedrijventerreinen.json, gemeten 30 november 2026',
       gebieden: 338,
-      objecten: 3744,
+      objecten: 3646,
+      objecten_hoe: 'som van de terreinen in per_gemeente over 338 gemeenten',
+      features_in_bron: 3744,
+      overgeslagen_zonder_gemeentesleutel: 88,
+      overgeslagen_buiten_register: 10,
       peiljaren: { 2022: 311, 2024: 3335 },
       velden: ['rin', 'naam', 'jaar', 'ha_bruto', 'ha_netto', 'ha_uitgeefbaar', 'type'],
       let_op:
@@ -485,7 +511,8 @@ export const ROUTES = Object.freeze({
     },
     actualisatie: 'per IBIS-uitgave; het bestand mengt 2022 en 2024',
     vult: ['terreinen_aantal', 'terrein_ha_bruto', 'terrein_ha_netto', 'terrein_ha_uitgeefbaar'],
-    kan_niet: ['panden_totaal', 'grondvlak_som', 'dakoppervlak_som'],
+    vult_overig: [],
+    kan_niet: ['panden_totaal', 'grondvlak_som_m2', 'dakoppervlak_som_m2'],
   },
 
   /* ----------------------------------------------------------------- 12 */
@@ -517,7 +544,8 @@ export const ROUTES = Object.freeze({
       waar_gemeten: 'RECHTEN.netbeheerder_register',
     },
     actualisatie: 'per uitgave van het eigen register',
-    vult: ['netbeheerder'],
+    vult: [],
+    vult_overig: ['netbeheerder'],
     kan_niet: ['een som over een netgebied met een verdeelde gemeente'],
   },
 });

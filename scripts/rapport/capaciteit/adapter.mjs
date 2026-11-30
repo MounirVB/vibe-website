@@ -186,7 +186,13 @@ export function splitsRegel(regel, scheider = ';') {
 export function parseerCsv(tekst, { scheider = ';', filter = null, maxBewaard = null } = {}) {
   const regels = String(tekst || '').split(/\r?\n/);
   const kop = regels.shift();
-  const kolommen = kop === undefined ? [] : splitsRegel(kop, scheider).map((k) => k.trim());
+  /* EEN LEGE EERSTE REGEL IS GEEN KOPREGEL. `splitsRegel('')` geeft `['']` en
+     dat is een lijst van één kolom met een lege naam — waarmee een LEEG
+     antwoord zou doorgaan voor een bestand met één kolom, en de aanroeper pas
+     bij de rijentelling in de gaten krijgt dat er niets is. */
+  const kolommen = (kop === undefined || String(kop).trim() === '')
+    ? []
+    : splitsRegel(kop, scheider).map((k) => k.trim());
   const rijen = [];
   const misvormd = [];
   let gelezen = 0;
@@ -206,8 +212,14 @@ export function parseerCsv(tekst, { scheider = ';', filter = null, maxBewaard = 
     const rij = {};
     for (let k = 0; k < kolommen.length; k += 1) rij[kolommen[k]] = velden[k];
     if (filter && !filter(rij)) continue;
-    rijen.push(rij);
-    if (maxBewaard !== null && rijen.length >= maxBewaard) break;
+    /* `maxBewaard` BEGRENST WAT WIJ BEWAREN EN NIET WAT WIJ TELLEN.
+       GEMETEN DEFECT: met een `break` hier stopte de lus bij de eerste rij, en
+       dan gaf `gelezen` 1 — waarop de omvangstoets in `haalBestand()` een
+       volkomen gezond antwoord van 937 rijen als "afgebroken" afkeurde. De
+       meting van de kanalen zelf liep daarop vast. Doorlopen en alleen niet
+       meer pushen kost één regexloze lus over de regels en houdt `gelezen`
+       eerlijk. */
+    if (maxBewaard === null || rijen.length < maxBewaard) rijen.push(rij);
   }
   return { kolommen, rijen, gelezen, bewaard: rijen.length, misvormd };
 }
@@ -235,8 +247,23 @@ export async function haalBestand(sleutel, { filter = null, maxBewaard = null } 
       waarom: `'${sleutel}' is geen bestand dat deze adapter kent; bekend zijn: ${Object.keys(BESTANDEN).join(', ')}`,
     });
   }
-  const url = `${BASIS}/api/download/${naam}`;
+  /* DE OPLOSSING VOOR DE EXPIREDTOKEN-VAL, GEMETEN IN DEZE SESSIE.
+     `tennetgebieden.csv` gaf vijf keer over vijftig minuten HTTP 400
+     ExpiredToken; de redirect kwam steeds uit de Cloudflare-cache
+     (`cf-cache-status: HIT`) met een STS-token dat al verlopen was. Een UNIEKE
+     queryparameter maakt de cachesleutel anders: gemeten
+     `cf-cache-status: MISS`, de backend tekent een VERSE URL, en hetzelfde
+     bestand kwam binnen met HTTP 200 en 6.077 B.
+
+     DIT IS GEEN OMZEILING VAN EEN TOEGANGSBEPERKING. Het is hetzelfde
+     endpoint, hetzelfde publieke pad (`/public/` in de bucket), dezelfde
+     rechten; alleen niet uit een verouderde tussencache. `Cache-Control:
+     no-cache` als verzoekheader werkte NIET — gemeten, de cache gaf nog steeds
+     HIT. De parameter heet `_` omdat die naam niets betekent voor de backend;
+     een parameter die de backend wél kent, zou gedrag kunnen veranderen. */
+  const url = `${BASIS}/api/download/${naam}?_=${Date.now()}`;
   const r = await haal(url, {});
+
 
   if (!r || typeof r !== 'object') {
     return omhulsel(STATUS.FOUT, null, { ...basis, bron_url: url, waarom: 'de vervanger gaf geen antwoord in de verwachte vorm' });

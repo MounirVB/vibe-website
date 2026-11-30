@@ -412,7 +412,7 @@
   },
   "netcongestieanalyse": {
    "aan": false,
-   "reden": "G5_BELOFTE faalt. De naam belooft een uitspraak over netcongestie en dat is precies wat het document weigert. Gemeten in de pandrun van 2026-11-30: de netbeheerdermodule is GEREED maar draagt een voorbehoud met de kop \"Transportcapaciteit in dit gebied\" en de tekst \"De landelijke congestiekaart is in deze rapportage niet verwerkt: wij hebben voor het gebruik ervan in een klantrapport nog geen schriftelijke bevestiging van de rechthebbende.\" De bron capaciteitskaart staat op WACHT_OP_LICENTIE en haar eigen terugval zegt letterlijk \"geen congestiestatus in het document\". Een knop die een netcongestieanalyse belooft en een document levert dat geen congestiestatus geeft, is erger dan de knop die er nu staat.",
+   "reden": "G5_BELOFTE faalt, maar op een ANDERE grond dan tot 30 november 2026. De oude grond was: de bron staat op WACHT_OP_LICENTIE en het document weigert een congestiestatus. Dat is niet meer waar — de directie heeft de kaart vrijgegeven, RECHTEN.capaciteitskaart staat op klantrapport true, en de netbeheerdermodule draagt nu vier regels congestiestatus met cijfers. De technische bezwaren G1 tot en met G4 en G6, G7 staan alle op PASS.\n\nDE GROND DIE OVERBLIJFT IS JURIDISCH EN NIET TECHNISCH. PER_GEBRUIKSVORM.SEO_PAGINA staat op GEWEIGERD: de bron draagt geen licentieverklaring, alleen een disclaimer, en robots.txt zet Content-Signal use=reference. En het veld wat_de_vlag_omzet noemt als voorwaarde een SCHRIFTELIJKE BEVESTIGING VAN DE RECHTHEBBENDE; die is er niet. Het directiebesluit heft de interne blokkade op en vervangt geen voorwaarde van de bronhouder — dat staat met zoveel woorden in de opdracht.\n\nEen openbare pagina die bij naam een netcongestieanalyse belooft, is een commerciële claim op een openbare plek die op die bron rust. Dat is een besluit voor directie en niet voor deze ronde. De 22 pagina's vallen daarom nog steeds terug op pandadvies, en het DOCUMENT dat zij opleveren draagt de congestiestatus wél.",
    "modules": [
     "samenvatting",
     "locatieprofiel",
@@ -443,7 +443,7 @@
    },
    "fallback": "pand",
    "fallback_toelichting": "NIET de propositie `netcongestie`, ook al staat die in cta_gewenst op deze 22 pagina's: haar label belooft dezelfde analyse. De terugval is het pandadvies, dat alleen belooft wat er binnen de bestaande aansluiting mogelijk is.",
-   "wat_de_vlag_omzet": "schriftelijke bevestiging van de rechthebbende op de Capaciteitskaart Netbeheer Nederland; daarna gaat capaciteitskaart in RECHTEN op klantrapport true en krijgt de netbeheerdermodule een congestiestatus in plaats van het voorbehoud"
+   "wat_de_vlag_omzet": "een schriftelijke bevestiging van de rechthebbende op de Capaciteitskaart dat de gegevens op een openbare pagina mogen worden gebruikt, OF een directiebesluit dat de naamgeving van de knop aanvaardbaar vindt zonder die bevestiging. De technische voorwaarden zijn sinds 30 november 2026 vervuld."
   },
   "bedrijventerreinrapportage": {
    "aan": false,

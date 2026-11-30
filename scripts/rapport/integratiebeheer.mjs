@@ -36,6 +36,17 @@ export const OPSLAG = {
   LEVEND: 'LEVEND',                 // per rapportage opgehaald, geen eigen kopie
   IN_REPOSITORY: 'IN_REPOSITORY',   // een gecommit bewijsbestand
   GEEN: 'GEEN',                     // niet aangesloten, dus er is niets opgeslagen
+  /* WERKKOPIE is er bij gekomen voor de capaciteitskaart, en de drie waarden
+     erboven dekten haar geen van drieën. Zij is niet LEVEND (de rapportage
+     haalt niets op), niet IN_REPOSITORY (`.sync/` staat in .gitignore) en
+     zeker niet GEEN (er staat ruim 100 MB op schijf).
+
+     Het onderscheid is niet cosmetisch: bij WERKKOPIE kan de data VEROUDEREN
+     zonder dat de bron onbereikbaar is, en dat is de enige van de vier
+     waarden waarbij "de bron doet het" en "het document is actueel" twee
+     verschillende vragen zijn. Wie dat niet weet, zoekt een verouderde status
+     bij de bron in plaats van bij de scheduler. */
+  WERKKOPIE: 'WERKKOPIE',           // een niet-gecommitte kopie die een scheduler ververst
 };
 
 /** Wat er met het rapport gebeurt als deze bron wegvalt. Van zwaar naar licht. */
@@ -344,25 +355,44 @@ export const BRONREGISTER = {
     register: 'B', register_b: ['C2'], klasse: 'C',
     endpoint: 'https://capaciteitskaart.netbeheernederland.nl/',
     adapter: 'capaciteitskaart',
-    /* De adapter BESTAAT en geeft met opzet GEWEIGERD. Daardoor is de module in
-       het rapport zichtbaar als ontbrekend met de reden, en gaat zij later aan
-       door één veld in RECHTEN te wijzigen. */
+    /* DE BRON IS VRIJGEGEVEN EN LEVERT. Hier stond tot 30 november 2026: "de
+       adapter BESTAAT en geeft met opzet GEWEIGERD … gaat later aan door één
+       veld in RECHTEN te wijzigen". Dat is gebeurd. De directie heeft de kaart
+       vrijgegeven, `RECHTEN.capaciteitskaart.klantrapport` staat op true, en
+       de netbeheerdermodule draagt de gemeten status.
+
+       DE AANVOER LOOPT NIET MEER PER RAPPORTAGE. De zes bronbestanden zijn
+       samen ruim 100 MB en één ervan is 47 MB; ze worden door de scheduler
+       opgehaald in een voorraad (`.sync/capaciteit/voorraad.json`) en de
+       rapportage leest die. Daarom staat `opslag` hieronder niet meer op GEEN:
+       er staat wel iets op schijf, en wie dat niet weet, zoekt de oorzaak van
+       een verouderde status op de verkeerde plek. */
     doel: DOEL.KLANTRAPPORT,
-    opslag: OPSLAG.GEEN,
-    kosten: '€ 0; één brief naar het centrale dataloket',
+    opslag: OPSLAG.WERKKOPIE,
+    kosten: '€ 0; de brondata-export is openbaar. Een brief naar het centrale dataloket is nog nodig '
+      + 'voor OPENBAAR gebruik — zie `val` en PER_GEBRUIKSVORM in scripts/rapport/capaciteit/bron.mjs.',
     secretnaam: null,
-    actualisatie: { dagen: null, grond: GROND.GEEN_KLOK },
+    /* WEL EEN KLOK, en zij hangt aan de bron en niet aan ons: de
+       brondata-export draagt per bestand een vernieuwingsdatum. De scheduler
+       ververst dagelijks; de voorraad draagt `gemeten_op` en de modules
+       drukken die datum af. */
+    actualisatie: { dagen: 1, grond: GROND.GEMETEN_IN_REGISTER },
     modules: { netbeheerder: GEVOLG.DEGRADEERT },
     gevolg: GEVOLG.GEEN,
     cascade: [],
-    bij_activering: 'de netbeheerdermodule krijgt een congestiestatus in plaats van alleen het voorbehoud',
+    bij_activering: 'niets meer — de module draagt de congestiestatus sinds 30 november 2026. '
+      + 'Wat nog ACHTER een besluit staat, is openbaar gebruik op een SEO-pagina.',
     fallback: {
       gebouwd: true,
-      wat: 'de module verwijst naar de capaciteitskaart bij de bron zelf',
-      gevolg: 'geen congestiestatus in het document; het onderwerp verdwijnt niet, de weigering staat erin',
+      wat: 'zonder voorraad valt de module terug op ONBEKEND met de opdracht om '
+        + '`node scripts/sync/cli.mjs capaciteit-vernieuwen` te draaien',
+      gevolg: 'geen congestiestatus in het document, en expliciet GEEN uitspraak dat er geen '
+        + 'congestie is. Met voorraad staat de status er met cijfers in.',
     },
-    val: 'het Esri-distributieverbod is KANAALGEBONDEN — nooit van de Esri-FeatureServer halen. ' +
-      'Het dataproduct staat in de open omgeving met restricted: false; wat ontbreekt is de schriftelijke bevestiging.',
+    val: 'het Esri-distributieverbod is KANAALGEBONDEN — nooit van de Esri-FeatureServer halen; '
+      + 'de brondata-export wél. En de vrijgave geldt voor het KLANTRAPPORT: '
+      + 'PER_GEBRUIKSVORM.SEO_PAGINA staat op GEWEIGERD, want de bron draagt geen licentieverklaring '
+      + 'en robots.txt zet Content-Signal use=reference.',
   },
 
   ibis: {

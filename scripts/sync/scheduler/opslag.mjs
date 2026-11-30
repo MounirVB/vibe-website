@@ -188,7 +188,14 @@ export function journaliseer(o, soort, velden = {}) {
   if (!Object.hasOwn(REGEL, soort)) {
     throw new Error(`'${soort}' is geen journaalsoort; bekend zijn ${Object.keys(REGEL).join(', ')}`);
   }
-  const regel = { t: new Date().toISOString(), soort, ...velden };
+  /* `soort` STAAT ACHTERAAN, en dat is een gemeten fout en geen stijlkeuze.
+     Hij stond vooraan, en een aanroeper die een veld `soort` meegaf — de
+     ophaalwijze, de foutsoort — overschreef daarmee de SOORT VAN DE
+     JOURNAALREGEL. Gevolg: het journaal bevatte regels van soort `BESTAND` en
+     `PERMANENT`, en de regel `OPHAAL_GEDAAN` was nergens te vinden. Een
+     journaal waarin een gebeurtenis van naam verandert, is geen journaal. De
+     toets `het journaal mist OPHAAL_GEDAAN` vond dit. */
+  const regel = { t: new Date().toISOString(), ...velden, soort };
   mkdirSync(dirname(o.journaalpad), { recursive: true });
   appendFileSync(o.journaalpad, `${JSON.stringify(regel)}\n`);
   return regel;
@@ -284,7 +291,9 @@ export function zetDodeLetter(o, { bron, taak_id: taakId, waarom, pogingen = nul
     wanneer: new Date().toISOString(),
   });
   schrijfAtomisch(o.dodeletterpad, `${JSON.stringify(lijst, null, 2)}\n`);
-  journaliseer(o, REGEL.DODE_LETTER, { bron: bron || null, taak_id: taakId || null, waarom: String(waarom) });
+  journaliseer(o, REGEL.DODE_LETTER, {
+    bron: bron || null, taak_id: taakId || null, foutsoort: soort, waarom: String(waarom),
+  });
   return lijst;
 }
 

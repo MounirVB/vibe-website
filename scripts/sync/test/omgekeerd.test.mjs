@@ -337,19 +337,43 @@ describe('de reden bij NIET_MEETBAAR is per bron gemeten', () => {
     }
   });
 
-  test('capaciteitskaart: de adapter weigert op licentiegrond, dus er valt niets uit te schakelen', () => {
-    /* `bronnen.mjs::capaciteitskaart()` doet geen enkel verzoek en geeft
-       GEWEIGERD terug — het hergebruiksrecht is niet schriftelijk bevestigd.
-       Deze bron was eerder stil NIET_MEETBAAR en werd in geen claim
-       verantwoord. */
+  test('capaciteitskaart: het PROEFADRES is fictief, dus er valt niets uit te schakelen', () => {
+    /* DE GROND IS VERANDERD EN DE UITKOMST NIET, en dat verschil is het punt.
+
+       Tot 30 november 2026 stond hier: "de adapter weigert op licentiegrond",
+       met `congestie === 'GEWEIGERD'`. Die grond bestaat niet meer. De
+       directie heeft de kaart vrijgegeven, de voorraad staat op schijf
+       (gemeten: 123.563.169 bytes, in 274 ms gelezen onder de standaardheap)
+       en een echt adres krijgt een gemeten status met cijfers.
+
+       WAT DEZE METING TOCH NIET KAN. `proefaanvraag.mjs` gebruikt postcode
+       1234AB, en die bestaat niet — met opzet, want deze meting mag geen echt
+       adres aan een externe bron voorleggen. De capaciteitslaag geeft voor een
+       postcode die niet in de voorraad staat ONBEKEND, en dat is de juiste
+       uitkomst. Gevolg: de basismeting draagt al niets voor dit feit, dus een
+       ablatie zou exact dezelfde rapportage geven. Dat is geen meting.
+
+       Dit is dus een GRENS VAN DE OMGEKEERDE METING en geen eigenschap van de
+       bron. Wie de ablatie wél wil meten, heeft een echt adres in de
+       proefaanvraag nodig, en dat is een aparte afweging.
+
+       Dat de bron zelf wél levert, is elders gemeten:
+         scripts/rapport/capaciteit/test/naden.test.mjs  — beide vormen GEMETEN
+         scripts/seo/test/conversie.test.mjs             — G4, status GECONFIGUREERD */
     const m = niet().find((x) => x.bron === 'capaciteitskaart');
     assert.ok(m, 'capaciteitskaart moet in de uitvoer staan en niet stil verdwijnen');
     assert.equal(m.grond, NIET_MEETBAAR_GROND.ADAPTER_LEVERT_NIETS);
-    assert.equal(BASIS.feitstatus.congestie, 'GEWEIGERD');
+    assert.equal(BASIS.feitstatus.congestie, 'ONBEKEND',
+      'voor het fictieve proefadres 1234AB hoort de uitkomst ONBEKEND te zijn — '
+      + 'niet GEWEIGERD (die grond bestaat niet meer) en niet GEMETEN (het adres bestaat niet)');
     assert.match(m.waarom, /capaciteitskaart\(\)/);
-    assert.match(m.waarom, /congestie=GEWEIGERD/);
+    assert.match(m.waarom, /congestie=ONBEKEND/);
     assert.ok(!/laadPrijzen|laadVerplichtingen/.test(m.waarom),
       'deze bron raakt die loaders niet; dat erbij schrijven is een verzinsel');
+    /* En de tekst mag de grond niet meer invullen: "weigeringstekst" was voor
+       deze bron onwaar zodra de licentie er was. */
+    assert.ok(!/weigeringstekst/.test(m.waarom),
+      'ONBEKEND op een fictief adres is geen weigering; de tekst mag dat niet beweren');
   });
 
   test('cbs_gebiedsindelingen: bovenstrooms van een afgeleide die al op schijf staat', () => {

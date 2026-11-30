@@ -46,6 +46,32 @@
    dat uit zichzelf bronnen bevraagt, hoort niet te beginnen zonder besluit.
    Het inschrijven in een planner is dus een handeling van de hoofdsessie, en
    wat zij daarvoor nodig heeft, staat in `draaiboek()` — die laag bestond al.
+
+   TWEE GRENZEN DIE HIER HARDOP STAAN, zodat niemand de uitvoer ruimer leest
+   dan zij is.
+
+   1. DE SCHEDULER HERBEREKENT PROFIELEN, NIET DE SEO-KETEN. `invalidatieplan()`
+      levert ook de herbouwketen van de paginageneratie — `bouw-routes.mjs`,
+      `genereer.mjs`, `sitemap.mjs`. Die opdrachten worden hier GEMELD en NIET
+      uitgevoerd. Reden: die scripts schrijven gecommitte HTML en datasets in de
+      repositoriewortel, en in een werkboom waar meerdere sessies tegelijk
+      werken is dat een beslissing van een mens. Dat is dezelfde grens die
+      `invalidatie.mjs` in zijn kop stelt, en zij is hier niet opgerekt.
+      Gevolg, en dat is de eerlijke lezing: na een bronwijziging zijn de
+      PROFIELEN bij, en staan de 431 gegenereerde pagina's nog op de oude
+      gegevens totdat iemand die keten draait.
+
+   2. DE SCHEDULER SCHRIJFT GEEN GECOMMITTE DATASET. Een nieuwe bronversie komt
+      in zijn eigen versieopslag onder de werkmap; `data/geo/…json` blijft staan
+      zoals hij is. `cli.mjs gecommit-vergelijk` laat zien wat het verschil zou
+      zijn. Of die kopie wordt vervangen, is een besluit.
+
+   ÉÉN IMPORT GAAT TEGEN DE GEBRUIKELIJKE RICHTING IN: deze module onder
+   `scripts/` importeert uit `api/`. Normaal loopt dat andersom
+   (`api/rapport/integratiestaat.js` leest `scripts/rapport/integratiebeheer.mjs`).
+   Het alternatief was de wachtrij kopiëren, en dat is precies wat §38 verbiedt.
+   Technisch kan het omdat `api/package.json` `"type": "module"` draagt; dat is
+   in deze sessie gemeten en de toets `hergebruik.test.mjs` houdt de naad vast.
    ========================================================================== */
 import { Wachtrij } from '../../../api/rapport/wachtrij.js';
 import { laad as laadStaat, bewaar as bewaarStaat } from '../../../api/rapport/integratiestaat.js';
@@ -258,7 +284,8 @@ export async function draaiCyclus({
     const soort = foutsoortVan(fout);
     zetTaak(o, taak.taak_id, { status: TAAKSTATUS.MISLUKT, bron: taak.bron, waarom: String(fout?.message || fout) });
     journaliseer(o, REGEL.TAAK_MISLUKT, {
-      cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, soort, waarom: String(fout?.message || fout),
+      cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, foutsoort: soort,
+      waarom: String(fout?.message || fout),
     });
     /* DRIE DINGEN BIJ ÉÉN MISLUKKING, en ze doen elk iets anders:
        - de dode letter is de administratie voor een beheerder;
@@ -377,8 +404,10 @@ async function verwerkBron(ctx, taak) {
   const emmer = def.ophaalwijze === OPHAALSOORT.EXTERN ? tp.voor(taak.bron) : null;
   const t0 = Date.now();
   const op = await def.ophalen({ tempo: emmer });
+  /* `ophaalwijze` en niet `soort`: dat laatste is de naam van de
+     journaalsoort zelf. Zie de noot bij `journaliseer()`. */
   journaliseer(o, REGEL.OPHAAL_GEDAAN, {
-    cyclus: cyclusId, bron: taak.bron, soort: op.soort, verzoeken: op.verzoeken,
+    cyclus: cyclusId, bron: taak.bron, ophaalwijze: op.soort, verzoeken: op.verzoeken,
     herkomst: op.herkomst, duur_ms: Date.now() - t0,
   });
   if (emmer) {

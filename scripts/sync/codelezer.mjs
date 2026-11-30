@@ -563,14 +563,62 @@ export function datamappen(tekst, bestaatMap) {
  */
 export function feittoewijzingen(relpad = 'scripts/rapport/engine.mjs') {
   const { code, skelet } = lees(relpad);
+  const verklaard = verklaardeBronnen(relpad);
   const uit = [];
   for (const m of code.matchAll(/\bfeiten\.([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*/g)) {
     const sleutel = m[1];
     if (sleutel.startsWith('_')) continue;
     const rechts = code.slice(m.index + m[0].length, statementEinde(skelet, m.index + m[0].length));
     const adapters = [...new Set([...rechts.matchAll(/\bB\.([a-z][A-Za-z0-9_]*)\s*\(/g)].map((x) => x[1]))];
+    /* EN DE LAGEN DIE RECHTSTREEKS ZIJN GEÏMPORTEERD. Zie
+       `verklaardeBronnen()` voor het gat dat dit dicht. */
+    for (const [naam, bronsleutel] of verklaard) {
+      if (new RegExp(`\\b${naam}\\s*\\(`).test(rechts) && !adapters.includes(bronsleutel)) {
+        adapters.push(bronsleutel);
+      }
+    }
     const bestanden = [...new Set([...rechts.matchAll(/\bbronnen\.([a-zA-Z_][A-Za-z0-9_]*)/g)].map((x) => x[1]))];
     uit.push({ feit: sleutel, adapters, bestandsleutels: bestanden });
+  }
+  return uit;
+}
+
+/**
+ * Welke geïmporteerde NAMEN bij welke bronsleutel horen.
+ *
+ * GEMETEN GAT, en het kostte de graaf een rand zonder dat iets rood werd.
+ * `feittoewijzingen()` zocht uitsluitend naar `B.adapter(` op de rechterkant
+ * van een feittoewijzing. Zo lang congestie via `B.capaciteitskaart()` liep,
+ * werkte dat. Toen de capaciteitslaag een eigen map kreeg en RECHTSTREEKS
+ * werd geïmporteerd (`gebiedsstatusVoorPostcode` uit capaciteit/index.mjs),
+ * verdween de rand congestie→capaciteitskaart uit de graaf — en een LEGE
+ * adapterlijst is een geldige uitkomst, dus er viel geen toets om.
+ *
+ * De oplossing is géén tabel van modulepad naar bronsleutel in dit bestand:
+ * die veroudert even stil. In plaats daarvan VERKLAART een laag zelf welke
+ * bron hij is, met `export const BRONSLEUTEL = '…'`, en leest deze functie
+ * die verklaring uit de geïmporteerde bestanden. Een nieuwe laag die de
+ * verklaring vergeet, valt op in `scripts/sync/test/codelezer.test.mjs`.
+ *
+ * Geeft een Map van geïmporteerde naam → bronsleutel.
+ */
+export function verklaardeBronnen(relpad) {
+  const { code } = lees(relpad);
+  const uit = new Map();
+  /* Per import-statement: welke namen komen eruit, en uit welk bestand. */
+  for (const m of code.matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+    const spec = m[2];
+    if (!spec.startsWith('.')) continue;
+    const doel = relative(WORTEL, resolve(join(WORTEL, dirname(relpad)), spec));
+    if (!existsSync(join(WORTEL, doel))) continue;
+    const bron = lees(doel).code.match(/\bexport\s+const\s+BRONSLEUTEL\s*=\s*['"]([^'"]+)['"]/);
+    if (!bron) continue;
+    for (const stuk of m[1].split(',')) {
+      /* `rapportblok as capaciteitsblok` → de LOKALE naam is wat in de code staat. */
+      const naam = stuk.includes(' as ') ? stuk.split(' as ')[1] : stuk;
+      const schoon = naam.trim();
+      if (schoon && /^[A-Za-z_$][\w$]*$/.test(schoon)) uit.set(schoon, bron[1]);
+    }
   }
   return uit;
 }

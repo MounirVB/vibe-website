@@ -195,7 +195,11 @@ export function mogenSamen(gebieden, { aandeelVan = null } = {}) {
   const gedeeld = [];
   if (aandeelVan) {
     for (const g of lijst) {
-      const a = Number(aandeelVan(g));
+      const ruw = aandeelVan(g);
+      /* `Number(null)` is 0 en 0 is eindig. Zonder deze eerste toets wordt een
+         ONBEKEND aandeel dus stil een aandeel van nul procent, en dan staat er
+         in de reden '0 %' waar 'onbekend' hoort te staan. Een toets vond dit. */
+      const a = ruw === null || ruw === undefined || ruw === '' ? NaN : Number(ruw);
       if (!Number.isFinite(a)) {
         gedeeld.push({ sleutel: g.sleutel, aandeel: null, waarom: 'het aandeel is niet vast te stellen' });
         continue;

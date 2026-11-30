@@ -35,16 +35,34 @@
        2.211 van 462.935 rijen dragen er GEEN; die zijn daarmee niet via een
        gemeente te vinden, en dat is ONBEKEND en geen lege gemeente.
 
+       DE AFBAKENING ERBIJ, want zonder haar leest 2.211 verkeerd. Gemeten op
+       de verse export van 2026-11-30 (`csv.DictReader` met `newline=''`,
+       462.935 datarijen, 10 kolommen, geen afwijkende rij):
+
+           zonder gemeentecode, totaal        2.211
+             waarvan MET een postcode         2.175  ← via postcode wél te vinden
+             waarvan ZONDER postcode             36  ← val 2 hieronder
+
+       "2.211 rijen hebben wel een postcode maar geen gemeentecode" is dus
+       FOUT; dat zijn 2.175. 2.211 is het aantal rijen zonder gemeentecode,
+       ongeacht de postcode. Voor deze laag is 2.211 het juiste getal — de
+       gemeenteroute faalt op alle 2.211 — maar wie er een uitspraak over
+       postcodes van maakt, moet 2.175 noemen.
+
    2 · 36 RIJEN ZONDER POSTCODE. Gemeten: 36 rijen in `congestie_pc6.csv`
        hebben een lege `postcode`, lege gemeentecode, lege gemeentenaam, geen
        `tennet_id` en kleurcode -1 voor beide richtingen. Wie op postcode
        indexeert zonder te controleren, krijgt één sleutel `''` met 36 gebieden
        erin — en die sleutel matcht op elk leeg postcodeveld.
 
-   3 · WITRUIMTE IN EEN GEBIEDSNAAM. Gemeten: de TenneT-congestiegebieden
-       bevatten zowel 'Groningen Oost' als 'Groningen Oost ' (met een spatie
-       erachter). Een koppeling zonder trimmen splitst één congestiegebied in
-       twee en verliest de helft van de projecten eraan.
+   3 · WITRUIMTE IN EEN GEBIEDSNAAM. Gemeten op 2026-11-30 in
+       `tennetcongestie.csv`: één cel draagt 'Groningen Oost ' met een spatie
+       erachter, bij 'Station Stadskanaal 110 kV' in de kolom
+       `congestiegebied_opwek`, terwijl de kolom `congestiegebied_afname` van
+       diezelfde rij 'Groningen Oost' zonder spatie draagt. Een koppeling
+       zonder trimmen splitst één congestiegebied in twee, verliest de
+       projecten van de helft, en ziet bovendien een richtingsverschil dat er
+       niet is — zie de aantekening bij `congestiegebied` hieronder.
 
    4 · HET LABEL 'Westland'. De export schrijft 'Westland'; beide eigen
        registers schrijven 'Westland Infra'. `sleutelVoorLabel('Westland')`
@@ -81,6 +99,13 @@ export { ZEKERHEID, WIJZE };
    `sleutelVoorLabel()`, zodat deze tabel niet stil een tweede register wordt. */
 export const RNB_ALIAS = Object.freeze({
   westland: 'westland_infra',
+  /* TENNET STAAT WÉL IN transportvormen.json (sleutel 'tennet', soort
+     'landelijk') maar MET OPZET ZONDER `register_label`: het bewijsregister
+     bevat uitsluitend regionale netbeheerders en `toetsRegister()` keurt een
+     TenneT-label daar zelfs af (bevinding N1). `sleutelVoorLabel('TenneT')`
+     geeft daarom null — gemeten in deze sessie. Zonder deze regel verliest de
+     hele TenneT-laag haar vernieuwingsdatum en haar dekkingsvoorbehoud. */
+  tennet: 'tennet',
 });
 
 /**
@@ -109,8 +134,15 @@ export function gemeentecodeUitCel(ruw) {
      dan nullen. '1735,5' is geen gemeentecode en mag niet stil 1735 worden. */
   const m = t.match(/^(\d{1,4})(?:,0*)?$/);
   if (!m) return null;
+  /* PADSTART VOOR DE HERGEBRUIKTE FUNCTIE. `naarKaleGemeentecode('153')`
+     WEIGERT, en terecht: drie cijfers passen ook op een IBIS-RIN en die laag
+     raadt niet. De export schrijft '153,0' voor Enschede, en de gemeentecode
+     is '0153'. Het aanvullen tot vier tekens gebeurt hier, vóór de
+     hergebruikte functie, zodat haar weigering blijft werken voor alles wat
+     echt geen gemeentecode is.
+     LET OP HET VELD: die functie geeft `gemeentecode` terug en geen `code`. */
   const h = naarKaleGemeentecode(m[1].padStart(4, '0'));
-  return h.ok ? h.code : null;
+  return h.ok ? h.gemeentecode : null;
 }
 
 /** Een naam van een gebied, zonder de witruimte die de bron er soms bij zet. */
@@ -273,10 +305,18 @@ export function gebiedenVoorPostcode(postcode, { pc6index, tennet = null } = {})
         ? {
           [RICHTING.AFNAME]: gebiedsnaam(tnRij.congestiegebied_afname),
           /* AFNAME EN TERUGLEVERING KUNNEN EEN ANDER CONGESTIEGEBIED HEBBEN.
-             Gemeten: 24 van de 271 TenneT-stations, bijvoorbeeld
+             GEMETEN OP 2026-11-30 op de verse tennetcongestie.csv (271 rijen,
+             271 unieke tennet_id): 23 stations dragen voor afname een ander
+             congestiegebied dan voor invoeding — bijvoorbeeld
              'Station Boekelermeer Zuid 150' met Noord-Holland voor afname en
              Noord-Holland Noord voor invoeding. Eén veld voor beide zou op die
-             24 stations de verkeerde netuitbreidingen opleveren. */
+             23 stations de verkeerde netuitbreidingen opleveren.
+             EN HET VERSCHIL TUSSEN 23 EN 24 IS VAL 3 ZELF. Zonder trimmen
+             verschillen 24 rijen; de 24e is 'Station Stadskanaal 110 kV', met
+             'Groningen Oost' voor afname en 'Groningen Oost ' — met een spatie
+             erachter — voor invoeding. Dat is hetzelfde gebied. Deze laag
+             trimt (`gebiedsnaam()`), dus het getal dat bij DIT gedrag hoort is
+             23. Een eerdere ronde noteerde hier 24 zonder dat onderscheid. */
           [RICHTING.TERUGLEVERING]: gebiedsnaam(tnRij.congestiegebied_opwek),
         }
         : null,
@@ -318,15 +358,16 @@ export function gebiedenVoorGemeente(gemeentecode, pc6rijen) {
   if (!h.ok) {
     return { zekerheid: ZEKERHEID.GEWEIGERD, waarom: h.waarom, gebieden: [] };
   }
-  const code = h.code;
+  const code = h.gemeentecode;
   const hier = (pc6rijen || []).filter((r) => gemeentecodeUitCel(r.Gemeentecode) === code);
   if (!hier.length) {
     return {
       zekerheid: ZEKERHEID.GEEN, gemeentecode: code, gebieden: [],
       waarom:
-        `geen enkele postcode in de brondata draagt gemeentecode ${code}. Gemeten: 2.211 van de `
-        + '462.935 rijen dragen helemaal geen gemeentecode, dus een lege uitkomst kan ook daaraan '
-        + 'liggen. Het is geen uitspraak over congestie.',
+        `geen enkele postcode in de brondata draagt gemeentecode ${code}. Gemeten op 2026-11-30: `
+        + '2.211 van de 462.935 rijen dragen helemaal geen gemeentecode — 2.175 daarvan hebben wel '
+        + 'een postcode en 36 ook die niet — dus een lege uitkomst kan ook daaraan liggen. Het is '
+        + 'geen uitspraak over congestie.',
     };
   }
 
@@ -508,7 +549,7 @@ export function puntInVlak(punt, geo, { rd = true } = {}) {
        is een polygoon in graden niet van een polygoon in meters te
        onderscheiden, en dan ligt ELK RD-punt buiten ELKE grens — met een
        antwoord dat eruitziet als een meting. */
-      const o = rdBboxOordeel(bbox);
+    const o = rdBboxOordeel(bbox);
     if (!o.ok) {
       return { ok: false, binnen: null, op_de_rand: false, waarom: `de geometrie staat niet in RD: ${o.waarom}` };
     }
@@ -588,17 +629,24 @@ function inRing([x, y], ring) {
  * postcodes — en dat is geen botsing maar juist de normale toestand.
  */
 export function overlappendeGebieden(pc6rijen) {
+  /* EEN VERZAMELING PER POSTCODE EN GEEN LIJST PER RIJ. Zo wordt ook de
+     gevaarlijke variant gezien: TWEE RIJEN die dezelfde postcode aan een
+     ANDER voedingsgebied hangen. Een `set()` per rij zou de eerste rij
+     overschrijven en die botsing nooit melden — een poort die niet kan
+     afgaan. Gemeten op de volledige export: nul dubbele postcodes, dus deze
+     toets staat er voor de dag waarop dat verandert. */
   const perPostcode = new Map();
   for (const r of pc6rijen || []) {
     const pc = normaliseerPostcode(r.postcode);
     if (!pc) continue;
-    const sleutels = [];
-    if (r.voedingsgebied_id) sleutels.push(`VOEDINGSGEBIED:${gebiedsnaam(r.voedingsgebied_id)}`);
-    if (r.tennet_id) sleutels.push(`TENNET_STATION:${gebiedsnaam(r.tennet_id)}`);
-    perPostcode.set(pc, sleutels);
+    if (!perPostcode.has(pc)) perPostcode.set(pc, new Set());
+    const s = perPostcode.get(pc);
+    if (r.voedingsgebied_id) s.add(`VOEDINGSGEBIED:${gebiedsnaam(r.voedingsgebied_id)}`);
+    if (r.tennet_id) s.add(`TENNET_STATION:${gebiedsnaam(r.tennet_id)}`);
   }
   const paren = new Map();
-  for (const sleutels of perPostcode.values()) {
+  for (const set of perPostcode.values()) {
+    const sleutels = [...set];
     for (let i = 0; i < sleutels.length; i += 1) {
       for (let j = i + 1; j < sleutels.length; j += 1) {
         const k = [sleutels[i], sleutels[j]].sort().join(' ∩ ');

@@ -23,12 +23,22 @@
                    1.701 van 1.701 rijen en `project_type` in 937 van 937 —
                    de kolom bestaat en is nooit gevuld. Ook: de twee
                    exportbestanden die vandaag HTTP 400 geven.
-     ONDERDRUKT    de bron HEEFT de waarde en houdt haar met opzet achter.
-                   Gemeten, letterlijk: "Indien er 3 of minder partijen op de
+     ONDERDRUKT    de bron HEEFT de waarde en houdt haar achter. Haar eigen
+                   regel, letterlijk: "Indien er 3 of minder partijen op de
                    wachtlijst staan, wordt het aangevraagde vermogen vanuit het
-                   risico op herleidbaarheid niet getoond." In de export zijn
-                   dat 14 rijen met unieke_verzoeken_afname > 0 en een leeg
-                   wachtrij_afname.
+                   risico op herleidbaarheid niet getoond."
+                   GEMETEN OP 2026-11-30 in de jaartabel (1.701 rijen): 14
+                   rijen met unieke_verzoeken_afname > 0 en een leeg
+                   wachtrij_afname (alle 14 met 2 verzoeken) en 34 zulke rijen
+                   bij invoeding (20 × 1 verzoek, 10 × 2, 4 × 5).
+                   DE REGEL VAN DE BRON DEKT DUS NIET ALLES — die vier rijen
+                   met vijf verzoeken vallen erbuiten — EN ZIJ WERKT OOK NIET
+                   OMGEKEERD: in tennetgebieden.csv staan vier gebieden met
+                   precies 3 verzoeken waarvoor het vermogen wél is
+                   gepubliceerd (Hengelo 80 MW en Drenthe 65 MW bij invoeding,
+                   Zeeland 340 MW en Haven van Rotterdam 677 MW bij afname).
+                   Daarom leidt deze laag ONDERDRUKT af uit de LEGE CEL bij
+                   verzoeken > 0, en nooit uit het aantal verzoeken zelf.
 
    DIE LAATSTE IS DE GEVAARLIJKSTE. Wie ONDERDRUKT als nul leest, zet "geen
    wachtrij" in een document voor een gebied waar er wél een wachtrij is.
@@ -37,12 +47,16 @@
 
    ──────────────────────── DRIE SCHEIDINGEN DIE BLIJVEN ─────────────────────
    1 · RICHTING. Afname en teruglevering apart. De bron heeft er twee kaarten
-       voor (/totaal/afname en /totaal/invoeding) en 24 TenneT-stations hebben
-       voor afname zelfs een ANDER congestiegebied dan voor invoeding.
+       voor (/totaal/afname en /totaal/invoeding) en 23 van de 271
+       TenneT-stations hebben voor afname zelfs een ANDER congestiegebied dan
+       voor invoeding — gemeten op 2026-11-30, ná trimmen van de gebiedsnaam;
+       zonder trimmen lijkt het er 24, en die 24e is de spatie in
+       'Groningen Oost ' bij Station Stadskanaal. Zie koppeling.mjs, val 3.
    2 · NETVLAK. Regionale netbeheerder (middenspanning) en TenneT
-       (hoogspanning) apart. Gemeten op de export: van de 462.899 postcodes met
-       een TenneT-koppeling hebben 78.109 een transparante RNB-afname bij een
-       rode TenneT-afname, en 12.586 het omgekeerde. Samenvoegen zou in beide
+       (hoogspanning) apart. Gemeten op de export van 2026-11-30: van de
+       462.899 postcodes met een TenneT-koppeling hebben 78.109 een
+       transparante RNB-afname (kleurcode 0) bij een rode TenneT-afname
+       (kleurcode 3), en 12.586 het omgekeerde. Samenvoegen zou in beide
        groepen een onjuiste bewering opleveren.
    3 · GEBIEDSSOORT. Een voedingsgebied is geen congestiegebied. De bron:
        "In sommige gevallen is het voedingsgebied ook gelijk aan een
@@ -247,7 +261,14 @@ export function kleurstatus(ruw) {
 export function getalUitCel(ruw) {
   const t = String(ruw ?? '').trim();
   if (t === '') return null;
-  const n = Number(t.replace(/\./g, '').replace(',', '.'));
+  /* DE PUNT WORDT ALLEEN ALS DUIZENDSCHEIDER BEHANDELD WANNEER ER OOK EEN
+     KOMMA STAAT. GEMETEN op alle vier de getalsbestanden van deze export:
+     NUL cellen bevatten een punt. Wie hier onvoorwaardelijk alle punten
+     weghaalt, maakt van een toekomstige '1200.5' stil 12005 — een factor tien
+     in een megawattgetal, zonder foutmelding. Met een komma erbij ('1.200,5')
+     is de punt wél de duizendscheider, en dan moet hij juist weg. */
+  const genormaliseerd = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t;
+  const n = Number(genormaliseerd);
   return Number.isFinite(n) ? n : null;
 }
 
@@ -256,8 +277,14 @@ export function jaarUitCel(ruw) {
   const n = getalUitCel(ruw);
   if (n === null) return null;
   const j = Math.round(n);
-  /* De export draagt een project met jaar 2022 en de reeks loopt tot 2038.
-     Buiten dit venster is een jaartal geen jaartal meer maar een leesfout. */
+  /* HET VENSTER IS RUIM MET OPZET, want de echte reeks is ruimer dan zij
+     eruitziet. GEMETEN OP 2026-11-30 over de 937 rijen van projecten.csv:
+     933 rijen dragen een leesbaar jaar, van 2018 tot en met 2099, met acht
+     rijen ná 2038 (3 × 2039, 3 × 2041, 2 × 2099) en negen rijen vóór 2026.
+     De overige vier cellen zijn niet als jaar te lezen: drie zijn leeg en één
+     draagt de tekst '2028-afname 2030-opwek'. Buiten 1990–2100 is een jaartal
+     geen jaartal meer maar een leesfout; 2099 valt daar nog binnen en komt er
+     dus als 2099 uit, niet als null. */
   return j >= 1990 && j <= 2100 ? j : null;
 }
 
@@ -270,10 +297,15 @@ export function jaarUitCel(ruw) {
  * @param {string}  opties.niveau       sleutel uit NIVEAU — nooit AANSLUITING
  * @param {string}  [opties.waarom_leeg] waarom een lege cel leeg is
  * @param {boolean} [opties.onderdrukt] de bron houdt de waarde met opzet achter
+ * @param {number|null} [opties.verzoeken] het aantal unieke verzoeken in dezelfde
+ *   rij. ALLEEN voor de REDEN bij een onderdrukte waarde, nooit voor de soort:
+ *   de onderdrukkingsregel van de bron geldt bij 3 of minder partijen, en bij
+ *   meer partijen weten wij de reden niet.
  * @param {boolean} [opties.kolom_nooit_gevuld] de kolom bestaat en is nergens gevuld
  */
 export function maakWaarde({
   ruw, eenheid, niveau, waarom_leeg = null, onderdrukt = false, kolom_nooit_gevuld = false,
+  verzoeken = null,
 }) {
   if (!NIVEAU[niveau]) {
     throw new Error(
@@ -293,12 +325,34 @@ export function maakWaarde({
       });
     }
     if (onderdrukt) {
+      /* TWEE VERSCHILLENDE REDENEN, EN DE BRON DEKT ER MAAR ÉÉN. Haar eigen
+         regel luidt: "Indien er 3 of minder partijen op de wachtlijst staan,
+         wordt het aangevraagde vermogen vanuit het risico op herleidbaarheid
+         niet getoond." Die verklaart een leeg wachtrijveld bij 1, 2 of 3
+         verzoeken. Zij verklaart NIET elk leeg wachtrijveld:
+
+           GEMETEN OP 2026-11-30, voedingsgebieden_year_granularity.csv
+           (1.701 rijen): bij afname 14 rijen met een leeg wachtrijveld en
+           verzoeken > 0 — alle 14 met 2 verzoeken, dus binnen de regel. Bij
+           invoeding 34 rijen: 20 met 1 verzoek, 10 met 2 en VIER MET 5. Die
+           vier vallen buiten de regel van de bron.
+
+         Op die vier de regel van de bron citeren zou een reden verzinnen. Dus:
+         de waarde blijft ONDERDRUKT — er staat iemand in de rij en het
+         vermogen staat er niet — maar de reden zegt eerlijk dat wij hem niet
+         kennen. */
+      const binnenDeRegel = verzoeken !== null && verzoeken <= 3;
       return Object.freeze({
         soort: WAARDESOORT.ONDERDRUKT, waarde: null, eenheid, niveau,
         waarom: waarom_leeg
-          || 'de bron houdt deze waarde achter: "Indien er 3 of minder partijen op de wachtlijst '
-             + 'staan, wordt het aangevraagde vermogen vanuit het risico op herleidbaarheid niet '
-             + 'getoond." Er IS dus een wachtrij; wij mogen het vermogen niet zien.',
+          || (verzoeken === null || binnenDeRegel
+            ? 'de bron houdt deze waarde achter: "Indien er 3 of minder partijen op de wachtlijst '
+              + 'staan, wordt het aangevraagde vermogen vanuit het risico op herleidbaarheid niet '
+              + 'getoond." Er IS dus een wachtrij; wij mogen het vermogen niet zien.'
+            : `de bron publiceert hier geen wachtrijvermogen terwijl er ${verzoeken} unieke `
+              + 'verzoeken in dezelfde rij staan. Haar eigen onderdrukkingsregel geldt bij 3 of '
+              + 'minder partijen en verklaart dit geval dus NIET; waarom het vermogen hier ontbreekt, '
+              + 'zegt de bron niet. Er IS een wachtrij; de omvang is onbekend en de reden ook.'),
       });
     }
     return Object.freeze({
@@ -507,7 +561,11 @@ export function strengsteNetvlak(cellen) {
 
   const zwaarste = bekend.reduce((a, b) => (ERNST[b.status.code] > ERNST[a.status.code] ? b : a));
   return Object.freeze({
-    soort: onbekend.length ? WAARDESOORT.GEMETEN : WAARDESOORT.GEMETEN,
+    /* GEMETEN, ook met een onbekend netvlak erbij: de kleur die hier uitkomt
+       IS gemeten, bij één van de netvlakken. Wat niet volledig is, staat in
+       `volledig` en in `onbekende_netvlakken`, en dat is een andere vraag dan
+       of deze uitkomst een meting is. */
+    soort: WAARDESOORT.GEMETEN,
     herkomst: HERKOMST.AFGELEID,
     kleur: zwaarste.status.kleur,
     code: zwaarste.status.code,
