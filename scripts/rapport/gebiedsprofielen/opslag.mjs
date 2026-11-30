@@ -1,0 +1,185 @@
+/* ============================================================================
+   GEBIEDSPROFIELEN · DE OPSLAG
+   ----------------------------------------------------------------------------
+   AREA-22. Een profiel is alleen iets waard wanneer het blijft liggen: dat is
+   het hele verschil tussen "vooraf berekend" en "opnieuw ophalen". Deze laag
+   doet daar vier dingen voor en niets meer.
+
+     1. EEN STABIEL PAD. `gebiedsprofielen/<soort>/<identificatie>.json`, met de
+        identificatie uit de gebiedenlaag en niet met een naam. Een naam
+        verandert ('Bergen (NH.)'), botst en is niet over jaargangen heen te
+        vergelijken; een identificatie wel.
+     2. EEN DATAVERSIE. `inhoudshash()` uit `actualisatie.mjs` staat al in het
+        profiel. Bij het wegschrijven wordt hij hier opnieuw bepaald en
+        vergeleken: is hij gelijk, dan wordt het bestand NIET aangeraakt. Dat is
+        geen micro-optimalisatie maar de voorwaarde waaronder de
+        invalidatielaag kan zien dat er niets is veranderd.
+     3. EEN WEIGERING BIJ EEN LEEG PROFIEL. Een profiel zonder pandtelling
+        heeft geen noemer en dus geen enkel bruikbaar getal. Dat wordt niet
+        opgeslagen: een bestand op schijf leest als een meting, ook als er
+        alleen redenen in staan.
+     4. EEN INDEX. Eén bestand met per profiel de sleutel, de dataversie, de
+        peildatum en de dekking, zodat een rapportage niet 342 bestanden hoeft
+        te openen om te weten of er iets voor haar ligt.
+
+   ───────────────────────────── DE NAAD NAAR SYNC ───────────────────────────
+   `scripts/sync/codelezer.mjs` leidt de datasets AF UIT DE CODE: het zoekt de
+   padliteralen die een script leest en schrijft. Daardoor hoeft deze map geen
+   registratie in een lijst — maar het betekent ook dat `WORTEL` hieronder een
+   LITERAAL moet blijven en niet uit een variabele mag worden samengesteld,
+   anders ziet die lezer het pad niet. Die afhankelijkheid staat hier zodat
+   niemand hem per ongeluk wegrefactort.
+   ========================================================================== */
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { inhoudshash } from '../actualisatie.mjs';
+import { SOORTEN } from '../gebieden/stelsels.mjs';
+
+/** Het standaardpad. Een literaal, zie de naad hierboven. */
+export const WORTEL = 'data/gebiedsprofielen';
+
+/** De naam van het indexbestand binnen de wortel. */
+export const INDEXBESTAND = 'index.json';
+
+function schoon(tekst) {
+  /* Een identificatie uit de gebiedenlaag is GM0202, WK020216, BU02021682,
+     PV25 of een IBIS-RIN. Alles daarbuiten wordt geweigerd in plaats van
+     opgeschoond: een pad samenstellen uit onvertrouwde tekst is precies hoe
+     een bestand buiten de wortel belandt. */
+  return /^[A-Za-z0-9_-]{1,32}$/.test(String(tekst || ''));
+}
+
+/** Het pad van één profiel, of de reden dat er geen pad is. */
+export function padVan(gebied, { wortel = WORTEL } = {}) {
+  if (!gebied?.soort || !SOORTEN[gebied.soort]) {
+    return { ok: false, waarom: `'${gebied?.soort}' is geen bekende gebiedssoort` };
+  }
+  if (!schoon(gebied.identificatie)) {
+    return {
+      ok: false,
+      waarom:
+        `'${gebied?.identificatie}' is geen bruikbare identificatie voor een bestandsnaam; ` +
+        'verwacht letters, cijfers, streepje of onderstreep',
+    };
+  }
+  const jaar = gebied.jaargang ? `@${Number(gebied.jaargang)}` : '';
+  return { ok: true, pad: join(wortel, gebied.soort, `${gebied.identificatie}${jaar}.json`) };
+}
+
+/**
+ * Schrijft een profiel weg. Geeft terug WAT er is gebeurd en niet alleen of
+ * het is gelukt — `ongewijzigd` is een uitkomst waar de invalidatielaag op
+ * rekent.
+ */
+export function bewaar(profiel, { wortel = WORTEL, nu = null } = {}) {
+  if (!profiel?.gebied) return { ok: false, waarom: 'dit is geen profiel' };
+  if (profiel.dekking?.zonder_noemer) {
+    return {
+      ok: false,
+      waarom:
+        'dit profiel draagt geen pandtelling en dus geen noemer. Een bestand op schijf leest als ' +
+        'een meting; een profiel dat alleen redenen bevat, wordt niet bewaard.',
+    };
+  }
+  const p = padVan(profiel.gebied, { wortel });
+  if (!p.ok) return p;
+
+  const hash = inhoudshash({ gebied: profiel.gebied, velden: profiel.velden, zon: profiel.zon?.sporten });
+  if (existsSync(p.pad)) {
+    try {
+      const oud = JSON.parse(readFileSync(p.pad, 'utf8'));
+      if (oud?.dataversie === hash) {
+        return { ok: true, pad: p.pad, ongewijzigd: true, dataversie: hash };
+      }
+    } catch {
+      /* Een onleesbaar bestand wordt overschreven, maar dat wordt gemeld —
+         stil overschrijven verbergt een halve schrijfactie van eerder. */
+      return schrijf(p.pad, profiel, hash, nu, { was_onleesbaar: true });
+    }
+  }
+  return schrijf(p.pad, profiel, hash, nu, {});
+}
+
+function schrijf(pad, profiel, hash, nu, extra) {
+  mkdirSync(dirname(pad), { recursive: true });
+  const uit = { ...profiel, dataversie: hash, bewaard: nu || new Date().toISOString() };
+  writeFileSync(pad, `${JSON.stringify(uit, null, 1)}\n`, 'utf8');
+  return { ok: true, pad, ongewijzigd: false, dataversie: hash, ...extra };
+}
+
+/** Leest een profiel, of zegt waarom er geen is. */
+export function lees(gebied, { wortel = WORTEL } = {}) {
+  const p = padVan(gebied, { wortel });
+  if (!p.ok) return p;
+  if (!existsSync(p.pad)) {
+    return {
+      ok: false,
+      pad: p.pad,
+      ontbreekt: true,
+      waarom:
+        `er ligt geen vooraf berekend profiel voor ${gebied.soort} ${gebied.identificatie}. Dat is ` +
+        'geen leeg gebied: het is een profiel dat nog niet is gebouwd.',
+    };
+  }
+  try {
+    return { ok: true, pad: p.pad, profiel: JSON.parse(readFileSync(p.pad, 'utf8')) };
+  } catch (e) {
+    return { ok: false, pad: p.pad, waarom: `het profielbestand is niet te lezen: ${e.message}` };
+  }
+}
+
+/** Bouwt de index uit wat er werkelijk op schijf ligt. */
+export function bouwIndex({ wortel = WORTEL } = {}) {
+  const rijen = [];
+  const fouten = [];
+  if (!existsSync(wortel)) {
+    return { ok: false, waarom: `de profielwortel '${wortel}' bestaat niet`, rijen, fouten };
+  }
+  for (const soort of readdirSync(wortel, { withFileTypes: true })) {
+    if (!soort.isDirectory()) continue;
+    for (const best of readdirSync(join(wortel, soort.name))) {
+      if (!best.endsWith('.json')) continue;
+      const pad = join(wortel, soort.name, best);
+      try {
+        const p = JSON.parse(readFileSync(pad, 'utf8'));
+        rijen.push({
+          sleutel: p.gebied?.sleutel || null,
+          soort: p.gebied?.soort || soort.name,
+          identificatie: p.gebied?.identificatie || null,
+          naam: p.gebied?.naam || null,
+          jaargang: p.gebied?.jaargang ?? null,
+          peildatum: p.peildatum || null,
+          dataversie: p.dataversie || null,
+          velden_gevuld: p.dekking?.velden_gevuld ?? null,
+          velden_vervallen: p.dekking?.velden_vervallen ?? null,
+          noemer_panden: p.dekking?.noemer_panden ?? null,
+          pad,
+        });
+      } catch (e) {
+        fouten.push({ pad, waarom: e.message });
+      }
+    }
+  }
+  rijen.sort((a, b) => String(a.sleutel).localeCompare(String(b.sleutel)));
+  return { ok: true, aantal: rijen.length, rijen, fouten };
+}
+
+/** Schrijft de index weg. Geen index zonder profielen. */
+export function bewaarIndex({ wortel = WORTEL } = {}) {
+  const index = bouwIndex({ wortel });
+  if (!index.ok) return index;
+  if (!index.aantal) {
+    return { ok: false, waarom: 'er liggen geen profielen; een lege index zou suggereren dat er niets te vinden is' };
+  }
+  const pad = join(wortel, INDEXBESTAND);
+  writeFileSync(pad, `${JSON.stringify({
+    _toelichting:
+      'Index van de vooraf berekende gebiedsprofielen. Gegenereerd door ' +
+      'scripts/rapport/gebiedsprofielen/opslag.mjs — niet met de hand bijwerken.',
+    opgebouwd: new Date().toISOString(),
+    aantal: index.aantal,
+    profielen: index.rijen,
+    onleesbaar: index.fouten,
+  }, null, 1)}\n`, 'utf8');
+  return { ok: true, pad, aantal: index.aantal, fouten: index.fouten };
+}

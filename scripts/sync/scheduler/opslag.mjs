@@ -1,0 +1,494 @@
+/* ============================================================================
+   SCHEDULER — DE PERSISTENTE LAAG: JOURNAAL, TAAKSTAAT EN VERSIEBEWARING
+   ----------------------------------------------------------------------------
+   DIT IS DE EIGENSCHAP DIE DE BESTAANDE WACHTRIJ NIET HEEFT, en zij zegt dat
+   zelf. `api/rapport/wachtrij.js` draagt in zijn eigen kop:
+
+       "4. GEEN PERSISTENTE RIJ. Bij een herstart is de rij leeg en staan de
+           openstaande rapportages op IN_BEHANDELING. Dat is een bewuste grens
+           van deze fase."
+
+   Voor een rapportage is dat verdedigbaar: een aanvrager kan opnieuw op de
+   knop drukken. Voor een BRONSYNCHRONISATIE niet. Een synchronisatie die
+   halverwege afbreekt, laat een half bestand achter dat er volledig uitziet,
+   en daarna rekent elke rapportage met gegevens die niemand heeft gezien.
+
+   DE ENIGE INVARIANT DIE HIER BEWAAKT WORDT, en alles eronder dient haar:
+
+       `actueel.json` VERWIJST NOOIT NAAR EEN ONVOLLEDIGE VERSIE.
+
+   Hoe dat wordt bereikt — en waarom de volgorde van deze drie stappen de hele
+   garantie is:
+
+     1. STAGEREN. De nieuwe waarde gaat naar `stage/<taak>.json`. Dat pad wordt
+        door niemand gelezen. Valt het proces hier om, dan is er een weesbestand
+        en verder niets.
+     2. BEVESTIGEN. De gestageerde bytes worden OPNIEUW van schijf gelezen,
+        geparseerd en gehasht. Pas als die hash gelijk is aan de hash die bij
+        het stageren is berekend, wordt het bestand naar
+        `versies/<inhoudshash>.json` hernoemd. Een half weggeschreven bestand
+        haalt deze stap per definitie niet.
+     3. AANWIJZEN. Nu pas wordt `actueel.json` vervangen, en ook dat via
+        tmp + fsync + rename. Een lezer ziet of de oude of de nieuwe aanwijzing,
+        nooit een halve.
+
+   `herstel()` ruimt na een herstart op: weesbestanden onder `stage/` gaan naar
+   `onderbroken/` met de reden, taken die op UITVOEREND stonden worden
+   ONDERBROKEN, en een aanwijzing naar een verdwenen versie valt terug op de
+   nieuwste versie die er nog wél heel is. Niets daarvan is stil: elke stap komt
+   in het journaal.
+
+   WAT HIER MET OPZET NIET STAAT: een opruimbeleid. Oude versies blijven. Dat is
+   de eis "de historische versie blijft bestaan"; wie ze ooit wil opruimen, doet
+   dat met een besluit en een bewaartermijn, zoals `opslag.js::ruimVerlopenOp()`
+   dat voor rapportages doet.
+   ========================================================================== */
+import {
+  mkdirSync, existsSync, readFileSync, readdirSync, renameSync, rmSync,
+  openSync, writeSync, fsyncSync, closeSync, appendFileSync, statSync,
+} from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { inhoudshash } from '../../rapport/actualisatie.mjs';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const WORTEL = join(HIER, '..', '..', '..');
+
+/**
+ * Waar de scheduler zijn staat bewaart.
+ *
+ * Standaard een puntmap in de repositoriewortel, dezelfde conventie als
+ * `api/rapport/opslag.js` (`.rapporten`). Met `SYNC_WERKMAP` of met
+ * `--werkmap` is hij te verplaatsen, en dat is wat de toetsen doen: die werken
+ * in een verse map per toets, zodat twee sessies elkaars staat niet zien.
+ */
+export const STANDAARD_WERKMAP = process.env.SYNC_WERKMAP || join(WORTEL, '.sync');
+
+/** De soorten journaalregels. Een regel met een andere soort is een fout. */
+export const REGEL = {
+  CYCLUS_START: 'CYCLUS_START',
+  CYCLUS_EINDE: 'CYCLUS_EINDE',
+  TAAK_AANGEBODEN: 'TAAK_AANGEBODEN',
+  TAAK_DUBBEL: 'TAAK_DUBBEL',
+  TAAK_GESTART: 'TAAK_GESTART',
+  TAAK_GEREED: 'TAAK_GEREED',
+  TAAK_MISLUKT: 'TAAK_MISLUKT',
+  TAAK_HERKANSING: 'TAAK_HERKANSING',
+  TAAK_AFGEWEZEN: 'TAAK_AFGEWEZEN',
+  TAAK_ONDERBROKEN: 'TAAK_ONDERBROKEN',
+  TEMPO_GEWACHT: 'TEMPO_GEWACHT',
+  OPHAAL_GEDAAN: 'OPHAAL_GEDAAN',
+  VALIDATIE_GOED: 'VALIDATIE_GOED',
+  VALIDATIE_FOUT: 'VALIDATIE_FOUT',
+  VERSIE_GESTAGEERD: 'VERSIE_GESTAGEERD',
+  VERSIE_BEVESTIGD: 'VERSIE_BEVESTIGD',
+  VERSIE_VERWORPEN: 'VERSIE_VERWORPEN',
+  ONGEWIJZIGD: 'ONGEWIJZIGD',
+  WIJZIGING: 'WIJZIGING',
+  AFHANKELIJKEN: 'AFHANKELIJKEN',
+  PROFIEL_HERBEREKEND: 'PROFIEL_HERBEREKEND',
+  PROFIEL_OVERGESLAGEN: 'PROFIEL_OVERGESLAGEN',
+  UITGIFTE_BESCHERMD: 'UITGIFTE_BESCHERMD',
+  HERSTEL_WEESSTAGE: 'HERSTEL_WEESSTAGE',
+  HERSTEL_TAAK: 'HERSTEL_TAAK',
+  HERSTEL_TERUGVAL: 'HERSTEL_TERUGVAL',
+  DODE_LETTER: 'DODE_LETTER',
+};
+
+/** De statussen van een taak in de taakstaat. */
+export const TAAKSTATUS = {
+  AANGEBODEN: 'AANGEBODEN',
+  UITVOEREND: 'UITVOEREND',
+  GEREED: 'GEREED',
+  MISLUKT: 'MISLUKT',
+  ONDERBROKEN: 'ONDERBROKEN',
+  AFGEWEZEN: 'AFGEWEZEN',
+};
+
+/* Een bronsleutel of taak-id wordt een PADDEEL. Een sleutel uit een
+   configuratie mag nooit rechtstreeks een pad worden; dezelfde regel staat in
+   `api/rapport/opslag.js::geldigId()`. */
+const VEILIG = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$/;
+function veilig(deel, wat) {
+  if (typeof deel !== 'string' || !VEILIG.test(deel) || deel.includes('..')) {
+    throw new Error(`'${deel}' is geen geldige ${wat}: alleen letters, cijfers, punt, liggend streepje en koppelteken`);
+  }
+  return deel;
+}
+
+/* ============================================================== de werkmap */
+
+export function opslag({ werkmap: gegeven = null } = {}) {
+  /* `|| STANDAARD_WERKMAP` en niet een standaardparameter: een aanroeper die
+     `{ werkmap: null }` doorgeeft — bijvoorbeeld een CLI-vlag die niet is
+     meegegeven — zou met een standaardparameter een `join(null, …)` krijgen en
+     een stapeldump in plaats van de standaardmap. */
+  const werkmap = gegeven || STANDAARD_WERKMAP;
+  const o = {
+    werkmap,
+    journaalpad: join(werkmap, 'journaal.ndjson'),
+    taakstaatpad: join(werkmap, 'taakstaat.json'),
+    dodeletterpad: join(werkmap, 'dode-letters.json'),
+    retrypad: join(werkmap, 'retrystaat.json'),
+  };
+  mkdirSync(join(werkmap, 'bronnen'), { recursive: true });
+  mkdirSync(join(werkmap, 'profielen'), { recursive: true });
+  return o;
+}
+
+const bronmap = (o, bron) => join(o.werkmap, 'bronnen', veilig(bron, 'bronsleutel'));
+
+/* ====================================================== atomisch schrijven */
+
+/**
+ * Schrijf en hernoem, met een fsync ertussen.
+ *
+ * `renameSync` is op één bestandssysteem atomair: een lezer ziet de oude of de
+ * nieuwe inhoud. Maar een rename van een bestand waarvan de bytes nog in de
+ * paginacache staan, kan na een stroomstoring een LEEG bestand opleveren — de
+ * naam is dan al wel duurzaam. Daarom eerst `fsyncSync` op de
+ * bestandsdescriptor en pas daarna hernoemen. Dat is het verschil tussen
+ * "atomair" en "duurzaam", en alleen de combinatie draagt de invariant.
+ */
+export function schrijfAtomisch(pad, tekst) {
+  mkdirSync(dirname(pad), { recursive: true });
+  const tijdelijk = `${pad}.nieuw-${process.pid}`;
+  const fd = openSync(tijdelijk, 'w');
+  try {
+    writeSync(fd, tekst);
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(tijdelijk, pad);
+  return pad;
+}
+
+function leesJson(pad, terugval = null) {
+  if (!existsSync(pad)) return terugval;
+  try {
+    return JSON.parse(readFileSync(pad, 'utf8'));
+  } catch {
+    return terugval;
+  }
+}
+
+/* ================================================================ journaal */
+
+/**
+ * Eén regel in het journaal. Append-only NDJSON.
+ *
+ * WAAROM NDJSON EN GEEN JSON-ARRAY. Een array moet bij elke regel opnieuw
+ * worden weggeschreven, en dan is de journaalschrijver zelf een plek waar een
+ * afgebroken proces het geheugen van het systeem kan wissen. Een
+ * append-only-bestand kan bij een crash hoogstens een halve laatste regel
+ * hebben; `journaal()` laat die regel vallen en meldt dat.
+ */
+export function journaliseer(o, soort, velden = {}) {
+  if (!Object.hasOwn(REGEL, soort)) {
+    throw new Error(`'${soort}' is geen journaalsoort; bekend zijn ${Object.keys(REGEL).join(', ')}`);
+  }
+  const regel = { t: new Date().toISOString(), soort, ...velden };
+  mkdirSync(dirname(o.journaalpad), { recursive: true });
+  appendFileSync(o.journaalpad, `${JSON.stringify(regel)}\n`);
+  return regel;
+}
+
+/**
+ * Het journaal terug, met de onleesbare staart apart.
+ *
+ * Een afgekapte laatste regel wordt NIET stil weggelaten: hij komt terug in
+ * `kapot`, want een journaal dat zijn eigen schade verzwijgt, is geen journaal.
+ */
+export function journaal(o, { soort = null, bron = null } = {}) {
+  if (!existsSync(o.journaalpad)) return { regels: [], kapot: 0 };
+  const regels = [];
+  let kapot = 0;
+  for (const r of readFileSync(o.journaalpad, 'utf8').split('\n')) {
+    if (!r.trim()) continue;
+    try {
+      regels.push(JSON.parse(r));
+    } catch {
+      kapot += 1;
+    }
+  }
+  const soorten = soort ? new Set(Array.isArray(soort) ? soort : [soort]) : null;
+  return {
+    regels: regels.filter((r) => (!soorten || soorten.has(r.soort)) && (!bron || r.bron === bron)),
+    kapot,
+  };
+}
+
+/* =============================================================== taakstaat */
+
+export function taakstaat(o) {
+  return leesJson(o.taakstaatpad, {});
+}
+
+/**
+ * Een taak vastleggen. De staat wordt in zijn geheel atomair herschreven.
+ *
+ * Dat is traag bij duizenden taken en precies goed bij tientallen: deze
+ * scheduler plant per cyclus één taak per bron, en het register kent 25
+ * bronnen. Zou dat ooit duizenden worden, dan is het journaal de bron van
+ * waarheid en wordt deze staat een projectie — niet andersom.
+ */
+export function zetTaak(o, taakId, velden) {
+  veilig(taakId, 'taak-id');
+  const staat = taakstaat(o);
+  staat[taakId] = { ...(staat[taakId] || {}), taak_id: taakId, ...velden, bijgewerkt: new Date().toISOString() };
+  schrijfAtomisch(o.taakstaatpad, `${JSON.stringify(staat, null, 2)}\n`);
+  return staat[taakId];
+}
+
+export function leesTaak(o, taakId) {
+  return taakstaat(o)[taakId] || null;
+}
+
+/**
+ * Is deze taak al afgerond? Dan niet opnieuw uitvoeren — IDEMPOTENCY.
+ *
+ * De bestaande `Wachtrij.bied()` kent deze vraag niet: hij duwt elke
+ * aanbieding in de rij, ook als het exact dezelfde taak is. Voor een
+ * rapportage-aanvraag is dat juist (twee aanvragers mogen hetzelfde pand
+ * vragen); voor een synchronisatietaak is het een dubbele ronde verzoeken naar
+ * een bron van een derde.
+ */
+export function isAlGedaan(o, taakId) {
+  const t = leesTaak(o, taakId);
+  return Boolean(t && t.status === TAAKSTATUS.GEREED);
+}
+
+/* ============================================================ dode letters */
+
+/**
+ * De dead-letter-wachtrij, persistent.
+ *
+ * `Wachtrij.uitzonderingen` doet dit al in het geheugen, met een plafond van
+ * 200 en zonder iets op schijf. Die lijst is na een herstart leeg, en dan is
+ * een bron die drie nachten achter elkaar mislukte 's ochtends niet van een
+ * bron te onderscheiden die nog nooit heeft gelopen.
+ */
+export function dodeLetters(o) {
+  return leesJson(o.dodeletterpad, []);
+}
+
+export function zetDodeLetter(o, { bron, taak_id: taakId, waarom, pogingen = null, soort = null }) {
+  const lijst = dodeLetters(o);
+  lijst.push({
+    bron: bron || null,
+    taak_id: taakId || null,
+    waarom: String(waarom || 'onbekende fout'),
+    pogingen,
+    soort,
+    wanneer: new Date().toISOString(),
+  });
+  schrijfAtomisch(o.dodeletterpad, `${JSON.stringify(lijst, null, 2)}\n`);
+  journaliseer(o, REGEL.DODE_LETTER, { bron: bron || null, taak_id: taakId || null, waarom: String(waarom) });
+  return lijst;
+}
+
+export function wisDodeLetter(o, bron) {
+  const lijst = dodeLetters(o).filter((d) => d.bron !== bron);
+  schrijfAtomisch(o.dodeletterpad, `${JSON.stringify(lijst, null, 2)}\n`);
+  return lijst;
+}
+
+/* ====================================================== versies per bron */
+
+/**
+ * Stap 1 — de nieuwe waarde naar een pad dat NIEMAND leest.
+ *
+ * De hash wordt hier berekend met `inhoudshash()` uit `actualisatie.mjs`, en
+ * dus met dezelfde vluchtige velden eruit (`opgehaald`, `ophaaldatum`, …). Een
+ * eigen hashfunctie hier zou betekenen dat de scheduler een wijziging ziet waar
+ * de invalidatielaag er geen ziet, en dan hergenereert het systeem elke nacht
+ * de hele voorraad.
+ */
+export function stageerVersie(o, bron, taakId, waarde) {
+  veilig(taakId, 'taak-id');
+  const map = join(bronmap(o, bron), 'stage');
+  mkdirSync(map, { recursive: true });
+  const pad = join(map, `${taakId}.json`);
+  const hash = inhoudshash(waarde);
+  const tekst = `${JSON.stringify({ hash, gestageerd: new Date().toISOString(), waarde }, null, 2)}\n`;
+  const fd = openSync(pad, 'w');
+  try {
+    writeSync(fd, tekst);
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+  journaliseer(o, REGEL.VERSIE_GESTAGEERD, { bron, taak_id: taakId, hash, bytes: Buffer.byteLength(tekst) });
+  return { pad, hash, bytes: Buffer.byteLength(tekst) };
+}
+
+/**
+ * Stap 2 en 3 — HERLEZEN, hash vergelijken, hernoemen, en dan pas aanwijzen.
+ *
+ * Het herlezen is niet overdreven zorg. Het is de enige stap die een half
+ * weggeschreven bestand kan tegenhouden, en hij kost één leesactie per
+ * synchronisatie. Een bevestiging die de bytes niet terugleest, bevestigt een
+ * aanname.
+ */
+export function bevestigVersie(o, bron, taakId, verwachteHash) {
+  const stagepad = join(bronmap(o, bron), 'stage', `${veilig(taakId, 'taak-id')}.json`);
+  if (!existsSync(stagepad)) {
+    return { ok: false, waarom: `er staat geen gestageerde versie op ${stagepad}` };
+  }
+  let inhoud;
+  try {
+    inhoud = JSON.parse(readFileSync(stagepad, 'utf8'));
+  } catch (e) {
+    verwerpStage(o, bron, taakId, `de gestageerde bytes zijn geen geldige JSON (${e.message})`);
+    return { ok: false, waarom: 'de gestageerde bytes zijn geen geldige JSON; dit is een halve dataset en wordt niet bevestigd' };
+  }
+  const herberekend = inhoudshash(inhoud?.waarde);
+  if (!inhoud?.hash || herberekend !== inhoud.hash || (verwachteHash && verwachteHash !== herberekend)) {
+    verwerpStage(o, bron, taakId,
+      `de hash van de gestageerde bytes (${herberekend}) wijkt af van de verwachte (${verwachteHash || inhoud?.hash})`);
+    return { ok: false, waarom: 'de hash van de gestageerde bytes klopt niet met de verwachte hash' };
+  }
+
+  const versiemap = join(bronmap(o, bron), 'versies');
+  mkdirSync(versiemap, { recursive: true });
+  const versiepad = join(versiemap, `${herberekend}.json`);
+  /* Bestaat deze versie al, dan is dit een herhaalde synchronisatie met
+     dezelfde inhoud. De bestaande versie BLIJFT staan en wordt niet
+     overschreven: de eerste bevestiging is de historische waarheid. */
+  if (existsSync(versiepad)) {
+    rmSync(stagepad, { force: true });
+  } else {
+    renameSync(stagepad, versiepad);
+  }
+
+  const aanwijzing = {
+    bron,
+    hash: herberekend,
+    versiepad: versiepad.slice(o.werkmap.length + 1),
+    bevestigd: new Date().toISOString(),
+    taak_id: taakId,
+  };
+  schrijfAtomisch(join(bronmap(o, bron), 'actueel.json'), `${JSON.stringify(aanwijzing, null, 2)}\n`);
+  journaliseer(o, REGEL.VERSIE_BEVESTIGD, { bron, taak_id: taakId, hash: herberekend });
+  return { ok: true, ...aanwijzing };
+}
+
+/** Een gestageerde versie verwerpen. Hij gaat naar `onderbroken/`, nooit weg. */
+export function verwerpStage(o, bron, taakId, waarom) {
+  const stagepad = join(bronmap(o, bron), 'stage', `${veilig(taakId, 'taak-id')}.json`);
+  if (!existsSync(stagepad)) return null;
+  const doelmap = join(bronmap(o, bron), 'onderbroken');
+  mkdirSync(doelmap, { recursive: true });
+  const doel = join(doelmap, `${taakId}-${Date.now()}.json`);
+  renameSync(stagepad, doel);
+  journaliseer(o, REGEL.VERSIE_VERWORPEN, { bron, taak_id: taakId, waarom: String(waarom), bewaard_als: doel.slice(o.werkmap.length + 1) });
+  return doel;
+}
+
+/** De aanwijzing naar de actuele versie, of null. */
+export function actueleVersie(o, bron) {
+  return leesJson(join(bronmap(o, bron), 'actueel.json'), null);
+}
+
+/** De inhoud van de actuele versie, of null. */
+export function actueleWaarde(o, bron) {
+  const a = actueleVersie(o, bron);
+  if (!a?.hash) return null;
+  return leesVersie(o, bron, a.hash);
+}
+
+export function leesVersie(o, bron, hash) {
+  const pad = join(bronmap(o, bron), 'versies', `${veilig(hash, 'versiehash')}.json`);
+  const inhoud = leesJson(pad, null);
+  return inhoud ? inhoud.waarde : null;
+}
+
+/** Alle bewaarde versies, oudste eerst. DE HISTORIE — hier wordt nooit gewist. */
+export function versies(o, bron) {
+  const map = join(bronmap(o, bron), 'versies');
+  if (!existsSync(map)) return [];
+  return readdirSync(map)
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => {
+      const pad = join(map, n);
+      return { hash: n.replace(/\.json$/, ''), bytes: statSync(pad).size, mtime: statSync(pad).mtimeMs };
+    })
+    .sort((a, b) => a.mtime - b.mtime);
+}
+
+export function bronnenInOpslag(o) {
+  const map = join(o.werkmap, 'bronnen');
+  if (!existsSync(map)) return [];
+  return readdirSync(map, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+}
+
+/* ================================================================= herstel */
+
+/**
+ * HERSTEL NA EEN HERSTART. Dit is de functie die de belangrijkste toets van
+ * deze werkstroom draagt.
+ *
+ * Drie dingen worden opgeruimd, en alle drie met een journaalregel:
+ *
+ *   1. WEESBESTANDEN onder `stage/`. Die horen bij een cyclus die nooit is
+ *      afgerond. Zij gaan naar `onderbroken/` — niet naar `versies/`, en zeker
+ *      niet naar `actueel.json`.
+ *   2. TAKEN die op UITVOEREND stonden. Niemand voert ze nog uit; het proces
+ *      dat ze had, bestaat niet meer. Zij worden ONDERBROKEN met reden, zodat
+ *      een volgende cyclus ze opnieuw mag aanbieden en niemand op een taak
+ *      wacht die nooit afkomt. Dezelfde keuze maakt
+ *      `wachtrij.js::herstelOnderbroken()` voor rapportages.
+ *   3. EEN AANWIJZING NAAR EEN VERDWENEN VERSIE. Dan valt `actueel` terug op de
+ *      nieuwste versie die er nog heel is. Is er geen enkele, dan wordt de
+ *      aanwijzing VERWIJDERD en niet op een gok laten staan: geen actuele
+ *      versie is een eerlijke staat, een aanwijzing naar niets is dat niet.
+ */
+export function herstel(o, { nu = Date.now() } = {}) {
+  const weesstages = [];
+  const teruggevallen = [];
+  const takenHersteld = [];
+
+  for (const bron of bronnenInOpslag(o)) {
+    const stagemap = join(bronmap(o, bron), 'stage');
+    if (existsSync(stagemap)) {
+      for (const naam of readdirSync(stagemap)) {
+        if (!naam.endsWith('.json')) continue;
+        const taakId = naam.replace(/\.json$/, '');
+        const bewaard = verwerpStage(o, bron, taakId,
+          'weesbestand gevonden bij het opstarten: de cyclus die deze versie stageerde, is afgebroken '
+          + 'vóór de bevestiging. Hij wordt NIET de actuele versie.');
+        weesstages.push({ bron, taak_id: taakId, bewaard_als: bewaard });
+        journaliseer(o, REGEL.HERSTEL_WEESSTAGE, { bron, taak_id: taakId });
+      }
+    }
+
+    const a = actueleVersie(o, bron);
+    if (a?.hash && leesVersie(o, bron, a.hash) === null) {
+      const heel = versies(o, bron).filter((v) => leesVersie(o, bron, v.hash) !== null);
+      const nieuwste = heel[heel.length - 1] || null;
+      if (nieuwste) {
+        schrijfAtomisch(join(bronmap(o, bron), 'actueel.json'), `${JSON.stringify({
+          bron, hash: nieuwste.hash, versiepad: join('bronnen', bron, 'versies', `${nieuwste.hash}.json`),
+          bevestigd: new Date(nu).toISOString(), teruggevallen_van: a.hash,
+        }, null, 2)}\n`);
+      } else {
+        rmSync(join(bronmap(o, bron), 'actueel.json'), { force: true });
+      }
+      teruggevallen.push({ bron, was: a.hash, nu: nieuwste?.hash || null });
+      journaliseer(o, REGEL.HERSTEL_TERUGVAL, { bron, was: a.hash, naar: nieuwste?.hash || null });
+    }
+  }
+
+  for (const [taakId, t] of Object.entries(taakstaat(o))) {
+    if (t.status !== TAAKSTATUS.UITVOEREND && t.status !== TAAKSTATUS.AANGEBODEN) continue;
+    zetTaak(o, taakId, {
+      status: TAAKSTATUS.ONDERBROKEN,
+      waarom: `stond op ${t.status} bij het opstarten; het proces dat hem uitvoerde bestaat niet meer`,
+    });
+    takenHersteld.push({ taak_id: taakId, was: t.status, bron: t.bron || null });
+    journaliseer(o, REGEL.HERSTEL_TAAK, { taak_id: taakId, bron: t.bron || null, was: t.status });
+  }
+
+  return { weesstages, teruggevallen, taken: takenHersteld };
+}

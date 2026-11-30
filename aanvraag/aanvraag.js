@@ -612,7 +612,18 @@
     ['van', 'rapportagetype', 'type', 'rol', 'gebied'].forEach(function (k) {
       var v = zp.get(k);
       if (!v) return;
-      if (k === 'van') staat.herkomst_url = v.slice(0, 200);
+      if (k === 'van') {
+        /* `van` draagt de ROUTENAAM van de verwijzende pagina, zonder schuine
+           streep: `netcongestie`, `regios/drenthe`. De API eist voor
+           `herkomst_url` een PAD en weigert alles wat niet met / begint —
+           stil, want een onbekend veld wordt daar verwijderd en niet gemeld.
+
+           GEMETEN: de lead van een paginareis vanaf /netcongestie droeg geen
+           enkele herkomst, terwijl de knop hem netjes meegaf. De hele
+           attributieketen hing op één ontbrekend teken. */
+        var pad = v.slice(0, 200);
+        staat.herkomst_url = pad.charAt(0) === '/' ? pad : '/' + pad;
+      }
       /* DE ZOEKINTENTIE KOMT UIT `rapportagetype` EN NIET UIT `intentie`.
 
          GEMETEN over de 423 links die de conversiecomponent uitgeeft: NUL

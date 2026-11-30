@@ -1,0 +1,275 @@
+#!/usr/bin/env node
+/* ============================================================================
+   SCHEDULER — DE AANROEPBARE INGANG
+   ----------------------------------------------------------------------------
+   node scripts/sync/scheduler/cli.mjs <opdracht> [--werkmap PAD] [--json]
+
+     grondleg            de gecommitte kopieën vastleggen als versie nul
+     proefopstelling     synthetische profielen aanmelden (nul netwerkverkeer)
+     cyclus              één volledige cyclus uit bestandsbronnen
+     cyclus --echt       idem, maar bestuurlijke_gebieden wordt WERKELIJK bij
+                         PDOK opgehaald: twee GET-verzoeken, read-only
+     synthetisch         één cyclus met een SYNTHETISCHE bronversie: één
+                         gemeente omgedoopt, één nieuw, één verdwenen
+     onaangeroerd        één cyclus met alleen een nieuwe ophaaldatum — de
+                         TECHNISCH_IRRELEVANTE wijziging
+     staat               wat er nu in de opslag staat
+     journaal [soort]    het journaal, eventueel op soort gefilterd
+     herstel             alleen de herstelstap, zonder iets op te halen
+
+   GEEN PLANNER, GEEN DAEMON. Elke opdracht hierboven draait één keer en
+   eindigt. Er wordt op deze machine niets ingeschreven in cron of launchd; er
+   staan tientallen werkbomen en een achtergrondproces dat uit zichzelf bronnen
+   bevraagt, hoort niet te beginnen zonder besluit. Wat er ingeschreven ZOU
+   moeten worden en met welke frequentie, staat in `scripts/sync/cli.mjs
+   draaiboek` — die laag bestond al en wordt hier niet overgedaan.
+
+   DE WERKMAP. Standaard `.sync/` in de repositoriewortel, dezelfde conventie
+   als `.rapporten` van de rapportopslag. Met `--werkmap` of de
+   omgevingsvariabele `SYNC_WERKMAP` elders. De werkmap bevat GEEN
+   persoonsgegevens: openbare gebiedsregisters en synthetische profielen.
+   ========================================================================== */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { draaiCyclus, grondleg } from './scheduler.mjs';
+import {
+  opslag, journaal, versies, actueleVersie, dodeLetters, taakstaat, herstel, REGEL,
+} from './opslag.mjs';
+import { taakregister, valideerGemeenteregister, GEMEENTEREGISTER } from './taken.mjs';
+import * as P from './profielen.mjs';
+import {
+  proefmutatie, alleenOphaaldatum, mutatieregister, meldProefprofielenAan,
+} from './proefopstelling.mjs';
+import { WORTEL } from './opslag.mjs';
+
+const args = process.argv.slice(2);
+/* GEEN STANDAARDOPDRACHT DIE IETS AANMAAKT. `staat` was hier de standaard, en
+   `node cli.mjs` zonder argumenten maakte daarmee de werkmap aan in de
+   repositoriewortel — een puntmap die daarna als onopgevolgd bestand in
+   `git status` staat. Zonder argumenten hoort een scheduler niets te doen. */
+const opdracht = args[0] || 'hulp';
+const alsJson = args.includes('--json');
+const echt = args.includes('--echt');
+const vrij = args.slice(1).filter((a) => !a.startsWith('--'));
+
+function vlag(naam, terugval = null) {
+  const i = args.indexOf(`--${naam}`);
+  return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : terugval;
+}
+
+const werkmap = vlag('werkmap');
+const uit = (regel = '') => process.stdout.write(`${regel}\n`);
+const json = (x) => uit(JSON.stringify(x, null, 2));
+
+/* ============================================================== opdrachten */
+
+switch (opdracht) {
+  case 'grondleg': {
+    const r = await grondleg({ werkmap, register: taakregister({ echtOphalen: false }), log: (m) => uit(m) });
+    if (alsJson) { json(r); break; }
+    uit(`GRONDLEGGING in ${r.werkmap}`);
+    for (const g of r.gelegd) {
+      uit(`  ${g.bron.padEnd(24)} ${g.ok ? g.hash : `AFGEKEURD: ${g.fouten.join(' · ')}`}`);
+      if (g.gemeten) uit(`  ${' '.repeat(24)} gemeten: ${JSON.stringify(g.gemeten)}`);
+    }
+    break;
+  }
+
+  case 'proefopstelling': {
+    const o = opslag({ werkmap });
+    const p = meldProefprofielenAan(o);
+    if (alsJson) { json(p); break; }
+    uit(`${p.length} proefprofielen aangemeld in ${o.werkmap}`);
+    for (const x of p) uit(`  ${x.id.padEnd(16)} modules ${x.modules.join(',')} · bronnen ${(x.bronnen || []).join(',')}`);
+    break;
+  }
+
+  case 'uitgeven': {
+    /* Een profiel UITGEVEN: zijn huidige versie wordt bevroren. Vanaf dat
+       moment mag geen enkele synchronisatie dat bestand nog aanraken. */
+    const o = opslag({ werkmap });
+    const id = vrij[0];
+    if (!id) { uit('geef een profiel-id mee'); process.exit(2); }
+    const huidig = P.actueleVersie(o, id);
+    if (!huidig?.dataversie) { uit(`profiel ${id} heeft geen berekende versie; draai eerst een cyclus`); process.exit(2); }
+    const p = P.legUitgifteVast(o, id, huidig.dataversie);
+    if (alsJson) { json(p); break; }
+    uit(`UITGEGEVEN ${id} op dataversie ${p.uitgegeven.dataversie} (bytehash ${p.uitgegeven.bytehash})`);
+    uit('Deze versie wordt vanaf nu door geen enkele synchronisatie meer herschreven.');
+    break;
+  }
+
+  case 'cyclus': {
+    const r = await draaiCyclus({ werkmap, echt, log: (m) => uit(`  · ${m}`) });
+    if (alsJson) { json(r); break; }
+    drukVerslag(r);
+    break;
+  }
+
+  case 'synthetisch': {
+    const r = await draaiCyclus({ werkmap, register: mutatieregister(proefmutatie), log: (m) => uit(`  · ${m}`) });
+    if (alsJson) { json(r); break; }
+    drukVerslag(r);
+    break;
+  }
+
+  case 'onaangeroerd': {
+    const r = await draaiCyclus({ werkmap, register: mutatieregister(alleenOphaaldatum), log: (m) => uit(`  · ${m}`) });
+    if (alsJson) { json(r); break; }
+    drukVerslag(r);
+    break;
+  }
+
+  case 'herstel': {
+    const o = opslag({ werkmap });
+    const r = herstel(o);
+    if (alsJson) { json(r); break; }
+    uit(`HERSTEL in ${o.werkmap}`);
+    uit(`  weesstages   ${r.weesstages.length}${r.weesstages.length ? `: ${r.weesstages.map((x) => `${x.bron}/${x.taak_id}`).join(', ')}` : ''}`);
+    uit(`  taken        ${r.taken.length}${r.taken.length ? `: ${r.taken.map((x) => `${x.taak_id} (was ${x.was})`).join(', ')}` : ''}`);
+    uit(`  terugvallen  ${r.teruggevallen.length}${r.teruggevallen.length ? `: ${r.teruggevallen.map((x) => `${x.bron} ${x.was}→${x.nu}`).join(', ')}` : ''}`);
+    break;
+  }
+
+  case 'staat': {
+    const o = opslag({ werkmap });
+    const bronnen = Object.keys(taakregister());
+    const beeld = bronnen.map((b) => ({
+      bron: b,
+      actueel: actueleVersie(o, b)?.hash || null,
+      bevestigd: actueleVersie(o, b)?.bevestigd || null,
+      versies: versies(o, b).length,
+    }));
+    const prof = P.alle(o).map((p) => ({
+      profiel: p.id,
+      modules: p.modules,
+      bronnen: p.bronnen,
+      actueel: P.actueleVersie(o, p.id)?.dataversie || null,
+      versies: P.versies(o, p.id).length,
+      uitgegeven: p.uitgegeven?.dataversie || null,
+    }));
+    const j = journaal(o);
+    if (alsJson) { json({ werkmap: o.werkmap, bronnen: beeld, profielen: prof, taken: taakstaat(o), dode_letters: dodeLetters(o), journaalregels: j.regels.length }); break; }
+    uit(`STAAT — ${o.werkmap}`);
+    uit('');
+    uit('BRONNEN');
+    for (const b of beeld) uit(`  ${b.bron.padEnd(24)} ${b.actueel || '(geen actuele versie)'}  versies ${b.versies}  bevestigd ${b.bevestigd || '-'}`);
+    uit('');
+    uit('PROFIELEN');
+    if (!prof.length) uit('  (geen; draai `proefopstelling`)');
+    for (const p of prof) {
+      uit(`  ${p.profiel.padEnd(16)} ${p.actueel || '(niet berekend)'}  versies ${p.versies}`
+        + `  modules ${p.modules.join(',')}`
+        + (p.uitgegeven ? `  UITGEGEVEN ${p.uitgegeven}` : ''));
+    }
+    uit('');
+    uit(`TAKEN ${Object.keys(taakstaat(o)).length} · DODE LETTERS ${dodeLetters(o).length} · JOURNAALREGELS ${j.regels.length}${j.kapot ? ` (${j.kapot} onleesbaar)` : ''}`);
+    for (const d of dodeLetters(o)) uit(`  DODE LETTER ${d.bron}: ${d.waarom}`);
+    break;
+  }
+
+  case 'journaal': {
+    const o = opslag({ werkmap });
+    const soort = vrij[0] && Object.hasOwn(REGEL, vrij[0]) ? vrij[0] : null;
+    const j = journaal(o, { soort });
+    if (alsJson) { json(j); break; }
+    uit(`JOURNAAL — ${j.regels.length} regel(s)${soort ? ` van soort ${soort}` : ''}${j.kapot ? `, ${j.kapot} onleesbaar` : ''}`);
+    for (const r of j.regels) {
+      const rest = Object.entries(r).filter(([k]) => !['t', 'soort'].includes(k))
+        .map(([k, v]) => `${k}=${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' ');
+      uit(`  ${r.t}  ${r.soort.padEnd(22)} ${rest}`);
+    }
+    break;
+  }
+
+  case 'gecommit-vergelijk': {
+    /* Wat zou er veranderen als de gecommitte kopie werd bijgewerkt met de
+       actuele versie uit de opslag? Een leesopdracht; er wordt niets
+       geschreven. Dit is de brug naar de hoofdsessie: zij beslist of
+       `data/geo/bestuurlijke-gebieden.json` wordt vervangen. */
+    const o = opslag({ werkmap });
+    const gecommit = JSON.parse(readFileSync(join(WORTEL, GEMEENTEREGISTER), 'utf8'));
+    const { vergelijk, samenvatting } = await import('./detectie.mjs');
+    const nieuwste = (await import('./opslag.mjs')).actueleWaarde(o, 'bestuurlijke_gebieden');
+    if (!nieuwste) { uit('geen actuele versie in de opslag; draai eerst `grondleg` of `cyclus`'); break; }
+    const v = vergelijk(gecommit, nieuwste, { entiteiten: { pad: 'per_gemeente' } });
+    const val = valideerGemeenteregister(nieuwste);
+    if (alsJson) { json({ vergelijking: v, validatie: val }); break; }
+    uit(`GECOMMITTE KOPIE TEGEN DE ACTUELE VERSIE — ${GEMEENTEREGISTER}`);
+    uit('');
+    uit(`  ${samenvatting(v)}`);
+    uit(`  validatie van de actuele versie: ${val.ok ? 'GOED' : `AFGEKEURD — ${val.fouten.join(' · ')}`}`);
+    uit('');
+    uit('Er is NIETS geschreven. Of de gecommitte kopie wordt vervangen, is een besluit van de hoofdsessie.');
+    break;
+  }
+
+  default:
+    uit('node scripts/sync/scheduler/cli.mjs <opdracht> [--werkmap PAD] [--echt] [--json]');
+    uit('');
+    uit('  grondleg             de gecommitte kopieën vastleggen als versie nul');
+    uit('  proefopstelling      synthetische profielen aanmelden');
+    uit('  uitgeven <profiel>   de huidige versie van een profiel bevriezen (uitgifte)');
+    uit('  cyclus [--echt]      één volledige cyclus (met --echt: werkelijk ophalen bij PDOK)');
+    uit('  synthetisch          één cyclus met een synthetische bronversie');
+    uit('  onaangeroerd         één cyclus met alleen een nieuwe ophaaldatum');
+    uit('  herstel              alleen de herstelstap');
+    uit('  staat                wat er nu in de opslag staat');
+    uit('  journaal [SOORT]     het journaal');
+    uit('  gecommit-vergelijk   de gecommitte kopie tegen de actuele versie (leest alleen)');
+    process.exit(2);
+}
+
+function drukVerslag(r) {
+  uit(`CYCLUS ${r.cyclus} — ${r.oordeel}`);
+  uit(`  start   ${r.gestart}`);
+  uit(`  einde   ${r.geeindigd}  (${r.duur_ms} ms)`);
+  uit(`  werkmap ${r.werkmap}`);
+  uit(`  verzoeken naar buiten: ${r.verzoeken_naar_buiten}`);
+  uit('');
+  if (r.herstel.weesstages.length || r.herstel.taken.length || r.herstel.teruggevallen.length) {
+    uit(`HERSTEL VOORAF: ${r.herstel.weesstages.length} weesstage(s), ${r.herstel.taken.length} taak/taken, ${r.herstel.teruggevallen.length} terugval(len)`);
+    for (const x of r.herstel.weesstages) uit(`  weesstage ${x.bron}/${x.taak_id} → onderbroken/`);
+    uit('');
+  }
+  for (const u of r.uitkomsten) {
+    uit(`${u.bron} — ${u.aard}`);
+    uit(`  hash          ${u.hash} (${u.versies} versie(s) bewaard)`);
+    uit(`  gemeten       ${JSON.stringify(u.gemeten)}`);
+    if (u.detectie?.entiteitsdetectie?.gedaan) {
+      const d = u.detectie.entiteitsdetectie;
+      uit(`  entiteiten    ${d.totaal_voor} → ${d.totaal_nu}; nieuw ${u.detectie.nieuw.length}, gewijzigd ${u.detectie.veranderd.length}, verdwenen ${u.detectie.verdwenen.length}, alleen vluchtig veld ${d.alleen_vluchtig_veld}`);
+      for (const x of u.detectie.verdwenen.slice(0, 5)) uit(`                VERDWENEN ${x.id} (${x.waarde?.naam || '?'})`);
+      for (const x of u.detectie.veranderd.slice(0, 5)) uit(`                GEWIJZIGD ${x.id}: ${x.velden.map((f) => `${f.veld} ${JSON.stringify(f.van)}→${JSON.stringify(f.naar)}`).join(', ')}`);
+      for (const x of u.detectie.nieuw.slice(0, 5)) uit(`                NIEUW     ${x.id} (${x.waarde?.naam || '?'})`);
+      /* EEN WIJZIGING ZONDER ENTITEITSWIJZIGING MOET WORDEN UITGELEGD. Zonder
+         deze regel staat er "INHOUDELIJK, nieuw 0, gewijzigd 0, verdwenen 0"
+         en dan lijkt de detectie zichzelf tegen te spreken. */
+      if (d.envelop_velden.length) uit(`                ENVELOP   buiten de entiteiten gewijzigd: ${d.envelop_velden.join(', ')}`);
+    } else {
+      uit(`  entiteiten    ${u.detectie?.entiteitsdetectie?.waarom || 'NIET GEMETEN'}`);
+    }
+    uit(`  afhankelijk   datasets ${u.afhankelijken.datasets.join(', ') || '-'} · modules ${u.afhankelijken.modules.join(', ') || '-'}`);
+    if (u.afhankelijken.stappen?.length) uit(`  herbouwketen  ${u.afhankelijken.stappen.join(' ; ')}`);
+    uit(`  profielen     ${u.profielen.herberekend} herberekend van ${u.profielen.voorraad} in voorraad `
+      + `(geraakt ${u.profielen.geraakt}, te herberekenen ${u.profielen.te_herberekenen}, `
+      + `niet aangeraakt ${u.profielen.overgeslagen}${u.profielen.nooit_berekend ? `, nog nooit berekend ${u.profielen.nooit_berekend}` : ''})`);
+    for (const p of u.profielen.regels || []) {
+      uit(`                ${p.profiel}: ${p.vorige_dataversie || '(nieuw)'} → ${p.dataversie}`
+        + (p.uitgegeven_dataversie ? `  [uitgifte ${p.uitgegeven_dataversie} blijft staan]` : ''));
+    }
+    for (const f of u.profielen.fouten) uit(`                FOUT ${f.profiel || f.bron}: ${f.waarom}`);
+    if (u.oneens) uit('  LET OP: de versieopslag en de integratiestaat waren niet eens over "gewijzigd"; er is te veel herberekend, niet te weinig');
+    uit('');
+  }
+  for (const s of r.overgeslagen) uit(`OVERGESLAGEN ${s.bron}: ${s.waarom}`);
+  for (const s of r.afgewezen) uit(`AFGEWEZEN ${s.bron}: ${s.reden} (retry na ${s.retry_na}s)`);
+  for (const m of r.mislukkingen) uit(`MISLUKT ${m.bron} (${m.soort}): ${m.waarom}`);
+  uit('');
+  uit(`WACHTRIJ  aangeboden ${r.wachtrij.aangeboden} · geslaagd ${r.wachtrij.geslaagd} · mislukt ${r.wachtrij.mislukt} `
+    + `· herkansingen ${r.wachtrij.herkansingen} · afgewezen ${r.wachtrij.afgewezen} · uitzonderingen ${r.wachtrij.uitzonderingen}`);
+  uit(`TEMPO     ${JSON.stringify(r.tempo)}`);
+  uit(`LADDER    wachtend ${r.ladder.wachtend.length} · opgegeven ${r.ladder.opgegeven.length}`);
+  for (const x of r.ladder.wachtend) uit(`  ${x.bron}: poging ${x.poging}, over ${x.volgende_over_ms} ms — ${x.waarom}`);
+  for (const x of r.ladder.opgegeven) uit(`  OPGEGEVEN ${x.bron}: ${x.opgegeven_waarom}`);
+}

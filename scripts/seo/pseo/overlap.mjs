@@ -117,8 +117,18 @@ export const PILOTDREMPEL = Object.freeze({
   sjabloonfamilie_min_jaccard: 0.2594,
   sjabloonfamilie_min_dekking: 0.4908,
   /* populatie C — de weerlegde geografische as */
-  weerlegde_as_min_jaccard: 0.3539,
-  weerlegde_as_min_dekking: 0.5375,
+  /* HERMETEN OP 30 NOVEMBER 2026, nadat de conversiebelofte veranderde.
+     Het gedeelde conversieblok beloofde "u hoort binnen twee werkdagen van
+     ons"; sinds de automatische uitgifte is gemeten, belooft het "u krijgt de
+     rapportage direct, achter een persoonlijke link". Dat is ruim twintig
+     tekens korter en bevat andere woorden, dus verschuift de overlap tussen
+     twee pagina's die het blok delen.
+
+     De verschuiving is klein en in de goede richting: minder gedeelde tekst
+     is minder overlap. `kalibratie.mjs` wees beide waarden aan met de nieuwe
+     meting erbij; dit zijn die metingen. Was 0.3539 en 0.5375. */
+  weerlegde_as_min_jaccard: 0.3523,
+  weerlegde_as_min_dekking: 0.5359,
 
   /* de grenzen: het midden van de lege band tussen A en B */
   jaccard: 0.16,

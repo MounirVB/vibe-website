@@ -54,10 +54,25 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
     telefoon: V(contact?.telefoon, G),
     organisatie: V(contact?.organisatie, G),
 
-    /* 5–8 · wat is aangevraagd */
-    rapportagetype: V(aanvraag?.vastgoedtype, G),
+    /* 5–11 · wat is aangevraagd, en waar het vandaan komt
+
+       HET VELD `rapportagetype` DROEG HET VASTGOEDTYPE. Gemeten op een lead
+       uit een paginareis vanaf /netcongestie: er stond "bedrijfspand" in,
+       terwijl de bezoeker via een netcongestiepagina binnenkwam en het
+       rapportagetype `netcongestieanalyse` was. Een verkoper die op dat veld
+       filtert, ziet dus het pandtype en denkt dat het de vraag is.
+
+       Het veld heet nu waar het over gaat, en het ECHTE rapportagetype staat
+       er apart naast — samen met de herkomst, de zoekintentie en de campagne.
+       Zonder die drie is er geen attributie: §29 van de opdracht vraagt
+       expliciet dat de campagneattributie tot in de CRM-leadmapping komt, en
+       zij kwam tot de API en niet verder. */
+    vastgoedtype: V(aanvraag?.vastgoedtype, G),
+    rapportagetype: V(aanvraag?.intentie, G),
     aanvragersrol: V(aanvraag?.rol, G),
     doelstelling: V(aanvraag?.doelstelling, G),
+    herkomst_url: V(aanvraag?.herkomst_url, G),
+    campagne: V(aanvraag?.campagne, G),
     rapportnummer: V(rapport?.dataversie, F, 'Vibe Report Engine'),
 
     /* 9–12 · waar gaat het over */
@@ -94,6 +109,27 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
     signalen.push('collectieve_beslisser');
   }
   if (rapport?.status === 'ONVOLDOENDE_DATA') signalen.push('onvoldoende_data');
+
+  /* GEBIEDSSIGNALEN. Alle acht signalen hierboven kijken naar een PAND: het
+     dak, de opbrengst, het gebruiksdoel, de adresmatch. Gemeten op een lead
+     uit een gebiedsrapportage voor Assen: NUL signalen, terwijl dezelfde reis
+     vanaf een pandpagina er drie opleverde. Een verkoper die op signalen
+     filtert, ziet een gebiedsaanvraag dus helemaal niet — en dat is precies
+     de aanvraag van een parkmanager of een gemeente.
+
+     Deze vier kijken naar modules die bij een GEBIED wel vuren. Het blijven
+     vaststellingen en geen gewichten; het wegen is een directiebesluit. */
+  if (m('gebied') === 'GEREED') signalen.push('gebiedsprofiel_beschikbaar');
+  if (m('initiatieven') === 'GEREED') signalen.push('lokale_initiatieven_gevonden');
+  if (m('infrastructuur') === 'GEREED') signalen.push('transportvormen_bekend');
+
+  /* DE TWEE DIE VOOR BEIDE WERKEN, en commercieel het meest zeggen: komt er
+     uit de kansenmatrix een CONCRETE of een COLLECTIEVE kans. De matrix
+     reist mee in de module; de klassen staan in `telling.perKlasse`. */
+  const kansen = mod('kansen');
+  const perKlasse = kansen?.telling?.perKlasse || {};
+  if (perKlasse.CONCREET > 0) signalen.push('concrete_kans_vastgesteld');
+  if (perKlasse.COLLECTIEF > 0) signalen.push('collectieve_kans_vastgesteld');
 
   return {
     rapport_id,

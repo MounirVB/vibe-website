@@ -17,6 +17,12 @@ import {
   entiteitregister, netbeheerders, transportvormen, verplichtingen,
   STATUS_DRAAGT_AANBOD, TRANSPORTVORM_REGISTERRIJ, VERPLICHTING_REGISTERRIJ, GELDBEDRAG,
 } from '../entiteiten.mjs';
+
+/* De vlag die bepaalt wat een conversietekst mag beloven. Rechtstreeks uit
+   het register gelezen: zo volgt deze toets de vlag en niet andersom. */
+const CONVERSIE_AUTOMATISCH = JSON.parse(
+  readFileSync(join(WORTEL, 'data', 'seo', 'vlaggen.json'), 'utf8'),
+)._automatische_uitgifte?.mag === true;
 import {
   alleKandidaten, kandidaatVoor, routeVoor, FAMILIE_RAPPORTAGETYPE, bewijssterkte,
 } from '../kandidaten.mjs';
@@ -321,10 +327,25 @@ test('geen enkele pagina noemt een rapportagetype waarvan de vlag uit staat', ()
   }
 });
 
-test('elke pagina belooft handmatige opvolging en nooit een document op het moment zelf', () => {
+test('de belofte op elke pilotpagina volgt de gemeten uitgifte', () => {
+  /* OMGEKEERD OP 30 NOVEMBER 2026. Deze toets eiste dat elke pilotpagina
+     handmatige opvolging beloofde — terecht zolang er geen gemeten uitgifte
+     was. Die is er nu, en dan is "binnen twee werkdagen" onjuist.
+
+     De toets leest de vlag en eist dat de tekst daarbij past, welke kant de
+     vlag ook op staat. Zo blijft hij betekenis houden als iemand de uitgifte
+     weer uitzet. */
+  const mag = CONVERSIE_AUTOMATISCH;
   for (const b of DOORGEKOMEN) {
-    assert.equal(b.besluit.conversie.automatisch, false);
-    assert.match(b.besluit.conversie.tekst, /binnen twee werkdagen/);
+    assert.equal(b.besluit.conversie.automatisch, mag,
+      `${b.kandidaat.url}: automatisch wijkt af van de vlag`);
+    if (mag) {
+      assert.match(b.besluit.conversie.tekst, /direct/);
+      assert.ok(!/binnen twee werkdagen/.test(b.besluit.conversie.tekst),
+        `${b.kandidaat.url}: belooft nog handmatige opvolging`);
+    } else {
+      assert.match(b.besluit.conversie.tekst, /binnen twee werkdagen/);
+    }
   }
 });
 

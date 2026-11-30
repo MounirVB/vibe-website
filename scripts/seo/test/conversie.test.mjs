@@ -299,12 +299,31 @@ test('NEGATIEF: geen enkele tekst belooft een getal of een automatisme dat er ni
   }
 });
 
-test('NEGATIEF: zolang automatische uitgifte niet is gemeten, belooft elke tekst menselijke opvolging', () => {
-  assert.equal(VL._automatische_uitgifte.mag, false,
-    'automatische uitgifte staat aan — herzie dan ook de teksten en deze toets');
+test('de belofte in elke tekst volgt de gemeten uitgifte', () => {
+  /* DEZE TOETS IS OMGEKEERD OP 30 NOVEMBER 2026. Hij eiste eerst dat
+     `_automatische_uitgifte.mag` FALSE was en dat elke tekst menselijke
+     opvolging beloofde — als struikeldraad, met in de melding dat de teksten
+     herzien moesten worden zodra de vlag omging.
+
+     De vlag is omgegaan op de meting die hij zelf als voorwaarde stelde: een
+     geslaagde uitgifte via /api/public/site/rapport op de host die de site
+     bedient. Een belofte die niet klopt, klopt ook niet als zij te BESCHEIDEN
+     is: wie het document direct krijgt, hoort niet te lezen dat hij twee
+     werkdagen moet wachten.
+
+     De toets bewaakt nu dat de twee bij elkaar blijven, welke kant de vlag
+     ook op staat. */
+  const mag = VL._automatische_uitgifte.mag === true;
   for (const c of ALLE) {
-    assert.equal(c.automatisch, false, `${c.url}: automatisch is true`);
-    assert.ok(/binnen twee werkdagen/.test(c.tekst), `${c.url}: de tekst noemt de termijn niet`);
+    assert.equal(c.automatisch, mag, `${c.url}: automatisch wijkt af van de vlag`);
+    if (mag) {
+      assert.ok(/direct/.test(c.tekst),
+        `${c.url}: de uitgifte is gemeten maar de tekst belooft geen document`);
+      assert.ok(!/binnen twee werkdagen/.test(c.tekst),
+        `${c.url}: de tekst belooft nog menselijke opvolging`);
+    } else {
+      assert.ok(/binnen twee werkdagen/.test(c.tekst), `${c.url}: de tekst noemt de termijn niet`);
+    }
   }
 });
 
@@ -371,7 +390,13 @@ test('de aanvraagreis leest de namen die deze engine uitgeeft', () => {
      scripts/rapport/test/conversienaad.test.mjs, van beide kanten. */
   assert.ok(/\['van', 'rapportagetype', 'type', 'rol', 'gebied'\]/.test(AANVRAAGJS),
     'de aanvraagreis leest een andere set parameters dan deze engine uitgeeft');
-  assert.ok(/staat\.herkomst_url = v/.test(AANVRAAGJS), 'van= landt niet in herkomst_url');
+  /* `van` draagt een ROUTENAAM zonder schuine streep; de API eist voor
+     herkomst_url een pad en weigert de rest stil. De reis zet er daarom een
+     slash voor. Gemeten toen dat ontbrak: de lead van een paginareis vanaf
+     /netcongestie droeg geen enkele herkomst. */
+  assert.ok(/staat\.herkomst_url = pad/.test(AANVRAAGJS), 'van= landt niet in herkomst_url');
+  assert.ok(/pad\.charAt\(0\) === '\/'/.test(AANVRAAGJS),
+    'de reis normaliseert de herkomst niet naar een pad; de API weigert hem dan stil');
   assert.ok(/v\.slice\(0, 60\)/.test(AANVRAAGJS),
     'de aanvraagreis kapt de waarde niet meer op 60 af — pas MAXLENGTE aan');
 });
@@ -434,24 +459,41 @@ test('elke ctaUrl wijst naar een pagina die werkelijk in de repository bestaat',
       }
     }
   }
-  assert.deepEqual([...gezien], ['/energieadvies'],
+  /* ÉÉN bestemming, en wel die waarvan de hele keten is gemeten. Dat er maar
+     één is, is de kern: twee bestemmingen betekent dat de helft van de
+     bezoekers op een ander formulier landt dan het formulier dat getoetst is. */
+  assert.deepEqual([...gezien], ['/aanvraag'],
     'er is een tweede bestemming bijgekomen; toets dan ook of daar een werkend formulier staat');
 });
 
-test('de bestemming blijft het formulier waarvan de leadketen getoetst is', () => {
-  assert.equal(BESTEMMING.route, 'energieadvies');
-  assert.equal(BESTEMMING.anker, '#aanvraag');
-  const ea = readFileSync(join(WORTEL, 'energieadvies.html'), 'utf8');
-  assert.ok(ea.includes('id="aanvraag"') || ea.includes("id='aanvraag'"),
-    'energieadvies.html heeft geen anker #aanvraag; dan landt de bezoeker bovenaan de pagina');
-  assert.ok(/params\.get\('van'\)/.test(ea), 'energieadvies.html leest van= niet');
-  assert.ok(/params\.get\('p'\)/.test(ea), 'energieadvies.html leest p= niet');
-  assert.ok(ea.includes('page_url'), 'energieadvies.html stuurt page_url niet mee; dan bereikt de attributie het CRM niet');
+test('de bestemming is de reis die werkelijk een rapportage oplevert', () => {
+  /* OOK OMGEKEERD. Deze toets pinde /energieadvies#aanvraag vast als "de
+     enige pagina met een formulier waarvan de leadketen getoetst is".
+
+     GEMETEN waaróm dat niet meer houdbaar was: /energieadvies draagt een
+     BROCHUREFORMULIER zonder adresmatching en zonder rapportage. De 393
+     aangesloten pagina's wezen daarheen, en de eerste browserreis vanaf een
+     bestaande pagina strandde dus precies op de stap die §62 vraagt.
+
+     De bestemming is nu /aanvraag/ — de reis die in deze sessie is gemeten:
+     adres, kandidaatkeuze, kwalificatie, rapportage, ondertekende PDF, lead. */
+  assert.equal(BESTEMMING.route, 'aanvraag/');
+  assert.equal(BESTEMMING.anker, '');
+  const reis = readFileSync(join(WORTEL, 'aanvraag', 'index.html'), 'utf8');
+  assert.ok(/id="adres"/.test(reis), 'de aanvraagreis heeft geen adresveld');
+  assert.ok(/data-stap="kandidaten"/.test(reis), 'de aanvraagreis kent geen kandidaatstap');
+  assert.ok(/data-stap="klaar"/.test(reis), 'de aanvraagreis kent geen uitgiftestap');
+  const js = readFileSync(join(WORTEL, 'aanvraag', 'aanvraag.js'), 'utf8');
+  assert.ok(/'rapportagetype'/.test(js), 'de reis leest het rapportagetype niet uit de querystring');
+  assert.ok(/staat\.herkomst_url/.test(js), 'de reis bewaart de herkomst niet');
 });
 
 test('elke ctaUrl draagt het anker, en de parameters staan erin', () => {
   for (const c of ALLE) {
-    assert.ok(c.ctaUrl.endsWith('#aanvraag'), `${c.url}: ${c.ctaUrl} mist het anker`);
+    /* Het anker is leeg sinds de bestemming /aanvraag/ is: die pagina IS de
+       reis en heeft geen sectie om naartoe te springen. Wat wel moet blijven
+       gelden, is dat de URL op de bestemming begint. */
+    assert.ok(c.ctaUrl.startsWith('/aanvraag'), `${c.url}: ${c.ctaUrl} wijst niet naar de aanvraagreis`);
     const q = new URL(`https://www.vibeenergy.nl${c.ctaUrl}`).searchParams;
     for (const [k, v] of Object.entries(c.parameters)) {
       assert.equal(q.get(k), String(v), `${c.url}: parameter ${k} staat niet in de url`);

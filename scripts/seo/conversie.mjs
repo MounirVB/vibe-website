@@ -116,11 +116,32 @@ export function toegestaneParameters() {
   ]);
 }
 
-/* De bestemming. Geen besluit van deze module: hij staat in vlaggen.json onder
-   `_automatische_uitgifte`, met de meting die hem kan verzetten. Zolang
-   automatische uitgifte niet is aangetoond, is /energieadvies#aanvraag de enige
-   bestemming waarvan de leadketen getoetst is. */
-export const BESTEMMING = { route: 'energieadvies', anker: '#aanvraag' };
+/* DE BESTEMMING IS VERZET, EN DE METING STAAT IN vlaggen.json.
+
+   Tot 30 november 2026 was dit `/energieadvies#aanvraag`, met als grond dat
+   automatische uitgifte niet was aangetoond. Het veld `wat_het_omzet` noemde
+   zijn eigen voorwaarde: "een gemeten, geslaagde uitgifte via
+   /api/public/site/rapport op de host die de site gebruikt". Die meting is
+   gedaan — POST, status GEREED met elf modules, een ondertekende link met
+   178.939 bytes PDF, en 404 zonder handtekening.
+
+   DAT DIT ERTOE DOET, bleek bij de eerste browserreis vanaf een bestaande
+   pagina: `/energieadvies` draagt een eigen brochureformulier zonder
+   adresmatching en zonder rapportage. De 393 zojuist aangesloten pagina's
+   wezen daar naartoe, en daarmee brak de keten uit §62 bij de eerste stap —
+   terwijl elke knop wél netjes zijn context meedroeg. */
+export const BESTEMMING = { route: 'aanvraag/', anker: '' };
+
+/* Of de bezoeker het document op het moment zelf krijgt. Leest de vlag en
+   staat niet los vast: wie de vlag terugzet, zet ook de teksten terug.
+
+   EEN FUNCTIE EN GEEN CONSTANTE. Een const op moduleniveau wordt bij het
+   laden uitgevoerd, en `vlaggen()` leest dan een variabele die een paar
+   regels verderop pas wordt gedeclareerd — ReferenceError, de hele module
+   laadt niet. Lui lezen is hier geen optimalisatie maar een voorwaarde. */
+function automatisch() {
+  return vlaggen()?._automatische_uitgifte?.mag === true;
+}
 
 /* ------------------------------------------------------------------- inlezen */
 
@@ -340,7 +361,16 @@ export function conversieVoor(urlOfPagina, opties = {}) {
     campagne: opties.campagne || null,
   });
 
-  const staart = ` Een aanvraag kost een minuut; u hoort ${TERMIJN_HANDMATIG} van ons.`;
+  /* DE BELOFTE VOLGT DE GEMETEN WERKELIJKHEID.
+     Zolang `_automatische_uitgifte.mag` false was, beloofde elke tekst
+     menselijke opvolging binnen een termijn — want dat was wat er gebeurde.
+     Sinds de uitgifte is gemeten (zie de vlag), krijgt de bezoeker het
+     document op het moment zelf, en dan is "u hoort binnen twee werkdagen
+     van ons" onjuist én te bescheiden. Een belofte die niet klopt, klopt ook
+     niet als zij te laag is. */
+  const staart = automatisch()
+    ? ' Een aanvraag kost een minuut; u krijgt de rapportage direct, achter een persoonlijke link.'
+    : ` Een aanvraag kost een minuut; u hoort ${TERMIJN_HANDMATIG} van ons.`;
   const ctaTekst = aan ? vlag.cta_label : prop.label;
   const tekst = (aan ? vlag.belofte : prop.belofte) + staart;
 
@@ -361,7 +391,7 @@ export function conversieVoor(urlOfPagina, opties = {}) {
     /* Een handmatig opgevolgde aanvraag mag nooit als automatisch rapport
        worden gepresenteerd. Deze vlag staat in het antwoord zodat niemand hem
        hoeft op te zoeken. */
-    automatisch: false,
+    automatisch: automatisch(),
     secundair: p.cta_secundair
       ? { href: p.cta_secundair.href, label: p.cta_secundair.label }
       : null,
@@ -479,9 +509,14 @@ export const VERBODEN_BELOFTEN = [
   { woord: 'rendement', waarom: 'zie terugverdientijd' },
   { woord: 'businesscase', waarom: 'zie terugverdientijd' },
   { woord: 'congestiestatus', waarom: 'capaciteitskaart staat op WACHT_OP_LICENTIE; de netbeheerdermodule zet er een voorbehoud in plaats van een status' },
-  { woord: 'automatisch', waarom: '_automatische_uitgifte.mag is false: er is geen gemeten uitgifte zonder mens' },
-  { woord: 'binnen enkele seconden', waarom: 'zie automatisch' },
-  { woord: 'meteen in uw mailbox', waarom: 'zie automatisch' },
+  /* DEZE DRIE WAREN VERBODEN OMDAT DE UITGIFTE NIET WAS GEMETEN, en zijn dat
+     niet meer sinds zij wél is gemeten. Zij staan hier met hun voorwaarde,
+     zodat het terugzetten van de vlag ze vanzelf weer verbiedt. */
+  ...(automatisch() ? [] : [
+    { woord: 'automatisch', waarom: '_automatische_uitgifte.mag is false: er is geen gemeten uitgifte zonder mens' },
+    { woord: 'binnen enkele seconden', waarom: 'zie automatisch' },
+    { woord: 'meteen in uw mailbox', waarom: 'zie automatisch' },
+  ]),
   { woord: 'kwartierdata', waarom: 'die vraag hoort bij de commerciele verdieping en niet bij de eerste conversiedrempel' },
   { woord: 'aansluitwaarde', waarom: 'zie kwartierdata' },
   { woord: 'jaarverbruik', waarom: 'zie kwartierdata' },
