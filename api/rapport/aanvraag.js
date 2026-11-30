@@ -26,9 +26,33 @@ import { createHash, randomUUID } from 'node:crypto';
 import { VASTGOEDTYPEN, ROLLEN, VERBODEN_AANVRAAGVELDEN } from '../../scripts/rapport/contracten.mjs';
 
 export const MAX_BODY = 8 * 1024;
-export const VENSTER_MS = 10 * 60 * 1000;
-export const MAX_PER_IP = 8;
-export const MAX_PER_EMAIL = 4;
+
+/* DE TEMPOGRENZEN, instelbaar via de omgeving.
+   Zij stonden hard in deze regel. Dat is om twee redenen onhandig.
+
+   PRODUCTIE: acht aanvragen per IP per tien minuten klinkt ruim tot een
+   kantoor achter één NAT-adres de negende doet. Welke grens juist is, hangt
+   af van het verkeer dat er werkelijk komt, en dat weten wij pas als het er
+   is. Een grens die alleen met een softwarewijziging te verzetten is, wordt
+   in de praktijk niet verzet maar uitgezet.
+
+   METEN: een belastingproef tegen de wachtrij liep op de achtste aanvraag
+   vast op de begrenzer. Dan meet je de begrenzer, en die werkte al.
+
+   DE STANDAARDWAARDEN BLIJVEN WAT ZE WAREN. Niets wordt ruimer zonder dat
+   iemand het opschrijft. */
+const uitOmgeving = (naam, standaard) => {
+  const ruw = process.env[naam];
+  if (ruw === undefined || ruw === '') return standaard;
+  const n = Number(ruw);
+  /* Een onleesbare waarde valt terug op de standaard en zet de grens NIET
+     uit. `MAX_PER_IP=veel` mag nooit 'geen grens' betekenen. */
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : standaard;
+};
+
+export const VENSTER_MS = uitOmgeving('RAPPORT_TEMPO_VENSTER_MS', 10 * 60 * 1000);
+export const MAX_PER_IP = uitOmgeving('RAPPORT_MAX_PER_IP', 8);
+export const MAX_PER_EMAIL = uitOmgeving('RAPPORT_MAX_PER_EMAIL', 4);
 
 /** Genormaliseerd vastgoedtype, of null bij onbekend. */
 export function leesType(ruw) {

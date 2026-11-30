@@ -368,3 +368,31 @@ describe('de wachtrij', () => {
     assert.equal(typeof t.mislukt, 'number');
   });
 });
+
+/* ==========================================================================
+   DE TEMPOGRENZEN UIT DE OMGEVING
+   ========================================================================== */
+describe('de tempogrenzen', () => {
+  test('een onleesbare waarde zet de grens NIET uit', async () => {
+    /* `MAX_PER_IP=veel` of `MAX_PER_IP=0` mag nooit 'geen grens' betekenen.
+       Een configuratiefout die de begrenzer uitschakelt, is erger dan een
+       configuratiefout die hem te streng zet. */
+    const { spawnSync } = await import('node:child_process');
+    for (const waarde of ['veel', '', '0', '-5', 'NaN', 'Infinity']) {
+      const uit = spawnSync(process.execPath, ['-e',
+        "import('./api/rapport/aanvraag.js').then(m=>console.log(m.MAX_PER_IP))"],
+      { env: { ...process.env, RAPPORT_MAX_PER_IP: waarde }, encoding: 'utf8', cwd: process.cwd() });
+      const n = Number(String(uit.stdout).trim());
+      assert.ok(Number.isFinite(n) && n > 0 && n <= 8,
+        `MAX_PER_IP=${JSON.stringify(waarde)} leverde ${uit.stdout.trim()}`);
+    }
+  });
+
+  test('een geldige waarde wordt overgenomen', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const uit = spawnSync(process.execPath, ['-e',
+      "import('./api/rapport/aanvraag.js').then(m=>console.log(m.MAX_PER_IP))"],
+    { env: { ...process.env, RAPPORT_MAX_PER_IP: '250' }, encoding: 'utf8', cwd: process.cwd() });
+    assert.equal(String(uit.stdout).trim(), '250');
+  });
+});
