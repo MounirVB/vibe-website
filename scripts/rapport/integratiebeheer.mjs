@@ -437,6 +437,13 @@ export const BRONREGISTER = {
     val: 'repository.officiele-bekendmakingen.nl resolveert niet. Of w.gebiedsmarkering werkelijk een geometrie bevat is NIET GEMETEN.',
   },
 
+  /* DE SPRILA-BEDRAGEN KOMEN HIERVANDAAN. Zij staan in
+     `data/prijzen/prijsstaffels.json`, met de meting in
+     docs/implementatie-fase1/sprila-herverificatie.md. Geen adapter en geen
+     scraper: een subsidieregeling verandert bij besluit en niet bij de
+     minuut, en een scraper op een voorlichtingspagina zou elke
+     tekstwijziging als gegevenswijziging lezen. Opnieuw meten is mensenwerk
+     en gebeurt uiterlijk bij de gemeten sluitingsdatum. */
   rvo_subsidies: {
     naam: 'RVO — subsidiepagina’s',
     register: 'B', register_b: ['B9'], klasse: 'A',
@@ -447,7 +454,7 @@ export const BRONREGISTER = {
     kosten: '€ 0',
     secretnaam: null,
     actualisatie: { dagen: null, grond: GROND.GEEN_KLOK },
-    modules: {},
+    modules: { subsidies: GEVOLG.MODULE_LEEG },
     gevolg: GEVOLG.GEEN,
     cascade: [],
     bij_activering: 'een subsidiemodule; de inhoud vraagt menselijke verificatie, want statussen veranderen per week',

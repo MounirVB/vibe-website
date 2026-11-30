@@ -62,6 +62,36 @@ export const RECHTEN = {
     intern: true, klantrapport: false, publiek: false,
     licentie: 'GEEN licentieverklaring gevonden. Uitsluitend als resolver gebruiken; de getoonde gegevens komen uit de BAG.',
   },
+  /* RVO — DE SUBSIDIEBEDRAGEN VAN SPRILA.
+     GEEN LICENTIEVERKLARING GEMETEN. Wij hebben de RVO-pagina opgehaald en de
+     bedragen overgenomen, maar de gebruiksvoorwaarden van rvo.nl zijn niet
+     gelezen en worden hier dus niet beweerd.
+
+     Waarom deze post toch op `klantrapport: true` staat: wat wij overnemen
+     zijn BEDRAGEN uit een gepubliceerde subsidieregeling, geen tekst van de
+     pagina. Een bedrag uit een regeling is een feit, en op feiten rust geen
+     auteursrecht; de Auteurswet sluit wetten en besluiten bovendien expliciet
+     uit. Dat is onze redenering en niet een verklaring van RVO — daarom staat
+     zij hier voluit, zodat iemand haar kan tegenspreken.
+
+     `publiek: false`: deze tabel mag in een klantrapportage, maar niet op een
+     openbare pagina. Daar wordt zij een eigen informatieproduct, en dan is de
+     vraag naar de voorwaarden van rvo.nl wél aan de orde.
+
+     De CREDIT is verplicht. Wie deze bedragen leest moet zien dat ze van RVO
+     komen en niet van Vibe Energy, al was het maar omdat zij veranderen
+     zodra de regeling verandert.
+
+     DE SLEUTEL IS `rvo_subsidies` EN NIET `rvo_sprila`. Register B kent deze
+     bron al onder B9 ('RVO — subsidiepagina's: SPRILA, EIA, SDE++, ISDE') en
+     integratiebeheer.mjs draagt hem onder die naam. Een tweede post voor
+     dezelfde bron levert twee plekken op waar een recht kan staan, en dan is
+     er geen enkele plek meer waar het staat. */
+  rvo_subsidies: {
+    intern: true, klantrapport: true, publiek: false,
+    licentie: 'Geen licentieverklaring gemeten. Overgenomen zijn de BEDRAGEN uit een gepubliceerde subsidieregeling, niet de paginatekst.',
+    credit: 'Subsidiebedragen: RVO — SPRILA',
+  },
   pdok_bag_wfs: {
     intern: true, klantrapport: true, publiek: true,
     licentie: 'CC0 1.0 (ows:AccessConstraints), ows:Fees = none',

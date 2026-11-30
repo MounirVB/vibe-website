@@ -23,6 +23,7 @@ import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
 import { oplossingenModule } from './oplossingen.mjs';
 import { portefeuilleModule } from './module-portefeuille.mjs';
 import { samenvattingModule } from './module-samenvatting.mjs';
+import { subsidiesModule } from './module-subsidies.mjs';
 
 export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
 
@@ -865,6 +866,7 @@ export const MODULES = [
      pand, en het pandblad geen betekenis bij een lijst van vierhonderd. */
   { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, alleenBijEntiteit: ['portefeuille'] },
   { sleutel: 'oplossingen', fn: oplossingenModule, minimumset: false },
+  { sleutel: 'subsidies', fn: subsidiesModule, minimumset: false },
   { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true },
   { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false },
   { sleutel: 'vervolgstappen', fn: vervolgstappen, minimumset: false },

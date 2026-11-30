@@ -742,14 +742,28 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     let deel = [];
     let deelH = KOPHOOGTE;
     let eerste = true;
+    /* Een WERKLIJST en geen vaste lus: een blok dat niet meer past kan
+       onderweg alsnog in tweeën gaan, en de rest komt dan terug op de lijst. */
     for (let i = 0; i < stukken.length; i += 1) {
       const bh = stukken[i].hoogte;
       if (gebruikt + deelH + bh > BUDGET_MM) {
-        /* Past dit blok niet meer? Dan sluiten wij het blad. Ook wanneer
-           `deel` nog leeg is: de vorige module kan het blad al gevuld hebben.
-           Dat was de fout — de splitser begon altijd op het huidige blad, hoe
-           vol dat ook was, en legde het eerste dakblok van 71 mm bovenop een
-           gebouwkenmerkenmodule van 226 mm. */
+        /* HET GAT DAT OVERBLIJFT. Een stappenlijst van 205 mm paste niet meer
+           op een blad waar nog 198 mm vrij was, en ging dus in zijn geheel
+           naar het volgende blad. Resultaat: een blad met één kader van 35 mm
+           erop en de rest wit. Dat is dezelfde fout als bij hele modules, één
+           niveau lager, en hij hoort hetzelfde te worden opgelost: is het gat
+           groot genoeg en is het blok een lijst, dan breekt het blok hier. */
+        const ruimteNu = BUDGET_MM - gebruikt - deelH;
+        if (ruimteNu >= GAT_DREMPEL_MM && splitsbaar(stukken[i].blok)) {
+          const delen = splitsBlok(stukken[i].blok, bh, ruimteNu);
+          /* Alleen doorgaan als het breken werkelijk iets oplevert; levert
+             `splitsBlok` één deel terug, dan paste er geen enkel item in. */
+          if (delen.length > 1) {
+            stukken.splice(i, 1, ...delen);
+            i -= 1;
+            continue;
+          }
+        }
         if (deel.length) {
           huidig.push({ module: m, blokken: deel, vervolg: !eerste });
           eerste = false;
@@ -784,6 +798,18 @@ export function meetHtml(rapport) {
 <style>${stijl(fontRegels())}
 /* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
 .blad{min-height:0;padding:0 16mm;margin:0;break-after:auto;page-break-after:auto}
+/* DE MEETWIKKEL MOET DE MARGES VAN ZIJN BLOK INSLUITEN.
+   getBoundingClientRect telt geen marge mee, en een wikkel zonder padding,
+   rand of eigen opmaakcontext laat de ondermarge van zijn kind eruit lopen
+   (margin collapsing). Gemeten gevolg: de subsidiemodule draagt veertien
+   voorbehoudblokken onder elkaar, elk met 4 mm ondermarge. De browser mat ze
+   op 13,19 mm, de bladvuller rekende met 13,19 mm, en de pagina werd tientallen
+   millimeters hoger dan begroot -- een blad liep over en kreeg geen voetregel.
+
+   display:flow-root maakt van elke wikkel een eigen opmaakcontext. De marge
+   blijft binnen en wordt dus meegemeten. Dit staat ALLEEN in het
+   meetdocument; aan het echte document verandert niets. */
+[data-sectie]{display:flow-root}
 </style></head><body><div class="blad">
 ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
     (m.blokken || []).map((b, i) => `<div data-sectie="${esc(m.sleutel)}#${i}">${

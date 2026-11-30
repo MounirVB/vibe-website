@@ -44,6 +44,7 @@ export const BRONSLEUTEL = [
   [/\bcbs\b/i, 'cbs'],
   [/netbeheerder/i, 'netbeheerder_register'],
   [/projectregister/i, 'projecten_eigen'],
+  [/\brvo\b|sprila/i, 'rvo_subsidies'],
   [/ep-online/i, 'ep_online'],
   [/capaciteitskaart/i, 'capaciteitskaart'],
   [/ibis/i, 'ibis'],
