@@ -77,31 +77,135 @@ waardoor licentiepoort L1 elk document met een initiatief zou hebben geweigerd.
 
 ## 3. Wat er is gebouwd
 
-Zie `docs/autonoom/ronde2-componenten.md` voor de volledige, uit de code
-afgeleide lijst. In het kort, per laag:
+De volledige, uit de code afgeleide lijst staat in
+`docs/autonoom/ronde2-componenten.md` (`node scripts/inventaris.mjs --md`).
+Gemeten: **211 bestanden, 88.297 regels**, verdeeld over zestien lagen.
 
-*(wordt ingevuld uit `node scripts/inventaris.mjs --md`)*
+Nieuw in deze ronde, per werkstroom:
 
----
+| Werkstroom | Wat het is | Toetsen |
+|---|---|---:|
+| Opportunity Intelligence | acht gescheiden assen, een signaalbibliotheek, declaratieve productregels voor twaalf oplossingen en een beslisboom naar zes klantgerichte klassen | — |
+| Kwalificatie | tot vier contextafhankelijke vragen, overslaan als gelijkwaardige uitgang, drie rapportageniveaus | 24 |
+| Zoekintentie | tien intenties die de volgorde en de aanhef bepalen, en ronduit nee zeggen als de oplossing hier niet speelt | 17 |
+| Gebied | BAG-aggregatie met dekkingspercentage per getal; zonpotentieel uitsluitend als bovengrens | 33 |
+| Geografische entiteiten | vijf stelsels, entiteitsmodel met ouderketen, resolutie met MEERDUIDIG als eigen uitkomst, historie | 114 |
+| Infrastructuur, wetgeving, initiatieven | drie modules op drie nieuwe registers | 258 |
+| Conversie | centrale component, tien rapportagetypen AAN en vier UIT met reden | 41 |
+| Programmatic SEO | entity-to-page met publicatiepoorten en een lokale pilot | 107 |
+| Authority | officiële bekendmakingen ophalen, filteren, vertalen, met een poort op nalevingsbeweringen | 121 |
+| Afhankelijkheden | graaf uit de code, actualiteit per dataset, invalidatieplan | 105 |
+| Financieel | prijsversies met goedkeuringsstatus, lekpoort op de uitvoer | 175 |
+| Privacy en schaal | bewaartermijn, verwijdering, scheiding, doorzetmeting | 75 |
+| Bladkeuring | elke pagina van elke PDF meetbaar nagekeken | 14 |
 
 ## 4. De rapportagematrix
 
-*(wordt ingevuld)*
+Drieëntwintig rapportages, elk met zijn technische bijlage. **23 van 23 GEREED**,
+46 documenten, 698 bladen. Bladkeuring: **0 fouten, 0 punten om na te kijken**.
 
----
+- Kernrapport: 9–13 bladen, mediaan 12
+- Technische bijlage: 16–21 bladen, mediaan 19
+
+Dertien vastgoedtypen op werkelijk gemeten adressen — elk adres is in deze
+sessie gecontroleerd op gebruiksdoel, bouwjaar en dakoppervlak, zodat er geen
+pand "supermarkt" heet omdat de straatnaam goed klonk. De twee
+portefeuillerapportages draaien op een synthetisch voorbeeldbestand dat dat
+zelf vermeldt.
+
+Daarnaast tien vergelijkingen op hetzelfde pand (Westblaak 100 Rotterdam):
+
+| Variant | Tekens | Verschil |
+|---|---:|---|
+| eigenaar, geen intentie | 25.119 | basis |
+| ondernemer | 25.197 | besluitblok: u beslist niet over het dak |
+| beheerder | 25.137 | idem, met de eigen formulering voor een beheerder |
+| intentie zonpotentieel | 25.329 | zon vooraan, met aanhef |
+| intentie laadplein | 25.322 | laden vooraan |
+| intentie netcongestie | 25.364 | aansluiting en peak shaving vooraan |
+| kwalificatie: niets | 25.119 | gelijk aan de basis — zoals het hoort |
+| kwalificatie: drie keer ja | 25.500 | twee oplossingen worden CONCREET |
+| kwalificatie: drie keer nee | 25.399 | twee oplossingen worden NIET_RELEVANT |
+
+Alle negen verschillen nu van elkaar. In ronde 1 waren de eerste vier
+teken-voor-teken identiek.
+
+De kwalificatie verschuift de klassen, gemeten op hetzelfde pand:
+
+| | CONCREET | KANSRIJK | COLLECTIEF | AFHANKELIJK | NIET_RELEVANT |
+|---|---:|---:|---:|---:|---:|
+| niets ingevuld | 0 | 5 | 4 | 3 | 0 |
+| drie keer ja | **2** | 3 | 5 | 2 | 0 |
+| drie keer nee | 0 | 5 | 3 | 2 | **2** |
+
+Welke oplossingen dat zijn, is nagerekend en niet aangenomen:
+
+- **drie keer ja** maakt *peak shaving* en *optimalisatie van de bestaande
+  aansluiting* CONCREET. Wie bevestigt dat hij tegen netbeperkingen aanloopt,
+  krijgt daarmee de twee oplossingen voorop die over de aansluiting gaan.
+- **drie keer nee** maakt *zonnepanelen* en *noodstroom* NIET_RELEVANT.
+  Zonnepanelen omdat de aanvrager zegt dat ze er al liggen; noodstroom omdat
+  hij zegt dat continuïteit geen doelstelling is. Beide met de reden erbij —
+  en beide zijn oplossingen die dit product zou kunnen verkopen.
 
 ## 5. Mutatieacceptatie
 
-*(wordt ingevuld)*
-
----
+*(wordt ingevuld zodra de proef klaar is)*
 
 ## 6. Wat NIET is gedaan, en waarom
 
-*(wordt ingevuld)*
+**De 448 publieke pagina's zijn niet gewijzigd.** De conversiecomponent is
+gebouwd en gemeten — 423 van 448 pagina's krijgen een conversieweg — maar geen
+enkele `.html` is aangeraakt. Dat raakt de live site en is een directiebesluit.
 
----
+**Er is niets gepubliceerd.** De programmatic-SEO-pilot staat lokaal. De vorige
+geografische SEO-as is in deze repo aantoonbaar weerlegd (349 regiopagina's,
+29 klikken), dus een engine die pagina's maakt omdat het kan, maakt aantoonbaar
+waardeloze pagina's. De publicatiebeslissing is daarom het product.
 
-## 7. Bronnen die niet zijn aangesloten
+**Er draait niets automatisch.** De afhankelijkheidsgraaf en het invalidatieplan
+zijn aanroepbaar; er is geen cron, geen daemon, geen watcher.
 
-*(wordt ingevuld)*
+**Er is geen prijs goedgekeurd.** De financiële rekenkern weigert een bedrag
+zolang de prijsversie niet op GOEDGEKEURD staat, en er is in deze sessie niets
+goedgekeurd. De normale uitkomst is dus een weigering met reden.
+
+**De bladvulling is niet opgelost.** Verschillende bladen laten 30 tot 40 % wit.
+Nagerekend en verklaard — 18 mm bewuste speling, ondeelbare blokken, een
+minimumstaart bij berekeningen — maar niet verbeterd.
+
+**Drie vastgoedsoorten uit de backlog zijn niet gebouwd:** woonplaats,
+postcodegebied en netgebied. Het entiteitsmodel draagt er zes van de negen.
+
+## 7. Bronnen die een klantdocument bereiken, en bronnen die dat niet doen
+
+Gemeten over de 23 rapportages, door te kijken welke bronnaam de licentiepoort
+werkelijk oploste. Dat is een andere en eerlijkere maat dan tellen welke
+bestanden `RECHTEN.<sleutel>` noemen — die laatste maat gaf de
+afhankelijkheidsgraaf een "ongebruikt"-lijst waar bronnen op stonden die in elk
+rapport meedraaien.
+
+| Bron | In hoeveel rapportages |
+|---|---:|
+| netbeheerderregister, Bestuurlijke Gebieden, CBS OData, RVO, KOOP, eigen projectregister | 23 van 23 |
+| PDOK BAG WFS | 21 van 23 |
+| 3DBAG | 19 van 23 |
+| PVGIS | 17 van 23 |
+| eigen aannames (`_eigen`) | 17 van 23 |
+| CBS Gebiedsindelingen | 2 van 23 (alleen gebiedsrapportages) |
+| door de aanvrager aangeleverd (`_gebruiker`) | 2 van 23 (de portefeuilles) |
+
+**Vijf bronnen bereiken nooit een klantdocument:**
+
+| Bron | Waarom |
+|---|---|
+| `ep_online` | energielabels — WACHT_OP_LICENTIE; de wetgevingsmodule zegt met zoveel woorden dat label C daardoor niet is te toetsen |
+| `capaciteitskaart` | landelijke congestiekaart — WACHT_OP_LICENTIE; de netbeheerdermodule zet er een voorbehoud over in het document |
+| `ibis` | bedrijventerreinenregister — adapter is `NIET_GECONFIGUREERD`, niet aangesloten |
+| `pdok_locatieserver` | wél in gebruik (het adres wordt ermee gevonden) maar **niet gecrediteerd**: de uitkomst wordt aan de BAG toegeschreven. Dit is een openstaand attributiepunt, geen storing |
+| `wetten_overheid` | bereikt het document wél, maar werd door een volgordefout in `BRONSLEUTEL` korte tijd aan KOOP toegeschreven. Gerepareerd en met drie toetsen vastgelegd |
+
+Daarnaast staan negen bronnen in het register zonder adapter of module:
+AHN, KvK, TenneT, NDW, GSC, TenderNed, DSO/Ozon, Enexis open data, verrijkte
+BAG utiliteit en de Esri-FeatureServers. Zij zijn niet aangesloten en verversen
+heeft geen zin zolang dat zo is.
