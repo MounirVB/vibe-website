@@ -32,6 +32,7 @@
    technisch toegankelijk endpoint is geen bewijs van gebruiksrecht.
    ========================================================================== */
 import { beoordeelTreffer, UITKOMST } from '../seo/lib/adresmatch.mjs';
+import { RECHTEN_CAPACITEITSKAART } from './capaciteit/bron.mjs';
 
 export const STATUS = {
   GEMETEN: 'GEMETEN',
@@ -207,7 +208,17 @@ export const RECHTEN = {
     intern: true, klantrapport: false, publiek: false,
     licentie: 'Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.',
   },
-  capaciteitskaart: { intern: true, klantrapport: false, publiek: false, licentie: 'ONBEVESTIGD — open omgeving Energie Dataportaal, schriftelijke bevestiging niet binnen' },
+  /* DE CAPACITEITSKAART IS VRIJGEGEVEN DOOR DE DIRECTIE, en de rechten per
+     gebruiksvorm zijn bij de bron zelf gemeten — zie capaciteit/bron.mjs.
+     Die meting staat NIET hier: een post in RECHTEN draagt één positie, en de
+     capaciteitskaart heeft er tien die van elkaar verschillen. Klantrapport
+     en datavisualisatie mogen; een SEO-pagina en commerciële herpublicatie
+     niet, op grond van het ontbreken van een licentieverklaring en de
+     Content-Signal `use=reference` in robots.txt.
+
+     `publiek: false` blijft dus staan, en dat is geen restant maar de
+     uitkomst van de meting. */
+  capaciteitskaart: RECHTEN_CAPACITEITSKAART,
   /* GECORRIGEERD, de andere kant op. Het registerrecord `ibis-bedrijventerreinen`
      geeft `license_id = publicdomain/zero/1.0`, `license_title = "CC-0 (1.0)"`,
      `authority = Interprovinciaal Overleg`. Dat het WFS-endpoint zelf geen

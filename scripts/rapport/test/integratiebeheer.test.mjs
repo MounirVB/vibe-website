@@ -242,9 +242,21 @@ describe('statusVan — de negen statussen', () => {
   });
 
   test('een geslaagde synchronisatie maakt een licentieblokkade niet groen', () => {
+    /* De capaciteitskaart stond hier als voorbeeld, en is dat niet meer: haar
+       recht voor een klantrapport is gemeten en toegestaan. `ep_online` draagt
+       de blokkade nu: `klantrapport: false` met een licentie die niet is
+       bevestigd. De REGEL is onveranderd — een werkende synchronisatie maakt
+       een rechtenvraag niet groen — alleen het voorbeeld is verhuisd. */
     const staat = beginstaat();
-    meldGeslaagd(staat, 'capaciteitskaart', { dataversie: 'ih1-bbb', nu: T0 });
-    assert.equal(statusVan('capaciteitskaart', staat, { nu: T0, omgeving: {} }), INTEGRATIESTATUS.WACHT_OP_LICENTIE);
+    meldGeslaagd(staat, 'ep_online', { dataversie: 'ih1-bbb', nu: T0 });
+    assert.equal(statusVan('ep_online', staat, { nu: T0, omgeving: {} }), INTEGRATIESTATUS.WACHT_OP_LICENTIE);
+  });
+
+  test('de capaciteitskaart is NIET meer door licentie geblokkeerd', () => {
+    const staat = beginstaat();
+    meldGeslaagd(staat, 'capaciteitskaart', { dataversie: 'ih1-ccc', nu: T0 });
+    assert.notEqual(statusVan('capaciteitskaart', staat, { nu: T0, omgeving: {} }),
+      INTEGRATIESTATUS.WACHT_OP_LICENTIE);
   });
 
   test('een onbevestigd recht weegt zwaarder dan een werkend endpoint', () => {

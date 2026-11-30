@@ -26,6 +26,10 @@ import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
 import { gebied as cbsGebied } from './adapters/cbs-gebiedsindelingen.mjs';
 import { naarStatcode } from './gebieden/stelsels.mjs';
+import {
+  gebiedsstatusVoorPostcode, gebiedsstatusVoorGemeente,
+} from './capaciteit/index.mjs';
+import { bestandenUitVoorraad } from './capaciteit/voorraad.mjs';
 import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module-gebied.mjs';
 import { VASTGOEDTYPEN } from './contracten.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
@@ -148,6 +152,22 @@ export function weigertOpbrengst(toerekening) {
      als 'dan maar wel' gelezen worden. */
   if (!toerekening || !toerekening.dak) return true;
   return !toerekening.dak.magToerekenen;
+}
+
+/* DE CONGESTIESTATUS UIT DE VOORRAAD. Apart omdat `verzamelFeiten()` al lang
+   is en omdat de keuze tussen postcode en gemeente één regel verdient die
+   leesbaar blijft.
+
+   BEIDE AANROEPEN ZIJN ASYNCHROON. Zonder `await` is `feiten.congestie` een
+   Promise die als `{}` leest met `status: undefined`, en dan valt elke module
+   terug op haar lege staat zonder dat er ergens een fout zichtbaar is. */
+async function vulCongestie(feiten, gem, bestanden) {
+  const pc = feiten.verblijfsobject?.waarde?.postcode
+    || feiten.adres?.waarde?.postcode
+    || null;
+  feiten.congestie = pc
+    ? await gebiedsstatusVoorPostcode(pc, { bestanden })
+    : await gebiedsstatusVoorGemeente(gem.gemeentecode, { bestanden });
 }
 
 export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
@@ -355,7 +375,51 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     bronnen.projecten.projecten || bronnen.projecten,
     bronnen.gemeenten.gemeenten || bronnen.gemeenten
   );
-  feiten.congestie = B.capaciteitskaart();
+  /* DE CONGESTIESTATUS KOMT UIT DE CAPACITEITSKAART, en niet meer uit een
+     weigering. `B.capaciteitskaart()` gaf tot deze ronde altijd GEWEIGERD op
+     licentiegrond; die grond is weg sinds de directie de kaart vrijgaf en de
+     rechten per gebruiksvorm bij de bron zijn gemeten.
+
+     DE SLEUTEL IS DE POSTCODE, niet de gemeente. De bron levert haar
+     congestiegebieden per postcode-6, en één gemeente kan over meerdere
+     voedingsgebieden met verschillende statussen lopen. Op gemeenteniveau
+     samenvatten zou precies de fout maken die §16 verbiedt.
+
+     Is er geen postcode — bij een gebiedsrapportage over een hele gemeente —
+     dan valt hij terug op de gemeenteroute, die een LIJST gebieden teruggeeft
+     en er geen kiest. */
+  try {
+    /* DE RAPPORTAGE HAALT NOOIT ZELF OP. Zij leest de voorraad die de
+       scheduler bijhoudt — zie capaciteit/voorraad.mjs voor waarom.
+
+       Is er geen voorraad, dan is de congestiestatus ONBEKEND MET DE REDEN,
+       en niet "geen congestie". Dat onderscheid is in dit onderwerp het
+       verschil tussen een voorbehoud en een verkeerde investering. */
+    const bestanden = bestandenUitVoorraad();
+    if (!bestanden) {
+      feiten.congestie = {
+        status: B.STATUS.ONBEKEND, waarde: null,
+        bron: 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+        waarom:
+          'er is nog geen capaciteitsvoorraad opgehaald. Draai '
+          + '`node scripts/sync/cli.mjs capaciteit-vernieuwen`; de rapportage haalt '
+          + 'met opzet niet zelf op, want dat zou per rapportage zes bestanden bij '
+          + 'de bron opvragen.',
+        wat_dit_niet_betekent:
+          'dit is GEEN uitspraak dat er in dit gebied geen congestie is. Er is niets gemeten.',
+      };
+    } else {
+      await vulCongestie(feiten, gem, bestanden);
+    }
+  } catch (e) {
+    /* Een onbereikbare of verouderde bron is een UITKOMST en geen storing van
+       de rapportage: de andere modules staan er nog. */
+    feiten.congestie = {
+      status: B.STATUS.FOUT, waarde: null,
+      bron: 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+      waarom: `de capaciteitskaart is niet te lezen: ${e.message}`,
+    };
+  }
 
   const v = bronnen.vestigingen.per_gemeente?.[gem.gemeentecode];
   feiten.vestigingen = typeof v === 'number'

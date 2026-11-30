@@ -33,6 +33,53 @@ import { subsidiesModule } from './module-subsidies.mjs';
 import { wetgevingModule } from './module-wetgeving.mjs';
 import { initiatievenModule } from './module-initiatieven.mjs';
 import { gebiedModule } from './module-gebied.mjs';
+import { rapportblok as capaciteitsblok } from './capaciteit/index.mjs';
+
+/* ==========================================================================
+   TWEE VORMEN CONGESTIE, EN ZIJ VRAGEN EEN ANDER BLAD
+   --------------------------------------------------------------------------
+   De capaciteitslaag kent twee ingangen en die geven met opzet een ANDERE
+   vorm terug:
+
+     op POSTCODE    één gebied per netvlak, met `per_richting` en cijfers.
+                    `rapportblok()` rendert die vorm.
+     op GEMEENTE    een LIJST gebieden met `zekerheid: MEERDUIDIG` en
+                    `bevestiging_nodig`. Die route KIEST met opzet niet, want
+                    §10 verbiedt het automatisch aanwijzen van één gebied
+                    wanneer er meerdere van toepassing zijn.
+
+   GEMETEN GAT: `rapportblok()` kende alleen de eerste vorm en liep op de
+   tweede stuk met "Cannot read properties of undefined (reading 'AFNAME')" —
+   zichtbaar in de portefeuillerapportage, die geen postcode heeft.
+
+   Een gemeente met meerdere voedingsgebieden krijgt dus GEEN samengevatte
+   gemeentestatus. Dat is precies wat §16 eist: "toon geen enkele
+   gemeentelijke congestiestatus wanneer verschillende delen van de gemeente
+   verschillende statussen hebben". Wat er wél staat, is hoeveel gebieden het
+   zijn en dat een adres nodig is om er één aan te wijzen. */
+function congestieBlokken(c) {
+  const w = c?.waarde;
+  if (c?.status === STATUS.GEMETEN && w && !w.per_richting && Array.isArray(w.gebieden)) {
+    const n = w.gebieden.length;
+    const vg = (w.voedingsgebieden || []).length;
+    const ts = (w.tennetstations || []).length;
+    return [{
+      soort: 'voorbehoud',
+      kop: 'Deze gemeente valt onder meerdere congestiegebieden',
+      tekst:
+        `Deze rapportage gaat over een gebied en niet over één adres. In dit gebied liggen `
+        + `${n} congestiegebieden${vg || ts ? ` (${vg} voedingsgebied(en) van de regionale netbeheerder `
+          + `en ${ts} hoogspanningsstation(s) van TenneT)` : ''}, en die kunnen onderling verschillen `
+        + 'in status, richting en netvlak.\n\n'
+        + 'Wij vatten die NIET samen tot één gemeentelijke status. Een gemeente met een rood en een '
+        + 'transparant gebied is geen gemeente die half rood is; het hangt ervan af waar uw pand staat. '
+        + 'Met een adres wijzen wij het gebied aan dat voor u geldt — dat is één van de vervolgstappen '
+        + 'op het laatste blad.',
+      bronnen: [c.bron].filter(Boolean),
+    }];
+  }
+  return capaciteitsblok(c).blokken;
+}
 import { infrastructuurModule } from './module-infrastructuur.mjs';
 
 /* MODULESTATUS woont in `contracten.mjs`. Hier staat hij alleen nog als
@@ -759,11 +806,19 @@ export function netbeheerderModule(f) {
     });
   }
 
-  /* Netcongestie. De capaciteitskaart is GEWEIGERD op licentie, en dat staat
-     in het rapport in plaats van dat het onderwerp verdwijnt. Met regel 2 van
-     het datacontract erbij: gebiedscongestie is geen uitspraak over één
-     aansluiting. */
+  /* NETCONGESTIE, nu met de gemeten capaciteitskaart.
+     Tot deze ronde stond de kaart op WACHT_OP_LICENTIE en droeg dit blok een
+     excuusalinea. De directie heeft de kaart vrijgegeven en de rechten per
+     gebruiksvorm zijn bij de bron gemeten: klantrapport mag, een openbare
+     pagina niet. `rapportblok()` levert de gemeten status als tabellen; het
+     voorbehoud eronder blijft staan, want dat gaat over iets anders.
+
+     DE EXCUUSALINEA VALT VANZELF WEG: hij hangt aan `status === GEWEIGERD`,
+     en die status komt er niet meer uit. Er hoefde dus niets wég, alleen
+     iets bíj — precies zoals de naadbeschrijving van de capaciteitslaag
+     voorspelde. */
   const c = f.congestie;
+  blokken.push(...congestieBlokken(c));
   blokken.push({
     soort: 'voorbehoud', kop: 'Transportcapaciteit in dit gebied',
     tekst:
@@ -783,7 +838,17 @@ export function netbeheerderModule(f) {
 
   return {
     naam: NAAM, sleutel: 'netbeheerder', status: MODULESTATUS.GEREED, blokken,
-    bronnen: [n.bron].filter(Boolean),
+    /* DE CAPACITEITSKAART HOORT IN DE BRONNENLIJST zodra zij iets levert.
+       Haar recht draagt een creditplicht ("Capaciteitskaart elektriciteitsnet,
+       Netbeheer Nederland") en de voorwaarde dat de meetdatum en de
+       vernieuwingsdatum erbij staan. Een bron die het blad vult maar niet in
+       de lijst staat, komt langs licentiepoort L1 zonder dat haar voorwaarden
+       worden getoetst — hetzelfde gat als bij CBS Gebiedsindelingen in de
+       vorige ronde. Alleen noemen als er werkelijk iets is gemeten. */
+    bronnen: [
+      n.bron,
+      c?.status === STATUS.GEMETEN ? c.bron : null,
+    ].filter(Boolean),
   };
 }
 

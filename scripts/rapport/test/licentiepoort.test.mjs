@@ -65,9 +65,25 @@ describe('L2 · een verboden bron mag geen waarde dragen', () => {
     assert.ok(u.bevindingen.some((x) => x.code === 'L2'));
   });
 
-  test('de capaciteitskaart wordt afgekeurd', () => {
-    const u = toetsLicenties(rapportMet('Capaciteitskaart Netbeheer Nederland'), ALLE_CREDITS);
-    assert.ok(u.bevindingen.some((x) => x.code === 'L2'));
+  test('de capaciteitskaart wordt NIET meer afgekeurd, en draagt haar credit', () => {
+    /* OMGEKEERD OP 30 NOVEMBER 2026. Deze toets pinde vast dat de
+       capaciteitskaart op licentiegrond werd geweigerd. De directie heeft de
+       kaart vrijgegeven en de rechten per gebruiksvorm zijn bij de bron
+       gemeten: klantrapport en datavisualisatie mogen, een openbare pagina en
+       commerciële herpublicatie niet.
+
+       Wat WEL blijft gelden, en wat deze toets nu bewaakt: de bron draagt een
+       creditplicht, en zonder die regel in het document hoort L3 te vuren. */
+    const u = toetsLicenties(rapportMet('Capaciteitskaart elektriciteitsnet, Netbeheer Nederland'), ALLE_CREDITS);
+    assert.ok(!u.bevindingen.some((x) => x.code === 'L2'),
+      'de capaciteitskaart wordt nog als verboden bron gelezen');
+
+    const zonderCredit = toetsLicenties(
+      rapportMet('Capaciteitskaart elektriciteitsnet, Netbeheer Nederland'),
+      ALLE_CREDITS.replace('Capaciteitskaart elektriciteitsnet, Netbeheer Nederland', ''),
+    );
+    assert.ok(zonderCredit.bevindingen.some((x) => x.code === 'L3'),
+      'zonder de creditregel hoort L3 te vuren');
   });
 
   test('een LEGE module draagt geen waarde en vuurt dus niet', () => {

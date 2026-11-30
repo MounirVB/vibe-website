@@ -43,6 +43,12 @@ import { bouwGraaf, drift, samenvatting, moduleDatasets } from './graaf.mjs';
 import { omgekeerdAlles, meetBron, vergelijkMetRegister, ABLATIEMODUS } from './omgekeerd.mjs';
 import { actualiteitPerBron, actualiteitPerDataset, actualiteitSamenvatting, ACTUALITEIT } from './actualiteit.mjs';
 import { invalidatieplan, draaiboek } from './invalidatie.mjs';
+import { draaiCyclus } from './scheduler/scheduler.mjs';
+import { vernieuwVoorraad } from '../rapport/capaciteit/voorraad.mjs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const WORTEL_SYNC = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 import { bronsleutels } from '../rapport/integratiebeheer.mjs';
 
 const args = process.argv.slice(2);
@@ -293,6 +299,63 @@ switch (opdracht) {
     break;
   }
 
+  /* DE SCHEDULER ALS ACHTSTE OPDRACHT, en niet als tweede ingang.
+     §38 verbiedt een tweede scheduler naast de bestaande infrastructuur; dat
+     geldt ook voor de bediening. `draaiCyclus()` is asynchroon en dit bestand
+     draait op het hoogste niveau al met await, dus hij past hier zonder meer.
+
+     `--echt` bepaalt of de cyclus werkelijk bronnen bevraagt. Zonder die vlag
+     draait hij op wat er lokaal ligt. Dat is met opzet omgekeerd ten opzichte
+     van wat gemakkelijk is: een proces dat uit zichzelf bronnen bevraagt,
+     hoort niet te beginnen omdat iemand een commando verkeerd typte. */
+  case 'scheduler': {
+    /* `--werkmap <pad>`; standaard `.sync` naast de repositoriewortel. Dit
+       bestand kent geen `waarde()`-helper, dus hier de argumentlijst zelf. */
+    const i = args.indexOf('--werkmap');
+    const werkmap = i !== -1 && args[i + 1] && !args[i + 1].startsWith('--')
+      ? resolve(args[i + 1])
+      : join(WORTEL_SYNC, '.sync');
+    const r = await draaiCyclus({
+      werkmap,
+      echt: args.includes('--echt'),
+      cyclusId: (() => { const j = args.indexOf('--cyclus'); return j !== -1 ? args[j + 1] : undefined; })(),
+    });
+    if (alsJson) { json(r); break; }
+    uit(`SCHEDULER — cyclus ${r.cyclus}`);
+    uit(`  werkmap      ${werkmap}`);
+    uit(`  modus        ${r.echt ? 'ECHT — bronnen worden bevraagd' : 'LOKAAL — geen netwerk'}`);
+    uit(`  duur         ${r.duur_ms} ms`);
+    uit(`  aangeboden   ${(r.aangeboden || []).length}`
+      + `  overgeslagen ${(r.overgeslagen || []).length}`
+      + `  afgewezen ${(r.afgewezen || []).length}`);
+    const wees = (r.herstel?.weesstages || []).length;
+    if (wees) uit(`  HERSTELD     ${wees} weesstage(s) van een afgebroken cyclus opgeruimd`);
+    uit('');
+    for (const u of (r.uitkomsten || [])) {
+      uit(`  · ${String(u.bron).padEnd(24)} ${u.kort || u.aard}`);
+      if (u.verzoeken != null) uit(`      ${u.verzoeken} extern verzoek(en) · hash ${u.hash || '—'}`);
+      for (const f of (u.fouten || [])) uit(`      FOUT  ${f.waarom || f}`);
+    }
+    break;
+  }
+
+  /* DE CAPACITEITSVOORRAAD VERNIEUWEN. Dit is de ENIGE plek die de
+     capaciteitskaart bevraagt; een rapportage leest alleen de voorraad.
+     Zie scripts/rapport/capaciteit/voorraad.mjs voor waarom dat zo moet. */
+  case 'capaciteit-vernieuwen': {
+    const i2 = args.indexOf('--werkmap');
+    const werkmap2 = i2 !== -1 && args[i2 + 1] && !args[i2 + 1].startsWith('--')
+      ? resolve(args[i2 + 1]) : null;
+    const r = await vernieuwVoorraad({ werkmap: werkmap2 });
+    if (alsJson) { json(r); break; }
+    uit('CAPACITEITSVOORRAAD VERNIEUWD');
+    uit(`  bestand    ${r.pad}`);
+    uit(`  bronversie ${r.bronversie}`);
+    uit(`  gemeten op ${r.gemeten_op}`);
+    uit(`  omvang     ${(r.bytes / 1024 / 1024).toFixed(1)} MB`);
+    break;
+  }
+
   default:
     uit('node scripts/sync/cli.mjs <opdracht> [argument] [--json]');
     uit('');
@@ -303,6 +366,8 @@ switch (opdracht) {
     uit('  invalidatie <bron>          wat moet er opnieuw');
     uit('  draaiboek                   wat zou er moeten draaien, en hoe vaak');
     uit('  bevindingen                 alleen de bevindingen');
+    uit('  scheduler [--echt]          een volledige synchronisatiecyclus draaien');
+    uit('  capaciteit-vernieuwen       de capaciteitskaart ophalen naar de voorraad');
     uit('');
     uit(`  modus: ${Object.keys(ABLATIEMODUS).join(' | ')}`);
     process.exit(2);

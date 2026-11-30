@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 review/
 new-pages/
+
+# De werkmap van de synchronisatiescheduler. Wegwerpstaat per cyclus:
+# stages, journaal en profielen. Hoort niet in de repository.
+.sync/

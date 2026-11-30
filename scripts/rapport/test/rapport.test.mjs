@@ -587,12 +587,24 @@ describe('de minimumset en het uitschakelen van modules', () => {
 
 /* ================================================================= licentie */
 describe('licentiegrenzen staan in de code, niet in een afspraak', () => {
-  test('de capaciteitskaart is GEWEIGERD en noemt de reden', () => {
-    const c = capaciteitskaart();
-    assert.equal(c.status, STATUS.GEWEIGERD);
-    assert.equal(c.mag.klantrapport, false);
-    assert.match(c.waarom, /niet schriftelijk bevestigd/);
-    assert.ok(c.verwijzing?.url, 'een geweigerde bron hoort naar zichzelf te verwijzen');
+  test('de capaciteitskaart mag in een klantrapport, en niet op een openbare pagina', () => {
+    /* OMGEKEERD OP 30 NOVEMBER 2026. Deze toets pinde vast dat de kaart werd
+       geweigerd omdat de rechthebbende niet schriftelijk had bevestigd.
+
+       De directie heeft de kaart vrijgegeven en de rechten zijn PER
+       GEBRUIKSVORM bij de bron gemeten — tien vormen, drie uitkomsten. De
+       regel die blijft, en die deze toets nu bewaakt, is dat een
+       vrijgegeven bron niet ALLES mag: `publiek` blijft false, en dat is de
+       uitkomst van de meting en geen restant.
+
+       De oude functie `capaciteitskaart()` in bronnen.mjs levert geen data
+       meer; de gegevens komen uit capaciteit/voorraad.mjs. */
+    assert.equal(RECHTEN.capaciteitskaart.klantrapport, true);
+    assert.equal(RECHTEN.capaciteitskaart.publiek, false);
+    assert.ok(RECHTEN.capaciteitskaart.credit,
+      'een bron zonder licentieverklaring hoort in elk geval een creditplicht te dragen');
+    assert.match(RECHTEN.capaciteitskaart.voorwaarde, /meetdatum/,
+      'de voorwaarde noemt de meetdatum niet');
   });
 
   test('geen enkele bron met klantrapport=false levert een waarde', () => {
