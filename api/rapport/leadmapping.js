@@ -123,6 +123,44 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
   if (m('initiatieven') === 'GEREED') signalen.push('lokale_initiatieven_gevonden');
   if (m('infrastructuur') === 'GEREED') signalen.push('transportvormen_bekend');
 
+  /* ==========================================================================
+     CONGESTIE — het signaal waar de verkoper als eerste naar vraagt
+     --------------------------------------------------------------------------
+     DIT ONTBRAK. Gemeten op een lead uit een volledige browserreis vanaf
+     /netcongestie: zes signalen, en geen enkele over congestie — terwijl dat
+     de AANLEIDING van die aanvraag was. Een verkoper die de lijst openslaat,
+     ziet dat de bezoeker via de congestiepagina binnenkwam (`herkomst_url`)
+     maar niet wat de netbeheerder voor dat gebied meldt.
+
+     DE BRON IS DE MODULE EN NIET DE FEITEN, en dat is de regel van dit
+     bestand: de lead mag niets dragen dat niet ook in het document staat. De
+     netbeheerdermodule draagt daarvoor een machineleesbaar veld `congestie`;
+     zie de toelichting daar voor waarom dat geen cijfer bevat.
+
+     DRIE SIGNALEN EN NIET ÉÉN "congestie: ja". Afname en teruglevering zijn
+     twee verschillende gesprekken: bij een afnamebeperking kun je niet
+     uitbreiden, bij een terugleverbeperking kun je je opwek niet kwijt. Een
+     verkoper die op één vlag filtert, belt de helft verkeerd.
+
+     EN GEEN SIGNAAL BIJ `null`. Niet gemeten is niet hetzelfde als geen
+     beperking; een signaal dat in beide gevallen ontbreekt, laat de verkoper
+     het verschil niet zien. Daarom draagt de onbekende stand zijn EIGEN
+     signaal. */
+  const cong = mod('netbeheerder')?.congestie || null;
+  if (cong?.vorm === 'PER_RICHTING') {
+    if (cong.beperkt_afname === true) signalen.push('congestie_afname_beperkt');
+    if (cong.beperkt_teruglevering === true) signalen.push('congestie_teruglevering_beperkt');
+    if (cong.beperkt_afname === false && cong.beperkt_teruglevering === false) {
+      signalen.push('congestie_geen_beperking');
+    }
+  } else if (cong?.vorm === 'MEERDUIDIG') {
+    signalen.push('congestie_meerduidig_in_gebied');
+  } else if (m('netbeheerder') === 'GEREED') {
+    /* De module staat op GEREED maar draagt geen stand: dan is er gekeken en
+       niets gevonden. Dat is een derde uitkomst en geen van de twee. */
+    signalen.push('congestie_niet_vastgesteld');
+  }
+
   /* DE TWEE DIE VOOR BEIDE WERKEN, en commercieel het meest zeggen: komt er
      uit de kansenmatrix een CONCRETE of een COLLECTIEVE kans. De matrix
      reist mee in de module; de klassen staan in `telling.perKlasse`. */
