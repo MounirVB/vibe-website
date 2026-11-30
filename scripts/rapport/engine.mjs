@@ -26,6 +26,7 @@ import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
 import { VASTGOEDTYPEN } from './contracten.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
+import { verwerkPortefeuille } from './portefeuille.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -201,6 +202,33 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       : await B.opbrengst({ coordinaat: coord, ...pv });
   }
 
+  /* 1c-bis · de objectlijst, bij een portefeuillerapportage.
+     Deze stap raakt het netwerk niet: de lijst komt van de aanvrager. Zonder
+     lijst is er geen portefeuille, en dan is de rapportage een
+     gemeenterapportage met een andere omslag — zie ADR en de module. */
+  if (VASTGOEDTYPEN[type].entiteit === 'portefeuille') {
+    /* DE ENGINE LEEST GEEN BESTANDEN OP AANWIJZING VAN EEN AANVRAAG.
+       Hier stond `readFileSync(aanvraag.portefeuille_bestand)`. Via de CLI is
+       dat ongevaarlijk, maar de aanvraag komt STRAKS VAN BUITEN: dezelfde
+       functie bedient `POST /api/public/site/rapportage`, en dan is dat veld
+       een willekeurige bestandslezing op de server — /etc/passwd, een
+       .env, de inhoud van een andere klantmap.
+
+       Wie een bestand wil aanleveren, levert de INHOUD aan. De CLI leest zelf
+       van schijf en geeft tekst door; de API accepteert alleen tekst. Daarmee
+       bestaat het pad-veld niet meer en kan het ook niet terugsluipen. */
+    const csv = typeof aanvraag.portefeuille_csv === 'string' ? aanvraag.portefeuille_csv : null;
+    if (!csv) {
+      feiten._blokkade =
+        `een rapportage over ${VASTGOEDTYPEN[type].label.toLowerCase()} vraagt een objectlijst, en die is er niet. ` +
+        'Zonder lijst zou dit document over de gemeente gaan en niet over uw bezit';
+      return feiten;
+    }
+    feiten.portefeuille = verwerkPortefeuille(csv, {
+      bestandsnaam: aanvraag.portefeuille_naam || undefined,
+    });
+  }
+
   /* 1d · lokale bronnen */
   feiten.netbeheerder = B.netbeheerder(gem.gemeentecode, bronnen.netbeheerders);
   feiten.projecten = B.projecten(
@@ -307,6 +335,7 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
     }
     if ((m.nietBij || []).includes(type)) continue;
     if ((m.nietBijEntiteit || []).includes(ctx.entiteit)) continue;
+    if (m.alleenBijEntiteit && !m.alleenBijEntiteit.includes(ctx.entiteit)) continue;
     modules.push(m.fn(feiten, ctx));
   }
 

@@ -47,7 +47,17 @@ export const BRONSLEUTEL = [
   [/ep-online/i, 'ep_online'],
   [/capaciteitskaart/i, 'capaciteitskaart'],
   [/ibis/i, 'ibis'],
-  [/door u opgegeven/i, '_gebruiker'],
+  /* Gegevens die de AANVRAGER zelf heeft aangeleverd. Die horen niet in
+     RECHTEN: het gebruiksrecht volgt uit het aanleveren zelf en niet uit een
+     licentie van een registerhouder, en een post in RECHTEN zou dode
+     configuratie zijn — wie daar `klantrapport: false` zet, verandert niets,
+     want L1 slaat elke sleutel met een onderstreep over.
+
+     De objectlijst van een portefeuillerapportage valt hieronder. Wat NIET
+     hieronder valt, is een gegeven dat wij bij een register hebben opgehaald
+     omdat de klant ons het adres gaf: dat is een registergegeven en draagt de
+     licentie van dat register. */
+  [/door u opgegeven|door de aanvrager|uw objectlijst|objectlijst van/i, '_gebruiker'],
   [/aanname van vibe|berekend uit de stappen|eigen berekening/i, '_eigen'],
 ];
 

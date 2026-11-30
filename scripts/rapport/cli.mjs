@@ -9,8 +9,8 @@
 
    Vlaggen: --map <uit>  --geen-pdf  --zonder <module,module>  --synthetisch
    ========================================================================== */
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { join, resolve, basename } from 'node:path';
 import { maakRapport, uitMomentopname, WORTEL } from './engine.mjs';
 import { renderHtml, meetHtml } from './render.mjs';
 import { meetSectiehoogtes } from './meet.mjs';
@@ -60,12 +60,24 @@ export const VOORBEELDEN = [
     aanvraag: { vastgoedtype: 'bedrijventerrein', gemeente: 'Arnhem', rol: 'parkmanager', synthetisch: true },
   },
   {
-    bestand: '03-corporatiebezit-nijmegen',
+    /* ZONDER objectlijst — met opzet. Een corporatierapportage zonder bezit
+       is een gemeenterapportage met een andere omslag, en de motor hoort dat
+       te weigeren in plaats van tien bladen te vullen. */
+    bestand: '03-corporatiebezit-nijmegen-WEIGERT-zonder-objectlijst',
     aanvraag: { vastgoedtype: 'corporatiebezit', gemeente: 'Nijmegen', rol: 'corporatie', synthetisch: true },
   },
   {
-    bestand: '04-portefeuille-rotterdam',
-    aanvraag: { vastgoedtype: 'portefeuille', gemeente: 'Rotterdam', rol: 'ontwikkelaar', synthetisch: true },
+    /* MET objectlijst. De 124 regels in dat bestand zijn VERZONNEN en staan op
+       straatnamen die in Rotterdam niet bestaan — anders zou 'Proefstraat 188,
+       4.135 m² dak' te lezen zijn als een meting aan een bestaand pand. Er
+       zitten met opzet een dubbele regel en twee onbruikbare regels in, zodat
+       het blad 'Wat wij van uw bestand hebben gemaakt' iets te melden heeft. */
+    bestand: '04-portefeuille-rotterdam-MET-objectlijst',
+    aanvraag: {
+      vastgoedtype: 'portefeuille', gemeente: 'Rotterdam', rol: 'ontwikkelaar', synthetisch: true,
+      portefeuille_csv: readFileSync(join(WORTEL, 'data/voorbeeld/portefeuille-voorbeeld.csv'), 'utf8'),
+      portefeuille_naam: 'portefeuille-voorbeeld.csv',
+    },
   },
 
   /* ---- kantoor: één pand, en hetzelfde type in een andere rol ---- */
@@ -237,6 +249,13 @@ async function hoofd() {
              twee ingangen naar dezelfde motor met een ander aanbod. */
           rol: vlag('rol') || undefined,
           doelstelling: vlag('doelstelling') || undefined,
+          /* De INHOUD van de objectlijst, niet het pad. De engine leest geen
+             bestanden op aanwijzing van een aanvraag — zie de toelichting in
+             `verzamelFeiten()`. Hier, in een opdracht die de gebruiker zelf
+             intypt, is lezen van schijf wél op zijn plaats. */
+          portefeuille_csv: vlag('portefeuille')
+            ? readFileSync(resolve(String(vlag('portefeuille'))), 'utf8') : undefined,
+          portefeuille_naam: vlag('portefeuille') ? basename(String(vlag('portefeuille'))) : undefined,
           gemeente: vlag('gemeente') || undefined,
           plaats: vlag('plaats') || undefined,
           straat: vlag('straat') || undefined,

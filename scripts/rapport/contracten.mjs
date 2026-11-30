@@ -225,10 +225,19 @@ export const LEADSTATUS = [
 export const AANVRAAGVELDEN = [
   'vastgoedtype', 'rol', 'straat', 'huisnummer', 'toevoeging', 'postcode',
   'plaats', 'gemeente', 'vbo_id', 'pand_id', 'synthetisch', 'pv', 'doelstelling',
+  /* De objectlijst bij een portefeuillerapportage, als TEKST. Nooit als pad —
+     zie VERBODEN_AANVRAAGVELDEN hieronder. */
+  'portefeuille_csv', 'portefeuille_naam',
 ];
 
 /** Velden die een aanvraag NOOIT mag dragen — §4 van de fase-1-acceptatie. */
 export const VERBODEN_AANVRAAGVELDEN = [
   'jaarverbruik', 'aansluitwaarde', 'kwartierdata', 'ean', 'verbruik',
   'meterstand', 'contractvermogen',
+  /* GEEN PADVELDEN. Een aanvraag die een bestandsnaam draagt waarvan de
+     server de inhoud leest, is een willekeurige bestandslezing met een
+     formulier ervoor. Dit veld heeft kort bestaan omdat de CLI er handig mee
+     was; het staat hier zodat het niet terugsluipt. Wie een lijst wil
+     aanleveren, levert de inhoud aan in `portefeuille_csv`. */
+  'portefeuille_bestand', 'bestandspad', 'pad', 'bestand',
 ];

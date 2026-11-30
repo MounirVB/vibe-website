@@ -20,7 +20,8 @@ import { fileURLToPath } from 'node:url';
 
 import { STATUS, HERKOMST, RECHTEN, capaciteitskaart, netbeheerder, projecten } from '../bronnen.mjs';
 import { MODULES, MODULESTATUS, dakEnOpbrengst, gebouwkenmerken, netbeheerderModule, praktijkcases } from '../modules.mjs';
-import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen, normaliseerType, hellingVoorDak } from '../engine.mjs';
+import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen, normaliseerType, hellingVoorDak, verzamelFeiten } from '../engine.mjs';
+import { VERBODEN_AANVRAAGVELDEN } from '../contracten.mjs';
 import { toets, TAALPOORTEN, plat } from '../taalpoorten.mjs';
 import { renderHtml, bladenVoor, hoogteVanModule } from '../render.mjs';
 import { meetPdf, keurPdf, A4_PT } from '../pdf.mjs';
@@ -979,5 +980,58 @@ describe('de lokale bewijsbestanden', () => {
       assert.ok(t.label && t.entiteit, `${sleutel} is onvolledig`);
     }
     assert.ok(Object.keys(VASTGOEDTYPEN).length >= 4);
+  });
+});
+
+/* ==========================================================================
+   DE PORTEFEUILLEKETEN
+   ========================================================================== */
+describe('de portefeuillerapportage', () => {
+  test('zonder objectlijst is er geen portefeuillerapportage', async () => {
+    for (const type of ['portefeuille', 'corporatiebezit']) {
+      const f = await verzamelFeiten({ vastgoedtype: type, gemeente: 'Arnhem' });
+      assert.ok(f._blokkade, `${type} zonder lijst hoort te blokkeren`);
+      assert.match(f._blokkade, /objectlijst/i);
+      const r = stelSamen(f);
+      assert.equal(r.status, 'ONVOLDOENDE_DATA');
+    }
+  });
+
+  test('de engine leest GEEN bestand op aanwijzing van een aanvraag', async () => {
+    /* Padtraversal met een formulier ervoor. Het veld bestond kort omdat de
+       CLI er handig mee was; dezelfde functie bedient de publieke route. */
+    const f = await verzamelFeiten({
+      vastgoedtype: 'portefeuille', gemeente: 'Arnhem',
+      portefeuille_bestand: '/etc/passwd',
+      portefeuille_csv: undefined,
+    });
+    assert.ok(f._blokkade, 'een pad hoort geen lijst op te leveren');
+    assert.ok(!f.portefeuille, 'er is iets ingelezen terwijl er geen inhoud was aangeleverd');
+  });
+
+  test('het padveld staat op de verbodenlijst', () => {
+    assert.ok(VERBODEN_AANVRAAGVELDEN.includes('portefeuille_bestand'));
+  });
+
+  test('met een objectlijst komt er een portefeuilleblad', async () => {
+    const csv = [
+      'referentie;straat;huisnummer;postcode;plaats;dakoppervlak;bouwjaar;energielabel',
+      'T-1;Proefstraat;1;3011AA;Rotterdam;2400;1998;C',
+      'T-2;Proefstraat;2;3011AB;Rotterdam;1800;2004;B',
+      'T-3;Testkade;7;3011AC;Rotterdam;3600;1972;F',
+    ].join('\n');
+    const f = await verzamelFeiten({ vastgoedtype: 'portefeuille', gemeente: 'Rotterdam', portefeuille_csv: csv });
+    assert.ok(!f._blokkade, f._blokkade);
+    const r = stelSamen(f);
+    const m = r.modules.find((x) => x.sleutel === 'portefeuille');
+    assert.ok(m, 'de portefeuillemodule ontbreekt');
+    assert.equal(m.status, MODULESTATUS.GEREED);
+    /* Geen enkel blok mag een object als tekst afdrukken. */
+    assert.ok(!JSON.stringify(m.blokken).includes('[object Object]'));
+  });
+
+  test('het portefeuilleblad verschijnt NIET bij een pandrapportage', () => {
+    const r = stelSamen(feitenBasis());
+    assert.ok(!r.modules.some((m) => m.sleutel === 'portefeuille'));
   });
 });

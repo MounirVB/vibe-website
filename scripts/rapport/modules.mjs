@@ -21,6 +21,7 @@
    ========================================================================== */
 import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
 import { oplossingenModule } from './oplossingen.mjs';
+import { portefeuilleModule } from './module-portefeuille.mjs';
 
 export const MODULESTATUS = { GEREED: 'GEREED', LEEG: 'LEEG', GEWEIGERD: 'GEWEIGERD' };
 
@@ -855,6 +856,9 @@ export const MODULES = [
      hebben dat niet, welk van de dertien labels er ook op staat. */
   { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
   { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
+  /* `alleenBijEntiteit`: de portefeuillemodule heeft geen betekenis bij één
+     pand, en het pandblad geen betekenis bij een lijst van vierhonderd. */
+  { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, alleenBijEntiteit: ['portefeuille'] },
   { sleutel: 'oplossingen', fn: oplossingenModule, minimumset: false },
   { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true },
   { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false },
