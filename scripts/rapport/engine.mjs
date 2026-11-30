@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
 import { gebied as cbsGebied } from './adapters/cbs-gebiedsindelingen.mjs';
+import { naarStatcode } from './gebieden/stelsels.mjs';
 import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module-gebied.mjs';
 import { VASTGOEDTYPEN } from './contracten.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
@@ -287,11 +288,22 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
          Locatieserver hem levert — vier cijfers, '0202'. CBS Gebiedsindelingen
          kent alleen de statcode 'GM0202', en antwoordde dus letterlijk
          "'0202' staat niet in de 342 gemeente-gebieden van jaarcode 2026".
-         Dat de adapter dáár zo duidelijk over is, is de reden dat dit in één
-         meting te vinden was in plaats van als een leeg blad te eindigen. */
-      const statcode = /^\d{4}$/.test(String(gem.gemeentecode))
-        ? `GM${gem.gemeentecode}`
-        : String(gem.gemeentecode);
+
+         De eerste reparatie was een regexp ter plekke: /^\d{4}$/ dan 'GM'
+         ervoor. Die werkt voor een gemeente en is fout voor al het andere —
+         een wijkcode 'WK020216' zou er ongemoeid doorheen gaan en een code
+         van drie cijfers zou stil een voorloopnul missen. `naarStatcode()`
+         uit gebieden/stelsels.mjs kent de vijf stelsels die deze repo
+         werkelijk gebruikt en WEIGERT wat er niet in past, met de reden. */
+      const vertaald = naarStatcode(gem.gemeentecode, { soort: 'gemeente' });
+      if (!vertaald.ok) {
+        feiten[GEBIEDSAGGREGATIE] = {
+          status: B.STATUS.FOUT, waarde: null,
+          waarom: `de gemeentecode is niet om te zetten naar een CBS-statcode: ${vertaald.waarom}`,
+        };
+        return feiten;
+      }
+      const statcode = vertaald.statcode;
 
       const grens = await cbsGebied({
         rubriek: 'gemeente',

@@ -15,6 +15,9 @@
     "seo:classificatie:controle": "node scripts/seo/classificeer.mjs --controle",
     "qa:nieuws": "node scripts/seo/qa-nieuws.mjs",
     "test:seo": "node --test \"scripts/seo/test/*.test.mjs\"",
-    "qa:host": "node scripts/seo/qa-host.mjs"
+    "qa:host": "node scripts/seo/qa-host.mjs",
+    "test": "node scripts/toets.mjs",
+    "test:serieel": "node scripts/toets.mjs --serieel",
+    "test:lijst": "node scripts/toets.mjs --lijst"
   }
 }
