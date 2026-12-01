@@ -7,6 +7,8 @@
      node scripts/rapport/gebiedsprofielen/cli.mjs --provincie Gelderland
      node scripts/rapport/gebiedsprofielen/cli.mjs --alles [--vanaf N] [--aantal N]
      node scripts/rapport/gebiedsprofielen/cli.mjs --lijst        wat staat er al
+     node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd    wat moet opnieuw
+     node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd --vernieuwen
      node scripts/rapport/gebiedsprofielen/cli.mjs ... --droog     niets schrijven
 
    WAAROM DIT BESTAAT, en waarom het niet `meet.mjs` is.
@@ -35,7 +37,7 @@
    en de zonbulk één voor alle 361 (964.609 B). Die twee worden dus één keer
    gehaald, ongeacht hoeveel gemeenten er volgen.
    ========================================================================== */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { naarStatcode } from '../gebieden/stelsels.mjs';
@@ -43,7 +45,9 @@ import { maakGebied } from '../gebieden/entiteiten.mjs';
 import { gebiedsaggregatie } from '../adapters/bag-aggregatie.mjs';
 import { haalZonbulk, zonUitBulk, nieuweTeller } from './bouw.mjs';
 import { maakGebiedsprofiel } from './profiel.mjs';
-import { bewaar, bouwIndex, bewaarIndex, WORTEL, INDEXBESTAND } from './opslag.mjs';
+import {
+  bewaar, bouwIndex, bewaarIndex, lees as leesProfiel, WORTEL, STANDAARDMAP, INDEXBESTAND,
+} from './opslag.mjs';
 import { MOMENT } from './bronmeting.mjs';
 
 const argv = process.argv.slice(2);
@@ -139,88 +143,242 @@ async function bouwGemeente(feature, bulkZon) {
   };
 }
 
+/* ============================================================================
+   VEROUDERING — welke profielen moeten opnieuw, en waarom precies die
+   ----------------------------------------------------------------------------
+   DE SCHEDULER HAD HIER GEEN ANTWOORD OP. Hij ziet per entiteit dat een bron
+   is veranderd — gemeten: "342 nieuw van 342 entiteiten" voor
+   bestuurlijke_gebieden — en herberekent daarna de PROFIELEN die bij die
+   entiteiten horen. Maar dat zijn `scheduler/profielen.mjs`-profielen: staande
+   rapportage-abonnementen. Gebiedsprofielen staan daar niet in, en de cyclus
+   meldde dus trouw "0 van 0 profielen herberekend".
+
+   VIER REDENEN OM OPNIEUW TE BOUWEN, en alle vier zonder netwerk vast te
+   stellen uit wat het profiel zelf draagt:
+
+     ONTBREEKT     de gemeente staat in het register en heeft geen profiel
+     JAARGANG      het profiel is van een andere jaargang dan het register
+     OPGEHEVEN     er ligt een profiel voor een gemeente die niet meer bestaat
+     ONVOLLEDIG    het profiel draagt minder velden dan de drempel
+
+   DE VIJFDE REDEN IS ER MET OPZET NIET: ouderdom in dagen. Een profiel is niet
+   verouderd omdat er tijd is verstreken maar omdat zijn INVOER is veranderd.
+   Een klok zou elke nacht 342 gemeenten herbouwen voor niets; gemeten kost dat
+   alleen voor Groningen al 218 s.
+   ========================================================================== */
+export const VEROUDERING = Object.freeze({
+  ONTBREEKT: 'ONTBREEKT',
+  JAARGANG: 'JAARGANG',
+  OPGEHEVEN: 'OPGEHEVEN',
+  ONVOLLEDIG: 'ONVOLLEDIG',
+});
+
+/**
+ * Welke profielen opnieuw moeten, gegeven het register.
+ *
+ * `register` is een lijst `{statcode, naam, jaarcode}` — dat is wat de
+ * grenzencollectie levert. Geen netwerk: deze functie leest alleen de map.
+ */
+export function verouderd(register, { wortel = undefined, drempel = 1 } = {}) {
+  const opties = wortel ? { wortel } : {};
+  const uit = [];
+  const inRegister = new Set();
+
+  for (const r of register) {
+    const s = naarStatcode(r.statcode, { soort: 'gemeente' });
+    if (!s.ok) continue;
+    inRegister.add(s.statcode);
+    const ent = maakGebied({
+      soort: 'gemeente', identificatie: s.statcode, naam: r.naam || s.statcode, jaargang: r.jaarcode,
+    });
+    if (!ent.ok) continue;
+    const gelezen = leesProfiel(ent.gebied, opties);
+    if (!gelezen.ok) {
+      uit.push({ statcode: s.statcode, naam: r.naam, reden: VEROUDERING.ONTBREEKT, waarom: gelezen.waarom });
+      continue;
+    }
+    if (Number(gelezen.profiel?.gebied?.jaargang) !== Number(r.jaarcode)) {
+      uit.push({
+        statcode: s.statcode, naam: r.naam, reden: VEROUDERING.JAARGANG,
+        waarom: `het profiel is van jaargang ${gelezen.profiel?.gebied?.jaargang}, het register van ${r.jaarcode}`,
+      });
+      continue;
+    }
+    if (Number(gelezen.profiel?.dekking?.velden_gevuld || 0) < drempel) {
+      uit.push({
+        statcode: s.statcode, naam: r.naam, reden: VEROUDERING.ONVOLLEDIG,
+        waarom: `${gelezen.profiel?.dekking?.velden_gevuld || 0} velden gevuld, drempel is ${drempel}`,
+      });
+    }
+  }
+
+  /* OPGEHEVEN GEMEENTEN. Een profiel dat blijft liggen voor een gemeente die
+     is samengevoegd, levert bij een rapportage een telling over een gebied dat
+     niet meer bestaat — en die rapportage zou GEMETEN zeggen. */
+  for (const bestaand of bestaandeProfielen({ wortel })) {
+    if (!inRegister.has(bestaand)) {
+      uit.push({
+        statcode: bestaand, naam: null, reden: VEROUDERING.OPGEHEVEN,
+        waarom: 'deze code staat niet in het huidige register; de gemeente is opgeheven of hernoemd',
+      });
+    }
+  }
+  return uit;
+}
+
+/** De codes waarvoor er een profiel op schijf ligt. Geen netwerk. */
+export function bestaandeProfielen({ wortel = undefined } = {}) {
+  const map = join(wortel || STANDAARDMAP, 'gemeente');
+  if (!existsSync(map)) return [];
+  return readdirSync(map)
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => n.replace(/@.*$/, '').replace(/\.json$/, ''));
+}
+
+/* ============================================================================
+   DE OPDRACHTREGEL STAAT ACHTER EEN WACHT
+   ----------------------------------------------------------------------------
+   Zonder die wacht draait dit bestand zijn pas bij ELKE import. Dat is in deze
+   ronde al twee keer misgegaan: `scripts/seo/integreer-conversie.mjs` heeft
+   hetzelfde probleem, en daardoor kon een poort zijn beleid niet hergebruiken
+   en moest die het naast zich neerleggen in een tweede kopie.
+
+   `verouderd()` en `bestaandeProfielen()` hierboven zijn juist bedoeld om door
+   de scheduler en door toetsen te worden aangeroepen. Die mogen geen
+   netwerkverzoeken en geen grenzenophaling uitlokken.
+   ========================================================================== */
+const ALS_SCRIPT = import.meta.url === `file://${process.argv[1]}`;
+
+if (ALS_SCRIPT) {
+  await (async () => {
 /* ============================================================== opdrachtregel */
-if (heeft('lijst')) {
-  const pad = join(WORTEL, INDEXBESTAND);
-  if (!existsSync(pad)) {
-    console.log(`geen voorraad: ${join(WORTEL, INDEXBESTAND)} bestaat niet`);
+  if (heeft('lijst')) {
+    const pad = join(WORTEL, INDEXBESTAND);
+    if (!existsSync(pad)) {
+      console.log(`geen voorraad: ${join(WORTEL, INDEXBESTAND)} bestaat niet`);
+      process.exit(0);
+    }
+    const idx = JSON.parse(readFileSync(pad, 'utf8'));
+    const rijen = idx.gebieden || idx.profielen || [];
+    console.log(`VOORRAAD  ${rijen.length} profiel(en) in ${WORTEL}`);
+    for (const r of rijen.slice(0, 20)) {
+      console.log(`  ${String(r.identificatie || r.id).padEnd(12)} ${String(r.naam || '').padEnd(28)} velden ${r.velden_gevuld ?? '?'}`);
+    }
     process.exit(0);
   }
-  const idx = JSON.parse(readFileSync(pad, 'utf8'));
-  const rijen = idx.gebieden || idx.profielen || [];
-  console.log(`VOORRAAD  ${rijen.length} profiel(en) in ${WORTEL}`);
-  for (const r of rijen.slice(0, 20)) {
-    console.log(`  ${String(r.identificatie || r.id).padEnd(12)} ${String(r.naam || '').padEnd(28)} velden ${r.velden_gevuld ?? '?'}`);
+
+  const g = await haalGrenzen();
+  const alle = (g.geo.features || []).filter((f) => f.properties?.statcode);
+  console.log(`GRENZEN   ${alle.length} gemeenten, ${g.verzoeken} verzoek(en)`);
+
+  const teller = nieuweTeller();
+  let bulkZon = null;
+  try {
+    const b = await haalZonbulk({ teller, moment: MOMENT.PER_UITGAVE });
+    bulkZon = b.ok ? b : null;
+    console.log(`ZONBULK   ${bulkZon ? `${bulkZon.rijen?.length ?? '?'} rijen` : `niet gehaald: ${b.waarom}`}`);
+  } catch (e) {
+    console.log(`ZONBULK   niet gehaald: ${e.message}`);
   }
-  process.exit(0);
-}
 
-const g = await haalGrenzen();
-const alle = (g.geo.features || []).filter((f) => f.properties?.statcode);
-console.log(`GRENZEN   ${alle.length} gemeenten, ${g.verzoeken} verzoek(en)`);
-
-const teller = nieuweTeller();
-let bulkZon = null;
-try {
-  const b = await haalZonbulk({ teller, moment: MOMENT.PER_UITGAVE });
-  bulkZon = b.ok ? b : null;
-  console.log(`ZONBULK   ${bulkZon ? `${bulkZon.rijen?.length ?? '?'} rijen` : `niet gehaald: ${b.waarom}`}`);
-} catch (e) {
-  console.log(`ZONBULK   niet gehaald: ${e.message}`);
-}
-
-/* Welke gemeenten. Geen van de drie vlaggen = niets doen, met de uitleg. */
-let doel = [];
-if (vlag('gemeenten')) {
-  const codes = new Set(vlag('gemeenten').split(',').map((s) => s.trim()).filter(Boolean));
-  doel = alle.filter((f) => codes.has(f.properties.statcode)
-    || codes.has(naarStatcode(f.properties.statcode, { soort: 'gemeente' }).statcode));
-} else if (vlag('provincie')) {
-  console.error('--provincie is NIET gebouwd: de grenzencollectie draagt geen provincienaam per '
-    + 'gemeente. Gebruik --gemeenten met de codes, of --alles.');
-  process.exit(1);
-} else if (heeft('alles')) {
-  const vanaf = Number(vlag('vanaf') || 0);
-  const aantal = Number(vlag('aantal') || alle.length);
-  doel = alle.slice(vanaf, vanaf + aantal);
-} else {
-  console.error('geef --gemeenten <codes>, --alles, of --lijst. Zonder keuze bouwt dit script niets.');
-  process.exit(1);
-}
-
-console.log(`DOEL      ${doel.length} gemeente(n)${DROOG ? ' — DROOG, er wordt niets geschreven' : ''}`);
-
-const uitkomsten = [];
-for (const [i, f] of doel.entries()) {
-  const r = await bouwGemeente(f, bulkZon);
-  uitkomsten.push(r);
-  const velden = r.profiel?.dekking?.velden_gevuld ?? 0;
-  let bewaard = '(droog)';
-  if (!DROOG && r.ok && r.profiel) {
-    const b = bewaar(r.profiel);
-    bewaard = b.ok ? 'bewaard' : `NIET bewaard: ${b.waarom}`;
-  } else if (!r.ok) {
-    bewaard = `overgeslagen: ${r.waarom || r.agg_waarom}`;
+  /* ---- --verouderd: welke profielen moeten opnieuw, en waarom ---- */
+  if (heeft('verouderd')) {
+    const lijst = verouderd(
+      alle.map((f) => ({
+        statcode: f.properties.statcode,
+        naam: f.properties.statnaam,
+        jaarcode: f.properties.jaarcode,
+      })),
+      { drempel: Number(vlag('drempel') || 1) },
+    );
+    const per = {};
+    for (const r of lijst) per[r.reden] = (per[r.reden] || 0) + 1;
+    console.log(`VEROUDERD ${lijst.length} van ${alle.length}`);
+    for (const [k, v] of Object.entries(per).sort((a, b) => b[1] - a[1])) {
+      console.log(`  ${String(v).padStart(4)}  ${k}`);
+    }
+    for (const r of lijst.slice(0, 15)) {
+      console.log(`    ${r.statcode} ${String(r.naam || '').padEnd(24)} ${r.reden} — ${String(r.waarom).slice(0, 80)}`);
+    }
+    if (lijst.length > 15) console.log(`    … en nog ${lijst.length - 15}`);
+    if (!heeft('vernieuwen')) {
+      console.log('');
+      console.log('Draai met --verouderd --vernieuwen om precies deze opnieuw te bouwen.');
+      process.exit(0);
+    }
+    /* --vernieuwen: alleen de verouderde, en niets anders. */
+    const codes = new Set(lijst.filter((r) => r.reden !== VEROUDERING.OPGEHEVEN).map((r) => r.statcode));
+    const teBouwen = alle.filter((f) => codes.has(
+      naarStatcode(f.properties.statcode, { soort: 'gemeente' }).statcode,
+    ));
+    console.log(`TE BOUWEN ${teBouwen.length} (opgeheven profielen worden NIET verwijderd; dat is een eigen handeling)`);
+    for (const [i, f] of teBouwen.entries()) {
+      const r = await bouwGemeente(f, bulkZon);
+      let bewaard = '(droog)';
+      if (!DROOG && r.ok && r.profiel) {
+        const b = bewaar(r.profiel);
+        bewaard = b.ok ? 'bewaard' : `NIET bewaard: ${b.waarom}`;
+      }
+      console.log(`  ${String(i + 1).padStart(4)}/${teBouwen.length}  ${r.code} ${String(r.naam || '').padEnd(24)} ${bewaard}`);
+    }
+    if (!DROOG) bewaarIndex(bouwIndex());
+    process.exit(0);
   }
-  console.log(`  ${String(i + 1).padStart(4)}/${doel.length}  ${r.code} ${String(r.naam || '').padEnd(26)} `
-    + `panden ${String(r.panden ?? '—').padStart(7)}  velden ${velden}/9  ${String(r.ms).padStart(6)} ms  ${bewaard}`);
-}
 
-if (!DROOG) {
-  const idx = bouwIndex();
-  const bi = bewaarIndex(idx);
-  console.log(`INDEX     ${bi.ok ? bi.pad : `niet geschreven: ${bi.waarom}`}`);
-}
-
-const geslaagd = uitkomsten.filter((r) => r.ok).length;
-const ms = uitkomsten.reduce((a, r) => a + (r.ms || 0), 0);
-console.log('');
-console.log(`GEBOUWD   ${geslaagd} van ${doel.length}`);
-console.log(`VERZOEKEN bouwlaag ${teller.verzoeken} (grenzen ${g.verzoeken} apart geteld)`);
-console.log(`TIJD      ${Math.round(ms / 100) / 10} s aan tellingen`);
-if (geslaagd < doel.length) {
-  console.log('NIET GEBOUWD:');
-  for (const r of uitkomsten.filter((x) => !x.ok)) {
-    console.log(`  ${r.code} — ${r.waarom || r.agg_waarom || 'geen reden gegeven'}`);
+  /* Welke gemeenten. Geen van de drie vlaggen = niets doen, met de uitleg. */
+  let doel = [];
+  if (vlag('gemeenten')) {
+    const codes = new Set(vlag('gemeenten').split(',').map((s) => s.trim()).filter(Boolean));
+    doel = alle.filter((f) => codes.has(f.properties.statcode)
+      || codes.has(naarStatcode(f.properties.statcode, { soort: 'gemeente' }).statcode));
+  } else if (vlag('provincie')) {
+    console.error('--provincie is NIET gebouwd: de grenzencollectie draagt geen provincienaam per '
+      + 'gemeente. Gebruik --gemeenten met de codes, of --alles.');
+    process.exit(1);
+  } else if (heeft('alles')) {
+    const vanaf = Number(vlag('vanaf') || 0);
+    const aantal = Number(vlag('aantal') || alle.length);
+    doel = alle.slice(vanaf, vanaf + aantal);
+  } else {
+    console.error('geef --gemeenten <codes>, --alles, of --lijst. Zonder keuze bouwt dit script niets.');
+    process.exit(1);
   }
+
+  console.log(`DOEL      ${doel.length} gemeente(n)${DROOG ? ' — DROOG, er wordt niets geschreven' : ''}`);
+
+  const uitkomsten = [];
+  for (const [i, f] of doel.entries()) {
+    const r = await bouwGemeente(f, bulkZon);
+    uitkomsten.push(r);
+    const velden = r.profiel?.dekking?.velden_gevuld ?? 0;
+    let bewaard = '(droog)';
+    if (!DROOG && r.ok && r.profiel) {
+      const b = bewaar(r.profiel);
+      bewaard = b.ok ? 'bewaard' : `NIET bewaard: ${b.waarom}`;
+    } else if (!r.ok) {
+      bewaard = `overgeslagen: ${r.waarom || r.agg_waarom}`;
+    }
+    console.log(`  ${String(i + 1).padStart(4)}/${doel.length}  ${r.code} ${String(r.naam || '').padEnd(26)} `
+      + `panden ${String(r.panden ?? '—').padStart(7)}  velden ${velden}/9  ${String(r.ms).padStart(6)} ms  ${bewaard}`);
+  }
+
+  if (!DROOG) {
+    const idx = bouwIndex();
+    const bi = bewaarIndex(idx);
+    console.log(`INDEX     ${bi.ok ? bi.pad : `niet geschreven: ${bi.waarom}`}`);
+  }
+
+  const geslaagd = uitkomsten.filter((r) => r.ok).length;
+  const ms = uitkomsten.reduce((a, r) => a + (r.ms || 0), 0);
+  console.log('');
+  console.log(`GEBOUWD   ${geslaagd} van ${doel.length}`);
+  console.log(`VERZOEKEN bouwlaag ${teller.verzoeken} (grenzen ${g.verzoeken} apart geteld)`);
+  console.log(`TIJD      ${Math.round(ms / 100) / 10} s aan tellingen`);
+  if (geslaagd < doel.length) {
+    console.log('NIET GEBOUWD:');
+    for (const r of uitkomsten.filter((x) => !x.ok)) {
+      console.log(`  ${r.code} — ${r.waarom || r.agg_waarom || 'geen reden gegeven'}`);
+    }
+  }
+  })();
 }
