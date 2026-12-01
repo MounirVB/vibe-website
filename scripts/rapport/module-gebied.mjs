@@ -465,8 +465,13 @@ function grondvlak(w, t) {
 
 function oppervlakBlok(w, grond) {
   const dak = w?.dakoppervlak || {};
-  const reden = zonderPunt(dak.waarom
-    || 'de BAG draagt geen dakoppervlak; dat staat in de 3DBAG en is daar per pand opvraagbaar');
+  /* BACKTICKS HOREN NIET OP EEN BLAD. De reden komt uit de adapterlaag en
+     noemt daar veldnamen met accenten erom: "`bag:pand` levert de
+     pandcontour". Dat is juist in code en leest op papier als een typefout.
+     Een lezer ziet de naam liever zonder opmaakteken dan met. */
+  const reden = zonderPunt(String(dak.waarom
+    || 'de BAG draagt geen dakoppervlak; dat staat in de 3DBAG en is daar per pand opvraagbaar')
+    .replace(/`/g, ''));
   const rijen = [];
 
   if (grond.som != null) {
@@ -474,11 +479,41 @@ function oppervlakBlok(w, grond) {
   } else {
     rijen.push(['Grondvlak van de panden', '—', grond.waarom]);
   }
-  rijen.push([
-    'Dakoppervlak',
-    '—',
-    'de BAG draagt dit gegeven niet; de pandcontour is de projectie van het dak op de grond',
-  ]);
+  /* ==========================================================================
+     NAAD 1 — HET DAKOPPERVLAK, VOORWAARDELIJK
+     --------------------------------------------------------------------------
+     Hier stond een ONVOORWAARDELIJKE streep met de tekst "de BAG draagt dit
+     gegeven niet". Dat is waar over de BAG en niet over dit rapport: een
+     vooraf berekend gebiedsprofiel kan het dakoppervlak WEL dragen, uit de
+     3DBAG. Gemeten in de bronmeting van die laag: `bag:pand` draagt de
+     pandcontour en geen dakvlak, en `wfs:PropertyName` maakt het antwoord 41 %
+     kleiner maar laat de geometrie erin (869 van 869 features hielden hun
+     contour). Het dakoppervlak staat per pand in de 3DBAG als
+     `b3_opp_dak_plat` en `b3_opp_dak_schuin`.
+
+     `voorRapportage()` levert daarom `waarde.dakoppervlak` met
+     `{som_m2, panden_gemeten, methode, dekking}` zodra een profiel het draagt.
+     Zonder profiel, of met een profiel dat de 3DBAG-tegels niet had, blijft de
+     streep staan MET de reden die de laag zelf meegeeft — er wordt niets
+     geschat.
+
+     DE NOEMER HOORT ERBIJ, net als bij het grondvlak hierboven: een som over
+     een onbekend aantal panden is geen meting. Daarom alleen afdrukken wanneer
+     `panden_gemeten` er ook is. */
+  const dakSom = isGetal(dak.som_m2) ? dak.som_m2 : null;
+  if (dakSom != null && isGetal(dak.panden_gemeten) && dak.panden_gemeten > 0) {
+    const dekking = isGetal(dak.dekking)
+      ? ` Dat is ${getal(Math.round(dak.dekking * 1000) / 10, 1)} % van de panden in dit gebied.`
+      : '';
+    rijen.push([
+      'Dakoppervlak',
+      `${getal(dakSom)} m²`,
+      `gemeten over ${getal(dak.panden_gemeten)} panden${dak.methode ? ` — ${zonderPunt(dak.methode)}` : ''}.`
+        + dekking,
+    ]);
+  } else {
+    rijen.push(['Dakoppervlak', '—', reden]);
+  }
 
   return {
     soort: 'tabel',

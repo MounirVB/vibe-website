@@ -178,16 +178,43 @@ test('voorRapportage weigert een profiel zonder pandtelling', () => {
   assert.equal(module.status, MODULESTATUS.LEEG);
 });
 
-test('de bestaande module toont het dakoppervlak nog NIET — dat is de open naad', () => {
+test('NAAD 1 IS GELEGD: de module toont het dakoppervlak uit het profiel', () => {
+  /* DEZE TOETS IS OMGEZET, en dat is waarvoor hij bestond.
+
+     Hij pinde vast dat `oppervlakBlok()` in module-gebied.mjs het
+     dakoppervlak ONVOORWAARDELIJK op een streep zette, met de tekst "de BAG
+     draagt dit gegeven niet". Dat is waar over de BAG en niet over dit
+     rapport: een vooraf berekend profiel draagt het getal wel, uit de 3DBAG.
+
+     De push is nu voorwaardelijk. Met een som EN een noemer komt het getal op
+     het blad; zonder blijft de streep staan met de reden die deze laag zelf
+     meegeeft. Die tweede helft staat in de toets eronder. */
   const p = profielVan({
     dak: { plat_m2: 1200000, schuin_m2: 1800000, panden_met_dakmeting: 91000, route: 'drie_d_bag_tegels' },
   });
   const feit = voorRapportage(p);
   assert.equal(feit.waarde.dakoppervlak.som_m2, 3000000, 'het profiel draagt het getal');
+
   const module = gebiedModule({ gebiedsaggregatie: feit }, { entiteit: 'gebied' });
   const tabel = module.blokken.find((b) => b.kop && b.kop.startsWith('Oppervlak'));
   const rij = tabel.rijen.find((r) => r[0] === 'Dakoppervlak');
-  assert.equal(rij[1], '—', 'oppervlakBlok() in module-gebied.mjs zet dit onvoorwaardelijk op een streep');
+  assert.notEqual(rij[1], '—', 'het profiel draagt een som; dan hoort er geen streep te staan');
+  assert.match(rij[1], /3\.000\.000 m²/, `de som hoort op het blad te staan, kreeg "${rij[1]}"`);
+
+  /* DE NOEMER HOORT ERBIJ. Een som over een onbekend aantal panden is geen
+     meting, en dat is precies de regel die het grondvlak hierboven al volgt. */
+  assert.match(rij[2], /91\.000 panden/, `de verantwoording noemt de noemer niet: "${rij[2]}"`);
+});
+
+test('en zonder dakmeting blijft de streep staan MET de reden van deze laag', () => {
+  /* De keerzijde. Zou de push onvoorwaardelijk de som gaan afdrukken, dan zou
+     een profiel zonder 3DBAG-tegels een leeg of verzonnen getal krijgen. */
+  const feit = voorRapportage(profielVan());
+  const module = gebiedModule({ gebiedsaggregatie: feit }, { entiteit: 'gebied' });
+  const tabel = module.blokken.find((b) => b.kop && b.kop.startsWith('Oppervlak'));
+  const rij = tabel.rijen.find((r) => r[0] === 'Dakoppervlak');
+  assert.equal(rij[1], '—', 'zonder dakmeting hoort hier een streep te staan en geen schatting');
+  assert.ok(rij[2] && rij[2].length > 20, 'en een streep zonder reden is onbruikbaar');
 });
 
 test('voorSeo laat alleen publieke velden door en noemt de credits', () => {

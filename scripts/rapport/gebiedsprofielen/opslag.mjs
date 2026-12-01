@@ -31,12 +31,56 @@
    niemand hem per ongeluk wegrefactort.
    ========================================================================== */
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { inhoudshash } from '../actualisatie.mjs';
 import { SOORTEN } from '../gebieden/stelsels.mjs';
 
 /** Het standaardpad. Een literaal, zie de naad hierboven. */
 export const WORTEL = 'data/gebiedsprofielen';
+
+/* ============================================================================
+   HET RELATIEVE PAD WORDT TEGEN DE REPOWORTEL OPGELOST
+   ----------------------------------------------------------------------------
+   GEMETEN VAL, en zij was stil. `WORTEL` is een relatieve literaal, en dat
+   MOET hij blijven: `scripts/sync/codelezer.mjs` leidt de datasets af uit
+   padliteralen in de code, en een samengesteld pad verdwijnt uit de
+   afhankelijkheidsgraaf. Zie de naad in de kop van dit bestand.
+
+   Maar een relatief pad wordt opgelost tegen de WERKDIRECTORY van het proces,
+   en de rapportageketen draait niet altijd vanuit de repowortel. Gemeten op
+   1 december 2026:
+
+     cwd = repowortel   lees({soort:'gemeente', identificatie:'GM0014'})  GEVONDEN
+     cwd = /tmp         dezelfde aanroep                                  NIET gevonden
+
+   En de melding die daarbij hoort is "er ligt geen vooraf berekend profiel
+   voor gemeente GM0014" — een correcte zin over een verkeerde map. De engine
+   zou dan stil de duurdere weg nemen (voor Arnhem 8 verzoeken en 89 s) zonder
+   dat er iets rood wordt, want géén profiel is een geldige uitkomst.
+
+   `STANDAARDMAP` lost de literaal daarom op tegen de repowortel, afgeleid uit
+   de plek van DIT bestand, en is de standaardwaarde van elke functie hier. Een
+   pad dat de aanroeper zelf meegeeft blijft ongemoeid — de toetsen en het
+   meetharnas geven hun eigen map mee, en relatief is daar relatief aan hun
+   eigen werkdirectory.
+   ========================================================================== */
+const REPOWORTEL = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
+
+/**
+ * De STANDAARDmap, absoluut.
+ *
+ * ALLEEN DE STANDAARD WORDT OPGELOST, en dat is een correctie op een eerste
+ * versie die ELKE relatieve wortel tegen de repowortel oploste. Daarmee werd
+ * ook een expliciete keuze van de aanroeper overruled: `padVan(x, { wortel:
+ * 'x' })` gaf `<repowortel>/x` in plaats van `x`. Een aanroeper die zelf een
+ * pad meegeeft — de toetsen, het meetharnas — bedoelt dat pad, en relatief is
+ * dan relatief aan zijn eigen werkdirectory.
+ *
+ * `WORTEL` blijft de relatieve literaal, want scripts/sync/codelezer.mjs leidt
+ * de datasets uit padliteralen af; `datamappen()` vindt hem daar.
+ */
+export const STANDAARDMAP = join(REPOWORTEL, WORTEL);
 
 /** De naam van het indexbestand binnen de wortel. */
 export const INDEXBESTAND = 'index.json';
@@ -50,7 +94,8 @@ function schoon(tekst) {
 }
 
 /** Het pad van één profiel, of de reden dat er geen pad is. */
-export function padVan(gebied, { wortel = WORTEL } = {}) {
+export function padVan(gebied, { wortel = STANDAARDMAP } = {}) {
+  const map = wortel;
   if (!gebied?.soort || !SOORTEN[gebied.soort]) {
     return { ok: false, waarom: `'${gebied?.soort}' is geen bekende gebiedssoort` };
   }
@@ -63,7 +108,7 @@ export function padVan(gebied, { wortel = WORTEL } = {}) {
     };
   }
   const jaar = gebied.jaargang ? `@${Number(gebied.jaargang)}` : '';
-  return { ok: true, pad: join(wortel, gebied.soort, `${gebied.identificatie}${jaar}.json`) };
+  return { ok: true, pad: join(map, gebied.soort, `${gebied.identificatie}${jaar}.json`) };
 }
 
 /**
@@ -71,7 +116,7 @@ export function padVan(gebied, { wortel = WORTEL } = {}) {
  * het is gelukt — `ongewijzigd` is een uitkomst waar de invalidatielaag op
  * rekent.
  */
-export function bewaar(profiel, { wortel = WORTEL, nu = null } = {}) {
+export function bewaar(profiel, { wortel = STANDAARDMAP, nu = null } = {}) {
   if (!profiel?.gebied) return { ok: false, waarom: 'dit is geen profiel' };
   /* GEEN LEEG PROFIEL OP SCHIJF. De grens is NIET "geen pandtelling": een
      bedrijventerrein heeft geen pandtelling en wél oppervlakte in hectares met
@@ -117,7 +162,7 @@ function schrijf(pad, profiel, hash, nu, extra) {
 }
 
 /** Leest een profiel, of zegt waarom er geen is. */
-export function lees(gebied, { wortel = WORTEL } = {}) {
+export function lees(gebied, { wortel = STANDAARDMAP } = {}) {
   const p = padVan(gebied, { wortel });
   if (!p.ok) return p;
   if (!existsSync(p.pad)) {
@@ -138,7 +183,7 @@ export function lees(gebied, { wortel = WORTEL } = {}) {
 }
 
 /** Bouwt de index uit wat er werkelijk op schijf ligt. */
-export function bouwIndex({ wortel = WORTEL } = {}) {
+export function bouwIndex({ wortel = STANDAARDMAP } = {}) {
   const rijen = [];
   const fouten = [];
   if (!existsSync(wortel)) {
@@ -174,7 +219,7 @@ export function bouwIndex({ wortel = WORTEL } = {}) {
 }
 
 /** Schrijft de index weg. Geen index zonder profielen. */
-export function bewaarIndex({ wortel = WORTEL } = {}) {
+export function bewaarIndex({ wortel = STANDAARDMAP } = {}) {
   const index = bouwIndex({ wortel });
   if (!index.ok) return index;
   if (!index.aantal) {

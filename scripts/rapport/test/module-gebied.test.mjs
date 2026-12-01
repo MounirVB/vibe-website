@@ -434,7 +434,21 @@ describe('gebiedModule — geen getal dat elders is gemeten', () => {
     assert.ok(opp);
     const dak = opp.rijen.find((r) => r[0] === 'Dakoppervlak');
     assert.equal(dak[1], '—');
-    assert.match(dak[2], /BAG draagt dit gegeven niet/);
+    /* DE REDEN KOMT NU UIT DE LAAG DIE HET WEET, en niet uit een vaste zin in
+       de module. Hier stond /BAG draagt dit gegeven niet/ — een tekst die
+       `oppervlakBlok()` onvoorwaardelijk zelf schreef. Sinds NAAD 1 is gelegd
+       is die push voorwaardelijk, en bij een lege meting draagt de rij de
+       reden die de adapter meegeeft. Die is specifieker: hij noemt het veld
+       (bag:pand), wat het wél levert (de pandcontour) en waar het dakvlak
+       staat (de 3DBAG).
+
+       De assertie meet daarom de SUBSTANTIE en niet één formulering: de BAG
+       heeft het niet, en de 3DBAG wel. */
+    assert.match(dak[2], /BAG draagt geen dakoppervlak/);
+    assert.match(dak[2], /3DBAG/);
+    /* En er staan geen accenten in: een backtick is een codemarkering en
+       leest op papier als een typefout. */
+    assert.ok(!dak[2].includes('`'), `de verantwoording draagt een backtick: "${dak[2]}"`);
     assert.match(opp.voet, /ondergrens van het dakvlak/i);
     assert.ok(!/dakhellingsfactor.{0,40}×|maal 1[,.]/.test(opp.voet), 'er wordt niet opgehoogd');
     /* En die zin staat er ÉÉN keer, ook al zegt de adapter hem zelf ook. */

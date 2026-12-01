@@ -31,6 +31,11 @@ import {
 } from './capaciteit/index.mjs';
 import { bestandenUitVoorraad } from './capaciteit/voorraad.mjs';
 import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module-gebied.mjs';
+/* NAAD 2 van de gebiedsprofielenlaag: een vooraf berekend profiel in plaats
+   van per rapportage tellen. Beide synchroon en zonder netwerk. */
+import { maakGebied } from './gebieden/entiteiten.mjs';
+import { lees as leesProfiel } from './gebiedsprofielen/opslag.mjs';
+import { voorRapportage } from './gebiedsprofielen/profiel.mjs';
 import { VASTGOEDTYPEN } from './contracten.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
 import { verwerkPortefeuille } from './portefeuille.mjs';
@@ -333,7 +338,41 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       });
       const polygoon = grens?.waarde?.geometrie || null;
       if (polygoon) {
-        await vulGebiedsaggregatie(feiten, { polygoon });
+        /* ==================================================================
+           EERST HET VOORAF BEREKENDE PROFIEL, dan pas zelf tellen
+           ------------------------------------------------------------------
+           NAAD 2 uit gebiedsprofielen/index.mjs, en de plek is met opzet HIER
+           en niet hoger. Een ronde lang stond in die beschrijving dat het
+           inhaakpunt boven de grensstap hoorde, met de belofte "NUL externe
+           verzoeken". Dat klopte niet: `cbsGebied()` is dan al gedaan.
+
+           WAT DEZE NAAD WERKELIJK SPAART, gemeten met het harnas van die laag:
+             de telling voor Arnhem   8 verzoeken en 89,2 s
+             de grensstap             2 verzoeken (collections + items)
+           Het profiel vervangt de TELLING en niet de grens. Naar nul kan pas
+           wanneer een profiel de grens zelf meebrengt, en dat draagt het niet:
+           gemeten op het Arnhemprofiel staan er twee bronnen in, 'PDOK BAG WFS
+           (bag:pand)' en 'CBS (tabel 85005NED)', en geen grensbron. Wie de
+           grensstap overslaat en het feit alsnog vult, verzint een bron —
+           CC BY 4.0 verplicht tot naamsvermelding.
+
+           `lees()` en `voorRapportage()` zijn synchroon en raken geen netwerk.
+           Geen profiel: de bestaande weg, ongewijzigd. */
+        const ent = maakGebied({
+          soort: 'gemeente',
+          identificatie: statcode,
+          naam: gem.naam || statcode,
+          jaargang: new Date().getFullYear(),
+        });
+        const uitProfiel = ent.ok
+          ? leesProfiel(ent.gebied)
+          : { ok: false, waarom: ent.waarom };
+
+        if (uitProfiel.ok) {
+          feiten[GEBIEDSAGGREGATIE] = voorRapportage(uitProfiel.profiel);
+        } else {
+          await vulGebiedsaggregatie(feiten, { polygoon });
+        }
         /* DE GRENS IS EEN BRON EN GEEN HULPMIDDEL. Elk getal in de
            gebiedsmodule gaat over de panden BINNEN deze polygoon; een andere
            grens levert andere getallen. CBS Gebiedsindelingen staat onder
