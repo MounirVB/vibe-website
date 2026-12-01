@@ -27,8 +27,9 @@
    keten het bestaande rapport en zijn de reizen niet onafhankelijk.
    ========================================================================== */
 import { spawn } from 'node:child_process';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -39,7 +40,24 @@ const vlag = (n, d = null) => { const i = argv.indexOf(`--${n}`); return i === -
 const heeft = (n) => argv.includes(`--${n}`);
 const SNEL = heeft('snel');
 const ALLEEN = vlag('alleen');
+/* HET VERSLAG MAG IN DE WERKBOOM, DE RAPPORTOPSLAG NIET.
+
+   GEMETEN FOUT, en zij was de mijne. Dit script zette `RAPPORT_OPSLAG` op
+   `uitvoer/browserreizen/opslag`, en de ontwikkelserver schrijft daar zijn
+   BEHEERSLEUTEL in — met rechten 0600, maar wel in de werkboom. Een `git add
+   -A` sleepte vervolgens 243 bestanden mee in commit 23def60: de sleutel, plus
+   48 reisrapporten met hun PDF, HTML en JSON.
+
+   Dat is precies waar de kop van scripts/dev-server.mjs voor waarschuwt: "een
+   sleutel in een repository is geen sleutel meer: hij staat in elke kloon, in
+   elke back-up en in elk opleveringspakket."
+
+   De opslag gaat daarom naar een wegwerpmap buiten de werkboom. Het VERSLAG
+   (twaalf-reizen.json) blijft in `uitvoer/`, want dat is een opleveringsartefact
+   zonder geheim en zonder persoonsgegevens — alleen paginanamen, families en
+   tellingen. */
 const UIT = vlag('uit', join(WORTEL, 'uitvoer', 'browserreizen'));
+const OPSLAGMAP = vlag('opslag', mkdtempSync(join(tmpdir(), 'vibe-reizen-opslag-')));
 
 /**
  * De twaalf. `dekt` is het aantal aangesloten pagina's met dezelfde
@@ -94,7 +112,7 @@ console.log(`  samen dekken deze twaalf ${REIZEN.reduce((a, r) => a + r.dekt, 0)
 console.log('');
 
 /* ======================================================= de eigen server */
-const opslag = join(UIT, 'opslag');
+const opslag = OPSLAGMAP;
 mkdirSync(opslag, { recursive: true });
 
 const server = spawn('node', [join(WORTEL, 'scripts', 'dev-server.mjs'), '--poort', '0'], {
@@ -223,5 +241,6 @@ writeFileSync(verslagpad, `${JSON.stringify({
 }, null, 1)}\n`);
 console.log('');
 console.log(`VERSLAG   ${verslagpad}`);
+console.log(`OPSLAG    ${opslag}  (buiten de werkboom; daar staat de beheersleutel)`);
 
 if (volledig.length !== uitkomsten.length) process.exitCode = 1;

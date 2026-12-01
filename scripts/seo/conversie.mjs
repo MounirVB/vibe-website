@@ -325,7 +325,20 @@ export function parametersVoor(p, { propositie, rapportagetype, campagne = null 
 
   /* 2 · aliassen naar een AANVRAAGVELD, alleen wanneer de waarde dat veld ook
          werkelijk kan vullen */
-  if (p.vastgoedcontext && Object.hasOwn(VASTGOEDTYPEN, p.vastgoedcontext)) {
+  /* GEEN TYPE DAT DE AANVRAAGREIS NIET KENT. Hier stond alleen de controle op
+     VASTGOEDTYPEN, en dat is het contract van de RAPPORTAGEMOTOR — niet van de
+     reis. `portefeuille` staat wél in dat contract en niet in de keuzelijsten
+     van aanvraag/aanvraag.js, en draagt daarom `in_aanvraagreis: false`.
+
+     Gemeten gevolg zonder deze regel: /toepassingen/meerdere-locaties gaf
+     `type=portefeuille` mee, de reis kende het type niet, het voorstel
+     verdween stil, en het formulier hield het uit het adres gemeten
+     `bedrijfspand`. Een voorstel dat niet kan worden overgenomen, is geen
+     voorstel maar ruis — en het laat de lezer denken dat zijn keuze is
+     doorgegeven. */
+  if (p.vastgoedcontext
+      && Object.hasOwn(VASTGOEDTYPEN, p.vastgoedcontext)
+      && VASTGOEDTYPEN[p.vastgoedcontext].in_aanvraagreis !== false) {
     prm.type = p.vastgoedcontext;
   }
   /* Een provincie is geen gemeente en `land` is al helemaal niets. Alleen op

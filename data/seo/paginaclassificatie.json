@@ -54861,7 +54861,7 @@
           "tekst": "Welke gegevens u per locatie nodig heeft"
         },
         {
-          "href": "/aanvraag?van=toepassingen%2Fmeerdere-locaties&p=pandadvies&type=portefeuille&intentie=energiebeheer%20op%20meerdere%20locaties&paginatype=toepassing&product=aansluiting&rapportagetype=portefeuillescan",
+          "href": "/aanvraag?van=toepassingen%2Fmeerdere-locaties&p=pandadvies&intentie=energiebeheer%20op%20meerdere%20locaties&paginatype=toepassing&product=aansluiting&rapportagetype=portefeuillescan",
           "tekst": "Vraag een energieadvies voor uw pand aan"
         },
         {
@@ -54918,7 +54918,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "52e6aaef16c9fa0d"
+      "vingerafdruk": "f85f0dc3352eb08d"
     },
     {
       "url": "/toepassingen/netcongestie-bij-uitbreiding",

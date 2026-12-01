@@ -6,3 +6,12 @@ new-pages/
 # De werkmap van de synchronisatiescheduler. Wegwerpstaat per cyclus:
 # stages, journaal en profielen. Hoort niet in de repository.
 .sync/
+
+# RAPPORTOPSLAG VAN HET BROWSERHARNAS — nooit in de werkboom.
+# Gemeten op 1 december 2026: scripts/browsertest-twaalf.mjs zette
+# RAPPORT_OPSLAG op uitvoer/browserreizen/opslag, de ontwikkelserver schreef
+# daar zijn BEHEERSLEUTEL in, en een `git add -A` nam 243 bestanden mee in
+# commit 23def60 — de sleutel plus 48 reisrapporten met PDF, HTML en JSON.
+# De opslag gaat sindsdien naar een wegwerpmap buiten de werkboom; deze regel
+# is het tweede vangnet voor wie hem met --opslag toch hierheen wijst.
+uitvoer/browserreizen/opslag/

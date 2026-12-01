@@ -785,3 +785,98 @@ test('geen enkele sleutel loopt over de 60 tekens die aanvraag.js afkapt', () =>
   assert.match(AANVRAAGJS, /slice\(0, 60\)/,
     'aanvraag.js kapt niet meer op 60 af; dan klopt de grens in deze toets niet meer');
 });
+
+/* ============================================================================
+   DE DERDE NAAD TUSSEN TWEE WOORDENBOEKEN — vastgoedtype
+   ----------------------------------------------------------------------------
+   Dit is dezelfde vorm als de twee naden hierboven, en de derde keer in deze
+   ronde dat zij geld kostte.
+
+   `VASTGOEDTYPEN` in scripts/rapport/contracten.mjs is het contract van de
+   RAPPORTAGEMOTOR: dertien typen. De keuzelijsten in aanvraag/aanvraag.js zijn
+   het contract van de REIS: twaalf. Gemeten verschil: precies `portefeuille`.
+
+   WAT EEN BROWSERREIS VOND. /toepassingen/meerdere-locaties gaf
+   `type=portefeuille` mee. `geldigeWaarde()` kent dat type niet, dus het
+   voorstel verdween stil en het formulier hield het uit het ADRES gemeten
+   `bedrijfspand`. De pagina stelde een portefeuillescan voor en de reis
+   leverde een pandrapportage — op desktop en op mobiel.
+
+   Het type draagt daarom `in_aanvraagreis: false`. Deze toets kruist die
+   verklaring tegen aanvraag.js, zodat zij niet kan gaan afwijken zodra die
+   reis een type bij krijgt of kwijtraakt.
+   ========================================================================== */
+test('in_aanvraagreis klopt met de keuzelijsten van aanvraag.js', () => {
+  const lijst = (naam) => {
+    const m = new RegExp(`var ${naam} = \\[([\\s\\S]*?)\\];`).exec(AANVRAAGJS);
+    return m ? [...m[1].matchAll(/\['([^']+)'/g)].map((x) => x[1]) : [];
+  };
+  const inReis = new Set([...lijst('TYPEN_PAND'), ...lijst('TYPEN_GEBIED')]);
+  assert.ok(inReis.size >= 10,
+    `er zijn maar ${inReis.size} typen uit aanvraag.js gelezen; dan meet deze toets niets `
+    + '(is de vorm van TYPEN_PAND veranderd?)');
+
+  const afwijkend = [];
+  for (const [sleutel, def] of Object.entries(VASTGOEDTYPEN)) {
+    const verklaard = def.in_aanvraagreis !== false;
+    const werkelijk = inReis.has(sleutel);
+    if (verklaard !== werkelijk) {
+      afwijkend.push(`${sleutel}: contract zegt ${verklaard ? 'WEL' : 'NIET'} in de reis, `
+        + `aanvraag.js zegt ${werkelijk ? 'WEL' : 'NIET'}`);
+    }
+  }
+  assert.deepEqual(afwijkend, [],
+    `de verklaring in VASTGOEDTYPEN wijkt af van de keuzelijsten in aanvraag.js: ${afwijkend.join(' | ')}`);
+});
+
+test('geen enkele knop stuurt een type mee dat de reis niet kan aannemen', () => {
+  /* De gevolgtoets. De verklaring hierboven kan kloppen terwijl de
+     conversielaag er niets mee doet; dan reist het type alsnog mee. */
+  const nietInReis = new Set(
+    Object.entries(VASTGOEDTYPEN).filter(([, d]) => d.in_aanvraagreis === false).map(([k]) => k),
+  );
+  assert.ok(nietInReis.size > 0,
+    'geen enkel type staat op in_aanvraagreis: false; dan toetst deze lus niets. '
+    + 'Is portefeuille aan de reis toegevoegd? Dan hoort die vlag weg.');
+
+  const fout = [];
+  for (const c of ALLE) {
+    const type = c.parameters?.type;
+    if (type && nietInReis.has(type)) fout.push(`${c.url} -> type=${type}`);
+  }
+  assert.deepEqual(fout, [],
+    `deze knoppen stellen een type voor dat de aanvraagreis niet kent: ${fout.join(' | ')}`);
+});
+
+test('en de pagina die het type kwijtraakt, houdt wel haar rapportagetype', () => {
+  /* WAT ER NIET MAG GEBEUREN: dat het filteren van `type` ook de oorspronkelijke
+     bedoeling wegneemt. De pagina wil een portefeuillescan; dat de reis die
+     vandaag niet kan leveren, mag de ATTRIBUTIE niet armer maken. */
+  /* DE PAGINA MOET OP `vastgoedcontext` WORDEN GEZOCHT EN NIET OP
+     rapportagetype. Mijn eerste versie zocht de eerste pagina met
+     rapportagetype portefeuillescan en vond /industrie-residentieel, met
+     vastgoedcontext `corporatiebezit` — een type dat de reis WEL kent, dus
+     daar hoort `type` juist te blijven staan. Twee pagina's met hetzelfde
+     rapportagetype kunnen een andere vastgoedcontext hebben. */
+  const geweerd = Object.entries(VASTGOEDTYPEN)
+    .filter(([, d]) => d.in_aanvraagreis === false).map(([k]) => k);
+  const urls = paginas.filter((x) => geweerd.includes(x.vastgoedcontext)).map((x) => x.url);
+  assert.ok(urls.length > 0,
+    `geen enkele pagina draagt vastgoedcontext ${geweerd.join('/')}; dan toetst dit niets`);
+
+  for (const url of urls) {
+    const c = ALLE.find((x) => x.url === url);
+    if (!c) continue;
+    assert.equal(c.parameters.type, undefined, `${url}: het type hoort weggelaten te zijn`);
+    assert.ok(c.parameters.rapportagetype,
+      `${url}: het rapportagetype hoort te blijven reizen, ook als het type wegvalt`);
+    assert.ok(c.parameters.van, `${url}: en de herkomst ook`);
+  }
+
+  /* EN DE PAGINA DIE WEL EEN BEKEND TYPE HEEFT, houdt het. Zonder deze
+     tegenproef zou een te ruim filter ALLE typen weglaten en zou de toets
+     hierboven nog steeds groen zijn. */
+  const metType = ALLE.filter((c) => c.parameters?.type);
+  assert.ok(metType.length > 300,
+    `maar ${metType.length} knoppen dragen nog een type; het filter is te ruim`);
+});

@@ -4,8 +4,8 @@
  "telling": {
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 28,
-  "BIJGEWERKT": 38,
-  "ONGEWIJZIGD": 357
+  "ONGEWIJZIGD": 394,
+  "BIJGEWERKT": 1
  },
  "paginas": [
   {
@@ -128,48 +128,28 @@
   },
   {
    "url": "/kennis",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis&p=netcongestie&intentie=kennisbank&paginatype=overzicht&product=batterij&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/kennis/batterij-dimensioneren",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "batterijverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fbatterij-dimensioneren&p=oplossingadvies&intentie=een%20batterij%20dimensioneren&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
-   "tekst": "Vraag de batterijverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "batterijverkenning"
   },
   {
    "url": "/kennis/batterijdegradatie",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "batterijverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fbatterijdegradatie&p=oplossingadvies&intentie=batterijdegradatie%20en%20levensduur&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
-   "tekst": "Vraag de batterijverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "batterijverkenning"
   },
   {
    "url": "/kennis/batterijveiligheid",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "batterijverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fbatterijveiligheid&p=oplossingadvies&intentie=brandveiligheid%20van%20batterijopslag&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
-   "tekst": "Vraag de batterijverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "batterijverkenning"
   },
   {
    "url": "/kennis/businesscase-batterij",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "batterijverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fbusinesscase-batterij&p=oplossingadvies&intentie=de%20businesscase%20van%20een%20zakelijke%20batterij&paginatype=kennis&product=batterij&rapportagetype=batterijverkenning",
-   "tekst": "Vraag de batterijverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "batterijverkenning"
   },
   {
    "url": "/kennis/ems-energiemanagementsysteem",
@@ -181,66 +161,38 @@
   },
   {
    "url": "/kennis/energiehandel-en-flexibiliteit",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "ems-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fenergiehandel-en-flexibiliteit&p=oplossingadvies&intentie=energiehandel%20en%20flexmarkten&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
-   "tekst": "Vraag de EMS-verkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/kennis/energieprestatie-meten",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "ems-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fenergieprestatie-meten&p=oplossingadvies&intentie=energieprestatie%20en%20monitoring&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
-   "tekst": "Vraag de EMS-verkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/kennis/kw-versus-kwh",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fkw-versus-kwh&p=netcongestie&intentie=kW%20versus%20kWh&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/kennis/laadinfrastructuur-dimensioneren",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Flaadinfrastructuur-dimensioneren&p=oplossingadvies&intentie=laadinfrastructuur%20dimensioneren&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/kennis/load-balancing",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fload-balancing&p=oplossingadvies&intentie=load%20balancing%2C%20statisch%20en%20dynamisch&paginatype=kennis&product=laden&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/kennis/netaansluiting-aanvragen",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fnetaansluiting-aanvragen&p=netcongestie&intentie=een%20netaansluiting%20aanvragen%20of%20verzwaren&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/kennis/netcongestie-uitgelegd",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fnetcongestie-uitgelegd&p=netcongestie&intentie=wat%20netcongestie%20is&paginatype=kennis&product=zon&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/kennis/normen-en-keuringen",
@@ -250,39 +202,23 @@
   },
   {
    "url": "/kennis/peak-shaving",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fpeak-shaving&p=netcongestie&intentie=peak%20shaving&paginatype=kennis&product=peakshaving&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/kennis/subsidiemechanismen",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "subsidieverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fsubsidiemechanismen&p=oplossingadvies&intentie=hoe%20subsidiemechanismen%20werken&paginatype=kennis&rapportagetype=subsidieverkenning",
-   "tekst": "Vraag de subsidieverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "subsidieverkenning"
   },
   {
    "url": "/kennis/terugleverbeperking",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fterugleverbeperking&p=oplossingadvies&intentie=terugleverbeperking%20en%20curtailment&paginatype=kennis&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/kennis/transportvermogen-versus-aansluitwaarde",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Ftransportvermogen-versus-aansluitwaarde&p=netcongestie&intentie=transportvermogen%2C%20aansluitwaarde%20en%20gecontracteerd%20vermogen&paginatype=kennis&product=aansluiting&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/laadplein-zonder-verzwaring",
@@ -292,12 +228,8 @@
   },
   {
    "url": "/laadplein",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=laadplein&p=oplossingadvies&intentie=laadplein%20realiseren%20en%20exploiteren&paginatype=oplossing&product=batterij&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/microgrids",
@@ -321,12 +253,8 @@
   },
   {
    "url": "/netcongestie",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=netcongestie&p=netcongestie&intentie=netcongestie&paginatype=oplossing&product=zon&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/nieuws",
@@ -388,7 +316,7 @@
    "paginatype": "project",
    "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
    "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-arnhem-60&p=pandadvies&type=portefeuille&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=portefeuillescan"
+   "zouZijn": "/aanvraag?van=project-arnhem-60&p=pandadvies&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=portefeuillescan"
   },
   {
    "url": "/project-bart-crumstraat",
@@ -2268,21 +2196,13 @@
   },
   {
    "url": "/sectoren",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren&p=netcongestie&intentie=sectoroverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/sectoren/automotive",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/sectoren/bedrijventerreinen",
@@ -2291,12 +2211,8 @@
   },
   {
    "url": "/sectoren/bouw",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fbouw&p=netcongestie&intentie=bouwplaatsen%20en%20tijdelijke%20stroom&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/sectoren/gebiedsontwikkeling",
@@ -2305,12 +2221,8 @@
   },
   {
    "url": "/sectoren/horeca",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fhoreca&p=netcongestie&type=bedrijfspand&intentie=hotels%2C%20restaurants%2C%20horeca&paginatype=sector&product=laden&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/sectoren/opslag-en-distributie",
@@ -2319,21 +2231,13 @@
   },
   {
    "url": "/sectoren/parkeren",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fparkeren&p=oplossingadvies&intentie=parkeergarages%20en%20parkeerterreinen&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/sectoren/productie-en-industrie",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fproductie-en-industrie&p=netcongestie&type=industrie&intentie=maakindustrie%2C%20procesinstallaties&paginatype=sector&product=batterij&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/sectoren/retail",
@@ -2342,12 +2246,8 @@
   },
   {
    "url": "/sectoren/transport-en-wagenparken",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "elektrificatieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Ftransport-en-wagenparken&p=oplossingadvies&type=logistiek&intentie=transport%2C%20wagenparken%2C%20elektrificatie%20bedrijfswagens&paginatype=sector&product=batterij&rapportagetype=elektrificatieanalyse",
-   "tekst": "Vraag de elektrificatieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "elektrificatieanalyse"
   },
   {
    "url": "/sectoren/zorgvastgoed",
@@ -2356,12 +2256,8 @@
   },
   {
    "url": "/subsidies",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "subsidieverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=subsidies&p=oplossingadvies&intentie=subsidies%20en%20regelingen&paginatype=overzicht&product=batterij&rapportagetype=subsidieverkenning",
-   "tekst": "Vraag de subsidieverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "subsidieverkenning"
   },
   {
    "url": "/systeem-ems",
@@ -2371,12 +2267,8 @@
   },
   {
    "url": "/systeem-energieopslag",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "batterijverkenning",
-   "aan": true,
-   "van": "contact",
-   "naar": "/aanvraag?van=systeem-energieopslag&p=oplossingadvies&intentie=zakelijke%20batterij&paginatype=oplossing&product=zon&rapportagetype=batterijverkenning",
-   "tekst": "Vraag de batterijverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "batterijverkenning"
   },
   {
    "url": "/systeem-laadpalen",
@@ -2388,107 +2280,67 @@
   },
   {
    "url": "/systeem-zonnepanelen",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "contact",
-   "naar": "/aanvraag?van=systeem-zonnepanelen&p=oplossingadvies&intentie=zonnepanelen%20voor%20bedrijven&paginatype=oplossing&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/toepassingen",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen&p=netcongestie&intentie=toepassingenoverzicht&paginatype=overzicht&product=peakshaving&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/toepassingen/batterij-slim-inzetten",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "batterijverkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fbatterij-slim-inzetten&p=oplossingadvies&intentie=slimme%20inzet%20van%20batterijopslag&paginatype=toepassing&product=batterij&rapportagetype=batterijverkenning",
-   "tekst": "Vraag de batterijverkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "batterijverkenning"
   },
   {
    "url": "/toepassingen/bestaande-aansluiting-optimaliseren",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fbestaande-aansluiting-optimaliseren&p=netcongestie&intentie=optimalisatie%20van%20een%20bestaande%20aansluiting&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/toepassingen/elektrificatie-bedrijfswagens",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "elektrificatieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Felektrificatie-bedrijfswagens&p=oplossingadvies&intentie=elektrificatie%20van%20bedrijfswagens&paginatype=toepassing&product=laden&rapportagetype=elektrificatieanalyse",
-   "tekst": "Vraag de elektrificatieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "elektrificatieanalyse"
   },
   {
    "url": "/toepassingen/geen-extra-transportvermogen",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fgeen-extra-transportvermogen&p=netcongestie&intentie=geen%20extra%20transportvermogen%20beschikbaar&paginatype=toepassing&product=aansluiting&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/toepassingen/laden-met-beperkte-aansluiting",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fladen-met-beperkte-aansluiting&p=oplossingadvies&intentie=elektrisch%20laden%20met%20een%20beperkte%20aansluiting&paginatype=toepassing&product=laden&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/toepassingen/meerdere-locaties",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "portefeuillescan"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "portefeuillescan",
+   "aan": false,
+   "van": "/contact",
+   "naar": "/aanvraag?van=toepassingen%2Fmeerdere-locaties&p=pandadvies&intentie=energiebeheer%20op%20meerdere%20locaties&paginatype=toepassing&product=aansluiting&rapportagetype=portefeuillescan",
+   "tekst": "Vraag een energieadvies voor uw pand aan"
   },
   {
    "url": "/toepassingen/netcongestie-bij-uitbreiding",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fnetcongestie-bij-uitbreiding&p=netcongestie&intentie=netcongestie%20bij%20bedrijfsuitbreiding&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/toepassingen/pieken-in-verbruik",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fpieken-in-verbruik&p=netcongestie&intentie=pieken%20in%20elektriciteitsverbruik&paginatype=toepassing&product=peakshaving&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/toepassingen/processen-sturen-met-ems",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "ems-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fprocessen-sturen-met-ems&p=oplossingadvies&intentie=bedrijfsprocessen%20sturen%20met%20een%20EMS&paginatype=toepassing&product=ems&rapportagetype=ems-verkenning",
-   "tekst": "Vraag de EMS-verkenning aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/toepassingen/terugleverbeperking",
-   "uitkomst": "BIJGEWERKT",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=toepassingen%2Fterugleverbeperking&p=oplossingadvies&intentie=terugleverbeperking%20bij%20zonnepanelen&paginatype=toepassing&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan"
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/verduurzaming-bedrijfspanden",

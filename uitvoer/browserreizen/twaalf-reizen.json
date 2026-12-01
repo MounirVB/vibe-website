@@ -1,6 +1,6 @@
 {
  "_wat": "De twaalf voorgeschreven paginareizen (§62, §63), desktop en mobiel.",
- "snel": false,
+ "snel": true,
  "dekking": {
   "zoekintenties": {
    "gedekt": 11,
@@ -15,62 +15,18 @@
   "paginas_vertegenwoordigd": 367,
   "paginas_aangesloten": 395
  },
- "volledig": 22,
+ "volledig": 2,
  "reizen": [
   {
-   "pagina": "/regios/drenthe/aa-en-hunze",
-   "familie": "gemeente",
-   "intentie": "gebiedsrapportage",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 337,
-   "viewport": "desktop 1440",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 5 signalen"
-  },
-  {
-   "pagina": "/regios/drenthe/aa-en-hunze",
-   "familie": "gemeente",
-   "intentie": "gebiedsrapportage",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 337,
-   "viewport": "mobiel 390",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 5 signalen"
-  },
-  {
-   "pagina": "/regios/drenthe",
-   "familie": "regio",
-   "intentie": "gebiedsrapportage",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 12,
-   "viewport": "desktop 1440",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 5 signalen"
-  },
-  {
-   "pagina": "/regios/drenthe",
-   "familie": "regio",
-   "intentie": "gebiedsrapportage",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 12,
-   "viewport": "mobiel 390",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 5 signalen"
-  },
-  {
    "pagina": "/kennis",
    "familie": "overzicht",
    "intentie": "netcongestieanalyse",
    "implementatie": "AANGESLOTEN",
    "dekt": 3,
    "viewport": "desktop 1440",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
+   "geslaagd": 6,
+   "totaal": 6,
+   "laatste": "✓  6 snelle modus: de rapportagekant is niet gedraaid  — --snel"
   },
   {
    "pagina": "/kennis",
@@ -79,207 +35,9 @@
    "implementatie": "AANGESLOTEN",
    "dekt": 3,
    "viewport": "mobiel 390",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/batterij-dimensioneren",
-   "familie": "kennis",
-   "intentie": "batterijverkenning",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 4,
-   "viewport": "desktop 1440",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/batterij-dimensioneren",
-   "familie": "kennis",
-   "intentie": "batterijverkenning",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 4,
-   "viewport": "mobiel 390",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/laadplein",
-   "familie": "oplossing",
-   "intentie": "laadpleinanalyse",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "desktop 1440",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/laadplein",
-   "familie": "oplossing",
-   "intentie": "laadpleinanalyse",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "mobiel 390",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/sectoren/opslag-en-distributie",
-   "familie": "sector",
-   "intentie": "vastgoedenergieanalyse",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 3,
-   "viewport": "desktop 1440",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/sectoren/opslag-en-distributie",
-   "familie": "sector",
-   "intentie": "vastgoedenergieanalyse",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 3,
-   "viewport": "mobiel 390",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/energiehandel-en-flexibiliteit",
-   "familie": "kennis",
-   "intentie": "ems-verkenning",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 2,
-   "viewport": "desktop 1440",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/energiehandel-en-flexibiliteit",
-   "familie": "kennis",
-   "intentie": "ems-verkenning",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 2,
-   "viewport": "mobiel 390",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/terugleverbeperking",
-   "familie": "kennis",
-   "intentie": "zonpotentieel",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "desktop 1440",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/terugleverbeperking",
-   "familie": "kennis",
-   "intentie": "zonpotentieel",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "mobiel 390",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/subsidiemechanismen",
-   "familie": "kennis",
-   "intentie": "subsidieverkenning",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "desktop 1440",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/kennis/subsidiemechanismen",
-   "familie": "kennis",
-   "intentie": "subsidieverkenning",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "mobiel 390",
-   "geslaagd": 10,
-   "totaal": 10,
-   "laatste": "✓ 10 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/sectoren/transport-en-wagenparken",
-   "familie": "sector",
-   "intentie": "elektrificatieanalyse",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "desktop 1440",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/sectoren/transport-en-wagenparken",
-   "familie": "sector",
-   "intentie": "elektrificatieanalyse",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "mobiel 390",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/sectoren/bedrijventerreinen",
-   "familie": "sector",
-   "intentie": "bedrijventerreinrapportage",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "desktop 1440",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 5 signalen"
-  },
-  {
-   "pagina": "/sectoren/bedrijventerreinen",
-   "familie": "sector",
-   "intentie": "bedrijventerreinrapportage",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "mobiel 390",
-   "geslaagd": 12,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 5 signalen"
-  },
-  {
-   "pagina": "/toepassingen/meerdere-locaties",
-   "familie": "toepassing",
-   "intentie": "portefeuillescan",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "desktop 1440",
-   "geslaagd": 11,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 7 signalen"
-  },
-  {
-   "pagina": "/toepassingen/meerdere-locaties",
-   "familie": "toepassing",
-   "intentie": "portefeuillescan",
-   "implementatie": "AANGESLOTEN",
-   "dekt": 1,
-   "viewport": "mobiel 390",
-   "geslaagd": 11,
-   "totaal": 12,
-   "laatste": "✓ 12 de lead draagt signalen  — 7 signalen"
+   "geslaagd": 6,
+   "totaal": 6,
+   "laatste": "✓  6 snelle modus: de rapportagekant is niet gedraaid  — --snel"
   }
  ]
 }

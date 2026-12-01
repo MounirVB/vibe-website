@@ -223,7 +223,31 @@ export const VASTGOEDTYPEN = {
   complex: { label: 'Appartementencomplex', entiteit: 'pand', collectief: true },
   vve: { label: 'Vereniging van eigenaars', entiteit: 'pand', collectief: true },
   corporatiebezit: { label: 'Corporatiebezit', entiteit: 'portefeuille', collectief: true },
-  portefeuille: { label: 'Vastgoedportefeuille', entiteit: 'portefeuille', collectief: true },
+  /* ==========================================================================
+     `in_aanvraagreis: false` — EN DAT IS GEMETEN, GEEN KEUZE
+     --------------------------------------------------------------------------
+     De keuzelijsten in aanvraag/aanvraag.js dragen twaalf typen: tien pand- en
+     twee gebiedstypen. `portefeuille` staat in geen van beide. Gemeten
+     verschil tussen de twee woordenboeken: precies dit ene type.
+
+     GEVOLG DAT EEN BROWSERREIS VOND. /toepassingen/meerdere-locaties gaf
+     `type=portefeuille` mee. `geldigeWaarde()` in de reis kent dat type niet,
+     dus het voorstel verdween stil en het formulier hield het uit het ADRES
+     gemeten `bedrijfspand`. De pagina stelde een portefeuillescan voor en de
+     reis leverde een pandrapportage — op beide viewports.
+
+     EN DAT IS CONSISTENT met de rest: de vlag `portefeuillescan` staat op
+     `aan: false` omdat G3_REIS faalt — de reis verzamelt `portefeuille_csv` en
+     `portefeuille_naam` niet. Een reis die de GEGEVENS niet kan verzamelen,
+     hoort het TYPE ook niet voorgesteld te krijgen.
+
+     Dit veld is dus geen beleid maar een feit over de aanvraagreis.
+     `scripts/seo/test/conversie.test.mjs` kruist de verklaring tegen
+     aanvraag.js, zodat zij niet kan gaan afwijken wanneer die reis verandert. */
+  portefeuille: {
+    label: 'Vastgoedportefeuille', entiteit: 'portefeuille', collectief: true,
+    in_aanvraagreis: false,
+  },
 };
 
 /* --------------------------------------------------------------- MODULES
