@@ -1,0 +1,152 @@
+{
+  "pdok_locatieserver": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "pdok_bag_wfs": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "drie_d_bag": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "pvgis": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "cbs": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "bestuurlijke_gebieden": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "netbeheerder_register": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "projecten_eigen": {
+    "laatste_ok": 1796113919127,
+    "dataversie": "dv1-a7562d9c0524684c",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "ep_online": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "capaciteitskaart": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "ibis": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "ahn": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "cbs_gebiedsindelingen": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "koop_sru": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "rvo_subsidies": {
+    "laatste_ok": 1796113930900,
+    "dataversie": "dv1-84b031f2f008c5a2",
+    "laatste_fout": null,
+    "uit": false
+  },
+  "enexis_opendata": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "tenderned": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "gsc": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "verrijkte_bag_utiliteit": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "kvk": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "dso_ozon": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "ndw": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "esri_featureservers": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "tennet": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  },
+  "wetten_overheid": {
+    "laatste_ok": null,
+    "dataversie": null,
+    "laatste_fout": null,
+    "uit": false
+  }
+}

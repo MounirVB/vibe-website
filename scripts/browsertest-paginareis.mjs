@@ -221,29 +221,74 @@ try {
   if (SNEL) {
     meld('snelle modus: de rapportagekant is niet gedraaid', true, '--snel');
   } else {
-    /* ====================================== 4 · de reis uitlopen */
+    /* ====================================== 4 · de reis uitlopen
+
+       HET HARNAS VOLGT DE ROUTE DIE DE PAGINA VOORSTELT, en dat deed het
+       niet. Het typte altijd een straatadres, ook wanneer de knop een
+       GEBIEDSrapportage beloofde.
+
+       GEMETEN over de twaalf reizen: zes van de vierentwintig vielen hierop.
+       Vanaf /regios/drenthe draagt de knop `type=gebied`; de reis stond dan op
+       de gebiedsroute met een gemeenteveld, het harnas vulde een adresveld dat
+       daar niet staat, en de reis strandde. Een harnas dat één route kent,
+       toetst de andere niet — en de gebiedsroute is juist de route van 351 van
+       de 395 aangesloten pagina's.
+
+       De route is van buiten te zien: de gebiedsroute toont `#gemeente`, de
+       pandroute `#adres`. */
+    const gebiedsroute = await draai(
+      '(() => { const g = document.querySelector("#gemeente");'
+      + ' return !!g && g.offsetParent !== null; })()');
+
     const adres = vlag('adres', 'Westblaak 100 Rotterdam');
-    await draai(`(() => { const i = document.querySelector('#adres');
-      i.value = ${JSON.stringify(adres)};
-      i.dispatchEvent(new Event('input', {bubbles:true})); return true; })()`);
-    await draai('document.querySelector("#zoek").click(); true');
-    await wachtTot(
-      '!!document.querySelector(\'.aa-stap[data-stap="kandidaten"].is-nu\') || !!document.querySelector(\'.aa-stap[data-stap="object"].is-nu\') || (document.querySelector("#locatie-melding")||{}).textContent !== ""',
-      'een antwoord op de zoekvraag');
-    await wacht(400);
-    if (await draai('!!document.querySelector(\'.aa-stap[data-stap="kandidaten"].is-nu\')')) {
-      await draai('document.querySelectorAll(".aa-kandidaat")[0].click(); true');
-      await wachtTot('!!document.querySelector(\'.aa-stap[data-stap="object"].is-nu\')', 'de bevestiging');
+    const gemeente = vlag('gemeente', 'Arnhem');
+
+    if (gebiedsroute) {
+      await draai(`(() => { const i = document.querySelector('#gemeente');
+        i.value = ${JSON.stringify(gemeente)};
+        i.dispatchEvent(new Event('input', {bubbles:true}));
+        i.dispatchEvent(new Event('change', {bubbles:true})); return true; })()`);
+      await draai('(document.querySelector("#zoek")||document.querySelector("#naar-object")||{}).click?.(); true');
+      await wachtTot(
+        '!!document.querySelector(\'.aa-stap[data-stap="object"].is-nu\')'
+        + ' || !!document.querySelector(\'.aa-stap[data-stap="contact"].is-nu\')'
+        + ' || (document.querySelector("#locatie-melding")||{}).textContent !== ""',
+        'een antwoord op de gebiedsvraag');
+      meld('het gebied is bevestigd', true, `${gemeente} (gebiedsroute)`);
+    } else {
+      await draai(`(() => { const i = document.querySelector('#adres');
+        i.value = ${JSON.stringify(adres)};
+        i.dispatchEvent(new Event('input', {bubbles:true})); return true; })()`);
+      await draai('document.querySelector("#zoek").click(); true');
+      await wachtTot(
+        '!!document.querySelector(\'.aa-stap[data-stap="kandidaten"].is-nu\') || !!document.querySelector(\'.aa-stap[data-stap="object"].is-nu\') || (document.querySelector("#locatie-melding")||{}).textContent !== ""',
+        'een antwoord op de zoekvraag');
+      await wacht(400);
+      if (await draai('!!document.querySelector(\'.aa-stap[data-stap="kandidaten"].is-nu\')')) {
+        await draai('document.querySelectorAll(".aa-kandidaat")[0].click(); true');
+        await wachtTot('!!document.querySelector(\'.aa-stap[data-stap="object"].is-nu\')', 'de bevestiging');
+      }
+      meld('het adres is bevestigd', true, adres);
     }
-    meld('het adres is bevestigd', true, adres);
 
     /* HIER hoort de meting: de objectstap is zichtbaar en `vulObjectstap()`
        heeft het voorstel uit de URL toegepast. */
     if (overgenomen.type) {
       const voorstel = await draai('(document.querySelector("#vastgoedtype")||{}).value');
-      meld('het voorgestelde vastgoedtype uit de URL is overgenomen',
-        voorstel === overgenomen.type,
-        `url=${overgenomen.type} · formulier=${voorstel || '(leeg)'}`);
+      /* OP DE GEBIEDSROUTE IS DE KEUZELIJST ANDERS GEVULD: zij draagt daar de
+         gebiedstypen (`gebied`, `bedrijventerrein`) en niet de pandtypen. Een
+         voorstel als `portefeuille` komt uit de pandlijst en kan op de
+         gebiedsroute dus niet worden overgenomen — dat is geen fout maar een
+         andere route. De eis is dan dat er een GEBIEDSTYPE staat en niet dat
+         het precies het voorstel is. */
+      const geldig = gebiedsroute
+        ? ['gebied', 'bedrijventerrein'].includes(voorstel)
+        : voorstel === overgenomen.type;
+      meld(gebiedsroute
+        ? 'op de gebiedsroute staat een gebiedstype in het formulier'
+        : 'het voorgestelde vastgoedtype uit de URL is overgenomen',
+        geldig,
+        `url=${overgenomen.type} · formulier=${voorstel || '(leeg)'}${gebiedsroute ? ' · gebiedsroute' : ''}`);
     }
 
     await draai(`(() => { const r = document.querySelector('#rol');

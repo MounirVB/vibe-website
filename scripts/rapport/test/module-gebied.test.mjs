@@ -359,8 +359,14 @@ describe('gebiedModule — elk getal draagt zijn dekking', () => {
       grondvlak: { som_m2: null, waarom: 'dit gebied heeft 1200 panden en het budget staat op 2000' },
     });
     const m = gebiedModule(feiten, CTX);
-    const tabel = m.blokken.find((b) => b.soort === 'tabel' && /bouwjaar/i.test(b.kop));
-    assert.ok(tabel, 'de verdeling hoort als tabel op het blad te staan');
+    /* DE TABEL STAAT IN DE BIJLAGE sinds de compactie van §49: de kerncijfers
+       dragen het totaal en de grafiek de verdeling, dus de tabel was de derde
+       weergave van hetzelfde en de enige die een blad kostte. Wat deze toets
+       bewaakt is onveranderd — de voet moet zeggen over hoeveel panden de
+       verdeling loopt — en die eis geldt in de bijlage net zo hard. */
+    const alleBlokken = [...(m.blokken || []), ...((m.bijlage && m.bijlage.blokken) || [])];
+    const tabel = alleBlokken.find((b) => b.soort === 'tabel' && /bouwjaar/i.test(b.kop));
+    assert.ok(tabel, 'de verdeling hoort als tabel in het document te staan (kern of bijlage)');
     assert.match(tabel.voet, /LET OP/);
     assert.match(tabel.voet, /over 340 van de 1\.200 panden \(28 %\)/);
     assert.match(tabel.voet, /verdeling over dit gebied/);
@@ -384,7 +390,14 @@ describe('gebiedModule — elk getal draagt zijn dekking', () => {
       },
     });
     const m = gebiedModule(feiten, CTX);
-    assert.ok(!m.blokken.some((b) => b.soort === 'tabel' && /bouwjaar/i.test(b.kop || '')));
+    /* OOK DE BIJLAGE, en zonder die toevoeging was deze toets LEEG geworden.
+       De bouwjaartabel is bij de compactie van §49 naar de bijlage verhuisd;
+       een assertie die alleen `m.blokken` bekijkt, zou daarna altijd slagen en
+       de tabel met zes nullen ongemerkt doorlaten. Dat is precies de soort
+       stille versoepeling waar deze suite tegen beschermt. */
+    const alleBlokken = [...(m.blokken || []), ...((m.bijlage && m.bijlage.blokken) || [])];
+    assert.ok(!alleBlokken.some((b) => b.soort === 'tabel' && /bouwjaar/i.test(b.kop || '')),
+      'een tabel met alleen nullen hoort nergens te staan, ook niet in de bijlage');
     const uitleg = m.blokken.find((b) => b.soort === 'voorbehoud' && /bouwjaren/i.test(b.kop));
     assert.ok(uitleg, 'in plaats daarvan een lege staat met de reden');
     assert.match(uitleg.tekst, /bouwjaren niet kennen/);

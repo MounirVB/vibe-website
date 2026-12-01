@@ -1012,7 +1012,10 @@ export function meetHtml(rapport, opties = {}) {
      en de PDF werd er 7. */
   const secties = opties.bijlage === true
     ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
-    : [...kernSecties(rapport), ...colofonSecties(rapport)];
+    /* De KERN krijgt de verkorte verantwoording: alleen de verplichte
+       bronvermeldingen. De volledige staat in de bijlage, waar hij al stond —
+       zie de toelichting in colofonSecties(). */
+    : [...kernSecties(rapport), ...colofonSecties(rapport, { volledig: false })];
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>meting</title>
 <style>${stijl(fontRegels())}
 /* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
@@ -1144,7 +1147,10 @@ export function renderHtml(rapport, opties = {}) {
   const alsBijlage = opties.bijlage === true;
   const secties = alsBijlage
     ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
-    : [...kernSecties(rapport), ...colofonSecties(rapport)];
+    /* De KERN krijgt de verkorte verantwoording: alleen de verplichte
+       bronvermeldingen. De volledige staat in de bijlage, waar hij al stond —
+       zie de toelichting in colofonSecties(). */
+    : [...kernSecties(rapport), ...colofonSecties(rapport, { volledig: false })];
   const voorschot = (rapport.synthetisch ? 26 : 0) + 24; // testmarkering + inleiding
   /* Een rapportage zonder houdbaarheidsdatum wordt over een jaar nog
      voorgehouden als actueel. De registers veranderen; dit document niet. */
@@ -1225,8 +1231,13 @@ function bronvermeldingen(rapport) {
   return uit;
 }
 
-/** De verantwoording, in dezelfde vorm als een module zodat hij meeloopt. */
-function colofonSecties(rapport) {
+/**
+ * De verantwoording, in dezelfde vorm als een module zodat hij meeloopt.
+ *
+ * `volledig: false` geeft de KERNvariant: alleen de verplichte
+ * bronvermeldingen. Zie de toelichting bij de aanroep in `renderHtml()`.
+ */
+function colofonSecties(rapport, { volledig = true } = {}) {
   const bronRijen = rapport.modules
     .filter((m) => m.bronnen?.length)
     .map((m) => [[...new Set(m.bronnen)].join('; '), m.naam]);
@@ -1235,6 +1246,44 @@ function colofonSecties(rapport) {
     {
       naam: 'Verantwoording', sleutel: '_bronnen', status: MODULESTATUS.GEREED,
       blokken: [
+        /* ==================================================================
+           DE OVERZICHTSTABEL STAAT ALLEEN IN DE BIJLAGE — §49
+           ------------------------------------------------------------------
+           GEMETEN. `colofonSecties()` wordt aan BEIDE documenten toegevoegd,
+           dus de hele verantwoording stond twee keer in de oplevering. In het
+           kernrapport kostte zij 393 mm op een budget van 239 per blad —
+           anderhalf blad bronnenlijst in een document dat volgens §49 vijf
+           tot acht bladen mag zijn. Per blok:
+
+             Gebruikte bronnen             169 mm
+             Bronvermelding                124 mm
+             Wat wij bewust NIET gebruikt   87 mm
+
+           DE BRONVERMELDING BLIJFT IN DE KERN, en dat is geen keuze maar een
+           voorwaarde: licentiepoort L3 toetst of de verplichte credit in het
+           GERENDERDE document staat. Een kernrapport zonder die credits komt
+           die poort niet door, en terecht — de vermeldingen horen bij de
+           gegevens en mogen er niet van gescheiden worden.
+
+           De andere twee zijn verantwoording ACHTERAF en geen bewering: een
+           overzicht van welke bron welk blad vulde, en een lijst van wat wij
+           niet hebben gebruikt. Die horen in de technische bijlage, waar zij
+           al stonden. */
+        /* DEZE TABEL BLIJFT IN DE KERN, en dat is een correctie op mijn eigen
+           eerste poging. Ik had hem naar de bijlage verplaatst om 169 mm te
+           winnen — en dat is in strijd met de regel die een paar regels
+           hierboven staat: "WAT ER NOOIT NAAR DE BIJLAGE MAG: een
+           bronvermelding, een voorbehoud of een beperking."
+
+           Een overzicht van welke bron welk blad vulde IS een bronvermelding.
+           De toets 'de weergavenaam van de Locatieserver komt NIET in het
+           rapport' vond het meteen: hij eist dat "Bestuurlijke Grenzen
+           (geleverd via PDOK Locatieserver)" in het KERNdocument staat, omdat
+           de Locatieserver zelf geen licentie draagt en de herkomst anders
+           oncontroleerbaar wordt. Die toets had gelijk.
+
+           De compactie van §49 moest dus elders komen, en kwam daar ook: vijf
+           andere blokken, geen van hen een bronvermelding. */
         { soort: 'tabel', kop: 'Gebruikte bronnen', kolommen: ['Bron', 'Waarvoor'], rijen: bronRijen },
         /* DE VERPLICHTE BRONVERMELDINGEN, uit RECHTEN en niet met de hand.
            Een lijst die met de hand wordt bijgehouden, loopt achter zodra er
@@ -1247,14 +1296,14 @@ function colofonSecties(rapport) {
           voet: 'Deze vermeldingen zijn een voorwaarde van de betreffende licenties. Zij horen bij ' +
             'de gegevens in dit document en mogen er niet van gescheiden worden.',
         },
-        {
+        ...(volledig ? [{
           soort: 'tabel', kop: 'Wat wij bewust NIET hebben gebruikt',
           kolommen: ['Bron', 'Welk gegeven', 'Waarom niet'],
           rijen: (rapport.geweigerd || []).map((g) => [g.bron, g.veld, g.reden]),
           voet: 'Een bron die technisch bereikbaar is, mag daarmee nog niet in een commercieel ' +
             'rapport. Waar het gebruiksrecht niet schriftelijk vastligt, laten wij het gegeven weg ' +
             'en verwijzen wij naar de bron zelf.',
-        },
+        }] : []),
       ],
       bronnen: [],
     },

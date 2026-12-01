@@ -641,6 +641,29 @@
       if (k === 'rapportagetype') staat.intentie = v.slice(0, 60);
       if (k === 'type') {
         staat.voorgesteldType = geldigeWaarde(TYPEN_PAND.concat(TYPEN_GEBIED), v.slice(0, 40));
+        /* EEN GEBIEDSTYPE KIEST OOK DE GEBIEDSROUTE, en dat ontbrak.
+
+           GEMETEN met de twaalf paginareizen. Vanaf /regios/drenthe draagt de
+           knop `type=gebied` — de pagina belooft een gebiedsrapportage. Maar
+           `gebied=<naam>` reist daar NIET mee, en terecht: dat veld is een
+           alias voor het aanvraagveld `gemeente`, en Drenthe is een provincie
+           en geen gemeente. Zonder gebiedsnaam bleef de reis op de pandroute
+           staan, vroeg zij een straatadres, en stond het formulier na de
+           adresbevestiging op `bedrijfspand`.
+
+           Gevolg: de pagina belooft een gebiedsrapportage en de reis levert
+           een pandrapportage. Zes van de vierentwintig reizen vielen hierop —
+           /regios/drenthe (provincie), /sectoren/bedrijventerreinen en
+           /toepassingen/meerdere-locaties (beide geografieniveau `land`).
+
+           Het TYPE is genoeg om de route te kiezen; de naam is alleen nodig om
+           hem voor te vullen. Dus: bij een gebiedstype de gebiedsroute, en de
+           bezoeker typt zelf welke gemeente. Dat is één veld in plaats van een
+           volledig adres, en het is wat de pagina beloofde. */
+        if (staat.voorgesteldType
+            && TYPEN_GEBIED.some(function (x) { return x[0] === staat.voorgesteldType; })) {
+          staat.soort = 'gebied';
+        }
       }
       if (k === 'rol') staat.voorgesteldeRol = geldigeWaarde(ROLLEN, v.slice(0, 40));
       if (k === 'gebied') { staat.soort = 'gebied'; el('#gemeente').value = v.slice(0, 80); }

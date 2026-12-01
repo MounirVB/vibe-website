@@ -1,0 +1,89 @@
+{
+  "rapport_id": "mnwPH1LaDkUsKeGimm00AA",
+  "status": "GEREED",
+  "aangemaakt": "2026-12-01T08:25:06.775Z",
+  "vervalt": "2026-12-08T08:25:06.775Z",
+  "aanvraag": {
+    "vastgoedtype": "gebied",
+    "rol": "eigenaar",
+    "gemeente": "Arnhem",
+    "intentie": "gebiedsrapportage",
+    "herkomst_url": "/regios/drenthe/aa-en-hunze"
+  },
+  "modules": [
+    {
+      "naam": "In het kort",
+      "sleutel": "samenvatting",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Locatieprofiel",
+      "sleutel": "locatieprofiel",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Dit gebied in cijfers",
+      "sleutel": "gebied",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Waar hier energiekansen liggen",
+      "sleutel": "kansen",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Subsidies en regelingen",
+      "sleutel": "subsidies",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Wat uw netbeheerder hier aanbiedt",
+      "sleutel": "infrastructuur",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Wat de wet van u vraagt",
+      "sleutel": "wetgeving",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Wat er in dit gebied speelt",
+      "sleutel": "initiatieven",
+      "status": "LEEG",
+      "waarom": "Wij hebben in de officiële bekendmakingen die wij raadplegen geen energie-initiatief in dit gebied gevonden. Dat betekent niet dat er niets gebeurt — het betekent dat er niets is gepubliceerd op een plek waar wij kijken."
+    },
+    {
+      "naam": "Netbeheerder en transportcapaciteit",
+      "sleutel": "netbeheerder",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Wat wij in de buurt hebben opgeleverd",
+      "sleutel": "praktijkcases",
+      "status": "GEREED"
+    },
+    {
+      "naam": "Vervolgstappen",
+      "sleutel": "vervolgstappen",
+      "status": "GEREED"
+    }
+  ],
+  "dataversie": "dv1-ca35b6e26915a31d",
+  "generatiedatum": "2026-12-01",
+  "titel": "Energie-inzicht Arnhem",
+  "waarom": null,
+  "heeftPdf": true,
+  "pdf_bytes": 153741,
+  "duur_ms": 93483,
+  "bijgewerkt": "2026-12-01T08:26:40.262Z",
+  "geleverd": "2026-12-01T08:26:40.262Z",
+  "crm": {
+    "ok": true,
+    "id": "test-1",
+    "adapter": "test"
+  },
+  "mail": {
+    "ok": true,
+    "adapter": "test"
+  }
+}

@@ -111,6 +111,105 @@ export const ROLLEN = {
 /* ------------------------------------------------------------ VASTGOEDTYPEN
    §8 en §44. `entiteit` zegt waar het rapport over GAAT, en dat bepaalt de
    toerekening: een verblijfsobject krijgt nooit het dak van een pand. */
+/* ============================================================================
+   HOE LANG EEN KERNRAPPORT MAG ZIJN — §49
+   ----------------------------------------------------------------------------
+   §49 van de opdracht noemt drie bereiken. Zij staan hier als DATA en niet in
+   een commentaarregel, zodat een poort ze kan toetsen en een overschrijding
+   opvalt vóór een oplevering.
+
+   DE OMSLAG TELT NIET MEE. Elk kernrapport opent met één donker blad met de
+   titel en de ontvanger erop (`blad--donker`), zonder inhoudsblok. Dat is een
+   ontwerpkeuze die §49 juist vraagt — "commercieel overtuigend" — en geen
+   inhoud. De grenzen gelden voor de INHOUDSBLADEN.
+
+   WAT ER IS GEMETEN, 1 december 2026, vóór en na de compactie van §49, in
+   INHOUDSBLADEN (de PDF's zijn er één meer, de omslag):
+
+     type           voor   na    grens    binnen
+     gebied          11     9    5 – 8    NEE, één over
+     bedrijfspand    11    10    6 – 9    NEE, één over
+     appartement      9     7    4 – 6    NEE, één over
+
+   Alle drie zijn drie bladen korter en alle drie zijn één blad te lang. Dat
+   wordt hier niet weggeschreven.
+
+   WAT DE COMPACTIE WEL EN NIET HEEFT GEDAAN. Er is geen bewering, geen
+   voorbehoud en geen bronvermelding verdwenen. Vier blokken zijn naar de
+   technische bijlage verhuisd, elk omdat het detail of verantwoording achteraf
+   is en niet een uitspraak over deze lezer:
+
+     module-gebied        de bouwjaartabel (de kerncijfers dragen het totaal
+                          en de grafiek de verdeling) en het stappenblok over
+                          DATAKWALITEIT, dat naast "Wat er nu nodig is" van de
+                          vervolgstappenmodule stond
+     module-infrastructuur  "Aangeboden, maar wij kunnen niet vaststellen of u
+                          ervoor in aanmerking komt" (132 mm) en "Landelijke
+                          kaders — géén lokale toezegging" — beide zeggen in
+                          hun eigen kop dat zij niets over deze lezer beweren
+     render.mjs           "Wat wij bewust NIET hebben gebruikt"
+
+   EEN VIJFDE VERHUIZING IS TERUGGEDRAAID, en dat hoort hier te staan. Ik had
+   ook de tabel "Gebruikte bronnen" naar de bijlage gezet: 169 mm, de grootste
+   enkele winst. Dat is in strijd met de regel die render.mjs zelf stelt —
+   "WAT ER NOOIT NAAR DE BIJLAGE MAG: een bronvermelding, een voorbehoud of een
+   beperking" — want een overzicht van welke bron welk blad vulde IS een
+   bronvermelding. De toets 'de weergavenaam van de Locatieserver komt NIET in
+   het rapport' viel er meteen over: hij eist "Bestuurlijke Grenzen (geleverd
+   via PDOK Locatieserver)" in het KERNdocument, omdat de Locatieserver zelf
+   geen licentie draagt en de herkomst anders oncontroleerbaar wordt. Met die
+   169 mm erbij zou gebied op 8 zijn uitgekomen en binnen de grens. Die 8 was
+   dan gekocht met een bronvermelding, en dat is de verkeerde ruil.
+
+   WAAR DE RESTERENDE BLADEN ZITTEN, eerlijk gemeten: de inhoud van de
+   gebiedsrapportage is 1.460 mm en een blad biedt 239 mm, dus 6,1 blad. Zij
+   rendert als 9. Die bijna drie bladen zijn VERSNIPPERING: een module die drie
+   millimeter over het budget gaat, schuift in zijn geheel door —
+   `infrastructuur` was 242 mm op een budget van 239. Dat is te verhelpen in de
+   bladvuller en niet door inhoud weg te halen. De faalmodus daar is een blad
+   zonder voetregel met een bladnummering die niet meer klopt, een zichtbaar
+   defect, en de speling van 18 mm is al één keer op 12 mm getest en toen
+   teruggedraaid. Die stap vraagt een eigen meetronde en staat niet in deze.
+   ========================================================================== */
+export const BLADGRENZEN = Object.freeze({
+  gebied: Object.freeze({ min: 5, max: 8 }),
+  bedrijfspand: Object.freeze({ min: 6, max: 9 }),
+  appartement: Object.freeze({ min: 4, max: 6 }),
+});
+
+/**
+ * Valt het aantal INHOUDSBLADEN binnen de grens van §49?
+ *
+ * `bladen` is het aantal bladen van het kernrapport INCLUSIEF de omslag;
+ * `metOmslag` zegt of die erbij zat. Een type zonder grens geeft `ok: true`
+ * met de reden erbij — niet elk rapportagetype staat in §49, en een poort die
+ * dat als fout leest, zou een grens verzinnen.
+ */
+export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
+  const grens = BLADGRENZEN[type];
+  const inhoud = metOmslag ? bladen - 1 : bladen;
+  if (!grens) {
+    return {
+      ok: true, inhoud, grens: null,
+      waarom: `§49 noemt geen bladgrens voor '${type}'; er wordt niets getoetst en niets verzonnen`,
+    };
+  }
+  if (inhoud < grens.min) {
+    return {
+      ok: false, inhoud, grens,
+      waarom: `${inhoud} inhoudsbladen, en §49 vraagt minstens ${grens.min}. Een rapport dat te `
+        + 'kort is, mist waarschijnlijk een module die leeg is gebleven',
+    };
+  }
+  if (inhoud > grens.max) {
+    return {
+      ok: false, inhoud, grens,
+      waarom: `${inhoud} inhoudsbladen, en §49 staat er hoogstens ${grens.max} toe`,
+    };
+  }
+  return { ok: true, inhoud, grens, waarom: null };
+}
+
 export const VASTGOEDTYPEN = {
   gebied: { label: 'Gebiedsrapportage', entiteit: 'gebied', collectief: true },
   bedrijventerrein: { label: 'Bedrijventerrein', entiteit: 'gebied', collectief: true },

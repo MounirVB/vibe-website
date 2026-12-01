@@ -643,7 +643,7 @@ function voorbehoudBlok(t, voorbehoudVanDeAdapter) {
 }
 
 /* -------------------------------------------------------------- 8 · BIJLAGE */
-function bijlage(w, t, grond) {
+function bijlage(w, t, grond, verhuisd = []) {
   const rijen = [
     ['Laag', String(w.laag || 'bag:pand')],
     ['Telmethode', zonderPunt(telmethode(w) || 'onbekend')],
@@ -672,7 +672,9 @@ function bijlage(w, t, grond) {
     ...(grond.kwp != null ? [['Aanname paneelvlak', `${getal(M2_PER_KWP)} m² per kWp`]] : []),
   ];
   return {
-    blokken: [{
+    /* De verhuisde kernblokken staan VOOR de verantwoording: een lezer die de
+       bijlage opent, zoekt eerst het detail en daarna de methode. */
+    blokken: [...verhuisd, {
       soort: 'tabel',
       kop: 'Hoe de gebiedstelling tot stand is gekomen',
       kolommen: ['Gegeven', 'Waarde'],
@@ -755,14 +757,60 @@ export function gebiedModule(feiten, ctx = {}) {
 
   const grond = grondvlak(w, t);
 
+  /* ==========================================================================
+     WAT IN DE KERN STAAT EN WAT NAAR DE BIJLAGE GAAT — §49
+     --------------------------------------------------------------------------
+     GEMETEN LENGTE VÓÓR DEZE WIJZIGING. De gebiedsrapportage voor Groningen
+     was 12 bladen met een bijlage van 18; §49 vraagt 5 tot 8. Deze module was
+     de grootste post: vier van die twaalf bladen, onder één kop met drie keer
+     "(vervolg)".
+
+     TWEE BLOKKEN VERHUIZEN, en de keuze volgt de regel die render.mjs zelf
+     stelt: naar de bijlage mag een detailtabel en een methodologische stap,
+     maar NOOIT een bronvermelding, een voorbehoud of een beperking. Die horen
+     bij de bewering en niet bij de verantwoording achteraf.
+
+       bouwjaarBlok     een tabel van zeven klassen. De kerncijfers dragen het
+                        TOTAAL al, en de grafiek eronder laat de verdeling
+                        zien. De tabel is de derde weergave van hetzelfde en
+                        de enige die een blad kost.
+       stappenBlok      "Wat er nodig is om hier scherpere getallen van te
+                        maken" — dat gaat over de DATAKWALITEIT en niet over
+                        de lezer. De vervolgstappenmodule draagt al "Wat er nu
+                        nodig is" met drie stappen voor de klant; twee lijsten
+                        met bijna dezelfde kop op één document is geen
+                        informatiedichtheid maar ruis.
+
+     WAT MET OPZET BLIJFT: de kerncijfers, de grafiek, de oppervlaktabel (twee
+     regels, en zij draagt de dakoppervlakbevinding), en alle drie de
+     voorbehouden. Een kernrapport dat een getal noemt en de beperking naar
+     een apart document verwijst, is precies het document waar deze motor zich
+     van probeert te onderscheiden. */
+  /* ALLEEN DE TABEL VERHUIST, HET VOORBEHOUD NOOIT.
+
+     `bouwjaarBlok()` geeft twee heel verschillende dingen terug: bij een
+     bruikbare verdeling een TABEL (detail, mag naar de bijlage), en anders een
+     VOORBEHOUD — "De bouwjaren hebben wij niet verdeeld" of "De bouwjaren
+     staan niet in de bron". Mijn eerste versie verhuisde het blok als geheel,
+     en daarmee ging dat voorbehoud mee naar de bijlage. Dat is dezelfde fout
+     die ik een paar regels hoger bij de bronnentabel maakte, en de toets
+     'zonder enig bouwjaar komt er geen tabel met zes nullen' vond hem: zij
+     eiste het voorbehoud in de kern en kreeg niets.
+
+     Een lezer die geen bouwjaarverdeling krijgt, hoort in het KERNrapport te
+     lezen waarom. Dat is de bewering, niet de verantwoording. */
+  const bouwjaarUit = bouwjaarBlok(w, t);
+  const bouwjaartabel = bouwjaarUit?.soort === 'tabel' ? bouwjaarUit : null;
+  const bouwjaarvoorbehoud = bouwjaarUit && bouwjaarUit.soort !== 'tabel' ? bouwjaarUit : null;
+  const datakwaliteitsstappen = stappenBlok(grond);
+
   const blokken = [
     kerncijfersBlok(w, t, grond),
-    bouwjaarBlok(w, t),
+    bouwjaarvoorbehoud,
     bouwjaarGrafiek(w, t),
     gebruiksfunctieBlok(w, t),
     oppervlakBlok(w, grond),
     zonBlok(grond),
-    stappenBlok(grond),
     voorbehoudBlok(t, a.voorbehoud),
   ].filter(Boolean);
 
@@ -786,7 +834,7 @@ export function gebiedModule(feiten, ctx = {}) {
     status: MODULESTATUS.GEREED,
     blokken,
     bronnen,
-    bijlage: bijlage(w, t, grond),
+    bijlage: bijlage(w, t, grond, [bouwjaartabel, datakwaliteitsstappen].filter(Boolean)),
   };
 }
 

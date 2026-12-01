@@ -178,32 +178,60 @@ export function infrastructuurModule(feiten, ctx = {}) {
     });
   }
 
-  if (mogelijk.length) {
-    blokken.push({
-      soort: 'tabel',
-      kop: 'Aangeboden, maar wij kunnen niet vaststellen of u ervoor in aanmerking komt',
-      kolommen: ['Transportvorm', 'Status', 'Wat de doorslag geeft'],
-      rijen: rijenVoor(mogelijk),
-      voet:
-        'Deze vormen biedt uw netbeheerder aan, maar of zij op uw aansluiting van toepassing zijn, '
-        + 'hangt af van gegevens die wij niet hebben: op welk station u zit, of u in een '
-        + 'congestiegebied ligt, en hoeveel transportvermogen u nu gecontracteerd heeft.'
-        + (mogelijk.length > TOON ? ` Er zijn er ${mogelijk.length}; de volledige lijst staat in de technische bijlage.` : ''),
-    });
-  }
+  /* ==========================================================================
+     "WIJ KUNNEN NIET VASTSTELLEN" GAAT NAAR DE BIJLAGE — §49
+     --------------------------------------------------------------------------
+     GEMETEN: dit blok is 132 mm op een bladbudget van 239, en het zegt in zijn
+     eigen kop wat het is — een lijst vormen waarvan wij niet kunnen zeggen of
+     de lezer ervoor in aanmerking komt. Een half blad in het kernrapport voor
+     een "wij weten het niet" is precies waar §49 "commercieel sterker" tegen
+     afzet.
 
-  if (landelijk.length) {
-    blokken.push({
-      soort: 'tabel',
-      kop: 'Landelijke kaders — géén lokale toezegging',
+     DE EERSTE TABEL BLIJFT, en die is de commerciële kern: "Aantoonbaar van
+     toepassing in dit gebied". Het voorbehoud over gebiedscapaciteit blijft
+     ook — dat is de beperking bij de bewering.
+
+     IN DE BIJLAGE STOND DEZE LIJST AL, in de tabel "Alle vastgelegde
+     transportvormen voor deze netbeheerder" met de status per vorm. Hij gaat
+     daar nu apart bij, met zijn eigen kop en voet, zodat een adviseur hem in
+     één blik vindt in plaats van hem uit de volledige lijst te moeten filteren. */
+  const mogelijkTabel = mogelijk.length ? {
+    soort: 'tabel',
+    kop: 'Aangeboden, maar wij kunnen niet vaststellen of u ervoor in aanmerking komt',
+    kolommen: ['Transportvorm', 'Status', 'Wat de doorslag geeft'],
+    rijen: rijenVoor(mogelijk),
+    voet:
+      'Deze vormen biedt uw netbeheerder aan, maar of zij op uw aansluiting van toepassing zijn, '
+      + 'hangt af van gegevens die wij niet hebben: op welk station u zit, of u in een '
+      + 'congestiegebied ligt, en hoeveel transportvermogen u nu gecontracteerd heeft.',
+  } : null;
+
+  /* ==========================================================================
+     DE LANDELIJKE KADERS GAAN NAAR DE BIJLAGE — §49
+     --------------------------------------------------------------------------
+     Deze tabel zegt in haar eigen voet wat zij is: "Dit zijn landelijke
+     regelingen. Dat zij bestaan, betekent NIET dat zij hier beschikbaar zijn
+     … Wij noemen ze omdat u ernaar kunt vragen, niet omdat wij ze u kunnen
+     toezeggen."
+
+     Dat is per definitie context en geen bevinding over dít gebied. In een
+     kernrapport dat 12 bladen lang was waar §49 er 5 tot 8 vraagt, kost zij
+     een blad voor iets wat de lezer niet over zijn eigen situatie vertelt. In
+     de bijlage staat zij volledig, met dezelfde voet.
+
+     HET VOORBEHOUD DAT ERONDER STAAT BLIJFT IN DE KERN — "Gebiedscapaciteit
+     is iets anders dan uw aansluitcapaciteit". Dat is de beperking bij de
+     bewering, en die mag nooit naar een bijlage. */
+  const landelijkeKaders = landelijk.length ? {
+    soort: 'tabel',
+    kop: 'Landelijke kaders — géén lokale toezegging',
       kolommen: ['Kader', 'Status', 'Wat het inhoudt'],
-      rijen: rijenVoor(landelijk, true),
-      voet:
-        'Dit zijn landelijke regelingen. Dat zij bestaan, betekent NIET dat zij hier beschikbaar '
-        + 'zijn: de uitvoering verschilt per netbeheerder en per gebied. Wij noemen ze omdat u '
-        + 'ernaar kunt vragen, niet omdat wij ze u kunnen toezeggen.',
-    });
-  }
+    rijen: rijenVoor(landelijk, true),
+    voet:
+      'Dit zijn landelijke regelingen. Dat zij bestaan, betekent NIET dat zij hier beschikbaar '
+      + 'zijn: de uitvoering verschilt per netbeheerder en per gebied. Wij noemen ze omdat u '
+      + 'ernaar kunt vragen, niet omdat wij ze u kunnen toezeggen.',
+  } : null;
 
   /* HET ONDERSCHEID DAT ONDERNEMERS MAANDEN KOST. */
   blokken.push({
@@ -237,7 +265,7 @@ export function infrastructuurModule(feiten, ctx = {}) {
         voet:
           'Elke regel draagt de URL waar wij hem hebben gemeten en de datum waarop. Een vorm '
           + 'zonder die twee staat niet in dit register.',
-      }],
+      }, ...(mogelijkTabel ? [mogelijkTabel] : []), ...(landelijkeKaders ? [landelijkeKaders] : [])],
     },
   };
 }
