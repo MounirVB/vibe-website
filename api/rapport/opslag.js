@@ -131,6 +131,38 @@ export function bewaarResultaat(id, { rapport, html, pdf, momentopname, duurMs =
        adres lag of aan een bron die eruit lag. */
     waarom: rapport?.status === 'ONVOLDOENDE_DATA' ? (rapport.waarom || null) : null,
     modules: (rapport?.modules || []).map((m) => ({ naam: m.naam, sleutel: m.sleutel, status: m.status, waarom: m.waarom })),
+    /* ====================================================================
+       DE CONGESTIESTAND, TOT TWEE BOOLEANS TERUGGEBRACHT
+       --------------------------------------------------------------------
+       WAAROM DIT HIER STAAT. Het beheerscherm kan zonder dit veld niets over
+       netcongestie zeggen: de regel hierboven houdt per module alleen naam,
+       sleutel, status en reden over, en het machineleesbare `congestie`-veld
+       van de netbeheerdermodule valt daarmee weg. Het volledige rapport staat
+       er wel (`rapport.json`), maar dat voor elke rij openen is geen
+       overzicht.
+
+       WAT ER NIET IN GAAT, en dat is de hele reden dat dit veld zo klein is:
+       geen kleur, geen MW, geen wachtrij, geen gebiedsnaam. Alleen de VORM en
+       de twee booleans per richting. Zodra er een getal of een gebiedsnaam
+       aan één rapport_id hangt, wordt een gebiedsstatus een uitspraak over een
+       aansluiting — §11 — en dit veld wordt geaggregeerd over tientallen
+       rapportages weergegeven.
+
+       §13 BLIJFT GELDEN: afname en teruglevering staan apart. Eén samengevat
+       'congestie: ja' zou in het dashboard de twee commercieel verschillende
+       gesprekken op één hoop gooien.
+
+       `null` IS NIET GEMETEN en niet 'geen beperking'. */
+    congestie: (() => {
+      const nb = (rapport?.modules || []).find((m) => m.sleutel === 'netbeheerder');
+      const c = nb?.congestie;
+      if (!c) return null;
+      return {
+        vorm: c.vorm || null,
+        beperkt_afname: c.beperkt_afname ?? null,
+        beperkt_teruglevering: c.beperkt_teruglevering ?? null,
+      };
+    })(),
     heeftPdf: Boolean(pdf),
     /* TWEE GETALLEN VOOR HET BEHEERSCHERM. Zonder deze twee kan een beheerder
        niet zien of de keten trager wordt of dat documenten uit hun maat
@@ -256,6 +288,7 @@ export function lijst({ limiet = 200, nu = Date.now() } = {}) {
       heeft_pdf: Boolean(meta.pdf_bytes),
       pdf_bytes: meta.pdf_bytes || null,
       duur_ms: meta.duur_ms ?? null,
+      congestie: meta.congestie || null,
     });
   }
 

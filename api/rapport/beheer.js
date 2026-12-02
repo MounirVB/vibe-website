@@ -114,6 +114,54 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
           ? { n: duren.length, p50: kwantiel(0.5), p90: kwantiel(0.9), hoogste: duren[duren.length - 1] }
           : null,
       },
+      /* ====================================================================
+         NETCONGESTIE OVER DE AANGEVRAAGDE RAPPORTAGES
+         --------------------------------------------------------------------
+         WAAROM DIT OP HET OVERZICHT HOORT. Dit scherm toont wat de keten DOET
+         — diepte van de wachtrij, doorlooptijden, bronnen die aandacht vragen
+         — en niets over wat er commercieel uit komt. Gemeten op de
+         voorbeeldportefeuille staat de verhouding scherp: van 55 panden met
+         een vastgestelde gebiedsstand knelt bij ALLE 55 de afname en bij 31 de
+         teruglevering. Een verkoper die dat per rapportage moet opzoeken, ziet
+         het patroon niet.
+
+         HET IS EEN TELLING OVER GEBIEDEN. Dat staat ook in de uitkomst, want
+         dit cijfer gaat naar een scherm en een scherm wordt gelezen zonder de
+         toelichting erbij: dat een aanvraag in een gebied met een beperking
+         valt, zegt niet dat die aansluiting niets meer kan — §11.
+
+         DE TWEE RICHTINGEN BLIJVEN APART — §13. En `niet_vastgesteld` is een
+         eigen bak: zonder capaciteitsvoorraad, of op de meerduidige
+         gemeenteroute, is er geen stand, en dat is niet hetzelfde als geen
+         beperking. */
+      congestie: (() => {
+        const rijen = lijst.rapportages || [];
+        const bak = () => ({ beperkt: 0, ruimte: 0, niet_vastgesteld: 0 });
+        const uit = { afname: bak(), teruglevering: bak(), meerduidig: 0, zonder_stand: 0 };
+        for (const r of rijen) {
+          const c = r.congestie;
+          if (!c || c.vorm !== 'PER_RICHTING') {
+            if (c?.vorm === 'MEERDUIDIG') uit.meerduidig += 1; else uit.zonder_stand += 1;
+            uit.afname.niet_vastgesteld += 1;
+            uit.teruglevering.niet_vastgesteld += 1;
+            continue;
+          }
+          for (const [sleutel, b] of [['afname', c.beperkt_afname], ['teruglevering', c.beperkt_teruglevering]]) {
+            if (b === null || b === undefined) uit[sleutel].niet_vastgesteld += 1;
+            else if (b) uit[sleutel].beperkt += 1;
+            else uit[sleutel].ruimte += 1;
+          }
+        }
+        return {
+          ...uit,
+          over: rijen.length,
+          voorbehoud:
+            'Dit is een telling over GEBIEDEN en niet over aansluitingen. Dat een aanvraag in een '
+            + 'gebied valt waar de netbeheerder een beperking meldt, zegt niet dat de aansluiting '
+            + 'van dat pand niets meer kan. Afname en teruglevering staan apart omdat het twee '
+            + 'verschillende gesprekken met de netbeheerder zijn.',
+        };
+      })(),
       bronnen: {
         overzicht: bronoverzicht(staat),
         aandacht: aandacht(staat),

@@ -15,6 +15,7 @@
 import express from "express";
 import crypto from "node:crypto";
 import { maakRapportRoutes } from "./rapport/index.js";
+import { maakBeheerRoutes } from "./rapport/beheer.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -105,6 +106,37 @@ const rapportage = maakRapportRoutes({
 });
 app.use("/api/public/site", rapportage.routes);
 app.use("/", rapportage.uitgifteRoutes);
+
+/* ---------------------------------------------------------------------------
+   HET BEHEERSCHERM, EINDELIJK AANGESLOTEN
+   ---------------------------------------------------------------------------
+   GEMETEN GAT, en het is van de stilste soort. `api/rapport/beheer.js` bestaat,
+   draagt `maakBeheerRoutes()` met een sleutelgrendel, en wordt door een eigen
+   toetsbestand van 281 regels gecontroleerd — inclusief een haak die de BRON
+   van het bestand leest. Maar `maakBeheerRoutes` werd NERGENS aangeroepen
+   behalve in die toets: gemeten met een zoekopdracht over api/ en scripts/.
+
+   Gevolg: het dashboard onder `beheer/` had geen enkele route om mee te praten.
+   Elke knop erin wees naar een pad dat 404 gaf. Een laag met eigen toetsen en
+   nul aanroepers is in deze ronde drie keer voorgekomen; dit was de derde.
+
+   AANSLUITEN OPENT NIETS. Zonder `RAPPORT_BEHEER_SLEUTEL` geeft elke route 503
+   met de reden erbij — dat is het eerste wat de router doet, en het is in
+   `api/test/beheer.test.mjs` getoetst. Met een sleutel maar zonder kop is het
+   401, en een verkeerde sleutel verraadt niets over de goede. De grendel zat
+   er dus al; alleen de deur ontbrak.
+
+   DE DEPENDENCIES KOMEN UIT DEZELFDE FABRIEK die de publieke routes maakt, en
+   dat is met opzet: twee keer een wachtrij of twee keer een opslag aanmaken
+   geeft een dashboard dat een ANDERE toestand laat zien dan de keten die de
+   rapportages maakt. Dat is erger dan geen dashboard.
+   ------------------------------------------------------------------------- */
+app.use("/api/intern/beheer", maakBeheerRoutes({
+  wachtrij: rapportage.wachtrij,
+  mail: rapportage.mail,
+  crm: rapportage.crm,
+  verwerkOpnieuw: rapportage.verwerkOpnieuw,
+}));
 
 app.get("/api/intern/rapportage/toestand", (req, res) => {
   /* Operationeel inzicht voor het dashboard (§47). Geen klantgegevens, alleen
