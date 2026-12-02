@@ -79,7 +79,7 @@ describe('het kerncijfer transportcapaciteit', () => {
     const t = kpi(k, 'Transportcapaciteit');
     assert.ok(t, 'het kerncijfer hoort erbij te staan');
     assert.match(t.waarde, /afname beperkt/);
-    assert.match(t.waarde, /teruglevering ruimte/);
+    assert.match(t.waarde, /terug ruimte/);
     assert.ok(!/congestie: ja|beperkt$/.test(t.waarde),
       'één samengevat woord verliest welk gesprek het is — §13');
   });
@@ -88,15 +88,34 @@ describe('het kerncijfer transportcapaciteit', () => {
     const k = kerncijfers(feiten(stand({ ...ALLES_VRIJ, terugRnb: 'ROOD' })));
     const t = kpi(k, 'Transportcapaciteit');
     assert.match(t.waarde, /afname ruimte/);
-    assert.match(t.waarde, /teruglevering beperkt/);
+    assert.match(t.waarde, /terug beperkt/);
   });
 
-  test('het gebied en de meetdatum staan in de herkomst, met het voorbehoud van §11', () => {
+  test('de tegel blijft KORT; het gebied en het voorbehoud staan in de kernzin', () => {
+    /* GEMETEN WAAROM DE TEGEL KORT IS. De eerste versie zette het
+       voedingsgebied, de meetdatum én het voorbehoud van §11 in de
+       `herkomst` van het kerncijfer — 98 tekens in een tegel van een kwart
+       blad. Die tekst brak over vier regels en maakte het kerncijferblok
+       tientallen millimeters hoger; op de voorbeeldenset liep het
+       samenvattingsblad daardoor over (6 van de 14 FAIL).
+
+       De meetdatum blijft in de tegel, want zonder datum is een
+       congestiestand misleidend. Het GEBIED en het VOORBEHOUD staan in de
+       kernzin, op volle breedte, waar zij een paar millimeter kosten in
+       plaats van tientallen — en zij staan daarmee nog steeds op hetzelfde
+       blad, wat §11 vraagt. */
     const t = kpi(kerncijfers(feiten(stand({ ...ALLES_VRIJ, afnameRnb: 'ROOD' }))), 'Transportcapaciteit');
     assert.match(t.herkomst, /gebiedsstand/);
-    assert.match(t.herkomst, /ESDV/, 'zonder gebied is het een uitspraak zonder plaats');
     assert.match(t.herkomst, /2026-08-01/, 'zonder datum is een congestiestand misleidend');
-    assert.match(t.herkomst, /geen uitspraak over uw aansluiting/,
+    assert.ok(t.herkomst.length <= 40,
+      `de herkomst is ${t.herkomst.length} tekens; boven de veertig breekt de tegel over `
+      + 'te veel regels en loopt het blad over');
+
+    /* En de twee dingen die uit de tegel zijn gehaald, staan in de zin. */
+    const m = samenvattingModule(feiten(stand({ ...ALLES_VRIJ, afnameRnb: 'ROOD' })), { entiteit: 'pand', rol: 'eigenaar' });
+    const zin = (m.blokken || []).find((b) => b.soort === 'voorbehoud')?.tekst || '';
+    assert.match(zin, /ESDV/, 'zonder gebied is het een uitspraak zonder plaats');
+    assert.match(zin, /geen uitspraak over uw aansluiting/,
       'dit is de letterlijke grens van §11 en hij hoort op het blad te staan');
   });
 
@@ -173,7 +192,7 @@ describe('de kernzin', () => {
   test('bij beperkte teruglevering gaat de zin over eigen gebruik en opslag', () => {
     const t = zin(stand({ ...ALLES_VRIJ, terugRnb: 'ROOD' }));
     assert.match(t, /is de teruglevering beperkt/);
-    assert.match(t, /zelf gebruikt of opslaat/);
+    assert.match(t, /vol dak levert dan niet/);
     assert.ok(!/wachtrij/.test(t), 'de wachtrij hoort bij een beperkte AFNAME, niet hier');
   });
 
@@ -186,14 +205,14 @@ describe('de kernzin', () => {
 
   test('beide beperkt is een DERDE zin en niet de twee achter elkaar', () => {
     const t = zin(stand({ afnameRnb: 'ROOD', afnameTennet: 'TRANSPARANT', terugRnb: 'ROOD', terugTennet: 'TRANSPARANT' }));
-    assert.match(t, /zowel voor afname als voor teruglevering/);
+    assert.match(t, /knellen afname en teruglevering beide/);
     assert.ok(!/is de afname beperkt\./.test(t), 'dan staan de losse zinnen er ook nog');
   });
 
   test('geen beperking krijgt een zin MET het voorbehoud erbij', () => {
     const t = zin(stand(ALLES_VRIJ));
     assert.match(t, /geen van beide richtingen/);
-    assert.match(t, /geen toezegging over uw aansluiting/,
+    assert.match(t, /geen uitspraak over uw aansluiting/,
       '"geen congestie" zonder voorbehoud leest als een garantie');
   });
 

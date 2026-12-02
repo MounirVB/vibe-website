@@ -128,22 +128,25 @@ export function kerncijfers(feiten) {
   const cs = machineleesbareStand(feiten.congestie);
   if (uit.length < 4 && cs?.vorm === 'PER_RICHTING'
       && (cs.beperkt_afname !== null || cs.beperkt_teruglevering !== null)) {
-    const woord = (b) => (b === null ? 'niet vastgesteld' : (b ? 'beperkt' : 'ruimte'));
+    /* KORT, EN DAT IS GEMETEN EN GEEN STIJLKEUZE. Zie de toelichting onder dit
+       blok: een lange `herkomst` in een tegel van een kwart blad breekt over
+       vier regels en maakt het hele kerncijferblok tientallen millimeters
+       hoger. Het gebied, de meetdatum en het voorbehoud van §11 staan daarom in
+       de KERNZIN, op volle breedte, waar zij vier millimeter kosten in plaats
+       van veertig. */
+    const woord = (b) => (b === null ? 'onbekend' : (b ? 'beperkt' : 'ruimte'));
     uit.push({
       label: 'Transportcapaciteit',
-      waarde: `afname ${woord(cs.beperkt_afname)}, teruglevering ${woord(cs.beperkt_teruglevering)}`,
-      herkomst:
-        `gebiedsstand${cs.gebied ? ` ${cs.gebied}` : ''}`
-        + `${cs.vernieuwd_op ? `, bijgewerkt ${cs.vernieuwd_op}` : ''}`
-        + ' — geen uitspraak over uw aansluiting',
+      waarde: `afname ${woord(cs.beperkt_afname)}, terug ${woord(cs.beperkt_teruglevering)}`,
+      herkomst: `gebiedsstand${cs.vernieuwd_op ? ` ${cs.vernieuwd_op}` : ''}`,
     });
   } else if (uit.length < 4 && cs?.vorm === 'MEERDUIDIG') {
     /* De gemeenteroute. Hier kiest de keten met opzet geen gebied (§10), en
        dus mag hier geen richting staan — ook niet "beperkt". */
     uit.push({
       label: 'Transportcapaciteit',
-      waarde: `${cs.gebieden} gebieden in deze gemeente`,
-      herkomst: 'de stand verschilt per deel van de gemeente; wij kiezen er geen',
+      waarde: `${cs.gebieden} gebieden`,
+      herkomst: 'verschilt per deel van de gemeente',
     });
   }
 
@@ -263,27 +266,46 @@ function kernzin(feiten, ctx) {
      teruglevering gaat het over opslag en over wat je zelf verbruikt, bij een
      beperkte afname over het aangevraagde vermogen en de wachtrij. Beide
      beperkt is een derde gesprek en geen samenvoeging van de twee.
-     Niet-vastgesteld krijgt GEEN zin: dan is er niets te zeggen. */
+     Niet-vastgesteld krijgt GEEN zin: dan is er niets te zeggen.
+
+     ÉÉN REGEL PER STAND, en dat is GEMETEN en geen stijlkeuze. De eerste versie
+     van deze zinnen was twee regels lang en maakte het samenvattingsblad 10,4 mm
+     hoger (212,6 → 223,0 mm, gemeten met meetSectiehoogtes op voorbeeld 05).
+     Daarmee veranderde de bladindeling, en liepen ZES van de veertien
+     voorbeelden één pagina over: 05, 06, 07, 09, 11 en 13, alle zes een
+     pandrapportage met een gemeten dak. Een overgelopen blad kost een pagina
+     zonder voetregel en een bladnummering die niet meer klopt.
+
+     Het budget per blad is 239 mm van de 257, en de 18 mm speling is op de
+     OUDE samenstelling afgeregeld (zie de toelichting bij BUDGET_MM in
+     render.mjs). Een zin die het blad 10 mm hoger maakt, verschuift dus wat de
+     vuller ernaast kan zetten. Kort houden is hier goedkoper dan de speling
+     vergroten, want die kost een blad per twintig over de hele set. */
   const cs = machineleesbareStand(feiten.congestie);
   const netzijde = (() => {
     if (cs?.vorm !== 'PER_RICHTING') return '';
     const a = cs.beperkt_afname; const t = cs.beperkt_teruglevering;
+    /* HET GEBIED EN HET VOORBEHOUD STAAN HIER, niet in de tegel. `waar` noemt
+       het voedingsgebied bij naam zodat de stand een plaats heeft, en de zin
+       sluit met de grens van §11: een gebiedsstand is geen uitspraak over deze
+       aansluiting. */
+    const waar = cs.gebied ? `gebied ${cs.gebied}` : 'dit gebied';
+    const grens = ' Dat is de stand van het gebied en geen uitspraak over uw aansluiting.';
     if (a === true && t === true) {
-      return ' In dit gebied meldt de netbeheerder zowel voor afname als voor teruglevering een '
-        + 'beperking. Dat maakt de volgorde belangrijker dan de omvang: wat u zelf verbruikt en '
-        + 'opslaat, hoeft niet door het net.';
+      return ` In ${waar} knellen afname en teruglevering beide: wat u zelf verbruikt of `
+        + `opslaat, hoeft niet door het net.${grens}`;
     }
     if (t === true) {
-      return ' In dit gebied is de teruglevering beperkt. Een vol dak levert dan niet '
-        + 'automatisch een vol contract: de vraag wordt hoeveel u zelf gebruikt of opslaat.';
+      return ` In ${waar} is de teruglevering beperkt; een vol dak levert dan niet `
+        + `automatisch een vol contract.${grens}`;
     }
     if (a === true) {
-      return ' In dit gebied is de afname beperkt. Extra vermogen vragen — voor een warmtepomp, '
-        + 'een laadplein of een proces — is daar een traject met een wachtrij en geen formaliteit.';
+      return ` In ${waar} is de afname beperkt; extra vermogen vragen is daar een traject `
+        + `met een wachtrij.${grens}`;
     }
     if (a === false && t === false) {
-      return ' In dit gebied meldt de netbeheerder voor geen van beide richtingen een beperking. '
-        + 'Dat is een gebiedsstand op de genoemde datum en geen toezegging over uw aansluiting.';
+      return ` In ${waar} meldt de netbeheerder voor geen van beide richtingen een beperking.`
+        + grens;
     }
     return '';
   })();

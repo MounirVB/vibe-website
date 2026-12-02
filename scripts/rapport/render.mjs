@@ -862,11 +862,42 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
   let gebruikt = voorschot;
   const nieuwBlad = () => { if (huidig.length) bladen.push(huidig); huidig = []; gebruikt = 0; };
 
+  /* IS DIT BLAD AL BEZET? Dat is niet hetzelfde als "staat er al een module
+     op".
+                                                                     ·
+     GEMETEN DEFECT, en het was een STIL defect. Het eerste blad draagt twee
+     dingen die geen module zijn: de synthetische-voorbeeldbanner (26 mm) en de
+     leadalinea (24 mm). `voorschot` reserveert die 50 mm correct in
+     `gebruikt` — en de regel hieronder gooide hem meteen weg, want zij las
+     `!huidig.length` als "het blad is leeg". Dat is het niet: er staat 50 mm
+     op.
+                                                                     ·
+     GEVOLG, gemeten op voorbeeld 05 (Utrechtseweg 310). De samenvatting meet
+     223 mm, het budget is 239 en het voorschot 50. Zij werd toch op blad 1
+     gezet: 50 + 223 = 273 mm op een blad dat 257 mm hoog is. De browser mat
+     het blad op 310,1 mm terwijl alle andere bladen op 296 mm staan, de PDF
+     kreeg een pagina ZONDER voetregel, en de bladnummering klopte niet meer.
+     De PDF-poort ving het — zes van de veertien voorbeelden — maar pas nadat
+     het document al was gemaakt.
+                                                                     ·
+     WAAROM HET ZO LANG ONZICHTBAAR BLEEF. Zolang de samenvatting onder de
+     189 mm bleef (239 − 50), viel de fout niet op: het blad liep dan niet
+     over, en de 18 mm speling van BUDGET_MM dekte de rest. De marge was dus
+     geen marge maar een toevalligheid. Pas toen er een kerncijfer bij kwam,
+     kwam de 273 boven de 257 uit.
+                                                                     ·
+     `nieuwBlad()` kon dit niet opvangen: met een lege `huidig` duwt hij geen
+     blad weg en zet hij `gebruikt` op 0 — waarmee het voorschot een tweede
+     keer verdween. */
+  const bezet = () => huidig.length > 0 || gebruikt > 0;
+
   for (const m of modules) {
     const h = hoogte(m);
 
-    /* Past de module HIER nog helemaal? Dan blijft zij bij elkaar. */
-    if (h <= BUDGET_MM && (!huidig.length || gebruikt + h <= BUDGET_MM)) {
+    /* Past de module HIER nog helemaal? Dan blijft zij bij elkaar.
+       `gebruikt` is nul op een werkelijk leeg blad, dus deze ene test dekt
+       beide gevallen — en het voorschot telt nu altijd mee. */
+    if (h <= BUDGET_MM && gebruikt + h <= BUDGET_MM) {
       huidig.push({ module: m, blokken: null });
       gebruikt += h;
       continue;
@@ -891,12 +922,24 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     const gat = BUDGET_MM - gebruikt;
     const blokkenVanM = m.blokken || [];
     const eersteBlok = blokkenVanM.length ? blokHoogte(m, 0, schaalVoor(m)) : Infinity;
-    const loontBreken = huidig.length > 0
+    /* `bezet()` EN NIET `huidig.length`: een blad met alleen het voorschot
+       erop is ook bezet, en juist daar moet de module kunnen breken. Zonder
+       deze wijziging valt de eerste module van het eerste blad door naar de
+       tak hieronder, die hem ongebroken neerzet — en dan loopt het blad over. */
+    const loontBreken = bezet()
       && blokkenVanM.length >= 2
       && gat >= GAT_DREMPEL_MM
       && kopHoogte(m) + eersteBlok <= gat;
 
-    if (h <= BUDGET_MM && !loontBreken) {
+    /* EEN NIEUW BLAD BEGINNEN MAG ALLEEN ALS DAT WERKELIJK IETS OPLEVERT.
+       Staat er een module op dit blad, dan schuift zij naar het volgende en is
+       er ruimte. Staat er alleen het VOORSCHOT op, dan verandert een nieuw
+       blad niets — het voorschot hoort bij dit blad en gaat niet mee — en dan
+       moet de module breken. Doet zij dat niet (één blok, of de kop plus het
+       eerste blok past niet in het gat), dan is overlopen onvermijdelijk en
+       meldt de PDF-poort het; dat is beter dan het hier stil te laten
+       gebeuren. */
+    if (h <= BUDGET_MM && !loontBreken && (huidig.length > 0 || gebruikt === 0)) {
       nieuwBlad();
       huidig.push({ module: m, blokken: null });
       gebruikt += h;

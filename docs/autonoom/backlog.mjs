@@ -22,6 +22,36 @@
      TODO · BEZIG · KLAAR · GEBLOKKEERD
    ========================================================================== */
 
+/* ============================================================================
+   DE PADEN ZIJN OP 2 DECEMBER 2026 NAGEMETEN
+   ----------------------------------------------------------------------------
+   GEMETEN VAL, en zij raakte de kern van §39. Dit bestand noemt zich de bron
+   van waarheid, maar dertien taken wezen naar een pad dat NIET BESTAAT, terwijl
+   het onderdeel wél gebouwd was onder een andere naam:
+
+     scripts/rapport/kansen.mjs          → scripts/rapport/kansen/ (vijf modules)
+     scripts/geo/entiteiten.mjs          → scripts/rapport/gebieden/entiteiten.mjs
+     scripts/rapport/rollen.mjs          → ROLLEN in contracten.mjs
+     scripts/seo/lib/conversiecomponent  → scripts/seo/conversie.mjs
+     scripts/rapport/afhankelijkheden    → scripts/sync/graaf.mjs + codelezer.mjs
+     … en acht meer
+
+   EN ÉÉN CORRECTIE OP DEZE METING ZELF. Bij NET-01 stond `+-` in mijn eigen
+   uitvoer: het EERSTE pad bestond (data/netbeheerders/transportvormen.json, 39
+   transportvormen) en het tweede niet. Ik las dat als "het register bestaat
+   niet" en schreef dat ook op. Nagemeten: het bestaat wél. Een tekenreeks van
+   twee tekens die je zelf hebt geprint, is nog geen meting die je begrijpt.
+
+   WAAROM DAT ERG IS. Wie de status op die paden zou afgaan, concludeert dat
+   de Opportunity Intelligence, de gebiedenlaag en de afhankelijkheidsgraaf niet
+   bestaan — terwijl zij samen ruim twintig modules en honderden toetsen dragen.
+   Een backlog die naar niet-bestaande paden wijst, is erger dan geen backlog:
+   hij geeft een meetbaar ogend antwoord dat fout is.
+
+   TWEE PADEN BESTAAN WERKELIJK NIET, en bij beide staat dat er nu letterlijk
+   bij: `gebiedsprofielen/vergelijking.mjs` (AREA-05, gebiedsvergelijking) en
+   `rapport/niveaus.mjs` (KWAL-02, drie rapportageniveaus).
+   ========================================================================== */
 export const TAKEN = [
   /* ====================================================== WERKSTROOM C
      De volledige lokale acquisitieketen. Prioriteit 1 uit §32. */
@@ -131,7 +161,7 @@ export const TAKEN = [
     id: 'RPT-05', ws: 'A · Report Engine', prio: 2, klasse: 'A',
     titel: 'Aanvragersrollen sturen de inhoud',
     req: ['PROP-03'], afh: ['RPT-03'],
-    bestanden: ['scripts/rapport/rollen.mjs'],
+    bestanden: ['scripts/rapport/contracten.mjs'],  // gemeten: ROLLEN staat in het contract
     acceptatie: 'acht rollen; dezelfde data levert per rol andere relevante inzichten en een andere vervolgstap',
     test: 'dezelfde feiten door alle rollen, uitkomsten verschillen aantoonbaar',
     status: 'TODO',
@@ -149,7 +179,7 @@ export const TAKEN = [
     id: 'RPT-07', ws: 'A · Report Engine', prio: 2, klasse: 'A',
     titel: 'Kansenmatrix en persoonlijke roadmap',
     req: ['REP-05'], afh: ['RPT-04', 'RPT-02'],
-    bestanden: ['scripts/rapport/kansen.mjs'],
+    bestanden: ['scripts/rapport/kansen/', 'scripts/rapport/module-kansen.mjs'],
     acceptatie: 'elke classificatie onderbouwd; geen uitspraak van de vorm "uw aansluiting is voldoende"',
     test: 'taalpoort op de matrixtekst + onderbouwingstest per cel',
     status: 'TODO',
@@ -161,7 +191,7 @@ export const TAKEN = [
     id: 'AREA-01', ws: 'B · Area Intelligence', prio: 3, klasse: 'A',
     titel: 'Gebiedsrapportage met werkelijke energie-inhoud',
     req: ['AREA-01', 'AREA-02'], afh: ['RPT-03'],
-    bestanden: ['scripts/rapport/gebied.mjs'],
+    bestanden: ['scripts/rapport/module-gebied.mjs', 'scripts/rapport/gebiedsprofielen/'],
     acceptatie: 'vastgoedvoorraad, bouwjaren, dakoppervlak, zonnepotentieel, sectoren — uit rechtmatige bronnen; geen fictieve congestiedata',
     test: 'per gebiedsmodule een bron- en lege-staattest',
     status: 'TODO',
@@ -260,7 +290,7 @@ export const TAKEN = [
     id: 'SEO-01', ws: 'F · SEO & Conversie', prio: 6, klasse: 'A',
     titel: 'Centrale conversiecomponent met contextoverdracht',
     req: ['CONV-01', 'CONV-03'], afh: ['ACQ-04'],
-    bestanden: ['scripts/seo/lib/conversiecomponent.mjs'],
+    bestanden: ['scripts/seo/conversie.mjs', 'scripts/seo/lib/conversiepropositie.mjs'],
     acceptatie: 'één component op alle paginatypen; draagt URL, paginatype, productcategorie, gebied, vastgoedtype, rapportagetype en rol mee',
     test: 'poort die een pagina zonder contextoverdracht afkeurt',
     status: 'TODO',
@@ -269,7 +299,7 @@ export const TAKEN = [
     id: 'SEO-02', ws: 'F · SEO & Conversie', prio: 6, klasse: 'A',
     titel: 'Programmatic SEO: publicatiecriteria en kwaliteitspoorten',
     req: ['SEO-05'], afh: ['DATA-03'],
-    bestanden: ['scripts/seo/publicatiecriteria.mjs'],
+    bestanden: ['scripts/seo/pseo/besluit.mjs', 'scripts/seo/pseo/kandidaten.mjs'],
     acceptatie: 'datakwaliteitspoort, licentiepoort, semantische uniciteit, indexeerbaarheidsbesluit — per pagina, vóór publicatie',
     test: 'een pagina zonder voldoende eigen data wordt geweigerd',
     status: 'TODO',
@@ -390,7 +420,7 @@ export const TAKEN = [
     id: 'KWAL-02', ws: 'C · kwalificatie', prio: 1, klasse: 'A',
     titel: 'Drie rapportageniveaus met een werkende overgang',
     req: ['KWAL-02'], afh: ['KWAL-01'],
-    bestanden: ['scripts/rapport/niveaus.mjs'],
+    bestanden: ['scripts/rapport/niveaus.mjs'],  // BESTAAT NIET — zie status
     acceptatie: 'vanuit niveau 1 is een verdieping aan te vragen; het rapport zegt welke gegevens daarvoor nodig zijn',
     test: 'niveau 2 en 3 weigeren zonder de benodigde gegevens, met de reden',
     status: 'TODO',
@@ -410,7 +440,7 @@ export const TAKEN = [
     id: 'AREA-04', ws: 'D · Area Intelligence', prio: 1, klasse: 'A',
     titel: 'Geografische entiteitsstructuur met stabiele identificaties',
     req: ['AREA-04'], afh: [],
-    bestanden: ['scripts/geo/entiteiten.mjs'],
+    bestanden: ['scripts/rapport/gebieden/entiteiten.mjs', 'scripts/rapport/gebieden/stelsels.mjs'],
     acceptatie: 'land, provincie, gemeente, woonplaats, wijk, buurt, postcodegebied, bedrijventerrein, netgebied; stabiele bronsleutels en versiebeheer',
     test: 'overlappende gebieden tellen niet dubbel',
     status: 'TODO',
@@ -419,7 +449,7 @@ export const TAKEN = [
     id: 'AREA-05', ws: 'D · Area Intelligence', prio: 2, klasse: 'A',
     titel: 'Gebiedsvergelijking met dekking en onzekerheid',
     req: ['AREA-05'], afh: ['AREA-04'],
-    bestanden: ['scripts/geo/vergelijking.mjs'],
+    bestanden: ['scripts/rapport/gebiedsprofielen/vergelijking.mjs'],  // BESTAAT NIET — zie status
     acceptatie: 'absolute aantallen en genormaliseerde indicatoren apart; dekking per indicator zichtbaar',
     test: 'een vergelijking tussen gebieden van verschillende grootte waarschuwt daarvoor',
     status: 'TODO',
@@ -430,7 +460,7 @@ export const TAKEN = [
     id: 'NET-01', ws: 'E · Netbeheerder Intelligence', prio: 2, klasse: 'A',
     titel: 'Netbeheerderdatabase met transportcontracten en flexibiliteit',
     req: ['NET-01'], afh: [],
-    bestanden: ['data/netbeheerders/transportvormen.json', 'scripts/rapport/netbeheerder.mjs'],
+    bestanden: ['data/netbeheerders/transportvormen.json', 'scripts/rapport/netbeheerder-intelligence.mjs'],
     acceptatie: 'per mogelijkheid: netbeheerder, geografie, doelgroep, voorwaarden, status, bron, geldigheid',
     test: 'een landelijke regeling wordt niet als lokaal beschikbaar gepresenteerd',
     status: 'TODO',
@@ -468,7 +498,7 @@ export const TAKEN = [
     id: 'RPT-09', ws: 'A · Report Engine', prio: 1, klasse: 'A',
     titel: 'Vier ontbrekende modules: infrastructuur, potentieel, wetgeving, initiatieven',
     req: ['RPT-09'], afh: ['NET-01', 'INIT-01', 'WET-01'],
-    bestanden: ['scripts/rapport/module-infrastructuur.mjs', 'scripts/rapport/module-potentieel.mjs'],
+    bestanden: ['scripts/rapport/module-infrastructuur.mjs', 'scripts/rapport/module-wetgeving.mjs', 'scripts/rapport/module-initiatieven.mjs'],
     acceptatie: 'alle vier draaien in de modulelijst en respecteren de licentie- en taalpoorten',
     test: 'elk van de vier levert een lege staat met reden als de data ontbreekt',
     status: 'TODO',
@@ -497,7 +527,7 @@ export const TAKEN = [
     id: 'CONV-02', ws: 'I · conversie', prio: 1, klasse: 'A',
     titel: 'Centrale contextafhankelijke conversiecomponent',
     req: ['CONV-02'], afh: ['CONV-01'],
-    bestanden: ['scripts/seo/conversie.mjs', 'vibe/conversie.js'],
+    bestanden: ['scripts/seo/conversie.mjs', 'scripts/seo/integreer-conversie.mjs'],
     acceptatie: 'neemt URL, paginatype, product, gebied, vastgoedtype, intentie en attributie mee naar de aanvraagreis',
     test: 'de context komt aantoonbaar aan in de rapportaanvraag',
     status: 'TODO',
@@ -515,7 +545,7 @@ export const TAKEN = [
     id: 'PSEO-01', ws: 'J · programmatic SEO', prio: 2, klasse: 'A',
     titel: 'Entity-to-Page engine met publicatiebeslissingen',
     req: ['PSEO-01'], afh: ['AREA-04'],
-    bestanden: ['scripts/seo/entiteitpagina.mjs'],
+    bestanden: ['scripts/seo/pseo/pagina.mjs', 'scripts/seo/pseo/entiteiten.mjs'],
     acceptatie: 'tien statussen van alleen-database tot gepubliceerd, met de reden per kandidaat',
     test: 'een kandidaat zonder unieke waarde wordt geblokkeerd',
     status: 'TODO',
@@ -546,7 +576,7 @@ export const TAKEN = [
     id: 'SYNC-01', ws: 'M · actualisatie', prio: 2, klasse: 'A',
     titel: 'Dependency Graph tussen bronnen, modules, paginas en kansen',
     req: ['SYNC-01'], afh: [],
-    bestanden: ['scripts/rapport/afhankelijkheden.mjs'],
+    bestanden: ['scripts/sync/graaf.mjs', 'scripts/sync/codelezer.mjs'],
     acceptatie: 'bij een bronwijziging is zichtbaar welke rapportages en paginas geraakt worden',
     test: 'een wijziging in een bron markeert precies de afhankelijke onderdelen en niet meer',
     status: 'TODO',
