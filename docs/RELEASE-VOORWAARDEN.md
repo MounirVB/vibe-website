@@ -243,8 +243,52 @@ Groningen 218 s tegen 719 ms met profiel. Een rapportage werkt dus wel, maar
 langzaam.
 
 **De verouderingsregel hangt aan de INVOER en niet aan een klok**: ontbreekt,
-andere jaargang, opgeheven gemeente, of te weinig velden. Een dagelijkse klok
-zou 342 gemeenten voor niets herbouwen.
+andere jaargang, opgeheven gemeente, te weinig velden, of een profielVORM die
+niet meer de huidige is. Een dagelijkse klok zou 342 gemeenten voor niets
+herbouwen.
+
+### De tijdslimiet is de beperkende factor — gemeten 2 december 2026
+
+`RAPPORT_GEBIED_TIMEOUT_MS` staat standaard op **30.000 ms** met twee pogingen,
+dus 60 s per gemeente. Dat is te kort voor de grootste, en dat is zichtbaar
+gemeten:
+
+| gemeente | panden | met 30 s | met 120 s |
+|---|---|---|---|
+| Súdwest-Fryslân | 69.426 | timeout | **bewaard** in 298.579 ms |
+| Hollands Kroon | 46.213 | timeout | **bewaard** in 136.480 ms |
+| Leidschendam-Voorburg | 34.257 | timeout | **bewaard** in 39.635 ms |
+| **Rotterdam** | — | timeout | **ook timeout**, 240.010 ms |
+
+Een productieomgeving die de voorraad opbouwt, zet dus:
+
+```
+RAPPORT_GEBIED_TIMEOUT_MS=120000   node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd --vernieuwen --aantal 25
+```
+
+Een ruimere limiet is voor de bron **minder** belastend dan herhaald opnieuw
+proberen: één verzoek dat 298 s mag duren vervangt vier verzoeken die alle vier
+na 60 s worden afgebroken.
+
+**Rotterdam haalt het ook met 240 s niet.** Dat is geen afregeling maar een
+grens van de telroute (`resultType=hits` over een hele gemeente). De rapportage
+valt daar terug op de telling per aanvraag, met dezelfde limiet — dus voor
+Rotterdam levert een gebiedsrapportage de aggregatie niet. Dat staat in het
+profiel als een reden en nooit als een nul.
+
+### Een vormwijziging kost GEEN bronbelasting
+
+Krijgt het profiel een nieuw veld, dan verouderen alle bestanden op reden
+`VORM`. Dat vraagt geen herbouw:
+
+```
+node scripts/rapport/gebiedsprofielen/cli.mjs --migreer       # nul verzoeken
+node scripts/rapport/gebiedsprofielen/cli.mjs --migreer --droog  # eerst kijken
+```
+
+De migratie mag ALLEEN afleiden wat al in het bestand staat en weigert anders —
+een migratie die iets verzint, maakt van een gemeten bestand een geschat
+bestand zonder dat iemand dat ziet.
 
 ### Terugval
 

@@ -304,9 +304,32 @@ met `--json`.
 | onderdeel | reden |
 |---|---|
 | Het dashboard in een browser | de routes zijn met `curl` gemeten (503/401/200) en de congestieaggregatie zit op het overzicht. Of het scherm onder `beheer/` die routes correct uitleest, is **niet** gemeten — en het scherm zit niet in het publieke artefact (V6) |
-| Landelijke dekking van de gebiedsprofielen | op het moment van schrijven **253 van de 342** gemeenten. De bouw loopt sequentieel door. Twee gemeenten lopen herhaald op een **tijdslimiet van 60 s** bij de bron: Rotterdam (GM0599, twee keer gemeten op 60.002 en 60.006 ms) en Lelystad (GM0995, 60.386 ms). Hoeveel gemeenten die grens uiteindelijk niet halen, is pas na de volledige bouw te zeggen |
+| Landelijke dekking van de gebiedsprofielen | de bouw loopt nog; zie de regel hieronder voor de gemeten oorzaak en de stand |
 | Productiestand van elke CTA | van deze machine niet te zien; `productiestatusVan()` geeft daarom altijd `NIET_GEMETEN` met de reden |
 | Voorbeeldenset en browserreizen na de integratie van vandaag | **NIET GEDRAAID** — zij stonden laatst op PASS vóór de samenvatting- en portefeuillewijziging |
+
+
+### De tijdslimiet was de beperkende factor — en dat is nagemeten
+
+`RAPPORT_GEBIED_TIMEOUT_MS` staat standaard op 30.000 ms met twee pogingen, dus
+60 s per gemeente. Dat bleek te kort, en de nameting is eenduidig:
+
+| gemeente | panden | met 30 s | met 120 s |
+|---|---|---|---|
+| Súdwest-Fryslân | 69.426 | timeout | **bewaard** in 298.579 ms |
+| Hollands Kroon | 46.213 | timeout | **bewaard** in 136.480 ms |
+| Leidschendam-Voorburg | 34.257 | timeout | **bewaard** in 39.635 ms |
+| Krimpenerwaard | 40.337 | timeout | **bewaard** in 105.135 ms |
+| De Fryske Marren | 41.531 | timeout | **bewaard** in 150.726 ms |
+| **Rotterdam** | — | timeout | **ook timeout**, 240.010 ms |
+
+Een ruimere limiet belast de bron **minder** dan herhaald opnieuw proberen: één
+verzoek dat 298 s mag duren vervangt vier verzoeken die alle vier na 60 s worden
+afgebroken. De instructie staat in `docs/RELEASE-VOORWAARDEN.md` onder V5.
+
+**Rotterdam haalt het ook met 240 s niet**, en dat is geen afregeling maar een
+grens van de telroute (`resultType=hits` over een hele gemeente). Het profiel
+draagt dan een reden en nooit een nul.
 
 ### Blokkerend voor productie
 
