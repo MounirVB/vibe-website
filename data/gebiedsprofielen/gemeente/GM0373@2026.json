@@ -1,5 +1,5 @@
 {
- "profielversie": 1,
+ "profielversie": 2,
  "gebied": {
   "soort": "gemeente",
   "identificatie": "GM0373",
@@ -279,5 +279,9 @@
  "licentiebevindingen": [],
  "voorbehoud": "Elk getal in dit profiel is in dít gebied geteld en draagt erbij over hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden — geen kencijfer uit een ander gebied en geen steekproef die naar dit gebied is opgerekt. Een gebiedstelling is nooit een uitspraak over een afzonderlijk pand.",
  "dataversie": "ih1-f9c31182f5e58d0b",
- "bewaard": "2026-12-02T09:42:15.567Z"
+ "bewaard": "2026-12-02T09:42:15.567Z",
+ "credits": [
+  "Basisregistratie Adressen en Gebouwen (BAG), Kadaster",
+  "CBS, CC BY 4.0"
+ ]
 }

@@ -51,7 +51,14 @@ import {
   sportGeinstalleerd, sportFinancieel, LEESBAARHEID,
 } from './zonpotentieel.mjs';
 
-export const PROFIELVERSIE = 1;
+/* DE VORM VAN HET BEWAARDE PROFIEL. Verhoog dit getal zodra het profiel een
+   VELD krijgt of verliest; `bewaar()` herschrijft dan ook de bestanden waarvan
+   de gegevens niet veranderden, zodat er nooit twee vormen naast elkaar op
+   schijf liggen.
+     1  de eerste vorm
+     2  `credits` erbij — de letterlijk voorgeschreven bronvermeldingen, zodat
+        het bestand op zichzelf voldoet aan poort L3 */
+export const PROFIELVERSIE = 2;
 
 const isGetal = (n) => typeof n === 'number' && Number.isFinite(n);
 const vandaag = () => new Date().toISOString().slice(0, 10);
@@ -392,9 +399,30 @@ export function maakGebiedsprofiel({ gebied, metingen = {}, peildatum = null, zo
   /* ---- de licentiepositie per gevuld veld ---- */
   const bevindingen = [];
   const bronnen = new Set();
+  /* DE VERPLICHTE CREDITREGELS REIZEN MET HET BESTAND MEE.
+                                                                     ·
+     GEMETEN WAAROM. Het profiel droeg alleen BRONNAMEN — 'PDOK BAG WFS
+     (bag:pand)', 'CBS (tabel 85005NED)' — en niet de letterlijk voorgeschreven
+     creditregels 'Basisregistratie Adressen en Gebouwen (BAG), Kadaster' en
+     'CBS, CC BY 4.0'. Een bronnaam is geen bronvermelding.
+                                                                     ·
+     DE PROJECTIES HADDEN HEM AL: `voorSeo()` en `voorAuthority()` hangen de
+     creditregel uit RECHTEN aan elk toegestaan veld. Het BEWAARDE BESTAND had
+     hem niet, en dat is het bestand dat los van elke projectie wordt gelezen —
+     door de rapportketen, door een meetharnas, en als bijlage in het
+     opleverpakket. Een gegeven dat van zijn bronvermelding te scheiden is,
+     raakt haar vroeg of laat kwijt.
+                                                                     ·
+     WAT DIT NIET IS. Geen publicatiebesluit en geen vervanging van de
+     licentiepoort. Gemeten staat `data/**` in de excludelijst van
+     `railpack.json`, dus deze bestanden worden niet geserveerd; of een gegeven
+     ergens MAG, beslist de poort op grond van RECHTEN en niet dit veld. Beide
+     bronnen hier staan op `publiek: true`. */
+  const credits = new Set();
   for (const [sleutel, v] of gevuld(velden)) {
     const r = rechtenVoor(v.bron);
     bronnen.add(v.bron);
+    if (r.ok && r.credit) credits.add(r.credit);
     if (!r.ok) {
       bevindingen.push({ veld: sleutel, bron: v.bron, waarom: r.waarom });
       continue;
@@ -436,6 +464,7 @@ export function maakGebiedsprofiel({ gebied, metingen = {}, peildatum = null, zo
     },
     routes: [...new Set(gevuldeVelden.map(([, v]) => v.route))],
     bronnen: [...bronnen],
+    credits: [...credits],
     licentiebevindingen: bevindingen,
     voorbehoud:
       'Elk getal in dit profiel is in dít gebied geteld en draagt erbij over hoeveel objecten het ' +
@@ -445,6 +474,71 @@ export function maakGebiedsprofiel({ gebied, metingen = {}, peildatum = null, zo
   };
   profiel.dataversie = inhoudshash({ gebied: profiel.gebied, velden, zon: ladder.sporten });
   return { ok: true, profiel };
+}
+
+/* ============================================================================
+   DE VORMMIGRATIE — EEN BESTAND BIJWERKEN ZONDER TE HERMETEN
+   ----------------------------------------------------------------------------
+   WAAROM DIT BESTAAT, GEMETEN. Toen `credits` erbij kwam, werden alle 185
+   bewaarde profielen verouderd op reden VORM, en `--verouderd --vernieuwen`
+   begon ze opnieuw te BOUWEN: Groningen deed er 115.976 ms over en strandde
+   daarna op een mislukte bouwjaartelling. Dat is de verkeerde handeling. De
+   gegevens waren niet veranderd — alleen de vorm — en dus hoeft er geen enkel
+   verzoek naar een bron.
+
+   DE REGEL: een migratie mag ALLEEN afleiden wat al in het bestand staat. Kan
+   een nieuw veld niet uit het bestand worden afgeleid, dan weigert zij en is
+   een echte herbouw nodig. Een migratie die iets verzint, maakt van een
+   gemeten bestand een geschat bestand zonder dat iemand dat ziet.
+
+   WAT ER PER STAP BIJKWAM:
+     1 → 2   `credits`, afgeleid uit `bronnen` via RECHTEN. Pure functie, geen
+             netwerk, geen aanname.
+   ========================================================================== */
+
+/** Kan dit bewaarde profiel naar de huidige vorm, zonder te hermeten? */
+export function migreerVorm(bestand) {
+  if (!bestand || typeof bestand !== 'object') {
+    return { ok: false, waarom: 'geen profiel meegegeven' };
+  }
+  const van = Number(bestand.profielversie);
+  if (!Number.isFinite(van)) {
+    return { ok: false, waarom: 'het bestand draagt geen leesbare profielversie' };
+  }
+  if (van === PROFIELVERSIE) return { ok: true, ongewijzigd: true, profiel: bestand };
+  if (van > PROFIELVERSIE) {
+    return {
+      ok: false,
+      waarom: `het bestand is vorm ${van} en deze code kent vorm ${PROFIELVERSIE}; `
+        + 'een nieuwere vorm terugdraaien zou velden weggooien',
+    };
+  }
+
+  let p = bestand;
+  const stappen = [];
+
+  if (Number(p.profielversie) === 1) {
+    /* 1 → 2: de creditregels, afgeleid uit de bronnen die er al staan. */
+    if (!Array.isArray(p.bronnen)) {
+      return { ok: false, waarom: 'vorm 1 → 2 heeft het veld `bronnen` nodig en dat ontbreekt' };
+    }
+    const credits = new Set();
+    for (const bron of p.bronnen) {
+      const r = rechtenVoor(bron);
+      if (r.ok && r.credit) credits.add(r.credit);
+    }
+    p = { ...p, profielversie: 2, credits: [...credits] };
+    stappen.push(`1 → 2: ${credits.size} creditregel(s) afgeleid uit ${p.bronnen.length} bron(nen)`);
+  }
+
+  if (Number(p.profielversie) !== PROFIELVERSIE) {
+    return {
+      ok: false,
+      waarom: `na de bekende stappen is het bestand vorm ${p.profielversie} en niet ${PROFIELVERSIE}; `
+        + 'er is een migratiestap die nog niet bestaat',
+    };
+  }
+  return { ok: true, ongewijzigd: false, profiel: p, van, naar: PROFIELVERSIE, stappen };
 }
 
 /* ====================================================== DE DRIE PROJECTIES */

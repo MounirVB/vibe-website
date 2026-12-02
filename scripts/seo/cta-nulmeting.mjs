@@ -219,6 +219,30 @@ export function nulmetingPerUrl(pad = NULMETINGPAD) {
  * Dit is de kern van de bewaking: een bestaand record mag NOOIT veranderen.
  * Een pagina die erbij komt mag wel. De uitkomst scheidt die twee.
  */
+/**
+ * Een stabiele serialisatie: dezelfde velden geven dezelfde string, ongeacht
+ * de volgorde waarin zij in het object staan.
+ *
+ * GEMETEN DEFECT, gevonden door de toets 'en de volgorde van de sleutels mag
+ * niet uitmaken'. `vergelijk()` gebruikte `JSON.stringify` en die is
+ * volgorde-GEVOELIG: twee records met dezelfde inhoud in een andere
+ * sleutelvolgorde kwamen eruit als GEWIJZIGD.
+ *
+ * WAT DAT KOST, en het is meer dan een onnauwkeurigheid: de CLI WEIGERT bij
+ * een gewijzigd record. Een run die niets verandert zou dus worden geweigerd,
+ * en dan is de voor de hand liggende reactie om de weigering uit te zetten —
+ * waarmee de hele bewaking van de nulmeting verdwijnt. Een poort die om de
+ * verkeerde reden rood staat, wordt uitgezet.
+ */
+function stabiel(waarde) {
+  if (Array.isArray(waarde)) return `[${waarde.map(stabiel).join(',')}]`;
+  if (waarde && typeof waarde === 'object') {
+    return `{${Object.keys(waarde).sort()
+      .map((k) => `${JSON.stringify(k)}:${stabiel(waarde[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(waarde ?? null);
+}
+
 export function vergelijk(nieuw, oud) {
   const oudPer = new Map((oud?.paginas || []).map((p) => [p.url, p]));
   const nieuwPer = new Map((nieuw?.paginas || []).map((p) => [p.url, p]));
@@ -228,7 +252,11 @@ export function vergelijk(nieuw, oud) {
   for (const [url, p] of nieuwPer) {
     const o = oudPer.get(url);
     if (!o) { bijgekomen.push(url); continue; }
-    if (JSON.stringify(p) !== JSON.stringify(o)) gewijzigd.push(url);
+    /* HET HELE RECORD, en volgorde-ONAFHANKELIJK. Elk veld telt mee: de
+       herkomst is de gevaarlijkste, want zij zegt hoe betrouwbaar de
+       reconstructie is. Een stille verschuiving van GIT_BOOM naar
+       DATA_CTA_ORIGINEEL maakt een volledige meting een gedeeltelijke. */
+    if (stabiel(p) !== stabiel(o)) gewijzigd.push(url);
   }
   for (const url of oudPer.keys()) if (!nieuwPer.has(url)) verdwenen.push(url);
   return { bijgekomen, verdwenen, gewijzigd };

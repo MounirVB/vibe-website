@@ -142,9 +142,24 @@ async function wachtOpPoort() {
 
 function draaiReis({ pagina, mobiel, email, basis }) {
   return new Promise((klaar) => {
+    /* DE AFDRUKKEN BEWAREN, per reis in een eigen map.
+
+       De paginareis maakt er drie: de bestaande pagina, de aanvraagreis en de
+       statusstap met de rapportage. Zonder `--map` landen die in een
+       tijdelijke map en zijn zij na de run weg. Deel Q vraagt juist die
+       afdrukken — van een bestaande pagina MET de aangesloten CTA, van de
+       rapportageflow, en van de mobiele werking.
+
+       Zij gaan in `uitvoer/browserreizen/afdrukken/` en NIET in de
+       rapportopslag: die laatste draagt de beheersleutel en hoort buiten de
+       werkboom. Zie de toelichting bij OPSLAGMAP. */
+    const afdrukmap = join(UIT, 'afdrukken',
+      `${pagina.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'wortel'}${mobiel ? '-mobiel' : '-desktop'}`);
+    mkdirSync(afdrukmap, { recursive: true });
+
     const args = [
       join(WORTEL, 'scripts', 'browsertest-paginareis.mjs'),
-      '--basis', basis, '--pagina', pagina, '--email', email,
+      '--basis', basis, '--pagina', pagina, '--email', email, '--map', afdrukmap,
     ];
     if (mobiel) args.push('--mobiel');
     if (SNEL) args.push('--snel');
@@ -242,5 +257,6 @@ writeFileSync(verslagpad, `${JSON.stringify({
 console.log('');
 console.log(`VERSLAG   ${verslagpad}`);
 console.log(`OPSLAG    ${opslag}  (buiten de werkboom; daar staat de beheersleutel)`);
+console.log(`AFDRUKKEN ${join(UIT, 'afdrukken')}`);
 
 if (volledig.length !== uitkomsten.length) process.exitCode = 1;

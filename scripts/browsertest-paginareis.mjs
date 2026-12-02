@@ -28,6 +28,8 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+import { nieuweLead, bekendeIds, geenNieuweReden } from './browsertest/leadkeuze.mjs';
+
 const HIER = dirname(fileURLToPath(import.meta.url));
 const { vindBrowser } = await import(join(HIER, 'rapport', 'pdf.mjs'));
 
@@ -317,9 +319,8 @@ try {
        laatste": de testadapter bewaart elke registratie van de hele
        serverlevensduur, en bij een vaste e-mail deelt een herhaalde aanvraag
        hetzelfde rapport. */
-    const alBekend = new Set(
-      ((await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json()).crm || [])
-        .map((g) => g.rapport_id),
+    const alBekend = bekendeIds(
+      await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json(),
     );
 
     await draai('document.querySelector("#verstuur").click(); true');
@@ -351,16 +352,14 @@ try {
       const tot = Date.now() + 15000;
       for (;;) {
         const crm = (await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json()).crm || [];
-        lead = crm.find((g) => !alBekend.has(g.rapport_id)) || null;
+        lead = nieuweLead(crm, alBekend);
         if (lead || Date.now() > tot) break;
         await new Promise((ok) => { const h = setTimeout(ok, 300); h.unref?.(); });
       }
       meld('de lead hoort bij DEZE reis', Boolean(lead),
         lead
           ? `rapport_id ${lead.rapport_id} — nieuw t.o.v. de ${alBekend.size} die er al waren`
-          : `geen NIEUWE lead binnen 15 s; er waren er al ${alBekend.size}. Draait deze reis met een `
-            + 'e-mail die al eerder is gebruikt, dan hergebruikt de keten het bestaande rapport — '
-            + 'geef --email een eigen waarde per reis');
+          : geenNieuweReden(alBekend.size, 15));
       if (!lead) mislukt = true;
       const signalen = (lead?.signalen || []).map((x) => (typeof x === 'string' ? x : x.sleutel || JSON.stringify(x)));
       const velden = lead?.velden || {};

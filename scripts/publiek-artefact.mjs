@@ -57,6 +57,7 @@ const WORTEL = resolve(hier, '..');
 
 /** Mappen die in hun geheel publiek zijn. */
 export const PUBLIEKE_MAPPEN = [
+  'aanvraag',     // de rapportaanvraag: index.html, aanvraag.css, aanvraag.js
   'assets',       // afbeeldingen, webp-derivaten, fonts
   'img',          // oudere afbeeldingen
   'kennis',       // 17 kennispagina's
@@ -65,6 +66,26 @@ export const PUBLIEKE_MAPPEN = [
   'toepassingen', // 10 toepassingspagina's
   'vibe',         // vibe.css en chrome.js: de huisstijllaag
 ];
+
+/* WAAROM `aanvraag` HIER STAAT EN `beheer` NIET — twee mappen van drie
+   bestanden, en de keuze verschilt.
+                                                                     ·
+   `aanvraag/` IS DE BESTEMMING VAN ELKE CTA OP DE SITE. 367 pagina's wijzen
+   erheen; zonder deze map is elke knop een 404. Dat is ook gemeten
+   releasevoorwaarde V1: de map staat nog niet op `origin/main`, dus vandaag
+   geeft `/aanvraag` in productie een 404. Hem publiek maken is geen nieuw
+   besluit maar het wegnemen van dat gat.
+                                                                     ·
+   `beheer/` IS HET DASHBOARD en blijft INTERN. De gegevens erachter zitten
+   achter de beveiligde API, maar de schil zelf verraadt de inrichting en zou
+   op een voorspelbaar adres staan. Of dat mag, is een directiebesluit en geen
+   technische afweging; tot dat besluit valt, wordt de map niet geserveerd.
+   Het gevolg staat als releasevoorwaarde in docs/RELEASE-VOORWAARDEN.md: het
+   dashboard is in productie niet bereikbaar zolang het daar staat.
+                                                                     ·
+   `uitvoer/` IS GEGENEREERD MATERIAAL — bulletins, voorbeeldrapporten met hun
+   momentopnamen, meetuitkomsten van browserreizen. Daar staan interne
+   metingen in en mogelijk prijzen; het hoort nooit geserveerd te worden. */
 
 /**
  * Extensies die een bestand IN DE WORTEL publiek maken.
@@ -91,6 +112,8 @@ export const INTERNE_WORTELPADEN = [
   'docs',         // interne ontwerp- en redactiedocumentatie
   'scripts',      // de generator en de poorten
   'api',          // de Express-brochuredienst (eigen Railway-service)
+  'beheer',       // de dashboardschil — zie de toelichting bij PUBLIEKE_MAPPEN
+  'uitvoer',      // gegenereerd materiaal: bulletins, voorbeelden, metingen
   '.github',      // werkstromen
   'package.json',
   'package-lock.json',

@@ -115,12 +115,42 @@ describe('de vier redenen', () => {
 describe('wat deze regel met opzet NIET doet', () => {
   test('geen enkele reden hangt aan ouderdom in dagen', () => {
     /* Zou er een klokregel bijkomen, dan zou een ongewijzigd register elke
-       nacht 342 gemeenten herbouwen. De reden moet uit de INVOER komen. */
+       nacht 342 gemeenten herbouwen. De reden moet uit de INVOER komen, of uit
+       de CODE — maar nooit uit de kalender.
+                                                                     ·
+       VORM IS DE VIJFDE REDEN, en hij is er met reden bij gekomen. Toen het
+       profiel het veld `credits` kreeg, gold voor alle 185 bewaarde bestanden
+       dat zij de voorgeschreven bronvermelding niet droegen. De inhoudshash
+       gaat met opzet alleen over gebied, velden en zonsporten — een nieuwe
+       creditregel is geen nieuwe meting — dus `bewaar()` meldde "ongewijzigd"
+       en er was GEEN ENKEL commando dat die bestanden eruit haalde.
+                                                                     ·
+       VORM hangt aan `PROFIELVERSIE` in de code en niet aan een klok: zolang
+       dat getal niet verandert, levert deze reden nul gemeenten. En de
+       herstelhandeling is `--migreer`, die niets hermeet en nul verzoeken doet;
+       een vormverandering kost dus geen bronbelasting. Zie de kop van
+       `migreerVorm()` in profiel.mjs. */
     assert.deepEqual(
       Object.keys(VEROUDERING).sort(),
-      ['JAARGANG', 'ONTBREEKT', 'ONVOLLEDIG', 'OPGEHEVEN'],
-      'er is een vijfde reden bijgekomen; is dat een eigenschap van de invoer?',
+      ['JAARGANG', 'ONTBREEKT', 'ONVOLLEDIG', 'OPGEHEVEN', 'VORM'],
+      'er is een zesde reden bijgekomen; hangt die aan de invoer of aan de code, '
+      + 'en in geen geval aan de kalender?',
     );
+  });
+
+  test('VORM levert niets op zolang de profielversie gelijk blijft', () => {
+    /* De grond onder de toets hierboven, gemeten in plaats van beloofd: een
+       profiel in de HUIDIGE vorm mag nooit op reden VORM verouderen, anders
+       herbouwt de scheduler elke ronde alles. */
+    const map = mkdtempSync(join(tmpdir(), 'vibe-vorm-'));
+    try {
+      mkdirSync(join(map, 'gemeente'), { recursive: true });
+      legNeer(map, 'GM0202', 'Arnhem', 2026);
+      const uit = verouderd([{ statcode: 'GM0202', naam: 'Arnhem', jaarcode: 2026 }], { wortel: map });
+      assert.deepEqual(uit.filter((r) => r.reden === VEROUDERING.VORM), [],
+        'een profiel in de huidige vorm hoort niet op reden VORM te verouderen; '
+        + 'legNeer() schrijft met de huidige PROFIELVERSIE');
+    } finally { rmSync(map, { recursive: true, force: true }); }
   });
 
   test('een leeg register laat de profielen niet massaal als opgeheven gelden… maar meldt ze wel', () => {

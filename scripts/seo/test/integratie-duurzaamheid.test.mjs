@@ -34,6 +34,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 import { WORTEL, conversieOverzicht } from '../conversie.mjs';
 
@@ -221,4 +222,53 @@ test('conversieOverzicht en de schijf zijn het eens over hoeveel pagina\'s zijn 
   assert.ok(aangesloten <= routes,
     `er zijn ${aangesloten} aangesloten gegenereerde pagina's maar slechts ${routes} routes; `
     + 'dan draagt een pagina een knop die de conversielaag niet kent');
+});
+
+/* ============================================================================
+   DE DROOGLOOP MOET ZEGGEN DAT HIJ EEN DROOGLOOP IS
+   ----------------------------------------------------------------------------
+   GEVONDEN MET EEN MUTATIETOETS, en onafhankelijk nagerekend als een echt gat.
+
+   De mutatie was één teken: `if (!SCHRIJF)` terug naar `if (!SCHRIJF && !TERUG)`
+   op regel 406 van integreer-conversie.mjs. Dat is precies de regressie die dat
+   bestand in zijn eigen commentaar als historisch defect vastlegt — en geen
+   enkele toets ving hem.
+
+   WAT DIE ENE REGEL DOET. `--terug` schrijft niets zonder `--schrijf`. Met de
+   mutatie drukt hij wél een volledige uitslag af, meldt "TERUGGEDRAAID = 395
+   van 448", en raakt geen bestand aan. Ik heb in deze ronde zelf een
+   omkeerbaarheidsproef op die melding gebaseerd en de verkeerde conclusie
+   getrokken.
+
+   DE DROOGLOOP IS VEILIG TE STARTEN: hij schrijft per definitie niets. Dezelfde
+   aanpak als in cta-nulmeting.test.mjs, die een zusterscript met execFileSync
+   start en zijn uitvoer leest.
+   ========================================================================== */
+test('--terug zonder --schrijf meldt DROOGLOOP en schrijft niets', () => {
+  const pas = join(WORTEL, 'scripts', 'seo', 'integreer-conversie.mjs');
+  const uit = execFileSync('node', [pas, '--terug'], {
+    cwd: WORTEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  assert.match(uit, /DROOGLOOP/,
+    'een terugdraai zonder --schrijf raakt geen enkel bestand aan en moet dat ZEGGEN. '
+    + 'Zonder die regel leest de uitslag als een geslaagde terugdraai.');
+  assert.match(uit, /NIETS geschreven/i, 'de melding hoort expliciet te zijn');
+  assert.match(uit, /--terug --schrijf/,
+    'en hij hoort het commando te noemen dat het wél doet');
+
+  /* EN DE TEGENPROEF: de uitslag telt wél wat hij ZOU terugdraaien. Een
+     droogloop die niets meldt, is niet te onderscheiden van een lege run. */
+  assert.match(uit, /TERUGGEDRAAID = \d+/,
+    'de droogloop hoort te melden hoeveel hij zou terugdraaien');
+});
+
+test('en de aansluitrichting meldt dat ook', () => {
+  const pas = join(WORTEL, 'scripts', 'seo', 'integreer-conversie.mjs');
+  const uit = execFileSync('node', [pas], {
+    cwd: WORTEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  assert.match(uit, /DROOGLOOP/);
+  assert.match(uit, /--schrijf/);
+  assert.match(uit, /AANGESLOTEN = \d+ van \d+/);
 });

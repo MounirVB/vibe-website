@@ -44,9 +44,10 @@ import { naarStatcode } from '../gebieden/stelsels.mjs';
 import { maakGebied } from '../gebieden/entiteiten.mjs';
 import { gebiedsaggregatie } from '../adapters/bag-aggregatie.mjs';
 import { haalZonbulk, zonUitBulk, nieuweTeller } from './bouw.mjs';
-import { maakGebiedsprofiel } from './profiel.mjs';
+import { maakGebiedsprofiel, PROFIELVERSIE, migreerVorm } from './profiel.mjs';
 import {
-  bewaar, bouwIndex, bewaarIndex, lees as leesProfiel, WORTEL, STANDAARDMAP, INDEXBESTAND,
+  bewaar, bouwIndex, bewaarIndex, lees as leesProfiel, schrijfAtomair,
+  WORTEL, STANDAARDMAP, INDEXBESTAND,
 } from './opslag.mjs';
 import { MOMENT } from './bronmeting.mjs';
 
@@ -188,6 +189,13 @@ export const VEROUDERING = Object.freeze({
   JAARGANG: 'JAARGANG',
   OPGEHEVEN: 'OPGEHEVEN',
   ONVOLLEDIG: 'ONVOLLEDIG',
+  /* DE VORM, EN NIET DE GEGEVENS. Een profiel kan kloppen en toch opnieuw
+     moeten, omdat het bestand een veld mist dat de huidige vorm voorschrijft.
+     Gemeten aanleiding: de verplichte creditregels kwamen erbij, en de
+     inhoudshash gaat met opzet niet over de vorm — dus zonder deze reden
+     bleven 181 profielen in de oude vorm liggen en was er geen enkel
+     commando dat ze eruit haalde. */
+  VORM: 'VORM',
 });
 
 /**
@@ -225,6 +233,14 @@ export function verouderd(register, { wortel = undefined, drempel = 1 } = {}) {
       uit.push({
         statcode: s.statcode, naam: r.naam, reden: VEROUDERING.ONVOLLEDIG,
         waarom: `${gelezen.profiel?.dekking?.velden_gevuld || 0} velden gevuld, drempel is ${drempel}`,
+      });
+      continue;
+    }
+    if (Number(gelezen.profiel?.profielversie) !== Number(PROFIELVERSIE)) {
+      uit.push({
+        statcode: s.statcode, naam: r.naam, reden: VEROUDERING.VORM,
+        waarom: `het bestand is profielversie ${gelezen.profiel?.profielversie ?? 'onbekend'}, `
+          + `de huidige vorm is ${PROFIELVERSIE}`,
       });
     }
   }
@@ -282,6 +298,53 @@ if (ALS_SCRIPT) {
       console.log(`  ${String(r.identificatie || r.id).padEnd(12)} ${String(r.naam || '').padEnd(28)} velden ${r.velden_gevuld ?? '?'}`);
     }
     process.exit(0);
+  }
+
+  /* ---- --migreer: de vorm bijwerken, zonder netwerk en zonder hermeten ----
+     Deze tak staat VOOR `haalGrenzen()`, want een vormmigratie heeft het
+     register niet nodig en hoort geen enkel verzoek te doen. */
+  if (heeft('migreer')) {
+    const map = join(WORTEL, 'gemeente');
+    if (!existsSync(map)) {
+      console.log(`geen profielen: ${map} bestaat niet`);
+      process.exit(0);
+    }
+    const bestanden = readdirSync(map).filter((n) => n.endsWith('.json')).sort();
+    console.log(`MIGRATIE  ${bestanden.length} bestand(en) in ${map}`);
+    console.log(`          naar profielversie ${PROFIELVERSIE}${DROOG ? ' — DROOGLOOP, niets wordt geschreven' : ''}`);
+    let bij = 0; let al = 0; const geweigerd = [];
+    for (const naam of bestanden) {
+      const pad = join(map, naam);
+      let bestand;
+      try {
+        bestand = JSON.parse(readFileSync(pad, 'utf8'));
+      } catch (e) {
+        geweigerd.push({ naam, waarom: `onleesbaar: ${e.message}` });
+        continue;
+      }
+      const m = migreerVorm(bestand);
+      if (!m.ok) { geweigerd.push({ naam, waarom: m.waarom }); continue; }
+      if (m.ongewijzigd) { al += 1; continue; }
+      if (!DROOG) {
+        /* De dataversie en het bewaardstempel blijven STAAN. De gegevens zijn
+           niet veranderd en het bestand is niet opnieuw gemeten; een nieuw
+           stempel zou suggereren dat dat wel zo was. */
+        schrijfAtomair(pad, `${JSON.stringify(m.profiel, null, 1)}\n`);
+      }
+      bij += 1;
+      if (bij <= 5) console.log(`  ${naam}  ${m.stappen.join('; ')}`);
+    }
+    if (bij > 5) console.log(`  … en nog ${bij - 5} op dezelfde manier`);
+    console.log('');
+    console.log(`BIJGEWERKT ${bij}`);
+    console.log(`AL GOED    ${al}`);
+    console.log(`GEWEIGERD  ${geweigerd.length}${geweigerd.length ? ' — deze hebben een echte herbouw nodig:' : ''}`);
+    for (const w of geweigerd.slice(0, 10)) console.log(`  ${w.naam}: ${w.waarom}`);
+    if (!DROOG && bij) {
+      const bi = bewaarIndex(bouwIndex());
+      console.log(`INDEX      ${bi.ok ? 'bijgewerkt' : `niet geschreven: ${bi.waarom}`}`);
+    }
+    process.exit(geweigerd.length ? 1 : 0);
   }
 
   const g = await haalGrenzen();

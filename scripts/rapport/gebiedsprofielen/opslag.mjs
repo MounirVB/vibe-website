@@ -30,7 +30,7 @@
    anders ziet die lezer het pad niet. Die afhankelijkheid staat hier zodat
    niemand hem per ongeluk wegrefactort.
    ========================================================================== */
-import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inhoudshash } from '../actualisatie.mjs';
@@ -142,8 +142,23 @@ export function bewaar(profiel, { wortel = STANDAARDMAP, nu = null } = {}) {
   if (existsSync(p.pad)) {
     try {
       const oud = JSON.parse(readFileSync(p.pad, 'utf8'));
-      if (oud?.dataversie === hash) {
+      /* DE DATAVERSIE GAAT OVER DE GEGEVENS, DE PROFIELVERSIE OVER DE VORM, en
+         beide moeten kloppen voordat een bestand mag blijven liggen.
+                                                                     ·
+         GEMETEN WAAROM DIT NODIG IS. De creditregel is aan het profiel
+         toegevoegd. De inhoudshash gaat alleen over gebied, velden en
+         zonsporten — met reden, want een nieuwe creditregel is geen nieuwe
+         meting — en dus meldde `bewaar()` voor alle 181 bestaande profielen
+         "ongewijzigd" en bleven zij zonder credit op schijf staan. Een laag die
+         van vorm verandert en de oude vorm laat liggen, levert twee soorten
+         bestanden op en de lezer weet niet welke hij heeft. */
+      if (oud?.dataversie === hash && oud?.profielversie === profiel.profielversie) {
         return { ok: true, pad: p.pad, ongewijzigd: true, dataversie: hash };
+      }
+      if (oud?.dataversie === hash) {
+        return schrijf(p.pad, profiel, hash, nu, {
+          herschreven_om_vorm: `profielversie ${oud?.profielversie ?? 'onbekend'} → ${profiel.profielversie}`,
+        });
       }
     } catch {
       /* Een onleesbaar bestand wordt overschreven, maar dat wordt gemeld —
@@ -154,10 +169,41 @@ export function bewaar(profiel, { wortel = STANDAARDMAP, nu = null } = {}) {
   return schrijf(p.pad, profiel, hash, nu, {});
 }
 
-function schrijf(pad, profiel, hash, nu, extra) {
+/* ATOMAIR SCHRIJVEN: eerst ernaast, dan erover heen renamen.
+   ----------------------------------------------------------------------------
+   GEMETEN WAAROM. `writeFileSync` is niet atomair. Terwijl de blokbouw liep,
+   las de poort `test/opslag-publiek.test.mjs` het bestand van Boxtel en zag
+   `profielversie: 1` zonder `credits`; een tweede meting even later gaf
+   `profielversie: 2` met beide creditregels. Eén bestand, twee lezingen, twee
+   antwoorden.
+
+   DAT IS GEEN TOETSPROBLEEM. De scheduler schrijft deze map terwijl de engine
+   hem leest: een rapportage kan dus een half profiel binnenkrijgen, en in het
+   slechtste geval parseert dat nog net en levert het een gebiedsblad met
+   verkeerde getallen. `rename` binnen dezelfde map is op POSIX atomair, dus een
+   lezer ziet óf het oude bestand óf het nieuwe en nooit een mengsel.
+
+   HET TIJDELIJKE BESTAND STAAT IN DEZELFDE MAP, met opzet: over een
+   bestandssysteemgrens is `rename` geen rename maar een kopie, en dan is de
+   garantie weg. De naam draagt het procesnummer, zodat twee processen elkaars
+   halffabricaat niet overschrijven. */
+export function schrijfAtomair(pad, tekst) {
   mkdirSync(dirname(pad), { recursive: true });
+  const tijdelijk = `${pad}.${process.pid}.tmp`;
+  try {
+    writeFileSync(tijdelijk, tekst, 'utf8');
+    renameSync(tijdelijk, pad);
+  } catch (e) {
+    /* Een mislukte rename laat het halffabricaat liggen; dat is een bestand
+       dat op een profiel lijkt en er geen is. Opruimen, en de fout doorgeven. */
+    try { rmSync(tijdelijk, { force: true }); } catch { /* al weg */ }
+    throw e;
+  }
+}
+
+function schrijf(pad, profiel, hash, nu, extra) {
   const uit = { ...profiel, dataversie: hash, bewaard: nu || new Date().toISOString() };
-  writeFileSync(pad, `${JSON.stringify(uit, null, 1)}\n`, 'utf8');
+  schrijfAtomair(pad, `${JSON.stringify(uit, null, 1)}\n`);
   return { ok: true, pad, ongewijzigd: false, dataversie: hash, ...extra };
 }
 
@@ -207,10 +253,26 @@ export function bouwIndex({ wortel = STANDAARDMAP } = {}) {
           velden_gevuld: p.dekking?.velden_gevuld ?? null,
           velden_vervallen: p.dekking?.velden_vervallen ?? null,
           noemer_panden: p.dekking?.noemer_panden ?? null,
-          pad,
+          /* HET PAD IS RELATIEF AAN DE PROFIELWORTEL, en dat is geen
+             schoonheidskeuze.
+                                                                     ·
+             GEMETEN: hier stond het volledige pad, en daarmee stond in het
+             GETRACKTE `data/gebiedsprofielen/index.json` 180 keer
+             `/Users/<naam>/projects/<werkboom>/…`. Twee gevolgen.
+             Eén: een andere checkout leest een pad dat daar niet bestaat,
+             terwijl het bestand ernaast ligt — de index is dan onbruikbaar op
+             elke machine behalve die ene.
+             Twee: de mappenstructuur en de gebruikersnaam van de bouwmachine
+             reizen mee in de repository, en dus ook in het opleverpakket.
+                                                                     ·
+             WAT HET NIET IS. Openbaar op internet staat het niet: gemeten in
+             `railpack.json` staan `data` en `data/**` in de excludelijst, en
+             de poort `scripts/publiek-artefact.mjs` rekent `data/` tot de
+             interne set. Die grens wordt daar bewaakt en niet hier. */
+          pad: join(soort.name, best),
         });
       } catch (e) {
-        fouten.push({ pad, waarom: e.message });
+        fouten.push({ pad: join(soort.name, best), waarom: e.message });
       }
     }
   }
@@ -226,7 +288,7 @@ export function bewaarIndex({ wortel = STANDAARDMAP } = {}) {
     return { ok: false, waarom: 'er liggen geen profielen; een lege index zou suggereren dat er niets te vinden is' };
   }
   const pad = join(wortel, INDEXBESTAND);
-  writeFileSync(pad, `${JSON.stringify({
+  schrijfAtomair(pad, `${JSON.stringify({
     _toelichting:
       'Index van de vooraf berekende gebiedsprofielen. Gegenereerd door ' +
       'scripts/rapport/gebiedsprofielen/opslag.mjs — niet met de hand bijwerken.',
@@ -234,6 +296,6 @@ export function bewaarIndex({ wortel = STANDAARDMAP } = {}) {
     aantal: index.aantal,
     profielen: index.rijen,
     onleesbaar: index.fouten,
-  }, null, 1)}\n`, 'utf8');
+  }, null, 1)}\n`);
   return { ok: true, pad, aantal: index.aantal, fouten: index.fouten };
 }

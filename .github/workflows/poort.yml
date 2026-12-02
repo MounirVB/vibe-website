@@ -165,6 +165,60 @@ jobs:
         run: node intelligence/ops/assetpoort.mjs
 
   # ----------------------------------------------------------------
+  #  1b. De centrale wortelsuite en de ketenpoorten
+  # ----------------------------------------------------------------
+  #  WAAROM DEZE JOB BESTAAT, GEMETEN OP 2 DECEMBER 2026. De centrale suite
+  #  `scripts/toets.mjs` draaide 2.783 toetsen in 436 suites, en GEEN ENKELE
+  #  CI-job riep hem aan: release1 draait de SEO- en generatorpoorten,
+  #  release2 draait de suite van `intelligence/` (met een eigen
+  #  working-directory en een eigen package.json), en `beveiliging` doet de
+  #  geheimenscan. De rapportketen, de rekenkern, de licentiepoorten, de
+  #  gebiedsprofielen, de capaciteitslaag en de Authority Engine stonden
+  #  daarmee volledig buiten de poort. Lokaal groen is geen poort.
+  #
+  #  DEZE JOB HEEFT GEEN `npm ci` NODIG en dat is met opzet: de wortel heeft
+  #  nul dependencies — `package.json` draagt geen `dependencies` en geen
+  #  `devDependencies`. Alles hieronder draait op kale Node.
+  #
+  #  GEEN ENKELE STAP HIERONDER DOET EEN EXTERN VERZOEK. Gemeten: de tien
+  #  toetsbestanden die `fetch` noemen, gebruiken alle een stub of
+  #  127.0.0.1; `maak-bulletin.mjs` staat standaard op `--offline` en leest
+  #  fixtures; `--migreer --droog` en `classificeer --controle` lezen alleen
+  #  de boom.
+  wortelsuite:
+    name: Release 1b — de centrale suite en de ketenpoorten
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: De centrale suite
+        # Ontdekt zijn eigen bestanden; een nieuwe laag met toetsen komt er
+        # automatisch bij. Faalt ook als hij GEEN bestanden vindt.
+        run: node scripts/toets.mjs
+
+      - name: Gebiedsprofielen — één vorm op schijf
+        # Een droogloop: schrijft niets en doet geen verzoek. Faalt zodra er
+        # een profiel in een oudere vorm ligt dat niet zonder hermeten is bij
+        # te werken — dan is een echte herbouw nodig en moet iemand dat zien.
+        run: node scripts/rapport/gebiedsprofielen/cli.mjs --migreer --droog
+
+      - name: CTA-classificatie — de controlestand
+        # Vergelijkt de geclassificeerde stand met wat er in de pagina's
+        # staat. Gemeten val: één generatorrun wiste 393 van de 395
+        # aangesloten knoppen met exitcode 0 en zonder melding.
+        run: node scripts/seo/classificeer.mjs --controle
+
+      - name: Authority Engine — de keten draait offline
+        # Oogst → filter → vertaal → toets → schrijf, uit de fixtures. Nul
+        # netwerkverzoeken. Deze laag had negen modules, 142 toetsen en geen
+        # enkele aanroep buiten zijn eigen map.
+        run: node scripts/authority/maak-bulletin.mjs --offline
+
+  # ----------------------------------------------------------------
   #  2. Release 2 — het intelligenceplatform
   # ----------------------------------------------------------------
   release2:

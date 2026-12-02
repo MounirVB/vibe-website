@@ -207,3 +207,83 @@ test('de classificatie leest de nulmeting en zet de herkomst per pagina door', (
     `maar ${metHerkomst} pagina's hebben een vastgestelde oorspronkelijke stand; `
     + 'dan leest de classificatie de nulmeting niet');
 });
+
+/* ============================================================================
+   DE VERGELIJKING DEKT HET HELE RECORD, NIET ALLEEN DE KNOPPEN
+   ----------------------------------------------------------------------------
+   GEVONDEN MET EEN MUTATIETOETS en onafhankelijk nagerekend als een echt gat.
+
+   De weigering bij een gewijzigd record rust volledig op `vergelijk()`. De
+   enige toets die `vergelijk()` op INHOUD uitoefende — 'vergelijk() scheidt
+   BIJGEKOMEN van GEWIJZIGD' — varieerde uitsluitend `cta_oorspronkelijk`. Dat
+   de vergelijking het HELE record dekt, was nergens gemeten.
+
+   WAAROM DE CLI-TOETS HET OOK NIET DEKT. Die draait zonder `--boom`, en dan
+   verschilt `cta_oorspronkelijk` toch al voor 395 pagina's. De weigering vuurt
+   daar dus om de ruimste reden, en een versmalde vergelijking zou er ongemerkt
+   doorheen komen: iemand die `vergelijk()` op alleen de knoppen laat kijken,
+   ziet die toets groen blijven.
+
+   DE MUTATIE DIE DIT GAT BLOOTLEGT: `vergelijk()` alleen `cta_oorspronkelijk`
+   vergelijken in plaats van het hele record. Dan kan de HERKOMST van een
+   record stil veranderen — van GIT_BOOM naar DATA_CTA_ORIGINEEL, dus van een
+   volledige reconstructie naar een gedeeltelijke — zonder dat de weigering
+   afgaat.
+   ========================================================================== */
+test('elk veld van een record telt mee in vergelijk()', () => {
+  const basis = {
+    paginas: [{
+      url: '/a',
+      herkomst: 'GIT_BOOM',
+      volledig: true,
+      cta_oorspronkelijk: [{ href: '/contact', tekst: 'X' }],
+      heeft_formulier_oorspronkelijk: false,
+      doorverwijzing_oorspronkelijk: null,
+      aangesloten_bij_meting: true,
+    }],
+  };
+
+  /* Per veld één wijziging, en elke wijziging MOET als GEWIJZIGD opvallen.
+     De herkomst is de gevaarlijkste: zij zegt hoe betrouwbaar de
+     reconstructie is, en een stille verschuiving van GIT_BOOM naar
+     DATA_CTA_ORIGINEEL maakt een volledige meting een gedeeltelijke. */
+  const varianten = [
+    ['herkomst', { herkomst: 'DATA_CTA_ORIGINEEL' }],
+    ['volledig', { volledig: false }],
+    ['heeft_formulier_oorspronkelijk', { heeft_formulier_oorspronkelijk: true }],
+    ['doorverwijzing_oorspronkelijk', { doorverwijzing_oorspronkelijk: '/elders' }],
+    ['aangesloten_bij_meting', { aangesloten_bij_meting: false }],
+    ['cta_oorspronkelijk', { cta_oorspronkelijk: [{ href: '/aanvraag?x=1', tekst: 'X' }] }],
+  ];
+
+  for (const [veld, wijziging] of varianten) {
+    const gewijzigd = { paginas: [{ ...basis.paginas[0], ...wijziging }] };
+    const v = vergelijk(gewijzigd, basis);
+    assert.deepEqual(v.gewijzigd, ['/a'],
+      `een wijziging in '${veld}' valt NIET op als GEWIJZIGD. Dan kan dat veld stil veranderen `
+      + 'en is de nulmeting niet meer historisch.');
+    assert.deepEqual(v.bijgekomen, [], `'${veld}': dit is geen nieuwe pagina`);
+  }
+
+  /* En de tegenproef: een IDENTIEK record is niet gewijzigd. Zonder deze kant
+     zou een vergelijking die altijd GEWIJZIGD zegt ook groen blijven. */
+  const zelfde = { paginas: [{ ...basis.paginas[0] }] };
+  assert.deepEqual(vergelijk(zelfde, basis).gewijzigd, [],
+    'een identiek record hoort niet als gewijzigd te gelden; anders weigert elke run');
+});
+
+test('en de volgorde van de sleutels mag niet uitmaken', () => {
+  /* `vergelijk()` gebruikt JSON.stringify, en dat is volgorde-GEVOELIG. Een
+     record dat door een andere codepad in een andere sleutelvolgorde wordt
+     opgebouwd, zou dan als GEWIJZIGD gelden terwijl het identiek is — en dan
+     weigert de CLI een run die niets verandert. Dit is geen theorie: de
+     bouwer zet de velden in een vaste volgorde, maar een latere lezer die het
+     record herserialiseert hoeft dat niet te doen. */
+  const a = { paginas: [{ url: '/a', herkomst: 'GIT_BOOM', volledig: true, cta_oorspronkelijk: [] }] };
+  const b = { paginas: [{ cta_oorspronkelijk: [], volledig: true, herkomst: 'GIT_BOOM', url: '/a' }] };
+  const v = vergelijk(b, a);
+  assert.deepEqual(v.gewijzigd, [],
+    'dezelfde velden in een andere volgorde horen GELIJK te zijn. Is dat niet zo, dan '
+    + 'weigert de nulmetings-CLI een run die niets verandert, en dan wordt de weigering '
+    + 'uitgezet — en daarmee de hele bewaking.');
+});

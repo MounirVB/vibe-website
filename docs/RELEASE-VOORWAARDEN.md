@@ -47,8 +47,22 @@ en *"elke push naar `main` is een productiedeploy van de hele repowortel. Er is
 geen filter op paden."*
 
 De drie bestanden onder `aanvraag/` zitten daar automatisch bij, want
-`railpack.json` sluit ze niet uit (de exclude-lijst noemt `api`, `data`,
-`docs`, `intelligence`, `scripts`, en niet `aanvraag`).
+`railpack.json` sluit ze niet uit. Dat was op 1 december nog impliciet — de map
+stond op geen van beide lijsten. Sinds 2 december staat `aanvraag` **expliciet**
+in `PUBLIEKE_MAPPEN` van `scripts/publiek-artefact.mjs`, en die poort stond tot
+dat moment op FAIL met precies deze melding:
+
+```
+ONGEDEKT  aanvraag/  <- voeg toe aan INTERNE_WORTELPADEN
+ONGEDEKT  beheer/    <- voeg toe aan INTERNE_WORTELPADEN
+ONGEDEKT  uitvoer/   <- voeg toe aan INTERNE_WORTELPADEN
+FAIL  de excludelijst dekt elk intern bestand
+```
+
+De poort stelde dus voor om de aanvraagreis INTERN te maken — de uitkomst die
+V1 tot een permanente 404 zou maken. Na de keuze (`aanvraag` publiek, `beheer`
+en `uitvoer` intern, `railpack.json` bijgewerkt) staat zij op PASS met 865
+bestanden publiek en 941 intern.
 
 **Er is dus geen aparte handeling nodig — alleen de voorwaarde dat de
 websitewijziging en `aanvraag/` in DEZELFDE push zitten.** Een gefaseerde
@@ -236,6 +250,94 @@ zou 342 gemeenten voor niets herbouwen.
 
 Geen. De map is additief; een ontbrekend profiel is een geldige toestand met
 een gemeten gevolg.
+
+---
+
+## V6 · Het dashboard is in productie niet bereikbaar — DIRECTIEBESLUIT
+
+### Wat er is gemeten
+
+`beheer/` draagt drie getrackte bestanden: `index.html`, `beheer.css`,
+`beheer.js`. Tot 2 december viel de map buiten beide lijsten van
+`scripts/publiek-artefact.mjs`, waardoor die poort op FAIL stond.
+
+### De keuze die is gemaakt, en waarom zij omkeerbaar is
+
+`beheer` staat nu in `INTERNE_WORTELPADEN` en in de excludelijst van
+`railpack.json`. **Gevolg: na een uitrol geeft `/beheer` een 404.** Dat is de
+voorzichtige stand en met opzet: de gegevens achter het dashboard zitten achter
+de beveiligde API, maar de schil zelf staat dan op een voorspelbaar adres en
+verraadt de inrichting. Of dat acceptabel is, is geen technische afweging.
+
+### Wat directie kan besluiten
+
+Drie wegen, in toenemende kosten:
+
+1. **Laten staan.** Het dashboard wordt lokaal of via een tunnel gebruikt. Nul
+   werk, en de huidige stand.
+2. **Publiek maken.** Eén regel: `beheer` van `INTERNE_WORTELPADEN` naar
+   `PUBLIEKE_MAPPEN`, daarna `railpack.json` bijwerken tot de poort weer PASS
+   geeft. De schil is dan openbaar; de API blijft de enige toegangspoort tot
+   gegevens.
+3. **Eigen beschermde dienst.** De schil krijgt zijn eigen Railway-service met
+   authenticatie aan de rand. Dat is een hostingwijziging en valt buiten de
+   toegestane handelingen van deze ronde.
+
+### Controle na uitrol
+
+```
+curl -s -o /dev/null -w '%{http_code}\n' https://www.vibeenergy.nl/beheer/
+```
+
+Verwacht onder de huidige keuze: 404. Geeft dit 200, dan is de excludelijst uit
+de pas gelopen en meldt `node scripts/publiek-artefact.mjs` dat ook.
+
+### Terugval
+
+De keuze is één lijstregel plus `railpack.json`; de poort dwingt af dat die
+twee niet uiteenlopen.
+
+---
+
+## V7 · Een beheersleutel staat in de historie van commit `23def60` — BLOKKEREND
+
+### Wat er is gemeten
+
+Een `git add -A` in deze ronde heeft een beheersleutel en 243 andere bestanden
+in commit `23def60` gezet. De sleutel is daarna uit de index gehaald, de opslag
+is naar buiten de werkboom verplaatst en er staat een `.gitignore`-regel. **De
+sleutel staat nog in de historie van die commit.**
+
+`.github/workflows/poort.yml` zegt over deze repository, letterlijk: *"Deze
+repository is PUBLIEK. Een gecommit geheim is dus onmiddellijk openbaar, en
+rouleren is de enige herstelactie."*
+
+### Waarom dit blokkerend is
+
+`PUSHED = NO`. Zolang er niet is gepusht, is de sleutel niet openbaar. Eén push
+van de huidige branchhistorie maakt hem dat wél, onmiddellijk en onherstelbaar.
+
+### Wat er moet gebeuren — en wat ik niet heb gedaan
+
+Twee wegen, en beide vragen een expliciete opdracht:
+
+1. **De sleutel rouleren.** Dan maakt de historie niet meer uit. Dit is de
+   enige weg die werkt als de commit ooit ergens anders terecht is gekomen.
+2. **De historie herschrijven** (`git rebase`/`filter-repo` over `23def60`).
+   Dat is een destructieve Git-operatie; §78 verbiedt die zonder afzonderlijke
+   goedkeuring, en ik heb hem dus niet uitgevoerd.
+
+### Controle
+
+```
+git log --all --oneline | grep 23def60
+git show --stat 23def60 | head
+```
+
+### Terugval
+
+Rouleren is de terugval én de voorkeursweg. Een herschreven historie zonder
+rotatie laat de sleutel geldig.
 
 ---
 

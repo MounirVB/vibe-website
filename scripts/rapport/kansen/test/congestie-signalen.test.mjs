@@ -258,3 +258,96 @@ describe('§18 — congestie werkt door in de zes genoemde oplossingen', () => {
     }
   });
 });
+
+/* ============================================================================
+   EEN ONAFHANKELIJKE MEETLAT VOOR DE RICHTINGSTABEL
+   ----------------------------------------------------------------------------
+   GEVONDEN MET EEN MUTATIETOETS en onafhankelijk nagerekend als een echt gat.
+
+   De mutatie "maakte de tabel DRY": één gedeelde constante
+   `const BEIDE = ['AFNAME','TERUGLEVERING']` voor alle twaalf oplossingen, in
+   plaats van twaalf eigen lijsten. Dat is precies de opruiming die een mens
+   doet die ziet dat vijf regels hetzelfde zijn — en daarbij verdwijnen de
+   onderscheidingen die de hele tabel bestaansrecht geven.
+
+   GEEN ENKELE POORT VING HEM, en de reden is leerzaam: de toetsen hierboven
+   laten de module over ZICHZELF itereren. `CONGESTIERICHTING dekt precies de
+   twaalf regels` blijft groen als elke regel beide richtingen krijgt, en
+   `een afnamebeperking raakt alleen de oplossingen die afname raken` leest de
+   verwachting UIT dezelfde tabel die zij toetst. Een toets die zijn meetlat
+   uit het meetobject haalt, meet niets.
+
+   DAAROM STAAT DE VERWACHTING HIER ALS LITERAL. Zij is geen kopie maar een
+   TWEEDE lezing, met de grond per oplossing in de kop van regels.mjs.
+   Verandert de tabel met goede redenen, dan hoort deze literal mee te
+   veranderen — en dat is het moment waarop iemand de grond opnieuw opschrijft.
+   ========================================================================== */
+test('de richtingstabel klopt met een onafhankelijk opgeschreven verwachting', () => {
+  const VERWACHT = {
+    /* beide richtingen: maken ruimte of sturen aan beide kanten */
+    batterij: ['AFNAME', 'TERUGLEVERING'],
+    ems: ['AFNAME', 'TERUGLEVERING'],
+    aansluiting: ['AFNAME', 'TERUGLEVERING'],
+    collectief: ['AFNAME', 'TERUGLEVERING'],
+    flexibiliteit: ['AFNAME', 'TERUGLEVERING'],
+    /* alleen afname: vragen vermogen of vlakken de vraagpiek af */
+    peakshaving: ['AFNAME'],
+    laden: ['AFNAME'],
+    warmtepomp: ['AFNAME'],
+    klimaat: ['AFNAME'],
+    /* alleen teruglevering: geven vermogen terug */
+    zon: ['TERUGLEVERING'],
+    carport: ['TERUGLEVERING'],
+    /* geen van beide: verandert de belasting in normaal bedrijf niet */
+    noodstroom: [],
+  };
+
+  assert.deepEqual(
+    Object.keys(CONGESTIERICHTING).sort(),
+    Object.keys(VERWACHT).sort(),
+    'de tabel kent andere oplossingen dan deze verwachting; werk beide bij',
+  );
+  for (const [sleutel, verwacht] of Object.entries(VERWACHT)) {
+    assert.deepEqual([...(CONGESTIERICHTING[sleutel] || [])].sort(), [...verwacht].sort(),
+      `${sleutel}: de tabel zegt [${(CONGESTIERICHTING[sleutel] || []).join(', ')}] en deze toets `
+      + `verwacht [${verwacht.join(', ')}]. Is de tabel met een goede reden veranderd, werk dan `
+      + 'OOK de grond in de kop van regels.mjs bij.');
+  }
+
+  /* DE VERDELING ZELF IS HET SIGNAAL. Zou iemand de tabel "DRY maken" met één
+     gedeelde constante, dan zijn alle twaalf gelijk — en dan rangschikt de
+     urgentie-as niets meer. Deze drie tellingen vallen dan om. */
+  const lijsten = Object.values(CONGESTIERICHTING);
+  assert.equal(lijsten.filter((l) => l.length === 2).length, 5, 'er horen VIJF oplossingen beide richtingen te raken');
+  assert.equal(lijsten.filter((l) => l.length === 1).length, 6, 'er horen ZES oplossingen één richting te raken');
+  assert.equal(lijsten.filter((l) => l.length === 0).length, 1, 'er hoort ÉÉN oplossing geen richting te raken');
+});
+
+test('en een asymmetrische stand rangschikt werkelijk verschillend', () => {
+  /* De gedragskant van de toets hierboven, en zij is nodig: de tabel kan
+     kloppen terwijl de matrix haar niet gebruikt. Met afname beperkt en
+     teruglevering vrij MOETEN de uitkomsten verschillen — anders is de
+     richting niet aangekomen. */
+  const uit = kansenmatrix(
+    feitenMet(congestie({ afname: 'ROOD', teruglevering: 'TRANSPARANT' })),
+    {},
+  );
+  const per = new Map(uit.kansen.map((k) => [k.sleutel, k.urgentie]));
+
+  assert.equal(per.get('peakshaving'), 'KNELPUNT', 'peakshaving raakt afname en afname is beperkt');
+  assert.equal(per.get('zon'), 'GEEN', 'zon raakt alleen teruglevering en die is vrij');
+  assert.equal(per.get('carport'), 'GEEN', 'carport raakt alleen teruglevering en die is vrij');
+  assert.notEqual(per.get('peakshaving'), per.get('zon'),
+    'met één beperkte richting MOETEN deze twee verschillen; zijn zij gelijk, dan is de '
+    + 'richting onderweg verloren of zijn alle oplossingen aan beide richtingen gehangen');
+
+  /* En omgekeerd, zodat een verwisseling van de twee richtingen opvalt. Met
+     ALLEEN teruglevering beperkt hoort het beeld precies te kantelen. */
+  const omgekeerd = kansenmatrix(
+    feitenMet(congestie({ afname: 'TRANSPARANT', teruglevering: 'ROOD' })),
+    {},
+  );
+  const perOm = new Map(omgekeerd.kansen.map((k) => [k.sleutel, k.urgentie]));
+  assert.equal(perOm.get('zon'), 'KNELPUNT', 'nu knelt teruglevering, dus zon wel');
+  assert.equal(perOm.get('peakshaving'), 'GEEN', 'en afname is vrij, dus peakshaving niet');
+});

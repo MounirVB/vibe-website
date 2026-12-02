@@ -1,7 +1,7 @@
 {
  "_toelichting": "Index van de vooraf berekende gebiedsprofielen. Gegenereerd door scripts/rapport/gebiedsprofielen/opslag.mjs — niet met de hand bijwerken.",
- "opgebouwd": "2026-12-02T09:42:42.350Z",
- "aantal": 108,
+ "opgebouwd": "2026-12-02T10:32:16.068Z",
+ "aantal": 199,
  "profielen": [
   {
    "sleutel": "gemeente:GM0014",
@@ -14,7 +14,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 119223,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0014@2026.json"
+   "pad": "gemeente/GM0014@2026.json"
   },
   {
    "sleutel": "gemeente:GM0034",
@@ -27,7 +27,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 135136,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0034@2026.json"
+   "pad": "gemeente/GM0034@2026.json"
   },
   {
    "sleutel": "gemeente:GM0037",
@@ -40,7 +40,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 28578,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0037@2026.json"
+   "pad": "gemeente/GM0037@2026.json"
   },
   {
    "sleutel": "gemeente:GM0047",
@@ -53,7 +53,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 19644,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0047@2026.json"
+   "pad": "gemeente/GM0047@2026.json"
   },
   {
    "sleutel": "gemeente:GM0050",
@@ -66,7 +66,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 20272,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0050@2026.json"
+   "pad": "gemeente/GM0050@2026.json"
   },
   {
    "sleutel": "gemeente:GM0059",
@@ -79,7 +79,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 24125,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0059@2026.json"
+   "pad": "gemeente/GM0059@2026.json"
   },
   {
    "sleutel": "gemeente:GM0060",
@@ -92,7 +92,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 6957,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0060@2026.json"
+   "pad": "gemeente/GM0060@2026.json"
   },
   {
    "sleutel": "gemeente:GM0072",
@@ -105,7 +105,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 12748,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0072@2026.json"
+   "pad": "gemeente/GM0072@2026.json"
   },
   {
    "sleutel": "gemeente:GM0074",
@@ -118,7 +118,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 38188,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0074@2026.json"
+   "pad": "gemeente/GM0074@2026.json"
   },
   {
    "sleutel": "gemeente:GM0080",
@@ -131,7 +131,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 88189,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0080@2026.json"
+   "pad": "gemeente/GM0080@2026.json"
   },
   {
    "sleutel": "gemeente:GM0085",
@@ -144,7 +144,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 24137,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0085@2026.json"
+   "pad": "gemeente/GM0085@2026.json"
   },
   {
    "sleutel": "gemeente:GM0086",
@@ -157,7 +157,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 24762,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0086@2026.json"
+   "pad": "gemeente/GM0086@2026.json"
   },
   {
    "sleutel": "gemeente:GM0088",
@@ -170,7 +170,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 1785,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0088@2026.json"
+   "pad": "gemeente/GM0088@2026.json"
   },
   {
    "sleutel": "gemeente:GM0090",
@@ -183,7 +183,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 44602,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0090@2026.json"
+   "pad": "gemeente/GM0090@2026.json"
   },
   {
    "sleutel": "gemeente:GM0093",
@@ -196,7 +196,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 6430,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0093@2026.json"
+   "pad": "gemeente/GM0093@2026.json"
   },
   {
    "sleutel": "gemeente:GM0096",
@@ -209,7 +209,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 1791,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0096@2026.json"
+   "pad": "gemeente/GM0096@2026.json"
   },
   {
    "sleutel": "gemeente:GM0098",
@@ -222,7 +222,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 23741,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0098@2026.json"
+   "pad": "gemeente/GM0098@2026.json"
   },
   {
    "sleutel": "gemeente:GM0106",
@@ -235,7 +235,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 47188,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0106@2026.json"
+   "pad": "gemeente/GM0106@2026.json"
   },
   {
    "sleutel": "gemeente:GM0109",
@@ -248,7 +248,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 27635,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0109@2026.json"
+   "pad": "gemeente/GM0109@2026.json"
   },
   {
    "sleutel": "gemeente:GM0114",
@@ -261,7 +261,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 90704,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0114@2026.json"
+   "pad": "gemeente/GM0114@2026.json"
   },
   {
    "sleutel": "gemeente:GM0118",
@@ -274,7 +274,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 36722,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0118@2026.json"
+   "pad": "gemeente/GM0118@2026.json"
   },
   {
    "sleutel": "gemeente:GM0119",
@@ -287,7 +287,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 21365,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0119@2026.json"
+   "pad": "gemeente/GM0119@2026.json"
   },
   {
    "sleutel": "gemeente:GM0141",
@@ -300,7 +300,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 47404,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0141@2026.json"
+   "pad": "gemeente/GM0141@2026.json"
   },
   {
    "sleutel": "gemeente:GM0147",
@@ -313,7 +313,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 16703,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0147@2026.json"
+   "pad": "gemeente/GM0147@2026.json"
   },
   {
    "sleutel": "gemeente:GM0148",
@@ -326,7 +326,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 26087,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0148@2026.json"
+   "pad": "gemeente/GM0148@2026.json"
   },
   {
    "sleutel": "gemeente:GM0150",
@@ -339,7 +339,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 67707,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0150@2026.json"
+   "pad": "gemeente/GM0150@2026.json"
   },
   {
    "sleutel": "gemeente:GM0153",
@@ -352,7 +352,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 102013,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0153@2026.json"
+   "pad": "gemeente/GM0153@2026.json"
   },
   {
    "sleutel": "gemeente:GM0158",
@@ -365,7 +365,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 18482,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0158@2026.json"
+   "pad": "gemeente/GM0158@2026.json"
   },
   {
    "sleutel": "gemeente:GM0160",
@@ -378,7 +378,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 46684,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0160@2026.json"
+   "pad": "gemeente/GM0160@2026.json"
   },
   {
    "sleutel": "gemeente:GM0163",
@@ -391,7 +391,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 26569,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0163@2026.json"
+   "pad": "gemeente/GM0163@2026.json"
   },
   {
    "sleutel": "gemeente:GM0164",
@@ -404,7 +404,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 59422,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0164@2026.json"
+   "pad": "gemeente/GM0164@2026.json"
   },
   {
    "sleutel": "gemeente:GM0166",
@@ -417,7 +417,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 33728,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0166@2026.json"
+   "pad": "gemeente/GM0166@2026.json"
   },
   {
    "sleutel": "gemeente:GM0168",
@@ -430,7 +430,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 18726,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0168@2026.json"
+   "pad": "gemeente/GM0168@2026.json"
   },
   {
    "sleutel": "gemeente:GM0171",
@@ -443,7 +443,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 36073,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0171@2026.json"
+   "pad": "gemeente/GM0171@2026.json"
   },
   {
    "sleutel": "gemeente:GM0173",
@@ -456,7 +456,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 23013,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0173@2026.json"
+   "pad": "gemeente/GM0173@2026.json"
   },
   {
    "sleutel": "gemeente:GM0175",
@@ -469,7 +469,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 16188,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0175@2026.json"
+   "pad": "gemeente/GM0175@2026.json"
   },
   {
    "sleutel": "gemeente:GM0177",
@@ -482,7 +482,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 31301,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0177@2026.json"
+   "pad": "gemeente/GM0177@2026.json"
   },
   {
    "sleutel": "gemeente:GM0180",
@@ -495,7 +495,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 12759,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0180@2026.json"
+   "pad": "gemeente/GM0180@2026.json"
   },
   {
    "sleutel": "gemeente:GM0183",
@@ -508,7 +508,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 16240,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0183@2026.json"
+   "pad": "gemeente/GM0183@2026.json"
   },
   {
    "sleutel": "gemeente:GM0184",
@@ -521,7 +521,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 12663,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0184@2026.json"
+   "pad": "gemeente/GM0184@2026.json"
   },
   {
    "sleutel": "gemeente:GM0189",
@@ -534,7 +534,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 20831,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0189@2026.json"
+   "pad": "gemeente/GM0189@2026.json"
   },
   {
    "sleutel": "gemeente:GM0193",
@@ -547,7 +547,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 80866,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0193@2026.json"
+   "pad": "gemeente/GM0193@2026.json"
   },
   {
    "sleutel": "gemeente:GM0197",
@@ -560,7 +560,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 22092,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0197@2026.json"
+   "pad": "gemeente/GM0197@2026.json"
   },
   {
    "sleutel": "gemeente:GM0200",
@@ -573,7 +573,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 117401,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0200@2026.json"
+   "pad": "gemeente/GM0200@2026.json"
   },
   {
    "sleutel": "gemeente:GM0202",
@@ -586,7 +586,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 93277,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0202@2026.json"
+   "pad": "gemeente/GM0202@2026.json"
   },
   {
    "sleutel": "gemeente:GM0203",
@@ -599,7 +599,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 46623,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0203@2026.json"
+   "pad": "gemeente/GM0203@2026.json"
   },
   {
    "sleutel": "gemeente:GM0209",
@@ -612,7 +612,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 18957,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0209@2026.json"
+   "pad": "gemeente/GM0209@2026.json"
   },
   {
    "sleutel": "gemeente:GM0213",
@@ -625,7 +625,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 20928,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0213@2026.json"
+   "pad": "gemeente/GM0213@2026.json"
   },
   {
    "sleutel": "gemeente:GM0214",
@@ -638,7 +638,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 22474,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0214@2026.json"
+   "pad": "gemeente/GM0214@2026.json"
   },
   {
    "sleutel": "gemeente:GM0216",
@@ -651,7 +651,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 20242,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0216@2026.json"
+   "pad": "gemeente/GM0216@2026.json"
   },
   {
    "sleutel": "gemeente:GM0221",
@@ -664,7 +664,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 8632,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0221@2026.json"
+   "pad": "gemeente/GM0221@2026.json"
   },
   {
    "sleutel": "gemeente:GM0222",
@@ -677,7 +677,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 44383,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0222@2026.json"
+   "pad": "gemeente/GM0222@2026.json"
   },
   {
    "sleutel": "gemeente:GM0225",
@@ -690,7 +690,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 13154,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0225@2026.json"
+   "pad": "gemeente/GM0225@2026.json"
   },
   {
    "sleutel": "gemeente:GM0226",
@@ -703,7 +703,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 18973,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0226@2026.json"
+   "pad": "gemeente/GM0226@2026.json"
   },
   {
    "sleutel": "gemeente:GM0228",
@@ -716,7 +716,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 85616,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0228@2026.json"
+   "pad": "gemeente/GM0228@2026.json"
   },
   {
    "sleutel": "gemeente:GM0230",
@@ -729,7 +729,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 20136,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0230@2026.json"
+   "pad": "gemeente/GM0230@2026.json"
   },
   {
    "sleutel": "gemeente:GM0232",
@@ -742,7 +742,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 27753,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0232@2026.json"
+   "pad": "gemeente/GM0232@2026.json"
   },
   {
    "sleutel": "gemeente:GM0233",
@@ -755,7 +755,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 26470,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0233@2026.json"
+   "pad": "gemeente/GM0233@2026.json"
   },
   {
    "sleutel": "gemeente:GM0243",
@@ -768,7 +768,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 31987,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0243@2026.json"
+   "pad": "gemeente/GM0243@2026.json"
   },
   {
    "sleutel": "gemeente:GM0244",
@@ -781,7 +781,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 9523,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0244@2026.json"
+   "pad": "gemeente/GM0244@2026.json"
   },
   {
    "sleutel": "gemeente:GM0246",
@@ -794,7 +794,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 17091,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0246@2026.json"
+   "pad": "gemeente/GM0246@2026.json"
   },
   {
    "sleutel": "gemeente:GM0252",
@@ -807,7 +807,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 13353,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0252@2026.json"
+   "pad": "gemeente/GM0252@2026.json"
   },
   {
    "sleutel": "gemeente:GM0262",
@@ -820,7 +820,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 35519,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0262@2026.json"
+   "pad": "gemeente/GM0262@2026.json"
   },
   {
    "sleutel": "gemeente:GM0263",
@@ -833,7 +833,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 20372,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0263@2026.json"
+   "pad": "gemeente/GM0263@2026.json"
   },
   {
    "sleutel": "gemeente:GM0267",
@@ -846,7 +846,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 34767,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0267@2026.json"
+   "pad": "gemeente/GM0267@2026.json"
   },
   {
    "sleutel": "gemeente:GM0268",
@@ -859,7 +859,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 101380,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0268@2026.json"
+   "pad": "gemeente/GM0268@2026.json"
   },
   {
    "sleutel": "gemeente:GM0269",
@@ -872,7 +872,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 21653,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0269@2026.json"
+   "pad": "gemeente/GM0269@2026.json"
   },
   {
    "sleutel": "gemeente:GM0273",
@@ -885,7 +885,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 25364,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0273@2026.json"
+   "pad": "gemeente/GM0273@2026.json"
   },
   {
    "sleutel": "gemeente:GM0274",
@@ -898,7 +898,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 22536,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0274@2026.json"
+   "pad": "gemeente/GM0274@2026.json"
   },
   {
    "sleutel": "gemeente:GM0275",
@@ -911,7 +911,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 35086,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0275@2026.json"
+   "pad": "gemeente/GM0275@2026.json"
   },
   {
    "sleutel": "gemeente:GM0277",
@@ -924,7 +924,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 1274,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0277@2026.json"
+   "pad": "gemeente/GM0277@2026.json"
   },
   {
    "sleutel": "gemeente:GM0279",
@@ -937,7 +937,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 7940,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0279@2026.json"
+   "pad": "gemeente/GM0279@2026.json"
   },
   {
    "sleutel": "gemeente:GM0281",
@@ -950,7 +950,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 27348,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0281@2026.json"
+   "pad": "gemeente/GM0281@2026.json"
   },
   {
    "sleutel": "gemeente:GM0285",
@@ -963,7 +963,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 24260,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0285@2026.json"
+   "pad": "gemeente/GM0285@2026.json"
   },
   {
    "sleutel": "gemeente:GM0289",
@@ -976,7 +976,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 19706,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0289@2026.json"
+   "pad": "gemeente/GM0289@2026.json"
   },
   {
    "sleutel": "gemeente:GM0293",
@@ -989,7 +989,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 11997,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0293@2026.json"
+   "pad": "gemeente/GM0293@2026.json"
   },
   {
    "sleutel": "gemeente:GM0294",
@@ -1002,7 +1002,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 22992,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0294@2026.json"
+   "pad": "gemeente/GM0294@2026.json"
   },
   {
    "sleutel": "gemeente:GM0296",
@@ -1015,7 +1015,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 31270,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0296@2026.json"
+   "pad": "gemeente/GM0296@2026.json"
   },
   {
    "sleutel": "gemeente:GM0297",
@@ -1028,7 +1028,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 21824,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0297@2026.json"
+   "pad": "gemeente/GM0297@2026.json"
   },
   {
    "sleutel": "gemeente:GM0299",
@@ -1041,7 +1041,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 35515,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0299@2026.json"
+   "pad": "gemeente/GM0299@2026.json"
   },
   {
    "sleutel": "gemeente:GM0301",
@@ -1054,7 +1054,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 32952,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0301@2026.json"
+   "pad": "gemeente/GM0301@2026.json"
   },
   {
    "sleutel": "gemeente:GM0302",
@@ -1067,7 +1067,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 24072,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0302@2026.json"
+   "pad": "gemeente/GM0302@2026.json"
   },
   {
    "sleutel": "gemeente:GM0303",
@@ -1080,7 +1080,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 32173,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0303@2026.json"
+   "pad": "gemeente/GM0303@2026.json"
   },
   {
    "sleutel": "gemeente:GM0307",
@@ -1093,7 +1093,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 93215,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0307@2026.json"
+   "pad": "gemeente/GM0307@2026.json"
   },
   {
    "sleutel": "gemeente:GM0308",
@@ -1106,7 +1106,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 17489,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0308@2026.json"
+   "pad": "gemeente/GM0308@2026.json"
   },
   {
    "sleutel": "gemeente:GM0310",
@@ -1119,7 +1119,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 27233,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0310@2026.json"
+   "pad": "gemeente/GM0310@2026.json"
   },
   {
    "sleutel": "gemeente:GM0312",
@@ -1132,7 +1132,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 11471,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0312@2026.json"
+   "pad": "gemeente/GM0312@2026.json"
   },
   {
    "sleutel": "gemeente:GM0313",
@@ -1145,7 +1145,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 15249,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0313@2026.json"
+   "pad": "gemeente/GM0313@2026.json"
   },
   {
    "sleutel": "gemeente:GM0317",
@@ -1158,7 +1158,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 8733,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0317@2026.json"
+   "pad": "gemeente/GM0317@2026.json"
   },
   {
    "sleutel": "gemeente:GM0321",
@@ -1171,7 +1171,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 32097,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0321@2026.json"
+   "pad": "gemeente/GM0321@2026.json"
   },
   {
    "sleutel": "gemeente:GM0327",
@@ -1184,7 +1184,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 22212,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0327@2026.json"
+   "pad": "gemeente/GM0327@2026.json"
   },
   {
    "sleutel": "gemeente:GM0331",
@@ -1197,7 +1197,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 13835,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0331@2026.json"
+   "pad": "gemeente/GM0331@2026.json"
   },
   {
    "sleutel": "gemeente:GM0335",
@@ -1210,7 +1210,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 10108,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0335@2026.json"
+   "pad": "gemeente/GM0335@2026.json"
   },
   {
    "sleutel": "gemeente:GM0339",
@@ -1223,7 +1223,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 4744,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0339@2026.json"
+   "pad": "gemeente/GM0339@2026.json"
   },
   {
    "sleutel": "gemeente:GM0340",
@@ -1236,7 +1236,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 14084,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0340@2026.json"
+   "pad": "gemeente/GM0340@2026.json"
   },
   {
    "sleutel": "gemeente:GM0342",
@@ -1249,7 +1249,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 31941,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0342@2026.json"
+   "pad": "gemeente/GM0342@2026.json"
   },
   {
    "sleutel": "gemeente:GM0344",
@@ -1262,7 +1262,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 151001,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0344@2026.json"
+   "pad": "gemeente/GM0344@2026.json"
   },
   {
    "sleutel": "gemeente:GM0345",
@@ -1275,7 +1275,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 39984,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0345@2026.json"
+   "pad": "gemeente/GM0345@2026.json"
   },
   {
    "sleutel": "gemeente:GM0351",
@@ -1288,7 +1288,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 10916,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0351@2026.json"
+   "pad": "gemeente/GM0351@2026.json"
   },
   {
    "sleutel": "gemeente:GM0352",
@@ -1301,7 +1301,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 16353,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0352@2026.json"
+   "pad": "gemeente/GM0352@2026.json"
   },
   {
    "sleutel": "gemeente:GM0353",
@@ -1314,7 +1314,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 19021,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0353@2026.json"
+   "pad": "gemeente/GM0353@2026.json"
   },
   {
    "sleutel": "gemeente:GM0355",
@@ -1327,7 +1327,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 37000,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0355@2026.json"
+   "pad": "gemeente/GM0355@2026.json"
   },
   {
    "sleutel": "gemeente:GM0356",
@@ -1340,7 +1340,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 34920,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0356@2026.json"
+   "pad": "gemeente/GM0356@2026.json"
   },
   {
    "sleutel": "gemeente:GM0358",
@@ -1353,7 +1353,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 23043,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0358@2026.json"
+   "pad": "gemeente/GM0358@2026.json"
   },
   {
    "sleutel": "gemeente:GM0361",
@@ -1366,7 +1366,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 61915,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0361@2026.json"
+   "pad": "gemeente/GM0361@2026.json"
   },
   {
    "sleutel": "gemeente:GM0362",
@@ -1379,7 +1379,20 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 44651,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0362@2026.json"
+   "pad": "gemeente/GM0362@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0363",
+   "soort": "gemeente",
+   "identificatie": "GM0363",
+   "naam": "Amsterdam",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-0186e3667c161051",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 199236,
+   "pad": "gemeente/GM0363@2026.json"
   },
   {
    "sleutel": "gemeente:GM0373",
@@ -1392,7 +1405,7 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 29860,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0373@2026.json"
+   "pad": "gemeente/GM0373@2026.json"
   },
   {
    "sleutel": "gemeente:GM0375",
@@ -1405,7 +1418,1177 @@
    "velden_gevuld": 4,
    "velden_vervallen": 5,
    "noemer_panden": 25061,
-   "pad": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/gemeente/GM0375@2026.json"
+   "pad": "gemeente/GM0375@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0376",
+   "soort": "gemeente",
+   "identificatie": "GM0376",
+   "naam": "Blaricum",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-b03aa82d7de6bbcc",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9204,
+   "pad": "gemeente/GM0376@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0377",
+   "soort": "gemeente",
+   "identificatie": "GM0377",
+   "naam": "Bloemendaal",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-8df2ae9103d78e51",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 13895,
+   "pad": "gemeente/GM0377@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0383",
+   "soort": "gemeente",
+   "identificatie": "GM0383",
+   "naam": "Castricum",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-f201c6f64c6127fd",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 28118,
+   "pad": "gemeente/GM0383@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0384",
+   "soort": "gemeente",
+   "identificatie": "GM0384",
+   "naam": "Diemen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-491d505c5b355299",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 11875,
+   "pad": "gemeente/GM0384@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0385",
+   "soort": "gemeente",
+   "identificatie": "GM0385",
+   "naam": "Edam-Volendam",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-1d72006fa12d7fc5",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 25975,
+   "pad": "gemeente/GM0385@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0388",
+   "soort": "gemeente",
+   "identificatie": "GM0388",
+   "naam": "Enkhuizen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-a081144a8b4022b7",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 11782,
+   "pad": "gemeente/GM0388@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0392",
+   "soort": "gemeente",
+   "identificatie": "GM0392",
+   "naam": "Haarlem",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-941712c1734a1df6",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 84536,
+   "pad": "gemeente/GM0392@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0394",
+   "soort": "gemeente",
+   "identificatie": "GM0394",
+   "naam": "Haarlemmermeer",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-858a0317b46a83fb",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 95570,
+   "pad": "gemeente/GM0394@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0396",
+   "soort": "gemeente",
+   "identificatie": "GM0396",
+   "naam": "Heemskerk",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-d8426787b8e986c0",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 24269,
+   "pad": "gemeente/GM0396@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0397",
+   "soort": "gemeente",
+   "identificatie": "GM0397",
+   "naam": "Heemstede",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-7eb6dc9a4a0627b6",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 15425,
+   "pad": "gemeente/GM0397@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0399",
+   "soort": "gemeente",
+   "identificatie": "GM0399",
+   "naam": "Heiloo",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-9ce896c10e1d26d4",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 18599,
+   "pad": "gemeente/GM0399@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0400",
+   "soort": "gemeente",
+   "identificatie": "GM0400",
+   "naam": "Den Helder",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-422a0a968a719892",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 42670,
+   "pad": "gemeente/GM0400@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0402",
+   "soort": "gemeente",
+   "identificatie": "GM0402",
+   "naam": "Hilversum",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-8b84467a774dc5b9",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 54286,
+   "pad": "gemeente/GM0402@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0405",
+   "soort": "gemeente",
+   "identificatie": "GM0405",
+   "naam": "Hoorn",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-c3336ce1ae9dbedd",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 50275,
+   "pad": "gemeente/GM0405@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0406",
+   "soort": "gemeente",
+   "identificatie": "GM0406",
+   "naam": "Huizen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-bcec626c7e35f165",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 27498,
+   "pad": "gemeente/GM0406@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0415",
+   "soort": "gemeente",
+   "identificatie": "GM0415",
+   "naam": "Landsmeer",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-3647bc5ad115945c",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 7751,
+   "pad": "gemeente/GM0415@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0417",
+   "soort": "gemeente",
+   "identificatie": "GM0417",
+   "naam": "Laren (NH.)",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-f33195ad93bc08e1",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9379,
+   "pad": "gemeente/GM0417@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0420",
+   "soort": "gemeente",
+   "identificatie": "GM0420",
+   "naam": "Medemblik",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-84d6493961b7f9f7",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 30406,
+   "pad": "gemeente/GM0420@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0431",
+   "soort": "gemeente",
+   "identificatie": "GM0431",
+   "naam": "Oostzaan",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-8aeb9a61d129f09a",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 7705,
+   "pad": "gemeente/GM0431@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0432",
+   "soort": "gemeente",
+   "identificatie": "GM0432",
+   "naam": "Opmeer",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-eb8b03279db375f3",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 8464,
+   "pad": "gemeente/GM0432@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0437",
+   "soort": "gemeente",
+   "identificatie": "GM0437",
+   "naam": "Ouder-Amstel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-c9a7f668c2a5d25b",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9781,
+   "pad": "gemeente/GM0437@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0439",
+   "soort": "gemeente",
+   "identificatie": "GM0439",
+   "naam": "Purmerend",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-986d5d883df0f8a4",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 60270,
+   "pad": "gemeente/GM0439@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0441",
+   "soort": "gemeente",
+   "identificatie": "GM0441",
+   "naam": "Schagen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e05d29a655498601",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 41568,
+   "pad": "gemeente/GM0441@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0448",
+   "soort": "gemeente",
+   "identificatie": "GM0448",
+   "naam": "Texel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-a033f714065b4406",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 18965,
+   "pad": "gemeente/GM0448@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0450",
+   "soort": "gemeente",
+   "identificatie": "GM0450",
+   "naam": "Uitgeest",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-eb7196d5c665dd84",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9889,
+   "pad": "gemeente/GM0450@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0451",
+   "soort": "gemeente",
+   "identificatie": "GM0451",
+   "naam": "Uithoorn",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-f3a81a82346a32db",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 20346,
+   "pad": "gemeente/GM0451@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0453",
+   "soort": "gemeente",
+   "identificatie": "GM0453",
+   "naam": "Velsen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e530fac0faacf5f6",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 46022,
+   "pad": "gemeente/GM0453@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0473",
+   "soort": "gemeente",
+   "identificatie": "GM0473",
+   "naam": "Zandvoort",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-26a75d224df8e38a",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9880,
+   "pad": "gemeente/GM0473@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0479",
+   "soort": "gemeente",
+   "identificatie": "GM0479",
+   "naam": "Zaanstad",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-983ac9a449bcc507",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 91336,
+   "pad": "gemeente/GM0479@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0482",
+   "soort": "gemeente",
+   "identificatie": "GM0482",
+   "naam": "Alblasserdam",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-df2bc58278a91558",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 12469,
+   "pad": "gemeente/GM0482@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0484",
+   "soort": "gemeente",
+   "identificatie": "GM0484",
+   "naam": "Alphen aan den Rijn",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-1e4b0c9bda0f77ba",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 72945,
+   "pad": "gemeente/GM0484@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0489",
+   "soort": "gemeente",
+   "identificatie": "GM0489",
+   "naam": "Barendrecht",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-0bd674c1a9b2c507",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 29256,
+   "pad": "gemeente/GM0489@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0498",
+   "soort": "gemeente",
+   "identificatie": "GM0498",
+   "naam": "Drechterland",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-1b96dcdff030a099",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 14459,
+   "pad": "gemeente/GM0498@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0502",
+   "soort": "gemeente",
+   "identificatie": "GM0502",
+   "naam": "Capelle aan den IJssel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-fb399b59b1ba558f",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 28497,
+   "pad": "gemeente/GM0502@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0503",
+   "soort": "gemeente",
+   "identificatie": "GM0503",
+   "naam": "Delft",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-090ec758fe8a3988",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 39299,
+   "pad": "gemeente/GM0503@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0505",
+   "soort": "gemeente",
+   "identificatie": "GM0505",
+   "naam": "Dordrecht",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-4bf8ef6f15c5459e",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 68528,
+   "pad": "gemeente/GM0505@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0512",
+   "soort": "gemeente",
+   "identificatie": "GM0512",
+   "naam": "Gorinchem",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-9c6323e006608fd4",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 20974,
+   "pad": "gemeente/GM0512@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0513",
+   "soort": "gemeente",
+   "identificatie": "GM0513",
+   "naam": "Gouda",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-bbec7772d79836b2",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 38074,
+   "pad": "gemeente/GM0513@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0518",
+   "soort": "gemeente",
+   "identificatie": "GM0518",
+   "naam": "'s-Gravenhage",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-acc8f2e3fd368c24",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 167830,
+   "pad": "gemeente/GM0518@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0523",
+   "soort": "gemeente",
+   "identificatie": "GM0523",
+   "naam": "Hardinxveld-Giessendam",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-bf02b3e7681a638e",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 12936,
+   "pad": "gemeente/GM0523@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0531",
+   "soort": "gemeente",
+   "identificatie": "GM0531",
+   "naam": "Hendrik-Ido-Ambacht",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-0ca0d6724df05b00",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 19974,
+   "pad": "gemeente/GM0531@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0532",
+   "soort": "gemeente",
+   "identificatie": "GM0532",
+   "naam": "Stede Broec",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-34fb7ec069c19daf",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 14942,
+   "pad": "gemeente/GM0532@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0534",
+   "soort": "gemeente",
+   "identificatie": "GM0534",
+   "naam": "Hillegom",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-857f67b7aaa80a80",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 14838,
+   "pad": "gemeente/GM0534@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0537",
+   "soort": "gemeente",
+   "identificatie": "GM0537",
+   "naam": "Katwijk",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-fe32d878f9994b77",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 32149,
+   "pad": "gemeente/GM0537@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0542",
+   "soort": "gemeente",
+   "identificatie": "GM0542",
+   "naam": "Krimpen aan den IJssel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-f91cfda46072ead5",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 18287,
+   "pad": "gemeente/GM0542@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0546",
+   "soort": "gemeente",
+   "identificatie": "GM0546",
+   "naam": "Leiden",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-220663ced920533d",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 58222,
+   "pad": "gemeente/GM0546@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0547",
+   "soort": "gemeente",
+   "identificatie": "GM0547",
+   "naam": "Leiderdorp",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-56faf19a88521d0d",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 14883,
+   "pad": "gemeente/GM0547@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0553",
+   "soort": "gemeente",
+   "identificatie": "GM0553",
+   "naam": "Lisse",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-14261d9dccc415f6",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 15665,
+   "pad": "gemeente/GM0553@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0556",
+   "soort": "gemeente",
+   "identificatie": "GM0556",
+   "naam": "Maassluis",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-d073a483958384d3",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 18520,
+   "pad": "gemeente/GM0556@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0569",
+   "soort": "gemeente",
+   "identificatie": "GM0569",
+   "naam": "Nieuwkoop",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-100b52d81b5eb292",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 22611,
+   "pad": "gemeente/GM0569@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0575",
+   "soort": "gemeente",
+   "identificatie": "GM0575",
+   "naam": "Noordwijk",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-8d287b695f5193b5",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 30839,
+   "pad": "gemeente/GM0575@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0579",
+   "soort": "gemeente",
+   "identificatie": "GM0579",
+   "naam": "Oegstgeest",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-9fddbe222a61f730",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 14915,
+   "pad": "gemeente/GM0579@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0589",
+   "soort": "gemeente",
+   "identificatie": "GM0589",
+   "naam": "Oudewater",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-c096532c3b5c1b7c",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 7668,
+   "pad": "gemeente/GM0589@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0590",
+   "soort": "gemeente",
+   "identificatie": "GM0590",
+   "naam": "Papendrecht",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-8f28605b681332df",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 18247,
+   "pad": "gemeente/GM0590@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0597",
+   "soort": "gemeente",
+   "identificatie": "GM0597",
+   "naam": "Ridderkerk",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-0630fa7bb011ea94",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 26041,
+   "pad": "gemeente/GM0597@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0603",
+   "soort": "gemeente",
+   "identificatie": "GM0603",
+   "naam": "Rijswijk (ZH.)",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-de765392319f2623",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 23599,
+   "pad": "gemeente/GM0603@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0606",
+   "soort": "gemeente",
+   "identificatie": "GM0606",
+   "naam": "Schiedam",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e682b8046357ff5f",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 24921,
+   "pad": "gemeente/GM0606@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0610",
+   "soort": "gemeente",
+   "identificatie": "GM0610",
+   "naam": "Sliedrecht",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-3684b8b0e413a9b0",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 12825,
+   "pad": "gemeente/GM0610@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0613",
+   "soort": "gemeente",
+   "identificatie": "GM0613",
+   "naam": "Albrandswaard",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-cbed5d4841b28931",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 17266,
+   "pad": "gemeente/GM0613@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0622",
+   "soort": "gemeente",
+   "identificatie": "GM0622",
+   "naam": "Vlaardingen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-263e2477fbd1bb33",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 27689,
+   "pad": "gemeente/GM0622@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0626",
+   "soort": "gemeente",
+   "identificatie": "GM0626",
+   "naam": "Voorschoten",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-994a7e5817e6d902",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 14844,
+   "pad": "gemeente/GM0626@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0627",
+   "soort": "gemeente",
+   "identificatie": "GM0627",
+   "naam": "Waddinxveen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-b6be17891cbe51a1",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 22650,
+   "pad": "gemeente/GM0627@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0629",
+   "soort": "gemeente",
+   "identificatie": "GM0629",
+   "naam": "Wassenaar",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-c32f94e87b86fa03",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 19024,
+   "pad": "gemeente/GM0629@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0632",
+   "soort": "gemeente",
+   "identificatie": "GM0632",
+   "naam": "Woerden",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-06c56550376affc8",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 32349,
+   "pad": "gemeente/GM0632@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0637",
+   "soort": "gemeente",
+   "identificatie": "GM0637",
+   "naam": "Zoetermeer",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e5383eec3081940e",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 58843,
+   "pad": "gemeente/GM0637@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0638",
+   "soort": "gemeente",
+   "identificatie": "GM0638",
+   "naam": "Zoeterwoude",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-1760350165859a1b",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 6890,
+   "pad": "gemeente/GM0638@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0642",
+   "soort": "gemeente",
+   "identificatie": "GM0642",
+   "naam": "Zwijndrecht",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-5154f4d210dcaeb0",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 27100,
+   "pad": "gemeente/GM0642@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0654",
+   "soort": "gemeente",
+   "identificatie": "GM0654",
+   "naam": "Borsele",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-f43d6547b5ff655a",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 22245,
+   "pad": "gemeente/GM0654@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0664",
+   "soort": "gemeente",
+   "identificatie": "GM0664",
+   "naam": "Goes",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-9754e581bc92b20a",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 32812,
+   "pad": "gemeente/GM0664@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0668",
+   "soort": "gemeente",
+   "identificatie": "GM0668",
+   "naam": "West Maas en Waal",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-1ffe0fad675221d7",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 19158,
+   "pad": "gemeente/GM0668@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0677",
+   "soort": "gemeente",
+   "identificatie": "GM0677",
+   "naam": "Hulst",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-ec35db673beca4d5",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 30118,
+   "pad": "gemeente/GM0677@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0678",
+   "soort": "gemeente",
+   "identificatie": "GM0678",
+   "naam": "Kapelle",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-cbc3d906aae346e5",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 12375,
+   "pad": "gemeente/GM0678@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0687",
+   "soort": "gemeente",
+   "identificatie": "GM0687",
+   "naam": "Middelburg (Z.)",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-44ede48864b842b8",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 37455,
+   "pad": "gemeente/GM0687@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0703",
+   "soort": "gemeente",
+   "identificatie": "GM0703",
+   "naam": "Reimerswaal",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-d8d73474998bc410",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 20641,
+   "pad": "gemeente/GM0703@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0715",
+   "soort": "gemeente",
+   "identificatie": "GM0715",
+   "naam": "Terneuzen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-a70de3256694f7b3",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 43940,
+   "pad": "gemeente/GM0715@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0716",
+   "soort": "gemeente",
+   "identificatie": "GM0716",
+   "naam": "Tholen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-1606cd0f80f1065d",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 21258,
+   "pad": "gemeente/GM0716@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0717",
+   "soort": "gemeente",
+   "identificatie": "GM0717",
+   "naam": "Veere",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-b0c0ea2a1a3ba1dd",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 23286,
+   "pad": "gemeente/GM0717@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0718",
+   "soort": "gemeente",
+   "identificatie": "GM0718",
+   "naam": "Vlissingen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-f8b497106a1a24fc",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 34222,
+   "pad": "gemeente/GM0718@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0736",
+   "soort": "gemeente",
+   "identificatie": "GM0736",
+   "naam": "De Ronde Venen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-9472d83cbb2a1706",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 35129,
+   "pad": "gemeente/GM0736@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0737",
+   "soort": "gemeente",
+   "identificatie": "GM0737",
+   "naam": "Tytsjerksteradiel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e8dd8670bf15d13c",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 29466,
+   "pad": "gemeente/GM0737@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0743",
+   "soort": "gemeente",
+   "identificatie": "GM0743",
+   "naam": "Asten",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-79e7235ffd44fc01",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 15200,
+   "pad": "gemeente/GM0743@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0744",
+   "soort": "gemeente",
+   "identificatie": "GM0744",
+   "naam": "Baarle-Nassau",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-b33e002af6654d76",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9269,
+   "pad": "gemeente/GM0744@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0748",
+   "soort": "gemeente",
+   "identificatie": "GM0748",
+   "naam": "Bergen op Zoom",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-7cfe97bddaff9970",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 45577,
+   "pad": "gemeente/GM0748@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0753",
+   "soort": "gemeente",
+   "identificatie": "GM0753",
+   "naam": "Best",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-b964b5032a217e77",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 22360,
+   "pad": "gemeente/GM0753@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0755",
+   "soort": "gemeente",
+   "identificatie": "GM0755",
+   "naam": "Boekel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e4f3be87c1acce57",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 9413,
+   "pad": "gemeente/GM0755@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0757",
+   "soort": "gemeente",
+   "identificatie": "GM0757",
+   "naam": "Boxtel",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-e784cc9d925586c8",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 23466,
+   "pad": "gemeente/GM0757@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0758",
+   "soort": "gemeente",
+   "identificatie": "GM0758",
+   "naam": "Breda",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-ffe1c3a1c12ddffb",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 112603,
+   "pad": "gemeente/GM0758@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0762",
+   "soort": "gemeente",
+   "identificatie": "GM0762",
+   "naam": "Deurne",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-61bf19125148b430",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 28355,
+   "pad": "gemeente/GM0762@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0765",
+   "soort": "gemeente",
+   "identificatie": "GM0765",
+   "naam": "Pekela",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-49cf740d334f30db",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 12343,
+   "pad": "gemeente/GM0765@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0766",
+   "soort": "gemeente",
+   "identificatie": "GM0766",
+   "naam": "Dongen",
+   "jaargang": 2026,
+   "peildatum": "2026-12-02",
+   "dataversie": "ih1-cef27db222e9bb4c",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 21657,
+   "pad": "gemeente/GM0766@2026.json"
   }
  ],
  "onleesbaar": []
