@@ -288,7 +288,7 @@ met `--json`.
 
 | id | onderdeel | waarom |
 |---|---|---|
-| `AREA-05` | Gebiedsvergelijking met dekking en onzekerheid | `gebiedsprofielen/vergelijking.mjs` bestaat niet. De bouwstenen liggen er wél: elk profiel draagt dekking en veroudering per veld. De vergelijking zelf is niet gemaakt |
+| `AREA-05` | Gebiedsvergelijking met dekking en onzekerheid | `gebiedsprofielen/vergelijking.mjs` bestaat niet. De bouwstenen liggen er wél — elk profiel draagt dekking en veroudering per veld, en er liggen nu 341 profielen om te vergelijken. De vergelijking zelf is niet gemaakt |
 | `KWAL-02` | Drie rapportageniveaus met een werkende overgang | `rapport/niveaus.mjs` bestaat niet en `contracten.mjs` kent geen niveaus. De kwalificatievragen bestaan wél |
 | `DATA-02` | Adapters voor bronnen die op toegang wachten | **klasse C**: architectonisch voorbereid. `RECHTEN` draagt per bron het recht en weigert met de reden; activering is directieactie |
 
@@ -304,7 +304,7 @@ met `--json`.
 | onderdeel | reden |
 |---|---|
 | Het dashboard in een browser | de routes zijn met `curl` gemeten (503/401/200) en de congestieaggregatie zit op het overzicht. Of het scherm onder `beheer/` die routes correct uitleest, is **niet** gemeten — en het scherm zit niet in het publieke artefact (V6) |
-| Landelijke dekking van de gebiedsprofielen | de bouw loopt nog; zie de regel hieronder voor de gemeten oorzaak en de stand |
+| Landelijke dekking van de gebiedsprofielen | **341 van de 342** gebouwd, alle 341 met een echte pandtelling. Alleen Rotterdam ontbreekt, met de gemeten reden erbij |
 | Productiestand van elke CTA | van deze machine niet te zien; `productiestatusVan()` geeft daarom altijd `NIET_GEMETEN` met de reden |
 | Voorbeeldenset en browserreizen na de integratie van vandaag | **NIET GEDRAAID** — zij stonden laatst op PASS vóór de samenvatting- en portefeuillewijziging |
 

@@ -187,7 +187,7 @@ beginnen:
 | ~~De twaalf browserreizen ná de wijzigingen van 2 december~~ | **INMIDDELS GEDRAAID** en groen: 24 van 24 reizen (twaalf pagina's × desktop 1440 en mobiel 390), 11 van 11 zoekintenties, 7 van 7 paginafamilies, 367 van de 395 aangesloten pagina's vertegenwoordigd. Uitvoer in `../oplevering-ronde3-metingen/browserreizen.log` |
 | De visuele controle van elke pagina | de PDF-poort meet dat bladen en pagina's gelijk zijn en dat elke pagina een voetregel heeft; of een blad er *goed uitziet* is daarmee niet gemeten |
 | Het dashboard in een browser | de routes zijn met curl gemeten (503/401/200). Of het scherm onder `beheer/` die routes correct uitleest, is niet gemeten — en het scherm is bovendien niet in het publieke artefact opgenomen (V6) |
-| De landelijke dekking van de gebiedsprofielen | de bouw loopt nog; stand bij het schrijven 287 van 342 |
+| ~~De landelijke dekking van de gebiedsprofielen~~ | **AFGEROND**: 341 van de 342, alle 341 met een echte pandtelling. Alleen Rotterdam ontbreekt — gemeten timeout bij de bron, ook met 240 s |
 
 ---
 
@@ -198,7 +198,7 @@ beginnen:
 | per component | **PASS** | suite 2.827/2.827, alle structurele poorten groen |
 | één lokale gebruikersreis | **PASS** | de paginareis met attributiecontrole, nu met een eigen meetlat buiten het harnas |
 | geïntegreerde werkstroom | **PASS** | de voorbeeldenset 14/14 PASS én de twaalf browserreizen 24/24 na alle wijzigingen van deze dag |
-| volledige lokale oplevering | **DEELS** | drie backlogtaken open, twee deels; profielen niet landelijk compleet |
+| volledige lokale oplevering | **DEELS** | drie backlogtaken open en twee deels; de profielen zijn met 341 van 342 wél zo compleet als de bron toelaat |
 | productiegereedheid | **NEE** | V1 (`aanvraag/` niet op `origin/main`) en V7 (beheersleutel in de historie van `23def60`) zijn blokkerend |
 
 **Er is dus geen algemene PASS voor Ronde 3**, en dat is de juiste uitkomst:

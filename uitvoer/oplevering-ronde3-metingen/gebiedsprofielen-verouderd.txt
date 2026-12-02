@@ -1,0 +1,7 @@
+GRENZEN   342 gemeenten, 1 verzoek(en)
+ZONBULK   4068 rijen
+VEROUDERD 1 van 342
+     1  ONTBREEKT
+    GM0599 Rotterdam                ONTBREEKT — er ligt geen vooraf berekend profiel voor gemeente GM0599. Dat is geen leeg gebi
+
+Draai met --verouderd --vernieuwen om precies deze opnieuw te bouwen.

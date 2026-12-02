@@ -224,7 +224,7 @@ verbiedt en wat de privacy-ketentoets (nul externe verzoeken) rood maakte.
 
 ---
 
-## V5 · De gebiedsprofielen zijn niet landelijk compleet — OPERATIONEEL
+## V5 · De gebiedsprofielen: 341 van de 342 — OPERATIONEEL
 
 `data/gebiedsprofielen/` wordt opgebouwd met
 
