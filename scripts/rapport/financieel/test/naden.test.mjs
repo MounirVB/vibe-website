@@ -234,15 +234,38 @@ describe('NAAD 5 · de toetsopdracht', () => {
     ], 'de runner ontdekt deze map niet meer volledig; dan vallen toetsen stil uit de poort');
   });
 
-  test('b · geen werkstroom draait de wortelsuites', () => {
+  test('b · een werkstroom draait de wortelsuite WERKELIJK', () => {
+    /* DEZE HAAK IS OMGEKLAPT, en dat was zijn opdracht.
+                                                                     ·
+       Tot 2 december 2026 legde hij de AFWEZIGHEID vast: geen enkele
+       werkstroom draaide `node --test`, `npm test` of `scripts/toets.mjs`, en
+       de faalmelding droeg de instructie om NAAD 5 bij te werken zodra er een
+       stap zou staan. Die stap staat er nu — de job `wortelsuite` in
+       `poort.yml` — dus meet deze haak sindsdien het omgekeerde.
+                                                                     ·
+       WAAROM DE OMGEKEERDE RICHTING MEER WAARD IS. De oude haak beschermde een
+       tekst; deze beschermt een poort. Haalt iemand de job weg, of
+       hernoemt hij `toets.mjs`, dan draait de hele wortelsuite stil nergens
+       meer — en dat is precies het soort verlies dat niemand opmerkt, want
+       lokaal blijft alles groen.
+                                                                     ·
+       COMMENTAARREGELS TELLEN NIET MEE. Een `#`-regel draait niets, en die val
+       is in deze repository eerder gemeten; `uitvoerbaar()` haalt ze eruit. */
     assert.ok(werkstromen.length > 0, 'er zijn geen werkstromen om te meten; NAAD 5 opnieuw meten');
-    for (const w of werkstromen) {
+    const draaiers = werkstromen.filter((w) => /toets\.mjs/.test(uitvoerbaar(w.tekst)));
+    assert.ok(draaiers.length > 0,
+      'GEEN ENKELE werkstroom draait `scripts/toets.mjs` meer. Daarmee staat de hele centrale '
+      + 'suite — de rapportketen, de rekenkern, de licentiepoorten, de gebiedsprofielen, de '
+      + 'capaciteitslaag en de Authority Engine — buiten CI, terwijl zij lokaal groen blijft. '
+      + 'Zet de job terug, of werk NAAD 5 in financieel/index.mjs bij, want daar staat nu dat '
+      + `een werkstroom hem wél draait. Gemeten werkstromen: ${werkstromen.map((w) => w.naam).join(', ')}.`);
+
+    /* En de stap moet de suite ONTDEKKEND aanroepen, niet met een glob: een
+       glob veroudert stil zodra er een laag bij komt. */
+    for (const w of draaiers) {
       const draaibaar = uitvoerbaar(w.tekst);
-      for (const [patroon, wat] of [[/node\s+--test/, 'node --test'], [/toets\.mjs/, 'scripts/toets.mjs'], [/npm\s+(?:run\s+)?test\b(?!:(?:eenheid|integratie|adversarieel))/, 'npm test']]) {
-        assert.ok(!patroon.test(draaibaar),
-          `${w.naam} draait nu ${wat}. Dat is de verbetering die NAAD 5 vraagt — werk NAAD 5 in `
-          + 'financieel/index.mjs bij, want daar staat dat geen werkstroom de wortelsuites draait.');
-      }
+      assert.ok(/node\s+scripts\/toets\.mjs/.test(draaibaar) || /npm\s+(?:run\s+)?test\b/.test(draaibaar),
+        `${w.naam} noemt toets.mjs wel, maar niet als uitvoerbare stap`);
     }
   });
 });

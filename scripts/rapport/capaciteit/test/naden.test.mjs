@@ -106,7 +106,16 @@ describe('NAAD 2 — de congestiestatus in de feiten (engine.mjs)', () => {
 describe('NAAD 3 — het rapportblok in de netbeheerdermodule (modules.mjs)', () => {
   test('modules.mjs importeert rapportblok en zet de blokken in het blad', () => {
     const txt = lees('scripts', 'rapport', 'modules.mjs');
-    assert.match(txt, /import \{ rapportblok as capaciteitsblok \} from '\.\/capaciteit\/index\.mjs';/);
+    /* DE IMPORTREGEL DRAAGT ER MEER DAN ÉÉN. Sinds de capaciteitsintelligentie
+       in meer lagen is doorgevoerd, haalt `modules.mjs` ook
+       `machineleesbareStand` uit deze laag — de afleiding die §13 afdwingt en
+       die de samenvatting en de portefeuille óók gebruiken. Daarom meet deze
+       haak de twee namen afzonderlijk en niet de hele regel letterlijk: een
+       derde naam erbij hoort geen rode poort te geven, een VERDWENEN naad wel. */
+    assert.match(txt, /rapportblok as capaciteitsblok/);
+    assert.match(txt, /from '\.\/capaciteit\/index\.mjs';/);
+    assert.match(txt, /machineleesbareStand/,
+      'de afleiding hoort uit de capaciteitslaag te komen en niet hier te worden nagebouwd');
     /* NIET LANGER `blokken.push(...capaciteitsblok(` — en dat is een
        CORRECTIE en geen versoepeling.
 

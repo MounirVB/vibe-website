@@ -255,9 +255,28 @@ describe('de feittoewijzingen uit de engine', () => {
        de lezer volgt die verklaring. Deze toets meet beide helften, zodat een
        volgende laag die de verklaring vergeet, hier opvalt. */
     const verklaard = verklaardeBronnen('scripts/rapport/engine.mjs');
+    /* ALLE VIER DE NAMEN DIE DE ENGINE UIT DEZE LAAG HAALT, en dat zijn er vier
+       sinds de capaciteitsintelligentie in meer lagen is doorgevoerd:
+
+         gebiedsstatusVoorPostcode   de stand bij één adres
+         gebiedsstatusVoorGemeente   de meerduidige gemeenteroute
+         machineleesbareStand        de afleiding die §13 afdwingt, gedeeld door
+                                     de netbeheerdermodule, de samenvatting en
+                                     de portefeuille
+         congestiespreiding          de telling over een lijst panden
+
+       DE LIJST STAAT HIER VOLUIT EN NIET ALS AANTAL, met opzet: elke naam die
+       erbij komt, betekent dat er een plek bij is waar gegevens van de
+       Capaciteitskaart het document in kunnen komen. Dat hoort een mens te zien
+       langskomen en niet stil te groeien — de licentiepoort hangt eraan. */
     assert.deepEqual(
       [...verklaard].sort(),
-      [['gebiedsstatusVoorGemeente', 'capaciteitskaart'], ['gebiedsstatusVoorPostcode', 'capaciteitskaart']],
+      [
+        ['congestiespreiding', 'capaciteitskaart'],
+        ['gebiedsstatusVoorGemeente', 'capaciteitskaart'],
+        ['gebiedsstatusVoorPostcode', 'capaciteitskaart'],
+        ['machineleesbareStand', 'capaciteitskaart'],
+      ],
     );
     /* En de graaf draagt de rand werkelijk — niet alleen de lezer. */
     assert.deepEqual(feitHerkomst().get('congestie').adapters, ['capaciteitskaart']);

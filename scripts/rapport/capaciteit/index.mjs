@@ -597,6 +597,178 @@ export async function gebiedsstatusVoorGemeente(gemeentecode, { bestanden = null
   });
 }
 
+/* ============================================================================
+   DE MACHINELEESBARE STAND — ÉÉN AFLEIDING, DRIE AFNEMERS
+   ----------------------------------------------------------------------------
+   Deze functie stond als anonieme IIFE in `modules.mjs`. Zij staat hier omdat
+   er inmiddels drie lagen hetzelfde moeten weten — de netbeheerdermodule, de
+   managementsamenvatting en de portefeuille-intelligence — en omdat de regel
+   die zij afdwingt (§13) de duurste regel van deze laag is om na te bouwen.
+
+   VIER WAARDEN EN NIET TWEE: twee richtingen maal twee netvlakken.
+
+   GEMETEN WAAROM. Een eerste versie nam per richting de ZWAARSTE kleur over
+   beide netvlakken. Voor 7532CC gaf dat `teruglevering: ROOD`, terwijl de
+   regionale netbeheerder daar TRANSPARANT geeft en alleen TenneT rood staat.
+   Dat is de samenvoeging die §13 verbiedt: het middenspanningsnet van de
+   netbeheerder en het hoogspanningsnet van TenneT zijn twee netten, en welke
+   van de twee knelt, bepaalt wie de klant moet bellen.
+
+   `beperkt_afname` en `beperkt_teruglevering` staan er als afgeleide BOOLEAN
+   naast, want daar rust het leadsignaal op. Die afleiding verliest de
+   netvlakken niet — zij staan ernaast — en zegt alleen "er is een beperking in
+   deze richting", wat waar is zodra één van de twee netten knelt.
+
+   GEEN CIJFER, GEEN WACHTRIJ, GEEN VERMOGEN. Zodra een getal uit deze bron aan
+   één adres wordt gehangen, wordt het een uitspraak over de aansluiting (§11).
+
+   `null` BETEKENT NIET GEMETEN en nooit "geen beperking". Dat onderscheid is in
+   dit onderwerp het verschil tussen een voorbehoud en een verkeerde
+   investering.
+   ========================================================================== */
+export function machineleesbareStand(statusOmhulsel) {
+  const c = statusOmhulsel;
+  if (c?.status !== STATUS.GEMETEN) return null;
+  const w = c.waarde;
+  if (!w?.per_richting) {
+    /* De gemeentevorm: meerduidig, en met opzet geen richting. */
+    return Array.isArray(w?.gebieden)
+      ? { vorm: 'MEERDUIDIG', gebieden: w.gebieden.length, afname: null, teruglevering: null }
+      : null;
+  }
+  const perNetvlak = (richting) => {
+    const uit = {};
+    for (const v of w.per_richting[richting]?.netvlakken || []) {
+      if (v.netvlak) uit[v.netvlak] = v.status?.kleur || null;
+    }
+    return uit;
+  };
+  const beperkend = (kleuren) => Object.values(kleuren)
+    .some((k) => k === 'ROOD' || k === 'ORANJE' || k === 'GEEL');
+  const afname = perNetvlak('AFNAME');
+  const teruglevering = perNetvlak('TERUGLEVERING');
+  return {
+    vorm: 'PER_RICHTING',
+    afname,
+    teruglevering,
+    beperkt_afname: Object.keys(afname).length ? beperkend(afname) : null,
+    beperkt_teruglevering: Object.keys(teruglevering).length ? beperkend(teruglevering) : null,
+    gebied: w.per_richting.AFNAME?.netvlakken?.[0]?.gebied_naam || null,
+    vernieuwd_op: w.per_richting.AFNAME?.netvlakken?.[0]?.vernieuwd_op || null,
+  };
+}
+
+/* ============================================================================
+   DE SPREIDING OVER EEN LIJST GEBIEDEN
+   ----------------------------------------------------------------------------
+   Voor een portefeuille en voor een collectieve verkenning is de vraag niet
+   "wat is de stand hier" maar "hoeveel van mijn panden staan in een gebied waar
+   het knelt, en in welke richting". Dat is het getal waarop een eigenaar met
+   veertig panden zijn volgorde bepaalt.
+
+   DRIE GRENZEN, en zij zijn alle drie de reden dat deze functie bestaat in
+   plaats van een telling bij de aanroeper:
+
+     1 · §11 — DIT BLIJFT EEN GEBIEDSTELLING. De uitkomst zegt "zestien panden
+         staan in een gebied waar de teruglevering knelt", en nooit "van deze
+         zestien panden kan de aansluiting niet terugleveren". Daarom reist het
+         voorbehoud mee in de uitkomst en niet alleen in de opmaak.
+     2 · §13 — DE TWEE RICHTINGEN BLIJVEN APART, en ook de twee netvlakken. Een
+         pand kan in de ene richting knellen en in de andere niet, en dat is
+         commercieel het hele verschil.
+     3 · NIET VASTGESTELD IS EEN EIGEN BAK. Een pand zonder postcode, een
+         postcode buiten de voorraad en een meerduidige gemeente zijn drie
+         verschillende redenen en geen van drieën is "geen beperking". Zij
+         worden geteld, met hun reden, en de noemer blijft het totaal.
+
+   DE AANROEPER LEVERT DE STANDEN AAN. Deze functie doet geen enkele opvraging:
+   zij krijgt per pand het resultaat van `machineleesbareStand()` of `null`, en
+   telt. Dat houdt haar zuiver en toetsbaar, en het houdt de bronopvraging op
+   één plek.
+   ========================================================================== */
+export function congestiespreiding(invoer) {
+  const rijen = Array.isArray(invoer) ? invoer : [];
+  const totaal = rijen.length;
+  if (!totaal) {
+    return { status: STATUS.ONBEKEND, waarom: 'er zijn geen panden om over te tellen', totaal: 0 };
+  }
+
+  const leeg = () => ({ beperkt: 0, ruimte: 0, niet_vastgesteld: 0 });
+  const per_richting = { AFNAME: leeg(), TERUGLEVERING: leeg() };
+  /* Per netvlak apart, zodat zichtbaar blijft WELK net knelt — dat bepaalt wie
+     de klant moet bellen en is dus geen detail. */
+  const per_netvlak = {
+    AFNAME: { MIDDENSPANNING_RNB: leeg(), HOOGSPANNING_TENNET: leeg() },
+    TERUGLEVERING: { MIDDENSPANNING_RNB: leeg(), HOOGSPANNING_TENNET: leeg() },
+  };
+  const redenen = new Map();
+  const gebieden = new Map();
+  let gemeten = 0;
+  let meerduidig = 0;
+
+  const knelt = (kleur) => kleur === 'ROOD' || kleur === 'ORANJE' || kleur === 'GEEL';
+
+  for (const rij of rijen) {
+    const stand = rij?.stand || null;
+    if (!stand || stand.vorm !== 'PER_RICHTING') {
+      const reden = stand?.vorm === 'MEERDUIDIG'
+        ? 'de gemeente valt onder meerdere congestiegebieden en wij kiezen er geen'
+        : (rij?.waarom || 'voor dit pand is geen gebiedsstand vastgesteld');
+      if (stand?.vorm === 'MEERDUIDIG') meerduidig += 1;
+      redenen.set(reden, (redenen.get(reden) || 0) + 1);
+      for (const r of ['AFNAME', 'TERUGLEVERING']) {
+        per_richting[r].niet_vastgesteld += 1;
+        for (const nv of ['MIDDENSPANNING_RNB', 'HOOGSPANNING_TENNET']) {
+          per_netvlak[r][nv].niet_vastgesteld += 1;
+        }
+      }
+      continue;
+    }
+    gemeten += 1;
+    if (stand.gebied) gebieden.set(stand.gebied, (gebieden.get(stand.gebied) || 0) + 1);
+
+    for (const r of ['AFNAME', 'TERUGLEVERING']) {
+      const kleuren = r === 'AFNAME' ? stand.afname : stand.teruglevering;
+      const beperkt = r === 'AFNAME' ? stand.beperkt_afname : stand.beperkt_teruglevering;
+      if (beperkt === null) per_richting[r].niet_vastgesteld += 1;
+      else if (beperkt) per_richting[r].beperkt += 1;
+      else per_richting[r].ruimte += 1;
+
+      for (const nv of ['MIDDENSPANNING_RNB', 'HOOGSPANNING_TENNET']) {
+        const k = kleuren?.[nv];
+        if (!k) per_netvlak[r][nv].niet_vastgesteld += 1;
+        else if (knelt(k)) per_netvlak[r][nv].beperkt += 1;
+        else per_netvlak[r][nv].ruimte += 1;
+      }
+    }
+  }
+
+  return {
+    status: STATUS.GEMETEN,
+    bron: 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+    totaal,
+    gemeten,
+    meerduidig,
+    per_richting,
+    per_netvlak,
+    /* De gebieden met hun aantal, aflopend. Geen top-N-afkapping zonder
+       melding: `gebieden_totaal` zegt hoeveel er zijn, de lijst is de volledige
+       lijst en de aanroeper kapt af met zijn eigen zichtbare grens. */
+    gebieden: [...gebieden.entries()]
+      .map(([naam, panden]) => ({ naam, panden }))
+      .sort((a, b) => b.panden - a.panden || String(a.naam).localeCompare(String(b.naam))),
+    niet_vastgesteld: [...redenen.entries()]
+      .map(([waarom, panden]) => ({ waarom, panden }))
+      .sort((a, b) => b.panden - a.panden),
+    voorbehoud:
+      'Dit is een telling over GEBIEDEN en niet over aansluitingen. Dat een pand in een gebied '
+      + 'staat waar de netbeheerder een beperking meldt, zegt niet dat de aansluiting van dát pand '
+      + 'niets meer kan — en het omgekeerde geldt ook: in een gebied zonder melding kan een '
+      + 'afzonderlijke aansluiting toch vol zitten. Afname en teruglevering staan apart omdat het '
+      + 'twee verschillende gesprekken met de netbeheerder zijn.',
+  };
+}
+
 /**
  * Het rapportblok dat naad 3 nodig heeft.
  *

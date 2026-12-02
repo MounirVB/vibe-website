@@ -33,7 +33,7 @@ import { subsidiesModule } from './module-subsidies.mjs';
 import { wetgevingModule } from './module-wetgeving.mjs';
 import { initiatievenModule } from './module-initiatieven.mjs';
 import { gebiedModule } from './module-gebied.mjs';
-import { rapportblok as capaciteitsblok } from './capaciteit/index.mjs';
+import { rapportblok as capaciteitsblok, machineleesbareStand } from './capaciteit/index.mjs';
 
 import { infrastructuurModule } from './module-infrastructuur.mjs';
 
@@ -862,50 +862,11 @@ export function netbeheerderModule(f) {
        `null` betekent NIET GEMETEN en nooit "geen beperking". Dat onderscheid is
        in dit onderwerp het verschil tussen een voorbehoud en een verkeerde
        investering. */
-    congestie: (() => {
-      if (c?.status !== STATUS.GEMETEN) return null;
-      const w = c.waarde;
-      if (!w?.per_richting) {
-        /* De gemeentevorm: meerduidig, en met opzet geen richting. */
-        return Array.isArray(w?.gebieden)
-          ? { vorm: 'MEERDUIDIG', gebieden: w.gebieden.length, afname: null, teruglevering: null }
-          : null;
-      }
-      /* VIER WAARDEN EN NIET TWEE: twee richtingen maal twee netvlakken.
-
-         Een eerste versie nam per richting de ZWAARSTE kleur over beide
-         netvlakken. Gemeten over de fixture gaf dat voor 7532CC
-         `teruglevering: ROOD`, terwijl de regionale netbeheerder daar
-         TRANSPARANT geeft en alleen TenneT rood staat. Dat is precies de
-         samenvoeging die §13 verbiedt: het middenspanningsnet van de
-         netbeheerder en het hoogspanningsnet van TenneT zijn twee netten, en
-         welke van de twee knelt, bepaalt wie je moet bellen.
-
-         `beperkt_afname` en `beperkt_teruglevering` staan er als afgeleide
-         BOOLEAN naast, want daar rust het leadsignaal op. Die afleiding
-         verliest de netvlakken niet — zij staan ernaast — en zij zegt alleen
-         "er is een beperking in deze richting", wat waar is zodra één van de
-         twee netten knelt. */
-      const perNetvlak = (richting) => {
-        const uit = {};
-        for (const v of w.per_richting[richting]?.netvlakken || []) {
-          if (v.netvlak) uit[v.netvlak] = v.status?.kleur || null;
-        }
-        return uit;
-      };
-      const beperkend = (kleuren) => Object.values(kleuren)
-        .some((k) => k === 'ROOD' || k === 'ORANJE' || k === 'GEEL');
-      const afname = perNetvlak('AFNAME');
-      const teruglevering = perNetvlak('TERUGLEVERING');
-      return {
-        vorm: 'PER_RICHTING',
-        afname,
-        teruglevering,
-        beperkt_afname: Object.keys(afname).length ? beperkend(afname) : null,
-        beperkt_teruglevering: Object.keys(teruglevering).length ? beperkend(teruglevering) : null,
-        gebied: w.per_richting.AFNAME?.netvlakken?.[0]?.gebied_naam || null,
-      };
-    })(),
+    /* DE AFLEIDING STAAT IN `capaciteit/index.mjs`, en niet hier.
+       Drie lagen hebben haar nodig — deze module, de managementsamenvatting en
+       de portefeuille-intelligence — en de regel die zij afdwingt (§13: de twee
+       netvlakken blijven apart) is te duur om drie keer na te bouwen. */
+    congestie: machineleesbareStand(c),
     /* DE CAPACITEITSKAART HOORT IN DE BRONNENLIJST zodra zij iets levert.
        Haar recht draagt een creditplicht ("Capaciteitskaart elektriciteitsnet,
        Netbeheer Nederland") en de voorwaarde dat de meetdatum en de

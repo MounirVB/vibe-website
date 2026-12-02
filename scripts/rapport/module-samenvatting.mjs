@@ -27,6 +27,7 @@
       zeggen wat wij wél weten.
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
+import { machineleesbareStand } from './capaciteit/index.mjs';
 import { STATUS } from './bronnen.mjs';
 import { gestapeldeStaaf, hoogteUitSvg } from './design/grafiek.mjs';
 
@@ -93,8 +94,61 @@ export function kerncijfers(feiten) {
     }
   }
 
+  /* ==========================================================================
+     DE TRANSPORTCAPACITEIT STAAT VOOR HET BOUWJAAR
+     --------------------------------------------------------------------------
+     WAAROM DIT KERNCIJFER ER HOORT. §49 vraagt een managementsamenvatting die
+     commercieel overtuigt, en gemeten op de voorbeeldenset stond de
+     netcongestie nergens in de eerste vier cijfers — zij stond pas op het
+     infrastructuurblad, drie bladen verder. Voor een bedrijfspand is "kan ik
+     er nog vermogen bij vragen" de vraag die de hele businesscase bepaalt:
+     knelt de afname, dan is een warmtepomp of een laadplein geen keuze maar
+     een traject, en knelt de teruglevering, dan is een vol dak zonnepanelen
+     een investering die niet mag leveren.
+
+     HET IS EEN GEBIEDSSTAND EN GEEN AANSLUITINGSUITSPRAAK — §11. Daarom staat
+     het gebied in de waarde, staat de meetdatum in de herkomst, en staat er
+     letterlijk "gebiedsstand". Er komt geen kleur, geen MW en geen wachtrij in
+     dit cijfer: dat zijn de getallen die, aan één adres gehangen, een uitspraak
+     over de aansluiting worden.
+
+     HET STAAT VOOR DE NETBEHEERDER, en dat is de echte keuze. De module levert
+     vier cijfers; met een gemeten dak zijn dat dakoppervlak, vermogen en
+     opbrengst, en de vierde plaats was van de netbeheerdersnaam. Gemeten: op de
+     bedrijfspandvoorbeelden stond daar 'Enexis' en verdween de congestiestand
+     volledig van dit blad.
+
+     De naam van de netbeheerder is een WIE, de transportcapaciteit een KAN. De
+     drie dakcijfers hierboven zijn alle drie een bovengrens die alleen betekenis
+     heeft als er transport voor is; de naam van de beheerder verandert daar
+     niets aan en staat voluit op het infrastructuurblad. Zodra er geen
+     congestiestand is gemeten, schuift de netbeheerder vanzelf weer op de
+     vierde plaats — de volgorde hieronder IS de prioriteit.
+     ====================================================================== */
+  const cs = machineleesbareStand(feiten.congestie);
+  if (uit.length < 4 && cs?.vorm === 'PER_RICHTING'
+      && (cs.beperkt_afname !== null || cs.beperkt_teruglevering !== null)) {
+    const woord = (b) => (b === null ? 'niet vastgesteld' : (b ? 'beperkt' : 'ruimte'));
+    uit.push({
+      label: 'Transportcapaciteit',
+      waarde: `afname ${woord(cs.beperkt_afname)}, teruglevering ${woord(cs.beperkt_teruglevering)}`,
+      herkomst:
+        `gebiedsstand${cs.gebied ? ` ${cs.gebied}` : ''}`
+        + `${cs.vernieuwd_op ? `, bijgewerkt ${cs.vernieuwd_op}` : ''}`
+        + ' — geen uitspraak over uw aansluiting',
+    });
+  } else if (uit.length < 4 && cs?.vorm === 'MEERDUIDIG') {
+    /* De gemeenteroute. Hier kiest de keten met opzet geen gebied (§10), en
+       dus mag hier geen richting staan — ook niet "beperkt". */
+    uit.push({
+      label: 'Transportcapaciteit',
+      waarde: `${cs.gebieden} gebieden in deze gemeente`,
+      herkomst: 'de stand verschilt per deel van de gemeente; wij kiezen er geen',
+    });
+  }
+
   const n = feiten.netbeheerder;
-  if (n?.status === STATUS.GEMETEN && n.waarde?.netbeheerder) {
+  if (uit.length < 4 && n?.status === STATUS.GEMETEN && n.waarde?.netbeheerder) {
     uit.push({
       label: 'Netbeheerder', waarde: n.waarde.netbeheerder,
       herkomst: n.waarde.zekerheid === 'EENDUIDIG'
@@ -196,11 +250,50 @@ function kernzin(feiten, ctx) {
       : 'De vervolgstap is een jaarnota en kwartierdata. Zonder uw verbruik in de tijd is er geen ' +
         'terugverdientijd, en zonder terugverdientijd is er geen besluit.';
 
+  /* DE NETZIJDE IN DE KERNZIN, en alleen wanneer zij is gemeten.
+     --------------------------------------------------------------------------
+     GEMETEN AANLEIDING. De kernzin eindigde met "de capaciteit van uw
+     aansluiting is op afstand niet vast te stellen" — waar, maar het laat
+     onbesproken wat wij WEL weten: hoe het gebied ervoor staat. Bij een
+     beperkte teruglevering is een bovengrens van 600 kWp een getal dat de
+     lezer verkeerd leest, en dat is precies het blad waarop hij het snelst
+     kijkt.
+
+     DE RICHTING BEPAALT DE ZIN, want zij bepaalt het gesprek: bij een beperkte
+     teruglevering gaat het over opslag en over wat je zelf verbruikt, bij een
+     beperkte afname over het aangevraagde vermogen en de wachtrij. Beide
+     beperkt is een derde gesprek en geen samenvoeging van de twee.
+     Niet-vastgesteld krijgt GEEN zin: dan is er niets te zeggen. */
+  const cs = machineleesbareStand(feiten.congestie);
+  const netzijde = (() => {
+    if (cs?.vorm !== 'PER_RICHTING') return '';
+    const a = cs.beperkt_afname; const t = cs.beperkt_teruglevering;
+    if (a === true && t === true) {
+      return ' In dit gebied meldt de netbeheerder zowel voor afname als voor teruglevering een '
+        + 'beperking. Dat maakt de volgorde belangrijker dan de omvang: wat u zelf verbruikt en '
+        + 'opslaat, hoeft niet door het net.';
+    }
+    if (t === true) {
+      return ' In dit gebied is de teruglevering beperkt. Een vol dak levert dan niet '
+        + 'automatisch een vol contract: de vraag wordt hoeveel u zelf gebruikt of opslaat.';
+    }
+    if (a === true) {
+      return ' In dit gebied is de afname beperkt. Extra vermogen vragen — voor een warmtepomp, '
+        + 'een laadplein of een proces — is daar een traject met een wachtrij en geen formaliteit.';
+    }
+    if (a === false && t === false) {
+      return ' In dit gebied meldt de netbeheerder voor geen van beide richtingen een beperking. '
+        + 'Dat is een gebiedsstand op de genoemde datum en geen toezegging over uw aansluiting.';
+    }
+    return '';
+  })();
+
   return (
     `Op dit dak van ${nf(Math.round(d.totaal))} m² past naar schatting ${nf(Math.round(d.kwp))} kWp aan zonnestroom` +
     (d.kwh ? `, goed voor ongeveer ${nf(Math.round(d.kwh / 1000))} MWh per jaar` : '') +
     '. Dat is een bovengrens uit openbare gegevens en geen aanbieding: obstakels, de ' +
-    'dakconstructie en de capaciteit van uw aansluiting zijn op afstand niet vast te stellen. ' +
+    'dakconstructie en de capaciteit van uw aansluiting zijn op afstand niet vast te stellen.' +
+    netzijde + ' ' +
     vervolg
   );
 }
@@ -277,6 +370,15 @@ export function samenvattingModule(feiten, ctx = {}) {
   if (kpis.some((k) => k.label === 'Netbeheerder')) bronnen.push('netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)');
   if (kpis.some((k) => k.label === 'Bouwjaar')) bronnen.push('Basisregistratie Adressen en Gebouwen (BAG), bag:pand');
   if (kpis.some((k) => k.herkomst.includes('aanname'))) bronnen.push('aanname van Vibe Energy');
+  /* DE CAPACITEITSKAART HOORT IN DE LIJST ZODRA ZIJ HIER IETS LEVERT. Haar
+     recht draagt een creditplicht en de voorwaarde dat de meetdatum erbij
+     staat; een bron die een blad vult maar niet in de lijst staat, komt langs
+     licentiepoort L1 zonder dat haar voorwaarden worden getoetst. De tekst komt
+     uit het feit zelf en niet uit een literal, zodat zij niet uiteen kan lopen
+     met wat de capaciteitslaag meldt. */
+  if (kpis.some((k) => k.label === 'Transportcapaciteit') && feiten.congestie?.bron) {
+    bronnen.push(feiten.congestie.bron);
+  }
 
   return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
 }

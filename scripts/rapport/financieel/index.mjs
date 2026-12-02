@@ -135,17 +135,32 @@
         toetsen stil kan laten wegvallen, en daarom meet
         `test/naden.test.mjs` die lijst bij elke run na.
 
-     b. DRAAIT IEMAND ZE AUTOMATISCH? Nee. Gemeten over alle werkstromen in
-        `.github/workflows` (commentaarregels niet meegeteld): geen enkele
-        draait `node --test`, `npm test` of `scripts/toets.mjs`. De drie
-        teststappen in `poort.yml` zijn `npm run test:eenheid`,
+     b. DRAAIT IEMAND ZE AUTOMATISCH? JA, sinds 2 december 2026. Deze alinea
+        zei tot die dag "nee", en de bijbehorende haak in `test/naden.test.mjs`
+        legde dat vast MET de opdracht erbij om hem om te klappen zodra er een
+        stap zou staan. Dat is precies wat er is gebeurd.
+
+        WAT ER EERST STOND, en het is de moeite om het te bewaren: geen enkele
+        werkstroom draaide `node --test`, `npm test` of `scripts/toets.mjs`. De
+        drie teststappen in `poort.yml` waren `npm run test:eenheid`,
         `test:integratie` en `test:adversarieel`, en die staan in
-        `working-directory: intelligence` — het zijn scripts van
-        `intelligence/package.json` en zij raken deze suite niet. De
-        wortelsuites draaien dus alleen wanneer een mens of een sessie ze
-        draait. Wie dat wil veranderen, voegt een STAP toe en breidt niets
-        uit; `test/naden.test.mjs` wordt rood op de dag dat die stap er staat,
-        zodat deze alinea dan niet blijft liegen.
+        `working-directory: intelligence` — scripts van
+        `intelligence/package.json`, die deze suite niet raken. De centrale
+        suite draaide op dat moment 2.783 toetsen in 436 suites, en geen van
+        die toetsen was een poort: de rapportketen, de rekenkern, de
+        licentiepoorten, de gebiedsprofielen, de capaciteitslaag en de
+        Authority Engine stonden volledig buiten CI.
+
+        WAT ER NU STAAT: de job `wortelsuite` in `poort.yml`, met vier stappen
+        — `node scripts/toets.mjs`, de vormdroogloop van de gebiedsprofielen,
+        de controlestand van de CTA-classificatie en de Authority-keten
+        offline. Geen van de vier doet een netwerkverzoek, en de job heeft geen
+        `npm ci` nodig omdat de wortel nul dependencies heeft.
+
+        De haak in `test/naden.test.mjs` is MEEGEDRAAID en meet nu het
+        omgekeerde: hij wordt rood zodra geen enkele werkstroom de wortelsuite
+        meer draait. Een haak die alleen de oude toestand kon vastleggen, zou
+        na deze verbetering niets meer bewaken.
 
    De eigen suite van deze map staat op 199 toetsen (gemeten in deze sessie met
    `node --test "scripts/rapport/financieel/test/*.test.mjs"`).

@@ -167,6 +167,72 @@ function voorrangBlok(p) {
   };
 }
 
+/* ============================================================================
+   DE TRANSPORTCAPACITEIT OVER DE HELE LIJST
+   ----------------------------------------------------------------------------
+   WAAROM DIT BLOK ER IS. De voorrangstabel hierboven rangschikt op dak, label,
+   vloer, bouwjaar en adressen — alle vijf eigenschappen van het GEBOUW. Geen
+   van de vijf zegt of er transport voor is. Gemeten op een portefeuille van
+   veertig bedrijfspanden levert dat een nette volgorde op waarin het pand op
+   nummer één in een gebied staat waar de teruglevering knelt: het grootste dak
+   met het minste perspectief.
+
+   DIT BLOK IS EEN GEBIEDSTELLING EN GEEN AANSLUITINGSUITSPRAAK — §11. Er staat
+   "zestien panden staan in een gebied waar de teruglevering knelt", nooit "van
+   deze zestien kan de aansluiting niets". Het voorbehoud komt uit de
+   capaciteitslaag mee en wordt hier niet herschreven.
+
+   DE TWEE RICHTINGEN STAAN APART — §13 — want het zijn twee verschillende
+   gesprekken: beperkte afname gaat over aangevraagd vermogen en een wachtrij,
+   beperkte teruglevering over opslag en eigen gebruik.
+
+   HET BLOK VERVALT ALS ER NIETS IS GEMETEN. Een tabel met drie nullen en een
+   voorbehoud leest als een bevinding, en dat is het niet.
+   ========================================================================== */
+function congestieBlok(feiten) {
+  const s = feiten?.portefeuille_congestie;
+  if (!s || s.status !== 'GEMETEN' || !s.totaal) return null;
+  if (!s.gemeten) {
+    /* Niets vastgesteld: dan is de REDEN de boodschap en niet de telling. */
+    const redenen = (s.niet_vastgesteld || []).slice(0, 3)
+      .map((r) => `${getal(r.panden)}× ${r.waarom}`).join('; ');
+    return {
+      soort: 'voorbehoud',
+      kop: 'Over de transportcapaciteit bij uw panden kunnen wij niets zeggen',
+      tekst:
+        `Van geen van de ${getal(s.totaal)} panden in uw lijst konden wij vaststellen in welk `
+        + `congestiegebied het staat. ${redenen ? `${redenen.charAt(0).toUpperCase()}${redenen.slice(1)}. ` : ''}`
+        + 'Dat is uitdrukkelijk niet hetzelfde als "er is geen beperking": er is niets gemeten.',
+    };
+  }
+
+  const r = s.per_richting;
+  const rij = (label, k) => [
+    label,
+    getal(k.beperkt), getal(k.ruimte), getal(k.niet_vastgesteld),
+  ];
+  const gebieden = (s.gebieden || []).slice(0, 5)
+    .map((g) => `${g.naam} (${getal(g.panden)})`).join(', ');
+
+  return {
+    soort: 'tabel',
+    kop: 'In wat voor gebieden staan uw panden',
+    kolommen: ['Richting', 'Knelt', 'Ruimte', 'Niet vastgesteld'],
+    rijen: [rij('Afname', r.AFNAME), rij('Teruglevering', r.TERUGLEVERING)],
+    voet:
+      `Geteld over ${getal(s.totaal)} panden, waarvan er ${getal(s.gemeten)} in een gebied vallen `
+      + `dat de netbeheerder noemt. ${s.voorbehoud}`
+      + (gebieden
+        ? ` De gebieden met de meeste panden: ${gebieden}${(s.gebieden || []).length > 5
+          ? ` — en nog ${getal(s.gebieden.length - 5)} andere` : ''}.`
+        : '')
+      + (s.meerduidig
+        ? ` Bij ${getal(s.meerduidig)} ${s.meerduidig === 1 ? 'pand' : 'panden'} valt de gemeente `
+          + 'onder meerdere congestiegebieden; dan kiezen wij er geen.'
+        : ''),
+  };
+}
+
 /** Wat er met het bestand zelf mis was. Verzwijgen is hier het duurst. */
 function bestandsblok(p) {
   const t = p.tellingen || {};
@@ -236,6 +302,11 @@ export function portefeuilleModule(feiten) {
     totalenBlok(p),
     ...verdelingenBlokken(p),
     voorrangBlok(p),
+    /* DE NETZIJDE STAAT ACHTER DE VOORRANGSTABEL, met opzet: de lezer heeft dan
+       de volgorde gezien en krijgt er meteen bij wat die volgorde NIET
+       meeweegt. Ervoor zou het een losse tabel zijn; erna is het een
+       kwalificatie van de volgorde die hij net heeft gelezen. */
+    congestieBlok(feiten),
     bestandsblok(p),
     {
       soort: 'voorbehoud',
@@ -249,5 +320,14 @@ export function portefeuilleModule(feiten) {
     },
   ].filter(Boolean);
 
-  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen: [BRON] };
+  /* DE CAPACITEITSKAART ERBIJ ZODRA ZIJ IETS HEEFT GELEVERD, en niet eerder:
+     haar recht draagt een creditplicht, en een bron die een blad vult zonder
+     in de lijst te staan komt langs licentiepoort L1 zonder voorwaardetoets. */
+  const bronnen = [BRON];
+  if (feiten?.portefeuille_congestie?.status === 'GEMETEN'
+      && feiten.portefeuille_congestie.gemeten > 0
+      && feiten.portefeuille_congestie.bron) {
+    bronnen.push(feiten.portefeuille_congestie.bron);
+  }
+  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
 }

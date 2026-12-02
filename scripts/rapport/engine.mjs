@@ -28,6 +28,7 @@ import { gebied as cbsGebied } from './adapters/cbs-gebiedsindelingen.mjs';
 import { naarStatcode } from './gebieden/stelsels.mjs';
 import {
   gebiedsstatusVoorPostcode, gebiedsstatusVoorGemeente,
+  machineleesbareStand, congestiespreiding,
 } from './capaciteit/index.mjs';
 import { bestandenUitVoorraad } from './capaciteit/voorraad.mjs';
 import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module-gebied.mjs';
@@ -173,6 +174,60 @@ async function vulCongestie(feiten, gem, bestanden) {
   feiten.congestie = pc
     ? await gebiedsstatusVoorPostcode(pc, { bestanden })
     : await gebiedsstatusVoorGemeente(gem.gemeentecode, { bestanden });
+}
+
+/* ============================================================================
+   DE CONGESTIESPREIDING OVER EEN PORTEFEUILLE
+   ----------------------------------------------------------------------------
+   WAAROM DIT ER IS. Een eigenaar met veertig panden heeft niets aan "in dit
+   gebied knelt de teruglevering": hij wil weten hoeveel van zijn veertig in
+   zo'n gebied staan, en in welke richting. Dat getal bepaalt zijn volgorde, en
+   het is commercieel de sterkste reden voor opslag en voor een collectieve
+   oplossing.
+
+   ÉÉN OPVRAGING PER UNIEKE POSTCODE. Gemeten: een portefeuillebestand van
+   veertig panden draagt vaak een handvol postcodes — bedrijfspanden van één
+   eigenaar staan zelden verspreid. De opvraging gaat naar de LOKALE voorraad
+   (nul netwerkverzoeken, §20) maar zij kost wel tijd per aanroep, dus wordt
+   per postcode één keer gekeken en daarna hergebruikt.
+
+   EEN PAND ZONDER POSTCODE IS EEN EIGEN UITKOMST en geen beperking en geen
+   ruimte. Het portefeuillebestand komt van de klant; een ontbrekende of
+   onleesbare postcode is daar een normaal verschijnsel, en de telling moet dat
+   laten zien in plaats van het pand weg te laten — anders klopt de noemer niet.
+   ========================================================================== */
+async function vulPortefeuilleCongestie(feiten, bestanden) {
+  const p = feiten.portefeuille;
+  const panden = Array.isArray(p?.panden) ? p.panden : [];
+  if (!panden.length) return;
+
+  const perPostcode = new Map();
+  const rijen = [];
+  for (const pand of panden) {
+    const pc = pand?.adres?.postcode || null;
+    if (!pc) {
+      rijen.push({ stand: null, waarom: 'dit pand draagt in uw bestand geen leesbare postcode' });
+      continue;
+    }
+    if (!perPostcode.has(pc)) {
+      try {
+        perPostcode.set(pc, machineleesbareStand(await gebiedsstatusVoorPostcode(pc, { bestanden })));
+      } catch (e) {
+        perPostcode.set(pc, null);
+        rijen.push({ stand: null, waarom: `de gebiedsstand voor ${pc} is niet te lezen: ${e.message}` });
+        continue;
+      }
+    }
+    const stand = perPostcode.get(pc);
+    rijen.push(stand
+      ? { stand }
+      : { stand: null, waarom: `postcode ${pc} staat niet in de capaciteitsvoorraad` });
+  }
+
+  feiten.portefeuille_congestie = {
+    ...congestiespreiding(rijen),
+    postcodes_opgevraagd: perPostcode.size,
+  };
 }
 
 export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
@@ -469,6 +524,10 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       };
     } else {
       await vulCongestie(feiten, gem, bestanden);
+      /* En bij een portefeuillerapportage de spreiding over de hele lijst. Dit
+         staat ACHTER `vulCongestie`, want de portefeuille is op dit punt al
+         gelezen (stap 1c-bis) en de spreiding gebruikt dezelfde voorraad. */
+      await vulPortefeuilleCongestie(feiten, bestanden);
     }
   } catch (e) {
     /* Een onbereikbare of verouderde bron is een UITKOMST en geen storing van
