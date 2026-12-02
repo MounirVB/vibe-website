@@ -220,7 +220,7 @@ kansclassificatie — vielen in de vier direct gevangen en twee hermeten groepen
 |---|---|
 | per component | **PASS** — zie deel C |
 | één lokale gebruikersreis | **PASS** — de paginareis met attributiecontrole |
-| geïntegreerde werkstroom | **PASS** op de twaalf reizen zoals laatst gedraaid; na de integratie van vandaag **NIET OPNIEUW GEDRAAID** |
+| geïntegreerde werkstroom | **PASS** — 24 van 24 browserreizen na alle wijzigingen van 2 december, met 11/11 zoekintenties en 7/7 paginafamilies |
 | volledige lokale oplevering | **DEELS** — zie deel D |
 | productiegereedheid | **NEE** — V1 en V7 in `RELEASE-VOORWAARDEN.md` zijn blokkerend |
 
@@ -267,7 +267,7 @@ met `--json`.
 
 | poort | commando | uitslag |
 |---|---|---|
-| Centrale suite | `node scripts/toets.mjs` | **2.820 / 2.820 PASS**, 436 suites, 92 toetsbestanden |
+| Centrale suite | `node scripts/toets.mjs` | **2.837 / 2.837 PASS**, 450 suites, 94 toetsbestanden |
 | Publiek artefact | `node scripts/publiek-artefact.mjs` | **PASS** — 865 bestanden publiek, 941 intern |
 | CTA-classificatie | `node scripts/seo/classificeer.mjs --controle` | **GELIJK** — 448 pagina's, 0 bijgekomen, 0 verdwenen, 0 veranderd |
 | Authority Engine | `npm run authority:bulletin` | **PASS** — A1–A4, W1–W6, B1–B5, P1–P4 groen; 3 items; 0 netwerkverzoeken |
@@ -276,8 +276,9 @@ met `--json`.
 | Licentiepoort L1–L3 | in de rapportketen | **PASS** — 7 bronnen op de portefeuillerapportage |
 | Lekpoort F1–F6 | in de rapportketen | **PASS** — 550 zones |
 | Taalpoorten | in de rapportketen | **PASS** — 145 tekstdelen |
-| Voorbeeldenset | `node scripts/rapport/cli.mjs --voorbeelden` | **NIET OPNIEUW GEDRAAID** na de integratie van vandaag |
-| Twaalf browserreizen | `node scripts/browsertest-twaalf.mjs` | **NIET OPNIEUW GEDRAAID** na de integratie van vandaag |
+| Voorbeeldenset | `node scripts/rapport/cli.mjs --voorbeelden` | **14 / 14 PASS** — en dat kostte een echte reparatie, zie hieronder |
+| Twaalf browserreizen | `node scripts/browsertest-twaalf.mjs` | **24 / 24 PASS** (12 pagina's × desktop en mobiel), 11/11 zoekintenties, 7/7 paginafamilies |
+| Beheerroutes | `curl` op een draaiende server | **503** zonder sleutel, **401** met sleutel zonder kop, **200** met kop |
 
 ---
 
@@ -302,7 +303,7 @@ met `--json`.
 
 | onderdeel | reden |
 |---|---|
-| Dashboardintegratie van de congestiestand | de dashboardschil (`beheer/`) is deze ronde **intern** gemaakt en wordt in productie niet geserveerd (V6, directiebesluit). Een integratie bouwen in een laag waarvan de bereikbaarheid een open besluit is, zou vooruitlopen op dat besluit |
+| Het dashboard in een browser | de routes zijn met `curl` gemeten (503/401/200) en de congestieaggregatie zit op het overzicht. Of het scherm onder `beheer/` die routes correct uitleest, is **niet** gemeten — en het scherm zit niet in het publieke artefact (V6) |
 | Landelijke dekking van de gebiedsprofielen | op het moment van schrijven **253 van de 342** gemeenten. De bouw loopt sequentieel door. Twee gemeenten lopen herhaald op een **tijdslimiet van 60 s** bij de bron: Rotterdam (GM0599, twee keer gemeten op 60.002 en 60.006 ms) en Lelystad (GM0995, 60.386 ms). Hoeveel gemeenten die grens uiteindelijk niet halen, is pas na de volledige bouw te zeggen |
 | Productiestand van elke CTA | van deze machine niet te zien; `productiestatusVan()` geeft daarom altijd `NIET_GEMETEN` met de reden |
 | Voorbeeldenset en browserreizen na de integratie van vandaag | **NIET GEDRAAID** — zij stonden laatst op PASS vóór de samenvatting- en portefeuillewijziging |

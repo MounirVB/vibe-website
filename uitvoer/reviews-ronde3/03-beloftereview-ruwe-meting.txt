@@ -1,0 +1,105 @@
+=== review 3: belooft een CTA iets wat niet geleverd kan worden
+
+DE VLAGGEN PER RAPPORTAGETYPE
+
+DE GEBRUIKSVORMEN VAN DE CAPACITEITSKAART
+   COMMERCIELE_DIENSTAANBIEDING   TOEGESTAAN   de knop noemt de DIENST en geen uitkomst: geen cijfer, geen status, ge
+   OPVRAGING                      TOEGESTAAN   uitsluitend via /api/download/, read-only, en met een eigen User-Agent
+   INTERNE_VERWERKING             TOEGESTAAN   
+   OPSLAG                         ONBEVESTIGD  bewaar alleen wat een rapportage nodig heeft, altijd met de ophaaldatu
+   HISTORISCHE_MOMENTOPNAME       ONBEVESTIGD  INTERN. Een momentopname dient om te zien DAT de bron is veranderd; zi
+   KLANTRAPPORT                   TOEGESTAAN   altijd met bronvermelding, met de meetdatum, met de disclaimer van de 
+   COMMERCIELE_HERPUBLICATIE      GEWEIGERD    
+   SEO_PAGINA                     GEWEIGERD    op een OPENBARE pagina komt geen cijfer, geen kleur, geen status en ge
+   DATAVISUALISATIE               TOEGESTAAN   niet publiek, en de legenda draagt dezelfde kleurdefinities als de bro
+   AFGELEIDE_ANALYSE              TOEGESTAAN   een afgeleide draagt HERKOMST.AFGELEID en nooit VASTGESTELD_FEIT, ook 
+   AI_TRAINING                    GEWEIGERD    
+DE VLAGGEN PER RAPPORTAGETYPE
+   gebiedsrapportage              AAN | Alle zeven modules staan in MODULES, de enige datavereiste is `gemeente` (AANVRAAGVELD, en de a
+   vastgoedenergieanalyse         AAN | Alle acht modules staan in MODULES en geen ervan wordt voor entiteit `pand` geweigerd. De vijf 
+   zonpotentieel                  AAN | De dakmodule is de kern van dit type en die werd in de gemeten pandrun GEREED — drie_d_bag en p
+   laadpleinanalyse               AAN | Zes modules, alle zes in MODULES en alle zes GEREED in de gemeten pandrun. De datavereisten zij
+   batterijverkenning             AAN | Zes modules, alle zes GEREED in de gemeten pandrun. De naam belooft een verkenning van opslag b
+   ems-verkenning                 AAN | Vijf modules, alle vijf GEREED in de gemeten pandrun. Energiemanagement gaat over sturen binnen
+   elektrificatieanalyse          AAN | Dezelfde vijf modules als de EMS-verkenning, alle vijf GEREED in de gemeten pandrun. De naam be
+   subsidieverkenning             AAN | Vijf modules, alle vijf GEREED in de gemeten pandrun. De subsidiemodule leest uit een bestand i
+   vve-analyse                    AAN | Acht modules, alle acht GEREED in de gemeten pandrun. `rol` is een AANVRAAGVELD en de aanvraagr
+   collectieve-verkenning         AAN | Dezelfde zeven modules als de gebiedsrapportage, alle zeven GEREED in de gemeten gebiedsrun. De
+   netcongestieanalyse            AAN | AAN sinds 30 november 2026, en de grond daarvoor is een onderscheid dat hier eerder niet werd g
+   bedrijventerreinrapportage     UIT | G2_CONTRACT en G3_REIS falen: de datavereisten noemen `terreinnaam` en de classificatie zet daa
+   portefeuillescan               UIT | G3_REIS faalt. De twee datavereisten `portefeuille_naam` en `portefeuille_csv` staan wel in AAN
+   appartementenrapportage        UIT | G7_BEREIK faalt: geen enkele van de 448 pagina's vraagt dit rapportagetype, dus er is geen conv
+
+GEMETEN LEVERINGEN: {"_toelichting":"De runs waarop G6 rust. Draaien kost netwerk; de uitkomst hieronder is wat er op 2026-11-30 uit kwam. De JSON en HTML staan NIET in de repository — dit is de uitslagregel van de CLI.","gebied":{"opdracht":"node scripts/rapport/cli.mjs --type gebied --gemeente Arnhem --geen-pdf","status":"GEREED","dataversie":"dv1-76e9db6f1cd08936","gereed":["samenvatting","locatieprofiel","kansen"
+
+OPENSTAAND: {"landingspagina_degradeert_de_belofte":"Een knop met een actieve vlag belooft bij naam, bijvoorbeeld \"Vraag de batterijverkenning aan\". Hij landt op /energieadvies#aanvraag, en die pagina zet zijn kop en belofte op de propositie uit de parameter `p`. Voor een rapportagetype bestaat die propositie niet, dus staat er na de klik \"Vraag een energieadvies voor uw pand aan\". Dat belooft MINDER dan 
+
+WAAR LANDEN DE KNOPPEN WERKELIJK — gemeten over alle openbare HTML
+    448 (geen knop)
+
+   knoppen MET een rapportagetype in de url: 0
+   paginas in de classificatie: 448
+
+WAAR LANDEN DE KNOPPEN WERKELIJK — gemeten uit data/seo/paginaclassificatie.json
+  BESTEMMING
+    382 [object Object],[object Object],[object Object],[object Object]
+     35 [object Object],[object Object]
+     16 [object Object]
+      5 [object Object],[object Object],[object Object]
+      4 
+      3 [object Object],[object Object],[object Object],[object Object],[object Object]
+      2 [object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]
+      1 [object Object],[object Object],[object Object],[object Object],[object Object],[object Object]
+
+  CONVERSIESTATUS (actueel)
+    395 MET_RAPPORTAGETYPE
+     29 EXTERN
+     19 GEEN_WEG
+      3 GENERIEK
+      2 EIGEN_FORMULIER
+
+   met rapportagetype in de url: 0
+   met herkomst (van= of p=)  : 0
+   paginas totaal             : 448
+
+DE KNOPPEN PER BESTEMMING, uit cta_actueel (een lijst links per pagina)
+  BESTEMMINGEN (alle links die als CTA gelden)
+    395 /aanvraag
+    366 /projecten
+    353 /energieadvies
+    331 #profiel
+     31 /contact
+     29 https://calendly.com/vibeenergy-sales/30min
+     28 projecten
+     19 #bewijs
+     13 /kennis
+      8 vibe-control
+
+  knoppen naar /aanvraag        : 395
+  daarvan met rapportagetype    : 395
+  daarvan met herkomst van=/p=  : 395
+
+  PER RAPPORTAGETYPE
+    351 gebiedsrapportage
+     16 netcongestieanalyse
+      6 batterijverkenning
+      6 laadpleinanalyse
+      4 vastgoedenergieanalyse
+      3 ems-verkenning
+      3 zonpotentieel
+      2 subsidieverkenning
+      2 elektrificatieanalyse
+      1 bedrijventerreinrapportage
+      1 portefeuillescan
+
+BELOOFT EEN KNOP EEN TYPE WAARVAN DE VLAG UIT STAAT?
+  BEVINDING /sectoren/bedrijventerreinen
+     type    bedrijventerreinrapportage (vlag UIT)
+     knop    "Vraag een energieadvies voor dit gebied aan"
+     reden   G2_CONTRACT en G3_REIS falen: de datavereisten noemen `terreinnaam` en de classificatie zet daar zelf "(niet in AANVRAAGVELDEN)" achter. Er 
+  BEVINDING /toepassingen/meerdere-locaties
+     type    portefeuillescan (vlag UIT)
+     knop    "Vraag een energieadvies voor uw pand aan"
+     reden   G3_REIS faalt. De twee datavereisten `portefeuille_naam` en `portefeuille_csv` staan wel in AANVRAAGVELDEN, maar de aanvraagreis verzamelt z
+
+  aantal bevindingen: 2

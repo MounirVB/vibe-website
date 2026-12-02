@@ -1,0 +1,6 @@
+MIGRATIE  259 bestand(en) in data/gebiedsprofielen/gemeente
+          naar profielversie 2 — DROOGLOOP, niets wordt geschreven
+
+BIJGEWERKT 0
+AL GOED    259
+GEWEIGERD  0

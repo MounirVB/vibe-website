@@ -1,0 +1,170 @@
+· 01-gebiedsrapportage-arnhem … GEREED · PASS (93 tekstdelen) · PDF 132 kB, 10 pagina's
+· 02-bedrijventerrein-arnhem … GEREED · PASS (109 tekstdelen) · PDF 134 kB, 10 pagina's
+· 03-corporatiebezit-nijmegen-WEIGERT-zonder-objectlijst … ONVOLDOENDE_DATA · PASS (2 tekstdelen) · PDF 18 kB, 1 pagina's
+· 04-portefeuille-rotterdam-MET-objectlijst … GEREED · PASS (145 tekstdelen) · PDF 179 kB, 11 pagina's
+· 05-kantoorpand-utrechtseweg-310-arnhem … GEREED · PASS (157 tekstdelen) · PDF 150 kB, 11 pagina's
+· 06-kantoorpand-westblaak-180-rotterdam-beheerder … GEREED · PASS (153 tekstdelen) · PDF 157 kB, 11 pagina's
+· 07-kantoorpand-vijzelstraat-68-amsterdam … GEREED · PASS (159 tekstdelen) · PDF 158 kB, 11 pagina's
+· 08-individueel-appartement-nijmegen-WEIGERT-dak … GEREED · PASS (136 tekstdelen) · PDF 130 kB, 9 pagina's
+· 09-appartementencomplex-nijmegen … GEREED · PASS (154 tekstdelen) · PDF 158 kB, 11 pagina's
+· 10-appartement-havenstraat-1-hilversum-WEIGERT-dak … GEREED · PASS (143 tekstdelen) · PDF 149 kB, 10 pagina's
+· 11-vve-van-beethovenstraat-nijmegen … GEREED · PASS (153 tekstdelen) · PDF 154 kB, 11 pagina's
+· 12-winkelcentrum-nieuwe-binnenweg-100-rotterdam … GEREED · PASS (150 tekstdelen) · PDF 147 kB, 10 pagina's
+· 13-bedrijfspand-kerkstraat-1-cuijk … GEREED · PASS (157 tekstdelen) · PDF 167 kB, 12 pagina's
+· 14-WEIGERING-onbekende-gemeente … ONVOLDOENDE_DATA · PASS (2 tekstdelen) · PDF 18 kB, 1 pagina's
+
+RAPPORT-ENGINE — UITSLAG
+
+### 01-gebiedsrapportage-arnhem
+  status      GEREED
+  dataversie  dv1-30a17fc4ae39b3ef
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebied=GEREED  kansen=GEREED  subsidies=LEEG  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=LEEG  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (93 tekstdelen)
+  licenties   PASS (8 bronnen)
+  lekpoort    PASS (648 zones)
+  pdf         10 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     17 pagina's · 322 kB
+  pdfkeuring  PASS
+
+### 02-bedrijventerrein-arnhem
+  status      GEREED
+  dataversie  dv1-2f80152450e292d6
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebied=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=LEEG  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (109 tekstdelen)
+  licenties   PASS (9 bronnen)
+  lekpoort    PASS (654 zones)
+  pdf         10 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     19 pagina's · 324 kB
+  pdfkeuring  PASS
+
+### 03-corporatiebezit-nijmegen-WEIGERT-zonder-objectlijst
+  status      ONVOLDOENDE_DATA
+  dataversie  dv1-a75c72134bef4cb7
+  modules     
+  taalpoorten PASS (2 tekstdelen)
+  licenties   PASS (0 bronnen)
+  lekpoort    PASS (20 zones)
+  pdf         1 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  pdfkeuring  PASS
+
+### 04-portefeuille-rotterdam-MET-objectlijst
+  status      GEREED
+  dataversie  dv1-18c7608f48ce7ccf
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  portefeuille=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=GEREED  netbeheerder=GEREED  praktijkcases=LEEG  vervolgstappen=GEREED
+  taalpoorten PASS (145 tekstdelen)
+  licenties   PASS (7 bronnen)
+  lekpoort    PASS (528 zones)
+  pdf         11 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     18 pagina's · 295 kB
+  pdfkeuring  PASS
+
+### 05-kantoorpand-utrechtseweg-310-arnhem
+  status      GEREED
+  dataversie  dv1-40c15fd2e9d42ec6
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=LEEG  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (157 tekstdelen)
+  licenties   PASS (10 bronnen)
+  lekpoort    PASS (593 zones)
+  pdf         11 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     25 pagina's · 383 kB
+  pdfkeuring  PASS
+
+### 06-kantoorpand-westblaak-180-rotterdam-beheerder
+  status      GEREED
+  dataversie  dv1-52d259431800c656
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=GEREED  netbeheerder=GEREED  praktijkcases=LEEG  vervolgstappen=GEREED
+  taalpoorten PASS (153 tekstdelen)
+  licenties   PASS (10 bronnen)
+  lekpoort    PASS (584 zones)
+  pdf         11 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     25 pagina's · 385 kB
+  pdfkeuring  PASS
+
+### 07-kantoorpand-vijzelstraat-68-amsterdam
+  status      GEREED
+  dataversie  dv1-13d9849521835455
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=GEREED  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (159 tekstdelen)
+  licenties   PASS (11 bronnen)
+  lekpoort    PASS (591 zones)
+  pdf         11 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     26 pagina's · 399 kB
+  pdfkeuring  PASS
+
+### 08-individueel-appartement-nijmegen-WEIGERT-dak
+  status      GEREED
+  dataversie  dv1-77b6134b158ef2b3
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEWEIGERD  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=LEEG  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (136 tekstdelen)
+  licenties   PASS (9 bronnen)
+  lekpoort    PASS (214 zones)
+  pdf         9 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     22 pagina's · 359 kB
+  pdfkeuring  PASS
+
+### 09-appartementencomplex-nijmegen
+  status      GEREED
+  dataversie  dv1-0cdd07468ecaddc2
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=LEEG  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (154 tekstdelen)
+  licenties   PASS (10 bronnen)
+  lekpoort    PASS (598 zones)
+  pdf         11 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     22 pagina's · 359 kB
+  pdfkeuring  PASS
+
+### 10-appartement-havenstraat-1-hilversum-WEIGERT-dak
+  status      GEREED
+  dataversie  dv1-b15f80177b3c22f4
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEWEIGERD  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=GEREED  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (143 tekstdelen)
+  licenties   PASS (10 bronnen)
+  lekpoort    PASS (224 zones)
+  pdf         10 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     23 pagina's · 371 kB
+  pdfkeuring  PASS
+
+### 11-vve-van-beethovenstraat-nijmegen
+  status      GEREED
+  dataversie  dv1-6d430002e572660f
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=LEEG  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (153 tekstdelen)
+  licenties   PASS (10 bronnen)
+  lekpoort    PASS (592 zones)
+  pdf         11 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     22 pagina's · 360 kB
+  pdfkeuring  PASS
+
+### 12-winkelcentrum-nieuwe-binnenweg-100-rotterdam
+  status      GEREED
+  dataversie  dv1-c6172ef8e89a78a0
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=GEREED  netbeheerder=GEREED  praktijkcases=LEEG  vervolgstappen=GEREED
+  taalpoorten PASS (150 tekstdelen)
+  licenties   PASS (10 bronnen)
+  lekpoort    PASS (432 zones)
+  pdf         10 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     23 pagina's · 364 kB
+  pdfkeuring  PASS
+
+### 13-bedrijfspand-kerkstraat-1-cuijk
+  status      GEREED
+  dataversie  dv1-b514ba3331c0568d
+  modules     samenvatting=GEREED  locatieprofiel=GEREED  gebouwkenmerken=GEREED  dak=GEREED  kansen=GEREED  subsidies=GEREED  infrastructuur=GEREED  wetgeving=GEREED  initiatieven=GEREED  netbeheerder=GEREED  praktijkcases=GEREED  vervolgstappen=GEREED
+  taalpoorten PASS (157 tekstdelen)
+  licenties   PASS (11 bronnen)
+  lekpoort    PASS (609 zones)
+  pdf         12 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  bijlage     25 pagina's · 383 kB
+  pdfkeuring  PASS
+
+### 14-WEIGERING-onbekende-gemeente
+  status      ONVOLDOENDE_DATA
+  dataversie  dv1-286ee956b751da10
+  modules     
+  taalpoorten PASS (2 tekstdelen)
+  licenties   PASS (0 bronnen)
+  lekpoort    PASS (20 zones)
+  pdf         1 pagina's · 595.0×841.9 pt · fonts CIDFontType2, Type0
+  pdfkeuring  PASS
+
+EINDOORDEEL = PASS

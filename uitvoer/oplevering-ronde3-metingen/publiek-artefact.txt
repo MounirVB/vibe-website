@@ -1,0 +1,22 @@
+
+PUBLIEK ARTEFACT
+============================================================================================
+
+  getrackte bestanden   1995
+  publiek               865
+  intern                1130
+
+  PASS  geen verboden bestandssoort in de publieke set
+  PASS  elk intern wortelpad valt buiten de publieke set
+  PASS  de excludelijst dekt elk intern bestand
+  PASS  railpack.json exclude klopt met de allowlist
+  PASS  geen symlinks in de publieke set
+  PASS  geen padtraversal of stuurtekens in de publieke set
+  PASS  elk publiek pad is een bestaand gewoon bestand
+  PASS  de onmisbare bestanden zitten erin (6 gecontroleerd)
+
+  opmerking  publiek 135.91 MB, intern 28.59 MB blijft achter
+
+============================================================================================
+EINDOORDEEL PUBLIEK ARTEFACT = PASS
+865 bestanden publiek, 1130 intern en niet opvraagbaar.

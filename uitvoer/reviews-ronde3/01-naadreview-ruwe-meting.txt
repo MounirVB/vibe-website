@@ -1,0 +1,36 @@
+MODULES ZONDER ENKELE IMPORTEUR BUITEN DE TOETSEN
+(een CLI met een eigen ingang is uitgesloten)
+
+   api/rapport/beheer.js
+   api/rapport/index.js
+   api/server.js
+   scripts/maak-projecten.mjs
+   scripts/qa/privacy/synthetische-bronnen.mjs
+   scripts/rapport/adapters/ahn.mjs
+   scripts/rapport/financieel/index.mjs
+   scripts/rapport/gebieden/index.mjs
+   scripts/rapport/gebiedsprofielen/index.mjs
+   scripts/seo/audit.mjs
+   scripts/seo/bouw-routes.mjs
+   scripts/seo/bouw.mjs
+   scripts/seo/genereer-nieuws.mjs
+   scripts/seo/genereer.mjs
+   scripts/seo/haal-bedrijfstakken.mjs
+   scripts/seo/haal-bewijs.mjs
+   scripts/seo/haal-geo.mjs
+   scripts/seo/haal-netbeheerder.mjs
+   scripts/seo/herstel-bestaand.mjs
+   scripts/seo/lib/hostregels.mjs
+   scripts/seo/pseo/kalibratie.mjs
+   scripts/seo/qa-bronnen.mjs
+   scripts/seo/qa-browser.mjs
+   scripts/seo/qa-host.mjs
+   scripts/seo/qa-http.mjs
+   scripts/seo/qa-lastmod.mjs
+   scripts/seo/qa-live.mjs
+   scripts/seo/qa-nieuws.mjs
+   scripts/seo/qa-vijandig.mjs
+   scripts/seo/sitemap.mjs
+   scripts/seo/vrijgeven-r31.mjs
+
+31 van de 173 modules

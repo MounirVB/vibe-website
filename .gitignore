@@ -15,3 +15,26 @@ new-pages/
 # De opslag gaat sindsdien naar een wegwerpmap buiten de werkboom; deze regel
 # is het tweede vangnet voor wie hem met --opslag toch hierheen wijst.
 uitvoer/browserreizen/opslag/
+
+# ---------------------------------------------------------------------------
+# GEGENEREERD OPLEVERMATERIAAL — regenereerbaar, en samen 53 MB
+# ---------------------------------------------------------------------------
+# De voorbeeldrapportages (11 MB PDF+HTML), de samengestelde opleverboom
+# (27 MB, een KOPIE van materiaal dat er al staat) en de schermafdrukken van
+# de browserreizen (15 MB PNG). Alle drie zijn met één commando opnieuw te
+# maken:
+#
+#   node scripts/rapport/cli.mjs --voorbeelden --map uitvoer/voorbeelden-ronde3
+#   node scripts/browsertest-twaalf.mjs
+#   node scripts/oplevering-ronde3.mjs
+#
+# De ZIP is de oplevering en staat buiten de repository; het MANIFEST daarin
+# draagt per bestand de SHA-256, dus de inhoud is narekenbaar zonder dat de
+# bytes in de geschiedenis hoeven te staan.
+#
+# WAT WEL MEEGAAT: de reviews en de ruwe meetuitslagen (samen 392 kB tekst).
+# Dat is het materiaal waar een lezer later op terug moet kunnen komen; een
+# PDF kan hij opnieuw laten maken, een meting van 2 december niet.
+uitvoer/voorbeelden-ronde3/
+uitvoer/oplevering-ronde3/
+uitvoer/browserreizen/afdrukken/

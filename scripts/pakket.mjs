@@ -146,7 +146,25 @@ const ADRESGRONDEN = [
 const PERSOONSGEGEVENS = [
   {
     naam: 'e-mailadres',
-    patroon: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+    /* HET DOMEIN MOET EEN LETTER DRAGEN, en dat is geen verfijning maar een
+       correctie op een gemeten valse meldingenstroom.
+                                                                     ·
+       GEMETEN: dit patroon gaf 287 bevindingen op één bestand,
+       `07-gebiedsprofielen/index.json`. Alle 287 waren profielnamen:
+       `GM1659@2026.json`. De gebiedsprofielen heten `<identificatie>@<jaargang>.json`
+       — de jaargang staat met opzet in de bestandsnaam, zodat een profiel van
+       een herindeling niet stil over dat van vorig jaar heen schrijft.
+                                                                     ·
+       Voor dit patroon was dat een adres: lokaal deel `GM1659`, domein
+       `2026.json`, en `json` is een geldige reeks letters. 287 meldingen die
+       alle 287 onjuist zijn, maken de scan onbruikbaar — de lezer leert ze
+       wegklikken, en dan glipt de 288e erdoor die wél een adres is.
+                                                                     ·
+       DE DISCRIMINATOR: het eerste domeinlabel van een echt e-mailadres
+       draagt minstens één letter. `2026` niet. `vibeenergy` wel. Dit is
+       nauwkeuriger dan het bestand uitzonderen, want in dát geval zou een
+       werkelijk adres in de profielindex onzichtbaar worden. */
+    patroon: /\b[A-Za-z0-9._%+-]+@(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
     grondVoor: (adres) => ADRESGRONDEN.find((g) => g.patroon.test(adres))?.grond || null,
   },
 ];

@@ -1,0 +1,9 @@
+
+GEHEIMENSCAN
+
+  gescand        1550 gevolgde tekstbestanden
+  overgeslagen   391 (binair, te groot of uitgezonderd)
+  patronen       9
+
+  UITSLAG        PASS — geen credentialvormen in de gevolgde bestanden
+

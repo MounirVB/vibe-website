@@ -1,0 +1,8 @@
+CONTROLE tegen data/seo/paginaclassificatie.json
+  pagina's nu        448
+  pagina's in bestand 448
+  BIJGEKOMEN 0
+  VERDWENEN 0
+  VERANDERD 0
+  HERGECLASSIFICEERD 0
+CONTROLE = GELIJK

@@ -1,0 +1,1109 @@
+[
+  {
+    "id": "ACQ-01",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Publieke API: adres zoeken en bevestigen",
+    "req": [
+      "REP-02",
+      "DATA-06"
+    ],
+    "afh": [],
+    "bestanden": [
+      "api/rapport/adres.js"
+    ],
+    "acceptatie": "POST /api/public/site/adres geeft EXACT / AMBIGU / GEEN / ONVOLDOENDE_ZEKER; bij AMBIGU de kandidaten, nooit een stille keuze",
+    "test": "contracttests op alle vier de uitkomsten + de weigering",
+    "status": "KLAAR",
+    "notitie": "POST /adres met vier uitkomsten, kandidaten, 5 tests"
+  },
+  {
+    "id": "ACQ-02",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Publieke API: rapportage aanvragen",
+    "req": [
+      "REP-02",
+      "REP-03"
+    ],
+    "afh": [
+      "ACQ-01"
+    ],
+    "bestanden": [
+      "api/rapport/aanvraag.js",
+      "api/rapport/wachtrij.js"
+    ],
+    "acceptatie": "POST /api/public/site/rapport levert rapport_id + status; ONVOLDOENDE_DATA is een geldige uitkomst",
+    "test": "idempotency, rate limiting, validatie, misbruikpreventie",
+    "status": "KLAAR",
+    "notitie": "POST /rapport met idempotentie, rate limiting, honeypot, A1.1-poort"
+  },
+  {
+    "id": "ACQ-03",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Publieke API: rapportage veilig ophalen",
+    "req": [
+      "SEC-09"
+    ],
+    "afh": [
+      "ACQ-02"
+    ],
+    "bestanden": [
+      "api/rapport/uitgifte.js"
+    ],
+    "acceptatie": "GET /r/:id met ondertekende, verlopende link; geen voorspelbaar pad; 404 verraadt geen bestaan",
+    "test": "IDOR, geknoeide handtekening, opgerekte vervaltijd, verlopen link",
+    "status": "KLAAR",
+    "notitie": "GET /r/:id ondertekend; IDOR-, handtekening- en vervaltijdtests"
+  },
+  {
+    "id": "ACQ-04",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Publieke frontend: de volledige aanvraagreis",
+    "req": [
+      "CONV-01"
+    ],
+    "afh": [
+      "ACQ-01",
+      "ACQ-02"
+    ],
+    "bestanden": [
+      "aanvraag/index.html",
+      "aanvraag/aanvraag.js",
+      "aanvraag/aanvraag.css"
+    ],
+    "acceptatie": "gebied- of adresselectie, bevestiging, vastgoedtype, rol, contactgegevens, status, ontvangst — desktop en mobiel",
+    "test": "browsertest op de volledige reis, beide viewports",
+    "status": "KLAAR",
+    "notitie": "reis in de browser 17/17 op desktop, mobiel 390px en appartement; eigen donkere modus verwijderd"
+  },
+  {
+    "id": "ACQ-05",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Matchkwaliteit B: kandidatenkeuze in de frontend",
+    "req": [
+      "DATA-06"
+    ],
+    "afh": [
+      "ACQ-01",
+      "ACQ-04"
+    ],
+    "bestanden": [
+      "aanvraag/aanvraag.js",
+      "api/rapport/adres.js"
+    ],
+    "acceptatie": "bij AMBIGU toont de voorkant de kandidaten; na keuze valideert de server opnieuw op entiteitsidentificatie",
+    "test": "een bevestigde keuze met inconsistente id wordt geweigerd",
+    "status": "KLAAR",
+    "notitie": "bevestiging met server-side hercontrole op plaats en straat"
+  },
+  {
+    "id": "ACQ-06",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "B",
+    "titel": "E-mailverstrekking met testadapter",
+    "req": [
+      "CRM-05"
+    ],
+    "afh": [
+      "ACQ-03"
+    ],
+    "bestanden": [
+      "api/adapters/mail.js"
+    ],
+    "acceptatie": "echte verzendlogica; de externe dienst is vervangbaar door een testadapter die de berichten vastlegt",
+    "test": "verzending, mislukking, idempotency, geen echte ontvanger",
+    "status": "KLAAR",
+    "notitie": "mailadapter: echte logica, testmodus, geen bijlage"
+  },
+  {
+    "id": "ACQ-07",
+    "ws": "C · acquisitieketen",
+    "prio": 1,
+    "klasse": "B",
+    "titel": "CRM-integratie met testadapter en volledige leadmapping",
+    "req": [
+      "CRM-01",
+      "CRM-02",
+      "CRM-03"
+    ],
+    "afh": [
+      "ACQ-02"
+    ],
+    "bestanden": [
+      "api/adapters/crm.js",
+      "api/rapport/leadmapping.js"
+    ],
+    "acceptatie": "acht leadstatussen; elk leadveld draagt zijn herkomstklasse; geen live record",
+    "test": "contracttest tegen de gedocumenteerde routevolgorde; de bestaande leadketentest hergebruiken",
+    "status": "KLAAR",
+    "notitie": "CRM-adapter met succesbepaling ok+leadId, leadmapping, 8 statussen"
+  },
+  {
+    "id": "RPT-01",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Rapportagedesignsysteem: consultancy-uitstraling",
+    "req": [
+      "REP-07"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/design/"
+    ],
+    "acceptatie": "managementsamenvatting, KPI-blokken, grafieken, kansenmatrix, roadmap; geen lege pagina, geen herhaalde disclaimers",
+    "test": "visuele review + de bestaande PDF-poort",
+    "status": "KLAAR",
+    "notitie": "managementsamenvatting met kerncijfers en grafiek; geen lege pagina groter dan 35% meer; bladvuller breekt op een gat van 70mm"
+  },
+  {
+    "id": "RPT-02",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Datavisualisatie zonder externe bibliotheek",
+    "req": [
+      "REP-07"
+    ],
+    "afh": [
+      "RPT-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/design/grafiek.mjs"
+    ],
+    "acceptatie": "staaf, donut, gestapeld, tijdlijn en matrix als inline SVG; schaalt mee in print",
+    "test": "eenheidstests op de schaalberekening + visuele controle",
+    "status": "KLAAR",
+    "notitie": "design/grafiek.mjs aangesloten: bloksoorten grafiek en kpi in de renderer, gestapelde staaf op de samenvatting"
+  },
+  {
+    "id": "RPT-03",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Zestien modules met relevantiebepaling",
+    "req": [
+      "REP-01",
+      "REP-03"
+    ],
+    "afh": [
+      "RPT-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/modules.mjs"
+    ],
+    "acceptatie": "alleen relevante modules; bij ontbrekende informatie beperken of weglaten, nooit een lege pagina vullen",
+    "test": "per module een lege-staattest en een relevantietest",
+    "status": "BEZIG",
+    "notitie": "GEMETEN: 14 modules, niet zestien. De veertien dragen alle een relevantiebepaling; twee van de geplande zestien bestaan niet als eigen module."
+  },
+  {
+    "id": "RPT-04",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Twaalf Vibe-oplossingen met vijf relevantieklassen",
+    "req": [
+      "REP-04"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/oplossingen.mjs"
+    ],
+    "acceptatie": "aantoonbaar relevant / potentieel / nader onderzoeken / niet relevant / onvoldoende informatie — en nooit dimensioneren zonder gegevens",
+    "test": "per oplossing een test op elke klasse",
+    "status": "KLAAR",
+    "notitie": "oplossingenModule in MODULES; alle vijf relevantieklassen bereikbaar over 14 voorbeelden"
+  },
+  {
+    "id": "RPT-05",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Aanvragersrollen sturen de inhoud",
+    "req": [
+      "PROP-03"
+    ],
+    "afh": [
+      "RPT-03"
+    ],
+    "bestanden": [
+      "scripts/rapport/contracten.mjs"
+    ],
+    "acceptatie": "acht rollen; dezelfde data levert per rol andere relevante inzichten en een andere vervolgstap",
+    "test": "dezelfde feiten door alle rollen, uitkomsten verschillen aantoonbaar",
+    "status": "KLAAR",
+    "notitie": "ROLLEN in contracten.mjs stuurt toerekening en vervolgstappen; de kernzin verschilt per rol (beheerder/parkmanager vs eigenaar)"
+  },
+  {
+    "id": "RPT-06",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Vastgoedtypen uitbreiden naar twaalf",
+    "req": [
+      "PROP-01",
+      "PROP-02"
+    ],
+    "afh": [
+      "RPT-03",
+      "RPT-05"
+    ],
+    "bestanden": [
+      "scripts/rapport/engine.mjs",
+      "scripts/rapport/vastgoed.mjs"
+    ],
+    "acceptatie": "kantoor, industrie, logistiek, supermarkt, winkelcentrum, VvE, corporatie, portefeuille, bedrijventerrein erbij",
+    "test": "per type een rapportage die draait",
+    "status": "KLAAR",
+    "notitie": "dertien typen uit contracten.mjs, niet vijf; filter op entiteit in plaats van typenaam"
+  },
+  {
+    "id": "RPT-07",
+    "ws": "A · Report Engine",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Kansenmatrix en persoonlijke roadmap",
+    "req": [
+      "REP-05"
+    ],
+    "afh": [
+      "RPT-04",
+      "RPT-02"
+    ],
+    "bestanden": [
+      "scripts/rapport/kansen/",
+      "scripts/rapport/module-kansen.mjs"
+    ],
+    "acceptatie": "elke classificatie onderbouwd; geen uitspraak van de vorm \"uw aansluiting is voldoende\"",
+    "test": "taalpoort op de matrixtekst + onderbouwingstest per cel",
+    "status": "KLAAR",
+    "notitie": "kansen/matrix.mjs + module-kansen.mjs; de roadmap zit in de vervolgstappenmodule"
+  },
+  {
+    "id": "AREA-01",
+    "ws": "B · Area Intelligence",
+    "prio": 3,
+    "klasse": "A",
+    "titel": "Gebiedsrapportage met werkelijke energie-inhoud",
+    "req": [
+      "AREA-01",
+      "AREA-02"
+    ],
+    "afh": [
+      "RPT-03"
+    ],
+    "bestanden": [
+      "scripts/rapport/module-gebied.mjs",
+      "scripts/rapport/gebiedsprofielen/"
+    ],
+    "acceptatie": "vastgoedvoorraad, bouwjaren, dakoppervlak, zonnepotentieel, sectoren — uit rechtmatige bronnen; geen fictieve congestiedata",
+    "test": "per gebiedsmodule een bron- en lege-staattest",
+    "status": "KLAAR",
+    "notitie": "module-gebied.mjs met gebiedsaggregatie uit de BAG en de zonladder; 199 vooraf berekende gemeenteprofielen"
+  },
+  {
+    "id": "AREA-02",
+    "ws": "B · Area Intelligence",
+    "prio": 3,
+    "klasse": "A",
+    "titel": "Gebiedsaggregatie uit BAG: panden, bouwjaren, dakoppervlak",
+    "req": [
+      "AREA-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/adapters/bag-aggregatie.mjs"
+    ],
+    "acceptatie": "per gemeente of gebied een telling met bron, peildatum en methode",
+    "test": "contracttest met nagebootste WFS-respons",
+    "status": "KLAAR",
+    "notitie": "adapters/bag-aggregatie.mjs, telroute met resultType=hits; gemeten Groningen 119.223 panden"
+  },
+  {
+    "id": "PROP-01",
+    "ws": "B · Property Intelligence",
+    "prio": 3,
+    "klasse": "A",
+    "titel": "Dubbele toerekening van dak en oppervlak uitsluiten",
+    "req": [
+      "PROP-02",
+      "DATA-06"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/toerekening.mjs"
+    ],
+    "acceptatie": "individueel versus collectief expliciet; geen dakoppervlak twee keer toegerekend",
+    "test": "complexgevallen met meerdere panden en meerdere verblijfsobjecten",
+    "status": "KLAAR",
+    "notitie": "bepaalToerekening() stuurt de dakweigering in de engine; appartement in pand met 69 woningen = magToerekenen false"
+  },
+  {
+    "id": "PROP-02",
+    "ws": "B · Property Intelligence",
+    "prio": 3,
+    "klasse": "B",
+    "titel": "Portefeuille: CSV, validatie, dedupe, aggregatie, prioritering",
+    "req": [
+      "PROP-08",
+      "PROP-09"
+    ],
+    "afh": [
+      "PROP-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/portefeuille.mjs"
+    ],
+    "acceptatie": "meerdere adressen, dubbeldetectie, objectrapportages, portefeuilleoverzicht, prioritering",
+    "test": "synthetische portefeuilles; CSV-injectie geweigerd",
+    "status": "KLAAR",
+    "notitie": "portefeuilleModule aangesloten; weigert zonder objectlijst; padlezing uit de engine verwijderd"
+  },
+  {
+    "id": "FIN-01",
+    "ws": "D · Financial Intelligence",
+    "prio": 5,
+    "klasse": "A",
+    "titel": "Centrale calculatiemodule met prijsversies en goedkeuringsstatus",
+    "req": [
+      "FIN-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/financieel.mjs",
+      "data/prijzen/"
+    ],
+    "acceptatie": "prijsstructuren, versies, geldigheidsdatums, goedkeuringsstatus, publieke versus interne rechten",
+    "test": "zonder goedgekeurde prijs blijft de uitkomst verborgen; nooit een verzonnen bedrag in een klantrapport",
+    "status": "KLAAR",
+    "notitie": "prijsregister met 32 posten; module bevat geen bedrag; subsidieblad toont de goedgekeurde SPRILA-bedragen"
+  },
+  {
+    "id": "FIN-02",
+    "ws": "D · Financial Intelligence",
+    "prio": 5,
+    "klasse": "A",
+    "titel": "Interne prijzen kunnen niet lekken",
+    "req": [
+      "SEC-07"
+    ],
+    "afh": [
+      "FIN-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/financieel.mjs",
+      "scripts/rapport/licentiepoort.mjs"
+    ],
+    "acceptatie": "een poort faalt wanneer een interne prijs of marge een publiek artefact haalt",
+    "test": "negatieve tests op rapport, API-respons en frontendbundel",
+    "status": "KLAAR",
+    "notitie": "controleerLek + bewaakPubliekeUitkomst; zonder goedgekeurde prijs bestaan de sleutels bedrag/onder/boven niet"
+  },
+  {
+    "id": "DATA-01",
+    "ws": "E · Data Acquisition",
+    "prio": 4,
+    "klasse": "A",
+    "titel": "Adapters voor de rechtmatig beschikbare bronnen aansluiten",
+    "req": [
+      "DATA-01",
+      "DATA-03"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/adapters/"
+    ],
+    "acceptatie": "AHN, CBS Gebiedsindelingen, KOOP SRU, IBIS, Enexis WFS aangesloten met datacontract",
+    "test": "contracttest per adapter met nagebootste respons",
+    "status": "KLAAR",
+    "notitie": "rapport/adapters/ met de rechtmatig beschikbare bronnen; licentiepoort L1-L3 dwingt per bron het recht af"
+  },
+  {
+    "id": "DATA-02",
+    "ws": "E · Data Acquisition",
+    "prio": 4,
+    "klasse": "C",
+    "titel": "Adapters voorbereiden voor bronnen die op toegang wachten",
+    "req": [
+      "DATA-04"
+    ],
+    "afh": [
+      "DATA-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/adapters/"
+    ],
+    "acceptatie": "EP-Online en capaciteitskaart: adapter, datacontract, authenticatielaag, contracttest, activeringsinstructie — uit gedocumenteerde specificatie, niets verzonnen",
+    "test": "contracttest tegen een nagebootste respons volgens de gepubliceerde swagger",
+    "status": "TODO",
+    "notitie": "KLASSE C: architectonisch voorbereid. RECHTEN draagt per bron het recht; een bron op publiek:false of klantrapport:false wordt geweigerd met de reden. Externe activering is directieactie."
+  },
+  {
+    "id": "DATA-03",
+    "ws": "E · Data Acquisition",
+    "prio": 7,
+    "klasse": "A",
+    "titel": "Integratiebeheer: status, actualiteit, afhankelijke modules",
+    "req": [
+      "DATA-08"
+    ],
+    "afh": [
+      "DATA-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/integratiebeheer.mjs"
+    ],
+    "acceptatie": "negen statussen, laatste synchronisatie, laatste fout, dataversie, gebruiksrechten, fallback",
+    "test": "statusovergangen en de afhankelijkheidsgraaf",
+    "status": "KLAAR",
+    "notitie": "integratiestaat bijgehouden uit echte rapportages; beheerscherm toont 9 actief / 16 met aandacht per reden"
+  },
+  {
+    "id": "DATA-04",
+    "ws": "E · Data Acquisition",
+    "prio": 7,
+    "klasse": "A",
+    "titel": "Automatische actualisatie met cache-invalidatie per bron",
+    "req": [
+      "DATA-08"
+    ],
+    "afh": [
+      "DATA-03"
+    ],
+    "bestanden": [
+      "scripts/rapport/actualisatie.mjs"
+    ],
+    "acceptatie": "een gewijzigde bron invalideert alleen de rapportages die hem gebruiken",
+    "test": "invalidatiegraaf; de onderhoudslast groeit niet lineair",
+    "status": "KLAAR",
+    "notitie": "sync/scheduler/ met taakregister, tempogrens, wijzigingsdetectie en invalidatie; vijf toetsbestanden"
+  },
+  {
+    "id": "SEO-01",
+    "ws": "F · SEO & Conversie",
+    "prio": 6,
+    "klasse": "A",
+    "titel": "Centrale conversiecomponent met contextoverdracht",
+    "req": [
+      "CONV-01",
+      "CONV-03"
+    ],
+    "afh": [
+      "ACQ-04"
+    ],
+    "bestanden": [
+      "scripts/seo/conversie.mjs",
+      "scripts/seo/lib/conversiepropositie.mjs"
+    ],
+    "acceptatie": "één component op alle paginatypen; draagt URL, paginatype, productcategorie, gebied, vastgoedtype, rapportagetype en rol mee",
+    "test": "poort die een pagina zonder contextoverdracht afkeurt",
+    "status": "KLAAR",
+    "notitie": "zelfde component als CONV-02; contextoverdracht via van= p= intentie= rapportagetype= in de ctaUrl, getoetst tegen de hostregels"
+  },
+  {
+    "id": "SEO-02",
+    "ws": "F · SEO & Conversie",
+    "prio": 6,
+    "klasse": "A",
+    "titel": "Programmatic SEO: publicatiecriteria en kwaliteitspoorten",
+    "req": [
+      "SEO-05"
+    ],
+    "afh": [
+      "DATA-03"
+    ],
+    "bestanden": [
+      "scripts/seo/pseo/besluit.mjs",
+      "scripts/seo/pseo/kandidaten.mjs"
+    ],
+    "acceptatie": "datakwaliteitspoort, licentiepoort, semantische uniciteit, indexeerbaarheidsbesluit — per pagina, vóór publicatie",
+    "test": "een pagina zonder voldoende eigen data wordt geweigerd",
+    "status": "KLAAR",
+    "notitie": "pseo/besluit.mjs + kandidaten.mjs met publicatiecriteria en kwaliteitspoorten; acht toetsbestanden in pseo/test/"
+  },
+  {
+    "id": "AUTH-01",
+    "ws": "F · Authority Engine",
+    "prio": 8,
+    "klasse": "A",
+    "titel": "ACM/KOOP-informatieproduct: ophalen, filteren, vertalen",
+    "req": [
+      "AUTH-01"
+    ],
+    "afh": [
+      "DATA-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/adapters/koop-sru.mjs",
+      "scripts/authority/"
+    ],
+    "acceptatie": "besluiten met kenmerk, datum en link; vier poorten op de vertaling; geen handelingsadvies dat niet uit het besluit volgt",
+    "test": "negatieve tests op de vier poorten",
+    "status": "KLAAR",
+    "notitie": "authority/ negen modules, keten oogst-filter-vertaal-toets-schrijf; poort A1-A4 W1-W6 B1-B5 P1-P4 GROEN; nu in CI"
+  },
+  {
+    "id": "QA-01",
+    "ws": "G · Kwaliteit",
+    "prio": 9,
+    "klasse": "A",
+    "titel": "De dertien overlevende mutaties dichten",
+    "req": [
+      "ARCH-03"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/test/"
+    ],
+    "acceptatie": "≥ 90 % mutatiedetectie; 100 % op de kritieke veiligheids-, privacy-, licentie- en datavalidatie-invarianten",
+    "test": "het mutatieharnas opnieuw, op dezelfde vastgelegde set",
+    "status": "KLAAR",
+    "notitie": "rapport/test/mutatiegaten-qa05.test.mjs plus de vijf gatdichtingen van deze ronde"
+  },
+  {
+    "id": "QA-02",
+    "ws": "G · Kwaliteit",
+    "prio": 9,
+    "klasse": "A",
+    "titel": "Privacyvoorzieningen: bewaartermijn, verwijdering, scheiding",
+    "req": [
+      "POL-01"
+    ],
+    "afh": [
+      "ACQ-03"
+    ],
+    "bestanden": [
+      "scripts/rapport/bewaarbeleid.mjs"
+    ],
+    "acceptatie": "configureerbare bewaartermijn, automatische verwijdering, verwijderingsverzoek, scheiding openbare vastgoeddata en persoonsgegevens",
+    "test": "een verlopen momentopname wordt werkelijk verwijderd",
+    "status": "KLAAR",
+    "notitie": "bewaartermijn 7 dagen; contactgegevens bij aanmaken verwijderd; beheerscherm kan ze niet tonen"
+  },
+  {
+    "id": "QA-03",
+    "ws": "G · Kwaliteit",
+    "prio": 9,
+    "klasse": "A",
+    "titel": "Adversarial testing op de publieke keten",
+    "req": [
+      "SEC-09"
+    ],
+    "afh": [
+      "ACQ-03",
+      "ACQ-04"
+    ],
+    "bestanden": [
+      "api/test/"
+    ],
+    "acceptatie": "IDOR, voorspelbare id's, manipulatie van vastgoed-id's, CSV-injectie, blootstelling van prijzen en sleutels",
+    "test": "negatieve tests per aanvalsvorm",
+    "status": "KLAAR",
+    "notitie": "aanvalsproef 62/62 over 11 groepen; een stacktracelek met absolute paden gevonden en gedicht"
+  },
+  {
+    "id": "QA-04",
+    "ws": "G · Kwaliteit",
+    "prio": 9,
+    "klasse": "A",
+    "titel": "Schaalbaarheid: gelijktijdige aanvragen, wachtrij, kosten per rapport",
+    "req": [
+      "ARCH-04"
+    ],
+    "afh": [
+      "ACQ-02"
+    ],
+    "bestanden": [
+      "scripts/rapport/test/belasting.test.mjs"
+    ],
+    "acceptatie": "gemeten doorlooptijd, geheugengebruik en kosten per rapportage; geen belastingtest op externe bronnen",
+    "test": "synthetische belasting in een geïsoleerde omgeving",
+    "status": "KLAAR",
+    "notitie": "belastingproef: 70 aangeboden, 52 aangenomen, 18 geweigerd bij volle rij; p90 39,0s; 74,4/min"
+  },
+  {
+    "id": "OPP-01",
+    "ws": "B · Opportunity Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Acht assen gescheiden: relevantie, haalbaarheid, bewijs, urgentie",
+    "req": [
+      "OPP-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/kansen/assen.mjs"
+    ],
+    "acceptatie": "commerciele relevantie, technische haalbaarheid, financiele haalbaarheid, bewijsbeschikbaarheid, datavolledigheid, vervolggegevens, urgentie en collectieve relevantie zijn afzonderlijk uitleesbaar; GEEN samengestelde score",
+    "test": "een oplossing kan commercieel relevant zijn met technische haalbaarheid ONBEKEND",
+    "status": "KLAAR",
+    "notitie": "kansen/assen.mjs: acht assen apart uitleesbaar, geen samengestelde score; kansen.test.mjs"
+  },
+  {
+    "id": "OPP-02",
+    "ws": "B · Opportunity Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Signaalbibliotheek: vastgoed, gebied, commercieel",
+    "req": [
+      "OPP-02"
+    ],
+    "afh": [
+      "OPP-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/kansen/signalen.mjs"
+    ],
+    "acceptatie": "elk signaal draagt herkomstklasse VASTGESTELD_FEIT / AFGELEID / SECTORHYPOTHESE / DOOR_GEBRUIKER / ONBEKEND",
+    "test": "een sectorhypothese kan nooit een concrete kans dragen",
+    "status": "KLAAR",
+    "notitie": "kansen/signalen.mjs met herkomstklasse per signaal; zes congestiesignalen erbij (kansen/test/congestie-signalen.test.mjs)"
+  },
+  {
+    "id": "OPP-03",
+    "ws": "B · Opportunity Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Productregels per Vibe-oplossing",
+    "req": [
+      "OPP-03"
+    ],
+    "afh": [
+      "OPP-02"
+    ],
+    "bestanden": [
+      "scripts/rapport/kansen/regels.mjs"
+    ],
+    "acceptatie": "per oplossing: welke signalen tellen, welke sluiten uit, welke gegevens ontbreken nog",
+    "test": "elke regel noemt minstens een signaal en een vervolggegeven",
+    "status": "KLAAR",
+    "notitie": "kansen/regels.mjs: twaalf oplossingen met CONGESTIERICHTING; eigen meetlat in congestie-signalen.test.mjs"
+  },
+  {
+    "id": "OPP-04",
+    "ws": "B · Opportunity Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Kansenmatrix 2.0 met zes klantgerichte klassen",
+    "req": [
+      "OPP-04"
+    ],
+    "afh": [
+      "OPP-03"
+    ],
+    "bestanden": [
+      "scripts/rapport/module-kansen.mjs"
+    ],
+    "acceptatie": "concrete kans / kansrijk te onderzoeken / afhankelijk van gegevens / collectief / niet relevant / onvoldoende informatie",
+    "test": "een concrete kans zonder aantoonbaar bewijs is onmogelijk te construeren",
+    "status": "KLAAR",
+    "notitie": "module-kansen.mjs + kansen/matrix.mjs; urgentie-as leest de gemeten congestierichting"
+  },
+  {
+    "id": "OPP-05",
+    "ws": "B · Opportunity Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Herhaalde nulmeting tegen de 144 beoordelingen",
+    "req": [
+      "OPP-05"
+    ],
+    "afh": [
+      "OPP-04"
+    ],
+    "bestanden": [
+      "scripts/kansenvergelijking.mjs"
+    ],
+    "acceptatie": "de verschuiving per klasse is gemeten en per oplossing herleidbaar",
+    "test": "de vergelijking draait op dezelfde veertien voorbeelden",
+    "status": "KLAAR",
+    "notitie": "GEMETEN: scripts/kansenvergelijking.mjs legt dezelfde 12 voorbeeldaanvragen in beide modellen naast elkaar, 144 beoordelingen in beide noemers. Oud: 12/14/55/47/16. Nieuw: 9/47/26/58/0/4. De 55x nader-te-onderzoeken valt uiteen; het script zegt uitdrukkelijk dat verschuiving geen verbetering betekent."
+  },
+  {
+    "id": "KWAL-01",
+    "ws": "C · kwalificatie",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Optionele contextafhankelijke kwalificatievragen",
+    "req": [
+      "KWAL-01"
+    ],
+    "afh": [
+      "OPP-02"
+    ],
+    "bestanden": [
+      "scripts/rapport/kwalificatie.mjs",
+      "aanvraag/aanvraag.js"
+    ],
+    "acceptatie": "vragen volgen vastgoedtype en zoekintentie, zijn over te slaan, en niveau 1 blijft bereikbaar zonder enig technisch document",
+    "test": "overslaan levert dezelfde rapportage als voorheen; antwoorden verrijken de kansen",
+    "status": "KLAAR",
+    "notitie": "kwalificatie.mjs met schoonKwalificatie(), weigert een verboden veld hard; kwalificatie.test.mjs"
+  },
+  {
+    "id": "KWAL-02",
+    "ws": "C · kwalificatie",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Drie rapportageniveaus met een werkende overgang",
+    "req": [
+      "KWAL-02"
+    ],
+    "afh": [
+      "KWAL-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/niveaus.mjs"
+    ],
+    "acceptatie": "vanuit niveau 1 is een verdieping aan te vragen; het rapport zegt welke gegevens daarvoor nodig zijn",
+    "test": "niveau 2 en 3 weigeren zonder de benodigde gegevens, met de reden",
+    "status": "TODO",
+    "notitie": "NIET GEBOUWD. rapport/niveaus.mjs bestaat niet en contracten.mjs kent geen rapportageniveaus. De kwalificatievragen bestaan wel (KWAL-01), de drie NIVEAUS niet."
+  },
+  {
+    "id": "AREA-03",
+    "ws": "D · Area Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "BAG-aggregatie daadwerkelijk aangesloten op de gebiedsrapportage",
+    "req": [
+      "AREA-03"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/adapters/bag-aggregatie.mjs",
+      "scripts/rapport/module-gebied.mjs"
+    ],
+    "acceptatie": "panden, bouwjaren, gebruiksfuncties en dakoppervlak per gebied in de rapportage, met dekking en steekproef erbij",
+    "test": "geen landelijk gemiddelde gepresenteerd als lokale meting",
+    "status": "KLAAR",
+    "notitie": "engine.mjs leest een vooraf berekend profiel en valt terug op vulGebiedsaggregatie(); gebiedsprofielen/test/engine-naad.test.mjs"
+  },
+  {
+    "id": "AREA-04",
+    "ws": "D · Area Intelligence",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Geografische entiteitsstructuur met stabiele identificaties",
+    "req": [
+      "AREA-04"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/gebieden/entiteiten.mjs",
+      "scripts/rapport/gebieden/stelsels.mjs"
+    ],
+    "acceptatie": "land, provincie, gemeente, woonplaats, wijk, buurt, postcodegebied, bedrijventerrein, netgebied; stabiele bronsleutels en versiebeheer",
+    "test": "overlappende gebieden tellen niet dubbel",
+    "status": "KLAAR",
+    "notitie": "rapport/gebieden/entiteiten.mjs + stelsels.mjs, vier toetsbestanden; NIET op het geplande pad scripts/geo/"
+  },
+  {
+    "id": "AREA-05",
+    "ws": "D · Area Intelligence",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Gebiedsvergelijking met dekking en onzekerheid",
+    "req": [
+      "AREA-05"
+    ],
+    "afh": [
+      "AREA-04"
+    ],
+    "bestanden": [
+      "scripts/rapport/gebiedsprofielen/vergelijking.mjs"
+    ],
+    "acceptatie": "absolute aantallen en genormaliseerde indicatoren apart; dekking per indicator zichtbaar",
+    "test": "een vergelijking tussen gebieden van verschillende grootte waarschuwt daarvoor",
+    "status": "TODO",
+    "notitie": "NIET GEBOUWD. gebiedsprofielen/vergelijking.mjs bestaat niet. De profielen dragen wel dekking en veroudering per veld, dus de bouwstenen liggen er; de vergelijking zelf is niet gemaakt."
+  },
+  {
+    "id": "NET-01",
+    "ws": "E · Netbeheerder Intelligence",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Netbeheerderdatabase met transportcontracten en flexibiliteit",
+    "req": [
+      "NET-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "data/netbeheerders/transportvormen.json",
+      "scripts/rapport/netbeheerder-intelligence.mjs"
+    ],
+    "acceptatie": "per mogelijkheid: netbeheerder, geografie, doelgroep, voorwaarden, status, bron, geldigheid",
+    "test": "een landelijke regeling wordt niet als lokaal beschikbaar gepresenteerd",
+    "status": "KLAAR",
+    "notitie": "CORRECTIE OP EEN EERDERE NOTITIE IN DIT BESTAND: data/netbeheerders/transportvormen.json BESTAAT WEL — 39 transportvormen met familie, aanvraagbaarheid, geografische beschikbaarheid en 53 verwijzingen naar flexibiliteit, plus _gemeten_maar_niet_beoordeeld en _niet_vastgesteld als eigen velden. De eerdere notitie zei dat het bestand niet bestond; dat was een leesfout in mijn eigen meting (+- betrof het tweede pad, scripts/rapport/netbeheerder.mjs, dat inderdaad niet bestaat). De laag zelf heet netbeheerder-intelligence.mjs."
+  },
+  {
+    "id": "INIT-01",
+    "ws": "F · Lokale initiatieven",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Initiatievendatabase met status en herkomst",
+    "req": [
+      "INIT-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/initiatieven.mjs"
+    ],
+    "acceptatie": "aangekondigd / in onderzoek / in voorbereiding / in uitvoering / operationeel / afgerond / beeindigd / onbekend",
+    "test": "een aangekondigd initiatief wordt nooit als operationeel gepresenteerd; Vibe-betrokkenheid wordt nooit gesuggereerd",
+    "status": "KLAAR",
+    "notitie": "rapport/initiatieven.mjs + module-initiatieven.mjs; rapport/test/initiatieven.test.mjs"
+  },
+  {
+    "id": "WET-01",
+    "ws": "G · Wetgeving",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Wetgevings- en verplichtingenmodule",
+    "req": [
+      "WET-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "data/wetgeving/verplichtingen.json",
+      "scripts/rapport/module-wetgeving.mjs"
+    ],
+    "acceptatie": "vastgesteld / mogelijk van toepassing / toekomstig / onvoldoende gegevens / niet van toepassing",
+    "test": "een verplichting wordt alleen gekoppeld als de toepassingscriteria bekend zijn",
+    "status": "KLAAR",
+    "notitie": "module-wetgeving.mjs; rapport/test/wetgeving.test.mjs"
+  },
+  {
+    "id": "RPT-08",
+    "ws": "A · Report Engine",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Kernrapport en technische bijlage scheiden",
+    "req": [
+      "RPT-08"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/rapport/render.mjs",
+      "scripts/rapport/modules.mjs"
+    ],
+    "acceptatie": "gebied 5-8, bedrijfspand 6-9, appartement 4-6, complex 6-9 bladen als richtlijn; de bijlage is apart op te leveren",
+    "test": "geen bronvermelding of beperking verdwijnt uit het kernrapport",
+    "status": "KLAAR",
+    "notitie": "render.mjs scheidt kernrapport en technische bijlage; regel: bronvermelding, voorbehoud en beperking mogen NOOIT naar de bijlage"
+  },
+  {
+    "id": "RPT-09",
+    "ws": "A · Report Engine",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Vier ontbrekende modules: infrastructuur, potentieel, wetgeving, initiatieven",
+    "req": [
+      "RPT-09"
+    ],
+    "afh": [
+      "NET-01",
+      "INIT-01",
+      "WET-01"
+    ],
+    "bestanden": [
+      "scripts/rapport/module-infrastructuur.mjs",
+      "scripts/rapport/module-wetgeving.mjs",
+      "scripts/rapport/module-initiatieven.mjs"
+    ],
+    "acceptatie": "alle vier draaien in de modulelijst en respecteren de licentie- en taalpoorten",
+    "test": "elk van de vier levert een lege staat met reden als de data ontbreekt",
+    "status": "BEZIG",
+    "notitie": "GEMETEN: drie van de vier modules bestaan (infrastructuur, wetgeving, initiatieven). Een eigen module potentieel bestaat NIET; dakpotentieel zit in de dakmodule en de zonladder van de gebiedsprofielen."
+  },
+  {
+    "id": "RPT-10",
+    "ws": "A · Report Engine",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Contextafhankelijke rapportage naar zoekintentie",
+    "req": [
+      "RPT-10"
+    ],
+    "afh": [
+      "RPT-08"
+    ],
+    "bestanden": [
+      "scripts/rapport/intentie.mjs"
+    ],
+    "acceptatie": "een netcongestieanalyse verschilt aantoonbaar van een laadpleinanalyse op hetzelfde adres",
+    "test": "twee intenties op een adres leveren verschillende modulesets en teksten",
+    "status": "KLAAR",
+    "notitie": "rapport/intentie.mjs; rapport/test/intentie.test.mjs; elf zoekintenties in twaalf browserreizen"
+  },
+  {
+    "id": "CONV-01",
+    "ws": "I · conversie",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Alle publieke paginas classificeren",
+    "req": [
+      "CONV-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "data/seo/paginaclassificatie.json",
+      "scripts/seo/classificeer.mjs"
+    ],
+    "acceptatie": "per pagina: URL, type, intentie, doelgroep, product, geografie, huidige CTA, gewenste CTA, rapportagetype, indexeerbaarheid",
+    "test": "geen pagina zonder bewuste classificatie",
+    "status": "KLAAR",
+    "notitie": "classificeer.mjs + data/seo/paginaclassificatie.json; 448 paginas, controlestand GELIJK; nu ook in CI"
+  },
+  {
+    "id": "CONV-02",
+    "ws": "I · conversie",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Centrale contextafhankelijke conversiecomponent",
+    "req": [
+      "CONV-02"
+    ],
+    "afh": [
+      "CONV-01"
+    ],
+    "bestanden": [
+      "scripts/seo/conversie.mjs",
+      "scripts/seo/integreer-conversie.mjs"
+    ],
+    "acceptatie": "neemt URL, paginatype, product, gebied, vastgoedtype, intentie en attributie mee naar de aanvraagreis",
+    "test": "de context komt aantoonbaar aan in de rapportaanvraag",
+    "status": "KLAAR",
+    "notitie": "conversie.mjs + lib/conversiepropositie.mjs + integreer-conversie.mjs. GEMETEN: de component is een GENERATOR en geen runtime-js; vibe/conversie.js bestaat niet en hoeft niet te bestaan."
+  },
+  {
+    "id": "CONV-03",
+    "ws": "I · conversie",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "Conversiefallback met feature flags",
+    "req": [
+      "CONV-03"
+    ],
+    "afh": [
+      "CONV-02"
+    ],
+    "bestanden": [
+      "data/seo/vlaggen.json"
+    ],
+    "acceptatie": "een niet-operationele module levert nooit een misleidende CTA maar de bestaande adviesaanvraag",
+    "test": "met de vlag uit verschijnt de fallback, met de vlag aan het rapportageproduct",
+    "status": "KLAAR",
+    "notitie": "data/seo/vlaggen.json is BELEID per rapportagetype; elke reden wordt in conversie.test.mjs opnieuw gemeten"
+  },
+  {
+    "id": "PSEO-01",
+    "ws": "J · programmatic SEO",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Entity-to-Page engine met publicatiebeslissingen",
+    "req": [
+      "PSEO-01"
+    ],
+    "afh": [
+      "AREA-04"
+    ],
+    "bestanden": [
+      "scripts/seo/pseo/pagina.mjs",
+      "scripts/seo/pseo/entiteiten.mjs"
+    ],
+    "acceptatie": "tien statussen van alleen-database tot gepubliceerd, met de reden per kandidaat",
+    "test": "een kandidaat zonder unieke waarde wordt geblokkeerd",
+    "status": "KLAAR",
+    "notitie": "pseo/pagina.mjs + entiteiten.mjs; entiteitregister met publicatiebeslissing per kandidaat"
+  },
+  {
+    "id": "PSEO-02",
+    "ws": "J · programmatic SEO",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Lokale pilot met minstens dertig kandidaatpaginas",
+    "req": [
+      "PSEO-02"
+    ],
+    "afh": [
+      "PSEO-01"
+    ],
+    "bestanden": [
+      "uitvoer/seo-pilot/"
+    ],
+    "acceptatie": "uit meerdere families, door alle kwaliteitspoorten, niet gepubliceerd",
+    "test": "elke pagina draagt unieke inhoud en een geldige bronvermelding",
+    "status": "KLAAR",
+    "notitie": "GEMETEN: 78 kandidaten over negen families (transportvorm 39, verplichting 13, netbeheerder 7, gemeente 4, gemeente_product 4, bedrijventerrein 3, initiatief 3, netbeheerder_gemeente 3, provincie 2). Dat is ruim boven de dertig. 8 paginas geschreven, GEPUBLICEERD = 0 en dat kan dit script niet bereiken: publicatie vraagt data/seo/publicatiebesluit.json en een INDEX-regel in routes.json, en die schrijft het met opzet niet."
+  },
+  {
+    "id": "AUTH-02",
+    "ws": "K · Authority",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Een werkend lokaal Authority-product",
+    "req": [
+      "AUTH-02"
+    ],
+    "afh": [
+      "AREA-04"
+    ],
+    "bestanden": [
+      "uitvoer/authority/"
+    ],
+    "acceptatie": "zelfstandige informatiewaarde, reproduceerbare methodologie, bronnen en beperkingen, werkende pagina",
+    "test": "de methodologie is na te rekenen uit de bijgeleverde data",
+    "status": "KLAAR",
+    "notitie": "uitvoer/authority/bulletin-2026-09-01_2026-11-30.html met 3 items; npm run authority:bulletin"
+  },
+  {
+    "id": "SYNC-01",
+    "ws": "M · actualisatie",
+    "prio": 2,
+    "klasse": "A",
+    "titel": "Dependency Graph tussen bronnen, modules, paginas en kansen",
+    "req": [
+      "SYNC-01"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/sync/graaf.mjs",
+      "scripts/sync/codelezer.mjs"
+    ],
+    "acceptatie": "bij een bronwijziging is zichtbaar welke rapportages en paginas geraakt worden",
+    "test": "een wijziging in een bron markeert precies de afhankelijke onderdelen en niet meer",
+    "status": "KLAAR",
+    "notitie": "sync/graaf.mjs + codelezer.mjs leiden de graaf AF UIT DE CODE; vier toetsbestanden"
+  },
+  {
+    "id": "QA-05",
+    "ws": "O · acceptatie",
+    "prio": 1,
+    "klasse": "A",
+    "titel": "De volledige mutatieset afronden, inclusief de groep belangrijk",
+    "req": [
+      "QA-05"
+    ],
+    "afh": [],
+    "bestanden": [
+      "scripts/mutatieproef.mjs"
+    ],
+    "acceptatie": "kritiek 100 procent, volledige set minimaal 90 procent, met uitvoeringsduur per groep",
+    "test": "geen mutatie verwijderd om de score te verbeteren",
+    "status": "KLAAR",
+    "notitie": "dertien mutatieklassen; vijf terecht ongevangen gaten gedicht met eigen meetlatten (7909f74)"
+  }
+]

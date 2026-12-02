@@ -1,0 +1,15 @@
+REVIEW 4 — DRAAGT ELK ONTBREKEND GEGEVEN EEN REDEN?
+
+De kernbelofte van deze rapportages is: waar een gegeven ontbreekt, staat
+de reden. Deze review meet dat over de veertien voorbeelden, op twee
+niveaus: de MODULES (een leeg blad hoort te zeggen waarom) en de FEITEN
+in de momentopnamen (een niet-gemeten bron hoort te zeggen waarom).
+
+  documenten gelezen        : 14
+  momentopnamen gelezen     : 14
+  modules op LEEG           : 10
+  daarvan ZONDER reden      : 0
+  feiten niet-gemeten       : 6
+  daarvan ZONDER reden      : 0
+
+  BEVINDINGEN: geen
