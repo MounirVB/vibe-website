@@ -137,6 +137,14 @@ async function bouwGemeente(feature, bulkZon) {
   return {
     ok: uit.ok, code: s.statcode, naam: p.statnaam, ms,
     panden: agg.waarde?.panden_totaal ?? null,
+    /* DE TELLING APART VAN HET PROFIEL. `maakGebiedsprofiel()` lukt ook zonder
+       pandtelling — het profiel draagt dan de zonbulk uit de landelijke tabel
+       en verder redenen — en `bewaar()` laat dat door, want één gevuld veld is
+       genoeg. Dat is voor de opslag een juiste regel en voor deze CLI niet:
+       zonder noemer heeft geen enkel ander getal in het profiel betekenis, en
+       de engine valt dan terug op de telling per rapportage. Zie de twee
+       grenzen bij de bouwlus. */
+    telling_ok: agg.status === 'GEMETEN' && (agg.waarde?.panden_totaal ?? null) != null,
     profiel: uit.ok ? uit.profiel : null,
     waarom: uit.ok ? null : uit.waarom,
     agg_status: agg.status, agg_waarom: agg.waarom || null,
@@ -311,15 +319,40 @@ if (ALS_SCRIPT) {
     const teBouwen = alle.filter((f) => codes.has(
       naarStatcode(f.properties.statcode, { soort: 'gemeente' }).statcode,
     ));
-    console.log(`TE BOUWEN ${teBouwen.length} (opgeheven profielen worden NIET verwijderd; dat is een eigen handeling)`);
-    for (const [i, f] of teBouwen.entries()) {
+    /* `--aantal` WERKT OOK HIER, en dat ontbrak. Hij stond alleen in de
+       --alles-tak, dus `--verouderd --vernieuwen` probeerde er altijd ALLE in
+       één proces. Juist dat is wat de eerste landelijke run de kop kostte:
+       na twee tijdslimieten faalde de telling in hetzelfde proces instant.
+       Met blokken draait elke groep in een vers proces. */
+    const blok = Number(vlag('aantal') || teBouwen.length);
+    const groep = teBouwen.slice(0, blok);
+    console.log(`TE BOUWEN ${groep.length} van ${teBouwen.length} verouderd`
+      + ' (opgeheven profielen worden NIET verwijderd; dat is een eigen handeling)');
+
+    let opRij = 0;
+    for (const [i, f] of groep.entries()) {
       const r = await bouwGemeente(f, bulkZon);
       let bewaard = '(droog)';
-      if (!DROOG && r.ok && r.profiel) {
+      if (!r.ok) {
+        bewaard = `overgeslagen: ${r.waarom || r.agg_waarom}`;
+      } else if (!r.telling_ok) {
+        bewaard = `NIET bewaard: geen pandtelling (${String(r.agg_waarom || r.agg_status).slice(0, 50)})`;
+      } else if (!DROOG && r.profiel) {
         const b = bewaar(r.profiel);
         bewaard = b.ok ? 'bewaard' : `NIET bewaard: ${b.waarom}`;
       }
-      console.log(`  ${String(i + 1).padStart(4)}/${teBouwen.length}  ${r.code} ${String(r.naam || '').padEnd(24)} ${bewaard}`);
+      console.log(`  ${String(i + 1).padStart(4)}/${groep.length}  ${r.code} ${String(r.naam || '').padEnd(24)} `
+        + `${String(r.ms).padStart(6)} ms  ${bewaard}`);
+
+      if (r.telling_ok) { opRij = 0; } else {
+        opRij += 1;
+        if (opRij >= Number(vlag('max-mislukt', 5))) {
+          console.log('');
+          console.log(`GESTOPT   ${opRij} tellingen op rij mislukt; draai opnieuw in een VERS proces.`);
+          process.exitCode = 1;
+          break;
+        }
+      }
     }
     if (!DROOG) bewaarIndex(bouwIndex());
     process.exit(0);
@@ -346,20 +379,61 @@ if (ALS_SCRIPT) {
 
   console.log(`DOEL      ${doel.length} gemeente(n)${DROOG ? ' — DROOG, er wordt niets geschreven' : ''}`);
 
+  /* ==========================================================================
+     TWEE GRENZEN DIE ER NIET WAREN, en de eerste run liet zien waarom
+     --------------------------------------------------------------------------
+     Gemeten op 1 december 2026 over alle 342 gemeenten: 342 "gebouwd", waarvan
+     261 ZONDER pandtelling. De telroute liep bij Leeuwarden (188 s) en Dronten
+     (178 s) in een tijdslimiet, en daarna faalde zij in hetzelfde proces
+     INSTANT — 3 ms, zonder netwerkverzoek. In een vers proces werkte dezelfde
+     gemeente wel (Amersfoort: 93.215 panden in 82 s). Het was dus
+     procesinterne toestand, en de run heeft 259 keer doorgezet alsof er niets
+     aan de hand was.
+
+     GRENS 1 · GEEN PROFIEL ZONDER PANDTELLING. `bewaar()` laat zo'n profiel
+     door omdat één gevuld veld genoeg is — juist voor de opslag, fout voor
+     deze CLI. Zonder noemer heeft geen enkel ander getal betekenis, en de
+     engine valt dan terug op de telling per rapportage.
+
+     GRENS 2 · STOPPEN NA OPEENVOLGENDE MISLUKKINGEN. Vijf op rij is geen
+     toeval meer; doorgaan kost uren en levert niets. De run stopt met een
+     exitcode, zodat een scheduler het merkt.
+     ========================================================================== */
+  const MAX_OP_RIJ = Number(vlag('max-mislukt', 5));
   const uitkomsten = [];
+  let opRij = 0;
+  let gestopt = null;
+
   for (const [i, f] of doel.entries()) {
     const r = await bouwGemeente(f, bulkZon);
     uitkomsten.push(r);
     const velden = r.profiel?.dekking?.velden_gevuld ?? 0;
+
     let bewaard = '(droog)';
-    if (!DROOG && r.ok && r.profiel) {
+    if (!r.ok) {
+      bewaard = `overgeslagen: ${r.waarom || r.agg_waarom}`;
+    } else if (!r.telling_ok) {
+      bewaard = `NIET bewaard: geen pandtelling (${String(r.agg_waarom || r.agg_status).slice(0, 60)})`;
+    } else if (!DROOG && r.profiel) {
       const b = bewaar(r.profiel);
       bewaard = b.ok ? 'bewaard' : `NIET bewaard: ${b.waarom}`;
-    } else if (!r.ok) {
-      bewaard = `overgeslagen: ${r.waarom || r.agg_waarom}`;
     }
+
     console.log(`  ${String(i + 1).padStart(4)}/${doel.length}  ${r.code} ${String(r.naam || '').padEnd(26)} `
       + `panden ${String(r.panden ?? '—').padStart(7)}  velden ${velden}/9  ${String(r.ms).padStart(6)} ms  ${bewaard}`);
+
+    if (r.telling_ok) {
+      opRij = 0;
+    } else {
+      opRij += 1;
+      if (opRij >= MAX_OP_RIJ) {
+        gestopt = `${opRij} tellingen op rij mislukt; de bron of dit proces is niet in orde. `
+          + 'Draai opnieuw in een VERS proces — gemeten: dezelfde gemeente lukt dan wel.';
+        console.log('');
+        console.log(`GESTOPT   ${gestopt}`);
+        break;
+      }
+    }
   }
 
   if (!DROOG) {
@@ -368,17 +442,21 @@ if (ALS_SCRIPT) {
     console.log(`INDEX     ${bi.ok ? bi.pad : `niet geschreven: ${bi.waarom}`}`);
   }
 
-  const geslaagd = uitkomsten.filter((r) => r.ok).length;
+  const geslaagd = uitkomsten.filter((r) => r.ok && r.telling_ok).length;
   const ms = uitkomsten.reduce((a, r) => a + (r.ms || 0), 0);
   console.log('');
-  console.log(`GEBOUWD   ${geslaagd} van ${doel.length}`);
+  console.log(`GEBOUWD   ${geslaagd} van ${doel.length} MET pandtelling`
+    + `${uitkomsten.length < doel.length ? ` (${doel.length - uitkomsten.length} niet geprobeerd)` : ''}`);
   console.log(`VERZOEKEN bouwlaag ${teller.verzoeken} (grenzen ${g.verzoeken} apart geteld)`);
   console.log(`TIJD      ${Math.round(ms / 100) / 10} s aan tellingen`);
-  if (geslaagd < doel.length) {
-    console.log('NIET GEBOUWD:');
-    for (const r of uitkomsten.filter((x) => !x.ok)) {
-      console.log(`  ${r.code} — ${r.waarom || r.agg_waarom || 'geen reden gegeven'}`);
+  const mislukt = uitkomsten.filter((x) => !x.ok || !x.telling_ok);
+  if (mislukt.length) {
+    console.log(`NIET GEBOUWD (${mislukt.length}):`);
+    for (const r of mislukt.slice(0, 20)) {
+      console.log(`  ${r.code} — ${r.waarom || r.agg_waarom || 'geen pandtelling, geen reden gegeven'}`);
     }
+    if (mislukt.length > 20) console.log(`  … en nog ${mislukt.length - 20}`);
   }
+  if (gestopt) process.exitCode = 1;
   })();
 }

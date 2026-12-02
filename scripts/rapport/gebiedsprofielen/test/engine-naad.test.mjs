@@ -189,15 +189,60 @@ describe('de engine haakt op de juiste plek in', () => {
       'de engine importeert het meetharnas; dat is een uitgave-run en geen rapportagepad');
   });
 
-  test('zonder profiel blijft de bestaande weg ongewijzigd', () => {
-    /* De terugval staat in een `else`. Zou hij in een `if (!uit.ok)` zonder
-       else staan, dan zou een geslaagd profiel de telling er ALSNOG bij
-       krijgen en kost de naad 8 verzoeken extra in plaats van minder. */
+  test('de terugval hangt aan de STATUS van het profiel, niet aan zijn bestaan', () => {
+    /* DEZE EIS IS STRENGER GEWORDEN, en een meting heeft dat afgedwongen.
+
+       Er stond `if (uitProfiel.ok)` — "er ligt een profiel". Dat is niet
+       hetzelfde als "het profiel levert iets". De landelijke bouw schreef 342
+       profielen waarvan 261 ZONDER pandtelling: de telroute liep bij twee
+       gemeenten in een tijdslimiet (188 s en 178 s) en faalde daarna in
+       hetzelfde proces instant — 3 ms, zonder netwerkverzoek. In een VERS
+       proces werkte dezelfde gemeente wel (Amersfoort: 93.215 panden in 82 s).
+
+       `voorRapportage()` is daar eerlijk over en geeft ONBEKEND met de reden
+       "dit profiel draagt geen pandtelling". Maar de engine nam dat feit over
+       en sloeg de telling OVER, dus voor die 261 gemeenten zou de
+       gebiedsrapportage LEEG worden waar zij eerst telde. Een versnelling die
+       het antwoord weghaalt, is geen versnelling.
+
+       De voorwaarde toetst nu de status. En de terugval staat nog steeds in
+       een `else`: zou hij ernaast staan, dan telt de engine ook mét een goed
+       profiel en kost de naad 8 verzoeken extra in plaats van minder. */
     const txt = engineTekst();
-    const i = txt.indexOf('if (uitProfiel.ok)');
-    assert.ok(i > -1, 'de keuze tussen profiel en telling hoort expliciet te zijn');
+    const i = txt.indexOf('if (profielfeit && profielfeit.status === B.STATUS.GEMETEN)');
+    assert.ok(i > -1,
+      'de engine kiest niet op de STATUS van het profiel; dan neemt zij een profiel zonder '
+      + 'pandtelling over en valt de telling weg');
     const blok = txt.slice(i, i + 400);
     assert.match(blok, /\}\s*else\s*\{/,
       'de telling hoort in een else te staan, niet naast het profiel');
+  });
+
+  test('en een profiel zonder pandtelling geeft werkelijk ONBEKEND', () => {
+    /* De gedragskant van de toets hierboven. Zou `voorRapportage()` ooit
+       GEMETEN gaan geven bij een ontbrekende telling, dan zou de
+       statusvoorwaarde in de engine niets meer tegenhouden. */
+    const map = mkdtempSync(join(tmpdir(), 'vibe-profielnaad-'));
+    try {
+      const ent = maakGebied({ soort: 'gemeente', identificatie: 'GM0307', naam: 'Amersfoort', jaargang: 2026 });
+      assert.ok(ent.ok, ent.waarom);
+      /* Alleen een zonveld, zoals de 261 mislukte profielen droegen: dat komt
+         uit de LANDELIJKE tabel en niet uit een gebiedstelling. */
+      const uit = maakGebiedsprofiel({
+        gebied: ent.gebied,
+        metingen: { zon: { totaal_kwp: 1234, veld_kwp: 0, installaties: 56, periode: '2025JJ00' } },
+      });
+      assert.ok(uit.ok, uit.waarom);
+      const b = bewaar(uit.profiel, { wortel: map });
+      assert.ok(b.ok, `de opslag hoort zo'n profiel te accepteren: ${b.waarom}`);
+
+      const feit = voorRapportage(uit.profiel);
+      assert.notEqual(feit.status, 'GEMETEN',
+        'een profiel zonder pandtelling mag nooit GEMETEN geven; dan verliest de engine haar terugval');
+      assert.match(String(feit.waarom || ''), /pandtelling/,
+        'en de reden hoort de ontbrekende telling te noemen');
+    } finally {
+      rmSync(map, { recursive: true, force: true });
+    }
   });
 });

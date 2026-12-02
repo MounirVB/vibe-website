@@ -9,17 +9,34 @@
   "sleutel": "gemeente:GM0080",
   "ouder": null
  },
- "peildatum": "2026-12-01",
+ "peildatum": "2026-12-02",
  "velden": {
   "panden_totaal": {
-   "vervallen": true,
-   "waarde": null,
-   "waarom": "er is geen pandtelling voor dit gebied. Zonder die telling heeft geen enkel ander getal in dit profiel een noemer, en vervalt het hele profiel mee."
+   "vervallen": false,
+   "sleutel": "panden_totaal",
+   "titel": "Panden in dit gebied",
+   "waarde": 88189,
+   "eenheid": "panden",
+   "noemer": {
+    "geteld": 88189,
+    "van": 88189,
+    "soort": "PAND"
+   },
+   "dekking": "over 88.189 van de 88.189 panden (100 %)",
+   "aandeel": 1,
+   "volledig": true,
+   "route": "bag_wfs_telling",
+   "bron": "PDOK BAG WFS (bag:pand)",
+   "methode": "fes:Intersects op bag:pand, geteld met resultType=hits",
+   "herkomst": "VASTGESTELD_FEIT",
+   "peildatum": "2026-12-02",
+   "publiek": true,
+   "let_op": null
   },
   "grondvlak_som_m2": {
    "vervallen": true,
    "waarde": null,
-   "waarom": "er is geen som van de pandcontouren voor dit gebied. Die vraagt de panden zelf, en dat is een route die met het aantal panden meeschaalt."
+   "waarom": "dit gebied heeft 88.189 panden en het budget staat op 0. Een volledige geometrie-ophaling is gemeten op 555 kB per 869 panden; voor dit gebied is dat tientallen megabytes. Een steekproef zou hier een extrapolatie worden en die geven wij niet."
   },
   "dakoppervlak_som_m2": {
    "vervallen": true,
@@ -37,9 +54,61 @@
    "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
   },
   "bouwjaar_klassen": {
-   "vervallen": true,
-   "waarde": null,
-   "waarom": "er is geen bouwjaarverdeling voor dit gebied"
+   "vervallen": false,
+   "sleutel": "bouwjaar_klassen",
+   "titel": "Panden per bouwjaarklasse",
+   "waarde": 87621,
+   "eenheid": "panden",
+   "noemer": {
+    "geteld": 87621,
+    "van": 88189,
+    "soort": "PAND"
+   },
+   "dekking": "over 87.621 van de 88.189 panden (99 %)",
+   "aandeel": 0.9935592874394765,
+   "volledig": false,
+   "route": "bag_wfs_telling",
+   "bron": "PDOK BAG WFS (bag:pand)",
+   "methode": "één telling per klasse bij de bron",
+   "herkomst": "BEREKEND",
+   "peildatum": "2026-12-02",
+   "publiek": true,
+   "let_op": null,
+   "posten": [
+    {
+     "label": "tot 1945",
+     "aantal": 19763
+    },
+    {
+     "label": "1945–1974",
+     "aantal": 17119
+    },
+    {
+     "label": "1975–1991",
+     "aantal": 15656
+    },
+    {
+     "label": "1992–2005",
+     "aantal": 10198
+    },
+    {
+     "label": "2006–2014",
+     "aantal": 9051
+    },
+    {
+     "label": "2015 en later",
+     "aantal": 15834
+    },
+    {
+     "label": "bouwjaar na 2026",
+     "aantal": 0
+    },
+    {
+     "label": "bouwjaar niet in de bron",
+     "aantal": 568
+    }
+   ],
+   "sluit": true
   },
   "gebruiksdoel_posten": {
    "vervallen": true,
@@ -64,7 +133,7 @@
    "bron": "CBS (tabel 85005NED)",
    "methode": "post E007161 minus A050178 (groot op veld) van CBS 85005NED, periode 2025JJ00",
    "herkomst": "VASTGESTELD_FEIT",
-   "peildatum": "2026-12-01",
+   "peildatum": "2026-12-02",
    "publiek": true,
    "let_op": null
   },
@@ -86,7 +155,7 @@
    "bron": "CBS (tabel 85005NED)",
    "methode": "post E007161 van CBS 85005NED, periode 2025JJ00",
    "herkomst": "VASTGESTELD_FEIT",
-   "peildatum": "2026-12-01",
+   "peildatum": "2026-12-02",
    "publiek": true,
    "let_op": null
   }
@@ -172,16 +241,12 @@
   "voorbehoud": "Een gebied heeft geen zonpotentieel maar vijf verschillende getallen. Het theoretische dakoppervlak is een meetkundige bovengrens: het telt elke noordzijde, elke dakrand en elke lichtkoepel mee. Het is nooit realiseerbaar vermogen, en wij presenteren het ook niet zo. Wat werkelijk kan, blijkt uit een meting per dak en per aansluiting."
  },
  "dekking": {
-  "velden_gevuld": 2,
-  "velden_vervallen": 7,
+  "velden_gevuld": 4,
+  "velden_vervallen": 5,
   "vervallen": [
    {
-    "sleutel": "panden_totaal",
-    "waarom": "er is geen pandtelling voor dit gebied. Zonder die telling heeft geen enkel ander getal in dit profiel een noemer, en vervalt het hele profiel mee."
-   },
-   {
     "sleutel": "grondvlak_som_m2",
-    "waarom": "er is geen som van de pandcontouren voor dit gebied. Die vraagt de panden zelf, en dat is een route die met het aantal panden meeschaalt."
+    "waarom": "dit gebied heeft 88.189 panden en het budget staat op 0. Een volledige geometrie-ophaling is gemeten op 555 kB per 869 panden; voor dit gebied is dat tientallen megabytes. Een steekproef zou hier een extrapolatie worden en die geven wij niet."
    },
    {
     "sleutel": "dakoppervlak_som_m2",
@@ -196,25 +261,23 @@
     "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
    },
    {
-    "sleutel": "bouwjaar_klassen",
-    "waarom": "er is geen bouwjaarverdeling voor dit gebied"
-   },
-   {
     "sleutel": "gebruiksdoel_posten",
     "waarom": "de gebruiksfunctie is voor dit gebied niet geteld. Het veld `gebruiksdoel` bestaat in `bag:pand`, maar op de telroute worden de panden niet opgehaald."
    }
   ],
-  "noemer_panden": null,
-  "zonder_noemer": true
+  "noemer_panden": 88189,
+  "zonder_noemer": false
  },
  "routes": [
+  "bag_wfs_telling",
   "cbs_zonnestroom"
  ],
  "bronnen": [
+  "PDOK BAG WFS (bag:pand)",
   "CBS (tabel 85005NED)"
  ],
  "licentiebevindingen": [],
  "voorbehoud": "Elk getal in dit profiel is in dít gebied geteld en draagt erbij over hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden — geen kencijfer uit een ander gebied en geen steekproef die naar dit gebied is opgerekt. Een gebiedstelling is nooit een uitspraak over een afzonderlijk pand.",
- "dataversie": "ih1-c96c48000684cf4d",
- "bewaard": "2026-12-01T08:02:52.304Z"
+ "dataversie": "ih1-c346f8bceb8c1087",
+ "bewaard": "2026-12-02T09:02:48.278Z"
 }

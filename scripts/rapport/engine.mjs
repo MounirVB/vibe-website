@@ -368,8 +368,28 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
           ? leesProfiel(ent.gebied)
           : { ok: false, waarom: ent.waarom };
 
-        if (uitProfiel.ok) {
-          feiten[GEBIEDSAGGREGATIE] = voorRapportage(uitProfiel.profiel);
+        /* EEN PROFIEL DAT ER LIGT IS NIET HETZELFDE ALS EEN BRUIKBAAR PROFIEL,
+           en dat verschil was een regressie van mijzelf.
+
+           GEMETEN. De landelijke bouw schreef 342 profielen, waarvan 261
+           ZONDER pandtelling: de telroute liep bij twee gemeenten in een
+           tijdslimiet (188 s en 178 s) en daarna faalde zij in hetzelfde
+           proces instant — 3 ms, zonder netwerkverzoek. In een VERS proces
+           werkt dezelfde gemeente wel (Amersfoort: 93.215 panden in 82 s), dus
+           het was procesinterne toestand en geen bronprobleem.
+
+           `voorRapportage()` is daar eerlijk over en geeft ONBEKEND met de
+           reden "dit profiel draagt geen pandtelling". Maar deze naad nam dat
+           feit over en sloeg de telling OVER. Gevolg: voor die 261 gemeenten
+           zou de gebiedsrapportage leeg worden, waar zij vóór deze naad nog
+           telde. Een versnelling die het antwoord weghaalt, is geen
+           versnelling.
+
+           De voorwaarde is dus niet "er ligt een profiel" maar "het profiel
+           levert een GEMETEN feit". Anders de bestaande weg. */
+        const profielfeit = uitProfiel.ok ? voorRapportage(uitProfiel.profiel) : null;
+        if (profielfeit && profielfeit.status === B.STATUS.GEMETEN) {
+          feiten[GEBIEDSAGGREGATIE] = profielfeit;
         } else {
           await vulGebiedsaggregatie(feiten, { polygoon });
         }
