@@ -275,6 +275,7 @@ met `--json`.
 | Geheimenscan | `node intelligence/ops/geheimenscan.mjs` | **PASS** — 1.509 gevolgde tekstbestanden, 9 patronen |
 | Licentiepoort L1–L3 | in de rapportketen | **PASS** — 7 bronnen op de portefeuillerapportage |
 | Lekpoort F1–F6 | in de rapportketen | **PASS** — 550 zones |
+| Hostcanonicalisatie | `node scripts/seo/qa-host.mjs` | **FAIL** — 4 bevindingen, alle vier op de productie-apex. Zie V8; niet met code op te lossen |
 | Taalpoorten | in de rapportketen | **PASS** — 145 tekstdelen |
 | Voorbeeldenset | `node scripts/rapport/cli.mjs --voorbeelden` | **14 / 14 PASS** — en dat kostte een echte reparatie, zie hieronder |
 | Twaalf browserreizen | `node scripts/browsertest-twaalf.mjs` | **24 / 24 PASS** (12 pagina's × desktop en mobiel), 11/11 zoekintenties, 7/7 paginafamilies |
@@ -337,6 +338,7 @@ draagt dan een reden en nooit een nul.
 |---|---|
 | **V1** | `aanvraag/` staat niet op `origin/main`; 395 van de 448 pagina's dragen een knop daarheen. Uitrollen zonder die map geeft elke klikkende bezoeker een 404 |
 | **V7** | een beheersleutel staat in de historie van commit `23def60`. De repository is publiek; één push maakt hem openbaar. Rouleren, of de historie herschrijven — en dat laatste is een destructieve Git-operatie die een expliciete opdracht vraagt |
+| **V8** | `vibeenergy.nl` zonder `www` geeft **403** aan Chrome en **400** aan Firefox, terwijl `curl` een nette 301 krijgt. De apex wordt door een andere server (`nginx`) afgehandeld dan de site (`railway-hikari`). Iedereen die de domeinnaam intypt, wordt geweigerd. Een DNS- of hostingwijziging, en dus niet door mij uitgevoerd |
 
 Beide staan met controleprocedure en terugval in
 `docs/RELEASE-VOORWAARDEN.md`, samen met V2 tot V6.

@@ -385,6 +385,75 @@ rotatie laat de sleutel geldig.
 
 ---
 
+## V8 · De apex weigert echte browsers — BLOKKEREND, BUITEN DEZE REPOSITORY
+
+### Wat er is gemeten
+
+Read-only op 3 december 2026, met drie user-agents per host:
+
+| host | user-agent | uitkomst |
+|---|---|---|
+| `https://vibeenergy.nl/` | `curl/8` | **301** → `https://www.vibeenergy.nl/` |
+| `https://vibeenergy.nl/` | Chrome 131 | **403** |
+| `https://vibeenergy.nl/` | Firefox 130 | **400** |
+| `https://www.vibeenergy.nl/` | alle drie | **200** |
+
+En wie er antwoordt, uit de responskoppen:
+
+```
+vibeenergy.nl        server: nginx
+www.vibeenergy.nl    server: railway-hikari   x-railway-edge: ams1
+```
+
+De apex wordt dus door een **andere server** afgehandeld dan de site zelf, en
+die server verwijst `curl` netjes door terwijl hij een echte browser weigert.
+
+### Waarom dit blokkerend is
+
+Iemand die `vibeenergy.nl` in zijn adresbalk typt — zonder `www` — krijgt een
+403 of een 400. Dat is de meest voorkomende manier waarop iemand een
+bedrijfsnaam intypt. Elke campagne, elke visitekaartje en elke mondelinge
+verwijzing landt daar.
+
+Het is bovendien **onzichtbaar voor de poorten in deze repository**: alle
+interne metingen gebruiken `www.vibeenergy.nl`, en die werkt. Alleen
+`scripts/seo/qa-host.mjs` meet de apex met een user-agentmatrix, en hij staat
+dus op FAIL met precies deze vier bevindingen.
+
+### Wat er moet gebeuren — en wat ik niet heb gedaan
+
+Dit is een **DNS- of externe-hostingwijziging** en die staat in §78 onder "niet
+toegestaan zonder afzonderlijke directiegoedkeuring". Ik heb hem dus niet
+uitgevoerd en alleen read-only gemeten.
+
+De keuze is tussen twee wegen:
+
+1. **De apex naar Railway laten wijzen**, net als `www`. Dan verdwijnt de
+   nginx ertussenuit en geldt het gedrag dat al voor `www` is gemeten.
+2. **De nginx ervoor repareren** zodat hij elke user-agent een 301 geeft in
+   plaats van alleen `curl`. Welke regel daar nu een 403 veroorzaakt, is van
+   buiten niet te zien; het patroon (curl door, browsers geweigerd) past bij
+   een WAF-regel of een botfilter, maar dat is een vermoeden en geen meting.
+
+### Controle na de wijziging
+
+```
+for ua in "curl/8" "Mozilla/5.0 (… Chrome/131 …)" "Mozilla/5.0 (… Firefox/130 …)"; do
+  curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -A "$ua" https://vibeenergy.nl/
+done
+node scripts/seo/qa-host.mjs
+```
+
+Verwacht: drie keer `301 https://www.vibeenergy.nl/`, en `EINDOORDEEL HOST =
+PASS`.
+
+### Terugval
+
+De oude DNS-waarde terugzetten. De site op `www` wordt door deze wijziging niet
+geraakt — die is gemeten op 200 voor alle drie de user-agents.
+
+---
+
 ## Wat er NIET in dit document staat
 
 Alles wat met code is opgelost, staat in de commitberichten en in de koppen van

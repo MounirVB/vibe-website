@@ -199,7 +199,7 @@ beginnen:
 | één lokale gebruikersreis | **PASS** | de paginareis met attributiecontrole, nu met een eigen meetlat buiten het harnas |
 | geïntegreerde werkstroom | **PASS** | de voorbeeldenset 14/14 PASS én de twaalf browserreizen 24/24 na alle wijzigingen van deze dag |
 | volledige lokale oplevering | **DEELS** | drie backlogtaken open en twee deels; de profielen zijn met 341 van 342 wél zo compleet als de bron toelaat |
-| productiegereedheid | **NEE** | V1 (`aanvraag/` niet op `origin/main`) en V7 (beheersleutel in de historie van `23def60`) zijn blokkerend |
+| productiegereedheid | **NEE** | drie blokkerende voorwaarden: V1 (`aanvraag/` niet op `origin/main`), V7 (beheersleutel in de historie van `23def60`) en V8 (de apex weigert echte browsers met 403/400) |
 
 **Er is dus geen algemene PASS voor Ronde 3**, en dat is de juiste uitkomst:
 twee releasevoorwaarden zijn blokkerend en één ervan vraagt een handeling die
