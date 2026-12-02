@@ -528,12 +528,36 @@ export function toetsLek({
     }
   }
 
+  /* ==========================================================================
+     HET WORTELSTEMPEL WORDT UIT DE TEKST GEHAALD VOORDAT F4 ERLANGS GAAT
+     --------------------------------------------------------------------------
+     `$.synthetisch` op de wortel is de markering "dit is een voorbeeld en is
+     niet aan een klant uitgebracht". De structurele controle in
+     `controleerLek()` zondert dat pad uit; de TEKSTUELE F4-regel kan dat niet,
+     want die leest een geserialiseerde string en ziet geen paden.
+
+     GEMETEN: de voorbeeldenset van veertien directierapportages werd hierdoor
+     geweigerd, met twee F4-bevindingen per rapport die beide naar diezelfde
+     wortelsleutel wezen. Er was geen synthetische prijs in het spel.
+
+     ALLEEN DE EXACTE WORTELSLEUTEL WORDT VERWIJDERD, en alleen wanneer het
+     rapportobject hem ook werkelijk op de wortel draagt. Een `synthetisch:
+     true` ergens anders in de JSON blijft staan en vuurt F4 onverminderd —
+     dat is te meten: de regex loopt daarna nog over de rest van de tekst. */
+  const stempelOpWortel = rapport !== null
+    && typeof rapport === 'object'
+    && rapport.synthetisch === true;
+
+  const zonderStempel = (s) => (stempelOpWortel
+    ? String(s).replace(/,?\s*"synthetisch"\s*:\s*true(?=\s*[,}])/, '')
+    : s);
+
   /* ---- de JSON-bijlage ---- */
   if (json !== null) {
     if (typeof json === 'string') {
       getoetst.zones += 1;
       getoetst.tekens += json.length;
-      toetsZone({ zone: 'json', tekst: json, positie: null, waar: 'de JSON-bijlage' }, intern, meld);
+      toetsZone({ zone: 'json', tekst: zonderStempel(json), positie: null, waar: 'de JSON-bijlage' }, intern, meld);
       try {
         getoetst.objecten += 1;
         neemObjectbevindingen(controleerLek(JSON.parse(json), { register: reg }), 'json', null, meld);
@@ -551,6 +575,28 @@ export function toetsLek({
   if (rapport !== null) {
     getoetst.objecten += 1;
     neemObjectbevindingen(controleerLek(rapport, { register: reg }), 'rapportobject', null, meld);
+  }
+
+  /* ==========================================================================
+     EEN GESTEMPELD DOCUMENT MOET DAT STEMPEL OOK TONEN — F6
+     --------------------------------------------------------------------------
+     De uitzondering hierboven laat `$.synthetisch` op de wortel passeren. Dan
+     moet die markering wél bij de LEZER aankomen: een stempel dat alleen in de
+     metadata staat, is voor wie het document opent onzichtbaar, en dan is een
+     voorbeeld niet van een echte rapportage te onderscheiden.
+
+     Dit is de prijs van de uitzondering en zij hoort erbij: zonder deze eis
+     zou de uitzondering een gat zijn in plaats van een onderscheid. */
+  if (stempelOpWortel && html !== null) {
+    const tekst = vormen(String(html)).kleine;
+    if (!/voorbeeld|synthetis|niet aan een klant|niet uitgebracht/i.test(tekst)) {
+      meld('F6', 'document', {
+        waar: 'het hele document',
+        waarom: 'dit rapport is op de wortel als synthetisch gemarkeerd, maar het document zelf '
+          + 'noemt dat nergens. Een voorbeeld dat niet zegt dat het een voorbeeld is, is van een '
+          + 'echte rapportage niet te onderscheiden.',
+      });
+    }
   }
 
   /* ---- F5 · draagt elk bedrag zijn prijsversie IN HET DOCUMENT? ---- */

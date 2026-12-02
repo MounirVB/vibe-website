@@ -1196,7 +1196,31 @@ export function controleerLek(object, { register = null, maxDiepte = 24 } = {}) 
         meld('SYNTHETISCH', pad, 'hier staat een uitkomst die op een synthetische prijs rust');
       }
       if (sleutel === 'synthetisch' && waarde === true) {
-        meld('SYNTHETISCH', pad, 'hier staat een synthetische prijs');
+        /* HET WORTELSTEMPEL IS GEEN PRIJS, en dat onderscheid ontbrak.
+
+           `$.synthetisch` op de WORTEL van een rapport is de markering die
+           zegt: dit document is een voorbeeld en is niet aan een klant
+           uitgebracht. `engine.mjs` zet hem uit `aanvraag.synthetisch`. Dat is
+           het TEGENDEEL van een lek — het is de waarschuwing zelf.
+
+           GEMETEN GEVOLG van het ontbreken van dat onderscheid: de hele
+           voorbeeldenset van veertien directierapportages werd geweigerd.
+           `node scripts/rapport/cli.mjs --voorbeelden` gaf
+           "EINDOORDEEL = FAIL (12 van 14)" met tweemaal F4 per rapport, beide
+           wijzend naar `$.synthetisch`. Er was geen synthetische PRIJS in het
+           spel — die rapportages dragen geen financiële module. Dit is sinds
+           vóór deze ronde zo: geen van de drie betrokken bestanden is sinds
+           1fcc9b1 gewijzigd.
+
+           ELKE ANDERE PLEK BLIJFT GEWEIGERD. Een `synthetisch: true` op een
+           prijspost, in een module, in een blok — dat is wél een lek, en de
+           regel hieronder vuurt daar onverminderd. Het pad is de enige
+           uitzondering, en hij is exact: `$.synthetisch` en niets anders. */
+        if (pad === '$.synthetisch') {
+          /* niets melden: dit is de voorbeeldmarkering op de wortel */
+        } else {
+          meld('SYNTHETISCH', pad, 'hier staat een synthetische prijs');
+        }
       }
       loop(waarde, pad, diepte + 1);
     }

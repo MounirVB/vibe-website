@@ -51,7 +51,16 @@ import {
 import { MOMENT } from './bronmeting.mjs';
 
 const argv = process.argv.slice(2);
-const vlag = (n) => { const i = argv.indexOf(`--${n}`); return i === -1 ? null : argv[i + 1]; };
+/* DE STANDAARDWAARDE IS EEN ECHTE PARAMETER, en dat was zij niet.
+   `vlag(n)` nam één argument, dus `vlag('max-mislukt', 5)` gaf `null` en
+   `Number(null)` is 0 — waarmee de stopgrens na de EERSTE mislukking toesloeg
+   in plaats van na vijf. Gemeten: de blokbouw stopte elke ronde met
+   "GESTOPT 1 tellingen op rij mislukt". Een tweede argument dat stil wordt
+   genegeerd, is erger dan geen tweede argument. */
+const vlag = (n, standaard = null) => {
+  const i = argv.indexOf(`--${n}`);
+  return i === -1 ? standaard : argv[i + 1];
+};
 const heeft = (n) => argv.includes(`--${n}`);
 
 const DROOG = heeft('droog');
@@ -346,7 +355,7 @@ if (ALS_SCRIPT) {
 
       if (r.telling_ok) { opRij = 0; } else {
         opRij += 1;
-        if (opRij >= Number(vlag('max-mislukt', 5))) {
+        if (opRij >= Number(vlag('max-mislukt') || 5)) {
           console.log('');
           console.log(`GESTOPT   ${opRij} tellingen op rij mislukt; draai opnieuw in een VERS proces.`);
           process.exitCode = 1;
@@ -399,7 +408,7 @@ if (ALS_SCRIPT) {
      toeval meer; doorgaan kost uren en levert niets. De run stopt met een
      exitcode, zodat een scheduler het merkt.
      ========================================================================== */
-  const MAX_OP_RIJ = Number(vlag('max-mislukt', 5));
+  const MAX_OP_RIJ = Number(vlag('max-mislukt') || 5);
   const uitkomsten = [];
   let opRij = 0;
   let gestopt = null;
