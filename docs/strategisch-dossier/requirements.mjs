@@ -1,0 +1,853 @@
+#!/usr/bin/env node
+/* ============================================================================
+   DE CENTRALE REQUIREMENTSMATRIX — DE ENIGE WAARHEID
+   ----------------------------------------------------------------------------
+   §4 van de Final Completion-opdracht: "Maak één centrale requirementsmatrix.
+   Geen afzonderlijke concurrerende backlogs."
+
+   Gebruik:
+     node docs/strategisch-dossier/requirements.mjs            overzicht
+     node docs/strategisch-dossier/requirements.mjs --md        markdown
+     node docs/strategisch-dossier/requirements.mjs --json      ruwe data
+     node docs/strategisch-dossier/requirements.mjs --open      wat nog open is
+     node docs/strategisch-dossier/requirements.mjs --controle  valideer de matrix
+
+   ───────────────────────────── WAAROM DIT BESTAND ───────────────────────────
+   Deze ronde begon met een gemeten probleem: `docs/autonoom/backlog.mjs` noemt
+   zich de bron van waarheid, en DERTIEN van zijn 55 taken wezen naar een pad
+   dat niet bestond terwijl het onderdeel wél gebouwd was onder een andere
+   naam. Wie op die status afgaat, concludeert dat de Opportunity Intelligence,
+   de gebiedenlaag en de afhankelijkheidsgraaf niet bestaan.
+
+   Een matrix die niet klopt, is erger dan geen matrix: zij geeft een
+   meetbaar ogend antwoord dat fout is. Daarom heeft deze matrix een
+   CONTROLESTAND (`--controle`) die weigert bij:
+
+     · een status die operationeel claimt zonder bewijs;
+     · een implementatiepad dat niet bestaat;
+     · een testbewijs dat naar een niet-bestaand toetsbestand wijst;
+     · een afhankelijkheid naar een onbekende id;
+     · een dubbele id.
+
+   `scripts/toets.mjs` draait die controle als toets mee, dus de matrix kan
+   niet stil verouderen.
+
+   ───────────────────────────── DE STATUSWAARDEN ─────────────────────────────
+   §75 schrijft precies zeven eindstatussen voor. Zij staan hieronder als
+   `STATUS` en de controlestand accepteert geen andere waarde. Het verschil
+   tussen de eerste drie is het verschil dat deze hele ronde bewaakt:
+
+     VOLLEDIG_OPERATIONEEL   draait in productie en is daar gemeten
+     LOKAAL_OPERATIONEEL     draait hier volledig, met echte gegevens
+     MET_TESTADAPTER         draait hier volledig, maar tegen een adapter
+     WACHT_OP_ACTIVERING     code compleet, wacht op een externe toegang
+     GEDEELTELIJK            een deel draait, een deel niet
+     EXTERN_GEBLOKKEERD      kan hier niet worden afgemaakt
+     NIET_AFGEROND           niet gebouwd
+
+   ───────────────────────────── HERKOMST ─────────────────────────────────────
+   §4: "Claim niet dat een gereconstrueerde tekst de letterlijke oorspronkelijke
+   opdracht is." Elke requirement draagt daarom een `herkomst` met één van:
+
+     FC §N              letterlijk uit de Final Completion-opdracht
+     R3 GERECONSTRUEERD functioneel herleid; niet de oorspronkelijke tekst
+     R1/R2 BACKLOG      uit docs/autonoom/backlog.mjs, met de taak-id
+     GEMETEN            een eis die uit een meting van deze repository volgt
+   ========================================================================== */
+import { existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const WORTEL = join(HIER, '..', '..');
+
+export const STATUS = Object.freeze({
+  VOLLEDIG_OPERATIONEEL: 'VOLLEDIG_OPERATIONEEL',
+  LOKAAL_OPERATIONEEL: 'LOKAAL_OPERATIONEEL',
+  MET_TESTADAPTER: 'MET_TESTADAPTER',
+  WACHT_OP_ACTIVERING: 'WACHT_OP_ACTIVERING',
+  GEDEELTELIJK: 'GEDEELTELIJK',
+  EXTERN_GEBLOKKEERD: 'EXTERN_GEBLOKKEERD',
+  NIET_AFGEROND: 'NIET_AFGEROND',
+});
+
+/** De statussen die BEWIJS vereisen. Een claim zonder bewijs is geen status. */
+const EIST_BEWIJS = new Set([
+  STATUS.VOLLEDIG_OPERATIONEEL,
+  STATUS.LOKAAL_OPERATIONEEL,
+  STATUS.MET_TESTADAPTER,
+]);
+
+export const PRIORITEIT = Object.freeze({ P0: 'P0', P1: 'P1', P2: 'P2', P3: 'P3' });
+
+/* ============================================================================
+   DE MATRIX
+   ----------------------------------------------------------------------------
+   Velden per §4: id, herkomst, beschrijving, prioriteit, acceptatie,
+   implementatie, test, review, afhankelijk, status, bewijs.
+
+   `implementatie` en `test` zijn PADEN en worden door `--controle` nagelopen.
+   Een pad dat niet bestaat is een fout in deze matrix, niet in de code.
+   ========================================================================== */
+export const REQUIREMENTS = [
+  /* ===================================================== A · FUNDAMENT ==== */
+  {
+    id: 'FUND-01', herkomst: 'FC §4', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Permanent strategisch dossier met de volledige opdracht, zodat contextverlies de ronde niet meer kan breken',
+    acceptatie: 'de letterlijke opdracht staat op schijf; gereconstrueerde tekst is als zodanig gemerkt; één centrale matrix',
+    implementatie: ['docs/strategisch-dossier/01-opdracht-final-completion.md', 'docs/strategisch-dossier/requirements.mjs'],
+    test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
+    review: 'eigen controlestand --controle, als toets in de centrale suite',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'de opdrachttekst staat integraal in 01-opdracht-final-completion.md; deze matrix draagt een controlestand die weigert bij een onbestaand pad of een claim zonder bewijs',
+  },
+  {
+    id: 'FUND-02', herkomst: 'FC §2 + §80', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Opleverpakket en commit mogen niet uiteenlopen: één run, één commit, één meting',
+    acceptatie: 'het opleverscript weigert een vuile werkboom; alle metingen komen uit dezelfde run als het pakket',
+    implementatie: ['scripts/oplevering.mjs'],
+    test: ['scripts/test/oplevering-consistentie.test.mjs'],
+    review: 'de drie afwijkingen van de ronde-3-ZIP zijn herleid tot één oorzaak',
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+
+  /* ============================================ B · COMMERCIËLE KETEN ==== */
+  {
+    id: 'NIV-01', herkomst: 'FC §8 niveau 1', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Niveau 1 acquisitierapportage uit publieke gegevens, voor alle twaalf genoemde producten',
+    acceptatie: 'geen verplichte kwartierdata, geen verplichte aansluitgegevens, geen onbewezen financiële claims',
+    implementatie: ['scripts/rapport/engine.mjs', 'scripts/rapport/modules.mjs', 'scripts/rapport/contracten.mjs'],
+    test: ['scripts/rapport/test/rapport.test.mjs', 'api/test/rapportketen.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'veertien voorbeeldrapportages 14/14 PASS met PDF-keuring; dertien vastgoedtypen in VASTGOEDTYPEN',
+  },
+  {
+    id: 'NIV-02', herkomst: 'FC §8 niveau 2', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Niveau 2 individuele energieanalyse: vervolgflow waarin de lead zeventien soorten aanvullende gegevens kan verstrekken',
+    acceptatie: 'hergebruikt de bestaande lead en rapportage; vraagt niets opnieuw; veilige uploads met herkomst en voortgang; toont wat nog ontbreekt',
+    implementatie: ['scripts/rapport/niveaus.mjs'],
+    test: ['scripts/rapport/test/niveaus.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'NIV-03', herkomst: 'FC §8 niveau 3', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Niveau 3 technische en financiële businesscase op de aangeleverde gegevens',
+    acceptatie: 'uitsluitend goedgekeurde parameters, of expliciet gemarkeerde project-/testprijzen; testprijzen nooit als publieke prijs',
+    implementatie: ['scripts/rapport/financieel.mjs', 'scripts/rapport/businesscase.mjs'],
+    test: ['scripts/rapport/test/businesscase.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-02'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'NIV-04', herkomst: 'FC §9', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'De overgangen tussen de drie niveaus, met leadidentificatie, historie, versiebeheer, status en toewijzing',
+    acceptatie: 'de volledige keten werkt lokaal met synthetische klanten',
+    implementatie: ['api/rapport/niveaus.js'],
+    test: ['api/test/niveauketen.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-02', 'NIV-03'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'OFF-01', herkomst: 'FC §10', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Gestandaardiseerde overdracht van businesscase naar offerte, zonder dubbele invoer',
+    acceptatie: 'volledig overdrachtscontract, werkende testadapter en reproduceerbare integratietest; menselijke goedkeuring blijft',
+    implementatie: ['scripts/rapport/offerte/contract.mjs'],
+    test: ['scripts/rapport/offerte/test/contract.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-03'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'COM-01', herkomst: 'FC §11', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Commerciële kwalificatie met zes gescheiden assen en een uitlegbare classificatie per lead',
+    acceptatie: 'geen willekeurige leadscore; elke classificatie uitlegbaar; commerciële relevantie, technische en financiële haalbaarheid, klantintentie, urgentie en datakwaliteit apart',
+    implementatie: ['api/rapport/leadmapping.js', 'scripts/rapport/kansen/assen.mjs'],
+    test: ['api/test/leadsignalen-congestie.test.mjs', 'scripts/rapport/test/kansen.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md',
+    afhankelijk: ['NIV-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'acht assen in kansen/assen.mjs zonder samengestelde score; vijf congestiesignalen in de lead. Klantintentie en datakwaliteit staan nog niet als eigen as in de LEAD',
+  },
+  {
+    id: 'COM-02', herkomst: 'FC §12', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Automatische commerciële opvolging: negen statusovergangen met templates, triggers en wachtrijen',
+    acceptatie: 'alles lokaal getest in een geïsoleerde mailomgeving; geen echte klanten',
+    implementatie: ['api/rapport/opvolging.js'],
+    test: ['api/test/opvolging.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-04'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+
+  /* ============================================ C · DATA INTELLIGENCE ==== */
+  {
+    id: 'DATA-01', herkomst: 'FC §13', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Gemeentelijke dekking afronden: het ontbrekende Rotterdam-profiel',
+    acceptatie: 'geen langdurige individuele API-verwerking; niets verzinnen; bij een onbereikbare bron een robuuste fallback met duidelijke status',
+    implementatie: ['scripts/rapport/adapters/bag-aggregatie.mjs', 'scripts/rapport/gebiedsprofielen/cli.mjs'],
+    test: ['scripts/rapport/gebiedsprofielen/test/opslag-publiek.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: '341 van 342 gebouwd, alle 341 met echte pandtelling. Rotterdam drie keer gemeten op een brontimeout, ook met 2 x 120 s',
+  },
+  {
+    id: 'DATA-02', herkomst: 'FC §14', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Landelijke geografische structuur voor tien entiteitssoorten met officiële identificaties',
+    acceptatie: 'officiële identificaties en relaties; dezelfde gegevens voor rapportages, SEO, Authority en Commercial Intelligence',
+    implementatie: ['scripts/rapport/gebieden/stelsels.mjs', 'scripts/rapport/gebieden/entiteiten.mjs'],
+    test: ['scripts/rapport/gebieden/test/stelsels.test.mjs', 'scripts/rapport/gebieden/test/entiteiten.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'SOORTEN kent 6 van de 10 gevraagde entiteitssoorten (land, provincie, gemeente, wijk, buurt, bedrijventerrein); woonplaats, postcodegebied, netgebied en congestiegebied ontbreken. Vooraf berekende profielen bestaan alleen voor gemeente: 341 stuks',
+  },
+  {
+    id: 'DATA-03', herkomst: 'FC §15', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Bedrijventerreinendatabase met veertien kenmerken, zonder op IBIS te wachten',
+    acceptatie: 'IBIS-importcontract blijft voorbereid; de functionaliteit blokkeert niet op één ontbrekende dataset',
+    implementatie: ['scripts/rapport/bedrijventerreinen/index.mjs'],
+    test: ['scripts/rapport/bedrijventerreinen/test/index.test.mjs'],
+    review: null,
+    afhankelijk: ['DATA-02'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'DATA-04', herkomst: 'FC §16', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Gebiedsenergieprofielen commercieel bruikbaar: veertien velden met onderscheid feit/afgeleid/indicatief/ontbrekend',
+    acceptatie: 'geen fictieve gebiedsverbruiken; per veld de herkomstklasse',
+    implementatie: ['scripts/rapport/gebiedsprofielen/velden.mjs', 'scripts/rapport/gebiedsprofielen/profiel.mjs'],
+    test: ['scripts/rapport/gebiedsprofielen/test/velden.test.mjs', 'scripts/rapport/gebiedsprofielen/test/profiel.test.mjs'],
+    review: null,
+    afhankelijk: ['DATA-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'negen velden met dekking en herkomst per veld; vier gevuld in de landelijke bouw. Energielabel wacht op EP-Online, congestie staat in de profielen nog niet',
+  },
+  {
+    id: 'CAP-01', herkomst: 'FC §17', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Capacity Intelligence met afzonderlijke gebruiksrechten per toepassingsvorm, geïntegreerd in tien lagen',
+    acceptatie: 'geen individuele aansluitcapaciteit uit gebiedscongestie; regionale en landelijke netvlakken nooit samengevoegd',
+    implementatie: ['scripts/rapport/capaciteit/bron.mjs', 'scripts/rapport/capaciteit/index.mjs'],
+    test: ['scripts/rapport/capaciteit/test/naden.test.mjs', 'scripts/rapport/capaciteit/test/spreiding.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md',
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'elf gebruiksvormen met eigen uitkomst; machineleesbareStand() dwingt §13 af; geïntegreerd in Opportunity, Report, Netbeheerder, samenvatting, portefeuille, lead en dashboard. Area- en SEO-integratie nog open',
+  },
+  {
+    id: 'NET-01', herkomst: 'FC §18', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Netbeheerder Intelligence met tien transportvormen beschikbaar in rapportages, opvolging en SEO',
+    acceptatie: 'per mogelijkheid status, voorwaarden, doelgroep, geografische beschikbaarheid en officiële bron',
+    implementatie: ['data/netbeheerders/transportvormen.json', 'scripts/rapport/netbeheerder-intelligence.mjs'],
+    test: ['scripts/rapport/test/netbeheerder-intelligence.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: '39 transportvormen met familie, aanvraagbaarheid en geografische beschikbaarheid; beschikbaar in de rapportage. Opvolging en SEO nog niet',
+  },
+  {
+    id: 'INIT-01', herkomst: 'FC §19', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'Local Initiative Intelligence operationeel, gekoppeld aan geografische entiteiten en energieoplossingen',
+    acceptatie: 'zes statuswaarden van aangekondigd tot beëindigd; geen fictieve betrokkenheid van Vibe',
+    implementatie: ['scripts/rapport/initiatieven.mjs', 'scripts/rapport/adapters/koop-sru.mjs'],
+    test: ['scripts/rapport/test/initiatieven.test.mjs'],
+    review: null,
+    afhankelijk: ['DATA-02'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'INITIATIEFSTATUS kent 8 waarden (de 6 gevraagde plus AFGEROND en ONBEKEND) en OPLOSSINGEN_PER_SOORT koppelt 11 oplossingen aan initiatiefsoorten; initiatieven.test.mjs meet de poorten. De koppeling aan geografische entiteiten gaat nog via gemeentenaam en niet via de entiteitenlaag',
+  },
+  {
+    id: 'SUB-01', herkomst: 'FC §20', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'Subsidie- en wetgevingsintelligence met actualiteitscontrole',
+    acceptatie: 'geen verouderde bedragen of deadlines als actueel; geen gegarandeerde subsidie of compliance geclaimd',
+    implementatie: ['scripts/rapport/module-subsidies.mjs', 'scripts/rapport/module-wetgeving.mjs'],
+    test: ['scripts/rapport/test/wetgeving.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'data/wetgeving/verplichtingen.json draagt 13 verplichtingen; module-subsidies.mjs rekent met SPRILA en sluit 3 rollen uit op een gemeten voorwaarde uit de regeling. De 6 andere regelingen van §20 (Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal) hebben geen eigen register, en de actualiteitscontrole hangt niet aan de scheduler',
+  },
+
+  /* ================================================= D · SEO / GEO ======= */
+  {
+    id: 'SEO-01', herkomst: 'FC §21', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'De 448 bestaande pagina\'s verantwoord, de 395 aangesloten pagina\'s behouden, nulmeting onaangetast',
+    acceptatie: 'geen terugval van 395 naar twee; elke websiteherbouw behoudt de conversie-integratie',
+    implementatie: ['scripts/seo/classificeer.mjs', 'scripts/seo/cta-nulmeting.mjs', 'scripts/seo/bouw.mjs'],
+    test: ['scripts/seo/test/classificatie.test.mjs', 'scripts/seo/test/cta-nulmeting.test.mjs', 'scripts/seo/test/integratie-duurzaamheid.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md review 3',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: '448 pagina\'s geclassificeerd, 395 MET_RAPPORTAGETYPE; CONTROLE = GELIJK; de integratie is een ketenstap met een eigen duurzaamheidstoets',
+  },
+  {
+    id: 'SEO-02', herkomst: 'FC §22', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'Bestaande SEO-pagina\'s inhoudelijk optimaliseren op commerciële zoekintentie',
+    acceptatie: 'geen herschrijving uitsluitend om woorden toe te voegen',
+    implementatie: ['data/inhoud/'],
+    test: ['scripts/seo/test/conversie.test.mjs'],
+    review: null,
+    afhankelijk: ['SEO-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'SEO-03', herkomst: 'FC §23', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Datagedreven geografische SEO met unieke lokale gegevens per pagina',
+    acceptatie: 'zelfstandige informatiewaarde per pagina; contextspecifiek conversieproduct; geen plaatsnaamvervanging',
+    implementatie: ['scripts/seo/pseo/pagina.mjs', 'scripts/seo/pseo/entiteiten.mjs'],
+    test: ['scripts/seo/pseo/test/pagina.test.mjs'],
+    review: null,
+    afhankelijk: ['DATA-04'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'pseo/ draagt 8 toetsbestanden en levert 78 kandidaten over 9 families met een publicatiebeslissing per kandidaat. De 341 gebiedsprofielen worden er nog niet in gelezen, dus de lokale gegevens per pagina komen nog niet uit de geografische database',
+  },
+  {
+    id: 'SEO-04', herkomst: 'FC §24', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Programmatic SEO-publicatiebatches, 30-50 inhoudelijk sterke kandidaten waar de gegevens dat toelaten',
+    acceptatie: 'alle bestaande publicatiepoorten doorlopen; lokaal publicatiegereed; niet zelfstandig publiceren',
+    implementatie: ['scripts/seo/pseo/pilot.mjs', 'scripts/seo/pseo/besluit.mjs'],
+    test: ['scripts/seo/pseo/test/besluit.test.mjs', 'scripts/seo/pseo/test/pilot.test.mjs'],
+    review: null,
+    afhankelijk: ['SEO-03'], status: STATUS.GEDEELTELIJK,
+    bewijs: '78 kandidaten over negen families gemeten; 8 pagina\'s geschreven, 0 gepubliceerd. De batch is nog niet op de nieuwe gebiedsprofielen herbeoordeeld',
+  },
+  {
+    id: 'GEO-01', herkomst: 'FC §25', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'GEO: citeerbare feiten, transparante methodologie, entiteitsrelaties en passende structured data',
+    acceptatie: 'geen onbewezen claims over AI-rankings; een reproduceerbaar monitoringsplan',
+    implementatie: ['scripts/seo/lib/sjabloon.mjs'],
+    test: ['scripts/seo/pseo/test/naspeurbaarheid.test.mjs'],
+    review: null,
+    afhankelijk: ['SEO-03'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'structured data en bronvermeldingen staan in de sjabloonlaag; een monitoringsplan bestaat niet',
+  },
+  {
+    id: 'AUTH-01', herkomst: 'FC §26', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Minimaal drie zelfstandige Authority-informatieproducten op echte gegevens',
+    acceptatie: 'een bulletin met drie offline fixtures is onvoldoende; geen ongeautoriseerde bronwaarden in openbare artefacten',
+    implementatie: ['scripts/authority/'],
+    test: ['scripts/authority/test/bulletin.test.mjs'],
+    review: null,
+    afhankelijk: ['DATA-04', 'NET-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'één product (KOOP-bulletin) draait met drie items uit fixtures; npm-script en CI-stap bestaan. Twee producten op echte gegevens ontbreken',
+  },
+  {
+    id: 'AUTH-02', herkomst: 'FC §27', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Authority-producten geïntegreerd in de lokale website met overzicht, filters, grafieken en CTA',
+    acceptatie: 'zelfstandig bruikbaar; geen lege dashboards met placeholders',
+    implementatie: ['scripts/authority/bulletin.mjs'],
+    test: ['scripts/authority/test/bulletin.test.mjs'],
+    review: null,
+    afhankelijk: ['AUTH-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'AUTH-03', herkomst: 'FC §28', prioriteit: PRIORITEIT.P3,
+    beschrijving: 'Herhaalbaar digitale-PR-proces met concrete materialen, zonder outreach',
+    acceptatie: 'geen externe outreach verstuurd',
+    implementatie: ['docs/strategisch-dossier/'],
+    test: [],
+    review: null,
+    afhankelijk: ['AUTH-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+
+  /* ================================================ E · REPORT ENGINE ==== */
+  {
+    id: 'RPT-01', herkomst: 'FC §29 + §32', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Rapportagekwaliteit: managementsamenvatting die onmiddellijk de zes gevraagde dingen duidelijk maakt',
+    acceptatie: 'geen administratieve metadata als primaire commerciële inzichten',
+    implementatie: ['scripts/rapport/module-samenvatting.mjs'],
+    test: ['scripts/rapport/test/samenvatting-congestie.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'vier kerncijfers met herkomst, transportcapaciteit vóór de netbeheerdersnaam, kernzin per congestierichting. De aanbevolen vervolgstap en de ontbrekende gegevens staan er nog niet expliciet',
+  },
+  {
+    id: 'RPT-02', herkomst: 'FC §30', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'Rapportagelengtes binnen de gestelde bandbreedtes per type',
+    acceptatie: 'geen essentiële informatie verwijderd om een limiet te halen',
+    implementatie: ['scripts/rapport/contracten.mjs', 'scripts/rapport/render.mjs'],
+    test: ['scripts/rapport/test/bladvoorschot.test.mjs', 'scripts/rapport/test/bladkeuring.test.mjs'],
+    review: null,
+    afhankelijk: ['RPT-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'BLADGRENZEN per type met binnenBladgrens(); de bladvuller respecteert het voorschot. De gemeten lengtes liggen nog boven de band',
+  },
+  {
+    id: 'RPT-03', herkomst: 'FC §31', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Alle elf Vibe-oplossingen in Opportunity Intelligence, uitsluitend bij aantoonbare relatie',
+    acceptatie: 'één geïntegreerd energiesysteem; geen oplossing zonder grond',
+    implementatie: ['scripts/rapport/kansen/regels.mjs', 'scripts/rapport/oplossingen.mjs'],
+    test: ['scripts/rapport/test/oplossingen.test.mjs', 'scripts/rapport/kansen/test/congestie-signalen.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'twaalf oplossingen met CONGESTIERICHTING; elke regel noemt zijn signalen en zijn uitsluitingen; 144 beoordelingen in de nulmeting',
+  },
+  {
+    id: 'RPT-04', herkomst: 'FC §33', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Vijftien representatieve commerciële voorbeeldrapportages plus voorbeelden van de niveauovergangen',
+    acceptatie: 'weigeringsrapportages tellen niet mee; elke PDF-pagina visueel gecontroleerd',
+    implementatie: ['scripts/rapport/cli.mjs'],
+    test: ['scripts/rapport/test/bladkeuring.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-03', 'RPT-02'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'veertien voorbeelden 14/14 PASS, waarvan drie weigeringen — dus elf commerciële. Vier van de vijftien gevraagde typen ontbreken en de niveauovergangen bestaan nog niet',
+  },
+
+  /* ================================================ F · AUTOMATISERING == */
+  {
+    id: 'AUT-01', herkomst: 'FC §34', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Scheduler aantoonbaar operationeel over dertien gedragseisen, inclusief herstel na herstart',
+    acceptatie: 'gemeten in een geïsoleerde omgeving, niet beschreven',
+    implementatie: ['scripts/sync/scheduler/scheduler.mjs', 'scripts/sync/scheduler/cli.mjs'],
+    test: ['scripts/sync/scheduler/test/cyclus.test.mjs', 'scripts/sync/scheduler/test/opslag.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'vijf toetsbestanden over taakregister, tempogrens, detectie en opslag. Of hij profielen, SEO-kandidaten en Authority-producten werkelijk herberekent, is niet gemeten',
+  },
+  {
+    id: 'AUT-02', herkomst: 'FC §36', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Dependency Graph: de volledige keten van bronwijziging naar dashboard aantoonbaar',
+    acceptatie: 'gemeten met synthetische én echte toegestane bronactualisaties',
+    implementatie: ['scripts/sync/graaf.mjs', 'scripts/sync/codelezer.mjs'],
+    test: ['scripts/sync/test/graaf.test.mjs', 'scripts/sync/test/codelezer.test.mjs'],
+    review: null,
+    afhankelijk: ['AUT-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'bouwGraaf() leidt uit de code 25 bronnen, 14 modules, 12 kansen, 416 datasets en 4.701 routes af, met 19 bevindingen; samenvatting() noemt 14 ongebruikte bronnen en 2 modules zonder bron. De keten van bronwijziging tot dashboard is niet end-to-end gemeten',
+  },
+  {
+    id: 'AUT-03', herkomst: 'FC §37', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Operationele betrouwbaarheid: twaalf eigenschappen, met echte storingsscenario\'s getest',
+    acceptatie: 'een mislukte synchronisatie activeert nooit een onvolledige dataset',
+    implementatie: ['scripts/sync/scheduler/opslag.mjs', 'scripts/rapport/gebiedsprofielen/opslag.mjs'],
+    test: ['scripts/sync/scheduler/test/tempo.test.mjs'],
+    review: null,
+    afhankelijk: ['AUT-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'schrijfAtomair() in gebiedsprofielen/opslag.mjs is deze ronde ingevoerd na een gemeten half gelezen bestand; tempo.test.mjs meet de tempogrens. Van de 12 eigenschappen van §37 zijn dead-letter queue, exponential backoff en herstel na onderbreking niet gemeten',
+  },
+  {
+    id: 'AUT-04', herkomst: 'FC §38', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'Operationeel kostenmodel voor drie volumes en veertien kostenposten',
+    acceptatie: 'gemeten verwerkingstijden en volumes; onbevestigde kosten als schatting gemerkt; geen fictieve nauwkeurigheid',
+    implementatie: ['docs/strategisch-dossier/kostenmodel.md'],
+    test: [],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+
+  /* =================================================== G · DASHBOARD ===== */
+  {
+    id: 'DASH-01', herkomst: 'FC §39 + §40', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Integratie in het bestaande beveiligde Vibe-dashboard, geen afzonderlijk publiek beheerscherm',
+    acceptatie: 'bestaande autorisatie hergebruikt; een lokale integratieadapter waar de echte omgeving niet toegankelijk is',
+    implementatie: ['api/rapport/beheer.js', 'api/server.js'],
+    test: ['api/test/beheer.test.mjs', 'api/test/beheer-naad.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md bevinding 1.1',
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'de routes zijn deze ronde gemount en gemeten op 503/401/200; congestie staat op het overzicht. Negentien van de genoemde onderdelen zijn nog niet alle aanwezig en de echte dashboardomgeving is niet toegankelijk',
+  },
+  {
+    id: 'DASH-02', herkomst: 'FC §41', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Commercial Intelligence Dashboard voor sales en management, met twaalf ingangen',
+    acceptatie: 'duidelijk onderscheid tussen openbare commerciële signalen en echte klantleads',
+    implementatie: ['api/rapport/beheer.js'],
+    test: ['api/test/beheer-naad.test.mjs'],
+    review: null,
+    afhankelijk: ['DASH-01', 'COM-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'DASH-03', herkomst: 'FC §42', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Operationeel dashboard met dertien zichtbare grootheden en gecontroleerde handmatige herverwerking',
+    acceptatie: 'elke grootheid komt uit een meting, niet uit een aanname',
+    implementatie: ['api/rapport/beheer.js'],
+    test: ['api/test/beheer.test.mjs'],
+    review: null,
+    afhankelijk: ['DASH-01', 'AUT-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'het overzicht levert wachtrijtoestand, p50/p90 doorlooptijd, rapportages per status, bronoverzicht met aandachtslijst, adapterstanden en de congestiespreiding — 6 van de 13 grootheden van §42. Synchronisatietijden, retries, verouderde gegevens, ontbrekende toegangen, licentiebeperkingen, verwerkingskosten en beveiligingsstatus nog niet',
+  },
+
+  /* ==================================================== H · SECURITY ===== */
+  {
+    id: 'SEC-01', herkomst: 'FC §43', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Beheersleutel in commit 23def60: blootstelling verifiëren zonder de sleutel te openbaren, rotatie volledig voorbereiden',
+    acceptatie: 'geen destructieve historiewijziging; een veilige releasebranch zonder secrets; rotatie als productievoorwaarde wanneer blootstelling vaststaat',
+    implementatie: ['docs/RELEASE-VOORWAARDEN.md', 'scripts/release/secretaudit.mjs'],
+    test: ['scripts/release/test/secretaudit.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'V7 in RELEASE-VOORWAARDEN benoemt de commit, de publieke repository en de twee wegen. Een volledige historiescan en een releasebranch bestaan nog niet',
+  },
+  {
+    id: 'SEC-02', herkomst: 'FC §44', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Secret scanning in lokale controle, CI, releasecontrole, buildartefact en ZIP-generatie, met een synthetische detectieproef',
+    acceptatie: 'een synthetisch secret wordt werkelijk gedetecteerd; geen echt secret als fixture',
+    implementatie: ['intelligence/ops/geheimenscan.mjs', 'scripts/pakket.mjs'],
+    test: ['scripts/release/test/secretaudit.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'de scan draait in CI en in pakket.mjs; het e-mailpatroon is deze ronde verscherpt na 287 valse meldingen. Een synthetische detectieproef als TOETS bestaat nog niet',
+  },
+  {
+    id: 'SEC-03', herkomst: 'FC §47', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Publieke API-beveiliging op veertien punten, met adversariële tests',
+    acceptatie: 'elk punt afzonderlijk negatief getest',
+    implementatie: ['api/rapport/index.js', 'api/server.js'],
+    test: ['api/test/api.test.mjs', 'api/test/rapportketen.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'IDOR, handtekening, vervaltijd, rate limiting en honeypot zijn getoetst. Uploadbeperkingen bestaan nog niet omdat uploads nog niet bestaan (NIV-02)',
+  },
+  {
+    id: 'SEC-04', herkomst: 'FC §46', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Privacy en AVG: elf technische voorzieningen plus conceptbeleid met configureerbare bewaartermijnen',
+    acceptatie: 'geen definitieve juridische besluiten; uitsluitend synthetische klantgegevens in tests',
+    implementatie: ['scripts/qa/privacy/'],
+    test: ['scripts/qa/privacy/test/bewaarbeleid.test.mjs', 'scripts/qa/privacy/test/keten-privacy.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: '3 toetsbestanden met samen 93 toetsen (bewaarbeleid 51, doorzet 29, keten-privacy 13) meten bewaartermijn, verval en nul externe verzoeken in de keten. Van de 11 voorzieningen van §46 ontbreken gegevensinzage, pseudonimisering en veilige uploads',
+  },
+  {
+    id: 'SEC-05', herkomst: 'FC §48 + GEMETEN', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'De productie-apex weigert echte browsers: oorzaak read-only onderzoeken, herstelconfiguratie voorbereiden',
+    acceptatie: 'geen DNS- of hostingwijziging uitgevoerd; exacte configuratie, testprocedure en rollback voorbereid',
+    implementatie: ['docs/RELEASE-VOORWAARDEN.md', 'scripts/seo/qa-host.mjs'],
+    test: ['scripts/seo/test/hostregels.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'gemeten: apex geeft 403 aan Chrome, 400 aan Firefox, 301 aan curl; server nginx tegenover railway-hikari op www. V8 draagt twee wegen met controle en terugval. Het diepere read-only onderzoek (TLS, DNS, headers) is nog niet gedaan',
+  },
+
+  /* ============================================ I · EXTERNE INTEGRATIES == */
+  {
+    id: 'INT-01', herkomst: 'FC §50', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'CRM-integratie maximaal gereed over twaalf functies, met geïsoleerde adapter',
+    acceptatie: 'geen live records; gecontroleerde echte acceptatie voorbereid met leescontrole, opruiming en onderdrukte notificaties',
+    implementatie: ['api/adapters/crm.js', 'api/rapport/leadmapping.js'],
+    test: ['api/test/rapportketen.test.mjs'],
+    review: null,
+    afhankelijk: ['COM-01'], status: STATUS.MET_TESTADAPTER,
+    bewijs: 'api/adapters/crm.js registreert leads met herkomst per veld; rapportketen.test.mjs meet dat de lead op RAPPORTAGE_AANGEVRAAGD staat en geen fasen overslaat. CRM_MODUS=live is nooit gezet, dus 0 echte records. Van de 12 functies van §50 ontbreken businesscase, offerte en medewerkertoewijzing',
+  },
+  {
+    id: 'INT-02', herkomst: 'FC §51', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'E-mailarchitectuur over acht functies in een geïsoleerde omgeving',
+    acceptatie: 'geen echte e-mails; de productieprovider volledig configureerbaar',
+    implementatie: ['api/adapters/mail.js'],
+    test: ['api/test/api.test.mjs', 'api/test/rapportketen.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.MET_TESTADAPTER,
+    bewijs: 'de mailadapter legt berichten vast en verstuurt niets; de ketentoets meet dat de mail een verlopende link draagt en geen bijlage',
+  },
+  {
+    id: 'INT-03', herkomst: 'FC §52', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'EP-Online tot aan de ontbrekende externe toegang',
+    acceptatie: 'geen onbevestigde energielabels in een document',
+    implementatie: ['scripts/rapport/bronnen.mjs'],
+    test: ['scripts/rapport/test/licentiepoort.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.WACHT_OP_ACTIVERING,
+    bewijs: 'RECHTEN.ep_online staat op klantrapport:false en licentiepoort.test.mjs meet dat het veld met de reden wordt geweigerd; 0 energielabels komen zo in een document. De API-sleutel ontbreekt, dus de exacte objectmatching is niet tegen de echte bron gemeten',
+  },
+  {
+    id: 'INT-04', herkomst: 'FC §53', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'IBIS-integratiearchitectuur met importcontract en geografische koppeling',
+    acceptatie: 'uitsluitend rechtmatig beschikbare gegevens',
+    implementatie: ['scripts/rapport/bedrijventerreinen/index.mjs'],
+    test: ['scripts/rapport/bedrijventerreinen/test/index.test.mjs'],
+    review: null,
+    afhankelijk: ['DATA-03'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'INT-05', herkomst: 'FC §54', prioriteit: PRIORITEIT.P2,
+    beschrijving: 'GSC en GA4: volledige attributieketen van organisch bezoek tot gewonnen opdracht',
+    acceptatie: 'geen fictieve actuele verkeersgegevens; historische exports lokaal bruikbaar; OAuth voorbereid',
+    implementatie: ['scripts/seo/analytics/'],
+    test: [],
+    review: null,
+    afhankelijk: ['SEO-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'FIN-01', herkomst: 'FC §55', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Financiële parameters configureerbaar met vijf prijsklassen gescheiden',
+    acceptatie: 'interne prijzen komen nooit in een publiek of klantdocument',
+    implementatie: ['scripts/rapport/financieel.mjs', 'scripts/rapport/financieel/lekpoort.mjs'],
+    test: ['scripts/rapport/financieel/test/lekpoort.test.mjs', 'scripts/rapport/financieel/test/goedkeuring.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'de lekpoort F1-F6 bewaakt zes vormen van prijslek en is gemeten op 550 zones; goedkeuringsstatus per prijsversie bestaat. Projectspecifieke prijzen als eigen klasse ontbreken',
+  },
+
+  /* =========================================== J · PRODUCTIEVOORBEREIDING */
+  {
+    id: 'PROD-01', herkomst: 'FC §56', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Gefaseerde productiearchitectuur met vier zelfstandig activeerbare fasen',
+    acceptatie: 'één ontbrekende databron blokkeert niet alle productiewaarde',
+    implementatie: ['docs/strategisch-dossier/releaseplan.md'],
+    test: [],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'PROD-02', herkomst: 'FC §57', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Centrale feature flags voor twaalf onafhankelijk activeerbare onderdelen',
+    acceptatie: 'onbedoelde publieke activering is niet mogelijk',
+    implementatie: ['data/seo/vlaggen.json'],
+    test: ['scripts/seo/test/conversie.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'vlaggen.json draagt per rapportagetype een besluit met reden, en elke reden wordt in de toets opnieuw gemeten. Negen van de twaalf genoemde onderdelen hebben nog geen eigen vlag',
+  },
+  {
+    id: 'PROD-03', herkomst: 'FC §58', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Schone reproduceerbare lokale releasebranch, negen controlepunten',
+    acceptatie: 'de ontwikkelbranch blijft; er wordt niets gepusht',
+    implementatie: ['scripts/release/'],
+    test: ['scripts/release/test/secretaudit.test.mjs'],
+    review: null,
+    afhankelijk: ['SEC-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'PROD-04', herkomst: 'FC §60', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Back-up en herstel met een daadwerkelijk uitgevoerde herstelproef',
+    acceptatie: 'een beschreven procedure zonder testbewijs is onvoldoende',
+    implementatie: ['scripts/release/herstelproef.mjs'],
+    test: ['scripts/release/test/herstelproef.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'PROD-05', herkomst: 'FC §74', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Eén centrale startprocedure voor het volledige lokale platform',
+    acceptatie: 'de directie kan het platform beoordelen zonder tientallen scripts handmatig te starten',
+    implementatie: ['scripts/start.mjs'],
+    test: ['scripts/test/start.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+
+  /* =================================================== K · ACCEPTATIE ==== */
+  {
+    id: 'ACC-01', herkomst: 'FC §61', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Volledige centrale testsuite, alle tests werkelijk in CI, zonder toetsen die hun meetlat uit het meetobject halen',
+    acceptatie: 'elk toetsbestand op schijf wordt centraal ontdekt én in CI gedraaid',
+    implementatie: ['scripts/toets.mjs', '.github/workflows/poort.yml'],
+    test: ['scripts/rapport/financieel/test/naden.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md review 2',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: '2837/2837 in 450 suites, 0 overgeslagen; 94 van 94 toetsbestanden ontdekt; de job wortelsuite draait hem in CI en een haak valt om als die verdwijnt',
+  },
+  {
+    id: 'ACC-02', herkomst: 'FC §62', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Alle beschikbare typechecks en passende statische analyse daadwerkelijk uitvoeren',
+    acceptatie: 'bestaande projectconfiguraties gebruiken; geen nieuwe tooling voor een groen vinkje; gevonden defecten oplossen',
+    implementatie: ['intelligence/tsconfig.json'],
+    test: [],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'ACC-03', herkomst: 'FC §63', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Mutatieacceptatie over achttien genoemde klassen, 100% kritiek en minimaal 90% totaal',
+    acceptatie: 'elke overgeslagen of niet-detecteerbare mutatie afzonderlijk gerapporteerd',
+    implementatie: ['scripts/mutatieproef.mjs'],
+    test: ['scripts/rapport/test/mutatiegaten-qa05.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'dertien klassen gedraaid in ronde 3; vijf terecht ongevangen gaten gedicht. De achttien klassen van §63 zijn niet alle gedekt',
+  },
+  {
+    id: 'ACC-04', herkomst: 'FC §64', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Browseracceptatie: twaalf reizen op desktop en mobiel, plus veertien nieuwe ketenreizen',
+    acceptatie: 'de volledige keten, niet uitsluitend frontend',
+    implementatie: ['scripts/browsertest-twaalf.mjs', 'scripts/browsertest-paginareis.mjs'],
+    test: ['scripts/browsertest/test/leadkeuze.test.mjs'],
+    review: null,
+    afhankelijk: ['NIV-04'], status: STATUS.GEDEELTELIJK,
+    bewijs: '24/24 reizen groen, 11/11 zoekintenties, 7/7 paginafamilies. De veertien nieuwe ketenreizen bestaan nog niet',
+  },
+  {
+    id: 'ACC-05', herkomst: 'FC §65', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Schaalbaarheid onder gecontroleerde lokale belasting, twaalf onderdelen, acht grootheden',
+    acceptatie: 'geen belastingtest op externe bronnen',
+    implementatie: ['scripts/rapport/test/belasting.test.mjs'],
+    test: ['scripts/rapport/test/belasting.test.mjs'],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'ACC-06', herkomst: 'FC §66', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Onafhankelijke reviews over negentien gebieden, die actief proberen de implementatie te laten falen',
+    acceptatie: 'bevestigde kritieke bevindingen hersteld en de betrokken toetsen opnieuw gedraaid',
+    implementatie: ['uitvoer/reviews-ronde3/'],
+    test: [],
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md',
+    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    bewijs: 'vier reviews met ruwe metingen; één kritieke bevinding (dashboard niet gemount) gevonden en hersteld. Vijftien van de negentien gebieden zijn nog niet apart gereviewd',
+  },
+  {
+    id: 'ACC-07', herkomst: 'FC §67', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Commerciële eindacceptatie vanuit acht perspectieven met acht te beantwoorden vragen',
+    acceptatie: 'de volledige commerciële keten is aantoonbaar bruikbaar',
+    implementatie: ['docs/strategisch-dossier/commerciele-acceptatie.md'],
+    test: [],
+    review: null,
+    afhankelijk: ['NIV-04', 'OFF-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+
+  /* =================================================== M · OPLEVERING ==== */
+  {
+    id: 'OPL-01', herkomst: 'FC §73', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Één geïntegreerd, lokaal startbaar platform met negentien onderdelen',
+    acceptatie: 'geen verzameling afzonderlijke demonstraties',
+    implementatie: ['scripts/start.mjs'],
+    test: ['scripts/test/start.test.mjs'],
+    review: null,
+    afhankelijk: ['PROD-05', 'NIV-04'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'OPL-02', herkomst: 'FC §76', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Reproduceerbare commerciële demonstratie van landingspagina tot offertevoorbereiding, meerdere klanttypen',
+    acceptatie: 'toont hoe Capacity, Area, Property en Opportunity Intelligence samen de uitkomst bepalen',
+    implementatie: ['scripts/demonstratie.mjs'],
+    test: ['scripts/test/demonstratie.test.mjs'],
+    review: null,
+    afhankelijk: ['OPL-01'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'OPL-03', herkomst: 'FC §79 + §80', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Definitieve ZIP uit de definitieve gecontroleerde commit, met volledig manifest',
+    acceptatie: 'exacte Final SHA, schone werkboom, juiste artefactaantallen, geldige checksums, onafhankelijk uitgepakt en geverifieerd',
+    implementatie: ['scripts/oplevering.mjs', 'scripts/pakket.mjs'],
+    test: ['scripts/test/oplevering-consistentie.test.mjs'],
+    review: null,
+    afhankelijk: ['FUND-02'], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+  {
+    id: 'OPL-04', herkomst: 'FC §77', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Minimale resterende directie-actielijst met elf velden per actie, uitsluitend wat menselijke toegang vraagt',
+    acceptatie: 'alle zelfstandig uitvoerbare taken verwijderd; gerelateerde acties gecombineerd; één centrale activeringsprocedure',
+    implementatie: ['docs/strategisch-dossier/directie-actielijst.md'],
+    test: [],
+    review: null,
+    afhankelijk: [], status: STATUS.NIET_AFGEROND,
+    bewijs: null,
+  },
+];
+
+/* ============================================================================
+   DE CONTROLESTAND
+   ========================================================================== */
+export function controleer({ wortel = WORTEL } = {}) {
+  const fouten = [];
+  const ids = new Set();
+
+  for (const r of REQUIREMENTS) {
+    const waar = `${r.id || '(zonder id)'}`;
+    if (!r.id) { fouten.push('een requirement zonder id'); continue; }
+    if (ids.has(r.id)) fouten.push(`${waar}: dubbele id`);
+    ids.add(r.id);
+
+    for (const veld of ['herkomst', 'beschrijving', 'prioriteit', 'acceptatie', 'status']) {
+      if (!r[veld]) fouten.push(`${waar}: veld '${veld}' ontbreekt`);
+    }
+    if (r.status && !STATUS[r.status]) fouten.push(`${waar}: '${r.status}' is geen van de zeven eindstatussen van §75`);
+    if (r.prioriteit && !PRIORITEIT[r.prioriteit]) fouten.push(`${waar}: '${r.prioriteit}' is geen geldige prioriteit`);
+
+    /* EEN CLAIM ZONDER BEWIJS IS GEEN STATUS. Dit is de regel waardoor deze
+       matrix niet kan worden wat de oude backlog werd. */
+    if (EIST_BEWIJS.has(r.status) && !r.bewijs) {
+      fouten.push(`${waar}: status ${r.status} eist BEWIJS, en dat veld is leeg`);
+    }
+    if (r.status === STATUS.GEDEELTELIJK && !r.bewijs) {
+      fouten.push(`${waar}: GEDEELTELIJK zonder bewijs zegt niet WELK deel draait`);
+    }
+    if (r.status === STATUS.NIET_AFGEROND && r.bewijs) {
+      fouten.push(`${waar}: NIET_AFGEROND met bewijs — dan is de status verkeerd`);
+    }
+
+    /* PADEN WORDEN NAGELOPEN. De oude backlog wees dertien keer naar een pad
+       dat niet bestond, terwijl het onderdeel er wel was. */
+    const paden = [...(r.implementatie || []), ...(r.test || [])];
+    for (const p of paden) {
+      if (r.status === STATUS.NIET_AFGEROND) continue; // een gepland pad hoeft nog niet te bestaan
+      if (!existsSync(join(wortel, p))) {
+        fouten.push(`${waar}: pad '${p}' bestaat niet, terwijl de status ${r.status} is`);
+      }
+    }
+    for (const a of r.afhankelijk || []) {
+      if (!REQUIREMENTS.some((x) => x.id === a)) fouten.push(`${waar}: afhankelijk van onbekende id '${a}'`);
+    }
+  }
+  return { ok: fouten.length === 0, fouten, aantal: REQUIREMENTS.length };
+}
+
+export function perStatus() {
+  const uit = {};
+  for (const r of REQUIREMENTS) uit[r.status] = (uit[r.status] || 0) + 1;
+  return uit;
+}
+
+/* ---------------------------------------------------------------------- CLI */
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const argv = process.argv.slice(2);
+
+  if (argv.includes('--json')) {
+    console.log(JSON.stringify({ requirements: REQUIREMENTS, per_status: perStatus() }, null, 2));
+  } else if (argv.includes('--controle')) {
+    const c = controleer();
+    console.log(`MATRIXCONTROLE — ${c.aantal} requirements`);
+    if (c.ok) console.log('  PASS — geen fouten');
+    else { for (const f of c.fouten) console.log(`  FOUT  ${f}`); }
+    process.exit(c.ok ? 0 : 1);
+  } else if (argv.includes('--md')) {
+    console.log('# Centrale requirementsmatrix\n');
+    console.log(`Gegenereerd uit \`docs/strategisch-dossier/requirements.mjs\`. ${REQUIREMENTS.length} requirements.\n`);
+    console.log('| status | aantal |');
+    console.log('|---|---|');
+    for (const [k, v] of Object.entries(perStatus()).sort((a, b) => b[1] - a[1])) console.log(`| ${k} | ${v} |`);
+    console.log('');
+    for (const r of REQUIREMENTS) {
+      console.log(`## ${r.id} — ${r.beschrijving}\n`);
+      console.log(`| | |`);
+      console.log(`|---|---|`);
+      console.log(`| **status** | **${r.status}** |`);
+      console.log(`| prioriteit | ${r.prioriteit} |`);
+      console.log(`| herkomst | ${r.herkomst} |`);
+      console.log(`| acceptatie | ${r.acceptatie} |`);
+      console.log(`| implementatie | ${(r.implementatie || []).map((p) => `\`${p}\``).join('<br>') || '—'} |`);
+      console.log(`| testbewijs | ${(r.test || []).map((p) => `\`${p}\``).join('<br>') || '—'} |`);
+      console.log(`| reviewbewijs | ${r.review ? `\`${r.review}\`` : '—'} |`);
+      console.log(`| afhankelijk van | ${(r.afhankelijk || []).join(', ') || '—'} |`);
+      console.log(`| bewijs | ${r.bewijs || '— (nog niet afgerond)'} |`);
+      console.log('');
+    }
+  } else if (argv.includes('--open')) {
+    const open = REQUIREMENTS.filter((r) => r.status !== STATUS.VOLLEDIG_OPERATIONEEL && r.status !== STATUS.LOKAAL_OPERATIONEEL);
+    console.log(`OPEN — ${open.length} van ${REQUIREMENTS.length}\n`);
+    for (const p of ['P0', 'P1', 'P2', 'P3']) {
+      const lijst = open.filter((r) => r.prioriteit === p);
+      if (!lijst.length) continue;
+      console.log(`  ${p}`);
+      for (const r of lijst) console.log(`    ${r.id.padEnd(9)} ${r.status.padEnd(22)} ${r.beschrijving.slice(0, 64)}`);
+    }
+  } else {
+    console.log(`REQUIREMENTSMATRIX — ${REQUIREMENTS.length} requirements`);
+    for (const [k, v] of Object.entries(perStatus()).sort((a, b) => b[1] - a[1])) console.log(`  ${String(v).padStart(3)}  ${k}`);
+    console.log('');
+    for (const r of REQUIREMENTS) {
+      const merk = { VOLLEDIG_OPERATIONEEL: '✓✓', LOKAAL_OPERATIONEEL: '✓', MET_TESTADAPTER: '~', WACHT_OP_ACTIVERING: '·', GEDEELTELIJK: '½', EXTERN_GEBLOKKEERD: '✗', NIET_AFGEROND: ' ' }[r.status] || '?';
+      console.log(`  ${merk.padEnd(2)} ${r.id.padEnd(9)} [${r.prioriteit}] ${r.beschrijving.slice(0, 70)}`);
+    }
+  }
+}

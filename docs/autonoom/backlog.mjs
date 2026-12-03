@@ -1,5 +1,29 @@
 #!/usr/bin/env node
 /* ============================================================================
+   HISTORISCH REGISTER VAN RONDE 1 EN 2 — NIET MEER DE BRON VAN WAARHEID
+   ----------------------------------------------------------------------------
+   LEES DIT EERST. Dit bestand was tot 3 december 2026 "de bron van waarheid"
+   (§39 van de ronde-1-opdracht). Dat is het niet meer. De centrale
+   requirementsmatrix staat in:
+
+       docs/strategisch-dossier/requirements.mjs
+
+   §4 van de Final Completion-opdracht eist ÉÉN centrale matrix en verbiedt
+   concurrerende backlogs. Dit bestand blijft bestaan omdat een backlog die
+   zijn geschiedenis weggooit geen backlog is: de 55 taken van ronde 1 en 2
+   staan hier met hun gemeten status, en de centrale matrix verwijst ernaar.
+
+   WAAROM HET DE WAARHEID VERLOOR, en dat is gemeten en geen principe: op
+   2 december 2026 wezen DERTIEN van de 55 taken naar een pad dat niet bestond
+   terwijl het onderdeel wél gebouwd was onder een andere naam. Wie daarop
+   afgaat, concludeert dat de Opportunity Intelligence, de gebiedenlaag en de
+   afhankelijkheidsgraaf niet bestaan. De paden zijn daarna nagemeten en
+   gecorrigeerd; de les is dat een statusregister een CONTROLESTAND nodig
+   heeft, en die heeft de nieuwe matrix wel (`--controle`, als toets in de
+   centrale suite).
+   ----------------------------------------------------------------------------
+   DE OORSPRONKELIJKE KOP VAN DIT BESTAND, bewaard:
+
    CENTRALE IMPLEMENTATIEBACKLOG — de bron van waarheid (§39)
    ----------------------------------------------------------------------------
    Dit bestand IS de backlog. Geen apart document dat achterloopt: de status
