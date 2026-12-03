@@ -265,19 +265,94 @@ export function verwijder(id) {
   return true;
 }
 
+/* ============================================================================
+   HOEVEEL MAPPEN ÉÉN OPRUIMRONDE MAG BEKIJKEN
+   ----------------------------------------------------------------------------
+   WAAROM HIER EEN GRENS OP STAAT. `ruimVerlopenOp()` is volledig SYNCHROON:
+   één `readdirSync` plus per map een `statSync` en een `readFileSync` met
+   `JSON.parse`. Hij wordt elke zestig seconden aangeroepen in het proces dat
+   óók de publieke routes bedient (`api/rapport/index.js`), en een synchrone
+   ronde blokkeert de gebeurtenislus van dat proces volledig.
+
+   GEMETEN, 3 december 2026, met een lus die elke 10 ms hoort te tikken, vier
+   aanroepen op 5.000 mappen (machine bezet met negen andere sessies):
+
+     aanroep 1  1.306 ms, grootste gat in de 10ms-lus 1.296 ms
+     aanroep 2    242 ms, gat 232 ms
+     aanroep 3    200 ms, gat 190 ms
+     aanroep 4    201 ms, gat 191 ms
+     koud, in een vers proces: 3.742 ms met een gat van 3.732 ms (één meting)
+
+   Elk verzoek dat in dat gat aankomt, wacht. Dat is niet op te lossen met een
+   snellere lus: er is geen index en geen database (zie onderdeel 9 van de
+   schaalbaarheidsproef), dus de gang over de schijf blijft O(n). Wat WEL kan,
+   is de ronde BEGRENZEN en eerlijk melden dat zij niet klaar was.
+
+   DE RONDE GAAT VERDER WAAR DE VORIGE STOPTE. Zonder die voortgangsmarkering
+   zou een grens van 250 betekenen dat de 251e map nooit wordt bekeken — dan is
+   het bewaarbeleid stilgezet in plaats van begrensd. De markering is de NAAM
+   waar de vorige ronde stopte, in alfabetische orde, en bij het einde van de
+   lijst begint de volgende ronde weer vooraan.
+   ========================================================================== */
+export const RUIM_MAX_PER_RONDE = grensUitOmgeving(
+  'RAPPORT_RUIM_MAX_PER_RONDE', 250, { max: 100000 },
+);
+
+/* De naam waar de vorige ronde is gestopt. `null` betekent: vooraan beginnen. */
+let ruimVoortgang = null;
+
+/** Alleen voor toetsen: de voortgangsmarkering terugzetten. */
+export function _zetRuimVoortgang(naam = null) {
+  ruimVoortgang = naam;
+}
+
 /**
  * Ruimt verlopen rapportages op. Dit is het uitvoerende deel van het
  * bewaarbeleid; de termijn zelf is een directiebesluit en staat in één
  * omgevingsvariabele.
+ *
+ * @returns {{bekeken: number, verwijderd: number, totaal: number,
+ *            resterend: number, klaar: boolean, max_per_ronde: number,
+ *            voortgang: string|null}}
+ *   `klaar` is `false` zodra deze ronde de grens heeft geraakt en er dus nog
+ *   mappen over zijn. Een aanroeper die alles wil opruimen, roept door tot
+ *   `klaar` waar is.
  */
-export function ruimVerlopenOp({ nu = Date.now() } = {}) {
-  if (!existsSync(WORTEL)) return { bekeken: 0, verwijderd: 0 };
+export function ruimVerlopenOp({ nu = Date.now(), maxPerRonde = RUIM_MAX_PER_RONDE } = {}) {
+  /* EEN ONBRUIKBARE GRENS IS GEEN GRENS, en `0` is iets anders dan
+     `undefined`. `Math.max(1, ...)` maakt van een nul of een NaN geen stille
+     ronde van nul mappen: dan zou het bewaarbeleid uitstaan zonder dat iemand
+     het ziet. */
+  const grens = Number.isFinite(maxPerRonde) && maxPerRonde > 0
+    ? Math.floor(maxPerRonde) : RUIM_MAX_PER_RONDE;
+  if (!existsSync(WORTEL)) {
+    return {
+      bekeken: 0, verwijderd: 0, totaal: 0, resterend: 0, klaar: true,
+      max_per_ronde: grens, voortgang: null,
+    };
+  }
+  /* GESORTEERD, want anders heeft 'verdergaan waar de vorige ronde stopte'
+     geen betekenis: `readdirSync` belooft geen orde. */
+  const namen = readdirSync(WORTEL).sort();
+  let begin = 0;
+  if (ruimVoortgang !== null) {
+    const i = namen.findIndex((n) => n > ruimVoortgang);
+    begin = i === -1 ? 0 : i;
+  }
+
   let bekeken = 0;
   let verwijderd = 0;
-  for (const naam of readdirSync(WORTEL)) {
+  let laatste = null;
+  let index = begin;
+  while (bekeken < grens && index < namen.length) {
+    const naam = namen[index];
+    index += 1;
     const map = join(WORTEL, naam);
-    if (!statSync(map).isDirectory()) continue;
+    let isMap = false;
+    try { isMap = statSync(map).isDirectory(); } catch { isMap = false; }
+    if (!isMap) continue;
     bekeken += 1;
+    laatste = naam;
     const meta = geldigId(naam) ? lees(naam) : null;
     /* Een map zonder leesbare meta is geen rapportage van deze engine. Die
        laten wij staan: iets stilzwijgend verwijderen wat wij niet herkennen,
@@ -285,7 +360,21 @@ export function ruimVerlopenOp({ nu = Date.now() } = {}) {
     if (!meta) continue;
     if (isVerlopen(meta, { nu })) { verwijder(naam); verwijderd += 1; }
   }
-  return { bekeken, verwijderd };
+
+  const klaar = index >= namen.length;
+  ruimVoortgang = klaar ? null : laatste;
+  return {
+    bekeken,
+    verwijderd,
+    /* HET TOTAAL EN HET BEKEKEN AANTAL ZIJN TWEE GROOTHEDEN, en zij staan hier
+       naast elkaar zodat `verwijderd: 0` niet leest als 'er is niets verlopen'
+       terwijl de ronde de helft niet heeft gezien. */
+    totaal: namen.length,
+    resterend: Math.max(0, namen.length - index),
+    klaar,
+    max_per_ronde: grens,
+    voortgang: ruimVoortgang,
+  };
 }
 
 /** Alles van één aanvrager verwijderen — een verwijderingsverzoek (AVG art. 17). */
@@ -313,15 +402,49 @@ export function verwijderVoorSleutel(zoeksleutel) {
  * Een map met een onleesbare of ontbrekende meta.json wordt OVERGESLAGEN en
  * niet als lege regel opgevoerd: een lijst met gaten erin leest als verlies.
  * Het aantal overgeslagen mappen komt wel mee, zodat het niet stil blijft.
+ *
+ * DE AFKAPPING WORDT GEMELD, en dat was de bevinding. Deze functie gaf
+ * `totaal: rijen.length` over ALLE rijen naast `rapportages: rijen.slice(0,
+ * limiet)` over de eerste tweehonderd, zonder één veld dat zei dat er was
+ * afgekapt. Gemeten op 3 december 2026 met 5.000 rapportages op schijf gaf
+ * `/api/intern/beheer/overzicht` dit:
+ *
+ *     totaal 5000
+ *     per_status  {ONVOLDOENDE_DATA:50, IN_BEHANDELING:50, MISLUKT:50, GEREED:50}  som 200
+ *     congestie.over 200 · afname.beperkt 100
+ *     velden die een afkapping melden: GEEN
+ *
+ * Een totaal van vijfduizend naast een verdeling die optelt tot tweehonderd.
+ * `overgeslagen` dekte dat niet: dat veld gaat over ONLEESBARE meta's en niet
+ * over de limiet, en bleef dus nul.
+ *
+ * WAT ER NU BIJ KOMT: `afgekapt`, `limiet`, `geteld_over` en een statusverdeling
+ * over het GEHELE bestand. Die verdeling heet met opzet
+ * `per_status_over_alles` en niet `per_status`: `api/rapport/beheer.js` zet een
+ * eigen `per_status` NA de spread van deze uitkomst, en in een objectliteral
+ * wint de laatste sleutel — een gelijknamig veld zou daar stil worden
+ * overschreven en dan zou deze reparatie onzichtbaar zijn.
+ *
+ * DE KOSTEN WORDEN GEMETEN EN NIET WEGGENOMEN. Deze functie leest per map een
+ * meta.json; dat is O(n) en blijft O(n) zolang er geen index is. Gemeten,
+ * zeven metingen per stap, machine bezet: mediaan 1 ms bij 0 rapportages,
+ * 11 ms bij 200, 37 ms bij 1.000 en 163 ms bij 5.000. `duur_ms` en `gelezen`
+ * staan daarom in de uitkomst, zodat die prijs in een dossier zichtbaar is in
+ * plaats van verrassend.
  */
 export function lijst({ limiet = 200, nu = Date.now() } = {}) {
+  const begonnen = Date.now();
   let mappen;
   try {
     mappen = readdirSync(WORTEL, { withFileTypes: true })
       .filter((d) => d.isDirectory() && geldigId(d.name))
       .map((d) => d.name);
   } catch {
-    return { rapportages: [], overgeslagen: 0, totaal: 0 };
+    return {
+      rapportages: [], overgeslagen: 0, totaal: 0, geteld_over: 0,
+      limiet, afgekapt: false, per_status_over_alles: {}, gelezen: 0, duur_ms: 0,
+      telling_gaat_over: 'er is geen opslagmap; er valt niets te tellen',
+    };
   }
 
   const rijen = [];
@@ -353,7 +476,39 @@ export function lijst({ limiet = 200, nu = Date.now() } = {}) {
   }
 
   rijen.sort((a, b) => String(b.aangemaakt || '').localeCompare(String(a.aangemaakt || '')));
-  return { rapportages: rijen.slice(0, limiet), overgeslagen, totaal: rijen.length };
+
+  /* DE VERDELING OVER ALLES, en niet over de eerste tweehonderd. Dit is de
+     telling die bij `totaal` hoort; wie over de afgekapte verzameling telt,
+     krijgt een som die niet op het totaal uitkomt. */
+  const perStatusOverAlles = {};
+  for (const r of rijen) {
+    /* `undefined` is een eigen bak en geen 'onbekend'. Een rapportage zonder
+       status is een defect en hoort niet samen te vallen met een status die
+       toevallig zo heet. */
+    const sleutel = r.status === undefined || r.status === null ? 'ZONDER_STATUS' : String(r.status);
+    perStatusOverAlles[sleutel] = (perStatusOverAlles[sleutel] || 0) + 1;
+  }
+
+  const grens = Number.isFinite(limiet) && limiet > 0 ? Math.floor(limiet) : rijen.length;
+  const afgekapt = rijen.length > grens;
+  return {
+    rapportages: rijen.slice(0, grens),
+    overgeslagen,
+    totaal: rijen.length,
+    /* VIER VELDEN DIE DE AFKAPPING ZICHTBAAR MAKEN. */
+    geteld_over: rijen.length,
+    limiet: grens,
+    afgekapt,
+    per_status_over_alles: perStatusOverAlles,
+    telling_gaat_over: afgekapt
+      ? `er staan ${rijen.length} rapportages op schijf; dit antwoord draagt de ${grens} nieuwste. `
+        + '`totaal`, `geteld_over` en `per_status_over_alles` gaan over ALLE rapportages; elke '
+        + 'telling die over `rapportages` wordt gemaakt, gaat over de afgekapte verzameling.'
+      : `alle ${rijen.length} rapportages staan in dit antwoord; er is niets afgekapt`,
+    /* WAT DEZE AANROEP HEEFT GEKOST. */
+    gelezen: mappen.length,
+    duur_ms: Date.now() - begonnen,
+  };
 }
 
 export function publiekeStatus(meta) {

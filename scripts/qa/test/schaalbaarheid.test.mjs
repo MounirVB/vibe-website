@@ -103,15 +103,92 @@ describe('de twaalf onderdelen van §65', () => {
       `de keten kwam na de belasting niet terug: ${uit.inhoud.herstelgedrag.na_belasting.status}`);
   });
 
-  test('een kwantiel over weinig metingen draagt die waarschuwing', () => {
-    /* Zonder dit leest 'p95 = 3.266 ms' als een statistische uitspraak terwijl
-       het bij vijf metingen gewoon de vijfde waarde is. */
+  test('elk kwantiel draagt zijn POSITIE en het voorbehoud, ongeacht het aantal metingen', () => {
+    /* ======================================================================
+       DEZE TOETS SLOEG PRECIES DE GRENS OVER DIE HIJ MOEST DEKKEN.
+       ----------------------------------------------------------------------
+       Hier stond `if (!o.n || o.n >= 20) continue;`, en de waarschuwing in
+       `grootheden()` hing aan `n < 20`. Onderdeel 4 draait op exact twintig —
+       `const n = schaal(20)` — dus daar viel het voorbehoud weg, en deze toets
+       sloeg juist dat onderdeel over. Daar kwam bij dat de proef hier
+       uitsluitend met `--licht` wordt gedraaid, waardoor onderdeel 4 op tien
+       staat: de grensregel werd nul keer uitgevoerd.
+
+       Een kwantiel uit `grootheden()` is bij ELK eindig aantal een POSITIE in
+       de gesorteerde reeks. Het voorbehoud hoort er dus altijd te staan, met
+       `n` erin en met de positie van p95 erbij. De grensgevallen n=19/20/21
+       worden rechtstreeks op de functie gemeten in
+       `scripts/qa/test/schaalbaarheid-instrument.test.mjs`, zonder dat daarvoor
+       de hele proef hoeft te draaien.
+       ====================================================================== */
     for (const o of uit.inhoud.onderdelen) {
-      if (!o.n || o.n >= 20) continue;
+      if (!o.n) continue;
       assert.match(o.waarschuwing || '', /POSITIE in de reeks/,
         `'${o.naam}' rapporteert p90 en p95 over ${o.n} metingen zonder de waarschuwing dat dat een `
         + 'positie is en geen percentiel');
+      assert.match(o.waarschuwing, new RegExp(`\\b${o.n}\\b`),
+        `'${o.naam}' draagt een voorbehoud zonder het aantal metingen erin`);
+      assert.ok(o.kwantielposities?.p95,
+        `'${o.naam}' meldt een p95 zonder te zeggen de hoeveelste van ${o.n} dat is`);
     }
+  });
+
+  test('het geheugen staat in het dossier met twee namen: een ondergrens en een piek', () => {
+    /* §24: een acceptatiemechanisme meet wat het beweert. `ps -o rss= -p <pid>`
+       meet het serverproces ALLEEN, en de PDF-stap start daar een browser
+       onder; gemeten viel 45 % van de procesboom buiten dat getal. Het stond
+       afgedrukt als "PIEK ... MB tijdens de proef". */
+    const h = uit.inhoud.herstelgedrag || {};
+    assert.equal(h.geheugen_piek_mb, undefined,
+      'het veld `geheugen_piek_mb` bestaat nog; dat was de naam die een ondergrens een piek noemde');
+    assert.equal(typeof h.geheugen_piek_eigen_proces_mb, 'number',
+      'er staat geen geheugengetal over het serverproces alleen');
+    assert.equal(h.geheugen_piek_eigen_proces_is_ondergrens, true,
+      'het getal over het serverproces noemt zich geen ondergrens');
+    assert.equal(typeof h.geheugen_bemonsteringen, 'number',
+      'de geheugenpiek staat er zonder het aantal bemonsteringen');
+    assert.ok(h.geheugen_bemonsteringen > 0,
+      'er is geen enkele bemonstering van het geheugen gedaan');
+    assert.equal(typeof h.geheugen_piek_procesboom_mb, 'number',
+      'er staat geen piek over de procesboom in het dossier');
+    assert.ok(h.geheugen_piek_procesboom_mb >= h.geheugen_piek_eigen_proces_mb,
+      `de procesboom (${h.geheugen_piek_procesboom_mb} MB) is kleiner dan het serverproces alleen `
+      + `(${h.geheugen_piek_eigen_proces_mb} MB); dan telt de boom zijn eigen wortel niet mee`);
+  });
+
+  test('onderdeel 2 zegt welke weg de gebiedsrapportage heeft gelopen', () => {
+    /* Zonder dit staat er een tijd naast de naam van een grote gemeente, en
+       leest die tijd als een uitspraak over omvang terwijl de gebiedsaggregatie
+       uit een voorberekend profiel komt. */
+    const o = uit.inhoud.onderdelen.find((x) => /grote gemeenten/.test(x.naam));
+    assert.ok(o, 'onderdeel 2 staat niet in de uitkomst');
+    if (!o.n) return;
+    assert.ok(o.gemeten_weg, 'onderdeel 2 zegt niet welke weg er is gelopen');
+    assert.ok(Array.isArray(o.gemeten_weg.per_gemeente) && o.gemeten_weg.per_gemeente.length,
+      'er staat geen stand per gemeente bij');
+    for (const g of o.gemeten_weg.per_gemeente) {
+      assert.ok(['PROFIELCACHE', 'TELWEG', 'NIET_VASTGESTELD'].includes(g.weg),
+        `'${g.gemeente}' draagt een onbekende weg: ${g.weg}`);
+    }
+    assert.match(String(o.gemeten_weg.ongecachete_telweg), /NIET GEMETEN/,
+      'er staat niet dat de ongecachete telweg niet is gemeten');
+  });
+
+  test('onderdeel 3 telt een weigering door het plafond niet als fout van de keten', () => {
+    /* De portefeuilleroute adverteerde 2 MiB terwijl de JSON-ontleder van de
+       server bij ~8 kB weigerde; onderdeel 3 meldde dat als 66,7 % FOUT over
+       verzoeken die de route nooit heeft gezien. */
+    const o = uit.inhoud.onderdelen.find((x) => /grote portefeuilles/.test(x.naam));
+    assert.ok(o, 'onderdeel 3 staat niet in de uitkomst');
+    if (!o.n) return;
+    assert.ok(o.plafond, 'onderdeel 3 meldt geen plafond');
+    assert.equal(o.plafond.inhoudssoort, 'text/csv',
+      'de lijst gaat nog via de JSON-weg, waar het plafond van een andere laag geldt');
+    assert.equal(o.plafond.fouten_van_de_keten, 0,
+      `onderdeel 3 meldt ${o.plafond.fouten_van_de_keten} fout(en) van de keten: ${o.extra}`);
+    assert.ok(o.plafond.grootste_aangenomen_bytes > 8 * 1024,
+      `de grootste aangenomen lijst is ${o.plafond.grootste_aangenomen_bytes} B; dan is de 8 kB-grens `
+      + 'van de JSON-ontleder nog altijd de werkelijke grens');
   });
 
   test('wat NIET is gemeten, draagt een reden', () => {

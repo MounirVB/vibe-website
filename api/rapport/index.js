@@ -154,7 +154,23 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
     perIp.schoon(); perEmail.schoon();
     const grens = Date.now() - VENSTER_MS;
     for (const [k, v] of idempotent) if (v.tijd < grens) idempotent.delete(k);
-    opslag.ruimVerlopenOp();
+    /* ======================================================================
+       DE OPRUIMING IS BEGRENSD, want zij draait SYNCHROON in het proces dat
+       hieronder de publieke routes bedient. Gemeten op 5.000 mappen blokkeerde
+       één ongegrensde ronde de gebeurtenislus 1.306 ms koud en 200 tot 242 ms
+       warm; elk verzoek dat in dat gat aankwam, wachtte. `ruimVerlopenOp()`
+       bekijkt nu ten hoogste `RUIM_MAX_PER_RONDE` mappen per ronde en gaat de
+       volgende ronde verder waar deze stopte.
+
+       NIET KLAAR IS GEEN FOUT EN HOORT WEL IN HET LOGBOEK: een bewaarbeleid dat
+       structureel niet rondkomt, is iets wat een beheerder moet kunnen zien. */
+    const geruimd = opslag.ruimVerlopenOp();
+    if (!geruimd.klaar) {
+      logger('de opruimronde was begrensd en nog niet klaar', {
+        bekeken: geruimd.bekeken, verwijderd: geruimd.verwijderd,
+        resterend: geruimd.resterend, totaal: geruimd.totaal,
+      });
+    }
   }, 60_000);
   schoonmaak.unref?.();
 
@@ -231,8 +247,33 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
 
     const aangeboden = wachtrij.bied({ rapport_id, aanvraag: v.aanvraag, contact: v.contact, correlatie });
     if (!aangeboden.ok) {
-      opslag.markeerMislukt(rapport_id, aangeboden.reden);
+      /* ======================================================================
+         EEN WEIGERING LAAT NIETS ACHTER. Hier stond `markeerMislukt()`, en dat
+         was op twee manieren onwaar.
+
+         ER IS NIETS MISLUKT. De server heeft de aanvraag AFGEWEZEN omdat de rij
+         vol was; dat is een grens die werkt. `MISLUKT` is de status van werk
+         dat is geprobeerd en stukliep.
+
+         EN HET LIET EEN PERSOONSGEGEVEN STAAN. `opslag.maakAan()` hierboven
+         heeft al een map met een meta.json weggeschreven met de straat, het
+         huisnummer en de plaats van de aanvraag erin. Bij een woonadres is dat
+         een persoonsgegeven. De aanvrager kreeg daarbij `rapport_id: null`
+         terug, dus hij kon die map niet opvragen en niet laten verwijderen.
+
+         GEMETEN, 3 december 2026, zes aanvragen tegen een rij van één:
+           HTTP 202 × 2, HTTP 503 × 4
+           mappen op schijf: {"IN_BEHANDELING":2,"MISLUKT":4}
+           wachtrij: mislukt 0, afgewezen 4
+         Vier mappen met een adres, naast een wachtrij die zelf `mislukt: 0`
+         meldde. De opslag en de teller spraken elkaar tegen.
+
+         DE OPSLAG WORDT DUS OPGERUIMD en de idempotentiesleutel vrijgegeven,
+         zodat een volgende poging een nieuwe aanvraag is en geen herhaling van
+         iets wat nooit heeft bestaan. */
+      opslag.verwijder(rapport_id);
       idempotent.delete(sleutel);
+      logger('aanvraag afgewezen; de opslag is opgeruimd', { correlatie, reden: aangeboden.reden });
       res.setHeader('Retry-After', String(aangeboden.retryNa));
       return res.status(503).json({ ok: false, fout: 'druk', waarom: 'het is nu te druk; probeert u het over enkele minuten opnieuw' });
     }

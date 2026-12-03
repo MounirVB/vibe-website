@@ -61,6 +61,70 @@ import {
    beslaan 6,4 kB, dus twee megabyte is ruim duizend panden. */
 export const MAX_PORTEFEUILLE_BYTES = 2 * 1024 * 1024;
 
+/* ============================================================================
+   DE INHOUDSSOORT VAN EEN OBJECTLIJST — `text/csv` EN NIET JSON
+   ----------------------------------------------------------------------------
+   DEZE ROUTE ADVERTEERDE EEN GRENS DIE 256× ONBEREIKBAAR WAS, en dat was geen
+   rekenfout maar een laag die de andere niet kende.
+
+   GEMETEN, 3 december 2026, op de ontwikkelserver die de schaalbaarheidsproef
+   zelf start, met oplopende lijsten in het JSON-veld `csv`:
+
+     185 rijen · csv  7.951 B · body  8.146 B → HTTP 200
+     190 rijen · csv  8.162 B · body  8.362 B → HTTP 413
+     500 rijen · csv 21.607 B               → HTTP 413
+     geadverteerd: 2.097.152 B → factor 256 onbereikbaar
+
+   De 413 kwam NIET van de controle hieronder maar van `express.json({ limit:
+   '8kb' })`, die in `scripts/dev-server.mjs` en `api/server.js` VÓÓR deze
+   router staat. Die middleware leest het lichaam en weigert het voordat de
+   router aan bod komt; een route-eigen plafond komt dan niet aan de beurt. En
+   het antwoord was ook niet de eigen tekst van deze route maar
+   `{"fout":"onverwacht"}` uit de foutafhandeling.
+
+   DE OORZAAK WORDT WEGGENOMEN DOOR DE LIJST NIET ALS JSON AAN TE NEMEN.
+   `express.json()` ontleedt alleen een lichaam met inhoudssoort
+   `application/json`; een lichaam met `text/csv` laat hij ongemoeid. Deze route
+   krijgt daarom haar EIGEN ontleder op haar EIGEN inhoudssoort, met haar eigen
+   plafond — en dan is het geadverteerde getal ook het afgedwongen getal.
+
+   DE JSON-WEG BLIJFT BESTAAN voor een kleine lijst, maar het plafond daarvan
+   wordt NIET door deze route gezet. De droogloop zegt dat per weg; een getal
+   voorspiegelen dat een andere laag weerlegt, is precies hoe deze bevinding is
+   ontstaan.
+   ========================================================================== */
+export const PORTEFEUILLE_INHOUDSSOORT = 'text/csv';
+
+/* `express.text()` en niet `express.raw()`: wat hier binnenkomt is tekst met
+   een tekenset, en de route rekent in `Buffer.byteLength(csv, 'utf8')`.
+
+   EXACT ÉÉN INHOUDSSOORT, en `text/plain` staat er met opzet NIET bij. Mijn
+   eerste versie nam die er wel in, en dan neemt de route iets aan wat de
+   droogloop niet adverteert — precies de vorm van bevinding B4, alleen de
+   andere kant op. Wat hier wordt aangenomen, is wat de droogloop noemt. */
+const portefeuilleOntleder = express.text({
+  type: PORTEFEUILLE_INHOUDSSOORT,
+  limit: MAX_PORTEFEUILLE_BYTES,
+});
+
+/* DE WEIGERING VAN DE ONTLEDER KRIJGT HET ANTWOORD VAN DEZE ROUTE.
+   Een vier-argumentsfunctie in de keten van één route is in express een
+   foutafhandelaar voor JUIST die route. Zo blijft de 413 met de eigen tekst van
+   deze route erbij, en gaat elke andere fout ongemoeid naar de app door — een
+   brede foutafhandelaar op de hele router zou ook echte 500'en opvangen. */
+// eslint-disable-next-line no-unused-vars
+function portefeuilleOntleedfout(fout, req, res, next) {
+  if (fout?.type === 'entity.too.large') {
+    return res.status(413).json({
+      ok: false,
+      waarom: `de lijst is groter dan ${MAX_PORTEFEUILLE_BYTES} bytes`,
+      max_bytes: MAX_PORTEFEUILLE_BYTES,
+      inhoudssoort: PORTEFEUILLE_INHOUDSSOORT,
+    });
+  }
+  return next(fout);
+}
+
 /* GEMETEN, EN IK LIEP ER ZELF IN. `GEGEVENS` is een ARRAY van zeventien
    objecten met een `sleutel`, geen object dat op die sleutel is geïndexeerd.
    De eerste versie van deze router testte `sleutel in GEGEVENS` — dat is bij
@@ -309,7 +373,14 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
      toestanden er zijn, welke overgang vanaf welke toestand mag, en hoe de
      lopende dossiers erover verdeeld staan. */
   routes.get('/niveaus', (_req, res) => {
-    const lijst = opslag.lijst({ nu: nu() });
+    /* DE LIMIET STAAT HIER EXPLICIET, en de afkapping gaat mee in het antwoord.
+       Hier stond `opslag.lijst({ nu: nu() })`, dus de standaardlimiet van
+       tweehonderd — en dit overzicht meldde daarna `verdeling` en `dossiers`
+       over die tweehonderd zonder dat ergens stond dat er was afgekapt. Bij
+       5.000 rapportages op schijf las een beheerder dus een verdeling over 4 %
+       van zijn dossiers als de verdeling van zijn keten. */
+    const LIMIET = 200;
+    const lijst = opslag.lijst({ limiet: LIMIET, nu: nu() });
     const perToestand = {};
     const perNiveau = {};
     const dossiers = [];
@@ -375,7 +446,32 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       ])),
       gegevenssoorten: GEGEVENSSLEUTELS.size,
       gegevenssleutels: [...GEGEVENSSLEUTELS],
-      verdeling: { per_toestand: perToestand, per_niveau: perNiveau },
+      /* WAAR DE VERDELING OVER GAAT. Vier velden, en zij horen bij elkaar: een
+         percentage zonder noemer is geen meting. `rapportages_totaal` is het
+         aantal op schijf, `dossiers_geteld` het aantal dat deze verdeling
+         draagt. Zijn die niet gelijk, dan staat `afgekapt` op waar. */
+      rapportages_totaal: lijst.totaal ?? null,
+      dossiers_geteld: dossiers.length,
+      limiet: lijst.limiet ?? LIMIET,
+      afgekapt: Boolean(lijst.afgekapt),
+      verdeling: {
+        per_toestand: perToestand,
+        per_niveau: perNiveau,
+        gaat_over: dossiers.length,
+        van_totaal: lijst.totaal ?? null,
+        ...(lijst.afgekapt
+          ? {
+            waarschuwing:
+              `deze verdeling gaat over de ${dossiers.length} NIEUWSTE rapportages van `
+              + `${lijst.totaal} op schijf; zij is geen verdeling over de hele keten`,
+          }
+          : {}),
+      },
+      /* De statusverdeling over ALLE rapportages komt uit de opslaglaag en gaat
+         wél over het geheel; zij staat hier zodat het verschil met de verdeling
+         hierboven leesbaar is. */
+      per_status_over_alles: lijst.per_status_over_alles ?? null,
+      opslag_leeskosten: { gelezen: lijst.gelezen ?? null, duur_ms: lijst.duur_ms ?? null },
       dossiers,
       /* EEN DOSSIER WORDT LUI AANGELEGD. `aangelegd: false` betekent niet dat
          er iets mis is: zolang niemand gegevens aanlevert of een toestand
@@ -833,18 +929,55 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
      bestand op schijf gezet: wie een klantlijst bewaart, erft een
      bewaartermijn en een verwerkersovereenkomst, en dat is een besluit van de
      directie en niet van een route. */
-  routes.post('/portefeuille', (req, res) => {
-    const { csv, droog = false } = req.body || {};
+  routes.post('/portefeuille', portefeuilleOntleder, portefeuilleOntleedfout, (req, res) => {
+    /* TWEE WEGEN NAAR DEZELFDE VERWERKING. Komt het lichaam als `text/csv`
+       binnen, dan IS het lichaam de lijst en heeft `express.text()` er een
+       string van gemaakt. Komt het als JSON, dan staat de lijst in het veld
+       `csv` — en dan geldt het plafond van de JSON-ontleder van de server, niet
+       dat van deze route. */
+    const alsTekst = typeof req.body === 'string' ? req.body : null;
+    const alsJson = (alsTekst === null && req.body && typeof req.body === 'object') ? req.body : {};
+    const csv = alsTekst !== null ? alsTekst : alsJson.csv;
+    const droog = alsTekst !== null ? false : (alsJson.droog ?? false);
+    const weg = alsTekst !== null ? PORTEFEUILLE_INHOUDSSOORT : 'application/json';
 
     if (droog === true && !csv) {
       /* De droogloop: wat deze route AAN zou nemen, zonder iets aan te nemen.
          Hiermee kan een nameting vaststellen dat de ontsluiting bestaat zonder
-         een klantlijst te hoeven verzinnen. */
+         een klantlijst te hoeven verzinnen.
+
+         ZIJ ZEGT PER WEG WELK PLAFOND GELDT. Hier stond alleen `max_bytes: 2
+         MiB`, en dat getal was op de JSON-weg onbereikbaar omdat een ontleder
+         vóór deze router het lichaam al weigert. Een droogloop die een grens
+         adverteert die een andere laag weerlegt, is een meetinstrument dat
+         liegt — en de schaalbaarheidsproef heeft dat als 66,7 % FOUT
+         gerapporteerd over verzoeken die deze route nooit heeft gezien. */
       return res.json({
         ok: true,
         droog: true,
-        aanneemt: 'een CSV-tekst in het veld `csv`',
+        aanneemt: `een CSV-tekst: het hele lichaam bij ${PORTEFEUILLE_INHOUDSSOORT}, of het veld \`csv\` bij application/json`,
         max_bytes: MAX_PORTEFEUILLE_BYTES,
+        inhoudssoort: PORTEFEUILLE_INHOUDSSOORT,
+        wegen: [
+          {
+            inhoudssoort: PORTEFEUILLE_INHOUDSSOORT,
+            lichaam: 'de CSV-tekst zelf',
+            max_bytes: MAX_PORTEFEUILLE_BYTES,
+            plafond_gezet_door: 'deze route',
+            aanbevolen: true,
+          },
+          {
+            inhoudssoort: 'application/json',
+            lichaam: 'het veld `csv`',
+            max_bytes: null,
+            plafond_gezet_door: 'de JSON-ontleder van de server, vóór deze router',
+            aanbevolen: false,
+            waarschuwing:
+              'Het plafond van de JSON-weg wordt NIET door deze route gezet en is hier dus niet '
+              + 'bekend. Een lijst van betekenis hoort via ' + PORTEFEUILLE_INHOUDSSOORT
+              + ' te komen; dan is het geadverteerde plafond ook het afgedwongen plafond.',
+          },
+        ],
         bewaart: false,
         waarom_niet_bewaard:
           'Een geüploade objectlijst van een klant wordt hier verwerkt en niet opgeslagen. Opslag '
@@ -853,12 +986,21 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     }
 
     if (typeof csv !== 'string' || !csv.trim()) {
-      return res.status(422).json({ ok: false, waarom: 'geef de objectlijst mee als CSV-tekst in het veld `csv`' });
+      return res.status(422).json({
+        ok: false,
+        waarom: `geef de objectlijst mee als CSV-tekst: het hele lichaam bij ${PORTEFEUILLE_INHOUDSSOORT}, of het veld \`csv\` bij application/json`,
+        weg,
+      });
     }
+    /* DE TWEEDE GORDEL, en hij is niet overbodig: op de JSON-weg komt de tekst
+       niet langs `portefeuilleOntleder`, dus daar is dit de enige controle van
+       deze route. */
     if (Buffer.byteLength(csv, 'utf8') > MAX_PORTEFEUILLE_BYTES) {
       return res.status(413).json({
         ok: false,
         waarom: `de lijst is groter dan ${MAX_PORTEFEUILLE_BYTES} bytes`,
+        max_bytes: MAX_PORTEFEUILLE_BYTES,
+        weg,
       });
     }
 
@@ -869,7 +1011,9 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       return res.status(422).json({ ok: false, waarom: `de lijst kon niet worden gelezen: ${e.message}` });
     }
 
-    return res.json({ ok: true, portefeuille: uit, bewaard: false });
+    return res.json({
+      ok: true, portefeuille: uit, bewaard: false, weg, bytes: Buffer.byteLength(csv, 'utf8'),
+    });
   });
 
   return routes;

@@ -1,0 +1,332 @@
+/* ============================================================================
+   TOETS — HET SCHAALBAARHEIDSINSTRUMENT MEET WAT HET RAPPORTEERT (§24)
+   ----------------------------------------------------------------------------
+   node --test scripts/qa/test/schaalbaarheid-instrument.test.mjs
+
+   WAAROM DEZE TOETS NAAST `schaalbaarheid.test.mjs` STAAT EN NIET ERIN.
+   Dat bestand DRAAIT de hele proef: twaalf onderdelen, met `--licht`, en elke
+   rapportage doet ongeveer vijf verzoeken naar PDOK, de 3DBAG en PVGIS. Dat
+   duurt tientallen minuten en belast registers van derden, dus het is geen
+   plek om een grensgeval van een rekenfunctie te toetsen. En precies daar zat
+   de blinde vlek: onderdeel 4 draait op n=20, de proef werd daar alleen met
+   `--licht` gedraaid (n=10), en de grens bij twintig werd dus nooit geraakt.
+
+   Deze toets draait de gewraakte functies RECHTSTREEKS, uit de ECHTE bron,
+   zonder één verzoek naar buiten en zonder de opstelling te starten. Drie
+   bevindingen van de schaalbaarheidsreview van 3 december 2026:
+
+     B2  de geheugenmeting was een ONDERGRENS die zichzelf een piek noemde
+     B3  'grote gemeenten' meet de profielcache en niet de telweg
+     B9  het kwantielvoorbehoud viel weg op precies de grens van twintig
+
+   DE FUNCTIES KOMEN UIT DE BRON EN NIET UIT EEN KOPIE. `schaalbaarheid.mjs` is
+   een script: bij importeren start het een server. Daarom wordt de tekst van de
+   functie uit het bestand geknipt en uitgevoerd. Staat de functie er niet meer
+   of heet zij anders, dan faalt deze toets met die reden — een toets die zijn
+   eigen aanknopingspunt kwijt is, mag niet groen worden.
+   ========================================================================== */
+import { test, describe, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const BRONPAD = join(WORTEL, 'scripts', 'qa', 'schaalbaarheid.mjs');
+const BRON = readFileSync(BRONPAD, 'utf8');
+
+/* OP DE CODE EN NIET OP DE BRON. Deze repository heeft negen keer een poort
+   gehad die haar eigen toelichting las; het commentaar gaat er daarom eerst
+   uit, en wat overblijft is wat het script werkelijk doet. */
+const CODE = BRON.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/**
+ * De tekst van één functie op het hoogste niveau.
+ *
+ * EERST DE PARAMETERLIJST UIT, en dat is geen detail: `function grootheden(
+ * waarden, { fouten = 0 } = {})` opent een accolade in zijn PARAMETERS. Mijn
+ * eerste versie zocht de eerste `{` na de naam, vond die accolade, en knipte de
+ * functie af op 58 tekens — de toets viel om met een syntaxfout in plaats van
+ * met een bevinding. De haakjes worden daarom eerst gebalanceerd, en pas daarna
+ * begint het LICHAAM.
+ */
+function functietekst(naam) {
+  const m = new RegExp(`(?:^|\\n)function ${naam}\\s*\\(`).exec(CODE);
+  if (!m) return null;
+  const begin = m.index + (m[0].startsWith('\n') ? 1 : 0);
+  let haakjes = 0;
+  let na = -1;
+  for (let i = CODE.indexOf('(', begin); i < CODE.length; i += 1) {
+    if (CODE[i] === '(') haakjes += 1;
+    else if (CODE[i] === ')') {
+      haakjes -= 1;
+      if (haakjes === 0) { na = i + 1; break; }
+    }
+  }
+  if (na === -1) return null;
+  const open = CODE.indexOf('{', na);
+  if (open === -1) return null;
+  let diepte = 0;
+  for (let i = open; i < CODE.length; i += 1) {
+    if (CODE[i] === '{') diepte += 1;
+    else if (CODE[i] === '}') {
+      diepte -= 1;
+      if (diepte === 0) return CODE.slice(begin, i + 1);
+    }
+  }
+  return null;
+}
+
+/**
+ * Eén functie uit de bron, uitvoerbaar.
+ *
+ * `vrij` zijn de namen die de functie van buiten nodig heeft; zij worden als
+ * parameter meegegeven in plaats van als globale waarde, zodat een functie die
+ * stil een nieuwe afhankelijkheid krijgt, hier omvalt en niet stil iets anders
+ * meet.
+ */
+function uitDeBron(naam, vrij = {}) {
+  const tekst = functietekst(naam);
+  assert.ok(tekst, `de functie \`${naam}\` staat niet in ${BRONPAD}; deze toets heeft geen aanknopingspunt`);
+  const namen = Object.keys(vrij);
+  // eslint-disable-next-line no-new-func
+  const fabriek = new Function(...namen, `${tekst}\nreturn ${naam};`);
+  return fabriek(...namen.map((k) => vrij[k]));
+}
+
+/* ========================================================================== */
+describe('B9 · een kwantiel draagt altijd zijn POSITIE en zijn n', () => {
+  let grootheden;
+  before(() => { grootheden = uitDeBron('grootheden'); });
+
+  /* Een reeks van n oplopende waarden: dan is de waarde op positie k gelijk aan
+     1000 + (k-1) × 10, en is een positie dus narekenbaar. */
+  const reeks = (n) => Array.from({ length: n }, (_, i) => 1000 + i * 10);
+
+  test('bij 19, 20 en 21 metingen staat het voorbehoud er — ook op de grens', () => {
+    /* DIT IS DE BEVINDING. Het voorbehoud hing aan `n < 20`, en onderdeel 4 van
+       de proef draait op exact twintig. Bij n=20 was p95 de negentiende van
+       twintig waarden en stond er geen voorbehoud bij. */
+    for (const n of [19, 20, 21]) {
+      const g = grootheden(reeks(n), { totaal: n });
+      assert.match(g.waarschuwing || '', /POSITIE in de reeks/,
+        `bij ${n} metingen staat er geen voorbehoud dat p90 en p95 een POSITIE zijn`);
+      assert.match(g.waarschuwing, new RegExp(`\\b${n}\\b`),
+        `het voorbehoud bij ${n} metingen noemt het aantal metingen niet`);
+    }
+  });
+
+  test('elk kwantiel noemt de hoeveelste van n het is, en dat klopt met de waarde', () => {
+    for (const n of [1, 5, 19, 20, 21, 40]) {
+      const waarden = reeks(n);
+      const g = grootheden(waarden, { totaal: n });
+      assert.ok(g.kwantielposities, `bij ${n} metingen staat er geen positie bij de kwantielen`);
+      for (const sleutel of ['p50', 'p90', 'p95']) {
+        const m = /^de (\d+)e van (\d+)$/.exec(g.kwantielposities[sleutel] || '');
+        assert.ok(m, `de positie van ${sleutel} bij ${n} metingen is onleesbaar: `
+          + `"${g.kwantielposities[sleutel]}"`);
+        assert.equal(Number(m[2]), n, `de noemer van ${sleutel} is niet het aantal metingen`);
+        assert.equal(waarden[Number(m[1]) - 1], g[sleutel],
+          `${sleutel} zegt '${g.kwantielposities[sleutel]}' maar die positie draagt een andere waarde`);
+      }
+    }
+  });
+
+  test('bij twintig metingen is p95 de negentiende — en dat staat er', () => {
+    const g = grootheden(reeks(20), { totaal: 20 });
+    assert.equal(g.kwantielposities.p95, 'de 19e van 20');
+    assert.match(g.waarschuwing, /de 19e van 20/,
+      'het voorbehoud noemt niet welke positie p95 bij twintig metingen is');
+  });
+
+  test('zonder enkele geslaagde meting staat er een reden van betekenis', () => {
+    /* `schaalbaarheid.test.mjs` eist voor een onderdeel zonder meting een reden
+       van meer dan dertig tekens. Een reden van 28 tekens zou die poort rood
+       maken zodra een onderdeel volledig faalt. */
+    const g = grootheden([], { fouten: 3, totaal: 3 });
+    assert.equal(g.n, 0);
+    assert.equal(g.kwantielposities, null, 'er staat een kwantielpositie bij nul metingen');
+    assert.ok((g.waarschuwing || '').length > 30,
+      `de reden bij nul metingen is te kort om iets te betekenen: "${g.waarschuwing}"`);
+  });
+});
+
+/* ========================================================================== */
+describe('B2 · de geheugenmeting kent de procesboom en noemt de PID-waarde een ondergrens', () => {
+  let ontleedPs; let boomOnder; let rssKb;
+  before(() => {
+    /* DE ECHTE `basename` uit node:path, niet een nabootsing: een eigen
+       nabootsing zou een gedrag toetsen dat de bron niet heeft. */
+    ontleedPs = uitDeBron('ontleedPs', { basename });
+    boomOnder = uitDeBron('boomOnder');
+    rssKb = uitDeBron('rssKb', { spawnSync });
+  });
+
+  const psNu = () => spawnSync('ps', ['-eo', 'pid=,ppid=,rss=,ucomm='], { encoding: 'utf8' }).stdout || '';
+
+  test('de procestabel komt uit een ECHTE ps-uitvoer en kent dit proces', () => {
+    /* GEEN VERZONNEN FIXTURE. De vorm van `ps` is precies wat hier kan
+       afwijken; een zelfgeschreven regel zou een vorm toetsen die het
+       besturingssysteem misschien niet geeft. */
+    const tabel = ontleedPs(psNu());
+    assert.ok(tabel.size > 5, `de procestabel is leeg of te klein: ${tabel.size} regels`);
+    const eigen = tabel.get(process.pid);
+    assert.ok(eigen, 'dit proces staat niet in de eigen procestabel');
+    assert.equal(eigen.ppid, process.ppid, 'de ouder-PID uit ps klopt niet met process.ppid');
+    assert.ok(eigen.rssKb > 0, 'het RSS van dit proces is geen positief getal');
+    assert.ok(!eigen.naam.includes('/'), `de procesnaam draagt een pad: ${eigen.naam}`);
+  });
+
+  test('een dode PID levert geen boom en geen nul kilobyte', () => {
+    /* `0` en `niet gevonden` zijn twee dingen. Een boom van nul bytes zou als
+       een meting lezen. */
+    const tabel = ontleedPs(psNu());
+    assert.deepEqual(boomOnder(2 ** 30, tabel), []);
+    assert.deepEqual(boomOnder(null, tabel), []);
+    assert.deepEqual(boomOnder(process.pid, null), []);
+  });
+
+  test('NAAD · de boom telt kind EN kleinkind mee, en is groter dan de PID alleen', async () => {
+    /* ====================================================================
+       DIT IS DE BEVINDING, in zijn kleinste vorm. De PDF-stap start een
+       browser als kindproces van de server; die browser start op zijn beurt
+       helperprocessen. `ps -o rss= -p <pid>` ziet daar niets van, en toch
+       stond dat getal in de uitvoer als "PIEK ... MB tijdens de proef".
+
+       Hier wordt dezelfde vorm nagebouwd met processen die deze toets ZELF
+       start: één kind dat één kleinkind start. Geen zoekopdracht op een naam,
+       geen vreemde PID.
+       ==================================================================== */
+    const { spawn } = await import('node:child_process');
+    const kind = spawn(process.execPath, ['-e',
+      'const {spawn}=require("node:child_process");'
+      + 'spawn(process.execPath,["-e","setTimeout(()=>{},4000)"],{stdio:"ignore"});'
+      + 'setTimeout(()=>{},4000);'], { stdio: 'ignore' });
+    try {
+      /* WACHTEN TOT DE BOOM ER IS en niet één momentopname nemen: een toets die
+         meet voordat het kleinkind bestaat, is intermitterend en leert de lezer
+         opnieuw draaien in plaats van kijken. */
+      let boom = [];
+      const tot = Date.now() + 8000;
+      while (Date.now() < tot) {
+        boom = boomOnder(process.pid, ontleedPs(psNu()));
+        if (boom.length >= 3) break;
+        await new Promise((k) => { setTimeout(k, 150); });
+      }
+      assert.ok(boom.length >= 3,
+        `de boom onder dit proces draagt ${boom.length} proces(sen); verwacht werden dit proces, `
+        + 'het kind en het kleinkind');
+      assert.ok(boom.some((p) => p.pid === kind.pid), 'het eigen kindproces zit niet in de boom');
+
+      const boomKb = boom.reduce((a, p) => a + p.rss_kb, 0);
+      const alleenDezePid = rssKb(process.pid);
+      assert.ok(alleenDezePid > 0, 'het RSS van de eigen PID is niet te meten');
+      assert.ok(boomKb > alleenDezePid,
+        `de boom (${boomKb} kB) is niet groter dan de PID alleen (${alleenDezePid} kB); dan meet de `
+        + 'boomwaarde niet wat zij belooft');
+    } finally {
+      /* ALLEEN DE PID DIE DEZE TOETS ZELF HEEFT GESTART. Het kleinkind loopt
+         zelf af; er draaien tientallen werkbomen op deze machine. */
+      try { kind.kill('SIGTERM'); } catch { /* al weg */ }
+    }
+  });
+
+  test('de uitvoer noemt de PID-waarde een ONDERGRENS en de boomwaarde de piek', () => {
+    assert.match(CODE, /geheugen_piek_eigen_proces_mb/,
+      'het dossier draagt geen apart veld voor het geheugen van het serverproces alleen');
+    assert.match(CODE, /geheugen_piek_procesboom_mb/,
+      'het dossier draagt geen piek over de procesboom');
+    assert.match(CODE, /geheugen_bemonsteringen/,
+      'de geheugenpiek staat in het dossier zonder het aantal bemonsteringen erbij');
+    assert.match(CODE, /ONDERGRENS/,
+      'nergens in de uitvoer of het dossier staat dat de PID-meting een ondergrens is');
+    assert.ok(!/geheugen_piek_mb/.test(CODE),
+      'het veld `geheugen_piek_mb` bestaat nog; dat was de naam die een ondergrens een piek noemde');
+  });
+
+  test('zij meet nooit op een procesnaam', () => {
+    /* Dezelfde grens als in `schaalbaarheid.test.mjs`, en zij geldt ook voor de
+       nieuwe boommeting: er draaien tientallen werkbomen van deze repository op
+       deze machine, en een naam treft ze allemaal. */
+    for (const verboden of ['pkill', 'killall', 'pgrep']) {
+      assert.ok(!CODE.includes(verboden), `de proef gebruikt '${verboden}'`);
+    }
+    assert.match(CODE, /'ps', \['-eo', 'pid=,ppid=,rss=,ucomm='\]/,
+      'de boommeting vraagt geen expliciete pid/ppid/rss-lijst');
+    assert.match(CODE, /'ps', \['-o', 'rss=', '-p', String\(pid\)\]/,
+      'de meting op de eigen PID is niet meer de expliciete vorm');
+  });
+});
+
+/* ========================================================================== */
+describe('B3 · onderdeel 2 zegt dat het de PROFIELCACHE meet en niet de telweg', () => {
+  let profielstand; let hulp;
+  before(async () => {
+    profielstand = uitDeBron('profielstand');
+    /* DE ECHTE LEZERS EN DE ECHTE INDEX. Een verzonnen profiel zou een
+       voorwaarde toetsen die de engine niet hanteert; dit is dezelfde
+       verzameling functies die `scripts/rapport/engine.mjs` gebruikt. */
+    const { lees } = await import('../../rapport/gebiedsprofielen/opslag.mjs');
+    const { voorRapportage } = await import('../../rapport/gebiedsprofielen/profiel.mjs');
+    const { maakGebied } = await import('../../rapport/gebieden/entiteiten.mjs');
+    const { STATUS } = await import('../../rapport/bronnen.mjs');
+    const index = JSON.parse(readFileSync(join(WORTEL, 'data', 'gebiedsprofielen', 'index.json'), 'utf8'));
+    hulp = {
+      profielen: index.profielen,
+      maakGebied,
+      leesProfiel: lees,
+      voorRapportage,
+      gemetenStatus: STATUS.GEMETEN,
+    };
+  });
+
+  test('een gemeente MET profiel wordt als PROFIELCACHE gemeld, met statcode en pandtelling', () => {
+    const s = profielstand('Amsterdam', hulp);
+    assert.equal(s.vastgesteld, true);
+    assert.equal(s.profiel_aanwezig, true, 'er ligt geen profiel voor Amsterdam in deze werkboom');
+    assert.equal(s.levert_gemeten_feit, true,
+      `het Amsterdamprofiel levert geen GEMETEN feit: ${s.waarom}`);
+    assert.equal(s.weg, 'PROFIELCACHE',
+      'de gemeten weg heet niet PROFIELCACHE; dan leest de tijd als een uitspraak over omvang');
+    assert.match(String(s.statcode), /^GM\d{4}$/, `statcode onbruikbaar: ${s.statcode}`);
+    assert.ok(Number(s.noemer_panden) > 0,
+      'het aantal panden staat niet bij de uitkomst; dan is er geen noemer bij het getal');
+  });
+
+  test('een gemeente ZONDER profiel krijgt TELWEG en niet stil hetzelfde antwoord', () => {
+    /* `false` en `null` zijn hier twee dingen: geen profiel is iets anders dan
+       een profiel dat niet is te lezen. */
+    const s = profielstand('Dit Is Geen Gemeente', hulp);
+    assert.equal(s.vastgesteld, true);
+    assert.equal(s.profiel_aanwezig, false);
+    assert.equal(s.levert_gemeten_feit, false);
+    assert.equal(s.weg, 'TELWEG');
+    assert.equal(s.statcode, null);
+    assert.ok((s.waarom || '').length > 10, 'er staat geen reden bij');
+  });
+
+  test('zonder profiellaag is de stand NIET VASTGESTELD en niet stil TELWEG', () => {
+    const s = profielstand('Amsterdam', {});
+    assert.equal(s.vastgesteld, false);
+    assert.equal(s.weg, 'NIET_VASTGESTELD',
+      'een ontbrekende profiellaag leest als een gemeente zonder profiel; dat is een ander feit');
+    assert.equal(s.profiel_aanwezig, null, 'een onbekende stand wordt als `false` gemeld');
+  });
+
+  test('de onware belofte over SCHAAL staat niet meer in de bron', () => {
+    /* Hier stond: drie gemeenten van verschillende omvang, "zodat de uitkomst
+       iets zegt over de SCHAAL". Dat kon niet waar zijn: alle drie halen hun
+       gebiedsaggregatie uit een voorberekend bestand. */
+    assert.ok(!/zodat de uitkomst iets zegt over\s+de SCHAAL/.test(BRON),
+      'onderdeel 2 belooft nog steeds dat zijn uitkomst iets over de schaal zegt');
+  });
+
+  test('het dossier draagt per onderdeel welke weg er is gelopen', () => {
+    assert.match(CODE, /gemeten_weg/,
+      'het dossier zegt niet welke weg de gebiedsrapportage heeft gelopen');
+    assert.match(CODE, /PROFIELCACHE/, 'de uitkomst noemt de profielcache niet');
+    assert.match(CODE, /ongecachete_telweg/,
+      'er staat niet in het dossier dat de ongecachete telweg NIET is gemeten');
+  });
+});
