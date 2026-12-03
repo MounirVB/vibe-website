@@ -51,7 +51,15 @@
 
   /* De stand van het scherm. `dagen` komt van de server; `dag` en `moment` zijn
      wat de bezoeker heeft aangewezen. */
-  var stand = { dagen: [], tijdzone: 'Europe/Amsterdam', duur: 30, dag: null, moment: null, bezig: false };
+  var stand = { dagen: [], tijdzone: 'Europe/Amsterdam', duur: 30, dag: null, moment: null,
+    bezig: false,
+    /* Of de aangeboden lijst van NU is. De server zet dit op false wanneer hij de
+       agenda van de adviseur op dat moment niet kon uitlezen. De momenten zijn
+       dan niet ongeldig — de Vibe-agenda is het primaire systeem en de boeking
+       lukt — maar het scherm hoort dan niet te suggereren dat het moment zeker
+       vrij is. Default true: een oudere server die het veld niet stuurt belooft
+       daarmee niets nieuws. */
+    betrouwbaar: true };
 
   /* ---------------------------------------------------------------- helpers */
 
@@ -142,6 +150,7 @@
         stand.duur = res.j.duurMinuten || stand.duur;
         stand.dag = stand.dagen.length ? stand.dagen[0].datum : null;
         stand.moment = null;
+        stand.betrouwbaar = res.j.betrouwbaar !== false;
 
         if (!stand.dagen.length) {
           terugval('Er staan de komende dagen geen vrije momenten in de agenda.');
@@ -163,6 +172,18 @@
     intro.textContent = 'Kies een moment. Het gesprek duurt ' + stand.duur
       + ' minuten en gaat via Google Meet; u krijgt de link in de bevestiging.';
     houder.appendChild(intro);
+
+    /* Eén extra zin, en alleen wanneer hij waar is. Zonder deze zin zou de
+       pagina een momentopname presenteren als een zekerheid; mét hem weet de
+       bezoeker dat wij het nog bevestigen. Geen waarschuwingskleur en geen
+       uitroepteken: er is niets kapot, de agenda is alleen even niet uit te
+       lezen. */
+    if (!stand.betrouwbaar) {
+      var voorbehoud = el('p', 've-body bk-voorbehoud');
+      voorbehoud.textContent = 'We kunnen de agenda nu niet volledig uitlezen. '
+        + 'Uw keuze komt bij ons binnen en we bevestigen hem per e-mail.';
+      houder.appendChild(voorbehoud);
+    }
 
     /* --- de dagen --- */
     var dagen = el('div', 'bk-dagen');
