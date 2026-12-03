@@ -97,7 +97,7 @@ export const REQUIREMENTS = [
     acceptatie: 'de letterlijke opdracht staat op schijf; gereconstrueerde tekst is als zodanig gemerkt; één centrale matrix',
     implementatie: ['docs/strategisch-dossier/01-opdracht-final-completion.md', 'docs/strategisch-dossier/requirements.mjs'],
     test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
-    review: 'eigen controlestand --controle, als toets in de centrale suite',
+    review: null, review_aanduiding: 'geen apart reviewverslag: eigen controlestand --controle, als toets in de centrale suite',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de opdrachttekst staat integraal in 01-opdracht-final-completion.md; deze matrix draagt een controlestand die weigert bij een onbestaand pad of een claim zonder bewijs',
   },
@@ -107,7 +107,7 @@ export const REQUIREMENTS = [
     acceptatie: 'het opleverscript weigert een vuile werkboom; alle metingen komen uit dezelfde run als het pakket',
     implementatie: ['scripts/oplevering.mjs'],
     test: ['scripts/test/oplevering-consistentie.test.mjs'],
-    review: 'de drie afwijkingen van de ronde-3-ZIP zijn herleid tot één oorzaak',
+    review: null, review_aanduiding: 'geen apart reviewverslag: de drie afwijkingen van de ronde-3-ZIP zijn herleid tot één oorzaak',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'scripts/oplevering.mjs weigert een vuile werkboom met exitcode 1 en de lijst gewijzigde bestanden (gemeten), draait alle 9 metingen IN dezelfde run in plaats van een eerder bestand te kopieren, en meet de werkboom opnieuw NA het bouwen zodat een meetstap die zelf iets wijzigt opvalt. 9 toetsen, waaronder een haak die controleert dat het script de oude metingenmap niet meer kopieert — dat kopieren was de oorzaak van de 1130-versus-1201-afwijking',
   },
@@ -277,7 +277,7 @@ export const REQUIREMENTS = [
     acceptatie: 'geen terugval van 395 naar twee; elke websiteherbouw behoudt de conversie-integratie',
     implementatie: ['scripts/seo/classificeer.mjs', 'scripts/seo/cta-nulmeting.mjs', 'scripts/seo/bouw.mjs'],
     test: ['scripts/seo/test/classificatie.test.mjs', 'scripts/seo/test/cta-nulmeting.test.mjs', 'scripts/seo/test/integratie-duurzaamheid.test.mjs'],
-    review: 'uitvoer/reviews-ronde3/00-eindreview.md review 3',
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md', review_aanduiding: 'review 3',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: '448 pagina\'s geclassificeerd, 395 MET_RAPPORTAGETYPE; CONTROLE = GELIJK; de integratie is een ketenstap met een eigen duurzaamheidstoets',
   },
@@ -443,7 +443,7 @@ export const REQUIREMENTS = [
     acceptatie: 'bestaande autorisatie hergebruikt; een lokale integratieadapter waar de echte omgeving niet toegankelijk is',
     implementatie: ['api/rapport/beheer.js', 'api/rapport/intern-niveaus.js', 'api/server.js', 'scripts/dev-server.mjs', 'beheer/beheer.js', 'beheer/index.html'],
     test: ['api/test/beheer.test.mjs', 'api/test/beheer-naad.test.mjs', 'api/test/intern-niveaus.test.mjs'],
-    review: 'uitvoer/reviews-ronde3/00-eindreview.md bevinding 1.1',
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md', review_aanduiding: 'bevinding 1.1',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de routes zijn gemount en gemeten op 503 zonder sleutel, 401 met een verkeerde en 200 met de juiste, over TIEN interne paden. sleutelgrendel() staat een keer in beheer.js en wordt door beide servers hergebruikt; app.use(pad, router) neemt de middleware van een ANDERE router op dat pad niet over, en dat gat is gemeten en gedicht. Het SCHERM vraagt /niveaus werkelijk op: 43 toetsen pinnen dat het de velden gebruikt die de route teruggeeft en niets via innerHTML plaatst',
   },
@@ -647,7 +647,7 @@ export const REQUIREMENTS = [
     acceptatie: 'elk toetsbestand op schijf wordt centraal ontdekt én in CI gedraaid',
     implementatie: ['scripts/toets.mjs', '.github/workflows/poort.yml'],
     test: ['scripts/rapport/financieel/test/naden.test.mjs'],
-    review: 'uitvoer/reviews-ronde3/00-eindreview.md review 2',
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md', review_aanduiding: 'review 2',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'HERMETEN op 3 december 2026: 3.661 toetsen in 654 suites, 3.659 geslaagd, 0 gefaald, 2 overgeslagen met reden (de twee mutatieproeven die een overtreding in een GEVOLGD bestand planten; die draaien alleen met VIBE_MUTATIE_IN_BOOM=1 in een eigen seriele meting, en die staat op PASS). De job wortelsuite draait hem in CI en een haak valt om als die verdwijnt. LET OP, gemeten door de onafhankelijke architectuurreview: die job draait GEEN npm ci, en toets.mjs sluit api/ niet uit, dus in een git archive van HEAD falen 5 van de 10 api-toetsbestanden op Cannot find package express terwijl dezelfde toetsen in de werkboom 121/121 slagen. Dat staat als open bevinding in reviewbevindingen.md. De vorige waarde in dit veld was 2837/2837 in 450 suites',
   },
@@ -811,6 +811,34 @@ export function perStatus() {
 /* ---------------------------------------------------------------------- CLI */
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
+
+  /* ========================================================================
+     EERST DE STRUCTUUR, DAN DE INHOUD — §6
+     ------------------------------------------------------------------------
+     §6: *"De validatie moet falen voordat de inhoudelijke matrix wordt
+     verwerkt."* Dat is geen vormvereiste. Op 3 december 2026 droegen 21 van
+     de 63 blokken TWEE `status:`-sleutels; de laatste won, twintig keer
+     gunstiger, en de matrix meldde `0 NIET_AFGEROND` terwijl zestien blokken
+     dat letterlijk als eerste sleutel droegen.
+
+     Een telling uit een structureel defecte matrix is erger dan geen telling,
+     want zij leest als een meting. Daarom draait de validatie hier VOOR het
+     eerste getal, en gooit zij in plaats van te waarschuwen.
+
+     NA `import` IS EEN DUBBELE SLEUTEL VERDWENEN — het object heeft er één.
+     `valideer.mjs` leest daarom de BRONTEKST met een eigen scanner; dat is de
+     enige plek waar het bewijs nog bestaat. Zie de kop van dat bestand.
+     ====================================================================== */
+  const { eisGeldigeMatrix } = await import('./valideer.mjs');
+  try {
+    eisGeldigeMatrix({ requirements: REQUIREMENTS, statussen: STATUS, prioriteiten: PRIORITEIT });
+  } catch (e) {
+    console.error('');
+    console.error('DE EISENMATRIX IS NIET VERWERKT.');
+    console.error(e.message);
+    console.error('');
+    process.exit(1);
+  }
 
   if (argv.includes('--json')) {
     console.log(JSON.stringify({ requirements: REQUIREMENTS, per_status: perStatus() }, null, 2));

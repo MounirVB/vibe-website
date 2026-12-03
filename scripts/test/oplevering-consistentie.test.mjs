@@ -94,7 +94,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('de zeventien metingen dekken de poorten die dit project heeft gebouwd', () => {
+  test('de achttien metingen dekken de poorten die dit project heeft gebouwd', () => {
     /* De verwachting staat als literal: een poort die stil uit deze lijst
        verdwijnt, is een poort die niet meer in het opleverpakket zit.
 
@@ -117,13 +117,24 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
                               ACC-06 en mat niets het; een gat las daardoor als
                               voortgang.
 
-       Deze haak is twee keer eerder omgedraaid en dat hoort zo: hij is er om
+       VAN ZEVENTIEN NAAR ACHTTIEN, Final Acceptance Order §6:
+
+         matrixvalidatie      §6 — de STRUCTURELE validatie van de eisenmatrix,
+                              met een scanner die dubbele sleutels expliciet
+                              weigert. Deze BLOKKEERT, en dat is het verschil
+                              met `reviewrol`: een gat in de reviewdekking is
+                              een openstaande taak, maar een structureel defect
+                              in het register dat de voortgang rapporteert,
+                              maakt elk getal in de oplevering onbetrouwbaar.
+
+       Deze haak is drie keer eerder omgedraaid en dat hoort zo: hij is er om
        een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
-      'gebiedsprofielen', 'geheimenscan', 'herstelproef', 'mutatie-releasepoorten',
-      'platform', 'publiek-artefact', 'qa-host', 'releasebranch', 'requirements',
-      'reviewrol', 'schaalbaarheid', 'secretaudit', 'suite',
+      'gebiedsprofielen', 'geheimenscan', 'herstelproef', 'matrixvalidatie',
+      'mutatie-releasepoorten', 'platform', 'publiek-artefact', 'qa-host',
+      'releasebranch', 'requirements', 'reviewrol', 'schaalbaarheid',
+      'secretaudit', 'suite',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 

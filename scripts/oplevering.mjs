@@ -220,6 +220,19 @@ export const METINGEN = [
     opdracht: ['scripts/qa/reviewrol.mjs'],
     wat: 'de negentien reviewgebieden van §66 tegen een vaste lijst, met de kritieke bevindingen',
   },
+  {
+    /* §6 van de Final Acceptance Order: de eisenmatrix STRUCTUREEL valideren
+       met een mechanisme dat dubbele sleutels EXPLICIET weigert. Dit blokkeert
+       WEL, en dat is het verschil met de reviewrol: een gat in de
+       reviewdekking is een openstaande taak, maar een structureel defect in
+       het register dat de voortgang rapporteert, maakt elk getal in deze
+       oplevering onbetrouwbaar. 21 van de 63 blokken droegen twee
+       `status:`-sleutels en de matrix meldde `0 NIET_AFGEROND` terwijl zestien
+       blokken dat letterlijk droegen. */
+    naam: 'matrixvalidatie', bestand: 'matrixvalidatie.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/valideer.mjs'],
+    wat: 'de structurele validatie van §6: unieke ids, unieke sleutels per object, geldige statussen, bestaande verwijzingen, geen kring',
+  },
 ];
 
 export function meet({ map, snel = false }) {
