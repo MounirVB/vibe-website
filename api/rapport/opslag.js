@@ -25,6 +25,7 @@ import {
   mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync, statSync,
 } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { grensUitOmgeving } from './omgeving.js';
 import { fileURLToPath } from 'node:url';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -64,8 +65,16 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = process.env.RAPPORT_OPSLAG
   || join(HIER, '..', '..', '.rapporten');
 
-/** Hoe lang een rapportage opvraagbaar blijft. Zeven dagen, net als de link. */
-export const BEWAARTERMIJN_MS = Number(process.env.RAPPORT_BEWAARTERMIJN_MS || 7 * 24 * 3600 * 1000);
+/* Hoe lang een rapportage opvraagbaar blijft. Zeven dagen, net als de link.
+
+   `Number(process.env.X || standaard)` stond hier en vangt alleen een lege of
+   ontbrekende waarde. Gemeten: `RAPPORT_BEWAARTERMIJN_MS=abc` gaf `NaN`, en
+   een `NaN` in `new Date(nu + NaN)` gooit een RangeError — elke POST gaf 500.
+   Zie de toelichting in `omgeving.js`. Het plafond is een jaar: een
+   bewaartermijn die er effectief niet is, maakt het bewaarbeleid leeg. */
+export const BEWAARTERMIJN_MS = grensUitOmgeving(
+  'RAPPORT_BEWAARTERMIJN_MS', 7 * 24 * 3600 * 1000, { max: 365 * 24 * 3600 * 1000 },
+);
 
 export const STATUS = {
   IN_BEHANDELING: 'IN_BEHANDELING',

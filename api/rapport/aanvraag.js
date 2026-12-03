@@ -25,6 +25,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { VASTGOEDTYPEN, ROLLEN, VERBODEN_AANVRAAGVELDEN } from '../../scripts/rapport/contracten.mjs';
 import { schoonKwalificatie } from '../../scripts/rapport/kwalificatie.mjs';
+import { grensUitOmgeving } from './omgeving.js';
 
 export const MAX_BODY = 8 * 1024;
 
@@ -42,18 +43,18 @@ export const MAX_BODY = 8 * 1024;
 
    DE STANDAARDWAARDEN BLIJVEN WAT ZE WAREN. Niets wordt ruimer zonder dat
    iemand het opschrijft. */
-const uitOmgeving = (naam, standaard) => {
-  const ruw = process.env[naam];
-  if (ruw === undefined || ruw === '') return standaard;
-  const n = Number(ruw);
-  /* Een onleesbare waarde valt terug op de standaard en zet de grens NIET
-     uit. `MAX_PER_IP=veel` mag nooit 'geen grens' betekenen. */
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : standaard;
-};
+/* DEZE LEZER WAS AL GOED, en is nu de GEDEELDE lezer — zie `omgeving.js`.
+   De toelichting die hier stond, klopte: *"Een onleesbare waarde valt terug op
+   de standaard en zet de grens NIET uit. MAX_PER_IP=veel mag nooit 'geen
+   grens' betekenen."* Twee andere bestanden bouwden hun eigen variant en die
+   deden het fout; de les staat in `omgeving.js`.
 
-export const VENSTER_MS = uitOmgeving('RAPPORT_TEMPO_VENSTER_MS', 10 * 60 * 1000);
-export const MAX_PER_IP = uitOmgeving('RAPPORT_MAX_PER_IP', 8);
-export const MAX_PER_EMAIL = uitOmgeving('RAPPORT_MAX_PER_EMAIL', 4);
+   WAT ER IS BIJGEKOMEN: een PLAFOND. `MAX_PER_IP=1e99` is eindig en groter dan
+   nul, dus de oude lezer liet hem door — en daarmee was de begrenzer
+   effectief uit. Dat is apart gemeten door de schaalbaarheidsreview. */
+export const VENSTER_MS = grensUitOmgeving('RAPPORT_TEMPO_VENSTER_MS', 10 * 60 * 1000, { max: 24 * 3600 * 1000 });
+export const MAX_PER_IP = grensUitOmgeving('RAPPORT_MAX_PER_IP', 8, { max: 1000 });
+export const MAX_PER_EMAIL = grensUitOmgeving('RAPPORT_MAX_PER_EMAIL', 4, { max: 1000 });
 
 /** Genormaliseerd vastgoedtype, of null bij onbekend. */
 export function leesType(ruw) {

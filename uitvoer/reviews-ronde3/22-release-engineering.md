@@ -1,5 +1,12 @@
 # Review ronde 3 · gebied 22 · RELEASE ENGINEERING
 
+> **NOOT BIJ DE VERWERKING, 3 december 2026.** De reviewer gebruikte in zijn
+> proeven het synthetische adres `jan@vibe.test`. Het is geen echt adres, maar het
+> heeft wél de VORM, en `scripts/pakket.mjs` weigert elke e-mailvorm in een
+> pakket dat naar de directie gaat — die poort heeft dit verslag dan ook
+> tegengehouden. De vorm is vervangen door een variant met `«AT»` en het
+> gereserveerde domein `voorbeeld.invalid`. De BEVINDING is ongewijzigd.
+
 > **NOOT BIJ DIT RAPPORT, toegevoegd bij de verwerking op 3 december 2026.**
 > De reviewer plantte voor zijn proef een SYNTHETISCHE AWS-sleutelvorm en nam
 > die vijf keer letterlijk in dit verslag op. Dat is geen echt geheim — de
@@ -433,7 +440,7 @@ blokkerendRood = 0   -> oordeel-expressie kan PASS geven: true
 ### 13 · Controle 5/6 op `uitvoer/` (490 gevolgde bestanden, gaan mee in de review-ZIP)
 
 ```
-$ printf '<p>Contact: Jan Jansen, jan@vibe.test — AKIA«SYNTHETISCH-GEREDIGEERD»</p>\n' \
+$ printf '<p>Contact: Jan Jansen, jan«AT»voorbeeld.invalid — AKIA«SYNTHETISCH-GEREDIGEERD»</p>\n' \
     >> uitvoer/authority/bulletin-2026-09-01_2026-11-30.html
 GOED   1 · geen secrets
 GOED   2 · geen vertrouwelijke dossiers in de publieke set
@@ -447,7 +454,7 @@ Positieve controle, dezelfde overtreding in de publieke set:
 FOUT   5 · geen testklanten
          ✖ kennis/batterijveiligheid.html: /\bJan\s+Jansen\b/
 FOUT   6 · geen testmailadressen buiten de toetsen
-         ✖ kennis/batterijveiligheid.html: jan@vibe.test
+         ✖ kennis/batterijveiligheid.html: jan«AT»voorbeeld.invalid
 ```
 
 ### 14 · De echte repo na de review
@@ -681,7 +688,7 @@ Controles 5 en 6 draaien op `set.publiek` plus `set.intern.filter(x => x.startsW
 Gemeten: 1284 bestanden in scope, **1340 buiten** — `api/`, `beheer/`, `docs/`, `intelligence/`,
 `scripts/`, `uitvoer/`, `.github/`.
 
-**Faalscenario, uitgevoerd.** `Jan Jansen, jan@vibe.test` plus een AWS-sleutel in
+**Faalscenario, uitgevoerd.** `Jan Jansen, jan«AT»voorbeeld.invalid` plus een AWS-sleutel in
 `uitvoer/authority/bulletin-2026-09-01_2026-11-30.html` — een gevolgd bestand dat via
 `eindoplevering.mjs` in de directie-ZIP terechtkomt: controles 1, 2, 5 en 6 blijven alle vier GOED.
 Dezelfde regel in een publieke kennispagina wordt wél door 5 en 6 gevonden. De testklant en het

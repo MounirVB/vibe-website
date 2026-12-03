@@ -53,7 +53,7 @@ vrijwel alles wat is gevonden:
 
 ## Kritieke bevindingen — hersteld
 
-Elk van deze zes is door mij nagemeten vóór de reparatie, gerepareerd, en daarna
+Elk van deze is door mij nagemeten vóór de reparatie, gerepareerd, en daarna
 opnieuw gemeten. De betrokken toetsen zijn opnieuw gedraaid; de volledige suite
 staat op 3.627 toetsen / 647 suites, 3.625 geslaagd, 0 gefaald, 2 overgeslagen.
 
@@ -77,6 +77,7 @@ mechanisme hadden en de reparatie één regel was:
 | 8c | Security + Dashboard | `/api/intern/rapportage/toestand` droeg een EIGEN zwakkere grendel: geen minimumlengte, `!==` in plaats van `timingSafeEqual`, een tweede variabelenaam. Een sleutel van ÉÉN teken gaf 200 terwijl de beheerroutes 503 gaven | de gedeelde `sleutelgrendel()`; nagemeten beide routes identiek — 1 teken 503/503, juist 200 met `no-store`, fout 401 |
 | 8d | Authority Engine | `BUITEN_RECHTEN` was de enige rechtentabel die ik bij reparatie 3 had GEMIST; acht prototypesleutels kwamen door de licentiepoort met `ok: true` en nul weigeringen | alle zeven tabellen prototypeloos; `scripts/test/witte-lijst.test.mjs` toetst ze alle zeven tegen acht prototypesleutels, plus de spiegelfout |
 | 8e | Schaalbaarheid | **21 van de 63 requirementblokken droegen TWEE `status:`-sleutels.** In een objectliteral wint de laatste, dus de enumvorm deed niets. Nagemeten over alle 21: **20 keer was de werkende waarde GUNSTIGER** dan de geschreven, 0 keer ongunstiger, 1 keer gelijk. Zestien stonden geschreven als `NIET_AFGEROND` terwijl de matrix tegelijk `0 NIET_AFGEROND` meldde | samengevoegd tot één enumvorm met de WERKENDE waarde — dus de waarde waarop alle rapportage al rustte; de telling bleef 37/21/3/1/1 vóór en ná. `docs/strategisch-dossier/test/dubbele-sleutels.test.mjs` verbiedt een dubbele sleutel op elk van de elf velden, en is bewezen: één geplante dubbele sleutel geeft 2 falende toetsen en zou `1 VOLLEDIG_OPERATIONEEL` hebben gemeld — een gradatie die §78 nergens bereikt noemt |
+| 8f | Schaalbaarheid | **vier wachtrijgrenzen werden onvalideerd uit de omgeving gelezen.** `Number(process.env.X || standaard)` vangt alleen een LEGE waarde; een onleesbare is waarheidswaar, dus `Number('abc')` is `NaN`. Gemeten: `RAPPORT_TIJDSLIMIET_MS=abc` maakte de timeout 1 ms en liet ÉLKE taak mislukken; `RAPPORT_GELIJKTIJDIG=abc` gaf 250× HTTP 503 met `Retry-After: NaN`; `RAPPORT_BEWAARTERMIJN_MS=abc` gaf een RangeError op elke POST. Apart gemeten: `RAPPORT_MAX_PER_IP=1e99` zette de begrenzer effectief UIT, en `=0.5` werd 0 waardoor élk verzoek 429 kreeg | `api/rapport/omgeving.js` (nieuw) is nu de ENIGE lezer, met een onder- én een BOVENgrens, en elke afwijzing gaat één keer naar `console.warn`. Nagemeten over zeven invoeren: `abc`/`0`/`0.5`/`-3` → standaard met melding, `1e99` → afgetopt op het plafond met melding, `4` → 4 zonder melding, leeg → standaard zonder melding. 15 toetsen, waaronder één die verbiedt dat er een VIERDE lezer bijkomt. **De juiste lezer stond al in `aanvraag.js`, mét de toelichting waarom** — derde keer deze ronde dat een tweede implementatie naast een bestaande de zwakste werd |
 | 8 | Financiële berekeningen | `getalOfNul(d?.aantal) \|\| 1` maakte van `aantal: 0` één station — een niet-besteld snellaadstation in de investering én in de subsidie | `aantalStations()` scheidt AFWEZIG (één) van NUL (geen); gemeten: `aantal: 0` en `-2` geven nu "geen installatie opgegeven" |
 
 Bij nummer 1 is bovendien een mutatie toegevoegd (`M63-09`) die de reparatie
@@ -88,6 +89,12 @@ terugdraait, zodat zij niet stil kan terugkomen. Apart nagemeten: `M63-01`,
 Deze zijn bevestigd door een reviewer en **niet** gerepareerd. Zij staan hier
 voluit omdat een openstaande kritieke bevinding die alleen in een reviewbestand
 staat, in de praktijk niet bestaat.
+
+*Nummer 27 ontbreekt in deze lijst met opzet: die bevinding — de vier
+onvalideerde wachtrijgrenzen — stond hier eerst als open en is tijdens deze
+ronde alsnog gerepareerd. Zij staat nu als 8f bij de herstelde. Het gat in de
+nummering blijft staan zodat de verwijzingen uit eerdere commits blijven
+kloppen.*
 
 | # | gebied | bevinding | waar | waarom nog open |
 |---|---|---|---|---|
@@ -109,7 +116,6 @@ staat, in de praktijk niet bestaat.
 | 24 | GEO | poort 6 van de SEO-audit toetst van een FAQ alleen `q.name`, nooit `acceptedAnswer.text`, en `tekstVan()` stript elke `<script>` — dus **geen poort leest de JSON-LD-inhoud**. Proef met de poortcode zelf: PASS op JSON-LD met "42% besparing, terugverdientijd 3,1 jaar" en "98% uptime, Tier-1", drie items van de eigen verbodenlijst | `scripts/seo/audit.mjs:100,444,626,1299` | de poort uitbreiden naar JSON-LD betekent dat de verbodenlijst over de hele `@graph` gaat; dat kan bestaande pagina's afkeuren en vraagt eerst een inventarisatie van wat er nu in staat |
 | 25 | Data Intelligence | `m.bronnen` van de infrastructuurmodule is altijd `[]` — zie bevinding 11, hier als KRITIEK van een tweede reviewer bevestigd | `scripts/rapport/module-infrastructuur.mjs:248` | zie 11 |
 | 26 | Rapportagekwaliteit | een rapport met `bronnen: []` en verzonnen cijfers komt door alle poorten; `binnenBladgrens()` heeft repobreed **nul aanroepers en nul toetsen**, en alle 12 commerciële voorbeelden vallen buiten hun eigen bladband | `scripts/rapport/contracten.mjs:174` | zie bevinding 16; de bladgrens aanzetten keurt vandaag 12 van de 12 voorbeelden af, dus eerst moet vaststaan of de band of het rapport verkeerd is |
-| 27 | Schaalbaarheid | **vier grenzen van de wachtrij worden onvalideerd uit de omgeving gelezen.** `RAPPORT_RIJLENGTE=abc` → 300 aangenomen met `rijlengte: null` op het dashboard; `RAPPORT_GELIJKTIJDIG=abc` → 250× HTTP 503 met `Retry-After: NaN`; `RAPPORT_TIJDSLIMIET_MS=abc` → timeout wordt 1 ms en élke taak MISLUKT; `RAPPORT_BEWAARTERMIJN_MS=abc` → RangeError en elke POST 500. Alle vier stil, zonder alarm | `api/rapport/wachtrij.js:33` | dit is een echte en kleine reparatie, maar zij raakt vier grenzen in twee bestanden plus de dashboardstaat, en zij hoort met een eigen toets per grens te komen. Niet in deze ronde doorgedrukt omdat de laatste suiterun dan niet meer de gerapporteerde is |
 | 28 | Geografische verwerking | `POST` met alleen `bevestig.vbo_id` en zonder `query` geeft `EXACT bevestigd=true` met adres, postcode, gebruiksdoel en oppervlak van een **willekeurig** BAG-object, zonder tempogrens | `api/rapport/adres.js:170` | zie bevinding 18 |
 
 Daarnaast staan er zeven HOGE bevindingen over schaal die geen kritiek zijn

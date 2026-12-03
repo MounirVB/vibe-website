@@ -56,7 +56,7 @@ c513122  V8 weerlegd: de apex weigert geen echte browsers — de meting was stuk
 |---|---|
 | **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
 | **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
-| **teststatus** | **3.661 toetsen in 654 suites — 3.659 pass, 0 fail, 2 overgeslagen.** Gemeten na de reparaties uit de §66-reviewronde; zie §3b. |
+| **teststatus** | **3.676 toetsen in 656 suites — 3.674 pass, 0 fail, 2 overgeslagen.** Gemeten na de reparaties uit de §66-reviewronde; zie §3b. |
 
 De twee overgeslagen toetsen zijn een **besluit** en geen gat: de twee
 mutatieproeven in `scripts/release/test/releasepoorten.test.mjs` planten met
@@ -245,7 +245,12 @@ zijn eigen beschrijving of patroontabel leest — en de teller staat nu op **ach
 keer**, inclusief twee keer in code die ik deze ronde zelf heb geschreven om
 dit soort fouten te vangen.
 
-### Zes kritieke bevindingen hersteld, met het bewijs erbij
+### Veertien bevindingen hersteld, met het bewijs erbij
+
+Dertien tabelrijen plus de wachtrijgrenzen; twaalf ervan zijn door hun reviewer
+als KRITIEK geclassificeerd. De volledige lijst met bewijs per stuk staat in
+`docs/strategisch-dossier/reviewbevindingen.md`; hieronder de zes die het
+scherpst laten zien wat er mis was.
 
 | wat | bewijs na reparatie |
 |---|---|
@@ -261,7 +266,7 @@ rapportage op `MISLUKT` uit met 200 `application/pdf` (nu alleen `GEREED`), en
 een niet-besteld snellaadstation kwam voor € 135.000 in de investering én in de
 subsidieaanvraag.
 
-### Twaalf kritieke bevindingen staan OPEN
+### Negentien bevindingen staan OPEN
 
 Zij staan voluit in `reviewbevindingen.md`, met per bevinding de reden dat zij
 niet in deze ronde is gerepareerd. Twee ervan zijn als releasevoorwaarde
@@ -269,8 +274,8 @@ vastgelegd omdat zij de werking in productie raken: **V9** (de aanvraagpagina
 weet niet waar de API staat — een gevolg van V1 dat V1 niet noemde) en **V10**
 (de API is niet uit zijn eigen map te bouwen).
 
-De overige tien zijn niet gerepareerd omdat elk van hen een ingreep vraagt die
-groter is dan een regel: één rekenpad voor de zonopbrengst over twee bladen, een
+De overige zeventien zijn niet gerepareerd omdat elk van hen een ingreep vraagt
+die groter is dan een regel: één rekenpad voor de zonopbrengst over twee bladen, een
 bronplicht die bestaande rapportagetypen kan afkeuren, een dataversie die elke
 bestaande momentopname verandert, of een doorloop van de hele adresketen. Dat
 zijn keuzes met gevolgen, en zij horen niet in een ronde te worden

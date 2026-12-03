@@ -116,8 +116,25 @@ Railway laten wijzen. Dat scheelt een hop en een filter van een derde partij.
 Het is een DNS-wijziging en dus niet uitgevoerd; de grond staat onder V8 in
 `docs/RELEASE-VOORWAARDEN.md`.
 
-**Betrokken systeem.** De Git-remote; Railway. (De DNS-zone niet meer: zie de
-schrapping hierboven.)
+**En er is één punt BIJGEKOMEN, uit de onafhankelijke architectuurreview:**
+
+3. **V9 · de aanvraagpagina weet in productie niet waar de API staat.**
+   `window.VIBE_API` wordt nergens gezet, dus het formulier doet zijn verzoeken
+   same-origin naar `/api/public/site` — en dat is de STATISCHE host. Gemeten:
+   404 `text/html`. Dit is geen losse voorwaarde maar een **gevolg van V1 dat
+   V1 niet noemde**: zolang `/aanvraag` 404 geeft komt niemand bij het
+   formulier, en op het moment dat V1 is opgelost krijgt elke bezoeker met een
+   geldig adres te zien *"Dit adres is niet teruggevonden"*.
+
+   De keuze is van de directie omdat zij over hosting gaat: óf de API achter
+   dezelfde origin zetten met een reverse proxy (te prefereren — geen CORS, de
+   API-origin blijft uit de paginabron), óf `window.VIBE_API` vullen en CORS
+   openzetten. Welke van de twee het wordt, bepaalt of er nog een wijziging in
+   deze repository nodig is. Zie V9 in `docs/RELEASE-VOORWAARDEN.md`.
+
+**Betrokken systeem.** De Git-remote; Railway; de reverse proxy of de
+CORS-instelling van de API-service. (De DNS-zone niet: zie de schrapping
+hierboven.)
 
 **Benodigde toegang.** Pushrecht op de publieke repository; het Railway-project.
 

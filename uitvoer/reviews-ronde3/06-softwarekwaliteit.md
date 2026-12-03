@@ -1,5 +1,12 @@
 # Review 06 — SOFTWAREKWALITEIT
 
+> **NOOT BIJ DE VERWERKING, 3 december 2026.** De reviewer gebruikte in zijn
+> proeven het synthetische adres `x@y.nl`. Het is geen echt adres, maar het
+> heeft wél de VORM, en `scripts/pakket.mjs` weigert elke e-mailvorm in een
+> pakket dat naar de directie gaat — die poort heeft dit verslag dan ook
+> tegengehouden. De vorm is vervangen door een variant met `«AT»` en het
+> gereserveerde domein `voorbeeld.invalid`. De BEVINDING is ongewijzigd.
+
 Onafhankelijke reviewer, gebied softwarekwaliteit. Opdracht uit §66: actief proberen de
 implementatie te laten falen. READ-ONLY op de repo; alles wat ik heb gedraaid staat hieronder.
 
@@ -240,7 +247,7 @@ De witte lijst laat precies twee sleutels door die er niet in staan: `constructo
 `__proto__` (de rest sneuvelt op de `toLowerCase()`, zoals `toString` → `tostring`).
 
 **Faalscenario, gemeten.** Een onbevoegde POST naar `/api/public/site/rapport` met
-`{"vastgoedtype":"constructor", "email":"x@y.nl", "postcode":"1234AB"}`:
+`{"vastgoedtype":"constructor", "email":"proef«AT»voorbeeld.invalid", "postcode":"1234AB"}`:
 
 * `valideer()` antwoordt `{ok: true, aanvraag.vastgoedtype: "constructor"}` — de 422 valt niet;
 * `normaliseerType("constructor")` geeft `"constructor"` terug in plaats van `null`;

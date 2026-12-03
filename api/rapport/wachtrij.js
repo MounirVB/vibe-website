@@ -30,11 +30,45 @@
    ========================================================================== */
 import { EventEmitter } from 'node:events';
 
+import { grensUitOmgeving } from './omgeving.js';
+
+/* ============================================================================
+   DE GRENZEN — gelezen met ÉÉN lezer, niet met `Number(x || y)`
+   ----------------------------------------------------------------------------
+   Hier stond vier keer `Number(process.env.X || standaard)`. Dat vangt alleen
+   een LEGE of ONTBREKENDE waarde: een onleesbare waarde is waarheidswaar, dus
+   `'abc' || 2` is `'abc'` en `Number('abc')` is `NaN`.
+
+   Gemeten door de onafhankelijke schaalbaarheidsreview op 3 december 2026,
+   stil en zonder alarm:
+
+     RAPPORT_RIJLENGTE=abc       → 300 aangenomen, dashboard `rijlengte: null`
+     RAPPORT_GELIJKTIJDIG=abc    → actief 0, 250× HTTP 503, `Retry-After: NaN`
+     RAPPORT_TIJDSLIMIET_MS=abc  → timeout 1 ms, en ELKE taak MISLUKT
+
+   De derde is de ergste: één typefout in een omgevingsvariabele laat niet één
+   rapportage mislukken maar alle, en de keten meldt per stuk netjes MISLUKT.
+
+   DE JUISTE LEZER STOND ÉÉN BESTAND VERDEROP. `api/rapport/aanvraag.js` had
+   hem al, mét de toelichting: *"Een onleesbare waarde valt terug op de
+   standaard en zet de grens NIET uit."* Dit bestand bouwde zijn eigen, en die
+   deed het fout — net als de tweede sleutelgrendel en de tweede statustabel
+   die deze ronde zijn gevonden. Een tweede implementatie naast een bestaande
+   wordt de zwakste, want hij erft geen verbetering.
+
+   ELKE GRENS DRAAGT NU OOK EEN PLAFOND. Zonder plafond is een grens met een
+   groot getal uit te zetten; dat is apart gemeten op
+   `RAPPORT_MAX_PER_IP=1e99`. De plafonds hieronder zijn ruim — zij zijn er om
+   "geen grens" onmogelijk te maken, niet om iemand te beperken.
+   ========================================================================== */
 export const GRENZEN = {
-  gelijktijdig: Number(process.env.RAPPORT_GELIJKTIJDIG || 2),
-  rijlengte: Number(process.env.RAPPORT_RIJLENGTE || 50),
-  pogingen: Number(process.env.RAPPORT_POGINGEN || 2),
-  tijdslimietMs: Number(process.env.RAPPORT_TIJDSLIMIET_MS || 120000),
+  gelijktijdig: grensUitOmgeving('RAPPORT_GELIJKTIJDIG', 2, { max: 64 }),
+  rijlengte: grensUitOmgeving('RAPPORT_RIJLENGTE', 50, { max: 10000 }),
+  pogingen: grensUitOmgeving('RAPPORT_POGINGEN', 2, { max: 10 }),
+  /* Een uur is ruim voor een rapportage die normaal in seconden klaar is; een
+     tijdslimiet die er effectief niet is, laat een vastgelopen taak een slot
+     voor altijd bezet houden. */
+  tijdslimietMs: grensUitOmgeving('RAPPORT_TIJDSLIMIET_MS', 120000, { max: 3600000 }),
 };
 
 export class Wachtrij extends EventEmitter {

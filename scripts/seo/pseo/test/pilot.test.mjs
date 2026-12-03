@@ -27,11 +27,36 @@ import { alleKandidaten } from '../kandidaten.mjs';
 const PILOT = join(WORTEL, 'scripts', 'seo', 'pseo', 'pilot.mjs');
 
 /** Elke .html in de werkboom, met zijn grootte. */
+/* ============================================================================
+   DE MAPPEN DIE DEZE INVENTARIS OVERSLAAT, en waarom dat geen versoepeling is
+   ----------------------------------------------------------------------------
+   Deze inventaris liep de HELE repowortel af. Daardoor viel de toets "een
+   volle pilotrun laat de werkboom onaangeroerd" INTERMITTEREND om in de
+   parallelle suite: een andere toets schrijft een `.html` in `uitvoer/` —
+   volkomen legitiem, dat is de map voor gegenereerd materiaal — en dan ziet
+   deze inventaris een verschil dat de pilot niet heeft gemaakt.
+
+   Gemeten op 3 december 2026: los gedraaid 8/8 groen, in de volle parallelle
+   suite twee keer rood op deze ene toets. Een suite die soms rood is, is
+   erger dan een suite die iets niet meet: zij leert de lezer opnieuw draaien
+   in plaats van kijken.
+
+   WAT DE TOETS WERKELIJK BELOOFT is dat de pilot de UITGELEVERDE boom niet
+   aanraakt. `uitvoer/` wordt niet uitgeleverd — `railpack.json` sluit hem uit
+   en hij staat in `INTERNE_WORTELPADEN` — en de pilot schrijft daar ook nooit:
+   hij schrijft alleen naar zijn `--map`, en een doelmap binnen de werkboom
+   weigert hij zonder `--in-repo` (dat is de toets hierboven).
+
+   De controle op de publicatiebestanden blijft ONGEWIJZIGD streng: elk van de
+   zeven wordt op SHA-256 vergeleken. Daar zit de uitspraak die telt.
+   ========================================================================== */
+const BUITEN_DE_INVENTARIS = new Set(['node_modules', 'uitvoer']);
+
 function htmlInventaris() {
   const uit = new Map();
   (function loop(map) {
     for (const item of readdirSync(map, { withFileTypes: true })) {
-      if (item.name.startsWith('.') || item.name === 'node_modules') continue;
+      if (item.name.startsWith('.') || BUITEN_DE_INVENTARIS.has(item.name)) continue;
       const pad = join(map, item.name);
       if (item.isDirectory()) loop(pad);
       else if (item.name.endsWith('.html')) uit.set(relative(WORTEL, pad), statSync(pad).size);
