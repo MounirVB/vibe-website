@@ -166,6 +166,16 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
   };
 
   if (d.pv?.ok && d.pv.kwp_nieuw > 0) {
+    /* DIT GETAL IS GEEN EIGEN BEREKENING, en dat was het verwijt van bevinding
+       15 niet: deze functie interpoleerde al `d.pv.kwp_nieuw` ongewijzigd. De
+       fout zat een laag eerder, in `businesscase.mjs`, die het getal uit de
+       gedrukte tekst van blad 4 herrekende — en daardoor Kerkstraat 1 Cuijk op
+       13,9 kWp prijsde waar het rapport 7,5 kWp afdrukte.
+
+       WAT HIER WEL IS BIJGEKOMEN: de rekenversie reist mee in de grond van de
+       regel en in `herkomst`. Zonder die versie is van een uitgegeven offerte
+       niet na te gaan onder welke berekening haar vermogen tot stand kwam, en
+       dat is precies wat §8 eist van elk afgeleid resultaat. */
     voegAls(/zonnestroom|zonne|pv/i,
       `Zonnestroominstallatie, ${d.pv.kwp_nieuw} kWp opgesteld vermogen`,
       d.pv.kwp_nieuw, EENHEID.zon, d.pv.grond, 'zonnestroom');
@@ -212,6 +222,10 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
       soort,
       markering: opProjectprijs ? MARKERING_PROJECTPRIJS : null,
       businesscase_niveau: businesscase.niveau,
+      /* DE REKENVERSIE VAN HET ZONVERMOGEN. Zij komt uit de dimensionering en
+         wordt hier niet opnieuw bepaald; is zij er niet, dan staat er null en
+         niet een aangenomen versie. */
+      berekeningsversie_zon: d.pv?.berekeningsversie || null,
     },
     goedkeuring: {
       technisch: { door: t, op: goedkeuring.technisch.op || null },
