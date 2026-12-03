@@ -33,7 +33,7 @@ export const KLASSEN_63 = [
      afname. Een rapportage leest dan voor beide richtingen dezelfde beperking,
      en dat is precies de fout die §13 verbiedt. */
   {
-    id: 'M63-01', groep: 'kritiek', bundels: ['capaciteit', 'capaciteitspreiding'],
+    id: 'M63-01', groep: 'kritiek', bundels: ['capaciteitstand', 'capaciteit'],
     waarom: 'afname en teruglevering worden tot ÉÉN stand samengevoegd — §13 verbiedt dat',
     bestand: 'scripts/rapport/capaciteit/index.mjs',
     /* HET ANKER STAAT OP DE TERUGLEVERINGSREGEL, en dat is een CORRECTIE op
@@ -53,7 +53,7 @@ export const KLASSEN_63 = [
      verschillende partijen. Deze mutatie gooit het netvlak weg en zet elke
      stand onder één sleutel; de scheiding van §13 verdwijnt dan stil. */
   {
-    id: 'M63-02', groep: 'kritiek', bundels: ['capaciteit', 'capaciteitspreiding'],
+    id: 'M63-02', groep: 'kritiek', bundels: ['capaciteitstand', 'capaciteitspreiding'],
     waarom: 'de twee netvlakken worden onder één sleutel geplat — §13 verbiedt dat',
     bestand: 'scripts/rapport/capaciteit/index.mjs',
     van: '      if (v.netvlak) uit[v.netvlak] = v.status?.kleur || null;',
@@ -176,6 +176,18 @@ export const KLASSEN_63_BUNDELS = {
      geregistreerd, want een mutatie die maar één van de twee rood maakt, is
      nog steeds gevangen — en wie de bundel te smal kiest, krijgt een
      overlever die als gat leest. */
+  /* DE BUNDEL DIE DE STAND WERKELIJK NAMEET, en zij is op 3 december 2026
+     ERBIJ GEKOMEN omdat M63-01 en M63-02 in een volle ronde ALSNOG overleefden.
+     Ik had de twee toetsen geschreven en apart bewezen dat zij de mutaties
+     vangen — maar het nieuwe bestand nooit als BUNDEL geregistreerd. Het
+     harnas draaide dus `naden` en `spreiding`, en die meten wat zij altijd
+     meetten.
+
+     Dat is de derde keer in deze ronde dat een overlever niets zei over de
+     toetsen en alles over mijn registratie. Vandaar deze toets in het harnas
+     zelf: `scripts/test/oplevering-consistentie.test.mjs` eist nu dat elke
+     bundel van elke mutatie bestaat. */
+  capaciteitstand: 'scripts/rapport/capaciteit/test/machineleesbare-stand.test.mjs',
   capaciteit: 'scripts/rapport/capaciteit/test/naden.test.mjs',
   capaciteitspreiding: 'scripts/rapport/capaciteit/test/spreiding.test.mjs',
   niveaus: 'api/test/intern-niveaus.test.mjs',

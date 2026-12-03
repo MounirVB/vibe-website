@@ -189,6 +189,112 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
   });
 });
 
+describe('grens 2b · elke mutatie noemt een bundel die BESTAAT', () => {
+  /* DEZE HAAK BESTAAT OMDAT HET DRIE KEER IS MISGEGAAN IN ÉÉN RONDE, en elke
+     keer op dezelfde manier: een mutatie overleefde, dat las als een gat in de
+     toetsen, en de oorzaak was de REGISTRATIE.
+
+       · M63-06 en M63-07 noemden een bundel die de mutatie niet kon vangen
+         omdat die toetsen de gemuteerde code nooit lezen;
+       · M63-01 en M63-02 noemden `naden` en `spreiding`, terwijl de toets die
+         hen werkelijk vangt in een NIEUW bestand stond dat nooit als bundel
+         was geregistreerd.
+
+     Een overlever stuurt de aandacht naar de toetsen. Staat de oorzaak in de
+     registratie, dan kijkt iedereen de verkeerde kant op — en dat is precies
+     wat deze toets voorkomt. Hij meet niet of de bundel de mutatie VANGT (dat
+     doet de mutatieproef zelf) maar of hij BESTAAT en of de verwijzing klopt. */
+  test('elke bundelnaam in elke mutatielijst heeft een pad, en dat pad bestaat', async () => {
+    /* ======================================================================
+       `mutatieproef.mjs` WORDT NIET GEÏMPORTEERD, en dat is een harde regel.
+       ----------------------------------------------------------------------
+       Dat bestand is een SCRIPT: bij import draait het de hele proef. Mijn
+       eerste versie van deze toets deed
+       `import('../mutatieproef.mjs').catch(() => null)` in de veronderstelling
+       dat een script zou weigeren te laden. Het laadde, en het startte een
+       volledige mutatieronde van drieënveertig mutaties VANUIT EEN TOETS —
+       zichtbaar in de uitvoer: 'MUTATIEPROEF — 43 mutaties, een wegwerpkopie
+       maken …', met daarna elke mutatie op LEEF omdat de proef in een
+       toetsproces draaide.
+
+       Dat is precies het soort fout dat deze hele beschrijving probeert te
+       voorkomen: een maatregel die iets anders doet dan zij belooft. De
+       bundeltabel wordt daarom uit de BRON gelezen, als tekst.
+       ==================================================================== */
+    const [aanvullingen, klassen] = await Promise.all([
+      import('../qa/mutatie-aanvullingen.mjs'),
+      import('../qa/mutatie-klassen-63.mjs'),
+    ]);
+
+    const bron = readFileSync(join(WORTEL, 'scripts', 'mutatieproef.mjs'), 'utf8');
+    const tabel = /const BUNDELS = \{([\s\S]*?)\n\};/.exec(bron);
+    assert.ok(tabel, 'de bundeltabel is niet in mutatieproef.mjs te vinden');
+    const eigen = Object.fromEntries(
+      [...tabel[1].matchAll(/^\s*([a-z0-9_]+):\s*'([^']+)'/gm)].map((m) => [m[1], m[2]]),
+    );
+    const alle = { ...eigen, ...aanvullingen.AANVULLENDE_BUNDELS, ...klassen.KLASSEN_63_BUNDELS };
+
+    assert.ok(Object.keys(alle).length >= 15,
+      `slechts ${Object.keys(alle).length} bundels gevonden; de tabel is niet goed uitgelezen`);
+
+    /* 1 · elk bundelpad bestaat */
+    for (const [naam, pad] of Object.entries(alle)) {
+      assert.ok(existsSync(join(WORTEL, pad)),
+        `bundel '${naam}' wijst naar '${pad}' en dat bestand bestaat niet. Een mutatie met een `
+        + 'niet-bestaande bundel draait tegen een lege opdracht en leest als OVERLEVER.');
+    }
+
+    /* 2 · elke mutatie noemt alleen bekende bundels, en ten minste één */
+    const mutaties = [...aanvullingen.AANVULLENDE_MUTATIES, ...klassen.KLASSEN_63];
+    for (const m of mutaties) {
+      assert.ok(Array.isArray(m.bundels) && m.bundels.length > 0,
+        `mutatie '${m.id}' noemt geen enkele bundel`);
+      for (const b of m.bundels) {
+        assert.ok(Object.hasOwn(alle, b),
+          `mutatie '${m.id}' noemt bundel '${b}', en die staat in geen enkele bundeltabel. `
+          + `Bekend zijn: ${Object.keys(alle).sort().join(', ')}`);
+      }
+    }
+  });
+
+  test('elke mutatie heeft een anker dat PRECIES ÉÉN keer in zijn bestand staat', async () => {
+    /* EEN VERLOPEN ANKER LEEST OOK ALS EEN OVERLEVER. Dat is in dit project
+       eerder gebeurd (B08, zie `mutatie-aanvullingen.mjs`): de ankertekst paste
+       niet meer op de code, het harnas meldde hem als overlever, en de aandacht
+       ging naar de toetsen in plaats van naar de mutatie.
+
+       TWEE treffers is net zo erg als nul: dan verandert de mutatie een andere
+       plek dan bedoeld. */
+    const klassen = await import('../qa/mutatie-klassen-63.mjs');
+    for (const m of klassen.KLASSEN_63) {
+      const pad = join(WORTEL, m.bestand);
+      assert.ok(existsSync(pad), `mutatie '${m.id}' wijst naar '${m.bestand}' en dat bestaat niet`);
+      const n = readFileSync(pad, 'utf8').split(m.van).length - 1;
+      assert.equal(n, 1,
+        `het anker van '${m.id}' komt ${n} keer voor in ${m.bestand}. Bij nul treffers meldt het `
+        + 'harnas een OVERLEVER die niets met de toetsen te maken heeft; bij twee verandert de '
+        + 'mutatie een andere plek dan bedoeld.');
+    }
+  });
+
+  test('de zeven ONGEDEKTE §63-klassen dragen elk een reden van betekenis', async () => {
+    /* §63 eist dat iedere overgeslagen of niet-detecteerbare mutatie
+       afzonderlijk wordt gerapporteerd. Dat geldt ook voor een klasse waarvoor
+       nog geen mutatie bestaat: '11 van de 18' zonder noemer is precies het
+       soort cijfer waar dit project zich van onderscheidt. */
+    const klassen = await import('../qa/mutatie-klassen-63.mjs');
+    assert.ok(klassen.KLASSEN_63_ONGEDEKT.length > 0,
+      'de lijst ongedekte klassen is leeg; staan alle achttien klassen nu gedekt? Werk dan ook de '
+      + 'telling in het eindrapport bij.');
+    assert.equal(klassen.KLASSEN_63.length + klassen.KLASSEN_63_ONGEDEKT.length >= 15, true);
+    for (const k of klassen.KLASSEN_63_ONGEDEKT) {
+      assert.ok(k.klasse && k.klasse.length > 3, 'een ongedekte klasse draagt geen naam');
+      assert.ok(k.waarom && k.waarom.length > 60,
+        `klasse '${k.klasse}' draagt geen reden van betekenis: "${k.waarom}"`);
+    }
+  });
+});
+
 describe('grens 3 · na het bouwen wordt de boom opnieuw gemeten', () => {
   test('het script meet de staat voor EN na, en meldt het verschil', () => {
     const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
