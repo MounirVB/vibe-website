@@ -23,7 +23,7 @@ import {
   opslag, journaliseer, journaal, REGEL, TAAKSTATUS, zetTaak, leesTaak, isAlGedaan,
   stageerVersie, bevestigVersie, actueleVersie, actueleWaarde, leesVersie, versies,
   verwerpStage, herstel, schrijfAtomisch, zetDodeLetter, dodeLetters, wisDodeLetter,
-  bronnenInOpslag, taakstaat,
+  bronnenInOpslag, afgeleidenInOpslag, taakstaat,
 } from '../opslag.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -214,7 +214,7 @@ describe('herstel na een herstart', () => {
     assert.ok(journaal(o, { soort: REGEL.HERSTEL_WEESSTAGE }).regels.length, 'het herstel hoort in het journaal');
   });
 
-  test('taken op UITVOEREND worden ONDERBROKEN met een reden', () => {
+  test('taken op UITVOEREND worden ONDERBROKEN met een reden die GEMETEN is', () => {
     const o = opslag({ werkmap: verseMap() });
     zetTaak(o, 't1', { status: TAAKSTATUS.UITVOEREND, bron: BRON });
     zetTaak(o, 't2', { status: TAAKSTATUS.AANGEBODEN, bron: BRON });
@@ -222,8 +222,28 @@ describe('herstel na een herstart', () => {
     const r = herstel(o);
     assert.equal(r.taken.length, 2);
     assert.equal(leesTaak(o, 't1').status, TAAKSTATUS.ONDERBROKEN);
-    assert.match(leesTaak(o, 't1').waarom, /bestaat niet meer/);
+    /* DEZE BEWERING IS VERANDERD, EN DAT IS DE REPARATIE EN GEEN AANPASSING AAN
+       DE CODE. Hij eiste de tekst "het proces dat hem uitvoerde bestaat niet
+       meer". Die uitspraak is nooit gemeten: `herstel()` kent geen pid en kan
+       over een ander proces niets weten. Wie het WEL kan meten is `slot.mjs`,
+       want die leest de pid van de houder en vraagt met signaal 0 of hij nog
+       bestaat; `draaiCyclus()` geeft dat bewijs mee in `slotbewijs`. Zonder
+       bewijs — zoals hier, waar `herstel()` los wordt aangeroepen — staat er
+       NIET GEMETEN. */
+    assert.match(leesTaak(o, 't1').waarom, /NIET GEMETEN/);
+    assert.doesNotMatch(leesTaak(o, 't1').waarom, /bestaat niet meer/,
+      'een bewering over een ander proces hoort hier niet te staan zonder meting');
     assert.equal(leesTaak(o, 't3').status, TAAKSTATUS.GEREED, 'een afgeronde taak wordt niet aangeraakt');
+  });
+
+  test('met een slotbewijs draagt de onderbroken taak die METING', () => {
+    const o = opslag({ werkmap: verseMap() });
+    zetTaak(o, 't1', { status: TAAKSTATUS.UITVOEREND, bron: BRON });
+    herstel(o, { slotbewijs: 'GEMETEN bij de overname van het slot: er is geen proces met pid 4242' });
+    assert.match(leesTaak(o, 't1').waarom, /GEMETEN bij de overname van het slot: er is geen proces met pid 4242/);
+    assert.equal(journaal(o, { soort: REGEL.HERSTEL_TAAK }).regels[0].slotbewijs,
+      'GEMETEN bij de overname van het slot: er is geen proces met pid 4242',
+      'en het journaal draagt het bewijs ook, zodat het later na te lezen is');
   });
 
   test('een aanwijzing naar een verdwenen versie valt terug op de nieuwste hele versie', () => {
@@ -252,8 +272,16 @@ describe('herstel na een herstart', () => {
 
   test('herstel op een lege opslag doet niets en klaagt niet', () => {
     const o = opslag({ werkmap: verseMap() });
-    assert.deepEqual(herstel(o), { weesstages: [], teruggevallen: [], taken: [] });
+    /* `weesafgeleiden` IS EEN VIERDE LIJST GEWORDEN, en dat is de reparatie van
+       B13: `herstel()` wandelde alleen `bronnen/` af en was blind voor
+       `afgeleiden/<laag>/stage/`. Een afgebroken laagberekening leverde daardoor
+       een vals "niets te herstellen" — 0 weesstages, 0 taken, 0 terugvallen,
+       terwijl er een weesbestand lag. */
+    assert.deepEqual(herstel(o), {
+      weesstages: [], weesafgeleiden: [], teruggevallen: [], taken: [],
+    });
     assert.deepEqual(bronnenInOpslag(o), []);
+    assert.deepEqual(afgeleidenInOpslag(o), []);
   });
 });
 
@@ -299,15 +327,29 @@ describe('EEN ECHT AFGEBROKEN PROCES — de belangrijkste toets', () => {
 });
 
 describe('dode letters', () => {
-  test('een dode letter blijft op schijf staan en is per bron te wissen', () => {
+  test('een dode letter blijft op schijf staan en is per TAAK te wissen', () => {
     const map = verseMap();
-    zetDodeLetter(opslag({ werkmap: map }), { bron: BRON, taak_id: 't1', waarom: 'HTTP 503', soort: 'TIJDELIJK' });
+    zetDodeLetter(opslag({ werkmap: map }), {
+      bron: BRON, taaksleutel: BRON, taak_id: 't1', waarom: 'HTTP 503', soort: 'TIJDELIJK',
+    });
     const o2 = opslag({ werkmap: map });
     assert.equal(dodeLetters(o2).length, 1, 'de lijst moet een herstart overleven');
     assert.equal(dodeLetters(o2)[0].waarom, 'HTTP 503');
     assert.ok(journaal(o2, { soort: REGEL.DODE_LETTER }).regels.length);
+
+    /* WISSEN OP BRONNAAM ALLEEN DOET NIETS MEER, en dat is de reparatie van B5.
+       Het taakregister kan twee taken op één bron hebben (`cbs_vestigingen` en
+       `cbs_bedrijfstakken` dragen beide bron `cbs`); wissen op bronnaam liet de
+       GESLAAGDE taak de dode letter van de MISLUKTE opruimen. Gemeten in de
+       oude code: één DODE_LETTER-regel in het journaal en nul dode letters op
+       schijf. */
     wisDodeLetter(o2, BRON);
-    assert.equal(dodeLetters(o2).length, 0);
+    assert.equal(dodeLetters(o2).length, 1,
+      'een aanroeper die alleen een bron weet, weet niet genoeg om iets te wissen');
+    wisDodeLetter(o2, BRON, { taaksleutel: 'een-andere-taak' });
+    assert.equal(dodeLetters(o2).length, 1, 'en een andere taak van dezelfde bron raakt hem niet aan');
+    wisDodeLetter(o2, BRON, { taaksleutel: BRON });
+    assert.equal(dodeLetters(o2).length, 0, 'de taak die hem heeft achtergelaten, ruimt hem op');
   });
 });
 

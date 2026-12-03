@@ -34,9 +34,19 @@
 
    `herstel()` ruimt na een herstart op: weesbestanden onder `stage/` gaan naar
    `onderbroken/` met de reden, taken die op UITVOEREND stonden worden
-   ONDERBROKEN, en een aanwijzing naar een verdwenen versie valt terug op de
-   nieuwste versie die er nog wél heel is. Niets daarvan is stil: elke stap komt
-   in het journaal.
+   ONDERBROKEN, een aanwijzing naar een verdwenen versie valt terug op de
+   nieuwste versie die er nog wél heel is, en weesbestanden onder
+   `afgeleiden/<laag>/stage/` gaan naar `afgeleiden/<laag>/onderbroken/`. Niets
+   daarvan is stil: elke stap komt in het journaal.
+
+   WIE `herstel()` MAG AANROEPEN, en dat is sinds deze ronde een harde regel.
+   Hij verklaart ÉLK bestand onder `stage/` een weesbestand en ÉLKE taak op
+   AANGEBODEN of UITVOEREND onderbroken. Naast een LEVENDE cyclus is dat
+   verwoestend: gemeten schoof een tweede cyclus de stage van de eerste naar
+   `onderbroken/`, waarna die eerste faalde op "bevestiging geweigerd" en een
+   dode letter plus een nieuwe ladderpoging kreeg voor een bron die nooit weg
+   was. `draaiCyclus()` roept `herstel()` daarom pas aan NA het nemen van het
+   slot uit `slot.mjs`, en geeft mee wat er over de vorige houder is GEMETEN.
 
    WAT HIER MET OPZET NIET STAAT: een opruimbeleid. Oude versies blijven. Dat is
    de eis "de historische versie blijft bestaan"; wie ze ooit wil opruimen, doet
@@ -101,6 +111,17 @@ export const REGEL = {
   HERSTEL_TAAK: 'HERSTEL_TAAK',
   HERSTEL_TERUGVAL: 'HERSTEL_TERUGVAL',
   DODE_LETTER: 'DODE_LETTER',
+  /* HET SLOT OP DE WERKMAP, vijf soorten en niet één. Een slot dat alleen
+     "genomen" en "vrijgegeven" journaliseert, verzwijgt precies de twee regels
+     die een beheerder nodig heeft: dat een cyclus NIET is gedraaid omdat een
+     ander proces bezig was, en dat een lease van een weggevallen proces is
+     OVERGENOMEN. `SLOT_KWIJT` is de derde: een proces dat merkt dat zijn eigen
+     lease niet meer op zijn naam staat. Zie slot.mjs. */
+  SLOT_GENOMEN: 'SLOT_GENOMEN',
+  SLOT_OVERGENOMEN: 'SLOT_OVERGENOMEN',
+  SLOT_GEWEIGERD: 'SLOT_GEWEIGERD',
+  SLOT_VRIJGEGEVEN: 'SLOT_VRIJGEGEVEN',
+  SLOT_KWIJT: 'SLOT_KWIJT',
 };
 
 /** De statussen van een taak in de taakstaat. */
@@ -288,10 +309,19 @@ export function dodeLetters(o) {
   return leesJson(o.dodeletterpad, []);
 }
 
-export function zetDodeLetter(o, { bron, taak_id: taakId, waarom, pogingen = null, soort = null }) {
+export function zetDodeLetter(o, {
+  bron, taak_id: taakId, taaksleutel = null, waarom, pogingen = null, soort = null,
+}) {
   const lijst = dodeLetters(o);
   lijst.push({
     bron: bron || null,
+    /* DE TAAKSLEUTEL ERBIJ, EN DAT IS EEN REPARATIE EN GEEN AANVULLING. Het
+       taakregister kan twee taken op één bron hebben (`cbs_vestigingen` en
+       `cbs_bedrijfstakken` dragen beide bron `cbs`). Zonder dit veld is een
+       dode letter alleen aan een bron te binden, en dan wist de GESLAAGDE taak
+       de dode letter van de MISLUKTE. Gemeten: één DODE_LETTER-regel in het
+       journaal en nul dode letters op schijf. */
+    taaksleutel: taaksleutel || null,
     taak_id: taakId || null,
     waarom: String(waarom || 'onbekende fout'),
     pogingen,
@@ -300,13 +330,41 @@ export function zetDodeLetter(o, { bron, taak_id: taakId, waarom, pogingen = nul
   });
   schrijfAtomisch(o.dodeletterpad, `${JSON.stringify(lijst, null, 2)}\n`);
   journaliseer(o, REGEL.DODE_LETTER, {
-    bron: bron || null, taak_id: taakId || null, foutsoort: soort, waarom: String(waarom),
+    bron: bron || null, taaksleutel: taaksleutel || null, taak_id: taakId || null,
+    foutsoort: soort, waarom: String(waarom),
   });
   return lijst;
 }
 
-export function wisDodeLetter(o, bron) {
-  const lijst = dodeLetters(o).filter((d) => d.bron !== bron);
+/**
+ * Een dode letter wissen — PER TAAK en niet per bron.
+ *
+ * DRIE GEVALLEN, en ze zijn met opzet apart, want het verschil tussen een
+ * ontbrekende en een lege taaksleutel is hier het verschil tussen een dode
+ * letter die blijft staan en één die stil verdwijnt:
+ *
+ *   `taaksleutel` gegeven      alleen de regels van DIE taak van DIE bron gaan
+ *                              weg. Een andere taak van dezelfde bron houdt
+ *                              zijn eigen dode letter.
+ *   `ookNaamloos` aan          daarbij gaan ook de regels van deze bron weg die
+ *                              GEEN taaksleutel dragen. Dat zijn de regels van
+ *                              vóór dit veld bestond, en zij zijn niet aan een
+ *                              taak toe te rekenen. De aanroeper mag dit alleen
+ *                              aanzetten als in deze cyclus GEEN ENKELE taak
+ *                              van deze bron is mislukt — anders zou een oude
+ *                              regel verdwijnen op het succes van een andere
+ *                              taak, en dat is precies de fout die hierboven
+ *                              is gerepareerd.
+ *   geen van beide             er wordt niets gewist. Een aanroeper die alleen
+ *                              een bron weet, weet niet genoeg; stil alles van
+ *                              die bron wissen was de oude, kapotte regel.
+ */
+export function wisDodeLetter(o, bron, { taaksleutel = null, ookNaamloos = false } = {}) {
+  const lijst = dodeLetters(o).filter((d) => {
+    if (d.bron !== bron) return true;
+    if (d.taaksleutel === null || d.taaksleutel === undefined) return !ookNaamloos;
+    return d.taaksleutel !== taaksleutel;
+  });
   schrijfAtomisch(o.dodeletterpad, `${JSON.stringify(lijst, null, 2)}\n`);
   return lijst;
 }
@@ -440,6 +498,22 @@ export function bronnenInOpslag(o) {
   return readdirSync(map, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 }
 
+/**
+ * De afgeleide lagen die in deze werkmap een map hebben.
+ *
+ * DE NAMEN KOMEN UIT DE MAPLIJST EN NIET UIT EEN TABEL. `afgeleide.mjs::LAAG`
+ * kent de vier namen al; die hier overschrijven zou een tweede tabel zijn die
+ * geen verbetering erft — en importeren kan niet, want `afgeleide.mjs`
+ * importeert dit bestand en dat zou een cyclus zijn. Wat er op schijf staat, is
+ * hier ook de waarheid: `herstel()` moet een weesbestand opruimen van een laag
+ * die hij niet bij naam kent.
+ */
+export function afgeleidenInOpslag(o) {
+  const map = join(o.werkmap, 'afgeleiden');
+  if (!existsSync(map)) return [];
+  return readdirSync(map, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+}
+
 /* ================================================================= herstel */
 
 /**
@@ -460,9 +534,25 @@ export function bronnenInOpslag(o) {
  *      nieuwste versie die er nog heel is. Is er geen enkele, dan wordt de
  *      aanwijzing VERWIJDERD en niet op een gok laten staan: geen actuele
  *      versie is een eerlijke staat, een aanwijzing naar niets is dat niet.
+ *   4. WEESBESTANDEN ONDER `afgeleiden/<laag>/stage/`. Die stap ontbrak, en de
+ *      uitwerking was een VALS "niets te herstellen": een laagberekening die
+ *      tussen het stageren en het bevestigen wegviel, liet een weesbestand
+ *      achter en `herstel()` meldde 0 weesstages, 0 taken, 0 terugvallen. De
+ *      lus liep alleen `bronnen/` af, en een afgeleide laag staat daar met
+ *      opzet niet onder — zie de kop van `afgeleide.mjs`.
+ *
+ * WAT `herstel()` NIET WEET, en dat is sinds deze ronde opgeschreven in plaats
+ * van verzwegen. De reden bij een ONDERBROKEN taak luidde "het proces dat hem
+ * uitvoerde bestaat niet meer". Dat was nooit gemeten: deze functie kent geen
+ * pid. Wie het WEL kan meten is `slot.mjs`, want die leest de pid van de houder
+ * en vraagt met signaal 0 of hij nog bestaat. Daarom geeft `draaiCyclus()` dat
+ * bewijs mee in `slotbewijs`, en zonder dat bewijs staat er NIET GEMETEN.
+ *
+ * @param {string|null} slotbewijs  wat er over de vorige houder is GEMETEN
  */
-export function herstel(o, { nu = Date.now() } = {}) {
+export function herstel(o, { nu = Date.now(), slotbewijs = null } = {}) {
   const weesstages = [];
+  const weesafgeleiden = [];
   const teruggevallen = [];
   const takenHersteld = [];
 
@@ -497,15 +587,44 @@ export function herstel(o, { nu = Date.now() } = {}) {
     }
   }
 
+  /* ---- 4 · de weesbestanden van de AFGELEIDE LAGEN ---- */
+  for (const laag of afgeleidenInOpslag(o)) {
+    const stagemap = join(o.werkmap, 'afgeleiden', veilig(laag, 'laagnaam'), 'stage');
+    if (!existsSync(stagemap)) continue;
+    for (const naam of readdirSync(stagemap)) {
+      if (!naam.endsWith('.json')) continue;
+      const taakId = naam.replace(/\.json$/, '');
+      const doelmap = join(o.werkmap, 'afgeleiden', laag, 'onderbroken');
+      mkdirSync(doelmap, { recursive: true });
+      const doel = join(doelmap, `${taakId}-${Date.now()}.json`);
+      renameSync(join(stagemap, naam), doel);
+      /* DEZELFDE TWEE JOURNAALSOORTEN die `afgeleide.mjs::verwerpAfgeleide()`
+         en de bronkant al gebruiken. Een derde soort erbij verzinnen zou
+         betekenen dat wie op AFGELEIDE_VERWORPEN filtert, deze regels mist. */
+      journaliseer(o, REGEL.AFGELEIDE_VERWORPEN, {
+        laag,
+        taak_id: taakId,
+        waarom: 'weesbestand gevonden bij het opstarten: de cyclus die deze momentopname stageerde, is '
+          + 'afgebroken vóór de bevestiging. Hij wordt NIET de actuele momentopname.',
+        bewaard_als: doel.slice(o.werkmap.length + 1),
+      });
+      journaliseer(o, REGEL.HERSTEL_WEESSTAGE, { laag, taak_id: taakId });
+      weesafgeleiden.push({ laag, taak_id: taakId, bewaard_als: doel });
+    }
+  }
+
   for (const [taakId, t] of Object.entries(taakstaat(o))) {
     if (t.status !== TAAKSTATUS.UITVOEREND && t.status !== TAAKSTATUS.AANGEBODEN) continue;
     zetTaak(o, taakId, {
       status: TAAKSTATUS.ONDERBROKEN,
-      waarom: `stond op ${t.status} bij het opstarten; het proces dat hem uitvoerde bestaat niet meer`,
+      waarom: `stond op ${t.status} bij het opstarten; over het proces dat hem uitvoerde: ${slotbewijs
+        || 'NIET GEMETEN — herstel() is zonder slotbewijs aangeroepen en kent geen pid'}`,
     });
     takenHersteld.push({ taak_id: taakId, was: t.status, bron: t.bron || null });
-    journaliseer(o, REGEL.HERSTEL_TAAK, { taak_id: taakId, bron: t.bron || null, was: t.status });
+    journaliseer(o, REGEL.HERSTEL_TAAK, {
+      taak_id: taakId, bron: t.bron || null, was: t.status, slotbewijs: slotbewijs || null,
+    });
   }
 
-  return { weesstages, teruggevallen, taken: takenHersteld };
+  return { weesstages, weesafgeleiden, teruggevallen, taken: takenHersteld };
 }
