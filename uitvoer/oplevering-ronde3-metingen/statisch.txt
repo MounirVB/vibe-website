@@ -1,0 +1,78 @@
+STATISCHE ANALYSE — de wortel, met alleen Node-ingebouwde middelen
+============================================================================================
+
+  bestanden gemeten          305
+
+1 · SYNTAXIS (node --check) — 0
+
+2 · IMPORT NAAR EEN NIET-BESTAAND PAD — 0
+
+3 · DUBBELE EXPORTNAAM IN ÉÉN BESTAND — 0
+
+4 · MODULE ZONDER AFNEMER EN ZONDER EIGEN INGANG — 40  (meldt, blokkeert niet)
+    0f05794f-238e-4478-a3b8-b86b077d08e3.js
+      geen importeur en geen eigen ingang
+    3dd52885-656b-4503-9f14-fbd06d9200fa.js
+      geen importeur en geen eigen ingang
+    610e9b26-823d-424e-bbc3-ad586beb46fb.js
+      geen importeur en geen eigen ingang
+    _clarity.js
+      geen importeur en geen eigen ingang
+    _consent.js
+      geen importeur en geen eigen ingang
+    _meta.js
+      geen importeur en geen eigen ingang
+    aanvraag/aanvraag.js
+      geen importeur en geen eigen ingang
+    api/server.js
+      geen importeur en geen eigen ingang
+    beheer/beheer.js
+      geen importeur en geen eigen ingang
+    scripts/authority/producten/gemeenteprofielen.mjs
+      geen importeur en geen eigen ingang
+    scripts/authority/producten/transportmonitor.mjs
+      geen importeur en geen eigen ingang
+    scripts/authority/producten/wetgevingsmonitor.mjs
+      geen importeur en geen eigen ingang
+    scripts/maak-projecten.mjs
+      geen importeur en geen eigen ingang
+    scripts/rapport/financieel/index.mjs
+      geen importeur en geen eigen ingang
+    scripts/rapport/gebieden/index.mjs
+      geen importeur en geen eigen ingang
+    scripts/rapport/gebiedsprofielen/index.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/audit.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/bouw-routes.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/bouw.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/genereer-nieuws.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/genereer.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/haal-bedrijfstakken.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/haal-bewijs.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/haal-geo.mjs
+      geen importeur en geen eigen ingang
+    scripts/seo/haal-netbeheerder.mjs
+      geen importeur en geen eigen ingang
+    … en nog 15
+
+5 · PUBLIEK BESTAND IN DE WEBROOT ZONDER VERWIJZING — 5  (meldt, blokkeert niet)
+    0f05794f-238e-4478-a3b8-b86b077d08e3.js
+      geen van de 454 pagina's verwijst hiernaar, en ook geen script doet dat dynamisch
+    3dd52885-656b-4503-9f14-fbd06d9200fa.js
+      geen van de 454 pagina's verwijst hiernaar, en ook geen script doet dat dynamisch
+    610e9b26-823d-424e-bbc3-ad586beb46fb.js
+      geen van de 454 pagina's verwijst hiernaar, en ook geen script doet dat dynamisch
+    subpage.js
+      geen van de 454 pagina's verwijst hiernaar, en ook geen script doet dat dynamisch
+    vibe-nav.js
+      geen van de 454 pagina's verwijst hiernaar, en ook geen script doet dat dynamisch
+
+============================================================================================
+EINDOORDEEL STATISCH = PASS — met 40 laag zonder afnemer en 5 publiek bestand zonder verwijzing (134 kB), zie hierboven
