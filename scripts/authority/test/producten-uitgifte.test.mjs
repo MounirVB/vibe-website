@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { bouwUitgifte, draai, BOUWERS } from '../maak-producten.mjs';
 import { schrijfProducten, slug, bestandenVoor, UITVOERMAP } from '../producten/render.mjs';
 import { toetsProduct, toetsVerwijzingen, alleCijfers } from '../producten/poort.mjs';
+import { laadPrijzen } from '../../rapport/financieel.mjs';
 
 const PEIL = '2026-12-03';
 const uitgifte = bouwUitgifte({ peildatum: PEIL });
@@ -39,40 +40,94 @@ const bestand = (pad) => uitgifte.bestanden.find((b) => b.pad === pad);
 const product = (sleutel) => uitgifte.producten.find((p) => p.sleutel === sleutel);
 
 describe('de hele keten op de echte registers', () => {
-  test('vier producten, alle poorten groen', () => {
-    assert.equal(BOUWERS.length, 4);
-    assert.equal(uitgifte.producten.length, 4);
+  test('vijf producten, alle poorten groen', () => {
+    /* WAS 4. De wetgevingsmonitor staat er sinds 4 december 2026 twee keer in:
+       gecombineerd met de RVO-subsidiebedragen (en daarmee intern) en als
+       variant met ALLEEN wetgeving, die volgens de eigen rechtenmeting
+       openbaar mag. Zie de kop bij `VARIANT` in producten/wetgevingsmonitor.mjs
+       voor waarom die splitsing nodig was. */
+    assert.equal(BOUWERS.length, 5);
+    assert.equal(uitgifte.producten.length, 5);
     assert.deepEqual(uitgifte.bevindingen, []);
     assert.equal(uitgifte.ok, true);
     assert.equal(uitgifte.waarom, null);
   });
 
-  test('de vier standen: drie intern gevuld, één gesloten', () => {
+  test('de vijf standen: vier intern gevuld, één gesloten', () => {
     assert.deepEqual(uitgifte.producten.map((p) => [p.sleutel, p.uitgifte.stand]), [
       ['transportvormen', 'INTERN'],
       ['gemeentelijke-energieprofielen', 'INTERN'],
       ['subsidie-en-wetgevingsmonitor', 'INTERN'],
+      ['wetgevingsmonitor', 'INTERN'],
       ['netcongestiemonitor', 'GESLOTEN'],
     ]);
   });
 
-  test('460 bestanden — de basislijn van 3 december 2026', () => {
-    /* WAS 459. Rotterdam kreeg die dag een gebiedsprofiel, en daarmee komt er
-       één itempagina bij in de gemeentelijke energieprofielen: 360 → 361.
-       Zie de kop van `gemeenteprofielen.test.mjs` voor de meting. */
-    assert.equal(uitgifte.bestanden.length, 460);
+  test('twee van de vijf producten mogen volgens de rechtenmeting openbaar', () => {
+    /* GEMETEN EN NIET GEKOZEN: `publicatie_mogelijk` komt uit poortVoor() en
+       staat op true zodra ELKE bron van het product in RECHTEN publiek is.
+       Vóór de splitsing was dit er één. INTERN blijven en openbaar MOGEN zijn
+       twee verschillende dingen: het publicatiebesluit staat niet in code. */
+    assert.deepEqual(
+      uitgifte.producten.filter((p) => p.uitgifte.publicatie_mogelijk).map((p) => p.sleutel),
+      ['gemeentelijke-energieprofielen', 'wetgevingsmonitor'],
+    );
+  });
+
+  test('483 bestanden — de basislijn van 4 december 2026', () => {
+    /* WAS 460 met vier producten. De wetgevingsvariant levert dezelfde 23
+       bestanden als de gecombineerde monitor: 1 productpagina, 1 markdown, 13
+       itempagina's en 8 filterpagina's. 460 + 23 = 483. */
+    assert.equal(uitgifte.bestanden.length, 483);
     assert.deepEqual(
       uitgifte.producten.map((p) => [slug(p.sleutel), bestandenVoor(p).length]),
       [
         ['transportvormen', 65],
         ['gemeentelijke-energieprofielen', 361],
         ['subsidie-en-wetgevingsmonitor', 23],
+        ['wetgevingsmonitor', 23],
         ['netcongestiemonitor', 9],
       ],
     );
-    /* 65 + 361 + 23 + 9 = 458, plus de twee hubbestanden. */
+    /* 65 + 361 + 23 + 23 + 9 = 481, plus de twee hubbestanden. */
     assert.ok(bestand('index.html'));
     assert.ok(bestand('index.md'));
+  });
+
+  test('het product met alleen wetgeving draagt geen enkel subsidiebedrag', () => {
+    /* DE HELE REDEN VAN DE SPLITSING, getoetst op de GERENDEERDE tekst en niet
+       op het model: één RVO-bedrag in dit product zou de rechtspositie
+       omdraaien zonder dat de poort iets zegt. */
+    const w = product('wetgevingsmonitor');
+    assert.equal((w.subsidies || []).length, 0);
+    assert.equal(w.kerncijfers.some((c) => c.sleutel === 'subsidiebedragen'), false);
+    assert.deepEqual(w.uitgifte.posten.map((p) => p.sleutel), ['wetten_overheid']);
+    /* OP DE BRONSTRING EN OP DE GROTE BEDRAGEN, en niet op elk getal: '85'
+       staat legitiem in dit product als TJ-drempel uit de herziene EED. Een
+       toets die daarop vuurt, vuurt op de wettekst zelf. De bronregel en de
+       creditregel van RVO zijn wél eenduidig, en een bedrag van vier cijfers
+       of meer komt in geen enkele drempel van dit register voor. */
+    const prijzen = laadPrijzen();
+    const groep = prijzen.groepen.sprila;
+    assert.ok(groep, 'het prijsregister draagt geen groep sprila; dan meet deze toets niets');
+    const groot = prijzen.posten
+      .filter((p) => p.groep === 'sprila' && typeof p.waarde === 'number' && p.waarde >= 1000)
+      .map((p) => String(p.waarde));
+    assert.ok(groot.length >= 1, 'er is geen SPRILA-bedrag van vier cijfers; dan meet deze toets niets');
+    for (const b of bestandenVoor(w)) {
+      assert.ok(!b.inhoud.includes(groep.bron), `${b.pad} noemt de RVO-bronregel`);
+      assert.ok(!/SPRILA/i.test(b.inhoud), `${b.pad} noemt SPRILA`);
+      for (const bedrag of groot) {
+        assert.ok(
+          !new RegExp(`\\b${bedrag}\\b`).test(b.inhoud),
+          `${b.pad} draagt het SPRILA-bedrag ${bedrag}`,
+        );
+      }
+    }
+    /* En in de GECOMBINEERDE monitor staan ze juist wél: anders zou deze toets
+       ook groen zijn als iemand de subsidiehelft overal had weggehaald. */
+    const combi = bestandenVoor(product('subsidie-en-wetgevingsmonitor'));
+    assert.ok(combi.some((b) => b.inhoud.includes(groep.bron)), 'de gecombineerde monitor noemt de RVO-bron niet');
   });
 
   test('elk product levert een HTML-pagina en één citeerbare Markdown', () => {
@@ -101,8 +156,9 @@ describe('de hele keten op de echte registers', () => {
 describe('de SEO-metadata en de bronvermelding op elke pagina', () => {
   test('elke HTML-pagina draagt titel, omschrijving, robots, taal en JSON-LD', () => {
     const html = uitgifte.bestanden.filter((b) => b.pad.endsWith('.html'));
-    /* WAS 454; één itempagina erbij voor Rotterdam. */
-    assert.equal(html.length, 455);
+    /* WAS 455 met vier producten; de wetgevingsvariant levert 22 HTML-pagina's
+       erbij (23 bestanden minus de ene Markdown). */
+    assert.equal(html.length, 477);
     for (const b of html) {
       assert.match(b.inhoud, /<html lang="nl">/, `${b.pad} zonder taal`);
       assert.match(b.inhoud, /<title>[^<]{10,}<\/title>/, `${b.pad} zonder titel`);
@@ -264,7 +320,7 @@ describe('schrijven', () => {
     const map = schoneMap('groen');
     const w = schrijfProducten(uitgifte, { map });
     assert.equal(w.geschreven, true);
-    assert.equal(w.aantal, 460);
+    assert.equal(w.aantal, 483);
     assert.equal(existsSync(join(map, 'index.html')), true);
     assert.equal(existsSync(join(map, 'transportvormen', 'index.html')), true);
     assert.equal(existsSync(join(map, 'gemeentelijke-energieprofielen', 'gm0014.html')), true);

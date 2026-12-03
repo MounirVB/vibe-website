@@ -59,6 +59,36 @@ import { poortVoor } from './licentiepoort.mjs';
 export const SLEUTEL = 'subsidie-en-wetgevingsmonitor';
 export const TITEL = 'Subsidie- en wetgevingsmonitor';
 
+/* ==========================================================================
+   TWEE VARIANTEN UIT ÉÉN BOUWER — EN WAAROM DAT NODIG WAS
+   --------------------------------------------------------------------------
+   GEMETEN PROBLEEM: de wetgevingshelft van dit product blijft ongepubliceerd
+   omdat zij in één product zit met RVO-subsidiebedragen. `RECHTEN.wetten_overheid`
+   staat op `publiek: true` (artikel 11 Auteurswet), `RECHTEN.rvo_subsidies` op
+   `publiek: false`, en één bron met publiek:false sluit het hele product. Het
+   gevolg is dat de enige inhoud die volgens de EIGEN rechtenmeting openbaar
+   mag, niet openbaar KAN — niet door een licentie van buiten, maar door een
+   bundeling van twee rechtsregimes in één product.
+
+   DAAROM BESTAAT ER NU EEN TWEEDE VARIANT: `wetgevingsmonitor`, met uitsluitend
+   `wetten_overheid` als bron. Hij draagt geen subsidiebedrag, geen SPRILA-datum
+   en geen RVO-credit, en `poortVoor()` rekent daar zelf uit dat hij openbaar
+   MAG. Het publicatiebesluit zelf blijft voorbehouden; deze code publiceert
+   niets en heeft daar geen vlag voor.
+
+   HET IS ÉÉN BOUWER EN GEEN TWEEDE IMPLEMENTATIE. Een gekopieerde variant
+   erft geen verbetering — dat is in deze repository al drie keer misgegaan.
+   `bouwMonitor()` hieronder is de enige plek waar een verplichting een item
+   wordt; de variant bepaalt alleen WELKE bronnen en WELKE helft meegaan.
+   ========================================================================== */
+export const VARIANT = Object.freeze({
+  VOLLEDIG: 'VOLLEDIG',
+  ALLEEN_WETGEVING: 'ALLEEN_WETGEVING',
+});
+
+export const WETGEVING_SLEUTEL = 'wetgevingsmonitor';
+export const WETGEVING_TITEL = 'Wetgevingsmonitor';
+
 /** De twee standen die dit product over een REGELING kan zeggen. */
 export const REGELINGSTAND = Object.freeze({
   GELDT_OP_DE_PEILDATUM: 'GELDT_OP_DE_PEILDATUM',
@@ -75,10 +105,18 @@ export const REGELINGSTANDLABEL = witteLijst({
 /** De groep in het prijsregister waar de subsidiebedragen staan. */
 export const SUBSIDIEGROEP = 'sprila';
 
+export const WETGEVINGSBRON = Object.freeze({
+  sleutel: 'wetten_overheid',
+  waarvoor: 'de regelingstekst, de artikelnummers en de drempels',
+});
+
 export const BRONNEN = Object.freeze([
-  Object.freeze({ sleutel: 'wetten_overheid', waarvoor: 'de regelingstekst, de artikelnummers en de drempels' }),
+  WETGEVINGSBRON,
   Object.freeze({ sleutel: 'rvo_subsidies', waarvoor: 'de subsidiebedragen en de drempels van SPRILA' }),
 ]);
+
+/** De bronnen van de variant die alleen wetgeving draagt. */
+export const BRONNEN_ALLEEN_WETGEVING = Object.freeze([WETGEVINGSBRON]);
 
 function vandaag() {
   return new Date().toISOString().slice(0, 10);
@@ -270,11 +308,19 @@ function subsidieItem(post, groep) {
 /**
  * @param {{peildatum?: string, verplichtingen?: object, prijzen?: object}} [opties]
  */
-export function maakProduct(opties = {}) {
+function bouwMonitor(opties = {}) {
+  const variant = opties.variant === VARIANT.ALLEEN_WETGEVING
+    ? VARIANT.ALLEEN_WETGEVING
+    : VARIANT.VOLLEDIG;
+  const metSubsidies = variant === VARIANT.VOLLEDIG;
+  const sleutel = metSubsidies ? SLEUTEL : WETGEVING_SLEUTEL;
+  const titel = metSubsidies ? TITEL : WETGEVING_TITEL;
+  const bronnen = metSubsidies ? BRONNEN : BRONNEN_ALLEEN_WETGEVING;
+
   const reg = opties.verplichtingen || laadVerplichtingen();
-  const prijzen = opties.prijzen || laadPrijzen();
+  const prijzen = metSubsidies ? (opties.prijzen || laadPrijzen()) : { groepen: {}, posten: [] };
   const nu = opties.peildatum || vandaag();
-  const poort = poortVoor({ sleutel: SLEUTEL, bronnen: BRONNEN });
+  const poort = poortVoor({ sleutel, bronnen });
   const wetactualiteit = actualiteitVan(reg, nu);
 
   const vocabulaire = reg.criteriavocabulaire || {};
@@ -394,25 +440,31 @@ export function maakProduct(opties = {}) {
         'Een open punt is een wettelijke voorwaarde die niet in machineleesbare criteria is omgezet. '
         + 'Zolang er één open staat, is de toepasselijkheid van die verplichting niet rond.',
     }),
-    groep
-      ? cijfer({
-        sleutel: 'subsidiebedragen',
-        titel: 'Gemeten subsidiebedragen en drempels',
-        waarde: subsidiecijfers.length,
-        eenheid: 'bedragen',
-        bron: groep.bron,
-        bron_url: groep.bron_url,
-        gemeten: groep.gemeten_op,
-        dekking: `${subsidies.length} posten, waarvan ${subsidies.filter((s) => s.cijfers.length > 1).length} `
-          + `als staffel; geldig tot en met ${[...new Set(posten.map((p) => p.geldig_tot))].join(', ')}`,
-        credit: RECHTEN.rvo_subsidies.credit,
-      })
-      : ontbreekt({
-        sleutel: 'subsidiebedragen',
-        titel: 'Gemeten subsidiebedragen en drempels',
-        waarom: `het prijsregister draagt geen groep '${SUBSIDIEGROEP}'; er is dus geen gemeten `
-          + 'subsidiebedrag om te tonen.',
-      }),
+    /* GEEN SUBSIDIEPOST IN DE VARIANT DIE ALLEEN WETGEVING DRAAGT, en ook geen
+       `ontbreekt()`-regel. Die regel zou zeggen dat het prijsregister de groep
+       niet draagt, en dat is niet waar: hij draagt hem wel, deze variant leest
+       hem niet. Een reden die niet klopt, is erger dan een ontbrekend veld. */
+    ...(!metSubsidies ? [] : [
+      groep
+        ? cijfer({
+          sleutel: 'subsidiebedragen',
+          titel: 'Gemeten subsidiebedragen en drempels',
+          waarde: subsidiecijfers.length,
+          eenheid: 'bedragen',
+          bron: groep.bron,
+          bron_url: groep.bron_url,
+          gemeten: groep.gemeten_op,
+          dekking: `${subsidies.length} posten, waarvan ${subsidies.filter((s) => s.cijfers.length > 1).length} `
+            + `als staffel; geldig tot en met ${[...new Set(posten.map((p) => p.geldig_tot))].join(', ')}`,
+          credit: RECHTEN.rvo_subsidies.credit,
+        })
+        : ontbreekt({
+          sleutel: 'subsidiebedragen',
+          titel: 'Gemeten subsidiebedragen en drempels',
+          waarom: `het prijsregister draagt geen groep '${SUBSIDIEGROEP}'; er is dus geen gemeten `
+            + 'subsidiebedrag om te tonen.',
+        }),
+    ]),
   ];
 
   const filters = [
@@ -461,11 +513,14 @@ export function maakProduct(opties = {}) {
   };
 
   return {
-    sleutel: SLEUTEL,
-    titel: TITEL,
-    ondertitel:
-      'Wat een regeling eist, met het artikel en de toestandsdatum erbij — en welke subsidiebedragen '
-      + 'er op de meetdatum gepubliceerd stonden.',
+    sleutel,
+    titel,
+    ondertitel: metSubsidies
+      ? 'Wat een regeling eist, met het artikel en de toestandsdatum erbij — en welke subsidiebedragen '
+        + 'er op de meetdatum gepubliceerd stonden.'
+      : 'Wat een wettelijke verplichting eist, met de regeling, het artikel en de toestandsdatum van '
+        + 'de versie die wij hebben gelezen. Zonder subsidiebedragen, en daarom met een andere '
+        + 'rechtspositie dan de gecombineerde monitor.',
     peildatum: nu,
     uitgifte: poort,
     actualiteit: {
@@ -540,6 +595,14 @@ export function maakProduct(opties = {}) {
             + 'gelezen. Daarom claimen wij deze bedragen niet voor een eerdere datum.',
         }]
         : []),
+      ...(metSubsidies ? [] : [{
+        wat: 'Dit product draagt geen subsidiebedrag',
+        waarom:
+          'met opzet. De subsidiebedragen komen van een bron die in RECHTEN op publiek: false staat, '
+          + `en één zo'n bron sluit een heel product. Zij staan in de gecombineerde monitor `
+          + `'${SLEUTEL}', die daarom intern blijft. Dit product draagt uitsluitend wetgeving en mag `
+          + 'volgens de eigen rechtenmeting openbaar — wat niet hetzelfde is als gepubliceerd.',
+      }]),
     ],
     methodologie: [
       'Elke verplichting draagt haar grondslag: de regeling, het BWB-id, het artikelnummer en de '
@@ -578,8 +641,10 @@ export function maakProduct(opties = {}) {
       + 'officiële regeling eist, met het artikel en de datum van de versie die wij hebben gelezen. '
       + 'Of een eis een onderneming raakt en of eraan is tegemoetgekomen, beoordeelt het bevoegd '
       + 'gezag.',
-      'Een subsidiebedrag is geen toekenning. Het bedrag is gemeten op de datum die erbij staat; '
-      + 'budget, sluitingsdatum en voorwaarden kunnen daarna veranderd zijn.',
+      ...(metSubsidies ? [
+        'Een subsidiebedrag is geen toekenning. Het bedrag is gemeten op de datum die erbij staat; '
+        + 'budget, sluitingsdatum en voorwaarden kunnen daarna veranderd zijn.',
+      ] : []),
       'Een datum in de toekomst is geen geldend recht. Wat later ingaat, staat hier als zodanig.',
       /* ALLEEN BIJ EEN WERKELIJK OUDE METING, en niet altijd: een voorbehoud
          dat er bij elke uitgifte staat, wordt niet meer gelezen. */
@@ -598,12 +663,23 @@ export function maakProduct(opties = {}) {
          Geen van beide labels zegt dat een maatregel aan een eis tegemoetkomt
          — dat oordeel is aan het bevoegd gezag en poort Q4 vuurt erop. */
       handelingen: [
-        {
-          pad: '/subsidies.html',
-          label: 'De regelingen op de website',
-          waarom: 'per regeling wat zij vraagt en voor wie zij bedoeld is',
-          conversie: false,
-        },
+        metSubsidies
+          ? {
+            pad: '/subsidies.html',
+            label: 'De regelingen op de website',
+            waarom: 'per regeling wat zij vraagt en voor wie zij bedoeld is',
+            conversie: false,
+          }
+          : {
+            /* EEN ANDERE CONTEXTROUTE DAN DE GECOMBINEERDE MONITOR, en dat is
+               geen smaak: poort Q9 eist dat de contextroute per product
+               verschilt, anders is 'contextspecifiek' een woord zonder
+               gevolg. Dit product gaat over verplichtingen aan panden. */
+            pad: '/verduurzaming-bedrijfspanden.html',
+            label: 'Verduurzaming van bedrijfspanden op de website',
+            waarom: 'wat de eisen aan een bedrijfspand in de praktijk betekenen',
+            conversie: false,
+          },
         {
           pad: '/aanvraag/index.html',
           label: 'Laten uitzoeken welke eisen dit pand raken',
@@ -617,13 +693,34 @@ export function maakProduct(opties = {}) {
         + 'ons.',
     },
     seo: {
-      titel: `${TITEL} — ${items.length} verplichtingen en ${subsidiecijfers.length} gemeten bedragen`,
-      omschrijving:
-        `Per wettelijke verplichting: de regeling, het artikel, de toestandsdatum, de drempels en de `
-        + `gegevens die nodig zijn. Plus de subsidiebedragen die op ${groep?.gemeten_op || 'de meetdatum'} `
-        + 'bij de bron stonden.',
+      titel: metSubsidies
+        ? `${TITEL} — ${items.length} verplichtingen en ${subsidiecijfers.length} gemeten bedragen`
+        : `${WETGEVING_TITEL} — ${items.length} wettelijke verplichtingen met hun grondslag`,
+      omschrijving: metSubsidies
+        ? 'Per wettelijke verplichting: de regeling, het artikel, de toestandsdatum, de drempels en de '
+          + `gegevens die nodig zijn. Plus de subsidiebedragen die op ${groep?.gemeten_op || 'de meetdatum'} `
+          + 'bij de bron stonden.'
+        : 'Per wettelijke verplichting: de regeling, het artikel, de toestandsdatum, de drempels en de '
+          + 'gegevens die nodig zijn om de vraag "raakt deze eis mij" te kunnen stellen. Zonder '
+          + 'subsidiebedragen.',
+      /* DE ROBOTSREGEL BLIJFT OOK HIER OP NOINDEX. Dat dit product openbaar MAG
+         volgens de rechtenmeting, is niet hetzelfde als dat het gepubliceerd
+         IS. Het publicatiebesluit is voorbehouden en staat niet in deze code. */
       robots: 'noindex, nofollow, noarchive',
       taal: 'nl',
     },
   };
+}
+
+/** De gecombineerde monitor: wetgeving én de gemeten subsidiebedragen. */
+export function maakProduct(opties = {}) {
+  return bouwMonitor({ ...opties, variant: VARIANT.VOLLEDIG });
+}
+
+/**
+ * De monitor met ALLEEN wetgeving — de variant die volgens de eigen
+ * rechtenmeting openbaar mag. Zie de kop bij `VARIANT` voor het waarom.
+ */
+export function maakWetgevingsproduct(opties = {}) {
+  return bouwMonitor({ ...opties, variant: VARIANT.ALLEEN_WETGEVING });
 }

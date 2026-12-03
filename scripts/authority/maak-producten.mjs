@@ -33,17 +33,30 @@
 import { fileURLToPath } from 'node:url';
 import { maakProduct as transportmonitor } from './producten/transportmonitor.mjs';
 import { maakProduct as gemeenteprofielen } from './producten/gemeenteprofielen.mjs';
-import { maakProduct as wetgevingsmonitor } from './producten/wetgevingsmonitor.mjs';
+import {
+  maakProduct as wetgevingsmonitor,
+  maakWetgevingsproduct as wetgevingAlleen,
+} from './producten/wetgevingsmonitor.mjs';
 import { maakProduct as netcongestiemonitor } from './producten/netcongestiemonitor.mjs';
 import { alleBestanden, bestandenVoor, schrijfProducten, slug, UITVOERMAP } from './producten/render.mjs';
 import { toetsProduct, toetsVerwijzingen, toetsElementen } from './producten/poort.mjs';
 import { UITGIFTE } from './producten/licentiepoort.mjs';
 
-/** De vier producten, in de volgorde waarin zij op de overzichtspagina staan. */
+/**
+ * De producten, in de volgorde waarin zij op de overzichtspagina staan.
+ *
+ * DE WETGEVINGSMONITOR STAAT ER TWEE KEER, en dat is de hele bedoeling. De
+ * gecombineerde monitor draagt ook RVO-subsidiebedragen en blijft daarom
+ * intern; de variant met alleen wetgeving mag volgens de eigen rechtenmeting
+ * openbaar. Zonder die splitsing kan de enige inhoud die openbaar MAG, niet
+ * openbaar KOMEN — zie de kop bij `VARIANT` in producten/wetgevingsmonitor.mjs.
+ * Het zijn twee projecties van één bouwer en geen twee implementaties.
+ */
 export const BOUWERS = Object.freeze([
   transportmonitor,
   gemeenteprofielen,
   wetgevingsmonitor,
+  wetgevingAlleen,
   netcongestiemonitor,
 ]);
 

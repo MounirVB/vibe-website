@@ -162,9 +162,16 @@ describe('de materialen komen uit de producten', () => {
       );
       assert.ok(m.stand_waarom.length > 30, `${m.product} zegt niet waarom`);
     }
+    /* WAS 1. Sinds de wetgevingsmonitor als eigen variant zonder RVO-bedragen
+       bestaat, mogen er twee: de gemeentelijke energieprofielen en die
+       wetgevingsvariant. Dat getal volgt uit de rechtenmeting en niet uit een
+       keuze hier — vandaar de vergelijking met `publicatie_mogelijk` hierboven. */
     const publiceerbaar = pr.materialen.filter((m) => m.stand === MATERIAALSTAND.PUBLICEERBAAR);
-    assert.equal(publiceerbaar.length, 1, 'het aantal publiceerbare materialen is veranderd');
-    assert.equal(publiceerbaar[0].product, 'gemeentelijke-energieprofielen');
+    assert.deepEqual(
+      publiceerbaar.map((m) => m.product),
+      uitgifte.producten.filter((p) => p.uitgifte.publicatie_mogelijk).map((p) => p.sleutel),
+    );
+    assert.equal(publiceerbaar.length, 2, 'het aantal publiceerbare materialen is veranderd');
   });
 
   test('elk citeerbaar feit draagt bron en meetdatum, en die staan in de tekst', () => {
