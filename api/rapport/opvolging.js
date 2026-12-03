@@ -59,6 +59,17 @@
       opnieuw aanbieden — gemeten gat: bij `mailUitkomst.ok === false` blijft
       `geleverd` op null en biedt niets in deze repository hem nog een keer aan.
 
+      EN DAT BEZWAAR BLOKKEERDE TE VEEL, gemeten als bevinding B-03. Actie 1 is
+      de ENIGE die de leadfasen RAPPORTAGE_GEGENEREERD en RAPPORTAGE_GELEVERD
+      vastlegt, en `nietAls` is per actie alles-of-niets. Zodra `maakEnBewaar()`
+      de mail had geleverd — dus bij ELKE geslaagde levering — viel met de mail
+      ook de CRM-poot weg, bleef de lead op LEADSTATUS[0] staan, en weigerde
+      `magOvergaan()` daarna de fasen 3, 4 en 5 die de acties 2, 6 en 8 willen.
+      Elke succesvol geleverde lead bleef zo eeuwig op fase 0. Daarom kan een
+      bezwaar nu tegen ÉÉN POOT gelden in plaats van tegen de hele actie: 'al
+      geleverd' blokkeert de MAIL en niet de twee leadfasen. Zie `POOT` en
+      `weegBezwaar()`.
+
    2. DE LEADSTATUS BEWEEGT NERGENS. `crm.zetStatus()` heeft in deze hele boom
       precies één aanroeper, en dat is `api/test/rapportketen.test.mjs:313`.
       Geen productieregel zet een lead ooit verder dan `LEADSTATUS[0]`. Vier
@@ -154,6 +165,30 @@ export const TRIGGERSOORT = Object.freeze({
   TOESTAND: 'TOESTAND',
   /** Gaat over een overgang die heeft PLAATSGEVONDEN. Vervalt niet. */
   OVERGANG: 'OVERGANG',
+});
+
+/* ============================================================================
+   DE POTEN VAN EEN ACTIE — WAARTEGEN EEN BEZWAAR KAN GELDEN
+   ----------------------------------------------------------------------------
+   Eén actie kan twee dingen doen: een bericht sturen EN een leadfase
+   vastleggen. Actie 1 doet dat beide. Zolang `nietAls` alleen de HELE actie
+   kon blokkeren, nam één bezwaar tegen het bericht de leadfase mee — zie
+   meting 1 in de koptekst. Een poot is daarom geen extra kanaal maar de
+   kleinste eenheid waartegen een bezwaar nog iets betekent.
+
+   GEEN TIENDE ACTIE EN GEEN TWEEDE TABEL. §12 noemt negen dingen, en
+   `api/test/opvolging.test.mjs` eist dat ACTIES 1-op-1 op die negen
+   opsommingsregels staat. Een leadfase in een eigen rij zetten zou daar
+   omvallen, en terecht: het vastleggen van een fase is geen tiende eis maar
+   een poot van de actie die haar waar maakt.
+   ========================================================================== */
+export const POOT = Object.freeze({
+  /** Het bericht naar buiten of naar intern, plus de toewijzing die eraan hangt. */
+  MAIL: 'MAIL',
+  /** De leadfasen uit `crmstatussen`. */
+  CRM: 'CRM',
+  /** De interne taak op het dossier. */
+  TAAK: 'TAAK',
 });
 
 /* DE EINDSTANDEN WORDEN AFGELEID EN NIET OPGESCHREVEN. Een stand zonder
@@ -404,6 +439,14 @@ export const SJABLONEN = Object.freeze({
      crmstatussen welke leadfasen hij vastlegt, in deze volgorde, één fase per stap
      gevolg       de gespreksovergang die hij ZELF zet, via verzet()
      nietAls      de voorwaarde waaronder hij NIET afgaat, met de reden
+
+   WAT `nietAls` MAG TERUGGEVEN, en dat zijn precies drie dingen:
+     · `null`                       — geen bezwaar, de actie gaat volledig af;
+     · een TEKST                    — de HELE actie gaat niet af, met die reden;
+     · `{ poot, waarom }`           — alleen die POOT gaat niet af.
+   Blijft er na een pootbezwaar geen enkele poot over, dan is het alsnog een
+   bezwaar tegen de hele actie; `weegBezwaar()` rekent dat uit op één plek,
+   zodat `plan()` en `voerUit()` niet elk hun eigen som maken.
    ========================================================================== */
 
 const DAG = 24 * 60 * 60 * 1000;
@@ -428,10 +471,21 @@ export const ACTIES = Object.freeze([
        bestaande magOvergaan() keurt elke stap apart. */
     crmstatussen: ['RAPPORTAGE_GEGENEREERD', 'RAPPORTAGE_GELEVERD'],
     gevolg: null,
+    /* HET BEZWAAR 'AL GELEVERD' GELDT TEGEN DE MAIL EN NIET TEGEN DE LEADFASEN.
+       Zie meting 1 en bevinding B-03: het omgekeerde liet elke geleverde lead
+       eeuwig op fase 0 staan. Dat de rapportage is GEGENEREERD en GELEVERD is
+       juist dan waar — `geleverd` is het bewijs ervan.
+
+       GEEN ONTVANGER BLOKKEERT WEL DE HELE ACTIE, en dat is geen inconsequentie:
+       zonder adres is er geen levering, en dan is RAPPORTAGE_GELEVERD een fase
+       die niets beschrijft. */
     nietAls: (ctx) => geenOntvanger(ctx)
       || (ctx.geleverd
-        ? `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
-          + 'een tweede levering is dezelfde mail twee keer'
+        ? {
+          poot: POOT.MAIL,
+          waarom: `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
+            + 'een tweede levering is dezelfde mail twee keer',
+        }
         : null),
   },
   {
@@ -766,6 +820,60 @@ export function bouwSjabloon(actie, ctx) {
 }
 
 /* ============================================================================
+   DE POTEN VAN ÉÉN ACTIE, EN HET WEGEN VAN HAAR BEZWAAR
+   ========================================================================== */
+
+/**
+ * Welke poten heeft deze actie werkelijk? Afgeleid uit de tabel en niet nog
+ * een keer opgeschreven; een tweede lijst zou uiteen gaan lopen met de eerste.
+ *
+ * @returns {string[]} sleutels uit POOT
+ */
+export function poten(actie) {
+  const uit = [];
+  if (actie.kanaal === KANAAL.MAIL || actie.kanaal === KANAAL.INTERNE_TOEWIJZING) uit.push(POOT.MAIL);
+  if (actie.kanaal === KANAAL.TAAK) uit.push(POOT.TAAK);
+  if (actie.crmstatussen.length) uit.push(POOT.CRM);
+  return uit;
+}
+
+/**
+ * Weegt het bezwaar van één actie: geldt het tegen de HELE actie of tegen één
+ * POOT? Deze som staat op één plek, want `plan()` en `voerUit()` moeten
+ * hetzelfde antwoord krijgen — anders staat een actie open die vervolgens
+ * niets doet, of omgekeerd.
+ *
+ * @returns {{heleActie: string|null, overgeslagen: Record<string,string>}}
+ */
+export function weegBezwaar(actie, ctx) {
+  const ruw = actie.nietAls ? actie.nietAls(ctx) : null;
+  if (!ruw) return { heleActie: null, overgeslagen: {} };
+  if (typeof ruw === 'string') return { heleActie: ruw, overgeslagen: {} };
+
+  /* EEN BEZWAAR TEGEN EEN POOT DIE DEZE ACTIE NIET HEEFT, IS EEN TYPEFOUT die
+     anders stil niets blokkeert. Daarom valt hij hier om en niet bij een klant. */
+  if (!Object.hasOwn(POOT, ruw.poot) || !ruw.waarom) {
+    throw new Error(
+      `opvolging: nietAls van ${actie.sleutel} gaf ${JSON.stringify(ruw)} terug. Dat hoort null, `
+      + 'een tekst, of { poot, waarom } met een poot uit POOT te zijn.',
+    );
+  }
+  const aanwezig = poten(actie);
+  if (!aanwezig.includes(ruw.poot)) {
+    throw new Error(
+      `opvolging: nietAls van ${actie.sleutel} maakt bezwaar tegen poot '${ruw.poot}', en die actie `
+      + `heeft alleen ${aanwezig.join(', ') || 'geen enkele poot'}.`,
+    );
+  }
+
+  /* BLIJFT ER NIETS OVER, DAN IS HET ALSNOG DE HELE ACTIE. Een actie die
+     'open' heet en daarna nul dingen doet, is een lege boeking. */
+  const over = aanwezig.filter((p) => p !== ruw.poot);
+  if (!over.length) return { heleActie: ruw.waarom, overgeslagen: {} };
+  return { heleActie: null, overgeslagen: { [ruw.poot]: ruw.waarom } };
+}
+
+/* ============================================================================
    PLAN — WAT STAAT ER NU OPEN
    ========================================================================== */
 
@@ -827,9 +935,9 @@ export function plan(dossier, opties = {}) {
     }
 
     const ctx = maakContext({ ...opties, dossier, nu, aanleidingOp: laatste.op });
-    const bezwaar = actie.nietAls ? actie.nietAls(ctx) : null;
-    if (bezwaar) {
-      geblokkeerd.push({ actie: actie.sleutel, aanleiding: laatste.aanleiding, waarom: bezwaar });
+    const bezwaar = weegBezwaar(actie, ctx);
+    if (bezwaar.heleActie) {
+      geblokkeerd.push({ actie: actie.sleutel, aanleiding: laatste.aanleiding, waarom: bezwaar.heleActie });
       continue;
     }
 
@@ -844,6 +952,11 @@ export function plan(dossier, opties = {}) {
       aanleidingOp: laatste.op,
       klaarOp: new Date(klaarOp).toISOString(),
     };
+    /* EEN OVERGESLAGEN POOT STAAT IN HET PLAN, zodat een beheerscherm kan zien
+       dat deze actie wél afgaat maar niet alles doet. `voerUit()` leest hem
+       niet uit de regel: hij weegt zelf opnieuw, want tussen plannen en
+       uitvoeren kan het dossier veranderd zijn. */
+    if (Object.keys(bezwaar.overgeslagen).length) regel.overgeslagen = bezwaar.overgeslagen;
     if (nu < klaarOp) {
       wacht.push({ ...regel, nogMs: klaarOp - nu });
       continue;
@@ -869,11 +982,15 @@ export function plan(dossier, opties = {}) {
  * voorcontrole werd een actie zonder mailadapter geboekt als 'afgegaan,
  * mislukt' — en was zij daarmee voorgoed weg, terwijl er niets was gebeurd.
  */
-export function benodigdeAdapters(actie) {
-  const uit = [];
-  if (actie.kanaal === KANAAL.MAIL || actie.kanaal === KANAAL.INTERNE_TOEWIJZING) uit.push('mail');
-  if (actie.crmstatussen.length) uit.push('crm');
-  return uit;
+export function benodigdeAdapters(actie, overgeslagen = {}) {
+  const nodig = { [POOT.MAIL]: 'mail', [POOT.CRM]: 'crm' };
+  /* EEN OVERGESLAGEN POOT VRAAGT GEEN ADAPTER. Zonder deze regel zou actie 1
+     op een al geleverde rapportage een mailadapter blijven eisen voor een mail
+     die zij met opzet niet meer stuurt — en dan staat zij op 'niet uitgevoerd'
+     terwijl de leadfasen wél vastgelegd kunnen worden. */
+  return poten(actie)
+    .filter((p) => nodig[p] && !overgeslagen[p])
+    .map((p) => nodig[p]);
 }
 
 async function doeMail(actie, ctx, bericht, aanleiding, adapters) {
@@ -906,7 +1023,15 @@ function doeCrm(actie, ctx, adapters) {
   const uit = [];
   for (const naar of actie.crmstatussen) {
     const u = crm.zetStatus(ctx.rapport_id, naar);
-    uit.push({ naar, ok: u.ok === true, waarom: u.waarom || null, van: u.van || null });
+    /* `onbekend` REIST MEE, want het is een ANDERE soort mislukking dan een
+       geweigerde overgang: het CRM kent deze lead niet. Zie bevinding 20 — tot
+       nu toe nam `zetStatus()` dan fase 0 aan en MELDDE HIJ SUCCES, waardoor
+       een lead vooruitging die nergens bestond. Wie dit veld ziet, weet dat er
+       een registratie ontbreekt en niet dat de keten in de verkeerde orde liep. */
+    uit.push({
+      naar, ok: u.ok === true, waarom: u.waarom || null, van: u.van || null,
+      ...(u.onbekend ? { onbekend: true } : {}),
+    });
     /* EEN GEWEIGERDE STAP STOPT DE REEKS. Doorlopen zou de volgende fase
        proberen vanaf een stand die er niet is, en dan staat er een tweede
        weigering met een reden die de eerste verbergt. */
@@ -962,9 +1087,21 @@ export async function voerUit(regel, opties = {}) {
     };
   }
 
-  /* DE ADAPTERS EERST. Zie `benodigdeAdapters()`: hier niets doen is beter dan
-     half doen en boeken. */
-  const ontbreekt = benodigdeAdapters(actie).filter((naam) => !adapters?.[naam]);
+  const ctx = maakContext({ ...opties, dossier, nu, aanleidingOp: planregel.aanleidingOp });
+
+  /* DE VOORWAARDE WORDT OPNIEUW GEMETEN. Tussen het plannen en het uitvoeren
+     kan het dossier veranderd zijn — in `werkAf()` gebeurt dat zelfs binnen
+     één ronde, want actie 3 verzet de stand. */
+  const bezwaar = weegBezwaar(actie, ctx);
+  if (bezwaar.heleActie) {
+    return { ok: false, dossier, regel: planregel, waarom: `${actie.sleutel} gaat niet af: ${bezwaar.heleActie}` };
+  }
+  const overgeslagen = bezwaar.overgeslagen;
+
+  /* DE ADAPTERS DAARNA, EN NIET ERVOOR. Zie `benodigdeAdapters()`: hier niets
+     doen is beter dan half doen en boeken — maar welke adapter nodig is, hangt
+     af van welke POTEN gaan draaien, en dat weet je pas na het bezwaar. */
+  const ontbreekt = benodigdeAdapters(actie, overgeslagen).filter((naam) => !adapters?.[naam]);
   if (ontbreekt.length) {
     return {
       ok: false,
@@ -974,16 +1111,6 @@ export async function voerUit(regel, opties = {}) {
         + 'Er is niets uitgegaan, dus de actie staat nog open.',
       geweigerdDoor: 'ontbrekende adapter',
     };
-  }
-
-  const ctx = maakContext({ ...opties, dossier, nu, aanleidingOp: planregel.aanleidingOp });
-
-  /* DE VOORWAARDE WORDT OPNIEUW GEMETEN. Tussen het plannen en het uitvoeren
-     kan het dossier veranderd zijn — in `werkAf()` gebeurt dat zelfs binnen
-     één ronde, want actie 3 verzet de stand. */
-  const bezwaar = actie.nietAls ? actie.nietAls(ctx) : null;
-  if (bezwaar) {
-    return { ok: false, dossier, regel: planregel, waarom: `${actie.sleutel} gaat niet af: ${bezwaar}` };
   }
 
   let bericht;
@@ -1002,16 +1129,22 @@ export async function voerUit(regel, opties = {}) {
   }
 
   const uitkomst = { kanaal: actie.kanaal, onderwerp: bericht.onderwerp, sjabloonbron: bericht.bron };
+  if (Object.keys(overgeslagen).length) uitkomst.overgeslagen = overgeslagen;
+  const doetMail = (actie.kanaal === KANAAL.MAIL || actie.kanaal === KANAAL.INTERNE_TOEWIJZING)
+    && !overgeslagen[POOT.MAIL];
   let volgend = dossier;
 
-  if (actie.kanaal === KANAAL.MAIL || actie.kanaal === KANAAL.INTERNE_TOEWIJZING) {
+  if (doetMail) {
     const ontvanger = actie.bestemming === BESTEMMINGSOORT.INTERN
       ? (opties.bestemming || INTERNE_BESTEMMING)
       : ctx.ontvanger;
     uitkomst.mail = await doeMail(actie, { ...ctx, ontvanger }, bericht, planregel.aanleiding, adapters);
   }
 
-  if (actie.kanaal === KANAAL.INTERNE_TOEWIJZING) {
+  /* DE TOEWIJZING HANGT AAN DE MAILPOOT en niet aan het kanaal: zij IS het
+     interne bericht, in het dossier in plaats van in een mailbox. Gaat het
+     bericht niet, dan is er ook niemand die weet dat hij is toegewezen. */
+  if (actie.kanaal === KANAAL.INTERNE_TOEWIJZING && doetMail) {
     /* DE TOEWIJZING ZELF. Geen statusovergang, dus geen `verzet()`: dit is het
        veld dat `nieuwDossier()` aanmaakt en dat tot nu toe geen schrijver had. */
     volgend = { ...volgend, toegewezen_aan: TOEWIJZING_BESTEMMING };
@@ -1036,7 +1169,7 @@ export async function voerUit(regel, opties = {}) {
     uitkomst.taak = volgend.vervolgactie.wat;
   }
 
-  const crmstappen = doeCrm(actie, ctx, adapters);
+  const crmstappen = overgeslagen[POOT.CRM] ? [] : doeCrm(actie, ctx, adapters);
   if (crmstappen.length) uitkomst.crm = crmstappen;
 
   /* DE GESPREKSOVERGANG GAAT ALTIJD DOOR `verzet()`. Niet omdat het netter is,
@@ -1074,6 +1207,10 @@ export async function voerUit(regel, opties = {}) {
     mail: uitkomst.mail ? { ok: uitkomst.mail.ok, adapter: uitkomst.mail.adapter, via: uitkomst.mail.via, waarom: uitkomst.mail.waarom } : null,
     crm: crmstappen.length ? crmstappen : null,
     overgang: uitkomst.overgang || null,
+    /* WAT NIET IS GEDAAN STAAT ERBIJ, met de reden. Een boeking die alleen
+       `ok: true` draagt, verzwijgt dat de mail is overgeslagen — en dan leest
+       een beheerder 'rapportage verstrekt' terwijl er niets is verstuurd. */
+    overgeslagen: Object.keys(overgeslagen).length ? overgeslagen : null,
   };
   volgend = { ...volgend, opvolging: [...grootboek(volgend), boeking] };
 
