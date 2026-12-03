@@ -13,14 +13,14 @@ benoemde leemten.
 | wat | waarde |
 |---|---|
 | **Base SHA** | `ef2c514` — de stand waarop deze ronde begon |
-| **Final SHA** | `c6f07fd` — de commit waaruit de ZIP is gebouwd |
+| **Final SHA** | zie `00-OPLEVERING.md` in de ZIP — die draagt de commit waaruit het pakket werkelijk is gebouwd |
 | branch | `impl/fase1-rapportengine-20261129` (de bestaande ontwikkelbranch, §58) |
-| commits deze ronde | 5 |
+| commits deze ronde | 8 |
 | werkboomstatus | **schoon**, voor én na het bouwen van het pakket |
 | gepusht | **NEE** |
 | gedeployed | **NEE** |
 
-De vijf commits:
+De commits, in volgorde:
 
 ```
 f05bf30  Final Completion: de keten ontsloten, drie releasepoorten, vier Authority-producten
@@ -28,7 +28,17 @@ f05bf30  Final Completion: de keten ontsloten, drie releasepoorten, vier Authori
 2baff2e  Geheimenscan: het PEM-patroon meet een VORM en niet een woord
 a922ef1  Pakketcontrole: ook hier meet het PEM-patroon een vorm, en drie bronhouderpostbussen mogen mee
 c6f07fd  Eindoplevering: de ZIP gaat naar het bureaublad, waar pakket.mjs hem al schreef
+bb73629  Eindrapport §81, en de secretaudit gesplitst zodat de mutatieproef weer kan draaien
+f7c8bb7  Zes overlevende mutaties: twee verkeerd geankerd, vier echte gaten in de toetsen
+3765720  De bundel die niet was geregistreerd, en een toets die een script importeerde
 ```
+
+> **De ZIP is twee keer gebouwd.** De eerste keer uit `c6f07fd`, en dat pakket
+> droeg een mutatieuitslag van 35/35 over de oude set. Toen de nieuwe
+> §63-mutaties erbij kwamen, gaf de proef eerst FAIL — en dat moest eerst
+> worden opgelost. Het definitieve pakket komt uit de laatste commit; welke dat
+> is, staat in `00-OPLEVERING.md` in de ZIP zelf. §80 eist precies dat: de
+> oplevering komt uitsluitend uit de definitieve gecontroleerde commit.
 
 > **Er is géén releasebranch aangemaakt.** `scripts/release/releasebranch.mjs`
 > controleert wat erop zou komen te staan (9/9 GOED) en drukt het commando af
@@ -44,7 +54,7 @@ c6f07fd  Eindoplevering: de ZIP gaat naar het bureaublad, waar pakket.mjs hem al
 |---|---|
 | **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
 | **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
-| **teststatus** | **3.569 toetsen in 629 suites — 3.567 pass, 0 fail, 2 overgeslagen.** |
+| **teststatus** | **3.592 toetsen in 636 suites — 3.590 pass, 0 fail, 2 overgeslagen.** |
 
 De twee overgeslagen toetsen zijn een **besluit** en geen gat: de twee
 mutatieproeven in `scripts/release/test/releasepoorten.test.mjs` planten met
@@ -57,14 +67,58 @@ een eigen seriële meting van de opleverronde, en die meting staat op **PASS**.
 
 ## 3 · Mutatieacceptatie (§63)
 
-**Gemeten in een geïsoleerde wegwerpkopie: 35 van de 35 mutaties DOOD.**
+**Gemeten in een geïsoleerde wegwerpkopie: 43 van de 43 mutaties DOOD.**
 
 | groep | uitkomst |
 |---|---|
-| kritiek | **25/25 — 100 %** |
+| kritiek | **33/33 — 100 %** |
 | belangrijk | **10/10 — 100 %** |
-| totaal | **35/35 — 100 %** |
+| totaal | **43/43 — 100 %** |
 | eindoordeel | **PASS** |
+
+### Zes van de acht nieuwe mutaties OVERLEEFDEN eerst, en dat is het verhaal
+
+De eerste volle ronde met de acht nieuwe §63-mutaties gaf **kritiek 27/33 —
+FAIL**. Zes overleefden. Dat onderscheid moest per geval worden uitgezocht,
+want een overlever stuurt de aandacht naar de toetsen — en in vier van de zes
+gevallen zat de oorzaak elders:
+
+| mutatie | wat er werkelijk aan de hand was |
+|---|---|
+| `M63-01` | een **no-op**: een tweede `beperkt_teruglevering` vóór de originele, en in een objectliteral wint de laatste sleutel |
+| `M63-04` | **verkeerd geankerd**: het schakelde de controle op een onbekende standnaam uit, niet de overgangsvoorwaarde |
+| `M63-01`, `M63-02` | ná de reparatie alsnog: de nieuwe toets was **nooit als bundel geregistreerd** |
+| `M63-06`, `M63-07` | de geregistreerde bundels **lezen de gemuteerde code niet** |
+
+En **vier waren echte gaten in de toetsdekking**, alle vier gedicht met een
+toets die de mutatie aantoonbaar vangt:
+
+- **`machineleesbareStand()` werd door geen enkele toets met een echte invoer
+  aangeroepen** — en dat is de functie die §13 afdwingt. Nieuw: 14 toetsen met
+  een **asymmetrische** invoer, want een samenvoeging valt alleen op als afname
+  en teruglevering verschillen. Plus de grens van §11: er komt geen kW uit en
+  geen uitspraak over één aansluiting.
+- **De grendel uit de mountregel van `dev-server.mjs` halen bleef groen**, omdat
+  de toetsen hun eigen express-app bouwen en de servers nooit lezen. Nieuw: een
+  haak die van BEIDE servers de mountregel leest.
+- **`herkomst_url` schrappen bleef groen** in de bundels die ik had
+  geregistreerd; de toets die het werkelijk nameet is de nieuwe attributietoets.
+- **De detectieproef kon niet worden weerlegd.** De enige haak erop las `d.ok`,
+  en een mutatie die `ok: true` vastzette bleef groen. Dat is dezelfde fout die
+  §44 bij een scan verbiedt. `detectieproef()` neemt nu een patroonlijst, en
+  vier toetsen eisen dat zij faalt op een gebroken, een ontbrekend en een leeg
+  patroon — en dat `ok` is **afgeleid** uit de uitkomsten en niet gezet.
+
+**Drie nieuwe haken in het harnas** voorkomen de registratiefout: elk bundelpad
+moet bestaan, elk mutatieanker moet **precies één keer** voorkomen (nul treffers
+leest als overlever, twee verandert een andere plek dan bedoeld), en elke
+ongedekte klasse moet een reden van betekenis dragen.
+
+> **En de eerste versie van die eerste haak deed meteen iets wat zij niet
+> mocht.** Hij las de bundeltabel met `import('../mutatieproef.mjs')` in de
+> veronderstelling dat een script zou weigeren te laden. Het laadde, en startte
+> een volledige ronde van 43 mutaties **vanuit een toets**. De tabel wordt nu
+> uit de bron gelezen, als tekst.
 
 Twee mutaties staan met reden op **overgeslagen** en §63 eist dat zij
 afzonderlijk worden genoemd:
