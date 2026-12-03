@@ -111,32 +111,91 @@ describe('index.mjs · de poort is AANGESLOTEN', () => {
 });
 
 /* ====================================================================== 2
-   `lekpoort.mjs`: "`bereken()` wordt door de rapportmotor vandaag nergens
-   aangeroepen … de enige invoer uit `financieel.mjs` buiten toetsen is
-   `laadPrijzen` in `module-subsidies.mjs`." */
-describe('lekpoort.mjs · er is niets dat naar het klantdocument kijkt', () => {
+   `lekpoort.mjs` en de rekenkern: WIE VOERT HEM IN, EN WIE ROEPT HEM AAN.
+
+   DEZE TWEE HAKEN ZIJN OP 3 DECEMBER 2026 OMGEKLAPT, en dat was hun opdracht.
+   Zij pinden tot die dag de AFWEZIGHEID: geen productiemodule voerde
+   `financieel.mjs` in behalve `module-subsidies.mjs` met `laadPrijzen`, en
+   niemand riep `bereken()` aan. De faalmelding droeg de instructie om de kop
+   van `lekpoort.mjs` opnieuw te meten zodra dat veranderde.
+
+   Dat is gebeurd: niveau 3 bestaat. `businesscase.mjs` voert `bereken` in, en
+   `financieel/projectprijzen.mjs` voert `laadPrijzen` en `valideerRegister` in
+   om een projectregister te bouwen. De kop van `lekpoort.mjs` is hermeten en
+   bijgewerkt; zij zegt nu dat de objectcontrole WEL in het pad zit en waarom
+   de documentpoort daarmee niet overbodig wordt — een document is geen object,
+   en die tabel van vijf-van-zes gemiste lekken verandert daar niet door.
+
+   DE HAKEN MEETEN NU DE SAMENSTELLING in plaats van de afwezigheid. Dat is
+   meer waard: zij valt om zodra er een VIERDE productiemodule bijkomt, en dan
+   hoort iemand opnieuw na te gaan of de kop nog klopt en of het nieuwe pad een
+   document rendert dat door `eisGeenLek()` moet. */
+describe('lekpoort.mjs · wie kijkt naar het klantdocument', () => {
   const productie = BESTANDEN.filter((b) => !isToets(b.pad) && !inEigenMap(b.pad));
 
-  test('de enige productie-invoer uit financieel.mjs is laadPrijzen in module-subsidies.mjs', () => {
+  /* DE VERWACHTE SAMENSTELLING, als literal. Niet uit de code afgeleid: een
+     haak die zijn verwachting uit het meetobject haalt, meet niets. */
+  const VERWACHT = [
+    ['scripts/rapport/businesscase.mjs', 'bereken,vandaag'],
+    ['scripts/rapport/module-subsidies.mjs', 'laadPrijzen'],
+  ];
+
+  test('precies twee productiemodules voeren financieel.mjs in, met deze clausules', () => {
     const treffers = productie
       .flatMap((b) => invoerregels(b.tekst, 'financieel.mjs').map((r) => ({ pad: b.pad, clausule: r.clausule })))
       .sort((a, b) => a.pad.localeCompare(b.pad));
-    assert.deepEqual(treffers.map((t) => t.pad), ['scripts/rapport/module-subsidies.mjs'],
-      'Een productiemodule voert financieel.mjs in die dat eerder niet deed. '
-      + 'De koptekst van lekpoort.mjs beweert dat er NIETS naar het klantdocument kijkt; '
-      + 'meet dat opnieuw voordat die bewering blijft staan.');
-    assert.deepEqual(treffers[0].clausule.replace(/[{}\s]/g, ''), 'laadPrijzen',
-      `module-subsidies.mjs voert nu "${treffers[0].clausule}" in; de koptekst noemt alleen laadPrijzen.`);
+    assert.deepEqual(
+      treffers.map((t) => [t.pad, t.clausule.replace(/[{}\s]/g, '')]),
+      VERWACHT,
+      'de samenstelling van de productie-invoer uit financieel.mjs is veranderd. '
+      + 'Meet de kop van lekpoort.mjs opnieuw: klopt de bewering over wat er in het pad zit nog, '
+      + 'en rendert het nieuwe pad een document dat door eisGeenLek() moet?',
+    );
   });
 
-  test('geen productiemodule roept bereken() of controleerLek() aan', () => {
+  test('alleen businesscase.mjs roept de rekenkern aan, en niet controleerLek', () => {
     const aanroepers = productie
       .filter((b) => b.pad !== 'scripts/rapport/financieel.mjs')
-      .filter((b) => /\b(?:bereken|controleerLek|berekenIntern)\s*\(\s*[^)\s]/.test(ontdaanVanCommentaar(b.tekst)))
-      .map((b) => b.pad);
-    assert.deepEqual(aanroepers, [],
-      'De rekenkern wordt nu uit productie aangeroepen. Dan is de uitgangscontrole van '
-      + 'financieel.mjs wél in het pad en moet de kop van lekpoort.mjs opnieuw worden gemeten.');
+      .filter((b) => /\b(?:bereken|berekenIntern)\s*\(\s*[^)\s]/.test(ontdaanVanCommentaar(b.tekst)))
+      .map((b) => b.pad)
+      .sort();
+    assert.deepEqual(aanroepers, ['scripts/rapport/businesscase.mjs'],
+      'een andere productiemodule roept de rekenkern aan. De uitgangscontrole van financieel.mjs '
+      + 'zit dan op een tweede plek in het pad; meet de kop van lekpoort.mjs opnieuw.');
+
+    /* `controleerLek()` hoort NIET uit productie te worden aangeroepen: hij
+       zit al in `bewaakPubliekeUitkomst()` binnen `bereken()`. Een tweede
+       aanroep erbuiten betekent dat iemand de objectcontrole op een plek
+       inzet waar de documentpoort hoort te staan. */
+    const lekaanroepers = productie
+      .filter((b) => b.pad !== 'scripts/rapport/financieel.mjs')
+      .filter((b) => /\bcontroleerLek\s*\(\s*[^)\s]/.test(ontdaanVanCommentaar(b.tekst)))
+      .map((b) => b.pad)
+      .sort();
+    assert.deepEqual(lekaanroepers, [],
+      'controleerLek() wordt uit productie aangeroepen. Hij loopt een OBJECT af; voor een document '
+      + 'is eisGeenLek() de poort, en die mist vijf van de zes documentvormige lekken niet.');
+  });
+
+  test('geen enkele module RENDERT een businesscase zonder de lekpoort', () => {
+    /* DE BINDENDE VOORWAARDE uit de hermeten kop. Een businesscase draagt
+       bedragen; zodra een module hem opmaakt, moet dat document door
+       `eisGeenLek()`. Op het moment van deze meting rendert niemand hem — en
+       deze haak is de plek waar dat verandert. */
+    const renderers = productie
+      .filter((b) => /businesscase/.test(b.pad) === false)
+      .filter((b) => {
+        const t = ontdaanVanCommentaar(b.tekst);
+        return /from\s*'[^']*businesscase\.mjs'/.test(t);
+      })
+      .map((b) => b.pad)
+      .sort();
+    for (const pad of renderers) {
+      const bron = BESTANDEN.find((b) => b.pad === pad);
+      assert.match(ontdaanVanCommentaar(bron.tekst), /eisGeenLek|toetsLek/,
+        `${pad} voert de businesscase in maar roept de lekpoort niet aan. Een businesscase draagt `
+        + 'bedragen; het document dat eruit komt hoort door eisGeenLek().');
+    }
   });
 });
 

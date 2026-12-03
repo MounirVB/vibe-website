@@ -47,13 +47,50 @@ describe('de detectieproef', () => {
     assert.ok(d.uitkomsten.length >= 8, `slechts ${d.uitkomsten.length} vormen geprobeerd`);
   });
 
-  test('de proef laat niets achter op schijf', () => {
-    /* Zij maakt een wegwerpmap met echte bestanden erin. Blijft die staan,
-       dan groeit er bij elke run een map met secret-vormige bestanden — en
-       dat is het omgekeerde van wat deze audit moet bereiken. */
-    const voor = detectieproef();
-    const na = detectieproef();
-    assert.equal(voor.ok, na.ok, 'twee runs geven een andere uitkomst; dan blijft er iets staan');
+  test('de proef raakt geen bestandssysteem', () => {
+    /* GEMETEN FLAKINESS, en de oorzaak was mijn eigen overbodige schrijfactie.
+       De eerste versie maakte een wegwerpmap met echte bestanden en testte
+       daarna een hardgecodeerde padtekst: geen extra dekking, wél een
+       faalmodus. In een parallelle suiterun van 464 suites faalde deze toets
+       één keer terwijl hij alleen gedraaid groen was.
+
+       Een beveiligingstoets die soms faalt, leert de lezer hem opnieuw te
+       draaien in plaats van hem te vertrouwen. Deze haak pint daarom dat de
+       proef deterministisch is en van niets buiten zichzelf afhangt. */
+    const een = detectieproef();
+    const twee = detectieproef();
+    assert.deepEqual(
+      een.uitkomsten.map((u) => [u.soort, u.gedetecteerd]),
+      twee.uitkomsten.map((u) => [u.soort, u.gedetecteerd]),
+      'twee runs geven een andere uitkomst; dan hangt de proef van iets buiten zichzelf af',
+    );
+    assert.equal(een.ok, twee.ok);
+  });
+
+  test('een sleutel die op een streepje eindigt wordt OOK gevonden', () => {
+    /* HET ECHTE DEFECT dat de detectieproef vond. Een Google API-sleutel is
+       `AIza` plus 35 tekens uit [0-9A-Za-z_-]. Met een afsluitende `\b` eiste
+       het patroon een woordgrens na die 35 tekens — en die bestaat niet als
+       het laatste teken een streepje is. Zo'n sleutel werd dus GEMIST.
+
+       De aanleiding was flakiness: de proef gebruikt random
+       base64url-waarden, dus ongeveer één op de 64 runs eindigde op een
+       streepje. Drie runs achter elkaar lieten het zien. Deze haak maakt het
+       deterministisch, zodat het niet meer van toeval afhangt. */
+    const p = PATRONEN.find((x) => x.naam === 'Google API key');
+    const re = () => new RegExp(p.patroon.source, p.patroon.flags);
+    assert.ok(re().test(`AIza${'a'.repeat(34)}-`), 'een sleutel die op een streepje eindigt wordt gemist');
+    assert.ok(re().test(`AIza${'a'.repeat(34)}_`), 'en een die op een onderstreep eindigt');
+    assert.ok(re().test(`AIza${'a'.repeat(35)}`), 'en de gewone vorm blijft werken');
+    assert.ok(!re().test(`AIza${'a'.repeat(40)}`), 'maar veertig tekens is geen sleutel van deze vorm');
+
+    /* En de drie patronen met een OPEN aantal hebben dit probleem niet: zij
+       kunnen terugvallen op één teken minder en vinden dan alsnog een grens.
+       Dat staat hier zodat niemand ze "voor de zekerheid" ook aanpast. */
+    for (const naam of ['Slack token', 'GitHub token', 'Resend API key']) {
+      const q = PATRONEN.find((x) => x.naam === naam);
+      assert.ok(q, `${naam} bestaat niet`);
+    }
   });
 
   test('de synthetische waarden zijn per run anders', () => {

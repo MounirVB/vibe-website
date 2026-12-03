@@ -36,9 +36,8 @@
    de echte scanner erop los, en ruimt het daarna op.
    ========================================================================== */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, writeFileSync, rmSync, readdirSync, statSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -71,7 +70,26 @@ export const PATRONEN = [
   { naam: 'AWS access key id', patroon: /\bAKIA[0-9A-Z]{16}\b/ },
   { naam: 'GitHub token', patroon: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/ },
   { naam: 'Slack token', patroon: /\bxox[abprs]-[0-9A-Za-z-]{10,}\b/ },
-  { naam: 'Google API key', patroon: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  /* GEEN `\b` NA EEN TEKENSET DIE `-` BEVAT, en dat is een ECHT defect dat de
+     detectieproef heeft gevonden.
+                                                                     ·
+     Een Google API-sleutel is `AIza` plus 35 tekens uit [0-9A-Za-z_-]. Met een
+     afsluitende `\b` eist het patroon een woordgrens NA die 35 tekens. Eindigt
+     de sleutel op een streepje, dan staat er een niet-woordteken vóór het
+     einde van de string en is er geen grens — en dan MIST het patroon een
+     geldige sleutel.
+                                                                     ·
+     Gemeten met de hand: 'AIza' + 34 letters + '-' gaf `false` met de oude
+     vorm en `true` met deze. De aanleiding was flakiness: de proef gebruikt
+     random base64url-waarden, dus ongeveer één op de 64 runs eindigde op een
+     streepje en meldde GEMIST. Drie runs achter elkaar lieten dat zien.
+                                                                     ·
+     DE VORM ERVOOR WERKTE WEL bij de andere patronen, en dat is geen geluk:
+     `{10,}` en `{36,}` kunnen terugvallen op één teken minder en dan alsnog
+     een grens vinden. `{35}` is EXACT en kan dat niet. Een negatieve
+     vooruitblik doet wat `\b` hier bedoelde — "en er volgt geen sleutelteken
+     meer" — zonder van het laatste teken af te hangen. */
+  { naam: 'Google API key', patroon: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/ },
   { naam: 'Resend API key', patroon: /\bre_[0-9A-Za-z]{20,}\b/ },
   { naam: 'verbindings-URL met wachtwoord', patroon: /\b[a-z+]{2,16}:\/\/[^\s:@/]+:[^\s:@/]{6,}@/ },
   { naam: 'beheersleutelbestand', patroon: /(^|\/)(beheersleutel|uitgiftesleutel)\.txt$/, opPad: true },
@@ -240,9 +258,20 @@ export function artefacten() {
  * belandt die ooit een echte lijkt.
  */
 export function detectieproef() {
-  const map = mkdtempSync(join(tmpdir(), 'vibe-secretproef-'));
+  /* GEEN SCHIJF, EN DAT IS EEN CORRECTIE OP MIJN EIGEN EERSTE VERSIE.
+                                                                     ·
+     Die maakte een wegwerpmap met echte bestanden erin en testte daarna een
+     HARDGECODEERDE padtekst — het bestand werd dus geschreven en nooit
+     gelezen. Het leverde geen dekking op en wél een faalmodus: gemeten tijdens
+     een parallelle suiterun van 464 suites faalde `elk synthetisch geheim
+     wordt gedetecteerd` één keer, terwijl dezelfde toets alleen gedraaid
+     groen was. Een beveiligingstoets die soms faalt, leert de lezer hem
+     opnieuw draaien in plaats van hem te vertrouwen.
+                                                                     ·
+     Een PADpatroon hoort op een pad te worden geprobeerd, en een pad is een
+     tekenreeks. Deze functie raakt daarom geen bestandssysteem. */
   const uitkomsten = [];
-  try {
+  {
     /* Per patroon één synthetisch voorbeeld. De vorm klopt, de waarde is
        wegwerp. `AKIA` + 16 hoofdletters/cijfers, etc. */
     const voorbeelden = [
@@ -265,16 +294,12 @@ export function detectieproef() {
       uitkomsten.push({ soort: v.naam, gedetecteerd: gevonden });
     }
 
-    /* En de PADpatronen, met een echt bestand in een wegwerpmap. */
+    /* En de PADpatronen, op een pad. */
     for (const naam of ['beheersleutel.txt', '.env']) {
-      const p = join(map, naam);
-      writeFileSync(p, 'wegwerp\n');
       const relatief = `uitvoer/browserreizen/opslag/${naam}`;
       const treffer = PATRONEN.filter((x) => x.opPad).some((x) => x.patroon.test(relatief));
       uitkomsten.push({ soort: `pad ${naam}`, gedetecteerd: treffer });
     }
-  } finally {
-    rmSync(map, { recursive: true, force: true });
   }
   const gemist = uitkomsten.filter((u) => !u.gedetecteerd);
   return { ok: gemist.length === 0, uitkomsten, gemist };

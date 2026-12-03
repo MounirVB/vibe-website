@@ -1,0 +1,579 @@
+/* ============================================================================
+   NIVEAU 2 — DE INDIVIDUELE ENERGIEANALYSE: WELKE GEGEVENS, EN WAT ZE ONTSLUITEN
+   ----------------------------------------------------------------------------
+   §8 van de Final Completion-opdracht vraagt een vervolgflow waarin de lead
+   zeventien soorten aanvullende gegevens kan verstrekken, en zegt daarbij twee
+   dingen die het hele ontwerp bepalen:
+
+     "Maak gebruik van de bestaande lead en rapportage.
+      Vraag niet opnieuw naar reeds bekende gegevens."
+     "Maak duidelijk welke informatie nog ontbreekt voor een individuele
+      technische analyse."
+
+   ───────────────────── WAT ER AL WAS, EN WAT ONTBRAK ────────────────────────
+   GEMETEN op 3 december 2026. `scripts/rapport/kwalificatie.mjs` draagt al
+   `NIVEAU`, `NIVEAULABEL`, `NIVEAUVEREISTEN` en `beoordeelNiveau()`. Die
+   laag is getoetst in `test/kwalificatie.test.mjs` en had op dat moment NUL
+   afnemers buiten die toets: geen enkele module, route of script riep
+   `beoordeelNiveau()` aan.
+
+   Dat is in deze ronde het derde geval van hetzelfde patroon — een laag die
+   bestaat, getoetst is en door niemand wordt gebruikt. Het eerste was de
+   gebiedsprofielenlaag (negen modules, 136 toetsen, nul importeurs), het
+   tweede de dashboard-API (`maakBeheerRoutes()`, alleen door zijn eigen toets
+   aangeroepen).
+
+   DIT BESTAND BOUWT HET CONTRACT NIET OPNIEUW. Het gebruikt `NIVEAU` en
+   `beoordeelNiveau()` en vult de helft die ontbrak: WELKE gegevens, in welke
+   vorm, met welke validatie, wat ze ontsluiten, en wat er al bekend is.
+
+   ───────────────────── DRIE REGELS DIE DEZE LAAG DRAAGT ─────────────────────
+   1. NIET OPNIEUW VRAGEN WAT ER AL STAAT. `alBekendUit()` leest de niveau-1
+      rapportage en de kwalificatieantwoorden en haalt elk gegeven dat daaruit
+      volgt uit de vraaglijst. Een formulier dat vraagt wat het al weet, leest
+      als "er is niet gekeken" — en dat is precies het tegendeel van wat de
+      eerste rapportage probeert te bewijzen.
+
+   2. ELK GEGEVEN NOEMT WAT HET ONTSLUIT. Een veld zonder gevolg is een veld
+      dat niemand invult. Daarom draagt elke post `ontsluit`: de oplossingen
+      en de berekeningen die zonder dit gegeven niet kunnen. Dat is ook het
+      antwoord op "wat ontbreekt nog" — niet een lijst lege vakjes maar een
+      lijst gevolgen.
+
+   3. EEN AANGELEVERD GEGEVEN IS NOOIT EEN VASTGESTELD FEIT. Alles wat hier
+      binnenkomt draagt `HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT`. Het is het
+      gegeven van de klant, niet onze meting, en in een document hoort dat
+      verschil te staan — anders belooft de rapportage een nauwkeurigheid die
+      zij niet heeft.
+
+   ───────────────────── WAT HIER NIET GEBEURT ────────────────────────────────
+   Geen bestand wordt hier GELEZEN. Deze module valideert de METADATA van een
+   upload (naam, omvang, soort, aantal regels zoals de aanroeper die meldt) en
+   nooit de inhoud; het inlezen van een kwartierbestand hoort in de route, met
+   een omvanggrens en een tijdslimiet. Een module die een door een gebruiker
+   aangeleverd bestand parseert, is een aanvalsoppervlak, en dat hoort op één
+   plek te staan en niet in een contract.
+   ========================================================================== */
+import { NIVEAU, NIVEAULABEL, NIVEAUVEREISTEN, beoordeelNiveau } from './kwalificatie.mjs';
+import { HERKOMSTKLASSE } from './contracten.mjs';
+
+export { NIVEAU, NIVEAULABEL, NIVEAUVEREISTEN, beoordeelNiveau };
+
+/* ============================================================================
+   DE VORMEN
+   ----------------------------------------------------------------------------
+   Vijf soorten, en het verschil doet ertoe voor de validatie én voor het
+   formulier: een getal krijgt een eenheid en een bandbreedte, een bestand
+   krijgt een omvanggrens, een keuze krijgt een vaste lijst.
+   ========================================================================== */
+export const VORM = Object.freeze({
+  GETAL: 'GETAL',
+  BESTAND: 'BESTAND',
+  KEUZE: 'KEUZE',
+  LIJST: 'LIJST',
+  JA_NEE: 'JA_NEE',
+});
+
+/* De oplossingen waarnaar `ontsluit` verwijst. Dezelfde sleutels als
+   `kansen/regels.mjs` gebruikt, zodat een gegeven en een oplossing met
+   dezelfde naam naar hetzelfde verwijzen. */
+export const ONTSLUIT = Object.freeze({
+  PV: 'zon', BATTERIJ: 'batterij', EMS: 'ems', LADEN: 'laden',
+  KLIMAAT: 'klimaat', CARPORT: 'carport', FLEX: 'flexibiliteit',
+  PEAK: 'peakshaving', COLLECTIEF: 'collectief', NOODSTROOM: 'noodstroom',
+  AANSLUITING: 'aansluiting',
+});
+
+/* ============================================================================
+   DE ZEVENTIEN GEGEVENS VAN §8
+   ----------------------------------------------------------------------------
+   De opdracht somt ze op; deze lijst volgt die opsomming en voegt per post toe
+   wat nodig is om hem te kunnen vragen, te valideren en te verantwoorden.
+
+   `bandbreedte` is een PLAUSIBILITEITSgrens en geen waarheid. Een waarde
+   erbuiten wordt niet geweigerd maar GEMARKEERD: een logistiek centrum met
+   4 GWh bestaat, en een rapportage die dat weigert is onbruikbaar voor precies
+   de klant die het meeste waard is. Een tikfout van drie nullen moet wél
+   opvallen.
+   ========================================================================== */
+export const GEGEVENS = [
+  {
+    sleutel: 'aansluiting',
+    label: 'Uw aansluiting',
+    vorm: VORM.KEUZE,
+    keuzes: ['1x25A', '3x25A', '3x35A', '3x50A', '3x63A', '3x80A', 'grootverbruik_tot_1750kVA', 'grootverbruik_boven_1750kVA', 'onbekend'],
+    waarom: 'de aansluitcapaciteit bepaalt wat er fysiek bij kan zonder verzwaring',
+    ontsluit: [ONTSLUIT.BATTERIJ, ONTSLUIT.LADEN, ONTSLUIT.AANSLUITING, ONTSLUIT.PEAK],
+    vereist_voor: [NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'transportvermogen_kw',
+    label: 'Gecontracteerd transportvermogen',
+    vorm: VORM.GETAL, eenheid: 'kW', bandbreedte: [3, 50000],
+    waarom: 'dit is de grens waarboven de netbeheerder betaalt óf weigert; zonder dit getal is peak shaving niet te dimensioneren',
+    ontsluit: [ONTSLUIT.PEAK, ONTSLUIT.BATTERIJ, ONTSLUIT.EMS, ONTSLUIT.FLEX],
+    vereist_voor: [NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'jaarverbruik_kwh',
+    label: 'Jaarverbruik elektriciteit',
+    vorm: VORM.GETAL, eenheid: 'kWh/jaar', bandbreedte: [500, 50000000],
+    waarom: 'bepaalt hoeveel van de eigen opwek u zelf kunt gebruiken, en dus de hele businesscase van zon',
+    ontsluit: [ONTSLUIT.PV, ONTSLUIT.BATTERIJ, ONTSLUIT.EMS],
+    vereist_voor: [NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'teruglevering_kwh',
+    label: 'Jaarlijkse teruglevering',
+    vorm: VORM.GETAL, eenheid: 'kWh/jaar', bandbreedte: [0, 50000000],
+    waarom: 'wat u nu teruglevert zegt hoeveel opwek er al niet in eigen gebruik past',
+    ontsluit: [ONTSLUIT.BATTERIJ, ONTSLUIT.EMS, ONTSLUIT.FLEX],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'kwartierdata',
+    label: 'Kwartierdata',
+    vorm: VORM.BESTAND, formaten: ['csv', 'xlsx'], max_mb: 25,
+    /* 8.760 uurwaarden, 35.040 kwartierwaarden in een gewoon jaar, 35.136 in
+       een schrikkeljaar. Alle drie komen in de praktijk voor en alle drie zijn
+       bruikbaar; de tolerantie van 96 regels verderop vangt een ontbrekende of
+       dubbele dag op. */
+    verwacht_regels: [8760, 35040, 35136],
+    waarom: 'het verbruiksprofiel in de tijd is het enige gegeven waarmee peak shaving, batterijdimensionering en EMS werkelijk te berekenen zijn in plaats van te schatten',
+    ontsluit: [ONTSLUIT.PEAK, ONTSLUIT.BATTERIJ, ONTSLUIT.EMS, ONTSLUIT.FLEX],
+    vereist_voor: [NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'energiefacturen',
+    label: 'Energiefacturen of jaarnota',
+    vorm: VORM.BESTAND, formaten: ['pdf', 'csv', 'xlsx'], max_mb: 25,
+    waarom: 'de factuur draagt uw werkelijke tarieven en de vastrechtposten; zonder tarief is een besparing een aanname',
+    ontsluit: [ONTSLUIT.PV, ONTSLUIT.BATTERIJ, ONTSLUIT.PEAK],
+    vereist_voor: [NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'bestaande_zonnepanelen',
+    label: 'Bestaande zonnepanelen',
+    vorm: VORM.GETAL, eenheid: 'kWp', bandbreedte: [0, 20000],
+    waarom: 'bestaande opwek verandert wat er nog bij kan en of de aansluiting al vol zit',
+    ontsluit: [ONTSLUIT.PV, ONTSLUIT.BATTERIJ, ONTSLUIT.CARPORT],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'bestaande_batterij_kwh',
+    label: 'Bestaande batterijopslag',
+    vorm: VORM.GETAL, eenheid: 'kWh', bandbreedte: [0, 100000],
+    waarom: 'bestaande opslag verandert de dimensionering en soms de hele aanleiding',
+    ontsluit: [ONTSLUIT.BATTERIJ, ONTSLUIT.EMS, ONTSLUIT.PEAK],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'laadinfrastructuur',
+    label: 'Bestaande laadinfrastructuur',
+    vorm: VORM.LIJST,
+    velden: ['soort', 'aantal', 'vermogen_kw'],
+    waarom: 'bestaande laadpunten bepalen de huidige piek en of load balancing al nodig is',
+    ontsluit: [ONTSLUIT.LADEN, ONTSLUIT.PEAK, ONTSLUIT.EMS],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'klimaatinstallaties',
+    label: 'Klimaatinstallaties',
+    vorm: VORM.LIJST,
+    velden: ['soort', 'bouwjaar', 'vermogen_kw'],
+    waarom: 'de leeftijd en het soort bepalen of elektrificatie van warmte een vervanging is of een extra investering',
+    ontsluit: [ONTSLUIT.KLIMAAT, ONTSLUIT.EMS],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'ems_aanwezig',
+    label: 'Bestaand energiemanagementsysteem',
+    vorm: VORM.JA_NEE,
+    waarom: 'een bestaand EMS verandert de investering van een systeem naar een uitbreiding',
+    ontsluit: [ONTSLUIT.EMS, ONTSLUIT.FLEX],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'elektrificatieplannen',
+    label: 'Elektrificatieplannen',
+    vorm: VORM.LIJST,
+    velden: ['wat', 'jaar', 'extra_vermogen_kw'],
+    waarom: 'wat u van plan bent, bepaalt of de aansluiting straks knelt — en dat is het verschil tussen nu handelen en wachten',
+    ontsluit: [ONTSLUIT.AANSLUITING, ONTSLUIT.PEAK, ONTSLUIT.BATTERIJ, ONTSLUIT.FLEX],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'uitbreidingsplannen',
+    label: 'Uitbreidings- of verbouwplannen',
+    vorm: VORM.LIJST,
+    velden: ['wat', 'jaar', 'oppervlak_m2'],
+    waarom: 'een verbouwing is het goedkoopste moment voor dakwerk, kabelwerk en een zwaardere aansluiting',
+    ontsluit: [ONTSLUIT.PV, ONTSLUIT.CARPORT, ONTSLUIT.AANSLUITING],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'wagenpark',
+    label: 'Wagenpark',
+    vorm: VORM.LIJST,
+    velden: ['soort', 'aantal', 'elektrisch_in_jaar'],
+    waarom: 'het aantal en het soort voertuigen bepalen het laadvermogen en het laadmoment, en dus de piek',
+    ontsluit: [ONTSLUIT.LADEN, ONTSLUIT.PEAK, ONTSLUIT.CARPORT, ONTSLUIT.EMS],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'processen',
+    label: 'Operationele processen',
+    vorm: VORM.LIJST,
+    velden: ['wat', 'vermogen_kw', 'bedrijfstijd'],
+    waarom: 'een proces dat niet mag stilvallen, en een proces dat juist wél te verschuiven is, leiden tot twee tegengestelde adviezen',
+    ontsluit: [ONTSLUIT.FLEX, ONTSLUIT.EMS, ONTSLUIT.NOODSTROOM, ONTSLUIT.PEAK],
+    vereist_voor: [NIVEAU.BUSINESSCASE],
+  },
+  {
+    sleutel: 'energieproblemen',
+    label: 'Energieproblemen die u nu ervaart',
+    vorm: VORM.LIJST,
+    velden: ['wat', 'sinds'],
+    waarom: 'een bestaande klacht — spanningsdips, een geweigerde uitbreiding, een hoge piekfactuur — is de concreetste aanleiding die er is',
+    ontsluit: [ONTSLUIT.PEAK, ONTSLUIT.AANSLUITING, ONTSLUIT.NOODSTROOM, ONTSLUIT.EMS],
+    vereist_voor: [],
+  },
+  {
+    sleutel: 'noodstroombehoefte',
+    label: 'Noodstroombehoefte',
+    vorm: VORM.LIJST,
+    velden: ['wat', 'vermogen_kw', 'overbruggingstijd_uur'],
+    waarom: 'noodstroom is de enige oplossing die niets met de energierekening te maken heeft en alles met continuïteit; zonder deze vraag komt hij nooit terecht',
+    ontsluit: [ONTSLUIT.NOODSTROOM, ONTSLUIT.BATTERIJ],
+    vereist_voor: [],
+  },
+];
+
+/* ============================================================================
+   WAT IS ER AL BEKEND
+   ----------------------------------------------------------------------------
+   §8: "Vraag niet opnieuw naar reeds bekende gegevens."
+
+   Twee bronnen van voorkennis, en zij zijn van verschillende soort:
+
+     DE NIVEAU-1 RAPPORTAGE draagt GEMETEN feiten — het dak, het bouwjaar, de
+     netbeheerder, de gebiedsstand. Die hoeven niet gevraagd te worden en
+     mogen ook niet door een klantopgave worden overschreven zonder dat het
+     verschil zichtbaar blijft.
+
+     DE KWALIFICATIEANTWOORDEN zijn DOOR DE GEBRUIKER VERSTREKT en grover:
+     "heeft u zonnepanelen" is een ja/nee waar niveau 2 een kWp vraagt. Een
+     ja op die vraag maakt het kWp-veld dus niet overbodig, maar wél
+     voorgevuld met de wetenschap DAT er panelen liggen.
+
+   Dat onderscheid staat in de uitkomst: `bekend` tegenover `deels_bekend`.
+   ========================================================================== */
+export function alBekendUit({ rapport = null, kwalificatie = null } = {}) {
+  const uit = { bekend: {}, deels_bekend: {} };
+
+  /* Uit de rapportage: wat de modules als GEMETEN hebben neergezet. */
+  const mod = (sleutel) => (rapport?.modules || []).find((m) => m.sleutel === sleutel) || null;
+
+  const dak = mod('dak');
+  if (dak && dak.status === 'GEREED') {
+    uit.deels_bekend.bestaande_zonnepanelen = {
+      waarom: 'het dakoppervlak en de bovengrens voor zonnestroom zijn gemeten; hoeveel er AL ligt, staat niet in een openbaar register',
+      uit: 'de dakmodule van uw eerste rapportage',
+    };
+  }
+
+  const nb = mod('netbeheerder');
+  if (nb && nb.status === 'GEREED') {
+    /* DE GEBIEDSSTAND IS GEEN AANSLUITINGSGEGEVEN — §11. Zij maakt de vraag
+       naar de eigen aansluiting dus NIET overbodig; zij maakt hem urgenter.
+       Daarom staat hier `deels_bekend` met die reden erbij, en niet `bekend`. */
+    uit.deels_bekend.aansluiting = {
+      waarom: 'wij kennen de congestiestand van uw GEBIED, niet de capaciteit van uw aansluiting. Dat tweede staat in uw contract met de netbeheerder',
+      uit: 'de netbeheerdermodule van uw eerste rapportage',
+    };
+  }
+
+  /* Uit de kwalificatie: de grove ja/nee-antwoorden. */
+  const k = kwalificatie || {};
+  if (k.heeft_zonnepanelen === true) {
+    uit.deels_bekend.bestaande_zonnepanelen = {
+      waarom: 'u gaf aan dat er al zonnepanelen liggen; voor een berekening is het vermogen in kWp nodig',
+      uit: 'uw antwoord bij de aanvraag',
+    };
+  }
+  if (k.heeft_zonnepanelen === false) {
+    uit.bekend.bestaande_zonnepanelen = {
+      waarde: 0, eenheid: 'kWp',
+      waarom: 'u gaf aan dat er nog geen zonnepanelen liggen',
+      uit: 'uw antwoord bij de aanvraag',
+      herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+    };
+  }
+  if (k.uitbreidingsplannen === true) {
+    uit.deels_bekend.uitbreidingsplannen = {
+      waarom: 'u gaf aan dat er plannen zijn; voor de planning is nodig WAT en WANNEER',
+      uit: 'uw antwoord bij de aanvraag',
+    };
+  }
+  if (k.uitbreidingsplannen === false) {
+    uit.bekend.uitbreidingsplannen = {
+      waarde: [], waarom: 'u gaf aan dat er geen uitbreidingsplannen zijn',
+      uit: 'uw antwoord bij de aanvraag', herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+    };
+  }
+  if (k.elektrificatie_wagenpark === true) {
+    uit.deels_bekend.wagenpark = {
+      waarom: 'u gaf aan het wagenpark te willen elektrificeren; voor het laadvermogen is nodig hoeveel voertuigen en wanneer',
+      uit: 'uw antwoord bij de aanvraag',
+    };
+  }
+  if (k.continuiteit_belangrijk === true) {
+    uit.deels_bekend.noodstroombehoefte = {
+      waarom: 'u gaf aan dat continuïteit belangrijk is; voor een ontwerp is nodig WELK vermogen hoelang overbrugd moet worden',
+      uit: 'uw antwoord bij de aanvraag',
+    };
+  }
+  if (k.netbeperking === true) {
+    uit.deels_bekend.energieproblemen = {
+      waarom: 'u gaf aan dat u tegen een netbeperking aanloopt; voor een advies is nodig wat er precies is geweigerd of beperkt, en sinds wanneer',
+      uit: 'uw antwoord bij de aanvraag',
+    };
+  }
+
+  return uit;
+}
+
+/* ============================================================================
+   DE VRAAGLIJST VOOR DEZE LEAD
+   ----------------------------------------------------------------------------
+   Niet de zeventien posten, maar de posten die voor DEZE lead nog zin hebben,
+   in de volgorde waarin zij het meeste ontsluiten.
+   ========================================================================== */
+export function vraaglijst({
+  doelniveau = NIVEAU.VERDIEPING,
+  rapport = null,
+  kwalificatie = null,
+  aangeleverd = {},
+} = {}) {
+  const voorkennis = alBekendUit({ rapport, kwalificatie });
+  const uit = [];
+
+  for (const g of GEGEVENS) {
+    const alGeleverd = Object.hasOwn(aangeleverd, g.sleutel)
+      && aangeleverd[g.sleutel] !== null && aangeleverd[g.sleutel] !== undefined;
+    if (alGeleverd) continue;
+    if (voorkennis.bekend[g.sleutel]) continue;
+
+    const nodigVoorDoel = g.vereist_voor.includes(Number(doelniveau));
+    uit.push({
+      sleutel: g.sleutel,
+      label: g.label,
+      vorm: g.vorm,
+      eenheid: g.eenheid || null,
+      keuzes: g.keuzes || null,
+      velden: g.velden || null,
+      formaten: g.formaten || null,
+      max_mb: g.max_mb || null,
+      waarom: g.waarom,
+      ontsluit: g.ontsluit,
+      /* VEREIST of AANVULLEND, en dat verschil hoort zichtbaar te zijn: een
+         formulier waarin alles even belangrijk lijkt, wordt half ingevuld op
+         de verkeerde helft. */
+      noodzaak: nodigVoorDoel ? 'VEREIST' : 'AANVULLEND',
+      voorgevuld_met: voorkennis.deels_bekend[g.sleutel] || null,
+    });
+  }
+
+  /* De vereiste posten eerst, en binnen elke groep de post die het meeste
+     ontsluit. Dat is geen schoonheid: wie na drie vragen stopt, heeft dan de
+     drie gegeven die het meeste opleveren. */
+  uit.sort((a, b) => {
+    if (a.noodzaak !== b.noodzaak) return a.noodzaak === 'VEREIST' ? -1 : 1;
+    return b.ontsluit.length - a.ontsluit.length;
+  });
+  return { doelniveau: Number(doelniveau), vragen: uit, voorkennis };
+}
+
+/* ============================================================================
+   DE VALIDATIE
+   ----------------------------------------------------------------------------
+   Per vorm een eigen controle, en drie regels die overal gelden:
+
+     · een ONTBREKEND gegeven is geen fout — het is de huidige stand;
+     · een gegeven BUITEN de bandbreedte wordt gemarkeerd, niet geweigerd;
+     · een gegeven van de VERKEERDE SOORT is wél een fout, want dat betekent
+       dat de aanroeper iets anders stuurt dan het contract zegt.
+   ========================================================================== */
+export function valideer(sleutel, waarde) {
+  const g = GEGEVENS.find((x) => x.sleutel === sleutel);
+  if (!g) return { ok: false, waarom: `'${sleutel}' is geen bekend gegeven van niveau 2` };
+  if (waarde === null || waarde === undefined || waarde === '') {
+    return { ok: true, leeg: true, waarom: 'niet aangeleverd' };
+  }
+
+  if (g.vorm === VORM.GETAL) {
+    const n = typeof waarde === 'number' ? waarde : Number(String(waarde).replace(',', '.').replace(/\s/g, ''));
+    if (!Number.isFinite(n)) return { ok: false, waarom: `'${waarde}' is geen getal` };
+    if (n < 0) return { ok: false, waarom: 'een negatieve waarde kan hier niet' };
+    const [onder, boven] = g.bandbreedte;
+    const buiten = n < onder || n > boven;
+    return {
+      ok: true, waarde: n, eenheid: g.eenheid,
+      herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+      /* GEMARKEERD EN NIET GEWEIGERD. Een logistiek centrum met 4 GWh
+         bestaat; een rapportage die dat weigert is onbruikbaar voor precies
+         de klant die het meeste waard is. Een tikfout van drie nullen moet
+         wél opvallen, en dat doet deze markering. */
+      buiten_bandbreedte: buiten || undefined,
+      markering: buiten
+        ? `${n} ${g.eenheid} valt buiten de gebruikelijke bandbreedte ${onder}–${boven} ${g.eenheid}. `
+          + 'Wij rekenen ermee, en de uitkomst draagt dit voorbehoud.'
+        : undefined,
+    };
+  }
+
+  if (g.vorm === VORM.JA_NEE) {
+    if (typeof waarde !== 'boolean') return { ok: false, waarom: `'${waarde}' is geen ja of nee` };
+    return { ok: true, waarde, herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT };
+  }
+
+  if (g.vorm === VORM.KEUZE) {
+    if (!g.keuzes.includes(waarde)) {
+      return { ok: false, waarom: `'${waarde}' staat niet in de keuzelijst (${g.keuzes.join(', ')})` };
+    }
+    return { ok: true, waarde, herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT };
+  }
+
+  if (g.vorm === VORM.LIJST) {
+    if (!Array.isArray(waarde)) return { ok: false, waarom: 'hier hoort een lijst te staan' };
+    const fouten = [];
+    waarde.forEach((rij, i) => {
+      if (!rij || typeof rij !== 'object') { fouten.push(`regel ${i + 1} is geen object`); return; }
+      const onbekend = Object.keys(rij).filter((k) => !g.velden.includes(k));
+      if (onbekend.length) fouten.push(`regel ${i + 1} draagt onbekend veld ${onbekend.join(', ')}`);
+    });
+    if (fouten.length) return { ok: false, waarom: fouten.join('; ') };
+    return { ok: true, waarde, regels: waarde.length, herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT };
+  }
+
+  if (g.vorm === VORM.BESTAND) {
+    /* DE METADATA, NOOIT DE INHOUD. Deze module leest geen bestand; zij
+       beoordeelt wat de aanroeper erover meldt. Het inlezen van een door een
+       gebruiker aangeleverd bestand is een aanvalsoppervlak en hoort op één
+       plek te staan — in de route, met een omvanggrens en een tijdslimiet. */
+    const m = waarde || {};
+    if (!m.naam || typeof m.naam !== 'string') return { ok: false, waarom: 'een upload hoort een bestandsnaam te dragen' };
+    const ext = String(m.naam).split('.').pop().toLowerCase();
+    if (!g.formaten.includes(ext)) {
+      return { ok: false, waarom: `'${ext}' is geen toegestaan formaat; verwacht ${g.formaten.join(', ')}` };
+    }
+    if (/[ -]/.test(m.naam) || m.naam.includes('/') || m.naam.includes('\\') || m.naam.includes('..')) {
+      return { ok: false, waarom: 'de bestandsnaam draagt een padscheider of een stuurteken' };
+    }
+    const mb = Number(m.bytes) / 1024 / 1024;
+    if (!Number.isFinite(mb)) return { ok: false, waarom: 'de omvang van de upload is niet opgegeven' };
+    if (mb > g.max_mb) return { ok: false, waarom: `${mb.toFixed(1)} MB is meer dan de grens van ${g.max_mb} MB` };
+
+    const uit = {
+      ok: true, waarde: { naam: m.naam, bytes: Number(m.bytes), formaat: ext },
+      herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+    };
+    /* Voor kwartierdata zegt het AANTAL REGELS of het bestand bruikbaar is:
+       een jaar kwartierwaarden is 35.040 regels (35.136 in een schrikkeljaar),
+       een jaar uurwaarden 8.760. Alles daartussen is een gedeeltelijk jaar en
+       dat is een voorbehoud, geen weigering. */
+    if (g.verwacht_regels && Number.isFinite(Number(m.regels))) {
+      const r = Number(m.regels);
+      const past = g.verwacht_regels.some((v) => Math.abs(r - v) <= 96);
+      uit.regels = r;
+      if (!past) {
+        uit.markering = `${r} regels is geen volledig jaar (verwacht ongeveer `
+          + `${g.verwacht_regels.join(' of ')}). Wij rekenen met de periode die er staat en de `
+          + 'uitkomst draagt dat voorbehoud.';
+        uit.deeljaar = true;
+      }
+    }
+    return uit;
+  }
+
+  return { ok: false, waarom: `vorm '${g.vorm}' heeft geen validatie` };
+}
+
+/* ============================================================================
+   DE STAND VAN DEZE LEAD
+   ----------------------------------------------------------------------------
+   Eén functie die alles samenbrengt: wat is aangeleverd, wat is geldig, welk
+   niveau is daarmee haalbaar, en wat ontbreekt er nog — met het GEVOLG erbij.
+   ========================================================================== */
+export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, doelniveau = NIVEAU.BUSINESSCASE } = {}) {
+  const geldig = {};
+  const fouten = [];
+  const markeringen = [];
+
+  for (const [sleutel, waarde] of Object.entries(aangeleverd)) {
+    const v = valideer(sleutel, waarde);
+    if (!v.ok) { fouten.push({ sleutel, waarom: v.waarom }); continue; }
+    if (v.leeg) continue;
+    geldig[sleutel] = v;
+    if (v.markering) markeringen.push({ sleutel, markering: v.markering });
+  }
+
+  const voorkennis = alBekendUit({ rapport, kwalificatie });
+  const beschikbaar = new Set([...Object.keys(geldig), ...Object.keys(voorkennis.bekend)]);
+
+  /* DE BRUG NAAR HET BESTAANDE NIVEAUCONTRACT. `NIVEAUVEREISTEN` noemt
+     grovere namen (`jaarnota`, `kwartierdata`, `transportvermogen`,
+     `installaties`); deze kaart legt vast welk §8-gegeven elk van die
+     vereisten vervult. Zonder deze kaart zouden er twee lijsten bestaan die
+     langzaam uiteenlopen. */
+  const VERVULT = {
+    jaarnota: ['energiefacturen'],
+    kwartierdata: ['kwartierdata'],
+    transportvermogen: ['transportvermogen_kw', 'aansluiting'],
+    installaties: ['bestaande_zonnepanelen', 'bestaande_batterij_kwh', 'laadinfrastructuur', 'klimaatinstallaties', 'ems_aanwezig'],
+    bestaande_opwek: ['bestaande_zonnepanelen'],
+    dakconstructie: [],
+  };
+  const vervuld = new Set();
+  for (const [vereiste, sleutels] of Object.entries(VERVULT)) {
+    if (sleutels.length && sleutels.some((s) => beschikbaar.has(s))) vervuld.add(vereiste);
+  }
+
+  const haalbaar = [];
+  for (const n of [NIVEAU.EERSTE_ANALYSE, NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE]) {
+    const b = beoordeelNiveau(n, { aangeleverd: [...vervuld] });
+    haalbaar.push({ niveau: n, label: NIVEAULABEL[n], ...b });
+  }
+  const hoogste = [...haalbaar].reverse().find((h) => h.ok) || haalbaar[0];
+
+  const nog = vraaglijst({ doelniveau, rapport, kwalificatie, aangeleverd: geldig });
+
+  return {
+    geldig, fouten, markeringen,
+    voorkennis,
+    vervulde_vereisten: [...vervuld],
+    haalbaar,
+    hoogste_niveau: hoogste.niveau,
+    hoogste_label: NIVEAULABEL[hoogste.niveau],
+    nog_nodig: nog.vragen.filter((v) => v.noodzaak === 'VEREIST'),
+    aanvullend: nog.vragen.filter((v) => v.noodzaak === 'AANVULLEND'),
+    /* WAT HET OPLEVERT ALS DE LEAD DOORGAAT. Een lijst ontbrekende velden is
+       een formulier; een lijst GEVOLGEN is een reden om het in te vullen. */
+    ontsluit_nog: [...new Set(nog.vragen.filter((v) => v.noodzaak === 'VEREIST').flatMap((v) => v.ontsluit))],
+  };
+}
+
+/** De voortgang als één breuk, voor een voortgangsbalk en voor de lead. */
+export function voortgang(s) {
+  const vereist = GEGEVENS.filter((g) => g.vereist_voor.length > 0);
+  const gereed = vereist.filter((g) => Object.hasOwn(s.geldig, g.sleutel)
+    || Object.hasOwn(s.voorkennis.bekend, g.sleutel));
+  return {
+    van: vereist.length,
+    gereed: gereed.length,
+    deel: vereist.length ? gereed.length / vereist.length : 0,
+    /* GEEN PERCENTAGE ZONDER NOEMER. Een balk op "60 %" zonder te zeggen van
+       wat, is de soort cijfer waar dit project zich van onderscheidt. */
+    tekst: `${gereed.length} van de ${vereist.length} gegevens die een individuele analyse nodig heeft`,
+  };
+}

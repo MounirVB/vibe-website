@@ -5,16 +5,35 @@
    `controleerLek()`.
 
    `financieel.mjs` heeft al een lekcontrole: `controleerLek()`. Die loopt een
-   JAVASCRIPT-OBJECT af en is goed in wat hij doet. Maar hij wordt op precies
-   één plek aangeroepen — `bewaakPubliekeUitkomst()` binnen `bereken()` — en
-   `bereken()` wordt door de rapportmotor nergens aangeroepen. Gemeten over
-   `scripts/`, `api/`, `aanvraag/` en `vibe/`, en alleen op echte invoer
-   (`from '…'`, niet op een pad in commentaar): de enige PRODUCTIE-invoer uit
-   `financieel.mjs` is `laadPrijzen` in `module-subsidies.mjs`; verder voeren
-   alleen toetsen hem in. Er is dus niets in het pad dat naar het document
-   kijkt dat de klant werkelijk in handen krijgt. Die meting verjaart niet in
-   proza: `test/naden.test.mjs` doet haar bij elke run opnieuw en wordt rood
-   zodra een productiemodule de rekenkern invoert.
+   JAVASCRIPT-OBJECT af en is goed in wat hij doet. Hij wordt op precies één
+   plek aangeroepen: `bewaakPubliekeUitkomst()` binnen `bereken()`.
+
+   HERMETEN OP 3 DECEMBER 2026, en de uitkomst is veranderd. Tot die dag riep
+   geen enkele productiemodule `bereken()` aan; de enige productie-invoer uit
+   `financieel.mjs` was `laadPrijzen` in `module-subsidies.mjs`. Sinds niveau 3
+   bestaat, voert `scripts/rapport/businesscase.mjs` `bereken` en `vandaag` in,
+   en `scripts/rapport/financieel/projectprijzen.mjs` voert `laadPrijzen`,
+   `valideerRegister` en `vandaag` in. De objectcontrole van de rekenkern zit
+   dus WEL in het pad van een businesscase.
+
+   DAT MAAKT DEZE POORT NIET OVERBODIG, en de reden staat in de tabel
+   hieronder: een DOCUMENT is geen object. `controleerLek()` past zijn lijst
+   verdachte VELDNAMEN alleen op objectsleutels toe, en een HTML-document heeft
+   geen objectsleutels — vijf van de zes documentvormige lekken glippen er
+   daarom door. De objectcontrole in het pad is dus een TOEVOEGING en geen
+   vervanging: zij bewaakt de uitkomst van de rekenkern, deze poort bewaakt het
+   bestand dat de klant in handen krijgt.
+
+   WAT ER WEL VERANDERT, EN DAT IS BINDEND. Een businesscase draagt bedragen,
+   en zodra een module hem RENDERT, moet dat document door deze poort. Op het
+   moment van deze meting rendert geen enkele module een businesscase — hij
+   bestaat als object en wordt door `cli.mjs` noch door `modules.mjs`
+   opgemaakt. Wie dat bouwt, haalt `eisGeenLek()` erbij; de haak in
+   `test/naden.test.mjs` die de invoerlijst pint, is de plek waar die
+   verandering opvalt.
+
+   Die meting verjaart niet in proza: `test/naden.test.mjs` doet haar bij elke
+   run opnieuw en wordt rood zodra er een vierde productiemodule bijkomt.
 
    En een document is geen object. Gemeten met zes documentvormige lekken tegen
    `controleerLek()` op een HTML-string — de tabel hieronder wordt bij elke run
