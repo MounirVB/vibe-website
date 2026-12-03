@@ -565,32 +565,126 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
 }
 
 /* ------------------------------------------------- stap 2: dataversie + opslag */
-export function dataversie(feiten) {
-  /* De hash mag NIET over het hele feitenobject: `opgehaald` verandert elke
-     dag en dan is geen twee rapporten ooit dezelfde versie. De versie dekt de
-     inhoud van de bronnen, niet het moment van ophalen. */
-  /* GEMETEN FOUT. Deze lijst dekte `verblijfsobject` en `netbeheerder` niet.
-     Gevolg: een rapport over een ANDER adres met een TIENVOUDIGE oppervlakte
-     en een ANDERE netbeheerder kreeg dezelfde dataversie — terwijl het
-     verblijfsobject juist de bron is van de adresregel, de oppervlakte en het
-     gebruiksdoel. Ook de uitgezette modules telden niet mee, dus twee
-     documenten met verschillende inhoud deelden één versienummer.
 
-     Het blad 'Reproduceerbaarheid' drukte intussen af dat hetzelfde nummer
-     hetzelfde document oplevert. Een onjuiste bewering in een klantdocument
-     is erger dan een ontbrekende. */
-  const kern = {
-    lokaal: feiten._bronhashes,
-    aanvraag: { ...feiten._aanvraag },
-    uit: [...(feiten._uitgeschakeld || [])].sort(),
-    extern: ['adres', 'verblijfsobject', 'pand', 'dak', 'opbrengst', 'netbeheerder', 'projecten', 'vestigingen', 'bedrijfstakken']
-      .map((k) => {
-        const f = feiten[k];
-        return f ? { k, status: f.status, waarde: f.waarde } : { k, status: 'AFWEZIG' };
-      }),
-    gemeente: feiten.gemeente ? { code: feiten.gemeente.gemeentecode, naam: feiten.gemeente.naam } : null,
-  };
-  return `dv1-${hash(kern).slice(0, 16)}`;
+/* ============================================================================
+   DE VELDEN DIE MET DE KLOK MEELOPEN EN NIET MET DE INHOUD
+   ----------------------------------------------------------------------------
+   Dit is de ENIGE uitzonderingslijst die het versienummer kent, en zij is een
+   WEIGERLIJST en geen toelatingslijst. Dat verschil is de hele reparatie; zie
+   de uitleg bij `dataversie()`.
+
+   ZIJ GELDT ALLEEN IN DE BRONOMHULSELS, en met opzet NIET in `_aanvraag`. De
+   aanvraag draagt geen ophaalmoment en geen veroudering; zou een aanvraagveld
+   ooit zo heten, dan moest het niet stil buiten het nummer vallen — dat is
+   precies het soort stille uitzondering dat deze bevinding heeft gekost.
+
+   `opgehaald`   het MOMENT van ophalen en niet de inhoud van de bron. Dit
+                 onderscheid is ouder dan deze reparatie en er hangt een toets
+                 aan: een rapport van morgen met dezelfde inhoud hoort hetzelfde
+                 nummer te dragen.
+   `veroudering` volledig afgeleid uit de klok en uit `VERNIEUWD_OP` in
+                 capaciteit/bron.mjs — een constante in de code, geen gegeven uit
+                 een bron. GEMETEN: `veroudering.tennet.dagen` liep van 45 naar
+                 133 zonder dat er één bron veranderde; in de hash zou elk
+                 rapport dus elke dag een ander nummer krijgen. Wat de BRON over
+                 vernieuwing zegt, staat als `vernieuwd_op` in de stand zelf, en
+                 de netbeheerders staan in `waarde.gebieden`; die velden tellen
+                 wel mee.
+   ========================================================================== */
+const KLOKVELDEN = new Set(['opgehaald', 'veroudering']);
+
+/* En de feitensleutels die geen BRON zijn. De generatiedatum staat als eigen
+   veld op het rapport en komt bij een herbouw uit de momentopname; zij hoort
+   niet in de versie van de gegevens. */
+const BUITEN_DE_VERSIE = new Set(['_generatiedatum']);
+
+/**
+ * Een stabiele, JSON-gelijkwaardige vorm van een waarde, voor de hash.
+ *
+ * DRIE EISEN, en alle drie zijn gemeten vallen:
+ *
+ *   1. DE SLEUTELVOLGORDE MAG HET NUMMER NIET BEPALEN. Objecten worden
+ *      gesorteerde sleutel/waarde-paren.
+ *   2. EEN OBJECT EN EEN LIJST MOGEN NIET OP ELKAAR LIJKEN. Daarom draagt
+ *      elk van de twee zijn eigen omhulsel; zonder dat zou `{a: 1}` dezelfde
+ *      vorm krijgen als de lijst `[['a', 1]]`.
+ *   3. DE VORM MOET DE WEG OVER JSON OVERLEVEN. Het feitenobject gaat via
+ *      JSON naar de momentopname en komt daar via JSON weer uit; `uitMomentopname()`
+ *      hasht dus een object dat die weg heeft gemaakt. Alles wat JSON laat
+ *      vallen — undefined, functies, symbolen — laat deze vorm ook vallen, en
+ *      NaN en Infinity worden net als in JSON `null`. Een nummer dat die weg
+ *      niet overleeft, zou bij een herbouw niet meer bij de bestandsnaam passen.
+ *
+ * @param {*} x
+ * @param {boolean} [negeerKlok] of `KLOKVELDEN` in deze tak wegvalt. Staat uit
+ *   voor de aanvraag; zie de uitleg bij `KLOKVELDEN`.
+ */
+function stabiel(x, negeerKlok = true) {
+  if (Array.isArray(x)) {
+    return { lijst: x.map((v) => stabiel(v === undefined ? null : v, negeerKlok)) };
+  }
+  if (x && typeof x === 'object') {
+    if (typeof x.toJSON === 'function') return stabiel(x.toJSON(), negeerKlok);
+    const paren = [];
+    for (const k of Object.keys(x).sort()) {
+      if (negeerKlok && KLOKVELDEN.has(k)) continue;
+      const v = x[k];
+      if (v === undefined || typeof v === 'function' || typeof v === 'symbol') continue;
+      paren.push([k, stabiel(v, negeerKlok)]);
+    }
+    return { object: paren };
+  }
+  if (typeof x === 'number' && !Number.isFinite(x)) return null;
+  if (typeof x === 'function' || typeof x === 'symbol') return null;
+  return x;
+}
+
+export function dataversie(feiten) {
+  /* ==========================================================================
+     DE HASH LEEST DE FEITEN, EN NIET EEN EIGEN LIJST VAN FEITEN.
+     --------------------------------------------------------------------------
+     HIER STOND EEN TOELATINGSLIJST van negen namen. Elk feit dat daar niet in
+     stond, telde niet mee — en dan meet de hash niet de gegevens maar zijn
+     eigen lijst. GEMETEN met de echte standen uit de brondata-export: de
+     uitkomsten 'teruglevering knelt', 'afname knelt', 'beide knellen' en de
+     FOUT-uitkomst kregen ALLE VIER hetzelfde nummer, omdat `congestie` niet in
+     die lijst stond. Hetzelfde gold voor `portefeuille`,
+     `portefeuille_congestie`, `gebiedsaggregatie`, `gebiedsgrens` en de
+     provincie, en voor de bronversie van de capaciteitsvoorraad — die staat
+     niet in `_bronhashes` en reist alleen mee in het congestiefeit.
+
+     Het blad 'Reproduceerbaarheid' drukte intussen af dat dat nummer vastlegt
+     welke versie van elke bron is gebruikt. Een onjuiste bewering in een
+     klantdocument is erger dan een ontbrekende.
+
+     (Een ronde eerder was dezelfde fout al een keer met de HAND gerepareerd:
+     toen ontbraken `verblijfsobject` en `netbeheerder`, en kreeg een rapport
+     over een ander adres met een tienvoudige oppervlakte hetzelfde nummer. Een
+     lijst aanvullen lost dat per geval op; de lijst omdraaien lost het op.)
+
+     DUS: alles in het feitenobject telt mee, en alleen `KLOKVELDEN` en
+     `BUITEN_DE_VERSIE` vallen eraf. Een feit dat er later bijkomt is daarmee
+     automatisch gedekt.
+     ====================================================================== */
+  const kern = [];
+  for (const k of Object.keys(feiten || {}).sort()) {
+    if (BUITEN_DE_VERSIE.has(k)) continue;
+    const v = feiten[k];
+    if (v === undefined || typeof v === 'function' || typeof v === 'symbol') continue;
+    if (k === '_uitgeschakeld') {
+      /* De uitgeschakelde modules horen bij de IDENTITEIT van het rapport, maar
+         zij zijn een VERZAMELING en geen rij: dezelfde selectie in een andere
+         orde is hetzelfde document. */
+      kern.push([k, stabiel([...(v || [])].sort())]);
+    } else {
+      kern.push([k, stabiel(v, k !== '_aanvraag')]);
+    }
+  }
+  /* HET PREFIX IS VERHOOGD van `dv1-` naar `dv2-`. Elke bestaande dataversie
+     verandert door deze reparatie, en daarmee elke momentopnamenaam. Met een
+     eigen prefix lopen oude en nieuwe nummers niet door elkaar en is een
+     `dv1-`-bestand herkenbaar oud. */
+  return `dv2-${hash({ feiten: kern }).slice(0, 16)}`;
 }
 
 /* ------------------------------------------------------- stap 3: samenstellen */
@@ -725,6 +819,57 @@ function ondertitelVoor(feiten, type) {
   return `${L} · ${v?.postcode ? `${v.postcode} ` : ''}${v?.woonplaats || g.naam}`;
 }
 
+/**
+ * Een momentopname wegschrijven, en NOOIT een andere stil overschrijven.
+ *
+ * HET DEFECT DAT HIER ZAT. De naam van het bestand is het rapportnummer, en
+ * `writeFileSync()` stond er zonder één controle. Lag er al een momentopname
+ * onder dat nummer met ANDERE inhoud, dan verdween zij — geen fout, geen
+ * waarschuwing. GEMETEN: een eerste momentopname van 54.088 bytes was na de
+ * tweede ronde weg, en `uitMomentopname()` gaf voor het overgebleven bestand
+ * hetzelfde rapportnummer terug.
+ *
+ * DIT IS EEN TWEEDE GRENDEL NAAST DE DEKKENDE DATAVERSIE en geen vervanging
+ * ervan: met een dekkende hash is een botsing ONWAARSCHIJNLIJKER en niet
+ * onmogelijk, en het geval dat nu stil gegevens wiste — een vernieuwde bron
+ * onder hetzelfde nummer — is precies het geval dat niet mag bestaan.
+ *
+ * DRIE UITKOMSTEN, en het verschil tussen de tweede en de derde is het punt:
+ *   · er ligt niets         → schrijven;
+ *   · er ligt HETZELFDE     → niets doen en het bestaande bestand laten staan.
+ *                             Dezelfde uitgifte twee keer is geen fout;
+ *   · er ligt iets ANDERS   → hard falen, met het pad en beide inhoudshashes.
+ *
+ * Deze functie staat APART van `maakRapport()` zodat zij toetsbaar is zonder
+ * een volledige rapportage, en `bewaarMomentopname()` roept haar aan — één
+ * implementatie, niet twee.
+ */
+export function schrijfMomentopname({
+  map, dataversie: nummer, feiten, aanvraag, gemeten = null, generatiedatum,
+}) {
+  mkdirSync(map, { recursive: true });
+  const pad = join(map, `${nummer}.json`);
+  const inhoud = JSON.stringify({
+    feiten: { ...feiten, _generatiedatum: generatiedatum },
+    aanvraag, gemeten: gemeten || null, generatiedatum,
+  }, null, 2);
+
+  if (existsSync(pad)) {
+    const bestaand = readFileSync(pad, 'utf8');
+    if (bestaand === inhoud) return pad;
+    throw new Error(
+      `de momentopname ${pad} bestaat al met ANDERE inhoud `
+      + `(bestaand ${hash(bestaand).slice(0, 16)}, nieuw ${hash(inhoud).slice(0, 16)}). `
+      + 'Twee verschillende documenten onder één rapportnummer: het ene zou het andere '
+      + 'overschrijven, en dan is het rapport dat bij dat nummer hoort niet meer te herbouwen. '
+      + 'Moet de oude momentopname werkelijk vervangen worden, verplaats of verwijder haar dan '
+      + 'eerst zelf.',
+    );
+  }
+  writeFileSync(pad, inhoud);
+  return pad;
+}
+
 /* --------------------------------------------------------------- de volle gang */
 export async function maakRapport(aanvraag, opties = {}) {
   const bronnen = lokaleBronnen();
@@ -736,13 +881,18 @@ export async function maakRapport(aanvraag, opties = {}) {
        de aanroeper doet dat met `bewaarMomentopname()`. */
     bewaarMomentopname(gemeten) {
       if (!opties.momentopnameMap) return null;
-      mkdirSync(opties.momentopnameMap, { recursive: true });
-      const pad = join(opties.momentopnameMap, `${rapport.dataversie}.json`);
-      writeFileSync(pad, JSON.stringify({
-        feiten: { ...feiten, _generatiedatum: rapport.generatiedatum },
-        aanvraag, gemeten: gemeten || null, generatiedatum: rapport.generatiedatum,
-      }, null, 2));
-      return pad;
+      /* Het schrijven ZELF staat in `schrijfMomentopname()`, met de grendel
+         tegen een stille overschrijving erin. Hier staat geen tweede
+         implementatie: dan zou de grendel ontbreken op precies de route die
+         de CLI gebruikt. */
+      return schrijfMomentopname({
+        map: opties.momentopnameMap,
+        dataversie: rapport.dataversie,
+        feiten,
+        aanvraag,
+        gemeten,
+        generatiedatum: rapport.generatiedatum,
+      });
     },
   };
 }
