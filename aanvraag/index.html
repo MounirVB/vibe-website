@@ -219,6 +219,48 @@
 
 </main>
 
+<!-- =====================================================================
+     DE ENE CONFIGURATIE VAN DE PUBLIEKE API — §11
+
+     Hier staat, per hostnaam waarop deze pagina wordt geserveerd, waar de
+     publieke API staat. Dit is de ENIGE plek; `aanvraag.js` verzint niets en
+     heeft geen terugval. Het blok is DATA (`type="application/json"`) en
+     wordt niet uitgevoerd, dus er kan geen logica in sluipen.
+
+     TWEE GELDIGE WAARDEN, en een derde bestaat niet:
+       "zelfde-origin"            de API komt via een reverse proxy op DEZELFDE
+                                  origin uit als deze pagina (variant 1 uit
+                                  docs/RELEASE-VOORWAARDEN.md V9). Geen CORS.
+       "https://<host>"           een eigen API-origin (variant 2). Vraagt CORS
+                                  op de API voor de origin van deze pagina;
+                                  `api/server.js` laat www en de apex al toe.
+                                  Een ORIGIN, dus zonder pad: het pad
+                                  /api/public/site zet de pagina er zelf achter.
+
+     EEN LEGE WAARDE, `null` OF EEN ONBEKENDE HOST IS GEEN KEUZE. De pagina
+     weigert dan te starten en zegt dat het een inrichtingsfout is. Zij zegt
+     NOOIT dat het adres van de bezoeker niet bestaat — dat was het gemeten
+     defect: de lege terugval stuurde elk verzoek naar de statische host, die
+     404 met text/html gaf, en de voorkant las dat als "geen treffer".
+
+     www.vibeenergy.nl STAAT HIER OP `null` EN DAT IS MET OPZET. Welke van de
+     twee varianten productie wordt, is een hostingbesluit en staat in
+     docs/RELEASE-VOORWAARDEN.md V9 aan de directie. Zolang hier `null` staat
+     faalt `node scripts/release/apipoort.mjs` met de reden erbij, en krijgt
+     een bezoeker op die host een technische melding in plaats van een onware
+     uitspraak over zijn adres.
+
+     STAGING ONTBREEKT: er is in deze repository geen staging-origin voor de
+     publieke site aangetroffen. Komt die er, dan is het één regel hieronder.
+     ===================================================================== -->
+<script id="vibe-api-configuratie" type="application/json">
+{
+  "localhost": "zelfde-origin",
+  "127.0.0.1": "zelfde-origin",
+  "[::1]": "zelfde-origin",
+  "www.vibeenergy.nl": null
+}
+</script>
 <script src="/aanvraag/aanvraag.js"></script>
 </body>
 </html>
