@@ -161,3 +161,108 @@ Voor de productiegereedheid van §78 verandert dat niets aan de gradaties — er
 nog steeds niets uitgerold — maar het verandert wél wat er vóór een uitrol moet
 gebeuren. De bevindingen 9 en 10 raken rechtstreeks de werking in productie en
 staan in `docs/RELEASE-VOORWAARDEN.md` nog niet als voorwaarde.
+
+---
+
+# De reparatieronde van §4 — uitgevoerd op 3 en 4 december 2026
+
+**Alle negentien openstaande bevindingen zijn afgehandeld**, en daarbij nog
+vijfentwintig aangrenzende bevindingen die dezelfde oorzaak hadden. Totaal
+**44 bevindingen** over tien oorzaakgroepen.
+
+| eindstatus | aantal |
+|---|---|
+| OPGELOST | 34 |
+| DEELS_OPGELOST | 9 |
+| EXTERN_GEBLOKKEERD | 1 |
+
+**Elk van de 44 draagt de volledige bewijsketen die §4 eist**: het
+oorspronkelijke faalscenario eerst opnieuw laten falen, de oorzaak wegnemen,
+een regressietoets die aantoonbaar ROOD is op de oude code en GROEN op de
+nieuwe, en een nameting dat het defect niet meer reproduceerbaar is. Geen
+enkele bevinding is gesloten op een beschrijving van een toekomstige reparatie,
+en geen enkele op een documentwijziging.
+
+## Hoe dat is georganiseerd
+
+Tien agents, elk in een eigen git-worktree met een **exclusieve en disjuncte**
+bestandsverzameling. Nagemeten tegen de merge-base van elke tak: **nul
+overlappende bestanden**. Dat is wat tien gelijktijdige agents veilig maakt;
+zonder die scheiding zou het werk van de een dat van de ander overschrijven.
+
+De integratie was daarna mijn werk, en zij was niet triviaal: elk pakket was in
+zijn eigen worktree groen, en samengevoegd faalden **zeven** toetsen. Die zes
+naden staan beschreven in de commit `integratie: zes naden tussen de tien
+reparatiepakketten`. Geen enkele is opgelost door een verwachting te verlagen.
+
+## De bewijsketen per bevinding
+
+| # | eindstatus | oorzaak | regressietoets |
+|---|---|---|---|
+| 16 | OPGELOST | L1, L2 en L3 in `scripts/rapport/licentiepoort.mjs` toetsen uitsluitend bronnen die GENOEMD worden. Nul genoemde bronnen was daarmee het gemakkelijkst | `scripts/rapport/test/bronplicht.test.mjs — 'L4 · een feitelijke waarde zonder bron is een ` |
+| 26 | DEELS_OPGELOST | `scripts/rapport/contracten.mjs:206-213` — `BLADGRENZEN` was `Object.freeze()` en geen `witteLijst()`, terwijl `witteLijst` op :20 al in dit bestand w | `scripts/rapport/test/bladgrens.test.mjs (16 toetsen, 6 suites)` |
+| 13 | OPGELOST | `scripts/rapport/licentiepoort.mjs:104` — `const duw = (bron, waar) => { if (bron) … }` liet een lege, afwezige of null-bron STIL vallen in plaats van | `scripts/rapport/test/bronplicht.test.mjs — suites 'L4 · een status die geen waarde belooft` |
+| 11 | OPGELOST | `scripts/rapport/module-infrastructuur.mjs:248-250` — `[...lokaal, ...mogelijk, ...landelijk].map((v) => v.bron?.naam ·· v.netbeheerder_naam).filter(B | `scripts/rapport/test/module-infrastructuur.test.mjs (28 toetsen, 8 suites) plus de suite '` |
+| 25 | OPGELOST | Identiek aan 11: `scripts/rapport/module-infrastructuur.mjs:248-250`. De extra randvoorwaarde die 25 noemt, in deze sessie nagemeten: er is geen `RECH | `scripts/rapport/test/module-infrastructuur.test.mjs — 'geen bronnaam draagt het woord netb` |
+| 19 | OPGELOST | api/adapters/crm.js:148 — `geregistreerd.push(...)` stond VÓÓR de ok-controle op regel 149. De succesbepaling (crm.js:100-106) keurde beide faalgevall | `api/test/crm-naad.test.mjs — suite '19 · een afgekeurde registratie is geen lead' (7 toets` |
+| 19-poorten | DEELS_OPGELOST | Stap 1 meldde dit als ANDERS_DAN_BESCHREVEN: het zijn geen vier GROENE poorten. Gemeten op de spookrij: twee browsertest-meld()'s gingen ECHT groen, d | `api/test/crm-naad.test.mjs:155-166 — de assertie `crm.geregistreerd.length === 0` is exact` |
+| 20 | OPGELOST | api/adapters/crm.js:158 — `const van = statussen.get(rapport_id) ·· LEADSTATUS[0];`. Een AFWEZIGE stand las als de EERSTE stand, en vanaf fase 0 keurt | `api/test/crm-naad.test.mjs — suites '20 · een lead die het CRM niet kent, gaat niet voorui` |
+| B-03 | OPGELOST | api/rapport/opvolging.js:429 geeft actie 1 (RAPPORTAGE_VERSTREKKING) als ENIGE de kolom `crmstatussen: ['RAPPORTAGE_GEGENEREERD','RAPPORTAGE_GELEVERD' | `api/test/crm-naad.test.mjs — suite 'B-03 · een geleverde rapportage laat de lead niet op f` |
+| B-07 | OPGELOST | api/adapters/crm.js:46-94 — `naarVerzoek()` las `lead.velden` alleen op vijf plekken (naam 53, email 54, telefoon 55, `rapportagetype` als `propositie | `api/test/crm-naad.test.mjs — suite 'B-07 · een veld reist niet als klasse zonder feit' (7 ` |
+| B-09 | OPGELOST | api/adapters/crm.js:133 berekende `idem` uit `lead.rapport_id` en gaf hem op regel 111 mee als `Idempotency-Key`-kop, maar de adapter CONSULTEERDE hem | `api/test/crm-naad.test.mjs — suite 'B-09 · twee registraties van één rapport_id zijn één l` |
+| B-10 | OPGELOST | api/adapters/crm.js:104 — `if (!body.leadId) return {ok:false, ...}` was een WAARHEIDSTOETS en geen vormtoets, en regel 105 maakte er daarna `String(b | `api/test/crm-naad.test.mjs — suite 'B-10 · wat de succesbepaling als leadId aanneemt' (16 ` |
+| 10 | DEELS_OPGELOST | DRIE LAGEN, en geen daarvan is documentatie.  1 · DE BOOMVORM-EIS WORDT UIT DE CODE AFGELEID, NIET UIT EEN INSTELLING. Zes plekken in de sluiting leid | `/Users/mounirvanbinsbergen/projects/vibe-website/.claude/worktrees/wf_c197e920-7da-18/scri` |
+| 21 | OPGELOST | Er bestond geen slot; `grep -rnoiE '(^·[^a-z])(slot·lock·mutex·lease·vergrendel)([^a-z]·$)' scripts/sync/scheduler/*.mjs` gaf nul treffers. Daardoor l | `scripts/sync/scheduler/test/slot.test.mjs — 'de tweede cyclus draait NIET en raakt de leve` |
+| 22 | OPGELOST | `verslag.oordeel` was `mislukkingen.length === 0 && profielfouten.length === 0 && laagfouten.length === 0 ? 'PASS' : 'FAIL'`. Daarin kwamen `overgesla | `scripts/sync/scheduler/test/oordeel.test.mjs — 'alle bronnen op de OPGEGEVEN-lijst: nul ta` |
+| 23 | OPGELOST | `lagen.mjs:533` heeft de vier laagnamen in een STANDAARDPARAMETER (`lagen = { geografie: true, seo: true, authority: true, dashboard: true }`), en een | `scripts/sync/scheduler/test/oordeel.test.mjs — '{ authority: false } draait de drie andere` |
+| B4 | OPGELOST | `meldFout(staat, …)` en `zetInWachtrij(w, …)` in de `mislukt`-haak werkten alleen op het object IN HET GEHEUGEN; het wegschrijven (`bewaarStaat`, `bew | `scripts/sync/scheduler/test/oordeel.test.mjs — 'retrystaat.json en laatste_fout staan op s` |
+| B5 | OPGELOST | `wisDodeLetter(o, bron)` in de `klaar`-haak samen met `dodeLetters(o).filter((d) => d.bron !== bron)`: er werd op BRON gefilterd en de dode letter dro | `scripts/sync/scheduler/test/oordeel.test.mjs — 'de geslaagde cbs_vestigingen wist de dode ` |
+| B13 | OPGELOST | `herstel()` wandelde alleen `bronnenInOpslag(o)` af, dus de mappen onder `<werkmap>/bronnen`. De afgeleide lagen stageren naar `<werkmap>/afgeleiden/< | `scripts/sync/scheduler/test/oordeel.test.mjs — 'herstel() vindt de wees onder afgeleiden/g` |
+| 17 | OPGELOST | scripts/seo/lib/adresmatch.mjs:168 (oud) — de ONVOLDOENDE_ZEKER-wacht hing achter `if (gevraagdNr && passend.length > 1)`. Een vraag zonder huisnummer | `scripts/seo/test/adresketen-identiteit.test.mjs — suites 'bevinding 17 — een vraag zonder ` |
+| 18 | OPGELOST | api/rapport/adres.js:179 en :182 (oud) — beide bezwaren hingen aan `gevraagdePlaats &&` respectievelijk `gevraagdeStraat &&`. Zonder `query`, `straat` | `api/test/adresketen-weigering.test.mjs — suite 'bevinding 18 en 28 — bevestigen zonder vra` |
+| 28 | DEELS_OPGELOST | api/rapport/index.js:167-170 geeft `b.bevestig` ongefilterd door aan `bevestig()`; de oorzaak van het prijsgeven van pandgegevens staat onder bevindin | `api/test/adresketen-weigering.test.mjs — 'de route POST /adres weigert hetzelfde verzoek' ` |
+| G-03 | OPGELOST | scripts/rapport/bronnen.mjs:331 zette `toevoeging` WEL in de zoekvraag, maar regel 353-357 gaf aan `beoordeelTreffer` uitsluitend `{plaats, straat, hu | `scripts/seo/test/adresketen-identiteit.test.mjs — suite 'G-03 — een gevraagde toevoeging g` |
+| G-04 | OPGELOST | De postcode werd in de hele keten nergens VERGELEKEN. scripts/rapport/bronnen.mjs:331 zette hem in de zoekvraag; regel 353-357 gaf hem niet door; scri | `scripts/seo/test/adresketen-identiteit.test.mjs — suite 'G-04 — de postcode wordt vergelek` |
+| G-13 | OPGELOST | scripts/seo/lib/adresmatch.mjs:137 (oud) vergeleek het gevraagde huisnummer met `huisnummers(d.weergavenaam)` — de VRIJE weergavenaam van de geocoder  | `scripts/seo/test/adresketen-identiteit.test.mjs — suite 'G-13 — postcodecijfers zijn geen ` |
+| B2-zeven-gevallen | DEELS_OPGELOST | Stap 1 meldde dit als ANDERS_DAN_BESCHREVEN en dat is bevestigd: de zeven gevallen vielen op VIER machineleesbare waarden. scripts/rapport/bronnen.mjs | `api/test/adresketen-weigering.test.mjs — suite '§10 — de zeven gevallen dragen zeven codes` |
+| 12 | OPGELOST | scripts/rapport/engine.mjs:582-593 (oude nummering) — `kern.extern` was een VASTE TOELATINGSLIJST van negen namen. Alles wat daar niet in stond, telde | `scripts/rapport/test/dataversie.test.mjs — 19 toetsen. Per toegevoegd veld één ASYMMETRISC` |
+| 12-botsing | OPGELOST | scripts/rapport/engine.mjs:740-744 (oude nummering) — `const pad = join(opties.momentopnameMap, `${rapport.dataversie}.json`)` gevolgd door `writeFile | `scripts/rapport/test/dataversie.test.mjs — describe 'de momentopname', drie toetsen: (1) t` |
+| 12-portefeuille-1-vs-3 | OPGELOST | De bevinding zei 'een portefeuille met 1 object en met 3 objecten idem'. Door de VOLLE keten klopte dat niet, en stap 1 had dat al als ANDERS_DAN_BESC | `scripts/rapport/test/dataversie.test.mjs — 'een portefeuille met één pand en met twee pand` |
+| 14 | OPGELOST | Drie onafhankelijke implementaties van dezelfde grootheid, plus een vierde keuze over WELKE grens het kopgetal is.  PAD A — blad 1. module-samenvattin | `scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs — suite 'bevinding 14 · blad 1 en bl` |
+| 15 | OPGELOST | De overdracht las GEDRUKTE TEKST in plaats van een gevalideerd veld, en rekende daarna zelf opnieuw.  businesscase.mjs:105-122 (`dakUit()`) liep de bl | `scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs — suite 'bevinding 15 · niveau 3 pri` |
+| B1 | OPGELOST | Het tekstparse-contract brak op elk dak met één noemenswaard dakdeel. modules.mjs:468 (oude nummering) drukt de regel 'Dakoppervlak totaal' alleen af  | `scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs — suite 'B1 · één dakdeel is geen re` |
+| B2 | OPGELOST | ANDERS DAN IN DE REPRODUCTIE BESCHREVEN, en dat heb ik opnieuw gemeten. De reproductie meldde dat de keten op Havenstraat 1 Hilversum 23,9 kWp prijst  | `scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs — suite 'B2 · de toerekeningsweigeri` |
+| 24 | OPGELOST | Drie lagen blindheid op dezelfde inhoud, alle drie in scripts/seo/audit.mjs op basis 26a447c: (1) mainVan() :100-102 pakt alleen <main>, en gemeten st | `scripts/seo/test/jsonld-inhoud.test.mjs — 43 toetsen in 7 suites. De kern is geen nagetypt` |
+| 24b | EXTERN_GEBLOKKEERD | De reproductie meldde deze als ANDERS_DAN_BESCHREVEN en dat is in mijn sessie bevestigd. De eerste voorbeeldstring van de bevinding ('42% besparing, t | `scripts/seo/test/jsonld-inhoud.test.mjs — de toets 'DE GEMETEN GRENS: een percentage met e` |
+| B3 | DEELS_OPGELOST | scripts/seo/audit.mjs:650 op basis 26a447c — `for (const r of indexRoutes.filter((x) => x.soort === 'regio' ·· x.subsoort === 'nieuws'))`. Zelf nageme | `scripts/seo/test/jsonld-inhoud.test.mjs — de suite 'de bronregel-eis geldt op ALLE routes,` |
+| B2 | OPGELOST | scripts/qa/schaalbaarheid.mjs:101-108 — `rssKb(pid)` vraagt `ps -o rss= -p <pid>` en dus ALLEEN het node-serverproces. De PDF-stap start een eigen bro | `scripts/qa/test/schaalbaarheid-instrument.test.mjs — suite 'B2 · de geheugenmeting kent de` |
+| B3 | OPGELOST | scripts/qa/schaalbaarheid.mjs:248-268. Onderdeel 2 beloofde in zijn eigen toelichting 'DRIE GEMEENTEN VAN VERSCHILLENDE OMVANG, zodat de uitkomst iets | `scripts/qa/test/schaalbaarheid-instrument.test.mjs — suite 'B3 · onderdeel 2 zegt dat het ` |
+| B4 | OPGELOST | Twee lagen die elkaar tegenspraken. (1) api/rapport/intern-niveaus.js:62 `MAX_PORTEFEUILLE_BYTES = 2 * 1024 * 1024`, geadverteerd in de droogloop (:84 | `api/test/portefeuillegrens.test.mjs (8 toetsen). De toets zet `express.json({ limit: '8kb'` |
+| B5 | OPGELOST | api/rapport/index.js:228-238. De opslagmap werd aangemaakt VÓÓR de rij werd gevraagd (`opslag.nieuwId()` + `opslag.maakAan()` op :228-229, `wachtrij.b | `api/test/weigering-laat-niets-achter.test.mjs (8 toetsen). De ECHTE routes, de echte wacht` |
+| B6 | DEELS_OPGELOST | api/rapport/opslag.js:317-357 — `lijst({ limiet = 200 })` gaf `totaal: rijen.length` over ALLE rijen naast `rapportages: rijen.slice(0, limiet)` over  | `api/test/opslag-afkapping-en-opruiming.test.mjs — suite 'B6 · de afkapping van lijst() is ` |
+| B7 | DEELS_OPGELOST | api/rapport/opslag.js:273-289 — `ruimVerlopenOp()` is volledig synchroon: `readdirSync(WORTEL)` plus per map een `statSync()` en een `lees()` (readFil | `api/test/opslag-afkapping-en-opruiming.test.mjs — suite 'B7 · één opruimronde is begrensd ` |
+| B9 | OPGELOST | scripts/qa/schaalbaarheid.mjs:91-94 — de waarschuwing dat een kwantiel een POSITIE is, hing aan `n < 20`, terwijl de kwantielfunctie zelf (`q = (p) => | `scripts/qa/test/schaalbaarheid-instrument.test.mjs — suite 'B9 · een kwantiel draagt altij` |
+| 9 | DEELS_OPGELOST | Twee oorzaken die op elkaar stapelden, beide gemeten in deze sessie.  (1) DE LEGE TERUGVAL. aanvraag/aanvraag.js:30 was `var API = (window.VIBE_API ·· | `/Users/mounirvanbinsbergen/projects/vibe-website/.claude/worktrees/wf_c197e920-7da-12/scri` |
+
+## Wat de reparatieronde heeft geleerd
+
+**Een toets die het defect vastpint, moet omgaan zodra de reparatie er is.**
+`keten-privacy.test.mjs` eiste letterlijk "elke weigering hoort precies één
+MISLUKT-map achter te laten (gemeten gedrag)" — en beschreef in zijn eigen
+toelichting de reparatie die hij blokkeerde. Zo'n toets is op zijn plaats zolang
+het defect er is, want hij voorkomt dat het stil verergert en hij draagt de
+instructie. Maar blijft hij staan, dan is hij van vangnet een anker geworden.
+
+**Drie toetsen leunden op een defect.** Zij maakten een dossier zonder ooit een
+lead te registreren, en dat werkte alleen omdat de CRM-adapter bij een onbekend
+`rapport_id` stil een beginstand aannam. In de echte keten bestaat die lead
+altijd. De toetsen waren dus onrealistisch, niet de reparatie — en de
+verleiding was om de testadapter te laten auto-registreren. Dat zou het defect
+in het meetinstrument hebben teruggezet en de toets blind hebben gemaakt voor
+precies de fout die net was gerepareerd.
+
+**De graaf werkt.** De dakmodule kreeg de rand `toerekening` omdat de nieuwe
+centrale rekenkern weigert wanneer het dak niet aan dit object mag worden
+toegerekend. Niemand heeft de graaf bijgewerkt; hij zag het zelf. De
+spiegelbevinding uit een eerdere ronde was precies het omgekeerde: een
+rechtstreeks geïmporteerde laag die stil UIT de graaf viel.

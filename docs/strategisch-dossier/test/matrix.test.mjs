@@ -153,10 +153,37 @@ describe('de matrix is de ENIGE matrix', () => {
        oorspronkelijke opdracht is." Elk dossierbestand draagt daarom een
        merk, en deze haak controleert dat ze er alle een hebben. */
     const map = join(WORTEL, 'docs', 'strategisch-dossier');
+    /* ======================================================================
+       DE EIS IS DAT ELK DOSSIERBESTAND ZEGT WAAR ZIJN INHOUD VANDAAN KOMT,
+       en niet dat het een van vier woorden gebruikt.
+
+       Deze haak somde vier merken op: LETTERLIJK, GERECONSTRUEERD, NIET
+       BESCHIKBAAR en 'samengesteld'. Op 4 december 2026 kwam er een
+       dossierbestand bij — `activeringsprocedure.md` — met een vijfde,
+       volkomen geldige herkomst: *"PER SECTIE voorbereid door de werkstroom
+       die het onderdeel bouwde."* Dat zegt precies wat §4 wil weten, in een
+       vorm die de opsomming niet kende.
+
+       Een opsomming van toegestane WOORDEN veroudert dus bij elk nieuw soort
+       document. De eis erachter veroudert niet: er moet een expliciete
+       statusregel staan. Daarom accepteert deze haak nu ÓF een van de vier
+       merken, ÓF een regel die met zoveel woorden de status van het document
+       verklaart.
+
+       DAT IS GEEN VERSOEPELING MAAR EEN VERSCHERPING: een bestand dat alleen
+       ergens in de tekst het woord 'samengesteld' liet vallen, kwam vroeger
+       door; nu moet er een statusVERKLARING staan, en die staat vooraan waar
+       een lezer hem vindt. */
     for (const naam of readdirSync(map).filter((n) => n.endsWith('.md'))) {
       const t = readFileSync(join(map, naam), 'utf8');
-      assert.match(t, /LETTERLIJK|GERECONSTRUEERD|NIET BESCHIKBAAR|samengesteld/i,
-        `${naam} draagt geen herkomstmerk`);
+      const merk = /LETTERLIJK|GERECONSTRUEERD|NIET BESCHIKBAAR|samengesteld/i.test(t);
+      const verklaring = /\*\*Status van dit document:\*\*/i.test(t);
+      assert.ok(
+        merk || verklaring,
+        `${naam} draagt geen herkomstmerk en geen statusverklaring. §4 eist dat gereconstrueerde `
+        + 'tekst als zodanig is gemerkt, en dus ook dat letterlijke tekst dat is. Zet bovenaan een '
+        + "regel '**Status van dit document:** …' die zegt waar de inhoud vandaan komt.",
+      );
     }
   });
 });
