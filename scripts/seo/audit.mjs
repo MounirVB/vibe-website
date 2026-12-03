@@ -735,7 +735,51 @@ poort('5  Canonical-conflicten en hostconsistentie', true, () => {
 /* ======================================================= 6 · STRUCTURED DATA */
 poort('6  Structured data', true, () => {
   const fouten = [];
+  const advies = [];
   let metLd = 0;
+
+  /* ==========================================================================
+     DE ACTUALITEITSDATUM, MET EEN RATEL
+     --------------------------------------------------------------------------
+     FC §25 noemt "Actualiteitsdatums" bij naam, en een `WebPage` zonder
+     `dateModified` is voor een antwoordmachine niet te dateren. Die weegt
+     recentheid: een referentiecase zonder datum valt af tegen een gedateerde
+     concurrent, en de 16 projectpagina's zijn juist het harde bewijs dat deze
+     onderneming echt bouwt.
+
+     DE STAND OP 3 DECEMBER 2026, hier geteld en niet overgenomen: 431
+     INDEX-routes met een ld+json-blok, 396 met een `dateModified` op de
+     `WebPage`, 35 zonder. Die 35 zijn alle handgeschreven pagina's — de
+     homepage, projecten, de 16 projectpagina's, de drie systeem-pagina's en
+     de vijf industrie-pagina's.
+
+     WAAROM EEN RATEL EN GEEN HARDE EIS. De oorzaak ligt niet in deze poort en
+     niet in de knopenlaag: `webpagina()` laat de sleutel met opzet weg bij een
+     lege waarde, en dat is juist — een `dateModified: null` belooft een datum
+     en levert er geen. De oorzaak is dat `scripts/seo/herstel-bestaand.mjs`
+     voor de hele bestaande set `gewijzigd: null` meegeeft EN het JSON-LD-blok
+     alleen toevoegt als er nog geen staat; die 35 pagina's hebben er al een en
+     worden dus nooit meer bijgewerkt. Dat repareren is werk in die stap, met
+     een datum uit `data/seo/vingerafdrukken.json`, waar de gemeten
+     inhoudsdatum van precies deze pagina's al in staat.
+
+     Tot die reparatie er is, doet deze ratel het enige dat zij kan: de stand
+     zichtbaar maken en hem niet laten groeien. OMLAAG mag altijd en de poort
+     zegt bij elke run hoe laag hij kan; OMHOOG blokkeert, want dat betekent
+     dat er een pagina zonder actualiteitsdatum bij is gekomen.
+     ======================================================================== */
+  const RATEL_ZONDER_DATEMODIFIED = 35;
+  const zonderDatum = [];
+
+  /* De knooptypen die DE PAGINA ZELF dateren. `FAQPage` staat er met opzet
+     NIET in, ook al is het in schema.org een soort WebPage: een FAQPage is
+     hier een TWEEDE knoop naast de WebPage, en een datum daarop zou de
+     pagina ten onrechte voor gedateerd laten doorgaan. Gemeten over de
+     wortel-, regio- en kennispagina's komen alleen `WebPage` en `FAQPage`
+     voor; de andere namen staan erbij omdat `webpagina()` een eigen `type`
+     aanvaardt en een nieuwe keuze daar niet stil buiten de ratel mag vallen. */
+  const PAGINATYPEN = new Set(['WebPage', 'CollectionPage', 'ItemPage', 'AboutPage', 'ContactPage', 'ProfilePage']);
+
   for (const r of indexRoutes) {
     const s = htmlVan(r.route);
     if (!s) continue;
@@ -772,8 +816,51 @@ poort('6  Structured data', true, () => {
        ALLEEN DE EERSTE FAQPage; een tweede bleef ongelezen. En zij toetste
        alleen `q.name` — zie faqbevindingen() voor wat daar ontbrak. */
     fouten.push(...faqbevindingen(r.route, s));
+
+    /* DE ACTUALITEITSDATUM, over de hele pagina. De `WebPage` is de knoop die
+       de pagina zelf dateert; een `dateModified` op een artikel- of
+       dienstknoop zegt iets anders en mag hier niet voor doorgaan. Daarom
+       wordt expliciet de WebPage-knoop opgezocht en niet 'ergens een
+       dateModified in de graaf'. */
+    const { knopen: alleKnopen } = jsonldKnopen(s);
+    const paginaKnopen = alleKnopen.filter((n) => {
+      const t = Array.isArray(n['@type']) ? n['@type'] : [n['@type']];
+      return t.some((x) => PAGINATYPEN.has(x));
+    });
+    /* LEEG, null, de lege string en 0 zijn alle vier GEEN datum. `in` zou een
+       `dateModified: null` als aanwezig lezen, en dat is precies het verschil
+       dat deze ratel moet meten. */
+    const heeftDatum = paginaKnopen.some((n) => typeof n.dateModified === 'string' && n.dateModified.trim() !== '');
+    if (!heeftDatum) zonderDatum.push(r.route === '' ? '(home)' : r.route);
   }
-  return { ok: fouten.length === 0, meting: `${metLd} van ${indexRoutes.length} pagina's met JSON-LD`, details: fouten };
+
+  if (zonderDatum.length > RATEL_ZONDER_DATEMODIFIED) {
+    fouten.push(
+      `${zonderDatum.length} pagina's dragen een WebPage-knoop zonder actualiteitsdatum; de ratel staat op `
+      + `${RATEL_ZONDER_DATEMODIFIED}, geteld op 3 december 2026. FC paragraaf 25 noemt actualiteitsdatums bij `
+      + 'naam. Afbouwen gaat per pagina: geef de pagina een echte wijzigingsdatum mee — voor de '
+      + 'handgeschreven set staat die al in data/seo/vingerafdrukken.json — en verlaag de ratel met een. '
+      + `De eerste tien van de ${zonderDatum.length}: ${zonderDatum.slice(0, 10).join(', ')}`
+    );
+  }
+  if (zonderDatum.length) {
+    advies.push(
+      `${zonderDatum.length} pagina's zonder actualiteitsdatum op de WebPage-knoop `
+      + `(ratel ${RATEL_ZONDER_DATEMODIFIED}, geteld 3 december 2026`
+      + `${zonderDatum.length < RATEL_ZONDER_DATEMODIFIED ? `; de ratel kan omlaag naar ${zonderDatum.length}` : ''})`
+    );
+    for (const route of zonderDatum.slice(0, 12)) advies.push(`  zonder actualiteitsdatum: ${route}`);
+  }
+
+  return {
+    ok: fouten.length === 0,
+    meting:
+      `${metLd} van ${indexRoutes.length} pagina's met JSON-LD · `
+      + `${indexRoutes.length - zonderDatum.length} met een actualiteitsdatum, `
+      + `${zonderDatum.length} zonder (ratel ${RATEL_ZONDER_DATEMODIFIED})`,
+    details: fouten,
+    advies,
+  };
 });
 
 /* ======================================================= 7 · LINKS */

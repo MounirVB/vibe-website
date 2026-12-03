@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { HOST, href, url, bestand, routeGemeente, routeGemeenteFamilie, routeProvincie, routeProvincieFamilie, REGIO_WORTEL } from './lib/paden.mjs';
 import { conversieVoor, PROPOSITIES } from './lib/conversiepropositie.mjs';
-import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband} from './lib/sjabloon.mjs';
+import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot} from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor } from './lib/beeld.mjs';
 
 /* ------------------------------------------------------------- regiohero
@@ -256,6 +256,116 @@ function bewijsVanGemeente(code) {
       ? { ...profiel, _periode: takBron.periode, _min_lq: takBron.min_vestigingen_voor_lq }
       : null,
   };
+}
+
+/* ============================================================================
+   DE METHODOLOGIE VAN ÉÉN REGIOPAGINA
+   ----------------------------------------------------------------------------
+   FC §25 vraagt "Transparante methodologie". Gemeten op 4 december 2026 stond
+   die in deze laag nergens als zodanig: nul pagina's met een blok dat zegt
+   hoe een getal tot stand komt. De rekenregels stonden wel in de prosa, maar
+   alleen waar ze toevallig nodig waren — "geteld naar het aantal gemeenten
+   waarvan het grootste deel onder hen valt" op 12 pagina's en "per gemeente
+   bepaald en per gemeente afgerond" op 8.
+
+   De onderbouwde VERGELIJKING bestond al wel, en dat is hier van belang omdat
+   het de verleiding wegneemt om haar nog een keer te bouwen:
+   `bedrijfstakProfielBlok()` zet het locatiequotient tegen heel Nederland en
+   staat op 349 van de 350 regiopagina's. Dit blok legt uit HOE dat quotient
+   wordt berekend en wat het niet zegt; het vervangt die vergelijking niet.
+
+   ELKE RIJ DRAAGT DE EIGEN WAARDEN VAN DE PAGINA. Een blok met voor elke
+   gemeente dezelfde tekst zou de overlap tussen 337 zusterpagina's verhogen,
+   en poort 11 viel eerder op precies dat patroon om — 45 van de 92.665 paren
+   op een jaccard van 0,63 tegen een drempel van 0,60. De gemeentecode, de
+   aantallen, de zekerheid van de netbeheerder en de peiljaren verschillen per
+   pagina en dragen die overlap dus niet.
+   ========================================================================== */
+/**
+ * De aanroeper geeft de GROOTHEDEN mee en niet een bewijsobject: op de
+ * provinciepagina zijn de aantallen opgeteld over de gemeenten en bestaat er
+ * geen `bewijsVanGemeente()`-record voor. Een lijst nabouwen alleen om er
+ * `.length` van te kunnen lezen, zou een vorm zijn die niets betekent.
+ */
+function methodologieRijen(gebiedsnaam, bw, { code = null, aantalGemeenten = null } = {}) {
+  const rijen = [];
+
+  if (bw.vestigingen !== null && bw.vestigingen !== undefined) {
+    rijen.push({
+      wat: 'Het aantal vestigingen van bedrijven',
+      hoe:
+        `Overgenomen uit CBS-tabel 81575NED${code ? ` voor gebiedscode ${esc(code)}` : ''}`
+        + `${aantalGemeenten ? `, opgeteld over de ${getal(aantalGemeenten)} gemeenten van dit gebied` : ''}. `
+        + 'Wij tellen niets bij en schatten niets in; staat een vestiging niet in het register, dan staat zij hier niet.',
+      nietGezegd:
+        'hoe groot die bedrijven zijn, hoeveel stroom zij afnemen, of hoeveel van hen een '
+        + 'grootverbruikaansluiting hebben. Een vestiging is een inschrijving en geen pand.',
+    });
+  }
+
+  if (bw.terreinenAantal) {
+    rijen.push({
+      wat: 'Het aantal bedrijventerreinen',
+      hoe:
+        `Geteld als het aantal terreinen uit het IBIS-register waarvan de ligging binnen `
+        + `${esc(gebiedsnaam)} valt — per terrein, niet per hectare en niet per bedrijf.`,
+      nietGezegd:
+        'of er op die terreinen nog transportcapaciteit vrij is, en niets over de bezettingsgraad.',
+    });
+  }
+
+  if (bw.bedrijfstakken) {
+    const min = bw.bedrijfstakken._min_lq;
+    rijen.push({
+      wat: 'De vergelijking met het landelijke beeld',
+      hoe:
+        `Per bedrijfstak het aandeel van de vestigingen in ${esc(gebiedsnaam)}, gedeeld door hetzelfde `
+        + 'aandeel voor heel Nederland. Dat quotient heet een locatiequotient. Boven '
+        + `${String(LQ_STERK).replace('.', ',')} noemt deze pagina een bedrijfstak relatief sterk `
+        + `vertegenwoordigd. Een bedrijfstak met minder dan ${getal(min)} vestigingen krijgt geen quotient: `
+        + 'bij zulke kleine aantallen beweegt het cijfer te hard op een enkele inschrijving.',
+      nietGezegd:
+        'iets over de omvang, de omzet of het energieverbruik van die bedrijven. Een bedrijfstak die '
+        + 'hier relatief sterk is, kan in absolute aantallen klein zijn.',
+    });
+  }
+
+  if (bw.netbeheerder) {
+    const nb = bw.netbeheerder;
+    const zeker = {
+      EENDUIDIG: 'Het hele gebied valt onder één netbeheergebied.',
+      OVERWEGEND:
+        `Het grootste deel van de oppervlakte valt onder één netbeheerder (ongeveer `
+        + `${nb.aandeel_grootste}%); een rand valt onder een andere.`,
+    }[nb.zekerheid] || 'Dit gebied valt onder meer dan één netbeheergebied.';
+    rijen.push({
+      wat: 'De netbeheerder',
+      hoe:
+        'Bepaald door de gebiedsgrens over de netbeheergebieden voor elektriciteit te leggen en te kijken '
+        + `welk deel van de oppervlakte onder welke netbeheerder valt. ${zeker}`,
+      nietGezegd:
+        'wie de netbeheerder op uw eigen adres is. Die hangt van het adres af en niet van de gemeente; '
+        + 'controleer dat voordat u een aanvraag doet.',
+    });
+  }
+
+  rijen.push({
+    wat: 'Opgeleverd werk',
+    hoe:
+      bw.projectenAantal
+        ? `De ${getal(bw.projectenAantal)} ${bw.projectenAantal === 1 ? 'installatie' : 'installaties'} die `
+          + `Vibe Energy in ${esc(gebiedsnaam)} heeft opgeleverd en die met een eigen projectpagina zijn `
+          + 'vastgelegd. Alleen opgeleverd werk telt mee: een opdracht in uitvoering staat hier niet.'
+        : `Hier staat geen opgeleverd werk, en deze pagina zegt dat ook. Wij noemen ${esc(gebiedsnaam)} daarom `
+          + 'niet als dienstgebied in de machineleesbare gegevens van deze pagina.',
+    nietGezegd:
+      bw.projectenAantal
+        ? 'dat elke andere oplossing hier ook is aangetoond. Per oplossing staat apart welke installatie '
+          + 'dat doet.'
+        : null,
+  });
+
+  return rijen;
 }
 
 /* Telt de bedrijfstakken van een lijst gemeenten op tot één profiel en
@@ -642,6 +752,49 @@ function bouwProvincie(p) {
             bronregel([BRON.netbeheer])
           : '') +
         congestieAlinea(p.naam),
+    }),
+    /* Dezelfde methodologie als op de gemeentepagina's, met de optelling over
+       de gemeenten erbij: dat is de bewerking die alleen op dit niveau
+       gebeurt, en zij hoort benoemd te worden. */
+    methodologie({
+      kop: `Hoe de cijfers over ${esc(p.naam)} tot stand komen`,
+      lead: 'Per grootheid: uit welk register, met welke bewerking, en wat het getal niet zegt.',
+      stappen: methodologieRijen(
+        p.naam,
+        {
+          vestigingen: vestTotaal,
+          terreinenAantal: terreinTotaal,
+          bedrijfstakken: provProfiel,
+          /* De netbeheerderrij van een provincie is een ANDERE bewerking — een
+             telling over gemeenten — en staat daarom hieronder apart. */
+          netbeheerder: null,
+          projectenAantal: projectLijst.length,
+        },
+        { code: p.provinciecode, aantalGemeenten: alleGem.length }
+      ).concat(
+        nbLijst.length
+          ? [{
+            wat: 'De netbeheerders in deze provincie',
+            hoe:
+              'Per gemeente is bepaald welke netbeheerder het grootste deel van de oppervlakte beheert, '
+              + 'en daarna is geteld hoeveel gemeenten er per netbeheerder zijn. De telling gaat dus over '
+              + 'GEMEENTEN en niet over oppervlakte, aansluitingen of bedrijven.',
+            nietGezegd:
+              'wie uw netbeheerder is. Een gemeente kan door meer dan één netbeheerder worden bediend, en '
+              + 'binnen een gemeente hangt het van het adres af.',
+          }]
+          : []
+      ),
+      bronnen: [
+        BRON.vestigingen,
+        BRON.terreinen,
+        BRON.bedrijfstakken,
+        nbLijst.length ? BRON.netbeheer : null,
+        BRON.geo,
+      ].filter(Boolean),
+      slot:
+        'Elk getal hierboven is een momentopname op de peildatum die in de bronregel staat. Een getal '
+        + 'zonder peildatum staat niet op deze pagina.',
     }),
     fams.length
       ? kaarten({
@@ -1061,6 +1214,36 @@ function bouwGemeente(g) {
       kop: `Is er transportcapaciteit in ${esc(g.naam)}?`,
       prose: congestieKort(g.naam, href),
       variant: 've-sec--paper ve-sec--line-y',
+    }),
+    /* DE METHODOLOGIE VAN §25 STAAT HIER ALS ÉÉN WIJZER EN NIET ALS BLOK, EN
+       DAT IS EEN GEMETEN KEUZE EN GEEN BEZUINIGING.
+
+       Het volledige methodologieblok — vijf grootheden, met per grootheid de
+       bewerking en wat het getal NIET zegt — stond eerst ook hier. Gemeten
+       met een volledige ketenrun op 4 december 2026: poort 11 ging van PASS
+       (hoogste jaccard 0,5588, marge +0,0412) naar FAIL (hoogste 0,6306, 40
+       parenmeldingen boven de drempel van 0,60). Negentig woorden die op 337
+       zusterpagina's gelijk zijn, tillen juist de paren omhoog die al het
+       dichtst bij elkaar lagen: de Waddeneilanden onderling en een reeks
+       plattelandsgemeenten in Gelderland en Fryslân.
+
+       De drempel verlagen is geen optie — dat is een acceptatiecriterium
+       wijzigen om eigen werk te laten slagen. Per gemeente een andere
+       formulering verzinnen is erger: dan zou de methode 337 keer anders
+       klinken terwijl zij één keer hetzelfde is, en dat is precies het
+       doorway-patroon dat deze repository elders juist vermijdt.
+
+       De methode is dus ÉÉN TEKST op de provinciepagina, waar de optelling
+       over de gemeenten ook werkelijk gebeurt, en hier staat de wijzer. Dat
+       is voor een lezer ook beter: één canonieke uitleg in plaats van 349
+       kopieën die uit elkaar kunnen lopen. */
+    noot({
+      id: 'methodologie',
+      kop: 'Hoe deze cijfers tot stand komen',
+      prose:
+        `<p>De registers, de bewerkingen per grootheid en wat elk getal niet zegt, staan bij elkaar op `
+        + `<a class="ve-link" href="${href(routeProvincie(p.slug))}#methodologie">de methodologie van `
+        + `${esc(p.naam)}</a>. De peildatum per bron staat in de bronregel onder het getal zelf.</p>`,
     }),
     fams.length
       ? kaarten({

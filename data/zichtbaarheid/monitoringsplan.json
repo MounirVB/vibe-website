@@ -1,0 +1,71 @@
+{
+  "_wat": "Het reproduceerbare monitoringsplan voor zichtbaarheid in zoekmachines en AI-zoekomgevingen, FC paragraaf 25 regel 800. Dit bestand IS het plan; scripts/geo/monitoringsplan.mjs leest het, controleert het tegen het routeregister en geeft het meetformulier uit.",
+  "_waarom_machineleesbaar": "Een plan in prosa is niet reproduceerbaar: twee mensen kiezen dan andere vragen, een andere formulering en een andere volgorde, en de tweede meting is niet met de eerste te vergelijken. De vragen, de omgevingen en de vast te leggen velden staan daarom hier, en de vergelijkbaarheid hangt aan de afdruk van dit bestand.",
+  "versie": 1,
+  "vastgesteld_op": "2026-12-04",
+  "herhaalinterval_dagen": 90,
+
+  "_vragen": "Elke vraag is LETTERLIJK de vraag die een eigen pagina als direct antwoord stelt, en `route` is die pagina. Dat is geen toeval maar de hele opzet: de meting vergelijkt het antwoord van een omgeving met het antwoord dat wij zelf citeerbaar hebben gemaakt. Een vraag verzinnen die op geen enkele pagina wordt beantwoord, meet de omgeving en niet onze zichtbaarheid. scripts/geo/test/monitoringsplan.test.mjs eist daarom dat `anker` ook echt op `route` staat.",
+  "vragen": [
+    { "id": "V01", "laag": "kennis", "route": "kennis/netcongestie-uitgelegd", "anker": "Wat is netcongestie technisch gezien?" },
+    { "id": "V02", "laag": "oplossing", "route": "netcongestie", "anker": "Wat is netcongestie en wat kan een bedrijf eraan doen?" },
+    { "id": "V03", "laag": "kennis", "route": "kennis/kw-versus-kwh", "anker": "Wat is het verschil tussen kW en kWh?" },
+    { "id": "V04", "laag": "kennis", "route": "kennis/peak-shaving", "anker": "Wat is peak shaving?" },
+    { "id": "V05", "laag": "kennis", "route": "kennis/transportvermogen-versus-aansluitwaarde", "anker": "Wat is het verschil tussen aansluitwaarde en gecontracteerd transportvermogen?" },
+    { "id": "V06", "laag": "kennis", "route": "kennis/batterij-dimensioneren", "anker": "Hoe dimensioneert u een zakelijke batterij?" },
+    { "id": "V07", "laag": "kennis", "route": "kennis/terugleverbeperking", "anker": "Wat is een terugleverbeperking en hoeveel opbrengst kost die?" },
+    { "id": "V08", "laag": "hub", "route": "subsidies", "anker": "Is er subsidie voor batterijopslag bij een bedrijf?" },
+    { "id": "V09", "laag": "oplossing", "route": "laadplein", "anker": "Wat is een laadplein en hoe groot moet de aansluiting zijn?" },
+    { "id": "V10", "laag": "sector", "route": "sectoren/bedrijventerreinen", "anker": "Waarom is energie op een bedrijventerrein een collectieve vraag?" },
+    { "id": "V11", "laag": "toepassing", "route": "toepassingen/geen-extra-transportvermogen", "anker": "Wat betekent het als er geen extra transportvermogen beschikbaar is?" },
+    { "id": "V12", "laag": "regio", "route": "regios/drenthe", "anker": "Bij welke netbeheerder hoort een bedrijf in Drenthe?" }
+  ],
+
+  "_omgevingen": "De omgevingen waarin wordt gekeken, met per omgeving wat er technisch mogelijk is om vast te leggen. `waarneming` zegt of de meting met de hand gaat of uit een eigen koppeling komt; dat onderscheid staat erbij omdat een handmatige waarneming niet herhaalbaar is op dezelfde manier als een API-uitvraag, en dat de uitkomst beperkt.",
+  "omgevingen": [
+    { "id": "gsc", "naam": "Google Search Console", "soort": "zoekmachine", "waarneming": "eigen koppeling", "noot": "De enige omgeving met een eigen, herhaalbare bron van waarheid over onze eigen vertoningen en posities." },
+    { "id": "google-ai", "naam": "Google, AI-overzicht boven de resultaten", "soort": "antwoordmachine", "waarneming": "handmatig", "noot": "Geen API en geen stabiele uitsnede; de waarneming is wat er op het moment van kijken staat." },
+    { "id": "bing", "naam": "Bing, webresultaten", "soort": "zoekmachine", "waarneming": "handmatig" },
+    { "id": "chatgpt", "naam": "ChatGPT met webtoegang", "soort": "antwoordmachine", "waarneming": "handmatig" },
+    { "id": "claude", "naam": "Claude met webtoegang", "soort": "antwoordmachine", "waarneming": "handmatig" },
+    { "id": "perplexity", "naam": "Perplexity", "soort": "antwoordmachine", "waarneming": "handmatig" },
+    { "id": "gemini", "naam": "Gemini", "soort": "antwoordmachine", "waarneming": "handmatig" }
+  ],
+
+  "_vastleggen": "Wat er PER waarneming wordt opgeschreven. Dit is de kern van de reproduceerbaarheid: twee metingen zijn alleen vergelijkbaar als ze dezelfde velden dragen. Alle velden zijn verplicht; `onbekend` is een toegestane waarde en `niet van toepassing` ook, maar leeg laten is dat niet — een leeg veld leest later als een nul die niemand heeft gemeten.",
+  "vastleggen": [
+    { "veld": "datum", "vorm": "ISO-datum", "waarom": "zonder datum is geen enkele herhaalmeting te plaatsen" },
+    { "veld": "omgeving", "vorm": "id uit `omgevingen`" },
+    { "veld": "vraag", "vorm": "id uit `vragen`" },
+    { "veld": "vraag_letterlijk", "vorm": "tekst", "waarom": "de vraag wordt LETTERLIJK gesteld zoals hij in dit plan staat; een geparafraseerde vraag maakt de tweede meting onvergelijkbaar" },
+    { "veld": "vibe_genoemd", "vorm": "ja | nee | onbekend", "waarom": "de enige uitspraak die wij zelf kunnen nagaan: komt de onderneming in het antwoord voor" },
+    { "veld": "vibe_url_genoemd", "vorm": "de URL, of nee, of onbekend" },
+    { "veld": "welke_onderneming", "vorm": "tekst", "waarom": "om een naamgenoot te kunnen uitsluiten. Staat er een handelsregisternummer bij, dan hoort dat 92191487 te zijn; dat nummer staat juist daarvoor als `identifier` in de Organization-knoop" },
+    { "veld": "bron_bij_het_antwoord", "vorm": "ja | nee | onbekend", "waarom": "een antwoord dat onze cijfers overneemt zonder de bronregel, is het faalgeval waar de hele bronlaag voor bestaat" },
+    { "veld": "antwoord_letterlijk", "vorm": "tekst, de eerste 500 tekens", "waarom": "zodat een latere lezer de conclusie kan nalopen in plaats van hem te moeten geloven" },
+    { "veld": "feitelijk_juist", "vorm": "juist | onjuist | deels | onbekend" },
+    { "veld": "onjuistheid", "vorm": "tekst, leeg alleen als `feitelijk_juist` juist is" },
+    { "veld": "waarnemer", "vorm": "tekst" }
+  ],
+
+  "_vergelijkbaarheid": "Hoe een herhaalmeting met de vorige te vergelijken is, en wanneer dat NIET mag.",
+  "vergelijkbaarheid": [
+    "De vragen worden letterlijk gesteld zoals zij in `vragen` staan, in die volgorde, en in het Nederlands.",
+    "Twee metingen zijn alleen vergelijkbaar als zij dezelfde `versie` van dit plan dragen EN dezelfde afdruk. De afdruk is de SHA-256 over dit bestand en staat in de kop van elk meetformulier; wijzigt een vraag, dan wijzigt de afdruk en begint de reeks opnieuw.",
+    "Per vraag en omgeving wordt EEN waarneming vastgelegd. Een tweede poging met een andere formulering is een nieuwe waarneming en geen correctie van de eerste.",
+    "Een omgeving zonder eigen koppeling wordt zonder ingelogde sessie en zonder eerdere gespreksgeschiedenis bevraagd, want beide beinvloeden het antwoord.",
+    "De uitkomst wordt geteld als `vibe_genoemd` per laag, nooit als een positie of een rang."
+  ],
+
+  "_niet_concluderen": "Wat uit deze meting NIET valt te concluderen. Deze rubriek staat er omdat FC paragraaf 25 regel 798 letterlijk verbiedt onbewezen claims over AI-rankings te ontwikkelen, en omdat een meting zonder deze grens precies zulke claims voortbrengt.",
+  "niet_concluderen": [
+    "Er bestaat GEEN ranglijst in een antwoordmachine. Een antwoord is geen positie; `vibe_genoemd: ja` betekent dat de onderneming die ene keer in dat ene antwoord voorkwam en niets meer.",
+    "Een handmatige waarneming is geen steekproef. Een reeks van twaalf vragen over zeven omgevingen is 84 waarnemingen, geen populatie, en er mag geen percentage uit worden afgeleid dat voor 'onze zichtbaarheid' doorgaat.",
+    "Een antwoord is niet reproduceerbaar aan de kant van de omgeving: hetzelfde model geeft op dezelfde dag een ander antwoord. Een verschil tussen twee metingen is daarom GEEN gemeten verbetering of verslechtering, tenzij het in dezelfde richting over alle twaalf vragen en meerdere omgevingen optreedt.",
+    "Een verandering in de uitkomst mag niet aan een eigen ingreep worden toegeschreven. Er is geen controlegroep en er zijn geen onafhankelijke variabelen; oorzaak is hier niet meetbaar.",
+    "Google Search Console meet vertoningen en posities in de ZOEKRESULTATEN. Zij zegt niets over AI-overzichten of over antwoordmachines, en haar getallen mogen niet als zodanig worden gepresenteerd.",
+    "Deze meting zegt niets over omzet, leads of marktaandeel."
+  ],
+
+  "_waarom_geen_automatische_uitvraag": "Het plan vraagt met opzet GEEN geautomatiseerde uitvraag van de antwoordmachines. Drie redenen, in deze orde: hun gebruiksvoorwaarden staan geautomatiseerd bevragen voor dit doel niet toe, een reeks van 84 verzoeken per ronde is een belastingproef op een externe partij, en een antwoord uit een API is niet het antwoord dat een bezoeker ziet. De handmatige waarneming is daarmee geen gemakzucht maar de enige verdedigbare vorm — en de rubriek `niet_concluderen` zegt precies wat dat de uitkomst kost."
+}
