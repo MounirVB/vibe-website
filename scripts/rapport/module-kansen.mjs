@@ -203,6 +203,43 @@ export function kansenBijlage(kansen) {
   };
 }
 
+/* ============================================================================
+   DE KANSEN VOOR ÉÉN RAPPORT — ÉÉN AANROEP, TWEE BLADEN
+   ----------------------------------------------------------------------------
+   §32 eist de commerciële kansen op het EERSTE inhoudelijke blad, en dat blad
+   wordt door een andere module gemaakt. De engine geeft elke module alleen
+   `(feiten, ctx)` mee — een module ziet de uitkomst van een andere module
+   nooit — dus de managementsamenvatting moet de matrix zelf bevragen.
+
+   DAAROM STAAT DE AANROEP HIER EN NIET TWEE KEER. Zou de samenvatting
+   `kansenmatrix()` met eigen opties aanroepen, dan is er een TWEEDE
+   ingangspunt naar dezelfde laag, en dat wordt de zwakste: `prijzenBeschikbaar`
+   of de intentiesortering gaat daar één keer niet mee, en dan noemt blad 1 een
+   andere kans dan het kansenblad. Deze functie is het enige punt waar die
+   opties worden gezet; beide bladen lezen dezelfde uitkomst.
+
+   DE SORTERING HOORT ERBIJ. `sorteerNaarIntentie` verandert de BEOORDELING
+   niet — die staat al vast op bewijs — maar wel de volgorde, en blad 1 noemt de
+   eerste kansen. Zonder de sortering hier zou blad 1 een andere kans bovenaan
+   zetten dan het kansenblad.
+   ========================================================================== */
+/**
+ * @param {object} feiten
+ * @param {object} ctx
+ * @returns {{kansen: object[], telling: object, intentie: string|null}}
+ */
+export function kansenVoorRapport(feiten, ctx = {}) {
+  const uitkomst = kansenmatrix(feiten, ctx, {
+    prijzenBeschikbaar: Boolean(ctx.prijzenBeschikbaar),
+  });
+  const intentie = ctx.intentie || feiten?._intentie || null;
+  return {
+    ...uitkomst,
+    kansen: sorteerNaarIntentie(uitkomst.kansen, intentie),
+    intentie,
+  };
+}
+
 /* ==========================================================================
    DE MODULE
    ========================================================================== */
@@ -216,17 +253,17 @@ export function kansenModule(feiten, ctx = {}) {
     };
   }
 
-  const uitkomst = kansenmatrix(feiten, ctx, {
-    prijzenBeschikbaar: Boolean(ctx.prijzenBeschikbaar),
-  });
-
   /* DE ZOEKINTENTIE BEPAALT DE VOLGORDE EN NOOIT DE BEOORDELING.
      `kansenmatrix` heeft de klassen al vastgesteld op bewijs; hier schuift
      alleen binnen een klasse de oplossing naar voren waarvoor iemand kwam.
      Een kernoplossing die hier NIET relevant is, schuift dus NIET voor een
-     concrete kans — dat zou van een advies een folder maken. */
-  const intentie = ctx.intentie || feiten._intentie || null;
-  const kansen = sorteerNaarIntentie(uitkomst.kansen, intentie);
+     concrete kans — dat zou van een advies een folder maken.
+
+     VIA `kansenVoorRapport()` EN NIET MEER MET EEN EIGEN AANROEP: de
+     managementsamenvatting leest dezelfde uitkomst, en dan hoort er één plek te
+     zijn waar de opties en de sortering worden gezet. Zie de toelichting daar. */
+  const uitkomst = kansenVoorRapport(feiten, ctx);
+  const { kansen, intentie } = uitkomst;
 
   /* HET ANTWOORD OP DE VRAAG WAARMEE IEMAND BINNENKWAM, bovenaan het blad.
      Juist als het antwoord NEE is, hoort het er te staan: wie van een

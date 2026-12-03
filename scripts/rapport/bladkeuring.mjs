@@ -33,6 +33,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 
+import { VASTGOEDTYPEN, binnenBladgrens, BLADSTAND } from './contracten.mjs';
+
 /* A4 in punten en de marges die render.mjs werkelijk aanhoudt.
 
    DEZE GETALLEN ZIJN GEMETEN EN NIET AANGENOMEN. De eerste versie van dit
@@ -283,6 +285,131 @@ function tekstPerBlad(pad) {
   return ruw.split('\f').filter((t, i, a) => i < a.length - 1 || t.trim());
 }
 
+/* ============================================================================
+   DE BLADGRENS VAN §30, OP HET DOCUMENT DAT ER WERKELIJK UITKOMT
+   ----------------------------------------------------------------------------
+   `binnenBladgrens()` in contracten.mjs had tot hier NUL functionele
+   aanroepers: alleen zijn eigen toets las hem. Een streefwaarde die geen enkele
+   poort ooit tegen een document legt, is geen streefwaarde maar een getal in
+   een bestand. Hier wordt hij tegen de PDF gelegd, en dat is de enige plaats in
+   de keten waar het ECHTE bladaantal bekend is — de opmaakschatting kan er
+   naast zitten, de PDF niet.
+
+   HET TYPE KOMT UIT DE PDF ZELF en niet uit een parameter. `render.mjs` zet het
+   typelabel als vlag op de omslag; gemeten op de voorbeeldenset staat daar
+   'GEBIEDSRAPPORTAGE', 'APPARTEMENTENCOMPLEX', 'BEDRIJFSPAND', 'INDIVIDUEEL
+   APPARTEMENT' en 'VERENIGING VAN EIGENAARS' — de labels uit `VASTGOEDTYPEN`,
+   in kapitalen. Daarmee hoeft geen aanroeper iets mee te geven en werkt de
+   controle op elke PDF die deze motor heeft gemaakt, ook op een PDF die al in
+   een map staat.
+
+   DIT IS EEN MELDING EN GEEN AFKEURING. §30 zegt letterlijk "Streef naar" en in
+   dezelfde paragraaf "Verwijder geen essentiële informatie om een paginalimiet
+   te halen". Een FOUT hierop zou een document tegenhouden dat te veel waars
+   bevat, en dat is precies wat §30 verbiedt. De ernst is daarom LET_OP, en
+   `binnenBladgrens()` draagt zelf `blokkerend: false`.
+
+   NIET GETOETST IS GEEN BEVINDING, MAAR WORDT WEL GETELD. §30 noemt voor zeven
+   van de dertien vastgoedtypen geen getal, en voor de technische bijlage al
+   helemaal niet — die vraagt §30 juist als uitwijk. Een LET_OP per document
+   voor "hier is geen band" zou over zesentwintig documenten pure ruis zijn.
+   Maar stil zwijgen is erger: dan is "er is geen band" niet te onderscheiden
+   van "de band is gehaald". Daarom telt `keurAlles()` de standen apart, zodat
+   zichtbaar blijft hoeveel documenten ongetoetst zijn gebleven.
+   ========================================================================== */
+
+/* De vlag die render.mjs op de omslag van een technische bijlage zet. Een
+   bijlage heeft geen bladband: §30 wil juist dat methodologie en detailtabellen
+   daarheen verhuizen, en een grens erop zou die uitwijk weer dichtzetten. */
+const BIJLAGEVLAG = 'TECHNISCHE BIJLAGE';
+
+/* Label in kapitalen → de sleutel uit VASTGOEDTYPEN. Afgeleid uit de tabel en
+   NIET met de hand overgeschreven: een tweede handlijst naast een bestaande
+   tabel loopt uiteen zodra er een type bijkomt, en dan valt dat type stil in
+   'niet getoetst'. */
+const TYPE_UIT_VLAG = new Map(
+  Object.entries(VASTGOEDTYPEN).map(([sleutel, t]) => [t.label.toUpperCase(), sleutel]),
+);
+
+/**
+ * Het vastgoedtype zoals het op de omslag van dit document staat.
+ *
+ * @param {string} eersteBlad  de platte tekst van blad 1
+ * @returns {{type: string|null, bijlage: boolean, vlag: string|null}}
+ */
+export function typeUitOmslag(eersteBlad) {
+  const regels = String(eersteBlad || '').split('\n')
+    .map((r) => r.trim()).filter(Boolean);
+  for (const r of regels) {
+    if (r.toUpperCase() === BIJLAGEVLAG) return { type: null, bijlage: true, vlag: r };
+    const sleutel = TYPE_UIT_VLAG.get(r.toUpperCase());
+    /* OP DE HELE REGEL EN NIET OP EEN DEEL ERVAN. De ondertitel onder de vlag
+       begint met hetzelfde label in gewone schrijfwijze — 'Gebiedsrapportage ·
+       gemeente Arnhem' — en een gedeeltelijke match zou die regel ook als vlag
+       lezen. Dat maakt hier geen verschil in uitkomst, maar wel zodra een
+       ondertitel ooit een ander type noemt dan de omslag. */
+    if (sleutel) return { type: sleutel, bijlage: false, vlag: r };
+  }
+  return { type: null, bijlage: false, vlag: null };
+}
+
+/**
+ * De stand van dit document tegen de bladband van §30.
+ *
+ * @param {string} eersteBlad  platte tekst van blad 1
+ * @param {number} bladen      het ECHTE aantal PDF-pagina's, omslag erbij
+ */
+export function bladgrensVan(eersteBlad, bladen) {
+  const { type, bijlage, vlag } = typeUitOmslag(eersteBlad);
+  if (bijlage) {
+    return {
+      stand: BLADSTAND.NIET_GETOETST, type: null, bijlage: true, inhoud: null,
+      grens: null, blokkerend: false,
+      waarom: '§30 geeft geen bladbereik voor een technische bijlage; hij vraagt juist dat '
+        + 'methodologie en detailtabellen daarheen verhuizen',
+    };
+  }
+  if (!type) {
+    return {
+      stand: BLADSTAND.NIET_GETOETST, type: null, bijlage: false, inhoud: null,
+      grens: null, blokkerend: false,
+      waarom: vlag
+        ? `'${vlag}' is geen label uit VASTGOEDTYPEN, dus er is geen band om tegen te leggen`
+        : 'op blad 1 staat geen typevlag; zonder type is er geen band om tegen te leggen',
+    };
+  }
+  return { ...binnenBladgrens(type, bladen), type, bijlage: false };
+}
+
+/**
+ * De bevinding die bij een bladgrensstand hoort, of `null` wanneer er niets te
+ * melden is.
+ *
+ * STAAT APART OM MEETBAAR TE ZIJN, en dat is geen netheid. In `keurPdf()`
+ * verweven was deze regel alleen te toetsen door de BRONTEKST te lezen, en een
+ * gerichte mutatieproef bewees het gat: `stand === BOVEN_STREEF || false` liet
+ * alle toetsen groen, want de brontekst waarop zij zochten stond er nog. Een
+ * grendel die alleen in een patroon op zijn eigen bron wordt gemeten, is geen
+ * grendel. Nu kan een toets de uitkomst zelf vragen, zonder dat er een PDF
+ * hoeft te bestaan.
+ *
+ * LET_OP EN NOOIT FOUT: §30 verbiedt in dezelfde paragraaf om voor een
+ * paginalimiet informatie weg te halen.
+ *
+ * @param {object} bladgrens  uitkomst van `bladgrensVan()`
+ * @param {number} bladen     het aantal pagina's, voor de vindplaats
+ */
+export function bladgrensBevinding(bladgrens, bladen) {
+  const stand = bladgrens?.stand;
+  if (stand !== BLADSTAND.BOVEN_STREEF && stand !== BLADSTAND.ONDER_STREEF) return null;
+  return {
+    ernst: ERNST.LET_OP,
+    blad: bladen,
+    sleutel: 'bladgrens',
+    wat: `${bladgrens.waarom} (type '${bladgrens.type}', ${bladen} pagina's)`,
+  };
+}
+
 /* ==========================================================================
    DE CONTROLES
    ========================================================================== */
@@ -382,6 +509,14 @@ export function keurPdf(pad) {
       bladen: 0,
       bevindingen: [{ ernst: ERNST.FOUT, blad: null, sleutel: 'ontbreekt', wat: `${pad} bestaat niet` }],
       telling: {},
+      /* NIET `null` EN NIET WEGLATEN. Een aanroeper die de standen telt, moet
+         een ontbrekend document kunnen onderscheiden van een document zonder
+         band; zonder dit veld zou `uit.bladgrenzen` de noemer verliezen. */
+      bladgrens: {
+        stand: BLADSTAND.NIET_GETOETST, type: null, bijlage: false, inhoud: null,
+        grens: null, blokkerend: false,
+        waarom: 'het bestand bestaat niet, dus er is geen bladaantal gemeten',
+      },
     };
   }
 
@@ -481,10 +616,17 @@ export function keurPdf(pad) {
     }
   });
 
+  /* DE BLADBAND VAN §30, op het ECHTE bladaantal van deze PDF. Zie de
+     toelichting bij `bladgrensVan()`: dit is de aansluiting die
+     `binnenBladgrens()` niet had. */
+  const bladgrens = bladgrensVan(teksten[0] || '', bladen.length);
+  const bandbevinding = bladgrensBevinding(bladgrens, bladen.length);
+  if (bandbevinding) bevindingen.push(bandbevinding);
+
   const telling = {};
   for (const b of bevindingen) telling[b.sleutel] = (telling[b.sleutel] || 0) + 1;
 
-  return { bestand: basename(pad), bladen: bladen.length, bevindingen, telling };
+  return { bestand: basename(pad), bladen: bladen.length, bevindingen, telling, bladgrens };
 }
 
 /** Keurt een lijst PDF's en vat samen. */
@@ -494,11 +636,24 @@ export function keurAlles(paden) {
     .map((b) => ({ bestand: r.bestand, ...b })));
   const letOp = perBestand.flatMap((r) => r.bevindingen.filter((b) => b.ernst === ERNST.LET_OP)
     .map((b) => ({ bestand: r.bestand, ...b })));
+  /* DE STANDEN WORDEN GETELD, OOK DE ONGETOETSTE. Zonder deze telling is "§30
+     noemt voor dit type geen getal" niet te onderscheiden van "de band is
+     gehaald", en dat is precies het onderscheid waarop `binnenBladgrens()`
+     eerder omviel. Alle vier de standen staan er, ook op nul, zodat een lezer
+     ziet dat er naar is gekeken. */
+  const bladgrenzen = {
+    [BLADSTAND.BINNEN]: 0,
+    [BLADSTAND.BOVEN_STREEF]: 0,
+    [BLADSTAND.ONDER_STREEF]: 0,
+    [BLADSTAND.NIET_GETOETST]: 0,
+  };
+  for (const r of perBestand) bladgrenzen[r.bladgrens.stand] += 1;
   return {
     bestanden: perBestand.length,
     bladen: perBestand.reduce((s, r) => s + r.bladen, 0),
     fouten,
     letOp,
+    bladgrenzen,
     perBestand,
   };
 }

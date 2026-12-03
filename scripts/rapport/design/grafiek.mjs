@@ -1,7 +1,7 @@
 /* ============================================================================
    RAPPORTAGE — DATAVISUALISATIE ALS INLINE SVG
    ----------------------------------------------------------------------------
-   Zes vormen, elk een functie die een SVG-string teruggeeft. Geen bibliotheek,
+   Zeven vormen, elk een functie die een SVG-string teruggeeft. Geen bibliotheek,
    geen canvas, geen script op de pagina: het rapport wordt door Chrome naar
    PDF gedrukt en alles wat JavaScript nodig heeft, staat in dat PDF niet.
 
@@ -783,6 +783,192 @@ export function tijdlijn({
  * celhoogte zou of papier verspillen of labels afkappen, en rechtsboven
  * — hoge impact, hoge haalbaarheid — is de cel waar het advies in staat.
  */
+/* ============================================================================
+   6 · DE GEBIEDSKAART — DE EERSTE GEOGRAFISCHE VORM IN DIT BESTAND
+   ----------------------------------------------------------------------------
+   §29 noemt "Geografische visualisaties" als een onderdeel dat verbeterd moet
+   worden. Gemeten op 3 december 2026: dit bestand kende zes grafiekvormen en
+   geen van de zes was geografisch; `render.mjs` kende tien bloksoorten en geen
+   kaart; het woord `polygoon` bestond in scripts/rapport uitsluitend als
+   WFS-zoekfilter (adapters/bag-aggregatie.mjs), nooit als beeld. Een gebied
+   werd dus met getallen beschreven en nooit getekend.
+
+   DE INVOER IS DE GEOMETRIE ZOALS DE BRON HEM GEEFT, en dat is geen keuze.
+   `cbsGebied({metGeometrie:true})` levert GeoJSON `Polygon` of `MultiPolygon`
+   met coördinaten in RD — EPSG:28992, meters — want `?crs=…/28992` staat daar
+   op standaard. Wie hier graden zou verwachten, tekent een kaart die 180 graden
+   breed en 50 graden hoog heet en als een streep uitkomt.
+
+   DRIE DINGEN DIE EEN RD-KAART MOET DOEN, en alle drie zijn een rekenstap en
+   geen opmaak:
+
+   1 · DE Y-AS KLAPT OM. In RD groeit y naar het NOORDEN, in SVG naar
+       BENEDEN. Zonder die omklap staat Nederland op zijn kop, en dat is het
+       soort fout die in een PDF niemand meer terugdraait.
+   2 · ÉÉN SCHAAL VOOR BEIDE ASSEN. Een gemeente die 12 km breed en 8 km hoog
+       is, moet 12 bij 8 blijven. Twee schalen vullen het kader netjes en
+       vervormen de vorm; dan is het geen kaart meer maar een vlek.
+   3 · DE RINGEN BLIJVEN RINGEN. Een `MultiPolygon` draagt eilanden én gaten
+       (de tweede en volgende ring van een polygoon is een gat). Met
+       `fill-rule="evenodd"` in ÉÉN pad blijven de gaten gaten; als los
+       opgevulde vlakken zou een gat als eiland worden ingekleurd.
+
+   WAT DEZE KAART NIET IS. Er staat geen ondergrond, geen wegennet en geen
+   plaatsnaam onder: die zouden uit een bron komen waarvan in deze repository
+   geen gebruiksrecht is gemeten. Wat er staat is de GRENS die de getallen in
+   de gebiedsmodule bepaalt — elk getal daar gaat over de panden binnen deze
+   lijn — en, optioneel, punten die de aanroeper zelf heeft gemeten.
+
+   NULL BIJ DATA, WERPEN BIJ EEN AANROEPFOUT, net als de vijf vormen hierboven:
+   een geometrie die geen vlak is, een lege ring of een punt-vormige omvang
+   geeft `null`; een onzinnige `breedteMm` of een kaart die niet op een blad
+   past, gooit.
+   ========================================================================== */
+
+/** Alle ringen van een GeoJSON Polygon of MultiPolygon, als vlakke lijst. */
+function ringenVan(geo) {
+  if (geo?.type === 'Polygon' && Array.isArray(geo.coordinates)) return geo.coordinates;
+  if (geo?.type === 'MultiPolygon' && Array.isArray(geo.coordinates)) {
+    return geo.coordinates.flatMap((p) => (Array.isArray(p) ? p : []));
+  }
+  return null;
+}
+
+/**
+ * Keurt een geometrie op tekenbaarheid. Dezelfde vorm als `keurReeks()`: de
+ * module kan met dezelfde keuring een eerlijke lege staat met de REDEN zetten,
+ * zodat die lege staat niets anders kan zeggen dan waarop is geweigerd.
+ *
+ * @returns {{ok: boolean, waarom?: string, ringen?: number[][][],
+ *            omvang?: {minX: number, minY: number, maxX: number, maxY: number}}}
+ */
+export function keurGeometrie(geo) {
+  const ringen = ringenVan(geo);
+  if (!ringen) {
+    return {
+      ok: false,
+      waarom: `geometrietype '${geo?.type || 'onbekend'}' is geen vlak; verwacht Polygon of MultiPolygon`,
+    };
+  }
+  const schoon = [];
+  let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+  for (const ring of ringen) {
+    if (!Array.isArray(ring) || ring.length < 4) continue;
+    const punten = [];
+    for (const p of ring) {
+      const x = Array.isArray(p) ? Number(p[0]) : NaN;
+      const y = Array.isArray(p) ? Number(p[1]) : NaN;
+      /* `Number.isFinite` EN NIET `!isNaN`: Infinity glipt door elke
+         vergelijking en zou de omvang oneindig maken, waarna elke schaal nul
+         wordt en de kaart een leeg kader is. */
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      punten.push([x, y]);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    if (punten.length >= 4) schoon.push(punten);
+  }
+  if (!schoon.length) {
+    return { ok: false, waarom: 'geen enkele ring draagt vier bruikbare punten' };
+  }
+  const breedte = maxX - minX;
+  const hoogte = maxY - minY;
+  if (!(breedte > 0) || !(hoogte > 0)) {
+    return {
+      ok: false,
+      waarom: `de omvang is ${u(breedte)} bij ${u(hoogte)} eenheden; een lijn of een punt is geen gebied`,
+    };
+  }
+  return { ok: true, ringen: schoon, omvang: { minX, minY, maxX, maxY } };
+}
+
+/**
+ * De grens van een gebied als SVG, met optioneel gemeten punten erin.
+ *
+ * @param {object} o
+ * @param {string|null} [o.titel]
+ * @param {object} o.geometrie   GeoJSON Polygon of MultiPolygon in RD (EPSG:28992)
+ * @param {{x: number, y: number, label?: string}[]} [o.punten]  in dezelfde RD-eenheden
+ * @param {string|null} [o.voet] één regel onder de kaart, bijvoorbeeld de bron
+ * @param {number} [o.breedteMm]
+ * @param {number} [o.maxHoogteMm]
+ * @returns {string|null}
+ */
+export function gebiedskaart({
+  titel = null, geometrie = null, punten = [], voet = null,
+  breedteMm = STANDAARD_BREEDTE_MM, maxHoogteMm = 96,
+} = {}) {
+  const W = maatOf(breedteMm, 'breedteMm');
+  const maxH = maatOf(maxHoogteMm, 'maxHoogteMm');
+  const k = keurGeometrie(geometrie);
+  if (!k.ok) return null;
+
+  const TITEL_PT = 9; const VOET_PT = 7.5; const PUNT_PT = 7;
+  const top = titel ? ptMm(TITEL_PT) * 2 : 1;
+  const voetRegels = voet ? breekTekst(voet, W, VOET_PT, 3) : [];
+  const voetH = voetRegels.length ? 1.5 + voetRegels.length * ptMm(VOET_PT) * 1.35 : 0;
+
+  const { minX, minY, maxX, maxY } = k.omvang;
+  const gW = maxX - minX;
+  const gH = maxY - minY;
+
+  /* ÉÉN SCHAAL VOOR BEIDE ASSEN — punt 2 in de kop. De kaart vult de breedte,
+     tenzij zij daarmee hoger wordt dan het kaartvlak mag zijn; dan bepaalt de
+     hoogte de schaal en blijft er wit naast. Wit naast een kaart is goedkoper
+     dan een vervormde kaart. */
+  const vlakMax = maxH - top - voetH;
+  if (vlakMax < 20) {
+    throw new Error(`gebiedskaart: op ${u(maxH)} mm blijft na de titel en de voet maar ${u(vlakMax)} mm kaart over`);
+  }
+  const schaal = Math.min(W / gW, vlakMax / gH);
+  const kaartB = gW * schaal;
+  const kaartH = gH * schaal;
+  const dx = (W - kaartB) / 2;
+  const H = toetsHoogte(top + kaartH + voetH, 'gebiedskaart', `${k.ringen.length} ringen`);
+
+  /* DE Y-AS KLAPT OM — punt 1 in de kop. */
+  const px = (x) => dx + (x - minX) * schaal;
+  const py = (y) => top + (maxY - y) * schaal;
+
+  /* ÉÉN PAD MET `fill-rule="evenodd"` — punt 3 in de kop, zodat een gat een
+     gat blijft. */
+  const pad = k.ringen
+    .map((ring) => `M${ring.map(([x, y], i) => `${i ? 'L' : ''}${u(px(x))} ${u(py(y))}`).join(' ')}Z`)
+    .join('');
+
+  const stukken = [];
+  if (titel) stukken.push(tekst(0, ptMm(TITEL_PT) * 1.05, titel, { punten: TITEL_PT, gewicht: 700 }));
+  stukken.push(
+    `<path d="${pad}" fill="${KLEUR.canvasLow}" fill-rule="evenodd"`
+    + ` stroke="${KLEUR.blauw}" stroke-width="0.4" stroke-linejoin="round"/>`,
+  );
+
+  /* DE PUNTEN BUITEN DE OMVANG WORDEN NIET GETEKEND en ook niet stil
+     binnengeschoven: een stip op de rand van het kader zou lezen als een pand
+     aan de gemeentegrens. */
+  const binnen = (punten || []).filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)
+    && p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY);
+  for (const p of binnen) {
+    stukken.push(`<circle cx="${u(px(p.x))}" cy="${u(py(p.y))}" r="1" fill="${KLEUR.blauw700}"/>`);
+    if (p.label) {
+      stukken.push(tekst(px(p.x) + 1.6, py(p.y) + ptMm(PUNT_PT) * 0.36, kortTekst(p.label, 40, PUNT_PT),
+        { punten: PUNT_PT, kleur: KLEUR.slate }));
+    }
+  }
+
+  voetRegels.forEach((regel, i) => {
+    stukken.push(tekst(0, top + kaartH + 1.5 + (i + 1) * ptMm(VOET_PT) * 1.35, regel,
+      { punten: VOET_PT, kleur: KLEUR.slate400 }));
+  });
+
+  const aria = `${titel || 'Gebiedskaart'} — de grens van het gebied, `
+    + `${u(gW / 1000)} bij ${u(gH / 1000)} kilometer`
+    + (binnen.length ? `, met ${binnen.length} gemeten ${binnen.length === 1 ? 'punt' : 'punten'}` : '');
+  return kader(W, H, aria, stukken.join(''));
+}
+
 export function kansenMatrix({
   titel = null, cellen = [], breedteMm = STANDAARD_BREEDTE_MM, asLabels = {},
 } = {}) {

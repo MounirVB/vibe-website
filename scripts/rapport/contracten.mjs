@@ -339,17 +339,77 @@ export const VASTGOEDTYPEN = witteLijst({
   },
 });
 
-/* --------------------------------------------------------------- MODULES
-   De zestien modules uit §6, in rapportagevolgorde. `altijd` betekent: deze
-   module verschijnt ook wanneer hij leeg is, omdat zijn afwezigheid zelf
-   informatie is. De rest verdwijnt bij gebrek aan inhoud — §6 verbiedt lege
-   pagina's om een vast format te vullen. */
+/* ============================================================================
+   DE RAPPORTAGEVOLGORDE — EEN CONTRACT DAT NIEMAND LAS
+   ----------------------------------------------------------------------------
+   `MODULEVOLGORDE` had repobreed NUL consumenten en week af van de lijst die
+   het rapport werkelijk opbouwt. Gemeten op 3 december 2026, met `MODULES` uit
+   modules.mjs ernaast:
+
+     stond hier, bestaat niet als module   voorpagina, potentieel, oplossingen,
+                                           financieel, collectief, roadmap,
+                                           verantwoording            (7)
+     bestaat als module, stond hier niet   gebouwkenmerken, dak, portefeuille,
+                                           gebied, praktijkcases      (5)
+
+   Zeven van de zestien namen hier waren dus geen module, en vijf van de
+   veertien modules stonden er niet in. Een volgordecontract dat de helft van
+   de modules niet kent en door niemand wordt gelezen, is geen contract maar
+   een oude aantekening — en het is precies de soort tekst die een lezer later
+   als waarheid aanhaalt.
+
+   DE KOP NOEMDE OOK HET VERKEERDE ARTIKEL. Hier stond "De zestien modules uit
+   §6". §6 van de opdracht is "Volledige gap-analyse" en gaat over niets van
+   dit; de modulelijst zelf staat in modules.mjs, met per module de afweging
+   kern of bijlage erbij.
+
+   WAT ER NU GEBEURT. Deze lijst is de AUTORITEIT voor de volgorde geworden:
+   `modules.mjs` ordent zijn eigen lijst erop en WERPT bij een modulesleutel die
+   hier niet staat. Daarmee kan de afwijking die hierboven is gemeten niet
+   terugkomen — niet omdat een toets het meldt, maar omdat de motor dan niet
+   laadt. De vier bijlagesleutels van de renderer (`<sleutel>-bijlage`) en de
+   colofonsecties lopen hier met opzet niet langs: dat zijn secties van de
+   renderer en geen modules.
+
+   DE VOLGORDE ZELF IS ONVERANDERD overgenomen uit `MODULES`, zodat dit
+   contract de bestaande rapportage vastlegt in plaats van haar te verbouwen.
+   ========================================================================== */
 export const MODULEVOLGORDE = [
-  'voorpagina', 'samenvatting', 'locatieprofiel', 'infrastructuur',
-  'netbeheerder', 'potentieel', 'oplossingen', 'financieel', 'subsidies',
-  'wetgeving', 'initiatieven', 'collectief', 'kansen', 'roadmap',
-  'vervolgstappen', 'verantwoording',
+  'samenvatting', 'locatieprofiel', 'gebouwkenmerken', 'dak', 'portefeuille',
+  'gebied', 'kansen', 'subsidies', 'infrastructuur', 'wetgeving',
+  'initiatieven', 'netbeheerder', 'praktijkcases', 'vervolgstappen',
 ];
+
+/**
+ * Ordent een modulelijst op `MODULEVOLGORDE` en werpt bij een onbekende
+ * sleutel.
+ *
+ * DIT IS DE CONSUMENT DIE ONTBRAK. Zonder hem was `MODULEVOLGORDE` een
+ * constante die niemand las, en kon zij ongemerkt uit elkaar lopen met de
+ * lijst die het rapport werkelijk opbouwt — wat ook is gebeurd, op twaalf van
+ * de eenentwintig namen.
+ *
+ * WERPT, en filtert niet stil. Een onbekende modulesleutel wegfilteren zou een
+ * module uit het rapport laten verdwijnen zonder dat er iets rood werd; dat is
+ * dezelfde stille `.filter(Boolean)` die het bronnenveld van de
+ * infrastructuurmodule twaalf rapportages lang leeg hield.
+ *
+ * @param {{sleutel: string}[]} lijst
+ * @returns {{sleutel: string}[]} dezelfde objecten, in de volgorde van het contract
+ */
+export function ordenNaarVolgorde(lijst) {
+  const rangen = new Map(MODULEVOLGORDE.map((s, i) => [s, i]));
+  const onbekend = (lijst || []).filter((m) => !rangen.has(m?.sleutel));
+  if (onbekend.length) {
+    throw new Error(
+      `MODULEVOLGORDE kent ${onbekend.map((m) => `'${m?.sleutel}'`).join(', ')} niet. `
+      + 'Zet een nieuwe module in MODULEVOLGORDE in contracten.mjs op de plaats waar zij in het '
+      + 'rapport hoort te staan; de volgorde van het rapport komt daaruit en niet uit de '
+      + 'declaratievolgorde van modules.mjs.',
+    );
+  }
+  return [...lijst].sort((a, b) => rangen.get(a.sleutel) - rangen.get(b.sleutel));
+}
 
 export const MODULESTATUS = {
   GEREED: 'GEREED',
