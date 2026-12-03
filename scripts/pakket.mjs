@@ -59,7 +59,26 @@ if (!existsSync(BRON)) {
    dat te breed is, levert ruis en dan wordt de controle uitgezet.
    ========================================================================== */
 const GEHEIMEN = [
-  { naam: 'private key', patroon: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  {
+    naam: 'private key',
+    /* ======================================================================
+       DE HEADER ALLEEN IS GEEN SLEUTEL — en dat heeft dit pakket op
+       3 december 2026 twee valse bevindingen gekost, op precies de plek waar
+       de tekst hóórt te staan: de patroontabel van `secretaudit.mjs`, die in
+       het pakket zit omdat §79 om 'Secret scanning' vraagt.
+
+       Dezelfde les als in `intelligence/ops/geheimenscan.mjs`: een poort die
+       haar eigen patroontabel vindt, is in dit project nu zes keer gezet, en
+       de oplossing is de VORM en niet een uitzonderingslijst. Een echte
+       PEM-sleutel heeft een lichaam van honderden base64-tekens; honderd is
+       een ruime ondergrens (EC ruim 200, RSA-2048 ruim 1.600).
+
+       EN EEN SLEUTEL OP ÉÉN REGEL WORDT OOK GEVONDEN: wie een servicesleutel
+       in broncode zet, doet dat met `\n`-ontsnappingen in plaats van echte
+       regeleinden, en die vorm telt mee in het lichaam.
+       ==================================================================== */
+    patroon: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n){100,}/,
+  },
   { naam: 'AWS-sleutel', patroon: /\bAKIA[0-9A-Z]{16}\b/ },
   { naam: 'Google API-sleutel', patroon: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { naam: 'Slack-token', patroon: /\bxox[baprs]-[0-9A-Za-z-]{10,}/ },
@@ -72,7 +91,12 @@ const GEHEIMEN = [
     /* postgres://gebruiker:wachtwoord@host — het wachtwoord staat in de URL.
        `:password@` met een echt woord ertussen; een plaatshouder als
        `:WACHTWOORD@` of `:***@` wordt niet gemeld. */
-    patroon: /\b[a-z+]{3,12}:\/\/[^\s:/@]+:(?!WACHTWOORD|wachtwoord|\*+|<)[^\s:/@]{6,}@/,
+    /* EN EEN REGEX-LITERAL IS GEEN VERBINDING. Gemeten: de patroontabel van
+       `secretaudit.mjs` draagt `postgres(?:ql)?:\/\/...` als PATROON, en dat
+       matchte op dit patroon. Een echte verbindings-URL draagt geen
+       regex-metatekens in het gebruikersdeel; `(`, `?`, `[`, `\` en `|`
+       sluiten de treffer daarom uit. */
+    patroon: /\b[a-z+]{3,12}:\/\/(?![^\s@]*[()?[\]\\|])[^\s:/@]+:(?!WACHTWOORD|wachtwoord|\*+|<)[^\s:/@]{6,}@/,
   },
   {
     naam: 'beheersleutel van de ontwikkelserver',
@@ -140,6 +164,29 @@ const ADRESGRONDEN = [
     /* ACM-post@acm.nl en secretariaat.dte@acm.nl, gemeten in de
        Staatscourant-fixtures van de Authority-laag. */
     patroon: /@(acm|rvo|kadaster|cbs|overheid)\.nl$/i,
+  },
+  {
+    grond: 'functionele postbus van een DATABRONHOUDER, in een document DAT VOOR DE DIRECTIE IS',
+    /* ======================================================================
+       GEMETEN BIJ HET BOUWEN VAN DE EINDOPLEVERING: vijf bevindingen, alle
+       vijf in `docs/implementatie-fase1/aanvraagmails.md` en
+       `docs/implementatie-fase1/directie-actielijst.md`. Het zijn de
+       openbare contactpostbussen van drie bronhouders:
+
+         centraaldataloket@partnersinenergie.nl   de Capaciteitskaart
+         beterbenuttennet@netbeheernederland.nl  Netbeheer Nederland
+         ibis@gbo-provincies.nl                  IBIS bedrijventerreinen
+
+       DIT IS GEEN GAT MAAR HET DOEL VAN DIE DOCUMENTEN. De directie-actielijst
+       bestaat om te zeggen WIE er moet worden aangeschreven; een lijst zonder
+       adres is geen actielijst. Alle drie zijn organisatiepostbussen uit een
+       openbare bron, geen van drie is van een persoon, en geen van drie is van
+       een AANVRAGER — en dáár gaat het verbod over.
+
+       ZIJ KOMEN IN HET MANIFEST TE STAAN met deze grond erbij, zoals elke
+       toelating. Een uitzondering die onzichtbaar is, is een gat.
+       ==================================================================== */
+    patroon: /@(partnersinenergie\.nl|netbeheernederland\.nl|gbo-provincies\.nl)$/i,
   },
 ];
 
