@@ -27,17 +27,29 @@
    meerdere processen, een echte netwerklatentie en de snelheidsgrenzen van de
    bronnen.
 
-   HET GEHEUGEN WORDT VAN HET EIGEN KINDPROCES GEMETEN, met `ps -o rss= -p
-   <pid>` op de PID die dit script zelf heeft gestart. Nooit op patroon: er
-   draaien tientallen werkbomen van deze repository op deze machine.
+   HET GEHEUGEN WORDT TWEEMAAL GEMETEN, en het eerste getal is met opzet een
+   ONDERGRENS. `ps -o rss= -p <pid>` op de PID die dit script zelf heeft
+   gestart, geeft het eigen serverproces; de PDF-stap start daar een browser
+   ONDER, en die kinderen zitten in dat getal niet. De tweede grootheid telt de
+   hele procesboom onder diezelfde PID. Nooit op patroon: er draaien tientallen
+   werkbomen van deze repository op deze machine.
    ========================================================================== */
 import { spawn, spawnSync } from 'node:child_process';
 import {
   mkdtempSync, mkdirSync, readdirSync, statSync, existsSync, readFileSync, writeFileSync,
 } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+
+/* DE PROFIELLAAG WORDT GELEZEN EN NIET AANGEROEPEN. Onderdeel 2 moet kunnen
+   zeggen WELKE weg de gebiedsrapportage heeft gelopen; dat is dezelfde
+   voorwaarde die `scripts/rapport/engine.mjs` hanteert. Deze drie lezers zijn
+   synchroon en raken geen netwerk. */
+import { lees as leesGebiedsprofiel } from '../rapport/gebiedsprofielen/opslag.mjs';
+import { voorRapportage as profielVoorRapportage } from '../rapport/gebiedsprofielen/profiel.mjs';
+import { maakGebied } from '../rapport/gebieden/entiteiten.mjs';
+import { STATUS as BRONSTATUS } from '../rapport/bronnen.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2);
@@ -64,6 +76,22 @@ const schaal = (n) => Math.max(1, LICHT ? Math.ceil(n / 2) : n);
    IS p99 de hoogste waarde. Daarom staat het aantal metingen altijd bij het
    kwantiel: een p95 over tien metingen is de negende waarde en niet een
    percentiel.
+
+   DE GRENS VAN TWINTIG WAS DE VERKEERDE VRAAG, en zij viel precies weg waar
+   zij nodig was. Hier hing het voorbehoud aan `n < 20`, terwijl onderdeel 4 op
+   exact twintig draait: bij n=20 gaf `q(0,95)` de NEGENTIENDE van twintig
+   waarden en verdween de waarschuwing. Gemeten op de functie zelf, met de
+   bron onveranderd uitgevoerd:
+
+     n=19  p95 = de 19e van 19  · voorbehoud aanwezig
+     n=20  p95 = de 19e van 20  · voorbehoud WEG
+     n=21  p95 = de 20e van 21  · voorbehoud WEG
+
+   DE WERKELIJKE VRAAG IS NIET HOEVEEL METINGEN ER ZIJN maar WAT `q()`
+   teruggeeft, en dat is bij elk eindig aantal een POSITIE in de gesorteerde
+   reeks. Daarom draagt elk kwantiel nu zijn eigen positie — 'de 19e van 20' —
+   en staat het voorbehoud er altijd bij, met `n` erin. Zo kan 'p95' niet meer
+   zonder `n` en zonder positie in een dossier staan.
 -------------------------------------------------------------------------- */
 function grootheden(waarden, { fouten = 0, totaal = null } = {}) {
   const n = waarden.length;
@@ -71,13 +99,19 @@ function grootheden(waarden, { fouten = 0, totaal = null } = {}) {
   if (!n) {
     return {
       n: 0, totaal: alle, gemiddelde: null, p50: null, p90: null, p95: null,
-      laagste: null, hoogste: null,
+      laagste: null, hoogste: null, kwantielposities: null,
       foutpercentage: alle ? Number(((fouten / alle) * 100).toFixed(1)) : null,
-      waarschuwing: 'geen enkele geslaagde meting',
+      waarschuwing: `geen enkele geslaagde meting van de ${alle} pogingen; er is dus geen gemiddelde, `
+        + 'geen p50, geen p90 en geen p95 over deze eenheid',
     };
   }
   const s = [...waarden].sort((a, b) => a - b);
-  const q = (p) => s[Math.min(s.length - 1, Math.ceil(s.length * p) - 1)];
+  /* DE INDEX IS DE GROOTHEID. `q()` geeft een waarde, `plek()` geeft de
+     HOEVEELSTE van `n` die waarde is — één formule, twee uitkomsten, zodat de
+     positie niet naast de waarde kan gaan afwijken. */
+  const index = (p) => Math.min(n - 1, Math.ceil(n * p) - 1);
+  const q = (p) => s[index(p)];
+  const plek = (p) => `de ${index(p) + 1}e van ${n}`;
   return {
     n,
     totaal: alle,
@@ -87,16 +121,58 @@ function grootheden(waarden, { fouten = 0, totaal = null } = {}) {
     p95: q(0.95),
     laagste: s[0],
     hoogste: s[s.length - 1],
+    /* WAT ELK KWANTIEL WERKELIJK IS. Zonder dit leest 'p95 = 4.200 ms' als een
+       statistische uitspraak terwijl het de negentiende van twintig waarden is. */
+    kwantielposities: { p50: plek(0.5), p90: plek(0.9), p95: plek(0.95) },
     foutpercentage: alle ? Number(((fouten / alle) * 100).toFixed(1)) : 0,
-    /* EEN KWANTIEL OVER WEINIG METINGEN IS EEN POSITIE EN GEEN PERCENTIEL.
-       Zonder deze waarschuwing leest 'p95 = 4.200 ms' als een statistische
-       uitspraak terwijl het bij tien metingen gewoon de tiende waarde is. */
-    ...(n < 20 ? { waarschuwing: `${n} metingen — p90 en p95 zijn hier een POSITIE in de reeks, geen percentiel` } : {}),
+    /* HET VOORBEHOUD HANGT AAN DE VORM EN NIET AAN EEN AANTAL. Een kwantiel uit
+       `q()` is bij elk eindig aantal een POSITIE in de reeks; bij twintig
+       metingen is dat niet minder waar dan bij tien. */
+    waarschuwing: `${n} metingen — p90 en p95 zijn hier een POSITIE in de reeks, geen percentiel `
+      + `(p95 is ${plek(0.95)})`,
   };
 }
 
 /* ----------------------------------------------------------------------------
-   GEHEUGEN EN OPSLAG
+   GEHEUGEN EN OPSLAG — TWEE GROOTHEDEN, EN DE EERSTE IS EEN ONDERGRENS
+   ----------------------------------------------------------------------------
+   `rssKb()` vraagt het RSS van ÉÉN proces: de PID die dit script zelf heeft
+   gestart. Dat getal is nuttig en het is GEEN piek van de proef. De PDF-stap
+   (`api/rapport/index.js` → `scripts/rapport/pdf.mjs`) start een eigen browser
+   als KINDPROCES van die server, en die kinderen zitten in dat getal niet.
+
+   GEMETEN OP DEZE OPSTELLING, 3 december 2026, zes bemonsteringen per 400 ms
+   over één proef, met negen andere sessies op de machine:
+
+     het serverproces alleen     964 MB
+     de hele procesboom        1.754 MB
+     buiten de meting            789 MB in elf browserprocessen — 45 %
+
+   Dat eerste getal stond in de uitvoer afgedrukt als "PIEK ... MB tijdens de
+   proef". Een ondergrens die zich een piek noemt, is erger dan geen getal: hij
+   leest als een plafond.
+
+   DAAROM TWEE GROOTHEDEN MET ELK EEN EIGEN NAAM:
+
+     ONDERGRENS  het RSS van het serverproces alleen (`rssKb`)
+     PIEK        de som over de procesboom ONDER die PID (`boomOnder`)
+
+   De boom komt uit één `ps`-lijst met pid, ouder-pid en rss, waarna er van de
+   eigen PID naar beneden wordt gewandeld. Nooit een zoekopdracht op een
+   procesnaam: er draaien tientallen werkbomen van deze repository op deze
+   machine, en een naam treft ze allemaal.
+
+   OOK DE BOOMWAARDE IS BEMONSTERD EN NIET CONTINU. Zij is de hoogste van `n`
+   momentopnamen; een piek tussen twee momentopnamen is niet gezien. Het aantal
+   bemonsteringen staat daarom bij beide getallen, en de bemonstering gebruikt
+   `spawn` en niet `spawnSync` — een synchrone `ps` elke halve seconde zou de
+   gebeurtenislus van deze proef blokkeren en dus de tijdmetingen vervuilen.
+
+   DE BEMONSTERING KOST ZELF IETS: één `ps` per `--bemonstering` milliseconden,
+   standaard 500. Dat is de afweging die hier is gemaakt — een browser leeft per
+   PDF maar enkele seconden, dus een ruimere tussentijd mist precies de piek
+   waar dit om gaat. Wie de proef op een drukke machine draait, kan de
+   tussentijd verruimen; het gekozen getal staat in het dossier.
 -------------------------------------------------------------------------- */
 function rssKb(pid) {
   if (!pid) return null;
@@ -105,6 +181,101 @@ function rssKb(pid) {
   const r = spawnSync('ps', ['-o', 'rss=', '-p', String(pid)], { encoding: 'utf8' });
   const n = Number((r.stdout || '').trim().split('\n').pop());
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** De procestabel, asynchroon opgehaald. `null` als `ps` niet antwoordde. */
+function psLijst() {
+  return new Promise((klaar) => {
+    let tekst = '';
+    /* `ucomm` en niet `comm`: `comm` geeft het VOLLEDIGE pad van het
+       uitvoerbare bestand, en dat kan een thuismap bevatten. Zo'n pad hoort
+       niet in een dossier dat in de repository belandt. */
+    const p = spawn('ps', ['-eo', 'pid=,ppid=,rss=,ucomm='], { stdio: ['ignore', 'pipe', 'ignore'] });
+    p.stdout.on('data', (d) => { tekst += d; });
+    p.on('error', () => klaar(null));
+    p.on('close', () => klaar(tekst));
+  });
+}
+
+/** pid → { ppid, rssKb, naam }, uit de uitvoer van `psLijst()`. */
+function ontleedPs(tekst) {
+  const tabel = new Map();
+  for (const regel of String(tekst || '').split('\n')) {
+    const m = /^\s*(\d+)\s+(\d+)\s+(\d+)\s*(.*?)\s*$/.exec(regel);
+    if (!m) continue;
+    const kb = Number(m[3]);
+    tabel.set(Number(m[1]), {
+      ppid: Number(m[2]),
+      rssKb: Number.isFinite(kb) ? kb : 0,
+      /* Alleen de korte naam, nooit een pad. */
+      naam: m[4] ? basename(m[4]) : 'onbekend',
+    });
+  }
+  return tabel;
+}
+
+/**
+ * De procesboom onder één PID, de wortel zelf meegerekend.
+ *
+ * Een lege lijst betekent dat die PID niet in de tabel staat — dat is een
+ * dood of nooit gestart proces, en dat is iets anders dan nul kilobyte.
+ */
+function boomOnder(wortelPid, tabel) {
+  if (!tabel || !wortelPid || !tabel.has(wortelPid)) return [];
+  const kinderen = new Map();
+  for (const [pid, p] of tabel) {
+    if (!kinderen.has(p.ppid)) kinderen.set(p.ppid, []);
+    kinderen.get(p.ppid).push(pid);
+  }
+  const uitkomst = [];
+  const gezien = new Set();
+  const stapel = [wortelPid];
+  while (stapel.length) {
+    const pid = stapel.pop();
+    if (gezien.has(pid)) continue;
+    gezien.add(pid);
+    const p = tabel.get(pid);
+    if (!p) continue;
+    uitkomst.push({ pid, ppid: p.ppid, rss_kb: p.rssKb, naam: p.naam });
+    for (const k of kinderen.get(pid) || []) stapel.push(k);
+  }
+  return uitkomst;
+}
+
+/* De bemonstering van beide grootheden over DEZELFDE momentopnamen. `venster`
+   is de bemonstering binnen één onderdeel; `null` betekent dat er op dit moment
+   geen onderdeel loopt. */
+const BEMONSTERING_MS = Math.max(100, Number(vlag('bemonstering', 500)) || 500);
+const geheugen = {
+  n: 0, piekEigenKb: 0, piekBoomKb: 0, zwaarsteBoom: [], zonderAntwoord: 0,
+};
+let venster = null;
+let bemonsteren = false;
+const nieuwVenster = () => ({ n: 0, piekEigenKb: 0, piekBoomKb: 0 });
+
+async function bemonsterGeheugen(pid) {
+  while (bemonsteren) {
+    const tabel = ontleedPs(await psLijst());
+    const boom = boomOnder(pid, tabel);
+    if (boom.length) {
+      const eigen = tabel.get(pid).rssKb;
+      const boomKb = boom.reduce((a, p) => a + p.rss_kb, 0);
+      geheugen.n += 1;
+      geheugen.piekEigenKb = Math.max(geheugen.piekEigenKb, eigen);
+      if (boomKb > geheugen.piekBoomKb) {
+        geheugen.piekBoomKb = boomKb;
+        geheugen.zwaarsteBoom = [...boom].sort((a, b) => b.rss_kb - a.rss_kb).slice(0, 15);
+      }
+      if (venster) {
+        venster.n += 1;
+        venster.piekEigenKb = Math.max(venster.piekEigenKb, eigen);
+        venster.piekBoomKb = Math.max(venster.piekBoomKb, boomKb);
+      }
+    } else {
+      geheugen.zonderAntwoord += 1;
+    }
+    await wacht(BEMONSTERING_MS);
+  }
 }
 
 function mapBytes(wortel) {
@@ -244,11 +415,111 @@ onderdeel(1, 'gelijktijdige rapportageaanvragen', async () => {
   };
 }, { naarBuiten: 5, toelichting: 'elke rapportage doet ongeveer vijf verzoeken naar PDOK, 3DBAG en PVGIS' });
 
-/* 2 · GROTE GEMEENTEN */
+/* 2 · GROTE GEMEENTEN
+   ----------------------------------------------------------------------------
+   DIT ONDERDEEL MEET DE PROFIELCACHE EN NIET DE TELWEG, en dat stond er niet.
+
+   Hier stond de belofte "DRIE GEMEENTEN VAN VERSCHILLENDE OMVANG, zodat de
+   uitkomst iets zegt over de SCHAAL". Dat kon niet waar zijn.
+   `scripts/rapport/engine.mjs` kort de gebiedsaggregatie af zodra er een
+   voorberekend gebiedsprofiel ligt dat een GEMETEN feit levert; pas zonder zo'n
+   profiel loopt `vulGebiedsaggregatie()`, de weg die werkelijk telt.
+
+   GEMETEN OP DE NAAD ZELF, 3 december 2026, zeven metingen per gemeente,
+   synchroon en zonder netwerk:
+
+     Amsterdam  GM0363  199.236 panden in het profiel  mediaan 0,1 ms
+     Arnhem     GM0202   93.277 panden in het profiel  mediaan 0,1 ms
+     Land van Cuijk GM1982 74.855 panden in het profiel mediaan 0,1 ms
+
+   Het verschil tussen 199.236 en 74.855 panden zit dus NIET in de tijd die dit
+   onderdeel meet. Wat het wél meet, is de grensstap plus de modules, de render
+   en de PDF — en die zijn omvangonafhankelijk.
+
+   WAT DE ONGECACHETE WEG KOST, IS HIER NIET GEMETEN, en dat is een keuze met
+   een reden: volgens de repo-eigen meting in `engine.mjs` kost die telling voor
+   Arnhem acht verzoeken en 89,2 seconden. Die voor drie gemeenten lopen is
+   precies de belasting op een externe bron die §65 verbiedt. Dat getal van
+   89,2 s is daarom een getal van de repository en geen meting van deze proef.
+-------------------------------------------------------------------------- */
+
+/**
+ * Of een gemeente haar gebiedsaggregatie uit een voorberekend profiel krijgt.
+ *
+ * DEZELFDE VOORWAARDE ALS DE ENGINE, en dat is de hele bedoeling: `engine.mjs`
+ * neemt het profielfeit alleen over als `voorRapportage()` status GEMETEN
+ * geeft. "Er ligt een profiel" is niet genoeg — 261 van de 342 gebouwde
+ * profielen droegen geen pandtelling, en die vallen terug op de telweg.
+ *
+ * Alle hulpmiddelen komen als parameter binnen, zodat deze functie zonder
+ * opstelling te toetsen is en niet stil met een andere voorwaarde gaat werken
+ * dan de engine.
+ */
+function profielstand(gemeente, hulp = {}) {
+  const {
+    profielen = [], maakGebied: maak, leesProfiel: lees, voorRapportage: naarFeit, gemetenStatus,
+  } = hulp;
+  if (!maak || !lees || !naarFeit || !gemetenStatus) {
+    return {
+      gemeente, vastgesteld: false, profiel_aanwezig: null, levert_gemeten_feit: null,
+      weg: 'NIET_VASTGESTELD', waarom: 'de profiellaag is niet beschikbaar in deze proef',
+    };
+  }
+  const gezocht = String(gemeente || '').trim().toLowerCase();
+  const ingang = profielen.find((p) => p && p.soort === 'gemeente'
+    && String(p.naam || '').trim().toLowerCase() === gezocht);
+  if (!ingang) {
+    return {
+      gemeente, vastgesteld: true, profiel_aanwezig: false, levert_gemeten_feit: false,
+      weg: 'TELWEG', statcode: null, noemer_panden: null,
+      waarom: 'er ligt geen gebiedsprofiel voor deze gemeente; de engine loopt de telweg',
+    };
+  }
+  const ent = maak({
+    soort: 'gemeente',
+    identificatie: ingang.identificatie,
+    naam: ingang.naam,
+    jaargang: ingang.jaargang,
+  });
+  const uit = ent.ok ? lees(ent.gebied) : { ok: false, waarom: ent.waarom };
+  const feit = uit.ok ? naarFeit(uit.profiel) : null;
+  const gemetenFeit = Boolean(feit && feit.status === gemetenStatus);
+  return {
+    gemeente,
+    vastgesteld: true,
+    profiel_aanwezig: Boolean(uit.ok),
+    levert_gemeten_feit: gemetenFeit,
+    weg: gemetenFeit ? 'PROFIELCACHE' : 'TELWEG',
+    statcode: ingang.identificatie || null,
+    noemer_panden: ingang.noemer_panden ?? null,
+    waarom: gemetenFeit
+      ? 'het profiel levert een GEMETEN feit; de engine slaat de telling over'
+      : `het profiel levert geen GEMETEN feit (${feit?.waarom || uit.waarom || 'onbekende reden'}); de engine loopt de telweg`,
+  };
+}
+
+/** De profielindex, één keer gelezen. Een ontbrekende index is geen fout. */
+function profielindex() {
+  try {
+    const ruw = readFileSync(join(WORTEL, 'data', 'gebiedsprofielen', 'index.json'), 'utf8');
+    const j = JSON.parse(ruw);
+    return { profielen: Array.isArray(j.profielen) ? j.profielen : [], opgebouwd: j.opgebouwd || null };
+  } catch (e) {
+    return { profielen: [], opgebouwd: null, waarom: e.message };
+  }
+}
+
 onderdeel(2, 'grote gemeenten (gebiedsrapportage)', async () => {
-  /* DRIE GEMEENTEN VAN VERSCHILLENDE OMVANG, zodat de uitkomst iets zegt over
-     de SCHAAL en niet over één gemeente. */
   const gemeenten = ['Amsterdam', 'Arnhem', 'Cuijk'];
+  const index = profielindex();
+  const hulp = {
+    profielen: index.profielen,
+    maakGebied,
+    leesProfiel: leesGebiedsprofiel,
+    voorRapportage: profielVoorRapportage,
+    gemetenStatus: BRONSTATUS.GEMETEN,
+  };
+  const standen = gemeenten.map((g) => profielstand(g, hulp));
   const r = [];
   for (const [i, g] of gemeenten.entries()) {
     r.push({
@@ -260,20 +531,72 @@ onderdeel(2, 'grote gemeenten (gebiedsrapportage)', async () => {
     });
   }
   const goed = r.filter((x) => x.ok);
+  const uitCache = standen.filter((s) => s.weg === 'PROFIELCACHE').length;
+  const viaTelweg = standen.filter((s) => s.weg === 'TELWEG').length;
   return {
     ...grootheden(goed.map((x) => x.ms), { fouten: r.length - goed.length, totaal: r.length }),
     eenheid: 'ms per gebiedsrapportage',
-    extra: r.map((x) => `${x.gemeente}: ${x.status} in ${nf(x.ms)} ms`).join(' · '),
+    /* WAT ER IS GEMETEN, machineleesbaar en per gemeente. Zonder dit veld staat
+       er in het dossier een tijd naast de naam van een grote gemeente, en leest
+       die tijd als een uitspraak over omvang. */
+    gemeten_weg: {
+      uit_de_profielcache: uitCache,
+      via_de_telweg: viaTelweg,
+      per_gemeente: standen,
+      profielindex_opgebouwd: index.opgebouwd,
+      toelichting:
+        `${uitCache} van de ${standen.length} gemeenten krijgt haar gebiedsaggregatie uit een `
+        + 'VOORBEREKEND PROFIEL. Voor die gemeenten meet dit onderdeel de PROFIELCACHE plus de '
+        + 'grensstap, de modules, de render en de PDF — en niet de telling. De tijd zegt daarom '
+        + 'niets over de OMVANG van de gemeente: het aantal panden staat per gemeente in dit '
+        + 'veld en zit niet in de gemeten tijd.',
+      ongecachete_telweg: 'NIET GEMETEN — die telling kost volgens de repo-eigen meting in '
+        + 'scripts/rapport/engine.mjs acht verzoeken en 89,2 s voor één gemeente, en §65 verbiedt '
+        + 'een ongeautoriseerde belasting van een externe bron. Dat getal is van de repository en '
+        + 'niet van deze proef.',
+    },
+    extra: `${standen.map((s) => {
+      const t = r.find((x) => x.gemeente === s.gemeente);
+      return `${s.gemeente} (${s.statcode || 'geen profiel'}, ${s.weg}`
+        + `${s.noemer_panden === null ? '' : `, ${nf(s.noemer_panden)} panden in het profiel`}): `
+        + `${t?.status || '?'} in ${nf(t?.ms)} ms`;
+    }).join(' · ')} — ${uitCache} van ${standen.length} uit de PROFIELCACHE, dus dit is geen schaalmeting`,
   };
 }, { naarBuiten: 3, toelichting: 'per gemeente enkele verzoeken; de gebiedsroute doet er minder dan de pandroute' });
 
-/* 3 · GROTE PORTEFEUILLES */
+/* 3 · GROTE PORTEFEUILLES
+   ----------------------------------------------------------------------------
+   DE LIJST GAAT ALS `text/csv` EN NIET ALS JSON, en dat is geen smaak.
+
+   Gemeten op deze opstelling: via de JSON-weg kwam de grootste AANGENOMEN lijst
+   uit op 7.951 bytes CSV en de eerste GEWEIGERDE op 8.162 bytes, terwijl de
+   droogloop van de route 2.097.152 bytes adverteerde — een factor 256 die
+   onbereikbaar was. De 413 kwam niet van de route maar van de JSON-ontleder van
+   de server, die vóór de router staat. Van de drie maten [50, 500, 2000] haalde
+   alleen 50 een 200, en dit onderdeel rapporteerde dat als 66,7 % FOUT: een
+   foutpercentage over verzoeken die de route nooit heeft gezien.
+
+   De route neemt haar lijst nu aan op haar eigen inhoudssoort met haar eigen
+   plafond (zie `api/rapport/intern-niveaus.js`). Een weigering door een
+   ontleder wordt hier apart geteld en NIET als fout van de keten, met de
+   gemeten bytegrens erbij.
+-------------------------------------------------------------------------- */
 onderdeel(3, 'grote portefeuilles', async () => {
   if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel; de portefeuilleroute hangt achter de sleutel' };
-  const kop = { 'content-type': 'application/json', 'x-beheer-sleutel': beheersleutel };
+  const kop = { 'content-type': 'text/csv', 'x-beheer-sleutel': beheersleutel };
   const maten = [50, 500, 2000].map(schaal);
   const metingen = [];
   let fouten = 0;
+  let geweigerd = 0;
+
+  /* WAT DE ROUTE ZEGT AAN TE NEMEN, vóór er iets wordt aangeboden. Zo staat het
+     geadverteerde plafond naast de gemeten uitkomst in hetzelfde onderdeel. */
+  const droog = await haal('/api/intern/beheer/portefeuille', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-beheer-sleutel': beheersleutel },
+    body: JSON.stringify({ droog: true }),
+  });
+
   for (const m of maten) {
     const rijen = ['straat,huisnummer,postcode,plaats,type'];
     for (let i = 0; i < m; i += 1) {
@@ -283,17 +606,42 @@ onderdeel(3, 'grote portefeuilles', async () => {
       rijen.push(`Teststraat ${k % 500},${(k % 180) + 1},${3000 + (k % 999)}AB,Rotterdam,kantoor`);
     }
     const csv = rijen.join('\n');
-    const a = await haal('/api/intern/beheer/portefeuille', {
-      method: 'POST', headers: kop, body: JSON.stringify({ csv }),
-    });
-    if (a.status === 200) metingen.push({ rijen: m, ms: a.ms, bytes: Buffer.byteLength(csv) });
-    else { fouten += 1; metingen.push({ rijen: m, status: a.status, fout: true }); }
+    const bytes = Buffer.byteLength(csv, 'utf8');
+    const a = await haal('/api/intern/beheer/portefeuille', { method: 'POST', headers: kop, body: csv });
+    if (a.status === 200) {
+      metingen.push({ rijen: m, bytes, ms: a.ms, panden: a.json?.portefeuille?.panden?.length ?? null });
+    } else if (a.status === 413) {
+      /* GEEN FOUT VAN DE KETEN. De lijst is groter dan het plafond; dat is een
+         grens die werkt en geen mislukking. Hij wordt apart geteld, met de
+         bytes erbij, zodat het plafond uit de meting zelf te lezen is. */
+      geweigerd += 1;
+      metingen.push({ rijen: m, bytes, status: 413, geweigerdDoorPlafond: true, waarom: a.json?.waarom || null });
+    } else {
+      fouten += 1;
+      metingen.push({ rijen: m, bytes, status: a.status, fout: true, waarom: a.json?.waarom || null });
+    }
   }
-  const goed = metingen.filter((x) => !x.fout);
+  const goed = metingen.filter((x) => !x.fout && !x.geweigerdDoorPlafond);
+  const grootsteAangenomen = goed.length ? Math.max(...goed.map((x) => x.bytes)) : null;
   return {
     ...grootheden(goed.map((x) => x.ms), { fouten, totaal: metingen.length }),
     eenheid: 'ms per lijst',
-    extra: metingen.map((x) => (x.fout ? `${x.rijen} rijen: HTTP ${x.status}` : `${nf(x.rijen)} rijen (${nf(x.bytes)} B): ${nf(x.ms)} ms`)).join(' · '),
+    /* HET GEADVERTEERDE PLAFOND NAAST HET GEMETEN PLAFOND. Loopt dat uiteen,
+       dan is dat uit het dossier te lezen zonder de route te openen. */
+    plafond: {
+      inhoudssoort: 'text/csv',
+      geadverteerd_max_bytes: droog.json?.max_bytes ?? null,
+      grootste_aangenomen_bytes: grootsteAangenomen,
+      geweigerd_door_het_plafond: geweigerd,
+      fouten_van_de_keten: fouten,
+      wegen: droog.json?.wegen ?? null,
+    },
+    extra: metingen.map((x) => {
+      if (x.geweigerdDoorPlafond) return `${nf(x.rijen)} rijen (${nf(x.bytes)} B): GEWEIGERD DOOR HET PLAFOND`;
+      if (x.fout) return `${nf(x.rijen)} rijen (${nf(x.bytes)} B): HTTP ${x.status}`;
+      return `${nf(x.rijen)} rijen (${nf(x.bytes)} B): ${nf(x.ms)} ms`;
+    }).join(' · ')
+      + ` — geadverteerd plafond ${nf(droog.json?.max_bytes ?? null)} B op text/csv`,
   };
 }, { naarBuiten: 0, toelichting: 'de portefeuilleroute doet geen enkel extern verzoek' });
 
@@ -561,23 +909,43 @@ uit('');
 /* HET PIEKGEHEUGEN, en niet alleen begin en eind. Gemeten over een hele ronde
    ging het RSS van het serverproces van 1.015 MB naar 652 MB: de afvalophaler
    had tussentijds geruimd. Een eindstand alleen zegt dus niets over wat het
-   proces op zijn zwaarste moment nodig had. */
-let piekKb = geheugenVoor || 0;
+   proces op zijn zwaarste moment nodig had.
+
+   DIT GETAL IS DE ONDERGRENS en niet de piek: het gaat over het serverproces
+   alleen. De bemonstering hieronder meet de hele procesboom; zie de kop bij
+   `rssKb`. */
+let piekEigenSynchroonKb = geheugenVoor || 0;
+
+/* DE BEMONSTERING LOOPT NAAST DE PROEF, van hier tot na het herstelgedrag. */
+bemonsteren = true;
+const bemonsteraar = bemonsterGeheugen(server.pid);
 
 const uitkomsten = [];
 for (const o of ONDERDELEN) {
   const voorKb = rssKb(server.pid);
   const voorOpslag = mapBytes(OPSLAG);
+  venster = nieuwVenster();
   let r;
   try { r = await o.fn(); } catch (e) { r = { n: 0, waarschuwing: `de meting viel om: ${e.message}` }; }
+  const vensterVanDitOnderdeel = venster;
+  venster = null;
   const naKb = rssKb(server.pid);
-  if (naKb !== null) piekKb = Math.max(piekKb, naKb);
+  if (naKb !== null) piekEigenSynchroonKb = Math.max(piekEigenSynchroonKb, naKb);
   const naOpslag = mapBytes(OPSLAG);
 
   const meting = {
     nr: o.nr, naam: o.naam, ...r,
     geheugen_mb: naKb === null ? null : Number((naKb / 1024).toFixed(1)),
     geheugen_delta_mb: (naKb === null || voorKb === null) ? null : Number(((naKb - voorKb) / 1024).toFixed(1)),
+    /* WAT `geheugen_mb` IS. Zonder deze regel staat er een getal in MB bij een
+       onderdeel dat een browser start, en leest dat als het geheugen van dat
+       onderdeel. Het is het RSS van het serverproces alleen. */
+    geheugen_grootheid:
+      'RSS van het serverproces ALLEEN, op één moment na dit onderdeel — een ONDERGRENS. '
+      + 'De browser van de PDF-stap is een kindproces van die server en zit er niet in.',
+    geheugen_boom_piek_mb: vensterVanDitOnderdeel.piekBoomKb
+      ? Number((vensterVanDitOnderdeel.piekBoomKb / 1024).toFixed(1)) : null,
+    geheugen_boom_bemonsteringen: vensterVanDitOnderdeel.n,
     opslag_delta_bytes: naOpslag.bytes - voorOpslag.bytes,
     opslag_delta_bestanden: naOpslag.bestanden - voorOpslag.bestanden,
     verzoeken_naar_buiten_per_eenheid: o.naarBuiten,
@@ -600,7 +968,10 @@ for (const o of ONDERDELEN) {
   uit(`     foutpercentage ${nf(r.foutpercentage, 1)} %${r.waarschuwing ? ` · ${r.waarschuwing}` : ''}`);
   uit(`     geheugen ${meting.geheugen_mb === null ? '—' : `${nf(meting.geheugen_mb, 1)} MB RSS`}`
     + `${meting.geheugen_delta_mb === null ? '' : ` (${meting.geheugen_delta_mb >= 0 ? '+' : ''}${nf(meting.geheugen_delta_mb, 1)} MB)`}`
-    + ` · opslag ${meting.opslag_delta_bytes >= 0 ? '+' : ''}${nf(meting.opslag_delta_bytes)} B in `
+    + ' van het serverproces ALLEEN — ONDERGRENS'
+    + `${meting.geheugen_boom_piek_mb === null ? ''
+      : `; procesboom piek ${nf(meting.geheugen_boom_piek_mb, 1)} MB over ${meting.geheugen_boom_bemonsteringen} bemonstering(en)`}`);
+  uit(`     opslag ${meting.opslag_delta_bytes >= 0 ? '+' : ''}${nf(meting.opslag_delta_bytes)} B in `
     + `${meting.opslag_delta_bestanden >= 0 ? '+' : ''}${nf(meting.opslag_delta_bestanden)} bestand(en)`);
   uit(`     naar buiten: ${o.naarBuiten} verzoek(en) per eenheid — ${o.toelichting || 'geen toelichting'}`);
   if (r.extra) uit(`     ${r.extra}`);
@@ -632,18 +1003,70 @@ const herstel = {};
   uit(`  wachtrij: diepte ${w.diepte ?? '?'} · actief ${w.actief ?? '?'} · herkansingen in de wacht ${w.herkansingen_in_de_wacht ?? '?'}`
     + ` · uitzonderingen ${w.uitzonderingen ?? '?'}`);
 
+  /* DE BEMONSTERING STOPT HIER EN NIET EERDER: de rapportage hierboven is de
+     laatste belasting, en die hoort in de piek te zitten. */
+  bemonsteren = false;
+  await bemonsteraar;
+
   const geheugenNa = rssKb(server.pid);
   herstel.geheugen_mb = geheugenNa === null ? null : Number((geheugenNa / 1024).toFixed(1));
   herstel.geheugen_groei_mb = (geheugenNa === null || geheugenVoor === null)
     ? null : Number(((geheugenNa - geheugenVoor) / 1024).toFixed(1));
-  herstel.geheugen_piek_mb = piekKb ? Number((piekKb / 1024).toFixed(1)) : null;
+
+  /* ==========================================================================
+     TWEE GETALLEN MET ELK EEN EIGEN NAAM, en de eerste noemt zich een
+     ONDERGRENS. Hier stond één veld `geheugen_piek_mb` dat alleen het
+     serverproces mat en zich in de uitvoer "PIEK ... MB tijdens de proef"
+     noemde. Dat veld is met opzet WEG en niet hernoemd: wie hem nog leest,
+     hoort een ontbrekende sleutel te zien en niet stil een ander getal.
+     ====================================================================== */
+  /* BEIDE GETALLEN KOMEN UIT DEZELFDE BEMONSTERINGEN, en dat is een
+     voorwaarde en geen gemak: zou de ene uit de bemonstering komen en de
+     andere uit de synchrone meting op de onderdeelgrenzen, dan kon de
+     ondergrens HOGER uitkomen dan de piek waar hij in zit, en dan is de
+     verhouding tussen de twee getallen geen uitspraak meer. De synchrone
+     meting is alleen de TERUGVAL voor het geval `ps` niets gaf. */
+  const piekEigenKb = geheugen.n ? geheugen.piekEigenKb : piekEigenSynchroonKb;
+  herstel.geheugen_piek_eigen_proces_mb = piekEigenKb ? Number((piekEigenKb / 1024).toFixed(1)) : null;
+  herstel.geheugen_piek_eigen_proces_is_ondergrens = true;
+  herstel.geheugen_piek_eigen_proces_bron = geheugen.n
+    ? 'dezelfde bemonsteringen als de procesboom'
+    : 'de synchrone meting op de onderdeelgrenzen — de bemonstering gaf geen enkel antwoord';
+  herstel.geheugen_piek_procesboom_mb = geheugen.piekBoomKb
+    ? Number((geheugen.piekBoomKb / 1024).toFixed(1)) : null;
+  herstel.geheugen_bemonsteringen = geheugen.n;
+  herstel.geheugen_bemonstering_ms = BEMONSTERING_MS;
+  herstel.geheugen_bemonsteringen_zonder_antwoord = geheugen.zonderAntwoord;
+  herstel.geheugen_boom_op_het_zwaarste_moment = geheugen.zwaarsteBoom.map((p) => ({
+    pid: p.pid, naam: p.naam, mb: Number((p.rss_kb / 1024).toFixed(1)),
+  }));
+  herstel.geheugen_buiten_het_eigen_proces_mb =
+    (herstel.geheugen_piek_procesboom_mb === null || herstel.geheugen_piek_eigen_proces_mb === null)
+      ? null
+      : Number((herstel.geheugen_piek_procesboom_mb - herstel.geheugen_piek_eigen_proces_mb).toFixed(1));
+  herstel.geheugen_toelichting =
+    'Twee grootheden over DEZELFDE bemonsteringen. `geheugen_piek_eigen_proces_mb` is het RSS van '
+    + 'het serverproces alleen en dus een ONDERGRENS: de browser die de PDF-stap start, is een '
+    + 'kindproces en zit er niet in. `geheugen_piek_procesboom_mb` telt de hele procesboom onder '
+    + 'die PID. Ook dat getal is bemonsterd en niet continu — het is de hoogste van '
+    + `${geheugen.n} momentopnamen van ${BEMONSTERING_MS} ms, dus een piek tussen twee `
+    + 'momentopnamen is niet gezien.';
   const opslagNa = mapBytes(OPSLAG);
   herstel.opslag = { bytes: opslagNa.bytes, bestanden: opslagNa.bestanden };
-  uit(`  geheugen: ${herstel.geheugen_mb === null ? '—' : `${nf(herstel.geheugen_mb, 1)} MB RSS nu`}`
-    + `${herstel.geheugen_piek_mb === null ? '' : `, PIEK ${nf(herstel.geheugen_piek_mb, 1)} MB tijdens de proef`}`
+  uit(`  geheugen nu:    ${herstel.geheugen_mb === null ? '—' : `${nf(herstel.geheugen_mb, 1)} MB RSS`}`
     + `${geheugenVoor === null ? '' : `, ${nf(Math.round(geheugenVoor / 1024))} MB bij de start`}`);
-  uit('  LET OP: het RSS van dit proces zakte tijdens de proef ook weer; de PIEK is dus de');
-  uit('  maat die telt en niet de eindstand.');
+  uit(`  ONDERGRENS:     ${herstel.geheugen_piek_eigen_proces_mb === null ? '—' : `${nf(herstel.geheugen_piek_eigen_proces_mb, 1)} MB`}`
+    + ` — het hoogste RSS van het serverproces ALLEEN (${geheugen.n} bemonsteringen van ${BEMONSTERING_MS} ms)`);
+  uit(`  PIEK:           ${herstel.geheugen_piek_procesboom_mb === null ? 'niet gemeten' : `${nf(herstel.geheugen_piek_procesboom_mb, 1)} MB`}`
+    + ` — de hele PROCESBOOM onder die PID, ${geheugen.n} bemonsteringen`
+    + `${herstel.geheugen_buiten_het_eigen_proces_mb === null ? ''
+      : `; ${nf(herstel.geheugen_buiten_het_eigen_proces_mb, 1)} MB daarvan zat BUITEN het serverproces`}`);
+  for (const p of herstel.geheugen_boom_op_het_zwaarste_moment.slice(0, 6)) {
+    uit(`                  pid ${p.pid} ${p.naam} — ${nf(p.mb, 1)} MB`);
+  }
+  uit('  LET OP: het RSS zakte tijdens de proef ook weer, dus de eindstand zegt niets over het');
+  uit('  zwaarste moment. En de PIEK is BEMONSTERD en niet continu: hij is de hoogste van de');
+  uit('  momentopnamen, dus zelf ook een ondergrens van de werkelijke piek.');
   uit(`  opslag:   ${nf(opslagNa.bytes)} bytes in ${nf(opslagNa.bestanden)} bestanden`
     + ` (was ${nf(opslagVoor.bytes)} in ${nf(opslagVoor.bestanden)})`);
   /* HET AANTAL RAPPORTAGES WORDT GETELD, niet geschat. Mijn eerste versie deelde
@@ -674,6 +1097,11 @@ uit('  · DE SNELHEIDSGRENZEN VAN DE BRONNEN. PDOK, 3DBAG en PVGIS hebben er, en
 uit('    kennen ze niet. Een doorzet hier zegt niets over veertig echte klanten.');
 uit('  · DE BEGRENZERS. De tempogrenzen zijn voor deze proef verhoogd, anders meet zij');
 uit('    de begrenzer in plaats van de keten. Dat de begrenzers werken, is elders getoetst.');
+uit('  · DE SCHAAL VAN EEN GEMEENTE. Onderdeel 2 meet voor gemeenten met een voorberekend');
+uit('    gebiedsprofiel de PROFIELCACHE en niet de telling; wat die telling kost, staat per');
+uit('    onderdeel in `gemeten_weg` en is hier NIET gemeten.');
+uit('  · DE WERKELIJKE GEHEUGENPIEK. Beide geheugengetallen zijn bemonsterd en niet continu,');
+uit('    en het getal over het serverproces alleen is bovendien een ondergrens.');
 uit('='.repeat(104));
 
 if (ALS_JSON) {
@@ -683,6 +1111,7 @@ if (ALS_JSON) {
     basis: BASIS,
     licht: LICHT,
     geheugen_bij_start_mb: geheugenVoor === null ? null : Number((geheugenVoor / 1024).toFixed(1)),
+    geheugen_bij_start_grootheid: 'RSS van het serverproces ALLEEN — een ONDERGRENS',
     onderdelen: uitkomsten,
     herstelgedrag: herstel,
     samenvatting: { gemeten, niet_van_toepassing: nvt, niet_gemeten: niet, totaal: 12 },
