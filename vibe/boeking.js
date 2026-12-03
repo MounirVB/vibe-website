@@ -1,0 +1,422 @@
+/* ============================================================================
+   VIBE ENERGY — de eigen boekingsmodule voor een online gesprek
+   ----------------------------------------------------------------------------
+   Vervangt de externe planner. De agenda die hier getoond wordt komt uit de
+   Google-agenda van de adviseur zelf (via /freeBusy in het Vibe-platform), en
+   een boeking zet daar een echt event in met een Google Meet-link die Google
+   aanmaakt. Deze module praat met één publieke ingang:
+
+     GET  <eindpunt>?site=vibe   -> de vrije momenten, gegroepeerd per dag
+     POST <eindpunt>             -> boekt één moment en levert de bevestiging
+
+   ══ VIER REGELS DIE HIER NIET TE ONDERHANDELEN ZIJN ════════════════════════
+
+   1 · HTTP 200 IS GEEN SUCCES.
+       Dezelfde regel als op het leadformulier: alleen `ok === true` MET een
+       afspraakId geldt als geboekt. Een bevestiging voor een afspraak die
+       nergens staat is het verlies dat deze module moet uitsluiten.
+
+   2 · EEN DODE KNOP BESTAAT NIET.
+       Valt de agenda weg — eindpunt onbereikbaar, geen enkel vrij moment, geen
+       JavaScript — dan verschijnt de terugval met telefoon, mail en het
+       vragenformulier dat op deze pagina al staat. De knop die enkel zijn eigen
+       label verandert (zoals op een andere site van dit huis) is precies wat
+       hier niet mag gebeuren.
+
+   3 · DE TIJD KOMT UIT DE SERVER, DE OPMAAK UIT DE BROWSER.
+       De server stuurt absolute momenten (ISO met zone) plus de tijdzone van de
+       agenda. De browser maakt daar met Intl een label van IN DIE ZONE. Zou de
+       browser zelf een zone kiezen, dan ziet een bezoeker in Spanje 10:00 waar
+       de adviseur 09:00 bedoelt.
+
+   4 · EEN GEKOZEN MOMENT IS EEN WENS.
+       Tussen het laden van de lijst en de klik kan het moment bezet raken. Het
+       platform rekent daarom bij het boeken opnieuw; antwoordt het met 409,
+       dan halen we de lijst opnieuw op en zegt het scherm dat eerlijk.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var houder = document.querySelector('[data-boeking]');
+  if (!houder) return;
+
+  var EINDPUNT = (window.VIBE_BOEKING && window.VIBE_BOEKING.endpoint)
+    || 'https://dashboard.vibeenergy.nl/api/public/site/afspraak';
+  var MERK = (window.VIBE_BOEKING && window.VIBE_BOEKING.site) || 'vibe';
+  var GEOPEND = Date.now();
+
+  var TEL = '+31 85 060 0489';
+  var TELHREF = '+31850600489';
+  var MAIL = 'info@vibeenergy.nl';
+
+  /* De stand van het scherm. `dagen` komt van de server; `dag` en `moment` zijn
+     wat de bezoeker heeft aangewezen. */
+  var stand = { dagen: [], tijdzone: 'Europe/Amsterdam', duur: 30, dag: null, moment: null, bezig: false };
+
+  /* ---------------------------------------------------------------- helpers */
+
+  function el(tag, klasse, tekst) {
+    var n = document.createElement(tag);
+    if (klasse) n.className = klasse;
+    if (tekst != null) n.textContent = tekst;
+    return n;
+  }
+
+  function leeg(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+  /* Een label in de zone van de AGENDA, niet die van de bezoeker. Faalt Intl of
+     kent de browser de zone niet, dan liever de ruwe tijd dan een lege knop. */
+  function tijdLabel(iso) {
+    try {
+      return new Intl.DateTimeFormat('nl-NL', {
+        hour: '2-digit', minute: '2-digit', timeZone: stand.tijdzone,
+      }).format(new Date(iso));
+    } catch (e) {
+      return String(iso).slice(11, 16);
+    }
+  }
+
+  function dagLabel(datum, lang) {
+    try {
+      /* Middag-UTC, zodat het kalenderdeel in elke Europese zone dezelfde dag
+         blijft; met 00:00Z zou Amsterdam een dag terug kunnen vallen. */
+      return new Intl.DateTimeFormat('nl-NL', lang
+        ? { weekday: 'long', day: 'numeric', month: 'long', timeZone: stand.tijdzone }
+        : { weekday: 'short', day: 'numeric', month: 'short', timeZone: stand.tijdzone })
+        .format(new Date(datum + 'T12:00:00Z'));
+    } catch (e) {
+      return datum;
+    }
+  }
+
+  function melding(tekst, soort) {
+    var n = document.getElementById('bk-status');
+    if (!n) return;
+    n.textContent = tekst || '';
+    n.className = 'bk-status' + (soort ? ' bk-status--' + soort : '');
+  }
+
+  /* ------------------------------------------------------------- terugval  */
+
+  /* Geen agenda? Dan de wegen die wél werken, met de reden erbij. Nooit een
+     knop die doet alsof er een agenda is. */
+  function terugval(reden) {
+    leeg(houder);
+    var kaart = el('div', 'bk-terugval');
+    kaart.appendChild(el('h3', 've-h4', 'Even persoonlijk plannen'));
+    kaart.appendChild(el('p', 've-body', reden));
+
+    var rij = el('p', 've-body bk-terugval__wegen');
+    var a = el('a', 've-link', TEL);
+    a.href = 'tel:' + TELHREF;
+    rij.appendChild(a);
+    rij.appendChild(document.createTextNode(' · '));
+    var m = el('a', 've-link', MAIL);
+    m.href = 'mailto:' + MAIL;
+    rij.appendChild(m);
+    kaart.appendChild(rij);
+
+    kaart.appendChild(el('p', 've-small',
+      'Werkdagen van 08:30 tot 17:30. Of stuur het formulier hieronder; wij '
+      + 'reageren binnen één werkdag met een voorstel voor een moment.'));
+    houder.appendChild(kaart);
+  }
+
+  /* ------------------------------------------------------------ momenten  */
+
+  function haalMomenten() {
+    leeg(houder);
+    houder.appendChild(el('p', 've-body bk-laden', 'De agenda wordt opgehaald…'));
+
+    var url = EINDPUNT + (EINDPUNT.indexOf('?') === -1 ? '?' : '&') + 'site=' + encodeURIComponent(MERK);
+    return fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
+      })
+      .then(function (res) {
+        if (!res.r.ok || !res.j || res.j.ok !== true || !Array.isArray(res.j.dagen)) {
+          throw new Error('agenda niet beschikbaar');
+        }
+        stand.dagen = res.j.dagen.filter(function (d) { return d && d.momenten && d.momenten.length; });
+        stand.tijdzone = res.j.tijdzone || stand.tijdzone;
+        stand.duur = res.j.duurMinuten || stand.duur;
+        stand.dag = stand.dagen.length ? stand.dagen[0].datum : null;
+        stand.moment = null;
+
+        if (!stand.dagen.length) {
+          terugval('Er staan de komende dagen geen vrije momenten in de agenda.');
+          return;
+        }
+        toon();
+      })
+      .catch(function () {
+        terugval('De agenda is op dit moment niet op te halen.');
+      });
+  }
+
+  /* ----------------------------------------------------------------- scherm */
+
+  function toon() {
+    leeg(houder);
+
+    var intro = el('p', 've-body bk-intro');
+    intro.textContent = 'Kies een moment. Het gesprek duurt ' + stand.duur
+      + ' minuten en gaat via Google Meet; u krijgt de link in de bevestiging.';
+    houder.appendChild(intro);
+
+    /* --- de dagen --- */
+    var dagen = el('div', 'bk-dagen');
+    dagen.setAttribute('role', 'group');
+    dagen.setAttribute('aria-label', 'Kies een dag');
+    stand.dagen.forEach(function (d) {
+      var b = el('button', 'bk-dag', dagLabel(d.datum, false));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', d.datum === stand.dag ? 'true' : 'false');
+      if (d.datum === stand.dag) b.className += ' bk-dag--aan';
+      b.appendChild(el('span', 'bk-dag__n', d.momenten.length + ' vrij'));
+      b.addEventListener('click', function () {
+        stand.dag = d.datum;
+        stand.moment = null;
+        toon();
+      });
+      dagen.appendChild(b);
+    });
+    houder.appendChild(dagen);
+
+    /* --- de momenten van de gekozen dag --- */
+    var dag = stand.dagen.filter(function (d) { return d.datum === stand.dag; })[0];
+    var sloten = el('div', 'bk-sloten');
+    sloten.setAttribute('role', 'group');
+    sloten.setAttribute('aria-label', 'Kies een tijd op ' + dagLabel(stand.dag, true));
+    (dag ? dag.momenten : []).forEach(function (m) {
+      var b = el('button', 'bk-slot', tijdLabel(m.start));
+      b.type = 'button';
+      var gekozen = stand.moment && stand.moment.start === m.start;
+      b.setAttribute('aria-pressed', gekozen ? 'true' : 'false');
+      if (gekozen) b.className += ' bk-slot--aan';
+      b.addEventListener('click', function () {
+        stand.moment = m;
+        toon();
+        var naam = document.getElementById('bk-naam');
+        if (naam) naam.focus();
+      });
+      sloten.appendChild(b);
+    });
+    houder.appendChild(sloten);
+
+    if (stand.moment) houder.appendChild(formulier());
+
+    var status = el('p', 'bk-status', '');
+    status.id = 'bk-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    houder.appendChild(status);
+  }
+
+  /* --------------------------------------------------------------- formulier */
+
+  function veld(id, label, type, verplicht, autocomplete) {
+    var wrap = el('div', 've-veld');
+    var l = el('label', null, label + (verplicht ? ' *' : ''));
+    l.htmlFor = id;
+    var i = el('input');
+    i.id = id;
+    i.type = type;
+    if (verplicht) i.required = true;
+    if (autocomplete) i.autocomplete = autocomplete;
+    wrap.appendChild(l);
+    wrap.appendChild(i);
+    return wrap;
+  }
+
+  function formulier() {
+    var sectie = el('div', 'bk-formulier');
+
+    var kop = el('p', 've-body bk-gekozen');
+    kop.textContent = 'Gekozen: ' + dagLabel(stand.dag, true) + ' om '
+      + tijdLabel(stand.moment.start) + ' (' + stand.tijdzone + ').';
+    sectie.appendChild(kop);
+
+    var f = el('form', 've-stack ve-stack--lg');
+    f.id = 'bk-formulier';
+    f.noValidate = true;
+
+    var rij1 = el('div', 've-cols ve-cols--2');
+    rij1.appendChild(veld('bk-naam', 'Naam', 'text', true, 'name'));
+    rij1.appendChild(veld('bk-bedrijf', 'Bedrijf of organisatie', 'text', false, 'organization'));
+    f.appendChild(rij1);
+
+    var rij2 = el('div', 've-cols ve-cols--2');
+    rij2.appendChild(veld('bk-email', 'E-mailadres', 'email', true, 'email'));
+    rij2.appendChild(veld('bk-tel', 'Telefoonnummer', 'tel', false, 'tel'));
+    f.appendChild(rij2);
+
+    var vraag = el('div', 've-veld');
+    var vl = el('label', null, 'Waar gaat het over?');
+    vl.htmlFor = 'bk-vraag';
+    var ta = el('textarea');
+    ta.id = 'bk-vraag';
+    ta.placeholder = 'Bijvoorbeeld: wij willen laadpunten bijplaatsen maar onze aansluiting zit vol.';
+    vraag.appendChild(vl);
+    vraag.appendChild(ta);
+    f.appendChild(vraag);
+
+    /* honeypot — het platform behandelt een gevuld veld als bot en antwoordt
+       exact als bij succes, zonder iets weg te schrijven */
+    var honing = el('div', 'bk-honing');
+    honing.setAttribute('aria-hidden', 'true');
+    var hl = el('label', null, 'Laat dit veld leeg');
+    hl.htmlFor = 'bk-company';
+    var hi = el('input');
+    hi.id = 'bk-company';
+    hi.type = 'text';
+    hi.tabIndex = -1;
+    hi.autocomplete = 'off';
+    honing.appendChild(hl);
+    honing.appendChild(hi);
+    f.appendChild(honing);
+
+    var knopRij = el('div');
+    var knop = el('button', 've-btn ve-btn--primair ve-btn--lg', 'Zet het gesprek in de agenda');
+    knop.type = 'submit';
+    knop.id = 'bk-verstuur';
+    knopRij.appendChild(knop);
+
+    /* De privacyregel hoort BIJ het formulier te staan en niet alleen in een
+       beleidspagina: de bezoeker staat hier zijn naam, e-mailadres en vraag af,
+       en die gaan in een agenda-item en in een Google Meet-uitnodiging. Zelfde
+       vorm als onder het vragenformulier twintig regels verderop — inclusief de
+       link, die daar ook staat. */
+    var regel = el('p', 've-small bk-privacy');
+    regel.appendChild(document.createTextNode(
+      'Wij gebruiken uw gegevens alleen voor dit gesprek. Voor de uitnodiging '
+      + 'en de Meet-link gebruiken wij Google Agenda. Zie de '));
+    var pl = el('a', 've-link', 'privacyverklaring');
+    pl.href = '/privacy';
+    regel.appendChild(pl);
+    regel.appendChild(document.createTextNode('.'));
+    knopRij.appendChild(regel);
+    f.appendChild(knopRij);
+
+    f.addEventListener('submit', verstuur);
+    sectie.appendChild(f);
+    return sectie;
+  }
+
+  /* ---------------------------------------------------------------- boeken  */
+
+  function verstuur(e) {
+    e.preventDefault();
+    if (stand.bezig) return;
+
+    var form = e.target;
+    if (!form.reportValidity()) return;
+
+    var knop = document.getElementById('bk-verstuur');
+    var oorspronkelijk = knop ? knop.innerHTML : '';
+    stand.bezig = true;
+    if (knop) { knop.disabled = true; knop.textContent = 'Bezig met vastzetten…'; }
+    melding('', '');
+
+    var body = {
+      site: MERK,
+      start: stand.moment.start,
+      naam: (document.getElementById('bk-naam') || {}).value || '',
+      bedrijf: (document.getElementById('bk-bedrijf') || {}).value || '',
+      email: (document.getElementById('bk-email') || {}).value || '',
+      telefoon: (document.getElementById('bk-tel') || {}).value || '',
+      vraag: (document.getElementById('bk-vraag') || {}).value || '',
+      paginaUrl: location.href,
+      referrer: document.referrer || '',
+      /* De herkomst, uit vibe/attributie.js. Die bag respecteert de
+         cookiekeuze: zonder marketingtoestemming draagt hij alleen de pagina en
+         de verwijzer. Ontbreekt het script, dan gaat er niets mee — het
+         platform maakt dan simpelweg geen herkomstrij aan. */
+      attributie: window.VIBE_ATTRIBUTIE ? window.VIBE_ATTRIBUTIE() : undefined,
+      landingPage: location.href,
+      metadata: {
+        form_id: 'boeking',
+        elapsed_ms: Date.now() - GEOPEND,
+        company: (document.getElementById('bk-company') || {}).value || '',
+      },
+    };
+
+    fetch(EINDPUNT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
+      })
+      .then(function (res) {
+        /* Het moment is net weggegaan. Geen foutmelding maar een nieuwe lijst:
+           de bezoeker kan meteen opnieuw kiezen. */
+        if (res.r.status === 409) {
+          return haalMomenten().then(function () {
+            melding('Dat moment is net bezet geraakt. Kies een ander tijdstip.', 'fout');
+          });
+        }
+        if (res.r.status === 422 && res.j && res.j.fouten) {
+          melding('Controleer de velden: ' + res.j.fouten.join(' '), 'fout');
+          return;
+        }
+        if (!res.r.ok || !res.j || res.j.ok !== true || !res.j.afspraakId) {
+          throw new Error('niet bevestigd');
+        }
+        bevestig(res.j);
+      })
+      .catch(function () {
+        melding('Het vastzetten is niet gelukt. Bel ' + TEL + ' of mail ' + MAIL
+          + ' — dan zetten wij het moment voor u vast.', 'fout');
+      })
+      .finally(function () {
+        stand.bezig = false;
+        if (knop) { knop.disabled = false; knop.innerHTML = oorspronkelijk; }
+      });
+  }
+
+  /* ------------------------------------------------------------ bevestiging */
+
+  function bevestig(antwoord) {
+    leeg(houder);
+    var kaart = el('div', 'bk-klaar');
+    kaart.appendChild(el('h3', 've-h3', 'Het staat in de agenda.'));
+
+    var moment = (antwoord.moment && antwoord.moment.start) || stand.moment.start;
+    /* De DAG komt uit de groepering van de server (stand.dag), niet uit de
+       ISO-string: het kalenderdeel daarvan staat in UTC en kan bij een moment
+       rond middernacht een dag afwijken van de agenda-zone. */
+    var datum = (antwoord.moment && antwoord.moment.datum) || stand.dag;
+    kaart.appendChild(el('p', 've-body',
+      dagLabel(datum, true) + ' om ' + tijdLabel(moment)
+      + ', ' + stand.duur + ' minuten.'));
+
+    /* De Meet-link komt van Google en wordt nooit zelf samengesteld. Is hij er
+       nog niet (Google maakt hem soms een moment later), dan zeggen we dat —
+       niet een gokje dat er echt uitziet. */
+    var online = antwoord.online || {};
+    if (online.deelnameUrl) {
+      var p = el('p', 've-body');
+      var a = el('a', 've-btn ve-btn--primair', 'Open het Google Meet-gesprek');
+      a.href = online.deelnameUrl;
+      a.rel = 'noopener';
+      p.appendChild(a);
+      kaart.appendChild(p);
+      kaart.appendChild(el('p', 've-small', 'Dezelfde link staat in uw bevestigingsmail.'));
+    } else {
+      kaart.appendChild(el('p', 've-body',
+        'U ontvangt de bevestiging met de Google Meet-link per e-mail.'));
+    }
+
+    kaart.appendChild(el('p', 've-small',
+      'Komt het toch niet uit? Bel ' + TEL + ' of mail ' + MAIL + '.'));
+    houder.appendChild(kaart);
+
+    if (window.dataLayer) {
+      window.dataLayer.push({ event: 'vibe_afspraak', lead_type: 'online_gesprek' });
+    }
+  }
+
+  haalMomenten();
+})();

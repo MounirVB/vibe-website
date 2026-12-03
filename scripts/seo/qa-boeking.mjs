@@ -1,0 +1,385 @@
+/* ============================================================================
+   VIBE ENERGY — BROWSER-QA VAN DE PLANNER
+   ----------------------------------------------------------------------------
+   Loopt de planner op /contact in een echte browser door, tegen een NAGEMAAKT
+   eindpunt op dezelfde origin. Dit toetst het gedrag van vibe/boeking.js, niet
+   het platform: welke momenten er in het scherm komen, wat de browser
+   verstuurt, en — het belangrijkste — dat er nooit een knop staat die niets
+   doet.
+
+   Zeven gevallen:
+     ① een bezoeker kiest een moment en krijgt een Meet-link
+     ② de client stuurt precies wat de server verwacht, en niets meer
+     ③ een moment dat net bezet raakt leidt tot een nieuwe lijst
+     ④ valt de agenda weg, dan staat er een terugval met telefoon en mail
+     ⑤ een lege agenda zegt dat hij leeg is
+     ⑥ zonder Meet-link van Google wordt er geen link verzonnen
+     ⑦ er wordt niets van een externe planner geladen
+
+   Playwright-core komt uit een naburig project; er wordt niets geinstalleerd —
+   dezelfde afspraak als in scripts/seo/qa-browser.mjs.
+
+   Draaien:
+     PW=/Users/mounirvanbinsbergen/projects/vibehome/node_modules/playwright-core \
+     node scripts/seo/qa-boeking.mjs
+   ============================================================================ */
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { join, extname, dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const hier = dirname(fileURLToPath(import.meta.url))
+/* De wortel van de site. Als argument mee te geven, anders twee mappen hoger —
+   dit script staat in scripts/seo/. */
+const WORTEL = process.argv[2] || resolve(hier, '..', '..')
+
+const PW = process.env.PW
+  || '/Users/mounirvanbinsbergen/projects/vibehome/node_modules/playwright-core'
+/* playwright-core exporteert geen named ESM-binding vanuit index.js; de
+   module-namespace komt op default te staan. Beide vormen afvangen. */
+const pw = await import(`${PW}/index.mjs`).catch(() => import(`${PW}/index.js`))
+const chromium = pw.chromium || (pw.default && pw.default.chromium)
+if (!chromium) throw new Error('playwright-core geeft geen chromium; controleer het pad in PW')
+
+/* Wat het nagemaakte eindpunt doet. Per test omgezet. */
+let modus = 'goed'
+let postTellingen = 0
+let getTellingen = 0
+
+const MOMENTEN = {
+  ok: true,
+  requestId: 'test',
+  tijdzone: 'Europe/Amsterdam',
+  duurMinuten: 30,
+  dagen: [
+    { datum: '2026-12-08', momenten: [
+      { start: '2026-12-08T08:00:00.000Z', eind: '2026-12-08T08:30:00.000Z' },
+      { start: '2026-12-08T08:30:00.000Z', eind: '2026-12-08T09:00:00.000Z' },
+    ] },
+    { datum: '2026-12-09', momenten: [
+      { start: '2026-12-09T13:00:00.000Z', eind: '2026-12-09T13:30:00.000Z' },
+    ] },
+  ],
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json',
+  '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
+  '.mp4': 'video/mp4', '.ico': 'image/x-icon' }
+
+const server = createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://127.0.0.1')
+
+  if (u.pathname === '/nep/afspraak') {
+    res.setHeader('Content-Type', 'application/json')
+    if (req.method === 'GET') {
+      getTellingen++
+      if (modus === 'stuk') { res.statusCode = 500; res.end(JSON.stringify({ ok: false })); return }
+      if (modus === 'leeg') { res.end(JSON.stringify({ ...MOMENTEN, dagen: [] })); return }
+      res.end(JSON.stringify(MOMENTEN))
+      return
+    }
+    if (req.method === 'POST') {
+      postTellingen++
+      let body = ''
+      for await (const stuk of req) body += stuk
+      if (modus === 'bezet' && postTellingen === 1) {
+        res.statusCode = 409
+        res.end(JSON.stringify({ ok: false, error: 'moment_bezet' }))
+        return
+      }
+      const gestuurd = JSON.parse(body || '{}')
+      res.end(JSON.stringify({
+        ok: true, requestId: 'test', afspraakId: 'afs-1', leadId: 'lead-1', herhaald: false,
+        moment: { start: gestuurd.start, eind: gestuurd.start, tijdzone: 'Europe/Amsterdam',
+          datum: '2026-12-08' },
+        online: { status: modus === 'zonderlink' ? 'pending' : 'success',
+          deelnameUrl: modus === 'zonderlink' ? null : 'https://meet.google.com/abc-defg-hij' },
+        bevestiging: 'Het gesprek staat in de agenda.',
+        _ontvangen: gestuurd,
+      }))
+      return
+    }
+  }
+
+  // Blokkeer alles naar buiten (GTM, Clarity): deze test gaat niet over het web.
+  const pad = u.pathname === '/' ? '/index.html' : u.pathname
+  try {
+    const data = await readFile(join(WORTEL, pad))
+    res.setHeader('Content-Type', TYPES[extname(pad)] ?? 'application/octet-stream')
+    res.end(data)
+  } catch {
+    res.statusCode = 404
+    res.end('niet gevonden')
+  }
+})
+
+const poort = await new Promise(klaar => {
+  server.listen(0, '127.0.0.1', () => klaar(server.address().port))
+})
+const BASIS = `http://127.0.0.1:${poort}`
+
+let fouten = 0
+function check(naam, ok, extra = '') {
+  console.log(`${ok ? '  OK  ' : '  FOUT'} ${naam}${extra ? ' — ' + extra : ''}`)
+  if (!ok) fouten++
+}
+
+const browser = await chromium.launch()
+
+async function nieuwePagina(viewport = { width: 1440, height: 900 }, mobiel = false) {
+  const ctx = await browser.newContext({
+    locale: 'nl-NL', timezoneId: 'Europe/Amsterdam',
+    viewport, isMobile: mobiel, hasTouch: mobiel,
+  })
+  // Alles naar buiten dicht; de pagina laadt GTM en Clarity.
+  await ctx.route('**://**', r => (new URL(r.request().url()).hostname === '127.0.0.1'
+    ? r.continue() : r.abort()))
+  const page = await ctx.newPage()
+  await page.addInitScript(() => {
+    window.VIBE_BOEKING = { endpoint: '/nep/afspraak', site: 'vibe' }
+  })
+  return { ctx, page }
+}
+
+try {
+  /* ── 1 · de happy path ────────────────────────────────────────────────── */
+  console.log('\n① Een bezoeker kiest een moment en krijgt een Meet-link')
+  {
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+
+    await page.waitForSelector('.bk-dag', { timeout: 10_000 })
+    const dagen = await page.locator('.bk-dag').count()
+    check('er staan twee dagen in het scherm', dagen === 2, String(dagen))
+    check('de eerste dag staat aan',
+      (await page.locator('.bk-dag').first().getAttribute('aria-pressed')) === 'true')
+    const dagLabel = (await page.locator('.bk-dag').first().innerText()).replace(/\s+/g, ' ')
+    check('de dagknop draagt een Nederlands label met het aantal', /di 8 dec.*2 vrij/i.test(dagLabel), dagLabel)
+
+    const sloten = await page.locator('.bk-slot').count()
+    check('de eerste dag toont twee tijden', sloten === 2, String(sloten))
+    const eersteTijd = await page.locator('.bk-slot').first().innerText()
+    check('de tijd staat in de zone van de agenda (09:00 bij 08:00Z)',
+      eersteTijd.trim() === '09:00', eersteTijd.trim())
+
+    check('er is nog geen formulier vóór een keuze',
+      (await page.locator('#bk-formulier').count()) === 0)
+
+    await page.locator('.bk-slot').first().click()
+    await page.waitForSelector('#bk-formulier', { timeout: 5_000 })
+    check('na de keuze staat het formulier er', true)
+    check('en de focus staat in het naamveld',
+      (await page.evaluate(() => document.activeElement?.id)) === 'bk-naam')
+    const gekozen = await page.locator('.bk-gekozen').innerText()
+    check('het gekozen moment staat voluit in het scherm',
+      /dinsdag 8 december.*09:00/i.test(gekozen), gekozen)
+
+    await page.fill('#bk-naam', 'Jan Jansen')
+    await page.fill('#bk-email', 'jan@bedrijf.nl')
+    await page.fill('#bk-tel', '0612345678')
+    await page.fill('#bk-vraag', 'Onze aansluiting zit vol.')
+    await page.click('#bk-verstuur')
+
+    await page.waitForSelector('.bk-klaar', { timeout: 10_000 })
+    const klaar = await page.locator('.bk-klaar').innerText()
+    check('de bevestiging staat er', /staat in de agenda/i.test(klaar), klaar.split('\n')[0])
+    check('het moment staat in de bevestiging', /dinsdag 8 december.*09:00/i.test(klaar), klaar)
+    const link = page.locator('.bk-klaar a[href^="https://meet.google.com"]')
+    check('de Meet-link staat er als knop', (await link.count()) === 1)
+    check('en wijst naar de link die de server gaf',
+      (await link.getAttribute('href')) === 'https://meet.google.com/abc-defg-hij')
+    await ctx.close()
+  }
+
+  /* ── 2 · wat de browser verstuurde ───────────────────────────────────── */
+  console.log('\n② De client stuurt precies wat de server verwacht')
+  {
+    const { ctx, page } = await nieuwePagina()
+    let verzonden = null
+    page.on('request', r => {
+      if (r.url().includes('/nep/afspraak') && r.method() === 'POST') {
+        try { verzonden = JSON.parse(r.postData() ?? '{}') } catch { /* laat staan */ }
+      }
+    })
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-slot')
+    await page.locator('.bk-slot').nth(1).click()
+    await page.fill('#bk-naam', 'Jan')
+    await page.fill('#bk-email', 'jan@bedrijf.nl')
+    await page.click('#bk-verstuur')
+    await page.waitForSelector('.bk-klaar', { timeout: 10_000 })
+
+    check('de start is het exacte moment uit de lijst',
+      verzonden?.start === '2026-12-08T08:30:00.000Z', String(verzonden?.start))
+    check('de honeypot gaat leeg mee',
+      verzonden?.metadata?.company === '', JSON.stringify(verzonden?.metadata?.company))
+    check('de verstreken tijd gaat mee', typeof verzonden?.metadata?.elapsed_ms === 'number')
+    check('het merk gaat mee', verzonden?.site === 'vibe')
+    const sleutels = Object.keys(verzonden ?? {}).sort().join(',')
+    check('en er gaat geen adviseur, type, duur of eindtijd mee',
+      !/resource|afspraaktype|duur|eind|tijdzone/i.test(sleutels), sleutels)
+    await ctx.close()
+  }
+
+  /* ── 3 · het moment is net bezet ─────────────────────────────────────── */
+  console.log('\n③ Een moment dat net bezet raakt is geen doodlopend pad')
+  {
+    modus = 'bezet'
+    postTellingen = 0
+    getTellingen = 0
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-slot')
+    const getVoor = getTellingen
+    await page.locator('.bk-slot').first().click()
+    await page.fill('#bk-naam', 'Jan')
+    await page.fill('#bk-email', 'jan@bedrijf.nl')
+    await page.click('#bk-verstuur')
+    await page.waitForFunction(
+      () => (document.getElementById('bk-status')?.textContent ?? '').includes('bezet'),
+      null, { timeout: 10_000 })
+    const melding = await page.locator('#bk-status').innerText()
+    check('het scherm zegt dat het moment bezet is', /net bezet/i.test(melding), melding)
+    check('en de lijst is opnieuw opgehaald', getTellingen > getVoor,
+      `${getVoor} → ${getTellingen}`)
+    check('de tijden staan er weer', (await page.locator('.bk-slot').count()) === 2)
+    check('er staat geen bevestiging', (await page.locator('.bk-klaar').count()) === 0)
+    await ctx.close()
+  }
+
+  /* ── 4 · de agenda valt weg ──────────────────────────────────────────── */
+  console.log('\n④ Zonder agenda geen dode knop')
+  {
+    modus = 'stuk'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-terugval', { timeout: 10_000 })
+    const tekst = await page.locator('.bk-terugval').innerText()
+    check('er staat een terugval met een reden', /niet op te halen/i.test(tekst), tekst.split('\n')[1])
+    check('met een telefoonnummer dat werkt',
+      (await page.locator('.bk-terugval a[href^="tel:"]').count()) === 1)
+    check('en een mailadres', (await page.locator('.bk-terugval a[href^="mailto:"]').count()) === 1)
+    check('er staat geen knop die niets doet', (await page.locator('.bk-slot, .bk-dag').count()) === 0)
+    check('het vragenformulier op de pagina blijft bestaan',
+      (await page.locator('#ct-formulier').count()) === 1)
+    await ctx.close()
+  }
+
+  /* ── 5 · geen vrije momenten ─────────────────────────────────────────── */
+  console.log('\n⑤ Een lege agenda zegt dat hij leeg is')
+  {
+    modus = 'leeg'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-terugval', { timeout: 10_000 })
+    check('het scherm zegt dat er geen momenten vrij zijn',
+      /geen vrije momenten/i.test(await page.locator('.bk-terugval').innerText()))
+    await ctx.close()
+  }
+
+  /* ── 6 · de link is er nog niet ──────────────────────────────────────── */
+  console.log('\n⑥ Zonder Meet-link wordt er geen link verzonnen')
+  {
+    modus = 'zonderlink'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-slot')
+    await page.locator('.bk-slot').first().click()
+    await page.fill('#bk-naam', 'Jan')
+    await page.fill('#bk-email', 'jan@bedrijf.nl')
+    await page.click('#bk-verstuur')
+    await page.waitForSelector('.bk-klaar', { timeout: 10_000 })
+    const klaar = await page.locator('.bk-klaar').innerText()
+    check('het scherm belooft de link per mail', /per e-mail/i.test(klaar), klaar)
+    check('en er staat geen verzonnen meet-URL',
+      (await page.locator('.bk-klaar a[href*="meet.google.com"]').count()) === 0)
+    await ctx.close()
+  }
+
+  /* ── 7b · op een telefoon ────────────────────────────────────────────── */
+  console.log('\n⑦b Op 390 px schuift er niets, en elke knop is te raken')
+  {
+    modus = 'goed'
+    const { ctx, page } = await nieuwePagina({ width: 390, height: 844 }, true)
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-slot', { timeout: 10_000 })
+
+    const schuift = await page.evaluate(() =>
+      document.documentElement.scrollWidth > window.innerWidth + 1)
+    check('de pagina schuift niet horizontaal', schuift === false,
+      await page.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`))
+
+    /* De dagenrij MAG schuiven — dat is de bewuste keuze op smal — maar binnen
+       zijn eigen container en niet in de pagina. */
+    const dagenBinnen = await page.evaluate(() => {
+      const r = document.querySelector('.bk-dagen')
+      return r ? r.getBoundingClientRect().width <= window.innerWidth : false
+    })
+    check('de dagenrij blijft binnen de viewport', dagenBinnen === true)
+
+    const klein = await page.evaluate(() => {
+      const uit = []
+      for (const el of document.querySelectorAll('.bk-dag,.bk-slot')) {
+        const r = el.getBoundingClientRect()
+        if (r.height < 44) uit.push(`${el.className.split(' ')[0]} ${Math.round(r.height)}px`)
+      }
+      return uit
+    })
+    check('elke dag- en tijdknop haalt 44 px hoogte', klein.length === 0, klein.slice(0, 3).join(', '))
+
+    const kolommen = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.bk-slot')].slice(0, 3)
+        .map(e => Math.round(e.getBoundingClientRect().width))
+      return b.join(',')
+    })
+    check('de tijdknoppen staan in gelijke kolommen', new Set(kolommen.split(',')).size === 1,
+      kolommen)
+
+    // En het formulier moet op een telefoon ook te gebruiken zijn.
+    await page.locator('.bk-slot').first().click()
+    await page.waitForSelector('#bk-formulier')
+    const naRij = await page.evaluate(() =>
+      document.documentElement.scrollWidth > window.innerWidth + 1)
+    check('ook met het formulier open schuift er niets', naRij === false)
+    const veldBreed = await page.evaluate(() => {
+      const i = document.getElementById('bk-naam')
+      return i ? i.getBoundingClientRect().width <= window.innerWidth : false
+    })
+    check('het naamveld past binnen de viewport', veldBreed === true)
+    check('de privacyregel met de link staat onder de knop',
+      (await page.locator('.bk-privacy a[href="/privacy"]').count()) === 1)
+    await ctx.close()
+  }
+
+  /* ── 7 · de oude planner is weg ──────────────────────────────────────── */
+  console.log('\n⑦ Geen externe planner meer in de pagina')
+  {
+    modus = 'goed'
+    const { ctx, page } = await nieuwePagina()
+    const buitenaf = []
+    page.on('request', r => {
+      const h = new URL(r.url()).hostname
+      if (h !== '127.0.0.1') buitenaf.push(h)
+    })
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-dag')
+    await page.locator('.ct-kanaal a[href="#plan"]').click()
+    check('de kanalenkaart wijst naar de planner op dezelfde pagina',
+      page.url().endsWith('#plan'), page.url().slice(-12))
+    check('er wordt niets van een externe planner geladen',
+      !buitenaf.some(h => /calendly|cal\.com|acuity|setmore/i.test(h)),
+      [...new Set(buitenaf)].join(', ') || 'niets naar buiten')
+    const html = await page.content()
+    check('en de opmaak noemt er ook geen', !/calendly/i.test(html))
+    await ctx.close()
+  }
+} finally {
+  await browser.close()
+  server.close()
+}
+
+console.log('\n' + '─'.repeat(60))
+console.log(`BOEKING-BROWSER = ${fouten === 0 ? 'OK' : 'MISLUKT'}`)
+console.log(`ASSERTION FAILURES = ${fouten}`)
+process.exit(fouten === 0 ? 0 : 1)
