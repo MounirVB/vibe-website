@@ -114,18 +114,48 @@ export const ROLLEN = witteLijst({
    §8 en §44. `entiteit` zegt waar het rapport over GAAT, en dat bepaalt de
    toerekening: een verblijfsobject krijgt nooit het dak van een pand. */
 /* ============================================================================
-   HOE LANG EEN KERNRAPPORT MAG ZIJN — §49
+   HOE LANG EEN KERNRAPPORT HOORT TE ZIJN — §30, EN NIET §49
    ----------------------------------------------------------------------------
-   §49 van de opdracht noemt drie bereiken. Zij staan hier als DATA en niet in
-   een commentaarregel, zodat een poort ze kan toetsen en een overschrijding
-   opvalt vóór een oplevering.
+   HET PARAGRAAFNUMMER WAS FOUT, en dat is gemeten op de opdracht zelf:
+
+     ## 30. Rapportagelengtes          ← de bereiken hieronder
+     ## 49. Algemene uitvoeringsregel  ← ontbrekende API-sleutels
+
+   Tot 3 december 2026 noemden de meldingen van `binnenBladgrens()` §49. Een
+   poort die het verkeerde artikel aanhaalt, stuurt de lezer naar de verkeerde
+   eis; de verwijzing staat nu overal op §30.
+
+   §30 NOEMT VIER TYPEN MET GETALLEN, en dat zijn precies de vier in
+   `BLADGRENZEN`:
+
+     Gebiedsrapportage        5–8 pagina's
+     Bedrijfspand             6–9 pagina's
+     Individueel appartement  4–6 pagina's
+     Appartementencomplex     6–9 pagina's   ← ontbrak hier, 3 december 2026
+
+   Voor VvE ("compact en contextafhankelijk") en Portefeuille ("dynamisch")
+   noemt §30 geen getal, en voor de overige zeven `VASTGOEDTYPEN` komt hij er
+   niet in voor. Daar wordt dus niets getoetst en niets verzonnen.
+
+   HET IS EEN STREEFWAARDE EN GEEN LIMIET. §30 zegt letterlijk "Streef naar" en
+   in dezelfde paragraaf "Verwijder geen essentiële informatie om een
+   paginalimiet te halen". Daarom draagt de uitkomst een STAND die een
+   aanroeper RAPPORTEERT, en is `blokkerend` altijd false. Een poort die hierop
+   zou blokkeren, dwingt precies af wat §30 verbiedt.
+
+   EN DAT IS NIET DE KANT WAAR DE OVERSCHRIJDING ZIT. Gemeten op de uitgeleverde
+   set met de opgeslagen browsermeting: de inhoud van de gebiedsrapportage is
+   1.067 tot 1.539 mm op een bladbudget van 239 mm — 5 tot 7 bladen op een band
+   van 5 tot 8 — en zij rendert als 9. Die twee tot vier bladen zijn
+   VERSNIPPERING in de bladvuller, niet inhoud. Dat is een eigen meetronde in
+   `render.mjs` en niet op te lossen met een getal in dit bestand.
 
    DE OMSLAG TELT NIET MEE. Elk kernrapport opent met één donker blad met de
    titel en de ontvanger erop (`blad--donker`), zonder inhoudsblok. Dat is een
-   ontwerpkeuze die §49 juist vraagt — "commercieel overtuigend" — en geen
+   ontwerpkeuze die §29 juist vraagt — "commercieel overtuigender" — en geen
    inhoud. De grenzen gelden voor de INHOUDSBLADEN.
 
-   WAT ER IS GEMETEN, 1 december 2026, vóór en na de compactie van §49, in
+   WAT ER IS GEMETEN, 1 december 2026, vóór en na de compactie, in
    INHOUDSBLADEN (de PDF's zijn er één meer, de omslag):
 
      type           voor   na    grens    binnen
@@ -136,7 +166,7 @@ export const ROLLEN = witteLijst({
    Alle drie zijn drie bladen korter en alle drie zijn één blad te lang. Dat
    wordt hier niet weggeschreven.
 
-   WAT DE COMPACTIE WEL EN NIET HEEFT GEDAAN. Er is geen bewering, geen
+   WAT DE COMPACTIE WEL EN NIET HEEFT GEDAAN — en §30 vraagt dat ook zo: er is geen bewering, geen
    voorbehoud en geen bronvermelding verdwenen. Vier blokken zijn naar de
    technische bijlage verhuisd, elk omdat het detail of verantwoording achteraf
    is en niet een uitspraak over deze lezer:
@@ -173,43 +203,100 @@ export const ROLLEN = witteLijst({
    defect, en de speling van 18 mm is al één keer op 12 mm getest en toen
    teruggedraaid. Die stap vraagt een eigen meetronde en staat niet in deze.
    ========================================================================== */
-export const BLADGRENZEN = Object.freeze({
+/* `witteLijst()` EN NIET `Object.freeze()`, en dat is een gemeten gat en geen
+   netheid. Een objectliteraal erft van `Object.prototype`, dus
+   `BLADGRENZEN['constructor']` gaf een FUNCTIE. Die is waarheidswaar, en
+   `binnenBladgrens('constructor', 11)` antwoordde daarom `ok: true` MET
+   `waarom: null` — zij deed alsof de band was getoetst en gehaald. Dezelfde
+   val als in `witte-lijst.mjs` staat beschreven, in hetzelfde bestand waar
+   `ROLLEN` en `VASTGOEDTYPEN` hem al dicht hebben. */
+export const BLADGRENZEN = witteLijst({
   gebied: Object.freeze({ min: 5, max: 8 }),
   bedrijfspand: Object.freeze({ min: 6, max: 9 }),
   appartement: Object.freeze({ min: 4, max: 6 }),
+  /* "Appartementencomplex: 6–9 pagina's", §30. Dit type ontbrak hier terwijl
+     §30 hem met getallen noemt, en de uitgeleverde complexrapportage is
+     daardoor nooit tegen zijn eigen band gelegd (gemeten: 11 pagina's, 10
+     inhoudsbladen). */
+  complex: Object.freeze({ min: 6, max: 9 }),
 });
 
 /**
- * Valt het aantal INHOUDSBLADEN binnen de grens van §49?
+ * De vier standen die `binnenBladgrens()` kan vaststellen.
+ *
+ * `NIET_GETOETST` is de belangrijkste van de vier: zonder hem is "er is geen
+ * band" niet te onderscheiden van "de band is gehaald", en dat verschil is
+ * precies waar deze functie op omviel.
+ */
+export const BLADSTAND = witteLijst({
+  BINNEN: 'BINNEN',
+  BOVEN_STREEF: 'BOVEN_STREEF',
+  ONDER_STREEF: 'ONDER_STREEF',
+  NIET_GETOETST: 'NIET_GETOETST',
+});
+
+/**
+ * Hoe het aantal INHOUDSBLADEN zich verhoudt tot de streefwaarde van §30.
  *
  * `bladen` is het aantal bladen van het kernrapport INCLUSIEF de omslag;
- * `metOmslag` zegt of die erbij zat. Een type zonder grens geeft `ok: true`
- * met de reden erbij — niet elk rapportagetype staat in §49, en een poort die
- * dat als fout leest, zou een grens verzinnen.
+ * `metOmslag` zegt of die erbij zat.
+ *
+ * DE UITKOMST DWINGT NIETS AF. §30 zegt "Streef naar" en in dezelfde paragraaf
+ * "Verwijder geen essentiële informatie om een paginalimiet te halen", dus
+ * `blokkerend` is altijd false en `stand` is wat een aanroeper rapporteert.
+ *
+ * @param {string} type    sleutel uit VASTGOEDTYPEN
+ * @param {number} bladen  bladen van het kernrapport
+ * @returns {{ok: boolean, stand: string, inhoud: number|null,
+ *            grens: {min: number, max: number}|null, blokkerend: boolean,
+ *            waarom: string}}
  */
 export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
+  const nietGetoetst = (waarom, inhoud = null) => ({
+    ok: true, stand: BLADSTAND.NIET_GETOETST, inhoud, grens: null, blokkerend: false, waarom,
+  });
+
+  if (typeof type !== 'string' || !type) {
+    return nietGetoetst('er is geen rapportagetype meegegeven, dus er is geen band om tegen te leggen');
+  }
+  /* GEEN WAARHEIDSWAARDE OP `bladen`. `0` is waarheidsonwaar en zou als
+     "ontbreekt" lezen, en `NaN` glipt door elke vergelijking: `NaN < 5` en
+     `NaN > 8` zijn beide false, dus een afwezig bladaantal kwam uit op
+     "binnen de band". Een document van nul bladen bestaat niet; dat is geen
+     bandoverschrijding maar een meting die niet is gelukt. */
+  if (!Number.isInteger(bladen) || bladen < 1) {
+    return nietGetoetst(
+      `'${type}': ${JSON.stringify(bladen)} is geen bladaantal, dus er is niets getoetst`,
+    );
+  }
+
   const grens = BLADGRENZEN[type];
   const inhoud = metOmslag ? bladen - 1 : bladen;
   if (!grens) {
-    return {
-      ok: true, inhoud, grens: null,
-      waarom: `§49 noemt geen bladgrens voor '${type}'; er wordt niets getoetst en niets verzonnen`,
-    };
+    return nietGetoetst(
+      `§30 noemt geen paginabereik voor '${type}'; er wordt niets getoetst en niets verzonnen`,
+      inhoud,
+    );
   }
   if (inhoud < grens.min) {
     return {
-      ok: false, inhoud, grens,
-      waarom: `${inhoud} inhoudsbladen, en §49 vraagt minstens ${grens.min}. Een rapport dat te `
-        + 'kort is, mist waarschijnlijk een module die leeg is gebleven',
+      ok: false, stand: BLADSTAND.ONDER_STREEF, inhoud, grens, blokkerend: false,
+      waarom: `${inhoud} inhoudsbladen, en §30 streeft naar minstens ${grens.min}. Een rapport dat `
+        + 'te kort is, mist waarschijnlijk een module die leeg is gebleven',
     };
   }
   if (inhoud > grens.max) {
     return {
-      ok: false, inhoud, grens,
-      waarom: `${inhoud} inhoudsbladen, en §49 staat er hoogstens ${grens.max} toe`,
+      ok: false, stand: BLADSTAND.BOVEN_STREEF, inhoud, grens, blokkerend: false,
+      waarom: `${inhoud} inhoudsbladen, en §30 streeft naar hoogstens ${grens.max}. §30 verbiedt in `
+        + 'dezelfde paragraaf om hiervoor informatie weg te halen, dus dit is een melding en geen '
+        + 'afkeuring: de winst hoort uit de bladvuller te komen',
     };
   }
-  return { ok: true, inhoud, grens, waarom: null };
+  return {
+    ok: true, stand: BLADSTAND.BINNEN, inhoud, grens, blokkerend: false,
+    waarom: `${inhoud} inhoudsbladen, binnen de ${grens.min}–${grens.max} van §30`,
+  };
 }
 
 export const VASTGOEDTYPEN = witteLijst({
