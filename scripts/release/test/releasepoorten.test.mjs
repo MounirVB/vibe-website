@@ -201,12 +201,29 @@ describe('releasebranch.mjs — de negen controles van §58', () => {
 describe('herstelproef.mjs — §60: een procedure zonder testbewijs is onvoldoende', () => {
   const uitkomst = draai('herstelproef.mjs', ['--json']);
 
-  test('de proef draait en zet alle zeven onderdelen terug', () => {
+  /* ==========================================================================
+     DEZE TOETS PINDE HET DEFECT VAST, en dat is in dit project al eens eerder
+     gebeurd. Hij eiste `totaal === 7` — en zijn EIGEN faalboodschap somde de
+     NEGEN onderdelen van §60 op. Zolang de proef zeven onderdelen draaide,
+     stond hij groen en bevestigde hij het gat in plaats van het te vinden.
+
+     Hij is nu omgedraaid: de noemer komt uit de proef zelf (`paragraaf_60`),
+     die haar op haar beurt tegen de opdracht laat leggen door
+     `herstelproef-dekking.test.mjs`. Een getal staat hier niet meer.
+     ====================================================================== */
+  test('de proef draait en zet ELK onderdeel van §60 terug', () => {
     assert.ok(uitkomst.json, `geen JSON uit de herstelproef. stderr: ${uitkomst.stderr.slice(0, 400)}`);
-    assert.equal(uitkomst.json.totaal, 7,
-      `${uitkomst.json.totaal} onderdelen. §60 noemt databaseback-up, gegevensherstel, `
-      + 'configuratieherstel, rapportageherstel, geografische dataversies, Capacity-snapshots, '
-      + 'schedulerherstel, queueherstel en release-rollback.');
+    assert.ok(Array.isArray(uitkomst.json.paragraaf_60) && uitkomst.json.paragraaf_60.length > 0,
+      'de proef draagt geen §60-register; dan is er geen noemer en meet deze toets niets');
+    assert.equal(uitkomst.json.totaal, uitkomst.json.paragraaf_60.length,
+      `${uitkomst.json.totaal} onderdelen tegen ${uitkomst.json.paragraaf_60.length} in §60: `
+      + uitkomst.json.paragraaf_60.join(', '));
+
+    const nietGedraaid = uitkomst.json.onderdelen.filter((o) => o.gedraaid === false);
+    assert.deepEqual(nietGedraaid.map((o) => o.naam), [],
+      'een onderdeel kon niet draaien; dat is NIET GEDRAAID en geen PASS — '
+      + 'ontbreekt PostgreSQL op deze machine, dan is dat de reden');
+
     const mislukt = uitkomst.json.onderdelen.filter((o) => !o.ok);
     assert.deepEqual(mislukt.map((o) => o.naam), [], 'een onderdeel is niet teruggezet');
     assert.equal(uitkomst.json.oordeel, 'PASS');
@@ -231,11 +248,17 @@ describe('herstelproef.mjs — §60: een procedure zonder testbewijs is onvoldoe
       uitkomst.json.negatieve_proef.toelichting);
   });
 
-  test('de proef vergelijkt op INHOUD en niet op aantal bestanden', () => {
+  test('de proef vergelijkt op INHOUD en niet op aantal bestanden of tabellen', () => {
     for (const o of uitkomst.json.onderdelen) {
       assert.ok(o.begin?.hash && o.na?.hash, `${o.naam} draagt geen begin- en eindvingerafdruk`);
       assert.equal(o.na.hash, o.begin.hash, `${o.naam}: de vingerafdrukken wijken af`);
-      assert.ok(o.begin.bytes > 0, `${o.naam} heeft nul bytes; dan is er niets gemeten`);
+      /* TWEE SOORTEN ONDERDELEN, TWEE MATEN. Een mapproef meet bytes; een
+         databaseproef meet tabellen met hun rijen. Nul van allebei betekent
+         dat er niets is klaargezet en dus niets is gemeten. */
+      const omvang = typeof o.begin.bytes === 'number' ? o.begin.bytes : o.begin.tabellen;
+      assert.equal(typeof omvang, 'number',
+        `${o.naam} draagt geen omvangsmaat; dan is niet te zien of er iets stond`);
+      assert.ok(omvang > 0, `${o.naam} heeft nul omvang; dan is er niets gemeten`);
     }
   });
 
@@ -243,11 +266,38 @@ describe('herstelproef.mjs — §60: een procedure zonder testbewijs is onvoldoe
     const bron = readFileSync(join(WORTEL, 'scripts', 'release', 'herstelproef.mjs'), 'utf8');
     const code = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-    /* GEEN GIT-HANDELING. Er werken meerdere sessies in deze repository; een
-       `git reset` of `git clean` hier zou werk van een andere sessie kunnen
-       opruimen. De rollback wordt daarom op een KOPIE gemeten. */
-    assert.ok(!/spawnSync|execSync|exec\(/.test(code),
-      'de herstelproef start een kindproces; zij hoort geen git of shell aan te roepen');
+    /* GEEN GIT-HANDELING EN GEEN SHELL. Er werken meerdere sessies in deze
+       repository; een `git reset` of `git clean` hier zou werk van een andere
+       sessie kunnen opruimen. De rollback wordt daarom op een KOPIE gemeten.
+
+       DEZE ASSERTIE WAS `!/spawnSync|execSync|exec\(/` met de boodschap "zij
+       start een kindproces". Dat kon zij ook niet anders: er was geen
+       databaseproef. §60 vraagt die wél, en een pg_dump is geen JavaScript.
+
+       De eis is daarom scherper geworden in plaats van ruimer: een shell mag
+       nog steeds niet (`execSync`, `exec(`, `spawnSync` blijven verboden), en
+       van de kindprocessen die er wél zijn moet ELK van de vijf toegestane
+       PostgreSQL-programma's zijn. `git` mag door dit script nooit worden
+       aangeroepen. */
+    assert.ok(!/\bspawnSync\b|\bexecSync\b|\bexec\(/.test(code),
+      'de herstelproef roept een shell of een ongebonden kindproces aan');
+
+    const TOEGESTAAN = new Set(['initdb', 'pg_ctl', 'psql', 'pg_dump', 'pg_restore']);
+    const alle = [...code.matchAll(/execFileSync\(/g)].length;
+    const gebonden = [...code.matchAll(/execFileSync\(\s*join\(pgMap,\s*\w+\)\s*,/g)].length;
+    assert.ok(alle > 0,
+      'er is geen enkel kindproces meer; dan draait de databaseproef van §60 niet');
+    assert.equal(gebonden, alle,
+      `${alle - gebonden} van de ${alle} execFileSync-aanroepen starten iets anders dan een `
+      + 'programma uit de PostgreSQL-map; alleen `join(pgMap, <naam>)` is toegestaan');
+    /* En de BINAIRE NAMEN die het script doorgeeft, staan op de lijst. */
+    const namen = [...code.matchAll(/draai\(\s*'([a-z_]+)'/g)].map((m) => m[1]);
+    assert.ok(namen.length > 0, 'er worden geen programmanamen doorgegeven; dan meet deze regel niets');
+    for (const n of namen) {
+      assert.ok(TOEGESTAAN.has(n), `het script roept '${n}' aan; alleen de vijf pg-programma's mogen`);
+    }
+    assert.ok(!/['"`]git['"`]/.test(code),
+      'de herstelproef noemt git als programma; zij hoort geen git-handeling te doen');
 
     /* ELKE `rmSync` MOET BINNEN DE WEGWERPMAP VALLEN. De proef verwijdert met
        opzet bestanden — dat is de schade — en de enige garantie dat dat niet in

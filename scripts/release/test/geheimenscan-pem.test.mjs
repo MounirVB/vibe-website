@@ -34,6 +34,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { trefferIn, synthetischeVoorbeelden } from '../../../intelligence/ops/geheimenscan.mjs';
+
 const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SCANNER = join(WORTEL, 'intelligence', 'ops', 'geheimenscan.mjs');
 
@@ -184,10 +186,67 @@ describe('de scanlus past het patroon toe op het HELE bestand', () => {
   test('de uitzonderingsmarkering geldt ook voor een meerregelige treffer', () => {
     /* Anders kan een fixture die met reden een sleutelvorm draagt, niet meer
        worden vrijgegeven en wordt de poort onbruikbaar streng — de spiegelfout
-       van het gat dat hier is gedicht. */
+       van het gat dat hier is gedicht.
+
+       DEZE ASSERTIE LAS EERST DE BRONTEKST en zocht het woord dat de
+       markering vormt binnen 1.200 tekens na de lus. Dat is een proxy: hij
+       breekt zodra de check een naam krijgt, en hij bewijst niet dat de
+       vrijgave WERKT. Sinds de scanner `trefferIn()` exporteert, is het
+       gedrag zelf te meten; de broncontrole blijft eronder staan als
+       structurele vangnet, nu op de naam van de gedeelde controle. */
     const na = bron.slice(bron.indexOf('if (!p.meerregelig) continue;'));
-    assert.match(na.slice(0, 1200), /geheimenscan/,
-      'de meerregelige lus kent de uitzonderingsmarkering niet');
+    assert.match(na.slice(0, 1200), /VRIJGAVE\.test/,
+      'de meerregelige lus legt de vrijgavecontrole niet meer aan');
+  });
+});
+
+/* ============================================================================
+   HETZELFDE, MAAR GEMETEN OP GEDRAG IN PLAATS VAN OP BRONTEKST
+   ----------------------------------------------------------------------------
+   De vier toetsen hierboven lezen de BRON van de poort. Dat is nodig —
+   structuur die wegvalt, valt anders niet op — maar het is geen bewijs dat
+   de poort doet wat de structuur belooft. Precies dat verschil heeft hier een
+   echte RSA-sleutel van 1.704 bytes doorgelaten terwijl de toets 12/12 groen
+   stond.
+
+   GEEN ENKELE SLEUTELVORM STAAT LETTERLIJK IN DIT BESTAND. De waarden komen
+   uit `synthetischeVoorbeelden()` van de poort zelf en worden per run random
+   opgebouwd; dit bestand is gevolgd materiaal in een publieke repository.
+========================================================================== */
+describe('de poort VINDT de meerregelige vorm werkelijk, en laat een vrijgave staan', () => {
+  const pemVoorbeeld = () => synthetischeVoorbeelden()
+    .find((v) => v.naam === 'privésleutel in PEM-vorm').tekst;
+
+  test('een synthetische PEM-sleutel levert een bevinding op', () => {
+    const b = trefferIn(pemVoorbeeld(), { bestand: 'synthetisch' });
+    assert.ok(b.some((x) => x.patroon === 'privésleutel in PEM-vorm'),
+      'de poort vindt een geldige meerregelige PEM-vorm niet; dan blokkeert zij niets');
+  });
+
+  test('de bevinding draagt NOOIT de sleutel zelf', () => {
+    const tekst = pemVoorbeeld();
+    const b = trefferIn(tekst, { bestand: 'synthetisch' });
+    const lichaam = tekst.split('\n')[1];
+    for (const x of b) {
+      assert.ok(!JSON.stringify(x).includes(lichaam),
+        'het lichaam van de sleutel staat in de bevinding; dat is een tweede blootstelling');
+    }
+  });
+
+  test('een regel met de vrijgavemarkering erboven geeft GEEN bevinding', () => {
+    /* De markering wordt hier opgebouwd en niet uitgeschreven, zodat dit
+       bestand zelf niet als vrijgegeven leest voor een latere lezer. */
+    const markering = `/* ${'geheimenscan'}: ok — synthetische fixture van de toets */`;
+    const b = trefferIn(`${markering}\n${pemVoorbeeld()}`, { bestand: 'synthetisch' });
+    assert.deepEqual(b, [],
+      'de vrijgavemarkering werkt niet voor een meerregelige treffer; dan is elke fixture\n'
+      + 'met een sleutelvorm een blokkerende bevinding en wordt de poort uitgezet');
+  });
+
+  test('zonder die markering komt dezelfde tekst er NIET door', () => {
+    const b = trefferIn(`/* een gewoon commentaar */\n${pemVoorbeeld()}`, { bestand: 'synthetisch' });
+    assert.ok(b.length > 0,
+      'een tekst zonder vrijgave komt er ook door; dan betekent de markering niets');
   });
 });
 
