@@ -1,0 +1,3330 @@
+[
+ {
+  "naam": "rapportage-engine",
+  "families": [
+   "RPT"
+  ],
+  "eigendom": [
+   "scripts/rapport/render.mjs",
+   "scripts/rapport/modules.mjs",
+   "scripts/rapport/module-*.mjs",
+   "scripts/rapport/grafiek.mjs",
+   "scripts/rapport/bladkeuring.mjs",
+   "scripts/rapport/contracten.mjs",
+   "scripts/rapport/test/** (eigen nieuwe toetsen)"
+  ],
+  "clusters": [
+   {
+    "wat": "Geplande netuitbreidingen (§18, tiende onderwerp) bestaan nergens in de repository",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-0b0a0f72"
+    ]
+   },
+   {
+    "wat": "NET-01 draagt de tien onderwerpen en de drie kanalen van §18 niet in zijn acceptatiecriteria",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-38f4bac8"
+    ]
+   },
+   {
+    "wat": "De bronsleutel transportvormenregister ontbreekt in RECHTEN, waardoor het Authority-product niet openbaar kan",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-491ed617"
+    ]
+   },
+   {
+    "wat": "Netbeheerder Intelligence is niet in het dashboard geïntegreerd, terwijl §40 het expliciet noemt",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-5a28fcf5"
+    ]
+   },
+   {
+    "wat": "Geen toets op module-infrastructuur.mjs, de rapportagekant van dit onderdeel",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-6c062fa9"
+    ]
+   },
+   {
+    "wat": "Capacity Intelligence is niet in Netbeheerder Intelligence geïntegreerd, en de reden die de klant leest is onwaar geworden",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-7082e682"
+    ]
+   },
+   {
+    "wat": "Het bronnenveld van het rapportblad is structureel leeg: module.bronnen = [] in elk rapport",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-b156b202"
+    ]
+   },
+   {
+    "wat": "Het §18-kanaal 'commerciële opvolging' draagt de informatie niet; alleen één booleaanse vlag",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-c77f8ad0"
+    ]
+   },
+   {
+    "wat": "Collectieve energiesystemen (§18, negende onderwerp) als netbeheerdersaanbod ontbreekt",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-e8245212"
+    ]
+   },
+   {
+    "wat": "Geografische visualisaties in de rapportage (§29 noemt ze expliciet als te verbeteren onderdeel)",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2562c729"
+    ]
+   },
+   {
+    "wat": "De bladgrens van §30 wordt nergens afgedwongen",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-48c3c3dd"
+    ]
+   },
+   {
+    "wat": "De managementsamenvatting mist twee van §32's zes verplichte punten, en de vervolgstap valt weg op vier van de vijf paden",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-6d111ee2"
+    ]
+   },
+   {
+    "wat": "Alle twaalf niet-weigerende voorbeelden zitten boven hun bladmaximum",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-8b576821"
+    ]
+   },
+   {
+    "wat": "RPT-03 verwijst naar een bestand dat in het document dood is",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-8c8785f6"
+    ]
+   },
+   {
+    "wat": "Zeven à acht van §33's vijftien voorbeeldtypen bestaan niet",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-a3663d0b"
+    ]
+   },
+   {
+    "wat": "Toetsdekking op §32 en op de bladband",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-c780cd95"
+    ]
+   },
+   {
+    "wat": "Er is geen route voor een woonplaats-, wijk- of buurtrapportage",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-cdbf1bbe"
+    ]
+   },
+   {
+    "wat": "Geen voorbeeldrapportage van de overgang tussen de drie rapportageniveaus",
+    "req": [
+     "RPT-01",
+     "RPT-02",
+     "RPT-03",
+     "RPT-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-e7103e4c"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "rapportniveaus",
+  "families": [
+   "NIV",
+   "OFF"
+  ],
+  "eigendom": [
+   "scripts/rapport/niveaus.mjs",
+   "scripts/rapport/businesscase.mjs",
+   "scripts/rapport/offerte/**",
+   "api/rapport/niveaus.js",
+   "api/rapport/intern-niveaus.js",
+   "api/test/** (eigen nieuwe toetsen)"
+  ],
+  "clusters": [
+   {
+    "wat": "Mutatiedekking raakt alleen de prijspoort, niet de rekenkunde zelf",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-03325e4d"
+    ]
+   },
+   {
+    "wat": "De ontbrekende-postenlijst in het 422-antwoord van de interne route is altijd leeg",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-0a733e02"
+    ]
+   },
+   {
+    "wat": "Scenario's en gevoeligheidsanalyses zijn vaste lijsten in de code en geen configuratie",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-106269be"
+    ]
+   },
+   {
+    "wat": "Rendementsparameters zijn niet configureerbaar maar hard in de code",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-1f79c117"
+    ]
+   },
+   {
+    "wat": "De waardering van de vermogensbesparing in euro's. businesscase.mjs:561-566 meldt gemeten dat geen van de 32 posten van data/prijzen/prijsstaffels.json een kW gecontracteerd transportvermogen een prijs geeft, en benoemt de benodigde post netbeheerkosten_per_kw_per_jaar.",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-01",
+     "NIV-02"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-205b3f3c",
+     "G-8c0fa882"
+    ]
+   },
+   {
+    "wat": "Twee rekenpaden voor kWp: het investeringsbedrag rust op een kWp die de dakmodule niet onderschrijft",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-4c6b6f3e"
+    ]
+   },
+   {
+    "wat": "De financiële buitendeur en de klantregel-witte-lijst hebben geen productieaanroeper",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-577352c5"
+    ]
+   },
+   {
+    "wat": "Negen van de twintig onderwerpen van §8 niveau 3 hebben geen dimensionering of waardering: dynamische load balancing, klimaatoplossingen, solar carports, flexibiliteit, collectieve energievoorzieningen en financiering (nul grep-treffers in businesscase.mjs), EMS als functionaliteit (alleen de boolea",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-01",
+     "NIV-02"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-634882c2",
+     "G-96de376f"
+    ]
+   },
+   {
+    "wat": "Geen eigen vlag voor de conversieflow: data/seo/vlaggen.json draagt uitsluitend vlaggen per rapportagetype (14 sleutels) en geen sleutel met 'conversie' erin, terwijl §57 regel 1509 de Conversieflow als eerste onafhankelijk activeerbaar onderdeel noemt",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-9bb11325",
+     "G-cbebea9c",
+     "G-f2e2772c"
+    ]
+   },
+   {
+    "wat": "Financiering ontbreekt volledig — geen prijspost, geen rekenlaag, geen requirement",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-a2460fcf"
+    ]
+   },
+   {
+    "wat": "De acceptatiecriteria van FIN-01 en NIV-03 zijn smaller dan de oorspronkelijke scope",
+    "req": [
+     "ACC-03",
+     "FIN-01",
+     "NIV-03",
+     "OFF-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-ef97048e"
+    ]
+   },
+   {
+    "wat": "Hergebruik van de productcatalogus: extern_product_id en product_code zijn bij elke regel hard null (contract.mjs:127-128) en er is geen catalogusmodule in de repo. Daardoor kan soort 'catalogus' (contract.mjs:119-120) een regel opleveren zonder enige productverwijzing, terwijl het gemeten schema 'c",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-17575a1e"
+    ]
+   },
+   {
+    "wat": "Hergebruik van de offertevoorwaarden: offerte_geldig_tot, offerte_nummer, betalingstermijn en leveringsvoorwaarden blijven leeg of bestaan niet (adapter.mjs:118-127). Er is geen voorwaardenlaag in de offertemap.",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-1f0f4190"
+    ]
+   },
+   {
+    "wat": "Hergebruik van de CRM-koppelingen voor de offerte: api/adapters/crm.js bevat nul voorkomens van 'offerte' (gemeten met grep -c). §50 eist Offerte als een van de twaalf CRM-functies; INT-01 meldt dat gat in zijn eigen bewijsveld en staat op MET_TESTADAPTER.",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-2638d792"
+    ]
+   },
+   {
+    "wat": "Hergebruik van de documentgeneratie: er wordt geen offertedocument gerenderd. De rapportage-engine heeft een documentlaag (scripts/rapport/pdf.mjs, render.mjs, uitgifte.mjs) maar geen enkele route of module maakt daarmee een offerte; de offerteroute levert alleen JSON.",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2a00ccd8"
+    ]
+   },
+   {
+    "wat": "De testadapter zit in geen enkele keten: maakOfferteadapter() heeft buiten zijn eigen toets nul aanroepers, dus generatienummering, regelhash-ontdubbeling en offerte_status CONCEPT zijn over HTTP niet te bereiken, en de 'reproduceerbare integratietest' van §10(d) is een moduletoets in plaats van een",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-2e5ce2bd"
+    ]
+   },
+   {
+    "wat": "Geen generatiehistorie: intern-niveaus.js:709 overschrijft de ene sleutel offerte_overdracht, zodat een tweede overdracht de eerste wist. Het gemeten schema houdt elke generatie apart en bevriest haar (supabase-offerte-generaties.sql:46-60), en §9 eist versiebeheer in de keten.",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-3f7a28a7"
+    ]
+   },
+   {
+    "wat": "Geen ontsluiting in het beheerscherm: beheer/beheer.js:257-278 toont geen overdrachtkolom en biedt geen actie om de overdracht te maken, terwijl de overzichtsroute offerte_overdracht wel teruggeeft (intern-niveaus.js:356-362). De overdracht is alleen met een API-aanroep te bereiken, waardoor 'voorko",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-4bf87363"
+    ]
+   },
+   {
+    "wat": "De attributielaag spreekt de code tegen en zet dat vast als poort: scripts/seo/analytics/keten.mjs:239-254 draagt schakel 6 als vaste sluit_niet met lees:()=>null en een bewijsverwijzing naar regels die niet meer bestaan; samenvoeging.mjs:261 geeft onvoorwaardelijk offerte_overdrachten: ONTBREEKT me",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-6d03fa14"
+    ]
+   },
+   {
+    "wat": "Laadinfrastructuur kan nooit in een offerte komen en wordt ook niet als weglating gemeld: EENHEID.laden en EENHEID.peakshaving (contract.mjs:68-74) worden nergens gebruikt, en bij aangeleverde laadinfrastructuur levert de overdracht drie regels zonder laadregel en zonder vermelding in niet_opgenomen",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-b89ffb94"
+    ]
+   },
+   {
+    "wat": "Er is geen requirement in de matrix dat §10(b) draagt: de acht hergebruikonderdelen van de bestaande offertegenerator komen in geen enkel acceptatiecriterium terug, en er is ook geen requirement uit §7 (geen onnodige herbouw, waar de offertegenerator in de hergebruiklijst staat).",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-d37ac580"
+    ]
+   },
+   {
+    "wat": "De HTTP-toets stuurt zelf de defecte dealvorm (api/test/intern-niveaus.test.mjs:679 en 696 geven deal als object) en kijkt overdracht.deal nooit na, dus 49 groene toetsen bewijzen het dealveld niet. Daarnaast staat geen van de offertemodules in de mutatieklassen (scripts/qa/mutatie-klassen-63.mjs no",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-d66f1eae"
+    ]
+   },
+   {
+    "wat": "Hergebruik van 'werkzaamheden': de overdracht maakt uitsluitend regels voor zonnestroom, batterijopslag en ems (contract.mjs:168-182). Er is geen regel voor montage, installatie, aansluitwerk of meerwerk, terwijl §10 werkzaamheden expliciet als hergebruikonderdeel noemt.",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-eccb52c7"
+    ]
+   },
+   {
+    "wat": "Een deal-object passeert de grendel en wordt de letterlijke tekst \"[object Object]\" als crm_deal_id (GEMETEN). Twee verschillende deals vallen daardoor op één adaptersleutel samen en de tweede krijgt generatie 1 van de eerste terug; bovendien bewaart het dossier het ruwe object (intern-niveaus.js:69",
+    "req": [
+     "ACC-04",
+     "INT-01",
+     "INT-05",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-f83ebaae"
+    ]
+   },
+   {
+    "wat": "De lokale EP-Online-adapter bestaat niet, terwijl §52 vraagt de integratie 'tot aan de ontbrekende externe toegang' te voltooien. Gemeten: `adapter: null` in scripts/rapport/integratiebeheer.mjs:330; geen energielabel-functie onder de elf exports van scripts/rapport/bronnen.mjs; geen enkele aanroep ",
+    "req": [
+     "CAP-01",
+     "INT-03",
+     "NIV-01",
+     "OPL-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-13e0d5a5"
+    ]
+   },
+   {
+    "wat": "Een eigen requirement voor Property Intelligence met eigen acceptatiecriteria. Het onderdeel wordt nu uitsluitend indirect gedekt: als twee modulesleutels binnen OPL-01 (§73, negentien onderdelen), als een woord in het acceptatiecriterium van OPL-02 (requirements.mjs:729) en als twee functies in een",
+    "req": [
+     "CAP-01",
+     "INT-03",
+     "NIV-01",
+     "OPL-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-31bfdc37"
+    ]
+   },
+   {
+    "wat": "De toerekeningskern staat in geen enkel bewijsveld. `scripts/rapport/toerekening.mjs` (748 regels, 62 groene toetsen) en `scripts/rapport/test/toerekening.test.mjs` komen in nul implementatie- en nul testvelden van de matrix voor; `scripts/rapport/test/bronnen.test.mjs`, de enige bundel die pand(), ",
+    "req": [
+     "CAP-01",
+     "INT-03",
+     "NIV-01",
+     "OPL-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-7b09f64f"
+    ]
+   },
+   {
+    "wat": "Geen browseracceptatie op de property-uitkomst. De vier browserscripts (scripts/browsertest-aanvraagreis.mjs, scripts/browsertest-twaalf.mjs, scripts/browsertest-paginareis.mjs, scripts/browsertest/leadkeuze.mjs) bevatten nul treffers op gebouwkenmerk, dakoppervlak of bouwjaar. Dat een bezoeker het ",
+    "req": [
+     "CAP-01",
+     "INT-03",
+     "NIV-01",
+     "OPL-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-b1b4f005"
+    ]
+   },
+   {
+    "wat": "`somPotentieel()` (scripts/rapport/toerekening.mjs:696) heeft nul productie-aanroepers. De functie die het oorspronkelijke PROP-01-criterium 'geen dakoppervlak twee keer toegerekend' afdwingt bij meerdere panden, wordt alleen door haar eigen testbestand aangeroepen. De portefeuilleweg ontdubbelt lan",
+    "req": [
+     "CAP-01",
+     "INT-03",
+     "NIV-01",
+     "OPL-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-bba68675"
+    ]
+   },
+   {
+    "wat": "Geen medewerkersregister, dus 'interne leadtoewijzing' gaat naar één geconfigureerde bestemming en niet naar een persoon",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-02"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-0a547363",
+     "G-604638b8"
+    ]
+   },
+   {
+    "wat": "Businesscase en offerte komen niet in de CRM-projectie",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-11568eb7"
+    ]
+   },
+   {
+    "wat": "Deduplicatie bestaat niet lokaal; de idempotentiesleutel is per rapportage en niet per persoon of pand",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-12c6deb9"
+    ]
+   },
+   {
+    "wat": "Attributie bereikt het CRM niet: herkomst_url, campagne en organisatie reizen als herkomstKLASSE mee maar zonder waarde",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-1b24d9e5"
+    ]
+   },
+   {
+    "wat": "Een mislukte registratie telt als een vastgelegde lead in de poortrapportage",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-33380684"
+    ]
+   },
+   {
+    "wat": "Er is geen gecontroleerde acceptatieprocedure voor het CRM met leescontrole en opruiming, terwijl het requirement die claimt",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-3f6ecb47"
+    ]
+   },
+   {
+    "wat": "Het testveld van INT-01 registreert de toetsen niet die de CRM-projectie en het voorbereide live-pad dekken",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-59ccc41b"
+    ]
+   },
+   {
+    "wat": "zetStatus() verzet een lead die nooit is geregistreerd",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-ac6783a2"
+    ]
+   },
+   {
+    "wat": "De commerciele status beweegt in de productieweg nooit voorbij LEADSTATUS[0]",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-cf664ed0"
+    ]
+   },
+   {
+    "wat": "De configuratienaad: de activeringsprocedure controleert variabelen die de CRM-adapter niet leest, en de variabelen die hij wel leest staan in geen document",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-d2420756"
+    ]
+   },
+   {
+    "wat": "Aanvullende klantgegevens (de zeventien soorten van FC §8 niveau 2) bereiken het CRM niet",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-d6d382b9"
+    ]
+   },
+   {
+    "wat": "Het live-pad van de CRM-adapter is door geen enkele toets geraakt",
+    "req": [
+     "COM-01",
+     "COM-02",
+     "INT-01",
+     "INT-05"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-ed6ec5a0"
+    ]
+   },
+   {
+    "wat": "Drie van de twaalf niveau-1-producten van §8 zijn in de conversielaag uitgezet: bedrijventerreinrapportage (G2_CONTRACT en G3_REIS falen), portefeuillescan (G3_REIS faalt) en appartementenrapportage (G7_BEREIK faalt) staan in data/seo/vlaggen.json op aan: false. Aanvullend biedt aanvraag/aanvraag.js",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-0f9bad77"
+    ]
+   },
+   {
+    "wat": "Een rapportagedocument voor niveau 2 en niveau 3. businesscase() heeft één productie-aanroeper (api/rapport/intern-niveaus.js:46) en wordt nergens gerenderd: grep op businesscase in render.mjs, modules.mjs en engine.mjs geeft nul treffers; BLADGRENZEN (contracten.mjs:176-180) kent alleen gebied, bed",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-1259d19d"
+    ]
+   },
+   {
+    "wat": "Veilige documentuploads voor kwartierdata en energiefacturen. api/rapport/niveaus.js:138 declareert uploads: [] en niets schrijft of leest dat veld ooit; grep op multipart/busboy/multer/enctype over api/, scripts/, aanvraag/ en beheer/ geeft nul treffers; api/server.js:86 beperkt elk verzoek tot 8 k",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2a6a5bfa"
+    ]
+   },
+   {
+    "wat": "Voorbeelden van de overgang tussen de drie rapportageniveaus, door §33 (regel 970) en §79 gevraagd. uitvoer/voorbeelden-ronde3/ bevat geen enkel bestand met niveau of overgang in de naam; uitvoer/eindoplevering/07-rapportageniveaus-1-2-3/ bevat drie bronbestanden plus een md van 28 regels.",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-49693421"
+    ]
+   },
+   {
+    "wat": "De zes thematische niveau-1-producten van §8 (Netcongestieanalyse, Batterijopslagverkenning, Laadpleinverkenning, EMS-verkenning, Zonnepotentieel, Collectieve energieverkenning) worden door geen enkel requirement geclaimd en door geen toets in de bundels van NIV-01 gemeten. Zij bestaan alleen als in",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-686549b5"
+    ]
+   },
+   {
+    "wat": "scripts/rapport/niveaus.mjs — het enige implementatiebestand van NIV-02 — draagt op regel 470 een letterlijke NUL-byte (0x00) in een regex-tekenklasse. file(1) noemt het bestand 'data' en grep geeft er exit 1 zonder uitvoer op, ook grep -c \"\".",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-7760f3f8"
+    ]
+   },
+   {
+    "wat": "Geen enkele toets in de bundels die NIV-01 noemt (rapport.test.mjs, rapportketen.test.mjs) raakt bedrijventerrein, vve, industrie, logistiek, supermarkt, winkelcentrum of corporatiebezit; gemeten dekking is bedrijfspand, kantoorpand, appartement, gebied, portefeuille en complex.",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-812de74b"
+    ]
+   },
+   {
+    "wat": "De enige HTTP-laag die niveau 2 en niveau 3 bereikbaar maakt (api/rapport/intern-niveaus.js) en de enige bundel die haar meet (api/test/intern-niveaus.test.mjs) staan niet in het bewijs van NIV-02 en NIV-03, maar onder OFF-01, COM-02, DASH-01, DASH-02 en DASH-03.",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-85faffb5"
+    ]
+   },
+   {
+    "wat": "Een vervolgflow waarin DE LEAD zelf de zeventien gegevens van niveau 2 kan aanleveren. De enige schrijfingang is POST /niveaus/:id/gegeven (api/rapport/intern-niveaus.js:417), gemonteerd op api/server.js:156 onder /api/intern/beheer achter sleutelgrendel(). De publieke router (api/rapport/index.js:1",
+    "req": [
+     "NIV-01",
+     "NIV-02",
+     "NIV-03"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-c9fcc001"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "acceptatie",
+  "families": [
+   "ACC",
+   "OPL"
+  ],
+  "eigendom": [
+   "scripts/qa/**",
+   "scripts/browsertest-*.mjs",
+   "scripts/demonstratie.mjs",
+   "scripts/mutatieproef.mjs",
+   "scripts/test/** (eigen nieuwe toetsen)"
+  ],
+  "clusters": [
+   {
+    "wat": "De matrix stelt voor Opportunity Intelligence als laag geen eindstatus vast: er is geen requirement waarvan het onderdeel het onderwerp is, en §4/§75 vragen per requirement een status met bewijs",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-3dc0e61c"
+    ]
+   },
+   {
+    "wat": "Geen dashboardoppervlak voor Opportunity Intelligence: §40 noemt 'Commerciele kansen' en 'Opportunity Intelligence', §41 noemt 'Collectieve kansen' en 'Gegevensvolledigheid', en geen route of paneel levert ze",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-4404a688"
+    ]
+   },
+   {
+    "wat": "De financiele as van elke kans staat structureel op GEEN_VERBRUIK: signalen.mjs levert geen signaal jaarverbruik of kwartierdata, dus de poortvoorwaarde op matrix.mjs:68 is altijd onwaar — ook bij een aanvraag die kwartierdata heeft aangeleverd",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-46f2db4e"
+    ]
+   },
+   {
+    "wat": "§76 wordt voor Opportunity Intelligence met een modulestand afgedaan: de demonstratie drukt 'kansen=GEREED' af in plaats van te tonen hoe de vier lagen gezamenlijk de commerciele uitkomst bepalen",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-85852925"
+    ]
+   },
+   {
+    "wat": "De gebiedskansen van bedrijventerreinen en de objectkansen zijn twee registers zonder verbinding, terwijl de objectregel 'collectief' juist parkmanagement als benodigd gegeven noemt en dat gegeven lokaal gemeten op schijf staat",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-87978fa9"
+    ]
+   },
+   {
+    "wat": "De zeventien aanvullende gegevens van niveau 2 bereiken Opportunity Intelligence niet: ONTSLUIT in niveaus.mjs:80-85 verwijst naar dezelfde elf oplossingssleutels, maar heeft buiten dat bestand en zijn eigen toets geen afnemer",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-8babb603"
+    ]
+   },
+   {
+    "wat": "De Opportunity Matrix als figuur (§29) wordt nergens gerenderd: grafiek.mjs:786 kansenMatrix() heeft nul aanroepers buiten zijn eigen toets",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-c937f6e6",
+     "G-38bbe6b6"
+    ]
+   },
+   {
+    "wat": "De vier echte uitkomsten van de financiele as (FINANCIEEL.RENDABEL, WAARSCHIJNLIJK, MARGINAAL, NIET_RENDABEL) worden nergens in de repository toegekend; er is geen code die per oplossing een financieel oordeel berekent",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-e24bb945"
+    ]
+   },
+   {
+    "wat": "RPT-03 voert scripts/rapport/oplossingen.mjs op als implementatielocatie, terwijl die module met opzet uit de levende keten is gehaald",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-ed4338e5"
+    ]
+   },
+   {
+    "wat": "Geen toets bewijst dat de financiele as of de gegevensas van een kans ooit iets anders dan de lege waarde kan worden; de bestaande toets pint de holle toestand juist vast",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-efb8e0ef"
+    ]
+   },
+   {
+    "wat": "De as gegevensvolledigheid is dood: matrix.mjs:248 telt signalen met de naam `<sleutel>_gegeven_<i>`, en die tekenreeks komt in de hele repository alleen op die regel zelf voor. Elke kans meldt daardoor 0 van de N benodigde gegevens",
+    "req": [
+     "ACC-03",
+     "AUT-02",
+     "CAP-01",
+     "COM-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-f3da4a6e"
+    ]
+   },
+   {
+    "wat": "Er is geen requirement in de matrix waarvan Portfolio Intelligence het onderwerp is; het onderdeel komt alleen voor als woord in het bewijsveld van OPL-01, en geen enkel implementatie-, test- of reviewpad van de 63 requirements noemt een portefeuillebestand",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-0a0282c6"
+    ]
+   },
+   {
+    "wat": "BLADGRENZEN dekt 3 van de 4 numerieke banden van §30 en laat tien van de dertien vastgoedtypen zonder band",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-1d1f1668",
+     "G-0ac902cc"
+    ]
+   },
+   {
+    "wat": "Er is geen niveau 2, geen niveau 3 en geen offertevoorbereiding over een portefeuille: bij entiteit portefeuille draaien de gebouw- en dakmodule niet, dus er is geen dakoppervlak, geen PV-dimensionering en geen businesscase",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-45e6ee0e"
+    ]
+   },
+   {
+    "wat": "De platformpoort van paragraaf 73 rekent HTTP 400 als bewijs dat Portfolio Intelligence 'ontsloten' is — precies het antwoord dat een echte objectlijst oplevert",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-74e31856"
+    ]
+   },
+   {
+    "wat": "Het perspectief Woningcorporatie van FC paragraaf 67 is niet gemeten en er is geen corporatiespecifieke invulling (bijvoorbeeld labelverdeling over het bezit als eigen uitkomst)",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-9630a74b"
+    ]
+   },
+   {
+    "wat": "De publieke conversieflow kan geen portefeuillerapportage aanvragen: de aanvraagreis verzamelt portefeuille_csv en portefeuille_naam niet en kent geen uploadveld, dus FC paragraaf 8 niveau-1-product 'Vastgoedportefeuille' is langs de commerciele weg niet te krijgen",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-a1e5df68"
+    ]
+   },
+   {
+    "wat": "Het toetsharnas meet de portefeuilleroute met een 4 MB-parser terwijl beide servers 8 kB dragen, waardoor de grenstoets groen staat op een grens die in de praktijk anders antwoordt",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-cdc8b632"
+    ]
+   },
+   {
+    "wat": "Het type `corporatiebezit` staat wel in de publieke keuzelijst maar draagt dezelfde entiteit 'portefeuille' en dus dezelfde objectlijsteis; elke publieke aanvraag van dat type eindigt onvermijdelijk op ONVOLDOENDE_DATA",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-e5e7a550"
+    ]
+   },
+   {
+    "wat": "De portefeuilleroute is in de praktijk onbruikbaar: beide servers zetten een globale JSON-grens van 8 kB terwijl de route 2 MB adverteert, en de eigen voorbeeldlijst van 129 regels krijgt daardoor HTTP 400 bad_request in plaats van de beloofde 413 met reden",
+    "req": [
+     "ACC-04",
+     "ACC-05",
+     "ACC-07",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-eda7da78"
+    ]
+   },
+   {
+    "wat": "Cache-invalidatie blijft bij een tekstueel plan: de herbouwketen wordt gemeld en niet uitgevoerd, waardoor de 431 gegenereerde pagina's na een bronwijziging op de oude gegevens blijven staan.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-0c0980a0"
+    ]
+   },
+   {
+    "wat": "\"Volledige herverwerking\" ontbreekt als modus: er is geen functie, vlag of CLI-opdracht om alle bronnen en alle afhankelijke profielen opnieuw te verwerken onafhankelijk van wijzigingsdetectie.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-463a1770"
+    ]
+   },
+   {
+    "wat": "Licentiewijzigingen worden niet als eigen geval behandeld: alleen het ONTBREKEN van een licentie wordt afgekeurd. Een licentie die verandert, komt uitsluitend als generiek envelopveld uit de detectie en invalideert geen afgeleid artefact en sluit geen publicatiepoort.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-4a0ba6e7"
+    ]
+   },
+   {
+    "wat": "De bronafhankelijke actualisatiefrequentie uit BRONREGISTER (`actualisatie: { dagen, grond }`) is niet aangesloten op de scheduler: de cyclus biedt elke taak elke keer aan en kijkt niet of een bron volgens zijn houdbaarheid aan de orde is.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-53984a03"
+    ]
+   },
+   {
+    "wat": "Geografische herberekening herrekent de gemeten profielvelden niet: de laag verzoent het gemeenteregister met de profielvoorraad en benoemt zelf dat panden, dakoppervlak en zonvermogen niet opnieuw zijn berekend.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-56edd8d9"
+    ]
+   },
+   {
+    "wat": "Geen requirement voor FC §35 in de centrale matrix: de paragraaf met de tien te ondersteunen eigenschappen, de eis \"alle operationele databronnen aangesloten\" en de regel \"voorkom onnodige API-aanroepen\" heeft geen id, geen acceptatiecriterium en geen bewijsveld. AUT-01/02/03 dekken §34/§36/§37 en n",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-62ed276d"
+    ]
+   },
+   {
+    "wat": "Geen acceptatiestand voor §35: de tien eigenschappen worden nergens per punt met een eigen gemeten bewijs afgelopen, terwijl §34 (acceptatie.mjs) en §36 (ketenproef.mjs) die stand wel hebben.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-9ad04c74"
+    ]
+   },
+   {
+    "wat": "De toetsbundels die dit onderdeel het directst dekken staan in geen enkel `test`-veld van de matrix: detectie.test.mjs, opslag.test.mjs, tempo.test.mjs, hergebruik.test.mjs, actualiteit.test.mjs en codelezer.test.mjs.",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "CAP-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-d1ac388a"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "authority-subsidies",
+  "families": [
+   "AUTH",
+   "INIT",
+   "SUB"
+  ],
+  "eigendom": [
+   "scripts/authority/**",
+   "scripts/rapport/wetgeving.mjs",
+   "scripts/rapport/initiatieven.mjs",
+   "scripts/rapport/module-wetgeving.mjs",
+   "data/wetgeving/**",
+   "data/initiatieven/**"
+  ],
+  "clusters": [
+   {
+    "wat": "Geen testdekking op het subsidieblad zelf, en het testbewijs van SUB-01 raakt het onderdeel niet.",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-0ce8a886"
+    ]
+   },
+   {
+    "wat": "De ACM/KOOP-bulletinketen (circa 3.200 regels implementatie, 1.749 regels toetsen) komt in geen enkel requirement voor als op te leveren functionaliteit.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-0dd13297"
+    ]
+   },
+   {
+    "wat": "De subsidieberekening is in de werkelijke keten onbereikbaar: `subsidiebedrag()` eist `invoer.bedrijfsgrootte`, en geen enkele productiecode levert dat veld. §8 niveau 3 noemt \"Subsidies\" als post van de businesscase, maar die post komt daar structureel nooit uit.",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-1b74a6e4"
+    ]
+   },
+   {
+    "wat": "De status EXTERN_GEBLOKKEERD op AUTH-03 dekt de verkeerde zaak: geblokkeerd is de PUBLICATIE van het ene publicabele product, niet het opstellen van het PR-proces.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-24e1d5a7"
+    ]
+   },
+   {
+    "wat": "§27 contextspecifieke CTA's: de CTA is tekst zonder handeling — geen link, geen route, geen conversieproduct — en staat op 8 van de 460 bestanden.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2ffa36ba"
+    ]
+   },
+   {
+    "wat": "§27 integratie in de lokale website: de bundel is nergens vanaf de website te bereiken, staat in geen sitemap, in geen navigatie, en draagt op alle 455 pagina's noindex/nofollow/noarchive.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-384d9d78"
+    ]
+   },
+   {
+    "wat": "Zes van de zeven met naam genoemde regelingen van §20 hebben geen machineleesbaar register: Flex-e, EIA, SDE++, DUMAVA, SVVE en relevante lokale subsidies. Alleen SPRILA bestaat als register (28 bedragen in data/prijzen/prijsstaffels.json groep `sprila`).",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-5bdf6f90"
+    ]
+   },
+   {
+    "wat": "Geen actualiteitscontrole op de subsidiebron: `rvo_subsidies` draagt geen verversingshorizon en hangt aan geen enkele scheduler-taak, terwijl §20 regel 653 actualiteitscontrole eist.",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-5ffe721c"
+    ]
+   },
+   {
+    "wat": "Geen onafhankelijk reviewbewijs voor het subsidieonderdeel.",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-6b0d86f8"
+    ]
+   },
+   {
+    "wat": "Geen poort toetst dat de §27-elementen aanwezig zijn in de gerenderde uitgifte; de elementclaim in AUTH-02's bewijs rust op een handmatige telling.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-6dd0dac9"
+    ]
+   },
+   {
+    "wat": "De bewijsvelden van AUTH-01 en AUTH-02 noemen getallen die niet meer kloppen met de code die ze beweren te meten.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-ad6e5155"
+    ]
+   },
+   {
+    "wat": "Een schedulercyclus kan de Authority-actualisatie overslaan en toch PASS heten.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-d9c5bd42"
+    ]
+   },
+   {
+    "wat": "Geen vervalpoort op subsidie-inhoud op de website: subsidies.html presenteert deadlines die nu in het verleden liggen in de tegenwoordige tijd.",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-ef5a67d7"
+    ]
+   },
+   {
+    "wat": "Het subsidieblad kent geen peildatum en kan daardoor verlopen bedragen als actueel tonen — precies wat §20 regel 669 verbiedt en wat SUB-01.acceptatie als criterium noemt.",
+    "req": [
+     "AUTH-01",
+     "FIN-01",
+     "NIV-03",
+     "SUB-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-fb7b0dda"
+    ]
+   },
+   {
+    "wat": "§28 Digitale PR: een herhaalbaar proces voor de acht genoemde dingen en concrete digitale PR-materialen bestaan niet. AUTH-03 draagt de naam van §28, maar implementatie, test, acceptatie en bewijs gaan alle vier over de licentiepoort.",
+    "req": [
+     "AUTH-01",
+     "AUTH-02",
+     "AUTH-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-fc15bbb3"
+    ]
+   },
+   {
+    "wat": "mogelijke_dubbelingen wordt berekend en weggegooid. initiatieven.mjs:1574/1585 levert de verdenking expliciet mee 'zodat een tellende laag hem niet kan missen' (regel 1400-1404); module-initiatieven.mjs gebruikt hem niet. Gemeten: Twenterand levert de verdenking dat gmb-2025-468361 en gmb-2024-43625",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-1b425807"
+    ]
+   },
+   {
+    "wat": "Geen actualisatiekoppeling: BRONREGISTER.koop_sru (scripts/rapport/integratiebeheer.mjs:456-472) heeft modules: {} en grond GEEN_KLOK, terwijl het register een momentopname met opgehaald 2026-11-30 per regel is. Een ingetrokken of geweigerde vergunning blijft daardoor onbeperkt als IN_VOORBEREIDING ",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-45ab8baa"
+    ]
+   },
+   {
+    "wat": "Zeven van de negen door §19 gevraagde categorieën hebben nul records: collectieve energieprojecten, bedrijventerreinverduurzaming, netuitbreidingen, gemeentelijke energieprogramma's, laadinfrastructuur, vastgoedontwikkelingen en aanbestedingen. Het register draagt 10 publicaties in 3 soorten en 7 ge",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-497cd388"
+    ]
+   },
+   {
+    "wat": "De door §19 gevraagde koppeling aan relevante energieoplossingen bereikt geen klantdocument. relevante_oplossingen, potentiele_doelgroep en mogelijke_vervolgstap staan per initiatief in het register maar komen in geen enkel blad voor (zelf gemeten op Twenterand, Veendam en Medemblik: alle drie afwez",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-4a0ae47a"
+    ]
+   },
+   {
+    "wat": "De rapportagekant heeft geen eigen toets. Geen enkel toetsbestand importeert initiatievenModule of module-initiatieven.mjs (gemeten over heel scripts/); de enige indirecte dekking is de modulelus in scripts/rapport/test/rapport.test.mjs:556-572, en die rijdt op fixture-gemeente Arnhem 0202 (regel 39",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-73a51d95"
+    ]
+   },
+   {
+    "wat": "Alle 10 regels zijn machinaal afgeleide KANDIDATEN die door geen mens tegen de publicatie zijn gelezen — het register zegt dat zelf in _tier en draagt per regel een redactie-opdracht (naam inkorten, plaats en terrein uitlezen, werkelijke initiatiefnemer vaststellen). Deze ongeredigeerde titels staan",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-a2412c92"
+    ]
+   },
+   {
+    "wat": "Geen reviewbewijs en geen commerciële acceptatie van de gevulde toestand: INIT-01 heeft review: null, en de acceptatie in docs/strategisch-dossier/commerciele-acceptatie.md:49 plus docs/strategisch-dossier/releaseplan.md:100 is juist gemeten op een geval waar de initiatievenmodule LEEG uitkwam. Er b",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-c37d9474"
+    ]
+   },
+   {
+    "wat": "De rapportagemodule verbreedt een gemeentevraag naar de hele provincie en laat de correctie vallen: module-initiatieven.mjs:81 geeft gemeentecode EN provincie mee, waardoor initiatieven.mjs:1501-1515 ook GEMEENTE-dekkende initiatieven uit andere gemeenten meeneemt; het per-trefferveld waarom wordt a",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-eb0cfbd5"
+    ]
+   },
+   {
+    "wat": "De koppeling aan geografische entiteiten loopt via gemeentenaam en gemeentecode uit data/geo/gemeenten.json (provincieVanGemeente regel 1382-1387) in plaats van via de entiteitenlaag van DATA-02; REGIO-dekkende initiatieven zijn principieel niet toe te wijzen omdat er geen register is dat zegt welke",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-f50c426a"
+    ]
+   },
+   {
+    "wat": "De SEO-kant omzeilt de acht poorten. scripts/seo/pseo/entiteiten.mjs:643 leest data/initiatieven/initiatieven.json met de rauwe helper op regel 69 in plaats van met laadInitiatieven(), terwijl de poortdoctrine op initiatieven.mjs:1329-1337 juist bij het laden zit. Het publieke pad is daarmee het eni",
+    "req": [
+     "INIT-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-fceeec2c"
+    ]
+   },
+   {
+    "wat": "Het blad dat werkelijk in het rapport staat, is niet getoetst. scripts/rapport/test/wetgeving.test.mjs:24 importeert uitsluitend ../wetgeving.mjs; de zes toetsen in suite 'het blad' (:724-770) draaien op wetgeving.mjs:778, een functie die door geen productiecode wordt geïmporteerd. module-wetgeving.",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-101ad95d"
+    ]
+   },
+   {
+    "wat": "Twee exports met dezelfde naam wetgevingModule en dezelfde sleutel 'wetgeving' (wetgeving.mjs:778 en module-wetgeving.mjs:107). De eerste is dode code, bestaat alleen voor de toets, en draagt een afwijkende vorm (eigen kpi, eigen voorbehoudstekst) die nooit in een rapport belandt. De header wetgevin",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-14683561"
+    ]
+   },
+   {
+    "wat": "Geen actualiteitscontrole op het verplichtingenregister, terwijl §20:653 die letterlijk eist en §20:669 verbiedt verouderde deadlines als actueel te presenteren. Er is geen klok (integratiebeheer.mjs:685 GROND.GEEN_KLOK), geen schedulerlaag (lagen.mjs:300-305), en nergens een vergelijking van `opges",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-1557221a"
+    ]
+   },
+   {
+    "wat": "Geen reviewbewijs bij SUB-01: het veld `review` is null. §4:147 eist per requirement Reviewbewijs. De 19 reviewgebieden van ACC-06 zijn niet aan dit onderdeel gekoppeld.",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-5640bb0b"
+    ]
+   },
+   {
+    "wat": "Het register, de motor en het Authority-product zijn niet traceerbaar vanuit de matrix. Geen enkel van de 63 requirements noemt scripts/rapport/wetgeving.mjs, data/wetgeving/verplichtingen.json of scripts/authority/producten/wetgevingsmonitor.mjs in zijn implementatie- of testveld; de 23 toetsen van",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-5f976810"
+    ]
+   },
+   {
+    "wat": "De wetgevingshelft van de monitor blijft ongepubliceerd omdat zij in één product zit met RVO-subsidiebedragen. wetgevingsmonitor.mjs:17-18 meet RECHTEN.wetten_overheid op publiek: TRUE (art. 11 Auteurswet), :27-32 RVO op publiek: FALSE, en één publiek:false sluit het hele product (robots noindex op ",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-a0d7e170"
+    ]
+   },
+   {
+    "wat": "Geen eigen requirement en geen positieve acceptatiecriteria voor Wetgevingsintelligence. §3:82 noemt het als zelfstandig onderdeel 11, maar de matrix dekt het als helft van SUB-01, met een acceptatietekst die alleen twee verboden noemt en geen enkel positief criterium voor de wetgevingskant (welke f",
+    "req": [
+     "SUB-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-a57bfa09"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "automatisering",
+  "families": [
+   "AUT"
+  ],
+  "eigendom": [
+   "scripts/sync/**",
+   "scripts/rapport/actualisatie.mjs",
+   "api/rapport/integratiestaat.js"
+  ],
+  "clusters": [
+   {
+    "wat": "De proef slaat een verdwenen configuratiepad stil over en kent geen ondergrens per onderdeel",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-0220573b"
+    ]
+   },
+   {
+    "wat": "De toets van §60 haalt zijn meetlat uit het meetobject: scripts/release/test/releasepoorten.test.mjs:206 eist totaal === 7, terwijl de eigen faalmelding op :207-209 alle negen §60-onderdelen opsomt. Wie de twee ontbrekende onderdelen toevoegt, maakt die toets ROOD.",
+    "req": [
+     "AUT-01",
+     "PROD-01",
+     "PROD-02",
+     "PROD-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-37990b9c",
+     "G-9b997a73"
+    ]
+   },
+   {
+    "wat": "Geografische dataversies worden geproefd op 5 van 342 profielen",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-6c6e2571"
+    ]
+   },
+   {
+    "wat": "Rapportage- en gegevensherstel worden geproefd op drie nagebootste rapportages, niet via de echte opslaglaag api/rapport/opslag.js",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-78858067"
+    ]
+   },
+   {
+    "wat": "Queueherstel (§60, post 8) heeft geen implementatie: de wachtrij is in-memory en wordt bij een herstart niet hersteld maar weggegooid",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-87cb2fd4"
+    ]
+   },
+   {
+    "wat": "Release-rollback is nagebootst op een kopie van vijf paden; de echte rollbackprocedure (§79 r2046) is niet als geproefd artefact aanwezig",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-a554ad00"
+    ]
+   },
+   {
+    "wat": "Er is geen back-up- of herstelvoorziening voor het rapportageplatform zelf: geen commando dat de echte .sync/, de echte RAPPORT_OPSLAG of de echte data/ back-upt, geen terugzetcommando, geen retentie en geen bestemming",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-a5d1a155"
+    ]
+   },
+   {
+    "wat": "Databaseback-up (§60, post 1) ontbreekt in PROD-04 terwijl er in dezelfde repository een volwaardige, in CI getoetste PostgreSQL-back-upketen bestaat die het requirement niet noemt",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-a95b40d7"
+    ]
+   },
+   {
+    "wat": "Schedulerherstel wordt geproefd op een verzonnen opslagvorm; de echte vorm — en juist de breekbare aanwijzerlaag — wordt niet geproefd",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-d0f3cdd4"
+    ]
+   },
+   {
+    "wat": "Capacity Intelligence-snapshotherstel wordt geproefd op een vorm die in het product niet voorkomt",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-d7ce4458"
+    ]
+   },
+   {
+    "wat": "Geen acceptatie dat 'back-ups / herstel / rollback' uitrolklaar is; twee dossierstukken zetten die stand toch op C met uitsluitend de 7/7 als bewijs",
+    "req": [
+     "AUT-01",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-e7252f1e"
+    ]
+   },
+   {
+    "wat": "§39/§73: de claim dat het Dashboard DRAAIT rust op drie HTTP-statussen en niet op één inhoudelijke grootheid",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-0308db54"
+    ]
+   },
+   {
+    "wat": "§41: het onderscheid tussen openbare commerciële signalen en daadwerkelijke klantleads — de acceptatie van DASH-02 — bestaat niet en wordt door het bewijsveld van DASH-02 niet eens aangeraakt",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-119e7a89"
+    ]
+   },
+   {
+    "wat": "§41/§42: de overgangstabel die het scherm als uitleg aanprijst, meldt 'geen voorwaarde' bij precies de vier overgangen die een voorwaarde HEBBEN",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-1d702c1d"
+    ]
+   },
+   {
+    "wat": "§42: herverwerking vanuit de uitzonderingenrij kan niet; de rij staat als getal op het scherm en er is geen actie op",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-461b1247"
+    ]
+   },
+   {
+    "wat": "§42: de volledige operationele staat wordt per cyclus berekend en naar dashboardstaat.json geschreven, en geen route en geen scherm leest dat bestand",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-4f531efe"
+    ]
+   },
+   {
+    "wat": "§39: er is geen vastgelegde meting dat de daadwerkelijke Vibe-dashboardomgeving ontoegankelijk is, terwijl de clausule die een eigen lokaal scherm toestaat juist daarvan afhangt",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-6d25e81f"
+    ]
+   },
+   {
+    "wat": "§41: het dashboard is volledig read-only terwijl §41 een bruikbare commerciële omgeving voor sales en management vraagt; zeven mutatieroutes staan achter dezelfde grendel en worden door het scherm niet aangeroepen",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-73dd7aac"
+    ]
+   },
+   {
+    "wat": "TESTDEKKING: er is geen browserreis voor het Dashboard terwijl §64 die op desktop én mobiel eist, en de drie genoemde toetsbundels meten geen enkele §40/§41/§42-grootheid op het scherm",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-8585b073"
+    ]
+   },
+   {
+    "wat": "§42: vijf grootheden komen in de /overzicht-lading binnen en worden door het scherm weggegooid — laatste succesvolle synchronisatie, licentiebeperkingen, verwerkingskosten per bron, ontbrekende toegangen (secret_aanwezig) en de modus van de mail- en CRM-adapter",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-8f1aa500"
+    ]
+   },
+   {
+    "wat": "§42: Volgende geplande synchronisatie en Beveiligingsstatus bestaan nergens als grootheid",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-980d850b"
+    ]
+   },
+   {
+    "wat": "ACCEPTATIE: de acceptatiecriteria van DASH-01, DASH-02 en DASH-03 reproduceren de drie opsommingen van §40 (19 onderdelen), §41 (12 ingangen) en §42 (13 grootheden) niet, en de matrixcontrole toetst dat ook niet",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "DASH-01",
+     "DASH-02"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-e5df6079"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "capaciteit-data",
+  "families": [
+   "CAP",
+   "DATA"
+  ],
+  "eigendom": [
+   "scripts/rapport/capaciteit/**",
+   "scripts/rapport/gebiedsprofielen/**",
+   "scripts/rapport/bronnen.mjs",
+   "scripts/rapport/adapters/**",
+   "data/netbeheerders/**"
+  ],
+  "clusters": [
+   {
+    "wat": "Vier bronnen met een actualisatieklok zijn niet aangesloten op het synchronisatiemodel: pdok_bag_wfs, drie_d_bag en pvgis (30 dagen) en capaciteitskaart (1 dag, de kortste houdbaarheid in het register).",
+    "req": [
+     "AUT-01",
+     "AUT-02",
+     "AUT-03",
+     "AUTH-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-f8af5d27",
+     "G-f96f6e5e"
+    ]
+   },
+   {
+    "wat": "§40: twaalf van de negentien te integreren onderdelen staan niet op het dashboard — Geografische entiteiten, Gebiedsprofielen, Capacity Intelligence, Netbeheerder Intelligence, Lokale initiatieven, Opportunity Intelligence, Licenties, SEO-publicatiekandidaten, Authority-producten, Financiële analyse",
+    "req": [
+     "AUT-02",
+     "CAP-01",
+     "COM-01",
+     "DASH-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-39cd92d7",
+     "G-f4a90369"
+    ]
+   },
+   {
+    "wat": "Area Intelligence: de 342 gemeentelijke gebiedsprofielen dragen geen enkel capaciteitsveld, terwijl §16 'Netbeheerder', 'Lokale netcongestie' en 'Netuitbreidingen' als profielvelden vraagt",
+    "req": [
+     "AUTH-01",
+     "CAP-01",
+     "DASH-03",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2ec390aa"
+    ]
+   },
+   {
+    "wat": "Geen toets die vastlegt dat de capaciteitsvoorraad automatisch wordt ververst, terwijl integratiebeheer.mjs:375-379 dagelijkse verversing claimt",
+    "req": [
+     "AUTH-01",
+     "CAP-01",
+     "DASH-03",
+     "DATA-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-7ec0f64f"
+    ]
+   },
+   {
+    "wat": "CAP-01 mist acceptatiecriteria voor twee van de drie §17-eisen: de zes afzonderlijke gebruiksrechten en de daadwerkelijke integratie in tien lagen",
+    "req": [
+     "AUTH-01",
+     "CAP-01",
+     "DASH-03",
+     "DATA-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-81a75c0b"
+    ]
+   },
+   {
+    "wat": "Netbeheerder Intelligence: het register van transportvormen (alternatieve transportrechten, GTO, congestiemanagement, flexibiliteit, tijdsgebonden transport) is niet gekoppeld aan de gemeten gebiedsstand",
+    "req": [
+     "AUTH-01",
+     "CAP-01",
+     "DASH-03",
+     "DATA-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-d3bade66"
+    ]
+   },
+   {
+    "wat": "Het beheerscherm toont de congestietelling niet; de API berekent haar wel",
+    "req": [
+     "AUTH-01",
+     "CAP-01",
+     "DASH-03",
+     "DATA-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-dc0b05c7"
+    ]
+   },
+   {
+    "wat": "Gebruiksfuncties (§16-veld 2, gebruiksdoel_posten) in geen van de 342 profielen: 0/342 gevuld",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-01c3c043"
+    ]
+   },
+   {
+    "wat": "Gebouwoppervlakten (§16-veld 4, grondvlak_som_m2) in geen van de 342 profielen: 0/342 gevuld",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-04aed929"
+    ]
+   },
+   {
+    "wat": "Vooraf berekende gebiedsprofielen voor slechts 1 van de 10 door §14 gevraagde entiteitssoorten",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-28c7f5da"
+    ]
+   },
+   {
+    "wat": "Geen enkele toets pint de twaalf ingangen van §41 of het onderscheid openbare signalen versus klantleads",
+    "req": [
+     "CAP-01",
+     "COM-01",
+     "DASH-02",
+     "DATA-02"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-32f725dd"
+    ]
+   },
+   {
+    "wat": "scripts/rapport/kwalificatie.mjs staat in geen enkel implementatieveld van de matrix, terwijl het de module is waarop de DRAAIT-stand van dit onderdeel rust",
+    "req": [
+     "CAP-01",
+     "COM-01",
+     "DASH-02",
+     "DATA-02"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-43bb81d8"
+    ]
+   },
+   {
+    "wat": "Elektrificatie-indicatoren per gebied (§16-veld 12) bestaan nergens",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-4916e861"
+    ]
+   },
+   {
+    "wat": "Geen toets pint de bekende gaten vast, zodat zij stil kunnen verdwijnen of stil kunnen blijven",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-4e9f4641"
+    ]
+   },
+   {
+    "wat": "De CI-kant van §17 (Capacity Intelligence geïntegreerd IN Commercial Intelligence) en van §53 (IBIS → Commercial Intelligence) is in de commerciële omgeving niet ontsloten",
+    "req": [
+     "CAP-01",
+     "COM-01",
+     "DASH-02",
+     "DATA-02"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-502f2b52"
+    ]
+   },
+   {
+    "wat": "De congestie-aggregatie en de offerte-overdracht worden door de API geleverd maar nergens gerenderd; /niveaus/:id wordt door het scherm nooit opgevraagd, waardoor nog_nodig, ontsluit_nog, volgende_stappen, reviews en heeft_businesscase op het dashboard onbereikbaar zijn",
+    "req": [
+     "CAP-01",
+     "COM-01",
+     "DASH-02",
+     "DATA-02"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-60fc1fe8"
+    ]
+   },
+   {
+    "wat": "Netbeheerder, lokale netcongestie, netuitbreidingen, lokale initiatieven en collectieve energieoplossingen (§16-velden 9, 10, 11, 13, 14) in geen van de 342 profielen",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-67f05811"
+    ]
+   },
+   {
+    "wat": "Bedrijfssectoren (§16-veld 7) als gebiedsprofielveld — het bestaat alleen op rapportniveau",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-6a1c59aa"
+    ]
+   },
+   {
+    "wat": "De gebiedsprofielen voeden SEO noch Commercial Intelligence, hoewel §14 en de acceptatie van DATA-02 dat eisen",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-8abea20e"
+    ]
+   },
+   {
+    "wat": "Drie bewijsvelden in de matrix noemen 341 gebiedsprofielen waar ik 342 meet",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-92c2c425"
+    ]
+   },
+   {
+    "wat": "Dakoppervlakten en indicatief zonnepotentieel (§16-velden 5 en 6) in geen van de 342 gemeenteprofielen: 0/342 gevuld, en de drie potentieelsporten staan op null",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-a3bc03f3"
+    ]
+   },
+   {
+    "wat": "Er is geen poort die Area Intelligence tegen de §16-scope meet; de bestaande meetlat kan niet rood worden op inhoud",
+    "req": [
+     "CAP-01",
+     "DATA-01",
+     "DATA-02",
+     "DATA-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-a8795f2c"
+    ]
+   },
+   {
+    "wat": "De DRAAIT-stand van Commercial Intelligence in de startprocedure rust uitsluitend op de publieke kwalificatievragenlijst en meet het onderdeel niet",
+    "req": [
+     "CAP-01",
+     "COM-01",
+     "DASH-02",
+     "DATA-02"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-aab6ca8f"
+    ]
+   },
+   {
+    "wat": "Het acceptatiecriterium van DASH-02 zelf — duidelijk onderscheid tussen openbare commerciële signalen en daadwerkelijke klantleads — is niet aantoonbaar en kan niet worden gehaald",
+    "req": [
+     "CAP-01",
+     "COM-01",
+     "DASH-02",
+     "DATA-02"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-cc3a6711"
+    ]
+   },
+   {
+    "wat": "Geen toetsdekking op de drie open defecten hierboven: geen toets eist een niet-lege m.bronnen per module, geen toets meldt een gerenderde waarde zonder bron, en geen van de vier dataversie-toetsen (rapport.test.mjs:186-212) noemt congestie of portefeuille.",
+    "req": [
+     "DATA-01",
+     "DATA-02",
+     "DATA-03",
+     "DATA-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-4e5433a4"
+    ]
+   },
+   {
+    "wat": "Geen requirement met acceptatiecriteria voor de datafundering zelf: het bronregister (integratiebeheer.mjs:110, 25 bronnen), het rechtenregister (bronnen.mjs:56, 15 bronnen), de vier bronstatussen en vijf herkomstklassen (bronnen.mjs:38-51), de licentiepoort op het gerenderde document (licentiepoort",
+    "req": [
+     "DATA-01",
+     "DATA-02",
+     "DATA-03",
+     "DATA-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-5ccff1a7"
+    ]
+   },
+   {
+    "wat": "De dataversie dekt de inhoud niet volledig: engine.mjs:586 telt 9 externe sleutels en laat feiten.congestie, feiten.portefeuille, feiten.portefeuille_congestie, feiten.gebiedsgrens en feiten[GEBIEDSAGGREGATIE] buiten de hash, terwijl de momentopname op die naam wordt geschreven (engine.mjs:740). Twe",
+    "req": [
+     "DATA-01",
+     "DATA-02",
+     "DATA-03",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-c0801459"
+    ]
+   },
+   {
+    "wat": "Geen integratie tussen het transportvormenregister en de licentiepoort: m.bronnen van de infrastructuurmodule is altijd [] (gemeten op gemeentecode 0202: 16 vormen, bronnen=[]), omdat data/netbeheerders/transportvormen.json geen bron.naam en geen netbeheerder_naam draagt (gemeten over alle 39 vormen",
+    "req": [
+     "DATA-01",
+     "DATA-02",
+     "DATA-03",
+     "DATA-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-d6ae2f71"
+    ]
+   },
+   {
+    "wat": "Geen bronplicht: een gerenderd getal zonder bronnaam passeert elke poort. licentiepoort.mjs:104 slaat een waarde zonder `bron` over in plaats van hem te melden; eigen proef gaf ok=true met 0 bevindingen en getoetst=0 op een rapport met drie verzonnen getallen.",
+    "req": [
+     "DATA-01",
+     "DATA-02",
+     "DATA-03",
+     "DATA-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-ef4ca162"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "commercieel-crm",
+  "families": [
+   "COM",
+   "INT"
+  ],
+  "eigendom": [
+   "api/adapters/**",
+   "api/rapport/leadmapping.js",
+   "api/rapport/opvolging.js",
+   "scripts/rapport/kansen/**",
+   "scripts/rapport/kwalificatie.mjs"
+  ],
+  "clusters": [
+   {
+    "wat": "Geen statusdoorgifte naar een extern CRM: zetStatus() muteert uitsluitend een Map in het procesgeheugen, ook in live-modus",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-0524f894"
+    ]
+   },
+   {
+    "wat": "Geen toets dekt de productiestand waarin `geleverd` is gezet; de groene 44 meten een toestand die de keten nooit oplevert",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-1cd8cb6d"
+    ]
+   },
+   {
+    "wat": "De CRM-fasen van actie 2, 6 en 8 zijn in de productiestand onbereikbaar, en de actie faalt NA de mail: de route geeft 409 en bewaart het grootboek niet, zodat een tweede POST dezelfde mail opnieuw stuurt",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-99a36e74"
+    ]
+   },
+   {
+    "wat": "Geen opvolgpaneel in het beveiligde beheerscherm, terwijl §40 'Commerciële opvolging' als dashboardingang noemt",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-b6bdba8e"
+    ]
+   },
+   {
+    "wat": "Geen poort op de ontvanger in het uitvoerpad: de route neemt `contact.email` ongefilterd uit het verzoeklichaam en de domeingrens bestaat alleen in de toetsomgeving",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-b70fa699"
+    ]
+   },
+   {
+    "wat": "Geen acceptatiemeting van de opvolging over de werkelijke keten: de demonstratie van §76 leest het plan alleen en de commerciële eindacceptatie noemt de laag alleen structureel",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-d28d3bd4"
+    ]
+   },
+   {
+    "wat": "Er is geen aanjager die de opvolging automatisch laat afgaan: werkAf() en maakOpvolgwachtrij() hebben nul productie-aanroepers en de scheduler kent geen opvolgtaak",
+    "req": [
+     "COM-02",
+     "INT-01",
+     "INT-02",
+     "NIV-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-d9b84a50"
+    ]
+   },
+   {
+    "wat": "Geen GA4-integratiecontract: er is geen Data API-client, geen methodenaam en geen testadapter — alleen een CSV-lezer en variabelenamen",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-1940069e"
+    ]
+   },
+   {
+    "wat": "'Gewonnen opdrachten' bestaat niet als uitkomst; AFGEROND wordt ervoor gebruikt en meet iets anders",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-231c2ac1"
+    ]
+   },
+   {
+    "wat": "De CTA-eventlaag die §54 uitdrukkelijk noemt, heeft geen eigenaar in de requirementsmatrix",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-24e3ff9a"
+    ]
+   },
+   {
+    "wat": "'Zoekintentie' uit §54 heeft geen uitvoerpad: het zoekopdrachtenprofiel wordt herkend en geweigerd, en niets leest het alsnog voor intentie",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-76f711df"
+    ]
+   },
+   {
+    "wat": "INT-05 draagt geen reviewbewijs, en Analytics komt in het reviewverslag van §66 niet voor",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-94926dba"
+    ]
+   },
+   {
+    "wat": "De attributiemeter leest het nieuwe dossier.offerte_overdracht niet; schakel 6 blijft hard op SLUIT NIET staan en het bewijsveld van INT-05 belooft het tegendeel",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-b36fd278"
+    ]
+   },
+   {
+    "wat": "Twee parallelle analyticslagen die elkaar niet kennen, in strijd met §7 'bouw geen parallelle componenten voor bestaande functionaliteit'",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-bb39b86f"
+    ]
+   },
+   {
+    "wat": "Tweede verouderde breukmelding: keten.mjs meldt dossier.niveau nog als dood veld dat het overzicht op 1 zet",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-c8758fa5"
+    ]
+   },
+   {
+    "wat": "Open reviewbevinding op de GSC-importroute is niet hersteld: een ontbrekende positie wordt 0, beter dan rang 1",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-d0045ba3"
+    ]
+   },
+   {
+    "wat": "De attributie is nergens in een scherm of in de oplevering zichtbaar; de laag is uitsluitend CLI",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-e3c8379b"
+    ]
+   },
+   {
+    "wat": "'Organische acquisitie' wordt in de kop belooft maar niet afgedwongen: de kanaalgroep wordt per rij gelezen en daarna weggegooid",
+    "req": [
+     "INT-05"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-fff7c1f8"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "seo",
+  "families": [
+   "SEO"
+  ],
+  "eigendom": [
+   "scripts/seo/classificeer.mjs",
+   "scripts/seo/conversie.mjs",
+   "scripts/seo/integreer-conversie.mjs",
+   "scripts/seo/pseo/**",
+   "data/seo/**",
+   "scripts/seo/test/** (eigen nieuwe toetsen)"
+  ],
+  "clusters": [
+   {
+    "wat": "De browseracceptatie raakt de hero-CTA niet: scripts/browsertest-paginareis.mjs:200 en :221 selecteren en klikken altijd de LAATSTE a[data-conversie], dus de knop die 349 pagina's bovenaan dragen wordt in geen reis aangeklikt",
+    "req": [
+     "PROD-02",
+     "SEO-01",
+     "SEO-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-08a4aaa2"
+    ]
+   },
+   {
+    "wat": "Campagne-attributie bestaat als parameter maar wordt nergens gevuld: gemeten 0 van de 423 uitgegeven links draagt campagne=",
+    "req": [
+     "PROD-02",
+     "SEO-01",
+     "SEO-03"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-4ceabb9d"
+    ]
+   },
+   {
+    "wat": "De twee §63-mutatieklassen die de Conversion Engine betreffen zijn ongedekt: 'CTA-nulmeting' en 'Conversie-integratie' staan in scripts/qa/mutatie-klassen-63.mjs:248-261 onder KLASSEN_63_ONGEDEKT",
+    "req": [
+     "PROD-02",
+     "SEO-01",
+     "SEO-03"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-4f197304"
+    ]
+   },
+   {
+    "wat": "Geen eigen requirement met acceptatiecriteria voor onderdeel 15 Conversion Engine; de engine leeft als bijzin in SEO-01, SEO-03 en PROD-02 en haar kernbestanden (scripts/seo/conversie.mjs, integreer-conversie.mjs, lib/conversiepropositie.mjs, lib/ctastatus.mjs, aanvraag/aanvraag.js) staan in geen en",
+    "req": [
+     "PROD-02",
+     "SEO-01",
+     "SEO-03"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-8a219c35"
+    ]
+   },
+   {
+    "wat": "Twee parallelle conversiepaden: scripts/seo/genereer.mjs:568 en :927 schrijven het conversieblok met conversieVoor() uit lib/conversiepropositie.mjs:179 naar PROPOSITIES.gebied.bestemming='energieadvies' (:106), terwijl BESTEMMING op :58 'aanvraag' is; conversieBlokHtml() in conversie.mjs:518 wordt ",
+    "req": [
+     "PROD-02",
+     "SEO-01",
+     "SEO-03"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-94df4e71"
+    ]
+   },
+   {
+    "wat": "De hero-CTA is niet aangesloten: op 369 van de 395 aangesloten pagina's wijst een eerdere primaire knop nog naar /energieadvies of /contact, en 349 bestanden dragen letterlijk href=\"/energieadvies?van=…\" — het brochureformulier dat volgens de engine zelf geen adresmatching en geen rapportage heeft",
+    "req": [
+     "PROD-02",
+     "SEO-01",
+     "SEO-03"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-daef74dd"
+    ]
+   },
+   {
+    "wat": "§21 'Mobiele werking' wordt niet over alle 448 bestaande pagina's gemeten: poort 14 loopt alleen over de 397 gegenereerde INDEX-pagina's en is een statische heuristiek, geen browsermeting",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-0d5c2626"
+    ]
+   },
+   {
+    "wat": "De acceptatievelden van SEO-01 en SEO-02 dekken niet de beoordelingspunten die §21 en §22 opsommen, en beide rijen staan op LOKAAL_OPERATIONEEL",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-2829b49a"
+    ]
+   },
+   {
+    "wat": "De elf te verbeteren punten van §22 zijn gemeten maar grotendeels niet uitgevoerd: 338 van 423 commerciële pagina's missen praktijkvoorbeelden, 73 actualiteit, 72 onderbouwing, 43 bronvermeldingen; 28 nationale pagina's halen 3 tot 5 van 11",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2b36a920"
+    ]
+   },
+   {
+    "wat": "§24 noemt twaalf controles per publicatiebatch; vijf ervan (interne links, canonicals, structured data, mobiele werking, indexeerbaarheid) hebben geen poort in de pSEO-besluitlaag, en het pilotartefact draagt met opzet geen canonical, geen JSON-LD en noindex",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-481b2530",
+     "G-bea3d53e",
+     "G-ce5c5a04"
+    ]
+   },
+   {
+    "wat": "§23 'Geen plaatsnaamvervanging in generieke teksten' blijft op titel- en H1-niveau als afwijking vastgehouden: 339 van 431 titels delen één skelet en 343 één H1-skelet",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-482f7456"
+    ]
+   },
+   {
+    "wat": "De 342 gebiedsprofielen in data/gebiedsprofielen/gemeente worden door geen enkel bestand onder scripts/seo gelezen, terwijl §23 en §24 eisen dat de opgebouwde geografische database en de nieuwe gebiedsprofielen daadwerkelijk worden gebruikt",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-487f6686"
+    ]
+   },
+   {
+    "wat": "uitvoer/reviews-ronde3/14-seo.md bestaat met acht bevindingen (B1-B4 HOOG), maar drie SEO-rijen hebben review: null, SEO-01 wijst naar een eindreview die SEO niet noemt, en geen van de acht bevindingen staat in reviewbevindingen.md of in de matrix",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-7bd143ff"
+    ]
+   },
+   {
+    "wat": "§24 vraagt minimaal 30-50 inhoudelijk sterke kandidaten; 8 van de 78 kandidaten komen door alle zes poorten",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-7fc8626f"
+    ]
+   },
+   {
+    "wat": "§22 'Actualiteit': er is geen vervalmechanisme en geen poort die verlopen inhoud rood maakt; /subsidies presenteert drie gesloten subsidieloketten in de tegenwoordige tijd als open of aanstaand",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-bcde8858"
+    ]
+   },
+   {
+    "wat": "§23 vraagt landingspagina's voor zeven soorten; woonplaatsen en vastgoedtypen hebben geen entiteitfamilie in de pSEO-engine",
+    "req": [
+     "SEO-01",
+     "SEO-02",
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-f9a186c1"
+    ]
+   },
+   {
+    "wat": "De 342 gebiedsprofielen worden door de pSEO-keten niet gelezen, dus de batch is niet op de nieuwe gebiedsprofielen herbeoordeeld",
+    "req": [
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-1cd2dc55"
+    ]
+   },
+   {
+    "wat": "Dertien van de 22 registerrijen met advies BOUWEN of PROEF hebben geen familie in de engine; dat is de gemeten weg naar de 30-50 inhoudelijk sterke kandidaten die §24 vraagt",
+    "req": [
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-4164c274"
+    ]
+   },
+   {
+    "wat": "Geen toets houdt de §24-controlelijst of het aantal publicatiegerede pagina's vast; het codecommentaar is daardoor al verjaard",
+    "req": [
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-4b5daa85"
+    ]
+   },
+   {
+    "wat": "Geen herbeoordeling van ALLE bestaande publicatiekandidaten: de geografische families zijn afgeknepen tot een steekproef",
+    "req": [
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-832d6163"
+    ]
+   },
+   {
+    "wat": "Geen onafhankelijke review van de publicatiebatch, terwijl §66 die over het SEO-gebied vraagt",
+    "req": [
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-c8ff9a7e"
+    ]
+   },
+   {
+    "wat": "De batch loopt niet door de bestaande publicatiepoorten van scripts/seo/audit.mjs (19 verplichte poorten, waaronder canonical, structured data, interne links, mobiel en commerciële belofte)",
+    "req": [
+     "SEO-03",
+     "SEO-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-fe1d023f"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "geo",
+  "families": [
+   "GEO"
+  ],
+  "eigendom": [
+   "scripts/seo/lib/schema.mjs",
+   "scripts/seo/genereer.mjs",
+   "scripts/seo/audit.mjs",
+   "robots.txt",
+   "scripts/seo/lib/sjabloon.mjs"
+  ],
+  "clusters": [
+   {
+    "wat": "GEO-01's acceptatiecriteria reproduceren 2 van de 12 dingen die FC §25 opsomt",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-136824d8"
+    ]
+   },
+   {
+    "wat": "De ZIP-sectie uitvoer/eindoplevering/18-geo-implementatie/ bevat geen GEO-implementatiedossier",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-170db435"
+    ]
+   },
+   {
+    "wat": "robots.txt noemt geen enkele antwoordmachine en er is geen llms.txt",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-2a9b2e7b"
+    ]
+   },
+   {
+    "wat": "De Organization-knoop draagt geen sameAs en geen identifier; het KvK-nummer is gedefinieerd en wordt nooit uitgegeven",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-3342c3c2"
+    ]
+   },
+   {
+    "wat": "Transparante methodologie en onderbouwde vergelijkingen ontbreken in de paginalaag die GEO-01 aanwijst",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-4963026c"
+    ]
+   },
+   {
+    "wat": "De Authority-JSON-LD spreekt haar eigen zichtbare bronregel tegen: citation draagt interne registersleutels en temporalCoverage is de renderdatum",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-5cb244f4"
+    ]
+   },
+   {
+    "wat": "Negen van de tien exports van de structured-datalaag scripts/seo/lib/schema.mjs hebben geen eenheidstoets, inclusief de injectieontsnapping in graaf()",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-67e90208"
+    ]
+   },
+   {
+    "wat": "35 pagina's met JSON-LD dragen geen dateModified",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-699bc068"
+    ]
+   },
+   {
+    "wat": "docs/strategisch-dossier/eindrapport.md:649 zet \"de SEO- en GEO-laag\" in fase A \"technisch lokaal gereed\"",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-88b54e9d"
+    ]
+   },
+   {
+    "wat": "Het reproduceerbare monitoringsplan voor zichtbaarheid in relevante zoekmachines en AI-zoekomgevingen (FC §25 regel 800) bestaat niet als artefact",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-8916425c"
+    ]
+   },
+   {
+    "wat": "GEO-01's implementatieveld noemt de twee lagen niet die de structured data werkelijk uitgeven, en het reviewveld is leeg terwijl de review bestaat",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-8a9dfe99"
+    ]
+   },
+   {
+    "wat": "Geen enkele claimpoort leest de JSON-LD; poort 6 toetst van een FAQ alleen de vraag en nooit het antwoord",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-8ec58959"
+    ]
+   },
+   {
+    "wat": "faq() kan geen bron en geen actualiteitsdatum dragen, waardoor FAQ-antwoorden bronloos in de machinelaag reizen",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-d66a6caf"
+    ]
+   },
+   {
+    "wat": "GEO-01's testveld wijst naar scripts/seo/pseo/test/naspeurbaarheid.test.mjs, een bundel die geen enkele §25-eis meet",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-dd3b060d"
+    ]
+   },
+   {
+    "wat": "De bronregel-eis van poort 10 slaat de nationale pagina's over",
+    "req": [
+     "GEO-01"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-fd58e05e"
+    ]
+   }
+  ]
+ },
+ {
+  "naam": "security-productie",
+  "families": [
+   "DASH",
+   "PROD",
+   "SEC"
+  ],
+  "eigendom": [
+   "api/server.js",
+   "api/rapport/beheer.js",
+   "beheer/**",
+   "scripts/release/**",
+   "intelligence/ops/**",
+   "docs/RELEASE-VOORWAARDEN.md"
+  ],
+  "clusters": [
+   {
+    "wat": "§60 noemt negen onderdelen; de herstelproef dekt zeven. Databaseback-up en gegevensherstel ontbreken, en de kop van herstelproef.mjs:16 beweert onjuist \"ZEVEN ONDERDELEN, en §60 noemt ze allemaal\".",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-31c28acd"
+    ]
+   },
+   {
+    "wat": "PROD-01 draagt geen testbewijs voor §56. Zijn test-veld noemt docs/strategisch-dossier/test/matrix.test.mjs, dat uitsluitend matrixhygiëne meet (padbestaan, statuslijst, geen kring, geen tweede backlog) en de woorden \"fase\", \"releaseplan\" en \"PROD-01\" nul keer bevat. Zijn implementatie-veld noemt ui",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-a3672263"
+    ]
+   },
+   {
+    "wat": "§56 \"Maak iedere fase zelfstandig activeerbaar waar architectonisch mogelijk\" bestaat alleen als etiket. scripts/start.mjs:73-78 definieert FASE A t/m D en de kop op :66-71 zegt zelf dat het script de indeling \"mee in de uitvoer\" draagt (afgedrukt op :771). Er is geen faseregister en geen per-fase s",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-a44bed0b"
+    ]
+   },
+   {
+    "wat": "De intelligence-Postgres valt buiten de Productievoorbereiding én buiten de matrix, terwijl het bewijs \"er IS geen database\" zegt (releaseplan.md:216 en het bewijsveld van PROD-05). Gemeten: intelligence/railpack.json met postgresql-client-17, INTEL_DB_URL en vier DB-variabelen in intelligence/.env.",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-c76c35c6"
+    ]
+   },
+   {
+    "wat": "FC §59 Deploymentvoorbereiding heeft geen enkel requirement in de matrix: geen id, geen acceptatiecriterium, geen status, geen testbewijs. Gemeten: nul treffers op \"deployment\" en \"§59\" in requirements.mjs, en 59 ontbreekt in de verzameling FC-paragrafen van alle 63 herkomst-velden.",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-e297ce79"
+    ]
+   },
+   {
+    "wat": "§58 vraagt een schone reproduceerbare lokale releasebranch; die wordt niet voorbereid. releasebranch.mjs:486-495 drukt het git switch -c-commando af en releasepoorten.test.mjs:184-191 eist dat het script geen git-schrijfactie bevat.",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-ebbb3ad8"
+    ]
+   },
+   {
+    "wat": "Er is geen enkele dekkingscontrole van de matrix tegen de oorspronkelijke paragraaflijst. docs/strategisch-dossier/valideer.mjs valideert de VORM van de elf velden van §6 (:232-235); matrix.test.mjs valideert interne consistentie. Daardoor kon §59 volledig wegvallen zonder dat één toets rood werd.",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-ec1dc9b0"
+    ]
+   },
+   {
+    "wat": "Er is geen deploymentconfiguratie voor de acquisitie-engine zelf. railpack.json gebruikt provider \"staticfile\" en sluit api, api/**, scripts, scripts/**, beheer, data en uitvoer uit; het uitrolbare artefact is dus alleen statieke HTML. api/server.js (17.398 bytes, conversieroute + rapportageketen + ",
+    "req": [
+     "PROD-01",
+     "PROD-02",
+     "PROD-03",
+     "PROD-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-f5af85e1"
+    ]
+   },
+   {
+    "wat": "Doelbinding (§46) bestaat niet als technische voorziening en niet als vastlegging",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-025cc2c8"
+    ]
+   },
+   {
+    "wat": "Het bewijsveld van SEC-03 en SEC-02 loopt achter op de code",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-07c96fc2"
+    ]
+   },
+   {
+    "wat": "Secret scanning van een BESTAANDE ZIP-oplevering en van buildartefacten scant de inhoud niet",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-0f6b32e1"
+    ]
+   },
+   {
+    "wat": "Uploadbeperkingen van §47 bestaan niet omdat er geen uploadroute is, terwijl §46 'veilige documentuploads' en NIV-02 een portefeuillebestand veronderstellen",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2b36ba69"
+    ]
+   },
+   {
+    "wat": "Een uitgewerkte rotatieprocedure voor de blootgestelde beheersleutel",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-2b52fc0f"
+    ]
+   },
+   {
+    "wat": "Reviewbewijs ontbreekt in de matrix voor alle vijf Security-requirements",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "ACCEPTATIE",
+    "leden": [
+     "G-2ba05633"
+    ]
+   },
+   {
+    "wat": "Secret scanning van de Git-historie meet alleen PADEN, niet inhoud",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-5adb09a0"
+    ]
+   },
+   {
+    "wat": "Pseudonimisering is geïmplementeerd maar niet aangesloten op de rapportageopslag, waardoor verwijdering op e-mailadres op echte data niet uitvoerbaar is",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "INTEGRATIE",
+    "leden": [
+     "G-68fd0306"
+    ]
+   },
+   {
+    "wat": "§45 Repositorybeveiliging heeft geen requirement, geen implementatie en geen toets: de negen categorieën (publieke websitecode, interne commerciële intelligence, vertrouwelijke prijsconfiguratie, beveiligingsdocumentatie, databronconfiguratie, CRM-configuratie, interne onderzoeksdossiers, persoonsge",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-89768f22"
+    ]
+   },
+   {
+    "wat": "Gegevensinzage (§46) bestaat niet",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-9aba616f"
+    ]
+   },
+   {
+    "wat": "Het Google-API-sleutelpatroon in de BLOKKERENDE poorten mist een geldige sleutel die op een streepje eindigt",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-af18bb6b"
+    ]
+   },
+   {
+    "wat": "De synthetische detectieproef van §44 dekt slechts één van de drie patroontabellen",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-ba9fdcea"
+    ]
+   },
+   {
+    "wat": "Negen van de veertien punten van §47 zijn niet aantoonbaar afzonderlijk negatief getest, en de adversariële proefbundel staat niet in de matrix en in geen poort",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "TESTDEKKING",
+    "leden": [
+     "G-bbc9ae59"
+    ]
+   },
+   {
+    "wat": "Het conceptbeleid van §46 is niet opgeschreven",
+    "req": [
+     "SEC-01",
+     "SEC-02",
+     "SEC-03",
+     "SEC-04"
+    ],
+    "soort": "IMPLEMENTATIE",
+    "leden": [
+     "G-ea627c05"
+    ]
+   }
+  ]
+ }
+]
