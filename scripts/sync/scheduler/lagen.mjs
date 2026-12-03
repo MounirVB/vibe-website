@@ -68,6 +68,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { overzicht as bronoverzicht, aandacht, bronsleutels } from '../../rapport/integratiebeheer.mjs';
+import { volgendeGeplandeSynchronisatie } from '../../rapport/actualisatie.mjs';
 import { bouwIndex, STANDAARDMAP as GEBIEDSPROFIELMAP, INDEXBESTAND } from '../../rapport/gebiedsprofielen/opslag.mjs';
 import { journaliseer, REGEL, dodeLetters, taakstaat, TAAKSTATUS, actueleVersie, actueleWaarde, WORTEL } from './opslag.mjs';
 import { LAAG, voerAfgeleideUit, actueleMomentopname } from './afgeleide.mjs';
@@ -427,14 +428,26 @@ export async function actualiseerAuthorityProducten({
    één bestand, met dezelfde twee functies als het scherm zodat de twee beelden
    niet uiteen kunnen lopen.
 
-   DIT BESTAND IS GEEN API-ROUTE. Er wordt niets in `api/` geschreven: in deze
-   werkboom werken meerdere sessies tegelijk en een route toevoegen is hun werk.
-   `dashboardstaat.json` staat naast `integratiestaat.json` in de werkmap, in
-   dezelfde vorm, en is daarmee te lezen door wie dat scherm uitbreidt.
+   DAAR IS DEZE RONDE DE PLANNING BIJ GEKOMEN. §42 vraagt 'Volgende geplande
+   synchronisatie', en die grootheid bestond nergens: wat er was, was een
+   FREQUENTIE in dagen (`b.actualisatie.dagen`) en een aftelling in
+   milliseconden voor alleen de bronnen in de herkansingsladder
+   (`uitzonderingen().volgende_over_ms`). `volgende_synchronisatie` staat nu per
+   bron in deze momentopname, met per bron de GROND — en met een moment van
+   `null` plus een reden waar er niets te plannen valt. De ladder komt als
+   ARGUMENT binnen; zie de toelichting bij `draaiLagen()`.
+
+   DIT BESTAND IS GEEN API-ROUTE, en dat is het overgebleven gat. Er wordt niets
+   in `api/` geschreven: in deze werkboom werken meerdere sessies tegelijk en
+   een route toevoegen is hun werk. `dashboardstaat.json` staat naast
+   `integratiestaat.json` in de werkmap, in dezelfde vorm, en is daarmee te
+   lezen door wie dat scherm uitbreidt — maar zolang niemand dat doet, wordt dit
+   bestand door geen route en geen scherm gelezen. Dat staat zo in het
+   gatenregister en wordt hier niet mooier opgeschreven dan het is.
    ========================================================================== */
 
 export function werkDashboardstatussenBij(o, {
-  staat, cyclus = null, nu = Date.now(), omgeving = process.env,
+  staat, cyclus = null, nu = Date.now(), omgeving = process.env, ladder = null,
 } = {}) {
   if (!staat) throw new Error('werkDashboardstatussenBij() heeft de integratiestaat nodig; zonder staat is er geen status');
   const rijen = bronoverzicht(staat, { nu, omgeving });
@@ -468,8 +481,29 @@ export function werkDashboardstatussenBij(o, {
           mislukt: cyclus.mislukkingen?.length ?? null,
           verzoeken_naar_buiten: cyclus.verzoeken_naar_buiten ?? null,
           profielen_herberekend: cyclus.profielen_herberekend ?? null,
+          /* DE TWEE LADDERTELLINGEN. `scheduler.mjs` stuurde ze al mee met de
+             aantekening dat `dashboardstaat.json` er geen veld voor had en dat
+             het toevoegen bij de eigenaar van dit bestand hoorde. Dit is dat
+             veld. Het zijn KOPIEËN van de getallen die de cyclus heeft gemeten
+             en geen tweede meting: een eigen telling hier zou van de ladder
+             uitgaan zoals die NA de cyclus op schijf staat, en dat is een
+             ander moment dan waarop de taken werden overgeslagen. */
+          overgeslagen_opgegeven: cyclus.overgeslagen_opgegeven ?? null,
+          overgeslagen_wachtend: cyclus.overgeslagen_wachtend ?? null,
         }
         : null,
+      /* §42 'VOLGENDE GEPLANDE SYNCHRONISATIE'. Deze grootheid bestond nergens:
+         wat er was, was een FREQUENTIE in dagen en een aftelling in
+         milliseconden voor alleen de bronnen in de herkansingsladder. Er staat
+         met opzet geen duur in — zie de toelichting bij
+         `volgendeGeplandeSynchronisatie()`: een duur verandert elke
+         milliseconde en zou deze momentopname elke cyclus een nieuwe hash
+         geven. Zonder ladder is dit GEEN lege planning maar een planning
+         zonder herkansingen, en dat staat in `ladder_gelezen`. */
+      volgende_synchronisatie: {
+        ...volgendeGeplandeSynchronisatie(staat, { ladder, omgeving, nu }),
+        ladder_gelezen: Boolean(ladder),
+      },
       taken_per_status: perTaakstatus,
       /* ONDERBROKEN TAKEN APART. Een taak die op ONDERBROKEN staat, is de
          handtekening van een weggevallen proces. Die moet een beheerder zien
@@ -527,6 +561,11 @@ export async function draaiLagen(o, {
   cyclusId = `c${Date.now()}`,
   staat = null,
   cyclus = null,
+  /* DE HERKANSINGSLADDER, in de vorm van `retrystaat.json`. Hij komt als
+     ARGUMENT binnen en wordt hier niet van schijf gelezen: `scheduler.mjs`
+     heeft hem in het geheugen en importeert dit bestand al, dus hem hier
+     importeren zou een importcyclus zijn. */
+  ladder = null,
   bronbinding = [],
   peildatum = null,
   nu = Date.now(),
@@ -600,7 +639,7 @@ export async function draaiLagen(o, {
 
   if (lagen.dashboard) {
     uit.dashboard = voerAfgeleideUit(o, LAAG.DASHBOARD, `${cyclusId}-dashboard`,
-      () => werkDashboardstatussenBij(o, { staat, cyclus, nu }),
+      () => werkDashboardstatussenBij(o, { staat, cyclus, nu, ladder }),
       { bronhashes: Object.fromEntries(bronbinding.map((b) => [b.sleutel, bronhash(b.bron)])), haak: haken.naDashboardStage || null });
     log(`dashboardstatussen: ${uit.dashboard.ok
       ? `${uit.dashboard.momentopname.bronnen.aandacht.length} bron(nen) vragen aandacht`
