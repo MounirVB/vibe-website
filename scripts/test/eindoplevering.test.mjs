@@ -214,3 +214,54 @@ describe('de droge ronde vult werkelijk zevenendertig mappen', () => {
       'een onderdeel leverde nul bestanden op; dan hoort er een ONTBREEKT.md in te staan');
   });
 });
+
+/* ============================================================================
+   DE STAGINGMAP MOET VERS ZIJN, ANDERS BEWIJST HET PAKKET NIETS
+   ----------------------------------------------------------------------------
+   `uitvoer/eindoplevering/` werd per onderdeel aangemaakt en nooit opgeruimd.
+   Een bestand dat uit een BRONmap verdwijnt — verwijderd, omgenoemd, of
+   geredigeerd naar een andere naam — bleef daardoor in de staging staan en
+   ging mee in de ZIP.
+
+   §80 zegt: *"de oplevering komt uitsluitend uit de definitieve gecontroleerde
+   commit."* Een pakket met een bestand dat in die commit niet meer bestaat,
+   komt niet uit die commit.
+
+   HET WERD GEVONDEN DOORDAT HET IN DE WEG ZAT. Bij het bouwen van de
+   definitieve ZIP wees de secretscontrole twee reviewrapporten af; die werden
+   geredigeerd; en daarna was de vraag "is deze melding een oude kopie of een
+   echte treffer" niet te beantwoorden zonder de map met de hand weg te
+   gooien. Een opleverstap waarvan je niet kunt zien of hij vers is, levert
+   geen bewijs — dat is dezelfde grond waarom dit script weigert te draaien op
+   een vuile werkboom.
+   ========================================================================== */
+describe('de eindoplevering begint met een lege stagingmap', () => {
+  const bron = readFileSync(SCRIPT, 'utf8');
+
+  test('STAGING wordt verwijderd vóór de onderdelen worden gevuld', () => {
+    const weg = bron.indexOf('rmSync(STAGING');
+    assert.ok(weg > 0,
+      'de stagingmap wordt niet meer opgeruimd. Dan draagt het pakket bestanden die in de\n'
+      + 'definitieve commit niet meer bestaan, en §80 eist juist dat de oplevering UITSLUITEND\n'
+      + 'uit die commit komt.');
+
+    /* De volgorde doet het werk: opruimen NA het vullen zou alles weggooien,
+       opruimen na `mkdirSync(METINGMAP)` zou de metingen wissen. */
+    const metingmap = bron.indexOf('mkdirSync(METINGMAP');
+    assert.ok(metingmap > weg,
+      'de stagingmap wordt opgeruimd NA het aanmaken van de metingmap; dan zijn de metingen weg');
+    const vullen = bron.indexOf("const doel = join(STAGING, naam)");
+    assert.ok(vullen > weg,
+      'de stagingmap wordt opgeruimd NA het vullen van de onderdelen; dan is het pakket leeg');
+  });
+
+  test('de werkboomcontrole gaat nog VOOR het opruimen', () => {
+    /* `uitvoer/eindoplevering/` is genegeerd, dus opruimen raakt de
+       werkboomstaat niet — maar de volgorde hoort te kloppen zodat een vuile
+       boom wordt gemeld voordat er iets wordt weggegooid. */
+    const werkboom = bron.indexOf('1 · DE WERKBOOM');
+    const weg = bron.indexOf('rmSync(STAGING');
+    assert.ok(werkboom > 0 && werkboom < weg,
+      'de werkboomcontrole staat niet meer voor het opruimen van de stagingmap');
+  });
+});

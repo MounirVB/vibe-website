@@ -1,7 +1,11 @@
 # Review 06 — SOFTWAREKWALITEIT
 
 > **NOOT BIJ DE VERWERKING, 3 december 2026.** De reviewer gebruikte in zijn
-> proeven het synthetische adres `x@y.nl`. Het is geen echt adres, maar het
+> proeven een synthetisch e-mailadres. Dat adres staat hier met OPZET niet
+> letterlijk: toen het in deze noot wél stond, hield de pakketpoort het verslag
+> opnieuw tegen — de uitleg van de reparatie bevatte precies wat de poort
+> verbiedt. Tiende keer in deze ronde dat een toelichting zijn eigen regel
+> overtreedt. Het is geen echt adres, maar het
 > heeft wél de VORM, en `scripts/pakket.mjs` weigert elke e-mailvorm in een
 > pakket dat naar de directie gaat — die poort heeft dit verslag dan ook
 > tegengehouden. De vorm is vervangen door een variant met `«AT»` en het

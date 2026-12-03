@@ -777,6 +777,29 @@ if (!voorStaat.schoon) {
 }
 uit('');
 
+/* ============================================================================
+   DE STAGINGMAP EERST LEEG, EN DAT WAS NIET ZO.
+   ----------------------------------------------------------------------------
+   `uitvoer/eindoplevering/` werd alleen met `mkdirSync(..., recursive)` per
+   onderdeel aangemaakt, nooit opgeruimd. Een bestand dat uit een BRONmap
+   verdwijnt — omdat het is verwijderd, omgenoemd of geredigeerd naar een
+   andere naam — bleef daardoor in de staging staan en ging mee in de ZIP.
+
+   DAT RAAKT §80 RECHTSTREEKS: *"de oplevering komt uitsluitend uit de
+   definitieve gecontroleerde commit."* Een pakket dat een bestand draagt dat
+   in die commit niet meer bestaat, komt niet uit die commit.
+
+   Gevonden op 3 december 2026 bij het bouwen van de definitieve ZIP: de
+   secretscontrole wees twee reviewrapporten af, die werden geredigeerd, en de
+   vraag "is dit nu een oude kopie of een echte treffer" was niet te
+   beantwoorden zonder de map met de hand weg te gooien. Een opleverstap
+   waarvan je niet kunt zien of hij vers is, levert geen bewijs.
+
+   De map is genegeerd (`.gitignore`), dus dit raakt de werkboomstaat niet —
+   die is hierboven al gemeten en moet schoon blijven.
+   ========================================================================== */
+if (existsSync(STAGING)) rmSync(STAGING, { recursive: true, force: true });
+
 /* --- de metingen ---------------------------------------------------------- */
 uit('2 · DE METINGEN');
 mkdirSync(METINGMAP, { recursive: true });
