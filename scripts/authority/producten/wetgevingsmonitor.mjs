@@ -575,6 +575,24 @@ export function maakProduct(opties = {}) {
       tekst:
         'Vibe Energy zoekt per locatie uit welke gegevens er nog nodig zijn voordat de vraag "raakt '
         + 'deze eis mij" te beantwoorden is, en wat een maatregel technisch en financieel betekent.',
+      /* DE HANDELING. subsidies.html is de pagina die de regelingen op de
+         website draagt; de aanvraagreis is de route waar de vraag binnenkomt.
+         Geen van beide labels zegt dat een maatregel aan een eis tegemoetkomt
+         — dat oordeel is aan het bevoegd gezag en poort Q4 vuurt erop. */
+      handelingen: [
+        {
+          pad: '/subsidies.html',
+          label: 'De regelingen op de website',
+          waarom: 'per regeling wat zij vraagt en voor wie zij bedoeld is',
+          conversie: false,
+        },
+        {
+          pad: '/aanvraag/index.html',
+          label: 'Laten uitzoeken welke eisen dit pand raken',
+          waarom: 'de aanvraagreis van Vibe Energy; de uitkomst van een beoordeling door het bevoegd gezag is niet van ons',
+          conversie: true,
+        },
+      ],
       waarmaakbaar_omdat:
         'Die belofte rust op het verplichtingenregister en op de rekenkern van deze repository. Er '
         + 'wordt geen uitkomst van een beoordeling door het bevoegd gezag beloofd — die is niet van '

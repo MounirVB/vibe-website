@@ -272,6 +272,24 @@ export function maakProduct(opties = {}) {
         'Vibe Energy biedt een netcongestieanalyse per locatie aan. Die analyse is een dienst van '
         + 'Vibe Energy: het opzoeken van de netbeheerder, het aanwijzen van het voedingsgebied, het '
         + 'scheiden van afname en teruglevering, en het uitleggen van de wachtrij.',
+      /* DE HANDELING BIJ EEN GESLOTEN PRODUCT. Dit product draagt zes velden
+         op null; de route mag dus geen uitkomst beloven. netcongestie-check
+         is de pagina die om een locatie vraagt en niets voorspelt, en de
+         aanvraagreis is de route waar de vraag binnenkomt. */
+      handelingen: [
+        {
+          pad: '/netcongestie-check.html',
+          label: 'Netcongestie op één locatie laten uitzoeken',
+          waarom: 'een analyse per locatie, met bronvermelding en meetdatum en zonder uitspraak namens de netbeheerder',
+          conversie: false,
+        },
+        {
+          pad: '/aanvraag/index.html',
+          label: 'Een rapportage aanvragen',
+          waarom: 'de aanvraagreis van Vibe Energy',
+          conversie: true,
+        },
+      ],
       waarmaakbaar_omdat:
         'Die belofte rust op de gebruiksvorm KLANTRAPPORT, die op TOEGESTAAN staat — met '
         + 'bronvermelding, meetdatum en de disclaimer van de bron, en altijd als analyse van ons en '

@@ -36,7 +36,7 @@ import { maakProduct as gemeenteprofielen } from './producten/gemeenteprofielen.
 import { maakProduct as wetgevingsmonitor } from './producten/wetgevingsmonitor.mjs';
 import { maakProduct as netcongestiemonitor } from './producten/netcongestiemonitor.mjs';
 import { alleBestanden, bestandenVoor, schrijfProducten, slug, UITVOERMAP } from './producten/render.mjs';
-import { toetsProduct, toetsVerwijzingen } from './producten/poort.mjs';
+import { toetsProduct, toetsVerwijzingen, toetsElementen } from './producten/poort.mjs';
 import { UITGIFTE } from './producten/licentiepoort.mjs';
 
 /** De vier producten, in de volgorde waarin zij op de overzichtspagina staan. */
@@ -63,6 +63,9 @@ export function bouwUitgifte(opties = {}) {
     const eigen = bestandenVoor(p, { andere: producten.filter((x) => x.sleutel !== p.sleutel) });
     const uit = toetsProduct(p, eigen);
     bevindingen.push(...uit.bevindingen);
+    /* Q9 PER PRODUCT EN OP DE EIGEN BESTANDEN, want de elementen van §27 zijn
+       een eigenschap van het product en niet van de bundel. */
+    bevindingen.push(...toetsElementen(p, eigen).bevindingen);
   }
   /* Q8 draait over ALLE bestanden tegelijk, inclusief de hub: een verwijzing
      tussen twee producten is pas te toetsen wanneer beide in de lijst staan. */
@@ -84,7 +87,7 @@ export function bouwUitgifte(opties = {}) {
     bestanden,
     bevindingen,
     waarom: bevindingen.length
-      ? `${bevindingen.length} bevinding(en) in de poorten Q1–Q8; er wordt niets geschreven`
+      ? `${bevindingen.length} bevinding(en) in de poorten Q1–Q9; er wordt niets geschreven`
       : null,
   };
 }
@@ -130,7 +133,7 @@ function main() {
   }
 
   if (!u.ok) {
-    console.log('POORT        = ROOD (Q1–Q8)');
+    console.log('POORT        = ROOD (Q1–Q9)');
     for (const b of u.bevindingen.slice(0, 40)) {
       console.log(`  ${b.code} ${b.product} ${b.waar}: ${b.waarom}`);
     }
@@ -141,7 +144,7 @@ function main() {
     return;
   }
 
-  console.log('POORT        = GROEN (G1–G3, Q1–Q8)');
+  console.log('POORT        = GROEN (G1–G3, Q1–Q9)');
   console.log(`GESCHREVEN   = ${u.geschreven ? `JA — ${u.aantal} bestanden in ${u.map}` : 'NEE (geef --schrijf mee)'}`);
   console.log('GEPUBLICEERD = NEE    VERZONDEN = NEE');
   console.log('EINDOORDEEL  = PASS');
