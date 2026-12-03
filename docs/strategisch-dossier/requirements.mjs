@@ -150,8 +150,8 @@ export const REQUIREMENTS = [
     implementatie: ['api/rapport/niveaus.js'],
     test: ['api/test/niveauketen.test.mjs'],
     review: null,
-    afhankelijk: ['NIV-02', 'NIV-03'], status: STATUS.NIET_AFGEROND,
-    bewijs: null,
+    afhankelijk: ['NIV-02', 'NIV-03'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'acht gespreksstanden met een OVERGANGEN-tabel; de volledige keten doorlopen levert 7 stappen historie, elk met tijd en naam. Gemeten weigeringen: een sprong over een stand (met de alternatieven erbij), GEGEVENS_ONTVANGEN zonder gegevens, ANALYSE_GEREED zonder haalbaar niveau 2, OFFERTE zonder BEIDE reviews, elke overgang zonder naam, en een eindstand. Een tweede opgave overschrijft niet maar komt als versie 2 — 48.000 blijft naast 480.000 staan. 20 toetsen',
   },
   {
     id: 'OFF-01', herkomst: 'FC §10', prioriteit: PRIORITEIT.P1,
