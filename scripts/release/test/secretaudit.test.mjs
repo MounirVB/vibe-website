@@ -154,37 +154,26 @@ describe('de patronen vinden de vorm en niet het woord', () => {
   });
 });
 
-describe('de historie en de blootstelling', () => {
-  test('de historiescan draait en vindt het gemeten sleutelbestand', () => {
-    const h = historiePaden();
-    assert.ok(h.ok, `de historiescan faalde: ${h.waarom}`);
-    const beheer = h.treffers.filter((t) => t.soort === 'beheersleutelbestand');
-    assert.ok(beheer.length >= 1,
-      'het gemeten sleutelbestand uit commit 23def60 wordt niet meer gevonden. Dat is óf een '
-      + 'herschreven historie — en die mag niet zonder opdracht — óf de scan is stuk.');
-  });
+/* ============================================================================
+   DE HISTORIE EN DE BLOOTSTELLING STAAN IN EEN EIGEN BESTAND
+   ----------------------------------------------------------------------------
+   Drie toetsen hiervan hebben GIT nodig: de historiescan, de blootstelling van
+   een commit, en de vraag of het sleutelbestand nog in de werkboom staat.
 
-  test('de blootstelling van die commit wordt per vraag gemeten', () => {
-    const h = historiePaden();
-    const t = h.treffers.find((x) => x.soort === 'beheersleutelbestand');
-    const b = blootstelling(t.commit);
-    /* Vier vragen, en alle vier moeten een ANTWOORD hebben. Een audit die
-       "onbekend" zegt over "staat dit op een remote", is geen audit. */
-    assert.ok(Array.isArray(b.op_remote_tak), 'op_remote_tak is geen lijst');
-    assert.equal(typeof b.is_voorouder_van_origin_main, 'boolean');
-    assert.ok(Array.isArray(b.lokale_takken) && b.lokale_takken.length > 0);
-    assert.equal(typeof b.commits_voor_op_origin_main, 'number');
-  });
+   DAT WERD EEN PROBLEEM, en het was een echt probleem. De mutatieproef
+   (`scripts/mutatieproef.mjs`) draait zijn bundels in een WEGWERPKOPIE, en die
+   kopie draagt `scripts`, `api`, `data`, `aanvraag`, `beheer`, `vibe` en
+   `package.json` — met opzet GEEN `.git`, want dat zou minuten kosten en niets
+   opleveren. De drie git-toetsen faalden daar dus, de basislijn van de
+   mutatieproef werd ROOD, en het harnas weigerde terecht te draaien: een
+   mutatieproef op een rode suite meet niets, want elke mutatie lijkt gevangen.
 
-  test('het sleutelbestand staat niet meer in de werkboom en is genegeerd', () => {
-    const s = huidigeStaat('uitvoer/browserreizen/opslag/beheersleutel.txt');
-    assert.equal(s.getrackt, false, 'het bestand is wéér getrackt');
-    assert.equal(s.op_schijf, false, 'het bestand staat weer op schijf');
-    assert.equal(s.genegeerd, true,
-      'de map staat niet meer in .gitignore; dan kan een volgende dev-serverstart hem opnieuw committen');
-  });
-});
-
+   DE OPLOSSING IS DE SPLITSING EN NIET EEN OVERSLAANVLAG. De detectieproef en
+   de patronen — precies wat de §63-mutatie op secrets raakt — hebben git NIET
+   nodig en horen in een bundel die overal draait. De git-afhankelijke toetsen
+   staan nu in `secretaudit-historie.test.mjs`; zij draaien in de echte
+   werkboom en worden door de mutatieproef niet als bundel gebruikt.
+   ========================================================================== */
 describe('de templatecontrole', () => {
   test('geen enkel env-template draagt een gevuld geheim', () => {
     const t = templatesMetWaarde();

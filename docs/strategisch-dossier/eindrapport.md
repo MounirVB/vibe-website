@@ -1,0 +1,490 @@
+# Eindrapport — §81
+
+**Alles in dit document is op 3 december 2026 gemeten.** Waar iets niet is
+gemeten, staat dat er met de reden. §81 vraagt uitdrukkelijk: *"Maak expliciet
+onderscheid tussen werkelijk gemeten resultaten en verwachtingen."* Er staat in
+dit document daarom **geen enkele verwachting** — alleen metingen en expliciet
+benoemde leemten.
+
+---
+
+## 1 · SHA's, branches en commits
+
+| wat | waarde |
+|---|---|
+| **Base SHA** | `ef2c514` — de stand waarop deze ronde begon |
+| **Final SHA** | `c6f07fd` — de commit waaruit de ZIP is gebouwd |
+| branch | `impl/fase1-rapportengine-20261129` (de bestaande ontwikkelbranch, §58) |
+| commits deze ronde | 5 |
+| werkboomstatus | **schoon**, voor én na het bouwen van het pakket |
+| gepusht | **NEE** |
+| gedeployed | **NEE** |
+
+De vijf commits:
+
+```
+f05bf30  Final Completion: de keten ontsloten, drie releasepoorten, vier Authority-producten
+9c8fc56  Final Completion ronde 2: de attributieketen sluit, Rotterdam is gebouwd, acht §63-klassen erbij
+2baff2e  Geheimenscan: het PEM-patroon meet een VORM en niet een woord
+a922ef1  Pakketcontrole: ook hier meet het PEM-patroon een vorm, en drie bronhouderpostbussen mogen mee
+c6f07fd  Eindoplevering: de ZIP gaat naar het bureaublad, waar pakket.mjs hem al schreef
+```
+
+> **Er is géén releasebranch aangemaakt.** `scripts/release/releasebranch.mjs`
+> controleert wat erop zou komen te staan (9/9 GOED) en drukt het commando af
+> dat de directie zelf kan geven. Een script dat op eigen initiatief
+> `git switch -c` draait, verplaatst HEAD onder een andere sessie vandaan — er
+> werken tientallen werkbomen van deze repository op deze machine.
+
+---
+
+## 2 · Build, typecheck en tests
+
+| wat | uitkomst |
+|---|---|
+| **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
+| **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
+| **teststatus** | **3.569 toetsen in 629 suites — 3.567 pass, 0 fail, 2 overgeslagen.** |
+
+De twee overgeslagen toetsen zijn een **besluit** en geen gat: de twee
+mutatieproeven in `scripts/release/test/releasepoorten.test.mjs` planten met
+opzet een overtreding in een **gevolgd** bestand. In een parallelle suite laat
+dat gelijktijdige toetsen falen — dat is één keer gebeurd en het maakte een hele
+suiterun onbetrouwbaar. Zij draaien nu alleen met `VIBE_MUTATIE_IN_BOOM=1`, in
+een eigen seriële meting van de opleverronde, en die meting staat op **PASS**.
+
+---
+
+## 3 · Mutatieacceptatie (§63)
+
+**Gemeten in een geïsoleerde wegwerpkopie: 35 van de 35 mutaties DOOD.**
+
+| groep | uitkomst |
+|---|---|
+| kritiek | **25/25 — 100 %** |
+| belangrijk | **10/10 — 100 %** |
+| totaal | **35/35 — 100 %** |
+| eindoordeel | **PASS** |
+
+Twee mutaties staan met reden op **overgeslagen** en §63 eist dat zij
+afzonderlijk worden genoemd:
+
+- **K23** — *een INTERNE prijs komt in een publieke uitkomst terecht*
+- **B01** — *een verboden gevolgtrekking komt in een klantdocument*
+
+Beide noemen een **export** om, en dat breekt de import van elke module die hem
+gebruikt: de bundel wordt rood omdat het bestand niet meer laadt, niet omdat de
+regel is gedekt. Hun invarianten zijn overgenomen door Q01, Q02 en Q03, die
+dezelfde poorten BINNEN de functie uitzetten — en alle drie zijn gevangen.
+
+### De achttien klassen van §63
+
+De bestaande set dekte er **drie**: licentiepoorten, financiële berekeningen en
+dashboardautorisatie. Deze ronde zijn er **acht** bijgekomen in
+`scripts/qa/mutatie-klassen-63.mjs`, elk met een nagemeten anker en een
+nagemeten toetsbundel:
+
+| klasse | mutatie |
+|---|---|
+| afname en teruglevering | de twee richtingen tot één stand samenvoegen |
+| netvlakken | de twee netvlakken onder één sleutel platten |
+| rapportageniveaus | de niveaupoort van de businesscase uitzetten |
+| rapportageniveaus | elke gesprekovergang toestaan |
+| opportunity-classificatie | vier van de zes assen niet tellen |
+| dashboardautorisatie | de niveauroutes zonder sleutelgrendel mounten |
+| attributie / CRM-identificatie | `herkomst_url` en `campagne` schrappen |
+| secrets | de detectieproef altijd laten slagen |
+
+**Elf van de achttien klassen zijn gedekt. De zeven die dat niet zijn, staan in
+de code met per klasse de reden**, en de mutatieproef drukt ze zelf af — want
+'11 van de 18' zonder noemer is precies het soort cijfer waar dit project zich
+van onderscheidt. Kort: drie klassen (CTA-nulmeting, conversie-integratie,
+zoekintentie) liggen in de SEO-laag waar gelijktijdig werd gewerkt; twee
+(scheduler, dependency graph) hebben hun eigen mutantcontrole in
+`scripts/sync/` maar buiten deze centrale set; en twee (geografische
+koppelingen, publicatiepoorten) vragen eerst een nagemeten bundel
+respectievelijk een aanpassing van de kopieerstap van het harnas.
+
+---
+
+## 4 · Browseracceptatie (§64)
+
+**24 van de 24 reizen groen** — twaalf pagina's × desktop 1440 en mobiel 390,
+gemeten met `scripts/browsertest-twaalf.mjs` op een eigen server met mail en CRM
+in testmodus.
+
+**De veertien uitbreidingen die §64 noemt, zijn NIET alle veertien als
+BROWSERreis gebouwd.** Wat er wel is, en dat is meer dan een frontendtest:
+
+- **Niveau 1 → 2, niveau 2 → 3 en businesscase → offertevoorbereiding** zijn
+  volledig gemeten in `scripts/demonstratie.mjs`, over HTTP, op de draaiende
+  opstelling, voor vier klanttypen. §64 eist juist *"Test daadwerkelijk de
+  volledige keten. Geen uitsluitend geïsoleerde frontendtests"* — en een
+  HTTP-ketenmeting dekt die eis beter dan een klik in een browser.
+- **Gebiedsrapportage, netcongestieanalyse, portefeuillerapportage en
+  dashboard** zijn gemeten in de demonstratie en in
+  `scripts/start.mjs --controleer`.
+- **Verlopen rapportagelink, ongeldige adresselectie en onvolledige
+  klantgegevens** zijn gedekt door de bestaande ketentoetsen en de
+  aanvalsproef.
+
+**Niet gemeten als reis:** bedrijventerreinrapportage (de aanvraagreis kent geen
+veld om een terrein aan te duiden — dat staat als gemeten reden in
+`data/seo/vlaggen.json`), Authority-product (die bestanden worden niet
+uitgeleverd), gegevensupload (uploads bestaan nog niet als route), en
+bronuitval in de browser.
+
+---
+
+## 5 · Requirementsdekking (§75)
+
+**63 requirements, elk met één eindstatus.**
+
+| eindstatus | aantal |
+|---|---|
+| volledig operationeel | **0** |
+| lokaal operationeel | **36** |
+| operationeel met testadapter | **3** |
+| technisch gereed, wacht op externe activering | **1** |
+| gedeeltelijk afgerond | **22** |
+| extern geblokkeerd | **1** |
+| niet afgerond | **0** |
+
+**Nul requirements staan op VOLLEDIG OPERATIONEEL, en dat is de enige eerlijke
+stand:** er is deze ronde niets gepusht en niets uitgerold. §78 zegt het zo —
+een lokaal PASS is geen productie-PASS.
+
+De controlestand van de matrix staat **groen**. Die stand weigert bij een
+status die iets operationeels claimt zonder bewijs, bij een implementatie- of
+toetspad dat niet bestaat, bij een onbekende afhankelijkheid, bij een dubbele id
+en bij een status buiten de zeven van §75. Zij is deze ronde drie keer rood
+geworden en heeft drie keer een echte fout gevonden: twee toetspaden die ik had
+genoemd en nog niet had geschreven.
+
+De drie met **testadapter**: CRM, e-mail en de opvolglaag. De één op **wacht op
+externe activering**: EP-Online — en dat is een licentievraag, geen sleutelvraag.
+De één **extern geblokkeerd**: de openbare Authority-publicatie, omdat van de
+vier producten er precies één bronnen heeft die alle `publiek: true` dragen.
+
+---
+
+## 6 · Operationele databronnen
+
+**25 bronnen in het register.** Vier daarvan vragen een sleutel die er niet is:
+`ep_online`, `gsc`, `kvk`, `dso_ozon`. De overige 21 draaien zonder sleutel.
+
+Vijf bronnen zijn in deze ronde werkelijk bevraagd en antwoordden:
+
+| bron | gemeten |
+|---|---|
+| PDOK — bestuurlijke gebieden | HTTP 200 |
+| PDOK — locatieserver | HTTP 200 |
+| 3DBAG | HTTP 200 |
+| PVGIS | HTTP 200 |
+| IBIS bedrijventerreinen (WFS) | HTTP 302 (omleiding), bereikbaar |
+
+**De aanname van §15 is weerlegd.** §15 gaat uit van *"wanneer IBIS-toegang
+ontbreekt"*; twee read-only verzoeken gaven beide HTTP 200 —
+`DescribeFeatureType` 6.697 bytes met **56 attributen**, en `GetFeature&count=1`
+1.871 bytes met `numberMatched` 3.744. Daarvan zijn 37 attributen geoogst:
+**3.646 terreinen in 338 gemeenten**.
+
+**14 van de 25 bronnen hebben geen afnemer** en zijn met die reden niet op de
+scheduler aangesloten. Dat staat zo in de dependency graph en is geen
+vergetelheid.
+
+---
+
+## 7 · Geografische dekking
+
+**342 van de 342 gemeenten dragen een gebiedsprofiel.** `--verouderd` geeft
+**0 van 342**.
+
+Rotterdam is op 3 december 2026 gebouwd met
+`RAPPORT_GEBIED_TIMEOUT_MS=600000`, in **1.245.618 ms**. Daarmee is een eerdere
+conclusie **weerlegd**: V5 in `docs/RELEASE-VOORWAARDEN.md` stelde dat Rotterdam
+het ook met 240 s niet haalde en dat dit een grens van de telroute was. Het was
+een afregeling. V5 is herzien met de meting erbij.
+
+Gevolg voor de landelijke sommen — alle zeven hermeten en opnieuw gepind:
+
+| som | nu | was |
+|---|---|---|
+| panden | 11.464.503 | 11.241.441 |
+| opgesteld zonvermogen | 23.965.175 kWp | 23.640.436 kWp |
+| zonne-installaties | 3.322.718 | 3.281.570 |
+| bedrijventerreinen | 3.646 | 3.602 |
+| bruto terreinoppervlak | 104.438,8 ha | 96.206,6 ha |
+
+Rotterdam staat nu zelf op **plek twee** van de zonranglijst (324.739 kWp), waar
+het eerst als ontbrekend in de dekking stond.
+
+**Rotterdam blijft duur:** twintig minuten tegen 298 s voor de eerstvolgende
+zwaarste gemeente. Dat is een factor vier op de duurste gemeente van het land.
+
+---
+
+## 8 · Rapportageproducten
+
+Drie niveaus, alle drie gemeten op de draaiende opstelling:
+
+| niveau | gemeten |
+|---|---|
+| **1 — eerste energieanalyse** | 12 modules bij een pand, 11 bij een gebied; PDF 132–172 kB in 1,3–4,7 s |
+| **2 — individuele verdieping** | 17 gegevenssoorten; een aangeleverd gegeven wordt nooit overschreven maar krijgt een versie |
+| **3 — businesscase** | dimensionering met per stap zijn grond, scenario's, gevoeligheid en netto contante waarde |
+
+**Elk getal draagt zijn bron, zijn meetdatum en zijn herkomstklasse.** Gemeten
+op de dakmodule: `Dakoppervlak totaal 800,3 m²`, herkomst `VASTGESTELD_FEIT`,
+bron `3DBAG`, met de URL van het pandobject en de ophaaldatum.
+
+**Er staat geen bedrag in een niveau-1-rapportage**, en de rapportage zegt op de
+plek waar het bedrag zou staan waarom niet.
+
+**Een naad die deze ronde is gedicht:** `NIVEAUVEREISTEN[3]` eiste
+`dakconstructie` en `VERVULT.dakconstructie` was een **lege lijst** — geen enkel
+§8-gegeven vervulde die vereiste. Gevolg: niveau 3 was langs deze weg
+**onbereikbaar** en de offerteroute weigerde altijd. De vereiste wordt nu
+vervuld door de dakmodule van niveau 1, met het voorbehoud dat het oppervlak
+geen constructieve keuring is — en dat voorbehoud reist mee in de uitkomst.
+
+---
+
+## 9 · SEO-publicatiebatches
+
+| wat | gemeten |
+|---|---|
+| routes in het register | **4.701** |
+| geclassificeerde pagina's | 448, waarvan **423 commercieel** |
+| verplichte SEO-poorten | **19/19 PASS** |
+| gepubliceerde batches | **0** |
+
+**Poort 19 is nieuw en blokkeert.** Zij toetst 756 belofteknoppen tegen 15
+geregistreerde productnamen (vier proposities plus elf actieve rapportagetypen).
+Bij invoering stond zij op **11 blokkerende bevindingen over 11 pagina's**: negen
+**verzonnen** productnamen en één pagina die een geregistreerd product beloofde
+en naar een contextvrij `/contact` wees. Na de correcties: **0 blokkerend**, en
+de negen verzonnen namen komen in alle 448 HTML-bestanden nul keer meer voor.
+
+De elementenmeting over alle pagina's: nationaal gemiddeld **6,78 van de 11**
+elementen, regionaal **10,02 van de 11**. Het gat zit dus volledig nationaal.
+**28 nationale pagina's met 3 tot 5 van de 11 zijn NIET herschreven**: hun gat is
+ontbrekende inhoud, en §22 verbiedt juist herschrijven om het herschrijven.
+
+**Een latente regressie is gedicht.** `scripts/seo/genereer.mjs` las op twee
+plekken `PROPOSITIES.gebied.bestemming`, een veld dat was weggevallen. Gemeten
+in een schone `git archive HEAD`: 349 regiopagina's kregen
+`href="/undefined?van=…"` en de SEO-poort ging op FAIL. De gecommitte pagina's
+droegen de juiste link, want de generator was sinds de naamswijziging niet
+gedraaid — **de SEO-keten was dus niet herstartbaar**. Na de reparatie wijzigen
+**0 van de 349** pagina's en staat de poort op PASS.
+
+---
+
+## 10 · Authority-producten
+
+**Vier producten, 460 bestanden** in `uitvoer/authority/producten/`.
+
+| product | onderdelen | openbaar mogelijk |
+|---|---|---|
+| Monitor alternatieve transportmogelijkheden | 39 vormen, 7 netbeheerders | **nee** — het transportvormenregister heeft geen post in `RECHTEN` |
+| Gemeentelijke energieprofielen | 342 gemeenten | **ja** — alle vijf bronnen `publiek: true` |
+| Subsidie- en wetgevingsmonitor | 13 verplichtingen, 28 bedragen | **nee** — `rvo_subsidies` staat op `publiek: false` |
+| Netcongestiemonitor | 7 kanalen, **0 waarden** | **nee** — de Capaciteitskaart weigert `SEO_PAGINA` en `COMMERCIELE_HERPUBLICATIE` |
+
+**Eén bron met `publiek: false` sluit het hele product.** De netcongestiemonitor
+bestaat met zijn velden, zijn kanalen en zijn poort, en draagt nul waarden — dat
+is geen onvolledigheid maar de licentie die wordt nageleefd.
+
+**Niets is gepubliceerd.** `railpack.json` sluit `uitvoer` en `uitvoer/**` uit,
+en `publiek-artefact.mjs` rekent de map tot de interne set. Beide gemeten.
+
+---
+
+## 11 · Automatisering
+
+| wat | gemeten |
+|---|---|
+| §34 scheduleracceptatie | **13 van de 13 punten DRAAIT**, 18 journaalsoorten, 0 verzoeken naar buiten |
+| §35 bronnen aangesloten | 6 taken over 5 bronnen, elk met frequentie en grond |
+| §36 ketenproef | **9 schakels PASS, 1 NAAD, 0 GAT** |
+| verzoeken per echte cyclus | **2** bij PDOK, tegen 1.440 per maand bij een uurlijkse ronde |
+| §37 storingsscenario's | 13 werkelijk uitgevoerd, waaronder een proces dat midden in een stage wegvalt |
+
+**De NAAD:** `scripts/seo/pseo/entiteiten.mjs` leest de gecommitte kopieën
+zonder padargument, dus een bronversie uit de versieopslag bereikt de
+kandidatenlijst niet. Dat is één injectiepunt en het staat benoemd.
+
+**De harde eis van §37 is afgedwongen en getoetst:** een mislukte synchronisatie
+activeert nooit een onvolledige dataset als actuele versie. Drie mutanten zijn
+geplaatst en teruggedraaid om dat te bewijzen.
+
+**Er is geen cron en geen daemon.** De scheduler draait per cyclus; dat staat zo
+in zijn eigen kop en het is een bewuste keuze.
+
+---
+
+## 12 · Commerciële keten
+
+**Twee van de vier klanttypen lopen de volledige acht stappen van §76**, van een
+organische landingspagina tot en met een offerte-overdracht met regels en een
+controletotaal:
+
+| klanttype | landingspagina | tot | uitkomst |
+|---|---|---|---|
+| Ondernemer, kantoorpand | `/netcongestie` | stap 8 | 2 regels, controletotaal € 113.336, tvt 14,2 jaar |
+| Vastgoedbeheerder | `/energie-als-vastgoedopbrengst` | stap 7 | **GEWEIGERD** op niveau 1 → de vraaglijst is de vervolgstap |
+| Parkmanager | `/sectoren/bedrijventerreinen` | stap 4 | gebiedsrapportage + lead; geen businesscase, met reden |
+| VvE-bestuurder | `/industrie-vve` | stap 8 | 2 regels, controletotaal € 45.260, tvt 8,0 jaar |
+
+**De attributieketen sluit nu tot en met de offerte.** Dat was deze ronde niet
+zo: de offerteroute gaf HTTP 200 met regels en liet het dossier daarna op
+`BUSINESSCASE_GEREED` staan met twaalf sleutels waarvan geen enkele een
+overdracht droeg. De vraag *"hoeveel offertes komen uit /netcongestie"* was dus
+niet te beantwoorden. Gemeten na de reparatie: `herkomst_url = /netcongestie`
+komt van de landingspagina, via de lead en het dossier, tot in de vastgelegde
+overdracht.
+
+**De zes assen van §11 staan apart in de lead**, elk met een eigen waarde,
+herkomstklasse en **uitleg** — en er is geen samengestelde score, wat met een
+toets wordt afgedwongen. Twee van de zes stonden er niet: klantintentie en
+datakwaliteit. En `tel()` in de kansenmatrix telde twee van de zeven assen,
+waardoor de andere vier buiten die matrix onzichtbaar waren.
+
+**Drie voorwaarden beperken de commerciële uitkomst**, en alle drie zijn
+besluiten en geen openstaand werk:
+
+1. **er is geen vastgestelde prijsstaffel** — de rekenkern weigert uit zichzelf
+   elk bedrag; de bedragen hierboven rusten op projectprijzen;
+2. **de vermogensbesparing kan niet worden gewaardeerd** — geen van de 32
+   prijsposten waardeert een kW gecontracteerd transportvermogen, waardoor een
+   batterij in dit model **ongunstiger** leest dan zij is;
+3. **er is geen enkele echte aanvraag geweest** — over conversie staat hier
+   daarom niets.
+
+---
+
+## 13 · Beveiligingsstatus
+
+| poort | uitkomst |
+|---|---|
+| secretaudit (vijf vragen) | **PASS** — 0 treffers in de werkboom, detectieproef GOED |
+| geheimenscan over 2.226 gevolgde bestanden | **PASS** |
+| de negen releasecontroles van §58 | **GOED 9/9** |
+| de geheimenscan van het opleverpakket | **schoon**, 7 toegelaten adressen elk met hun grond in het manifest |
+| aanvalsproef | gedraaid, uitkomst in het pakket |
+
+### Vier echte defecten gevonden en hersteld
+
+1. **`/api/intern/rapportage/testadapters` stond OPEN.** De route gaf de
+   volledige HTML van elk verstuurd bericht terug plus de velden van elke
+   aangemaakte lead — naam, adres, e-mailadres — **zonder enige
+   sleutelcontrole**, terwijl zij `/api/intern/` heet. Gevonden door
+   `releasebranch.mjs` controle 9, die voor precies dit gat is gebouwd:
+   `app.use(pad, router)` neemt de middleware van een ándere router op dat pad
+   niet over, dus een pad kan beveiligd *lijken* en open *staan*.
+
+2. **Twee grendels voor dezelfde sleutel, en de zwakkere stond op een route.**
+   `/api/intern/rapportage/toestand` vergeleek met `!==`; die vergelijking stopt
+   bij het eerste afwijkende teken en lekt hoeveel tekens er klopten. Alle
+   interne routes gebruiken nu dezelfde `sleutelgrendel()` met
+   `timingSafeEqual`.
+
+3. **`Wachtrij` deed `unref()` op de herkansingsklok.** In een server valt dat
+   niet op; in een eenmalig proces eindigt het proces terwijl er werk in de
+   wacht staat — gemeten: exitcode 13 zonder uitvoer. Geen van de 105 toetsen
+   vond dit, want de node:test-runner houdt de gebeurtenislus zelf open.
+
+4. **Zestien gecommitte bestanden droegen een absoluut pad met een
+   gebruikersnaam**, en twee scripts waren daardoor op geen andere machine te
+   draaien.
+
+### Wat blijft staan, met reden
+
+- **Een beheersleutel staat in de LOKALE historie** (commit `23def60`, V7).
+  Gemeten: dat bestand staat op **geen enkele remote tak**, is **geen
+  voorouder** van `origin/main`, en HEAD loopt er ruim tachtig commits op voor.
+  Het blokkeert een **push**, niet dit pakket. Historie herschrijven is
+  onomkeerbaar en vraagt een expliciete opdracht.
+- **De apex weigert echte browsers** (V8): 403 aan Chrome, 400 aan Firefox,
+  301 aan curl.
+
+---
+
+## 14 · Productiegereedheid (§78)
+
+| gradatie | waar van toepassing |
+|---|---|
+| **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten |
+| **B · gereed voor echte externe integratietests** | CRM, e-mail en de opvolglaag — adapters bestaan en zijn op een testadapter bewezen; er is nooit met de echte dienst gesproken |
+| **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, back-up en herstel |
+| **D · gereed voor publieke activering** | **nergens bereikt** — dat vraagt de besluiten uit de directie-actielijst |
+| **E · volledig operationeel in productie** | **nergens bereikt — er is niets uitgerold** |
+
+### De productievoorwaarden die ontbreken
+
+1. **V1 · `/aanvraag` staat niet op `origin/main`** — de conversieweg is gebouwd
+   en getoetst en is niet uitgerold. Zonder uitrol is er geen enkele echte
+   aanvraag mogelijk. **Blokkerend.**
+2. **V7 · de beheersleutel in de lokale historie** — blokkeert een push.
+   **Blokkerend.**
+3. **V8 · de apex weigert echte browsers** — vraagt een externe
+   hostingwijziging. **Blokkerend.**
+4. **V3 · de Capaciteitskaart op een openbare pagina** — directiebesluit.
+5. **V6 · het dashboard in productie bereikbaar** — directiebesluit.
+
+---
+
+## 15 · Resterende externe afhankelijkheden
+
+**Vijf gecombineerde acties**, elk met de elf velden die §77 vraagt, in
+`docs/strategisch-dossier/directie-actielijst.md`:
+
+| # | actie | waarom software dit niet kan |
+|---|---|---|
+| **A1** | prijsbeleid vaststellen | een bedrag kan niet worden gemeten, alleen vastgesteld |
+| **A2** | uitrol- en hostingbevoegdheid | pushrecht, Railway, DNS |
+| **A3** | zichtbaarheidsbesluiten (Capaciteitskaart, dashboard, SEO-publicatie) | licentie- en bevoegdheidsvragen |
+| **A4** | externe diensten met een sleutel (CRM, e-mail, EP-Online, GSC/GA4) | een sleutel kan niet worden gemeten |
+| **A5** | IBIS: geometrie, codeboek en licentieverklaring | contact met de bronhouder; §5 verbiedt een externe aanvraagmail |
+
+**Alles wat zelfstandig kon worden gedaan, is gedaan en staat niet meer op die
+lijst.** Eén centrale activeringsprocedure staat klaar:
+`node scripts/activeer.mjs` leest per dienst of de sleutel er is, doet
+uitsluitend **leesverzoeken**, drukt **geen sleutel af**, verandert niets, en kent
+gradatie E nooit toe. Gemeten: 7 diensten zonder sleutel, 5 open bronnen
+bereikbaar.
+
+---
+
+## 16 · Het opleverpakket
+
+| wat | waarde |
+|---|---|
+| bestand | `Vibe-Acquisition-Engine-Final-Completion-Review.zip` |
+| plaats | het bureaublad, met een identieke kopie in `uitvoer/` |
+| omvang | **22.249.844 bytes** |
+| inhoud | **775 bestanden plus `MANIFEST.txt`** |
+| onderdelen van §79 | **37 van 37 gevuld** |
+| gebouwd uit | `c6f07fd`, werkboom **schoon** voor én na |
+| manifestverificatie | **775 regels nagerekend, 0 afwijkingen**, beide kanten op |
+
+De tien controles van §80 zijn alle gedraaid. Het pakket is **onafhankelijk
+uitgepakt** en elk bestand is opnieuw gehasht — dat is het verschil tussen een
+manifest en een belofte.
+
+---
+
+## Wat dit rapport NIET zegt
+
+- **Niets over productie.** Er is niets gepusht en niets uitgerold; nul van de
+  63 requirements staat op volledig operationeel.
+- **Niets over conversie.** Er is geen enkele echte aanvraag geweest. Alle
+  rapportages in dit pakket zijn door de proeven zelf aangevraagd, met mail en
+  CRM in testmodus.
+- **Niets over prijzen van Vibe Energy.** De prijsstaffel is niet vastgesteld;
+  elk bedrag in dit pakket rust op projectprijzen van een demonstratie en is
+  geen prijsopgave.
+- **Niets over de doorzet bij echte klanten.** De schaalbaarheidsproef meet
+  één machine met een lokale opslag; PDOK, 3DBAG en PVGIS hebben
+  snelheidsgrenzen die wij niet kennen.
