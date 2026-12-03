@@ -467,7 +467,7 @@ export function valideer(sleutel, waarde) {
     if (!g.formaten.includes(ext)) {
       return { ok: false, waarom: `'${ext}' is geen toegestaan formaat; verwacht ${g.formaten.join(', ')}` };
     }
-    if (/[ -]/.test(m.naam) || m.naam.includes('/') || m.naam.includes('\\') || m.naam.includes('..')) {
+    if (/[\u0000-\u001f]/.test(m.naam) || m.naam.includes('/') || m.naam.includes('\\') || m.naam.includes('..')) {
       return { ok: false, waarom: 'de bestandsnaam draagt een padscheider of een stuurteken' };
     }
     const mb = Number(m.bytes) / 1024 / 1024;

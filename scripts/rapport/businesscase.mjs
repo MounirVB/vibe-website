@@ -46,7 +46,7 @@
    ========================================================================== */
 import { bereken, vandaag } from './financieel.mjs';
 import { HERKOMSTKLASSE, PRIJSSTATUS } from './contracten.mjs';
-import { stand as niveaustand, NIVEAU } from './niveaus.mjs';
+import { stand as niveaustand, NIVEAU, GEGEVENS, ONTSLUIT } from './niveaus.mjs';
 /* DE PV-DIMENSIONERING REKENT NIET MEER ZELF. Zij had een eigen
    `bruikbaarDeel` en `kwpPerM2`, las het dakoppervlak uit de GEDRUKTE TEKST
    van blad 4 terug en rekende daar opnieuw mee. Gevolg, gemeten: de offerte
@@ -98,6 +98,233 @@ export const AANNAMES = Object.freeze({
       + 'de gevoeligheidsanalyse varieert hem',
   },
 });
+
+/* ============================================================================
+   DE RENDEMENTSPARAMETERS ZIJN CONFIGUREERBAAR — MET EEN NAAM EROP
+   ----------------------------------------------------------------------------
+   §55 van de opdracht: "Maak alle relevante financiële parameters
+   configureerbaar", met Rendementsparameters er uitdrukkelijk bij.
+
+   GEMETEN AANLEIDING. `AANNAMES.levensduurJaar` (15 jaar) en
+   `AANNAMES.disconteringsvoet` (0,06) stonden als bevroren constanten in deze
+   module, en de netto contante waarde beweegt volledig op die twee. Een
+   accountmanager die met twintig jaar en 8 % wilde rekenen, moest de code
+   wijzigen — en dan rekent elk ander project ook anders.
+
+   WAAROM EEN AFWIJKING EEN NAAM MOET DRAGEN. §8 eist "uitsluitend goedgekeurde
+   financiële parameters". Een vrij in te stellen disconteringsvoet zonder
+   vastlegging is precies het tegenovergestelde: dan is van een uitgegeven
+   businesscase niet na te gaan wie de uitkomst gunstiger heeft gezet. Daarom
+   is `door` verplicht zodra er één waarde afwijkt, reist de naam mee in de
+   grond van de parameter, en staat in de uitkomst WELKE waarden zijn
+   verschoven. Dat is dezelfde grens die `projectregister()` op een prijs legt.
+
+   GEEN WAARDE BUITEN ZIJN GRENS. Een disconteringsvoet van 0 maakt de
+   annuïteitenfactor oneindig (deling door nul) en een levensduur van 400 jaar
+   maakt elke investering rendabel. De grenzen staan hieronder met hun reden.
+   ========================================================================== */
+export const PARAMETERGRENZEN = Object.freeze({
+  eigengebruikZonderData: Object.freeze({
+    min: 0.01, max: 1, eenheid: 'deel van de opwek',
+    waarom: 'een deel buiten 0–1 is geen deel',
+  }),
+  batterijUrenPiek: Object.freeze({
+    min: 0.25, max: 12, eenheid: 'uur',
+    waarom: 'minder dan een kwartier aftoppen is geen peak shaving, meer dan twaalf uur is een eilandbedrijf',
+  }),
+  afbouwPiekDeel: Object.freeze({
+    min: 0.01, max: 0.9, eenheid: 'deel van de piek',
+    waarom: 'meer dan 90 % van de piek aftoppen raakt het proces, en dat is geen rekenkeuze',
+  }),
+  levensduurJaar: Object.freeze({
+    min: 1, max: 40, eenheid: 'jaar',
+    waarom: 'een beschouwingsperiode langer dan veertig jaar maakt elke investering rendabel '
+      + 'zonder dat er iets aan de installatie verandert',
+  }),
+  disconteringsvoet: Object.freeze({
+    min: 0.005, max: 0.5, eenheid: 'deel per jaar',
+    waarom: 'bij nul deelt de annuïteitenfactor door nul; boven 50 % is de contante waarde nagenoeg nul',
+  }),
+});
+
+/**
+ * De parameters waarmee deze businesscase rekent.
+ *
+ * Zonder opgaaf: `AANNAMES`, ongewijzigd. Met opgaaf: dezelfde vorm, met per
+ * verschoven waarde de naam van wie hem heeft vastgesteld in de grond.
+ */
+export function rendementsparameters({ waarden = null, door = null, op = null } = {}) {
+  const sleutels = waarden && typeof waarden === 'object' && !Array.isArray(waarden)
+    ? Object.keys(waarden) : [];
+  if (!waarden || Array.isArray(waarden) || typeof waarden !== 'object' || !sleutels.length) {
+    return { ok: true, parameters: AANNAMES, vastgesteld_door: null, gewijzigd: [] };
+  }
+  if (!door || String(door).trim().length < 2) {
+    return {
+      ok: false,
+      waarom: 'een afwijkende rendementsparameter hoort een naam te dragen: wie heeft hem '
+        + 'vastgesteld? `door` is verplicht, net als bij een projectprijs',
+    };
+  }
+
+  const fouten = [];
+  const gewijzigd = [];
+  const uit = {};
+  for (const [sleutel, basis] of Object.entries(AANNAMES)) uit[sleutel] = basis;
+
+  for (const sleutel of sleutels) {
+    const grens = PARAMETERGRENZEN[sleutel];
+    if (!grens) {
+      /* EEN ONBEKENDE SLEUTEL IS EEN FOUT EN GEEN STILTE. Een genegeerde
+         parameter leest als een afdwinging en is er geen: wie `rentevoet`
+         meegeeft waar `disconteringsvoet` staat, hoort dat te horen in plaats
+         van met de standaardwaarde verder te rekenen. */
+      fouten.push(`'${sleutel}' is geen rendementsparameter; bekend zijn ${Object.keys(PARAMETERGRENZEN).join(', ')}`);
+      continue;
+    }
+    const n = Number(waarden[sleutel]);
+    if (!Number.isFinite(n)) {
+      fouten.push(`'${sleutel}': '${waarden[sleutel]}' is geen getal`);
+      continue;
+    }
+    if (n < grens.min || n > grens.max) {
+      fouten.push(`'${sleutel}': ${n} valt buiten ${grens.min}–${grens.max} ${grens.eenheid} — ${grens.waarom}`);
+      continue;
+    }
+    if (n === AANNAMES[sleutel].waarde) continue;
+    uit[sleutel] = {
+      waarde: n,
+      waarom: `vastgesteld op ${n} ${grens.eenheid} door ${String(door).trim()}`
+        + `${op ? ` op ${op}` : ''}, in plaats van de ontwerpwaarde ${AANNAMES[sleutel].waarde}`,
+      vastgesteld_door: String(door).trim(),
+      ontwerpwaarde: AANNAMES[sleutel].waarde,
+    };
+    gewijzigd.push(sleutel);
+  }
+
+  if (fouten.length) return { ok: false, waarom: fouten.join(' | '), fouten };
+  return {
+    ok: true,
+    parameters: Object.freeze(uit),
+    vastgesteld_door: gewijzigd.length ? String(door).trim() : null,
+    gewijzigd,
+  };
+}
+
+/* ============================================================================
+   DE SCENARIO'S EN DE GEVOELIGHEIDSASSEN ZIJN CONFIGURATIE
+   ----------------------------------------------------------------------------
+   §55 noemt Scenario's en Gevoeligheidsanalyses in dezelfde lijst van
+   configureerbare parameters. Zij stonden hier als drie vaste scenario's en
+   twee vaste assen met in totaal zeven punten, alle zeven als literal in de
+   code. Een gebruiker kon geen scenario toevoegen en geen as verschuiven
+   zonder een codewijziging.
+
+   WAT EEN SCENARIO IS, EN WAT HET NIET MAG ZIJN. Een scenario is DEZELFDE
+   berekening met één verschoven ingang — nooit een tweede rekenmodel. Daarom
+   is een scenario hier een BESCHRIJVING met een vast aantal toegestane assen,
+   en geen functie uit een verzoek: een meegegeven functie zou willekeurige
+   code in de rekenkern zijn.
+
+   DE STANDAARD BLIJFT WAT HIJ WAS. Deze drie en deze zeven punten zijn de
+   waarden waarmee de keten tot nu toe rekende; zonder opgaaf verandert er
+   niets aan een uitkomst.
+   ========================================================================== */
+export const SCENARIO_ASSEN = Object.freeze({
+  pv_deel: Object.freeze({ min: 0.05, max: 2, waarom: 'een deel van het gedimensioneerde zonvermogen' }),
+  batterij: Object.freeze({ waarden: [true, false], waarom: 'met of zonder de gedimensioneerde batterij' }),
+  ems: Object.freeze({ waarden: [true, false], waarom: 'met of zonder energiemanagementsysteem' }),
+  eigengebruiksdeel: Object.freeze({ min: 0.01, max: 1, waarom: 'het deel van de opwek dat zelf wordt gebruikt' }),
+});
+
+export const SCENARIOS_STANDAARD = Object.freeze([
+  Object.freeze({ naam: 'zonder batterij', batterij: false }),
+  Object.freeze({ naam: 'half dak', pv_deel: 0.5 }),
+  Object.freeze({ naam: 'met EMS', ems: true }),
+]);
+
+export const GEVOELIGHEID_STANDAARD = Object.freeze({
+  eigengebruiksdeel: Object.freeze([0.2, 0.35, 0.5, 0.7]),
+  disconteringsvoet: Object.freeze([0.03, 0.06, 0.09]),
+});
+
+/** Keurt een scenariolijst en levert hem terug, of weigert met de reden. */
+export function keurScenarios(lijst) {
+  if (lijst === null || lijst === undefined) return { ok: true, scenarios: SCENARIOS_STANDAARD };
+  if (!Array.isArray(lijst)) return { ok: false, waarom: 'scenarios hoort een lijst te zijn' };
+  if (!lijst.length) {
+    /* EEN LEGE LIJST IS EEN KEUZE EN GEEN ONTBREKENDE OPGAAF. Wie uitdrukkelijk
+       geen scenario wil, krijgt er geen — en dat is iets anders dan niets
+       opgeven, want dan komt de standaard. */
+    return { ok: true, scenarios: [] };
+  }
+  const fouten = [];
+  for (const [i, s] of lijst.entries()) {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) { fouten.push(`scenario ${i + 1} is geen beschrijving`); continue; }
+    if (!s.naam || String(s.naam).trim().length < 2) { fouten.push(`scenario ${i + 1} draagt geen naam`); continue; }
+    const assen = Object.keys(s).filter((k) => k !== 'naam');
+    if (!assen.length) { fouten.push(`scenario '${s.naam}' verschuift niets en is dus geen scenario`); continue; }
+    for (const as of assen) {
+      const regel = SCENARIO_ASSEN[as];
+      if (!regel) {
+        fouten.push(`scenario '${s.naam}': '${as}' is geen scenario-as; bekend zijn ${Object.keys(SCENARIO_ASSEN).join(', ')}`);
+        continue;
+      }
+      if (regel.waarden) {
+        if (!regel.waarden.includes(s[as])) fouten.push(`scenario '${s.naam}': '${as}' neemt ${regel.waarden.join(' of ')}`);
+        continue;
+      }
+      const n = Number(s[as]);
+      if (!Number.isFinite(n) || n < regel.min || n > regel.max) {
+        fouten.push(`scenario '${s.naam}': '${as}' = '${s[as]}' valt buiten ${regel.min}–${regel.max}`);
+      }
+    }
+  }
+  if (fouten.length) return { ok: false, waarom: fouten.join(' | '), fouten };
+  return { ok: true, scenarios: lijst };
+}
+
+/** Van een scenariobeschrijving naar de verschoven invoer van de rekenkern. */
+export function scenarioinvoer(invoer, beschrijving) {
+  const i = JSON.parse(JSON.stringify(invoer));
+  if (Object.hasOwn(beschrijving, 'batterij') && beschrijving.batterij === false) delete i.batterij;
+  if (Object.hasOwn(beschrijving, 'ems')) i.ems = beschrijving.ems === true;
+  if (Object.hasOwn(beschrijving, 'pv_deel') && i.pv) {
+    const deel = Number(beschrijving.pv_deel);
+    i.pv = {
+      ...i.pv,
+      kwp: Number((i.pv.kwp * deel).toFixed(1)),
+      ...(i.pv.kwh_per_jaar ? { kwh_per_jaar: Math.round(i.pv.kwh_per_jaar * deel) } : {}),
+    };
+  }
+  if (Object.hasOwn(beschrijving, 'eigengebruiksdeel')) {
+    i.verbruik = { ...(i.verbruik || {}), eigengebruiksdeel: Number(beschrijving.eigengebruiksdeel) };
+  }
+  return i;
+}
+
+/** Keurt de gevoeligheidsassen. Een onbekende as is een fout, geen stilte. */
+export function keurGevoeligheid(assen) {
+  if (assen === null || assen === undefined) return { ok: true, assen: GEVOELIGHEID_STANDAARD };
+  if (typeof assen !== 'object' || Array.isArray(assen)) return { ok: false, waarom: 'gevoeligheid hoort een verzameling assen te zijn' };
+  const fouten = [];
+  for (const [as, punten] of Object.entries(assen)) {
+    if (!Object.hasOwn(GEVOELIGHEID_STANDAARD, as)) {
+      fouten.push(`'${as}' is geen gevoeligheidsas; bekend zijn ${Object.keys(GEVOELIGHEID_STANDAARD).join(', ')}`);
+      continue;
+    }
+    if (!Array.isArray(punten) || !punten.length) { fouten.push(`as '${as}' draagt geen punten`); continue; }
+    const grens = as === 'disconteringsvoet' ? PARAMETERGRENZEN.disconteringsvoet : PARAMETERGRENZEN.eigengebruikZonderData;
+    for (const p of punten) {
+      const n = Number(p);
+      if (!Number.isFinite(n) || n < grens.min || n > grens.max) {
+        fouten.push(`as '${as}': '${p}' valt buiten ${grens.min}–${grens.max}`);
+      }
+    }
+  }
+  if (fouten.length) return { ok: false, waarom: fouten.join(' | '), fouten };
+  return { ok: true, assen: { ...GEVOELIGHEID_STANDAARD, ...assen } };
+}
 
 /* ============================================================================
    DE DIMENSIONERING
@@ -313,13 +540,19 @@ export function piek({ gegevens, analyse = null }) {
   };
 }
 
-/** Batterijdimensionering, uit de piek of uit de terugleverklem. */
-export function dimensioneerBatterij({ gegevens, piekuitkomst, pvuitkomst }) {
+/**
+ * Batterijdimensionering, uit de piek of uit de terugleverklem.
+ *
+ * `parameters` is standaard `AANNAMES`; een aanroeper die met vastgestelde
+ * rendementsparameters rekent, geeft de uitkomst van
+ * `rendementsparameters()` mee. Zonder opgaaf verandert er niets.
+ */
+export function dimensioneerBatterij({ gegevens, piekuitkomst, pvuitkomst, parameters = AANNAMES }) {
   const bestaand = getal(gegevens.bestaande_batterij_kwh?.waarde);
 
   if (piekuitkomst.ok) {
-    const afTeToppen = piekuitkomst.piek_kw * AANNAMES.afbouwPiekDeel.waarde;
-    const kwh = afTeToppen * AANNAMES.batterijUrenPiek.waarde;
+    const afTeToppen = piekuitkomst.piek_kw * parameters.afbouwPiekDeel.waarde;
+    const kwh = afTeToppen * parameters.batterijUrenPiek.waarde;
     return {
       ok: true, oplossing: 'batterij',
       kw: Number(afTeToppen.toFixed(1)),
@@ -328,8 +561,8 @@ export function dimensioneerBatterij({ gegevens, piekuitkomst, pvuitkomst }) {
       grondslag: 'PIEKAFTOPPING',
       grond: [
         `${piekuitkomst.piek_kw} kW gemeten piek`,
-        `${Math.round(AANNAMES.afbouwPiekDeel.waarde * 100)} % af te toppen — ${AANNAMES.afbouwPiekDeel.waarom}`,
-        `${AANNAMES.batterijUrenPiek.waarde} uur op dat vermogen — ${AANNAMES.batterijUrenPiek.waarom}`,
+        `${Math.round(parameters.afbouwPiekDeel.waarde * 100)} % af te toppen — ${parameters.afbouwPiekDeel.waarom}`,
+        `${parameters.batterijUrenPiek.waarde} uur op dat vermogen — ${parameters.batterijUrenPiek.waarom}`,
       ],
       herkomst: HERKOMSTKLASSE.BEREKEND,
     };
@@ -396,21 +629,220 @@ export function dimensioneerPeakshaving({ piekuitkomst, batterij }) {
 }
 
 /* ============================================================================
+   LAADPLEINONTWERP — DE OPLOSSING DIE STIL WEGVIEL
+   ----------------------------------------------------------------------------
+   GEMETEN GEDRAG VAN DE VORIGE VERSIE, 3 december 2026. Bij een dossier MÉT
+   laadinfrastructuur zette deze module `invoer.laden = {bestaand: 1}`. De
+   rekenkern leest daar niets uit: `telAcStations()` (financieel.mjs:671-677)
+   kijkt uitsluitend naar `ac_11kw_enkel`, `ac_11kw_duo`, `ac_43kw_enkel` en
+   `ac_43kw_duo`, en de DC-tak leest `laden.dc`. Gevolg, nagemeten met beide
+   laadstationprijzen in het register:
+
+     invoer.laden = {bestaand: 1}  →  0 laadstappen in de investeringsindicatie
+                                   →  geen offerteregel voor laden
+                                   →  geen vermelding in `niet_opgenomen`
+
+   Drie keer stil. En stil is hier het ergste van de drie: een offerte zonder
+   laadregel leest als 'laden hoort niet bij dit project', terwijl de klant het
+   gegeven juist had aangeleverd.
+
+   WAT DEZE DIMENSIE DOET, EN WAT ZIJ WEIGERT. Zij levert de invoervorm die de
+   rekenkern kent zodra er een LAADPLAN is: het aantal stations per soort en de
+   DC-stations met hun vermogen. Zij VERZINT dat plan niet. Een laadplein
+   ontwerpen uit 'er staan twee palen' en 'er rijden zes bestelbussen' zou een
+   aantal stations opleveren dat niemand heeft vastgesteld — en dat is precies
+   wat deze laag nergens doet. Zonder plan staat er dus een weigering met het
+   ontbrekende gegeven, en die weigering komt via `nietOpgenomen()` in de
+   offerte terecht.
+
+   DE VIER SOORTEN ZIJN GEMETEN EN NIET BEDACHT: zij komen uit de vier
+   AC-posten van het prijsregister, waar een duopaal ÉÉN station met twee
+   laadpunten is.
+   ========================================================================== */
+export const LAADSOORTEN = Object.freeze(['ac_11kw_enkel', 'ac_11kw_duo', 'ac_43kw_enkel', 'ac_43kw_duo']);
+
+export function dimensioneerLaden({ gegevens, laadplan = null }) {
+  const bestaand = Array.isArray(gegevens.laadinfrastructuur?.waarde)
+    ? gegevens.laadinfrastructuur.waarde : null;
+  const wagenpark = Array.isArray(gegevens.wagenpark?.waarde) ? gegevens.wagenpark.waarde : null;
+  const aanleiding = [
+    bestaand?.length ? `${bestaand.length} bestaande laadvoorziening(en), door u opgegeven` : null,
+    wagenpark?.length ? `${wagenpark.length} regel(s) wagenpark, door u opgegeven` : null,
+  ].filter(Boolean);
+
+  if (!laadplan && !aanleiding.length) {
+    /* NIET VAN TOEPASSING IS GEEN GAT. Er is geen laadvraag opgegeven en geen
+       plan; dan is dit onderwerp niet weggelaten maar niet aan de orde. Het
+       verschil tussen 'niet van toepassing' en 'ontbreekt' bepaalt of iemand
+       er iets mee moet. */
+    return {
+      ok: false, oplossing: 'laden', niet_van_toepassing: true,
+      waarom: 'er is geen laadinfrastructuur, geen wagenpark en geen laadplan opgegeven, dus er is '
+        + 'geen laadvraag om te dimensioneren',
+    };
+  }
+
+  if (!laadplan) {
+    return {
+      ok: false, oplossing: 'laden',
+      waarom: 'er is een laadvraag opgegeven maar geen laadplan. Hoeveel stations van welk soort er '
+        + 'komen, is een ONTWERPkeuze; die uit het aantal bestaande palen of de omvang van het '
+        + 'wagenpark afleiden zou een aantal opleveren dat niemand heeft vastgesteld.',
+      ontbreekt: [`een laadplan met het aantal stations per soort (${LAADSOORTEN.join(', ')}) `
+        + 'en de DC-stations met hun vermogen per station'],
+      aanleiding,
+      bestaand: bestaand?.length || 0,
+    };
+  }
+
+  if (typeof laadplan !== 'object' || Array.isArray(laadplan)) {
+    return { ok: false, oplossing: 'laden', waarom: 'het laadplan is geen beschrijving', ontbreekt: ['een laadplan'] };
+  }
+
+  const fouten = [];
+  const plan = {};
+  let stations = 0;
+  for (const [sleutel, waarde] of Object.entries(laadplan)) {
+    if (sleutel === 'dc') continue;
+    if (!LAADSOORTEN.includes(sleutel)) {
+      fouten.push(`'${sleutel}' is geen laadstationsoort; bekend zijn ${LAADSOORTEN.join(', ')}`);
+      continue;
+    }
+    const n = Number(waarde);
+    if (!Number.isInteger(n) || n < 0) { fouten.push(`'${sleutel}': '${waarde}' is geen aantal stations`); continue; }
+    if (n === 0) continue;
+    plan[sleutel] = n;
+    stations += n;
+  }
+  const dc = [];
+  if (Object.hasOwn(laadplan, 'dc')) {
+    if (!Array.isArray(laadplan.dc)) {
+      fouten.push('dc hoort een lijst stations te zijn, elk met vermogen_kw');
+    } else {
+      for (const [i, d] of laadplan.dc.entries()) {
+        const vermogen = Number(d?.vermogen_kw);
+        const n = d?.aantal === undefined ? 1 : Number(d.aantal);
+        if (!Number.isFinite(vermogen) || vermogen <= 0) { fouten.push(`DC-station ${i + 1} draagt geen vermogen_kw`); continue; }
+        if (!Number.isInteger(n) || n < 1) { fouten.push(`DC-station ${i + 1}: '${d?.aantal}' is geen aantal`); continue; }
+        dc.push({ vermogen_kw: vermogen, aantal: n });
+        stations += n;
+      }
+    }
+  }
+  if (fouten.length) {
+    return { ok: false, oplossing: 'laden', waarom: fouten.join(' | '), fouten, ontbreekt: ['een geldig laadplan'] };
+  }
+  if (!stations) {
+    return {
+      ok: false, oplossing: 'laden',
+      waarom: 'het laadplan noemt nul stations; dan is er niets te dimensioneren',
+      ontbreekt: ['ten minste één station in het laadplan'],
+    };
+  }
+
+  return {
+    ok: true, oplossing: 'laden',
+    stations,
+    ac: plan,
+    dc,
+    bestaand: bestaand?.length || 0,
+    grond: [
+      ...aanleiding,
+      `${stations} station(s) uit het laadplan van de technische review`,
+      ...(dc.length ? [`${dc.length} DC-opstelling(en), vermogen per station: ${dc.map((d) => `${d.vermogen_kw} kW`).join(', ')}`] : []),
+    ],
+    voorbehoud: 'Een laadplan is een ONTWERP en geen meting. Of de aansluiting het gelijktijdige '
+      + 'laadvermogen toestaat, bepaalt de netberekening en niet deze dimensionering.',
+    herkomst: HERKOMSTKLASSE.AFGELEID,
+  };
+}
+
+/* ============================================================================
+   DE VIER OPLOSSINGEN ZONDER REKENPAD — EXPLICIET IN PLAATS VAN STIL
+   ----------------------------------------------------------------------------
+   §8 niveau 3 noemt twintig onderwerpen. Vier daarvan hebben in de hele
+   rekenlaag geen pad: gemeten met een zoekopdracht over `businesscase.mjs` en
+   `financieel.mjs` geven klimaat, carport, flexibiliteit en collectief elk NUL
+   treffers, terwijl `contracten.mjs` ze alle vier als Vibe-oplossing kent en
+   `ONTSLUIT` in `niveaus.mjs` er vier van de elf sleutels voor heeft.
+
+   WAT HIER WEL GEBEURT, EN WAT UITDRUKKELIJK NIET. Er komt GEEN rekenmodel
+   voor een solar carport of een warmtepomp: zonder vastgestelde prijspost zou
+   elke uitkomst een verzonnen bedrag zijn, en §8 staat er precies één regel
+   over: uitsluitend goedgekeurde financiële parameters. Wat hier wel gebeurt,
+   is dat een oplossing waarvoor de KLANT gegevens heeft aangeleverd niet meer
+   stil verdwijnt: zij staat in de uitkomst met de reden en met de post die
+   ervoor nodig is, en komt daarmee via `nietOpgenomen()` ook in de offerte.
+
+   DE AANLEIDING KOMT UIT `ONTSLUIT` EN NIET UIT EEN EIGEN LIJST. Elk gegeven
+   van §8 noemt zelf welke oplossingen het ontsluit; die kaart staat in
+   `niveaus.mjs`. Een tweede lijst hier zou binnen één wijziging uiteenlopen.
+   ========================================================================== */
+export const OPLOSSINGEN_ZONDER_REKENPAD = Object.freeze({
+  [ONTSLUIT.KLIMAAT]: Object.freeze({
+    onderwerp: 'Klimaatoplossingen',
+    nodig: 'een prijspost voor warmte- en koudeoplossingen (warmtepomp per kW thermisch, '
+      + 'luchtbehandeling per m³/uur) in het prijsregister',
+  }),
+  [ONTSLUIT.CARPORT]: Object.freeze({
+    onderwerp: 'Solar carports',
+    nodig: 'een prijspost voor een solar carport (per parkeerplaats of per kWp inclusief '
+      + 'draagconstructie) in het prijsregister',
+  }),
+  [ONTSLUIT.FLEX]: Object.freeze({
+    onderwerp: 'Flexibiliteit',
+    nodig: 'een vastgestelde waardering van flexibiliteit (vergoeding per kW per jaar of per '
+      + 'afgeroepen uur) en de voorwaarde waaronder zij wordt uitgekeerd',
+  }),
+  [ONTSLUIT.COLLECTIEF]: Object.freeze({
+    onderwerp: 'Collectieve energievoorzieningen',
+    nodig: 'een gegeven dat deze oplossing ontsluit — geen van de zeventien gegevens van §8 '
+      + 'noemt collectief — en een verdeelsleutel over de deelnemers',
+  }),
+});
+
+/**
+ * Per oplossing zonder rekenpad: is zij aan de orde, en wat is er nodig.
+ *
+ * @param {Set<string>} ontsloten  de oplossingen die de aangeleverde gegevens
+ *        ontsluiten, uit `ONTSLUIT` van niveaus.mjs
+ */
+export function dimensioneerZonderRekenpad({ ontsloten }) {
+  const uit = {};
+  for (const [sleutel, wat] of Object.entries(OPLOSSINGEN_ZONDER_REKENPAD)) {
+    const aandeOrde = ontsloten.has(sleutel);
+    uit[sleutel] = aandeOrde
+      ? {
+        ok: false, oplossing: sleutel, onderwerp: wat.onderwerp,
+        waarom: `${wat.onderwerp} is met uw gegevens aan de orde, maar de rekenlaag heeft er geen `
+          + 'pad voor: er is geen dimensionering en geen vastgestelde prijs. Daarom staat hier geen '
+          + 'bedrag en ook geen nul.',
+        ontbreekt: [wat.nodig],
+      }
+      : {
+        ok: false, oplossing: sleutel, onderwerp: wat.onderwerp, niet_van_toepassing: true,
+        waarom: `${wat.onderwerp} is met de aangeleverde gegevens niet aan de orde`,
+      };
+  }
+  return uit;
+}
+
+/* ============================================================================
    HET EIGENGEBRUIKSDEEL
    ----------------------------------------------------------------------------
    `bereken()` neemt `verbruik.eigengebruiksdeel` als fractie tussen 0 en 1.
    Met kwartierdata is dat te RÉKENEN; zonder is het een aanname. Het verschil
    staat in de uitkomst, want het verschuift de hele terugverdientijd.
    ========================================================================== */
-export function eigengebruik({ gegevens, pvuitkomst }) {
+export function eigengebruik({ gegevens, pvuitkomst, parameters = AANNAMES }) {
   const verbruik = getal(gegevens.jaarverbruik_kwh?.waarde);
   const opwek = pvuitkomst?.kwh_per_jaar || null;
 
   if (verbruik === null || !opwek) {
     return {
-      deel: AANNAMES.eigengebruikZonderData.waarde,
+      deel: parameters.eigengebruikZonderData.waarde,
       gemeten: false,
-      waarom: AANNAMES.eigengebruikZonderData.waarom,
+      waarom: parameters.eigengebruikZonderData.waarom,
       ontbreekt: [verbruik === null ? 'jaarverbruik' : null, !opwek ? 'jaaropbrengst' : null].filter(Boolean),
     };
   }
@@ -419,16 +851,370 @@ export function eigengebruik({ gegevens, pvuitkomst }) {
      opwek en verbruik op hetzelfde moment vallen, en dat doen zij niet. Daarom
      heet dit een bovengrens en wordt zij met de aanname gecombineerd. */
   const bovengrens = Math.min(1, verbruik / opwek);
-  const deel = Math.min(bovengrens, AANNAMES.eigengebruikZonderData.waarde);
+  const deel = Math.min(bovengrens, parameters.eigengebruikZonderData.waarde);
   return {
     deel: Number(deel.toFixed(3)),
     gemeten: false,
     bovengrens_uit_jaartotalen: Number(bovengrens.toFixed(3)),
     waarom: `uw jaarverbruik (${Math.round(verbruik)} kWh) tegen de opwek (${opwek} kWh) geeft een `
       + `bovengrens van ${Math.round(bovengrens * 100)} %; zonder kwartierdata rekenen wij met de `
-      + `lagere van die bovengrens en de ontwerpaanname van ${Math.round(AANNAMES.eigengebruikZonderData.waarde * 100)} %`,
+      + `lagere van die bovengrens en de ontwerpaanname van ${Math.round(parameters.eigengebruikZonderData.waarde * 100)} %`,
     voorbehoud: 'Twee jaartotalen zeggen niets over gelijktijdigheid. Met kwartierdata wordt dit '
       + 'gerekend in plaats van aangenomen.',
+  };
+}
+
+/* ============================================================================
+   FINANCIERING — DE ONTBREKENDE REKENLAAG, MET EEN VERPLICHTE RENTEVOET
+   ----------------------------------------------------------------------------
+   §8 niveau 3 (Financiering) en §55 noemen haar beide. GEMETEN: geen van de 32
+   posten van `data/prijzen/prijsstaffels.json` gaat over financiering, en
+   `financieel.mjs` stelt in zijn eigen kop vast dat de module geen rente kent
+   ("Geen rente, geen inflatie, geen degradatie" in de grondslag van de
+   terugverdientijd). Er was dus geen rekenpad: een klant die vraagt "wat kost
+   dit per jaar als ik het financier" kreeg geen antwoord.
+
+   WAT HIER STAAT, IS DE REKENLAAG EN NIET HET TARIEF. De rentevoet is een
+   commerciële voorwaarde: een bank, een lease-maatschappij of de directie
+   stelt hem vast. Deze functie VERZINT hem daarom niet en kent geen
+   standaardwaarde — zonder opgegeven voorwaarden staat er een weigering met
+   wat er nodig is. Zodra de voorwaarden er zijn, rekent zij met de
+   annuïteitenformule die ook onder de netto contante waarde ligt, en reist de
+   naam van wie de voorwaarden vaststelde mee.
+
+   WAT ZIJ NIET MEENEEMT, en dat staat erbij in plaats van weggelaten: geen
+   fiscale aftrekbaarheid van de rente, geen restwaarde, geen afsluitkosten en
+   geen inflatie. Elk van die vier verschuift de uitkomst.
+   ========================================================================== */
+export const FINANCIERINGSVORMEN = Object.freeze(['annuiteit', 'lease']);
+
+export function financiering({ investering = null, besparing = null, voorwaarden = null } = {}) {
+  if (!voorwaarden || typeof voorwaarden !== 'object' || Array.isArray(voorwaarden)) {
+    return {
+      toonbaar: false,
+      waarom: 'er zijn geen financieringsvoorwaarden opgegeven. Een rentevoet aannemen zou een '
+        + 'jaarlast opleveren die niemand heeft vastgesteld.',
+      ontbreekt: ['een rentevoet (deel per jaar), een looptijd in jaren en de naam van wie die '
+        + 'voorwaarden heeft vastgesteld'],
+      benodigde_post: 'een post `financiering_rentevoet_per_jaar` in het prijsregister, of de '
+        + 'voorwaarden van de financier van dit project',
+    };
+  }
+
+  const rentevoet = Number(voorwaarden.rentevoet);
+  const looptijd = Number(voorwaarden.looptijd_jaar);
+  const vorm = String(voorwaarden.vorm || FINANCIERINGSVORMEN[0]);
+  const door = String(voorwaarden.door || '').trim();
+  const fouten = [];
+  if (!Number.isFinite(rentevoet) || rentevoet < 0 || rentevoet > 0.5) {
+    fouten.push(`'${voorwaarden.rentevoet}' is geen bruikbare rentevoet (deel per jaar, 0–0,5)`);
+  }
+  if (!Number.isFinite(looptijd) || looptijd < 1 || looptijd > 30) {
+    fouten.push(`'${voorwaarden.looptijd_jaar}' is geen bruikbare looptijd in jaren (1–30)`);
+  }
+  if (!FINANCIERINGSVORMEN.includes(vorm)) {
+    fouten.push(`'${vorm}' is geen bekende vorm; bekend zijn ${FINANCIERINGSVORMEN.join(' en ')}`);
+  }
+  if (door.length < 2) {
+    fouten.push('de voorwaarden horen een naam te dragen: wie heeft ze vastgesteld? `door` is verplicht');
+  }
+  if (fouten.length) return { toonbaar: false, waarom: fouten.join(' | '), fouten };
+
+  if (!investering?.toonbaar || typeof investering.bedrag !== 'number') {
+    return {
+      toonbaar: false,
+      waarom: `een financieringslast vraagt een investeringsbedrag; ${investering?.waarom || 'dat is hier niet vastgesteld'}`,
+    };
+  }
+
+  /* DE ANNUÏTEIT, uitgeschreven in plaats van als formule, zodat een lezer hem
+     kan narekenen. Bij een rentevoet van nul is de jaarlast simpelweg de
+     investering gedeeld door de looptijd; de formule deelt daar door nul. */
+  const i = rentevoet;
+  const n = looptijd;
+  const jaarlast = i === 0
+    ? investering.bedrag / n
+    : (investering.bedrag * i) / (1 - (1 + i) ** -n);
+  const totaal = jaarlast * n;
+  const rentelast = totaal - investering.bedrag;
+
+  const dekking = besparing?.toonbaar && typeof besparing.bedrag === 'number'
+    ? {
+      besparing_per_jaar: besparing.bedrag,
+      saldo_per_jaar: Math.round(besparing.bedrag - jaarlast),
+      sluitend: besparing.bedrag >= jaarlast,
+    }
+    : { besparing_per_jaar: null, saldo_per_jaar: null, sluitend: null, waarom: besparing?.waarom || 'er is geen jaarlijkse besparing vastgesteld' };
+
+  return {
+    toonbaar: true,
+    vorm,
+    bedrag: Math.round(jaarlast),
+    eenheid: 'euro per jaar',
+    looptijd_jaar: n,
+    rentevoet: i,
+    totale_last: Math.round(totaal),
+    rentelast_totaal: Math.round(rentelast),
+    dekking,
+    vastgesteld_door: door,
+    herkomst: HERKOMSTKLASSE.BEREKEND,
+    stappen: [
+      { wat: 'Te financieren investering', waarde: investering.bedrag, eenheid: 'euro' },
+      { wat: 'Rentevoet', waarde: i, eenheid: 'deel per jaar', bron: `vastgesteld door ${door}` },
+      { wat: 'Looptijd', waarde: n, eenheid: 'jaar', bron: `vastgesteld door ${door}` },
+      { wat: 'Jaarlast', waarde: Math.round(jaarlast), eenheid: 'euro per jaar', nadruk: true },
+      { wat: 'Totale last over de looptijd', waarde: Math.round(totaal), eenheid: 'euro' },
+      { wat: 'Waarvan rente', waarde: Math.round(rentelast), eenheid: 'euro' },
+    ],
+    grondslag: `Een ${vorm} van ${n} jaar bij ${(i * 100).toFixed(2)} % per jaar, vastgesteld door `
+      + `${door}. ZONDER fiscale aftrekbaarheid van de rente, zonder afsluitkosten, zonder `
+      + 'restwaarde en zonder inflatie. Elk van die vier verschuift de uitkomst.',
+  };
+}
+
+/* ============================================================================
+   DE WAARDERING VAN DE VERMOGENSBESPARING
+   ----------------------------------------------------------------------------
+   HET GAT, GEMETEN. Over alle 32 posten van `data/prijzen/prijsstaffels.json`
+   (gemeten 3 december 2026) is er GEEN post die een kW gecontracteerd
+   transportvermogen een prijs geeft. De fysieke besparing stond er dus wel —
+   62 kW bij het kantoorpand van de toetsketen — en het bedrag nooit. Gevolg:
+   de batterij kost geld en brengt in dit model niets op, waardoor het scenario
+   'zonder batterij' gunstiger leest dan de werkelijkheid.
+
+   WAAROM DE WAARDERING NIET UIT HET REGISTER KOMT. Twee redenen, en de eerste
+   is de belangrijkste:
+
+     1. de post bestaat daar niet, en `projectregister()` vult uitsluitend een
+        BESTAANDE post — "een projectprijs vult een BESTAANDE post en voegt er
+        geen toe". Een post toevoegen aan het register is een besluit van de
+        directie en een wijziging buiten deze module;
+     2. §8 schrijft voor dat geval zelf de route voor: "Waar prijsconfiguratie
+        ontbreekt, ondersteun berekeningen met expliciet ingevoerde
+        projectprijzen of gemarkeerde testconfiguraties."
+
+   DAT IS WAT DEZE FUNCTIE DOET. Zij neemt een EXPLICIET opgegeven
+   netbeheertarief aan, met de naam van wie het heeft vastgesteld en de BRON
+   waar het uit komt — het tariefblad van de netbeheerder is openbaar. Zonder
+   die twee komt er geen bedrag. En het bedrag draagt zijn markering, zodat
+   niemand het voor een prijs van Vibe Energy aanziet.
+   ========================================================================== */
+export const POST_VERMOGENSBESPARING = 'netbeheerkosten_per_kw_per_jaar';
+
+export const MARKERING_NETBEHEERTARIEF =
+  'NETBEHEERTARIEF — dit bedrag rust op een voor dit project opgegeven tarief per kW uit het '
+  + 'tariefblad van de netbeheerder, vastgelegd met naam, datum en bron. Het is geen prijs van '
+  + 'Vibe Energy en geldt niet voor een andere locatie.';
+
+export function waardeerVermogensbesparing({ kw, tarief = null, op = null }) {
+  const geen = (waarom) => ({
+    bedrag: null,
+    waarom_geen_bedrag: waarom,
+    benodigde_post: `een post \`${POST_VERMOGENSBESPARING}\` (euro per kW per jaar) in het `
+      + 'prijsregister, of het tarief van de netbeheerder van deze locatie als expliciete opgaaf '
+      + '(`netbeheertarief: {euro_per_kw_per_jaar, door, bron}`)',
+  });
+
+  if (!tarief || typeof tarief !== 'object' || Array.isArray(tarief)) {
+    return geen(
+      'Het prijsregister kent geen prijs per kW gecontracteerd transportvermogen, en er is ook geen '
+      + 'tarief opgegeven. Daardoor telt deze besparing niet mee in de terugverdientijd, en leest een '
+      + 'batterij in dit model ongunstiger dan zij is.',
+    );
+  }
+  const per = Number(tarief.euro_per_kw_per_jaar);
+  const door = String(tarief.door || '').trim();
+  const bron = String(tarief.bron || '').trim();
+  if (!Number.isFinite(per) || per <= 0 || per > 1000) {
+    return geen(`'${tarief.euro_per_kw_per_jaar}' is geen bruikbaar tarief per kW per jaar (0–1000 euro), `
+      + 'dus er staat hier geen prijs per kW en geen bedrag.');
+  }
+  if (door.length < 2 || bron.length < 2) {
+    /* EEN BEDRAG ZONDER NAAM EN ZONDER BRON IS NIET TE VERANTWOORDEN als een
+       klant ernaar vraagt, en ook niet in te trekken als het fout blijkt. Dat
+       is dezelfde grens die `projectregister()` op een prijs legt. */
+    return geen('Er is een tarief opgegeven zonder naam of zonder bron. Een prijs per kW zonder de '
+      + 'naam van wie hem vaststelde en zonder het tariefblad waar hij uit komt, is geen vastgestelde '
+      + 'parameter — en dan staat hier geen bedrag.');
+  }
+
+  const bedrag = Math.round(kw * per);
+  return {
+    bedrag,
+    eenheid: 'euro per jaar',
+    tarief_per_kw_per_jaar: per,
+    markering: MARKERING_NETBEHEERTARIEF,
+    vastgesteld_door: door,
+    bron,
+    stappen: [
+      { wat: 'Vermogensbesparing', waarde: kw, eenheid: 'kW' },
+      { wat: 'Netbeheerkosten per kW per jaar', waarde: per, eenheid: 'euro', bron: `${bron} — opgegeven door ${door}` },
+      { wat: 'Besparing per jaar', waarde: bedrag, eenheid: 'euro', nadruk: true },
+    ],
+    grondslag: `${kw} kW minder gecontracteerd transportvermogen bij ${per} euro per kW per jaar, `
+      + `uit ${bron}, opgegeven door ${door}${op ? ` op ${op}` : ''}. Dit tarief staat NIET in het `
+      + 'prijsregister van Vibe Energy.',
+  };
+}
+
+/* ============================================================================
+   DE TWINTIG ONDERWERPEN VAN §8 NIVEAU 3 — DE DEKKING WORDT GEMETEN
+   ----------------------------------------------------------------------------
+   WAAROM DIT BESTAAT. Twee onafhankelijke lezers van de opdracht kwamen op
+   een ANDER getal voor hetzelfde: "tien van de twintig onderwerpen hebben geen
+   dimensionering of waardering" tegenover "negen van de twintig". Een
+   tegenspraak wordt niet opgelost door het gunstigste getal te kiezen; zij
+   wordt gemeten. Daarvoor moet de uitkomst zelf kunnen zeggen welk onderwerp
+   er wel en niet in staat.
+
+   DE STATUS WORDT AFGELEID EN NERGENS OPGESCHREVEN. Elk onderwerp hieronder
+   draagt een `lees(uit)` die in de WERKELIJKE uitkomst kijkt. Een tabel met
+   een vastgelegde status zou precies de val zijn die dit register al negen keer
+   heeft gekost: een toelichting die iets anders belooft dan de code doet.
+
+   DE VIER STATUSSEN ZIJN NIET HETZELFDE, en dat onderscheid is de kern:
+
+     GEWAARDEERD         er staat een bedrag in euro's
+     GEDIMENSIONEERD     er staat een maat, maar geen bedrag
+     ONTBREEKT           er is een aanleiding en er staat niets — met wat er nodig is
+     NIET_VAN_TOEPASSING er is geen aanleiding; dit is geen gat
+
+   Een nul is een waarde, een onbekende is dat niet. `ONTBREEKT` en
+   `NIET_VAN_TOEPASSING` door elkaar halen is hoe een gat uit een telling
+   verdwijnt.
+   ========================================================================== */
+export const ONDERWERPSTATUS = Object.freeze({
+  GEWAARDEERD: 'GEWAARDEERD',
+  GEDIMENSIONEERD: 'GEDIMENSIONEERD',
+  ONTBREEKT: 'ONTBREEKT',
+  NIET_VAN_TOEPASSING: 'NIET_VAN_TOEPASSING',
+});
+
+/* De twintig onderwerpen, in de volgorde van §8 niveau 3 van de opdracht. */
+export const ONDERWERPEN_NIVEAU3 = Object.freeze([
+  'PV-dimensionering', 'Batterijdimensionering', 'Peak shaving', 'EMS-functionaliteit',
+  'Laadpleinontwerp', 'Dynamische load balancing', 'Klimaatoplossingen', 'Solar carports',
+  'Flexibiliteit', 'Collectieve energievoorzieningen', 'Investeringskosten',
+  'Operationele kosten', 'Energiebesparing', 'Vermogensbesparing', 'Subsidies',
+  'Financiering', 'Terugverdientijd', 'Netto contante waarde', 'Scenariovergelijkingen',
+  'Gevoeligheidsanalyses',
+]);
+
+const S = ONDERWERPSTATUS;
+
+/** Een uitkomst van de rekenkern: bedrag ⇒ GEWAARDEERD, anders ONTBREEKT. */
+function uitBedrag(blok, wat) {
+  if (blok?.toonbaar && typeof blok.bedrag === 'number') {
+    return { status: S.GEWAARDEERD, bewijs: `${wat}: ${blok.bedrag} ${blok.eenheid || 'euro'}` };
+  }
+  return { status: S.ONTBREEKT, waarom: blok?.waarom || `${wat} is niet vastgesteld`, ontbreekt: blok?.nodig || [] };
+}
+
+/** Een dimensie: ok ⇒ GEDIMENSIONEERD, niet van toepassing ⇒ dat, anders ONTBREEKT. */
+function uitDimensie(dim, maat) {
+  if (dim?.ok) return { status: S.GEDIMENSIONEERD, bewijs: maat(dim) };
+  if (dim?.niet_van_toepassing) return { status: S.NIET_VAN_TOEPASSING, waarom: dim.waarom };
+  return { status: S.ONTBREEKT, waarom: dim?.waarom || 'niet gedimensioneerd', ontbreekt: dim?.ontbreekt || [] };
+}
+
+/**
+ * De dekking van de twintig onderwerpen, GEMETEN aan een uitkomst.
+ *
+ * @param {object} uit  de uitkomst van `businesscase()`
+ */
+export function onderwerpdekking(uit) {
+  const d = uit.dimensies || {};
+  const f = uit.financieel || {};
+  const lees = {
+    'PV-dimensionering': () => uitDimensie(d.pv, (x) => `${x.kwp_nieuw} kWp nieuw vermogen`),
+    Batterijdimensionering: () => uitDimensie(d.batterij, (x) => `${x.kwh} kWh opslag`),
+    'Peak shaving': () => uitDimensie(d.peakshaving, (x) => `${x.vermogensbesparing_kw} kW af te toppen`),
+    /* EMS IS GEEN DIMENSIE MAAR EEN JA/NEE, en dat is precies de bevinding:
+       de laag weet of er een EMS komt en wat het kost, maar niet WAT het doet.
+       Een investering zonder functionele dimensionering is hier dus
+       GEDIMENSIONEERD en niet GEWAARDEERD — ook al staat het bedrag in de
+       investeringsindicatie. */
+    'EMS-functionaliteit': () => {
+      if (uit.invoer?.ems !== true) {
+        return { status: S.NIET_VAN_TOEPASSING, waarom: 'er is al een energiemanagementsysteem, of er is niets over opgegeven' };
+      }
+      return {
+        status: S.GEDIMENSIONEERD,
+        bewijs: 'opgenomen als investering per locatie',
+        waarom: 'de laag kent het EMS als ja/nee en als investering per locatie. WELKE functies het '
+          + 'overneemt — piekaftopping, laadsturing, flexibiliteit — is niet gedimensioneerd en '
+          + 'telt dus ook niet mee in de besparing.',
+        ontbreekt: ['een functionele dimensionering van het EMS (welke sturing, op welk vermogen, met welk effect)'],
+      };
+    },
+    Laadpleinontwerp: () => uitDimensie(d.laden, (x) => `${x.stations} station(s)`),
+    /* LOAD BALANCING is geen eigen oplossing in `ONTSLUIT` maar een functie van
+       het EMS; zij heeft in de rekenlaag geen eigen pad en geen eigen post. */
+    'Dynamische load balancing': () => (d.laden?.ok
+      ? {
+        status: S.ONTBREEKT,
+        waarom: 'er is een laadplan, maar de rekenlaag kent geen dynamische load balancing: er is '
+          + 'geen dimensionering van het gelijktijdige laadvermogen en geen post voor de sturing.',
+        ontbreekt: ['een dimensionering van het gelijktijdige laadvermogen en een prijspost voor laadsturing'],
+      }
+      : { status: S.NIET_VAN_TOEPASSING, waarom: 'zonder laadplan is er geen laadvermogen om te verdelen' }),
+    Klimaatoplossingen: () => uitDimensie(d.klimaat, () => 'gedimensioneerd'),
+    'Solar carports': () => uitDimensie(d.carport, () => 'gedimensioneerd'),
+    Flexibiliteit: () => uitDimensie(d.flexibiliteit, () => 'gedimensioneerd'),
+    'Collectieve energievoorzieningen': () => uitDimensie(d.collectief, () => 'gedimensioneerd'),
+    Investeringskosten: () => uitBedrag(f.investeringsindicatie, 'investering'),
+    'Operationele kosten': () => uitBedrag(f.exploitatiekosten, 'exploitatiekosten'),
+    Energiebesparing: () => uitBedrag(f.besparing, 'besparing per jaar'),
+    Vermogensbesparing: () => {
+      const v = uit.vermogensbesparing;
+      if (!v?.toonbaar) return { status: S.ONTBREEKT, waarom: v?.waarom || 'niet vastgesteld', ontbreekt: v?.ontbreekt || [] };
+      if (typeof v.bedrag === 'number') {
+        return { status: S.GEWAARDEERD, bewijs: `${v.kw} kW à ${v.bedrag} euro per jaar` };
+      }
+      return {
+        status: S.GEDIMENSIONEERD, bewijs: `${v.kw} kW`,
+        waarom: v.waarom_geen_bedrag,
+        ontbreekt: [v.benodigde_post],
+      };
+    },
+    Subsidies: () => uitBedrag(f.subsidiebedrag, 'subsidie'),
+    Financiering: () => {
+      const g = uit.financiering;
+      if (g?.toonbaar) return { status: S.GEWAARDEERD, bewijs: `${g.bedrag} ${g.eenheid}` };
+      return { status: S.ONTBREEKT, waarom: g?.waarom || 'geen financieringslaag', ontbreekt: g?.ontbreekt || [] };
+    },
+    Terugverdientijd: () => uitBedrag(f.terugverdientijd, 'terugverdientijd'),
+    'Netto contante waarde': () => uitBedrag(uit.netto_contante_waarde, 'netto contante waarde'),
+    Scenariovergelijkingen: () => {
+      const n = (uit.scenarios || []).filter((s) => s.toonbaar).length;
+      return n
+        ? { status: S.GEWAARDEERD, bewijs: `${n} doorgerekend scenario('s)` }
+        : { status: S.ONTBREEKT, waarom: 'geen enkel scenario leverde een uitkomst', ontbreekt: ['een doorrekenbare businesscase'] };
+    },
+    Gevoeligheidsanalyses: () => {
+      const n = (uit.gevoeligheid || []).filter((g) => g.toonbaar).length;
+      return n
+        ? { status: S.GEWAARDEERD, bewijs: `${n} gevoeligheidspunt(en)` }
+        : { status: S.ONTBREEKT, waarom: 'geen enkel gevoeligheidspunt leverde een uitkomst', ontbreekt: ['een doorrekenbare businesscase'] };
+    },
+  };
+
+  const regels = ONDERWERPEN_NIVEAU3.map((onderwerp) => ({
+    onderwerp,
+    ...lees[onderwerp](),
+  }));
+  const telling = {};
+  for (const s of Object.values(S)) telling[s] = regels.filter((r) => r.status === s).length;
+  return {
+    van: ONDERWERPEN_NIVEAU3.length,
+    regels,
+    telling,
+    /* HET GETAL WAAR DE TEGENSPRAAK OVER GING: hoeveel onderwerpen leveren GEEN
+       dimensionering en GEEN waardering. Een onderwerp dat niet aan de orde is,
+       telt daar niet in mee; een onderwerp dat is gedimensioneerd maar niet
+       gewaardeerd, telt wel — want §8 vraagt beide. */
+    zonder_waardering: regels.filter((r) => r.status !== S.GEWAARDEERD && r.status !== S.NIET_VAN_TOEPASSING)
+      .map((r) => r.onderwerp),
   };
 }
 
@@ -444,6 +1230,31 @@ export function businesscase({
   op = vandaag(),
   register = null,
   testcontext = false,
+  /* ==========================================================================
+     DE CONFIGURATIE — §55, 'maak alle relevante financiële parameters
+     configureerbaar'.
+     --------------------------------------------------------------------------
+     Alle vijf zijn OPTIONEEL en zonder opgaaf verandert er niets aan een
+     uitkomst. Elk van de vijf heeft zijn eigen grens, en een onbekende sleutel
+     is een FOUT: een genegeerde parameter leest als een afdwinging en is er
+     geen.
+
+     `bedrijfsgrootte` IS GEEN OPTIE MAAR EEN GAT DAT ZIJ DICHT. Gemeten op 3
+     december 2026: `subsidiebedrag()` (financieel.mjs:923-928) weigert zonder
+     bedrijfsgrootte, de SPRILA-posten staan wél op GOEDGEKEURD, en het woord
+     `bedrijfsgrootte` kwam in de hele keten buiten `financieel.mjs` en zijn
+     eigen toetsen NERGENS voor. Er was dus geen enkele weg waarlangs een
+     subsidiebedrag in een businesscase kon komen — terwijl §8 Subsidies als
+     een van de twintig onderwerpen noemt en de prijzen er al stonden.
+     ======================================================================== */
+  parameters = null,
+  parameters_door = null,
+  scenarios: scenariosOpgaaf = null,
+  gevoeligheid: gevoeligheidOpgaaf = null,
+  bedrijfsgrootte = null,
+  laadplan = null,
+  financieringsvoorwaarden = null,
+  netbeheertarief = null,
 } = {}) {
   /* EERST DE POORT VAN NIVEAU 2. Een businesscase op onvoldoende gegevens is
      geen businesscase; de weigering noemt wat er ontbreekt en is daarmee de
@@ -454,13 +1265,50 @@ export function businesscase({
   }
   const gegevens = ns.geldig;
 
+  /* DE CONFIGURATIE WORDT EERST GEKEURD. Een businesscase die met een
+     afgewezen parameter doorrekent, levert een getal onder een voorwaarde die
+     niemand heeft vastgesteld. */
+  const par = rendementsparameters({ waarden: parameters, door: parameters_door, op });
+  if (!par.ok) {
+    return { ok: false, waarom: `de rendementsparameters zijn niet aanvaard: ${par.waarom}`, fouten: par.fouten || null };
+  }
+  const sc = keurScenarios(scenariosOpgaaf);
+  if (!sc.ok) return { ok: false, waarom: `de scenario's zijn niet aanvaard: ${sc.waarom}`, fouten: sc.fouten || null };
+  const gv = keurGevoeligheid(gevoeligheidOpgaaf);
+  if (!gv.ok) return { ok: false, waarom: `de gevoeligheidsassen zijn niet aanvaard: ${gv.waarom}`, fouten: gv.fouten || null };
+  if (bedrijfsgrootte !== null && bedrijfsgrootte !== undefined
+      && bedrijfsgrootte !== 'mkb' && bedrijfsgrootte !== 'grootbedrijf') {
+    return {
+      ok: false,
+      waarom: `'${bedrijfsgrootte}' is geen bedrijfsgrootte; de SPRILA-staffel kent mkb en `
+        + 'grootbedrijf, en het bedrag per laadstation verschilt tussen die twee',
+    };
+  }
+  const parameterwaarden = par.parameters;
+
   const pv = dimensioneerPv({ rapport, gegevens, opbrengstPerKwp });
   const pk = piek({ gegevens, analyse });
-  const bat = dimensioneerBatterij({ gegevens, piekuitkomst: pk, pvuitkomst: pv });
+  const bat = dimensioneerBatterij({
+    gegevens, piekuitkomst: pk, pvuitkomst: pv, parameters: parameterwaarden,
+  });
   const peak = dimensioneerPeakshaving({ piekuitkomst: pk, batterij: bat });
-  const eg = eigengebruik({ gegevens, pvuitkomst: pv });
+  const eg = eigengebruik({ gegevens, pvuitkomst: pv, parameters: parameterwaarden });
+  const laden = dimensioneerLaden({ gegevens, laadplan });
 
-  const dimensies = { pv, piek: pk, batterij: bat, peakshaving: peak, eigengebruik: eg };
+  /* WELKE OPLOSSINGEN DE AANGELEVERDE GEGEVENS ONTSLUITEN. De kaart staat in
+     `niveaus.mjs`: elk gegeven van §8 noemt zelf wat het ontsluit. Zo bepaalt
+     niet deze module maar het gegevensmodel of een oplossing aan de orde is. */
+  const bekend = new Set([...Object.keys(gegevens), ...Object.keys(ns.voorkennis?.bekend || {})]);
+  const ontsloten = new Set(GEGEVENS.filter((g) => bekend.has(g.sleutel)).flatMap((g) => g.ontsluit || []));
+  const zonderPad = dimensioneerZonderRekenpad({ ontsloten });
+
+  const dimensies = {
+    pv, piek: pk, batterij: bat, peakshaving: peak, eigengebruik: eg, laden,
+    klimaat: zonderPad[ONTSLUIT.KLIMAAT],
+    carport: zonderPad[ONTSLUIT.CARPORT],
+    flexibiliteit: zonderPad[ONTSLUIT.FLEX],
+    collectief: zonderPad[ONTSLUIT.COLLECTIEF],
+  };
 
   /* DE INVOER VOOR DE BESTAANDE REKENKERN. Alleen wat werkelijk is
      gedimensioneerd gaat mee; een maat die niet te bepalen was, komt niet als
@@ -472,14 +1320,28 @@ export function businesscase({
   }
   if (bat.ok && bat.kwh > 0) invoer.batterij = { kwh: bat.kwh };
   if (gegevens.ems_aanwezig?.waarde === false) invoer.ems = true;
-  if (gegevens.laadinfrastructuur?.waarde?.length) {
+  if (laden.ok || gegevens.laadinfrastructuur?.waarde?.length) {
     /* De vorm die `bereken()` verwacht: AC-posten per sleutel en DC als lijst.
        Een laadpunt dat al staat, is geen investering; alleen een UITBREIDING
        hoort in de businesscase. Daarom gaat de bestaande infrastructuur hier
-       niet als investering mee en wel als grond voor de dimensionering. */
-    invoer.laden = { bestaand: gegevens.laadinfrastructuur.waarde.length };
+       niet als investering mee en wel als grond voor de dimensionering.
+
+       EN NU KOMT HET PLAN ER WEL IN. `{bestaand: n}` alleen leverde nul
+       laadstappen op: de rekenkern leest `ac_11kw_*`, `ac_43kw_*` en `dc`, en
+       niet `bestaand`. Zonder laadplan blijft het hierbij — met de weigering
+       van `dimensioneerLaden()` in `dimensies.laden` als zichtbare reden. */
+    invoer.laden = {
+      bestaand: gegevens.laadinfrastructuur?.waarde?.length || 0,
+      ...(laden.ok ? laden.ac : {}),
+      ...(laden.ok && laden.dc.length ? { dc: laden.dc } : {}),
+    };
   }
   if (eg.deel !== null) invoer.verbruik = { eigengebruiksdeel: eg.deel };
+  /* DE BEDRIJFSGROOTTE, en zonder haar is er geen subsidiebedrag. Een
+     onbruikbare waarde is hierboven al geweigerd; stil weglaten zou betekenen
+     dat een typefout als 'geen subsidie' aankomt, en dat is commercieel het
+     duurste foute antwoord dat deze laag kan geven. */
+  if (bedrijfsgrootte) invoer.bedrijfsgrootte = bedrijfsgrootte;
 
   const financieel = Object.keys(invoer).length
     ? bereken(invoer, { op, register, testcontext })
@@ -488,12 +1350,9 @@ export function businesscase({
   /* ---- scenario's: dezelfde berekening met één verschoven ingang ---- */
   const scenarios = [];
   if (financieel.toonbaar && invoer.pv) {
-    for (const [naam, mut] of [
-      ['zonder batterij', (i) => ({ ...i, batterij: undefined })],
-      ['half dak', (i) => ({ ...i, pv: { ...i.pv, kwp: Number((i.pv.kwp / 2).toFixed(1)), kwh_per_jaar: i.pv.kwh_per_jaar ? Math.round(i.pv.kwh_per_jaar / 2) : undefined } })],
-      ['met EMS', (i) => ({ ...i, ems: true })],
-    ]) {
-      const i2 = mut(JSON.parse(JSON.stringify(invoer)));
+    for (const beschrijving of sc.scenarios) {
+      const naam = beschrijving.naam;
+      const i2 = scenarioinvoer(invoer, beschrijving);
       try {
         const r = bereken(i2, { op, register, testcontext });
         /* HET VELD HEET `bedrag` EN NIET `jaren`, en dat is gemeten: een eerste
@@ -518,7 +1377,7 @@ export function businesscase({
   /* ---- gevoeligheid: één aanname per keer verschoven ---- */
   const gevoeligheid = [];
   if (financieel.toonbaar && invoer.verbruik) {
-    for (const deel of [0.2, 0.35, 0.5, 0.7]) {
+    for (const deel of gv.assen.eigengebruiksdeel) {
       try {
         const r = bereken({ ...invoer, verbruik: { eigengebruiksdeel: deel } }, { op, register, testcontext });
         gevoeligheid.push({
@@ -541,10 +1400,12 @@ export function businesscase({
      rente, geen inflatie, geen degradatie, geen fiscale regelingen en geen
      restwaarde — dit is een terugverdientijd, geen netto contante waarde."
 
-     Zij hoort dus hier, en zij rust op TWEE AANNAMES die de kern niet maakt:
-     de beschouwingsperiode en de disconteringsvoet. Beide staan in `AANNAMES`
-     met hun grond, en beide reizen mee in de uitkomst — want een netto
-     contante waarde zonder disconteringsvoet is een getal zonder betekenis.
+     Zij hoort dus hier, en zij rust op TWEE PARAMETERS die de kern niet maakt:
+     de beschouwingsperiode en de disconteringsvoet. Beide komen uit
+     `rendementsparameters()` — standaard de ontwerpwaarden uit `AANNAMES`, en
+     anders de vastgestelde waarden met de naam van wie ze vaststelde. Beide
+     reizen mee in de uitkomst, want een netto contante waarde zonder
+     disconteringsvoet is een getal zonder betekenis.
 
      WAT ZIJ NIET MEENEEMT, en dat staat erbij in plaats van weggelaten: geen
      degradatie van de installatie, geen prijsstijging van elektriciteit, geen
@@ -563,8 +1424,8 @@ export function businesscase({
           + (inv?.waarom || besp?.waarom || 'die zijn hier niet beide vastgesteld'),
       };
     }
-    const n = AANNAMES.levensduurJaar.waarde;
-    const i = AANNAMES.disconteringsvoet.waarde;
+    const n = parameterwaarden.levensduurJaar.waarde;
+    const i = parameterwaarden.disconteringsvoet.waarde;
     /* De contante waarde van een gelijke jaarlijkse stroom: de
        annuïteitenfactor. Uitgeschreven in plaats van als formule, zodat een
        lezer hem kan narekenen. */
@@ -577,8 +1438,8 @@ export function businesscase({
       stappen: [
         { wat: 'Investering', waarde: inv.bedrag, eenheid: 'euro' },
         { wat: 'Besparing per jaar', waarde: besp.bedrag, eenheid: 'euro' },
-        { wat: `Beschouwingsperiode`, waarde: n, eenheid: 'jaar', bron: AANNAMES.levensduurJaar.waarom },
-        { wat: 'Disconteringsvoet', waarde: i, eenheid: 'deel per jaar', bron: AANNAMES.disconteringsvoet.waarom },
+        { wat: `Beschouwingsperiode`, waarde: n, eenheid: 'jaar', bron: parameterwaarden.levensduurJaar.waarom },
+        { wat: 'Disconteringsvoet', waarde: i, eenheid: 'deel per jaar', bron: parameterwaarden.disconteringsvoet.waarom },
         { wat: 'Annuïteitenfactor', waarde: Number(factor.toFixed(3)), bron: `(1 − (1 + ${i})^−${n}) ÷ ${i}` },
         { wat: 'Netto contante waarde', waarde: Math.round(contant - inv.bedrag), eenheid: 'euro', nadruk: true },
       ],
@@ -594,8 +1455,8 @@ export function businesscase({
   /* En de gevoeligheid van de NCW voor de disconteringsvoet zelf, want dat is
      de aanname waar zij het hardst op reageert. */
   if (ncw.toonbaar) {
-    for (const i of [0.03, 0.06, 0.09]) {
-      const n = AANNAMES.levensduurJaar.waarde;
+    for (const i of gv.assen.disconteringsvoet) {
+      const n = parameterwaarden.levensduurJaar.waarde;
       const factor = (1 - (1 + i) ** -n) / i;
       gevoeligheid.push({
         aanname: 'disconteringsvoet', waarde: i,
@@ -606,7 +1467,8 @@ export function businesscase({
   }
 
   /* ============================================================================
-     DE VERMOGENSBESPARING IS NIET TE WAARDEREN, EN DAT IS EEN GEMETEN GAT
+     DE VERMOGENSBESPARING — DE FYSIEKE MAAT STAAT ER ALTIJD, HET BEDRAG ALLEEN
+     ALS HET REGISTER HET DRAAGT
      ----------------------------------------------------------------------------
      §8 noemt "Vermogensbesparing" als een van de twintig onderwerpen van een
      businesscase. De dimensionering levert hem: bij het kantoorpand van
@@ -614,51 +1476,58 @@ export function businesscase({
      piek van 310 kW terug tot 248 kW — onder het gecontracteerde vermogen van
      250 kW.
 
-     WAT HET IN EURO'S SCHEELT, IS NIET VAST TE STELLEN. Gemeten over alle 32
-     posten van `data/prijzen/prijsstaffels.json`: er is GEEN post die een kW
-     gecontracteerd transportvermogen een prijs geeft. De veertien posten die
-     een kW of een vermogen noemen gaan over investeringen (per kWp, per kW
-     laadvermogen) of over SPRILA-subsidie per station.
+     WAT HET IN EURO'S SCHEELT, VRAAGT EEN TARIEF DAT IEMAND VASTSTELT.
+     Gemeten over alle 32 posten van `data/prijzen/prijsstaffels.json` op 3
+     december 2026: er is GEEN post die een kW gecontracteerd transportvermogen
+     een prijs geeft. `waardeerVermogensbesparing()` neemt daarom een
+     EXPLICIET opgegeven netbeheertarief aan — met naam en bron, en met een
+     eigen markering — precies de route die §8 voorschrijft waar
+     prijsconfiguratie ontbreekt. Zonder opgaaf blijft het bedrag null.
 
-     DAARDOOR LEEST DE UITKOMST SCHEEF, en dat is zichtbaar in de scenario's:
-     zonder batterij daalt de terugverdientijd van 16,0 naar 9,1 jaar, omdat de
-     batterij € 50.840 kost en in dit model niets opbrengt. De batterij
-     verdient zich terug op de netbeheerkosten die zij uitspaart, en precies
-     dat bedrag kent het register niet.
+     DAARDOOR LEEST DE UITKOMST VANDAAG SCHEEF, en dat is zichtbaar in de
+     scenario's: zonder batterij daalt de terugverdientijd, omdat de batterij
+     geld kost en in dit model niets opbrengt. De batterij verdient zich terug
+     op de netbeheerkosten die zij uitspaart, en precies dat bedrag kent het
+     register niet.
 
-     DIT STAAT HIER ALS GAT EN NIET ALS AANNAME. Een tarief per kW verzinnen
-     zou de batterij rendabel maken met een getal dat niemand heeft
-     vastgesteld, en dat is het enige wat deze laag nergens doet. Wat er wél
-     staat is de FYSIEKE besparing, met de vermelding dat de waardering
-     ontbreekt en welke post daarvoor nodig is. */
+     EEN TARIEF VERZINNEN GEBEURT HIER NIET. Dat zou de batterij rendabel maken
+     met een getal dat niemand heeft vastgesteld. Wat er wél staat is de
+     FYSIEKE besparing, met de vermelding dat de waardering ontbreekt en welke
+     post daarvoor nodig is. */
   const vermogensbesparing = (() => {
     if (!peak.ok) {
       return { toonbaar: false, waarom: peak.waarom, ontbreekt: peak.ontbreekt || [] };
     }
+    const waardering = waardeerVermogensbesparing({
+      kw: peak.vermogensbesparing_kw, tarief: netbeheertarief, op,
+    });
     return {
       toonbaar: true,
       kw: peak.vermogensbesparing_kw,
       piek_nu_kw: peak.piek_nu_kw,
       piek_na_kw: peak.piek_na_kw,
       onder_contract: peak.onder_contract,
-      /* Geen bedrag. Met de reden, en met de post die ervoor nodig is. */
-      bedrag: null,
-      waarom_geen_bedrag:
-        'Het register kent geen prijs per kW gecontracteerd transportvermogen. Gemeten over alle 32 '
-        + 'posten: geen enkele waardeert een vermogensbesparing. Daardoor telt deze besparing niet mee '
-        + 'in de terugverdientijd, en leest een batterij in dit model ongunstiger dan zij is.',
-      benodigde_post: 'een post `netbeheerkosten_per_kw_per_jaar` (euro per kW per jaar), '
-        + 'of de werkelijke tariefstructuur van de netbeheerder van deze locatie',
+      /* `bedrag` is null zolang het register geen tarief draagt — met de reden
+         en met de post die ervoor nodig is. Null en nul zijn hier niet
+         hetzelfde: nul zou betekenen dat het niets oplevert. */
+      ...waardering,
       herkomst: HERKOMSTKLASSE.BEREKEND,
     };
   })();
+
+  /* ---- financiering: §8 en §55 noemen haar beide, en zij ontbrak ---- */
+  const financieringsuitkomst = financiering({
+    investering: financieel.investeringsindicatie,
+    besparing: financieel.besparing,
+    voorwaarden: financieringsvoorwaarden,
+  });
 
   const ontbreekt = [...new Set([
     ...(pv.ontbreekt || []), ...(pk.ontbreekt || []), ...(bat.ontbreekt || []),
     ...(peak.ontbreekt || []), ...(eg.ontbreekt || []),
   ])];
 
-  return {
+  const uit = {
     ok: true,
     niveau: ns.hoogste_niveau,
     niveaulabel: ns.hoogste_label,
@@ -667,9 +1536,25 @@ export function businesscase({
     financieel,
     netto_contante_waarde: ncw,
     vermogensbesparing,
+    financiering: financieringsuitkomst,
     scenarios,
     gevoeligheid,
-    aannames: AANNAMES,
+    /* DE PARAMETERS WAARMEE IS GEREKEND, en niet de ontwerpwaarden. Stond hier
+       `AANNAMES`, dan zou een uitkomst met een vastgestelde disconteringsvoet
+       van 8 % de ontwerpwaarde 6 % afdrukken — een uitkomst die zijn eigen
+       grondslag tegenspreekt. */
+    aannames: parameterwaarden,
+    parameterafwijkingen: {
+      gewijzigd: par.gewijzigd,
+      vastgesteld_door: par.vastgesteld_door,
+    },
+    /* DE CONFIGURATIE DIE IS GEBRUIKT, zodat een uitkomst navraagbaar is: welke
+       scenario's en welke gevoeligheidsassen rekenden mee. */
+    configuratie: {
+      scenarios: sc.scenarios,
+      gevoeligheid: gv.assen,
+      standaard: scenariosOpgaaf === null && gevoeligheidOpgaaf === null && !par.gewijzigd.length,
+    },
     /* ======================================================================
        DE VOORBEHOUDEN DIE UIT DE NIVEAUSTAND KOMEN
        ----------------------------------------------------------------------
@@ -692,4 +1577,17 @@ export function businesscase({
     ontsluit_nog: ns.ontsluit_nog,
     niveaustand: ns,
   };
+
+  /* ==========================================================================
+     DE DEKKING VAN DE TWINTIG ONDERWERPEN, ALS LAATSTE STAP
+     --------------------------------------------------------------------------
+     Zij wordt aan de VOLLEDIGE uitkomst gemeten en kan dus niet eerder. Zo
+     staat er in elke businesscase welk onderwerp van §8 niveau 3 een
+     dimensionering, een bedrag of niets opleverde — met wat er nodig is. Een
+     onderwerp dat ontbreekt, verdwijnt daarmee niet meer stil uit de uitkomst,
+     en dat was precies het gat: een lezer kon het verschil tussen 'hoort hier
+     niet' en 'ontbreekt' niet zien.
+     ======================================================================== */
+  uit.onderwerpen = onderwerpdekking(uit);
+  return uit;
 }

@@ -73,6 +73,67 @@ const EENHEID = {
   peakshaving: 'kW',
 };
 
+/* ============================================================================
+   DE DEALAANDUIDING IS PRIMITIEF, EN DAT WAS EEN GEMETEN FOUT
+   ----------------------------------------------------------------------------
+   GEMETEN GEDRAG VAN DE VORIGE VERSIE. De controle hieronder luidde
+   `!deal || String(deal).trim().length < 2`. Een OBJECT passeert die:
+   `String({id: 42})` levert de letterlijke tekst `[object Object]`, vijftien
+   tekens lang, en daarmee kwam de overdracht door met:
+
+     deal: "[object Object]"
+
+   Twee gevolgen, beide nagemeten op 3 december 2026 met twee verschillende
+   deals ({id: 42} en {id: 99}):
+
+     · de adapter houdt zijn generaties per deal bij in een kaart met de deal
+       als sleutel. Beide deals vielen op ÉÉN sleutel samen: de adapter meldde
+       één deal, en de tweede overdracht kreeg `nieuw: false` met generatie 1
+       van de eerste terug — de offerte van de ene klant als de generatie van
+       de andere;
+     · het veld in de echte database is een bigint met een foreign key naar de
+       deal. `[object Object]` is daar nooit een geldige waarde, dus de fout
+       zou pas bij het wegschrijven blijken — buiten dit platform.
+
+   DAAROM EEN EIGEN FUNCTIE EN GEEN REGEL IN DE CONTROLE. De route die een
+   verzoek aanneemt moet DEZELFDE regel kennen, en twee plekken die hetzelfde
+   zouden moeten afdwingen lopen uiteen. Deze functie is die ene plek.
+   ========================================================================== */
+export function dealaanduiding(deal) {
+  if (deal === null || deal === undefined) {
+    return { ok: false, waarom: 'een offerte hoort bij een CRM-deal; geef een dealaanduiding mee' };
+  }
+  if (typeof deal === 'object' || typeof deal === 'function') {
+    /* GEEN `String(deal)`. Juist die conversie maakte van elk object dezelfde
+       tekst. Wie een dealOBJECT heeft, leest er zelf de aanduiding uit en geeft
+       die mee — dan staat er in de overdracht een waarde die naar één deal
+       verwijst. */
+    return {
+      ok: false,
+      waarom: 'de dealaanduiding is een object; het veld in de offerteomgeving is een enkele '
+        + 'verwijzing naar één deal. Twee verschillende objecten leveren dezelfde tekst '
+        + '"[object " + "Object]" op en vallen daardoor op één offerte samen. Geef de '
+        + 'dealaanduiding zelf mee (bijvoorbeeld deal.id).',
+    };
+  }
+  if (typeof deal === 'boolean') {
+    return { ok: false, waarom: 'een ja/nee-waarde is geen dealaanduiding' };
+  }
+  if (typeof deal === 'number' && !Number.isFinite(deal)) {
+    return { ok: false, waarom: `'${deal}' is geen bruikbare dealaanduiding` };
+  }
+  const tekst = String(deal).trim();
+  if (tekst.length < 2) {
+    return { ok: false, waarom: 'een offerte hoort bij een CRM-deal; geef een dealaanduiding mee' };
+  }
+  if (tekst.includes('[object ')) {
+    /* EEN AL VERONGELUKTE CONVERSIE, verderop in de keten alsnog tegengehouden.
+       Deze tekst kan nooit een deal aanwijzen. */
+    return { ok: false, waarom: 'de dealaanduiding is een object dat al naar tekst is omgezet en wijst geen deal aan' };
+  }
+  return { ok: true, deal: tekst };
+}
+
 /**
  * Van een businesscase naar offerteregels.
  *
@@ -81,14 +142,18 @@ const EENHEID = {
  * @param {string} opties.deal        de CRM-dealaanduiding
  * @param {string} opties.door        wie de overdracht doet — VERPLICHT
  * @param {object} opties.goedkeuring {technisch: {door}, financieel: {door}}
+ * @param {object} [opties.catalogus] per oplossing `{product_code,
+ *        extern_product_id}`; VERPLICHT zodra de prijs uit het vastgestelde
+ *        register komt, want dan is de regel een catalogusregel
  */
-export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null } = {}) {
+export function naarOfferteregels(businesscase, {
+  deal, door, goedkeuring = null, catalogus = null,
+} = {}) {
   if (!businesscase?.ok) {
     return { ok: false, waarom: 'er is geen bruikbare businesscase om over te dragen' };
   }
-  if (!deal || String(deal).trim().length < 2) {
-    return { ok: false, waarom: 'een offerte hoort bij een CRM-deal; geef een dealaanduiding mee' };
-  }
+  const dealnaam = dealaanduiding(deal);
+  if (!dealnaam.ok) return { ok: false, waarom: dealnaam.waarom };
   if (!door || String(door).trim().length < 2) {
     return { ok: false, waarom: 'een overdracht hoort een naam te dragen: wie doet hem? `door` is verplicht' };
   }
@@ -119,14 +184,54 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
   const opProjectprijs = String(fin.prijsversie || '').startsWith('projectprijs-');
   const soort = opProjectprijs ? REGELSOORT.HANDMATIG : REGELSOORT.CATALOGUS;
 
+  /* ==========================================================================
+     SOORT 'CATALOGUS' ZONDER PRODUCTVERWIJZING SPREEKT ZICHZELF TEGEN
+     --------------------------------------------------------------------------
+     GEMETEN: `extern_product_id` en `product_code` stonden bij ELKE regel hard
+     op null. Zolang het prijsregister van Vibe Energy niets vastgesteld heeft,
+     rust elke businesscase op projectprijzen en is elke regel dus 'handmatig' —
+     en dan valt het niet op. De fout slaat toe op het moment dat de directie
+     het register vaststelt: dan wordt `soort` 'catalogus' terwijl er geen
+     enkele productverwijzing in de regel staat.
+
+     Het gemeten schema zegt daarover: 'catalogus' betekent dat er een
+     CONTROLEERBARE prijs achter zit. Een catalogusregel zonder product_code is
+     niet controleerbaar — hij leest als een catalogusprijs en is er geen. Dat
+     is precies de verwisseling die het schemacommentaar wil voorkomen.
+
+     DAAROM EEN GRENDEL EN GEEN STILLE TERUGVAL NAAR 'handmatig'. Zou deze laag
+     de soort stil omzetten, dan verdwijnt een vastgestelde catalogusprijs
+     ongemerkt in de categorie 'geen prijs om te controleren'. De aanroeper die
+     op een vastgesteld register rekent, levert daarom de catalogusverwijzing
+     mee: `catalogus: {zonnestroom: {product_code, extern_product_id}}`.
+     ======================================================================== */
+  const catalogusverwijzing = (naam) => {
+    const c = catalogus?.[naam] || null;
+    const code = c?.product_code ?? null;
+    const extern = c?.extern_product_id ?? null;
+    return { product_code: code, extern_product_id: extern, bruikbaar: Boolean(code || extern) };
+  };
+
   const regels = [];
+  const zonderProduct = [];
   let volgorde = 0;
-  const voeg = (omschrijving, aantal, eenheid, prijsExcl, grond) => {
+  const voeg = (omschrijving, aantal, eenheid, prijsExcl, grond, naam) => {
+    const verwijzing = catalogusverwijzing(naam);
+    if (soort === REGELSOORT.CATALOGUS && !verwijzing.bruikbaar) {
+      zonderProduct.push({
+        oplossing: naam,
+        waarom: `deze regel krijgt soort '${REGELSOORT.CATALOGUS}' omdat de prijs uit het `
+          + `vastgestelde register ${fin.prijsversie} komt, maar er is geen product_code en geen `
+          + 'extern_product_id. Een catalogusregel zonder productverwijzing is niet controleerbaar.',
+        ontbreekt: [`een product_code of extern_product_id voor '${naam}' uit de productcatalogus`],
+      });
+      return;
+    }
     regels.push({
       volgorde: volgorde += 10,
       soort,
-      extern_product_id: null,
-      product_code: null,
+      extern_product_id: verwijzing.extern_product_id,
+      product_code: verwijzing.product_code,
       omschrijving,
       aantal: Number(Number(aantal).toFixed(4)),
       eenheid,
@@ -162,7 +267,7 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
       });
       return;
     }
-    voeg(omschrijving, aantal, eenheid, per, grond);
+    voeg(omschrijving, aantal, eenheid, per, grond, naam);
   };
 
   if (d.pv?.ok && d.pv.kwp_nieuw > 0) {
@@ -190,12 +295,34 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
       'Energiemanagementsysteem, per locatie',
       1, EENHEID.ems, ['uit de investeringsindicatie'], 'energiemanagement');
   }
+  /* LAADINFRASTRUCTUUR, en zij kon tot nu toe NOOIT in een offerte komen.
+     GEMETEN, 3 december 2026: bij een dossier met laadinfrastructuur leverde
+     deze overdracht drie regels — zon, batterij, EMS — zonder laadregel EN
+     zonder vermelding in `niet_opgenomen`. `EENHEID.laden` werd nergens
+     gebruikt. Stille weglating is hier het ergste van de twee: een offerte
+     zonder laadregel leest als 'laden hoort niet bij dit project', terwijl de
+     klant het gegeven juist had aangeleverd.
+
+     De hoeveelheid is het AANTAL STATIONS uit de dimensionering en niet het
+     aantal laadpunten: een duopaal is één station met twee punten, en het
+     prijsregister houdt die soorten daarom apart. De dimensionering levert dat
+     getal; deze laag rekent het niet zelf uit. */
+  if (d.laden?.ok && d.laden.stations > 0) {
+    voegAls(/laadstation|laadstations|DC-laden/i,
+      `Laadinfrastructuur, ${d.laden.stations} station(s)`,
+      d.laden.stations, EENHEID.laden, d.laden.grond, 'laadinfrastructuur');
+  }
 
   if (!regels.length) {
     return {
       ok: false,
-      waarom: 'er is geen enkele oplossing gedimensioneerd met een prijs erbij, dus er zijn geen '
-        + 'offerteregels. Wat er nog nodig is, staat in de businesscase onder `nog_nodig`.',
+      waarom: zonderProduct.length
+        ? 'elke regel zou een CATALOGUSregel zijn — de prijs komt uit het vastgestelde register — '
+          + 'maar er is geen productverwijzing meegegeven. Een catalogusprijs zonder product_code is '
+          + 'niet te controleren, en dat is precies wat de soort moet aangeven.'
+        : 'er is geen enkele oplossing gedimensioneerd met een prijs erbij, dus er zijn geen '
+          + 'offerteregels. Wat er nog nodig is, staat in de businesscase onder `nog_nodig`.',
+      zonder_productverwijzing: zonderProduct,
       nog_nodig: businesscase.nog_nodig || [],
     };
   }
@@ -208,7 +335,7 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
 
   return {
     ok: true,
-    deal: String(deal),
+    deal: dealnaam.deal,
     regels: kaal,
     /* Een CONTROLEgetal met die naam, uitdrukkelijk niet het totaal van de
        offerte: dat rekent de database uit haar eigen gegenereerde kolom. */
@@ -234,7 +361,19 @@ export function naarOfferteregels(businesscase, { deal, door, goedkeuring = null
     },
     /* WAT ER NIET IN DE OFFERTE KOMT, en waarom. Deze lijst voorkomt dat
        iemand de ontbrekende posten als nul inboekt. */
-    niet_opgenomen: [...nietOpgenomen(businesscase), ...zonderPrijs],
+    niet_opgenomen: [
+      ...nietOpgenomen(businesscase), ...zonderPrijs, ...zonderProduct,
+      /* DE WERKZAAMHEDEN. Zij komen er pas bij zodra er werkelijk een
+         installatieregel staat: zonder installatie is er niets te monteren. */
+      ...WERKZAAMHEDEN.map((w) => ({
+        oplossing: w.naam,
+        soort: 'werkzaamheden',
+        waarom: `§10 noemt werkzaamheden als onderdeel van een offerte, en er is geen vastgestelde `
+          + `prijs voor ${w.naam}. Daarom staat er geen regel en ook geen nul: een offerte zonder `
+          + `${w.naam} leest anders als "inbegrepen".`,
+        ontbreekt: [w.nodig],
+      })),
+    ],
     gronden: regels.map((r) => ({ omschrijving: r.omschrijving, grond: r._grond })),
   };
 }
@@ -272,21 +411,91 @@ export function prijsPerEenheidUit(investering, patroon, aantal) {
   return null;
 }
 
-/** De oplossingen die GEEN offerteregel worden, elk met de reden. */
+/* ============================================================================
+   DE WERKZAAMHEDEN — §10 NOEMT ZE, EN ZE STONDEN NERGENS
+   ----------------------------------------------------------------------------
+   GEMETEN: de overdracht maakte uitsluitend regels voor zonnestroom,
+   batterijopslag en EMS. Er was geen regel voor montage, installatie,
+   aansluitwerk of meerwerk, terwijl §10 'werkzaamheden' uitdrukkelijk als
+   hergebruikonderdeel van de bestaande offertegenerator noemt.
+
+   WAAROM HIER GEEN REGEL MET EEN BEDRAG KOMT. Een montagetarief staat niet in
+   het prijsregister: de enige post die erop lijkt is `montage_uurtarief_intern`
+   en die is INTERN — `prijsVoor()` weigert hem in een publieke berekening, en
+   `projectregister()` weigert een projectprijs op een interne post met zoveel
+   woorden. Een regel met een verzonnen montagebedrag is precies wat deze laag
+   nergens doet.
+
+   WAT ER WEL GEBEURT: de vier werkzaamheden komen in `niet_opgenomen` met de
+   post die ervoor nodig is, zodra er ten minste één installatieregel is. Dan
+   leest een offerte niet meer als 'montage is inbegrepen' terwijl niemand dat
+   heeft vastgesteld — en dat is het verschil tussen een weglating en een
+   stille belofte.
+   ========================================================================== */
+export const WERKZAAMHEDEN = Object.freeze([
+  Object.freeze({
+    naam: 'montage',
+    nodig: 'een vastgesteld montagetarief per kWp of per uur als PUBLIEKE prijspost; '
+      + '`montage_uurtarief_intern` is een interne post en komt nooit in een klantdocument',
+  }),
+  Object.freeze({
+    naam: 'elektrotechnische installatie',
+    nodig: 'een vastgestelde prijspost voor het installatiewerk (omvormers, bekabeling, beveiliging)',
+  }),
+  Object.freeze({
+    naam: 'aansluitwerk',
+    nodig: 'een vastgestelde prijspost voor het aansluitwerk, en de aansluitkosten van de '
+      + 'netbeheerder voor deze locatie',
+  }),
+  Object.freeze({
+    naam: 'meerwerk',
+    nodig: 'een afspraak over meerwerk; dit is per definitie niet vooraf te prijzen en hoort als '
+      + 'voorwaarde in de offerte te staan',
+  }),
+]);
+
+/**
+ * De oplossingen die GEEN offerteregel worden, elk met de reden.
+ *
+ * NIET VAN TOEPASSING IS GEEN WEGLATING. Een dimensie die zelf meldt dat zij
+ * met de aangeleverde gegevens niet aan de orde is — geen wagenpark, dus geen
+ * laadplein — hoort niet in deze lijst. Zou zij er wel in staan, dan leest
+ * elke offerte een rij weglatingen die niemand heeft gevraagd, en dan valt de
+ * ECHTE weglating daartussen niet meer op. Het verschil tussen 'ontbreekt' en
+ * 'niet van toepassing' is precies waar deze lijst over gaat.
+ */
 export function nietOpgenomen(businesscase) {
   const uit = [];
   const d = businesscase.dimensies || {};
   for (const [naam, dim] of Object.entries(d)) {
     if (naam === 'eigengebruik' || naam === 'piek') continue;
     if (dim?.ok) continue;
-    uit.push({ oplossing: naam, waarom: dim?.waarom || 'niet gedimensioneerd', ontbreekt: dim?.ontbreekt || [] });
+    if (dim?.niet_van_toepassing) continue;
+    uit.push({
+      oplossing: naam,
+      ...(dim?.onderwerp ? { onderwerp: dim.onderwerp } : {}),
+      waarom: dim?.waarom || 'niet gedimensioneerd',
+      ontbreekt: dim?.ontbreekt || [],
+    });
   }
   const v = businesscase.vermogensbesparing;
   if (v?.toonbaar && v.bedrag === null) {
     uit.push({
       oplossing: 'vermogensbesparing',
+      eenheid: EENHEID.peakshaving,
       waarom: v.waarom_geen_bedrag,
       ontbreekt: [v.benodigde_post],
+    });
+  }
+  /* FINANCIERING. §10 noemt de offertevoorwaarden als hergebruikonderdeel en
+     §8 noemt financiering als onderwerp; zolang er geen voorwaarden zijn
+     vastgesteld, hoort dat in de offerte te staan in plaats van te ontbreken. */
+  const g = businesscase.financiering;
+  if (g && g.toonbaar === false) {
+    uit.push({
+      oplossing: 'financiering',
+      waarom: g.waarom,
+      ontbreekt: g.ontbreekt || (g.benodigde_post ? [g.benodigde_post] : []),
     });
   }
   return uit;
