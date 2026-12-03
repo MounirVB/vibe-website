@@ -257,7 +257,28 @@ export function artefacten() {
  * wordt random gemaakt zodat er ook geen vaste string in de repository
  * belandt die ooit een echte lijkt.
  */
-export function detectieproef() {
+/**
+ * De detectieproef.
+ *
+ * @param {object} [opties]
+ * @param {Array}  [opties.patronen] De patroonlijst waarop de proef draait.
+ *
+ * WAAROM DIE PARAMETER BESTAAT, en het is geen testhaak maar een vereiste.
+ * §44 eist deze proef omdat een scan die niets vindt twee dingen kan
+ * betekenen: er is niets, of de scan werkt niet. Precies dezelfde vraag geldt
+ * voor de PROEF ZELF — een proef die niet kan falen, meet niets.
+ *
+ * Dat was geen theoretisch punt. Op 3 december 2026 is er een mutatie geplaatst
+ * die `return { ok: true, … }` maakte, en de proef bleef GROEN: de enige toets
+ * erop las `d.ok`, en die stond nu altijd op true. De proef kon dus niet worden
+ * weerlegd.
+ *
+ * Met deze parameter kan een toets een OPZETTELIJK GEBROKEN patroonlijst
+ * meegeven en eisen dat de proef dan `ok: false` zegt, met het gemiste soort
+ * erbij. Zonder de parameter draait hij op de echte lijst; dat is het
+ * normale gebruik en er verandert niets.
+ */
+export function detectieproef({ patronen = PATRONEN } = {}) {
   /* GEEN SCHIJF, EN DAT IS EEN CORRECTIE OP MIJN EIGEN EERSTE VERSIE.
                                                                      ·
      Die maakte een wegwerpmap met echte bestanden erin en testte daarna een
@@ -289,7 +310,7 @@ export function detectieproef() {
       { naam: 'private key', tekst: '-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----' },
     ];
     for (const v of voorbeelden) {
-      const p = PATRONEN.find((x) => x.naam === v.naam);
+      const p = patronen.find((x) => x.naam === v.naam);
       const gevonden = Boolean(p && !p.opPad && p.patroon.test(v.tekst));
       uitkomsten.push({ soort: v.naam, gedetecteerd: gevonden });
     }
@@ -297,7 +318,7 @@ export function detectieproef() {
     /* En de PADpatronen, op een pad. */
     for (const naam of ['beheersleutel.txt', '.env']) {
       const relatief = `uitvoer/browserreizen/opslag/${naam}`;
-      const treffer = PATRONEN.filter((x) => x.opPad).some((x) => x.patroon.test(relatief));
+      const treffer = patronen.filter((x) => x.opPad).some((x) => x.patroon.test(relatief));
       uitkomsten.push({ soort: `pad ${naam}`, gedetecteerd: treffer });
     }
   }

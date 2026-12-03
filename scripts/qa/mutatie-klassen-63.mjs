@@ -36,10 +36,15 @@ export const KLASSEN_63 = [
     id: 'M63-01', groep: 'kritiek', bundels: ['capaciteit', 'capaciteitspreiding'],
     waarom: 'afname en teruglevering worden tot ÉÉN stand samengevoegd — §13 verbiedt dat',
     bestand: 'scripts/rapport/capaciteit/index.mjs',
-    van: '    beperkt_afname: Object.keys(afname).length ? beperkend(afname) : null,',
-    naar: '    beperkt_afname: Object.keys(afname).length ? beperkend(afname) : null,\n'
-      + '    // eslint-disable-next-line no-dupe-keys\n'
-      + '    beperkt_teruglevering: Object.keys(afname).length ? beperkend(afname) : null,',
+    /* HET ANKER STAAT OP DE TERUGLEVERINGSREGEL, en dat is een CORRECTIE op
+       mijn eerste poging. Die zette een TWEEDE `beperkt_teruglevering` direct
+       na `beperkt_afname` — maar in een objectliteral wint de LAATSTE sleutel,
+       en de oorspronkelijke regel staat erna. De mutatie deed dus niets en
+       overleefde om die reden, niet omdat de toetsen een gat hadden. Een
+       no-op-mutatie leest in de uitslag als een gat in de toetsen en stuurt de
+       aandacht naar de verkeerde kant. */
+    van: '    beperkt_teruglevering: Object.keys(teruglevering).length ? beperkend(teruglevering) : null,',
+    naar: '    beperkt_teruglevering: Object.keys(afname).length ? beperkend(afname) : null,',
   },
 
   /* ====================================================================== 2
@@ -75,9 +80,22 @@ export const KLASSEN_63 = [
      businesscase en zonder de twee reviews. */
   {
     id: 'M63-04', groep: 'kritiek', bundels: ['niveaus', 'niveauketen'],
-    waarom: 'elke overgang mag: een dossier springt naar de offerte zonder reviews',
+    waarom: 'de VOORWAARDE bij een overgang wordt niet getoetst: een dossier springt naar de '
+      + 'offerte zonder businesscase en zonder de twee reviews',
     bestand: 'api/rapport/niveaus.js',
-    van: '  if (!Object.hasOwn(GESPREK, String(naar))) {',
+    /* HET ANKER STAAT OP DE VOORWAARDE, en dat is een CORRECTIE op mijn eerste
+       poging. Die zette `if (!Object.hasOwn(GESPREK, String(naar)))` op
+       `if (false)` — dat schakelt alleen de controle op een ONBEKENDE
+       standnaam uit, niet de overgangstabel. Een onbekende naam valt dan door
+       naar de tabellookup en krijgt een andere melding; het gedrag dat §9
+       beschermt verandert niet. De mutatie overleefde dus omdat zij het
+       verkeerde raakte, niet omdat de toetsen een gat hadden.
+
+       Wat §9 werkelijk beschermt, is de VOORWAARDE per overgang: twee reviews
+       met een naam voordat er een offerte mag komen, en een vastgelegde
+       businesscase voordat het gesprek op BUSINESSCASE_GEREED mag staan. Dáár
+       staat het anker nu. */
+    van: '  if (regel.voorwaarde) {',
     naar: '  if (false) {',
   },
 
@@ -117,7 +135,12 @@ export const KLASSEN_63 = [
      en dan breekt de attributieketen stil: de lead komt er nog, zonder
      herkomst. */
   {
-    id: 'M63-07', groep: 'kritiek', bundels: ['keten', 'privacy'],
+    /* DE BUNDEL `niveaus` HOORT ERBIJ, en dat is gemeten: `keten` en `privacy`
+       lieten deze mutatie overleven. Wat `herkomst_url` werkelijk nameet is
+       `api/test/intern-niveaus.test.mjs`, in de beschrijving 'de
+       attributieketen sluit tot en met de offerte' — die eist dat de
+       vastgelegde overdracht de herkomst van de aanvraag draagt. */
+    id: 'M63-07', groep: 'kritiek', bundels: ['keten', 'privacy', 'niveaus'],
     waarom: 'herkomst_url en campagne worden uit de bewaarde aanvraag geschrapt: geen attributie meer',
     bestand: 'api/rapport/opslag.js',
     van: "    'kwalificatie', 'intentie', 'herkomst_url', 'campagne',",

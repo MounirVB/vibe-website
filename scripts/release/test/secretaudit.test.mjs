@@ -102,6 +102,62 @@ describe('de detectieproef', () => {
   });
 });
 
+describe('de detectieproef KAN falen — anders meet zij niets', () => {
+  /* DEZE BESCHRIJVING BESTAAT OMDAT EEN MUTATIEPROEF HEM AFDWONG. Op
+     3 december 2026 is `return { ok: gemist.length === 0, … }` vervangen door
+     `return { ok: true, uitkomsten, gemist: [] }`, en alle toetsen bleven
+     GROEN. De enige haak op de proef las `d.ok`, en die stond nu altijd op
+     true.
+
+     DAT IS DE EIS VAN §44 OP DE PROEF ZELF. Zij bestaat omdat een scan die
+     niets vindt twee dingen kan betekenen: er is niets, of de scan werkt niet.
+     Dezelfde vraag geldt voor de proef — een proef die niet kan worden
+     weerlegd, is een groen vinkje zonder meting.
+
+     `detectieproef()` neemt daarom een patroonlijst. Hieronder krijgt zij een
+     OPZETTELIJK GEBROKEN lijst, en dan moet zij falen met het gemiste soort
+     erbij. */
+  test('met een GEBROKEN patroon meldt zij GEMIST, met het soort erbij', () => {
+    const gebroken = PATRONEN.map((p) => (p.naam === 'Google API key'
+      /* Een patroon dat nooit matcht. De naam blijft gelijk, want de proef
+         zoekt zijn voorbeeld op NAAM op. */
+      ? { ...p, patroon: /dit-patroon-matcht-nooit-xyzzy/ }
+      : p));
+    const d = detectieproef({ patronen: gebroken });
+    assert.equal(d.ok, false,
+      'de detectieproef zegt GOED terwijl een patroon is gebroken. Dan kan zij niet falen, en '
+      + 'dan is haar groene uitkomst geen meting.');
+    assert.deepEqual(d.gemist.map((x) => x.soort), ['Google API key']);
+  });
+
+  test('met een ONTBREKEND patroon ook, en de proef verzint er geen', () => {
+    const zonder = PATRONEN.filter((p) => p.naam !== 'private key');
+    const d = detectieproef({ patronen: zonder });
+    assert.equal(d.ok, false);
+    assert.ok(d.gemist.some((x) => x.soort === 'private key'),
+      `het ontbrekende patroon staat niet in de gemiste lijst: ${JSON.stringify(d.gemist)}`);
+  });
+
+  test('met een LEGE lijst mist zij ALLES — en zegt dat ook', () => {
+    const d = detectieproef({ patronen: [] });
+    assert.equal(d.ok, false);
+    assert.equal(d.gemist.length, d.uitkomsten.length,
+      'met nul patronen zijn niet alle vormen gemist; dan komt een uitkomst niet uit de lijst');
+    assert.ok(d.uitkomsten.length >= 8);
+  });
+
+  test('en op de ECHTE lijst slaagt zij — dat is de uitkomst die telt', () => {
+    const d = detectieproef();
+    assert.equal(d.ok, true, `de echte patroonlijst mist ${d.gemist.length} vorm(en)`);
+    assert.deepEqual(d.gemist, []);
+    /* EN `ok` IS AFGELEID EN NIET GEZET. Met de mutatie stond `ok` op true en
+       `gemist` op leeg, allebei los van de uitkomsten. Deze haak bindt de drie
+       aan elkaar. */
+    assert.equal(d.ok, d.gemist.length === 0);
+    assert.equal(d.gemist.length, d.uitkomsten.filter((u) => !u.gedetecteerd).length);
+  });
+});
+
 describe('de patronen vinden de vorm en niet het woord', () => {
   const vindt = (naam, tekst) => {
     const p = PATRONEN.find((x) => x.naam === naam);

@@ -24,7 +24,7 @@
    ========================================================================== */
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -262,6 +262,59 @@ describe('de grendel staat voor ELK intern pad', () => {
     assert.equal(a.status, 200);
     assert.match(a.koppen.get('cache-control') || '', /no-store/);
     assert.match(a.koppen.get('x-robots-tag') || '', /noindex/);
+  });
+});
+
+/* ========================================================================== */
+describe('BEIDE servers mounten deze router achter de grendel', () => {
+  /* DEZE TOETS BESTAAT OMDAT EEN MUTATIEPROEF HEM AFDWONG. Op 3 december 2026
+     is de grendel uit de mountregel van `scripts/dev-server.mjs` gehaald —
+     `app.use('/api/intern/beheer', maakNiveauRoutes({…}))` zonder
+     `sleutelgrendel()` — en de toetsen bleven GROEN. Dat kon ook niet anders:
+     de toetsen hierboven bouwen hun EIGEN express-app en lezen de servers
+     nooit.
+
+     EN DIT IS PRECIES HET GEVAARLIJKSTE GAT dat deze router kent.
+     `app.use(pad, router)` neemt de middleware van een ÁNDERE router op
+     datzelfde pad niet over. Twee routers onder `/api/intern/beheer` waarvan er
+     één zijn grendel binnenin heeft, levert dus een pad op dat beveiligd
+     LIJKT en open STAAT. Dat gat is in deze repository werkelijk gevonden —
+     `/api/intern/rapportage/testadapters` gaf de volledige HTML van elk
+     bericht terug zonder enige controle.
+
+     `scripts/release/releasebranch.mjs` controle 9 meet dit ook, maar die
+     poort draait in de opleverronde en niet in de suite. Deze haak hoort in de
+     SUITE te staan, want zij gaat over code die elke dag verandert. */
+  const SERVERS = ['api/server.js', 'scripts/dev-server.mjs'];
+
+  test('elke server mount maakNiveauRoutes ACHTER sleutelgrendel()', async () => {
+    const { readFileSync: lees } = await import('node:fs');
+    const { join: voeg } = await import('node:path');
+    const wortel = new URL('../../', import.meta.url).pathname;
+    for (const pad of SERVERS) {
+      const bron = lees(voeg(wortel, pad), 'utf8');
+      const code = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      const mount = /app\.use\(\s*["'`]\/api\/intern\/beheer["'`]\s*,([^;]*maakNiveauRoutes)/.exec(code);
+      assert.ok(mount, `${pad} mount maakNiveauRoutes niet op /api/intern/beheer`);
+      assert.match(mount[1], /sleutelgrendel\s*\(/,
+        `${pad} mount de niveauroutes ZONDER sleutelgrendel(). app.use(pad, router) neemt de `
+        + 'middleware van een ANDERE router op dat pad niet over, dus het pad lijkt dan beveiligd '
+        + 'en staat open.');
+    }
+  });
+
+  test('en beide geven de ADAPTERS uit dezelfde fabriek mee', () => {
+    /* Twee keer een mailadapter aanmaken geeft twee grootboeken, en dan toont
+       het beheerscherm een ander verzendoverzicht dan de keten die verstuurt. */
+    const wortel = new URL('../../', import.meta.url).pathname;
+    for (const [pad, veld] of [['api/server.js', 'rapportage'], ['scripts/dev-server.mjs', 'keten']]) {
+      const bron = readFileSync(join(wortel, pad), 'utf8');
+      const code = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      const blok = new RegExp(`maakNiveauRoutes\\(\\{[\\s\\S]*?\\}\\)`).exec(code);
+      assert.ok(blok, `${pad} geeft maakNiveauRoutes geen opties mee`);
+      assert.match(blok[0], new RegExp(`mail:\\s*${veld}\\.mail`), `${pad} geeft geen mailadapter mee`);
+      assert.match(blok[0], new RegExp(`crm:\\s*${veld}\\.crm`), `${pad} geeft geen CRM-adapter mee`);
+    }
   });
 });
 
