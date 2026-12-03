@@ -32,7 +32,7 @@
    technisch toegankelijk endpoint is geen bewijs van gebruiksrecht.
    ========================================================================== */
 import { witteLijst } from '../witte-lijst.mjs';
-import { beoordeelTreffer, UITKOMST } from '../seo/lib/adresmatch.mjs';
+import { beoordeelTreffer, UITKOMST, REDEN, redenVanBronuitslag } from '../seo/lib/adresmatch.mjs';
 import { RECHTEN_CAPACITEITSKAART } from './capaciteit/bron.mjs';
 
 export const STATUS = {
@@ -334,6 +334,7 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
     return omhulsel(STATUS.ONBEKEND, null, {
       bron: 'PDOK Locatieserver',
       waarom: 'geen adresgegevens opgegeven',
+      reden: REDEN.ADRES_NIET_OPGEGEVEN,
       herkomst: HERKOMST.DOOR_GEBRUIKER_VERSTREKT,
     });
   }
@@ -342,16 +343,28 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
   const url = `${LS}/free?q=${encodeURIComponent(vraag)}&fq=type:adres&rows=20&fl=${fl}&wt=json`;
   const r = await haal(url);
   if (!r.ok) {
+    /* EEN STORING IS GEEN UITSPRAAK OVER HET ADRES, en de zeven gevallen van
+       §10 zijn niet één geval. Een 401 (geen sleutel of geen recht), een 503
+       (de bron kan niet leveren) en een timeout (er kwam geen antwoord) staan
+       hier niet meer in één tekstveld maar elk onder hun eigen code. De
+       vertaling staat in `redenVanBronuitslag()`, op één plek, zodat elke
+       adapter dezelfde codes geeft. */
     return omhulsel(STATUS.FOUT, null, {
       bron: 'PDOK Locatieserver', bron_url: url,
       waarom: `de bron gaf ${r.status || r.fout}`,
+      reden: redenVanBronuitslag(r),
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
 
   const docs = (r.body?.response?.docs || []).filter((d) => d.gemeentecode);
+  /* DE TOEVOEGING EN DE POSTCODE GAAN MEE NAAR DE BEOORDELING. Ze zaten al in
+     de zoekvraag hierboven, maar werden daarna nergens VERGELEKEN: een vraag
+     om "Kerkstraat 14-T001" kreeg klasse A op Kerkstraat 14, en
+     "Damstraat 5 9999ZZ" klasse A op 1012AB. Een fuzzy geocoder beantwoordt
+     een vraag die hij niet kan beantwoorden; het filter zit aan deze kant. */
   const oordeel = beoordeelTreffer(
-    { plaats: plaats || gemeente || '', straat, huisnummer },
+    { plaats: plaats || gemeente || '', straat, huisnummer, toevoeging, postcode },
     docs,
     { numFound: r.body?.response?.numFound }
   );
@@ -360,6 +373,7 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
     return omhulsel(STATUS.ONBEKEND, null, {
       bron: 'PDOK Locatieserver', bron_url: url,
       waarom: oordeel.waarom,
+      reden: oordeel.reden,
       afgewezen: oordeel.afgewezen || [],
       matchkwaliteit: 'D',
       herkomst: HERKOMST.VASTGESTELD_FEIT,
@@ -369,6 +383,7 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
     return omhulsel(STATUS.ONBEKEND, null, {
       bron: 'PDOK Locatieserver', bron_url: url,
       waarom: oordeel.waarom,
+      reden: oordeel.reden,
       kandidaten: oordeel.kandidaten,
       matchkwaliteit: 'C',
       bevestiging_nodig: true,
@@ -451,6 +466,17 @@ export async function adres({ postcode, huisnummer, toevoeging, straat, plaats: 
     bron: 'PDOK Locatieserver', bron_url: url,
     matchkwaliteit: kwaliteit,
     waarom: oordeel.waarom,
+    /* Klasse B betekent: er past meer dan één adres bij de vraag, of de enige
+       die past is niet eenduidig te bevestigen. Dat is §10-geval 2 en het
+       draagt dus die code — ook als de beoordeling zelf EXACT gaf en pas
+       `zelfdeNummer` hierboven de kwaliteit naar B drukte. */
+    reden: kwaliteit === 'B' ? REDEN.MEERDERE_RESULTATEN : (oordeel.reden || null),
+    /* WELK VELD WRINGT, en wat niet te vergelijken was. Zonder deze twee
+       lijsten weet de voorkant alleen DAT er gekozen moet worden en niet
+       waarom, en dan gaat een typefout in de postcode over in een keuzescherm
+       zonder uitleg. */
+    conflict: oordeel.conflict || [],
+    voorbehouden: oordeel.voorbehouden || [],
     herkomst: HERKOMST.VASTGESTELD_FEIT,
     mag: RECHTEN.pdok_locatieserver,
   });
