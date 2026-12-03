@@ -112,6 +112,322 @@ function tekstVan(html) {
 }
 
 /* ============================================================================
+   DE JSON-LD: ÉÉN LEZER VOOR DE INHOUD VAN DE @graph
+   ----------------------------------------------------------------------------
+   GEEN ENKELE POORT LAS DE INHOUD VAN DE JSON-LD, en dat was drie lagen diep.
+
+     1 · `mainVan()` hierboven pakt alleen `<main>`. Gemeten op 3 december 2026
+         over de 431 gepubliceerde pagina's: 431 van de 431 `ld+json`-blokken
+         staan in `<head>` en NUL binnen `<main>`. Elke poort die via
+         `mainVan()` leest, leest dus per definitie nooit een letter van de
+         graaf.
+     2 · `tekstVan()` hierboven strip elke `<script>`. Belandt een blok ooit
+         tóch binnen `<main>`, dan blijft het alsnog onzichtbaar.
+     3 · Poort 10 legde zijn claimregister op `tekstVan(mainVan(s))`, en poort 6
+         toetste van een FAQ alleen `q.name`. Het woord `acceptedAnswer` kwam
+         in dit hele bestand NUL keer voor, terwijl er 265 antwoordteksten op
+         schijf staan, alle van de vorm `{ @type, text }`.
+
+   Samen 435.610 tekens beweringen die geen poort ooit heeft gelezen. De
+   LETTERLIJKE poortlus van poort 10, gedraaid over een pagina met een schone
+   `<main>` en een graaf met drie items van zijn eigen verbodenlijst, gaf
+   `{ ok: true, meting: '0 bevindingen', details: [] }`. Dat is geen afleiding
+   maar de uitslag van de poortcode zelf; scripts/seo/test/jsonld-inhoud.test.mjs
+   draait precies die proef.
+
+   WAAROM HET GAT 431 PAGINA'S LANG HEEFT OVERLEEFD: het vijandige harnas
+   scripts/seo/qa-vijandig.mjs heeft voor poort 10 één mutatie-anker en dat
+   prikt in `<main>`. Er is geen anker dat in een `ld+json`-blok prikt.
+
+   DIT IS ÉÉN LEZER EN GEEN TWEEDE PARSER PER POORT. Poort 6, 10 en 17
+   gebruiken deze drie functies; een tweede implementatie naast een bestaande
+   wordt de zwakste, want zij erft geen verbetering.
+   ========================================================================== */
+const LD_BLOK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi;
+
+/* Elke knoop uit elk `ld+json`-blok op de pagina. Een blok is óf een `@graph`,
+   óf een array, óf één losse knoop; alle drie zijn geldige JSON-LD, en een
+   lezer die op de onverwachte vorm stilvalt meldt 'niets te zien'.
+   Onparseerbare blokken komen APART terug: poort 6 maakt daar zijn eigen
+   bevinding van, en ze stil weggooien zou een kapot blok tot een schone
+   pagina maken. */
+function jsonldKnopen(html) {
+  const knopen = [];
+  const onparseerbaar = [];
+  for (const blok of alle(LD_BLOK, html)) {
+    let j;
+    try { j = JSON.parse(blok); } catch (e) { onparseerbaar.push(e.message); continue; }
+    const uit = Array.isArray(j) ? j : (j && Array.isArray(j['@graph'])) ? j['@graph'] : [j];
+    for (const n of uit) if (n && typeof n === 'object') knopen.push(n);
+  }
+  return { knopen, onparseerbaar };
+}
+
+/* Sleutels die GEEN bewering dragen: techniek (`@context`, `@type`) en
+   identiteit (`@id`, `url`, en de verwijzingen naar bestanden). Zouden die
+   meelopen, dan wordt elke URL met een cijfer erin een valse claim — en de
+   host in `url`/`@id` wordt al door poort 6 getoetst. */
+const LD_GEEN_BEWERING = new Set([
+  '@context', '@type', '@id', 'url', 'sameAs', 'logo', 'image', 'contentUrl',
+  'target', 'urlTemplate',
+]);
+
+/* Elke waarde uit de graaf die een bewering KAN zijn, diep, met het pad erbij
+   zodat een melding kan zeggen waar in de graaf de claim staat.
+
+   Een getal gaat mee als tekst. Gemeten over de 431 pagina's staan er 2.274
+   niet-string-waarden in de grafen (kruimelpadposities en coördinaten); een
+   bewering die als getal is opgeslagen zou zonder die omzetting buiten elke
+   regel vallen. */
+function grafTekstwaarden(knoop, pad = '', uit = []) {
+  if (typeof knoop === 'string') {
+    if (knoop.trim()) uit.push({ pad, waarde: knoop });
+    return uit;
+  }
+  if (typeof knoop === 'number') {
+    uit.push({ pad, waarde: String(knoop) });
+    return uit;
+  }
+  if (Array.isArray(knoop)) {
+    knoop.forEach((x, i) => grafTekstwaarden(x, `${pad}[${i}]`, uit));
+    return uit;
+  }
+  if (knoop && typeof knoop === 'object') {
+    for (const [k, v] of Object.entries(knoop)) {
+      if (LD_GEEN_BEWERING.has(k)) continue;
+      grafTekstwaarden(v, pad ? `${pad}.${k}` : k, uit);
+    }
+  }
+  return uit;
+}
+
+/* De beweringen van een pagina als één tekst. Het scheidingsteken is met opzet
+   ' · ' en geen spatie: twee losse waarden mogen niet tot één claim aan elkaar
+   groeien die geen van beide maakt. De HTML en de entiteiten gaan eruit, want
+   een `acceptedAnswer.text` mag opmaak bevatten. */
+function grafTekst(knopen) {
+  return grafTekstwaarden(knopen)
+    .map((w) => w.waarde)
+    .join(' · ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* ============================================================================
+   HET CLAIMREGISTER — ÉÉN LIJST, OP ELKE TEKST VAN EEN PAGINA
+   ----------------------------------------------------------------------------
+   Letterlijk uit docs/vibe-claims-register-v2.md, rubriek "Verwijderd". Deze
+   lijst stond BINNEN poort 10 en werd daar alleen op de zichtbare tekst
+   gelegd. Hij staat nu op modulehoogte omdat dezelfde lijst ook op de inhoud
+   van de `@graph` gaat — één lijst, en niet een tweede, zwakkere ernaast.
+   ========================================================================== */
+const VERBODEN = [
+  [/\b47\s+(opgeleverde\s+)?projecten\b/i, '47 projecten'],
+  [/\b12\s*MWp\b/i, '12 MWp'],
+  [/\b24\s*MWp\b/i, '24 MWp'],
+  [/\b98\s*%\s*(gemiddelde\s*)?uptime\b/i, '98% uptime'],
+  [/\buptime\b/i, 'uptime (verboden categorie)'],
+  [/\b645\s*kWh\b/i, '645 kWh'],
+  [/\+\s*70\s*%\s*netvermogen/i, '+70% netvermogen'],
+  [/\b240\s*kW\s*PV\b/i, '240 kW PV'],
+  [/−\s*40\s*%|-\s*40\s*%\s*piek/i, '-40% piekreductie'],
+  [/\b7\s+waardestromen\b/i, '7 waardestromen'],
+  [/\b70\s*[–-]\s*85\s*%/, '70-85% eigen verbruik'],
+  [/\bN\s*=\s*\d+\s*(locaties|sites)/i, 'niet-bestaande steekproef (N=)'],
+  [/\b14\s+weken\b/i, '14 weken doorlooptijd'],
+  [/\b3\s*[–-]\s*4×\s*zoveel/i, '3-4x zoveel laadpunten'],
+  [/€\s*1\s*[–-]\s*5\s*mln/i, 'EUR 1-5 mln per locatie'],
+  [/\b25\s+jaar\s+vermogensgarantie/i, '25 jaar vermogensgarantie'],
+  [/\bTier-?1\b/i, 'Tier-1'],
+  [/\bISO\s*\d{4,}/i, 'ISO-certificering'],
+  [/\bNEN\s*[-\s]?\d{4}/i, 'NEN-norm'],
+  [/\bIEC\s*\d{4,}/i, 'IEC-norm'],
+];
+
+/* De namen van de verboden items die in deze tekst staan. */
+function verbodenClaims(tekst) {
+  return VERBODEN.filter(([re]) => re.test(tekst)).map(([, naam]) => naam);
+}
+
+/* ============================================================================
+   EEN CIJFER HEEFT EEN ZICHTBARE BRON — ÉÉN DEFINITIE
+   ----------------------------------------------------------------------------
+   Er stonden TWEE cijferdefinities in poort 10: een smalle voor de
+   regiopagina's en een bredere voor nieuws. Gemeten op 3 december 2026 geeft
+   de brede definitie over de 350 regio- en nieuwsroutes exact dezelfde uitslag
+   als de smalle, namelijk 0 bevindingen. Twee definities voor één regel is dan
+   alleen nog een plek waar de zwakste wint.
+
+   Het is daarom één definitie geworden, en wel de UNIE van beide: de brede
+   nieuwsdefinitie miste 'hectare', 'vestigingen' en 'bedrijventerrein', die
+   alleen in de smalle stonden. Die drie zouden stil zijn verdwenen als de twee
+   tot de nieuwsdefinitie waren samengevouwen.
+
+   De groep van de regiodefinitie sluit met opzet NIET op `\b`:
+   'bedrijventerreinen' hoort er ook onder te vallen, en dat deed de oude
+   regiodefinitie ook. De groep van de nieuwsdefinitie sluit wél op `\b`, want
+   daar moet '12 MWpiek' juist GEEN megawattclaim zijn.
+
+   EEN GEMETEN GRENS, en die staat hier omdat hij anders voor dekking doorgaat:
+   door die `\b` treft de %-tak vrijwel niets — tussen '%' en een spatie of het
+   regeleinde is geen woordgrens. 'een besparing van 42%' valt dus BUITEN deze
+   definitie. Dat stond al zo in CIJFER_NIEUWS en is hier byte-voor-byte
+   overgenomen. Repareren is niet aan deze reparatie: gemeten op 3 december
+   2026 levert de reparatie precies één treffer op de 431 pagina's op, '21%' op
+   /algemene-voorwaarden — een wettelijk btw-tarief en geen bewering die om een
+   bronregel vraagt. Die ene in de ratel vastpinnen zou het afbouwpad met een
+   vals geval blokkeren. De grens staat vastgepind in
+   scripts/seo/test/jsonld-inhoud.test.mjs. */
+const CIJFER = new RegExp(
+  [
+    String.raw`\b\d{1,3}(?:\.\d{3})+\b`,
+    String.raw`\b\d+(?:,\d+)?\s*(?:%|procent|euro|mln|mld|kW|kWh|MW|MWh|GW|GWh|MVA)\b`,
+    String.raw`€\s*\d`,
+    String.raw`\b\d+\s*(?:hectare|ha|vestigingen|bedrijventerrein)`,
+  ].join('|'),
+  'i'
+);
+
+/* De eerste `<section>` met een cijferbewering zonder zichtbare bronregel, of
+   null. `data-bron` staat op de ALINEA binnen de sectie en niet op de sectie
+   zelf — zo zet de generator hem — dus de toets gaat over de inhoud van de
+   sectie. Een ISO-datum is een peildatum en geen bewering; die ging er al uit
+   en moet eruit blijven. */
+function sectieZonderBronregel(html) {
+  for (const sec of alle(/<section\b[^>]*>([\s\S]*?)<\/section>/gi, html)) {
+    const t = tekstVan(sec).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ');
+    if (CIJFER.test(t) && !/data-bron/.test(sec)) return sec;
+  }
+  return null;
+}
+
+/* ============================================================================
+   ALLE CLAIMBEVINDINGEN VAN ÉÉN PAGINA
+   ----------------------------------------------------------------------------
+   Poort 10 is hieronder een lus over de INDEX-routes die deze functie
+   aanroept. Dat is geen opsmuk: zo is de regel te draaien over één
+   proefpagina in plaats van over 431 bestanden, en pas daardoor is er een
+   toets die kan aantonen dat de poort rood wordt op een graaf die beweert.
+
+   DE @graph KENT GEEN ERFENISUITZONDERING, en dat is een gemeten keuze.
+   De zichtbare tekst heeft die uitzondering wél, want daar staat één bekende
+   erfenis. In de grafen staat op 3 december 2026 NUL verboden item op NUL van
+   de 431 pagina's, en 'Scope 12' evenmin. Een uitzondering die niets ontziet
+   is alleen een gat voor morgen.
+   ========================================================================== */
+function claimbevindingen(route, html, { bestaand = false, projectpagina = false } = {}) {
+  const fouten = [];
+  const zichtbaar = tekstVan(mainVan(html));
+
+  /* Een bestaande pagina die dit al droeg vóór deze release is een bevinding,
+     maar geen regressie van dit werk. Beide worden gemeld, met onderscheid. */
+  for (const naam of verbodenClaims(zichtbaar)) {
+    fouten.push(
+      `${route}: verboden claim "${naam}"${bestaand ? ' [stond er al vóór deze release]' : ' [NIEUW — blokkeert]'}`
+    );
+  }
+  /* Scope 12 mag alleen op de bestaande projectpagina's staan, waar het uit de
+     brondata komt; niet op een nieuw gegenereerde pagina als eigen claim. */
+  if (!bestaand && !projectpagina && /\bScope\s*12\b/i.test(zichtbaar)) {
+    fouten.push(`${route}: noemt Scope 12 als eigen claim op een nieuwe pagina [NIEUW — blokkeert]`);
+  }
+
+  const { knopen } = jsonldKnopen(html);
+  if (!knopen.length) return fouten;
+  const graaf = grafTekst(knopen);
+  for (const naam of verbodenClaims(graaf)) {
+    fouten.push(
+      `${route}: verboden claim "${naam}" in de JSON-LD, buiten de zichtbare tekst [NIEUW — blokkeert]`
+    );
+  }
+  if (!projectpagina && /\bScope\s*12\b/i.test(graaf)) {
+    fouten.push(`${route}: noemt Scope 12 als eigen claim in de JSON-LD [NIEUW — blokkeert]`);
+  }
+  return fouten;
+}
+
+/* ============================================================================
+   DE FAQ VAN ÉÉN PAGINA
+   ----------------------------------------------------------------------------
+   Poort 6 toetste van een FAQ alleen `q.name`. Een `acceptedAnswer.text` die
+   nergens op de pagina staat, is een belofte aan de zoekmachine zonder pagina
+   eronder — precies het soort claim waar het claimregister over gaat.
+
+   ELK AFWEZIG GEVAL IS APART. `faq.mainEntity || []` maakte van een
+   ontbrekende vragenlijst een lege lus en dus een PASS, en een ontbrekend
+   antwoord werd nergens aangeraakt. Ontbrekend, null, leeg en 'geen knoop'
+   zijn hier vier verschillende dingen en alle vier een bevinding. Gemeten op
+   3 december 2026 komt geen van de vier op de 431 pagina's voor — 46 FAQPages,
+   265 vragen, alle met een `acceptedAnswer` van de vorm `{ @type, text }` die
+   ook zichtbaar op de pagina staat — dus deze regels beginnen op een nul.
+   ========================================================================== */
+function faqbevindingen(route, html) {
+  const fouten = [];
+  const { knopen } = jsonldKnopen(html);
+  const faqs = knopen.filter((n) => n['@type'] === 'FAQPage');
+  if (!faqs.length) return fouten;
+
+  const zichtbaar = tekstVan(mainVan(html));
+  /* Dezelfde maatstaf als de pagina: de zichtbare tekst is al tot enkele
+     spaties genormaliseerd, dus de vraag en het antwoord ook. Anders faalt een
+     vergelijking op een regeleinde in de JSON en niet op de inhoud. */
+  const kern = (s) => String(s)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  for (const faq of faqs) {
+    const me = faq.mainEntity;
+    if (me === undefined || me === null) {
+      fouten.push(`${route}: JSON-LD bevat een FAQPage zonder mainEntity — een FAQ zonder vragen belooft iets wat er niet is`);
+      continue;
+    }
+    const vragen = Array.isArray(me) ? me : [me];
+    if (!vragen.length) {
+      fouten.push(`${route}: JSON-LD bevat een FAQPage met een leeg mainEntity`);
+      continue;
+    }
+    for (const q of vragen) {
+      const naam = q && typeof q.name === 'string' ? kern(q.name) : '';
+      const label = naam ? `"${naam.slice(0, 40)}"` : '(een vraag zonder name)';
+      if (!naam) {
+        fouten.push(`${route}: FAQ-vraag zonder bruikbare name in de JSON-LD`);
+      } else if (!zichtbaar.includes(naam.slice(0, 30))) {
+        fouten.push(`${route}: FAQ-vraag staat niet zichtbaar op de pagina: "${naam.slice(0, 40)}"`);
+      }
+
+      const antwoordknoop = q ? q.acceptedAnswer : undefined;
+      if (antwoordknoop === undefined || antwoordknoop === null) {
+        fouten.push(`${route}: FAQ-vraag ${label} zonder acceptedAnswer in de JSON-LD`);
+        continue;
+      }
+      if (typeof antwoordknoop !== 'object' || Array.isArray(antwoordknoop)) {
+        fouten.push(`${route}: FAQ-vraag ${label} heeft een acceptedAnswer die geen Answer-knoop is`);
+        continue;
+      }
+      if (!('text' in antwoordknoop)) {
+        fouten.push(`${route}: FAQ-antwoord bij ${label} zonder text`);
+        continue;
+      }
+      const antwoord = antwoordknoop.text === null ? '' : kern(antwoordknoop.text);
+      if (!antwoord) {
+        fouten.push(`${route}: FAQ-antwoord bij ${label} is leeg`);
+        continue;
+      }
+      if (!zichtbaar.includes(antwoord.slice(0, 40))) {
+        fouten.push(
+          `${route}: het FAQ-antwoord bij ${label} staat niet zichtbaar op de pagina: "${antwoord.slice(0, 60)}"`
+        );
+      }
+    }
+  }
+  return fouten;
+}
+
+/* ============================================================================
    ALLE HTML-BESTANDEN DIE EEN PUBLIEKE PAGINA ZIJN
    ----------------------------------------------------------------------------
    DE UITSLUITINGSLIJST STOND HIER MET DE HAND, en zij liep achter. Gemeten op
@@ -423,9 +739,15 @@ poort('6  Structured data', true, () => {
   for (const r of indexRoutes) {
     const s = htmlVan(r.route);
     if (!s) continue;
-    const blokken = alle(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi, s);
+    const blokken = alle(LD_BLOK, s);
     if (!blokken.length) { fouten.push(`${r.route}: geen JSON-LD`); continue; }
     metLd += 1;
+    /* De structurele eisen blijven PER BLOK staan. Elk blok moet op zichzelf
+       een Organization, WebSite en WebPage dragen; zou de lus over de knopen
+       van alle blokken samen gaan, dan zouden twee blokken met elk een deel
+       van de drie samen PASS geven. Gemeten: 431 pagina's met precies één
+       blok, dus vandaag maakt het geen verschil — en daarom is dit juist de
+       plek om niets te verruimen. */
     for (const b of blokken) {
       let j;
       try { j = JSON.parse(b); } catch (e) { fouten.push(`${r.route}: JSON-LD is geen geldige JSON (${e.message})`); continue; }
@@ -438,15 +760,6 @@ poort('6  Structured data', true, () => {
       for (const verboden of ['AggregateRating', 'Review', 'Offer', 'Rating']) {
         if (types.some((t) => String(t).includes(verboden))) fouten.push(`${r.route}: JSON-LD bevat ${verboden} zonder bron`);
       }
-      /* Een FAQPage mag alleen vragen bevatten die ook zichtbaar op de pagina staan. */
-      const faq = knopen.find((n) => n['@type'] === 'FAQPage');
-      if (faq) {
-        const tekst = tekstVan(mainVan(s));
-        for (const q of faq.mainEntity || []) {
-          const kern = String(q.name).replace(/<[^>]+>/g, '').slice(0, 40);
-          if (!tekst.includes(kern.slice(0, 30))) fouten.push(`${r.route}: FAQ-vraag staat niet zichtbaar op de pagina: "${kern}"`);
-        }
-      }
       /* Elke knoop met een url moet op de juiste host staan. */
       for (const n of knopen) {
         for (const v of [n.url, n['@id']]) {
@@ -454,6 +767,11 @@ poort('6  Structured data', true, () => {
         }
       }
     }
+    /* DE FAQ, over de hele pagina en niet per blok. De oude lus deed
+       `knopen.find((n) => n['@type'] === 'FAQPage')` en nam dus per blok
+       ALLEEN DE EERSTE FAQPage; een tweede bleef ongelezen. En zij toetste
+       alleen `q.name` — zie faqbevindingen() voor wat daar ontbrak. */
+    fouten.push(...faqbevindingen(r.route, s));
   }
   return { ok: fouten.length === 0, meting: `${metLd} van ${indexRoutes.length} pagina's met JSON-LD`, details: fouten };
 });
@@ -589,87 +907,107 @@ poort('9  Sitemappariteit', true, () => {
   };
 });
 
-/* ======================================================= 10 · CLAIMS */
+/* ======================================================= 10 · CLAIMS
+   ----------------------------------------------------------------------------
+   TWEE REGELS, MET EEN VERSCHILLENDE GEMETEN STARTSTAND — en dat verschil
+   bepaalt of een regel meteen hard kan of eerst een ratel nodig heeft.
+
+   A · HET CLAIMREGISTER, OOK OP DE JSON-LD. Zie claimbevindingen() boven.
+       Gemeten op 3 december 2026: 0 van de 431 pagina's draagt een verboden
+       item in zijn graaf. Die regel begint dus op een vastgepinde nul en is
+       meteen blokkerend. Geen ratel, geen basislijn, en geen uitzondering op
+       PAD — die verbergt op een dag een echte overtreding in precies die
+       bestanden.
+
+   B · EEN CIJFER HEEFT EEN ZICHTBARE BRONREGEL, OP ALLE ROUTES. Deze eis
+       stond achter `indexRoutes.filter((x) => x.soort === 'regio' ||
+       x.subsoort === 'nieuws')`. Gemeten: 81 van de 431 INDEX-routes vielen
+       daarbuiten en zijn nooit op een bronregel getoetst, en 54 van die 81
+       dragen een sectie met een cijfer zonder zichtbare `data-bron`.
+
+       Die 54 zijn INHOUD en geen poortcode: handgeschreven masters
+       (index.html, project-*.html, systeem-*.html) en gegenereerde nationale
+       pagina's uit scripts/seo/genereer-nationaal.mjs met de sjablonen in
+       scripts/seo/lib/sjabloon.mjs. Hier kan de poort dus NIET meteen hard —
+       hij zou 54 bestaande pagina's rood zetten en dan wordt hij uitgezet.
+       Vandaar een RATEL op het gemeten getal.
+
+       Op de 350 regio- en nieuwsroutes is de stand wél nul; daar is de eis
+       hard en blokkerend, ook voor de regiopagina's, die voorheen alleen een
+       niet-blokkerende melding opleverden. */
 poort('10 Ongedekte en verboden claims', true, () => {
   const fouten = [];
-  /* Letterlijk uit docs/vibe-claims-register-v2.md, rubriek "Verwijderd". */
-  const VERBODEN = [
-    [/\b47\s+(opgeleverde\s+)?projecten\b/i, '47 projecten'],
-    [/\b12\s*MWp\b/i, '12 MWp'],
-    [/\b24\s*MWp\b/i, '24 MWp'],
-    [/\b98\s*%\s*(gemiddelde\s*)?uptime\b/i, '98% uptime'],
-    [/\buptime\b/i, 'uptime (verboden categorie)'],
-    [/\b645\s*kWh\b/i, '645 kWh'],
-    [/\+\s*70\s*%\s*netvermogen/i, '+70% netvermogen'],
-    [/\b240\s*kW\s*PV\b/i, '240 kW PV'],
-    [/−\s*40\s*%|-\s*40\s*%\s*piek/i, '-40% piekreductie'],
-    [/\b7\s+waardestromen\b/i, '7 waardestromen'],
-    [/\b70\s*[–-]\s*85\s*%/, '70-85% eigen verbruik'],
-    [/\bN\s*=\s*\d+\s*(locaties|sites)/i, 'niet-bestaande steekproef (N=)'],
-    [/\b14\s+weken\b/i, '14 weken doorlooptijd'],
-    [/\b3\s*[–-]\s*4×\s*zoveel/i, '3-4x zoveel laadpunten'],
-    [/€\s*1\s*[–-]\s*5\s*mln/i, 'EUR 1-5 mln per locatie'],
-    [/\b25\s+jaar\s+vermogensgarantie/i, '25 jaar vermogensgarantie'],
-    [/\bTier-?1\b/i, 'Tier-1'],
-    [/\bISO\s*\d{4,}/i, 'ISO-certificering'],
-    [/\bNEN\s*[-\s]?\d{4}/i, 'NEN-norm'],
-    [/\bIEC\s*\d{4,}/i, 'IEC-norm'],
-  ];
+  const advies = [];
   /* Scope 12 mag alleen op de bestaande projectpagina's staan, waar het uit de
      brondata komt; niet op een nieuw gegenereerde pagina als eigen claim. */
   const projectSlugs = new Set(projecten.map((p) => p.slug));
 
+  /* DE RATEL. Dit is de stand die op 3 december 2026 is gemeten over de 431
+     INDEX-routes: 54 nationale pagina's met een sectie met een cijfer zonder
+     zichtbare bronregel.
+
+     AFBOUWEN gaat per pagina: wie een bronregel aan zo'n sectie toevoegt,
+     verlaagt de meting met één en mag dit getal met één verlagen. Omlaag is
+     altijd goed; het advies hieronder noemt de nieuwe stand bij elke run, dus
+     een ratel die blijft stilstaan is in de uitslag te zien. OMHOOG mag alleen
+     met een reden in de commit, want dat betekent dat er een pagina met een
+     los cijfer is bijgekomen. */
+  const RATEL_NATIONAAL_ZONDER_BRON = 54;
+  const nationaalZonderBron = [];
+
   for (const r of indexRoutes) {
     const s = htmlVan(r.route);
     if (!s) continue;
-    const isBestaand = !!r.bestaand;
-    const tekst = tekstVan(mainVan(s));
-    for (const [re, naam] of VERBODEN) {
-      if (!re.test(tekst)) continue;
-      /* Een bestaande pagina die dit al droeg vóór deze release is een
-         bevinding, maar geen regressie van dit werk. Beide worden gemeld,
-         met onderscheid. */
-      fouten.push(`${r.route}: verboden claim "${naam}"${isBestaand ? ' [stond er al vóór deze release]' : ' [NIEUW — blokkeert]'}`);
-    }
-    if (!isBestaand && /\bScope\s*12\b/i.test(tekst) && !projectSlugs.has(r.route)) {
-      fouten.push(`${r.route}: noemt Scope 12 als eigen claim op een nieuwe pagina [NIEUW — blokkeert]`);
-    }
-  }
-  /* Elk cijfer op een gegenereerde regionale pagina of in een nieuwsbericht
-     moet een zichtbare bronregel in dezelfde sectie hebben.
 
-     Het contract in data/seo/nieuws-architectuur.json stelt dat deze poort dat
-     voor nieuws "al afdekt". Dat was niet zo: de lus hieronder keek alleen naar
-     soort 'regio'. Een nieuwsbericht is juist de plek waar een los getal het
-     meeste schade doet, want het reist als citaat verder. Vandaar een eigen,
-     bredere cijferdefinitie voor nieuws — en blokkerend, want dit is nieuwe
-     functionaliteit en geen erfenis. */
-  const CIJFER_REGIO = /\b\d{1,3}\.\d{3}\b|\b\d+\s*(hectare|ha|vestigingen|bedrijventerrein)/i;
-  const CIJFER_NIEUWS =
-    /\b\d{1,3}(?:\.\d{3})+\b|\b\d+(?:,\d+)?\s*(?:%|procent|euro|mln|mld|kW|kWh|MW|MWh|GW|GWh|MVA)\b|€\s*\d/i;
-  for (const r of indexRoutes.filter((x) => x.soort === 'regio' || x.subsoort === 'nieuws')) {
-    const s = htmlVan(r.route);
-    if (!s) continue;
-    const isNieuws = r.subsoort === 'nieuws';
-    const secties = alle(/<section\b[^>]*>([\s\S]*?)<\/section>/gi, s);
-    for (const sec of secties) {
-      /* Een ISO-datum is een peildatum, geen bewering. Eruit voor de meting. */
-      const t = tekstVan(sec).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ');
-      /* Getallen met duizendscheiding of een eenheid: dat zijn beweringen. */
-      const heeftCijfer = (isNieuws ? CIJFER_NIEUWS : CIJFER_REGIO).test(t);
-      if (heeftCijfer && !/data-bron/.test(sec)) {
-        fouten.push(
-          `${r.route}: een sectie met een cijfer zonder zichtbare bronregel${isNieuws ? ' [NIEUW — blokkeert]' : ''}`
-        );
-        break;
-      }
+    /* A · het claimregister, op de zichtbare tekst EN op de @graph. */
+    fouten.push(...claimbevindingen(r.route, s, {
+      bestaand: !!r.bestaand,
+      projectpagina: projectSlugs.has(r.route),
+    }));
+
+    /* B · de bronregel-eis, op ALLE routes. */
+    if (!sectieZonderBronregel(s)) continue;
+    const isNationaal = !(r.soort === 'regio' || r.subsoort === 'nieuws');
+    if (isNationaal) {
+      nationaalZonderBron.push(r.route === '' ? '(home)' : r.route);
+    } else {
+      fouten.push(`${r.route}: een sectie met een cijfer zonder zichtbare bronregel [NIEUW — blokkeert]`);
     }
   }
+
+  if (nationaalZonderBron.length > RATEL_NATIONAAL_ZONDER_BRON) {
+    fouten.push(
+      `${nationaalZonderBron.length} nationale pagina's dragen een sectie met een cijfer zonder zichtbare `
+      + `bronregel; de ratel staat op ${RATEL_NATIONAAL_ZONDER_BRON}, gemeten op 3 december 2026. `
+      + 'Afbouwen gaat per pagina: zet een zichtbare bronregel in de sectie en verlaag de ratel met '
+      + 'één. Omhoog mag alleen met een reden in de commit. '
+      /* De ratel houdt een AANTAL bij en geen namen, dus hij kan NIET zeggen
+         wélke pagina erbij is gekomen; het verschil met de vorige run staat in
+         git. Hier staan de eerste tien van de volledige lijst. */
+      + `De eerste tien van de ${nationaalZonderBron.length}: ${nationaalZonderBron.slice(0, 10).join(', ')} `
+      + '[NIEUW — blokkeert]'
+    );
+  }
+  if (nationaalZonderBron.length) {
+    advies.push(
+      `${nationaalZonderBron.length} nationale pagina's zonder zichtbare bronregel bij een cijfer `
+      + `(ratel ${RATEL_NATIONAAL_ZONDER_BRON}, gemeten 3 december 2026`
+      + `${nationaalZonderBron.length < RATEL_NATIONAAL_ZONDER_BRON ? `; de ratel kan omlaag naar ${nationaalZonderBron.length}` : ''})`
+    );
+    /* Twaalf namen en niet alle 54: het rapport kapt een adviesblok op vijftien
+       regels af, dus een langere lijst zou alleen worden afgebroken. Het getal
+       erboven is de volledige stand. */
+    for (const route of nationaalZonderBron.slice(0, 12)) advies.push(`  zonder bronregel: ${route}`);
+  }
+
   const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
   return {
     ok: blokkerend.length === 0,
-    meting: `${fouten.length} bevindingen, waarvan ${blokkerend.length} nieuw en blokkerend`,
+    meting:
+      `${fouten.length} bevindingen, waarvan ${blokkerend.length} nieuw en blokkerend · `
+      + `${nationaalZonderBron.length} nationale pagina's zonder bronregel (ratel ${RATEL_NATIONAAL_ZONDER_BRON})`,
     details: fouten,
+    advies,
   };
 });
 
@@ -1093,8 +1431,12 @@ poort('16 Nieuwskanaal', true, () => {
       }
     }
 
-    /* NewsArticle met datePublished, en de bronnen ook in de structured data. */
-    const ld = alle(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi, s).join(' ');
+    /* NewsArticle met datePublished, en de bronnen ook in de structured data.
+       Dit is een STRUCTUURtoets op de ruwe blokken, dus geen jsonldKnopen():
+       een blok dat niet parseert moet hier óók rood geven, en poort 6 meldt
+       de parseerfout zelf. Het blokpatroon is wel het gedeelde LD_BLOK — een
+       tweede kopie ervan zou de plek zijn waar een verbetering niet aankomt. */
+    const ld = alle(LD_BLOK, s).join(' ');
     if (!/"@type"\s*:\s*"NewsArticle"/.test(ld)) {
       fouten.push(`${r.route}: geen NewsArticle in de JSON-LD [NIEUW — blokkeert]`);
     }
@@ -1296,7 +1638,14 @@ poort('17 Samengestelde claims: telling tegen opsomming', true, () => {
   for (const r of indexRoutes) {
     const s = htmlVan(r.route);
     if (!s) continue;
-    const tekst = s
+    /* Deze strip is bewust anders dan tekstVan(): zij houdt &amp; en de
+       apostrof, want die staan in gemeentenamen en in de opsommingen die de
+       patronen hieronder lezen. Zij haalt óók elke <script> weg, en daarmee
+       de JSON-LD — dezelfde blindheid als in tekstVan(), op de tweede plaats
+       in dit bestand. De grafwaarden worden er daarom expliciet bij gezet:
+       een telling die niet klopt doet in een acceptedAnswer.text precies
+       evenveel schade als in de zichtbare tekst, want Google citeert hem. */
+    const zichtbaar = s
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
@@ -1304,6 +1653,8 @@ poort('17 Samengestelde claims: telling tegen opsomming', true, () => {
       .replace(/&amp;/g, '&')
       .replace(/&rsquo;|&#39;/g, "'")
       .replace(/\s+/g, ' ');
+    const { knopen } = jsonldKnopen(s);
+    const tekst = knopen.length ? `${zichtbaar} ${grafTekst(knopen)}` : zichtbaar;
 
     for (const m of tekst.matchAll(PATROON)) {
       getoetst += 1;
