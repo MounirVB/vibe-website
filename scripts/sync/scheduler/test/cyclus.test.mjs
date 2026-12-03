@@ -33,7 +33,7 @@ import {
 import { taakregister, uitBestand, GEMEENTEREGISTER } from '../taken.mjs';
 import {
   proefmutatie, alleenOphaaldatum, kapotteMutatie, halveDataset,
-  mutatieregister, meldProefprofielenAan,
+  mutatieregister, meldProefprofielenAan, alleen,
 } from '../proefopstelling.mjs';
 import * as P from '../profielen.mjs';
 import { AARD } from '../detectie.mjs';
@@ -214,8 +214,11 @@ describe('een ONDERBROKEN synchronisatie binnen een cyclus', () => {
   test('de haak na het stageren breekt de cyclus af en de actuele versie blijft heel', async () => {
     const { werkmap, o } = await opstelling();
     const voor = actueleVersie(o, 'bestuurlijke_gebieden').hash;
-    const reg = mutatieregister(proefmutatie);
-    delete reg.netbeheerder_register;
+    /* ÉÉN TAAK, en dat is sinds het bredere register niet meer optioneel. De
+       haak `naStageren` gooit voor ELKE taak; met zes taken in het register
+       meet deze toets zes mislukkingen waar hij er één wil zien. `alleen()`
+       zegt in de toets zelf hoeveel taken hij meet. */
+    const reg = alleen(mutatieregister(proefmutatie), 'bestuurlijke_gebieden');
 
     const r = await draaiCyclus({
       werkmap,
@@ -246,8 +249,8 @@ describe('een ONDERBROKEN synchronisatie binnen een cyclus', () => {
     writeFileSync(script, `
       const { draaiCyclus } = await import(${JSON.stringify(join(SCHEDULER, 'scheduler.mjs'))});
       const { mutatieregister, proefmutatie } = await import(${JSON.stringify(join(SCHEDULER, 'proefopstelling.mjs'))});
-      const reg = mutatieregister(proefmutatie);
-      delete reg.netbeheerder_register;
+      const { alleen } = await import(${JSON.stringify(join(SCHEDULER, 'proefopstelling.mjs'))});
+      const reg = alleen(mutatieregister(proefmutatie), 'bestuurlijke_gebieden');
       await draaiCyclus({
         werkmap: ${JSON.stringify(werkmap)},
         cyclusId: 'kind',
@@ -274,8 +277,7 @@ describe('validatie is een poort en geen waarschuwing', () => {
   test('een gemeente zonder provincie wordt AFGEKEURD en niet bevestigd', async () => {
     const { werkmap, o } = await opstelling();
     const voor = actueleVersie(o, 'bestuurlijke_gebieden').hash;
-    const reg = mutatieregister(kapotteMutatie);
-    delete reg.netbeheerder_register;
+    const reg = alleen(mutatieregister(kapotteMutatie), 'bestuurlijke_gebieden');
     const r = await draaiCyclus({ werkmap, graaf: GRAAF, cyclusId: cyclusnaam(), register: reg, grenzen: { pogingen: 1 } });
     assert.equal(r.oordeel, 'FAIL');
     assert.match(r.mislukkingen[0].waarom, /validatie afgekeurd/);
@@ -289,8 +291,7 @@ describe('validatie is een poort en geen waarschuwing', () => {
   test('EEN HALVE DATASET wordt afgekeurd op het kopveld', async () => {
     const { werkmap, o } = await opstelling();
     const voor = actueleWaarde(o, 'bestuurlijke_gebieden');
-    const reg = mutatieregister(halveDataset);
-    delete reg.netbeheerder_register;
+    const reg = alleen(mutatieregister(halveDataset), 'bestuurlijke_gebieden');
     const r = await draaiCyclus({ werkmap, graaf: GRAAF, cyclusId: cyclusnaam(), register: reg, grenzen: { pogingen: 1 } });
     assert.equal(r.oordeel, 'FAIL');
     assert.match(r.mislukkingen[0].waarom, /aantal_gemeenten|te weinig|onder 300/);
@@ -302,22 +303,29 @@ describe('betrouwbare taakverwerking (§42)', () => {
   test('idempotency: dezelfde cyclus-id wordt niet twee keer uitgevoerd', async () => {
     const { werkmap, o } = await opstelling();
     const naam = cyclusnaam();
+    /* HET GETAL KOMT UIT HET REGISTER EN STAAT HIER NIET MET DE HAND. Het stond
+       hier als `2`, en toen het register van twee naar zes taken ging, sloeg
+       deze toets om terwijl de idempotentie niets mankeerde. Wat deze toets
+       meet is "alle taken de eerste keer, geen enkele de tweede keer", en dat
+       is onafhankelijk van hoeveel taken er zijn. */
+    const taken = Object.keys(taakregister()).length;
     const a = await draaiCyclus({ werkmap, graaf: GRAAF, cyclusId: naam, register: taakregister() });
-    assert.equal(a.aangeboden.length, 2);
+    assert.equal(a.aangeboden.length, taken);
     const b = await draaiCyclus({ werkmap, graaf: GRAAF, cyclusId: naam, register: taakregister() });
     assert.equal(b.aangeboden.length, 0);
-    assert.equal(b.overgeslagen.length, 2);
+    assert.equal(b.overgeslagen.length, taken);
     assert.match(b.overgeslagen[0].waarom, /idempotency/);
     assert.ok(journaal(o, { soort: REGEL.TAAK_DUBBEL }).regels.length);
   });
 
   test('een volle rij wijst af met een reden en een retry-termijn', async () => {
     const { werkmap, o } = await opstelling();
+    const taken = Object.keys(taakregister()).length;
     const r = await draaiCyclus({
       werkmap, graaf: GRAAF, cyclusId: cyclusnaam(), register: taakregister(), grenzen: { rijlengte: 0 },
     });
     assert.equal(r.aangeboden.length, 0);
-    assert.equal(r.afgewezen.length, 2);
+    assert.equal(r.afgewezen.length, taken, 'een rijlengte van nul wijst ELKE taak af, niet alleen de eerste');
     assert.equal(r.afgewezen[0].reden, 'wachtrij vol');
     assert.ok(typeof r.afgewezen[0].retry_na === 'number');
     assert.equal(leesTaak(o, `${r.cyclus}-bestuurlijke_gebieden`).status, TAAKSTATUS.AFGEWEZEN);
@@ -467,14 +475,50 @@ describe('wat de cyclus NIET doet', () => {
        GEEN DAEMON" — een toets die zijn eigen documentatie als overtreding
        leest, bewijst niets. Blok- en regelcommentaar gaan er dus eerst uit. */
     const zonderCommentaar = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    for (const bestand of ['scheduler.mjs', 'cli.mjs', 'taken.mjs', 'opslag.mjs', 'tempo.mjs', 'profielen.mjs', 'proefopstelling.mjs']) {
+    for (const bestand of [
+      'scheduler.mjs', 'cli.mjs', 'taken.mjs', 'opslag.mjs', 'tempo.mjs', 'profielen.mjs',
+      'proefopstelling.mjs', 'lagen.mjs', 'afgeleide.mjs', 'ketenproef.mjs', 'acceptatie.mjs',
+    ]) {
       const code = zonderCommentaar(readFileSync(join(SCHEDULER, bestand), 'utf8'));
-      /* `setTimeout` mag: de tokenemmer en de tijdslimiet gebruiken hem binnen
-         één cyclus. Een `setInterval` niet — dat is een lus die blijft draaien. */
-      assert.doesNotMatch(code, /setInterval\s*\(/, `${bestand} bevat setInterval`);
       assert.doesNotMatch(code, /crontab|launchctl|launchd/i, `${bestand} schrijft in een planner`);
       assert.doesNotMatch(code, /child_process|spawnSync|execSync|\bfork\s*\(/, `${bestand} start een proces`);
       assert.doesNotMatch(code, /fs\.watch|watchFile/, `${bestand} zet een watcher op`);
+
+      /* ====================================================================
+         DE INTERVALREGEL IS GESCHERPT, EN DAT IS GEEN VERSOEPELING.
+
+         Hier stond `assert.doesNotMatch(code, /setInterval\s*\(/)` — een
+         verbod op het WOORD. Dat verbod viel in deze sessie op een gemeten
+         noodzaak: `api/rapport/wachtrij.js` r93-94 plant een herkansing met
+         `setTimeout()` en doet daarop `klok.unref?.()`. In een serverproces
+         hoort dat zo. In een EENMALIG proces loopt de gebeurtenislus daardoor
+         leeg tijdens de wachttijd van een herkansing, en dan sterft het
+         proces met exitcode 13 en "Detected unsettled top-level await" —
+         gemeten op `cli.mjs acceptatie`, halverwege de cyclus met een falende
+         bron, zonder enige uitvoer.
+
+         `draaiCyclus()` houdt zijn lus daarom open met een interval dat hij in
+         een `finally` opruimt. Dat is geen daemon: hij leeft korter dan één
+         cyclus en verdwijnt ook als er iets gooit.
+
+         WAT DE GUARD NU VERBIEDT is daarom scherper dan het woord: een
+         interval dat NIET wordt opgeruimd. Een `setInterval` zonder
+         `clearInterval` in een `finally` in hetzelfde bestand is precies de
+         lus die blijft draaien, en die is nog altijd verboden. Een guard die
+         een woord verbiedt, dwingt iemand om het te omzeilen met een
+         `setTimeout`-ketting — en dát is dan een echte daemon met een nette
+         naam.
+         ==================================================================== */
+      const intervallen = (code.match(/setInterval\s*\(/g) || []).length;
+      if (intervallen) {
+        assert.ok(/finally\s*\{[^}]*clearInterval\s*\(/.test(code),
+          `${bestand} start een setInterval zonder hem in een \`finally\` met clearInterval op te ruimen. `
+          + 'Een interval dat kan blijven staan, is een daemon. Zet het opruimen in een finally, of '
+          + 'gebruik geen interval.');
+        assert.equal((code.match(/clearInterval\s*\(/g) || []).length, intervallen,
+          `${bestand} heeft ${intervallen} setInterval en een ander aantal clearInterval; elk interval `
+          + 'hoort zijn eigen opruiming te hebben');
+      }
     }
   });
 });

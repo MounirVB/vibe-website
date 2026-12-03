@@ -43,6 +43,11 @@ export class Wachtrij extends EventEmitter {
     this.werker = werker;
     this.grenzen = { ...GRENZEN, ...grenzen };
     this.rij = [];
+    /* DE HERKANSINGEN DIE NOG IN DE WACHT STAAN. Zij staan hier zodat
+       `toestand()` ze kan tellen én zodat `stop()` ze kan opruimen: een
+       wachtende herkansing houdt de gebeurtenislus open, en dat is precies de
+       bedoeling — maar wie de rij bewust afsluit, moet dat kunnen. */
+    this.herkansingsklokken = new Set();
     this.bezig = 0;
     this.uitzonderingen = [];
     this.statistiek = { aangeboden: 0, geslaagd: 0, mislukt: 0, afgewezen: 0, herkansingen: 0 };
@@ -90,8 +95,37 @@ export class Wachtrij extends EventEmitter {
         /* Oplopende wachttijd. Een bron die net 503 gaf, is 200 ms later
            meestal nog steeds stuk. */
         const wacht = 500 * 2 ** (taak.poging - 1);
-        const klok = setTimeout(() => { this.rij.unshift(taak); this.#pomp(); }, wacht);
-        klok.unref?.();
+        /* ====================================================================
+           GEEN `unref()` OP DE HERKANSINGSKLOK — en dit was een echte,
+           onzichtbare fout.
+           --------------------------------------------------------------------
+           Hier stond `klok.unref?.()`. In een SERVER valt dat niet op: de
+           luisterende socket houdt de gebeurtenislus open, dus de herkansing
+           gaat na de wachttijd gewoon af.
+
+           In een EENMALIG PROCES — een CLI, een proef, een cyclus — is het
+           fataal en STIL. Een ge-unref'te timer houdt de lus niet open, dus
+           zodra er niets anders te doen is, eindigt het proces TERWIJL er een
+           herkansing in de wacht staat. Gemeten uitkomst van
+           `scripts/sync/scheduler/cli.mjs acceptatie`: exitcode 13 met
+           "Detected unsettled top-level await", zonder enige uitvoer. Het werk
+           verdween en er stond geen fout.
+
+           Geen van de 105 toetsen die er toen waren, vond dit: de
+           node:test-runner houdt de lus zelf open, dus daar gedraagt een
+           ge-unref'te timer zich als een gewone.
+
+           EEN WACHTENDE HERKANSING IS WERK, en een proces met werk mag niet
+           eindigen. De tijdslimietklok hieronder blijft wél ge-unref'd: die
+           races tegen een belofte die zelf de lus openhoudt, en hij bestaat
+           juist om een hang te breken.
+           ================================================================== */
+        const klok = setTimeout(() => {
+          this.herkansingsklokken.delete(klok);
+          this.rij.unshift(taak);
+          this.#pomp();
+        }, wacht);
+        this.herkansingsklokken.add(klok);
         this.emit('herkansing', { taak, fout: e, overNaMs: wacht });
         return;
       }
@@ -124,9 +158,41 @@ export class Wachtrij extends EventEmitter {
     return {
       diepte: this.rij.length,
       actief: this.bezig,
+      /* WACHTENDE HERKANSINGEN ZIJN GEEN DIEPTE EN GEEN ACTIVITEIT, en toch
+         zijn zij werk. Zonder dit getal leest een beheerscherm een rij van nul
+         met nul actief, terwijl er drie taken over een paar seconden terugkomen. */
+      herkansingen_in_de_wacht: this.herkansingsklokken.size,
       uitzonderingen: this.uitzonderingen.length,
       ...this.statistiek,
       grenzen: this.grenzen,
     };
+  }
+
+  /**
+   * Ruimt wachtende herkansingen op.
+   *
+   * WAAROM DIT BESTAAT. Sinds de herkansingsklok niet meer ge-unref'd is, houdt
+   * zij de gebeurtenislus open — en dat is de bedoeling, want een wachtende
+   * herkansing is werk. Maar wie een proces bewust afsluit terwijl er nog
+   * herkansingen staan, moet dat kunnen zonder op ze te wachten.
+   *
+   * De taken die nog in de wacht stonden, worden NIET stil weggegooid: zij
+   * komen in de uitzonderingenlijst, zodat een beheerder ze opnieuw kan
+   * aanbieden (§47). Stil verdwijnen is precies de fout die hierboven is
+   * hersteld.
+   */
+  stop() {
+    const gestopt = this.herkansingsklokken.size;
+    for (const klok of this.herkansingsklokken) clearTimeout(klok);
+    this.herkansingsklokken.clear();
+    if (gestopt) {
+      this.uitzonderingen.push({
+        taak: null,
+        fout: `${gestopt} herkansing(en) afgebroken doordat de wachtrij is gestopt`,
+        tijd: new Date().toISOString(),
+        pogingen: null,
+      });
+    }
+    return { gestopt };
   }
 }

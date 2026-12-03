@@ -6,7 +6,7 @@ financiële gegevens mogen geen nieuwe regressie vertonen.
 
 Alles hieronder is in deze sessie zelf gedraaid of zelf gemeten. Wat niet gemeten is, staat als
 **NIET GEMETEN**. Werkkopie voor de tegenvoorbeelden:
-`/private/tmp/claude-501/-Users-mounirvanbinsbergen/b00e6044-13ed-4c57-b727-b808ca20e5c5/scratchpad/kopie-r1`
+`<scratchpad van die sessie>/kopie-r1`
 (rsync van de werkboom, zonder `.git`). In de werkboom zelf is niets gewijzigd behalve dit bestand.
 
 ## 0 · Wat zelf gedraaid is

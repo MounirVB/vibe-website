@@ -1,6 +1,6 @@
 # VIBE WEB BRANDBOOK v1
 
-**Bron:** `/Users/mounirvanbinsbergen/projects/vibe-website`, commit `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` — "feat: lock homepage master v1".
+**Bron:** `<werkbomen>/vibe-website`, commit `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` — "feat: lock homepage master v1".
 **Meetbasis:** `index.html` (1245 regels), `home.css`, `home-hero.css`, `home-solutions.css`, `home-project.css`, `home-process.css`, `home-control.css`, `home-proof.css`, `home-infra.css`, `home-final.css`, `home-footer.css`, `home-mobile.css`.
 **Laadvolgorde van de stylesheets:** `index.html:56-67` — `tokens.css` (56) → `home.css` (57) → de negen sectiebestanden (58-66) → `home-mobile.css` (67). Wie bij gelijke specificiteit wint, volgt uit die volgorde.
 **Status van de bron:** bevroren. Dit document beschrijft; het schrijft de homepage niet om.
@@ -1456,7 +1456,7 @@ Verzameld. Elk punt is een plek waar de code géén regel vastlegt of zichzelf t
 
 | Wat | Hoe gemeten |
 |---|---|
-| Commit | `git -C /Users/mounirvanbinsbergen/projects/vibe-website log -1` → `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` "feat: lock homepage master v1" |
+| Commit | `git -C <werkbomen>/vibe-website log -1` → `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` "feat: lock homepage master v1" |
 | Werkboom | `git status --porcelain` → alleen ongetrackte `.DS_Store` en `review/`; geen wijziging in HTML, CSS, JS of assets |
 | Media queries | `grep -o '@media (max-width: 1199px)' home*.css` → 12; tabletband → 11; 859/1000/1024 → elk 1; `hover:none` → 1; `prefers-reduced-motion` → 3 |
 | `--vibe-*`-tokens | `grep -c '^\s*--vibe-[a-z0-9-]*:' home.css` → 23; geen definities in enig ander `home-*.css` |

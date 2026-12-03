@@ -1,0 +1,545 @@
+{
+  "basis": "http://127.0.0.1:4204",
+  "klanten": [
+    {
+      "klant": "ondernemer",
+      "rol": "Ondernemer met één bedrijfspand",
+      "stappen": [
+        {
+          "nr": 1,
+          "naam": "organische landingspagina",
+          "uitkomst": "BEREIKT",
+          "bewijs": "/netcongestie → 200, 29.421 bytes, met een weg naar de aanvraag"
+        },
+        {
+          "nr": 2,
+          "naam": "rapportageaanvraag",
+          "uitkomst": "AANGENOMEN",
+          "bewijs": "rapport xLTrLU1tKdGGlJaFhe43GQ, status IN_BEHANDELING"
+        },
+        {
+          "nr": 3,
+          "naam": "niveau 1 rapportage",
+          "uitkomst": "GEREED",
+          "bewijs": "12 modules — 11 gereed, 1 leeg; PDF 155.189 bytes in 5.029 ms; dataversie dv1-4db4f80d8d147202",
+          "modules": [
+            {
+              "sleutel": "samenvatting",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "locatieprofiel",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "gebouwkenmerken",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "dak",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "kansen",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "subsidies",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "infrastructuur",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "wetgeving",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "initiatieven",
+              "status": "LEEG"
+            },
+            {
+              "sleutel": "netbeheerder",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "praktijkcases",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "vervolgstappen",
+              "status": "GEREED"
+            }
+          ]
+        },
+        {
+          "nr": 4,
+          "naam": "commerciële lead",
+          "uitkomst": "AANGEMAAKT (testadapter)",
+          "bewijs": "18 velden met herkomst, 10 signalen; 1 bericht(en) vastgelegd, NUL verzonden"
+        },
+        {
+          "nr": 5,
+          "naam": "aanvullende gegevens",
+          "uitkomst": "5/5 aangeleverd (SYNTHETISCH)",
+          "bewijs": "uitnodiging HTTP 200; voortgang: 6 van de 15 gegevens die een individuele analyse nodig heeft; nog nodig: 9 gegeven(s)"
+        },
+        {
+          "nr": 6,
+          "naam": "niveau 2 analyse",
+          "uitkomst": "ANALYSE_GEREED",
+          "bewijs": "niveau 3 — Technische en financiële businesscase"
+        },
+        {
+          "nr": 7,
+          "naam": "niveau 3 businesscase",
+          "uitkomst": "VASTGELEGD",
+          "bewijs": "investering € 113.336 · besparing € 8.003/jaar · tvt 14,2 jaar · NCW € -35.609",
+          "prijsbron": "projectprijzen voor 'demonstratie-ondernemer', vastgesteld door Demonstratie (synthetisch)",
+          "voorbehouden": [
+            {
+              "vereiste": "dakconstructie",
+              "uit_module": "dak",
+              "voorbehoud": "Het bruikbare dakoppervlak komt uit de dakmodule van de eerste rapportage: gemeten uit de BAG en de dakvlakken. Of de constructie het gewicht van een installatie draagt, is op afstand niet vast te stellen en vraagt een opname op locatie. De uitkomst hieronder rust dus op het oppervlak en niet op een constructieve keuring."
+            }
+          ]
+        },
+        {
+          "nr": 8,
+          "naam": "offertevoorbereiding",
+          "uitkomst": "OVERDRACHT GEREED",
+          "bewijs": "2 offerteregels, controletotaal € 113.336; goedkeuring door T. Techniek (demonstratie) en F. Financieel (demonstratie); VERSTUURD: nee · IN CRM: nee",
+          "regels": [
+            {
+              "omschrijving": "Zonnestroominstallatie, 100.8 kWp opgesteld vermogen",
+              "aantal": 100.8,
+              "prijs_excl": 620
+            },
+            {
+              "omschrijving": "Batterijopslag, 124 kWh / 62 kW",
+              "aantal": 124,
+              "prijs_excl": 410
+            }
+          ]
+        }
+      ],
+      "bijdrage": [
+        {
+          "laag": "Area Intelligence",
+          "wat": "waar het pand staat en wat er in het gebied speelt",
+          "standen": "locatieprofiel=GEREED, initiatieven=LEEG"
+        },
+        {
+          "laag": "Property Intelligence",
+          "wat": "het pand zelf: bouwjaar, oppervlak, dak en opbrengstindicatie",
+          "standen": "gebouwkenmerken=GEREED, dak=GEREED"
+        },
+        {
+          "laag": "Capacity Intelligence",
+          "wat": "wat de netbeheerder hier aanbiedt en waar het net knelt",
+          "standen": "infrastructuur=GEREED, netbeheerder=GEREED"
+        },
+        {
+          "laag": "Opportunity Intelligence",
+          "wat": "welke oplossingen hier kans maken, en waarom",
+          "standen": "kansen=GEREED"
+        }
+      ],
+      "id": "xLTrLU1tKdGGlJaFhe43GQ",
+      "tot": 8
+    },
+    {
+      "klant": "beheerder",
+      "rol": "Vastgoedbeheerder met een portefeuille",
+      "stappen": [
+        {
+          "nr": 1,
+          "naam": "organische landingspagina",
+          "uitkomst": "BEREIKT",
+          "bewijs": "/energie-als-vastgoedopbrengst → 200, 2.026 bytes"
+        },
+        {
+          "nr": 2,
+          "naam": "rapportageaanvraag",
+          "uitkomst": "AANGENOMEN",
+          "bewijs": "rapport VuXurAHR4z7broABiwuG6g, status IN_BEHANDELING"
+        },
+        {
+          "nr": 3,
+          "naam": "niveau 1 rapportage",
+          "uitkomst": "GEREED",
+          "bewijs": "12 modules — 11 gereed, 1 leeg; PDF 150.944 bytes in 4.030 ms; dataversie dv1-236ba74440025a57",
+          "modules": [
+            {
+              "sleutel": "samenvatting",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "locatieprofiel",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "gebouwkenmerken",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "dak",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "kansen",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "subsidies",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "infrastructuur",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "wetgeving",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "initiatieven",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "netbeheerder",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "praktijkcases",
+              "status": "LEEG"
+            },
+            {
+              "sleutel": "vervolgstappen",
+              "status": "GEREED"
+            }
+          ]
+        },
+        {
+          "nr": 4,
+          "naam": "commerciële lead",
+          "uitkomst": "AANGEMAAKT (testadapter)",
+          "bewijs": "18 velden met herkomst, 8 signalen; 2 bericht(en) vastgelegd, NUL verzonden"
+        },
+        {
+          "nr": "4b",
+          "naam": "portefeuille (achter de sleutel)",
+          "uitkomst": "HTTP 200",
+          "bewijs": "4 rijen aangeboden, 3 unieke panden; de lijst wordt verwerkt en niet opgeslagen"
+        },
+        {
+          "nr": 5,
+          "naam": "aanvullende gegevens",
+          "uitkomst": "4/4 aangeleverd (SYNTHETISCH)",
+          "bewijs": "uitnodiging HTTP 200; voortgang: 5 van de 15 gegevens die een individuele analyse nodig heeft; nog nodig: 10 gegeven(s)"
+        },
+        {
+          "nr": 6,
+          "naam": "niveau 2 analyse",
+          "uitkomst": "GEGEVENS_ONTVANGEN",
+          "bewijs": "niveau 1 — Eerste energieanalyse"
+        },
+        {
+          "nr": 7,
+          "naam": "niveau 3 businesscase",
+          "uitkomst": "HTTP 409",
+          "bewijs": "geweigerd: dit dossier staat op niveau 1 (Eerste energieanalyse); een businesscase vraagt niveau 3",
+          "prijsbron": null,
+          "voorbehouden": []
+        }
+      ],
+      "bijdrage": [
+        {
+          "laag": "Area Intelligence",
+          "wat": "waar het pand staat en wat er in het gebied speelt",
+          "standen": "locatieprofiel=GEREED, initiatieven=GEREED"
+        },
+        {
+          "laag": "Property Intelligence",
+          "wat": "het pand zelf: bouwjaar, oppervlak, dak en opbrengstindicatie",
+          "standen": "gebouwkenmerken=GEREED, dak=GEREED"
+        },
+        {
+          "laag": "Capacity Intelligence",
+          "wat": "wat de netbeheerder hier aanbiedt en waar het net knelt",
+          "standen": "infrastructuur=GEREED, netbeheerder=GEREED"
+        },
+        {
+          "laag": "Opportunity Intelligence",
+          "wat": "welke oplossingen hier kans maken, en waarom",
+          "standen": "kansen=GEREED"
+        }
+      ],
+      "id": "VuXurAHR4z7broABiwuG6g",
+      "geweigerd_bij": "niveau 3 businesscase",
+      "waarom": "dit dossier staat op niveau 1 (Eerste energieanalyse); een businesscase vraagt niveau 3",
+      "nog_nodig": [
+        "kwartierdata",
+        "elektrificatieplannen",
+        "wagenpark",
+        "processen",
+        "teruglevering_kwh",
+        "bestaande_batterij_kwh",
+        "laadinfrastructuur",
+        "uitbreidingsplannen",
+        "klimaatinstallaties",
+        "ems_aanwezig"
+      ]
+    },
+    {
+      "klant": "parkmanager",
+      "rol": "Parkmanager van een bedrijventerrein",
+      "stappen": [
+        {
+          "nr": 1,
+          "naam": "organische landingspagina",
+          "uitkomst": "BEREIKT",
+          "bewijs": "/sectoren/bedrijventerreinen → 200, 39.709 bytes, met een weg naar de aanvraag"
+        },
+        {
+          "nr": 2,
+          "naam": "rapportageaanvraag",
+          "uitkomst": "AANGENOMEN",
+          "bewijs": "rapport r1PM8zsPrRIONrrOPEqHXQ, status IN_BEHANDELING"
+        },
+        {
+          "nr": 3,
+          "naam": "niveau 1 rapportage",
+          "uitkomst": "GEREED",
+          "bewijs": "11 modules — 10 gereed, 1 leeg; PDF 132.843 bytes in 1.407 ms; dataversie dv1-fdce492c9fee60fe",
+          "modules": [
+            {
+              "sleutel": "samenvatting",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "locatieprofiel",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "gebied",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "kansen",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "subsidies",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "infrastructuur",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "wetgeving",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "initiatieven",
+              "status": "LEEG"
+            },
+            {
+              "sleutel": "netbeheerder",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "praktijkcases",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "vervolgstappen",
+              "status": "GEREED"
+            }
+          ]
+        },
+        {
+          "nr": 4,
+          "naam": "commerciële lead",
+          "uitkomst": "AANGEMAAKT (testadapter)",
+          "bewijs": "10 velden met herkomst, 6 signalen; 3 bericht(en) vastgelegd, NUL verzonden"
+        }
+      ],
+      "bijdrage": [
+        {
+          "laag": "Area Intelligence",
+          "wat": "waar het pand staat en wat er in het gebied speelt",
+          "standen": "locatieprofiel=GEREED, initiatieven=LEEG"
+        },
+        {
+          "laag": "Property Intelligence",
+          "wat": "het pand zelf: bouwjaar, oppervlak, dak en opbrengstindicatie",
+          "standen": "geen module in deze rapportage"
+        },
+        {
+          "laag": "Capacity Intelligence",
+          "wat": "wat de netbeheerder hier aanbiedt en waar het net knelt",
+          "standen": "infrastructuur=GEREED, netbeheerder=GEREED"
+        },
+        {
+          "laag": "Opportunity Intelligence",
+          "wat": "welke oplossingen hier kans maken, en waarom",
+          "standen": "kansen=GEREED"
+        }
+      ],
+      "id": "r1PM8zsPrRIONrrOPEqHXQ",
+      "tot": 4,
+      "waarom_niet_verder": "bij entiteit `gebied` draaien de gebouw- en dakmodule niet, dus er is geen dakoppervlak en daarmee geen bovengrens voor zonnestroom. Een gebiedsrapportage is de ingang naar de panden in dat gebied, niet zelf een businesscase."
+    },
+    {
+      "klant": "vve",
+      "rol": "VvE-bestuurder van een appartementencomplex",
+      "stappen": [
+        {
+          "nr": 1,
+          "naam": "organische landingspagina",
+          "uitkomst": "BEREIKT",
+          "bewijs": "/industrie-vve → 200, 29.250 bytes, met een weg naar de aanvraag"
+        },
+        {
+          "nr": 2,
+          "naam": "rapportageaanvraag",
+          "uitkomst": "AANGENOMEN",
+          "bewijs": "rapport XFL4lSpqfTY6R5Cr5nTuxQ, status IN_BEHANDELING"
+        },
+        {
+          "nr": 3,
+          "naam": "niveau 1 rapportage",
+          "uitkomst": "GEREED",
+          "bewijs": "12 modules — 12 gereed, 0 leeg; PDF 171.696 bytes in 3.715 ms; dataversie dv1-c373c31f0bdb33cc",
+          "modules": [
+            {
+              "sleutel": "samenvatting",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "locatieprofiel",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "gebouwkenmerken",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "dak",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "kansen",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "subsidies",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "infrastructuur",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "wetgeving",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "initiatieven",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "netbeheerder",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "praktijkcases",
+              "status": "GEREED"
+            },
+            {
+              "sleutel": "vervolgstappen",
+              "status": "GEREED"
+            }
+          ]
+        },
+        {
+          "nr": 4,
+          "naam": "commerciële lead",
+          "uitkomst": "AANGEMAAKT (testadapter)",
+          "bewijs": "18 velden met herkomst, 11 signalen; 4 bericht(en) vastgelegd, NUL verzonden"
+        },
+        {
+          "nr": 5,
+          "naam": "aanvullende gegevens",
+          "uitkomst": "5/5 aangeleverd (SYNTHETISCH)",
+          "bewijs": "uitnodiging HTTP 200; voortgang: 6 van de 15 gegevens die een individuele analyse nodig heeft; nog nodig: 9 gegeven(s)"
+        },
+        {
+          "nr": 6,
+          "naam": "niveau 2 analyse",
+          "uitkomst": "ANALYSE_GEREED",
+          "bewijs": "niveau 3 — Technische en financiële businesscase"
+        },
+        {
+          "nr": 7,
+          "naam": "niveau 3 businesscase",
+          "uitkomst": "VASTGELEGD",
+          "bewijs": "investering € 45.260 · besparing € 5.661/jaar · tvt 8,0 jaar · NCW € 9.721",
+          "prijsbron": "projectprijzen voor 'demonstratie-vve', vastgesteld door Demonstratie (synthetisch)",
+          "voorbehouden": [
+            {
+              "vereiste": "dakconstructie",
+              "uit_module": "dak",
+              "voorbehoud": "Het bruikbare dakoppervlak komt uit de dakmodule van de eerste rapportage: gemeten uit de BAG en de dakvlakken. Of de constructie het gewicht van een installatie draagt, is op afstand niet vast te stellen en vraagt een opname op locatie. De uitkomst hieronder rust dus op het oppervlak en niet op een constructieve keuring."
+            }
+          ]
+        },
+        {
+          "nr": 8,
+          "naam": "offertevoorbereiding",
+          "uitkomst": "OVERDRACHT GEREED",
+          "bewijs": "2 offerteregels, controletotaal € 45.260; goedkeuring door T. Techniek (demonstratie) en F. Financieel (demonstratie); VERSTUURD: nee · IN CRM: nee",
+          "regels": [
+            {
+              "omschrijving": "Zonnestroominstallatie, 64.8 kWp opgesteld vermogen",
+              "aantal": 64.8,
+              "prijs_excl": 620
+            },
+            {
+              "omschrijving": "Batterijopslag, 12.4 kWh / 6.2 kW",
+              "aantal": 12.4,
+              "prijs_excl": 410
+            }
+          ]
+        }
+      ],
+      "bijdrage": [
+        {
+          "laag": "Area Intelligence",
+          "wat": "waar het pand staat en wat er in het gebied speelt",
+          "standen": "locatieprofiel=GEREED, initiatieven=GEREED"
+        },
+        {
+          "laag": "Property Intelligence",
+          "wat": "het pand zelf: bouwjaar, oppervlak, dak en opbrengstindicatie",
+          "standen": "gebouwkenmerken=GEREED, dak=GEREED"
+        },
+        {
+          "laag": "Capacity Intelligence",
+          "wat": "wat de netbeheerder hier aanbiedt en waar het net knelt",
+          "standen": "infrastructuur=GEREED, netbeheerder=GEREED"
+        },
+        {
+          "laag": "Opportunity Intelligence",
+          "wat": "welke oplossingen hier kans maken, en waarom",
+          "standen": "kansen=GEREED"
+        }
+      ],
+      "id": "XFL4lSpqfTY6R5Cr5nTuxQ",
+      "tot": 8
+    }
+  ]
+}

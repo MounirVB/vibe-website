@@ -390,7 +390,7 @@ titelskelet". Gemeten in dezelfde run: 92, 88 en 339. `requirements-status.md:18
 | kopie4: fantoomproject in 0796 → `npm run seo:bouw` | **exit 0, alle 18 poorten PASS** |
 | live PDOK `/free?fq=type:adres` (read-only) | 14 vragen; de twee valse EXACT's en de valse GEEN gereproduceerd |
 
-Reproductiescripts: `/private/tmp/claude-501/-Users-mounirvanbinsbergen/b00e6044-13ed-4c57-b727-b808ca20e5c5/scratchpad/di/`
+Reproductiescripts: `<scratchpad van die sessie>/di/`
 (`pdok.mjs`, `h1.mjs`, `h2.mjs`, `h5.mjs`, `h6.mjs`, `h7.mjs`, `h8.mjs`, `p17.mjs`, `p18.mjs`).
 
 ## Niet gemeten

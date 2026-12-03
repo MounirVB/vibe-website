@@ -189,6 +189,26 @@ export function leesHtml(id) {
   return readFileSync(pad, 'utf8');
 }
 
+/**
+ * Het VOLLEDIGE rapport, zoals `bewaarResultaat()` het heeft weggeschreven.
+ *
+ * WAAROM DIT BESTAAT, en het is een gemeten gat. `lees()` geeft de meta, en
+ * die houdt per module alleen naam, sleutel, status en reden over. Dat is
+ * precies genoeg voor het beheerscherm en te weinig voor de niveaulaag: de
+ * businesscase van niveau 3 heeft het DAKOPPERVLAK uit de dakmodule nodig, en
+ * dat getal staat niet in de meta. Zonder deze lezer kwam `dimensioneerPv()`
+ * op een opgeslagen rapportage altijd uit op 'geen bovengrens voor
+ * zonnestroom', ook als het dak gewoon was gemeten.
+ *
+ * NIET VOOR HET BEHEERSCHERM. Deze lezer geeft het hele rapport terug; het
+ * beheerscherm hoort met de meta te werken, juist omdat die minder draagt.
+ */
+export function leesRapport(id) {
+  const pad = join(mapVoor(id), 'rapport.json');
+  if (!existsSync(pad)) return null;
+  try { return JSON.parse(readFileSync(pad, 'utf8')); } catch { return null; }
+}
+
 export function isVerlopen(meta, { nu = Date.now() } = {}) {
   if (!meta?.vervalt) return false;
   return new Date(meta.vervalt).getTime() < nu;

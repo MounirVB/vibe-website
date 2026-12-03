@@ -6,7 +6,7 @@ Perspectief: softwarekwaliteit. Doel: de implementatie laten falen.
 Alles hieronder is in deze sessie zelf gedraaid. Metingen die ik niet heb gedaan staan als
 **NIET GEMETEN** met de reden erbij. De werkboom is niet gewijzigd (`git status --porcelain` geeft
 alleen deze nieuwe map). Mutatieproeven staan in een kopie:
-`/private/tmp/claude-501/-Users-mounirvanbinsbergen/b00e6044-13ed-4c57-b727-b808ca20e5c5/scratchpad/kopie`,
+`<scratchpad van die sessie>/kopie`,
 na elke proef teruggezet met `rsync -a --delete` en opnieuw gelijk bevonden aan de werkboom.
 
 ## Wat goed is (vijf regels)

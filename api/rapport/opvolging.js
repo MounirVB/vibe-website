@@ -1,0 +1,1239 @@
+/* ============================================================================
+   DE COMMERCIËLE OPVOLGING — NEGEN ACTIES, HUN AANLEIDING EN HUN GRENS
+   ----------------------------------------------------------------------------
+   §12 van de Final Completion-opdracht noemt negen dingen die ondersteund
+   moeten worden, en noemt ze bij naam:
+
+     rapportageverstrekking · ontvangstbevestiging · uitnodiging voor
+     aanvullende gegevens · interne leadtoewijzing · herinnering aan
+     openstaande gegevens · uitnodiging voor een adviesgesprek · technische
+     review · businesscasevoorbereiding · offertevoorbereiding
+
+   plus vier eisen die bepalen hoe deze laag eruit mag zien: gebruik de
+   BESTAANDE CRM- en e-mailadapters, ontwikkel en toets templates, triggers,
+   wachtrijen en statusovergangen LOKAAL, gebruik een GEÏSOLEERDE mailomgeving,
+   en benader GEEN echte klanten.
+
+   ───────────────── WAT HIER NIET WORDT GEBOUWD ──────────────────────────────
+   NIET: een tweede toestandsmachine. `api/rapport/niveaus.js` heeft de acht
+   `GESPREK`-standen en de `OVERGANGEN`-tabel. Elke actie hieronder hangt aan
+   één van die standen of aan één van die overgangen, en geen enkele actie
+   verzint een eigen stand. De trigger van actie 9 gaat zelfs niet zelf na of
+   de twee reviews er zijn: hij vraagt het aan `mag()`, zodat de voorwaarde op
+   één plek staat en meebeweegt als de tabel verandert.
+
+   NIET: een tweede mail- of CRM-adapter (§7). `voerUit()` doet niets zelf: hij
+   geeft aan `mail.stuurRapportage`, `mail.stuurOpvolging` en `crm.zetStatus`.
+   De verzendweg, de idempotentiesleutel naar de maildienst, de testmodus en de
+   succesbepaling van de leadroute blijven waar ze stonden.
+
+   NIET: een tweede wachtrij. `maakOpvolgwachtrij()` is de bestaande
+   `Wachtrij` uit `api/rapport/wachtrij.js` met een werker die één geplande
+   actie uitvoert.
+
+   NIET: een tweede bewaarplek voor persoonsgegevens. Het opvolgGROOTBOEK in
+   het dossier draagt WELKE actie bij WELKE aanleiding is afgegaan en of dat
+   lukte — en nooit een naam, een e-mailadres of een telefoonnummer. Zou het
+   die wel dragen, dan ontstond er een plek die `verwijderAanvrager()` in
+   `scripts/qa/privacy/bewaarbeleid.mjs` niet kent, en dan is een
+   verwijderingsverzoek stil onvolledig. De twee plekken die de opvolging WEL
+   vult — `mail.verzonden` en `crm.geregistreerd` — staan al in `BEWAARPLEKKEN`
+   van diezelfde laag.
+
+   WAAR HET GROOTBOEK LANDT, gemeten in deze sessie: `bewaarDossier()` in
+   `api/rapport/intern-niveaus.js` schrijft het niveaudossier met
+   `opslag.werkBij(id, { dossier })`. Het grootboek erft daardoor de
+   bewaartermijn en de opruimroutine van de rapportage zelf en wordt geen
+   tweede termijn die niemand onderhoudt. Zonder die route staat het grootboek
+   alleen in het geheugen en plant de volgende ronde precies wat nog open
+   staat — ook dat is veilig, want de aanleidingen komen uit de historie en
+   niet uit een teller.
+
+   ───────────────── VIER METINGEN DIE DE TABEL HEBBEN BEPAALD ────────────────
+   Gemeten in deze sessie, in deze werkboom, en elke meting noemt de regel:
+
+   1. DE RAPPORTAGEMAIL WORDT AL VERSTUURD. `api/rapport/index.js:115` roept
+      `mail.stuurRapportage()` aan en schrijft op regel 121 `geleverd` in de
+      meta zodra dat lukte. Actie 1 mag dus niet blind opnieuw versturen; haar
+      `nietAls` leest dat veld. Wat zij WEL doet, is de levering die MISLUKTE
+      opnieuw aanbieden — gemeten gat: bij `mailUitkomst.ok === false` blijft
+      `geleverd` op null en biedt niets in deze repository hem nog een keer aan.
+
+   2. DE LEADSTATUS BEWEEGT NERGENS. `crm.zetStatus()` heeft in deze hele boom
+      precies één aanroeper, en dat is `api/test/rapportketen.test.mjs:313`.
+      Geen productieregel zet een lead ooit verder dan `LEADSTATUS[0]`. Vier
+      acties hieronder zetten hem wel, elk één fase, en elke stap gaat door de
+      bestaande `magOvergaan()`-poort.
+
+   3. `toegewezen_aan` EN `vervolgactie` HEBBEN GEEN SCHRIJVER. Beide velden
+      staan in `nieuwDossier()` (regel 142 en 143) en worden in
+      `dossierstand()` (regel 290 en 291) gelezen, en nergens gezet. De
+      kanalen INTERNE_TOEWIJZING en TAAK zijn die schrijvers. Zij raken de
+      GESPREKSTAND niet: een toewijzing en een taak zijn geen statusovergang,
+      en `verzet()` blijft de enige die `gesprek` verandert.
+
+   4. ER IS GEEN MEDEWERKERSREGISTER. Niets in deze repository kent de namen
+      van verkopers. Een toewijzing gaat daarom naar ÉÉN benoemde bestemming
+      uit de configuratie en niet naar een persoon; een omslagbeurt over een
+      verzonnen namenlijst zou precies het soort invulling zijn dat §12 niet
+      vraagt. Dat is een grens en geen oplossing: zodra er een register is,
+      hangt hij aan `TOEWIJZING_BESTEMMING`.
+
+   ───────────────── DRIE REGELS DIE DEZE LAAG DRAGEN ─────────────────────────
+   A. ÉÉN ACTIE PER DOSSIER PER AANLEIDING, ÉÉN KEER. De AANLEIDING is niet de
+      actie en niet de stand, maar de GEBEURTENIS: de regel in `historie` die
+      de stand of de overgang veroorzaakte, bij index. Daardoor is een tweede
+      uitnodiging na een correctieronde een NIEUWE aanleiding en gaat de
+      herinnering daar opnieuw bij af — terwijl dezelfde uitnodiging twee keer
+      plannen niets doet. Dit leunt op regel 2 van `niveaus.js`: de historie
+      gaat nooit weg, dus een index verschuift niet.
+
+   B. EEN AFGEGANE ACTIE WORDT NIET HERKANST. Lukte de mail niet, dan staat dat
+      in het grootboek mét de reden, en de actie gaat niet opnieuw af. Liever
+      één bericht te weinig dan twee keer hetzelfde bericht naar dezelfde
+      klant; §12 sluit af met "geen echte klanten benaderen" en een
+      opvolgmotor die bij elke storing opnieuw begint, is precies de motor die
+      dat op een dag wel doet. `openstaandeFouten()` maakt die mislukkingen
+      zichtbaar voor een mens.
+
+   C. EEN TOESTANDSACTIE VERVALT, EEN OVERGANGSACTIE NIET. Een herinnering voor
+      gegevens die binnen zijn, moet niet meer afgaan: haar trigger is een
+      TOESTAND en die geldt alleen zolang het dossier er staat. Een
+      ontvangstbevestiging gaat over iets wat GEBEURD is; die trigger is een
+      OVERGANG en verjaart niet met de volgende stap. Dat verschil is geen
+      detail — het is waarom de ene wachttijd mag hebben en de andere niet.
+   ========================================================================== */
+import {
+  GESPREK, OVERGANGEN, mag, verzet, dossierstand,
+} from './niveaus.js';
+import { Wachtrij, GRENZEN } from './wachtrij.js';
+import { LEADSTATUS } from '../../scripts/rapport/contracten.mjs';
+import { rapportageBericht, maakMailadapter } from '../adapters/mail.js';
+import { maakCrmAdapter } from '../adapters/crm.js';
+import { eisGeenLek } from '../../scripts/rapport/financieel/lekpoort.mjs';
+
+/* ============================================================================
+   DE GEÏSOLEERDE MAILOMGEVING — EEN BESTEMMING DIE NIET BESTAAT
+   ----------------------------------------------------------------------------
+   `.test` is door RFC 2606 gereserveerd en wordt door geen enkele resolver
+   naar een echte mailserver gebracht. Dat is het verschil tussen een adres
+   waarvan wij DENKEN dat het van ons is en een adres dat aantoonbaar niemand
+   kan bereiken. Alle standaardbestemmingen in dit bestand staan daarom onder
+   een gereserveerd topniveaudomein, en `toetsBestemmingen()` meet dat.
+   ========================================================================== */
+export const GERESERVEERDE_DOMEINEN = Object.freeze(['.test', '.invalid', '.example', '.localhost']);
+
+/** De bestemming waar een geïsoleerde omgeving ELK bericht naartoe stuurt. */
+export const TESTBESTEMMING = 'opvolging@vibe-opvolging.test';
+
+/** Waar een interne toewijzing of een intern bericht heen gaat. */
+export const INTERNE_BESTEMMING = process.env.OPVOLGING_INTERN || 'opvolgdesk@vibe-opvolging.test';
+
+/** Aan wie een lead wordt toegewezen. Zie meting 4 in de koptekst. */
+export const TOEWIJZING_BESTEMMING = process.env.OPVOLGING_TOEWIJZING || 'Vibe Energy · opvolgdesk';
+
+/* ========================================================== soorten en kanalen */
+
+export const KANAAL = Object.freeze({
+  /** Een bericht naar buiten, via de bestaande mailadapter. */
+  MAIL: 'MAIL',
+  /** Een lead aan een interne bestemming toewijzen, plus een intern bericht. */
+  INTERNE_TOEWIJZING: 'INTERNE_TOEWIJZING',
+  /** Een interne taak op het dossier. Geen bericht, geen CRM-aanroep. */
+  TAAK: 'TAAK',
+});
+
+export const BESTEMMINGSOORT = Object.freeze({
+  AANVRAGER: 'AANVRAGER',
+  INTERN: 'INTERN',
+  GEEN: 'GEEN',
+});
+
+export const TRIGGERSOORT = Object.freeze({
+  /** Geldt zolang het dossier in die stand staat. Vervalt bij de volgende stap. */
+  TOESTAND: 'TOESTAND',
+  /** Gaat over een overgang die heeft PLAATSGEVONDEN. Vervalt niet. */
+  OVERGANG: 'OVERGANG',
+});
+
+/* DE EINDSTANDEN WORDEN AFGELEID EN NIET OPGESCHREVEN. Een stand zonder
+   uitgaande overgang is een eindstand; dat staat in `OVERGANGEN` en hoort hier
+   niet nog een keer te staan. Zou iemand AFGEROND een uitgang geven, dan
+   beweegt deze lijst mee in plaats van stil te verouderen. */
+export const EINDSTANDEN = Object.freeze(
+  Object.entries(OVERGANGEN).filter(([, naar]) => naar.length === 0).map(([van]) => van),
+);
+
+/* ============================================================================
+   DE NEGEN SJABLONEN
+   ----------------------------------------------------------------------------
+   Elk sjabloon levert een ONDERWERPREGEL en een TEKST, en geen HTML. De
+   HTML-vorm maakt `alsParagrafen()` in de mailadapter; twee kopieën van
+   hetzelfde bericht lopen uiteen en dan leest de ene helft van de ontvangers
+   iets anders dan de andere.
+
+   GEEN BEDRAGEN, EN DAT IS AFGEDWONGEN EN NIET AFGESPROKEN. `bouwSjabloon()`
+   laat elke gerenderde tekst door `eisGeenLek()` uit
+   `scripts/rapport/financieel/lekpoort.mjs`. Die poort kent de zes interne
+   prijspostnamen uit het register, de woordenschat van de inkoopkant en de
+   markeringen voor vertrouwelijk en synthetisch, en hij WEIGERT — hij
+   waarschuwt niet. Een sjabloon dat een bedrag zou gaan dragen, gaat niet weg.
+
+   HET EERSTE SJABLOON IS ER AL. `rapportageBericht()` in de mailadapter maakt
+   de rapportagemail sinds de keten bestaat, inclusief de aparte tekst voor
+   ONVOLDOENDE_DATA en de vervaldatum van de link. Dat sjabloon wordt hier
+   AANGEROEPEN en niet nagemaakt.
+   ========================================================================== */
+
+/** Een opsomming van wat er nog aan gegevens open staat, met het gevolg erbij. */
+function opsommingNogNodig(nogNodig, max = 6) {
+  const lijst = (nogNodig || []).slice(0, max);
+  if (!lijst.length) return '';
+  return lijst.map((g) => `- ${g.label}${g.waarom ? ` — ${g.waarom}` : ''}`).join('\n');
+}
+
+function aanhef(voornaam) {
+  return voornaam ? `Beste ${voornaam},` : 'Goedendag,';
+}
+
+const AFSLUITING = 'Met vriendelijke groet,\nVibe Energy';
+
+export const SJABLONEN = Object.freeze({
+  /* 1 — rapportageverstrekking. Bestaand sjabloon, hier aangeroepen. */
+  RAPPORTAGE_VERSTREKKING: {
+    bron: 'api/adapters/mail.js · rapportageBericht()',
+    bouw: (ctx) => {
+      const b = rapportageBericht({
+        naam: ctx.naam, titel: ctx.titel, link: ctx.link,
+        vervalt: ctx.vervalt, rapport_id: ctx.rapport_id, status: ctx.rapportstatus,
+      });
+      return { onderwerp: b.onderwerp, tekst: b.tekst };
+    },
+  },
+
+  /* 2 — ontvangstbevestiging. */
+  ONTVANGSTBEVESTIGING: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Wij hebben uw gegevens ontvangen${ctx.titel ? ` — ${ctx.titel}` : ''}`,
+      tekst: [
+        aanhef(ctx.voornaam), '',
+        'Uw gegevens zijn binnen. Wij gebruiken ze voor de individuele energieanalyse',
+        `van ${ctx.titel || 'uw pand'}.`, '',
+        ctx.nog_nodig.length
+          ? `Hier staat nog wat open — ${ctx.voortgangstekst}:\n${opsommingNogNodig(ctx.nog_nodig)}`
+          : 'Alles wat wij voor de analyse nodig hebben, is nu compleet.',
+        '',
+        'Wij nemen contact met u op zodra de analyse klaar is. Hebt u iets verkeerd',
+        'opgegeven? Stuurt u het gerust opnieuw; een correctie komt als nieuwe versie',
+        'naast de eerste te staan en gaat niet verloren.', '',
+        `Rapportnummer: ${ctx.rapport_id}`, '',
+        AFSLUITING,
+      ].join('\n'),
+    }),
+  },
+
+  /* 3 — uitnodiging voor aanvullende gegevens. */
+  UITNODIGING_GEGEVENS: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Aanvullende gegevens voor uw energieanalyse${ctx.titel ? ` — ${ctx.titel}` : ''}`,
+      tekst: [
+        aanhef(ctx.voornaam), '',
+        `U hebt een ${ctx.niveaulabel ? ctx.niveaulabel.toLowerCase() : 'eerste energieanalyse'} ontvangen.`,
+        'Die is opgemaakt uit openbare registers, met de bron per gegeven — en daar houdt',
+        'het op. Wat er niet in staat, kunnen wij uit registers niet weten.', '',
+        'Wilt u weten wat er bij ú te halen valt, dan hebben wij dit van u nodig:',
+        opsommingNogNodig(ctx.nog_nodig),
+        '',
+        'U bepaalt zelf hoeveel u aanlevert. Elk gegeven ontsluit een stuk van de analyse;',
+        'geen enkel gegeven is verplicht, en wij vragen niets wat wij zelf kunnen opzoeken.',
+        '',
+        ctx.link ? `U kunt ze aanleveren via uw rapportage: ${ctx.link}` : 'Antwoordt u gerust op deze mail.',
+        '',
+        `Rapportnummer: ${ctx.rapport_id}`, '',
+        AFSLUITING,
+      ].filter((r) => r !== null).join('\n'),
+    }),
+  },
+
+  /* 4 — interne leadtoewijzing. Draagt met opzet GEEN contactgegevens:
+         zie de koptekst, "niet: een tweede bewaarplek". */
+  INTERNE_LEADTOEWIJZING: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Toegewezen — ${ctx.titel || 'rapportageaanvraag'} (${ctx.rapport_id})`,
+      tekst: [
+        `Dossier ${ctx.rapport_id} is toegewezen aan ${ctx.toewijzing}.`, '',
+        `Stand van het gesprek: ${ctx.gesprek}.`,
+        `Haalbaar niveau nu: ${ctx.niveaulabel || 'onbekend'}.`,
+        `Gegevens: ${ctx.voortgangstekst}.`,
+        ctx.signalen.length ? `Signalen: ${ctx.signalen.join(', ')}.` : 'Signalen: geen.',
+        '',
+        ctx.nog_nodig.length
+          ? `Nog op te halen:\n${opsommingNogNodig(ctx.nog_nodig)}`
+          : 'Er staan geen gegevens meer open.',
+        '',
+        'DIT BERICHT DRAAGT GEEN CONTACTGEGEVENS. Naam, e-mailadres en telefoonnummer',
+        'staan bij de lead in het CRM; ze hier herhalen zou een tweede plek maken waar',
+        'ze bewaard worden, buiten het bewaarbeleid.',
+      ].join('\n'),
+    }),
+  },
+
+  /* 5 — herinnering aan openstaande gegevens. */
+  HERINNERING_GEGEVENS: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: 'Herinnering — er staan nog gegevens open voor uw analyse',
+      tekst: [
+        aanhef(ctx.voornaam), '',
+        `Wij vroegen u ${ctx.dagenSindsAanleiding} dagen geleden een aantal gegevens over`,
+        `${ctx.titel || 'uw pand'}. Die zijn nog niet binnen, en zonder die gegevens blijft uw`,
+        'analyse op het niveau dat uit openbare registers haalbaar is.', '',
+        `Dit staat nog open — ${ctx.voortgangstekst}:`,
+        opsommingNogNodig(ctx.nog_nodig),
+        '',
+        'Wilt u er niet verder mee, dan is dat ook een antwoord: laat het ons weten en wij',
+        'laten het hierbij. U krijgt van ons geen tweede herinnering voor dezelfde vraag.',
+        '',
+        `Rapportnummer: ${ctx.rapport_id}`, '',
+        AFSLUITING,
+      ].join('\n'),
+    }),
+  },
+
+  /* 6 — uitnodiging voor een adviesgesprek. */
+  UITNODIGING_ADVIESGESPREK: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Uitnodiging voor een adviesgesprek${ctx.titel ? ` over ${ctx.titel}` : ''}`,
+      tekst: [
+        aanhef(ctx.voornaam), '',
+        'Uw gegevens zijn verwerkt en de individuele analyse staat klaar. Wat daarin',
+        'opvalt, bespreken wij liever in een gesprek dan in een document: welke stappen',
+        'bij uw aansluiting passen, welke orde van grootte realistisch is en wat er',
+        'eerst moet gebeuren.', '',
+        'Dat gesprek kost een halfuur en verplicht u tot niets. Antwoordt u op deze mail',
+        'met twee momenten die u schikken, dan plannen wij het in.', '',
+        `Rapportnummer: ${ctx.rapport_id}`, '',
+        AFSLUITING,
+      ].join('\n'),
+    }),
+  },
+
+  /* 7 — technische review. Interne taak. */
+  TECHNISCHE_REVIEW: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Technische review — ${ctx.titel || ctx.rapport_id}`,
+      tekst: [
+        `Dossier ${ctx.rapport_id} staat op ${ctx.gesprek} en vraagt een technische review.`,
+        '',
+        'Te beoordelen: de aansluiting en het transportvermogen tegen wat er fysiek bij kan,',
+        'de dakconclusie, en of de aangeleverde gegevens elkaar niet tegenspreken.',
+        '',
+        `Gegevens: ${ctx.voortgangstekst}.`,
+        ctx.markeringen.length ? `Markeringen uit de gegevens: ${ctx.markeringen.join('; ')}.` : 'Geen markeringen op de gegevens.',
+        '',
+        'Leg de uitkomst vast met legReviewVast(dossier, \'technisch\', { door, bevinding }).',
+        'Zonder naam is er geen review — dat weigert die functie, en terecht: bij een klacht',
+        'is de eerste vraag wie wat heeft beoordeeld.',
+      ].join('\n'),
+    }),
+  },
+
+  /* 8 — businesscasevoorbereiding. Interne taak. */
+  BUSINESSCASEVOORBEREIDING: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Businesscase voorbereiden — ${ctx.titel || ctx.rapport_id}`,
+      tekst: [
+        `De technische review van dossier ${ctx.rapport_id} is vastgelegd. Daarmee kan de`,
+        'businesscase worden voorbereid.', '',
+        'Wat deze taak WEL is: de aannames klaarzetten en vastleggen welke prijsversie',
+        'eronder hangt, zodat elke uitkomst herleidbaar blijft.',
+        '',
+        'Wat deze taak NIET is: bedragen in dit bericht zetten. Een businesscase draagt',
+        'bedragen en hoort daarom door de lekpoort voordat hij iemand bereikt; een taak',
+        'die de getallen alvast rondstuurt, loopt om die poort heen.',
+        '',
+        `Stand: ${ctx.gesprek}. Haalbaar niveau: ${ctx.niveaulabel || 'onbekend'}.`,
+      ].join('\n'),
+    }),
+  },
+
+  /* 9 — offertevoorbereiding. Interne taak, en met opzet GEEN overgang. */
+  OFFERTEVOORBEREIDING: {
+    bron: 'dit bestand',
+    bouw: (ctx) => ({
+      onderwerp: `Offerte voorbereiden — ${ctx.titel || ctx.rapport_id}`,
+      tekst: [
+        `Dossier ${ctx.rapport_id} heeft een businesscase en twee vastgelegde reviews:`,
+        `technisch door ${ctx.reviewTechnisch || 'onbekend'}, financieel door ${ctx.reviewFinancieel || 'onbekend'}.`,
+        'Daarmee mag de offertevoorbereiding beginnen.', '',
+        'DEZE TAAK ZET DE STAND NIET VERDER. §10 houdt menselijke goedkeuring voor een',
+        'definitieve commerciële offerte, en de overgang naar OFFERTE_IN_VOORBEREIDING',
+        'draagt in de historie de naam van wie hem zette. Een motor die dat zelf doet,',
+        'zet daar zijn eigen naam — en dan is er niemand die het besloot.',
+        '',
+        'Zet de overgang met verzet(dossier, \'OFFERTE_IN_VOORBEREIDING\', { door: <uw naam> }).',
+      ].join('\n'),
+    }),
+  },
+});
+
+/* ============================================================================
+   DE ACTIETABEL
+   ----------------------------------------------------------------------------
+   Als tabel en niet als reeks ifs, om dezelfde reden als `OVERGANGEN` in
+   `niveaus.js`: een tabel is te lezen en een reeks ifs is te vergeten.
+
+   De volgorde is die van §12, letterlijk. Dat is geen opmaak: `werkAf()`
+   voert een plan in tabelvolgorde uit, en actie 3 verzet de stand. Stond zij
+   voor actie 1, dan zou de rapportagemail in dezelfde ronde zijn aanleiding
+   verliezen.
+
+   ELKE KOLOM BESTAAT OM EEN REDEN:
+     eis          de letterlijke term uit §12, zodat te zien is dat er negen zijn
+     kanaal       mail, interne toewijzing of taak
+     bestemming   wie het bericht krijgt — de aanvrager, intern, of niemand
+     trigger      de TOESTAND of de OVERGANG die hem aanzet
+     sjabloon     de sleutel in SJABLONEN
+     wachttijdMs  hoe lang na de aanleiding hij mag afgaan
+     crmstatussen welke leadfasen hij vastlegt, in deze volgorde, één fase per stap
+     gevolg       de gespreksovergang die hij ZELF zet, via verzet()
+     nietAls      de voorwaarde waaronder hij NIET afgaat, met de reden
+   ========================================================================== */
+
+const DAG = 24 * 60 * 60 * 1000;
+
+/** Een ontvanger ontbreekt: dan is er geen bericht om te sturen. */
+function geenOntvanger(ctx) {
+  return ctx.ontvanger ? null : 'er is geen e-mailadres bekend; een bericht zonder ontvanger is geen opvolging';
+}
+
+export const ACTIES = Object.freeze([
+  {
+    sleutel: 'RAPPORTAGE_VERSTREKKING',
+    nummer: 1,
+    eis: 'Rapportageverstrekking',
+    kanaal: KANAAL.MAIL,
+    bestemming: BESTEMMINGSOORT.AANVRAGER,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.RAPPORTAGE_VERSTREKT },
+    sjabloon: 'RAPPORTAGE_VERSTREKKING',
+    wachttijdMs: 0,
+    /* De rapportage is gemaakt EN geleverd; beide feiten zijn op dit moment
+       waar en worden elk als eigen fase vastgelegd. Dat is geen sprong: de
+       bestaande magOvergaan() keurt elke stap apart. */
+    crmstatussen: ['RAPPORTAGE_GEGENEREERD', 'RAPPORTAGE_GELEVERD'],
+    gevolg: null,
+    nietAls: (ctx) => geenOntvanger(ctx)
+      || (ctx.geleverd
+        ? `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
+          + 'een tweede levering is dezelfde mail twee keer'
+        : null),
+  },
+  {
+    sleutel: 'ONTVANGSTBEVESTIGING',
+    nummer: 2,
+    eis: 'Ontvangstbevestiging',
+    kanaal: KANAAL.MAIL,
+    bestemming: BESTEMMINGSOORT.AANVRAGER,
+    trigger: {
+      soort: TRIGGERSOORT.OVERGANG,
+      van: GESPREK.UITGENODIGD_VOOR_GEGEVENS,
+      naar: GESPREK.GEGEVENS_ONTVANGEN,
+    },
+    sjabloon: 'ONTVANGSTBEVESTIGING',
+    wachttijdMs: 0,
+    crmstatussen: ['ADVIES_AANGEVRAAGD'],
+    gevolg: null,
+    nietAls: (ctx) => geenOntvanger(ctx),
+  },
+  {
+    sleutel: 'UITNODIGING_GEGEVENS',
+    nummer: 3,
+    eis: 'Uitnodiging voor aanvullende gegevens',
+    kanaal: KANAAL.MAIL,
+    bestemming: BESTEMMINGSOORT.AANVRAGER,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.RAPPORTAGE_VERSTREKT },
+    sjabloon: 'UITNODIGING_GEGEVENS',
+    wachttijdMs: 0,
+    crmstatussen: [],
+    /* DE ENIGE ACTIE DIE DE STAND VERZET, en zij doet dat omdat de uitnodiging
+       de stand MAAKT: een dossier is uitgenodigd zodra de uitnodiging eruit
+       is, niet een stap eerder. De overgang gaat door `verzet()`, dus door
+       dezelfde poort en met dezelfde historieregel als elke andere. */
+    gevolg: { naar: GESPREK.UITGENODIGD_VOOR_GEGEVENS, waarom: 'de uitnodiging voor aanvullende gegevens is verstuurd' },
+    nietAls: (ctx) => geenOntvanger(ctx)
+      || (ctx.nog_nodig.length === 0
+        ? 'er staat geen gegeven meer open om te vragen; een uitnodiging zonder vraag is ruis'
+        : null),
+  },
+  {
+    sleutel: 'INTERNE_LEADTOEWIJZING',
+    nummer: 4,
+    eis: 'Interne leadtoewijzing',
+    kanaal: KANAAL.INTERNE_TOEWIJZING,
+    bestemming: BESTEMMINGSOORT.INTERN,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.RAPPORTAGE_VERSTREKT },
+    sjabloon: 'INTERNE_LEADTOEWIJZING',
+    wachttijdMs: 0,
+    crmstatussen: [],
+    gevolg: null,
+    nietAls: (ctx) => (ctx.dossier.toegewezen_aan
+      ? `het dossier is al toegewezen aan ${ctx.dossier.toegewezen_aan}; een tweede toewijzing maakt onduidelijk wie het oppakt`
+      : null),
+  },
+  {
+    sleutel: 'HERINNERING_GEGEVENS',
+    nummer: 5,
+    eis: 'Herinnering aan openstaande gegevens',
+    kanaal: KANAAL.MAIL,
+    bestemming: BESTEMMINGSOORT.AANVRAGER,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.UITGENODIGD_VOOR_GEGEVENS },
+    sjabloon: 'HERINNERING_GEGEVENS',
+    /* VIJF DAGEN, en de reden dat het een getal in de tabel is en geen
+       verborgen constante: dit is de enige actie die met opzet LATER afgaat.
+       Korter dan de bewaartermijn van de rapportage (zeven dagen in
+       api/rapport/opslag.js), want een herinnering naar een link die al
+       vervalt, stuurt iemand naar een verlooppagina. */
+    wachttijdMs: 5 * DAG,
+    crmstatussen: [],
+    gevolg: null,
+    nietAls: (ctx) => geenOntvanger(ctx)
+      || (ctx.nog_nodig.length === 0
+        ? 'er staat geen gegeven meer open; een herinnering voor gegevens die binnen zijn, is een fout bericht'
+        : null),
+  },
+  {
+    sleutel: 'UITNODIGING_ADVIESGESPREK',
+    nummer: 6,
+    eis: 'Uitnodiging voor een adviesgesprek',
+    kanaal: KANAAL.MAIL,
+    bestemming: BESTEMMINGSOORT.AANVRAGER,
+    trigger: {
+      soort: TRIGGERSOORT.OVERGANG,
+      van: GESPREK.GEGEVENS_ONTVANGEN,
+      naar: GESPREK.ANALYSE_GEREED,
+    },
+    sjabloon: 'UITNODIGING_ADVIESGESPREK',
+    wachttijdMs: 0,
+    crmstatussen: ['TECHNISCHE_VERDIEPING'],
+    gevolg: null,
+    nietAls: (ctx) => geenOntvanger(ctx),
+  },
+  {
+    sleutel: 'TECHNISCHE_REVIEW',
+    nummer: 7,
+    eis: 'Technische review',
+    kanaal: KANAAL.TAAK,
+    bestemming: BESTEMMINGSOORT.GEEN,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.ANALYSE_GEREED },
+    sjabloon: 'TECHNISCHE_REVIEW',
+    wachttijdMs: 0,
+    crmstatussen: [],
+    gevolg: null,
+    nietAls: (ctx) => (ctx.dossier.technische_review?.door
+      ? `de technische review is al vastgelegd door ${ctx.dossier.technische_review.door}`
+      : null),
+  },
+  {
+    sleutel: 'BUSINESSCASEVOORBEREIDING',
+    nummer: 8,
+    eis: 'Businesscasevoorbereiding',
+    kanaal: KANAAL.TAAK,
+    bestemming: BESTEMMINGSOORT.GEEN,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.ANALYSE_GEREED },
+    sjabloon: 'BUSINESSCASEVOORBEREIDING',
+    wachttijdMs: 0,
+    crmstatussen: ['GEKWALIFICEERDE_LEAD'],
+    gevolg: null,
+    /* DE VOLGORDE BINNEN ÉÉN STAND. Actie 7 en 8 hangen aan dezelfde
+       toestand, en 8 mag niet eerst: een businesscase op een analyse die
+       technisch niet is nagekeken, rekent door op een aanname. */
+    nietAls: (ctx) => {
+      if (!ctx.dossier.technische_review?.door) {
+        return 'de technische review is nog niet vastgelegd; een businesscase op een niet-nagekeken analyse rekent door op een aanname';
+      }
+      if (ctx.dossier.businesscase) return 'er is al een businesscase vastgelegd';
+      return null;
+    },
+  },
+  {
+    sleutel: 'OFFERTEVOORBEREIDING',
+    nummer: 9,
+    eis: 'Offertevoorbereiding',
+    kanaal: KANAAL.TAAK,
+    bestemming: BESTEMMINGSOORT.GEEN,
+    trigger: { soort: TRIGGERSOORT.TOESTAND, toestand: GESPREK.BUSINESSCASE_GEREED },
+    sjabloon: 'OFFERTEVOORBEREIDING',
+    wachttijdMs: 0,
+    /* GEEN CRM-FASE. 'OFFERTE' betekent dat er een offerte is, en die is er
+       pas als een mens hem uitbrengt (§10). Voorbereiding is geen offerte. */
+    crmstatussen: [],
+    gevolg: null,
+    /* DE VOORWAARDE WORDT NIET HERHAALD MAAR GEVRAAGD. `OVERGANGEN` eist voor
+       BUSINESSCASE_GEREED → OFFERTE_IN_VOORBEREIDING een technische EN een
+       financiële review, elk met een naam. Zou die eis hier ook staan, dan
+       zijn er twee lijsten die uiteen kunnen lopen — en dan nodigt deze laag
+       uit voor een offerte die de tabel weigert. */
+    nietAls: (ctx) => {
+      const p = mag(ctx.dossier, GESPREK.OFFERTE_IN_VOORBEREIDING, {
+        rapport: ctx.rapport, kwalificatie: ctx.kwalificatie,
+      });
+      return p.ok ? null : p.waarom;
+    },
+  },
+]);
+
+export const ACTIE = Object.freeze(
+  Object.fromEntries(ACTIES.map((a) => [a.sleutel, a])),
+);
+
+/* ============================================================================
+   ZELFCONTROLE BIJ IMPORT — EEN VERWIJZING DIE NIET BESTAAT, VALT HIER OM
+   ----------------------------------------------------------------------------
+   Een trigger die naar een stand verwijst die `niveaus.js` niet kent, of een
+   leadfase die het contract niet kent, is een typefout die anders pas opvalt
+   bij een klant die geen bericht krijgt. Daarom faalt de IMPORT. De toets in
+   `api/test/opvolging.test.mjs` meet hetzelfde nog een keer, maar vanuit de
+   bronbestanden — want een module die zichzelf goedkeurt, keurt ook een
+   verkeerde tabel goed.
+   ========================================================================== */
+for (const a of ACTIES) {
+  const t = a.trigger;
+  if (t.soort === TRIGGERSOORT.TOESTAND) {
+    if (!Object.hasOwn(GESPREK, t.toestand)) {
+      throw new Error(`opvolging: actie ${a.sleutel} hangt aan '${t.toestand}', en dat is geen GESPREK-stand uit niveaus.js`);
+    }
+  } else if (t.soort === TRIGGERSOORT.OVERGANG) {
+    const toegestaan = (OVERGANGEN[t.van] || []).some((o) => o.naar === t.naar);
+    if (!toegestaan) {
+      throw new Error(`opvolging: actie ${a.sleutel} hangt aan de overgang ${t.van} → ${t.naar}, en die staat niet in OVERGANGEN van niveaus.js`);
+    }
+  } else {
+    throw new Error(`opvolging: actie ${a.sleutel} heeft triggersoort '${t.soort}', en die bestaat niet`);
+  }
+  for (const s of a.crmstatussen) {
+    if (!LEADSTATUS.includes(s)) {
+      throw new Error(`opvolging: actie ${a.sleutel} zet leadfase '${s}', en die staat niet in LEADSTATUS van contracten.mjs`);
+    }
+  }
+  if (!Object.hasOwn(SJABLONEN, a.sjabloon)) {
+    throw new Error(`opvolging: actie ${a.sleutel} verwijst naar sjabloon '${a.sjabloon}', en dat bestaat niet`);
+  }
+  if (a.gevolg && !Object.hasOwn(GESPREK, a.gevolg.naar)) {
+    throw new Error(`opvolging: actie ${a.sleutel} wil verzetten naar '${a.gevolg.naar}', en dat is geen GESPREK-stand`);
+  }
+}
+
+/* ============================================================================
+   DE AANLEIDING — WELKE GEBEURTENIS, EN NIET WELKE STAND
+   ========================================================================== */
+
+/** De sleutel van één aanleiding. Zie regel A in de koptekst. */
+export function aanleidingSleutel(actie, index, beschrijving) {
+  return `${actie.sleutel}@${index}:${beschrijving}`;
+}
+
+/**
+ * Alle gebeurtenissen in de historie waarbij deze actie hoort, oudste eerst.
+ *
+ * @returns {Array<{index: number, op: string, beschrijving: string, aanleiding: string, geldigNu: boolean}>}
+ */
+export function aanleidingenVoor(dossier, actie) {
+  const historie = dossier?.historie || [];
+  const t = actie.trigger;
+  const uit = [];
+  historie.forEach((h, index) => {
+    if (t.soort === TRIGGERSOORT.TOESTAND) {
+      if (h.naar !== t.toestand) return;
+      const beschrijving = t.toestand;
+      uit.push({
+        index,
+        op: h.op,
+        beschrijving,
+        aanleiding: aanleidingSleutel(actie, index, beschrijving),
+        /* Regel C: een toestandsactie geldt alleen zolang het dossier er staat
+           EN alleen voor de laatste keer dat hij er kwam. */
+        geldigNu: dossier.gesprek === t.toestand,
+      });
+      return;
+    }
+    if (h.van !== t.van || h.naar !== t.naar) return;
+    const beschrijving = `${t.van}>${t.naar}`;
+    uit.push({
+      index,
+      op: h.op,
+      beschrijving,
+      aanleiding: aanleidingSleutel(actie, index, beschrijving),
+      /* Regel C: een overgang is een feit en verjaart niet met de volgende stap. */
+      geldigNu: true,
+    });
+  });
+  return uit;
+}
+
+/** Het opvolggrootboek van een dossier. Leeg als er nog niets is afgegaan. */
+export function grootboek(dossier) {
+  return Array.isArray(dossier?.opvolging) ? dossier.opvolging : [];
+}
+
+/** Is deze aanleiding al afgegaan? */
+export function alAfgegaan(dossier, aanleiding) {
+  return grootboek(dossier).some((r) => r.aanleiding === aanleiding);
+}
+
+/** De acties die wel afgingen maar niet lukten — voor een mens, niet voor de motor. */
+export function openstaandeFouten(dossier) {
+  return grootboek(dossier).filter((r) => r.ok !== true);
+}
+
+/* ============================================================================
+   DE CONTEXT — ALLES WAT EEN SJABLOON EN EEN VOORWAARDE NODIG HEBBEN
+   ----------------------------------------------------------------------------
+   De stand komt uit `dossierstand()` en wordt hier niet nagerekend. Dat is
+   dezelfde uitkomst die de aanvrager en de verkoper te zien krijgen, en een
+   opvolgbericht dat iets anders zegt dan het statusscherm, maakt ruzie met
+   zijn eigen keten.
+   ========================================================================== */
+export function maakContext({
+  dossier, rapport = null, kwalificatie = null, contact = null,
+  geleverd = null, bestemming = null, nu = Date.now(), aanleidingOp = null,
+}) {
+  const stand = dossierstand(dossier, { rapport, kwalificatie });
+  const email = contact?.email || null;
+  const voornaam = contact?.naam ? String(contact.naam).trim().split(/\s+/)[0] : null;
+  const dagen = aanleidingOp ? Math.max(0, Math.round((nu - Date.parse(aanleidingOp)) / DAG)) : null;
+  return {
+    dossier,
+    rapport,
+    kwalificatie,
+    contact,
+    nu,
+    /* De BESTEMMING overrulet het e-mailadres van de aanvrager. Zo kan een
+       geïsoleerde omgeving elk bericht naar één onbereikbaar adres leiden
+       zonder dat een sjabloon of een actie daar iets van hoeft te weten. */
+    ontvanger: bestemming || email,
+    eigenlijkeOntvanger: email,
+    geleverd,
+    naam: contact?.naam || null,
+    voornaam,
+    titel: rapport?.titel || dossier?.titel || null,
+    link: dossier?.link || null,
+    vervalt: dossier?.vervalt || null,
+    rapportstatus: rapport?.status || null,
+    rapport_id: dossier?.rapport_id || null,
+    gesprek: stand.gesprek,
+    niveaulabel: stand.niveaulabel,
+    voortgangstekst: stand.voortgang?.tekst || 'geen gegevens geteld',
+    nog_nodig: stand.nog_nodig || [],
+    markeringen: stand.markeringen || [],
+    signalen: Array.isArray(dossier?.signalen) ? dossier.signalen : [],
+    toewijzing: TOEWIJZING_BESTEMMING,
+    reviewTechnisch: dossier?.technische_review?.door || null,
+    reviewFinancieel: dossier?.financiele_review?.door || null,
+    dagenSindsAanleiding: dagen === null ? 'enkele' : dagen,
+    stand,
+  };
+}
+
+/* ============================================================================
+   HET SJABLOON BOUWEN — EN DE LEKPOORT ERLANGS
+   ========================================================================== */
+
+/**
+ * Rendert één sjabloon en laat het door `eisGeenLek()`.
+ *
+ * De poort krijgt ONDERWERP en TEKST samen, want een lek in een onderwerpregel
+ * is een lek in een mailoverzicht — de plek waar het bij de meeste mensen het
+ * eerst staat.
+ *
+ * @throws als de poort een bevinding heeft. Dan gaat het bericht NIET weg.
+ */
+export function bouwSjabloon(actie, ctx) {
+  const sjabloon = SJABLONEN[actie.sjabloon];
+  const b = sjabloon.bouw(ctx);
+  const onderwerp = String(b.onderwerp || '').trim();
+  const tekst = String(b.tekst || '').trim();
+  if (!onderwerp || !tekst) {
+    throw new Error(`opvolging: sjabloon ${actie.sjabloon} leverde geen onderwerp of geen tekst`);
+  }
+  eisGeenLek({ html: `${onderwerp}\n${tekst}`, naam: `sjabloon ${actie.sjabloon}` });
+  return { onderwerp, tekst, bron: sjabloon.bron };
+}
+
+/* ============================================================================
+   PLAN — WAT STAAT ER NU OPEN
+   ========================================================================== */
+
+/**
+ * Welke acties staan voor dit dossier open, welke wachten nog, welke zijn
+ * geblokkeerd en welke zijn al afgegaan.
+ *
+ * @param {object} dossier het niveaudossier uit `niveaus.js`
+ * @param {object} [opties] {nu, rapport, kwalificatie, contact, geleverd, bestemming}
+ * @returns {{open: Array, wacht: Array, geblokkeerd: Array, gedaan: Array,
+ *            gemist: Array, eindstand: string|null}}
+ */
+export function plan(dossier, opties = {}) {
+  const nu = opties.nu ?? Date.now();
+  const open = [];
+  const wacht = [];
+  const geblokkeerd = [];
+  const gemist = [];
+  const gedaan = grootboek(dossier).map((r) => ({ actie: r.actie, aanleiding: r.aanleiding, op: r.op, ok: r.ok }));
+
+  /* EEN AFGEWEZEN OF AFGEROND GESPREK KRIJGT GEEN OPVOLGING, en dat staat niet
+     negen keer in de tabel maar één keer hier. De lijst eindstanden komt uit
+     `OVERGANGEN`; zie EINDSTANDEN. */
+  if (EINDSTANDEN.includes(dossier?.gesprek)) {
+    return {
+      open: [],
+      wacht: [],
+      geblokkeerd: ACTIES.map((a) => ({
+        actie: a.sleutel,
+        waarom: `het gesprek staat op '${dossier.gesprek}', een eindstand; een nieuw gesprek is een nieuw dossier`,
+      })),
+      gedaan,
+      gemist: [],
+      eindstand: dossier.gesprek,
+    };
+  }
+
+  for (const actie of ACTIES) {
+    const aanleidingen = aanleidingenVoor(dossier, actie);
+    if (!aanleidingen.length) continue;
+
+    const laatste = aanleidingen[aanleidingen.length - 1];
+
+    /* OUDERE AANLEIDINGEN WORDEN NIET INGEHAALD. Wie twee keer is uitgenodigd
+       en de eerste keer geen herinnering kreeg, krijgt er nu geen twee. Dat
+       verzwijgen zou wel makkelijk zijn, dus staat het in `gemist` — voor het
+       beheerscherm en niet voor de motor. */
+    for (const a of aanleidingen.slice(0, -1)) {
+      if (!alAfgegaan(dossier, a.aanleiding)) {
+        gemist.push({ actie: actie.sleutel, aanleiding: a.aanleiding, op: a.op });
+      }
+    }
+
+    if (alAfgegaan(dossier, laatste.aanleiding)) continue;
+
+    if (!laatste.geldigNu) {
+      gemist.push({ actie: actie.sleutel, aanleiding: laatste.aanleiding, op: laatste.op });
+      continue;
+    }
+
+    const ctx = maakContext({ ...opties, dossier, nu, aanleidingOp: laatste.op });
+    const bezwaar = actie.nietAls ? actie.nietAls(ctx) : null;
+    if (bezwaar) {
+      geblokkeerd.push({ actie: actie.sleutel, aanleiding: laatste.aanleiding, waarom: bezwaar });
+      continue;
+    }
+
+    const klaarOp = Date.parse(laatste.op) + actie.wachttijdMs;
+    const regel = {
+      actie: actie.sleutel,
+      nummer: actie.nummer,
+      eis: actie.eis,
+      kanaal: actie.kanaal,
+      bestemming: actie.bestemming,
+      aanleiding: laatste.aanleiding,
+      aanleidingOp: laatste.op,
+      klaarOp: new Date(klaarOp).toISOString(),
+    };
+    if (nu < klaarOp) {
+      wacht.push({ ...regel, nogMs: klaarOp - nu });
+      continue;
+    }
+    open.push(regel);
+  }
+
+  return { open, wacht, geblokkeerd, gedaan, gemist, eindstand: null };
+}
+
+/* ============================================================================
+   VOERUIT — DE ENIGE PLEK DIE EEN ADAPTER AANROEPT
+   ========================================================================== */
+
+/**
+ * Welke adapter heeft deze actie nodig?
+ *
+ * DIT WORDT VOORAF GEMETEN EN NIET ONDERWEG. Een ontbrekende adapter is geen
+ * mislukte actie maar een actie die NIET IS UITGEVOERD, en dat verschil
+ * bepaalt wat er daarna gebeurt: een mislukte actie staat in het grootboek en
+ * gaat nooit meer af (regel B), een niet-uitgevoerde actie hoort opnieuw
+ * aangeboden te kunnen worden. Gemeten in de wachtrijtoets: zonder deze
+ * voorcontrole werd een actie zonder mailadapter geboekt als 'afgegaan,
+ * mislukt' — en was zij daarmee voorgoed weg, terwijl er niets was gebeurd.
+ */
+export function benodigdeAdapters(actie) {
+  const uit = [];
+  if (actie.kanaal === KANAAL.MAIL || actie.kanaal === KANAAL.INTERNE_TOEWIJZING) uit.push('mail');
+  if (actie.crmstatussen.length) uit.push('crm');
+  return uit;
+}
+
+async function doeMail(actie, ctx, bericht, aanleiding, adapters) {
+  const mail = adapters.mail;
+
+  /* ACTIE 1 GAAT VIA DE BESTAANDE, SPECIFIEKE WEG. `stuurRapportage()` draagt
+     zijn eigen idempotentiesleutel (rapport_id + ontvanger) en zijn eigen
+     terugval bij ONVOLDOENDE_DATA. Die hier nabouwen zou twee rapportagemails
+     opleveren die bij de eerste wijziging uiteenlopen. */
+  if (actie.sleutel === 'RAPPORTAGE_VERSTREKKING') {
+    const u = await mail.stuurRapportage({
+      aan: ctx.ontvanger, naam: ctx.naam, titel: ctx.titel, link: ctx.link,
+      vervalt: ctx.vervalt, rapport_id: ctx.rapport_id, status: ctx.rapportstatus,
+    });
+    return { ok: u.ok === true, adapter: u.adapter || null, waarom: u.fout || null, via: 'stuurRapportage' };
+  }
+
+  const u = await mail.stuurOpvolging({
+    aan: ctx.ontvanger,
+    onderwerp: bericht.onderwerp,
+    tekst: bericht.tekst,
+    aanleiding,
+  });
+  return { ok: u.ok === true, adapter: u.adapter || null, waarom: u.fout || null, via: 'stuurOpvolging' };
+}
+
+function doeCrm(actie, ctx, adapters) {
+  if (!actie.crmstatussen.length) return [];
+  const crm = adapters.crm;
+  const uit = [];
+  for (const naar of actie.crmstatussen) {
+    const u = crm.zetStatus(ctx.rapport_id, naar);
+    uit.push({ naar, ok: u.ok === true, waarom: u.waarom || null, van: u.van || null });
+    /* EEN GEWEIGERDE STAP STOPT DE REEKS. Doorlopen zou de volgende fase
+       proberen vanaf een stand die er niet is, en dan staat er een tweede
+       weigering met een reden die de eerste verbergt. */
+    if (!u.ok) break;
+  }
+  return uit;
+}
+
+/**
+ * Voert één geplande actie uit. De ENIGE weg naar buiten.
+ *
+ * @param {object|string} regel een regel uit `plan().open`, of een actiesleutel
+ *   (dan wordt het plan zelf gemaakt en geweigerd als de actie niet open staat)
+ * @param {object} opties {dossier, adapters, rapport, kwalificatie, contact,
+ *   geleverd, bestemming, nu, door}
+ * @returns {Promise<{ok: boolean, dossier: object, regel: object, uitkomst: object}>}
+ */
+export async function voerUit(regel, opties = {}) {
+  const { dossier, adapters = {}, nu = Date.now(), door = 'de opvolging' } = opties;
+  if (!dossier) return { ok: false, waarom: 'er is geen dossier meegegeven' };
+
+  let planregel = regel;
+  if (typeof regel === 'string') {
+    const p = plan(dossier, opties);
+    planregel = p.open.find((r) => r.actie === regel);
+    if (!planregel) {
+      const gb = p.geblokkeerd.find((r) => r.actie === regel);
+      const w = p.wacht.find((r) => r.actie === regel);
+      return {
+        ok: false,
+        dossier,
+        waarom: gb
+          ? `${regel} staat niet open: ${gb.waarom}`
+          : w
+            ? `${regel} wacht nog tot ${w.klaarOp}`
+            : `${regel} staat niet open voor dit dossier`,
+      };
+    }
+  }
+
+  const actie = ACTIE[planregel.actie];
+  if (!actie) return { ok: false, dossier, waarom: `'${planregel.actie}' is geen bekende opvolgactie` };
+
+  /* DE IDEMPOTENTIEGRENDEL. Niet in `plan()` alleen: wie `voerUit()` twee keer
+     met dezelfde regel aanroept, omzeilt het plan. Daarom staat de grendel
+     hier, op de laatste plek voor de adapter. */
+  if (alAfgegaan(dossier, planregel.aanleiding)) {
+    return {
+      ok: false,
+      dossier,
+      regel: planregel,
+      waarom: `${actie.sleutel} is voor aanleiding ${planregel.aanleiding} al afgegaan; een tweede keer is een dubbel bericht`,
+    };
+  }
+
+  /* DE ADAPTERS EERST. Zie `benodigdeAdapters()`: hier niets doen is beter dan
+     half doen en boeken. */
+  const ontbreekt = benodigdeAdapters(actie).filter((naam) => !adapters?.[naam]);
+  if (ontbreekt.length) {
+    return {
+      ok: false,
+      dossier,
+      regel: planregel,
+      waarom: `${actie.sleutel} is niet uitgevoerd, want deze adapters zijn niet meegegeven: ${ontbreekt.join(', ')}. `
+        + 'Er is niets uitgegaan, dus de actie staat nog open.',
+      geweigerdDoor: 'ontbrekende adapter',
+    };
+  }
+
+  const ctx = maakContext({ ...opties, dossier, nu, aanleidingOp: planregel.aanleidingOp });
+
+  /* DE VOORWAARDE WORDT OPNIEUW GEMETEN. Tussen het plannen en het uitvoeren
+     kan het dossier veranderd zijn — in `werkAf()` gebeurt dat zelfs binnen
+     één ronde, want actie 3 verzet de stand. */
+  const bezwaar = actie.nietAls ? actie.nietAls(ctx) : null;
+  if (bezwaar) {
+    return { ok: false, dossier, regel: planregel, waarom: `${actie.sleutel} gaat niet af: ${bezwaar}` };
+  }
+
+  let bericht;
+  try {
+    bericht = bouwSjabloon(actie, ctx);
+  } catch (e) {
+    /* EEN SJABLOON DAT DE LEKPOORT NIET HAALT, GAAT NIET WEG — en de actie
+       wordt ook niet als afgegaan geboekt, want er is niets gebeurd. Dit is
+       de enige fout die wél opnieuw mag worden geprobeerd, namelijk nadat
+       iemand het sjabloon of de invoer heeft gerepareerd. */
+    return {
+      ok: false, dossier, regel: planregel,
+      waarom: `${actie.sleutel} is geweigerd voordat er iets uitging: ${e.message}`,
+      geweigerdDoor: 'lekpoort',
+    };
+  }
+
+  const uitkomst = { kanaal: actie.kanaal, onderwerp: bericht.onderwerp, sjabloonbron: bericht.bron };
+  let volgend = dossier;
+
+  if (actie.kanaal === KANAAL.MAIL || actie.kanaal === KANAAL.INTERNE_TOEWIJZING) {
+    const ontvanger = actie.bestemming === BESTEMMINGSOORT.INTERN
+      ? (opties.bestemming || INTERNE_BESTEMMING)
+      : ctx.ontvanger;
+    uitkomst.mail = await doeMail(actie, { ...ctx, ontvanger }, bericht, planregel.aanleiding, adapters);
+  }
+
+  if (actie.kanaal === KANAAL.INTERNE_TOEWIJZING) {
+    /* DE TOEWIJZING ZELF. Geen statusovergang, dus geen `verzet()`: dit is het
+       veld dat `nieuwDossier()` aanmaakt en dat tot nu toe geen schrijver had. */
+    volgend = { ...volgend, toegewezen_aan: TOEWIJZING_BESTEMMING };
+    uitkomst.toegewezen_aan = TOEWIJZING_BESTEMMING;
+  }
+
+  if (actie.kanaal === KANAAL.TAAK) {
+    /* DE TAAK LANDT OP `vervolgactie`, dat `dossierstand()` al leest. Zo wordt
+       zij zichtbaar op het scherm dat er al is, in plaats van op een tweede
+       takenlijst die niemand opent. Het grootboek houdt ze alle negen; het
+       veld houdt de huidige. */
+    volgend = {
+      ...volgend,
+      vervolgactie: {
+        actie: actie.sleutel,
+        wat: bericht.onderwerp,
+        toelichting: bericht.tekst,
+        voor: volgend.toegewezen_aan || TOEWIJZING_BESTEMMING,
+        op: new Date(nu).toISOString(),
+      },
+    };
+    uitkomst.taak = volgend.vervolgactie.wat;
+  }
+
+  const crmstappen = doeCrm(actie, ctx, adapters);
+  if (crmstappen.length) uitkomst.crm = crmstappen;
+
+  /* DE GESPREKSOVERGANG GAAT ALTIJD DOOR `verzet()`. Niet omdat het netter is,
+     maar omdat `verzet()` de poort EN de historieregel is: een veld dat hier
+     rechtstreeks werd gezet, zou een stand opleveren waarvan niemand kan zien
+     wie hem zette. */
+  if (actie.gevolg) {
+    const r = verzet(volgend, actie.gevolg.naar, {
+      door, waarom: actie.gevolg.waarom, nu,
+      rapport: ctx.rapport, kwalificatie: ctx.kwalificatie,
+    });
+    uitkomst.overgang = r.ok
+      ? { naar: actie.gevolg.naar, ok: true }
+      : { naar: actie.gevolg.naar, ok: false, waarom: r.waarom };
+    if (r.ok) volgend = r.dossier;
+  }
+
+  const mailOk = uitkomst.mail ? uitkomst.mail.ok : true;
+  const crmOk = crmstappen.every((s) => s.ok);
+  const overgangOk = uitkomst.overgang ? uitkomst.overgang.ok : true;
+  const ok = mailOk && crmOk && overgangOk;
+
+  /* HET GROOTBOEK. Draagt met opzet geen naam, geen e-mailadres en geen
+     telefoonnummer — zie de koptekst. `bestemming` is de SOORT en niet het
+     adres. */
+  const boeking = {
+    actie: actie.sleutel,
+    nummer: actie.nummer,
+    aanleiding: planregel.aanleiding,
+    kanaal: actie.kanaal,
+    bestemming: actie.bestemming,
+    sjabloon: actie.sjabloon,
+    op: new Date(nu).toISOString(),
+    ok,
+    mail: uitkomst.mail ? { ok: uitkomst.mail.ok, adapter: uitkomst.mail.adapter, via: uitkomst.mail.via, waarom: uitkomst.mail.waarom } : null,
+    crm: crmstappen.length ? crmstappen : null,
+    overgang: uitkomst.overgang || null,
+  };
+  volgend = { ...volgend, opvolging: [...grootboek(volgend), boeking] };
+
+  return { ok, dossier: volgend, regel: planregel, uitkomst, boeking };
+}
+
+/**
+ * Plan en voer alles uit wat nu open staat, in tabelvolgorde.
+ *
+ * Het plan wordt ÉÉN keer gemaakt en daarna uitgevoerd. Opnieuw plannen na
+ * elke actie zou actie 1 en 4 hun aanleiding afnemen zodra actie 3 de stand
+ * heeft verzet; zij stonden op het moment van plannen wél open, en dat moment
+ * is wat telt.
+ */
+export async function werkAf(dossier, opties = {}) {
+  const p = plan(dossier, opties);
+  let huidig = dossier;
+  const uitgevoerd = [];
+  const geweigerd = [];
+  for (const regel of p.open) {
+    const u = await voerUit(regel, { ...opties, dossier: huidig });
+    if (u.dossier) huidig = u.dossier;
+    (u.boeking ? uitgevoerd : geweigerd).push({ actie: regel.actie, ok: u.ok, waarom: u.waarom || null });
+  }
+  return { dossier: huidig, plan: p, uitgevoerd, geweigerd };
+}
+
+/* ============================================================================
+   DE WACHTRIJ — DE BESTAANDE, MET EEN ANDERE WERKER
+   ----------------------------------------------------------------------------
+   Waarom een wachtrij voor iets wat geen PDF drukt: een ronde over de
+   openstaande dossiers levert per dossier tot vier adapteraanroepen op, en
+   die gaan bij een live adapter over het netwerk. `GRENZEN.gelijktijdig`
+   houdt dat begrensd en `uitzonderingen` bewaart wat niet lukte, met dezelfde
+   grenzen en hetzelfde beheerpad als de rapportagewachtrij.
+
+   DEZE WACHTRIJ HERKANST NIET OP EEN MISLUKTE MAIL, en dat wijkt af van de
+   rapportagewachtrij. Regel B: een afgegane actie gaat niet opnieuw af. Wat
+   hier in `uitzonderingen` belandt, is dus alleen het geval waarin `voerUit()`
+   WEIGERDE — een geweigerd sjabloon, een ontbrekende adapter — en daar is
+   opnieuw aanbieden wel zinvol, want er is niets uitgegaan.
+
+   DE RIJ IS NIET PERSISTENT, net als de rapportagewachtrij. Bij een herstart
+   is hij leeg. Dat is hier ongevaarlijk en bij rapportages niet: het
+   grootboek staat in het dossier, dus de volgende ronde plant precies wat nog
+   open staat. Een verloren opvolgactie is uitgesteld, niet verdwenen.
+   ========================================================================== */
+export function maakOpvolgwachtrij({ adapters, grenzen = GRENZEN, bewaar = null, basis = {} } = {}) {
+  const wachtrij = new Wachtrij(async (taak) => {
+    const u = await voerUit(taak.regel, { ...basis, ...taak, adapters });
+    if (!u.boeking) {
+      /* Er is niets uitgegaan. Dit mag in de uitzonderingenwachtrij. */
+      throw new Error(u.waarom || 'de opvolgactie is geweigerd');
+    }
+    if (bewaar) await bewaar(u.dossier, u);
+    return u;
+  }, grenzen);
+  return wachtrij;
+}
+
+/* ============================================================================
+   DE GEÏSOLEERDE MAILOMGEVING
+   ----------------------------------------------------------------------------
+   §12 vraagt er één, en het woord dat telt is GEÏSOLEERD en niet 'test'. Drie
+   grendels, en elk is apart te meten:
+
+     1. DE ADAPTERS STAAN IN TESTMODUS. Dan verstuurt `doe()` in mail.js niets
+        en legt alles vast in `verzonden`; elke uitkomst draagt
+        `adapter: 'test'`, zodat een bericht nooit per ongeluk als verzonden
+        geldt.
+     2. DE VERZENDWEG WEIGERT. Beide adapters krijgen een `verstuur` die GOOIT
+        en zijn aanroep eerst optelt. In testmodus wordt hij nooit bereikt —
+        en dat is precies de meting: `naarBuiten()` blijft nul. Zou iemand de
+        modus omzetten, dan gaat er nog steeds niets uit; dan valt het om.
+     3. ELK BERICHT GAAT NAAR ÉÉN ONBEREIKBAAR ADRES. `bestemming` overrulet
+        het e-mailadres van de aanvrager, dus zelfs een echt adres in een
+        fixture wordt nooit aan de verzendweg aangeboden.
+
+   EN HIJ KLAPT NIET STIL OM. Staat `MAIL_MODUS` of `CRM_MODUS` op live, dan
+   weigert deze functie te bouwen. Een geïsoleerde omgeving die zich door een
+   omgevingsvariabele laat openzetten, is geen isolatie maar een gewoonte.
+   ========================================================================== */
+export function maakGeisoleerdeOmgeving({
+  bestemming = TESTBESTEMMING, omgeving = process.env,
+} = {}) {
+  for (const naam of ['MAIL_MODUS', 'CRM_MODUS']) {
+    if (omgeving[naam] === 'live') {
+      throw new Error(
+        `maakGeisoleerdeOmgeving(): ${naam} staat op 'live'. Een geïsoleerde omgeving `
+        + 'bouwen terwijl de omgeving naar buiten wijst, is geen isolatie. Zet de variabele uit.'
+      );
+    }
+  }
+  if (!GERESERVEERDE_DOMEINEN.some((d) => String(bestemming).endsWith(d))) {
+    throw new Error(
+      `maakGeisoleerdeOmgeving(): '${bestemming}' staat niet onder een gereserveerd domein `
+      + `(${GERESERVEERDE_DOMEINEN.join(', ')}). Een bestemming die zou kunnen bestaan, is geen testbestemming.`
+    );
+  }
+
+  const pogingen = [];
+  const weigerendeVerzendweg = async (verzoek) => {
+    pogingen.push({ tijd: new Date().toISOString(), aan: verzoek?.aan ?? null });
+    throw new Error('de geïsoleerde mailomgeving heeft geen verzendweg naar buiten');
+  };
+
+  const mail = maakMailadapter({ modus: 'test', verstuur: weigerendeVerzendweg });
+  const crm = maakCrmAdapter({ modus: 'test', verstuur: weigerendeVerzendweg });
+
+  return {
+    mail,
+    crm,
+    adapters: { mail, crm },
+    bestemming,
+    /* Hoeveel keer er iets is aangeboden aan een weg naar buiten. Hoort nul te
+       blijven; is hij niet nul, dan is de isolatie doorbroken en niet 'bijna'. */
+    naarBuiten: () => pogingen.length,
+    pogingen,
+    /* DE BARRIÈRE ZELF, NAAR BUITEN GEBRACHT OM HEM TE KUNNEN METEN. Zonder
+       deze verwijzing is `naarBuiten() === 0` niet te onderscheiden van een
+       barrière die stilletjes zou slagen — en dan meet de toets de verwachting
+       in plaats van de werkelijkheid. Zie 'die verzendweg is een echte
+       barrière' in api/test/opvolging.test.mjs. */
+    verzendweg: weigerendeVerzendweg,
+    leeg() { mail.leegVerzonden(); crm.leeg(); pogingen.length = 0; },
+  };
+}
+
+/* ============================================================================
+   TOETSBARE VASTSTELLINGEN OVER DE TABEL ZELF
+   ========================================================================== */
+
+/** Elke bestemming die in dit bestand als standaard staat, met zijn domein. */
+export function bestemmingen() {
+  return [
+    { naam: 'TESTBESTEMMING', adres: TESTBESTEMMING },
+    { naam: 'INTERNE_BESTEMMING', adres: INTERNE_BESTEMMING },
+  ];
+}
+
+/**
+ * Staat elke standaardbestemming onder een gereserveerd domein?
+ * Gemeten en niet aangenomen: `INTERNE_BESTEMMING` is via
+ * `OPVOLGING_INTERN` overschrijfbaar, en dan kan er een echt adres staan.
+ */
+export function toetsBestemmingen() {
+  const bevindingen = [];
+  for (const b of bestemmingen()) {
+    if (!GERESERVEERDE_DOMEINEN.some((d) => b.adres.endsWith(d))) {
+      bevindingen.push({
+        naam: b.naam,
+        waarom: `'${b.adres}' staat niet onder een gereserveerd domein (${GERESERVEERDE_DOMEINEN.join(', ')}); `
+          + 'dit adres kan bestaan en dan is de omgeving niet geïsoleerd',
+      });
+    }
+  }
+  return { ok: bevindingen.length === 0, bevindingen, gemeten: bestemmingen().length };
+}
+
+/** De negen eisen uit §12, in de volgorde waarin ze daar staan. */
+export function eisen() {
+  return ACTIES.map((a) => ({ nummer: a.nummer, eis: a.eis, actie: a.sleutel, kanaal: a.kanaal }));
+}

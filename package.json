@@ -20,6 +20,8 @@
     "authority:bulletin:schrijf": "node scripts/authority/maak-bulletin.mjs --offline --schrijf",
     "authority:bulletin:online": "node scripts/authority/maak-bulletin.mjs --online",
     "authority:hermeet:online": "node scripts/authority/hermeet-relevantie.mjs",
+    "authority:producten": "node scripts/authority/maak-producten.mjs",
+    "authority:producten:schrijf": "node scripts/authority/maak-producten.mjs --schrijf",
     "profielen:verouderd": "node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd",
     "profielen:vernieuwen": "node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd --vernieuwen --aantal 25",
     "profielen:migreer": "node scripts/rapport/gebiedsprofielen/cli.mjs --migreer",

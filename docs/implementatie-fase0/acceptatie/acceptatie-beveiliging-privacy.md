@@ -1,7 +1,7 @@
 # Acceptatie — beveiliging en privacy
 
 **Reviewer:** onafhankelijk · **Perspectief:** beveiliging en privacy · **Datum:** 2026-11-29
-**Werkboom:** `/Users/mounirvanbinsbergen/projects/vibe-wt-fase0` · **Branch:** `impl/fase0-20261129`
+**Werkboom:** `<werkbomen>/vibe-wt-fase0` · **Branch:** `impl/fase0-20261129`
 **HEAD:** `34fe45f` · **Basis:** `origin/main`
 
 Opdracht was deze implementatie te laten falen. Dat is op drie punten gelukt met mutaties die de

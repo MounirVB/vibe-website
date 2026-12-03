@@ -142,18 +142,89 @@ describe('2 · een bron die niemand gebruikt wordt gemeld', () => {
     assert.ok(samenvatting(GRAAF).bronnen_ongebruikt_met_voorbehoud.includes('wetten_overheid'));
   });
 
-  test('een bron die de patroonwedstrijd van sleutelVoor() verliest, krijgt dat voorbehoud', () => {
-    /* `ibis` heet ongebruikt omdat `rvo_subsidies` in licentiepoort.mjs eerder
-       staat dan `ibis` en daarmee data/bewijs/bedrijventerreinen.json krijgt.
-       Dat is een patroonorde en geen meting, en dat moet in de bevinding staan
-       — anders absorbeert de koptelling een stille aanname. */
+  test('ibis is van ONGEBRUIKT naar GEBRUIKT gegaan en valt daarmee uit G2', () => {
+    /* ========================================================================
+       DEZE TOETS IS OMGEDRAAID OP 3 DECEMBER 2026, en de reden is precies wat
+       hij vasthield.
+
+       WAT HIJ EERST PINDE. `ibis` heette ONGEBRUIKT, en de bevinding G2 droeg
+       daarbij het voorbehoud dat hij die stand niet aan een meting te danken
+       had maar aan een PATROONORDE: `rvo_subsidies` staat in
+       licentiepoort.mjs eerder dan `ibis` en kreeg daarmee
+       `data/bewijs/bedrijventerreinen.json` toegerekend. Zonder dat
+       voorbehoud absorbeerde de koptelling een stille aanname.
+
+       WAT ER IS VERANDERD. De bedrijventerreinenlaag
+       (`scripts/rapport/bedrijventerreinen/`) is gebouwd en leest
+       `data/bedrijventerreinen/ibis-kenmerken.json`. Dat bestand draagt als
+       `bron` de BRONHOUDER — 'IBIS Bedrijventerreinen (Interprovinciaal
+       Overleg)' — en de hoster staat apart in `kanaal` ('WFS op
+       warmteatlas.nl (GeoServer, gehost door RVO)'). `sleutelVoor()` geeft op
+       die naam één treffer: `ibis`, `dubbelzinnig: false`. Gemeten in deze
+       sessie: `gelezen_door: ['scripts/rapport/bedrijventerreinen/haal.mjs']`.
+
+       GEVOLG, en dat is wat hier nu wordt gepind: `ibis` heeft een afnemer en
+       is dus niet langer ongebruikt. Hij valt uit G2 en uit de lijst met
+       voorbehoud. De telling ging van 14 ongebruikte bronnen naar 13.
+
+       DE DUBBELZINNIGHEID IS NIET WEG, en daarom staat zij hier nog. Hetzelfde
+       register wordt in twee bestanden anders benoemd, en de graaf volgt
+       BEIDE — per bestand, niet per bron:
+
+         data/bewijs/bedrijventerreinen.json      → rvo_subsidies, dubbelzinnig
+           (`bron` noemt de HOSTER: "… via WFS op warmteatlas.nl (GeoServer,
+            aanbieder RVO)"; `alle_passend` is ['rvo_subsidies', 'ibis'] en
+            de patroonorde kiest de eerste)
+         data/bedrijventerreinen/ibis-kenmerken.json → ibis, niet dubbelzinnig
+           (`bron` noemt de BRONHOUDER; de hoster staat in `kanaal`)
+
+       Dat verschil is geen defect van de graaf maar een afwijking tussen twee
+       provenancevelden, en zolang hij bestaat hoort hij meetbaar te zijn.
+       ===================================================================== */
     const info = GRAAF.bronnen.get('ibis');
-    assert.deepEqual(info.ambigu_toegerekend, ['data/bewijs/bedrijventerreinen.json']);
+    assert.equal(info.ongebruikt, false,
+      'ibis heeft sinds de bedrijventerreinenlaag een afnemer; hij hoort niet meer ongebruikt te heten');
+    assert.deepEqual(info.datasets, ['data/bedrijventerreinen/ibis-kenmerken.json'],
+      'de dataset die hem gebruikt, hoort aan de bron te hangen');
+    assert.equal(GRAAF.datasets.get('data/bedrijventerreinen/ibis-kenmerken.json').gelezen_door
+      .includes('scripts/rapport/bedrijventerreinen/haal.mjs'), true,
+      'de afnemer is `scripts/rapport/bedrijventerreinen/haal.mjs`; leest niemand dat bestand meer, dan '
+      + 'is ibis opnieuw ongebruikt en hoort deze toets terug te worden gedraaid');
+
     const g2 = GRAAF.bevindingen.find((b) => b.code === 'G2' && b.wat === 'ibis');
-    assert.equal(g2.ernst, 'AANDACHT');
-    assert.match(g2.waarom, /bedrijventerreinen\.json/);
-    assert.match(g2.waarom, /G4/, 'de bevinding moet naar de dubbelzinnigheid verwijzen');
-    assert.ok(samenvatting(GRAAF).bronnen_ongebruikt_met_voorbehoud.includes('ibis'));
+    assert.equal(g2, undefined, 'een gebruikte bron hoort geen G2-bevinding over ongebruik te krijgen');
+    assert.ok(!samenvatting(GRAAF).bronnen_ongebruikt_met_voorbehoud.includes('ibis'));
+
+    /* DE DUBBELZINNIGHEID BLIJFT GEMETEN. `ambigu_toegerekend` staat er nog, en
+       dat is nu het énige wat van de oude stand overblijft. */
+    assert.deepEqual(info.ambigu_toegerekend, ['data/bewijs/bedrijventerreinen.json'],
+      'het andere bedrijventerreinenbestand noemt de hoster en gaat daarom naar rvo_subsidies; die '
+      + 'dubbelzinnigheid is niet opgelost en hoort zichtbaar te blijven');
+    const hoster = datasetBronnen().get('data/bewijs/bedrijventerreinen.json').bronnen[0];
+    assert.equal(hoster.sleutel, 'rvo_subsidies');
+    assert.equal(hoster.dubbelzinnig, true);
+    assert.deepEqual(hoster.alle_passend, ['rvo_subsidies', 'ibis'],
+      'beide sleutels passen op die bronnaam; de patroonorde kiest, en dat is geen meting');
+    const houder = datasetBronnen().get('data/bedrijventerreinen/ibis-kenmerken.json').bronnen[0];
+    assert.equal(houder.sleutel, 'ibis');
+    assert.equal(houder.dubbelzinnig, false,
+      'het nieuwe bestand noemt de bronhouder en de hoster apart; daar is niets te kiezen');
+  });
+
+  test('wetten_overheid is de ENIGE bron die nog ongebruikt is MET voorbehoud', () => {
+    /* De helft van de oude toets die nog wél iets meet. Vóór de
+       bedrijventerreinenlaag stonden hier twee bronnen; nu één. Komt er een
+       derde bij, of valt deze weg, dan is dat een verschuiving die iemand
+       hoort te zien. */
+    const s = samenvatting(GRAAF);
+    assert.deepEqual(s.bronnen_ongebruikt_met_voorbehoud, ['wetten_overheid'],
+      `gemeten: ${JSON.stringify(s.bronnen_ongebruikt_met_voorbehoud)}. Was ['ibis', 'wetten_overheid'] `
+      + 'tot ibis een afnemer kreeg.');
+    assert.equal(s.bronnen_ongebruikt, 13,
+      `gemeten ${s.bronnen_ongebruikt} ongebruikte bronnen; was 14 tot de bedrijventerreinenlaag ibis ging lezen`);
+    /* De som hard + met voorbehoud wordt al gepind in '13 bronnen hangen
+       nergens'; die bewering staat hier met opzet niet een tweede keer. */
+    assert.equal(s.bronnen_ongebruikt_hard, 12);
   });
 
   test('een bron zonder voorbehoud houdt de kale MELDING — anders zegt AANDACHT niets', () => {

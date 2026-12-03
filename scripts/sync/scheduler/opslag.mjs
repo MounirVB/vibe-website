@@ -89,6 +89,14 @@ export const REGEL = {
   PROFIEL_HERBEREKEND: 'PROFIEL_HERBEREKEND',
   PROFIEL_OVERGESLAGEN: 'PROFIEL_OVERGESLAGEN',
   UITGIFTE_BESCHERMD: 'UITGIFTE_BESCHERMD',
+  /* De vier afgeleide lagen die §34 na de gebiedsprofielen noemt. Drie soorten
+     en niet één: een laag die ONGEWIJZIGD terugkomt is iets anders dan een laag
+     die MISLUKTE, en een verworpen momentopname is weer iets anders dan beide —
+     die laatste betekent dat de bevestiging een halve berekening heeft
+     tegengehouden, en dat is het bewijs van de grendel uit §37. */
+  AFGELEIDE_BIJGEWERKT: 'AFGELEIDE_BIJGEWERKT',
+  AFGELEIDE_MISLUKT: 'AFGELEIDE_MISLUKT',
+  AFGELEIDE_VERWORPEN: 'AFGELEIDE_VERWORPEN',
   HERSTEL_WEESSTAGE: 'HERSTEL_WEESSTAGE',
   HERSTEL_TAAK: 'HERSTEL_TAAK',
   HERSTEL_TERUGVAL: 'HERSTEL_TERUGVAL',

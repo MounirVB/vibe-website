@@ -527,16 +527,76 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
      vereisten vervult. Zonder deze kaart zouden er twee lijsten bestaan die
      langzaam uiteenlopen. */
   const VERVULT = {
-    jaarnota: ['energiefacturen'],
-    kwartierdata: ['kwartierdata'],
-    transportvermogen: ['transportvermogen_kw', 'aansluiting'],
-    installaties: ['bestaande_zonnepanelen', 'bestaande_batterij_kwh', 'laadinfrastructuur', 'klimaatinstallaties', 'ems_aanwezig'],
-    bestaande_opwek: ['bestaande_zonnepanelen'],
-    dakconstructie: [],
+    jaarnota: { gegevens: ['energiefacturen'] },
+    kwartierdata: { gegevens: ['kwartierdata'] },
+    transportvermogen: { gegevens: ['transportvermogen_kw', 'aansluiting'] },
+    installaties: {
+      gegevens: ['bestaande_zonnepanelen', 'bestaande_batterij_kwh', 'laadinfrastructuur', 'klimaatinstallaties', 'ems_aanwezig'],
+    },
+    bestaande_opwek: { gegevens: ['bestaande_zonnepanelen'] },
+    /* ======================================================================
+       DAKCONSTRUCTIE — DE NAAD DIE NIVEAU 3 ONBEREIKBAAR MAAKTE
+       ----------------------------------------------------------------------
+       HIER STOND `dakconstructie: []`. Een lege lijst, dus geen enkel
+       §8-gegeven vervulde deze vereiste — terwijl `NIVEAUVEREISTEN[3]` hem
+       eist. GEVOLG, en het is precies gemeten: met alle vijf kerngegevens én
+       een kwalificatie kwam `hoogste_niveau` uit op 2, `businesscase()`
+       leverde `niveau: 2`, en de offerteroute weigerde met 'er is nog geen
+       businesscase vastgelegd'. Niveau 3 was langs deze weg onbereikbaar —
+       niet door een ontbrekend gegeven, maar doordat de ene laag iets eiste
+       dat de andere nooit kon leveren. Twee lagen met groene toetsen, en
+       daartussen een vereiste die niemand vervulde.
+
+       WAAROM DE DAKMODULE HEM VERVULT, EN NIET EEN NIEUW VRAAGVELD. Wat
+       niveau 3 van het dak nodig heeft, is de bovengrens voor zonnestroom:
+       hoeveel oppervlak er is en hoeveel daarvan bruikbaar is. Dat MEET de
+       dakmodule van niveau 1 al, uit de BAG en de dakvlakken. Een vraagveld
+       'hoe sterk is uw dakconstructie?' zou een antwoord opleveren dat de
+       aanvrager niet kan geven en waar niemand op kan rekenen.
+
+       WAT DE DAKMODULE NIET MEET, en dat reist mee als voorbehoud: of de
+       constructie het gewicht DRAAGT. Dat staat al letterlijk in de
+       rapportage zelf — "de dakconstructie moet het gewicht dragen" en "op
+       afstand niet vast te stellen" — en vraagt een opname op locatie. De
+       businesscase die hierop rust, draagt dat voorbehoud dus ook; zie
+       `voorbehouden` in de uitkomst van deze functie.
+
+       EEN VOORBEHOUD IS GEEN ONTBREKEND GEGEVEN. Het verschil doet ertoe: een
+       ontbrekend gegeven blokkeert, een voorbehoud reist mee. Wie dit
+       omdraait, krijgt óf een businesscase die nooit mag, óf een businesscase
+       die doet alsof het dak is gekeurd.
+       ==================================================================== */
+    dakconstructie: {
+      gegevens: [],
+      uit_module: 'dak',
+      voorbehoud:
+        'Het bruikbare dakoppervlak komt uit de dakmodule van de eerste rapportage: gemeten uit de '
+        + 'BAG en de dakvlakken. Of de constructie het gewicht van een installatie draagt, is op '
+        + 'afstand niet vast te stellen en vraagt een opname op locatie. De uitkomst hieronder rust '
+        + 'dus op het oppervlak en niet op een constructieve keuring.',
+    },
   };
+
+  /* Welke modules van de eerste rapportage GEREED zijn. Een module met status
+     LEEG of MISLUKT vervult niets: een dakmodule die niets heeft gevonden,
+     levert ook geen bovengrens. */
+  const gereedModules = new Set(
+    (rapport?.modules || [])
+      .filter((m) => (typeof m === 'string' ? false : m?.status === 'GEREED'))
+      .map((m) => m.sleutel)
+      .filter(Boolean),
+  );
+
   const vervuld = new Set();
-  for (const [vereiste, sleutels] of Object.entries(VERVULT)) {
-    if (sleutels.length && sleutels.some((s) => beschikbaar.has(s))) vervuld.add(vereiste);
+  const voorbehouden = [];
+  for (const [vereiste, regel] of Object.entries(VERVULT)) {
+    const uitGegeven = regel.gegevens.some((s) => beschikbaar.has(s));
+    const uitModule = Boolean(regel.uit_module) && gereedModules.has(regel.uit_module);
+    if (!uitGegeven && !uitModule) continue;
+    vervuld.add(vereiste);
+    if (uitModule && regel.voorbehoud) {
+      voorbehouden.push({ vereiste, uit_module: regel.uit_module, voorbehoud: regel.voorbehoud });
+    }
   }
 
   const haalbaar = [];
@@ -552,6 +612,11 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
     geldig, fouten, markeringen,
     voorkennis,
     vervulde_vereisten: [...vervuld],
+    /* DE VOORBEHOUDEN BIJ WAT ER IS VERVULD. Een vereiste die uit een module
+       van de eerste rapportage komt in plaats van uit een opgave van de
+       aanvrager, reist met zijn grens mee. Wie deze lijst negeert, levert een
+       businesscase uit die stiller is dan de rapportage waarop hij rust. */
+    voorbehouden,
     haalbaar,
     hoogste_niveau: hoogste.niveau,
     hoogste_label: NIVEAULABEL[hoogste.niveau],

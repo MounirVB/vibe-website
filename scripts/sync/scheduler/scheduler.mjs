@@ -22,6 +22,12 @@
      scripts/sync/invalidatie.mjs     invalidatieplan() en herbouwketen()
      scripts/rapport/engine.mjs       de berekening van een profiel
      scripts/sync/proefaanvraag.mjs   het netwerksurrogaat: nul verzoeken
+     scripts/seo/pseo/kandidaten.mjs  de SEO-publicatiekandidaten met advies
+     scripts/authority/maak-
+       producten.mjs                  bouwUitgifte(): vier producten plus de
+                                      poorten Q1–Q8
+     scripts/rapport/gebiedsprofielen/
+       opslag.mjs                     de profielindex en het atomair schrijven
 
    WAT DE BESTAANDE WACHTRIJ NIET KON, exact benoemd
 
@@ -47,19 +53,29 @@
    Het inschrijven in een planner is dus een handeling van de hoofdsessie, en
    wat zij daarvoor nodig heeft, staat in `draaiboek()` — die laag bestond al.
 
+   DE VIER STAPPEN NA DE PROFIELEN STAAN IN `lagen.mjs` en worden hier ÉÉN KEER
+   per cyclus aangeroepen, na alle brontaken: de geografische herberekening, de
+   SEO-publicatiekandidaten, de Authority-producten en de dashboardstatussen.
+   §34 noemt ze met zoveel woorden; tot deze ronde kende de cyclus ze niet.
+   Gemeten: het journaal van een volle cyclus droeg veertien soorten regels en
+   geen enkele over een van die vier. Een mislukte laag maakt de cyclus ROOD —
+   zie `verslag.oordeel` — en laat de aanwijzing van die laag op de vorige,
+   volledige momentopname staan.
+
    TWEE GRENZEN DIE HIER HARDOP STAAN, zodat niemand de uitvoer ruimer leest
    dan zij is.
 
-   1. DE SCHEDULER HERBEREKENT PROFIELEN, NIET DE SEO-KETEN. `invalidatieplan()`
-      levert ook de herbouwketen van de paginageneratie — `bouw-routes.mjs`,
-      `genereer.mjs`, `sitemap.mjs`. Die opdrachten worden hier GEMELD en NIET
-      uitgevoerd. Reden: die scripts schrijven gecommitte HTML en datasets in de
-      repositoriewortel, en in een werkboom waar meerdere sessies tegelijk
-      werken is dat een beslissing van een mens. Dat is dezelfde grens die
-      `invalidatie.mjs` in zijn kop stelt, en zij is hier niet opgerekt.
-      Gevolg, en dat is de eerlijke lezing: na een bronwijziging zijn de
-      PROFIELEN bij, en staan de 431 gegenereerde pagina's nog op de oude
-      gegevens totdat iemand die keten draait.
+   1. DE SCHEDULER ACTUALISEERT DE SEO-KANDIDATENLIJST, NIET DE PAGINA'S.
+      `invalidatieplan()` levert ook de herbouwketen van de paginageneratie —
+      `bouw-routes.mjs`, `genereer.mjs`, `sitemap.mjs`. Die opdrachten worden
+      hier GEMELD en NIET uitgevoerd. Reden: die scripts schrijven gecommitte
+      HTML en datasets in de repositoriewortel, en in een werkboom waar
+      meerdere sessies tegelijk werken is dat een beslissing van een mens. Dat
+      is dezelfde grens die `invalidatie.mjs` in zijn kop stelt, en zij is hier
+      niet opgerekt. Gevolg, en dat is de eerlijke lezing: na een bronwijziging
+      zijn de PROFIELEN en de KANDIDATENLIJST bij, en staan de 431
+      gegenereerde pagina's nog op de oude gegevens totdat iemand die keten
+      draait.
 
    2. DE SCHEDULER SCHRIJFT GEEN GECOMMITTE DATASET. Een nieuwe bronversie komt
       in zijn eigen versieopslag onder de werkmap; `data/geo/…json` blijft staan
@@ -90,7 +106,8 @@ import {
 } from './opslag.mjs';
 import { vergelijk, samenvatting as vatSamen, AARD } from './detectie.mjs';
 import { tempoper } from './tempo.mjs';
-import { taakregister, foutsoortVan, OPHAALSOORT } from './taken.mjs';
+import { taakregister, foutsoortVan, OPHAALSOORT, taaksleutelVan } from './taken.mjs';
+import { draaiLagen, bronnamenUitDataset } from './lagen.mjs';
 import * as P from './profielen.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -163,20 +180,21 @@ export async function grondleg({ werkmap, register = taakregister(), log = () =>
   const gelegd = [];
   let gewijzigdeStaat = false;
   for (const def of Object.values(register)) {
-    if (actueleVersie(o, def.bron)) continue;
+    const sleutel = taaksleutelVan(def);
+    if (actueleVersie(o, sleutel)) continue;
     const op = await def.ophalen({ tempo: null });
     const val = def.valideren(op.waarde);
     if (!val.ok) {
       /* Een gecommitte kopie die zijn eigen validatie niet haalt, is een
          bevinding en geen grondlegging. Hij wordt NIET versie nul: dan zou een
          ongeldige dataset de referentie worden waartegen alles verder meet. */
-      journaliseer(o, REGEL.VALIDATIE_FOUT, { bron: def.bron, fase: 'grondlegging', fouten: val.fouten });
-      gelegd.push({ bron: def.bron, ok: false, fouten: val.fouten });
+      journaliseer(o, REGEL.VALIDATIE_FOUT, { bron: def.bron, taaksleutel: sleutel, fase: 'grondlegging', fouten: val.fouten });
+      gelegd.push({ bron: def.bron, sleutel, ok: false, fouten: val.fouten });
       continue;
     }
-    const taakId = `grondleg-${def.bron}`;
-    const stage = stageerVersie(o, def.bron, taakId, op.waarde);
-    const bev = bevestigVersie(o, def.bron, taakId, stage.hash);
+    const taakId = `grondleg-${sleutel}`;
+    const stage = stageerVersie(o, sleutel, taakId, op.waarde);
+    const bev = bevestigVersie(o, sleutel, taakId, stage.hash);
 
     /* De meetdatum uit het bestand zelf, via de bestaande herkomstlezer. Geen
        meetdatum betekent: géén `laatste_ok`. Dan blijft de bron staan op
@@ -220,14 +238,24 @@ export async function draaiCyclus({
   nu = Date.now(),
   haken = {},
   herberekenProfielen = true,
+  /* `true` draait alle vier de afgeleide lagen, `false` geen enkele, en een
+     object per laag (`{ geografie: true, authority: false, … }`). Dat laatste
+     is wat de storingstoetsen nodig hebben: één laag laten mislukken zonder de
+     drie andere mee te sleuren. */
+  afgeleideLagen = true,
   log = () => {},
 } = {}) {
   const gestart = Date.now();
   const o = opslag({ werkmap });
   const reg = register || taakregister({ echtOphalen: echt });
+  /* DE TEMPOGRENS HANGT AAN DE TAAK EN NIET AAN DE BRON. Twee taken van
+     dezelfde bron die elk hun eigen register lezen, doen elk hun eigen
+     verzoeken; één emmer voor beide zou de grens halveren zonder dat iemand
+     dat heeft besloten. Bij de bestaande bronnen — waar sleutel en bron gelijk
+     zijn — verandert er niets. */
   const tp = tempo || tempoper({
     standaard: { per_minuut: 30 },
-    perBron: Object.fromEntries(Object.values(reg).map((d) => [d.bron, d.tempo || { per_minuut: 30 }])),
+    perBron: Object.fromEntries(Object.values(reg).map((d) => [taaksleutelVan(d), d.tempo || { per_minuut: 30 }])),
   });
 
   journaliseer(o, REGEL.CYCLUS_START, {
@@ -259,15 +287,32 @@ export async function draaiCyclus({
 
   const uitkomsten = [];
   const mislukkingen = [];
+  /* DE LADDER IS PER BRON EN DE TAKEN ZIJN PER REGISTER, en dat loopt uiteen
+     zodra één bron twee registers draagt. `zetInWachtrij()` roept `bron()` aan
+     en weigert dus een taaksleutel die geen bronsleutel is — terecht: de ladder
+     bewaakt de bereikbaarheid van een DIENST, niet van een bestand.
+
+     Gevolg dat anders stil zou zijn: als `cbs_vestigingen` mislukt en
+     `cbs_bedrijfstakken` slaagt, zou `meldPogingGelukt(w, 'cbs')` de
+     wachtstand van de mislukte taak wissen en zou die taak de volgende cyclus
+     direct opnieuw worden aangeboden — zonder wachttijd. Daarom wordt het
+     slagen niet meteen gemeld maar GEBOEKT, en pas na alle taken gewist voor de
+     bronnen waarvan in deze cyclus GEEN taak is mislukt. */
+  const geslaagdeBronnen = new Set();
+  const misluktteBronnen = new Set();
   let resterend = 0;
   let afgerond;
   const allesAf = new Promise((klaar) => { afgerond = klaar; });
   const afvinken = () => { resterend -= 1; if (resterend <= 0) afgerond(); };
 
   rij.on('klaar', ({ taak, uitkomst }) => {
-    zetTaak(o, taak.taak_id, { status: TAAKSTATUS.GEREED, bron: taak.bron, uitkomst: uitkomst.kort });
-    journaliseer(o, REGEL.TAAK_GEREED, { cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, kort: uitkomst.kort });
-    meldPogingGelukt(w, taak.bron);
+    zetTaak(o, taak.taak_id, {
+      status: TAAKSTATUS.GEREED, bron: taak.bron, taaksleutel: taak.sleutel, uitkomst: uitkomst.kort,
+    });
+    journaliseer(o, REGEL.TAAK_GEREED, {
+      cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, taaksleutel: taak.sleutel, kort: uitkomst.kort,
+    });
+    geslaagdeBronnen.add(taak.bron);
     wisDodeLetter(o, taak.bron);
     uitkomsten.push(uitkomst);
     afvinken();
@@ -282,9 +327,12 @@ export async function draaiCyclus({
 
   rij.on('mislukt', ({ taak, fout }) => {
     const soort = foutsoortVan(fout);
-    zetTaak(o, taak.taak_id, { status: TAAKSTATUS.MISLUKT, bron: taak.bron, waarom: String(fout?.message || fout) });
+    misluktteBronnen.add(taak.bron);
+    zetTaak(o, taak.taak_id, {
+      status: TAAKSTATUS.MISLUKT, bron: taak.bron, taaksleutel: taak.sleutel, waarom: String(fout?.message || fout),
+    });
     journaliseer(o, REGEL.TAAK_MISLUKT, {
-      cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, foutsoort: soort,
+      cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, taaksleutel: taak.sleutel, foutsoort: soort,
       waarom: String(fout?.message || fout),
     });
     /* DRIE DINGEN BIJ ÉÉN MISLUKKING, en ze doen elk iets anders:
@@ -298,20 +346,22 @@ export async function draaiCyclus({
     } catch (e) {
       journaliseer(o, REGEL.TAAK_MISLUKT, { cyclus: cyclusId, bron: taak.bron, waarom: `ladder weigerde: ${e.message}` });
     }
-    mislukkingen.push({ bron: taak.bron, waarom: String(fout?.message || fout), soort });
+    mislukkingen.push({ bron: taak.bron, taaksleutel: taak.sleutel, waarom: String(fout?.message || fout), soort });
     afvinken();
   });
 
   for (const def of Object.values(reg)) {
-    const taakId = `${cyclusId}-${def.bron}`;
+    const sleutel = taaksleutelVan(def);
+    const taakId = `${cyclusId}-${sleutel}`;
     if (isAlGedaan(o, taakId)) {
-      journaliseer(o, REGEL.TAAK_DUBBEL, { cyclus: cyclusId, taak_id: taakId, bron: def.bron });
-      overgeslagen.push({ bron: def.bron, waarom: `taak ${taakId} is in een eerdere run al afgerond (idempotency)` });
+      journaliseer(o, REGEL.TAAK_DUBBEL, { cyclus: cyclusId, taak_id: taakId, bron: def.bron, taaksleutel: sleutel });
+      overgeslagen.push({ bron: def.bron, taaksleutel: sleutel, waarom: `taak ${taakId} is in een eerdere run al afgerond (idempotency)` });
       continue;
     }
     if (opgegeven.has(def.bron)) {
       overgeslagen.push({
         bron: def.bron,
+        taaksleutel: sleutel,
         waarom: `staat in de opgegeven-lijst: ${w.opgegeven.get(def.bron)?.opgegeven_waarom || 'onbekend'}`,
       });
       continue;
@@ -320,26 +370,110 @@ export async function draaiCyclus({
       const i = wachtend.get(def.bron);
       overgeslagen.push({
         bron: def.bron,
+        taaksleutel: sleutel,
         waarom: `wacht in de backoffladder; poging ${i.poging} is pas over ${Math.max(0, i.volgende - nu)} ms aan de orde`,
       });
       continue;
     }
 
-    zetTaak(o, taakId, { status: TAAKSTATUS.AANGEBODEN, bron: def.bron, cyclus: cyclusId });
-    const b = rij.bied({ taak_id: taakId, bron: def.bron, cyclus: cyclusId });
+    zetTaak(o, taakId, { status: TAAKSTATUS.AANGEBODEN, bron: def.bron, taaksleutel: sleutel, cyclus: cyclusId });
+    const b = rij.bied({ taak_id: taakId, bron: def.bron, sleutel, cyclus: cyclusId });
     if (!b.ok) {
-      zetTaak(o, taakId, { status: TAAKSTATUS.AFGEWEZEN, bron: def.bron, waarom: b.reden });
-      journaliseer(o, REGEL.TAAK_AFGEWEZEN, { cyclus: cyclusId, taak_id: taakId, bron: def.bron, reden: b.reden, retry_na: b.retryNa });
-      afgewezen.push({ bron: def.bron, reden: b.reden, retry_na: b.retryNa });
+      zetTaak(o, taakId, { status: TAAKSTATUS.AFGEWEZEN, bron: def.bron, taaksleutel: sleutel, waarom: b.reden });
+      journaliseer(o, REGEL.TAAK_AFGEWEZEN, {
+        cyclus: cyclusId, taak_id: taakId, bron: def.bron, taaksleutel: sleutel, reden: b.reden, retry_na: b.retryNa,
+      });
+      afgewezen.push({ bron: def.bron, taaksleutel: sleutel, reden: b.reden, retry_na: b.retryNa });
       continue;
     }
-    journaliseer(o, REGEL.TAAK_AANGEBODEN, { cyclus: cyclusId, taak_id: taakId, bron: def.bron, positie: b.positie });
-    aangeboden.push({ bron: def.bron, taak_id: taakId });
+    journaliseer(o, REGEL.TAAK_AANGEBODEN, {
+      cyclus: cyclusId, taak_id: taakId, bron: def.bron, taaksleutel: sleutel, positie: b.positie,
+    });
+    aangeboden.push({ bron: def.bron, taaksleutel: sleutel, taak_id: taakId });
     resterend += 1;
   }
 
   if (!resterend) afgerond();
-  await allesAf;
+  /* ====================================================================
+     DE HARTSLAG. Zonder deze vier regels eindigt een CYCLUS MET EEN
+     HERKANSING nooit, en het proces sterft met exit 13.
+
+     GEMETEN OORZAAK, en hij zit niet in dit bestand. `api/rapport/wachtrij.js`
+     r93-94 plant een herkansing met `setTimeout(...)` en roept daarop
+     `klok.unref?.()`. In een serverproces is dat juist: de HTTP-server houdt
+     de gebeurtenislus open, en een niet-geref'de timer voorkomt dat een
+     openstaande herkansing het afsluiten van de server tegenhoudt. In een
+     EENMALIG proces is er niets anders dat de lus openhoudt. Node ziet een
+     lege lus, besluit af te sluiten, en meldt:
+
+         Warning: Detected unsettled top-level await
+         (exitcode 13)
+
+     Gemeten in deze sessie: `cli.mjs acceptatie` stierf halverwege cyclus 3 —
+     de cyclus met een bron die faalt — precies tijdens de 500 ms wachttijd
+     vóór de tweede poging. Dezelfde cyclus in een losse aanroep MET een eigen
+     `setTimeout` erbij liep wel af, en dat was het bewijs.
+
+     WAAROM DE OPLOSSING HIER STAAT EN NIET IN DE WACHTRIJ. De `unref()` daar
+     is geen fout; hij hoort bij een server. Wat ontbreekt is dat een eenmalige
+     aanroeper zijn eigen lus openhoudt zolang hij op de rij wacht. Dat is de
+     verantwoordelijkheid van de aanroeper, en dit is de aanroeper.
+
+     WAAROM EEN INTERVAL EN GEEN TIMER. Een enkele `setTimeout` zou een
+     maximum op de cyclusduur zetten; een interval houdt de lus open zolang
+     hij loopt en wordt in de `finally` opgeruimd — ook als er iets gooit. De
+     tik van een seconde doet niets en kost niets; hij bestaat alleen om de lus
+     niet leeg te laten lopen.
+     ==================================================================== */
+  const hartslag = setInterval(() => {}, 1000);
+  try {
+    await allesAf;
+  } finally {
+    clearInterval(hartslag);
+  }
+
+  /* De ladder pas nu wissen, en alleen voor bronnen zonder mislukking. Zie de
+     noot bij `geslaagdeBronnen`. */
+  for (const b of geslaagdeBronnen) {
+    if (misluktteBronnen.has(b)) continue;
+    try { meldPogingGelukt(w, b); } catch { /* stond niet in de ladder */ }
+  }
+
+  /* ---- 3b · de vier afgeleide lagen die §34 na de profielen noemt ----
+     NA ALLE BRONTAKEN en één keer, niet per bron. De reden staat in de kop van
+     `lagen.mjs`: de kandidatenlijst en de Authority-producten zijn landelijke
+     artefacten en het dashboard is één beeld over alles. */
+  let lagen = null;
+  if (afgeleideLagen) {
+    const bronbinding = Object.values(reg).map((def) => ({
+      sleutel: taaksleutelVan(def),
+      bron: def.bron,
+      dataset: def.dataset || null,
+      /* De bronnaamvelden van de ACTUELE versie, zodat een kandidaat die een
+         bron bij naam noemt ('Stichting Mijnaansluiting.nl — WFS …') aan deze
+         taak gebonden kan worden. Zonder dit zouden alleen kandidaten die het
+         datasetpad citeren te binden zijn, en dat zijn er gemeten twee. */
+      namen: [...bronnamenUitDataset(actueleWaarde(o, taaksleutelVan(def)))],
+    }));
+    lagen = await draaiLagen(o, {
+      cyclusId,
+      staat,
+      bronbinding,
+      nu,
+      lagen: typeof afgeleideLagen === 'object' ? afgeleideLagen : undefined,
+      haken,
+      log,
+      cyclus: {
+        cyclus: cyclusId,
+        oordeel: mislukkingen.length ? 'FAIL' : 'PASS',
+        duur_ms: Date.now() - gestart,
+        aangeboden,
+        mislukkingen,
+        verzoeken_naar_buiten: uitkomsten.reduce((n, u) => n + (u.verzoeken || 0), 0),
+        profielen_herberekend: uitkomsten.reduce((n, u) => n + (u.profielen?.herberekend || 0), 0),
+      },
+    });
+  }
 
   /* ---- 4 · afsluiten: staat en ladder vastleggen ---- */
   bewaarStaat(staat, o.werkmap);
@@ -369,8 +503,32 @@ export async function draaiCyclus({
     profielen_herberekend: uitkomsten.reduce((n, u) => n + (u.profielen?.herberekend || 0), 0),
     profielen_overgeslagen: uitkomsten.reduce((n, u) => n + (u.profielen?.overgeslagen || 0), 0),
     profielfouten: uitkomsten.flatMap((u) => u.profielen?.fouten || []),
+    /* De vier afgeleide lagen, met per laag de samenvatting en zonder de volle
+       momentopname: de kandidatenvingerafdruk alleen is al 78 regels en een
+       cyclusverslag is bedoeld om gelezen te worden. De volle momentopname
+       staat in `afgeleiden/<laag>/versies/<hash>.json`. */
+    lagen: lagen
+      ? Object.fromEntries(Object.entries(lagen).map(([naam, l]) => [naam, {
+        ok: l.ok,
+        hash: l.hash,
+        ongewijzigd: l.ongewijzigd,
+        duur_ms: l.duur_ms,
+        waarom: l.waarom || null,
+        kort: kortoverLaag(naam, l),
+      }]))
+      : null,
+    lagen_niet_gedraaid: lagen ? null : 'afgeleideLagen stond uit; de geografische herberekening, de '
+      + 'SEO-kandidaten, de Authority-producten en de dashboardstatussen zijn NIET GEDRAAID',
   };
-  verslag.oordeel = mislukkingen.length === 0 && verslag.profielfouten.length === 0 ? 'PASS' : 'FAIL';
+  const laagfouten = lagen ? Object.values(lagen).filter((l) => l && l.ok === false) : [];
+  verslag.laagfouten = laagfouten.map((l) => ({ laag: l.laag, waarom: l.waarom }));
+  /* EEN MISLUKTE AFGELEIDE LAAG MAAKT DE CYCLUS ROOD. Zou hij dat niet doen,
+     dan zou een cyclus waarin de Authority-poort rood stond PASS heten en
+     niemand zou merken dat de producten een cyclus achterlopen. De bronversies
+     zijn dan wél bevestigd — dat is juist, want die zijn volledig; alleen de
+     afgeleide momentopname is niet aangewezen. */
+  verslag.oordeel = mislukkingen.length === 0 && verslag.profielfouten.length === 0 && laagfouten.length === 0
+    ? 'PASS' : 'FAIL';
   journaliseer(o, REGEL.CYCLUS_EINDE, {
     cyclus: cyclusId,
     duur_ms: verslag.duur_ms,
@@ -379,8 +537,32 @@ export async function draaiCyclus({
     mislukt: mislukkingen.length,
     verzoeken: verslag.verzoeken_naar_buiten,
     profielen_herberekend: verslag.profielen_herberekend,
+    lagen_mislukt: laagfouten.map((l) => l.laag),
   });
   return verslag;
+}
+
+/** Eén regel per afgeleide laag, met het getal dat die laag draagt. */
+function kortoverLaag(naam, l) {
+  if (!l?.ok) return `MISLUKT — ${l?.waarom || 'onbekend'}`;
+  const m = l.momentopname;
+  const staart = l.ongewijzigd ? ' (ongewijzigd)' : '';
+  if (naam === 'geografie') {
+    return `${m.gedekt}/${m.gemeenten_in_register} gemeenten met gebiedsprofiel, `
+      + `${m.weesprofielen.length} weesprofiel(en), ${m.naamafwijkingen.length} naamafwijking(en)${staart}`;
+  }
+  if (naam === 'seo') {
+    return `${m.kandidaten} publicatiekandidaten, ${m.indexeerbaar} indexeerbaar, niet gepubliceerd${staart}`;
+  }
+  if (naam === 'authority') {
+    return `${m.producten.length} producten in ${m.bestanden} bestanden, poort ${m.poort}, `
+      + `${m.producten.reduce((n, p) => n + p.onderdelen, 0)} onderdelen${staart}`;
+  }
+  if (naam === 'dashboard') {
+    return `${m.bronnen.totaal} bronnen, ${m.bronnen.aandacht.length} vragen aandacht, `
+      + `${m.synchronisatie.dode_letters.length} dode letter(s)${staart}`;
+  }
+  return `bijgewerkt${staart}`;
 }
 
 /* ====================================================== de werker per bron */
@@ -394,38 +576,49 @@ export async function draaiCyclus({
  */
 async function verwerkBron(ctx, taak) {
   const { o, g, staat, tp, reg, haken, nu, herberekenProfielen, cyclusId } = ctx;
-  const def = reg[taak.bron];
-  if (!def) throw new Error(`${taak.bron} staat niet in het taakregister`);
+  /* OP TAAKSLEUTEL OPZOEKEN EN NIET OP BRON, met een terugval op de bron voor
+     een register dat met de hand is gebouwd. `taak.sleutel` komt uit `bied()`;
+     zonder deze terugval zou elk bestaand register — en elke bestaande toets —
+     hier op `undefined` stuklopen. */
+  const sleutel = taak.sleutel || taak.bron;
+  const def = reg[sleutel] || reg[taak.bron];
+  if (!def) throw new Error(`${sleutel} staat niet in het taakregister`);
 
-  zetTaak(o, taak.taak_id, { status: TAAKSTATUS.UITVOEREND, bron: taak.bron, poging: taak.poging });
-  journaliseer(o, REGEL.TAAK_GESTART, { cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, poging: taak.poging });
+  zetTaak(o, taak.taak_id, {
+    status: TAAKSTATUS.UITVOEREND, bron: taak.bron, taaksleutel: sleutel, poging: taak.poging,
+  });
+  journaliseer(o, REGEL.TAAK_GESTART, {
+    cyclus: cyclusId, taak_id: taak.taak_id, bron: taak.bron, taaksleutel: sleutel, poging: taak.poging,
+  });
 
   /* ---- a · ophalen, met tempogrens als het naar buiten gaat ---- */
-  const emmer = def.ophaalwijze === OPHAALSOORT.EXTERN ? tp.voor(taak.bron) : null;
+  const emmer = def.ophaalwijze === OPHAALSOORT.EXTERN ? tp.voor(sleutel) : null;
   const t0 = Date.now();
   const op = await def.ophalen({ tempo: emmer });
   /* `ophaalwijze` en niet `soort`: dat laatste is de naam van de
      journaalsoort zelf. Zie de noot bij `journaliseer()`. */
   journaliseer(o, REGEL.OPHAAL_GEDAAN, {
-    cyclus: cyclusId, bron: taak.bron, ophaalwijze: op.soort, verzoeken: op.verzoeken,
+    cyclus: cyclusId, bron: taak.bron, taaksleutel: sleutel, ophaalwijze: op.soort, verzoeken: op.verzoeken,
     herkomst: op.herkomst, duur_ms: Date.now() - t0,
   });
   if (emmer) {
     const t = emmer.toestand();
-    if (t.keer_gewacht) journaliseer(o, REGEL.TEMPO_GEWACHT, { bron: taak.bron, ...t });
+    if (t.keer_gewacht) journaliseer(o, REGEL.TEMPO_GEWACHT, { bron: taak.bron, taaksleutel: sleutel, ...t });
   }
   await haken.naOphalen?.({ ctx, taak, op });
 
   /* ---- b · valideren VÓÓR enige bevestiging ---- */
   const val = def.valideren(op.waarde);
   if (!val.ok) {
-    journaliseer(o, REGEL.VALIDATIE_FOUT, { cyclus: cyclusId, bron: taak.bron, fouten: val.fouten, gemeten: val.gemeten });
+    journaliseer(o, REGEL.VALIDATIE_FOUT, {
+      cyclus: cyclusId, bron: taak.bron, taaksleutel: sleutel, fouten: val.fouten, gemeten: val.gemeten,
+    });
     throw new Error(`validatie afgekeurd: ${val.fouten.join(' · ')}`);
   }
-  journaliseer(o, REGEL.VALIDATIE_GOED, { cyclus: cyclusId, bron: taak.bron, gemeten: val.gemeten });
+  journaliseer(o, REGEL.VALIDATIE_GOED, { cyclus: cyclusId, bron: taak.bron, taaksleutel: sleutel, gemeten: val.gemeten });
 
   /* ---- c · stageren; hier is het nog geen actuele versie ---- */
-  const stage = stageerVersie(o, taak.bron, taak.taak_id, op.waarde);
+  const stage = stageerVersie(o, sleutel, taak.taak_id, op.waarde);
   /* HET ONDERBREKINGSPUNT. Valt het proces hier om, dan staat er een
      weesbestand onder `stage/` en verwijst `actueel.json` nog naar de VORIGE,
      volledige versie. Dat is de belangrijkste eigenschap van deze laag en
@@ -433,11 +626,11 @@ async function verwerkBron(ctx, taak) {
   await haken.naStageren?.({ ctx, taak, op, stage });
 
   /* ---- d · wijzigingsdetectie op INHOUD, per entiteit ---- */
-  const vorige = actueleWaarde(o, taak.bron);
+  const vorige = actueleWaarde(o, sleutel);
   const v = vergelijk(vorige, op.waarde, { entiteiten: def.entiteiten });
 
   /* ---- e · bevestigen: herlezen, hash vergelijken, dan aanwijzen ---- */
-  const bev = bevestigVersie(o, taak.bron, taak.taak_id, stage.hash);
+  const bev = bevestigVersie(o, sleutel, taak.taak_id, stage.hash);
   if (!bev.ok) throw new Error(`bevestiging geweigerd: ${bev.waarom}`);
 
   /* ---- f · afhankelijke entiteiten via de BESTAANDE graaf ---- */
@@ -541,6 +734,8 @@ async function verwerkBron(ctx, taak) {
 
   return {
     bron: taak.bron,
+    taaksleutel: sleutel,
+    dataset: def.dataset || null,
     kort: `${v.aard} — ${vatSamen(v)}; ${profielen.herberekend} van ${raak.voorraad} profielen herberekend`,
     aard: v.aard,
     hash: stage.hash,
@@ -555,7 +750,7 @@ async function verwerkBron(ctx, taak) {
       overgeslagen: plan.overgeslagen.map((s) => s.opdracht),
     },
     profielen,
-    versies: versies(o, taak.bron).length,
+    versies: versies(o, sleutel).length,
     oneens,
   };
 }

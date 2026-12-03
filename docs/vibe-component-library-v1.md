@@ -1,6 +1,6 @@
 # Vibe Energy — Componentbibliotheek v1
 
-**Bron** `/Users/mounirvanbinsbergen/projects/vibe-website`
+**Bron** `<werkbomen>/vibe-website`
 **Commit** `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` — *feat: lock homepage master v1*
 **Scope** `index.html` + `home.css` + `home-hero/-solutions/-project/-process/-control/-proof/-infra/-final/-footer/-mobile.css` + `_footer.js`, `_consent.js`, `_leadpopup.js`, `tokens.css`
 **Status van dit document** NORMATIEF. Het beschrijft niet wat er aan herbruikbare code bestaat, maar wat de componenten ZIJN en waar de migratie naartoe werkt. De doelarchitectuur staat in § 0 en is **frozen**; het auditbewijs over de huidige toestand staat in § 1 t/m § 7.

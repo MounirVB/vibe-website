@@ -38,6 +38,37 @@ const vlag = (n, d = null) => { const i = argv.indexOf(`--${n}`); return i === -
 const heeft = (n) => argv.includes(`--${n}`);
 
 const BASIS = vlag('basis', 'http://127.0.0.1:4000');
+
+/* ============================================================================
+   DE BEHEERSLEUTEL — nodig sinds de interne routes achter één grendel hangen
+   ----------------------------------------------------------------------------
+   `/api/intern/rapportage/testadapters` gaf tot 3 december 2026 de volledige
+   HTML van elk verstuurd bericht terug plus de velden van elke aangemaakte
+   lead — naam, adres en e-mailadres — en deed dat ZONDER enige controle,
+   terwijl de route `/api/intern/` heet. Dat gat is gedicht
+   (`scripts/dev-server.mjs`), en wie de adapters wil uitlezen draagt nu de
+   sleutel.
+
+   DRIE MANIEREN OM HEM TE KRIJGEN, in deze volgorde:
+     --sleutel <waarde>              meegegeven door wie deze reis aanroept
+     RAPPORT_BEHEER_SLEUTEL          uit de omgeving
+     RAPPORT_OPSLAG/beheersleutel.txt  het bestand dat de server wegschrijft
+
+   ZONDER SLEUTEL FAALT DE REIS NIET. De adaptercontrole wordt dan OVERGESLAGEN
+   met de reden erbij — een reis die rood wordt omdat zij een sleutel mist,
+   meet de sleutel en niet de aanvraagweg.
+   ========================================================================== */
+const BEHEERSLEUTEL = (() => {
+  const gegeven = vlag('sleutel', process.env.RAPPORT_BEHEER_SLEUTEL || '');
+  if (gegeven) return gegeven;
+  const opslagmap = process.env.RAPPORT_OPSLAG;
+  if (!opslagmap) return null;
+  try {
+    return readFileSync(join(opslagmap, 'beheersleutel.txt'), 'utf8').trim() || null;
+  } catch { return null; }
+})();
+
+const BEHEERKOP = BEHEERSLEUTEL ? { 'x-beheer-sleutel': BEHEERSLEUTEL } : null;
 const PAGINA = vlag('pagina', '/netcongestie');
 const MOBIEL = heeft('mobiel');
 /* `--snel` stopt na de contextoverdracht en wacht niet op de rapportage. Voor
@@ -320,7 +351,8 @@ try {
        serverlevensduur, en bij een vaste e-mail deelt een herhaalde aanvraag
        hetzelfde rapport. */
     const alBekend = bekendeIds(
-      await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json(),
+      await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`,
+        BEHEERKOP ? { headers: BEHEERKOP } : {})).json(),
     );
 
     await draai('document.querySelector("#verstuur").click(); true');
@@ -351,7 +383,8 @@ try {
       let lead = null;
       const tot = Date.now() + 15000;
       for (;;) {
-        const crm = (await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json()).crm || [];
+        const crm = (await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`,
+          BEHEERKOP ? { headers: BEHEERKOP } : {})).json()).crm || [];
         lead = nieuweLead(crm, alBekend);
         if (lead || Date.now() > tot) break;
         await new Promise((ok) => { const h = setTimeout(ok, 300); h.unref?.(); });

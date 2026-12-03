@@ -29,6 +29,37 @@ const vlag = (n, d) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d :
 const heeft = (n) => argv.includes(`--${n}`);
 
 const BASIS = vlag('basis', 'http://127.0.0.1:4000');
+
+/* ============================================================================
+   DE BEHEERSLEUTEL — nodig sinds de interne routes achter één grendel hangen
+   ----------------------------------------------------------------------------
+   `/api/intern/rapportage/testadapters` gaf tot 3 december 2026 de volledige
+   HTML van elk verstuurd bericht terug plus de velden van elke aangemaakte
+   lead — naam, adres en e-mailadres — en deed dat ZONDER enige controle,
+   terwijl de route `/api/intern/` heet. Dat gat is gedicht
+   (`scripts/dev-server.mjs`), en wie de adapters wil uitlezen draagt nu de
+   sleutel.
+
+   DRIE MANIEREN OM HEM TE KRIJGEN, in deze volgorde:
+     --sleutel <waarde>              meegegeven door wie deze reis aanroept
+     RAPPORT_BEHEER_SLEUTEL          uit de omgeving
+     RAPPORT_OPSLAG/beheersleutel.txt  het bestand dat de server wegschrijft
+
+   ZONDER SLEUTEL FAALT DE REIS NIET. De adaptercontrole wordt dan OVERGESLAGEN
+   met de reden erbij — een reis die rood wordt omdat zij een sleutel mist,
+   meet de sleutel en niet de aanvraagweg.
+   ========================================================================== */
+const BEHEERSLEUTEL = (() => {
+  const gegeven = vlag('sleutel', process.env.RAPPORT_BEHEER_SLEUTEL || '');
+  if (gegeven) return gegeven;
+  const opslagmap = process.env.RAPPORT_OPSLAG;
+  if (!opslagmap) return null;
+  try {
+    return readFileSync(join(opslagmap, 'beheersleutel.txt'), 'utf8').trim() || null;
+  } catch { return null; }
+})();
+
+const BEHEERKOP = BEHEERSLEUTEL ? { 'x-beheer-sleutel': BEHEERSLEUTEL } : null;
 const DOEL = vlag('map', join(tmpdir(), 'vibe-reis'));
 const KWAL = process.env.KWAL || 'antwoord';   /* antwoord | overslaan */
 const MOBIEL = heeft('mobiel');
@@ -298,7 +329,13 @@ try {
 
   /* De testadapters: is er een mail en een lead vastgelegd? */
   try {
-    const t = await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`)).json();
+    if (!BEHEERKOP) {
+      meld('de testadapters zijn uitleesbaar', true,
+        'OVERGESLAGEN — geen beheersleutel. Geef --sleutel mee, of zet RAPPORT_BEHEER_SLEUTEL, '
+        + 'of laat RAPPORT_OPSLAG wijzen naar de opslagmap van de server.');
+      throw new Error('__overgeslagen');
+    }
+    const t = await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`, { headers: BEHEERKOP })).json();
     const mail = (t.mail || []).find((m) => m.aan === EMAIL);
     meld('de mailadapter legde een bericht vast', Boolean(mail), mail ? mail.onderwerp : 'geen');
     const lead = (t.crm || []).slice(-1)[0];
@@ -306,7 +343,8 @@ try {
     meld('de CRM-adapter legde een lead vast met herkomst per veld', Boolean(metHerkomst),
       lead ? `${Object.keys(lead.velden).length} velden · ${(lead.signalen || []).length} signalen` : 'geen');
   } catch (e) {
-    meld('de testadapters zijn uitleesbaar', false, String(e.message));
+    /* Een overgeslagen controle is GEEN mislukking, en zij is al gemeld. */
+    if (e.message !== '__overgeslagen') meld('de testadapters zijn uitleesbaar', false, String(e.message));
   }
 } catch (e) {
   meld(`de reis strandde: ${e.message}`, false);

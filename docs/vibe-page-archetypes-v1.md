@@ -1,6 +1,6 @@
 # Vibe Energy — paginatype-architectuur v1
 
-**Bron:** `/Users/mounirvanbinsbergen/projects/vibe-website`, commit `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` ("feat: lock homepage master v1") = Homepage Master v1.
+**Bron:** `<werkbomen>/vibe-website`, commit `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1` ("feat: lock homepage master v1") = Homepage Master v1.
 **Bewijsbestand:** `scratchpad/bewijs/archetypes.json` (12 archetypes, 46 inventarisregels, 14 beslispunten) — volledig gelezen en steekproefsgewijs tegen de bronbestanden gecontroleerd.
 **Status van dit document:** architectuurbeschrijving **V1.0**. Er is in deze sessie geen HTML, CSS, asset of JS gewijzigd; er is uitsluitend onder `docs/` geschreven.
 

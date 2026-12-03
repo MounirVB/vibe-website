@@ -27,6 +27,7 @@
    keten het bestaande rapport en zijn de reizen niet onafhankelijk.
    ========================================================================== */
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { readFileSync, mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -112,6 +113,7 @@ console.log(`  samen dekken deze twaalf ${REIZEN.reduce((a, r) => a + r.dekt, 0)
 console.log('');
 
 /* ======================================================= de eigen server */
+const BEHEERSLEUTEL = randomBytes(36).toString('base64url');
 const opslag = OPSLAGMAP;
 mkdirSync(opslag, { recursive: true });
 
@@ -122,6 +124,17 @@ const server = spawn('node', [join(WORTEL, 'scripts', 'dev-server.mjs'), '--poor
     RAPPORT_MAX_PER_IP: '400',
     RAPPORT_MAX_PER_EMAIL: '40',
     RAPPORT_OPSLAG: opslag,
+    /* DE BEHEERSLEUTEL WORDT HIER GEZET, en dat is nieuw sinds de interne
+       routes achter één grendel hangen. `/api/intern/rapportage/testadapters`
+       gaf tot 3 december 2026 de volledige HTML van elk bericht en de velden
+       van elke lead terug ZONDER controle; dat gat is gedicht, en wie die
+       route wil uitlezen moet nu de sleutel dragen.
+
+       Deze reis start haar eigen server, dus zij kan de sleutel ook zelf
+       bepalen. Hij is per run nieuw en bestaat alleen in dit procesgeheugen
+       en in dat van het kindproces — hij komt niet op stdout en niet op
+       schijf in de repository. */
+    RAPPORT_BEHEER_SLEUTEL: BEHEERSLEUTEL,
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -160,6 +173,9 @@ function draaiReis({ pagina, mobiel, email, basis }) {
     const args = [
       join(WORTEL, 'scripts', 'browsertest-paginareis.mjs'),
       '--basis', basis, '--pagina', pagina, '--email', email, '--map', afdrukmap,
+      /* De sleutel reist mee, want de paginareis leest de testadapters uit en
+         die route hangt sinds 3 december 2026 achter de grendel. */
+      '--sleutel', BEHEERSLEUTEL,
     ];
     if (mobiel) args.push('--mobiel');
     if (SNEL) args.push('--snel');

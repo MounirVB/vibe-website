@@ -1,7 +1,7 @@
 # Acceptatie SEO en CRO — impl/fase0-20261129 op 34fe45f
 
 Onafhankelijke review van de **implementatie**, niet van het plan. Alles hieronder is in deze
-sessie zelf gedraaid in `/Users/mounirvanbinsbergen/projects/vibe-wt-fase0`. Wat ik niet heb
+sessie zelf gedraaid in `<werkbomen>/vibe-wt-fase0`. Wat ik niet heb
 gemeten, staat als NIET GEMETEN.
 
 ## 0. Wat ik zelf heb gedraaid

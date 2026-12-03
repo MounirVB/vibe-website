@@ -1,0 +1,803 @@
+/* ============================================================================
+   INTERNE ROUTES — de commerciële keten na de rapportage
+   ----------------------------------------------------------------------------
+   §39 t/m §42: integreer in het BESTAANDE beveiligde Vibe-dashboard, en maak
+   geen apart publiek beheerscherm. Deze router hangt daarom onder dezelfde
+   `/api/intern/beheer`-grendel als `beheer.js` en heeft geen eigen poort, geen
+   eigen sleutel en geen eigen scherm.
+
+   WAAROM DIT BESTAAT, en dat is een meting en geen voornemen. De startprocedure
+   (`scripts/start.mjs --controleer`) vroeg de negentien onderdelen van §73 na
+   bij de DRAAIENDE opstelling. Vier onderdelen kwamen uit op
+   AANWEZIG_NIET_ONTSLOTEN: niveau 2, niveau 3, offertevoorbereiding en
+   Portfolio Intelligence. Alle vier hadden modules met groene toetsen en nul
+   aanroepers in de server — `/api/intern/beheer/niveaus` gaf 404. Een laag die
+   alleen uit een toets of de CLI te bereiken is, zit niet in het platform.
+
+   WAT HIER NIET STAAT, met opzet:
+
+   1. GEEN TWEEDE TOESTANDSMACHINE. De acht gesprekstoestanden, de overgangen
+      en hun voorwaarden staan in `niveaus.js`; deze router roept `mag()`,
+      `verzet()`, `leverAan()` en `legReviewVast()` aan en schrijft zelf geen
+      enkel toestandsveld. Een route die `dossier.gesprek = ...` zet, omzeilt
+      de voorwaarden en dat is precies wat een overgangstabel moet voorkomen.
+
+   2. GEEN TWEEDE OPSLAG. Het dossier woont IN de meta van de rapportage, via
+      `opslag.werkBij()`. Dat is geen gemak maar een privacykeuze: zo erft het
+      dossier de bewaartermijn en de opruimroutine van de rapportage. Een
+      eigen dossieropslag zou zeven dagen na het verlopen van de rapportage
+      nog aansluitwaarden en verbruiken van een klant dragen.
+
+   3. GEEN VERZENDING. Deze router levert gegevens, verzet toestanden en bouwt
+      een offerte-overdracht. Hij verstuurt geen e-mail en schrijft niets naar
+      een CRM. Dat is de taak van de opvolglaag, en wat er wél naar buiten mag
+      is een besluit van de directie (§5).
+
+   4. GEEN OFFERTE-UITGIFTE. `/offerte` bouwt de overdracht en geeft hem terug.
+      Hij zet hem niet in een CRM-deal en kent geen `verstuur()` — de adapter
+      in `scripts/rapport/offerte/adapter.mjs` heeft die functie met opzet niet.
+   ========================================================================== */
+import express from 'express';
+import * as opslag from './opslag.js';
+import {
+  GESPREK, OVERGANGEN, nieuwDossier, mag, verzet, leverAan, dossierstand, legReviewVast,
+} from './niveaus.js';
+import { GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
+import { businesscase } from '../../scripts/rapport/businesscase.mjs';
+import { naarOfferteregels, nietOpgenomen } from '../../scripts/rapport/offerte/contract.mjs';
+import { verwerkPortefeuille } from '../../scripts/rapport/portefeuille.mjs';
+import {
+  projectregister, watOntbreekt, eisProjectcontext, CONTEXT, MARKERING_PROJECTPRIJS,
+} from '../../scripts/rapport/financieel/projectprijzen.mjs';
+import { eisGeenLek } from '../../scripts/rapport/financieel/lekpoort.mjs';
+import {
+  ACTIES, plan as opvolgplan, voerUit as voerOpvolgingUit,
+} from './opvolging.js';
+
+/* Hoe groot een geüploade objectlijst mag zijn. Niet 'zo groot als het
+   geheugen toelaat': de ontleder leest de hele tekst in, en een verzoek van
+   tientallen megabytes legt de server om terwijl de klant denkt dat hij een
+   lijst heeft aangeleverd. Gemeten op de voorbeeldportefeuille: 55 panden
+   beslaan 6,4 kB, dus twee megabyte is ruim duizend panden. */
+export const MAX_PORTEFEUILLE_BYTES = 2 * 1024 * 1024;
+
+/* GEMETEN, EN IK LIEP ER ZELF IN. `GEGEVENS` is een ARRAY van zeventien
+   objecten met een `sleutel`, geen object dat op die sleutel is geïndexeerd.
+   De eerste versie van deze router testte `sleutel in GEGEVENS` — dat is bij
+   een array een INDEX-test, dus 'aansluiting' kwam er nooit door en de
+   foutmelding bood de lezer de keuze uit "0" tot "16". De route weigerde
+   daarmee ELK geldig gegeven.
+
+   Deze verzameling staat er daarom één keer, afgeleid uit het register zelf,
+   zodat de sleutels niet ook nog eens als literal gaan afwijken. */
+export const GEGEVENSSLEUTELS = new Set(GEGEVENS.map((g) => g.sleutel));
+
+/** Het dossier van een rapportage, of een nieuw dossier als er nog geen is. */
+function leesDossier(id, { nu = Date.now() } = {}) {
+  const meta = opslag.lees(id);
+  if (!meta) return { meta: null, dossier: null };
+  return { meta, dossier: meta.dossier || nieuwDossier({ rapport_id: id, nu }) };
+}
+
+function bewaarDossier(id, dossier) {
+  opslag.werkBij(id, { dossier });
+  return dossier;
+}
+
+/* Het rapport zoals de niveaulaag het wil lezen.
+                                                                     ·
+   HET VOLLEDIGE RAPPORT EERST, EN DE META ALS TERUGVAL — en dat verschil is
+   gemeten. `opslag.lees()` geeft de meta, en die houdt per module alleen naam,
+   sleutel, status en reden over. De businesscase van niveau 3 heeft het
+   DAKOPPERVLAK uit de dakmodule nodig, en dat getal staat niet in de meta.
+   Werkte deze projectie alleen op de meta, dan kwam `dimensioneerPv()` op elke
+   opgeslagen rapportage uit op 'geen bovengrens voor zonnestroom' — ook als het
+   dak gewoon was gemeten — en was er dus nooit een investering en nooit een
+   offerteregel. Een laag die stil met minder gegevens rekent dan er zijn, geeft
+   geen fout; hij geeft een slechter antwoord.
+                                                                     ·
+   DE TERUGVAL OP DE META IS GEEN GEMAK. Een rapportage die MISLUKT is of nog
+   IN_BEHANDELING, heeft geen `rapport.json`; dan is de meta alles wat er is, en
+   dan hoort de niveaulaag te zien dat de modules er niet zijn. */
+function rapportUit(meta) {
+  if (!meta) return null;
+  const vol = opslag.leesRapport(meta.rapport_id);
+  if (vol) return vol;
+  return {
+    rapport_id: meta.rapport_id,
+    aanvraag: meta.aanvraag || null,
+    modules: meta.modules || [],
+    congestie: meta.congestie || null,
+    dataversie: meta.dataversie || null,
+    generatiedatum: meta.generatiedatum || null,
+    titel: meta.titel || null,
+  };
+}
+
+/* DE KWALIFICATIE HOORT ERBIJ, en dat is geen detail. `mag()`, `verzet()` en
+   `dossierstand()` nemen alle drie een `kwalificatie`, en `beoordeelNiveau()`
+   vinkt daarmee gegevens af die de aanvrager al bij de aanvraag heeft
+   beantwoord — wie 'geen zonnepanelen' heeft aangekruist, hoeft
+   `bestaande_zonnepanelen` niet nog eens aan te leveren.
+
+   GEMETEN GEVOLG VAN HET WEGLATEN. Zonder deze projectie bleef een dossier met
+   alle vijf kerngegevens op niveau 1 staan en gaf de route
+   'niveau 2 is nog niet haalbaar; er ontbreken nog gegevens' — voor gegevens
+   die de klant al had gegeven. De eigen toets van deze router vond dat.
+
+   De kwalificatie staat in `meta.aanvraag.kwalificatie`: `schoonAanvraag()`
+   bewaart haar met opzet, omdat het geen contactgegeven is. */
+function kwalificatieUit(meta) {
+  return meta?.aanvraag?.kwalificatie ?? null;
+}
+
+/* ============================================================================
+   WAT DE BUSINESSCASE UIT DE EERSTE RAPPORTAGE HAALT
+   ----------------------------------------------------------------------------
+   Twee getallen, en beide staan in de dakmodule van niveau 1. Ze worden hier
+   OPGEZOCHT OP LABEL en niet op positie: een blok dat verschuift mag geen
+   ander getal opleveren.
+
+   GEMETEN OP EEN ECHTE RAPPORTAGE (Utrechtseweg 310-B01, 3 december 2026):
+     blok 'kenmerken'  → regel 'Dakoppervlak totaal'  = "800,3 m²"
+     blok 'rekenstap'  → stap  'Opbrengst bij 12° …'  = "938 kWh per kWp per jaar"
+
+   De opbrengst staat in een REKENSTAP met de velden `wat` en `getal`, en de
+   oppervlakte in een KENMERK met `label` en `waarde`. Twee vormen in dezelfde
+   module; wie er één van aanneemt, vindt de helft niet. `dakUit()` in
+   `businesscase.mjs` leest de kenmerken; deze functie leest de rekenstap.
+
+   DE SCHEIDINGSTEKENS ZIJN NEDERLANDS en de spaties zijn deels harde spaties
+   (U+00A0). Een getalparser die daar geen rekening mee houdt, leest "938" uit
+   "938 kWh" wel en uit "1.250 kWh" níet. Vandaar de expliciete opschoning.
+   ========================================================================== */
+export function opbrengstPerKwpUit(rapport) {
+  const dak = (rapport?.modules || []).find((m) => m?.sleutel === 'dak');
+  if (!dak || dak.status !== 'GEREED') return null;
+  for (const b of dak.blokken || []) {
+    for (const stap of b.stappen || []) {
+      if (!/opbrengst/i.test(String(stap.wat || ''))) continue;
+      const tekst = String(stap.getal || '').replace(/\u00a0/g, ' ');
+      const m = /([0-9][0-9.,]*)\s*kWh\s*per\s*kWp/i.exec(tekst);
+      if (!m) continue;
+      const n = Number(m[1].replace(/\./g, '').replace(',', '.'));
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+  }
+  return null;
+}
+
+/* ============================================================================
+   DE BUSINESSCASE OP ÉÉN PLEK GEBOUWD
+   ----------------------------------------------------------------------------
+   Drie routes hebben hem nodig: hem lezen, hem vastleggen, en hem overdragen
+   naar een offerte. Drie keer dezelfde aanroep uitschrijven is drie keer de
+   kans dat er één een parameter mist — en dat is precies hoe er stil met
+   minder gegevens wordt gerekend dan er zijn.
+
+   DE DRIE INGANGEN DIE UIT HET VERZOEK KOMEN, en waarom elk ervan daar hoort:
+
+   1. `analyse.piek_kw` — DE GEMETEN PIEK. Deze keten neemt van kwartierdata
+      alleen de METADATA aan (naam, omvang, aantal regels); zij leest het
+      bestand niet. Dat is met opzet: het inlezen van een door een gebruiker
+      aangeleverd bestand is een aanvalsoppervlak. De piek komt dus van degene
+      die de technische review doet, en hij reist mee als AFGELEID en niet als
+      gemeten door dit platform.
+
+   2. `projectprijzen` — DE PROJECTPRIJZEN. Het prijsregister van Vibe Energy
+      kent op dit moment geen vastgestelde staffel: `bereken()` antwoordt
+      letterlijk dat een investeringsbedrag verzinnen het enige is wat deze
+      rapportage nergens doet. Zonder prijzen is er dus geen bedrag en geen
+      offerteregel — correct, en voor een offerte onbruikbaar. `projectregister()`
+      is precies daarvoor gemaakt: een overlay met projectprijzen, met de naam
+      van wie ze heeft vastgesteld, uitsluitend in een offertecontext.
+
+   3. Niets anders. De gegevens komen uit het dossier, het dakoppervlak en de
+      opbrengst uit de rapportage. Wie hier een vierde ingang bij wil, voegt
+      een getal toe dat niet navraagbaar is.
+   ========================================================================== */
+function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
+  const rapport = rapportUit(meta);
+  const kwalificatie = kwalificatieUit(meta);
+
+  /* De projectprijzen, als ze zijn meegegeven. `projectregister()` weigert
+     zelf buiten een offertecontext, bij een ontbrekende naam, en op een post
+     die niet ONTBREEKT is of intern is. Die weigeringen worden hier
+     doorgegeven en niet opgevangen. */
+  let register = null;
+  let prijsbron = 'het vastgestelde prijsregister';
+  let markering = null;
+  if (body.projectprijzen) {
+    const project = String(body.project || meta.rapport_id);
+    const r = projectregister({
+      prijzen: body.projectprijzen,
+      project,
+      door: String(body.door || '').trim(),
+      op: new Date(nu()).toISOString().slice(0, 10),
+    });
+    if (!r.ok) {
+      return {
+        ok: false,
+        status: 422,
+        antwoord: {
+          ok: false,
+          waarom: `de projectprijzen zijn niet aanvaard: ${r.waarom}`,
+          fouten: r.fouten || null,
+          ontbrekende_posten: watOntbreekt(),
+        },
+      };
+    }
+
+    /* DE CONTEXTGRENDEL WORDT ECHT AANGEROEPEN, en dat is een correctie op
+       mijn eigen eerste versie: die gaf `context: 'OFFERTEVOORBEREIDING'` mee
+       aan `projectregister()`. Dat is GEEN parameter van die functie — hij
+       werd stil genegeerd, en de grendel die een projectprijs buiten een
+       calculatiecontext tegenhoudt, draaide dus nooit. Een genegeerde
+       parameter leest als een afdwinging en is er geen.
+
+       `eisProjectcontext()` GOOIT buiten een toegestane context; dat is de
+       bedoeling. Hier is de context altijd OFFERTEVOORBEREIDING, dus hij hoort
+       door te laten — en zodra iemand deze bouwer vanuit een andere plek
+       gebruikt, valt het meteen om. */
+    const grendel = eisProjectcontext(r.register, CONTEXT.OFFERTEVOORBEREIDING);
+    register = r.register;
+    markering = grendel.markering || MARKERING_PROJECTPRIJS;
+    prijsbron = `projectprijzen voor '${project}', vastgesteld door ${String(body.door).trim()}`;
+  }
+
+  const analyse = body.analyse?.piek_kw
+    ? { piek_kw: Number(body.analyse.piek_kw) }
+    : (dossier.analyse || null);
+
+  const bc = businesscase({
+    rapport,
+    gegevens: dossier.gegevens || {},
+    analyse,
+    kwalificatie,
+    opbrengstPerKwp: opbrengstPerKwpUit(rapport),
+    register,
+  });
+
+  if (bc.ok === false) {
+    return { ok: false, status: 422, antwoord: { ok: false, waarom: bc.waarom, fouten: bc.fouten || null } };
+  }
+  if (bc.niveau < NIVEAU.BUSINESSCASE) {
+    return {
+      ok: false,
+      status: 409,
+      antwoord: {
+        ok: false,
+        waarom: `dit dossier staat op niveau ${bc.niveau} (${bc.niveaulabel}); een businesscase vraagt niveau ${NIVEAU.BUSINESSCASE}`,
+        nog_nodig: bc.nog_nodig || null,
+        ontbreekt: bc.ontbreekt || null,
+        ontsluit_nog: bc.ontsluit_nog || null,
+      },
+    };
+  }
+
+  /* DE LEKPOORT OP WAT ER WERKELIJK UITGAAT. De kop van `lekpoort.mjs` legt de
+     bindende voorwaarde vast: wie een businesscase RENDERT, haalt
+     `eisGeenLek()` erbij. Het antwoordlichaam van deze routes IS wat er
+     uitgaat, dus dat is het document dat langs de poort moet — vandaar `json:`,
+     de ingang die de poort zelf voor een object biedt.
+
+     `eisGeenLek()` GOOIT bij een bevinding; hij antwoordt niet. De
+     foutmelding is met opzet geredigeerd en noemt geen bedrag. */
+  try {
+    eisGeenLek({ json: bc, naam: `businesscase ${meta.rapport_id}` });
+  } catch (e) {
+    return {
+      ok: false,
+      status: 500,
+      antwoord: {
+        ok: false,
+        waarom: 'de businesscase draagt een bedrag dat niet naar buiten mag; hij wordt niet uitgeleverd',
+        bevindingen: (e.uitslag?.bevindingen || []).map((b) => ({ code: b.code, zone: b.zone, waarom: b.waarom })),
+      },
+    };
+  }
+
+  return { ok: true, bc, prijsbron, markering };
+}
+
+export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = null } = {}) {
+  const routes = express.Router();
+  const adapters = { ...(mail ? { mail } : {}), ...(crm ? { crm } : {}) };
+
+  /* ------------------------------------------------------- de keten als geheel
+     Wat een beheerder moet kunnen zien zonder een dossier te openen: welke
+     toestanden er zijn, welke overgang vanaf welke toestand mag, en hoe de
+     lopende dossiers erover verdeeld staan. */
+  routes.get('/niveaus', (_req, res) => {
+    const lijst = opslag.lijst({ nu: nu() });
+    const perToestand = {};
+    const perNiveau = {};
+    const dossiers = [];
+    for (const r of lijst.rapportages || []) {
+      const meta = opslag.lees(r.rapport_id);
+      const d = meta?.dossier;
+      const toestand = d?.gesprek || GESPREK.RAPPORTAGE_VERSTREKT;
+      const niveau = d?.niveau || 1;
+      perToestand[toestand] = (perToestand[toestand] || 0) + 1;
+      perNiveau[niveau] = (perNiveau[niveau] || 0) + 1;
+      dossiers.push({
+        rapport_id: r.rapport_id,
+        gesprek: toestand,
+        niveau,
+        aangelegd: Boolean(d),
+        toegewezen_aan: d?.toegewezen_aan || null,
+        gegevens_gereed: d ? Object.keys(d.gegevens || {}).length : 0,
+      });
+    }
+
+    res.json({
+      ok: true,
+      gemeten_op: new Date(nu()).toISOString(),
+      toestanden: Object.keys(GESPREK),
+      niveaus: Object.fromEntries(Object.entries(NIVEAU).map(([k, v]) => [k, { nummer: v, label: NIVEAULABEL[v] }])),
+      overgangen: Object.fromEntries(Object.entries(OVERGANGEN).map(([van, naar]) => [
+        van,
+        Object.values(naar).map((o) => ({ naar: o.naar, voorwaarde: o.waarom || o.voorwaarde || null })),
+      ])),
+      gegevenssoorten: GEGEVENSSLEUTELS.size,
+      gegevenssleutels: [...GEGEVENSSLEUTELS],
+      verdeling: { per_toestand: perToestand, per_niveau: perNiveau },
+      dossiers,
+      /* EEN DOSSIER WORDT LUI AANGELEGD. `aangelegd: false` betekent niet dat
+         er iets mis is: zolang niemand gegevens aanlevert of een toestand
+         verzet, is de verstrekte rapportage het hele dossier. */
+      toelichting:
+        'Een dossier wordt pas vastgelegd zodra er een gegeven wordt aangeleverd of een toestand '
+        + 'wordt verzet. Tot dat moment is de verstrekte rapportage het dossier, en staat het op '
+        + 'RAPPORTAGE_VERSTREKT met niveau 1.',
+    });
+  });
+
+  /* -------------------------------------------------------------- één dossier */
+  routes.get('/niveaus/:id', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const rapport = rapportUit(meta);
+    const kwalificatie = kwalificatieUit(meta);
+    const stand = dossierstand(dossier, { rapport, kwalificatie });
+    return res.json({
+      ok: true,
+      vastgelegd: Boolean(meta.dossier),
+      stand,
+      /* Welke overgang nu mag, met de reden bij een weigering. Dit is het
+         scherm: een knop die grijs is hoort te zeggen waarom. */
+      overgangen: Object.keys(GESPREK).map((naar) => {
+        const m = mag(dossier, naar, { rapport, kwalificatie });
+        return { naar, mag: m.ok, waarom: m.waarom || null };
+      }),
+    });
+  });
+
+  /* ------------------------------------------------------- een gegeven leveren
+     §9: de klant vult aan wat niveau 2 nodig heeft. De validatie zit in
+     `leverAan()`; deze route bewaart alleen de uitkomst. Versies worden nooit
+     overschreven — dat regelt `leverAan()` zelf. */
+  routes.post('/niveaus/:id/gegeven', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const { sleutel, waarde, door } = req.body || {};
+    if (!sleutel || !GEGEVENSSLEUTELS.has(sleutel)) {
+      return res.status(422).json({
+        ok: false,
+        waarom: `'${String(sleutel).slice(0, 40)}' is geen bekende gegevenssoort`,
+        bekend: [...GEGEVENSSLEUTELS],
+      });
+    }
+
+    /* GEMETEN: `leverAan()` gooit niet, hij antwoordt `{ok:false, waarom,
+       sleutel}`. Een try/catch eromheen zou suggereren dat er een faalmodus is
+       die er niet is, en zou een echte programmeerfout verbergen. */
+    const uit = leverAan(dossier, sleutel, waarde, { door: door || 'de aanvrager', nu: nu() });
+    if (!uit.ok) return res.status(422).json(uit);
+
+    const { dossier: nieuw } = uit;
+    bewaarDossier(id, nieuw);
+    return res.json({
+      ok: true,
+      sleutel,
+      stand: dossierstand(nieuw, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) }),
+    });
+  });
+
+  /* ------------------------------------------------------- een toestand verzetten */
+  routes.post('/niveaus/:id/verzet', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const { naar, waarom, door, toegewezen_aan: toegewezen } = req.body || {};
+    if (!naar || !(naar in GESPREK)) {
+      return res.status(422).json({
+        ok: false, waarom: `'${String(naar).slice(0, 40)}' is geen bekende gesprekstoestand`, bekend: Object.keys(GESPREK),
+      });
+    }
+
+    const uit = verzet(dossier, naar, {
+      waarom: waarom || null, door: door || 'het beheerscherm',
+      toegewezen_aan: toegewezen || null,
+      rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta), nu: nu(),
+    });
+    /* 409 en niet 422: het verzoek is goed gevormd, de TOESTAND staat het niet
+       toe. Het antwoord draagt de reden die de overgangstabel zelf geeft —
+       bijvoorbeeld dat het gesprek van RAPPORTAGE_VERSTREKT alleen naar
+       UITGENODIGD_VOOR_GEGEVENS of AFGEWEZEN kan. */
+    if (!uit.ok) return res.status(409).json(uit);
+
+    const { dossier: nieuw } = uit;
+    bewaarDossier(id, nieuw);
+    return res.json({
+      ok: true,
+      gesprek: nieuw.gesprek,
+      stand: dossierstand(nieuw, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) }),
+    });
+  });
+
+  /* ------------------------------------------------------------------- review
+     §10 en §12: een technische en een financiële review, elk met een NAAM.
+     Een review zonder naam is geen review; dat dwingt `legReviewVast()` af. */
+  routes.post('/niveaus/:id/review', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const {
+      soort, door, bevinding = null, akkoord = false,
+    } = req.body || {};
+    const uit = legReviewVast(dossier, soort, {
+      door, bevinding, akkoord: Boolean(akkoord), nu: nu(),
+    });
+    if (!uit.ok) return res.status(422).json(uit);
+
+    const { dossier: nieuw } = uit;
+    bewaarDossier(id, nieuw);
+    return res.json({
+      ok: true,
+      technische_review: nieuw.technische_review,
+      financiele_review: nieuw.financiele_review,
+    });
+  });
+
+  /* ------------------------------------------------------------- businesscase
+     §10 / niveau 3. De weigering is net zo belangrijk als de uitkomst: een
+     businesscase op onvoldoende gegevens noemt wat er ontbreekt, en dat is de
+     brug terug naar de vraaglijst van niveau 2.
+
+     DE LEKPOORT STAAT HIER. De kop van `lekpoort.mjs` legt de bindende
+     voorwaarde vast: wie een businesscase RENDERT, haalt `eisGeenLek()` erbij.
+     Deze route is de eerste productieplek die een businesscase met bedragen
+     uitlevert, dus hier gaat hij langs de poort. */
+  routes.get('/niveaus/:id/businesscase', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    /* EEN GET DRAAGT GEEN LICHAAM, dus de drie ingangen van `bouwBusinesscase`
+       komen hier uit de QUERY — en dat kan maar één ervan zijn: de gemeten
+       piek. Projectprijzen via een URL doorgeven zou betekenen dat zij in elk
+       serverlog en in elke browsergeschiedenis belanden. Wie met
+       projectprijzen wil rekenen, gebruikt de POST. */
+    const uit = bouwBusinesscase({
+      meta,
+      dossier,
+      body: req.query?.piek_kw ? { analyse: { piek_kw: req.query.piek_kw } } : {},
+      nu,
+    });
+    if (!uit.ok) {
+      return res.status(uit.status).json({
+        ...uit.antwoord,
+        stand: dossierstand(dossier, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) }),
+      });
+    }
+    return res.json({
+      ok: true, businesscase: uit.bc, prijsbron: uit.prijsbron, markering: uit.markering, vastgelegd: false,
+    });
+  });
+
+  /* ---------------------------------------------- de businesscase VASTLEGGEN
+     WAAROM DIT EEN APARTE ROUTE IS EN GEEN BIJWERKING VAN DE GET. Rekenen is
+     lezen: dezelfde vraag hoort hetzelfde antwoord te geven en niets te
+     veranderen. Maar de overgang naar BUSINESSCASE_GEREED heeft als
+     voorwaarde `d.businesscase ? null : 'er is nog geen businesscase
+     vastgelegd'` — er moet dus een MOMENT zijn waarop iemand zegt: deze
+     uitkomst is de businesscase van dit dossier.
+
+     Dat moment is een handeling van een mens met een naam, en daarom een POST.
+     Een GET die stil vastlegt, maakt van elke verversing van een scherm een
+     besluit.
+
+     WAT ER WORDT VASTGELEGD, is niet de hele uitkomst. Een businesscase van
+     tientallen kilobytes in de meta van elke rapportage zetten, maakt de
+     opslag traag en de uitkomst dubbel: hij is uit de gegevens opnieuw te
+     rekenen. Vastgelegd wordt de SAMENVATTING met de prijsversie, zodat
+     navraagbaar blijft onder welke prijzen welk bedrag is afgegeven. */
+  routes.post('/niveaus/:id/businesscase', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const { door } = req.body || {};
+    if (!door || String(door).trim().length < 2) {
+      return res.status(422).json({ ok: false, waarom: 'een vastgelegde businesscase draagt de naam van wie hem vaststelt' });
+    }
+
+    const uit = bouwBusinesscase({ meta, dossier, body: req.body || {}, nu });
+    if (!uit.ok) return res.status(uit.status).json(uit.antwoord);
+    const { bc } = uit;
+
+    /* WAT ER WORDT VASTGELEGD, is niet de hele uitkomst. Een businesscase van
+       tientallen kilobytes in de meta van elke rapportage zetten, maakt de
+       opslag traag en de uitkomst dubbel: hij is uit de gegevens opnieuw te
+       rekenen. Vastgelegd wordt de SAMENVATTING met de PRIJSVERSIE, zodat
+       navraagbaar blijft onder welke prijzen welk bedrag is afgegeven — en met
+       de voorbehouden, zodat die niet onderweg verdwijnen. */
+    const samenvatting = {
+      op: new Date(nu()).toISOString(),
+      door: String(door).trim(),
+      niveau: bc.niveau,
+      prijsbron: uit.prijsbron,
+      markering: uit.markering,
+      investering: bc.financieel?.investeringsindicatie?.bedrag ?? null,
+      besparing_per_jaar: bc.financieel?.besparing?.bedrag ?? null,
+      terugverdientijd_jaar: bc.financieel?.terugverdientijd?.bedrag ?? null,
+      netto_contante_waarde: bc.netto_contante_waarde?.toonbaar ? bc.netto_contante_waarde.bedrag : null,
+      prijsversie: bc.financieel?.prijsversie ?? null,
+      voorbehouden: bc.voorbehouden || [],
+    };
+    const nieuw = { ...dossier, businesscase: samenvatting };
+    bewaarDossier(id, nieuw);
+
+    return res.json({
+      ok: true,
+      vastgelegd: true,
+      businesscase: samenvatting,
+      stand: dossierstand(nieuw, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) }),
+    });
+  });
+
+  /* ----------------------------------------------------------------- offerte
+     §11: de overdracht naar de offerte. Hij BOUWT en geeft terug; hij zet
+     niets in een CRM en verstuurt niets. */
+  routes.post('/niveaus/:id/offerte', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const { deal, door } = req.body || {};
+    if (!door || String(door).trim().length < 2) {
+      return res.status(422).json({ ok: false, waarom: 'een offerte-overdracht draagt de naam van wie hem opstelt' });
+    }
+
+    /* De overgang bepaalt of dit mag — niet deze route. §11 eist BEIDE
+       reviews, met een naam; `mag()` weet dat, en die kennis hoort op één
+       plek te staan. Een route die hier zelf op `technische_review` test,
+       maakt een tweede regel die bij de eerste wijziging gaat afwijken. */
+    const toegestaan = mag(dossier, GESPREK.OFFERTE_IN_VOORBEREIDING, {
+      rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta),
+    });
+    if (!toegestaan.ok) {
+      return res.status(409).json({ ok: false, waarom: toegestaan.waarom });
+    }
+
+    const gebouwd = bouwBusinesscase({ meta, dossier, body: req.body || {}, nu });
+    if (!gebouwd.ok) return res.status(gebouwd.status).json(gebouwd.antwoord);
+    const { bc } = gebouwd;
+
+    /* ======================================================================
+       DE GOEDKEURING KOMT UIT HET DOSSIER, NIET UIT HET VERZOEK
+       ----------------------------------------------------------------------
+       `naarOfferteregels()` eist een technische EN een financiële goedkeuring,
+       elk met een naam. Die namen staan al in het dossier: `legReviewVast()`
+       heeft ze vastgelegd, met datum, en weigert een review zonder naam.
+
+       ZOU DE ROUTE DE GOEDKEURING UIT HET VERZOEK OVERNEMEN, dan kon iemand
+       een offerte-overdracht maken met twee verzonnen namen zonder dat er ooit
+       een review in het dossier stond. De namen die op de offerte komen te
+       staan, zijn dan niet dezelfde als de namen die hebben goedgekeurd — en
+       dat is precies het soort verschil dat pas bij een geschil opvalt.
+
+       Een `goedkeuring` in het verzoek wordt daarom GENEGEERD. Het dossier is
+       de bron. */
+    const goedkeuringUitDossier = {
+      technisch: dossier.technische_review?.akkoord
+        ? { door: dossier.technische_review.door, op: dossier.technische_review.op || null }
+        : null,
+      financieel: dossier.financiele_review?.akkoord
+        ? { door: dossier.financiele_review.door, op: dossier.financiele_review.op || null }
+        : null,
+    };
+
+    /* GEMETEN: `naarOfferteregels()` ANTWOORDT `{ok:false, waarom}` — bij een
+       ontbrekende deal, een ontbrekende goedkeuring, een regel zonder prijs of
+       een post die niet mag worden geprijsd. Hij gooit niet. Een route die
+       alleen een try/catch om deze aanroep zet, levert dus `{ok:false}` door
+       als 200 met een overdracht die geen regels draagt, en een scherm dat
+       'overdracht gereed' toont bij een lege lijst. De eigen toets van deze
+       router vond dat. */
+    const overdracht = naarOfferteregels(bc, {
+      deal: deal || null, door: String(door).trim(), goedkeuring: goedkeuringUitDossier,
+    });
+    if (!overdracht.ok) {
+      return res.status(422).json({ ok: false, waarom: overdracht.waarom, ...overdracht });
+    }
+
+    return res.json({
+      ok: true,
+      overdracht,
+      prijsbron: gebouwd.prijsbron,
+      markering: gebouwd.markering,
+      niet_opgenomen: nietOpgenomen(bc),
+      /* Wat er NIET gebeurt. Dit staat in de uitkomst en niet alleen in een
+         commentaar, omdat een scherm dat 'overdracht gereed' toont anders
+         gelezen wordt als 'de offerte staat in het CRM'. */
+      verstuurd: false,
+      in_crm: false,
+      waarom_niet:
+        'Deze route bouwt de overdracht en levert hem terug. Hij schrijft niets naar een CRM en '
+        + 'verstuurt niets. Het aanmaken van een echte deal is een handeling met gevolgen buiten '
+        + 'dit platform en vraagt een expliciete opdracht.',
+    });
+  });
+
+  /* ---------------------------------------------------------------- opvolging
+     §12. De opvolgarchitectuur staat in `opvolging.js`: negen acties, elk met
+     de toestand of overgang die hem aanzet, een sjabloon, een kanaal en een
+     voorwaarde waaronder hij NIET afgaat. Die laag had geen aanroeper buiten
+     haar eigen toets; deze twee routes zijn haar ontsluiting.
+
+     WAT HET PLAN HIER NIET KAN, en dat is een ONTWERPKEUZE en geen gebrek.
+     `opslag.schoonAanvraag()` haalt de contactgegevens er bij het aanmaken al
+     uit: de opslag van een rapportage KAN geen e-mailadres dragen. Een
+     mailactie zonder adres gaat dus niet af, en het plan zegt dat met de
+     reden erbij. Wie een opvolgmail werkelijk wil versturen, levert het
+     contact mee in het verzoek — en dat is een bewuste handeling van iemand
+     met de beheersleutel, niet iets dat de opslag stil mogelijk maakt. */
+  routes.get('/niveaus/:id/opvolging', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const p = opvolgplan(dossier, {
+      rapport: rapportUit(meta),
+      kwalificatie: kwalificatieUit(meta),
+      geleverd: meta.geleverd || null,
+      nu: nu(),
+    });
+
+    return res.json({
+      ok: true,
+      acties: ACTIES.length,
+      plan: p,
+      adapters_aangesloten: Object.keys(adapters),
+      waarom_mail_kan_ontbreken:
+        'De opslag van een rapportage draagt geen contactgegevens: schoonAanvraag() haalt ze er bij '
+        + 'het aanmaken uit. Een mailactie zonder adres gaat daarom niet af. Lever het contact mee '
+        + 'in een POST om een bericht werkelijk klaar te zetten.',
+    });
+  });
+
+  routes.post('/niveaus/:id/opvolging', async (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    /* 501 en niet 500: er is niets mis met het verzoek, deze SERVER heeft geen
+       adapters gekoppeld. Dezelfde keuze als `herkans` in `beheer.js`. */
+    if (!adapters.mail && !adapters.crm) {
+      return res.status(501).json({
+        ok: false,
+        waarom: 'deze server kan geen opvolging uitvoeren: er is geen mail- of CRM-adapter gekoppeld',
+      });
+    }
+
+    const { actie, door, contact = null } = req.body || {};
+    if (!actie || !ACTIES.some((a) => a.sleutel === actie)) {
+      return res.status(422).json({
+        ok: false,
+        waarom: `'${String(actie).slice(0, 40)}' is geen bekende opvolgactie`,
+        bekend: ACTIES.map((a) => a.sleutel),
+      });
+    }
+    if (!door || String(door).trim().length < 2) {
+      return res.status(422).json({ ok: false, waarom: 'een uitgevoerde opvolgactie draagt de naam van wie hem aanzet' });
+    }
+
+    const uit = await voerOpvolgingUit(actie, {
+      dossier,
+      adapters,
+      rapport: rapportUit(meta),
+      kwalificatie: kwalificatieUit(meta),
+      geleverd: meta.geleverd || null,
+      contact,
+      door: String(door).trim(),
+      nu: nu(),
+    });
+    if (!uit.ok) return res.status(409).json(uit);
+
+    /* HET GROOTBOEK LANDT IN DE OPSLAG, want zonder dat is de
+       idempotentiegrendel bij het volgende verzoek weer leeg en gaat dezelfde
+       actie opnieuw af. */
+    if (uit.dossier) bewaarDossier(id, uit.dossier);
+
+    return res.json({
+      ok: true,
+      actie,
+      uitkomst: uit,
+      /* Wat er WERKELIJK naar buiten is gegaan. De adapters staan in testmodus
+         en leggen alleen vast; dat staat hier zodat een scherm niet 'verzonden'
+         toont terwijl er niets is verzonden. */
+      mailmodus: adapters.mail?.modus || null,
+      crmmodus: adapters.crm?.modus || null,
+    });
+  });
+
+  /* ------------------------------------------------------------ portefeuille
+     §73 noemt Portfolio Intelligence als onderdeel van het platform, en de
+     laag bestond met toetsen en nul aanroepers. Hij hoort ACHTER de sleutel:
+     `VASTGOEDTYPEN.portefeuille` draagt `in_aanvraagreis: false` en
+     `portefeuille_bestand` staat in `VERBODEN_AANVRAAGVELDEN` — een objectlijst
+     van een klant is geen veld in een publiek formulier.
+
+     DEZE ROUTE REKENT EN BEWAART NIET. Zij ontleedt de lijst, valideert,
+     ontdubbelt en rangschikt, en geeft de uitkomst terug. Er wordt geen
+     bestand op schijf gezet: wie een klantlijst bewaart, erft een
+     bewaartermijn en een verwerkersovereenkomst, en dat is een besluit van de
+     directie en niet van een route. */
+  routes.post('/portefeuille', (req, res) => {
+    const { csv, droog = false } = req.body || {};
+
+    if (droog === true && !csv) {
+      /* De droogloop: wat deze route AAN zou nemen, zonder iets aan te nemen.
+         Hiermee kan een nameting vaststellen dat de ontsluiting bestaat zonder
+         een klantlijst te hoeven verzinnen. */
+      return res.json({
+        ok: true,
+        droog: true,
+        aanneemt: 'een CSV-tekst in het veld `csv`',
+        max_bytes: MAX_PORTEFEUILLE_BYTES,
+        bewaart: false,
+        waarom_niet_bewaard:
+          'Een geüploade objectlijst van een klant wordt hier verwerkt en niet opgeslagen. Opslag '
+          + 'brengt een bewaartermijn en een verwerkersgrondslag mee.',
+      });
+    }
+
+    if (typeof csv !== 'string' || !csv.trim()) {
+      return res.status(422).json({ ok: false, waarom: 'geef de objectlijst mee als CSV-tekst in het veld `csv`' });
+    }
+    if (Buffer.byteLength(csv, 'utf8') > MAX_PORTEFEUILLE_BYTES) {
+      return res.status(413).json({
+        ok: false,
+        waarom: `de lijst is groter dan ${MAX_PORTEFEUILLE_BYTES} bytes`,
+      });
+    }
+
+    let uit;
+    try {
+      uit = verwerkPortefeuille(csv);
+    } catch (e) {
+      return res.status(422).json({ ok: false, waarom: `de lijst kon niet worden gelezen: ${e.message}` });
+    }
+
+    return res.json({ ok: true, portefeuille: uit, bewaard: false });
+  });
+
+  return routes;
+}

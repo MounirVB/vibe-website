@@ -67,8 +67,12 @@ export const VOORBEHOUD = [
    telefoonpatroon vraagt minstens negen cijfers achter elkaar of een
    streepjesvorm, zodat een artikelnummer als `3.121` en een bedrag als
    `8.678.465` er niet onder vallen. */
-const EMAILPATROON = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
-const TELEFOONPATROON = /(?:\b0\d{1,3}[-\s]\d{6,8}\b|\b0\d{9}\b|\+31[-\s]?\d{9}\b)/;
+/* GEËXPORTEERD, en met opzet maar één keer geschreven. De Authority-producten
+   (scripts/authority/producten/poort.mjs) toetsen dezelfde twee dingen op hun
+   eigen uitgifte. Twee kopieën van dit patroonpaar zouden betekenen dat een
+   verbetering aan de ene kant de andere kant niet bereikt. */
+export const EMAILPATROON = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+export const TELEFOONPATROON = /(?:\b0\d{1,3}[-\s]\d{6,8}\b|\b0\d{9}\b|\+31[-\s]?\d{9}\b)/;
 
 /* ------------------------------------------------------------------- MODEL */
 

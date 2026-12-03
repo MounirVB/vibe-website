@@ -1,0 +1,238 @@
+/* ============================================================================
+   TOETS — DE TWEE RELEASEPOORTEN METEN WERKELIJK IETS
+   ----------------------------------------------------------------------------
+   `releasebranch.mjs` (§58) en `herstelproef.mjs` (§60) zijn beide poorten die
+   PASS kunnen zeggen. Een poort die altijd PASS zegt, is gevaarlijker dan geen
+   poort: zij geeft dekking zonder meting.
+
+   DEZE TOETS DRAAIT ZE DAAROM ECHT, en controleert twee dingen per poort:
+   wat zij op de huidige boom zegt, en of zij een GEPLANTE overtreding vindt.
+   Dat tweede is de mutatieproef, en zij heeft zich bij het schrijven van deze
+   poorten al twee keer terugbetaald:
+
+     · `releasebranch.mjs` controle 3 zocht op het WOORD 'capaciteitskaart' en
+       meldde 378 publieke bestanden. Allemaal onterecht — kennispagina's die
+       het woord gebruiken. Een poort die op een woord matcht in plaats van op
+       een vorm, is in dit project nu vier keer gezet.
+     · controle 9 vond meteen een ECHT gat:
+       `/api/intern/rapportage/testadapters` gaf de volledige HTML van elk
+       bericht en de velden van elke lead terug ZONDER sleutelcontrole.
+
+   DE POORTEN WORDEN ALS KINDPROCES GEDRAAID, met `--json`. Dat is trager dan
+   hun functies importeren en het meet wat er werkelijk gebeurt: de exitcode,
+   de uitvoer en het feit dat het script zelfstandig draait.
+   ========================================================================== */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+
+function draai(script, args = []) {
+  const r = spawnSync('node', [join('scripts', 'release', script), ...args], {
+    cwd: WORTEL, encoding: 'utf8', timeout: 600000,
+  });
+  /* De JSON staat ACHTER de leesbare uitvoer; `--json` onderdrukt die uitvoer
+     bij de releasebranch wel en bij de herstelproef ook, maar beide schrijven
+     de JSON met `console.log`. Het laatste JSON-object is dus de uitkomst. */
+  const tekst = r.stdout || '';
+  const begin = tekst.indexOf('{');
+  let json = null;
+  if (begin >= 0) {
+    try { json = JSON.parse(tekst.slice(begin)); } catch { json = null; }
+  }
+  return { code: r.status, json, stdout: tekst, stderr: r.stderr || '' };
+}
+
+/* ========================================================================== */
+describe('releasebranch.mjs — de negen controles van §58', () => {
+  const uitkomst = draai('releasebranch.mjs', ['--json']);
+
+  test('de poort draait en levert een leesbare uitkomst', () => {
+    assert.ok(uitkomst.json, `geen JSON uit de poort. stderr: ${uitkomst.stderr.slice(0, 400)}`);
+    assert.equal(typeof uitkomst.json.oordeel, 'string');
+  });
+
+  test('er zijn precies negen controles, en §58 noemt er negen', () => {
+    /* HET AANTAL STAAT ALS LITERAL. §58 somt negen voorwaarden op; zou er een
+       controle verdwijnen, dan hoort dat op te vallen en niet stil te gaan. */
+    assert.equal(uitkomst.json.controles.length, 9,
+      `${uitkomst.json.controles.length} controles. §58 noemt negen voorwaarden: geen secrets, geen `
+      + 'vertrouwelijke dossiers, geen ongeautoriseerde brongegevens, geen interne prijsconfiguratie, '
+      + 'geen testklanten, geen testmailadressen, geen lokale machinepaden, geen ongewenste '
+      + 'debugfunctionaliteit, geen onbedoelde openbare beheerroutes.');
+  });
+
+  test('elke controle noemt wat zij heeft doorzocht', () => {
+    for (const c of uitkomst.json.controles) {
+      assert.ok(c.toelichting && c.toelichting.length > 10,
+        `controle ${c.nr} (${c.naam}) zegt niet wat zij heeft doorzocht; dan is PASS geen meting`);
+    }
+  });
+
+  test('de scope is niet leeg — anders bewijst de poort niets', () => {
+    assert.ok(uitkomst.json.publiek > 100,
+      `slechts ${uitkomst.json.publiek} publieke bestanden; een poort over een lege set zegt altijd GOED`);
+    assert.ok(uitkomst.json.intern > 100, `slechts ${uitkomst.json.intern} interne bestanden`);
+  });
+
+  test('de huidige boom komt door alle negen', () => {
+    const fout = uitkomst.json.controles.filter((c) => !c.ok);
+    assert.deepEqual(fout.map((c) => `${c.nr} · ${c.naam}: ${(c.bevindingen || []).slice(0, 3).join(' | ')}`), [],
+      'de boom komt niet door de releasecontroles; los de bevindingen op of leg vast waarom zij blijven staan');
+    assert.equal(uitkomst.json.oordeel, 'PASS');
+    assert.equal(uitkomst.code, 0);
+  });
+
+  test('controle 9 VINDT een interne route zonder grendel — mutatieproef', () => {
+    /* DE ZWAARSTE MUTATIEPROEF van dit bestand, en zij gaat over het gat dat
+       deze controle werkelijk heeft gevonden. Er wordt een interne route
+       ZONDER grendel in de ontwikkelserver geplant; de poort hoort daarover te
+       vallen. Daarna wordt het bestand teruggezet.
+
+       DE TERUGZETTING GEBEURT IN `finally`. Zonder dat zou een falende
+       assertie een gewijzigde dev-server achterlaten — en dan is de volgende
+       suiterun rood om een reden die niets met de code te maken heeft. */
+    const pad = join(WORTEL, 'scripts', 'dev-server.mjs');
+    const origineel = readFileSync(pad, 'utf8');
+    const anker = "app.use('/api/intern/beheer', sleutelgrendel(), maakNiveauRoutes({";
+    assert.ok(origineel.includes(anker),
+      'het anker voor de mutatieproef staat niet meer in dev-server.mjs; werk deze toets bij');
+    try {
+      writeFileSync(pad, origineel.replace(
+        anker,
+        "app.get('/api/intern/geplant-gat', (_q, s) => s.json({ ok: true }));\n"
+        + `${anker}`,
+      ));
+      const na = draai('releasebranch.mjs', ['--json']);
+      assert.ok(na.json, 'de poort gaf geen JSON tijdens de mutatieproef');
+      const c9 = na.json.controles.find((c) => c.nr === 9);
+      assert.equal(c9.ok, false,
+        'een interne route ZONDER sleutelgrendel kwam door controle 9. Die controle bestaat precies '
+        + 'hiervoor: app.use(pad, router) neemt de middleware van een ANDERE router op dat pad niet '
+        + 'over, dus een pad kan beveiligd lijken en open staan.');
+      assert.ok(c9.bevindingen.some((b) => /geplant-gat/.test(b)),
+        `de bevinding noemt de geplante route niet: ${JSON.stringify(c9.bevindingen)}`);
+      assert.equal(na.json.oordeel, 'FAIL');
+      assert.notEqual(na.code, 0, 'de poort gaf exitcode 0 bij een gevonden gat');
+    } finally {
+      writeFileSync(pad, origineel);
+    }
+  });
+
+  test('controle 7 VINDT een machinepad — mutatieproef in een GEVOLGD bestand', () => {
+    /* HET BESTAND MOET GEVOLGD ZIJN, en dat was mijn eerste fout in deze
+       toets. De poort bepaalt haar scope met `git ls-files`: een ONGEVOLGD
+       bestand komt nooit in een release en hoort dus ook niet in de scope.
+       Een mutatieproef op een nieuw, ongevolgd bestand meet daarom niets — hij
+       gaf 'kwam door controle 7' terwijl de poort het bestand nooit heeft
+       gezien.
+
+       Er wordt daarom aan een BESTAAND gevolgd bestand een regel toegevoegd,
+       en die wordt in `finally` teruggedraaid. */
+    const pad = join(WORTEL, 'data', 'voorbeeld', 'portefeuille-voorbeeld.csv');
+    const origineel = readFileSync(pad, 'utf8');
+    try {
+      /* Het pad wordt SAMENGESTELD en staat niet als literal in dit bestand:
+         toetsbestanden staan met opzet buiten de scope van de poort, dus een
+         literal hier zou niets verraden — maar een samengesteld pad maakt ook
+         voor een lezer duidelijk dat dit geen echt pad is. */
+      const verzonnen = ['', 'Users', 'eenverzonnennaam', 'projects', 'iets', ''].join('/');
+      writeFileSync(pad, `${origineel}# gemeten in ${verzonnen}bestand.txt\n`);
+      const na = draai('releasebranch.mjs', ['--json']);
+      assert.ok(na.json, 'de poort gaf geen JSON tijdens de mutatieproef');
+      const c7 = na.json.controles.find((c) => c.nr === 7);
+      assert.equal(c7.ok, false, 'een absoluut gebruikerspad kwam door controle 7');
+      assert.ok(c7.bevindingen.some((b) => /portefeuille-voorbeeld\.csv/.test(b)),
+        `de bevinding noemt het geplante bestand niet: ${JSON.stringify(c7.bevindingen.slice(0, 5))}`);
+    } finally {
+      writeFileSync(pad, origineel);
+    }
+  });
+
+  test('de poort maakt GEEN branch en commit niets', () => {
+    /* §58: "Behoud de bestaande ontwikkelbranch. Push niets." De poort hoort
+       dus te CONTROLEREN en niets te veranderen. Gemeten op de uitvoer: zij
+       drukt de commandos af die de directie zelf kan geven. */
+    const bron = readFileSync(join(WORTEL, 'scripts', 'release', 'releasebranch.mjs'), 'utf8');
+    const code = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const verboden of ['switch -c', 'checkout -b', 'commit', 'push', 'reset --hard', 'clean -']) {
+      assert.ok(!new RegExp(`git\\(\\s*['"\`][^)]*${verboden.split(' ')[0]}`).test(code),
+        `de poort voert mogelijk 'git ${verboden}' uit; zij hoort niets te veranderen`);
+    }
+    const tak = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: WORTEL, encoding: 'utf8' });
+    assert.equal(tak.stdout.trim().startsWith('release/'), false,
+      'HEAD staat op een release-branch; de poort heeft de tak verplaatst');
+  });
+});
+
+/* ========================================================================== */
+describe('herstelproef.mjs — §60: een procedure zonder testbewijs is onvoldoende', () => {
+  const uitkomst = draai('herstelproef.mjs', ['--json']);
+
+  test('de proef draait en zet alle zeven onderdelen terug', () => {
+    assert.ok(uitkomst.json, `geen JSON uit de herstelproef. stderr: ${uitkomst.stderr.slice(0, 400)}`);
+    assert.equal(uitkomst.json.totaal, 7,
+      `${uitkomst.json.totaal} onderdelen. §60 noemt databaseback-up, gegevensherstel, `
+      + 'configuratieherstel, rapportageherstel, geografische dataversies, Capacity-snapshots, '
+      + 'schedulerherstel, queueherstel en release-rollback.');
+    const mislukt = uitkomst.json.onderdelen.filter((o) => !o.ok);
+    assert.deepEqual(mislukt.map((o) => o.naam), [], 'een onderdeel is niet teruggezet');
+    assert.equal(uitkomst.json.oordeel, 'PASS');
+    assert.equal(uitkomst.code, 0);
+  });
+
+  test('elk onderdeel heeft WERKELIJK schade gehad voordat het werd teruggezet', () => {
+    /* ZONDER DEZE STAP MEET DE PROEF NIETS. Een vergelijking van een map met
+       zichzelf klopt altijd; alleen schade ertussenin maakt het een proef. */
+    for (const o of uitkomst.json.onderdelen) {
+      const stuk = o.stappen.find((s) => s.hoe === 'stukmaken');
+      assert.ok(stuk, `${o.naam} heeft geen stukmaak-stap`);
+      assert.equal(stuk.ok, true, `${o.naam}: ${stuk.toelichting}`);
+    }
+  });
+
+  test('de negatieve proef MISLUKT, zoals zij hoort te doen', () => {
+    /* De sluitsteen: een BESCHADIGDE back-up moet een afwijkende vingerafdruk
+       opleveren. Doet zij dat niet, dan vergelijkt de proef iets anders dan
+       wij denken en is elke HERSTELD-regel erboven zonder waarde. */
+    assert.equal(uitkomst.json.negatieve_proef.mislukt, true,
+      uitkomst.json.negatieve_proef.toelichting);
+  });
+
+  test('de proef vergelijkt op INHOUD en niet op aantal bestanden', () => {
+    for (const o of uitkomst.json.onderdelen) {
+      assert.ok(o.begin?.hash && o.na?.hash, `${o.naam} draagt geen begin- en eindvingerafdruk`);
+      assert.equal(o.na.hash, o.begin.hash, `${o.naam}: de vingerafdrukken wijken af`);
+      assert.ok(o.begin.bytes > 0, `${o.naam} heeft nul bytes; dan is er niets gemeten`);
+    }
+  });
+
+  test('de proef raakt de echte opslag, de echte data en git NIET aan', () => {
+    const bron = readFileSync(join(WORTEL, 'scripts', 'release', 'herstelproef.mjs'), 'utf8');
+    const code = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+    /* GEEN GIT-HANDELING. Er werken meerdere sessies in deze repository; een
+       `git reset` of `git clean` hier zou werk van een andere sessie kunnen
+       opruimen. De rollback wordt daarom op een KOPIE gemeten. */
+    assert.ok(!/spawnSync|execSync|exec\(/.test(code),
+      'de herstelproef start een kindproces; zij hoort geen git of shell aan te roepen');
+
+    /* ELKE `rmSync` MOET BINNEN DE WEGWERPMAP VALLEN. De proef verwijdert met
+       opzet bestanden — dat is de schade — en de enige garantie dat dat niet in
+       de echte boom gebeurt, is dat elk pad onder `mkdtempSync` hangt. */
+    assert.ok(/mkdtempSync\(/.test(code), 'de proef maakt geen wegwerpmap aan');
+    for (const m of code.matchAll(/rmSync\(\s*([^,)]+)/g)) {
+      const doel = m[1].trim();
+      assert.ok(/^(?:werk|bron|join\(bron|join\(werk|pad|p|q)\b/.test(doel),
+        `rmSync op '${doel}' — dat is niet aantoonbaar een pad binnen de wegwerpmap`);
+    }
+
+    /* En de echte opslagmap van deze machine mag niet in de bron voorkomen. */
+    assert.ok(!/RAPPORT_OPSLAG/.test(code),
+      'de herstelproef leest RAPPORT_OPSLAG; zij hoort de ECHTE rapportages niet aan te raken');
+  });
+});

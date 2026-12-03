@@ -60,14 +60,22 @@ function leesSleutel(req) {
   return req.get?.('x-beheer-sleutel') || '';
 }
 
-export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel = sleutelUitOmgeving() } = {}) {
-  const routes = express.Router();
-
-  routes.use((req, res, next) => {
+/**
+ * DE GRENDEL, als losse middleware.
+ *
+ * WAAROM DIT EEN EIGEN EXPORT IS. Er hangt sinds §39 meer dan één router
+ * achter `/api/intern/beheer`: dit bestand én `intern-niveaus.js`. Twee
+ * routers op hetzelfde pad met elk hun eigen gekopieerde grendel is precies
+ * de constructie waarin er op een dag één wordt aangepast en de andere niet.
+ * De grendel staat daarom één keer, en iedere interne router gebruikt dezelfde.
+ *
+ * Zonder sleutel: 503, en niet 401. Er is niets mis met het verzoek — de
+ * SERVER is niet ingericht, en dat moet een beheerder lezen als 'zet de
+ * sleutel' en niet als 'je wachtwoord klopt niet'.
+ */
+export function sleutelgrendel(sleutel = sleutelUitOmgeving()) {
+  return (req, res, next) => {
     if (!sleutel) {
-      /* 503 en niet 401: er is niets mis met het verzoek. De SERVER is niet
-         ingericht, en dat moet een beheerder lezen als 'zet de sleutel' en
-         niet als 'je wachtwoord klopt niet'. */
       return res.status(503).json({
         ok: false,
         waarom: `het beheerscherm is niet ingeschakeld: RAPPORT_BEHEER_SLEUTEL ontbreekt of is korter dan ${MINIMALE_SLEUTEL} tekens`,
@@ -80,7 +88,13 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     return next();
-  });
+  };
+}
+
+export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel = sleutelUitOmgeving() } = {}) {
+  const routes = express.Router();
+
+  routes.use(sleutelgrendel(sleutel));
 
   /* ------------------------------------------------------------- overzicht */
   routes.get('/overzicht', (_req, res) => {

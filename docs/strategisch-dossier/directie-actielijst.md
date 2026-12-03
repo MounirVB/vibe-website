@@ -1,0 +1,370 @@
+# Directie-actielijst — §77
+
+**Status van dit document:** GERECONSTRUEERD uit metingen van 3 december 2026.
+
+**Wat hier wél in staat.** Uitsluitend werkzaamheden die **aantoonbaar niet**
+zonder menselijke toegang, bevoegdheid of juridische besluitvorming kunnen
+worden uitgevoerd. §77 vraagt dat letterlijk, met de toevoeging: *"Verwijder
+alle taken die zelfstandig uitgevoerd konden worden."*
+
+**Wat er daarom uit is gehaald.** Alles wat deze ronde zelf kon worden gedaan,
+is gedaan en staat hier niet meer. Daaronder: de interne routes voor niveau 2,
+niveau 3, de offertevoorbereiding en de portefeuille (die bestonden als module
+met toetsen en nul aanroepers); de negen releasecontroles; de herstelproef; de
+secretaudit; de startprocedure; de commerciële demonstratie; de vier
+Authority-producten; het bedrijventerreinenregister; de opvolgarchitectuur; en
+het dichten van `/api/intern/rapportage/testadapters`, dat de volledige HTML van
+elk bericht en de velden van elke lead teruggaf zonder sleutelcontrole.
+
+**Vijf acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
+actie draagt de elf velden die §77 opsomt.
+
+---
+
+## A1 · Prijsbeleid vaststellen
+
+**Exacte reden.** De rekenkern weigert uit zichzelf elk bedrag, met de tekst:
+*"De prijsstaffel van Vibe Energy is nog niet vastgesteld, en een
+investeringsbedrag verzinnen is het enige wat deze rapportage nergens doet."*
+Gemeten: 32 prijsposten in `data/prijzen/`, waarvan 6 op INTERN; de posten die
+een businesscase nodig heeft staan op ONTBREEKT. Dit is geen ontbrekende code
+maar een ontbrekend besluit — een bedrag kan niet worden gemeten, alleen
+vastgesteld.
+
+Gecombineerd hiermee: **de vermogensbesparing kan niet worden gewaardeerd.** De
+dimensionering levert haar wel — bij Utrechtseweg 310 tipt de batterij 62 kW van
+de piek af en brengt 310 kW terug onder het gecontracteerde vermogen van 250 kW
+— maar geen van de 32 posten waardeert een kW gecontracteerd transportvermogen.
+Gevolg, gemeten: een batterij leest in dit model **ongunstiger** dan zij is, en
+de kleine VvE-casus geeft daardoor een betere terugverdientijd (8,0 jaar) dan de
+grote ondernemerscasus (14,2 jaar).
+
+**Betrokken systeem.** `data/prijzen/prijsstaffels.json`;
+`scripts/rapport/financieel.mjs`; `scripts/rapport/financieel/projectprijzen.mjs`.
+
+**Benodigde toegang.** Geen technische toegang. Dit is een
+commercieel-inhoudelijk besluit.
+
+**Benodigde beslissing.** Drie vragen:
+1. Stelt de directie een landelijke staffel vast, of blijft prijzen een
+   handeling per project? Beide werken: `projectregister()` is precies voor het
+   tweede gebouwd, met de naam van wie de prijs vaststelt en uitsluitend in een
+   offertecontext.
+2. Wordt er een post `netbeheerkosten_per_kw_per_jaar` toegevoegd, of wordt de
+   werkelijke tariefstructuur van de netbeheerder per locatie opgehaald?
+3. Welke posten mogen in een KLANTRAPPORT zichtbaar zijn en welke blijven
+   INTERN? De lekpoort dwingt die scheiding af; zij kan haar niet verzinnen.
+
+**Directe URL.** n.v.t. — geen externe dienst.
+
+**Voorbereide configuratie.** `projectregister({prijzen, project, door, op})`
+staat klaar en is getoetst: hij vult uitsluitend posten die op ONTBREEKT staan,
+weigert elke INTERNE post, weigert een post die al een vastgestelde prijs draagt,
+en weigert zonder de naam van wie de prijs invoert. Elke uitkomst die erop rust
+draagt `MARKERING_PROJECTPRIJS`.
+
+**Exacte uitvoeringsstappen.**
+1. Vul in `data/prijzen/prijsstaffels.json` per post `bedrag`, `eenheid`,
+   `status: 'GOEDGEKEURD'`, `zichtbaarheid`, `vastgesteld_op` en
+   `vastgesteld_door`.
+2. `node scripts/toets.mjs` — de prijsregistertoetsen meten de vorm.
+3. `node scripts/demonstratie.mjs` ZONDER `projectprijzen` in het verzoek: de
+   bedragen horen er dan uit zichzelf te komen.
+
+**Verwachte benodigde tijd.** Het besluit: onbekend. De invoer en de controle
+daarna: ongeveer een half uur.
+
+**Afhankelijke functionaliteit.** De investeringsindicatie, de besparing, de
+terugverdientijd, de netto contante waarde, de scenario's, de
+gevoeligheidsanalyse, en elke offerteregel. Zonder dit besluit is de hele
+financiële kant alleen per project te doen.
+
+**Activeringstest.** `node scripts/demonstratie.mjs --klant ondernemer` zonder
+projectprijzen; de regel *"businesscase ZONDER prijzen → financieel toonbaar"*
+moet dan `ja` zeggen in plaats van `NEE`.
+
+**Rollback.** Zet `status` van de posten terug op `ONTBREEKT`. De keten valt dan
+terug op de weigering met reden; er gaat niets stuk. Geen enkele eerder
+afgegeven uitkomst verandert, want elke uitkomst draagt zijn `prijsversie`.
+
+---
+
+## A2 · Uitrol- en hostingbevoegdheid
+
+**Exacte reden.** Drie dingen die alleen met bevoegdheid kunnen, en zij hangen
+samen omdat zij alle drie over dezelfde uitrol gaan.
+
+1. **V1 · `/aanvraag` staat niet op `origin/main`.** De conversieweg is gebouwd
+   en getoetst en is niet uitgerold. Zonder uitrol is er geen enkele echte
+   aanvraag mogelijk.
+2. **V7 · een beheersleutel staat in de historie van commit `23def60`.**
+   Gemeten: dat bestand staat op **geen enkele remote tak**, is **geen
+   voorouder** van `origin/main`, en HEAD loopt er ruim tachtig commits op voor.
+   Het blokkeert dus een **push**, niet de branch. Historie herschrijven is
+   onomkeerbaar en vraagt een expliciete opdracht.
+3. **V8 · de apex weigert echte browsers.** Gemeten: de apex geeft 403 aan
+   Chrome, 400 aan Firefox en 301 aan curl; `server: nginx` op de apex tegenover
+   `railway-hikari` op `www`. Een hostingwijziging is een externe handeling.
+
+**Betrokken systeem.** De Git-remote; Railway; de DNS-zone van het apexdomein.
+
+**Benodigde toegang.** Pushrecht op de publieke repository; het Railway-project;
+de DNS-zone.
+
+**Benodigde beslissing.** Of de historie wordt herschreven (en zo ja: met welke
+coördinatie, want er werken meerdere werkbomen op deze machine), of dat er een
+nieuwe schone branch zonder die commit wordt gepusht.
+
+**Directe URL.** De repository- en Railway-URL's staan in
+`docs/RELEASE-VOORWAARDEN.md` bij V1, V7 en V8; zij worden hier niet herhaald
+omdat één bron beter is dan twee.
+
+**Voorbereide configuratie.** `railpack.json` met de exclude-lijst; de negen
+controles van §58 staan op GOED 9/9; de herstelproef op HERSTELD 7/7 met een
+geldige negatieve proef. Het commando voor de releasebranch wordt door
+`node scripts/release/releasebranch.mjs` afgedrukt en **niet uitgevoerd**.
+
+**Exacte uitvoeringsstappen.**
+1. `node scripts/release/releasebranch.mjs` — moet 9/9 geven.
+2. `node scripts/release/herstelproef.mjs` — moet 7/7 met negatieve proef GOED
+   geven.
+3. `node scripts/toets.mjs` — moet 0 fouten geven.
+4. Maak de branch met het commando dat stap 1 afdrukt.
+5. Lees V1, V7 en V8 in `docs/RELEASE-VOORWAARDEN.md` en volg de stappen daar.
+
+**Verwachte benodigde tijd.** De drie poorten: ongeveer tien minuten samen. De
+uitrol zelf en de hostingwijziging: zie V1 en V8.
+
+**Afhankelijke functionaliteit.** Alles wat een echte aanvrager moet kunnen:
+fase A in zijn geheel, en daarmee elke meting over conversie.
+
+**Activeringstest.** Na uitrol: `GET https://<apex>/aanvraag/` moet 200 geven in
+een echte browser, en de controle onder V1 in `docs/RELEASE-VOORWAARDEN.md`.
+
+**Rollback.** Zie de terugvalparagraaf onder V1 en V8 in dat bestand. De
+rollback van een boomtoestand is lokaal geproefd:
+`herstelproef.mjs`, onderdeel 7, zet een beschadigde boom bit voor bit terug.
+
+---
+
+## A3 · Zichtbaarheidsbesluiten: Capaciteitskaart, dashboard, SEO-publicatie
+
+**Exacte reden.** Drie besluiten over wat er openbaar mag. Zij zijn
+gecombineerd omdat zij alle drie dezelfde vorm hebben: de techniek staat klaar
+en weigert uit zichzelf, en alleen een bevoegd besluit kan dat veranderen.
+
+1. **De Capaciteitskaart weigert `COMMERCIELE_HERPUBLICATIE` en `SEO_PAGINA`**
+   (V3). Gevolg, gemeten: de netcongestiemonitor bestaat als product met zes
+   velden en zeven gemeten kanalen, en draagt **nul waarden**. Van de vier
+   Authority-producten mag er precies één openbaar — de gemeentelijke
+   energieprofielen, met vijf bronnen die alle vijf `publiek: true` zijn.
+2. **Het dashboard is in productie niet bereikbaar** (V6). `beheer/` staat in de
+   exclude-lijst van `railpack.json`. Dat is een keuze, en zij is omkeerbaar.
+3. **Massale SEO-publicatie is niet toegestaan zonder aantoonbare bevoegdheid**
+   (§5). Gemeten: 4.701 routes in het register, 78 kandidaten over negen
+   families met een publicatiebeslissing per kandidaat, 8 pagina's geschreven,
+   **0 gepubliceerd**.
+
+**Betrokken systeem.** `scripts/rapport/capaciteit/bron.mjs` en het rechtenmodel
+in `RECHTEN`; `railpack.json`; `data/seo/publicatiebesluit.json` en
+`data/seo/vlaggen.json`.
+
+**Benodigde toegang.** Voor 1: de licentievoorwaarden van de netbeheerders —
+een juridische vraag, geen technische. Voor 2 en 3: bevoegdheid over wat er op
+het publieke domein komt.
+
+**Benodigde beslissing.**
+1. Wordt er bij de netbeheerders een herpublicatierecht gevraagd of gekocht, of
+   blijft de Capaciteitskaart uitsluitend in de toegestane vormen (dienst,
+   opvraging, interne verwerking, klantrapport)?
+2. Mag het beheerscherm in productie bestaan, en zo ja achter welke toegang?
+3. Welke SEO-batches mogen worden gepubliceerd, en in welk tempo?
+
+**Directe URL.** De voorwaarden per netbeheerder staan per transportvorm in
+`data/netbeheerders/transportvormen.json`, met per vorm de URL, de HTTP-status
+en het aantal bytes dat op 30 november 2026 is gemeten.
+
+**Voorbereide configuratie.** De poort is er al en weigert uit zichzelf:
+`mag(GEBRUIKSVORM)` geeft per vorm TOEGESTAAN of GEWEIGERD, en de licentiepoort
+van de Authority-producten laat een product niet door als één bron
+`publiek: false` draagt. De SEO-publicatiebatch draagt per kandidaat een
+publicatiebeslissing met de grond erbij.
+
+**Exacte uitvoeringsstappen.**
+1. Leg het besluit per gebruiksvorm vast in het rechtenregister, met de bron van
+   het recht en de datum.
+2. `node scripts/toets.mjs` — de licentiepoorttoetsen meten of de nieuwe stand
+   consistent is.
+3. Voor de publicatiekant: `node scripts/seo/audit.mjs` en
+   `npm run seo:artefact` vóór elke batch.
+
+**Verwachte benodigde tijd.** Besluit 1 vraagt contact met zeven netbeheerders;
+dat is geen schatting die hier hoort. Besluit 2 en 3: de wijziging zelf is een
+regel in een configuratiebestand plus de poorten, ongeveer een uur.
+
+**Afhankelijke functionaliteit.** Besluit 1: de netcongestiemonitor en elke
+openbare pagina die een gebiedsstand zou noemen. Besluit 2: het beheerscherm in
+productie. Besluit 3: fase D in zijn geheel.
+
+**Activeringstest.** Na besluit 1: `npm run authority:producten` moet de
+netcongestiemonitor van GESLOTEN naar gevuld brengen, en de licentiepoort moet
+dat toelaten. Na besluit 2: de controle onder V6. Na besluit 3:
+`npm run seo:poort` en `npm run seo:artefact` moeten groen zijn vóór publicatie.
+
+**Rollback.** Elk van de drie is één waarde in een configuratiebestand terug.
+Let op: een gepubliceerde SEO-pagina is **niet** met een configuratiewijziging
+teruggedraaid — die staat dan in een zoekindex. Zie
+`data/seo/historische-urls.json` voor de doorverwijsstructuur.
+
+---
+
+## A4 · Externe diensten met een sleutel
+
+**Exacte reden.** Vier integraties staan technisch klaar en hebben nog nooit met
+de echte dienst gesproken, omdat er geen sleutel is en een sleutel niet kan
+worden gemeten.
+
+| dienst | eis | stand | wat er klaarstaat |
+|---|---|---|---|
+| CRM | INT-01 | MET_TESTADAPTER | `api/adapters/crm.js`; leads met herkomst per veld; `crm.zetStatus()` bestaat en heeft één aanroeper, in een toets |
+| e-mail | INT-02 | MET_TESTADAPTER | `api/adapters/mail.js`; berichten met een verlopende link en zonder bijlage |
+| EP-Online | INT-03 | WACHT_OP_ACTIVERING | `RECHTEN.ep_online` staat op `klantrapport: false`; de licentiepoort weigert het veld mét reden, dus er komt **0** energielabel in een klantrapport |
+| GSC en GA4 | INT-05 | NIET_AFGEROND | geen adapter; er is geen eigendomsverificatie en dus geen enkele meting |
+
+**Betrokken systeem.** `api/adapters/`; `intelligence/.env.voorbeeld`;
+`scripts/rapport/bronnen.mjs` (het bronregister met per bron de `secretnaam`).
+
+**Benodigde toegang.** Per dienst een sleutel of een geverifieerd eigendom:
+een CRM-API-sleutel met schrijfrecht op deals en regels; een API-sleutel van de
+maildienst plus een geverifieerd afzenderdomein; een EP-Online-licentie; en
+eigendomsverificatie van het domein in Search Console plus een GA4-property.
+
+**Benodigde beslissing.** Voor EP-Online is het een **licentievraag**, niet een
+sleutelvraag: mag een energielabel in een klantrapport worden opgenomen? De
+poort staat nu op nee, en dat is de veilige stand.
+
+**Directe URL.** Per bron staat de `secretnaam` in `BRONREGISTER`
+(`scripts/rapport/integratiebeheer.mjs`); het beheerscherm toont die lijst op
+`/api/intern/beheer/bronnen`. De aanvraag-URL's staan niet in dit document
+omdat zij in deze sessie niet zijn gemeten.
+
+**Voorbereide configuratie.** `intelligence/.env.voorbeeld` draagt elke
+geheim-sleutel met een **LEGE** waarde — gemeten door
+`scripts/release/secretaudit.mjs`, die ook meet dat geen enkel template een
+gevulde sleutel of een externe verbindings-URL met wachtwoord draagt. De
+adapters lezen hun modus uit `MAIL_MODUS` en `CRM_MODUS`; alles behalve `test`
+betekent echt.
+
+**Exacte uitvoeringsstappen.**
+1. Zet de sleutels in de omgeving van de doelomgeving. **Niet** in de
+   repository: `secretaudit.mjs` draait in de releasepoort en zou dat vinden.
+2. `node scripts/activeer.mjs` — de centrale activeringsprocedure (zie onder).
+   Zij doet per dienst een **alleen-lezen** proef en verandert niets.
+3. Pas daarna `MAIL_MODUS` en `CRM_MODUS` van `test` naar echt zetten, en
+   uitsluitend in de doelomgeving.
+
+**Verwachte benodigde tijd.** Per dienst het aanvragen van de sleutel: onbekend,
+het hangt van de leverancier af. De activering en de controle daarna: ongeveer
+tien minuten per dienst.
+
+**Afhankelijke functionaliteit.** CRM: de leadoverdracht en de herleidbaarheid
+van omzet naar acquisitiebron. E-mail: de negen opvolgacties van §12 — zeven van
+de negen zijn mailacties. EP-Online: het energielabelveld in de rapportage. GSC
+en GA4: elke uitspraak over vindbaarheid en conversie.
+
+**Activeringstest.** `node scripts/activeer.mjs` per dienst; de proef moet voor
+elke geconfigureerde dienst BEREIKBAAR zeggen met een gemeten antwoord. Daarna
+voor e-mail en CRM: één rapportage via `scripts/demonstratie.mjs` in de
+doelomgeving, en controleren dat het bericht is aangekomen op een
+**eigen** adres — nooit op dat van een klant.
+
+**Rollback.** Zet `MAIL_MODUS=test` en `CRM_MODUS=test`. De adapters leggen dan
+weer alleen vast en versturen niets; dat is getoetst. Let op: een verzonden
+e-mail en een aangemaakt CRM-record zijn **niet** terug te draaien. Daarom gaat
+de activeringstest naar een eigen adres.
+
+---
+
+## A5 · IBIS: rechtstreekse levering en het codeboek
+
+**Exacte reden.** De aanname van §15 — *"wanneer IBIS-toegang ontbreekt"* — is
+weerlegd: de WFS-laag antwoordt. Gemeten op 3 december 2026, twee read-only
+verzoeken, beide HTTP 200: `DescribeFeatureType` → 6.697 bytes met **56
+attributen**, en `GetFeature&count=1` → 1.871 bytes met `numberMatched` 3.744.
+Er zijn 37 attributen geoogst → 3.646 terreinen in 338 gemeenten.
+
+Wat er dan nog niet kan, en waarom dat niet zelfstandig op te lossen is:
+
+1. **De geografische begrenzing** (`the_geom`). Technisch op te vragen; de
+   kostenbasis is gemeten op ongeveer 7,0 MB (3.744 × 1.871 bytes). Dat is een
+   beslissing over de omvang van de repository.
+2. **Het codeboek.** `WLOC_TYPE` draagt 19 waarden en er is **geen** codeboek
+   dat zegt wat zij betekenen. De waarden reizen daarom mee met
+   `betekenis: null`.
+3. **Een rechtstreekse levering en een licentieverklaring op het endpoint.** Het
+   registerrecord draagt CC-0; het endpoint zelf draagt geen verklaring. Een
+   aanvraag daarover is een **externe aanvraagmail**, en die is niet toegestaan
+   zonder bevoegdheid (§5). Er is dus geen aanvraag gedaan — nul verzonden.
+
+**Betrokken systeem.** `scripts/rapport/bedrijventerreinen/bron.mjs`
+(`IMPORTCONTRACT`, 56 attributen met hun afbeelding, 8 gemeten vallen);
+`data/bedrijventerreinen/ibis-kenmerken.json`.
+
+**Benodigde toegang.** Contact met het Interprovinciaal Overleg als bronhouder.
+
+**Benodigde beslissing.** Of de geometrie in de repository mag (ongeveer 7 MB),
+en of er een licentieverklaring en een codeboek worden opgevraagd.
+
+**Directe URL.** Het WFS-endpoint en de typenaam staan in `IMPORTCONTRACT`, met
+de gemeten HTTP-statussen en bytes erbij.
+
+**Voorbereide configuratie.** Het importcontract is volledig: kanaal, typenaam,
+formaat, CRS (EPSG:28992), de sleutel `RIN_NUMMER` in stelsel `IBIS_RIN`, de
+gemeentesleutel, duplicaatcontrole op RIN en **nadrukkelijk niet op naam**
+(ontdubbelen op naam laat 51 terreinen verdwijnen), vier harde en 33 zachte
+attributen, en zeven leveringseisen.
+
+**Exacte uitvoeringsstappen.**
+1. Besluit over de geometrie. Bij ja:
+   `node scripts/rapport/bedrijventerreinen/haal.mjs` met de geometrievlag.
+2. Voor codeboek en licentie: één bericht aan de bronhouder met de drie vragen
+   uit de leveringseisen van `IMPORTCONTRACT`.
+
+**Verwachte benodigde tijd.** De geometrieoogst: één verzoek, enkele minuten,
+plus de repositorygroei. Het contact: onbekend.
+
+**Afhankelijke functionaliteit.** Vier van de veertien §15-velden wachten op de
+terreingrens: vastgoedvoorraad, bedrijfssectoren, bouwjaren en dakpotentieel.
+Zonder grens kunnen die niet van een gemeentetelling worden afgeleid — gemeten
+verschil: 3.646 terreinen tegen 338 gemeenten, een factor elf.
+
+**Activeringstest.** `node --test scripts/rapport/bedrijventerreinen/test/` moet
+groen blijven, en de vier velden moeten van ONTBREEKT naar een herkomstklasse
+gaan.
+
+**Rollback.** Verwijder het geometrieveld uit het register; de laag valt terug
+op de 37 attributen die er nu zijn. Gemeten: zonder
+`ibis-kenmerken.json` valt de laag terug op het zevenveldenbestand en levert
+nog 1 van de 5 kansregels — dus de terugval is getoetst en niet aangenomen.
+
+---
+
+## De centrale activeringsprocedure
+
+§77 vraagt: *"Bereid waar mogelijk één centrale activeringsprocedure voor."*
+
+`node scripts/activeer.mjs`
+
+Die procedure:
+
+- leest per externe dienst of de sleutel in de omgeving staat, en **drukt de
+  sleutel nooit af**;
+- doet per geconfigureerde dienst één **alleen-lezen** proef en meldt wat zij
+  heeft gemeten;
+- doet voor een dienst zonder sleutel niets en zegt welke variabele er mist;
+- verandert **niets**: geen record, geen bericht, geen configuratie;
+- zegt per dienst welke van de vijf gereedheidsgradaties van §78 van toepassing
+  is op grond van wat zij werkelijk heeft gemeten.
+
+Zij vervangt A1, A2, A3 en A5 niet: die zijn besluiten, en een script kan geen
+besluit nemen.

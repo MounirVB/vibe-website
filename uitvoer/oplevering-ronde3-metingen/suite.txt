@@ -44,7 +44,7 @@ TOETSEN — 94 bestanden in 14 mappen
   PASS  geen API key -> 503 not_configured
 
 24 PASS, 0 FAIL
-✔ /Users/mounirvanbinsbergen/projects/vibe-wt-fase0/api/test/api.test.mjs (993.337834ms)
+✔ <werkbomen>/vibe-wt-fase0/api/test/api.test.mjs (993.337834ms)
 ▶ de server roept de beheerroutes aan
   ✔ maakBeheerRoutes wordt geimporteerd en aangeroepen (0.348875ms)
   ✔ de routes worden onder een pad gemount (0.080583ms)

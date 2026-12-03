@@ -33,6 +33,22 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
+/**
+ * Platte tekst als HTML-alinea's. Hiermee hoeft een sjabloon dat alleen een
+ * ONDERWERP en een TEKST levert — zoals de negen in `api/rapport/opvolging.js`
+ * — geen tweede, HTML-vormige kopie van dezelfde tekst te onderhouden. Twee
+ * kopieën van één bericht lopen uiteen, en dan leest de ene helft van de
+ * ontvangers iets anders dan de andere.
+ */
+function alsParagrafen(tekst) {
+  return String(tekst ?? '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`)
+    .join('\n');
+}
+
 /* ---------------------------------------------------------- berichtopbouw */
 
 export function rapportageBericht({ naam, titel, link, vervalt, rapport_id, status }) {
@@ -153,6 +169,41 @@ export function maakMailadapter({ modus, verstuur } = {}) {
       const idem = `sales-${createHash('sha256').update(String(lead.rapport_id)).digest('hex').slice(0, 24)}`;
       try { return await doe(bericht, SALES, idem); }
       catch (e) { return { ok: false, adapter: gekozen, fout: String(e?.message || e) }; }
+    },
+
+    /* ========================================================================
+       EEN VIERDE WEG, EN GEEN TWEEDE ADAPTER (§7)
+       ------------------------------------------------------------------------
+       `api/rapport/opvolging.js` heeft negen berichten nodig (§12) en niet
+       twee. De berichtOPBOUW hoort daar: de sjablonen gaan over het
+       commerciële gesprek en niet over de maildienst. Maar de VERZENDWEG hoort
+       hier, want alles wat deze adapter om de verzending heen doet — de
+       testmodus die niets verstuurt, de idempotentiesleutel, de
+       foutafhandeling, het `adapter`-merk in elke uitkomst — moet voor die
+       negen net zo gelden als voor de rapportagemail.
+
+       Daarom deze ENE toevoeging in plaats van een tweede adapter. De drie
+       bestaande wegen zijn niet aangeraakt: `rapportageBericht`,
+       `salesBericht`, `stuurRapportage` en `stuurSales` doen letterlijk wat ze
+       deden.
+
+       DE IDEMPOTENTIESLEUTEL KOMT VAN DE AANROEPER en wordt hier niet verzonnen.
+       Bij `stuurRapportage` is `rapport_id|aan` de natuurlijke sleutel; bij een
+       opvolgactie is dat de AANLEIDING (welke actie, welk dossier, welke
+       gebeurtenis), en die kent alleen de opvolglaag. Een sleutel die hier uit
+       het bericht zou worden gerekend, zou twee herinneringen met dezelfde
+       tekst als één bericht behandelen — en dat zijn ze niet.
+       ====================================================================== */
+    async stuurOpvolging({ aan, onderwerp, html, tekst, aanleiding }) {
+      if (!aan) return { ok: false, adapter: gekozen, fout: 'geen_ontvanger' };
+      if (!onderwerp || !tekst) return { ok: false, adapter: gekozen, fout: 'geen_bericht' };
+      const bericht = { onderwerp, html: html || alsParagrafen(tekst), tekst };
+      const idem = `opvolging-${createHash('sha256').update(String(aanleiding || `${onderwerp}|${aan}`)).digest('hex').slice(0, 24)}`;
+      try {
+        return await doe(bericht, aan, idem);
+      } catch (e) {
+        return { ok: false, adapter: gekozen, fout: String(e?.message || e) };
+      }
     },
   };
 }

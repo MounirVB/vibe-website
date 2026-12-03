@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 
-const WORTEL = '/Users/mounirvanbinsbergen/projects/vibe-wt-fase0';
+const WORTEL = '<werkbomen>/vibe-wt-fase0';
 const NIET = new Set(['node_modules', '.git', 'uitvoer', 'intelligence', '.sync']);
 
 function bestanden(map, uit = []) {

@@ -15,7 +15,38 @@
    houdt bij 1920 exact dezelfde contentbreedte als bij 1440.
    ============================================================================ */
 
-import { chromium } from '/Users/mounirvanbinsbergen/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs';
+/* ============================================================================
+   PLAYWRIGHT WORDT GEZOCHT, NIET VASTGELEGD
+   ----------------------------------------------------------------------------
+   Hier stond een ABSOLUTE invoer naar een playwright in de npx-cache van één
+   machine, met de gebruikersnaam erin. Twee problemen in één regel: dit script
+   draaide op geen andere machine, en de gebruikersnaam stond in een gecommit
+   bestand.
+
+   §58 van de opdracht noemt "geen lokale machinepaden" als een van de negen
+   voorwaarden voor een schone releasebranch, en
+   `scripts/release/releasebranch.mjs` controle 7 vond deze regel.
+
+   DRIE PLEKKEN WORDEN GEPROBEERD, in deze volgorde, en als geen ervan bestaat
+   zegt het script WAT er moet gebeuren in plaats van met een moduleresolutiefout
+   om te vallen.
+   ========================================================================== */
+const PLAYWRIGHT = process.env.PLAYWRIGHT || process.env.PW || 'playwright';
+let chromium;
+try {
+  ({ chromium } = await import(PLAYWRIGHT));
+} catch (eerste) {
+  try {
+    ({ chromium } = await import('playwright-core'));
+  } catch {
+    console.error(
+      'playwright is niet te vinden. Geef het pad mee in PLAYWRIGHT of PW, bijvoorbeeld:\n'
+      + '    PLAYWRIGHT=/pad/naar/node_modules/playwright/index.mjs node docs/qa/desktop-governance.mjs …\n'
+      + `(geprobeerd: '${PLAYWRIGHT}' en 'playwright-core' — ${eerste.code || eerste.message})`,
+    );
+    process.exit(2);
+  }
+}
 
 const BREEDTES = [1440, 1774, 1920];
 const TOL = 0.02;           // 2% meetruis op proportionele schaling

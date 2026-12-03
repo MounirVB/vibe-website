@@ -27,6 +27,13 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
+/* De commentaarstripper komt UIT de statische analyse en wordt hier niet
+   opnieuw geschreven. Deze toets heeft hem nodig om te meten of een poort
+   werkelijk wordt AANGEROEPEN; een regex over de ruwe bron vindt anders de
+   naam van de poort terug in het commentaar dat erover gaat — een val die in
+   dit project al drie keer is gezet. */
+import { zonderCommentaar } from '../../../qa/statisch.mjs';
+
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = join(HIER, '..', '..', '..', '..');
 const EIGEN_MAP = join('scripts', 'rapport', 'financieel');
@@ -101,12 +108,100 @@ describe('index.mjs · de poort is AANGESLOTEN', () => {
        de controle erop — scripts/rapport/test/lekpoortnaad.test.mjs bewaakt
        de volgorde en vuurt een geprepareerd lek af op de poort. Alleen
        PRODUCTIEcode mag hier bij. */
+    /* ======================================================================
+       HET DOCTRINEBESLUIT: NIET "ÉÉN PLEK" MAAR "ELKE UITGAANDE WEG"
+       ----------------------------------------------------------------------
+       HIER STOND: de lekpoort hangt op één plek, en een tweede invoerder is
+       een fout. Dat was waar zolang er één plek bestond waar bedragen naar
+       buiten gingen — het klantdocument van `cli.mjs`. Die aanname is op
+       3 december 2026 vervallen, en wel drievoudig:
+
+         1 · `scripts/rapport/cli.mjs` schrijft het KLANTDOCUMENT (toetsLek).
+         2 · `api/rapport/intern-niveaus.js` levert de BUSINESSCASE en de
+             OFFERTE-OVERDRACHT als JSON uit (eisGeenLek op `json:`).
+         3 · `api/rapport/opvolging.js` zet OPVOLGSJABLONEN klaar die een
+             bedrag zouden kunnen dragen (eisGeenLek).
+
+       EEN STRUIKELDRAAD DIE "ÉÉN PLEK" EIST, DWINGT DAN HET VERKEERDE AF: hij
+       zou een tweede uitgaande weg verbieden in plaats van te eisen dat die
+       weg de poort draagt. En een tweede uitgaande weg ZÓNDER poort is precies
+       het lek dat deze map moet voorkomen. De eis wordt daarom omgedraaid:
+
+         · niets buiten deze map voert deze map in, BEHALVE wat in UITGANGEN
+           staat — met per ingang de reden;
+         · en elke ingang in UITGANGEN moet de poort niet alleen INVOEREN maar
+           ook AANROEPEN.
+
+       Dat tweede deel is wat de oude vorm niet kon. Een module die
+       `eisGeenLek` importeert en nooit aanroept, kwam er eerder door; nu niet.
+
+       DE LIJST STAAT ALS LITERAL, en met opzet. Een vierde uitgaande weg hoort
+       hier langs te komen, zodat iemand de vraag stelt: gaan hier bedragen
+       naar buiten, en draagt deze weg de poort?
+
+       TWEE AGENTS LIEPEN GELIJKTIJDIG OVER DEZE REGEL en hebben hem beide niet
+       eenzijdig herschreven. Dat was juist: dit is één besluit voor drie
+       bestanden en niet drie keer een uitzondering. */
+    const UITGANGEN = new Map([
+      ['scripts/rapport/cli.mjs', {
+        wat: 'het klantdocument',
+        poort: 'toetsLek',
+        reden: 'schrijft het HTML- en PDF-rapport; de poort draait vóór de wegschrijving',
+      }],
+      ['api/rapport/intern-niveaus.js', {
+        wat: 'de businesscase en de offerte-overdracht als JSON',
+        poort: 'eisGeenLek',
+        reden: 'het antwoordlichaam van de interne routes is wat er uitgaat',
+      }],
+      ['api/rapport/opvolging.js', {
+        wat: 'de opvolgsjablonen',
+        poort: 'eisGeenLek',
+        reden: 'een sjabloontekst die een bedrag draagt, gaat naar een klant',
+      }],
+    ]);
+
+    /* WIE GEEN UITGANG IS maar wél iets uit deze map gebruikt. Zo'n module
+       mag bestaan — zij raakt de poort niet en rekent geen geld — maar zij
+       hoort hier met een reden te staan, en zij mag de POORT niet invoeren.
+       `offerte/contract.mjs` is er één: hij voert `projectprijzen.mjs` in voor
+       uitsluitend de MARKERING die een projectprijs moet dragen. */
+    const ZONDER_POORT = new Map([
+      ['scripts/rapport/offerte/contract.mjs', 'projectprijzen.mjs — uitsluitend de markering'],
+    ]);
+
     const productie = invoerders
-      .filter((p) => p !== 'scripts/rapport/cli.mjs')
-      .filter((p) => !/\.test\.mjs$/.test(p));
+      .filter((p) => !/\.test\.mjs$/.test(p))
+      .filter((p) => !UITGANGEN.has(p))
+      .filter((p) => !ZONDER_POORT.has(p));
     assert.deepEqual(productie, [],
-      'een ANDER productiebestand buiten financieel/ voert de lekpoort in; '
-      + 'de aansluiting hoort op één plek te staan');
+      'een ANDER productiebestand buiten financieel/ voert deze map in. Stel eerst de vraag: gaan '
+      + 'hier BEDRAGEN naar buiten? Zo ja, roep de lekpoort aan en zet het bestand in UITGANGEN '
+      + 'hierboven, met wat er uitgaat. Zo nee, zet het in ZONDER_POORT met de reden.');
+
+    /* ELKE UITGANG DRAAGT DE POORT — invoeren is niet genoeg, hij moet worden
+       AANGEROEPEN. Dit is het deel dat de oude "één plek"-vorm niet kon
+       meten. */
+    for (const [pad, u] of UITGANGEN) {
+      const b = BESTANDEN.find((x) => x.pad === pad);
+      assert.ok(b, `${pad} staat in UITGANGEN maar bestaat niet; werk de lijst bij`);
+      const code = zonderCommentaar(b.tekst);
+      assert.ok(invoerpaden(b.tekst).some((x) => /lekpoort\.mjs$/.test(x)),
+        `${pad} (${u.wat}) voert de lekpoort niet in; dan gaat ${u.wat} ongezien de deur uit`);
+      assert.match(code, new RegExp(`\\b${u.poort}\\s*\\(`),
+        `${pad} (${u.wat}) voert ${u.poort} in maar roept hem NIET aan. Een poort die alleen `
+        + 'wordt geïmporteerd, meet niets.');
+    }
+
+    /* EN DE NIET-UITGANGEN MOGEN DE POORT NIET INVOEREN. Zou een module uit
+       ZONDER_POORT hem toch invoeren, dan is zij in werkelijkheid een uitgang
+       en hoort zij in de andere lijst — met de vraag die daarbij hoort. */
+    for (const pad of ZONDER_POORT.keys()) {
+      const b = BESTANDEN.find((x) => x.pad === pad);
+      if (!b) continue;
+      assert.ok(!invoerpaden(b.tekst).some((x) => /lekpoort\.mjs$/.test(x)),
+        `${pad} staat in ZONDER_POORT en voert de lekpoort in. Gaan hier bedragen naar buiten? `
+        + 'Verplaats hem dan naar UITGANGEN.');
+    }
   });
 });
 
@@ -136,11 +231,17 @@ describe('lekpoort.mjs · wie kijkt naar het klantdocument', () => {
   /* DE VERWACHTE SAMENSTELLING, als literal. Niet uit de code afgeleid: een
      haak die zijn verwachting uit het meetobject haalt, meet niets. */
   const VERWACHT = [
+    /* De Authority-producten lezen het prijsregister om de GOEDGEKEURDE en
+       PUBLIEKE subsidiebedragen te kunnen noemen — de SPRILA-staffel die RVO
+       zelf publiceert. Zij roepen de rekenkern NIET aan; `laadPrijzen` is
+       leesrecht op een register en geen berekening. */
+    ['scripts/authority/producten/poort.mjs', 'laadPrijzen'],
+    ['scripts/authority/producten/wetgevingsmonitor.mjs', 'laadPrijzen'],
     ['scripts/rapport/businesscase.mjs', 'bereken,vandaag'],
     ['scripts/rapport/module-subsidies.mjs', 'laadPrijzen'],
   ];
 
-  test('precies twee productiemodules voeren financieel.mjs in, met deze clausules', () => {
+  test('precies deze productiemodules voeren financieel.mjs in, met deze clausules', () => {
     const treffers = productie
       .flatMap((b) => invoerregels(b.tekst, 'financieel.mjs').map((r) => ({ pad: b.pad, clausule: r.clausule })))
       .sort((a, b) => a.pad.localeCompare(b.pad));

@@ -61,7 +61,8 @@ process.env.RAPPORT_OPSLAG = process.env.RAPPORT_OPSLAG
 process.env.RAPPORT_BEHEER_SLEUTEL = process.env.RAPPORT_BEHEER_SLEUTEL || nieuweSleutel();
 
 const { maakRapportRoutes } = await import(join(WORTEL, 'api', 'rapport', 'index.js'));
-const { maakBeheerRoutes } = await import(join(WORTEL, 'api', 'rapport', 'beheer.js'));
+const { maakBeheerRoutes, sleutelgrendel } = await import(join(WORTEL, 'api', 'rapport', 'beheer.js'));
+const { maakNiveauRoutes } = await import(join(WORTEL, 'api', 'rapport', 'intern-niveaus.js'));
 
 const app = express();
 app.disable('x-powered-by');
@@ -78,19 +79,27 @@ app.use('/api/intern/beheer', maakBeheerRoutes({
   verwerkOpnieuw: keten.verwerkOpnieuw,
 }));
 
+/* De commerciële keten na de rapportage: niveau 2, niveau 3, de
+   offertevoorbereiding en de portefeuille. Achter DEZELFDE grendel als de
+   rest van `/api/intern/beheer` — zie de toelichting in `api/server.js`. Deze
+   regel maakt het verschil tussen een laag met toetsen en een laag die in de
+   opstelling zit; `scripts/start.mjs --controleer` meet dat na. */
+app.use('/api/intern/beheer', sleutelgrendel(), maakNiveauRoutes({
+  mail: keten.mail, crm: keten.crm,
+}));
+
 /* DEZELFDE GRENDEL ALS IN api/server.js. GEMETEN: deze route gaf hier 200 met
    én zonder sleutel — er zat helemaal geen controle op, terwijl zij
    /api/intern/ heet. De ontwikkelserver luistert alleen op 127.0.0.1, dus het
    risico is klein; maar een route die in de ontwikkelopstelling open staat en
    in productie dicht, is een route waarvan niemand het gedrag kent. */
-app.get('/api/intern/rapportage/toestand', (req, res) => {
-  const sleutel = process.env.RAPPORT_BEHEER_SLEUTEL;
-  if (!sleutel) {
-    return res.status(503).json({ ok: false, waarom: 'RAPPORT_BEHEER_SLEUTEL ontbreekt' });
-  }
-  if (req.get('x-beheer-sleutel') !== sleutel) {
-    return res.status(404).json({ ok: false, error: 'not_found' });
-  }
+app.get('/api/intern/rapportage/toestand', sleutelgrendel(), (_req, res) => {
+  /* DE EIGEN GRENDEL IS VERVANGEN DOOR DE GEDEELDE. Hier stond een eigen
+     controle met `req.get('x-beheer-sleutel') !== sleutel` — een gewone
+     stringvergelijking, die stopt bij het eerste afwijkende teken en daarmee
+     lekt hoeveel tekens er klopten. `sleutelgrendel()` gebruikt
+     `timingSafeEqual`. Twee grendels voor dezelfde sleutel is er één te veel,
+     en het was de zwakkere die hier stond. */
   return res.json({
     ok: true,
     wachtrij: keten.wachtrij.toestand(),
@@ -100,8 +109,24 @@ app.get('/api/intern/rapportage/toestand', (req, res) => {
 });
 
 /* Wat de testadapters hebben vastgelegd — zodat een browsertest de mail en de
-   lead kan controleren zonder in de serveruitvoer te hoeven lezen. */
-app.get('/api/intern/rapportage/testadapters', (_req, res) => res.json({
+   lead kan controleren zonder in de serveruitvoer te hoeven lezen.
+
+   ACHTER DE SLEUTEL GEZET op 3 december 2026, en dit was een ECHT gat. Deze
+   route gaf de VOLLEDIGE HTML van elk verstuurd bericht terug plus de velden
+   van elke aangemaakte lead — dus naam, adres en e-mailadres van iedereen die
+   in deze sessie een rapportage had aangevraagd — en zij deed dat zonder enige
+   controle, terwijl zij `/api/intern/` heet.
+
+   De route ernaast (`/toestand`) had die grendel al; deze was vergeten. Dat
+   de ontwikkelserver alleen op 127.0.0.1 luistert, maakt het risico klein en
+   het gat niet kleiner: een route die in de ontwikkelopstelling open staat en
+   in productie dicht, is een route waarvan niemand het gedrag kent.
+
+   GEVONDEN DOOR `scripts/release/releasebranch.mjs`, controle 9: elke
+   `app.use`/`app.get` op een `/api/intern`-pad moet aantoonbaar achter een
+   sleutelgrendel hangen. Die controle was voor dit soort gaten gebouwd en
+   vond er meteen één. */
+app.get('/api/intern/rapportage/testadapters', sleutelgrendel(), (_req, res) => res.json({
   ok: true,
   mail: keten.mail.verzonden.map((m) => ({ aan: m.aan, onderwerp: m.onderwerp, html: m.html })),
   crm: keten.crm.geregistreerd.map((g) => ({

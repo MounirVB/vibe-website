@@ -1,6 +1,6 @@
 # Vibe Homepage — Design Tokens v1
 
-**Bron:** `/Users/mounirvanbinsbergen/projects/vibe-website`, commit `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1`
+**Bron:** `<werkbomen>/vibe-website`, commit `aae26bf9a93c800e1ab0aac7e7dbd74a41eafdf1`
 ("feat: lock homepage master v1") — hierna **Homepage Master v1**.
 **Status:** vastgelegde meetwaarde van de bevroren homepage. Dit document beschrijft wat de code
 op deze commit dóét; het schrijft niets voor en er is geen enkel CSS-, HTML-, JS- of assetbestand
@@ -1596,4 +1596,4 @@ opnieuw bevestigd, working tree onveranderd schoon op `.DS_Store`, `docs/` en `r
   buildpipeline in scope van deze opdracht.
 
 **Wijzigingen aan de website: geen.** Er is uitsluitend geschreven naar
-`/Users/mounirvanbinsbergen/projects/vibe-website/docs/vibe-design-tokens-v1.md`.
+`<werkbomen>/vibe-website/docs/vibe-design-tokens-v1.md`.

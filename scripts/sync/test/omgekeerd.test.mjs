@@ -393,16 +393,66 @@ describe('de reden bij NIET_MEETBAAR is per bron gemeten', () => {
     assert.match(m.waarom, /subsidies/);
   });
 
-  test('wetten_overheid en ibis dragen hun EIGEN voorbehoud en niet de tekst van de rest', () => {
+  test('elke bron draagt zijn EIGEN voorbehoud en niet de tekst van de rest', () => {
+    /* ========================================================================
+       DEZE TOETS IS OMGEDRAAID OP 3 DECEMBER 2026, en wat hij meet is niet
+       veranderd: elke bron hoort een reden te dragen die over HEM gaat.
+       Veranderd is WELKE bron op welke grond staat.
+
+       WAT HIJ EERST PINDE. `ibis` stond op `NIEMAND_LEEST_HEM`: geen adapter,
+       geen dataset, geen module. Dat was gemeten en het is niet meer waar.
+
+       WAT ER IS VERANDERD. De bedrijventerreinenlaag
+       (`scripts/rapport/bedrijventerreinen/haal.mjs`) leest sinds vandaag
+       `data/bedrijventerreinen/ibis-kenmerken.json`. `ibis` heeft dus een
+       dataset, en daarmee schuift zijn grond van NIEMAND_LEEST_HEM naar
+       EIGEN_LOADER_BUITEN_REGISTER: het bestand bestaat en wordt gelezen, maar
+       het staat niet in `lokaleBronnen()` en dus kan deze meting hem niet in
+       het geheugen weghalen. Gemeten tekst: "deze bron levert
+       data/bedrijventerreinen/ibis-kenmerken.json, en geen van die bestanden
+       staat in lokaleBronnen() in de engine".
+
+       DE PAARVERGELIJKING IS MEE VERSCHOVEN, en daarmee wordt zij scherper.
+       `ibis` en `rvo_subsidies` staan nu op DEZELFDE grond en moeten elk hun
+       eigen reden dragen, en zij doen dat op het punt dat ertoe doet:
+         ibis           "Geen enkele module leest ze vandaag; er is dus ook
+                        geen injectiepunt nodig"
+         rvo_subsidies  "Module subsidies (data/prijzen/prijsstaffels.json)
+                        leest het bestand zelf in — met een eigen loader"
+       Twee bronnen op één grond met één tekst zou precies de sluitstuktekst
+       zijn die deze suite wil voorkomen.
+
+       `wetten_overheid` staat nog wél op NIEMAND_LEEST_HEM en blijft daarom
+       onveranderd gepind; dat is de helft van deze toets die nog altijd
+       dezelfde stand meet.
+       ===================================================================== */
     const w = niet().find((x) => x.bron === 'wetten_overheid');
-    assert.equal(w.grond, NIET_MEETBAAR_GROND.NIEMAND_LEEST_HEM);
+    assert.equal(w.grond, NIET_MEETBAAR_GROND.NIEMAND_LEEST_HEM,
+      'wetten_overheid heeft nog geen afnemer; verandert dat, dan hoort deze helft ook te worden omgedraaid');
     assert.match(w.waarom, /handlijst/);
     assert.match(w.waarom, /wetgeving/);
 
     const i = niet().find((x) => x.bron === 'ibis');
-    assert.equal(i.grond, NIET_MEETBAAR_GROND.NIEMAND_LEEST_HEM);
-    assert.match(i.waarom, /bedrijventerreinen\.json/);
+    assert.equal(i.grond, NIET_MEETBAAR_GROND.EIGEN_LOADER_BUITEN_REGISTER,
+      `gemeten: ${i.grond}. Was NIEMAND_LEEST_HEM tot scripts/rapport/bedrijventerreinen/haal.mjs `
+      + 'data/bedrijventerreinen/ibis-kenmerken.json ging lezen.');
+    assert.match(i.waarom, /ibis-kenmerken\.json/,
+      'de reden moet het bestand noemen dat deze bron wél levert');
+    assert.match(i.waarom, /lokaleBronnen\(\)/,
+      'en waarom dat bestand niet weg te halen is');
     assert.notEqual(i.waarom, w.waarom, 'twee verschillende voorbehouden, twee verschillende teksten');
+
+    /* DE SCHERPE VERGELIJKING: dezelfde grond, een eigen reden. */
+    const r = niet().find((x) => x.bron === 'rvo_subsidies');
+    assert.equal(r.grond, NIET_MEETBAAR_GROND.EIGEN_LOADER_BUITEN_REGISTER);
+    assert.notEqual(i.waarom, r.waarom,
+      'ibis en rvo_subsidies staan op dezelfde grond; één gedeelde tekst zou een sluitstuk zijn en geen reden');
+    assert.match(r.waarom, /prijsstaffels\.json/, 'rvo_subsidies noemt zijn eigen bestanden');
+    assert.ok(!/prijsstaffels\.json/.test(i.waarom),
+      'ibis mag het prijsregister niet in zijn reden krijgen; dat bestand raakt hem niet');
+    assert.match(i.waarom, /geen injectiepunt nodig/,
+      'ibis heeft geen module die zijn bestand met een eigen loader inleest, en dat verschil met '
+      + 'rvo_subsidies hoort in de tekst te staan');
   });
 
   test('geen enkele bron die niemand leest, krijgt een loaderreden opgeplakt', () => {

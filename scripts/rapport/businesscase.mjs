@@ -585,6 +585,21 @@ export function businesscase({
     scenarios,
     gevoeligheid,
     aannames: AANNAMES,
+    /* ======================================================================
+       DE VOORBEHOUDEN DIE UIT DE NIVEAUSTAND KOMEN
+       ----------------------------------------------------------------------
+       Niet elke vereiste van niveau 3 wordt door de aanvrager aangeleverd.
+       `dakconstructie` komt uit de DAKMODULE van de eerste rapportage: die
+       meet het oppervlak, niet de draagkracht. Zo'n vereiste reist met zijn
+       grens mee, en die grens hoort in de uitkomst te staan en niet alleen in
+       de laag waar hij is vastgesteld.
+
+       HET VERSCHIL MET `ontbreekt`: wat ontbreekt, blokkeert; een voorbehoud
+       reist mee. Een businesscase die zijn voorbehouden laat vallen, is
+       stiller dan de rapportage waarop hij rust — en dat is precies het
+       omgekeerde van wat deze architectuur belooft.
+       ==================================================================== */
+    voorbehouden: ns.voorbehouden || [],
     ontbreekt,
     /* DE BRUG TERUG. Wat er nog nodig is om deze businesscase te verbeteren,
        met het gevolg erbij. Dit is dezelfde lijst die niveau 2 toont. */

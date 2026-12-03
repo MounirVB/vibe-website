@@ -16,6 +16,11 @@
      staat               wat er nu in de opslag staat
      journaal [soort]    het journaal, eventueel op soort gefilterd
      herstel             alleen de herstelstap, zonder iets op te halen
+     acceptatie          §34: de dertien punten, elk met een gemeten bewijs.
+                         Draait drie cycli en een herstelstap in een
+                         GEÏSOLEERDE werkmap, met nul verzoeken naar buiten.
+     ketenproef          §36: tien schakels van bronwijziging tot dashboard,
+                         met één gecontroleerde synthetische mutatie
 
    GEEN PLANNER, GEEN DAEMON. Elke opdracht hierboven draait één keer en
    eindigt. Er wordt op deze machine niets ingeschreven in cron of launchd; er
@@ -60,12 +65,17 @@ function vlag(naam, terugval = null) {
 const werkmap = vlag('werkmap');
 const uit = (regel = '') => process.stdout.write(`${regel}\n`);
 const json = (x) => uit(JSON.stringify(x, null, 2));
+/* GEEN VOORTGANGSREGELS IN DE JSON-STAND. Ze gingen naar dezelfde stroom als
+   het JSON-document, en dan is de uitvoer niet te parseren — gemeten:
+   `cyclus --json | JSON.parse` brak op "· geografie: 341/342". Een
+   machineleesbare stand hoort één document te zijn. */
+const voortgang = alsJson ? () => {} : (m) => uit(`  · ${m}`);
 
 /* ============================================================== opdrachten */
 
 switch (opdracht) {
   case 'grondleg': {
-    const r = await grondleg({ werkmap, register: taakregister({ echtOphalen: false }), log: (m) => uit(m) });
+    const r = await grondleg({ werkmap, register: taakregister({ echtOphalen: false }), log: alsJson ? () => {} : uit });
     if (alsJson) { json(r); break; }
     uit(`GRONDLEGGING in ${r.werkmap}`);
     for (const g of r.gelegd) {
@@ -100,21 +110,21 @@ switch (opdracht) {
   }
 
   case 'cyclus': {
-    const r = await draaiCyclus({ werkmap, echt, log: (m) => uit(`  · ${m}`) });
+    const r = await draaiCyclus({ werkmap, echt, log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
   }
 
   case 'synthetisch': {
-    const r = await draaiCyclus({ werkmap, register: mutatieregister(proefmutatie), log: (m) => uit(`  · ${m}`) });
+    const r = await draaiCyclus({ werkmap, register: mutatieregister(proefmutatie), log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
   }
 
   case 'onaangeroerd': {
-    const r = await draaiCyclus({ werkmap, register: mutatieregister(alleenOphaaldatum), log: (m) => uit(`  · ${m}`) });
+    const r = await draaiCyclus({ werkmap, register: mutatieregister(alleenOphaaldatum), log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -182,6 +192,62 @@ switch (opdracht) {
     break;
   }
 
+  case 'acceptatie': {
+    /* §34 — de dertien punten, elk met een eigen gemeten bewijs. Draait drie
+       cycli en een herstelstap in een GEÏSOLEERDE werkmap. */
+    const { draaiAcceptatie, PUNT } = await import('./acceptatie.mjs');
+    const r = await draaiAcceptatie({ werkmap, log: voortgang });
+    if (alsJson) { json(r); break; }
+    uit(`§34 ACCEPTATIE — ${r.oordeel}`);
+    uit(`  werkmap   ${r.werkmap}`);
+    uit(`  verzoeken naar buiten: ${r.verzoeken_naar_buiten}`);
+    for (const c of r.cycli) {
+      uit(`  ${c.cyclus.padEnd(8)} ${c.oordeel.padEnd(4)} ${String(c.duur_ms).padStart(5)} ms · `
+        + `${c.aangeboden} aangeboden · ${c.mislukt} mislukt · ${c.verzoeken} verzoeken`);
+    }
+    uit(`  journaalsoorten gezien: ${r.journaalsoorten.length} — ${r.journaalsoorten.join(', ')}`);
+    uit('');
+    for (const p of r.punten) {
+      uit(`${String(p.nr).padStart(2)}. ${p.uitkomst.padEnd(13)} ${p.naam}`);
+      uit(`      waar    ${p.waar}`);
+      for (const [k, v] of Object.entries(p.bewijs)) {
+        uit(`      ${k.padEnd(38)} ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+      }
+      if (p.waarom) uit(`      GRENS   ${p.waarom}`);
+      uit('');
+    }
+    uit(`UITKOMSTEN ${Object.entries(r.per_uitkomst).map(([k, v]) => `${k} ${v}`).join(' · ')} `
+      + `(van ${r.punten.length} punten; ${PUNT.DRAAIT} betekent: gemeten in deze run)`);
+    if (r.oordeel !== 'PASS') process.exitCode = 1;
+    break;
+  }
+
+  case 'ketenproef': {
+    /* §36 — tien schakels, elk met een eigen gemeten getal. Draait in een
+       VERSE tijdelijke map als er geen `--werkmap` is meegegeven, want een
+       ketenproef op een bestaande opslag meet de geschiedenis mee. */
+    const { draaiKetenproef, SCHAKEL } = await import('./ketenproef.mjs');
+    const r = await draaiKetenproef({ werkmap, log: voortgang });
+    if (alsJson) { json(r); break; }
+    uit(`KETENPROEF (§36) — ${r.oordeel}`);
+    uit(`  werkmap   ${r.werkmap}`);
+    uit(`  verzoeken naar buiten: ${r.verzoeken_naar_buiten}`);
+    uit(`  nulcyclus ${r.nulcyclus.oordeel} (${r.nulcyclus.duur_ms} ms) · ketencyclus ${r.ketencyclus.oordeel} (${r.ketencyclus.duur_ms} ms)`);
+    uit('');
+    for (const [i, s] of r.schakels.entries()) {
+      uit(`${String(i + 1).padStart(2)}. ${s.uitkomst.padEnd(13)} ${s.schakel}`);
+      for (const [k, v] of Object.entries(s.bewijs)) {
+        uit(`      ${k.padEnd(34)} ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+      }
+      if (s.waarom) uit(`      WAAROM  ${s.waarom}`);
+      uit('');
+    }
+    uit(`UITKOMSTEN ${Object.entries(r.per_uitkomst).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
+    uit(`Een ${SCHAKEL.NAAD} is een benoemde beperking met een pad en een reden; een ${SCHAKEL.GAT} is een ontbrekende schakel.`);
+    if (r.oordeel !== 'PASS') process.exitCode = 1;
+    break;
+  }
+
   case 'gecommit-vergelijk': {
     /* Wat zou er veranderen als de gecommitte kopie werd bijgewerkt met de
        actuele versie uit de opslag? Een leesopdracht; er wordt niets
@@ -216,8 +282,17 @@ switch (opdracht) {
     uit('  herstel              alleen de herstelstap');
     uit('  staat                wat er nu in de opslag staat');
     uit('  journaal [SOORT]     het journaal');
+    uit('  acceptatie           §34: de dertien punten, elk met een gemeten bewijs');
+    uit('  ketenproef           §36: tien schakels van bronwijziging tot dashboard');
     uit('  gecommit-vergelijk   de gecommitte kopie tegen de actuele versie (leest alleen)');
     process.exit(2);
+}
+
+/** De eerste drie namen van een lange lijst, of alles als hij kort is. */
+function kort(lijst, max = 3) {
+  if (!lijst?.length) return '';
+  if (lijst.length <= max) return `: ${lijst.join(', ')}`;
+  return `: ${lijst.slice(0, max).join(', ')} … en ${lijst.length - max} meer`;
 }
 
 function drukVerslag(r) {
@@ -233,7 +308,12 @@ function drukVerslag(r) {
     uit('');
   }
   for (const u of r.uitkomsten) {
-    uit(`${u.bron} — ${u.aard}`);
+    /* DE TAAKSLEUTEL ERBIJ ALS HIJ AFWIJKT VAN DE BRON. Zonder dit stonden de
+       twee CBS-taken er beide als "cbs" en was niet te zien welke het
+       vestigingenregister deed en welke de bedrijfstakken — twee regels met
+       dezelfde kop en verschillende hashes. */
+    const kop = u.taaksleutel && u.taaksleutel !== u.bron ? `${u.taaksleutel} (bron ${u.bron})` : u.bron;
+    uit(`${kop} — ${u.aard}${u.dataset ? `  ← ${u.dataset}` : ''}`);
     uit(`  hash          ${u.hash} (${u.versies} versie(s) bewaard)`);
     uit(`  gemeten       ${JSON.stringify(u.gemeten)}`);
     if (u.detectie?.entiteitsdetectie?.gedaan) {
@@ -249,7 +329,14 @@ function drukVerslag(r) {
     } else {
       uit(`  entiteiten    ${u.detectie?.entiteitsdetectie?.waarom || 'NIET GEMETEN'}`);
     }
-    uit(`  afhankelijk   datasets ${u.afhankelijken.datasets.join(', ') || '-'} · modules ${u.afhankelijken.modules.join(', ') || '-'}`);
+    /* DE DATASETLIJST WORDT AFGEKAPT EN HET AANTAL ERBIJ GENOEMD. Gemeten: voor
+       `cbs` levert `invalidatieplan()` 343 datasets omdat elk van de 341
+       gebiedsprofielen een CBS-cijfer draagt; die lijst ongeknipt afdrukken
+       maakte één cyclusverslag 36 kB groot en onleesbaar. Het getal is de
+       meting, de eerste namen zijn de leesbaarheid, en de volle lijst staat in
+       `--json`. */
+    uit(`  afhankelijk   ${u.afhankelijken.datasets.length} dataset(s)${kort(u.afhankelijken.datasets)}`
+      + ` · modules ${u.afhankelijken.modules.join(', ') || '-'}`);
     if (u.afhankelijken.stappen?.length) uit(`  herbouwketen  ${u.afhankelijken.stappen.join(' ; ')}`);
     uit(`  profielen     ${u.profielen.herberekend} herberekend van ${u.profielen.voorraad} in voorraad `
       + `(geraakt ${u.profielen.geraakt}, te herberekenen ${u.profielen.te_herberekenen}, `
@@ -259,12 +346,37 @@ function drukVerslag(r) {
         + (p.uitgegeven_dataversie ? `  [uitgifte ${p.uitgegeven_dataversie} blijft staan]` : ''));
     }
     for (const f of u.profielen.fouten) uit(`                FOUT ${f.profiel || f.bron}: ${f.waarom}`);
-    if (u.oneens) uit('  LET OP: de versieopslag en de integratiestaat waren niet eens over "gewijzigd"; er is te veel herberekend, niet te weinig');
+    if (u.oneens) {
+      uit('  LET OP: de versieopslag en de integratiestaat waren niet eens over "gewijzigd"; er is te veel herberekend, niet te weinig');
+      /* DE TWEEDE OORZAAK, en die is sinds dit register de gewone. De
+         integratiestaat heeft ÉÉN regel per bron en het taakregister kan twee
+         taken per bron hebben; dan draagt die regel de dataversie van de taak
+         die als laatste schreef, en wijkt hij per definitie af van de
+         taakversie van de andere. Dat is geen defect maar de prijs van één
+         staatregel per bron — en de richting blijft "te veel", nooit "te
+         weinig". */
+      if (u.taaksleutel && u.taaksleutel !== u.bron) {
+        uit(`            oorzaak: de integratiestaat heeft één regel voor bron ${u.bron} en dit register heeft `
+          + 'meer dan één taak op die bron. De staat draagt de dataversie van de taak die als laatste schreef.');
+      }
+    }
     uit('');
   }
   for (const s of r.overgeslagen) uit(`OVERGESLAGEN ${s.bron}: ${s.waarom}`);
   for (const s of r.afgewezen) uit(`AFGEWEZEN ${s.bron}: ${s.reden} (retry na ${s.retry_na}s)`);
   for (const m of r.mislukkingen) uit(`MISLUKT ${m.bron} (${m.soort}): ${m.waarom}`);
+  uit('');
+  /* DE VIER AFGELEIDE LAGEN. Zij stonden niet in dit verslag zolang de cyclus
+     ze niet kende; nu staan ze er met hun eigen getal, want een laag die
+     ONGEWIJZIGD terugkomt is een meting en geen stilte. */
+  uit('AFGELEIDE LAGEN');
+  if (!r.lagen) {
+    uit(`  (niet gedraaid) ${r.lagen_niet_gedraaid}`);
+  } else {
+    for (const [naam, l] of Object.entries(r.lagen)) {
+      uit(`  ${naam.padEnd(12)} ${l.ok ? 'OK ' : 'FOUT'} ${String(l.duur_ms).padStart(5)} ms  ${l.kort}`);
+    }
+  }
   uit('');
   uit(`WACHTRIJ  aangeboden ${r.wachtrij.aangeboden} · geslaagd ${r.wachtrij.geslaagd} · mislukt ${r.wachtrij.mislukt} `
     + `· herkansingen ${r.wachtrij.herkansingen} · afgewezen ${r.wachtrij.afgewezen} · uitzonderingen ${r.wachtrij.uitzonderingen}`);

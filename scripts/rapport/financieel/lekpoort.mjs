@@ -10,11 +10,19 @@
 
    HERMETEN OP 3 DECEMBER 2026, en de uitkomst is veranderd. Tot die dag riep
    geen enkele productiemodule `bereken()` aan; de enige productie-invoer uit
-   `financieel.mjs` was `laadPrijzen` in `module-subsidies.mjs`. Sinds niveau 3
-   bestaat, voert `scripts/rapport/businesscase.mjs` `bereken` en `vandaag` in,
-   en `scripts/rapport/financieel/projectprijzen.mjs` voert `laadPrijzen`,
-   `valideerRegister` en `vandaag` in. De objectcontrole van de rekenkern zit
-   dus WEL in het pad van een businesscase.
+   `financieel.mjs` was `laadPrijzen` in `module-subsidies.mjs`. De stand nu,
+   gemeten over scripts/ en api/ buiten de toetsen en buiten deze map:
+
+     businesscase.mjs                      { bereken, vandaag }
+     module-subsidies.mjs                  { laadPrijzen }
+     authority/producten/poort.mjs         { laadPrijzen }
+     authority/producten/wetgevingsmonitor { laadPrijzen }
+
+   ÉÉN daarvan roept de rekenkern aan — `businesscase.mjs` — en de andere drie
+   LEZEN het prijsregister. Dat verschil doet ertoe: `laadPrijzen` is leesrecht
+   op een register, `bereken()` is een uitkomst met bedragen die door
+   `bewaakPubliekeUitkomst()` gaat. De objectcontrole zit dus in het pad van
+   een businesscase, en niet in dat van de drie lezers.
 
    DAT MAAKT DEZE POORT NIET OVERBODIG, en de reden staat in de tabel
    hieronder: een DOCUMENT is geen object. `controleerLek()` past zijn lijst
@@ -31,6 +39,40 @@
    opgemaakt. Wie dat bouwt, haalt `eisGeenLek()` erbij; de haak in
    `test/naden.test.mjs` die de invoerlijst pint, is de plek waar die
    verandering opvalt.
+
+   DE DOCTRINE IS OP 3 DECEMBER 2026 OMGEDRAAID, en dat is het belangrijkste
+   dat in deze kop staat. Hier stond: deze poort hangt op ÉÉN plek. Dat was
+   waar zolang er één plek bestond waar bedragen naar buiten gingen — het
+   klantdocument. Inmiddels zijn er DRIE uitgaande wegen, en een regel die
+   "één plek" eist zou de tweede en derde weg verbieden in plaats van te eisen
+   dat zij de poort dragen. Een uitgaande weg zonder poort is precies het lek
+   dat deze map moet voorkomen.
+
+   DE DRIE UITGANGEN, en wat elk ervan uitlevert:
+
+     1 · `scripts/rapport/cli.mjs` — HET KLANTDOCUMENT. Roept `toetsLek()` aan
+         vóór de wegschrijving; de volgorde is gepind in `naden.test.mjs`.
+     2 · `api/rapport/intern-niveaus.js` — DE BUSINESSCASE EN DE
+         OFFERTE-OVERDRACHT, als JSON. Het antwoordlichaam van een route IS
+         wat er uitgaat, dus gaat dat langs `eisGeenLek({ json: … })`.
+     3 · `api/rapport/opvolging.js` — DE OPVOLGSJABLONEN. Een sjabloontekst
+         die een bedrag draagt, gaat naar een klant.
+
+   `scripts/rapport/financieel/test/naden.test.mjs` pint die drie als literal
+   EN meet dat elk van de drie de poort niet alleen invoert maar ook AANROEPT.
+   Dat tweede kon de oude vorm niet: een module die `eisGeenLek` importeert en
+   nooit aanroept, kwam er eerder gewoon door.
+
+   TWEE PADEN DIE GEEN UITGANG ZIJN, en waarom niet:
+
+     · DE OFFERTEREGELS (`offerte/contract.mjs`) dragen een prijs per eenheid
+       en gaan naar een adapter in het geheugen. Zij worden door deze map niet
+       opgemaakt; de route die ze uitlevert — uitgang 2 — draagt de poort.
+     · DE AUTHORITY-PRODUCTEN renderen een OPENBAAR document met
+       subsidiebedragen. Zij filteren op GOEDGEKEURD én PUBLIEK — de
+       SPRILA-staffel die RVO zelf publiceert — en dat is precies de klasse die
+       openbaar mag. Een intern of synthetisch bedrag komt nooit door die
+       filter.
 
    Die meting verjaart niet in proza: `test/naden.test.mjs` doet haar bij elke
    run opnieuw en wordt rood zodra er een vierde productiemodule bijkomt.

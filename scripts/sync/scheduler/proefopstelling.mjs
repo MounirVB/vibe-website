@@ -91,6 +91,31 @@ export function mutatieregister(mutatie, { echtOphalen = false } = {}) {
 }
 
 /**
+ * Een register met ALLEEN de genoemde taken.
+ *
+ * WAAROM DIT BESTAAT en niet `delete reg.x` per toets. Een toets die één
+ * weggevallen verbinding meet, moet precies één taak hebben: een haak die
+ * `naStageren` laat gooien, gooit anders voor ELKE taak in het register, en dan
+ * meet de toets zes mislukkingen waar hij er één wil zien. Dat is in deze
+ * sessie gemeten toen het register van twee naar zes taken ging — vier toetsen
+ * sloegen om, en alle vier omdat zij `2` als getal in hun bewering hadden
+ * staan in plaats van "de taken die ik heb aangemeld".
+ *
+ * Een onbekende sleutel wordt GEWEIGERD en niet stil overgeslagen. Een typefout
+ * zou anders een leeg register opleveren, en een cyclus zonder taken is groen.
+ */
+export function alleen(reg, ...sleutels) {
+  const uit = {};
+  for (const s of sleutels.flat()) {
+    if (!Object.hasOwn(reg, s)) {
+      throw new Error(`'${s}' staat niet in dit taakregister; bekend zijn ${Object.keys(reg).join(', ')}`);
+    }
+    uit[s] = reg[s];
+  }
+  return uit;
+}
+
+/**
  * Vier synthetische profielen, en ze zijn met opzet verschillend:
  *
  *   proef-pand-a   een pandrapportage met locatieprofiel — GERAAKT door

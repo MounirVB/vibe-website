@@ -67,7 +67,7 @@ Elke numerieke waarde in dit hoofdstuk draagt één van deze drie codes. Een waa
 
 ### 0.4 Wat ik in déze sessie zelf heb gemeten
 
-Leesmetingen op `/Users/mounirvanbinsbergen/projects/vibe-website`, plus narekeningen in `python3`. Alles hieronder is reproduceerbaar met de genoemde opdracht.
+Leesmetingen op `<werkbomen>/vibe-website`, plus narekeningen in `python3`. Alles hieronder is reproduceerbaar met de genoemde opdracht.
 
 | # | meting | uitkomst |
 |---|---|---|
@@ -4633,7 +4633,7 @@ Elk besluit volgt uit een gemeten spreiding, een narekening of een gemeten tegen
 
 ## Verantwoording
 
-Dit hoofdstuk is geschreven zonder één bestand in `/Users/mounirvanbinsbergen/projects/vibe-website` te lezen-en-wijzigen: alle acht gelezen documenten onder `docs/` zijn ongewijzigd, er is geen HTML, CSS, JS of asset aangemaakt of aangepast, er is geen screenshot gemaakt, er is niets gecommit en niets gepusht. Het enige bestand dat deze sessie heeft geschreven is dit bestand.
+Dit hoofdstuk is geschreven zonder één bestand in `<werkbomen>/vibe-website` te lezen-en-wijzigen: alle acht gelezen documenten onder `docs/` zijn ongewijzigd, er is geen HTML, CSS, JS of asset aangemaakt of aangepast, er is geen screenshot gemaakt, er is niets gecommit en niets gepusht. Het enige bestand dat deze sessie heeft geschreven is dit bestand.
 
 Alle metingen zijn **overgenomen**, niet opnieuw gedraaid. Waar ik reken staat **BEREKEND**; waar ik een marge om een meting leg staat **AFGELEID MET MARGE, NIET ONAFHANKELIJK GEMETEN**; waar iets niet is gemeten staat **NIET GEMETEN** met de reden. Eén meting heb ik in deze sessie zelf gedaan, en zij is van de goedkoopste soort: `grep -rl "DR-B-0"` over `docs/` geeft **nul bestanden**, dus de prefix was vrij.
 
@@ -6130,7 +6130,7 @@ dit ronde's harnas, niet door een tekst.**
 > Deze paragraaf is in deze ronde geschreven en volledig opgenomen.
 > Elke regel draagt SOURCE / INTENT / CONFLICT / RESOLUTION / EVALUATOR / TEST.
 
-**Meetbasis van deze sessie.** Gelezen: `/Users/mounirvanbinsbergen/projects/vibe-website/docs/04-visual-language-v1.3.md` (5335 regels) en `/Users/mounirvanbinsbergen/projects/vibe-website/docs/00-changelog.md` (200 regels). Zelf gedraaid in deze sessie: zes greps over `docs/`, `review/` en de projectwortel. **Nul bestanden gewijzigd** — geen productiebestand, geen doc, geen asset, niets gecommit.
+**Meetbasis van deze sessie.** Gelezen: `<werkbomen>/vibe-website/docs/04-visual-language-v1.3.md` (5335 regels) en `<werkbomen>/vibe-website/docs/00-changelog.md` (200 regels). Zelf gedraaid in deze sessie: zes greps over `docs/`, `review/` en de projectwortel. **Nul bestanden gewijzigd** — geen productiebestand, geen doc, geen asset, niets gecommit.
 
 Codes in dit stuk: `IC-01…IC-18`. Gemeten in deze sessie: `grep -rc "IC-0" docs/*.md` geeft **nul treffers**, dus de prefix botst met geen enkel bestaand register (`DR-B-14` noemt nummereigendom met reden een probleem).
 

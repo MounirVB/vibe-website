@@ -15,7 +15,8 @@
 import express from "express";
 import crypto from "node:crypto";
 import { maakRapportRoutes } from "./rapport/index.js";
-import { maakBeheerRoutes } from "./rapport/beheer.js";
+import { maakBeheerRoutes, sleutelgrendel } from "./rapport/beheer.js";
+import { maakNiveauRoutes } from "./rapport/intern-niveaus.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -136,6 +137,27 @@ app.use("/api/intern/beheer", maakBeheerRoutes({
   mail: rapportage.mail,
   crm: rapportage.crm,
   verwerkOpnieuw: rapportage.verwerkOpnieuw,
+}));
+
+/* ---------------------------------------------------------------------------
+   DE COMMERCIËLE KETEN NA DE RAPPORTAGE — ACHTER DEZELFDE GRENDEL
+   ---------------------------------------------------------------------------
+   §39 t/m §42: in het BESTAANDE beveiligde dashboard, geen apart publiek
+   beheerscherm. Dus: hetzelfde pad, dezelfde sleutel, dezelfde grendel —
+   `sleutelgrendel()` staat één keer in `beheer.js` en wordt hier hergebruikt.
+
+   DE GRENDEL STAAT HIER EXPLICIET en niet binnen de router, omdat
+   `app.use(pad, router)` de middleware van de ANDERE router op dat pad niet
+   overneemt. Zonder deze regel zou `/api/intern/beheer/niveaus` open staan
+   terwijl `/api/intern/beheer/overzicht` ernaast dicht zit — en dat is het
+   soort gat dat niemand ziet omdat het pad er beveiligd uitziet.
+   ------------------------------------------------------------------------- */
+app.use("/api/intern/beheer", sleutelgrendel(), maakNiveauRoutes({
+  /* DEZELFDE adapters als de publieke keten, uit dezelfde fabriek. Twee keer
+     een mailadapter aanmaken geeft twee grootboeken, en dan toont het
+     beheerscherm een ander verzendoverzicht dan de keten die verstuurt. */
+  mail: rapportage.mail,
+  crm: rapportage.crm,
 }));
 
 app.get("/api/intern/rapportage/toestand", (req, res) => {

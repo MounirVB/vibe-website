@@ -11,15 +11,36 @@
      entiteiten  waar de entiteiten staan, zodat de wijzigingsdetectie kan
                  zeggen WELKE gemeente is verdwenen in plaats van "gewijzigd"
 
-   WAAROM DIT REGISTER KLEIN IS, en dat met opzet. Er staan twee bronnen in.
-   `BRONREGISTER` kent vijfentwintig, maar van de meeste is in deze repository
-   NIET GEMETEN hoe je ze ophaalt: zeventien worden door geen enkele adapter,
-   module of dataset gelezen (gemeten met `scripts/sync/cli.mjs graaf`), en
-   enkele mogen wij juridisch niet ophalen — `capaciteitskaart` staat vast op
-   UITGESCHAKELD. Een taakregister dat die bronnen toch opvoert, zou een
-   scheduler opleveren die elke nacht vijfentwintig taken aanbiedt waarvan
-   drieëntwintig niets kunnen doen. Hier staan de twee bronnen waarvan de
-   ophaalweg in déze sessie is gemeten.
+   WAAROM DIT REGISTER NIET VIJFENTWINTIG TAKEN DRAAGT, en dat met opzet.
+   `BRONREGISTER` kent vijfentwintig bronnen, maar van de meeste is in deze
+   repository NIET GEMETEN hoe je ze ophaalt: veertien worden door geen enkele
+   adapter, module of dataset gelezen (gemeten met `scripts/sync/cli.mjs graaf`:
+   "ONGEBRUIKT (14)"), en enkele mogen wij juridisch niet ophalen —
+   `capaciteitskaart` staat vast op UITGESCHAKELD. Een taakregister dat die
+   bronnen toch opvoert, zou een scheduler opleveren die elke nacht
+   vijfentwintig taken aanbiedt waarvan veertien niets kunnen doen.
+
+   WAT ER WEL IN STAAT: elke bron die zowel een MODULE raakt als een gecommit
+   register op schijf heeft, want alleen dan is er iets te synchroniseren én
+   iets dat omvalt als het niet gebeurt. Gemeten met `bouwGraaf()` op
+   3 december 2026, en de vier bronnen die hier NIET staan met hun reden:
+
+     pdok_bag_wfs    5 modules, 0 eigen datasets — de adapter bevraagt per
+                     aanvraag een WFS; er is geen register om te verversen
+     drie_d_bag      4 modules, 0 datasets — idem
+     pvgis           2 modules, 0 datasets — idem
+     capaciteitskaart 4 modules, 0 datasets — UITGESCHAKELD in het register
+
+   EEN BRON KAN MEER DAN ÉÉN REGISTER HEBBEN, en daarom is de sleutel van een
+   taak niet dezelfde als de sleutel van de bron. Gemeten: `cbs` draagt
+   `data/bewijs/vestigingen.json` EN `data/bewijs/bedrijfstakken.json`,
+   `projecten_eigen` draagt `scripts/projecten.json` EN
+   `data/bewijs/projecten-geo.json`. Eén taak per bron zou dus de helft van die
+   registers nooit aanraken. Elke taak draagt daarom `sleutel` (zijn eigen
+   identiteit, en de map waarin zijn versies staan) naast `bron` (de sleutel uit
+   `BRONREGISTER`, waarmee de integratiestaat en de graaf worden bevraagd).
+   Twee taken van dezelfde bron schrijven dus naar dezelfde regel in de
+   integratiestaat — dat is juist: het dashboard toont de BRON, niet de taak.
 
    DE TWEE SOORTEN OPHALEN, en het verschil doet ertoe voor de tempogrens:
 
@@ -226,18 +247,196 @@ export function valideerNetbeheerderregister(waarde) {
   return uitkomst(fouten, { gemeenten: codes.length, netbeheerders: (waarde.netbeheerders || []).length });
 }
 
+/**
+ * Validatie van de gemeentelijst van de Locatieserver.
+ *
+ * ANDERE VORM DAN HET BESTUURLIJKE REGISTER, en daarom een eigen validatie: dit
+ * bestand draagt een ARRAY onder `gemeenten` met `gemeentecode`, `slug` en
+ * `provincie` per rij, en een kopveld `aantal`. De `slug` is de drempel die
+ * hier bijkomt: `scripts/seo/pseo/entiteiten.mjs::gemeentelijst()` sorteert en
+ * routeert op die sleutel, en een rij zonder slug levert daar stil geen route
+ * op in plaats van een fout.
+ */
+export function valideerGemeentelijst(waarde) {
+  const fouten = [];
+  const lijst = waarde?.gemeenten;
+  if (!Array.isArray(lijst)) {
+    return uitkomst(['`gemeenten` ontbreekt of is geen array'], { gemeenten: 0 });
+  }
+  if (lijst.length < 300) fouten.push(`slechts ${lijst.length} gemeenten; onder 300 is dit geen volledig register`);
+
+  const kromCode = lijst.filter((g) => !/^\d{4}$/.test(String(g?.gemeentecode ?? '')));
+  if (kromCode.length) fouten.push(`${kromCode.length} rij(en) zonder viercijferige gemeentecode`);
+
+  const zonderSlug = lijst.filter((g) => !g?.slug);
+  if (zonderSlug.length) {
+    fouten.push(`${zonderSlug.length} gemeente(n) zonder \`slug\`; die leveren in de paginalaag stil geen route op`);
+  }
+  const zonderProvincie = lijst.filter((g) => !g?.provincie);
+  if (zonderProvincie.length) fouten.push(`${zonderProvincie.length} gemeente(n) zonder provincie`);
+
+  const dubbel = lijst.length - new Set(lijst.map((g) => String(g?.gemeentecode))).size;
+  if (dubbel) fouten.push(`${dubbel} dubbele gemeentecode(s); een dubbele sleutel maakt de wijzigingsdetectie blind`);
+
+  if (waarde.aantal !== undefined && Number(waarde.aantal) !== lijst.length) {
+    fouten.push(`het kopveld \`aantal\` zegt ${waarde.aantal} en er staan ${lijst.length} rijen in de lijst`);
+  }
+  return uitkomst(fouten, {
+    gemeenten: lijst.length,
+    provincies: new Set(lijst.map((g) => g?.provincie).filter(Boolean)).size,
+    met_slug: lijst.length - zonderSlug.length,
+  });
+}
+
+/**
+ * Validatie van het vestigingenregister (CBS).
+ *
+ * De waarden zijn PLATTE GETALLEN per gemeentecode — gemeten: `"1507": 5560`.
+ * Er is dus geen veld om op te controleren behalve het getal zelf, en de enige
+ * zinnige drempels zijn: een licentie, een volledig register, en geen enkele
+ * niet-numerieke of negatieve waarde. Een vestigingstelling van min één is geen
+ * ontbrekende waarde maar een kapotte ophaalronde.
+ */
+export function valideerVestigingen(waarde) {
+  const fouten = [];
+  const per = waarde?.per_gemeente;
+  if (!per || typeof per !== 'object') {
+    return uitkomst(['`per_gemeente` ontbreekt of is geen object'], { gemeenten: 0 });
+  }
+  const codes = Object.keys(per);
+  if (codes.length < 300) fouten.push(`slechts ${codes.length} gemeenten in het vestigingenregister`);
+  if (!waarde.licentie) fouten.push('geen `licentie`: zonder aantoonbaar gebruiksrecht mag geen cijfer van deze bron in een klantdocument');
+
+  const krom = codes.filter((c) => !Number.isFinite(Number(per[c])) || Number(per[c]) < 0);
+  if (krom.length) fouten.push(`${krom.length} gemeente(n) met een niet-numerieke of negatieve vestigingstelling (${krom.slice(0, 5).join(', ')})`);
+
+  if (waarde.gemeenten_met_waarde !== undefined && Number(waarde.gemeenten_met_waarde) !== codes.length) {
+    fouten.push(`het kopveld \`gemeenten_met_waarde\` zegt ${waarde.gemeenten_met_waarde} en er staan ${codes.length} gemeenten in de lijst`);
+  }
+  return uitkomst(fouten, {
+    gemeenten: codes.length,
+    vestigingen_totaal: codes.reduce((n, c) => n + (Number(per[c]) || 0), 0),
+    licentie: waarde.licentie || null,
+  });
+}
+
+/**
+ * Validatie van het bedrijfstakkenregister (CBS).
+ *
+ * DE SECTIELIJST KOMT UIT HET BESTAND ZELF (`secties`) en niet uit een lijst
+ * hier — dezelfde regel als bij de zekerheidsklassen van het
+ * netbeheerderregister. Zou het CBS een sectie toevoegen, dan is dat een
+ * wijziging van de bron en geen fout van de validatie.
+ *
+ * `secties` IS GESLEUTELD OP SBI-CODE EN NIET OP LETTER, en dat is in deze
+ * sessie gemeten nadat de eerste versie van deze validatie 342 van de 342
+ * gemeenten afkeurde. De sleutels zijn `301000, 305700, …` en de LETTER staat
+ * binnen de waarde (`{"301000": {"letter":"A","naam":"landbouw, …"}}`), terwijl
+ * een tak `{"sbi":"403300","letter":"M", …}` draagt. Wie de letters tegen de
+ * SLEUTELS houdt, keurt elke gemeente af; wie ze tegen de letters IN de waarden
+ * houdt, meet wat er staat. Beide kanten worden nu gecontroleerd — de letter én
+ * de SBI-code — want een tak met een onbekende SBI valt anders stil buiten de
+ * sectietoewijzing.
+ *
+ * `afronding_verschil` wordt NIET als fout gelezen. Gemeten op de gecommitte
+ * kopie: gemeente 1507 draagt `totaal_cbs: 5560`, `totaal_secties: 5555` en
+ * `afronding_verschil: -5`. Dat verschil is de afronding van het CBS zelf en
+ * staat in het bestand benoemd; het als fout tellen zou elke ophaalronde
+ * afkeuren.
+ */
+export function valideerBedrijfstakken(waarde) {
+  const fouten = [];
+  const per = waarde?.per_gemeente;
+  if (!per || typeof per !== 'object') {
+    return uitkomst(['`per_gemeente` ontbreekt of is geen object'], { gemeenten: 0 });
+  }
+  const codes = Object.keys(per);
+  if (codes.length < 300) fouten.push(`slechts ${codes.length} gemeenten in het bedrijfstakkenregister`);
+  if (!waarde.licentie) fouten.push('geen `licentie`: zonder aantoonbaar gebruiksrecht mag geen cijfer van deze bron in een klantdocument');
+
+  const secties = waarde.secties && typeof waarde.secties === 'object' ? waarde.secties : {};
+  const sbis = new Set(Object.keys(secties));
+  const letters = new Set(Object.values(secties).map((s) => s?.letter).filter(Boolean));
+  if (!sbis.size) fouten.push('`secties` is leeg; dan heeft geen enkele tak een sectie om naar te verwijzen');
+
+  const zonderTakken = codes.filter((c) => !Array.isArray(per[c]?.takken) || !per[c].takken.length);
+  if (zonderTakken.length) fouten.push(`${zonderTakken.length} gemeente(n) zonder bedrijfstakken (${zonderTakken.slice(0, 5).join(', ')})`);
+
+  const kromLetter = letters.size
+    ? codes.filter((c) => (per[c]?.takken || []).some((t) => t?.letter && !letters.has(t.letter)))
+    : [];
+  if (kromLetter.length) {
+    fouten.push(`${kromLetter.length} gemeente(n) met een sectieletter die het bestand zelf niet kent `
+      + `(${kromLetter.slice(0, 5).join(', ')})`);
+  }
+  const kromSbi = sbis.size
+    ? codes.filter((c) => (per[c]?.takken || []).some((t) => t?.sbi && !sbis.has(String(t.sbi))))
+    : [];
+  if (kromSbi.length) {
+    fouten.push(`${kromSbi.length} gemeente(n) met een SBI-code die niet in \`secties\` staat `
+      + `(${kromSbi.slice(0, 5).join(', ')})`);
+  }
+
+  if (waarde.gemeenten_met_profiel !== undefined && Number(waarde.gemeenten_met_profiel) !== codes.length) {
+    fouten.push(`het kopveld \`gemeenten_met_profiel\` zegt ${waarde.gemeenten_met_profiel} en er staan ${codes.length} gemeenten in de lijst`);
+  }
+  return uitkomst(fouten, {
+    gemeenten: codes.length, secties: sbis.size, sectieletters: letters.size, licentie: waarde.licentie || null,
+  });
+}
+
+/**
+ * Validatie van het eigen projectenregister.
+ *
+ * DIT IS DE ENIGE BRON IN DIT REGISTER DIE WIJ ZELF SCHRIJVEN, en daarom is de
+ * drempel anders: er is geen licentie nodig en geen minimumaantal van 300. Wat
+ * er wél moet kloppen is de SLUG, want `scripts/maak-projecten.mjs` maakt daar
+ * de projectpagina's op — twee projecten met dezelfde slug leveren één pagina
+ * op en één stil verdwenen project.
+ */
+export function valideerProjecten(waarde) {
+  const fouten = [];
+  const lijst = waarde?.projecten;
+  if (!Array.isArray(lijst)) {
+    return uitkomst(['`projecten` ontbreekt of is geen array'], { projecten: 0 });
+  }
+  if (!lijst.length) fouten.push('het projectenregister is leeg; dan heeft de praktijkcase-module geen enkel project');
+
+  const zonderSlug = lijst.filter((p) => !p?.slug);
+  if (zonderSlug.length) fouten.push(`${zonderSlug.length} project(en) zonder \`slug\`; die krijgen geen pagina`);
+  const zonderTitel = lijst.filter((p) => !p?.titel);
+  if (zonderTitel.length) fouten.push(`${zonderTitel.length} project(en) zonder titel`);
+
+  const dubbel = lijst.length - new Set(lijst.map((p) => p?.slug)).size;
+  if (dubbel) fouten.push(`${dubbel} dubbele slug(s); dan verdwijnt een project stil achter een ander`);
+
+  return uitkomst(fouten, {
+    projecten: lijst.length,
+    met_plaats: lijst.filter((p) => p?.plaats).length,
+    sectoren: new Set(lijst.map((p) => p?.sector).filter(Boolean)).size,
+  });
+}
+
 /* ========================================================= het register */
 
 export const GEMEENTEREGISTER = 'data/geo/bestuurlijke-gebieden.json';
 export const NETBEHEERDERREGISTER = 'data/bewijs/netbeheerders.json';
+export const GEMEENTELIJST = 'data/geo/gemeenten.json';
+export const VESTIGINGENREGISTER = 'data/bewijs/vestigingen.json';
+export const BEDRIJFSTAKKENREGISTER = 'data/bewijs/bedrijfstakken.json';
+export const PROJECTENREGISTER = 'scripts/projecten.json';
 
 /**
  * Het taakregister. `ophalen` is een FUNCTIE die een opvraagfunctie teruggeeft,
  * zodat de scheduler hem met zijn eigen tempogrens en tijdslimiet kan sluiten.
+ *
+ * De sleutel van elke ingang is de TAAKSLEUTEL; `bron` is de sleutel uit
+ * `BRONREGISTER`. Zie de kop: twee taken kunnen dezelfde bron hebben.
  */
 export function taakregister({ echtOphalen = false } = {}) {
   return {
     bestuurlijke_gebieden: {
+      sleutel: 'bestuurlijke_gebieden',
       bron: 'bestuurlijke_gebieden',
       dataset: GEMEENTEREGISTER,
       entiteiten: { pad: 'per_gemeente' },
@@ -251,6 +450,7 @@ export function taakregister({ echtOphalen = false } = {}) {
       valideren: valideerGemeenteregister,
     },
     netbeheerder_register: {
+      sleutel: 'netbeheerder_register',
       bron: 'netbeheerder_register',
       dataset: NETBEHEERDERREGISTER,
       entiteiten: { pad: 'per_gemeente' },
@@ -259,7 +459,64 @@ export function taakregister({ echtOphalen = false } = {}) {
       ophaalwijze: OPHAALSOORT.BESTAND,
       valideren: valideerNetbeheerderregister,
     },
+    /* DRIE TAKEN DIE EEN ARRAY OF EEN PLAT GETAL PER SLEUTEL DRAGEN. De
+       entiteitsdetectie kan beide — `detectie.mjs::entiteitenUit()` neemt een
+       object waarvan de sleutels de id's zijn, of een array mét `sleutelveld`.
+       Zonder `sleutelveld` gooit hij, en dat is juist: een array zonder
+       sleutel kan nooit een verdwenen entiteit melden. */
+    locatieserver_gemeenten: {
+      sleutel: 'locatieserver_gemeenten',
+      bron: 'pdok_locatieserver',
+      dataset: GEMEENTELIJST,
+      entiteiten: { pad: 'gemeenten', sleutelveld: 'gemeentecode' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(GEMEENTELIJST),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerGemeentelijst,
+    },
+    cbs_vestigingen: {
+      sleutel: 'cbs_vestigingen',
+      bron: 'cbs',
+      dataset: VESTIGINGENREGISTER,
+      entiteiten: { pad: 'per_gemeente' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(VESTIGINGENREGISTER),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerVestigingen,
+    },
+    cbs_bedrijfstakken: {
+      sleutel: 'cbs_bedrijfstakken',
+      bron: 'cbs',
+      dataset: BEDRIJFSTAKKENREGISTER,
+      entiteiten: { pad: 'per_gemeente' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(BEDRIJFSTAKKENREGISTER),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerBedrijfstakken,
+    },
+    projecten_eigen: {
+      sleutel: 'projecten_eigen',
+      bron: 'projecten_eigen',
+      dataset: PROJECTENREGISTER,
+      entiteiten: { pad: 'projecten', sleutelveld: 'slug' },
+      tempo: { per_minuut: 60, capaciteit: 5 },
+      ophalen: uitBestand(PROJECTENREGISTER),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerProjecten,
+    },
   };
+}
+
+/**
+ * De taaksleutel van een ingang, met een eerlijke terugval.
+ *
+ * `def.sleutel || def.bron` en niet alleen `def.sleutel`: een register dat in
+ * een toets met de hand wordt gebouwd — en dat doen de bestaande toetsen —
+ * draagt geen `sleutel`, en dan is de bronsleutel de juiste identiteit. Zonder
+ * deze terugval zou elke bestaande toets een `undefined` als padnaam krijgen.
+ */
+export function taaksleutelVan(def) {
+  return def?.sleutel || def?.bron;
 }
 
 /**
