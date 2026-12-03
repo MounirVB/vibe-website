@@ -44,6 +44,9 @@ import {
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+/* DE TELLER VAN BEVESTIGDE LEADS KOMT UIT DE BRON. Zie `telBevestigd()` in
+   api/adapters/crm.js: controle 17 telde RIJEN, en dat is niet hetzelfde. */
+import { telBevestigd } from '../api/adapters/crm.js';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -655,12 +658,34 @@ async function nameting({ sleutel, rapportages, env }) {
     const mailModus = toestand.json?.mail?.modus || null;
     const crmModus = toestand.json?.crm?.modus || null;
     const mails = t.json?.mail?.length ?? null;
-    const leads = t.json?.crm?.length ?? null;
+    /* ======================================================================
+       BEVESTIGDE LEADS, GEEN RIJEN — de lezerskant van bevinding 19.
+       ----------------------------------------------------------------------
+       Hier stond `t.json?.crm?.length ?? null`. Dat telt elke rij in de
+       projectie van `geregistreerd`, en niet de rijen waarvan de
+       succesbepaling `ok: true` zei. De bron scheidt die twee inmiddels zelf,
+       dus gaf rijen tellen hetzelfde getal — maar deze controle MAT dat niet;
+       zij leunde erop. `telBevestigd()` meet het, en hij geeft `null` bij een
+       ontbrekende lijst en `0` bij nul bevestigde leads.
+
+       EN DE AFGEKEURDE POGINGEN TELLEN MEE IN HET OORDEEL. Tot nu toe stond
+       deze controle op DRAAIT zolang de modus `test` was, ongeacht de
+       uitkomsten: een start waarin elke registratie werd AFGEKEURD gaf
+       "0 lead(s) vastgelegd" en een groene stand. Dat is dezelfde stand als
+       een start waarin niemand iets aanvroeg, en dat zijn twee verschillende
+       dingen. */
+    const leads = telBevestigd(t.json?.crm);
+    const afgekeurd = Array.isArray(t.json?.afgekeurd) ? t.json.afgekeurd.length : null;
+    const crmOk = crmModus === 'test' && afgekeurd !== null ? afgekeurd === 0 : crmModus === 'test';
 
     voeg(17, 'CRM-testintegratie', 'C',
-      crmModus === 'test' ? STAND.DRAAIT : STAND.AANWEZIG_NIET_ONTSLOTEN,
-      `modus ${crmModus || 'onbekend'}; ${leads === null ? 'geen meting' : `${leads} lead(s) vastgelegd, nul verstuurd`}`,
-      crmModus === 'test' ? null : 'de CRM-modus is niet als test gemeten');
+      crmOk ? STAND.DRAAIT : STAND.AANWEZIG_NIET_ONTSLOTEN,
+      `modus ${crmModus || 'onbekend'}; `
+      + `${leads === null ? 'geen meting' : `${leads} bevestigde lead(s), nul verstuurd`}`
+      + `${afgekeurd === null ? '' : `; ${afgekeurd} afgekeurd`}`,
+      crmModus !== 'test'
+        ? 'de CRM-modus is niet als test gemeten'
+        : (crmOk ? null : `${afgekeurd} registratie(s) zijn door de succesbepaling afgekeurd`));
 
     voeg(18, 'E-mailtestintegratie', 'C',
       mailModus === 'test' ? STAND.DRAAIT : STAND.AANWEZIG_NIET_ONTSLOTEN,

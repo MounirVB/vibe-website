@@ -8,11 +8,12 @@
      · de vertaling van een lead naar het verzoeklichaam dat de route verwacht;
      · de SUCCESBEPALING, en dat is het belangrijkste deel;
      · de idempotentie;
-     · de statusovergangen;
+     · de statusovergangen EN de doorgifte daarvan naar buiten;
      · de foutafhandeling.
 
-   Alleen de HTTP-aanroep is vervangbaar. De testadapter voert exact dezelfde
-   logica uit en legt het verzoek vast in plaats van het te versturen.
+   Alleen de HTTP-aanroep is vervangbaar — in twee wegen: `verstuur` voor de
+   lead en `verstuurStatus` voor de statusdoorgifte. De testadapter voert exact
+   dezelfde logica uit en legt het verzoek vast in plaats van het te versturen.
 
    DE SUCCESBEPALING IS DE KERN. `contact.html:278` doet dit sinds september
    2026 en draagt de aantekening "bewust ongewijzigd":
@@ -32,6 +33,19 @@ import { magOvergaan } from '../rapport/leadmapping.js';
 
 const EINDPUNT = process.env.LEAD_EINDPUNT || 'https://dashboard.vibeenergy.nl/api/public/site/lead';
 const SITE = process.env.LEAD_SITE || 'vibe';
+
+/* ============================================================================
+   HET EINDPUNT VAN DE STATUSDOORGIFTE
+   ----------------------------------------------------------------------------
+   Een eigen variabele en geen pad dat uit `LEAD_EINDPUNT` wordt gerekend met
+   een vaste achtervoegsel: wie het leadeindpunt verzet, verzet daarmee stil
+   ook dit pad, en dan wijst de statusdoorgifte naar een route die daar niet
+   hoeft te bestaan. De terugval hangt WEL aan `EINDPUNT`, want zolang niemand
+   iets heeft ingesteld, is de buurt van het leadeindpunt de enige plek waar
+   deze route kan staan — maar dat is een terugval en geen aanname die de
+   uitkomst draagt: de doorgifte meldt zelf welk eindpunt zij gebruikte.
+   ========================================================================== */
+const STATUS_EINDPUNT = process.env.LEAD_STATUS_EINDPUNT || `${EINDPUNT}/status`;
 
 /** De lead_types die de route voor merk `vibe` accepteert. */
 export const TOEGESTANE_SOORTEN = ['netcongestie', 'contact', 'brochure'];
@@ -169,6 +183,37 @@ export function leesLeadId(ruw) {
   return { ok: false, soort: `een waarde van het soort ${typeof ruw}` };
 }
 
+/* ============================================================================
+   HOE JE EEN LEADLIJST TELT — EN WAAROM DAT NIET `.length` IS
+   ----------------------------------------------------------------------------
+   Bevinding 19 had twee helften. De eerste is hieronder in `boek()` gedicht:
+   een afgekeurde poging staat in `afgekeurd` en niet in `geregistreerd`, dus
+   staat er geen rij meer in een lijst die 'geregistreerd' heet terwijl er geen
+   lead was.
+
+   DE TWEEDE HELFT ZAT BIJ DE LEZERS, en die is deze functie. Vier poorten
+   telden RIJEN — `scripts/start.mjs` (controle 17), de twee browserreizen en
+   `scripts/dev-server.mjs` (/toestand) — en geen van hen keek naar
+   `uitkomst.ok`. Zolang de bron zelf scheidt, geeft rijen tellen hetzelfde
+   antwoord; maar een poort die op die eigenschap van een ANDERE module leunt,
+   meet haar niet. Zou er ooit weer een afgekeurde rij in die lijst belanden,
+   dan tellen die vier hem weer mee en zegt de poort opnieuw "1 lead(s)
+   vastgelegd" bij nul leads.
+
+   ÉÉN TELLER VOOR ALLE LEZERS, en niet vier keer dezelfde filter: een tweede
+   teller naast een bestaande wordt de zwakste, want hij erft geen verbetering.
+
+   HET VERSCHIL TUSSEN 'GEEN METING' EN 'NUL' IS EXPLICIET. Een lijst die
+   ontbreekt — een route die de projectie niet geeft, een server zonder deze
+   route — levert `null`. Nul bevestigde leads levert `0`. Een poort die die
+   twee door elkaar haalt, meldt een geslaagde nulmeting als een geslaagde
+   meting van nul.
+   ========================================================================== */
+export function telBevestigd(rijen) {
+  if (!Array.isArray(rijen)) return null;
+  return rijen.filter((r) => r?.uitkomst?.ok === true).length;
+}
+
 /**
  * De succesbepaling. Dit is het hele contract.
  * @returns {{ok: boolean, leadId?: string, waarom?: string}}
@@ -188,6 +233,80 @@ export function beoordeelAntwoord(httpOk, body) {
   return { ok: true, leadId: id.leadId };
 }
 
+/* ============================================================================
+   DE STATUSDOORGIFTE — HET VERZOEKLICHAAM
+   ----------------------------------------------------------------------------
+   Gemeten gat (G-0524f894): `zetStatus()` muteerde uitsluitend een Map in dit
+   proces, ook in livemodus. Alleen `registreer()` bouwde een verzoek en riep
+   de verzendweg aan. De vier statuszettende opvolgacties legden dus een
+   commerciële fase vast die geen enkel systeem buiten dit proces ooit ontving
+   en die bij een herstart weg was.
+
+   WAT HIER NIET WORDT VERZONNEN, en dat is dezelfde grens als bij
+   `leesLeadId()`: de VORM die de echte statusroute gebruikt. Er is geen
+   toegang tot `dashboard.vibeenergy.nl`, dus is die ONGEMETEN. Wat hier staat
+   is het verzoek dat wij zelf kunnen verantwoorden — welke lead, welke fase,
+   waarvandaan, wanneer — en een succesbepaling die hergebruikt wat het
+   leadcontract al afdwingt in plaats van een tweede waarheid te maken.
+
+   DE lead_id GAAT MEE EN NIET ALLEEN HET rapport_id. Het rapport_id is ONZE
+   sleutel; de ontvangende kant kent de lead onder het `leadId` dat zij zelf
+   bij de registratie teruggaf. Een statusverzoek met alleen ons eigen nummer
+   vraagt de andere kant om een vertaling die wij niet hebben gezien.
+   ========================================================================== */
+export function naarStatusVerzoek({ rapport_id, leadId, van, naar, op = null }) {
+  return {
+    site: SITE,
+    lead_id: leadId,
+    rapport_id,
+    /* DE VORIGE FASE REIST MEE. Zonder haar is een doorgifte niet te
+       controleren: de ontvangende kant kan dan niet zien of zij een stap mist. */
+    van_status: van ?? null,
+    naar_status: naar,
+    op: op || new Date().toISOString(),
+    herkomst_route: 'report-engine',
+  };
+}
+
+/* ============================================================================
+   DE SUCCESBEPALING VAN EEN STATUSDOORGIFTE
+   ----------------------------------------------------------------------------
+   Zij bouwt OP `beoordeelAntwoord()` en herhaalt haar niet. HTTP 200 is ook
+   hier geen succes: alleen `ok === true` met een leesbare lead-identificatie
+   telt, en die identificatie moet DEZELFDE lead zijn als degene die wij
+   doorgaven — anders heeft de andere kant een fase van iemand anders verzet.
+
+   DE ECHO VAN DE FASE, met het verschil tussen de drie standen expliciet:
+     · het veld `status` ONTBREEKT          → geen echo; dat is geen mislukking,
+                                              want wij kennen de vorm van die
+                                              route niet en schrijven haar niet voor;
+     · het veld staat er met `null`         → de route ANTWOORDT 'geen fase', en
+                                              dat is niet de fase die wij vroegen;
+     · het veld staat er met iets anders    → de route zette een andere fase.
+   ========================================================================== */
+export function beoordeelStatusAntwoord(httpOk, body, { leadId = null, naar = null } = {}) {
+  const basis = beoordeelAntwoord(httpOk, body);
+  if (!basis.ok) return basis;
+  if (leadId !== null && basis.leadId !== leadId) {
+    return {
+      ok: false,
+      waarom: `de statusroute bevestigde leadId '${basis.leadId}' terwijl deze lead hier `
+        + `'${leadId}' is; dat is een andere lead en dus geen doorgifte van deze`,
+    };
+  }
+  if (!Object.hasOwn(body, 'status')) {
+    return { ok: true, leadId: basis.leadId, echo: null };
+  }
+  if (body.status !== naar) {
+    return {
+      ok: false,
+      waarom: `de statusroute meldt fase ${body.status === null ? 'null' : `'${String(body.status)}'`} `
+        + `terug en niet '${String(naar)}'`,
+    };
+  }
+  return { ok: true, leadId: basis.leadId, echo: naar };
+}
+
 async function verstuurEcht(verzoek, idempotentie) {
   const headers = { 'Content-Type': 'application/json' };
   if (process.env.LEAD_QA_HEADER) headers['X-Vibe-Qa'] = process.env.LEAD_QA_HEADER;
@@ -197,10 +316,24 @@ async function verstuurEcht(verzoek, idempotentie) {
   return beoordeelAntwoord(r.ok, body);
 }
 
+/** De echte statusdoorgifte. Alleen deze aanroep is vervangbaar. */
+async function verstuurStatusEcht(verzoek, idempotentie) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (process.env.LEAD_QA_HEADER) headers['X-Vibe-Qa'] = process.env.LEAD_QA_HEADER;
+  if (idempotentie) headers['Idempotency-Key'] = idempotentie;
+  const r = await fetch(STATUS_EINDPUNT, { method: 'POST', headers, body: JSON.stringify(verzoek) });
+  const body = await r.json().catch(() => null);
+  return beoordeelStatusAntwoord(r.ok, body, { leadId: verzoek.lead_id, naar: verzoek.naar_status });
+}
+
 /**
- * @param {{modus?: 'test'|'live', verstuur?: Function}} opties
+ * @param {{modus?: 'test'|'live', verstuur?: Function, verstuurStatus?: Function}} opties
+ *   `verstuur` vervangt de leadaanroep, `verstuurStatus` die van de
+ *   statusdoorgifte. Wie alleen `verstuur` meegeeft, krijgt voor BEIDE wegen
+ *   dezelfde functie: een geïsoleerde omgeving die één weigerende verzendweg
+ *   meegeeft, sluit daarmee ook de statusdoorgifte af en niet alleen de helft.
  */
-export function maakCrmAdapter({ modus, verstuur } = {}) {
+export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
   const gekozen = modus || (process.env.CRM_MODUS === 'live' ? 'live' : 'test');
   /* ==========================================================================
      TWEE LIJSTEN, EN DAT IS DE HELE BEVINDING 19
@@ -228,10 +361,37 @@ export function maakCrmAdapter({ modus, verstuur } = {}) {
   const geregistreerd = []; // ALLEEN bevestigde leads
   const afgekeurd = []; // pogingen die de succesbepaling afkeurde, zonder persoonsgegeven
   const statussen = new Map(); // rapport_id -> status
+  /* ==========================================================================
+     DE LEAD-IDENTIFICATIE VAN DE ONTVANGENDE KANT, APART BEWAARD
+     --------------------------------------------------------------------------
+     `statussen` houdt ONZE fase; deze kaart houdt het `leadId` dat de andere
+     kant bij de registratie teruggaf. Zonder die sleutel is er geen
+     statusdoorgifte mogelijk: het rapport_id is onze sleutel en niet de hare.
+
+     WAAROM NIET SAMEN IN ÉÉN KAART met een objectwaarde: `status()` geeft de
+     fase als TEKST terug, en `scripts/qa/privacy/bewaarbeleid.mjs` (regel 616
+     en 619) leest die uitkomst zo — gemeten met een grep op `crm.status(` over
+     de hele boom buiten node_modules. Eén kaart met een objectwaarde zou die
+     lezer stil iets anders geven.
+
+     DEZE KAART DRAAGT GEEN PERSOONSGEGEVEN — een rapport_id en een externe
+     sleutel, dezelfde soort verwijzing als `statussen`. */
+  const leadIds = new Map(); // rapport_id -> leadId van de ontvangende kant
   /* De idempotentiesleutel die hieronder al werd BEREKEND, wordt nu ook
      GERAADPLEEGD. Zie de toelichting bij `registreer()`. */
   const bevestigdPerSleutel = new Map(); // idempotentiesleutel -> uitkomst
+  /* ==========================================================================
+     WAT ER WERKELIJK NAAR BUITEN IS GEGAAN OVER EEN STATUS
+     --------------------------------------------------------------------------
+     Dezelfde reden als bij `geregistreerd` en `afgekeurd`: een laag die een
+     fase verzet, hoort te kunnen aanwijzen WAT zij daarover naar buiten gaf en
+     wat daarop terugkwam. Deze lijst draagt GEEN naam, e-mailadres of
+     telefoonnummer — alleen het rapport_id, de externe leadsleutel, de twee
+     fasen en de uitkomst. */
+  const doorgiftes = [];
+  const doorgegevenPerSleutel = new Map(); // doorgiftesleutel -> uitkomst
   const versturen = verstuur || verstuurEcht;
+  const versturenStatus = verstuurStatus || verstuur || verstuurStatusEcht;
 
   /** De enige lezer van de statuskaart. Afwezig is afwezig, en niet fase 0. */
   function huidigeStand(rapport_id) {
@@ -263,18 +423,88 @@ export function maakCrmAdapter({ modus, verstuur } = {}) {
     geregistreerd.push({ lead, verzoek, idempotentie: idem, uitkomst: uit, tijd: new Date().toISOString() });
     bevestigdPerSleutel.set(idem, uit);
     statussen.set(lead?.rapport_id, LEADSTATUS[0]);
+    /* DE SLEUTEL VAN DE ONTVANGENDE KANT WORDT HIER BEWAARD en nergens anders:
+       dit is de enige plek waar hij ons bereikt. */
+    leadIds.set(lead?.rapport_id, uit.leadId);
     return { ...uit, adapter, id: uit.leadId };
+  }
+
+  function doorgifteSleutelVoor(rapport_id, naar) {
+    return `status-${createHash('sha256').update(`${String(rapport_id)}|${String(naar)}`).digest('hex').slice(0, 24)}`;
+  }
+
+  /* ==========================================================================
+     ÉÉN PLEK DIE EEN STATUSDOORGIFTE BOEKT, VOOR BEIDE MODI
+     --------------------------------------------------------------------------
+     Zelfde keuze als `boek()` hierboven, en om dezelfde reden: twee
+     boekhoudingen voor één gebeurtenis lopen uiteen. Deze functie wordt alleen
+     bereikt nadat `zetStatus()` de overgang heeft TOEGESTAAN — een geweigerde
+     overgang gaat niet naar buiten, want er is niets om door te geven.
+     ======================================================================== */
+  async function geefStatusDoor(rapport_id, van, naar) {
+    const leadId = leadIds.has(rapport_id) ? leadIds.get(rapport_id) : null;
+    const idem = doorgifteSleutelVoor(rapport_id, naar);
+
+    /* DEZELFDE FASE TWEE KEER DOORGEVEN IS ÉÉN DOORGIFTE. `magOvergaan()` staat
+       blijven staan toe (`j <= i + 1`), dus zonder deze grendel zou een tweede
+       aanroep met dezelfde fase een tweede verzoek naar buiten sturen. */
+    const eerder = doorgegevenPerSleutel.get(idem);
+    if (eerder) return { ...eerder, herhaling: true };
+
+    if (leadId === null) {
+      /* ZONDER DE SLEUTEL VAN DE ANDERE KANT IS ER GEEN DOORGIFTE. Dit is geen
+         mislukte verzending maar een onmogelijke: er is niets verstuurd. */
+      const uit = {
+        ok: false,
+        adapter: gekozen,
+        verstuurd: false,
+        waarom: `voor rapport_id '${String(rapport_id)}' is geen leadId van de ontvangende kant bekend; `
+          + 'een statusverzoek met alleen onze eigen sleutel vraagt een vertaling die wij niet hebben gezien',
+      };
+      doorgiftes.push({ rapport_id, leadId: null, van: van ?? null, naar, idempotentie: idem, uitkomst: uit, verzoek: null, tijd: new Date().toISOString() });
+      return uit;
+    }
+
+    const verzoek = naarStatusVerzoek({ rapport_id, leadId, van, naar });
+    let uit;
+    if (gekozen !== 'live') {
+      /* De testadapter voert DEZELFDE logica uit: hij bouwt het verzoek, hij
+         beoordeelt een antwoord en hij legt beide vast — hij verstuurt alleen
+         niets. Daarom raakt hij `versturenStatus` NIET aan: een geïsoleerde
+         omgeving meet dat haar verzendweg nul keer is aangeboden. */
+      uit = {
+        ...beoordeelStatusAntwoord(true, { ok: true, leadId, status: naar }, { leadId, naar }),
+        adapter: 'test',
+        verstuurd: false,
+        eindpunt: STATUS_EINDPUNT,
+      };
+    } else {
+      try {
+        uit = { ...(await versturenStatus(verzoek, idem)), adapter: 'live', verstuurd: true, eindpunt: STATUS_EINDPUNT };
+      } catch (e) {
+        uit = { ok: false, adapter: 'live', verstuurd: false, eindpunt: STATUS_EINDPUNT, waarom: String(e?.message || e) };
+      }
+    }
+    doorgiftes.push({ rapport_id, leadId, van: van ?? null, naar, idempotentie: idem, uitkomst: uit, verzoek, tijd: new Date().toISOString() });
+    /* ALLEEN EEN GESLAAGDE DOORGIFTE GRENDELT. Anders was een herkansing na een
+       storing voorgoed weg — dezelfde afweging als bij `registreer()`. */
+    if (uit.ok) doorgegevenPerSleutel.set(idem, uit);
+    return uit;
   }
 
   return {
     modus: gekozen,
     get geregistreerd() { return geregistreerd; },
     get afgekeurd() { return afgekeurd; },
+    get doorgiftes() { return doorgiftes; },
     leeg() {
       geregistreerd.length = 0;
       afgekeurd.length = 0;
+      doorgiftes.length = 0;
       statussen.clear();
+      leadIds.clear();
       bevestigdPerSleutel.clear();
+      doorgegevenPerSleutel.clear();
     },
 
     async registreer(lead, opties = {}) {
@@ -334,6 +564,24 @@ export function maakCrmAdapter({ modus, verstuur } = {}) {
        Twee lezers van dezelfde kaart spraken elkaar tegen: `status()` antwoordde
        eerlijk `null` en `zetStatus()` verzon fase 0. Nu leest één functie de
        kaart — `huidigeStand()` — en zegt afwezig ook afwezig.
+
+       EN SINDS G-0524f894 GAAT DE FASE OOK NAAR BUITEN
+       ------------------------------------------------------------------------
+       Deze functie muteerde uitsluitend de kaart hierboven, ook in livemodus.
+       Nu levert zij bij een TOEGESTANE overgang een `doorgifte` mee: de belofte
+       van het statusverzoek naar de ontvangende kant.
+
+       WAAROM EEN BELOFTE EN GEEN `await`. Deze functie is SYNCHROON en wordt zo
+       gebruikt — `api/test/crm-naad.test.mjs` en `api/test/rapportketen.test.mjs`
+       lezen `.ok` en `.van` rechtstreeks uit de uitkomst. Haar asynchroon maken
+       zou die lezers stil een belofte geven waar zij een object verwachten, en
+       dan leest `.ok` als `undefined` en dus als onwaar. De lokale overgang is
+       daarom nog steeds meteen klaar; wie de doorgifte wil meewegen, wacht op
+       `uitkomst.doorgifte`. `api/rapport/opvolging.js · doeCrm()` doet dat.
+
+       DE BELOFTE WEIGERT NOOIT. Een aanroeper die haar niet opwacht, mag geen
+       onafgevangen afwijzing veroorzaken; de uitkomst draagt haar mislukking in
+       `ok` en `waarom`, en `doorgiftes` houdt haar ook zonder opwachten vast.
        ====================================================================== */
     zetStatus(rapport_id, naar) {
       const van = huidigeStand(rapport_id);
@@ -353,9 +601,16 @@ export function maakCrmAdapter({ modus, verstuur } = {}) {
         return { ok: false, waarom: `overgang van ${van} naar ${naar} is niet toegestaan` };
       }
       statussen.set(rapport_id, naar);
-      return { ok: true, van, naar };
+      return {
+        ok: true,
+        van,
+        naar,
+        doorgifte: geefStatusDoor(rapport_id, van, naar),
+      };
     },
 
     status(rapport_id) { return huidigeStand(rapport_id); },
+    /** De externe sleutel van deze lead, of `null` als die er niet is. */
+    leadIdVan(rapport_id) { return leadIds.has(rapport_id) ? leadIds.get(rapport_id) : null; },
   };
 }

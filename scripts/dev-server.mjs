@@ -63,6 +63,10 @@ process.env.RAPPORT_BEHEER_SLEUTEL = process.env.RAPPORT_BEHEER_SLEUTEL || nieuw
 const { maakRapportRoutes } = await import(join(WORTEL, 'api', 'rapport', 'index.js'));
 const { maakBeheerRoutes, sleutelgrendel } = await import(join(WORTEL, 'api', 'rapport', 'beheer.js'));
 const { maakNiveauRoutes } = await import(join(WORTEL, 'api', 'rapport', 'intern-niveaus.js'));
+/* DE TELLER KOMT UIT DE BRON EN WORDT HIER NIET NAGEMAAKT. Zie `telBevestigd()`
+   in api/adapters/crm.js: rijen tellen is niet hetzelfde als bevestigde leads
+   tellen, en vier lezers deden dat eerste. */
+const { telBevestigd } = await import(join(WORTEL, 'api', 'adapters', 'crm.js'));
 
 const app = express();
 app.disable('x-powered-by');
@@ -104,7 +108,15 @@ app.get('/api/intern/rapportage/toestand', sleutelgrendel(), (_req, res) => {
     ok: true,
     wachtrij: keten.wachtrij.toestand(),
     mail: { modus: keten.mail.modus, verzonden: keten.mail.verzonden.length },
-    crm: { modus: keten.crm.modus, geregistreerd: keten.crm.geregistreerd.length },
+    /* `geregistreerd` TELT BEVESTIGDE LEADS EN GEEN RIJEN — bevinding 19, de
+       helft bij de lezers. En `afgekeurd` staat ERBIJ: zonder dat getal is een
+       start waarin elke registratie werd afgekeurd niet te onderscheiden van
+       een start waarin er niets is aangevraagd. Beide gaven tot nu toe 0. */
+    crm: {
+      modus: keten.crm.modus,
+      geregistreerd: telBevestigd(keten.crm.geregistreerd),
+      afgekeurd: keten.crm.afgekeurd.length,
+    },
   });
 });
 
@@ -139,6 +151,17 @@ app.get('/api/intern/rapportage/testadapters', sleutelgrendel(), (_req, res) => 
        niet doorgaf. */
     assen: g.lead.assen || null,
     verzoek: g.verzoek,
+    /* DE UITKOMST REIST MEE, want zonder haar kan een lezer niet op
+       `uitkomst.ok` tellen en blijft hem alleen `.length` over. Zie
+       `telBevestigd()`. */
+    uitkomst: g.uitkomst,
+  })),
+  /* DE AFGEKEURDE POGINGEN, zonder persoonsgegeven — de lijst in de adapter
+     draagt met opzet geen lead en geen verzoek. Een browserreis die op een
+     ontbrekende lead stuit, kan hier zien OF er een poging was en waarom zij
+     is afgekeurd, in plaats van alleen 'geen'. */
+  afgekeurd: keten.crm.afgekeurd.map((a) => ({
+    rapport_id: a.rapport_id, waarom: a.waarom, tijd: a.tijd,
   })),
 }));
 

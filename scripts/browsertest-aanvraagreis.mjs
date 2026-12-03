@@ -338,10 +338,23 @@ try {
     const t = await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`, { headers: BEHEERKOP })).json();
     const mail = (t.mail || []).find((m) => m.aan === EMAIL);
     meld('de mailadapter legde een bericht vast', Boolean(mail), mail ? mail.onderwerp : 'geen');
-    const lead = (t.crm || []).slice(-1)[0];
+    /* DE LAATSTE RIJ IS NIET HETZELFDE ALS EEN BEVESTIGDE LEAD — de lezerskant
+       van bevinding 19. Hier stond alleen `(t.crm || []).slice(-1)[0]`, en die
+       rij werd daarna op zijn velden gekeurd zonder dat ooit is gemeten of de
+       succesbepaling hem had goedgekeurd. `uitkomst.ok === true` is die meting;
+       een rij zonder `uitkomst` is GEEN bevestigde lead, want afwezig is
+       afwezig. En de afgekeurde pogingen worden erbij gemeld, zodat 'geen lead'
+       niet hetzelfde leest als 'een lead die is afgekeurd'. */
+    const bevestigd = (t.crm || []).filter((r) => r?.uitkomst?.ok === true);
+    const lead = bevestigd.slice(-1)[0];
+    const afgekeurd = Array.isArray(t.afgekeurd) ? t.afgekeurd : [];
     const metHerkomst = lead && Object.values(lead.velden || {}).every((v) => v.herkomst);
     meld('de CRM-adapter legde een lead vast met herkomst per veld', Boolean(metHerkomst),
-      lead ? `${Object.keys(lead.velden).length} velden · ${(lead.signalen || []).length} signalen` : 'geen');
+      lead
+        ? `${Object.keys(lead.velden).length} velden · ${(lead.signalen || []).length} signalen`
+        : (afgekeurd.length
+          ? `geen bevestigde lead; ${afgekeurd.length} poging(en) afgekeurd — ${afgekeurd.slice(-1)[0].waarom}`
+          : 'geen bevestigde lead en geen afgekeurde poging'));
   } catch (e) {
     /* Een overgeslagen controle is GEEN mislukking, en zij is al gemeld. */
     if (e.message !== '__overgeslagen') meld('de testadapters zijn uitleesbaar', false, String(e.message));
