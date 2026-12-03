@@ -38,33 +38,48 @@ const nf = (n, d = 0) => new Intl.NumberFormat('nl-NL', {
   minimumFractionDigits: d, maximumFractionDigits: d,
 }).format(n);
 
-/* Dezelfde aannames als de dakmodule, en met opzet uit ÉÉN plek. Stonden ze
-   hier opnieuw, dan zou een wijziging in de dakmodule dit blad stil laten
-   afwijken — en twee verschillende getallen voor hetzelfde dak in één
-   document is het duurste wat dit rapport kan doen. */
-export const AANNAMES = {
-  bruikbaarDeel: 0.60,   // obstakels, randen, looppaden
-  kwpPerM2: 0.21,        // moduledichtheid
-};
+/* ============================================================================
+   DIT BLAD REKENT NIET MEER ZELF
+   ----------------------------------------------------------------------------
+   Hier stond een EIGEN `AANNAMES` met `bruikbaarDeel` en `kwpPerM2`, met de
+   toelichting dat zij "met opzet uit ÉÉN plek" kwamen. Dat was precies niet
+   het geval: de dakmodule had dezelfde twee waarden nog een keer, plus een
+   halvering van het schuine deel en een afwaardering van het tweede dakschild
+   die dit blad niet kende. Gemeten op de uitgeleverde voorbeelden:
+
+     Utrechtseweg 310 Arnhem   dit blad 101 kWp   blad 4  91,8 kWp
+     Vijzelstraat 68 Amsterdam dit blad 590 kWp   blad 4 555,4 kWp
+     Kerkstraat 1 Cuijk        dit blad  14 kWp   blad 4   7,5 kWp
+
+   De getallen komen nu uit `zon/kern.mjs`, en dit blad drukt dezelfde grens af
+   als blad 4: de ONDERgrens. De bovengrens staat in de kernzin als
+   bandbreedte. Een blad dat "indicatief" zegt, hoort niet op de gunstigste
+   grens te gaan staan.
+   ========================================================================== */
+import {
+  rekenZon, weergave, vermogenUit, opbrengstUit, AANNAMES as ZONAANNAMES,
+} from './zon/index.mjs';
+
+export { ZONAANNAMES as AANNAMES };
 
 function dakcijfers(feiten) {
   const d = feiten.dak;
   if (d?.status !== STATUS.GEMETEN) return null;
-  if (feiten.toerekening && !feiten.toerekening.dak.magToerekenen) return null;
-  const totaal = d.waarde.opp_dak_totaal_m2;
-  if (!(totaal > 0)) return null;
-
-  const bruikbaar = totaal * AANNAMES.bruikbaarDeel;
-  const kwp = bruikbaar * AANNAMES.kwpPerM2;
-  const perKwp = feiten.opbrengst?.status === STATUS.GEMETEN
-    ? feiten.opbrengst.waarde.kwh_per_kwp_per_jaar
-    : null;
+  const zon = rekenZon({
+    dak: d, opbrengst: feiten.opbrengst, toerekening: feiten.toerekening, gemeten: STATUS.GEMETEN,
+  });
+  /* VIA `vermogenUit()` EN NIET VIA EEN EIGEN VELDTOEGANG. Een weigering van de
+     kern draagt die velden niet; alleen die functie kent dat verschil, en zo
+     kan een nieuwe weigeringsvorm hier geen stil `undefined` worden. */
+  const kwp = vermogenUit(zon);
+  if (!(kwp > 0)) return null;
   return {
-    totaal,
+    zon,
+    totaal: zon.totaal_m2,
     plat: d.waarde.opp_dak_plat_m2 ?? null,
     schuin: d.waarde.opp_dak_schuin_m2 ?? null,
     kwp,
-    kwh: perKwp ? kwp * perKwp : null,
+    kwh: opbrengstUit(zon),
     model: feiten.opbrengst?.waarde?.modelversie || null,
   };
 }
@@ -82,13 +97,18 @@ export function kerncijfers(feiten) {
       label: 'Dakoppervlak', waarde: `${nf(Math.round(d.totaal))} m²`,
       herkomst: '3DBAG, landelijk hoogtebestand',
     });
+    /* DEZELFDE AFRONDING ALS BLAD 4, en dat is geen stijlkeuze. Dit cijfer
+       stond op hele kWp terwijl blad 4 op één decimaal drukt; op Cuijk las dat
+       als 14 tegen 7,5. Beide bladen gebruiken nu dezelfde weergavehulp, zodat
+       een verschil tussen de bladen nooit meer een afrondingsverschil KAN
+       zijn. */
     uit.push({
-      label: 'Indicatief vermogen', waarde: `${nf(Math.round(d.kwp))} kWp`,
-      herkomst: `${Math.round(AANNAMES.bruikbaarDeel * 100)} % bruikbaar, ${nf(AANNAMES.kwpPerM2, 2)} kWp/m² — aanname`,
+      label: 'Indicatief vermogen', waarde: weergave.kwp(d.kwp),
+      herkomst: `${Math.round(ZONAANNAMES.bruikbaarDeel.waarde * 100)} % bruikbaar, ${nf(ZONAANNAMES.kwpPerM2.waarde, 2)} kWp/m² — aanname, ondergrens`,
     });
     if (d.kwh) {
       uit.push({
-        label: 'Indicatieve opbrengst', waarde: `${nf(Math.round(d.kwh / 1000))} MWh/jaar`,
+        label: 'Indicatieve opbrengst', waarde: weergave.mwh(d.kwh),
         herkomst: `${d.model || 'PVGIS'}, meetjaren 2005–2023`,
       });
     }
@@ -310,12 +330,23 @@ function kernzin(feiten, ctx) {
     return '';
   })();
 
+  /* DE BANDBREEDTE HOORT IN DEZE ZIN EN NIET IN DE TEGEL. Het kopgetal is de
+     ONDERgrens — hetzelfde getal als op blad 4 en in de businesscase — en de
+     bovengrens staat hier, met de reden dat zij bestaat. Eerder stond in de
+     tegel de bovengrens zonder dat het woord bandbreedte ergens op dit blad
+     viel; dan leest de gunstigste grens als dé uitkomst. */
+  const band = d.zon?.bandbreedte && d.zon.kwh_boven
+    ? ` Ligt een deel van het schuine dak gunstiger dan wij hier aannemen, dan loopt die `
+      + `opbrengst op tot ongeveer ${nf(Math.round(d.zon.kwh_boven / 1000))} MWh; welke van de twee `
+      + 'geldt, blijkt uit een opname op locatie.'
+    : '';
+
   return (
-    `Op dit dak van ${nf(Math.round(d.totaal))} m² past naar schatting ${nf(Math.round(d.kwp))} kWp aan zonnestroom` +
-    (d.kwh ? `, goed voor ongeveer ${nf(Math.round(d.kwh / 1000))} MWh per jaar` : '') +
-    '. Dat is een bovengrens uit openbare gegevens en geen aanbieding: obstakels, de ' +
+    `Op dit dak van ${nf(Math.round(d.totaal))} m² past naar schatting ${weergave.kwp(d.kwp)} aan zonnestroom` +
+    (d.kwh ? `, goed voor ongeveer ${weergave.mwh(d.kwh).replace('/jaar', ' per jaar')}` : '') +
+    '. Dat is een indicatie uit openbare gegevens en geen aanbieding: obstakels, de ' +
     'dakconstructie en de capaciteit van uw aansluiting zijn op afstand niet vast te stellen.' +
-    netzijde + ' ' +
+    band + netzijde + ' ' +
     vervolg
   );
 }
@@ -402,5 +433,15 @@ export function samenvattingModule(feiten, ctx = {}) {
     bronnen.push(feiten.congestie.bron);
   }
 
-  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
+  /* HETZELFDE MACHINELEESBARE VELD ALS DE DAKMODULE, en met opzet DEZELFDE
+     uitkomst: een toets kan nu afdwingen dat blad 1 en blad 4 niet alleen
+     dezelfde tekst afdrukken maar ook uit dezelfde berekening komen. */
+  const zon = feiten.dak?.status === STATUS.GEMETEN
+    ? rekenZon({
+      dak: feiten.dak, opbrengst: feiten.opbrengst, toerekening: feiten.toerekening,
+      gemeten: STATUS.GEMETEN,
+    })
+    : null;
+
+  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen, zon };
 }

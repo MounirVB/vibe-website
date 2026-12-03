@@ -47,6 +47,17 @@
 import { bereken, vandaag } from './financieel.mjs';
 import { HERKOMSTKLASSE, PRIJSSTATUS } from './contracten.mjs';
 import { stand as niveaustand, NIVEAU } from './niveaus.mjs';
+/* DE PV-DIMENSIONERING REKENT NIET MEER ZELF. Zij had een eigen
+   `bruikbaarDeel` en `kwpPerM2`, las het dakoppervlak uit de GEDRUKTE TEKST
+   van blad 4 terug en rekende daar opnieuw mee. Gevolg, gemeten: de offerte
+   prijsde Kerkstraat 1 Cuijk op 13,9 kWp waar blad 4 van hetzelfde rapport
+   7,5 kWp afdrukte. Wie uit tekst herrekent, erft geen enkele grens van de
+   bron: niet de halvering van het schuine deel, niet de afwaardering van het
+   tweede dakschild, en niet de weigering van de toerekening. */
+import {
+  rekenZonOpTotaal, weergave, vermogenUit,
+  AANNAMES as ZONAANNAMES, BEREKENINGSVERSIE, ZONSTATUS,
+} from './zon/index.mjs';
 
 /* ============================================================================
    DE AANNAMES
@@ -54,19 +65,15 @@ import { stand as niveaustand, NIVEAU } from './niveaus.mjs';
    Elke waarde met de grond waarop zij rust. Zij zijn GANGBARE ONTWERPWAARDEN
    en geen meting aan dit object; dat onderscheid reist mee in de uitkomst.
 
-   De eerste twee staan met opzet GELIJK aan `AANNAMES` in
-   `module-samenvatting.mjs`: twee verschillende kWp voor hetzelfde dak in één
-   document is het duurste wat deze rapportage kan doen.
+   DE ZONAANNAMES STAAN HIER NIET MEER. `bruikbaarDeel` en `kwpPerM2` stonden
+   hier met de toelichting "gelijk aan de aanname van de managementsamenvatting"
+   — waar, maar het was een DERDE exemplaar van dezelfde twee getallen, en de
+   twee andere exemplaren hadden er nog twee rekenstappen bij die hier
+   ontbraken. Zij komen nu uit `zon/kern.mjs` en worden hieronder als
+   `ZONAANNAMES` aangehaald, zodat een lezer van deze aannamelijst ze nog
+   steeds met hun grond kan zien.
    ========================================================================== */
 export const AANNAMES = Object.freeze({
-  bruikbaarDeel: {
-    waarde: 0.60,
-    waarom: 'obstakels, randen en looppaden; gelijk aan de aanname van de managementsamenvatting',
-  },
-  kwpPerM2: {
-    waarde: 0.21,
-    waarom: 'moduledichtheid van een gangbaar paneel; gelijk aan de aanname van de managementsamenvatting',
-  },
   eigengebruikZonderData: {
     waarde: 0.35,
     waarom: 'een gangbaar eigengebruiksdeel voor een bedrijfspand zonder opslag en zonder sturing. '
@@ -101,59 +108,137 @@ export const AANNAMES = Object.freeze({
 
 const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
-/** Het dakoppervlak uit de niveau-1 rapportage, of de reden dat er geen is. */
-function dakUit(rapport) {
+/* ============================================================================
+   DE ZONUITKOMST UIT DE NIVEAU-1 RAPPORTAGE
+   ----------------------------------------------------------------------------
+   DRIE DINGEN DIE HIER EERDER MISGINGEN, en alle drie zijn gemeten.
+
+   1. ZIJ LAS GEDRUKTE TEKST. `dakUit()` zocht met een regex op het LABEL
+      'dakoppervlak' en parseerde de opgemaakte waarde terug naar een getal.
+      Daarmee vond zij uitsluitend het TOTALE oppervlak — niet het door blad 4
+      berekende vermogen, niet de bandbreedte en niet de oriëntatieafwaardering.
+
+   2. EEN WEERGAVEKEUZE SCHAKELDE DE HELE KETEN UIT. De dakmodule drukt de
+      regel 'Dakoppervlak totaal' niet af bij één dakdeel — een juiste keuze,
+      want dan is 'totaal' een herhaling van de regel erboven. Gevolg: drie van
+      de negen uitgeleverde voorbeelden weigerden met "geen leesbaar
+      dakoppervlak" terwijl het dak 758,6 respectievelijk 234,2 m² was en beide
+      bladen er een vermogen op afdrukten.
+
+   3. DE WEIGERING VAN DE TOEREKENING REISDE NIET MEE. Die staat in de feiten en
+      niet in de kenmerkregels; op een pand met vier woningen gaf dat 23,9 kWp
+      en drie offerteregels onder een rapport dat de opbrengst uitdrukkelijk
+      weigerde.
+
+   Zij LEEST nu het machineleesbare veld `zon` van de dakmodule. Alleen als dat
+   veld ontbreekt — een handmatig samengestelde rapportage, of een rapport van
+   vóór deze berekeningsversie — valt zij terug op het oppervlak uit de tekst,
+   en dan gaat dat oppervlak alsnog door DEZELFDE kern. Er wordt dus nergens
+   meer met een eigen factor gerekend.
+   ========================================================================== */
+function zonUit(rapport, opbrengstPerKwp) {
   const m = (rapport?.modules || []).find((x) => x.sleutel === 'dak');
   if (!m || m.status !== 'GEREED') {
-    return { ok: false, waarom: 'de dakmodule van uw eerste rapportage is niet gereed; zonder dakoppervlak is er geen bovengrens voor zonnestroom' };
+    return {
+      ok: false,
+      waarom: m?.zon?.waarom
+        || 'de dakmodule van uw eerste rapportage is niet gereed; zonder dakoppervlak is er geen bovengrens voor zonnestroom',
+    };
   }
-  /* De module draagt haar getallen in blokken; het dakoppervlak staat als
-     kenmerk met label. Zoeken op LABEL en niet op positie: een blok dat
-     verschuift mag geen ander getal opleveren. */
+
+  if (m.zon) {
+    if (m.zon.status !== ZONSTATUS.GEREED && m.zon.status !== ZONSTATUS.GEEN_OPBRENGST) {
+      return { ok: false, waarom: m.zon.waarom, zon: m.zon };
+    }
+    return { ok: true, zon: m.zon, uit: 'de rekenkern van uw eerste rapportage' };
+  }
+
+  /* DE TERUGVAL, en zij is uitdrukkelijk geen tweede berekening. Zonder
+     machineleesbaar veld is alleen het totale oppervlak te vinden; de
+     splitsing plat/schuin is dan onbekend en de kern markeert dat zelf als
+     `ALLEEN_TOTAAL`. Wat hier NIET gebeurt, is zelf een bezettingsfactor of
+     een moduledichtheid kiezen. */
   for (const b of m.blokken || []) {
     for (const r of b.regels || []) {
       if (/dakoppervlak/i.test(String(r.label || ''))) {
         const n = Number(String(r.waarde || '').replace(/[^0-9,.]/g, '').replace(/\./g, '').replace(',', '.'));
-        if (Number.isFinite(n) && n > 0) return { ok: true, m2: n, uit: `de dakmodule, regel '${r.label}'` };
+        if (Number.isFinite(n) && n > 0) {
+          return {
+            ok: true,
+            zon: rekenZonOpTotaal({ totaal_m2: n, kwh_per_kwp_per_jaar: opbrengstPerKwp }),
+            uit: `de dakmodule, regel '${r.label}' — deze rapportage draagt nog geen rekenkernveld, `
+              + 'dus de verdeling tussen plat en schuin dakvlak is hier onbekend',
+          };
+        }
       }
     }
   }
-  return { ok: false, waarom: 'de dakmodule draagt geen leesbaar dakoppervlak' };
+  return {
+    ok: false,
+    waarom: 'de dakmodule draagt geen rekenkernveld en geen leesbaar dakoppervlak',
+  };
 }
 
 /** PV-dimensionering: hoeveel kWp past er, en wat levert dat op. */
 export function dimensioneerPv({ rapport, gegevens, opbrengstPerKwp = null }) {
-  const dak = dakUit(rapport);
+  const dak = zonUit(rapport, opbrengstPerKwp);
   const bestaand = getal(gegevens.bestaande_zonnepanelen?.waarde);
 
   if (!dak.ok) {
-    return { ok: false, oplossing: 'zon', waarom: dak.waarom, ontbreekt: ['dakoppervlak uit niveau 1'] };
+    return {
+      ok: false, oplossing: 'zon', waarom: dak.waarom,
+      ontbreekt: ['dakoppervlak uit niveau 1'],
+      berekeningsversie: BEREKENINGSVERSIE,
+    };
   }
-  const bruikbaar = dak.m2 * AANNAMES.bruikbaarDeel.waarde;
-  const kwpTotaal = bruikbaar * AANNAMES.kwpPerM2.waarde;
-  const kwpNieuw = bestaand === null ? kwpTotaal : Math.max(0, kwpTotaal - bestaand);
+  const zon = dak.zon;
+  /* HET GETAL IS DE ONDERGRENS, hetzelfde getal dat op blad 1 en blad 4 staat.
+     Een offerte op de bovengrens is een offerte op het gunstigste geval dat de
+     bron toestaat, en dat is precies wat deze keten niet hoort te doen. */
+  const kwpTotaal = weergave.kwpGetal(vermogenUit(zon));
+  const kwpNieuw = bestaand === null
+    ? kwpTotaal
+    : Math.max(0, Number((kwpTotaal - bestaand).toFixed(1)));
 
   const uit = {
     ok: true, oplossing: 'zon',
-    kwp_totaal: Number(kwpTotaal.toFixed(1)),
+    kwp_totaal: kwpTotaal,
     kwp_bestaand: bestaand,
-    kwp_nieuw: Number(kwpNieuw.toFixed(1)),
+    kwp_nieuw: kwpNieuw,
+    kwp_bovengrens: weergave.kwpGetal(zon.kwp_boven),
+    bandbreedte: zon.bandbreedte,
+    /* DE VERSIE REIST MEE TOT IN DE OFFERTEREGEL. Zonder dit veld is van een
+       uitgegeven offerte niet na te gaan onder welke rekenversie haar vermogen
+       is bepaald; `grep` naar een versieveld gaf in de hele repository nul
+       treffers. */
+    berekeningsversie: zon.berekeningsversie,
     grond: [
-      `${Math.round(dak.m2)} m² dakoppervlak uit ${dak.uit}`,
-      `${Math.round(AANNAMES.bruikbaarDeel.waarde * 100)} % bruikbaar — ${AANNAMES.bruikbaarDeel.waarom}`,
-      `${AANNAMES.kwpPerM2.waarde} kWp/m² — ${AANNAMES.kwpPerM2.waarom}`,
+      `${Math.round(zon.totaal_m2)} m² dakoppervlak uit ${dak.uit}`,
+      `${Math.round(ZONAANNAMES.bruikbaarDeel.waarde * 100)} % bruikbaar — ${ZONAANNAMES.bruikbaarDeel.waarom}`,
+      `${ZONAANNAMES.kwpPerM2.waarde} kWp/m² — ${ZONAANNAMES.kwpPerM2.waarom}`,
+      `rekenversie ${zon.berekeningsversie}, dezelfde als op blad 1 en blad 4 van uw rapportage`,
     ],
     herkomst: HERKOMSTKLASSE.BEREKEND,
   };
+  if (zon.bandbreedte) {
+    uit.grond.push(
+      `de ondergrens van de bandbreedte: ${ZONAANNAMES.oostWestFactor.waarom.split('.')[0]}. `
+      + `De bovengrens is ${weergave.kwp(zon.kwp_boven)}`,
+    );
+  }
   if (bestaand !== null) {
     uit.grond.push(`${bestaand} kWp ligt er al, door u opgegeven`);
   } else {
     uit.voorbehoud = 'Hoeveel vermogen er al op dit dak ligt, staat in geen openbaar register. '
       + 'Deze maat gaat uit van een leeg dak; geef het bestaande vermogen op om hem te verfijnen.';
   }
-  if (opbrengstPerKwp) {
-    uit.kwh_per_jaar = Math.round(kwpNieuw * opbrengstPerKwp);
-    uit.grond.push(`${opbrengstPerKwp} kWh per kWp per jaar uit het opbrengstmodel van uw eerste rapportage`);
+  /* DE OPBRENGST PER kWp KOMT UIT DE KERN ALS DIE HAAR HEEFT. De meegegeven
+     `opbrengstPerKwp` is zelf uit de gedrukte rekenstap geparseerd; zolang
+     beide bestaan, gaat het veld voor. */
+  const perKwp = zon.kwh_per_kwp_per_jaar ?? (opbrengstPerKwp || null);
+  if (perKwp) {
+    uit.kwh_per_jaar = Math.round(kwpNieuw * perKwp);
+    uit.grond.push(`${perKwp} kWh per kWp per jaar uit het opbrengstmodel van uw eerste rapportage`);
   } else {
     uit.ontbreekt = ['jaaropbrengst per kWp uit niveau 1'];
   }

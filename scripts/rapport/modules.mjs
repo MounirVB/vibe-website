@@ -34,6 +34,14 @@ import { wetgevingModule } from './module-wetgeving.mjs';
 import { initiatievenModule } from './module-initiatieven.mjs';
 import { gebiedModule } from './module-gebied.mjs';
 import { rapportblok as capaciteitsblok, machineleesbareStand } from './capaciteit/index.mjs';
+/* DE ZONBEREKENING KOMT UIT ÉÉN KERN. Deze module had haar eigen constanten
+   (`BENUTTING`, `KWP_PER_M2`, `OOST_WEST_FACTOR`), de managementsamenvatting
+   een tweede exemplaar en de businesscase een derde. Gemeten op de uitgeleverde
+   voorbeelden liepen die drie tot een factor 1,867 uiteen op hetzelfde dak. */
+import {
+  rekenZon, weigerDak, weergave, vermogenUit, opbrengstUit,
+  AANNAMES as ZONAANNAMES, ZONSTATUS,
+} from './zon/index.mjs';
 
 import { infrastructuurModule } from './module-infrastructuur.mjs';
 
@@ -428,14 +436,49 @@ export function dakEnOpbrengst(f, ctx) {
       }],
       bronnen: complexDak ? [d.bron] : [],
       waarom: 'het dak is niet aan één verblijfsobject in een complex toe te schrijven',
+      /* DE WEIGERING OOK MACHINELEESBAAR. Zonder dit veld moest een afnemer de
+         weigering uit de TEKST opmaken, en wie dat niet deed, rekende op het
+         oppervlak van het gebouw verder. Gemeten: 23,9 kWp en drie
+         offerteregels op een appartement in een pand met vier eenheden. */
+      zon: rekenZon({
+        dak: d, opbrengst: f.opbrengst, gemeten: STATUS.GEMETEN,
+        toerekening: {
+          dak: {
+            magToerekenen: false,
+            waarom: aantalVbo === null
+              ? 'van dit pand is niet vast te stellen hoeveel woningen het telt; bij een aanvraag '
+                + 'over één appartement is "niet weten" een reden om te weigeren'
+              : `dit pand telt ${aantalVbo} woningen. Het dak hoort bij het gebouw en niet bij één `
+                + 'woning, dus een opbrengst "voor uw woning" bestaat niet',
+          },
+        },
+      }),
     };
   }
 
   if (!d || d.status !== STATUS.GEMETEN) {
-    return leeg(NAAM, 'dak',
-      d?.waarom || 'Er is geen dakgeometrie beschikbaar. Dat betekent niet dat er geen dak is.',
-      [d?.bron].filter(Boolean));
+    return {
+      ...leeg(NAAM, 'dak',
+        d?.waarom || 'Er is geen dakgeometrie beschikbaar. Dat betekent niet dat er geen dak is.',
+        [d?.bron].filter(Boolean)),
+      zon: rekenZon({ dak: d, opbrengst: f.opbrengst, toerekening: f.toerekening, gemeten: STATUS.GEMETEN }),
+    };
   }
+
+  /* ==========================================================================
+     DE KERN REKENT, DEZE MODULE DRUKT AF
+     --------------------------------------------------------------------------
+     Alles wat hieronder een getal is, komt uit `rekenZon()`. Deze module koos
+     eerder zelf haar bezettingsfactor, haar moduledichtheid, haar afwaardering
+     van het tweede dakschild en haar plausibiliteitsgrenzen — en blad 1 en de
+     businesscase kozen die vier daarnaast ook, elk anders. Zie
+     `zon/kern.mjs` voor de gemeten gevolgen.
+
+     DE DREMPEL VOOR EEN NOEMENSWAARD DAKDEEL KOMT NU OOK UIT DE KERN. Zij
+     bepaalt of een dakdeel meetelt, en dat is een rekenkeuze; wat hier blijft
+     is de WEERGAVEkeuze welke regels worden afgedrukt.
+     ====================================================================== */
+  const zon = rekenZon({ dak: d, opbrengst: f.opbrengst, toerekening: f.toerekening, gemeten: STATUS.GEMETEN });
 
   /* DE GETOONDE DELEN MOETEN OPTELLEN TOT HET GETOONDE TOTAAL. Eerder werd het
      totaal uit de ONAFGERONDE waarden berekend en daarna afgerond: 657,6 +
@@ -443,8 +486,8 @@ export function dakEnOpbrengst(f, ctx) {
      een fout van 0,1 — en gaat de rest ook natellen. */
   const plat = d.waarde.opp_dak_plat_m2;
   const schuin = d.waarde.opp_dak_schuin_m2;
-  const platA = plat == null ? null : Math.round(plat * 10) / 10;
-  const schuinA = schuin == null ? null : Math.round(schuin * 10) / 10;
+  const platA = weergave.m2Getal(plat);
+  const schuinA = weergave.m2Getal(schuin);
   /* Een dakdeel onder een vierkante meter is modelruis, geen dakdeel. Het
      afdrukken van 'Schuin dakdeel — 0,1 m²' maakt het rapport niet
      nauwkeuriger maar machinaler.
@@ -454,11 +497,11 @@ export function dakEnOpbrengst(f, ctx) {
      hierboven, in spiegelvorm. Het verschil blijft per definitie onder de
      vierkante meter en is dus zonder betekenis; wat telt is dat de lezer kan
      natellen. */
-  const NOEMENSWAARD = 1;
+  const NOEMENSWAARD = ZONAANNAMES.noemenswaardDakdeelM2.waarde;
   const toonPlat = platA != null && platA >= NOEMENSWAARD;
   const toonSchuin = schuinA != null && schuinA >= NOEMENSWAARD;
   const opp = !toonPlat && !toonSchuin
-    ? (platA === null && schuinA === null ? d.waarde.opp_dak_totaal_m2 : Math.round(((platA || 0) + (schuinA || 0)) * 10) / 10)
+    ? (platA === null && schuinA === null ? weergave.m2Getal(d.waarde.opp_dak_totaal_m2) : Math.round(((platA || 0) + (schuinA || 0)) * 10) / 10)
     : Math.round(((toonPlat ? platA : 0) + (toonSchuin ? schuinA : 0)) * 10) / 10;
 
   const regels = [];
@@ -527,7 +570,12 @@ export function dakEnOpbrengst(f, ctx) {
         'op te baseren — een te klein dak is net zo misleidend als een te groot.',
     });
     blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
-    return { naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron] };
+    return {
+      naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron],
+      zon: weigerDak(zon,
+        'de oppervlakte van het object en het grondvlak van het pand spreken elkaar tegen; '
+        + 'meestal is het adres aan een van twee aangrenzende panden gekoppeld'),
+    };
   }
 
   /* De bron geeft zelf een kwaliteitsoordeel. Dat verzwijgen en de getallen
@@ -574,7 +622,13 @@ export function dakEnOpbrengst(f, ctx) {
         'aangenomen zijn. Een opname op locatie levert hier binnen een uur het echte antwoord.',
     });
     blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
-    return { naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron] };
+    return {
+      naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron],
+      zon: weigerDak(zon,
+        'het 3D-model heeft voor dit pand geen dakvlak kunnen afleiden en heeft het grondvlak '
+        + 'als plat dak aangenomen; een aangenomen dak is geen gemeten dak',
+        { oppervlak: false }),
+    };
   }
 
   /* Een kas is geen draagvlak voor panelen — en de glasdakvlag alleen vangt
@@ -591,7 +645,10 @@ export function dakEnOpbrengst(f, ctx) {
         'teruglevercapaciteit van de aansluiting.',
     });
     blokken.push({ soort: 'credit', tekst: RECHTEN.drie_d_bag.credit_print });
-    return { naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron] };
+    return {
+      naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken, bronnen: [d.bron],
+      zon: weigerDak(zon, 'het 3D-model merkt dit pand aan als kas of warenhuis; daarop leggen wij geen panelen'),
+    };
   }
 
   /* Een glasdak is geen draagvlak voor panelen. Het 3D-model markeert het zelf,
@@ -609,52 +666,19 @@ export function dakEnOpbrengst(f, ctx) {
     return {
       naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,
       bronnen: [d.bron],
+      zon: weigerDak(zon, 'het 3D-model merkt dit dak aan als glasdak; daarop leggen wij geen panelen'),
     };
   }
 
   const o = f.opbrengst;
   if (o?.status === STATUS.GEMETEN && opp != null && opp > 0) {
-    const BENUTTING = 0.6;     // deel van het dak dat na obstakels, randen en onderhoudspad resteert
-    const KWP_PER_M2 = 0.21;   // vlakke opstelling, modules van circa 430 Wp
-
-    /* HET SCHUINE DEEL TELT MAAR VOOR DE HELFT. Een zadeldak heeft twee
-       schilden en die kunnen niet allebei op het zuiden liggen. De engine
-       rekende het hele schuine oppervlak tegen de zuidopbrengst — op een
-       gemeten adres gaf dat 10.938 kWh waar de eigen aannames op één schild
-       5.500 toestaan. Een factor twee, op elk zadeldak in Nederland.
-
-       De 3DBAG geeft GEEN oriëntatie, dus het juiste antwoord is niet een
-       ander getal maar een BANDBREEDTE. De ondergrens is het gunstigste
-       schild; de bovengrens beide schilden in oost-westopstelling. */
-    const bruikbaarPlat = (platA || 0) * BENUTTING;
-    const schuinTotaal = (schuinA || 0) * BENUTTING;
-    const bruikbaarSchuinOnder = schuinTotaal / 2;          // één schild
-    const kwpOnder = Math.round((bruikbaarPlat + bruikbaarSchuinOnder) * KWP_PER_M2 * 10) / 10;
-    const kwpBoven = Math.round((bruikbaarPlat + schuinTotaal) * KWP_PER_M2 * 10) / 10;
-    /* Het tweede dakschild ligt per definitie NIET op het zuiden. Gemeten met
-       PVGIS op een Nederlands adres bij 35°: zuid 1.083, oost 833, west 864,
-       noord 554 kWh per kWp. Een oost-westopstelling levert dus ruwweg 80 %
-       van zuid. Dat tweede schild op de zuidopbrengst waarderen zou de
-       bovengrens opnieuw te gunstig maken — dezelfde fout als hiervoor, een
-       verdieping hoger. */
-    const OOST_WEST_FACTOR = 0.8;
-    const kwp = kwpOnder;
-    const bandbreedte = kwpBoven > kwpOnder * 1.05;
-
-    /* PLAUSIBILITEITSGRENZEN. Een stub die 9 × 10^12 m² dak teruggaf leverde
-       1,15 petawattuur in een klantdocument, en een negatieve E_y gaf een
-       negatieve jaaropbrengst — beide met EINDOORDEEL PASS. Een getal dat
-       buiten deze grenzen valt, is geen gegeven maar een storing. */
-    const GRENZEN = {
-      opp_max_m2: 200000,            // groter dan het grootste gebouw van Nederland
-      kwh_per_kwp_min: 600,          // onder deze waarde ligt geen Nederlands dak
-      kwh_per_kwp_max: 1400,         // boven deze waarde ligt geen Nederlands dak
-    };
-    const specifiek = o.waarde.kwh_per_kwp_per_jaar;
-    const onhoudbaar =
-      !(opp > 0 && opp <= GRENZEN.opp_max_m2)
-      || !(specifiek >= GRENZEN.kwh_per_kwp_min && specifiek <= GRENZEN.kwh_per_kwp_max)
-      || !(kwp > 0);
+    /* ALLE GETALLEN KOMEN UIT `zon` — de aanroep van de kern staat boven, bij
+       de dakoppervlakken. De bezettingsfactor, de moduledichtheid, de
+       halvering van het schuine deel, de afwaardering van het tweede schild en
+       de plausibiliteitsgrenzen stonden hier alle vijf als eigen constante, en
+       alle vijf stonden ze ook ergens anders. */
+    const bandbreedte = zon.bandbreedte;
+    const onhoudbaar = zon.status === ZONSTATUS.ONHOUDBAAR;
 
     if (onhoudbaar) {
       blokken.push({
@@ -669,33 +693,30 @@ export function dakEnOpbrengst(f, ctx) {
       return {
         naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,
         bronnen: [d.bron],
+        zon,
       };
     }
 
-    const kwh = Math.round(kwp * specifiek);
-    const kwhBoven = Math.round(
-      (kwpOnder + (kwpBoven - kwpOnder) * OOST_WEST_FACTOR) * specifiek
-    );
     blokken.push({
       soort: 'rekenstap',
       kop: 'Wat dit dak zou kunnen opwekken',
       stappen: [
         { wat: 'Dakoppervlak uit het 3D-model', getal: `${getal(opp, 1)} m²`, bron: d.bron },
-        { wat: `Bruikbaar deel na obstakels en randen (aanname ${Math.round(BENUTTING * 100)} %)`, getal: `${getal(opp * BENUTTING, 1)} m²`, bron: 'aanname van Vibe Energy' },
+        { wat: `Bruikbaar deel na obstakels en randen (aanname ${Math.round(ZONAANNAMES.bruikbaarDeel.waarde * 100)} %)`, getal: weergave.m2(zon.bruikbaar_m2), bron: 'aanname van Vibe Energy' },
         ...(bandbreedte ? [{
           wat: platA && platA > (schuinA || 0)
             ? 'Waarvan gunstig georiënteerd — het platte deel plus één helling van het schuine deel'
             : 'Waarvan bruikbaar op één dakhelling — een zadeldak heeft twee schilden en die kunnen niet allebei op het zuiden liggen',
-          getal: `${getal(bruikbaarPlat + bruikbaarSchuinOnder, 1)} m²`,
+          getal: weergave.m2(zon.bruikbaar_onder_m2),
           bron: 'aanname van Vibe Energy',
         }] : []),
-        { wat: `Vermogen bij ${getal(KWP_PER_M2, 2)} kWp per m²`, getal: `${getal(kwp, 1)} kWp`, bron: 'aanname van Vibe Energy' },
+        { wat: `Vermogen bij ${getal(ZONAANNAMES.kwpPerM2.waarde, 2)} kWp per m²`, getal: weergave.kwp(vermogenUit(zon)), bron: 'aanname van Vibe Energy' },
         { wat: `Opbrengst bij ${o.waarde.aannames.hellingshoek_graden}° helling, ${o.waarde.aannames.azimut_graden}° azimut (zuid), ${o.waarde.aannames.systeemverlies_procent} % systeemverlies — stralingsmodel ${o.waarde.aannames.modelversie}${o.waarde.aannames.jaren ? `, meetjaren ${o.waarde.aannames.jaren}` : ''}`, getal: `${getal(o.waarde.kwh_per_kwp_per_jaar)}\u00a0kWh per\u00a0kWp per\u00a0jaar`, bron: o.bron },
         {
           wat: bandbreedte ? 'Indicatieve jaaropbrengst — bandbreedte' : 'Indicatieve jaaropbrengst',
           getal: bandbreedte
-            ? `${getal(kwh)} tot ${getal(kwhBoven)}\u00a0kWh per\u00a0jaar`
-            : `${getal(kwh)}\u00a0kWh per\u00a0jaar`,
+            ? `${getal(weergave.kwhGetal(opbrengstUit(zon)))} tot ${weergave.kwh(zon.kwh_boven)}`
+            : weergave.kwh(opbrengstUit(zon)),
           bron: 'berekend uit de stappen hierboven', nadruk: true,
         },
       ],
@@ -706,8 +727,10 @@ export function dakEnOpbrengst(f, ctx) {
         (bandbreedte
           ? ' De bandbreedte komt doordat het 3D-model geen oriëntatie van de dakvlakken geeft. ' +
             'De ondergrens telt alleen het gunstig georiënteerde deel; de bovengrens telt het ' +
-            'resterende schuine deel mee tegen 80 % van de zuidopbrengst, wat ruwweg een ' +
-            'oost-westopstelling is. Welke van de twee geldt, blijkt uit een opname op locatie.'
+            `resterende schuine deel mee tegen ${Math.round(ZONAANNAMES.oostWestFactor.waarde * 100)} % van de zuidopbrengst, wat ruwweg een ` +
+            'oost-westopstelling is. Welke van de twee geldt, blijkt uit een opname op locatie. ' +
+            'Het getal boven deze toelichting is de ONDERGRENS: dat is het getal dat ook op de ' +
+            'managementsamenvatting en in de businesscase staat.'
           : ''),
     });
     blokken.push({
@@ -761,6 +784,23 @@ export function dakEnOpbrengst(f, ctx) {
   return {
     naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,
     bronnen: [d.bron, o?.status === STATUS.GEMETEN ? o.bron : null].filter(Boolean),
+    /* ==========================================================================
+       HET MACHINELEESBARE VELD — DE REDEN DAT BEVINDING 15 BESTOND
+       --------------------------------------------------------------------------
+       Deze module droeg haar getallen UITSLUITEND als opgemaakte tekst in een
+       rekenstap. Gemeten: de topsleutels waren precies
+       ['naam','sleutel','status','blokken','bronnen'] en er was geen enkel
+       `kwp`- of `kwh`-veld. Een afnemer KON dus niet lezen en moest herrekenen,
+       en wie herrekent erft geen enkele grens van de bron — niet de halvering
+       van het schuine deel, niet de afwaardering van het tweede schild, en ook
+       niet de weigering van de toerekening.
+
+       `render.mjs` leest uitsluitend `blokken`, `status`, `sleutel`, `bijlage`
+       en `bronnen` van een module en loopt niet over onbekende topsleutels;
+       gemeten vóór dit veld werd toegevoegd. Dit veld komt dus niet in het
+       document terecht.
+       ====================================================================== */
+    zon,
   };
 }
 
