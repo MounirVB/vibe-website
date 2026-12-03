@@ -132,7 +132,7 @@ const TEKSTCONTROLES = [
        hoort juist ongescheiden te blijven. */
     patroon: /(?<![\d.,])\d{5,8}(?![\d.,])/g,
     uitzondering: (treffer, regel) =>
-      /identificatie|BAG|pandid|vbo|EAN|postcode|nummeraanduiding|dataversie|dv1-|SHA|hash|tabel|dataset|CBS|StatLine/i.test(regel)
+      /identificatie|BAG|pandid|vbo|EAN|postcode|nummeraanduiding|dataversie|dv[0-9]+-|SHA|hash|tabel|dataset|CBS|StatLine/i.test(regel)
       /* Een CBS-tabelcode als '81575NED' is een naam en geen hoeveelheid. */
       || new RegExp(`${treffer}[A-Z]{2,}`).test(regel)
       /* Een reeks cijfers binnen een hexadecimale sleutel is geen getal.

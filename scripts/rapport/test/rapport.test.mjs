@@ -185,7 +185,7 @@ describe('A1.3 · herleidbaarheid van elk gegeven', () => {
 
   test('het rapport draagt een dataversie en een generatiedatum', () => {
     const r = stelSamen(feitenBasis());
-    assert.match(r.dataversie, /^dv1-[0-9a-f]{16}$/);
+    assert.match(r.dataversie, /^dv2-[0-9a-f]{16}$/);
     assert.match(r.generatiedatum, /^\d{4}-\d{2}-\d{2}$/);
   });
 });

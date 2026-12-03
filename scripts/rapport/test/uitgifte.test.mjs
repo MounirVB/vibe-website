@@ -35,7 +35,7 @@ describe('A1.9 · de verwijzing is ondertekend en verloopt', () => {
 
   test('het pad draagt geen adres, geen gemeente en geen dataversie', () => {
     const v = maakVerwijzing(nieuwRapportId(), { nu: NU, omgeving: OMG });
-    for (const verboden of ['arnhem', 'utrechtseweg', 'dv1-', '0202']) {
+    for (const verboden of ['arnhem', 'utrechtseweg', 'dv1-', 'dv2-', '0202']) {
       assert.ok(!v.pad.toLowerCase().includes(verboden), `het pad lekt '${verboden}'`);
     }
   });

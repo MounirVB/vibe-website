@@ -326,7 +326,13 @@ describe('een geweigerde aanvraag laat toch een rapportage op schijf achter', ()
 
        DE NAAD: bij `!aangeboden.ok` hoort `opslag.verwijder(rapport_id)` in
        plaats van `markeerMislukt()` — er is immers niets mislukt. */
-    const voor = readdirSync(OPSLAG).length;
+    /* MET HETZELFDE INSTRUMENT ALS DE NAMETING. Hier stond
+       `readdirSync(OPSLAG).length`, en dat telt MAPINGANGEN — inclusief
+       bijvoorbeeld een `beheersleutel.txt` die geen rapportage is. De nameting
+       gebruikt `bewaar.inventariseer()`, dat alleen RAPPORTAGES telt. Gemeten:
+       4 ingangen tegenover 3 rapportages, en dan klopt elke som met één. Twee
+       eenheden in één vergelijking leveren een verschil op dat geen defect is. */
+    const voor = bewaar.inventariseer({ wortel: OPSLAG }).rapportages.length;
     const vloed = await Promise.all([0, 1, 2, 3].map((n) => dienIn(
       { merker: 4300 + n, email: `qa02-vloed-${n}@synthetisch.invalid`, naam: `Vloed ${n}` },
     )));
@@ -339,15 +345,46 @@ describe('een geweigerde aanvraag laat toch een rapportage op schijf achter', ()
        is en er geen rapportage half op schijf staat. */
     for (const v of vloed.filter((x) => x.http === 202)) await wachtTot(v.rapport_id);
 
+    /* ======================================================================
+       DEZE TOETS IS OMGEDRAAID OP 3 DECEMBER 2026, EN DAT IS HET HELE PUNT.
+
+       Hij pinde het DEFECT vast als "gemeten gedrag" — en zijn eigen
+       toelichting hierboven beschreef dat defect met zoveel woorden, inclusief
+       de reparatie: *"DE NAAD: bij `!aangeboden.ok` hoort
+       `opslag.verwijder(rapport_id)` in plaats van `markeerMislukt()` — er is
+       immers niets mislukt."*
+
+       Een toets die een defect vastpint, is op zijn plaats zolang het defect
+       er is: hij voorkomt dat het stil verergert en hij draagt de
+       reparatie-instructie. Maar hij moet OMGAAN zodra de reparatie er is,
+       anders houdt hij het defect in stand — en dan is hij van een vangnet een
+       anker geworden.
+
+       De reparatie staat in `api/rapport/index.js:249`, met de meting erbij:
+       zes aanvragen tegen een rij van één gaven HTTP 202×2 en 503×4, en op
+       schijf stonden vier MISLUKT-mappen met een straat, huisnummer en plaats
+       erin — naast een wachtrij die zelf `mislukt: 0` meldde. De opslag en de
+       teller spraken elkaar tegen, en de aanvrager kreeg `rapport_id: null`
+       terug, dus hij kon die map niet opvragen en niet laten verwijderen.
+
+       WAT NU GELDT: een weigering laat NIETS achter. Geen map, geen meta.json,
+       geen adres. `MISLUKT` blijft de status van werk dat is geprobeerd en
+       stukliep; een afwijzing aan de poort is iets anders.
+       ====================================================================== */
     const na = bewaar.inventariseer({ wortel: OPSLAG });
     const mislukt = na.rapportages.filter((r) => r.status === 'MISLUKT');
-    assert.equal(mislukt.length, geweigerd.length,
-      'elke weigering hoort precies één MISLUKT-map achter te laten (gemeten gedrag)');
-    assert.ok(na.rapportages.length > voor);
-    for (const m of mislukt) {
-      const meta = bewaar.leesMeta(OPSLAG, m.id);
-      assert.ok(meta.aanvraag.straat, 'de geweigerde aanvraag bewaart toch het adres');
-      assert.ok(meta.vervalt, 'zonder vervaltijd zou hij er eeuwig staan');
-    }
+    assert.equal(mislukt.length, 0,
+      `een geweigerde aanvraag mag GEEN map achterlaten, en zeker geen meta.json met een adres. `
+      + `Gevonden: ${mislukt.length} MISLUKT-map(pen) bij ${geweigerd.length} weigering(en). `
+      + `Zie api/rapport/index.js:249 — bij !aangeboden.ok hoort opslag.verwijder() en niet `
+      + `markeerMislukt(), want er is niets mislukt.`);
+
+    /* En de aangenomen aanvragen staan er WEL, anders zou deze toets ook
+       groen zijn als de hele opslag leeg bleef. */
+    const aangenomen = vloed.filter((v) => v.http === 202);
+    assert.equal(na.rapportages.length, voor + aangenomen.length,
+      `op schijf horen precies de AANGENOMEN aanvragen te staan: ${voor} + ${aangenomen.length}. `
+      + `Gevonden: ${na.rapportages.length}. Staat er niets, dan meet deze toets een lege opslag `
+      + 'in plaats van een correcte weigering.');
   });
 });

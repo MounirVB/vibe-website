@@ -101,6 +101,38 @@ function opstelling({ nu = T0, rapport = null, contact = CONTACT } = {}) {
 }
 
 /* ============================================================================
+   EEN DOSSIER MET EEN LEAD ERACHTER — en waarom dat moet
+   ----------------------------------------------------------------------------
+   Deze toetsen maakten een dossier met `nieuwDossier({rapport_id})` en lieten
+   daarna de opvolgacties lopen. Dat werkte, omdat `zetStatus()` in de
+   CRM-adapter bij een ONBEKEND `rapport_id` stil `|| LEADSTATUS[0]` las en dus
+   een beginstand aannam: de lead werd vooruitgezet terwijl hij niet bestond.
+
+   Dat was bevinding 20 van de onafhankelijke CRM-review, en zij is op
+   3 december 2026 gerepareerd. De adapter weigert nu met zoveel woorden: *"dit
+   CRM kent voor rapport_id 'X' geen bevestigde lead; een beginstand aannemen
+   zou een lead vooruit zetten die hier niet bestaat."*
+
+   DAARMEE VIEL DE PREMISSE VAN DRIE TOETSEN WEG. Zij leunden op het defect:
+   zonder lead toch een geslaagde CRM-stap. In de ECHTE keten bestaat die lead
+   altijd — `api/rapport/index.js · maakEnBewaar()` registreert hem vóór er één
+   opvolgactie loopt. De toetsen waren dus onrealistisch, niet de reparatie.
+
+   DEZE HELPER MAAKT DE TOETS REALISTISCH en niet milder: hij registreert een
+   echte lead in de geïsoleerde testadapter, precies zoals de keten doet. Wat
+   NIET is gedaan: de testadapter laten auto-registreren bij een onbekende id.
+   Dat zou het defect in het meetinstrument terugzetten en de toets blind maken
+   voor precies de fout die net is gerepareerd.
+   ========================================================================== */
+async function dossierMetLead(omgeving, rapport_id, nu = T0) {
+  const r = await omgeving.crm.registreer({
+    rapport_id, naam: CONTACT.naam, email: CONTACT.email, metadata: {},
+  });
+  assert.equal(r.ok, true, `de lead voor ${rapport_id} is niet geregistreerd: ${r.waarom || '(geen reden)'}`);
+  return nieuwDossier({ rapport_id, nu });
+}
+
+/* ============================================================================
    1 · DE NEGEN ACTIES KOMEN UIT §12 ZELF
    ========================================================================== */
 describe('de negen acties van §12', () => {
@@ -347,7 +379,7 @@ describe('een actie gaat per dossier per aanleiding één keer af', () => {
     /* Het plan is niet de grendel; `voerUit()` is de laatste plek voor de
        adapter en heeft daarom zijn eigen grendel. */
     const { omgeving, basis } = opstelling();
-    const d = nieuwDossier({ rapport_id: 'idem-2', nu: T0 });
+    const d = await dossierMetLead(omgeving, 'idem-2');
     const p = plan(d, basis);
     const regel = p.open.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
 
@@ -395,8 +427,8 @@ describe('een actie gaat per dossier per aanleiding één keer af', () => {
   });
 
   test('het grootboek draagt elke afgegane actie met uitkomst', async () => {
-    const { basis } = opstelling();
-    let d = nieuwDossier({ rapport_id: 'idem-4', nu: T0 });
+    const { omgeving, basis } = opstelling();
+    let d = await dossierMetLead(omgeving, 'idem-4');
     d = (await werkAf(d, basis)).dossier;
     const gb = grootboek(d);
     assert.equal(gb.length, 3);
@@ -481,7 +513,7 @@ describe('de volgorde van de keten', () => {
 
   test('de volledige keten doorloopt alle negen acties, elk één keer', async () => {
     const { omgeving, basis } = opstelling();
-    let d = nieuwDossier({ rapport_id: 'orde-4', nu: T0 });
+    let d = await dossierMetLead(omgeving, 'orde-4');
     const ronde = async (nu) => {
       const r = await werkAf(d, { ...basis, nu });
       d = r.dossier;

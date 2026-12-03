@@ -245,9 +245,33 @@ describe('3 · de keten bron → adapter → feit → module', () => {
       'ADAPTERS in bronnen.mjs noemt `verblijfsobject` niet; de graaf vindt hem via RECHTEN');
   });
 
-  test('de dakmodule leest het dak en de opbrengst, de vervolgstappen alleen het adres', () => {
+  test('de dakmodule leest het dak, de opbrengst EN de toerekening', () => {
+    /* ======================================================================
+       `toerekening` IS ERBIJ GEKOMEN OP 3 DECEMBER 2026, en dat is de graaf die
+       zijn werk doet.
+
+       De verwachting stond op `['dak', 'opbrengst', 'pand', 'verblijfsobject']`.
+       Met de centrale rekenkern van §8 (`scripts/rapport/zon/kern.mjs`) leest de
+       dakmodule nu ook `feiten.toerekening`: `rekenZon()` neemt het mee en
+       WEIGERT wanneer `toerekening.dak.magToerekenen !== true`.
+
+       Dat is geen bijvangst maar precies de regel waar dit project een incident
+       aan heeft gehad — het dak van een complex toegerekend aan één appartement.
+       Vóór de centralisatie rekende elke laag zelf, en geen van die paden keek
+       naar de toerekening; nu kan de opbrengst niet meer worden berekend zonder
+       dat de vraag "wie beschikt over dit dak" is gesteld.
+
+       EN DE GRAAF ZIET HET, zonder dat iemand hem heeft bijgewerkt. Dat is
+       waarvoor hij bestaat: een eerdere bevinding was juist het omgekeerde — een
+       laag die RECHTSTREEKS werd geïmporteerd verdween stil uit de graaf. Een
+       rand die erbij komt omdat de code hem heeft gekregen, is het bewijs dat de
+       graaf de werkelijke afhankelijkheden volgt en niet een lijst.
+       ====================================================================== */
     const mf = moduleFeiten();
-    assert.deepEqual(mf.get('dak').feiten, ['dak', 'opbrengst', 'pand', 'verblijfsobject']);
+    assert.deepEqual(mf.get('dak').feiten, ['dak', 'opbrengst', 'pand', 'toerekening', 'verblijfsobject'],
+      'de feitenverzameling van de dakmodule is veranderd. Komt er een feit BIJ, ga dan na of de\n'
+      + 'module dat feit werkelijk leest; verdwijnt er een, dan is een laag mogelijk rechtstreeks\n'
+      + 'geïmporteerd en uit de graaf gevallen — dat is hier al een keer gebeurd.');
     assert.deepEqual(mf.get('vervolgstappen').feiten, ['adres']);
   });
 
