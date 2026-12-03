@@ -1,6 +1,6 @@
 {
- "gemaaktOp": "2026-12-03T23:04:20.883Z",
- "pdfmap": "/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/uitvoer/voorbeelden-ronde3",
+ "gemaaktOp": "2026-12-03T23:12:18.386Z",
+ "pdfmap": "uitvoer/voorbeelden-ronde3",
  "omgeving": {
   "rasteraar": "pdftoppm version 26.08.0",
   "dpi": {
@@ -10,7 +10,7 @@
   "raster": {
    "kolommen": 16,
    "rijen": 22,
-   "speling": 6
+   "speling": 3
   },
   "browser": "Google Chrome 158.0.8127.91",
   "platform": "darwin-arm64"
@@ -18,7 +18,6 @@
  "documenten": [
   {
    "bestand": "01-gebiedsrapportage-arnhem-bijlage",
-   "titel": "Energie-inzicht Arnhem",
    "dataversie": "dv1-30a17fc4ae39b3ef",
    "bladen": [
     {
@@ -144,7 +143,6 @@
   },
   {
    "bestand": "01-gebiedsrapportage-arnhem",
-   "titel": "Energie-inzicht Arnhem",
    "dataversie": "dv1-30a17fc4ae39b3ef",
    "bladen": [
     {
@@ -221,7 +219,6 @@
   },
   {
    "bestand": "02-bedrijventerrein-arnhem-bijlage",
-   "titel": "Energie-inzicht Arnhem",
    "dataversie": "dv1-2f80152450e292d6",
    "bladen": [
     {
@@ -361,7 +358,6 @@
   },
   {
    "bestand": "02-bedrijventerrein-arnhem",
-   "titel": "Energie-inzicht Arnhem",
    "dataversie": "dv1-2f80152450e292d6",
    "bladen": [
     {
@@ -438,7 +434,6 @@
   },
   {
    "bestand": "03-corporatiebezit-nijmegen-WEIGERT-zonder-objectlijst",
-   "titel": null,
    "dataversie": "dv1-a75c72134bef4cb7",
    "bladen": [
     {
@@ -452,7 +447,6 @@
   },
   {
    "bestand": "04-portefeuille-rotterdam-MET-objectlijst-bijlage",
-   "titel": "Energie-inzicht Rotterdam",
    "dataversie": "dv1-18c7608f48ce7ccf",
    "bladen": [
     {
@@ -585,7 +579,6 @@
   },
   {
    "bestand": "04-portefeuille-rotterdam-MET-objectlijst",
-   "titel": "Energie-inzicht Rotterdam",
    "dataversie": "dv1-18c7608f48ce7ccf",
    "bladen": [
     {
@@ -669,7 +662,6 @@
   },
   {
    "bestand": "05-kantoorpand-utrechtseweg-310-arnhem-bijlage",
-   "titel": "Utrechtseweg 310-B01",
    "dataversie": "dv1-40c15fd2e9d42ec6",
    "bladen": [
     {
@@ -851,7 +843,6 @@
   },
   {
    "bestand": "05-kantoorpand-utrechtseweg-310-arnhem",
-   "titel": "Utrechtseweg 310-B01",
    "dataversie": "dv1-40c15fd2e9d42ec6",
    "bladen": [
     {
@@ -935,7 +926,6 @@
   },
   {
    "bestand": "06-kantoorpand-westblaak-180-rotterdam-beheerder-bijlage",
-   "titel": "Westblaak 180",
    "dataversie": "dv1-52d259431800c656",
    "bladen": [
     {
@@ -1117,7 +1107,6 @@
   },
   {
    "bestand": "06-kantoorpand-westblaak-180-rotterdam-beheerder",
-   "titel": "Westblaak 180",
    "dataversie": "dv1-52d259431800c656",
    "bladen": [
     {
@@ -1201,7 +1190,6 @@
   },
   {
    "bestand": "07-kantoorpand-vijzelstraat-68-amsterdam-bijlage",
-   "titel": "Vijzelstraat 68",
    "dataversie": "dv1-13d9849521835455",
    "bladen": [
     {
@@ -1390,7 +1378,6 @@
   },
   {
    "bestand": "07-kantoorpand-vijzelstraat-68-amsterdam",
-   "titel": "Vijzelstraat 68",
    "dataversie": "dv1-13d9849521835455",
    "bladen": [
     {
@@ -1474,7 +1461,6 @@
   },
   {
    "bestand": "08-individueel-appartement-nijmegen-WEIGERT-dak-bijlage",
-   "titel": "van Beethovenstraat 4A-20",
    "dataversie": "dv1-77b6134b158ef2b3",
    "bladen": [
     {
@@ -1635,7 +1621,6 @@
   },
   {
    "bestand": "08-individueel-appartement-nijmegen-WEIGERT-dak",
-   "titel": "van Beethovenstraat 4A-20",
    "dataversie": "dv1-77b6134b158ef2b3",
    "bladen": [
     {
@@ -1705,7 +1690,6 @@
   },
   {
    "bestand": "09-appartementencomplex-nijmegen-bijlage",
-   "titel": "van Beethovenstraat 4A-20",
    "dataversie": "dv1-0cdd07468ecaddc2",
    "bladen": [
     {
@@ -1866,7 +1850,6 @@
   },
   {
    "bestand": "09-appartementencomplex-nijmegen",
-   "titel": "van Beethovenstraat 4A-20",
    "dataversie": "dv1-0cdd07468ecaddc2",
    "bladen": [
     {
@@ -1950,7 +1933,6 @@
   },
   {
    "bestand": "10-appartement-havenstraat-1-hilversum-WEIGERT-dak-bijlage",
-   "titel": "Havenstraat 7B-1",
    "dataversie": "dv1-b15f80177b3c22f4",
    "bladen": [
     {
@@ -2118,7 +2100,6 @@
   },
   {
    "bestand": "10-appartement-havenstraat-1-hilversum-WEIGERT-dak",
-   "titel": "Havenstraat 7B-1",
    "dataversie": "dv1-b15f80177b3c22f4",
    "bladen": [
     {
@@ -2195,7 +2176,6 @@
   },
   {
    "bestand": "11-vve-van-beethovenstraat-nijmegen-bijlage",
-   "titel": "van Beethovenstraat 4A-20",
    "dataversie": "dv1-6d430002e572660f",
    "bladen": [
     {
@@ -2356,7 +2336,6 @@
   },
   {
    "bestand": "11-vve-van-beethovenstraat-nijmegen",
-   "titel": "van Beethovenstraat 4A-20",
    "dataversie": "dv1-6d430002e572660f",
    "bladen": [
     {
@@ -2440,7 +2419,6 @@
   },
   {
    "bestand": "12-winkelcentrum-nieuwe-binnenweg-100-rotterdam-bijlage",
-   "titel": "Nieuwe Binnenweg 100",
    "dataversie": "dv1-c6172ef8e89a78a0",
    "bladen": [
     {
@@ -2608,7 +2586,6 @@
   },
   {
    "bestand": "12-winkelcentrum-nieuwe-binnenweg-100-rotterdam",
-   "titel": "Nieuwe Binnenweg 100",
    "dataversie": "dv1-c6172ef8e89a78a0",
    "bladen": [
     {
@@ -2685,7 +2662,6 @@
   },
   {
    "bestand": "13-bedrijfspand-kerkstraat-1-cuijk-bijlage",
-   "titel": "Kerkstraat 1",
    "dataversie": "dv1-b514ba3331c0568d",
    "bladen": [
     {
@@ -2867,7 +2843,6 @@
   },
   {
    "bestand": "13-bedrijfspand-kerkstraat-1-cuijk",
-   "titel": "Kerkstraat 1",
    "dataversie": "dv1-b514ba3331c0568d",
    "bladen": [
     {
@@ -2958,7 +2933,6 @@
   },
   {
    "bestand": "14-WEIGERING-onbekende-gemeente",
-   "titel": null,
    "dataversie": "dv1-286ee956b751da10",
    "bladen": [
     {

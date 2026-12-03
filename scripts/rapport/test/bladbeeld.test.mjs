@@ -21,7 +21,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync,
+  existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   RASTER, bladnaam, benoemVlakken, beschrijfDocument, kenmerkVan, leesPgm,
-  maakIndexHtml, naarHex, omgevingSleutel, ontsnap, rasterDocument, toonTitel,
+  maakBladbeelden, maakIndexHtml, naarHex, omgevingSleutel, ontsnap, rasterDocument, toonTitel,
   typegroep, uitHex, veiligeMapnaam, veranderdeVlakken, vergelijkBasislijn, vlakkenVan,
 } from '../bladbeeld.mjs';
 import { keurPdf as keurBladen } from '../bladkeuring.mjs';
@@ -403,6 +403,12 @@ describe('de index laat een mens per rapportagetype door de bladen lopen', () =>
   test('zonder JSON verzint de index geen titel', () => {
     const kaal = { bestand: '99-los', status: null, vastgoedtype: null, typelabel: null, titel: null };
     assert.equal(typegroep(kaal), '(type niet in de JSON)');
+    /* Een weigering draagt geen typelabel. Dan stond er in de index een groep
+       'bedrijfspand' náást 'Bedrijfspand', en dat las als hetzelfde type. */
+    assert.equal(
+      typegroep({ typelabel: null, vastgoedtype: 'bedrijfspand' }),
+      'bedrijfspand — geen typelabel in de JSON',
+    );
     assert.match(toonTitel(kaal), /geen JSON naast 99-los\.pdf/);
     assert.match(toonTitel({ bestand: 'x', status: 'ONVOLDOENDE_DATA' }), /status ONVOLDOENDE_DATA/);
   });
@@ -494,6 +500,71 @@ describe('van PDF naar een afbeelding per blad', () => {
       const { bladen } = rasterDocument(pdf, doel);
       assert.equal(bladen.length, 1);
       assert.deepEqual(readdirSync(doel).filter((n) => n.endsWith('.png')), ['blad-01.png']);
+    } finally {
+      rmSync(werk, { recursive: true, force: true });
+    }
+  });
+});
+
+/* ==========================================================================
+   DE BASISLIJN DIE IN DE REPOSITORY BELANDT
+   --------------------------------------------------------------------------
+   De afbeeldingen zijn genegeerd, de basislijn wordt gevolgd. Dan geldt voor
+   dat bestand alles wat voor elk gevolgd bestand geldt: geen absoluut pad en
+   geen persoonsgegeven. GEMETEN OP 4 DECEMBER 2026: de eerste versie zette er
+   `/Users/…` in én de titel van elke rapportage, en die titel is bij een
+   pandrapportage het ADRES. Een `git add -A` van een andere sessie zette het
+   bestand in de geschiedenis, waar een bewaartermijn niet geldt.
+   ========================================================================== */
+describe('de basislijn draagt geen adres en geen absoluut pad', () => {
+  test('het bestand dat wordt weggeschreven, is schoon', () => {
+    const werk = wegwerpmap();
+    try {
+      const pdfmap = join(werk, 'pdf');
+      mkdirSync(pdfmap, { recursive: true });
+      writeFileSync(join(pdfmap, 'proef.pdf'), maakTweebladPdf());
+      /* Een JSON ernaast mét titel, zodat de index hem kan tonen — en de
+         basislijn hem aantoonbaar NIET overneemt. */
+      writeFileSync(join(pdfmap, 'proef.json'), JSON.stringify({
+        titel: 'Havenstraat 7B-1', typelabel: 'Individueel appartement',
+        status: 'GEREED', dataversie: 'dv1-proef',
+      }));
+      const uitmap = join(werk, 'uit');
+      maakBladbeelden({ pdfmap, uitmap, schrijfBasislijn: true });
+
+      const ruw = readFileSync(join(uitmap, 'basislijn.json'), 'utf8');
+      assert.ok(!/\/Users\//.test(ruw), 'er staat een absoluut /Users-pad in de basislijn');
+      assert.ok(!ruw.includes(werk), 'er staat een absoluut pad naar de werkmap in de basislijn');
+      assert.ok(!/"titel"/.test(ruw), 'de titel — en dus het pandadres — staat in de basislijn');
+      assert.ok(!ruw.includes('Havenstraat'), 'er staat een adres in de basislijn');
+
+      const j = JSON.parse(ruw);
+      assert.equal(j.pdfmap, '(buiten de werkboom)');
+      assert.equal(j.documenten[0].bladen.length, 2);
+      assert.ok(j.documenten[0].bladen[0].vlakken, 'de vingerafdruk hoort er juist wél in te staan');
+
+      /* De index staat in de genegeerde map en mág de titel wél tonen; zonder
+         titel kan een mens niet zien waar hij naar kijkt. */
+      const index = readFileSync(join(uitmap, 'index.html'), 'utf8');
+      assert.match(index, /Havenstraat 7B-1/);
+    } finally {
+      rmSync(werk, { recursive: true, force: true });
+    }
+  });
+
+  test('een map binnen de werkboom komt er relatief in te staan', (t) => {
+    if (!existsSync(VOORBEELDEN)) {
+      t.skip('NIET GEDRAAID — uitvoer/voorbeelden-ronde3 ontbreekt; maak hem met: '
+        + 'node scripts/rapport/cli.mjs --voorbeelden --map uitvoer/voorbeelden-ronde3');
+      return;
+    }
+    const werk = wegwerpmap();
+    try {
+      const { basislijn: b } = maakBladbeelden({
+        pdfmap: VOORBEELDEN, uitmap: join(werk, 'uit'), met: '03-corporatiebezit',
+      });
+      assert.equal(b.pdfmap, 'uitvoer/voorbeelden-ronde3');
+      assert.ok(!/^\//.test(b.pdfmap), 'het pad hoort relatief te zijn');
     } finally {
       rmSync(werk, { recursive: true, force: true });
     }

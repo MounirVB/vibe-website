@@ -380,9 +380,20 @@ export function beschrijfDocument(pdfPad) {
   return beschrijving;
 }
 
-/** Het rapportagetype waaronder dit document in de index komt te staan. */
+/**
+ * Het rapportagetype waaronder dit document in de index komt te staan.
+ *
+ * ZONDER `typelabel` KRIJGT DE GROEP ZIJN HERKOMST IN DE NAAM. Een rapportage
+ * die weigert draagt geen typelabel — gemeten op de twee weigeringen in de
+ * voorbeeldenset — en dan valt de groep terug op `vastgoedtype`. Die waarde is
+ * kleingeschreven, en zo stonden er in de index twee koppen 'Bedrijfspand' en
+ * 'bedrijfspand' naast elkaar die er als hetzelfde type uitzagen. De herkomst
+ * erbij zetten is eerlijker dan de hoofdletter rechtzetten: het verschil zit
+ * niet in de spelling maar in wat de JSON wél draagt. */
 export function typegroep(b) {
-  return b.typelabel || b.vastgoedtype || '(type niet in de JSON)';
+  if (b.typelabel) return b.typelabel;
+  if (b.vastgoedtype) return `${b.vastgoedtype} — geen typelabel in de JSON`;
+  return '(type niet in de JSON)';
 }
 
 /** De titel zoals hij op een bladbijschrift komt te staan. */
@@ -756,13 +767,26 @@ export function maakBladbeelden({
     melden(`${bladen.length} bladen\n`);
   }
 
+  /* DE BASISLIJN WORDT GEVOLGD, DE AFBEELDINGEN NIET — en daarom mag er geen
+     adres en geen absoluut pad in.
+
+     GEMETEN OP 4 DECEMBER 2026: de eerste versie zette `pdfmap` als absoluut
+     pad in dit bestand en gaf elk document zijn `titel` mee. Die titel IS bij
+     een pandrapportage het adres: 'Havenstraat 7B-1', 'van Beethovenstraat
+     4A-20'. Een `git add -A` van een andere sessie nam het bestand mee, en
+     daarmee stond het in de geschiedenis — waar een bewaartermijn niet geldt.
+     Zie de toelichting bij `.rapporten/` in .gitignore, waar dit al een keer
+     is gebeurd.
+
+     Dus: het pad relatief aan de repowortel, en geen titel. De titel staat in
+     de index, en die staat in de genegeerde map waar hij hoort. De basislijn
+     heeft hem niet nodig: zij vergelijkt op bestandsnaam. */
   const basislijn = {
     gemaaktOp: new Date().toISOString(),
-    pdfmap: map,
+    pdfmap: map.startsWith(WORTEL) ? map.slice(WORTEL.length).replace(/^\/+/, '') : '(buiten de werkboom)',
     omgeving: omg,
     documenten: documenten.map((d) => ({
       bestand: d.bestand,
-      titel: d.titel,
       dataversie: d.dataversie,
       bladen: d.bladen.map((x) => ({
         nummer: x.nummer, bestand: x.bestand, kenmerk: x.kenmerk,
