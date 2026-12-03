@@ -36,6 +36,7 @@ import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 
 import { audit as secretaudit } from './secretaudit.mjs';
+import { meet as classificatie } from './classificatie.mjs';
 import { zonderCommentaar } from '../qa/statisch.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -104,7 +105,13 @@ const TEKSTVORM = /\.(?:html|htm|js|mjs|cjs|css|json|jsonl|md|txt|csv|tsv|xml|sv
 
 /* ========================================================================== */
 const CONTROLES = [];
-const controle = (nr, naam, fn) => CONTROLES.push({ nr, naam, fn });
+/* ELKE CONTROLE DRAAGT DE PARAGRAAF DIE ZIJ DIENT, en dat is geen etiket.
+   §58 somt NEGEN voorwaarden op en die negen moeten er alle negen zijn; sinds
+   er ook een controle voor §45 bij staat, is "het zijn er negen" geen geldige
+   meting meer. `releasepoorten.test.mjs` telt daarom per paragraaf. Zonder dit
+   veld zou een §58-controle kunnen worden vervangen door een controle over een
+   ander onderwerp zonder dat het totaal verandert. */
+const controle = (nr, naam, fn, paragraaf = 58) => CONTROLES.push({ nr, naam, fn, paragraaf });
 
 /* ------------------------------------------------------------------------ 1 */
 controle(1, 'geen secrets', () => {
@@ -112,7 +119,14 @@ controle(1, 'geen secrets', () => {
      draait vijf vragen (werkboom, historie, blootstelling, artefacten,
      detectie) en draagt een detectieproef die bewijst dat zij werkelijk
      meet. Een tweede secretscanner hier zou de eerste stil laten verouderen. */
-  const a = secretaudit();
+  /* DE INHOUDSSCAN OVER DE HISTORIE WORDT HIER NIET GEDRAAID, en dat staat
+     er met opzet bij in plaats van stil te blijven. Zij kost over deze
+     historie 89 seconden (gemeten) en deze poort wordt per mutatieproef
+     opnieuw gestart. Wat zij meet, meet `node scripts/release/secretaudit.mjs`
+     wél, als eigen stap in de opleverronde. Deze controle leest de PAD-kant
+     van de historie en de volledige werkboomscan; de inhoudskant van de
+     historie staat in `aandacht` als een eigen uitspraak. */
+  const a = secretaudit({ metHistorieInhoud: false });
   /* ========================================================================
      DE WERKBOOM WORDT HIER ECHT GESCAND, EN DAT WAS NIET ZO.
      ------------------------------------------------------------------------
@@ -167,9 +181,15 @@ controle(1, 'geen secrets', () => {
        om de werkboom af te keuren — en het staat als blokkerende voorwaarde in
        docs/RELEASE-VOORWAARDEN.md. Historie herschrijven is een onomkeerbare
        handeling en vraagt een expliciete opdracht (§5). */
-    aandacht: inHistorie > 0
-      ? `${inHistorie} treffer(s) in de LOKALE historie; zie docs/RELEASE-VOORWAARDEN.md — dit blokkeert een PUSH, niet deze branch`
-      : null,
+    aandacht: [
+      inHistorie > 0
+        ? `${inHistorie} treffer(s) in de LOKALE historie; zie docs/RELEASE-VOORWAARDEN.md — dit blokkeert een PUSH, niet deze branch`
+        : null,
+      /* EN DE INHOUDSKANT IS HIER NIET GEMETEN. Dat is een andere uitspraak
+         dan "geen treffers", en zonder deze regel leest zij als die laatste. */
+      'de INHOUDSSCAN over de historie (§43) is hier NIET GEDRAAID — zij kost 89 s; '
+        + 'draai `node scripts/release/secretaudit.mjs` voor die uitspraak',
+    ].filter(Boolean).join(' | ') || null,
   };
 });
 
@@ -444,9 +464,54 @@ controle(9, 'geen onbedoeld openbare beheerroutes', (set) => {
   };
 });
 
+/* ----------------------------------------------------------------------- 10 */
+controle(10, '§45 · elk gevolgd bestand heeft precies één classificatie', () => {
+  /* ==========================================================================
+     DIT IS EEN ANDERE NOEMER DAN DE NEGEN HIERBOVEN, en dat is de hele reden
+     dat deze controle bestaat.
+
+     Controle 2 t/m 9 draaien op `set.publiek`: de bestanden die `railpack.json`
+     werkelijk UITLEVERT. Dat is de juiste noemer voor de vraag "wat komt er
+     bij een bezoeker aan". Het is de VERKEERDE noemer voor §45, die vraagt
+     "welke onderdelen zijn geschikt voor de publieke website-REPOSITORY" —
+     want `docs/**` valt in `set.intern` en wordt daardoor door geen van de
+     negen ooit beoordeeld, terwijl de repository zelf publiek is.
+
+     De classificatie leest daarom `git ls-files` als noemer en de negen
+     categorieën uit §45 van de opdracht. Zij scant geen geheimen: dat doen
+     `geheimenscan.mjs` en `secretaudit.mjs`, en een derde tabel hier zou de
+     zwakste van de drie worden.
+     ====================================================================== */
+  const r = classificatie();
+  const bevindingen = [
+    ...(r.categorieen.ok ? [] : [`de categorieën zijn NIET GEMETEN: ${r.categorieen.waarom}`]),
+    ...r.ongeclassificeerd.slice(0, 20).map((p) => `zonder §45-categorie: ${p}`),
+    ...r.categorieen_zonder_regel.map((n) => `§45 noemt '${n}' en de toewijzing kent die categorie niet`),
+    ...r.regels_met_vreemde_categorie.map((n) => `de toewijzing kent '${n}' en §45 noemt die niet`),
+    ...r.dode_regels.map((d) => `regel zonder dekking en zonder vangnet: ${d}`),
+    ...r.vangnet_geraakt.map((d) => `een pad dat er nooit hoort te staan, staat er: ${d}`),
+  ];
+  return {
+    ok: r.ok,
+    bevindingen,
+    toelichting: `${r.gevolgd} gevolgde bestanden over ${r.categorieen.namen.length} §45-categorieën; `
+      + `${r.niet_geschikt_en_gevolgd.length} niet geschikt voor een publieke repository`,
+    /* DE PUSHKANT IS EEN EIGEN UITSPRAAK EN BLOKKEERT DEZE CONTROLE NIET.
+       §45 zegt "Push geen vertrouwelijke gegevens"; dat is een regel over een
+       HANDELING die dit script niet uitvoert. Wat het wél kan, is het getal
+       noemen. Is er geen origin/main, dan staat daar NIET GEMETEN. */
+    aandacht: r.origin_main_gemeten
+      ? `${r.niet_geschikt_en_gevolgd.length} bestand(en) horen niet in een publieke repository, `
+        + `waarvan ${r.niet_geschikt_en_gepusht.length} AL op origin/main staan — `
+        + `de overige ${r.niet_geschikt_en_gevolgd.length - r.niet_geschikt_en_gepusht.length} zijn nog niet gepusht. `
+        + 'Draai `node scripts/release/classificatie.mjs` voor de volledige lijst'
+      : 'de pushkant van §45 is NIET GEMETEN: er is geen origin/main in deze werkboom',
+  };
+}, 45);
+
 /* ========================================================================== */
 uit('='.repeat(92));
-uit('RELEASEBRANCH — de negen controles van §58');
+uit('RELEASEBRANCH — de negen controles van §58, plus de §45-classificatie');
 uit('='.repeat(92));
 uit('');
 
@@ -470,8 +535,10 @@ const uitkomsten = [];
 for (const c of CONTROLES) {
   let r;
   try { r = c.fn(set); } catch (e) { r = { ok: false, bevindingen: [e.message], toelichting: 'de controle viel om' }; }
-  uitkomsten.push({ nr: c.nr, naam: c.naam, ...r });
-  uit(`${r.ok ? 'GOED' : 'FOUT'}  ${String(c.nr).padStart(2)} · ${c.naam}`);
+  uitkomsten.push({
+    nr: c.nr, naam: c.naam, paragraaf: c.paragraaf, ...r,
+  });
+  uit(`${r.ok ? 'GOED' : 'FOUT'}  ${String(c.nr).padStart(2)} · §${c.paragraaf} · ${c.naam}`);
   uit(`         ${r.toelichting}`);
   if (r.aandacht) uit(`         LET OP: ${r.aandacht}`);
   for (const b of (r.bevindingen || []).slice(0, 12)) uit(`         ✖ ${b}`);

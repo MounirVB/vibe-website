@@ -84,14 +84,47 @@ describe('releasebranch.mjs — de negen controles van §58', () => {
     assert.equal(typeof uitkomst.json.oordeel, 'string');
   });
 
-  test('er zijn precies negen controles, en §58 noemt er negen', () => {
+  test('er zijn precies negen controles VOOR §58, en §58 noemt er negen', () => {
     /* HET AANTAL STAAT ALS LITERAL. §58 somt negen voorwaarden op; zou er een
-       controle verdwijnen, dan hoort dat op te vallen en niet stil te gaan. */
-    assert.equal(uitkomst.json.controles.length, 9,
-      `${uitkomst.json.controles.length} controles. §58 noemt negen voorwaarden: geen secrets, geen `
-      + 'vertrouwelijke dossiers, geen ongeautoriseerde brongegevens, geen interne prijsconfiguratie, '
-      + 'geen testklanten, geen testmailadressen, geen lokale machinepaden, geen ongewenste '
-      + 'debugfunctionaliteit, geen onbedoelde openbare beheerroutes.');
+       controle verdwijnen, dan hoort dat op te vallen en niet stil te gaan.
+
+       DE TELLING GAAT PER PARAGRAAF, en dat is strenger dan "het zijn er
+       negen". Die vorm stond hier eerst, en zij kan niet onderscheiden tussen
+       een verdwenen §58-controle en een toegevoegde controle over een ander
+       onderwerp: het totaal blijft dan gelijk. Sinds er ook een controle voor
+       §45 bij staat, zou de oude vorm bovendien rood staan op een UITBREIDING
+       in plaats van op een verlies. */
+    const voor58 = uitkomst.json.controles.filter((c) => c.paragraaf === 58);
+    assert.equal(voor58.length, 9,
+      `${voor58.length} controles voor §58 (van ${uitkomst.json.controles.length} in totaal). §58 noemt `
+      + 'negen voorwaarden: geen secrets, geen vertrouwelijke dossiers, geen ongeautoriseerde '
+      + 'brongegevens, geen interne prijsconfiguratie, geen testklanten, geen testmailadressen, '
+      + 'geen lokale machinepaden, geen ongewenste debugfunctionaliteit, geen onbedoelde '
+      + 'openbare beheerroutes.');
+  });
+
+  test('elke controle noemt WELKE paragraaf zij dient', () => {
+    /* Zonder dit veld is de telling hierboven niet te maken, en zou een
+       controle zonder herkomst stil meetellen. */
+    for (const c of uitkomst.json.controles) {
+      assert.equal(typeof c.paragraaf, 'number',
+        `controle ${c.nr} (${c.naam}) draagt geen paragraafnummer`);
+      assert.ok(c.paragraaf > 0);
+    }
+  });
+
+  test('de §45-classificatie staat erbij, en op de JUISTE noemer', () => {
+    /* §45 vraagt "welke onderdelen zijn geschikt voor de publieke
+       website-REPOSITORY". De negen §58-controles draaien op de publieke SET
+       van railpack.json; daar valt docs/** buiten. Deze controle moet dus een
+       grotere noemer hebben dan die negen. */
+    const c = uitkomst.json.controles.find((x) => x.paragraaf === 45);
+    assert.ok(c, '§45 heeft geen controle in de releasebranch-poort');
+    const gevolgd = Number((c.toelichting.match(/^(\d+)\s+gevolgde/) || [])[1]);
+    assert.ok(Number.isInteger(gevolgd), `de §45-controle noemt geen aantal: ${c.toelichting}`);
+    assert.ok(gevolgd > uitkomst.json.publiek,
+      `de §45-controle beoordeelt ${gevolgd} bestanden en de publieke set is ${uitkomst.json.publiek}; `
+      + 'dan draait zij op dezelfde of een kleinere noemer en mist zij docs/** opnieuw');
   });
 
   test('elke controle noemt wat zij heeft doorzocht', () => {
