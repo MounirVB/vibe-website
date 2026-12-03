@@ -98,10 +98,22 @@
   ];
 
   /* De primaire boekingsactie. Eén bron voor header en mobiel menu, zodat
-     desktop en mobiel nooit uiteenlopen. Dezelfde URL als op contact.html.
-     De navigatielinks hierboven blijven naar contact wijzen: die pagina draagt
-     ook het vragenformulier en moet bereikbaar blijven. */
-  var BOEKING = 'https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1';
+     desktop en mobiel nooit uiteenlopen.
+
+     DIT IS NU EEN INTERNE BESTEMMING. /contact draagt de eigen planner
+     (vibe/boeking.js) naast het vragenformulier; de boeking landt in het
+     Vibe-platform en zet het moment in de Google-agenda van de adviseur, met
+     een Google Meet-link uit Google zelf.
+
+     De vorige waarde was de URL van een externe planner, en die stond daarnaast
+     40 keer met de hand in de opmaak. Deze constante alléén wijzigen was dus
+     niet genoeg
+     en bovendien schadelijk: de popupbinding die hier stond herkende een
+     boekingsknop aan `href.indexOf(BOEKING) === 0`, zodat de 40 harde links na
+     een wissel van alleen deze regel stil naar de oude dienst navigeerden.
+     Die binding is weg; een boekingslink is nu gewone navigatie. Poort 13 in
+     scripts/seo/audit.mjs toetst daarom op de hele site, niet op één bestand. */
+  var BOEKING = '/contact';
 
   var JURIDISCH = [
     ['privacy',              'Privacyverklaring'],
@@ -291,88 +303,19 @@
     '</footer>';
   }
 
-  /* ------------------------------------------------------- Calendly-popup
-     De boekings-CTA's openen Calendly als overlay BOVEN de pagina; de bezoeker
-     blijft op vibeenergy.nl staan. Dit is de officiële widget
-     (window.Calendly.initPopupWidget), overgenomen uit de vorige productie-
-     implementatie in _footer.js, met twee bewuste correcties:
+  /* ------------------------------------------------------------- boeking
+     HIER STOND EEN OVERLAY EN DIE IS WEG, MET OPZET.
 
-     1 · TRIGGER OP HREF, NIET OP LINKTEKST.
-         De oude versie herkende een boekingsknop aan zijn tekst
-         (/plan.*gesprek|adviesgesprek|bekijk.*praktijkcase/i). Daardoor ving
-         zij ook gewone navigatieknoppen af — 28 elementen op 16 pagina's,
-         vastgelegd als L-12 in docs/vibe-legacy-inconsistencies-v1.md. Hier
-         is de voorwaarde de bestemming: alleen een link naar exact de
-         boekings-URL opent de popup. Navigatie naar contact, de
-         analyse-aanvragen en alle overige links blijven ongemoeid.
+     De boekings-CTA's openden een popup van een externe planner boven de
+     pagina. Er is nu een eigen planner op /contact, dus een boekingsknop is
+     gewone navigatie: geen click-listener op document, geen derde partij die
+     bij de eerste klik scripts en cookies meebrengt, en geen tweede plek waar
+     een bestemming kan afwijken van BOEKING hierboven.
 
-     2 · DE WIDGET LAADT PAS BIJ DE EERSTE KLIK.
-         De oude versie haalde widget.js en widget.css op bij ELKE
-         paginaweergave. Ons cookiebeleid zegt dat Calendly "pas cookies
-         plaatst wanneer u de planningspagina daadwerkelijk opent"; daarom
-         wordt er niets van Calendly geladen tot de bezoeker zelf klikt.
-
-     Er wordt geen stopPropagation() gebruikt (dat was de tweede helft van
-     L-12) en de href blijft in de opmaak staan: zonder JavaScript, of als de
-     widget onbereikbaar is, navigeert de link gewoon naar Calendly. */
-  function bindBoeking() {
-    var CSS = 'https://assets.calendly.com/assets/external/widget.css';
-    var JS = 'https://assets.calendly.com/assets/external/widget.js';
-    var laden = null;
-
-    function assets() {
-      if (laden) return laden;                       // nooit twee keer injecteren
-      laden = new Promise(function (klaar, mislukt) {
-        if (!document.querySelector('link[data-vibe-calendly]')) {
-          var l = document.createElement('link');
-          l.rel = 'stylesheet'; l.href = CSS;
-          l.setAttribute('data-vibe-calendly', '');
-          document.head.appendChild(l);
-        }
-        var s = document.querySelector('script[data-vibe-calendly]');
-        if (s && window.Calendly) { klaar(); return; }
-        if (!s) {
-          s = document.createElement('script');
-          s.src = JS; s.async = true;
-          s.setAttribute('data-vibe-calendly', '');
-          document.head.appendChild(s);
-        }
-        s.addEventListener('load', klaar);
-        s.addEventListener('error', mislukt);
-      });
-      return laden;
-    }
-
-    function boekingslink(a) {
-      var h = a.getAttribute('href') || '';
-      return h.indexOf(BOEKING) === 0;
-    }
-
-    document.addEventListener('click', function (e) {
-      /* laat de browser zijn werk doen bij midden-/rechtsklik en bij
-         ctrl/cmd-klik: wie bewust een nieuw tabblad wil, krijgt dat */
-      if (e.defaultPrevented || e.button !== 0) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest ? e.target.closest('a[href]') : null;
-      if (!a || !boekingslink(a)) return;
-
-      var url = a.getAttribute('href');
-      e.preventDefault();                            // bewust géén stopPropagation
-
-      /* al een overlay open? dan niets nogmaals initialiseren */
-      if (document.querySelector('.calendly-overlay')) return;
-
-      assets().then(function () {
-        if (window.Calendly && typeof window.Calendly.initPopupWidget === 'function') {
-          window.Calendly.initPopupWidget({ url: url });
-        } else {
-          location.href = url;                       // widget geladen maar onbruikbaar
-        }
-      }, function () {
-        location.href = url;                         // widget onbereikbaar
-      });
-    });
-  }
+     Wie hier opnieuw een overlay wil, leest eerst L-12 in
+     docs/vibe-legacy-inconsistencies-v1.md: de generatie daarvóór herkende een
+     boekingsknop aan zijn LINKTEKST en ving daarmee 28 gewone navigatieknoppen
+     op 16 pagina's af. */
 
   /* --------------------------------------------------------------- mount */
   function mount() {
@@ -387,7 +330,6 @@
 
     bindDropdowns();
     bindMobiel();
-    bindBoeking();
   }
 
   /* ---- dropdowns: hover op desktop, klik overal, Escape sluit ---- */

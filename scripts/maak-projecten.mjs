@@ -20,13 +20,15 @@ const opSlug = Object.fromEntries(projecten.map((p) => [p.slug, p]));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ic = (n, extra = '') => `<svg viewBox="0 0 24 24" ${extra} aria-hidden="true"><use href="#ve-i-${n}"/></svg>`;
 
-/* De canonieke boekings-URL, gelijk aan BOEKING in vibe/chrome.js. De primaire
-   "Plan een gesprek"-knop wijst hier rechtstreeks naartoe; bindBoeking() in
-   chrome.js herkent die bestemming en opent Calendly als overlay boven de
-   pagina. Blijft de href staan als fallback wanneer JavaScript of de widget
-   uitvalt. De navigatielinks in de <noscript>-balk blijven naar contact wijzen:
-   dat is navigatie, geen boekingsactie. */
-const BOEKING = 'https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1';
+/* De canonieke boekingsbestemming, gelijk aan BOEKING in vibe/chrome.js.
+
+   Sinds de eigen planner is dit een INTERNE pagina: /contact draagt de agenda
+   (vibe/boeking.js) naast het vragenformulier. Er is geen overlay en geen
+   externe widget meer, dus de href is de hele werking in plaats van een
+   fallback. Houd deze waarde gelijk aan chrome.js: poort 13 in
+   scripts/seo/audit.mjs toetst dat geen enkel bestand nog naar een externe
+   planner wijst. */
+const BOEKING = '/contact';
 
 /* Gerenderde breedte van een kaart in "Andere projecten".
    Die staat in .ve-wrap--wide (max 100rem) > .ve-cols--2 .ve-cols--gap-xl,

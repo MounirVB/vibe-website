@@ -693,14 +693,57 @@ poort('12 Kannibalisatie: dubbele titels en koppen', true, () => {
 /* ======================================================= 13 · CONVERSIE */
 poort('13 Conversiepaden', true, () => {
   const fouten = [];
-  const BOEKING = 'calendly.com/vibeenergy-sales/30min';
-  /* Het formulier op contact.html moet een backend hebben; dit script
-     verifieert het bestaan van de verwijzing, niet de werking van de dienst. */
+  /* ══ WAAROM DEZE POORT OVER DE HELE SITE KIJKT ═════════════════════════════
+     Tot december 2026 liep het boeken via een externe planner. Die URL stond op
+     42 plekken: één constante in vibe/chrome.js, 40 harde hrefs in 30
+     bestanden, en een eigen copy in de projectgenerator. En hij was niet op één
+     plek te wisselen: chrome.js herkende een boekingsknop aan `href.indexOf()`,
+     dus wie alleen de constante veranderde liet 40 links stil naar de oude
+     dienst navigeren.
+
+     Daarom toetst deze poort twee dingen in plaats van één: dat de eigen
+     planner er staat, en dat NERGENS nog een externe planner wordt aangeboden.
+     Het formulier en het eindpunt worden op bestaan getoetst, niet op werking —
+     dat laatste kan een statische audit niet. */
+  const EXTERNE_PLANNER = /calendly\.com|cal\.com\/|savvycal\.com|acuityscheduling\.com|youcanbook\.me|setmore\.com/i;
+
   const contact = htmlVan('contact');
   if (!contact) fouten.push('contact.html ontbreekt');
   else {
     if (!/<form/.test(contact)) fouten.push('contact.html heeft geen <form>');
     if (!/api\/public\/site\/lead/.test(contact)) fouten.push('contact.html noemt het lead-endpoint niet');
+    /* De planner is een houder PLUS zijn script PLUS een anker: een houder
+       zonder script is een lege kaart, een script zonder houder doet niets, en
+       zonder anker kan de kanalenkaart er niet naartoe wijzen. */
+    /* Ankervast op het attribuut zelf. Een losse /data-boeking/ matcht ook
+       `data-boekingX`, en dan houdt een hernoemd attribuut de poort groen
+       terwijl vibe/boeking.js zijn houder niet meer vindt. Gemeten met een
+       mutatie: zonder deze grens bleef poort 13 PASS. */
+    if (!/data-boeking(?![-\w])/.test(contact)) fouten.push('contact.html draagt de planner-houder [data-boeking] niet');
+    /* Op de SCRIPTTAG, niet op de bestandsnaam. contact.html noemt de module
+       ook in twee commentaarblokken, en daardoor bleef deze toets groen toen de
+       tag met een mutatie werd weggehaald — gemeten, niet bedacht. Dezelfde
+       klasse fout als bij poort 16, die zijn eigen patroon in commentaar vond. */
+    if (!/<script[^>]+src="vibe\/boeking\.js"/.test(contact)) fouten.push('contact.html laadt vibe/boeking.js niet');
+    if (!/id="plan"/.test(contact)) fouten.push('contact.html mist het anker id="plan" van de planner');
+  }
+
+  /* Het boekingseindpunt hoort in de module te staan, niet in de pagina's. */
+  const modulePad = resolve(wortel, 'vibe', 'boeking.js');
+  if (!existsSync(modulePad)) fouten.push('vibe/boeking.js ontbreekt');
+  else if (!/api\/public\/site\/afspraak/.test(readFileSync(modulePad, 'utf8'))) {
+    fouten.push('vibe/boeking.js noemt het afspraak-eindpunt niet');
+  }
+
+  /* Geen externe planner meer in iets wat de bezoeker bereikt. De drie
+     codebestanden staan er met de hand bij: alleHtml() kijkt niet naar JS. */
+  const codeOok = ['vibe/chrome.js', 'vibe/boeking.js', 'scripts/maak-projecten.mjs'];
+  for (const f of [...htmlBestanden, ...codeOok]) {
+    const p = resolve(wortel, f);
+    if (!existsSync(p)) continue;
+    if (EXTERNE_PLANNER.test(readFileSync(p, 'utf8'))) {
+      fouten.push(`${f}: verwijst nog naar een externe planner`);
+    }
   }
   /* Elke commerciële en regionale pagina moet een weg naar conversie hebben. */
   const commercieel = indexRoutes.filter(
@@ -713,10 +756,12 @@ poort('13 Conversiepaden', true, () => {
     if (!s) continue;
     const m = mainVan(s);
     /* Zowel /contact als het relatieve contact telt: de bestaande pagina's
-       staan in de wortel en gebruiken de relatieve vorm. */
-    if (!/href="\/?contact"/.test(m) && !m.includes(BOEKING)) fouten.push(`${r.route}: geen link naar contact en geen boekings-CTA in <main>`);
+       staan in de wortel en gebruiken de relatieve vorm. De tweede tak — een
+       eigen boekings-CTA in <main> — is vervallen: de planner ZIT op /contact,
+       dus een link daarheen IS de boekingsweg. */
+    if (!/href="\/?contact"/.test(m)) fouten.push(`${r.route}: geen link naar contact in <main>`);
   }
-  return { ok: fouten.length === 0, meting: `${commercieel.length} commerciële pagina's getoetst · formulier en lead-endpoint aanwezig`, details: fouten };
+  return { ok: fouten.length === 0, meting: `${commercieel.length} commerciële pagina's getoetst · planner, formulier en lead-endpoint aanwezig · ${htmlBestanden.length + 3} bestanden vrij van een externe planner`, details: fouten };
 });
 
 /* ======================================================= 14 · MOBIEL */

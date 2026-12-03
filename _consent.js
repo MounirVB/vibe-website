@@ -44,7 +44,11 @@
   /* _gcl_* komt van de Conversion Linker in GTM-KM2V7VQ3; gemeten bleven die
      na een intrekking staan terwijl _fbp wel werd gewist. */
   var MARKETING_COOKIES=['_fbp','_fbc','_gcl_au','_gcl_aw','_gcl_dc','_gcl_gb','_gcl_gs'];
-  var MARKETING_LOCALSTORAGE=['lastExternalReferrer','lastExternalReferrerTime','_gcl_ls'];
+  var MARKETING_LOCALSTORAGE=['lastExternalReferrer','lastExternalReferrerTime','_gcl_ls',
+    /* De eerste-aanraakstempel van vibe/attributie.js. Hij wordt alleen MET
+       toestemming gezet; staat hij er bij een intrekking nog, dan hoort hij
+       hier net zo hard weg als de sporen van de pixel. */
+    'vibe_first_touch'];
   /* Een Custom HTML-tag in de GTM-container schrijft deze weg zodra iemand met
      een advertentieparameter binnenkomt — ook zonder toestemming. Die tag zit
      niet in deze repository; de weigering ruimt zijn sporen hier wel op. */
