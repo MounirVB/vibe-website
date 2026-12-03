@@ -705,7 +705,8 @@ ${gemLijst}
         dienst(paginaUrl, {
           naam: 'Energie-infrastructuur achter de meter',
           beschrijving: `Ontwerp, realisatie en beheer van batterijopslag, zonne-energie en laadinfrastructuur voor bedrijven in ${p.naam}.`,
-          gebied: { '@type': 'AdministrativeArea', name: p.naam },
+          /* Alleen bij BEWEZEN werk; zie de toelichting in bouwGemeente. */
+          gebied: heeftWerk ? { '@type': 'AdministrativeArea', name: p.naam } : null,
         }),
       ],
       inhoud,
@@ -822,7 +823,11 @@ function bouwProvincieFamilie(p, f) {
         dienst(paginaUrl, {
           naam: f.naam_lang || f.naam,
           beschrijving: FAMILIE_BELOFTE[f.slug] || f.naam,
-          gebied: { '@type': 'AdministrativeArea', name: p.naam },
+          /* STRIKTER dan `heeftWerk`: deze Service is de FAMILIE, dus de
+             provincie mag alleen als areaServed staan wanneer er werk is dat
+             DEZE familie draagt. Anders belooft de knoop een dienst in een
+             gebied waar Vibe die dienst niet aantoonbaar heeft geleverd. */
+          gebied: dragend.length > 0 ? { '@type': 'AdministrativeArea', name: p.naam } : null,
         }),
       ],
       inhoud,
@@ -1148,7 +1153,37 @@ function bouwGemeente(g) {
         dienst(paginaUrl, {
           naam: 'Energie-infrastructuur achter de meter',
           beschrijving: `Batterijopslag, zonne-energie en laadinfrastructuur voor bedrijven in ${g.naam}.`,
-          gebied: { '@type': 'AdministrativeArea', name: g.naam },
+          /* ==================================================================
+             `areaServed` ALLEEN BIJ BEWEZEN WERK — en dat stond al als regel.
+             ------------------------------------------------------------------
+             De kop van `scripts/seo/lib/schema.mjs` verbiedt dit letterlijk:
+             *"geen areaServed met 342 gemeenten — Vibe bedient niet aantoonbaar
+             elke gemeente. areaServed staat op Nederland, en alleen een
+             regionale pagina met bewezen lokaal werk noemt het gebied."*
+
+             Deze regel gaf `gebied` ONVOORWAARDELIJK mee. Gemeten door de
+             onafhankelijke GEO-review op 3 december 2026: 11 van de 342
+             gemeenten heeft een opgeleverd project, en **326 van de 337**
+             gemeentepagina's droegen `Service.areaServed = die gemeente` —
+             terwijl de zichtbare tekst op diezelfde pagina zegt: *"In
+             Stadskanaal heeft Vibe Energy nog geen project opgeleverd."*
+
+             Dat is het ergste soort gestructureerde data: zij spreekt de
+             pagina tegen. Een generatief zoeksysteem dat de JSON-LD leest,
+             antwoordt "Vibe levert in Stadskanaal" op een pagina die dat
+             ontkent — 326 keer hetzelfde patroon, en dat is precies waar een
+             doorway-sanctie op staat.
+
+             `dienst()` valt zonder `gebied` terug op `Country: Nederland`, en
+             dat is waar is: Vibe werkt in Nederland. Zonder bewezen lokaal
+             werk is dat de enige uitspraak die deze pagina mag doen.
+
+             LET OP BIJ HET LEZEN VAN DE GECOMMITTE HTML. Deze reparatie zit in
+             de GENERATOR. De 326 reeds gegenereerde pagina's dragen de oude
+             bewering tot er een generatieronde over heen is gegaan; dat is een
+             aparte, controleerbare stap en geen bijvangst van deze wijziging.
+             ================================================================ */
+          gebied: heeftWerk ? { '@type': 'AdministrativeArea', name: g.naam } : null,
         }),
       ],
       inhoud,
@@ -1252,7 +1287,9 @@ function bouwGemeenteFamilie(g, f) {
         dienst(paginaUrl, {
           naam: f.naam_lang || f.naam,
           beschrijving: FAMILIE_BELOFTE[f.slug] || f.naam,
-          gebied: { '@type': 'AdministrativeArea', name: g.naam },
+          /* Zelfde grond als bij bouwProvincieFamilie: de gemeente mag alleen
+             als areaServed staan wanneer er werk is dat DEZE familie draagt. */
+          gebied: dragend.length > 0 ? { '@type': 'AdministrativeArea', name: g.naam } : null,
         }),
       ],
       inhoud,
