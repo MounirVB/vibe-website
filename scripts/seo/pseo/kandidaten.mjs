@@ -107,6 +107,19 @@ export const FAMILIE_RAPPORTAGETYPE = Object.freeze({
     type: 'gebiedsrapportage',
     waarom: 'Zoals de twaalf bestaande provinciepagina\'s.',
   },
+  woonplaats: {
+    type: 'gebiedsrapportage',
+    waarom: 'Een woonplaats ligt in een gemeente en de cijfers komen uit het gebiedsprofiel van '
+      + 'die gemeente. De gebiedsrapportage is dus het eerlijke type, met het voorbehoud dat de '
+      + 'cijfers over de gemeente gaan en niet over de plaats — dat staat als grens op de pagina.',
+  },
+  vastgoedtype: {
+    type: 'vastgoedenergieanalyse',
+    waarom: 'Het enige AAN-staande type met entiteit `pand` dat het gebouw uit openbare registers '
+      + 'beschrijft. Let op: dit type beschrijft ÉÉN pand en een vastgoedtype is een categorie; de '
+      + 'belofte is dus niet zwakker maar van een ander niveau dan het onderwerp, en de pagina zegt '
+      + 'dat ook.',
+  },
 });
 
 /* ============================================================================
@@ -138,6 +151,14 @@ export function routeVoor(e) {
     case 'initiatief': return `initiatieven/${slug(e.sleutel)}`;
     case 'netbeheerder_gemeente': return `netbeheerders/${slug(e.sleutel.split('-')[0])}/${slug(e.sleutel.split('-').slice(1).join('-'))}`;
     case 'provincie': return `regios/${e.sleutel}`;
+    /* EEN EIGEN WORTEL EN NIET ONDER `regios/`. Een woonplaats onder de
+       regio-wortel zetten zou de voorgenomen route laten botsen met de
+       bestaande gemeenteroute zodra plaats en gemeente dezelfde naam dragen —
+       en dat is bij 1 van de 12 resoluties het geval (`plaats_is_gemeente`).
+       De kannibalisatiepoort hoort dat als een INHOUDELIJKE botsing te vinden,
+       niet als een gelijke URL die al bestaat. */
+    case 'woonplaats': return `plaatsen/${slug(e.sleutel)}`;
+    case 'vastgoedtype': return `vastgoedtypen/${slug(e.sleutel)}`;
     default: throw new Error(`geen routeregel voor familie '${e.familie}'`);
   }
 }
@@ -324,6 +345,40 @@ function tekstProvincie(e) {
   };
 }
 
+function tekstWoonplaats(e) {
+  /* WAT DEZE PAGINA VAN DE GEMEENTEPAGINA ONDERSCHEIDT, staat in de
+     beschrijving: de relatie plaats→gemeente en de vraag of die twee namen
+     samenvallen. Zonder dat onderscheid is een plaatspagina dezelfde pagina
+     onder een tweede URL en weigert de kannibalisatiepoort hem — terecht. */
+  const zelfde = e.plaats_is_gemeente;
+  return {
+    titel: zelfde
+      ? `${e.label}: de plaats en de gemeente dragen dezelfde naam | Vibe Energy`
+      : `${e.label} ligt in de gemeente ${e.gemeentenaam} | Vibe Energy`,
+    h1: zelfde
+      ? `${e.label}: waarom de cijfers over de gemeente ${e.gemeentenaam} gaan en niet over de plaats`
+      : `${e.label} valt onder de gemeente ${e.gemeentenaam}, en de cijfers hieronder gaan over die gemeente`,
+    beschrijving: `${e.label} is opgelost naar gemeentecode ${e.gemeentecode} in ${e.provincie}. `
+      + `${zelfde
+        ? 'Plaats en gemeente dragen hier dezelfde naam, en dat is precies waarom er geen tweede pagina over hoort te bestaan.'
+        : `De naam van de gemeente is ${e.gemeentenaam} en wijkt dus af van de plaatsnaam.`} `
+      + 'Er is geen gebiedsprofiel per woonplaats; de getallen zijn per gemeente berekend.',
+    intentie_primair: `zakelijke energie in ${e.label}`,
+  };
+}
+
+function tekstVastgoedtype(e) {
+  return {
+    titel: `${e.label}: wat de rapportagemotor van dit type weet | Vibe Energy`,
+    h1: `${e.label} — de entiteit, de aanvraagreis en de grens van wat hierover te zeggen valt`,
+    beschrijving: `${e.label} hangt in het contract van de rapportagemotor aan de entiteit `
+      + `${e.entiteit}, is ${e.collectief ? 'wel' : 'niet'} als collectief bezit gemerkt en `
+      + `${e.in_aanvraagreis ? 'bestaat' : 'bestaat NIET'} als keuze in de aanvraagreis. Deze `
+      + 'pagina draagt geen gegevens over een concreet pand.',
+    intentie_primair: `${e.label.toLowerCase()} verduurzamen`,
+  };
+}
+
 const TEKSTBOUWERS = {
   netbeheerder: tekstNetbeheerder,
   transportvorm: tekstTransportvorm,
@@ -334,6 +389,8 @@ const TEKSTBOUWERS = {
   initiatief: tekstInitiatief,
   netbeheerder_gemeente: tekstNetbeheerderGemeente,
   provincie: tekstProvincie,
+  woonplaats: tekstWoonplaats,
+  vastgoedtype: tekstVastgoedtype,
 };
 
 /* ============================================================================
@@ -412,7 +469,11 @@ export function kandidaatVoor(e) {
     paginatype: 'kennis',
     product: e.product || [],
     geografie: e.geografie,
-    vastgoedcontext: null,
+    /* DE VASTGOEDTYPEFAMILIE DRAAGT HAAR TYPE WEL. `parametersVoor()` in
+       conversie.mjs zet `type=` alleen wanneer het type in VASTGOEDTYPEN staat
+       ÉN in de aanvraagreis bestaat; voor de andere families blijft dit null,
+       zoals het was. */
+    vastgoedcontext: e.vastgoedtype ?? null,
     vastgoedcontext_entiteit: e.entiteit,
     rapportagetype: decl.type,
     rapportagetype_waarom: decl.waarom,
@@ -423,6 +484,28 @@ export function kandidaatVoor(e) {
        mens heeft vrijgegeven, staat hij op noindex. Zie STATUS in besluit.mjs. */
     indexeerbaar: false,
     robots: 'noindex, nofollow',
+
+    /* ---- de velden die de POORTEN en de interne links nodig hebben ----
+       DEZE VELDEN STAAN HIER EXPLICIET EN NIET ALS `...e`. Een blinde spread
+       zou het contract van de kop breken — een kandidaat draagt DEZELFDE velden
+       als een rij in de classificatie — en zou bovendien elk veld van de
+       entiteit op de kandidaat zetten, ook de velden die een poort niet mag
+       zien.
+
+       GEMETEN GEVOLG VAN HET ONTBREKEN: `interneLinksVoor()` leest
+       `gemeentecode` en `provincie_slug` om de gemeente- en provinciepagina van
+       hetzelfde gebied te vinden, en die twee velden bestonden op de kandidaat
+       niet. De gemeentefamilie kreeg daardoor geen link naar haar eigen
+       provincie, en de toets op het gebiedsprofiel vond `gebiedsprofiel`
+       undefined terwijl de entiteit het wél droeg. */
+    gemeentecode: e.gemeentecode ?? null,
+    gemeentenaam: e.gemeentenaam ?? null,
+    provincie: e.provincie ?? null,
+    provincie_slug: e.provincie_slug ?? null,
+    gebiedsprofiel: e.gebiedsprofiel ?? null,
+    plaats_is_gemeente: e.plaats_is_gemeente ?? null,
+    collectief: e.collectief ?? null,
+    in_aanvraagreis: e.in_aanvraagreis ?? null,
 
     /* ---- het onderwerp, voor de poorten ---- */
     subjectmodule: e.subjectmodule,

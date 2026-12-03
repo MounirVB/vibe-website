@@ -84,18 +84,31 @@ function goedeKandidaat(over = {}) {
 
 /* ------------------------------------------------------------- 1 · de ladder */
 
-test('de ladder heeft precies tien standen, van alleen-database tot gepubliceerd', () => {
-  assert.equal(STATUSVOLGORDE.length, 10);
+/* HET AANTAL STANDEN IS VAN TIEN NAAR TWAALF GEGAAN, EN DAT HOORT HIER TE
+   STAAN. §24 somt twaalf controles op; zes poorten dekten er vijf van. P7
+   (bronrechten) en P8 (actualiteit) zijn erbij gekomen, elk met een eigen
+   weigerstand. De REGEL die deze twee toetsen bewaken is onveranderd: de ladder
+   draagt elke stand één keer, en elke poort hoort bij precies één stand. Alleen
+   de getallen 10 en 6 zijn met de uitbreiding meegegaan. */
+test('de ladder heeft precies twaalf standen, van alleen-database tot gepubliceerd', () => {
+  assert.equal(STATUSVOLGORDE.length, 12);
   assert.equal(STATUSVOLGORDE[0], STATUS.ALLEEN_DATABASE);
-  assert.equal(STATUSVOLGORDE[9], STATUS.GEPUBLICEERD);
-  assert.equal(new Set(STATUSVOLGORDE).size, 10, 'een stand komt twee keer voor');
+  assert.equal(STATUSVOLGORDE[11], STATUS.GEPUBLICEERD);
+  assert.equal(new Set(STATUSVOLGORDE).size, 12, 'een stand komt twee keer voor');
 });
 
 test('elke poort heeft precies één stand, en elke weigerstand precies één poort', () => {
-  assert.equal(POORTEN.length, 6);
+  assert.equal(POORTEN.length, 8);
   const standen = POORTEN.map(([naam]) => POORTSTATUS[naam]);
-  assert.equal(new Set(standen).size, 6, 'twee poorten delen een stand');
+  assert.equal(new Set(standen).size, 8, 'twee poorten delen een stand');
   for (const s of standen) assert.ok(STATUSVOLGORDE.includes(s), `${s} staat niet op de ladder`);
+  /* De omgekeerde kant: geen weigerstand zonder poort. Zonder deze regel kon er
+     een stand op de ladder staan die niemand ooit zet. */
+  const weiger = STATUSVOLGORDE.filter((s) => s.startsWith('GEWEIGERD_'));
+  assert.equal(weiger.length, 8, `${weiger.length} weigerstanden tegenover 8 poorten`);
+  for (const s of weiger) {
+    assert.ok(standen.includes(s), `${s} is een weigerstand zonder poort die hem zet`);
+  }
 });
 
 /* ---------------------------------------- 2 · de vier gevallen uit de opdracht */
@@ -216,7 +229,7 @@ test('DE PUBLICATIEBESLISSING DRAAGT ALTIJD EEN REDEN, bij elke stand en elke po
   for (const k of gevallen) {
     const b = beslis(k);
     assert.ok(typeof b.reden === 'string' && b.reden.length > 20, `${k.url}: reden te kort`);
-    assert.equal(b.poorten.length, 6, `${k.url}: niet alle zes poorten gedraaid`);
+    assert.equal(b.poorten.length, POORTEN.length, `${k.url}: niet alle poorten gedraaid`);
     /* LENGTE IS GEEN LEESBAARHEID. Deze toets slaagde op 2026-11-30 terwijl de
        meest gebruikte weigering letterlijk '(p05 undefined)' afdrukte: een
        ontbrekende sleutel op een bevroren constante is 150 tekens lang en toch
@@ -391,9 +404,32 @@ test('de pilot keurt niet alles goed — dan zouden er geen poorten zijn', () =>
   );
 });
 
-test('elke poort weigert in de pilot minstens één kandidaat', () => {
+/* WELKE POORTEN IN DE ECHTE POPULATIE NIEMAND WEIGEREN — EEN LIJST EN GEEN
+   UITZONDERING.
+   Een poort die nooit vuurt, meet niets; dat is de regel die deze toets
+   bewaakt. P7_BRONRECHTEN weigert op 3 december 2026 geen van de 84
+   kandidaten, en dat is de JUISTE uitkomst: hij weigert alleen wanneer een bron
+   geen gemeten rechtspositie heeft, en voor elke bron die de elf families lezen
+   bestaat er een post in RECHTEN of in BUITEN_RECHTEN. Hij blijft een grendel
+   voor een NIEUWE familie of een nieuwe bron, en dat hij werkelijk kan weigeren
+   is aangetoond in test/publicatiegereed.test.mjs op een familie zonder
+   bronsleutel.
+
+   DEZE LIJST IS EEN VERZAMELING EN GEEN ONDERGRENS. Komt er een poort bij die
+   niemand weigert, dan is deze toets rood tot iemand hem hier opschrijft mét de
+   reden — precies zoals het hoort. Gaat een poort uit de lijst wél weigeren,
+   dan is de toets óók rood, want dan is de reden hierboven niet meer waar. */
+const POORTEN_ZONDER_WEIGERING = ['P7_BRONRECHTEN'];
+
+test('elke poort weigert in de pilot minstens één kandidaat, op een benoemde lijst na', () => {
   const t = telling(beslisAlles(alleKandidaten()));
+  const stil = [];
   for (const [naam] of POORTEN) {
-    assert.ok(t.per_poort_alle[naam] > 0, `${naam} weigert niemand en is dus niet aangetoond`);
+    if (t.per_poort_alle[naam] === 0) stil.push(naam);
   }
+  assert.deepEqual(
+    stil.sort(), [...POORTEN_ZONDER_WEIGERING].sort(),
+    `de poorten die niemand weigeren zijn ${stil.join(', ') || '(geen)'}; verwacht `
+    + `${POORTEN_ZONDER_WEIGERING.join(', ')}. Een poort die niemand weigert, is niet aangetoond`
+  );
 });

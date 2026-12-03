@@ -1,0 +1,715 @@
+/* ============================================================================
+   TOETSEN — DE TWAALF CONTROLES VAN §24, EN DE PUBLICATIEGEREDE VARIANT
+   ----------------------------------------------------------------------------
+   Deze toetsen horen bij vier gaten uit het register, en elk van hen is zo
+   gebouwd dat hij ROOD was op de code van vóór de reparatie:
+
+     G-481b2530 / G-ce5c5a04  zeven van de twaalf §24-controles hadden geen
+       poort. De toets 'ELKE CONTROLE VAN §24 HEEFT EEN MEETPLEK' faalt op elke
+       versie waarin `CONTROLES_24` niet bestaat of een controle zonder
+       meetplek draagt.
+     G-bea3d53e  geen batch was lokaal publicatiegereed. De toets 'DE
+       PUBLICATIEGEREDE VARIANT DRAAGT WEL WAT EEN PUBLICEERBARE PAGINA DRAAGT'
+       faalt op elke versie waarin `paginaHtml()` geen vierde argument kent.
+     G-4b5daa85  geen toets hield de §24-controlelijst of het aantal
+       publicatiegerede pagina's vast. Dit hele bestand is die toets, en
+       'BATCHSTAND reproduceert' bindt de getallen.
+     G-bcde8858  er was geen poort die verlopen inhoud rood maakt. De toetsen
+       onder 'P8' bewijzen dat een verstreken `geldig_tot`, een ontbrekende
+       ophaaldatum en een te oude meting elk een WEIGERING opleveren.
+
+   GEEN ENKELE TOETS HIER LAAT DE SYSTEEMKLOK BESLISSEN. Elke actualiteitstoets
+   geeft `nu` mee. Een toets die vandaag groen is en over een half jaar rood,
+   zonder dat de code verandert, is erger dan geen toets.
+
+   DEZE TOETSEN SCHRIJVEN NIETS IN DE WERKBOOM. De publicatiegerede variant
+   wordt in het geheugen gerenderd en getoetst; zij komt nooit op schijf te
+   staan. Een gerenderd bestand draagt de JSON-LD van scripts/seo/lib/schema.mjs
+   met de contactgegevens van het bedrijf erin, en dat hoort niet in de
+   repository terecht te komen.
+   ========================================================================== */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  CONTROLES_24, ARTEFACTCONTROLES, KANDIDAATCONTROLES,
+  RECHTENSLEUTELS_PER_FAMILIE, OPLOSSINGSROUTE_PER_PRODUCT,
+  MOBIELE_REGELS, INTERNE_LINKS, ACTUALITEIT, STAMLENGTE,
+  bronrechtenVan, actualiteitVan, controleerArtefact, controleerKandidaat,
+  controleerBatch, interneLinksVoor, indexRoutes, gedeeldeStam, rechtenVan,
+} from '../publicatiegereed.mjs';
+import {
+  beslis, beslisAlles, telling, STATUS, POORTEN, p7Bronrechten, p8Actualiteit,
+} from '../besluit.mjs';
+import { alleKandidaten } from '../kandidaten.mjs';
+import { paginaHtml } from '../pagina.mjs';
+import { conversieVoor } from '../../conversie.mjs';
+import { FAMILIEBOUWERS, ADVIES } from '../entiteiten.mjs';
+import { WORTEL } from '../overlap.mjs';
+import { BATCHSTAND, VOLLEDIGE_HERBEOORDELING, volledigeSteekproef } from '../pilot.mjs';
+import { zonderCommentaar } from '../../../qa/statisch.mjs';
+
+/* De peildatum van elke actualiteitstoets hieronder. Hij is met opzet een
+   constante en geen `new Date()`. */
+const NU = '2026-12-03';
+
+/* ------------------------------------------------------------- bouwstenen */
+
+function kandidaatVan(familie) {
+  const k = alleKandidaten().find((x) => x.familie === familie);
+  assert.ok(k, `geen kandidaat van familie '${familie}'`);
+  return k;
+}
+
+/* ============================================================================
+   1 · DE TWAALF CONTROLES, EN DAT ELK VAN HEN ERGENS WORDT GEMETEN
+   ========================================================================== */
+
+test('ELKE CONTROLE VAN §24 HEEFT EEN MEETPLEK, en de lijst is de lijst van §24', () => {
+  /* De twaalf namen letterlijk uit §24 van
+     docs/strategisch-dossier/01-opdracht-final-completion.md, in de volgorde
+     waarin die paragraaf ze opsomt. */
+  assert.deepEqual(CONTROLES_24.map((c) => c.naam), [
+    'Unieke informatiewaarde',
+    'Zoekintentie',
+    'Datakwaliteit',
+    'Bronrechten',
+    'Actualiteit',
+    'Semantische uniciteit',
+    'Interne links',
+    'Canonicals',
+    'Structured data',
+    'Conversie',
+    'Mobiele werking',
+    'Indexeerbaarheid',
+  ]);
+  assert.equal(CONTROLES_24.length, 12);
+  assert.equal(new Set(CONTROLES_24.map((c) => c.sleutel)).size, 12, 'een sleutel komt twee keer voor');
+  for (const c of CONTROLES_24) {
+    assert.ok(['KANDIDAAT', 'ARTEFACT'].includes(c.laag), `${c.sleutel}: onbekende laag ${c.laag}`);
+    assert.ok(c.waar && c.waar.length > 10, `${c.sleutel}: geen meetplek`);
+  }
+  assert.equal(ARTEFACTCONTROLES.length, 5);
+  assert.equal(KANDIDAATCONTROLES.length, 7);
+});
+
+test('de lijst van §24 staat werkelijk in de opdracht, en wordt niet uit dit bestand nagelezen', () => {
+  /* EEN POORT DIE ZIJN EIGEN LIJST LEEST, MEET NIETS. Daarom haalt deze toets
+     de twaalf namen uit de opdracht zelf en legt hij ze tegen de code. */
+  const opdracht = readFileSync(
+    join(WORTEL, 'docs', 'strategisch-dossier', '01-opdracht-final-completion.md'), 'utf8'
+  );
+  const kop = opdracht.indexOf('## 24. Programmatic SEO-publicatiebatches');
+  assert.ok(kop > 0, '§24 staat niet meer in de opdracht');
+  const sectie = opdracht.slice(kop, opdracht.indexOf('\n## ', kop + 1) + 1 || undefined);
+  const lijst = sectie.slice(sectie.indexOf('Controleer:'));
+  for (const c of CONTROLES_24) {
+    assert.ok(
+      lijst.includes(`- ${c.naam}.`),
+      `§24 noemt '${c.naam}' niet onder Controleer:; dan hoort hij niet in CONTROLES_24`
+    );
+  }
+  /* En de andere kant: §24 noemt geen dertiende controle die hier ontbreekt. */
+  const genoemd = [...lijst.matchAll(/^- (.+)\.$/gm)].map((m) => m[1]);
+  assert.deepEqual(
+    genoemd.sort(), CONTROLES_24.map((c) => c.naam).sort(),
+    'de opdracht noemt andere controles dan CONTROLES_24'
+  );
+});
+
+/* ============================================================================
+   2 · P7 — BRONRECHTEN
+   ========================================================================== */
+
+test('elke familie van de engine heeft een gemeten rechtspositie voor al haar bronnen', () => {
+  for (const familie of Object.keys(FAMILIEBOUWERS)) {
+    const bronnen = RECHTENSLEUTELS_PER_FAMILIE[familie];
+    assert.ok(bronnen && bronnen.length, `familie '${familie}' noemt geen bronsleutel`);
+    for (const b of bronnen) {
+      const r = rechtenVan(b.sleutel);
+      assert.notEqual(r.onbekend, true,
+        `${familie}: de bron '${b.sleutel}' heeft geen post in RECHTEN en niet in BUITEN_RECHTEN`);
+      assert.ok(b.waarvoor && b.waarvoor.length > 5, `${familie}/${b.sleutel}: geen waarvoor`);
+    }
+  }
+});
+
+test('P7 WEIGERT EEN FAMILIE ZONDER BRONSLEUTEL — een ontbrekende tabelregel is geen ja', () => {
+  /* Dit is het geval dat P7 in de echte populatie niet tegenkomt, en precies
+     daarom staat hij hier. `test/besluit.test.mjs` houdt vast dat P7 de enige
+     poort is die niemand van de 84 kandidaten weigert. */
+  const k = { ...kandidaatVan('verplichting'), familie: 'een-familie-die-niet-bestaat' };
+  const uit = p7Bronrechten(k);
+  assert.equal(uit.ok, false);
+  assert.match(uit.waarom, /geen gemeten rechtspositie|geen enkele bron/);
+
+  const b = beslis(k);
+  assert.equal(b.status, STATUS.GEWEIGERD_GEEN_BRONRECHT);
+  assert.equal(b.geweigerd_door, 'P7_BRONRECHTEN');
+});
+
+test('P7 SCHEIDT "mag lokaal bestaan" van "mag openbaar" — en dat verschil is gemeten', () => {
+  /* Het transportvormenregister staat in BUITEN_RECHTEN op publiek: false met
+     als reden dat er geen licentieverklaring is gemeten. Een transportvorm
+     mag dus lokaal bestaan en niet openbaar; een verplichting mag beide, want
+     wetten_overheid en koop_sru staan op publiek: true. */
+  const vorm = bronrechtenVan(kandidaatVan('transportvorm'));
+  assert.equal(vorm.ok, true, 'een gemeten publiek:false is geen ontbrekende rechtspositie');
+  assert.equal(vorm.publicatie_mogelijk, false);
+
+  const plicht = bronrechtenVan(kandidaatVan('verplichting'));
+  assert.equal(plicht.ok, true);
+  assert.equal(plicht.publicatie_mogelijk, true);
+
+  /* En de poort zegt het ook in zijn reden, zodat het niet alleen in de meting
+     verstopt zit. */
+  const uit = p7Bronrechten(kandidaatVan('transportvorm'));
+  assert.equal(uit.ok, true);
+  assert.match(uit.waarom, /NIET PUBLICATIEGEREED/);
+  assert.deepEqual(uit.meting.niet_publiek, ['transportvormenregister']);
+});
+
+test('de gebiedsfamilies erven hun bronsleutels van het Authority-product', async () => {
+  /* Twee plekken die dezelfde data anders wegen, lopen uiteen zonder dat het
+     opvalt. Deze toets houdt vast dat zij hetzelfde object zijn en niet twee
+     lijsten met dezelfde inhoud. */
+  const { BRONNEN } = await import('../../../authority/producten/gemeenteprofielen.mjs');
+  assert.equal(RECHTENSLEUTELS_PER_FAMILIE.gemeente, BRONNEN);
+  assert.equal(RECHTENSLEUTELS_PER_FAMILIE.gemeente_product, BRONNEN);
+});
+
+/* ============================================================================
+   3 · P8 — ACTUALITEIT
+   ========================================================================== */
+
+test('P8 WEIGERT EEN VERSTREKEN GELDIGHEID', () => {
+  const k = {
+    ...kandidaatVan('verplichting'),
+    bronnen: [{
+      naam: 'een regeling met een einddatum', url: 'https://example.invalid/x',
+      opgehaald: '2026-11-30', geldig_tot: '2026-10-16',
+    }],
+  };
+  const uit = p8Actualiteit(k, { nu: NU });
+  assert.equal(uit.ok, false);
+  assert.match(uit.waarom, /VERSTREKEN_GELDIGHEID/);
+  assert.match(uit.waarom, /2026-10-16/);
+  assert.equal(beslis(k, { nu: NU }).status, STATUS.GEWEIGERD_NIET_ACTUEEL);
+});
+
+test('P8 WEIGERT EEN BRON ZONDER OPHAALDATUM — een lege datum is geen verse datum', () => {
+  const k = {
+    ...kandidaatVan('verplichting'),
+    bronnen: [{ naam: 'een bron zonder datum', url: 'https://example.invalid/x' }],
+  };
+  const uit = p8Actualiteit(k, { nu: NU });
+  assert.equal(uit.ok, false);
+  assert.match(uit.waarom, /OUDE_METING/);
+  assert.match(uit.waarom, /geen ophaaldatum/);
+});
+
+test('P8 WEIGERT EEN TE OUDE METING, en de grens komt uit de bestaande module', async () => {
+  const { MAX_OPHAALDAGEN, MAX_BRONDAGEN } = await import('../../../rapport/netbeheerder-intelligence.mjs');
+  assert.equal(ACTUALITEIT.max_ophaaldagen, MAX_OPHAALDAGEN);
+  assert.equal(ACTUALITEIT.max_brondagen, MAX_BRONDAGEN);
+
+  /* Net binnen de grens door, net erbuiten geweigerd. Zonder deze twee kanten
+     zou een poort die ALTIJD weigert ook groen blijven. */
+  const binnen = {
+    ...kandidaatVan('verplichting'),
+    bronnen: [{ naam: 'x', url: 'https://example.invalid/x', opgehaald: '2026-07-01' }],
+  };
+  const buiten = {
+    ...kandidaatVan('verplichting'),
+    bronnen: [{ naam: 'x', url: 'https://example.invalid/x', opgehaald: '2026-01-01' }],
+  };
+  assert.equal(p8Actualiteit(binnen, { nu: NU }).ok, true, 'een meting van 155 dagen oud hoort door');
+  const uit = p8Actualiteit(buiten, { nu: NU });
+  assert.equal(uit.ok, false, 'een meting van 336 dagen oud hoort te weigeren');
+  assert.match(uit.waarom, /niet opnieuw opgehaald/);
+});
+
+test('P8 WEIGERT EEN KANDIDAAT ZONDER ENIGE BRON — nul verlopen bronnen is niet "niets verlopen"', () => {
+  const k = { ...kandidaatVan('verplichting'), bronnen: [] };
+  const a = actualiteitVan(k, { nu: NU });
+  assert.equal(a.bronnen_totaal, 0);
+  assert.equal(a.verlopen, 0, 'nul bronnen levert nul verlopen bronnen op');
+  assert.equal(a.ok, false, 'en toch is dit geen actuele kandidaat');
+  const uit = p8Actualiteit(k, { nu: NU });
+  assert.equal(uit.ok, false);
+  assert.match(uit.waarom, /geen enkele bron/);
+});
+
+test('P8 weigert in de echte populatie werkelijk iets, met twee verschillende oorzaken', () => {
+  const uit = beslisAlles(alleKandidaten(), { nu: NU });
+  const geweigerd = uit
+    .filter((x) => x.besluit.poorten.some((p) => p.poort === 'P8_ACTUALITEIT' && !p.ok));
+  const redenen = geweigerd.map((x) => ({
+    familie: x.kandidaat.familie,
+    waarom: x.besluit.poorten.find((p) => p.poort === 'P8_ACTUALITEIT').waarom,
+  }));
+
+  /* GEMETEN OP 3 DECEMBER 2026 met `nu` vast op die dag: 6 van de 84
+     kandidaten, met twee oorzaken die niet hetzelfde zijn.
+
+       OUDE_BRON    3 transportvormen. Hun bronpagina draagt ZELF een datum die
+                    ouder is dan MAX_BRONDAGEN. De meting is dus vers, de
+                    inhoud niet — en dat is precies het onderscheid dat
+                    `verouderdWaarom()` maakt en waarom die functie hier wordt
+                    hergebruikt in plaats van nagebouwd.
+       OUDE_METING  3 vastgoedtypen. Zij rusten op `VASTGOEDTYPEN` in
+                    scripts/rapport/contracten.mjs, een tabel in deze
+                    repository zonder ophaaldatum. Dat is geen nalatigheid maar
+                    de uitkomst: een pagina die alleen op een interne tabel
+                    rust, heeft geen gemeten actualiteit.
+
+     DE PROVINCIEFAMILIE WERD HIER EERST OOK GEWEIGERD en nu niet meer, en dat
+     verschil is de reparatie: `data/geo/provincies.json` draagt bovenaan
+     `ophaaldatum: 2026-10-10` en de familie gooide die weg. */
+  assert.equal(geweigerd.length, 6, `P8 weigert ${geweigerd.length} kandidaten in plaats van 6`);
+  assert.equal(redenen.filter((r) => /OUDE_BRON/.test(r.waarom)).length, 3);
+  assert.equal(redenen.filter((r) => /geen ophaaldatum/.test(r.waarom)).length, 3);
+  assert.deepEqual(
+    [...new Set(redenen.map((r) => r.familie))].sort(), ['transportvorm', 'vastgoedtype']
+  );
+});
+
+/* ============================================================================
+   4 · DE GEBIEDSPROFIELEN ZIJN AANGESLOTEN
+   ========================================================================== */
+
+test('DE GEMEENTEFAMILIE DRAAGT DE GEMETEN VELDEN VAN HET GEBIEDSPROFIEL', () => {
+  /* ROOD OP DE OUDE CODE: daar droeg de gemeentefamilie precies twee feiten
+     (de gemeentecode en de netbeheerder) en één bron zonder enige datum
+     — `{ naam: 'data/geo/gemeenten.json', url: null }`. */
+  const k = kandidaatVan('gemeente');
+  assert.ok(k.gebiedsprofiel, `${k.url} draagt geen gebiedsprofiel`);
+  assert.ok(k.gebiedsprofiel.dataversie.length > 4, 'geen dataversie van het profiel');
+  assert.equal(k.gebiedsprofiel.velden, 4, 'het profiel levert een ander aantal publieke velden');
+
+  /* De velden staan ALS FEIT op de pagina, met hun dekking erbij. */
+  const panden = k.feiten.find((f) => f.startsWith('Panden in dit gebied'));
+  assert.ok(panden, `de pandtelling van het profiel staat niet in de feiten: ${k.feiten.join(' | ')}`);
+  assert.match(panden, /over [\d.]+ van de [\d.]+ panden \(100 %\)/);
+
+  /* En elke bron van het profiel draagt een peildatum, zodat P8 kan meten. */
+  const profielbronnen = k.bronnen.filter((b) => /uit het gebiedsprofiel$/.test(b.naam));
+  assert.ok(profielbronnen.length >= 2, 'de profielbronnen staan niet bij de bronnen');
+  for (const b of profielbronnen) {
+    assert.match(String(b.opgehaald), /^\d{4}-\d{2}-\d{2}$/, `${b.naam}: geen peildatum`);
+    assert.ok(b.licentie, `${b.naam}: geen credit uit RECHTEN`);
+  }
+});
+
+test('de profielenmap is een ARGUMENT en geen vast pad — anders is geen andere opslag te lezen', async () => {
+  const { alleEntiteiten, gebiedsprofielVoor } = await import('../entiteiten.mjs');
+  /* Een map die niet bestaat levert `ok: false` met de reden, en NOOIT een
+     stilzwijgend leeg profiel dat als nul leest. */
+  const leeg = gebiedsprofielVoor('0014', { profielenmap: join(WORTEL, 'een-map-die-niet-bestaat') });
+  assert.equal(leeg.ok, false);
+  assert.ok(leeg.waarom.length > 10);
+  assert.deepEqual(leeg.velden, []);
+
+  /* En de familie zet die reden onder de grenzen in plaats van hem te slikken. */
+  const zonder = alleEntiteiten({
+    families: ['gemeente'],
+    profielenmap: join(WORTEL, 'een-map-die-niet-bestaat'),
+  });
+  assert.equal(zonder.length, 4);
+  for (const e of zonder) {
+    assert.equal(e.gebiedsprofiel, null);
+    assert.ok(e.waarschuwingen.some((w) => w.startsWith('Geen gebiedsprofiel:')),
+      `${e.sleutel}: een ontbrekend profiel staat niet onder de grenzen`);
+  }
+});
+
+test('de twee nieuwe families van §23 bestaan, met de registerrij die er wérkelijk voor staat', () => {
+  /* ROOD OP DE OUDE CODE: `FAMILIEBOUWERS` kende negen families en noch
+     woonplaats noch vastgoedtype zat erbij. */
+  assert.ok(FAMILIEBOUWERS.woonplaats, 'de familie woonplaats bestaat niet');
+  assert.ok(FAMILIEBOUWERS.vastgoedtype, 'de familie vastgoedtype bestaat niet');
+
+  const w = kandidaatVan('woonplaats');
+  assert.equal(w.registerrij, null, 'het entiteitregister draagt geen rij voor een woonplaats');
+  assert.equal(w.advies, ADVIES.ONGEMETEN);
+  assert.equal(w.geografie.niveau, 'plaats');
+  assert.ok(w.geografie.plaats, 'de plaatsnaam staat niet in de geografie');
+
+  const v = kandidaatVan('vastgoedtype');
+  assert.equal(v.registerrij, 'Energielabel per gebouwtype en EP-Online als databron');
+  assert.equal(v.advies, ADVIES.UITSTELLEN, 'het register zet deze rij op UITSTELLEN');
+  assert.equal(v.vastgoedcontext, v.entiteitsleutel, 'het vastgoedtype gaat niet mee naar conversie.mjs');
+
+  /* BEIDE WORDEN GEWEIGERD, en dat is de uitkomst en niet een tekort: de
+     engine kan er nu iets OVER zeggen, en wat zij zegt is nee. */
+  for (const k of [w, v]) {
+    const b = beslis(k, { nu: NU });
+    assert.equal(b.status, STATUS.GEWEIGERD_VRAAGBEWIJS, `${k.url}: ${b.reden}`);
+  }
+});
+
+/* ============================================================================
+   5 · DE ARTEFACTCONTROLES, EN DE TWEE VARIANTEN
+   ========================================================================== */
+
+test('DE PILOTVARIANT IS ONVERANDERD: geen canonical, geen JSON-LD, noindex', () => {
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  const html = paginaHtml(k, b, b.conversie);
+  assert.doesNotMatch(html, /rel="canonical"/);
+  assert.doesNotMatch(html, /application\/ld\+json/);
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(html, /LOKALE PILOT — NIET GEPUBLICEERD/);
+
+  /* En de controle meldt dat als JUIST en niet als fout. */
+  const u = controleerArtefact(html, { kandidaat: k, publicatiegereed: false });
+  assert.equal(u.canonicals.ok, true);
+  assert.equal(u.structured_data.ok, true);
+  assert.equal(u.indexeerbaarheid.ok, true);
+  assert.equal(u.interne_links.ok, false, 'een pilotbestand draagt geen interne links');
+});
+
+test('DE PUBLICATIEGEREDE VARIANT DRAAGT WEL WAT EEN PUBLICEERBARE PAGINA DRAAGT', () => {
+  /* ROOD OP DE OUDE CODE: `paginaHtml()` kende geen vierde argument, dus was er
+     geen enkele vorm waarin een batchbestand een canonical of JSON-LD droeg.
+     Gemeten over de 8 goedgekeurde bestanden: 0 rel=canonical, 0 ld+json,
+     8 × noindex. */
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  const links = interneLinksVoor(k);
+  const html = paginaHtml(k, b, b.conversie, { publicatiegereed: true, interneLinks: links });
+
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.vibeenergy\.nl\/verplichtingen\//);
+  assert.match(html, /<meta name="robots" content="index, follow">/);
+  assert.match(html, /PUBLICATIEGEREED, MAAR NIET GEPUBLICEERD/);
+
+  const blok = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(blok, 'geen JSON-LD in de publicatiegerede variant');
+  const graaf = JSON.parse(blok[1]);
+  const typen = graaf['@graph'].map((x) => x['@type']);
+  assert.ok(typen.includes('WebPage'), `de graaf draagt ${typen.join(', ')} en geen WebPage`);
+  assert.ok(typen.includes('BreadcrumbList'));
+
+  /* GEEN ANALYTICS, ook niet in deze variant. */
+  assert.doesNotMatch(html, /GTM-|clarity/i);
+
+  const u = controleerArtefact(html, { kandidaat: k, publicatiegereed: true });
+  assert.equal(u.canonicals.ok, true, u.canonicals.waarom);
+  assert.equal(u.structured_data.ok, true, u.structured_data.waarom);
+  assert.equal(u.indexeerbaarheid.ok, true, u.indexeerbaarheid.waarom);
+  assert.equal(u.mobiele_werking.ok, true, u.mobiele_werking.waarom);
+});
+
+test('een publicatiegereed bestand zonder canonical of met noindex wordt geweigerd', () => {
+  /* De tegenproef. Zonder deze kant blijft de controle hierboven ook groen
+     wanneer hij ELK bestand doorlaat. */
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  const goed = paginaHtml(k, b, b.conversie, { publicatiegereed: true, interneLinks: interneLinksVoor(k) });
+
+  const zonderCanonical = goed.replace(/<link rel="canonical"[^>]*>/, '');
+  assert.equal(controleerArtefact(zonderCanonical, { kandidaat: k, publicatiegereed: true }).canonicals.ok, false);
+
+  const metNoindex = goed.replace('content="index, follow"', 'content="noindex, nofollow"');
+  assert.equal(controleerArtefact(metNoindex, { kandidaat: k, publicatiegereed: true }).indexeerbaarheid.ok, false);
+
+  const zonderLd = goed.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  assert.equal(controleerArtefact(zonderLd, { kandidaat: k, publicatiegereed: true }).structured_data.ok, false);
+
+  const kapotteLd = goed.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    '<script type="application/ld+json">{dit is geen json}</script>'
+  );
+  const u = controleerArtefact(kapotteLd, { kandidaat: k, publicatiegereed: true });
+  assert.equal(u.structured_data.ok, false);
+  assert.match(u.structured_data.waarom, /geen geldige JSON/);
+});
+
+test('de drie mobiele regels zijn DEZELFDE drie die poort 14 van audit.mjs legt', () => {
+  /* Een tweede implementatie naast een bestaande wordt de zwakste, want zij
+     erft geen verbetering. Poort 14 heeft geen export, dus staan de regels in
+     MOBIELE_REGELS — en deze toets leest de CODE van audit.mjs en wordt rood
+     zodra daar een van de drie verandert. Dan hoort deze tabel mee te bewegen.
+
+     `zonderCommentaar()` is hier nodig omdat audit.mjs zijn eigen regels ook in
+     prozacommentaar beschrijft; zonder die filter zou de toets groen blijven op
+     een poort die alleen nog een beschrijving is. */
+  const code = zonderCommentaar(readFileSync(join(WORTEL, 'scripts', 'seo', 'audit.mjs'), 'utf8'));
+  assert.ok(
+    code.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
+    'poort 14 toetst de viewport-meta niet meer op deze letterlijke vorm'
+  );
+  assert.ok(
+    /style="\[\^"\]\*width:\\s\*\(\\d\{3,\}\)px/.test(code),
+    'poort 14 toetst de inline vaste breedte niet meer'
+  );
+  assert.ok(
+    code.includes('ve-scroll-x'), 'poort 14 toetst de schuifbare tabel niet meer'
+  );
+  assert.equal(MOBIELE_REGELS.length, 3);
+  assert.deepEqual(MOBIELE_REGELS.map((r) => r.sleutel),
+    ['viewport', 'inline_vaste_breedte', 'tabel_zonder_schuif']);
+});
+
+test('de mobiele controle vuurt werkelijk op elk van de drie regels', () => {
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  const goed = paginaHtml(k, b, b.conversie, { publicatiegereed: true, interneLinks: interneLinksVoor(k) });
+  assert.equal(controleerArtefact(goed, { kandidaat: k, publicatiegereed: true }).mobiele_werking.ok, true);
+
+  const zonderViewport = goed.replace(/<meta name="viewport"[^>]*>/, '');
+  const u1 = controleerArtefact(zonderViewport, { kandidaat: k, publicatiegereed: true });
+  assert.equal(u1.mobiele_werking.ok, false);
+  assert.match(u1.mobiele_werking.waarom, /viewport/);
+
+  const metVasteBreedte = goed.replace('<main>', '<main><div style="width: 980px">x</div>');
+  assert.equal(
+    controleerArtefact(metVasteBreedte, { kandidaat: k, publicatiegereed: true }).mobiele_werking.ok,
+    false
+  );
+
+  const metTabel = goed.replace('<main>', '<main><table><tr><td>x</td></tr></table>');
+  assert.equal(
+    controleerArtefact(metTabel, { kandidaat: k, publicatiegereed: true }).mobiele_werking.ok,
+    false
+  );
+  /* En met de schuifklasse erbij mag de tabel wél. */
+  const metSchuifbareTabel = goed.replace(
+    '<main>', '<main><div class="ve-scroll-x"><table><tr><td>x</td></tr></table></div>'
+  );
+  assert.equal(
+    controleerArtefact(metSchuifbareTabel, { kandidaat: k, publicatiegereed: true }).mobiele_werking.ok,
+    true
+  );
+});
+
+/* ============================================================================
+   6 · INTERNE LINKS
+   ========================================================================== */
+
+test('de ondergrens voor interne links is de LAAGSTE waarde van de gegenereerde pagina’s', () => {
+  /* Het getal in INTERNE_LINKS is geen keuze maar een meting, en deze toets
+     doet die meting opnieuw over data/seo/routes.json en de bestanden zelf. */
+  const reg = JSON.parse(readFileSync(join(WORTEL, 'data', 'seo', 'routes.json'), 'utf8'));
+  const idx = (reg.routes || []).filter((r) => r.staat === 'INDEX');
+  const index = indexRoutes();
+  const bestandVan = (route) => {
+    for (const kandidaat of (route === '' ? ['index.html'] : [`${route}.html`, join(route, 'index.html')])) {
+      const pad = join(WORTEL, kandidaat);
+      try { return readFileSync(pad, 'utf8'); } catch { /* volgende vorm */ }
+    }
+    return null;
+  };
+  const tel = (html) => {
+    const main = (html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [, ''])[1];
+    const hrefs = [...main.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map((m) => m[1]);
+    return new Set(hrefs
+      .filter((h) => h.startsWith('/'))
+      .map((h) => h.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/')
+      .filter((h) => index.has(h))).size;
+  };
+
+  const gegenereerd = [];
+  const bestaand = [];
+  for (const r of idx) {
+    const html = bestandVan(r.route);
+    if (!html) continue;
+    (r.bestaand ? bestaand : gegenereerd).push(tel(html));
+  }
+  assert.equal(gegenereerd.length, INTERNE_LINKS.gegenereerd_aantal);
+  assert.equal(bestaand.length, INTERNE_LINKS.bestaand_aantal);
+  assert.equal(Math.min(...gegenereerd), INTERNE_LINKS.gegenereerd_laagste);
+  assert.equal(Math.max(...gegenereerd), INTERNE_LINKS.gegenereerd_hoogste);
+  assert.equal(Math.max(...bestaand), INTERNE_LINKS.bestaand_hoogste,
+    'de met de hand geschreven pagina’s dragen hun navigatie niet meer buiten <main>');
+  assert.equal(INTERNE_LINKS.ondergrens, INTERNE_LINKS.gegenereerd_laagste,
+    'de ondergrens is niet meer de laagste gemeten waarde');
+});
+
+test('elke interne link bestaat als INDEX-route, en draagt de reden van zijn verband', () => {
+  const index = indexRoutes();
+  for (const k of alleKandidaten()) {
+    const links = interneLinksVoor(k);
+    const gezien = new Set();
+    for (const l of links) {
+      assert.ok(index.has(l.url), `${k.url} verwijst naar ${l.url}, geen INDEX-route`);
+      assert.notEqual(l.url, `/${k.route}`, `${k.url} verwijst naar zichzelf`);
+      assert.ok(!gezien.has(l.url), `${k.url} verwijst twee keer naar ${l.url}`);
+      gezien.add(l.url);
+      assert.ok(l.waarom && l.waarom.length > 8, `${k.url} → ${l.url}: geen reden`);
+      assert.doesNotMatch(l.tekst, /\bundefined\b|\bNaN\b/, `${k.url} → ${l.url}: gat in de linktekst`);
+    }
+  }
+});
+
+test('de stamregel vindt een echt verband en geen toevallige lettergroep', () => {
+  assert.equal(STAMLENGTE, 7);
+  assert.equal(gedeeldeStam('congestieverzachter', 'netcongestie'), 'congestie');
+  assert.equal(gedeeldeStam('batterij', 'batterijdegradatie'), 'batterij');
+  /* Te kort om een onderwerp te heten. */
+  assert.equal(gedeeldeStam('kantoor', 'kantoren'), null);
+  assert.equal(gedeeldeStam('netbeheerder', 'microgrids'), null);
+
+  /* EN DE REGEL DIE DE STAMREGEL BRUIKBAAR MAAKT: een stam die zelf een leeg
+     woord is, levert geen link op. Zonder die regel kreeg
+     /verplichtingen/label-c-kantoor vier links naar 'energie*'-pagina's waar
+     zij niets mee te maken heeft. */
+  assert.equal(gedeeldeStam('energielabel', 'energieadvies'), 'energie');
+  const k = alleKandidaten().find((x) => x.url === '/verplichtingen/label-c-kantoor');
+  assert.ok(k, 'de kandidaat label-c-kantoor bestaat niet meer');
+  const routes = interneLinksVoor(k).map((l) => l.url);
+  for (const fout of ['/energieadvies', '/kennis/energiehandel-en-flexibiliteit',
+    '/kennis/energieprestatie-meten', '/systeem-energieopslag']) {
+    assert.ok(!routes.includes(fout), `${fout} is een valse verwantschap op de stam 'energie'`);
+  }
+});
+
+test('de twee lezers van routes.json beschrijven dezelfde routes, met en zonder streep', () => {
+  /* `besluit.mjs` en `publicatiegereed.mjs` lezen beide data/seo/routes.json en
+     filteren beide op staat INDEX, in een andere vorm en om een andere reden.
+     Deze toets houdt vast dat zij niet uiteenlopen: zou een van de twee een
+     ander filter krijgen, dan zou `isVrijgegeven()` een route vrijgeven die de
+     linkcontrole niet bestaat vindt, of omgekeerd. */
+  const reg = JSON.parse(readFileSync(join(WORTEL, 'data', 'seo', 'routes.json'), 'utf8'));
+  const uitRegister = new Set((reg.routes || [])
+    .filter((r) => r.staat === 'INDEX')
+    .map((r) => `/${r.route}`.replace(/\/+$/, '') || '/'));
+  assert.deepEqual([...indexRoutes()].sort(), [...uitRegister].sort());
+
+  /* En de vrijgavekant leest dezelfde verzameling: een route die hier bestaat,
+     is daar zonder streep bekend. `nieuws` is de enige vrijgegeven route. */
+  assert.ok(indexRoutes().has('/nieuws'), 'de vrijgegeven route nieuws is geen INDEX-route meer');
+});
+
+test('elke productsleutel in de oplossingstabel wijst naar een bestaande INDEX-route', () => {
+  const index = indexRoutes();
+  for (const [product, route] of Object.entries(OPLOSSINGSROUTE_PER_PRODUCT)) {
+    assert.ok(index.has(`/${route}`), `${product} → /${route} is geen INDEX-route`);
+  }
+});
+
+/* ============================================================================
+   7 · DE BATCH ALS GEHEEL — HET GETAL DAT STIL VERJAARDE
+   ========================================================================== */
+
+function batch(publicatiegereed) {
+  const besluiten = beslisAlles(alleKandidaten(), { nu: NU });
+  const rijen = [];
+  for (const b of besluiten) {
+    if (b.besluit.status !== STATUS.WACHT_OP_VRIJGAVE
+      && b.besluit.status !== STATUS.GEPUBLICEERD) continue;
+    const links = publicatiegereed ? interneLinksVoor(b.kandidaat) : [];
+    rijen.push({
+      kandidaat: b.kandidaat,
+      besluit: b.besluit,
+      html: paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie, {
+        publicatiegereed, interneLinks: links,
+      }),
+    });
+  }
+  return { rijen, uitslag: controleerBatch(rijen, { publicatiegereed }) };
+}
+
+test('BATCHSTAND reproduceert — het getal in de code is het getal van de meting', () => {
+  /* G-4b5daa85: geen toets hield het aantal publicatiegerede pagina's vast, en
+     daardoor stond er maanden '9 door alle zes poorten' terwijl de meting 8
+     gaf. Deze toets rekent elk getal van BATCHSTAND opnieuw na. */
+  const t = telling(beslisAlles(alleKandidaten(), { nu: NU }));
+  assert.equal(t.kandidaten, BATCHSTAND.kandidaten);
+  assert.equal(t.door, BATCHSTAND.door_alle_poorten);
+
+  assert.equal(batch(false).uitslag.publicatiegereed, BATCHSTAND.alle_twaalf_pilot);
+  assert.equal(batch(true).uitslag.publicatiegereed, BATCHSTAND.alle_twaalf_publicatiegereed);
+});
+
+test('DE PUBLICATIEGEREDE VARIANT HAALT MEER §24-CONTROLES DAN DE PILOTVARIANT', () => {
+  /* De uitspraak die G-bea3d53e vraagt, als vergelijking en niet als belofte.
+     ROOD OP DE OUDE CODE: daar bestond maar één variant. */
+  const pilot = batch(false).uitslag;
+  const gereed = batch(true).uitslag;
+  assert.equal(pilot.kandidaten, gereed.kandidaten);
+  assert.ok(gereed.publicatiegereed > pilot.publicatiegereed,
+    `publicatiegereed ${gereed.publicatiegereed} tegenover pilot ${pilot.publicatiegereed}`);
+  /* En per controle: geen enkele controle wordt in de publicatiegerede variant
+     SLECHTER, op de twee na die in de pilotvorm juist de pilotvorm meten. */
+  for (const c of CONTROLES_24) {
+    if (['canonicals', 'structured_data', 'indexeerbaarheid'].includes(c.sleutel)) continue;
+    assert.ok(gereed.per_controle[c.sleutel].ok >= pilot.per_controle[c.sleutel].ok,
+      `${c.sleutel} gaat achteruit in de publicatiegerede variant`);
+  }
+  /* De interne links zijn de controle die in de pilotvorm NIET te halen is. */
+  assert.equal(pilot.per_controle.interne_links.ok, 0);
+  assert.ok(gereed.per_controle.interne_links.ok > 0);
+});
+
+test('controleerKandidaat noemt een niet-gedraaide poort nooit als een ja', () => {
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  /* Een besluit waaruit een poort is weggehaald: de controle die erop leunt
+     hoort false te zijn met de reden, en niet true bij gebrek aan bewijs. */
+  const zonderP7 = { ...b, poorten: b.poorten.filter((p) => p.poort !== 'P7_BRONRECHTEN') };
+  const u = controleerKandidaat(k, zonderP7, null);
+  assert.equal(u.controles.bronrechten.ok, false);
+  assert.match(u.controles.bronrechten.waarom, /niet gedraaid is geen ja/);
+  /* En zonder bestand falen alle vijf artefactcontroles met diezelfde logica. */
+  for (const sleutel of ARTEFACTCONTROLES) {
+    assert.equal(u.controles[sleutel].ok, false, `${sleutel} is ok zonder bestand`);
+    assert.match(u.controles[sleutel].waarom, /geen gerenderd bestand/);
+  }
+  assert.equal(u.publicatiegereed, false);
+});
+
+test('DE VOLLEDIGE HERBEOORDELING IS MOGELIJK, EN ZIJ LEVERT GEEN ENKELE KANDIDAAT EXTRA', () => {
+  /* §24 vraagt "Herbeoordeel alle bestaande publicatiekandidaten". Dat kon niet:
+     elke geografische familie had een vaste steekproefgrens in haar
+     functiesignatuur en de pilot gaf er geen opties aan mee.
+
+     DE UITKOMST WEERLEGT DE AANNAME uit het gatenregister, en daarom staat zij
+     als toets vast en niet als alinea. Alle 1.465 kandidaten beoordelen levert
+     exact dezelfde 8 op; de oorzaak is P1, niet de steekproefgrens. Wordt dat
+     ooit anders, dan is deze toets rood en hoort iemand te kijken waarom. */
+  const families = Object.keys(FAMILIEBOUWERS);
+  const ks = alleKandidaten({ steekproef: volledigeSteekproef(families) });
+  assert.equal(ks.length, VOLLEDIGE_HERBEOORDELING.kandidaten);
+
+  const perFamilie = {};
+  for (const k of ks) perFamilie[k.familie] = (perFamilie[k.familie] || 0) + 1;
+  assert.deepEqual(perFamilie, { ...VOLLEDIGE_HERBEOORDELING.per_familie });
+
+  const t = telling(beslisAlles(ks, { nu: NU }));
+  assert.equal(t.door, VOLLEDIGE_HERBEOORDELING.door_alle_poorten);
+  assert.equal(t.door, BATCHSTAND.door_alle_poorten,
+    'de volledige run levert een ander aantal dan de steekproef; dan is de aanname tóch waar');
+  assert.equal(t.per_poort_eerste.P1_VRAAGBEWIJS, VOLLEDIGE_HERBEOORDELING.eerste_weigering_p1);
+  /* En het gaat werkelijk om DEZELFDE acht routes en niet om acht andere. */
+  const volledig = beslisAlles(ks, { nu: NU })
+    .filter((x) => x.besluit.status === STATUS.WACHT_OP_VRIJGAVE)
+    .map((x) => x.kandidaat.url).sort();
+  const steekproef = beslisAlles(alleKandidaten(), { nu: NU })
+    .filter((x) => x.besluit.status === STATUS.WACHT_OP_VRIJGAVE)
+    .map((x) => x.kandidaat.url).sort();
+  assert.deepEqual(volledig, steekproef);
+});
+
+test('elke poort van het besluit wordt door precies één §24-controle gelezen', () => {
+  /* Zonder deze toets kan er een poort bijkomen die in de controlelijst nergens
+     terugkomt, en dan belooft de lijst twaalf controles die niet alle acht
+     poorten dekken. */
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  const html = paginaHtml(k, b, b.conversie, { publicatiegereed: true, interneLinks: interneLinksVoor(k) });
+  const u = controleerKandidaat(k, b, html, { publicatiegereed: true });
+  const genoemd = new Set();
+  for (const c of CONTROLES_24) {
+    if (c.laag !== 'KANDIDAAT') continue;
+    for (const [naam] of POORTEN) {
+      if (c.waar.includes(naam)) genoemd.add(naam);
+    }
+  }
+  for (const [naam] of POORTEN) {
+    assert.ok(genoemd.has(naam), `poort ${naam} komt in geen enkele §24-controle terug`);
+  }
+  assert.equal(Object.keys(u.controles).length, 12);
+});

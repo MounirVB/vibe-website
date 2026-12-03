@@ -6,7 +6,7 @@
 
    Bouwt alle kandidaten, laat `besluit.mjs` over elk van hen beslissen, en
    schrijft ALLEEN de goedgekeurde kandidaten als HTML-bestand weg. Van elke
-   kandidaat — ook de geweigerde — komt het volledige besluit met alle zes
+   kandidaat — ook de geweigerde — komt het volledige besluit met alle acht
    poorten in `besluiten.json`.
 
    PUBLICEERT NIETS. Raakt geen bestaande .html, geen sitemap, geen
@@ -47,26 +47,132 @@
    WAT 'MINSTENS DERTIG' IN PSEO-02 BETEKENT: EEN OPEN KEUZE, NIET AAN DEZE
    MODULE. De backlogregel heet 'Lokale pilot met minstens dertig
    kandidaatpaginas' (docs/autonoom/backlog.mjs, status TODO). Gemeten uitkomst
-   van dit script op 2026-11-30: 78 kandidaten beoordeeld, 9 door alle zes
-   poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 78 ≥ 30, en
+   van dit script op 2026-12-03: 84 kandidaten beoordeeld, 8 door alle acht
+   poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 84 ≥ 30, en
    `test/besluit.test.mjs` houdt die ondergrens vast. Onder de lezing 'dertig
-   PAGINA'S die door alle poorten komen' niet: 9 < 30. Dit script kiest niet
+   PAGINA'S die door alle poorten komen' niet: 8 < 30. Dit script kiest niet
    tussen die twee lezingen en verlaagt geen drempel om aan een getal te komen —
    dat zou precies de engine opleveren die pagina's maakt omdat het kan. Beide
    getallen staan in de uitvoer, zodat de keuze zichtbaar bij een mens ligt.
+
+   HIER STOND '9 DOOR ALLE ZES POORTEN' EN DAT WAS VERJAARD. Gemeten op
+   2026-12-03, vóór en na de uitbreiding naar acht poorten: 8. Een getal in een
+   prozaregel verjaart stil, en daarom staat het nu óók als constante in
+   `BATCHSTAND` hieronder, met `test/publicatiegereed.test.mjs` eronder.
    ========================================================================== */
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { alleKandidaten } from './kandidaten.mjs';
+import { FAMILIEBOUWERS } from './entiteiten.mjs';
 import { beslisAlles, telling, STATUS, STATUSVOLGORDE, POORTEN } from './besluit.mjs';
 import { paginaHtml } from './pagina.mjs';
 import { PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11 } from './overlap.mjs';
+import {
+  CONTROLES_24, controleerBatch, interneLinksVoor, INTERNE_LINKS,
+} from './publicatiegereed.mjs';
 import { esc } from '../lib/sjabloon.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
+
+/* ============================================================================
+   DE STAND VAN DE BATCH — GEMETEN EN MACHINAAL VASTGEHOUDEN
+   ----------------------------------------------------------------------------
+   Deze getallen staan hier als CONSTANTE en niet als prozaregel, om precies de
+   reden die `CONVERSIEBLOK` in pagina.mjs al noemt: een prozaregel verjaart
+   stil. Het is hier ook werkelijk gebeurd — de kop van deze module schreef
+   maanden '9 door alle zes poorten' terwijl de meting 8 gaf.
+
+   MEETWIJZE (reproduceerbaar):
+     node scripts/seo/pseo/pilot.mjs --map <een map buiten de werkboom>
+     node scripts/seo/pseo/pilot.mjs --map <een map buiten de werkboom> --publicatiegereed
+   `test/publicatiegereed.test.mjs` rekent elk getal hieronder na uit de code
+   zelf; wijkt er één af, dan is de toets rood en moet dit blok worden
+   bijgewerkt in plaats van dat een lezer een getal naleest dat niet meer klopt.
+   ========================================================================== */
+export const BATCHSTAND = Object.freeze({
+  kandidaten: 84,
+  door_alle_poorten: 8,
+  /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
+     per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
+     hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
+     eis 'interne links' niet, want het draagt er geen.
+
+     DE TWEE GETALLEN ZIJN VERSCHILLEND EN DAT IS HET PUNT. Vóór de
+     publicatiegerede variant bestond er geen enkel bestand waarop de vijf
+     artefactcontroles konden slagen; nu zijn er 2. De overige 6 falen op
+     'interne links' omdat het routeregister voor hun onderwerp minder dan
+     INTERNE_LINKS.ondergrens verwante INDEX-routes draagt, en §22 verbiedt een
+     link bijzetten om aan een aantal te komen. */
+  alle_twaalf_pilot: 0,
+  alle_twaalf_publicatiegereed: 2,
+  gemeten_op: '2026-12-03',
+});
+
+/* ============================================================================
+   DE VOLLEDIGE HERBEOORDELING — EN WAT ZIJ WEERLEGT
+   ----------------------------------------------------------------------------
+   §24 begint met "Herbeoordeel alle bestaande publicatiekandidaten". De pilot
+   draait met opzet een deterministische STEEKPROEF per geografische familie
+   (vier gemeenten, vier gemeente×product, drie terreinen, en zo verder), en dat
+   stond als beperking in het gatenregister: de geografische families zouden
+   zijn "afgeknepen tot een steekproef", met de suggestie dat een volledige
+   beoordeling meer kandidaten door de poorten zou brengen.
+
+   DAT IS GEMETEN EN HET IS NIET WAAR. `--volledig` haalt elke grens weg en
+   beoordeelt ALLE entiteiten die de elf families kunnen opleveren. Gemeten op
+   2026-12-03: 1.465 kandidaten in plaats van 84, en exact DEZELFDE 8 komen door
+   — nul extra. De oorzaak staat in de telling per poort: P1_VRAAGBEWIJS weigert
+   1.403 van de 1.465 als eerste, omdat het entiteitregister voor juist die
+   soorten geen positief advies draagt (gemeente UITSTELLEN, gemeente×product
+   geen rij, bedrijventerrein AFWIJZEN, netbeheerder×gemeente AFWIJZEN,
+   woonplaats geen rij, vastgoedtype UITSTELLEN).
+
+   DE WEG NAAR DE 30-50 VAN §24 LOOPT DUS NIET VIA DE STEEKPROEFGRENS. Hij loopt
+   via de dertien registerrijen met advies BOUWEN of PROEF die nog geen familie
+   in deze engine hebben; dat is een andere post en hij is in deze ronde niet
+   gedaan. Een grens oprekken die niets oplevert, zou alleen de indruk van meer
+   werk geven.
+
+   DE STEEKPROEF BLIJFT DE STANDAARD. Niet uit voorzichtigheid, maar omdat de
+   volledige run niets toevoegt aan de uitkomst en wel 1.465 besluiten in
+   `besluiten.json` zet waarin de acht die er zijn doorgekomen niet meer te
+   vinden zijn.
+   ========================================================================== */
+export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
+  kandidaten: 1465,
+  door_alle_poorten: 8,
+  eerste_weigering_p1: 1403,
+  per_familie: Object.freeze({
+    netbeheerder: 7,
+    transportvorm: 39,
+    verplichting: 13,
+    gemeente: 342,
+    gemeente_product: 342,
+    bedrijventerrein: 338,
+    initiatief: 10,
+    netbeheerder_gemeente: 342,
+    provincie: 12,
+    woonplaats: 12,
+    vastgoedtype: 8,
+  }),
+  gemeten_op: '2026-12-03',
+  gemeten_met: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig',
+});
+
+/* Geen grens. `Number.MAX_SAFE_INTEGER` en niet `Infinity`: `slice()` met
+   Infinity werkt wel, maar een vergelijking `uit.length >= Infinity` in de
+   familiebouwers zou nooit waar worden en dat leest als een lus zonder uitgang. */
+export const GEEN_GRENS = Number.MAX_SAFE_INTEGER;
+
+/** De steekproefopties voor een volledige herbeoordeling. */
+export function volledigeSteekproef(families) {
+  const uit = {};
+  for (const f of families) uit[f] = { max: GEEN_GRENS };
+  return uit;
+}
 
 const argv = process.argv.slice(2);
 const vlag = (n, d = null) => {
@@ -121,7 +227,7 @@ function indexHtml(besluiten, t, map) {
 <body>
 <div class="vlag">LOKALE PILOT — NIETS HIERVAN IS GEPUBLICEERD. Geen sitemap, geen routeregister, geen bestaande pagina aangeraakt.</div>
 <main>
-  <h1>PSEO-02 · ${t.kandidaten} kandidaten, ${t.door} door alle zes poorten</h1>
+  <h1>PSEO-02 · ${t.kandidaten} kandidaten, ${t.door} door alle acht poorten</h1>
 
   <p>Van <b>${t.kandidaten}</b> kandidaten wachten <b>${t.door}</b> op een
   menselijke vrijgave en zijn er <b>${t.geweigerd}</b> geweigerd. Geen enkele
@@ -134,7 +240,7 @@ function indexHtml(besluiten, t, map) {
   <ul>
     <li>dertig <b>kandidaten</b> beoordeeld: <b>${t.kandidaten}</b> —
       ${t.kandidaten >= 30 ? 'gehaald' : 'niet gehaald'}</li>
-    <li>dertig <b>pagina&rsquo;s</b> die door alle zes poorten komen: <b>${t.door}</b> —
+    <li>dertig <b>pagina&rsquo;s</b> die door alle acht poorten komen: <b>${t.door}</b> —
       ${t.door >= 30 ? 'gehaald' : 'niet gehaald'}</li>
   </ul>
   <p>Welke van die twee lezingen geldt, is een besluit van een mens. Dit script
@@ -182,7 +288,7 @@ ${besluiten.map(rij).join('\n')}
   </table>
 
   <p style="margin-top:2rem"><code>besluiten.json</code> in deze map draagt per kandidaat
-  alle zes poorten met hun meting.</p>
+  alle acht poorten met hun meting.</p>
 </main>
 </body>
 </html>
@@ -225,21 +331,33 @@ function hoofd() {
   if (heeft('schoon') && existsSync(paginamap)) rmSync(paginamap, { recursive: true, force: true });
   mkdirSync(paginamap, { recursive: true });
 
-  const kandidaten = alleKandidaten();
+  const publicatiegereed = heeft('publicatiegereed');
+  const volledig = heeft('volledig');
+  const kandidaten = volledig
+    ? alleKandidaten({ steekproef: volledigeSteekproef(Object.keys(FAMILIEBOUWERS)) })
+    : alleKandidaten();
   const besluiten = beslisAlles(kandidaten);
   const t = telling(besluiten);
 
   let geschreven = 0;
+  /* De rijen voor de §24-controlelijst: per goedgekeurde kandidaat het bestand
+     zoals het werkelijk op schijf staat. De controle leest dus niet een tweede
+     rendering maar dezelfde tekst. */
+  const batchrijen = [];
   for (const b of besluiten) {
     const door = b.besluit.status === STATUS.WACHT_OP_VRIJGAVE
       || b.besluit.status === STATUS.GEPUBLICEERD;
     if (!door) continue;
-    writeFileSync(
-      join(paginamap, b.kandidaat.bestand),
-      paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie)
-    );
+    const links = publicatiegereed ? interneLinksVoor(b.kandidaat) : [];
+    const html = paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie, {
+      publicatiegereed,
+      interneLinks: links,
+    });
+    writeFileSync(join(paginamap, b.kandidaat.bestand), html);
+    batchrijen.push({ kandidaat: b.kandidaat, besluit: b.besluit, html });
     geschreven += 1;
   }
+  const controle24 = controleerBatch(batchrijen, { publicatiegereed });
 
   /* Het besluitenbestand. `tekstShingles` gaat er NIET in: dat is een Set van
      honderden woordreeksen per kandidaat en maakt het bestand onleesbaar
@@ -247,11 +365,21 @@ function hoofd() {
   writeFileSync(
     join(map, 'besluiten.json'),
     `${JSON.stringify({
-      _toelichting: 'Per kandidaatpagina het publicatiebesluit met alle zes poorten en hun meting. '
+      _toelichting: 'Per kandidaatpagina het publicatiebesluit met alle acht poorten en hun meting. '
         + 'Niets hiervan is gepubliceerd.',
-      _gemaakt_met: 'node scripts/seo/pseo/pilot.mjs',
-      _drempels: { PILOTDREMPEL, KERNSIGNAAL_DREMPEL, poort11: POORT11 },
+      _gemaakt_met: `node scripts/seo/pseo/pilot.mjs${publicatiegereed ? ' --publicatiegereed' : ''}`,
+      _drempels: {
+        PILOTDREMPEL, KERNSIGNAAL_DREMPEL, poort11: POORT11, interne_links: INTERNE_LINKS,
+      },
       telling: t,
+      /* DE TWAALF CONTROLES VAN §24, OVER DE BESTANDEN DIE ER WERKELIJK STAAN.
+         `publicatiegereed: false` betekent dat de vijf artefactcontroles de
+         PILOTVORM als de juiste vorm meten; zie de kop van pagina.mjs. */
+      controlelijst_24: {
+        variant: publicatiegereed ? 'PUBLICATIEGEREED' : 'PILOT',
+        controles: CONTROLES_24,
+        uitslag: controle24,
+      },
       besluiten: besluiten.map((b) => ({
         familie: b.kandidaat.familie,
         entiteit: b.kandidaat.entiteitsleutel,
@@ -289,7 +417,7 @@ function hoofd() {
   console.log('');
   console.log(`PSEO-02 VRAAGT 'MINSTENS DERTIG'. Twee lezingen, beide gemeten:`);
   console.log(`  dertig KANDIDATEN beoordeeld                 ${t.kandidaten} ${t.kandidaten >= 30 ? '≥ 30  GEHAALD' : '< 30  NIET GEHAALD'}`);
-  console.log(`  dertig PAGINA'S door alle zes poorten        ${t.door} ${t.door >= 30 ? '≥ 30  GEHAALD' : '< 30  NIET GEHAALD'}`);
+  console.log(`  dertig PAGINA'S door alle acht poorten       ${t.door} ${t.door >= 30 ? '≥ 30  GEHAALD' : '< 30  NIET GEHAALD'}`);
   console.log('  Welke lezing geldt, is een besluit van een mens. Dit script verlaagt geen');
   console.log('  drempel om aan een getal te komen; zie de kop van pilot.mjs.');
   console.log('');
@@ -305,6 +433,20 @@ function hoofd() {
   for (const [f, v] of Object.entries(t.per_familie)) {
     console.log(`  ${f.padEnd(24)} ${String(v.door).padStart(3)} / ${String(v.kandidaten).padStart(3)}`);
   }
+  console.log('');
+  console.log(volledig
+    ? `VOLLEDIGE HERBEOORDELING (--volledig): elke grens per familie is weggehaald, ${t.kandidaten} kandidaten`
+    : `STEEKPROEF (standaard): ${t.kandidaten} kandidaten. Geef --volledig voor ALLE entiteiten; `
+      + `gemeten op ${VOLLEDIGE_HERBEOORDELING.gemeten_op} gaf dat ${VOLLEDIGE_HERBEOORDELING.kandidaten} `
+      + `kandidaten en dezelfde ${VOLLEDIGE_HERBEOORDELING.door_alle_poorten} door de poorten`);
+  console.log('');
+  console.log(`DE TWAALF CONTROLES VAN §24, OVER DE ${controle24.kandidaten} GESCHREVEN BESTANDEN`);
+  console.log(`  variant: ${publicatiegereed ? 'PUBLICATIEGEREED' : 'PILOT (geef --publicatiegereed voor de andere)'}`);
+  for (const c of CONTROLES_24) {
+    const u = controle24.per_controle[c.sleutel];
+    console.log(`  ${c.naam.padEnd(24)} ${String(u.ok).padStart(3)} ok / ${String(u.niet_ok).padStart(3)} niet · ${c.laag.toLowerCase()} · ${c.waar}`);
+  }
+  console.log(`  BESTANDEN DIE ALLE TWAALF HALEN           ${controle24.publicatiegereed} van ${controle24.kandidaten}`);
   console.log('');
   console.log(`${geschreven} pagina('s) geschreven in ${paginamap}`);
   console.log(`besluiten: ${join(map, 'besluiten.json')}`);

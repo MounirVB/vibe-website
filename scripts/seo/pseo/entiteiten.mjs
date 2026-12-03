@@ -61,10 +61,14 @@ import {
   VORMSTATUS, laadRegister, laadBewijsregister, laadGemeenten,
   isVerouderd, verouderdWaarom, LANDELIJK_VOORBEHOUD,
 } from '../../rapport/netbeheerder-intelligence.mjs';
+import { lees as leesProfiel, STANDAARDMAP as PROFIELENMAP } from '../../rapport/gebiedsprofielen/opslag.mjs';
+import { voorSeo } from '../../rapport/gebiedsprofielen/profiel.mjs';
+import { VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
 export const ENTITEITREGISTERPAD = join(HIER, 'data', 'entiteitregister.json');
+export const GEBIEDSPROFIELENMAP = PROFIELENMAP;
 
 const lees = (...p) => JSON.parse(readFileSync(join(WORTEL, ...p), 'utf8'));
 
@@ -73,6 +77,18 @@ const lees = (...p) => JSON.parse(readFileSync(join(WORTEL, ...p), 'utf8'));
  * een pagina die zijn eigen cijfer niet heeft bekeken.
  */
 const tel = (n, enkel, meer) => `${n} ${n === 1 ? enkel : meer}`;
+
+/* Een naam naar een URL-veilige sleutel. Dezelfde regel als `slug()` in
+   kandidaten.mjs; die functie is daar niet geëxporteerd en de twee horen gelijk
+   te blijven, dus houdt `test/entiteiten-nieuwe-families.test.mjs` vast dat zij
+   op dezelfde invoer hetzelfde opleveren. */
+export function slugify(s) {
+  return String(s)
+    .toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 /* GEMETEN NAAD. `laadGemeenten()` in netbeheerder-intelligence.mjs geeft de
    LIJST terug en niet het bestandsobject: die functie doet zelf al
@@ -203,6 +219,46 @@ export const FAMILIES = Object.freeze({
     entiteit: 'gebied',
     subjectmodule: 'gebied',
     bron: 'data/geo/provincies.json',
+  },
+  /* ------------------------------------------------------------------------
+     FAMILIE 10 EN 11 · DE TWEE SOORTEN DIE §23 NOEMT EN DIE HIER ONTBRAKEN
+
+     §23 vraagt landingspagina's voor zeven soorten: gemeenten, WOONPLAATSEN,
+     bedrijventerreinen, netgebieden, lokale initiatieven, VASTGOEDTYPEN en
+     lokale energieproblematiek. Van die zeven hadden woonplaats en
+     vastgoedtype geen familie, en daarmee kon de engine over die twee niets
+     zeggen — ook niet dat zij niet mogen. Een soort zonder familie is geen
+     weigering maar een blinde vlek, en dat is het verschil dat deze twee
+     dichten.
+
+     BEIDE KOMEN ER MET DE REGISTERRIJ DIE ER WERKELIJK VOOR STAAT, en die
+     rijen zijn niet positief. Dat is de uitkomst en niet een tekort:
+       · woonplaats — het entiteitregister draagt GEEN rij voor een woonplaats
+         of een plaatsnaam. `registerrij: null` geeft dus ADVIES.ONGEMETEN en
+         P1 weigert met de reden dat de zoekvraag voor deze soort nooit is
+         gemeten. Precies dat is er met de geografische as misgegaan.
+       · vastgoedtype — het register draagt 'Energielabel per gebouwtype en
+         EP-Online als databron' en zet die op UITSTELLEN. Dat is de rij die
+         over een gebouwTYPE gaat; 'Commercieel vastgoedobject / adres (eigen
+         projectobjecten)' staat op PROEF maar gaat over één OBJECT en niet
+         over een type, en die rij hier gebruiken zou een gunstiger advies
+         lenen van een andere entiteitsoort.
+     ------------------------------------------------------------------------ */
+  woonplaats: {
+    label: 'Woonplaats',
+    registerrij: null,
+    entiteit: 'gebied',
+    subjectmodule: 'gebied',
+    bron: 'data/geo/plaatsresolutie.json',
+  },
+  vastgoedtype: {
+    label: 'Vastgoedtype',
+    registerrij: 'Energielabel per gebouwtype en EP-Online als databron',
+    entiteit: 'pand',
+    /* De modulesleutel uit scripts/rapport/modules.mjs die het GEBOUW draagt;
+       `gebouw` bestaat daar niet, `gebouwkenmerken` wel. */
+    subjectmodule: 'gebouwkenmerken',
+    bron: 'VASTGOEDTYPEN uit scripts/rapport/contracten.mjs',
   },
 });
 
@@ -545,6 +601,105 @@ export function verplichtingen() {
 }
 
 /* ============================================================================
+   DE GEBIEDSPROFIELEN — DE LAAG DIE §23 EN §24 BIJ NAAM NOEMEN
+   ----------------------------------------------------------------------------
+   `data/gebiedsprofielen/` draagt per gemeente een vooraf berekend profiel.
+   Gemeten op 3 december 2026 uit `index.json`: 342 profielen, alle van de soort
+   `gemeente`, jaargang 2026, 0 onleesbaar, elk met 4 gevulde velden.
+
+   DE PROJECTIE WORDT NIET HIER GEMAAKT. `voorSeo()` in
+   scripts/rapport/gebiedsprofielen/profiel.mjs doet dat al, en zij draagt twee
+   poorten die een eigen projectie hier zou missen: `publiek: true` in het
+   veldenboek ÉN `publiek: true` in RECHTEN voor de bron van dat veld. EP-Online
+   en de capaciteitskaart staan daar op false, en zo'n veld hoort nooit op een
+   gegenereerde pagina. Deze module roept die functie dus aan en kijkt niet zelf
+   in `profiel.velden`.
+
+   `leesProfiel()` KRIJGT EEN PADARGUMENT MEE, en dat is de naad die
+   eindrapport.md:503 beschrijft: een module die zijn bron zonder pad leest, kan
+   een bronversie uit een andere opslag nooit bereiken. Daarom reist
+   `profielenmap` van `alleEntiteiten()` tot hier.
+   ========================================================================== */
+
+/**
+ * De SEO-projectie van het gebiedsprofiel van één gemeente, of de reden dat er
+ * geen is.
+ *
+ * Een ontbrekend profiel is NOOIT een lege uitkomst die als nul leest: de
+ * uitkomst draagt `ok: false` met de reden, en de familie zet die reden onder
+ * "Wat hier niet staat".
+ */
+export function gebiedsprofielVoor(gemeentecode, { profielenmap = GEBIEDSPROFIELENMAP, jaargang = 2026 } = {}) {
+  const gebied = { soort: 'gemeente', identificatie: `GM${gemeentecode}`, jaargang };
+  let r;
+  try {
+    r = leesProfiel(gebied, { wortel: profielenmap });
+  } catch (e) {
+    return { ok: false, waarom: `het gebiedsprofiel is niet te lezen: ${e.message}`, velden: [] };
+  }
+  if (!r?.ok || !r.profiel) {
+    return {
+      ok: false,
+      waarom: `voor GM${gemeentecode} staat geen profiel in ${profielenmap}`
+        + `${r?.waarom ? `: ${r.waarom}` : ''}`,
+      velden: [],
+    };
+  }
+  const seo = voorSeo(r.profiel);
+  if (!seo.ok) return { ok: false, waarom: seo.waarom, velden: [] };
+  return {
+    ok: true,
+    pad: r.pad,
+    gebied: seo.gebied,
+    peildatum: seo.peildatum,
+    dataversie: seo.dataversie,
+    velden: seo.velden,
+    geweerd: seo.geweerd,
+    credits: seo.credits,
+  };
+}
+
+/* Een getal met zijn eenheid, in Nederlandse schrijfwijze. Een pagina die
+   '119223 panden' schrijft, leest als een pagina die haar eigen cijfer niet
+   heeft bekeken. */
+const NL = new Intl.NumberFormat('nl-NL');
+const cijfer = (v, eenheid) => (typeof v === 'number'
+  ? `${NL.format(v)}${eenheid ? ` ${eenheid}` : ''}`
+  : `${v}${eenheid ? ` ${eenheid}` : ''}`);
+
+/**
+ * De gemeten velden van een gebiedsprofiel als feiten, en zijn bronnen als
+ * bronnen met een peildatum.
+ *
+ * DE PEILDATUM GAAT MEE ALS `opgehaald`. Zonder die datum weigert de
+ * actualiteitspoort P8 de kandidaat met "de bron draagt geen ophaaldatum" — en
+ * dat deed zij, gemeten op 3 december 2026, voor alle vier gemeentekandidaten.
+ */
+function profielFeitenEnBronnen(profiel) {
+  const feiten = [];
+  const bronnen = [];
+  if (!profiel.ok) return { feiten, bronnen };
+  for (const v of profiel.velden) {
+    feiten.push(`${v.titel}: ${cijfer(v.waarde, v.eenheid)} — ${v.dekking}`);
+  }
+  const perBron = new Map();
+  for (const v of profiel.velden) {
+    if (!perBron.has(v.bron)) perBron.set(v.bron, { credit: v.credit, peildatum: v.peildatum, velden: [] });
+    perBron.get(v.bron).velden.push(v.sleutel);
+  }
+  for (const [naam, b] of perBron) {
+    bronnen.push({
+      naam: `${naam} — ${b.velden.join(', ')} uit het gebiedsprofiel`,
+      url: null,
+      opgehaald: b.peildatum || profiel.peildatum,
+      licentie: b.credit || null,
+      gebiedsprofiel: profiel.dataversie,
+    });
+  }
+  return { feiten, bronnen };
+}
+
+/* ============================================================================
    FAMILIE 4 TOT 9 · DE FAMILIES DIE ER STAAN OM GEWEIGERD TE WORDEN
    ----------------------------------------------------------------------------
    Elk met een deterministische steekproef, zodat de pilot elke keer dezelfde
@@ -552,13 +707,25 @@ export function verplichtingen() {
    alfabetisch op sleutel en niet toevallig.
    ========================================================================== */
 
-export function gemeenten({ max = 4 } = {}) {
+export function gemeenten({ max = 4, profielenmap = GEBIEDSPROFIELENMAP } = {}) {
   const lijst = gemeentelijst().slice().sort((a, b) => a.slug.localeCompare(b.slug));
   const bewijs = laadBewijsregister();
+  const geo = lees('data', 'geo', 'gemeenten.json');
   return lijst.slice(0, max).map((g) => {
     const nb = bewijs.per_gemeente?.[g.gemeentecode];
     const feiten = [`gemeente ${g.naam}, gemeentecode ${g.gemeentecode}, provincie ${g.provincie}`];
     if (nb?.netbeheerder) feiten.push(`netbeheerder elektriciteit: ${nb.netbeheerder} (${nb.zekerheid})`);
+
+    const profiel = gebiedsprofielVoor(g.gemeentecode, { profielenmap });
+    const uitProfiel = profielFeitenEnBronnen(profiel);
+    feiten.push(...uitProfiel.feiten);
+
+    const waarschuwingen = [];
+    if (!profiel.ok) waarschuwingen.push(`Geen gebiedsprofiel: ${profiel.waarom}`);
+    for (const w of profiel.geweerd || []) {
+      waarschuwingen.push(`Het veld ${w.veld} uit het gebiedsprofiel staat hier niet: ${w.waarom}`);
+    }
+
     return {
       familie: 'gemeente',
       sleutel: g.slug,
@@ -572,18 +739,29 @@ export function gemeenten({ max = 4 } = {}) {
       gemeentecode: g.gemeentecode,
       provincie: g.provincie,
       provincie_slug: g.provincie_slug,
+      gebiedsprofiel: profiel.ok
+        ? { dataversie: profiel.dataversie, peildatum: profiel.peildatum, velden: profiel.velden.length }
+        : null,
       feiten,
-      bronnen: [{ naam: 'data/geo/gemeenten.json', url: null }],
-      waarschuwingen: [],
+      /* DE BRON VAN HET GEMEENTEREGISTER DRAAGT ZIJN EIGEN OPHAALDATUM, en die
+         stond hier eerder niet. `data/geo/gemeenten.json` noemt bovenaan `bron`
+         en `ophaaldatum`; de familie gaf alleen de bestandsnaam door en gooide
+         de datum weg. Gevolg, gemeten: poort P8 weigerde deze kandidaat met "de
+         bron draagt geen ophaaldatum" terwijl de datum in het bestand stond. */
+      bronnen: [
+        { naam: geo.bron || 'data/geo/gemeenten.json', url: null, opgehaald: geo.ophaaldatum || null },
+        ...uitProfiel.bronnen,
+      ],
+      waarschuwingen,
     };
   });
 }
 
-export function gemeenteProducten({ max = 4 } = {}) {
+export function gemeenteProducten({ max = 4, profielenmap = GEBIEDSPROFIELENMAP } = {}) {
   /* Vier combinaties, elk met een andere gemeente en een ander product, zodat
      niet één gemeente de uitkomst bepaalt. */
   const producten = ['batterij', 'laden', 'zon', 'ems'];
-  return gemeenten({ max }).map((g, i) => {
+  return gemeenten({ max, profielenmap }).map((g, i) => {
     const product = producten[i % producten.length];
     return {
       ...g,
@@ -715,9 +893,156 @@ export function provincies({ max = 2 } = {}) {
     geografie: { niveau: 'provincie', naam: p.naam, plaats: null },
     product: ['zon', 'batterij', 'laden', 'aansluiting'],
     feiten: [`provincie ${p.naam}`],
-    bronnen: [{ naam: 'data/geo/provincies.json', url: null }],
-    waarschuwingen: [],
+    /* Zelfde correctie als bij de gemeentefamilie: het bestand draagt `bron` en
+       `ophaaldatum` en die gingen verloren. */
+    bronnen: [{ naam: bron.bron || 'data/geo/provincies.json', url: null, opgehaald: bron.ophaaldatum || null }],
+    /* GEEN GEBIEDSPROFIEL VOOR EEN PROVINCIE, en dat is gemeten en niet
+       vergeten: `data/gebiedsprofielen/index.json` draagt op 3 december 2026
+       342 profielen en alle 342 zijn van de soort `gemeente`. Een provincie
+       optellen uit haar gemeenten kan alleen via `voegProfielenSamen()`, en die
+       functie weigert een verdeling op te tellen. Dat hoort op de pagina te
+       staan en niet stil te blijven. */
+    waarschuwingen: [
+      'Voor een provincie is geen gebiedsprofiel berekend: de profielenlaag draagt uitsluitend '
+      + 'gemeenten. De cijfers van de gemeenten in deze provincie zijn hier niet opgeteld.',
+    ],
   }));
+}
+
+/* ============================================================================
+   FAMILIE 10 · WOONPLAATS
+   ----------------------------------------------------------------------------
+   `data/geo/plaatsresolutie.json` draagt de plaatsnamen uit
+   scripts/projecten.json, opgelost naar de gemeente waarin zij liggen. Gemeten
+   op 3 december 2026: 12 resoluties, bron PDOK Locatieserver v3_1, opgehaald
+   2026-10-10.
+
+   ALLEEN EEN OPGELOSTE PLAATS. Een rij met status anders dan OPGELOST draagt
+   geen gemeentecode, en zonder gemeentecode is er geen gebied waarover iets te
+   zeggen valt. Die rijen worden dus overgeslagen en niet met een lege
+   gemeentenaam doorgelaten.
+
+   DE PLAATS DIE ZELF EEN GEMEENTE IS, DRAAGT DAT ALS FEIT. Het register zegt
+   het met `plaats_is_gemeente`, en dat verschil bepaalt of een pagina over de
+   plaats iets anders kan zeggen dan de gemeentepagina — anders is het dezelfde
+   pagina onder een tweede URL, en dat is precies wat de kannibalisatiepoort
+   hoort te weigeren.
+   ========================================================================== */
+
+export function woonplaatsen({ max = 3, profielenmap = GEBIEDSPROFIELENMAP } = {}) {
+  const bron = lees('data', 'geo', 'plaatsresolutie.json');
+  const opgelost = (bron.resoluties || [])
+    .filter((r) => r.status === 'OPGELOST' && r.gemeentecode)
+    .slice()
+    .sort((a, b) => String(a.plaats).localeCompare(String(b.plaats)));
+
+  return opgelost.slice(0, max).map((r) => {
+    const profiel = gebiedsprofielVoor(r.gemeentecode, { profielenmap });
+    const uitProfiel = profielFeitenEnBronnen(profiel);
+    const feiten = [
+      `woonplaats ${r.plaats} ligt in de gemeente ${r.gemeentenaam} (gemeentecode ${r.gemeentecode}), provincie ${r.provincienaam}`,
+      r.plaats_is_gemeente
+        ? `${r.plaats} is zelf ook de naam van de gemeente`
+        : `${r.plaats} is een woonplaats binnen een gemeente met een andere naam`,
+      `het register vond deze plaats als ${r.treffer_type} met de treffer ${r.treffer}`,
+      ...uitProfiel.feiten,
+    ];
+    const waarschuwingen = [
+      'Deze cijfers gaan over de hele GEMEENTE en niet over de woonplaats: de gebiedsprofielen '
+      + 'worden per gemeente berekend en er is geen profiel per woonplaats.',
+    ];
+    if (!profiel.ok) waarschuwingen.push(`Geen gebiedsprofiel: ${profiel.waarom}`);
+
+    return {
+      familie: 'woonplaats',
+      sleutel: slugify(r.plaats),
+      label: r.plaats,
+      kortLabel: r.plaats,
+      entiteit: FAMILIES.woonplaats.entiteit,
+      subjectmodule: FAMILIES.woonplaats.subjectmodule,
+      registerrij: FAMILIES.woonplaats.registerrij,
+      geografie: { niveau: 'plaats', naam: r.gemeentenaam, plaats: r.plaats },
+      product: ['zon', 'batterij', 'laden', 'aansluiting'],
+      gemeentecode: r.gemeentecode,
+      gemeentenaam: r.gemeentenaam,
+      provincie: r.provincienaam,
+      plaats_is_gemeente: r.plaats_is_gemeente === true,
+      gebiedsprofiel: profiel.ok
+        ? { dataversie: profiel.dataversie, peildatum: profiel.peildatum, velden: profiel.velden.length }
+        : null,
+      feiten,
+      bronnen: [
+        { naam: r.bron || bron.bron, url: r.bron_url || null, opgehaald: r.opgehaald || bron.ophaaldatum || null },
+        ...uitProfiel.bronnen,
+      ],
+      waarschuwingen,
+    };
+  });
+}
+
+/* ============================================================================
+   FAMILIE 11 · VASTGOEDTYPE
+   ----------------------------------------------------------------------------
+   `VASTGOEDTYPEN` in scripts/rapport/contracten.mjs is het contract van de
+   rapportagemotor: per type het label, de rapport-entiteit en of het om
+   collectief bezit gaat. Die tabel wordt hier gelezen en niet nagebouwd.
+
+   DE FEITEN ZIJN DE CONTRACTEIGENSCHAPPEN EN GEEN BESCHRIJVING VAN HET TYPE.
+   Een alinea over "wat een kantoorpand is" zou een tekst zijn die uit geen
+   gemeten laag komt, en §23 verbiedt juist de generieke tekst met een naam
+   erin. Wat hier staat is wat de motor van dit type weet: welke entiteit hij
+   erbij hoort te gebruiken, of het type in de aanvraagreis bestaat, en of het
+   collectief is.
+   ========================================================================== */
+
+export function vastgoedtypen({ max = 3 } = {}) {
+  const sleutels = Object.keys(VASTGOEDTYPEN).slice().sort();
+  const uit = [];
+  for (const s of sleutels) {
+    if (uit.length >= max) break;
+    const t = VASTGOEDTYPEN[s];
+    /* `gebied` en `portefeuille` zijn geen vastgoedTYPE maar een bereik; zij
+       dragen entiteit `gebied` respectievelijk `portefeuille` en horen niet in
+       een familie die over één pand gaat. */
+    if (t.entiteit !== 'pand') continue;
+    uit.push({
+      familie: 'vastgoedtype',
+      sleutel: s,
+      label: t.label,
+      kortLabel: t.label,
+      entiteit: FAMILIES.vastgoedtype.entiteit,
+      subjectmodule: FAMILIES.vastgoedtype.subjectmodule,
+      registerrij: FAMILIES.vastgoedtype.registerrij,
+      geografie: { niveau: 'land', naam: 'Nederland', plaats: null },
+      product: ['zon', 'batterij', 'laden', 'aansluiting'],
+      vastgoedtype: s,
+      collectief: t.collectief === true,
+      in_aanvraagreis: t.in_aanvraagreis !== false,
+      feiten: [
+        `het vastgoedtype ${t.label} hangt in de rapportagemotor aan de entiteit ${t.entiteit}`,
+        t.collectief
+          ? `${t.label} is in het contract als COLLECTIEF bezit gemerkt: meerdere eigenaren of gebruikers achter één aansluiting`
+          : `${t.label} is in het contract niet als collectief bezit gemerkt`,
+        t.in_aanvraagreis === false
+          ? `${t.label} bestaat NIET als keuze in de aanvraagreis, dus kan een pagina dit type niet doorgeven`
+          : `${t.label} bestaat als keuze in de aanvraagreis`,
+      ],
+      bronnen: [{
+        naam: 'VASTGOEDTYPEN in scripts/rapport/contracten.mjs — eigen contract van de rapportagemotor',
+        url: null,
+        /* GEEN OPHAALDATUM, EN DAT IS GEEN NALATIGHEID. Dit is geen externe bron
+           maar een tabel in deze repository; er is niets opgehaald. De
+           actualiteitspoort weigert daar terecht op: een pagina die alleen op
+           een interne tabel rust, heeft geen gemeten actualiteit. */
+        opgehaald: null,
+      }],
+      waarschuwingen: [
+        'Deze pagina draagt geen gegevens over een concreet pand. Het vastgoedtype is een '
+        + 'contracteigenschap van de rapportagemotor en geen gemeten gebouw.',
+      ],
+    });
+  }
+  return uit;
 }
 
 /* ============================================================================
@@ -734,21 +1059,31 @@ export const FAMILIEBOUWERS = Object.freeze({
   initiatief: (o) => initiatieven(o),
   netbeheerder_gemeente: (o) => netbeheerderGemeenten(o),
   provincie: (o) => provincies(o),
+  woonplaats: (o) => woonplaatsen(o),
+  vastgoedtype: (o) => vastgoedtypen(o),
 });
 
 /**
  * Alle entiteiten, met hun advies uit het register erbij.
  *
  * @param {object} [opties]
- * @param {string[]} [opties.families] welke families; standaard alle negen.
+ * @param {string[]} [opties.families] welke families; standaard alle elf.
  * @param {object} [opties.steekproef] per familie `{ max }`.
+ * @param {string} [opties.profielenmap] de map met de gebiedsprofielen. DIT
+ *        ARGUMENT IS DE NAAD UIT eindrapport.md:503: een module die zijn bron
+ *        zonder pad leest, kan een bronversie uit een andere opslag nooit
+ *        bereiken, en een toets kan er geen eigen profiel naast zetten.
  */
-export function alleEntiteiten({ families = Object.keys(FAMILIEBOUWERS), steekproef = {} } = {}) {
+export function alleEntiteiten({
+  families = Object.keys(FAMILIEBOUWERS),
+  steekproef = {},
+  profielenmap = GEBIEDSPROFIELENMAP,
+} = {}) {
   const uit = [];
   for (const f of families) {
     const bouwer = FAMILIEBOUWERS[f];
     if (!bouwer) throw new Error(`onbekende familie '${f}'`);
-    for (const e of bouwer(steekproef[f] || {})) {
+    for (const e of bouwer({ profielenmap, ...(steekproef[f] || {}) })) {
       const { advies, rij } = adviesVoor(e.registerrij);
       uit.push({ ...e, advies, adviesrij: rij });
     }

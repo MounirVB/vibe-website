@@ -23,6 +23,7 @@ import { tmpdir } from 'node:os';
 
 import { WORTEL } from '../overlap.mjs';
 import { alleKandidaten } from '../kandidaten.mjs';
+import { POORTEN } from '../besluit.mjs';
 
 const PILOT = join(WORTEL, 'scripts', 'seo', 'pseo', 'pilot.mjs');
 
@@ -143,12 +144,12 @@ test('de uitvoer noemt beide lezingen van PSEO-02 en verzwijgt het getal dertig 
        zodat een mens kan beslissen. Verzwijgen zou de keuze wegnemen. */
     assert.match(r.uit, /MINSTENS DERTIG/);
     assert.match(r.uit, /dertig KANDIDATEN beoordeeld\s+\d+/);
-    assert.match(r.uit, /dertig PAGINA'S door alle zes poorten\s+\d+/);
+    assert.match(r.uit, /dertig PAGINA'S door alle acht poorten\s+\d+/);
 
     const besluiten = JSON.parse(readFileSync(join(map, 'besluiten.json'), 'utf8'));
     const t = besluiten.telling;
     assert.match(r.uit, new RegExp(`dertig KANDIDATEN beoordeeld\\s+${t.kandidaten} `));
-    assert.match(r.uit, new RegExp(`dertig PAGINA'S door alle zes poorten\\s+${t.door} `));
+    assert.match(r.uit, new RegExp(`dertig PAGINA'S door alle acht poorten\\s+${t.door} `));
     /* Het oordeel per lezing hoort bij het getal te passen en niet omgekeerd. */
     assert.match(r.uit, new RegExp(`${t.kandidaten} ${t.kandidaten >= 30 ? '≥ 30  GEHAALD' : '< 30  NIET GEHAALD'}`));
     assert.match(r.uit, new RegExp(`${t.door} ${t.door >= 30 ? '≥ 30  GEHAALD' : '< 30  NIET GEHAALD'}`));
@@ -210,7 +211,7 @@ test('de pilot schrijft precies de goedgekeurde pagina’s, en een besluit voor 
       'er staan andere bestanden in paginas/ dan de goedgekeurde kandidaten');
     assert.equal(bestanden.length, besluiten.telling.door);
 
-    /* Elk besluit draagt een reden en alle zes poorten. LENGTE ALLEEN IS NIET
+    /* Elk besluit draagt een reden en alle acht poorten. LENGTE ALLEEN IS NIET
        GENOEG: deze toets slaagde terwijl 39 van de 78 redenen in dit bestand
        letterlijk 'p05 undefined' bevatten. */
     for (const b of besluiten.besluiten) {
@@ -221,7 +222,7 @@ test('de pilot schrijft precies de goedgekeurde pagina’s, en een besluit voor 
         assert.doesNotMatch(String(p.waarom), /\bundefined\b|\bNaN\b/,
           `${b.voorgenomen_route} · ${p.poort}: undefined of NaN in de poortreden`);
       }
-      assert.equal(b.poorten.length, 6, `${b.voorgenomen_route}: niet alle poorten`);
+      assert.equal(b.poorten.length, POORTEN.length, `${b.voorgenomen_route}: niet alle poorten`);
       if (b.status !== 'WACHT_OP_VRIJGAVE') {
         assert.equal(b.bestand, null, `${b.voorgenomen_route}: geweigerd maar wel een bestand`);
       }

@@ -1,8 +1,34 @@
 /* ============================================================================
-   PSEO — DE LOKALE PILOTPAGINA
+   PSEO — DE LOKALE PILOTPAGINA, EN HAAR PUBLICATIEGEREDE VARIANT
    ----------------------------------------------------------------------------
    Deze module rendert een kandidaat als één zelfstandig HTML-bestand. Zij raakt
    geen enkele bestaande .html, geen sitemap en geen routeregister.
+
+   TWEE VARIANTEN VAN HETZELFDE BESTAND, EN DAT IS DE OPLOSSING VAN EEN
+   TEGENSTRIJDIGHEID IN §24. Die paragraaf eist "Maak iedere batch lokaal
+   volledig publicatiegereed" ÉN "Publiceer niet zelfstandig". Eén vorm kan die
+   twee niet beide halen: een pilotbestand zonder canonical, zonder JSON-LD en
+   met noindex is niet publicatiegereed, en een bestand dat die drie wél draagt
+   is niet van een publiceerbare pagina te onderscheiden. Daarom:
+
+     PILOT (standaard)      geen canonical, geen JSON-LD, robots noindex,
+                            nofollow, en bovenaan een rode vlag. Dit is de vorm
+                            die de pilot schrijft en die ongewijzigd is
+                            gebleven.
+     PUBLICATIEGEREED       canonical naar de voorgenomen route, de JSON-LD-graaf
+                            van scripts/seo/lib/schema.mjs, robots index,
+                            follow, en een blok interne links. Deze vorm wordt
+                            alleen gerenderd wanneer de aanroeper er expliciet
+                            om vraagt, en `pilot.mjs` doet dat uitsluitend met
+                            `--publicatiegereed` en nog steeds naar een map
+                            buiten de werkboom.
+
+   PUBLICATIEGEREED IS GEEN PUBLICATIE. Geen van beide varianten komt in de
+   sitemap, in data/seo/routes.json of in data/seo/publicatiebesluit.json
+   terecht; stand GEPUBLICEERD blijft voor deze engine onbereikbaar. Wat de
+   tweede vorm toevoegt is dat de vijf artefactcontroles van §24 (interne links,
+   canonicals, structured data, mobiele werking, indexeerbaarheid) op een
+   werkelijk bestand te MÉTEN zijn in plaats van dat zij met opzet falen.
 
    WAAROM NIET `scripts/seo/lib/sjabloon.mjs` — EEN GEMETEN REDEN, GEEN VOORKEUR.
    `pagina()` daar zet drie dingen in elke uitvoer die op een PILOTBESTAND niet
@@ -13,13 +39,14 @@
         bestand dat niemand mag zien;
      3. `<meta name="robots" content="index, follow">` tenzij je het expliciet
         uitzet.
-   Een pilotbestand dat die drie draagt, is niet van een publiceerbare pagina te
-   onderscheiden, en dat is precies het verschil dat bewaakt moet worden. De
-   opmaak hieronder is daarom eigen, kaal, en draagt bovenaan het besluit met
-   zijn redenen.
+   Punt 1 en 3 horen op de publicatiegerede variant juist WEL, en die komen
+   daar dan ook van `url()` en van schema.mjs. PUNT 2 BLIJFT ER OOK DAAR UIT:
+   meetverkeer vanaf een bestand dat niet geserveerd wordt, vervuilt de meting
+   van de echte site, en §24 noemt analytics niet onder de twaalf controles.
 
    `esc()` komt WEL uit sjabloon.mjs: een tweede escaper naast de bestaande is
-   een tweede plek waar een ontsnappingsfout kan ontstaan.
+   een tweede plek waar een ontsnappingsfout kan ontstaan. De JSON-LD komt van
+   schema.mjs om dezelfde reden.
 
    WAT ER OP DE PAGINA STAAT, EN WAT NIET
    · WEL: de kop, de eigen feiten, de grenzen, de bronnen met ophaaldatum en
@@ -29,6 +56,10 @@
      kop van entiteiten.mjs), bedragen, en geen enkel persoonsgegeven.
    ========================================================================== */
 import { esc } from '../lib/sjabloon.mjs';
+import { url as routeUrl } from '../lib/paden.mjs';
+import {
+  graaf, organisatie, website, webpagina, kruimelpad,
+} from '../lib/schema.mjs';
 
 /**
  * De platte tekst die in `<main>` komt te staan.
@@ -80,12 +111,19 @@ export function hoofdtekstVan(kandidaat, conversie = null) {
    kandidaten loopt het blok tot 53 en het aandeel tot 66,2 %.
    ========================================================================== */
 export const CONVERSIEBLOK = Object.freeze({
-  kandidaten: 78,
-  /* HERMETEN OP 30 NOVEMBER 2026. De conversiebelofte veranderde van "u hoort
-     binnen twee werkdagen van ons" naar "u krijgt de rapportage direct,
-     achter een persoonlijke link", nadat de automatische uitgifte is gemeten.
-     Daarmee verandert elk getal hieronder: het blok bevat andere woorden en
-     dus andere vijfwoordreeksen. Was: min 46, max 53. */
+  kandidaten: 84,
+  /* HERMETEN OP 3 DECEMBER 2026, en de toets hieronder dwong dat af — precies
+     waarvoor zij er staat. Drie dingen veranderden tegelijk:
+       1. de families `woonplaats` en `vastgoedtype` zijn erbij gekomen, dus
+          78 → 84 kandidaten;
+       2. de gebiedsfamilies lezen nu het gebiedsprofiel, dus dragen zij vier
+          gemeten velden méér en is hun hoofdtekst langer. Daardoor is de
+          kandidaat met het GROOTSTE aandeel niet langer een provincie
+          (/regios/drenthe, 79 reeksen) maar een netbeheerder×gemeente
+          (107 reeksen) — die familie leest het profiel met opzet niet, zodat
+          zij de gemeentepagina niet overlapt;
+       3. het aandeel zelf daalde daarmee van 0,671 naar 0,495.
+     Was op 30 november 2026: 78 kandidaten, kleinste 52/403, grootste 53/79. */
   /* de omvang van het blok zelf, in vijfwoordreeksen */
   shingles_min: 48,
   shingles_max: 55,
@@ -97,8 +135,8 @@ export const CONVERSIEBLOK = Object.freeze({
   }),
   /* twee kandidaten halen exact dezelfde maten; daarom een lijst en geen url */
   grootste_aandeel: Object.freeze({
-    urls: Object.freeze(['/regios/drenthe', '/regios/flevoland']),
-    shingles: 79, blok: 53,
+    urls: Object.freeze(['/netbeheerders/liander/aalsmeer', '/netbeheerders/liander/aalten']),
+    shingles: 107, blok: 53,
   }),
   /* drie kandidaten van drie families, elk met zijn eigen maat */
   voorbeelden: Object.freeze([
@@ -106,7 +144,7 @@ export const CONVERSIEBLOK = Object.freeze({
     Object.freeze({ url: '/netbeheerders/enexis', shingles: 296, blok: 48 }),
     Object.freeze({ url: '/verplichtingen/label-c-kantoor', shingles: 402, blok: 52 }),
   ]),
-  gemeten_op: '2026-11-30',
+  gemeten_op: '2026-12-03',
   gemeten_met: 'node --test "scripts/seo/pseo/test/pagina.test.mjs"',
 });
 
@@ -128,6 +166,7 @@ const STIJL = `
   .ja { color: #1b6b2a; } .nee { color: #9b1c1c; }
   .bron { font-size: .9rem; }
   .cta { border: 2px solid currentColor; padding: 1rem 1.25rem; margin: 2rem 0; }
+  .links { margin: 2rem 0; }
   .voet { font-size: .85rem; margin: 3rem 0 2rem; }
   @media (prefers-color-scheme: dark) {
     body { background: #111; color: #eee; }
@@ -165,15 +204,62 @@ function poortHtml(p) {
 }
 
 /**
+ * Het blok met de interne links.
+ *
+ * DIT BLOK STAAT IN `<main>` EN NIET IN EEN `<nav>` BUITEN `<main>`, en dat is
+ * een gemeten keuze. De 34 met de hand geschreven pagina's van deze site dragen
+ * hun navigatie buiten `<main>` en halen daarom alle 0 interne links in
+ * `<main>`; de 397 gegenereerde pagina's zetten hun verwijzingen erbinnen en
+ * halen 6 tot 67. De controle van §24 meet in `<main>`, dus hoort het blok daar
+ * te staan — anders meet de controle de navigatie van de sjabloon in plaats van
+ * de verwijzingen van deze pagina.
+ *
+ * DE LINKTEKSTEN TELLEN NIET MEE IN `hoofdtekstVan()`, om dezelfde reden als
+ * het besluitblok: 'Over netcongestie' is een verwijzing en geen inhoud, en zij
+ * zou bij elke kandidaat van dezelfde familie dezelfde woorden toevoegen en de
+ * overlapmeting van poort P6 vervuilen. De omvang van het blok staat wel in de
+ * uitvoer van de artefactcontrole, zodat zij niet onzichtbaar is.
+ */
+function interneLinksHtml(links) {
+  if (!links.length) {
+    return `  <section class="links">
+    <h2>Verwante pagina's</h2>
+    <p class="bron">Het routeregister draagt geen enkele INDEX-route die over hetzelfde gebied
+      of hetzelfde onderwerp gaat. Er is hier met opzet geen link bijgezet om een aantal te
+      halen; §22 verbiedt dat.</p>
+  </section>`;
+  }
+  const rijen = links.map((l) => `      <li><a href="${esc(l.url)}">${esc(l.tekst)}</a>`
+    + ` <span class="bron">— ${esc(l.waarom)}</span></li>`).join('\n');
+  return `  <section class="links">
+    <h2>Verwante pagina's</h2>
+    <ul>
+${rijen}
+    </ul>
+    <p class="bron">Elk van deze ${links.length} verwijzingen staat als INDEX in
+      data/seo/routes.json en is gekozen op het verband dat erachter staat, niet op aantal.</p>
+  </section>`;
+}
+
+/**
  * Het hele bestand.
  *
  * @param {object} kandidaat
  * @param {object} besluit   de uitkomst van `beslis()` in besluit.mjs
  * @param {object|null} conversie de uitkomst van `conversieVoor()`
+ * @param {object} [opties]
+ * @param {boolean} [opties.publicatiegereed] rendert de tweede variant; zie de
+ *        kop van deze module. STANDAARD FALSE: wie niets meegeeft, krijgt het
+ *        pilotbestand dat er altijd was.
+ * @param {{route: string, url: string, tekst: string, waarom: string}[]}
+ *        [opties.interneLinks] uit `interneLinksVoor()` in publicatiegereed.mjs.
+ *        Alleen gebruikt in de publicatiegerede variant.
  */
-export function paginaHtml(kandidaat, besluit, conversie) {
+export function paginaHtml(kandidaat, besluit, conversie, opties = {}) {
+  const { publicatiegereed = false, interneLinks = [] } = opties;
   const blokken = kandidaat.blokken.map(blokHtml).join('\n\n');
   const poorten = besluit.poorten.map(poortHtml).join('\n');
+  const paginaUrl = routeUrl(kandidaat.route);
 
   const ctaHtml = conversie
     ? `  <div class="cta">
@@ -189,6 +275,41 @@ export function paginaHtml(kandidaat, besluit, conversie) {
     <p class="bron">scripts/seo/conversie.mjs geeft voor deze kandidaat geen conversieweg terug.</p>
   </div>`;
 
+  /* De kop verschilt per variant en nergens anders in dit bestand. */
+  const kop = publicatiegereed
+    ? `<link rel="canonical" href="${esc(paginaUrl)}">
+<meta name="robots" content="index, follow">
+<!-- GEEN analytics, ook niet in deze variant: meetverkeer vanaf een bestand dat
+     niet geserveerd wordt, vervuilt de meting van de echte site. -->
+<script type="application/ld+json">${graaf([
+    organisatie(),
+    website(),
+    webpagina({
+      url: paginaUrl,
+      titel: kandidaat.titel,
+      beschrijving: kandidaat.beschrijving,
+      gewijzigd: null,
+    }),
+    kruimelpad(paginaUrl, [
+      { naam: 'Vibe Energy', url: `${routeUrl('')}` },
+      { naam: kandidaat.h1, url: paginaUrl },
+    ]),
+  ])}</script>`
+    : `<!-- GEEN canonical: deze pagina heeft geen publieke URL. GEEN analytics. -->
+<meta name="robots" content="noindex, nofollow">`;
+
+  const vlagHtml = publicatiegereed
+    ? `<div class="vlag"><p>PUBLICATIEGEREED, MAAR NIET GEPUBLICEERD. Besluit:
+  ${esc(besluit.status)}. Dit bestand draagt alles wat een publiceerbare pagina
+  draagt, zodat de twaalf controles van §24 erop te meten zijn. Het staat niet
+  op de site, niet in een sitemap en niet in data/seo/routes.json; de
+  voorgenomen route is <code>${esc(kandidaat.url)}</code> en zonder een regel in
+  data/seo/publicatiebesluit.json komt hij daar nooit.</p></div>`
+    : `<div class="vlag"><p>LOKALE PILOT — NIET GEPUBLICEERD. Besluit:
+  ${esc(besluit.status)}. Deze pagina staat niet op de site, niet in een sitemap
+  en niet in data/seo/routes.json. De voorgenomen route is
+  <code>${esc(kandidaat.url)}</code>.</p></div>`;
+
   return `<!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -196,16 +317,12 @@ export function paginaHtml(kandidaat, besluit, conversie) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(kandidaat.titel)}</title>
 <meta name="description" content="${esc(kandidaat.beschrijving)}">
-<!-- GEEN canonical: deze pagina heeft geen publieke URL. GEEN analytics. -->
-<meta name="robots" content="noindex, nofollow">
+${kop}
 <style>${STIJL}</style>
 </head>
 <body>
 
-<div class="vlag"><p>LOKALE PILOT — NIET GEPUBLICEERD. Besluit:
-  ${esc(besluit.status)}. Deze pagina staat niet op de site, niet in een sitemap
-  en niet in data/seo/routes.json. De voorgenomen route is
-  <code>${esc(kandidaat.url)}</code>.</p></div>
+${vlagHtml}
 
 <main>
   <h1>${esc(kandidaat.h1)}</h1>
@@ -213,7 +330,7 @@ export function paginaHtml(kandidaat, besluit, conversie) {
 ${blokken}
 
 ${ctaHtml}
-</main>
+${publicatiegereed ? `\n${interneLinksHtml(interneLinks)}\n` : ''}</main>
 
 <footer>
   <div class="besluit">
@@ -229,7 +346,11 @@ ${poorten}
     <p class="bron">Gekozen rapportagetype <code>${esc(kandidaat.rapportagetype)}</code>: ${esc(kandidaat.rapportagetype_waarom)}</p>
   </div>
   <p class="voet">Gegenereerd door <code>scripts/seo/pseo/pilot.mjs</code>. Dit
-    bestand is een werkstuk voor beoordeling, geen webpagina.</p>
+    bestand is ${publicatiegereed
+    ? 'in de publicatiegerede vorm gerenderd zodat de twaalf controles van §24 erop te meten '
+      + 'zijn. Het is daarmee nog steeds een werkstuk voor beoordeling: niemand heeft het '
+      + 'vrijgegeven en het staat op geen enkele host.'
+    : 'een werkstuk voor beoordeling, geen webpagina.'}</p>
 </footer>
 
 </body>
