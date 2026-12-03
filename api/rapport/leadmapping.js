@@ -16,6 +16,8 @@
    wél staat, is de SIGNAALLIJST waarop een score later gebouwd kan worden.
    ========================================================================== */
 import { HERKOMSTKLASSE, LEADSTATUS } from '../../scripts/rapport/contracten.mjs';
+import { datavolledigheid } from '../../scripts/rapport/kansen/assen.mjs';
+import { INTENTIES, intentieVan } from '../../scripts/rapport/intentie.mjs';
 
 const V = (waarde, herkomst, bron) => (
   waarde === null || waarde === undefined || waarde === ''
@@ -169,12 +171,128 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
   if (perKlasse.CONCREET > 0) signalen.push('concrete_kans_vastgesteld');
   if (perKlasse.COLLECTIEF > 0) signalen.push('collectieve_kans_vastgesteld');
 
+  /* ==========================================================================
+     DE ZES ASSEN VAN §11, APART EN ELK UITLEGBAAR
+     --------------------------------------------------------------------------
+     §11 eist zes GESCHEIDEN assen — commerciële relevantie, technische
+     haalbaarheid, financiële haalbaarheid, klantintentie, urgentie en
+     datakwaliteit — en verbiedt een willekeurige leadscore. Vier van de zes
+     reisden al mee in de kansenmatrix; TWEE stonden nog nergens in de lead:
+     KLANTINTENTIE en DATAKWALITEIT.
+
+     Dat was een gemeten gat en geen vergissing van een rapportage: de intentie
+     staat in de aanvraag (`aanvraag.intentie`, een SLEUTEL en geen vrije tekst)
+     en de datakwaliteit is uit de modulestanden te lezen — maar een verkoper
+     die de lead opensloeg, zag geen van beide.
+
+     ER KOMT GEEN SCORE BIJ. Niet één getal, en ook geen gemiddelde over de zes.
+     Elke as draagt haar eigen waarde, haar eigen herkomst en haar eigen
+     UITLEG. Dat is wat §11 met "uitlegbaar" bedoelt: een verkoper moet kunnen
+     zien waaróm een as staat zoals hij staat, en een as die uit een gemiddelde
+     komt, kan dat nooit.
+
+     DE ASSEN STAAN NAAST `signalen` EN NIET ERIN. Een signaal is een vlag om
+     op te filteren; een as is een beoordeling met een grond. Ze door elkaar
+     halen levert een signaallijst op waarin 'datakwaliteit: 7 van de 12' als
+     filter verschijnt. */
+  const assen = {};
+
+  /* AS 4 · KLANTINTENTIE. Uit de aanvraag, en uit niets anders: wat de
+     bezoeker heeft GEVRAAGD is het enige wat zijn intentie laat zien. Een
+     intentie afleiden uit de uitkomst van de rapportage zou de vraag door het
+     antwoord vervangen. */
+  {
+     const sleutel = aanvraag?.intentie || null;
+     const bekend = sleutel ? intentieVan(sleutel) : null;
+     assen.klantintentie = {
+       waarde: bekend ? sleutel : (sleutel ? 'ONBEKEND' : 'NIET_OPGEGEVEN'),
+       herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+       bron: 'de aanvraag',
+       uitleg: bekend
+         ? `de aanvrager vroeg ${bekend.aanhef} — de vraag is ${bekend.vraag}`
+         : (sleutel
+           ? `'${sleutel}' staat niet in het intentieregister (${Object.keys(INTENTIES).length} bekende intenties); `
+             + 'de lead draagt hem daarom als ONBEKEND en niet als een van de bekende'
+           : 'de aanvrager kwam binnen zonder intentiesleutel; dat gebeurt bij een directe aanvraag '
+             + 'zonder landingspagina en is geen tekortkoming'),
+       kern: bekend?.kern || null,
+     };
+  }
+
+  /* AS 6 · DATAKWALITEIT. Niet "hoeveel velden zijn gevuld" maar: hoeveel van
+     de modules die deze rapportage KENT, hebben werkelijk een uitkomst. Een
+     module op LEEG heeft gekeken en niets gevonden — dat is informatie en geen
+     gat, en daarom telt zij apart.
+
+     De breuk komt uit `datavolledigheid()` in de kansenlaag, zodat er niet
+     twee manieren bestaan om dezelfde verhouding uit te drukken. */
+  {
+    const modules = rapport?.modules || [];
+    const gereed = modules.filter((x) => x.status === 'GEREED');
+    const leeg = modules.filter((x) => x.status === 'LEEG');
+    const mislukt = modules.filter((x) => x.status === 'MISLUKT' || x.status === 'GEWEIGERD');
+    const breuk = datavolledigheid(gereed.length, modules.length);
+    assen.datakwaliteit = {
+      waarde: breuk.tekst.replace('benodigde gegevens', 'modules met een uitkomst'),
+      deel: modules.length ? Number((gereed.length / modules.length).toFixed(2)) : null,
+      herkomst: HERKOMSTKLASSE.AFGELEID,
+      bron: 'de modulestanden van deze rapportage',
+      uitleg: `${gereed.length} van de ${modules.length} modules draagt een uitkomst; `
+        + `${leeg.length} keek en vond niets (dat is informatie, geen gat); `
+        + `${mislukt.length} mislukte of werd geweigerd`
+        + (mislukt.length
+          ? `: ${mislukt.map((x) => x.sleutel).join(', ')}`
+          : ''),
+      /* GEEN PERCENTAGE ZONDER NOEMER, en geen cijfer om op te sorteren: een
+         gebiedsrapportage heeft minder modules dan een pandrapportage, dus
+         twee leads vergelijken op dit deel vergelijkt twee verschillende
+         producten. */
+      voorbehoud:
+        'Deze verhouding geldt BINNEN één rapportage. Een gebiedsrapportage kent minder modules '
+        + 'dan een pandrapportage; twee leads hierop sorteren vergelijkt twee verschillende producten.',
+      leeg_met_reden: leeg.map((x) => ({ sleutel: x.sleutel, waarom: x.waarom || null })),
+    };
+  }
+
+  /* DE VIER ASSEN DIE UIT DE KANSENMATRIX KOMEN. Zij worden hier niet
+     OPNIEUW bepaald — dat zou een tweede waarheid zijn — maar overgenomen uit
+     de module, met de telling per klasse erbij. Ontbreekt de kansenmodule, dan
+     staan zij op ONBEKEND met die reden. */
+  {
+    const t = kansen?.telling || null;
+    for (const [as, veld, wat] of [
+      ['commerciele_relevantie', 'perKlasse', 'welke kansen hier concreet of collectief zijn'],
+      ['technische_haalbaarheid', 'perTechnisch', 'of de oplossing hier fysiek kan'],
+      ['financiele_haalbaarheid', 'perFinancieel', 'of de oplossing hier rendeert'],
+      ['urgentie', 'perUrgentie', 'of er een termijn, een knelpunt of een gelegenheid is'],
+    ]) {
+      assen[as] = t && t[veld]
+        ? {
+          waarde: t[veld],
+          herkomst: HERKOMSTKLASSE.AFGELEID,
+          bron: 'de kansenmatrix van deze rapportage',
+          uitleg: `de verdeling over de klassen van deze as; zij zegt ${wat}`,
+        }
+        : {
+          waarde: 'ONBEKEND',
+          herkomst: HERKOMSTKLASSE.AFGELEID,
+          bron: null,
+          uitleg: kansen
+            ? `de kansenmodule draagt geen telling '${veld}'; deze as is daarom niet vast te stellen`
+            : 'er is geen kansenmodule in deze rapportage; deze as is niet vast te stellen',
+        };
+    }
+  }
+
   return {
     rapport_id,
     status: LEADSTATUS[0], // RAPPORTAGE_AANGEVRAAGD
     titel: rapport?.titel || null,
     velden: Object.fromEntries(Object.entries(velden).filter(([, v]) => v !== null)),
     signalen,
+    /* DE ZES ASSEN VAN §11, apart en elk met een uitleg. Er staat met opzet
+       GEEN samengestelde score bij; zie de toelichting hierboven. */
+    assen,
     bron: 'rapportage-aanvraag',
   };
 }

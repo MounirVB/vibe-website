@@ -132,7 +132,25 @@ function poortFaalt(r, n) {
    waar is. /regios claimde "gerealiseerde projecten in 12 provincies en 337
    gemeenten" bij 16 projecten in 11 gemeenten, en poort 12 meldde PASS over
    431 titels waarvan 339 hetzelfde skelet dragen. */
-const POORTINVENTARIS = 18;
+/* 19 sinds 2026-12-03: poort 19 (commerciële belofte tegen het productregister)
+   is toegevoegd voor §22 van de opdracht. De achttien bestaande poorten toetsten
+   of een conversieweg BESTAAT (poort 13) en of hij uniek, bereikbaar en
+   gedekt is — geen enkele toetste of het PRODUCT dat de knop bij naam belooft
+   ook werkelijk bestaat. Gemeten bij invoering: tien knoppen op tien pagina's
+   noemden een product dat in geen register stond, en één noemde een
+   geregistreerd product op een contextvrije bestemming.
+
+   WAAROM POORT 19 HIER GEEN EIGEN SCENARIO HEEFT, en dat is een meting en geen
+   nalatigheid. `ketenEnAudit()` en het `naKeten`-pad draaien bouw-routes,
+   genereer en sitemap — en NIET stap 9 van scripts/seo/bouw.mjs, de
+   conversie-integratie. Zonder die stap draagt elke nationale pagina de
+   terugvalknop uit haar inhoudsbestand, en die wijst naar het historische
+   /contact zonder parameters. Poort 19 staat in deze kopieën dus al rood om
+   een ANDERE reden dan het scenario zou injecteren, en dan bewijst het
+   scenario niets over de labelregel. De drie regels van poort 19 worden
+   daarom getoetst in scripts/seo/test/commerciele-intentie.test.mjs, met
+   fixtures in plaats van een halve keten. */
+const POORTINVENTARIS = 19;
 
 /** Een willekeurig script in de kopie draaien, met de exitcode erbij. */
 function draaiScript(map, pad, env = {}) {

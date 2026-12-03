@@ -12,6 +12,8 @@
     "seo:lastmod": "node scripts/seo/qa-lastmod.mjs",
     "seo:artefact": "node scripts/publiek-artefact.mjs",
     "seo:classificatie": "node scripts/seo/classificeer.mjs",
+    "seo:commercieel": "node scripts/seo/commercieel.mjs",
+    "seo:commercieel:schrijf": "node scripts/seo/commercieel.mjs --schrijf",
     "seo:classificatie:controle": "node scripts/seo/classificeer.mjs --controle",
     "qa:nieuws": "node scripts/seo/qa-nieuws.mjs",
     "test:seo": "node --test \"scripts/seo/test/*.test.mjs\"",

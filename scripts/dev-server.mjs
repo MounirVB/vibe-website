@@ -131,7 +131,14 @@ app.get('/api/intern/rapportage/testadapters', sleutelgrendel(), (_req, res) => 
   mail: keten.mail.verzonden.map((m) => ({ aan: m.aan, onderwerp: m.onderwerp, html: m.html })),
   crm: keten.crm.geregistreerd.map((g) => ({
     rapport_id: g.lead.rapport_id, uitkomst: g.uitkomst,
-    velden: g.lead.velden, signalen: g.lead.signalen, verzoek: g.verzoek,
+    velden: g.lead.velden, signalen: g.lead.signalen,
+    /* DE ZES ASSEN VAN §11 STAAN HIER OOK, en dat was een gat: de lead draagt
+       ze, en deze projectie liet ze vallen. Een browsertest of een nameting
+       die de kwalificatie wil controleren, zag dan een lead zonder assen en
+       kon niet onderscheiden of de laag ze niet maakte of deze weergave ze
+       niet doorgaf. */
+    assen: g.lead.assen || null,
+    verzoek: g.verzoek,
   })),
 }));
 

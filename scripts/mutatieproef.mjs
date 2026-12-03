@@ -39,6 +39,13 @@
    ========================================================================== */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync } from 'node:fs';
 import { AANVULLENDE_MUTATIES, AANVULLENDE_BUNDELS } from './qa/mutatie-aanvullingen.mjs';
+/* DE ACHTTIEN KLASSEN VAN §63. De bestaande set dekte er drie; `mutatie-klassen-63.mjs`
+   voegt er acht toe en noemt de zeven die nog ONGEDEKT zijn met de reden. Die
+   laatste lijst wordt onderaan afgedrukt: §63 eist dat iedere overgeslagen of
+   niet-detecteerbare mutatie AFZONDERLIJK wordt gerapporteerd, en dat geldt ook
+   voor een klasse waarvoor nog geen mutatie bestaat. Zonder die lijst leest
+   '11 van de 18' als een percentage zonder noemer. */
+import { KLASSEN_63, KLASSEN_63_BUNDELS, KLASSEN_63_ONGEDEKT } from './qa/mutatie-klassen-63.mjs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -101,6 +108,7 @@ const BUNDEL_TIJDSLIMIET_MS = 180000;
 
 const BUNDELS = {
   ...AANVULLENDE_BUNDELS,
+  ...KLASSEN_63_BUNDELS,
   rapport: 'scripts/rapport/test/rapport.test.mjs',
   uitgifte: 'scripts/rapport/test/uitgifte.test.mjs',
   licentiepoort: 'scripts/rapport/test/licentiepoort.test.mjs',
@@ -405,6 +413,7 @@ const GROEP = vlag('groep', null);
 const AANGEVULD = [
   ...MUTATIES,
   ...AANVULLENDE_MUTATIES.filter((a) => !MUTATIES.some((m) => m.id === a.id)),
+  ...KLASSEN_63.filter((a) => !MUTATIES.some((m) => m.id === a.id)),
 ];
 
 const teDraaien = AANGEVULD.filter((m) => !m.overslaan && (!GROEP || m.groep === GROEP));
@@ -538,8 +547,29 @@ if (overlevers.length && (heeft('toon-overlevers') || true)) {
   }
 }
 
+/* ============================================================================
+   DE ACHTTIEN KLASSEN VAN §63 — OOK DE ONGEDEKTE
+   ----------------------------------------------------------------------------
+   §63: *"Rapporteer iedere overgeslagen, vervangen of niet-detecteerbare
+   mutatie afzonderlijk."* Dat geldt ook voor een KLASSE waarvoor nog geen
+   mutatie bestaat. Zonder deze lijst leest '11 van de 18' als een percentage
+   zonder noemer, en dat is precies het soort cijfer waar dit project zich van
+   onderscheidt.
+   ========================================================================== */
+const GEDEKT_63 = 18 - KLASSEN_63_ONGEDEKT.length;
+console.log(`\nDE ACHTTIEN KLASSEN VAN §63 — ${GEDEKT_63} gedekt, ${KLASSEN_63_ONGEDEKT.length} nog niet`);
+console.log(`  ${KLASSEN_63.length} mutatie(s) uit mutatie-klassen-63.mjs draaiden mee in deze ronde.`);
+for (const k of KLASSEN_63_ONGEDEKT) {
+  console.log(`\n  NIET GEDEKT  ${k.klasse}`);
+  for (const regel of k.waarom.match(/.{1,86}(\s|$)/g) || [k.waarom]) {
+    console.log(`     ${regel.trim()}`);
+  }
+}
+
 const kritiek = perGroep.kritiek;
 const kritiekVolledig = !kritiek || kritiek.dood === kritiek.n;
 console.log(`\nEIS: de groep 'kritiek' staat op 100 % — ${kritiekVolledig ? 'PASS' : 'FAIL'}`);
+console.log(`EIS: de achttien klassen van §63 — ${GEDEKT_63}/18 gedekt (dit blokkeert NIET; `
+  + 'een ongedekte klasse is een openstaande taak en geen falende toets)');
 console.log(`EINDOORDEEL = ${kritiekVolledig ? 'PASS' : 'FAIL'}`);
 exit(kritiekVolledig ? 0 : 1);

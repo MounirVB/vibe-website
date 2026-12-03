@@ -98,6 +98,12 @@ before(async () => {
        niveau 1 staan en meldde de route dat er gegevens ontbraken die de klant
        al had gegeven. */
     kwalificatie: { heeft_zonnepanelen: false },
+    /* DE HERKOMST, want zonder dit veld is de attributieketen niet te meten.
+       `schoonAanvraag()` houdt `herkomst_url` en `campagne` met opzet over —
+       het zijn geen contactgegevens — en zij zijn de enige weg terug van een
+       offerte naar de landingspagina waar de bezoeker binnenkwam. */
+    herkomst_url: '/netcongestie',
+    campagne: 'toets',
   });
   const MODULESLEUTELS = [
     'samenvatting', 'locatieprofiel', 'gebouwkenmerken', 'dak', 'kansen',
@@ -728,6 +734,144 @@ describe('de opvolging achter de route', () => {
     assert.equal(isolatie.naarBuiten(), 0,
       `${isolatie.naarBuiten()} poging(en) naar buiten. De verzendweg van de geïsoleerde omgeving `
       + 'gooit; is dit getal niet nul, dan is de isolatie doorbroken en niet "bijna".');
+  });
+});
+
+/* ========================================================================== */
+describe('het beheerSCHERM toont de keten ook werkelijk', () => {
+  /* DE ROUTE EN HET SCHERM ZIJN TWEE DINGEN, en dit project heeft het verschil
+     al duur betaald: `maakBeheerRoutes()` bestond met een eigen toetsbestand
+     van 281 regels en werd NERGENS aangeroepen, dus elke knop in `beheer/`
+     wees naar een pad dat 404 gaf. Nu is het omgekeerde mogelijk: de route
+     draait en het scherm vraagt haar niet op.
+
+     Deze haken lezen daarom de BRON van het scherm en meten dat zij het pad
+     aanroept, de velden gebruikt die de route werkelijk teruggeeft, en de
+     waarden via `textContent` plaatst — nooit via `innerHTML`, want op dit
+     scherm staat de beheersleutel in het geheugen. */
+  const SCHERM = new URL('../../beheer/beheer.js', import.meta.url);
+  const HTML = new URL('../../beheer/index.html', import.meta.url);
+
+  test('het scherm vraagt /niveaus op', async () => {
+    const { readFileSync } = await import('node:fs');
+    const bron = readFileSync(SCHERM, 'utf8');
+    const code = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.match(code, /haal\('\/niveaus'\)/,
+      'het beheerscherm roept /niveaus niet op; dan draait de route en ziet niemand haar');
+  });
+
+  test('het scherm gebruikt velden die de route WERKELIJK teruggeeft', async () => {
+    const { readFileSync } = await import('node:fs');
+    const code = readFileSync(SCHERM, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const a = await vraag('/api/intern/beheer/niveaus', { headers: metSleutel });
+    assert.equal(a.status, 200);
+    /* Elk veld dat het scherm uitleest, moet in het antwoord bestaan. Een
+       scherm dat `d.niveau_label` leest terwijl de route `niveaulabel` geeft,
+       toont stil een leeg vakje. */
+    for (const veld of ['dossiers', 'overgangen', 'gegevenssoorten', 'verdeling', 'toelichting']) {
+      assert.ok(code.includes(veld), `het scherm leest '${veld}' niet uit`);
+      assert.ok(Object.hasOwn(a.json, veld), `de route geeft geen '${veld}' terug`);
+    }
+    for (const veld of ['rapport_id', 'gesprek', 'niveau', 'gegevens_gereed', 'toegewezen_aan', 'aangelegd']) {
+      assert.ok(code.includes(veld), `het scherm leest dossierveld '${veld}' niet uit`);
+    }
+  });
+
+  test('de twee nieuwe secties staan in de HTML, met hun ankers', async () => {
+    const { readFileSync } = await import('node:fs');
+    const html = readFileSync(HTML, 'utf8');
+    for (const id of ['keten', 'keten-kpi', 'keten-telling', 'overgangen']) {
+      assert.ok(html.includes(`id="${id}"`), `het anker '${id}' staat niet in beheer/index.html`);
+    }
+  });
+
+  test('het scherm plaatst niets via innerHTML', async () => {
+    /* Op dit scherm staan foutmeldingen en bestandsnamen die hun oorsprong in
+       een aanvraag van BUITEN hebben. Eén innerHTML met zo'n waarde is een
+       scriptinjectie op precies het scherm waar de beheersleutel staat. */
+    const { readFileSync } = await import('node:fs');
+    const code = readFileSync(SCHERM, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.ok(!/\.innerHTML\s*=/.test(code), 'het beheerscherm schrijft via innerHTML');
+    assert.ok(!/insertAdjacentHTML/.test(code), 'het beheerscherm schrijft via insertAdjacentHTML');
+  });
+
+  test('een fout in de ketenroute legt de REST van het scherm niet om', async () => {
+    const { readFileSync } = await import('node:fs');
+    const code = readFileSync(SCHERM, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    /* Een beheerder die de wachtrij wil zien omdat er iets misgaat, hoort niet
+       op een leeg scherm te kijken omdat één paneel struikelt. */
+    assert.match(code, /try \{\s*const k = await haal\('\/niveaus'\)/,
+      'de ketenroute wordt niet apart afgevangen');
+  });
+});
+
+/* ========================================================================== */
+describe('de attributieketen sluit tot en met de offerte', () => {
+  /* GEMETEN GAT, gevonden door een parallelle meting van de attributielaag.
+     De offerteroute gaf HTTP 200 met offerteregels, en daarna stond het
+     dossier nog op BUSINESSCASE_GEREED met twaalf sleutels waarvan geen enkele
+     een overdracht droeg. Gevolg: de vraag "hoeveel offertes komen uit
+     /netcongestie" was uit de opslag NIET te beantwoorden, terwijl elke andere
+     schakel wel sluit.
+
+     Deze beschrijving hangt aan de keten die hierboven is gelopen: het dossier
+     staat op BUSINESSCASE_GEREED met beide reviews en er is een overdracht
+     gebouwd. */
+  test('de overdracht is VASTGELEGD in het dossier, met de herkomst erbij', () => {
+    const meta = opslag.lees(rapportId);
+    const o = meta.dossier.offerte_overdracht;
+    assert.ok(o, 'het dossier draagt geen offerte_overdracht; de attributieketen is hier open');
+    assert.equal(o.herkomst_url, '/netcongestie',
+      'de overdracht draagt de herkomst van de aanvraag niet; dan is de offerte niet terug te '
+      + 'leiden naar de landingspagina');
+    assert.equal(o.campagne, 'toets');
+    assert.ok(o.regels > 0, 'de vastgelegde overdracht noemt geen aantal regels');
+    assert.ok(o.door && o.door.length > 2, 'de overdracht draagt geen naam van de opsteller');
+    assert.ok(o.op, 'de overdracht draagt geen tijdstip');
+    assert.equal(o.verstuurd, false);
+    assert.equal(o.in_crm, false);
+  });
+
+  test('de VOLLEDIGE overdracht wordt NIET bewaard — alleen de samenvatting', () => {
+    /* De regels zijn uit de businesscase opnieuw te bouwen; wat navraagbaar
+       moet blijven is DAT er een overdracht is, door wie, voor welke deal en
+       onder welke prijsbron. Het hele object bewaren maakt de opslag zwaar en
+       de uitkomst dubbel — en een dubbele waarheid loopt uiteen. */
+    const o = opslag.lees(rapportId).dossier.offerte_overdracht;
+    assert.equal(typeof o.regels, 'number',
+      'het dossier bewaart de offerteREGELS; dat hoort een telling te zijn');
+    assert.ok(!Array.isArray(o.regels));
+  });
+
+  test('het overzicht meldt per dossier OF er een overdracht is', async () => {
+    const a = await vraag('/api/intern/beheer/niveaus', { headers: metSleutel });
+    const d = a.json.dossiers.find((x) => x.rapport_id === rapportId);
+    assert.ok(d, 'het dossier staat niet in het overzicht');
+    assert.ok(d.offerte_overdracht, 'het overzicht meldt de overdracht niet');
+    assert.equal(d.offerte_overdracht.herkomst_url, '/netcongestie');
+  });
+
+  test('het NIVEAU in het overzicht wordt AFGELEID en niet uit het dode veld gelezen', async () => {
+    /* `dossier.niveau` is een STARTWAARDE die `nieuwDossier()` op 1 zet, en
+       geen enkele schrijver werkt hem bij. Hier stond `d?.niveau || 1`, en
+       daarmee meldde dit overzicht ELK dossier op niveau 1 — ook een dossier
+       met een vastgelegde businesscase op niveau 3. Dat is erger dan geen
+       cijfer: een beheerder leest dat de keten niet vooruitkomt terwijl zij af
+       is. */
+    const opgeslagen = opslag.lees(rapportId).dossier;
+    assert.equal(opgeslagen.niveau, 1,
+      'het opgeslagen veld is niet meer 1; dan meet deze toets niet het verschil tussen het '
+      + 'bewaarde en het afgeleide niveau');
+
+    const a = await vraag('/api/intern/beheer/niveaus', { headers: metSleutel });
+    const d = a.json.dossiers.find((x) => x.rapport_id === rapportId);
+    assert.ok(d.niveau >= NIVEAU.BUSINESSCASE,
+      `het overzicht meldt niveau ${d.niveau} terwijl het dossier een businesscase op niveau 3 `
+      + 'draagt; dan wordt het dode veld gelezen in plaats van de stand');
+    assert.ok(d.niveaulabel, 'het overzicht draagt geen niveaulabel');
   });
 });
 

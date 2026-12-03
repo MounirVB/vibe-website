@@ -76,6 +76,34 @@ export const PROPOSITIES = {
     label: 'Vraag een energieadvies voor dit gebied aan',
     lead_type: 'contact',
     propositie: 'gebiedsadvies',
+    /* ======================================================================
+       DEZE BESTEMMING STAAT HIER WEER, en zij repareert een LATENTE regressie.
+       ----------------------------------------------------------------------
+       `scripts/seo/genereer.mjs` leest op twee plekken (regel 568 en 922)
+       `PROPOSITIES.gebied.bestemming`. Dat veld was verdwenen toen `BESTEMMING`
+       werd ingevoerd, en `undefined` levert `href="/undefined?van=…"` op.
+
+       DE DEFECT WAS LATENT EN DAAROM GEVAARLIJK. De gecommitte regiopagina's
+       dragen de JUISTE link — gemeten op `regios/drenthe/assen.html`:
+       `/energieadvies?van=regios%2Fdrenthe%2Fassen&p=gebiedsadvies#aanvraag`
+       — want de generator is sinds de naamswijziging niet opnieuw gedraaid.
+       Wie hem vandaag draait, krijgt 349 regiopagina's met een hero-CTA naar
+       `/undefined` en poort 7 op FAIL. De SEO-keten was dus niet herstartbaar.
+
+       WAAROM `energieadvies` EN NIET `BESTEMMING.route`. `BESTEMMING` wijst
+       naar `aanvraag`, en dat is voor de meeste pagina's juist. Voor de
+       GEBIEDSpagina's is de bestemming al jaren `/energieadvies`, en dat staat
+       zo in 349 gecommitte pagina's. Die 349 CTA's naar een andere
+       landingspagina verleggen is een COMMERCIEEL besluit over de
+       conversieroute van de hele regio-as, en geen bijvangst van een
+       bugreparatie. Deze reparatie houdt de uitkomst daarom byte-identiek aan
+       wat er live staat.
+
+       WIL DE DIRECTIE DE GEBIEDSPAGINA'S NAAR `/aanvraag` LEIDEN, dan is dat
+       één regel hier — en dan verandert de hero-CTA van 349 pagina's. Dat
+       hoort een besluit te zijn dat iemand neemt, niet een gevolg van een
+       veldnaam die wegviel. */
+    bestemming: 'energieadvies',
     belofte:
       'U krijgt een advies op maat voor deze regio: welke netbeheerder er zit, waar de knelpunten ' +
       'liggen en welke ingrepen hier aantoonbaar werken.',

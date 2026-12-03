@@ -79,32 +79,112 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     for (const m of METINGEN) {
       assert.ok(Array.isArray(m.opdracht) && m.opdracht.length > 0,
         `${m.naam} heeft geen opdracht; dan komt zijn uitkomst uit een eerder bestand`);
-      assert.ok(m.opdracht[0].endsWith('.mjs'), `${m.naam}: '${m.opdracht[0]}' is geen script`);
-      assert.ok(existsSync(join(WORTEL, m.opdracht[0])),
-        `${m.naam}: het script '${m.opdracht[0]}' bestaat niet`);
+      /* EÉN METING DRAAIT DE TOETSRUNNER: `['--test', '<pad>']`. Dat is geen
+         uitzondering op de regel maar dezelfde regel — de uitkomst komt uit
+         DEZE run en niet uit een bestaand bestand — alleen staat het pad dan
+         op positie twee. */
+      const script = m.opdracht[0] === '--test' ? m.opdracht[1] : m.opdracht[0];
+      assert.ok(script && (script.endsWith('.mjs') || script.endsWith('.js')),
+        `${m.naam}: '${script}' is geen script`);
+      assert.ok(existsSync(join(WORTEL, script)),
+        `${m.naam}: het script '${script}' bestaat niet`);
       assert.ok(m.bestand && m.bestand.endsWith('.txt'), `${m.naam} schrijft zijn uitkomst nergens weg`);
       assert.ok(m.wat && m.wat.length > 15, `${m.naam} zegt niet WAT hij meet`);
       assert.equal(typeof m.blokkeert, 'boolean', `${m.naam} zegt niet of hij de oplevering blokkeert`);
     }
   });
 
-  test('de negen metingen dekken de poorten die deze ronde heeft gebouwd', () => {
+  test('de zestien metingen dekken de poorten die dit project heeft gebouwd', () => {
     /* De verwachting staat als literal: een poort die stil uit deze lijst
-       verdwijnt, is een poort die niet meer in het opleverpakket zit. */
+       verdwijnt, is een poort die niet meer in het opleverpakket zit.
+
+       VAN NEGEN NAAR VIJFTIEN op 3 december 2026. De zes nieuwe komen uit de
+       Final Completion-ronde, en drie ervan starten een eigen server om de
+       DRAAIENDE opstelling te meten in plaats van de broncode:
+
+         platform             §73 — de negentien onderdelen, op de opstelling
+         releasebranch        §58 — de negen controles op de boom
+         herstelproef         §60 — back-up én werkelijke terugzetting
+         demonstratie         §76 — de acht stappen over vier klanttypen
+         schaalbaarheid       §65 — twaalf onderdelen, acht grootheden
+         authority-producten  §26 — de vier producten, zonder wegschrijven
+
+       Deze haak is één keer eerder omgedraaid en dat hoort zo: hij is er om
+       een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
-      'authority', 'cta-classificatie', 'gebiedsprofielen', 'geheimenscan',
-      'publiek-artefact', 'qa-host', 'requirements', 'secretaudit', 'suite',
+      'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
+      'gebiedsprofielen', 'geheimenscan', 'herstelproef', 'mutatie-releasepoorten',
+      'platform', 'publiek-artefact', 'qa-host', 'releasebranch', 'requirements',
+      'schaalbaarheid', 'secretaudit', 'suite',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 
-  test('precies één meting mag falen zonder te blokkeren, en dat is de productie-apex', () => {
-    /* `qa-host.mjs` meet de PRODUCTIE-apex, en die weigert echte browsers met
-       403/400. Dat is releasevoorwaarde V8 en geen reden om geen pakket te
-       kunnen maken — maar het mag ook niet stil doorgaan voor een ANDERE
-       poort. `secretaudit` blokkeert niet omdat hij LOKAAL meldt zodra er een
-       geheim in de historie staat, en dat staat er (V7). */
+  test('elke meting noemt WAT zij meet, en elk opdrachtpad bestaat', () => {
+    /* Een meting zonder uitleg levert een bestand in het pakket waarvan niemand
+       weet wat het zegt. En een opdracht die naar een niet-bestaand script
+       verwijst, levert een meting die stil FAALT en dan als bewijs in het
+       pakket belandt. */
+    for (const m of METINGEN) {
+      assert.ok(m.wat && m.wat.length > 15, `meting '${m.naam}' zegt niet wat zij meet`);
+      assert.ok(m.bestand && m.bestand.endsWith('.txt'), `meting '${m.naam}' heeft geen uitvoerbestand`);
+      /* Eén meting draait de toetsrunner: `['--test', '<pad>']`. Het PAD is dan
+         het tweede argument. Zonder deze uitzondering zou de controle op
+         '--test' als bestandsnaam zoeken en altijd falen. */
+      const script = m.opdracht[0] === '--test' ? m.opdracht[1] : m.opdracht[0];
+      assert.ok(existsSync(join(WORTEL, script)),
+        `meting '${m.naam}' roept '${script}' aan en dat bestand bestaat niet`);
+    }
+  });
+
+  test('alleen de mutatiemeting draagt een omgevingsvlag, en precies deze', () => {
+    /* Een vlag die per ongeluk breder wordt gezet, laat de mutatieproeven ook
+       in de PARALLELLE suite draaien — en dan planten zij een overtreding in
+       een gevolgd bestand terwijl andere toetsen dat bestand lezen. Dat is
+       één keer gebeurd en het maakte een hele suiterun onbetrouwbaar. */
+    const metVlag = METINGEN.filter((m) => m.omgeving);
+    assert.deepEqual(metVlag.map((m) => m.naam), ['mutatie-releasepoorten'],
+      'een andere meting draagt nu een omgevingsvlag; ga na of dat de parallelle suite raakt');
+    assert.deepEqual(metVlag[0].omgeving, { VIBE_MUTATIE_IN_BOOM: '1' });
+  });
+
+  test('de metingen die een eigen server starten, gebruiken elk een EIGEN poort', () => {
+    /* Twee metingen op dezelfde poort betekent dat de tweede op de server van
+       de eerste uitkomt, of helemaal niet start — en in beide gevallen meet zij
+       iets anders dan zij denkt. */
+    const poorten = METINGEN
+      .map((m) => {
+        const i = m.opdracht.indexOf('--poort');
+        return i === -1 ? null : { naam: m.naam, poort: m.opdracht[i + 1] };
+      })
+      .filter(Boolean);
+    assert.ok(poorten.length >= 3, `${poorten.length} metingen met een eigen poort; verwacht ten minste drie`);
+    const uniek = new Set(poorten.map((p) => p.poort));
+    assert.equal(uniek.size, poorten.length,
+      `twee metingen gebruiken dezelfde poort: ${JSON.stringify(poorten)}`);
+    /* En zij liggen buiten het bereik dat de TOETSEN gebruiken (4297-4299),
+       want de suite draait parallel. */
+    for (const p of poorten) {
+      assert.ok(Number(p.poort) < 4290,
+        `meting '${p.naam}' gebruikt poort ${p.poort}; 4290 en hoger is voor de toetsen`);
+    }
+  });
+
+  test('precies DRIE metingen mogen falen zonder te blokkeren, elk met een reden', () => {
+    /* Elk van de drie is een BESLUIT en geen gemak, en de reden staat erbij:
+
+         qa-host         meet de PRODUCTIE-apex, en die weigert echte browsers
+                         met 403/400. Dat is releasevoorwaarde V8 en geen reden
+                         om geen pakket te kunnen maken.
+         secretaudit     meldt zodra er een geheim in de LOKALE historie staat,
+                         en dat staat er (V7). Dat blokkeert een push, niet een
+                         pakket.
+         schaalbaarheid  meet doorlooptijden op DEZE machine. Een trage of
+                         drukke machine mag geen oplevering tegenhouden; de
+                         getallen horen wel in het pakket.
+
+       Een vierde naam hier is een versoepeling en hoort op te vallen. */
     const nietBlokkerend = METINGEN.filter((m) => !m.blokkeert).map((m) => m.naam).sort();
-    assert.deepEqual(nietBlokkerend, ['qa-host', 'secretaudit'],
+    assert.deepEqual(nietBlokkerend, ['qa-host', 'schaalbaarheid', 'secretaudit'],
       'een andere meting mag nu falen zonder de oplevering te stoppen; dat hoort een besluit te zijn');
   });
 });

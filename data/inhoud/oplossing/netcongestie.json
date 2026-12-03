@@ -13,7 +13,7 @@
   "dienst_naam": "Netcongestie oplossen achter de meter",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een netcongestieanalyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag een netcongestieanalyse aan" },
     { "soort": "ghost", "anker": "#wat-het-is", "label": "Wat netcongestie precies is" }
   ],
 
@@ -163,8 +163,9 @@
   ],
 
   "conversie": {
+    "id": "aanvragen",
     "kop": "Begin met meten, niet met kopen",
-    "tekst": "Stuur ons het kwartiersprofiel van uw aansluiting en de aansluitgegevens. Wij rekenen door hoe hoog uw pieken zijn, wat er binnen de bestaande aansluiting mogelijk is en waar de grens ligt. Als verzwaren de enige route is, zeggen we dat ook.",
+    "tekst": "De aanvraag vraagt uw adres en gemeente, uw rol en wat u wilt bereiken — meer niet. Daarmee zoeken wij op welk voedingsgebied bij uw adres hoort, welke netbeheerder daar zit en wat daar in de Capaciteitskaart staat voor afname en voor teruglevering, apart genoteerd, met de meetdatum van de bron erbij. Over uw eigen aansluiting staat er niets in: die hangt aan uw contract en niet aan het gebied. Hoe hoog uw pieken zijn, wat er binnen uw bestaande aansluiting mogelijk is en waar de grens ligt, volgt uit het kwartiersprofiel, en dat vragen wij in de stap daarna. Als verzwaren de enige route is, zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Vraag een netcongestieanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },

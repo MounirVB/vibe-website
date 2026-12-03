@@ -13,7 +13,7 @@
   "gewijzigd": "2026-10-10",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een laadanalyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de laadpleinanalyse aan" },
     { "soort": "ghost", "anker": "#gelijktijdigheid", "label": "Waarom het aantal punten niet de vraag is" }
   ],
 
@@ -211,9 +211,10 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het profiel van de vestiging",
-    "tekst": "Stuur ons het kwartiersprofiel van de aansluiting, de aansluitwaarde, het gecontracteerde transportvermogen en het aantal voertuigen met hun laadvenster. Wij rekenen door hoeveel laadvermogen er binnen de bestaande aansluiting past, wat de afleverdag doet met die uitkomst en of er opslag nodig is. Bij meerdere vestigingen doen we dat per locatie.",
-    "primair": { "route": "contact", "label": "Vraag een laadanalyse aan" },
+    "id": "aanvragen",
+    "kop": "Eerst het adres, dan het profiel van de vestiging",
+    "tekst": "De aanvraag vraagt het adres van de vestiging, uw rol en wat u wilt bereiken — meer niet. Daarmee kijken wij naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past. Het kwartiersprofiel van de aansluiting en het aantal voertuigen met hun laadvenster vragen wij in de stap daarna: hoeveel laadvermogen er werkelijk binnen de bestaande aansluiting past en wat de afleverdag met die uitkomst doet, volgt uit die gegevens en niet uit een register.",
+    "primair": { "route": "contact", "label": "Vraag de laadpleinanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },
 

@@ -962,9 +962,17 @@ function queryreeks(q) {
   return '?' + paren.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&amp;');
 }
 
-export function conversie({ kop, tekst, primair, secundair }) {
+/* `id` is OPTIONEEL en standaard afwezig, zodat de uitvoer van elke pagina die
+   hem niet meegeeft byte-identiek blijft. Hij bestaat voor één doel: een
+   hero-CTA die een product bij naam belooft, moet de bezoeker naar het blok
+   kunnen brengen waar die belofte staat uitgeschreven én waar de knop staat
+   die de context meeneemt. Zonder anker zou zo'n hero-knop een tweede
+   bestemming nodig hebben, en dan heeft de pagina twee conversiepaden die
+   elkaar beconcurreren — precies wat de regel bij `aanvraagformulier` in
+   data/inhoud/SCHEMA.md verbiedt. */
+export function conversie({ kop, tekst, primair, secundair, id = null }) {
   const p = primair || { route: 'contact', label: 'Plan een adviesgesprek' };
-  return `  <section class="ve-sec ve-sec--xl">
+  return `  <section class="ve-sec ve-sec--xl"${id ? ` id="${id}"` : ''}>
     <div class="ve-wrap">
       <div class="ve-slot ve-slot--dark">
         <div class="ve-slot__inhoud">

@@ -4,8 +4,8 @@
  "telling": {
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 28,
-  "ONGEWIJZIGD": 394,
-  "BIJGEWERKT": 1
+  "ONGEWIJZIGD": 386,
+  "AANGESLOTEN": 9
  },
  "paginas": [
   {
@@ -228,8 +228,12 @@
   },
   {
    "url": "/laadplein",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=laadplein&p=oplossingadvies&intentie=laadplein%20realiseren%20en%20exploiteren&paginatype=oplossing&product=batterij&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/microgrids",
@@ -253,8 +257,12 @@
   },
   {
    "url": "/netcongestie",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "netcongestieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=netcongestie&p=netcongestie&intentie=netcongestie&paginatype=oplossing&product=zon&rapportagetype=netcongestieanalyse",
+   "tekst": "Vraag een netcongestieanalyse aan"
   },
   {
    "url": "/nieuws",
@@ -2201,13 +2209,21 @@
   },
   {
    "url": "/sectoren/automotive",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/sectoren/bedrijventerreinen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "bedrijventerreinrapportage"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": false,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fbedrijventerreinen&p=gebiedsadvies&type=bedrijventerrein&intentie=bedrijventerreinen%20en%20parkmanagement&paginatype=sector&product=collectief&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag een energieadvies voor dit gebied aan"
   },
   {
    "url": "/sectoren/bouw",
@@ -2226,13 +2242,21 @@
   },
   {
    "url": "/sectoren/opslag-en-distributie",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "vastgoedenergieanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "vastgoedenergieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fopslag-en-distributie&p=pandadvies&type=logistiek&intentie=warehousing%2C%20distributiecentra&paginatype=sector&product=laden&rapportagetype=vastgoedenergieanalyse",
+   "tekst": "Vraag de vastgoedenergieanalyse aan"
   },
   {
    "url": "/sectoren/parkeren",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "laadpleinanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fparkeren&p=oplossingadvies&intentie=parkeergarages%20en%20parkeerterreinen&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
+   "tekst": "Vraag de laadpleinanalyse aan"
   },
   {
    "url": "/sectoren/productie-en-industrie",
@@ -2241,8 +2265,12 @@
   },
   {
    "url": "/sectoren/retail",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "vastgoedenergieanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "vastgoedenergieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=sectoren%2Fretail&p=pandadvies&type=winkelcentrum&intentie=winkels%20en%20winkelcentra&paginatype=sector&product=laden&rapportagetype=vastgoedenergieanalyse",
+   "tekst": "Vraag de vastgoedenergieanalyse aan"
   },
   {
    "url": "/sectoren/transport-en-wagenparken",
@@ -2315,7 +2343,7 @@
   },
   {
    "url": "/toepassingen/meerdere-locaties",
-   "uitkomst": "BIJGEWERKT",
+   "uitkomst": "AANGESLOTEN",
    "rapportagetype": "portefeuillescan",
    "aan": false,
    "van": "/contact",
@@ -2344,8 +2372,12 @@
   },
   {
    "url": "/verduurzaming-bedrijfspanden",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "vastgoedenergieanalyse"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "vastgoedenergieanalyse",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=verduurzaming-bedrijfspanden&p=pandadvies&type=bedrijfspand&intentie=verduurzaming%20bedrijfsvastgoed&paginatype=oplossing&product=zon&rapportagetype=vastgoedenergieanalyse",
+   "tekst": "Vraag de vastgoedenergieanalyse aan"
   },
   {
    "url": "/vibe-control",

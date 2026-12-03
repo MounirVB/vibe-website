@@ -224,7 +224,7 @@ verbiedt en wat de privacy-ketentoets (nul externe verzoeken) rood maakte.
 
 ---
 
-## V5 · De gebiedsprofielen: 341 van de 342 — OPERATIONEEL
+## V5 · De gebiedsprofielen: 342 van de 342 — OPERATIONEEL
 
 `data/gebiedsprofielen/` wordt opgebouwd met
 
@@ -253,12 +253,12 @@ herbouwen.
 dus 60 s per gemeente. Dat is te kort voor de grootste, en dat is zichtbaar
 gemeten:
 
-| gemeente | panden | met 30 s | met 120 s |
-|---|---|---|---|
-| Súdwest-Fryslân | 69.426 | timeout | **bewaard** in 298.579 ms |
-| Hollands Kroon | 46.213 | timeout | **bewaard** in 136.480 ms |
-| Leidschendam-Voorburg | 34.257 | timeout | **bewaard** in 39.635 ms |
-| **Rotterdam** | — | timeout | **ook timeout**, 240.010 ms |
+| gemeente | panden | met 30 s | met 120 s | met 600 s |
+|---|---|---|---|---|
+| Súdwest-Fryslân | 69.426 | timeout | **bewaard** in 298.579 ms | — |
+| Hollands Kroon | 46.213 | timeout | **bewaard** in 136.480 ms | — |
+| Leidschendam-Voorburg | 34.257 | timeout | **bewaard** in 39.635 ms | — |
+| **Rotterdam** | — | timeout | timeout, 240.010 ms | **bewaard** in 1.245.618 ms |
 
 Een productieomgeving die de voorraad opbouwt, zet dus:
 
@@ -270,11 +270,30 @@ Een ruimere limiet is voor de bron **minder** belastend dan herhaald opnieuw
 proberen: één verzoek dat 298 s mag duren vervangt vier verzoeken die alle vier
 na 60 s worden afgebroken.
 
-**Rotterdam haalt het ook met 240 s niet.** Dat is geen afregeling maar een
-grens van de telroute (`resultType=hits` over een hele gemeente). De rapportage
-valt daar terug op de telling per aanvraag, met dezelfde limiet — dus voor
-Rotterdam levert een gebiedsrapportage de aggregatie niet. Dat staat in het
-profiel als een reden en nooit als een nul.
+### ROTTERDAM IS GEBOUWD — deze paragraaf is op 3 december 2026 HERZIEN
+
+Hier stond: *"Rotterdam haalt het ook met 240 s niet. Dat is geen afregeling
+maar een grens van de telroute."* **Die conclusie was te snel getrokken.**
+
+Gemeten op 3 december 2026 met `RAPPORT_GEBIED_TIMEOUT_MS=600000`:
+
+```
+1/1  GM0599 Rotterdam     1.245.618 ms  bewaard
+```
+
+Daarna geeft `--verouderd` **0 van 342**. De voorraad is dus VOLLEDIG: 342 van
+de 342 gemeenten dragen een profiel.
+
+**Wat er is weerlegd, en wat niet.** Weerlegd is dat de telroute een harde
+grens heeft die Rotterdam onbereikbaar maakt; het was een afregeling, en met
+twee pogingen van 600 s haalt hij het. **Niet** weerlegd is dat Rotterdam duur
+is: 1.245.618 ms is ruim twintig minuten, tegen 298 s voor de eerstvolgende
+zwaarste gemeente. Dat is een factor vier op de duurste gemeente van het land.
+
+**De les voor een productieomgeving.** Zet de limiet ruim en bouw de voorraad
+sequentieel op; een uurlijkse herbouw van Rotterdam is zinloos, want de
+verouderingsregel hangt aan de INVOER en niet aan een klok. Zie het kostenmodel
+(`docs/strategisch-dossier/kostenmodel.md`) voor de verwerkingstijden.
 
 ### Een vormwijziging kost GEEN bronbelasting
 

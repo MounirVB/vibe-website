@@ -13,7 +13,7 @@
   "dienst_naam": "Energie-infrastructuur voor winkels en winkelcentra",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een retailanalyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de vastgoedenergieanalyse aan" },
     { "soort": "ghost", "anker": "#profiel", "label": "Het retailprofiel" }
   ],
 
@@ -177,9 +177,10 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het kwartiersprofiel van de winkel",
-    "tekst": "Stuur ons het kwartiersprofiel van de aansluiting, de aansluitgegevens en de openingstijden. Wij rekenen door waar de piek vandaan komt, wat er binnen de bestaande aansluiting mogelijk is aan opwek, opslag en laadpunten, en welke vestigingen als eerste rendabel zijn. Hangt het op de verhuurder of op een gedeelde aansluiting, dan zeggen we dat voordat er een ontwerp ligt.",
-    "primair": { "route": "contact", "label": "Vraag een retailanalyse aan" },
+    "id": "aanvragen",
+    "kop": "Eerst het adres, dan het kwartiersprofiel van de winkel",
+    "tekst": "De aanvraag vraagt het adres, het vastgoedtype en uw rol — meer niet. Daarmee maken wij een rapportage over het pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen. Het kwartiersprofiel van de aansluiting en de openingstijden vragen wij in de stap daarna: waar de piek vandaan komt, wat er binnen de bestaande aansluiting mogelijk is aan opwek, opslag en laadpunten en welke vestigingen als eerste rendabel zijn, volgt uit die gegevens en niet uit een register. Hangt het op de verhuurder of op een gedeelde aansluiting, dan zeggen we dat voordat er een ontwerp ligt.",
+    "primair": { "route": "contact", "label": "Vraag de vastgoedenergieanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },
 

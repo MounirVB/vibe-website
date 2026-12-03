@@ -18,11 +18,11 @@ Wat een onderneming kan aanvragen wanneer er geen gewone transportcapaciteit is 
 Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.
 
 - Stand: INTERN. Openbaar mogelijk: ja.
-- Onderdelen: 341
-- Gemeenten met een profiel: 341 gemeenten (Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-03 · over 341 van de 342 gemeenten; zonder profiel: Rotterdam · herkomst AFGELEID)
-- Panden in de gemeenten met een profiel: 11.241.441 panden (Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-02 · over 341 van de 342 gemeenten; zonder profiel: Rotterdam · herkomst BEREKEND)
-- Opgesteld zonvermogen: 23.640.436 kWp (Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-02 · over 341 van de 342 gemeenten; zonder profiel: Rotterdam; 341 profielen dragen dit veld · herkomst BEREKEND)
-- Zonne-installaties: 3.281.570 installaties (Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-02 · over 341 van de 342 gemeenten; zonder profiel: Rotterdam · herkomst BEREKEND)
+- Onderdelen: 342
+- Gemeenten met een profiel: 342 gemeenten (Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst AFGELEID)
+- Panden in de gemeenten met een profiel: 11.464.503 panden (Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND)
+- Opgesteld zonvermogen: 23.965.175 kWp (Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten; 342 profielen dragen dit veld · herkomst BEREKEND)
+- Zonne-installaties: 3.322.718 installaties (Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND)
 
 ## Subsidie- en wetgevingsmonitor
 

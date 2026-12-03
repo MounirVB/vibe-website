@@ -31,6 +31,34 @@ import { fileURLToPath } from 'node:url';
 
 const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
+/* ============================================================================
+   DE MUTATIEPROEVEN RAKEN DE ECHTE WERKBOOM — en dat mag niet parallel.
+   ----------------------------------------------------------------------------
+   Twee van de toetsen hieronder planten met OPZET een overtreding in een
+   GEVOLGD bestand en draaien dan de poort; dat is de enige manier om te meten
+   of de poort werkelijk iets vindt. Zij zetten het bestand in `finally` terug.
+
+   DAT GING ÉÉN KEER MIS, en het was geen theoretisch risico. `scripts/toets.mjs`
+   draait de suite PARALLEL. Tijdens de zes seconden dat de geplante regel in
+   `scripts/dev-server.mjs` stond, las een gelijktijdige toets dat bestand en
+   werd rood — en een andere sessie rapporteerde die rode toets terecht als een
+   bevinding op MIJN werk. Een toets die andere toetsen laat falen, is erger dan
+   een ontbrekende toets: hij maakt elke uitslag onbetrouwbaar.
+
+   DE OPLOSSING IS NIET "SNELLER TERUGZETTEN". Het venster blijft bestaan.
+   Daarom draaien deze twee proeven ALLEEN als `VIBE_MUTATIE_IN_BOOM=1` staat,
+   en zet `scripts/oplevering.mjs` die variabele in een EIGEN, seriële meting.
+   Zonder de variabele slaan zij over MET een luide melding — nooit stil, want
+   een overgeslagen mutatieproef die niemand ziet, is een poort zonder meting.
+   ========================================================================== */
+const IN_BOOM = process.env.VIBE_MUTATIE_IN_BOOM === '1';
+const OVERSLAAN = {
+  skip: !IN_BOOM
+    && 'VIBE_MUTATIE_IN_BOOM is niet 1. Deze proef plant een overtreding in een GEVOLGD bestand '
+    + 'en zou daarmee gelijktijdige toetsen rood maken. Hij draait serieel in '
+    + '`scripts/oplevering.mjs` (meting `mutatie-releasepoorten`).',
+};
+
 function draai(script, args = []) {
   const r = spawnSync('node', [join('scripts', 'release', script), ...args], {
     cwd: WORTEL, encoding: 'utf8', timeout: 600000,
@@ -87,7 +115,7 @@ describe('releasebranch.mjs — de negen controles van §58', () => {
     assert.equal(uitkomst.code, 0);
   });
 
-  test('controle 9 VINDT een interne route zonder grendel — mutatieproef', () => {
+  test('controle 9 VINDT een interne route zonder grendel — mutatieproef', OVERSLAAN, () => {
     /* DE ZWAARSTE MUTATIEPROEF van dit bestand, en zij gaat over het gat dat
        deze controle werkelijk heeft gevonden. Er wordt een interne route
        ZONDER grendel in de ontwikkelserver geplant; de poort hoort daarover te
@@ -123,7 +151,7 @@ describe('releasebranch.mjs — de negen controles van §58', () => {
     }
   });
 
-  test('controle 7 VINDT een machinepad — mutatieproef in een GEVOLGD bestand', () => {
+  test('controle 7 VINDT een machinepad — mutatieproef in een GEVOLGD bestand', OVERSLAAN, () => {
     /* HET BESTAND MOET GEVOLGD ZIJN, en dat was mijn eerste fout in deze
        toets. De poort bepaalt haar scope met `git ls-files`: een ONGEVOLGD
        bestand komt nooit in een release en hoort dus ook niet in de scope.

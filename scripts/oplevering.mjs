@@ -140,6 +140,71 @@ export const METINGEN = [
     opdracht: ['scripts/seo/qa-host.mjs'],
     wat: 'de productie-apex en de canonicalisatie — staat met reden op FAIL, zie V8',
   },
+
+  /* ==========================================================================
+     DE POORTEN VAN DE FINAL COMPLETION-RONDE
+     --------------------------------------------------------------------------
+     Zes metingen die er op 3 december 2026 bij zijn gekomen. Zij staan HIER en
+     niet in een tweede opleveringsscript, want dan zou er een lijst zijn die
+     wordt gedraaid en een lijst die wordt vergeten.
+
+     DRIE VAN DE ZES STARTEN EEN EIGEN SERVER op een eigen poort, maken
+     rapportages en ruimen die weer op. Dat duurt tientallen seconden per stuk;
+     dat is de prijs van een oplevering die de DRAAIENDE opstelling meet in
+     plaats van de broncode. De poorten zijn 4287 tot 4289 en liggen daarmee
+     buiten het bereik dat de toetsen gebruiken.
+     ======================================================================== */
+  {
+    naam: 'platform', bestand: 'platform-73.txt', blokkeert: true,
+    opdracht: ['scripts/start.mjs', '--controleer', '--poort', '4287'],
+    wat: 'de negentien onderdelen van §73 op de DRAAIENDE opstelling',
+  },
+  {
+    naam: 'releasebranch', bestand: 'releasebranch-58.txt', blokkeert: true,
+    opdracht: ['scripts/release/releasebranch.mjs'],
+    wat: 'de negen controles van §58 op de publieke en de interne set',
+  },
+  {
+    naam: 'herstelproef', bestand: 'herstelproef-60.txt', blokkeert: true,
+    opdracht: ['scripts/release/herstelproef.mjs'],
+    wat: 'back-up én werkelijke terugzetting van zeven onderdelen, met een negatieve proef',
+  },
+  {
+    naam: 'demonstratie', bestand: 'demonstratie-76.txt', blokkeert: true,
+    opdracht: ['scripts/demonstratie.mjs', '--poort', '4288'],
+    wat: 'de acht stappen van §76 over vier klanttypen',
+  },
+  {
+    naam: 'schaalbaarheid', bestand: 'schaalbaarheid-65.txt', blokkeert: false,
+    opdracht: ['scripts/qa/schaalbaarheid.mjs', '--licht', '--poort', '4289'],
+    wat: 'de twaalf onderdelen van §65 met de acht grootheden — blokkeert NIET, want een '
+      + 'trage machine mag geen oplevering tegenhouden',
+  },
+  {
+    naam: 'authority-producten', bestand: 'authority-producten.txt', blokkeert: true,
+    opdracht: ['scripts/authority/maak-producten.mjs'],
+    wat: 'de vier informatieproducten, gebouwd en getoetst ZONDER wegschrijven',
+  },
+  {
+    /* ========================================================================
+       DE MUTATIEPROEVEN OP DE RELEASEPOORTEN — serieel, en alleen hier.
+       ------------------------------------------------------------------------
+       Deze twee proeven planten met opzet een overtreding in een GEVOLGD
+       bestand (`scripts/dev-server.mjs` en een CSV in `data/voorbeeld/`) en
+       draaien dan de poort. Dat is de enige manier om te meten of de poort
+       werkelijk iets vindt — en het is onverenigbaar met een PARALLELLE suite:
+       tijdens de zes seconden dat de geplante regel er stond, las een
+       gelijktijdige toets dat bestand en werd rood.
+
+       `scripts/toets.mjs` draait daarom zonder `VIBE_MUTATIE_IN_BOOM` en slaat
+       ze over, met een luide melding. Hier staan zij WEL aan, en deze meting
+       draait serieel in de opleverronde — precies één keer.
+       ====================================================================== */
+    naam: 'mutatie-releasepoorten', bestand: 'mutatie-releasepoorten.txt', blokkeert: true,
+    opdracht: ['--test', 'scripts/release/test/releasepoorten.test.mjs'],
+    omgeving: { VIBE_MUTATIE_IN_BOOM: '1' },
+    wat: 'de twee mutatieproeven die een overtreding in de BOOM planten; alleen serieel',
+  },
 ];
 
 export function meet({ map, snel = false }) {
@@ -150,8 +215,15 @@ export function meet({ map, snel = false }) {
       continue;
     }
     const t0 = Date.now();
+    /* DE OMGEVING PER METING. Eén meting heeft een vlag nodig —
+       `VIBE_MUTATIE_IN_BOOM=1` voor de mutatieproeven die een overtreding in
+       een GEVOLGD bestand planten. Die vlag staat bij de meting zelf en niet
+       in een globale omgeving: wie hem per ongeluk voor de hele ronde zet,
+       laat die proeven ook in de parallelle suite draaien, en dan maken zij
+       gelijktijdige toetsen rood. */
     const r = spawnSync(process.execPath, m.opdracht, {
       cwd: WORTEL, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+      env: m.omgeving ? { ...process.env, ...m.omgeving } : process.env,
     });
     const ms = Date.now() - t0;
     const tekst = `# ${m.wat}\n# opdracht: node ${m.opdracht.join(' ')}\n`

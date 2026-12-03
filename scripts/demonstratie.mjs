@@ -91,6 +91,9 @@ const euro = (n) => (n === null || n === undefined ? '—' : `€ ${nf(Math.roun
 const KLANTEN = [
   {
     sleutel: 'ondernemer',
+    /* De intentiesleutel komt uit INTENTIES in `scripts/rapport/intentie.mjs`;
+       een sleutel die daar niet staat, draagt de lead als ONBEKEND. */
+    intentie: 'netcongestieanalyse',
     rol_tekst: 'Ondernemer met één bedrijfspand',
     landingspagina: '/netcongestie',
     aanvraag: {
@@ -112,6 +115,9 @@ const KLANTEN = [
   },
   {
     sleutel: 'beheerder',
+    /* De intentiesleutel komt uit INTENTIES in `scripts/rapport/intentie.mjs`;
+       een sleutel die daar niet staat, draagt de lead als ONBEKEND. */
+    intentie: 'portefeuillescan',
     rol_tekst: 'Vastgoedbeheerder met een portefeuille',
     landingspagina: '/energie-als-vastgoedopbrengst',
     aanvraag: {
@@ -143,6 +149,9 @@ const KLANTEN = [
   },
   {
     sleutel: 'parkmanager',
+    /* De intentiesleutel komt uit INTENTIES in `scripts/rapport/intentie.mjs`;
+       een sleutel die daar niet staat, draagt de lead als ONBEKEND. */
+    intentie: 'bedrijventerreinrapportage',
     rol_tekst: 'Parkmanager van een bedrijventerrein',
     landingspagina: '/sectoren/bedrijventerreinen',
     aanvraag: { gemeente: 'Arnhem', vastgoedtype: 'gebied', rol: 'parkmanager' },
@@ -161,6 +170,9 @@ const KLANTEN = [
   },
   {
     sleutel: 'vve',
+    /* De intentiesleutel komt uit INTENTIES in `scripts/rapport/intentie.mjs`;
+       een sleutel die daar niet staat, draagt de lead als ONBEKEND. */
+    intentie: 'vve-analyse',
     rol_tekst: 'VvE-bestuurder van een appartementencomplex',
     landingspagina: '/industrie-vve',
     aanvraag: {
@@ -285,6 +297,23 @@ async function keten(klant, sleutel) {
       naam: 'Demonstratie (synthetisch)',
       email: `${merk}@voorbeeld.invalid`,
       organisatie: 'Vibe Energy — demonstratie',
+      /* ====================================================================
+         DE HERKOMST GAAT MEE, en zonder dit toonde deze demonstratie de keten
+         NIET.
+         --------------------------------------------------------------------
+         Stap 1 heet 'organische landingspagina' en stap 2 'rapportageaanvraag'
+         — maar het aanvraaglichaam stuurde `herkomst_url`, `campagne` noch
+         `intentie` mee. De twee stappen stonden dus NAAST elkaar in de uitvoer
+         zonder dat er iets tussen zat: de attributieketen was precies op de
+         plek waar zij begint niet aangesloten. Een parallelle meting van de
+         attributielaag vond dat.
+
+         `schoonAanvraag()` houdt deze drie met OPZET over — het zijn geen
+         contactgegevens — en zij zijn de enige weg terug van een offerte naar
+         de landingspagina waar de bezoeker binnenkwam. */
+      herkomst_url: klant.landingspagina,
+      campagne: 'demonstratie-76',
+      ...(klant.intentie ? { intentie: klant.intentie } : {}),
       ...(klant.kwalificatie ? { kwalificatie: klant.kwalificatie } : {}),
     }),
   });
@@ -356,9 +385,23 @@ async function keten(klant, sleutel) {
   const dezeLead = leads.find((l) => l.rapport_id === id) || leads.slice(-1)[0] || null;
   stap(4, 'commerciële lead', dezeLead ? 'AANGEMAAKT (testadapter)' : 'niet gemeten',
     dezeLead
-      ? `${Object.keys(dezeLead.velden || {}).length} velden met herkomst, ${(dezeLead.signalen || []).length} signalen; `
+      ? `${Object.keys(dezeLead.velden || {}).length} velden met herkomst, ${(dezeLead.signalen || []).length} signalen, `
+        + `${Object.keys(dezeLead.assen || {}).length} kwalificatie-assen; `
         + `${mails.length} bericht(en) vastgelegd, NUL verzonden`
       : 'geen beheersleutel, dus de adapters zijn niet uitgelezen');
+
+  /* DE ATTRIBUTIE EN DE ZES ASSEN, apart afgedrukt. De attributie is de schakel
+     die een offerte aan een landingspagina bindt; staat er niets, dan is de
+     keten open. De assen zijn de kwalificatie van §11, en die hoort zichtbaar
+     te zijn op de plek waar een verkoper de lead opent. */
+  if (dezeLead) {
+    const h = dezeLead.velden?.herkomst_url?.waarde || null;
+    uit(`        attributie: herkomst_url ${h ? `= ${h}` : 'ONTBREEKT — de keten is hier open'}`
+      + `${dezeLead.velden?.campagne?.waarde ? `, campagne = ${dezeLead.velden.campagne.waarde}` : ''}`);
+    for (const [naam, a] of Object.entries(dezeLead.assen || {})) {
+      uit(`        as ${naam.padEnd(24)} ${JSON.stringify(a.waarde).slice(0, 58)}`);
+    }
+  }
 
   /* De portefeuillekant, als dit klanttype er een heeft. */
   if (klant.portefeuille && sleutel) {
@@ -486,6 +529,7 @@ async function keten(klant, sleutel) {
       ? `${o.regels.length} offerteregels, controletotaal ${euro(o.controletotaal_excl)}; `
         + `goedkeuring door ${o.goedkeuring?.technisch?.door} en ${o.goedkeuring?.financieel?.door}; `
         + `VERSTUURD: ${offerte.json.verstuurd ? 'ja' : 'nee'} · IN CRM: ${offerte.json.in_crm ? 'ja' : 'nee'}`
+        + `${offerte.json.vastgelegd ? ` · VASTGELEGD in het dossier, herkomst ${offerte.json.vastgelegd.herkomst_url || 'ONTBREEKT'}` : ' · NIET vastgelegd in het dossier'}`
       : `geweigerd: ${offerte.json?.waarom || '—'}`,
     { regels: (o?.regels || []).map((r) => ({ omschrijving: r.omschrijving, aantal: r.aantal, prijs_excl: r.prijs_excl })) });
   for (const r of (o?.regels || [])) {

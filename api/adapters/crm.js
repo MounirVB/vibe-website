@@ -64,6 +64,26 @@ export function naarVerzoek(lead, { lead_type = 'contact', pagina, elapsedMs = 4
       rapport_id: lead.rapport_id,
       rapportnummer: v.rapportnummer?.waarde || null,
       signalen: lead.signalen || [],
+      /* ======================================================================
+         DE ZES ASSEN VAN §11 REIZEN MEE, en dat was een gat van dezelfde soort
+         als de signalen eerder.
+         ----------------------------------------------------------------------
+         De lead DRAAGT de zes assen — commerciële relevantie, technische en
+         financiële haalbaarheid, klantintentie, urgentie en datakwaliteit, elk
+         met een eigen uitleg — en deze projectie liet ze vallen. Een verkoper
+         die de lead in het CRM openslaat, zag dan de signalen wel en de
+         kwalificatie niet, terwijl §11 juist die zes apart eist.
+
+         ALLEEN DE WAARDE EN DE UITLEG GAAN MEE, niet het hele asobject: de
+         herkomstklasse per as staat al in `herkomst` hieronder en een veld
+         twee keer meesturen levert twee waarheden op die uiteen kunnen lopen.
+         ==================================================================== */
+      assen: lead.assen
+        ? Object.fromEntries(Object.entries(lead.assen).map(([k, a]) => [k, {
+          waarde: a.waarde,
+          uitleg: a.uitleg,
+        }]))
+        : null,
       /* De herkomstklasse per veld reist mee. Een verkoper die niet ziet of
          een getal gemeten of afgeleid is, gaat het verkeerd gebruiken. */
       herkomst: Object.fromEntries(

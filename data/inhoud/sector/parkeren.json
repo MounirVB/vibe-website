@@ -13,7 +13,7 @@
   "dienst_naam": "Laadinfrastructuur en energieopslag voor parkeerexploitanten",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een laadanalyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de laadpleinanalyse aan" },
     { "soort": "ghost", "anker": "#bezettingsduur", "label": "Waarom bezettingsduur alles bepaalt" }
   ],
 
@@ -211,9 +211,10 @@
   ],
 
   "conversie": {
-    "kop": "Twee bestanden, en u weet hoeveel punten er passen",
-    "tekst": "Stuur het kwartiersprofiel van de aansluiting, uw aansluit- en transportgegevens en een export van de in- en uitrijtijden. Daaruit volgt hoeveel vermogen er op het drukste kwartier over is, hoe lang uw bezoekers werkelijk staan en welk laadvermogen per plek daarbij hoort. Kan het niet binnen de bestaande aansluiting, dan zeggen we dat.",
-    "primair": { "route": "contact", "label": "Vraag een laadanalyse aan" },
+    "id": "aanvragen",
+    "kop": "Eerst het adres, dan de in- en uitrijtijden",
+    "tekst": "De aanvraag vraagt het adres van de locatie, uw rol en wat u wilt bereiken — meer niet. Daarmee kijken wij naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past. Het kwartiersprofiel van de aansluiting en een export van de in- en uitrijtijden vragen wij in de stap daarna: hoeveel vermogen er op het drukste kwartier over is, hoe lang uw bezoekers werkelijk staan en welk laadvermogen per plek daarbij hoort, volgt uit die twee bestanden en niet uit een register. Kan het niet binnen de bestaande aansluiting, dan zeggen we dat.",
+    "primair": { "route": "contact", "label": "Vraag de laadpleinanalyse aan" },
     "secundair": { "route": "laadplein", "label": "Hoe een laadplein wordt ontworpen" }
   },
 

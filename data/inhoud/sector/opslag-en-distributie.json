@@ -13,7 +13,7 @@
   "dienst_naam": "Energie-infrastructuur voor distributiecentra, warehouses en koelhuizen",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een locatieanalyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de vastgoedenergieanalyse aan" },
     { "soort": "ghost", "anker": "#profiel", "label": "Begin bij het verbruiksprofiel" }
   ],
 
@@ -213,9 +213,10 @@
   ],
 
   "conversie": {
-    "kop": "Stuur het profiel, niet de plattegrond",
-    "tekst": "Met het kwartiersprofiel van uw aansluiting, de gegevens van de koelinstallatie en de constructieve gegevens van het dak rekenen wij door wat er binnen de bestaande aansluiting past: hoeveel dak, hoeveel opslag, hoeveel laadvermogen en wat voorkoelen hier oplevert. Inclusief de grens waar het ophoudt.",
-    "primair": { "route": "contact", "label": "Vraag een locatieanalyse aan" },
+    "id": "aanvragen",
+    "kop": "Eerst het adres, dan het profiel",
+    "tekst": "De aanvraag vraagt het adres, het vastgoedtype en uw rol — meer niet. Daarmee maken wij een rapportage over het pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen. Het kwartiersprofiel van uw aansluiting, de gegevens van de koelinstallatie en de constructieve gegevens van het dak vragen wij in de stap daarna: hoeveel dak, hoeveel opslag, hoeveel laadvermogen en wat voorkoelen hier oplevert, volgt uit die gegevens en niet uit een register. Inclusief de grens waar het ophoudt.",
+    "primair": { "route": "contact", "label": "Vraag de vastgoedenergieanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },
 

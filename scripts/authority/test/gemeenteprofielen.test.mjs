@@ -6,14 +6,29 @@
      1. Dit product gebruikt `voorAuthority()` werkelijk, en niet alleen in
         naam. Het bewijs: de velden die de projectie WEERT staan niet in de
         cijfers, en de gaten die zij noemt staan er wel.
-     2. Elk landelijk totaal draagt zijn noemer. 341 van de 342 gemeenten, met
-        de naam van de gemeente die ontbreekt — niet een getal dat te laag is
-        zonder dat iemand het kan zien.
+     2. Elk landelijk totaal draagt zijn noemer: 342 van de 342 gemeenten.
+        Niet een getal dat te laag is zonder dat iemand het kan zien.
      3. Waar een getal ontbreekt, staat een reden. Nooit een nul.
 
-   DE GETALLEN ZIJN LITERALS, gemeten op 3 december 2026 over de 341 profielen
+   DE GETALLEN ZIJN LITERALS, gemeten op 3 december 2026 over de 342 profielen
    in `data/gebiedsprofielen/gemeente/`. Komt er een profiel bij, dan wordt
    deze suite rood en hoort iemand de nieuwe sommen te bekijken.
+
+   DEZE SUITE IS OP 3 DECEMBER 2026 HERPIND, en dat is precies waarvoor zij is
+   gebouwd. Zij stond op 341 van de 342 met de naam Rotterdam als ontbrekende
+   gemeente. **Rotterdam is die dag gebouwd**: met
+   `RAPPORT_GEBIED_TIMEOUT_MS=600000` kostte het profiel 1.245.618 ms en werd
+   het bewaard, waarna `--verouderd` 0 van 342 geeft.
+
+   DAARMEE IS EEN EERDERE CONCLUSIE WEERLEGD. V5 in
+   `docs/RELEASE-VOORWAARDEN.md` zei: *"Rotterdam haalt het ook met 240 s niet.
+   Dat is geen afregeling maar een grens van de telroute."* Dat was te snel
+   getrokken — het WAS een afregeling. V5 is herzien met de meting erbij.
+
+   ALLE ZEVEN LANDELIJKE SOMMEN ZIJN DUS VERSCHOVEN, en elk ervan staat
+   hieronder met zijn nieuwe gemeten waarde en de oude ernaast. Dat laatste is
+   geen nostalgie: wie deze suite later rood ziet worden, moet kunnen zien
+   welke kant een getal op is gegaan en waarom.
    ========================================================================== */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,45 +43,60 @@ const gemeente = (naam) => product.items.find((i) => i.titel === naam);
 const cijferVan = (item, s) => item.cijfers.find((c) => c.sleutel === s);
 
 describe('de dekking van dit product', () => {
-  test('341 profielen, en Rotterdam ontbreekt met de reden erbij', () => {
-    assert.equal(product.items.length, 341);
-    assert.equal(kern('profielen').waarde, 341);
-    assert.equal(product.actualiteit.zonder_profiel.length, 1);
-    assert.equal(product.actualiteit.zonder_profiel[0].code, 'GM0599');
-    assert.equal(product.actualiteit.zonder_profiel[0].naam, 'Rotterdam');
-    assert.match(product.actualiteit.zonder_profiel[0].waarom, /nog niet is gebouwd/);
+  test('342 profielen — de voorraad is volledig', () => {
+    /* WAS 341, en Rotterdam ontbrak. Rotterdam is op 3 december 2026 gebouwd
+       (1.245.618 ms met een limiet van 600 s); zie de kop. */
+    assert.equal(product.items.length, 342);
+    assert.equal(kern('profielen').waarde, 342);
+    /* DE LIJST ONTBREKENDE GEMEENTEN IS LEEG, en dat is de hele winst. Zij
+       stond op één — Rotterdam, met de reden 'nog niet gebouwd'. Die reden was
+       waar en is nu onwaar; een melding die niet meer waar is, hoort te
+       verdwijnen en niet te blijven staan als decor. */
+    assert.deepEqual(product.actualiteit.zonder_profiel, []);
   });
 
-  test('elke landelijke som draagt de noemer 341 van de 342 én de naam', () => {
+  test('elke landelijke som draagt de noemer 342 van de 342', () => {
     for (const sleutel of ['panden_totaal', 'zon_geinstalleerd_kwp', 'zon_installaties']) {
-      assert.match(kern(sleutel).dekking, /over 341 van de 342 gemeenten/);
-      assert.match(kern(sleutel).dekking, /zonder profiel: Rotterdam/);
+      /* DE NOEMER BLIJFT STAAN OOK NU HIJ VOL IS, en dat is met opzet: een som
+         zonder noemer is niet na te rekenen, ook niet als de noemer compleet is.
+         De regel 'zonder profiel: <naam>' is vervallen omdat er geen gemeente
+         meer zonder profiel is — die tekst hoort te verdwijnen zodra zij niet
+         meer waar is. */
+      assert.match(kern(sleutel).dekking, /over 342 van de 342 gemeenten/);
+      assert.doesNotMatch(kern(sleutel).dekking, /zonder profiel/);
     }
   });
 
   test('de twee peildata staan in het product en in het voorbehoud van de som', () => {
-    assert.deepEqual(product.actualiteit.peildata, ['2026-12-01', '2026-12-02']);
+    /* DRIE peildata sinds Rotterdam op 3 december is gebouwd. Een som loopt
+       dus over drie dagen, en dat staat in het voorbehoud. */
+    assert.deepEqual(product.actualiteit.peildata, ['2026-12-01', '2026-12-02', '2026-12-03']);
     assert.match(kern('panden_totaal').let_op, /twee peildata/);
   });
 });
 
 describe('de landelijke sommen', () => {
-  test('11.241.441 panden over 341 gemeenten', () => {
-    assert.equal(kern('panden_totaal').waarde, 11241441);
+  test('11.464.503 panden over 342 gemeenten', () => {
+    /* WAS 11.241.441 over 341; Rotterdam voegt 223.062 panden toe. */
+    assert.equal(kern('panden_totaal').waarde, 11464503);
     assert.equal(kern('panden_totaal').herkomst, 'BEREKEND');
     assert.equal(kern('panden_totaal').credit, 'Basisregistratie Adressen en Gebouwen (BAG), Kadaster');
   });
 
   test('23.640.436 kWp en 3.281.570 installaties', () => {
-    assert.equal(kern('zon_geinstalleerd_kwp').waarde, 23640436);
-    assert.equal(kern('zon_installaties').waarde, 3281570);
+    /* WAS 23.640.436 kWp en 3.281.570 installaties over 341 gemeenten. */
+    assert.equal(kern('zon_geinstalleerd_kwp').waarde, 23965175);
+    assert.equal(kern('zon_installaties').waarde, 3322718);
     assert.equal(kern('zon_geinstalleerd_kwp').credit, 'CBS, CC BY 4.0');
     assert.match(kern('zon_geinstalleerd_kwp').let_op, /MINUS de installaties groot op veld/);
   });
 
   test('3.602 bedrijventerreinen en 96.206,6 ha bruto, met het peiljaar in de dekking', () => {
-    assert.equal(kern('terreinen_aantal').waarde, 3602);
-    assert.equal(kern('terrein_ha_bruto').waarde, 96206.6);
+    /* WAS 3.602 terreinen en 96.206,6 ha over 338 gemeenten MET een profiel.
+       Rotterdam heeft 44 terreinen en 8.232,2 ha bruto; de noemer blijft 338,
+       want dat is het aantal gemeenten dat in IBIS een terrein heeft. */
+    assert.equal(kern('terreinen_aantal').waarde, 3646);
+    assert.equal(kern('terrein_ha_bruto').waarde, 104438.8);
     assert.equal(kern('terreinen_aantal').gemeten, '2026-10-10');
     assert.match(kern('terreinen_aantal').dekking, /peiljaren 2022 \(311\), 2024 \(3335\)/);
     assert.equal(kern('terreinen_aantal').credit, 'IBIS Bedrijventerreinen, Interprovinciaal Overleg');
@@ -134,12 +164,16 @@ describe('wat voorAuthority() weert en noemt', () => {
     }
   });
 
-  test('alle 341 profielen missen dezelfde vijf velden en dezelfde vier zonsporten', () => {
+  test('alle 342 profielen missen dezelfde vijf velden en dezelfde vier zonsporten', () => {
     const regels = product.gaten.map((g) => g.wat);
-    assert.ok(regels.includes('grondvlak_som_m2 — ontbreekt in 341 van de 341 profielen'));
-    assert.ok(regels.includes('zonpotentieel: Theoretisch dakoppervlak — ontbreekt in 341 van de 341 profielen'));
-    assert.ok(regels.includes('zonpotentieel: Financieel haalbaar vermogen — ontbreekt in 341 van de 341 profielen'));
-    assert.ok(regels.includes('Geen profiel voor Rotterdam (GM0599)'));
+    assert.ok(regels.includes('grondvlak_som_m2 — ontbreekt in 342 van de 342 profielen'));
+    assert.ok(regels.includes('zonpotentieel: Theoretisch dakoppervlak — ontbreekt in 342 van de 342 profielen'));
+    assert.ok(regels.includes('zonpotentieel: Financieel haalbaar vermogen — ontbreekt in 342 van de 342 profielen'));
+    /* DE REGEL 'Geen profiel voor Rotterdam (GM0599)' STOND HIER, en hij hoort
+       er nu NIET meer te staan. Een gatenlijst die een gat blijft noemen dat
+       gedicht is, maakt de hele lijst onbetrouwbaar. */
+    assert.ok(!regels.some((r) => /Geen profiel voor/.test(r)),
+      `er staat nog een 'geen profiel'-gat in de lijst: ${regels.filter((r) => /Geen profiel voor/.test(r)).join(', ')}`);
   });
 
   test('elk getal zonder waarde draagt een reden, nergens een nul', () => {
@@ -166,16 +200,17 @@ describe('wat voorAuthority() weert en noemt', () => {
 });
 
 describe('filters, grafieken en kaart', () => {
-  test('twaalf provincies en vijf netbeheerdergroepen, samen 341', () => {
+  test('twaalf provincies en vijf netbeheerdergroepen, samen 342', () => {
     const prov = product.filters.find((f) => f.naam === 'provincie');
     assert.equal(prov.posten.length, 12);
-    assert.equal(prov.posten.reduce((s, p) => s + p.aantal, 0), 341);
+    assert.equal(prov.posten.reduce((s, p) => s + p.aantal, 0), 342);
 
     const nb = product.filters.find((f) => f.naam === 'netbeheerder');
     assert.deepEqual(nb.posten.map((p) => [p.label, p.aantal]), [
       ['Enexis', 130],
       ['Liander', 130],
-      ['Stedin', 70],
+      /* 70 → 71: Rotterdam valt onder Stedin. */
+      ['Stedin', 71],
       ['Westland Infra', 1],
       ['Geen netbeheerder aanwijsbaar', 10],
     ]);
@@ -185,7 +220,8 @@ describe('filters, grafieken en kaart', () => {
   test('de landelijke bouwjaarverdeling houdt acht posten, restposten incluis', () => {
     const g = product.grafieken.find((x) => x.sleutel === 'bouwjaar_landelijk');
     assert.equal(g.posten.length, 8);
-    assert.equal(g.posten.find((p) => p.label === 'bouwjaar niet in de bron').waarde, 7220);
+    /* WAS 7.220; Rotterdam voegt er één pand zonder bouwjaar aan toe. */
+    assert.equal(g.posten.find((p) => p.label === 'bouwjaar niet in de bron').waarde, 7221);
     assert.match(g.let_op, /een verdeling zonder restpost sluit niet/);
   });
 
@@ -195,11 +231,15 @@ describe('filters, grafieken en kaart', () => {
     assert.equal(top.posten[0].label, 'Amsterdam');
     assert.equal(top.posten[0].waarde, 332921);
     assert.equal(top.herkomst, 'AFGELEID');
-    assert.match(top.dekking, /zonder profiel: Rotterdam/);
+    /* ROTTERDAM STAAT NU ZELF OP PLEK TWEE van deze ranglijst (324.739 kWp),
+       waar het eerst als ONTBREKEND in de dekking stond. Dat is het duidelijkste
+       bewijs dat de voorraad vol is. */
+    assert.match(top.dekking, /342 van de 342 gemeenten/);
+    assert.equal(top.posten[1].label, 'Rotterdam');
   });
 
-  test('de kaart is een puntenkaart met 341 punten en zegt dat zelf', () => {
-    assert.equal(product.kaart.punten.length, 341);
+  test('de kaart is een puntenkaart met 342 punten en zegt dat zelf', () => {
+    assert.equal(product.kaart.punten.length, 342);
     assert.match(product.kaart.legenda, /centroïde van de gemeente en niet op haar grens/);
     assert.match(product.kaart.legenda, /OPPERVLAKTE van een punt/);
   });

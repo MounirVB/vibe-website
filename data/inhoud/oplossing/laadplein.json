@@ -13,7 +13,7 @@
   "dienst_naam": "Laadplein realiseren en exploiteren",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een laadpleinontwerp aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de laadpleinanalyse aan" },
     { "soort": "ghost", "anker": "#dimensioneren", "label": "Hoe het wordt gedimensioneerd" }
   ],
 
@@ -241,9 +241,10 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het laadritme, niet bij het aantal palen",
-    "tekst": "Stuur ons het kwartiersprofiel van de aansluiting en per voertuigtype het aantal, het laadvenster en de energie per dag. Wij rekenen door hoeveel punten er binnen uw grens passen, vanaf waar opslag nodig is, en wat zelf realiseren of laten exploiteren in uw geval betekent.",
-    "primair": { "route": "contact", "label": "Vraag een laadpleinontwerp aan" },
+    "id": "aanvragen",
+    "kop": "Eerst het adres, dan het laadritme",
+    "tekst": "De aanvraag vraagt het adres, uw rol en wat u wilt bereiken — meer niet. Daarmee kijken wij naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past en wat daarvoor nodig is. Het kwartiersprofiel van de aansluiting en per voertuigtype het aantal, het laadvenster en de energie per dag vragen wij in de stap daarna: hoeveel punten er binnen uw grens passen, vanaf waar opslag nodig is en wat zelf realiseren of laten exploiteren in uw geval betekent, volgt uit dat ritme en niet uit een register.",
+    "primair": { "route": "contact", "label": "Vraag de laadpleinanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },
 

@@ -300,13 +300,52 @@ export function sorteer(kansen) {
 }
 
 export function tel(kansen) {
-  const perKlasse = {};
-  const perCommercieel = {};
+  /* ==========================================================================
+     ALLE ZES ASSEN WORDEN GETELD, en niet alleen twee.
+     --------------------------------------------------------------------------
+     Hier stonden `perKlasse` en `perCommercieel`. De andere assen bestonden
+     wél per kans — `kans()` valideert ze alle zeven — maar werden nergens
+     geteld, en daarmee waren zij buiten de kansenmatrix onzichtbaar.
+
+     GEMETEN GEVOLG: §11 eist zes GESCHEIDEN assen in de commerciële
+     kwalificatie, en de lead (`api/rapport/leadmapping.js`) kon er maar twee
+     uit de telling halen. De andere vier stonden op ONBEKEND met de reden
+     "de kansenmodule draagt geen telling 'perTechnisch'" — een eerlijke
+     melding over een gat dat hier zat.
+
+     ER KOMT GEEN SAMENGESTELDE WAARDE BIJ. Elke as houdt haar eigen
+     verdeling; er wordt niet gewogen, niet gemiddeld en niet gesorteerd. De
+     kop van dit bestand legt uit waarom: een gewogen optelling zou dezelfde
+     tabel opleveren en een getal suggereren dat er niet is.
+     ======================================================================== */
+  const leeg = () => ({});
+  const uit = {
+    totaal: kansen.length,
+    perKlasse: leeg(),
+    perCommercieel: leeg(),
+    perTechnisch: leeg(),
+    perFinancieel: leeg(),
+    perUrgentie: leeg(),
+    perCollectief: leeg(),
+    perBewijs: leeg(),
+  };
   for (const k of kansen) {
-    perKlasse[k.klasse] = (perKlasse[k.klasse] || 0) + 1;
-    perCommercieel[k.commercieel] = (perCommercieel[k.commercieel] || 0) + 1;
+    uit.perKlasse[k.klasse] = (uit.perKlasse[k.klasse] || 0) + 1;
+    uit.perCommercieel[k.commercieel] = (uit.perCommercieel[k.commercieel] || 0) + 1;
+    uit.perTechnisch[k.technisch] = (uit.perTechnisch[k.technisch] || 0) + 1;
+    uit.perFinancieel[k.financieel] = (uit.perFinancieel[k.financieel] || 0) + 1;
+    uit.perUrgentie[k.urgentie] = (uit.perUrgentie[k.urgentie] || 0) + 1;
+    uit.perCollectief[k.collectief] = (uit.perCollectief[k.collectief] || 0) + 1;
+    uit.perBewijs[k.bewijs] = (uit.perBewijs[k.bewijs] || 0) + 1;
   }
-  return { totaal: kansen.length, perKlasse, perCommercieel };
+  /* DE REDENEN BIJ URGENTIE REIZEN MEE. Een urgentieniveau zonder reden is een
+     verkooptruc — dat staat zo bij de as zelf — en een TELLING per
+     urgentieniveau zou die reden kwijtraken. Daarom staat hij erbij, per
+     niveau, ontdubbeld. */
+  uit.urgentieredenen = [...new Set(
+    kansen.filter((k) => k.urgentieReden).map((k) => `${k.urgentie}: ${k.urgentieReden}`),
+  )];
+  return uit;
 }
 
 export { KLASSE, KLASSEVOLGORDE, COMMERCIEEL, TECHNISCH, FINANCIEEL, BEWIJS, URGENTIE, COLLECTIEF };

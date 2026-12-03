@@ -1,7 +1,7 @@
 {
  "_toelichting": "Index van de vooraf berekende gebiedsprofielen. Gegenereerd door scripts/rapport/gebiedsprofielen/opslag.mjs — niet met de hand bijwerken.",
- "opgebouwd": "2026-12-02T23:33:11.564Z",
- "aantal": 341,
+ "opgebouwd": "2026-12-03T11:31:44.804Z",
+ "aantal": 342,
  "profielen": [
   {
    "sleutel": "gemeente:GM0014",
@@ -2134,6 +2134,19 @@
    "velden_vervallen": 5,
    "noemer_panden": 26041,
    "pad": "gemeente/GM0597@2026.json"
+  },
+  {
+   "sleutel": "gemeente:GM0599",
+   "soort": "gemeente",
+   "identificatie": "GM0599",
+   "naam": "Rotterdam",
+   "jaargang": 2026,
+   "peildatum": "2026-12-03",
+   "dataversie": "ih1-e93903f70ee005e1",
+   "velden_gevuld": 4,
+   "velden_vervallen": 5,
+   "noemer_panden": 223062,
+   "pad": "gemeente/GM0599@2026.json"
   },
   {
    "sleutel": "gemeente:GM0603",

@@ -38,3 +38,22 @@ uitvoer/browserreizen/opslag/
 uitvoer/voorbeelden-ronde3/
 uitvoer/oplevering-ronde3/
 uitvoer/browserreizen/afdrukken/
+
+# DE EINDOPLEVERING VAN §79 — en deze regel is NOODZAKELIJK, niet netjes.
+# ---------------------------------------------------------------------------
+# `scripts/eindoplevering.mjs` WEIGERT bij een vuile werkboom, want §80 eist dat
+# het pakket uit de definitieve gecontroleerde commit komt. Maar het script
+# schrijft zelf 744 bestanden in `uitvoer/eindoplevering/` — en daarmee zou het
+# de boom die het net schoon verklaarde, vuil maken. Dat is niet op te lossen
+# door minder te schrijven; de staging IS het pakket.
+#
+# Dus: de staging en de uitpakcontrole staan hierbuiten. De identiteit van het
+# pakket is de COMMIT-SHA plus het MANIFEST met per bestand een SHA-256, en die
+# twee staan beide IN de ZIP. De bytes hoeven niet in de geschiedenis.
+#
+#   node scripts/eindoplevering.mjs
+uitvoer/eindoplevering/
+uitvoer/eindoplevering-controle/
+uitvoer/demonstratie/
+uitvoer/schaalbaarheid/
+uitvoer/Vibe-Acquisition-Engine-Final-Completion-Review.zip

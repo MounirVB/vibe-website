@@ -124,16 +124,16 @@
       "gewijzigd": "2026-11-10"
     },
     "laadplein": {
-      "hash": "0badf94d94e341da",
-      "gewijzigd": "2026-11-10"
+      "hash": "f3bb27169abb5eb0",
+      "gewijzigd": "2026-12-03"
     },
     "microgrids": {
       "hash": "eac83bc6513a6f33",
       "gewijzigd": "2026-10-28"
     },
     "netcongestie": {
-      "hash": "c0c270ef51b6b73f",
-      "gewijzigd": "2026-11-10"
+      "hash": "8ae3c874f3ad8935",
+      "gewijzigd": "2026-12-03"
     },
     "nieuws": {
       "hash": "00db2996a395d1e9",
@@ -1624,12 +1624,12 @@
       "gewijzigd": "2026-11-10"
     },
     "sectoren/automotive": {
-      "hash": "aa7e999cefeb8d10",
-      "gewijzigd": "2026-11-10"
+      "hash": "d52ab4478b105335",
+      "gewijzigd": "2026-12-03"
     },
     "sectoren/bedrijventerreinen": {
-      "hash": "e50a4574ec952a05",
-      "gewijzigd": "2026-11-10"
+      "hash": "bb10a0cf7daa5d57",
+      "gewijzigd": "2026-12-03"
     },
     "sectoren/bouw": {
       "hash": "88d6669acb85a771",
@@ -1644,20 +1644,20 @@
       "gewijzigd": "2026-11-10"
     },
     "sectoren/opslag-en-distributie": {
-      "hash": "522cd7880bd972ce",
-      "gewijzigd": "2026-11-10"
+      "hash": "3f798b858cbde141",
+      "gewijzigd": "2026-12-03"
     },
     "sectoren/parkeren": {
-      "hash": "11fcaf49f70816a9",
-      "gewijzigd": "2026-11-10"
+      "hash": "fda8b9b5007a92b8",
+      "gewijzigd": "2026-12-03"
     },
     "sectoren/productie-en-industrie": {
       "hash": "3751a79f9cd6b578",
       "gewijzigd": "2026-11-10"
     },
     "sectoren/retail": {
-      "hash": "5948e12167befc4c",
-      "gewijzigd": "2026-11-10"
+      "hash": "0fd59357b1740f41",
+      "gewijzigd": "2026-12-03"
     },
     "sectoren/transport-en-wagenparken": {
       "hash": "5d16f5c933caba08",
@@ -1672,16 +1672,16 @@
       "gewijzigd": "2026-11-10"
     },
     "systeem-energieopslag": {
-      "hash": "c7c0afafcd16b646",
-      "gewijzigd": "2026-10-28"
+      "hash": "30d1d0cb8b0b2532",
+      "gewijzigd": "2026-12-03"
     },
     "systeem-laadpalen": {
       "hash": "a03d153b34332a96",
       "gewijzigd": "2026-10-28"
     },
     "systeem-zonnepanelen": {
-      "hash": "8e920525239cbef6",
-      "gewijzigd": "2026-10-28"
+      "hash": "848f4a5ce9d4abf5",
+      "gewijzigd": "2026-12-03"
     },
     "toepassingen": {
       "hash": "811b132f52b13177",
@@ -1708,8 +1708,8 @@
       "gewijzigd": "2026-11-10"
     },
     "toepassingen/meerdere-locaties": {
-      "hash": "22646fb6c04c14c9",
-      "gewijzigd": "2026-11-10"
+      "hash": "8794d6971fab8fe0",
+      "gewijzigd": "2026-12-03"
     },
     "toepassingen/netcongestie-bij-uitbreiding": {
       "hash": "d52b5bd4df7d951c",
@@ -1728,8 +1728,8 @@
       "gewijzigd": "2026-11-10"
     },
     "verduurzaming-bedrijfspanden": {
-      "hash": "c40cf9c5fd44f0aa",
-      "gewijzigd": "2026-11-10"
+      "hash": "8a90d46d36c39ee0",
+      "gewijzigd": "2026-12-03"
     },
     "vibe-control": {
       "hash": "94c2e693932b2160",

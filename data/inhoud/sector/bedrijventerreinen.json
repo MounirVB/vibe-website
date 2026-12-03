@@ -13,7 +13,7 @@
   "dienst_naam": "Collectieve energievoorziening op bedrijventerreinen",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een terreinanalyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag een energieadvies voor dit gebied aan" },
     { "soort": "ghost", "anker": "#samen", "label": "Waarom samen hier anders rekent" }
   ],
 
@@ -210,9 +210,10 @@
   ],
 
   "conversie": {
-    "kop": "Leg de profielen naast elkaar voordat u een plan maakt",
-    "tekst": "Stuur de kwartiersprofielen en aansluitgegevens van de deelnemende bedrijven. Wij leggen ze over elkaar, laten zien hoeveel gelijktijdig vermogen er werkelijk nodig is en welke verdeling er mogelijk is. Blijkt dat de profielen te veel op elkaar lijken, dan zeggen we dat ook — dan is een collectief de verkeerde route.",
-    "primair": { "route": "contact", "label": "Vraag een terreinanalyse aan" },
+    "id": "aanvragen",
+    "kop": "Begin bij het gebied, en leg daarna de profielen naast elkaar",
+    "tekst": "De aanvraag vraagt de gemeente, uw rol en wat u wilt bereiken — meer niet. U krijgt een rapportage over dat gebied uit openbare registers: wie hier de netbeheerder is, wat de data over dit gebied zegt, welke kansen daaruit volgen en welke subsidieregelingen er gelden. Het terrein zelf is nog niet de eenheid van die rapportage: de aanvraag kent geen veld om een bedrijventerrein aan te duiden, dus de uitsnede is de gemeente. De kwartiersprofielen en aansluitgegevens van de deelnemende bedrijven vragen wij in de stap daarna: hoeveel gelijktijdig vermogen er werkelijk nodig is en welke verdeling mogelijk is, volgt uit die profielen. Lijken ze te veel op elkaar, dan is een collectief de verkeerde route en zeggen we dat ook.",
+    "primair": { "route": "contact", "label": "Vraag een energieadvies voor dit gebied aan" },
     "secundair": { "route": "energy-hubs", "label": "Hoe een energy hub werkt" }
   },
 

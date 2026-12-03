@@ -56,18 +56,21 @@ describe('de hele keten op de echte registers', () => {
     ]);
   });
 
-  test('459 bestanden — de basislijn van 3 december 2026', () => {
-    assert.equal(uitgifte.bestanden.length, 459);
+  test('460 bestanden — de basislijn van 3 december 2026', () => {
+    /* WAS 459. Rotterdam kreeg die dag een gebiedsprofiel, en daarmee komt er
+       één itempagina bij in de gemeentelijke energieprofielen: 360 → 361.
+       Zie de kop van `gemeenteprofielen.test.mjs` voor de meting. */
+    assert.equal(uitgifte.bestanden.length, 460);
     assert.deepEqual(
       uitgifte.producten.map((p) => [slug(p.sleutel), bestandenVoor(p).length]),
       [
         ['transportvormen', 65],
-        ['gemeentelijke-energieprofielen', 360],
+        ['gemeentelijke-energieprofielen', 361],
         ['subsidie-en-wetgevingsmonitor', 23],
         ['netcongestiemonitor', 9],
       ],
     );
-    /* 65 + 360 + 23 + 9 = 457, plus de twee hubbestanden. */
+    /* 65 + 361 + 23 + 9 = 458, plus de twee hubbestanden. */
     assert.ok(bestand('index.html'));
     assert.ok(bestand('index.md'));
   });
@@ -98,7 +101,8 @@ describe('de hele keten op de echte registers', () => {
 describe('de SEO-metadata en de bronvermelding op elke pagina', () => {
   test('elke HTML-pagina draagt titel, omschrijving, robots, taal en JSON-LD', () => {
     const html = uitgifte.bestanden.filter((b) => b.pad.endsWith('.html'));
-    assert.equal(html.length, 454);
+    /* WAS 454; één itempagina erbij voor Rotterdam. */
+    assert.equal(html.length, 455);
     for (const b of html) {
       assert.match(b.inhoud, /<html lang="nl">/, `${b.pad} zonder taal`);
       assert.match(b.inhoud, /<title>[^<]{10,}<\/title>/, `${b.pad} zonder titel`);
@@ -260,7 +264,7 @@ describe('schrijven', () => {
     const map = schoneMap('groen');
     const w = schrijfProducten(uitgifte, { map });
     assert.equal(w.geschreven, true);
-    assert.equal(w.aantal, 459);
+    assert.equal(w.aantal, 460);
     assert.equal(existsSync(join(map, 'index.html')), true);
     assert.equal(existsSync(join(map, 'transportvormen', 'index.html')), true);
     assert.equal(existsSync(join(map, 'gemeentelijke-energieprofielen', 'gm0014.html')), true);

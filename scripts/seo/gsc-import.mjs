@@ -249,7 +249,20 @@ const PROFIELEN = [
   },
 ];
 
-function normaliseerKop(s) {
+/* GEËXPORTEERD OP 3 DECEMBER 2026, en met opzet alleen deze functie.
+   `scripts/seo/analytics/prestatie-export.mjs` leest HISTORISCHE prestatie-
+   exports van Search Console en GA4. Die lezer moet een kopcel precies zo
+   normaliseren als deze importer dat doet — dezelfde BOM, dezelfde
+   aanhalingstekens, dezelfde krulapostrof — want anders herkent de ene lezer
+   "Bovenste pagina's" en de andere niet, en dan ligt het verschil in een regel
+   tekstbewerking die niemand naast elkaar legt.
+
+   WAAROM NIET OOK `KOP` EN `duidKopregel`: de GA4-kolomnamen horen niet in de
+   INDEXERINGSimporter. Dit bestand gaat over niet-gevonden URL's; een
+   GA4-sessiekolom hier bij zetten zou een profiel kunnen laten matchen op een
+   export die dit script niet hoort te verwerken. De analyticslezer houdt
+   daarom zijn EIGEN kolomtabel en leent alleen de tekstbewerking. */
+export function normaliseerKop(s) {
   return String(s ?? '')
     .replace(/^﻿/, '')
     .replace(/^["']|["']$/g, '')

@@ -217,6 +217,82 @@
     ));
   }
 
+  /* ============================================================================
+     DE COMMERCIËLE KETEN NA DE RAPPORTAGE
+     ----------------------------------------------------------------------------
+     §39 t/m §42: dit hoort IN het bestaande beveiligde dashboard en niet in een
+     apart scherm. De gegevens komen van `/api/intern/beheer/niveaus`, achter
+     dezelfde sleutel als de rest van dit scherm.
+
+     WAAROM DE OVERGANGSTABEL ERBIJ STAAT. Een beheerder ziet straks een dossier
+     dat vastzit en wil weten waarom. De voorwaarde per overgang is het antwoord,
+     en die staat in de laag zelf — niet in een handleiding die veroudert. Een
+     knop die grijs blijft zonder uitleg, is een knop waar iemand op blijft
+     klikken.
+     ========================================================================== */
+  function tekenKeten(k) {
+    const kpi = $('#keten-kpi');
+    kpi.replaceChildren();
+    const dossiers = k.dossiers || [];
+    const vastgelegd = dossiers.filter((d) => d.aangelegd).length;
+    const perNiveau = k.verdeling?.per_niveau || {};
+    for (const [label, waarde, onder] of [
+      ['Dossiers', nl(dossiers.length), `${nl(vastgelegd)} vastgelegd`],
+      ['Niveau 1', nl(perNiveau['1'] || 0), 'eerste energieanalyse'],
+      ['Niveau 2', nl(perNiveau['2'] || 0), 'individuele verdieping'],
+      ['Niveau 3', nl(perNiveau['3'] || 0), 'businesscase'],
+      ['Gegevenssoorten', nl(k.gegevenssoorten), 'die niveau 2 kent'],
+    ]) {
+      const v = el('div', 'bh-kpi-vak');
+      v.appendChild(el('span', 'bh-kpi-waarde', waarde));
+      v.appendChild(el('span', 'bh-kpi-label', label));
+      if (onder) v.appendChild(el('span', 'bh-kpi-onder', onder));
+      kpi.appendChild(v);
+    }
+
+    $('#keten-telling').textContent = `${nl(dossiers.length)} dossier(s)`;
+
+    const vak = $('#keten');
+    vak.replaceChildren();
+    vak.appendChild(tabel(
+      ['Rapportage', 'Gesprek', 'Niveau', 'Gegevens', 'Toegewezen aan', 'Vastgelegd'],
+      dossiers.map((d) => [
+        d.rapport_id,
+        /* De kleuren komen uit beheer.css: groen, oranje, rood, grijs. Een
+           vijfde naam levert een merkje zonder stijl op, en dat valt niet op. */
+        merk(d.gesprek, ({
+          AFGEWEZEN: 'rood',
+          AFGEROND: 'groen',
+          OFFERTE_IN_VOORBEREIDING: 'groen',
+          BUSINESSCASE_GEREED: 'groen',
+          ANALYSE_GEREED: 'oranje',
+          GEGEVENS_ONTVANGEN: 'oranje',
+          UITGENODIGD_VOOR_GEGEVENS: 'oranje',
+        })[d.gesprek] || 'grijs'),
+        String(d.niveau),
+        nl(d.gegevens_gereed),
+        d.toegewezen_aan || '—',
+        d.aangelegd ? 'ja' : 'nog niet',
+      ]),
+      { leeg: 'er zijn nog geen verstrekte rapportages' },
+    ));
+    if (k.toelichting) vak.appendChild(el('p', 'bh-lead', k.toelichting));
+  }
+
+  function tekenOvergangen(k) {
+    const vak = $('#overgangen');
+    vak.replaceChildren();
+    const rijen = [];
+    for (const [van, naar] of Object.entries(k.overgangen || {})) {
+      if (!naar.length) {
+        rijen.push([van, '— eindstand —', 'van hier gaat het gesprek nergens meer naartoe']);
+        continue;
+      }
+      for (const o of naar) rijen.push([van, o.naar, o.voorwaarde || 'geen voorwaarde']);
+    }
+    vak.appendChild(tabel(['Van', 'Naar', 'Voorwaarde'], rijen, { leeg: 'geen overgangen gevonden' }));
+  }
+
   /* ------------------------------------------------------------------ acties */
   async function herkans(id, knop) {
     knop.disabled = true;
@@ -242,6 +318,22 @@
     tekenRapportages(d);
     const b = await haal('/bronnen');
     tekenBronnen(b.bronnen || []);
+
+    /* DE KETEN APART OPGEHAALD, en een fout daarin mag de rest van het scherm
+       niet omleggen. Een beheerder die de wachtrij wil zien omdat er iets
+       misgaat, hoort niet op een leeg scherm te kijken omdat één paneel
+       struikelt. */
+    try {
+      const k = await haal('/niveaus');
+      tekenKeten(k);
+      tekenOvergangen(k);
+    } catch (e) {
+      for (const [id, tekst] of [['#keten', e.message], ['#overgangen', e.message]]) {
+        const vak = $(id);
+        vak.replaceChildren();
+        vak.appendChild(el('p', 'bh-leeg', `de commerciële keten is niet op te halen: ${tekst}`));
+      }
+    }
   }
 
   async function open() {

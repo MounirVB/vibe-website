@@ -19,6 +19,10 @@ import { HOST, HOST_APEX, url, href, bestand } from './lib/paden.mjs';
    nog een keer hier. Zie de toelichting bij alleHtml(). */
 import { UITGESLOTEN_MAPPEN } from './classificeer.mjs';
 import { BESTEMMING } from './lib/conversiepropositie.mjs';
+/* De drie regels van poort 19 staan in één module, zodat de poort en de
+   nulmeting (scripts/seo/commercieel.mjs) niet twee implementaties van
+   dezelfde regel kunnen krijgen. */
+import { toegestaneBeloften, typePerLabel, beoordeelKnoppen } from './lib/commerciele-intentie.mjs';
 
 /* De uitgiftevlag, uit het vlaggenregister. Deze poort las eerder
    `PROPOSITIES[x].automatisch`, een vaste false naast een vlag die true
@@ -1480,6 +1484,118 @@ poort('18 Sjabloonuniciteit van titel en H1 na normalisatie', true, () => {
     meting:
       `${perTitelSkelet.size} titelskeletten en ${perH1Skelet.size} H1-skeletten op ${gemeten} pagina's · ` +
       `grootste groep ${grootsteTitel} (titel) en ${grootsteH1} (H1) · ratel ${MAX_TITEL_SKELETTEN}/${MAX_H1_SKELETTEN}`,
+    details: fouten,
+    advies,
+  };
+});
+
+/* ================================= 19 · COMMERCIËLE BELOFTE
+   ----------------------------------------------------------------------------
+   §22 van de opdracht vraagt bestaande pagina's met commerciële zoekintentie
+   inhoudelijk te verbeteren. De harde grens daarbij is niet de lengte van de
+   tekst maar de BELOFTE: een pagina mag niet aanbieden wat de conversieweg niet
+   kan waarmaken.
+
+   DRIE DINGEN DIE DEZE POORT MEET, en één die hij met opzet NIET meet.
+
+   R1 · EEN KNOP MAG GEEN PRODUCT NOEMEN DAT NERGENS BESTAAT.
+        Een conversieknop heeft de vorm "Vraag <een|de> <naam> aan". Die naam
+        moet in een van twee bestaande registers staan: PROPOSITIES in
+        scripts/seo/lib/conversiepropositie.mjs, of het `cta_label` van een
+        rapportagetype met een ACTIEVE vlag in data/seo/vlaggen.json. Staat hij
+        in geen van beide, dan is er geen modulelijst, geen datavereistenlijst
+        en geen gemeten levering waar de belofte op rust.
+
+        GEMETEN BIJ INVOERING, 3 december 2026: tien knoppen op tien pagina's
+        noemden een product dat in geen register stond — "laadanalyse" (2x),
+        "laadpleinontwerp", "terreinanalyse", "locatieanalyse",
+        "retailanalyse", "opslaganalyse", "dakanalyse",
+        "portefeuille-analyse" en "energieprestatie-analyse". Twee ervan
+        hoorden bij een rapportagetype waarvan de vlag UIT staat met een
+        gemeten reden: bedrijventerreinrapportage (geen veld om een terrein aan
+        te duiden) en portefeuillescan (de aanvraagreis verzamelt geen
+        objectlijst). Die tien zijn in dezelfde ronde inhoudelijk gecorrigeerd.
+
+   R2 · EEN GENOEMD PRODUCT MAG NIET OP EEN CONTEXTVRIJE BESTEMMING LANDEN.
+        Noemt een knop een product bij naam, dan moet zijn bestemming context
+        dragen — een querystring met de herkomst en de propositie, zoals
+        integreer-conversie.mjs die zet. Een anker op de pagina zelf en een
+        boekings-URL zijn uitgezonderd: het eerste is navigatie naar de plek
+        waar de belofte staat uitgeschreven, het tweede is een bewuste
+        commerciële keuze die integreer-conversie.mjs met reden niet aanraakt.
+
+        GEMETEN BIJ INVOERING: één knop, op /netcongestie — "Vraag een
+        netcongestieanalyse aan" naar een kaal /contact.
+
+   R3 · EEN GENOEMD PRODUCT MOET OP DIE PAGINA BEREIKBAAR ZIJN.
+        Noemt een pagina een rapportagetype bij naam, dan moet er op diezelfde
+        pagina een knop staan die dat type in zijn href meedraagt. Anders staat
+        de naam er wel en gaat hij nergens naartoe.
+
+   WAT DEZE POORT NIET MEET, en waarom niet. Dat de landingspagina een belofte
+   kan DEGRADEREN staat al als openstaand punt in data/seo/vlaggen.json onder
+   `_openstaand.landingspagina_degradeert_de_belofte`, gemeten op 395 knoppen.
+   Een poort die een bekend, geregistreerd openstaand punt tot regressie
+   promoveert, blokkeert een release om iets wat niemand in deze ronde heeft
+   gebroken. Het getal staat daarom als advies in de uitslag.
+
+   GEEN TWEEDE BELEIDSBESTAND. De lijst toegestane namen wordt bij elke run
+   opgebouwd uit de twee registers hierboven. Gaat een vlag uit, dan verdwijnt
+   de naam hier automatisch en wordt deze poort rood op elke pagina die hem nog
+   noemt. Er valt niets te onderhouden en er is niets dat kan verlopen.
+
+   WAT DEZE POORT NIET ZIET, eerlijk benoemd. Hij leest `cta_actueel` uit
+   data/seo/paginaclassificatie.json, en `leesPagina()` in classificeer.mjs
+   verzamelt daarvoor uitsluitend ankers met de klasse `ve-btn`. Een belofte in
+   een INLINE tekstlink (`ve-link`) valt er dus buiten. Gemeten op 3 december
+   2026 over alle 448 bestanden: er was precies één zo'n link —
+   `systeem-zonnepanelen.html`, "Vraag een dakanalyse aan" naar een kaal
+   `contact` — en die is in dezelfde ronde met de hand gecorrigeerd. De grens
+   is hier benoemd in plaats van de knopverzameling van de classificatie te
+   verbreden: dat veld beschrijft met opzet de CONVERSIEKNOPPEN van een pagina
+   en niet elke link erin, en twee definities van "knop" is erger dan één
+   bekende blinde hoek.
+
+   WAAROM DEZE POORT OOK ROOD WORDT ALS STAP 9 VAN scripts/seo/bouw.mjs
+   OVERGESLAGEN IS, en waarom dat goed is. Zonder de conversie-integratie
+   dragen de nationale pagina's de terugvalknop uit hun inhoudsbestand, en die
+   wijst naar het historische /contact zonder parameters — R2 dus. De kop van
+   bouw.mjs beschrijft precies die run: één ketenrun zonder integratiestap
+   haalde 393 aangesloten knoppen weg, gaf exit 0 en meldde er niets over. Dit
+   is de poort die dat wel meldt. */
+poort('19 Commerciële belofte tegen het productregister', true, () => {
+  const fouten = [];
+  const advies = [];
+
+  const klass = lees('data', 'seo', 'paginaclassificatie.json');
+  const vlaggen = lees('data', 'seo', 'vlaggen.json');
+  const toegestaan = toegestaneBeloften(vlaggen);
+  const labelType = typePerLabel(vlaggen);
+
+  let beloften = 0;
+  let gedegradeerd = 0;
+  for (const p of klass.paginas) {
+    if (p.indexeerbaar !== true || p.doorverwijzing_naar) continue;
+    const uitslag = beoordeelKnoppen(p, { toegestaan, typePerLabel: labelType });
+    beloften += uitslag.beloften.length;
+    gedegradeerd += uitslag.landing_degradeert;
+    for (const b of uitslag.bevindingen) {
+      fouten.push(`${b.regel} ${b.url}: ${b.knop ? `knop "${b.knop}" ` : ''}${b.reden} [NIEUW — blokkeert]`);
+    }
+  }
+
+  advies.push(
+    `${gedegradeerd} knop(pen) dragen een rapportagetype naar een propositie die dat type niet bij naam noemt `
+    + '— bekend openstaand punt, zie _openstaand.landingspagina_degradeert_de_belofte in data/seo/vlaggen.json'
+  );
+
+  const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
+  return {
+    ok: blokkerend.length === 0,
+    meting:
+      `${beloften} belofteknop(pen) getoetst tegen ${toegestaan.size} geregistreerde productnamen `
+      + `(${Object.keys(PROPOSITIES).length} proposities + ${labelType.size} actieve rapportagetypen) · `
+      + `${blokkerend.length} blokkerend`,
     details: fouten,
     advies,
   };

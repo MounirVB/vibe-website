@@ -396,7 +396,7 @@
     "per_product": {
       "aansluiting": 397,
       "laden": 381,
-      "batterij": 378,
+      "batterij": 379,
       "zon": 378,
       "ems": 45,
       "collectief": 14,
@@ -4257,8 +4257,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een laadpleinontwerp aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
           "href": "#dimensioneren",
@@ -4325,7 +4325,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "88c08a1cb137916b"
+      "vingerafdruk": "42afe709a7fc1292"
     },
     {
       "url": "/microgrids",
@@ -4659,7 +4659,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
+          "href": "#aanvragen",
           "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
@@ -4728,7 +4728,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "2263c9bc99744a37"
+      "vingerafdruk": "74c1f70b9ae7b7d7"
     },
     {
       "url": "/nieuws",
@@ -52173,8 +52173,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een laadanalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
           "href": "#gelijktijdigheid",
@@ -52241,7 +52241,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "62a72cd04fd12eee"
+      "vingerafdruk": "2997c54f9b326f51"
     },
     {
       "url": "/sectoren/bedrijventerreinen",
@@ -52291,8 +52291,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een terreinanalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag een energieadvies voor dit gebied aan"
         },
         {
           "href": "#samen",
@@ -52356,7 +52356,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "e03ce09d24779d37"
+      "vingerafdruk": "ef1bcb371a35f5de"
     },
     {
       "url": "/sectoren/bouw",
@@ -52773,8 +52773,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een locatieanalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
         },
         {
           "href": "#profiel",
@@ -52843,7 +52843,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "66993168af929aac"
+      "vingerafdruk": "cfacc86dde5c1c00"
     },
     {
       "url": "/sectoren/parkeren",
@@ -52901,8 +52901,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een laadanalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
           "href": "#bezettingsduur",
@@ -52969,7 +52969,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "60335bc6b5c41f9d"
+      "vingerafdruk": "1e941b255e4ea177"
     },
     {
       "url": "/sectoren/productie-en-industrie",
@@ -53148,8 +53148,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een retailanalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
         },
         {
           "href": "#profiel",
@@ -53218,7 +53218,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "6b117ac5765465c5"
+      "vingerafdruk": "47b9dd1e497d4a25"
     },
     {
       "url": "/sectoren/transport-en-wagenparken",
@@ -53677,6 +53677,7 @@
       "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
       "product": [
         "zon",
+        "batterij",
         "laden",
         "ems",
         "peakshaving",
@@ -53684,6 +53685,7 @@
       ],
       "product_herkomst": {
         "zon": "beschrijving",
+        "batterij": "titel",
         "laden": "beschrijving",
         "ems": "knoptekst",
         "peakshaving": "beschrijving",
@@ -53730,8 +53732,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "contact",
-          "tekst": "Vraag een opslaganalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de batterijverkenning aan"
         },
         {
           "href": "#bewijs",
@@ -53810,7 +53812,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar contact, contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "c63931a2623e7831"
+      "vingerafdruk": "c850776313c3efd1"
     },
     {
       "url": "/systeem-laadpalen",
@@ -54008,8 +54010,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "contact",
-          "tekst": "Vraag een dakanalyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "#bewijs",
@@ -54085,7 +54087,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "36774e5fc26c6f60"
+      "vingerafdruk": "027d5dd50af60af6"
     },
     {
       "url": "/toepassingen",
@@ -54853,8 +54855,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een portefeuille-analyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag een energieadvies voor uw pand aan"
         },
         {
           "href": "#gegevens",
@@ -54918,7 +54920,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "f85f0dc3352eb08d"
+      "vingerafdruk": "69b6c2c0a3e2a73a"
     },
     {
       "url": "/toepassingen/netcongestie-bij-uitbreiding",
@@ -55461,8 +55463,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
-          "tekst": "Vraag een energieprestatie-analyse aan"
+          "href": "#aanvragen",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
         },
         {
           "href": "#label-versus-prestatie",
@@ -55531,7 +55533,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "ea2a43c742c09d65"
+      "vingerafdruk": "03e2df618498a3c1"
     },
     {
       "url": "/vibe-control",

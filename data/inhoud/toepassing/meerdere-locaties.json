@@ -13,7 +13,7 @@
   "dienst_naam": "Energiebeheer op meerdere locaties",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een portefeuille-analyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag een energieadvies voor uw pand aan" },
     { "soort": "ghost", "anker": "#gegevens", "label": "Welke gegevens u per locatie nodig heeft" }
   ],
 
@@ -158,7 +158,7 @@
       "antwoord": "Zelden bij meer dan een paar adressen. Er zijn zes regionale netbeheerders voor elektriciteit: Liander, Enexis, Stedin, Westland Infra, Coteq en Rendo. Beschikbare capaciteit wordt bovendien per voedingsgebied gepubliceerd, een verzameling postcodes rond één onderstation. Een status per gemeente bestaat niet, dus twee filialen in dezelfde stad kunnen verschillend uitpakken."
     },
     {
-      "vraag": "Wat heeft u van mij nodig voor een portefeuille-analyse?",
+      "vraag": "Wat heeft u van mij nodig om mijn locaties te rangschikken?",
       "antwoord": "Per aansluiting het kwartiersprofiel over een volledig jaar, de fysieke aansluitcapaciteit en het gecontracteerd transportvermogen, de postcode, de eigendomsvorm met bij huur de resterende looptijd, en de staat van het dak. Daarnaast de plannen per locatie. Adressen met gaten in die lijst nemen we niet mee in de rangschikking, want dan vergelijken we onvergelijkbare dingen."
     }
   ],
@@ -207,9 +207,10 @@
   ],
 
   "conversie": {
-    "kop": "Begin met één uitvraag voor alle adressen",
-    "tekst": "Stuur de kwartiersprofielen en de aansluitgegevens van uw locaties, met de postcode per adres. Wij brengen ze op dezelfde grootheden, zetten ze naast elkaar en geven een volgorde met per locatie het ontwerp dat erbij hoort. Adressen waar achter de meter niets te halen is, benoemen we als zodanig.",
-    "primair": { "route": "contact", "label": "Vraag een portefeuille-analyse aan" },
+    "id": "aanvragen",
+    "kop": "Begin met één adres, niet met de hele lijst",
+    "tekst": "De aanvraag gaat per adres: wij kijken naar dat pand en die gemeente, en komen terug met wat er binnen de bestaande aansluiting mogelijk is. Een rapportage over de hele portefeuille in één aanvraag kan vandaag niet: er is geen veld om een objectlijst aan te leveren, en zonder die lijst weigert de rapportagemotor de opdracht in plaats van een gemeenterapportage met een andere omslag te maken. De kwartiersprofielen en de aansluitgegevens van uw locaties, met de postcode per adres, vragen wij in de stap daarna: wij brengen ze op dezelfde grootheden, zetten ze naast elkaar en geven een volgorde met per locatie het ontwerp dat erbij hoort. Adressen waar achter de meter niets te halen is, benoemen we als zodanig.",
+    "primair": { "route": "contact", "label": "Vraag een energieadvies voor uw pand aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },
 

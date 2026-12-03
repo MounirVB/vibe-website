@@ -317,16 +317,50 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       const meta = opslag.lees(r.rapport_id);
       const d = meta?.dossier;
       const toestand = d?.gesprek || GESPREK.RAPPORTAGE_VERSTREKT;
-      const niveau = d?.niveau || 1;
+
+      /* ====================================================================
+         HET NIVEAU WORDT AFGELEID EN NIET UIT HET DOSSIER GELEZEN.
+         --------------------------------------------------------------------
+         `dossier.niveau` is een STARTWAARDE die `nieuwDossier()` op 1 zet, en
+         geen enkele schrijver werkt hem bij — ook `leverAan()` niet. Hier
+         stond `d?.niveau || 1`, en daarmee meldde dit overzicht ELK dossier op
+         niveau 1.
+
+         GEMETEN: een dossier met het gesprek op AFGEROND en een vastgelegde
+         businesscase op niveau 3 kwam in dit overzicht als `niveau: 1` te
+         staan. Dat is erger dan geen cijfer: een beheerder leest dat de keten
+         niet vooruitkomt terwijl zij af is.
+
+         `dossierstand()` rekent het niveau met `metAfgeleidNiveau()` uit de
+         aangeleverde gegevens, de kwalificatie EN de rapportage — en dat
+         laatste doet ertoe: `VERVULT.dakconstructie` wordt vervuld door de
+         dakmodule, dus een meting die alleen de meta leest, rapporteert elk
+         dossier een niveau te laag. Daarom gaat het VOLLEDIGE rapport mee. */
+      const stand = d
+        ? dossierstand(d, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) })
+        : null;
+      const niveau = stand?.niveau ?? 1;
+
       perToestand[toestand] = (perToestand[toestand] || 0) + 1;
       perNiveau[niveau] = (perNiveau[niveau] || 0) + 1;
       dossiers.push({
         rapport_id: r.rapport_id,
         gesprek: toestand,
         niveau,
+        niveaulabel: stand?.niveaulabel || null,
         aangelegd: Boolean(d),
         toegewezen_aan: d?.toegewezen_aan || null,
         gegevens_gereed: d ? Object.keys(d.gegevens || {}).length : 0,
+        /* OF ER EEN OFFERTE-OVERDRACHT IS GEBOUWD. Dit is de schakel die de
+           attributieketen sluit; zie de offerteroute. */
+        offerte_overdracht: d?.offerte_overdracht
+          ? {
+            op: d.offerte_overdracht.op,
+            door: d.offerte_overdracht.door,
+            regels: d.offerte_overdracht.regels,
+            herkomst_url: d.offerte_overdracht.herkomst_url || null,
+          }
+          : null,
       });
     }
 
@@ -636,9 +670,48 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       return res.status(422).json({ ok: false, waarom: overdracht.waarom, ...overdracht });
     }
 
+    /* ======================================================================
+       DE OVERDRACHT WORDT VASTGELEGD, en zonder dit sluit de attributieketen
+       NIET.
+       ----------------------------------------------------------------------
+       GEMETEN GAT. Deze route gaf HTTP 200 met offerteregels, en daarna stond
+       het dossier nog op BUSINESSCASE_GEREED met twaalf sleutels waarvan geen
+       enkele een overdracht droeg. Gevolg: de vraag "hoeveel offertes komen
+       uit /netcongestie" was uit de opslag niet te beantwoorden, terwijl elke
+       andere schakel — landingspagina → aanvraag → rapportage → lead →
+       dossier → businesscase — wél sluit.
+
+       WAT ER WORDT VASTGELEGD, is de SAMENVATTING en niet de hele overdracht.
+       De regels zijn uit de businesscase opnieuw te bouwen; wat navraagbaar
+       moet blijven is DAT er een overdracht is gebouwd, door wie, voor welke
+       deal, met welk controletotaal en onder welke prijsbron. Dat is precies
+       wat een attributievraag nodig heeft.
+
+       EN DE TOESTAND WORDT NIET VERZET. Dat blijft een eigen handeling met
+       `verzet()`; een route die stil een gesprek verzet, omzeilt de
+       voorwaarden van de overgangstabel. */
+    const overdrachtsamenvatting = {
+      op: new Date(nu()).toISOString(),
+      door: String(door).trim(),
+      deal: deal || null,
+      regels: overdracht.regels.length,
+      controletotaal_excl: overdracht.controletotaal_excl ?? null,
+      prijsbron: gebouwd.prijsbron,
+      goedkeuring: overdracht.goedkeuring || null,
+      /* De herkomst van de AANVRAAG reist mee naar de overdracht. Zo is de
+         keten van landingspagina tot offerte in één leesactie te volgen. */
+      herkomst_url: meta.aanvraag?.herkomst_url || null,
+      campagne: meta.aanvraag?.campagne || null,
+      intentie: meta.aanvraag?.intentie || null,
+      verstuurd: false,
+      in_crm: false,
+    };
+    bewaarDossier(id, { ...dossier, offerte_overdracht: overdrachtsamenvatting });
+
     return res.json({
       ok: true,
       overdracht,
+      vastgelegd: overdrachtsamenvatting,
       prijsbron: gebouwd.prijsbron,
       markering: gebouwd.markering,
       niet_opgenomen: nietOpgenomen(bc),

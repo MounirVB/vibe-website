@@ -561,6 +561,11 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         ? aanvraagformulier(typeof j.aanvraagformulier === 'object' ? j.aanvraagformulier : {})
         : j.conversie
           ? conversie({
+              /* `id` alleen wanneer de inhoud hem noemt: een pagina zonder dit
+                 veld rendert exact wat zij eerder rendeerde. Hij is er voor de
+                 hero-CTA die met een anker naar dit blok wijst in plaats van
+                 een tweede conversiepad te openen. */
+              id: j.conversie.id || null,
               kop: j.conversie.kop,
               tekst: j.conversie.tekst,
               primair: j.conversie.primair && motor.isIndex(j.conversie.primair.route) ? j.conversie.primair : { route: 'contact', label: 'Plan een adviesgesprek' },
