@@ -32,6 +32,21 @@ uitvoer/browserreizen/opslag/
 # `scripts/test/opslagpad.test.mjs` toetst dat deze regel werkt.
 .rapporten/
 
+# DE BLADBEELDEN — 398 PNG's, samen 45 MB, en regenereerbaar met één commando.
+# Zij bestaan zodat een MENS de rapportbladen kan bekijken; dat is de eis van
+# §33 die een meting niet kan vervangen. Maar een afbeelding in de repository
+# is 45 MB die bij elke generatieronde opnieuw verandert, en een ZIP van 22 MB
+# zou er 67 worden.
+#
+# Gemeten op 4 december 2026: een `git add -A` van de integratieverantwoordelijke
+# nam ze mee voordat deze regel bestond — 398 bestanden in één commit. Daarom
+# staat de regel hier en niet alleen in de uitleg van het script.
+#
+# De BASISLIJN (`basislijn.json`) is wél klein en wordt wél gevolgd: dat is de
+# vingerafdruk per blad, en die is het hele punt van de voorziening.
+uitvoer/bladbeeld/bladen/
+uitvoer/bladbeeld/index.html
+
 # ---------------------------------------------------------------------------
 # GEGENEREERD OPLEVERMATERIAAL — regenereerbaar, en samen 53 MB
 # ---------------------------------------------------------------------------

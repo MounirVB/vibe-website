@@ -191,7 +191,7 @@ describe('de vingerafdruk vat een blad samen in 352 vlakken', () => {
     /* Dit is de toets die de basislijn bruikbaar houdt. Gemeten op een echte
        rapportage: dezelfde PDF twee keer rasteren geeft 0 verschil, maar op
        37 in plaats van 36 dpi verschuiven vlakken tot 13 van 255. Binnen de
-       speling hoort niets gemeld te worden. */
+       speling hoort niets gemeld te worden; precies erboven alles. */
     const basis = new Uint8Array(RASTER.kolommen * RASTER.rijen).fill(128);
     const metRuis = Uint8Array.from(basis, (v, i) => v + (i % 2 ? RASTER.speling : -RASTER.speling));
     assert.equal(veranderdeVlakken(naarHex(basis), naarHex(metRuis), RASTER.speling).indexen.length, 0);
