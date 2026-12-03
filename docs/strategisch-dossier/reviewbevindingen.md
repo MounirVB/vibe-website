@@ -103,6 +103,37 @@ staat, in de praktijk niet bestaat.
 | 18 | Geografische verwerking | `POST` met alleen `bevestig.vbo_id` en zonder `query` geeft `EXACT bevestigd=true` met adres, postcode, gebruiksdoel en oppervlak van een willekeurig BAG-object, zonder tempogrens | `api/rapport/adres.js:170` | zelfde keten als 17 |
 | 19 | CRM | `geregistreerd.push()` staat vóór de ok-controle, en vier poorten tellen REGELS in plaats van `uitkomst.ok`: twee faalgevallen geven "1 lead(s) vastgelegd" bij nul leads | `api/adapters/crm.js:148` | de reparatie raakt vier poorten plus de adapter; de modus valt veilig DICHT, dus er zijn geen echte records in gevaar |
 | 20 | CRM | `zetStatus()` leest `\|\| LEADSTATUS[0]`, dus een lead met een onbekend of mislukt `rapport_id` gaat vooruit | `api/adapters/crm.js:157` | zelfde ronde als 19 |
+| 21 | Automatisering | **de scheduler heeft geen slot.** Twee cycli naast elkaar: cyclus B schoof de LEVENDE stage van A naar `onderbroken/`, A faalde met "bevestiging geweigerd" en kreeg een dode letter plus ladderpoging 2 voor een bron die nooit weg was. Beide meldden PASS | `scripts/sync/scheduler/scheduler.mjs:249`, `opslag.mjs:464` | een slot invoeren raakt elke ingang van de scheduler en de twee CLI's die standaard naar `.sync/` schrijven; dat vraagt een eigen ronde met een herstelpad voor een achtergebleven slot |
+| 22 | Automatisering | **alle vijf bronnen op de opgegeven-lijst levert `CYCLUS — PASS`**, aangeboden 0, mislukt 0, exit 0 — en het dashboard meldt `oordeel PASS`, `dode_letters 0`. `dashboardstaat.json` heeft geen veld voor ladder of opgegeven | `scheduler.mjs:530` | de reparatie is een veld in de dashboardstaat plus een oordeelregel; dat verandert het contract van het dashboard en hoort samen met bevinding 21 |
+| 23 | Automatisering | `afgeleideLagen:{authority:false}` draait **0 van 4** lagen met `lagen_niet_gedraaid: null` en oordeel PASS | `scheduler.mjs:447` | zelfde contract als 22 |
+| 24 | GEO | poort 6 van de SEO-audit toetst van een FAQ alleen `q.name`, nooit `acceptedAnswer.text`, en `tekstVan()` stript elke `<script>` — dus **geen poort leest de JSON-LD-inhoud**. Proef met de poortcode zelf: PASS op JSON-LD met "42% besparing, terugverdientijd 3,1 jaar" en "98% uptime, Tier-1", drie items van de eigen verbodenlijst | `scripts/seo/audit.mjs:100,444,626,1299` | de poort uitbreiden naar JSON-LD betekent dat de verbodenlijst over de hele `@graph` gaat; dat kan bestaande pagina's afkeuren en vraagt eerst een inventarisatie van wat er nu in staat |
+| 25 | Data Intelligence | `m.bronnen` van de infrastructuurmodule is altijd `[]` — zie bevinding 11, hier als KRITIEK van een tweede reviewer bevestigd | `scripts/rapport/module-infrastructuur.mjs:248` | zie 11 |
+| 26 | Rapportagekwaliteit | een rapport met `bronnen: []` en verzonnen cijfers komt door alle poorten; `binnenBladgrens()` heeft repobreed **nul aanroepers en nul toetsen**, en alle 12 commerciële voorbeelden vallen buiten hun eigen bladband | `scripts/rapport/contracten.mjs:174` | zie bevinding 16; de bladgrens aanzetten keurt vandaag 12 van de 12 voorbeelden af, dus eerst moet vaststaan of de band of het rapport verkeerd is |
+| 27 | Schaalbaarheid | **vier grenzen van de wachtrij worden onvalideerd uit de omgeving gelezen.** `RAPPORT_RIJLENGTE=abc` → 300 aangenomen met `rijlengte: null` op het dashboard; `RAPPORT_GELIJKTIJDIG=abc` → 250× HTTP 503 met `Retry-After: NaN`; `RAPPORT_TIJDSLIMIET_MS=abc` → timeout wordt 1 ms en élke taak MISLUKT; `RAPPORT_BEWAARTERMIJN_MS=abc` → RangeError en elke POST 500. Alle vier stil, zonder alarm | `api/rapport/wachtrij.js:33` | dit is een echte en kleine reparatie, maar zij raakt vier grenzen in twee bestanden plus de dashboardstaat, en zij hoort met een eigen toets per grens te komen. Niet in deze ronde doorgedrukt omdat de laatste suiterun dan niet meer de gerapporteerde is |
+| 28 | Geografische verwerking | `POST` met alleen `bevestig.vbo_id` en zonder `query` geeft `EXACT bevestigd=true` met adres, postcode, gebruiksdoel en oppervlak van een **willekeurig** BAG-object, zonder tempogrens | `api/rapport/adres.js:170` | zie bevinding 18 |
+
+Daarnaast staan er zeven HOGE bevindingen over schaal die geen kritiek zijn
+maar wel een getal in dit dossier raken, en die hier horen omdat zij over de
+betrouwbaarheid van de METING gaan:
+
+- de geheugenmeting kijkt alleen naar de server-PID: piek 932 MB, de hele
+  procesboom 1.649 MB — **717 MB (43 %) in negen Chrome-processen buiten de
+  meting** (`scripts/qa/schaalbaarheid.mjs:101`);
+- "grote gemeenten" meet de profielcache, niet de telweg: Amsterdam 1.224 ms
+  tegenover Arnhem 1.217 ms, terwijl de ongecachete weg per `engine.mjs:409`
+  89,2 s kost;
+- `/overzicht` loopt van 2 → 17 → 48 → **226 ms** bij 0 / 200 / 1.000 / 5.000
+  rapportages (7 metingen per stap), en `ruimVerlopenOp()` kost 176–235 ms
+  **élke 60 seconden, synchroon in hetzelfde proces**;
+- bij 5.000 rapportages meldt `/overzicht` `totaal 5000` terwijl de som van
+  `per_status` **200** is — het totaal en de verdeling gaan over verschillende
+  verzamelingen, zonder dat erbij staat dat er is afgekapt;
+- elke 503 laat een `MISLUKT`-map achter en de aanvrager krijgt
+  `rapport_id: null`;
+- de portefeuillegrens adverteert `max_bytes: 2097152` terwijl 200 rijen al
+  413 geven — de grens is 271× onbereikbaar;
+- de waarschuwing dat een kwantiel met te weinig metingen een POSITIE is, valt
+  weg bij precies n=20, en onderdeel 4 draait op precies 20.
 
 ## Wat dit betekent voor de oplevering
 
