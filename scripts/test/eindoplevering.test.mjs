@@ -161,9 +161,18 @@ describe('de tien controles van §80', () => {
       'een verificatie die niets heeft nagerekend, kan nu PASS zeggen');
   });
 
-  test('de kopie op het bureaublad wordt op SHA-256 vergeleken', () => {
-    assert.match(CODE, /sha256\(zipPad\) === sha256\(bureaubladPad\)/,
-      'de kopie op het bureaublad wordt niet met het origineel vergeleken');
+  test('de ZIP komt op het BUREAUBLAD en de kopie wordt op SHA-256 vergeleken', () => {
+    /* §79 vraagt de ZIP op het bureaublad, en `pakket.mjs` schrijft daar zelf
+       naartoe: `join(HOME, 'Desktop', NAAM)`, met `--naam` uitsluitend als
+       BESTANDSNAAM. Mijn eerste versie gaf hem `uitvoer/<naam>.zip` mee; dat
+       werd `~/Desktop/uitvoer/<naam>.zip`, die map bestaat niet, en `zip`
+       stierf met status 15 zonder leesbare oorzaak. */
+    assert.match(CODE, /const zipPad = join\(bureaublad, ZIPNAAM\)/,
+      'de ZIP wordt niet op het bureaublad verwacht; §79 vraagt hem daar');
+    assert.match(CODE, /'--naam', ZIPNAAM/,
+      "pakket.mjs krijgt een PAD als --naam; hij verwacht een bestandsnaam");
+    assert.match(CODE, /sha256\(zipPad\) === sha256\(kopiePad\)/,
+      'de kopie in uitvoer/ wordt niet met het origineel vergeleken');
   });
 
   test('het script bouwt GEEN tweede pakketscript (§7)', () => {

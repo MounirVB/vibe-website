@@ -872,9 +872,28 @@ if (DROOG) {
 }
 
 uit('5 · INPAKKEN');
-const zipPad = join(WORTEL, 'uitvoer', ZIPNAAM);
+/* ============================================================================
+   DE ZIP KOMT OP HET BUREAUBLAD, en dat doet `pakket.mjs` ZELF.
+   ----------------------------------------------------------------------------
+   GEMETEN: `pakket.mjs` schrijft naar `join(HOME, 'Desktop', NAAM)` en gebruikt
+   `--naam` uitsluitend als BESTANDSNAAM. Mijn eerste versie gaf hem
+   `uitvoer/<naam>.zip` mee; dat werd `~/Desktop/uitvoer/<naam>.zip`, die map
+   bestaat niet, en `zip` stierf met status 15 zonder dat er iets over de
+   oorzaak op het scherm kwam.
+
+   §79 vraagt de ZIP op het bureaublad, dus die bestemming is juist. Dit script
+   leest hem daar, verifieert hem, en zet daarna een kopie in `uitvoer/` voor
+   wie hem naast de staging wil leggen.
+
+   `pakket.mjs` OVERSCHRIJFT NIET — met opzet. Een bestaande ZIP wordt daarom
+   eerst weggehaald, want een opleverronde moet opnieuw te draaien zijn.
+   ========================================================================== */
+const bureaublad = join(homedir(), 'Desktop');
+const zipPad = join(bureaublad, ZIPNAAM);
+const kopiePad = join(WORTEL, 'uitvoer', ZIPNAAM);
 if (existsSync(zipPad)) rmSync(zipPad);
-const pak = spawnSync('node', ['scripts/pakket.mjs', '--bron', relative(WORTEL, STAGING), '--naam', `uitvoer/${ZIPNAAM}`], {
+if (existsSync(kopiePad)) rmSync(kopiePad);
+const pak = spawnSync('node', ['scripts/pakket.mjs', '--bron', relative(WORTEL, STAGING), '--naam', ZIPNAAM], {
   cwd: WORTEL, encoding: 'utf8', timeout: 1800000,
 });
 uit((pak.stdout || '').split('\n').map((r) => `  ${r}`).join('\n'));
@@ -941,23 +960,22 @@ for (const a of afwijkend.slice(0, 10)) uit(`     ✖ ${a}`);
 
 /* --- het bureaublad ------------------------------------------------------ */
 uit('');
-uit('7 · HET BUREAUBLAD');
-let bureaubladPad = null;
+uit('7 · DE KOPIE IN uitvoer/');
+/* De ZIP staat al op het bureaublad (zie stap 5). Hier komt er een kopie naast
+   de staging, zodat wie het pakket wil narekenen niet op het bureaublad hoeft
+   te zoeken. De kopie wordt op SHA-256 vergeleken: een kopie die afwijkt, is
+   erger dan geen kopie. */
 if (ZONDER_BUREAUBLAD) {
-  uit('  --zonder-bureaublad: er is geen kopie gezet.');
+  uit('  --zonder-bureaublad: er is geen kopie in uitvoer/ gezet.');
 } else {
-  const bureaublad = join(homedir(), 'Desktop');
-  if (!existsSync(bureaublad)) {
-    uit(`  ${bureaublad} bestaat niet; er is geen kopie gezet.`);
-  } else {
-    bureaubladPad = join(bureaublad, ZIPNAAM);
-    copyFileSync(zipPad, bureaubladPad);
-    const gelijk = sha256(zipPad) === sha256(bureaubladPad);
-    uit(`  ${bureaubladPad}`);
-    uit(`  kopie identiek: ${gelijk ? 'JA' : 'NEE — dat is een blokkerende bevinding'}`);
-    if (!gelijk) process.exit(1);
-  }
+  mkdirSync(dirname(kopiePad), { recursive: true });
+  copyFileSync(zipPad, kopiePad);
+  const gelijk = sha256(zipPad) === sha256(kopiePad);
+  uit(`  ${kopiePad}`);
+  uit(`  kopie identiek aan die op het bureaublad: ${gelijk ? 'JA' : 'NEE — blokkerend'}`);
+  if (!gelijk) process.exit(1);
 }
+const bureaubladPad = zipPad;
 
 /* --- het eindoordeel ----------------------------------------------------- */
 const zipBytes = statSync(zipPad).size;
@@ -965,7 +983,8 @@ uit('');
 uit('='.repeat(100));
 uit(`ZIP            ${zipPad}`);
 uit(`               ${nf(zipBytes)} bytes · SHA-256 ${sha256(zipPad)}`);
-if (bureaubladPad) uit(`BUREAUBLAD     ${bureaubladPad}`);
+uit(`BUREAUBLAD     ${bureaubladPad}`);
+if (!ZONDER_BUREAUBLAD) uit(`KOPIE          ${kopiePad}`);
 uit(`FINAL SHA      ${voorStaat.commit}`);
 uit(`WERKBOOM       voor ${voorStaat.schoon ? 'schoon' : 'vuil'} · na ${naStaat.schoon ? 'schoon' : 'vuil'}`);
 uit(`ONDERDELEN     ${gevuld.length}/37`);
