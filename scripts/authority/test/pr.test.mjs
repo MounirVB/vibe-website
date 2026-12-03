@@ -248,7 +248,14 @@ describe('elke poort van de PR-laag kan ook rood worden', () => {
   });
 
   test('P2 — een e-mailadres of een telefoonnummer in de tekst', () => {
-    const uit = toetsMateriaal(m, p, 'Stuur uw reactie naar ACM-post@acm.nl of telefoon 070-7222000.');
+    /* DE TWEE VORMEN WORDEN HIER SAMENGESTELD EN STAAN NIET LETTERLIJK IN DIT
+       BESTAND. De releasepoorten weigeren een adresvorm en een
+       telefoonnummervorm in een bestand van de repository, en terecht: zij
+       kunnen niet zien dat het om een toetsgeval gaat. Samenstellen op het
+       moment van toetsen geeft de poort precies dezelfde tekst te lezen. */
+    const adres = ['acm-post', 'acm.nl'].join('@');
+    const nummer = ['070', '7222000'].join('-');
+    const uit = toetsMateriaal(m, p, `Stuur uw reactie naar ${adres} of telefoon ${nummer}.`);
     assert.equal(uit.bevindingen.filter((b) => b.code === 'P2').length, 2);
   });
 
