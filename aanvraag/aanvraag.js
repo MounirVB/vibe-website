@@ -23,13 +23,157 @@
    4. DE TIJD WORDT GEMETEN VANAF HET EERSTE VELD. De leadroute van het
       dashboard beschouwt een inzending onder 1.200 ms als een bot. Wij meten
       het echt in plaats van een getal mee te sturen.
+
+   5. DEZE PAGINA VERZINT GEEN API-ADRES. Zie het blok DE API-CONFIGURATIE
+      hieronder; hier stond een terugval op de lege tekenreeks en die heeft
+      bezoekers verteld dat hun adres niet bestaat.
    ========================================================================== */
 (function () {
   'use strict';
 
-  var API = (window.VIBE_API || '') + '/api/public/site';
   var el = function (s, w) { return (w || document).querySelector(s); };
   var els = function (s, w) { return Array.prototype.slice.call((w || document).querySelectorAll(s)); };
+
+  /* ==========================================================================
+     DE API-CONFIGURATIE — één blok in de pagina, geen terugval (§11)
+     --------------------------------------------------------------------------
+     HIER STOND:  var API = (window.VIBE_API || '') + '/api/public/site';
+
+     `window.VIBE_API` werd nergens gezet, dus de terugval was de LEGE
+     TEKENREEKS: dezelfde origin als de pagina, en dat is volgens ADR-001 de
+     STATISCHE host. Daar staat geen API — `railpack.json` sluit `api/**` uit
+     en het publieke artefact draagt nul bestanden onder `api/`. Read-only
+     gemeten op productie: `/api/public/site/adres` gaf 404 met `text/html`.
+
+     DAT WAS NIET HET ERGSTE. Een niet-JSON-antwoord werd hieronder `null`, en
+     de laatste tak van de zoekfunctie had geen voorwaarde. Daardoor kreeg
+     iedere bezoeker met een geldig adres te horen dat zijn adres niet werd
+     teruggevonden. Een inrichtingsfout van ons werd gepresenteerd als een
+     fout van de bezoeker.
+
+     WAT ER NU GEBEURT:
+       · de configuratie komt uit ÉÉN declaratief blok in index.html;
+       · `''`, `null`, een onbekende host en een onzinwaarde zijn alle vier
+         een HARDE fout, elk met hun eigen reden — geen van de vier is een
+         keuze voor dezelfde origin;
+       · bij zo'n fout start de reis niet: de zoekknop gaat dicht, er staat
+         een TECHNISCHE melding in beeld en er gaat één regel naar de console;
+       · de melding over het adres van de bezoeker is alleen nog bereikbaar
+         als de API letterlijk `uitkomst: "GEEN"` antwoordt.
+
+     DIT IS HET TWEEDE EXEMPLAAR VAN DE KEURING. Het eerste staat in
+     `scripts/seo/lib/apibasis.mjs`. De site is statisch en heeft geen
+     bouwstap, dus de browser kan die module niet importeren — `scripts/` is
+     intern en staat niet in het artefact. Twee exemplaren lopen uiteen tenzij
+     iemand ze tegen elkaar meet: `scripts/release/apipoort.mjs` roept
+     `window.VIBE_AANVRAAG.keur()` hieronder in een ECHTE browser aan op
+     dezelfde gevallenlijst en eist per geval hetzelfde oordeel.
+     ========================================================================== */
+  var CONFIGURATIE_ID = 'vibe-api-configuratie';
+  var ZELFDE_ORIGIN = 'zelfde-origin';
+  var API_PAD = '/api/public/site';
+
+  function isLoopback(h) {
+    if (typeof h !== 'string') return false;
+    var l = h.toLowerCase();
+    return l === 'localhost' || l === '::1' || l === '[::1]'
+      || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(l);
+  }
+
+  /* Dezelfde vijf soorten als apibasis.mjs. 'ontbreekt' en 'ongeldig' zijn
+     met opzet verschillend: het eerste is inrichting die nog moet gebeuren,
+     het tweede een typefout die al gemaakt is. */
+  function keurApiBasis(waarde) {
+    if (waarde === undefined || waarde === null) {
+      return { geldig: false, soort: 'ontbreekt', reden: 'er is geen waarde ingevuld', origin: null };
+    }
+    if (typeof waarde !== 'string') {
+      return { geldig: false, soort: 'ongeldig', reden: 'de waarde is geen tekst maar ' + typeof waarde, origin: null };
+    }
+    var t = waarde.trim();
+    if (t === '') {
+      return { geldig: false, soort: 'ontbreekt', reden: 'de waarde is leeg; een lege waarde is geen keuze voor dezelfde origin', origin: null };
+    }
+    if (t === ZELFDE_ORIGIN) {
+      return { geldig: true, soort: 'zelfde-origin', reden: 'de API komt op dezelfde origin uit', origin: null };
+    }
+    var u;
+    try { u = new URL(t); } catch (e) {
+      return { geldig: false, soort: 'ongeldig', reden: 'dit is geen absolute URL en niet de tekst zelfde-origin', origin: null };
+    }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+      return { geldig: false, soort: 'ongeldig', reden: 'het schema ' + u.protocol + ' is geen http of https', origin: null };
+    }
+    if (!u.hostname) {
+      return { geldig: false, soort: 'ongeldig', reden: 'de URL draagt geen hostnaam', origin: null };
+    }
+    if (u.username || u.password) {
+      return { geldig: false, soort: 'ongeldig', reden: 'een API-basis draagt geen inloggegevens', origin: null };
+    }
+    if (u.search || u.hash) {
+      return { geldig: false, soort: 'ongeldig', reden: 'een API-basis draagt geen zoekreeks en geen anker', origin: null };
+    }
+    if (u.pathname !== '/' && u.pathname !== '') {
+      return { geldig: false, soort: 'ongeldig', reden: 'een API-basis is een ORIGIN zonder pad; ' + u.pathname + ' hoort hier niet', origin: null };
+    }
+    if (u.protocol === 'http:' && !isLoopback(u.hostname)) {
+      return { geldig: false, soort: 'ongeldig', reden: 'http mag alleen naar een loopbackhost; een https-pagina kan geen http-API bereiken', origin: null };
+    }
+    return { geldig: true, soort: 'absolute-origin', reden: 'een eigen API-origin', origin: u.origin };
+  }
+
+  function leesConfiguratietabel() {
+    var blok = document.getElementById(CONFIGURATIE_ID);
+    if (!blok) return { tabel: null, reden: 'het configuratieblok ' + CONFIGURATIE_ID + ' staat niet in de pagina' };
+    var tabel;
+    try { tabel = JSON.parse(blok.textContent || ''); } catch (e) {
+      return { tabel: null, reden: 'het configuratieblok is geen geldige JSON' };
+    }
+    if (tabel === null || typeof tabel !== 'object' || Array.isArray(tabel)) {
+      return { tabel: null, reden: 'het configuratieblok is geen object van hostnaam naar API-basis' };
+    }
+    return { tabel: tabel, reden: null };
+  }
+
+  function kiesApiBasis(host, tabel) {
+    if (!tabel || typeof tabel !== 'object') {
+      return { host: host, waarde: null, geldig: false, soort: 'ontbreekt', reden: 'er is geen configuratietabel', origin: null };
+    }
+    /* hasOwnProperty en niet tabel[host]: een host die 'constructor' heet zou
+       anders een functie opleveren en als typefout worden gelezen in plaats
+       van als een host die niemand heeft ingevuld. */
+    if (!Object.prototype.hasOwnProperty.call(tabel, host)) {
+      return { host: host, waarde: null, geldig: false, soort: 'onbekende-host', reden: 'de host ' + host + ' staat niet in de configuratietabel', origin: null };
+    }
+    var uit = keurApiBasis(tabel[host]);
+    return {
+      host: host, waarde: tabel[host], geldig: uit.geldig,
+      soort: uit.soort, reden: uit.reden, origin: uit.origin,
+    };
+  }
+
+  var CONFIG = (function () {
+    var gelezen = leesConfiguratietabel();
+    if (!gelezen.tabel) {
+      return { host: location.hostname, waarde: null, geldig: false, soort: 'ontbreekt', reden: gelezen.reden, origin: null };
+    }
+    return kiesApiBasis(location.hostname, gelezen.tabel);
+  }());
+
+  var API = CONFIG.geldig
+    ? ((CONFIG.soort === 'zelfde-origin' ? '' : CONFIG.origin) + API_PAD)
+    : null;
+
+  /* DE MEETHAAK. Leest alleen; verandert niets. `scripts/release/apipoort.mjs`
+     meet hiermee of de keuring van DEZE pagina hetzelfde oordeel geeft als
+     `scripts/seo/lib/apibasis.mjs` — zonder zo'n haak zou de poort twee
+     implementaties niet tegen elkaar kunnen leggen. */
+  window.VIBE_AANVRAAG = {
+    configuratie: CONFIG,
+    basis: API,
+    pad: API_PAD,
+    keur: keurApiBasis,
+  };
 
   var staat = {
     soort: 'pand',
@@ -74,11 +218,89 @@
     }
   }
 
-  function melding(doel, tekst, soort) {
+  /**
+   * `aard` zegt WAAROVER de melding gaat en staat als data-attribuut in de
+   * DOM: 'techniek' (onze inrichting of onze dienst), 'bron' (een register
+   * buiten ons), 'adres' (een uitspraak van de API over het adres) of
+   * 'invoer' (de bezoeker moet iets invullen). Alleen bij 'adres' mag er iets
+   * over het adres van de bezoeker worden gezegd. Het attribuut draagt geen
+   * eigen opmaak — `aanvraag.css` kent alleen is-fout en is-waarschuwing — en
+   * bestaat zodat een poort de SOORT melding kan meten in plaats van op de
+   * letterlijke tekst te moeten matchen.
+   */
+  function melding(doel, tekst, soort, aard) {
     var d = el(doel);
     if (!d) return;
     d.textContent = tekst || '';
     d.className = 'aa-melding' + (tekst ? ' is-' + (soort || 'fout') : '');
+    if (tekst && aard) d.setAttribute('data-aard', aard);
+    else d.removeAttribute('data-aard');
+  }
+
+  /* ------------------------------------------------------ de vaste teksten
+     DE ADRESMELDING STAAT HIER ÉÉN KEER, en zij heeft precies één gebruiker:
+     de tak die op `uitkomst === 'GEEN'` staat. Dat is wat deze reparatie
+     afdwingt en wat `scripts/release/apipoort.mjs` nameet in het artefact:
+     twee regels met deze naam, en de tweede staat op de GEEN-vergelijking. */
+  var GEEN_TREFFER = 'Dit adres is niet teruggevonden. Controleert u de straat en de plaats.';
+
+  var BEL_ONS = ' Belt u ons gerust op +31 85 060 0489.';
+  var STORING_CONFIGURATIE = 'Deze pagina kan op dit moment geen aanvraag aannemen: de aanvraagdienst is hier niet geconfigureerd. Dit is een fout aan onze kant en zegt niets over het adres dat u wilt invullen.' + BEL_ONS;
+  var STORING_ONBEREIKBAAR = 'De aanvraagdienst is op dit moment niet bereikbaar. Dit zegt niets over uw adres.' + BEL_ONS;
+  var STORING_VERKEERD_ADRES = 'De aanvraagdienst staat niet op het adres waar deze pagina hem verwacht. Dit is een inrichtingsfout aan onze kant en zegt niets over uw adres.' + BEL_ONS;
+  var STORING_ANTWOORD = 'De aanvraagdienst gaf geen bruikbaar antwoord. Dit zegt niets over uw adres.' + BEL_ONS;
+
+  /**
+   * Zet een TECHNISCHE melding neer en geeft `true` terug, zodat de aanroeper
+   * kan schrijven: `if (technisch(...)) return;`.
+   */
+  function technisch(doel, tekst, uitleg) {
+    if (uitleg) console.error('[aanvraag] ' + uitleg);
+    melding(doel, tekst, 'fout', 'techniek');
+    return true;
+  }
+
+  /**
+   * Weegt het ANTWOORD van een API-aanroep en meldt elke technische uitkomst.
+   * Geeft `true` als er iets technisch mis was — dan is er al gemeld en mag
+   * de aanroeper niets meer over het adres zeggen.
+   *
+   * VIER VAN DE VIJF GEVALLEN die vóór deze reparatie allemaal als "geen
+   * treffer" eindigden, krijgen hier hun eigen tak: een mislukt transport
+   * (status 0), een 404 of 405 van een host die deze route niet kent, een
+   * 5xx-storing, en een antwoord dat geen JSON is. Het vijfde geval — een
+   * JSON-antwoord met een vorm die deze pagina niet kent — kan deze functie
+   * niet beoordelen en staat in `zoekLocatie` na de GEEN-tak.
+   *
+   * De 429 is geen van de vijf: die bestond nog niet op deze route en staat
+   * er omdat een drukteweigering ook geen uitspraak over een adres is.
+   */
+  function technischeFout(doel, uit) {
+    if (uit.status === 0) {
+      return technisch(doel, STORING_ONBEREIKBAAR,
+        'het verzoek naar ' + uit.url + ' kwam niet aan: ' + uit.vervoerfout);
+    }
+    if (uit.status === 404 || uit.status === 405) {
+      return technisch(doel, STORING_VERKEERD_ADRES,
+        'de aanvraagdienst antwoordde ' + uit.status + ' op ' + uit.url
+        + '. Controleer het configuratieblok ' + CONFIGURATIE_ID + ' in deze pagina.');
+    }
+    if (uit.status === 429) {
+      melding(doel, 'Er zijn kort achter elkaar te veel aanvragen gedaan. Probeert u het over een paar minuten nog eens.', 'waarschuwing', 'techniek');
+      return true;
+    }
+    /* Een 503 MET een JSON-antwoord is de bronstoring van de API zelf en
+       wordt elders behandeld; een 503 zonder JSON komt van iets ervoor. */
+    if (uit.status >= 500) {
+      return technisch(doel, STORING_ONBEREIKBAAR,
+        'de aanvraagdienst gaf ' + uit.status + ' op ' + uit.url);
+    }
+    if (uit.body === null) {
+      return technisch(doel, STORING_ANTWOORD,
+        'het antwoord op ' + uit.url + ' was geen JSON (status ' + uit.status
+        + ', type ' + (uit.type || 'onbekend') + ')');
+    }
+    return false;
   }
 
   function bezig(knop, aan, tekstAan) {
@@ -88,15 +310,36 @@
     else if (knop.dataset.was) { knop.textContent = knop.dataset.was; }
   }
 
+  /**
+   * Doet één verzoek en geeft ALTIJD een weegbare uitkomst terug.
+   *
+   * `status: 0` betekent: er is geen antwoord geweest. Dat is een eigen geval
+   * en geen 'leeg antwoord'; hier stond een `throw` die in de aanroeper in
+   * dezelfde catch viel als een programmeerfout. `type` en `url` reizen mee,
+   * want een 404 met `text/html` zegt iets heel anders dan een 404 met JSON:
+   * de eerste komt van een host die deze route niet kent.
+   */
   async function vraag(pad, body) {
-    var r = await fetch(API + pad, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    var url = API + pad;
+    var r;
+    try {
+      r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch (e) {
+      return { status: 0, type: null, url: url, body: null, vervoerfout: String((e && e.message) || e) };
+    }
     var j = null;
     try { j = await r.json(); } catch (e) { j = null; }
-    return { status: r.status, body: j };
+    return {
+      status: r.status,
+      type: r.headers.get('content-type') || null,
+      url: url,
+      body: j,
+      vervoerfout: null,
+    };
   }
 
   /* -------------------------------------------------------- 1 · locatie */
@@ -122,9 +365,18 @@
   }
 
   async function zoekLocatie() {
+    /* DE GRENDEL STAAT HIER EN NIET ALLEEN OP DE KNOP. Enter in het adresveld
+       roept deze functie rechtstreeks aan; een uitgezette knop houdt dat niet
+       tegen. Zonder deze regel zou een toetsenbordgebruiker wél een verzoek
+       doen naar een adres dat niet bestaat, en dat verzoek eindigt in de
+       melding die deze reparatie juist wegneemt. */
+    if (!API) {
+      technisch('#locatie-melding', STORING_CONFIGURATIE, 'de reis is gegrendeld: ' + CONFIG.reden);
+      return;
+    }
     var v = huidigeVraag();
     if (!v) {
-      melding('#locatie-melding', staat.soort === 'gebied' ? 'Vult u een gemeente in.' : 'Vult u een adres in.');
+      melding('#locatie-melding', staat.soort === 'gebied' ? 'Vult u een gemeente in.' : 'Vult u een adres in.', 'fout', 'invoer');
       return;
     }
     staat.vraag = v;
@@ -145,12 +397,17 @@
     bezig(knop, true, 'Zoeken…');
     try {
       var uit = await vraag('/adres', { query: v });
-      if (uit.status === 503) {
+      /* EEN 503 MET EEN JSON-ANTWOORD is de bronstoring van de API zelf: zij
+         zegt met zoveel woorden dat de Basisregistratie onbereikbaar is. Een
+         503 ZONDER JSON komt van iets vóór de API — een proxy, een gateway —
+         en is een storing van ons. Dat onderscheid bestond hier niet. */
+      if (uit.status === 503 && uit.body) {
         melding('#locatie-melding',
           'De Basisregistratie is op dit moment niet bereikbaar. Dit zegt niets over uw adres — probeert u het zo nog eens.',
-          'waarschuwing');
+          'waarschuwing', 'bron');
         return;
       }
+      if (technischeFout('#locatie-melding', uit)) return;
       var b = uit.body || {};
       if (b.uitkomst === 'EXACT') {
         staat.vbo_id = b.treffer.vbo_id;
@@ -168,10 +425,18 @@
         toonKandidaten(b);
         return;
       }
-      melding('#locatie-melding',
-        b.waarom || 'Dit adres is niet teruggevonden. Controleert u de straat en de plaats.');
+      /* DE ENIGE PLEK WAAR IETS OVER HET ADRES VAN DE BEZOEKER WORDT GEZEGD,
+         en alleen als de API dat letterlijk zelf zegt. Alles wat hierboven
+         niet is afgevangen, is een antwoordvorm die deze pagina niet kent —
+         en dat is techniek en geen uitspraak over een adres. */
+      if (b.uitkomst === 'GEEN') { melding('#locatie-melding', b.waarom || GEEN_TREFFER, 'fout', 'adres'); return; }
+      technisch('#locatie-melding', STORING_ANTWOORD,
+        'onbekende antwoordvorm op ' + uit.url + ': uitkomst=' + JSON.stringify(b.uitkomst));
     } catch (e) {
-      melding('#locatie-melding', 'Er ging iets mis bij het zoeken. Probeert u het nog eens.');
+      /* Dit is nu het laatste vangnet voor een PROGRAMMEERFOUT in deze
+         pagina, niet meer voor een netwerk- of statusgeval: die hebben
+         hierboven elk hun eigen tak. */
+      technisch('#locatie-melding', STORING_ANTWOORD, 'fout in de pagina: ' + String((e && e.message) || e));
     } finally {
       bezig(knop, false);
     }
@@ -226,6 +491,17 @@
          oorspronkelijke vraag hoort. Een keuze is pas geldig na die toets. */
       var uit = await vraag('/adres', { bevestig: { vbo_id: k.vbo_id, query: staat.vraag } });
       var b = uit.body || {};
+      /* DEZELFDE SCHEIDING ALS BIJ HET ZOEKEN. "Deze keuze kon niet worden
+         bevestigd" leest als een afwijzing van de keuze van de bezoeker;
+         bij een 404 of een mislukt transport is het onze dienst die niet
+         antwoordde, en dan hoort dat er te staan. */
+      if (uit.status === 0 || uit.status === 404 || uit.status === 405 || uit.status >= 500 || uit.body === null) {
+        console.error('[aanvraag] bevestiging mislukte technisch: status ' + uit.status + ' op ' + uit.url
+          + (uit.vervoerfout ? ' — ' + uit.vervoerfout : ''));
+        el('#kandidaten-reden').textContent = uit.status === 404 || uit.status === 405
+          ? STORING_VERKEERD_ADRES : STORING_ONBEREIKBAAR;
+        return;
+      }
       if (b.uitkomst !== 'EXACT') {
         el('#kandidaten-reden').textContent = b.waarom || 'Deze keuze kon niet worden bevestigd.';
         return;
@@ -344,6 +620,9 @@
   var kwalificatie = {};
 
   async function haalVragen() {
+    /* Zonder API geen vragen, en vooral: geen verzoek naar `null/kwalificatie`.
+       Deze stap mag nooit blokkeren (regel 2 hierboven), dus hij meldt niets. */
+    if (!API) return [];
     var zoek = new URLSearchParams({ type: el('#vastgoedtype').value });
     if (el('#rol').value) zoek.set('rol', el('#rol').value);
     if (staat.intentie) zoek.set('intentie', staat.intentie);
@@ -446,11 +725,20 @@
     e.preventDefault();
     melding('#contact-melding', '');
 
+    /* Dezelfde grendel als bij het zoeken. Hier hoort niemand te kunnen
+       komen zonder API — de locatiestap zit dicht — maar een formulier dat
+       gegevens inneemt en daarna niets kan doen, is erger dan een formulier
+       dat vooraf zegt dat het niet kan. */
+    if (!API) {
+      technisch('#contact-melding', STORING_CONFIGURATIE, 'verzending gegrendeld: ' + CONFIG.reden);
+      return;
+    }
+
     var naam = el('#naam').value.trim();
     var email = el('#email').value.trim();
-    if (!naam) { melding('#contact-melding', 'Vult u uw naam in.'); el('#naam').focus(); return; }
+    if (!naam) { melding('#contact-melding', 'Vult u uw naam in.', 'fout', 'invoer'); el('#naam').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      melding('#contact-melding', 'Dit e-mailadres klopt niet.'); el('#email').focus(); return;
+      melding('#contact-melding', 'Dit e-mailadres klopt niet.', 'fout', 'invoer'); el('#email').focus(); return;
     }
 
     var knop = el('#verstuur');
@@ -486,26 +774,31 @@
     try {
       var uit = await vraag('/rapport', body);
       if (uit.status === 429) {
-        melding('#contact-melding', 'U heeft kort geleden al een rapportage aangevraagd. Probeert u het over een paar minuten nog eens.', 'waarschuwing');
+        melding('#contact-melding', 'U heeft kort geleden al een rapportage aangevraagd. Probeert u het over een paar minuten nog eens.', 'waarschuwing', 'techniek');
         return;
       }
-      if (uit.status === 503) {
-        melding('#contact-melding', 'Het is nu erg druk. Probeert u het over enkele minuten opnieuw.', 'waarschuwing');
+      if (uit.status === 503 && uit.body) {
+        melding('#contact-melding', 'Het is nu erg druk. Probeert u het over enkele minuten opnieuw.', 'waarschuwing', 'bron');
         return;
       }
       if (uit.status === 422) {
-        melding('#contact-melding', (uit.body && uit.body.fout) || 'Er ontbreekt iets in uw aanvraag.');
+        melding('#contact-melding', (uit.body && uit.body.fout) || 'Er ontbreekt iets in uw aanvraag.', 'fout', 'invoer');
         return;
       }
+      /* Een 404, een mislukt transport of een antwoord dat geen JSON is, is
+         een storing van ons en geen "er ging iets mis" dat de bezoeker laat
+         raden of hij zelf iets verkeerd deed. */
+      if (technischeFout('#contact-melding', uit)) return;
       if (!uit.body || !uit.body.ok) {
-        melding('#contact-melding', 'Er ging iets mis. Probeert u het nog eens, of belt u ons.');
+        melding('#contact-melding', 'Er ging iets mis. Probeert u het nog eens, of belt u ons.', 'fout', 'techniek');
         return;
       }
       staat.rapport_id = uit.body.rapport_id;
       toon('klaar');
       volgStatus();
     } catch (err) {
-      melding('#contact-melding', 'Er ging iets mis bij het versturen. Probeert u het nog eens.');
+      technisch('#contact-melding', 'Er ging iets mis bij het versturen. Probeert u het nog eens.',
+        'fout in de pagina bij het versturen: ' + String((err && err.message) || err));
     } finally {
       bezig(knop, false);
     }
@@ -521,7 +814,7 @@
   ];
 
   async function volgStatus() {
-    if (!staat.rapport_id) return;
+    if (!staat.rapport_id || !API) return;
     var n = 0;
     var tot = Date.now() + 180000;
 
@@ -675,4 +968,31 @@
   } catch (e) { /* een kapotte querystring mag de pagina niet breken */ }
 
   toon('locatie');
+
+  /* ==========================================================================
+     VALIDATIE BIJ INITIALISATIE (§11)
+     --------------------------------------------------------------------------
+     De pagina controleert bij het starten of zij weet waar de API staat, en
+     zegt het meteen als dat niet zo is. Dat is het verschil met de oude
+     situatie: daar begon de reis gewoon, deed een verzoek naar een adres dat
+     niet bestaat, en vertelde de bezoeker daarna dat zijn adres niet bestond.
+
+     DRIE DINGEN GEBEUREN HIER, EN GEEN VAN DRIE RAAKT HET ADRES:
+       1. één regel naar de console, met de hostnaam en de reden — zodat wie
+          de pagina inspecteert niet hoeft te raden;
+       2. een technische melding in beeld, met een telefoonnummer;
+       3. de zoekknop en de velden gaan dicht. De grendel zit óók in
+          `zoekLocatie()` en in het verzendformulier, want Enter in het
+          adresveld omzeilt een uitgezette knop.
+     ========================================================================== */
+  if (!API) {
+    console.error('[aanvraag] geen API-configuratie voor host "' + CONFIG.host + '": '
+      + CONFIG.reden + ' (soort: ' + CONFIG.soort + '). Zie het blok '
+      + CONFIGURATIE_ID + ' in aanvraag/index.html.');
+    technisch('#locatie-melding', STORING_CONFIGURATIE, null);
+    ['#zoek', '#adres', '#gemeente'].forEach(function (s) {
+      var d = el(s);
+      if (d) d.disabled = true;
+    });
+  }
 }());
