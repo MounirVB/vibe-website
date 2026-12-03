@@ -168,13 +168,36 @@ describe('er gaat niets naar buiten', () => {
 });
 
 /* ========================================================================== */
-describe('de vier klanttypen — op vorm, niet gedraaid', () => {
-  /* ALLEEN DE ONDERNEMER IS GEDRAAID (zie de kop). De andere drie worden hier
+describe('de vijf klanttypen — op vorm, niet gedraaid', () => {
+  /* ALLEEN DE ONDERNEMER IS GEDRAAID (zie de kop). De andere vier worden hier
      op hun VORM getoetst; dat is minder, en het staat er zodat niemand denkt
-     dat alle vier zijn nagemeten. */
-  test('er zijn vier klanttypen met een eigen rol en landingspagina', () => {
-    const sleutels = [...CODE.matchAll(/sleutel:\s*'(ondernemer|beheerder|parkmanager|vve)'/g)].map((m) => m[1]);
-    assert.deepEqual([...new Set(sleutels)].sort(), ['beheerder', 'ondernemer', 'parkmanager', 'vve']);
+     dat alle vijf zijn nagemeten. */
+  test('er zijn vijf klanttypen met een eigen rol en landingspagina', () => {
+    /* HET VIJFDE IS DE WONINGCORPORATIE, en dat is een gat dat is gedicht. FC
+       §67 noemt acht perspectieven; bij de woningcorporatie stond in
+       `docs/strategisch-dossier/commerciele-acceptatie.md` letterlijk "NIET
+       GEMETEN in de demonstratie". Nu wordt het perspectief gedraaid, en de
+       uitkomst is een weigering met de reden erbij. */
+    const sleutels = [...CODE.matchAll(/sleutel:\s*'(ondernemer|beheerder|parkmanager|vve|corporatie)'/g)].map((m) => m[1]);
+    assert.deepEqual([...new Set(sleutels)].sort(),
+      ['beheerder', 'corporatie', 'ondernemer', 'parkmanager', 'vve']);
+  });
+
+  test('het corporatieperspectief draagt zijn eigen gemeten weigering', () => {
+    /* NIET "er is een corporatietype" maar: het type noemt de blokkade die het
+       werkelijk raakt. Gemeten op de draaiende opstelling: de rapportage komt
+       uit op ONVOLDOENDE_DATA met de reden dat een rapportage over
+       corporatiebezit een objectlijst vraagt. */
+    assert.match(CODE, /vastgoedtype:\s*'corporatiebezit'/,
+      'het corporatietype vraagt geen corporatiebezit aan; dan meet het een ander perspectief');
+    assert.match(CODE, /entiteit `portefeuille`/,
+      'de reden waarom dit type strandt, verwijst niet naar de gemeten regel in contracten.mjs');
+    /* DE GEMEENTE MOET MEE. Zonder haar strandt de aanvraag op een ANDERE
+       blokkade ("geen gemeente vastgesteld") en meet dit klanttype niet wat het
+       belooft. Dat is één keer gebeurd en daarom staat het hier. */
+    assert.match(CODE, /plaats: 'Rotterdam', gemeente: 'Rotterdam',\s*\n\s*vastgoedtype: 'corporatiebezit'/,
+      'de corporatie-aanvraag draagt geen gemeente; dan meet zij de gemeenteblokkade in plaats van '
+      + 'de objectlijstblokkade');
   });
 
   test('elke landingspagina bestaat in het routeregister', () => {
@@ -187,7 +210,7 @@ describe('de vier klanttypen — op vorm, niet gedraaid', () => {
       .filter(Boolean)
       .map((p) => (p.startsWith('/') ? p : `/${p}`));
     const paginas = [...CODE.matchAll(/landingspagina:\s*'([^']+)'/g)].map((m) => m[1]);
-    assert.equal(paginas.length, 4, `${paginas.length} landingspagina's`);
+    assert.equal(paginas.length, 5, `${paginas.length} landingspagina's`);
     for (const p of paginas) {
       assert.ok(lijst.includes(p),
         `'${p}' staat niet in data/seo/routes.json; een demonstratie die begint bij een 404, `
