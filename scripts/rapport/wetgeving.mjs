@@ -34,10 +34,29 @@
         beweren dat een product van Vibe Energy naleving oplevert, en
         `scanVerbodenBeweringen()` vuurt op elke tekst die dat alsnog doet.
 
-   AFBAKENING. Deze module raakt geen enkel bestand van de rapportengine. Zij
-   wordt (nog) niet door `modules.mjs` aangeroepen; dat is het werk van RPT-09.
-   `wetgevingModule()` levert alvast de vorm die de engine verwacht, zodat het
-   aansluiten later een regel is en geen verbouwing.
+   AFBAKENING, EN DEZE KOP ZEI HIER IETS DAT NIET MEER KLOPTE. Er stond dat
+   `modules.mjs` deze module niet aanroept en dat `wetgevingModule()` hieronder
+   alvast de vorm levert. Gemeten: `modules.mjs:33` importeert
+   `wetgevingModule` uit `module-wetgeving.mjs` en zet hem op regel 1151 onder
+   de sleutel 'wetgeving' in MODULES. Het blad dat de klant leest, komt dus
+   DAARUIT.
+
+   DE `wetgevingModule()` ONDERAAN DIT BESTAND IS DE OUDE VORM. Hij draagt
+   dezelfde naam en dezelfde sleutel als het echte blad, maar een andere vorm
+   (eigen kpi, eigen voorbehoudstekst) en wordt door geen productiecode
+   geïmporteerd; zijn enige aanroeper is `test/wetgeving.test.mjs`. Twee
+   implementaties met één naam is de val waar deze repo al drie keer op is
+   gestruikeld: de tweede erft geen verbetering en wordt de zwakste. Welke van
+   de twee de engine werkelijk rendert, staat sinds deze ronde vastgepind in
+   `test/module-wetgeving.test.mjs`.
+
+   WAT ER NOG MOET GEBEUREN, en wat deze stroom niet mocht doen. De oude vorm
+   hoort weg, en dat kan niet zonder de acht aanroepen in
+   `test/wetgeving.test.mjs` mee te verhuizen — drie ervan (de kpi, de telling
+   van één tabel per verplichting en de oplossingsblokken) bestaan in het echte
+   blad niet en meten dus iets dat de klant nooit ziet. Dat bestand valt buiten
+   het eigendom van deze stroom; de verwijdering staat als afhankelijkheid
+   gemeld.
 
    SLUIT AAN OP `gebouwkenmerken` IN modules.mjs. Dat blad zegt over artikel
    3.87 Bbl: er geldt een minimumeis aan het energielabel voor kantoren, er
@@ -769,11 +788,12 @@ function bronregels(u) {
 }
 
 /**
- * De rapportagekant: één blad met per verplichting de status, de criteria en
- * wat er nog nodig is.
+ * DE OUDE VORM VAN HET BLAD. Niet wat de klant leest — zie de kop van dit
+ * bestand. `modules.mjs` rendert `wetgevingModule` uit `module-wetgeving.mjs`;
+ * deze functie wordt uitsluitend nog door `test/wetgeving.test.mjs` aangeroepen
+ * en hoort te verdwijnen zodra die toetsen zijn verhuisd.
  *
- * Nog niet aangesloten op `modules.mjs` — dat is RPT-09. De vorm is wel al die
- * van de engine, zodat het aansluiten geen verbouwing wordt.
+ * Eén blad met per verplichting de status, de criteria en wat er nog nodig is.
  */
 export function wetgevingModule(feiten, ctx = {}, opties = {}) {
   if (!feiten || feiten._blokkade) {

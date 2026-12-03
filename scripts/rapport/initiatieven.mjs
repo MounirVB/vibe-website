@@ -1442,6 +1442,23 @@ export function mogelijkeDubbelingen(lijst) {
  * waterschap liggen. Een REGIO-initiatief bij een gemeente laten verschijnen
  * zou dus op een aanname rusten. Het staat in `niet_vastgesteld`, met de reden
  * erbij, in plaats van stil weg te vallen.
+ *
+ * EN EEN BEKENDMAKING VAN EEN ANDERE GEMEENTE MATCHT OOK NIET OP EEN
+ * GEMEENTEVRAAG. Dat was wel zo, en het is in een opgeleverd artefact gemeten:
+ * een vraag met gemeentecode 0599 (Rotterdam) én `provincie: 'Zuid-Holland'` —
+ * precies de vorm die de rapportagemodule stelt — gaf het Goudse
+ * warmteprogramma `gmb-2026-340779` terug ALS TREFFER. Eén laag hoger belandde
+ * die onder de kop "Openbaar aangekondigde initiatieven in de omgeving", met
+ * 'Gouda' van de ingekorte titel afgeknipt. De reden stond wel in `waarom`,
+ * maar `waarom` is geen kolom; een veld dat alleen de datalaag leest, houdt
+ * geen enkele bewering tegen.
+ *
+ * Een gemeentebekendmaking uit een ANDERE gemeente valt daarom bij een
+ * gemeentevraag niet onder `treffers` maar onder `waarde.elders_in_provincie`,
+ * met dezelfde reden erbij. Het gegeven gaat niet verloren — het is alleen niet
+ * langer een antwoord op "wat speelt hier". Bij een vraag ZONDER gemeentecode
+ * (`{ provincie }`) verandert er niets: dan IS de provincie het gevraagde
+ * gebied en horen de gemeenten erin bij de treffers.
  */
 export function initiatievenVoor({ gemeentecode = null, provincie = null, terrein = null } = {}, opties = {}) {
   const gevraagd = { gemeentecode, provincie, terrein };
@@ -1484,6 +1501,7 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
 
   const treffersUit = [];
   const nietVastgesteld = [];
+  const eldersInProvincie = [];
 
   for (const i of reg.initiatieven) {
     const niveau = i.geografische_dekking?.niveau;
@@ -1507,11 +1525,18 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
           initiatief: i,
         });
       } else if (inProvincie) {
-        treffersUit.push({
+        /* DE GEMEENTEVRAAG WEEGT ZWAARDER DAN DE PROVINCIE ERBIJ. Is er een
+           gemeentecode gevraagd, dan is DAT het gebied; een bekendmaking van
+           de gemeente ernaast is geen antwoord op "wat speelt hier". Hij gaat
+           in een eigen lijst en niet in `treffers`, zodat geen tellende of
+           renderende laag hem per ongeluk als lokaal gegeven kan opvoeren. */
+        const regel = {
           sleutel: i.sleutel, niveau,
           waarom: `de bekendmaking is van gemeente ${i.locatie.gemeentenaam} binnen ${provincie}`,
           initiatief: i,
-        });
+        };
+        if (gemeentecode) eldersInProvincie.push(regel);
+        else treffersUit.push(regel);
       }
       continue;
     }
@@ -1562,6 +1587,7 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
       bron: 'Initiatievenregister (eigen register uit officiële bekendmakingen)',
       herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT, opgehaald: vandaag(),
       niet_vastgesteld: nietVastgesteld,
+      elders_in_provincie: eldersInProvincie,
       /* EEN LEGE UITKOMST IS GEEN UITSPRAAK OVER HET GEBIED. Het register bevat
          wat wij hebben gemeten, en dat is niet alles wat er is bekendgemaakt. */
       waarom:
@@ -1583,12 +1609,17 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
       treffers: treffersUit,
       per_status: perStatus,
       mogelijke_dubbelingen: dubbel,
+      /* BUITEN DE TELLING EN BUITEN HET GEBIED, maar niet weggegooid. Zie de
+         kop van deze functie: bij een gemeentevraag staan hier de
+         bekendmakingen van ANDERE gemeenten in dezelfde provincie. */
+      elders_in_provincie: eldersInProvincie,
     },
     gevraagd,
     bron: 'Initiatievenregister (eigen register uit officiële bekendmakingen)',
     herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT,
     opgehaald: vandaag(),
     niet_vastgesteld: nietVastgesteld,
+    elders_in_provincie: eldersInProvincie,
     voorbehoud:
       'Elk initiatief hier is een publicatie van een andere organisatie. De status volgt uit de '
       + 'woorden van die publicatie en niet uit navraag; `status_bewijs` zegt per initiatief op '
