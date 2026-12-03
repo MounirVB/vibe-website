@@ -1235,26 +1235,151 @@ export function keurLijst(lijst, ctx = {}) {
    vier gemeten vallen opnieuw moeten bevatten, en zou de eerste zijn die
    achterloopt. */
 
-/* De titelwoorden waarmee is GEMETEN. Elk woord hieronder is op 30 november
-   2026 APART geteld over alle officiële publicaties, met `maximumRecords=0`:
+/* De titelwoorden waarmee is GEMETEN. Elk woord hieronder is APART geteld over
+   alle officiële publicaties, met `maximumRecords=0` — de eerste vijf op 30
+   november 2026, de twintig daarna op 4 december 2026, met dezelfde vraagvorm
+   en dezelfde host. De controle dat de methode gelijk is: `laadinfrastructuur`
+   gaf op 4 december opnieuw 287 en `energiehub` opnieuw 27.
 
-     energiehub         27        warmteprogramma     156
-     energiehubs        20        laadinfrastructuur  287
-     energyhub           2
+     ENERGY HUB                      WARMTEPROGRAMMA
+       energiehub            27        warmteprogramma         156
+       energiehubs           20        warmtevisie              15
+       energyhub              2        warmteplan               72
+       energiecorridor        4        warmtenet               370
 
-   Een woord toevoegen is geen uitbreiding van een lijst maar een nieuwe
-   meting — zonder telling weet niemand of het nul of twintigduizend treffers
-   oplevert.
+     LAADINFRASTRUCTUUR              NETUITBREIDING
+       laadinfrastructuur   287        netuitbreiding          244
+       laadplein            160        netverzwaring            87
+                                       onderstation            475
 
-   EN DIT IS DE CONTROLE DAT `any` EEN VERENIGING IS. De drie hubvormen samen
-   in één `dt.title any` gaven 49, en 27 + 20 + 2 is 49. Er is dus geen titel
-   die twee van de drie vormen draagt, en de bron telt niet dubbel.
+     COLLECTIEF PROJECT              GEMEENTELIJK PROGRAMMA
+       energiecooperatie     20        energieprogramma         19
+       postcoderoos           5        klimaatprogramma          2
+       buurtbatterij         15        duurzaamheidsprogramma    7
+                                       uitvoeringsagenda       362
+
+     ELEKTRIFICATIE                  AANBESTEDING
+       elektrificatie        59        marktconsultatie         35
+       aardgasvrij          274
+
+     VASTGOEDONTWIKKELING
+       woningbouwontwikkeling 197
+
+   WAAROM DIT DE LIJST IS EN NIET ALLE WOORDEN UIT `SOORTWOORDEN`. §19 noemt
+   negen categorieën en de afleidingsmachine dekt ze alle negen; de ZOEKVRAAG
+   dekte er drie. De woorden hierboven brengen dat op acht van de negen. Acht en
+   niet negen, en dat is een gemeten grens: een term komt er alleen in als hij
+   onder de 500 treffers blijft.
+
+   DIE 500 IS EEN KEUZE MET EEN GROND. Elk opgehaald record is volgens dit
+   register een KANDIDAAT die een mens tegen de publicatie moet lezen — de
+   redactieregels staan per regel in het register zelf. Een term van duizenden
+   treffers levert dus werk dat in deze opzet niet af kan komen, en een
+   kandidaat die niemand leest, is precies wat hier niet in een rapportage mag
+   belanden. Gemeten en daarom NIET opgenomen:
+
+     oplaadinfrastructuur  4154     bedrijventerrein       6877
+     aanbesteding          1498     bedrijvenpark          1491
+     laadpalen             1315     industrieterrein       1470
+     transformatorstation   892     hoogspanningsstation    730
+     gebiedsontwikkeling    714
+
+   GEVOLG, EN HET HOORT ERBIJ TE STAAN: de categorie
+   BEDRIJVENTERREINVERDUURZAMING heeft hierdoor GEEN titelterm. Alle drie de
+   woorden die `SOORTWOORDEN` ervoor kent, staan boven de grens. Die categorie
+   is dus niet via een titelzoekvraag te bereiken; zij vraagt een andere
+   afbakening (bijvoorbeeld een terreinnaam uit IBIS) en dat is niet gemeten.
+
+   `energievisie` (15 treffers) en `energiecollectief` (2 treffers) staan er ook
+   niet in, en om een andere reden: geen van beide komt in `SOORTWOORDEN` voor,
+   dus een treffer erop zou geen soort krijgen en op poort I7 afvallen. Een
+   zoekterm zonder classificatieregel levert alleen afval. Dat is niet bedacht
+   maar door de toets gevonden: `energiecollectief` stond eerst wel in de lijst.
+
+   EN DIT IS DE CONTROLE DAT `any` EEN VERENIGING IS. De drie hubvormen samen in
+   één `dt.title any` gaven 49, en 27 + 20 + 2 is 49. De vierentwintig woorden
+   hieronder samen gaven op 4 december 2026 2.902, terwijl de losse tellingen
+   optellen tot 2.914: twaalf titels dragen dus twee van deze woorden, en de
+   bron telt ze niet dubbel.
+
+   WAT HIERMEE NOG NIET IS GEDAAN. Dit is de ZOEKVRAAG en niet de oogst. 2.902
+   kandidaten zijn 117 bladzijden van 25 records, en elk record moet daarna door
+   `voegExtraToe()`, `uitSruRecord()`, de acht poorten en de redactie door een
+   mens. Die ronde is niet gedraaid; het register draagt nog de tien
+   publicaties van 30 november 2026.
 
    De adapter eist enkelvoudige kleine-letterwoorden (`TERM_OK`), dus `energy
-   hub` met een spatie kan hier niet staan; `energyhub` wel. */
+   hub` met een spatie kan hier niet staan en `energiecoöperatie` met een
+   trema ook niet; `energyhub` en `energiecooperatie` wel. */
 export const INITIATIEFTERMEN = Object.freeze([
-  'energiehub', 'energiehubs', 'energyhub', 'warmteprogramma', 'laadinfrastructuur',
+  /* energy-hub */
+  'energiehub', 'energiehubs', 'energyhub', 'energiecorridor',
+  /* warmteprogramma */
+  'warmteprogramma', 'warmtevisie', 'warmteplan', 'warmtenet',
+  /* laadinfrastructuur */
+  'laadinfrastructuur', 'laadplein',
+  /* netuitbreiding */
+  'netuitbreiding', 'netverzwaring', 'onderstation',
+  /* collectief-project */
+  'energiecooperatie', 'postcoderoos', 'buurtbatterij',
+  /* gemeentelijk-programma */
+  'energieprogramma', 'klimaatprogramma', 'duurzaamheidsprogramma', 'uitvoeringsagenda',
+  /* elektrificatie */
+  'elektrificatie', 'aardgasvrij',
+  /* aanbesteding */
+  'marktconsultatie',
+  /* vastgoedontwikkeling */
+  'woningbouwontwikkeling',
 ]);
+
+/**
+ * Per titelterm de telling waarmee hij is opgenomen, en per uitgesloten term de
+ * telling waarmee hij is afgewezen.
+ *
+ * DIT STAAT HIER ALS GEGEVEN EN NIET ALLEEN IN COMMENTAAR, zodat een toets de
+ * dekking per §19-categorie kan nameten in plaats van hem te vertrouwen. Een
+ * lijst in commentaar raakt los van de lijst in code; dat is in deze
+ * repository al een keer gebeurd.
+ */
+export const TERMMETING = Object.freeze({
+  gemeten_op: '2026-12-04',
+  host: 'repository.overheid.nl',
+  vraagvorm: 'c.product-area==officielepublicaties AND dt.title any "<woord>"',
+  bovengrens_treffers: 500,
+  bovengrens_grond:
+    'elk opgehaald record is een kandidaat die een mens tegen de publicatie moet lezen; een term van '
+    + 'duizenden treffers levert werk dat in deze opzet niet af kan komen.',
+  union_alle_termen: 2902,
+  som_losse_tellingen: 2914,
+  opgenomen: Object.freeze({
+    energiehub: 27, energiehubs: 20, energyhub: 2, energiecorridor: 4,
+    warmteprogramma: 156, warmtevisie: 15, warmteplan: 72, warmtenet: 370,
+    laadinfrastructuur: 287, laadplein: 160,
+    netuitbreiding: 244, netverzwaring: 87, onderstation: 475,
+    energiecooperatie: 20, postcoderoos: 5, buurtbatterij: 15,
+    energieprogramma: 19, klimaatprogramma: 2, duurzaamheidsprogramma: 7, uitvoeringsagenda: 362,
+    elektrificatie: 59, aardgasvrij: 274,
+    marktconsultatie: 35,
+    woningbouwontwikkeling: 197,
+  }),
+  uitgesloten: Object.freeze({
+    oplaadinfrastructuur: 4154,
+    bedrijventerrein: 6877,
+    bedrijvenpark: 1491,
+    industrieterrein: 1470,
+    aanbesteding: 1498,
+    laadpalen: 1315,
+    transformatorstation: 892,
+    hoogspanningsstation: 730,
+    gebiedsontwikkeling: 714,
+  }),
+  /* De soort uit `SOORTWOORDEN` die NIET door een titelterm wordt bereikt. */
+  soorten_zonder_term: Object.freeze(['bedrijventerrein-verduurzaming']),
+  oogst_gedraaid: false,
+  oogst_waarom:
+    'dit is de zoekvraag en niet de oogst. 2.902 kandidaten zijn 117 bladzijden van 25 records, en '
+    + 'elk record moet daarna door de acht poorten en door een redactieronde van een mens.',
+});
 
 /**
  * Zoekt bekendmakingen van ÉÉN organisatie die een initiatiefwoord in de titel

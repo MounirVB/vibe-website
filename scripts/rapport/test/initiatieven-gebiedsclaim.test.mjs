@@ -28,6 +28,7 @@ import assert from 'node:assert/strict';
 
 import {
   initiatievenVoor, laadInitiatieven, statusLabel,
+  INITIATIEFTERMEN, TERMMETING, SOORTWOORDEN, SOORTEN, leidSoortAf,
 } from '../initiatieven.mjs';
 import { initiatievenModule } from '../module-initiatieven.mjs';
 import { MODULESTATUS } from '../contracten.mjs';
@@ -119,6 +120,111 @@ describe('het blad beweert niets over een gebied waar de lezer niet zit', () => 
         !tekst.includes(begin),
         `de ingekorte titel van ${i.bron.identificatie} (${i.locatie.gemeentenaam}) staat in een Rotterdams rapport`,
       );
+    }
+  });
+});
+
+describe('de zoekvraag dekt de categorieën van paragraaf 19', () => {
+  /* §19 noemt negen categorieën. De afleidingsmachine dekt ze alle negen via
+     SOORTWOORDEN; de ZOEKVRAAG dekte er drie — energy hub, warmteprogramma en
+     laadinfrastructuur. Deze suite meet welke soorten een titelterm hebben, en
+     pint vast welke dat NIET heeft en waarom. */
+  const soortVanTerm = (term) => {
+    for (const [soort, woorden] of Object.entries(SOORTWOORDEN)) {
+      if (woorden.includes(term)) return soort;
+    }
+    return null;
+  };
+
+  test('elke zoekterm is een enkelvoudig woord dat de adapter accepteert', () => {
+    for (const t of INITIATIEFTERMEN) {
+      assert.match(t, /^[a-z0-9][a-z0-9-]*$/, `'${t}' haalt TERM_OK in de adapter niet`);
+    }
+  });
+
+  test('elke zoekterm heeft een classificatieregel; een term zonder soort levert afval', () => {
+    for (const t of INITIATIEFTERMEN) {
+      assert.ok(soortVanTerm(t), `'${t}' staat in geen enkele lijst van SOORTWOORDEN`);
+    }
+  });
+
+  test('elke zoekterm draagt een gemeten telling, en elke telling een zoekterm', () => {
+    /* ZONDER DEZE TOETS RAAKT DE LIJST IN COMMENTAAR LOS VAN DE LIJST IN CODE.
+       Dat is in deze repository al een keer gebeurd. */
+    assert.deepEqual([...INITIATIEFTERMEN].sort(), Object.keys(TERMMETING.opgenomen).sort());
+    for (const [t, n] of Object.entries(TERMMETING.opgenomen)) {
+      assert.equal(typeof n, 'number', `'${t}' draagt geen telling`);
+      assert.ok(n >= 0, `'${t}' draagt een negatieve telling`);
+      assert.ok(n < TERMMETING.bovengrens_treffers, `'${t}' staat met ${n} boven de grens van ${TERMMETING.bovengrens_treffers}`);
+    }
+  });
+
+  test('elke uitgesloten term staat BOVEN de grens, en niet in de zoekvraag', () => {
+    for (const [t, n] of Object.entries(TERMMETING.uitgesloten)) {
+      assert.ok(n >= TERMMETING.bovengrens_treffers, `'${t}' is uitgesloten met ${n}, onder de grens`);
+      assert.ok(!INITIATIEFTERMEN.includes(t), `'${t}' is uitgesloten en staat tóch in de zoekvraag`);
+    }
+  });
+
+  test('acht van de negen categorieën van paragraaf 19 hebben een titelterm', () => {
+    /* DE NEGEN VAN §19, LETTERLIJK, met de soortsleutel die deze laag ervoor
+       gebruikt. `elektrificatie` en `regionaal-programma` staan WEL in SOORTEN
+       maar noemt §19 niet; zij horen dus niet in deze noemer. */
+    const NEGEN = [
+      'energy-hub',
+      'collectief-project',
+      'bedrijventerrein-verduurzaming',
+      'netuitbreiding',
+      'gemeentelijk-programma',
+      'warmteprogramma',
+      'laadinfrastructuur',
+      'vastgoedontwikkeling',
+      'aanbesteding',
+    ];
+    for (const s of NEGEN) assert.ok(SOORTEN.includes(s), `'${s}' is geen soort in deze laag`);
+    const gedekt = new Set(INITIATIEFTERMEN.map(soortVanTerm).filter(Boolean));
+    const zonder = NEGEN.filter((s) => !gedekt.has(s));
+    assert.deepEqual(zonder, TERMMETING.soorten_zonder_term,
+      `niet gedekt: ${zonder.join(', ')}; TERMMETING zegt ${TERMMETING.soorten_zonder_term.join(', ')}`);
+    assert.equal(NEGEN.length - zonder.length, 8, 'de dekking van paragraaf 19 is veranderd zonder dat de meting is bijgewerkt');
+    /* En geen enkele term dekt een soort die §19 niet noemt zonder dat dat
+       opvalt: elektrificatie is de enige en staat hier met naam. */
+    const extra = [...gedekt].filter((s) => !NEGEN.includes(s));
+    assert.deepEqual(extra, ['elektrificatie']);
+  });
+
+  test('de vereniging van de termen is kleiner dan de som; dat is de dubbeltelling', () => {
+    assert.ok(TERMMETING.union_alle_termen > 0);
+    assert.ok(
+      TERMMETING.union_alle_termen <= TERMMETING.som_losse_tellingen,
+      'een vereniging kan niet groter zijn dan de som van de delen',
+    );
+    const som = Object.values(TERMMETING.opgenomen).reduce((a, n) => a + n, 0);
+    assert.equal(som, TERMMETING.som_losse_tellingen, 'de som in TERMMETING klopt niet met de tellingen zelf');
+  });
+
+  test('de oogst heet niet gedraaid, want hij is niet gedraaid', () => {
+    /* Een stap die niet is gedraaid, heet NIET GEDRAAID met de reden. Het
+       register draagt nog de tien publicaties van 30 november 2026. */
+    assert.equal(TERMMETING.oogst_gedraaid, false);
+    assert.ok(TERMMETING.oogst_waarom.length > 40);
+    assert.equal(laadInitiatieven().initiatieven.length, 10);
+  });
+
+  test('een titel met een nieuwe term wordt werkelijk geclassificeerd', () => {
+    /* De zoekvraag uitbreiden zonder dat de classificatie meekomt, levert
+       kandidaten die op poort I7 afvallen. Dit meet de andere helft. */
+    const gevallen = [
+      ['Ontwerpbesluit onderstation Noord, netuitbreiding Liander', 'netuitbreiding'],
+      ['Vaststelling energieprogramma 2027', 'gemeentelijk-programma'],
+      ['Kennisgeving buurtbatterij Molenwijk', 'collectief-project'],
+      ['Marktconsultatie laadvoorzieningen gemeentelijk vastgoed', 'aanbesteding'],
+      ['Omgevingsvergunning woningbouwontwikkeling Kanaalzone', 'vastgoedontwikkeling'],
+      ['Ontwerp warmtenet Zuid', 'warmteprogramma'],
+    ];
+    for (const [titel, soort] of gevallen) {
+      const uit = leidSoortAf(titel, { niveau: 'GEMEENTE' });
+      assert.equal(uit.soort, soort, `'${titel}' gaf ${uit.soort} met woorden ${uit.woorden?.join(', ')}`);
     }
   });
 });
