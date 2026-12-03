@@ -31,6 +31,7 @@ import { wetgevingModule } from '../module-wetgeving.mjs';
 import { wetgevingModule as oudeVorm } from '../wetgeving.mjs';
 import {
   VERPLICHTINGSTATUS, VERPLICHTINGSTATUSLABEL, beoordeelVerplichtingen,
+  actualiteitVan, dagenTussen, ACTUALITEIT, HOUDBAARHEID, laadVerplichtingen,
 } from '../wetgeving.mjs';
 import { MODULESTATUS } from '../contracten.mjs';
 import { MODULES } from '../modules.mjs';
@@ -326,5 +327,93 @@ describe('de beweringscan van deze module dekt alles wat zij uitgeeft', () => {
     const soorten = ['kenmerken', 'voorbehoud', 'tabel', 'stappen'];
     for (const b of m.blokken) assert.ok(soorten.includes(b.soort), `onbekende bloksoort ${b.soort}`);
     for (const b of m.bijlage.blokken) assert.ok(soorten.includes(b.soort), `onbekende bloksoort ${b.soort}`);
+  });
+});
+
+/* ================================================ DE ACTUALITEITSCONTROLE == */
+
+describe('de houdbaarheid van de meting, zoals paragraaf 20 die eist', () => {
+  const reg = (opgesteld) => ({ ...laadVerplichtingen(), opgesteld });
+
+  test('dagenTussen rekent in hele dagen en weigert wat geen datum is', () => {
+    assert.equal(dagenTussen('2026-11-30', '2026-12-04'), 4);
+    assert.equal(dagenTussen('2026-11-30', '2026-11-30'), 0, 'nul dagen is een getal en geen leegte');
+    assert.equal(dagenTussen('2026-12-04', '2026-11-30'), -4, 'een negatief verschil blijft negatief');
+    for (const slecht of [null, undefined, '', 'gisteren', '30-11-2026']) {
+      assert.equal(dagenTussen(slecht, '2026-12-04'), null, `'${slecht}' werd als datum gelezen`);
+    }
+  });
+
+  test('de vier standen hangen aan de twee grenzen, en de grenzen staan op één plek', () => {
+    assert.equal(HOUDBAARHEID.waarschuwing_dagen, 90);
+    assert.equal(HOUDBAARHEID.verlopen_dagen, 180);
+    const op = (dagen) => actualiteitVan(
+      reg('2026-01-01'),
+      new Date(Date.UTC(2026, 0, 1 + dagen)).toISOString().slice(0, 10),
+    );
+    assert.equal(op(0).stand, ACTUALITEIT.ACTUEEL);
+    assert.equal(op(89).stand, ACTUALITEIT.ACTUEEL, '89 dagen is nog binnen de eerste grens');
+    assert.equal(op(90).stand, ACTUALITEIT.VEROUDEREND, '90 dagen is de grens zelf');
+    assert.equal(op(179).stand, ACTUALITEIT.VEROUDEREND);
+    assert.equal(op(180).stand, ACTUALITEIT.VEROUDERD, '180 dagen is de tweede grens zelf');
+  });
+
+  test('een ontbrekende of onbruikbare meetdatum is NIET_VASTGESTELD en niet ACTUEEL', () => {
+    /* HET VERSCHIL TUSSEN GEEN WAARDE EN EEN GOEDE WAARDE. Zou dit op ACTUEEL
+       uitkomen, dan kwam een register zonder meetdatum er het best van af. */
+    for (const slecht of [null, '', 'onbekend']) {
+      const u = actualiteitVan({ opgesteld: slecht }, '2026-12-04');
+      assert.equal(u.stand, ACTUALITEIT.NIET_VASTGESTELD, `'${slecht}' gaf ${u.stand}`);
+      assert.equal(u.dagen_oud, null);
+    }
+  });
+
+  test('een meetdatum NA de peildatum is geen jonge meting maar een tegenstrijdigheid', () => {
+    const u = actualiteitVan(reg('2027-01-01'), '2026-12-04');
+    assert.equal(u.stand, ACTUALITEIT.NIET_VASTGESTELD);
+    assert.match(u.waarom, /ligt NA de peildatum/);
+    assert.equal(u.dagen_oud, -28);
+  });
+
+  test('de beoordeling draagt de actualiteit mee, zodat de lezende laag hem niet kan missen', () => {
+    const b = beoordeelVerplichtingen({}, { generatiedatum: '2026-12-04' });
+    assert.ok(b.actualiteit, 'de beoordeling draagt geen actualiteit');
+    assert.equal(b.actualiteit.peildatum, '2026-12-04');
+    assert.equal(b.actualiteit.opgesteld, laadVerplichtingen().opgesteld);
+  });
+
+  test('het blad noemt ALTIJD op welke datum de wetteksten zijn opgehaald', () => {
+    const m = wetgevingModule(KANTOOR, { generatiedatum: '2026-12-04' });
+    const voorbehoud = m.blokken.find((b) => b.kop === 'Wat dit blad niet is');
+    assert.ok(voorbehoud, 'het voorbehoud staat niet op het blad');
+    assert.match(voorbehoud.tekst, /opgehaald op 2026-11-30/);
+    assert.match(voorbehoud.tekst, /4 dagen vóór de datum van deze rapportage/);
+  });
+
+  test('een verouderende meting krijgt een eigen blok op het blad', () => {
+    const m = wetgevingModule(KANTOOR, { generatiedatum: '2027-03-05' });
+    const blok = m.blokken.find((b) => b.kop === 'De meting wordt oud');
+    assert.ok(blok, `geen waarschuwingsblok; koppen: ${m.blokken.map((b) => b.kop).join(' | ')}`);
+    assert.match(blok.tekst, /95 dagen geleden opgehaald/);
+  });
+
+  test('een verouderde meting zegt dat het geen stand van vandaag is', () => {
+    const m = wetgevingModule(KANTOOR, { generatiedatum: '2027-06-01' });
+    const blok = m.blokken.find((b) => b.kop === 'De meting is verouderd');
+    assert.ok(blok, `geen waarschuwingsblok; koppen: ${m.blokken.map((b) => b.kop).join(' | ')}`);
+    assert.match(blok.tekst, /niet per definitie de stand van vandaag/);
+  });
+
+  test('een actuele meting krijgt GEEN waarschuwingsblok', () => {
+    /* Een waarschuwing die er altijd staat, wordt niet meer gelezen. */
+    const m = wetgevingModule(KANTOOR, { generatiedatum: '2026-12-04' });
+    assert.equal(m.blokken.filter((b) => /^De meting/.test(String(b.kop || ''))).length, 0);
+  });
+
+  test('de waarschuwing komt niet door de eigen beweringscan in de problemen', () => {
+    for (const d of ['2026-12-04', '2027-03-05', '2027-06-01']) {
+      const m = wetgevingModule(KANTOOR, { generatiedatum: d });
+      assert.equal(m.status, MODULESTATUS.GEREED, `${d}: ${m.waarom || ''}`);
+    }
   });
 });

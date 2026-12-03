@@ -24,7 +24,7 @@
 import { MODULESTATUS } from './contracten.mjs';
 import {
   beoordeelVerplichtingen, VERPLICHTINGSTATUS, VERPLICHTINGSTATUSLABEL,
-  STATUSVOLGORDE, scanVerbodenBeweringen, GEEN_PRODUCTBELOFTE,
+  STATUSVOLGORDE, scanVerbodenBeweringen, GEEN_PRODUCTBELOFTE, ACTUALITEIT,
 } from './wetgeving.mjs';
 
 const NAAM = 'Wat de wet van u vraagt';
@@ -200,6 +200,24 @@ export function wetgevingModule(feiten, ctx = {}, opties = {}) {
     });
   }
 
+  /* DE OUDERDOM VAN DE METING KRIJGT EEN EIGEN BLOK ZODRA ZIJ BOVEN DE GEKOZEN
+     GRENS KOMT. §20 regel 669 verbiedt verouderde deadlines als actueel te
+     presenteren, en dit blad noemde de meetdatum van het register nergens —
+     een lezer kon de ingangsdata en termijnen hieronder dus niet op ouderdom
+     wegen. De meetdatum zelf staat daarom ALTIJD in het voorbehoud hieronder;
+     boven de grens komt daar een eigen blok bij, want dat is het verschil
+     tussen een mededeling en een waarschuwing. */
+  const act = uitkomst.actualiteit;
+  if (act && act.stand !== ACTUALITEIT.ACTUEEL) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: act.label,
+      tekst:
+        `${act.waarom} Het register is versie ${uitkomst.versie}. Wat hieronder staat, is de stand `
+        + `van de meting op ${act.opgesteld} en niet per definitie de stand van vandaag.`,
+    });
+  }
+
   /* HET VOORBEHOUD DAT DIT BLAD DRAAGT. Niet weg te laten: het is de reden
      dat de rest leesbaar mag zijn. */
   blokken.push({
@@ -213,7 +231,12 @@ export function wetgevingModule(feiten, ctx = {}, opties = {}) {
          nalevingsuitspraak doet. Mijn zin zei het tegenovergestelde, maar een
          patroon leest geen ontkenning — en een poort die op een onschuldige
          zin vuurt, wordt uitgezet. Liever de zin aanpassen dan de poort. */
-      + `${GEEN_PRODUCTBELOFTE} Het oordeel daarover is aan het bevoegd gezag, niet aan uw installateur.`,
+      + `${GEEN_PRODUCTBELOFTE} Het oordeel daarover is aan het bevoegd gezag, niet aan uw installateur. `
+      + (act
+        ? `De wetteksten achter dit blad zijn opgehaald op ${act.opgesteld || 'een datum die het register niet noemt'}`
+          + `${act.dagen_oud === null ? '' : `, ${act.dagen_oud} dagen vóór de datum van deze rapportage`}; `
+          + `register ${uitkomst.versie}.`
+        : `Register ${uitkomst.versie}; de meetdatum staat er niet bij.`),
   });
 
   /* DE BIJLAGE WORDT HIER AL GEBOUWD EN NIET PAS BIJ HET TERUGGEVEN, want zij

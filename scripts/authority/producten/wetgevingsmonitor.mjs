@@ -49,6 +49,7 @@ import { witteLijst } from '../../witte-lijst.mjs';
 import { HERKOMST, RECHTEN } from '../../rapport/bronnen.mjs';
 import {
   laadVerplichtingen, weigerComplianceClaim, GEEN_PRODUCTBELOFTE, SOORTEN,
+  actualiteitVan, ACTUALITEIT,
 } from '../../rapport/wetgeving.mjs';
 import { laadPrijzen } from '../../rapport/financieel.mjs';
 import { PRIJSSTATUS, PRIJSZICHTBAARHEID } from '../../rapport/contracten.mjs';
@@ -274,6 +275,7 @@ export function maakProduct(opties = {}) {
   const prijzen = opties.prijzen || laadPrijzen();
   const nu = opties.peildatum || vandaag();
   const poort = poortVoor({ sleutel: SLEUTEL, bronnen: BRONNEN });
+  const wetactualiteit = actualiteitVan(reg, nu);
 
   const vocabulaire = reg.criteriavocabulaire || {};
   const items = (reg.verplichtingen || [])
@@ -469,13 +471,24 @@ export function maakProduct(opties = {}) {
     actualiteit: {
       register_versie: reg.versie,
       opgesteld: reg.opgesteld,
+      /* DE HOUDBAARHEIDSGRENS, UIT ÉÉN PLEK. §20 regel 653 eist
+         actualiteitscontrole; dit product noemde wel de meetdatum maar woog
+         hem nergens. `actualiteitVan()` in rapport/wetgeving.mjs doet dat, en
+         dezelfde functie voedt het klantblad — twee lezers met één grens. */
+      stand: wetactualiteit.stand,
+      stand_label: wetactualiteit.label,
+      dagen_oud: wetactualiteit.dagen_oud,
+      grens_waarschuwing_dagen: wetactualiteit.grenzen.waarschuwing_dagen,
+      grens_verlopen_dagen: wetactualiteit.grenzen.verlopen_dagen,
+      grens_grond: wetactualiteit.grenzen.grond,
       subsidie_gemeten_op: groep?.gemeten_op || null,
       subsidie_peildatum_bron: groep?.peildatum_bron || null,
       subsidie_geldig_tot: [...new Set(posten.map((p) => p.geldig_tot))],
       waarom:
         `De wetteksten zijn opgehaald op ${reg.opgesteld} bij de KOOP-repository; per verplichting `
         + 'staat de toestandsdatum erbij, en elke toestand die als grondslag dient loopt door tot '
-        + `9999-12-31. De subsidiebedragen zijn gemeten op ${groep?.gemeten_op || 'onbekend'} en `
+        + `9999-12-31. ${wetactualiteit.label}: ${wetactualiteit.waarom} `
+        + `De subsidiebedragen zijn gemeten op ${groep?.gemeten_op || 'onbekend'} en `
         + `gelden volgens de bron tot en met ${[...new Set(posten.map((p) => p.geldig_tot))].join(', ') || 'onbekend'}. `
         + 'Twee verschillende meetmomenten, dus twee data in dit product.',
     },
@@ -568,6 +581,11 @@ export function maakProduct(opties = {}) {
       'Een subsidiebedrag is geen toekenning. Het bedrag is gemeten op de datum die erbij staat; '
       + 'budget, sluitingsdatum en voorwaarden kunnen daarna veranderd zijn.',
       'Een datum in de toekomst is geen geldend recht. Wat later ingaat, staat hier als zodanig.',
+      /* ALLEEN BIJ EEN WERKELIJK OUDE METING, en niet altijd: een voorbehoud
+         dat er bij elke uitgifte staat, wordt niet meer gelezen. */
+      ...(wetactualiteit.stand === ACTUALITEIT.ACTUEEL ? [] : [
+        `${wetactualiteit.label}. ${wetactualiteit.waarom}`,
+      ]),
       GEEN_PRODUCTBELOFTE,
     ],
     cta: {
