@@ -652,3 +652,87 @@ API-laag geldt dat voor de CODE en niet voor de BOUW.
 Vastleggen welke root en welke include-lijst de API-service werkelijk gebruikt,
 en die als bestand in de repository zetten in plaats van als instelling in een
 dienst. Zolang dat er niet staat, is de API-service niet reproduceerbaar.
+
+---
+
+## V11 · Zesentwintig pandadressen in de lokale historie — BLOKKEREND VOOR EEN PUSH
+
+### Wat er is gemeten
+
+Op 4 december 2026, in commit `1a48485`:
+
+```
+git show 1a48485:./uitvoer/bladbeeld/basislijn.json | grep -c '"titel"'   → 26
+git show 1a48485:./uitvoer/bladbeeld/basislijn.json | grep -c '/Users/'   → 1
+```
+
+De `titel` van een rapportage **is** het pandadres. In dat bestand stonden er
+zesentwintig, waaronder `Havenstraat 7B-1` en `van Beethovenstraat 4A-20` —
+adressen met een huisnummertoevoeging, en bij een woonadres is dat een
+persoonsgegeven. Plus één absoluut `/Users/…`-pad met een gebruikersnaam.
+
+**HEAD is schoon.** Gemeten op `8aa99d4`: nul `titel`-velden, nul
+`/Users/`-paden. De voorziening draagt nu alleen de vingerafdruk per blad.
+
+**Niet op enige remote.** `git branch -r --contains 1a48485` is leeg; de commit
+staat uitsluitend op de lokale ontwikkelbranch en op de worktrees van de
+agents.
+
+### Hoe het is ontstaan, en waarom dat hier staat
+
+Dit is mijn eigen fout als integratieverantwoordelijke, en zij hoort opgeschreven
+te staan omdat de oorzaak zich laat herhalen. Een agent kreeg opdracht zijn
+afbeeldingen naar een genegeerde map te schrijven en één `.gitignore`-regel toe
+te voegen. Mijn `git add -A` liep **vóór** hij die regel had geschreven, en nam
+398 PNG's plus de basislijn mee.
+
+De PNG's waren een omvangsprobleem (45 MB). De basislijn was een
+privacyprobleem, en dat is het ergere van de twee — want een bestand van 340 kB
+valt niet op in een diff van 398 bestanden.
+
+### Waarom geen enkele poort dit zag
+
+Sectie 1 van `scripts/release/secretaudit.mjs` zegt het zelf, in zijn eigen
+kop: *"GEHEIMBESTANDEN IN DE HISTORIE (gemeten op PAD, nooit op waarde)"*. Die
+keuze is verdedigbaar — een scan op waarde over de hele historie is duur en
+levert valse treffers — maar zij betekent dat een BEKEND pad met een
+ONVERWACHTE inhoud door de historie-audit heen gaat.
+
+`intelligence/ops/geheimenscan.mjs` scant wél op inhoud, maar alleen de
+**huidige** gevolgde bestanden. En daar is de basislijn nu schoon.
+
+Er is dus een gat tussen de twee poorten: *de inhoud van een bestand zoals het
+in de historie staat*. Dat gat is met deze voorwaarde benoemd en wordt gedicht
+met een gerichte historiecontrole op de artefactpaden — niet met een scan over
+de hele historie, want die zou hier opnieuw te duur en te luidruchtig zijn.
+
+### Wat dit blokkeert, en wat niet
+
+Het blokkeert een **push**, net als V7. Het blokkeert dit pakket niet: de ZIP
+wordt uit de boom van de definitieve commit gebouwd en die is schoon.
+
+### Wat er moet gebeuren — niet door mij uitgevoerd
+
+Dezelfde keuze als bij V7, en om dezelfde reden gecombineerd:
+
+1. **Een schone releasebranch** zonder `1a48485` en zonder `23def60`. Dat is de
+   weg die §20 aanwijst en die geen bestaande historie herschrijft.
+2. **Of de historie herschrijven** op de ontwikkelbranch. Dat is onomkeerbaar,
+   het vraagt een expliciete opdracht, en er werken op deze machine tientallen
+   worktrees van deze repository — die dragen de commit óók.
+
+### Controle na de wijziging
+
+```
+git log --all --oneline | grep -c 1a48485          # verwacht: 0 op de releasebranch
+git show <releasebranch>:./uitvoer/bladbeeld/basislijn.json | grep -c '"titel"'
+```
+
+Verwacht: de commit komt op de releasebranch niet voor, en de basislijn draagt
+nul adressen.
+
+### Terugval
+
+Geen. De voorziening is regenereerbaar: `node scripts/rapport/bladbeeld.mjs`
+maakt de 396 bladen en de basislijn opnieuw, en de huidige basislijn draagt al
+geen adres meer.
