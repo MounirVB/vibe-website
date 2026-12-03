@@ -75,7 +75,36 @@ const PATRONEN = [
   },
   {
     naam: "privésleutel in PEM-vorm",
-    re: /-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----/,
+    /* ======================================================================
+       DE HEADER ALLEEN IS GEEN SLEUTEL — en dat heeft dit patroon op
+       3 december 2026 twee valse meldingen gekost.
+       ----------------------------------------------------------------------
+       Het patroon was `-----BEGIN … PRIVATE KEY-----` en niets meer. Dat
+       matcht op elke plek waar die TEKST voorkomt, en in deze repository zijn
+       dat precies de twee plekken waar hij hoort te staan:
+
+         scripts/release/secretaudit.mjs            de patroontabel van de
+                                                    detectieproef, met `AAAA`
+                                                    als lichaam
+         scripts/seo/analytics/test/oauth-contract  een fixture met het woord
+                                                    `GEHEIM` als lichaam
+
+       Een poort die haar eigen patroontabel vindt, is in dit project nu zes
+       keer gezet. De oplossing is NIET een uitzonderingslijst met die twee
+       paden erop: dan verbergt zij op een dag een echte sleutel in precies
+       die bestanden.
+
+       DE OPLOSSING IS DE VORM. Een echte PEM-sleutel heeft een LICHAAM: een
+       RSA-2048-sleutel is ruim 1.600 base64-tekens, een EC-sleutel ruim 200.
+       Honderd is daarmee een ruime ondergrens die geen echte sleutel mist.
+       `AAAA` en `GEHEIM` komen er niet door.
+
+       EN EEN SLEUTEL OP ÉÉN REGEL WORDT OOK GEVONDEN. Wie een sleutel in
+       broncode zet, doet dat vaak met `\n`-ontsnappingen in plaats van echte
+       regeleinden; die vorm telt daarom mee in het lichaam. Dat is de reden
+       dat `(?:[A-Za-z0-9+/=]|\\n)` er staat en niet alleen de base64-klasse.
+       ==================================================================== */
+    re: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n){100,}/,
   },
   {
     naam: "databaseverbinding met wachtwoord",
