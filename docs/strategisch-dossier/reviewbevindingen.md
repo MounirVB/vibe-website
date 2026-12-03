@@ -45,6 +45,11 @@ vrijwel alles wat is gevonden:
    toestemming. `VASTGOEDTYPEN['constructor']` → een functie → toegelaten.
 4. **Een toelichting die iets anders belooft dan de code doet.** De
    rapportopslag beloofde "buiten de repository" en lag in de repowortel.
+5. **Een tweede sleutel die de eerste overschrijft.** 21 requirementblokken
+   droegen twee `status:`-sleutels; de laatste won, 20 keer gunstiger. Dit is
+   dezelfde taalregel waarop mutatie `M63-01` eerder een hele ronde overleefde
+   — *"in een objectliteral wint de LAATSTE sleutel"* — nu in het register dat
+   de voortgang rapporteert.
 
 ## Kritieke bevindingen — hersteld
 
@@ -71,6 +76,7 @@ mechanisme hadden en de reparatie één regel was:
 | 8b | Dashboard | `opslag.STATUS.BEZIG` bestaat niet, dus een herkansing zette `status: undefined` — en in JSON verdwijnt de SLEUTEL. De aanvrager kreeg `undefined`, het beheerscherm een leeg merkje met opnieuw een Herkans-knop | `IN_BEHANDELING`; `api/test/statusnamen.test.mjs` legt elke STATUS-verwijzing in `api/` tegen de tabel |
 | 8c | Security + Dashboard | `/api/intern/rapportage/toestand` droeg een EIGEN zwakkere grendel: geen minimumlengte, `!==` in plaats van `timingSafeEqual`, een tweede variabelenaam. Een sleutel van ÉÉN teken gaf 200 terwijl de beheerroutes 503 gaven | de gedeelde `sleutelgrendel()`; nagemeten beide routes identiek — 1 teken 503/503, juist 200 met `no-store`, fout 401 |
 | 8d | Authority Engine | `BUITEN_RECHTEN` was de enige rechtentabel die ik bij reparatie 3 had GEMIST; acht prototypesleutels kwamen door de licentiepoort met `ok: true` en nul weigeringen | alle zeven tabellen prototypeloos; `scripts/test/witte-lijst.test.mjs` toetst ze alle zeven tegen acht prototypesleutels, plus de spiegelfout |
+| 8e | Schaalbaarheid | **21 van de 63 requirementblokken droegen TWEE `status:`-sleutels.** In een objectliteral wint de laatste, dus de enumvorm deed niets. Nagemeten over alle 21: **20 keer was de werkende waarde GUNSTIGER** dan de geschreven, 0 keer ongunstiger, 1 keer gelijk. Zestien stonden geschreven als `NIET_AFGEROND` terwijl de matrix tegelijk `0 NIET_AFGEROND` meldde | samengevoegd tot één enumvorm met de WERKENDE waarde — dus de waarde waarop alle rapportage al rustte; de telling bleef 37/21/3/1/1 vóór en ná. `docs/strategisch-dossier/test/dubbele-sleutels.test.mjs` verbiedt een dubbele sleutel op elk van de elf velden, en is bewezen: één geplante dubbele sleutel geeft 2 falende toetsen en zou `1 VOLLEDIG_OPERATIONEEL` hebben gemeld — een gradatie die §78 nergens bereikt noemt |
 | 8 | Financiële berekeningen | `getalOfNul(d?.aantal) \|\| 1` maakte van `aantal: 0` één station — een niet-besteld snellaadstation in de investering én in de subsidie | `aantalStations()` scheidt AFWEZIG (één) van NUL (geen); gemeten: `aantal: 0` en `-2` geven nu "geen installatie opgegeven" |
 
 Bij nummer 1 is bovendien een mutatie toegevoegd (`M63-09`) die de reparatie

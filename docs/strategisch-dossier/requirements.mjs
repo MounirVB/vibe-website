@@ -160,8 +160,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/rapport/offerte/contract.mjs', 'scripts/rapport/offerte/adapter.mjs', 'api/rapport/intern-niveaus.js'],
     test: ['scripts/rapport/offerte/test/contract.test.mjs', 'api/test/intern-niveaus.test.mjs'],
     review: null,
-    afhankelijk: ['NIV-03'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['NIV-03'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de overdracht is via POST /api/intern/beheer/niveaus/<id>/offerte aan te roepen en levert 2 offerteregels met controletotaal 113.336 euro, exact gelijk aan de investeringsindicatie van de rekenkern. Zonder deal 422, zonder beide reviews 409, zonder naam 422. verstuurd=false en in_crm=false staan in het antwoord. De goedkeuringsnamen komen uit het dossier en niet uit het verzoek',
   },
   {
@@ -181,8 +180,7 @@ export const REQUIREMENTS = [
     implementatie: ['api/rapport/opvolging.js', 'api/adapters/mail.js', 'api/rapport/intern-niveaus.js'],
     test: ['api/test/opvolging.test.mjs', 'api/test/intern-niveaus.test.mjs'],
     review: null,
-    afhankelijk: ['NIV-04'], status: STATUS.NIET_AFGEROND,
-    status: 'MET_TESTADAPTER',
+    afhankelijk: ['NIV-04'], status: STATUS.MET_TESTADAPTER,
     bewijs: 'de 9 acties van FC paragraaf 12 bestaan, elk met de toestand of overgang die hem aanzet; 44/44 toetsen groen in 9 suites. De laag is via GET en POST /api/intern/beheer/niveaus/<id>/opvolging ontsloten; naarBuiten() blijft 0 in de geisoleerde omgeving en het grootboek landt in de opslag, zodat de idempotentiegrendel een tweede keer met 409 weigert',
   },
 
@@ -214,8 +212,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/rapport/bedrijventerreinen/index.mjs', 'scripts/rapport/bedrijventerreinen/velden.mjs', 'scripts/rapport/bedrijventerreinen/bron.mjs', 'scripts/rapport/bedrijventerreinen/haal.mjs'],
     test: ['scripts/rapport/bedrijventerreinen/test/index.test.mjs', 'scripts/rapport/bedrijventerreinen/test/gebiedsprofiel.test.mjs'],
     review: null,
-    afhankelijk: ['DATA-02'], status: STATUS.NIET_AFGEROND,
-    status: 'GEDEELTELIJK',
+    afhankelijk: ['DATA-02'], status: STATUS.GEDEELTELIJK,
     bewijs: 'alle 14 velden van FC paragraaf 15 bestaan; 10 zijn te vullen en 4 wachten op de terreingrens. Register: 3.646 terreinen in 338 gemeenten, 3.646 unieke RIN, uit 37 van de 56 gemeten WFS-attributen. Woonplaats ging van ONTBREEKT naar FEIT: KERN_NAAM bij 3.641 van 3.646. Vijf kansregels op gemeten IBIS-feiten. 74/74 toetsen groen',
   },
   {
@@ -331,9 +328,8 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/authority/maak-producten.mjs', 'scripts/authority/producten/'],
     test: ['scripts/authority/test/producten-getal.test.mjs', 'scripts/authority/test/producten-licentiepoort.test.mjs'],
     review: null,
-    afhankelijk: ['DATA-04', 'NET-01'], status: STATUS.GEDEELTELIJK,
+    afhankelijk: ['DATA-04', 'NET-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'vier producten met 459 bestanden in uitvoer/authority/producten/: 39 transportvormen, 341 gemeenteprofielen met 11.241.441 panden en 23.640.436 kWp, 13 verplichtingen met 28 subsidiebedragen, en een netcongestiemonitor met 6 velden op null. Elk getal draagt bron en meetdatum; +133 toetsen in 31 suites',
-    status: 'LOKAAL_OPERATIONEEL',
   },
   {
     id: 'AUTH-02', herkomst: 'FC §27', prioriteit: PRIORITEIT.P1,
@@ -342,8 +338,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/authority/producten/render.mjs', 'scripts/authority/producten/licentiepoort.mjs'],
     test: ['scripts/authority/test/producten-uitgifte.test.mjs'],
     review: null,
-    afhankelijk: ['AUTH-01'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['AUTH-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de elementen van FC paragraaf 27 zijn alle aanwezig: hub, 4 productpagina s, 400 itempagina s, 50 filterpagina s, vergelijkingstabellen, CSS-staafgrafieken, een puntenkaart met 341 centroiden, bronvermelding, methodologie, actualiteit, interne links, CTA s en JSON-LD. Poorten Q1 tot Q8 draaien op de GERENDERDE tekst',
   },
   {
@@ -353,8 +348,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/authority/producten/licentiepoort.mjs'],
     test: ['scripts/authority/test/producten-licentiepoort.test.mjs'],
     review: null,
-    afhankelijk: ['AUTH-01'], status: STATUS.NIET_AFGEROND,
-    status: 'EXTERN_GEBLOKKEERD',
+    afhankelijk: ['AUTH-01'], status: STATUS.EXTERN_GEBLOKKEERD,
     bewijs: 'van de vier producten mag er precies EEN openbaar: de gemeentelijke energieprofielen, met vijf bronnen die alle vijf publiek:true dragen. De transportmonitor valt af omdat het transportvormenregister geen post in RECHTEN heeft; de wetgevingsmonitor omdat rvo_subsidies op publiek:false staat. Een bron met publiek:false sluit het hele product. railpack.json sluit uitvoer en uitvoer/** uit, dus niets wordt uitgeleverd',
   },
 
@@ -408,9 +402,8 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/sync/scheduler/scheduler.mjs', 'scripts/sync/scheduler/lagen.mjs', 'scripts/sync/scheduler/afgeleide.mjs', 'scripts/sync/scheduler/acceptatie.mjs', 'scripts/sync/scheduler/cli.mjs'],
     test: ['scripts/sync/scheduler/test/cyclus.test.mjs', 'scripts/sync/scheduler/test/storingen.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'cli.mjs acceptatie geeft PASS met 13 van de 13 punten van FC paragraaf 34 op DRAAIT, 18 journaalsoorten en 0 verzoeken naar buiten. Gemeten per punt, onder andere: 341 gebiedsprofielen op 342 gemeenten (dekkingsgraad 0,9942), 78 SEO-kandidaten, 4 Authority-producten met 459 bestanden en poort GROEN, en een dode letter met HTTP 503 als reden',
-    status: 'LOKAAL_OPERATIONEEL',
   },
   {
     id: 'AUT-02', herkomst: 'FC §36', prioriteit: PRIORITEIT.P1,
@@ -421,7 +414,6 @@ export const REQUIREMENTS = [
     review: null,
     afhankelijk: ['AUT-01'], status: STATUS.GEDEELTELIJK,
     bewijs: '6 taken over 5 bronnen, elk met een actualisatiefrequentie en de grond ervan. 0 verzoeken naar buiten uit bestanden, 2 verzoeken per echte cyclus bij PDOK tegenover 1.440 per maand bij een uurlijkse ronde. 14 van de 25 bronnen hebben geen afnemer en zijn met reden niet aangesloten',
-    status: 'GEDEELTELIJK',
   },
   {
     id: 'AUT-03', herkomst: 'FC §37', prioriteit: PRIORITEIT.P1,
@@ -430,9 +422,8 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/sync/scheduler/ketenproef.mjs', 'scripts/sync/graaf.mjs', 'scripts/sync/omgekeerd.mjs'],
     test: ['scripts/sync/test/graaf.test.mjs', 'scripts/sync/test/omgekeerd.test.mjs'],
     review: null,
-    afhankelijk: ['AUT-01'], status: STATUS.GEDEELTELIJK,
+    afhankelijk: ['AUT-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de ketenproef geeft PASS met 9 schakels PASS, 1 NAAD en 0 GAT. Een synthetische bronwijziging (Arnhem omgedoopt) is door 10 schakels gevolgd tot in de locatieprofielregel en de Authority-dekkingsregel (342 naar 343). De NAAD zit in scripts/seo/pseo/entiteiten.mjs, die de gecommitte kopieen zonder padargument leest',
-    status: 'LOKAAL_OPERATIONEEL',
   },
   {
     id: 'AUT-04', herkomst: 'FC §38', prioriteit: PRIORITEIT.P2,
@@ -441,8 +432,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/sync/kostenmodel.mjs', 'docs/strategisch-dossier/kostenmodel.md'],
     test: ['scripts/sync/test/kostenmodel.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: '27 van de 34 waarden GEMETEN, 1 SCHATTING met de afleiding erbij, 7 NIET_GEMETEN met reden. Gemeten: 614.531 bytes per rapportage, 13,7 / 136,7 / 1.367,5 MB bij 100 / 1.000 / 10.000 rapportages per maand, 0 euro externe bronkosten als enige bevestigde bedragspost. Er staat geen enkele externe prijs in deze repository, dus het model rekent in rekenseconden, bytes en verzoeken',
   },
 
@@ -464,8 +454,7 @@ export const REQUIREMENTS = [
     implementatie: ['api/rapport/intern-niveaus.js', 'api/rapport/beheer.js', 'api/server.js', 'scripts/dev-server.mjs'],
     test: ['api/test/intern-niveaus.test.mjs'],
     review: null,
-    afhankelijk: ['DASH-01', 'COM-01'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['DASH-01', 'COM-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de commerciele keten na de rapportage hangt achter DEZELFDE grendel als de rest van /api/intern/beheer: sleutelgrendel() staat een keer in beheer.js en wordt door beide servers hergebruikt. Tien interne paden geven 401 zonder sleutel en 200 met; het antwoord verraadt de geldige sleutel niet. 38/38 toetsen groen',
   },
   {
@@ -487,9 +476,8 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/release/secretaudit.mjs', 'scripts/release/releasebranch.mjs'],
     test: ['scripts/release/test/secretaudit.test.mjs', 'scripts/release/test/releasepoorten.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de secretaudit draait vijf vragen en de releasepoort hergebruikt haar. Gemeten: 0 treffers in de werkboom, 1 in de LOKALE historie (commit 23def60), detectieproef GOED. Dat sleutelbestand staat op geen enkele remote tak, is geen voorouder van origin/main en HEAD loopt er ruim tachtig commits op voor: het blokkeert een PUSH en niet deze branch. Historie herschrijven is onomkeerbaar en vraagt een expliciete opdracht',
-    status: 'LOKAAL_OPERATIONEEL',
   },
   {
     id: 'SEC-02', herkomst: 'FC §44', prioriteit: PRIORITEIT.P0,
@@ -576,8 +564,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/rapport/bedrijventerreinen/bron.mjs', 'scripts/rapport/bedrijventerreinen/haal.mjs'],
     test: ['scripts/rapport/bedrijventerreinen/test/contract.test.mjs'],
     review: null,
-    afhankelijk: ['DATA-03'], status: STATUS.NIET_AFGEROND,
-    status: 'GEDEELTELIJK',
+    afhankelijk: ['DATA-03'], status: STATUS.GEDEELTELIJK,
     bewijs: 'importcontract met alle 9 onderdelen van FC paragraaf 53, 56 attributen met hun afbeelding en 8 gemeten vallen. De toegangsstand is gemeten: DescribeFeatureType HTTP 200 met 6.697 bytes en 56 attributen, GetFeature count=1 HTTP 200 met 1.871 bytes. Geometrie en rechtstreekse levering staan op ONBEKEND; het contract zegt zelf dat er GEEN aanvraag is gedaan. 22/22 toetsen groen',
   },
   {
@@ -609,8 +596,7 @@ export const REQUIREMENTS = [
     implementatie: ['docs/strategisch-dossier/releaseplan.md'],
     test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de vier fasen van FC paragraaf 56 met per fase de gemeten stand en de gradatie van FC paragraaf 78; fase A en B op C, fase C op A met CRM en e-mail op B, fase D op A. Gradatie E (volledig operationeel in productie) is nul keer van toepassing omdat er niets is uitgerold. Een ontbrekende databron blokkeert de fase niet: gemeten op een echte rapportage kwam de initiatievenmodule uit op LEEG met reden terwijl de andere elf gereed kwamen',
   },
   {
@@ -630,8 +616,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/release/releasebranch.mjs'],
     test: ['scripts/release/test/releasepoorten.test.mjs'],
     review: null,
-    afhankelijk: ['SEC-01'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['SEC-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de negen controles van FC paragraaf 58 staan op GOED 9/9 over 865 publieke en 1.220 interne bestanden. De poort maakt GEEN branch en commit niets; zij drukt het commando af. Twee mutatieproeven bewijzen dat zij meet: een geplante interne route zonder grendel maakt controle 9 rood, en een geplant machinepad in een gevolgd bestand maakt controle 7 rood. Controle 9 vond een ECHT gat: /api/intern/rapportage/testadapters gaf de volledige HTML van elk bericht en de velden van elke lead terug zonder sleutelcontrole',
   },
   {
@@ -641,8 +626,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/release/herstelproef.mjs'],
     test: ['scripts/release/test/releasepoorten.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'zeven onderdelen op HERSTELD 7/7, elk met een stukmaak-stap ertussen zodat de vergelijking werkelijk iets meet, en een vingerafdruk op INHOUD en niet op aantal bestanden. De negatieve proef MISLUKT zoals zij hoort: een beschadigde back-up levert een afwijkende vingerafdruk. De proef werkt uitsluitend in wegwerpmappen en voert geen enkele git-handeling uit',
   },
   {
@@ -652,8 +636,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/start.mjs'],
     test: ['scripts/test/startprocedure.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'een procedure met vijf stappen: voorvlucht, omgeving, gegevenslaag, diensten en nameting. Zij start niets zelf opnieuw maar dirigeert dev-server.mjs, de schedulerCLI en de profielmigratie. De nameting van FC paragraaf 73 geeft DRAAIT 19/19. Er is geen database: de wortel-package.json draagt nul afhankelijkheden en api/package.json alleen express; dat staat in de uitvoer in plaats van dat het wordt overgeslagen',
   },
 
@@ -725,8 +708,7 @@ export const REQUIREMENTS = [
     implementatie: ['docs/strategisch-dossier/commerciele-acceptatie.md'],
     test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
     review: null,
-    afhankelijk: ['NIV-04', 'OFF-01'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['NIV-04', 'OFF-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de acht perspectieven en de acht vragen van FC paragraaf 67, elk met een meting van 3 december 2026. Twee van de vier klanttypen lopen de volledige keten; de andere twee stoppen op een plek waar de keten zegt waarom. Drie voorwaarden beperken de uitkomst en zij zijn besluiten en geen openstaand werk: er is geen vastgestelde prijsstaffel, de vermogensbesparing kan niet worden gewaardeerd (geen van de 32 posten waardeert een kW), en er is geen enkele echte aanvraag geweest',
   },
 
@@ -738,8 +720,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/start.mjs'],
     test: ['scripts/test/startprocedure.test.mjs'],
     review: null,
-    afhankelijk: ['PROD-05', 'NIV-04'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['PROD-05', 'NIV-04'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'alle 19 onderdelen van FC paragraaf 73 staan op DRAAIT, gemeten op de DRAAIENDE opstelling en niet aan de broncode gevraagd. Vier onderdelen stonden bij de eerste meting op AANWEZIG_NIET_ONTSLOTEN (niveau 2, niveau 3, offertevoorbereiding, Portfolio Intelligence): modules met groene toetsen en nul aanroepers in de server. Die zijn deze ronde ontsloten',
   },
   {
@@ -749,8 +730,7 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/demonstratie.mjs'],
     test: ['scripts/test/demonstratie.test.mjs'],
     review: null,
-    afhankelijk: ['OPL-01'], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: ['OPL-01'], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de acht stappen van FC paragraaf 76 over vier klanttypen op echte BAG-adressen. Twee van de vier lopen tot en met de offertevoorbereiding: de ondernemer met controletotaal 113.336 euro en tvt 14,2 jaar, de VvE met 45.260 euro en tvt 8,0 jaar. De beheerder wordt GEWEIGERD op niveau 1 met de vraaglijst erbij, de parkmanager stopt bij de lead omdat de dakmodule niet draait bij entiteit gebied. De vier intelligencelagen staan per rapportage met hun modulestand',
   },
   {
@@ -770,8 +750,7 @@ export const REQUIREMENTS = [
     implementatie: ['docs/strategisch-dossier/directie-actielijst.md', 'scripts/activeer.mjs'],
     test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.NIET_AFGEROND,
-    status: 'LOKAAL_OPERATIONEEL',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'vijf gecombineerde acties, elk met de elf velden van FC paragraaf 77. Alles wat zelfstandig kon worden gedaan is eruit gehaald en gedaan. Een centrale activeringsprocedure staat klaar: scripts/activeer.mjs leest per dienst of de sleutel er is, doet uitsluitend leesverzoeken, drukt geen sleutel af en kent gradatie E nooit toe. Gemeten: 7 diensten zonder sleutel, 5 open bronnen bereikbaar (PDOK 200, PDOK locatieserver 200, 3DBAG 200, PVGIS 200, IBIS 302)',
   },
 ];

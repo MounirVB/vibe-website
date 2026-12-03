@@ -56,7 +56,7 @@ c513122  V8 weerlegd: de apex weigert geen echte browsers — de meting was stuk
 |---|---|
 | **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
 | **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
-| **teststatus** | **3.627 toetsen in 647 suites — 3.625 pass, 0 fail, 2 overgeslagen.** Gemeten na de reparaties uit de §66-reviewronde; zie §3b. |
+| **teststatus** | **3.661 toetsen in 654 suites — 3.659 pass, 0 fail, 2 overgeslagen.** Gemeten na de reparaties uit de §66-reviewronde; zie §3b. |
 
 De twee overgeslagen toetsen zijn een **besluit** en geen gat: de twee
 mutatieproeven in `scripts/release/test/releasepoorten.test.mjs` planten met
@@ -184,9 +184,9 @@ gespecialiseerde agents, elk read-only, elk verplicht een faalscenario te
 LATEN ZIEN in plaats van een mening te geven, en elk verplicht op te schrijven
 wat zij NIET hebben kunnen meten.
 
-**Twaalf van de negentien zijn binnen. Zij vonden negen kritieke bevindingen.**
-Machinaal meetbaar met `node scripts/qa/reviewrol.mjs`; voluit in
-`docs/strategisch-dossier/reviewbevindingen.md`.
+**Alle negentien zijn binnen. Zij vonden dertig kritieke bevindingen over
+zeventien gebieden.** Machinaal meetbaar met `node scripts/qa/reviewrol.mjs`;
+voluit in `docs/strategisch-dossier/reviewbevindingen.md`.
 
 ### Wat dit zegt over een groene suite
 
@@ -212,6 +212,33 @@ het MEETINSTRUMENT en niet over de code eronder:
    → een functie → toegelaten.
 4. **Een toelichting die iets anders belooft dan de code doet.** De
    rapportopslag beloofde "buiten de repository" en lag in de repowortel.
+5. **Een tweede sleutel die de eerste overschrijft.** En dit is de bevinding
+   die het RAPPORTERENDE instrument raakt, dus ook dit document: **21 van de
+   63 requirementblokken droegen twee `status:`-sleutels.** In een
+   objectliteral wint de laatste, dus de enumvorm deed niets. Nagemeten over
+   alle 21: **twintig keer was de werkende waarde gunstiger** dan de
+   geschreven, nul keer ongunstiger. Zestien blokken stonden geschreven als
+   `NIET_AFGEROND` terwijl de matrix tegelijk `0 NIET_AFGEROND` meldde.
+
+   Dit is dezelfde taalregel waarop mutatie `M63-01` eerder een hele ronde
+   overleefde — in §3 hierboven staat zij als *"in een objectliteral wint de
+   LAATSTE sleutel"* — nu één bestand verderop, in het register dat de
+   voortgang rapporteert. Dat de les al was opgeschreven, heeft hem niet
+   voorkomen.
+
+   **Wat dit NIET verandert:** de telling. Zij was 37 / 21 / 3 / 1 / 1 vóór en
+   ná het opruimen, want de werkende waarde is de waarde waarop alle
+   rapportage al rustte. **Wat het WEL verandert:** het register zegt nu wat
+   het doet, en de dubbele sleutel kan niet terugkomen —
+   `docs/strategisch-dossier/test/dubbele-sleutels.test.mjs` verbiedt hem op
+   elk van de elf velden en is bewezen met een geplante dubbele sleutel, die
+   twee toetsen omver haalt en zonder poort `1 VOLLEDIG_OPERATIONEEL` zou
+   hebben gemeld — een gradatie die §78 nergens bereikt noemt.
+
+   **Wat ik NIET heb gedaan:** alle 21 requirements vandaag opnieuw van nul
+   nameten. De grond onder hun status is het `bewijs`-veld, en dat beschrijft
+   in alle gevallen gemeten gedrag — maar "substantieel bewijs" is niet
+   hetzelfde als "vandaag nagemeten", en dat onderscheid hoort hier te staan.
 
 Dat is dezelfde vorm die in deze ronde al vaker is tegengekomen — een poort die
 zijn eigen beschrijving of patroontabel leest — en de teller staat nu op **acht
@@ -249,13 +276,18 @@ bestaande momentopname verandert, of een doorloop van de hele adresketen. Dat
 zijn keuzes met gevolgen, en zij horen niet in een ronde te worden
 doorgedrukt die er geen tijd meer voor heeft om ze na te meten.
 
-### Zeven gebieden zijn nog niet gereviewd
+### De negentien zijn compleet
 
-SEO, GEO, Authority Engine, Automatisering, Dashboard en Schaalbaarheid liepen
-op het moment van schrijven nog. `reviewrol.mjs` meldt een ongereviewd gebied
-als **gat** en niet als nul — dat is met opzet: de vorige oplevering droeg vier
-reviews als bewijs onder een eis die er negentien vraagt, en dat las als
-voortgang.
+`EINDOORDEEL REVIEWROL = BEVINDINGEN — 30 kritiek over 17 gebied(en)`, 19 van
+de 19 gereviewd. Twee gebieden kwamen zonder kritieke bevinding door:
+commerciële functionaliteit en SEO.
+
+`reviewrol.mjs` meldt een ongereviewd gebied als **gat** en niet als nul — dat
+is met opzet: de vorige oplevering droeg vier reviews als bewijs onder een eis
+die er negentien vraagt, en dat las als voortgang. Hij meldt ook waar zijn
+eigen telling afwijkt van het eindoordeel van de reviewer (rapportagekwaliteit
+zegt 19, de rol telt 4 ernstregels), met de reviewer als voorrang: hij vond ze,
+de rol telde ze alleen.
 
 ---
 
