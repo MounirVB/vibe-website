@@ -41,6 +41,39 @@ const BESTANDEN = [
    stopt `grep` met lezen. */
 const TOEGESTAAN = new Set([9, 10, 13]);
 
+/* ============================================================================
+   DE ONZICHTBARE TEKENS BOVEN DE C0-REEKS
+   ----------------------------------------------------------------------------
+   DIT IS GEEN THEORIE. Tijdens het schrijven van deze werkstroom is er een
+   ZACHT AFBREEKSTREEPJE (U+00AD) in een functienaam beland:
+   `scenario<U+00AD>invoer`. Het bestand laadde, de functie werkte, en in elke
+   editor en in elke `grep` op `scenarioinvoer` was zij ONVINDBAAR — want de
+   naam die er staat, is een andere naam dan de naam die je ziet.
+
+   Een stuurbyte onder 32 maakt een bestand binair en dus zichtbaar kapot. Deze
+   tekens doen het omgekeerde: zij laten alles werken behalve het zoeken. Voor
+   een repository waarin §22 en §44 bronbestanden met zoekopdrachten nalezen, is
+   dat het gevaarlijkste van de twee.
+
+   DE CODEPUNTEN STAAN HIER ALS GETAL en niet als teken — anders zou dit bestand
+   zijn eigen controle breken, en dat is precies de val van een poort die zijn
+   eigen patroontabel leest.
+   ========================================================================== */
+const ONZICHTBAAR = new Map([
+  [0x00ad, 'zacht afbreekstreepje'],
+  [0x200b, 'breedteloze ruimte'],
+  [0x200c, 'breedteloze niet-verbinder'],
+  [0x200d, 'breedteloze verbinder'],
+  [0x200e, 'links-naar-rechtsmarkering'],
+  [0x200f, 'rechts-naar-linksmarkering'],
+  [0x2028, 'regelscheider'],
+  [0x2029, 'alineascheider'],
+  [0x202a, 'begin links-naar-rechtsinbedding'],
+  [0x202d, 'links-naar-rechtsoverschrijving'],
+  [0x202e, 'rechts-naar-linksoverschrijving'],
+  [0xfeff, 'byte-ordemarkering'],
+]);
+
 describe('geen bronbestand van de niveaulaag draagt een stuurbyte', () => {
   for (const relatief of BESTANDEN) {
     test(`${relatief} is leesbare tekst`, () => {
@@ -61,6 +94,41 @@ describe('geen bronbestand van de niveaulaag draagt een stuurbyte', () => {
         + 'de bron doorzoekt nul treffers meldt. Schrijf het teken als escape.');
     });
   }
+});
+
+describe('geen bronbestand van de niveaulaag draagt een onzichtbaar teken', () => {
+  for (const relatief of BESTANDEN) {
+    test(`${relatief} draagt geen onzichtbare tekens`, () => {
+      const tekst = readFileSync(new URL(relatief, import.meta.url), 'utf8');
+      const gevonden = [];
+      const regels = tekst.split('\n');
+      for (const [i, regel] of regels.entries()) {
+        for (const teken of regel) {
+          const code = teken.codePointAt(0);
+          if (ONZICHTBAAR.has(code)) {
+            gevonden.push(`${ONZICHTBAAR.get(code)} (U+${code.toString(16).toUpperCase().padStart(4, '0')}) op regel ${i + 1}`);
+          }
+        }
+        if (gevonden.length > 4) break;
+      }
+      assert.deepEqual(gevonden, [],
+        `${relatief} draagt ${gevonden.length} onzichtbaar teken (${gevonden.join(', ')}). `
+        + 'Zo\'n teken maakt een naam onvindbaar met grep terwijl de code blijft werken: wat er '
+        + 'staat is een andere naam dan wat je ziet.');
+    });
+  }
+
+  test('de controle treft werkelijk, en keurt niet alles stilletjes goed', () => {
+    /* EEN HAAK DIE NUL KEER TREFT, MEET NIETS. Daarom hier één keer het
+       omgekeerde: dezelfde controle op een tekst die het teken WEL draagt moet
+       hem vinden. Het teken wordt uit zijn codepunt opgebouwd en staat dus
+       nergens letterlijk in dit bestand. */
+    const vies = `const scenario${String.fromCodePoint(0x00ad)}invoer = 1;`;
+    const treffers = [...vies].filter((t) => ONZICHTBAAR.has(t.codePointAt(0)));
+    assert.equal(treffers.length, 1, 'de controle vindt het zachte afbreekstreepje niet');
+    assert.notEqual(vies, 'const scenarioinvoer = 1;',
+      'de twee namen zijn gelijk; dan meet deze haak het verschil niet');
+  });
 });
 
 describe('de bestandsnaamcontrole van niveaus.mjs weigert nog steeds een stuurteken', () => {
