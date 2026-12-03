@@ -315,27 +315,77 @@ switch (opdracht) {
     const werkmap = i !== -1 && args[i + 1] && !args[i + 1].startsWith('--')
       ? resolve(args[i + 1])
       : join(WORTEL_SYNC, '.sync');
+    /* `--trigger <sleutel>` IS DE SLEUTEL VAN DE RONDE EN NIET VAN HET PROCES.
+       Draait een planner dezelfde ronde twee keer — na een herstart, na een
+       tweede klik, na een dubbel afgeleverde webhaak — dan zijn dat twee
+       processen met twee cyclus-id's, en `isAlGedaan()` werkt per cyclus-id.
+       Met dezelfde trigger doet de tweede aanroep het werk niet opnieuw. */
+    const t = args.indexOf('--trigger');
+    const trigger = t !== -1 && args[t + 1] && !args[t + 1].startsWith('--') ? args[t + 1] : null;
     const r = await draaiCyclus({
       werkmap,
       echt: args.includes('--echt'),
+      trigger,
       cyclusId: (() => { const j = args.indexOf('--cyclus'); return j !== -1 ? args[j + 1] : undefined; })(),
     });
+    /* ================================================================
+       EEN NIET-GROENE CYCLUS GEEFT EEN NIET-NUL EXITCODE.
+       ----------------------------------------------------------------
+       Dit stond er niet, en de uitwerking was gemeten: een cyclus die NUL
+       taken kon aanbieden omdat elke bron op de opgegeven-lijst stond, meldde
+       PASS met exit 0 — en een planner die alleen naar de exitcode kijkt, zag
+       een geslaagde nacht. Nu weegt `verslag.oordeel` ook de opgegeven-lijst en
+       de openstaande dode letters (zie scheduler.mjs), en wordt dat oordeel
+       hier doorgegeven.
+
+       `process.exitCode` en niet `process.exit()`: dat laatste kapt de
+       uitvoer af die hieronder nog wordt geschreven.
+       ================================================================ */
+    if (r.oordeel !== 'PASS') process.exitCode = 1;
     if (alsJson) { json(r); break; }
-    uit(`SCHEDULER — cyclus ${r.cyclus}`);
+    uit(`SCHEDULER — cyclus ${r.cyclus} — ${r.oordeel}`);
     uit(`  werkmap      ${werkmap}`);
     uit(`  modus        ${r.echt ? 'ECHT — bronnen worden bevraagd' : 'LOKAAL — geen netwerk'}`);
     uit(`  duur         ${r.duur_ms} ms`);
+    if (r.gedraaid === false) {
+      /* EEN CYCLUS DIE NIET HEEFT GEDRAAID, MOET DAT ZEGGEN. Zonder deze
+         regels leest een geweigerde cyclus als een cyclus zonder werk. */
+      uit('  GEDRAAID     NEE');
+      uit(`  SLOT         ${r.slot?.reden || 'onbekend'} — ${r.slot?.waarom || ''}`);
+      if (r.slot?.houder) {
+        uit(`               houder: cyclus ${r.slot.houder.cyclus} (pid ${r.slot.houder.pid}) `
+          + `op ${r.slot.houder.hostnaam}, tot ${r.slot.houder.verloopt}`);
+      }
+      if (r.trigger_al_gedaan) {
+        uit(`  TRIGGER      ${r.trigger} is al afgerond in cyclus ${r.trigger_al_gedaan.cyclus} `
+          + `(${r.trigger_al_gedaan.oordeel}); er is niets opnieuw gedaan`);
+      }
+      break;
+    }
     uit(`  aangeboden   ${(r.aangeboden || []).length}`
       + `  overgeslagen ${(r.overgeslagen || []).length}`
       + `  afgewezen ${(r.afgewezen || []).length}`);
+    uit(`  storingen    opgegeven ${(r.storingen?.opgegeven || []).length}`
+      + ` · wachtend ${(r.storingen?.wachtend || []).length}`
+      + ` · dode letters ${(r.storingen?.dode_letters || []).length}`);
+    if (r.slot?.overgenomen) {
+      uit(`  SLOT         overgenomen van cyclus ${r.slot.overgenomen.cyclus || '(zonder naam)'}: `
+        + `${r.slot.overgenomen.waarom}`);
+    }
+    for (const x of (r.slot?.kwijtgeraakt || [])) uit(`  SLOT KWIJT   ${x.reden}: ${x.waarom}`);
     const wees = (r.herstel?.weesstages || []).length;
-    if (wees) uit(`  HERSTELD     ${wees} weesstage(s) van een afgebroken cyclus opgeruimd`);
+    const weesLagen = (r.herstel?.weesafgeleiden || []).length;
+    if (wees || weesLagen) {
+      uit(`  HERSTELD     ${wees} weesstage(s) en ${weesLagen} afgeleide wees(en) van een `
+        + 'afgebroken cyclus opgeruimd');
+    }
     uit('');
     for (const u of (r.uitkomsten || [])) {
       uit(`  · ${String(u.bron).padEnd(24)} ${u.kort || u.aard}`);
       if (u.verzoeken != null) uit(`      ${u.verzoeken} extern verzoek(en) · hash ${u.hash || '—'}`);
       for (const f of (u.fouten || [])) uit(`      FOUT  ${f.waarom || f}`);
     }
+    for (const reden of (r.oordeel_waarom || [])) uit(`  ROOD  ${reden}`);
     break;
   }
 
@@ -367,6 +417,8 @@ switch (opdracht) {
     uit('  draaiboek                   wat zou er moeten draaien, en hoe vaak');
     uit('  bevindingen                 alleen de bevindingen');
     uit('  scheduler [--echt]          een volledige synchronisatiecyclus draaien');
+    uit('              [--werkmap PAD] [--trigger SLEUTEL] [--cyclus ID]');
+    uit('                              exitcode 1 als het oordeel niet PASS is');
     uit('  capaciteit-vernieuwen       de capaciteitskaart ophalen naar de voorraad');
     uit('');
     uit(`  modus: ${Object.keys(ABLATIEMODUS).join(' | ')}`);
