@@ -89,10 +89,10 @@ afgegeven uitkomst verandert, want elke uitkomst draagt zijn `prijsversie`.
 
 ---
 
-## A2 · Uitrol- en hostingbevoegdheid
+## A2 · Uitrolbevoegdheid
 
-**Exacte reden.** Drie dingen die alleen met bevoegdheid kunnen, en zij hangen
-samen omdat zij alle drie over dezelfde uitrol gaan.
+**Exacte reden.** Twee dingen die alleen met bevoegdheid kunnen, en zij hangen
+samen omdat zij over dezelfde uitrol gaan.
 
 1. **V1 · `/aanvraag` staat niet op `origin/main`.** De conversieweg is gebouwd
    en getoetst en is niet uitgerold. Zonder uitrol is er geen enkele echte
@@ -102,21 +102,31 @@ samen omdat zij alle drie over dezelfde uitrol gaan.
    voorouder** van `origin/main`, en HEAD loopt er ruim tachtig commits op voor.
    Het blokkeert dus een **push**, niet de branch. Historie herschrijven is
    onomkeerbaar en vraagt een expliciete opdracht.
-3. **V8 · de apex weigert echte browsers.** Gemeten: de apex geeft 403 aan
-   Chrome, 400 aan Firefox en 301 aan curl; `server: nginx` op de apex tegenover
-   `railway-hikari` op `www`. Een hostingwijziging is een externe handeling.
 
-**Betrokken systeem.** De Git-remote; Railway; de DNS-zone van het apexdomein.
+**V8 stond hier als derde punt en is geschrapt.** Hij luidde: *"de apex weigert
+echte browsers. Gemeten: de apex geeft 403 aan Chrome, 400 aan Firefox en 301
+aan curl."* Dat is op 3 december 2026 met een echte Chrome nagemeten en
+weerlegd — `https://vibeenergy.nl/` geeft **301** (nginx) naar
+`https://www.vibeenergy.nl/` en daar **200** (railway-hikari). De 403 trof
+alleen `fetch` met een gespoofde browser-UA, dus het botfilter van de hoster.
+Er is hier dus **geen directiebesluit nodig** en geen DNS-wijziging vereist.
 
-**Benodigde toegang.** Pushrecht op de publieke repository; het Railway-project;
-de DNS-zone.
+Wat eventueel nog kan, als **aanbeveling** en niet als voorwaarde: de apex naar
+Railway laten wijzen. Dat scheelt een hop en een filter van een derde partij.
+Het is een DNS-wijziging en dus niet uitgevoerd; de grond staat onder V8 in
+`docs/RELEASE-VOORWAARDEN.md`.
+
+**Betrokken systeem.** De Git-remote; Railway. (De DNS-zone niet meer: zie de
+schrapping hierboven.)
+
+**Benodigde toegang.** Pushrecht op de publieke repository; het Railway-project.
 
 **Benodigde beslissing.** Of de historie wordt herschreven (en zo ja: met welke
 coördinatie, want er werken meerdere werkbomen op deze machine), of dat er een
 nieuwe schone branch zonder die commit wordt gepusht.
 
 **Directe URL.** De repository- en Railway-URL's staan in
-`docs/RELEASE-VOORWAARDEN.md` bij V1, V7 en V8; zij worden hier niet herhaald
+`docs/RELEASE-VOORWAARDEN.md` bij V1 en V7; zij worden hier niet herhaald
 omdat één bron beter is dan twee.
 
 **Voorbereide configuratie.** `railpack.json` met de exclude-lijst; de negen
@@ -130,18 +140,20 @@ geldige negatieve proef. Het commando voor de releasebranch wordt door
    geven.
 3. `node scripts/toets.mjs` — moet 0 fouten geven.
 4. Maak de branch met het commando dat stap 1 afdrukt.
-5. Lees V1, V7 en V8 in `docs/RELEASE-VOORWAARDEN.md` en volg de stappen daar.
+5. Lees V1 en V7 in `docs/RELEASE-VOORWAARDEN.md` en volg de stappen daar.
 
 **Verwachte benodigde tijd.** De drie poorten: ongeveer tien minuten samen. De
-uitrol zelf en de hostingwijziging: zie V1 en V8.
+uitrol zelf: zie V1.
 
 **Afhankelijke functionaliteit.** Alles wat een echte aanvrager moet kunnen:
 fase A in zijn geheel, en daarmee elke meting over conversie.
 
 **Activeringstest.** Na uitrol: `GET https://<apex>/aanvraag/` moet 200 geven in
-een echte browser, en de controle onder V1 in `docs/RELEASE-VOORWAARDEN.md`.
+een echte browser — via de omleiding naar `www`, die op 3 december 2026 met een
+echte Chrome is nagemeten — en de controle onder V1 in
+`docs/RELEASE-VOORWAARDEN.md`.
 
-**Rollback.** Zie de terugvalparagraaf onder V1 en V8 in dat bestand. De
+**Rollback.** Zie de terugvalparagraaf onder V1 in dat bestand. De
 rollback van een boomtoestand is lokaal geproefd:
 `herstelproef.mjs`, onderdeel 7, zet een beschadigde boom bit voor bit terug.
 

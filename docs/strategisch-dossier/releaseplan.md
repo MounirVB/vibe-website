@@ -241,7 +241,13 @@ beide **niet** door deze ronde opgelost, omdat zij geen code zijn:
    van `origin/main`, en HEAD loopt er ruim tachtig commits op voor. Het blokkeert
    dus een **push**, niet deze branch. Historie herschrijven is een onomkeerbare
    handeling en vraagt een expliciete opdracht (§5).
-3. **V8 · de apex weigert echte browsers.** Zie V8 in dat bestand.
+
+Hier stond **V8 · de apex weigert echte browsers** als derde. Hij is op
+3 december 2026 met een echte Chrome nagemeten en weerlegd: de apex geeft 301
+naar `www` en daar 200. De 403 trof alleen `fetch` met een gespoofde
+browser-UA. V8 blokkeert dus niets meer; zie V8 in dat bestand. Daarmee klopt
+de kop van deze paragraaf ("deze twee") ook weer — er stonden drie punten
+onder.
 
 En twee directiebesluiten die geen blokkade zijn maar een keuze: V3 (de
 Capaciteitskaart op een openbare pagina) en V6 (het dashboard in productie

@@ -460,8 +460,50 @@ besluiten en geen openstaand werk:
   voorouder** van `origin/main`, en HEAD loopt er ruim tachtig commits op voor.
   Het blokkeert een **push**, niet dit pakket. Historie herschrijven is
   onomkeerbaar en vraagt een expliciete opdracht.
-- **De apex weigert echte browsers** (V8): 403 aan Chrome, 400 aan Firefox,
-  301 aan curl.
+### Wat hier stond en niet waar bleek
+
+In de vorige versie van dit rapport stond op deze plek:
+
+> **De apex weigert echte browsers** (V8): 403 aan Chrome, 400 aan Firefox,
+> 301 aan curl.
+
+**Dat is op 3 december 2026 nagemeten en weerlegd.** Een echte Chrome, via het
+debugprotocol:
+
+```
+https://vibeenergy.nl/
+   omleiding  301  →  https://www.vibeenergy.nl/   (server=nginx)
+   document   200     https://www.vibeenergy.nl/   (server=railway-hikari)
+```
+
+Een bezoeker die het domein zonder `www` intypt, komt dus met 200 op de site.
+De 403 en de 400 treffen alleen `fetch` met een **gespoofde** volledige
+browser-UA: een botfilter bij de hoster, dat precies doet waarvoor het bestaat.
+Volledige browserkoppen meesturen hielp niet, en een onschuldige UA van 117
+tekens kreeg 301 — het is dus geen versie- en geen lengtegrens, maar het
+herkennen van een vermomming.
+
+De werkelijke bevinding zat in het meetinstrument: `scripts/seo/qa-host.mjs`
+mat met `fetch` en concludeerde over bezoekers, stond op FAIL met vier
+bevindingen, en op die vier bevindingen stond een blokkerende
+releasevoorwaarde. De poort is verbouwd — de UA-matrix meet nu het filter en
+draagt het oordeel niet meer, een echte browser doet dat, en zonder browser
+luidt het antwoord NIET GEMETEN. Negen toetsen in
+`scripts/seo/test/qa-host-conclusie.test.mjs` pinnen dat vast. `EINDOORDEEL
+HOST = PASS`.
+
+**Dit is in dit dossier de derde correctie op dezelfde meting**, en de drie
+versies werden steeds scherper in plaats van voorzichtiger: eerst "400 aan
+moderne Firefox", toen "grofweg alle Chrome-bezoekers", nu weerlegd. Dat is het
+leerstuk dat hier blijft staan: een plausibele conclusie uit een beschikbare
+meting overleeft als niemand vraagt of het instrument het gemeten geval
+nabootst. Zie V8 in `docs/RELEASE-VOORWAARDEN.md`.
+
+Wat **wel** blijft, niet blokkerend: de apex staat nog bij de oude hoster
+(`A 213.249.67.37`, `server027.mijndomeinhosting.nl`, eigen Let's
+Encrypt-certificaat) terwijl `www` op Railway staat. Hem naar Railway laten
+wijzen is netter — één host, geen extra hop, geen filter van een derde partij
+in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
 
 ---
 
@@ -482,10 +524,12 @@ besluiten en geen openstaand werk:
    aanvraag mogelijk. **Blokkerend.**
 2. **V7 · de beheersleutel in de lokale historie** — blokkeert een push.
    **Blokkerend.**
-3. **V8 · de apex weigert echte browsers** — vraagt een externe
-   hostingwijziging. **Blokkerend.**
-4. **V3 · de Capaciteitskaart op een openbare pagina** — directiebesluit.
-5. **V6 · het dashboard in productie bereikbaar** — directiebesluit.
+3. **V3 · de Capaciteitskaart op een openbare pagina** — directiebesluit.
+4. **V6 · het dashboard in productie bereikbaar** — directiebesluit.
+
+**V8 stond hier als derde blokkerende voorwaarde en is geschrapt**: de apex
+leidt een echte browser gewoon om naar `www` met 200 (zie §13). Er blijven dus
+**twee** blokkerende voorwaarden over in plaats van drie.
 
 ---
 

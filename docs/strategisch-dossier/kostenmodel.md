@@ -289,10 +289,18 @@ Caddy. **De bouwlog is de enige betrouwbare bron.** Wie op de metadata afgaat, b
 Node-container waar een statische service staat.
 
 **Twee bekende hostingbesluiten zonder bedrag.** `/beheer` staat in de excludelijst van `railpack.json`
-en geeft na een uitrol een 404 (`RELEASE-VOORWAARDEN.md` r310-314); één van de drie voorgestelde
+en geeft na een uitrol een 404 (`RELEASE-VOORWAARDEN.md`, V6); één van de drie voorgestelde
 oplossingen is een eigen beschermde Railway-service, en dat is een hostingwijziging met kosten die niet
-zijn gemeten. En de apex van het domein wijst niet naar Railway (r405, r425-431); dat is een
-DNS-wijziging en §5 verbiedt die zonder opdracht.
+zijn gemeten. En de apex van het domein wijst niet naar Railway maar naar de oude hoster (zie V8);
+hem verplaatsen is een DNS-wijziging en §5 verbiedt die zonder opdracht. Dat kost nu niets en levert
+niets op: de apex leidt met 301 door naar `www`, en dat is op 3 december 2026 met een echte Chrome
+nagemeten. Het is dus een nettigheid en geen begrotingspost.
+
+*Dit bestand verwees naar `RELEASE-VOORWAARDEN.md` met REGELNUMMERS: r310-314 voor `/beheer` en
+r405/r425-431 voor de apex. Nagemeten op 3 december 2026 wees r310-314 al niet meer naar `/beheer`
+maar naar de terugvalparagraaf van V5 — het document is sinds die verwijzing gegroeid. Alle drie zijn
+vervangen door V-nummers (V6 en V8), want een regelnummer in een document dat nog verandert, veroudert
+zonder dat iemand het merkt.*
 
 ---
 

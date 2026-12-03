@@ -404,72 +404,125 @@ rotatie laat de sleutel geldig.
 
 ---
 
-## V8 · De apex weigert echte browsers — BLOKKEREND, BUITEN DEZE REPOSITORY
+## V8 · ~~De apex weigert echte browsers~~ — WEERLEGD, NIET BLOKKEREND
 
-### Wat er is gemeten
+> **Deze voorwaarde is op 3 december 2026 gemeten en weerlegd.** Zij stond hier
+> als BLOKKEREND. De oorspronkelijke tekst stelde: *"Iemand die `vibeenergy.nl`
+> in zijn adresbalk typt — zonder `www` — krijgt een 403 of een 400."* Dat is
+> met een echte browser nagemeten en het is **niet waar**. De weerlegging staat
+> hieronder, en de hele redenering erbij, want zij is drie keer achter elkaar
+> fout gegaan en dat is zelf het leerstuk.
 
-Read-only op 3 december 2026, met drie user-agents per host:
+### De meting die hem weerlegt
 
-| host | user-agent | uitkomst |
-|---|---|---|
-| `https://vibeenergy.nl/` | `curl/8` | **301** → `https://www.vibeenergy.nl/` |
-| `https://vibeenergy.nl/` | Chrome 131 | **403** |
-| `https://vibeenergy.nl/` | Firefox 130 | **400** |
-| `https://www.vibeenergy.nl/` | alle drie | **200** |
-
-En wie er antwoordt, uit de responskoppen:
-
-```
-vibeenergy.nl        server: nginx
-www.vibeenergy.nl    server: railway-hikari   x-railway-edge: ams1
-```
-
-De apex wordt dus door een **andere server** afgehandeld dan de site zelf, en
-die server verwijst `curl` netjes door terwijl hij een echte browser weigert.
-
-### Waarom dit blokkerend is
-
-Iemand die `vibeenergy.nl` in zijn adresbalk typt — zonder `www` — krijgt een
-403 of een 400. Dat is de meest voorkomende manier waarop iemand een
-bedrijfsnaam intypt. Elke campagne, elke visitekaartje en elke mondelinge
-verwijzing landt daar.
-
-Het is bovendien **onzichtbaar voor de poorten in deze repository**: alle
-interne metingen gebruiken `www.vibeenergy.nl`, en die werkt. Alleen
-`scripts/seo/qa-host.mjs` meet de apex met een user-agentmatrix, en hij staat
-dus op FAIL met precies deze vier bevindingen.
-
-### Wat er moet gebeuren — en wat ik niet heb gedaan
-
-Dit is een **DNS- of externe-hostingwijziging** en die staat in §78 onder "niet
-toegestaan zonder afzonderlijke directiegoedkeuring". Ik heb hem dus niet
-uitgevoerd en alleen read-only gemeten.
-
-De keuze is tussen twee wegen:
-
-1. **De apex naar Railway laten wijzen**, net als `www`. Dan verdwijnt de
-   nginx ertussenuit en geldt het gedrag dat al voor `www` is gemeten.
-2. **De nginx ervoor repareren** zodat hij elke user-agent een 301 geeft in
-   plaats van alleen `curl`. Welke regel daar nu een 403 veroorzaakt, is van
-   buiten niet te zien; het patroon (curl door, browsers geweigerd) past bij
-   een WAF-regel of een botfilter, maar dat is een vermoeden en geen meting.
-
-### Controle na de wijziging
+Een echte Chrome (`/Applications/Google Chrome.app`), headless maar met een
+volledig browserprofiel, via het debugprotocol op deze machine:
 
 ```
-for ua in "curl/8" "Mozilla/5.0 (… Chrome/131 …)" "Mozilla/5.0 (… Firefox/130 …)"; do
-  curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -A "$ua" https://vibeenergy.nl/
-done
+https://vibeenergy.nl/
+   omleiding  301  https://vibeenergy.nl/  →  https://www.vibeenergy.nl/   (server=nginx)
+   document   200  https://www.vibeenergy.nl/                              (server=railway-hikari)
+```
+
+Een bezoeker die `vibeenergy.nl` intypt, komt dus met **200** op de site. De
+nginx van de oude hosting leidt hem netjes door naar Railway.
+
+### Waar de 403 dan wel vandaan kwam
+
+De oorspronkelijke bevinding kwam uit `fetch` met een **meegegeven**
+User-Agent. Die metingen zijn juist — ze zijn alleen over iets anders:
+
+| client | uitkomst op de apex |
+|---|---|
+| `curl/8` | **301** → `https://www.vibeenergy.nl/` |
+| Chrome 131 UA, volledig (macOS, Linux, Windows) | **403**, nginx-pagina van 548 bytes |
+| Firefox 124 / 130 UA | **400** |
+| Chrome 131 UA, afgekort of tweedelig | **301** |
+| onschuldige UA van 117 tekens | **301** |
+| Googlebot, Bingbot, Safari, iOS, Android | **301** |
+| **echte Chrome via CDP** | **301 → 200** |
+
+Het is geen versiegrens, geen lengtegrens en geen WAF-regel tegen browsers.
+Volledige browserkoppen meesturen (`sec-ch-ua`, `Sec-Fetch-*`,
+`Accept-Language`, `Upgrade-Insecure-Requests`) hielp **niet**. Wat het filter
+weigert is een *volledige browser-User-Agent zonder bijbehorend TLS- en
+HTTP/2-profiel* — oftewel precies wat een HTTP-client met een gespoofde UA is.
+Dat is een botfilter dat doet waarvoor het bestaat.
+
+### Wie wat antwoordt — read-only gemeten
+
+```
+vibeenergy.nl        A 213.249.67.37   AAAA 2a01:448:2001::37
+                     NS nsn1/nsn2.mijndomein.nl
+                     reverse server027.mijndomeinhosting.nl
+                     cert CN=vibeenergy.nl (Let's Encrypt, SAN alleen die naam, notAfter 24 jan 2027)
+                     server: nginx
+www.vibeenergy.nl    CNAME 5x4susef.up.railway.app
+                     cert CN=www.vibeenergy.nl
+                     server: railway-hikari   x-railway-edge: ams1
+```
+
+De apex staat dus nog bij de oude hoster en `www` op Railway. Dat is een feit
+over de infrastructuur, geen defect: de omleiding werkt.
+
+### Wat de echte bevinding is
+
+**Het meetinstrument deed een uitspraak over iets wat het niet nabootste.**
+`scripts/seo/qa-host.mjs` stond op `EINDOORDEEL HOST = FAIL` met vier
+bevindingen van de vorm *"legitiem verkeer wordt geweigerd"*, en op die vier
+bevindingen stond deze releasevoorwaarde. De poort had met `fetch` gemeten en
+over bezoekers geconcludeerd.
+
+Dat is hier **drie keer** misgegaan, en elke correctie maakte de bewering
+scherper in plaats van zwakker:
+
+1. eerst *"de apex geeft 400 aan moderne Firefox"* — Chrome kreeg zogenaamd 301;
+2. toen bleek die Chrome-meting een tweedelige versiestring te gebruiken die
+   geen echte browser verstuurt, en werd het *"grofweg alle Chrome-bezoekers"*;
+3. nu blijkt dat geen van die metingen een bezoeker nabootste.
+
+De poort is daarop verbouwd (3 december 2026):
+
+- de UA-matrix blijft, maar schrijft in `filtertreffers` en niet in `fouten`;
+- een nieuwe sectie 5 meet de apex met een **echte browser** en die draagt het
+  eindoordeel;
+- zonder browser is het antwoord **NIET GEMETEN** — niet PASS en niet FAIL;
+- nul antwoorden uit de browser is een *mislukte meting*, geen weigering. Die
+  tak staat er omdat de eerste versie van de browserproef met het BROWSERdoel
+  verbond in plaats van met een PAGEdoel; `Page.navigate` doet daar niets, en
+  die proef zag nul documentantwoorden. Had het script dat als weigering
+  gelezen, dan had een kapotte meting de oude conclusie bevestigd.
+
+`scripts/seo/test/qa-host-conclusie.test.mjs` pint alle vier vast, met de
+weerlegging in de faalboodschap.
+
+Gemeten na de verbouwing: `EINDOORDEEL HOST = PASS`.
+
+### Wat hiervan overblijft als aanbeveling — niet blokkerend
+
+De apex naar Railway laten wijzen blijft **netter**: één host, één certificaat,
+geen extra hop en geen filter van een derde partij in de weg. Twee redenen om
+het te doen, en geen van beide blokkeert een release:
+
+1. de omleiding kost een extra TLS-handshake bij een hoster die de site
+   verder niet meer bedient;
+2. het filter is niet van ons en kan veranderen zonder dat iemand het merkt.
+
+Dat is een **DNS-wijziging** en die staat onder "niet toegestaan zonder
+aantoonbaar bestaande bevoegdheid". Niet uitgevoerd; alleen read-only gemeten.
+
+### Controle — met een echte browser, niet met curl
+
+```
 node scripts/seo/qa-host.mjs
 ```
 
-Verwacht: drie keer `301 https://www.vibeenergy.nl/`, en `EINDOORDEEL HOST =
-PASS`.
+Verwacht: sectie 5 geeft `301 → 200` naar `www.vibeenergy.nl` en
+`EINDOORDEEL HOST = PASS`. Draait er geen Chrome op de machine, dan meldt de
+poort `[NIET GEMETEN]`; dat is géén PASS en de UA-matrix vult het niet in.
 
-### Terugval
-
-De oude DNS-waarde terugzetten. De site op `www` wordt door deze wijziging niet
-geraakt — die is gemeten op 200 voor alle drie de user-agents.
+Met `curl -A "<volledige Chrome-UA>"` een 403 krijgen is **verwacht gedrag** en
+geen regressie. Wie dat wil toetsen, draait de poort.
 
 ---
 

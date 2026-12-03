@@ -18,31 +18,59 @@
      Firefox/135         -> 301
      Safari, iOS, Android, Googlebot, Bingbot -> 301
 
-   Het is dus geen versiegrens maar een PATROONTREFFER op de UA-string, en
-   vermoedelijk een verouderde WAF- of blocklistregel. Twee gevolgen:
+   Het is dus geen versiegrens maar een PATROONTREFFER op de UA-string.
 
-   1 · Vrijwel elke echte Chrome-bezoeker die `vibeenergy.nl` zonder www
-       intypt of via een oude link binnenkomt, krijgt 403. Echte Chrome stuurt
-       altijd een vierdelige versie.
-   2 · Googlebot en Bingbot komen er WEL door met 301. Er is dus geen
-       SEO-signaal en geen enkel SEO-instrument ziet dit. Juist daarom stond
-       het in geen enkele audit: de non-www-host draagt 136 van de 472
-       gemeten klikken, en dat verkeer verdwijnt stil.
+   TOT 3 DECEMBER 2026 CONCLUDEERDE DIT SCRIPT HIERUIT: "legitiem verkeer wordt
+   geweigerd", met vier bevindingen en EINDOORDEEL FAIL, en op die conclusie
+   stond een blokkerende releasevoorwaarde (V8) en een bevinding in de
+   eisenmatrix (SEC-05).
+
+   DIE CONCLUSIE IS GEMETEN EN WEERLEGD. Een ECHTE Chrome — via het
+   debugprotocol, op dezelfde machine, in dezelfde minuut — kreeg:
+
+     omleiding  301  https://vibeenergy.nl/  →  https://www.vibeenergy.nl/  (server=nginx)
+     document   200  https://www.vibeenergy.nl/                             (server=railway-hikari)
+
+   De apex leidt een echte bezoeker dus gewoon om. Wat de 403 veroorzaakt is
+   een botfilter bij de hoster dat afgaat op een VOLLEDIGE browser-UA die
+   binnenkomt zonder bijbehorend TLS- en HTTP/2-profiel — oftewel op precies
+   wat `fetch` met een meegegeven UA is. Volledige browserkoppen meesturen
+   (`sec-ch-ua`, `Sec-Fetch-*`, `Accept-Language`) hielp niet; een onschuldige
+   UA van 117 tekens kreeg wél 301. Het is geen lengtegrens en geen
+   versiegrens: het filter herkent een vermomming.
+
+   WAT EEN UA-MEETING WEL EN NIET KAN ZEGGEN:
+     WEL  — hoe het botfilter van de hoster op een User-Agent reageert.
+     NIET — wat een bezoeker in een echte browser krijgt.
+
+   Daarom staat de matrix er nog — hij meet het filter, en een verandering
+   daarin is het waard om te zien — maar hij bepaalt het EINDOORDEEL niet meer.
+   Dat doet sectie 5, met een echte browser. Ontbreekt die browser, dan zegt
+   deze poort dat de vraag NIET GEMETEN is; ze vult hem niet in met de
+   UA-matrix, want dat was de fout.
 
    LET OP — een eerdere versie van dit onderzoek noemde dit "de apex geeft 400
    aan moderne Firefox" en meldde dat Chrome 301 kreeg. Dat was twee keer fout:
    de grens is geen versie, en de Chrome-meting gebruikte een tweedelige
-   versiestring die geen echte browser verstuurt. De werkelijke impact is
-   grofweg alle Chrome-bezoekers, niet een deel van de Firefox-bezoekers.
+   versiestring die geen echte browser verstuurt. Dit is de derde correctie op
+   dezelfde meting, en de les erachter is elke keer dezelfde geweest: een
+   bewering over wat een BEZOEKER krijgt, is alleen te doen met iets wat een
+   bezoeker nabootst.
 
-   Dit script WIJZIGT NIETS. Het meet, en het is bedoeld om te blijven draaien
-   nadat het herstel is doorgevoerd — als regressietest.
+   Dit script WIJZIGT NIETS.
 
    Draaien:
      node scripts/seo/qa-host.mjs
      node scripts/seo/qa-host.mjs --host vibeenergy.nl --www www.vibeenergy.nl
-     node scripts/seo/qa-host.mjs --staging  (alleen de www-host toetsen)
+     node scripts/seo/qa-host.mjs --staging        (alleen de www-host toetsen)
+     node scripts/seo/qa-host.mjs --geen-browser   (sectie 5 overslaan)
    ========================================================================== */
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const { vindBrowser } = await import(join(HIER, '..', 'rapport', 'pdf.mjs'));
+const { meetMetEchteBrowser } = await import(join(HIER, 'lib', 'echte-browser.mjs'));
 
 const arg = (naam, standaard) => {
   const i = process.argv.indexOf(`--${naam}`);
@@ -90,6 +118,12 @@ async function meet(url, ua) {
 const fouten = [];
 const advies = [];
 const rijen = [];
+/* Wat het botfilter van de hoster doet. Apart van `fouten`, want een filter dat
+   een vermomde client weigert is geen defect van deze release. */
+const filtertreffers = [];
+/* Wat deze poort NIET heeft kunnen meten, met de reden erbij. Een lege meting
+   mag nooit als PASS of als FAIL uit dit script komen. */
+const nietGemeten = [];
 
 console.log('HOSTCANONICALISATIE — apex, www en de user-agentmatrix');
 console.log('='.repeat(96));
@@ -98,18 +132,17 @@ console.log('');
 
 /* ---------------------------------------------------- 1 · de UA-matrix op / */
 if (!ALLEEN_WWW) {
-  console.log('1 · De apex per client (verwacht: 301 naar www, voor ELKE client)');
+  console.log('1 · Het botfilter van de apex per User-Agent (fetch, geen echte browser)');
   console.log('-'.repeat(96));
   for (const [naam, ua] of CLIENTS) {
     const r = await meet(`https://${APEX}/`, ua);
     const goed = r.status === 301 || r.status === 308;
     rijen.push({ laag: 'apex', client: naam, ...r, goed });
     console.log(`  ${naam.padEnd(20)} ${String(r.status).padEnd(5)} ${r.locatie || r.fout || ''}`);
-    if (!goed) {
-      fouten.push(
-        `apex geeft ${r.status} aan '${naam}' in plaats van een 301 naar https://${WWW}/ — legitiem verkeer wordt geweigerd`
-      );
-    }
+    /* GEEN `fouten.push` — zie de kop van dit bestand. Deze regel meet dat het
+       filter een vermomde client weigert, en dat is zijn werk. Of een echte
+       bezoeker erdoor komt, meet sectie 5. */
+    if (!goed) filtertreffers.push({ naam, status: r.status });
   }
   console.log('');
 }
@@ -171,37 +204,106 @@ if (!ALLEEN_WWW) {
   console.log('');
 }
 
+/* ===================================== 5 · DE MEETING DIE HET OORDEEL DRAAGT
+   Een echte browser op de apex. Dit is de enige sectie die kan zeggen wat een
+   bezoeker krijgt, en daarom de enige waarvan het eindoordeel afhangt. */
+const BROWSER = process.argv.includes('--geen-browser') ? null : vindBrowser();
+if (!ALLEEN_WWW) {
+  console.log('5 · De apex met een ECHTE browser (de enige meting die over bezoekers gaat)');
+  console.log('-'.repeat(96));
+  if (!BROWSER) {
+    const reden = process.argv.includes('--geen-browser')
+      ? '--geen-browser meegegeven'
+      : 'geen Chrome gevonden op deze machine';
+    console.log(`  NIET GEMETEN — ${reden}`);
+    console.log('  De UA-matrix hierboven vult dit NIET in: die meet het botfilter, niet een bezoeker.');
+    nietGemeten.push(`de apex met een echte browser — ${reden}`);
+  } else {
+    console.log(`  browser: ${BROWSER}`);
+    try {
+      const uit = await meetMetEchteBrowser([`https://${APEX}/`, `https://${WWW}/`], {
+        browser: BROWSER,
+        hostpatroon: new RegExp(APEX.replace(/\./g, '\\.')),
+      });
+      for (const u of uit) {
+        console.log(`  ${u.url}`);
+        for (const h of u.hops) console.log(`     omleiding  ${h.status}  →  ${h.naar}   (server=${h.server})`);
+        if (u.document) console.log(`     document   ${u.document.status}  ${u.document.url}   (server=${u.document.server})`);
+        if (!u.hops.length && !u.document) console.log(`     GEEN antwoord${u.fout ? ` — ${u.fout}` : ''}`);
+      }
+
+      const apexUit = uit.find((u) => u.url === `https://${APEX}/`);
+      const eind = apexUit?.document || null;
+      if (!apexUit || (!apexUit.hops.length && !eind)) {
+        /* Niets gezien is hier GEEN bewijs van een weigering. Een lege CDP-oogst
+           is precies wat een verkeerd gekozen debugdoel oplevert, en die val is
+           in dit onderzoek al een keer dichtgelopen. */
+        nietGemeten.push(`de apex met een echte browser — de browser leverde geen enkel antwoord op (${apexUit?.fout || 'geen reden'})`);
+        console.log('  NIET GEMETEN — nul antwoorden; dat is geen weigering maar een mislukte meting');
+      } else if (eind && eind.status >= 400) {
+        fouten.push(
+          `de apex weigert een ECHTE browser: eindantwoord ${eind.status} op ${eind.url} — dit raakt bezoekers`
+        );
+      } else if (eind && eind.status === 200) {
+        const naarWww = eind.url.includes(WWW);
+        console.log(`  OORDEEL: een echte bezoeker komt op de apex uit op ${eind.status}${naarWww ? ` bij ${WWW}` : ''}.`);
+        if (!naarWww) {
+          advies.push(`de apex geeft een echte browser 200 op ${eind.url} en leidt niet naar ${WWW} — twee hosts met dezelfde inhoud`);
+        }
+      } else {
+        fouten.push(`de apex geeft een echte browser eindstatus ${eind?.status ?? 'geen'} in plaats van een 200 via ${WWW}`);
+      }
+    } catch (e) {
+      nietGemeten.push(`de apex met een echte browser — ${e.message}`);
+      console.log(`  NIET GEMETEN — ${e.message}`);
+    }
+  }
+  console.log('');
+}
+
 /* ================================================================ rapport */
 const bots = rijen.filter((r) => r.laag === 'apex' && /bot/i.test(r.client));
 const mensen = rijen.filter((r) => r.laag === 'apex' && !/bot/i.test(r.client));
-const botsGoed = bots.length > 0 && bots.every((r) => r.goed);
-const mensenStuk = mensen.filter((r) => !r.goed);
 
-if (botsGoed && mensenStuk.length) {
-  console.log('!! DE SCHERPSTE BEVINDING');
+if (filtertreffers.length) {
+  console.log('!! WAT HET BOTFILTER DOET (geen bevinding — zie de kop van dit bestand)');
   console.log(
-    `   De zoekmachines komen er WEL door (${bots.map((b) => b.client).join(', ')}: 301) en ` +
-      `${mensenStuk.length} van de ${mensen.length} echte clients NIET ` +
-      `(${mensenStuk.map((m) => `${m.client}: ${m.status}`).join(', ')}).`
+    `   ${filtertreffers.length} van de ${mensen.length + bots.length} meegegeven User-Agents worden geweigerd ` +
+      `(${filtertreffers.map((m) => `${m.naam}: ${m.status}`).join(', ')}).`
   );
-  console.log('   Daarom ziet geen enkel SEO-instrument dit, en verdwijnt het verkeer stil.');
+  console.log('   Het zijn de VOLLEDIGE browser-UA\'s; curl en de bots komen er met 301 door. Het filter');
+  console.log('   herkent dus een vermomming, en dat is zijn werk. Wat een echte browser krijgt: sectie 5.');
   console.log('');
 }
 
 console.log('='.repeat(96));
 for (const f of fouten) console.log(`  · ${f}`);
 for (const a of advies) console.log(`  [advies] ${a}`);
+for (const n of nietGemeten) console.log(`  [NIET GEMETEN] ${n}`);
 console.log('');
-console.log(`EINDOORDEEL HOST = ${fouten.length === 0 ? 'PASS' : `FAIL (${fouten.length} bevindingen)`}`);
+const oordeel = fouten.length ? `FAIL (${fouten.length} bevindingen)`
+  : nietGemeten.length ? `PASS op het gemeten deel — ${nietGemeten.length} vraag niet gemeten`
+    : 'PASS';
+console.log(`EINDOORDEEL HOST = ${oordeel}`);
 
 /* Exitcode 0 bij falen is hier MET OPZET, en dat is de enige poort in deze
    repo waar dat zo is. De oorzaak ligt buiten de repo: de apex wordt door een
    externe hostingomgeving beantwoord en dit script kan die niet wijzigen. Een
    rode exitcode zou de keten van elke release blokkeren op iets wat de release
-   niet veroorzaakt en niet kan repareren. De bevinding staat in de uitvoer en
-   hoort in het uitrolplan, niet in de buildstatus.
+   niet veroorzaakt en niet kan repareren.
 
-   Draai hem met --streng zodra het herstel is doorgevoerd; dan is een
-   terugval wél een regressie van deze repo. */
+   TOT 3 DECEMBER 2026 WAS DIT DE SCHADEBEPERKING VAN EEN VERKEERDE CONCLUSIE.
+   De vier bevindingen die deze uitzondering nodig maakten ("legitiem verkeer
+   wordt geweigerd") zijn gemeten en weerlegd: ze kwamen uit de UA-matrix, en
+   die matrix meet het botfilter en geen bezoeker. Ze staan nu onder
+   `filtertreffers` en niet meer onder `fouten`.
+
+   De uitzondering blijft staan, om een andere reden: wat hier nog FAIL kan
+   worden gaat over een EXTERNE host, en die blijft buiten het bereik van deze
+   repo. Een NIET GEMETEN telt om dezelfde grond niet als falen — maar hij
+   verdwijnt ook niet: hij staat in de uitvoer en in het eindoordeel.
+
+   Met --streng is een bevinding wél hard. Dat is de stand voor wie deze poort
+   draait nadat de hosting is overgezet. */
 const STRENG = process.argv.includes('--streng');
 process.exit(STRENG && fouten.length ? 1 : 0);

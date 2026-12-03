@@ -519,13 +519,19 @@ export const REQUIREMENTS = [
   },
   {
     id: 'SEC-05', herkomst: 'FC §48 + GEMETEN', prioriteit: PRIORITEIT.P0,
-    beschrijving: 'De productie-apex weigert echte browsers: oorzaak read-only onderzoeken, herstelconfiguratie voorbereiden',
-    acceptatie: 'geen DNS- of hostingwijziging uitgevoerd; exacte configuratie, testprocedure en rollback voorbereid',
-    implementatie: ['docs/RELEASE-VOORWAARDEN.md', 'scripts/seo/qa-host.mjs'],
-    test: ['scripts/seo/test/hostregels.test.mjs'],
+    /* De beschrijving stond hier als "De productie-apex weigert echte
+       browsers". Die bewering is op 3 december 2026 met een echte Chrome
+       nagemeten en WEERLEGD; wat overbleef was een defect in het
+       meetinstrument. De eis is daarom herschreven naar wat zij werkelijk
+       moest afdekken: weten wat de apex doet, en dat met het juiste
+       instrument meten. */
+    beschrijving: 'Het gedrag van de productie-apex read-only vaststellen met een instrument dat een bezoeker nabootst, en de herstelconfiguratie voorbereiden',
+    acceptatie: 'geen DNS- of hostingwijziging uitgevoerd; het bezoekersgedrag met een echte browser gemeten; voorgestelde wijziging met controle en terugval opgeschreven',
+    implementatie: ['docs/RELEASE-VOORWAARDEN.md', 'scripts/seo/qa-host.mjs', 'scripts/seo/lib/echte-browser.mjs'],
+    test: ['scripts/seo/test/hostregels.test.mjs', 'scripts/seo/test/qa-host-conclusie.test.mjs'],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'gemeten: apex geeft 403 aan Chrome, 400 aan Firefox, 301 aan curl; server nginx tegenover railway-hikari op www. V8 draagt twee wegen met controle en terugval. Het diepere read-only onderzoek (TLS, DNS, headers) is nog niet gedaan',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'WEERLEGD met een echte Chrome via CDP: https://vibeenergy.nl/ geeft 301 (nginx) naar https://www.vibeenergy.nl/ en daar 200 (railway-hikari). Een bezoeker komt dus binnen. De 403/400 treft alleen fetch met een gespoofde volledige browser-UA — een botfilter bij de hoster; volledige browserkoppen hielpen niet, een UA van 117 tekens kreeg 301, dus geen versie- of lengtegrens. Read-only vastgesteld: A 213.249.67.37, NS nsn1/nsn2.mijndomein.nl, reverse server027.mijndomeinhosting.nl, eigen Lets Encrypt CN=vibeenergy.nl notAfter 24 jan 2027, tegenover CNAME 5x4susef.up.railway.app op www. qa-host.mjs is verbouwd: de UA-matrix schrijft niet meer in de bevindingen, sectie 5 meet met een echte browser en draagt het oordeel, zonder browser is het NIET GEMETEN, en nul antwoorden is een mislukte meting en geen weigering. EINDOORDEEL HOST = PASS. 9 toetsen in qa-host-conclusie.test.mjs pinnen dat vast. Overgebleven aanbeveling (niet blokkerend): apex naar Railway, DNS-wijziging dus niet uitgevoerd',
   },
 
   /* ============================================ I · EXTERNE INTEGRATIES == */
