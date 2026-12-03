@@ -14,10 +14,128 @@
    ============================================================ */
 import express from "express";
 import crypto from "node:crypto";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { witteLijst } from "../scripts/witte-lijst.mjs";
 import { maakRapportRoutes } from "./rapport/index.js";
 import { maakBeheerRoutes, sleutelgrendel } from "./rapport/beheer.js";
 import { maakNiveauRoutes } from "./rapport/intern-niveaus.js";
+import { toetsVerwijzing, meldingBij, REDEN } from "../scripts/rapport/uitgifte.mjs";
+import * as opslag from "./rapport/opslag.js";
+
+/* ============================================================================
+   §46 DOELBINDING — PER GEGEVEN ÉÉN DOEL, EN EEN WEIGERING BUITEN DAT DOEL
+   ----------------------------------------------------------------------------
+   §46 somt elf technische voorzieningen op. Tien ervan bestonden;
+   DOELBINDING bestond niet — het woord kwam in de hele boom één keer voor,
+   namelijk in de opdracht zelf. Er was geen doelregistratie per gegeven en
+   geen plek waar een gebruik buiten het vastgelegde doel wordt geweigerd.
+   Het nabije analogon, de licentiepoort, gaat over gebruiksrechten op
+   BRONDATA en niet over persoonsgegevens.
+
+   DIT IS GEEN DOCUMENT MAAR EEN GRENDEL. Een doelregister dat alleen wordt
+   AFGEDRUKT, is een belofte; §46 vraagt een technische voorziening. De
+   mailopbouw hieronder krijgt daarom niet meer de hele lead mee, maar de
+   uitkomst van `voorDoel()` — een veld dat niet bij het doel hoort, is in die
+   uitkomst simpelweg AFWEZIG en kan dus niet per ongeluk worden gerenderd.
+
+   HET SCHERPSTE GEVAL, en dat is geen theorie: de bezoekersmail. Die diende
+   één doel — de brochure leveren — en kreeg het TELEFOONNUMMER van de
+   bezoeker mee omdat het hele `lead`-object werd doorgegeven. De sjabloon
+   gebruikte het niet, dus het ging niet mee naar buiten; maar wie er morgen
+   een regel aan toevoegt, heeft het bij de hand. Dat is precies het verschil
+   tussen dataminimalisatie als gewoonte en als voorziening.
+
+   GEEN JURIDISCHE UITSPRAAK. §46 eindigt met "Neem geen definitieve
+   juridische besluiten namens de directie". Dit register legt daarom het
+   FEITELIJKE doel vast waarvoor een veld wordt gebruikt, en noemt geen
+   grondslag. Het conceptbeleid staat in docs/RELEASE-VOORWAARDEN.md V11.
+========================================================================== */
+export const DOEL = Object.freeze({
+  LEVERING: "LEVERING",
+  OPVOLGING: "OPVOLGING",
+  TEMPOGRENS: "TEMPOGRENS",
+  LOGBOEK: "LOGBOEK",
+});
+
+/**
+ * Per gegeven: waarvoor het is verzameld, en voor welke doelen het mag worden
+ * gebruikt.
+ *
+ * `doelen` IS EEN LIJST EN GEEN VLAG. Een veld kan meer dan één doel dienen —
+ * een e-mailadres is nodig om te leveren EN om op te volgen — en een
+ * tweewaardige "mag/mag niet" zou dat niet kunnen uitdrukken zonder het veld
+ * voor beide doelen vrij te geven.
+ */
+export const DOELREGISTER = Object.freeze({
+  name: {
+    waarvoor: "de aanhef in de mail aan de bezoeker en de naam in de salesmelding",
+    doelen: [DOEL.LEVERING, DOEL.OPVOLGING],
+  },
+  email: {
+    waarvoor: "de brochure afleveren en de aanvraag kunnen opvolgen",
+    doelen: [DOEL.LEVERING, DOEL.OPVOLGING, DOEL.TEMPOGRENS],
+  },
+  phone: {
+    waarvoor: "de aanvraag telefonisch opvolgen",
+    /* MET OPZET NIET `LEVERING`. Een telefoonnummer draagt niets bij aan het
+       afleveren van een brochure. */
+    doelen: [DOEL.OPVOLGING],
+  },
+  brochure: {
+    waarvoor: "weten welk document is gevraagd",
+    doelen: [DOEL.LEVERING, DOEL.OPVOLGING],
+  },
+  page: {
+    waarvoor: "weten welke pagina de aanvraag opleverde — een uitspraak over een PAGINA",
+    doelen: [DOEL.OPVOLGING],
+  },
+  ts: {
+    waarvoor: "het tijdstip van de aanvraag in de salesmelding",
+    doelen: [DOEL.OPVOLGING],
+  },
+});
+
+/**
+ * Mag dit veld voor dit doel worden gebruikt?
+ *
+ * EEN ONBEKEND VELD IS GEEN TOESTEMMING. `DOELREGISTER[veld]` geeft voor een
+ * naam als `constructor` of `__proto__` op een gewoon objectliteral een
+ * WAARDE terug, en `waarde.doelen` zou dan `undefined` zijn — wat met een
+ * `?.includes()` stil `false` oplevert maar met een `||`-terugval gevaarlijk
+ * wordt. Daarom gaat de vraag via `Object.hasOwn`.
+ */
+export function magVoorDoel(veld, doel) {
+  if (!Object.hasOwn(DOELREGISTER, veld)) {
+    return { ok: false, waarom: `'${veld}' staat niet in het doelregister` };
+  }
+  const regel = DOELREGISTER[veld];
+  if (!regel.doelen.includes(doel)) {
+    return {
+      ok: false,
+      waarom: `'${veld}' is verzameld voor ${regel.doelen.join(" en ")}, niet voor ${doel}`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Beperkt een verzameling gegevens tot wat voor dit doel mag.
+ *
+ * GEEFT EEN NIEUW OBJECT TERUG en muteert het origineel niet: een aanroeper
+ * die per ongeluk het origineel blijft gebruiken, hoort dat aan de ONTBREKENDE
+ * velden te merken en niet aan een stille verandering elders.
+ */
+export function voorDoel(doel, gegevens = {}) {
+  const toegestaan = {};
+  const geweigerd = [];
+  for (const veld of Object.keys(gegevens)) {
+    const u = magVoorDoel(veld, doel);
+    if (u.ok) toegestaan[veld] = gegevens[veld];
+    else geweigerd.push({ veld, waarom: u.waarom });
+  }
+  return { doel, toegestaan, geweigerd };
+}
 
 const app = express();
 app.set("trust proxy", 1);
@@ -107,6 +225,118 @@ const rapportage = maakRapportRoutes({
   },
 });
 app.use("/api/public/site", rapportage.routes);
+
+/* ============================================================================
+   §46 GEGEVENSINZAGE — WAT HEBBEN WIJ OVER DEZE RAPPORTAGE
+   ----------------------------------------------------------------------------
+   GEMETEN GAT. `grep -rn "inzage"` over scripts, docs, api en intelligence
+   gaf uitsluitend treffers over "terinzagelegging" in de Authority Engine.
+   Er was geen ingang, geen functie en geen toets die een aanvrager een
+   overzicht van zijn eigen gegevens geeft, terwijl §46 Gegevensinzage als
+   zelfstandige voorziening noemt.
+
+   DE AUTHENTICATIE IS DEZELFDE ALS VAN DE PDF, en dat is een keuze met een
+   reden. Er zijn drie opties, en twee ervan zijn slechter:
+
+     · een inlog per aanvrager  — vraagt een wachtwoord en dus een NIEUW
+                                  persoonsgegeven om een inzagerecht te
+                                  dienen; dat is het omgekeerde van §46;
+     · inzage op e-mailadres    — dan kan iedereen het adres van een ander
+                                  opvragen. Bovendien onmogelijk: de
+                                  contactgegevens staan niet in de
+                                  rapportopslag (`schoonAanvraag()` laat ze
+                                  vallen);
+     · de ONDERTEKENDE verwijzing die de aanvrager al per mail heeft — een
+                                  HMAC over id en vervaltijd, met dezelfde
+                                  sleutel en dezelfde vervaltermijn als de
+                                  PDF-route.
+
+   De derde is gekozen. Geen tweede mechanisme dus, en daarmee ook geen tweede
+   mechanisme dat kan achterlopen op het eerste.
+
+   WAT HET ANTWOORD DRAAGT. Per bewaard veld de WAARDE plus het doel waarvoor
+   het is bewaard, de twee termijnen, en met zoveel woorden wat er NIET is
+   bewaard. Dat laatste hoort erbij: een inzage die alleen opsomt wat er is,
+   laat de vraag "en mijn telefoonnummer dan?" onbeantwoord.
+
+   DEZELFDE 404 ALS DE PDF-ROUTE voor een onbekend én een verlopen id. Een
+   verschil zou verraden welke id's bestaan.
+========================================================================== */
+
+/** Waarom een bewaard aanvraagveld er staat. Eén regel per veld. */
+export const INZAGE_DOELEN = Object.freeze({
+  vastgoedtype: "de rapportage kiezen en opnieuw kunnen maken",
+  rol: "de rapportage op de juiste lezer richten",
+  straat: "het pand identificeren",
+  huisnummer: "het pand identificeren",
+  toevoeging: "het pand identificeren",
+  postcode: "het pand identificeren en de netcapaciteit opzoeken",
+  plaats: "het pand identificeren",
+  gemeente: "het gebiedsprofiel opzoeken",
+  vbo_id: "het pand eenduidig vastleggen (BAG-verblijfsobject)",
+  pand_id: "het pand eenduidig vastleggen (BAG-pand)",
+  synthetisch: "markeren dat dit geen echte aanvraag is",
+  doelstelling: "de rapportage op de vraag richten",
+  kwalificatie: "een uitspraak over het PAND, niet over de aanvrager",
+  intentie: "een uitspraak over het PAND, niet over de aanvrager",
+  herkomst_url: "weten welke pagina de aanvraag opleverde — een pad op de eigen site",
+  campagne: "weten welke campagne de aanvraag opleverde",
+});
+
+/* Wat deze opslag met opzet NIET bewaart. Dit staat in het antwoord omdat een
+   inzage zonder die kant onvolledig is. */
+export const INZAGE_NIET_BEWAARD = Object.freeze([
+  { wat: "naam", waar: "het CRM — api/rapport/opslag.js · schoonAanvraag() laat dit veld vallen" },
+  { wat: "e-mailadres", waar: "het CRM, en in de verstuurde mail" },
+  { wat: "telefoonnummer", waar: "het CRM" },
+  { wat: "IP-adres", waar: "nergens bewaard; alleen in het geheugen voor de tempogrens" },
+]);
+
+app.get("/r/:id/inzage", (req, res) => {
+  const { id } = req.params;
+  const u = toetsVerwijzing({ rapportId: id, t: req.query.t, s: req.query.s });
+  if (!u.ok) {
+    const m = meldingBij(u.reden);
+    return res.status(m.status).json({ ok: false, fout: u.reden, kop: m.kop, waarom: m.tekst });
+  }
+  const meta = opslag.lees(id);
+  if (!meta || opslag.isVerlopen(meta)) {
+    const m = meldingBij(REDEN.VERLOPEN);
+    return res.status(m.status).json({ ok: false, fout: REDEN.VERLOPEN, kop: m.kop, waarom: m.tekst });
+  }
+
+  const bewaard = [];
+  for (const [veld, waarde] of Object.entries(meta.aanvraag || {})) {
+    bewaard.push({
+      veld,
+      waarde,
+      /* EEN VELD ZONDER VASTGELEGD DOEL IS EEN BEVINDING EN GEEN LEEG VELD.
+         Zou `schoonAanvraag()` een veld toelaten dat hier niet staat, dan
+         hoort de aanvrager dat te LEZEN in plaats van het niet te zien. */
+      doel: Object.hasOwn(INZAGE_DOELEN, veld)
+        ? INZAGE_DOELEN[veld]
+        : "GEEN DOEL VASTGELEGD — dit veld hoort hier te worden verantwoord",
+    });
+  }
+
+  return res.json({
+    ok: true,
+    rapport_id: id,
+    status: meta.status,
+    aangemaakt: meta.aangemaakt,
+    vervalt: meta.vervalt,
+    bewaard,
+    niet_bewaard: INZAGE_NIET_BEWAARD,
+    termijn: {
+      wat: "de rapportage en alles hierboven worden op de vervaldatum verwijderd",
+      instelbaar_met: "RAPPORT_BEWAARTERMIJN_MS",
+      verwijdering_op_verzoek:
+        "een verzoek op dit rapport_id kan eerder worden uitgevoerd; "
+        + "zie docs/RELEASE-VOORWAARDEN.md V11",
+    },
+  });
+});
+
 app.use("/", rapportage.uitgifteRoutes);
 
 /* ---------------------------------------------------------------------------
@@ -223,6 +453,37 @@ app.get("/api/intern/rapportage/toestand", sleutelgrendel(), (req, res) => {
     crm: { modus: rapportage.crm.modus },
   });
 });
+
+/* ----------------------------------------------------------------------------
+   §46 DOELBINDING, DE VASTLEGGING — opvraagbaar, achter de grendel
+   ----------------------------------------------------------------------------
+   §46 vraagt doelbinding als VOORZIENING; die staat hierboven en wordt in de
+   brochureroute afgedwongen. Dit is de andere helft: het register moet ook te
+   LEZEN zijn, anders is niet te controleren waarvoor een gegeven is verzameld
+   zonder de code te openen.
+
+   ACHTER DE SLEUTELGRENDEL en niet publiek, en dat is geen voorzichtigheid.
+   Het register vertelt precies welke velden deze API verzamelt; dat is
+   inrichtingsinformatie en hoort bij de interne routes. Wat een AANVRAGER
+   mag weten, staat in `GET /r/:id/inzage` — daar met zijn eigen gegevens
+   erbij.
+
+   HET DRAAGT GEEN ENKELE WAARDE. Alleen veldnamen, doelen en toelichtingen.
+-------------------------------------------------------------------------- */
+app.get("/api/intern/privacy/doelbinding", sleutelgrendel(), (_req, res) => res.json({
+  ok: true,
+  doelen: Object.values(DOEL),
+  register: Object.fromEntries(
+    Object.entries(DOELREGISTER).map(([veld, r]) => [veld, { waarvoor: r.waarvoor, doelen: r.doelen }]),
+  ),
+  /* WAT DE RAPPORTOPSLAG BEWAART is een andere verzameling dan wat de
+     brochureroute verzamelt; beide staan hier, zodat een lezer niet hoeft te
+     raden welk register bij welke route hoort. */
+  rapportopslag: INZAGE_DOELEN,
+  niet_bewaard: INZAGE_NIET_BEWAARD,
+  conceptbeleid: "docs/RELEASE-VOORWAARDEN.md V11 — ter vaststelling door de directie",
+}));
+
 if (STUB) app.get("/__stub/sent", (_req, res) => res.json(stubSent));
 
 /* ---------- Resend ---------- */
@@ -328,13 +589,35 @@ app.post("/api/brochure", async (req, res) => {
   const ts = new Date().toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", dateStyle: "full", timeStyle: "short" });
   const lead = { name, email, phone, brochure, page: brochure.page, ts };
 
+  /* ==========================================================================
+     §46 DOELBINDING, HIER AFGEDWONGEN EN NIET ALLEEN BESCHREVEN.
+
+     De twee mails dienen TWEE VERSCHILLENDE DOELEN, en krijgen daarom twee
+     verschillende verzamelingen. `voorDoel()` laat weg wat niet bij het doel
+     hoort; een sjabloon kan dus niet renderen wat het niet mag hebben.
+
+     Wat er wordt geweigerd, gaat naar het logboek — met de VELDNAAM en de
+     reden, nooit met de waarde. Een doelbinding die stil weglaat, is niet te
+     controleren.
+     ====================================================================== */
+  const voorOpvolging = voorDoel(DOEL.OPVOLGING, lead);
+  const voorLevering = voorDoel(DOEL.LEVERING, lead);
+  for (const uitkomst of [voorOpvolging, voorLevering]) {
+    for (const g of uitkomst.geweigerd) {
+      /* DE VELDNAAM EN DE REDEN, NOOIT DE WAARDE. Een logregel met het
+         telefoonnummer erin zou de minimalisatie die hier wordt afgedwongen,
+         op dezelfde regel weer ongedaan maken. */
+      console.log(`[doelbinding] doel=${uitkomst.doel} geweigerd=${g.veld} reden=${g.waarom}`);
+    }
+  }
+
   // 1) salesmail — verplicht voor succes
   const sales = await resendSend({
     from: FROM,
     to: [SALES],
     reply_to: email,
     subject: `Nieuwe brochureaanvraag — ${brochure.title}`,
-    html: salesHtml(lead),
+    html: salesHtml(voorOpvolging.toegestaan),
   }, `brochure-sales-${dedupeKey}`);
 
   if (!sales.ok) {
@@ -348,7 +631,9 @@ app.post("/api/brochure", async (req, res) => {
     to: [email],
     reply_to: SALES,
     subject: `Uw Vibe Energy brochure — ${brochure.title}`,
-    html: visitorHtml(lead),
+    /* LEVERING, en dus ZONDER telefoonnummer, zonder bronpagina en zonder
+       tijdstip. Die drie dienen de opvolging en niet de levering. */
+    html: visitorHtml(voorLevering.toegestaan),
   }, `brochure-visitor-${dedupeKey}`);
 
   return res.json({ ok: true, id: sales.id, visitorMail: !!visitor.ok });
@@ -356,5 +641,27 @@ app.post("/api/brochure", async (req, res) => {
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: "not_found" }));
 
+/* ----------------------------------------------------------------------------
+   DE INGANG — EN UITSLUITEND ALS DIT BESTAND ZELF WORDT UITGEVOERD
+   ----------------------------------------------------------------------------
+   `app.listen()` stond hier zonder voorwaarde. Daardoor was dit bestand niet
+   te IMPORTEREN: een toets die het doelregister of de inzagetabel wil lezen,
+   startte er een server bij op `PORT` of 3000 — en in een werkboom waar
+   tientallen sessies draaien, is dat een poortbotsing die als een defect
+   leest.
+
+   ALLE BESTAANDE AANROEPERS SPAWNEN DIT BESTAND (`node server.js`), gemeten
+   over de hele boom: `api/test/api.test.mjs:50`,
+   `api/test/sec47-adversarieel.test.mjs` en
+   `scripts/release/test/apibouwpoort.test.mjs`. Voor hen verandert er niets;
+   het startcommando in `api/package.json` blijft `node server.js`.
+-------------------------------------------------------------------------- */
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`[brochure-api] listening on :${port} (stub=${STUB}, key=${RESEND_API_KEY ? "present" : "MISSING"})`));
+const IS_HOOFDMODULE = Boolean(process.argv[1])
+  && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+
+if (IS_HOOFDMODULE) {
+  app.listen(port, () => console.log(`[brochure-api] listening on :${port} (stub=${STUB}, key=${RESEND_API_KEY ? "present" : "MISSING"})`));
+}
+
+export { app };

@@ -465,7 +465,7 @@ controle(9, 'geen onbedoeld openbare beheerroutes', (set) => {
 });
 
 /* ----------------------------------------------------------------------- 10 */
-controle(10, '§45 · elk gevolgd bestand heeft precies één classificatie', () => {
+controle(10, 'elk gevolgd bestand heeft precies één classificatie', () => {
   /* ==========================================================================
      DIT IS EEN ANDERE NOEMER DAN DE NEGEN HIERBOVEN, en dat is de hele reden
      dat deze controle bestaat.
