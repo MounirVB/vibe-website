@@ -1,0 +1,151 @@
+/* ============================================================================
+   TOETS — DE OPLEVERING KAN NIET MEER UIT DE PAS LOPEN
+   ----------------------------------------------------------------------------
+   §80: "De vorige ZIP vertegenwoordigde niet de definitieve commit. Voorkom
+   herhaling."
+
+   DE DRIE AFWIJKINGEN HADDEN ÉÉN OORZAAK, en dat is gemeten:
+
+     het manifest noemde 4bcf83a met drie ongecommitte wijzigingen
+     de repository stond op b44ac7d
+     de artefactmeting IN het pakket zei 1130 intern, de repository 1201
+
+   Alle drie waren op hun eigen moment juist. Het pakket, de commit en de
+   metingen kwamen uit drie verschillende momenten, en dat is precies wat
+   `scripts/oplevering.mjs` onmogelijk maakt.
+
+   DEZE TOETS BEWAAKT DE DRIE GRENZEN die dat afdwingen, en hij draait het
+   script NIET: de metingen duren samen minuten en een toetssuite die dat doet,
+   wordt niet meer gedraaid. Hij meet de EIGENSCHAPPEN van het script, en dat
+   is precies genoeg om te zien of de grenzen er nog staan.
+   ========================================================================== */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+import { METINGEN, werkboomstaat } from '../oplevering.mjs';
+
+const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SCRIPT = join(WORTEL, 'scripts', 'oplevering.mjs');
+
+function zonderCommentaar(bron) {
+  return bron
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .split('\n').map((r) => r.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
+}
+
+describe('grens 1 · een vuile werkboom stopt de oplevering', () => {
+  test('het script weigert met exitcode 1 en noemt de bestanden', () => {
+    /* Dit draait het script WEL, maar met --droog: dan stopt hij op de
+       werkboomcontrole en komt hij nooit bij de metingen. Dat is de hele
+       grens, en hij is in een seconde te meten. */
+    const staat = werkboomstaat();
+    const r = spawnSync(process.execPath, [SCRIPT, '--droog'], {
+      cwd: WORTEL, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 600000,
+    });
+    if (staat.schoon) {
+      /* Met een schone boom hoort hij NIET op deze grens te stoppen. Dan
+         draait hij door naar de metingen, en die duren te lang voor een
+         toets — dus hier wordt alleen gemeten dat de weigering niet valt. */
+      assert.ok(!/GESTOPT — de werkboom is niet schoon/.test(r.stdout + r.stderr),
+        'de boom is schoon en toch weigert het script; dan is de controle omgekeerd');
+      return;
+    }
+    assert.equal(r.status, 1, 'een vuile boom hoort exitcode 1 te geven en geen waarschuwing');
+    assert.match(r.stderr, /GESTOPT — de werkboom is niet schoon/);
+    assert.match(r.stderr, /Commit eerst, of draai met --toch/,
+      'de melding hoort te zeggen WAT de lezer moet doen');
+    for (const b of staat.bestanden.slice(0, 3)) {
+      assert.ok(r.stderr.includes(b), `het gewijzigde bestand '${b}' staat niet in de melding`);
+    }
+  });
+
+  test('--toch bestaat, en dan komt de vuile stand IN het verslag', () => {
+    /* Een ontsnapping zonder spoor is erger dan geen ontsnapping: dan is een
+       pakket uit een bewegende boom niet van een schoon pakket te
+       onderscheiden. */
+    const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
+    assert.match(code, /const TOCH = argv\.includes\('--toch'\)/);
+    assert.match(code, /ongecommitte_bestanden: staat\.schoon \? \[\] : staat\.bestanden/,
+      'de lijst gewijzigde bestanden hoort in oplevering.json te komen');
+  });
+});
+
+describe('grens 2 · de metingen komen uit DEZE run', () => {
+  test('elke meting draait een opdracht en leest geen bestaand bestand', () => {
+    for (const m of METINGEN) {
+      assert.ok(Array.isArray(m.opdracht) && m.opdracht.length > 0,
+        `${m.naam} heeft geen opdracht; dan komt zijn uitkomst uit een eerder bestand`);
+      assert.ok(m.opdracht[0].endsWith('.mjs'), `${m.naam}: '${m.opdracht[0]}' is geen script`);
+      assert.ok(existsSync(join(WORTEL, m.opdracht[0])),
+        `${m.naam}: het script '${m.opdracht[0]}' bestaat niet`);
+      assert.ok(m.bestand && m.bestand.endsWith('.txt'), `${m.naam} schrijft zijn uitkomst nergens weg`);
+      assert.ok(m.wat && m.wat.length > 15, `${m.naam} zegt niet WAT hij meet`);
+      assert.equal(typeof m.blokkeert, 'boolean', `${m.naam} zegt niet of hij de oplevering blokkeert`);
+    }
+  });
+
+  test('de negen metingen dekken de poorten die deze ronde heeft gebouwd', () => {
+    /* De verwachting staat als literal: een poort die stil uit deze lijst
+       verdwijnt, is een poort die niet meer in het opleverpakket zit. */
+    assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
+      'authority', 'cta-classificatie', 'gebiedsprofielen', 'geheimenscan',
+      'publiek-artefact', 'qa-host', 'requirements', 'secretaudit', 'suite',
+    ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
+  });
+
+  test('precies één meting mag falen zonder te blokkeren, en dat is de productie-apex', () => {
+    /* `qa-host.mjs` meet de PRODUCTIE-apex, en die weigert echte browsers met
+       403/400. Dat is releasevoorwaarde V8 en geen reden om geen pakket te
+       kunnen maken — maar het mag ook niet stil doorgaan voor een ANDERE
+       poort. `secretaudit` blokkeert niet omdat hij LOKAAL meldt zodra er een
+       geheim in de historie staat, en dat staat er (V7). */
+    const nietBlokkerend = METINGEN.filter((m) => !m.blokkeert).map((m) => m.naam).sort();
+    assert.deepEqual(nietBlokkerend, ['qa-host', 'secretaudit'],
+      'een andere meting mag nu falen zonder de oplevering te stoppen; dat hoort een besluit te zijn');
+  });
+});
+
+describe('grens 3 · na het bouwen wordt de boom opnieuw gemeten', () => {
+  test('het script meet de staat voor EN na, en meldt het verschil', () => {
+    const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
+    assert.match(code, /const naStaat = werkboomstaat\(\)/,
+      'zonder een tweede meting is niet te zien of een meetstap de boom heeft veranderd');
+    assert.match(code, /reproduceerbaar/);
+    assert.match(code, /werkboom_schoon_voor/);
+    assert.match(code, /werkboom_schoon_na/);
+  });
+
+  test('werkboomstaat() noemt de commit en de tak, niet alleen schoon of niet', () => {
+    const s = werkboomstaat();
+    assert.equal(typeof s.schoon, 'boolean');
+    assert.match(s.commit, /^[0-9a-f]{40}$/);
+    assert.ok(s.tak && s.tak.length > 0);
+    assert.ok(Array.isArray(s.bestanden));
+    assert.equal(s.bestanden.length, s.aantal);
+  });
+});
+
+describe('het script verzint niets', () => {
+  test('het leest geen eerder meetbestand uit uitvoer/', () => {
+    /* DE OORZAAK VAN DE AFWIJKING, in één regel: het oude script kopieerde
+       `uitvoer/oplevering-ronde3-metingen/`, een map die op een ANDER moment
+       was gevuld. Daardoor zat er een meting van gisteren in een pakket van
+       vandaag. */
+    const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
+    assert.ok(!/oplevering-ronde3-metingen/.test(code),
+      'het script kopieert nog een eerder gevulde metingenmap; dan kan de meting opnieuw uit de pas lopen');
+  });
+
+  test('het maakt de ZIP niet zelf', () => {
+    /* De scheiding blijft: dit script verzamelt en meet, pakket.mjs verpakt
+       en verifieert met het manifest en de SHA-256 per bestand. */
+    const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
+    assert.ok(!/createWriteStream|zlib|archiver/.test(code));
+    assert.match(readFileSync(SCRIPT, 'utf8'), /scripts\/pakket\.mjs/,
+      'het script hoort te zeggen hoe de ZIP wordt gemaakt');
+  });
+});

@@ -1,0 +1,358 @@
+#!/usr/bin/env node
+/* ============================================================================
+   DE OPLEVERING — ÉÉN RUN, ÉÉN COMMIT, ÉÉN METING
+   ----------------------------------------------------------------------------
+   §80 van de Final Completion-opdracht: "De vorige ZIP vertegenwoordigde niet
+   de definitieve commit. Voorkom herhaling. Genereer de definitieve oplevering
+   uitsluitend vanuit de definitieve gecontroleerde commit."
+
+   ───────────────── DE DRIE AFWIJKINGEN HADDEN ÉÉN OORZAAK ───────────────────
+   De directie noemde drie verschillen tussen de ronde-3-ZIP en de repository:
+
+     SHA 4bcf83a in plaats van b44ac7d
+     drie ongecommitte wijzigingen
+     1130 interne artefacten in plaats van 1201
+
+   Nagemeten zijn dat niet drie fouten maar ÉÉN: het pakket is gebouwd uit een
+   boom die nog bewoog. Het manifest noemt 4bcf83a met drie ongecommitte
+   wijzigingen — de documentwijzigingen van V8, die daarna in b44ac7d landden.
+   En `03-metingen/publiek-artefact.txt` in dat pakket zegt 1130 omdat die
+   meting dateerde van vóór de laatste 71 profielcommits.
+
+   Het pakket, de commit en de metingen kwamen dus uit drie verschillende
+   momenten. Elk van die drie was op zijn eigen moment juist.
+
+   ───────────────── WAT DIT SCRIPT DAARAAN VERANDERT ─────────────────────────
+   Het weigert te bouwen uit een boom die nog beweegt, en het DRAAIT de
+   metingen zelf in dezelfde run. Daarmee is er geen moment meer waarop de drie
+   kunnen uiteenlopen:
+
+     1. WERKBOOM SCHOON, anders stopt het. Niet met een waarschuwing: met
+        exitcode 1 en de lijst gewijzigde bestanden. `--toch` bestaat, en dan
+        komt de vuile stand MET de lijst in het manifest terecht — want een
+        pakket dat zwijgt over zijn herkomst is erger dan een pakket dat het
+        toegeeft.
+     2. DE METINGEN KOMEN UIT DEZE RUN. Suite, poorten en artefactaantallen
+        worden hier gedraaid en weggeschreven, niet uit een eerder bestand
+        gelezen. Een meting van gisteren in een pakket van vandaag is precies
+        wat er is misgegaan.
+     3. DE COMMIT STAAT IN ELK BESTAND dat dit script schrijft, en in de
+        manifestkop. Eén SHA, overal dezelfde.
+     4. NA HET BOUWEN WORDT DE BOOM OPNIEUW GEMETEN. Heeft een meetstap zelf
+        een bestand gewijzigd — en dat gebeurt: de SEO-keten schrijft naar de
+        wortel — dan is het pakket niet reproduceerbaar en zegt dit script dat.
+
+   ───────────────── WAT HET NIET DOET ────────────────────────────────────────
+   Het maakt de ZIP niet. Dat doet `scripts/pakket.mjs`, met het manifest, de
+   SHA-256 per bestand en de secretscontrole. Die scheiding blijft: dit script
+   verzamelt en meet, dat script verpakt en verifieert.
+   ========================================================================== */
+import {
+  existsSync, mkdirSync, cpSync, writeFileSync, statSync, rmSync,
+} from 'node:fs';
+import { join, dirname, resolve, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const WORTEL = resolve(HIER, '..');
+
+const argv = process.argv.slice(2);
+const vlag = (n, d = null) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d : argv[i + 1]; };
+const DROOG = argv.includes('--droog');
+const TOCH = argv.includes('--toch');
+const SNEL = argv.includes('--snel');
+const UIT = resolve(vlag('uit', join(WORTEL, 'uitvoer', 'oplevering')));
+
+const git = (...args) => {
+  try { return execFileSync('git', args, { cwd: WORTEL, encoding: 'utf8' }).trim(); } catch { return null; }
+};
+
+/* ============================================================================
+   1 · DE WERKBOOM
+   ========================================================================== */
+export function werkboomstaat() {
+  const vuil = git('status', '--porcelain') || '';
+  const regels = vuil.split('\n').filter(Boolean);
+  return {
+    schoon: regels.length === 0,
+    aantal: regels.length,
+    bestanden: regels.map((r) => r.slice(3)),
+    commit: git('rev-parse', 'HEAD'),
+    kort: git('rev-parse', '--short=12', 'HEAD'),
+    tak: git('rev-parse', '--abbrev-ref', 'HEAD'),
+  };
+}
+
+/* ============================================================================
+   2 · DE METINGEN, IN DEZE RUN
+   ----------------------------------------------------------------------------
+   Elke stap noemt wat hij meet, wat hij wegschrijft, en of een niet-nul
+   exitcode de oplevering moet blokkeren. Dat laatste onderscheid is er omdat
+   één poort in deze repository met reden rood staat: `qa-host.mjs` meet de
+   PRODUCTIE-apex, en die weigert echte browsers. Dat is een releasevoorwaarde
+   (V8) en geen reden om geen pakket te kunnen maken — maar het hoort wel in de
+   uitkomst te staan.
+   ========================================================================== */
+export const METINGEN = [
+  {
+    naam: 'suite', bestand: 'suite.txt', blokkeert: true,
+    opdracht: ['scripts/toets.mjs'],
+    wat: 'de volledige centrale testsuite',
+  },
+  {
+    naam: 'publiek-artefact', bestand: 'publiek-artefact.txt', blokkeert: true,
+    opdracht: ['scripts/publiek-artefact.mjs'],
+    wat: 'de allowlist van de webroot en de artefactaantallen',
+  },
+  {
+    naam: 'cta-classificatie', bestand: 'cta-classificatie.txt', blokkeert: true,
+    opdracht: ['scripts/seo/classificeer.mjs', '--controle'],
+    wat: 'de geclassificeerde stand tegen wat er in de pagina\'s staat',
+  },
+  {
+    naam: 'secretaudit', bestand: 'secretaudit.txt', blokkeert: false,
+    opdracht: ['scripts/release/secretaudit.mjs'],
+    wat: 'geheimen in de werkboom, de historie en de artefacten',
+  },
+  {
+    naam: 'geheimenscan', bestand: 'geheimenscan.txt', blokkeert: true,
+    opdracht: ['intelligence/ops/geheimenscan.mjs'],
+    wat: 'credentialvormen in de gevolgde bestanden',
+  },
+  {
+    naam: 'gebiedsprofielen', bestand: 'gebiedsprofielen-vorm.txt', blokkeert: true,
+    opdracht: ['scripts/rapport/gebiedsprofielen/cli.mjs', '--migreer', '--droog'],
+    wat: 'of alle bewaarde profielen dezelfde vorm hebben',
+  },
+  {
+    naam: 'authority', bestand: 'authority.txt', blokkeert: true,
+    opdracht: ['scripts/authority/maak-bulletin.mjs', '--offline'],
+    wat: 'de Authority-keten, offline en dus zonder netwerkverzoek',
+  },
+  {
+    naam: 'requirements', bestand: 'requirements-controle.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/requirements.mjs', '--controle'],
+    wat: 'of de centrale requirementsmatrix klopt met de werkelijkheid',
+  },
+  {
+    naam: 'qa-host', bestand: 'qa-host.txt', blokkeert: false,
+    opdracht: ['scripts/seo/qa-host.mjs'],
+    wat: 'de productie-apex en de canonicalisatie — staat met reden op FAIL, zie V8',
+  },
+];
+
+export function meet({ map, snel = false }) {
+  const uit = [];
+  for (const m of METINGEN) {
+    if (snel && m.naam !== 'requirements') {
+      uit.push({ ...m, status: 'OVERGESLAGEN', waarom: '--snel: alleen de matrixcontrole is gedraaid' });
+      continue;
+    }
+    const t0 = Date.now();
+    const r = spawnSync(process.execPath, m.opdracht, {
+      cwd: WORTEL, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+    });
+    const ms = Date.now() - t0;
+    const tekst = `# ${m.wat}\n# opdracht: node ${m.opdracht.join(' ')}\n`
+      + `# gedraaid op ${new Date().toISOString()}\n# exitcode ${r.status}\n\n`
+      + `${r.stdout || ''}${r.stderr ? `\n--- stderr ---\n${r.stderr}` : ''}`;
+    if (map) writeFileSync(join(map, m.bestand), tekst);
+    uit.push({
+      naam: m.naam, bestand: m.bestand, blokkeert: m.blokkeert, wat: m.wat,
+      exitcode: r.status, ms, status: r.status === 0 ? 'PASS' : 'FAIL',
+    });
+  }
+  return uit;
+}
+
+/* ============================================================================
+   3 · DE POSTEN
+   ========================================================================== */
+const ontbreekt = [];
+const opgenomen = [];
+
+function neem({ van, naar, wat, waarom_als_weg }) {
+  const bron = resolve(van);
+  if (!existsSync(bron)) {
+    ontbreekt.push({ wat, pad: relative(WORTEL, bron), waarom: waarom_als_weg });
+    return false;
+  }
+  const doel = join(UIT, naar);
+  if (!DROOG) {
+    mkdirSync(dirname(doel), { recursive: true });
+    cpSync(bron, doel, { recursive: true });
+  }
+  const st = statSync(bron);
+  opgenomen.push({
+    wat, van: relative(WORTEL, bron), naar,
+    soort: st.isDirectory() ? 'map' : 'bestand',
+    bytes: st.isDirectory() ? null : st.size,
+  });
+  return true;
+}
+
+/* ---------------------------------------------------------------------- CLI */
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const staat = werkboomstaat();
+
+  console.log('OPLEVERING');
+  console.log('='.repeat(92));
+  console.log('');
+  console.log(`  commit     ${staat.commit}`);
+  console.log(`  tak        ${staat.tak}`);
+  console.log(`  werkboom   ${staat.schoon ? 'schoon' : `${staat.aantal} gewijzigd bestand(en)`}`);
+  console.log(`  doelmap    ${UIT}${DROOG ? '  — DROOG, er wordt niets geschreven' : ''}`);
+  console.log('');
+
+  /* GRENS 1. Een pakket uit een bewegende boom is niet reproduceerbaar, en
+     dat is precies wat er de vorige keer is gebeurd. */
+  if (!staat.schoon && !TOCH) {
+    console.error('GESTOPT — de werkboom is niet schoon.');
+    console.error('');
+    for (const b of staat.bestanden.slice(0, 20)) console.error(`  ${b}`);
+    if (staat.bestanden.length > 20) console.error(`  … en nog ${staat.bestanden.length - 20}`);
+    console.error('');
+    console.error('Een pakket uit een bewegende boom noemt een commit die niet draagt wat erin zit.');
+    console.error('Commit eerst, of draai met --toch; dan komt deze lijst IN het manifest.');
+    process.exit(1);
+  }
+
+  if (!DROOG) {
+    rmSync(UIT, { recursive: true, force: true });
+    mkdirSync(join(UIT, '03-metingen'), { recursive: true });
+  }
+
+  /* ---- de metingen, in deze run ---- */
+  console.log('METINGEN — gedraaid in DEZE run, niet uit een eerder bestand gelezen');
+  const uitslagen = meet({ map: DROOG ? null : join(UIT, '03-metingen'), snel: SNEL });
+  for (const u of uitslagen) {
+    const merk = u.status === 'PASS' ? 'PASS' : u.status === 'OVERGESLAGEN' ? '—   ' : 'FAIL';
+    const extra = u.status === 'FAIL' && !u.blokkeert ? '  (blokkeert niet, zie de releasevoorwaarden)' : '';
+    console.log(`  ${merk}  ${String(u.naam).padEnd(20)} ${u.ms ? `${String(u.ms).padStart(7)} ms` : ''}${extra}`);
+  }
+  const geblokkeerd = uitslagen.filter((u) => u.blokkeert && u.status === 'FAIL');
+  console.log('');
+
+  /* ---- de posten ---- */
+  neem({
+    van: join(WORTEL, 'uitvoer', 'voorbeelden-ronde3'), naar: '01-voorbeeldrapportages',
+    wat: 'de voorbeeldrapportages met hun technische bijlagen',
+    waarom_als_weg: 'draai eerst: node scripts/rapport/cli.mjs --voorbeelden --map uitvoer/voorbeelden-ronde3',
+  });
+  neem({
+    van: join(WORTEL, 'uitvoer', 'browserreizen', 'afdrukken'), naar: '02-schermafdrukken',
+    wat: 'de schermafdrukken van de browserreizen',
+    waarom_als_weg: 'draai eerst: node scripts/browsertest-twaalf.mjs',
+  });
+  neem({
+    van: join(WORTEL, 'uitvoer', 'browserreizen', 'twaalf-reizen.json'), naar: '02-schermafdrukken/twaalf-reizen.json',
+    wat: 'het verslag van de browserreizen',
+    waarom_als_weg: 'draai eerst: node scripts/browsertest-twaalf.mjs',
+  });
+  neem({
+    van: join(WORTEL, 'docs', 'RELEASE-VOORWAARDEN.md'), naar: '04-besluiten/RELEASE-VOORWAARDEN.md',
+    wat: 'de releasevoorwaarden', waarom_als_weg: 'dit bestand hoort in de repository te staan',
+  });
+  neem({
+    van: join(WORTEL, 'docs', 'strategisch-dossier'), naar: '05-dossier',
+    wat: 'het strategisch dossier met de letterlijke opdracht en de requirementsmatrix',
+    waarom_als_weg: 'het dossier hoort in de repository te staan (§4)',
+  });
+  neem({
+    van: join(WORTEL, 'uitvoer', 'reviews-ronde3'), naar: '06-reviews',
+    wat: 'de onafhankelijke reviews', waarom_als_weg: 'de reviews zijn nog niet weggeschreven',
+  });
+  neem({
+    van: join(WORTEL, 'data', 'gebiedsprofielen', 'index.json'), naar: '07-gebiedsprofielen/index.json',
+    wat: 'de index van de gebiedsprofielen',
+    waarom_als_weg: 'draai eerst de profielbouw',
+  });
+  neem({
+    van: join(WORTEL, 'data', 'seo', 'paginaclassificatie.json'), naar: '08-website/paginaclassificatie.json',
+    wat: 'de classificatie van alle publieke pagina\'s',
+    waarom_als_weg: 'draai eerst: node scripts/seo/classificeer.mjs',
+  });
+  neem({
+    van: join(WORTEL, 'data', 'seo', 'vlaggen.json'), naar: '08-website/vlaggen.json',
+    wat: 'de feature flags per rapportagetype, met de reden per besluit',
+    waarom_als_weg: 'dit bestand hoort in de repository te staan',
+  });
+
+  /* ---- het verslag ---- */
+  const matrix = (() => {
+    try {
+      const r = spawnSync(process.execPath, ['docs/strategisch-dossier/requirements.mjs', '--json'], {
+        cwd: WORTEL, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+      });
+      return JSON.parse(r.stdout).per_status;
+    } catch { return null; }
+  })();
+
+  const naStaat = werkboomstaat();
+  const reproduceerbaar = naStaat.aantal === staat.aantal;
+
+  const samen = {
+    _wat: 'Deze oplevering is in ÉÉN run gemaakt: dezelfde commit, dezelfde metingen, hetzelfde moment. '
+      + 'Zie de kop van scripts/oplevering.mjs voor waarom dat er in deze ronde toe doet.',
+    commit: staat.commit,
+    commit_kort: staat.kort,
+    tak: staat.tak,
+    werkboom_schoon_voor: staat.schoon,
+    werkboom_schoon_na: naStaat.schoon,
+    reproduceerbaar,
+    ongecommitte_bestanden: staat.schoon ? [] : staat.bestanden,
+    gepusht: false,
+    uitgerold: false,
+    metingen: uitslagen,
+    matrix_per_status: matrix,
+    opgenomen,
+    ontbreekt,
+    opgemaakt: new Date().toISOString(),
+  };
+
+  if (!DROOG) {
+    writeFileSync(join(UIT, 'oplevering.json'), `${JSON.stringify(samen, null, 2)}\n`);
+    writeFileSync(join(UIT, 'INHOUD.md'), [
+      '# Inhoud van deze oplevering', '',
+      `Gemaakt in één run op commit \`${staat.kort}\` (tak \`${staat.tak}\`).`,
+      `Werkboom bij het bouwen: **${staat.schoon ? 'schoon' : `${staat.aantal} gewijzigd bestand(en)`}**.`,
+      `Na het bouwen: **${naStaat.schoon ? 'schoon' : `${naStaat.aantal} gewijzigd`}** — ${reproduceerbaar ? 'geen meetstap heeft de boom veranderd' : 'een meetstap HEEFT de boom veranderd; zie oplevering.json'}.`,
+      '', '`PUSHED = NO` · `DEPLOYED = NO`', '',
+      '## De metingen van deze run', '',
+      '| meting | uitkomst | duur | wat er is gemeten |', '|---|---|---|---|',
+      ...uitslagen.map((u) => `| \`${u.bestand || u.naam}\` | ${u.status}${u.status === 'FAIL' && !u.blokkeert ? ' (blokkeert niet)' : ''} | ${u.ms ? `${(u.ms / 1000).toFixed(1)} s` : '—'} | ${u.wat} |`),
+      '', '## De posten', '',
+      '| wat | uit | in het pakket |', '|---|---|---|',
+      ...opgenomen.map((o) => `| ${o.wat} | \`${o.van}\` | \`${o.naar}\` |`),
+      '', ontbreekt.length ? '## Wat er ontbreekt' : '## Er ontbreekt niets', '',
+      ...(ontbreekt.length
+        ? ['| wat | verwacht pad | waarom |', '|---|---|---|',
+          ...ontbreekt.map((o) => `| ${o.wat} | \`${o.pad}\` | ${o.waarom} |`)]
+        : ['Alle posten zijn opgenomen.']),
+      '',
+    ].join('\n'));
+  }
+
+  console.log(`POSTEN     ${opgenomen.length} opgenomen, ${ontbreekt.length} ontbreekt`);
+  for (const o of ontbreekt) console.log(`  ONTBREEKT  ${o.wat}\n    ${o.waarom}`);
+  console.log('');
+  if (!reproduceerbaar) {
+    console.log('LET OP — een meetstap heeft de werkboom veranderd. Het pakket is dan niet');
+    console.log('reproduceerbaar uit deze commit. Dat staat in oplevering.json.');
+    console.log('');
+  }
+  console.log('='.repeat(92));
+  if (geblokkeerd.length) {
+    console.error(`EINDOORDEEL = FAIL — ${geblokkeerd.length} blokkerende meting(en): ${geblokkeerd.map((u) => u.naam).join(', ')}`);
+    process.exit(1);
+  }
+  if (ontbreekt.length) {
+    console.log(`EINDOORDEEL = INCOMPLEET — ${ontbreekt.length} post(en) ontbreken; ONTBREEKT staat in INHOUD.md`);
+    process.exit(1);
+  }
+  console.log('EINDOORDEEL = PASS');
+  console.log('');
+  console.log('Maak de ZIP met:');
+  console.log(`  node scripts/pakket.mjs --bron ${relative(WORTEL, UIT)} --naam Vibe-Acquisition-Engine-Final-Completion-Review.zip`);
+}

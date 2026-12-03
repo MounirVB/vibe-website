@@ -108,8 +108,8 @@ export const REQUIREMENTS = [
     implementatie: ['scripts/oplevering.mjs'],
     test: ['scripts/test/oplevering-consistentie.test.mjs'],
     review: 'de drie afwijkingen van de ronde-3-ZIP zijn herleid tot één oorzaak',
-    afhankelijk: [], status: STATUS.NIET_AFGEROND,
-    bewijs: null,
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'scripts/oplevering.mjs weigert een vuile werkboom met exitcode 1 en de lijst gewijzigde bestanden (gemeten), draait alle 9 metingen IN dezelfde run in plaats van een eerder bestand te kopieren, en meet de werkboom opnieuw NA het bouwen zodat een meetstap die zelf iets wijzigt opvalt. 9 toetsen, waaronder een haak die controleert dat het script de oude metingenmap niet meer kopieert — dat kopieren was de oorzaak van de 1130-versus-1201-afwijking',
   },
 
   /* ============================================ B · COMMERCIËLE KETEN ==== */
