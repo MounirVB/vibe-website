@@ -23,6 +23,65 @@
    expliciet. Die twee worden voortdurend verward, en de verwarring kost
    ondernemers maanden: dat er in een gebied ruimte is, zegt niets over uw
    aansluiting, en andersom.
+
+   ══════════════════════════════════════════════════════════════════════════
+   DE BRON DIE DIT BLAD DRAAGT — EN WAAROM HIJ ER TOT 3 DECEMBER 2026 NIET WAS
+   ══════════════════════════════════════════════════════════════════════════
+   GEMETEN. `bronnen` werd gebouwd uit `v.bron?.naam || v.netbeheerder_naam`.
+   Geen van de 39 posten in `data/netbeheerders/transportvormen.json` draagt
+   een van die twee velden — `bron` is daar
+   `{url, opgehaald, http_status, bytes, datum_bron}`. `.filter(Boolean)`
+   maakte van die twee `undefined`'s stil een LEGE LIJST, dus `m.bronnen` was
+   ALTIJD `[]`. Twaalf van de veertien uitgeleverde rapportages renderden dit
+   blad met een gevulde tabel ("Blokstroom — Stedin", "voorwaardelijk
+   beschikbaar"), de licentiepoort zag nul bronnen en gaf PASS, en de module
+   ontbrak in de tabel "Gebruikte bronnen" naast tien modules die er wél in
+   stonden. Van de 129 GEREED-modules in die set waren dit de ENIGE twaalf
+   zonder enige bron bij een feitelijke waarde.
+
+   WELK RECHT ER WEL IS VASTGELEGD, gemeten en niet aangenomen:
+
+     · `transportvormenregister` staat NIET in RECHTEN (15 sleutels, geen van
+       deze). Het bestand draagt zelf geen veld `licentie`.
+     · Het enige vastgelegde recht staat als
+       `BUITEN_RECHTEN.transportvormenregister` in
+       scripts/authority/producten/licentiepoort.mjs: `uitkomst: ONBEVESTIGD`,
+       `publiek: false`, `credit: null`, en één voorwaarde — "intern bruikbaar.
+       Elke voorwaarde die in dit product staat, is een LETTERLIJK citaat van
+       de gemeten pagina met de URL en de ophaaldatum eronder, en nooit een
+       samenvatting die als uitspraak van de netbeheerder kan lezen."
+     · 39 van de 39 posten dragen `bron.url` EN `bron.opgehaald`.
+
+   DAAROM DE TWEEDE VAN DE VIER KEUZES: EEN EXPLICIETE ONZEKERHEID.
+     1 een alternatieve bron is niet nodig — de bron IS gemeten;
+     2 een expliciete onzekerheid: wat hier staat is ONZE lezing van een pagina
+       die wij op een datum hebben gemeten, met die URL en die datum naast de
+       bewering;
+     3 de claim weglaten zou twaalf rapportages een blad leeghalen;
+     4 er wordt niets berekend, dus er is geen berekening om te weigeren.
+
+   DRIE DINGEN DIE DAARUIT VOLGEN, en ze staan alle drie in de code hieronder:
+
+   A  DE BRONNAAM SCHRIJFT DE UITSPRAAK AAN ONZE METING TOE EN NOEMT HET WOORD
+      'NETBEHEERDER' NIET. `licentiepoort.mjs` heeft een patroon
+      `/netbeheerder/i` dat naar `netbeheerder_register` wijst — de GEBIEDEN-
+      afleiding uit mijnaansluiting open data, een heel andere bron met een
+      heel andere licentie. Een bronnaam met dat woord erin zou daarop vallen.
+      De Authority-kant waarschuwt daar bij naam voor.
+
+   B  DE URL EN DE MEETDATUM STAAN IN DE KERN, naast de bewering, en niet
+      alleen in de bijlage. `render.mjs` stelt die regel zelf: "WAT ER NOOIT
+      NAAR DE BIJLAGE MAG: een bronvermelding, een voorbehoud of een
+      beperking." Gemeten vóór deze reparatie: kern 0 treffers op de bron-URL,
+      bijlage 2 tot 4.
+
+   C  ER WORDT GEEN CREDIT AFGEDRUKT. `credit: null` in de enige vastgelegde
+      post. Dát er geen licentieverklaring is gemeten, staat er wél — dat is
+      een beperking bij de bewering en geen detail.
+
+   WAT HIER NIET IS OPGELOST: er is nog geen post voor dit register in
+   `RECHTEN`. Zolang die er niet is, is er geen gemeten rechtspositie voor
+   klantrapportgebruik om naar te verwijzen, en verzinnen wij er geen.
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
 import {
@@ -92,15 +151,50 @@ function kort(tekst, max = 170) {
   return `${t.slice(0, knip).replace(/[\s,;:]+$/, '')} …`;
 }
 
+/* HOEVEEL AANHALINGSTEKENS VAN ELKE SOORT STAAN ER IN DEZE TEKST? */
+function aanhalingen(tekst) {
+  let n = 0;
+  for (const teken of ["'", '"', '‘', '’', '“', '”']) {
+    n += (String(tekst).match(new RegExp(teken, 'g')) || []).length;
+  }
+  return n;
+}
+
+/* NOOIT EEN AANGEHAALD FRAGMENT AFKAPPEN. `_veldbetekenis` in het register
+   zegt over `voorwaarden`: "Alleen voorwaarden die LETTERLIJK op de gemeten
+   pagina staan." `geldt_hier_waarom` haalt die voorwaarden soms aan —
+   "Stedin: 'Op dit moment onderzoeken wij nog hoeveel capaciteit …'". Een
+   afgekapte letterlijke voorwaarde is precies de samenvatting die de enige
+   vastgelegde voorwaarde bij deze bron verbiedt. Staat er een aanhaling in en
+   zou `kort()` hem inkorten, dan blijft de tekst heel. */
+function kortBuitenAanhalingen(tekst) {
+  const t = String(tekst || '').trim();
+  const in0 = aanhalingen(t);
+  if (!in0) return kort(t);
+  const k = kort(t);
+  return aanhalingen(k) === in0 ? k : t;
+}
+
+const GEEN_EIGEN_LEZING =
+  'Wij hebben voor deze vorm geen eigen lezing vastgelegd. De gemeten pagina staat in de bijlage.';
+
 function korteReden(v, landelijk = false) {
   if (landelijk) {
-    /* Bij een landelijk kader: wat het is, niet waarom het hier niet geldt. */
-    return kort(v.doelgroep || v.voorwaarden?.[0] || '—');
+    /* Bij een landelijk kader: wat het is, niet waarom het hier niet geldt.
+       `doelgroep` is onze eigen samenvatting van het kader; `_veldbetekenis`
+       in het register noemt hem niet als letterlijk citaat. */
+    return kortBuitenAanhalingen(v.doelgroep) || GEEN_EIGEN_LEZING;
   }
-  let ruw = String(v.geldt_hier_waarom || v.voorwaarden?.[0] || '');
+  /* GEEN TERUGVAL OP `voorwaarden[0]` MEER. Dat veld draagt volgens het
+     register uitsluitend LETTERLIJKE voorwaarden van de gemeten pagina, en
+     `kort()` kapte ze op 170 tekens af. Een afgekapt citaat dat als uitspraak
+     van de netbeheerder leest, is precies wat hier niet mag. Hebben wij geen
+     eigen lezing vastgelegd, dan zeggen wij dát — dat is de expliciete
+     onzekerheid en geen gat. */
+  let ruw = String(v.geldt_hier_waarom || '');
   for (const p of VOORBEHOUD_ZINNEN) ruw = ruw.replace(p, ' ');
   const zonder = ruw.replace(/\s{2,}/g, ' ').trim();
-  return kort(zonder) || '—';
+  return kortBuitenAanhalingen(zonder) || GEEN_EIGEN_LEZING;
 }
 
 function rijenVoor(vormen, landelijk = false) {
@@ -109,6 +203,57 @@ function rijenVoor(vormen, landelijk = false) {
     STATUSLABEL[v.status] || v.status,
     korteReden(v, landelijk),
   ]);
+}
+
+/**
+ * De naam waaronder een gemeten pagina in `m.bronnen` en in de verantwoording
+ * staat. Hij moet drie dingen doen, en alle drie zijn een eis en geen keuze:
+ * de uitspraak aan ONZE meting toeschrijven, de URL en de ophaaldatum dragen
+ * (L5 van de licentiepoort toetst dat beide in het document staan), en het
+ * woord 'netbeheerder' NIET noemen — zie punt A in de kop van dit bestand.
+ */
+function bronnaamVoor(bron) {
+  return `Eigen meting van de pagina ${bron.url} (opgehaald ${bron.opgehaald})`;
+}
+
+/**
+ * De gemeten pagina's achter een lijst vormen, zonder dubbele.
+ *
+ * WERPT in plaats van stil te filteren. `.filter(Boolean)` op twee velden die
+ * niet bestonden, is precies hoe `m.bronnen` twaalf rapportages lang leeg
+ * bleef zonder dat er iets stuk leek. Een vorm zonder URL of zonder
+ * ophaaldatum hoort hier zichtbaar te stranden; de voet van de bijlagetabel
+ * belooft de lezer immers dat elke regel die twee draagt.
+ */
+function gemetenPaginas(vormen) {
+  const uit = new Map();
+  for (const v of vormen) {
+    const url = v.bron?.url;
+    const opgehaald = v.bron?.opgehaald;
+    if (!url || !opgehaald) {
+      throw new Error(
+        `transportvorm '${v.sleutel || v.naam}' draagt geen ${url ? 'bron.opgehaald' : 'bron.url'}; `
+        + 'zonder pagina en datum is er geen bron om deze uitspraak aan toe te schrijven',
+      );
+    }
+    if (!uit.has(url)) uit.set(url, opgehaald);
+  }
+  return [...uit.entries()].map(([url, opgehaald]) => ({ url, opgehaald }));
+}
+
+/** 'https://… (gemeten 2026-11-30)', met een puntkomma ertussen. */
+function paginalijst(paginas) {
+  return paginas.map((p) => `${p.url} (gemeten ${p.opgehaald})`).join('; ');
+}
+
+/* Dekt een vorm meer netbeheerders dan de ene pagina die wij ervoor hebben
+   gemeten? Dan schrijven wij die pagina niet aan één netbeheerder toe.
+   GEMETEN: `ato_regulier` dekt liander, enexis, stedin, westland_infra en
+   coteq en draagt één liander.nl-pagina. De bijlage van een Stedin-rapport
+   schreef die rij daarmee aan Liander toe. */
+function dekking(v) {
+  const n = Array.isArray(v.netbeheerders) ? v.netbeheerders.length : 0;
+  return n > 1 ? `${v.bron.url} — één pagina voor ${n} netbeheerders` : v.bron.url;
 }
 
 export function infrastructuurModule(feiten, ctx = {}) {
@@ -151,6 +296,25 @@ export function infrastructuurModule(feiten, ctx = {}) {
     };
   }
 
+  /* DE BRON VÓÓR DE INHOUD, en dat is de hele les van deze module. Kan er geen
+     pagina met datum bij een vorm worden aangewezen, dan wordt er geen tabel
+     gebouwd en geen bewering gedaan: dan is dit blad LEEG met de reden erbij.
+     Dat is dezelfde vorm als de terugval hierboven bij een onleesbaar
+     register, en het is de derde van de vier keuzes — laat de onbewezen claim
+     weg — in plaats van een lege bronlijst naast twee productnamen. */
+  const alleVormen = [...lokaal, ...mogelijk, ...landelijk];
+  let paginas;
+  let kernPaginas;
+  try {
+    paginas = gemetenPaginas(alleVormen);
+    kernPaginas = gemetenPaginas(lokaal.slice(0, TOON));
+  } catch (e) {
+    return {
+      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      waarom: `Wij doen hier geen uitspraak: ${e.message}.`,
+    };
+  }
+
   const blokken = [];
 
   if (lokaal.length) {
@@ -164,17 +328,34 @@ export function infrastructuurModule(feiten, ctx = {}) {
        dan aan de rest twijfelen. */
     const redenen = rijenVoor(lokaal);
     const gedeeld = redenen.length > 1 && redenen.every((r) => r[2] === redenen[0][2]);
+    const gedeeldeReden = gedeeld
+      ? `${lokaal.length === 2 ? 'Voor beide vormen' : `Voor alle ${TELWOORD[lokaal.length] || lokaal.length} vormen`} `
+        + `hierboven is onze lezing dezelfde: ${redenen[0][2].charAt(0).toLowerCase()}${redenen[0][2].slice(1)}`
+      : null;
     blokken.push({
       soort: 'tabel',
       kop: 'Aantoonbaar van toepassing in dit gebied',
+      /* DE KOLOMKOPPEN BENOEMEN DE HERKOMST, en dat is geen opmaak. "Status"
+         en "Wat erbij hoort" lazen als een uitspraak VAN de netbeheerder,
+         terwijl de statuswaarde onze classificatie is (`_statusbetekenis` in
+         het register) en de derde kolom onze lezing van een gemeten pagina. */
       kolommen: gedeeld
-        ? ['Transportvorm', 'Status']
-        : ['Transportvorm', 'Status', 'Wat erbij hoort'],
+        ? ['Transportvorm', 'Onze classificatie']
+        : ['Transportvorm', 'Onze classificatie', 'Onze lezing van de gemeten pagina'],
       rijen: gedeeld ? redenen.map((r) => [r[0], r[1]]) : redenen,
-      voet: gedeeld
-        ? `${lokaal.length === 2 ? 'Voor beide vormen' : `Voor alle ${TELWOORD[lokaal.length] || lokaal.length} vormen`} `
-          + `hierboven geldt hetzelfde: ${redenen[0][2].charAt(0).toLowerCase()}${redenen[0][2].slice(1)}`
-        : undefined,
+      /* DE BRONVERMELDING STAAT HIER, naast de bewering, en niet alleen in de
+         bijlage — `render.mjs` stelt die regel zelf. Zij draagt drie dingen
+         die de lezer nodig heeft om dit blad te kunnen wegen: dat het ONZE
+         lezing is, dat er geen licentieverklaring van de netbeheerders is
+         gemeten, en welke pagina's wij op welke datum hebben gelezen. */
+      voet: [
+        gedeeldeReden,
+        'Wat hierboven staat, is onze lezing van pagina\'s die wij zelf hebben gemeten, en geen '
+        + 'toezegging van uw netbeheerder: de classificatie is de onze. Voor dit register hebben '
+        + 'wij geen licentieverklaring gemeten en wij noemen er daarom geen licentie bij; wat de '
+        + 'uitspraak navolgbaar maakt, is de pagina en de datum.',
+        `Gemeten: ${paginalijst(kernPaginas)}.`,
+      ].filter(Boolean).join(' '),
     });
   }
 
@@ -198,7 +379,7 @@ export function infrastructuurModule(feiten, ctx = {}) {
   const mogelijkTabel = mogelijk.length ? {
     soort: 'tabel',
     kop: 'Aangeboden, maar wij kunnen niet vaststellen of u ervoor in aanmerking komt',
-    kolommen: ['Transportvorm', 'Status', 'Wat de doorslag geeft'],
+    kolommen: ['Transportvorm', 'Onze classificatie', 'Wat de doorslag geeft'],
     rijen: rijenVoor(mogelijk),
     voet:
       'Deze vormen biedt uw netbeheerder aan, maar of zij op uw aansluiting van toepassing zijn, '
@@ -225,7 +406,7 @@ export function infrastructuurModule(feiten, ctx = {}) {
   const landelijkeKaders = landelijk.length ? {
     soort: 'tabel',
     kop: 'Landelijke kaders — géén lokale toezegging',
-      kolommen: ['Kader', 'Status', 'Wat het inhoudt'],
+      kolommen: ['Kader', 'Onze classificatie', 'Wat het inhoudt'],
     rijen: rijenVoor(landelijk, true),
     voet:
       'Dit zijn landelijke regelingen. Dat zij bestaan, betekent NIET dat zij hier beschikbaar '
@@ -245,9 +426,30 @@ export function infrastructuurModule(feiten, ctx = {}) {
       + 'stellen wij voor u op.',
   });
 
-  const bronnen = [...new Set(
-    [...lokaal, ...mogelijk, ...landelijk].map((v) => v.bron?.naam || v.netbeheerder_naam).filter(Boolean),
-  )];
+  /* ==========================================================================
+     `m.bronnen` NOEMT DE PAGINA'S ACHTER WAT ER IN DE KERN STAAT
+     --------------------------------------------------------------------------
+     Een module die GEREED is, mag niet ontbreken in de tabel "Gebruikte
+     bronnen" — gemeten: zij ontbrak er in alle twaalf rapportages, naast tien
+     modules die er wél in stonden. Die tabel vult `render.mjs` uit
+     `m.bronnen`.
+
+     WAAROM NIET ALLE ELF TOT VIJFTIEN PAGINA'S DIE DEZE MODULE HEEFT GELEZEN.
+     GEMETEN met de volledige lijst erin: de kernrapporten werden 1 tot 2
+     bladen langer, omdat de tabel "Gebruikte bronnen" dan vijftien lange
+     URL's in één cel kreeg en over een bladovergang liep ("Gebruikte bronnen
+     (vervolg)"). De KERN draagt uitsluitend de tabel met lokale vormen; de
+     mogelijke en de landelijke vormen staan in de BIJLAGE, en die tabellen
+     dragen hun URL en hun meetdatum PER RIJ — een sterkere toeschrijving dan
+     een lijst op moduleniveau. De verantwoording van de kern noemt dus de
+     pagina's achter de kern.
+
+     DE TERUGVAL IS ER OM EEN GAT TE DICHTEN EN NIET UIT NETHEID: staan er voor
+     deze gemeente geen lokale vormen, dan is er geen kerntabel, en dan zou
+     `m.bronnen` leeg zijn terwijl de module GEREED is met een gevulde bijlage.
+     Dat is precies de toestand die hier werd gerepareerd, dus dan noemt zij de
+     pagina's van de bijlage. */
+  const bronnen = (kernPaginas.length ? kernPaginas : paginas).map(bronnaamVoor);
 
   return {
     naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen,
@@ -255,16 +457,19 @@ export function infrastructuurModule(feiten, ctx = {}) {
       blokken: [{
         soort: 'tabel',
         kop: 'Alle vastgelegde transportvormen voor deze netbeheerder',
-        kolommen: ['Vorm', 'Status', 'Landelijk', 'Bron', 'Gemeten op'],
-        rijen: [...lokaal, ...mogelijk, ...landelijk].map((v) => [
+        kolommen: ['Vorm', 'Onze classificatie', 'Landelijk', 'Pagina die wij hebben gemeten', 'Gemeten op'],
+        rijen: alleVormen.map((v) => [
           v.naam, STATUSLABEL[v.status] || v.status,
           v.landelijk ? 'ja' : 'nee',
-          v.bron?.url || v.bron?.naam || '—',
-          v.bron?.opgehaald || '—',
+          dekking(v),
+          v.bron.opgehaald,
         ]),
         voet:
-          'Elke regel draagt de URL waar wij hem hebben gemeten en de datum waarop. Een vorm '
-          + 'zonder die twee staat niet in dit register.',
+          'Elke regel draagt de URL waar wij hem hebben gemeten en de datum waarop; een vorm '
+          + 'zonder die twee komt niet door de module heen. Staat er achter een URL dat die ene '
+          + 'pagina voor meer netbeheerders geldt, dan hebben wij hem bij één van hen gelezen en '
+          + 'schrijven wij de inhoud niet aan uw eigen netbeheerder toe. De classificatie in de '
+          + 'tweede kolom is de onze; voor dit register is geen licentieverklaring gemeten.',
       }, ...(mogelijkTabel ? [mogelijkTabel] : []), ...(landelijkeKaders ? [landelijkeKaders] : [])],
     },
   };
@@ -274,3 +479,11 @@ export { VORMSTATUS };
 
 /* Alleen voor de opmaakregressietoetsen. */
 export { kort as _kortVoorTests };
+
+/* ALLEEN VOOR DE TOETSEN, en met een reden die geen netheid is. Het register
+   draagt vandaag 39 van de 39 posten mét `bron.url` en `bron.opgehaald`, dus
+   de weigering hieronder wordt door geen enkel echt gegeven geraakt. Een
+   grendel die geen toets kan zien uitgaan, is geen grendel: gemeten in een
+   gerichte mutatieproef overleefde `if (!url || !opgehaald)` → `if (false)`
+   alle toetsen, en dan was de stille filtering gewoon terug. */
+export { gemetenPaginas as _gemetenPaginasVoorTests };

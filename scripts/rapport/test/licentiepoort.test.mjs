@@ -89,8 +89,30 @@ describe('L2 · een verboden bron mag geen waarde dragen', () => {
   test('een LEGE module draagt geen waarde en vuurt dus niet', () => {
     /* Een module die zegt "wij hebben dit niet" noemt zijn bron wél, maar
        publiceert er niets uit. Die mag niet als overtreding tellen, anders
-       wordt de poort afgezet. */
-    const u = toetsLicenties(rapportMet('EP-Online', { status: MODULESTATUS.LEEG }), ALLE_CREDITS);
+       wordt de poort afgezet.
+
+       DE FIXTURE IS OP 3 DECEMBER 2026 GECORRIGEERD, en dat hoort hier te
+       staan. Hij droeg `status: LEEG` MÉT een gevuld blok
+       (`regels: [{label:'Iets', waarde:'1', bron}]`) en eiste `ok === true`.
+       Daarmee pinde deze toets precies het gat vast dat een beoordelaar vond:
+       de STATUS besliste of er getoetst werd, niet de INHOUD, dus een module
+       kon op LEEG staan en toch waarden publiceren.
+
+       De BEDOELING van de toets blijft onaangeroerd — een werkelijk lege
+       module publiceert niets en vuurt niet — en de fixture doet nu wat die
+       bedoeling zegt. Dat is ook de vorm die de uitgeleverde set heeft:
+       gemeten, alle drie de LEEG-modules daar dragen nul blokken.
+       `scripts/rapport/test/bronplicht.test.mjs` pint de andere kant vast:
+       LEEG mét een gevuld blok hoort wél te vuren. */
+    const leeg = {
+      status: 'GEREED',
+      modules: [{
+        naam: 'Proef', sleutel: 'proef', status: MODULESTATUS.LEEG,
+        waarom: 'Wij hebben hierover geen gegevens.',
+        blokken: [], bronnen: ['EP-Online'],
+      }],
+    };
+    const u = toetsLicenties(leeg, ALLE_CREDITS);
     assert.equal(u.ok, true, JSON.stringify(u.bevindingen));
   });
 });
@@ -146,7 +168,11 @@ describe('de poort op echte rapporten', () => {
     const g = gebruikteBronnen(r);
     assert.ok(g.some((x) => x.bron === '3DBAG'));
     assert.ok(g.some((x) => x.bron === 'PVGIS'));
-    assert.equal(g.length, 3, 'een stap zonder getal hoort niet mee te tellen');
+    /* Drie: de kenmerkregel, de rekenstap mét bron, en `m.bronnen`. Stap C
+       draagt geen bron en levert er dus geen op. Dat zij ook geen getal heeft,
+       doet sinds 3 december 2026 niet meer mee — een stap die een bron noemt,
+       wordt getoetst met of zonder getal. */
+    assert.equal(g.length, 3, 'een stap zonder bron hoort niet mee te tellen');
   });
 
   test('sleutelVoor herkent de bronnamen zoals ze in het rapport staan', () => {
