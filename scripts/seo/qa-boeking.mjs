@@ -76,6 +76,12 @@ const server = createServer(async (req, res) => {
       getTellingen++
       if (modus === 'stuk') { res.statusCode = 500; res.end(JSON.stringify({ ok: false })); return }
       if (modus === 'leeg') { res.end(JSON.stringify({ ...MOMENTEN, dagen: [] })); return }
+      /* De agenda is niet uit te lezen: de momenten komen uit een momentopname.
+         De server stuurt dan `betrouwbaar: false` — zie de GET in
+         app/api/public/site/afspraak/route.ts in het platform. */
+      if (modus === 'onbetrouwbaar') {
+        res.end(JSON.stringify({ ...MOMENTEN, betrouwbaar: false })); return
+      }
       res.end(JSON.stringify(MOMENTEN))
       return
     }
@@ -376,6 +382,49 @@ try {
       [...new Set(buitenaf)].join(', ') || 'niets naar buiten')
     const html = await page.content()
     check('en de opmaak noemt er ook geen', !/calendly/i.test(html))
+    await ctx.close()
+  }
+  /* ── 8 · een agenda die we niet kunnen uitlezen ──────────────────────── */
+  console.log('\n⑧ Een momentopname wordt niet als zekerheid gepresenteerd')
+  {
+    modus = 'onbetrouwbaar'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-dag', { timeout: 10_000 })
+
+    /* De momenten blijven staan: de Vibe-agenda is het primaire systeem, dus een
+       onleesbare Google-agenda maakt boeken niet onmogelijk. Wat erbij komt is
+       één zin die zegt dat we het nog bevestigen. */
+    check('de momenten worden nog steeds aangeboden',
+      (await page.locator('.bk-slot').count()) >= 1)
+    check('er staat een voorbehoud bij',
+      (await page.locator('.bk-voorbehoud').count()) === 1)
+    const tekst = (await page.locator('.bk-voorbehoud').innerText()).replace(/\s+/g, ' ')
+    check('en dat voorbehoud zegt wat er gebeurt, niet dat er iets stuk is',
+      /niet volledig uitlezen/i.test(tekst) && /bevestigen/i.test(tekst), tekst)
+    check('het is geen waarschuwing met een uitroepteken', !/!/.test(tekst), tekst)
+
+    /* En boeken moet gewoon lukken. Een voorbehoud is geen blokkade. */
+    await page.locator('.bk-slot').first().click()
+    await page.waitForSelector('#bk-formulier')
+    await page.fill('#bk-naam', 'Test Onbetrouwbaar')
+    await page.fill('#bk-email', 'test@onbetrouwbaar.test')
+    await page.fill('#bk-tel', '0612345678')
+    await page.locator('#bk-formulier button[type="submit"]').click()
+    await page.waitForSelector('.bk-klaar', { timeout: 10_000 })
+    check('de boeking lukt ook met een voorbehoud', true)
+    await ctx.close()
+  }
+
+  /* ── 9 · en zonder het veld belooft een oudere server niets nieuws ────── */
+  console.log('\n⑨ Zonder het veld blijft het scherm zoals het was')
+  {
+    modus = 'goed'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-dag', { timeout: 10_000 })
+    check('geen voorbehoud wanneer de server niets zegt',
+      (await page.locator('.bk-voorbehoud').count()) === 0)
     await ctx.close()
   }
 } finally {
