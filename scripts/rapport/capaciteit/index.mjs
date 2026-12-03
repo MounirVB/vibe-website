@@ -120,10 +120,10 @@ import {
   toetsGeenAansluituitspraak, aansluitvraag, verouderdheid,
 } from './model.mjs';
 import {
-  CAPGEBIEDSOORT, RNB_ALIAS, ZEKERHEID, WIJZE,
+  CAPGEBIEDSOORT, RNB_ALIAS, ZEKERHEID, WIJZE, SOORTGROND, KNELPUNTSTAND,
   capGebied, netbeheerdersleutel, normaliseerPostcode, gemeentecodeUitCel, gebiedsnaam,
   indexeerOpPostcode, gebiedenVoorPostcode, gebiedenVoorGemeente, spreidingVanGebied,
-  puntInVlak, overlappendeGebieden, volledigheidVanKoppeling,
+  puntInVlak, overlappendeGebieden, volledigheidVanKoppeling, koppelVormenAanStand,
 } from './koppeling.mjs';
 import {
   UITBREIDINGSSTAND, FASE_UIT_BRON, BRON_TELLING,
@@ -141,10 +141,10 @@ export {
   VERBODEN_VELDEN, GELDT_NIET_VOOR,
   kleurstatus, getalUitCel, jaarUitCel, maakWaarde, netvlakstatus, strengsteNetvlak,
   toetsGeenAansluituitspraak, aansluitvraag, verouderdheid,
-  CAPGEBIEDSOORT, RNB_ALIAS, ZEKERHEID, WIJZE,
+  CAPGEBIEDSOORT, RNB_ALIAS, ZEKERHEID, WIJZE, SOORTGROND, KNELPUNTSTAND,
   capGebied, netbeheerdersleutel, normaliseerPostcode, gemeentecodeUitCel, gebiedsnaam,
   indexeerOpPostcode, gebiedenVoorPostcode, gebiedenVoorGemeente, spreidingVanGebied,
-  puntInVlak, overlappendeGebieden, volledigheidVanKoppeling,
+  puntInVlak, overlappendeGebieden, volledigheidVanKoppeling, koppelVormenAanStand,
   UITBREIDINGSSTAND, FASE_UIT_BRON, BRON_TELLING,
   bronsoort, netuitbreiding, uitbreidingenVoorGebied, dekkingsvoorbehoud,
   verwachteOplossing, aantoonbaarOpgelost,

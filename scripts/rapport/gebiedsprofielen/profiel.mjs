@@ -45,6 +45,7 @@ import { inhoudshash } from '../actualisatie.mjs';
 import { METHODE } from '../adapters/bag-aggregatie.mjs';
 import { OBJECTSOORT, NOEMERWOORD, ROUTES, MOMENT, mag as magRoute } from './bronmeting.mjs';
 import { maakVeld, vervallen, gevuld, vervallenVelden, VELDEN, M2_PER_KWP } from './velden.mjs';
+import { KENMERKEN, gevuldeKenmerken, vervallenKenmerken } from './kenmerken.mjs';
 import { beoordeelVerdeling, mogenSamen } from './ontdubbeling.mjs';
 import {
   zonladder, sportTheoretisch, sportGeometrisch, sportTeOnderzoeken,
@@ -541,6 +542,92 @@ export function migreerVorm(bestand) {
   return { ok: true, ongewijzigd: false, profiel: p, van, naar: PROFIELVERSIE, stappen };
 }
 
+/* ============================================================================
+   DE §16-KENMERKEN OP EEN GELEZEN PROFIEL
+   ----------------------------------------------------------------------------
+   §16 vraagt veertien gegevensgroepen. Negen zijn een TELLING en staan in
+   `velden`; vijf zijn dat niet — netbeheerder, netcongestie, netuitbreidingen,
+   bedrijfssectoren en lokale initiatieven — en twee die §16 noemt zijn vandaag
+   niet te vullen. Die acht komen uit `kenmerken.mjs`.
+
+   ZIJ WORDEN BIJ HET LEZEN AANGEHANGEN EN NIET IN HET BESTAND BEWAARD. De
+   gemeten reden staat in de kop van kenmerken.mjs: alle vijf de bronnen zijn
+   lokaal (nul verzoeken), hun klokken lopen van één dag tot twee keer per jaar
+   uiteen, en een bewaard kenmerk zou `PROFIELVERSIE` verhogen en daarmee alle
+   342 bestanden op reden VORM verouderen zonder dat er één gegeven bij komt.
+
+   WAT DAT KOST, eerlijk: wie een profielbestand LOS leest, ziet de kenmerken
+   niet. `scope16.mjs` meet daarom op de afleiding en zegt dat erbij.
+   ========================================================================== */
+/**
+ * Hangt de §16-kenmerken aan een profiel, met hun bronnen en creditregels.
+ *
+ * DE BRONNEN EN CREDITS MOETEN MEE, en dat is geen nettigheid: `render.mjs`
+ * vult de tabel "Gebruikte bronnen" uit de bronnenlijst, en poort L3 toetst of
+ * elke verplichte creditregel in het document staat. Een kenmerk waarvan de
+ * bron niet in `bronnen` belandt, is een gerenderde waarde zonder bron — en
+ * dat is precies wat L4 tegenhoudt.
+ *
+ * EEN ONPLAATSBARE BRONNAAM IS OOK HIER EEN BEVINDING en geen stilte, net als
+ * bij de velden hierboven.
+ */
+export function metKenmerken(profiel, kenmerken) {
+  if (!profiel || typeof profiel !== 'object') {
+    return { ok: false, waarom: 'geen profiel meegegeven' };
+  }
+  if (!kenmerken || typeof kenmerken !== 'object') {
+    return { ok: false, waarom: 'geen kenmerken meegegeven' };
+  }
+  const onbekend = Object.keys(kenmerken).filter((k) => !KENMERKEN[k]);
+  if (onbekend.length) {
+    return {
+      ok: false,
+      waarom: `deze sleutels staan niet in het kenmerkenboek: ${onbekend.join(', ')}`,
+    };
+  }
+
+  const bronnen = new Set(profiel.bronnen || []);
+  const credits = new Set(profiel.credits || []);
+  const bevindingen = [...(profiel.licentiebevindingen || [])];
+  for (const [sleutel, k] of gevuldeKenmerken(kenmerken)) {
+    bronnen.add(k.bron);
+    const r = rechtenVoor(k.bron);
+    if (r.ok && r.credit) credits.add(r.credit);
+    if (!r.ok) {
+      bevindingen.push({ veld: sleutel, bron: k.bron, waarom: r.waarom });
+      continue;
+    }
+    if (!r.klantrapport) {
+      bevindingen.push({
+        veld: sleutel, bron: k.bron,
+        waarom: `RECHTEN.${r.sleutel} staat op klantrapport: false — dit kenmerk mag niet in een klantdocument`,
+      });
+    }
+  }
+
+  const gevuldeLijst = gevuldeKenmerken(kenmerken);
+  const vervallenLijst = vervallenKenmerken(kenmerken);
+  return {
+    ok: true,
+    profiel: {
+      ...profiel,
+      kenmerken,
+      bronnen: [...bronnen],
+      credits: [...credits],
+      licentiebevindingen: bevindingen,
+      kenmerkdekking: {
+        gevuld: gevuldeLijst.length,
+        vervallen: vervallenLijst.length,
+        vervallen_lijst: vervallenLijst,
+        /* DE §16-VELDNUMMERS DIE WERKELIJK IETS DRAGEN. Dit getal is wat
+           `scope16.mjs` telt; het staat hier zodat een lezer van één profiel
+           hetzelfde ziet als de poort over alle 342. */
+        velden16_gevuld: gevuldeLijst.map(([, k]) => k.veld16).sort((a, b) => a - b),
+      },
+    },
+  };
+}
+
 /* ====================================================== DE DRIE PROJECTIES */
 /**
  * De WAARDE-vorm van `bag-aggregatie.mjs`, zodat het bestaande gebiedsblad dit
@@ -650,14 +737,45 @@ export function voorSeo(profiel) {
       dekking: v.dekking, bron: v.bron, credit: r.credit || null, peildatum: v.peildatum,
     });
   }
+
+  /* DE KENMERKEN LANGS DEZELFDE TWEE POORTEN, en de tweede is de echte.
+     `netcongestie` en `netuitbreidingen` staan in het kenmerkenboek al op
+     `publiek: false`, maar die vlag is een extra rem — de weigering komt uit
+     `RECHTEN.capaciteitskaart.publiek === false`, die op haar beurt rust op
+     `PER_GEBRUIKSVORM.SEO_PAGINA === GEWEIGERD`. Dat is de reden dat deze lus
+     niet op de vlag alleen vertrouwt: zou iemand de vlag omzetten, dan houdt
+     het RECHT het kenmerk nog tegen. */
+  const kenmerken = [];
+  for (const [sleutel, k] of gevuldeKenmerken(profiel.kenmerken)) {
+    const r = rechtenVoor(k.bron);
+    if (!k.publiek) {
+      geweerd.push({ veld: sleutel, waarom: 'dit kenmerk is in het kenmerkenboek niet als publiek gemerkt' });
+      continue;
+    }
+    if (!r.ok) { geweerd.push({ veld: sleutel, waarom: r.waarom }); continue; }
+    if (!r.publiek) {
+      geweerd.push({ veld: sleutel, waarom: `RECHTEN.${r.sleutel} staat op publiek: false` });
+      continue;
+    }
+    kenmerken.push({
+      sleutel, titel: k.titel, veld16: k.veld16, waarde: k.waarde,
+      bron: k.bron, credit: r.credit || null, peildatum: k.peildatum,
+      herkomst: k.herkomst, geldt_voor: k.geldt_voor,
+    });
+  }
+
   return {
     ok: true,
     gebied: profiel.gebied,
     peildatum: profiel.peildatum,
     dataversie: profiel.dataversie,
     velden: toegestaan,
+    kenmerken,
     geweerd,
-    credits: [...new Set(toegestaan.map((x) => x.credit).filter(Boolean))],
+    credits: [...new Set([
+      ...toegestaan.map((x) => x.credit),
+      ...kenmerken.map((x) => x.credit),
+    ].filter(Boolean))],
   };
 }
 
@@ -676,7 +794,13 @@ export function voorAuthority(profiel) {
     .map((s) => ({ sport: s.trap, titel: s.titel, waarom: s.waarom }));
   return {
     ...seo,
-    niet_gemeten: profiel.dekking.vervallen,
+    /* DE GATEN VAN BEIDE BOEKEN. Een Authority-product dat alleen de vervallen
+       TELLINGEN noemt, verzwijgt dat er ook §16-groepen zijn die helemaal geen
+       bron hebben — en dat zijn juist de gaten die een lezer moet kennen. */
+    niet_gemeten: [
+      ...profiel.dekking.vervallen,
+      ...vervallenKenmerken(profiel.kenmerken),
+    ],
     zon: {
       sporten: profiel.zon?.sporten || [],
       bovengrens_kwp: profiel.zon?.bovengrens_kwp || null,

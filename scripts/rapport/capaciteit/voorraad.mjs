@@ -129,3 +129,171 @@ export function ouderdomInDagen({ werkmap = null, nu = Date.now() } = {}) {
   if (Number.isNaN(t)) return null;
   return Math.floor((nu - t) / 86400000);
 }
+
+/* ============================================================================
+   DE SYNCHRONISATIETAAK — WAT DEZE VOORRAAD VAN EEN SCHEDULER VRAAGT
+   ----------------------------------------------------------------------------
+   WAT HIER IS GEMETEN, op 4 december 2026 in deze werkboom:
+
+     · `vernieuwVoorraad()` heeft ÉÉN aanroeper buiten de toetsen, en dat is de
+       handmatige opdracht `scripts/sync/cli.mjs` (regel 399). De voorraad
+       wordt dus alleen met de hand ververst;
+     · `taakregister()` in scripts/sync/scheduler/taken.mjs levert ZES taken —
+       bestuurlijke_gebieden, netbeheerder_register, locatieserver_gemeenten,
+       cbs_vestigingen, cbs_bedrijfstakken en projecten_eigen — en geen
+       capaciteitstaak;
+     · het bronregister geeft de capaciteitskaart `actualisatie: {dagen: 1}`,
+       de kortste houdbaarheid in dat register.
+
+   EN DE GROND DIE HET TAAKREGISTER DAARVOOR NOEMT, IS MEETBAAR ONJUIST.
+   Dat bestand schrijft dat de capaciteitskaart "vast op UITGESCHAKELD" staat.
+   Gemeten: `vaste_status` komt in integratiebeheer.mjs precies ÉÉN keer voor
+   en die post is TenneT ("Alle rechten zijn voorbehouden"); de post
+   capaciteitskaart draagt er geen. En `PER_GEBRUIKSVORM` in ./bron.mjs zet
+   OPVRAGING en INTERNE_VERWERKING op TOEGESTAAN met gemeten grond. Er is dus
+   geen juridische grens die een taak tegenhoudt — er is een ontbrekende
+   koppeling.
+
+   WAT DEZE EXPORT IS, EN WAT ZIJ NIET IS. Zij is de BESCHRIJVING van de taak
+   in de vorm die het taakregister leest: een sleutel, een bron, een
+   ophaalfunctie, een validatie en een tempogrens. Zij REGISTREERT zichzelf
+   niet — `scripts/sync/scheduler/taken.mjs` is een bestand van een andere
+   werkstroom en wordt hier niet gewijzigd. Eén regel daar (`capaciteit:
+   CAPACITEITSTAAK`) sluit de keten; zolang die regel er niet is, blijft de
+   voorraad handwerk en zegt `voorraadstand()` dat hardop.
+
+   WAAROM DE OPHAALSOORT HIER 'EXTERN' IS EN NIET 'BESTAND'. De zes bestaande
+   taken lezen óf een gecommitte kopie (nul verzoeken) óf een open dienst. Deze
+   taak haalt zeven bestanden bij de bron, waarvan één van 47.032.375 B
+   (gemeten 2026-11-30, zie de kop van ./index.mjs). Dat is een extern verzoek
+   met een tempogrens, en de voorraad die eruit komt is een WERKKOPIE in een
+   genegeerde map — geen gecommitte dataset. Daarom draagt deze taak ook geen
+   `dataset`: er is geen bestand in de repository dat zij bijwerkt.
+   ========================================================================== */
+
+/** De houdbaarheid die het bronregister aan deze bron geeft, in dagen. */
+export const ACTUALISATIE_DAGEN = 1;
+
+/** De standen die `voorraadstand()` onderscheidt. Drie, en geen twee. */
+export const VOORRAADSTAND = Object.freeze({
+  VERS: 'VERS',
+  VEROUDERD: 'VEROUDERD',
+  ONTBREEKT: 'ONTBREEKT',
+});
+
+/**
+ * Is de voorraad nog binnen zijn houdbaarheid?
+ *
+ * DRIE STANDEN EN NIET TWEE, en dat is dezelfde regel als bij de kleuren: een
+ * ONTBREKENDE voorraad is geen verouderde voorraad. Een verouderde voorraad
+ * draagt gegevens die te oud zijn; een ontbrekende draagt niets. De eerste
+ * vraagt een verversing, de tweede ook een reden waarom hij er nooit kwam.
+ */
+export function voorraadstand({ werkmap = null, nu = Date.now(), maxDagen = ACTUALISATIE_DAGEN } = {}) {
+  const v = leesVoorraad({ werkmap });
+  if (!v) {
+    return {
+      stand: VOORRAADSTAND.ONTBREEKT,
+      ouderdom_dagen: null,
+      max_dagen: maxDagen,
+      waarom:
+        'er is geen capaciteitsvoorraad in de werkmap. Dat is GEEN uitspraak dat er nergens '
+        + 'congestie is: elke afnemer valt terug op ONBEKEND met de reden. Draai '
+        + '`node scripts/sync/cli.mjs capaciteit-vernieuwen`.',
+      opdracht: 'node scripts/sync/cli.mjs capaciteit-vernieuwen',
+    };
+  }
+  const dagen = ouderdomInDagen({ werkmap, nu });
+  if (dagen === null) {
+    return {
+      stand: VOORRAADSTAND.ONTBREEKT,
+      ouderdom_dagen: null,
+      max_dagen: maxDagen,
+      waarom:
+        'de voorraad draagt geen leesbare `gemeten_op`. Een voorraad zonder meetdatum is niet op '
+        + 'houdbaarheid te beoordelen en wordt daarom als ontbrekend behandeld.',
+      opdracht: 'node scripts/sync/cli.mjs capaciteit-vernieuwen',
+    };
+  }
+  const verouderd = dagen > maxDagen;
+  return {
+    stand: verouderd ? VOORRAADSTAND.VEROUDERD : VOORRAADSTAND.VERS,
+    ouderdom_dagen: dagen,
+    max_dagen: maxDagen,
+    gemeten_op: v.gemeten_op,
+    bronversie: v.bronversie || null,
+    waarom: verouderd
+      ? `de voorraad is ${dagen} dagen oud en het bronregister geeft deze bron een houdbaarheid `
+        + `van ${maxDagen} dag. De brondata-export draagt per bestand een eigen `
+        + 'vernieuwingsdatum; een oudere kopie kan een opgelost knelpunt nog als knelpunt tonen.'
+      : null,
+    opdracht: verouderd ? 'node scripts/sync/cli.mjs capaciteit-vernieuwen' : null,
+  };
+}
+
+/**
+ * De capaciteitstaak, in de vorm die `taakregister()` leest.
+ *
+ * DE VIJF VELDEN ZIJN DIE VAN DE ZES BESTAANDE TAKEN, gemeten op de uitkomst
+ * van `taakregister()`: `sleutel`, `bron`, `tempo`, `ophalen`, `ophaalwijze`
+ * en `valideren`. `dataset` en `entiteiten` ontbreken met opzet — zie de
+ * toelichting hierboven.
+ *
+ * `ophalen` KRIJGT DE WERKMAP VAN DE AANROEPER en kiest die niet zelf, zodat
+ * een proefopstelling van de scheduler niet in de echte werkmap schrijft. Dat
+ * is dezelfde reden waarom `vernieuwVoorraad()` die parameter al heeft.
+ *
+ * `valideren` WEIGERT EEN LEGE OPHAALRONDE. Zonder die controle zou een ronde
+ * waarin alle zeven bestanden mislukten als geslaagde synchronisatie worden
+ * vastgelegd, en dan staat er een verse meetdatum boven oude gegevens — de
+ * gevaarlijkste uitkomst van deze hele laag.
+ */
+export const CAPACITEITSTAAK = Object.freeze({
+  sleutel: 'capaciteit_voorraad',
+  bron: 'capaciteitskaart',
+  /* ÉÉN VERZOEK PER TIEN SECONDEN EN EEN EMMER VAN ÉÉN. De zeven bestanden
+     worden serieel gehaald — dat staat zo in `laadBestanden()`, met de reden
+     erbij: dit is geen moment om vier verzoeken tegelijk op een bron te zetten
+     die ons niets verschuldigd is. Een hogere emmer zou die keuze stil
+     terugdraaien. */
+  tempo: { per_minuut: 6, capaciteit: 1 },
+  ophaalwijze: 'EXTERN',
+  actualisatie_dagen: ACTUALISATIE_DAGEN,
+  ophalen: ({ werkmap = null } = {}) => async () => {
+    const r = await vernieuwVoorraad({ werkmap });
+    return {
+      waarde: r,
+      /* ZEVEN BESTANDEN, SERIEEL. Dit getal is het aantal verzoeken dat deze
+         taak naar buiten doet en het hoort verantwoord te kunnen worden; het
+         komt uit `BESTANDEN` in ./adapter.mjs en niet uit een aanname. */
+      verzoeken: 7,
+      soort: 'EXTERN',
+      herkomst: r.pad,
+    };
+  },
+  valideren: (uit) => {
+    const v = uit?.waarde;
+    if (!v?.pad) return { ok: false, waarom: 'de verversing gaf geen pad terug' };
+    if (!v.bronversie || v.bronversie === 'ONBEKEND') {
+      return {
+        ok: false,
+        waarom:
+          'de voorraad draagt geen bronversie. Zonder bronversie is een bewaarde kopie niet met '
+          + 'een verse te vergelijken, en dan kan de invalidatielaag niet zien dat er iets is '
+          + 'veranderd.',
+      };
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.gemeten_op || ''))) {
+      return { ok: false, waarom: 'de voorraad draagt geen leesbare meetdatum' };
+    }
+    if (!(Number(v.bytes) > 0)) {
+      return {
+        ok: false,
+        waarom:
+          'de weggeschreven voorraad is leeg. Een lege voorraad met een verse meetdatum is '
+          + 'gevaarlijker dan geen voorraad: zij leest als een geldige meting zonder knelpunten.',
+      };
+    }
+    return { ok: true };
+  },
+});

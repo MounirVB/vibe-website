@@ -9,7 +9,13 @@
      node scripts/rapport/gebiedsprofielen/cli.mjs --lijst        wat staat er al
      node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd    wat moet opnieuw
      node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd --vernieuwen
+     node scripts/rapport/gebiedsprofielen/cli.mjs --scope16      de §16-poort
+     node scripts/rapport/gebiedsprofielen/cli.mjs --seo-uitvoer [--uit pad]
      node scripts/rapport/gebiedsprofielen/cli.mjs ... --droog     niets schrijven
+
+   DE LAATSTE DRIE TAKKEN DOEN NUL VERZOEKEN. `--lijst`, `--migreer`,
+   `--scope16` en `--seo-uitvoer` staan daarom VOOR `haalGrenzen()`: zij lezen
+   de profielmap en de vijf lokale registers, en niets anders.
 
    WAAROM DIT BESTAAT, en waarom het niet `meet.mjs` is.
 
@@ -44,7 +50,11 @@ import { naarStatcode } from '../gebieden/stelsels.mjs';
 import { maakGebied } from '../gebieden/entiteiten.mjs';
 import { gebiedsaggregatie } from '../adapters/bag-aggregatie.mjs';
 import { haalZonbulk, zonUitBulk, nieuweTeller } from './bouw.mjs';
-import { maakGebiedsprofiel, PROFIELVERSIE, migreerVorm } from './profiel.mjs';
+import {
+  maakGebiedsprofiel, PROFIELVERSIE, migreerVorm, metKenmerken, voorSeo,
+} from './profiel.mjs';
+import { kenmerkenUitRegisters } from './kenmerkregisters.mjs';
+import { meetScope16, toetsScope16, scope16Regels } from './scope16.mjs';
 import {
   bewaar, bouwIndex, bewaarIndex, lees as leesProfiel, schrijfAtomair,
   WORTEL, STANDAARDMAP, INDEXBESTAND,
@@ -345,6 +355,116 @@ if (ALS_SCRIPT) {
       console.log(`INDEX      ${bi.ok ? 'bijgewerkt' : `niet geschreven: ${bi.waarom}`}`);
     }
     process.exit(geweigerd.length ? 1 : 0);
+  }
+
+  /* ---- --scope16: de §16-scopepoort over de bewaarde profielen ------------
+     STAAT VOOR `haalGrenzen()` EN DOET NUL VERZOEKEN. Zij leest de
+     profielmap en leidt de kenmerken af uit de vijf lokale registers. Een
+     poort die zelf bronnen bevraagt, is niet te draaien op een machine zonder
+     netwerk — en dan wordt hij niet gedraaid. */
+  if (heeft('scope16')) {
+    const map = join(WORTEL, 'gemeente');
+    if (!existsSync(map)) {
+      console.log(`geen profielen: ${map} bestaat niet`);
+      process.exit(1);
+    }
+    const bestanden = readdirSync(map).filter((n) => n.endsWith('.json')).sort();
+    const profielen = [];
+    const onleesbaar = [];
+    for (const naam of bestanden) {
+      try {
+        profielen.push(JSON.parse(readFileSync(join(map, naam), 'utf8')));
+      } catch (e) {
+        onleesbaar.push({ naam, waarom: e.message });
+      }
+    }
+    const kenmerken = [];
+    for (const p of profielen) {
+      const code = String(p.gebied?.identificatie || '').replace(/^GM/, '');
+      /* eslint-disable-next-line no-await-in-loop */
+      kenmerken.push((await kenmerkenUitRegisters(code)).kenmerken);
+    }
+    const meting = meetScope16({ profielen, kenmerken });
+    const uit = toetsScope16(meting);
+    console.log(`§16-SCOPE  ${profielen.length} profiel(en) in ${map}`);
+    if (onleesbaar.length) console.log(`           ${onleesbaar.length} onleesbaar`);
+    console.log('');
+    for (const r of scope16Regels(meting)) console.log(`  ${r}`);
+    console.log('');
+    console.log(`GEVULD     ${meting.groepen_gevuld} van 14 §16-groepen`);
+    console.log(`LEEG       ${meting.groepen_leeg}  (aangemeld in BEKENDE_GATEN)`);
+    console.log(`NIET GEMETEN ${meting.groepen_niet_gemeten}`);
+    if (uit.bevindingen.length) {
+      console.log('');
+      console.log('BEVINDINGEN:');
+      for (const b of uit.bevindingen) {
+        console.log(`  ${b.code} §16-${b.groep ?? '?'} ${b.naam ?? ''}`);
+        console.log(`     ${b.waarom}`);
+      }
+    }
+    console.log('');
+    console.log(`POORT      ${uit.ok ? 'GOED' : `AFGEKEURD — ${uit.blokkerend} blokkerende bevinding(en)`}`);
+    process.exit(uit.ok ? 0 : 1);
+  }
+
+  /* ---- --seo-uitvoer: de SEO-projectie van de bewaarde profielen ----------
+     WAAROM DEZE TAK BESTAAT. `voorSeo()` had buiten de toetsen geen enkele
+     aanroeper: de projectie bestond, werd getoetst, en werd nergens gebruikt.
+     Deze tak is de productieroute die haar uitvoert, en zij schrijft ALLEEN
+     naar een pad dat de aanroeper zelf noemt (`--uit <pad>`) of naar de
+     uitvoer. Zij schrijft met opzet niet in `data/`: wat er met een
+     SEO-voedingsbestand gebeurt, is een publicatiebesluit en geen gevolg van
+     een profielafleiding.
+
+     EN ZIJ DRAAGT DE WEIGERINGEN MEE. `geweerd` staat in de uitvoer, zodat
+     zichtbaar is welk veld NIET openbaar mag en waarom — anders leest een
+     kortere lijst als een kleiner gebied. */
+  if (heeft('seo-uitvoer')) {
+    const map = join(WORTEL, 'gemeente');
+    if (!existsSync(map)) {
+      console.log(`geen profielen: ${map} bestaat niet`);
+      process.exit(1);
+    }
+    const gevraagd = (vlag('gemeenten') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const bestanden = readdirSync(map).filter((n) => n.endsWith('.json')).sort()
+      .filter((n) => !gevraagd.length || gevraagd.some((c) => n.startsWith(`${c}@`) || n.startsWith(`GM${c}@`)));
+    const uit = [];
+    let geweerd = 0;
+    for (const naam of bestanden) {
+      let p;
+      try {
+        p = JSON.parse(readFileSync(join(map, naam), 'utf8'));
+      } catch (e) {
+        console.error(`  ${naam}: onleesbaar — ${e.message}`);
+        continue;
+      }
+      const code = String(p.gebied?.identificatie || '').replace(/^GM/, '');
+      /* eslint-disable-next-line no-await-in-loop */
+      const { kenmerken } = await kenmerkenUitRegisters(code);
+      const verrijkt = metKenmerken(p, kenmerken);
+      const s = voorSeo(verrijkt.ok ? verrijkt.profiel : p);
+      if (!s.ok) { console.error(`  ${naam}: ${s.waarom}`); continue; }
+      geweerd += (s.geweerd || []).length;
+      uit.push(s);
+    }
+    const doelpad = vlag('uit');
+    const tekst = `${JSON.stringify({
+      _wat: 'SEO-projectie van de gebiedsprofielen: uitsluitend velden en kenmerken die op een '
+        + 'openbare pagina mogen. De weigeringen staan erbij, met hun reden.',
+      opgebouwd: new Date().toISOString().slice(0, 10),
+      aantal: uit.length,
+      gebieden: uit,
+    }, null, 1)}\n`;
+    if (doelpad && !DROOG) {
+      schrijfAtomair(doelpad, tekst);
+      console.log(`SEO-UITVOER ${uit.length} gebied(en) → ${doelpad}`);
+    } else if (doelpad) {
+      console.log(`SEO-UITVOER ${uit.length} gebied(en) — DROOGLOOP, ${doelpad} is niet geschreven`);
+    } else {
+      process.stdout.write(tekst);
+    }
+    console.error(`GEWEERD    ${geweerd} veld/kenmerk-weigering(en) over ${uit.length} gebied(en)`);
+    process.exit(0);
   }
 
   const g = await haalGrenzen();

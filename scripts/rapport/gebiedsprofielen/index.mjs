@@ -6,7 +6,7 @@
    bewaren, en door voor het ene veld dat de BAG niet heeft een andere bron te
    gebruiken.
 
-   ACHT LAGEN, ELK MET ÉÉN TAAK:
+   ELF LAGEN, ELK MET ÉÉN TAAK:
 
      bronmeting.mjs    welke route kan wat, wat kost hij en wat mag ermee.
                        Geen netwerk, geen rekenkern: alleen de meting. De
@@ -27,6 +27,18 @@
                        gemeentegrenzen met een eigen `fetch()` op en komt dus
                        NIET langs de grendel van `bouw.mjs`; het is een
                        uitgave-run en geen rapportagepad.
+     kenmerken.mjs     de vijf §16-groepen die GEEN telling zijn (netbeheerder,
+                       netcongestie, netuitbreidingen, bedrijfssectoren, lokale
+                       initiatieven) plus de twee die §16 noemt en die vandaag
+                       geen bron hebben. Synchroon, leest niets.
+     kenmerkregisters.mjs  de laag die de registers achter die kenmerken
+                       ophaalt. Alle vijf staan in deze repository of in de
+                       genegeerde werkmap, dus NUL externe verzoeken.
+     scope16.mjs       de poort die de veertien groepen van §16 telt en per
+                       groep meet of er werkelijk iets staat. Zij kan rood
+                       worden op INHOUD, en haar register van bekende gaten
+                       wordt ook rood zodra een gat is GEDICHT — zodat zij geen
+                       anker wordt.
 
    ═══════════════════════ WAT DEZE RONDE HEEFT GEMETEN ══════════════════════
    Alles hieronder is op 30 november 2026 gemeten. De cijfers per route staan
@@ -214,8 +226,24 @@ export {
 
 export {
   PROFIELVERSIE, maakGebiedsprofiel, voorRapportage, voorSeo, voorAuthority,
-  voegProfielenSamen, rechtenVoor,
+  voegProfielenSamen, rechtenVoor, metKenmerken,
 } from './profiel.mjs';
+
+export {
+  KENMERKEN, KENMERK_VELD16, maakKenmerk, vervallenKenmerk,
+  gevuldeKenmerken, vervallenKenmerken,
+  kenmerkNetbeheerder, kenmerkBedrijfssectoren, kenmerkNetcongestie,
+  kenmerkNetuitbreidingen, kenmerkenInitiatieven, kenmerkenVoorGemeente,
+} from './kenmerken.mjs';
+
+export {
+  REGISTERPADEN, laadRegisters, laadCapaciteitskenmerken, kenmerkenUitRegisters,
+  _vergeetRegisters,
+} from './kenmerkregisters.mjs';
+
+export {
+  GROEPEN16, BEKENDE_GATEN, meetScope16, toetsScope16, scope16Regels,
+} from './scope16.mjs';
 
 export {
   nieuweTeller, telVerblijfsobjecten, haalZonbulk, zonUitBulk, ZONPOSTEN,
