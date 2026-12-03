@@ -1,5 +1,19 @@
 # Review ronde 3 · gebied 22 · RELEASE ENGINEERING
 
+> **NOOT BIJ DIT RAPPORT, toegevoegd bij de verwerking op 3 december 2026.**
+> De reviewer plantte voor zijn proef een SYNTHETISCHE AWS-sleutelvorm en nam
+> die vijf keer letterlijk in dit verslag op. Dat is geen echt geheim — de
+> string draagt het woord PLANT — maar hij heeft wél de vorm, en deze
+> repository is publiek. Toen de door deze review zelf gevonden reparatie werd
+> doorgevoerd (controle 1 scant nu echt de werkboom), viel de geheimenscan om
+> op dit verslag: vijf treffers. Dat is de poort die werkt.
+>
+> De vorm is daarom vervangen door `AKIA«SYNTHETISCH-GEREDIGEERD»`. De
+> BEVINDING is niet aangepast; alleen de tekenreeks. Er is met opzet GEEN
+> `geheimenscan: ok`-uitzondering gezet: een uitzondering op een
+> credentialvorm in een publiek bestand is precies wat er niet moet staan.
+
+
 Onafhankelijke review, §66 ("laat reviewers actief proberen de implementatie te laten falen").
 Gemeten op **3 december 2026**, tak `impl/fase1-rapportengine-20261129`, HEAD
 `c5131223103ef2c9101e8638cb7a79bea5f4ca17`.
@@ -109,7 +123,7 @@ EXIT=0
 ### 2 · De wegwerpkloon
 
 ```
-$ git clone --quiet --local --single-branch /Users/.../vibe-wt-fase0 $SP/kopie
+$ git clone --quiet --local --single-branch <thuismap>/vibe-wt-fase0 $SP/kopie
 CLONE EXIT=0
 $ cd $SP/kopie && git rev-parse --short HEAD && git ls-files | wc -l
 c513122
@@ -126,9 +140,9 @@ De kloon is dus een getrouwe kopie: zelfde SHA, zelfde 2624/865/1759.
 ### 3 · P1 · een ECHT AWS-geheim in twee GEVOLGDE, PUBLIEKE bestanden
 
 ```
-$ printf '\n<!-- AKIAZZQQ7NMPLANT4X2B -->\n' >> kennis/batterijveiligheid.html
-$ printf 'export const SLEUTEL = "AKIAZZQQ7NMPLANT4X2B";\n' >> vibe/chrome.js
-$ git grep -c "AKIAZZQQ7NMPLANT4X2B"
+$ printf '\n<!-- AKIA«SYNTHETISCH-GEREDIGEERD» -->\n' >> kennis/batterijveiligheid.html
+$ printf 'export const SLEUTEL = "AKIA«SYNTHETISCH-GEREDIGEERD»";\n' >> vibe/chrome.js
+$ git grep -c "AKIA«SYNTHETISCH-GEREDIGEERD»"
 kennis/batterijveiligheid.html:1
 vibe/chrome.js:1
 
@@ -154,7 +168,7 @@ a.werkboom?.treffers = undefined
 
 $ node -e "... PATRONEN.find(x=>x.naam==='AWS access key id') ..."
 patroon: /\bAKIA[0-9A-Z]{16}\b/
-test("AKIAZZQQ7NMPLANT4X2B") = true
+test("AKIA«SYNTHETISCH-GEREDIGEERD»") = true
 secretaudit.mjs exporteert: PATRONEN, WORTEL, artefacten, audit, blootstelling,
   detectieproef, historiePaden, huidigeStaat, templatesMetWaarde
 ```
@@ -247,8 +261,8 @@ GOED   4 · geen interne prijsconfiguratie in de publieke set
 ### 7 · P5/P6 · machinepaden en debugfunctionaliteit in `.ts` en `.sh`
 
 ```
-$ printf '\nconst CACHE = "/Users/plantgebruiker/projects/vibe/geheim/cache";\n' >> intelligence/src/analytics/geo.ts
-$ printf '\nUIT="/Users/plantgebruiker/projects/vibe/webp"\n' >> scripts/maak-webp.sh
+$ printf '\nconst CACHE = "<thuismap>/projects/vibe/geheim/cache";\n' >> intelligence/src/analytics/geo.ts
+$ printf '\nUIT="<thuismap>/projects/vibe/webp"\n' >> scripts/maak-webp.sh
 GOED   7 · geen lokale machinepaden
          5 padpatronen over de hele gevolgde boom, buiten de toetsen
 
@@ -419,7 +433,7 @@ blokkerendRood = 0   -> oordeel-expressie kan PASS geven: true
 ### 13 · Controle 5/6 op `uitvoer/` (490 gevolgde bestanden, gaan mee in de review-ZIP)
 
 ```
-$ printf '<p>Contact: Jan Jansen, jan@vibe.test — AKIAZZQQ7NMPLANT4X2B</p>\n' \
+$ printf '<p>Contact: Jan Jansen, jan@vibe.test — AKIA«SYNTHETISCH-GEREDIGEERD»</p>\n' \
     >> uitvoer/authority/bulletin-2026-09-01_2026-11-30.html
 GOED   1 · geen secrets
 GOED   2 · geen vertrouwelijke dossiers in de publieke set
@@ -565,8 +579,8 @@ controle 8 heeft zijn eigen, nog engere lijst (`js|mjs|cjs|html`). Het hele inte
 TypeScript. Het commentaar bij `TEKSTVORM` zegt het zelf: *"Een vorm die hier NIET in staat, wordt
 niet doorzocht — en dat is dus een stille uitzondering."*
 
-**Faalscenario's, uitgevoerd.** `const CACHE = "/Users/plantgebruiker/projects/vibe/geheim/cache"`
-in `intelligence/src/analytics/geo.ts` en `UIT="/Users/plantgebruiker/..."` in
+**Faalscenario's, uitgevoerd.** `const CACHE = "<thuismap>/projects/vibe/geheim/cache"`
+in `intelligence/src/analytics/geo.ts` en `UIT="<thuismap>/..."` in
 `scripts/maak-webp.sh`: controle 7 **MIST** beide en blijft GOED, terwijl exact hetzelfde pad in
 `scripts/inventaris.mjs` wél wordt gevonden. `debugger;` plus `process.env.DEBUG` in
 `intelligence/src/analytics/gsc.ts`: controle 8 **MIST** beide. §58's "schoon en reproduceerbaar"
@@ -706,7 +720,7 @@ ergens anders dan §79 vraagt, en de uitvoer meldt dat pad zonder waarschuwing.
 
 ### B15 · LAAG · `scripts/pakket.mjs:244` en `:334-337` — een geheim in een andere tekstcodering komt als "schoon" door, en het manifest verklaart dat het is gescand · GECONFIRMEERD
 
-**Faalscenario, uitgevoerd.** `AWS_SECRET_ACCESS_KEY=AKIAZZQQ7NMPLANT4X2B` in UTF-16LE in een
+**Faalscenario, uitgevoerd.** `AWS_SECRET_ACCESS_KEY=AKIA«SYNTHETISCH-GEREDIGEERD»` in UTF-16LE in een
 `.txt`: `SECRETSCONTROLE: schoon — geen geheim, geen sleutel`. Het manifest schrijft vervolgens
 *"SECRETSCONTROLE: schoon. Gescand op private keys, cloudsleutels, tokens, verbindings-URLs met
 wachtwoord, toegewezen geheimen en e-mailadressen van aanvragers"* — een uitspraak die voor dit

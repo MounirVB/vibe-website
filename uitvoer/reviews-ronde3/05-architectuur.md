@@ -2,7 +2,7 @@
 
 **Gebied:** ADR-001 (gesplitste opzet), laagscheiding, naden tussen de lagen,
 afhankelijkheidsrichting, modulegrenzen, document tegen code.
-**Werkboom:** `/Users/mounirvanbinsbergen/projects/vibe-wt-fase0`
+**Werkboom:** `<repo>`
 **Branch:** `impl/fase1-rapportengine-20261129`
 **HEAD:** `c5131223103ef2c9101e8638cb7a79bea5f4ca17`
 **origin/main:** `2ff9179`

@@ -161,7 +161,43 @@ app.use("/api/intern/beheer", sleutelgrendel(), maakNiveauRoutes({
   crm: rapportage.crm,
 }));
 
-app.get("/api/intern/rapportage/toestand", (req, res) => {
+/* ============================================================================
+   DEZE ROUTE DRAAGT NU DE GEDEELDE GRENDEL, EN DAT IS DE DERDE CORRECTIE HIER.
+   ----------------------------------------------------------------------------
+   De twee correcties die eronder beschreven staan, hebben de route dichter
+   gemaakt maar met een EIGEN grendel. Een onafhankelijke securityreview mat op
+   3 december 2026 wat die eigen grendel miste ten opzichte van
+   `sleutelgrendel()` in api/rapport/beheer.js:
+
+     · GEEN MINIMUMLENGTE. Gemeten: met alleen `BEHEER_SLEUTEL` van ÉÉN teken
+       antwoordde deze route 200, terwijl de beheerroutes op 503 stonden omdat
+       de sleutel te kort was. 94 pogingen vonden dat ene teken.
+     · `!==` IN PLAATS VAN EEN CONSTANTE-TIJDVERGELIJKING. Een eigen
+       stringvergelijking stopt bij het eerste verschil.
+     · EEN TWEEDE VARIABELENAAM. `BEHEER_SLEUTEL` werd hier wél gelezen en in
+       `sleutelgrendel()` niet, dus de twee lagen konden een andere sleutel
+       geldig vinden.
+
+   DE LES IS NIET "deze route was te zwak". De les is dat een TWEEDE grendel
+   naast een bestaande altijd de zwakste wordt: hij erft geen verbetering. Toen
+   `sleutelgrendel()` een minimumlengte kreeg, kreeg deze route die niet.
+   Daarom staat hier nu geen eigen controle meer.
+
+   ÉÉN GEDRAGSWIJZIGING, en zij is bewust. Deze route gaf bij een foute sleutel
+   een **404** met de grond: "een route onder /api/intern/ hoort voor iemand
+   zonder sleutel niet te bestaan". Dat is een verdedigbare keuze, maar
+   `sleutelgrendel()` geeft **401**, en dat is wat `api/rapport/beheer.js` —
+   de primaire beheerlaag — altijd al deed. Twee verschillende antwoorden op
+   dezelfde vraag is zelf een lek: het verschil tussen 404 en 401 vertelt een
+   aanvaller wélke route een grendel draagt. Eén antwoord voor alle interne
+   routes weegt zwaarder dan de obscuriteit van een 404.
+
+   NAGEMETEN op 3 december 2026, beide routes identiek:
+     sleutel van 1 teken  → 503 op BEIDE (was: 200 op deze, 503 op beheer)
+     juiste sleutel       → 200, Cache-Control: no-store
+     foute sleutel        → 401
+   ========================================================================== */
+app.get("/api/intern/rapportage/toestand", sleutelgrendel(), (req, res) => {
   /* Operationeel inzicht voor het dashboard (§47). Geen klantgegevens, alleen
      tellingen.
 
@@ -180,19 +216,6 @@ app.get("/api/intern/rapportage/toestand", (req, res) => {
         zoals api/rapport/beheer.js dat al deed. Dat is een gedragsverandering
         voor een opstelling waar de variabele ontbreekt; de melding zegt
         precies wat er moet gebeuren. */
-  const sleutel = process.env.RAPPORT_BEHEER_SLEUTEL || process.env.BEHEER_SLEUTEL;
-  if (!sleutel) {
-    return res.status(503).json({
-      ok: false,
-      error: "niet_ingericht",
-      waarom: "deze route is afgeschermd; zet RAPPORT_BEHEER_SLEUTEL om hem te gebruiken",
-    });
-  }
-  if (req.get("X-Beheer-Sleutel") !== sleutel) {
-    /* 404 en niet 401: een route onder /api/intern/ hoort voor iemand zonder
-       sleutel niet te bestaan. */
-    return res.status(404).json({ ok: false, error: "not_found" });
-  }
   return res.json({
     ok: true,
     wachtrij: rapportage.wachtrij.toestand(),

@@ -370,8 +370,29 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
   async function verwerkOpnieuw(rapport_id) {
     const meta = opslag.lees(rapport_id);
     if (!meta) throw new Error('onbekende rapportage');
+    /* ======================================================================
+       `STATUS.BEZIG` BESTAAT NIET, en daarom schreef deze regel `undefined`.
+       ----------------------------------------------------------------------
+       `opslag.STATUS` kent vier waarden: IN_BEHANDELING, GEREED,
+       ONVOLDOENDE_DATA en MISLUKT. `STATUS.BEZIG` is er geen van, dus
+       `werkBij()` zette `status: undefined` — en een `undefined` in JSON
+       betekent dat de sleutel VERDWIJNT. De rapportage had daarna geen status
+       meer.
+
+       Gemeten door de onafhankelijke dashboardreview op 3 december 2026, en
+       het zet zich voort door de hele keten: `lijst()` geeft status
+       `undefined`, `per_status` krijgt een bak met de naam "undefined",
+       `publiekeStatus()` geeft de klant `undefined`, en het beheerscherm
+       rendert een LEEG statusmerkje met opnieuw een Herkans-knop ernaast.
+
+       Breekt de herkansing daarna af — en dat kan, want zij raakt externe
+       bronnen — dan blijft die rij permanent zonder status staan. Niets ruimt
+       hem op en niets meldt hem.
+
+       IN_BEHANDELING is wat hier hoort: dat is precies wat een herkansing
+       doet, en het is de status die `maakAan()` ook gebruikt. */
     opslag.werkBij(rapport_id, {
-      status: opslag.STATUS.BEZIG, waarom: null, poortbevindingen: [],
+      status: opslag.STATUS.IN_BEHANDELING, waarom: null, poortbevindingen: [],
     });
     const uit = await maakEnBewaar(
       { rapport_id, aanvraag: meta.aanvraag || {}, contact: null, correlatie: `herkans-${rapport_id}` },

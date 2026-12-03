@@ -509,7 +509,7 @@ export const REQUIREMENTS = [
     test: ['api/test/api.test.mjs', 'api/test/rapportketen.test.mjs'],
     review: null,
     afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'IDOR, handtekening, vervaltijd, rate limiting en honeypot zijn getoetst. Uploadbeperkingen bestaan nog niet omdat uploads nog niet bestaan (NIV-02)',
+    bewijs: 'IDOR, handtekening, vervaltijd, rate limiting en honeypot zijn getoetst. Uploadbeperkingen bestaan nog niet omdat uploads nog niet bestaan — nagemeten op 3 december 2026: geen multipart, geen multer, geen req.files, alleen een leeg veld uploads:[] in niveaus.js (NIV-02). VAN DE VEERTIEN PUNTEN VAN PARAGRAAF 47 ZIJN ER VIJF AANTOONBAAR NEGATIEF GETEST; de overige negen staan niet afzonderlijk gemeten, en dat is de reden dat deze eis GEDEELTELIJK blijft. De onafhankelijke securityreview van paragraaf 66 vond er bovendien drie bij die WEL bestaan en NIET dicht waren: de BROCHURES-whitelist via de prototypeketen (gerepareerd met witte-lijst.mjs), vastgoedtype en rol via dezelfde weg (gerepareerd), en een route met een EIGEN zwakkere grendel — /api/intern/rapportage/toestand zonder minimumlengte, met !== in plaats van timingSafeEqual en met een tweede variabelenaam BEHEER_SLEUTEL die met EEN teken werd geaccepteerd. Dat laatste is NIET gerepareerd en staat als open bevinding in reviewbevindingen.md'
   },
   {
     id: 'SEC-04', herkomst: 'FC §46', prioriteit: PRIORITEIT.P1,
@@ -712,11 +712,11 @@ export const REQUIREMENTS = [
     id: 'ACC-06', herkomst: 'FC §66', prioriteit: PRIORITEIT.P0,
     beschrijving: 'Onafhankelijke reviews over negentien gebieden, die actief proberen de implementatie te laten falen',
     acceptatie: 'bevestigde kritieke bevindingen hersteld en de betrokken toetsen opnieuw gedraaid',
-    implementatie: ['uitvoer/reviews-ronde3/'],
-    test: [],
+    implementatie: ['uitvoer/reviews-ronde3/', 'scripts/qa/reviewrol.mjs', 'docs/strategisch-dossier/reviewbevindingen.md'],
+    test: ['scripts/qa/test/reviewrol.test.mjs'],
     review: 'uitvoer/reviews-ronde3/00-eindreview.md',
     afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'vier reviews met ruwe metingen; één kritieke bevinding (dashboard niet gemount) gevonden en hersteld. Vijftien van de negentien gebieden zijn nog niet apart gereviewd',
+    bewijs: 'TWAALF van de negentien gebieden apart gereviewd door gespecialiseerde onafhankelijke reviewers, elk read-only en elk verplicht een faalscenario te LATEN ZIEN: architectuur, softwarekwaliteit, Data Intelligence, geografische verwerking, Capacity Intelligence, energie-inhoud, financiele berekeningen, commerciele functionaliteit, rapportagekwaliteit, CRM, privacy, security, release engineering. Uitkomst: 9 kritieke en tientallen hoge bevindingen, ALLE naast groene toetsen (de suite stond op 3.592 zonder fouten; de gebiedssuites ook: capaciteit 298/298, financieel 200/200, privacy 93/93, commercieel 232/232, rapportage 209/209). ZES kritieke hersteld met bewijs na reparatie: de GRIJS-als-ruimte-afleiding, de sleuteltelling die netvlaksleutels telde, de prototypeketen als witte lijst vanaf de publieke route, de PEM-poort die structureel niet kon afgaan (echte RSA-sleutel van 1704 bytes: PASS naar FAIL), de releasepoort die de werkboom nooit scande (geplante AKIA-sleutel: GOED naar FOUT), en de standaardopslag die in de repo lag. Plus twee hoge: GET /r/:id leverde een MISLUKT rapport uit met 200, en aantal:0 werd een besteld snellaadstation. TWAALF kritieke staan OPEN met per bevinding de reden, in reviewbevindingen.md; twee ervan zijn als releasevoorwaarde V9 en V10 vastgelegd. ZEVEN gebieden nog niet gereviewd: SEO, GEO, Authority Engine, Automatisering, Dashboard, Schaalbaarheid. reviewrol.mjs meet de reviews tegen een VASTE lijst van negentien zodat een ontbrekend gebied een gat is en geen stille PASS; 11 toetsen pinnen dat vast, waaronder dat een ernstwoord in proza geen bevinding is',
   },
   {
     id: 'ACC-07', herkomst: 'FC §67', prioriteit: PRIORITEIT.P0,

@@ -15,7 +15,7 @@ benoemde leemten.
 | **Base SHA** | `ef2c514` — de stand waarop deze ronde begon |
 | **Final SHA** | zie `00-OPLEVERING.md` in de ZIP — die draagt de commit waaruit het pakket werkelijk is gebouwd |
 | branch | `impl/fase1-rapportengine-20261129` (de bestaande ontwikkelbranch, §58) |
-| commits deze ronde | 8 |
+| commits deze ronde | 10 |
 | werkboomstatus | **schoon**, voor én na het bouwen van het pakket |
 | gepusht | **NEE** |
 | gedeployed | **NEE** |
@@ -31,6 +31,8 @@ c6f07fd  Eindoplevering: de ZIP gaat naar het bureaublad, waar pakket.mjs hem al
 bb73629  Eindrapport §81, en de secretaudit gesplitst zodat de mutatieproef weer kan draaien
 f7c8bb7  Zes overlevende mutaties: twee verkeerd geankerd, vier echte gaten in de toetsen
 3765720  De bundel die niet was geregistreerd, en een toets die een script importeerde
+c513122  V8 weerlegd: de apex weigert geen echte browsers — de meting was stuk
+4f36797  Twaalf onafhankelijke reviews (§66) en de eerste zes kritieke reparaties
 ```
 
 > **De ZIP is twee keer gebouwd.** De eerste keer uit `c6f07fd`, en dat pakket
@@ -54,7 +56,7 @@ f7c8bb7  Zes overlevende mutaties: twee verkeerd geankerd, vier echte gaten in d
 |---|---|
 | **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
 | **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
-| **teststatus** | **3.592 toetsen in 636 suites — 3.590 pass, 0 fail, 2 overgeslagen.** |
+| **teststatus** | **3.627 toetsen in 647 suites — 3.625 pass, 0 fail, 2 overgeslagen.** Gemeten na de reparaties uit de §66-reviewronde; zie §3b. |
 
 De twee overgeslagen toetsen zijn een **besluit** en geen gat: de twee
 mutatieproeven in `scripts/release/test/releasepoorten.test.mjs` planten met
@@ -75,6 +77,16 @@ een eigen seriële meting van de opleverronde, en die meting staat op **PASS**.
 | belangrijk | **10/10 — 100 %** |
 | totaal | **43/43 — 100 %** |
 | eindoordeel | **PASS** |
+
+> **Er is sindsdien een mutatie bijgekomen: 44.** `M63-09` draait de reparatie
+> van de GRIJS-bevinding terug (zie §3b) en is apart nagemeten als GEVANGEN,
+> samen met `M63-01` en `M63-02`, die door die reparatie moesten worden
+> herankerd. De volle ronde van 44 is **NIET** opnieuw gedraaid na de laatste
+> commit — die kost ruim een half uur — dus de tabel hierboven blijft staan als
+> wat zij is: de laatste VOLLEDIGE meting, over 43 mutaties. De drie
+> capaciteitsmutaties zijn individueel gemeten in een wegwerpkopie met de
+> werkboomversie van elk gewijzigd bestand erin, met een groene basislijn
+> (303/303) vooraf.
 
 ### Zes van de acht nieuwe mutaties OVERLEEFDEN eerst, en dat is het verhaal
 
@@ -158,6 +170,92 @@ zoekintentie) liggen in de SEO-laag waar gelijktijdig werd gewerkt; twee
 `scripts/sync/` maar buiten deze centrale set; en twee (geografische
 koppelingen, publicatiepoorten) vragen eerst een nagemeten bundel
 respectievelijk een aanpassing van de kopieerstap van het harnas.
+
+---
+
+## 3b · De onafhankelijke reviews (§66) — en wat zij over de rest van dit rapport zeggen
+
+**Dit is de belangrijkste paragraaf van dit rapport**, en zij relativeert de
+twee hierboven.
+
+§66 vraagt onafhankelijke reviewers voor negentien gebieden, met de opdracht
+*"actief te proberen de implementatie te laten falen"*. Die zijn gezet als
+gespecialiseerde agents, elk read-only, elk verplicht een faalscenario te
+LATEN ZIEN in plaats van een mening te geven, en elk verplicht op te schrijven
+wat zij NIET hebben kunnen meten.
+
+**Twaalf van de negentien zijn binnen. Zij vonden negen kritieke bevindingen.**
+Machinaal meetbaar met `node scripts/qa/reviewrol.mjs`; voluit in
+`docs/strategisch-dossier/reviewbevindingen.md`.
+
+### Wat dit zegt over een groene suite
+
+Elke bevinding stond **naast groene toetsen**. De suite stond op 3.592 toetsen
+zonder fouten toen de reviewers begonnen, en de gebiedssuites die zij zelf
+draaiden waren het ook: capaciteit 298/298, financieel 200/200, privacy 93/93,
+commercieel 232/232, rapportage 209/209.
+
+Vier vormen verklaren vrijwel alles wat is gevonden, en zij gaan alle vier over
+het MEETINSTRUMENT en niet over de code eronder:
+
+1. **Een poort die niet meet wat hij beweert.** Controle 1 van de releasepoort
+   las `a.werkboom?.treffers` — een sleutel die zijn bron niet teruggeeft — dus
+   de werkboom werd nooit op inhoud gescand. De PEM-scan toetste per regel een
+   patroon dat twee regels nodig heeft, dus een echte sleutel van 1.704 bytes
+   gaf PASS. `binnenBladgrens()` heeft repobreed nul aanroepers.
+2. **Een toets die een fictie meet.** De §13-toetsen gebruikten de kleur
+   `GROEN`, die de bron niet kent. Daardoor kwam `GRIJS` — de code voor
+   "onvoldoende data" — in de hele testmap niet voor, en kon die als "ruimte"
+   lezen.
+3. **Een afwezige waarde die als een waarde leest.** `GRIJS` → `false` → geen
+   beperking. `aantal: 0` → `|| 1` → één station. `VASTGOEDTYPEN['constructor']`
+   → een functie → toegelaten.
+4. **Een toelichting die iets anders belooft dan de code doet.** De
+   rapportopslag beloofde "buiten de repository" en lag in de repowortel.
+
+Dat is dezelfde vorm die in deze ronde al vaker is tegengekomen — een poort die
+zijn eigen beschrijving of patroontabel leest — en de teller staat nu op **acht
+keer**, inclusief twee keer in code die ik deze ronde zelf heb geschreven om
+dit soort fouten te vangen.
+
+### Zes kritieke bevindingen hersteld, met het bewijs erbij
+
+| wat | bewijs na reparatie |
+|---|---|
+| een niet-gemeten gebiedsstand las als "ruimte" | vier grijze cellen geven nu `null`; de spreiding telt `niet_vastgesteld`; 303/303 |
+| `Object.keys()` telde sleutels die de functie zelf zet | `beperktUitKleuren()` kijkt naar de kleur; mutatie `M63-09` vangt een terugval |
+| `constructor` en `__proto__` passeerden een witte lijst, vanaf de publieke route | `leesType('constructor')` → `null`; vijf tabellen prototypeloos |
+| de PEM-poort kon structureel niet afgaan | echte RSA-2048-sleutel → **FAIL** (was PASS) |
+| de releasepoort scande de werkboom nooit | geplante `AKIA…` in twee gevolgde publieke bestanden → **FOUT 1** (was GOED) |
+| de standaardopslag lag ín de repo, niet genegeerd | `git check-ignore` slaagt; een toets meet het |
+
+Plus twee hoge bevindingen met hetzelfde mechanisme: `GET /r/:id` leverde een
+rapportage op `MISLUKT` uit met 200 `application/pdf` (nu alleen `GEREED`), en
+een niet-besteld snellaadstation kwam voor € 135.000 in de investering én in de
+subsidieaanvraag.
+
+### Twaalf kritieke bevindingen staan OPEN
+
+Zij staan voluit in `reviewbevindingen.md`, met per bevinding de reden dat zij
+niet in deze ronde is gerepareerd. Twee ervan zijn als releasevoorwaarde
+vastgelegd omdat zij de werking in productie raken: **V9** (de aanvraagpagina
+weet niet waar de API staat — een gevolg van V1 dat V1 niet noemde) en **V10**
+(de API is niet uit zijn eigen map te bouwen).
+
+De overige tien zijn niet gerepareerd omdat elk van hen een ingreep vraagt die
+groter is dan een regel: één rekenpad voor de zonopbrengst over twee bladen, een
+bronplicht die bestaande rapportagetypen kan afkeuren, een dataversie die elke
+bestaande momentopname verandert, of een doorloop van de hele adresketen. Dat
+zijn keuzes met gevolgen, en zij horen niet in een ronde te worden
+doorgedrukt die er geen tijd meer voor heeft om ze na te meten.
+
+### Zeven gebieden zijn nog niet gereviewd
+
+SEO, GEO, Authority Engine, Automatisering, Dashboard en Schaalbaarheid liepen
+op het moment van schrijven nog. `reviewrol.mjs` meldt een ongereviewd gebied
+als **gat** en niet als nul — dat is met opzet: de vorige oplevering droeg vier
+reviews als bewijs onder een eis die er negentien vraagt, en dat las als
+voortgang.
 
 ---
 
@@ -524,12 +622,28 @@ in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
    aanvraag mogelijk. **Blokkerend.**
 2. **V7 · de beheersleutel in de lokale historie** — blokkeert een push.
    **Blokkerend.**
-3. **V3 · de Capaciteitskaart op een openbare pagina** — directiebesluit.
-4. **V6 · het dashboard in productie bereikbaar** — directiebesluit.
+3. **V9 · de aanvraagpagina weet in productie niet waar de API staat** —
+   `window.VIBE_API` wordt nergens gezet, dus het formulier doet zijn verzoeken
+   same-origin naar `/api/public/site`, en daar staat de STATISCHE host.
+   Gemeten: 404 `text/html`. Dit is geen losse voorwaarde maar een **gevolg van
+   V1 dat V1 niet noemt**: zolang `/aanvraag` 404 geeft komt niemand bij het
+   formulier, en op het moment dat V1 is opgelost krijgt elke bezoeker met een
+   geldig adres te zien *"Dit adres is niet teruggevonden"*. **Blokkerend.**
+4. **V3 · de Capaciteitskaart op een openbare pagina** — directiebesluit.
+5. **V6 · het dashboard in productie bereikbaar** — directiebesluit.
 
-**V8 stond hier als derde blokkerende voorwaarde en is geschrapt**: de apex
-leidt een echte browser gewoon om naar `www` met 200 (zie §13). Er blijven dus
-**twee** blokkerende voorwaarden over in plaats van drie.
+Twee wijzigingen in deze lijst op 3 december 2026, en zij gaan tegen elkaar in:
+
+- **V8 is geschrapt.** Hij stond hier als blokkerend; de apex leidt een echte
+  browser gewoon om naar `www` met 200 (zie §13).
+- **V9 is erbij gekomen**, uit de onafhankelijke architectuurreview van §66, en
+  die weegt zwaarder dan V8 ooit deed: V8 ging over een omleiding die bleek te
+  werken, V9 over de conversieweg die na een uitrol stilvalt.
+
+Het aantal blokkerende voorwaarden blijft daarmee **drie**. Dat is geen
+toeval-gelijkspel maar het eerlijke beeld: er is één onjuiste voorwaarde
+weggehaald en één echte bijgekomen, en de tweede was alleen te vinden door
+iemand die actief probeerde de implementatie te laten falen.
 
 ---
 

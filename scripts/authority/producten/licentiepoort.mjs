@@ -53,6 +53,7 @@
       elke datum en elk klein aantal valse treffers geven. Een poort die op
       '23' vuurt, wordt uitgezet — en dan vangt hij ook 462.935 niet meer.
    ========================================================================== */
+import { witteLijst } from '../../witte-lijst.mjs';
 import { RECHTEN } from '../../rapport/bronnen.mjs';
 import {
   GEBRUIKSVORM, TOESTEMMING, mag, KANALEN, DISCLAIMER_BRON, AFRADING_BRON,
@@ -74,7 +75,7 @@ export const UITGIFTE = Object.freeze({
  * korte lijst: een bron die hier belandt zonder meting, is een bron waarvan
  * niemand de rechten heeft bekeken.
  */
-export const BUITEN_RECHTEN = Object.freeze({
+export const BUITEN_RECHTEN = witteLijst({
   transportvormenregister: Object.freeze({
     naam: 'Transportvormen en flexibiliteitsprogramma\'s van de Nederlandse netbeheerders',
     bestand: 'data/netbeheerders/transportvormen.json',

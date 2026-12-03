@@ -192,6 +192,36 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log('');
 
+  /* ========================================================================
+     WAAR MIJN TELLING AFWIJKT VAN DIE VAN DE REVIEWER
+     ------------------------------------------------------------------------
+     Deze rol telt ernstregels; de reviewer schrijft zijn eigen aantal in zijn
+     eindoordeel ("BEVINDINGEN (19)"). Die twee lopen uiteen zodra een rapport
+     meerdere bevindingen onder één kop zet — bij rapportagekwaliteit telde ik
+     4 regels onder een oordeel dat 19 zegt.
+
+     DE REVIEWER HEEFT VOORRANG. Hij heeft de bevindingen gevonden; deze rol
+     heeft ze alleen geteld. Een afwijking wordt daarom GEMELD en niet
+     weggepoetst, want de verleiding is om het getal te kiezen dat het beste
+     uitkomt — en dat is precies hoe een telling onbetrouwbaar wordt.
+     ====================================================================== */
+  const afwijkend = [];
+  for (const g of r) {
+    if (g.stand !== STAND.GEREVIEWD) continue;
+    const eigen = /\((\d+)\)/.exec(g.oordeel || '');
+    if (!eigen) continue;
+    const geteld = ERNSTEN.reduce((s2, e) => s2 + g.ernst[e], 0);
+    if (Number(eigen[1]) !== geteld) afwijkend.push({ naam: g.naam, zegt: Number(eigen[1]), geteld });
+  }
+  if (afwijkend.length) {
+    console.log('TELLING WIJKT AF — het oordeel van de reviewer heeft voorrang boven mijn telling');
+    for (const a of afwijkend) {
+      console.log(`                 ${a.naam}: eindoordeel zegt ${a.zegt}, ik tel ${a.geteld} ernstregel(s)`);
+    }
+    console.log('                 (een rapport dat meerdere bevindingen onder één kop zet, telt lager)');
+    console.log('');
+  }
+
   const gereviewd = r.filter((g) => g.stand === STAND.GEREVIEWD);
   const gaten = r.filter((g) => g.stand === STAND.NIET_GEREVIEWD);
   const zonder = r.filter((g) => g.stand === STAND.ZONDER_OORDEEL);

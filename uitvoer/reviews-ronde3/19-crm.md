@@ -3,7 +3,7 @@
 Onafhankelijke review, ronde 3. Gebied: `api/adapters/crm.js`, `api/rapport/leadmapping.js`,
 `api/rapport/wachtrij.js` en de leadketen daarachter.
 
-Gemeten op 3 december 2026. Werkboom `/Users/mounirvanbinsbergen/projects/vibe-wt-fase0`,
+Gemeten op 3 december 2026. Werkboom `<repo>`,
 HEAD `c513122`, werkboom schoon op één bestand na (`docs/strategisch-dossier/requirements.mjs`,
 niet door mij gewijzigd). `CRM_MODUS` is in deze sessie NOOIT gezet; alle live-paden zijn gemeten
 met een geïnjecteerde `verstuur`-functie die het ANTWOORD nabootst, zodat er geen netwerkverkeer

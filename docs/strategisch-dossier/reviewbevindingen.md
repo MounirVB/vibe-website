@@ -1,0 +1,116 @@
+# Reviewbevindingen ronde 3 — §66
+
+**Status van dit document:** SAMENGESTELD uit de reviewrapporten in
+`uitvoer/reviews-ronde3/`. Elke bevinding hieronder is door een reviewer
+opgeschreven en — waar dat erbij staat — door mij afzonderlijk nagemeten vóór
+de reparatie. Niets hier is overgenomen zonder bron: de rapporten zelf zijn de
+LETTERLIJKE verslagen, dit document is de samenvatting met de herstelstatus
+erbij. De machinaal meetbare versie is `node scripts/qa/reviewrol.mjs`.
+
+**Stand:** 3 december 2026. Dit document wordt bijgewerkt zolang er reviews
+binnenkomen.
+
+## Waar dit over gaat
+
+§66 vraagt onafhankelijke reviewers voor negentien gebieden, met de instructie
+*"Laat reviewers actief proberen de implementatie te laten falen"*, en daarna:
+*"Herstel bevestigde kritieke bevindingen. Herhaal relevante tests na
+reparatie."*
+
+Die reviewers zijn gezet als gespecialiseerde agents, elk read-only op de repo,
+elk met de opdracht een faalscenario te LATEN ZIEN in plaats van een mening te
+geven. Elke bevinding draagt daarom `GECONFIRMEERD` (de reviewer heeft hem laten
+falen) of `VERMOEDEN` (gelezen, niet gereproduceerd).
+
+## Het belangrijkste wat deze ronde heeft opgeleverd
+
+**Elke bevinding hieronder stond NAAST groene toetsen.** De suite stond op
+3.592 toetsen zonder fouten toen de reviewers begonnen; de gebiedssuites die zij
+zelf draaiden waren ook groen (capaciteit 298/298, financieel 200/200, privacy
+93/93, commercieel 232/232, rapportage 209/209).
+
+Dat is de uitkomst die ertoe doet, en zij is scherper dan elke losse bevinding:
+**een groene suite meet wat zij meet.** Vier terugkerende vormen verklaren
+vrijwel alles wat is gevonden:
+
+1. **Een poort die niet meet wat hij beweert.** Controle 1 van de releasepoort
+   las een sleutel die zijn bron niet teruggeeft; de PEM-scan toetste per regel
+   een patroon dat twee regels nodig heeft; `binnenBladgrens()` heeft nul
+   aanroepers. Alle drie stonden op GOED.
+2. **Een toets die een fictie meet.** De §13-toetsen gebruikten de kleur `GROEN`,
+   die de bron niet kent; daardoor kwam `GRIJS` — "onvoldoende data" — in de hele
+   testmap niet voor, en kon die als "ruimte" lezen.
+3. **Een afwezige waarde die als een waarde leest.** `GRIJS` → `false` → "geen
+   beperking". `aantal: 0` → `|| 1` → één station. Een ontbrekende toerekening →
+   toestemming. `VASTGOEDTYPEN['constructor']` → een functie → toegelaten.
+4. **Een toelichting die iets anders belooft dan de code doet.** De
+   rapportopslag beloofde "buiten de repository" en lag in de repowortel.
+
+## Kritieke bevindingen — hersteld
+
+Elk van deze zes is door mij nagemeten vóór de reparatie, gerepareerd, en daarna
+opnieuw gemeten. De betrokken toetsen zijn opnieuw gedraaid; de volledige suite
+staat op 3.627 toetsen / 647 suites, 3.625 geslaagd, 0 gefaald, 2 overgeslagen.
+
+| # | gebied | bevinding | waar | bewijs na reparatie |
+|---|---|---|---|---|
+| 1 | Capacity Intelligence | een niet-gemeten gebiedsstand (`GRIJS`, leeg) las als "ruimte" | `scripts/rapport/capaciteit/index.mjs` | vier grijze cellen geven nu `null`; spreiding telt `niet_vastgesteld`; 303/303 |
+| 2 | Capacity Intelligence | `Object.keys(afname).length` telde netvlaksleutels die de functie zelf zet | idem | `beperktUitKleuren()` kijkt naar de KLEUR; 5 nieuwe toetsen |
+| 3 | Softwarekwaliteit + Security | `TABEL[s]` als witte lijst liet `constructor` en `__proto__` door, vanaf de publieke route | `scripts/witte-lijst.mjs` (nieuw) | `leesType('constructor')` → `null`; vijf tabellen prototypeloos |
+| 4 | Security | de PEM-poort kon niet afgaan: per regel getoetst, en geen echt regeleinde in het lichaam | `intelligence/ops/geheimenscan.mjs` | echte RSA-2048-sleutel van 1.704 bytes → FAIL (was PASS) |
+| 5 | Release engineering | controle 1 scande de werkboom nooit: `a.werkboom?.treffers` bestaat niet | `scripts/release/releasebranch.mjs` | geplante `AKIA…` in twee gevolgde publieke bestanden → FOUT 1 (was GOED) |
+| 6 | Privacy | de standaardopslag lag ín de repo en was niet genegeerd | `api/rapport/opslag.js`, `.gitignore` | `git check-ignore` slaagt; `scripts/test/opslagpad.test.mjs` meet het |
+
+Twee hoge bevindingen zijn in dezelfde ronde meegenomen omdat zij hetzelfde
+mechanisme hadden en de reparatie één regel was:
+
+| # | gebied | bevinding | bewijs na reparatie |
+|---|---|---|---|
+| 7 | Rapportagekwaliteit | `GET /r/:id` toetste nooit `meta.status`: een rapportage op `MISLUKT` gaf 200 `application/pdf` | alleen `GEREED` gaat naar buiten |
+| 8 | Financiële berekeningen | `getalOfNul(d?.aantal) \|\| 1` maakte van `aantal: 0` één station — een niet-besteld snellaadstation in de investering én in de subsidie | `aantalStations()` scheidt AFWEZIG (één) van NUL (geen); gemeten: `aantal: 0` en `-2` geven nu "geen installatie opgegeven" |
+
+Bij nummer 1 is bovendien een mutatie toegevoegd (`M63-09`) die de reparatie
+terugdraait, zodat zij niet stil kan terugkomen. Apart nagemeten: `M63-01`,
+`M63-02` en `M63-09` worden elk GEVANGEN.
+
+## Kritieke bevindingen — OPEN
+
+Deze zijn bevestigd door een reviewer en **niet** gerepareerd. Zij staan hier
+voluit omdat een openstaande kritieke bevinding die alleen in een reviewbestand
+staat, in de praktijk niet bestaat.
+
+| # | gebied | bevinding | waar | waarom nog open |
+|---|---|---|---|---|
+| 9 | Architectuur | `window.VIBE_API` wordt nergens gezet, dus de aanvraagpagina praat same-origin met `/api/public/site`; geen host draagt die route (gemeten: 404 op www, 404 op de API-host, 401 op het dashboard). Gevolg: een geldig adres levert "Dit adres is niet teruggevonden" | `aanvraag/aanvraag.js:30` | de keuze welke origin de productie gebruikt, is een uitrolbesluit; lokaal valt het niet op omdat dev-server en `start.mjs` beide lagen op één origin zetten |
+| 10 | Architectuur | de API importeert twaalf keer uit `scripts/**`, die `data/**` lezen, terwijl `railpack.json` alle drie uitsluit; met `api/` als root stopt hij vóór `listen()` | `railpack.json`, `api/rapport/index.js` | raakt de bouwconfiguratie van een EXTERNE hostingomgeving; de API draait vandaag wel (`/health` 200), dus de bevinding gaat over een herbouw, niet over nu |
+| 11 | Data Intelligence | `m.bronnen` van de infrastructuurmodule is altijd `[]` omdat de velden die het leest niet in het register staan — terwijl 12 van de 16 voorbeeldrapportages een gevulde tabel met netbeheerdersnamen renderen | `scripts/rapport/module-infrastructuur.mjs:248` | vraagt een besluit over het gebruiksrecht van dat register (het staat op `publiek:false`, `ONBEVESTIGD`) voordat de module iets mag toeschrijven |
+| 12 | Data Intelligence | `dataversie()` dekt `congestie` en `portefeuille` niet: drie verschillende uitkomsten kregen dezelfde dataversie, en de momentopname wordt op die naam geschreven — het ene document overschrijft het andere | `scripts/rapport/engine.mjs:586` | de reparatie verandert elke bestaande dataversie en dus elke momentopname; dat hoort in een eigen ronde met een migratie |
+| 13 | Data Intelligence | een lege of ontbrekende rechtwaarde valt in de licentiepoort OPEN in plaats van DICHT | `scripts/rapport/licentiepoort.mjs:104` | de Authority-kant valt wél dicht; de rapportkant vraagt een doorloop van alle aanroepers |
+| 14 | Energie-inhoud | blad 1 en blad 4 rekenen de zonopbrengst langs twee verschillende paden; in drie uitgeleverde voorbeelden staat op blad 1 een opbrengst BOVEN de bovengrens van blad 4 (bij Cuijk een factor 1,87) | `scripts/rapport/module-samenvatting.mjs:54`, `modules.mjs:629` | vraagt één rekenpad: de dakmodule levert kWp en kWh als veld en de andere lagen lezen dat. Dat is een ingreep in de rapportstructuur, niet een regel |
+| 15 | Energie-inhoud | de offerte prijst Cuijk op 13,9 kWp waar de dakmodule 7,5 kWp geeft | `businesscase.mjs:132` → `offerte/contract.mjs:170` | zelfde oorzaak als 14 |
+| 16 | Rapportagekwaliteit | een rapport met `bronnen: []` en verzonnen cijfers komt door alle poorten; er is geen bronplicht | `taalpoorten.mjs`, `licentiepoort.mjs` | een bronplicht afdwingen keurt mogelijk bestaande rapportagetypen af; dat vraagt eerst een inventarisatie |
+| 17 | Geografische verwerking | de wacht bij een ambigu adres hangt achter `if (gevraagdNr && …)`: een postcode zonder huisnummer met vier adressen geeft `EXACT` en de server kiest er stil één | `scripts/seo/lib/adresmatch.mjs:168` | dit is een vastgelegde harde regel ("de server kiest niet"); de reparatie is klein maar raakt de hele adresketen en elke browserreis |
+| 18 | Geografische verwerking | `POST` met alleen `bevestig.vbo_id` en zonder `query` geeft `EXACT bevestigd=true` met adres, postcode, gebruiksdoel en oppervlak van een willekeurig BAG-object, zonder tempogrens | `api/rapport/adres.js:170` | zelfde keten als 17 |
+| 19 | CRM | `geregistreerd.push()` staat vóór de ok-controle, en vier poorten tellen REGELS in plaats van `uitkomst.ok`: twee faalgevallen geven "1 lead(s) vastgelegd" bij nul leads | `api/adapters/crm.js:148` | de reparatie raakt vier poorten plus de adapter; de modus valt veilig DICHT, dus er zijn geen echte records in gevaar |
+| 20 | CRM | `zetStatus()` leest `\|\| LEADSTATUS[0]`, dus een lead met een onbekend of mislukt `rapport_id` gaat vooruit | `api/adapters/crm.js:157` | zelfde ronde als 19 |
+
+## Wat dit betekent voor de oplevering
+
+Twee dingen, en zij spreken elkaar niet tegen:
+
+**De poorten zijn aantoonbaar scherper dan vóór deze ronde.** Twee
+beveiligingspoorten die structureel niets konden vinden, vinden nu wel iets —
+bewezen met een geplante sleutel. Een privacybelofte die onwaar was, is waar
+gemaakt en wordt gemeten. Een geruststelling over netcapaciteit die op geen
+meting rustte, kan niet meer worden afgegeven.
+
+**En het beeld van vóór deze ronde was te gunstig.** Niet omdat er iets is
+verzwegen, maar omdat de instrumenten die het beeld opleverden zelf niet waren
+getoetst. Dat is de reden dat §66 om onafhankelijke reviewers vraagt, en de
+uitkomst rechtvaardigt die eis: twaalf reviewers vonden in één ronde negen
+kritieke bevindingen in code met 3.592 groene toetsen.
+
+Voor de productiegereedheid van §78 verandert dat niets aan de gradaties — er is
+nog steeds niets uitgerold — maar het verandert wél wat er vóór een uitrol moet
+gebeuren. De bevindingen 9 en 10 raken rechtstreeks de werking in productie en
+staan in `docs/RELEASE-VOORWAARDEN.md` nog niet als voorwaarde.

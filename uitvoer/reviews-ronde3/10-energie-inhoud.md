@@ -1,7 +1,7 @@
 # Review ronde 3 — ENERGIE-INHOUD
 
 Reviewer: onafhankelijk, gebied ENERGIE-INHOUD (vakinhoudelijke juistheid).
-Repo: `/Users/mounirvanbinsbergen/projects/vibe-wt-fase0` · SHA bij aanvang `c5131223103ef2c9101e8638cb7a79bea5f4ca17`
+Repo: `<repo>` · SHA bij aanvang `c5131223103ef2c9101e8638cb7a79bea5f4ca17`
 Werkwijze: read-only. Narekeningen zijn gedraaid uit een eigen tijdelijke map (`mktemp -d`), nooit uit de repowortel.
 Niet gedraaid: `scripts/toets.mjs`, de mutatieproef, `.sync/`.
 

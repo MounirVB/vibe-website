@@ -3,7 +3,7 @@
 Onafhankelijke review op §66 van `docs/strategisch-dossier/01-opdracht-final-completion.md`.
 Opdracht: proberen de implementatie te laten falen, niet samenvatten.
 
-Gemeten op werkboom `/Users/mounirvanbinsbergen/projects/vibe-wt-fase0`,
+Gemeten op werkboom `<repo>`,
 tak `impl/fase1-rapportengine-20261129`, HEAD `c5131223103ef2c9101e8638cb7a79bea5f4ca17`.
 Werkboom bij aanvang: 1 gewijzigd en 2 ongevolgde bestanden van andere sessies
 (`docs/strategisch-dossier/requirements.mjs`, `scripts/qa/reviewrol.mjs`,
@@ -55,7 +55,7 @@ liggen BUITEN het bereik van deze 93 toetsen, en dat is de kern van deze review.
 
 ```
 $ node -e "import('./api/rapport/opslag.js').then(...)"
-WORTEL (zonder RAPPORT_OPSLAG) = /Users/mounirvanbinsbergen/projects/vibe-wt-fase0/.rapporten
+WORTEL (zonder RAPPORT_OPSLAG) = <repo>/.rapporten
 ligt binnen de repo? true
 git check-ignore .rapporten -> NIET GENEGEERD (exit 1)
 ```

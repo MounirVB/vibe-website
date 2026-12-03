@@ -45,6 +45,7 @@
    REGELING. `GEEN_PRODUCTBELOFTE` en `weigerComplianceClaim()` reizen mee,
    en poort Q4 draait `scanVerbodenBeweringen()` over de gerenderde tekst.
    ========================================================================== */
+import { witteLijst } from '../../witte-lijst.mjs';
 import { HERKOMST, RECHTEN } from '../../rapport/bronnen.mjs';
 import {
   laadVerplichtingen, weigerComplianceClaim, GEEN_PRODUCTBELOFTE, SOORTEN,
@@ -64,7 +65,7 @@ export const REGELINGSTAND = Object.freeze({
   INGANGSDATUM_ONBEKEND: 'INGANGSDATUM_ONBEKEND',
 });
 
-export const REGELINGSTANDLABEL = Object.freeze({
+export const REGELINGSTANDLABEL = witteLijst({
   GELDT_OP_DE_PEILDATUM: 'Geldt op de peildatum',
   GAAT_LATER_IN: 'Gaat later in',
   INGANGSDATUM_ONBEKEND: 'Ingangsdatum niet gemeten',

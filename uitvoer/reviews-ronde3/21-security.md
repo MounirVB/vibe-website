@@ -199,8 +199,8 @@ vraagPad="/../"                            -> /Users/…/projects/              
 vraagPad="/../index.html"                  -> /Users/…/projects/index.html            binnenWortel=false
 vraagPad="/../vibe-wt-fase0-geheim/x.html" -> /Users/…/projects/vibe-wt-fase0-geheim/x.html  binnenWortel=TRUE
 vraagPad="/../../etc/passwd"               -> /Users/…/etc/passwd                     binnenWortel=false
-$ ls -d /Users/mounirvanbinsbergen/projects/vibe-wt-fase0*
-/Users/mounirvanbinsbergen/projects/vibe-wt-fase0        (geen zustermap met deze prefix)
+$ ls -d <repo>*
+<repo>        (geen zustermap met deze prefix)
 ```
 
 ### 8 · De geheimenscan over de GEVOLGDE bestanden van deze repo
@@ -523,7 +523,7 @@ uitgifterouter werpt, komt bij de standaardafhandelaar van express uit.
 
 Faalscenario (uitgevoerd, bevinding 5 als aanleiding): zonder `NODE_ENV` antwoordt
 `POST /api/intern/beheer/ruim-op` met een HTML-pagina met de volledige stacktrace —
-absolute paden (`/Users/mounirvanbinsbergen/projects/vibe-wt-fase0/api/rapport/opslag.js:239`),
+absolute paden (`<repo>/api/rapport/opslag.js:239`),
 de mappenstructuur en de express-versiepaden. Met `NODE_ENV=production` blijft het bij
 `Internal Server Error`. `railpack.json` zet geen `NODE_ENV`, dus welk van beide een
 bezoeker krijgt, hangt af van de omgeving van de container en is in deze repository

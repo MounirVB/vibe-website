@@ -45,6 +45,7 @@
    telling draagt `herkomst: AFGELEID` — zij is onze afleiding op de gemeten
    gebiedsregels en geen uitspraak van een netbeheerder.
    ========================================================================== */
+import { witteLijst } from '../../witte-lijst.mjs';
 import { HERKOMST } from '../../rapport/bronnen.mjs';
 import {
   laadRegister, laadGemeenten, toetsRegister, tellingPerStatus,
@@ -58,7 +59,7 @@ export const SLEUTEL = 'transportvormen';
 export const TITEL = 'Monitor alternatieve transportmogelijkheden';
 
 /** Wat een lezer bij een status moet begrijpen. Komt uit `_statusbetekenis`. */
-export const STATUSLABEL = Object.freeze({
+export const STATUSLABEL = witteLijst({
   BESCHIKBAAR: 'Vandaag te gebruiken',
   VOORWAARDELIJK: 'Aan te vragen, met een harde voorwaarde',
   PILOT: 'Alleen met eerste gebruikers',

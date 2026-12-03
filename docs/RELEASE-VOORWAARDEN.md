@@ -531,3 +531,124 @@ geen regressie. Wie dat wil toetsen, draait de poort.
 Alles wat met code is opgelost, staat in de commitberichten en in de koppen van
 de betrokken bestanden, met de meting erbij. Dit document is uitsluitend voor
 wat een mens moet doen of besluiten.
+
+---
+
+## V9 · De aanvraagpagina weet in productie niet waar de API staat — BLOKKEREND
+
+### Wat er is gemeten
+
+`aanvraag/aanvraag.js:30` bepaalt zijn eigen API-adres zo:
+
+```js
+var API = (window.VIBE_API || '') + '/api/public/site';
+```
+
+`window.VIBE_API` wordt **nergens in deze repository gezet** — gemeten met een
+grep over alle `.js`, `.html` en `.mjs`: twee treffers, en dat zijn de regel
+hierboven en een commentaar in `scripts/seo/audit.mjs` dat hem aanhaalt. De
+terugval is dus de lege string, en dat betekent: dezelfde origin als de pagina.
+
+Read-only op productie, 3 december 2026:
+
+```
+POST https://www.vibeenergy.nl/api/public/site/adres   404  text/html
+POST https://www.vibeenergy.nl/aanvraag                404  text/html
+```
+
+De tweede 404 is V1 — de aanvraagreis staat niet op `origin/main`. De eerste is
+deze voorwaarde: de origin die de pagina na een uitrol zou krijgen, is de
+STATISCHE host, en daar staat geen API. Dat volgt uit ADR-001 en uit
+`railpack.json`, dat `api/**` uitsluit.
+
+### Waarom dit blokkerend is, en waarom het aan V1 vastzit
+
+Deze twee voorwaarden zien er los uit en zijn één probleem. Zolang V1 niet is
+opgelost geeft `/aanvraag` een 404 en komt niemand bij het formulier. Op het
+moment dat V1 wél wordt opgelost, is het formulier er — en dan doet het zijn
+eerste verzoek naar een pad dat 404 geeft.
+
+Wat de bezoeker dan ziet, is niet een foutmelding over een server. `aanvraag.js`
+leest een niet-JSON-antwoord als "geen treffer" en toont:
+
+> Dit adres is niet teruggevonden. Controleert u de straat en de plaats.
+
+Dus: **elke** bezoeker die een geldig adres intypt, krijgt te horen dat zijn
+adres niet bestaat. Dat is stiller en schadelijker dan een 500, want het leest
+als een fout van de bezoeker.
+
+### Waarom geen enkele poort dit heeft gezien
+
+Omdat lokaal beide lagen op één origin staan. `scripts/dev-server.mjs` monteert
+de statische bestanden én de API op `127.0.0.1`, en `scripts/start.mjs` doet
+hetzelfde. De lege terugval is daar de JUISTE waarde, en elke browserreis slaagt.
+De productie-origin komt in `start.mjs` nul keer voor.
+
+Gevonden door de onafhankelijke architectuurreview van §66; zie
+`uitvoer/reviews-ronde3/05-architectuur.md` en bevinding 9 in
+`docs/strategisch-dossier/reviewbevindingen.md`.
+
+### Wat er moet gebeuren — niet door mij uitgevoerd
+
+Er is een keuze te maken, en zij is van de directie omdat zij over hosting gaat:
+
+1. **De API achter dezelfde origin zetten** met een reverse proxy, zodat
+   `/api/public/site/*` op `www.vibeenergy.nl` bij de API-service uitkomt. Dan
+   blijft de lege terugval juist en verandert er niets in de pagina. Dit is de
+   enige variant zonder CORS.
+2. **`window.VIBE_API` vullen** met de API-origin, in een klein script vóór
+   `aanvraag.js`. Dan is CORS nodig op de API voor de website-origin, en de
+   API-origin staat vanaf dat moment in de publieke paginabron.
+
+Variant 1 is te prefereren: hij houdt de API-origin uit de paginabron en vraagt
+geen CORS. Welke van de twee het wordt, bepaalt of er nog een wijziging in de
+repository nodig is.
+
+### Controle na de wijziging
+
+```
+curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+  -H 'Content-Type: application/json' -d '{"query":"Damstraat 1 Amsterdam"}' \
+  https://www.vibeenergy.nl/api/public/site/adres
+```
+
+Verwacht: **200** met `application/json`. En daarna de aanvraagreis in een echte
+browser, met een geldig adres: er hoort een adreskeuze te verschijnen en niet
+"Dit adres is niet teruggevonden".
+
+### Terugval
+
+Geen wijziging in deze repository nodig bij variant 1; bij variant 2 is het één
+regel die eruit kan. De statische site werkt in beide gevallen door — alleen de
+aanvraagweg hangt hieraan.
+
+---
+
+## V10 · De API is niet uit zijn eigen map te bouwen — NIET BLOKKEREND, WEL VOOR EEN HERBOUW
+
+### Wat er is gemeten
+
+`api/server.js` importeert twaalf keer uit `../../scripts/**`, en die modules
+lezen `data/**`. `railpack.json` sluit `api/**`, `scripts/**` én `data/**` uit,
+en er is geen tweede bouwconfiguratie: geen `api/railpack.json`, geen
+`railway.json`, geen `Procfile`, geen `Dockerfile`.
+
+Met `api/` als root gereproduceerd door de architectuurreview:
+`ERR_MODULE_NOT_FOUND …/scripts/rapport/engine.mjs`, vóór `listen()`.
+
+### Waarom dit niet blokkerend is
+
+De API draait vandaag: `/health` antwoordt 200. Hij is dus ergens anders
+gebouwd dan uit deze mapstructuur, en die opstelling werkt. Deze bevinding gaat
+over wat er gebeurt bij een HERBOUW of een nieuwe service — niet over de
+huidige werking.
+
+Daarom staat hij hier als voorwaarde voor een herbouw en niet als blokkade voor
+deze oplevering. ADR-001 beweert dat alle drie de lagen er al staan; voor de
+API-laag geldt dat voor de CODE en niet voor de BOUW.
+
+### Wat er moet gebeuren
+
+Vastleggen welke root en welke include-lijst de API-service werkelijk gebruikt,
+en die als bestand in de repository zetten in plaats van als instelling in een
+dienst. Zolang dat er niet staat, is de API-service niet reproduceerbaar.
