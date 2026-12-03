@@ -566,6 +566,30 @@ test('de stamregel vindt een echt verband en geen toevallige lettergroep', () =>
   }
 });
 
+test('de conversieknop telt NIET als interne link, en dat is gemeten en geen aanname', async () => {
+  /* Het pilotbestand draagt één href="/…" — de knop naar `/aanvraag` — en de
+     linkcontrole begint toch op nul. Dat is juist zolang de aanvraagreis met
+     opzet buiten het routeregister valt; zou zij daar ooit in komen, dan is
+     deze toets rood en hoort de controle die link wél te tellen. */
+  const { UITGESLOTEN_MAPPEN } = await import('../../classificeer.mjs');
+  assert.ok(UITGESLOTEN_MAPPEN.includes('aanvraag'),
+    'de map aanvraag is niet meer uitgesloten; dan staat /aanvraag wél in het routeregister');
+  assert.equal(indexRoutes().has('/aanvraag'), false, '/aanvraag is een INDEX-route geworden');
+
+  const k = kandidaatVan('verplichting');
+  const b = beslis(k, { nu: NU });
+  const pilot = paginaHtml(k, b, b.conversie);
+  const main = (pilot.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [, ''])[1];
+  const hrefs = [...main.matchAll(/<a\b[^>]*href="(\/[^"]*)"/gi)].map((m) => m[1]);
+  assert.equal(hrefs.length, 1, `het pilotbestand draagt ${hrefs.length} interne hrefs in plaats van 1`);
+  assert.match(hrefs[0], /^\/aanvraag/);
+  const u = controleerArtefact(pilot, { kandidaat: k, publicatiegereed: false });
+  assert.equal(u.interne_links.meting.intern, 0);
+  /* En de conversiecontrole van §24 is wél groen: de knop bestaat en wordt door
+     P5 gemeten. De twee controles meten dus twee verschillende dingen. */
+  assert.equal(controleerKandidaat(k, b, pilot).controles.conversie.ok, true);
+});
+
 test('de twee lezers van routes.json beschrijven dezelfde routes, met en zonder streep', () => {
   /* `besluit.mjs` en `publicatiegereed.mjs` lezen beide data/seo/routes.json en
      filteren beide op staat INDEX, in een andere vorm en om een andere reden.

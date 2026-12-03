@@ -363,7 +363,15 @@ export const MOBIELE_REGELS = Object.freeze([
    34 handgeschreven pagina's zitten er met opzet niet in: hun nul zegt iets over
    waar hun navigatie staat en niet over hoe goed zij verbonden zijn.
 
-   Gemeten op de 8 pilotbestanden van dezelfde dag: 1 interne link per pagina. */
+   Gemeten op de 8 pilotbestanden van dezelfde dag: 1 href="/…" per pagina, en
+   DAARVAN NUL een INDEX-route. Die ene is de conversieknop naar `/aanvraag`, en
+   dat is geen defect: de map `aanvraag` staat in `UITGESLOTEN_MAPPEN` van
+   scripts/seo/classificeer.mjs, dus de aanvraagreis komt met opzet niet in
+   data/seo/routes.json en is dus ook geen indexeerbare pagina. Een verwijzing
+   naar de aanvraagreis is een CONVERSIEWEG — controle 10 van §24 — en geen
+   interne link in de zin van controle 7. De twee tellen hier dus apart, en
+   `interne_links` begint op een eerlijke nul in plaats van op een één die de
+   conversieknop dubbel meerekent. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-03',
