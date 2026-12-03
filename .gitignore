@@ -16,6 +16,22 @@ new-pages/
 # is het tweede vangnet voor wie hem met --opslag toch hierheen wijst.
 uitvoer/browserreizen/opslag/
 
+# DE STANDAARDOPSLAG VAN DE API — en dit is het derde vangnet, niet het eerste.
+# `api/rapport/opslag.js` koos als standaard `join(HIER, '..', '..',
+# '.rapporten')`, met in de regel erboven de belofte: "Buiten de repository,
+# zodat ze niet in git komen". Die belofte was ONWAAR — dat pad IS de
+# repowortel — en op 3 december 2026 mat een onafhankelijke privacyreview dat
+# `git check-ignore .rapporten` met exitcode 1 antwoordde: niet genegeerd.
+#
+# Een server die zonder RAPPORT_OPSLAG draait, schrijft daar dus PDF's, HTML en
+# JSON met het adres van een pand in, en bij een woonadres is dat een
+# persoonsgegeven. Precies dat is in commit 23def60 al één keer gebeurd, via
+# een ander pad. Een bewaartermijn geldt niet in git: een verwijderde map is
+# daar nog steeds te lezen.
+#
+# `scripts/test/opslagpad.test.mjs` toetst dat deze regel werkt.
+.rapporten/
+
 # ---------------------------------------------------------------------------
 # GEGENEREERD OPLEVERMATERIAAL — regenereerbaar, en samen 53 MB
 # ---------------------------------------------------------------------------

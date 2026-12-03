@@ -29,7 +29,38 @@ import { fileURLToPath } from 'node:url';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 
-/** Waar de rapportages staan. Buiten de repository, zodat ze niet in git komen. */
+/* ============================================================================
+   WAAR DE RAPPORTAGES STAAN
+   ----------------------------------------------------------------------------
+   Hier stond een regel die beweerde dat deze map buiten de repository lag en
+   daarom niet in git kon komen. Dat was ONWAAR — de letterlijke tekst staat
+   bewust niet meer in dit bestand, zodat een toets die op die bewering zoekt
+   niet op een citaat valt. `join(HIER, '..', '..')` is vanuit `api/rapport/`
+   precies de repowortel, dus de standaard was `<repo>/.rapporten` — en een
+   onafhankelijke privacyreview mat op 3 december 2026 dat
+   `git check-ignore .rapporten` met exitcode 1 antwoordde: niet genegeerd.
+
+   WAT DAT BETEKENT. Een server die zonder `RAPPORT_OPSLAG` draait, schrijft
+   daar PDF's, HTML en JSON weg met het adres van een pand erin. Bij een
+   woonadres is dat een persoonsgegeven. Eén `git add -A` zet het dan in de
+   geschiedenis, en daar geldt geen bewaartermijn: een verwijderde map is in
+   git nog steeds te lezen. Dat is in commit 23def60 al één keer gebeurd, via
+   een ander pad — 243 bestanden, waaronder 48 reisrapporten en een
+   beheersleutel.
+
+   HET PAD BLIJFT STAAN, de belofte wordt waargemaakt met `.gitignore`. Het
+   verplaatsen van de standaard zou elke lokale draai en elk harnas raken dat
+   `<repo>/.rapporten` aanneemt, en dat is een zwaardere ingreep dan de
+   bevinding vraagt. Wat moest kloppen, is dat het niet in git kan belanden.
+
+   DRIE LAGEN, en de derde is de enige die iets meet:
+     1 · `RAPPORT_OPSLAG` zetten — wat elk harnas doet
+     2 · `.gitignore` draagt `.rapporten/`
+     3 · `scripts/test/opslagpad.test.mjs` toetst laag 2 met `git check-ignore`
+
+   Laag 2 zonder laag 3 is een belofte in een bestand dat niemand naleest; dat
+   is precies hoe de onware regel hier twee rondes heeft overleefd.
+   ========================================================================== */
 export const WORTEL = process.env.RAPPORT_OPSLAG
   || join(HIER, '..', '..', '.rapporten');
 

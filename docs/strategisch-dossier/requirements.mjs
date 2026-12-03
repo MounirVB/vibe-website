@@ -236,7 +236,11 @@ export const REQUIREMENTS = [
     test: ['scripts/rapport/capaciteit/test/naden.test.mjs', 'scripts/rapport/capaciteit/test/spreiding.test.mjs'],
     review: 'uitvoer/reviews-ronde3/00-eindreview.md',
     afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'elf gebruiksvormen met eigen uitkomst; machineleesbareStand() dwingt §13 af; geïntegreerd in Opportunity, Report, Netbeheerder, samenvatting, portefeuille, lead en dashboard. Area- en SEO-integratie nog open',
+    /* De vorige formulering sloot af met "Area- en SEO-integratie nog open".
+       Dat was feitelijk onjuist en in de verkeerde richting: het las als twee
+       onafgemaakte taken, terwijl de SEO-kant niet open is maar door het
+       gebruiksrecht GEWEIGERD. Nagemeten op 3 december 2026 en herschreven. */
+    bewijs: 'elf gebruiksvormen met eigen uitkomst; machineleesbareStand() dwingt §13 af. Acht aanroepers gemeten buiten de eigen map en de toetsen: modules.mjs (rapportblok), module-samenvatting.mjs, engine.mjs (per postcode), bedrijventerreinen/index.mjs (zelfde geldt_voor/geldt_niet_voor-vorm plus toetsGeenAansluituitspraak), sync/codelezer.mjs (de graafrand), en via de keten Opportunity, lead en dashboard. TWEE LAGEN DRAGEN HEM NIET, met verschillende grond: (1) SEO is GEEN openstaande taak maar een GEWEIGERD gebruiksrecht — SEO_PAGINA staat op GEWEIGERD in PER_GEBRUIKSVORM en alleen een bevoegd besluit (V3) kan dat veranderen; gemeten blijft dat nul openbare pagina s een legendastring, een gebiedsnaam of een verboden knopwoord dragen. (2) De gebiedsprofielen: gemeten 0 van de 342 profielen in data/gebiedsprofielen/gemeente draagt het woord capaciteit, congestie, netvlak of richting. data/ is intern (railpack exclude en INTERNE_WORTELPADEN), dus een profiel is INTERNE_VERWERKING en mag de stand dragen; maar het profiel is tegelijk de invoer voor de openbare regiopagina s, en een veld-voor-veld scheiding tussen intern en publiek bestaat binnen een profiel niet. Of die scheiding er moet komen is een ontwerpkeuze die niet is gemaakt en hier niet wordt aangenomen',
   },
   {
     id: 'NET-01', herkomst: 'FC §18', prioriteit: PRIORITEIT.P1,

@@ -94,7 +94,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('de zestien metingen dekken de poorten die dit project heeft gebouwd', () => {
+  test('de zeventien metingen dekken de poorten die dit project heeft gebouwd', () => {
     /* De verwachting staat als literal: een poort die stil uit deze lijst
        verdwijnt, is een poort die niet meer in het opleverpakket zit.
 
@@ -109,13 +109,21 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
          schaalbaarheid       §65 — twaalf onderdelen, acht grootheden
          authority-producten  §26 — de vier producten, zonder wegschrijven
 
-       Deze haak is één keer eerder omgedraaid en dat hoort zo: hij is er om
+       VAN ZESTIEN NAAR ZEVENTIEN, later op 3 december 2026:
+
+         reviewrol            §66 — de negentien reviewgebieden tegen een VASTE
+                              lijst. Tot dan stond het aantal gereviewde
+                              gebieden alleen als tekst in het bewijsveld van
+                              ACC-06 en mat niets het; een gat las daardoor als
+                              voortgang.
+
+       Deze haak is twee keer eerder omgedraaid en dat hoort zo: hij is er om
        een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'geheimenscan', 'herstelproef', 'mutatie-releasepoorten',
       'platform', 'publiek-artefact', 'qa-host', 'releasebranch', 'requirements',
-      'schaalbaarheid', 'secretaudit', 'suite',
+      'reviewrol', 'schaalbaarheid', 'secretaudit', 'suite',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 
@@ -169,22 +177,32 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('precies DRIE metingen mogen falen zonder te blokkeren, elk met een reden', () => {
-    /* Elk van de drie is een BESLUIT en geen gemak, en de reden staat erbij:
+  test('precies VIER metingen mogen falen zonder te blokkeren, elk met een reden', () => {
+    /* Elk van de vier is een BESLUIT en geen gemak, en de reden staat erbij:
 
-         qa-host         meet de PRODUCTIE-apex, en die weigert echte browsers
-                         met 403/400. Dat is releasevoorwaarde V8 en geen reden
-                         om geen pakket te kunnen maken.
+         qa-host         meet een EXTERNE host. Een netwerkstoring of een
+                         wijziging bij de hoster mag geen pakket tegenhouden;
+                         deze repo kan die host niet repareren.
+                         LET OP — tot 3 december 2026 stond hier als reden: "de
+                         apex weigert echte browsers met 403/400, dat is
+                         releasevoorwaarde V8". Die bewering is met een ECHTE
+                         Chrome nagemeten en weerlegd: de apex geeft 301 naar
+                         www en daar 200. De 403 trof alleen fetch met een
+                         gespoofde browser-UA. De uitzondering blijft dus
+                         staan, maar op een andere grond.
          secretaudit     meldt zodra er een geheim in de LOKALE historie staat,
                          en dat staat er (V7). Dat blokkeert een push, niet een
                          pakket.
          schaalbaarheid  meet doorlooptijden op DEZE machine. Een trage of
                          drukke machine mag geen oplevering tegenhouden; de
                          getallen horen wel in het pakket.
+         reviewrol       meet hoeveel van de negentien gebieden van §66 een
+                         review hebben. Een ontbrekende review is een
+                         openstaande taak en geen falende toets.
 
-       Een vierde naam hier is een versoepeling en hoort op te vallen. */
+       Een vijfde naam hier is een versoepeling en hoort op te vallen. */
     const nietBlokkerend = METINGEN.filter((m) => !m.blokkeert).map((m) => m.naam).sort();
-    assert.deepEqual(nietBlokkerend, ['qa-host', 'schaalbaarheid', 'secretaudit'],
+    assert.deepEqual(nietBlokkerend, ['qa-host', 'reviewrol', 'schaalbaarheid', 'secretaudit'],
       'een andere meting mag nu falen zonder de oplevering te stoppen; dat hoort een besluit te zijn');
   });
 });

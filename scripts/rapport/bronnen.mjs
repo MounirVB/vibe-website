@@ -31,6 +31,7 @@
    werken en wordt dan alsnog GEWEIGERD — zie `capaciteitskaart()`. Een
    technisch toegankelijk endpoint is geen bewijs van gebruiksrecht.
    ========================================================================== */
+import { witteLijst } from '../witte-lijst.mjs';
 import { beoordeelTreffer, UITKOMST } from '../seo/lib/adresmatch.mjs';
 import { RECHTEN_CAPACITEITSKAART } from './capaciteit/bron.mjs';
 
@@ -52,7 +53,7 @@ export const HERKOMST = {
 /* De licentiepositie per bron, uit het API- en databronregister van fase 0.
    Dit is de ENIGE plek waar die rechten staan; een module die ze opnieuw
    opschrijft, loopt uit de pas. */
-export const RECHTEN = {
+export const RECHTEN = witteLijst({
   /* DE LOCATIESERVER IS EEN RESOLVER, GEEN BRON. Gemeten in fase 2: geen
      licentieveld in de openapi, geen datasetrecord op data.overheid.nl. Dus
      `klantrapport: false` — en dat betekent niet dat wij hem niet gebruiken,
@@ -230,7 +231,7 @@ export const RECHTEN = {
     credit: 'IBIS Bedrijventerreinen, Interprovinciaal Overleg',
     voorwaarde: 'altijd met het peiljaar erbij; de bulkbestanden lopen achter op de dienst',
   },
-};
+});
 
 const UA = 'vibe-report-engine/0.1 (fase 1 lokaal; read-only)';
 const TIMEOUT_MS = Number(process.env.RAPPORT_TIMEOUT_MS || 15000);

@@ -130,3 +130,77 @@ describe('de poort zelf staat op PASS', () => {
       'oauth-contract.test.mjs staat in de uitzonderingslijst; zelfde bezwaar');
   });
 });
+
+/* ============================================================================
+   DE POORT MOET HET PATROON OOK ZÓ GEBRUIKEN
+   ----------------------------------------------------------------------------
+   DEZE TOETSEN BESTAAN OMDAT DE TOETSEN HIERBOVEN GROEN STONDEN TERWIJL DE
+   POORT NIETS KON VINDEN. Een onafhankelijke securityreview plantte op
+   3 december 2026 een echte RSA-2048-sleutel (1.704 bytes) in een gecommit
+   bestand van een wegwerpkopie. Uitkomst: `UITSLAG PASS`, exit 0 — op een
+   poort die een release hoort te blokkeren. En dit bestand stond 12/12 groen.
+
+   HET VERSCHIL ZAT IN DE TOEPASSING, NIET IN HET PATROON. De toetsen hierboven
+   leggen de regex over één hele STRING met regeleinden erin. De scanlus deed
+   `p.re.test(regels[i])` — PER REGEL. Een patroon dat een kop én honderd
+   lichaamstekens eist, kan op geen enkele losse regel matchen: in een echte
+   PEM staat de kop op regel 1 en het lichaam erna.
+
+   Daar kwam een tweede oorzaak bij: de lichaamsklasse was
+   `(?:[A-Za-z0-9+/=]|\n)` — base64 plus de twee TEKENS backslash-n, niet een
+   regeleinde. `openssl` breekt op 64 kolommen, dus na 64 tekens liep het
+   patroon op een regeleinde dat er niet in mocht.
+
+   De les is algemener dan PEM: een toets die een REGEX meet, bewijst niets
+   over de POORT die hem gebruikt. Deze twee toetsen leggen daarom het
+   gebruik vast en niet alleen de vorm.
+   ========================================================================== */
+describe('de scanlus past het patroon toe op het HELE bestand', () => {
+  const bron = readFileSync(SCANNER, 'utf8');
+
+  test('het PEM-patroon is als meerregelig gemarkeerd', () => {
+    const blok = /naam: "privésleutel in PEM-vorm",[\s\S]*?\n  \},/.exec(bron);
+    assert.ok(blok, 'het PEM-blok is niet meer te vinden');
+    assert.match(blok[0], /meerregelig:\s*true/,
+      'zonder `meerregelig: true` toetst de scanlus dit patroon per REGEL, en dan kan het\n'
+      + 'nooit afgaan: de kop staat op regel 1 en het lichaam erna. Dat gat heeft een echte\n'
+      + 'RSA-sleutel van 1.704 bytes door deze poort gelaten.');
+  });
+
+  test('de per-regel-lus slaat meerregelige patronen over', () => {
+    assert.match(bron, /if \(p\.meerregelig\) continue;/,
+      'de per-regel-lus toetst meerregelige patronen weer mee. Dat levert geen treffer op en\n'
+      + 'wekt de indruk dat het patroon werkt.');
+  });
+
+  test('er IS een lus die meerregelige patronen op de inhoud legt', () => {
+    assert.match(bron, /if \(!p\.meerregelig\) continue;/,
+      'de tweede lus is weg. Dan wordt een meerregelig patroon NERGENS meer getoetst, en dat\n'
+      + 'is stiller dan het oude gat: het patroon staat er nog en doet niets.');
+    assert.match(bron, /re\.exec\(inhoud\)/,
+      'de meerregelige lus leest niet meer de volledige `inhoud`');
+  });
+
+  test('de uitzonderingsmarkering geldt ook voor een meerregelige treffer', () => {
+    /* Anders kan een fixture die met reden een sleutelvorm draagt, niet meer
+       worden vrijgegeven en wordt de poort onbruikbaar streng — de spiegelfout
+       van het gat dat hier is gedicht. */
+    const na = bron.slice(bron.indexOf('if (!p.meerregelig) continue;'));
+    assert.match(na.slice(0, 1200), /geheimenscan/,
+      'de meerregelige lus kent de uitzonderingsmarkering niet');
+  });
+});
+
+describe('het lichaam mag ECHTE regeleinden bevatten', () => {
+  test('een op 64 kolommen gebroken lichaam treft', () => {
+    /* Zo schrijft `openssl` een sleutel weg: regels van 64 tekens. Het oude
+       patroon brak hierop, want een echt regeleinde zat niet in de
+       lichaamsklasse. GEEN echte sleutel — het lichaam is het woord example. */
+    const regel64 = 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDexampleexam';
+    const tekst = `-----BEGIN PRIVATE KEY-----\n${regel64}\n${regel64}\n${regel64}\n-----END PRIVATE KEY-----`;
+    assert.ok(pemPatroon.test(tekst),
+      'een lichaam met ECHTE regeleinden op 64 kolommen wordt niet getroffen. Dat is de vorm\n'
+      + 'die openssl oplevert, en dus de vorm waarin een sleutel werkelijk in een repository\n'
+      + 'belandt. Zet [\\r\\n] in de lichaamsklasse.');
+  });
+});

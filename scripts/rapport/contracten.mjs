@@ -17,6 +17,8 @@
    De vijf klassen uit §7. Dit is de kern van het verschil tussen een
    adviesrapport en een folder: een oplossing wordt niet genoemd of
    verzwegen, maar GECLASSIFICEERD, met de reden erbij. */
+import { witteLijst } from '../witte-lijst.mjs';
+
 export const RELEVANTIE = {
   AANTOONBAAR: 'AANTOONBAAR',   // de data wijst het uit
   POTENTIEEL: 'POTENTIEEL',     // plausibel, maar niet vastgesteld
@@ -96,7 +98,7 @@ export function beslissingsgebieden(sleutels) {
   return `${namen.slice(0, -1).join(', ')} en ${namen[namen.length - 1]}`;
 }
 
-export const ROLLEN = {
+export const ROLLEN = witteLijst({
   ondernemer: { label: 'Ondernemer', beslist_over: ['eigen_installatie', 'eigen_aansluiting'], collectief: false },
   eigenaar: { label: 'Vastgoedeigenaar', beslist_over: ['dak', 'aansluiting', 'installatie'], collectief: false },
   beheerder: { label: 'Vastgoedbeheerder', beslist_over: ['advies'], collectief: false },
@@ -106,7 +108,7 @@ export const ROLLEN = {
   corporatie: { label: 'Woningcorporatie', beslist_over: ['portefeuille', 'dak', 'aansluiting'], collectief: true },
   ontwikkelaar: { label: 'Projectontwikkelaar', beslist_over: ['nieuwbouw', 'gebied'], collectief: true },
   bewoner: { label: 'Bewoner', beslist_over: ['eigen_woning'], collectief: false },
-};
+});
 
 /* ------------------------------------------------------------ VASTGOEDTYPEN
    §8 en §44. `entiteit` zegt waar het rapport over GAAT, en dat bepaalt de
@@ -210,7 +212,7 @@ export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
   return { ok: true, inhoud, grens, waarom: null };
 }
 
-export const VASTGOEDTYPEN = {
+export const VASTGOEDTYPEN = witteLijst({
   gebied: { label: 'Gebiedsrapportage', entiteit: 'gebied', collectief: true },
   bedrijventerrein: { label: 'Bedrijventerrein', entiteit: 'gebied', collectief: true },
   bedrijfspand: { label: 'Bedrijfspand', entiteit: 'pand', collectief: false },
@@ -248,7 +250,7 @@ export const VASTGOEDTYPEN = {
     label: 'Vastgoedportefeuille', entiteit: 'portefeuille', collectief: true,
     in_aanvraagreis: false,
   },
-};
+});
 
 /* --------------------------------------------------------------- MODULES
    De zestien modules uit §6, in rapportagevolgorde. `altijd` betekent: deze

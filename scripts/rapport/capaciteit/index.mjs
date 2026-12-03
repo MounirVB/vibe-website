@@ -625,7 +625,90 @@ export async function gebiedsstatusVoorGemeente(gemeentecode, { bestanden = null
    `null` BETEKENT NIET GEMETEN en nooit "geen beperking". Dat onderscheid is in
    dit onderwerp het verschil tussen een voorbehoud en een verkeerde
    investering.
+
+   ----------------------------------------------------------------------------
+   EN DAT LAATSTE STOND ER WEL, MAAR DE CODE DEED HET NIET. Gevonden door een
+   onafhankelijke review op 3 december 2026, bevestigd en hier gerepareerd.
+
+   De afleiding was:
+
+       const beperkend = (kleuren) => Object.values(kleuren)
+         .some((k) => k === 'ROOD' || k === 'ORANJE' || k === 'GEEL');
+       beperkt_afname: Object.keys(afname).length ? beperkend(afname) : null,
+
+   Twee gaten, en zij liepen dezelfde kant uit — naar "er is ruimte":
+
+   1 · GRIJS IS GEEN RUIMTE. Kleurcode -1 betekent in de bron letterlijk *"Er is
+       onvoldoende of onvoldoende kwalitatieve data over dit gebied
+       beschikbaar"*. `beperkend()` gaf daarop `false`, en `false` leest door de
+       hele keten als "geen beperking". Vier grijze cellen leverden
+       `beperkt_afname: false`, een kerncijfertegel "afname ruimte, terug
+       ruimte" en het leadsignaal `congestie_geen_beperking` met herkomst
+       GEMETEN. Dat is een geruststelling over een gebied waarover de bron
+       niets zegt.
+
+   2 · `Object.keys(afname).length` TELT SLEUTELS, NIET METINGEN. Die sleutels
+       zet `perNetvlak()` zelf, voor elk netvlak dat in de rij voorkomt — ook
+       als de kleur `null` is. De drempel die "is er iets gemeten" moest
+       bewaken, bewaakte dus "heeft deze rij netvlakken", en dat is altijd zo.
+
+   DE REPARATIE scheidt drie standen in plaats van twee, en leidt de
+   meetbaarheid af uit de KLEUR-tabel in plaats van uit een tweede handlijst:
+
+       true   ten minste één GEMETEN netvlak knelt
+       false  ALLE netvlakken zijn gemeten en geen enkele knelt
+       null   er is geen netvlak, of een netvlak is niet gemeten en geen enkel
+              gemeten netvlak knelt
+
+   `true` gaat vóór `null`: knelt het regionale net en is TenneT onbekend, dan
+   is "er is een beperking in deze richting" een geldige conclusie. Omgekeerd
+   niet — één gemeten TRANSPARANT naast één GRIJS is géén ruimte.
    ========================================================================== */
+/* ============================================================================
+   WELKE KLEUREN ZEGGEN IETS, EN WELKE ZEGGEN "IK WEET HET NIET"
+   ----------------------------------------------------------------------------
+   Afgeleid uit `KLEUR` in model.mjs en NIET met de hand opgeschreven. Een
+   tweede handlijst naast een bestaande tabel is precies hoe GRIJS stil aan de
+   goede kant van de streep belandde: `beperkend()` noemde drie kleuren en al
+   het andere viel door naar "geen beperking".
+
+   `KLEURNAAM_GEMETEN` draagt de kleuren waarvan de bron zegt dat zij een
+   meting zijn (`soort: GEMETEN`). GRIJS valt er buiten, en een lege of
+   onbekende cel levert helemaal geen kleurnaam op.
+
+   `KLEURNAAM_BEPERKEND` moet wél met de hand, want "beperkend" is geen veld in
+   de tabel: GEEL draagt `congestie: false` en is toch beperkend — zijn legenda
+   is *"Transportcapaciteit beperkt beschikbaar zonder wachtrij"*. Dat is een
+   redactionele keuze en geen afleiding.
+
+   DE VANGRAIL DAAROP STAAT IN DE TOETSEN: zodra `KLEUR` een GEMETEN kleur
+   krijgt die hier niet is ingedeeld, valt
+   `capaciteit/test/machineleesbare-stand.test.mjs` om met de instructie hem in
+   te delen. Zonder die haak zou een nieuwe kleur stil als "ruimte" lezen —
+   dezelfde fout, een tabelregel later. */
+export const KLEURNAAM_GEMETEN = Object.freeze(new Set(
+  Object.values(KLEUR).filter((k) => k.soort === WAARDESOORT.GEMETEN).map((k) => k.naam),
+));
+export const KLEURNAAM_BEPERKEND = Object.freeze(new Set(['ROOD', 'ORANJE', 'GEEL']));
+
+/**
+ * De drie standen uit een kleurmap `{netvlak: kleurnaam|null}`.
+ *
+ * @returns {boolean|null} true = ten minste één gemeten netvlak knelt;
+ *   false = alle netvlakken gemeten en geen enkele knelt; null = niet
+ *   vastgesteld. Zie de uitleg boven `machineleesbareStand`.
+ */
+export function beperktUitKleuren(kleuren) {
+  const waarden = Object.values(kleuren || {});
+  if (!waarden.length) return null;
+  /* `true` eerst: één gemeten knelpunt is een geldige conclusie, ook als het
+     andere netvlak onbekend is. */
+  if (waarden.some((k) => KLEURNAAM_BEPERKEND.has(k))) return true;
+  /* Eén niet-gemeten netvlak maakt "geen beperking" onhoudbaar. */
+  if (waarden.some((k) => !KLEURNAAM_GEMETEN.has(k))) return null;
+  return false;
+}
+
 export function machineleesbareStand(statusOmhulsel) {
   const c = statusOmhulsel;
   if (c?.status !== STATUS.GEMETEN) return null;
@@ -643,16 +726,14 @@ export function machineleesbareStand(statusOmhulsel) {
     }
     return uit;
   };
-  const beperkend = (kleuren) => Object.values(kleuren)
-    .some((k) => k === 'ROOD' || k === 'ORANJE' || k === 'GEEL');
   const afname = perNetvlak('AFNAME');
   const teruglevering = perNetvlak('TERUGLEVERING');
   return {
     vorm: 'PER_RICHTING',
     afname,
     teruglevering,
-    beperkt_afname: Object.keys(afname).length ? beperkend(afname) : null,
-    beperkt_teruglevering: Object.keys(teruglevering).length ? beperkend(teruglevering) : null,
+    beperkt_afname: beperktUitKleuren(afname),
+    beperkt_teruglevering: beperktUitKleuren(teruglevering),
     gebied: w.per_richting.AFNAME?.netvlakken?.[0]?.gebied_naam || null,
     vernieuwd_op: w.per_richting.AFNAME?.netvlakken?.[0]?.vernieuwd_op || null,
   };
@@ -706,7 +787,7 @@ export function congestiespreiding(invoer) {
   let gemeten = 0;
   let meerduidig = 0;
 
-  const knelt = (kleur) => kleur === 'ROOD' || kleur === 'ORANJE' || kleur === 'GEEL';
+  const knelt = (kleur) => KLEURNAAM_BEPERKEND.has(kleur);
 
   for (const rij of rijen) {
     const stand = rij?.stand || null;
@@ -736,7 +817,12 @@ export function congestiespreiding(invoer) {
 
       for (const nv of ['MIDDENSPANNING_RNB', 'HOOGSPANNING_TENNET']) {
         const k = kleuren?.[nv];
-        if (!k) per_netvlak[r][nv].niet_vastgesteld += 1;
+        /* `!KLEURNAAM_GEMETEN.has(k)` en niet `!k`. Een GRIJS is een WAARDE —
+           de string 'GRIJS' is waarheidswaar — en viel daarom door naar
+           `ruimte`. Eén `congestiespreiding` kon zo zichzelf tegenspreken:
+           `per_richting.ruimte = 1` naast `per_netvlak.*.niet_vastgesteld = 1`.
+           Dezelfde reparatie als bij `beperktUitKleuren`; zie de uitleg daar. */
+        if (!KLEURNAAM_GEMETEN.has(k)) per_netvlak[r][nv].niet_vastgesteld += 1;
         else if (knelt(k)) per_netvlak[r][nv].beperkt += 1;
         else per_netvlak[r][nv].ruimte += 1;
       }

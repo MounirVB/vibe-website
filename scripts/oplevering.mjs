@@ -205,6 +205,21 @@ export const METINGEN = [
     omgeving: { VIBE_MUTATIE_IN_BOOM: '1' },
     wat: 'de twee mutatieproeven die een overtreding in de BOOM planten; alleen serieel',
   },
+  {
+    /* §66 vraagt negentien gereviewde gebieden. Tot 3 december 2026 stond dat
+       aantal alleen als tekst in het bewijsveld van ACC-06 ("vijftien van de
+       negentien zijn nog niet apart gereviewd") en mat niets het. Deze meting
+       legt de reviews die er LIGGEN tegen de VASTE lijst van negentien, zodat
+       een ontbrekend gebied een gat is en niet een stille PASS.
+
+       `blokkeert: false` met opzet: een gat in de reviewdekking is een
+       openstaande taak en geen falende toets. Hij staat in de uitvoer en in
+       het eindrapport; hij hoort de opleverronde niet rood te maken op iets
+       wat geen regressie is. */
+    naam: 'reviewrol', bestand: 'reviewrol.txt', blokkeert: false,
+    opdracht: ['scripts/qa/reviewrol.mjs'],
+    wat: 'de negentien reviewgebieden van §66 tegen een vaste lijst, met de kritieke bevindingen',
+  },
 ];
 
 export function meet({ map, snel = false }) {

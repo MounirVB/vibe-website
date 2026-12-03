@@ -306,6 +306,40 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
       const m = meldingBij(REDEN.VERLOPEN);
       return res.status(m.status).json({ ok: false, fout: REDEN.VERLOPEN, kop: m.kop, waarom: m.tekst });
     }
+    /* ======================================================================
+       DE STATUS MOET OOK KLOPPEN, EN DAT WERD HIER NIET GEVRAAGD.
+       ----------------------------------------------------------------------
+       Deze route toetste de handtekening en de vervaltijd, en daarna of er een
+       PDF op schijf stond. Niet of die PDF MOCHT worden uitgeleverd. Gevonden
+       door een onafhankelijke review op 3 december 2026: een rapportage met
+       status `MISLUKT` gaf `HTTP 200 application/pdf`.
+
+       WAAROM DAT KAN GEBEUREN, en niet alleen in theorie:
+         · de artefacten worden weggeschreven en de status wordt gezet VOOR de
+           poorten draaien, dus er staat een PDF op schijf van een document dat
+           een taalpoort daarna afkeurt;
+         · een herkansing uit het beheerscherm OVERSCHRIJFT `rapport.pdf`, en de
+           eerder gemailde verwijzing blijft geldig — zij hangt aan het id, niet
+           aan de inhoud.
+
+       Een afgekeurd document uitleveren is erger dan een foutmelding: de
+       ontvanger ziet een Vibe-rapportage en weet niet dat zij is afgekeurd.
+
+       ALLEEN `GEREED` GAAT NAAR BUITEN. `ONVOLDOENDE_DATA` is met opzet óók
+       geen uitgifte: dat is een rapportage die zichzelf heeft geweigerd met
+       een reden, en die reden hoort via het beheerscherm te gaan en niet als
+       PDF naar een klant. `IN_BEHANDELING` is nog niet klaar. */
+    if (meta.status !== opslag.STATUS.GEREED) {
+      const m = meldingBij(REDEN.ONGELDIG);
+      return res.status(m.status).json({
+        ok: false,
+        fout: 'niet_uitgeefbaar',
+        kop: m.kop,
+        /* GEEN interne reden naar buiten: de ontvanger van een verwijzing is
+           niet de beheerder. Welke status het is, staat in het beheerscherm. */
+        waarom: m.tekst,
+      });
+    }
     const pdf = opslag.leesPdf(id);
     if (!pdf) {
       const m = meldingBij(REDEN.ONGELDIG);

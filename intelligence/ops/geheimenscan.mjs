@@ -103,8 +103,35 @@ const PATRONEN = [
        broncode zet, doet dat vaak met `\n`-ontsnappingen in plaats van echte
        regeleinden; die vorm telt daarom mee in het lichaam. Dat is de reden
        dat `(?:[A-Za-z0-9+/=]|\\n)` er staat en niet alleen de base64-klasse.
+
+       ----------------------------------------------------------------------
+       EN TOEN KON HET PATROON ALSNOG NOOIT AFGAAN. Gevonden door een
+       onafhankelijke securityreview op 3 december 2026, met twee oorzaken die
+       elkaar versterkten:
+
+       1 · DE SCANLUS TOETST PER REGEL (`p.re.test(regels[i])`). In een echte
+           PEM staat de kop op regel 1 en het lichaam erna. Een patroon dat
+           kop én lichaam eist, kan dus op geen enkele losse regel matchen.
+
+       2 · HET LICHAAM STOND GEEN ECHT REGELEINDE TOE. De klasse was
+           `(?:[A-Za-z0-9+/=]|\\n)` — dat is base64 plus de twee TEKENS
+           backslash-n, niet een regeleinde. `openssl` breekt op 64 kolommen,
+           dus na 64 tekens botste het patroon op een regeleinde dat er niet
+           in mocht.
+
+       Gemeten gevolg: een echte RSA-2048-sleutel van 1.704 bytes in een
+       gecommit bestand gaf `UITSLAG PASS`, exit 0 — op de poort die een
+       release hoort te blokkeren. En `scripts/release/test/geheimenscan-pem.test.mjs`
+       stond 12/12 groen, omdat die de regex over één hele STRING legde in
+       plaats van door de scanlus te gaan. De toets mat het patroon; de poort
+       gebruikte het anders.
+
+       DE REPARATIE is tweeledig: `[\r\n]` hoort in de lichaamsklasse, en dit
+       patroon draagt `meerregelig: true` zodat de scanlus hem op het HELE
+       bestand legt. Zie de lus zelf.
        ==================================================================== */
-    re: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n){100,}/,
+    meerregelig: true,
+    re: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n|[\r\n]){100,}/,
   },
   {
     naam: "databaseverbinding met wachtwoord",
@@ -180,6 +207,11 @@ for (const relpad of gevolgdeBestanden()) {
     if (markering) continue;
 
     for (const p of PATRONEN) {
+      /* EEN MEERREGELIG PATROON WORDT HIER NIET GETOETST. Zie de lus eronder:
+         kop-plus-lichaam kan op geen enkele LOSSE regel matchen, en een poort
+         die dat wel probeert, meldt nooit iets. Dat gat heeft een echte
+         RSA-sleutel van 1.704 bytes door deze poort gelaten. */
+      if (p.meerregelig) continue;
       if (p.re.test(regels[i])) {
         bevindingen.push({
           bestand: relpad,
@@ -191,6 +223,42 @@ for (const relpad of gevolgdeBestanden()) {
           fragment: `${regels[i].slice(0, 24).replace(/\s+/g, " ")}…`,
         });
       }
+    }
+  }
+
+  /* ========================================================================
+     DE MEERREGELIGE PATRONEN, OP HET HELE BESTAND
+     ------------------------------------------------------------------------
+     Een privésleutel in PEM-vorm bestaat uit een kop, een lichaam over vele
+     regels, en een staart. Per regel bekeken is daar niets van te vinden: de
+     kop alleen is geen sleutel (dat gaf twee valse meldingen) en het lichaam
+     alleen is base64 dat overal kan staan. Alleen het GEHEEL is een sleutel,
+     en daarom gaat dit patroon over `inhoud` en niet over `regels[i]`.
+
+     DE UITZONDERINGSMARKERING BLIJFT GELDEN, op de regel waar de treffer
+     BEGINT of de regel ervoor — dezelfde regel als hierboven, zodat een
+     fixture die met reden een sleutelvorm draagt ook hier kan worden
+     vrijgegeven. Een uitzondering per bestand komt er niet: die zou een echte
+     sleutel die er later in belandt stil doorlaten.
+     ====================================================================== */
+  for (const p of PATRONEN) {
+    if (!p.meerregelig) continue;
+    const re = new RegExp(p.re.source, p.re.flags.includes("g") ? p.re.flags : `${p.re.flags}g`);
+    let m;
+    while ((m = re.exec(inhoud)) !== null) {
+      const regelnr = inhoud.slice(0, m.index).split("\n").length;
+      const hier = regels[regelnr - 1] ?? "";
+      const vorige = regels[regelnr - 2] ?? "";
+      if (/geheimenscan:\s*ok\s*[—-]\s*(.+)$/.test(`${hier} ${vorige}`)) continue;
+      bevindingen.push({
+        bestand: relpad,
+        regel: regelnr,
+        patroon: p.naam,
+        /* Ook hier NOOIT de treffer zelf: bij een meerregelige treffer zou dat
+           de hele sleutel in de CI-uitvoer zetten. Alleen de kop, afgekapt. */
+        fragment: `${hier.slice(0, 24).replace(/\s+/g, " ")}…`,
+      });
+      if (m[0].length === 0) break;  // een leeg patroon zou hier eeuwig lopen
     }
   }
 }

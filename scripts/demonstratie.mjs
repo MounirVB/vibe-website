@@ -364,9 +364,16 @@ async function keten(klant, sleutel) {
   /* De congestiestand, met het voorbehoud van §11 erbij. */
   if (meta?.congestie) {
     const c = meta.congestie;
+    const stand = (b) => (b === null || b === undefined ? 'NIET VASTGESTELD' : (b ? 'BEPERKT' : 'ruimte'));
     uit(`        congestie (GEBIED)         vorm ${c.vorm}`
       + (c.vorm === 'PER_RICHTING'
-        ? `, afname ${c.beperkt_afname ? 'BEPERKT' : 'ruimte'}, teruglevering ${c.beperkt_teruglevering ? 'BEPERKT' : 'ruimte'}`
+        /* DRIE standen en niet twee. `beperkt_afname` is `true`, `false` of
+           `null`, en `null` betekent NIET VASTGESTELD. Een tweewaardige lezing
+           (`b ? 'BEPERKT' : 'ruimte'`) maakte van "de bron zegt hier niets"
+           een geruststelling, en dat is precies de fout die op 3 december 2026
+           in `capaciteit/index.mjs` is gerepareerd. Wie hem hier laat staan,
+           zet hem terug in de demonstratie die de directie leest. */
+        ? `, afname ${stand(c.beperkt_afname)}, teruglevering ${stand(c.beperkt_teruglevering)}`
         : ''));
     uit('                                   dit is een GEBIEDSstand en geen uitspraak over deze aansluiting (§11)');
   }

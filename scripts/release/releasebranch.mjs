@@ -113,13 +113,53 @@ controle(1, 'geen secrets', () => {
      detectie) en draagt een detectieproef die bewijst dat zij werkelijk
      meet. Een tweede secretscanner hier zou de eerste stil laten verouderen. */
   const a = secretaudit();
-  const inWerkboom = (a.werkboom?.treffers || []).length;
+  /* ========================================================================
+     DE WERKBOOM WORDT HIER ECHT GESCAND, EN DAT WAS NIET ZO.
+     ------------------------------------------------------------------------
+     Deze controle las `a.werkboom?.treffers`. Die sleutel BESTAAT NIET:
+     `audit()` geeft `historie`, `templates`, `artefacten`, `detectie`,
+     `werkboom_schoon`, `commit` en `tak` terug — en `werkboom_schoon` is een
+     `git status`-vraag, geen inhoudsscan. `inWerkboom` was dus ALTIJD 0 en
+     `bevindingen` altijd leeg; de controle hing enkel nog aan de
+     detectieproef.
+
+     Gevonden door een onafhankelijke review op 3 december 2026, die een echt
+     AWS-sleutel-ID in twee GEVOLGDE, PUBLIEKE bestanden plantte
+     (`kennis/batterijveiligheid.html` en `vibe/chrome.js`). Uitkomst: deze
+     controle `GOED`, alle negen op PASS, exit 0.
+
+     `secretaudit.mjs` kijkt met opzet naar de HISTORIE en naar artefacten;
+     de brede scan over de gevolgde werkboom is
+     `intelligence/ops/geheimenscan.mjs`. Die werd hier alleen niet
+     aangeroepen. Dat gebeurt nu wel, als los proces, omdat dat script bij het
+     importeren meteen draait en zelf afsluit.
+
+     GEEN DERDE SCANNER. Een eigen patroontabel hier zou de twee bestaande
+     stil laten verouderen, en een poort die zijn eigen tabel vindt is in dit
+     project zeven keer gezet.
+     ====================================================================== */
+  const scan = spawnSync(process.execPath, [join(WORTEL, 'intelligence', 'ops', 'geheimenscan.mjs')], {
+    encoding: 'utf8', cwd: WORTEL,
+  });
+  const scanRegels = (scan.stdout || '').split('\n');
+  const scanUitslag = scanRegels.find((r) => r.includes('UITSLAG')) || '(geen uitslagregel)';
+  /* Een scan die niet heeft kunnen DRAAIEN is geen schone scan. Zonder deze
+     tak zou een crash of een ontbrekend script als "nul treffers" lezen —
+     precies de stille PASS die hierboven is gerepareerd. */
+  const scanGedraaid = scan.status === 0 || scan.status === 1;
+  const inWerkboom = scan.status === 1
+    ? scanRegels.filter((r) => /^  \S.*:\d+ /.test(r)).length || 1
+    : 0;
   const inHistorie = (a.historie?.treffers || []).length;
   const detectie = a.detectie?.ok === true;
   return {
-    ok: inWerkboom === 0 && detectie,
-    bevindingen: inWerkboom === 0 ? [] : (a.werkboom.treffers || []).map((t) => `${t.pad}: ${t.soort}`),
-    toelichting: `werkboom ${inWerkboom} treffer(s), historie ${inHistorie} treffer(s), `
+    ok: scanGedraaid && inWerkboom === 0 && detectie,
+    bevindingen: [
+      ...(scanGedraaid ? [] : [`de werkboomscan kon niet draaien: ${scan.error?.message || `exitcode ${scan.status}`}`]),
+      ...(inWerkboom === 0 ? [] : scanRegels.filter((r) => /^  \S.*:\d+ /.test(r)).map((r) => r.trim())),
+    ],
+    toelichting: `werkboom ${scanGedraaid ? `${inWerkboom} treffer(s) — ${scanUitslag.trim()}` : 'NIET GESCAND'}, `
+      + `historie ${inHistorie} treffer(s), `
       + `detectieproef ${detectie ? 'GOED' : 'FOUT'}`,
     /* DE HISTORIE IS EEN APARTE UITSPRAAK, en zij blokkeert deze controle NIET.
        Het sleutelbestand uit commit 23def60 staat in de lokale historie en op

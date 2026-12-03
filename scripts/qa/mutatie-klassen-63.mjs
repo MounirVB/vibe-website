@@ -42,9 +42,20 @@ export const KLASSEN_63 = [
        en de oorspronkelijke regel staat erna. De mutatie deed dus niets en
        overleefde om die reden, niet omdat de toetsen een gat hadden. Een
        no-op-mutatie leest in de uitslag als een gat in de toetsen en stuurt de
-       aandacht naar de verkeerde kant. */
-    van: '    beperkt_teruglevering: Object.keys(teruglevering).length ? beperkend(teruglevering) : null,',
-    naar: '    beperkt_teruglevering: Object.keys(afname).length ? beperkend(afname) : null,',
+       aandacht naar de verkeerde kant.
+
+       HERANKERD op 3 december 2026. De oude ankerregel was:
+
+           beperkt_teruglevering: Object.keys(teruglevering).length ? beperkend(teruglevering) : null,
+
+       Die bestaat niet meer: `beperkend()` en de `Object.keys(...).length`-
+       drempel zijn vervangen door `beperktUitKleuren()`, omdat beide GRIJS
+       ("onvoldoende data over dit gebied") als "geen beperking" lazen. Het
+       anker viel daardoor op NUL treffers, en `oplevering-consistentie.test.mjs`
+       heeft dat gemeld in plaats van het als overlever te laten doorgaan —
+       precies waarvoor die haak bestaat. */
+    van: '    beperkt_teruglevering: beperktUitKleuren(teruglevering),',
+    naar: '    beperkt_teruglevering: beperktUitKleuren(afname),',
   },
 
   /* ====================================================================== 2
@@ -58,6 +69,32 @@ export const KLASSEN_63 = [
     bestand: 'scripts/rapport/capaciteit/index.mjs',
     van: '      if (v.netvlak) uit[v.netvlak] = v.status?.kleur || null;',
     naar: "      if (v.netvlak) uit.NETVLAK = v.status?.kleur || null;",
+  },
+
+  /* ====================================================================== 2b
+     GRIJS IS GEEN RUIMTE — de duurste bevinding van ronde 3.
+
+     Kleurcode -1 (GRIJS) betekent in de bron letterlijk "Er is onvoldoende of
+     onvoldoende kwalitatieve data over dit gebied beschikbaar". De oude
+     afleiding gaf daarop `false`, en `false` leest door de hele keten als
+     "geen beperking": een kerncijfertegel "afname ruimte", het leadsignaal
+     `congestie_geen_beperking` met herkomst GEMETEN, en een spreiding die het
+     gebied bij `ruimte` telde. Een geruststelling over een gebied waarover de
+     bron niets zegt.
+
+     Gevonden door een onafhankelijke review op 3 december 2026, met vier
+     groene suites eromheen: de toetsen gebruikten de kleur `GROEN`, die de
+     bron niet kent, en GRIJS kwam in de hele testmap niet voor.
+
+     DEZE MUTATIE DRAAIT DE REPARATIE TERUG. Zij zet de niet-gemeten tak om in
+     `false`, oftewel exact het oude gedrag. Blijft zij leven, dan is de
+     bewaking weg en kan de bevinding stil terugkomen. */
+  {
+    id: 'M63-09', groep: 'kritiek', bundels: ['capaciteitstand', 'capaciteitspreiding'],
+    waarom: 'een niet-gemeten gebiedsstand (GRIJS of leeg) leest weer als "ruimte" in plaats van als niet vastgesteld',
+    bestand: 'scripts/rapport/capaciteit/index.mjs',
+    van: '  if (waarden.some((k) => !KLEURNAAM_GEMETEN.has(k))) return null;',
+    naar: '  if (waarden.some((k) => !KLEURNAAM_GEMETEN.has(k))) return false;',
   },
 
   /* ====================================================================== 3

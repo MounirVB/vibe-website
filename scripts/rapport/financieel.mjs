@@ -558,6 +558,36 @@ function getalOfNul(x) {
   return typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : 0;
 }
 
+/* ============================================================================
+   HOEVEEL STATIONS — en waarom dit geen `|| 1` is
+   ----------------------------------------------------------------------------
+   Op twee plekken stond `getalOfNul(d?.aantal) || 1`. `getalOfNul` geeft 0
+   terug voor een expliciete `0` én voor een negatief getal, en `0 || 1` is 1.
+   Dus:
+
+       dc: [{ vermogen_kw: 150, aantal: 0 }]   → ÉÉN station van 150 kW
+       dc: [{ vermogen_kw: 150, aantal: -2 }]  → ÉÉN station van 150 kW
+
+   Gemeten door een onafhankelijke review op 3 december 2026: dat zette
+   € 135.000 voor een niet-besteld snellaadstation in de investeringsindicatie,
+   en vroeg er ook SPRILA-subsidie over aan.
+
+   HET ONDERSCHEID DAT ONTBRAK is tussen AFWEZIG en NUL. Een `dc`-regel zonder
+   `aantal` betekent "één station" — dat is een redelijke standaard en de reden
+   dat de `|| 1` er ooit kwam. Een `aantal: 0` betekent "geen", en dat is een
+   uitspraak van de aanvrager die niet mag worden overruled. Een negatief
+   getal is ongeldige invoer en wordt ook geen 1: stil een station erbij
+   verzinnen is erger dan een regel overslaan.
+
+   `GEMETEN_NUL` tegenover `ONTBREKEND` is in dit project al de regel voor
+   brongegevens (zie `WAARDESOORT` in capaciteit/model.mjs); hier gold hij nog
+   niet.
+   ========================================================================== */
+function aantalStations(d) {
+  if (d?.aantal === undefined || d?.aantal === null) return 1;  // afwezig = één
+  return getalOfNul(d.aantal);                                   // 0 blijft 0
+}
+
 function investeringsindicatie(reg, invoer, op, testcontext) {
   const m = mandje(reg, op, testcontext);
   const stappen = [];
@@ -569,7 +599,7 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
   const kwh = getalOfNul(invoer.batterij?.kwh);
   const acStations = telAcStations(invoer.laden);
   const dcKw = (Array.isArray(invoer.laden?.dc) ? invoer.laden.dc : [])
-    .reduce((s, d) => s + getalOfNul(d?.vermogen_kw) * (getalOfNul(d?.aantal) || 1), 0);
+    .reduce((s, d) => s + getalOfNul(d?.vermogen_kw) * aantalStations(d), 0);
   const ems = invoer.ems === true;
 
   if (!kwp && !kwh && !acStations && !dcKw && !ems) {
@@ -919,7 +949,7 @@ function subsidiebedrag(reg, invoer, op, testcontext) {
 
   for (const d of dcStations) {
     const vermogen = getalOfNul(d?.vermogen_kw);
-    const n = getalOfNul(d?.aantal) || 1;
+    const n = aantalStations(d);
     if (!vermogen) continue;
     const p = m.vraag(`sprila_dc_per_station_${grootte}`, vermogen);
     if (p.buiten_staffel) {

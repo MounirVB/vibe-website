@@ -46,6 +46,7 @@
    ========================================================================== */
 
 import { createHash } from 'node:crypto';
+import { witteLijst } from '../witte-lijst.mjs';
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -156,7 +157,7 @@ export const GEOGRAFIENIVEAUS = ['land', 'provincie', 'gemeente', 'plaats', 'ter
    aanvraagformulier te vragen; velden die daar níet in staan worden hieronder
    met `(niet in AANVRAAGVELDEN)` gemarkeerd en zijn dus een openstaand gat in
    het contract, geen aanname. */
-export const RAPPORTAGETYPEN = {
+export const RAPPORTAGETYPEN = witteLijst({
   netcongestieanalyse: {
     label: 'Netcongestieanalyse',
     entiteit: 'pand',
@@ -241,7 +242,7 @@ export const RAPPORTAGETYPEN = {
     modules: ['samenvatting', 'locatieprofiel', 'netbeheerder', 'oplossingen', 'subsidies', 'praktijkcases', 'vervolgstappen'],
     datavereisten: ['gemeente', 'plaats'],
   },
-};
+});
 
 /* --------------------------------------------------------- MODULE-ALIASSEN
    De modulesleutels hierboven zijn die van de opdracht. Eén ervan heet in

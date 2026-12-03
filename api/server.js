@@ -14,6 +14,7 @@
    ============================================================ */
 import express from "express";
 import crypto from "node:crypto";
+import { witteLijst } from "../scripts/witte-lijst.mjs";
 import { maakRapportRoutes } from "./rapport/index.js";
 import { maakBeheerRoutes, sleutelgrendel } from "./rapport/beheer.js";
 import { maakNiveauRoutes } from "./rapport/intern-niveaus.js";
@@ -33,13 +34,13 @@ const ALLOWED_ORIGINS = (process.env.APP_ORIGIN || "https://www.vibeenergy.nl,ht
 
 /* Whitelist: brochure-id -> titel, document en bronpagina. De client levert
    alleen het id; URL en titel komen altijd van de server. */
-const BROCHURES = {
+const BROCHURES = witteLijst({
   home:          { title: "Van energiekosten naar energieopbrengsten", doc: "energie-als-vastgoedopbrengst.html", page: "/" },
   exploitatie:   { title: "Exploitatie zonder investering",            doc: "exploitatie-zonder-investering.html", page: "/oplossing-exploitatie" },
   energielabel:  { title: "Energielabel verhogen",                     doc: "energielabel-verhogen.html",          page: "/oplossing-energielabel" },
   laadplein:     { title: "Laadplein zonder netverzwaring",            doc: "laadplein-zonder-verzwaring.html",    page: "/oplossing-laadplein" },
   netcongestie:  { title: "Netcongestie oplossen",                     doc: "netcongestie-oplossen.html",          page: "/oplossing-netcongestie" },
-};
+});
 
 /* ---------- rate limiting + dedupe (in-memory) ---------- */
 const WINDOW_MS = 10 * 60 * 1000;
