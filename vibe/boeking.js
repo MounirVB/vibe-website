@@ -392,9 +392,7 @@
       dagLabel(datum, true) + ' om ' + tijdLabel(moment)
       + ', ' + stand.duur + ' minuten.'));
 
-    /* De Meet-link komt van Google en wordt nooit zelf samengesteld. Is hij er
-       nog niet (Google maakt hem soms een moment later), dan zeggen we dat —
-       niet een gokje dat er echt uitziet. */
+    /* De Meet-link komt van Google en wordt nooit zelf samengesteld. */
     var online = antwoord.online || {};
     if (online.deelnameUrl) {
       var p = el('p', 've-body');
@@ -403,10 +401,28 @@
       a.rel = 'noopener';
       p.appendChild(a);
       kaart.appendChild(p);
+    }
+
+    /* ══ DE SLOTZIN KOMT VAN DE SERVER ════════════════════════════════════
+       Hier stond "U ontvangt de bevestiging met de Google Meet-link per
+       e-mail." als vaste tekst. Dat is een belofte over twee dingen die beide
+       kunnen ontbreken: de bevestigingsmail hangt aan een communicatieregel die
+       per bedrijf uit kan staan, en de Meet-link bestaat pas als Google hem
+       heeft gegeven. GEMETEN bij de eerste echte boeking op de live site: de
+       API antwoordde eerlijk met "wij nemen contact met u op met de Google
+       Meet-link" en `mailKlaar: false`, terwijl dit scherm een mail beloofde.
+
+       Het platform weet het wel — het vraagt het oordeel van zijn eigen
+       communicatiemotor op — dus die zin nemen we over. De terugval hieronder
+       is alleen voor een ouder antwoord zonder dat veld. */
+    var slot = typeof antwoord.bevestiging === 'string' && antwoord.bevestiging !== ''
+      ? antwoord.bevestiging
+      : (online.deelnameUrl
+        ? 'Het gesprek staat in de agenda; de link staat hierboven.'
+        : 'Het gesprek staat in de agenda. Wij nemen contact met u op met de link.');
+    kaart.appendChild(el('p', 've-body', slot));
+    if (online.deelnameUrl && antwoord.mailKlaar === true) {
       kaart.appendChild(el('p', 've-small', 'Dezelfde link staat in uw bevestigingsmail.'));
-    } else {
-      kaart.appendChild(el('p', 've-body',
-        'U ontvangt de bevestiging met de Google Meet-link per e-mail.'));
     }
 
     kaart.appendChild(el('p', 've-small',

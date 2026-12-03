@@ -95,7 +95,10 @@ const server = createServer(async (req, res) => {
           datum: '2026-12-08' },
         online: { status: modus === 'zonderlink' ? 'pending' : 'success',
           deelnameUrl: modus === 'zonderlink' ? null : 'https://meet.google.com/abc-defg-hij' },
-        bevestiging: 'Het gesprek staat in de agenda.',
+        mailKlaar: modus !== 'zonderlink',
+        bevestiging: modus === 'zonderlink'
+          ? 'Wij nemen contact met u op met de Google Meet-link.'
+          : 'U ontvangt een bevestiging per e-mail, met de Google Meet-link.',
         _ontvangen: gestuurd,
       }))
       return
@@ -291,7 +294,8 @@ try {
     await page.click('#bk-verstuur')
     await page.waitForSelector('.bk-klaar', { timeout: 10_000 })
     const klaar = await page.locator('.bk-klaar').innerText()
-    check('het scherm belooft de link per mail', /per e-mail/i.test(klaar), klaar)
+    check('het scherm neemt de EERLIJKE slotzin van de server over',
+      /Wij nemen contact met u op/i.test(klaar) && !/per e-mail/i.test(klaar), klaar)
     check('en er staat geen verzonnen meet-URL',
       (await page.locator('.bk-klaar a[href*="meet.google.com"]').count()) === 0)
     await ctx.close()
