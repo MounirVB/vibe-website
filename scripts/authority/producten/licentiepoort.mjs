@@ -146,6 +146,15 @@ export function poortVoor({ sleutel, bronnen = [] }) {
     posten.push({
       sleutel: b.sleutel,
       waarvoor: b.waarvoor,
+      /* DE LEESBARE NAAM VAN DE BRON, als de rechtspositie er een draagt.
+         Hij stond niet in de post, en daardoor had de renderlaag niets anders
+         dan `sleutel` om een bron te noemen — met als gevolg dat de JSON-LD
+         `citation` interne registersleutels droeg terwijl de zichtbare
+         bronregel op dezelfde pagina de echte bron noemde. Een bron zonder
+         `naam` en zonder `credit` houdt hier `null`, en de renderlaag citeert
+         hem dan NIET: liever geen citaat dan een interne sleutel die als
+         bronnaam leest. */
+      naam: r.naam || null,
       in_rechten: r.in_rechten === true,
       intern: r.intern === true,
       klantrapport: r.klantrapport === true,

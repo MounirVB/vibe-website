@@ -64,6 +64,10 @@ import {
 import { lees as leesProfiel, STANDAARDMAP as PROFIELENMAP } from '../../rapport/gebiedsprofielen/opslag.mjs';
 import { voorSeo } from '../../rapport/gebiedsprofielen/profiel.mjs';
 import { VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
+/* HET INITIATIEVENREGISTER GAAT DOOR ZIJN EIGEN POORT. Zie `initiatieven()`
+   hieronder: de rauwe `lees()`-helper omzeilde de acht poorten die
+   `laadInitiatieven()` op elk initiatief legt. */
+import { laadInitiatieven } from '../../rapport/initiatieven.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
@@ -817,8 +821,26 @@ export function bedrijventerreinen({ max = 3 } = {}) {
   return uit;
 }
 
+/**
+ * De SEO-projectie van het initiatievenregister.
+ *
+ * HIER STOND `lees('data', 'initiatieven', 'initiatieven.json')`, EN DAARMEE
+ * LAS DE SEO-KANT HET REGISTER ZONDER ZIJN POORTEN. `laadInitiatieven()` in
+ * scripts/rapport/initiatieven.mjs doet drie dingen die een rauwe JSON.parse
+ * niet doet: hij eist een `versie` (zonder registerversie is een uitkomst niet
+ * te verantwoorden), hij weigert een dubbele sleutel, en hij laat elk
+ * initiatief langs `keurLijst()` — de acht poorten die onder meer een bron met
+ * URL, ophaaldatum en HTTP-status afdwingen. De rapportagekant gebruikte die
+ * poorten wel, de publicatiekant niet; de publicatiekant is juist de kant
+ * waar een ongekeurd gegeven naar buiten gaat.
+ *
+ * EEN ONGELDIG REGISTER GOOIT NU, EN DAT IS DE BEDOELING. Een SEO-bouw die
+ * doorloopt op een register dat zijn eigen poorten niet haalt, publiceert
+ * gegevens waarvan niemand de herkomst heeft gecontroleerd. Liever een bouw
+ * die stopt met de reden erbij.
+ */
 export function initiatieven({ max = 3 } = {}) {
-  const bron = lees('data', 'initiatieven', 'initiatieven.json');
+  const bron = laadInitiatieven();
   return (bron.initiatieven || []).slice(0, max).map((i) => ({
     familie: 'initiatief',
     sleutel: i.sleutel,

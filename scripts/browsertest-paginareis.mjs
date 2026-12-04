@@ -29,6 +29,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 import { nieuweLead, bekendeIds, geenNieuweReden } from './browsertest/leadkeuze.mjs';
+import { kiesConversieknop, contextGebreken } from './browsertest/conversiekeuze.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const { vindBrowser } = await import(join(HIER, 'rapport', 'pdf.mjs'));
@@ -193,32 +194,44 @@ try {
   const titel = await draai('document.title');
   meld(`de bestaande pagina ${PAGINA} laadt`, Boolean(titel), titel);
 
-  /* De knop die deze pas heeft aangesloten, is te herkennen aan
+  /* De knoppen die deze pas heeft aangesloten, zijn te herkennen aan
      `data-conversie`. Zonder dat attribuut is de pagina niet aangesloten en
-     heeft de rest van deze reis geen betekenis. */
-  const knop = await draai(`(() => {
-    const a = [...document.querySelectorAll('a[data-conversie]')].pop();
-    if (!a) return null;
-    return { href: a.getAttribute('href'), tekst: a.textContent.trim(),
-             type: a.getAttribute('data-conversie'),
-             origineel: a.getAttribute('data-cta-origineel') };
-  })()`);
-  meld('de pagina draagt een aangesloten conversieknop', Boolean(knop),
-    knop ? `${knop.type} · was: ${knop.origineel}` : 'geen a[data-conversie] gevonden');
-  if (!knop) throw new Error(`${PAGINA} is niet aangesloten`);
+     heeft de rest van deze reis geen betekenis.
 
-  const params = new URL(knop.href, BASIS).searchParams;
-  const verwacht = ['van', 'rapportagetype'];
-  const mist = verwacht.filter((k) => !params.get(k));
-  meld('de knop draagt de context mee', mist.length === 0,
-    mist.length ? `mist ${mist.join(', ')}` : [...params.keys()].join(', '));
+     HIER STOND `.pop()`, EN DAT KOOS DE LAATSTE. `.pop()` levert de knop
+     ONDERAAN de pagina; de hero-CTA die 349 pagina's bovenaan dragen werd in
+     geen enkele reis gelezen en in geen enkele reis geklikt. §64 eist de
+     volledige keten, dus de reis hoort de knop te volgen die de meeste
+     bezoekers als eerste zien. De keuze staat in `browsertest/conversiekeuze.mjs`
+     zodat zij te toetsen is zonder een browser te starten. */
+  const knoppen = await draai(`(() => [...document.querySelectorAll('a[data-conversie]')].map((a, i) => ({
+    index: i,
+    href: a.getAttribute('href'),
+    tekst: a.textContent.trim(),
+    type: a.getAttribute('data-conversie'),
+    origineel: a.getAttribute('data-cta-origineel'),
+  })))()`);
+  const keuze = kiesConversieknop(knoppen);
+  const knop = keuze.knop;
+  meld('de pagina draagt een aangesloten conversieknop', keuze.ok, keuze.waarom);
+  if (!keuze.ok) throw new Error(`${PAGINA} is niet aangesloten`);
+  meld('de gevolgde knop is de EERSTE in documentorde, niet de laatste',
+    knop.index === 0, `index ${knop.index} van ${keuze.aantal} · ${knop.type} · was: ${knop.origineel}`);
 
-  await draai('document.querySelector("a[data-conversie]").scrollIntoView({block:"center"}); true');
+  /* ELKE KNOP WORDT GEKEURD, niet alleen de gevolgde. Klikken kan er één;
+     de contextparameters van de andere zijn zonder klik te lezen. */
+  const context = contextGebreken(knoppen, BASIS);
+  meld(`alle ${context.gekeurd} conversieknoppen dragen de context mee`, context.ok,
+    context.ok
+      ? [...new URL(knop.href, BASIS).searchParams.keys()].join(', ')
+      : context.gebreken.map((g) => `knop ${g.index} mist ${g.mist.join(', ')}`).join(' | '));
+
+  await draai(`document.querySelectorAll("a[data-conversie]")[${knop.index}].scrollIntoView({block:"center"}); true`);
   await wacht(250);
   await afdruk(`pagina${PAGINA.replace(/\//g, '-')}`);
 
   /* ================================================== 2 · klikken en volgen */
-  await draai('[...document.querySelectorAll("a[data-conversie]")].pop().click(); true');
+  await draai(`document.querySelectorAll("a[data-conversie]")[${knop.index}].click(); true`);
   await wachtTot('location.pathname.startsWith("/aanvraag") || !!document.querySelector("#zoek")',
     'de aanvraagreis', 20000);
   await wacht(400);
