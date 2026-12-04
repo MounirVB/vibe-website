@@ -73,15 +73,36 @@ describe('het blad komt er, en elk bedrag draagt zijn herkomst', () => {
   });
 
   test('de voet noemt de meetdatum uit het register en niet die van vandaag', () => {
+    /* DEZE TOETS IS AANGESCHERPT EN NIET VERZWAKT (gat G-fb7b0dda). Hij las
+       eerder de HELE voet en weigerde elke voorkomst van de datum van vandaag.
+       Sinds de voet ook de PEILDATUM noemt — nodig omdat een afgedrukt blad
+       zijn geldigheidsvenster overleeft — kan die ruwe vorm het verschil niet
+       meer maken tussen 'vandaag staat er als meetdatum' (het defect) en
+       'vandaag staat er als peildatum' (de reparatie).
+
+       DE BEWAAKTE EIGENSCHAP IS DEZELFDE: de MEETZIN noemt de meetdatum uit
+       het register, en niet de klok. Daarom wordt nu de meetzin gelezen en
+       niet de hele voet. Nagemeten dat de scherpere vorm het defect nog
+       steeds vangt: met `gemeten op ${vandaag}` in plaats van
+       `gemeten op ${groep.gemeten_op}` is deze toets rood. */
     const reg = laadPrijzen();
     const gemeten = reg.groepen?.sprila?.gemeten_op;
     assert.ok(gemeten, 'de groep sprila draagt geen gemeten_op; dan meet deze toets niets');
     const t = blok(subsidiesModule(FEITEN, { rol: 'eigenaar' }), /SPRILA/);
-    assert.ok(t.voet.includes(gemeten),
-      `de voet noemt ${gemeten} niet: ${t.voet.slice(0, 120)}`);
-    assert.ok(!t.voet.includes(new Date().toISOString().slice(0, 10))
-      || gemeten === new Date().toISOString().slice(0, 10),
-      'de voet draagt de datum van vandaag in plaats van de meetdatum');
+
+    const meetzin = (t.voet.match(/gemeten op[^.]*\./i) || [''])[0];
+    assert.ok(meetzin, `de voet draagt geen meetzin: ${t.voet.slice(0, 160)}`);
+    assert.ok(meetzin.includes(gemeten),
+      `de meetzin noemt ${gemeten} niet: ${meetzin}`);
+    const vandaag = new Date().toISOString().slice(0, 10);
+    assert.ok(!meetzin.includes(vandaag) || gemeten === vandaag,
+      `de meetzin draagt de datum van vandaag in plaats van de meetdatum: ${meetzin}`);
+
+    /* EN DE PEILDATUM STAAT ER APART EN GELABELD, zodat de twee datums niet
+       voor elkaar kunnen worden gelezen. */
+    assert.match(t.voet, /peildatum \d{4}-\d{2}-\d{2}/,
+      'de voet noemt geen peildatum; dan is van een afgedrukt blad niet te zien tegen welke datum '
+      + 'de geldigheid is beoordeeld');
   });
 
   test('elke drempelregel draagt een bron, een URL en een ophaaldatum', () => {
@@ -219,6 +240,105 @@ describe('alineas() voegt hard afgebroken registerregels samen', () => {
       `de samenvoeging levert ${alineas(ruw).length} alinea('s) op het echte register`);
     assert.ok(alineas(ruw).length < ruw.length,
       'er wordt niets samengevoegd; dan staat er een blokje per regel op het blad');
+  });
+});
+
+/* ============================================================================
+   DE PEILDATUM — EEN VERLOPEN BEDRAG MAG NIET ALS ACTUEEL OP HET BLAD STAAN
+   ----------------------------------------------------------------------------
+   GEMETEN GAT (G-fb7b0dda, §20/SUB-01). `post()` toetste alleen
+   `status === GOEDGEKEURD` en `zichtbaarheid === 'PUBLIEK'` en keek NIET naar
+   `geldig_van`/`geldig_tot`. Alle zestien SPRILA-posten staan op
+   `geldig_tot: 2026-12-18`; vanaf 19 december 2026 bleef het blad diezelfde
+   bedragen tonen zolang niemand met de hand de status op VERLOPEN zette.
+
+   DE DATUMGRENDEL BESTOND AL, maar alleen in de rekenkern
+   (`financieel.mjs`, status VERLOPEN). `bouwContext()` in `engine.mjs` draagt
+   de peildatum al; wat ontbrak was dat de MODULEkant hem gebruikte.
+
+   TWEE RICHTINGEN, want beide zijn fout: een bedrag van volgend jaar is
+   vandaag net zo onbruikbaar als een bedrag van vorig jaar. Dat is dezelfde
+   regel als in `financieel.mjs` en hij staat hier niet een tweede keer
+   opgeschreven maar wordt in dezelfde vorm toegepast.
+
+   DE PEILDATUM IS NOOIT EEN LEGE WAARDE. `null > '2026-12-18'` is `false`, en
+   dan is elke verlopen post weer geldig — de vierde van de dertien valkuilen
+   van deze boom. Zonder peildatum valt de module daarom terug op de
+   generatiedatum van vandaag en niet op 'geen grens'.
+   ========================================================================== */
+describe('de peildatum houdt verlopen bedragen van het blad', () => {
+  const reg = laadPrijzen();
+  const sprila = (reg.posten || []).filter((p) => String(p.sleutel).startsWith('sprila_'));
+  const RIJLABEL = 'AC-laadstation vanaf 11 kW, één laadpunt';
+  const mkbCel = (m) => {
+    const t = (m.blokken || []).find((b) => /SPRILA/.test(String(b.kop || '')));
+    return (t?.rijen || []).find((r) => r[0] === RIJLABEL)?.[1] ?? null;
+  };
+
+  test('de aanname klopt: elke sprila-post draagt een geldigheidsvenster', () => {
+    assert.ok(sprila.length >= 1, 'het register draagt geen sprila-posten; dan meet deze groep niets');
+    for (const p of sprila) {
+      assert.ok(p.geldig_tot, `post ${p.sleutel} draagt geen geldig_tot; dan is er niets om op te sluiten`);
+    }
+  });
+
+  test('op een peildatum BINNEN het venster staan de bedragen er', () => {
+    const binnen = sprila[0].geldig_van;
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: binnen });
+    assert.equal(m.status, MODULESTATUS.GEREED, m.waarom || '');
+    assert.ok(mkbCel(m) && mkbCel(m) !== '—',
+      `de mkb-cel is ${JSON.stringify(mkbCel(m))} op een peildatum binnen het venster`);
+  });
+
+  test('op een peildatum NA geldig_tot is het blad LEEG met een reden', () => {
+    /* De dag ná de laatste geldige dag van de post met het verste venster. */
+    const laatste = sprila.map((p) => p.geldig_tot).sort().at(-1);
+    const na = new Date(`${laatste}T00:00:00Z`);
+    na.setUTCDate(na.getUTCDate() + 1);
+    const peildatum = na.toISOString().slice(0, 10);
+
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum });
+    assert.equal(m.status, MODULESTATUS.LEEG,
+      `het blad staat op ${m.status} met peildatum ${peildatum}, na geldig_tot ${laatste}`);
+    assert.deepEqual(m.blokken, [], 'een verlopen regeling levert tóch blokken op');
+    assert.match(m.waarom, /verlopen|geldig/i,
+      'de lege staat zegt niet dat de bedragen buiten hun geldigheidsvenster liggen');
+    assert.ok(!/€/.test(m.waarom), `de reden draagt een bedrag: ${m.waarom}`);
+  });
+
+  test('op een peildatum VÓÓR geldig_van is het blad eveneens leeg', () => {
+    const eerste = sprila.map((p) => p.geldig_van).filter(Boolean).sort()[0];
+    assert.ok(eerste, 'geen enkele post draagt geldig_van; dan meet deze toets niets');
+    const voor = new Date(`${eerste}T00:00:00Z`);
+    voor.setUTCDate(voor.getUTCDate() - 1);
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: voor.toISOString().slice(0, 10) });
+    assert.equal(m.status, MODULESTATUS.LEEG,
+      'een bedrag dat pas volgende week geldt, hoort vandaag niet op het blad te staan');
+  });
+
+  test('ZONDER peildatum valt de module terug op vandaag en niet op "geen grens"', () => {
+    /* DE VAL. `undefined > '2026-12-18'` is false; zou de module geen
+       terugval hebben, dan is elke verlopen post weer geldig zodra de
+       aanroeper de datum vergeet. */
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar' });
+    const vandaag = new Date().toISOString().slice(0, 10);
+    const laatste = sprila.map((p) => p.geldig_tot).sort().at(-1);
+    if (vandaag > laatste) {
+      assert.equal(m.status, MODULESTATUS.LEEG,
+        `vandaag (${vandaag}) ligt na ${laatste}; zonder peildatum hoort de module op de klok terug `
+        + 'te vallen en het blad leeg te laten');
+    } else {
+      assert.equal(m.status, MODULESTATUS.GEREED, m.waarom || '');
+    }
+    assert.equal(typeof m.peildatum, 'string',
+      'de module hoort te zeggen WELKE datum zij heeft gebruikt; anders is haar uitkomst niet na te lopen');
+  });
+
+  test('het blad noemt de peildatum die het heeft gebruikt', () => {
+    const binnen = sprila[0].geldig_van;
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: binnen });
+    assert.equal(m.peildatum, binnen,
+      'een blad dat zijn eigen peildatum niet noemt, is niet na te rekenen');
   });
 });
 

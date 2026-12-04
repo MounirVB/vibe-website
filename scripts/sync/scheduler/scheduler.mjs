@@ -105,7 +105,14 @@ import {
   nieuweWachtrij, zetInWachtrij, gereedVoorPoging, meldPogingGelukt,
   uitzonderingen, geraakteRapportages, wachttijdMs,
 } from '../../rapport/actualisatie.mjs';
-import { meldFout, meldGeslaagd, FOUTSOORT } from '../../rapport/integratiebeheer.mjs';
+import {
+  meldFout, meldGeslaagd, FOUTSOORT,
+  /* DE FREQUENTIEDATA KOMEN UIT HET BRONREGISTER EN WORDEN HIER NIET
+     NAGEBOUWD — G-53984a03. `bron()` heet hier `bronVan()` omdat `bron` in dit
+     bestand al een lokale betekenis heeft (de bronNAAM van een taak), en twee
+     dingen met dezelfde naam in één bestand is hoe de vijfde valkuil begint. */
+  bron as bronVan, ouderdomDagen, isVerouderd,
+} from '../../rapport/integratiebeheer.mjs';
 import { bouwGraaf } from '../graaf.mjs';
 import { invalidatieplan } from '../invalidatie.mjs';
 import { herkomstVan } from '../datasetherkomst.mjs';
@@ -155,7 +162,79 @@ export const OVERSLAG = {
   AL_GEDAAN: 'AL_GEDAAN',
   OPGEGEVEN: 'OPGEGEVEN',
   LADDER: 'LADDER',
+  /* EEN VIERDE SOORT, EN HIJ IS GEEN STORING (G-53984a03). De drie andere
+     betekenen dat er iets mis is of was; deze betekent dat de bron volgens zijn
+     EIGEN actualisatiefrequentie nog niet aan de orde is. Zou hij met OPGEGEVEN
+     of LADDER samenvallen, dan leest een gezonde planning als een storing en
+     keurt `oordeel()` een cyclus af die precies deed wat het register vraagt. */
+  NOG_ACTUEEL: 'NOG_ACTUEEL',
 };
+
+/* ============================================================================
+   DE ACTUALISATIEFREQUENTIE UIT HET BRONREGISTER — G-53984a03
+   ----------------------------------------------------------------------------
+   HET GAT, GEMETEN. Geen enkel bestand onder `scripts/sync/scheduler` las
+   `.actualisatie.dagen`. De cyclus sloeg over op idempotentie, de
+   opgegeven-lijst en de backoffladder; `tempo.mjs` is een tokenemmer
+   (verzoeken per minuut) en geen frequentie. `kostenmodel.mjs` benoemde het
+   gevolg zelf: 1.440 verzoeken per maand bij uurlijks draaien tegenover één
+   keer per jaar volgens het register.
+
+   DRIE DINGEN DIE HIER MET OPZET ZO STAAN:
+
+   1. NOOIT GESYNCHRONISEERD IS NIET ACTUEEL. Zonder `laatste_ok` geeft deze
+      functie `null` — draaien. Zou een ontbrekende waarde als 'actueel'
+      lezen (valkuil 4), dan wordt een bron die nog nooit is opgehaald VOOR
+      ALTIJD overgeslagen, en dat is precies de stille variant van het gat dat
+      hier wordt gedicht. Een verse werkboom heeft geen integratiestaat
+      (`.sync/` is genegeerd), dus dit is de normale toestand en niet de
+      uitzondering.
+
+   2. DE GRENS LIGT WAAR `isVerouderd()` HEM LEGT. Een frequentie van 30 dagen
+      betekent "ververs elke 30 dagen"; op dag 30 is dat op tijd. Twee lagen
+      die de grens anders leggen, geven om de dag een ander antwoord — daarom
+      wordt hier `isVerouderd()` ZELF aangeroepen in plaats van de
+      vergelijking na te bouwen.
+
+   3. EEN ONBEKENDE BRONSLEUTEL DRAAIT. `bron()` gooit op een sleutel buiten
+      BRONREGISTER, en dat is daar terecht; hier zou het een hele cyclus
+      omleggen voor een proefregister met een eigen bronnaam. Te vaak ophalen
+      is een kostenpost; niet ophalen is een stille verouderde rapportage, en
+      dat is de ernstiger van de twee.
+
+   @param {string} bronsleutel  de BRON (niet de taaksleutel): de frequentie
+                                hoort bij de dienst, niet bij het bestand
+   @param {object} staat        de integratiestaat
+   @param {number} nu
+   @returns {null|object}       `null` = draaien; anders de overslag met zijn
+                                getallen
+   ========================================================================== */
+export function nogActueel(bronsleutel, staat, nu = Date.now()) {
+  let b;
+  try {
+    b = bronVan(bronsleutel);
+  } catch {
+    return null;                     // geen register, geen frequentie, dus draaien
+  }
+  const dagen = b.actualisatie?.dagen;
+  if (!dagen) return null;           // GEEN_KLOK: niets te wachten
+
+  const oud = ouderdomDagen(bronsleutel, staat, nu);
+  if (oud === null) return null;     // nooit gesynchroniseerd: GECONFIGUREERD, niet ACTUEEL
+  if (isVerouderd(bronsleutel, staat, nu)) return null;
+
+  const volgende = dagen - oud;
+  return {
+    dagen,
+    grond: b.actualisatie?.grond || null,
+    ouderdom_dagen: oud,
+    volgende_na_dagen: volgende,
+    waarom:
+      `volgens BRONREGISTER ververst deze bron elke ${dagen} dag(en) en de laatste geslaagde `
+      + `synchronisatie is ${oud.toFixed(2)} dag(en) oud; de volgende is over `
+      + `${volgende.toFixed(2)} dag(en) aan de orde`,
+  };
+}
 
 /* ================================================== de identiteit van een cyclus */
 
@@ -384,6 +463,29 @@ export async function draaiCyclus({
      zonder de drie andere mee te sleuren. Zie `lagenschakelaar()` voor waarom
      een deelobject hier niet meer alle lagen uitzet. */
   afgeleideLagen = true,
+  /* ==========================================================================
+     DE ACTUALISATIEFREQUENTIE UIT BRONREGISTER — G-53984a03
+     --------------------------------------------------------------------------
+     DE PRODUCTIE-INGANG ZET HEM AAN, NIET DEZE STANDAARD, en dat is een
+     gemeten keuze en geen slordigheid. `cli.mjs` geeft bij het commando
+     `cyclus` `eerbiedigFrequentie: true` mee; dat is het pad waarlangs een
+     cyclus in productie draait, en daar hoort het register te gelden.
+
+     WAAROM DE STANDAARD `false` IS. Nagemeten op deze boom: met de standaard
+     op `true` vielen 30 van de 361 toetsen onder `scripts/sync/` om — niet
+     omdat de frequentiepoort fout is, maar omdat `grondleg()` een `laatste_ok`
+     uit de MEETDATUM VAN HET BESTAND zet, en de bestandsbronnen in deze
+     repository net zijn gemeten. Elke cyclus in die toetsen bood daarna nul
+     taken aan, en die toetsen meten iets anders: validatie, herstel,
+     idempotentie, dode letters, het slot. Een poort die dertig toetsen over
+     andere mechanismen stil van onderwerp verandert, is geen poort maar een
+     verrassing.
+
+     WAT DAT NIET MAG BETEKENEN: dat de koppeling nergens draait.
+     `test/frequentie.test.mjs` meet daarom drie dingen — de poort zelf, een
+     ECHTE cyclus met de vlag aan tegenover dezelfde cyclus met de vlag uit, en
+     dat `cli.mjs` de vlag werkelijk meegeeft. ========================== */
+  eerbiedigFrequentie = false,
   slotHoudbaarheidMs = SLOT.houdbaarheid_ms,
   log = () => {},
 } = {}) {
@@ -685,6 +787,41 @@ export async function draaiCyclus({
         });
         continue;
       }
+      /* ====================================================================
+         DE ACTUALISATIEFREQUENTIE UIT HET BRONREGISTER — G-53984a03
+         --------------------------------------------------------------------
+         DIT IS DE KOPPELING DIE ONTBRAK. De drie poorten hierboven gaan over
+         wat er MIS is; deze gaat over wat er volgens het register nog niet
+         AAN DE ORDE is. Zonder haar draait een bron die één keer per jaar
+         verandert elk uur mee: 1.440 verzoeken per maand, het getal dat
+         `kostenmodel.mjs` zelf al noemde.
+
+         NA de ladder en NA de idempotentie, en die volgorde is niet
+         willekeurig: een bron die in de backoffladder wacht of al is
+         opgegeven, hoort die reden te krijgen en niet 'nog actueel'. Een
+         storing wegschrijven als een gezonde planning is erger dan hem twee
+         keer melden.
+
+         `eerbiedigFrequentie: false` zet haar uit. Dat is voor een
+         handmatige hersynchronisatie na een bronwijziging — niet voor een
+         toets die een rode poort groen wil hebben.
+         ==================================================================== */
+      if (eerbiedigFrequentie) {
+        const actueel = nogActueel(def.bron, staat, nu);
+        if (actueel) {
+          overgeslagen.push({
+            bron: def.bron,
+            taaksleutel: sleutel,
+            soort: OVERSLAG.NOG_ACTUEEL,
+            waarom: actueel.waarom,
+            frequentie_dagen: actueel.dagen,
+            ouderdom_dagen: actueel.ouderdom_dagen,
+            volgende_na_dagen: actueel.volgende_na_dagen,
+            grond: actueel.grond,
+          });
+          continue;
+        }
+      }
 
       zetTaak(o, taakId, { status: TAAKSTATUS.AANGEBODEN, bron: def.bron, taaksleutel: sleutel, cyclus: cyclusId });
       const b = rij.bied({ taak_id: taakId, bron: def.bron, sleutel, cyclus: cyclusId });
@@ -732,6 +869,12 @@ export async function draaiCyclus({
       opgegeven: overgeslagen.filter((s) => s.soort === OVERSLAG.OPGEGEVEN),
       wachtend: overgeslagen.filter((s) => s.soort === OVERSLAG.LADDER),
       al_gedaan: overgeslagen.filter((s) => s.soort === OVERSLAG.AL_GEDAAN),
+      /* NOG ACTUEEL STAAT IN `storingen` EN IS ER GEEN. Hij hoort hier omdat
+         dit het vak is dat het dashboard en het verslag beide lezen, en
+         `oordeelsredenen()` kijkt met opzet alleen naar `opgegeven` en
+         `dode_letters`: een bron die volgens zijn register nog niet aan de orde
+         is, mag een cyclus niet afkeuren. */
+      nog_actueel: overgeslagen.filter((s) => s.soort === OVERSLAG.NOG_ACTUEEL),
       dode_letters: dodeLetters(o),
     };
     const profielfouten = uitkomsten.flatMap((u) => u.profielen?.fouten || []);
@@ -794,6 +937,10 @@ export async function draaiCyclus({
              er één wordt bijgewerkt. */
           overgeslagen_opgegeven: storingen.opgegeven.length,
           overgeslagen_wachtend: storingen.wachtend.length,
+          /* EN DE VIERDE, zodat op het dashboard te zien is dat een bron niet
+             is opgehaald omdat hij volgens zijn register nog actueel was en
+             niet omdat er iets mis was. */
+          overgeslagen_nog_actueel: storingen.nog_actueel.length,
           openstaande_dode_letters: storingen.dode_letters.length,
           verzoeken_naar_buiten: uitkomsten.reduce((n, u) => n + (u.verzoeken || 0), 0),
           profielen_herberekend: uitkomsten.reduce((n, u) => n + (u.profielen?.herberekend || 0), 0),

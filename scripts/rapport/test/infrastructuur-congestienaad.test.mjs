@@ -241,22 +241,37 @@ describe('de weerlegde reden staat niet meer in het klantdocument', () => {
 
   const alleTekst = (m) => JSON.stringify([m.blokken || [], m.bijlage?.blokken || []]);
 
-  /* HET ANKER. Zonder deze toets meet de volgende niets: zodra de datalaag de
-     zin niet meer geeft, is het filter in de module dode code en hoort het mee
-     te verdwijnen. Het anker leest de UITKOMST van de datalaag en niet haar
-     bron — in de bron staat de zin over twee samengevoegde tekstdelen verdeeld
-     en zou een patroon op het bestand nul keer treffen. */
-  test('de datalaag draagt die zin nog — anders meet deze toets niets', () => {
+  /* HET ANKER IS OMGEGAAN, EN DAT IS WAT HET ZELF VROEG. Hier stond: "de
+     datalaag draagt die zin nog — anders meet deze toets niets", met de regel
+     *"de zin is uit de datalaag verdwenen; dan hoort dit filter mee te
+     verdwijnen."* Bij G-d3bade66 is de zin bij de wortel weggehaald:
+     `geldtHier()` geeft voor een congestiegebiedvorm nu
+     `congestiegebiedUitspraak()`, die de GEMETEN gebiedsstand gebruikt in
+     plaats van een reden die onwaar was geworden. Daarmee is het filter
+     `ONWARE_ZINNEN` in de module dode code geworden en is het verwijderd.
+
+     WAT DEZE TOETS NU VASTLEGT is de andere kant van dezelfde eis: de zin komt
+     niet meer in het klantdocument OMDAT de datalaag hem niet meer geeft, en
+     niet omdat een filter hem onderweg wegpoetst. Dat is de sterkere van de
+     twee. De uitkomst van de datalaag wordt gelezen en niet haar bron: in de
+     bron stond de zin over twee samengevoegde tekstdelen verdeeld, en een
+     patroon op het bestand zou nul keer treffen. */
+  test('de datalaag geeft die zin niet meer — en de module filtert hem niet weg', () => {
     const uit = transportvormenVoorGemeente(GEMEENTECODE);
-    const alle = [...(uit.lokaal || []), ...(uit.mogelijk || []), ...(uit.landelijk || [])];
+    const alle = [...(uit.lokaal || []), ...(uit.mogelijk || []), ...(uit.uitgesloten || []), ...(uit.landelijk || [])];
     const congestie = alle.filter(
       (v) => v.geografische_beschikbaarheid?.soort === GEOSOORT.ALLEEN_CONGESTIEGEBIED,
     );
     assert.ok(congestie.length > 0, 'deze gemeente hoort congestiegebiedvormen te hebben');
-    assert.ok(
-      congestie.some((v) => VERBODEN.test(String(v.geldt_hier_waarom || ''))),
-      'de zin is uit de datalaag verdwenen; dan hoort dit filter mee te verdwijnen',
-    );
+    for (const v of congestie) {
+      assert.equal(VERBODEN.test(String(v.geldt_hier_waarom || '')), false,
+        `${v.sleutel} draagt de weerlegde reden nog in de DATALAAG: ${v.geldt_hier_waarom}`);
+    }
+    /* EN HET FILTER IS WEG. Een vervangregel die nul keer treft, is dode code
+       die de lezer laat denken dat de datalaag nog ongerepareerd is. */
+    const code = zonderCommentaar(readFileSync(BRONPAD, 'utf8'));
+    assert.equal(/ONWARE_ZINNEN/.test(code), false,
+      'het filter staat er nog terwijl de datalaag de zin niet meer geeft; dan is het dode code');
   });
 
   test('geen enkel blok van het blad draagt hem, kern noch bijlage', () => {

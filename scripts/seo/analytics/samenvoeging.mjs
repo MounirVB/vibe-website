@@ -294,6 +294,25 @@ export async function voegSamen({
     const niveau3 = rapportages.filter((r) => r.niveau === 3).length;
     const offertevoorbereiding = rapportages.filter((r) => r.offertevoorbereiding).length;
     const afgerondeGesprekken = rapportages.filter((r) => r.afgerond).length;
+    /* ======================================================================
+       DE GEWONNEN OPDRACHT — HET LAATSTE FEIT VAN §54, APART VAN AFGEROND
+       ----------------------------------------------------------------------
+       GEMETEN GAT (G-231c2ac1). `afgeronde_gesprekken` stond hier als de
+       dichtstbijzijnde kolom bij 'gewonnen opdracht', en dat was eerlijk
+       benoemd en tegelijk het verkeerde getal: een gesprek dat netjes is
+       dichtgezet zonder dat er iets is verkocht, is óók afgerond.
+
+       DE SOM IS `null` ALS ER GEEN ENKEL BEDRAG IS VASTGELEGD, en nul alleen
+       als er werkelijk nul gewonnen opdrachten in deze groep zitten. Die twee
+       dingen verschillen: een nul in een omzetkolom leest als een meting.
+       ====================================================================== */
+    const gewonnenRij = rapportages.filter((r) => r.gewonnen);
+    const metBedrag = gewonnenRij.filter((r) => Number.isFinite(r.gewonnen.opdrachtwaarde_excl));
+    const gewonnenOpdrachten = gewonnenRij.length;
+    const verlorenOpdrachten = rapportages.filter((r) => r.verloren).length;
+    const opdrachtwaarde = metBedrag.length
+      ? metBedrag.reduce((s, r) => s + r.gewonnen.opdrachtwaarde_excl, 0)
+      : null;
     /* DE GEBOUWDE OVERDRACHTEN, uit meta.dossier.offerte_overdracht. Dit is een
        OPSLAGTELLING en dus mag nul: de opslag is volledig voor zichzelf. */
     const offerteOverdrachten = rapportages.filter((r) => r.offerte_overdracht).length;
@@ -330,6 +349,14 @@ export async function voegSamen({
       offertevoorbereiding,
       afgeronde_gesprekken: afgerondeGesprekken,
 
+      /* NOG EEN ANDER FEIT. `afgeronde_gesprekken` zegt dat een gesprek is
+         dichtgezet; `gewonnen_opdrachten` zegt dat er is verkocht. Wie ze
+         optelt of door elkaar haalt, overschat de gewonnen omzet. */
+      gewonnen_opdrachten: gewonnenOpdrachten,
+      verloren_opdrachten: verlorenOpdrachten,
+      opdrachtwaarde_excl: opdrachtwaarde,
+      gewonnen_zonder_waarde: gewonnenOpdrachten - metBedrag.length,
+
       /* WAT ER PER KANAALKLASSE IS GEMETEN. Niets wordt weggegooid: de
          verkeerskolommen hierboven zijn de ORGANISCHE maten, en hier staat
          dezelfde maat per klasse zodat betaald en onbekend verkeer zichtbaar
@@ -360,6 +387,13 @@ export async function voegSamen({
         offerte_overdrachten: { ...opslagbron, gerekend_met: 'dossier.offerte_overdracht, vastgelegd door api/rapport/intern-niveaus.js:987-991' },
         offertevoorbereiding: { ...opslagbron, gerekend_met: 'dossier.historie[].naar === OFFERTE_IN_VOORBEREIDING' },
         afgeronde_gesprekken: { ...opslagbron, gerekend_met: 'dossier.historie[].naar === AFGEROND' },
+        gewonnen_opdrachten: { ...opslagbron, gerekend_met: 'dossier.historie[].naar === GEWONNEN' },
+        verloren_opdrachten: { ...opslagbron, gerekend_met: 'dossier.historie[].naar === VERLOREN' },
+        opdrachtwaarde_excl: {
+          ...opslagbron,
+          gerekend_met: 'som van dossier.uitkomst.opdrachtwaarde_excl over de GEWONNEN dossiers; '
+            + 'null zodra geen enkel gewonnen dossier een vastgelegd bedrag draagt',
+        },
       },
       waarom_ontbreekt: {
         ...waarom_ontbreekt,

@@ -41,6 +41,7 @@ import express from 'express';
 import * as opslag from './opslag.js';
 import {
   GESPREK, OVERGANGEN, nieuwDossier, mag, verzet, leverAan, dossierstand, legReviewVast,
+  legUitkomstVast,
   voorwaardeTekst, GEGEVENSSLEUTELS,
 } from './niveaus.js';
 import { GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
@@ -53,7 +54,7 @@ import {
 } from '../../scripts/rapport/financieel/projectprijzen.mjs';
 import { eisGeenLek } from '../../scripts/rapport/financieel/lekpoort.mjs';
 import {
-  ACTIES, plan as opvolgplan, voerUit as voerOpvolgingUit,
+  ACTIES, plan as opvolgplan, voerUit as voerOpvolgingUit, openstaandeFouten,
 } from './opvolging.js';
 
 /* Hoe groot een geüploade objectlijst mag zijn. Niet 'zo groot als het
@@ -910,6 +911,37 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     });
   });
 
+  /* ---------------------------------------------------------------- uitkomst
+     §54, 'tot gewonnen opdracht'. Deze route LEGT DE UITKOMST VAST en verzet
+     de stand NIET: dat doet `/verzet` langs de enige poort. Twee dingen in één
+     route zouden de poort omzeilen, en §10 houdt de laatste commerciële stap
+     bij een mens. */
+  routes.post('/niveaus/:id/uitkomst', (req, res) => {
+    const { id } = req.params;
+    if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    const { meta, dossier } = leesDossier(id, { nu: nu() });
+    if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    const {
+      soort, door, opdrachtwaarde_excl = null, valuta = 'EUR', reden = null,
+    } = req.body || {};
+    const uit = legUitkomstVast(dossier, soort, {
+      door, opdrachtwaarde_excl, valuta, reden, nu: nu(),
+    });
+    if (!uit.ok) return res.status(422).json(uit);
+
+    const { dossier: nieuw } = uit;
+    bewaarDossier(id, nieuw);
+    return res.json({
+      ok: true,
+      uitkomst: nieuw.uitkomst,
+      /* WAT ER NU KAN. De vastgelegde uitkomst opent precies één eindstand, en
+         het antwoord zegt welke — anders moet het scherm het raden. */
+      kan_verzetten_naar: Object.values(GESPREK)
+        .filter((s) => mag(nieuw, s, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) }).ok),
+    });
+  });
+
   /* ------------------------------------------------------------------- review
      §10 en §12: een technische en een financiële review, elk met een NAAM.
      Een review zonder naam is geen review; dat dwingt `legReviewVast()` af. */
@@ -1332,10 +1364,29 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       nu: nu(),
     });
 
+    /* ======================================================================
+       DE MISLUKKINGEN, VOOR EEN MENS — G-b6bdba8e
+       ----------------------------------------------------------------------
+       `openstaandeFouten()` had buiten zijn eigen toets geen aanroeper,
+       terwijl de kop van `opvolging.js` hem opvoert als "de plek waar
+       mislukkingen zichtbaar worden". Een mislukte mail of CRM-doorgifte
+       stond daardoor in het grootboek op schijf en nergens op een scherm.
+
+       EEN LEGE LIJST IS EEN MEETWAARDE EN GEEN ONTBREKENDE METING, en dat
+       wordt gezegd in plaats van weggelaten: op een vers dossier is er nog
+       niets afgegaan dat kon mislukken, en een leeg paneel zonder reden
+       leest als een storing in de meting.
+       ====================================================================== */
+    const fouten = openstaandeFouten(dossier);
     return res.json({
       ok: true,
       acties: ACTIES.length,
       plan: p,
+      openstaande_fouten: fouten,
+      waarom_geen_openstaande_fouten: fouten.length
+        ? null
+        : 'er is op dit dossier nog geen opvolgactie afgegaan die kon mislukken; dit is een '
+          + 'meetwaarde en niet een ontbrekende meting',
       adapters_aangesloten: Object.keys(adapters),
       waarom_mail_kan_ontbreken:
         'De opslag van een rapportage draagt geen contactgegevens: schoonAanvraag() haalt ze er bij '
