@@ -50,6 +50,23 @@
       <div class="bh-paneel" id="wachtrij"></div>
     </section>
 
+    <!-- de uitzonderingenrij, met de enige actie die haar leegmaakt -->
+    <section>
+      <h2>Uitzonderingen <span class="bh-telling" id="uitzonderingen-telling"></span></h2>
+      <p class="bh-lead">Wat na alle pogingen niet lukte. <strong>Opnieuw aanbieden</strong> zet de
+      oorspronkelijke taak terug in de rij — dat is iets anders dan <em>Herkans</em> bij een
+      rapportage, want dat bouwt een nieuwe rapportage uit wat er op schijf staat. Een rapportage die
+      omviel vóórdat er iets was weggeschreven, is alleen hier nog te redden. De rij staat in het
+      geheugen van dit proces en is na een herstart leeg.</p>
+      <div class="bh-paneel" id="uitzonderingen"></div>
+    </section>
+
+    <!-- netcongestie over de aangevraagde rapportages -->
+    <section>
+      <h2>Netcongestie over de aanvragen</h2>
+      <div class="bh-paneel" id="congestie"></div>
+    </section>
+
     <!-- bronnen die aandacht vragen -->
     <section>
       <h2>Bronnen die aandacht vragen <span class="bh-telling" id="aandacht-telling"></span></h2>
@@ -82,6 +99,17 @@
       <div class="bh-paneel" id="keten"></div>
     </section>
 
+    <!-- één dossier, met de stand en de acties die daarop mogen -->
+    <section>
+      <h2>Het geopende dossier <span class="bh-telling" id="dossier-telling"></span></h2>
+      <p class="bh-lead">Kies in de tabel hierboven een rapportage om haar dossier te openen. Hier
+      staat wat er nog nodig is voor het volgende niveau, welke overgang nu mag en waarom een
+      overgang die niet mag, niet mag. De acties schrijven in het dossier van deze server.</p>
+      <div class="bh-paneel" id="dossier"></div>
+      <div class="bh-paneel" id="dossier-acties"></div>
+      <div class="bh-melding" id="dossier-melding" role="status" aria-live="polite"></div>
+    </section>
+
     <!-- de overgangen, zodat zichtbaar is wat er kan en wat niet -->
     <section>
       <h2>Toestanden en overgangen</h2>
@@ -90,10 +118,49 @@
       <div class="bh-paneel" id="overgangen"></div>
     </section>
 
+    <!-- commerciële kansen over de hele portefeuille -->
+    <section>
+      <h2>Commerciële kansen <span class="bh-telling" id="kansen-telling"></span></h2>
+      <p class="bh-lead">Een telling over kansKLASSEN en niet over panden. <strong>Concreet</strong>
+      betekent dat een gemeten gegeven de oplossing aanwijst; <strong>afhankelijk</strong> dat wij
+      wéten welk gegeven de doorslag geeft en het niet hebben. De collectieve as staat apart, want
+      daar ligt het besluit niet bij één eigenaar.</p>
+      <div class="bh-paneel" id="kansen"></div>
+    </section>
+
+    <!-- transportvormen per netbeheerder -->
+    <section>
+      <h2>Netbeheerder Intelligence <span class="bh-telling" id="netbeheerders-telling"></span></h2>
+      <p class="bh-lead">De transportvormen die de netbeheerders aanbieden, met hun stand. Een vorm
+      die <strong>BESCHIKBAAR</strong> heet, is beschikbaar bij de netbeheerder die hem aanbiedt —
+      niet op elk adres.</p>
+      <div class="bh-paneel" id="netbeheerders"></div>
+    </section>
+
+    <!-- de overige onderdelen van §40 en §41 uit de lokale registers -->
+    <section>
+      <h2>Registers en configuratie <span class="bh-telling" id="onderdelen-telling"></span></h2>
+      <p class="bh-lead">Wat er per onderdeel in deze opstelling te meten is. Staat er
+      <em>niet gemeten</em>, dan is het onderdeel niet afwezig: er is in deze werkboom geen register
+      om uit te lezen, en de reden staat erbij.</p>
+      <div class="bh-paneel" id="onderdelen"></div>
+    </section>
+
     <!-- alle bronnen -->
     <section>
       <h2>Alle databronnen</h2>
+      <p class="bh-lead">Per bron de GEMETEN stand: wanneer zij voor het laatst geslaagd is,
+      of het secret aanwezig is, en onder welke licentie haar gegevens mogen worden gebruikt. De
+      kolom <em>beleid</em> is de afgesproken frequentie en geen meting.</p>
       <div class="bh-paneel" id="bronnen"></div>
+    </section>
+
+    <!-- de verzendwegen: staat er werkelijk iets uit? -->
+    <section>
+      <h2>Verzendwegen</h2>
+      <p class="bh-lead">Een adapter in een andere modus dan <code>live</code> stuurt niets naar
+      buiten. Dan meldt dit scherm een afgehandelde keten terwijl er niets de deur uit is.</p>
+      <div class="bh-paneel" id="adapters"></div>
     </section>
 
     <section class="bh-acties">

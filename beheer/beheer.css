@@ -121,3 +121,38 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 }
 
 .bh-acties .ve-btn { margin-right: .75rem; }
+
+/* ============================================================================
+   DE PANELEN DIE ER IN DEZE RONDE BIJ ZIJN GEKOMEN
+   ----------------------------------------------------------------------------
+   Zeven panelen meer op één scherm. Een subkop binnen een paneel scheidt de
+   tabellen zonder er een eigen sectie van te maken: de congestietelling, de
+   kansenverdeling en de netbeheerderstanden horen bij elkaar en moeten dus
+   onder één kop blijven staan.
+   ========================================================================== */
+.bh-subkop {
+  margin: 1rem .75rem .25rem; font-size: .75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--ve-slate-400);
+}
+.bh-paneel > .bh-subkop:first-child { margin-top: .75rem; }
+.bh-paneel > .bh-lead { padding: .75rem; margin: 0; }
+
+/* ------------------------------------------------- de acties op een dossier */
+.bh-actie {
+  padding: .875rem; border-top: 1px solid var(--ve-hairline);
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: .625rem;
+}
+.bh-actie:first-child { border-top: 0; }
+.bh-actie .bh-subkop { flex: 1 0 100%; margin: 0; }
+.bh-actie .bh-waarom { flex: 1 0 100%; max-width: 70ch; }
+.bh-actie table { margin-top: .5rem; }
+
+.bh-veld-klein { display: flex; flex-direction: column; gap: .2rem; font-size: .75rem; color: var(--ve-slate-600); }
+.bh-veld-klein input,
+.bh-veld-klein select {
+  min-height: 2rem; padding: .25rem .5rem; font: inherit; font-size: .8125rem;
+  border: 1px solid var(--ve-edge-control, #737688); border-radius: var(--ve-r-8, 8px);
+  background: var(--ve-paper); color: var(--ve-ink-700);
+}
+.bh-veld-klein input:focus-visible,
+.bh-veld-klein select:focus-visible { outline: 3px solid var(--ve-blue-600); outline-offset: 1px; }

@@ -13,6 +13,44 @@
    poortbevindingen die hun oorsprong in een aanvraag van buiten hebben; één
    innerHTML met zo'n waarde is een scriptinjectie op precies het scherm waar
    de beheersleutel in het geheugen staat.
+
+   WAT ER IN DEZE RONDE IS BIJGEKOMEN, EN WAAROM
+   ----------------------------------------------------------------------------
+   Het gatenregister van 3 december 2026 vond op dit scherm zes keer hetzelfde
+   patroon: de API rekent iets uit, de route staat achter de grendel, de
+   toetsen zijn groen — en dit bestand vraagt het nooit op. Gemeten:
+
+     · ZESTIEN routeregistraties achter `/api/intern/beheer` (vijf in
+       api/rapport/beheer.js, elf in api/rapport/intern-niveaus.js) over
+       veertien verschillende paden, en dit scherm riep er VIJF van aan:
+       /overzicht, /bronnen, /niveaus, /herkans en /ruim-op;
+     · vijf grootheden kwamen in de /overzicht-lading binnen en werden
+       weggegooid: laatste geslaagde synchronisatie, licentiebeperkingen,
+       verwerkingskosten per bron, ontbrekende toegangen (`secret_aanwezig`) en
+       de modus van de mail- en CRM-adapter;
+     · de congestietelling werd gerekend en nergens gerenderd;
+     · `/niveaus/:id` werd nooit opgevraagd, waardoor `nog_nodig`,
+       `ontsluit_nog`, `volgende_stappen`, `reviews` en `heeft_businesscase`
+       onbereikbaar waren;
+     · de uitzonderingenrij stond als getal op het scherm, zonder actie.
+
+   NA DEZE RONDE: negentien verschillende paden achter die grendel, waarvan dit
+   scherm er ACHTTIEN aanroept. Niet aangeroepen blijft `/portefeuille`: die
+   leest een objectlijst uit een CSV en hoort bij een andere ingang dan een
+   beheerscherm dat per rapportage werkt.
+
+   TWEE REGELS DIE DE UITBREIDING DRAGEN.
+
+   1. ELK PANEEL VANGT ZIJN EIGEN FOUT. Met zeven panelen meer is de kans dat
+      één route struikelt zeven keer groter. Een beheerder die de wachtrij wil
+      zien OMDAT er iets misgaat, hoort niet op een leeg scherm te kijken.
+      `paneel()` doet dat één keer voor allemaal. De KETEN is de uitzondering:
+      die vult twee vakken met één aanroep en vangt daarom zelf af.
+
+   2. ELKE MUTATIE LOOPT LANGS ÉÉN WEG. `muteer()` zet de knop uit, stuurt het
+      verzoek, laadt het dossier opnieuw en zet de REDEN van een weigering op
+      het scherm. Negen knoppen met elk hun eigen foutafhandeling levert
+      onvermijdelijk één knop op die stil niets doet.
    ========================================================================== */
 (() => {
   'use strict';
@@ -23,6 +61,9 @@
   let sleutel = sessionStorage.getItem(SLEUTELNAAM) || '';
   let gegevens = null;
   let filter = '';
+  /* Het dossier dat nu open staat. `null` is geen fout: zolang niemand er een
+     kiest, is er niets te tonen en zegt het paneel dat ook. */
+  let geopend = null;
 
   /* ------------------------------------------------------------- gereedschap */
   const el = (tag, klasse, tekst) => {
@@ -43,7 +84,26 @@
     return d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   };
 
+  const dag = (iso) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
   const duur = (ms) => (typeof ms === 'number' ? `${nl(ms / 1000, 1)} s` : '—');
+
+  /**
+   * Een JA/NEE dat ONBEKEND als derde uitkomst houdt.
+   *
+   * `b ? 'ja' : 'nee'` maakt van `null` stil 'nee'. Op dit scherm is dat het
+   * verschil tussen 'dit secret ontbreekt' en 'deze bron heeft er geen nodig'.
+   */
+  const jaNee = (b, { ja = 'ja', nee = 'nee', onbekend = '—' } = {}) => {
+    if (b === true) return ja;
+    if (b === false) return nee;
+    return onbekend;
+  };
 
   function tabel(kolommen, rijen, { leeg = 'niets te tonen' } = {}) {
     if (!rijen.length) return el('p', 'bh-leeg', leeg);
@@ -70,6 +130,20 @@
 
   const merk = (tekst, soort) => el('span', `bh-merkje bh-merkje--${soort}`, tekst);
 
+  /** Een verdeling als tabel, in een opgegeven volgorde en zonder lege rijen. */
+  function verdelingTabel(verdeling, { volgorde = null, labels = null, kop = 'Soort' } = {}) {
+    const bron = verdeling && typeof verdeling === 'object' ? verdeling : {};
+    const sleutels = volgorde && volgorde.length
+      ? volgorde.filter((s) => Object.hasOwn(bron, s))
+      : Object.keys(bron).sort();
+    /* Wat de volgorde niet kent, valt er niet buiten: het komt eronder. Een
+       nieuwe klasse in de bron zou anders stil van het scherm verdwijnen. */
+    const rest = Object.keys(bron).filter((s) => !sleutels.includes(s)).sort();
+    return tabel([kop, 'Aantal'],
+      [...sleutels, ...rest].map((s) => [labels?.[s] ? `${s} — ${labels[s]}` : s, nl(bron[s])]),
+      { leeg: 'geen enkele waarde geteld' });
+  }
+
   /* ----------------------------------------------------------------- netwerk */
   async function haal(pad, opties = {}) {
     const r = await fetch(`/api/intern/beheer${pad}`, {
@@ -81,9 +155,28 @@
     if (!r.ok) {
       const e = new Error(body?.waarom || `de server antwoordde met ${r.status}`);
       e.status = r.status;
+      e.body = body;
       throw e;
     }
     return body;
+  }
+
+  /**
+   * Eén paneel vullen, met zijn eigen foutafhandeling.
+   *
+   * Een fout in één route mag de rest van het scherm niet omleggen. De reden
+   * komt IN het paneel te staan, zodat zichtbaar is welk deel niet werkt en
+   * niet alleen dát er iets niet werkt.
+   */
+  async function paneel(id, vul) {
+    const vak = $(id);
+    if (!vak) return;
+    try {
+      await vul(vak);
+    } catch (e) {
+      vak.replaceChildren();
+      vak.appendChild(el('p', 'bh-leeg', `dit paneel is niet op te halen: ${e.message}`));
+    }
   }
 
   /* ------------------------------------------------------------------ tekenen */
@@ -120,13 +213,96 @@
       [
         ['Diepte', nl(w.diepte), nl(g.rijlengte)],
         ['Nu in bewerking', nl(w.actief), nl(g.gelijktijdig)],
+        ['Herkansingen in de wacht', nl(w.herkansingen_in_de_wacht)],
         ['Aangeboden', nl(w.aangeboden)],
         ['Afgerond', nl(w.geslaagd)],
         ['Mislukt', nl(w.mislukt)],
+        ['Afgewezen (rij vol)', nl(w.afgewezen)],
         ['Uitzonderingen', nl(w.uitzonderingen), `na ${nl(g.pogingen)} pogingen`],
         ['Tijdslimiet per rapportage', g.tijdslimietMs ? duur(g.tijdslimietMs) : '—'],
       ],
     ));
+  }
+
+  /* ==========================================================================
+     DE UITZONDERINGENRIJ — §42
+     --------------------------------------------------------------------------
+     Hier stond een getal in de kerncijfers en verder niets. `Opnieuw aanbieden`
+     is NIET hetzelfde als `Herkans` bij een rapportage: die bouwt een nieuwe
+     rapportage uit wat er op schijf staat, deze zet de ORIGINELE taak terug in
+     de rij. Een rapportage die omviel vóórdat er iets was weggeschreven, is
+     alleen langs deze tweede weg nog te redden.
+
+     Een regel ZONDER rapport_id — `stop()` zet die erin bij een afgebroken
+     herkansing — krijgt geen knop. Een knop die onvermijdelijk 404 geeft, is
+     erger dan geen knop.
+     ======================================================================== */
+  function tekenUitzonderingen(u) {
+    const vak = $('#uitzonderingen');
+    vak.replaceChildren();
+    const lijst = u.uitzonderingen || [];
+    $('#uitzonderingen-telling').textContent = lijst.length ? `${nl(lijst.length)}` : '';
+    vak.appendChild(tabel(
+      ['Wanneer', 'Rapportage', 'Pogingen', 'Waarom', 'Actie'],
+      lijst.map((x) => {
+        const actie = el('div', 'bh-cel-actie');
+        if (x.herkansbaar) {
+          const knop = el('button', 've-btn bh-klein', 'Opnieuw aanbieden');
+          knop.addEventListener('click', () => biedOpnieuw(x.rapport_id, knop));
+          actie.appendChild(knop);
+        } else {
+          actie.appendChild(el('span', 'bh-waarom', 'geen taak bewaard; niets om aan te bieden'));
+        }
+        return [
+          klok(x.tijd),
+          x.rapport_id || '—',
+          x.pogingen === null ? '—' : nl(x.pogingen),
+          x.waarom || '—',
+          actie,
+        ];
+      }),
+      { leeg: 'er staat niets in de uitzonderingenrij' },
+    ));
+    if (u.toelichting) vak.appendChild(el('p', 'bh-lead', u.toelichting));
+  }
+
+  /* ==========================================================================
+     NETCONGESTIE OVER DE AANGEVRAAGDE RAPPORTAGES — §13, §11
+     --------------------------------------------------------------------------
+     DE RICHTINGEN BLIJVEN APART. Afname en teruglevering zijn twee
+     verschillende gesprekken met de netbeheerder; één samengevat 'congestie:
+     ja' gooit ze op één hoop.
+
+     `niet_vastgesteld` IS EEN EIGEN KOLOM. Zonder die kolom leest 'wij hebben
+     geen stand' als 'er is ruimte', en dat is de duurste leesfout die dit
+     paneel kan veroorzaken.
+
+     ER IS GEEN NETVLAKKOLOM, en dat is geen omissie. api/rapport/opslag.js
+     bewaart per rapportage met opzet alleen de vorm en twee booleans; een
+     netvlak hangt aan een gebied en niet aan één aanvraag. Een kolom tonen die
+     uit geen enkele meting komt, zou een dimensie suggereren die niet bestaat.
+     ======================================================================== */
+  function tekenCongestie(c) {
+    const vak = $('#congestie');
+    vak.replaceChildren();
+    if (!c) { vak.appendChild(el('p', 'bh-leeg', 'de congestietelling zit niet in deze lading')); return; }
+    vak.appendChild(tabel(
+      ['Richting', 'Beperkt', 'Ruimte', 'Niet vastgesteld'],
+      [
+        ['Afname', nl(c.afname?.beperkt), nl(c.afname?.ruimte), nl(c.afname?.niet_vastgesteld)],
+        ['Teruglevering', nl(c.teruglevering?.beperkt), nl(c.teruglevering?.ruimte),
+          nl(c.teruglevering?.niet_vastgesteld)],
+      ],
+    ));
+    vak.appendChild(tabel(
+      ['Zonder stand per richting', 'Aantal'],
+      [
+        ['Meerduidige gemeenteroute', nl(c.meerduidig)],
+        ['Geen gebiedsstand gemeten', nl(c.zonder_stand)],
+        ['Rapportages in deze telling', nl(c.over)],
+      ],
+    ));
+    if (c.voorbehoud) vak.appendChild(el('p', 'bh-lead', c.voorbehoud));
   }
 
   function gevolgSoort(g) {
@@ -185,6 +361,9 @@
           knop.addEventListener('click', () => herkans(r.rapport_id, knop));
           laatste.appendChild(knop);
         }
+        const open = el('button', 've-btn bh-klein', 'Open dossier');
+        open.addEventListener('click', () => opendossier(r.rapport_id));
+        laatste.appendChild(open);
         return [
           klok(r.aangemaakt),
           r.vastgoedtype,
@@ -200,21 +379,205 @@
     ));
   }
 
-  function tekenBronnen(bronnen) {
+  /* ==========================================================================
+     DE BRONNENTABEL — §42, en dit is de GEMETEN stand
+     --------------------------------------------------------------------------
+     Hier stond `b.actualisatie.dagen`: de BELEIDSfrequentie uit het register.
+     Een bron die een jaar niet was gesynchroniseerd, stond daarmee met '30 d'
+     in de tabel. Dat botst rechtstreeks met de acceptatie van DASH-03 dat elke
+     grootheid uit een meting komt.
+
+     Nu staan beide kolommen er, en met een naam die zegt welke welke is.
+     `laatste_synchronisatie`, `secret_aanwezig`, `kosten` en `rechten.licentie`
+     kwamen allemaal al in de lading binnen en werden weggegooid.
+     ======================================================================== */
+  function tekenBronnen(d) {
     const vak = $('#bronnen');
     vak.replaceChildren();
+    /* `bronnen.overzicht` komt uit /overzicht en draagt de gemeten stand;
+       /bronnen draagt het REGISTER. De eerste is hier de bron van waarheid en
+       de tweede vult aan wat alleen in het register staat. */
+    const gemeten = new Map((d.overzicht || []).map((b) => [b.sleutel, b]));
+    const lijst = (d.register || []).length ? d.register : (d.overzicht || []);
     vak.appendChild(tabel(
-      ['Bron', 'Register', 'Klasse', 'Adapter', 'Secret', 'Actualisatie', 'Gevolg bij uitval'],
-      bronnen.map((b) => [
-        b.naam,
-        `${b.register}${(b.register_b || []).length ? ` · ${b.register_b.join(', ')}` : ''}`,
-        b.klasse,
-        b.adapter || '—',
-        b.secretnaam || '—',
-        b.actualisatie?.dagen ? `${b.actualisatie.dagen} d` : 'geen klok',
-        merk(b.gevolg, gevolgSoort(b.gevolg)),
-      ]),
+      ['Bron', 'Register', 'Status', 'Laatst geslaagd', 'Ouderdom', 'Beleid', 'Secret', 'Licentie', 'Kosten', 'Gevolg bij uitval'],
+      lijst.map((b) => {
+        const m = gemeten.get(b.sleutel) || {};
+        const licentie = m.rechten?.licentie || m.rechten?.waarom || '—';
+        return [
+          b.naam || m.naam,
+          `${b.register || m.register || '—'}${(b.register_b || []).length ? ` · ${b.register_b.join(', ')}` : ''}`,
+          m.status ? merk(m.status, m.status === 'ACTIEF' ? 'groen' : 'oranje') : '—',
+          m.laatste_synchronisatie ? dag(m.laatste_synchronisatie) : 'nooit',
+          m.actualiteit?.ouderdom_dagen != null ? `${nl(m.actualiteit.ouderdom_dagen, 1)} d` : '—',
+          (b.actualisatie?.dagen ?? m.actualiteit?.frequentie_dagen)
+            ? `${nl(b.actualisatie?.dagen ?? m.actualiteit?.frequentie_dagen)} d`
+            : 'geen klok',
+          b.secretnaam || m.secretnaam
+            ? jaMerk(m.secret_aanwezig, b.secretnaam || m.secretnaam)
+            : 'geen secret',
+          String(licentie).slice(0, 60),
+          m.kosten === null || m.kosten === undefined ? '—' : String(m.kosten).slice(0, 40),
+          merk(b.gevolg || m.gevolg, gevolgSoort(b.gevolg || m.gevolg)),
+        ];
+      }),
+      { leeg: 'het bronregister is leeg' },
     ));
+  }
+
+  /**
+   * Of een secret aanwezig is, met de NAAM van de variabele en nooit de waarde.
+   *
+   * De naam mag: zonder haar weet een beheerder niet wat hij moet zetten. De
+   * waarde staat nergens in deze lading en hoort dat ook nooit te doen.
+   */
+  function jaMerk(aanwezig, naam) {
+    const span = el('span', 'bh-cel-actie');
+    span.appendChild(merk(jaNee(aanwezig, { ja: 'aanwezig', nee: 'ONTBREEKT', onbekend: 'onbekend' }),
+      aanwezig === true ? 'groen' : (aanwezig === false ? 'rood' : 'grijs')));
+    span.appendChild(el('span', 'bh-waarom', naam));
+    return span;
+  }
+
+  /* ==========================================================================
+     DE VERZENDWEGEN — §42
+     --------------------------------------------------------------------------
+     `adapters.mail.modus` en `adapters.crm.modus` kwamen al binnen en werden
+     weggegooid. Gevolg: dit scherm kon groene cijfers tonen boven een keten
+     waarvan mail en CRM in testmodus stonden — elke rapportage 'afgehandeld'
+     en niets de deur uit.
+     ======================================================================== */
+  function tekenAdapters(adapters) {
+    const vak = $('#adapters');
+    vak.replaceChildren();
+    const rijen = [];
+    for (const [naam, a] of [['Mail', adapters?.mail], ['CRM', adapters?.crm]]) {
+      if (!a) {
+        rijen.push([naam, '—', merk('niet gekoppeld', 'grijs'), '—', 'deze server heeft deze adapter niet']);
+        continue;
+      }
+      rijen.push([
+        naam,
+        a.modus || '—',
+        merk(jaNee(a.verzendt, { ja: 'verzendt', nee: 'verzendt NIET', onbekend: 'onbekend' }),
+          a.verzendt === true ? 'groen' : (a.verzendt === false ? 'oranje' : 'grijs')),
+        a.aantal === null || a.aantal === undefined ? '—' : nl(a.aantal),
+        a.waarschuwing || '—',
+      ]);
+    }
+    vak.appendChild(tabel(['Weg', 'Modus', 'Stand', 'Aantal', 'Waarschuwing'], rijen));
+  }
+
+  /* ==========================================================================
+     COMMERCIËLE KANSEN / OPPORTUNITY INTELLIGENCE — §40 en §41
+     ======================================================================== */
+  function tekenKansen(k) {
+    const vak = $('#kansen');
+    vak.replaceChildren();
+    $('#kansen-telling').textContent =
+      `${nl(k.kansen_totaal)} kans(en) over ${nl(k.met_kansenmodule)} rapportage(s)`;
+
+    const kpi = el('div', 'bh-kpi');
+    for (const [label, waarde, onder] of [
+      ['Kansen geteld', nl(k.kansen_totaal), `over ${nl(k.met_kansenmodule)} rapportages`],
+      ['Zonder kansenmodule', nl(k.zonder_kansenmodule), 'module leeg of niet gedraaid'],
+      ['Concreet', nl(k.per_klasse?.CONCREET || 0), 'een gemeten gegeven wijst dit aan'],
+      ['Afhankelijk', nl(k.per_klasse?.AFHANKELIJK || 0), 'wij weten welk gegeven ontbreekt'],
+      ['Collectief', nl(k.per_klasse?.COLLECTIEF || 0), 'het besluit ligt niet bij één eigenaar'],
+    ]) {
+      const v = el('div', 'bh-kpi-vak');
+      v.appendChild(el('span', 'bh-kpi-waarde', waarde));
+      v.appendChild(el('span', 'bh-kpi-label', label));
+      v.appendChild(el('span', 'bh-kpi-onder', onder));
+      kpi.appendChild(v);
+    }
+    vak.appendChild(kpi);
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Per klasse'));
+    vak.appendChild(verdelingTabel(k.per_klasse, {
+      volgorde: k.klassevolgorde, labels: k.klasselabel, kop: 'Klasse',
+    }));
+    vak.appendChild(el('h3', 'bh-subkop', 'Per collectieve as'));
+    vak.appendChild(verdelingTabel(k.per_collectief, { kop: 'Collectief' }));
+    vak.appendChild(el('h3', 'bh-subkop', 'Per urgentie'));
+    vak.appendChild(verdelingTabel(k.per_urgentie, { kop: 'Urgentie' }));
+    vak.appendChild(el('h3', 'bh-subkop', 'Per bewijskracht'));
+    vak.appendChild(verdelingTabel(k.per_bewijs, { kop: 'Bewijs' }));
+
+    vak.appendChild(tabel(['Noemer', 'Waarde'], [
+      ['Rapportages in deze telling', nl(k.over)],
+      ['Van totaal op schijf', nl(k.van_totaal)],
+      ['Afgekapt op', k.afgekapt ? nl(k.limiet) : 'niet afgekapt'],
+      ['Zonder rapportbestand', nl(k.zonder_rapportbestand)],
+      ['Leeskosten', `${nl(k.leeskosten?.gelezen)} gelezen in ${duur(k.leeskosten?.duur_ms)}`],
+    ]));
+    if (k.toelichting) vak.appendChild(el('p', 'bh-lead', k.toelichting));
+  }
+
+  /* ==========================================================================
+     NETBEHEERDER INTELLIGENCE — §40
+     ======================================================================== */
+  function tekenNetbeheerders(n) {
+    const vak = $('#netbeheerders');
+    vak.replaceChildren();
+    $('#netbeheerders-telling').textContent =
+      `${nl(n.vormen_totaal)} transportvorm(en), ${nl(n.verouderd?.length)} verouderd`;
+
+    vak.appendChild(tabel(['Gegeven', 'Waarde'], [
+      ['Transportvormen', nl(n.vormen_totaal)],
+      ['Netbeheerders in het register', nl(n.netbeheerders_in_register)],
+      ['Aanvraagbaar', nl(n.aanvraagbaar)],
+      ['Actualiteitsdatum', dag(n.actualiteitsdatum)],
+      ['Registerversie', n.versie === null || n.versie === undefined ? '—' : String(n.versie)],
+    ]));
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Per status'));
+    vak.appendChild(verdelingTabel(n.per_status, { volgorde: n.statussen, kop: 'Status' }));
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Per netbeheerder'));
+    vak.appendChild(verdelingTabel(n.per_netbeheerder, { kop: 'Netbeheerder' }));
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Verouderde vormen'));
+    vak.appendChild(tabel(['Vorm', 'Status', 'Waarom verouderd'],
+      (n.verouderd || []).map((v) => [v.naam || v.sleutel, v.status, v.waarom]),
+      { leeg: 'geen enkele transportvorm is verouderd' }));
+
+    if (n.toelichting) vak.appendChild(el('p', 'bh-lead', n.toelichting));
+  }
+
+  /* ==========================================================================
+     DE REGISTERS EN DE PRODUCTIECONFIGURATIE — §40 en §41
+     --------------------------------------------------------------------------
+     'Niet gemeten' is hier een eigen uitkomst met een REDEN erbij. Nul
+     gebiedsprofielen en 'er is in deze werkboom geen gebiedsprofielregister'
+     zijn twee verschillende mededelingen, en alleen de tweede brengt iemand
+     tot actie.
+     ======================================================================== */
+  function tekenOnderdelen(o) {
+    const vak = $('#onderdelen');
+    vak.replaceChildren();
+    const lijst = o.onderdelen || [];
+    $('#onderdelen-telling').textContent = `${nl(o.gemeten)} gemeten, ${nl(o.niet_gemeten)} niet`;
+    vak.appendChild(tabel(
+      ['Onderdeel', 'Paragraaf', 'Stand', 'Bron'],
+      lijst.map((x) => {
+        const stand = el('div', 'bh-cel-actie');
+        if (!x.gemeten) {
+          stand.appendChild(merk('niet gemeten', 'oranje'));
+          stand.appendChild(el('span', 'bh-waarom', x.waarom || 'geen reden opgegeven'));
+        } else {
+          for (const [k, v] of Object.entries(x.stand || {})) {
+            const tekst = v !== null && typeof v === 'object'
+              ? Object.entries(v).map(([a, b]) => `${a}: ${b === null ? '—' : b}`).join(', ')
+              : String(v === null ? '—' : v);
+            stand.appendChild(el('span', 'bh-waarom', `${k}: ${tekst}`.slice(0, 220)));
+          }
+        }
+        return [x.naam, x.paragraaf, stand, x.bron || 'geen bestand'];
+      }),
+      { leeg: 'er zijn geen onderdelen gemeld' },
+    ));
+    if (o.toelichting) vak.appendChild(el('p', 'bh-lead', o.toelichting));
   }
 
   /* ============================================================================
@@ -229,18 +592,25 @@
      en die staat in de laag zelf — niet in een handleiding die veroudert. Een
      knop die grijs blijft zonder uitleg, is een knop waar iemand op blijft
      klikken.
+
+     DE OFFERTEKOLOM IS ER IN DEZE RONDE BIJ GEKOMEN. `offerte_overdracht` sluit
+     de attributieketen — zij draagt de herkomst-URL van de aanvraag — en werd
+     door dit scherm niet gelezen. Daarmee was de vraag "welk dossier heeft een
+     offerte gekregen" vanaf het dashboard niet te beantwoorden.
      ========================================================================== */
   function tekenKeten(k) {
     const kpi = $('#keten-kpi');
     kpi.replaceChildren();
     const dossiers = k.dossiers || [];
     const vastgelegd = dossiers.filter((d) => d.aangelegd).length;
+    const metOfferte = dossiers.filter((d) => d.offerte_overdracht).length;
     const perNiveau = k.verdeling?.per_niveau || {};
     for (const [label, waarde, onder] of [
       ['Dossiers', nl(dossiers.length), `${nl(vastgelegd)} vastgelegd`],
       ['Niveau 1', nl(perNiveau['1'] || 0), 'eerste energieanalyse'],
       ['Niveau 2', nl(perNiveau['2'] || 0), 'individuele verdieping'],
       ['Niveau 3', nl(perNiveau['3'] || 0), 'businesscase'],
+      ['Met offerte-overdracht', nl(metOfferte), 'de attributieketen is gesloten'],
       ['Gegevenssoorten', nl(k.gegevenssoorten), 'die niveau 2 kent'],
     ]) {
       const v = el('div', 'bh-kpi-vak');
@@ -254,26 +624,36 @@
 
     const vak = $('#keten');
     vak.replaceChildren();
+    if (k.verdeling?.waarschuwing) {
+      vak.appendChild(el('p', 'bh-waarschuwing', k.verdeling.waarschuwing));
+    }
     vak.appendChild(tabel(
-      ['Rapportage', 'Gesprek', 'Niveau', 'Gegevens', 'Toegewezen aan', 'Vastgelegd'],
-      dossiers.map((d) => [
-        d.rapport_id,
-        /* De kleuren komen uit beheer.css: groen, oranje, rood, grijs. Een
-           vijfde naam levert een merkje zonder stijl op, en dat valt niet op. */
-        merk(d.gesprek, ({
-          AFGEWEZEN: 'rood',
-          AFGEROND: 'groen',
-          OFFERTE_IN_VOORBEREIDING: 'groen',
-          BUSINESSCASE_GEREED: 'groen',
-          ANALYSE_GEREED: 'oranje',
-          GEGEVENS_ONTVANGEN: 'oranje',
-          UITGENODIGD_VOOR_GEGEVENS: 'oranje',
-        })[d.gesprek] || 'grijs'),
-        String(d.niveau),
-        nl(d.gegevens_gereed),
-        d.toegewezen_aan || '—',
-        d.aangelegd ? 'ja' : 'nog niet',
-      ]),
+      ['Rapportage', 'Gesprek', 'Niveau', 'Gegevens', 'Toegewezen aan', 'Offerte', 'Vastgelegd', ''],
+      dossiers.map((d) => {
+        const open = el('button', 've-btn bh-klein', 'Open');
+        open.addEventListener('click', () => opendossier(d.rapport_id));
+        const o = d.offerte_overdracht;
+        return [
+          d.rapport_id,
+          /* De kleuren komen uit beheer.css: groen, oranje, rood, grijs. Een
+             vijfde naam levert een merkje zonder stijl op, en dat valt niet op. */
+          merk(d.gesprek, ({
+            AFGEWEZEN: 'rood',
+            AFGEROND: 'groen',
+            OFFERTE_IN_VOORBEREIDING: 'groen',
+            BUSINESSCASE_GEREED: 'groen',
+            ANALYSE_GEREED: 'oranje',
+            GEGEVENS_ONTVANGEN: 'oranje',
+            UITGENODIGD_VOOR_GEGEVENS: 'oranje',
+          })[d.gesprek] || 'grijs'),
+          d.niveaulabel ? `${d.niveau} — ${d.niveaulabel}` : String(d.niveau),
+          nl(d.gegevens_gereed),
+          d.toegewezen_aan || '—',
+          o ? `${nl(o.regels)} regel(s) · ${o.herkomst_url || 'geen herkomst'}` : 'nog niet',
+          d.aangelegd ? 'ja' : 'nog niet',
+          open,
+        ];
+      }),
       { leeg: 'er zijn nog geen verstrekte rapportages' },
     ));
     if (k.toelichting) vak.appendChild(el('p', 'bh-lead', k.toelichting));
@@ -293,6 +673,203 @@
     vak.appendChild(tabel(['Van', 'Naar', 'Voorwaarde'], rijen, { leeg: 'geen overgangen gevonden' }));
   }
 
+  /* ==========================================================================
+     HET GEOPENDE DOSSIER — §41, en dit was de grootste dode laag
+     --------------------------------------------------------------------------
+     GEMETEN: `/niveaus/:id` werd door dit scherm NOOIT opgevraagd. Daarmee
+     waren `nog_nodig`, `ontsluit_nog`, `volgende_stappen`, `reviews` en
+     `heeft_businesscase` vanaf het dashboard onbereikbaar — vijf velden die de
+     route al teruggaf en waarvan de toetsen groen stonden.
+
+     ELKE KNOP ZEGT WAAROM HIJ NIET MAG. `volgende_stappen` draagt per overgang
+     `kan` en `waarom`; een knop die niet mag, staat uit mét die reden erbij.
+     Dat is de hele reden dat de route die reden teruggeeft.
+     ======================================================================== */
+  function tekenDossier(id, stand, detail) {
+    const vak = $('#dossier');
+    vak.replaceChildren();
+    $('#dossier-telling').textContent = id;
+
+    vak.appendChild(tabel(['Gegeven', 'Waarde'], [
+      ['Rapportage', id],
+      ['Gesprek', stand.gesprek],
+      ['Niveau', stand.niveaulabel ? `${stand.niveau} — ${stand.niveaulabel}` : nl(stand.niveau)],
+      ['Vastgelegd dossier', jaNee(detail.vastgelegd)],
+      ['Businesscase vastgelegd', jaNee(stand.heeft_businesscase)],
+      ['Toegewezen aan', stand.toegewezen_aan || '—'],
+      ['Technische review', stand.reviews?.technisch
+        ? `${stand.reviews.technisch.door} · ${jaNee(stand.reviews.technisch.akkoord, { ja: 'akkoord', nee: 'niet akkoord' })}`
+        : 'nog niet'],
+      ['Financiële review', stand.reviews?.financieel
+        ? `${stand.reviews.financieel.door} · ${jaNee(stand.reviews.financieel.akkoord, { ja: 'akkoord', nee: 'niet akkoord' })}`
+        : 'nog niet'],
+    ]));
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Nog nodig voor het volgende niveau'));
+    vak.appendChild(tabel(['Gegeven', 'Waarvoor'],
+      (stand.nog_nodig || []).map((n) => [
+        typeof n === 'string' ? n : (n.sleutel || n.naam || JSON.stringify(n)),
+        typeof n === 'string' ? '—' : (n.waarvoor || n.label || '—'),
+      ]),
+      { leeg: 'er is niets meer nodig voor het volgende niveau' }));
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Wat één gegeven nog ontsluit'));
+    vak.appendChild(tabel(['Gegeven', 'Ontsluit'],
+      Object.entries(stand.ontsluit_nog || {}).map(([k, v]) => [
+        k, Array.isArray(v) ? v.join(', ') : String(v),
+      ]),
+      { leeg: 'geen enkel gegeven ontsluit nu nog iets nieuws' }));
+
+    vak.appendChild(el('h3', 'bh-subkop', 'Technische vervolgstappen'));
+    vak.appendChild(tabel(['Naar', 'Kan nu', 'Waarom niet'],
+      (stand.volgende_stappen || []).map((s) => [
+        s.naar,
+        merk(jaNee(s.kan, { ja: 'ja', nee: 'nee' }), s.kan ? 'groen' : 'grijs'),
+        s.waarom || '—',
+      ]),
+      { leeg: 'van deze toestand gaat het gesprek nergens meer naartoe' }));
+  }
+
+  /* ==========================================================================
+     DE ACTIES OP HET GEOPENDE DOSSIER — §41
+     --------------------------------------------------------------------------
+     Zeven mutatieroutes stonden achter dezelfde grendel en werden door dit
+     scherm niet aangeroepen. Hier staan ze, elk met de velden die de route
+     werkelijk valideert — niet meer, want een veld dat de route negeert, wekt
+     de verwachting dat het iets doet.
+
+     ER GAAT GEEN CONTACTGEGEVEN MEE. De opslag van een rapportage draagt er
+     geen, en dit scherm vraagt er geen. Een opvolgactie die een adres nodig
+     heeft, wordt dus geweigerd mét die reden — en dat is eerlijker dan een
+     veld waarin iemand hier een adres gaat typen.
+     ======================================================================== */
+  function veld(naam, label, { soort = 'text', opties = null, waarde = '' } = {}) {
+    const wrap = el('label', 'bh-veld-klein');
+    wrap.appendChild(el('span', null, label));
+    let invoer;
+    if (opties) {
+      invoer = el('select');
+      for (const o of opties) invoer.appendChild(el('option', null, o));
+    } else {
+      invoer = el('input');
+      invoer.type = soort;
+      invoer.value = waarde;
+      invoer.autocomplete = 'off';
+    }
+    invoer.dataset.veld = naam;
+    wrap.appendChild(invoer);
+    return { wrap, invoer };
+  }
+
+  function actieblok(kop, uitleg, velden, knoptekst, bouwLichaam, pad) {
+    const blok = el('div', 'bh-actie');
+    blok.appendChild(el('h4', 'bh-subkop', kop));
+    if (uitleg) blok.appendChild(el('p', 'bh-waarom', uitleg));
+    const invoeren = {};
+    for (const v of velden) {
+      blok.appendChild(v.wrap);
+      invoeren[v.invoer.dataset.veld] = v.invoer;
+    }
+    const knop = el('button', 've-btn bh-klein', knoptekst);
+    knop.addEventListener('click', () => {
+      const lees = (n) => (invoeren[n] ? invoeren[n].value.trim() : '');
+      muteer(pad(lees), bouwLichaam(lees), knop);
+    });
+    blok.appendChild(knop);
+    return blok;
+  }
+
+  function tekenDossieracties(id, k, opvolging) {
+    const vak = $('#dossier-acties');
+    vak.replaceChildren();
+
+    vak.appendChild(actieblok(
+      'Toestand verzetten',
+      'De route weigert met 409 als de overgang niet mag, en noemt de voorwaarde uit de tabel.',
+      [veld('naar', 'Naar', { opties: k.toestanden || [] }),
+        veld('waarom', 'Waarom'),
+        veld('toegewezen_aan', 'Toewijzen aan'),
+        veld('door', 'Door')],
+      'Verzet',
+      (lees) => ({
+        naar: lees('naar'), waarom: lees('waarom') || null,
+        toegewezen_aan: lees('toegewezen_aan') || null, door: lees('door') || null,
+      }),
+      () => `/niveaus/${id}/verzet`,
+    ));
+
+    vak.appendChild(actieblok(
+      'Een gegeven aanleveren',
+      'Alleen een sleutel die niveau 2 kent. Versies worden nooit overschreven.',
+      [veld('sleutel', 'Gegevenssoort', { opties: k.gegevenssleutels || [] }),
+        veld('waarde', 'Waarde'),
+        veld('door', 'Door')],
+      'Leg vast',
+      (lees) => ({ sleutel: lees('sleutel'), waarde: lees('waarde'), door: lees('door') || null }),
+      () => `/niveaus/${id}/gegeven`,
+    ));
+
+    vak.appendChild(actieblok(
+      'Review vastleggen',
+      'Een review zonder naam is geen review; dat weigert de laag zelf.',
+      [veld('soort', 'Soort', { opties: ['technisch', 'financieel'] }),
+        veld('door', 'Door'),
+        veld('bevinding', 'Bevinding'),
+        veld('akkoord', 'Akkoord', { opties: ['nee', 'ja'] })],
+      'Leg review vast',
+      (lees) => ({
+        soort: lees('soort'), door: lees('door'),
+        bevinding: lees('bevinding') || null, akkoord: lees('akkoord') === 'ja',
+      }),
+      () => `/niveaus/${id}/review`,
+    ));
+
+    vak.appendChild(actieblok(
+      'Businesscase vaststellen',
+      'Wat wordt vastgelegd is de samenvatting MET de prijsversie, zodat navraagbaar blijft onder '
+      + 'welke prijzen welk bedrag is afgegeven.',
+      [veld('door', 'Door')],
+      'Stel vast',
+      (lees) => ({ door: lees('door') }),
+      () => `/niveaus/${id}/businesscase`,
+    ));
+
+    vak.appendChild(actieblok(
+      'Offerte-overdracht bouwen',
+      'Hij BOUWT en geeft terug; hij zet niets in een CRM en verstuurt niets.',
+      [veld('deal', 'Dealaanduiding'), veld('door', 'Door')],
+      'Bouw overdracht',
+      (lees) => ({ deal: lees('deal') || null, door: lees('door') }),
+      () => `/niveaus/${id}/offerte`,
+    ));
+
+    /* ----------------------------------------------------- de opvolgacties */
+    const blok = el('div', 'bh-actie');
+    blok.appendChild(el('h4', 'bh-subkop', 'Commerciële opvolging'));
+    if (!opvolging) {
+      blok.appendChild(el('p', 'bh-waarom', 'het opvolgplan is niet opgehaald'));
+    } else {
+      const plan = opvolging.plan || {};
+      blok.appendChild(el('p', 'bh-waarom', opvolging.waarom_mail_kan_ontbreken || ''));
+      const naam = veld('door', 'Door');
+      blok.appendChild(naam.wrap);
+      blok.appendChild(tabel(['Bak', 'Actie', 'Waarom / wanneer', ''], [
+        ...(plan.open || []).map((a) => {
+          const knop = el('button', 've-btn bh-klein', 'Voer uit');
+          knop.addEventListener('click', () => muteer(
+            `/niveaus/${id}/opvolging`, { actie: a.actie, door: naam.invoer.value.trim() }, knop,
+          ));
+          return ['open', a.actie, a.aanleiding || '—', knop];
+        }),
+        ...(plan.wacht || []).map((a) => ['wacht', a.actie, a.klaarOp ? klok(a.klaarOp) : '—', '']),
+        ...(plan.geblokkeerd || []).map((a) => ['geblokkeerd', a.actie, a.waarom || '—', '']),
+        ...(plan.gemist || []).map((a) => ['gemist', a.actie, a.aanleiding || '—', '']),
+        ...(plan.gedaan || []).map((a) => ['gedaan', a.actie, klok(a.op), '']),
+      ], { leeg: 'er staat geen opvolging open voor dit dossier' }));
+    }
+    vak.appendChild(blok);
+  }
+
   /* ------------------------------------------------------------------ acties */
   async function herkans(id, knop) {
     knop.disabled = true;
@@ -308,6 +885,77 @@
     }
   }
 
+  /** De uitzonderingenrij: de ORIGINELE taak terug in de rij. */
+  async function biedOpnieuw(id, knop) {
+    knop.disabled = true;
+    knop.textContent = 'bezig…';
+    try {
+      await haal('/herkans-uitzondering', { method: 'POST', body: JSON.stringify({ rapport_id: id }) });
+      await laad();
+    } catch (e) {
+      knop.disabled = false;
+      knop.textContent = 'Opnieuw aanbieden';
+      knop.parentNode.appendChild(el('span', 'bh-waarom', e.message));
+    }
+  }
+
+  /**
+   * ÉÉN WEG VOOR ELKE MUTATIE.
+   *
+   * Zet de knop uit, stuurt het verzoek, haalt het dossier opnieuw op en zet
+   * de REDEN van een weigering op het scherm. De route antwoordt 409 bij een
+   * overgang die niet mag en 422 bij een veld dat niet klopt; beide dragen een
+   * `waarom`, en dat is precies wat hier wordt getoond.
+   */
+  async function muteer(pad, lichaam, knop) {
+    const melding = $('#dossier-melding');
+    const oud = knop.textContent;
+    knop.disabled = true;
+    knop.textContent = 'bezig…';
+    melding.textContent = '';
+    melding.className = 'bh-melding';
+    try {
+      const uit = await haal(pad, { method: 'POST', body: JSON.stringify(lichaam) });
+      melding.textContent = `gelukt: ${pad}`;
+      melding.className = 'bh-melding';
+      if (uit?.dekking?.telling) {
+        melding.textContent = `gelukt: ${pad} — ${uit.dekking.telling} onderwerp(en) gewaardeerd`;
+      }
+      if (geopend) await opendossier(geopend);
+      await laad();
+    } catch (e) {
+      melding.textContent = e.message;
+      melding.className = 'bh-melding is-fout';
+    } finally {
+      knop.disabled = false;
+      knop.textContent = oud;
+    }
+  }
+
+  /** Eén dossier openen: de stand, de acties en het opvolgplan. */
+  async function opendossier(id) {
+    geopend = id;
+    await paneel('#dossier', async (vak) => {
+      const detail = await haal(`/niveaus/${id}`);
+      /* Het rapport zelf erbij: de poortbevindingen en de modulestanden staan
+         in de meta en niet in de dossierstand. */
+      let meta = null;
+      try { meta = await haal(`/rapportage/${id}`); } catch { meta = null; }
+      tekenDossier(id, detail.stand || {}, detail);
+      if (meta?.rapportage) {
+        vak.appendChild(el('h3', 'bh-subkop', 'Modules van deze rapportage'));
+        vak.appendChild(tabel(['Module', 'Status', 'Waarom'],
+          (meta.rapportage.modules || []).map((m) => [
+            m.naam || m.sleutel, merk(m.status, m.status === 'GEREED' ? 'groen' : 'oranje'), m.waarom || '—',
+          ]),
+          { leeg: 'deze rapportage draagt geen modulestanden' }));
+      }
+      let opvolging = null;
+      try { opvolging = await haal(`/niveaus/${id}/opvolging`); } catch (e) { opvolging = null; void e; }
+      tekenDossieracties(id, gegevens?.keten || {}, opvolging);
+    });
+  }
+
   async function laad() {
     const d = await haal('/overzicht');
     gegevens = d;
@@ -316,15 +964,45 @@
     tekenWachtrij(d);
     tekenAandacht(d);
     tekenRapportages(d);
-    const b = await haal('/bronnen');
-    tekenBronnen(b.bronnen || []);
+    await paneel('#congestie', () => { tekenCongestie(d.congestie); });
+    await paneel('#adapters', () => { tekenAdapters(d.adapters); });
 
-    /* DE KETEN APART OPGEHAALD, en een fout daarin mag de rest van het scherm
-       niet omleggen. Een beheerder die de wachtrij wil zien omdat er iets
-       misgaat, hoort niet op een leeg scherm te kijken omdat één paneel
-       struikelt. */
+    /* ELK PANEEL APART, en een fout daarin mag de rest van het scherm niet
+       omleggen. Een beheerder die de wachtrij wil zien omdat er iets misgaat,
+       hoort niet op een leeg scherm te kijken omdat één paneel struikelt. */
+    await paneel('#bronnen', async () => {
+      const b = await haal('/bronnen');
+      /* `d.bronnen.overzicht` is de GEMETEN stand per bron en kwam al in deze
+         lading binnen; dit scherm gooide hem weg en toonde in plaats daarvan
+         alleen de beleidsfrequentie uit het register. */
+      const gemeten = d.bronnen ? d.bronnen.overzicht : [];
+      tekenBronnen({ register: b.bronnen || [], overzicht: gemeten || [] });
+    });
+
+    await paneel('#uitzonderingen', async () => {
+      tekenUitzonderingen(await haal('/uitzonderingen'));
+    });
+
+    await paneel('#kansen', async () => {
+      tekenKansen(await haal('/kansen'));
+    });
+
+    await paneel('#netbeheerders', async () => {
+      tekenNetbeheerders(await haal('/netbeheerders'));
+    });
+
+    await paneel('#onderdelen', async () => {
+      tekenOnderdelen(await haal('/onderdelen'));
+    });
+
+    /* DE KETEN APART OPGEHAALD, en NIET via `paneel()`. Eén aanroep vult hier
+       TWEE vakken — de ketentabel en de overgangstabel — en `paneel()` vangt
+       de fout per vak op. Zonder deze eigen afhandeling zou de overgangstabel
+       bij een fout stil op de vorige lading blijven staan, en dat is erger dan
+       een lege tabel met de reden erin. */
     try {
       const k = await haal('/niveaus');
+      gegevens.keten = k;
       tekenKeten(k);
       tekenOvergangen(k);
     } catch (e) {
@@ -334,6 +1012,8 @@
         vak.appendChild(el('p', 'bh-leeg', `de commerciële keten is niet op te halen: ${tekst}`));
       }
     }
+
+    if (geopend) await opendossier(geopend);
   }
 
   async function open() {

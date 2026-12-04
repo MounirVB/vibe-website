@@ -24,12 +24,22 @@
       een rapportage verwijdert die nog geldig is.
    ========================================================================== */
 import { timingSafeEqual } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import * as opslag from './opslag.js';
 import {
   BRONREGISTER, bronsleutels, overzicht as bronoverzicht, aandacht,
 } from '../../scripts/rapport/integratiebeheer.mjs';
 import { laad as laadIntegratiestaat } from './integratiestaat.js';
+import { KLASSEVOLGORDE, KLASSELABEL } from '../../scripts/rapport/kansen/assen.mjs';
+import * as netbeheerders from '../../scripts/rapport/netbeheerder-intelligence.mjs';
+import { laadTerreinregister, samenvatting as terreinsamenvatting } from '../../scripts/rapport/bedrijventerreinen/index.mjs';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+/** De wortel van de repository, vanaf dit bestand geteld. */
+const WORTEL = join(HIER, '..', '..');
 
 /** Minimale sleutellengte. Korter telt als géén sleutel, niet als zwakke. */
 export const MINIMALE_SLEUTEL = 24;
@@ -89,6 +99,158 @@ export function sleutelgrendel(sleutel = sleutelUitOmgeving()) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     return next();
   };
+}
+
+/* ============================================================================
+   DE PROJECTIE VAN ÉÉN UITZONDERING — §42
+   ----------------------------------------------------------------------------
+   DIT IS GEEN OPSMUK MAAR DE PRIVACYGRENS. `wachtrij.bied()` krijgt in
+   productie `{ rapport_id, aanvraag, contact, correlatie }` mee
+   (api/rapport/index.js:248), en die taak wordt bij een mislukking HEEL in de
+   uitzonderingenrij bewaard. Wie die rij ruw doorgeeft, publiceert de
+   contactgegevens op precies het scherm waarvan de kop belooft dat het er geen
+   kán tonen. Daarom reist hier ALLEEN de identificatie, de reden, het tijdstip
+   en het aantal pogingen mee.
+
+   `stop()` ZET EEN REGEL ZONDER TAAK IN DE RIJ — een afgebroken herkansing.
+   Zo'n regel heeft geen rapport_id en is dus niet opnieuw aan te bieden; hij
+   draagt `herkansbaar: false`, zodat het scherm er geen knop bij zet die
+   onvermijdelijk 404 geeft. `null` blijft `null` en wordt geen nul.
+   ========================================================================== */
+export function schoonUitzondering(u) {
+  const id = u?.taak?.rapport_id;
+  return {
+    rapport_id: typeof id === 'string' && id ? id : null,
+    waarom: u?.fout === undefined || u?.fout === null ? null : String(u.fout).slice(0, 300),
+    tijd: u?.tijd || null,
+    pogingen: typeof u?.pogingen === 'number' ? u.pogingen : null,
+    herkansbaar: Boolean(typeof id === 'string' && id),
+  };
+}
+
+/* ============================================================================
+   DE STAND VAN EEN ADAPTER — §42, 'beveiligingsstatus' en de keten
+   ----------------------------------------------------------------------------
+   WAAROM DIT EEN BEOORDELING IS EN GEEN DOORGEEFLUIK. `/overzicht` gaf de
+   modus van de mail- en CRM-adapter al mee, en het scherm gooide hem weg.
+   Gevolg: het dashboard kon groene cijfers tonen boven een keten waarvan de
+   verzending in testmodus stond — elke rapportage 'verstuurd', niets de deur
+   uit.
+
+   DRIE UITKOMSTEN EN NIET TWEE. Geen adapter is iets anders dan een adapter
+   die niet verzendt: `verzendt: null` betekent dat deze server er geen heeft,
+   en dat is geen waarschuwing maar een feit over de opstelling.
+   ========================================================================== */
+export const VERZENDMODI = Object.freeze(['live', 'productie']);
+
+export function adapterstand(adapter) {
+  const modus = adapter?.modus;
+  if (typeof modus !== 'string' || !modus) {
+    return {
+      modus: modus ?? null, verzendt: null, aantal: null,
+      waarschuwing: adapter ? 'deze adapter meldt geen modus' : null,
+    };
+  }
+  const verzendt = VERZENDMODI.includes(modus);
+  return {
+    modus,
+    verzendt,
+    aantal: adapter.verzonden?.length ?? adapter.geregistreerd?.length ?? null,
+    waarschuwing: verzendt
+      ? null
+      : `deze adapter staat op '${modus}' en stuurt niets naar buiten; wat het dashboard als `
+        + 'afgehandeld meldt, is binnen deze machine gebleven',
+  };
+}
+
+/* ============================================================================
+   DE KANSENAGGREGATIE — Opportunity Intelligence, §40 en §41
+   ----------------------------------------------------------------------------
+   DE TELLERS STAAN OP EEN OBJECT ZONDER PROTOTYPE. Met een gewoon
+   objectliteral levert `tellers['constructor']` de constructorFUNCTIE op, en
+   `(functie || 0) + 1` is een STRING. Een kansklasse die toevallig zo heet,
+   zou dan een tekst in een telling zetten.
+
+   DE NOEMER REIST MEE. `met_kansenmodule` en `zonder_kansenmodule` staan erbij
+   omdat een klassenverdeling zonder noemer geen meting is: twee concrete
+   kansen over twee rapportages is iets anders dan twee over tweehonderd.
+   ========================================================================== */
+function tel(tellers, verdeling) {
+  if (!verdeling || typeof verdeling !== 'object') return;
+  for (const sleutel of Object.keys(verdeling)) {
+    const n = verdeling[sleutel];
+    if (typeof n !== 'number' || !Number.isFinite(n)) continue;
+    tellers[sleutel] = (tellers[sleutel] || 0) + n;
+  }
+}
+
+export function kansenAggregatie(rapporten = []) {
+  const perKlasse = Object.create(null);
+  const perCollectief = Object.create(null);
+  const perUrgentie = Object.create(null);
+  const perBewijs = Object.create(null);
+  let metModule = 0;
+  let zonderModule = 0;
+  let kansenTotaal = 0;
+
+  for (const rapport of rapporten) {
+    const m = (rapport?.modules || []).find((x) => x?.sleutel === 'kansen');
+    const t = m?.telling;
+    if (!t || typeof t !== 'object') { zonderModule += 1; continue; }
+    metModule += 1;
+    if (typeof t.totaal === 'number' && Number.isFinite(t.totaal)) kansenTotaal += t.totaal;
+    tel(perKlasse, t.perKlasse);
+    tel(perCollectief, t.perCollectief);
+    tel(perUrgentie, t.perUrgentie);
+    tel(perBewijs, t.perBewijs);
+  }
+
+  return {
+    met_kansenmodule: metModule,
+    zonder_kansenmodule: zonderModule,
+    kansen_totaal: kansenTotaal,
+    per_klasse: { ...perKlasse },
+    per_collectief: { ...perCollectief },
+    per_urgentie: { ...perUrgentie },
+    per_bewijs: { ...perBewijs },
+    klassevolgorde: [...KLASSEVOLGORDE],
+    klasselabel: { ...KLASSELABEL },
+  };
+}
+
+/* ============================================================================
+   ÉÉN ONDERDEEL VAN §40 DAT UIT EEN LOKAAL REGISTER KOMT
+   ----------------------------------------------------------------------------
+   §40 noemt negentien onderdelen die op het dashboard horen. Een deel ervan
+   bestaat in deze repository als een bestand op schijf; een ander deel bestaat
+   als een generator zonder register. Die twee moeten op het scherm te
+   onderscheiden zijn, want 'nul initiatieven' en 'er is geen
+   initiatievenregister' zijn twee verschillende mededelingen.
+
+   DE KOPPELING WORDT GEMETEN EN NIET DE OMGEVING. Een verse werkboom kan een
+   register missen — `.sync/` is bijvoorbeeld genegeerd. Dan hoort dit onderdeel
+   `gemeten: false` te melden met het pad erbij, en NIET de hele route om te
+   leggen. Een meting die gooit, doet hetzelfde: haar reden komt in `waarom`.
+   ========================================================================== */
+export function onderdeelUitBestand({ sleutel, naam, paragraaf, pad, meet }) {
+  const basis = { sleutel, naam, paragraaf, bron: pad || null };
+  if (pad) {
+    const vol = join(WORTEL, pad);
+    if (!existsSync(vol)) {
+      return { ...basis, gemeten: false, stand: null, waarom: `'${pad}' staat niet in deze werkboom` };
+    }
+  }
+  try {
+    const stand = meet();
+    return { ...basis, gemeten: true, stand, waarom: null };
+  } catch (e) {
+    return { ...basis, gemeten: false, stand: null, waarom: `het register is niet te lezen: ${e.message}` };
+  }
+}
+
+/** Een JSON-bestand uit de repositorywortel lezen. */
+function leesJson(pad) {
+  return JSON.parse(readFileSync(join(WORTEL, pad), 'utf8'));
 }
 
 export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel = sleutelUitOmgeving() } = {}) {
@@ -181,10 +343,396 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
         aandacht: aandacht(staat),
         totaal: bronsleutels().length,
       },
+      /* DE ADAPTERSTAND MET DE BEOORDELING EROP, en niet alleen de modus. De
+         oude vorm (`{ modus, verzonden }`) werd door het scherm weggegooid;
+         `adapterstand()` zegt in één veld of er werkelijk iets uit gaat. De
+         oude sleutels blijven staan, zodat niets wat ze al leest, omvalt. */
       adapters: {
-        mail: mail ? { modus: mail.modus, verzonden: mail.verzonden?.length ?? null } : null,
-        crm: crm ? { modus: crm.modus, geregistreerd: crm.geregistreerd?.length ?? null } : null,
+        mail: mail ? { modus: mail.modus, verzonden: mail.verzonden?.length ?? null, ...adapterstand(mail) } : null,
+        crm: crm ? { modus: crm.modus, geregistreerd: crm.geregistreerd?.length ?? null, ...adapterstand(crm) } : null,
       },
+    });
+  });
+
+  /* ========================================================================
+     DE UITZONDERINGENRIJ — §42, 'ondersteun gecontroleerde handmatige
+     herverwerking'
+     ------------------------------------------------------------------------
+     GEMETEN GAT. `wachtrij.herkansUitzondering()` droeg in zijn eigen JSDoc
+     'Voor het beheerdashboard (§47)' en had NUL aanroepers. Het dashboard
+     toonde de rij als één getal, en de enige herkansingsknop liep via
+     `/herkans` — dat is `verwerkOpnieuw()` en draait de HELE keten opnieuw.
+
+     DAT ZIJN TWEE VERSCHILLENDE DINGEN. `/herkans` maakt een nieuwe rapportage
+     op basis van wat er op schijf staat; de uitzonderingenrij draagt de
+     ORIGINELE taak, met de aanvraag zoals hij binnenkwam. Een rapportage die
+     mislukte vóórdat er iets was weggeschreven, is alleen langs deze tweede
+     weg nog te redden.
+     ======================================================================== */
+  routes.get('/uitzonderingen', (_req, res) => {
+    if (!wachtrij) {
+      return res.status(501).json({
+        ok: false,
+        waarom: 'deze server draait geen wachtrij; er is geen uitzonderingenrij om te tonen',
+      });
+    }
+    const rij = wachtrij.uitzonderingen || [];
+    return res.json({
+      ok: true,
+      aantal: rij.length,
+      /* De nieuwste bovenaan: een beheerder kijkt naar wat er net misging. */
+      uitzonderingen: [...rij].reverse().map(schoonUitzondering),
+      grens: 200,
+      toelichting:
+        'De rij bewaart de laatste 200 mislukkingen in het geheugen van dit proces. Bij een '
+        + 'herstart is zij leeg; dat is geen opruiming maar een grens van deze fase.',
+    });
+  });
+
+  routes.post('/herkans-uitzondering', (req, res) => {
+    const id = req.body?.rapport_id;
+    if (!opslag.geldigId(id)) {
+      return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
+    }
+    if (!wachtrij) {
+      return res.status(501).json({ ok: false, waarom: 'deze server draait geen wachtrij' });
+    }
+    const uit = wachtrij.herkansUitzondering(id);
+    if (!uit?.ok) {
+      /* TWEE WEIGERINGEN DIE NIET HETZELFDE ZIJN. 'niet in de rij' is 404 — er
+         is niets om opnieuw aan te bieden. Een VOLLE rij is 503 met de wachttijd
+         die `bied()` zelf schat: de taak is er nog, alleen nu niet. */
+      if (typeof uit?.retryNa === 'number') {
+        res.setHeader('Retry-After', String(uit.retryNa));
+        return res.status(503).json({ ok: false, waarom: `de wachtrij is vol: ${uit.reden}`, retry_na: uit.retryNa });
+      }
+      return res.status(404).json({
+        ok: false,
+        waarom: uit?.reden || 'deze rapportage staat niet als uitzondering in de rij',
+      });
+    }
+    return res.json({ ok: true, rapport_id: id, aangeboden: uit });
+  });
+
+  /* ========================================================================
+     OPPORTUNITY INTELLIGENCE — §40 en §41 ('collectieve kansen')
+     ------------------------------------------------------------------------
+     WAAROM DEZE ROUTE HET VOLLEDIGE RAPPORT LEEST, en waarom dat een
+     TIJDELIJKE vorm is. De kansentelling staat in `rapport.json` en niet in de
+     meta: `opslag.bewaarResultaat()` houdt per module alleen naam, sleutel,
+     status en reden over. De congestiestand heeft dat probleem al opgelost
+     door drie velden IN de meta te bewaren; voor de kansenklassen is dat niet
+     gedaan, en die wijziging ligt in api/rapport/opslag.js.
+
+     Tot dat moment leest deze route per rapportage het rapport van schijf en
+     houdt er UITSLUITEND tellingen uit over — geen kansnamen, geen signalen,
+     geen adres. De leeskosten gaan in het antwoord mee, zodat het niet aan een
+     aanname is of dit duur wordt.
+     ======================================================================== */
+  routes.get('/kansen', (_req, res) => {
+    const LIMIET = 200;
+    const begonnen = Date.now();
+    const lijst = opslag.lijst({ limiet: LIMIET, nu: begonnen });
+    const rapporten = [];
+    let zonderRapportbestand = 0;
+    for (const r of lijst.rapportages || []) {
+      const rapport = opslag.leesRapport(r.rapport_id);
+      if (!rapport) { zonderRapportbestand += 1; continue; }
+      rapporten.push(rapport);
+    }
+    const uit = kansenAggregatie(rapporten);
+    return res.json({
+      ok: true,
+      gemeten_op: new Date(begonnen).toISOString(),
+      ...uit,
+      over: lijst.rapportages?.length ?? 0,
+      van_totaal: lijst.totaal ?? null,
+      afgekapt: Boolean(lijst.afgekapt),
+      limiet: LIMIET,
+      zonder_rapportbestand: zonderRapportbestand,
+      leeskosten: { gelezen: rapporten.length, duur_ms: Date.now() - begonnen },
+      toelichting:
+        'Een telling over KANSKLASSEN en niet over panden. Een concrete kans is een oplossing die '
+        + 'door een gemeten gegeven wordt aangewezen; dat is geen opdracht en geen aanbod. '
+        + 'AFHANKELIJK betekent dat wij wéten welk gegeven de doorslag geeft en het niet hebben.',
+    });
+  });
+
+  /* ========================================================================
+     NETBEHEERDER INTELLIGENCE — §40
+     ------------------------------------------------------------------------
+     Gemeten gat: §40 noemt dit onderdeel expliciet en het dashboard had nul
+     treffers op 'transportvorm'. Het register staat lokaal op schijf, dus dit
+     is ontsluitingswerk en geen externe blokkade.
+
+     EEN VEROUDERDE VORM DRAAGT DE REDEN. `verouderdWaarom()` geeft terug
+     WAAROM een vorm verouderd is — te lang niet opgehaald, of een brondatum
+     die te oud is. Een vlag zonder reden levert een rode lijst op waar niemand
+     iets mee kan.
+     ======================================================================== */
+  routes.get('/netbeheerders', (_req, res) => {
+    let register;
+    try {
+      register = netbeheerders.laadRegister();
+    } catch (e) {
+      return res.status(503).json({ ok: false, waarom: `het transportvormregister is niet te lezen: ${e.message}` });
+    }
+    const vormen = register.transportvormen || [];
+    const verouderd = [];
+    const perNetbeheerder = Object.create(null);
+    let aanvraagbaar = 0;
+    for (const v of vormen) {
+      if (netbeheerders.isVerouderd(v)) {
+        verouderd.push({
+          sleutel: v.sleutel,
+          naam: v.naam,
+          status: v.status,
+          waarom: netbeheerders.verouderdWaarom(v) || 'verouderd zonder opgegeven reden',
+        });
+      }
+      if (v.aanvraagbaar) aanvraagbaar += 1;
+      const waar = v.netbeheerders;
+      const namen = Array.isArray(waar) ? waar : [typeof waar === 'string' ? waar : 'onbekend'];
+      for (const n of namen) perNetbeheerder[n] = (perNetbeheerder[n] || 0) + 1;
+    }
+    return res.json({
+      ok: true,
+      versie: register.versie ?? null,
+      actualiteitsdatum: register.actualiteitsdatum || register.opgesteld || null,
+      vormen_totaal: vormen.length,
+      per_status: netbeheerders.tellingPerStatus(register),
+      statussen: Object.values(netbeheerders.VORMSTATUS),
+      per_netbeheerder: { ...perNetbeheerder },
+      aanvraagbaar,
+      verouderd,
+      netbeheerders_in_register: Object.keys(register.netbeheerders || {}).length,
+      toelichting:
+        'Een transportvorm die BESCHIKBAAR heet, is beschikbaar bij de netbeheerder die hem '
+        + 'aanbiedt — niet op elk adres. Of hij op een specifiek adres geldt, bepaalt de '
+        + 'geografische beschikbaarheid per vorm.',
+    });
+  });
+
+  /* ========================================================================
+     DE OVERIGE ONDERDELEN VAN §40, UIT DE LOKALE REGISTERS
+     ------------------------------------------------------------------------
+     Elk onderdeel meldt OF het is gemeten. Is het dat niet, dan staat er een
+     reden met het pad erbij en geen nul: 'nul gebiedsprofielen' en 'er is geen
+     gebiedsprofielregister in deze werkboom' zijn twee verschillende
+     mededelingen, en de tweede is de enige die een beheerder tot actie brengt.
+     ======================================================================== */
+  routes.get('/onderdelen', (_req, res) => {
+    const onderdelen = [
+      onderdeelUitBestand({
+        sleutel: 'geografische_entiteiten',
+        naam: 'Geografische entiteiten',
+        paragraaf: '§40 · §41 geografische prioritering',
+        pad: 'data/geo/gemeenten.json',
+        meet: () => {
+          const g = leesJson('data/geo/gemeenten.json');
+          return {
+            gemeenten: (g.gemeenten || []).length,
+            bron: g.bron || null,
+            ophaaldatum: g.ophaaldatum || null,
+          };
+        },
+      }),
+      onderdeelUitBestand({
+        sleutel: 'gebiedsprofielen',
+        naam: 'Gebiedsprofielen',
+        paragraaf: '§40',
+        pad: 'data/gebiedsprofielen/index.json',
+        meet: () => {
+          const idx = leesJson('data/gebiedsprofielen/index.json');
+          const profielen = idx.profielen || [];
+          const jaargangen = Object.create(null);
+          let zonderVelden = 0;
+          for (const p of profielen) {
+            const j = p.jaargang ?? 'zonder jaargang';
+            jaargangen[j] = (jaargangen[j] || 0) + 1;
+            if (!p.velden_gevuld) zonderVelden += 1;
+          }
+          return {
+            aantal: idx.aantal ?? profielen.length,
+            opgebouwd: idx.opgebouwd || null,
+            onleesbaar: idx.onleesbaar ?? null,
+            per_jaargang: { ...jaargangen },
+            zonder_gevuld_veld: zonderVelden,
+          };
+        },
+      }),
+      onderdeelUitBestand({
+        sleutel: 'initiatieven',
+        naam: 'Lokale initiatieven',
+        paragraaf: '§40 · §41',
+        pad: 'data/initiatieven/initiatieven.json',
+        meet: () => {
+          const i = leesJson('data/initiatieven/initiatieven.json');
+          const perSoort = Object.create(null);
+          const perStatus = Object.create(null);
+          for (const x of i.initiatieven || []) {
+            perSoort[x.soort || 'onbekend'] = (perSoort[x.soort || 'onbekend'] || 0) + 1;
+            perStatus[x.status || 'ONBEKEND'] = (perStatus[x.status || 'ONBEKEND'] || 0) + 1;
+          }
+          return {
+            aantal: (i.initiatieven || []).length,
+            per_soort: { ...perSoort },
+            per_status: { ...perStatus },
+            geweigerd: Array.isArray(i.geweigerd) ? i.geweigerd.length : (i.geweigerd ?? null),
+            licentie: i.licentie || null,
+          };
+        },
+      }),
+      /* ====================================================================
+         RELEVANTE BEDRIJVENTERREINEN — §41
+         --------------------------------------------------------------------
+         GEEN HARDE PADPROEF HIER, EN DAT IS EEN GEMETEN KEUZE. Deze laag
+         draagt ZELF een terugval: `laadTerreinregister()` leest
+         data/bedrijventerreinen/ibis-kenmerken.json met 37 attributen, en
+         valt op data/bewijs/bedrijventerreinen.json terug als het eerste er
+         niet ligt — met `soort: BEWIJS_TERUGVAL` erbij
+         (scripts/rapport/bedrijventerreinen/index.mjs:142-153).
+
+         Stond hier `pad: 'data/bedrijventerreinen/ibis-kenmerken.json'`, dan
+         meldde dit onderdeel 'niet gemeten' in precies de opstelling waar de
+         laag nog wél een getal levert — en dat is de UITGELEVERDE API, want
+         het kenmerkenbestand valt buiten de insluitlijst van het
+         api-bouwcontract en het bewijsbestand niet. Een onderdeel dat
+         'niet gemeten' meldt waar het register een telling mét herkomst
+         geeft, meet minder dan de laag kan.
+
+         DUS: geen padproef, en de HERKOMST in de stand. `soort` zegt uit
+         welk van de twee registers het getal komt; een register dat
+         werkelijk onbruikbaar is, gooit en komt via onderdeelUitBestand()
+         alsnog op niet-gemeten mét de reden van de laag zelf.
+         ================================================================== */
+      onderdeelUitBestand({
+        sleutel: 'bedrijventerreinen',
+        naam: 'Relevante bedrijventerreinen',
+        paragraaf: '§41',
+        pad: null,
+        meet: () => {
+          const s = terreinsamenvatting(laadTerreinregister());
+          if (!s.ok) throw new Error(s.waarom || 'het terreinregister is niet bruikbaar');
+          return {
+            terreinen: s.terreinen ?? null,
+            gemeenten: s.gemeenten ?? null,
+            peiljaren: s.peiljaren || null,
+            soort: s.soort || null,
+            register_pad: s.pad || null,
+            rin_botsingen: s.rin_botsingen ?? null,
+          };
+        },
+      }),
+      /* ====================================================================
+         SEO-PUBLICATIEKANDIDATEN — §40
+         --------------------------------------------------------------------
+         OPEN PUNT, EN HET STAAT HIER OMDAT HET GEMETEN IS. Dit is het enige
+         onderdeel van deze lijst dat een register leest dat NIET in de
+         insluitlijst van docs/strategisch-dossier/api-bouwcontract.md staat.
+         Gemeten met node scripts/release/apibouwpoort.mjs:
+
+           basislijn (zonder /onderdelen)  UITSLAG PASS, exit 0
+           met /onderdelen                 FAIL — 'data/seo/publicatiebesluit.json'
+                                           valt buiten de insluitlijst
+
+         De poort heeft daarin GELIJK: in de uitgeleverde API-boom ligt dit
+         bestand niet, en dan meldt dit onderdeel 'niet gemeten' met het pad
+         in de reden. Dat is de bedoelde terugval en geen storing — maar het
+         getal ontbreekt dan wel. Dicht wordt het met één regel in de
+         `insluiten`-lijst van dat contract; dat bestand valt buiten het
+         eigendom van deze stroom en is hier daarom NIET aangepast.
+         ================================================================== */
+      onderdeelUitBestand({
+        sleutel: 'seo_publicatiekandidaten',
+        naam: 'SEO-publicatiekandidaten',
+        paragraaf: '§40',
+        pad: 'data/seo/publicatiebesluit.json',
+        meet: () => {
+          const b = leesJson('data/seo/publicatiebesluit.json');
+          const vrij = b.vrijgegeven && typeof b.vrijgegeven === 'object' ? Object.keys(b.vrijgegeven) : [];
+          return {
+            vrijgegeven: vrij.length,
+            vastgehouden_reden: typeof b.vastgehouden?.reden === 'string'
+              ? b.vastgehouden.reden.slice(0, 200) : null,
+            vastgesteld: b._vastgesteld || null,
+            versie: b._versie ?? null,
+          };
+        },
+      }),
+      /* ====================================================================
+         AUTHORITY-PRODUCTEN — §40
+         --------------------------------------------------------------------
+         WAT HIER WORDT GETELD, EN WAT NIET. De producten zelf zijn
+         GENERATOREN (scripts/authority/producten/); zij schrijven pas een
+         bestand als `npm run authority:producten -- --schrijf` draait, en die
+         uitgifte hoort niet in een leesroute. Wat wél op schijf staat, is het
+         VERTALINGENREGISTER waaruit zij hun uitspraken halen. Dat getal staat
+         hier, met in de stand erbij wat het betekent — een voorraad uitgegeven
+         producten voorspiegelen zou een cijfer opleveren dat niets over de
+         uitgifte zegt.
+         ================================================================== */
+      onderdeelUitBestand({
+        sleutel: 'authority_producten',
+        naam: 'Authority-producten',
+        paragraaf: '§40',
+        pad: 'scripts/authority/data/vertalingen.json',
+        meet: () => {
+          const v = leesJson('scripts/authority/data/vertalingen.json');
+          return {
+            vertalingen: (v.vertalingen || []).length,
+            versie: v.versie ?? null,
+            opgehaald: v.opgehaald || null,
+            periode: typeof v.periode === 'string' ? v.periode : null,
+            dit_is: 'het vertalingenregister dat de producten voedt, niet een voorraad '
+              + 'uitgegeven producten: die worden bij elke publicatie opnieuw gebouwd',
+          };
+        },
+      }),
+      /* ====================================================================
+         DE PRODUCTIECONFIGURATIE — §40
+         --------------------------------------------------------------------
+         WAT HIER WEL IN GAAT: de grenzen waarmee deze server draait en of de
+         verzendwegen werkelijk verzenden. Dat is de configuratie die het
+         gedrag van de keten bepaalt en die bij een storing als eerste wordt
+         gevraagd.
+
+         WAT HIER NOOIT IN GAAT: een sleutelwaarde. De bronnentabel meldt per
+         bron alleen OF het secret aanwezig is (`secret_aanwezig`), nooit wat
+         er in staat. Hier gebeurt hetzelfde met één telling.
+         ================================================================== */
+      onderdeelUitBestand({
+        sleutel: 'productieconfiguratie',
+        naam: 'Productieconfiguratie',
+        paragraaf: '§40 · §42 ontbrekende toegangen',
+        pad: null,
+        meet: () => {
+          const staat = laadIntegratiestaat();
+          const bronnen = bronoverzicht(staat);
+          const metSecretnaam = bronnen.filter((b) => b.secretnaam);
+          return {
+            wachtrijgrenzen: wachtrij ? wachtrij.grenzen : null,
+            mail: adapterstand(mail),
+            crm: adapterstand(crm),
+            bronnen_met_secret: metSecretnaam.length,
+            secret_aanwezig: metSecretnaam.filter((b) => b.secret_aanwezig === true).length,
+            secret_ontbreekt: metSecretnaam.filter((b) => b.secret_aanwezig === false).length,
+            herverwerker_gekoppeld: typeof verwerkOpnieuw === 'function',
+          };
+        },
+      }),
+    ];
+
+    return res.json({
+      ok: true,
+      gemeten_op: new Date().toISOString(),
+      onderdelen,
+      gemeten: onderdelen.filter((o) => o.gemeten).length,
+      niet_gemeten: onderdelen.filter((o) => !o.gemeten).length,
+      toelichting:
+        'De onderdelen van §40 en §41 die uit een LOKAAL register komen. Wat hier op niet-gemeten '
+        + 'staat, is daarmee niet afwezig in het platform: het heeft in deze werkboom geen register '
+        + 'om uit te lezen, en de reden staat erbij.',
     });
   });
 
