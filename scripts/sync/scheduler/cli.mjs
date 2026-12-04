@@ -110,7 +110,22 @@ switch (opdracht) {
   }
 
   case 'cyclus': {
-    const r = await draaiCyclus({ werkmap, echt, log: voortgang });
+    /* ======================================================================
+       DE PRODUCTIECYCLUS EERBIEDIGT HET BRONREGISTER — G-53984a03
+       ----------------------------------------------------------------------
+       Dit is het pad waarlangs een cyclus in productie draait, en hier hoort
+       `.actualisatie.dagen` uit BRONREGISTER te gelden. Zonder deze vlag
+       draait een bron die volgens het register één keer per jaar verandert
+       elk uur mee: 1.440 verzoeken per maand, het getal dat
+       `kostenmodel.mjs` zelf al noemde.
+
+       `--negeer-frequentie` ZET HEM UIT, en die uitgang is er voor één geval:
+       een bron is bij de leverancier gewijzigd en moet nú opnieuw worden
+       opgehaald, ook al zegt de klok dat hij nog op tijd is. Hij hoort niet
+       in een script of een cron te staan.
+       ====================================================================== */
+    const eerbiedigFrequentie = !args.includes('--negeer-frequentie');
+    const r = await draaiCyclus({ werkmap, echt, eerbiedigFrequentie, log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -276,7 +291,10 @@ switch (opdracht) {
     uit('  grondleg             de gecommitte kopieën vastleggen als versie nul');
     uit('  proefopstelling      synthetische profielen aanmelden');
     uit('  uitgeven <profiel>   de huidige versie van een profiel bevriezen (uitgifte)');
-    uit('  cyclus [--echt]      één volledige cyclus (met --echt: werkelijk ophalen bij PDOK)');
+    uit('  cyclus [--echt]      één volledige cyclus (met --echt: werkelijk ophalen bij PDOK).');
+    uit('                       Eerbiedigt .actualisatie.dagen uit BRONREGISTER: een bron die');
+    uit('                       nog op tijd is, wordt overgeslagen als NOG_ACTUEEL. Met');
+    uit('                       --negeer-frequentie haalt hij ook een actuele bron opnieuw op.');
     uit('  synthetisch          één cyclus met een synthetische bronversie');
     uit('  onaangeroerd         één cyclus met alleen een nieuwe ophaaldatum');
     uit('  herstel              alleen de herstelstap');
