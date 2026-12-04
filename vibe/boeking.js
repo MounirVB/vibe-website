@@ -53,13 +53,16 @@
      wat de bezoeker heeft aangewezen. */
   var stand = { dagen: [], tijdzone: 'Europe/Amsterdam', duur: 30, dag: null, moment: null,
     bezig: false,
-    /* Of de aangeboden lijst van NU is. De server zet dit op false wanneer hij de
-       agenda van de adviseur op dat moment niet kon uitlezen. De momenten zijn
-       dan niet ongeldig — de Vibe-agenda is het primaire systeem en de boeking
-       lukt — maar het scherm hoort dan niet te suggereren dat het moment zeker
-       vrij is. Default true: een oudere server die het veld niet stuurt belooft
-       daarmee niets nieuws. */
-    betrouwbaar: true };
+    /* Kon de server de agenda uitlezen?
+       De server biedt sinds 3-12-2026 GEEN momenten meer aan uit een agenda
+       waarvan hij de externe stand niet kent: wat hier als vrij op het scherm
+       staat, is vrij. Dit veld is daarom geen voorbehoud meer bij een gevulde
+       lijst, maar het onderscheid bij een LEGE lijst — tussen "de agenda zit vol"
+       en "wij kunnen de agenda nu niet uitlezen". Die twee vragen een andere
+       zin, want alleen het tweede is onze kant van het probleem.
+       Default true: een oudere server die het veld niet stuurt zegt daarmee
+       niets over leesbaarheid, en dan blijft de oude zin de juiste. */
+    agendaLeesbaar: true };
 
   /* ---------------------------------------------------------------- helpers */
 
@@ -150,10 +153,16 @@
         stand.duur = res.j.duurMinuten || stand.duur;
         stand.dag = stand.dagen.length ? stand.dagen[0].datum : null;
         stand.moment = null;
-        stand.betrouwbaar = res.j.betrouwbaar !== false;
+        /* `agendaLeesbaar` is het nieuwe veld; `betrouwbaar` stuurt de server er
+           nog naast mee en betekent hetzelfde. Beide lezen, zodat deze pagina
+           het goede doet tegen een server van vóór én na die wijziging. */
+        stand.agendaLeesbaar = res.j.agendaLeesbaar !== false && res.j.betrouwbaar !== false;
 
         if (!stand.dagen.length) {
-          terugval('Er staan de komende dagen geen vrije momenten in de agenda.');
+          terugval(stand.agendaLeesbaar
+            ? 'Er staan de komende dagen geen vrije momenten in de agenda.'
+            : 'Wij kunnen de agenda op dit moment niet uitlezen. We bieden liever '
+              + 'geen moment aan dan een moment dat we niet kunnen vasthouden.');
           return;
         }
         toon();
@@ -173,17 +182,20 @@
       + ' minuten en gaat via Google Meet; u krijgt de link in de bevestiging.';
     houder.appendChild(intro);
 
-    /* Eén extra zin, en alleen wanneer hij waar is. Zonder deze zin zou de
-       pagina een momentopname presenteren als een zekerheid; mét hem weet de
-       bezoeker dat wij het nog bevestigen. Geen waarschuwingskleur en geen
-       uitroepteken: er is niets kapot, de agenda is alleen even niet uit te
-       lezen. */
-    if (!stand.betrouwbaar) {
-      var voorbehoud = el('p', 've-body bk-voorbehoud');
-      voorbehoud.textContent = 'We kunnen de agenda nu niet volledig uitlezen. '
-        + 'Uw keuze komt bij ons binnen en we bevestigen hem per e-mail.';
-      houder.appendChild(voorbehoud);
-    }
+    /* HIER STOND EEN VOORBEHOUD, EN DAT IS WEG — 3 DECEMBER 2026
+       ----------------------------------------------------------------------
+       De zin luidde: "We kunnen de agenda nu niet volledig uitlezen. Uw keuze
+       komt bij ons binnen en we bevestigen hem per e-mail." Hij stond onder de
+       momenten zodra de server `betrouwbaar: false` meldde.
+
+       Een voorbehoud bij een knop die "11:00 — vrij" zegt, lost het probleem
+       niet op: de bezoeker kiest alsnog een tijdstip dat in werkelijkheid bezet
+       kan zijn, en merkt dat pas als er niemand in de vergadering zit. De
+       server biedt die momenten daarom niet meer aan. Wat een bezoeker hier
+       ziet, is vrij; kan de agenda niet worden gelezen, dan komt hij in
+       `terugval()` terecht met telefoon, e-mail en het formulier.
+
+       Eén belofte minder in de uitleg, en één belofte meer die waar is. */
 
     /* --- de dagen --- */
     var dagen = el('div', 'bk-dagen');

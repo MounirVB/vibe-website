@@ -76,10 +76,19 @@ const server = createServer(async (req, res) => {
       getTellingen++
       if (modus === 'stuk') { res.statusCode = 500; res.end(JSON.stringify({ ok: false })); return }
       if (modus === 'leeg') { res.end(JSON.stringify({ ...MOMENTEN, dagen: [] })); return }
-      /* De agenda is niet uit te lezen: de momenten komen uit een momentopname.
-         De server stuurt dan `betrouwbaar: false` — zie de GET in
-         app/api/public/site/afspraak/route.ts in het platform. */
-      if (modus === 'onbetrouwbaar') {
+      /* De agenda is niet uit te lezen. De server biedt dan NIETS aan — hij
+         stuurt een lege lijst met `agendaLeesbaar: false` (en `betrouwbaar:
+         false` ernaast, voor een site van vóór 3-12-2026). Zie de GET in
+         app/api/public/site/afspraak/route.ts in het platform: hij rekent alleen
+         met agenda's waarvan de externe stand van nu is, en biedt liever geen
+         moment aan dan een moment dat hij niet kan vasthouden. */
+      if (modus === 'onleesbaar') {
+        res.end(JSON.stringify({ ...MOMENTEN, dagen: [], agendaLeesbaar: false,
+          betrouwbaar: false })); return
+      }
+      /* En de oude vorm: een server die nog WEL momenten stuurt met
+         `betrouwbaar: false`. Die mag deze pagina niet als zekerheid tonen. */
+      if (modus === 'oude-server-onbetrouwbaar') {
         res.end(JSON.stringify({ ...MOMENTEN, betrouwbaar: false })); return
       }
       res.end(JSON.stringify(MOMENTEN))
@@ -385,39 +394,66 @@ try {
     await ctx.close()
   }
   /* ── 8 · een agenda die we niet kunnen uitlezen ──────────────────────── */
-  console.log('\n⑧ Een momentopname wordt niet als zekerheid gepresenteerd')
+  console.log('\n⑧ Een agenda die we niet kunnen uitlezen levert geen momenten')
   {
-    modus = 'onbetrouwbaar'
+    /* ══ DIT SCENARIO IS 3-12-2026 OMGEKEERD ════════════════════════════════
+     *
+     * Het meette hiervoor: de momenten blijven staan, en er komt één zin bij
+     * die zegt dat wij het nog bevestigen. Dat voorbehoud is weg, en met reden:
+     * het stond onder een knop die "vrij" zei terwijl dat niet zeker was. Een
+     * bezoeker kiest dan alsnog, en merkt het pas als er niemand komt.
+     *
+     * De server biedt zulke momenten niet meer aan. Deze pagina krijgt dus een
+     * LEGE lijst met `agendaLeesbaar: false`, en hoort dan de terugval te tonen
+     * met de eerlijke reden — niet "de agenda is leeg", want dat is hij niet.
+     */
+    modus = 'onleesbaar'
     const { ctx, page } = await nieuwePagina()
     await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
-    await page.waitForSelector('.bk-dag', { timeout: 10_000 })
+    await page.waitForSelector('.bk-terugval', { timeout: 10_000 })
 
-    /* De momenten blijven staan: de Vibe-agenda is het primaire systeem, dus een
-       onleesbare Google-agenda maakt boeken niet onmogelijk. Wat erbij komt is
-       één zin die zegt dat we het nog bevestigen. */
-    check('de momenten worden nog steeds aangeboden',
-      (await page.locator('.bk-slot').count()) >= 1)
-    check('er staat een voorbehoud bij',
-      (await page.locator('.bk-voorbehoud').count()) === 1)
-    const tekst = (await page.locator('.bk-voorbehoud').innerText()).replace(/\s+/g, ' ')
-    check('en dat voorbehoud zegt wat er gebeurt, niet dat er iets stuk is',
-      /niet volledig uitlezen/i.test(tekst) && /bevestigen/i.test(tekst), tekst)
-    check('het is geen waarschuwing met een uitroepteken', !/!/.test(tekst), tekst)
+    check('er staat geen enkel moment op de pagina',
+      (await page.locator('.bk-slot').count()) === 0)
+    check('en er staat ook geen voorbehoud meer — dat hoort bij aanbieden',
+      (await page.locator('.bk-voorbehoud').count()) === 0)
 
-    /* En boeken moet gewoon lukken. Een voorbehoud is geen blokkade. */
-    await page.locator('.bk-slot').first().click()
-    await page.waitForSelector('#bk-formulier')
-    await page.fill('#bk-naam', 'Test Onbetrouwbaar')
-    await page.fill('#bk-email', 'test@onbetrouwbaar.test')
-    await page.fill('#bk-tel', '0612345678')
-    await page.locator('#bk-formulier button[type="submit"]').click()
-    await page.waitForSelector('.bk-klaar', { timeout: 10_000 })
-    check('de boeking lukt ook met een voorbehoud', true)
+    const tekst = (await page.locator('.bk-terugval').innerText()).replace(/\s+/g, ' ')
+    check('de reden is dat wij de agenda niet kunnen uitlezen',
+      /niet uitlezen/i.test(tekst), tekst.slice(0, 120))
+    check('en NIET dat de agenda leeg zou zijn', !/geen vrije momenten/i.test(tekst),
+      tekst.slice(0, 120))
+    check('het is geen waarschuwing met een uitroepteken', !/!/.test(tekst), tekst.slice(0, 120))
+
+    /* De wegen die het wél doen moeten er staan. Zonder dit is "wij bieden niets
+       aan" een doodlopende pagina in plaats van een eerlijke. */
+    check('telefoon staat er als uitweg',
+      (await page.locator('.bk-terugval a[href^="tel:"]').count()) === 1)
+    check('en e-mail ook',
+      (await page.locator('.bk-terugval a[href^="mailto:"]').count()) === 1)
     await ctx.close()
   }
 
-  /* ── 9 · en zonder het veld belooft een oudere server niets nieuws ────── */
-  console.log('\n⑨ Zonder het veld blijft het scherm zoals het was')
+  /* ── 9 · een server die nog wel momenten stuurt bij een halve agenda ──── */
+  console.log('\n⑨ De oude servervorm levert geen valse zekerheid')
+  {
+    /* Deze pagina en het platform worden apart uitgerold. Draait er even een
+       server van vóór 3-12-2026 — die stuurt momenten MÉT `betrouwbaar: false` —
+       dan mag deze pagina die momenten niet als zekerheid presenteren. Hij leest
+       daarom beide velden, en `betrouwbaar: false` weegt even zwaar als
+       `agendaLeesbaar: false`. */
+    modus = 'oude-server-onbetrouwbaar'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-dag', { timeout: 10_000 })
+    check('de momenten staan er — de server stuurt ze nu eenmaal',
+      (await page.locator('.bk-slot').count()) >= 1)
+    check('maar het scherm belooft geen zekerheid met een voorbehoudzin',
+      (await page.locator('.bk-voorbehoud').count()) === 0)
+    await ctx.close()
+  }
+
+  /* ── 10 · en zonder het veld blijft het scherm zoals het was ──────────── */
+  console.log('\n⑩ Zonder het veld blijft het scherm zoals het was')
   {
     modus = 'goed'
     const { ctx, page } = await nieuwePagina()
@@ -425,6 +461,8 @@ try {
     await page.waitForSelector('.bk-dag', { timeout: 10_000 })
     check('geen voorbehoud wanneer de server niets zegt',
       (await page.locator('.bk-voorbehoud').count()) === 0)
+    check('en de momenten staan er gewoon',
+      (await page.locator('.bk-slot').count()) >= 1)
     await ctx.close()
   }
 } finally {
