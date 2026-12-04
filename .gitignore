@@ -100,3 +100,18 @@ uitvoer/eindoplevering-controle/
 uitvoer/demonstratie/
 uitvoer/schaalbaarheid/
 uitvoer/Vibe-Acquisition-Engine-Final-Completion-Review.zip
+
+# De uitvoer van `scripts/oplevering.mjs`. Gegenereerd, 19,6 MB, en volledig
+# reproduceerbaar uit de commit die in `oplevering.json` staat — dat bestand
+# noemt de SHA, de tak en of de boom schoon was.
+#
+# Waarom genegeerd en niet gecommit: het PAKKET is de oplevering, niet de map
+# eromheen. De ZIP draagt een MANIFEST met de SHA-256 per bestand, en die wordt
+# na het inpakken uit de ZIP teruggelezen en opnieuw gehasht. Wie het pakket
+# heeft, kan elk bestand narekenen; wie de commit heeft, kan de map opnieuw
+# maken. Twintig megabyte meetartefacten in de historie voegt daar niets aan toe.
+#
+# En het is de vorm waarmee het eerder is misgegaan: een `git add -A` nam 398
+# PNG's en een bestand met zesentwintig pandadressen mee. Een gegenereerde map
+# die niet genegeerd is, wacht op die fout.
+uitvoer/oplevering/
