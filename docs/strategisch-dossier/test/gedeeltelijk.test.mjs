@@ -1,0 +1,211 @@
+/*
+  De toets op de §5-classificatie.
+
+  Die classificatie is een DOCUMENT in codevorm, en dat is precies het soort ding
+  dat in deze repository het vaakst stil is verouderd. NET-01 liet het zien: zijn
+  bewijsveld zei "Opvolging en SEO nog niet" terwijl beide al gekoppeld waren.
+  Veertien van de eenentwintig gronden hieronder komen uit zulke bewijsvelden.
+
+  Daarom meet deze toets vooral de SYNCHRONISATIE met het register:
+
+    · elk GEDEELTELIJK requirement heeft een reden — anders leest "21
+      gedeeltelijk" als één hoop werk
+    · elke reden hoort bij een requirement dat NOG gedeeltelijk is — een reden
+      voor een gedicht gat laat de lezer werk zien dat niet bestaat
+    · elke reden staat in de tabel van §5 (of is de zevende, met uitleg)
+    · `gemeten_in_deze_sessie: true` draagt ook `hoe_gemeten` — anders is
+      "gemeten" een woord en geen verwijzing
+
+  En zij meet dat de classificatie GEEN status verhoogt. §5 verbiedt een
+  gunstiger status zonder aantoonbaar bewijs, en een reden naast een requirement
+  is geen bewijs.
+*/
+
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { REDENEN, CLASSIFICATIE, classificeer } from '../gedeeltelijk.mjs';
+import { REQUIREMENTS, STATUS } from '../requirements.mjs';
+import { zonderCommentaar, zonderTekenreeksen } from '../../../scripts/qa/statisch.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const UITSLAG = classificeer(REQUIREMENTS);
+
+describe('de zes redenen van §5, plus de zevende', () => {
+  test('de zes van de order staan er alle zes', () => {
+    for (const k of ['IMPLEMENTATIE', 'INTEGRATIE', 'ACCEPTATIE', 'TESTDEKKING',
+      'EXTERNE_TOEGANG', 'JURIDISCHE_TOESTEMMING']) {
+      assert.ok(REDENEN[k], `de reden ${k} uit §5 staat niet in de tabel`);
+    }
+  });
+
+  test('elke reden zegt wat zij is, wie haar kan wegnemen, en of dat wij zijn', () => {
+    for (const [k, r] of Object.entries(REDENEN)) {
+      assert.equal(r.sleutel, k, `${k} draagt een andere sleutel dan zijn naam`);
+      assert.ok(r.wat && r.wat.length > 20, `${k} zegt niet wat zij betekent`);
+      assert.ok(r.door && r.door.length > 5, `${k} zegt niet wie haar kan wegnemen`);
+      assert.equal(typeof r.zelf, 'boolean', `${k} zegt niet of zij zelf uitvoerbaar is`);
+      /* De koppeling tussen `door` en `zelf` mag niet uiteenlopen: een reden die
+         "zelf uitvoerbaar" heet en `zelf: false` draagt, zet de hele telling om. */
+      assert.equal(r.zelf, r.door === 'zelf uitvoerbaar',
+        `${k}: '${r.door}' en zelf=${r.zelf} spreken elkaar tegen`);
+    }
+  });
+
+  test('de zevende reden draagt uitleg waarom de zes niet volstaan', () => {
+    /* ONTWERPBESLUIT is toegevoegd. Een toevoeging aan een lijst die uit de
+       order komt, hoort te worden verantwoord — anders groeit die lijst stil en
+       verdwijnt het verband met §5. */
+    assert.ok(REDENEN.ONTWERPBESLUIT, 'de zevende reden is weg');
+    assert.equal(REDENEN.ONTWERPBESLUIT.zelf, false);
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/gedeeltelijk.mjs'), 'utf8');
+    assert.match(bron, /DE ZEVENDE, en zij staat er omdat de zes van §5 haar niet dekken/,
+      'de uitleg bij de zevende reden is weg; dan is het een stille uitbreiding van §5');
+  });
+});
+
+describe('de classificatie loopt gelijk op met het register', () => {
+  test('elk GEDEELTELIJK requirement heeft een reden', () => {
+    assert.deepEqual(UITSLAG.zonder_classificatie, [],
+      '§5 vraagt per gedeeltelijk requirement een reden. Deze hebben er geen, en dan leest hun '
+      + 'aantal als onbepaald werk.');
+  });
+
+  test('geen enkele reden hoort bij een requirement dat niet meer gedeeltelijk is', () => {
+    assert.deepEqual(UITSLAG.verouderde_classificaties, [],
+      'deze requirements zijn niet meer GEDEELTELIJK en dragen nog een reden. Een reden voor een '
+      + 'gedicht gat laat de lezer werk zien dat niet bestaat — haal hem weg of zet erbij dat hij '
+      + 'is vervallen, zoals bij NET-01.');
+  });
+
+  test('de aantallen kloppen met het register zelf', () => {
+    const uitRegister = REQUIREMENTS.filter((r) => r.status === STATUS.GEDEELTELIJK).length;
+    assert.equal(UITSLAG.gedeeltelijk, uitRegister);
+    assert.equal(UITSLAG.geclassificeerd, uitRegister,
+      `${UITSLAG.geclassificeerd} geclassificeerd tegen ${uitRegister} gedeeltelijk in het register`);
+    assert.equal(UITSLAG.zelf_uitvoerbaar + UITSLAG.buiten_eigen_bereik, uitRegister,
+      'zelf uitvoerbaar en buiten bereik tellen niet op tot het totaal');
+  });
+
+  test('NET-01 is vervallen verklaard en niet stil weggehaald', () => {
+    /* Het enige requirement dat deze ronde van GEDEELTELIJK af is gekomen. Zijn
+       classificatie staat er nog, met `reden: null` en de uitleg — zodat de
+       lezer ziet DAT het gat is gedicht in plaats van dat het nooit bestond. */
+    const c = CLASSIFICATIE['NET-01'];
+    assert.ok(c, 'de classificatie van NET-01 is weg; dan is niet te zien dat zijn gat is gedicht');
+    assert.equal(c.reden, null, 'NET-01 draagt weer een reden');
+    assert.match(c.grond, /VERVALLEN op 4 december 2026/);
+    const r = REQUIREMENTS.find((x) => x.id === 'NET-01');
+    assert.equal(r.status, STATUS.LOKAAL_OPERATIONEEL,
+      `NET-01 staat op ${r.status}; de classificatie zegt dat hij vervallen is en die twee lopen uiteen`);
+  });
+});
+
+describe('elke grond is navolgbaar', () => {
+  test('elke reden bestaat in de tabel', () => {
+    for (const [id, c] of Object.entries(CLASSIFICATIE)) {
+      if (!c.reden) continue;
+      assert.ok(REDENEN[c.reden], `${id} draagt reden '${c.reden}' en die staat niet in de tabel`);
+    }
+  });
+
+  test('elke grond zegt iets concreets', () => {
+    for (const [id, c] of Object.entries(CLASSIFICATIE)) {
+      assert.ok(c.grond && c.grond.length > 40,
+        `${id} heeft geen bruikbare grond: ${JSON.stringify(c.grond)}`);
+      /* Een grond die alleen "nog niet af" zegt, is geen grond. De order vraagt
+         te onderscheiden WAT ontbreekt. */
+      assert.ok(!/^(nog niet|onvolledig|deels)\.?$/i.test(c.grond.trim()),
+        `${id} draagt een grond zonder inhoud: '${c.grond}'`);
+    }
+  });
+
+  test('"gemeten in deze sessie" draagt altijd WAAR het gemeten is', () => {
+    /* Zonder deze regel is `gemeten_in_deze_sessie: true` een woord. Met haar is
+       het een verwijzing die iemand kan nalopen. */
+    for (const [id, c] of Object.entries(CLASSIFICATIE)) {
+      if (c.gemeten_in_deze_sessie !== true) continue;
+      assert.ok(c.hoe_gemeten && c.hoe_gemeten.length > 30,
+        `${id} zegt dat de grond is gemeten maar niet waar; dan is 'gemeten' een bewering`);
+    }
+  });
+
+  test('een grond uit het register geeft GEEN hoe_gemeten', () => {
+    /* De spiegel: zou een niet-nagemeten grond toch een meetverwijzing dragen,
+       dan leest hij als bewijs terwijl hij uit een bewijsveld komt dat kan zijn
+       verouderd — precies wat bij NET-01 gebeurde. */
+    for (const [id, c] of Object.entries(CLASSIFICATIE)) {
+      if (c.gemeten_in_deze_sessie === true) continue;
+      assert.equal(c.hoe_gemeten ?? null, null,
+        `${id} is niet in deze sessie gemeten en draagt toch een meetverwijzing`);
+    }
+  });
+
+  test('het aantal nagemeten gronden is niet nul en niet alles', () => {
+    /* Niet nul: dan is de hele classificatie afgeleid van bewijsvelden en erft
+       zij hun veroudering. Niet alles: dan beweert zij meer te hebben gemeten
+       dan er in één sessie te meten valt, en dat zou het onderscheid zinloos
+       maken. */
+    assert.ok(UITSLAG.gemeten_in_deze_sessie >= 5,
+      `slechts ${UITSLAG.gemeten_in_deze_sessie} gronden zijn nagemeten; dan rust de classificatie `
+      + 'vrijwel geheel op bewijsvelden');
+    assert.ok(UITSLAG.gemeten_in_deze_sessie < UITSLAG.geclassificeerd,
+      'elke grond zou in deze sessie zijn nagemeten; controleer dat dat werkelijk zo is');
+  });
+
+  test('elk genoemd toetsbestand in hoe_gemeten bestaat', () => {
+    /* Een verwijzing naar een toets die niet bestaat, is erger dan geen
+       verwijzing: zij leest als bewijs. */
+    const ontbrekend = [];
+    for (const [id, c] of Object.entries(CLASSIFICATIE)) {
+      for (const m of String(c.hoe_gemeten || '').matchAll(/[\w./-]+\.(?:test\.mjs|mjs|json)/g)) {
+        const pad = m[0];
+        if (!pad.includes('/')) continue;
+        if (!existsSync(resolve(WORTEL, pad))) ontbrekend.push(`${id} → ${pad}`);
+      }
+    }
+    assert.deepEqual(ontbrekend, [], 'een meetverwijzing wijst naar een bestand dat niet bestaat');
+  });
+});
+
+describe('de classificatie verhoogt geen status', () => {
+  test('er staat geen schrijfactie in de module', () => {
+    /* ─────── DEZE TOETS WERD ROOD OP ZIJN EIGEN BEWIJSMATERIAAL ─────────────
+       Hij haalde alleen commentaar weg en zocht daarna op `writeFileSync`. De
+       grond van SUB-01 in deze module bevat de TEKST "nul writeFileSync" — als
+       bewijs dat de audit niets wegschrijft — en de toets las dat als een
+       schrijfactie.
+
+       Dat onthulde iets groters: de docstring van `zonderCommentaar()` in
+       scripts/qa/statisch.mjs beloofde *"Commentaar en tekenreeksen eruit"* en
+       haalde alleen commentaar weg. Zesenveertig bestanden gebruiken die
+       functie. Die belofte is hersteld en er staat nu een
+       `zonderTekenreeksen()` naast, die hier wordt gebruikt — een naam in een
+       gegevensveld is geen code. */
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/gedeeltelijk.mjs'), 'utf8');
+    const code = zonderTekenreeksen(zonderCommentaar(bron));
+    for (const verboden of ['writeFileSync(', 'appendFileSync(', 'rmSync(', 'STATUS.']) {
+      assert.ok(!code.includes(verboden),
+        `gedeeltelijk.mjs gebruikt ${verboden}; deze module classificeert en verandert niets`);
+    }
+  });
+
+  test('en die controle ziet een ECHTE schrijfactie wel', () => {
+    /* De spiegel. Zonder haar bewijst de toets hierboven alleen dat de stripper
+       alles wegpoetst. */
+    const nep = "const grond = 'nul writeFileSync';\nwriteFileSync(pad, inhoud);\n";
+    const code = zonderTekenreeksen(zonderCommentaar(nep));
+    assert.ok(!code.includes("'nul writeFileSync'"), 'de tekenreeks is niet weggehaald');
+    assert.ok(code.includes('writeFileSync('), 'de echte schrijfactie is óók weggehaald');
+  });
+
+  test('elk geclassificeerd requirement staat nog op GEDEELTELIJK in het register', () => {
+    for (const u of UITSLAG.regels) {
+      const r = REQUIREMENTS.find((x) => x.id === u.id);
+      assert.equal(r.status, STATUS.GEDEELTELIJK,
+        `${u.id} staat op ${r.status} en wordt hier toch als gedeeltelijk geclassificeerd`);
+    }
+  });
+});

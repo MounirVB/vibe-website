@@ -61,11 +61,86 @@ export function codebestanden(map = WORTEL, uit = []) {
 
 const isToets = (pad) => /\/test\//.test(pad) || /\.test\.(mjs|js)$/.test(pad);
 
-/** Commentaar en tekenreeksen eruit; een naam in een string is geen code. */
+/**
+ * COMMENTAAR eruit. Tekenreeksen blijven staan.
+ *
+ * ───────── DE DOCSTRING HIERBOVEN LOOG, EN IS OP 4 DECEMBER 2026 HERSTELD ────
+ * Er stond: *"Commentaar en tekenreeksen eruit; een naam in een string is geen
+ * code."* Het tweede deel heeft deze functie nooit gedaan — zij haalt
+ * blokcommentaar en regelcommentaar weg en laat elke string ongemoeid.
+ *
+ * Dat is de vorm die in deze repository het vaakst een poort heeft laten
+ * doorlaten: een comment dat belooft wat de code niet doet. Zesenveertig
+ * bestanden gebruiken deze functie, achtentwintig importeren haar hier; wie op
+ * de belofte vertrouwde, dacht een naam in een string te hebben uitgesloten.
+ *
+ * Gemeten gevolg, op diezelfde dag: een toets op
+ * `docs/strategisch-dossier/gedeeltelijk.mjs` eiste dat die module geen
+ * `writeFileSync` gebruikt. Zij gebruikt hem niet — maar de TEKST "nul
+ * writeFileSync" stond in een van haar gegevensvelden, en de toets werd rood op
+ * zijn eigen bewijsmateriaal.
+ *
+ * HET GEDRAG IS NIET VERANDERD, met opzet. Deze functie strenger maken zou
+ * achtentwintig poorten in één keer anders laten meten, en sommige daarvan
+ * willen juist WEL naar een tekenreeks kijken — `publiekZonderVerwijzing()`
+ * hieronder zoekt naar paden, en die staan per definitie in strings. Wie
+ * tekenreeksen eruit wil, gebruikt `zonderTekenreeksen()` erbij.
+ */
 export function zonderCommentaar(bron) {
   return bron
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .split('\n').map((r) => r.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
+}
+
+/**
+ * TEKENREEKSEN eruit, met behoud van de regelindeling.
+ *
+ * Voor een controle die wil weten of de CODE iets doet, en niet of een naam
+ * ergens als gegeven staat. Een poort die `writeFileSync` verbiedt, hoort niet
+ * rood te worden op een toelichting waarin dat woord valt.
+ *
+ * Drie soorten aanhalingsteken, met escapes. De inhoud wordt vervangen door
+ * niets en de aanhalingstekens blijven staan, zodat de code syntactisch
+ * leesbaar blijft: `draai('x.mjs')` wordt `draai('')` en niet `draai(`.
+ *
+ * NIEUWE REGELS BLIJVEN BEWAARD. Een template-literal mag over meer regels
+ * lopen; zou die tot één teken worden samengetrokken, dan verschuift elk
+ * regelnummer ná die literal en wijst een bevinding naar de verkeerde regel.
+ *
+ * WAT ZIJ NIET IS: een parser. Een regex die `/` in een deling van een regex
+ * moet onderscheiden, bestaat niet; deze functie raakt `/`-literals niet aan en
+ * dat is voor de controles hier genoeg. Wie meer nodig heeft, hoort te parsen.
+ */
+export function zonderTekenreeksen(bron) {
+  let uit = '';
+  let i = 0;
+  const bewaarRegels = (tekst) => tekst.replace(/[^\n]/g, '');
+  while (i < bron.length) {
+    const c = bron[i];
+    if (c === "'" || c === '"' || c === '`') {
+      const aanhaling = c;
+      let j = i + 1;
+      let inhoud = '';
+      while (j < bron.length) {
+        if (bron[j] === '\\') { inhoud += bron.slice(j, j + 2); j += 2; continue; }
+        if (bron[j] === aanhaling) break;
+        /* Een niet-afgesloten enkele of dubbele quote op één regel is geen
+           literal maar een apostrof in commentaar dat al weg had moeten zijn.
+           Dan wordt hij overgeslagen in plaats van de rest van het bestand op
+           te eten. */
+        if (aanhaling !== '`' && bron[j] === '\n') { j = -1; break; }
+        inhoud += bron[j];
+        j += 1;
+      }
+      if (j === -1 || j >= bron.length) { uit += c; i += 1; continue; }
+      uit += aanhaling + bewaarRegels(inhoud) + aanhaling;
+      i = j + 1;
+      continue;
+    }
+    uit += c;
+    i += 1;
+  }
+  return uit;
 }
 
 /* ------------------------------------------------------------------- 1 */
