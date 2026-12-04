@@ -1,0 +1,824 @@
+/* ============================================================================
+   PSEO — DE TWAALF CONTROLES VAN §24, EN WAT 'PUBLICATIEGEREED' BETEKENT
+   ----------------------------------------------------------------------------
+   §24 vraagt twee dingen die op het eerste gezicht tegen elkaar in gaan:
+   "Maak iedere batch lokaal volledig publicatiegereed" én "Publiceer niet
+   zelfstandig". Die twee zijn te verenigen, en deze module is die vereniging:
+   zij meet of een artefact ALLES draagt wat een publiceerbare pagina draagt,
+   zonder het ergens heen te zetten waar het geserveerd wordt.
+
+   WAT HIER NIET OPNIEUW WORDT GEBOUWD — dit is de kern van de module, niet een
+   bijzin. Vijf van de zeven ontbrekende controles hadden hun mechanisme al in
+   deze repository; wat ontbrak was een POORT die het aanriep.
+
+     bronrechten   → `poortVoor()` en `rechtenVan()` in
+                     scripts/authority/producten/licentiepoort.mjs, die op hun
+                     beurt RECHTEN uit scripts/rapport/bronnen.mjs lezen. Er
+                     komt hier geen tweede rechtentabel.
+     actualiteit   → `verouderdWaarom()` in
+                     scripts/rapport/netbeheerder-intelligence.mjs. Die functie
+                     kent `geldig_tot`, een ontbrekende ophaaldatum, een te oude
+                     meting (MAX_OPHAALDAGEN) en een te oude brondatum
+                     (MAX_BRONDAGEN) al, elk met een eigen code. Er komt hier
+                     geen tweede vervalregel.
+     canonical     → `url()` en HOST uit scripts/seo/lib/paden.mjs.
+     structured    → `graaf()`, `organisatie()`, `website()`, `webpagina()` en
+       data          `kruimelpad()` uit scripts/seo/lib/schema.mjs.
+     mobiel        → de drie regels van poort 14 in scripts/seo/audit.mjs. Die
+                     poort heeft geen export, dus staan de regels hier als
+                     MOBIELE_REGELS — met een toets
+                     (test/publicatiegereed.test.mjs) die de broncode van
+                     audit.mjs leest en rood wordt zodra een van die drie regels
+                     daar verandert. Zonder die toets zou dit een tweede
+                     implementatie zijn die geen verbetering erft.
+
+   DE TWEE LAGEN, EN WAAROM HET ER TWEE ZIJN
+   Vijf van de twaalf controles zijn pas op een GERENDERD bestand te meten: een
+   canonical, een JSON-LD-graaf, interne links, mobiele werking en
+   indexeerbaarheid bestaan niet als eigenschap van een kandidaat. Zeven zijn
+   eigenschappen van de KANDIDAAT en horen te weigeren voordat er een bestand
+   is. Daarom:
+
+     laag KANDIDAAT  de zes bestaande poorten van besluit.mjs plus P7
+                     (bronrechten) en P8 (actualiteit), die deze module levert
+     laag ARTEFACT   `controleerArtefact()` hieronder, over de HTML zelf
+
+   EEN KANDIDAAT KAN LOKAAL BESTAAN EN TOCH NIET PUBLICEERBAAR ZIJN, en dat
+   onderscheid is gemeten en niet bedacht. Het transportvormenregister
+   (data/netbeheerders/transportvormen.json) staat in BUITEN_RECHTEN van de
+   licentiepoort op `publiek: false` met de reden "GEEN licentieverklaring
+   gemeten … Openbaar maken vraagt eerst een licentiebesluit". Een pilotbestand
+   dat daarop rust mag dus wél bestaan (stand INTERN) en mag NIET publiek
+   (publicatie_mogelijk false). P7 weigert daarom op een ONGEMETEN
+   rechtspositie en niet op een gemeten `publiek: false`; dat tweede is de grens
+   tussen de pilotvariant en de publicatiegerede variant in pagina.mjs.
+   ========================================================================== */
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { poortVoor, rechtenVan, UITGIFTE } from '../../authority/producten/licentiepoort.mjs';
+import { BRONNEN as GEBIEDSPROFIELBRONNEN } from '../../authority/producten/gemeenteprofielen.mjs';
+import {
+  verouderdWaarom, MAX_OPHAALDAGEN, MAX_BRONDAGEN,
+} from '../../rapport/netbeheerder-intelligence.mjs';
+import { HOST, url as routeUrl } from '../lib/paden.mjs';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const WORTEL = join(HIER, '..', '..', '..');
+export const ROUTESPAD = join(WORTEL, 'data', 'seo', 'routes.json');
+
+/* ============================================================================
+   DE TWAALF CONTROLES, LETTERLIJK UIT §24
+   ----------------------------------------------------------------------------
+   In de volgorde waarin §24 ze opsomt. `laag` zegt waar de controle leeft en
+   `waar` noemt de plek die hem werkelijk meet. Een controle zonder meetplek
+   bestaat hier niet: dan zou deze lijst beloven wat de code niet doet.
+   ========================================================================== */
+export const CONTROLES_24 = Object.freeze([
+  Object.freeze({
+    sleutel: 'unieke_informatiewaarde',
+    naam: 'Unieke informatiewaarde',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P2_EIGEN_INHOUD',
+  }),
+  Object.freeze({
+    sleutel: 'zoekintentie',
+    naam: 'Zoekintentie',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P1_VRAAGBEWIJS',
+  }),
+  Object.freeze({
+    sleutel: 'datakwaliteit',
+    naam: 'Datakwaliteit',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P4_RAPPORTAGEDEKKING',
+  }),
+  Object.freeze({
+    sleutel: 'bronrechten',
+    naam: 'Bronrechten',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P7_BRONRECHTEN via licentiepoort.poortVoor()',
+  }),
+  Object.freeze({
+    sleutel: 'actualiteit',
+    naam: 'Actualiteit',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P8_ACTUALITEIT via netbeheerder-intelligence.verouderdWaarom()',
+  }),
+  Object.freeze({
+    sleutel: 'semantische_uniciteit',
+    naam: 'Semantische uniciteit',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P6_UNICITEIT en P3_KANNIBALISATIE',
+  }),
+  Object.freeze({
+    sleutel: 'interne_links',
+    naam: 'Interne links',
+    laag: 'ARTEFACT',
+    waar: 'publicatiegereed.mjs controleerArtefact()',
+  }),
+  Object.freeze({
+    sleutel: 'canonicals',
+    naam: 'Canonicals',
+    laag: 'ARTEFACT',
+    waar: 'publicatiegereed.mjs controleerArtefact()',
+  }),
+  Object.freeze({
+    sleutel: 'structured_data',
+    naam: 'Structured data',
+    laag: 'ARTEFACT',
+    waar: 'publicatiegereed.mjs controleerArtefact()',
+  }),
+  Object.freeze({
+    sleutel: 'conversie',
+    naam: 'Conversie',
+    laag: 'KANDIDAAT',
+    waar: 'besluit.mjs P5_CONVERSIEWEG',
+  }),
+  Object.freeze({
+    sleutel: 'mobiele_werking',
+    naam: 'Mobiele werking',
+    laag: 'ARTEFACT',
+    waar: 'publicatiegereed.mjs controleerArtefact(), de drie regels van audit.mjs poort 14',
+  }),
+  Object.freeze({
+    sleutel: 'indexeerbaarheid',
+    naam: 'Indexeerbaarheid',
+    laag: 'ARTEFACT',
+    waar: 'publicatiegereed.mjs controleerArtefact()',
+  }),
+]);
+
+/** De vijf controles die alleen op een gerenderd bestand te meten zijn. */
+export const ARTEFACTCONTROLES = Object.freeze(
+  CONTROLES_24.filter((c) => c.laag === 'ARTEFACT').map((c) => c.sleutel)
+);
+
+/** De zeven controles die een eigenschap van de kandidaat zijn. */
+export const KANDIDAATCONTROLES = Object.freeze(
+  CONTROLES_24.filter((c) => c.laag === 'KANDIDAAT').map((c) => c.sleutel)
+);
+
+/* ============================================================================
+   BRONRECHTEN — CONTROLE 4
+   ----------------------------------------------------------------------------
+   Een kandidaat noemt zijn bronnen met naam en url, maar een url is geen
+   rechtspositie. De licentiepoort kent die wél, op een SLEUTEL. Deze tabel
+   verbindt de twee, en zij staat per familie omdat de familie weet welk
+   register zij leest — de kop van elke familiefunctie in entiteiten.mjs noemt
+   dat register bij naam.
+
+   ELKE SLEUTEL HIERONDER IS GEMETEN. `rechtenVan()` geeft voor elke sleutel een
+   post terug uit RECHTEN (scripts/rapport/bronnen.mjs) of uit BUITEN_RECHTEN
+   (licentiepoort.mjs); een sleutel die in geen van beide staat levert
+   `onbekend: true` op en dan weigert P7. Een familie die hier ontbreekt, levert
+   dus óók een weigering en nooit een stilzwijgend ja.
+
+   DE GEBIEDSFAMILIES ERVEN HUN SLEUTELS EN KIEZEN ZE NIET ZELF. Zij lezen
+   dezelfde gebiedsprofielen als het Authority-product
+   `gemeentelijke-energieprofielen`, en dat product heeft zijn rechtspositie al
+   vastgelegd in `BRONNEN`. Die lijst wordt hier GEÏMPORTEERD. Zou zij hier
+   opnieuw worden opgeschreven, dan konden twee plekken dezelfde data anders
+   wegen — en het verschil zou niet opvallen, want een gunstiger post leest als
+   een groene poort. Dit is ook de reden dat `pdok_locatieserver` daar NIET in
+   staat: zijn eigen RECHTEN-post zegt "uitsluitend als resolver gebruiken; de
+   getoonde gegevens komen uit de BAG", en de gemeentelijst wordt daarom aan
+   `cbs_gebiedsindelingen` toegerekend. Bij de familie `woonplaats` is de
+   resolver wél het product zelf, en daar staat hij dus.
+   ========================================================================== */
+export const RECHTENSLEUTELS_PER_FAMILIE = Object.freeze({
+  netbeheerder: Object.freeze([
+    Object.freeze({ sleutel: 'netbeheerder_register', waarvoor: 'het werkgebied per gemeente' }),
+    Object.freeze({ sleutel: 'transportvormenregister', waarvoor: 'de transportvormen en hun status' }),
+  ]),
+  transportvorm: Object.freeze([
+    Object.freeze({ sleutel: 'transportvormenregister', waarvoor: 'de vorm, haar status en haar benodigde gegevens' }),
+  ]),
+  verplichting: Object.freeze([
+    Object.freeze({ sleutel: 'wetten_overheid', waarvoor: 'de grondslag en het artikel' }),
+    Object.freeze({ sleutel: 'koop_sru', waarvoor: 'de officiële bekendmaking bij de grondslag' }),
+  ]),
+  gemeente: GEBIEDSPROFIELBRONNEN,
+  gemeente_product: GEBIEDSPROFIELBRONNEN,
+  bedrijventerrein: Object.freeze([
+    Object.freeze({ sleutel: 'ibis', waarvoor: 'de terreinen, hun oppervlak en hun peiljaar' }),
+  ]),
+  initiatief: Object.freeze([
+    Object.freeze({ sleutel: 'koop_sru', waarvoor: 'de officiële bekendmaking' }),
+  ]),
+  netbeheerder_gemeente: Object.freeze([
+    Object.freeze({ sleutel: 'netbeheerder_register', waarvoor: 'de netbeheerder van deze gemeente' }),
+    Object.freeze({ sleutel: 'cbs_gebiedsindelingen', waarvoor: 'de gemeentelijst en de provincie per gemeente' }),
+  ]),
+  provincie: Object.freeze([
+    Object.freeze({ sleutel: 'cbs_gebiedsindelingen', waarvoor: 'de provincielijst' }),
+  ]),
+  woonplaats: Object.freeze([
+    Object.freeze({ sleutel: 'pdok_locatieserver', waarvoor: 'de woonplaats en de gemeente waarin zij ligt' }),
+  ]),
+  vastgoedtype: Object.freeze([
+    Object.freeze({ sleutel: 'projecten_eigen', waarvoor: 'de eigen projectobjecten per vastgoedtype' }),
+  ]),
+});
+
+/**
+ * De rechtspositie van alle bronnen van één kandidaat.
+ *
+ * Twee uitkomsten die niet hetzelfde zijn, en het verschil is de hele reden dat
+ * deze functie bestaat:
+ *   `ok`                  er is voor ELKE bron een gemeten rechtspositie. Dit
+ *                         is de voorwaarde om het artefact lokaal te maken.
+ *   `publicatie_mogelijk` elke bron staat op `publiek: true`. Dit is de
+ *                         voorwaarde om het artefact publicatiegereed te maken.
+ */
+export function bronrechtenVan(kandidaat) {
+  const bronnen = RECHTENSLEUTELS_PER_FAMILIE[kandidaat.familie];
+  if (!bronnen) {
+    return {
+      ok: false,
+      publicatie_mogelijk: false,
+      stand: UITGIFTE.GESLOTEN,
+      posten: [],
+      credits: [],
+      weigeringen: [{
+        bron: '(geen)',
+        waarom: `familie '${kandidaat.familie}' noemt in RECHTENSLEUTELS_PER_FAMILIE geen enkele `
+          + 'bronsleutel, dus is er voor deze kandidaat geen gemeten rechtspositie',
+      }],
+      waarom: `voor familie '${kandidaat.familie}' is geen bronsleutel vastgelegd`,
+    };
+  }
+  const poort = poortVoor({ sleutel: `pseo:${kandidaat.familie}`, bronnen: [...bronnen] });
+  return {
+    ok: poort.ok,
+    publicatie_mogelijk: poort.publicatie_mogelijk,
+    stand: poort.stand,
+    posten: poort.posten,
+    credits: poort.credits,
+    voorwaarden: poort.voorwaarden,
+    weigeringen: poort.weigeringen,
+    waarom: poort.waarom,
+  };
+}
+
+/* ============================================================================
+   ACTUALITEIT — CONTROLE 5
+   ----------------------------------------------------------------------------
+   `verouderdWaarom()` verwacht een object met `geldig_tot` en een `bron` met
+   `opgehaald` en `datum_bron`. Een kandidaatbron heeft precies die velden,
+   alleen een laag platter. Deze functie vormt hem om en voegt niets toe: de
+   codes VERSTREKEN_GELDIGHEID, OUDE_METING, OUDE_BRON en DATUMVORM komen
+   onveranderd uit die module.
+
+   EEN BRON ZONDER OPHAALDATUM IS NIET ACTUEEL, en dat is geen strengheid maar
+   het punt. `verouderdWaarom()` geeft daar zelf OUDE_METING op met "de bron
+   draagt geen ophaaldatum". Gemeten op 3 december 2026 over de 78 kandidaten:
+   de families gemeente, gemeente_product en provincie droegen bronnen zonder
+   enige datum, omdat zij alleen `data/geo/*.json` als naam noemden. Dat is
+   dezelfde leemte als de ontbrekende gebiedsprofielkoppeling, en zij is daar
+   opgelost: het profiel draagt een peildatum per veld.
+   ========================================================================== */
+export const ACTUALITEIT = Object.freeze({
+  max_ophaaldagen: MAX_OPHAALDAGEN,
+  max_brondagen: MAX_BRONDAGEN,
+  herkomst: 'scripts/rapport/netbeheerder-intelligence.mjs — MAX_OPHAALDAGEN en MAX_BRONDAGEN',
+});
+
+/**
+ * De actualiteit van één kandidaat, per bron.
+ *
+ * @param {object} kandidaat
+ * @param {object} [opties]
+ * @param {string} [opties.nu] de peildatum als JJJJ-MM-DD. MEEGEVEN IN EEN
+ *        TOETS: een toets die `new Date()` laat beslissen, verandert van kleur
+ *        zonder dat de code verandert.
+ */
+export function actualiteitVan(kandidaat, { nu = null } = {}) {
+  const bronnen = kandidaat.bronnen || [];
+  const perBron = [];
+  for (const b of bronnen) {
+    const redenen = verouderdWaarom(
+      {
+        geldig_tot: b.geldig_tot ?? kandidaat.geldig_tot ?? null,
+        bron: { opgehaald: b.opgehaald ?? null, datum_bron: b.datum_bron ?? null },
+      },
+      nu ? { nu } : {}
+    );
+    perBron.push({ naam: b.naam || b.url || '(bron zonder naam)', redenen });
+  }
+  const verlopen = perBron.filter((x) => x.redenen.length);
+  return {
+    ok: bronnen.length > 0 && verlopen.length === 0,
+    bronnen_totaal: bronnen.length,
+    verlopen: verlopen.length,
+    per_bron: perBron,
+    grenzen: ACTUALITEIT,
+  };
+}
+
+/* ============================================================================
+   DE ARTEFACTCONTROLES — 7 TOT 9, 11 EN 12
+   ========================================================================== */
+
+/* De drie regels van poort 14 in scripts/seo/audit.mjs, in dezelfde orde.
+   `test/publicatiegereed.test.mjs` leest de broncode van audit.mjs en wordt rood
+   zodra een van deze drie daar verandert of verdwijnt; dan hoort deze tabel mee
+   te bewegen in plaats van stil uiteen te lopen. */
+export const MOBIELE_REGELS = Object.freeze([
+  Object.freeze({
+    sleutel: 'viewport',
+    /* De bron zet deze meta ZONDER spaties na de komma; een afwijkende vorm is
+       in poort 14 een bevinding en hier dus ook. */
+    patroon: /<meta name="viewport" content="width=device-width,initial-scale=1">/,
+    moet: true,
+    waarom: 'viewport-meta ontbreekt of wijkt af',
+  }),
+  Object.freeze({
+    sleutel: 'inline_vaste_breedte',
+    patroon: /style="[^"]*width:\s*\d{3,}px/i,
+    moet: false,
+    waarom: 'een inline vaste breedte van drie cijfers of meer laat een telefoon horizontaal schuiven',
+  }),
+  Object.freeze({
+    sleutel: 'tabel_zonder_schuif',
+    patroon: /<table/i,
+    moet: false,
+    tenzij: /ve-scroll-x/,
+    waarom: '<table> zonder ve-scroll-x om hem te laten schuiven',
+  }),
+]);
+
+/* DE ONDERGRENS VOOR INTERNE LINKS IS GEMETEN EN NIET GEKOZEN.
+   Meetwijze: per INDEX-route in data/seo/routes.json het aantal UNIEKE
+   href="/…"-verwijzingen binnen <main> die zelf een INDEX-route zijn.
+
+   Gemeten op 3 december 2026 over de 431 INDEX-routes:
+     · de 397 GEGENEREERDE pagina's halen 6 tot 67, mediaan 50; de laagste is
+       /kennis/kw-versus-kwh met 6;
+     · de 34 met de hand geschreven pagina's (`bestaand: true` in het register)
+       halen alle 0 — hun navigatie staat buiten <main>.
+   De ondergrens is dus de LAAGSTE waarde van de gegenereerde ijkpopulatie, zoals
+   PILOTDREMPEL in overlap.mjs ook op de bestaande populatie is gekalibreerd. De
+   34 handgeschreven pagina's zitten er met opzet niet in: hun nul zegt iets over
+   waar hun navigatie staat en niet over hoe goed zij verbonden zijn.
+
+   Gemeten op de 8 pilotbestanden van dezelfde dag: 1 href="/…" per pagina, en
+   DAARVAN NUL een INDEX-route. Die ene is de conversieknop naar `/aanvraag`, en
+   dat is geen defect: de map `aanvraag` staat in `UITGESLOTEN_MAPPEN` van
+   scripts/seo/classificeer.mjs, dus de aanvraagreis komt met opzet niet in
+   data/seo/routes.json en is dus ook geen indexeerbare pagina. Een verwijzing
+   naar de aanvraagreis is een CONVERSIEWEG — controle 10 van §24 — en geen
+   interne link in de zin van controle 7. De twee tellen hier dus apart, en
+   `interne_links` begint op een eerlijke nul in plaats van op een één die de
+   conversieknop dubbel meerekent. */
+export const INTERNE_LINKS = Object.freeze({
+  ondergrens: 6,
+  gemeten_op: '2026-12-03',
+  gegenereerd_laagste: 6,
+  gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
+  gegenereerd_mediaan: 50,
+  gegenereerd_hoogste: 67,
+  gegenereerd_aantal: 397,
+  bestaand_aantal: 34,
+  bestaand_hoogste: 0,
+});
+
+let _indexRoutes = null;
+let _routeRijen = null;
+
+/* WAAROM HIER EEN TWEEDE LEZER VAN routes.json STAAT, EN WAT HET VERSCHIL IS.
+   `besluit.mjs` leest dat bestand ook, in een eigen private `indexRoutes()`.
+   Die geeft de routes ZONDER leidende streep terug, want `isVrijgegeven()`
+   vergelijkt ze met de sleutels van `vrijgegeven` in publicatiebesluit.json, en
+   die staan daar zonder streep. Deze lezer geeft ze MET streep, want hij
+   vergelijkt ze met een `href="/…"` uit HTML. Een van de twee omvormen bij elke
+   vergelijking zou de val uit valkuil 3 terugbrengen: `/contact` en `contact`
+   zijn dan twee sleutels voor één route.
+
+   Hergebruiken kan hier niet: die functie is in besluit.mjs niet geëxporteerd,
+   en besluit.mjs IMPORTEERT deze module — een import de andere kant op maakt
+   een cirkel. Beide lezen hetzelfde bestand en beide filteren op
+   `staat === 'INDEX'`; `test/publicatiegereed.test.mjs` houdt vast dat de twee
+   verzamelingen dezelfde routes beschrijven. */
+
+/** De INDEX-routes uit het routeregister, als verzameling van `/route`. */
+export function indexRoutes(pad = ROUTESPAD) {
+  if (!_indexRoutes) {
+    const reg = existsSync(pad) ? JSON.parse(readFileSync(pad, 'utf8')) : { routes: [] };
+    _routeRijen = (reg.routes || []).filter((r) => r.staat === 'INDEX');
+    _indexRoutes = new Set(_routeRijen.map((r) => `/${r.route}`.replace(/\/+$/, '') || '/'));
+  }
+  return _indexRoutes;
+}
+
+/** De INDEX-rijen zelf, met hun soort en subsoort. */
+export function indexRijen(pad = ROUTESPAD) {
+  indexRoutes(pad);
+  return _routeRijen;
+}
+
+/** Alleen voor toetsen die een ander routeregister willen laten lezen. */
+export function herlaad() {
+  _indexRoutes = null;
+  _routeRijen = null;
+}
+
+/* ============================================================================
+   DE INTERNE LINKS VAN EEN PUBLICATIEGEREDE PAGINA
+   ----------------------------------------------------------------------------
+   §24 vraagt interne links; §22 verbiedt tekst toevoegen om een aantal te
+   halen. Die twee zijn hier verenigd door de links op RELATIE te kiezen en
+   nooit op aantal: elke link hieronder is er omdat hij over hetzelfde gebied of
+   hetzelfde onderwerp gaat, en als dat er minder dan `INTERNE_LINKS.ondergrens`
+   oplevert, dan MELDT de controle dat en wordt er geen link bij verzonnen.
+
+   ELKE LINK WORDT TEGEN HET ROUTEREGISTER GEHOUDEN. Een link naar een route die
+   niet als INDEX in data/seo/routes.json staat, is een link naar een pagina die
+   niet bestaat of niet geïndexeerd mag worden; die valt weg in plaats van in de
+   uitvoer te belanden.
+   ========================================================================== */
+
+/* Van een productsleutel van de classificatie naar de oplossingsroute die er
+   werkelijk over gaat. Alleen sleutels waarvoor zo'n route bestaat; de rest
+   levert geen link op in plaats van een gok. */
+export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
+  zon: 'systeem-zonnepanelen',
+  batterij: 'systeem-energieopslag',
+  laden: 'systeem-laadpalen',
+  ems: 'vibe-control',
+  aansluiting: 'netcongestie',
+  collectief: 'energy-hubs',
+});
+
+/* Woorden die in een routeslug niets onderscheiden en een valse verwantschap
+   zouden opleveren. `energie` treft bijna elke kennisroute. */
+const LEGE_WOORDEN = new Set([
+  'de', 'het', 'een', 'en', 'in', 'van', 'voor', 'met', 'op', 'bij', 'uw', 'u',
+  'energie', 'zakelijke', 'vibe', 'nederland', 'versus', 'uitgelegd',
+]);
+
+const woorden = (s) => String(s || '')
+  .toLowerCase()
+  .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .split(/[^a-z0-9]+/)
+  .filter((w) => w.length >= 4 && !LEGE_WOORDEN.has(w));
+
+/* HOE LANG EEN GEDEELDE STAM MOET ZIJN OM EEN VERBAND TE HETEN.
+   Zeven letters, en dat getal is op de routeslugs van deze site nagerekend in
+   `test/publicatiegereed.test.mjs`: bij zeven zijn de kortste stammen die
+   treffen 'laadpun', 'netcong' en 'transpo' en die staan alle drie voor een
+   echt onderwerp; bij zes treft 'ingen' uit 'oplossingen' en 'aansluitingen'
+   elkaar nog niet, maar begint 'opslag' ook 'dakopslag' te vinden. Een stam is
+   bovendien alleen geldig binnen een woord dat zelf minstens vier letters heeft
+   en niet in LEGE_WOORDEN staat. */
+export const STAMLENGTE = 7;
+
+/**
+ * De langste gedeelde letterreeks van twee woorden, of null wanneer die korter
+ * is dan STAMLENGTE.
+ *
+ * Twee woorden van hoogstens enkele tientallen letters, dus de eenvoudige
+ * dubbele lus is hier geen kostenpost en wel leesbaar.
+ */
+export function gedeeldeStam(a, b, lengte = STAMLENGTE) {
+  const x = String(a);
+  const y = String(b);
+  if (x.length < lengte || y.length < lengte) return null;
+  let beste = null;
+  for (let i = 0; i + lengte <= x.length; i += 1) {
+    for (let j = x.length; j - i >= lengte; j -= 1) {
+      const stuk = x.slice(i, j);
+      if (stuk.length <= (beste?.length || 0)) break;
+      if (y.includes(stuk)) { beste = stuk; break; }
+    }
+  }
+  return beste;
+}
+
+/**
+ * De interne links van een publicatiegerede pagina, met per link de reden.
+ *
+ * @returns {{route: string, url: string, tekst: string, waarom: string}[]}
+ */
+export function interneLinksVoor(kandidaat, { pad = ROUTESPAD } = {}) {
+  const index = indexRoutes(pad);
+  const rijen = indexRijen(pad);
+  const uit = [];
+  const gezien = new Set([`/${kandidaat.route}`.replace(/\/+$/, '')]);
+
+  const zet = (route, tekst, waarom) => {
+    const sleutel = `/${String(route).replace(/^\/+|\/+$/g, '')}` || '/';
+    if (gezien.has(sleutel)) return;
+    if (!index.has(sleutel)) return;
+    gezien.add(sleutel);
+    uit.push({ route: sleutel.replace(/^\//, ''), url: sleutel, tekst, waarom });
+  };
+
+  /* 1 · het gebied waarin deze pagina ligt, van klein naar groot. */
+  const geo = kandidaat.geografie || {};
+  if (kandidaat.gemeentecode) {
+    const rij = rijen.find((r) => r.subsoort === 'gemeente' && r.gemeentecode === kandidaat.gemeentecode);
+    if (rij) zet(rij.route, `De gemeentepagina van ${kandidaat.gemeentenaam || geo.naam}`, 'dezelfde gemeente');
+  }
+  if (kandidaat.provincie_slug) {
+    zet(`regios/${kandidaat.provincie_slug}`, `Alle gemeenten in ${kandidaat.provincie || kandidaat.provincie_slug}`, 'de provincie van dit gebied');
+  }
+  if (geo.niveau === 'gemeente' || geo.niveau === 'provincie' || geo.niveau === 'plaats') {
+    zet('regios', 'Alle regio\'s', 'de regiowortel');
+  }
+
+  /* 2 · de oplossing die bij elk product van deze pagina hoort. */
+  for (const p of kandidaat.product || []) {
+    const r = OPLOSSINGSROUTE_PER_PRODUCT[p];
+    if (r) zet(r, `Wat Vibe Energy met ${p} doet`, `het product '${p}' van deze pagina`);
+  }
+
+  /* 3 · kennis- en toepassingspagina's die een onderscheidend woord met deze
+         pagina delen. De woorden komen uit de intentie, de kop en de
+         entiteitsleutel van de kandidaat, niet uit zijn hele tekst: een hele
+         tekst deelt met alles iets.
+
+         TWEE TREFFERS ZIJN GELDIG EN DE TWEEDE IS DE BELANGRIJKSTE. Een gelijk
+         woord, en een GEDEELDE STAM van minstens `STAMLENGTE` letters. Een
+         regel op bevatten alleen is niet genoeg en dat is gemeten:
+         'congestieverzachter' en 'netcongestie' delen 'congestie', maar geen
+         van beide zit in het andere, dus vond een pagina over die vorm geen
+         verband met /kennis/netcongestie-uitgelegd en bleef zij op 3 links
+         staan. De conclusie zou zijn geweest dat er geen verwante pagina's
+         bestaan terwijl er twee zijn. */
+  const eigen = new Set([
+    ...woorden(kandidaat.intentie_primair),
+    ...woorden(kandidaat.h1),
+    ...woorden(kandidaat.entiteitsleutel),
+  ]);
+  /* DE STAM ZELF MAG GEEN LEEG WOORD ZIJN, en zonder die regel was de stamregel
+     erger dan geen stamregel. Gemeten op /verplichtingen/label-c-kantoor:
+     'energielabel' deelt met 'energieadvies', 'energiehandel',
+     'energieprestatie' en 'energieopslag' de stam 'energie', en de pagina kreeg
+     vier links naar onderwerpen waar zij niets mee te maken heeft. 'energie'
+     staat in LEGE_WOORDEN juist omdat het op deze site niets onderscheidt; die
+     lijst hoort dus ook voor de stam te gelden en niet alleen voor het hele
+     woord. */
+  const deelt = (a, b) => {
+    if (a === b) return true;
+    const stam = gedeeldeStam(a, b);
+    return stam !== null && !LEGE_WOORDEN.has(stam);
+  };
+  const verwant = [];
+  for (const r of rijen) {
+    if (r.subsoort !== 'kennis' && r.subsoort !== 'toepassing' && r.subsoort !== 'oplossing') continue;
+    const gedeeld = [];
+    for (const w of woorden(r.route)) {
+      for (const e of eigen) {
+        if (deelt(w, e)) { gedeeld.push(w); break; }
+      }
+    }
+    if (gedeeld.length) verwant.push({ route: r.route, gedeeld: [...new Set(gedeeld)] });
+  }
+  verwant.sort((a, b) => b.gedeeld.length - a.gedeeld.length || a.route.localeCompare(b.route));
+  for (const v of verwant) {
+    zet(v.route, `Over ${v.gedeeld.join(' en ')}`, `deelt het woord ${v.gedeeld.join(', ')} met deze pagina`);
+  }
+
+  /* 4 · de hub van de soort waarover deze pagina gaat. */
+  if (kandidaat.subjectmodule === 'wetgeving') zet('subsidies', 'Subsidies en regelingen', 'deze pagina gaat over een verplichting met een regeling erachter');
+  if (kandidaat.familie === 'bedrijventerrein') zet('sectoren/bedrijventerreinen', 'Bedrijventerreinen', 'dezelfde soort gebied');
+  zet('kennis', 'De kennisbank', 'de hub waaronder de achtergrond van dit onderwerp staat');
+  zet('toepassingen', 'De toepassingen', 'de hub met de situaties waarin dit speelt');
+
+  return uit;
+}
+
+const mainVan = (html) => (String(html).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [, ''])[1];
+
+/**
+ * De vijf artefactcontroles over één gerenderd bestand.
+ *
+ * @param {string} html
+ * @param {object} p
+ * @param {object} p.kandidaat
+ * @param {boolean} p.publicatiegereed  of dit bestand publicatiegereed HOORT te
+ *        zijn. Bij `false` is de pilotvorm de juiste vorm en meldt elke controle
+ *        dat met zijn reden — een pilotbestand dat een canonical draagt, is niet
+ *        van een publiceerbare pagina te onderscheiden en dat is precies het
+ *        verschil dat bewaakt moet worden (zie de kop van pagina.mjs).
+ * @param {Set<string>} [p.routes]  de INDEX-routes; standaard uit routes.json
+ */
+export function controleerArtefact(html, { kandidaat, publicatiegereed = false, routes = null } = {}) {
+  const s = String(html);
+  const main = mainVan(s);
+  const index = routes || indexRoutes();
+  const uit = {};
+
+  /* -- 8 · canonical ------------------------------------------------------- */
+  const canonical = (s.match(/<link rel="canonical" href="([^"]+)"/i) || [, null])[1];
+  const verwacht = routeUrl(kandidaat.route);
+  if (!publicatiegereed) {
+    uit.canonicals = {
+      ok: canonical === null,
+      waarom: canonical === null
+        ? 'geen canonical, en dat hoort zo op een pilotbestand: er is geen publieke URL om naar te verwijzen'
+        : `een pilotbestand draagt een canonical naar ${canonical}, en verwijst dus naar een URL die niet bestaat`,
+      meting: { canonical, publicatiegereed },
+    };
+  } else {
+    uit.canonicals = {
+      ok: canonical === verwacht,
+      waarom: canonical === verwacht
+        ? `canonical ${canonical}, gelijk aan de voorgenomen route`
+        : `canonical is ${canonical === null ? 'afwezig' : canonical} en niet ${verwacht}`,
+      meting: { canonical, verwacht, host: HOST },
+    };
+  }
+
+  /* -- 9 · structured data ------------------------------------------------- */
+  const blokken = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
+    .map((m) => m[1]);
+  const typen = [];
+  const stuk = [];
+  for (const b of blokken) {
+    try {
+      const j = JSON.parse(b);
+      for (const knoop of (j['@graph'] || [j])) {
+        if (knoop && knoop['@type']) typen.push(knoop['@type']);
+      }
+    } catch (e) {
+      stuk.push(e.message);
+    }
+  }
+  if (!publicatiegereed) {
+    uit.structured_data = {
+      ok: blokken.length === 0,
+      waarom: blokken.length === 0
+        ? 'geen JSON-LD, en dat hoort zo op een pilotbestand'
+        : `een pilotbestand draagt ${blokken.length} JSON-LD-blok(ken) met een @id op een host waar het bestand niet staat`,
+      meting: { blokken: blokken.length, typen },
+    };
+  } else {
+    uit.structured_data = {
+      ok: blokken.length > 0 && stuk.length === 0 && typen.includes('WebPage'),
+      waarom: !blokken.length
+        ? 'geen enkel <script type="application/ld+json">'
+        : stuk.length
+          ? `${stuk.length} JSON-LD-blok(ken) zijn geen geldige JSON: ${stuk[0]}`
+          : typen.includes('WebPage')
+            ? `${blokken.length} blok(ken) met de typen ${[...new Set(typen)].join(', ')}`
+            : `de graaf draagt ${[...new Set(typen)].join(', ') || 'geen enkel @type'} en geen WebPage`,
+      meting: { blokken: blokken.length, typen: [...new Set(typen)], onleesbaar: stuk },
+    };
+  }
+
+  /* -- 7 · interne links --------------------------------------------------- */
+  const hrefs = [...main.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map((m) => m[1]);
+  const intern = new Set(hrefs
+    .filter((h) => h.startsWith('/'))
+    .map((h) => h.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/')
+    .filter((h) => index.has(h)));
+  uit.interne_links = {
+    ok: intern.size >= INTERNE_LINKS.ondergrens,
+    waarom: intern.size >= INTERNE_LINKS.ondergrens
+      ? `${intern.size} unieke interne links in <main> die zelf een INDEX-route zijn (ondergrens ${INTERNE_LINKS.ondergrens})`
+      : `${intern.size} unieke interne links in <main>; de ondergrens is ${INTERNE_LINKS.ondergrens}, `
+        + `de laagste waarde van de ${INTERNE_LINKS.gegenereerd_aantal} gegenereerde pagina's `
+        + `(${INTERNE_LINKS.gegenereerd_laagste_route})`,
+    meting: { intern: intern.size, ondergrens: INTERNE_LINKS.ondergrens, voorbeelden: [...intern].slice(0, 5) },
+  };
+
+  /* -- 11 · mobiele werking ------------------------------------------------ */
+  const mobielFouten = [];
+  for (const r of MOBIELE_REGELS) {
+    const treft = r.patroon.test(s);
+    if (r.moet && !treft) mobielFouten.push(r.waarom);
+    if (!r.moet && treft && !(r.tenzij && r.tenzij.test(s))) mobielFouten.push(r.waarom);
+  }
+  uit.mobiele_werking = {
+    ok: mobielFouten.length === 0,
+    waarom: mobielFouten.length
+      ? mobielFouten.join('; ')
+      : `alle ${MOBIELE_REGELS.length} regels van audit.mjs poort 14 gehaald`,
+    meting: { fouten: mobielFouten, regels: MOBIELE_REGELS.map((r) => r.sleutel) },
+  };
+
+  /* -- 12 · indexeerbaarheid ----------------------------------------------- */
+  const robots = (s.match(/<meta name="robots" content="([^"]+)"/i) || [, null])[1];
+  const noindex = robots !== null && /noindex/i.test(robots);
+  if (!publicatiegereed) {
+    uit.indexeerbaarheid = {
+      ok: noindex === true,
+      waarom: noindex
+        ? `robots ${robots}, en dat hoort zo: dit bestand staat niet op de site`
+        : `een pilotbestand zonder noindex (robots: ${robots === null ? 'afwezig' : robots})`,
+      meting: { robots, noindex },
+    };
+  } else {
+    uit.indexeerbaarheid = {
+      ok: robots !== null && !noindex,
+      waarom: robots === null
+        ? 'geen robots-meta; een publicatiegereed bestand zegt expliciet dat het geïndexeerd mag worden'
+        : noindex
+          ? `robots ${robots} houdt deze pagina uit de index`
+          : `robots ${robots}`,
+      meting: { robots, noindex },
+    };
+  }
+
+  return uit;
+}
+
+/* ============================================================================
+   DE TWAALF VOOR ÉÉN KANDIDAAT, EN VOOR EEN HELE BATCH
+   ========================================================================== */
+
+/**
+ * Alle twaalf controles van §24 voor één kandidaat.
+ *
+ * De zeven kandidaatcontroles komen uit het besluit dat `besluit.mjs` al heeft
+ * genomen; zij worden hier NIET opnieuw gedraaid. Dat is geen efficiëntie maar
+ * een eis: twee plekken die dezelfde controle meten, lopen uiteen.
+ */
+export function controleerKandidaat(kandidaat, besluit, html, opties = {}) {
+  const poortVan = (naam) => besluit.poorten.find((p) => p.poort === naam) || null;
+  const uitPoort = (naam) => {
+    const p = poortVan(naam);
+    return p
+      ? { ok: p.ok, waarom: p.waarom, meting: p.meting }
+      : { ok: false, waarom: `poort ${naam} is niet gedraaid, en niet gedraaid is geen ja`, meting: null };
+  };
+
+  const artefact = html === null || html === undefined
+    ? null
+    : controleerArtefact(html, { kandidaat, ...opties });
+
+  const uit = {};
+  for (const c of CONTROLES_24) {
+    if (c.laag === 'ARTEFACT') {
+      uit[c.sleutel] = artefact
+        ? artefact[c.sleutel]
+        : {
+          ok: false,
+          waarom: 'er is geen gerenderd bestand, en zonder bestand is deze controle niet te meten',
+          meting: null,
+        };
+      continue;
+    }
+    switch (c.sleutel) {
+      case 'unieke_informatiewaarde': uit[c.sleutel] = uitPoort('P2_EIGEN_INHOUD'); break;
+      case 'zoekintentie': uit[c.sleutel] = uitPoort('P1_VRAAGBEWIJS'); break;
+      case 'datakwaliteit': uit[c.sleutel] = uitPoort('P4_RAPPORTAGEDEKKING'); break;
+      case 'bronrechten': uit[c.sleutel] = uitPoort('P7_BRONRECHTEN'); break;
+      case 'actualiteit': uit[c.sleutel] = uitPoort('P8_ACTUALITEIT'); break;
+      case 'conversie': uit[c.sleutel] = uitPoort('P5_CONVERSIEWEG'); break;
+      case 'semantische_uniciteit': {
+        const a = uitPoort('P6_UNICITEIT');
+        const b = uitPoort('P3_KANNIBALISATIE');
+        uit[c.sleutel] = {
+          ok: a.ok && b.ok,
+          waarom: a.ok && b.ok ? `${a.waarom} · ${b.waarom}` : [a.ok ? null : a.waarom, b.ok ? null : b.waarom].filter(Boolean).join(' · '),
+          meting: { uniciteit: a.meting, kannibalisatie: b.meting },
+        };
+        break;
+      }
+      default:
+        throw new Error(`controle '${c.sleutel}' heeft geen meetplek in controleerKandidaat()`);
+    }
+  }
+
+  const gehaald = CONTROLES_24.filter((c) => uit[c.sleutel].ok).length;
+  return {
+    controles: uit,
+    gehaald,
+    van: CONTROLES_24.length,
+    publicatiegereed: gehaald === CONTROLES_24.length,
+  };
+}
+
+/**
+ * De §24-controlelijst over een hele batch.
+ *
+ * @param {Array<{kandidaat: object, besluit: object, html: string|null}>} rijen
+ */
+export function controleerBatch(rijen, opties = {}) {
+  const perControle = {};
+  for (const c of CONTROLES_24) perControle[c.sleutel] = { ok: 0, niet_ok: 0 };
+  const perKandidaat = [];
+
+  for (const r of rijen) {
+    const u = controleerKandidaat(r.kandidaat, r.besluit, r.html ?? null, opties);
+    for (const c of CONTROLES_24) {
+      perControle[c.sleutel][u.controles[c.sleutel].ok ? 'ok' : 'niet_ok'] += 1;
+    }
+    perKandidaat.push({ url: r.kandidaat.url, familie: r.kandidaat.familie, ...u });
+  }
+
+  return {
+    kandidaten: rijen.length,
+    controles: CONTROLES_24.length,
+    publicatiegereed: perKandidaat.filter((k) => k.publicatiegereed).length,
+    per_controle: perControle,
+    per_kandidaat: perKandidaat,
+  };
+}
+
+/** Wat `rechtenVan()` van één sleutel zegt — voor de pagina en de uitvoer. */
+export { rechtenVan };

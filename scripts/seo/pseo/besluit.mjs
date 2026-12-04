@@ -11,11 +11,11 @@
    veranderen daar niets. Een engine die pagina's maakt omdat het kan, maakt dus
    aantoonbaar waardeloze pagina's.
 
-   Daarom staat hier een LADDER met tien standen en zes poorten. Elke poort
+   Daarom staat hier een LADDER met twaalf standen en acht poorten. Elke poort
    WEIGERT standaard: hij laat alleen door op een POSITIEVE meting. Een
    ontbrekende meting is nooit een stilzwijgend ja.
 
-   DE TIEN STANDEN
+   DE TWAALF STANDEN
      1  ALLEEN_DATABASE             de entiteit staat in een gemeten laag; er is
                                     geen pagina van gemaakt
      2  KANDIDAAT                   er is een paginaobject; nog geen poort gedraaid
@@ -28,10 +28,29 @@
                                     rapportage, of niet over dit onderwerp
      7  GEWEIGERD_GEEN_CONVERSIEWEG P5 — er is geen vlag die deze belofte mag doen
      8  GEWEIGERD_TE_VEEL_OVERLAP   P6 — de tekst zit in de band van de weerlegde as
-     9  WACHT_OP_VRIJGAVE           alle zes poorten door; het bestand is lokaal
+     9  GEWEIGERD_GEEN_BRONRECHT    P7 — voor een bron van deze kandidaat is geen
+                                    rechtspositie gemeten
+    10  GEWEIGERD_NIET_ACTUEEL      P8 — een bron draagt geen ophaaldatum, is te
+                                    lang niet opnieuw opgehaald, of haar
+                                    geldigheid is verstreken
+    11  WACHT_OP_VRIJGAVE           alle acht poorten door; het bestand is lokaal
                                     gemaakt en wacht op een mens
-    10  GEPUBLICEERD                een mens heeft vrijgegeven EN de route staat
+    12  GEPUBLICEERD                een mens heeft vrijgegeven EN de route staat
                                     als INDEX in data/seo/routes.json
+
+   WAAROM ER TWEE POORTEN BIJ ZIJN GEKOMEN. §24 somt twaalf controles per batch
+   op. Zes poorten dekten daarvan vijf; bronrechten en actualiteit hadden geen
+   poort, en de overige vijf (interne links, canonicals, structured data,
+   mobiele werking, indexeerbaarheid) zijn pas op een gerenderd bestand te meten
+   en staan daarom in `publicatiegereed.mjs`. Bronrechten werd tot dan toe
+   alleen als PROXY gemeten: `p2EigenInhoud` eist een bron met url én
+   ophaaldatum, en een url is geen licentie. Actualiteit was een waarschuwing en
+   nooit een weigering.
+
+   P7 EN P8 BOUWEN NIETS NA. P7 roept `poortVoor()` van de bestaande
+   licentiepoort aan, P8 roept `verouderdWaarom()` van de bestaande
+   netbeheerder-intelligence aan. Beide via `publicatiegereed.mjs`, dat de
+   kandidaatvorm naar de vorm van die twee functies brengt en verder niets doet.
 
    STAND 10 IS VOOR DEZE ENGINE ONBEREIKBAAR, EN DAT IS HET ONTWERP.
    `data/seo/publicatiebesluit.json` zegt het al: "Zonder een regel in
@@ -46,6 +65,9 @@
                                         definitie van poort 11 in audit.mjs
      · de rapportagedekking           → scripts/seo/pseo/dekking.mjs, gemeten met
                                         scripts/rapport/engine.mjs
+     · de bronrechten en de actualiteit → scripts/seo/pseo/publicatiegereed.mjs,
+                                        dat op zijn beurt de licentiepoort en
+                                        netbeheerder-intelligence aanroept
      · het vrijgavebesluit            → data/seo/publicatiebesluit.json
    ========================================================================== */
 import { readFileSync, existsSync } from 'node:fs';
@@ -60,6 +82,7 @@ import {
 import { dekkingVoor } from './dekking.mjs';
 import { ADVIES } from './entiteiten.mjs';
 import { hoofdtekstVan } from './pagina.mjs';
+import { bronrechtenVan, actualiteitVan } from './publicatiegereed.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
@@ -75,6 +98,8 @@ export const STATUS = Object.freeze({
   GEWEIGERD_GEEN_RAPPORTAGE: 'GEWEIGERD_GEEN_RAPPORTAGE',
   GEWEIGERD_GEEN_CONVERSIEWEG: 'GEWEIGERD_GEEN_CONVERSIEWEG',
   GEWEIGERD_TE_VEEL_OVERLAP: 'GEWEIGERD_TE_VEEL_OVERLAP',
+  GEWEIGERD_GEEN_BRONRECHT: 'GEWEIGERD_GEEN_BRONRECHT',
+  GEWEIGERD_NIET_ACTUEEL: 'GEWEIGERD_NIET_ACTUEEL',
   WACHT_OP_VRIJGAVE: 'WACHT_OP_VRIJGAVE',
   GEPUBLICEERD: 'GEPUBLICEERD',
 });
@@ -89,6 +114,8 @@ export const STATUSVOLGORDE = Object.freeze([
   STATUS.GEWEIGERD_GEEN_RAPPORTAGE,
   STATUS.GEWEIGERD_GEEN_CONVERSIEWEG,
   STATUS.GEWEIGERD_TE_VEEL_OVERLAP,
+  STATUS.GEWEIGERD_GEEN_BRONRECHT,
+  STATUS.GEWEIGERD_NIET_ACTUEEL,
   STATUS.WACHT_OP_VRIJGAVE,
   STATUS.GEPUBLICEERD,
 ]);
@@ -101,6 +128,8 @@ export const POORTSTATUS = Object.freeze({
   P4_RAPPORTAGEDEKKING: STATUS.GEWEIGERD_GEEN_RAPPORTAGE,
   P5_CONVERSIEWEG: STATUS.GEWEIGERD_GEEN_CONVERSIEWEG,
   P6_UNICITEIT: STATUS.GEWEIGERD_TE_VEEL_OVERLAP,
+  P7_BRONRECHTEN: STATUS.GEWEIGERD_GEEN_BRONRECHT,
+  P8_ACTUALITEIT: STATUS.GEWEIGERD_NIET_ACTUEEL,
 });
 
 /* -------------------------------------------------------- het vrijgavebesluit */
@@ -491,6 +520,117 @@ export function p6Uniciteit(k, { wortel = WORTEL, conversie = null, extra = null
   };
 }
 
+/* -- P7 · is er voor elke bron een GEMETEN rechtspositie? -------------------- */
+
+/**
+ * HET VERSCHIL TUSSEN 'GEEN RECHTSPOSITIE' EN 'NIET OPENBAAR' IS HIER DE HELE
+ * POORT, en het is een gemeten verschil en geen nuance.
+ *
+ * `poortVoor()` in de licentiepoort geeft twee uitkomsten:
+ *   `ok`                   voor elke bron is er een post, in RECHTEN of in
+ *                          BUITEN_RECHTEN. Een sleutel die in geen van beide
+ *                          staat levert `onbekend: true` en dan is er niemand
+ *                          die de rechten van die bron heeft bekeken.
+ *   `publicatie_mogelijk`  elke post staat op `publiek: true`.
+ *
+ * DEZE POORT WEIGERT OP HET EERSTE EN NIET OP HET TWEEDE. Een pilotbestand is
+ * een intern werkstuk; het transportvormenregister staat met een GEMETEN reden
+ * op `publiek: false` ("GEEN licentieverklaring gemeten … Openbaar maken vraagt
+ * eerst een licentiebesluit") en dat verbiedt een intern werkstuk niet. Zou
+ * deze poort op `publicatie_mogelijk` weigeren, dan vielen 46 van de 84
+ * kandidaten weg op een beslissing die een mens nog moet nemen, en dan is de
+ * poort geen meting meer maar een vooruitlopen op een licentiebesluit.
+ *
+ * `publicatie_mogelijk` is daarom NIET weggelaten maar verplaatst: het is de
+ * grens tussen de pilotvariant en de publicatiegerede variant in `pagina.mjs`,
+ * en het staat in de meting van deze poort zodat het zichtbaar blijft.
+ */
+export function p7Bronrechten(k) {
+  let r;
+  try {
+    r = bronrechtenVan(k);
+  } catch (e) {
+    return { ok: false, waarom: `de licentiepoort gooide een uitzondering: ${e.message}`, meting: null };
+  }
+  if (!r.ok) {
+    return {
+      ok: false,
+      waarom: `${r.weigeringen.length} bron(nen) zonder gemeten rechtspositie: `
+        + r.weigeringen.map((w) => `${w.bron} — ${w.waarom}`).join('; '),
+      meting: { stand: r.stand, weigeringen: r.weigeringen, publicatie_mogelijk: r.publicatie_mogelijk },
+    };
+  }
+  const nietPubliek = r.posten.filter((p) => !p.publiek);
+  return {
+    ok: true,
+    waarom: `voor alle ${r.posten.length} bronnen is er een gemeten rechtspositie (stand ${r.stand})`
+      + `${nietPubliek.length
+        ? `. NIET PUBLICATIEGEREED: ${nietPubliek.map((p) => p.sleutel).join(', ')} staat op publiek: false, dus mag dit werkstuk lokaal bestaan en niet openbaar`
+        : '. Elke bron staat op publiek: true, dus mag een publicatiegerede variant'}`,
+    meting: {
+      stand: r.stand,
+      publicatie_mogelijk: r.publicatie_mogelijk,
+      bronnen: r.posten.map((p) => ({ sleutel: p.sleutel, publiek: p.publiek, in_rechten: p.in_rechten })),
+      credits: r.credits,
+      niet_publiek: nietPubliek.map((p) => p.sleutel),
+    },
+    bronrechten: r,
+  };
+}
+
+/* -- P8 · is de inhoud op de peildatum nog actueel? -------------------------- */
+
+/**
+ * `verouderdWaarom()` doet het werk; deze poort kiest alleen WAT een weigering
+ * is.
+ *
+ * EEN KANDIDAAT ZONDER ENIGE BRON WEIGERT OOK. Nul bronnen levert nul
+ * verouderde bronnen op, en zonder deze regel leest die nul als "niets
+ * verlopen" — dezelfde val als een lege lijst die als volledig leest.
+ *
+ * @param {object} k
+ * @param {object} [opties]
+ * @param {string} [opties.nu] de peildatum als JJJJ-MM-DD. Een toets geeft hem
+ *        mee; zonder hem beslist de systeemklok en verandert de uitkomst zonder
+ *        dat de code verandert.
+ */
+export function p8Actualiteit(k, { nu = null } = {}) {
+  let a;
+  try {
+    a = actualiteitVan(k, { nu });
+  } catch (e) {
+    return { ok: false, waarom: `de actualiteitsmeting gooide een uitzondering: ${e.message}`, meting: null };
+  }
+  if (!a.bronnen_totaal) {
+    return {
+      ok: false,
+      waarom: 'deze kandidaat noemt geen enkele bron, dus is er niets waarvan de actualiteit te meten valt',
+      meting: { bronnen_totaal: 0, verlopen: 0, grenzen: a.grenzen },
+    };
+  }
+  if (a.verlopen) {
+    const eerste = a.per_bron.find((x) => x.redenen.length);
+    return {
+      ok: false,
+      waarom: `${a.verlopen} van de ${a.bronnen_totaal} bronnen is niet actueel. `
+        + `${eerste.naam}: ${eerste.redenen.map((r) => `${r.code} — ${r.waarom}`).join('; ')}`,
+      meting: {
+        bronnen_totaal: a.bronnen_totaal,
+        verlopen: a.verlopen,
+        per_bron: a.per_bron.filter((x) => x.redenen.length),
+        grenzen: a.grenzen,
+      },
+    };
+  }
+  return {
+    ok: true,
+    waarom: `alle ${a.bronnen_totaal} bronnen dragen een ophaaldatum binnen `
+      + `${a.grenzen.max_ophaaldagen} dagen, geen verstreken geldigheid en geen brondatum ouder dan `
+      + `${a.grenzen.max_brondagen} dagen`,
+    meting: { bronnen_totaal: a.bronnen_totaal, verlopen: 0, grenzen: a.grenzen },
+  };
+}
+
 /* ============================================================================
    HET BESLUIT
    ========================================================================== */
@@ -502,24 +642,27 @@ export const POORTEN = Object.freeze([
   ['P4_RAPPORTAGEDEKKING', p4Rapportagedekking],
   ['P5_CONVERSIEWEG', p5Conversieweg],
   ['P6_UNICITEIT', p6Uniciteit],
+  ['P7_BRONRECHTEN', p7Bronrechten],
+  ['P8_ACTUALITEIT', p8Actualiteit],
 ]);
 
 /**
  * Het besluit over één kandidaat.
  *
- * ALLE ZES POORTEN DRAAIEN, OOK NA EEN WEIGERING. De stand volgt uit de EERSTE
+ * ALLE ACHT POORTEN DRAAIEN, OOK NA EEN WEIGERING. De stand volgt uit de EERSTE
  * weigering — dat houdt de uitkomst voorspelbaar — maar een mens die moet
- * nareken wil alle zes uitslagen zien en niet alleen de eerste. Een poort die
+ * nareken wil alle acht uitslagen zien en niet alleen de eerste. Een poort die
  * na een eerdere weigering niet meer kan meten (P6 heeft de conversieweg van P5
  * nodig) meldt dat als zijn reden.
  *
- * @returns {{status, reden, poorten, conversie, tekstShingles}}
+ * @returns {{status, reden, poorten, conversie, tekstShingles, bronrechten}}
  */
 export function beslis(k, opties = {}) {
   const poorten = [];
   let eerste = null;
   let conversie = null;
   let tekstShingles = null;
+  let bronrechten = null;
 
   for (const [naam, fn] of POORTEN) {
     const extraOpties = naam === 'P6_UNICITEIT' ? { ...opties, conversie } : opties;
@@ -531,6 +674,7 @@ export function beslis(k, opties = {}) {
     }
     if (naam === 'P5_CONVERSIEWEG' && uit.conversie) conversie = uit.conversie;
     if (naam === 'P6_UNICITEIT' && uit.tekstShingles) tekstShingles = uit.tekstShingles;
+    if (naam === 'P7_BRONRECHTEN' && uit.bronrechten) bronrechten = uit.bronrechten;
     poorten.push({ poort: naam, ok: uit.ok, waarom: uit.waarom, meting: uit.meting ?? null });
     if (!uit.ok && !eerste) eerste = naam;
   }
@@ -544,30 +688,33 @@ export function beslis(k, opties = {}) {
       poorten,
       conversie,
       tekstShingles,
+      bronrechten,
     };
   }
 
   if (isVrijgegeven(k.route)) {
     return {
       status: STATUS.GEPUBLICEERD,
-      reden: `alle zes poorten door, en een mens heeft ${k.route} vrijgegeven in `
+      reden: `alle ${POORTEN.length} poorten door, en een mens heeft ${k.route} vrijgegeven in `
         + 'data/seo/publicatiebesluit.json terwijl de route als INDEX in data/seo/routes.json staat',
       geweigerd_door: null,
       poorten,
       conversie,
       tekstShingles,
+      bronrechten,
     };
   }
 
   return {
     status: STATUS.WACHT_OP_VRIJGAVE,
-    reden: 'alle zes poorten door. De pagina is lokaal gemaakt en wacht op een mens: zonder regel '
-      + `voor '${k.route}' onder \`vrijgegeven\` in data/seo/publicatiebesluit.json komt hij nooit op `
-      + 'INDEX. Deze engine kan dat bestand niet schrijven',
+    reden: `alle ${POORTEN.length} poorten door. De pagina is lokaal gemaakt en wacht op een mens: `
+      + `zonder regel voor '${k.route}' onder \`vrijgegeven\` in data/seo/publicatiebesluit.json komt `
+      + 'hij nooit op INDEX. Deze engine kan dat bestand niet schrijven',
     geweigerd_door: null,
     poorten,
     conversie,
     tekstShingles,
+    bronrechten,
   };
 }
 

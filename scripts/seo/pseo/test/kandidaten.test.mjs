@@ -27,7 +27,7 @@ import {
   alleKandidaten, kandidaatVoor, routeVoor, FAMILIE_RAPPORTAGETYPE, bewijssterkte,
 } from '../kandidaten.mjs';
 import { paginaHtml, hoofdtekstVan } from '../pagina.mjs';
-import { beslis, beslisAlles, STATUS } from '../besluit.mjs';
+import { beslis, beslisAlles, STATUS, POORTEN } from '../besluit.mjs';
 import {
   conversieVoor, vlagVoor, VERBODEN_BELOFTEN, noemtProduct, classificatie,
 } from '../../conversie.mjs';
@@ -291,7 +291,7 @@ test('elke gerenderde pagina staat op noindex, nofollow en zegt dat zij niet gep
   }
 });
 
-test('elke gerenderde pagina draagt alle zes poorten met hun uitslag', () => {
+test('elke gerenderde pagina draagt alle poorten met hun uitslag', () => {
   for (const b of DOORGEKOMEN) {
     const html = paginaHtml(b.kandidaat, b.besluit, b.besluit.conversie);
     for (const p of b.besluit.poorten) {
@@ -406,6 +406,6 @@ test('geen enkele gemeente- of gemeente×productkandidaat komt door', () => {
 test('beslis() op een kandidaat met een kapot veld weigert in plaats van te crashen', () => {
   const b = beslis({ ...KANDIDATEN[0], feiten: null, bronnen: null, blokken: null });
   assert.ok(b.status.startsWith('GEWEIGERD'));
-  assert.equal(b.poorten.length, 6);
+  assert.equal(b.poorten.length, POORTEN.length);
   for (const p of b.poorten) assert.ok(p.waarom.length > 5);
 });
