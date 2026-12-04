@@ -6,8 +6,17 @@
    licentiepoorten (K13–K15), financiële berekeningen (K16, K22, K23) en
    dashboardautorisatie (K17–K19).
 
-   DIT BESTAND VOEGT ER ACHT TOE, en het noemt aan het eind met evenveel
-   nadruk welke zeven klassen nog NIET gedekt zijn en waarom.
+   DIT BESTAND VOEGT ER TIEN TOE, en het noemt aan het eind met evenveel
+   nadruk welke klassen nog NIET gedekt zijn en waarom. De getallen worden
+   nergens opgeschreven behalve hier: `scripts/mutatieproef.mjs` rekent
+   `18 - KLASSEN_63_ONGEDEKT.length` uit de lijst zelf, zodat een klasse die
+   erbij komt of afgaat niet op twee plekken hoeft te worden bijgewerkt.
+
+   OP 4 DECEMBER 2026 ZIJN ER TWEE KLASSEN AFGEGAAN: CTA-nulmeting (M63-10) en
+   Conversie-integratie (M63-11). Hun grond was dat er een GELIJKTIJDIGE
+   werkstroom in de SEO-laag werkte — een planningsgrond, geen technische. In
+   een eigen werkboom is die grond vervallen; beide mutanten zijn geplaatst,
+   op hun bundel gedraaid en gedood.
 
    WAAROM DIT EEN APART BESTAND IS. `scripts/mutatieproef.mjs` is het HARNAS en
    `scripts/qa/mutatie-aanvullingen.mjs` draagt de aanvullingen van een eerdere
@@ -197,6 +206,62 @@ export const KLASSEN_63 = [
     van: '  return { ok: gemist.length === 0, uitkomsten, gemist };',
     naar: '  return { ok: true, uitkomsten, gemist: [] };',
   },
+
+  /* ====================================================================== 9
+     CTA-NULMETING — de klasse die hierna NIET meer onder
+     `KLASSEN_63_ONGEDEKT` staat.
+
+     DE GROND DIE DAAR STOND, IS VERVALLEN. Hij luidde: "een mutatie plaatsen in
+     een bestand dat tegelijk verandert, levert een uitslag op die niets meet",
+     omdat er op 3 december 2026 een gelijktijdige werkstroom in de SEO-laag
+     werkte. Dat was een planningsgrond en geen technische, en zij geldt niet
+     meer: deze mutatie is in een eigen werkboom geplaatst en nagemeten.
+
+     WAT ZIJ KAPOT MAAKT. `vergelijk()` is de hele grendel onder de
+     onveranderlijkheid: hij vindt een bestaand record dat is GEWIJZIGD, en de
+     CLI weigert op die uitkomst met exit 1. Zet de vergelijking uit en elk
+     bestaand record is stil overschrijfbaar — precies de cirkel die
+     `cta-nulmeting.json` moest doorbreken.
+
+     NAGEMETEN OP 4 DECEMBER 2026, op de bundel zelf: met de mutant 7 van de 12
+     toetsen groen en 5 rood (waaronder `vergelijk() scheidt BIJGEKOMEN van
+     GEWIJZIGD` en `de CLI weigert een bestaand record te overschrijven, met
+     exit 1`); zonder de mutant 12 van de 12 groen. De mutant wordt dus
+     GEDOOD. */
+  {
+    id: 'M63-10', groep: 'kritiek', bundels: ['ctanulmeting'],
+    waarom: 'de onveranderlijkheid van de CTA-nulmeting valt weg: een bestaand record dat verandert '
+      + 'wordt niet meer als GEWIJZIGD gemeld, en de CLI weigert dus niet',
+    bestand: 'scripts/seo/cta-nulmeting.mjs',
+    van: '    if (stabiel(p) !== stabiel(o)) gewijzigd.push(url);',
+    naar: '    if (false) gewijzigd.push(url);',
+  },
+
+  /* ===================================================================== 10
+     CONVERSIE-INTEGRATIE — dezelfde vervallen grond als bij de CTA-nulmeting.
+
+     DEZE MUTATIE DRAAIT EEN GEMETEN REPARATIE TERUG. De voorwaarde onder de
+     droogloopmelding was `!SCHRIJF && !TERUG`. Gevolg: `--terug` zonder
+     `--schrijf` drukte een volledige uitslag af, meldde "AANGESLOTEN = 0 van
+     448" en raakte geen enkel bestand aan — en dat las als een GESLAAGDE
+     terugdraai. De kop van `integreer-conversie.mjs` schrijft erbij dat er in
+     deze repository een omkeerbaarheidsproef op is gebaseerd met de verkeerde
+     conclusie.
+
+     Blijft deze mutant leven, dan kan die stille no-op terugkomen. Valkuil 12
+     omgekeerd: een toets die de REPARATIE vasthoudt in plaats van het defect.
+
+     NAGEMETEN OP 4 DECEMBER 2026: met de mutant 9 van de 10 toetsen groen en 1
+     rood (`--terug zonder --schrijf meldt DROOGLOOP en schrijft niets`); zonder
+     de mutant 10 van de 10 groen. */
+  {
+    id: 'M63-11', groep: 'kritiek', bundels: ['conversieintegratie'],
+    waarom: 'een terugdraai zonder --schrijf meldt geen DROOGLOOP meer: een volledige uitslag zonder '
+      + 'één geschreven bestand leest als een geslaagde terugdraai',
+    bestand: 'scripts/seo/integreer-conversie.mjs',
+    van: 'if (!SCHRIJF) {\n  console.log(TERUG',
+    naar: 'if (!SCHRIJF && !TERUG) {\n  console.log(TERUG',
+  },
 ];
 
 /**
@@ -233,10 +298,15 @@ export const KLASSEN_63_BUNDELS = {
   leadassen: 'api/test/lead-assen.test.mjs',
   privacy: 'scripts/qa/privacy/test/keten-privacy.test.mjs',
   secretaudit: 'scripts/release/test/secretaudit.test.mjs',
+  /* DE TWEE SEO-BUNDELS, en beide zijn op 4 december 2026 nagemeten door de
+     mutant te PLAATSEN en de bundel te draaien — niet door de code te lezen.
+     Zie de toelichting bij M63-10 en M63-11 voor de getallen. */
+  ctanulmeting: 'scripts/seo/test/cta-nulmeting.test.mjs',
+  conversieintegratie: 'scripts/seo/test/integratie-duurzaamheid.test.mjs',
 };
 
 /* ============================================================================
-   DE ZEVEN KLASSEN DIE NOG NIET GEDEKT ZIJN, EN WAAROM
+   DE KLASSEN DIE NOG NIET GEDEKT ZIJN, EN WAAROM
    ----------------------------------------------------------------------------
    §63 eist dat iedere overgeslagen of niet-detecteerbare mutatie AFZONDERLIJK
    wordt gerapporteerd. Dat geldt ook voor een klasse waarvoor nog geen mutatie
@@ -246,19 +316,20 @@ export const KLASSEN_63_BUNDELS = {
    hem zelf kan afdrukken en hij niet stil veroudert.
    ========================================================================== */
 export const KLASSEN_63_ONGEDEKT = [
-  {
-    klasse: 'CTA-nulmeting',
-    waarom:
-      'de nulmeting ligt in `data/seo/cta-nulmeting.json` en wordt door `scripts/seo/cta-nulmeting.mjs` '
-      + 'gemaakt. Een mutatie daarop raakt de SEO-laag, en daar werkte op 3 december 2026 een '
-      + 'gelijktijdige werkstroom; een mutatie plaatsen in een bestand dat tegelijk verandert, '
-      + 'levert een uitslag op die niets meet.',
-  },
-  {
-    klasse: 'Conversie-integratie',
-    waarom: 'zelfde grond als CTA-nulmeting: `scripts/seo/integreer-conversie.mjs` en '
-      + '`data/seo/conversie-integratie.json`.',
-  },
+  /* ========================================================================
+     CTA-NULMETING EN CONVERSIE-INTEGRATIE STAAN HIER NIET MEER.
+     ------------------------------------------------------------------------
+     Hun grond was: "daar werkte op 3 december 2026 een gelijktijdige
+     werkstroom; een mutatie plaatsen in een bestand dat tegelijk verandert,
+     levert een uitslag op die niets meet." Dat is een PLANNINGSGROND en geen
+     technische, en zij is vervallen: M63-10 en M63-11 zijn in een eigen
+     werkboom geplaatst, op hun bundel gedraaid en teruggedraaid, en beide
+     worden GEDOOD. De getallen staan bij de mutaties zelf.
+
+     DE VIJF HIERONDER BLIJVEN, met hun oorspronkelijke grond. Een klasse uit
+     deze lijst halen is alleen eerlijk nadat de mutatieproef over die klasse
+     is gedraaid en de mutant dood is — niet omdat de reden oud klinkt.
+     ==================================================================== */
   {
     klasse: 'Zoekintentie',
     waarom: 'zelfde grond: de zoekintentie zit in de SEO-classificatie '

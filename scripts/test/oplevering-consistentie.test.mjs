@@ -306,7 +306,11 @@ describe('grens 2b · elke mutatie noemt een bundel die BESTAAT', () => {
     }
   });
 
-  test('de zeven ONGEDEKTE §63-klassen dragen elk een reden van betekenis', async () => {
+  /* GEEN TELWOORD IN DE NAAM. Hij heette 'de zeven ONGEDEKTE §63-klassen', en
+     dat getal is op 4 december 2026 vijf geworden toen CTA-nulmeting en
+     Conversie-integratie werden gedekt. Een naam met een getal veroudert stil;
+     de lijst is de noemer. */
+  test('elke ONGEDEKTE §63-klasse draagt een reden van betekenis', async () => {
     /* §63 eist dat iedere overgeslagen of niet-detecteerbare mutatie
        afzonderlijk wordt gerapporteerd. Dat geldt ook voor een klasse waarvoor
        nog geen mutatie bestaat: '11 van de 18' zonder noemer is precies het
