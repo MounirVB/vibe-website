@@ -211,20 +211,41 @@ describe('2 · een bron die niemand gebruikt wordt gemeld', () => {
       'het nieuwe bestand noemt de bronhouder en de hoster apart; daar is niets te kiezen');
   });
 
-  test('wetten_overheid is de ENIGE bron die nog ongebruikt is MET voorbehoud', () => {
-    /* De helft van de oude toets die nog wél iets meet. Vóór de
-       bedrijventerreinenlaag stonden hier twee bronnen; nu één. Komt er een
-       derde bij, of valt deze weg, dan is dat een verschuiving die iemand
-       hoort te zien. */
+  test('twee bronnen zijn ongebruikt MET een vastgelegd voorbehoud', () => {
+    /* ======================================================================
+       DEZE PIN IS TWEE KEER VERSCHOVEN, EN BEIDE KEREN NAAR DE GOEDE KANT.
+
+       Eerst stonden er twee bronnen (`ibis` en `wetten_overheid`); `ibis`
+       kreeg een afnemer en viel eruit, dus bleef er één. Op 4 december 2026
+       kwam `koop_sru` erbij — niet omdat hij ongebruikt WERD, maar omdat hij
+       een inhoudelijke `voorwaarde` kreeg: *"altijd met het publicatiekenmerk
+       en de publicatiedatum erbij, en met een directe link naar de
+       publicatie"* (`scripts/rapport/bronnen.mjs:175`).
+
+       DAT IS EEN VERBETERING EN GEEN VERSLECHTERING, en daarom verschuift de
+       pin in plaats van dat de reparatie wordt teruggedraaid. Een bron die
+       ongebruikt is ZONDER voorbehoud is stil ongebruikt: wie hem morgen
+       aansluit, ziet geen verplichting. Een bron die ongebruikt is MET
+       voorbehoud draagt zijn verplichting al voordat er een afnemer is — en
+       dat is precies het moment waarop hij nog te lezen valt.
+
+       `bronnen_ongebruikt_hard` ging daardoor van 12 naar 11: één bron is van
+       'stil' naar 'met reden' gegaan. Het TOTAAL bleef 13, en dat hoort ook:
+       er is geen bron aangesloten, alleen een verplichting vastgelegd.
+       ====================================================================== */
     const s = samenvatting(GRAAF);
-    assert.deepEqual(s.bronnen_ongebruikt_met_voorbehoud, ['wetten_overheid'],
-      `gemeten: ${JSON.stringify(s.bronnen_ongebruikt_met_voorbehoud)}. Was ['ibis', 'wetten_overheid'] `
-      + 'tot ibis een afnemer kreeg.');
+    assert.deepEqual(s.bronnen_ongebruikt_met_voorbehoud, ['koop_sru', 'wetten_overheid'],
+      `gemeten: ${JSON.stringify(s.bronnen_ongebruikt_met_voorbehoud)}. Was ['wetten_overheid'] tot `
+      + 'koop_sru een voorwaarde kreeg, en daarvoor [\'ibis\', \'wetten_overheid\'] tot ibis een '
+      + 'afnemer kreeg. Komt er een bij of valt er een weg, dan is dat een verschuiving die iemand '
+      + 'hoort te zien — en de richting zegt of het goed of slecht nieuws is.');
     assert.equal(s.bronnen_ongebruikt, 13,
       `gemeten ${s.bronnen_ongebruikt} ongebruikte bronnen; was 14 tot de bedrijventerreinenlaag ibis ging lezen`);
     /* De som hard + met voorbehoud wordt al gepind in '13 bronnen hangen
        nergens'; die bewering staat hier met opzet niet een tweede keer. */
-    assert.equal(s.bronnen_ongebruikt_hard, 12);
+    assert.equal(s.bronnen_ongebruikt_hard, 11,
+      'een bron die van HARD ongebruikt naar ongebruikt-met-voorbehoud gaat, is beter vastgelegd en '
+      + 'niet slechter aangesloten');
   });
 
   test('een bron zonder voorbehoud houdt de kale MELDING — anders zegt AANDACHT niets', () => {

@@ -188,6 +188,7 @@ Dit is het enige blok dat de poort leest. De tekst erboven is toelichting.
   "insluiten": [
     "api/",
     "scripts/",
+    "data/bedrijventerreinen/ibis-kenmerken.json",
     "data/bewijs/bedrijfstakken.json",
     "data/bewijs/bedrijventerreinen.json",
     "data/bewijs/netbeheerders.json",
@@ -200,6 +201,7 @@ Dit is het enige blok dat de poort leest. De tekst erboven is toelichting.
     "data/initiatieven/initiatieven.json",
     "data/netbeheerders/transportvormen.json",
     "data/prijzen/prijsstaffels.json",
+    "data/seo/publicatiebesluit.json",
     "data/voorbeeld/portefeuille-voorbeeld.csv",
     "data/wetgeving/verplichtingen.json"
   ],
