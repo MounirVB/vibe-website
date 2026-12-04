@@ -63,7 +63,9 @@
 import { MODULESTATUS } from './contracten.mjs';
 import { STATUS } from './bronnen.mjs';
 import { gebiedsaggregatie, METHODE } from './adapters/bag-aggregatie.mjs';
-import { staafGrafiek, hoogteUitSvg } from './design/grafiek.mjs';
+import {
+  staafGrafiek, hoogteUitSvg, gebiedskaart, keurGeometrie,
+} from './design/grafiek.mjs';
 
 export const NAAM = 'Dit gebied in cijfers';
 export const SLEUTEL = 'gebied';
@@ -314,6 +316,64 @@ function bouwjaarBlok(w, t) {
     rijen: uit.rijen,
     voet,
   };
+}
+
+/* ============================================================================
+   DE KAART — DE GRENS WAARBINNEN ALLES OP DIT BLAD IS GETELD
+   ----------------------------------------------------------------------------
+   §29 noemt "Geografische visualisaties" als te verbeteren onderdeel. Gemeten:
+   deze module beschreef een gebied met zeven getallen, twee tabellen en één
+   staafgrafiek, en tekende het nergens. Elk van die getallen gaat over de
+   panden BINNEN één polygoon — de gemeentegrens uit CBS Gebiedsindelingen — en
+   die polygoon is de enige geografische uitspraak die dit blad doet.
+
+   DE GRENS IS EEN BRON EN GEEN ILLUSTRATIE. Dat staat al in de toelichting bij
+   `feiten.gebiedsgrens` in de engine: een andere grens levert andere getallen.
+   De voet onder de kaart noemt daarom de bron en de ophaaldatum, want CBS
+   Gebiedsindelingen staat onder CC BY 4.0 en die licentie verplicht tot
+   naamsvermelding. De bron stond al in `bronnen`; hier staat zij NAAST de
+   bewering, zoals render.mjs zelf voorschrijft.
+
+   WAT HIER NOG ONTBREEKT, en dat hoort in deze toelichting en niet in een
+   stille terugval: `feiten.gebiedsgrens.waarde` draagt vandaag `statcode`,
+   `naam` en `jaarcode` en GEEN `geometrie`. De polygoon wordt in
+   `verzamelFeiten()` wél opgehaald — hij gaat als `polygoon` naar
+   `vulGebiedsaggregatie()` — maar hij wordt daarna niet in de feiten gezet.
+   Zolang dat zo is, geeft dit blok `null` en staat er geen kaart. Er wordt
+   GEEN vervangende vorm getekend: een kaart uit een centroïde en een
+   oppervlakte is een verzonnen contour, en dat is precies wat een
+   rapportage die zich op meetbaarheid beroept niet mag doen.
+   ========================================================================== */
+function kaartBlok(feiten) {
+  const g = feiten?.gebiedsgrens;
+  if (g?.status !== STATUS.GEMETEN) return null;
+  const geo = g.waarde?.geometrie || null;
+  if (!geo) return null;
+  /* Dezelfde keuring als de tekenfunctie, zodat deze module niet iets anders
+     kan zeggen dan waarop is geweigerd. */
+  if (!keurGeometrie(geo).ok) return null;
+
+  let svg;
+  try {
+    svg = gebiedskaart({
+      titel: `De grens van ${g.waarde?.naam || 'dit gebied'}`,
+      geometrie: geo,
+      voet: [
+        g.bron || 'CBS Gebiedsindelingen (PDOK OGC API Features)',
+        g.waarde?.jaarcode ? `jaargang ${g.waarde.jaarcode}` : null,
+        g.opgehaald ? `opgehaald ${g.opgehaald}` : null,
+      ].filter(Boolean).join(' · ')
+        + '. Elk getal op dit blad gaat over de panden binnen deze lijn; een andere grens levert '
+        + 'andere getallen.',
+    });
+  } catch {
+    /* Past de kaart niet op de kolombreedte, dan slaan wij hem over — dezelfde
+       keuze als bij de tijdlijn in modules.mjs. Een rapportage zonder kaart is
+       minder; een rapportage met een stukgelopen kaart is kapot. */
+    return null;
+  }
+  if (!svg) return null;
+  return { soort: 'grafiek', svg, hoogteMm: hoogteUitSvg(svg) };
 }
 
 /** De verdeling als staafgrafiek. Alleen de klassen, en de voet zegt dat. */
@@ -806,6 +866,7 @@ export function gebiedModule(feiten, ctx = {}) {
 
   const blokken = [
     kerncijfersBlok(w, t, grond),
+    kaartBlok(feiten),
     bouwjaarvoorbehoud,
     bouwjaarGrafiek(w, t),
     gebruiksfunctieBlok(w, t),

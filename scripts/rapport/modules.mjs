@@ -51,7 +51,7 @@ import { infrastructuurModule } from './module-infrastructuur.mjs';
    bestand importeert elke module en sluit daarmee de cirkel. */
 /* Een IMPORT naast de her-export: `export { X } from '…'` bindt de naam niet
    lokaal, en dit bestand gebruikt hem zelf in elke module. */
-import { MODULESTATUS } from './contracten.mjs';
+import { MODULESTATUS, ordenNaarVolgorde } from './contracten.mjs';
 
 /* ==========================================================================
    TWEE VORMEN CONGESTIE, EN ZIJ VRAGEN EEN ANDER BLAD
@@ -1136,7 +1136,14 @@ export function vervolgstappen(f, ctx) {
    kern draagt daar zijn bron; de bijlage herhaalt ze voor wie alleen die
    leest.
    ========================================================================== */
-export const MODULES = [
+/* DE VOLGORDE KOMT UIT HET CONTRACT EN NIET UIT DEZE DECLARATIE.
+   `ordenNaarVolgorde()` legt deze lijst tegen `MODULEVOLGORDE` in
+   contracten.mjs en WERPT bij een sleutel die daar niet staat. Dat is de
+   consument die `MODULEVOLGORDE` niet had: zij was een constante die niemand
+   las en die daardoor op twaalf van de eenentwintig namen uit elkaar was
+   gelopen met déze lijst. De uitkomst is vandaag dezelfde volgorde — het
+   contract legt de bestaande rapportage vast en verbouwt haar niet. */
+export const MODULES = ordenNaarVolgorde([
   { sleutel: 'samenvatting', fn: samenvattingModule, minimumset: false, kern: true },
   { sleutel: 'locatieprofiel', fn: locatieprofiel, minimumset: true, kern: false },
   { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, kern: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
@@ -1153,4 +1160,4 @@ export const MODULES = [
   { sleutel: 'netbeheerder', fn: netbeheerderModule, minimumset: true, kern: false },
   { sleutel: 'praktijkcases', fn: praktijkcases, minimumset: false, kern: true },
   { sleutel: 'vervolgstappen', fn: vervolgstappen, minimumset: false, kern: true },
-];
+]);

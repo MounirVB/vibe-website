@@ -30,6 +30,13 @@ import { MODULESTATUS } from './contracten.mjs';
 import { machineleesbareStand } from './capaciteit/index.mjs';
 import { STATUS } from './bronnen.mjs';
 import { gestapeldeStaaf, hoogteUitSvg } from './design/grafiek.mjs';
+/* §32 — de commerciële kansen, de technische beperkingen en de nog benodigde
+   gegevens horen op het EERSTE inhoudelijke blad. Zij komen uit dezelfde
+   kansenlaag als het kansenblad, via `kansenVoorRapport()`, zodat er geen
+   tweede ingangspunt naar die matrix bestaat. */
+import { kansenVoorRapport } from './module-kansen.mjs';
+import { KLASSE, TECHNISCH } from './kansen/assen.mjs';
+import { gegevenTekst } from './kansen/regels.mjs';
 
 const NAAM = 'In het kort';
 const SLEUTEL = 'samenvatting';
@@ -217,11 +224,268 @@ function dakgrafiek(feiten) {
   };
 }
 
+/* ============================================================================
+   DE AANBEVOLEN VERVOLGSTAP — OP ALLE VIJF DE PADEN
+   ----------------------------------------------------------------------------
+   §32 noemt zes dingen die op het eerste inhoudelijke blad moeten staan. Eén
+   ervan is "Wat de aanbevolen vervolgstap is", en die VIEL WEG op vier van de
+   vijf paden die `kernzin()` kent.
+
+   GEMETEN OORZAAK. De drie vervolgzinnen stonden als `const vervolg` midden in
+   `kernzin()` en werden alleen in de SLOTRETURN gebruikt. Die slotreturn is
+   onbereikbaar via de vier vroege returns:
+
+     entiteit 'gebied'                 een gebiedsrapportage
+     entiteit 'portefeuille'           een lijst panden
+     toerekeningsweigering             een object met gedeeld dak
+     geen gemeten dak                  een pand waarvan wij geen dak hebben
+
+   Juist de gebiedsrapportage — het instapproduct van de acquisitieketen — had
+   daarmee geen aanbevolen vervolgstap op blad 1.
+
+   DE VIER NIEUWE TEKSTEN ZIJN NIET BEDACHT. Elk van de vier vroege returns
+   besluit al met wát er nodig is ("dat gebeurt per adres", "de meting per pand
+   volgt daarna", "wat er nodig is om daarover met de andere eigenaren een
+   besluit te nemen", "wat er nodig is om dat vast te stellen"). Hier wordt dat
+   een BENOEMDE stap in plaats van een bijzin, in dezelfde bewoording en met
+   dezelfde grens. De drie bestaande teksten voor het pandpad zijn woordelijk
+   overgenomen.
+
+   DIT IS GEEN TWEEDE STAPPENLIJST. De volledige vervolgstappen staan in de
+   module `vervolgstappen` en blijven daar; dit is de ÉÉNE stap die op blad 1
+   hoort, en de toets `samenvatting-paragraaf32.test.mjs` kruist hem tegen de
+   eerste stap van die module, zodat de twee niet uiteen kunnen lopen.
+   ========================================================================== */
+/**
+ * De eerste stap die de lezer zelf kan zetten, in één zin.
+ *
+ * @param {object} feiten
+ * @param {object} ctx
+ * @returns {string} altijd gevuld; er is geen pad zonder vervolgstap
+ */
+export function vervolgstap(feiten, ctx = {}) {
+  if (ctx?.entiteit === 'gebied') {
+    return 'Kies uit dit gebied de adressen waarover u verder wilt; daarop maken wij de '
+      + 'rapportage per pand, met een gemeten dak en een eigen doorrekening.';
+  }
+  if (ctx?.entiteit === 'portefeuille') {
+    return 'Wijs uit uw eigen bestand de panden aan die het eerst aandacht verdienen; op die '
+      + 'adressen doen wij de meting per pand.';
+  }
+  const d = dakcijfers(feiten);
+  if (!d && feiten?.toerekening && !feiten.toerekening.dak.magToerekenen) {
+    return 'Laat vastleggen wie over het dak en de aansluiting van dit gebouw beschikt, en leg '
+      + 'deze rapportage aan de andere eigenaren voor; zonder dat besluit is er geen aanvraag '
+      + 'te doen.';
+  }
+  if (!d) {
+    return 'Lever een recente jaarnota aan en laat het dak op locatie opnemen; zonder een '
+      + 'gemeten dak en zonder verbruik is er geen opbrengst en dus geen terugverdientijd.';
+  }
+  /* De drie bestaande teksten, woordelijk. */
+  if (ctx?.collectief === true) {
+    return 'Omdat dit een gezamenlijk object is, is de eerste stap niet technisch maar '
+      + 'bestuurlijk: een besluit van de eigenaren over wie hierover gaat.';
+  }
+  if (ctx?.rol === 'beheerder' || ctx?.rol === 'parkmanager') {
+    return 'U beheert dit object maar beslist er niet over; deze rapportage is opgezet om aan de '
+      + 'eigenaar voor te leggen.';
+  }
+  return 'De vervolgstap is een jaarnota en kwartierdata. Zonder uw verbruik in de tijd is er '
+    + 'geen terugverdientijd, en zonder terugverdientijd is er geen besluit.';
+}
+
+/* ============================================================================
+   DE VIER PUNTEN VAN §32 DIE OP BLAD 1 NIET STONDEN
+   ----------------------------------------------------------------------------
+   §32 vraagt zes dingen van het eerste inhoudelijke blad. Gemeten op de
+   blokkenlijst van deze module, vóór deze ronde:
+
+     de belangrijkste feiten              de kerncijfertegels      · stond er
+     welke lokale energieproblematiek     kerncijfer + kernzin     · stond er
+     welke commerciële kansen bestaan     —                        · ONTBRAK
+     welke technische beperkingen         alleen als voorbehoud    · ONTBRAK
+     welke aanvullende gegevens nodig     —                        · ONTBRAK
+     wat de aanbevolen vervolgstap is     op 1 van de 5 paden      · ONTBRAK
+
+   ÉÉN BLOK EN GEEN VIER, en dat is gemeten en geen stijlkeuze. Dit blad staat
+   op 179 tot 239 mm van een bladbudget van 239, met 50 mm voorschot op blad 1;
+   vier losse blokken met elk een kop kosten alleen aan koppen en marges al een
+   kwart blad, en dan schuift de samenvatting van blad 1 af. Vier KENMERKREGELS
+   dragen dezelfde vier antwoorden voor een fractie van die hoogte.
+
+   ELKE REGEL HEEFT EEN ANTWOORD, OOK ALS HET ANTWOORD 'GEEN' IS. §32 vraagt
+   niet "noem de kansen als er zijn" maar "maak duidelijk welke kansen
+   bestaan". Een weggelaten regel leest als een vergeten regel; "geen enkele
+   oplossing komt hier op een gemeten gegeven uit" is een antwoord en staat er
+   dus. Dat is hetzelfde onderscheid dat `BLADSTAND.NIET_GETOETST` elders
+   maakt.
+
+   DE KANSEN KOMEN UIT `kansenVoorRapport()` en niet uit een eigen aanroep van
+   de matrix; zie de toelichting daar. Zo noemt blad 1 dezelfde kansen in
+   dezelfde volgorde als het kansenblad.
+   ========================================================================== */
+
+/* De bronnaam voor een regel die ONS OORDEEL draagt en geen meting. Hij valt in
+   BRONSLEUTEL op `_eigen` — een onderstreepsleutel, dus L1 van de
+   licentiepoort slaat hem over, en dat is juist: op een eigen beoordeling rust
+   geen recht van een derde. Hij staat letterlijk gelijk aan de naam die
+   `module-kansen.mjs` in zijn uitsluitblok gebruikt, zodat beide bladen in de
+   tabel 'Gebruikte bronnen' op dezelfde regel uitkomen. */
+const EIGEN_OORDEEL = 'eigen beoordeling van Vibe Energy';
+
+/** Hoogstens `max` namen, de rest geteld. */
+function enNogMeer(namen, max = 3) {
+  if (namen.length <= max) return namen.join(', ');
+  return `${namen.slice(0, max).join(', ')} en ${namen.length - max} andere`;
+}
+
+function commercieelBlok(feiten, ctx) {
+  const { kansen } = kansenVoorRapport(feiten, ctx);
+
+  /* ---- §32 · welke commerciële kansen bestaan ---- */
+  const teDoen = kansen.filter(
+    (k) => k.klasse === KLASSE.CONCREET || k.klasse === KLASSE.KANSRIJK
+      || k.klasse === KLASSE.COLLECTIEF,
+  );
+  const kansregel = teDoen.length
+    ? {
+      label: teDoen.length === 1 ? 'De kans hier' : `Kansen hier (${teDoen.length})`,
+      waarde: enNogMeer(teDoen.map((k) => k.naam)),
+    }
+    : {
+      label: 'Kansen hier',
+      waarde: 'Geen enkele oplossing rust hier op een gemeten gegeven',
+    };
+
+  /* ---- §32 · welke technische beperkingen bekend zijn ----
+     EERST DE GEMETEN BEPERKING EN DAARNA DE GEBIEDSSTAND. Een oplossing die op
+     de techniek strandt is een vastgestelde beperking; een knellend net is een
+     beperking van het GEBIED en nooit van deze aansluiting (§11), en dat
+     onderscheid staat in de tekst. Is er geen van beide, dan zeggen wij dát —
+     en niet "geen beperkingen", want wat op afstand niet vast te stellen is,
+     is geen afwezige beperking. */
+  const geblokkeerd = kansen.filter(
+    (k) => k.technisch === TECHNISCH.BELEMMERD || k.technisch === TECHNISCH.ONMOGELIJK,
+  );
+  const cs = machineleesbareStand(feiten.congestie);
+  const netknelt = cs?.vorm === 'PER_RICHTING'
+    && (cs.beperkt_afname === true || cs.beperkt_teruglevering === true);
+  const beperkingen = [];
+  if (geblokkeerd.length) {
+    beperkingen.push(
+      `${enNogMeer(geblokkeerd.map((k) => k.naam))}: ${geblokkeerd[0].uitsluitingen?.[0] || geblokkeerd[0].waarom}`,
+    );
+  }
+  if (netknelt) {
+    const welke = [
+      cs.beperkt_afname === true ? 'afname' : null,
+      cs.beperkt_teruglevering === true ? 'teruglevering' : null,
+    ].filter(Boolean).join(' en ');
+    /* §11 — het blijft een gebiedsstand. Het volledige voorbehoud staat in de
+       kernzin erboven en op het infrastructuurblad; hier past het woord
+       'gebied' en niet een tweede alinea. */
+    beperkingen.push(`in dit gebied knelt ${welke} op het net`);
+  }
+  const beperkingregel = {
+    label: 'Bekende technische beperking',
+    waarde: beperkingen.length
+      ? beperkingen.join('; ')
+      /* KORT, EN DAT IS GEMETEN. De lange variant van deze zin maakte dit blok
+         alleen al 12 mm hoger en schoof het van blad 1 af; §32 eist deze punten
+         juist OP blad 1. Het onderscheid dat telt — niet gemeten is niet
+         afwezig — staat er nog. */
+      : 'Geen vastgestelde beperking; dak, obstakels en aansluiting zijn op afstand niet te meten',
+  };
+
+  /* ---- §32 · welke aanvullende gegevens nodig zijn ----
+     OP DE SLEUTEL GROEPEREN EN NIET OP DE TEKST, net als het wachtblok van het
+     kansenblad: twee oplossingen die beide kwartierdata nodig hebben, schreven
+     dat net anders op en groepeerden dan niet.
+
+     OP HET EERSTE BENODIGDE GEGEVEN PER OPLOSSING, net als dat wachtblok.
+     Gemeten met ALLE gegevens van alle oplossingen erin: 21 verschillende
+     sleutels over twaalf oplossingen, en de regel eindigde op "en 19 andere
+     gegevens". Dat is een telling en geen inzicht. Het EERSTE gegeven is wat
+     een oplossing blokkeert; de rest komt daarna aan de orde, en de volledige
+     lijst staat per oplossing in de technische bijlage. */
+  const perGegeven = new Map();
+  for (const k of kansen) {
+    const s = (k.vervolggegevens || [])[0];
+    if (!s) continue;
+    perGegeven.set(s, (perGegeven.get(s) || 0) + 1);
+  }
+  const gesorteerd = [...perGegeven.entries()].sort((a, b) => b[1] - a[1]);
+  /* HET EERSTE GEGEVEN VOLUIT, DE REST GETELD. Twee volledige
+     gegevensbeschrijvingen naast elkaar zijn samen ruim 130 tekens en kosten
+     deze regel twee extra tekstregels; het EERSTE gegeven is wat de meeste
+     oplossingen ontsluit en dus wat de lezer moet aanleveren. De telling
+     erachter zegt dat er meer is — een afkapping zonder telling leest als een
+     volledige lijst. */
+  const over = Math.max(0, gesorteerd.length - 1);
+  const gegevensregel = {
+    label: 'Nog nodig van u',
+    waarde: gesorteerd.length
+      ? `${gegevenTekst(gesorteerd[0][0])} — ontsluit ${gesorteerd[0][1]} `
+        + `${gesorteerd[0][1] === 1 ? 'oplossing' : 'oplossingen'}`
+        + `${over ? ` (en nog ${over} ${over === 1 ? 'gegeven' : 'gegevens'})` : ''}`
+      : 'Niets; wat er voor een doorrekening bij moet, staat bij de vervolgstappen',
+  };
+
+  const vervolgregel = {
+    /* ---- §32 · wat de aanbevolen vervolgstap is ---- */
+    label: 'Aanbevolen vervolgstap',
+    waarde: vervolgstap(feiten, ctx),
+  };
+
+  /* ==========================================================================
+     EEN TABEL EN GEEN KENMERKENLIJST, EN DAT IS GEMETEN
+     --------------------------------------------------------------------------
+     De eerste versie van dit blok was een `kenmerken`-blok met per regel een
+     `herkomst` en een `bron`. Gemeten met de browsermeting over de twaalf
+     commerciële voorbeelden: 110 tot 122 mm — een half blad voor vier regels.
+
+     TWEE OORZAKEN, beide in de opmaak van een kenmerkenregel:
+       · de labelkolom is 62 mm vast, dus de waarde heeft 112 mm en een zin van
+         180 tekens breekt daar over drie tot vier regels;
+       · `herkomst` en `bron` komen er als een eigen regel onder (`.herk`), en
+         die regel was op alle vier de regels dezelfde tekst.
+
+     GEVOLG, gemeten op de PDF's: het blok paste niet meer op blad 1 naast de
+     kerncijfers en de kernzin, schoof in zijn geheel door naar een blad
+     "In het kort (vervolg)", en liet gemiddeld 71 mm wit achter op blad 1. Over
+     elf van de twaalf voorbeelden was dat 785 mm verspild wit — de grootste
+     enkele post in de hele set — en de set werd er vijftien pagina's langer
+     van. Een §32-blok dat van blad 1 AF schuift, voldoet bovendien niet aan
+     §32: die eist deze zes punten op het EERSTE inhoudelijke blad.
+
+     EEN TABEL VAN TWEE KOLOMMEN heeft geen vaste labelkolom van 62 mm en geen
+     herkomstregel per rij, en hij draagt een VOET waarin de bronopgave één
+     keer staat in plaats van vier keer. Dat is dezelfde bronopgave, op één
+     plek — niet minder verantwoording.
+
+     DE BRON BLIJFT OOK IN `m.bronnen` STAAN. Een tabelrij draagt haar bron
+     volgens het contract op moduleniveau (zie licentiepoort L4), en de voet
+     hieronder zegt het bovendien in het document dat de klant leest.
+     ====================================================================== */
+  return {
+    soort: 'tabel',
+    kop: 'Wat hier commercieel te halen valt',
+    kolommen: ['Wat de vraag is', 'Wat wij ervan weten'],
+    rijen: [kansregel, beperkingregel, gegevensregel, vervolgregel]
+      .map((r) => [r.label, r.waarde]),
+    /* ÉÉN REGEL, en dat is gemeten: elke extra regel voet is 4 mm op een blok
+       dat op blad 1 moet passen. Wat erin MOET staan is dat dit ons oordeel is
+       en waar de onderbouwing staat; het bedrag en de terugverdientijd staan
+       al als voorbehoud in de kernzin erboven en op het financiële blad. */
+    voet: `Onze ${EIGEN_OORDEEL.replace(/^eigen /, '')}; de volledige beoordeling per `
+      + 'oplossing staat in de technische bijlage.',
+  };
+}
+
 /** Wat deze rapportage in drie zinnen zegt. Rolafhankelijk. */
 function kernzin(feiten, ctx) {
   const d = dakcijfers(feiten);
-  const rol = ctx?.rol;
-  const collectief = ctx?.collectief === true;
 
   /* EEN GEBIED OF EEN PORTEFEUILLE HEEFT GEEN DAK, en de weigering die daar
      uit de toerekening komt heeft een andere reden dan gedeeld eigendom.
@@ -264,14 +528,6 @@ function kernzin(feiten, ctx) {
     );
   }
 
-  const vervolg = collectief
-    ? 'Omdat dit een gezamenlijk object is, is de eerste stap niet technisch maar bestuurlijk: ' +
-      'een besluit van de eigenaren over wie hierover gaat.'
-    : rol === 'beheerder' || rol === 'parkmanager'
-      ? 'U beheert dit object maar beslist er niet over; deze rapportage is opgezet om aan de ' +
-        'eigenaar voor te leggen.'
-      : 'De vervolgstap is een jaarnota en kwartierdata. Zonder uw verbruik in de tijd is er geen ' +
-        'terugverdientijd, en zonder terugverdientijd is er geen besluit.';
 
   /* DE NETZIJDE IN DE KERNZIN, en alleen wanneer zij is gemeten.
      --------------------------------------------------------------------------
@@ -341,13 +597,31 @@ function kernzin(feiten, ctx) {
       + 'geldt, blijkt uit een opname op locatie.'
     : '';
 
+  /* ==========================================================================
+     DE VERVOLGSTAP STOND HIER ÉN IN DE TABEL, EN DAT IS ÉÉN KEER TE VEEL
+     --------------------------------------------------------------------------
+     Deze zin sloot af met de vervolgstap, en het §32-blok draagt die stap nu
+     onder de kop 'Aanbevolen vervolgstap'. Gemeten op blad 1 van de
+     pandvoorbeelden stond dezelfde zin daardoor twee keer op één blad, en hij
+     is op het pandpad 154 tekens lang: dat kostte de kernzin tien millimeter
+     en het blad als geheel een regel die niets nieuws zei.
+
+     DE ZIN IS NIET WEG. Hij staat, woordelijk gelijk, in de tabel onder een
+     EIGEN KOP — en dat is wat §32 vraagt: "Wat de aanbevolen vervolgstap is"
+     als een punt dat onmiddellijk duidelijk wordt, niet als slotbijzin van een
+     alinea over de dakindicatie. Beide staan op hetzelfde blad, dus er is niets
+     naar achteren geschoven.
+
+     DE REST VAN DEZE ZIN IS ONAANGEROERD: de indicatie, het voorbehoud dat het
+     geen aanbieding is, de bandbreedte en de netzijde. Dat zijn alle vier een
+     BEPERKING bij een bewering, en die blijven staan waar de bewering staat.
+     ====================================================================== */
   return (
     `Op dit dak van ${nf(Math.round(d.totaal))} m² past naar schatting ${weergave.kwp(d.kwp)} aan zonnestroom` +
     (d.kwh ? `, goed voor ongeveer ${weergave.mwh(d.kwh).replace('/jaar', ' per jaar')}` : '') +
     '. Dat is een indicatie uit openbare gegevens en geen aanbieding: obstakels, de ' +
     'dakconstructie en de capaciteit van uw aansluiting zijn op afstand niet vast te stellen.' +
-    band + netzijde + ' ' +
-    vervolg
+    band + netzijde
   );
 }
 
@@ -409,10 +683,36 @@ export function samenvattingModule(feiten, ctx = {}) {
     });
   }
 
+  /* ==========================================================================
+     DE VOLGORDE VAN DIT BLAD IS DE SLOTREGEL VAN §32
+     --------------------------------------------------------------------------
+     §32 eindigt met: "Geen administratieve metadata als primaire commerciële
+     inzichten." Het blok 'Waar deze rapportage over gaat' — adres, gemeente,
+     BAG-herkomst — stond hier BOVENAAN, op precies de plaats die §32 voor een
+     commercieel inzicht reserveert.
+
+     EN HET HAD EEN GEMETEN GEVOLG, en dat is de echte reden dat het verschuift.
+     Dit blad meet 195 tot 281 mm en het bladbudget is 239 mm, waarvan op blad 1
+     al 50 mm bezet is door de voorbeeldbanner en de leadalinea — er is dus 189
+     mm. Het blad PAST niet op één vel en de bladvuller zet de blokken in
+     volgorde neer. Met de adresregels vooraan schoof het §32-blok daardoor naar
+     een vel "In het kort (vervolg)", en dan staan die punten niet op het EERSTE
+     inhoudelijke blad — wat §32 letterlijk eist.
+
+     DE VOLGORDE NU: de kerncijfers, wat de rapportage zegt, wat er commercieel
+     te halen valt, en dan het object met zijn herkomst. Alle vier staan op
+     hetzelfde blad zolang het past; schuift er iets door, dan is dat de
+     administratieve regel en niet het commerciële inzicht.
+
+     ER IS NIETS WEGGEHAALD. Het adres draagt zijn bron nog, op hetzelfde blad,
+     en de omslag noemt het adres al als titel. De dakgrafiek blijft achteraan:
+     een verdeling plat/schuin is een detail bij een kerncijfer.
+     ====================================================================== */
   const blokken = [
-    ...(objectregels.length ? [{ soort: 'kenmerken', kop: 'Waar deze rapportage over gaat', regels: objectregels }] : []),
     { soort: 'kpi', kpis },
     { soort: 'voorbehoud', kop: 'Wat deze rapportage zegt', tekst: kernzin(feiten, ctx) },
+    commercieelBlok(feiten, ctx),
+    ...(objectregels.length ? [{ soort: 'kenmerken', kop: 'Waar deze rapportage over gaat', regels: objectregels }] : []),
     grafiek,
   ].filter(Boolean);
 
@@ -432,6 +732,13 @@ export function samenvattingModule(feiten, ctx = {}) {
   if (kpis.some((k) => k.label === 'Transportcapaciteit') && feiten.congestie?.bron) {
     bronnen.push(feiten.congestie.bron);
   }
+  /* DE EIGEN BEOORDELING HOORT IN DE LIJST zodra zij op dit blad een regel
+     vult. Vier kenmerkregels met ONS oordeel erin zonder dat 'eigen
+     beoordeling van Vibe Energy' in de tabel 'Gebruikte bronnen' staat, is
+     precies de vorm waar licentiepoort L4 voor is gebouwd: een waarde die geen
+     bron bereikt. De naam staat letterlijk gelijk aan die van het kansenblad,
+     zodat beide bladen op één regel uitkomen. */
+  bronnen.push(EIGEN_OORDEEL);
 
   /* HETZELFDE MACHINELEESBARE VELD ALS DE DAKMODULE, en met opzet DEZELFDE
      uitkomst: een toets kan nu afdwingen dat blad 1 en blad 4 niet alleen

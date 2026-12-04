@@ -85,8 +85,12 @@
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
 import {
-  transportvormenVoorGemeente, VORMSTATUS,
+  transportvormenVoorGemeente, VORMSTATUS, GEOSOORT,
 } from './netbeheerder-intelligence.mjs';
+/* §17 EIST CAPACITY INTELLIGENCE *IN* NETBEHEERDER INTELLIGENCE, en op de
+   rapportagekant was die naad er niet. Zie de toelichting bij
+   `congestiegebiedBlok()`. */
+import { machineleesbareStand } from './capaciteit/index.mjs';
 
 const NAAM = 'Wat uw netbeheerder hier aanbiedt';
 const SLEUTEL = 'infrastructuur';
@@ -127,6 +131,32 @@ const VOORBEHOUD_ZINNEN = [
   /landelijk is GEEN lokale beschikbaarheid[^.]*\./gi,
   /landelijke regeling\.?/gi,
   /LET OP: landelijk is geen lokale beschikbaarheid\.?/gi,
+];
+
+/* ============================================================================
+   ÉÉN REDEN UIT DE DATALAAG IS ONWAAR GEWORDEN, EN DIE DRUKT DIT BLAD NIET AF
+   ----------------------------------------------------------------------------
+   `geldtHier()` geeft bij een vorm die alleen binnen een congestiegebied geldt
+   als grond dat de capaciteitskaart "voor een commercieel rapport niet
+   vrijgegeven" zou zijn. Dat was waar toen die regel werd geschreven en is het
+   niet meer: `capaciteit/bron.mjs` zet GEBRUIKSVORM.KLANTRAPPORT op
+   TOESTEMMING.TOEGESTAAN en `bronnen.mjs` legt de vrijgave vast. De
+   managementsamenvatting drukt de gebiedsstand inmiddels af als kerncijfer.
+
+   HET KLANTDOCUMENT MAG DIE ZIN DUS NIET DRAGEN — gemeten stond hij in 96
+   bestanden onder uitvoer/. Wat WAAR blijft, is het eerste deel: welke gebieden
+   het zijn, staat niet in het transportvormenregister. Die helft blijft staan;
+   de onware helft gaat eruit, en de plaats van het antwoord is
+   `congestiegebiedBlok()`, dat de gemeten gebiedsstand ernaast zet.
+
+   DE DATALAAG ZELF IS NIET AANGERAAKT. `netbeheerder-intelligence.mjs` en
+   data/netbeheerders/transportvormen.json vallen buiten dit werk; de zin daar
+   corrigeren is een aparte stap. Dit filter is geen tweede implementatie van
+   die reden maar de weigering om haar af te drukken, in dezelfde vorm als het
+   landelijke voorbehoud hierboven. */
+const ONWARE_ZINNEN = [
+  [/:?\s*de capaciteitskaart is voor een commercieel rapport niet vrijgegeven\.?/gi,
+    '; welk gebied bij dit adres hoort, bepaalt of deze vorm hier geldt.'],
 ];
 
 /* GEMETEN: de terugval kapte op teken 147 af, midden in een woord — "dan
@@ -193,6 +223,9 @@ function korteReden(v, landelijk = false) {
      onzekerheid en geen gat. */
   let ruw = String(v.geldt_hier_waarom || '');
   for (const p of VOORBEHOUD_ZINNEN) ruw = ruw.replace(p, ' ');
+  /* Zie de toelichting bij `ONWARE_ZINNEN`: deze zin is in deze repository
+     weerlegd en komt daarom niet in een klantdocument. */
+  for (const [p, mee] of ONWARE_ZINNEN) ruw = ruw.replace(p, mee);
   const zonder = ruw.replace(/\s{2,}/g, ' ').trim();
   return kortBuitenAanhalingen(zonder) || GEEN_EIGEN_LEZING;
 }
@@ -254,6 +287,174 @@ function paginalijst(paginas) {
 function dekking(v) {
   const n = Array.isArray(v.netbeheerders) ? v.netbeheerders.length : 0;
   return n > 1 ? `${v.bron.url} — één pagina voor ${n} netbeheerders` : v.bron.url;
+}
+
+/* ============================================================================
+   CAPACITY INTELLIGENCE *IN* NETBEHEERDER INTELLIGENCE — §17
+   ----------------------------------------------------------------------------
+   WAT ER WERD GEMETEN, op 3 december 2026 over data/netbeheerders/
+   transportvormen.json:
+
+     39 transportvormen in het register
+     15 daarvan met `geografische_beschikbaarheid.soort = ALLEEN_CONGESTIEGEBIED`
+        — de GROOTSTE groep van de negen geosoorten
+
+   Die vijftien kunnen door `geldtHier()` nooit op AANTOONBAAR uitkomen, want
+   die functie weet niet of dit adres in een congestiegebied ligt. Zij belanden
+   dus alle vijftien in de emmer 'mogelijk', met de reden: *"Welke gebieden dat
+   zijn, staat niet in dit register: de capaciteitskaart is voor een commercieel
+   rapport niet vrijgegeven."*
+
+   DIE REDEN IS ONWAAR GEWORDEN, en dat is het eigenlijke gat. Gemeten in deze
+   repository:
+
+     scripts/rapport/capaciteit/bron.mjs  GEBRUIKSVORM.KLANTRAPPORT staat op
+                                          TOESTEMMING.TOEGESTAAN
+     scripts/rapport/bronnen.mjs          "DE CAPACITEITSKAART IS VRIJGEGEVEN
+                                          DOOR DE DIRECTIE"
+
+   De capaciteitskaart is dus vrijgegeven, en de managementsamenvatting drukt
+   haar gebiedsstand al af als kerncijfer. Deze module kende die laag niet: zij
+   importeerde niets uit `capaciteit/`, terwijl `capaciteit/koppeling.mjs`
+   andersom wél uit `netbeheerder-intelligence.mjs` importeert. De
+   afhankelijkheid liep precies de verkeerde kant op.
+
+   WAT DIT BLOK DOET, EN WAT HET NIET DOET. Het herclassificeert niets: de
+   emmers komen onveranderd uit `transportvormenVoorGemeente()`, en de
+   DATALAAG blijft zeggen dat zij het niet kan bepalen — dat is waar, want zij
+   krijgt de gebiedsstand niet mee. Dit blok zet de GEMETEN gebiedsstand naast
+   die vijftien vormen, zodat de lezer het antwoord krijgt dat wij wél hebben.
+
+   DRIE GRENZEN DIE HIER HARD ZIJN:
+
+   1 · §11 — EEN GEBIEDSSTAND IS GEEN AANSLUITINGSUITSPRAAK. Er staat dat het
+       GEBIED in die richting knelt, nooit dat deze aansluiting iets niet kan.
+       Het voorbehoud staat in dezelfde alinea en niet in een voetnoot.
+   2 · §13 — DE TWEE RICHTINGEN BLIJVEN APART. Afname en teruglevering zijn
+       twee verschillende gesprekken met de netbeheerder, en een congestievorm
+       hangt aan één van de twee.
+   3 · NIET GEMETEN IS GEEN RUIMTE. `beperkt_afname === null` betekent dat de
+       bron er niets over zegt; dat krijgt zijn eigen alinea met de echte reden
+       — niet gemeten, of de gemeente valt onder meerdere gebieden — en nooit
+       de onware reden dat de kaart niet zou zijn vrijgegeven.
+   ========================================================================== */
+
+/** De vormen die uitsluitend binnen een congestiegebied gelden. */
+function congestiegebiedVormen(vormen) {
+  return (vormen || []).filter(
+    (v) => v?.geografische_beschikbaarheid?.soort === GEOSOORT.ALLEEN_CONGESTIEGEBIED,
+  );
+}
+
+/**
+ * Wat de gemeten gebiedsstand zegt over de vormen die alleen binnen een
+ * congestiegebied gelden.
+ *
+ * @param {object[]} vormen   alle vormen van deze netbeheerder
+ * @param {object} feiten
+ * @returns {{blok: object, bron: string|null}|null}
+ */
+function congestiegebiedBlok(vormen, feiten) {
+  const betrokken = congestiegebiedVormen(vormen);
+  if (!betrokken.length) return null;
+
+  const namen = betrokken.slice(0, TOON).map((v) => v.naam).join(', ');
+  const rest = betrokken.length > TOON ? ` en nog ${betrokken.length - TOON}` : '';
+  /* HOOFDLETTER VOOROP, en dat is geen opmaak: `TELWOORD` levert 'acht', en
+     aan het begin van een alinea las dat als een zin die midden in de vorige
+     doorliep. `hierboven` stond er ook, en dat was onjuist — de volledige
+     lijst staat in de BIJLAGE en niet boven dit blok. */
+  const telwoord = TELWOORD[betrokken.length] || String(betrokken.length);
+  const hoeveel = betrokken.length === 1
+    ? 'Eén vorm van uw netbeheerder geldt'
+    : `${telwoord.charAt(0).toUpperCase()}${telwoord.slice(1)} vormen van uw netbeheerder gelden`;
+  const opsomming = `${hoeveel} uitsluitend binnen een congestiegebied: ${namen}${rest}. `
+    + 'De volledige lijst staat in de technische bijlage.';
+
+  const cs = machineleesbareStand(feiten?.congestie);
+
+  /* NIET GEMETEN. De reden is de reden, en niet een bewering over rechten. */
+  if (!cs) {
+    return {
+      bron: null,
+      blok: {
+        soort: 'voorbehoud',
+        kop: 'Of dit gebied een congestiegebied is, hebben wij hier niet gemeten',
+        tekst: `${opsomming} Voor dit adres hebben wij geen gebiedsstand van de capaciteitskaart `
+          + 'vastgesteld, en dan weten wij niet of u binnen zo\'n gebied valt. Dat is '
+          + 'uitdrukkelijk niet hetzelfde als "u valt erbuiten": er is niets gemeten.',
+      },
+    };
+  }
+
+  /* DE GEMEENTEROUTE. §10: hier kiest de keten met opzet geen gebied, en dan
+     mag er geen richting staan — ook niet "beperkt". */
+  if (cs.vorm === 'MEERDUIDIG') {
+    return {
+      bron: feiten.congestie?.bron || null,
+      blok: {
+        soort: 'voorbehoud',
+        kop: 'Deze gemeente valt onder meerdere congestiegebieden',
+        tekst: `${opsomming} De capaciteitskaart noemt voor deze gemeente ${cs.gebieden} `
+          + 'verschillende gebieden, en wij kiezen er geen: welk gebied bij een adres hoort, '
+          + 'hangt af van het voedingsgebied van de aansluiting. Of deze vormen hier gelden, '
+          + 'is daarom per adres te bepalen en niet per gemeente.',
+      },
+    };
+  }
+
+  const a = cs.beperkt_afname;
+  const t = cs.beperkt_teruglevering;
+  const waar = cs.gebied ? `gebied ${cs.gebied}` : 'dit gebied';
+  const datum = cs.vernieuwd_op ? `, stand ${cs.vernieuwd_op}` : '';
+  const grens = ' Dat is de stand van het gebied en geen uitspraak over uw aansluiting: welke van '
+    + 'deze vormen op uw EAN van toepassing is, zegt uw netbeheerder.';
+
+  /* §13 — de twee richtingen apart. */
+  const knelt = [a === true ? 'de afname' : null, t === true ? 'de teruglevering' : null]
+    .filter(Boolean);
+  if (knelt.length) {
+    return {
+      bron: feiten.congestie?.bron || null,
+      blok: {
+        soort: 'voorbehoud',
+        kop: 'In dit gebied knelt het net, en dat maakt deze vormen hier relevant',
+        tekst: `${opsomming} De capaciteitskaart meldt voor ${waar}${datum} een beperking op `
+          + `${knelt.join(' en ')}. Een congestiegebied is precies de omstandigheid waarvoor deze `
+          + `vormen zijn bedoeld, dus het is hier zinvol om ernaar te vragen.${grens}`,
+      },
+    };
+  }
+
+  /* ALLES GEMETEN EN NIETS KNELT. Dan is "hier waarschijnlijk niet" een
+     uitkomst, en die hoort er te staan — ook al is zij commercieel minder
+     gunstig. */
+  if (a === false && t === false) {
+    return {
+      bron: feiten.congestie?.bron || null,
+      blok: {
+        soort: 'voorbehoud',
+        kop: 'In dit gebied meldt de netbeheerder geen beperking',
+        tekst: `${opsomming} De capaciteitskaart meldt voor ${waar}${datum} voor geen van beide `
+          + 'richtingen een beperking. Deze vormen zijn daarmee hier waarschijnlijk niet aan de '
+          + `orde — zij bestaan om congestie te verzachten.${grens}`,
+      },
+    };
+  }
+
+  /* EEN VAN DE TWEE RICHTINGEN IS NIET GEMETEN. `null` is geen ruimte. */
+  const onbekend = [a === null ? 'de afname' : null, t === null ? 'de teruglevering' : null]
+    .filter(Boolean);
+  return {
+    bron: feiten.congestie?.bron || null,
+    blok: {
+      soort: 'voorbehoud',
+      kop: 'Over één richting zegt de capaciteitskaart hier niets',
+      tekst: `${opsomming} Voor ${waar}${datum} is ${onbekend.join(' en ')} niet vastgesteld, en `
+        + 'een niet gemeten netvlak is geen vrije capaciteit. Of deze vormen hier gelden, is '
+        + `daarmee open.${grens}`,
+    },
+  };
 }
 
 export function infrastructuurModule(feiten, ctx = {}) {
@@ -414,6 +615,13 @@ export function infrastructuurModule(feiten, ctx = {}) {
       + 'ernaar kunt vragen, niet omdat wij ze u kunnen toezeggen.',
   } : null;
 
+  /* DE GEMETEN GEBIEDSSTAND NAAST DE VORMEN DIE EEN CONGESTIEGEBIED VRAGEN.
+     Zie de toelichting bij `congestiegebiedBlok()`: dit is de naad die §17
+     eist en die hier ontbrak. Hij staat vóór het onderscheid hieronder, want
+     dat onderscheid is de grens bij déze bewering. */
+  const congestieUit = congestiegebiedBlok(alleVormen, feiten);
+  if (congestieUit) blokken.push(congestieUit.blok);
+
   /* HET ONDERSCHEID DAT ONDERNEMERS MAANDEN KOST. */
   blokken.push({
     soort: 'voorbehoud',
@@ -450,6 +658,13 @@ export function infrastructuurModule(feiten, ctx = {}) {
      Dat is precies de toestand die hier werd gerepareerd, dus dan noemt zij de
      pagina's van de bijlage. */
   const bronnen = (kernPaginas.length ? kernPaginas : paginas).map(bronnaamVoor);
+
+  /* DE CAPACITEITSKAART HOORT IN DE LIJST ZODRA ZIJ HIER IETS ZEGT. Zij draagt
+     een creditplicht en de voorwaarde dat de meetdatum erbij staat; die datum
+     staat in de tekst van het blok zelf. Een bron die een blad vult maar niet
+     in de lijst staat, komt langs licentiepoort L1 zonder dat haar voorwaarden
+     worden getoetst — dezelfde regel die de managementsamenvatting al volgt. */
+  if (congestieUit?.bron) bronnen.push(congestieUit.bron);
 
   return {
     naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen,
