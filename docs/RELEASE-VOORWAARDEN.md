@@ -859,7 +859,20 @@ dienst. Zolang dat er niet staat, is de API-service niet reproduceerbaar.
 
 ---
 
-## V11 · Zesentwintig pandadressen in de lokale historie — BLOKKEREND VOOR EEN PUSH
+## V12 · Zesentwintig pandadressen in de lokale historie — BLOKKEREND VOOR EEN PUSH
+
+> **DEZE VOORWAARDE HEETTE EERST V11, EN DAT WAS EEN DUBBEL NUMMER.** Op 4
+> december 2026 landden twee voorwaarden op dezelfde dag met dezelfde
+> aanduiding: het conceptbeleid privacy (§46) hierboven, en deze. `api/server.js`
+> verwijst op drie plekken naar "docs/RELEASE-VOORWAARDEN.md V11" en bedoelt
+> daar het privacybeleid, dus bezit die voorwaarde het nummer. Deze is
+> hernummerd naar V12.
+>
+> Dit is dezelfde fout die §6 van de order voor de eisenmatrix laat afdekken —
+> een dubbele sleutel waarbij in stilte één van de twee de aanduiding overneemt.
+> In een objectliteral wint de laatste; in een document wint wie het eerst
+> leest. Beide keren weet de lezer niet dat er een tweede is. Daarom staat er nu
+> een controle op dit document: `scripts/release/test/voorwaarden-uniek.test.mjs`.
 
 ### Wat er is gemeten
 
