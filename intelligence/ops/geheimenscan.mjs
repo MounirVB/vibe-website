@@ -331,7 +331,47 @@ export function scan({ patronen = PATRONEN } = {}) {
    DE PROEF KAN FALEN, en dat is een eis. Met een gebroken of lege
    patroonlijst hoort zij GEMIST te melden; `scripts/release/test/` eist dat.
 ========================================================================== */
-const letters = (n) => randomBytes(n * 2).toString("base64url").replace(/[^A-Za-z0-9]/g, "x").slice(0, n);
+/* ════════════ DE VULLETTER WAS "x", EN DAT MAAKTE DE PROEF FLAKKY ═══════════
+   Deze functie vulde met `.replace(/[^A-Za-z0-9]/g, "x")`: elk `-` en `_` uit
+   base64url werd een letter `x`. En `xxx` staat in de UITSLUITLIJST van twee
+   patronen hierboven, als placeholder.
+
+   Gevolg, gemeten op 5 december 2026 over 200.000 trekkingen: **1 op 4.651**
+   synthetische DSN's begint met `xxx` (ongevoelig voor hoofdletters, want het
+   patroon draagt `/i`) en wordt door het eigen patroon uitgesloten. De
+   detectieproef meldde dan "1 GEMIST: databaseverbinding met wachtwoord", de
+   scan ging op FAIL, en de hele oplevering viel om op een toevallige trekking.
+
+   Zo is het ook werkelijk gebeurd: de opleveringsrun van 5 december gaf FAIL op
+   de suite, met die ene toets rood. Zes losse runs erna stonden alle zes op
+   PASS. Een zelftoets die eens per paar duizend runs rood wordt, is erger dan
+   een die nooit rood wordt: hij ondermijnt het vertrouwen in de keren dat hij
+   groen is.
+
+   TWEE DINGEN GEREPAREERD, en de tweede maakt het ONMOGELIJK in plaats van
+   zeldzamer:
+
+   1 · HET ALFABET IS EXPLICIET. Geen substitutie meer, dus geen vulletter die
+       per ongeluk een placeholder vormt. De modulo-afwijking doet hier niet toe:
+       dit is toetsmateriaal en geen sleutel.
+
+   2 · DE SYNTHETISCHE DSN DRAAGT EEN VAST VOORVOEGSEL dat in geen enkele
+       uitsluitlijst voorkomt. Met een schoon alfabet zou `xxx` nog steeds
+       kunnen vallen — eens per 238.000 — en een proef die eens per 238.000
+       runs rood wordt, is nog steeds een proef die rood wordt.
+   ========================================================================= */
+const ALFABET = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const letters = (n) => {
+  const ruw = randomBytes(n);
+  let uit = "";
+  for (let i = 0; i < n; i += 1) uit += ALFABET[ruw[i] % ALFABET.length];
+  return uit;
+};
+
+/* De voorvoegsels die geen enkele uitsluitlijst kan treffen. Zij staan hier bij
+   elkaar zodat iemand die een uitsluiting TOEVOEGT, ziet waar hij moet kijken:
+   wordt een van deze ooit een placeholder, dan valt de proef weer stil om. */
+const VEILIG_VOORVOEGSEL = Object.freeze({ dsn: "Db7", toewijzing: "Kq4" });
 
 export function synthetischeVoorbeelden() {
   const lichaam = [];
@@ -355,7 +395,7 @@ export function synthetischeVoorbeelden() {
     },
     {
       naam: "databaseverbinding met wachtwoord",
-      tekst: `postgres://intel_app:${letters(18)}@db.voorbeeld.invalid:5432/intel`,
+      tekst: `postgres://intel_app:${VEILIG_VOORVOEGSEL.dsn}${letters(15)}@db.voorbeeld.invalid:5432/intel`,
     },
     {
       naam: "toewijzing van een geheim aan een letterlijke waarde",

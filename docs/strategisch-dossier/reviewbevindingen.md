@@ -266,3 +266,115 @@ centrale rekenkern weigert wanneer het dak niet aan dit object mag worden
 toegerekend. Niemand heeft de graaf bijgewerkt; hij zag het zelf. De
 spiegelbevinding uit een eerdere ronde was precies het omgekeerde: een
 rechtstreeks geïmporteerde laag die stil UIT de graaf viel.
+
+---
+
+## §14 · De onafhankelijke hertests van 5 december 2026
+
+**Wat §14 vraagt:** elke reviewer draait zijn ORIGINELE faalscenario opnieuw,
+kijkt of de reparatie de echte oorzaak raakt, zoekt nieuwe regressies, kijkt of
+de regressietoets onafhankelijk is van het gemeten object, en onderzoekt ten
+minste één naburig faalscenario.
+
+**Wat hier staat:** de hertests van de vier bevindingen die op
+DEELS_OPGELOST stonden. Vijftien van de negentien stonden al op OPGELOST met hun
+eigen regressietoets; die zijn met de volle suite meegedraaid — 5.963 van 5.965
+groen, 2 skipped — en niet afzonderlijk herhaald, want dat is wat die suite doet.
+
+> **Een getal dat ik moet rechtzetten.** De verduidelijking bij de order noemde
+> *negen* gedeeltelijk opgeloste bevindingen. Gemeten in
+> `reviewbevindingen.md` op 5 december: **negentien** bevindingen dragen een
+> stand, waarvan **vijftien OPGELOST** en **vier DEELS_OPGELOST**. De
+> hersteltabel is op 4 december in één keer aangelegd met die verdeling —
+> nagemeten over de laatste acht commits van dat bestand — dus is er geen
+> moment waarop er negen in stonden. Het getal negen komt niet uit dit
+> register; wat ik heb gemeten is vier.
+
+### Bevinding 28 · de adresroute — BEIDE HELFTEN NU DICHT
+
+| | |
+|---|---|
+| origineel faalscenario | `POST {"bevestig":{"vbo_id":"…"}}` zonder `query` gaf `EXACT bevestigd=true` met adres, postcode, gebruiksdoel en oppervlak van een **willekeurig** BAG-object, zonder tempogrens |
+| helft 1 · de bevestiging | **GEREPAREERD**, en de reparatie raakt de echte oorzaak: `bevestig()` weigert nu vóór de bronaanroep, met `REDEN.VRAAG_ONTBREEKT`. De code zegt het zelf: *"een verzoek zonder vraag mag niet eens een registerveld in beweging zetten"* |
+| helft 2 · de tempogrens | stond **nog open** en is op 5 december gebouwd |
+
+De tweede helft was de reden dat deze bevinding op DEELS_OPGELOST stond, en zij
+was zelfstandig uitvoerbaar. `MAX_ADRES_PER_IP` is 60 per tien minuten — ruimer
+dan de aanvraaggrens van 8, want wie een adres zoekt typt, corrigeert, kiest uit
+een lijst en bevestigt.
+
+**De regressietoets is onafhankelijk van het gemeten object**, en dat is hier
+geen formaliteit: zij draait het verzoek over HTTP tegen een echte
+express-router, niet tegen de functie. Gemeten zonder de reparatie: het 61e
+verzoek gaf 200. Met de reparatie: 429 met `Retry-After` gelijk aan het venster.
+
+**Het naburige faalscenario dat §14 vraagt:** een 429 die als "adres niet
+gevonden" leest. Dat zou erger zijn dan geen grens — dan vertelt de site de
+bezoeker dat zijn adres niet bestaat terwijl wij hem tegenhouden. De toets eist
+daarom een eigen foutcode (`te_veel_adresverzoeken`) én dat het antwoord géén
+adresuitkomst draagt.
+
+### Bevinding 9 · `window.VIBE_API` — LOKALE HELFT DICHT, REST IS EEN UITROLBESLUIT
+
+Hertest op de code: `window.VIBE_API` komt nergens meer voor als bron van de
+origin. De configuratie komt uit één declaratief blok in `aanvraag/index.html`,
+en **alle vier de terugvalvormen** — `''`, `null`, een onbekende host en een
+onzinwaarde — zijn een HARDE fout met een eigen reden. Bij zo'n fout start de
+reis niet: de zoekknop gaat dicht en er staat een TECHNISCHE melding, in plaats
+van "Dit adres is niet teruggevonden".
+
+Dat laatste was het ergste deel van de oorspronkelijke bevinding: een
+inrichtingsfout van ons werd gepresenteerd als een fout van de bezoeker. Die
+omkering is weg.
+
+**Wat openstaat is geen code.** Het blok draagt `"www.vibeenergy.nl": null`, en
+dat is een bewuste keuze: welke origin de productie gebruikt, is een
+uitrolbesluit. De keuring is op twee plekken geïmplementeerd — in de pagina en
+in `scripts/seo/lib/apibasis.mjs` — en `scripts/release/apipoort.mjs` roept de
+eerste in een ECHTE browser aan op dezelfde gevallenlijst en eist per geval
+hetzelfde oordeel. Twee exemplaren die tegen elkaar worden gemeten lopen niet
+uiteen.
+
+### Bevinding 26 · `binnenBladgrens()` — "NUL AANROEPERS" IS OPGELOST
+
+| | |
+|---|---|
+| origineel | `binnenBladgrens()` had repobreed **nul aanroepers en nul toetsen**, en alle 12 commerciële voorbeelden vielen buiten hun eigen bladband |
+| nu gemeten | **één echte aanroeper**: `scripts/rapport/bladkeuring.mjs`. Plus 16 toetsen in `bladgrens.test.mjs` |
+
+Die meting is gedaan **met de tekenreeksen eruit**, en dat maakte het verschil:
+`docs/strategisch-dossier/requirements.mjs` noemt `binnenBladgrens` ook, maar in
+een bewijsveld — nul echte aanroepen. Op het WOORD gemeten waren het twee
+aanroepers; op de CODE is het één. De functie `zonderTekenreeksen()` die deze
+sessie is toegevoegd, verdiende hier onmiddellijk haar plek.
+
+**Wat openstaat is een besluit, niet een reparatie.** De bladgrens aanzetten
+keurt vandaag 12 van de 12 voorbeelden af; eerst moet vaststaan of de BAND of
+het RAPPORT verkeerd is. Dat is een redactionele keuze over de rapportvorm.
+
+### Bevinding 10 · de API uit `api/` als root — STAAT, EN IS GROTER GEWORDEN
+
+| | |
+|---|---|
+| origineel | de API importeert **twaalf keer** uit `scripts/**`, die `data/**` lezen, terwijl `railpack.json` alle drie uitsluit |
+| nu gemeten | **37 imports over 11 API-bestanden** |
+
+De koppeling is dus niet losser geworden maar strakker, en dat is een meetwaarde
+die hier hoort te staan. `api/rapport/index.js` alleen draagt er negen,
+`intern-niveaus.js` zeven, `beheer.js` vier.
+
+**De poort ziet het en meldt het.** `scripts/release/apibouwpoort.mjs` geeft
+PASS met de melding: *"railpack.json in de wortel heeft provider 'staticfile' en
+sluit 18 van de 18 insluitregels uit; de API-dienst is daar dus NIET uit te
+bouwen — zij heeft een eigen root en een eigen startcommando nodig."* Dat is
+precies de bevinding, als gemeten uitspraak.
+
+Er is hier geen nieuwe poort gebouwd op het AANTAL imports. Dat getal is een
+proxy; wat ertoe doet — of de bestanden in de sluiting gevolgd en ingesloten
+zijn — wordt al gemeten, en een tweede poort op een proxy naast een poort op het
+echte ding maakt de uitslag niet scherper. De groei van 12 naar 37 staat
+hierboven als feit.
+
+Dit raakt de bouwconfiguratie van een EXTERNE hostingomgeving. De API draait
+vandaag (`/health` 200); de bevinding gaat over een herbouw, en dat is V10 in
+`docs/RELEASE-VOORWAARDEN.md` — niet blokkerend, wel voor een herbouw.
