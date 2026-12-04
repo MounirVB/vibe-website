@@ -413,11 +413,33 @@ drie registersleutels waarop ik dat baseerde had ik **verzonnen**. En zij noemde
 een directiebesluit een defect. Een poort die dat doet, is net zo onbruikbaar als
 een poort die een defect verzwijgt.
 
-### §15 · De mutatieronde
+### §15 · De mutatieronde — 46 van 46
 
-46 mutaties, elk met een eigen grond. Eerste ronde: **43 gevangen (93 %)**,
-kritiek 34 van 36, belangrijk 9 van 10 — en **3 ONGELDIG**: hun doeltekst bestond
-niet meer.
+| groep | gevangen | |
+|---|---|---|
+| kritiek | **36 / 36** | 100 % |
+| belangrijk | **10 / 10** | 100 % |
+| totaal | **46 / 46** | 100 % |
+
+§15 vraagt 100 % op kritiek en ten minste 90 % overall. Beide gehaald, en er is
+**geen enkele overlever**.
+
+De sprong van 43/46 naar 46/46 komt niet doordat er toetsen bij kwamen, maar
+doordat drie mutaties eindelijk LANDDEN — zie hieronder.
+
+**Twee mutaties draaiden niet mee, en "overgeslagen" was daarvoor de verkeerde
+categorie.** K23 en B01 hernoemen een geëxporteerde functie; dat breekt de import
+van elke afnemer, de bundel faalt op een modulefout en niet op het defect, en de
+mutatie leest als gevangen terwijl het beschreven gedrag zich nooit heeft
+voorgedaan. Dat is NIET UITVOERBAAR. En zij zijn EQUIVALENT aan mutaties die wél
+zijn gedraaid: K23 aan Q02, B01 aan Q01, beide gevangen. Een equivalente mutatie
+herschrijven tot een derde variant van hetzelfde levert geen dekking op; haar als
+equivalent melden wel. Er staat nu een controle op dat een equivalentie niet mag
+wijzen naar een mutatie die buiten de ronde viel — een equivalentie naar iets wat
+niet is gemeten, is geen dekking.
+
+De eerste ronde gaf **43 gevangen (93 %)**, kritiek 34 van 36, en **3 ONGELDIG**:
+hun doeltekst bestond niet meer.
 
 Die drie zijn geen overlevers, en als overlever tellen zou erger zijn dan niets
 meten: dan leest een VERHUIZING als een gat in de toetsen. Alle drie zijn
@@ -433,6 +455,80 @@ En de wegwerpkopie van de proef nam geen HTML mee, terwijl twee §63-klassen op
 SEO-bundels leunen die de gegenereerde pagina's lezen. De proef weigerde daardoor
 te draaien met *"de suite is al rood voordat er iets gemuteerd is"* — een juiste
 weigering op een oorzaak die in de kopie zat, niet in de code.
+
+### §5 · Waarom elk gedeeltelijk requirement gedeeltelijk is
+
+§5 vraagt de gedeeltelijke requirements af te maken en te onderscheiden tussen
+zes redenen. Zonder dat onderscheid leest "21 gedeeltelijk" als één hoop werk.
+
+**Twee requirements gingen omhoog, en in beide gevallen omdat hun bewijsveld
+achterliep op hun eigen reparatie:**
+
+| | wat het bewijsveld zei | wat er gemeten is |
+|---|---|---|
+| NET-01 | *"Opvolging en SEO nog niet"* | alle drie de afnemers lezen de laag; vijf acceptatievelden 39/39 |
+| GEO-01 | *"een monitoringsplan bestaat niet"* | het plan geeft CONTROLE = PASS met afdruk `2293eba283691518` |
+
+Beide zijn nu met een eigen TOETS vastgelegd en niet met een zin. Dat is de les
+van §7: een bewering in een bewijsveld is geen status.
+
+Bij NET-01 maakte dat verschil op een onverwachte plek. `grep` gaf vier treffers
+op "transportvorm" in `pseo/pagina.mjs`; precies één stond in CODE, en dat was
+een URL in een toetsfixture. De echte SEO-koppeling zit in `entiteiten.mjs`. Wie
+op het woord was afgegaan, had de verkeerde module als bewijs genoemd — en die
+spiegel staat nu als eigen geval in de toets.
+
+**De stand na die twee:**
+
+| | |
+|---|---|
+| gedeeltelijk | **20**, alle 20 geclassificeerd |
+| zelf uitvoerbaar | **15** |
+| buiten eigen bereik | **5** — directie of de houder van een bron |
+| grond in deze sessie nagemeten | **6** |
+| grond uit het bewijsveld van het register | **14** |
+
+Dat laatste onderscheid staat per requirement in het veld
+`gemeten_in_deze_sessie`, en het staat er omdat een bewijsveld kan verouderen —
+twee keer op één dag bewezen. Een classificatie die daarop rust, erft die
+veroudering, en dan hoort de lezer te weten dat dat de bron is. Een grond die
+niet is nagemeten mag geen meetverwijzing dragen; daar staat een eigen toets op.
+
+Er is een **zevende reden** toegevoegd, ONTWERPBESLUIT, want de zes van §5 dekken
+CAP-01 niet: dat wacht op de keuze of de gebruiksrechten per toepassing
+gescheiden moeten worden, en de implementatie hangt van die keuze af. Hem onder
+"ontbrekende implementatie" schuiven zou de lezer laten denken dat er code te
+schrijven is.
+
+**En daaronder zat een echte bevinding.** De toets op die classificatie werd
+eerst rood op zijn eigen bewijsmateriaal: de grond van SUB-01 bevat de tekst
+"nul writeFileSync" — als bewijs dát de audit niets wegschrijft — en de controle
+las dat als een schrijfactie. Nagemeten waarom: de docstring van
+`zonderCommentaar()` beloofde *"Commentaar en tekenreeksen eruit; een naam in een
+string is geen code"* en haalde alleen commentaar weg. **Zesenveertig bestanden
+gebruiken die functie**, achtentwintig importeren haar daar. De belofte is
+hersteld en er staat nu `zonderTekenreeksen()` naast; het gedrag van de oude
+functie is met opzet niet veranderd, want strenger maken zou achtentwintig
+poorten in één keer anders laten meten.
+
+### §19 · De releaseëenheid, met de CTA-grendel
+
+V1 is blokkerend om één getal: **395 van de 448 pagina's** dragen een knop naar
+`/aanvraag`, en die route gaf op productie 404. Er was geen grendel die een
+uitrol zonder die map tegenhield.
+
+Die is er nu, en hij meet vier dingen: welke bestemmingen de knoppen aanwijzen,
+of die in de eenheid worden meegeleverd, of zij werkelijk een bestand hebben, en
+of de uitsluitlijst van de host ze niet alsnog wegfiltert. Die vierde is er niet
+voor de sier — bestanden die gecommit zijn en door de host worden uitgesloten,
+geven dezelfde 404 langs een andere weg.
+
+Uitslag: `aanvraag` 395 knoppen IN_DE_EENHEID, `projecten` 394, `energieadvies`
+352, `contact` 23, `calendly.com` 28 EXTERN. Nul blokkerend.
+
+De grendel **deployt niet en pusht niet**. Dat staat niet alleen in zijn kop: een
+toets leest de code, weigert elke schrijfactie en elk netwerkverzoek, en eist dat
+elke git-aanroep een LEESopdracht is.
 
 ---
 

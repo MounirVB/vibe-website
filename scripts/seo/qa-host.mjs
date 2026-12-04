@@ -65,6 +65,7 @@
      node scripts/seo/qa-host.mjs --staging        (alleen de www-host toetsen)
      node scripts/seo/qa-host.mjs --geen-browser   (sectie 5 overslaan)
    ========================================================================== */
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -208,6 +209,9 @@ if (!ALLEEN_WWW) {
    Een echte browser op de apex. Dit is de enige sectie die kan zeggen wat een
    bezoeker krijgt, en daarom de enige waarvan het eindoordeel afhangt. */
 const BROWSER = process.argv.includes('--geen-browser') ? null : vindBrowser();
+/* De eindpagina die een BUREAUBLAD-browser op de apex krijgt. Sectie 6 legt de
+   mobiele uitkomst hiertegen; `null` betekent NIET GEMETEN en nooit "gelijk". */
+let apexEindBureaublad = null;
 if (!ALLEEN_WWW) {
   console.log('5 · De apex met een ECHTE browser (de enige meting die over bezoekers gaat)');
   console.log('-'.repeat(96));
@@ -246,6 +250,12 @@ if (!ALLEEN_WWW) {
         );
       } else if (eind && eind.status === 200) {
         const naarWww = eind.url.includes(WWW);
+        /* De eindpagina van het BUREAUBLAD wordt hier bewaard, zodat sectie 6
+           hem tegen de mobiele uitkomst kan leggen. Zonder deze regel stond daar
+           een vergelijking met een waarde die nergens werd gezet: een tak die
+           nul keer treft en die een lezer laat denken dat er iets wordt
+           vergeleken. */
+        apexEindBureaublad = eind.url;
         console.log(`  OORDEEL: een echte bezoeker komt op de apex uit op ${eind.status}${naarWww ? ` bij ${WWW}` : ''}.`);
         if (!naarWww) {
           advies.push(`de apex geeft een echte browser 200 op ${eind.url} en leidt niet naar ${WWW} — twee hosts met dezelfde inhoud`);
@@ -255,6 +265,115 @@ if (!ALLEEN_WWW) {
       }
     } catch (e) {
       nietGemeten.push(`de apex met een echte browser — ${e.message}`);
+      console.log(`  NIET GEMETEN — ${e.message}`);
+    }
+  }
+  console.log('');
+}
+
+/* ============================== 6 · MOBIEL, EN DE CANONICAL OP DE EINDPAGINA
+   §21 vraagt reproduceerbare read-only controles over Chrome, Firefox, mobiel,
+   www en non-www, omleidingen en canonicals. Secties 1 tot 5 dekken de
+   UA-matrix, de twee hosts en de omleidingen met een ECHTE Chrome. Hier komen
+   de twee die nog ontbraken.
+
+   MOBIEL IS GEEN MEEGEGEVEN USER-AGENT. Dat is precies de meetfout die dit
+   onderzoek drie keer de verkeerde kant op heeft gestuurd: een volledige
+   browser-UA zonder bijbehorende TLS-vingerafdruk krijgt een ander antwoord dan
+   een echte browser. Hier draait dezelfde echte Chrome, met
+   `Emulation.setDeviceMetricsOverride` en een aanraakscherm — de verbinding
+   blijft die van een browser en alleen het apparaat verandert.
+
+   FIREFOX IS NIET TE METEN OP DEZE MACHINE, en dat staat hieronder als NIET
+   GEMETEN met de grond erbij. Gemeten op 5 december 2026: `/Applications/`
+   draagt Chrome en Safari, geen Firefox, en er staat geen `geckodriver` of
+   `chromedriver` in PATH. De UA-matrix in sectie 2 meet wél Firefox-koppen —
+   zij vond daar 400 op Firefox 124 tot 132 — maar dat meet het BOTFILTER en
+   niet een bezoeker, en dat onderscheid is het hele leerstuk van V8. Een
+   Firefox-UA laten doorgaan voor een Firefox-meting zou die fout opnieuw maken.
+   ========================================================================== */
+if (!ALLEEN_WWW) {
+  console.log('6 · Mobiel met een ECHTE browser, en de canonical op de eindpagina');
+  console.log('-'.repeat(96));
+
+  /* Firefox eerst, zodat de lezer de grens van deze sectie kent voordat hij de
+     mobiele uitslag leest. */
+  const firefoxPaden = ['/Applications/Firefox.app/Contents/MacOS/firefox', '/usr/bin/firefox', '/usr/local/bin/firefox'];
+  const firefox = firefoxPaden.find((p) => existsSync(p)) || null;
+  if (!firefox) {
+    console.log('  Firefox: NIET GEMETEN — niet aanwezig op deze machine');
+    console.log(`           gezocht op: ${firefoxPaden.join(', ')}`);
+    console.log('           De Firefox-KOPPEN in sectie 2 vullen dit niet in: die meten het botfilter.');
+    nietGemeten.push('een echte Firefox op de apex — Firefox is niet op deze machine aanwezig '
+      + `(gezocht op ${firefoxPaden.length} paden); de UA-matrix meet koppen en geen bezoeker`);
+  } else {
+    console.log(`  Firefox: aanwezig op ${firefox} — nog niet via een protocol gemeten`);
+    nietGemeten.push(`een echte Firefox op de apex — Firefox staat op ${firefox} maar er is geen `
+      + 'geckodriver of WebDriver-koppeling in dit harnas');
+  }
+  console.log('');
+
+  if (!BROWSER) {
+    console.log('  mobiel: NIET GEMETEN — geen Chrome gevonden');
+    nietGemeten.push('de apex met een mobiel profiel — geen Chrome gevonden op deze machine');
+  } else {
+    try {
+      const { MOBIEL } = await import(join(HIER, 'lib', 'echte-browser.mjs'));
+      console.log(`  mobiel profiel: ${MOBIEL.naam} — ${MOBIEL.breedte}x${MOBIEL.hoogte}, ratio ${MOBIEL.pixelratio}, aanraakscherm`);
+      const uitM = await meetMetEchteBrowser([`https://${APEX}/`, `https://${WWW}/`], {
+        browser: BROWSER,
+        hostpatroon: new RegExp(APEX.replace(/\./g, '\\.')),
+        profiel: MOBIEL,
+      });
+      for (const u of uitM) {
+        console.log(`  ${u.url}`);
+        for (const h of u.hops) console.log(`     omleiding  ${h.status}  →  ${h.naar}   (server=${h.server})`);
+        if (u.document) console.log(`     document   ${u.document.status}  ${u.document.url}   (server=${u.document.server})`);
+        if (!u.hops.length && !u.document) console.log(`     GEEN antwoord${u.fout ? ` — ${u.fout}` : ''}`);
+      }
+
+      const apexM = uitM.find((u) => u.url === `https://${APEX}/`);
+      const eindM = apexM?.document || null;
+      if (!apexM || (!apexM.hops.length && !eindM)) {
+        /* Nul antwoorden is een MISLUKTE METING en geen weigering — dezelfde val
+           als in sectie 5, en zij is daar al een keer dichtgelopen. */
+        nietGemeten.push(`de apex met een mobiel profiel — nul antwoorden (${apexM?.fout || 'geen reden'})`);
+        console.log('  NIET GEMETEN — nul antwoorden; dat is geen weigering maar een mislukte meting');
+      } else if (eindM && eindM.status >= 400) {
+        fouten.push(`de apex weigert een MOBIELE echte browser: eindantwoord ${eindM.status} op ${eindM.url}`);
+      } else if (eindM && eindM.status === 200) {
+        console.log(`  OORDEEL: een mobiele bezoeker komt op de apex uit op ${eindM.status} bij ${eindM.url}.`);
+        /* DE VERGELIJKING MET SECTIE 5 is wat deze meting toevoegt. Zouden
+           bureaublad en mobiel op een ANDERE eindpagina uitkomen, dan is dat een
+           verborgen tweede site — en geen enkele andere poort hier zou dat zien. */
+        const eindD = apexEindBureaublad;
+        if (eindD && eindD !== eindM.url) {
+          fouten.push(`bureaublad en mobiel komen op een ANDERE eindpagina uit: ${eindD} tegenover ${eindM.url}`);
+        }
+      } else {
+        fouten.push(`de apex geeft een mobiele browser eindstatus ${eindM?.status ?? 'geen'} in plaats van een 200`);
+      }
+
+      /* DE CANONICAL op de eindpagina, read-only opgehaald. Een canonical die
+         naar een ANDERE host wijst dan de pagina waarop hij staat, haalt de
+         indexatie weg bij de host die wel antwoordt. */
+      const wwwDoc = uitM.find((u) => u.url === `https://${WWW}/`)?.document || null;
+      if (wwwDoc && wwwDoc.status === 200) {
+        const r = await fetch(wwwDoc.url, { redirect: 'follow' }).catch(() => null);
+        const html = r && r.ok ? await r.text() : null;
+        const canon = html ? (html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i) || [])[1] : null;
+        if (!canon) {
+          nietGemeten.push(`de canonical van https://${WWW}/ — niet gevonden in het antwoord`);
+          console.log(`  canonical: NIET GEMETEN — geen canonical in het antwoord van https://${WWW}/`);
+        } else {
+          console.log(`  canonical: ${canon}`);
+          if (!canon.includes(WWW)) {
+            fouten.push(`de canonical van https://${WWW}/ wijst naar ${canon} en niet naar ${WWW}`);
+          }
+        }
+      }
+    } catch (e) {
+      nietGemeten.push(`de apex met een mobiel profiel — ${e.message}`);
       console.log(`  NIET GEMETEN — ${e.message}`);
     }
   }

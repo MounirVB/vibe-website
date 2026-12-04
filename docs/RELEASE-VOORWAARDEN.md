@@ -738,6 +738,33 @@ standaardwaarden in de code zijn onaangeroerd.
 
 ---
 
+> **AANVULLING 5 DECEMBER 2026 — §21, de read-only controles.** De weerlegging
+> hierboven rustte op één echte Chrome op het bureaublad. §21 vraagt de
+> controles over Chrome, Firefox, mobiel, www en non-www, omleidingen en
+> canonicals. Sectie 6 van `scripts/seo/qa-host.mjs` meet nu wat er ontbrak:
+>
+> | dimensie | uitkomst |
+> |---|---|
+> | echte Chrome, bureaublad | apex 301 → `www` 200 |
+> | echte Chrome, **mobiel** (iPhone 14 via CDP-emulatie) | apex 301 → `www` 200 |
+> | bureaublad tegenover mobiel | **dezelfde eindpagina** |
+> | `www` direct | 200 |
+> | canonical op de eindpagina | `https://www.vibeenergy.nl/` — eigen host |
+> | **echte Firefox** | **NIET GEMETEN** — niet op deze machine aanwezig |
+>
+> Mobiel is GEEN meegegeven User-Agent. Dat is precies de meetfout die deze
+> voorwaarde drie keer de verkeerde kant op heeft gestuurd: dezelfde echte
+> Chrome draait met `Emulation.setDeviceMetricsOverride` en een aanraakscherm,
+> dus blijft de verbinding die van een browser en verandert alleen het apparaat.
+>
+> Firefox staat als NIET GEMETEN en niet als groen. Gemeten op 5 december:
+> `/Applications/` draagt Chrome en Safari, er is geen Firefox en geen
+> `geckodriver` of `chromedriver` in PATH. De UA-matrix meet wél Firefox-koppen
+> — 400 op Firefox 124 tot 132 — maar dat meet het BOTFILTER en niet een
+> bezoeker, en juist dat onderscheid is het leerstuk van deze voorwaarde. Een
+> Firefox-UA laten doorgaan voor een Firefox-meting zou de oude fout opnieuw
+> maken.
+
 ## V9 · De aanvraagpagina weet in productie niet waar de API staat — BLOKKEREND
 
 ### Wat er is gemeten

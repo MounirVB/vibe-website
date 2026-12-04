@@ -73,11 +73,34 @@ async function wachtOpPaginadoel(poort, tijdslimiet) {
  *   hops     — elke omleiding onderweg: {van, status, naar, server}
  *   document — het eindantwoord: {url, status, server}; null als er niets kwam
  */
+/* EEN MOBIEL PROFIEL, als CDP-emulatie.
+   Niet een meegegeven User-Agent: dat is precies de meetfout die in dit
+   onderzoek drie keer tot een verkeerde conclusie heeft geleid — een
+   volledige browser-UA zonder bijbehorende TLS-vingerafdruk krijgt een ander
+   antwoord dan een echte browser. `Emulation.setDeviceMetricsOverride` en
+   `Emulation.setUserAgentOverride` samen zetten de VIEWPORT, de pixelratio,
+   het aanraakscherm én de UA, en de verbinding blijft die van echte Chrome.
+
+   De waarden zijn die van een iPhone 14 zoals Chrome DevTools hem definieert.
+   Zij staan hier als gegeven en niet als naam, want een naam in een
+   apparatenlijst kan per Chrome-versie verschuiven en dan meet een tweede ronde
+   iets anders dan de eerste. */
+export const MOBIEL = Object.freeze({
+  naam: 'iPhone 14 (CDP-emulatie)',
+  breedte: 390,
+  hoogte: 844,
+  pixelratio: 3,
+  mobiel: true,
+  ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
+    + '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+});
+
 export async function meetMetEchteBrowser(urls, {
   browser,
   tijdslimiet = 15000,
   perPagina = 8000,
   hostpatroon = null,
+  profiel = null,
 } = {}) {
   if (!browser) throw new Error('geen browser meegegeven');
   const werkmap = mkdtempSync(join(tmpdir(), 'vibe-hostproef-'));
@@ -157,6 +180,21 @@ export async function meetMetEchteBrowser(urls, {
 
     await stuur('Network.enable');
     await stuur('Page.enable');
+
+    /* Het profiel VOOR de eerste navigatie, anders meet de eerste pagina nog
+       het bureaubladprofiel en lopen de pagina's binnen één run uiteen. */
+    if (profiel) {
+      await stuur('Emulation.setDeviceMetricsOverride', {
+        width: profiel.breedte,
+        height: profiel.hoogte,
+        deviceScaleFactor: profiel.pixelratio,
+        mobile: profiel.mobiel === true,
+      });
+      await stuur('Emulation.setUserAgentOverride', { userAgent: profiel.ua });
+      if (profiel.mobiel) {
+        await stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      }
+    }
 
     for (const url of urls) {
       hops = [];
