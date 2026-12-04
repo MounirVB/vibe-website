@@ -497,8 +497,20 @@ export type ZoekvraagRij = {
   readonly datum: string;
   readonly impressies: number;
   readonly kliks: number;
-  /** Zoals GSC hem geeft: 1-gebaseerd. De omrekening gebeurt bij het opslaan. */
-  readonly positie: number;
+  /**
+   * Zoals GSC hem geeft: 1-gebaseerd. De omrekening gebeurt bij het opslaan.
+   *
+   * NULL BETEKENT NIET GEMETEN, EN DAT IS GEEN NUL. Google laat
+   * `position` weg in een rij waarvoor hij geen positie levert. Tot
+   * 4 december 2026 maakte deze module daar `0` van, en nul is in een
+   * rangorde BETER dan plek 1: zo'n rij trok het impressiegewogen
+   * gemiddelde naar beneden en leverde in de nul-gebaseerde teller een
+   * NEGATIEVE `positie_som` ((0 - 1) × impressies). Dat is precies de
+   * nul-waar-niets-is-gemeten die `scripts/seo/analytics/verzinselpoort.mjs`
+   * elders verbiedt; die poort dekt deze API-route niet, dus de vorm moet
+   * het hier zelf dragen.
+   */
+  readonly positie: number | null;
 };
 
 export type ZoekvraagOogst = {
@@ -530,30 +542,71 @@ export type ZoekvraagOogst = {
  * De positie wordt IMPRESSIEGEWOGEN samengevoegd, niet gemiddeld: een
  * rij met 100 impressies op positie 3 en een rij met 1 impressie op
  * positie 90 leveren samen positie 3,9 en niet 46,5.
+ *
+ * EEN RIJ ZONDER POSITIE WEEGT NIET MEE — en hij verdwijnt ook niet. Zijn
+ * impressies en kliks tellen gewoon op, want die zijn wél gemeten; alleen
+ * de positie blijft buiten de weging. Komen er twee rijen op één sleutel
+ * en draagt geen van beide een positie, dan blijft de positie `null`.
+ * Zonder die scheiding zou een ontbrekende positie als plek 0 meewegen en
+ * het gemiddelde van de hele sleutel naar beneden trekken.
  */
 export function voegSamen(rijen: readonly ZoekvraagRij[]): ZoekvraagRij[] {
   const SCHEIDER = String.fromCharCode(31); // unit separator: komt in geen URL of zoekvraag voor
-  const samen = new Map<string, { rij: ZoekvraagRij; positieMaalImpressies: number }>();
+  const samen = new Map<
+    string,
+    { rij: ZoekvraagRij; positieMaalImpressies: number; gewogenImpressies: number }
+  >();
   for (const r of rijen) {
     const sleutel = [r.datum, r.zoekvraag, r.paginaHost, r.paginaPad, r.land, r.apparaat].join(SCHEIDER);
+    /* De bijdrage aan de weging is nul zodra de positie niet is gemeten:
+       niet de positie 0, maar GEEN gewicht. */
+    const eigenGewicht = r.positie === null ? 0 : r.impressies;
+    const eigenProduct = r.positie === null ? 0 : r.positie * r.impressies;
     const bestaand = samen.get(sleutel);
     if (bestaand === undefined) {
-      samen.set(sleutel, { rij: r, positieMaalImpressies: r.positie * r.impressies });
+      samen.set(sleutel, {
+        rij: r,
+        positieMaalImpressies: eigenProduct,
+        gewogenImpressies: eigenGewicht,
+      });
       continue;
     }
     const impressies = bestaand.rij.impressies + r.impressies;
-    const positieMaalImpressies = bestaand.positieMaalImpressies + r.positie * r.impressies;
+    const positieMaalImpressies = bestaand.positieMaalImpressies + eigenProduct;
+    const gewogenImpressies = bestaand.gewogenImpressies + eigenGewicht;
     samen.set(sleutel, {
       rij: {
         ...bestaand.rij,
         impressies,
         kliks: bestaand.rij.kliks + r.kliks,
-        positie: impressies > 0 ? positieMaalImpressies / impressies : bestaand.rij.positie,
+        positie:
+          gewogenImpressies > 0
+            ? positieMaalImpressies / gewogenImpressies
+            : /* Geen van de samengevoegde rijen droeg een positie. Dan is er
+                 niets gemeten en blijft het veld leeg. */
+              null,
       },
       positieMaalImpressies,
+      gewogenImpressies,
     });
   }
   return [...samen.values()].map((v) => v.rij);
+}
+
+/**
+ * De nul-gebaseerde positieteller voor één rij, of `null`.
+ *
+ * Zie contractregel 1 in de kop van deze module: de view rekent
+ * `sum(positie_som)/sum(impressies) + 1`, dus de teller is
+ * `(positie - 1) × impressies`. ZONDER GEMETEN POSITIE IS ER GEEN TELLER:
+ * met de oude `?? 0`-vorm kwam hier `-1 × impressies` uit, en een negatieve
+ * som verschuift het gemiddelde van elke andere rij in dezelfde groep.
+ * De kolom is nullable en de views toetsen `positie_som is not null`, dus
+ * `null` is hier de enige juiste waarde.
+ */
+export function positieSomVan(positie: number | null, impressies: number): number | null {
+  if (positie === null || !Number.isFinite(positie)) return null;
+  return (positie - 1) * impressies;
 }
 
 /**
@@ -599,6 +652,19 @@ export async function haalZoekvragen(
     rows?: { keys?: string[]; clicks?: number; impressions?: number; position?: number }[];
   };
   const ruw = body.rows ?? [];
+  return { rijen: voegSamen(rijenUitRespons(ruw)), afgekapt: ruw.length >= limiet };
+}
+
+/**
+ * De ruwe GSC-rijen naar onze vorm, ZONDER netwerk.
+ *
+ * Apart van `haalZoekvragen` zodat de omzetting zelf te toetsen is: het
+ * verschil tussen 'Google leverde geen positie' en 'positie 0' zit hier,
+ * en dat verschil is in een HTTP-functie niet te meten zonder netwerk.
+ */
+export function rijenUitRespons(
+  ruw: readonly { keys?: string[]; clicks?: number; impressions?: number; position?: number }[],
+): ZoekvraagRij[] {
   const uit: ZoekvraagRij[] = [];
   for (const r of ruw) {
     const k = r.keys ?? [];
@@ -625,18 +691,22 @@ export async function haalZoekvragen(
       apparaat: k[4] ?? null,
       impressies: Math.round(r.impressions ?? 0),
       kliks: Math.round(r.clicks ?? 0),
-      positie: r.position ?? 0,
+      /* GEEN `?? 0`: nul is in een rangorde beter dan plek 1. Een rij
+         waarvoor Google geen `position` levert, heeft geen gemeten
+         positie — en dat is wat `null` hier zegt. */
+      positie: r.position ?? null,
     });
   }
-  return { rijen: voegSamen(uit), afgekapt: ruw.length >= limiet };
+  return uit;
 }
 
 export type PropertyTotaal = {
   readonly kliks: number;
   readonly impressies: number;
-  readonly ctr: number;
-  /** 1-gebaseerd, zoals Google hem geeft. */
-  readonly positie: number;
+  /** `null` betekent: Google leverde geen CTR. Dat is geen CTR van 0%. */
+  readonly ctr: number | null;
+  /** 1-gebaseerd, zoals Google hem geeft. `null` betekent NIET GEMETEN. */
+  readonly positie: number | null;
 };
 
 /**
@@ -689,8 +759,10 @@ export async function haalPropertyTotaal(
   return {
     kliks: Math.round(r.clicks ?? 0),
     impressies: Math.round(r.impressions ?? 0),
-    ctr: r.ctr ?? 0,
-    positie: r.position ?? 0,
+    /* Dezelfde regel als in de detaillaag: een veld dat Google weglaat is
+       niet gemeten en wordt geen nul. Beide kolommen zijn nullable. */
+    ctr: r.ctr ?? null,
+    positie: r.position ?? null,
   };
 }
 
@@ -706,9 +778,14 @@ export async function haalPropertyTotaal(
 export function meetConventie(
   rijen: readonly ZoekvraagRij[],
 ): "een_gebaseerd" | "nul_gebaseerd" | "onbekend" {
-  const metPositie = rijen.filter((r) => Number.isFinite(r.positie) && r.positie > 0);
+  /* EEN RIJ ZONDER POSITIE MEET GEEN CONVENTIE. `null` (niet gemeten) en
+     exact 0 (de oude vorm van niet-gemeten) vallen hier beide af; wat
+     overblijft is wat Google werkelijk heeft geleverd. */
+  const metPositie = rijen
+    .map((r) => r.positie)
+    .filter((p): p is number => p !== null && Number.isFinite(p) && p > 0);
   if (metPositie.length === 0) return "onbekend";
-  return metPositie.some((r) => r.positie < 1) ? "nul_gebaseerd" : "een_gebaseerd";
+  return metPositie.some((p) => p < 1) ? "nul_gebaseerd" : "een_gebaseerd";
 }
 
 export type SyncUitkomst =
@@ -956,8 +1033,9 @@ export async function synchroniseerGsc(
          hier anders een constraintfout geven midden in de ronde. */
       if (r.impressies < 1) continue;
       const kliks = Math.min(r.kliks, r.impressies);
-      /* NUL-GEBASEERDE TELLER. Zie contractregel 1 in de kop. */
-      const positieSom = (r.positie - 1) * r.impressies;
+      /* NUL-GEBASEERDE TELLER. Zie contractregel 1 in de kop — en
+         `positieSomVan` houdt een ontbrekende positie uit de teller. */
+      const positieSom = positieSomVan(r.positie, r.impressies);
       await c.query(
         `insert into intel.zoekvraag_metingen
            (organisatie_id, bron, datum, zoekvraag, pagina_host, pagina_pad, land, apparaat,
@@ -1063,8 +1141,10 @@ export async function synchroniseerGsc(
           propertyTotaal.impressies,
           propertyTotaal.ctr,
           /* Dezelfde nul-gebaseerde teller als in zoekvraag_metingen,
-             zodat de view op één manier aggregeert. */
-          (propertyTotaal.positie - 1) * propertyTotaal.impressies,
+             zodat de view op één manier aggregeert — en dezelfde regel voor
+             een ontbrekende positie: geen teller in plaats van een
+             negatieve. */
+          positieSomVan(propertyTotaal.positie, propertyTotaal.impressies),
           conventie,
           detailKliks,
           detailImpressies,

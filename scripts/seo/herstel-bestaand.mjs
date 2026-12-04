@@ -40,6 +40,20 @@
        met /energy-hubs en /systeem-energieopslag om dezelfde zoekvraag, en
        /laadplein met /systeem-laadpalen.
 
+   5 · GEEN ACTUALITEITSDATUM IN DE JSON-LD.
+       Gemeten 4 december 2026 over de hele werkboom: 454 HTML-bestanden, 431
+       met een ld+json-blok, 396 met `dateModified`. De 35 zonder zijn alle
+       handgeschreven wortelpagina's, en de oorzaak staat hieronder in de
+       code: de WebPage-knoop kreeg `gewijzigd: null` mee en `schema.mjs:121`
+       zet het veld alleen bij een waarde. De sitemap gaf voor diezelfde
+       pagina's wél een `lastmod` af — de twee spraken elkaar dus niet tegen,
+       het ene signaal bestond simpelweg niet. §25 noemt actualiteitsdatums
+       met zoveel woorden. De datum komt uit hetzelfde
+       inhoudsvingerafdrukgrootboek als de sitemap, zodat `lastmod` en
+       `dateModified` niet uiteen kunnen lopen, en de hash wordt over de
+       inhoud ZONDER die datum genomen — anders bepaalt de datum de hash die
+       de datum bepaalt. Zie `lib/datestempel.mjs`.
+
    Draaien: node scripts/seo/herstel-bestaand.mjs [--droog]
    ============================================================================ */
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -49,6 +63,7 @@ import { HOST, HOST_APEX, url, href } from './lib/paden.mjs';
 import { graaf, organisatie, website, webpagina, kruimelpad } from './lib/schema.mjs';
 import { noscriptNav, zetNavToets } from './lib/sjabloon.mjs';
 import { Vingerafdrukken } from './lib/vingerafdruk.mjs';
+import { zetDateModified, zonderDatestempel } from './lib/datestempel.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wortel = resolve(hier, '..', '..');
@@ -340,14 +355,38 @@ if (!DROOG) {
   );
 
   let bijgewerkt = 0;
+  let gedateerd = 0;
   for (const f of bestanden) {
     const r = f === 'index.html' ? '' : f.replace(/\.html$/, '');
     if (!indexRoutes.has(r)) continue;
     /* De bytes ZOALS ZE NU OP SCHIJF STAAN, en niet de variabele uit de lus
        hierboven: een bestand dat niets te herstellen had is nooit
        weggeschreven, en dan is de schijf de waarheid. */
-    vingers.datumVoorInhoud(r, readFileSync(resolve(wortel, f), 'utf8'));
+    const pad = resolve(wortel, f);
+    const inhoud = readFileSync(pad, 'utf8');
+    /* ZONDER DE DATUM ZELF. Zie `zonderDatestempel()`: de datum die hieronder
+       in de pagina komt, mag de hash die hem bepaalt niet beïnvloeden. Voor
+       een pagina die nog geen `dateModified` draagt verandert deze
+       normalisatie niets, dus het bestaande grootboek blijft geldig. */
+    const datum = vingers.datumVoorInhoud(r, zonderDatestempel(inhoud));
     bijgewerkt += 1;
+
+    /* ---------- 6 · DE ACTUALITEITSDATUM IN DE JSON-LD ----------
+       Gemeten 4 december 2026: 35 van de 431 pagina's met een ld+json-blok
+       droegen geen `dateModified`, en alle 35 waren handgeschreven
+       wortelpagina's. Oorzaak: de WebPage-knoop hierboven kreeg
+       `gewijzigd: null` mee en `schema.mjs:121` zet het veld alleen bij een
+       waarde. De sitemap gaf voor diezelfde pagina's wél een `lastmod` af, dus
+       de twee signalen spraken elkaar niet tegen — het ene bestond gewoon
+       niet. §25 noemt actualiteitsdatums met zoveel woorden.
+
+       DEZELFDE DATUM ALS DE SITEMAP, uit hetzelfde grootboek. Een tweede bron
+       zou binnen één bouw uiteen kunnen lopen. */
+    const uit = zetDateModified(inhoud, datum);
+    if (uit.gewijzigd) {
+      writeFileSync(pad, uit.html);
+      gedateerd += 1;
+    }
   }
   vingers.schrijf();
 
@@ -356,4 +395,5 @@ if (!DROOG) {
   console.log(
     `  ongewijzigd ${vingers.telling.ongewijzigd}   gewijzigd ${vingers.telling.gewijzigd}   nieuw ${vingers.telling.nieuw}`
   );
+  console.log(`dateModified gezet of bijgewerkt: ${gedateerd} paginas`);
 }

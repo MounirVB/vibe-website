@@ -44,7 +44,9 @@ const euro = (n) => new Intl.NumberFormat('nl-NL', {
 
 /* Welke posten op het blad komen, in welke volgorde, met het label dat de
    lezer herkent. Een sleutel die niet in het register staat of niet is
-   goedgekeurd, valt vanzelf weg — zie `rijenVoor()`. */
+   goedgekeurd, valt vanzelf weg — zie `post()` hieronder. Hier stond
+   `rijenVoor()`, en die functie bestaat in dit bestand niet; zij staat in
+   module-infrastructuur.mjs en doet iets anders. */
 const AC = [
   ['sprila_ac_11kw_enkel', 'AC-laadstation vanaf 11 kW, één laadpunt'],
   ['sprila_ac_11kw_duo', 'AC-duopaal, 2 × 11 kW'],
@@ -137,7 +139,23 @@ function batterijRijen(reg) {
   return rijen;
 }
 
-export function subsidiesModule(feiten, ctx = {}) {
+/**
+ * Het subsidieblad.
+ *
+ * `opties.pad` GAAT DOOR NAAR `laadPrijzen()`, en dat is geen gemak maar een
+ * meetvoorwaarde — dezelfde reden die bij `wetgevingModule()` staat. Met
+ * uitsluitend het productieregister is één tak hieronder onbereikbaar: de
+ * statuspoort in `post()`, die een post weglaat die niet GOEDGEKEURD of niet
+ * PUBLIEK is. Gemeten op 4 december 2026 staan ALLE sprila-posten op
+ * GOEDGEKEURD, dus die poort vuurt nooit en een toets erover zou nul keer
+ * treffen. Mét dit doorgeefluik is zij met een wegwerpregister te meten, en
+ * dat is precies wat `test/module-subsidies.test.mjs` doet.
+ *
+ * @param {object} feiten
+ * @param {object} [ctx]     onder meer `rol`
+ * @param {object} [opties]  `{ pad }` — het prijsregister dat gelezen wordt
+ */
+export function subsidiesModule(feiten, ctx = {}, opties = {}) {
   if (!feiten || feiten._blokkade) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
@@ -157,7 +175,7 @@ export function subsidiesModule(feiten, ctx = {}) {
 
   let reg;
   try {
-    reg = laadPrijzen();
+    reg = opties.pad ? laadPrijzen(opties.pad) : laadPrijzen();
   } catch (e) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],

@@ -121,6 +121,82 @@ export const GEGEVEN = {
   bebouwingsbeperkingen: 'of er bebouwingsbeperkingen gelden op het terrein',
 };
 
+/* ==========================================================================
+   WELK SIGNAAL LEVERT WELK VERVOLGGEGEVEN
+   --------------------------------------------------------------------------
+   DE AS GEGEVENSVOLLEDIGHEID WAS DOOD, en dat was met één grep te zien.
+   `matrix.mjs` telde de aanwezige gegevens met
+   `sig.has(`${regel.sleutel}_gegeven_${i}`)` — een naam die repobreed op
+   precies één regel voorkwam: die regel zelf. Geen enkel signaal heette ooit
+   zo, dus de teller stond voor elke oplossing van elk dossier op nul.
+   Gemeten gevolg: alle twaalf rijen van de bijlage van Utrechtseweg 310
+   lazen '0 van de 2' of '0 van de 3 benodigde gegevens', terwijl §11 en §41
+   gegevensvolledigheid als EIGEN as eisen.
+
+   DE KOPPELING HOORT HIER EN NIET IN DE AFLEIDING. Welk signaal een
+   vervolggegeven levert, is kennis over het gegeven — dezelfde soort kennis
+   als de tekst erboven. Stond zij in `matrix.mjs`, dan zou de afleiding
+   moeten weten hoe elk formulierveld heet.
+
+   EEN LEGE LIJST IS EEN GELDIGE WAARDE EN STAAT ER MET REDEN. Niet elk
+   vervolggegeven heeft (nog) een signaal dat het levert; dan is de eerlijke
+   stand 'dit gegeven hebben wij nooit'. Wat NIET mag, is een vervolggegeven
+   dat hier helemaal niet staat: `keurRegels()` weigert dat, zodat een nieuw
+   gegeven niet stil als 'hebben wij niet' gaat lezen.
+   ========================================================================== */
+export const SIGNAAL_VOOR_GEGEVEN = Object.freeze({
+  /* Uit niveau 2, via NIVEAU2_SIGNAAL in signalen.mjs. */
+  kwartierdata: Object.freeze(['kwartierdata']),
+  jaarnota: Object.freeze(['jaarnota']),
+  transportvermogen: Object.freeze(['transportvermogen']),
+  installaties: Object.freeze(['installaties']),
+  wagenpark: Object.freeze(['wagenpark']),
+  /* TWEE WEGEN NAAR HETZELFDE GEGEVEN. De kwalificatievraag levert een
+     ja/nee, het niveau-2-veld een kWp. Beide zeggen OF er al opwek is, en dat
+     is wat dit vervolggegeven vraagt. */
+  bestaande_opwek: Object.freeze(['bestaande_opwek', 'heeft_zonnepanelen']),
+  kritieke_processen: Object.freeze(['noodstroombehoefte']),
+  leveringscontract: Object.freeze([]),
+  /* GEEN SIGNAAL, EN DAT IS GEMETEN. De 3DBAG levert het grondvlak van het
+     PAND en niet van het perceel; het verschil is juist de plek waar een
+     carport of laadplein komt. Zie de toelichting in signalen.mjs. */
+  terreinoppervlak: Object.freeze([]),
+  parkeerplaatsen: Object.freeze([]),
+  dakconstructie: Object.freeze([]),
+  meterkast: Object.freeze([]),
+  /* EP-Online ontbreekt op licentie; `energielabel_geweigerd` zegt juist dat
+     wij het NIET hebben en mag dus niet als 'hebben wij' tellen. */
+  energielabel: Object.freeze([]),
+  gasverbruik: Object.freeze([]),
+  afgiftetemperatuur: Object.freeze([]),
+  ean: Object.freeze([]),
+  regelbaar_vermogen: Object.freeze([]),
+  eigendomsverhouding: Object.freeze([]),
+  parkmanagement: Object.freeze([]),
+  uitleesbare_meting: Object.freeze([]),
+  bebouwingsbeperkingen: Object.freeze([]),
+});
+
+/**
+ * Hoeveel van de vervolggegevens van deze regel zijn er al?
+ *
+ * CONSERVATIEF: alleen een signaal dat het gegeven WERKELIJK levert telt mee.
+ * Een signaal dat zegt dat wij iets niet hebben — `energielabel_geweigerd` —
+ * telt niet, want dan zou de as de afwezigheid als aanwezigheid lezen.
+ *
+ * @param {object} regel  een regel uit REGELS
+ * @param {Map} sig       de signalen
+ * @returns {number}
+ */
+export function gegevensAanwezig(regel, sig) {
+  let n = 0;
+  for (const g of regel.nodig || []) {
+    const sleutels = SIGNAAL_VOOR_GEGEVEN[g] || [];
+    if (sleutels.some((s) => sig.has(s))) n += 1;
+  }
+  return n;
+}
+
 /** De leesbare tekst bij een sleutel; gooit bij een onbekende sleutel, want
     een vervolggegeven dat nergens is vastgelegd, kan de rapportage niet
     groeperen en komt dan als losse regel terug. */
@@ -760,6 +836,14 @@ export function keurRegels() {
     }
     for (const g of r.nodig || []) {
       if (!GEGEVEN[g]) bevindingen.push(`${r.sleutel}: '${g}' staat niet in GEGEVEN`);
+      /* ZONDER POST IN DEZE TABEL LEEST HET GEGEVEN STIL ALS 'HEBBEN WIJ
+         NIET'. Dat is precies hoe de as gegevensvolledigheid dood raakte, dus
+         het is hier een bevinding en geen stilte. Een LEGE lijst is wél
+         toegestaan: dan staat er bewust dat geen signaal dit gegeven levert. */
+      if (!Object.hasOwn(SIGNAAL_VOOR_GEGEVEN, g)) {
+        bevindingen.push(`${r.sleutel}: '${g}' staat niet in SIGNAAL_VOOR_GEGEVEN; `
+          + 'dan telt hij altijd als ontbrekend zonder dat iemand dat heeft besloten');
+      }
     }
     for (const v of signalen) {
       if (typeof v.voorwaarde !== 'function') bevindingen.push(`${r.sleutel}: een voorwaarde is geen functie`);

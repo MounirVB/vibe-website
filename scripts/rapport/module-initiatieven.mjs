@@ -111,6 +111,20 @@ export function initiatievenModule(feiten, ctx = {}) {
     .map((t) => (t && typeof t === 'object' && t.initiatief ? { ...t.initiatief, _waarom: t.waarom } : t))
     .filter((i) => i && i.naam);
 
+  /* DE VERDENKING VAN EEN DUBBELING WERD BEREKEND EN WEGGEGOOID.
+     `initiatievenVoor()` levert `mogelijke_dubbelingen` mee en zegt in zijn
+     eigen voorbehoud: "Twee publicaties kunnen hetzelfde initiatief betreffen
+     — zie `mogelijke_dubbelingen` voordat u ze telt." Deze module las dat veld
+     niet. Gemeten op Twenterand (gemeentecode 1700): twee bekendmakingen,
+     ÉÉN verdachte groep (gmb-2025-468361 en gmb-2024-436255, beide
+     energy-hub in hetzelfde gebied), en het blad zette er twee rijen neer
+     zonder één woord erover. "Twee energy hubs in uw gemeente" is dan een
+     getal dat mogelijk één project twee keer telt, en niemand merkt het
+     omdat elke rij apart juist is. */
+  const dubbelingen = Array.isArray(uit?.waarde?.mogelijke_dubbelingen)
+    ? uit.waarde.mogelijke_dubbelingen
+    : [];
+
   /* EEN LEGE UITKOMST IS EEN UITKOMST. Zij zegt niet dat er niets gebeurt;
      zij zegt dat wij in de bronnen die wij raadplegen niets hebben gevonden.
      Dat onderscheid hoort er letterlijk te staan. */
@@ -157,6 +171,31 @@ export function initiatievenModule(feiten, ctx = {}) {
     });
   }
 
+  /* HET AANTAL MET DE VERDENKING ERBIJ, en niet alleen in de bijlage. Wie de
+     tabel hierboven telt, moet in dezelfde blik kunnen zien dat twee rijen
+     mogelijk één project zijn. De verdenking is een VERDENKING en geen
+     vaststelling — gelijke gemeente plus gelijke soort betekent niet
+     hetzelfde project — en dat staat er met zoveel woorden bij. */
+  if (dubbelingen.length) {
+    const publicaties = dubbelingen.reduce((n, g) => n + (g.publicaties?.length || 0), 0);
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: 'Let op bij het tellen van deze initiatieven',
+      tekst:
+        `Van de ${gesorteerd.length} gevonden bekendmakingen horen er ${publicaties} bij `
+        + `${dubbelingen.length} ${dubbelingen.length === 1 ? 'groep' : 'groepen'} die mogelijk `
+        + 'HETZELFDE initiatief beschrijven: dezelfde soort in hetzelfde gebied, bijvoorbeeld '
+        + 'eerst de ingediende aanvraag en daarna het verleende besluit. Het aantal hierboven is '
+        + 'daarom het aantal PUBLICATIES en niet zeker het aantal projecten.\n\n'
+        + dubbelingen
+          .map((g) => `· ${(g.publicaties || []).join(' en ')} — ${g.waarom}`)
+          .join('\n')
+        + '\n\nDit is een verdenking en geen vaststelling. Welke twee publicaties werkelijk over '
+        + 'één project gaan, is alleen vast te stellen door ze naast elkaar te leggen; de '
+        + 'vindplaats van elke publicatie staat in de technische bijlage.',
+    });
+  }
+
   const bronnen = [...new Set(top.map((i) => i.bron?.naam).filter(Boolean))];
 
   return {
@@ -189,9 +228,67 @@ export function initiatievenModule(feiten, ctx = {}) {
           'De volledige titel staat hier zoals de bekendmaking hem draagt; in de tabel op het '
           + 'kernblad is hij ingekort. Het publicatiekenmerk en de vindplaats staan erbij omdat '
           + 'de bron dat als voorwaarde stelt én omdat u de publicatie er zelf mee terugvindt.',
-      }],
+      },
+      /* DRIE VELDEN DIE HET REGISTER PER INITIATIEF DRAAGT EN DIE GEEN
+         KLANTDOCUMENT BEREIKTEN: `relevante_oplossingen`,
+         `potentiele_doelgroep` en `mogelijke_vervolgstap`. Zij staan in
+         `initiatieven.mjs` per soort vastgelegd (OPLOSSINGEN_PER_SOORT,
+         DOELGROEP_PER_SOORT, VERVOLGSTAP_PER_SOORT) en worden bij het laden
+         gekeurd op bestaande oplossingsleutels — maar deze module rendeerde
+         ze niet, en daarmee was de hele vertaalslag van 'er is een publicatie'
+         naar 'en dit kunt u ermee' onzichtbaar.
+
+         ZIJ STAAN IN DE BIJLAGE EN NIET OP HET KERNBLAD, met twee redenen.
+         De eerste: het zijn AFLEIDINGEN VAN ONS per soort initiatief en geen
+         uitspraak van de bekendmakende organisatie, en dat verschil is op een
+         kernblad naast een gemeten publicatiedatum niet vol te houden. De
+         tweede: regel 2 in de kop van dit bestand verbiedt Vibe Energy in
+         dezelfde zin als een openbaar initiatief; een vervolgstap die naar de
+         BEKENDMAKENDE ORGANISATIE wijst, houdt die grens.
+
+         ALLEEN WAT ER WERKELIJK STAAT. Een leeg veld levert geen regel: een
+         initiatief zonder relevante oplossingen krijgt geen rij 'geen', want
+         dat zou als beoordeling lezen in plaats van als ontbrekende
+         afleiding. */
+      ...(gesorteerd.some((i) => vervolgregels(i).length)
+        ? [{
+          soort: 'tabel',
+          kop: 'Wat een initiatief voor u kan betekenen — onze eigen afleiding',
+          kolommen: ['Initiatief', 'Soort', 'Voor wie dit kan gelden', 'Mogelijke vervolgstap', 'Oplossingen die dit raakt'],
+          rijen: gesorteerd
+            .filter((i) => vervolgregels(i).length)
+            .map((i) => [
+              kortetitel(i.naam),
+              String(i.soort || '').replace(/-/g, ' '),
+              i.potentiele_doelgroep || '—',
+              i.mogelijke_vervolgstap || '—',
+              (i.relevante_oplossingen || []).map((s) => String(s).replace(/-/g, ' ')).join(', ') || '—',
+            ]),
+          voet:
+            'Deze drie kolommen zijn een AFLEIDING VAN VIBE ENERGY op grond van het SOORT '
+            + 'initiatief, en geen uitspraak van de organisatie die de bekendmaking heeft '
+            + 'gedaan. Zij zeggen niet dat u in aanmerking komt en niet dat een oplossing hier '
+            + 'passend is; zij zeggen welke vraag het waard is om te stellen. Wat de publicatie '
+            + 'zelf vermeldt, vindt u via het publicatiekenmerk in de tabel hierboven.',
+        }]
+        : []),
+      ],
     } : undefined,
   };
+}
+
+/**
+ * Welke van de drie afgeleide velden dit initiatief werkelijk draagt.
+ *
+ * Een initiatief zonder enig gevuld veld komt niet in de tabel: een rij met
+ * drie streepjes is geen informatie maar ruis.
+ */
+function vervolgregels(i) {
+  return [
+    i?.potentiele_doelgroep || null,
+    i?.mogelijke_vervolgstap || null,
+    (i?.relevante_oplossingen || []).length ? i.relevante_oplossingen : null,
+  ].filter(Boolean);
 }
 
 export { INITIATIEFSTATUS };

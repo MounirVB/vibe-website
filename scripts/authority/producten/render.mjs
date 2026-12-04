@@ -122,6 +122,81 @@ const CSS = `
   .credit { font-weight: 600; color: inherit; }
 `;
 
+/* ==========================================================================
+   DE MACHINELAAG SPRAK HAAR EIGEN ZICHTBARE BRONREGEL TEGEN
+   --------------------------------------------------------------------------
+   Twee velden in de JSON-LD beweerden iets anders dan dezelfde pagina
+   zichtbaar vertelde, en §25 vraagt juist om bronvermeldingen en
+   actualiteitsdatums in de machinelaag.
+
+   1 `citation` DROEG INTERNE REGISTERSLEUTELS. Er stond
+     `posten.map(p => p.sleutel)`, dus 'transportvormenregister' en
+     'netbeheerder_register' — namen uit onze eigen rechtentabel, die voor een
+     machinelezer een bron aanwijzen die niet bestaat. De zichtbare bronregel
+     op dezelfde pagina noemt wél de echte bron. `citatie()` gebruikt daarom
+     de CREDIT (de vastgelegde naamsvermelding) of de leesbare NAAM van de
+     bron, en laat een bron die geen van beide draagt WEG. Liever geen citaat
+     dan een interne sleutel die als bronnaam leest.
+
+   2 `temporalCoverage` WAS DE RENDERDATUM. Die eigenschap zegt welke PERIODE
+     de gegevens dekken, niet wanneer het bestand is gemaakt — dat laatste
+     staat al in `dateModified`. `dekkingsperiode()` leidt hem af uit de
+     meetdatums die de cijfers en verdelingen zelf dragen (`gemeten`), als een
+     ISO-interval. Draagt geen enkel onderdeel een meetdatum, dan staat de
+     eigenschap er NIET: een periode die niet is gemeten, hoort niet in de
+     machinelaag.
+   ========================================================================== */
+
+/** De meetdatums die dit product werkelijk draagt, ontdubbeld en gesorteerd. */
+export function meetdatums(product) {
+  const uit = new Set();
+  const voegToe = (d) => { if (/^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))) uit.add(String(d)); };
+  const loop = (knoop, diepte = 0) => {
+    if (!knoop || diepte > 6) return;
+    if (Array.isArray(knoop)) { for (const k of knoop) loop(k, diepte + 1); return; }
+    if (typeof knoop !== 'object') return;
+    voegToe(knoop.gemeten);
+    for (const sleutel of ['cijfers', 'verdeling', 'grafieken', 'items', 'onderdelen']) {
+      if (knoop[sleutel]) loop(knoop[sleutel], diepte + 1);
+    }
+  };
+  loop(product);
+  return [...uit].sort();
+}
+
+/**
+ * `temporalCoverage`, of niets.
+ *
+ * Eén meetdatum geeft die datum; meer geven een ISO-interval `vroegste/laatste`.
+ * Geen meetdatum geeft een LEEG object, zodat de eigenschap uit de JSON-LD
+ * wegvalt in plaats van de renderdatum te beweren.
+ */
+export function dekkingsperiode(product) {
+  const d = meetdatums(product);
+  if (!d.length) return {};
+  return { temporalCoverage: d.length === 1 ? d[0] : `${d[0]}/${d[d.length - 1]}` };
+}
+
+/**
+ * `citation`, of niets.
+ *
+ * Per bron de vastgelegde naamsvermelding of de leesbare naam, als
+ * `CreativeWork`. Een bron zonder beide wordt niet geciteerd — zie de
+ * toelichting hierboven.
+ */
+export function citatie(product) {
+  const posten = product?.uitgifte?.posten || [];
+  const werken = [];
+  for (const p of posten) {
+    const naam = p.credit || p.naam || null;
+    if (!naam) continue;
+    const werk = { '@type': 'CreativeWork', name: naam };
+    if (p.licentie_url) werk.license = p.licentie_url;
+    if (!werken.some((w) => w.name === werk.name)) werken.push(werk);
+  }
+  return werken.length ? { citation: werken } : {};
+}
+
 /**
  * Eén zelfstandige pagina.
  *
@@ -136,10 +211,12 @@ function pagina({ seo, kop, kruimels = [], inhoud, peildatum, product }) {
     name: seo.titel,
     description: seo.omschrijving,
     inLanguage: seo.taal || 'nl',
+    /* `dateModified` IS WEL DE PEILDATUM. Dat is de dag waarop dit bestand is
+       samengesteld, en dat is precies wat die eigenschap betekent. */
     dateModified: peildatum,
-    temporalCoverage: peildatum,
     creator: { '@type': 'Organization', name: 'Vibe Energy' },
-    citation: (product?.uitgifte?.posten || []).map((p) => p.sleutel),
+    ...citatie(product),
+    ...dekkingsperiode(product),
   };
   return `<!doctype html>
 <html lang="${esc(seo.taal || 'nl')}">

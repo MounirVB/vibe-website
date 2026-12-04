@@ -487,8 +487,21 @@ function sectorhypothesen(feiten, ctx) {
  * Een Map en geen lijst: de regels in `regels.mjs` vragen om een signaal bij
  * naam, en dan is zoeken in een lijst van dertig elementen per regel per
  * oplossing zonde. De volgorde van toevoegen blijft behouden.
+ *
+ * @param {object} feiten
+ * @param {object} ctx
+ * @param {Array} extra  signalen van buiten deze module, met dezelfde vorm.
+ *   WAAROM DIT EEN PARAMETER IS EN GEEN IMPORT. De signalen van niveau 2
+ *   worden gebouwd in `niveau2.mjs`, en dat bestand leest `niveaus.mjs`.
+ *   `niveaus.mjs` leest `kwalificatie.mjs`, en `kwalificatie.mjs` leest
+ *   `KWALIFICATIEVELDEN` uit DIT bestand. Een import hier maakt daar dus een
+ *   kring van, en die kring is GEMETEN: zij gaf
+ *   "ReferenceError: Cannot access 'NIVEAU' before initialization" in
+ *   niveaus.mjs:107 en sloopte twee hele toetsbundels. De aanroeper geeft de
+ *   extra signalen daarom mee; de botsingsregel hieronder geldt er net zo
+ *   goed voor.
  */
-export function verzamelSignalen(feiten, ctx = {}) {
+export function verzamelSignalen(feiten, ctx = {}, extra = []) {
   if (!feiten || typeof feiten !== 'object') {
     throw new TypeError('verzamelSignalen() kreeg geen feitenobject');
   }
@@ -496,6 +509,12 @@ export function verzamelSignalen(feiten, ctx = {}) {
     ...vastgoedsignalen(feiten, ctx),
     ...gebiedssignalen(feiten),
     ...commerciëlesignalen(feiten),
+    /* DE EXTRA SIGNALEN NA DE KWALIFICATIE. Beide dragen doorgaans
+       AANGELEVERD, en `sterker()` eist STRIKT meer bewijskracht om te
+       overschrijven — de volgorde beslist dus niets bij een gelijke sleutel.
+       Dat botsende namen uit elkaar zijn gehaald (zie NIVEAU2_SIGNAAL in
+       niveau2.mjs, regel 2) is de echte bescherming, niet deze plaats. */
+    ...(Array.isArray(extra) ? extra : []),
     ...sectorhypothesen(feiten, ctx),
   ];
   const kaart = new Map();

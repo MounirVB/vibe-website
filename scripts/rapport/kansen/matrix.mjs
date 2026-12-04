@@ -28,7 +28,8 @@ import {
   KLASSE, KLASSEVOLGORDE, datavolledigheid, kans,
 } from './assen.mjs';
 import { verzamelSignalen, bewijskracht } from './signalen.mjs';
-import { REGELS, gegevenTekst, CONGESTIERICHTING } from './regels.mjs';
+import { niveau2signalen } from './niveau2.mjs';
+import { REGELS, gegevenTekst, gegevensAanwezig, CONGESTIERICHTING } from './regels.mjs';
 
 /* Welke herkomstklassen tellen als BEWIJS voor een concrete kans.
    SECTORHYPOTHESE staat er met opzet niet bij — zie §7 van de opdracht. */
@@ -65,7 +66,16 @@ function besteBewijs(lijst) {
    de tweede lost een jaarnota op.
    ========================================================================== */
 function financieleAs(regel, sig, prijzenBeschikbaar) {
-  const heeftVerbruik = sig.has('jaarverbruik') || sig.has('kwartierdata');
+  /* EEN JAARVERBRUIK VAN NUL IS GEEN VERBRUIK — en dat is met een toets
+     gemeten en niet bedacht. `niveaus.valideer()` keurt een getal buiten zijn
+     bandbreedte met opzet GOED en markeert het alleen (een logistiek centrum
+     met 4 GWh bestaat), dus `0` komt als geldig gegeven binnen. Zou deze as
+     alleen naar het BESTAAN van het signaal kijken, dan zou een opgave van
+     nul kWh de as op GEEN_PRIJS zetten en daarmee beweren dat er een
+     besparing te berekenen valt. Er is geen besparing op nul verbruik.
+     Kwartierdata is een reeks en geen getal; daarvoor geldt deze grens niet. */
+  const jaarverbruik = Number(sig.get('jaarverbruik')?.waarde);
+  const heeftVerbruik = (Number.isFinite(jaarverbruik) && jaarverbruik > 0) || sig.has('kwartierdata');
   if (!heeftVerbruik) {
     return {
       status: FINANCIEEL.GEEN_VERBRUIK,
@@ -226,7 +236,11 @@ export function kansenmatrix(feiten, ctx = {}, opties = {}) {
   if (!feiten || typeof feiten !== 'object') {
     throw new TypeError('kansenmatrix() kreeg geen feitenobject; zonder feiten is er niets te beoordelen');
   }
-  const sig = verzamelSignalen(feiten, ctx);
+  /* DE NIVEAU-2-GEGEVENS KOMEN HIER BINNEN EN NIET IN signalen.mjs. Zie de
+     kop van `niveau2.mjs`: een import daar sluit een kring met
+     kwalificatie.mjs. Dit bestand leest beide en is zelf door geen van beide
+     nodig, dus hier komen de twee lijsten samen. */
+  const sig = verzamelSignalen(feiten, ctx, niveau2signalen(feiten, ctx));
   const prijzenBeschikbaar = Boolean(opties.prijzenBeschikbaar);
 
   const kansen = REGELS.map((regel) => {
@@ -242,10 +256,16 @@ export function kansenmatrix(feiten, ctx = {}, opties = {}) {
     const bewijs = besteBewijs([...aangetoond, ...plausibel, ...uitgesloten]);
 
     /* Welke van de benodigde gegevens hebben wij al? Dit is de teller van de
-       datavolledigheid. Een gegeven telt als 'hebben wij' zodra er een
-       signaal met dezelfde strekking is — de koppeling staat in de regel,
-       niet hier, dus wij tellen conservatief: alleen expliciete signalen. */
-    const heeft = regel.nodig.filter((_, i) => sig.has(`${regel.sleutel}_gegeven_${i}`)).length;
+       datavolledigheid.
+
+       HIER STOND `sig.has(`${regel.sleutel}_gegeven_${i}`)`, EN DIE NAAM
+       BESTOND NERGENS. Repobreed kwam hij op precies één regel voor: deze. De
+       teller stond daardoor voor elke oplossing van elk dossier op nul, en
+       de as las als leeg terwijl §11 en §41 haar als EIGEN as eisen. De
+       koppeling staat nu waar zij hoort — bij het gegeven, in
+       `SIGNAAL_VOOR_GEGEVEN` in regels.mjs — en `keurRegels()` weigert een
+       vervolggegeven dat daar niet in staat. */
+    const heeft = gegevensAanwezig(regel, sig);
 
     /* De commerciële as volgt uit dezelfde treffers als de klasse, maar is
        een EIGEN as: hij zegt iets over het gesprek, niet over het document. */

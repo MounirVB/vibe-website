@@ -19,12 +19,22 @@ import {
   VERPLICHTINGSTATUS, SOORTEN, STATUSVOLGORDE, CRITERIUMUITKOMST,
   VERBODEN_BEWERINGEN, WETGEVINGSPAD,
   laadVerplichtingen, valideerVerplichtingenregister, beoordeelVerplichtingen,
-  weigerComplianceClaim, scanVerbodenBeweringen, wetgevingModule, leesFeit,
+  weigerComplianceClaim, scanVerbodenBeweringen, leesFeit,
   GEEN_PRODUCTBELOFTE,
 } from '../wetgeving.mjs';
+/* HET BLAD KOMT UIT `module-wetgeving.mjs`, EN SINDS 4 DECEMBER 2026 ALLEEN
+   DAARUIT. `wetgeving.mjs` droeg een TWEEDE export met dezelfde naam en
+   dezelfde sleutel 'wetgeving', in een afwijkende vorm (eigen kpi, eigen
+   voorbehoudstekst, één tabel per verplichting), zonder enige
+   productieaanroeper: deze bundel was zijn enige lezer. Twee implementaties
+   met één naam is de val waar deze repository al drie keer op is gestruikeld
+   — de tweede erft geen verbetering en wordt de zwakste. De dode vorm is
+   verwijderd; deze bundel meet nu het blad dat de klant werkelijk leest. */
+import { wetgevingModule } from '../module-wetgeving.mjs';
 import { STATUS, HERKOMST } from '../bronnen.mjs';
 import { OPLOSSINGEN } from '../contracten.mjs';
 import { MODULESTATUS } from '../modules.mjs';
+import { zonderCommentaar } from '../../qa/statisch.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const MODULEBRON = join(HIER, '..', 'wetgeving.mjs');
@@ -329,12 +339,30 @@ describe('W4 · relevante_oplossingen verwijst alleen naar bestaande oplossingen
   });
 
   test('een oplossing wordt op het blad nooit als antwoord op de eis gepresenteerd', () => {
+    /* DEZE TOETS MAT TOT 4 DECEMBER 2026 DE DODE VORM. Zij eiste minstens
+       vijf blokken met de kop 'oplossingen die hiermee te maken hebben', en
+       dat waren blokken van de verwijderde `wetgevingModule` in wetgeving.mjs.
+       Het blad dat de klant werkelijk leest, noemt GEEN ENKELE oplossing — en
+       dat is de sterkere vorm van dezelfde eis: wat er niet staat, kan niet
+       als antwoord op een wettelijke eis worden gelezen.
+
+       `relevante_oplossingen` blijft in het register staan en wordt daar nog
+       steeds op bestaande sleutels gekeurd (de drie toetsen hierboven). Dat
+       het veld geen klantdocument bereikt, is een eigen bevinding en geen
+       reden om deze toets zwakker te maken. */
     const m = wetgevingModule(kantoorFeiten(), { generatiedatum: VANDAAG });
-    const oplossingsblokken = m.blokken.filter((b) => /oplossingen die hiermee te maken hebben/i.test(b.kop || ''));
-    assert.ok(oplossingsblokken.length >= 5);
-    for (const b of oplossingsblokken) {
-      assert.ok(b.tekst.includes(GEEN_PRODUCTBELOFTE),
-        'elk oplossingsblok draagt het voorbehoud dat een oplossing geen antwoord op de eis is');
+    const oplossingsblokken = m.blokken.filter((b) => /oplossing/i.test(b.kop || ''));
+    assert.deepEqual(oplossingsblokken.map((b) => b.kop), [],
+      'het blad draagt een oplossingsblok; dan hoort elk blok het voorbehoud '
+      + `'${GEEN_PRODUCTBELOFTE.slice(0, 40)}…' te dragen en hoort deze toets dat te eisen`);
+
+    /* EN HET VOORBEHOUD ZELF BESTAAT NOG, zodat deze toets niet stil groen
+       staat omdat de constante is verdwenen. */
+    assert.ok(GEEN_PRODUCTBELOFTE.length > 40, 'GEEN_PRODUCTBELOFTE is leeg geraakt');
+    const alleTekst = JSON.stringify(m.blokken);
+    for (const o of OPLOSSINGEN) {
+      assert.ok(!new RegExp(`${o.naam}[^"]{0,60}(voldoet|naleving|verplicht)`, 'i').test(alleTekst),
+        `'${o.naam}' staat op het blad naast een nalevingswoord`);
     }
   });
 });
@@ -731,18 +759,30 @@ describe('het blad', () => {
   test('een onbruikbaar register maakt het blad leeg, niet stil', () => {
     const m = wetgevingModule(kantoorFeiten(), {}, { pad: '/bestaat/niet/verplichtingen.json' });
     assert.equal(m.status, MODULESTATUS.LEEG);
-    assert.match(m.waarom, /niet bruikbaar/);
+    /* HET ECHTE BLAD ZEGT 'niet te lezen' EN HET PAD ERBIJ. De dode vorm zei
+       'niet bruikbaar'. Beide zijn een reden en geen stilte; deze eist de
+       formulering van het blad dat werkelijk wordt gerenderd, mét het pad —
+       zonder pad is een leesfout niet na te trekken. */
+    assert.match(m.waarom, /niet te lezen/);
+    assert.match(m.waarom, /\/bestaat\/niet\/verplichtingen\.json/);
   });
 
-  test('het blad draagt per verplichting de criteria en de bronnen', () => {
+  test('het blad draagt per verplichting een rij en noemt zijn bronnen', () => {
+    /* DE VORM IS DIE VAN HET ECHTE BLAD. De dode vorm zette één TABEL per
+       verplichting met de kolommen Criterium/Eis/Gemeten/Uitkomst; dat werd
+       bij dertien verplichtingen ruim acht bladen tabel. Het blad dat de
+       klant leest, telt in ÉÉN tabel met één RIJ per verplichting en zet de
+       open punten eronder als lijst — zie de toelichting in
+       module-wetgeving.mjs. Deze toets meet die vorm en niet de oude. */
     const m = wetgevingModule(kantoorFeiten(), { generatiedatum: VANDAAG });
     assert.equal(m.status, MODULESTATUS.GEREED);
-    assert.ok(m.bronnen.length >= 4);
+    assert.ok(m.bronnen.length >= 4, `${m.bronnen.length} bronnen op het blad; verwacht minstens vier`);
     const tabellen = m.blokken.filter((b) => b.soort === 'tabel');
-    assert.equal(tabellen.length, REGISTER.verplichtingen.length);
-    for (const t of tabellen) {
-      assert.deepEqual(t.kolommen, ['Criterium', 'Wat de regeling eist', 'Wat wij hebben gemeten', 'Uitkomst']);
-      assert.ok(t.rijen.length >= 1);
+    assert.equal(tabellen.length, 1, `${tabellen.length} tabellen op het blad; het echte blad heeft er één`);
+    assert.equal(tabellen[0].rijen.length, REGISTER.verplichtingen.length,
+      'de tabel telt niet elke verplichting; dan verdwijnt er een verplichting uit het zicht');
+    for (const rij of tabellen[0].rijen) {
+      assert.equal(rij.length, tabellen[0].kolommen.length, `rij met ${rij.length} cellen bij ${tabellen[0].kolommen.length} kolommen`);
     }
   });
 
@@ -762,9 +802,48 @@ describe('het blad', () => {
     }
   });
 
-  test('de kpi telt alleen wat vastgesteld of mogelijk van toepassing is', () => {
+  test('het blad draagt GEEN kpi, en de telling blijft wel beschikbaar', () => {
+    /* HIER STOND EEN TOETS OP EEN KPI DIE ALLEEN DE DODE VORM HAD:
+       `kpi.waarde === aantallen.VASTGESTELD + aantallen.MOGELIJK`. Het blad
+       dat de klant leest, heeft geen kpi — gemeten 4 december 2026: `kpi` is
+       undefined — en dat is een keuze: 'nul van de dertien vastgesteld' leest
+       als een uitslag terwijl het een gegevenstekort is.
+
+       DIT IS GEEN VERLIES VAN DE TELLING. `beoordeelVerplichtingen()` geeft
+       `aantallen` nog steeds, de bijlagetabel telt per verplichting GETOETST
+       en OPEN, en beide worden hier nagemeten. Zou er ooit alsnog een kpi op
+       dit blad komen, dan gaat deze toets rood en hoort hij de regel van die
+       kpi te bewaken in plaats van zijn afwezigheid. */
     const m = wetgevingModule(kantoorFeiten(), { generatiedatum: VANDAAG });
+    assert.equal(m.kpi, undefined,
+      'het blad draagt een kpi; leg dan hier vast welke telling die kpi hoort te zijn');
     const b = beoordeelVerplichtingen(kantoorFeiten(), { generatiedatum: VANDAAG });
-    assert.equal(m.kpi.waarde, b.aantallen.VASTGESTELD + b.aantallen.MOGELIJK);
+    const som = Object.values(b.aantallen).reduce((a, x) => a + x, 0);
+    assert.equal(som, b.uitkomsten.length, 'de aantallen tellen niet op tot het aantal verplichtingen');
+    assert.equal(
+      b.aantallen.VASTGESTELD + b.aantallen.MOGELIJK,
+      b.uitkomsten.filter((u) => u.status === VERPLICHTINGSTATUS.VASTGESTELD
+        || u.status === VERPLICHTINGSTATUS.MOGELIJK).length,
+      'de telling van wat dit object raakt wijkt af van de uitkomsten zelf',
+    );
+  });
+
+  test('er is precies ÉÉN export wetgevingModule in de boom', () => {
+    /* HET CLUSTERDEFECT, als poort. Twee exports met dezelfde naam en
+       dezelfde sleutel 'wetgeving' betekent dat niemand aan de naam kan zien
+       welke de engine rendert. Gemeten op de oude code: twee
+       (wetgeving.mjs:934 en module-wetgeving.mjs:134).
+
+       VALKUIL 1: dit is een regel op CODE, dus de toelichting gaat eraf
+       voordat er wordt geteld — anders telt deze toets haar eigen tekst mee. */
+    const treffers = [];
+    for (const bestand of ['wetgeving.mjs', 'module-wetgeving.mjs', 'modules.mjs']) {
+      const code = zonderCommentaar(readFileSync(join(HIER, '..', bestand), 'utf8'));
+      const n = (code.match(/export\s+function\s+wetgevingModule\b/g) || []).length;
+      if (n) treffers.push(`${bestand}: ${n}`);
+    }
+    assert.deepEqual(treffers, ['module-wetgeving.mjs: 1'],
+      `exports van wetgevingModule gevonden in ${treffers.join(', ') || 'geen bestand'}; `
+      + 'het blad hoort alleen uit module-wetgeving.mjs te komen');
   });
 });
