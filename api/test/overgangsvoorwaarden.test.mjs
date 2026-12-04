@@ -77,11 +77,18 @@ function uitDeBron() {
 }
 
 describe('de bron: hoeveel overgangen hebben een voorwaarde', () => {
-  test('zestien overgangen, waarvan vier met een voorwaardefunctie', () => {
+  test('achttien overgangen, waarvan zes met een voorwaardefunctie', () => {
+    /* ER WAREN ZESTIEN OVERGANGEN MET VIER VOORWAARDEFUNCTIES. Bij G-231c2ac1
+       zijn OFFERTE_IN_VOORBEREIDING → GEWONNEN en → VERLOREN erbij gekomen, en
+       beide dragen een voorwaarde: GEWONNEN eist een vastgelegde
+       opdrachtwaarde, VERLOREN een reden. Deze toets pinde het oude aantal
+       vast en is daarom OMGEGAAN — het mechanisme dat zij bewaakt (een
+       voorwaardefunctie moet NA serialisatie nog zichtbaar zijn) is niet
+       verzwakt maar strekt zich nu over zes overgangen uit. */
     const alle = uitDeBron();
-    assert.equal(alle.length, 16, 'het aantal overgangen in OVERGANGEN');
+    assert.equal(alle.length, 18, 'het aantal overgangen in OVERGANGEN');
     const metFunctie = alle.filter((o) => typeof o.voorwaarde === 'function');
-    assert.equal(metFunctie.length, 4, 'overgangen met een voorwaardefunctie in de bron');
+    assert.equal(metFunctie.length, 6, 'overgangen met een voorwaardefunctie in de bron');
     /* GEEN ENKELE OVERGANG DRAAGT EEN `waarom`-SLEUTEL. De serialisatie las die
        als eerste keus; dat kon dus nooit iets opleveren. */
     const metWaarom = alle.filter((o) => o.waarom !== undefined);
@@ -96,11 +103,11 @@ describe('voorwaardeTekst(): de voorwaarde zegt zelf wat zij eist', () => {
       + 'serialisatie geen manier om een functievoorwaarde in tekst te zeggen');
   });
 
-  test('vier teksten en twaalf keer null, in dezelfde verdeling als de bron', () => {
+  test('zes teksten en twaalf keer null, in dezelfde verdeling als de bron', () => {
     const teksten = uitDeBron().map((o) => niveaus.voorwaardeTekst(o));
     const metTekst = teksten.filter((t) => typeof t === 'string' && t.trim().length > 0);
     const zonder = teksten.filter((t) => t === null);
-    assert.equal(metTekst.length, 4, 'overgangen met een voorwaardetekst');
+    assert.equal(metTekst.length, 6, 'overgangen met een voorwaardetekst');
     assert.equal(zonder.length, 12, 'overgangen zonder voorwaarde (null, en niet een lege tekst)');
   });
 
@@ -138,7 +145,7 @@ describe('voorwaardeTekst(): de voorwaarde zegt zelf wat zij eist', () => {
 });
 
 describe('de route: de tabel die het scherm leest', () => {
-  test('vier van de zestien overgangen dragen NA serialisatie een voorwaarde', async () => {
+  test('zes van de achttien overgangen dragen NA serialisatie een voorwaarde', async () => {
     const r = await haal('/api/intern/beheer/niveaus');
     assert.equal(r.status, 200);
     const k = await r.json();
@@ -151,10 +158,10 @@ describe('de route: de tabel die het scherm leest', () => {
         if (typeof o.voorwaarde === 'string' && o.voorwaarde.trim()) metVoorwaarde += 1;
       }
     }
-    assert.equal(totaal, 16, 'overgangen in het antwoord');
-    assert.equal(metVoorwaarde, 4,
+    assert.equal(totaal, 18, 'overgangen in het antwoord');
+    assert.equal(metVoorwaarde, 6,
       `na serialisatie dragen ${metVoorwaarde} van de ${totaal} overgangen een voorwaarde; `
-      + 'vier overgangen HEBBEN er een en het scherm rendert `o.voorwaarde || \'geen voorwaarde\'`');
+      + 'zes overgangen HEBBEN er een en het scherm rendert `o.voorwaarde || \'geen voorwaarde\'`');
   });
 
   test('de vier overgangen zijn de vier die ook in de bron een voorwaarde hebben', async () => {

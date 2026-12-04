@@ -152,6 +152,14 @@ export const NA_BUSINESSCASE = Object.freeze(new Set([
 export const NA_OFFERTE = Object.freeze(new Set([
   GESPREK.OFFERTE_IN_VOORBEREIDING,
   GESPREK.AFGEROND,
+  /* GEWONNEN EN VERLOREN ZIJN ERBIJ GEKOMEN (G-231c2ac1) en horen hier om
+     exact dezelfde reden als AFGEROND: `OVERGANGEN` maakt beide uitsluitend
+     vanuit OFFERTE_IN_VOORBEREIDING bereikbaar. Zou deze verzameling niet
+     meegroeien, dan verdwijnt een gewonnen dossier zonder vastgelegde
+     overdracht stil uit de breukenlijst — valkuil 13, een contract dat niet
+     meegroeit. */
+  GESPREK.GEWONNEN,
+  GESPREK.VERLOREN,
 ]));
 
 export const SCHAKELS = Object.freeze([
@@ -365,12 +373,69 @@ export function offertevoorbereiding(meta) {
   return { op: eerste.op || null, door: eerste.door || null, waarom: eerste.waarom || null, aantal: treffers.length };
 }
 
-/** Is het gesprek AFGEROND — de dichtstbijzijnde stand bij 'gewonnen opdracht'? */
+/* ============================================================================
+   IS HET GESPREK AFGEROND?
+   ----------------------------------------------------------------------------
+   DEZE FUNCTIE MEET AFGEROND EN NIETS ANDERS MEER. Zij droeg eerder de
+   toelichting "de dichtstbijzijnde stand bij 'gewonnen opdracht'", en dat was
+   eerlijk benoemd en toch het verkeerde getal: een gesprek dat netjes is
+   dichtgezet zonder dat er iets is verkocht, is óók afgerond. §54 vraagt de
+   GEWONNEN OPDRACHT, en die heeft sinds G-231c2ac1 een eigen stand en een
+   eigen meting — zie `gewonnenOpdracht()` hieronder. Deze functie blijft
+   bestaan omdat §5 het weghalen van bestaande functionaliteit verbiedt en
+   opgeslagen dossiers op AFGEROND staan.
+   ========================================================================== */
 export function afgerond(meta) {
   const historie = meta?.dossier?.historie || [];
   const t = historie.find((h) => h.naar === GESPREK.AFGEROND);
   if (!t) return null;
   return { op: t.op || null, door: t.door || null, waarom: t.waarom || null };
+}
+
+/* ============================================================================
+   DE GEWONNEN OPDRACHT — HET LAATSTE FEIT VAN §54
+   ----------------------------------------------------------------------------
+   TWEE BRONNEN, EN DAT IS MET OPZET. De HISTORIE zegt DAT het gesprek is
+   gewonnen; de vastgelegde UITKOMST zegt voor hoeveel. Een dossier dat op
+   GEWONNEN is gezet voordat `legUitkomstVast()` bestond, draagt het tweede
+   niet — en dan is de opdrachtwaarde `null` en niet nul. Een nul in een
+   omzetkolom leest als een meting; dat is de vierde van de dertien valkuilen
+   van deze boom.
+   ========================================================================== */
+export function gewonnenOpdracht(meta) {
+  const historie = meta?.dossier?.historie || [];
+  const t = historie.find((h) => h.naar === GESPREK.GEWONNEN);
+  if (!t) return null;
+  const u = meta?.dossier?.uitkomst;
+  const bedrag = (u && u.soort === GESPREK.GEWONNEN && Number.isFinite(u.opdrachtwaarde_excl))
+    ? u.opdrachtwaarde_excl
+    : null;
+  return {
+    op: t.op || null,
+    door: t.door || null,
+    waarom: t.waarom || null,
+    opdrachtwaarde_excl: bedrag,
+    valuta: bedrag === null ? null : (u?.valuta || 'EUR'),
+    /* WAAROM HET BEDRAG ONTBREEKT, als het ontbreekt. Een lege kolom zonder
+       reden laat de lezer denken dat de meting mislukte. */
+    waarom_geen_bedrag: bedrag === null
+      ? 'het dossier draagt geen vastgelegde uitkomst met een opdrachtwaarde; de stand is gezet '
+        + 'zonder dat legUitkomstVast() er een bedrag bij legde'
+      : null,
+  };
+}
+
+/** Is het gesprek VERLOREN, en met welke reden? */
+export function verlorenOpdracht(meta) {
+  const historie = meta?.dossier?.historie || [];
+  const t = historie.find((h) => h.naar === GESPREK.VERLOREN);
+  if (!t) return null;
+  const u = meta?.dossier?.uitkomst;
+  return {
+    op: t.op || null,
+    door: t.door || null,
+    reden: (u && u.soort === GESPREK.VERLOREN) ? (u.reden || null) : null,
+  };
 }
 
 /* ============================================================================
@@ -463,6 +528,8 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
     const niveau = afgeleidNiveau({ meta, rapport });
     const ov = offertevoorbereiding(meta);
     const af = afgerond(meta);
+    const gw = gewonnenOpdracht(meta);
+    const vl = verlorenOpdracht(meta);
     const oo = offerteOverdracht(meta);
 
     const schakelstand = {};
@@ -511,6 +578,11 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
       offertevoorbereiding: ov,
       offerte_overdracht: oo,
       afgerond: af,
+      /* HET LAATSTE FEIT VAN §54, en NAAST `afgerond` en niet eroverheen:
+         de twee meten verschillende dingen en een kolom die ze samenvoegt
+         overschat de gewonnen omzet. */
+      gewonnen: gw,
+      verloren: vl,
       schakels: schakelstand,
     });
   }
@@ -528,6 +600,12 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
   const niveauveldWijktAf = rapportages.filter(
     (r) => r.dossier_niveau_veld !== null && r.dossier_niveau_veld !== r.niveau,
   );
+  /* DE GEWONNEN OPDRACHTEN, en apart de gewonnen opdrachten MET een bedrag.
+     Twee lijsten en niet één, want een gewonnen opdracht zonder vastgelegde
+     waarde telt mee in het AANTAL maar niet in de SOM. */
+  const gewonnen = rapportages.filter((r) => r.gewonnen);
+  const metBedrag = gewonnen.filter((r) => Number.isFinite(r.gewonnen.opdrachtwaarde_excl));
+  const gewonnenZonderWaarde = gewonnen.filter((r) => !Number.isFinite(r.gewonnen.opdrachtwaarde_excl));
 
   return {
     gemeten_op: new Date(nu).toISOString(),
@@ -605,6 +683,30 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
       }] : []),
     ],
     niet_toerekenbaar: zonderHerkomst.length,
+    /* ========================================================================
+       HET LAATSTE FEIT VAN §54 — GEWONNEN OPDRACHTEN, APART GETELD
+       ------------------------------------------------------------------------
+       DRIE GETALLEN EN NIET ÉÉN, omdat zij verschillende dingen zeggen:
+
+         gewonnen_opdracht        hoeveel gesprekken op GEWONNEN staan
+         afgeronde_gesprekken     hoeveel op AFGEROND — en dat is iets anders
+         opdrachtwaarde_excl      de som van de VASTGELEGDE bedragen
+
+       DE SOM IS `null` ALS ER GEEN ENKEL BEDRAG IS. Dat is geen schoonheid
+       maar het verschil tussen "nul euro verkocht" en "we weten het niet": een
+       nul in een omzetkolom leest als een meting. `gewonnen_zonder_waarde`
+       zegt hoeveel gewonnen opdrachten geen bedrag dragen, zodat een
+       onvolledige som zichtbaar onvolledig is in plaats van stil te laag.
+       ====================================================================== */
+    gewonnen_opdrachten: gewonnen.length,
+    afgeronde_gesprekken: rapportages.filter((r) => r.afgerond).length,
+    verloren_opdrachten: rapportages.filter((r) => r.verloren).length,
+    gewonnen_zonder_waarde: gewonnenZonderWaarde.length,
+    opdrachtwaarde_excl: metBedrag.length
+      ? metBedrag.reduce((s, r) => s + r.gewonnen.opdrachtwaarde_excl, 0)
+      : null,
+    opdrachtwaarde_bron: 'dossier.uitkomst.opdrachtwaarde_excl, vastgelegd door '
+      + 'api/rapport/niveaus.js legUitkomstVast(); de stand komt uit dossier.historie[].naar === GEWONNEN',
     rapportages,
   };
 }

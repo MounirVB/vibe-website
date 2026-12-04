@@ -55,11 +55,17 @@ function metKern(dossier) {
 }
 
 describe('de overgangstabel', () => {
-  test('de acht gespreksstanden zijn precies deze', () => {
+  test('de tien gespreksstanden zijn precies deze', () => {
+    /* ER WAREN ACHT STANDEN. GEWONNEN en VERLOREN zijn erbij gekomen voor
+       G-231c2ac1: §54 eindigt de keten bij een GEWONNEN OPDRACHT, en die stand
+       bestond niet — AFGEROND werd ervoor gebruikt en meet iets anders. Deze
+       toets pinde dus de oude vorm vast en is daarom OMGEGAAN; AFGEROND en
+       AFGEWEZEN staan er nog, want §5 verbiedt het weghalen van bestaande
+       functionaliteit. */
     assert.deepEqual(Object.keys(GESPREK).sort(), [
       'AFGEROND', 'AFGEWEZEN', 'ANALYSE_GEREED', 'BUSINESSCASE_GEREED',
-      'GEGEVENS_ONTVANGEN', 'OFFERTE_IN_VOORBEREIDING',
-      'RAPPORTAGE_VERSTREKT', 'UITGENODIGD_VOOR_GEGEVENS',
+      'GEGEVENS_ONTVANGEN', 'GEWONNEN', 'OFFERTE_IN_VOORBEREIDING',
+      'RAPPORTAGE_VERSTREKT', 'UITGENODIGD_VOOR_GEGEVENS', 'VERLOREN',
     ]);
   });
 
@@ -69,9 +75,11 @@ describe('de overgangstabel', () => {
     }
   });
 
-  test('de twee eindstanden gaan nergens naartoe', () => {
+  test('de vier eindstanden gaan nergens naartoe', () => {
     assert.deepEqual(OVERGANGEN[GESPREK.AFGEROND], []);
     assert.deepEqual(OVERGANGEN[GESPREK.AFGEWEZEN], []);
+    assert.deepEqual(OVERGANGEN[GESPREK.GEWONNEN], []);
+    assert.deepEqual(OVERGANGEN[GESPREK.VERLOREN], []);
   });
 
   test('elke stand behalve de eindstanden kan worden AFGEWEZEN', () => {

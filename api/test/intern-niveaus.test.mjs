@@ -320,18 +320,23 @@ describe('BEIDE servers mounten deze router achter de grendel', () => {
 
 /* ========================================================================== */
 describe('de keten als geheel', () => {
-  test('het overzicht noemt de acht toestanden en de overgangen per toestand', async () => {
+  test('het overzicht noemt de tien toestanden en de overgangen per toestand', async () => {
+    /* ER WAREN ACHT TOESTANDEN. GEWONNEN en VERLOREN zijn erbij gekomen voor
+       G-231c2ac1 (§54 eindigt de keten bij een gewonnen opdracht). Deze toets
+       pinde het oude aantal vast en is OMGEGAAN. */
     const a = await vraag('/api/intern/beheer/niveaus', { headers: metSleutel });
     assert.equal(a.status, 200);
     assert.deepEqual([...a.json.toestanden].sort(), [
       'AFGEROND', 'AFGEWEZEN', 'ANALYSE_GEREED', 'BUSINESSCASE_GEREED',
-      'GEGEVENS_ONTVANGEN', 'OFFERTE_IN_VOORBEREIDING',
-      'RAPPORTAGE_VERSTREKT', 'UITGENODIGD_VOOR_GEGEVENS',
+      'GEGEVENS_ONTVANGEN', 'GEWONNEN', 'OFFERTE_IN_VOORBEREIDING',
+      'RAPPORTAGE_VERSTREKT', 'UITGENODIGD_VOOR_GEGEVENS', 'VERLOREN',
     ]);
-    /* De twee EINDstanden gaan nergens naartoe, en dat moet het scherm ook
+    /* De vier EINDstanden gaan nergens naartoe, en dat moet het scherm ook
        zo te zien krijgen; anders staat er een knop die niets doet. */
     assert.deepEqual(a.json.overgangen.AFGEROND, []);
     assert.deepEqual(a.json.overgangen.AFGEWEZEN, []);
+    assert.deepEqual(a.json.overgangen.GEWONNEN, []);
+    assert.deepEqual(a.json.overgangen.VERLOREN, []);
     assert.ok(a.json.overgangen.RAPPORTAGE_VERSTREKT.length >= 2);
   });
 
@@ -436,7 +441,8 @@ describe('de toestand verzetten', () => {
       body: JSON.stringify({ naar: 'VERZONNEN', door: 'de toets' }),
     });
     assert.equal(a.status, 422);
-    assert.equal(a.json.bekend.length, 8);
+    assert.equal(a.json.bekend.length, 10,
+      'tien gespreksstanden sinds G-231c2ac1: GEWONNEN en VERLOREN zijn erbij gekomen');
   });
 
   test('de keten tot BUSINESSCASE_GEREED loopt, en de route schrijft geen toestand zelf', async () => {

@@ -843,6 +843,40 @@
       () => `/niveaus/${id}/offerte`,
     ));
 
+    /* ==========================================================================
+       DE COMMERCIËLE UITKOMST — §54, 'TOT GEWONNEN OPDRACHT'
+       --------------------------------------------------------------------------
+       TWEE STAPPEN EN NIET ÉÉN, en dat is met opzet: dit blok LEGT DE UITKOMST
+       VAST en verzet de stand niet. De overgang naar GEWONNEN of VERLOREN gaat
+       daarna langs 'Toestand verzetten', dus langs `mag()` — de enige poort.
+       Eén knop die beide doet, zou die poort omzeilen.
+
+       DE OPDRACHTWAARDE IS VERPLICHT BIJ GEWONNEN. Zonder bedrag is 'gewonnen'
+       een vinkje en niet de meting waar §54 om vraagt; de route weigert nul
+       euro met een eigen reden, en die reden komt via `muteer()` op het scherm.
+       ======================================================================== */
+    vak.appendChild(actieblok(
+      'Commerciële uitkomst vastleggen',
+      'GEWONNEN vraagt een opdrachtwaarde exclusief btw; VERLOREN vraagt een reden. Dit legt het '
+      + 'feit vast — de stand verzetten doet u daarna hierboven, langs de overgangstabel.',
+      [veld('soort', 'Uitkomst', { opties: ['GEWONNEN', 'VERLOREN'] }),
+        veld('opdrachtwaarde_excl', 'Opdrachtwaarde excl. btw', { soort: 'number' }),
+        veld('reden', 'Reden (bij verloren)'),
+        veld('door', 'Door')],
+      'Leg uitkomst vast',
+      (lees) => ({
+        soort: lees('soort'),
+        door: lees('door'),
+        /* EEN LEEG VELD IS `null` EN NIET `0`. Zou hier `Number('')` staan,
+           dan wordt een leeg veld nul en weigert de route met de reden 'nul
+           euro' in plaats van met 'er is geen bedrag opgegeven'. Dat zijn twee
+           verschillende fouten en de verkoper moet de juiste zien. */
+        opdrachtwaarde_excl: lees('opdrachtwaarde_excl') === '' ? null : Number(lees('opdrachtwaarde_excl')),
+        reden: lees('reden') || null,
+      }),
+      () => `/niveaus/${id}/uitkomst`,
+    ));
+
     /* ----------------------------------------------------- de opvolgacties */
     const blok = el('div', 'bh-actie');
     blok.appendChild(el('h4', 'bh-subkop', 'Commerciële opvolging'));
@@ -866,6 +900,34 @@
         ...(plan.gemist || []).map((a) => ['gemist', a.actie, a.aanleiding || '—', '']),
         ...(plan.gedaan || []).map((a) => ['gedaan', a.actie, klok(a.op), '']),
       ], { leeg: 'er staat geen opvolging open voor dit dossier' }));
+
+      /* ======================================================================
+         DE MISLUKTE OPVOLGING — G-b6bdba8e
+         ----------------------------------------------------------------------
+         `openstaandeFouten()` in api/rapport/opvolging.js had geen aanroeper
+         buiten zijn eigen toets, terwijl de kop van die module hem opvoert als
+         de plek waar mislukkingen zichtbaar worden. Een mislukte mail of
+         CRM-doorgifte stond in het grootboek op schijf en nergens voor een
+         mens.
+
+         DE LEGE STAAT DRAAGT ZIJN REDEN. De route levert
+         `waarom_geen_openstaande_fouten` mee; zonder die regel leest een leeg
+         vak als een mislukte meting in plaats van als 'er is nog niets
+         afgegaan dat kon mislukken'.
+         ==================================================================== */
+      const fouten = opvolging.openstaande_fouten || [];
+      blok.appendChild(el('h4', 'bh-subkop', 'Opvolging die niet lukte'));
+      if (!fouten.length && opvolging.waarom_geen_openstaande_fouten) {
+        blok.appendChild(el('p', 'bh-waarom', opvolging.waarom_geen_openstaande_fouten));
+      }
+      blok.appendChild(tabel(['Actie', 'Wanneer', 'Kanaal', 'Waarom het niet lukte'],
+        fouten.map((r) => [
+          r.actie || '—',
+          r.op ? klok(r.op) : '—',
+          r.kanaal || '—',
+          merk(r.waarom || r.fout || 'geen reden vastgelegd', 'rood'),
+        ]),
+        { leeg: 'geen enkele afgegane opvolgactie is mislukt' }));
     }
     vak.appendChild(blok);
   }

@@ -236,8 +236,15 @@ describe('de triggers hangen aan de bestaande toestandsmachine', () => {
   test('geen enkele actie hangt aan een eindstand', () => {
     /* Een actie op een eindstand gaat nooit af, want `plan()` geeft bij een
        eindstand niets terug. Zo'n actie is dode code die groen meet. */
-    assert.deepEqual([...EINDSTANDEN].sort(), [GESPREK.AFGEROND, GESPREK.AFGEWEZEN].sort(),
-      'EINDSTANDEN wordt uit OVERGANGEN afgeleid; wijkt dit af, dan is de tabel veranderd');
+    /* VIER EINDSTANDEN SINDS G-231c2ac1. GEWONNEN en VERLOREN zijn erbij
+       gekomen omdat §54 de keten bij een GEWONNEN OPDRACHT laat eindigen en
+       AFGEROND iets anders meet: een gesprek dat netjes is dichtgezet zonder
+       dat er iets is verkocht, is óók afgerond. De literal blijft een literal
+       — zou hij uit OVERGANGEN worden gelezen, dan keurt deze toets elke
+       tabel goed. */
+    assert.deepEqual([...EINDSTANDEN].sort(), [
+      GESPREK.AFGEROND, GESPREK.AFGEWEZEN, GESPREK.GEWONNEN, GESPREK.VERLOREN,
+    ].sort(), 'EINDSTANDEN wordt uit OVERGANGEN afgeleid; wijkt dit af, dan is de tabel veranderd');
     for (const a of ACTIES) {
       const raakt = a.trigger.soort === TRIGGERSOORT.TOESTAND ? a.trigger.toestand : a.trigger.naar;
       assert.ok(!EINDSTANDEN.includes(raakt),

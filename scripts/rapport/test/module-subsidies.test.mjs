@@ -222,6 +222,105 @@ describe('alineas() voegt hard afgebroken registerregels samen', () => {
   });
 });
 
+/* ============================================================================
+   DE PEILDATUM — EEN VERLOPEN BEDRAG MAG NIET ALS ACTUEEL OP HET BLAD STAAN
+   ----------------------------------------------------------------------------
+   GEMETEN GAT (G-fb7b0dda, §20/SUB-01). `post()` toetste alleen
+   `status === GOEDGEKEURD` en `zichtbaarheid === 'PUBLIEK'` en keek NIET naar
+   `geldig_van`/`geldig_tot`. Alle zestien SPRILA-posten staan op
+   `geldig_tot: 2026-12-18`; vanaf 19 december 2026 bleef het blad diezelfde
+   bedragen tonen zolang niemand met de hand de status op VERLOPEN zette.
+
+   DE DATUMGRENDEL BESTOND AL, maar alleen in de rekenkern
+   (`financieel.mjs`, status VERLOPEN). `bouwContext()` in `engine.mjs` draagt
+   de peildatum al; wat ontbrak was dat de MODULEkant hem gebruikte.
+
+   TWEE RICHTINGEN, want beide zijn fout: een bedrag van volgend jaar is
+   vandaag net zo onbruikbaar als een bedrag van vorig jaar. Dat is dezelfde
+   regel als in `financieel.mjs` en hij staat hier niet een tweede keer
+   opgeschreven maar wordt in dezelfde vorm toegepast.
+
+   DE PEILDATUM IS NOOIT EEN LEGE WAARDE. `null > '2026-12-18'` is `false`, en
+   dan is elke verlopen post weer geldig — de vierde van de dertien valkuilen
+   van deze boom. Zonder peildatum valt de module daarom terug op de
+   generatiedatum van vandaag en niet op 'geen grens'.
+   ========================================================================== */
+describe('de peildatum houdt verlopen bedragen van het blad', () => {
+  const reg = laadPrijzen();
+  const sprila = (reg.posten || []).filter((p) => String(p.sleutel).startsWith('sprila_'));
+  const RIJLABEL = 'AC-laadstation vanaf 11 kW, één laadpunt';
+  const mkbCel = (m) => {
+    const t = (m.blokken || []).find((b) => /SPRILA/.test(String(b.kop || '')));
+    return (t?.rijen || []).find((r) => r[0] === RIJLABEL)?.[1] ?? null;
+  };
+
+  test('de aanname klopt: elke sprila-post draagt een geldigheidsvenster', () => {
+    assert.ok(sprila.length >= 1, 'het register draagt geen sprila-posten; dan meet deze groep niets');
+    for (const p of sprila) {
+      assert.ok(p.geldig_tot, `post ${p.sleutel} draagt geen geldig_tot; dan is er niets om op te sluiten`);
+    }
+  });
+
+  test('op een peildatum BINNEN het venster staan de bedragen er', () => {
+    const binnen = sprila[0].geldig_van;
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: binnen });
+    assert.equal(m.status, MODULESTATUS.GEREED, m.waarom || '');
+    assert.ok(mkbCel(m) && mkbCel(m) !== '—',
+      `de mkb-cel is ${JSON.stringify(mkbCel(m))} op een peildatum binnen het venster`);
+  });
+
+  test('op een peildatum NA geldig_tot is het blad LEEG met een reden', () => {
+    /* De dag ná de laatste geldige dag van de post met het verste venster. */
+    const laatste = sprila.map((p) => p.geldig_tot).sort().at(-1);
+    const na = new Date(`${laatste}T00:00:00Z`);
+    na.setUTCDate(na.getUTCDate() + 1);
+    const peildatum = na.toISOString().slice(0, 10);
+
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum });
+    assert.equal(m.status, MODULESTATUS.LEEG,
+      `het blad staat op ${m.status} met peildatum ${peildatum}, na geldig_tot ${laatste}`);
+    assert.deepEqual(m.blokken, [], 'een verlopen regeling levert tóch blokken op');
+    assert.match(m.waarom, /verlopen|geldig/i,
+      'de lege staat zegt niet dat de bedragen buiten hun geldigheidsvenster liggen');
+    assert.ok(!/€/.test(m.waarom), `de reden draagt een bedrag: ${m.waarom}`);
+  });
+
+  test('op een peildatum VÓÓR geldig_van is het blad eveneens leeg', () => {
+    const eerste = sprila.map((p) => p.geldig_van).filter(Boolean).sort()[0];
+    assert.ok(eerste, 'geen enkele post draagt geldig_van; dan meet deze toets niets');
+    const voor = new Date(`${eerste}T00:00:00Z`);
+    voor.setUTCDate(voor.getUTCDate() - 1);
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: voor.toISOString().slice(0, 10) });
+    assert.equal(m.status, MODULESTATUS.LEEG,
+      'een bedrag dat pas volgende week geldt, hoort vandaag niet op het blad te staan');
+  });
+
+  test('ZONDER peildatum valt de module terug op vandaag en niet op "geen grens"', () => {
+    /* DE VAL. `undefined > '2026-12-18'` is false; zou de module geen
+       terugval hebben, dan is elke verlopen post weer geldig zodra de
+       aanroeper de datum vergeet. */
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar' });
+    const vandaag = new Date().toISOString().slice(0, 10);
+    const laatste = sprila.map((p) => p.geldig_tot).sort().at(-1);
+    if (vandaag > laatste) {
+      assert.equal(m.status, MODULESTATUS.LEEG,
+        `vandaag (${vandaag}) ligt na ${laatste}; zonder peildatum hoort de module op de klok terug `
+        + 'te vallen en het blad leeg te laten');
+    } else {
+      assert.equal(m.status, MODULESTATUS.GEREED, m.waarom || '');
+    }
+    assert.equal(typeof m.peildatum, 'string',
+      'de module hoort te zeggen WELKE datum zij heeft gebruikt; anders is haar uitkomst niet na te lopen');
+  });
+
+  test('het blad noemt de peildatum die het heeft gebruikt', () => {
+    const binnen = sprila[0].geldig_van;
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: binnen });
+    assert.equal(m.peildatum, binnen,
+      'een blad dat zijn eigen peildatum niet noemt, is niet na te rekenen');
+  });
+});
+
 /* ========================================================================== */
 describe('een post die niet is goedgekeurd komt niet op het blad', () => {
   /* WAAROM HIER EEN WEGWERPREGISTER WORDT GELEZEN. Gemeten op het echte

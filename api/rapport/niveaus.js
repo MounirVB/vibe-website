@@ -73,8 +73,36 @@ export const GESPREK = Object.freeze({
   ANALYSE_GEREED: 'ANALYSE_GEREED',
   BUSINESSCASE_GEREED: 'BUSINESSCASE_GEREED',
   OFFERTE_IN_VOORBEREIDING: 'OFFERTE_IN_VOORBEREIDING',
+  /* DE TWEE COMMERCIËLE UITKOMSTEN, en zij zijn niet hetzelfde als AFGEROND.
+     GEMETEN GAT (G-231c2ac1): §54 eindigt de keten bij GEWONNEN OPDRACHTEN, en
+     die stand bestond niet. `scripts/seo/analytics/keten.mjs` noemde AFGEROND
+     zelf "de dichtstbijzijnde stand bij gewonnen opdracht" en
+     `samenvoeging.mjs` telde het als `afgeronde_gesprekken`. Dat was eerlijk
+     benoemd en toch het verkeerde getal: een gesprek dat netjes is dichtgezet
+     zonder dat er iets is verkocht, is óók afgerond.
+
+     GEWONNEN draagt een OPDRACHTWAARDE. Zonder bedrag is 'gewonnen' een vinkje
+     en niet de meting waar §54 om vraagt. */
+  GEWONNEN: 'GEWONNEN',
+  VERLOREN: 'VERLOREN',
+  /* AFGEROND BLIJFT BESTAAN. §5 verbiedt het weghalen van bestaande
+     functionaliteit, en opgeslagen dossiers staan erop. Hij betekent wat hij
+     altijd betekende: het gesprek is dichtgezet. Wat hij NIET meer hoeft te
+     betekenen, is 'gewonnen'. */
   AFGEROND: 'AFGEROND',
   AFGEWEZEN: 'AFGEWEZEN',
+});
+
+/* ============================================================================
+   DE TWEE UITKOMSTSOORTEN — AFGELEID UIT GESPREK EN NIET ERNAAST OPGESCHREVEN
+   ----------------------------------------------------------------------------
+   Een tweede lijst met dezelfde namen loopt uiteen zodra er een uitkomst
+   bijkomt, en dan aanvaardt `legUitkomstVast()` iets waar de overgangstabel
+   geen stand voor heeft.
+   ========================================================================== */
+export const UITKOMST = Object.freeze({
+  GEWONNEN: GESPREK.GEWONNEN,
+  VERLOREN: GESPREK.VERLOREN,
 });
 
 /* ============================================================================
@@ -135,13 +163,41 @@ export const OVERGANGEN = {
     { naar: GESPREK.AFGEWEZEN, voorwaarde: null },
   ],
   [GESPREK.OFFERTE_IN_VOORBEREIDING]: [
+    /* DE TWEE COMMERCIËLE UITKOMSTEN EISEN EEN VASTGELEGDE UITKOMST, en langs
+       dezelfde vorm als de offerte zijn twee reviews eist: eerst vastleggen
+       (`legUitkomstVast()`), dan verzetten. Een route die de stand rechtstreeks
+       zou zetten, zou de enige poort omzeilen. */
+    {
+      naar: GESPREK.GEWONNEN,
+      voorwaarde: (d) => {
+        const u = d.uitkomst;
+        if (!u || u.soort !== UITKOMST.GEWONNEN) {
+          return 'een gewonnen opdracht vraagt een vastgelegde uitkomst met een opdrachtwaarde; '
+            + 'leg hem eerst vast met legUitkomstVast()';
+        }
+        if (!Number.isFinite(u.opdrachtwaarde_excl) || u.opdrachtwaarde_excl <= 0) {
+          return 'de vastgelegde uitkomst draagt geen bruikbare opdrachtwaarde';
+        }
+        return null;
+      },
+    },
+    {
+      naar: GESPREK.VERLOREN,
+      voorwaarde: (d) => (d.uitkomst?.soort === UITKOMST.VERLOREN
+        ? null
+        : 'een verloren opdracht vraagt een vastgelegde uitkomst met een reden; '
+          + 'zonder reden is de trechter niet te verklaren'),
+    },
     { naar: GESPREK.AFGEROND, voorwaarde: null },
     { naar: GESPREK.BUSINESSCASE_GEREED, voorwaarde: null },
     { naar: GESPREK.AFGEWEZEN, voorwaarde: null },
   ],
-  /* EINDSTANDEN. Een afgerond of afgewezen gesprek gaat niet verder; wie
-     opnieuw begint, begint een nieuw dossier — en dat is de bedoeling, want
-     anders is niet te zien hoeveel gesprekken er werkelijk zijn geweest. */
+  /* EINDSTANDEN. Een gewonnen, verloren, afgerond of afgewezen gesprek gaat
+     niet verder; wie opnieuw begint, begint een nieuw dossier — en dat is de
+     bedoeling, want anders is niet te zien hoeveel gesprekken er werkelijk
+     zijn geweest. */
+  [GESPREK.GEWONNEN]: [],
+  [GESPREK.VERLOREN]: [],
   [GESPREK.AFGEROND]: [],
   [GESPREK.AFGEWEZEN]: [],
 };
@@ -205,6 +261,11 @@ export function nieuwDossier({ rapport_id, nu = Date.now() } = {}) {
     businesscase: null,
     technische_review: null,
     financiele_review: null,
+    /* DE COMMERCIËLE UITKOMST, en haar historie ernaast. `null` en niet een
+       leeg object: een leeg object leest als 'er is een uitkomst zonder
+       bedrag'. */
+    uitkomst: null,
+    uitkomsten: [],
     toegewezen_aan: null,
     vervolgactie: null,
     historie: [{
@@ -356,6 +417,11 @@ export function dossierstand(dossier, { rapport = null, kwalificatie = null } = 
     toegewezen_aan: dossier.toegewezen_aan || null,
     vervolgactie: dossier.vervolgactie || null,
     heeft_businesscase: Boolean(dossier.businesscase),
+    /* DE COMMERCIËLE UITKOMST HOORT IN HET BEHEERSCHERM en niet in de publieke
+       stand: een opdrachtwaarde is een intern bedrag. `publiekeStand()` laat
+       hem daarom weg. */
+    uitkomst: dossier.uitkomst || null,
+    uitkomsten: (dossier.uitkomsten || []).length,
     reviews: {
       technisch: dossier.technische_review || null,
       financieel: dossier.financiele_review || null,
@@ -416,6 +482,85 @@ export function publiekeStand(dossier, { rapport = null, kwalificatie = null } =
        een opmerking over wat de aanvrager zojuist zelf opgaf. */
     markeringen: s.markeringen,
     fouten: s.fouten,
+  };
+}
+
+/* ============================================================================
+   DE COMMERCIËLE UITKOMST VASTLEGGEN — §54, 'TOT GEWONNEN OPDRACHT'
+   ----------------------------------------------------------------------------
+   DRIE DINGEN DIE HIER MET OPZET ZO STAAN:
+
+   1. NUL EURO IS EEN EIGEN FOUT EN GEEN ONTBREKEND VELD. De dertien valkuilen
+      van deze boom noemen dit letterlijk (`aantal: 0` → `|| 1`). Zou nul als
+      'niet opgegeven' lezen, dan staat er een gewonnen opdracht zonder bedrag
+      in de trechter, en een nul in een omzetkolom leest als een meting.
+
+   2. EEN TWEEDE UITKOMST KOMT NAAST DE EERSTE, nooit eroverheen — dezelfde
+      regel als bij een aangeleverd gegeven. Een opdrachtwaarde die van 184.500
+      naar 1.845.000 wordt gecorrigeerd, verandert de hele attributie, en dan
+      moet navraagbaar blijven welk bedrag wanneer gold.
+
+   3. VERLOREN DRAAGT GEEN BEDRAG. `null` en niet `0`: nul euro omzet uit een
+      verloren gesprek is een getal dat later wordt opgeteld.
+   ========================================================================== */
+export function legUitkomstVast(dossier, soort, {
+  door, opdrachtwaarde_excl = null, valuta = 'EUR', reden = null, nu = Date.now(),
+} = {}) {
+  if (!Object.hasOwn(UITKOMST, String(soort))) {
+    return {
+      ok: false,
+      waarom: `'${soort}' is geen uitkomstsoort; bekend zijn ${Object.keys(UITKOMST).join(' en ')}`,
+    };
+  }
+  if (!door || String(door).trim().length < 2) {
+    return { ok: false, waarom: 'een uitkomst hoort een naam te dragen: wie stelt hem vast? `door` is verplicht' };
+  }
+
+  let waarde = null;
+  if (soort === UITKOMST.GEWONNEN) {
+    if (opdrachtwaarde_excl === null || opdrachtwaarde_excl === undefined || opdrachtwaarde_excl === '') {
+      return {
+        ok: false,
+        waarom: 'een gewonnen opdracht vraagt `opdrachtwaarde_excl`; zonder bedrag is gewonnen een '
+          + 'vinkje en geen meting',
+      };
+    }
+    const n = Number(opdrachtwaarde_excl);
+    if (!Number.isFinite(n)) {
+      return { ok: false, waarom: `'${String(opdrachtwaarde_excl).slice(0, 40)}' is geen opdrachtwaarde` };
+    }
+    if (n === 0) {
+      return {
+        ok: false,
+        waarom: 'een opdrachtwaarde van nul euro is geen gewonnen opdracht; nul is hier een eigen '
+          + 'fout en niet een ontbrekend veld',
+      };
+    }
+    if (n < 0) return { ok: false, waarom: 'een opdrachtwaarde kan niet negatief zijn' };
+    waarde = n;
+  } else if (!reden || String(reden).trim().length < 3) {
+    return {
+      ok: false,
+      waarom: 'een verloren opdracht vraagt een `reden`; zonder reden is de trechter niet te verklaren',
+    };
+  }
+
+  const vastgelegd = {
+    soort: UITKOMST[soort],
+    op: new Date(nu).toISOString(),
+    door,
+    opdrachtwaarde_excl: waarde,
+    valuta: waarde === null ? null : valuta,
+    reden: reden || null,
+    nummer: (dossier.uitkomsten || []).length + 1,
+  };
+  return {
+    ok: true,
+    dossier: {
+      ...dossier,
+      uitkomst: vastgelegd,
+      uitkomsten: [...(dossier.uitkomsten || []), vastgelegd],
+    },
   };
 }
 
