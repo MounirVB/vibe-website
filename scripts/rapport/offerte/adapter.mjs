@@ -32,9 +32,66 @@
    ========================================================================== */
 import { createHash } from 'node:crypto';
 
-export function maakOfferteadapter({ nu = () => new Date().toISOString() } = {}) {
+/* ============================================================================
+   DE GELDIGHEIDSDUUR EN DE VOORWAARDEN — EEN VELD IS GEEN BESLUIT
+   ----------------------------------------------------------------------------
+   GEMETEN: `offerte_geldig_tot`, `offerte_nummer`, een betalingstermijn en
+   leveringsvoorwaarden bleven leeg of bestonden hier niet, terwijl §10 de
+   offertevoorwaarden als hergebruikonderdeel noemt.
+
+   WAT HIER WEL KAN EN WAT NIET. De TEKST van de voorwaarden en de LENGTE van
+   de geldigheidsduur zijn commerciële besluiten: dertig dagen is geen
+   technische constante. Deze adapter kent daarom geen standaardduur — zonder
+   opgaaf blijft `offerte_geldig_tot` null, met de reden ernaast in plaats van
+   stil. MET opgaaf rekent hij de datum uit, en die reist mee in de generatie.
+
+   `offerte_nummer` BLIJFT ALTIJD NULL, en dat is geen gat: in het gemeten
+   schema wordt dat nummer door de boekhoudkoppeling toegekend, naast
+   `boekhoud_provider` en `boekhoud_offerte_id`. Een nummer verzinnen zou een
+   administratie nabootsen die deze repository niet heeft.
+   ========================================================================== */
+export function maakOfferteadapter({
+  nu = () => new Date().toISOString(),
+  geldigheidsduur_dagen = null,
+  voorwaarden = null,
+} = {}) {
   /** deal → lijst generaties */
   const perDeal = new Map();
+
+  const duur = Number(geldigheidsduur_dagen);
+  const duurOk = Number.isInteger(duur) && duur > 0 && duur <= 365;
+
+  /** De uiterste geldigheidsdatum, of null met de reden. */
+  const geldigTot = (aangemaaktOp) => {
+    if (!duurOk) return null;
+    const d = new Date(aangemaaktOp);
+    if (Number.isNaN(d.getTime())) return null;
+    d.setUTCDate(d.getUTCDate() + duur);
+    return d.toISOString();
+  };
+
+  /* De voorwaarden zoals zij in de generatie komen: wat is opgegeven, en wat
+     er ontbreekt. Een offerte zonder betalingstermijn is geen fout van deze
+     adapter, maar zij hoort zichtbaar te zijn. */
+  const voorwaardenblok = () => {
+    const betalingstermijn = voorwaarden?.betalingstermijn ?? null;
+    const levering = voorwaarden?.leveringsvoorwaarden ?? null;
+    const mist = [
+      duurOk ? null : 'een geldigheidsduur in dagen (`geldigheidsduur_dagen`)',
+      betalingstermijn ? null : 'een betalingstermijn',
+      levering ? null : 'de leveringsvoorwaarden',
+    ].filter(Boolean);
+    return {
+      betalingstermijn,
+      leveringsvoorwaarden: levering,
+      geldigheidsduur_dagen: duurOk ? duur : null,
+      ontbreekt: mist,
+      waarom_onvolledig: mist.length
+        ? 'deze velden zijn een commercieel besluit en worden hier niet aangenomen; geef ze mee aan '
+          + 'maakOfferteadapter({geldigheidsduur_dagen, voorwaarden})'
+        : null,
+    };
+  };
 
   /** Het totaal zoals de GEGENEREERDE kolom het zou berekenen. */
   const regelTotaal = (r) => Number(
@@ -110,21 +167,25 @@ export function maakOfferteadapter({ nu = () => new Date().toISOString() } = {})
         };
       }
 
+      const aangemaaktOp = nu();
       const generatie = {
         crm_deal_id: deal,
         generatie: bestaand.length + 1,
         boekhoud_provider: null,
         boekhoud_offerte_id: null,
         offerte_referentie: `${deal}-${bestaand.length + 1}`,
+        /* Door de boekhoudkoppeling toegekend; deze repository heeft die niet,
+           en een nummer verzinnen zou een administratie nabootsen. */
         offerte_nummer: null,
         offerte_status: 'CONCEPT',
-        offerte_aangemaakt_op: nu(),
+        offerte_aangemaakt_op: aangemaaktOp,
         /* NOOIT GEVULD. Deze adapter verstuurt niet, en dat is zichtbaar in
            plaats van stil. */
         offerte_verstuurd_op: null,
         offerte_bekeken_op: null,
         offerte_geaccepteerd_op: null,
-        offerte_geldig_tot: null,
+        offerte_geldig_tot: geldigTot(aangemaaktOp),
+        voorwaarden: voorwaardenblok(),
         offerte_regelhash: regelhash,
         waarde: eigen,
         regels: regels.map((r) => ({ ...r, regel_totaal: regelTotaal(r) })),
@@ -138,6 +199,60 @@ export function maakOfferteadapter({ nu = () => new Date().toISOString() } = {})
 
     /** Alle generaties van een deal, oudste eerst. */
     generaties(deal) { return [...(perDeal.get(deal) || [])]; },
+
+    /* ======================================================================
+       DE GENERATIEHISTORIE HERSTELLEN — ZONDER DIT IS HET NUMMER EEN LEUGEN
+       ----------------------------------------------------------------------
+       WAAROM DIT ERBIJ MOEST. Deze adapter houdt zijn generaties in het
+       GEHEUGEN; de echte tabel houdt ze op schijf, met `unique (entiteit,
+       deal, generatie)`. Een route die bij elk verzoek een nieuwe adapter
+       maakt, begint dus elke keer op generatie 1 — en dan betekent het nummer
+       in een antwoord niets.
+
+       De route bewaart de historie in het dossier en geeft hem hier terug.
+       Zo blijft het NUMMEREN op één plek: deze adapter. Twee plekken die een
+       generatienummer bepalen, lopen uiteen zodra er één wordt gewijzigd.
+
+       WAT ER WORDT HERSTELD, is uitsluitend de IDENTITEIT van elke generatie —
+       haar nummer en haar regelhash. Niet de regels: die staan met opzet niet
+       in het dossier (dat zou de bedragen van een klant in de opslag leggen,
+       en de regels zijn uit de businesscase opnieuw te bouwen). Een herstelde
+       generatie is dus genoeg om te weten DAT zij er was en WAT er in stond,
+       en niet om haar opnieuw uit te leveren.
+       ==================================================================== */
+    herstel(deal, generaties = []) {
+      if (!deal || !Array.isArray(generaties) || !generaties.length) {
+        return { ok: true, herstelde: 0 };
+      }
+      const schoon = [];
+      for (const g of generaties) {
+        const nummer = Number(g?.generatie);
+        const hash = g?.offerte_regelhash ?? g?.regelhash ?? null;
+        if (!Number.isInteger(nummer) || nummer < 1 || !hash) {
+          return {
+            ok: false,
+            waarom: 'een herstelde generatie hoort een nummer en een regelhash te dragen; zonder '
+              + 'die twee is niet vast te stellen of een nieuwe overdracht iets verandert',
+          };
+        }
+        schoon.push({ ...g, generatie: nummer, offerte_regelhash: hash, hersteld: true });
+      }
+      schoon.sort((a, b) => a.generatie - b.generatie);
+      /* HET NUMMER VAN DE VOLGENDE GENERATIE IS DE LENGTE PLUS ÉÉN, en dat is
+         alleen waar als de nummers aansluiten. Een gat in de reeks (1, 3) zou
+         anders generatie 3 opnieuw uitgeven. */
+      for (const [i, g] of schoon.entries()) {
+        if (g.generatie !== i + 1) {
+          return {
+            ok: false,
+            waarom: `de herstelde generaties sluiten niet aan: op plek ${i + 1} staat generatie `
+              + `${g.generatie}. Dan zou een nieuwe overdracht een bestaand nummer opnieuw uitgeven.`,
+          };
+        }
+      }
+      perDeal.set(deal, schoon);
+      return { ok: true, herstelde: schoon.length };
+    },
 
     /** Wat er is aangenomen, voor een toets of een dashboard. */
     toestand() {

@@ -44,7 +44,8 @@ import {
 } from './niveaus.js';
 import { GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
 import { businesscase } from '../../scripts/rapport/businesscase.mjs';
-import { naarOfferteregels, nietOpgenomen } from '../../scripts/rapport/offerte/contract.mjs';
+import { naarOfferteregels, nietOpgenomen, dealaanduiding } from '../../scripts/rapport/offerte/contract.mjs';
+import { maakOfferteadapter } from '../../scripts/rapport/offerte/adapter.mjs';
 import { verwerkPortefeuille } from '../../scripts/rapport/portefeuille.mjs';
 import {
   projectregister, watOntbreekt, eisProjectcontext, CONTEXT, MARKERING_PROJECTPRIJS,
@@ -264,6 +265,24 @@ function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
   const rapport = rapportUit(meta);
   const kwalificatie = kwalificatieUit(meta);
 
+  const analyse = body.analyse?.piek_kw
+    ? { piek_kw: Number(body.analyse.piek_kw) }
+    : (dossier.analyse || null);
+
+  /* De configuratie uit het verzoek. Alle vier zijn optioneel; `businesscase()`
+     keurt ze zelf en WEIGERT bij een onbekende sleutel in plaats van hem stil
+     te laten vallen. Wat hier gebeurt is uitsluitend doorgeven. */
+  const configuratie = {
+    parameters: body.parameters || null,
+    parameters_door: body.parameters_door || body.door || null,
+    scenarios: body.scenarios ?? null,
+    gevoeligheid: body.gevoeligheid ?? null,
+    bedrijfsgrootte: body.bedrijfsgrootte || null,
+    laadplan: body.laadplan || null,
+    financieringsvoorwaarden: body.financiering || null,
+    netbeheertarief: body.netbeheertarief || null,
+  };
+
   /* De projectprijzen, als ze zijn meegegeven. `projectregister()` weigert
      zelf buiten een offertecontext, bij een ontbrekende naam, en op een post
      die niet ONTBREEKT is of intern is. Die weigeringen worden hier
@@ -280,6 +299,35 @@ function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
       op: new Date(nu()).toISOString().slice(0, 10),
     });
     if (!r.ok) {
+      /* ====================================================================
+         DE ONTBREKENDE POSTEN VAN DÍT DOSSIER, EN NIET EEN LEGE LIJST
+         --------------------------------------------------------------------
+         GEMETEN GEDRAG VAN DE VORIGE VERSIE. Hier stond `watOntbreekt()`,
+         zonder argument. Die functie leidt haar lijst af uit de parameter
+         `invoer` (financieel/projectprijzen.mjs:198-228); bij een leeg object
+         is `nodig` leeg en komt er `{ontbreekt: [], volledig: true}` terug.
+
+         Nagemeten op een volledig gedimensioneerd dossier, 3 december 2026:
+
+           watOntbreekt()                  → ontbreekt 0, volledig true
+           watOntbreekt({invoer: bc.invoer}) → ontbreekt 10, volledig false
+
+         Het enige antwoord dat een accountmanager vertelt WELKE projectprijzen
+         hij moet invoeren, meldde dus dat alles volledig was — terwijl tien
+         posten op ONTBREEKT stonden.
+
+         DE INVOER KOMT UIT DEZELFDE BOUWER en niet uit een eigen aftakking
+         van de gegevens. `businesscase()` ZONDER register levert de
+         dimensionering en daarmee `invoer`; er is geen bedrag, want zonder
+         register weigert de rekenkern — en dat is hier precies goed. Een
+         tweede afleiding van dezelfde invoer zou binnen één wijziging
+         uiteenlopen met de eerste. */
+      const voorlopig = businesscase({
+        rapport, gegevens: dossier.gegevens || {}, analyse, kwalificatie,
+        opbrengstPerKwp: opbrengstPerKwpUit(rapport), register: null,
+        ...configuratie,
+      });
+      const posten = watOntbreekt({ invoer: voorlopig.ok ? voorlopig.invoer : {} });
       return {
         ok: false,
         status: 422,
@@ -287,7 +335,14 @@ function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
           ok: false,
           waarom: `de projectprijzen zijn niet aanvaard: ${r.waarom}`,
           fouten: r.fouten || null,
-          ontbrekende_posten: watOntbreekt(),
+          ontbrekende_posten: posten,
+          /* WAAROM DE LIJST LEEG KAN ZIJN. Zonder bruikbare dimensionering is
+             er niets om prijzen voor te vragen, en dat is iets anders dan
+             'alles is volledig'. */
+          ...(voorlopig.ok ? {} : {
+            waarom_geen_posten: 'dit dossier levert nog geen dimensionering op, dus er is ook niet '
+              + 'vast te stellen welke prijsposten het nodig heeft',
+          }),
         },
       };
     }
@@ -309,10 +364,6 @@ function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
     prijsbron = `projectprijzen voor '${project}', vastgesteld door ${String(body.door).trim()}`;
   }
 
-  const analyse = body.analyse?.piek_kw
-    ? { piek_kw: Number(body.analyse.piek_kw) }
-    : (dossier.analyse || null);
-
   const bc = businesscase({
     rapport,
     gegevens: dossier.gegevens || {},
@@ -320,6 +371,7 @@ function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
     kwalificatie,
     opbrengstPerKwp: opbrengstPerKwpUit(rapport),
     register,
+    ...configuratie,
   });
 
   if (bc.ok === false) {
@@ -685,8 +737,34 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       besparing_per_jaar: bc.financieel?.besparing?.bedrag ?? null,
       terugverdientijd_jaar: bc.financieel?.terugverdientijd?.bedrag ?? null,
       netto_contante_waarde: bc.netto_contante_waarde?.toonbaar ? bc.netto_contante_waarde.bedrag : null,
+      /* ====================================================================
+         DRIE BEDRAGEN DIE HIER NIET STONDEN, en elk ervan is een onderwerp
+         van §8 niveau 3 dat uit de vastlegging wegviel.
+         --------------------------------------------------------------------
+         `subsidie` was tot deze ronde niet eens TE berekenen: de rekenkern
+         weigert een subsidiebedrag zonder bedrijfsgrootte, en geen enkele
+         laag gaf die mee. `vermogensbesparing_per_jaar` en
+         `financiering_per_jaar` zijn er eveneens bijgekomen. Alle drie zijn
+         `null` zolang het bedrag niet is vastgesteld — null en nul zijn hier
+         niet hetzelfde: nul zou betekenen dat het niets oplevert.
+         ================================================================== */
+      subsidie: bc.financieel?.subsidiebedrag?.toonbaar ? bc.financieel.subsidiebedrag.bedrag : null,
+      vermogensbesparing_per_jaar: bc.vermogensbesparing?.bedrag ?? null,
+      financiering_per_jaar: bc.financiering?.toonbaar ? bc.financiering.bedrag : null,
       prijsversie: bc.financieel?.prijsversie ?? null,
       voorbehouden: bc.voorbehouden || [],
+      /* DE DEKKING VAN §8 NIVEAU 3, in de KORTE vorm. De volledige tabel van
+         twintig regels gaat in het ANTWOORD mee en niet in de opslag: het
+         dossier hoort licht te blijven. Wat navraagbaar moet zijn, is hoeveel
+         onderwerpen een bedrag opleverden en welke niet — want dat is de vraag
+         die §22 bij elke vastgelegde businesscase stelt. */
+      onderwerpen: bc.onderwerpen
+        ? {
+          van: bc.onderwerpen.van,
+          telling: bc.onderwerpen.telling,
+          zonder_waardering: bc.onderwerpen.zonder_waardering,
+        }
+        : null,
     };
     const nieuw = { ...dossier, businesscase: samenvatting };
     bewaarDossier(id, nieuw);
@@ -695,6 +773,10 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       ok: true,
       vastgelegd: true,
       businesscase: samenvatting,
+      /* DE VOLLEDIGE DEKKINGSTABEL in het antwoord en niet in de opslag: een
+         scherm kan er de twintig onderwerpen van §8 niveau 3 op afdrukken met
+         per onderwerp wat er nog nodig is. */
+      dekking: bc.onderwerpen || null,
       stand: dossierstand(nieuw, { rapport: rapportUit(meta), kwalificatie: kwalificatieUit(meta) }),
     });
   });
@@ -712,6 +794,36 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     if (!door || String(door).trim().length < 2) {
       return res.status(422).json({ ok: false, waarom: 'een offerte-overdracht draagt de naam van wie hem opstelt' });
     }
+
+    /* ======================================================================
+       DE DEALAANDUIDING WORDT HIER TOT ÉÉN WAARDE GEMAAKT
+       ----------------------------------------------------------------------
+       GEMETEN GAT. Een verzoek draagt de deal vaak als OBJECT — zoals een
+       CRM hem teruggeeft: `{id: 'proef-deal-1', naam: 'Toetsdeal'}`. Die vorm
+       ging ongewijzigd naar `naarOfferteregels()`, en daar werd hij met
+       `String(deal)` de letterlijke tekst `[object Object]`. Twee
+       verschillende deals vielen daarmee op één adaptersleutel samen: de
+       tweede kreeg generatie 1 van de eerste terug.
+
+       DE ROUTE IS DE LAAG DIE EEN VERZOEKVORM KENT, en dus de laag die hem
+       uitleest. Het CONTRACT weigert een object — zie `dealaanduiding()` —
+       en dat blijft zo; hier wordt `id` eruit gehaald voordat het contract
+       hem ziet. Een object zonder bruikbare `id` is een 422 met de reden, en
+       niet een overdracht onder een verzonnen sleutel. */
+    let dealopgaaf = deal;
+    if (deal !== null && typeof deal === 'object') {
+      dealopgaaf = Array.isArray(deal) ? undefined : deal.id ?? deal.deal_id ?? deal.crm_deal_id;
+      if (dealopgaaf === undefined || dealopgaaf === null) {
+        return res.status(422).json({
+          ok: false,
+          waarom: 'de deal is als object meegegeven zonder bruikbare aanduiding. Geef `deal` als '
+            + 'tekst of getal mee, of zet de aanduiding in `deal.id`: zonder één waarde vallen twee '
+            + 'verschillende deals op dezelfde offerte samen.',
+        });
+      }
+    }
+    const dealnaam = dealaanduiding(dealopgaaf);
+    if (!dealnaam.ok) return res.status(422).json({ ok: false, waarom: dealnaam.waarom });
 
     /* De overgang bepaalt of dit mag — niet deze route. §11 eist BEIDE
        reviews, met een naam; `mag()` weet dat, en die kennis hoort op één
@@ -760,10 +872,52 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
        'overdracht gereed' toont bij een lege lijst. De eigen toets van deze
        router vond dat. */
     const overdracht = naarOfferteregels(bc, {
-      deal: deal || null, door: String(door).trim(), goedkeuring: goedkeuringUitDossier,
+      deal: dealnaam.deal, door: String(door).trim(), goedkeuring: goedkeuringUitDossier,
     });
     if (!overdracht.ok) {
       return res.status(422).json({ ok: false, waarom: overdracht.waarom, ...overdracht });
+    }
+
+    /* ======================================================================
+       DE OVERDRACHT GAAT LANGS DE ADAPTER, EN DAARMEE KRIJGT ZIJ EEN GENERATIE
+       ----------------------------------------------------------------------
+       GEMETEN GAT. `maakOfferteadapter()` had buiten zijn eigen toets NUL
+       aanroepers. Daardoor waren de drie dingen die de adapter afdwingt over
+       HTTP niet te bereiken: de generatienummering, de ontdubbeling op
+       regelhash, en de status CONCEPT. De 'reproduceerbare integratietest'
+       van §10 was een moduletoets in plaats van een keten.
+
+       EN HET ERGSTE GAT ZAT IN DE OPSLAG. Het dossier droeg ÉÉN sleutel
+       `offerte_overdracht`, en een tweede overdracht overschreef de eerste.
+       Het gemeten schema doet precies het omgekeerde: het houdt elke generatie
+       apart en bevriest haar momentopname (supabase-offerte-generaties.sql).
+       Een keten zonder historie kan de vraag "welke offerte lag er bij de
+       klant" niet beantwoorden.
+
+       WAT ER NU GEBEURT, in deze orde:
+         1. de adapter krijgt de generaties uit het dossier terug — zonder dat
+            begint elk verzoek weer op generatie 1, want hij houdt zijn stand
+            in het geheugen van dit proces;
+         2. hij neemt de overdracht aan en bepaalt het nummer. Dezelfde regels
+            leveren GEEN nieuwe generatie op;
+         3. de historie gaat als LIJST terug in het dossier.
+
+       `offerte_overdracht` BLIJFT BESTAAN als de laatste overdracht. De
+       attributielaag en het beheeroverzicht lezen dat veld; het weghalen zou
+       een werkende schakel breken om een nieuwe toe te voegen. */
+    const adapter = maakOfferteadapter({ nu: () => new Date(nu()).toISOString() });
+    const historie = Array.isArray(dossier.offerte_overdrachten) ? dossier.offerte_overdrachten : [];
+    const herstel = adapter.herstel(dealnaam.deal, historie.filter((g) => g.deal === dealnaam.deal));
+    const aangenomen = herstel.ok ? adapter.neemAan(overdracht) : { ok: false, waarom: herstel.waarom };
+    if (!aangenomen.ok) {
+      /* DE ADAPTER WEIGERT OP HET CONTRACT — een onbekend veld, een aantal van
+         nul, een controletotaal dat niet klopt. Dat is geen serverfout maar
+         een onbruikbare overdracht, en de reden hoort in het antwoord. */
+      return res.status(422).json({
+        ok: false,
+        waarom: `de offerteadapter neemt deze overdracht niet aan: ${aangenomen.waarom}`,
+        overdracht,
+      });
     }
 
     /* ======================================================================
@@ -789,11 +943,21 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     const overdrachtsamenvatting = {
       op: new Date(nu()).toISOString(),
       door: String(door).trim(),
-      deal: deal || null,
+      /* DE PRIMITIEVE AANDUIDING en niet het ruwe object uit het verzoek. Hier
+         stond `deal || null`, waardoor het dossier het hele dealobject
+         bewaarde — inclusief velden die niemand had gevraagd. */
+      deal: dealnaam.deal,
       regels: overdracht.regels.length,
       controletotaal_excl: overdracht.controletotaal_excl ?? null,
       prijsbron: gebouwd.prijsbron,
       goedkeuring: overdracht.goedkeuring || null,
+      /* DE IDENTITEIT VAN DEZE GENERATIE, uit de adapter. `nieuw: false`
+         betekent: dezelfde regels, dus dezelfde generatie. */
+      generatie: aangenomen.generatie,
+      nieuwe_generatie: aangenomen.nieuw === true,
+      offerte_regelhash: overdracht.regelhash,
+      offerte_status: aangenomen.offerte?.offerte_status || null,
+      offerte_referentie: aangenomen.offerte?.offerte_referentie || null,
       /* De herkomst van de AANVRAAG reist mee naar de overdracht. Zo is de
          keten van landingspagina tot offerte in één leesactie te volgen. */
       herkomst_url: meta.aanvraag?.herkomst_url || null,
@@ -802,12 +966,47 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       verstuurd: false,
       in_crm: false,
     };
-    bewaarDossier(id, { ...dossier, offerte_overdracht: overdrachtsamenvatting });
+    /* DE HISTORIE. Een ongewijzigde overdracht levert geen tweede regel op —
+       anders groeit de lijst bij elke klik en betekent een generatie niets
+       meer. Wat er per generatie in staat, is haar IDENTITEIT: nummer, hash,
+       deal, tijdstip, naam en controletotaal. Niet de regels: die staan met
+       opzet niet in de opslag. */
+    const bijgewerkt = aangenomen.nieuw === true
+      ? [...historie, {
+        generatie: aangenomen.generatie,
+        deal: dealnaam.deal,
+        offerte_regelhash: overdracht.regelhash,
+        op: overdrachtsamenvatting.op,
+        door: overdrachtsamenvatting.door,
+        regels: overdracht.regels.length,
+        controletotaal_excl: overdracht.controletotaal_excl ?? null,
+        prijsbron: gebouwd.prijsbron,
+        offerte_status: aangenomen.offerte?.offerte_status || null,
+      }]
+      : historie;
+    bewaarDossier(id, {
+      ...dossier,
+      offerte_overdracht: overdrachtsamenvatting,
+      offerte_overdrachten: bijgewerkt,
+    });
 
     return res.json({
       ok: true,
       overdracht,
       vastgelegd: overdrachtsamenvatting,
+      generatie: aangenomen.generatie,
+      nieuwe_generatie: aangenomen.nieuw === true,
+      generaties: bijgewerkt.filter((g) => g.deal === dealnaam.deal).length,
+      offerte: {
+        /* WAT DE ADAPTER ERVAN MAAKT, en wat zij uitdrukkelijk NIET doet. */
+        status: aangenomen.offerte?.offerte_status || null,
+        referentie: aangenomen.offerte?.offerte_referentie || null,
+        nummer: aangenomen.offerte?.offerte_nummer ?? null,
+        geldig_tot: aangenomen.offerte?.offerte_geldig_tot ?? null,
+        voorwaarden: aangenomen.offerte?.voorwaarden || null,
+        verstuurd_op: aangenomen.offerte?.offerte_verstuurd_op ?? null,
+        modus: adapter.modus,
+      },
       prijsbron: gebouwd.prijsbron,
       markering: gebouwd.markering,
       niet_opgenomen: nietOpgenomen(bc),
