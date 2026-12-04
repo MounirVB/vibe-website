@@ -12,9 +12,8 @@
    DEZE TOETSEN HOUDEN DRIE DINGEN VAST:
 
      1. ELKE SCHAKEL NOEMT ZIJN VELD. Een schakel zonder veldnaam is een
-        bewering zonder plek om hem na te kijken. De enige schakel die GEEN
-        veld mag noemen, is schakel 6 — en die moet dan uitdrukkelijk als
-        SLUIT NIET gemarkeerd staan, met het bewijs erbij.
+        bewering zonder plek om hem na te kijken. ALLE ZES noemen er nu een;
+        schakel 6 was de uitzondering en is dat niet meer, zie punt 4.
 
      2. DE BREUKEN STAAN IN DE UITKOMST EN NIET IN EEN COMMENTAAR. Een breuk in
         een codecommentaar wordt niet gelezen door wie het rapport leest.
@@ -22,6 +21,16 @@
      3. HET NIVEAU WORDT GEREKEND EN NIET GELEZEN. `dossier.niveau` blijft na
         een volledige keten op 1 staan; die val is gemeten en deze toets
         bewaakt dat de laag er niet in terugvalt.
+
+     4. GEEN GEREPAREERDE ROUTE ALS BREUK MELDEN. Twee toetsen in dit bestand
+        PINDEN de oude stand vast: schakel 6 moest `veld: null` dragen met
+        `sluit_niet: true`, en de breukenlijst moest altijd een breuk op
+        schakel 6 bevatten. Die stand is in `api/` gerepareerd —
+        `api/rapport/intern-niveaus.js:987-991` roept `bewaarDossier()` aan met
+        `offerte_overdracht` — en dan hoort een toets die het defect vastpinde
+        OM te gaan en niet gehandhaafd te blijven. De nieuwe stand staat in
+        `int05-herstelronde.test.mjs`, dat voor elk van die punten ROOD is op de
+        oude code en GROEN op de nieuwe.
 
    DE FIXTURES ZIJN ECHTE OPGESLAGEN RAPPORTAGES, geschreven met
    `api/rapport/opslag.js` zelf — niet met een met de hand gemaakte meta.json.
@@ -37,8 +46,9 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
-  SCHAKELS, SCHAKEL6_VERVANGING, SCHAKELSTAND, NA_BUSINESSCASE,
+  SCHAKELS, SCHAKEL6_TWEEDE_FEIT, SCHAKELSTAND, NA_BUSINESSCASE, NA_OFFERTE,
   meetKeten, laadOpslag, afgeleidNiveau, offertevoorbereiding, afgerond, standVanSchakel,
+  offerteOverdracht,
 } from '../keten.mjs';
 import { GESPREK } from '../../../../api/rapport/niveaus.js';
 import { NIVEAU } from '../../../rapport/niveaus.mjs';
@@ -152,16 +162,17 @@ function dossierTotAfgerond(rapport_id) {
 }
 
 describe('elke schakel noemt het veld dat de verbinding draagt', () => {
-  test('de keten bestaat uit zes schakels, en de eerste vijf noemen een veld', () => {
+  test('de keten bestaat uit zes schakels, en ALLE ZES noemen een veld', () => {
     assert.equal(SCHAKELS.length, 6,
       '§54 vraagt de keten van organisch bezoek tot gewonnen opdracht. Die loopt over zes schakels: '
       + 'landingspagina, aanvraag, rapportage, lead, dossier, businesscase en offerte-overdracht. '
       + 'Doen: haal er geen weg zonder de kop van keten.mjs bij te werken.');
-    for (const s of SCHAKELS.slice(0, 5)) {
+    for (const s of SCHAKELS) {
       assert.ok(s.veld && typeof s.veld === 'string' && s.veld.includes('.'),
         `Schakel ${s.nr} (${s.van} -> ${s.naar}) noemt geen veldpad. Doen: zet in \`veld\` het pad `
         + 'in de opgeslagen meta waar de verbinding werkelijk zit. Een schakel zonder veldnaam is '
-        + 'een bewering zonder plek om hem na te kijken.');
+        + 'een bewering zonder plek om hem na te kijken. Deze eis gold eerder voor de eerste VIJF, '
+        + 'omdat schakel 6 geen veld had; dat is niet meer zo.');
     }
   });
 
@@ -175,29 +186,82 @@ describe('elke schakel noemt het veld dat de verbinding draagt', () => {
     }
   });
 
-  test('alleen schakel 6 mag GEEN veld noemen, en dan uitdrukkelijk als SLUIT NIET', () => {
-    const zes = SCHAKELS.find((s) => s.nr === 6);
-    assert.equal(zes.veld, null,
-      'Schakel 6 (dossier -> offerte-overdracht) heeft GEEN veld: de offerteroute bouwt de '
-      + 'overdracht en bewaart hem niet. Doen: laat `veld` null; een verzonnen veldnaam hier zou de '
-      + 'lezer naar een sleutel sturen die in geen enkele meta.json bestaat.');
-    assert.equal(zes.sluit_niet, true,
-      'Doen: markeer hem met sluit_niet: true. Zonder die markering leest 0 gedragen als "nog geen '
-      + 'data" in plaats van "er is geen veld".');
-    assert.match(zes.bewijs, /bewaarDossier/,
-      'Het bewijs moet NOEMEN wat de route niet doet. Doen: noem bewaarDossier() en verzet().');
-    assert.equal(standVanSchakel({ ...zes, sluit_niet_door_ontwerp: true, gedragen: 0, niet_gedragen: 3 }),
-      SCHAKELSTAND.SLUIT_NIET);
+  test('GEEN schakel draagt nog een sluit_niet-markering', () => {
+    /* DEZE TOETS IS OMGEDRAAID, en dat is met opzet. Hij eiste eerder dat
+       schakel 6 `veld: null` en `sluit_niet: true` droeg — hij PINDE het defect
+       vast als gemeten gedrag. De route legt de overdracht sinds
+       api/rapport/intern-niveaus.js:987-991 vast; een toets die dat blijft
+       ontkennen, houdt de laag tegen de bron in. */
+    for (const s of SCHAKELS) {
+      assert.equal(s.sluit_niet, undefined,
+        `Schakel ${s.nr} draagt sluit_niet. Doen: haal die markering weg en LEES het veld. Een `
+        + 'schakel die door ontwerp niet kan sluiten, bestaat in deze keten niet meer; staat er '
+        + 'toch weer een, werk dan eerst de kop van keten.mjs en deze toets bij, met de meting '
+        + 'erbij.');
+    }
+    assert.equal(SCHAKELSTAND.SLUIT_NIET, undefined,
+      'De stand SLUIT_NIET is weg omdat geen enkele schakel hem kan bereiken. Een stand die geen '
+      + 'uitkomst kan zijn, liegt over het model: de lezer houdt hem voor een mogelijkheid.');
+    assert.equal(standVanSchakel({ gedragen: 0, niet_gedragen: 3 }),
+      'GEBROKEN op 3 van 3');
   });
 
-  test('de vervanging voor schakel 6 zegt wat zij WEL en wat zij NIET meet', () => {
-    assert.match(SCHAKEL6_VERVANGING.veld, /historie/,
-      'Doen: noem dossier.historie; dat is de enige navraagbare bron.');
-    assert.ok(SCHAKEL6_VERVANGING.meet_niet,
-      'Doen: zeg uitdrukkelijk wat de vervanging NIET meet. Een gesprekstoestand die op '
+  test('het tweede feit naast schakel 6 zegt wat het WEL en wat het NIET meet', () => {
+    assert.match(SCHAKEL6_TWEEDE_FEIT.veld, /historie/,
+      'Doen: noem dossier.historie; dat is de bron voor de HANDELING van een mens.');
+    assert.ok(SCHAKEL6_TWEEDE_FEIT.meet_niet,
+      'Doen: zeg uitdrukkelijk wat dit tweede feit NIET meet. Een gesprekstoestand die op '
       + 'offertevoorbereiding staat, bewijst dat iemand hem heeft verzet — niet dat er een '
       + 'overdracht is gebouwd. Wie die twee gelijkstelt, rapporteert offertes die niet bestaan.');
-    assert.match(SCHAKEL6_VERVANGING.meet_niet, /overdracht/);
+    assert.match(SCHAKEL6_TWEEDE_FEIT.meet_niet, /overdracht/);
+    assert.match(SCHAKEL6_TWEEDE_FEIT.verhouding_tot_schakel6, /nooit worden opgeteld/,
+      'Deze constante heette SCHAKEL6_VERVANGING toen schakel 6 geen veld had. Nu schakel 6 wél '
+      + 'leest, zou het woord "vervanging" beloven dat de historie in de plaats van de overdracht '
+      + 'komt. Doen: zeg dat het twee kolommen zijn die nooit worden opgeteld.');
+  });
+
+  test('offerteOverdracht() leest 0, false en null als zichzelf en niet als afwezig', () => {
+    /* HET VELD KAN NUL, FALSE EN NULL DRAGEN, en elk van die drie is in deze
+       laag al eens als "afwezig" gelezen. `regels: 0` met `|| null` zou een
+       overdracht zonder regels onzichtbaar maken; `verstuurd: false` met een
+       waarheidstest zou hem op undefined zetten en dan leest een scherm hem als
+       "onbekend" in plaats van "nadrukkelijk niet verstuurd". */
+    const o = offerteOverdracht({
+      dossier: {
+        offerte_overdracht: {
+          op: '2026-12-03T10:08:00.000Z',
+          door: 'de verkoper',
+          deal: 'd',
+          regels: 0,
+          controletotaal_excl: null,
+          generatie: 1,
+          verstuurd: false,
+          in_crm: false,
+        },
+      },
+    });
+    assert.equal(o.regels, 0, 'Doen: 0 blijft 0. Een overdracht met nul regels is een bevinding.');
+    assert.equal(o.controletotaal_excl, null,
+      'Doen: null blijft null. Een overdracht zonder controletotaal is niet een overdracht van nul '
+      + 'euro, en een nul in een omzetkolom leest als een meting.');
+    assert.equal(o.verstuurd, false);
+    assert.equal(o.in_crm, false);
+    assert.equal(o.generaties, 0,
+      'Doen: een dossier zonder offerte_overdrachten-lijst heeft nul generaties, niet undefined.');
+    assert.equal(offerteOverdracht({ dossier: {} }), null);
+    assert.equal(offerteOverdracht(undefined), null);
+  });
+
+  test('NA_OFFERTE komt uit de overgangstabel en bevat AFGEWEZEN NIET', () => {
+    assert.ok(NA_OFFERTE.has(GESPREK.OFFERTE_IN_VOORBEREIDING));
+    assert.ok(NA_OFFERTE.has(GESPREK.AFGEROND),
+      'AFGEROND is in api/rapport/niveaus.js:118-122 uitsluitend vanuit OFFERTE_IN_VOORBEREIDING '
+      + 'bereikbaar, dus een afgerond gesprek is langs de offertevoorbereiding gegaan.');
+    assert.equal(NA_OFFERTE.has(GESPREK.AFGEWEZEN), false,
+      'Afwijzen mag vanuit ELKE stand. Doen: laat AFGEWEZEN erbuiten; anders meldt deze meting een '
+      + 'ontbrekende offerte op elk gesprek dat vroeg is afgewezen.');
+    assert.equal(NA_OFFERTE.has(GESPREK.BUSINESSCASE_GEREED), false,
+      'Een businesscase is geen offerte. Doen: laat deze stand erbuiten.');
   });
 });
 
@@ -225,10 +289,15 @@ describe('de meting op echte opgeslagen rapportages', () => {
           + `"${stand[nr]}". Doen: kijk welk veld de schakel leest en of de opslag dat veld `
           + 'werkelijk schrijft; een schakel die hier breekt, breekt ook in productie.');
       }
-      assert.equal(stand[6], SCHAKELSTAND.SLUIT_NIET,
-        'Schakel 6 hoort SLUIT NIET te zijn zolang de offerteroute de overdracht niet bewaart. '
-        + 'Staat hij op SLUIT, dan is die route gewijzigd — werk dan de kop van keten.mjs bij en '
-        + 'verwijder de breuk uit `breuken`.');
+      /* DEZE FIXTURE DRAAGT GEEN offerte_overdracht, en haar gesprek staat op
+         AFGEROND. Dat is dus een offerte in behandeling zonder vastgelegde
+         overdracht, en schakel 6 hoort daar te BREKEN — niet 'SLUIT NIET door
+         ontwerp' te melden. De gesloten variant staat in
+         int05-herstelronde.test.mjs. */
+      assert.equal(stand[6], 'GEBROKEN op 1 van 1',
+        'Doen: meld dit als een breuk op DATA. Het gesprek staat op AFGEROND, dus iemand heeft '
+        + 'beweerd dat er een offerte was; de opslag draagt er geen. Een vaste melding "er is geen '
+        + 'veld" zou verbergen dat dit dossier aan geen landingspagina toerekenbaar is.');
     });
   });
 
@@ -272,12 +341,22 @@ describe('de meting op echte opgeslagen rapportages', () => {
 
   test('de breuken staan in de UITKOMST, met gevolg en bewijs per breuk', async () => {
     await metOpslag(async ({ map, opslag }) => {
+      /* TWEE RAPPORTAGES EN ÉÉN ECHTE BREUK. De eerste draagt een herkomst_url
+         en is toerekenbaar; de tweede niet. Zonder die tweede is er op deze
+         fixture NIETS te melden, en dat is precies de omgedraaide eis: deze
+         toets eiste `>= 2` breuken omdat er twee VASTE regels in de uitkomst
+         stonden — schakel 6 zou nooit sluiten en het dossieroverzicht zou elk
+         dossier op niveau 1 melden. Beide zijn in de bron gerepareerd
+         (api/rapport/intern-niveaus.js:987-991 en :462-465), dus een fixture
+         zonder defect hoort nu een LEGE breukenlijst te geven. */
       legAan(opslag, { herkomst_url: '/netcongestie' });
+      legAan(opslag, { herkomst_url: null });
 
       const m = await meetKeten({ wortel: map });
-      assert.ok(m.breuken.length >= 2,
-        'Doen: zet de breuken in de uitkomst en niet alleen in een codecommentaar. Wie het rapport '
-        + 'leest, leest de code niet.');
+      assert.equal(m.breuken.length, 1,
+        'Doen: zet de breuken in de uitkomst en niet alleen in een codecommentaar, EN tel ze op de '
+        + 'gelezen rapportages. Een lijst met vaste regels meldt op een dag gaten die gedicht zijn, '
+        + `en dan wordt de hele lijst niet meer gelezen. Gevonden: ${JSON.stringify(m.breuken.map((b) => b.naam))}`);
       for (const b of m.breuken) {
         assert.ok(b.waarom, `breuk "${b.naam}" draagt geen reden`);
         assert.ok(b.gevolg,
@@ -287,9 +366,17 @@ describe('de meting op echte opgeslagen rapportages', () => {
         assert.match(b.bewijs, /\.(js|mjs):\d+/,
           `Breuk "${b.naam}" draagt geen bewijs met regelnummer.`);
       }
-      const zes = m.breuken.find((b) => b.schakel === 6);
-      assert.ok(zes, 'de breuk op schakel 6 moet er altijd zijn zolang de offerteroute niets bewaart');
-      assert.match(zes.gevolg, /offert/i);
+      assert.equal(m.breuken.find((b) => b.schakel === 6), undefined,
+        'Geen van deze twee rapportages heeft een dossier, dus niemand heeft een offerte beweerd. '
+        + 'Doen: meld hier geen breuk op schakel 6. Hier stond het omgekeerde — "de breuk op '
+        + 'schakel 6 moet er altijd zijn" — en dat is precies een toets die het defect vastpinde.');
+      const een = m.breuken.find((b) => b.schakel === 1);
+      assert.ok(een, 'de tweede aanvraag draagt geen herkomst_url en is dus niet toerekenbaar');
+      assert.match(een.gevolg, /1 van de 2/,
+        'Doen: zet de GETELDE verhouding in het gevolg. "1 van de 2" is na te lopen; een vaste '
+        + 'tekst is dat niet.');
+      assert.equal(een.rapportages.length, 1,
+        'Doen: noem het rapport_id. Een telling zonder ids is niet na te lopen.');
     });
   });
 });

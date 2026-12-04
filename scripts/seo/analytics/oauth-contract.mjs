@@ -277,12 +277,74 @@ export const STAPPEN = Object.freeze([
   },
 ]);
 
-/* De API-methoden die het bronnendocument noemt. Zij staan hier MET hun
-   herkomst en zonder URL: een endpoint-URL die niet in deze sessie is gemeten,
-   hoort nergens als feit te staan. */
+/* ============================================================================
+   DE API-METHODEN — EN DE LAAG DIE ZE AL IMPLEMENTEERT
+   ----------------------------------------------------------------------------
+   HIER STOND EEN ONDERSCHATTING, en dat is in deze sessie nagemeten. De
+   herkomst bij deze lijst luidde: "genoemd in dat document, in deze sessie niet
+   zelf tegen een API gemeten". Dat las als "er is nog niets", terwijl
+   `intelligence/src/analytics/gsc.ts` die endpoints AL implementeert:
+
+     regel 113  SITES_URL            de sites-lijst
+     regel 114  ZOEK_URL             de basis voor searchAnalytics
+     regel 365  ontdekProperties()   leest de sites-lijst
+     regel 566  haalZoekvragen()     stuurt een searchAnalytics-vraag
+     regel 663  haalPropertyTotaal() idem, voor het totaal
+     regel 755  synchroniseerGsc()   de hele keten, met een blokkadepad
+
+   EN DIE LAAG HEEFT AL EEN METING, in zijn eigen kop (regel 35-53): op
+   1 november 2026 gaf een JWT-token voor beide scopes OK en gaf
+   `GET /webmasters/v3/sites` HTTP 403 — "Search Console API has not been used
+   in project … before or it is disabled". Dat zijn TWEE onderscheiden
+   blokkades: de API staat uit, EN het dienstaccount staat niet in de property.
+
+   WAT DIT WEL EN NIET REPAREERT, eerlijk benoemd. Het samenvoegen van de twee
+   analyticslagen tot één implementatie vraagt wijzigingen in `intelligence/`,
+   en dat gebied is in deze ronde van niemand. Wat hier WEL gebeurt, is dat deze
+   oplevering niet langer zwakker rapporteert dan wat er staat: de bestaande
+   laag wordt bij bestand en regel genoemd, en de eigen toets wordt ROOD zodra
+   die verwijzing niet meer klopt. Daarmee kan het verschil tussen de twee lagen
+   niet meer ONGEMERKT groeien.
+   ========================================================================== */
+export const BESTAANDE_GSC_LAAG = Object.freeze({
+  bestand: 'intelligence/src/analytics/gsc.ts',
+  /* ANKERS DIE IN DAT BESTAND MOETEN VOORKOMEN. Zij staan hier als STRINGS en
+     worden door de toets in het bestand opgezocht; verdwijnt een anker, dan is
+     deze verwijzing onwaar geworden en hoort de toets rood te zijn in plaats
+     van dat dit commentaar stil achterhaald raakt.
+
+     DIT ZIJN CODENAMEN EN GEEN ENDPOINT-PADEN, en dat is met opzet. Dit bestand
+     mag geen googleapis.com-pad dragen dat hier niet is gemeten — de eigen
+     toets dwingt dat af en `scripts/activeer.mjs` legt in zijn kop uit waarom:
+     een verzonnen pad geeft 404 en stuurt de lezer naar de autorisatie in
+     plaats van naar de naam. Een variabelenaam uit die laag is net zo hard te
+     controleren en nodigt niemand uit hem als URL te gebruiken. */
+  ankers: Object.freeze([
+    'SITES_URL',
+    'ZOEK_URL',
+    'searchAnalytics',
+    'ontdekProperties',
+    'haalZoekvragen',
+    'synchroniseerGsc',
+  ]),
+  gemeten_in_die_laag:
+    'de kop van dat bestand legt een meting van 1 november 2026 vast: JWT-token voor '
+    + 'webmasters.readonly en analytics.readonly beide OK, en GET /webmasters/v3/sites HTTP 403 met '
+    + 'twee onderscheiden oorzaken (de API staat uit in het GCP-project, EN het dienstaccount staat '
+    + 'niet in de Search Console-property)',
+  heeft_ook: Object.freeze(['een CLI', 'een schema (migraties 0006 en 0050)', 'drie toetsbestanden']),
+  wat_hier_niet_is_gedaan:
+    'de twee analyticslagen zijn NIET samengevoegd tot één implementatie. Dat vraagt wijzigingen in '
+    + 'intelligence/, buiten het eigendom van deze laag. Wat hier is gedaan, is de onderschatting '
+    + 'weghalen en de verwijzing toetsbaar maken, zodat de twee lagen niet ongemerkt uiteenlopen.',
+});
+
 export const GENOEMDE_API_METHODEN = Object.freeze({
-  herkomst: 'intelligence/docs/R2-GSC-TOEGANG.md §4b en §7 — genoemd in dat document, in deze sessie niet zelf tegen een API gemeten',
+  herkomst:
+    'intelligence/docs/R2-GSC-TOEGANG.md §4b en §7 noemt ze; intelligence/src/analytics/gsc.ts '
+    + 'IMPLEMENTEERT ze (zie BESTAANDE_GSC_LAAG). In DIT script is geen enkele API-aanroep gedaan.',
   search_console: ['searchanalytics.query', 'sites.get', 'sites.list'],
+  reeds_geimplementeerd_in: 'intelligence/src/analytics/gsc.ts',
   ga4: [],
   ga4_waarom_leeg:
     'in deze sessie is geen GA4-methodenaam in deze repository teruggevonden. Er wordt er geen '
@@ -300,6 +362,7 @@ export const CONTRACT = Object.freeze({
   property: PROPERTY_BESLUIT,
   stappen: STAPPEN,
   api_methoden: GENOEMDE_API_METHODEN,
+  bestaande_laag: BESTAANDE_GSC_LAAG,
 });
 
 /* ============================================================================
@@ -346,6 +409,15 @@ function main() {
   console.log(`eis                ${CONTRACT.eis}  ·  ${CONTRACT.paragraaf}`);
   console.log(`stand              ${CONTRACT.stand}`);
   console.log('er is in dit script GEEN enkele OAuth-aanroep en GEEN sleutelaanvraag gedaan');
+
+  console.log(`\n${'-'.repeat(78)}`);
+  console.log('WAT ER AL BESTAAT — EN DIT CONTRACT RAPPORTEERT NIET ZWAKKER DAN DAT');
+  console.log('-'.repeat(78));
+  console.log(`  bestand            ${BESTAANDE_GSC_LAAG.bestand}`);
+  console.log(`  implementeert      ${BESTAANDE_GSC_LAAG.ankers.join(' · ')}`);
+  console.log(`  heeft ook          ${BESTAANDE_GSC_LAAG.heeft_ook.join(' · ')}`);
+  console.log(`  gemeten daar       ${BESTAANDE_GSC_LAAG.gemeten_in_die_laag}`);
+  console.log(`  NIET gedaan        ${BESTAANDE_GSC_LAAG.wat_hier_niet_is_gedaan}`);
 
   console.log(`\n${'-'.repeat(78)}`);
   console.log('SCOPES — één per dienst, beide read-only');

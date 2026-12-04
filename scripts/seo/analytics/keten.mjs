@@ -17,60 +17,65 @@
      3 rapportage      -> lead            `lead.velden.herkomst_url`
      4 rapportage      -> dossier         `meta.dossier.rapport_id`
      5 dossier         -> businesscase    `meta.dossier.businesscase`
-     6 dossier         -> offerte-overdracht   GEEN VELD — zie hieronder
+     6 dossier         -> offerte-overdracht  `meta.dossier.offerte_overdracht`
 
-   SCHAKEL 6 SLUIT NIET, EN DAT IS DE KERN VAN DEZE OPLEVERING
+   SCHAKEL 6 SLUIT NU WEL, EN DEZE KOP IS DAAROP HERZIEN
 
-   GEMETEN op 3 december 2026, op een eigen opstelling op poort 4281 met een
-   eigen `RAPPORT_OPSLAG`. De volledige keten is doorlopen tot en met
-   `POST /api/intern/beheer/niveaus/:id/offerte`. Die route antwoordde HTTP 200
-   met twee offerteregels. Daarna stond er in `meta.json`:
+   DE OUDE STAND, die in dit bestand als vaste uitkomst stond: schakel 6 droeg
+   `veld: null` met `sluit_niet: true`, en de bewijstekst zei dat
+   `POST /api/intern/beheer/niveaus/:id/offerte` de overdracht bouwt en
+   `bewaarDossier()` niet aanroept.
 
-       gesprek                        BUSINESSCASE_GEREED
-       sleutels in dossier            rapport_id, gesprek, niveau, gegevens,
-                                      versies, uploads, businesscase,
-                                      technische_review, financiele_review,
-                                      toegewezen_aan, vervolgactie, historie
-       offerte-overdracht in dossier  NEE
+   DIE BEWERING IS ONWAAR GEWORDEN, en dat is in deze sessie nagemeten in de
+   bron: `api/rapport/intern-niveaus.js:987-991` roept `bewaarDossier()` aan met
+   twee nieuwe sleutels in het dossier —
 
-   De route BOUWT de overdracht en geeft hem terug; zij roept `bewaarDossier()`
-   niet aan en `verzet()` niet. Dat is een bewuste keuze van die laag — haar
-   kop zegt letterlijk "GEEN OFFERTE-UITGIFTE" — maar het GEVOLG voor de
-   attributie is dat een offerte-overdracht geen spoor in de opslag achterlaat.
-   Een vraag als "hoeveel offertes zijn er voortgekomen uit /netcongestie" is
-   uit de opslag dus NIET te beantwoorden op grond van de overdracht zelf.
+       offerte_overdracht    de SAMENVATTING van de laatste overdracht: op,
+                             door, deal, regels, controletotaal_excl,
+                             prijsbron, goedkeuring, generatie,
+                             nieuwe_generatie, offerte_regelhash,
+                             offerte_status, offerte_referentie, herkomst_url,
+                             campagne, intentie, verstuurd, in_crm
+       offerte_overdrachten  de HISTORIE per generatie, met regelhash
 
-   WAT ER WEL IS, EN WAAROM HET EEN ANDER FEIT IS. De gesprekstoestand
-   `OFFERTE_IN_VOORBEREIDING` wordt wél bewaard, maar door een ANDERE route
-   (`/niveaus/:id/verzet`). Gemeten op dezelfde rapportage: na twee verzetten
-   stond de historie op
+   De samenvatting draagt `herkomst_url` zelf (:963), dus de vraag "hoeveel
+   offertes komen uit /netcongestie" is nu uit de opslag te beantwoorden. Deze
+   laag LEEST dat veld daarom, in plaats van een literal te dragen. Een laag die
+   een gerepareerde route blijft melden als gebroken, kost het vertrouwen in de
+   rest van de meting — en dat was precies de bevinding op dit bestand.
 
-       RAPPORTAGE_VERSTREKT -> UITGENODIGD_VOOR_GEGEVENS -> GEGEVENS_ONTVANGEN
-       -> ANALYSE_GEREED -> BUSINESSCASE_GEREED -> OFFERTE_IN_VOORBEREIDING
-       -> AFGEROND
+   WANNEER HET ONTBREKEN VAN EEN OVERDRACHT TOCH EEN BREUK IS, staat in de
+   voorwaarde op schakel 6 en niet in deze kop. Kort: pas zodra het gesprek op
+   of na `OFFERTE_IN_VOORBEREIDING` staat, heeft iemand beweerd dat er een
+   offerte is — ervoor is er niets om te bewaren.
 
-   Die historie is dus de enige navraagbare bron voor schakel 6, en zij meet
-   iets anders: dat IEMAND het gesprek op offertevoorbereiding heeft gezet, niet
-   dat er een overdracht is gebouwd. Deze laag rapporteert daarom beide apart en
-   voegt ze niet samen.
+   HET TWEEDE FEIT BLIJFT APART. De gesprekstoestand
+   `OFFERTE_IN_VOORBEREIDING` wordt door een ANDERE route bewaard
+   (`/niveaus/:id/verzet`) en meet iets anders: dat IEMAND het gesprek heeft
+   verzet, niet dat er een overdracht is gebouwd. Beide staan in de uitkomst, in
+   twee kolommen, en worden nooit opgeteld.
 
-   TWEEDE GEMETEN BREUK — `dossier.niveau` IS EEN DOOD VELD
+   `dossier.niveau` IS NOG EEN DOOD VELD — MAAR HET WORDT NIET MEER GEMELD
 
-   `nieuwDossier()` zet `niveau: NIVEAU.EERSTE_ANALYSE` en geen enkele functie
-   werkt dat veld bij: `niveaus.js` REKENT het niveau bewust af uit de
-   aangeleverde gegevens (`metAfgeleidNiveau`), juist omdat een veld dat de
-   aanroeper moet onderhouden op een dag stil verkeerd staat. Gemeten gevolg:
-   op een dossier dat aantoonbaar niveau 3 haalde stond na AFGEROND nog
-   `dossier.niveau = 1`, en `GET /api/intern/beheer/niveaus` meldde die 1 in
-   zijn dossierrij (`{"niveau":1,"gegevens_gereed":5}`).
+   `nieuwDossier()` zet `niveau: NIVEAU.EERSTE_ANALYSE` (api/rapport/niveaus.js:135)
+   en geen enkele functie werkt dat veld bij: `niveaus.js` REKENT het niveau
+   bewust af uit de aangeleverde gegevens (`metAfgeleidNiveau`), juist omdat een
+   veld dat de aanroeper moet onderhouden op een dag stil verkeerd staat.
 
-   Deze laag leest `dossier.niveau` daarom NIET. Zij roept `stand()` aan — de
-   enige bron die het niveau kan weten — precies zoals `niveaus.js` zelf doet.
+   DE OUDE BREUKMELDING hier zei: "GET /api/intern/beheer/niveaus meldt per
+   dossier niveau 1". Dat is in deze sessie WEERLEGD in de bron:
+   `api/rapport/intern-niveaus.js:462-465` leidt het niveau af met
+   `dossierstand()` en meldt `stand?.niveau ?? 1`. Het overzicht leest het dode
+   veld dus niet meer. Wat overblijft is kleiner en nog steeds waar: het veld
+   STAAT er, het is nooit bijgewerkt, en elke nieuwe lezer die het leest krijgt
+   stil het verkeerde niveau. Die bevinding staat daarom als WAARSCHUWING in de
+   uitkomst en niet meer als breuk.
+
+   Deze laag leest `dossier.niveau` zelf precies één keer, en alleen om het
+   verschil met het gerekende niveau zichtbaar te maken (`dossier_niveau_veld`).
 
    WAT DEZE LAAG NIET DOET: zij schrijft nergens. Geen enkele functie hier
-   opent een bestand om te schrijven, en er is geen reparatie van `api/`
-   doorgevoerd: de twee breuken hierboven zijn bevindingen voor de directie en
-   geen stille wijziging in een laag waar een andere sessie aan werkt.
+   opent een bestand om te schrijven.
    ============================================================================ */
 import { pathToFileURL } from 'node:url';
 import { resolve, dirname, join } from 'node:path';
@@ -135,6 +140,16 @@ export async function laadOpslag(wortel) {
    vanuit elke stand worden afgewezen zonder ooit een businesscase te hebben. */
 export const NA_BUSINESSCASE = Object.freeze(new Set([
   GESPREK.BUSINESSCASE_GEREED,
+  GESPREK.OFFERTE_IN_VOORBEREIDING,
+  GESPREK.AFGEROND,
+]));
+
+/* De toestanden waarin IEMAND heeft beweerd dat er een offerte is. Afgeleid uit
+   `OVERGANGEN` in api/rapport/niveaus.js: AFGEROND is daar uitsluitend vanuit
+   OFFERTE_IN_VOORBEREIDING bereikbaar (regel 118-122), dus een afgerond gesprek
+   is per definitie langs de offertevoorbereiding gegaan. AFGEWEZEN staat er met
+   opzet NIET bij: afwijzen mag vanuit elke stand, ook zonder ooit een offerte. */
+export const NA_OFFERTE = Object.freeze(new Set([
   GESPREK.OFFERTE_IN_VOORBEREIDING,
   GESPREK.AFGEROND,
 ]));
@@ -240,26 +255,57 @@ export const SCHAKELS = Object.freeze([
     nr: 6,
     van: 'dossier',
     naar: 'offerte-overdracht',
-    veld: null,
-    sluit_niet: true,
+    veld: 'meta.dossier.offerte_overdracht',
     bewijs:
-      'api/rapport/intern-niveaus.js:575-655 — de route POST /niveaus/:id/offerte roept '
-      + 'bewaarDossier() niet aan en verzet() niet; gemeten: na HTTP 200 met 2 offerteregels stond '
-      + 'het dossier nog op BUSINESSCASE_GEREED en droeg het geen offerte- of overdrachtsleutel',
+      'api/rapport/intern-niveaus.js:987-991 — de route POST /niveaus/:id/offerte roept '
+      + 'bewaarDossier() aan met offerte_overdracht (de samenvatting van de laatste overdracht) en '
+      + 'offerte_overdrachten (de historie per generatie); de samenvatting draagt op :963 de '
+      + 'herkomst_url van de aanvraag, zodat de overdracht aan een landingspagina toerekenbaar is',
     toelichting:
-      'De overdracht wordt gebouwd en teruggegeven, niet bewaard. Het dichtstbijzijnde navraagbare '
-      + 'feit is de gesprekstoestand OFFERTE_IN_VOORBEREIDING in `dossier.historie`, maar die meet '
-      + 'iets anders: dat iemand het gesprek heeft verzet, niet dat er een overdracht is gebouwd.',
-    lees: () => null,
+      'Wat er wordt bewaard is de SAMENVATTING en niet de hele overdracht: dat er een overdracht is '
+      + 'gebouwd, door wie, voor welke deal, met welk controletotaal en onder welke prijsbron. De '
+      + 'route verzet het gesprek NIET — dat blijft een eigen handeling met verzet() — dus de '
+      + 'gesprekstoestand OFFERTE_IN_VOORBEREIDING is een TWEEDE feit en geen vervanging.',
+    lees: ({ meta }) => {
+      const o = meta?.dossier?.offerte_overdracht;
+      if (!o) return null;
+      return `generatie ${o.generatie ?? '?'} · ${o.regels ?? '?'} regel(s) · door ${o.door ?? 'onbekend'}`;
+    },
+    /* WANNEER IS HET ONTBREKEN VAN EEN OVERDRACHT EEN BREUK, EN WANNEER NIET.
+       Dezelfde grens als op schakel 5, en net als daar uit de overgangstabel en
+       niet uit het hoofd: zolang het gesprek VOOR OFFERTE_IN_VOORBEREIDING
+       staat, heeft niemand beweerd dat er een offerte is, en dan is er niets om
+       te bewaren. Staat het gesprek OP of NA die stand, dan is het ontbreken
+       van een overdracht wél een echte breuk: er is een offerte in behandeling
+       die aan geen enkele landingspagina toerekenbaar is.
+
+       EN AFGEWEZEN IS GEEN BREUK. Afwijzen mag vanuit elke stand; een gesprek
+       dat op RAPPORTAGE_VERSTREKT is afgewezen, heeft nooit een offerte gehad. */
+    voorwaarde: ({ meta }) => {
+      if (!meta?.dossier) return 'er is nog geen dossier vastgelegd';
+      const g = meta.dossier.gesprek;
+      if (!NA_OFFERTE.has(g)) {
+        return `het gesprek staat op ${g}; niemand heeft een offerte-overdracht gebouwd en de `
+          + 'overgangstabel verwacht er pas een vanaf OFFERTE_IN_VOORBEREIDING';
+      }
+      return null;
+    },
   },
 ]);
 
-/* De vervangende waarneming voor schakel 6: wat er WEL navraagbaar is. */
-export const SCHAKEL6_VERVANGING = Object.freeze({
+/* HET TWEEDE FEIT NAAST SCHAKEL 6 — en uitdrukkelijk GEEN vervanging meer.
+   Deze constante heette `SCHAKEL6_VERVANGING` toen schakel 6 geen veld had.
+   Nu schakel 6 wél een veld leest, zou dat woord beloven dat de historie in de
+   plaats van de overdracht komt, en dat is precies de verwisseling die hier
+   nooit mag gebeuren: een verzet gesprek is geen gebouwde offerte. */
+export const SCHAKEL6_TWEEDE_FEIT = Object.freeze({
   veld: 'meta.dossier.historie[].naar === OFFERTE_IN_VOORBEREIDING',
   bewijs: 'api/rapport/niveaus.js:217-225 (verzet) schrijft elke overgang in historie',
   meet: 'dat het gesprek op offertevoorbereiding is gezet, met de naam van wie dat deed en wanneer',
   meet_niet: 'dat er een offerte-overdracht is gebouwd of uitgegeven',
+  verhouding_tot_schakel6:
+    'twee aparte kolommen die nooit worden opgeteld: schakel 6 meet de gebouwde overdracht uit '
+    + 'meta.dossier.offerte_overdracht, deze meet de handeling van een mens in de historie',
 });
 
 /* ============================================================================
@@ -286,22 +332,25 @@ export function afgeleidNiveau({ meta, rapport }) {
 }
 
 /* ============================================================================
-   DE VIER STANDEN VAN EEN SCHAKEL
+   DE DRIE STANDEN VAN EEN SCHAKEL
    ----------------------------------------------------------------------------
-   Vier en niet twee, want "gebroken" en "niet van toepassing" zijn twee
+   Drie en niet twee, want "gebroken" en "niet van toepassing" zijn twee
    verschillende dingen en een rapport dat ze samenvoegt, meldt storingen die
-   er niet zijn. SLUIT_NIET staat apart van GEBROKEN omdat de eerste een
-   ONTWERPkeuze is (er is geen veld) en de tweede een uitkomst op data.
+   er niet zijn.
+
+   ER WAS EEN VIERDE STAND, `SLUIT NIET — er is geen veld`, voor een schakel die
+   door ONTWERP geen veld had. Die is weg omdat de toestand niet meer kan
+   voorkomen: alle zes schakels noemen nu een veldpad (zie SCHAKELS). Een stand
+   die geen enkele schakel kan bereiken, is een stand die over het model liegt —
+   de lezer houdt hem voor een mogelijkheid die er niet is.
    ========================================================================== */
 export const SCHAKELSTAND = Object.freeze({
   SLUIT: 'SLUIT',
-  SLUIT_NIET: 'SLUIT NIET — er is geen veld',
   GEBROKEN: 'GEBROKEN',
   NIET_GEMETEN: 'NIET GEMETEN — geen rapportage waarop deze schakel van toepassing is',
 });
 
 export function standVanSchakel(s) {
-  if (s.sluit_niet_door_ontwerp) return SCHAKELSTAND.SLUIT_NIET;
   if (s.niet_gedragen > 0) return `${SCHAKELSTAND.GEBROKEN} op ${s.niet_gedragen} van ${s.gedragen + s.niet_gedragen}`;
   if (s.gedragen > 0) return SCHAKELSTAND.SLUIT;
   return SCHAKELSTAND.NIET_GEMETEN;
@@ -325,6 +374,42 @@ export function afgerond(meta) {
 }
 
 /* ============================================================================
+   DE OFFERTE-OVERDRACHT UIT HET DOSSIER
+   ----------------------------------------------------------------------------
+   Alleen de velden die een ATTRIBUTIEvraag nodig heeft, en niet de hele
+   samenvatting: de deal, de naam van wie hem opstelde, het aantal regels, het
+   controletotaal en de generatie. `goedkeuring` en `prijsbron` blijven in de
+   opslag staan en worden hier niet overgenomen — zij horen bij de offerte en
+   niet bij de herkomst.
+
+   HET CONTROLETOTAAL KAN NULL ZIJN en wordt dan ook null. `?? null` en niet
+   `|| 0`: een overdracht zonder controletotaal is niet een overdracht van nul
+   euro, en een nul in een omzetkolom leest als een meting.
+   ========================================================================== */
+export function offerteOverdracht(meta) {
+  const o = meta?.dossier?.offerte_overdracht;
+  if (!o) return null;
+  const historie = Array.isArray(meta?.dossier?.offerte_overdrachten)
+    ? meta.dossier.offerte_overdrachten
+    : [];
+  return {
+    op: o.op || null,
+    door: o.door || null,
+    deal: o.deal || null,
+    regels: typeof o.regels === 'number' ? o.regels : null,
+    controletotaal_excl: o.controletotaal_excl ?? null,
+    generatie: o.generatie ?? null,
+    offerte_status: o.offerte_status || null,
+    herkomst_url: o.herkomst_url || null,
+    /* WAT DE ROUTE UITDRUKKELIJK NIET DOET, en dat reist mee zodat een scherm
+       'overdracht gereed' niet als 'de offerte staat in het CRM' leest. */
+    verstuurd: o.verstuurd === true,
+    in_crm: o.in_crm === true,
+    generaties: historie.length,
+  };
+}
+
+/* ============================================================================
    DE METING
    ----------------------------------------------------------------------------
    Loopt elke opgeslagen rapportage langs en vult per schakel in of hij op DEZE
@@ -344,7 +429,6 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
     veld: s.veld,
     bewijs: s.bewijs,
     toelichting: s.toelichting,
-    sluit_niet_door_ontwerp: Boolean(s.sluit_niet),
     gedragen: 0,
     niet_gedragen: 0,
     /* NIET VAN TOEPASSING IS GEEN BREUK, en dit derde vakje is er omdat de
@@ -379,6 +463,7 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
     const niveau = afgeleidNiveau({ meta, rapport });
     const ov = offertevoorbereiding(meta);
     const af = afgerond(meta);
+    const oo = offerteOverdracht(meta);
 
     const schakelstand = {};
     for (let i = 0; i < SCHAKELS.length; i += 1) {
@@ -424,12 +509,25 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
       dossier_niveau_veld: niveau.dossier_niveau_veld ?? null,
       heeft_businesscase: Boolean(meta.dossier?.businesscase),
       offertevoorbereiding: ov,
+      offerte_overdracht: oo,
       afgerond: af,
       schakels: schakelstand,
     });
   }
 
   const zonderHerkomst = rapportages.filter((r) => !r.herkomst_url);
+  /* DE DOSSIERS DIE EEN OFFERTE IN BEHANDELING HEBBEN ZONDER OVERDRACHT. Dit is
+     de enige vorm waarin schakel 6 nog kan breken, en hij wordt GETELD en niet
+     aangenomen: de breuk hieronder staat alleen in de uitkomst als er werkelijk
+     zulke dossiers zijn. */
+  const offerteZonderOverdracht = rapportages.filter(
+    (r) => NA_OFFERTE.has(r.gesprek) && !r.offerte_overdracht,
+  );
+  /* DOSSIERS WAAR HET DODE VELD AFWIJKT VAN HET GEREKENDE NIVEAU. Ook geteld en
+     niet aangenomen; zonder zulke dossiers is er niets te waarschuwen. */
+  const niveauveldWijktAf = rapportages.filter(
+    (r) => r.dossier_niveau_veld !== null && r.dossier_niveau_veld !== r.niveau,
+  );
 
   return {
     gemeten_op: new Date(nu).toISOString(),
@@ -438,32 +536,33 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
     aantal_rapportages: rapportages.length,
     overgeslagen: lijst.overgeslagen,
     schakels: perSchakel.map((s) => ({ ...s, stand: standVanSchakel(s) })),
-    schakel6_vervanging: SCHAKEL6_VERVANGING,
-    /* DE BREUKEN APART, want zij zijn de oplevering en niet een voetnoot. */
+    schakel6_tweede_feit: SCHAKEL6_TWEEDE_FEIT,
+    /* ========================================================================
+       DE BREUKEN APART, want zij zijn de oplevering en niet een voetnoot.
+       ------------------------------------------------------------------------
+       EN ZE WORDEN GETELD, NIET AANGENOMEN. In de vorige versie stonden hier
+       twee VASTE breuken: schakel 6 zou nooit sluiten, en het dossieroverzicht
+       zou elk dossier op niveau 1 melden. Beide zijn in de bron gerepareerd
+       (intern-niveaus.js:987-991 en :462-465) en deze lijst meldde ze daarna
+       nog maanden. Een breukenlijst met twee onware regels maakt de derde, echte
+       regel ongeloofwaardig; daarom komt elke regel hier nu uit een telling op
+       de gelezen rapportages.
+       ====================================================================== */
     breuken: [
-      {
+      ...(offerteZonderOverdracht.length ? [{
         schakel: 6,
-        naam: 'dossier -> offerte-overdracht',
+        naam: 'een offerte in behandeling zonder vastgelegde overdracht',
         waarom:
-          'POST /api/intern/beheer/niveaus/:id/offerte bouwt de overdracht en bewaart hem niet. Er '
-          + 'is geen veld in de opslag dat zegt dat er een overdracht is gebouwd.',
+          'het gesprek staat op OFFERTE_IN_VOORBEREIDING of AFGEROND, maar het dossier draagt geen '
+          + 'offerte_overdracht. De route POST /niveaus/:id/offerte legt die wél vast; deze dossiers '
+          + 'zijn dus verzet zonder dat er ooit een overdracht langs die route is gegaan.',
         gevolg:
-          'de vraag "hoeveel offertes komen uit landingspagina X" is uit de opslag niet te '
-          + 'beantwoorden; wat wel te meten is, is hoe vaak het GESPREK op OFFERTE_IN_VOORBEREIDING '
-          + 'is gezet',
-        bewijs: 'api/rapport/intern-niveaus.js:575-655 (geen bewaarDossier, geen verzet)',
-      },
-      {
-        schakel: 'niveau',
-        naam: 'dossier.niveau is een dood veld',
-        waarom:
-          'nieuwDossier() zet niveau op 1 en geen enkele functie werkt het bij; niveaus.js rekent '
-          + 'het niveau bewust af met metAfgeleidNiveau()',
-        gevolg:
-          'GET /api/intern/beheer/niveaus meldt per dossier niveau 1, ook op een dossier dat '
-          + 'aantoonbaar niveau 3 haalde. Deze laag rekent het niveau daarom zelf met stand().',
-        bewijs: 'api/rapport/niveaus.js:135 en api/rapport/intern-niveaus.js:320',
-      },
+          `de vraag "hoeveel offertes komen uit landingspagina X" telt ${offerteZonderOverdracht.length} `
+          + 'van deze dossiers niet mee; wat er voor hen wel te meten is, is dat het GESPREK op '
+          + 'offertevoorbereiding is gezet',
+        bewijs: 'api/rapport/intern-niveaus.js:987-991 legt offerte_overdracht vast; api/rapport/niveaus.js:118-122 laat de overgang zonder overdracht toe',
+        rapportages: offerteZonderOverdracht.map((r) => r.rapport_id).slice(0, 10),
+      }] : []),
       ...(zonderHerkomst.length ? [{
         schakel: 1,
         naam: 'aanvragen zonder herkomst_url zijn niet toerekenbaar',
@@ -473,6 +572,36 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
         gevolg: `${zonderHerkomst.length} van de ${rapportages.length} opgeslagen rapportages in deze wortel dragen geen herkomst_url`,
         bewijs: 'api/rapport/aanvraag.js:147-148 — het veld wordt alleen overgenomen als het wordt meegestuurd',
         rapportages: zonderHerkomst.map((r) => r.rapport_id).slice(0, 10),
+      }] : []),
+    ],
+    /* ========================================================================
+       DE WAARSCHUWINGEN — KLEINER DAN EEN BREUK, EN NIET NUL
+       ------------------------------------------------------------------------
+       `dossier.niveau` was een BREUK zolang `GET /api/intern/beheer/niveaus` dat
+       veld meldde. Dat doet die route niet meer (intern-niveaus.js:462-465 rekent
+       met dossierstand()). Het veld staat er echter nog, het wordt nooit
+       bijgewerkt, en elke NIEUWE lezer krijgt er stil het verkeerde niveau uit.
+       Dat is een waarschuwing en geen breuk, en het verschil hoort in de
+       uitkomst te staan — niet in een commentaar dat de lezer van het rapport
+       nooit ziet.
+       ====================================================================== */
+    waarschuwingen: [
+      ...(niveauveldWijktAf.length ? [{
+        over: 'dossier.niveau',
+        naam: 'het dode veld dossier.niveau wijkt af van het gerekende niveau',
+        waarom:
+          'nieuwDossier() zet niveau op 1 (api/rapport/niveaus.js:135) en geen enkele functie werkt '
+          + 'het bij; het niveau wordt bewust gerekend met metAfgeleidNiveau()',
+        gevolg:
+          `op ${niveauveldWijktAf.length} van de ${rapportages.length} rapportages staat een ander getal in het veld dan `
+          + 'het gerekende niveau. Het dossieroverzicht meldt dat getal niet meer, maar elke nieuwe '
+          + 'lezer van dit veld rapporteert stil een te laag niveau.',
+        waarom_geen_breuk:
+          'GET /api/intern/beheer/niveaus leest het veld niet meer: intern-niveaus.js:462-465 leidt '
+          + 'het niveau af met dossierstand(). De eerdere breukmelding over die route is daarmee in '
+          + 'deze sessie weerlegd.',
+        bewijs: 'api/rapport/niveaus.js:135 (gezet) en api/rapport/intern-niveaus.js:462-465 (niet meer gelezen)',
+        rapportages: niveauveldWijktAf.map((r) => ({ rapport_id: r.rapport_id, veld: r.dossier_niveau_veld, gerekend: r.niveau })).slice(0, 10),
       }] : []),
     ],
     niet_toerekenbaar: zonderHerkomst.length,
@@ -533,15 +662,21 @@ Of een eigen opstelling:
     }
 
     console.log(`\n${'-'.repeat(78)}`);
-    console.log('WAT ER NAAST SCHAKEL 6 WEL NAVRAAGBAAR IS');
+    console.log('HET TWEEDE FEIT NAAST SCHAKEL 6 — EN GEEN VERVANGING ERVAN');
     console.log('-'.repeat(78));
-    console.log(`   veld            ${m.schakel6_vervanging.veld}`);
-    console.log(`   meet            ${m.schakel6_vervanging.meet}`);
-    console.log(`   meet NIET       ${m.schakel6_vervanging.meet_niet}`);
+    console.log(`   veld            ${m.schakel6_tweede_feit.veld}`);
+    console.log(`   meet            ${m.schakel6_tweede_feit.meet}`);
+    console.log(`   meet NIET       ${m.schakel6_tweede_feit.meet_niet}`);
+    console.log(`   verhouding      ${m.schakel6_tweede_feit.verhouding_tot_schakel6}`);
 
     console.log(`\n${'-'.repeat(78)}`);
     console.log(`DE BREUKEN — ${m.breuken.length}`);
     console.log('-'.repeat(78));
+    if (!m.breuken.length) {
+      console.log('   GEEN. Elke schakel die van toepassing was, draagt zijn veld op elke gelezen');
+      console.log('   rapportage. Deze lijst is geteld en niet aangenomen: hij is leeg omdat er niets');
+      console.log('   te melden was, niet omdat er niet gekeken is.');
+    }
     for (const b of m.breuken) {
       console.log(`\n   schakel ${b.schakel}: ${b.naam}`);
       console.log(`     waarom        ${b.waarom}`);
@@ -550,14 +685,26 @@ Of een eigen opstelling:
     }
 
     console.log(`\n${'-'.repeat(78)}`);
+    console.log(`DE WAARSCHUWINGEN — ${m.waarschuwingen.length}`);
+    console.log('-'.repeat(78));
+    if (!m.waarschuwingen.length) console.log('   GEEN.');
+    for (const w of m.waarschuwingen) {
+      console.log(`\n   ${w.over}: ${w.naam}`);
+      console.log(`     gevolg        ${w.gevolg}`);
+      console.log(`     geen breuk    ${w.waarom_geen_breuk}`);
+      console.log(`     bewijs        ${w.bewijs}`);
+    }
+
+    console.log(`\n${'-'.repeat(78)}`);
     console.log('PER RAPPORTAGE');
     console.log('-'.repeat(78));
-    console.log(`${'rapport_id'.padEnd(24)}${'herkomst'.padEnd(26)}${'gesprek'.padEnd(26)}niv  bc  offertevoorb.`);
+    console.log(`${'rapport_id'.padEnd(24)}${'herkomst'.padEnd(26)}${'gesprek'.padEnd(26)}niv  bc  offertevoorb.      overdracht`);
     for (const r of m.rapportages) {
       console.log(
         `${r.rapport_id.padEnd(24)}${String(r.herkomst_pad ?? 'ONTBREEKT').padEnd(26)}`
         + `${r.gesprek.padEnd(26)}${String(r.niveau).padEnd(5)}${(r.heeft_businesscase ? 'ja' : '-').padEnd(4)}`
-        + `${r.offertevoorbereiding ? `ja (${r.offertevoorbereiding.door})` : '-'}`,
+        + `${(r.offertevoorbereiding ? `ja (${r.offertevoorbereiding.door})` : '-').padEnd(18)}`
+        + `${r.offerte_overdracht ? `gen. ${r.offerte_overdracht.generatie} · ${r.offerte_overdracht.regels} regel(s)` : '-'}`,
       );
     }
     process.exit(0);
