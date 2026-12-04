@@ -381,10 +381,19 @@ try {
          dat is het enige id dat deze reis zelf in handen heeft. Er wordt op
          gewacht, want de registratie kan nog onderweg zijn. */
       let lead = null;
+      let afgekeurd = [];
       const tot = Date.now() + 15000;
       for (;;) {
-        const crm = (await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`,
-          BEHEERKOP ? { headers: BEHEERKOP } : {})).json()).crm || [];
+        const antwoord = await (await fetch(`${BASIS}/api/intern/rapportage/testadapters`,
+          BEHEERKOP ? { headers: BEHEERKOP } : {})).json();
+        /* EEN RIJ IS GEEN BEVESTIGDE LEAD — de lezerskant van bevinding 19. De
+           keuze 'welke lead hoort bij deze reis' werd gemaakt over ALLE rijen in
+           de projectie van `geregistreerd`, zonder dat ooit is gemeten of de
+           succesbepaling die rij had goedgekeurd. Daarom wordt er hier eerst op
+           `uitkomst.ok === true` gefilterd en pas daarna op 'nieuw'; een rij
+           zonder `uitkomst` valt af, want afwezig is afwezig. */
+        const crm = (antwoord.crm || []).filter((r) => r?.uitkomst?.ok === true);
+        afgekeurd = Array.isArray(antwoord.afgekeurd) ? antwoord.afgekeurd : [];
         lead = nieuweLead(crm, alBekend);
         if (lead || Date.now() > tot) break;
         await new Promise((ok) => { const h = setTimeout(ok, 300); h.unref?.(); });
@@ -392,7 +401,12 @@ try {
       meld('de lead hoort bij DEZE reis', Boolean(lead),
         lead
           ? `rapport_id ${lead.rapport_id} — nieuw t.o.v. de ${alBekend.size} die er al waren`
-          : geenNieuweReden(alBekend.size, 15));
+          : (afgekeurd.length
+            /* EEN AFGEKEURDE REGISTRATIE IS EEN ANDERE OORZAAK dan 'er kwam
+               niets'. Zonder dit onderscheid leest een afgekeurde lead als een
+               tijdslimiet, en dan wordt er naar de verkeerde fout gezocht. */
+            ? `geen bevestigde lead; ${afgekeurd.length} poging(en) afgekeurd — ${afgekeurd.slice(-1)[0].waarom}`
+            : geenNieuweReden(alBekend.size, 15)));
       if (!lead) mislukt = true;
       const signalen = (lead?.signalen || []).map((x) => (typeof x === 'string' ? x : x.sleutel || JSON.stringify(x)));
       const velden = lead?.velden || {};

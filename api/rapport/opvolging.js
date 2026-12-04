@@ -143,6 +143,64 @@ export const INTERNE_BESTEMMING = process.env.OPVOLGING_INTERN || 'opvolgdesk@vi
 /** Aan wie een lead wordt toegewezen. Zie meting 4 in de koptekst. */
 export const TOEWIJZING_BESTEMMING = process.env.OPVOLGING_TOEWIJZING || 'Vibe Energy · opvolgdesk';
 
+/* ============================================================================
+   DE ONTVANGERPOORT — DE DOMEINGRENS IN HET UITVOERPAD ZELF
+   ----------------------------------------------------------------------------
+   GEMETEN GAT (G-b70fa699). De domeingrens hierboven gold alleen voor de
+   STANDAARDBESTEMMINGEN van dit bestand en voor `maakGeisoleerdeOmgeving()`, en
+   die functie heeft buiten de toetsen geen aanroeper: `api/server.js` en
+   `scripts/dev-server.mjs` geven de gewone adapterfabriek mee. In het
+   uitvoerpad kwam de ontvanger daarmee rechtstreeks uit het verzoeklichaam —
+   `POST /niveaus/:id/opvolging` neemt `contact`, geeft het aan `maakContext()`
+   en daar wordt `contact.email` de ontvanger. De enige grens die er dan nog
+   stond, was de STANDAARDWAARDE van een omgevingsvariabele: zolang
+   `MAIL_MODUS` niet op `live` staat, verstuurt de mailadapter niets.
+
+   §12 eist een geïsoleerde mailomgeving en geen echte klanten. Die eis rustte
+   dus op een gewoonte en niet op code. Deze poort zet hem in code.
+
+   DE REGEL, en zij is met opzet niet strenger dan zij kan verantwoorden:
+     · een adres onder een GERESERVEERD domein mag altijd — dat kan niemand
+       bereiken, en dat is precies de bedoeling;
+     · elk ANDER adres mag alleen wanneer de omgeving aantoonbaar naar buiten
+       wijst, dus `MAIL_MODUS === 'live'`. Dan is het versturen naar een echte
+       klant een BESLUIT dat iemand heeft genomen, en niet een gevolg van een
+       standaardwaarde.
+
+   WAT ER NIET WORDT GEDAAN: het adres repareren, vervangen of stil omleiden.
+   Een poort die een bestemming verandert, levert een bericht af waarvan de
+   afzender denkt dat het ergens anders heen ging. Deze poort WEIGERT, en de
+   actie meldt dat er niets is uitgegaan.
+
+   DIT IS GEEN TWEEDE OMGEVING. `maakGeisoleerdeOmgeving()` blijft wat zij was —
+   drie grendels, en deze poort is er geen van. Zij leest dezelfde
+   `GERESERVEERDE_DOMEINEN` en dezelfde variabele, zodat er niet twee lijsten
+   bestaan die uiteen kunnen lopen.
+   ========================================================================== */
+export function keurOntvanger(adres, { omgeving = process.env } = {}) {
+  const tekst = typeof adres === 'string' ? adres.trim() : '';
+  if (!tekst) {
+    /* AFWEZIG IS AFWEZIG, en geen bevinding van deze poort: een actie zonder
+       ontvanger wordt elders al tegengehouden. Zou hier `ok: false` staan, dan
+       zou een actie die met opzet geen mail stuurt een poortweigering krijgen. */
+    return { ok: true, poort: 'niet van toepassing', waarom: null };
+  }
+  if (GERESERVEERDE_DOMEINEN.some((d) => tekst.toLowerCase().endsWith(d))) {
+    return { ok: true, poort: 'gereserveerd domein', waarom: null };
+  }
+  if (omgeving.MAIL_MODUS === 'live') {
+    return { ok: true, poort: 'MAIL_MODUS=live', waarom: null };
+  }
+  return {
+    ok: false,
+    poort: 'ontvangerpoort',
+    waarom: 'de ontvanger staat niet onder een gereserveerd domein '
+      + `(${GERESERVEERDE_DOMEINEN.join(', ')}) en MAIL_MODUS staat niet op 'live'. `
+      + '§12 eist een geïsoleerde mailomgeving en geen echte klanten, dus gaat er niets uit. '
+      + 'Lever een bestemming onder een gereserveerd domein mee, of zet de modus bewust om.',
+  };
+}
+
 /* ========================================================== soorten en kanalen */
 
 export const KANAAL = Object.freeze({
@@ -478,7 +536,33 @@ export const ACTIES = Object.freeze([
 
        GEEN ONTVANGER BLOKKEERT WEL DE HELE ACTIE, en dat is geen inconsequentie:
        zonder adres is er geen levering, en dan is RAPPORTAGE_GELEVERD een fase
-       die niets beschrijft. */
+       die niets beschrijft.
+
+       EN DAAR ZIT EEN OPEN BEVINDING, die deze ronde NIET is gerepareerd en
+       hier staat omdat zij anders alleen in een rapport staat. Het ADRES wordt
+       EERST gewogen. In de productiestand van GET/POST /niveaus/:id/opvolging
+       is er geen contact — `opslag.schoonAanvraag()` haalt het e-mailadres er
+       bij het aanmaken uit — en dan blokkeert deze tekst de HELE actie, ook
+       haar twee leadfasen, terwijl `geleverd` gevuld is. `geleverd` wordt in
+       api/rapport/index.js alleen gezet wanneer de mail WERKELIJK is uitgegaan,
+       dus is de levering dan een feit en beschrijft RAPPORTAGE_GELEVERD wél
+       iets.
+
+       GEMETEN GEVOLG, op een dossier met een bevestigde lead, `geleverd` gezet
+       en geen contact: de leadstand blijft op RAPPORTAGE_AANGEVRAAGD, ook na
+       drie rondes; omdat `volgendeStatussen()` maar één fase vooruit toestaat
+       zijn de fasen van actie 2, 6 en 8 daarna onbereikbaar; en actie 8 — die
+       geen mail heeft en dus wél afgaat — boekt zichzelf als mislukt met
+       'overgang van RAPPORTAGE_AANGEVRAAGD naar GEKWALIFICEERDE_LEAD is niet
+       toegestaan' en gaat volgens regel B nooit meer af.
+
+       DE REPARATIE IS `geleverd` EERST WEGEN, en zij is hier niet uitgevoerd om
+       twee redenen die elk buiten deze werkstroom liggen:
+       `api/test/crm-naad.test.mjs` (regel 407) pint het huidige gedrag vast, en
+       `api/test/intern-niveaus.test.mjs` (regel 747) keert bij een leeg plan
+       stil terug en loopt met een opengaande actie vast op een dossier waarvoor
+       nooit een lead is geregistreerd. Beide bestanden horen bij een andere
+       werkstroom. */
     nietAls: (ctx) => geenOntvanger(ctx)
       || (ctx.geleverd
         ? {
@@ -1017,12 +1101,46 @@ async function doeMail(actie, ctx, bericht, aanleiding, adapters) {
   return { ok: u.ok === true, adapter: u.adapter || null, waarom: u.fout || null, via: 'stuurOpvolging' };
 }
 
-function doeCrm(actie, ctx, adapters) {
+/* ============================================================================
+   DE CRM-POOT — DE LOKALE FASE EN HAAR DOORGIFTE, APART GEMETEN
+   ----------------------------------------------------------------------------
+   `zetStatus()` levert sinds G-0524f894 een `doorgifte` mee: het statusverzoek
+   naar de ontvangende kant. Hier wordt daarop GEWACHT, want een fase die alleen
+   in dit proces staat, is geen statusovergang in een CRM — en dat was precies
+   het gat: vier statuszettende acties legden een commerciële fase vast die geen
+   enkel systeem buiten dit proces ooit ontving.
+
+   DE TWEE FEITEN STAAN APART IN DE STAP. `gezet` is de LOKALE overgang,
+   `doorgifte` is wat er naar buiten ging. `ok` is de EN van beide, want een
+   stap waarvan de doorgifte mislukte, is niet geslaagd — en dan hoort de hele
+   actie in `openstaandeFouten()` te komen, net als bij een mislukte mail.
+
+   EEN MISLUKTE DOORGIFTE STOPT DE REEKS, om dezelfde reden als een geweigerde
+   overgang: fase n+1 doorgeven terwijl fase n niet is aangekomen, levert aan de
+   andere kant een sprong op.
+   ========================================================================== */
+async function doeCrm(actie, ctx, adapters) {
   if (!actie.crmstatussen.length) return [];
   const crm = adapters.crm;
   const uit = [];
   for (const naar of actie.crmstatussen) {
     const u = crm.zetStatus(ctx.rapport_id, naar);
+    /* AFWEZIG IS AFWEZIG. Een adapter zonder doorgifte (een oudere of een
+       vervangende) levert `undefined`, en dat is géén mislukte doorgifte: dan
+       is er niets om op te wachten en weegt deze stap alleen de lokale fase. */
+    const dg = u.ok === true && u.doorgifte ? await u.doorgifte : null;
+    if (dg) {
+      uit.push({
+        naar,
+        gezet: true,
+        ok: dg.ok === true,
+        waarom: dg.ok === true ? null : (dg.waarom || 'de statusdoorgifte mislukte zonder reden'),
+        van: u.van || null,
+        doorgifte: { ok: dg.ok === true, adapter: dg.adapter || null, verstuurd: dg.verstuurd === true, waarom: dg.waarom || null },
+      });
+      if (dg.ok !== true) break;
+      continue;
+    }
     /* `onbekend` REIST MEE, want het is een ANDERE soort mislukking dan een
        geweigerde overgang: het CRM kent deze lead niet. Zie bevinding 20 — tot
        nu toe nam `zetStatus()` dan fase 0 aan en MELDDE HIJ SUCCES, waardoor
@@ -1134,10 +1252,31 @@ export async function voerUit(regel, opties = {}) {
     && !overgeslagen[POOT.MAIL];
   let volgend = dossier;
 
-  if (doetMail) {
-    const ontvanger = actie.bestemming === BESTEMMINGSOORT.INTERN
+  /* DE ONTVANGER WORDT ÉÉN KEER BEPAALD EN DAARNA GEKEURD. Zie `keurOntvanger()`:
+     de domeingrens stond tot nu toe alleen op de standaardbestemmingen van dit
+     bestand en op `maakGeisoleerdeOmgeving()`, en niet op het adres dat
+     werkelijk de ontvanger wordt. */
+  const ontvanger = doetMail
+    ? (actie.bestemming === BESTEMMINGSOORT.INTERN
       ? (opties.bestemming || INTERNE_BESTEMMING)
-      : ctx.ontvanger;
+      : ctx.ontvanger)
+    : null;
+
+  if (doetMail) {
+    const poort = keurOntvanger(ontvanger, { omgeving: opties.omgeving || process.env });
+    if (!poort.ok) {
+      /* ER IS NIETS UITGEGAAN, DUS ER WORDT NIETS GEBOEKT. Zou deze weigering
+         als 'mailpoot overgeslagen' worden geboekt, dan was de aanleiding
+         opgebruikt (regel B) en ging het bericht ook na het herstellen van de
+         opstelling nooit meer weg. Dit is dezelfde keuze als bij de lekpoort. */
+      return {
+        ok: false,
+        dossier,
+        regel: planregel,
+        waarom: `${actie.sleutel} is geweigerd voordat er iets uitging: ${poort.waarom}`,
+        geweigerdDoor: 'ontvangerpoort',
+      };
+    }
     uitkomst.mail = await doeMail(actie, { ...ctx, ontvanger }, bericht, planregel.aanleiding, adapters);
   }
 
@@ -1169,7 +1308,7 @@ export async function voerUit(regel, opties = {}) {
     uitkomst.taak = volgend.vervolgactie.wat;
   }
 
-  const crmstappen = overgeslagen[POOT.CRM] ? [] : doeCrm(actie, ctx, adapters);
+  const crmstappen = overgeslagen[POOT.CRM] ? [] : await doeCrm(actie, ctx, adapters);
   if (crmstappen.length) uitkomst.crm = crmstappen;
 
   /* DE GESPREKSOVERGANG GAAT ALTIJD DOOR `verzet()`. Niet omdat het netter is,
