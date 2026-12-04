@@ -402,6 +402,169 @@ export function uitzonderingen(wachtrij, nu = Date.now()) {
   };
 }
 
+/* =========================================== volgende geplande synchronisatie */
+
+/**
+ * Een etmaal in milliseconden.
+ *
+ * `integratiebeheer.mjs` heeft dezelfde constante, maar privé en niet
+ * geëxporteerd. Hem daar exporteren zou een bestand raken dat niet bij deze
+ * laag hoort; hem hier opnieuw opschrijven is geen tweede TABEL maar een
+ * rekenfeit van vierentwintig uur. `isVerouderd()` blijft de enige plek waar
+ * de VERGELIJKING met de frequentie staat.
+ */
+const DAG_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Waarom een bron op dat moment staat — of waarom hij geen moment heeft.
+ *
+ * DRIE VAN DE ZES ZIJN EEN AFWEZIGHEID MET EEN REDEN en geen nulwaarde. Een
+ * dashboard dat `null` als "nu" of als "nooit" leest, toont een belofte die het
+ * systeem niet heeft gedaan: een bron die nog nooit is gesynchroniseerd heeft
+ * geen volgend moment omdat er geen vorig moment is, en dat is iets anders dan
+ * een bron zonder klok of een bron die is opgegeven.
+ */
+export const PLANGROND = {
+  HERKANSING: 'HERKANSING',
+  FREQUENTIE: 'FREQUENTIE',
+  NOOIT_GESYNCHRONISEERD: 'NOOIT_GESYNCHRONISEERD',
+  GEEN_KLOK: 'GEEN_KLOK',
+  OPGEGEVEN: 'OPGEGEVEN',
+  NIET_VAN_TOEPASSING: 'NIET_VAN_TOEPASSING',
+  /* De zevende is geen gewone uitkomst maar een BESCHADIGDE laddervermelding:
+     de bron staat in de rij en de regel draagt geen geldig tijdstip. Hij staat
+     apart omdat hij een bevinding is en geen toestand van de bron. */
+  HERKANSING_ZONDER_MOMENT: 'HERKANSING_ZONDER_MOMENT',
+};
+
+/* Statussen waarbij er niets te plannen valt. Een bron die op een sleutel of
+   een licentie wacht, krijgt geen moment: een moment zou beloven dat er dan
+   iets gebeurt, en dat gebeurt niet voordat die sleutel er is. */
+const NIETS_TE_PLANNEN = new Set([
+  'UITGESCHAKELD', 'WACHT_OP_LICENTIE', 'WACHT_OP_SLEUTEL', 'NIET_GECONFIGUREERD',
+]);
+
+/**
+ * HET MOMENT VAN DE VOLGENDE GEPLANDE SYNCHRONISATIE, per bron.
+ *
+ * Deze grootheid bestond niet. §42 vraagt haar op het operationele dashboard;
+ * wat er was, was `b.actualisatie.dagen` (een FREQUENTIE, geen moment) en
+ * `volgende_over_ms` uit `uitzonderingen()` (een DUUR, en alleen voor bronnen
+ * die in de herkansingsladder staan). Een frequentie van dertig dagen zegt niet
+ * wanneer de volgende ronde is.
+ *
+ * ER STAAT GEEN DUUR IN DE UITKOMST, en dat is geen gemak maar een eis. Deze
+ * uitkomst gaat in `dashboardstaat.json`, en die wordt per cyclus gehasht om
+ * ongewijzigde lagen niet te herberekenen. Een `over_ms` of een `verschuldigd`
+ * verandert elke milliseconde en maakt elke cyclus een nieuwe hash — precies de
+ * val die `afgeleide.mjs` met zijn vluchtige velden voorkomt. Een MOMENT is
+ * stabiel: het verschuift alleen als er werkelijk is gesynchroniseerd of als er
+ * een herkansing is ingepland. Wie een aftelling wil, trekt hem bij het lezen
+ * van `nu` af.
+ *
+ * DE ORDE VAN DE ZES BESLISSINGEN, van hard naar zacht:
+ *
+ *   1 uit            een beheerder heeft hem uitgezet; er is geen planning
+ *   2 opgegeven      een permanente fout; de ladder probeert niet meer
+ *   3 in de ladder   er staat een HERKANSING, en die is eerder dan de frequentie
+ *   4 geen adapter,
+ *     geen sleutel,
+ *     geen licentie  er valt niets te synchroniseren
+ *   5 geen klok      de bron heeft geen actualisatiefrequentie
+ *   6 frequentie     laatste geslaagde synchronisatie plus de eigen frequentie
+ *
+ * 3 vóór 4 is met opzet. Staat een bron werkelijk in de ladder, dan gaat er een
+ * poging komen; dat is een gemeten feit en geen gevolgtrekking uit een status.
+ *
+ * @param {object} staat    de integratiestaat (bronsleutel → regel met laatste_ok)
+ * @param {object} ladder   de vorm van `retrystaat.json`: { rij: [...], opgegeven: [...] }
+ */
+export function volgendeGeplandeSynchronisatie(staat = {}, {
+  ladder = null, omgeving = process.env, nu = Date.now(),
+} = {}) {
+  const wachtend = new Map((ladder?.rij || []).map((i) => [i.bron, i]));
+  const opgegeven = new Map((ladder?.opgegeven || []).map((i) => [i.bron, i]));
+
+  const perBron = {};
+  const zonderMoment = {
+    [PLANGROND.NOOIT_GESYNCHRONISEERD]: 0,
+    [PLANGROND.GEEN_KLOK]: 0,
+    [PLANGROND.OPGEGEVEN]: 0,
+    [PLANGROND.NIET_VAN_TOEPASSING]: 0,
+    [PLANGROND.HERKANSING_ZONDER_MOMENT]: 0,
+  };
+
+  for (const s of bronsleutels()) {
+    const regel = staat?.[s] || {};
+    const b = bron(s);
+    let uit;
+
+    if (regel.uit) {
+      uit = { grond: PLANGROND.NIET_VAN_TOEPASSING, moment: null, poging: null, waarom: regel.uit_waarom || 'de bron staat uit' };
+    } else if (opgegeven.has(s)) {
+      const i = opgegeven.get(s);
+      uit = {
+        grond: PLANGROND.OPGEGEVEN, moment: null, poging: i.pogingen ?? i.poging ?? null,
+        waarom: i.opgegeven_waarom || i.waarom || 'de bron staat op de opgegeven-lijst',
+      };
+    } else if (wachtend.has(s)) {
+      const i = wachtend.get(s);
+      uit = {
+        grond: PLANGROND.HERKANSING,
+        moment: Number.isFinite(i.volgende) ? new Date(i.volgende).toISOString() : null,
+        poging: i.poging ?? null,
+        waarom: i.waarom || null,
+      };
+      /* Een laddervermelding zonder bruikbaar `volgende` is geen moment. Stil
+         een nul invullen zou "nu" betekenen en dat is niet gemeten; hij krijgt
+         daarom zijn EIGEN grond en valt niet onder een van de andere vier. */
+      if (uit.moment === null) {
+        uit.grond = PLANGROND.HERKANSING_ZONDER_MOMENT;
+        uit.waarom = 'in de herkansingsladder, maar de bewaarde regel draagt geen geldig volgend tijdstip';
+      }
+    } else if (NIETS_TE_PLANNEN.has(statusVan(s, staat, { nu, omgeving }))) {
+      uit = {
+        grond: PLANGROND.NIET_VAN_TOEPASSING, moment: null, poging: null,
+        waarom: `status ${statusVan(s, staat, { nu, omgeving })}: er valt niets te synchroniseren`,
+      };
+    } else if (!b.actualisatie?.dagen) {
+      uit = { grond: PLANGROND.GEEN_KLOK, moment: null, poging: null, waarom: 'deze bron heeft geen actualisatiefrequentie' };
+    } else if (!regel.laatste_ok) {
+      uit = {
+        grond: PLANGROND.NOOIT_GESYNCHRONISEERD, moment: null, poging: null,
+        waarom: 'er is nog nooit een geslaagde synchronisatie vastgelegd, dus er is geen vorig moment om vanaf te rekenen',
+      };
+    } else {
+      uit = {
+        grond: PLANGROND.FREQUENTIE,
+        moment: new Date(regel.laatste_ok + b.actualisatie.dagen * DAG_MS).toISOString(),
+        poging: null,
+        waarom: b.actualisatie.grond || null,
+      };
+    }
+
+    if (uit.moment === null && Object.hasOwn(zonderMoment, uit.grond)) zonderMoment[uit.grond] += 1;
+    perBron[s] = uit;
+  }
+
+  const metMoment = Object.entries(perBron).filter(([, v]) => v.moment);
+  metMoment.sort((a, b2) => (a[1].moment < b2[1].moment ? -1 : a[1].moment > b2[1].moment ? 1 : 0));
+
+  return {
+    per_bron: perBron,
+    /* NULL MET EEN REDEN en niet een moment dat er niet is. Een dashboard dat
+       hier een datum verwacht, hoort te lezen dat er geen enkele bron een
+       gepland moment heeft — dat is zelf het signaal. */
+    eerstvolgende: metMoment.length
+      ? { bron: metMoment[0][0], moment: metMoment[0][1].moment, grond: metMoment[0][1].grond }
+      : null,
+    eerstvolgende_waarom: metMoment.length ? null
+      : 'geen enkele bron heeft een gepland moment; zie zonder_moment voor de redenen',
+    met_moment: metMoment.length,
+    zonder_moment: zonderMoment,
+  };
+}
+
 /* ================================================== actualiteitswaarschuwingen */
 
 /**

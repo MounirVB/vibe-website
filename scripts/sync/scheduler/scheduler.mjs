@@ -766,6 +766,13 @@ export async function draaiCyclus({
         staat,
         bronbinding,
         nu,
+        /* DE LADDER ZOALS HIJ NU IN HET GEHEUGEN STAAT, in de vorm van
+           `retrystaat.json`. De dashboardlaag berekent hieruit het moment van
+           de volgende geplande synchronisatie; zonder dit argument zou zij
+           alleen de frequentie kennen en een ingeplande herkansing missen.
+           Hij gaat als DATA mee en niet als het wachtrijobject: dat object
+           draagt Maps, en een Map overleeft `JSON.stringify` niet. */
+        ladder: { rij: [...w.rij.values()], opgegeven: [...w.opgegeven.values()] },
         /* DE SCHAKELAAR EN NIET HET RUWE OBJECT. Een deelobject rechtstreeks
            doorgeven verving de standaardparameter van `draaiLagen()` volledig
            en zette daarmee ALLE vier de lagen uit. Zie `lagenschakelaar()`. */
@@ -779,11 +786,12 @@ export async function draaiCyclus({
           duur_ms: Date.now() - gestart,
           aangeboden,
           mislukkingen,
-          /* DEZE DRIE TELLINGEN REIZEN MEE, ook al kopieert
-             `werkDashboardstatussenBij()` ze vandaag niet: `dashboardstaat.json`
-             heeft geen veld voor de backoffladder of de opgegeven-lijst. Dat
-             veld toevoegen hoort bij de eigenaar van `lagen.mjs`; hier staan de
-             getallen klaar zodat dat een kopieerregel is en geen nieuwe meting. */
+          /* DEZE DRIE TELLINGEN REIZEN MEE. De eerste twee staan sinds deze
+             ronde ook in `dashboardstaat.json` onder
+             `synchronisatie.laatste_cyclus`; `openstaande_dode_letters` staat
+             daar niet als getal omdat `synchronisatie.dode_letters` de volle
+             LIJST al draagt, en twee tellingen van hetzelfde lopen uiteen zodra
+             er één wordt bijgewerkt. */
           overgeslagen_opgegeven: storingen.opgegeven.length,
           overgeslagen_wachtend: storingen.wachtend.length,
           openstaande_dode_letters: storingen.dode_letters.length,
