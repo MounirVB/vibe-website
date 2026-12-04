@@ -71,6 +71,39 @@ export const GROND = {
   GEEN_KLOK: 'GEEN_KLOK',                      // nooit gesynchroniseerd, dus niets te verouderen
 };
 
+/* ============================================================================
+   DRIE KLOKKEN, EN ZIJ MOETEN APART BLIJVEN — §20 ("actualiteitscontrole")
+   ----------------------------------------------------------------------------
+   `actualisatie` kende tot 4 december 2026 één veld: `dagen`, geteld vanaf de
+   LAATSTE GESLAAGDE SYNCHRONISATIE. Dat dekt een levende bron en dekt een
+   bron die uit een BESTAND levert niet — die wordt niet gesynchroniseerd, dus
+   `laatste_ok` blijft null, dus `isVerouderd()` gaf altijd false. Twee bronnen
+   in dit register leveren zo:
+
+     rvo_subsidies  data/prijzen/prijsstaffels.json — 16 SPRILA-posten, alle
+                    met `geldig_tot: 2026-12-18`, de bij de bron gemeten
+                    sluitingsdatum.
+     koop_sru       data/initiatieven/initiatieven.json — tien regels, alle
+                    met `bron.opgehaald: 2026-11-30`.
+
+   DE DRIE VELDEN, en het verschil tussen de eerste twee is het hele punt:
+
+     dagen       een HORIZON vanaf een moment. Hoe lang een momentopname mag
+                 worden hergebruikt.
+     geldig_tot  een uitspraak over de INHOUD, gemeten bij de bron. Opnieuw
+                 ophalen helpt hier niet: een pagina met verlopen bedragen
+                 levert na een verse opvraging dezelfde verlopen bedragen.
+     gemeten_op  het moment waarop het BESTAND is opgehaald, als er geen
+                 synchronisatie is. Zodra er een geslaagde synchronisatie is,
+                 geldt die en niet dit veld — anders zou een net bijgewerkte
+                 bron alsnog op de oude meting verouderen.
+
+   ELKE DATUM HIER STAAT OOK IN HET BESTAND WAAR HIJ OVER GAAT, en
+   `test/actualiteit-bestandsbronnen.test.mjs` leest beide en legt ze naast
+   elkaar. Een horizon op een datum die in het bestand niet voorkomt, meet een
+   verzinsel.
+   ========================================================================== */
+
 /** Een mislukte synchronisatie is tijdelijk of permanent. Dat bepaalt de retry. */
 export const FOUTSOORT = {
   TIJDELIJK: 'TIJDELIJK',    // timeout, 5xx, DNS — opnieuw proberen heeft zin
@@ -453,18 +486,82 @@ export const BRONREGISTER = {
     val: '63 collections. De RES-documenten zelf hebben geen licentie; deze dienst maakt de RES-as publiceerbaar zonder die documenten aan te raken.',
   },
 
+  /* ==========================================================================
+     KOOP LEVERT WEL, EN DIT REGISTER ZEI VAN NIET
+     --------------------------------------------------------------------------
+     Hier stond `adapter: null`, `modules: {}`, `opslag: GEEN` en
+     `gevolg: GEEN` — vier keer "er hangt niets aan deze bron". Gemeten klopt
+     geen van de vier:
+
+       scripts/rapport/adapters/koop-sru.mjs    bestaat, en `initiatieven.mjs`
+                                                importeert er `zoekBesluiten()` uit
+       data/initiatieven/initiatieven.json      tien regels, elk met
+                                                `bron.naam` "KOOP SRU", een
+                                                `bron.url` op
+                                                zoek.officielebekendmakingen.nl
+                                                en `bron.opgehaald: 2026-11-30`
+       module `initiatieven`                    leest dat register en wordt
+                                                zonder register LEEG
+
+     `modules: {}` is in dit bestand het gevaarlijkste antwoord dat er is: het
+     staat in het scherm van iemand die op het punt staat een bron uit te
+     zetten, en het leest daar als "uitschakelen is administratie".
+
+     EN HET REGISTER IS EEN MOMENTOPNAME. De statussen in dat bestand zijn uit
+     de TEKST van een bekendmaking afgeleid (`initiatieven.mjs`, STATUSWOORDEN).
+     Een ingetrokken of geweigerde vergunning krijgt dan BEEINDIGD — maar
+     alleen bij een nieuwe meting. Zonder horizon blijft hij onbeperkt als
+     IN_VOORBEREIDING in een rapportage staan.
+
+     DE HORIZON IS BELEID EN GEEN METING. De bron zegt niet hoe vaak een
+     bekendmaking wordt ingetrokken; wat wij weten is dat het op elk moment kan.
+     Dertig dagen is dezelfde keuze als bij elke gratis bron hierboven — zie
+     de toelichting bij `pdok_locatieserver` — en `grond` zegt dat ook.
+
+     EN DE BRONGRAAF ZIET DEZE LIJN NIET, EN DAT IS GEMETEN — 4 december 2026.
+     `modules: { initiatieven }` maakt deze bron in `scripts/sync/graaf.mjs`
+     "ongebruikt MET VOORBEHOUD" in plaats van "ongebruikt HARD", met bevinding
+     G2 op ernst AANDACHT en de tekst «"Verversen is zinloos" geldt hier dus
+     NIET». Dat is precies de categorie die die graaf voor dit geval heeft
+     gebouwd — `wetten_overheid` staat er sinds 30 november in, om dezelfde
+     reden. TWEE oorzaken, beide buiten dit bestand:
+
+       bronnen.mjs                  draagt geen post `RECHTEN.koop_sru`; de
+                                    adapter houdt zijn recht in zijn eigen
+                                    constante `RECHTEN_KOOP_SRU`
+                                    (adapters/koop-sru.mjs:55, met de opdracht
+                                    erbij om hem te laten verhuizen). De graaf
+                                    vindt een adapter via RECHTEN en dus niet.
+       sync/datasetherkomst.mjs     `bronnamenVan()` loopt het hoogste niveau
+                                    en één niveau dieper af en SLAAT LIJSTEN
+                                    OVER. De bronnamen van dit register staan
+                                    per regel, in de lijst `initiatieven`, dus
+                                    worden ze niet gezien.
+
+     GEMETEN TELLING: ongebruikt 13 (ongewijzigd), hard 12 → 11, met
+     voorbehoud ['wetten_overheid'] → ['koop_sru', 'wetten_overheid'].
+     `scripts/sync/test/graaf.test.mjs:214-227` pint die drie getallen en gaat
+     hierop rood; die toets is met opzet een struikeldraad ("Komt er een derde
+     bij, of valt deze weg, dan is dat een verschuiving die iemand hoort te
+     zien"). De handlijst wordt hier NIET teruggedraaid om dat getal groen te
+     houden: de koppeling is gemeten waar — `initiatieven.mjs:72` leest
+     `data/initiatieven/initiatieven.json`, en alle tien regels daarin dragen
+     `bron.naam` "KOOP SRU …" met `bron.opgehaald: 2026-11-30`. */
   koop_sru: {
     naam: 'KOOP — officiële bekendmakingen (SRU)',
     register: 'B', register_b: ['B8'], klasse: 'A',
     endpoint: 'https://repository.overheid.nl/sru',
     adapter: null,
+    /* data/initiatieven/initiatieven.json — het register dat `initiatieven.mjs`
+       leest; de bekendmakingen zelf komen van KOOP SRU. */
+    levert_uit_bestand: true,
     doel: DOEL.KLANTRAPPORT,
-    opslag: OPSLAG.GEEN,
+    opslag: OPSLAG.IN_REPOSITORY,
     kosten: '€ 0',
     secretnaam: null,
-    actualisatie: { dagen: null, grond: GROND.GEEN_KLOK },
-    modules: {},
-    gevolg: GEVOLG.GEEN,
+    actualisatie: { dagen: 30, gemeten_op: '2026-11-30', grond: GROND.BELEID },
+    modules: { initiatieven: GEVOLG.MODULE_LEEG },
+    gevolg: GEVOLG.MODULE_LEEG,
     cascade: [],
     bij_activering: 'de Authority Engine, lokale initiatieven en gemeentelijk beleid per gemeente',
     fallback: null,
@@ -489,7 +586,24 @@ export const BRONREGISTER = {
     opslag: OPSLAG.GEEN,
     kosten: '€ 0',
     secretnaam: null,
-    actualisatie: { dagen: null, grond: GROND.GEEN_KLOK },
+    /* DE SLUITINGSDATUM IS GEMETEN EN GEEN BELEID. Alle 16 SPRILA-posten in
+       `data/prijzen/prijsstaffels.json` dragen `geldig_tot: 2026-12-18`, met
+       `goedgekeurd_door` "RVO — openbaar gepubliceerd bedrag, gemeten bij de
+       bron op 2026-11-29". Hier stond GEEN_KLOK, en dat betekent volgens de
+       lijst hierboven "nooit gesynchroniseerd, dus niets te verouderen" — een
+       bron met een gemeten einddatum verouderd juist wél, en opnieuw ophalen
+       helpt daar niet tegen.
+
+       ALLE DRIE DE GETALLEN KOMEN UIT HET BESTAND. `geldig_van` is 2026-11-29,
+       `geldig_tot` 2026-12-18, en dat is precies 19 dagen — dus de horizon en
+       de einddatum vallen hier op dezelfde grens samen. Dat is geen dubbeling:
+       `dagen` zegt hoe lang de momentopname mag worden hergebruikt na een
+       verse opvraging, `geldig_tot` zegt tot wanneer de bedragen zelf gelden.
+       Bij de volgende SPRILA-ronde kunnen die twee uiteenlopen. */
+    actualisatie: {
+      dagen: 19, gemeten_op: '2026-11-29', geldig_tot: '2026-12-18',
+      grond: GROND.GEMETEN_IN_REGISTER,
+    },
     modules: { subsidies: GEVOLG.MODULE_LEEG },
     gevolg: GEVOLG.GEEN,
     cascade: [],
@@ -888,6 +1002,14 @@ export function ouderdomDagen(sleutel, staat, nu = Date.now()) {
  * Precies op de grens nog niet. Een frequentie van 30 dagen betekent "ververs
  * elke 30 dagen"; op dag 30 is dat op tijd en niet te laat. Een poort die één
  * dag te vroeg vuurt, wordt weggeklikt en daarna genegeerd.
+ *
+ * DEZE FUNCTIE MEET UITSLUITEND DE SYNCHRONISATIEKLOK, en dat is met opzet
+ * ongewijzigd gebleven. Haar uitkomst voedt `actualiteitswaarschuwingen()` in
+ * actualisatie.mjs, en die rekent met `ouderdomDagen()` en
+ * `te_laat_dagen` — twee getallen die zonder synchronisatiemoment niet
+ * bestaan. Zou deze functie ook de inhoudsklok dragen, dan meldde die
+ * waarschuwing "0 dagen oud" en `te_laat_dagen: NaN` over een bron die nooit
+ * is opgehaald. De inhoudsklok staat daarom in `bestandVerlopen()`.
  */
 export function isVerouderd(sleutel, staat, nu = Date.now()) {
   const b = bron(sleutel);
@@ -896,6 +1018,62 @@ export function isVerouderd(sleutel, staat, nu = Date.now()) {
   const oud = ouderdomDagen(sleutel, staat, nu);
   if (oud === null) return false;       // nooit gesynchroniseerd is GECONFIGUREERD, niet VEROUDERD
   return oud > dagen;
+}
+
+/**
+ * Is de INHOUD van een bron die uit een BESTAND levert buiten zijn horizon?
+ *
+ * DIT IS DE KLOK DIE ONTBRAK — §20 vraagt een actualiteitscontrole, en
+ * `isVerouderd()` kon die voor een bestandsbron per definitie niet geven: zo'n
+ * bron wordt niet gesynchroniseerd, dus `laatste_ok` blijft null en de regel
+ * `if (oud === null) return false` gaf altijd false. Twee bronnen in dit
+ * register leveren zo (`rvo_subsidies` en `koop_sru`); zie de toelichting bij
+ * `GROND`.
+ *
+ * TWEE GRONDEN, in deze volgorde:
+ *
+ *   1. `geldig_tot` — een uitspraak over de INHOUD, gemeten bij de bron.
+ *      Opnieuw ophalen helpt hier niet: een pagina met verlopen bedragen
+ *      levert na een verse opvraging dezelfde verlopen bedragen. Daarom kijkt
+ *      deze tak NIET naar de staat.
+ *   2. `dagen` vanaf `gemeten_op` — hoe lang de momentopname in de repository
+ *      mag worden hergebruikt. Deze tak vervalt zodra er wél een geslaagde
+ *      synchronisatie is: dan geldt dat verse moment, en `isVerouderd()`
+ *      rekent er al mee.
+ *
+ * `geldig_tot` is de laatste GELDIGE dag en niet het eerste verlopen moment;
+ * daarom het einde van die dag. Een poort die een dag te vroeg vuurt, wordt
+ * weggeklikt en daarna genegeerd.
+ *
+ * @param {string} sleutel
+ * @param {object} [staat]  de looptijdstaat; alleen tak 2 leest hem
+ * @param {number} [nu]
+ */
+export function bestandVerlopen(sleutel, staat = {}, nu = Date.now()) {
+  const b = bron(sleutel);
+  const { dagen, geldig_tot: geldigTot, gemeten_op: gemetenOp } = b.actualisatie || {};
+
+  if (geldigTot) {
+    const grens = Date.parse(`${geldigTot}T23:59:59.999Z`);
+    if (Number.isFinite(grens) && nu > grens) return true;
+  }
+
+  if (!dagen || !gemetenOp) return false;
+  /* Is er een geslaagde synchronisatie, dan is die het verse moment en meet
+     `isVerouderd()` de klok. Het meetmoment uit het bestand zou een net
+     bijgewerkte bron alsnog laten verouderen. */
+  if (ouderdomDagen(sleutel, staat, nu) !== null) return false;
+  const vanaf = Date.parse(`${gemetenOp}T00:00:00Z`);
+  if (!Number.isFinite(vanaf)) return false;
+  /* OP HELE DAGEN EN NIET OP MILLISECONDEN, en dat is geen afronding maar de
+     enige eerlijke maat: `gemeten_op` is een DATUM en draagt geen tijdstip.
+     Zou hier op milliseconden worden gerekend, dan verliep de horizon van 19
+     dagen op 18 december om 00:00 — een halve dag vóór de `geldig_tot` van
+     diezelfde dag, terwijl beide uit hetzelfde bestand komen. De laatste
+     geldige dag is `gemeten_op + dagen`, en die dag telt helemaal mee; dat is
+     dezelfde regel als bij `geldig_tot` en bij `isVerouderd()` ("op dag 30 is
+     op tijd en niet te laat"). */
+  return nu > vanaf + (dagen + 1) * DAG_MS - 1;
 }
 
 /**
@@ -956,7 +1134,12 @@ export function statusVan(sleutel, staat = {}, { nu = Date.now(), omgeving = pro
       : INTEGRATIESTATUS.FOUT;
   }
 
-  if (isVerouderd(sleutel, staat, nu)) return INTEGRATIESTATUS.VEROUDERD;
+  /* BEIDE KLOKKEN, en `bestandVerlopen()` moet erbij. Zonder hem stond een
+     bron met verlopen inhoud op GECONFIGUREERD — "alles staat klaar" — en dat
+     is precies de regel die een beheerder overslaat. */
+  if (isVerouderd(sleutel, staat, nu) || bestandVerlopen(sleutel, staat, nu)) {
+    return INTEGRATIESTATUS.VEROUDERD;
+  }
   if (r.laatste_ok) return INTEGRATIESTATUS.ACTIEF;
   return INTEGRATIESTATUS.GECONFIGUREERD;
 }
@@ -988,8 +1171,17 @@ export function overzicht(staat = {}, { nu = Date.now(), omgeving = process.env 
       actualiteit: {
         ouderdom_dagen: oud === null ? null : Math.round(oud * 10) / 10,
         frequentie_dagen: b.actualisatie?.dagen ?? null,
+        /* De twee andere klokken horen óók in het scherm. Zonder `geldig_tot`
+           ziet de beheerder VEROUDERD zonder te kunnen zien waarom, want
+           `ouderdom_dagen` is dan null — er is nooit gesynchroniseerd. */
+        geldig_tot: b.actualisatie?.geldig_tot ?? null,
+        gemeten_op: b.actualisatie?.gemeten_op ?? null,
         grond: b.actualisatie?.grond ?? GROND.GEEN_KLOK,
-        verouderd: isVerouderd(s, staat, nu),
+        verouderd: isVerouderd(s, staat, nu) || bestandVerlopen(s, staat, nu),
+        /* APART VAN `verouderd` omdat het een ander gevolg heeft: een
+           verouderde synchronisatie los je op door opnieuw op te halen, een
+           verlopen inhoud niet. */
+        inhoud_verlopen: bestandVerlopen(s, staat, nu),
       },
       /* Niet de rechten HERHALEN maar eruit lezen. Loopt RECHTEN uit de pas met
          dit register, dan is dat hier zichtbaar en niet verstopt. */
