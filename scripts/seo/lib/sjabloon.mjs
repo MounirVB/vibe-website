@@ -799,6 +799,64 @@ export function directAntwoord({ vraag, antwoord, voorbehoud, bronnen }) {
   </section>`;
 }
 
+/* ============================================================================
+   HOE DIT IS GEMETEN — DE METHODOLOGIE VAN ÉÉN PAGINA
+   ----------------------------------------------------------------------------
+   FC §25 noemt "Transparante methodologie" als een van de tien dingen die
+   gerealiseerd moeten worden. Gemeten op 4 december 2026 stond daar in deze
+   laag niets: nul pagina's met een blok dat zegt hoe een getal tot stand is
+   gekomen, tegen acht in de authority-productlaag die het wél doet. De
+   rekenregels stonden wel in de prosa, maar verspreid en alleen daar waar ze
+   toevallig nodig waren — "geteld naar het aantal gemeenten waarvan het
+   grootste deel onder hen valt" op 12 pagina's, "per gemeente bepaald en per
+   gemeente afgerond" op 8.
+
+   WAT DIT BLOK WEL IS. Per getal op de pagina: uit welk register het komt,
+   welke bewerking erop is gedaan, en wat het getal NIET zegt. Die derde regel
+   is de belangrijkste en tegelijk de regel die het eerst sneuvelt, want zij
+   maakt de pagina zwakker in plaats van sterker — en precies daarom hoort zij
+   erin. Een antwoordmachine die dit blok leest, kan het voorbehoud meenemen;
+   een die alleen het getal leest, kan dat niet.
+
+   WAT HET NIET IS. Geen tweede bronregel. `bronregel()` zegt WAAR een getal
+   vandaan komt en staat onder het getal zelf; dit blok zegt WAT ER MEE IS
+   GEDAAN en staat één keer per pagina. Het draagt wél een bronregel, want
+   zonder die zou een sectie met een cijfer door poort 10 worden afgekeurd —
+   en dat hoort ook zo.
+
+   DE WAARDEN KOMEN PER PAGINA MEE. Een blok met voor elke pagina dezelfde
+   tekst zou de overlap tussen 337 zusterpagina's verhogen, en poort 11 viel
+   eerder op precies dat patroon om. De aanroeper geeft daarom de eigen
+   aantallen, de eigen gebiedsnaam en de eigen peildatums mee.
+   ========================================================================== */
+/**
+ * stappen: [{ wat, hoe, nietGezegd? }] — per grootheid één rij.
+ * bronnen: [{naam, url, datum}] — gaat door bronregel(), dus met `data-bron`.
+ */
+export function methodologie({ id = 'methodologie', kop = 'Hoe dit is gemeten', lead, stappen, bronnen, slot }) {
+  const rijen = (stappen || []).filter(Boolean);
+  if (!rijen.length) return '';
+  return `  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="${id}">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">${kop}</h2>${lead ? `\n        <p class="ve-lead">${lead}</p>` : ''}
+      </div>
+      <div class="ve-spec ve-measure-wide" data-methodologie>
+        <dl>
+${rijen
+  .map(
+    (r) => `          <dt class="ve-small">${r.wat}</dt>\n          <dd class="ve-body">${r.hoe}${
+      r.nietGezegd ? ` <em>Wat dit niet zegt:</em> ${r.nietGezegd}` : ''
+    }</dd>`
+  )
+  .join('\n')}
+        </dl>${slot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${slot}</p>` : ''}
+        ${bronregel(bronnen)}
+      </div>
+    </div>
+  </section>`;
+}
+
 /** Een tekstsectie met kop. `prose` is al opgemaakte HTML. */
 export function tekstsectie({ id, kop, lead, prose, variant = '' }) {
   return `  <section class="ve-sec ve-sec--lg ${variant}"${id ? ` id="${id}"` : ''}>
