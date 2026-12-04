@@ -41,6 +41,7 @@ import express from 'express';
 import * as opslag from './opslag.js';
 import {
   GESPREK, OVERGANGEN, nieuwDossier, mag, verzet, leverAan, dossierstand, legReviewVast,
+  voorwaardeTekst, GEGEVENSSLEUTELS,
 } from './niveaus.js';
 import { GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
 import { businesscase } from '../../scripts/rapport/businesscase.mjs';
@@ -126,16 +127,254 @@ function portefeuilleOntleedfout(fout, req, res, next) {
   return next(fout);
 }
 
-/* GEMETEN, EN IK LIEP ER ZELF IN. `GEGEVENS` is een ARRAY van zeventien
-   objecten met een `sleutel`, geen object dat op die sleutel is geïndexeerd.
-   De eerste versie van deze router testte `sleutel in GEGEVENS` — dat is bij
-   een array een INDEX-test, dus 'aansluiting' kwam er nooit door en de
-   foutmelding bood de lezer de keuze uit "0" tot "16". De route weigerde
-   daarmee ELK geldig gegeven.
+/* DE GEGEVENSSLEUTELS ZIJN VERHUISD NAAR `niveaus.js`, en hier doorgevoerd.
+   Sinds er ook een PUBLIEKE schrijfingang bestaat (`POST /r/:id/gegeven` in
+   `index.js`) hebben twee routers deze verzameling nodig. Zij staat daarom bij
+   de gedeelde niveaulaag; twee lijsten lopen uiteen zodra er een gegeven
+   bijkomt, en dan neemt de ene weg iets aan wat de andere weigert. Deze
+   doorvoer houdt bestaande lezers van dit bestand werkend. */
+export { GEGEVENSSLEUTELS } from './niveaus.js';
 
-   Deze verzameling staat er daarom één keer, afgeleid uit het register zelf,
-   zodat de sleutels niet ook nog eens als literal gaan afwijken. */
-export const GEGEVENSSLEUTELS = new Set(GEGEVENS.map((g) => g.sleutel));
+/* ============================================================================
+   §41 — DE TWAALF INGANGEN VAN DE COMMERCIËLE OMGEVING, MET HUN VINDPLAATS
+   ----------------------------------------------------------------------------
+   HET GEMETEN GAT (G-32f725dd). §41 somt twaalf dingen op die de commerciële
+   omgeving moet ondersteunen, en sluit af met: "Maak duidelijk onderscheid
+   tussen openbare commerciële signalen en daadwerkelijke klantleads." Geen
+   enkele toets raakte een van die twaalf, en het antwoord van deze route
+   noemde ze niet — dus was 'niet gebouwd' niet te onderscheiden van
+   'vergeten'.
+
+   DIT REGISTER IS EEN KAART EN GEEN TWEEDE KOPIE. Per ingang staat er WAAR
+   hij wordt ontsloten: een pad in dit antwoord, of een andere interne route.
+   Dat laatste is geen bijzaak maar de reparatie van een bijna-fout: de
+   congestieaggregatie bestond al in `api/rapport/beheer.js` · `/overzicht`.
+   Hier een tweede optellen zou de zwakste van de twee worden — dat is in deze
+   repository al drie keer gebeurd.
+
+   WAT NIET WORDT ONTSLOTEN, STAAT ER MET DE LAAG ERBIJ. Drie ingangen —
+   relevante bedrijventerreinen, collectieve kansen en lokale initiatieven —
+   hebben geen interne route. Dat is een leesbare uitspraak met een reden, en
+   niet een leeg vak: §27 verbiedt dashboards met uitsluitend placeholders, en
+   een ingang die stil ontbreekt is erger dan een ingang die zegt dat hij
+   ontbreekt.
+
+   DE ZIJDE IS ONDERDEEL VAN DE INGANG. Negen van de twaalf gaan over een
+   KLANTLEAD: er is een aanvraag met contactgegevens geweest. Drie gaan over
+   een OPENBAAR SIGNAAL: een uitspraak over een gebied, waar niemand om heeft
+   gevraagd. Die twee door elkaar tellen is precies wat de slotregel van §41
+   verbiedt — een gebiedssignaal is geen lead.
+   ========================================================================== */
+export const INGANGEN_41 = Object.freeze([
+  {
+    eis: 'Geografische prioritering',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'commercieel.geografische_prioritering.per_gemeente',
+  },
+  {
+    eis: 'Relevante bedrijventerreinen',
+    zijde: 'OPENBAAR_SIGNAAL',
+    ontsloten: false,
+    woont_in: 'de capaciteits- en geografische laag (scripts/rapport/capaciteit/** en '
+      + 'scripts/rapport/gebiedsprofielen/**); er is geen interne route die bedrijventerreinen ontsluit',
+    waarom: 'een bedrijventerrein is een openbaar signaal over een GEBIED en hangt niet aan een '
+      + 'rapportage; deze route telt uitsluitend over bestaande dossiers en kan het dus niet weten',
+  },
+  {
+    eis: 'Vastgoedtypen',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'commercieel.vastgoedtypen.per_type',
+  },
+  {
+    eis: 'Congestiesignalen',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    /* ELDERS EN MET OPZET NIET HIER. Zie de kop: de aggregatie per richting
+       staat in api/rapport/beheer.js en is daar getoetst. */
+    elders: 'GET /api/intern/beheer/overzicht · congestie',
+  },
+  {
+    eis: 'Collectieve kansen',
+    zijde: 'OPENBAAR_SIGNAAL',
+    ontsloten: false,
+    woont_in: 'de kansenlaag (scripts/rapport/kansen/**) en de module `kansen` in de rapportage',
+    waarom: 'de opslag houdt per module alleen naam, sleutel, status en reden over; of er '
+      + 'werkelijk een collectieve kans IS gevonden, staat niet in een machineleesbaar veld',
+  },
+  {
+    eis: 'Lokale initiatieven',
+    zijde: 'OPENBAAR_SIGNAAL',
+    ontsloten: false,
+    woont_in: 'de initiatievenlaag en de module `initiatieven` in de rapportage',
+    waarom: 'zelfde reden als bij collectieve kansen: de modulestatus GEREED zegt dat de module '
+      + 'heeft gedraaid en niet dat er een initiatief is gevonden. Een telling op status zou een '
+      + 'getal opleveren dat iets anders betekent dan het lijkt',
+  },
+  {
+    eis: 'Openstaande leads',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'verdeling.per_toestand',
+  },
+  {
+    eis: 'Rapportagestatus',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'per_status_over_alles',
+  },
+  {
+    eis: 'Gegevensvolledigheid',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'commercieel.gegevensvolledigheid',
+  },
+  {
+    eis: 'Technische vervolgstappen',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'commercieel.technische_vervolgstappen',
+  },
+  {
+    eis: 'Businesscasestatus',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'commercieel.businesscasestatus',
+  },
+  {
+    eis: 'Offertestatus',
+    zijde: 'KLANTLEAD',
+    ontsloten: true,
+    in_dit_antwoord: 'commercieel.offertestatus',
+  },
+]);
+
+/* ============================================================================
+   DE COMMERCIËLE VERDELINGEN — ÉÉN FUNCTIE, EN ZIJ IS LEEG TE METEN
+   ----------------------------------------------------------------------------
+   WAAROM EEN APARTE FUNCTIE EN NIET IN DE ROUTE. Een verdeling die alleen via
+   HTTP te meten is, is alleen te meten op een opstelling die dossiers op
+   schijf heeft — en een verse werkboom heeft die niet. Dan pint een toets zijn
+   OMGEVING vast in plaats van de koppeling. Zo is het wél te zeggen: zonder
+   rijen dit, met rijen dat.
+
+   DE SYNTHETISCHE RIJEN GAAN ERUIT, en dat is de slotregel van §41 in code.
+   Een proefrapportage is geen klantlead; haar meetellen blaast elke
+   commerciële telling op met het aantal keer dat iemand de keten heeft
+   geprobeerd. Zij worden wel GETELD, apart, want stil weglaten is net zo
+   misleidend als meetellen.
+
+   EEN ONTBREKENDE GEMEENTE IS EEN EIGEN BAK. `(per[g] || 0) + 1` op `null`
+   zou de rij laten verdwijnen, en dan telt de verdeling minder rijen dan er
+   zijn zonder dat iemand dat ziet.
+
+   DE TELLING GAAT VIA `Object.hasOwn` EN EEN SCHOON OBJECT. Een gemeente die
+   'constructor' of '__proto__' heet, geeft op een gewoon objectliteral een
+   bestaande WAARDE terug; `|| 0` vangt dat niet want een functie is waar.
+   ========================================================================== */
+function teller() {
+  const per = Object.create(null);
+  return {
+    tel(sleutel) {
+      const s = String(sleutel);
+      per[s] = (Object.hasOwn(per, s) ? per[s] : 0) + 1;
+    },
+    /* Een schoon object naar buiten: `Object.create(null)` serialiseert wel,
+       maar een lezer die er `Object.keys()` op doet, hoort een gewoon object te
+       krijgen. */
+    get waarde() { return { ...per }; },
+  };
+}
+
+export function commercieleStaat(rijen = []) {
+  const klant = rijen.filter((r) => !r.synthetisch);
+  const synthetisch = rijen.length - klant.length;
+  const over = klant.length;
+
+  const gemeenten = teller();
+  const typen = teller();
+  let zonderGemeente = 0;
+  let zonderType = 0;
+  let metBusinesscase = 0;
+  let metOverdracht = 0;
+  let gereviewd = 0;
+  let nogGegevensNodig = 0;
+  let volledigVoorNiveau = 0;
+
+  for (const r of klant) {
+    if (r.gemeente) gemeenten.tel(r.gemeente); else zonderGemeente += 1;
+    if (r.vastgoedtype) typen.tel(r.vastgoedtype); else zonderType += 1;
+    if (r.heeft_businesscase) metBusinesscase += 1;
+    if (r.heeft_overdracht) metOverdracht += 1;
+    if (r.technisch_gereviewd) gereviewd += 1;
+    /* NUL IS EEN WAARDE EN GEEN AFWEZIGHEID. `nog_nodig` is het AANTAL
+       openstaande gegevens; `0` betekent volledig en niet 'niet gemeten'. */
+    if (typeof r.nog_nodig === 'number' && r.nog_nodig > 0) nogGegevensNodig += 1;
+    else if (r.nog_nodig === 0) volledigVoorNiveau += 1;
+  }
+
+  const noemer = {
+    gaat_over: over,
+    waarover:
+      'uitsluitend daadwerkelijke klantleads uit deze afgekapte lijst; synthetische rapportages '
+      + 'staan apart in `scheiding.synthetisch`',
+  };
+
+  return {
+    bron: '§41 Commercial Intelligence Dashboard',
+    ingangen: INGANGEN_41,
+    scheiding: {
+      klantleads: {
+        aantal: over,
+        waaruit:
+          'een rapportage waar een aanvrager om heeft gevraagd; de contactgegevens staan in het '
+          + 'CRM en niet in deze opslag (schoonAanvraag() laat ze vallen)',
+      },
+      synthetisch: {
+        aantal: synthetisch,
+        waarom_apart:
+          'een proefrapportage draagt `synthetisch: true` en is geen lead; meetellen zou elke '
+          + 'commerciële telling opblazen met het aantal keer dat de keten is geprobeerd',
+      },
+      openbare_signalen: {
+        ontsloten: false,
+        woont_in:
+          'de capaciteits-, geografische-, kansen- en initiatievenlaag; die leveren uitspraken over '
+          + 'een GEBIED en hangen niet aan een rapportage',
+        waarom:
+          'deze route telt over bestaande dossiers. Een gebiedssignaal zonder aanvraag komt hier '
+          + 'dus niet voor, en dat is het onderscheid dat §41 vraagt — geen gemis dat wordt verzwegen',
+      },
+    },
+    geografische_prioritering: {
+      per_gemeente: gemeenten.waarde,
+      zonder_gemeente: zonderGemeente,
+      ...noemer,
+    },
+    vastgoedtypen: { per_type: typen.waarde, zonder_type: zonderType, ...noemer },
+    gegevensvolledigheid: {
+      nog_gegevens_nodig: nogGegevensNodig,
+      volledig_voor_het_haalbare_niveau: volledigVoorNiveau,
+      ...noemer,
+    },
+    technische_vervolgstappen: {
+      technisch_gereviewd: gereviewd,
+      wacht_op_review: over - gereviewd,
+      ...noemer,
+    },
+    businesscasestatus: {
+      met_businesscase: metBusinesscase,
+      zonder_businesscase: over - metBusinesscase,
+      ...noemer,
+    },
+    offertestatus: {
+      met_overdracht: metOverdracht,
+      zonder_overdracht: over - metOverdracht,
+      ...noemer,
+    },
+  };
+}
 
 /** Het dossier van een rapportage, of een nieuw dossier als er nog geen is. */
 function leesDossier(id, { nu = Date.now() } = {}) {
@@ -436,6 +675,10 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     const perToestand = {};
     const perNiveau = {};
     const dossiers = [];
+    /* DE RIJEN VOOR DE COMMERCIËLE VERDELINGEN VAN §41, uit DEZELFDE lus en
+       niet uit een tweede leesronde over de opslag. Een eigen aftakking van
+       dezelfde gegevens loopt binnen één wijziging uiteen met de eerste. */
+    const commercieelRijen = [];
     for (const r of lijst.rapportages || []) {
       const meta = opslag.lees(r.rapport_id);
       const d = meta?.dossier;
@@ -484,6 +727,29 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
             herkomst_url: d.offerte_overdracht.herkomst_url || null,
           }
           : null,
+        /* DE BUSINESSCASESTATUS PER DOSSIER — §41 noemt haar, en zij stond
+           alleen in `/niveaus/:id`. Het hele dossier opvragen om te zien of er
+           een businesscase ligt, is geen overzicht. Alleen DAT er een is en van
+           wanneer; de bedragen blijven uit deze lijst (lekpoort). */
+        businesscase: d?.businesscase
+          ? { op: d.businesscase.op, door: d.businesscase.door, niveau: d.businesscase.niveau ?? null }
+          : null,
+        technisch_gereviewd: Boolean(d?.technische_review?.door),
+      });
+
+      commercieelRijen.push({
+        rapport_id: r.rapport_id,
+        gemeente: r.gemeente || null,
+        vastgoedtype: r.vastgoedtype || null,
+        synthetisch: Boolean(r.synthetisch),
+        heeft_businesscase: Boolean(d?.businesscase),
+        heeft_overdracht: Boolean(d?.offerte_overdracht),
+        technisch_gereviewd: Boolean(d?.technische_review?.door),
+        /* HET AANTAL OPENSTAANDE GEGEVENS en niet de gegevens zelf: die kunnen
+           bedrijfsgevoelige getallen dragen. `null` bij een dossier dat nog
+           niet is aangelegd — en dat is iets anders dan nul. */
+        nog_nodig: stand ? (stand.nog_nodig || []).length : null,
+        niveau,
       });
     }
 
@@ -492,9 +758,23 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       gemeten_op: new Date(nu()).toISOString(),
       toestanden: Object.keys(GESPREK),
       niveaus: Object.fromEntries(Object.entries(NIVEAU).map(([k, v]) => [k, { nummer: v, label: NIVEAULABEL[v] }])),
+      /* ====================================================================
+         DE VOORWAARDE GAAT ALS TEKST MEE, EN DAT WAS DE REPARATIE.
+         --------------------------------------------------------------------
+         Hier stond `o.waarom || o.voorwaarde || null`. Twee dingen waren
+         daaraan onwaar: `waarom` is geen sleutel van een overgang (nul van de
+         zestien draagt hem), en `voorwaarde` is voor vier overgangen een
+         FUNCTIE — die laat `res.json()` stil vallen. Gemeten op de oude code:
+         zestien overgangen, vier voorwaardefuncties in de bron, NUL
+         voorwaarden na serialisatie, en `beheer/beheer.js:291` rendeerde
+         daarom zestien maal 'geen voorwaarde'.
+
+         `voorwaardeTekst()` staat in `niveaus.js`, bij de tabel zelf, en laat
+         de voorwaarde haar eigen bezwaar uitspreken. Geen tweede beschrijving
+         naast de code dus; zie de toelichting daar. */
       overgangen: Object.fromEntries(Object.entries(OVERGANGEN).map(([van, naar]) => [
         van,
-        Object.values(naar).map((o) => ({ naar: o.naar, voorwaarde: o.waarom || o.voorwaarde || null })),
+        Object.values(naar).map((o) => ({ naar: o.naar, voorwaarde: voorwaardeTekst(o) })),
       ])),
       gegevenssoorten: GEGEVENSSLEUTELS.size,
       gegevenssleutels: [...GEGEVENSSLEUTELS],
@@ -524,6 +804,10 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
          hierboven leesbaar is. */
       per_status_over_alles: lijst.per_status_over_alles ?? null,
       opslag_leeskosten: { gelezen: lijst.gelezen ?? null, duur_ms: lijst.duur_ms ?? null },
+      /* DE TWAALF INGANGEN VAN §41 MET HUN VINDPLAATS, plus de verdelingen die
+         hier horen. Zie de kop bij `INGANGEN_41`: dit is een kaart over de
+         interne routes en geen tweede kopie van wat elders al wordt geteld. */
+      commercieel: commercieleStaat(commercieelRijen),
       dossiers,
       /* EEN DOSSIER WORDT LUI AANGELEGD. `aangelegd: false` betekent niet dat
          er iets mis is: zolang niemand gegevens aanlevert of een toestand
@@ -1097,12 +1381,52 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       door: String(door).trim(),
       nu: nu(),
     });
-    if (!uit.ok) return res.status(409).json(uit);
+    /* ======================================================================
+       EERST BOEKEN, DAN ANTWOORDEN — OOK BIJ EEN 409.
+       ----------------------------------------------------------------------
+       GEMETEN GAT (G-99a36e74). Hier stond `if (!uit.ok) return res.status(409)`
+       VÓÓR het bewaren. Een actie met twee poten waarvan de MAILPOOT slaagt en
+       de CRM-POOT weigert, is dan het slechtste van twee werelden: het bericht
+       is de deur uit en het grootboek is weg. De idempotentiegrendel van
+       `voerUit()` leest `dossier.opvolging`; is dat bij het volgende verzoek
+       weer leeg, dan gaat dezelfde actie opnieuw af.
 
-    /* HET GROOTBOEK LANDT IN DE OPSLAG, want zonder dat is de
-       idempotentiegrendel bij het volgende verzoek weer leeg en gaat dezelfde
-       actie opnieuw af. */
-    if (uit.dossier) bewaarDossier(id, uit.dossier);
+       GEMETEN OP DE OUDE CODE, twee identieke verzoeken op een dossier met een
+       geslaagde mailpoot en een CRM zonder bevestigde lead:
+         verzoek 1 → HTTP 409, 1 bericht in de mailadapter, grootboek afwezig
+         verzoek 2 → HTTP 409, 2 berichten in de mailadapter
+       Dezelfde klant kreeg dezelfde ontvangstbevestiging twee keer.
+
+       `uit.boeking` IS DE SCHEIDSLIJN, en met opzet dezelfde als die van
+       `werkAf()` (`u.boeking ? uitgevoerd : geweigerd`). Een actie die op een
+       bezwaar, een lekpoort of een geweigerde ontvanger strandt, heeft NIETS
+       gedaan en krijgt geen boeking; die mag niet worden vastgelegd, want dan
+       is haar aanleiding opgebruikt zonder dat zij heeft gedraaid.
+
+       HET ANTWOORD ZEGT HET OOK. Een 409 zonder meer leest als 'er is niets
+       gebeurd'; dat is bij een gedeeltelijk gelukte actie onwaar en het is
+       precies wat een beheerder moet weten voordat hij nog eens klikt. */
+    const geboekt = Boolean(uit.boeking) && Boolean(uit.dossier);
+    if (geboekt) bewaarDossier(id, uit.dossier);
+
+    if (!uit.ok) {
+      return res.status(409).json({
+        ...uit,
+        geboekt,
+        ...(geboekt
+          ? {
+            waarom_geboekt:
+              'deze actie is gedeeltelijk uitgevoerd: wat er is uitgegaan, staat in het grootboek '
+              + 'van het dossier. De grendel staat daarmee, dus dezelfde actie gaat niet opnieuw af. '
+              + 'Zie `boeking` voor welke poot het wel en welke het niet deed.',
+          }
+          : {
+            waarom_niet_geboekt:
+              'er is niets uitgegaan, dus er is niets geboekt. Deze actie staat nog open en kan na '
+              + 'het wegnemen van het bezwaar opnieuw worden aangezet.',
+          }),
+      });
+    }
 
     return res.json({
       ok: true,
