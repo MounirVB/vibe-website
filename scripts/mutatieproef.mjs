@@ -322,12 +322,30 @@ const MUTATIES = [
     naar: '  if (false) {',
   },
   {
+    /* ───── OVERGESLAGEN WAS DE VERKEERDE CATEGORIE, en §15 heeft er een betere.
+       Deze mutatie hernoemt een GEËXPORTEERDE functie, en dat breekt de import
+       van elke afnemer. De bundel faalt dan op een modulefout en niet op het
+       defect: de mutatie leest als "gevangen" terwijl het beschreven gedrag zich
+       nooit heeft voorgedaan. Dat is NIET UITVOERBAAR, en als `overslaan: true`
+       verdween die nuance in een regel onderaan.
+
+       Zij is bovendien EQUIVALENT aan Q02, en dat is de scherpere uitspraak. Q02
+       zet `if (intern.includes(sleutel))` in dezelfde lekpoort op `false` en
+       draagt als grond: "de lekpoort volgt het prijsregister niet meer; een
+       interne post met een onschuldige naam komt in een publiek artefact". Dat
+       IS de eigenschap die K23 beschrijft, en Q02 is in deze ronde gevangen.
+
+       Een equivalente mutatie herschrijven tot een derde variant van hetzelfde
+       levert geen dekking op; haar als equivalent melden wel. */
     id: 'K23', groep: 'kritiek', bundels: ['financieel'],
     waarom: 'een INTERNE prijs komt in een publieke uitkomst terecht',
     bestand: 'scripts/rapport/financieel.mjs',
     van: 'export function controleerLek(object, {',
     naar: 'export function controleerLek_uit(object, {',
     overslaan: true,
+    equivalent_aan: 'Q02',
+    niet_uitvoerbaar: 'het hernoemen van een geexporteerde functie breekt de import; de bundel '
+      + 'faalt dan op een modulefout en niet op het defect',
   },
 
   /* ---- de beheerpoort -------------------------------------------------- */
@@ -371,13 +389,22 @@ const MUTATIES = [
 
   /* ---- de taalpoorten --------------------------------------------------- */
   {
+    /* Zelfde geval als K23: het hernoemen van `toets` breekt de import van elke
+       afnemer. En zelfde oplossing: deze mutatie is EQUIVALENT aan Q01, die
+       `if (vrijgewaard(…)) continue;` in deze poort op een kale `continue` zet
+       en als grond draagt: "elke treffer wordt vrijgewaard; alle vier de
+       taalpoorten laten een verboden gevolgtrekking door". Dat is de
+       eigenschap van B01, en Q01 is gevangen. */
     id: 'B01', groep: 'belangrijk', bundels: ['rapport'],
     waarom: 'een verboden gevolgtrekking komt in een klantdocument',
     bestand: 'scripts/rapport/taalpoorten.mjs',
     van: 'export function toets(',
     naar: 'export function toets_uit(',
     herstelNodig: 'export function toets(',
-    overslaan: true,  // breekt de import en meet dus niets zinnigs
+    overslaan: true,
+    equivalent_aan: 'Q01',
+    niet_uitvoerbaar: 'het hernoemen van een geexporteerde functie breekt de import; de bundel '
+      + 'faalt dan op een modulefout en niet op het defect',
   },
 
   /* ---- de wachtrij ------------------------------------------------------ */
@@ -598,8 +625,34 @@ for (const [groep, t] of Object.entries(perGroep)) {
 const totaal = ((gevangen.length / teDraaien.length) * 100).toFixed(0);
 console.log(`  ${'TOTAAL'.padEnd(12)} ${gevangen.length}/${teDraaien.length}  ${totaal} %`);
 if (overgeslagen.length) {
-  console.log(`\n  ${overgeslagen.length} mutatie(s) overgeslagen:`);
-  for (const m of overgeslagen) console.log(`    ${m.id} — ${m.waarom}`);
+  /* §15 vraagt onderscheid tussen gevangen, overleefd, ONGELDIG, EQUIVALENT,
+     NIET UITVOERBAAR en overgeslagen. "Overgeslagen" is de minst zeggende van
+     die zes, en voor deze twee ook de verkeerde: zij zijn niet uitvoerbaar in
+     hun huidige vorm ÉN equivalent aan een mutatie die wél is gedraaid. Beide
+     feiten staan hier, want het eerste zegt waarom zij niet meedraait en het
+     tweede waarom dat geen gat is. */
+  console.log(`\n  ${overgeslagen.length} mutatie(s) draaiden niet mee:`);
+  for (const m of overgeslagen) {
+    const eq = m.equivalent_aan ? ` — EQUIVALENT AAN ${m.equivalent_aan}` : '';
+    const nu = m.niet_uitvoerbaar ? ' — NIET UITVOERBAAR' : '';
+    console.log(`    ${m.id}${nu}${eq}`);
+    console.log(`      eigenschap: ${m.waarom}`);
+    if (m.niet_uitvoerbaar) console.log(`      waarom niet: ${m.niet_uitvoerbaar}`);
+    if (m.equivalent_aan) {
+      const buur = AANGEVULD.find((x) => x.id === m.equivalent_aan);
+      console.log(`      ${m.equivalent_aan} meet dezelfde eigenschap: ${buur ? buur.waarom : '(niet gevonden)'}`);
+    }
+  }
+  /* Een equivalentie die naar een mutatie wijst die NIET in deze ronde zat, is
+     geen dekking maar een belofte. Dan hoort dat te blijken. */
+  const losseEquivalenties = overgeslagen
+    .filter((m) => m.equivalent_aan && !teDraaien.some((x) => x.id === m.equivalent_aan))
+    .map((m) => `${m.id} → ${m.equivalent_aan}`);
+  if (losseEquivalenties.length) {
+    console.log(`\n  LET OP: ${losseEquivalenties.length} equivalentie(s) wijzen naar een mutatie die`);
+    console.log(`  niet in deze ronde is gedraaid: ${losseEquivalenties.join(', ')}`);
+    console.log('  Een equivalentie naar iets wat niet is gemeten, is geen dekking.');
+  }
 }
 
 if (overlevers.length && (heeft('toon-overlevers') || true)) {
