@@ -158,6 +158,24 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
     log('cyclus 2 — dezelfde ronde, onveranderd');
     const c2 = await draaiCyclus({ werkmap: map, cyclusId: 'a35-2', log });
 
+    /* ========================================================================
+       DE HERVERWERKINGSRONDE, EN ZIJ STAAT HIER MET OPZET.
+       ------------------------------------------------------------------------
+       Na cyclus 2 is elke bron ONGEWIJZIGD en is elk geraakt profiel precies
+       één keer berekend. Dat is de enige stand waarin het verschil tussen de
+       twee §35-gevallen te meten valt: incrementeel hoort hier NUL te
+       herberekenen en een volledige herverwerking ALLES. Zij staat vóór de
+       bronmutatie van cyclus 3, want daarna is 'ongewijzigd' niet meer waar.
+
+       Punt 2 van deze acceptatie toetste tot deze ronde of de CLI een
+       OPDRACHTNAAM kende. Dat is een lezing van een naam en geen meting van
+       gedrag; nu draait de modus werkelijk.
+       ==================================================================== */
+    log('herverwerking — §35\'s tweede geval: volledig, op een ongewijzigde bron');
+    const cVolledig = await draaiCyclus({
+      werkmap: map, cyclusId: 'a35-volledig', volledig: true, afgeleideLagen: false, log,
+    });
+
     log('cyclus 3 — met een synthetische bronmutatie');
     const c3 = await draaiCyclus({
       werkmap: map, cyclusId: 'a35-3', register: mutatieregister(proefmutatie), log,
@@ -228,32 +246,52 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
     /* --- 2 · Volledige herverwerking ------------------------------------ */
     punten.push((() => {
       /* §35 noemt incrementele bijwerking en volledige herverwerking als TWEE
-         afzonderlijk te ondersteunen gevallen. Het tweede bestaat niet, en dat
-         is hier op drie manieren gemeten: de CLI kent de opdracht niet,
-         `draaiCyclus()` kent de vlag niet, en de profielselectie heeft geen tak
-         die onafhankelijk van wijzigingsdetectie alles kiest. */
+         afzonderlijk te ondersteunen gevallen.
+
+         DIT PUNT TOETSTE EEN NAAM EN NIET EEN GEDRAG. Het las de
+         opdrachtenlijst van de CLI en zocht de tekst `herverwerk` in de
+         schedulerbestanden. Een opdrachtnaam die niets doet, zou daarmee
+         voldoende zijn geweest — en een werkende modus zonder dat woord niet.
+         De maat is nu de HERBEREKENING ZELF, op dezelfde stand waarop punt 1
+         zijn nul meet: dezelfde bron, dezelfde bytes, één keer incrementeel
+         (nul) en één keer volledig (alles). De statische lezing blijft
+         eronder staan als toelichting, niet als maat. */
       const cliPad = join(WORTEL, 'scripts', 'sync', 'scheduler', 'cli.mjs');
       const cliCode = existsSync(cliPad) ? zonderCommentaar(readFileSync(cliPad, 'utf8')) : '';
       const opdrachten = [...cliCode.matchAll(/case\s+'([a-z-]+)'/g)].map((m) => m[1]);
       const vlagInCyclus = treffersInScheduler(['herverwerk']);
-      const alleProfielen = treffersInScheduler(['alleProfielen']);
-      const ok = vlagInCyclus.totaal > 0 || alleProfielen.totaal > 0
-        || opdrachten.some((x) => /herverwerk|volledig/.test(x));
+
+      /* DE NOEMER IS HET AANTAL GERAAKTE PROFIELEN, en niet
+         `profielen_overgeslagen`. Dat laatste telt per taak `raak.voorraad -
+         teHerberekenen.length` — de hele voorraad dus, ook profielen die deze
+         bron NIET gebruiken — en is daarmee over zes taken een veelvoud van
+         wat er te herberekenen valt. Gemeten op deze stand: 24 overgeslagen
+         tegen 3 geraakte profielen. Een volledige herverwerking hoort elk
+         GERAAKT profiel te doen; de voorraad van een andere bron hoort zij
+         niet aan te raken. */
+      const geraaktTotaal = cVolledig.uitkomsten.reduce((n, u) => n + (u.profielen?.geraakt || 0), 0);
+      const ok = geraaktTotaal > 0
+        && c2.profielen_herberekend === 0
+        && cVolledig.volledige_herverwerking === true
+        && cVolledig.profielen_herberekend === geraaktTotaal;
       return punt(2, 'Volledige herverwerking', ok ? PUNT.DRAAIT : PUNT.DRAAIT_NIET,
-        'scripts/sync/scheduler/cli.mjs (opdrachtenlijst) en scheduler.mjs (profielselectie)', {
-          cli_opdrachten: opdrachten.length,
+        'scripts/sync/scheduler/scheduler.mjs::verwerkBron() — `teHerberekenen = (volledig || bronGewijzigd) '
+        + "? raak.ids : nooitBerekend`, aangeroepen met `volledig: true` (CLI: `herverwerk`)", {
+          incrementele_ronde_herberekend: c2.profielen_herberekend,
+          incrementele_ronde_overgeslagen: c2.profielen_overgeslagen,
+          herverwerkingsronde_geraakte_profielen: geraaktTotaal,
+          herverwerkingsronde_herberekend: cVolledig.profielen_herberekend,
+          verslag_zegt_volledige_herverwerking: cVolledig.volledige_herverwerking,
+          journaal_ONGEWIJZIGD_met_volledige_herverwerking:
+            j(REGEL.ONGEWIJZIGD).filter((r) => r.volledige_herverwerking === true).length,
           cli_opdrachtnamen: opdrachten,
           treffers_op_een_herverwerkvlag: vlagInCyclus.totaal,
-          treffers_op_een_alle_profielen_selectie: alleProfielen.totaal,
-          gemeten_gevolg:
-            `cyclus 2 herberekende ${c2.profielen_herberekend} van ${c1.profielen_herberekend + c2.profielen_overgeslagen} `
-            + 'profielen; er is geen weg om die ronde tóch volledig te laten rekenen',
         },
         ok ? null
-          : 'er is geen functie, vlag of CLI-opdracht die alle bronnen en alle afhankelijke '
-            + 'profielen opnieuw verwerkt onafhankelijk van wijzigingsdetectie. De profielselectie '
-            + 'kiest `raak.ids` alleen bij een gewijzigde bron en anders uitsluitend de nooit '
-            + 'berekende profielen.');
+          : 'de herverwerkingsronde herberekende niet elk geraakt profiel '
+            + `(${cVolledig.profielen_herberekend} tegen ${geraaktTotaal} geraakt, terwijl de `
+            + `incrementele ronde er ${c2.profielen_herberekend} deed). §35 vraagt een herverwerking `
+            + 'die onafhankelijk van wijzigingsdetectie alle afhankelijke profielen opnieuw doet.');
     })());
 
     /* --- 3 · Versiebeheer ------------------------------------------------ */

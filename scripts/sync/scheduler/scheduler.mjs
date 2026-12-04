@@ -378,6 +378,29 @@ export async function draaiCyclus({
   nu = Date.now(),
   haken = {},
   herberekenProfielen = true,
+  /* ======================================================================
+     VOLLEDIGE HERVERWERKING — §35's TWEEDE GEVAL.
+     ----------------------------------------------------------------------
+     `verwerkBron()` koos uitsluitend incrementeel: `bronGewijzigd ?
+     raak.ids : nooitBerekend`. Een bron die ONGEWIJZIGD terugkomt liet
+     daarmee elk al eens berekend profiel staan, en er was geen functie,
+     vlag of CLI-opdracht om dat te doorbreken. §35 noemt incremental
+     updates en volledige herverwerking als twee afzonderlijk te
+     ondersteunen gevallen.
+
+     WAT DEZE VLAG WEL DOET: elk profiel dat een verwerkte bron raakt wordt
+     herberekend, ook als de bron niets veranderde en het profiel al een
+     versie had. De grond staat in het journaal, zodat een
+     herverwerkingsronde achteraf niet van een bronwijziging te
+     onderscheiden valt.
+
+     WAT ZIJ MET OPZET NIET DOET: zij negeert de backoffladder en de
+     opgegeven-lijst NIET. Een bron die wacht omdat hij net een 503 gaf,
+     wordt door een herverwerking niet alsnog bevraagd — dat zou een
+     storing bij een derde verergeren. Zij overschrijft ook geen UITGEGEVEN
+     profiel; die grendel zit in `profielen.mjs` en hoort daar.
+     ================================================================== */
+  volledig = false,
   /* `true` draait alle vier de afgeleide lagen, `false` geen enkele, en een
      object met UITZONDERINGEN op die standaard (`{ authority: false }`). Dat
      laatste is wat de storingstoetsen nodig hebben: één laag laten mislukken
@@ -556,7 +579,7 @@ export async function draaiCyclus({
     const overgeslagen = [];
     const afgewezen = [];
 
-    const ctx = { o, g, staat, tp, reg, haken, nu, herberekenProfielen, log, cyclusId };
+    const ctx = { o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig, log, cyclusId };
     const rij = new Wachtrij((taak) => verwerkBron(ctx, taak), { ...GRENZEN, ...grenzen });
 
     const uitkomsten = [];
@@ -839,6 +862,10 @@ export async function draaiCyclus({
       geeindigd: new Date(geeindigd).toISOString(),
       duur_ms: geeindigd - gestart,
       echt,
+      /* §35 HEEFT TWEE GEVALLEN, EN DIT VELD ZEGT WELK. Altijd aanwezig, ook
+         bij een gewone cyclus: een veld dat alleen bij de ene modus bestaat,
+         leest bij de andere als `undefined` en dus als "onbekend". */
+      volledige_herverwerking: Boolean(volledig),
       herstel: hersteld,
       aangeboden,
       overgeslagen,
@@ -883,6 +910,40 @@ export async function draaiCyclus({
     });
     const laagfouten = lagen ? Object.values(lagen).filter((l) => l && l.ok === false) : [];
     verslag.laagfouten = laagfouten.map((l) => ({ laag: l.laag, waarom: l.waarom }));
+
+    /* ====================================================================
+       IS DIT EEN VOLLE CYCLUS GEWEEST? EN IS DE AUTHORITY ECHT VERVERST?
+       --------------------------------------------------------------------
+       G-d9c5bd42. Bevinding 23 ging over het DEELOBJECT dat per ongeluk alle
+       vier de lagen uitzette; dat is gerepareerd met `lagenschakelaar()`. Wat
+       daarna overbleef is dit: een cyclus met `{ authority: false }` draait de
+       drie andere lagen, heet PASS, en niets in het verslag zegt
+       MACHINELEESBAAR dat de Authority-producten niet zijn ververst. Een lezer
+       die `oordeel === 'PASS'` ziet, concludeert dat zij dat wél zijn — en
+       AUTH-01 tot AUTH-03 hangen daaraan.
+
+       PASS BLIJFT PASS. Een aanroeper die een laag uitzet, maakt een keuze; de
+       storingstoetsen hebben die keuze nodig en §5 verbiedt het weghalen van
+       bestaande functionaliteit. Wat erbij komt is een MEETWAARDE naast het
+       oordeel, zodat een deelcyclus van een volle cyclus te onderscheiden is
+       zonder een tekstveld te hoeven ontleden.
+
+       `authority_verversd` KOMT UIT DE LAAG ZELF en niet uit een eigen
+       administratie: `lagen.authority.ok`. Een tweede telling van hetzelfde
+       loopt uiteen zodra er één wordt bijgewerkt.
+       ================================================================== */
+    verslag.authority_verversd = Boolean(lagen?.authority?.ok);
+    const nietVolledig = [];
+    if (!afgeleideLagen) {
+      nietVolledig.push('afgeleideLagen stond uit: geen geografie, geen seo, geen authority, geen dashboard');
+    } else {
+      if (gevraagdUit.length) nietVolledig.push(`uitgezette laag/lagen: ${gevraagdUit.join(', ')}`);
+      if (stilNietGedraaid.length) nietVolledig.push(`gevraagd maar niet gedraaid: ${stilNietGedraaid.join(', ')}`);
+      if (!gedraaid.length) nietVolledig.push('er heeft geen enkele afgeleide laag gedraaid');
+      if (laagfouten.length) nietVolledig.push(`mislukte laag/lagen: ${laagfouten.map((l) => l.laag).join(', ')}`);
+    }
+    verslag.volledig = nietVolledig.length === 0;
+    verslag.volledig_waarom = nietVolledig.length ? nietVolledig.join(' · ') : null;
 
     /* ====================================================================
        HET OORDEEL, EN HET WEEGT NU OOK WAT ER NIET IS GEDAAN.
@@ -940,6 +1001,9 @@ export async function draaiCyclus({
       profielen_herberekend: verslag.profielen_herberekend,
       lagen_mislukt: laagfouten.map((l) => l.laag),
       lagen_gedraaid: gedraaid,
+      volledige_herverwerking: verslag.volledige_herverwerking,
+      volledig: verslag.volledig,
+      authority_verversd: verslag.authority_verversd,
     });
     return verslag;
   }
@@ -1075,6 +1139,15 @@ function verslagZonderCyclus({
     lagen_gedraaid: [],
     lagen_niet_gedraaid: `de cyclus is niet gedraaid: ${waarom}`,
     laagfouten: [],
+    /* DEZELFDE VELDEN ALS EEN GEWOON VERSLAG, met de enige waarde die hier
+       waar is. Een lezer die `volledig` of `authority_verversd` opvraagt, mag
+       hier geen `undefined` krijgen: een afwezige waarde leest als waarde
+       (valkuil 4), en `undefined` is in een `if` hetzelfde als `false` maar in
+       een `=== false` niet. */
+    volledige_herverwerking: false,
+    volledig: false,
+    volledig_waarom: `de cyclus is niet gedraaid: ${waarom}`,
+    authority_verversd: false,
   };
   /* EEN TRIGGER DIE AL GESLAAGD WAS, IS GEEN FOUT. Dan is het bewaarde oordeel
      het antwoord: de ronde is gedaan, en dat opnieuw doen zou dubbele
@@ -1127,7 +1200,9 @@ function kortoverLaag(naam, l) {
  * uitzonderingenlijst. Daarom worden fouten hier NIET ingeslikt.
  */
 async function verwerkBron(ctx, taak) {
-  const { o, g, staat, tp, reg, haken, nu, herberekenProfielen, cyclusId } = ctx;
+  const {
+    o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig = false, cyclusId,
+  } = ctx;
   /* OP TAAKSLEUTEL OPZOEKEN EN NIET OP BRON, met een terugval op de bron voor
      een register dat met de hand is gebouwd. `taak.sleutel` komt uit `bied()`;
      zonder deze terugval zou elk bestaand register — en elke bestaande toets —
@@ -1219,18 +1294,28 @@ async function verwerkBron(ctx, taak) {
      duren. Het is nadrukkelijk GEEN volledige herberekening: alleen profielen
      die deze bron werkelijk gebruiken komen in deze lijst. */
   const nooitBerekend = raak.ids.filter((id) => !P.actueleVersie(o, id));
-  const teHerberekenen = bronGewijzigd ? raak.ids : nooitBerekend;
+  /* DE DERDE REDEN OM TE REKENEN, en zij is een EXPLICIETE OPDRACHT en geen
+     gevolgtrekking: een volledige herverwerking (§35). Zij staat vooraan in de
+     voorwaarde omdat zij de twee andere redenen overbodig maakt — niet omdat
+     zij hen overschrijft. */
+  const teHerberekenen = (volledig || bronGewijzigd) ? raak.ids : nooitBerekend;
 
   if (bronGewijzigd) {
     journaliseer(o, REGEL.WIJZIGING, {
       cyclus: cyclusId, bron: taak.bron, aard: v.aard, samenvatting: vatSamen(v),
       nieuw: v.nieuw?.length ?? null, veranderd: v.veranderd?.length ?? null, verdwenen: v.verdwenen?.length ?? null,
       oneens,
+      volledige_herverwerking: volledig,
     });
   } else {
     journaliseer(o, REGEL.ONGEWIJZIGD, {
       cyclus: cyclusId, bron: taak.bron, hash: stage.hash, aard: v.aard, waarom: v.waarom,
       profielen_herberekend_omdat_nooit_berekend: nooitBerekend.length,
+      /* ZONDER DIT VELD IS EEN HERVERWERKINGSRONDE NIET TE VERANTWOORDEN. De
+         uitkomst — elk geraakt profiel opnieuw berekend — is gelijk aan die
+         van een bronwijziging die er niet was. */
+      volledige_herverwerking: volledig,
+      profielen_herberekend_omdat_volledig: volledig ? raak.ids.length : 0,
     });
   }
 
@@ -1240,6 +1325,7 @@ async function verwerkBron(ctx, taak) {
     te_herberekenen: teHerberekenen.length,
     nooit_berekend: nooitBerekend.length,
     bron_gewijzigd: bronGewijzigd,
+    volledige_herverwerking: volledig,
     herberekend: 0,
     overgeslagen: raak.voorraad - teHerberekenen.length,
     fouten: [],

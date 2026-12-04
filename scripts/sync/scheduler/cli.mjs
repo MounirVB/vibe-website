@@ -9,6 +9,12 @@
      cyclus              één volledige cyclus uit bestandsbronnen
      cyclus --echt       idem, maar bestuurlijke_gebieden wordt WERKELIJK bij
                          PDOK opgehaald: twee GET-verzoeken, read-only
+     herverwerk          §35's TWEEDE geval: een VOLLEDIGE herverwerking. Elk
+                         profiel dat een verwerkte bron raakt wordt opnieuw
+                         berekend, ook als die bron ongewijzigd terugkomt. Dat
+                         is wat `cyclus` met opzet niet doet — en wat er nodig
+                         is na een rekenwijziging in de engine, want dan zijn
+                         de PROFIELEN verouderd en de BRONNEN niet
      synthetisch         één cyclus met een SYNTHETISCHE bronversie: één
                          gemeente omgedoopt, één nieuw, één verdwenen
      onaangeroerd        één cyclus met alleen een nieuwe ophaaldatum — de
@@ -111,6 +117,25 @@ switch (opdracht) {
 
   case 'cyclus': {
     const r = await draaiCyclus({ werkmap, echt, log: voortgang });
+    if (alsJson) { json(r); break; }
+    drukVerslag(r);
+    break;
+  }
+
+  /* ========================================================================
+     HERVERWERK — §35's TWEEDE GEVAL, en tot deze ronde bestond het niet.
+     ------------------------------------------------------------------------
+     `cyclus` is incrementeel: een bron die ONGEWIJZIGD terugkomt laat elk al
+     berekend profiel staan. Dat is juist bij een nachtelijke ronde en verkeerd
+     na een rekenwijziging in de engine, want dan zijn de PROFIELEN verouderd
+     terwijl de BRONNEN dat niet zijn.
+
+     DEZE OPDRACHT HAALT NIETS NIEUWS BIJ EEN DERDE OP tenzij `--echt` erbij
+     staat, precies zoals `cyclus`. De herverwerking zit in de
+     HERBEREKENING, niet in het ophalen.
+     ==================================================================== */
+  case 'herverwerk': {
+    const r = await draaiCyclus({ werkmap, echt, volledig: true, log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -277,6 +302,8 @@ switch (opdracht) {
     uit('  proefopstelling      synthetische profielen aanmelden');
     uit('  uitgeven <profiel>   de huidige versie van een profiel bevriezen (uitgifte)');
     uit('  cyclus [--echt]      één volledige cyclus (met --echt: werkelijk ophalen bij PDOK)');
+    uit('  herverwerk [--echt]  §35: VOLLEDIGE herverwerking — elk geraakt profiel opnieuw,');
+    uit('                       ook als de bron ongewijzigd terugkomt');
     uit('  synthetisch          één cyclus met een synthetische bronversie');
     uit('  onaangeroerd         één cyclus met alleen een nieuwe ophaaldatum');
     uit('  herstel              alleen de herstelstap');
