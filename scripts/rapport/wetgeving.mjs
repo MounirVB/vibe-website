@@ -34,10 +34,29 @@
         beweren dat een product van Vibe Energy naleving oplevert, en
         `scanVerbodenBeweringen()` vuurt op elke tekst die dat alsnog doet.
 
-   AFBAKENING. Deze module raakt geen enkel bestand van de rapportengine. Zij
-   wordt (nog) niet door `modules.mjs` aangeroepen; dat is het werk van RPT-09.
-   `wetgevingModule()` levert alvast de vorm die de engine verwacht, zodat het
-   aansluiten later een regel is en geen verbouwing.
+   AFBAKENING, EN DEZE KOP ZEI HIER IETS DAT NIET MEER KLOPTE. Er stond dat
+   `modules.mjs` deze module niet aanroept en dat `wetgevingModule()` hieronder
+   alvast de vorm levert. Gemeten: `modules.mjs:33` importeert
+   `wetgevingModule` uit `module-wetgeving.mjs` en zet hem op regel 1151 onder
+   de sleutel 'wetgeving' in MODULES. Het blad dat de klant leest, komt dus
+   DAARUIT.
+
+   DE `wetgevingModule()` ONDERAAN DIT BESTAND IS DE OUDE VORM. Hij draagt
+   dezelfde naam en dezelfde sleutel als het echte blad, maar een andere vorm
+   (eigen kpi, eigen voorbehoudstekst) en wordt door geen productiecode
+   geïmporteerd; zijn enige aanroeper is `test/wetgeving.test.mjs`. Twee
+   implementaties met één naam is de val waar deze repo al drie keer op is
+   gestruikeld: de tweede erft geen verbetering en wordt de zwakste. Welke van
+   de twee de engine werkelijk rendert, staat sinds deze ronde vastgepind in
+   `test/module-wetgeving.test.mjs`.
+
+   WAT ER NOG MOET GEBEUREN, en wat deze stroom niet mocht doen. De oude vorm
+   hoort weg, en dat kan niet zonder de acht aanroepen in
+   `test/wetgeving.test.mjs` mee te verhuizen — drie ervan (de kpi, de telling
+   van één tabel per verplichting en de oplossingsblokken) bestaan in het echte
+   blad niet en meten dus iets dat de klant nooit ziet. Dat bestand valt buiten
+   het eigendom van deze stroom; de verwijdering staat als afhankelijkheid
+   gemeld.
 
    SLUIT AAN OP `gebouwkenmerken` IN modules.mjs. Dat blad zegt over artikel
    3.87 Bbl: er geldt een minimumeis aan het energielabel voor kantoren, er
@@ -569,6 +588,132 @@ function vandaag() {
   return new Date().toISOString().slice(0, 10);
 }
 
+/* ==========================================================================
+   DE HOUDBAARHEID VAN DE METING — §20 regel 653 en 669
+   --------------------------------------------------------------------------
+   §20 eist actualiteitscontrole en verbiedt verouderde deadlines als actueel
+   te presenteren. Er was er geen. `integratiebeheer.mjs` zet dit register op
+   GEEN_KLOK, er hangt geen schedulertaak aan, en de validatie keek uitsluitend
+   naar de VORM van de datum: `2026-11-30` werd goedgekeurd op het feit dat het
+   een datum is, niet op het feit dat hij nog iets betekent.
+
+   WAT HIER WEL EN NIET GEBEURT. Deze functie VERGELIJKT `reg.opgesteld` met de
+   generatiedatum en geeft een stand terug. Zij gooit niet en zij houdt het blad
+   niet tegen: een register van vijf maanden oud is nog altijd beter dan geen
+   register, en een uitzondering zou de hele rapportage laten omvallen op een
+   dag die niemand heeft gekozen. De PLICHT die eruit volgt, ligt bij de lezende
+   laag: zeg hoe oud de meting is. `module-wetgeving.mjs` en de
+   wetgevingsmonitor doen dat.
+
+   DE TWEEDE HELFT STAAT ELDERS. `scripts/authority/hercontrole-wetgeving.mjs`
+   vraagt bij de BWB-zoekdienst of er sinds onze meting een nieuwere toestand
+   is vastgesteld. Dat vraagt een netwerkverzoek; deze functie niet, en daarom
+   draagt elke rapportage haar wel.
+
+   DE TWEE GRENZEN ZIJN EEN KEUZE, EN DAT HOORT ERBIJ TE STAAN. Zij volgen niet
+   uit de wet; de wet kent geen houdbaarheidsdatum voor ONZE meting. Wat wel
+   gemeten is: de twee regelingen in dit register kregen in 2026 een nieuwe
+   toestand op 2026-09-24 (Bbl) en 2026-11-20 (Bal) — 57 dagen ertussen. Een
+   horizon van 90 dagen ligt dus ruim boven dat gemeten wijzigingsritme, en 180
+   dagen is ruim het dubbele. Wie de grenzen wil verleggen, verlegt ze hier en
+   nergens anders. */
+export const HOUDBAARHEID = Object.freeze({
+  waarschuwing_dagen: 90,
+  verlopen_dagen: 180,
+  grond:
+    'Gekozen horizon, geen wettelijke termijn. Gemeten wijzigingsritme van de twee regelingen in '
+    + 'dit register in 2026: 57 dagen tussen twee nieuwe toestanden.',
+});
+
+export const ACTUALITEIT = Object.freeze({
+  ACTUEEL: 'ACTUEEL',
+  VEROUDEREND: 'VEROUDEREND',
+  VEROUDERD: 'VEROUDERD',
+  NIET_VASTGESTELD: 'NIET_VASTGESTELD',
+});
+
+export const ACTUALITEITLABEL = Object.freeze({
+  ACTUEEL: 'De meting is actueel',
+  VEROUDEREND: 'De meting wordt oud',
+  VEROUDERD: 'De meting is verouderd',
+  NIET_VASTGESTELD: 'De ouderdom van de meting is niet vast te stellen',
+});
+
+/** Hele dagen tussen twee JJJJ-MM-DD-datums, of null als er iets niet klopt. */
+export function dagenTussen(vanaf, tot) {
+  if (!DATUM.test(String(vanaf || '')) || !DATUM.test(String(tot || ''))) return null;
+  const a = Date.parse(`${vanaf}T00:00:00Z`);
+  const b = Date.parse(`${tot}T00:00:00Z`);
+  if (Number.isNaN(a) || Number.isNaN(b)) return null;
+  return Math.round((b - a) / 86400000);
+}
+
+/**
+ * Hoe oud de meting van het register is op een peildatum.
+ *
+ * ONDERSCHEIDT VIER DINGEN EN NIET TWEE. Een register zonder bruikbare
+ * `opgesteld` is NIET_VASTGESTELD en niet "actueel"; een datum in de TOEKOMST
+ * is dat ook, want dan is er iets mis met de klok of met het register en niet
+ * met de houdbaarheid. Dat verschil is precies waar een `|| 0` of een
+ * `dagen > 90` het fout doet.
+ *
+ * @param {object} reg        het verplichtingenregister
+ * @param {string} peildatum  JJJJ-MM-DD
+ */
+export function actualiteitVan(reg, peildatum = vandaag(), grenzen = HOUDBAARHEID) {
+  const opgesteld = reg?.opgesteld || null;
+  const dagen = dagenTussen(opgesteld, peildatum);
+  if (dagen === null) {
+    return {
+      stand: ACTUALITEIT.NIET_VASTGESTELD,
+      label: ACTUALITEITLABEL.NIET_VASTGESTELD,
+      opgesteld, peildatum, dagen_oud: null, grenzen,
+      waarom: opgesteld
+        ? `het register draagt '${opgesteld}' in \`opgesteld\`, en dat is geen datum in de vorm JJJJ-MM-DD.`
+        : 'het register draagt geen `opgesteld`, dus de ouderdom van de meting is niet te berekenen.',
+    };
+  }
+  if (dagen < 0) {
+    return {
+      stand: ACTUALITEIT.NIET_VASTGESTELD,
+      label: ACTUALITEITLABEL.NIET_VASTGESTELD,
+      opgesteld, peildatum, dagen_oud: dagen, grenzen,
+      waarom:
+        `de meetdatum ${opgesteld} ligt NA de peildatum ${peildatum}. Dat is geen jonge meting maar `
+        + 'een tegenstrijdigheid tussen de klok en het register.',
+    };
+  }
+  if (dagen >= grenzen.verlopen_dagen) {
+    return {
+      stand: ACTUALITEIT.VEROUDERD,
+      label: ACTUALITEITLABEL.VEROUDERD,
+      opgesteld, peildatum, dagen_oud: dagen, grenzen,
+      waarom:
+        `de wetteksten in dit register zijn ${dagen} dagen geleden opgehaald (${opgesteld}), en dat is `
+        + `meer dan de gekozen grens van ${grenzen.verlopen_dagen} dagen. Een datum of drempel hieronder `
+        + 'kan sindsdien zijn gewijzigd; lees dit blad als een wegwijzer naar de bron en niet als de '
+        + 'stand van vandaag.',
+    };
+  }
+  if (dagen >= grenzen.waarschuwing_dagen) {
+    return {
+      stand: ACTUALITEIT.VEROUDEREND,
+      label: ACTUALITEITLABEL.VEROUDEREND,
+      opgesteld, peildatum, dagen_oud: dagen, grenzen,
+      waarom:
+        `de wetteksten in dit register zijn ${dagen} dagen geleden opgehaald (${opgesteld}). Dat is `
+        + `binnen de gekozen grens van ${grenzen.verlopen_dagen} dagen, maar boven de `
+        + `${grenzen.waarschuwing_dagen} dagen waarna wij de ouderdom erbij zetten.`,
+    };
+  }
+  return {
+    stand: ACTUALITEIT.ACTUEEL,
+    label: ACTUALITEITLABEL.ACTUEEL,
+    opgesteld, peildatum, dagen_oud: dagen, grenzen,
+    waarom: `de wetteksten zijn ${dagen} dagen geleden opgehaald (${opgesteld}).`,
+  };
+}
+
 function kiesGeneratiedatum(feiten, ctx) {
   const d = ctx?.generatiedatum || feiten?._generatiedatum || null;
   return DATUM.test(String(d || '')) ? String(d) : vandaag();
@@ -745,7 +890,17 @@ export function beoordeelVerplichtingen(feiten, ctx = {}, opties = {}) {
   const aantallen = {};
   for (const s of STATUSVOLGORDE) aantallen[s] = uitkomsten.filter((u) => u.status === s).length;
 
-  return { generatiedatum, versie: reg.versie, uitkomsten, aantallen };
+  return {
+    generatiedatum,
+    versie: reg.versie,
+    uitkomsten,
+    aantallen,
+    /* DE ACTUALITEIT REIST MEE MET DE BEOORDELING. Zou de lezende laag hem
+       zelf moeten ophalen, dan is "vergeten" de standaardtoestand — en dat was
+       precies de situatie: niemand vergeleek `opgesteld` met de
+       generatiedatum. */
+    actualiteit: actualiteitVan(reg, generatiedatum),
+  };
 }
 
 /* ------------------------------------------------------------------- MODULE */
@@ -769,11 +924,12 @@ function bronregels(u) {
 }
 
 /**
- * De rapportagekant: één blad met per verplichting de status, de criteria en
- * wat er nog nodig is.
+ * DE OUDE VORM VAN HET BLAD. Niet wat de klant leest — zie de kop van dit
+ * bestand. `modules.mjs` rendert `wetgevingModule` uit `module-wetgeving.mjs`;
+ * deze functie wordt uitsluitend nog door `test/wetgeving.test.mjs` aangeroepen
+ * en hoort te verdwijnen zodra die toetsen zijn verhuisd.
  *
- * Nog niet aangesloten op `modules.mjs` — dat is RPT-09. De vorm is wel al die
- * van de engine, zodat het aansluiten geen verbouwing wordt.
+ * Eén blad met per verplichting de status, de criteria en wat er nog nodig is.
  */
 export function wetgevingModule(feiten, ctx = {}, opties = {}) {
   if (!feiten || feiten._blokkade) {

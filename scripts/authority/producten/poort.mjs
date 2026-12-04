@@ -18,7 +18,11 @@
      Q6  de tekst draagt geen brongegeven uit de Capaciteitskaart
      Q7  de tekst draagt geen interne prijspost
      Q8  elke interne verwijzing wijst naar een bestand dat werkelijk wordt
-         geschreven
+         geschreven, en elke wortelrelatieve verwijzing naar een bestand van
+         de WEBSITE
+     Q9  de elementen die §27 vraagt, staan werkelijk in de gerenderde tekst:
+         filters, grafieken, kaart, vergelijking, methodologie, actualiteit en
+         een CTA met een handeling naar een bestaande route van de website
 
    ──────────── WAAROM Q5 EN Q7 BESTAAN TERWIJL ZE VANDAAG NIETS VINDEN ──────
    Gemeten op 3 december 2026 met het patroonpaar uit bulletin.mjs over
@@ -38,7 +42,23 @@
    montage_uurtarief_intern, brutomarge_doel_deel, kortingsruimte_max_deel).
    De wetgevingsmonitor leest datzelfde register en filtert op groep én op
    zichtbaarheid; Q7 is de derde grendel, op de tekst.
+
+   ───────────────────────────── WAAROM Q9 BESTAAT ───────────────────────────
+   AUTH-02 beweert dat alle elementen van §27 aanwezig zijn, en die bewering
+   rustte op een telling met de hand. Geen enkele poort las de gerenderde tekst
+   op de AANWEZIGHEID van een element: een filter, een grafiek, de kaart, de
+   vergelijking of de CTA kon wegvallen zonder dat er iets rood werd. Dat is
+   precies de les die boven dit bestand staat — een regel die alleen op het
+   model geldt, wordt een keer weggerenderd.
+
+   Q9 TOETST NIET OF ER EEN ELEMENT MOET ZIJN, MAAR OF WAT HET PRODUCT
+   DECLAREERT OOK WORDT UITGEGEVEN. Een product zonder kaart (de transportvormen
+   hebben er geen) wordt daar niet op afgerekend; een product dat een kaart in
+   zijn model draagt en hem niet rendert, wel. Anders zou de poort een element
+   voorschrijven dat in dat register niet bestaat, en dan is de uitweg een lege
+   kaart — precies het lege dashboard dat §27 verbiedt.
    ========================================================================== */
+import { existsSync } from 'node:fs';
 import { join, dirname, normalize, sep } from 'node:path';
 import { scanVerbodenBeweringen } from '../../rapport/wetgeving.mjs';
 import { laadPrijzen } from '../../rapport/financieel.mjs';
@@ -46,7 +66,7 @@ import { PRIJSZICHTBAARHEID } from '../../rapport/contracten.mjs';
 import { EMAILPATROON, TELEFOONPATROON } from '../bulletin.mjs';
 import { toetsCijfer, heeftWaarde } from './getal.mjs';
 import { scanBronwaarden } from './licentiepoort.mjs';
-import { slug } from './render.mjs';
+import { slug, WORTEL } from './render.mjs';
 
 /** De sleutels van de interne prijsposten, uit het register zelf. */
 export function interneSleutels(prijzen = null) {
@@ -178,7 +198,7 @@ export function toetsProduct(product, bestanden, opties = {}) {
  *
  * @param {{pad: string, inhoud: string}[]} bestanden  ALLE bestanden, inclusief de hub
  */
-export function toetsVerwijzingen(bestanden) {
+export function toetsVerwijzingen(bestanden, { websitewortel = WORTEL } = {}) {
   const bestaat = new Set(bestanden.map((b) => normalize(b.pad).split(sep).join('/')));
   const bevindingen = [];
   for (const b of bestanden) {
@@ -189,6 +209,23 @@ export function toetsVerwijzingen(bestanden) {
          met opzet NIET opgehaald om te kijken of ze bestaan — dat zou van een
          poort een netwerkafhankelijkheid maken. */
       if (/^(https?:|mailto:|#)/.test(doel)) continue;
+      /* EEN WORTELRELATIEVE VERWIJZING IS EEN WEBSITEROUTE EN GEEN PAGINA VAN
+         DE UITGIFTE. Zonder dit onderscheid werd elke CTA naar de website hier
+         rood — en dat is de reden dat er eerst geen enkele CTA naar de website
+         wees. Hij wordt wél getoetst, maar tegen de bestanden van de
+         repository: een belofte naar een pagina die niet bestaat, is net zo
+         gebroken als een link binnen de bundel. */
+      if (doel.startsWith('/')) {
+        const bestand = join(websitewortel, doel.replace(/^\/+/, '').split('?')[0].split('#')[0]);
+        if (!existsSync(bestand)) {
+          bevindingen.push({
+            code: 'Q8',
+            waar: b.pad,
+            waarom: `de websiteroute '${doel}' bestaat niet in deze repository`,
+          });
+        }
+        continue;
+      }
       const opgelost = normalize(join(dirname(b.pad), doel)).split(sep).join('/');
       if (!bestaat.has(opgelost)) {
         bevindingen.push({
@@ -199,5 +236,147 @@ export function toetsVerwijzingen(bestanden) {
       }
     }
   }
+  return { ok: bevindingen.length === 0, bevindingen };
+}
+
+/* ========================================================================= Q9
+   DE ELEMENTEN VAN §27, GETOETST OP DE GERENDEERDE TEKST.
+
+   De lijst hieronder is de lijst van §27, met per element de vraag: declareert
+   het product het, en staat het dan ook in de uitgifte? Zie de kop van dit
+   bestand voor waarom de poort op het DECLARATIE-paar toetst en niet op een
+   vaste eis per product. */
+const ELEMENTEN = [
+  {
+    code: 'E1',
+    wat: 'kerncijfers',
+    declareert: (p) => (p.kerncijfers || []).length > 0,
+    staat: (t) => t.includes('Kerncijfers'),
+  },
+  {
+    code: 'E2',
+    wat: 'actualiteitsinformatie',
+    declareert: (p) => Boolean(p.actualiteit),
+    staat: (t) => t.includes('Actualiteit'),
+  },
+  {
+    code: 'E3',
+    wat: 'methodologie',
+    declareert: (p) => (p.methodologie || []).length > 0,
+    staat: (t) => t.includes('Methodologie'),
+  },
+  {
+    code: 'E4',
+    wat: 'een grafiek met posten',
+    /* EEN GRAFIEK ZONDER POSTEN DECLAREERT GEEN STAAF. De netcongestiemonitor
+       draagt een grafiek waarvan elke waarde op null staat; die hoort géén
+       staaf te tonen maar de reden. Dat is E4b. */
+    declareert: (p) => (p.grafieken || []).some((g) => g.posten?.length),
+    staat: (t, html) => (html.match(/class="staaf"/g) || []).length > 0,
+  },
+  {
+    code: 'E4b',
+    wat: 'een grafiek zonder posten, die dus zijn reden moet noemen',
+    declareert: (p) => (p.grafieken || []).some((g) => !g.posten?.length),
+    staat: (t, html, p) => (p.grafieken || [])
+      .filter((g) => !g.posten?.length)
+      .every((g) => g.waarom_leeg && platte(html).includes(platte(g.waarom_leeg))),
+  },
+  {
+    code: 'E5',
+    wat: 'een kaart',
+    declareert: (p) => Boolean(p.kaart?.punten?.length),
+    staat: (t, html) => /<svg[\s>]/.test(html) && /<circle[\s>]/.test(html),
+  },
+  {
+    code: 'E6',
+    wat: 'een vergelijking',
+    declareert: (p) => Boolean(p.vergelijking?.rijen?.length),
+    /* OP DE INHOUD EN NIET OP EEN VASTE ZIN. De titel van de vergelijking en
+       het label van de eerste rij komen uit het product zelf; een poort die op
+       een zin van de renderer let, vuurt bij elke herformulering. */
+    staat: (t, html, p) => html.includes('<table')
+      && t.includes(platte(p.vergelijking.titel))
+      && t.includes(platte(p.vergelijking.rijen[0].label)),
+  },
+  {
+    code: 'E7',
+    wat: 'filters met een eigen pagina',
+    declareert: (p) => (p.filters || []).some((f) => f.posten?.length),
+    staat: (t, html) => /href="filter-[^"]+\.html"/.test(html),
+  },
+  {
+    code: 'E8',
+    wat: 'bronvermelding of de vastgestelde reden dat er geen is',
+    declareert: () => true,
+    staat: (t) => t.includes('Bronvermelding'),
+  },
+];
+
+/**
+ * Q9 over één product: staan de §27-elementen in de GERENDEERDE productpagina,
+ * en draagt de CTA een handeling naar een bestaande route van de website?
+ *
+ * @param {object} product
+ * @param {{pad: string, inhoud: string}[]} bestanden  de bestanden VAN DIT PRODUCT
+ */
+export function toetsElementen(product, bestanden, { websitewortel = WORTEL } = {}) {
+  const bevindingen = [];
+  const bev = (code, waar, waarom) => bevindingen.push({ code: 'Q9', deelcode: code, product: product.sleutel, waar, waarom });
+
+  const map = slug(product.sleutel);
+  const indexPad = join(map, 'index.html');
+  const pagina = bestanden.find((b) => b.pad === indexPad);
+  if (!pagina) {
+    bev('E0', indexPad, 'het product heeft geen productpagina in de uitgifte');
+    return { ok: false, bevindingen };
+  }
+  const html = String(pagina.inhoud);
+  const tekst = platte(html);
+
+  for (const el of ELEMENTEN) {
+    if (!el.declareert(product)) continue;
+    if (!el.staat(tekst, html, product)) {
+      bev(el.code, indexPad, `het product draagt ${el.wat} in zijn model, maar de pagina geeft het niet uit`);
+    }
+  }
+
+  /* ---------------------------------------------------- de CTA met handeling */
+  const cta = product.cta;
+  if (!cta) {
+    bev('E9', indexPad, 'het product draagt geen CTA, en §27 vraagt een contextspecifieke CTA');
+  } else {
+    const handelingen = cta.handelingen || [];
+    if (!handelingen.length) {
+      bev('E9', indexPad, 'de CTA draagt geen handeling: een kop met tekst en geen route is geen CTA');
+    }
+    for (const h of handelingen) {
+      if (!h.pad || !h.pad.startsWith('/')) {
+        bev('E9', indexPad, `de handeling '${h.label || '(zonder label)'}' draagt geen wortelrelatief pad op de website`);
+        continue;
+      }
+      const bestand = join(websitewortel, h.pad.replace(/^\/+/, '').split('?')[0].split('#')[0]);
+      if (!existsSync(bestand)) {
+        bev('E9', indexPad, `de handeling verwijst naar '${h.pad}', en dat bestand bestaat niet in deze repository`);
+      }
+      if (!html.includes(`href="${h.pad}"`)) {
+        bev('E9', indexPad, `de handeling naar '${h.pad}' staat in het model maar niet in de gerenderde pagina`);
+      }
+    }
+    if (!handelingen.some((h) => h.conversie === true)) {
+      bev('E9', indexPad, 'geen van de handelingen is aangemerkt als conversieroute');
+    }
+    /* DE CTA HOORT OOK OP DE ITEM- EN FILTERPAGINA'S, en dat is het halve gat:
+       hij stond op twee bestanden per product terwijl een product er
+       honderden heeft. Contextspecifiek betekent niets wanneer de lezer de
+       CTA alleen op de voorpagina ziet. */
+    for (const b of bestanden) {
+      if (!b.pad.endsWith('.html')) continue;
+      if (!String(b.inhoud).includes(cta.kop)) {
+        bev('E10', b.pad, 'deze pagina van het product draagt geen CTA');
+      }
+    }
+  }
+
   return { ok: bevindingen.length === 0, bevindingen };
 }

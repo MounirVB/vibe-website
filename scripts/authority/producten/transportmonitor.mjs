@@ -581,6 +581,23 @@ export function maakProduct(opties = {}) {
         'Vibe Energy zoekt per locatie uit welke van deze vormen aantoonbaar van toepassing is, '
         + 'welke gegevens de netbeheerder daarvoor vraagt en wat er technisch nodig is om eraan te '
         + 'kunnen meedoen.',
+      /* DE HANDELING. Dit register gaat over de vormen die naast een gewone
+         aansluiting bestaan; netcongestie.html is de pagina die dat
+         onderwerp op de website draagt. */
+      handelingen: [
+        {
+          pad: '/netcongestie.html',
+          label: 'Netcongestie en de vormen die er naast bestaan',
+          waarom: 'de pagina op de website over congestie en de routes eromheen',
+          conversie: false,
+        },
+        {
+          pad: '/aanvraag/index.html',
+          label: 'Laten uitzoeken welke vorm hier van toepassing is',
+          waarom: 'de aanvraagreis van Vibe Energy; geen capaciteit en geen vergoeding wordt beloofd',
+          conversie: true,
+        },
+      ],
       waarmaakbaar_omdat:
         'Die belofte rust op dit register: per vorm staat er wat de netbeheerder eist en welke '
         + 'gegevens een klant moet aanleveren. Er wordt geen capaciteit en geen vergoeding beloofd.',

@@ -24,7 +24,7 @@
 import { MODULESTATUS } from './contracten.mjs';
 import {
   beoordeelVerplichtingen, VERPLICHTINGSTATUS, VERPLICHTINGSTATUSLABEL,
-  STATUSVOLGORDE, scanVerbodenBeweringen, GEEN_PRODUCTBELOFTE,
+  STATUSVOLGORDE, scanVerbodenBeweringen, GEEN_PRODUCTBELOFTE, ACTUALITEIT,
 } from './wetgeving.mjs';
 
 const NAAM = 'Wat de wet van u vraagt';
@@ -65,6 +65,13 @@ function regelVoor(u) {
    alleen voor de verplichtingen waar het iets uitmaakt — die op MOGELIJK
    staan. Bij de rest is 'wij hebben de gegevens niet' het hele verhaal.
    ========================================================================== */
+/* HOEVEEL OPEN PUNTEN ER VOLUIT KOMEN. Zes, want daarboven wordt de lijst een
+   blad. Maar het AANTAL hoort erbij te staan: de tabel hierboven telt in de
+   kolom OPEN alle punten, en wie daar 9 leest en hieronder 6 regels ziet, kan
+   niet weten dat er is afgekapt. Een afkapping zonder telling is een stille
+   bewering dat dit alles is. */
+const OPEN_PUNTEN_VOLUIT = 6;
+
 function bijlageblokken(alle) {
   const blokken = [{
     soort: 'tabel',
@@ -90,10 +97,14 @@ function bijlageblokken(alle) {
     (u) => u.status === VERPLICHTINGSTATUS.MOGELIJK && (u.niet_vastgesteld || []).length,
   );
   for (const u of relevant) {
+    const punten = u.niet_vastgesteld || [];
+    const kop = punten.length > OPEN_PUNTEN_VOLUIT
+      ? `Open punten bij ${u.naam || u.sleutel} — de eerste ${OPEN_PUNTEN_VOLUIT} van ${punten.length}`
+      : `Open punten bij ${u.naam || u.sleutel}`;
     blokken.push({
       soort: 'kenmerken',
-      kop: `Open punten bij ${u.naam || u.sleutel}`,
-      regels: (u.niet_vastgesteld || []).slice(0, 6).map((t, i) => ({
+      kop,
+      regels: punten.slice(0, OPEN_PUNTEN_VOLUIT).map((t, i) => ({
         label: `Punt ${i + 1}`,
         waarde: String(t),
         herkomst: 'AFGELEID',
@@ -104,7 +115,23 @@ function bijlageblokken(alle) {
   return blokken;
 }
 
-export function wetgevingModule(feiten, ctx = {}) {
+/**
+ * Het blad dat werkelijk in de rapportage staat — `modules.mjs` roept DEZE aan.
+ *
+ * `opties` GAAT DOOR NAAR `beoordeelVerplichtingen`, en dat is geen gemak maar
+ * een meetvoorwaarde. Met uitsluitend het productieregister is drie van het
+ * gedrag hieronder onbereikbaar: de inklapregel vuurt pas bij meer dan drie
+ * NIET_VAN_TOEPASSING (vandaag nul), de open-puntenblokken in de bijlage pas
+ * bij status MOGELIJK (vandaag nul) en de eigen beweringscan pas bij een tekst
+ * die de poort raakt. Een toets zonder dit doorgeefluik kan die drie takken
+ * niet aanraken en meet er dus nul keer iets — dat is wat `opties.register`
+ * hier komt halen.
+ *
+ * @param {object} feiten
+ * @param {object} [ctx]     onder meer `generatiedatum`
+ * @param {object} [opties]  `{ register }` of `{ pad }`, zie `beoordeelVerplichtingen`
+ */
+export function wetgevingModule(feiten, ctx = {}, opties = {}) {
   if (!feiten || typeof feiten !== 'object' || feiten._blokkade) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
@@ -114,7 +141,7 @@ export function wetgevingModule(feiten, ctx = {}) {
 
   let uitkomst;
   try {
-    uitkomst = beoordeelVerplichtingen(feiten, ctx);
+    uitkomst = beoordeelVerplichtingen(feiten, ctx, opties);
   } catch (e) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
@@ -173,6 +200,24 @@ export function wetgevingModule(feiten, ctx = {}) {
     });
   }
 
+  /* DE OUDERDOM VAN DE METING KRIJGT EEN EIGEN BLOK ZODRA ZIJ BOVEN DE GEKOZEN
+     GRENS KOMT. §20 regel 669 verbiedt verouderde deadlines als actueel te
+     presenteren, en dit blad noemde de meetdatum van het register nergens —
+     een lezer kon de ingangsdata en termijnen hieronder dus niet op ouderdom
+     wegen. De meetdatum zelf staat daarom ALTIJD in het voorbehoud hieronder;
+     boven de grens komt daar een eigen blok bij, want dat is het verschil
+     tussen een mededeling en een waarschuwing. */
+  const act = uitkomst.actualiteit;
+  if (act && act.stand !== ACTUALITEIT.ACTUEEL) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: act.label,
+      tekst:
+        `${act.waarom} Het register is versie ${uitkomst.versie}. Wat hieronder staat, is de stand `
+        + `van de meting op ${act.opgesteld} en niet per definitie de stand van vandaag.`,
+    });
+  }
+
   /* HET VOORBEHOUD DAT DIT BLAD DRAAGT. Niet weg te laten: het is de reden
      dat de rest leesbaar mag zijn. */
   blokken.push({
@@ -186,8 +231,21 @@ export function wetgevingModule(feiten, ctx = {}) {
          nalevingsuitspraak doet. Mijn zin zei het tegenovergestelde, maar een
          patroon leest geen ontkenning — en een poort die op een onschuldige
          zin vuurt, wordt uitgezet. Liever de zin aanpassen dan de poort. */
-      + `${GEEN_PRODUCTBELOFTE} Het oordeel daarover is aan het bevoegd gezag, niet aan uw installateur.`,
+      + `${GEEN_PRODUCTBELOFTE} Het oordeel daarover is aan het bevoegd gezag, niet aan uw installateur. `
+      + (act
+        ? `De wetteksten achter dit blad zijn opgehaald op ${act.opgesteld || 'een datum die het register niet noemt'}`
+          + `${act.dagen_oud === null ? '' : `, ${act.dagen_oud} dagen vóór de datum van deze rapportage`}; `
+          + `register ${uitkomst.versie}.`
+        : `Register ${uitkomst.versie}; de meetdatum staat er niet bij.`),
   });
+
+  /* DE BIJLAGE WORDT HIER AL GEBOUWD EN NIET PAS BIJ HET TERUGGEVEN, want zij
+     moet MEE DOOR DE POORT. Hij stond eronder, en daarmee scande deze module
+     precies de helft van wat zij uitgeeft: de open-puntenblokken en de
+     bijlagetabel kwamen er langs de controle heen. Een poort die zijn eigen
+     bijlage niet leest, laat de belofte door op het blad waar de onderbouwing
+     staat — het blad waar een lezer juist op vertrouwt. */
+  const bijlage = { blokken: bijlageblokken(alle) };
 
   /* DE POORT OP DE EIGEN UITVOER. `wetgeving.mjs` scant op zes patronen die
      een nalevingsbelofte vormen. Hem hier aanroepen is geen overdaad: deze
@@ -195,7 +253,7 @@ export function wetgevingModule(feiten, ctx = {}) {
      scan op het register niet raken. */
   /* `scanVerbodenBeweringen` geeft een LIJST bevindingen terug en geen
      {ok, bevindingen}-paar. Een lege lijst is schoon. */
-  const bevindingen = scanVerbodenBeweringen(blokken, 'module-wetgeving');
+  const bevindingen = scanVerbodenBeweringen({ blokken, bijlage }, 'module-wetgeving');
   if (bevindingen.length) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
@@ -214,6 +272,6 @@ export function wetgevingModule(feiten, ctx = {}) {
     bronnen,
     /* De volledige onderbouwing per criterium gaat naar de bijlage: welk
        criterium is getoetst, met welke waarde, uit welke bron. */
-    bijlage: { blokken: bijlageblokken(alle) },
+    bijlage,
   };
 }

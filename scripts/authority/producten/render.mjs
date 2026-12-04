@@ -112,6 +112,9 @@ const CSS = `
   .staaf { background: var(--staaf); height: .7rem; border-radius: .2rem; display: block; }
   ul { padding-left: 1.2rem; } li { margin: .3rem 0; }
   ul.kaal { list-style: none; padding-left: 0; }
+  ul.handelingen { list-style: none; padding-left: 0; }
+  ul.handelingen li { margin: .5rem 0; }
+  ul.handelingen a { font-weight: 700; }
   a { word-break: break-word; }
   .quote { color: var(--zacht); border-left: 2px solid var(--rand); padding-left: .7rem; margin: .4rem 0; }
   .gaten li { color: var(--zacht); }
@@ -291,11 +294,42 @@ ${agenda.map((a) => `    <tr><th scope="row">${esc(a.datum)}</th><td class="geta
 </table></div>`;
 }
 
-function ctablok(cta) {
+/* ==========================================================================
+   DE CTA — EEN HANDELING EN NIET EEN ALINEA
+   --------------------------------------------------------------------------
+   GEMETEN OP 4 DECEMBER 2026, vóór deze wijziging: de CTA stond op 8 van de
+   460 bestanden (de vier productpagina's en hun vier Markdowns) en droeg NUL
+   verwijzingen naar enige route van de website. §27 vraagt contextspecifieke
+   CTA's; een kop met twee alinea's is geen CTA maar een mededeling.
+
+   DAAROM DRAAGT ELKE CTA NU `handelingen`: een lijst met per regel een PAD OP
+   DE WEBSITE, een label en de reden. De paden zijn WORTELRELATIEF (`/…`) en
+   dus geen verwijzing binnen de uitgifte: zij wijzen naar bestanden van deze
+   repository. Poort Q9 toetst dat elk pad daar werkelijk bestaat, en poort Q8
+   is uitgebreid zodat hij een websiteroute niet als gebroken interne link
+   leest — die twee hoorden samen te veranderen, anders maakt de ene de andere
+   rood.
+
+   CONTEXTSPECIFIEK BETEKENT HIER: de ROUTE verschilt per product, en op een
+   itempagina staat erbij waar de stap over gaat. Een querystring zetten wij er
+   niet bij: de parameterconventie van de website staat in
+   `scripts/seo/conversie.mjs` en een zelfverzonnen waarde zou daar niets
+   betekenen. */
+function handelingenlijst(handelingen, context = null) {
+  if (!handelingen?.length) return '';
+  return `<ul class="handelingen">
+${handelingen.map((h) => `  <li><a href="${esc(h.pad)}">${esc(h.label)}</a>${h.waarom ? ` — ${esc(h.waarom)}` : ''}</li>`).join('\n')}
+</ul>${context ? `\n<p class="onder">Deze stap gaat hier over ${esc(context)}.</p>` : ''}`;
+}
+
+function ctablok(cta, { context = null } = {}) {
   if (!cta) return '';
-  return `<h2>${esc(cta.kop)}</h2>
-<p>${esc(cta.tekst)}</p>
-<p class="onder">Waarom deze belofte waargemaakt kan worden: ${esc(cta.waarmaakbaar_omdat)}</p>`;
+  return [
+    `<h2>${esc(cta.kop)}</h2>`,
+    `<p>${esc(cta.tekst)}</p>`,
+    handelingenlijst(cta.handelingen, context),
+    `<p class="onder">Waarom deze belofte waargemaakt kan worden: ${esc(cta.waarmaakbaar_omdat)}</p>`,
+  ].filter(Boolean).join('\n');
 }
 
 function linkblok(links, kop = 'Verder in deze reeks') {
@@ -526,6 +560,7 @@ export function renderItemHtml(product, item) {
     ],
     inhoud: [
       itemregels(item),
+      ctablok(product.cta, { context: item.titel }),
       linkblok([
         { pad: 'index.html', titel: product.titel, waarom: 'terug naar het product' },
         ...(item.links || []),
@@ -565,6 +600,7 @@ export function renderFilterHtml(product, filter, post) {
           + 'wijkt dat af, dan is het product tussen twee rondes gewijzigd.</p>',
       /* ALLEEN FILTERS DIE EEN PAGINA HEBBEN. Een filter zonder posten levert
          geen bestand op, en een link erheen zou naar niets wijzen. */
+      ctablok(product.cta, { context: `${filter.titel}: ${post.label}` }),
       linkblok((product.filters || []).filter((f) => f.posten?.length).map((f) => ({
         pad: `filter-${slug(f.naam)}-${slug(f.posten[0].waarde)}.html`,
         titel: f.titel,
@@ -707,6 +743,10 @@ export function renderProductMarkdown(product) {
     r.push('');
     r.push(product.cta.tekst);
     r.push('');
+    for (const h of product.cta.handelingen || []) {
+      r.push(`- [${h.label}](${h.pad})${h.waarom ? ` — ${h.waarom}` : ''}`);
+    }
+    if ((product.cta.handelingen || []).length) r.push('');
     r.push(`_Waarom deze belofte waargemaakt kan worden: ${product.cta.waarmaakbaar_omdat}_`);
     r.push('');
   }
@@ -734,6 +774,16 @@ ${producten.map((p) => `    <tr><th scope="row"><a href="${esc(slug(p.sleutel))}
 </table></div>`,
     '<h2>Kerncijfers per product</h2>',
     producten.map((p) => `<h3><a href="${esc(slug(p.sleutel))}/index.html">${esc(p.titel)}</a></h3>\n${cijferblok(p.kerncijfers)}`).join('\n'),
+    /* DE UITGANG NAAR DE WEBSITE. Hij stond er niet: de bundel was alleen van
+       binnenuit doorloopbaar en verwees nergens naar een pagina van de
+       website. De INGANG — een plek in de navigatie en in een sitemap — valt
+       buiten deze laag en staat als afhankelijkheid gemeld. */
+    '<h2>Op de website van Vibe Energy</h2>',
+    `<ul class="handelingen">
+  <li><a href="/index.html">Vibe Energy</a> — de website waar deze producten bij horen</li>
+${[...new Map(producten.flatMap((p) => (p.cta?.handelingen || []).map((h) => [h.pad, h]))).values()]
+    .map((h) => `  <li><a href="${esc(h.pad)}">${esc(h.label)}</a>${h.waarom ? ` — ${esc(h.waarom)}` : ''}</li>`).join('\n')}
+</ul>`,
     '<h2>Bronvermelding, letterlijk zoals voorgeschreven</h2>',
     `<ul class="kaal">${[...new Set(producten.flatMap((p) => p.uitgifte.credits || []))].map((c) => `<li class="credit">${esc(c)}</li>`).join('')}</ul>`,
     `<footer><p>Deze pagina's staan in uitvoer/authority/producten/ en worden niet geserveerd:

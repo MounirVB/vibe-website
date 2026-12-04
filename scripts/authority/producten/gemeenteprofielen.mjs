@@ -701,6 +701,25 @@ export function maakProduct(opties = {}) {
       tekst:
         'Vibe Energy meet per pand en per aansluiting wat een gebiedstelling niet kan zeggen: het '
         + 'dakvlak, de opbrengst op het coördinaat, het verbruikspatroon en de aansluiting.',
+      /* DE HANDELING, EN WAAROM JUIST DEZE TWEE ROUTES. Een gebiedstelling
+         eindigt bij de vraag "en mijn pand dan"; dat is precies wat
+         energieadvies.html aanbiedt, en de aanvraagreis is de enige route in
+         deze repository waar die vraag werkelijk wordt opgenomen. Beide
+         bestanden bestaan; poort Q9 toetst dat. */
+      handelingen: [
+        {
+          pad: '/energieadvies.html',
+          label: 'Energieadvies voor één pand',
+          waarom: 'wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst en de aansluiting van dit object',
+          conversie: false,
+        },
+        {
+          pad: '/aanvraag/index.html',
+          label: 'Een rapportage aanvragen',
+          waarom: 'de aanvraagreis van Vibe Energy; wij vragen geen jaarverbruik en geen meterstand',
+          conversie: true,
+        },
+      ],
       waarmaakbaar_omdat:
         'Die belofte rust op de dakscan en de rekenkern van deze repository, die per object rekenen. '
         + 'Dit product noemt juist de vier sporten van de zonladder die over een gebied NIET bestaan.',
