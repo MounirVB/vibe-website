@@ -9,6 +9,12 @@
      cyclus              één volledige cyclus uit bestandsbronnen
      cyclus --echt       idem, maar bestuurlijke_gebieden wordt WERKELIJK bij
                          PDOK opgehaald: twee GET-verzoeken, read-only
+     herverwerk          §35's TWEEDE geval: een VOLLEDIGE herverwerking. Elk
+                         profiel dat een verwerkte bron raakt wordt opnieuw
+                         berekend, ook als die bron ongewijzigd terugkomt. Dat
+                         is wat `cyclus` met opzet niet doet — en wat er nodig
+                         is na een rekenwijziging in de engine, want dan zijn
+                         de PROFIELEN verouderd en de BRONNEN niet
      synthetisch         één cyclus met een SYNTHETISCHE bronversie: één
                          gemeente omgedoopt, één nieuw, één verdwenen
      onaangeroerd        één cyclus met alleen een nieuwe ophaaldatum — de
@@ -39,6 +45,7 @@ import { join } from 'node:path';
 import { draaiCyclus, grondleg } from './scheduler.mjs';
 import {
   opslag, journaal, versies, actueleVersie, dodeLetters, taakstaat, herstel, REGEL,
+  licentiewachtstand, wisLicentiewachtstand,
 } from './opslag.mjs';
 import { taakregister, valideerGemeenteregister, GEMEENTEREGISTER } from './taken.mjs';
 import * as P from './profielen.mjs';
@@ -131,6 +138,25 @@ switch (opdracht) {
     break;
   }
 
+  /* ========================================================================
+     HERVERWERK — §35's TWEEDE GEVAL, en tot deze ronde bestond het niet.
+     ------------------------------------------------------------------------
+     `cyclus` is incrementeel: een bron die ONGEWIJZIGD terugkomt laat elk al
+     berekend profiel staan. Dat is juist bij een nachtelijke ronde en verkeerd
+     na een rekenwijziging in de engine, want dan zijn de PROFIELEN verouderd
+     terwijl de BRONNEN dat niet zijn.
+
+     DEZE OPDRACHT HAALT NIETS NIEUWS BIJ EEN DERDE OP tenzij `--echt` erbij
+     staat, precies zoals `cyclus`. De herverwerking zit in de
+     HERBEREKENING, niet in het ophalen.
+     ==================================================================== */
+  case 'herverwerk': {
+    const r = await draaiCyclus({ werkmap, echt, volledig: true, log: voortgang });
+    if (alsJson) { json(r); break; }
+    drukVerslag(r);
+    break;
+  }
+
   case 'synthetisch': {
     const r = await draaiCyclus({ werkmap, register: mutatieregister(proefmutatie), log: voortgang });
     if (alsJson) { json(r); break; }
@@ -142,6 +168,49 @@ switch (opdracht) {
     const r = await draaiCyclus({ werkmap, register: mutatieregister(alleenOphaaldatum), log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
+    break;
+  }
+
+  /* ========================================================================
+     LICENTIE-AKKOORD — de enige weg waarlangs de publicatiepoort opengaat.
+     ------------------------------------------------------------------------
+     Een bron waarvan het gebruiksrecht is veranderd, komt in de
+     licentiewachtstand en houdt elke volgende cyclus ROOD. Dat is met opzet:
+     een gewijzigde voorwaarde is een besluit en geen storing. Het akkoord
+     vraagt een GROND, want een poort die opengaat zonder dat iemand opschrijft
+     waarom, is geen poort.
+     ==================================================================== */
+  case 'licentie': {
+    const o = opslag({ werkmap });
+    const wat = vrij[0] || 'staat';
+    if (wat === 'staat') {
+      const w = licentiewachtstand(o);
+      if (alsJson) { json({ wachtstand: w }); break; }
+      uit(`LICENTIEWACHTSTAND in ${o.werkmap}`);
+      if (!w.length) { uit('  geen openstaande licentiewijziging'); break; }
+      for (const x of w) {
+        uit(`  ${x.taaksleutel.padEnd(24)} ${x.stand}  ${x.was || 'geen'} → ${x.nu || 'geen'}  (sinds ${x.sinds})`);
+        uit(`  ${' '.repeat(24)} ${x.waarom}`);
+      }
+      uit('');
+      uit('Een akkoord geven: `licentie akkoord <taaksleutel> --grond "..." [--door "..."]`');
+      break;
+    }
+    if (wat === 'akkoord') {
+      const sleutel = vrij[1];
+      const grond = vlag('grond');
+      if (!sleutel) { uit('geef een taaksleutel mee'); process.exit(2); }
+      if (!grond) {
+        uit('geef `--grond "..."` mee: zonder opgeschreven reden is de wachtstand een formaliteit');
+        process.exit(2);
+      }
+      const over = wisLicentiewachtstand(o, sleutel, { door: vlag('door'), grond });
+      if (alsJson) { json({ akkoord: sleutel, resterend: over }); break; }
+      uit(`AKKOORD op ${sleutel}; nog ${over.length} wachtstand(en) open`);
+      break;
+    }
+    uit(`'${wat}' is geen licentieopdracht; bekend zijn: staat, akkoord`);
+    process.exit(2);
     break;
   }
 
@@ -295,8 +364,14 @@ switch (opdracht) {
     uit('                       Eerbiedigt .actualisatie.dagen uit BRONREGISTER: een bron die');
     uit('                       nog op tijd is, wordt overgeslagen als NOG_ACTUEEL. Met');
     uit('                       --negeer-frequentie haalt hij ook een actuele bron opnieuw op.');
+    uit('  herverwerk [--echt]  §35: VOLLEDIGE herverwerking — elk geraakt profiel opnieuw,');
+    uit('                       ook als de bron ongewijzigd terugkomt. Dit is het spiegelbeeld');
+    uit('                       van --negeer-frequentie hierboven: die negeert de peildatum van');
+    uit('                       de BRON, deze negeert dat een profiel al bij is.');
     uit('  synthetisch          één cyclus met een synthetische bronversie');
     uit('  onaangeroerd         één cyclus met alleen een nieuwe ophaaldatum');
+    uit('  licentie staat       de openstaande licentiewachtstanden');
+    uit('  licentie akkoord <s> --grond "..."   de publicatiepoort voor die bron weer open');
     uit('  herstel              alleen de herstelstap');
     uit('  staat                wat er nu in de opslag staat');
     uit('  journaal [SOORT]     het journaal');

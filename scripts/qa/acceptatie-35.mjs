@@ -42,7 +42,7 @@ import { taakregister, taaksleutelVan } from '../sync/scheduler/taken.mjs';
 import {
   meldProefprofielenAan, mutatieregister, proefmutatie, alleen,
 } from '../sync/scheduler/proefopstelling.mjs';
-import { vergelijk, AARD } from '../sync/scheduler/detectie.mjs';
+import { vergelijk, AARD, LICENTIE } from '../sync/scheduler/detectie.mjs';
 import { herbouwketen } from '../sync/invalidatie.mjs';
 import { actualiteitPerBron } from '../sync/actualiteit.mjs';
 import {
@@ -146,6 +146,10 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
   const map = werkmap || mkdtempSync(join(tmpdir(), 'acceptatie-35-'));
   const eigenMap = werkmap === null;
   const o = opslag({ werkmap: map });
+  /* BUITEN DE `try` GEDECLAREERD, zodat de `finally` hem kan ruimen ook als de
+     acceptatie halverwege gooit. Een wegwerpmap die bij een fout blijft staan,
+     is een lek dat niemand opmerkt. */
+  let licentieMap = null;
 
   try {
     log('grondlegging');
@@ -157,6 +161,24 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
 
     log('cyclus 2 — dezelfde ronde, onveranderd');
     const c2 = await draaiCyclus({ werkmap: map, cyclusId: 'a35-2', log });
+
+    /* ========================================================================
+       DE HERVERWERKINGSRONDE, EN ZIJ STAAT HIER MET OPZET.
+       ------------------------------------------------------------------------
+       Na cyclus 2 is elke bron ONGEWIJZIGD en is elk geraakt profiel precies
+       één keer berekend. Dat is de enige stand waarin het verschil tussen de
+       twee §35-gevallen te meten valt: incrementeel hoort hier NUL te
+       herberekenen en een volledige herverwerking ALLES. Zij staat vóór de
+       bronmutatie van cyclus 3, want daarna is 'ongewijzigd' niet meer waar.
+
+       Punt 2 van deze acceptatie toetste tot deze ronde of de CLI een
+       OPDRACHTNAAM kende. Dat is een lezing van een naam en geen meting van
+       gedrag; nu draait de modus werkelijk.
+       ==================================================================== */
+    log('herverwerking — §35\'s tweede geval: volledig, op een ongewijzigde bron');
+    const cVolledig = await draaiCyclus({
+      werkmap: map, cyclusId: 'a35-volledig', volledig: true, afgeleideLagen: false, log,
+    });
 
     log('cyclus 3 — met een synthetische bronmutatie');
     const c3 = await draaiCyclus({
@@ -199,7 +221,41 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
     log('herstelstap');
     const hersteld = herstel(o, { slotbewijs: 'de §35-acceptatie liet deze stage met opzet achter' });
 
+    /* ========================================================================
+       DE LICENTIECYCLUS STAAT IN EEN EIGEN WERKMAP, en dat is geen netheid.
+       ------------------------------------------------------------------------
+       Een gewijzigde licentie zet een WACHTSTAND op schijf die elke volgende
+       cyclus rood houdt — dat is precies de publicatiepoort die punt 7 meet.
+       In de hoofdwerkmap zou die wachtstand de cycli van de punten erna
+       besmetten, en dan zou punt 7 de andere punten meten in plaats van
+       zichzelf. De map is een eigen `mkdtemp` en wordt in de finally geruimd.
+       ==================================================================== */
+    log('licentiecyclus — een gewijzigd gebruiksrecht, in een eigen werkmap');
+    licentieMap = mkdtempSync(join(tmpdir(), 'acceptatie-35-licentie-'));
+    const oLic = opslag({ werkmap: licentieMap });
+    await grondleg({ werkmap: licentieMap });
+    const licentieRegister = alleen(taakregister(), 'bestuurlijke_gebieden');
+    const oorspronkelijkOphalen = licentieRegister.bestuurlijke_gebieden.ophalen;
+    licentieRegister.bestuurlijke_gebieden = {
+      ...licentieRegister.bestuurlijke_gebieden,
+      ophalen: async (opties) => {
+        const op = await oorspronkelijkOphalen(opties);
+        /* EEN SYNTHETISCHE VOORWAARDE, en zij is als synthetisch te herkennen:
+           deze acceptatie verzint geen bestaande licentienaam, want dan zou een
+           lezer van het journaal denken dat PDOK zijn voorwaarden heeft
+           veranderd. */
+        return { ...op, waarde: { ...op.waarde, licentie: 'SYNTHETISCHE-VOORWAARDE-VAN-DE-ACCEPTATIE 1.0' } };
+      },
+    };
+    const cLicentie = await draaiCyclus({
+      werkmap: licentieMap, cyclusId: 'a35-licentie', register: licentieRegister,
+      afgeleideLagen: false, herberekenProfielen: false, log,
+    });
+
     const j = (soort) => journaal(o, { soort }).regels;
+    /* Het journaal van de LICENTIEWERKMAP, apart: de hoofdwerkmap kent die
+       regels niet en mag ze ook niet kennen. */
+    const jLic = (soort) => journaal(oLic, { soort }).regels;
     const punten = [];
 
     /* --- 1 · Incremental updates ---------------------------------------- */
@@ -228,32 +284,52 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
     /* --- 2 · Volledige herverwerking ------------------------------------ */
     punten.push((() => {
       /* §35 noemt incrementele bijwerking en volledige herverwerking als TWEE
-         afzonderlijk te ondersteunen gevallen. Het tweede bestaat niet, en dat
-         is hier op drie manieren gemeten: de CLI kent de opdracht niet,
-         `draaiCyclus()` kent de vlag niet, en de profielselectie heeft geen tak
-         die onafhankelijk van wijzigingsdetectie alles kiest. */
+         afzonderlijk te ondersteunen gevallen.
+
+         DIT PUNT TOETSTE EEN NAAM EN NIET EEN GEDRAG. Het las de
+         opdrachtenlijst van de CLI en zocht de tekst `herverwerk` in de
+         schedulerbestanden. Een opdrachtnaam die niets doet, zou daarmee
+         voldoende zijn geweest — en een werkende modus zonder dat woord niet.
+         De maat is nu de HERBEREKENING ZELF, op dezelfde stand waarop punt 1
+         zijn nul meet: dezelfde bron, dezelfde bytes, één keer incrementeel
+         (nul) en één keer volledig (alles). De statische lezing blijft
+         eronder staan als toelichting, niet als maat. */
       const cliPad = join(WORTEL, 'scripts', 'sync', 'scheduler', 'cli.mjs');
       const cliCode = existsSync(cliPad) ? zonderCommentaar(readFileSync(cliPad, 'utf8')) : '';
       const opdrachten = [...cliCode.matchAll(/case\s+'([a-z-]+)'/g)].map((m) => m[1]);
       const vlagInCyclus = treffersInScheduler(['herverwerk']);
-      const alleProfielen = treffersInScheduler(['alleProfielen']);
-      const ok = vlagInCyclus.totaal > 0 || alleProfielen.totaal > 0
-        || opdrachten.some((x) => /herverwerk|volledig/.test(x));
+
+      /* DE NOEMER IS HET AANTAL GERAAKTE PROFIELEN, en niet
+         `profielen_overgeslagen`. Dat laatste telt per taak `raak.voorraad -
+         teHerberekenen.length` — de hele voorraad dus, ook profielen die deze
+         bron NIET gebruiken — en is daarmee over zes taken een veelvoud van
+         wat er te herberekenen valt. Gemeten op deze stand: 24 overgeslagen
+         tegen 3 geraakte profielen. Een volledige herverwerking hoort elk
+         GERAAKT profiel te doen; de voorraad van een andere bron hoort zij
+         niet aan te raken. */
+      const geraaktTotaal = cVolledig.uitkomsten.reduce((n, u) => n + (u.profielen?.geraakt || 0), 0);
+      const ok = geraaktTotaal > 0
+        && c2.profielen_herberekend === 0
+        && cVolledig.volledige_herverwerking === true
+        && cVolledig.profielen_herberekend === geraaktTotaal;
       return punt(2, 'Volledige herverwerking', ok ? PUNT.DRAAIT : PUNT.DRAAIT_NIET,
-        'scripts/sync/scheduler/cli.mjs (opdrachtenlijst) en scheduler.mjs (profielselectie)', {
-          cli_opdrachten: opdrachten.length,
+        'scripts/sync/scheduler/scheduler.mjs::verwerkBron() — `teHerberekenen = (volledig || bronGewijzigd) '
+        + "? raak.ids : nooitBerekend`, aangeroepen met `volledig: true` (CLI: `herverwerk`)", {
+          incrementele_ronde_herberekend: c2.profielen_herberekend,
+          incrementele_ronde_overgeslagen: c2.profielen_overgeslagen,
+          herverwerkingsronde_geraakte_profielen: geraaktTotaal,
+          herverwerkingsronde_herberekend: cVolledig.profielen_herberekend,
+          verslag_zegt_volledige_herverwerking: cVolledig.volledige_herverwerking,
+          journaal_ONGEWIJZIGD_met_volledige_herverwerking:
+            j(REGEL.ONGEWIJZIGD).filter((r) => r.volledige_herverwerking === true).length,
           cli_opdrachtnamen: opdrachten,
           treffers_op_een_herverwerkvlag: vlagInCyclus.totaal,
-          treffers_op_een_alle_profielen_selectie: alleProfielen.totaal,
-          gemeten_gevolg:
-            `cyclus 2 herberekende ${c2.profielen_herberekend} van ${c1.profielen_herberekend + c2.profielen_overgeslagen} `
-            + 'profielen; er is geen weg om die ronde tóch volledig te laten rekenen',
         },
         ok ? null
-          : 'er is geen functie, vlag of CLI-opdracht die alle bronnen en alle afhankelijke '
-            + 'profielen opnieuw verwerkt onafhankelijk van wijzigingsdetectie. De profielselectie '
-            + 'kiest `raak.ids` alleen bij een gewijzigde bron en anders uitsluitend de nooit '
-            + 'berekende profielen.');
+          : 'de herverwerkingsronde herberekende niet elk geraakt profiel '
+            + `(${cVolledig.profielen_herberekend} tegen ${geraaktTotaal} geraakt, terwijl de `
+            + `incrementele ronde er ${c2.profielen_herberekend} deed). §35 vraagt een herverwerking `
+            + 'die onafhankelijk van wijzigingsdetectie alle afhankelijke profielen opnieuw doet.');
     })());
 
     /* --- 3 · Versiebeheer ------------------------------------------------ */
@@ -382,28 +458,53 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
     /* --- 7 · Licentiewijzigingen ---------------------------------------- */
     punten.push((() => {
       /* HET ONTBREKEN van een licentie wordt afgekeurd — dat is gemeten en het
-         werkt. Een licentie die VERANDERT is een ander geval, en dat bestaat
-         niet: de detectie meldt het veld als generiek envelopveld, en geen
-         enkele laag maakt daar een gevolg aan vast. */
+         werkt. Een licentie die VERANDERT was een ander geval, en dat bestond
+         niet: de detectie meldde het veld als generiek envelopveld en geen
+         enkele laag maakte daar een gevolg aan vast.
+
+         DIT PUNT TELDE EEN TEKENREEKS IN DE CODE (`licentie` + `Gewijzigd`).
+         Een identifier met die naam die niets doet, zou daarmee voldoende zijn
+         geweest. De maat is nu het GEDRAG: een gewijzigde licentie komt uit
+         `vergelijk()` met een eigen stand, laat een journaalregel en een
+         wachtstand achter, en maakt de cyclus ROOD — en zonder wijziging
+         gebeurt geen van die drie (de koppeling, valkuil 10). */
+      const lijf = { per_gemeente: { 1507: { naam: 'Cuijk' } } };
       const metLicentie = vergelijk(
-        { licentie: 'CC-BY-4.0', per_gemeente: { 1: { naam: 'A' } } },
-        { licentie: 'ODbL-1.0', per_gemeente: { 1: { naam: 'A' } } },
+        { ...lijf, licentie: 'CC-BY-4.0' },
+        { ...lijf, licentie: 'ODbL-1.0' },
         { entiteiten: { pad: 'per_gemeente' } },
       );
-      const envelop = metLicentie.entiteitsdetectie?.envelop_velden || [];
-      const eigenGeval = treffersInScheduler(['licentie', 'Gewijzigd']);
+      const zonderWijziging = vergelijk(
+        { ...lijf, licentie: 'CC-BY-4.0' },
+        { per_gemeente: { 1507: { naam: 'Land van Cuijk' } }, licentie: 'CC-BY-4.0' },
+        { entiteiten: { pad: 'per_gemeente' } },
+      );
+      const verdwenen = vergelijk({ ...lijf, licentie: 'CC-BY-4.0' }, { ...lijf },
+        { entiteiten: { pad: 'per_gemeente' } });
       const afwezigheidAfgekeurd = treffersInScheduler(['geen licentieverwijzing']);
-      const ok = eigenGeval.totaal > 0;
+      const ok = metLicentie.licentie?.stand === LICENTIE.GEWIJZIGD
+        && zonderWijziging.licentie?.stand === LICENTIE.ONGEWIJZIGD
+        && verdwenen.licentie?.stand === LICENTIE.VERDWENEN
+        && cLicentie.licentiewijzigingen.length === 1
+        && cLicentie.licentiewachtstand.length === 1
+        && cLicentie.oordeel === 'FAIL'
+        && jLic(REGEL.LICENTIE_GEWIJZIGD).length === 1;
       return punt(7, 'Licentiewijzigingen', ok ? PUNT.DRAAIT : PUNT.DRAAIT_NIET,
-        'scripts/sync/scheduler/detectie.mjs (envelopvelden) en taken.mjs (afwezigheid)', {
-          een_gewijzigde_licentie_komt_eruit_als: `${metLicentie.aard}, envelopveld ${JSON.stringify(envelop)}`,
-          treffers_op_een_eigen_geval_voor_een_gewijzigde_licentie: eigenGeval.totaal,
+        'scripts/sync/scheduler/detectie.mjs::licentieoordeel(), opslag.mjs::licentiewachtstand() '
+        + 'en scheduler.mjs (journaal LICENTIE_GEWIJZIGD, oordeelsreden)', {
+          een_gewijzigde_licentie_komt_eruit_als: metLicentie.licentie?.stand ?? 'GEEN LICENTIEOORDEEL',
+          een_verdwenen_licentie_komt_eruit_als: verdwenen.licentie?.stand ?? 'GEEN LICENTIEOORDEEL',
+          een_ongewijzigde_licentie_komt_eruit_als: zonderWijziging.licentie?.stand ?? 'GEEN LICENTIEOORDEEL',
+          cyclus_met_gewijzigde_licentie_oordeel: cLicentie.oordeel,
+          cyclus_met_gewijzigde_licentie_wijzigingen: cLicentie.licentiewijzigingen.length,
+          openstaande_wachtstanden: cLicentie.licentiewachtstand.length,
+          journaal_LICENTIE_GEWIJZIGD: jLic(REGEL.LICENTIE_GEWIJZIGD).length,
           afwezige_licentie_wordt_afgekeurd: afwezigheidAfgekeurd.totaal > 0,
         },
         ok ? null
-          : 'alleen het ONTBREKEN van een licentie wordt afgekeurd. Een licentie die verandert, '
-            + 'komt uitsluitend als generiek envelopveld uit de detectie: er wordt geen afgeleid '
-            + 'artefact ongeldig verklaard en geen publicatiepoort gesloten.');
+          : 'een licentie die verandert levert geen eigen stand, geen journaalregel, geen wachtstand '
+            + 'of geen rood cyclusoordeel op. Dan belandt een nieuwe gebruiksvoorwaarde stil in een '
+            + 'klantdocument.');
     })());
 
     /* --- 8 · Bronuitval ------------------------------------------------- */
@@ -609,6 +710,7 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
     };
   } finally {
     if (eigenMap) rmSync(map, { recursive: true, force: true });
+    if (licentieMap) rmSync(licentieMap, { recursive: true, force: true });
   }
 }
 

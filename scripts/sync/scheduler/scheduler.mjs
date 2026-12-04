@@ -120,9 +120,12 @@ import {
   opslag, journaliseer, REGEL, TAAKSTATUS, zetTaak, isAlGedaan, herstel,
   stageerVersie, bevestigVersie, actueleWaarde, actueleVersie, versies,
   zetDodeLetter, wisDodeLetter, schrijfAtomisch, dodeLetters,
+  licentiewachtstand, zetLicentiewachtstand,
 } from './opslag.mjs';
 import { SLOT, neemSlot, vernieuwSlot, geefSlotVrij } from './slot.mjs';
-import { vergelijk, samenvatting as vatSamen, AARD } from './detectie.mjs';
+import {
+  vergelijk, samenvatting as vatSamen, AARD, LICENTIE,
+} from './detectie.mjs';
 import { tempoper } from './tempo.mjs';
 import { taakregister, foutsoortVan, OPHAALSOORT, taaksleutelVan } from './taken.mjs';
 import { draaiLagen, bronnamenUitDataset } from './lagen.mjs';
@@ -457,6 +460,29 @@ export async function draaiCyclus({
   nu = Date.now(),
   haken = {},
   herberekenProfielen = true,
+  /* ======================================================================
+     VOLLEDIGE HERVERWERKING — §35's TWEEDE GEVAL.
+     ----------------------------------------------------------------------
+     `verwerkBron()` koos uitsluitend incrementeel: `bronGewijzigd ?
+     raak.ids : nooitBerekend`. Een bron die ONGEWIJZIGD terugkomt liet
+     daarmee elk al eens berekend profiel staan, en er was geen functie,
+     vlag of CLI-opdracht om dat te doorbreken. §35 noemt incremental
+     updates en volledige herverwerking als twee afzonderlijk te
+     ondersteunen gevallen.
+
+     WAT DEZE VLAG WEL DOET: elk profiel dat een verwerkte bron raakt wordt
+     herberekend, ook als de bron niets veranderde en het profiel al een
+     versie had. De grond staat in het journaal, zodat een
+     herverwerkingsronde achteraf niet van een bronwijziging te
+     onderscheiden valt.
+
+     WAT ZIJ MET OPZET NIET DOET: zij negeert de backoffladder en de
+     opgegeven-lijst NIET. Een bron die wacht omdat hij net een 503 gaf,
+     wordt door een herverwerking niet alsnog bevraagd — dat zou een
+     storing bij een derde verergeren. Zij overschrijft ook geen UITGEGEVEN
+     profiel; die grendel zit in `profielen.mjs` en hoort daar.
+     ================================================================== */
+  volledig = false,
   /* `true` draait alle vier de afgeleide lagen, `false` geen enkele, en een
      object met UITZONDERINGEN op die standaard (`{ authority: false }`). Dat
      laatste is wat de storingstoetsen nodig hebben: één laag laten mislukken
@@ -658,7 +684,7 @@ export async function draaiCyclus({
     const overgeslagen = [];
     const afgewezen = [];
 
-    const ctx = { o, g, staat, tp, reg, haken, nu, herberekenProfielen, log, cyclusId };
+    const ctx = { o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig, log, cyclusId };
     const rij = new Wachtrij((taak) => verwerkBron(ctx, taak), { ...GRENZEN, ...grenzen });
 
     const uitkomsten = [];
@@ -878,11 +904,17 @@ export async function draaiCyclus({
       dode_letters: dodeLetters(o),
     };
     const profielfouten = uitkomsten.flatMap((u) => u.profielen?.fouten || []);
+    /* DE LICENTIEWIJZIGINGEN VAN DEZE CYCLUS, en de WACHTSTAND die er al
+       stond. Twee aparte lijsten: de eerste is wat deze ronde heeft gezien, de
+       tweede is wat nog op een mens wacht — ook van een vorige ronde. Zonder
+       die tweede zou de poort precies één cyclus dicht staan. */
+    const licentiewijzigingen = uitkomsten.map((u) => u.licentiewijziging).filter(Boolean);
+    const licentiewacht = licentiewachtstand(o);
     /* Het voorlopige oordeel: alles behalve de lagen, want die hebben nog niet
        gedraaid. Dezelfde functie als het eindoordeel — niet een tweede regel
        ernaast, want een tweede implementatie wordt de zwakste. */
     const redenenVoorDeLagen = oordeelsredenen({
-      mislukkingen, profielfouten, storingen, slotKwijt,
+      mislukkingen, profielfouten, storingen, slotKwijt, licentiewacht,
     });
 
     /* ---- 3b · de vier afgeleide lagen die §34 na de profielen noemt ----
@@ -986,6 +1018,10 @@ export async function draaiCyclus({
       geeindigd: new Date(geeindigd).toISOString(),
       duur_ms: geeindigd - gestart,
       echt,
+      /* §35 HEEFT TWEE GEVALLEN, EN DIT VELD ZEGT WELK. Altijd aanwezig, ook
+         bij een gewone cyclus: een veld dat alleen bij de ene modus bestaat,
+         leest bij de andere als `undefined` en dus als "onbekend". */
+      volledige_herverwerking: Boolean(volledig),
       herstel: hersteld,
       aangeboden,
       overgeslagen,
@@ -997,6 +1033,11 @@ export async function draaiCyclus({
          de lagen geteld, zodat het dashboard hetzelfde oordeel krijgt als dit
          verslag. */
       storingen,
+      /* DE LICENTIEKANT, twee lijsten. `licentiewijzigingen` is wat DEZE cyclus
+         zag; `licentiewachtstand` is wat op een akkoord van een mens wacht, ook
+         uit een vorige ronde. */
+      licentiewijzigingen,
+      licentiewachtstand: licentiewacht,
       /* De statistiek van de BESTAANDE wachtrij, onveranderd overgenomen. Dit is
          de rij die het werk heeft gedaan; zijn eigen tellers zijn de meting. */
       wachtrij: rij.toestand(),
@@ -1032,6 +1073,40 @@ export async function draaiCyclus({
     verslag.laagfouten = laagfouten.map((l) => ({ laag: l.laag, waarom: l.waarom }));
 
     /* ====================================================================
+       IS DIT EEN VOLLE CYCLUS GEWEEST? EN IS DE AUTHORITY ECHT VERVERST?
+       --------------------------------------------------------------------
+       G-d9c5bd42. Bevinding 23 ging over het DEELOBJECT dat per ongeluk alle
+       vier de lagen uitzette; dat is gerepareerd met `lagenschakelaar()`. Wat
+       daarna overbleef is dit: een cyclus met `{ authority: false }` draait de
+       drie andere lagen, heet PASS, en niets in het verslag zegt
+       MACHINELEESBAAR dat de Authority-producten niet zijn ververst. Een lezer
+       die `oordeel === 'PASS'` ziet, concludeert dat zij dat wél zijn — en
+       AUTH-01 tot AUTH-03 hangen daaraan.
+
+       PASS BLIJFT PASS. Een aanroeper die een laag uitzet, maakt een keuze; de
+       storingstoetsen hebben die keuze nodig en §5 verbiedt het weghalen van
+       bestaande functionaliteit. Wat erbij komt is een MEETWAARDE naast het
+       oordeel, zodat een deelcyclus van een volle cyclus te onderscheiden is
+       zonder een tekstveld te hoeven ontleden.
+
+       `authority_verversd` KOMT UIT DE LAAG ZELF en niet uit een eigen
+       administratie: `lagen.authority.ok`. Een tweede telling van hetzelfde
+       loopt uiteen zodra er één wordt bijgewerkt.
+       ================================================================== */
+    verslag.authority_verversd = Boolean(lagen?.authority?.ok);
+    const nietVolledig = [];
+    if (!afgeleideLagen) {
+      nietVolledig.push('afgeleideLagen stond uit: geen geografie, geen seo, geen authority, geen dashboard');
+    } else {
+      if (gevraagdUit.length) nietVolledig.push(`uitgezette laag/lagen: ${gevraagdUit.join(', ')}`);
+      if (stilNietGedraaid.length) nietVolledig.push(`gevraagd maar niet gedraaid: ${stilNietGedraaid.join(', ')}`);
+      if (!gedraaid.length) nietVolledig.push('er heeft geen enkele afgeleide laag gedraaid');
+      if (laagfouten.length) nietVolledig.push(`mislukte laag/lagen: ${laagfouten.map((l) => l.laag).join(', ')}`);
+    }
+    verslag.volledig = nietVolledig.length === 0;
+    verslag.volledig_waarom = nietVolledig.length ? nietVolledig.join(' · ') : null;
+
+    /* ====================================================================
        HET OORDEEL, EN HET WEEGT NU OOK WAT ER NIET IS GEDAAN.
        --------------------------------------------------------------------
        De oude regel was `mislukkingen === 0 && profielfouten === 0 &&
@@ -1060,6 +1135,9 @@ export async function draaiCyclus({
       laagfouten,
       storingen,
       slotKwijt,
+      /* DE WACHTSTAND WORDT HIER OPNIEUW GELEZEN, want `verwerkBron()` kan er
+         tijdens deze cyclus een hebben bijgezet. */
+      licentiewacht: licentiewachtstand(o),
       afgeleideLagen,
       gevraagdAan,
       gedraaid,
@@ -1087,6 +1165,9 @@ export async function draaiCyclus({
       profielen_herberekend: verslag.profielen_herberekend,
       lagen_mislukt: laagfouten.map((l) => l.laag),
       lagen_gedraaid: gedraaid,
+      volledige_herverwerking: verslag.volledige_herverwerking,
+      volledig: verslag.volledig,
+      authority_verversd: verslag.authority_verversd,
     });
     return verslag;
   }
@@ -1111,6 +1192,7 @@ function oordeelsredenen({
   laagfouten = [],
   storingen = { opgegeven: [], wachtend: [], dode_letters: [] },
   slotKwijt = [],
+  licentiewacht = [],
   afgeleideLagen = null,
   gevraagdAan = [],
   gedraaid = [],
@@ -1135,6 +1217,19 @@ function oordeelsredenen({
   if (slotKwijt.length) {
     redenen.push(`het slot op de werkmap is tijdens deze cyclus kwijtgeraakt `
       + `(${slotKwijt.map((x) => x.reden).join(', ')}); er kan een tweede cyclus hebben gelopen`);
+  }
+  /* EEN OPEN LICENTIEWACHTSTAND IS ALTIJD ROOD, en dat is dezelfde regel als
+     bij de opgegeven-lijst: daar komt hij niet uit zonder een mens. De
+     wachtstand is de publicatiepoort — `storingen.test.mjs::'een rode poort
+     publiceert niet'` legt vast dat een rode cyclus niets uitgeeft. Zou een
+     gewijzigd gebruiksrecht alleen de ÉNE cyclus rood maken waarin het werd
+     gezien, dan was de volgende ronde groen en zou de nieuwe voorwaarde stil
+     in een klantdocument belanden. */
+  if (licentiewacht.length) {
+    redenen.push(`${licentiewacht.length} licentiewachtstand(en) open: `
+      + `${licentiewacht.map((x) => `${x.taaksleutel} ${x.stand} (${x.was || 'geen'} → ${x.nu || 'geen'})`).join(', ')}`
+      + '; een gewijzigd gebruiksrecht vraagt een akkoord van een mens voordat deze bron weer '
+      + 'mag worden uitgegeven');
   }
   /* NUL LAGEN TERWIJL ER OM LAGEN IS GEVRAAGD. `gevraagdAan.length` staat er
      met opzet bij: een aanroeper die alle vier de lagen expliciet uitzet, heeft
@@ -1208,6 +1303,10 @@ function verslagZonderCyclus({
     storingen: {
       opgegeven: [], wachtend: [], al_gedaan: [], dode_letters: dodeLetters(o),
     },
+    /* DEZE CYCLUS ZAG NIETS, dus geen wijzigingen — maar de WACHTSTAND die er
+       al stond, staat er nog en hoort gelezen te kunnen worden. */
+    licentiewijzigingen: [],
+    licentiewachtstand: licentiewachtstand(o),
     wachtrij: leeg.toestand(),
     tempo: tp.toestand(),
     ladder: uitzonderingen(laadLadder(o), nu),
@@ -1222,6 +1321,15 @@ function verslagZonderCyclus({
     lagen_gedraaid: [],
     lagen_niet_gedraaid: `de cyclus is niet gedraaid: ${waarom}`,
     laagfouten: [],
+    /* DEZELFDE VELDEN ALS EEN GEWOON VERSLAG, met de enige waarde die hier
+       waar is. Een lezer die `volledig` of `authority_verversd` opvraagt, mag
+       hier geen `undefined` krijgen: een afwezige waarde leest als waarde
+       (valkuil 4), en `undefined` is in een `if` hetzelfde als `false` maar in
+       een `=== false` niet. */
+    volledige_herverwerking: false,
+    volledig: false,
+    volledig_waarom: `de cyclus is niet gedraaid: ${waarom}`,
+    authority_verversd: false,
   };
   /* EEN TRIGGER DIE AL GESLAAGD WAS, IS GEEN FOUT. Dan is het bewaarde oordeel
      het antwoord: de ronde is gedaan, en dat opnieuw doen zou dubbele
@@ -1274,7 +1382,9 @@ function kortoverLaag(naam, l) {
  * uitzonderingenlijst. Daarom worden fouten hier NIET ingeslikt.
  */
 async function verwerkBron(ctx, taak) {
-  const { o, g, staat, tp, reg, haken, nu, herberekenProfielen, cyclusId } = ctx;
+  const {
+    o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig = false, cyclusId,
+  } = ctx;
   /* OP TAAKSLEUTEL OPZOEKEN EN NIET OP BRON, met een terugval op de bron voor
      een register dat met de hand is gebouwd. `taak.sleutel` komt uit `bied()`;
      zonder deze terugval zou elk bestaand register — en elke bestaande toets —
@@ -1328,6 +1438,27 @@ async function verwerkBron(ctx, taak) {
   const vorige = actueleWaarde(o, sleutel);
   const v = vergelijk(vorige, op.waarde, { entiteiten: def.entiteiten });
 
+  /* ---- d2 · DE LICENTIE, als eigen geval ----
+     Dit staat VOOR de bevestiging, zodat de wachtstand er is ook als het
+     proces tussen de bevestiging en het cyclus-einde wegvalt — dezelfde reden
+     waarom `zetDodeLetter()` meteen schrijft (bevinding B4). De versie wordt
+     wél bevestigd: de dataset zelf is geldig en de historie hoort te bestaan.
+     Wat dicht gaat, is de PUBLICATIE ervan, en dat is het rode cyclusoordeel
+     plus de wachtstand. */
+  const lic = v.licentie || null;
+  let licentiewijziging = null;
+  if (lic && (lic.stand === LICENTIE.GEWIJZIGD || lic.stand === LICENTIE.VERDWENEN)) {
+    licentiewijziging = {
+      taaksleutel: sleutel, bron: taak.bron, stand: lic.stand,
+      was: lic.was, nu: lic.nu, velden: lic.velden, waarom: lic.waarom,
+    };
+    zetLicentiewachtstand(o, licentiewijziging);
+    journaliseer(o, REGEL.LICENTIE_GEWIJZIGD, {
+      cyclus: cyclusId, bron: taak.bron, taaksleutel: sleutel,
+      stand: lic.stand, was: lic.was, nu: lic.nu, waarom: lic.waarom,
+    });
+  }
+
   /* ---- e · bevestigen: herlezen, hash vergelijken, dan aanwijzen ---- */
   const bev = bevestigVersie(o, sleutel, taak.taak_id, stage.hash);
   if (!bev.ok) throw new Error(`bevestiging geweigerd: ${bev.waarom}`);
@@ -1366,18 +1497,28 @@ async function verwerkBron(ctx, taak) {
      duren. Het is nadrukkelijk GEEN volledige herberekening: alleen profielen
      die deze bron werkelijk gebruiken komen in deze lijst. */
   const nooitBerekend = raak.ids.filter((id) => !P.actueleVersie(o, id));
-  const teHerberekenen = bronGewijzigd ? raak.ids : nooitBerekend;
+  /* DE DERDE REDEN OM TE REKENEN, en zij is een EXPLICIETE OPDRACHT en geen
+     gevolgtrekking: een volledige herverwerking (§35). Zij staat vooraan in de
+     voorwaarde omdat zij de twee andere redenen overbodig maakt — niet omdat
+     zij hen overschrijft. */
+  const teHerberekenen = (volledig || bronGewijzigd) ? raak.ids : nooitBerekend;
 
   if (bronGewijzigd) {
     journaliseer(o, REGEL.WIJZIGING, {
       cyclus: cyclusId, bron: taak.bron, aard: v.aard, samenvatting: vatSamen(v),
       nieuw: v.nieuw?.length ?? null, veranderd: v.veranderd?.length ?? null, verdwenen: v.verdwenen?.length ?? null,
       oneens,
+      volledige_herverwerking: volledig,
     });
   } else {
     journaliseer(o, REGEL.ONGEWIJZIGD, {
       cyclus: cyclusId, bron: taak.bron, hash: stage.hash, aard: v.aard, waarom: v.waarom,
       profielen_herberekend_omdat_nooit_berekend: nooitBerekend.length,
+      /* ZONDER DIT VELD IS EEN HERVERWERKINGSRONDE NIET TE VERANTWOORDEN. De
+         uitkomst — elk geraakt profiel opnieuw berekend — is gelijk aan die
+         van een bronwijziging die er niet was. */
+      volledige_herverwerking: volledig,
+      profielen_herberekend_omdat_volledig: volledig ? raak.ids.length : 0,
     });
   }
 
@@ -1387,6 +1528,7 @@ async function verwerkBron(ctx, taak) {
     te_herberekenen: teHerberekenen.length,
     nooit_berekend: nooitBerekend.length,
     bron_gewijzigd: bronGewijzigd,
+    volledige_herverwerking: volledig,
     herberekend: 0,
     overgeslagen: raak.voorraad - teHerberekenen.length,
     fouten: [],
@@ -1451,6 +1593,11 @@ async function verwerkBron(ctx, taak) {
     profielen,
     versies: versies(o, sleutel).length,
     oneens,
+    /* HET LICENTIEOORDEEL REIST MEE, altijd, en `licentiewijziging` is `null`
+       als er geen is. Een veld dat alleen bij een wijziging bestaat, leest bij
+       een gewone ronde als `undefined` en dus als "niet gemeten". */
+    licentie: lic,
+    licentiewijziging,
   };
 }
 

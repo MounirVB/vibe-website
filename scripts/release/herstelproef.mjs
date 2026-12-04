@@ -94,7 +94,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 /* ----------------------------------------------------------------------------
-   TWEE LAGEN VAN HET PRODUCT ZELF, en met opzet geen eigen nabootsing ervan.
+   DRIE LAGEN VAN HET PRODUCT ZELF, en met opzet geen eigen nabootsing ervan.
    ----------------------------------------------------------------------------
    `PROFIELVERSIE` bepaalt welke vorm van een gebiedsprofiel geldig is; zonder
    die waarde zou het versiemigratiescenario hieronder een verzonnen vorm
@@ -105,11 +105,25 @@ import { execFileSync } from 'node:child_process';
    meebouwt, meet haar eigen lezer; §7 verbiedt die tweede implementatie en
    hier zou zij ook het hele punt missen.
 
-   Beide imports zijn goedkoop gemeten (samen onder 0,1 s) en doen geen enkel
-   verzoek naar buiten.
+   DE SCHEDULEROPSLAG IS DE DERDE, en die kwam erbij omdat het onderdeel
+   'schedulerstaat' een VERZONNEN vorm klaarzette: `journaal.jsonl` met een
+   andere extensie dan het product gebruikt, en helemaal geen aanwijzerlaag.
+   `opslag()`, `stageerVersie()`, `bevestigVersie()`, `actueleWaarde()` en
+   `herstel()` komen daarom rechtstreeks uit `scripts/sync/scheduler/
+   opslag.mjs`. De aanroepen hieronder krijgen ALTIJD een `werkmap` binnen de
+   wegwerpmap mee; `STANDAARD_WERKMAP` van die module wordt nooit gebruikt.
+
+   Alle drie de imports zijn goedkoop gemeten (samen onder 0,1 s) en doen geen
+   enkel verzoek naar buiten.
 -------------------------------------------------------------------------- */
 import { PROFIELVERSIE } from '../rapport/gebiedsprofielen/profiel.mjs';
 import { voorraadpad, bestandenUitVoorraad, _vergeetVoorraad } from '../rapport/capaciteit/voorraad.mjs';
+import {
+  opslag as schedulerOpslag, journaliseer, zetTaak, zetDodeLetter, stageerVersie,
+  bevestigVersie, actueleVersie, actueleWaarde, versies as schedulerVersies,
+  bronnenInOpslag, herstel, schrijfAtomisch, journaal, REGEL, TAAKSTATUS,
+} from '../sync/scheduler/opslag.mjs';
+import { valideerProjecten, PROJECTENREGISTER } from '../sync/scheduler/taken.mjs';
 
 const DIT_BESTAND = fileURLToPath(import.meta.url);
 const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
@@ -848,41 +862,217 @@ export const ONDERDELEN = [
   {
     naam: 'schedulerstaat',
     dekt: 'Schedulerherstel',
-    wat: 'journaal, taakstaat, dode letters en gestageerde versies',
+    wat: 'de echte opslagvorm van de scheduler: journaal, taakstaat, dode letters, '
+      + 'retrystaat, de versiehistorie per bron en de aanwijzer `actueel.json`',
+    /* ========================================================================
+       DE VORM KOMT UIT HET PRODUCT, EN DAT WAS HIER NIET ZO.
+       ------------------------------------------------------------------------
+       Dit onderdeel fabriceerde `journaal.jsonl`, `taakstaat.json` en
+       `onderbroken/netbeheerders.json` in de wortel van de werkmap. Drie
+       gemeten afwijkingen van wat `scripts/sync/scheduler/opslag.mjs`
+       werkelijk wegschrijft:
+
+         1 · het journaal heet `journaal.ndjson` en niet `.jsonl`, en elke
+             regel draagt `t` plus een soort uit `REGEL` — een regel van soort
+             `BRON_GEMETEN` bestaat niet;
+         2 · de dode letters staan in ÉÉN bestand `dode-letters.json` naast
+             `retrystaat.json`, niet in een map `onderbroken/` in de wortel;
+         3 · en het zwaarste: de hele VERSIELAAG ontbrak. Per bron staat er
+             `bronnen/<bron>/` met `stage/`, `versies/<inhoudshash>.json` en de
+             AANWIJZER `actueel.json`.
+
+       DE AANWIJZER IS HET HELE PUNT. De kop van `opslag.mjs` noemt één
+       invariant: *"`actueel.json` verwijst nooit naar een onvolledige
+       versie."* Een herstel waarbij de aanwijzer terugkomt en de versie
+       waarnaar hij wijst NIET, is precies de fout die een herstelproef hoort
+       te vinden — en dat scenario was met de oude vorm niet te draaien. De
+       echte `herstel()` werd nooit aangeroepen.
+
+       ER DRAAIT GEEN CYCLUS. Dat hoeft ook niet: de staat wordt met de ECHTE
+       schrijvers van de module opgebouwd (`journaliseer`, `zetTaak`,
+       `zetDodeLetter`, `stageerVersie`, `bevestigVersie`), dus de vorm komt
+       uit het product en niet uit deze proef. Een volle cyclus kost minuten en
+       zou aan de HERSTELvraag niets toevoegen.
+
+       DE WAARDE IS EEN ECHTE DATASET. `scripts/projecten.json` is het register
+       van de taak `projecten_eigen`, en `valideerProjecten()` — de validatie
+       van het product — moet hem goedkeuren voordat hij hier de versielaag in
+       gaat. Zou die validatie vallen, dan staat dat in `ontbreekt` en komt
+       stap 1 er niet door.
+       ==================================================================== */
     zetKlaar: (bron) => {
-      /* De vorm komt uit `scripts/sync/scheduler/opslag.mjs`: een werkmap met
-         een journaal, een taakstaat en een map met dode letters. Deze proef
-         bootst die vorm na in plaats van een echte cyclus te draaien — een
-         cyclus duurt minuten en voegt aan de HERSTELvraag niets toe. */
-      mkdirSync(join(bron, 'onderbroken'), { recursive: true });
-      writeFileSync(join(bron, 'journaal.jsonl'), [
-        JSON.stringify({ soort: 'CYCLUS_START', op: '2026-12-03T08:00:00.000Z', cyclus: 1 }),
-        JSON.stringify({ soort: 'BRON_GEMETEN', op: '2026-12-03T08:00:12.000Z', bron: 'bestuurlijke_gebieden', hash: 'a1b2c3' }),
-        JSON.stringify({ soort: 'CYCLUS_EINDE', op: '2026-12-03T08:03:41.000Z', cyclus: 1, oordeel: 'PASS' }),
-      ].join('\n') + '\n');
-      writeFileSync(join(bron, 'taakstaat.json'), `${JSON.stringify({
-        'bestuurlijke_gebieden:1': { status: 'GEDAAN', pogingen: 1 },
-        'netbeheerders:1': { status: 'DODE_LETTER', pogingen: 3, waarom: 'bron gaf 503' },
+      const ontbreekt = [];
+      const o = schedulerOpslag({ werkmap: bron });
+
+      const registerpad = join(WORTEL, PROJECTENREGISTER);
+      if (!existsSync(registerpad)) {
+        ontbreekt.push(`${PROJECTENREGISTER} (bestaat niet)`);
+        return { toelichting: 'het projectenregister ontbreekt', ondergrens: 7, ontbreekt };
+      }
+      const eerste = JSON.parse(readFileSync(registerpad, 'utf8'));
+      const val = valideerProjecten(eerste);
+      if (!val.ok) {
+        ontbreekt.push(`${PROJECTENREGISTER} (afgekeurd door valideerProjecten: ${val.fouten.join('; ')})`);
+      }
+
+      /* DE TWEEDE VERSIE IS DE EERSTE MET ÉÉN VELD ANDERS. Zo ontstaan er twee
+         inhoudshashes en dus twee bestanden onder `versies/` — en alleen dan
+         kan de terugval van `herstel()` straks iets vinden om naar terug te
+         vallen. Het veld is een kopveld van de synchronisatie zelf en geen
+         projectgegeven. */
+      const tweede = { ...eerste, _synchronisatieronde: 2 };
+
+      const sleutel = 'projecten_eigen';
+      const cyclus = 'c1764835200000-0-1';
+      journaliseer(o, REGEL.CYCLUS_START, { cyclus, taken: [sleutel] });
+
+      for (const [n, waarde] of [[1, eerste], [2, tweede]]) {
+        const taakId = `${cyclus}-${sleutel}-r${n}`;
+        journaliseer(o, REGEL.TAAK_GESTART, { cyclus, taak_id: taakId, bron: sleutel });
+        const st = stageerVersie(o, sleutel, taakId, waarde);
+        const bev = bevestigVersie(o, sleutel, taakId, st.hash);
+        if (!bev.ok) ontbreekt.push(`ronde ${n} is niet bevestigd: ${bev.waarom}`);
+        zetTaak(o, taakId, {
+          status: TAAKSTATUS.GEREED, bron: sleutel, taaksleutel: sleutel, cyclus, pogingen: 1,
+        });
+      }
+
+      /* EEN DODE LETTER EN EEN WACHTSTAND, want die twee bestanden horen bij de
+         staat van een scheduler die een nacht met een storing achter zich
+         heeft. `zetDodeLetter()` journaliseert zelf. */
+      zetDodeLetter(o, {
+        bron: 'netbeheerder_register',
+        taak_id: `${cyclus}-netbeheerder_register`,
+        taaksleutel: 'netbeheerder_register',
+        waarom: 'de bron gaf HTTP 503',
+        pogingen: 3,
+        soort: 'TIJDELIJK',
+      });
+      schrijfAtomisch(o.retrypad, `${JSON.stringify({
+        netbeheerder_register: { pogingen: 3, volgende_poging: '2026-12-05T02:00:00.000Z' },
       }, null, 2)}\n`);
-      writeFileSync(join(bron, 'onderbroken', 'netbeheerders.json'), `${JSON.stringify({
-        bron: 'netbeheerders', taak_id: 'netbeheerders:1', waarom: 'bron gaf 503', pogingen: 3,
-      }, null, 2)}\n`);
+      journaliseer(o, REGEL.CYCLUS_EINDE, { cyclus, oordeel: 'ROOD', mislukt: 1 });
+
+      const a = actueleVersie(o, sleutel);
+      if (!a?.hash) ontbreekt.push('er is geen aanwijzing `actueel.json` opgebouwd');
+      const hoeveelVersies = schedulerVersies(o, sleutel).length;
+      if (hoeveelVersies < 2) ontbreekt.push(`er staan ${hoeveelVersies} versies onder versies/; twee zijn er nodig`);
+
       return {
-        toelichting: 'een journaal van drie regels, een taakstaat met een dode letter',
-        /* Drie bestanden: journaal, taakstaat en één dode letter. Verdwijnt er
-           één uit `zetKlaar`, dan dekt dit onderdeel stil minder. */
-        ondergrens: 3,
-        ontbreekt: [],
+        toelichting: `journaal.ndjson, taakstaat.json, dode-letters.json, retrystaat.json en `
+          + `${hoeveelVersies} bewaarde versies van ${sleutel} met de aanwijzer actueel.json`,
+        /* ZEVEN BESTANDEN: de vier staatsbestanden plus twee versies plus de
+           aanwijzer. Verdwijnt er één uit `zetKlaar`, dan dekt dit onderdeel
+           stil minder en valt stap 1. */
+        ondergrens: 7,
+        ontbreekt,
       };
     },
     maakStuk: (bron) => {
-      /* DE SCHADE DIE HET MEEST VOORKOMT: een proces dat halverwege wegvalt en
-         een half weggeschreven journaalregel achterlaat. */
-      const j = join(bron, 'journaal.jsonl');
-      const regels = readFileSync(j, 'utf8').split('\n');
-      writeFileSync(j, `${regels.slice(0, 2).join('\n')}\n{"soort":"CYCLUS_ST`);
-      rmSync(join(bron, 'taakstaat.json'));
-      return 'het journaal afgekapt midden in een regel, de taakstaat verwijderd';
+      const o = schedulerOpslag({ werkmap: bron });
+      const sleutel = 'projecten_eigen';
+      const schade = [];
+
+      /* 1 · DE AANWIJZER RAAKT LOS. De versie waarnaar `actueel.json` wijst
+         verdwijnt, de aanwijzer zelf blijft staan. Dat is de toestand na een
+         back-up die de aanwijzer wél en de versie niet heeft teruggezet, en
+         precies de invariant die `opslag.mjs` bewaakt. */
+      const a = actueleVersie(o, sleutel);
+      if (a?.hash) {
+        const p = join(bron, 'bronnen', sleutel, 'versies', `${a.hash}.json`);
+        if (existsSync(p)) {
+          rmSync(p);
+          schade.push(`de versie waarnaar actueel.json wijst (${a.hash.slice(0, 12)}…) verwijderd`);
+        }
+      }
+
+      /* 2 · EEN WEESBESTAND ONDER `stage/`. Een cyclus die tussen het stageren
+         en het bevestigen wegviel. `herstel()` hoort hem naar `onderbroken/` te
+         schuiven en nooit de actuele versie te laten worden. */
+      stageerVersie(o, sleutel, `${sleutel}-afgebroken`, { projecten: [], _halve_ronde: true });
+      schade.push('een gestageerde halve versie achtergelaten onder stage/');
+
+      /* 3 · HET JOURNAAL AFGEKAPT MIDDEN IN EEN REGEL — de schade die het
+         vaakst voorkomt bij een proces dat wegvalt. `journaal()` hoort die
+         staart in `kapot` te melden en niet te verzwijgen. */
+      const q = o.journaalpad;
+      const regels = readFileSync(q, 'utf8').split('\n').filter((r) => r.trim());
+      writeFileSync(q, `${regels.slice(0, 2).join('\n')}\n{"t":"2026-12-04T0`);
+      schade.push('het journaal afgekapt midden in een regel');
+
+      /* 4 · EN DE TAAKSTAAT OP UITVOEREND, zodat `herstel()` ook de taakkant
+         raakt: een taak die op UITVOEREND stond terwijl niemand hem uitvoert. */
+      zetTaak(o, `${sleutel}-afgebroken`, {
+        status: TAAKSTATUS.UITVOEREND, bron: sleutel, taaksleutel: sleutel,
+      });
+      schade.push('een taak op UITVOEREND achtergelaten');
+
+      return schade.join(', ');
+    },
+    /* ========================================================================
+       DE LEESHAAK ROEPT DE ECHTE `herstel()` AAN.
+       ------------------------------------------------------------------------
+       Niet `existsSync`: een bestand dat terugkomt op een pad waar de
+       scheduler niet kijkt, bestaat wel en doet niets. De haak meet drie
+       dingen met de lezers van de module zelf:
+
+         · lost `actueleWaarde()` de aanwijzer op naar een waarde? Op de
+           beschadigde staat hoort dat `null` te zijn — dat is de losgeraakte
+           aanwijzer;
+         · meldt `journaal()` een kapotte staart? Op de beschadigde staat hoort
+           dat er één te zijn;
+         · en wat doet `herstel()`? Op de beschadigde staat hoort hij een
+           weesstage op te ruimen EN een terugval te melden; op de
+           teruggezette staat hoort hij niets te vinden.
+
+       `herstel()` MUTEERT, en dat mag hier: `proef()` roept deze haak pas aan
+       NA de vingerafdruk van de beschadigde staat en NA de vergelijking van de
+       teruggezette staat. Hij draait bovendien uitsluitend binnen de
+       wegwerpmap, want `werkmap` is altijd `bron`.
+       ==================================================================== */
+    leest: (bron) => {
+      const o = schedulerOpslag({ werkmap: bron });
+      const sleutel = 'projecten_eigen';
+
+      const bronnen = bronnenInOpslag(o);
+      if (!bronnen.includes(sleutel)) {
+        return { ok: false, toelichting: `de bron ${sleutel} staat niet in de opslag; herstel() heeft niets om te lezen` };
+      }
+
+      /* EERST METEN, DAN HERSTELLEN. Omgekeerd zou `herstel()` de losgeraakte
+         aanwijzer al hebben gerepareerd en zou deze haak nooit NEE zeggen. */
+      const waardeVoor = actueleWaarde(o, sleutel);
+      const j = journaal(o);
+      const h = herstel(o, {
+        slotbewijs: 'de herstelproef draait zonder slot; er is geen vorige houder gemeten',
+      });
+
+      const losgeraakt = waardeVoor === null;
+      const kapotteStaart = j.kapot > 0;
+      const opgeruimd = h.weesstages.length;
+      const teruggevallen = h.teruggevallen.length;
+
+      const samen = `herstel(): ${opgeruimd} weesstage(s), ${teruggevallen} terugval(len), `
+        + `${h.taken.length} onderbroken taak(en); journaal: ${j.regels.length} regels en `
+        + `${j.kapot} kapotte staart(en)`;
+
+      if (losgeraakt || kapotteStaart) {
+        return {
+          ok: false,
+          toelichting: `${losgeraakt ? 'actueel.json wijst naar een verdwenen versie' : 'het journaal is afgekapt'}`
+            + ` — ${samen}`,
+        };
+      }
+      if (!waardeVoor || !Array.isArray(waardeVoor.projecten) || waardeVoor.projecten.length === 0) {
+        return { ok: false, toelichting: `de actuele versie draagt geen projecten — ${samen}` };
+      }
+      if (opgeruimd > 0 || teruggevallen > 0) {
+        return { ok: false, toelichting: `de staat was niet heel — ${samen}` };
+      }
+      return {
+        ok: true,
+        toelichting: `${waardeVoor.projecten.length} projecten uit de actuele versie, en ${samen}`,
+      };
     },
   },
   {

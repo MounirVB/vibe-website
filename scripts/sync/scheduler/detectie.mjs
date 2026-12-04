@@ -43,6 +43,112 @@ export const AARD = {
   NIEUW: 'NIEUW',                                // er was nog geen vorige versie
 };
 
+/* ============================================================================
+   DE LICENTIE IS EEN EIGEN GEVAL EN GEEN ENVELOPVELD
+   ----------------------------------------------------------------------------
+   HET GEMETEN GAT. Alleen het ONTBREKEN van een licentie werd afgekeurd:
+   `taken.mjs::valideer*()` toetst aanwezigheid en `haalBestuurlijkeGebieden()`
+   geeft PERMANENT bij een ontbrekende licentieverwijzing. Een licentie die
+   VERANDERT kwam uitsluitend uit `envelopverschillen()`, naast
+   `aantal_gemeenten` en `ophaaldatum`, en er hing geen enkel gevolg aan.
+
+   WAAROM DAT ERGER IS DAN EEN ONTBREKENDE LICENTIE. Een ontbrekende licentie
+   valt op: de validatie keurt de bron af en de cyclus wordt rood. Een licentie
+   die van CC BY naar een restrictievere voorwaarde gaat, levert een
+   VOLWAARDIGE, geldige dataset op die stil in een klantdocument belandt onder
+   een gebruiksrecht dat niemand heeft gelezen. De bron is dan niet kapot; het
+   RECHT is veranderd, en dat is een besluit van een mens.
+
+   DE VELDNAMEN ZIJN GEMETEN EN NIET BEDACHT. Op 4 december 2026 op de
+   gecommitte registers:
+
+     data/geo/bestuurlijke-gebieden.json   `licentie`, `licentie_url`
+     data/bewijs/netbeheerders.json        `licentie_netbeheergebieden`
+     data/bewijs/vestigingen.json          `licentie`
+     data/bewijs/bedrijfstakken.json       `licentie`
+
+   `data/geo/gemeenten.json` en `scripts/projecten.json` dragen er geen; dat is
+   juist. De Locatieserver heeft geen licentieverklaring (daarom bestaat
+   `bestuurlijke_gebieden` ernaast) en het projectenregister is van ons.
+   ========================================================================== */
+
+/** De licentievelden die de registers werkelijk dragen. */
+export const LICENTIEVELDEN = Object.freeze([
+  'licentie',
+  'licentie_url',
+  'licentie_netbeheergebieden',
+]);
+
+/** De vier standen van een licentie tussen twee versies. */
+export const LICENTIE = {
+  ONGEWIJZIGD: 'ONGEWIJZIGD',
+  GEWIJZIGD: 'GEWIJZIGD',
+  VERDWENEN: 'VERDWENEN',
+  /* GEEN VIJFDE STAND VOOR 'ERBIJ GEKOMEN'. Een bron die een licentie KRIJGT
+     waar er geen was, is een verruiming van het recht en geen beperking; die
+     komt als GEWIJZIGD langs met `was: null`. */
+  NIEUW: 'NIEUW',
+};
+
+/**
+ * De licentie van een waarde, uit de velden die de registers dragen.
+ *
+ * `aanwezig` is een EIGEN veld en niet `Boolean(licentie)`: een lege string is
+ * geen licentie, en een afwezige waarde die als waarde leest, is valkuil 4.
+ */
+export function licentiestand(waarde) {
+  const velden = {};
+  for (const veld of LICENTIEVELDEN) {
+    const v = waarde && typeof waarde === 'object' ? waarde[veld] : undefined;
+    if (typeof v === 'string' && v.trim()) velden[veld] = v.trim();
+  }
+  const namen = Object.keys(velden);
+  return {
+    aanwezig: namen.length > 0,
+    velden,
+    /* DE EERSTE GEVULDE UIT `LICENTIEVELDEN`, in de orde van die lijst. Zo is
+       `licentie` de naam en `licentie_url` de terugval, en niet andersom. */
+    licentie: namen.length ? velden[LICENTIEVELDEN.find((v) => velden[v])] : null,
+  };
+}
+
+/**
+ * Het licentieoordeel tussen twee versies van dezelfde bron.
+ *
+ * Er is geen vorige versie → NIEUW, en dat is uitdrukkelijk GEEN wijziging:
+ * anders zou elke grondlegging een licentiewijziging melden en de eerste
+ * cyclus van elke verse werkmap rood zijn.
+ */
+export function licentieoordeel(vorige, nieuwe) {
+  const toen = licentiestand(vorige);
+  const nu = licentiestand(nieuwe);
+  if (vorige === null || vorige === undefined) {
+    return {
+      stand: LICENTIE.NIEUW, was: toen.licentie, nu: nu.licentie, velden: nu.velden,
+      waarom: 'er was nog geen vorige versie van deze bron; de licentie is daarmee niet veranderd',
+    };
+  }
+  if (toen.aanwezig && !nu.aanwezig) {
+    return {
+      stand: LICENTIE.VERDWENEN, was: toen.licentie, nu: null, velden: nu.velden,
+      waarom: `de bron droeg '${toen.licentie}' en draagt nu geen licentieveld meer; zonder `
+        + 'aantoonbaar gebruiksrecht mag geen veld van deze bron in een klantdocument',
+    };
+  }
+  const zelfde = JSON.stringify(toen.velden) === JSON.stringify(nu.velden);
+  if (zelfde) {
+    return {
+      stand: LICENTIE.ONGEWIJZIGD, was: toen.licentie, nu: nu.licentie, velden: nu.velden,
+      waarom: 'de licentievelden zijn onveranderd',
+    };
+  }
+  return {
+    stand: LICENTIE.GEWIJZIGD, was: toen.licentie, nu: nu.licentie, velden: nu.velden,
+    waarom: `het gebruiksrecht van deze bron is veranderd van '${toen.licentie}' naar `
+      + `'${nu.licentie}'; wat er onder de oude voorwaarde is uitgegeven, valt daar niet onder`,
+  };
+}
+
 /**
  * De RUWE hash: alles mee, inclusief de vluchtige velden en de sleutelorde.
  *
@@ -164,6 +270,11 @@ export function vergelijk(vorige, nieuwe, { entiteiten = null } = {}) {
         : aard === AARD.NIEUW
           ? 'er was nog geen vorige versie van deze bron in de opslag'
           : 'de inhoudshash verschilt: dit is een echte wijziging',
+    /* HET LICENTIEOORDEEL STAAT IN DE BASIS en niet in `entiteitsdetectie`: een
+       licentie is geen entiteit en hij hoort ook te worden gemeld voor een bron
+       waarvoor het register geen entiteitenpad beschrijft. Zie de kop van
+       `licentieoordeel()`. */
+    licentie: licentieoordeel(vorige, nieuwe),
   };
 
   if (!entiteiten) {

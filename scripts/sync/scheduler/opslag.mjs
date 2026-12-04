@@ -111,6 +111,13 @@ export const REGEL = {
   HERSTEL_TAAK: 'HERSTEL_TAAK',
   HERSTEL_TERUGVAL: 'HERSTEL_TERUGVAL',
   DODE_LETTER: 'DODE_LETTER',
+  /* DE LICENTIE ALS EIGEN GEVAL, en twee soorten en niet één. Een gewijzigd
+     gebruiksrecht is een gebeurtenis van de bron; het AKKOORD erop is een
+     handeling van een mens. Wie die twee op één soort zet, kan later niet
+     nalezen wie wat heeft geaccepteerd. Zie `licentieoordeel()` in
+     detectie.mjs en `licentiewachtstand()` hieronder. */
+  LICENTIE_GEWIJZIGD: 'LICENTIE_GEWIJZIGD',
+  LICENTIE_AKKOORD: 'LICENTIE_AKKOORD',
   /* HET SLOT OP DE WERKMAP, vijf soorten en niet één. Een slot dat alleen
      "genomen" en "vrijgegeven" journaliseert, verzwijgt precies de twee regels
      die een beheerder nodig heeft: dat een cyclus NIET is gedraaid omdat een
@@ -367,6 +374,88 @@ export function wisDodeLetter(o, bron, { taaksleutel = null, ookNaamloos = false
   });
   schrijfAtomisch(o.dodeletterpad, `${JSON.stringify(lijst, null, 2)}\n`);
   return lijst;
+}
+
+/* ====================================================== licentiewachtstand */
+
+/** De bestandsnaam van de wachtstand, zodat een toets hem niet hoeft te raden. */
+export const LICENTIEWACHTSTAND = 'licentie-wachtstand.json';
+
+const licentiepad = (o) => join(o.werkmap, LICENTIEWACHTSTAND);
+
+/**
+ * DE PUBLICATIEPOORT BIJ EEN LICENTIEWIJZIGING, en zij staat hier bij de dode
+ * letters omdat zij dezelfde soort staat is: persistente werkmapstaat die een
+ * volgende cyclus moet kunnen lezen.
+ *
+ * WAAROM ZIJ MOET BLIJVEN STAAN. Een licentiewijziging is precies ÉÉN cyclus
+ * lang te zien: in de volgende ronde is de nieuwe licentie de BEKENDE licentie,
+ * de inhoudshash is gelijk, en `vergelijk()` meldt ONGEWIJZIGD. Zonder iets op
+ * schijf zou de cyclus dan weer groen zijn en zou de wijziging ongemerkt zijn
+ * gepasseerd — hetzelfde patroon als de dode letter die na een herstart leeg
+ * was (zie `dodeLetters()`).
+ *
+ * WAAROM ZIJ NIET IN `licentiepoort.mjs` STAAT. Er zijn in deze repository al
+ * twee bestanden met die naam — `scripts/rapport/licentiepoort.mjs` voor het
+ * gerenderde rapport en `scripts/authority/producten/licentiepoort.mjs` voor de
+ * Authority-producten. Een derde ernaast wordt de zwakste van de drie, want hij
+ * erft geen verbetering van de andere twee.
+ */
+export function licentiewachtstand(o) {
+  return leesJson(licentiepad(o), []);
+}
+
+/**
+ * Een licentiewijziging in de wachtstand zetten. PER TAAKSLEUTEL.
+ *
+ * Twee taken kunnen dezelfde bron hebben (`cbs_vestigingen` en
+ * `cbs_bedrijfstakken` dragen beide bron `cbs`), en hun registers kunnen een
+ * verschillende licentie dragen. Een wachtstand per BRON zou de ene taak op het
+ * akkoord van de andere laten passeren — dezelfde fout die bij de dode letters
+ * is gerepareerd.
+ */
+export function zetLicentiewachtstand(o, {
+  taaksleutel, bron = null, stand, was = null, nu = null, velden = {}, waarom = null,
+}) {
+  veilig(taaksleutel, 'taaksleutel');
+  const lijst = licentiewachtstand(o).filter((x) => x.taaksleutel !== taaksleutel);
+  lijst.push({
+    taaksleutel,
+    bron: bron || taaksleutel,
+    stand,
+    was,
+    nu,
+    velden,
+    waarom: waarom || null,
+    sinds: new Date().toISOString(),
+  });
+  schrijfAtomisch(licentiepad(o), `${JSON.stringify(lijst, null, 2)}\n`);
+  return lijst;
+}
+
+/**
+ * Een wachtstand opheffen — ALLEEN met een grond.
+ *
+ * Een poort die opengaat zonder dat iemand opschrijft waarom, is geen poort.
+ * De grond komt in `journaal.ndjson` terecht, zodat later na te lezen is wie
+ * welk gebruiksrecht heeft geaccepteerd.
+ */
+export function wisLicentiewachtstand(o, taaksleutel, { door = null, grond = null } = {}) {
+  if (!grond || !String(grond).trim()) {
+    throw new Error('een licentieakkoord vraagt een `grond`: zonder opgeschreven reden is de '
+      + 'wachtstand een formaliteit en geen poort');
+  }
+  const lijst = licentiewachtstand(o);
+  const weg = lijst.filter((x) => x.taaksleutel === taaksleutel);
+  const over = lijst.filter((x) => x.taaksleutel !== taaksleutel);
+  schrijfAtomisch(licentiepad(o), `${JSON.stringify(over, null, 2)}\n`);
+  for (const x of weg) {
+    journaliseer(o, REGEL.LICENTIE_AKKOORD, {
+      taaksleutel: x.taaksleutel, bron: x.bron, stand: x.stand, was: x.was, nu: x.nu,
+      door: door || null, grond: String(grond),
+    });
+  }
+  return over;
 }
 
 /* ====================================================== versies per bron */

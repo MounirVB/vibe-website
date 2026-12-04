@@ -160,16 +160,28 @@ nagemeten toetsbundel:
 | dashboardautorisatie | de niveauroutes zonder sleutelgrendel mounten |
 | attributie / CRM-identificatie | `herkomst_url` en `campagne` schrappen |
 | secrets | de detectieproef altijd laten slagen |
+| CTA-nulmeting | de onveranderlijkheid van de nulmeting uitzetten |
+| conversie-integratie | de droogloopmelding van de terugdraai weghalen |
 
-**Elf van de achttien klassen zijn gedekt. De zeven die dat niet zijn, staan in
-de code met per klasse de reden**, en de mutatieproef drukt ze zelf af — want
-'11 van de 18' zonder noemer is precies het soort cijfer waar dit project zich
-van onderscheidt. Kort: drie klassen (CTA-nulmeting, conversie-integratie,
-zoekintentie) liggen in de SEO-laag waar gelijktijdig werd gewerkt; twee
-(scheduler, dependency graph) hebben hun eigen mutantcontrole in
-`scripts/sync/` maar buiten deze centrale set; en twee (geografische
-koppelingen, publicatiepoorten) vragen eerst een nagemeten bundel
-respectievelijk een aanpassing van de kopieerstap van het harnas.
+**Dertien van de achttien klassen zijn gedekt. De vijf die dat niet zijn, staan
+in de code met per klasse de reden**, en de mutatieproef drukt ze zelf af —
+want een telling zonder noemer is precies het soort cijfer waar dit project
+zich van onderscheidt. De telling staat nergens als getal: `mutatieproef.mjs`
+rekent `18 - KLASSEN_63_ONGEDEKT.length` uit de lijst zelf.
+
+CTA-nulmeting en conversie-integratie zijn op 4 december 2026 ERBIJ GEKOMEN.
+Hun grond was dat er gelijktijdig in de SEO-laag werd gewerkt — een
+planningsgrond, geen technische. Beide mutanten zijn in een eigen werkboom
+geplaatst, op hun bundel gedraaid en gedood: de CTA-mutant maakt 5 van de 12
+toetsen in `scripts/seo/test/cta-nulmeting.test.mjs` rood, de
+conversie-mutant 1 van de 10 in
+`scripts/seo/test/integratie-duurzaamheid.test.mjs`.
+
+Van de vijf die overblijven: één (zoekintentie) ligt in dezelfde SEO-laag maar
+wacht op een nagemeten bundel; twee (scheduler, dependency graph) hebben hun
+eigen mutantcontrole in `scripts/sync/` maar buiten deze centrale set; en twee
+(geografische koppelingen, publicatiepoorten) vragen eerst een nagemeten
+bundel respectievelijk een aanpassing van de kopieerstap van het harnas.
 
 ---
 
@@ -740,7 +752,7 @@ in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
 |---|---|
 | **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten |
 | **B · gereed voor echte externe integratietests** | CRM, e-mail en de opvolglaag — adapters bestaan en zijn op een testadapter bewezen; er is nooit met de echte dienst gesproken |
-| **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, back-up en herstel |
+| **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, en back-up en herstel — die laatste op `opslagbackup.mjs --proef` PASS plus `herstelproef.mjs` 9/9, niet op de proef alleen |
 | **D · gereed voor publieke activering** | **nergens bereikt** — dat vraagt de besluiten uit de directie-actielijst |
 | **E · volledig operationeel in productie** | **nergens bereikt — er is niets uitgerold** |
 

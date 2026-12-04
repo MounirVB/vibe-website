@@ -147,17 +147,20 @@ nieuwe schone branch zonder die commit wordt gepusht.
 omdat één bron beter is dan twee.
 
 **Voorbereide configuratie.** `railpack.json` met de exclude-lijst; de negen
-controles van §58 staan op GOED 9/9; de herstelproef op HERSTELD 7/7 met een
+controles van §58 staan op GOED 9/9; de herstelproef op HERSTELD 9/9 met een
 geldige negatieve proef. Het commando voor de releasebranch wordt door
 `node scripts/release/releasebranch.mjs` afgedrukt en **niet uitgevoerd**.
 
 **Exacte uitvoeringsstappen.**
 1. `node scripts/release/releasebranch.mjs` — moet 9/9 geven.
-2. `node scripts/release/herstelproef.mjs` — moet 7/7 met negatieve proef GOED
+2. `node scripts/release/herstelproef.mjs` — moet 9/9 met negatieve proef GOED
    geven.
-3. `node scripts/toets.mjs` — moet 0 fouten geven.
-4. Maak de branch met het commando dat stap 1 afdrukt.
-5. Lees V1 en V7 in `docs/RELEASE-VOORWAARDEN.md` en volg de stappen daar.
+3. `node scripts/release/opslagbackup.mjs --proef` — moet PASS geven. Dit is de
+   back-upVOORZIENING (manifest, incrementele ronde, integriteitscontrole,
+   bewaartermijn); de herstelproef uit stap 2 is de proef daarop.
+4. `node scripts/toets.mjs` — moet 0 fouten geven.
+5. Maak de branch met het commando dat stap 1 afdrukt.
+6. Lees V1 en V7 in `docs/RELEASE-VOORWAARDEN.md` en volg de stappen daar.
 
 **Verwachte benodigde tijd.** De drie poorten: ongeveer tien minuten samen. De
 uitrol zelf: zie V1.
@@ -171,8 +174,10 @@ echte Chrome is nagemeten — en de controle onder V1 in
 `docs/RELEASE-VOORWAARDEN.md`.
 
 **Rollback.** Zie de terugvalparagraaf onder V1 in dat bestand. De
-rollback van een boomtoestand is lokaal geproefd:
-`herstelproef.mjs`, onderdeel 7, zet een beschadigde boom bit voor bit terug.
+rollback van een boomtoestand is lokaal geproefd: `herstelproef.mjs`, het
+onderdeel `release-rollback`, zet een beschadigde boom bit voor bit terug. Een
+NUMMER staat hier niet meer: de lijst van §60 is sinds deze ronde gegroeid en
+onderdeel 7 is nu `schedulerstaat`, niet de rollback.
 
 ---
 

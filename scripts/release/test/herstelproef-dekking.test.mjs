@@ -183,6 +183,158 @@ describe('de vingerafdruk van een database onderscheidt leeg van afwezig', () =>
   });
 });
 
+/* ==========================================================================
+   HET DOSSIER MAG GEEN ANDER AANTAL NOEMEN DAN DE PROEF DRAAIT
+   --------------------------------------------------------------------------
+   HET GEMETEN GAT (G-e7252f1e). `releaseplan.md` zette 'back-ups / herstel /
+   rollback' op 'C · gereed voor gecontroleerde deployment' met als enige
+   bewijs "herstelproef.mjs, 7/7 teruggezet", en `eindrapport.md` noemde
+   'back-up en herstel' in dezelfde C-rij. Twee dingen waren daaraan mis, en
+   beide zijn in deze sessie gemeten:
+
+     1 · DE NOEMER WAS VEROUDERD. De proef draagt negen onderdelen
+         (`PARAGRAAF_60.length`); het dossier beweerde zeven. Dat is valkuil 7:
+         een toelichting die iets anders belooft dan de code doet. Vier plekken
+         in drie dossierstukken droegen dat getal.
+     2 · HET BEWIJS WAS HET VERKEERDE. Negen wegwerpmappen die rondgaan,
+         bewijzen dat een kopie een kopie is. Zij bewijzen geen
+         BACK-UPVOORZIENING: geen manifest, geen incrementele ronde, geen
+         integriteitscontrole, geen bewaartermijn. Die voorziening bestaat
+         inmiddels wél — `scripts/release/opslagbackup.mjs` — en de C-rij hoort
+         haar te noemen in plaats van alleen de proef.
+
+   DEZE TOETS SCHRIJFT GEEN GETAL OP. De noemer komt uit `PARAGRAAF_60`, die
+   op haar beurt door de toetsen hierboven tegen de opdracht wordt gelegd. Een
+   getal hier zou bij een tiende §60-onderdeel rood worden op een uitbreiding
+   in plaats van op een afwijking.
+   ========================================================================== */
+describe('het dossier noemt dezelfde noemer als de proef draait', () => {
+  /** De dossierstukken die een CURRENTE uitspraak over de proef doen. */
+  const STUKKEN = ['releaseplan.md', 'eindrapport.md', 'directie-actielijst.md'];
+
+  /** De telwoorden die in deze dossiers voorkomen, één tot twaalf. */
+  const TELWOORD = Object.freeze({
+    1: 'één', 2: 'twee', 3: 'drie', 4: 'vier', 5: 'vijf', 6: 'zes',
+    7: 'zeven', 8: 'acht', 9: 'negen', 10: 'tien', 11: 'elf', 12: 'twaalf',
+  });
+
+  /**
+   * Elke uitspraak over de herstelproef, per dossierstuk.
+   *
+   * Alleen het deel van de regel NA het woord `herstelproef` wordt gelezen.
+   * Dezelfde regel draagt soms ook `releasebranch.mjs 9/9`, en dat is een
+   * andere noemer; wie de hele regel leest, meet twee poorten door elkaar.
+   */
+  function uitspraken() {
+    const uit = [];
+    for (const stuk of STUKKEN) {
+      const pad = join(WORTEL, 'docs', 'strategisch-dossier', stuk);
+      if (!existsSync(pad)) continue;
+      const regels = readFileSync(pad, 'utf8').split('\n');
+      regels.forEach((regel, i) => {
+        const bij = regel.toLowerCase().indexOf('herstelproef');
+        if (bij === -1) return;
+        uit.push({ stuk, regelnummer: i + 1, staart: regel.slice(bij), regel });
+      });
+    }
+    return uit;
+  }
+
+  test('er zijn uitspraken om te meten — anders meet deze toets niets', () => {
+    assert.ok(uitspraken().length > 0,
+      'geen enkel dossierstuk noemt de herstelproef; dan is er niets te vergelijken');
+  });
+
+  test('geen dossierstuk noemt een ANDER aantal onderdelen in cijfers', () => {
+    const fout = [];
+    for (const u of uitspraken()) {
+      for (const m of u.staart.matchAll(/(\d+)\s*\/\s*(\d+)/g)) {
+        if (Number(m[2]) !== PARAGRAAF_60.length) {
+          fout.push(`${u.stuk}:${u.regelnummer} zegt ${m[0]} en de proef draait ${PARAGRAAF_60.length} onderdelen`);
+        }
+      }
+    }
+    assert.deepEqual(fout, [],
+      `het dossier noemt een andere noemer dan de proef draait:\n  ${fout.join('\n  ')}`);
+  });
+
+  test('geen dossierstuk noemt een ANDER aantal onderdelen in telwoorden', () => {
+    const juist = TELWOORD[PARAGRAAF_60.length];
+    assert.ok(juist, `er is geen telwoord voor ${PARAGRAAF_60.length}; vul TELWOORD aan`);
+    const fout = [];
+    for (const u of uitspraken()) {
+      for (const [n, woord] of Object.entries(TELWOORD)) {
+        if (Number(n) === PARAGRAAF_60.length) continue;
+        const patroon = new RegExp(`\\b${woord}\\s+onderdel`, 'i');
+        if (patroon.test(u.staart)) {
+          fout.push(`${u.stuk}:${u.regelnummer} zegt '${woord} onderdelen' en het zijn ${juist}`);
+        }
+      }
+    }
+    assert.deepEqual(fout, [],
+      `het dossier noemt een ander telwoord dan de proef draait:\n  ${fout.join('\n  ')}`);
+  });
+
+  test('geen dossierstuk verwijst naar een onderdeel bij NUMMER', () => {
+    /* `directie-actielijst.md` droeg "herstelproef.mjs, onderdeel 7, zet een
+       beschadigde boom bit voor bit terug". Onderdeel 7 is sinds de
+       databasekant erbij kwam `schedulerstaat`; de rollback staat op 9. Een
+       verwijzing bij positie verschuift stil zodra de lijst groeit, en dan
+       belooft het dossier bewijs over iets anders. Een verwijzing bij NAAM
+       niet. */
+    const fout = [];
+    for (const u of uitspraken()) {
+      const m = u.staart.match(/onderdeel\s+(\d+)/i);
+      if (m) fout.push(`${u.stuk}:${u.regelnummer} noemt 'onderdeel ${m[1]}' in plaats van de naam`);
+    }
+    assert.deepEqual(fout, [],
+      `het dossier verwijst naar een onderdeel bij positie:\n  ${fout.join('\n  ')}`);
+  });
+});
+
+/* ==========================================================================
+   DE C-RIJ VAN 'BACK-UPS / HERSTEL / ROLLBACK' NOEMT DE VOORZIENING
+   ========================================================================== */
+describe('de back-upstand in het dossier rust op de back-upvoorziening', () => {
+  const VOORZIENING = join(WORTEL, 'scripts', 'release', 'opslagbackup.mjs');
+
+  test('de voorziening bestaat werkelijk, met de vier handelingen', () => {
+    /* VALKUIL 7 ANDERSOM: eerst meten dat de voorziening bestaat voordat het
+       dossier haar mag noemen. Een rij die naar een niet-bestaand bestand
+       verwijst, is geen bewijs maar een belofte. */
+    assert.ok(existsSync(VOORZIENING),
+      'scripts/release/opslagbackup.mjs bestaat niet; dan mag geen dossierstuk een back-upvoorziening claimen');
+    const bron = readFileSync(VOORZIENING, 'utf8');
+    for (const vlag of ['--maak', '--controleer', '--herstel', '--ruim']) {
+      assert.ok(bron.includes(vlag),
+        `de voorziening kent de handeling ${vlag} niet; zonder die vier is er geen back-upKETEN`);
+    }
+  });
+
+  test("de C-rij 'back-ups / herstel / rollback' noemt de voorziening en niet alleen de proef", () => {
+    const pad = join(WORTEL, 'docs', 'strategisch-dossier', 'releaseplan.md');
+    assert.ok(existsSync(pad), 'releaseplan.md ontbreekt; dan is er geen stand om te toetsen');
+    const regels = readFileSync(pad, 'utf8').split('\n');
+    const rij = regels.find((r) => /back-ups\s*\/\s*herstel\s*\/\s*rollback/i.test(r));
+    assert.ok(rij, "de rij 'back-ups / herstel / rollback' staat niet meer in releaseplan.md");
+    assert.match(rij, /opslagbackup\.mjs/,
+      'de rij draagt alleen de herstelproef als bewijs. Negen wegwerpmappen die rondgaan bewijzen dat '
+      + 'een kopie een kopie is, niet dat er een back-upvoorziening met manifest, incrementele ronde, '
+      + `integriteitscontrole en bewaartermijn is. Gemeten rij: ${rij.trim()}`);
+  });
+
+  test("de C-rij van het eindrapport noemt 'back-up en herstel' niet zonder de voorziening", () => {
+    const pad = join(WORTEL, 'docs', 'strategisch-dossier', 'eindrapport.md');
+    assert.ok(existsSync(pad), 'eindrapport.md ontbreekt');
+    const regels = readFileSync(pad, 'utf8').split('\n');
+    const rij = regels.find((r) => /gereed voor gecontroleerde deployment/i.test(r) && /back-up/i.test(r));
+    if (!rij) return; /* noemt het eindrapport back-up niet in de C-rij, dan is er niets te eisen */
+    assert.match(rij, /opslagbackup/,
+      'de C-rij van het eindrapport noemt back-up en herstel zonder de voorziening te noemen die die '
+      + `stand draagt. Gemeten rij: ${rij.trim()}`);
+  });
+});
+
 describe('de negatieve proef blijft kunnen falen', () => {
   test('een beschadigde back-up levert een afwijkende vingerafdruk', () => {
     const r = negatieveProef();
