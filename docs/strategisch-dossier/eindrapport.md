@@ -277,6 +277,165 @@ is uitgebreid en de poort niet verzwakt.
 
 ---
 
+## 3a-bis · §15 tot §18 — de vier rondes van de Mandatory Completion Order
+
+**Status van deze paragraaf:** gemeten op 4 december 2026, na het samenvoegen van
+ronde 3.
+
+### §7 · De eenentwintig opnieuw gemeten, buiten hun bewijsveld om
+
+De order verbiedt een hermeting uit het bewijsveld, en met reden: dat veld is
+proza dat ik zelf heb getypt. Een requirement dat zijn eigen bewijs levert, meet
+zichzelf.
+
+Gemeten is daarom iets wat niet in het register staat: **raakt de toets die een
+requirement noemt de implementatie die datzelfde requirement noemt?** Uitslag
+21 van 21 gekoppeld, en de 19 genoemde toetsbestanden samen 456 van 458 groen
+met 2 skipped.
+
+De eerste uitslag van dat meetscript was zelf fout, en op de vorm die deze
+sessie elf keer de oorzaak was. `requirements.mjs` bevat álle implementatiepaden
+als gegeven, dus kreeg elke toets die het register importeert via de tekstroute
+een treffer op elk willekeurig pad: `matrix.test.mjs` "raakte" `kostenmodel.mjs`,
+een module waar zij niets mee doet. Het register keurde zijn eigen verwijzingen
+goed. De tekstroute slaat de registerbestanden nu over; de importroute loopt er
+nog wel over, want dát het register wordt geïmporteerd is een echt feit.
+
+Negen geplante fouten bewijzen dat de meting rood wordt, met twee
+spiegelgevallen tegen te streng zijn.
+
+### §16 · De 397 pagina's opnieuw gegenereerd, en een poort per pagina
+
+De gecommitte HTML liep ruim achter op de generator: 8.696 regels erbij, 5.363
+eraf over 398 bestanden. De verbeteringen uit de reviewrondes zaten in de
+generator en waren nooit uitgerold.
+
+Daaronder zat de reparatie van de GEO-review van 3 december, en die is het
+vermelden waard: op **326 van de 337** gemeentepagina's stond `areaServed` op die
+gemeente, terwijl de zichtbare tekst op diezelfde pagina zegt dat Vibe daar nog
+geen project heeft opgeleverd. Gestructureerde data die de pagina tegenspreekt is
+het ergste soort — een generatief zoeksysteem antwoordt dan "Vibe levert in
+Stadskanaal" op een pagina die dat ontkent.
+
+**De §16-poort** meet dertien aspecten PER PAGINA in vier gradaties. Dat is de
+andere as dan `audit.mjs`, die per onderwerp over de hele site meet; een pagina
+met twaalf goede aspecten en één fout aspect is nu als geheel zichtbaar in plaats
+van als een regel in poort 4 en een regel in poort 7.
+
+| | |
+|---|---|
+| gemeentepagina's | **337** — 326 zonder eigen project, 11 met |
+| PUBLICATIEKLAAR | **337** |
+| GEBLOKKEERD | **0** |
+| toetsen op de poort | 33, waarvan dertien geplante defecten |
+
+De poort publiceert niets, en dat staat niet alleen in haar kop: een toets leest
+de CODE en weigert elke schrijfactie. Een poort die zijn eigen oordeel mag
+doorvoeren, is geen poort.
+
+**Drie van de dertien aspecten zaten in de eerste versie fout, en alle drie gaven
+een VALSE bevinding.** `areaserved` vroeg precies de claim terug die de GEO-review
+als ongegrond had geschrapt — een checklijstpunt letterlijk toepassen vroeg de
+onwaarheid terug. `metadata` leidde de gemeentenaam uit de slug af, dus "Aa En
+Hunze" tegen "Aa en Hunze": 56 pagina's rood, alle meerwoordig. En
+`licentiepoort` vergeleek het DOMEIN van de bron, terwijl een register het
+API-endpoint vastlegt en een pagina de mensleesbare vindplaats aanhaalt — twee
+domeinen, één bron, 337 van 337 rood.
+
+En toen vond die poort een echt gat: `data/bewijs/bedrijventerreinen.json` noemde
+de IBIS-licentie in proza maar niet het kenmerk dat de pagina's aanhalen. Het
+kenmerk stond hardgecodeerd in de generator. Nu staat het in het register en
+leest de generator het daar.
+
+### §17 · De bestaande pagina's heraccepteerd
+
+De CTA-nulmeting is **ongemoeid** gebleven — die mag alleen veranderen wanneer er
+pagina's bij komen, en dat gebeurde niet. De classificatie meldde 393 pagina's
+VERANDERD en **0 HERGECLASSIFICEERD**: de vingerafdrukken liepen achter, de
+betekenis is niet verschoven.
+
+Twee dingen gingen hier mis en beide waren de moeite:
+
+**Ik draaide de generator los in plaats van de keten** en sloeg daarmee drie
+stappen over: `herstel-bestaand`, de conversie-integratie en de tweede
+classificatie. Poort 19 werd rood met 16 blokkerende bevindingen. Dat is geen
+regressie maar precies waarvoor die poort op 30 november is gebouwd — zijn eigen
+kop zegt: *"Eén ketenrun zonder integratiestap haalde 393 aangesloten knoppen
+weg, gaf exit 0 en meldde er niets over. Dit is de poort die dat wel meldt."* Hij
+meldde het, op mij.
+
+**De integratiepas kende zijn eigen bestemming niet** als aansluitbare herkomst.
+De generator levert sinds de ronde zelf een knop naar `/aanvraag`; dat pad stond
+niet in zijn eigen tabel, dus zette de pas 349 regiopagina's op "bewuste
+uitzondering". Pagina's met `data-conversie` liepen van 395 terug naar 46, en op
+Assen ging de knop van acht parameters naar twee — `type`, `gebied`, `intentie`,
+`paginatype`, `product` en `rapportagetype` vielen weg, en daarmee de attributie
+van die lead. **Een pas die een bestemming schrijft, moet die bestemming ook als
+herkomst kunnen lezen.**
+
+### §18 · De commerciële keten per oplossing
+
+§67 stelt acht vragen over de gebruikersreis. `demonstratie.mjs` beantwoordt ze
+voor vier klanttypen over de draaiende opstelling; de §18-poort doet het voor de
+**negen oplossingspagina's**, want een keten die voor vier klanttypen rond komt,
+kan op één van die negen ingangen nog stuk zijn.
+
+| stand | aantal | wat het betekent |
+|---|---|---|
+| DEFECT | **0** | een schakel die er hoort te zijn en er niet is — blokkeert |
+| DEKKINGSGAT | **8** | de ingang is nooit end-to-end doorlopen — blokkeert niet |
+| BEWUSTE UITZONDERING | **4** | een vastgelegd directiebesluit |
+| volledig op alle acht | **1** | `/netcongestie` |
+
+Die drie standen zijn met opzet gescheiden. Een dekkingsgat laten blokkeren zou
+de uitgifte ophouden tot de demonstratie negen klanttypen heeft, en dat is een
+besluit over de demonstratie en niet over de code.
+
+**De openstaande §18-bevinding:** van de zeven distincte rapportagetypen over de
+negen ingangen is er één gedekt — `netcongestieanalyse`, via het klanttype
+ondernemer. `collectieve-verkenning`, `laadpleinanalyse`, `ems-verkenning`,
+`batterijverkenning`, `zonpotentieel` en `vastgoedenergieanalyse` zijn nooit
+end-to-end doorlopen.
+
+Vier pagina's — `/energy-hubs`, `/microgrids`, `/systeem-laadpalen`,
+`/vibe-control` — boeken een Calendly-afspraak. `integreer-conversie.mjs` laat
+die met opzet staan: *"een bewuste commerciële keuze; vervangen door een
+formulier is een besluit voor directie"*. Die vier staan op NIET GEMETEN met de
+reden erbij, **en niet op groen**: een afspraakboeking draagt geen
+herkomstparameter, dus is de omzet uit die ingang niet langs de pagina te
+herleiden.
+
+Deze poort vergiste zich drie keer tijdens het bouwen, en alle drie de keren met
+een valse bevinding. Zij vroeg of het *rapportagetype* een businesscase kon
+dragen — maar niveau 2 vraagt klantdata en een offerte vraagt twee menselijke
+goedkeuringen; ik vroeg de pagina iets wat alleen de draaiende keten weet. De
+drie registersleutels waarop ik dat baseerde had ik **verzonnen**. En zij noemde
+een directiebesluit een defect. Een poort die dat doet, is net zo onbruikbaar als
+een poort die een defect verzwijgt.
+
+### §15 · De mutatieronde
+
+46 mutaties, elk met een eigen grond. Eerste ronde: **43 gevangen (93 %)**,
+kritiek 34 van 36, belangrijk 9 van 10 — en **3 ONGELDIG**: hun doeltekst bestond
+niet meer.
+
+Die drie zijn geen overlevers, en als overlever tellen zou erger zijn dan niets
+meten: dan leest een VERHUIZING als een gat in de toetsen. Alle drie zijn
+herschreven tegen de huidige code, met dezelfde eigenschap:
+
+| | wat er was gebeurd |
+|---|---|
+| K09 | de tempogrens verhuisde naar `omgeving.js::grensUitOmgeving()` en draagt daar nu ook een plafond |
+| K10 | de toelatingslijst van negen feitnamen in `dataversie()` is wéggehaald — dát was de reparatie die K10 beschreef |
+| B04 | `if (!body.leadId)` was een waarheidstoets (bevinding B-10: `leadId` 0 viel weg als afwezig) en is een vormtoets geworden |
+
+En de wegwerpkopie van de proef nam geen HTML mee, terwijl twee §63-klassen op
+SEO-bundels leunen die de gegenereerde pagina's lezen. De proef weigerde daardoor
+te draaien met *"de suite is al rood voordat er iets gemuteerd is"* — een juiste
+weigering op een oorzaak die in de kopie zat, niet in de code.
+
+---
+
 ## 3b · De onafhankelijke reviews (§66) — en wat zij over de rest van dit rapport zeggen
 
 **Dit is de belangrijkste paragraaf van dit rapport**, en zij relativeert de
