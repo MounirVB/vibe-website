@@ -102,32 +102,30 @@ export function synthetischeWaarden() {
 /* ----------------------------------------------------------------------------
    DE BASISLIJN — welke patronen hun eigen vorm GEMIST hebben, met de reden
    ----------------------------------------------------------------------------
-   DIT IS EEN RATCHET EN GEEN TOESTEMMING. `scripts/pakket.mjs` valt buiten
-   het eigendom van deze werkstroom, dus de reparatie hoort daar en niet hier.
-   Wat deze toets wél kan: het gat ZICHTBAAR maken en vastleggen dat er geen
-   VIERDE bijkomt. Zodra de reparatie er is, haalt de laatste proef de regel
-   uit deze lijst — dan gaat zij rood op een lijst die te ruim is geworden, en
-   niet op de reparatie zelf.
+   DIT IS EEN RATCHET EN GEEN TOESTEMMING. Zodra de reparatie er is, haalt de
+   laatste proef de regel uit deze lijst — dan gaat zij rood op een lijst die
+   te ruim is geworden, en niet op de reparatie zelf.
+
+   DE LIJST IS NU LEEG, en dat is een gemeten uitkomst en geen aanname. De
+   twee regels die hier stonden — `private key` en `Google API-sleutel` —
+   zijn op 4 december 2026 uit de lijst gehaald omdat de twee patronen in
+   `scripts/pakket.mjs` zijn gerepareerd:
+
+     private key          `[\r\n]` toegevoegd aan de lichaamsklasse, zodat een
+                          PEM die `openssl` op 64 kolommen heeft gebroken ook
+                          wordt gevonden. Gemeten op een PEM van zes regels
+                          van 64 tekens: oude vorm false, nieuwe vorm true.
+     Google API-sleutel   de afsluitende `\b` is een negatieve vooruitblik
+                          geworden, zodat een geldige sleutel die op een
+                          STREEPJE eindigt wordt gevonden. Gemeten op
+                          'AIza' + 34 tekens + '-': oude vorm false, nieuwe
+                          vorm true.
+
+   EEN LEGE LIJST IS GEEN DODE LIJST. De proef hieronder eist nu van ÉLK
+   patroon dat het zijn eigen synthetische vorm vindt; valt er één terug, dan
+   gaat die regel rood in plaats van stil in een basislijn te verdwijnen.
 -------------------------------------------------------------------------- */
-export const BASISLIJN_GEMIST = Object.freeze({
-  'private key':
-    'het lichaam van het patroon is `(?:[A-Za-z0-9+/=]|\\\\n){100,}` — base64 plus de twee TEKENS '
-    + 'backslash-n, en NIET een echt regeleinde. `openssl` breekt een sleutel op 64 kolommen, dus '
-    + 'na 64 tekens botst het patroon op een regeleinde dat er niet in mag. Gemeten in deze '
-    + 'werkboom op een PEM van drie regels van 64 tekens: dit patroon geeft false, en dezelfde '
-    + 'vorm MET `[\\r\\n]` in de lichaamsklasse geeft true; op één lange regel geven beide true. '
-    + 'Gevolg: de scanner die de ZIP-oplevering keurt, kan een echte meerregelige privésleutel '
-    + 'niet vinden. `intelligence/ops/geheimenscan.mjs` draagt die reparatie al en legt haar in '
-    + 'zijn eigen kop uit; scripts/pakket.mjs valt buiten het eigendom van deze werkstroom. '
-    + 'De reparatie is `[\\r\\n]` toevoegen aan de lichaamsklasse.',
-  'Google API-sleutel':
-    'het patroon is `\\bAIza[0-9A-Za-z_-]{35}\\b`. `\\b` eist een woordgrens NA de 35 tekens en '
-    + '`{35}` is exact, dus er is geen terugvalweg: een geldige sleutel die op een STREEPJE '
-    + 'eindigt wordt gemist. Bij een afsluitende `_` gaat het wel goed, want `_` is zelf een '
-    + 'woordteken — en dat maakt het defect moeilijk te zien. secretaudit.mjs en '
-    + 'intelligence/ops/geheimenscan.mjs dragen de reparatie (een negatieve vooruitblik) al; '
-    + 'scripts/pakket.mjs valt buiten het eigendom van deze werkstroom.',
-});
+export const BASISLIJN_GEMIST = Object.freeze({});
 
 /* ========================================================================== */
 describe('de tabel van de ZIP-generatie is volledig te lezen', () => {

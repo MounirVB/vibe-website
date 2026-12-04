@@ -76,11 +76,30 @@ const GEHEIMEN = [
        EN EEN SLEUTEL OP ÉÉN REGEL WORDT OOK GEVONDEN: wie een servicesleutel
        in broncode zet, doet dat met `\n`-ontsnappingen in plaats van echte
        regeleinden, en die vorm telt mee in het lichaam.
+
+       EN EEN SLEUTEL OVER MEER REGELS OOK — dat was de helft die hier nog
+       ontbrak. De lichaamsklasse droeg base64 plus de twee TEKENS
+       backslash-n, maar geen ECHT regeleinde. `openssl` breekt een sleutel
+       op 64 kolommen, dus na 64 tekens botste het patroon op een regeleinde
+       dat er niet in mocht en viel de treffer weg. Gemeten op een PEM van
+       zes regels van 64 tekens: zonder `[\r\n]` geeft dit patroon false, met
+       `[\r\n]` true; op één lange regel geven beide true. Dat is precies de
+       vorm die een echte privésleutel op schijf heeft, dus zonder die klasse
+       keurde de ZIP-generatie een pakket met een sleutel erin goed.
        ==================================================================== */
-    patroon: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n){100,}/,
+    patroon: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n|[\r\n]){100,}/,
   },
   { naam: 'AWS-sleutel', patroon: /\bAKIA[0-9A-Z]{16}\b/ },
-  { naam: 'Google API-sleutel', patroon: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  /* EEN SLEUTEL DIE OP EEN STREEPJE EINDIGT IS EEN GELDIGE SLEUTEL. Het
+     patroon droeg een afsluitende `\b`, en die eist een woordgrens NA de 35
+     tekens. `{35}` is exact, dus er is geen terugvalweg: eindigt de sleutel
+     op `-`, dan staat er een niet-woordteken naast een niet-woordteken en is
+     er geen grens. Bij een afsluitende `_` gaat het wél goed — `_` is zelf
+     een woordteken — en dat maakt het defect moeilijk te zien. Gemeten op
+     'AIza' + 34 tekens + '-': met `\b` false, met de negatieve vooruitblik
+     true. secretaudit.mjs:113 en intelligence/ops/geheimenscan.mjs:91 dragen
+     deze vorm al; dit was de derde patroontabel. */
+  { naam: 'Google API-sleutel', patroon: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/ },
   { naam: 'Slack-token', patroon: /\bxox[baprs]-[0-9A-Za-z-]{10,}/ },
   { naam: 'GitHub-token', patroon: /\bgh[pousr]_[0-9A-Za-z]{30,}\b/ },
   { naam: 'Resend-sleutel', patroon: /\bre_[0-9A-Za-z_]{20,}\b/ },

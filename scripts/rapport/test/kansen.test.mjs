@@ -70,11 +70,30 @@ describe('de acht assen staan los van elkaar', () => {
 
   test('de financiele as onderscheidt GEEN_PRIJS van GEEN_VERBRUIK', () => {
     /* De eerste blokkade lost de directie op, de tweede een jaarnota. Dat
-       verschil mag niet in één 'onbekend' verdwijnen. */
-    const m = kansenmatrix(feiten(), { vastgoedtype: 'kantoorpand' });
-    for (const k of m.kansen) {
+       verschil mag niet in één 'onbekend' verdwijnen.
+
+       DEZE TOETS MAT TOT 4 DECEMBER 2026 MAAR ÉÉN KANT. Zij heette 'de
+       financiele as onderscheidt GEEN_PRIJS van GEEN_VERBRUIK' en beweerde
+       uitsluitend dat elke kans GEEN_VERBRUIK meldt — de GEEN_PRIJS-tak was
+       via `kansenmatrix()` niet eens bereikbaar, want `signalen.mjs` maakte
+       geen signaal `jaarverbruik` of `kwartierdata`. Een toets die de holle
+       toestand vastpint, gaat niet rood als de as dood is. Nu wordt het
+       VERSCHIL gemeten: dezelfde feiten, één keer zonder en één keer met een
+       aangeleverd verbruik. De uitvoerige dekking staat in
+       `scripts/rapport/kansen/test/niveau2-naad.test.mjs`. */
+    const zonder = kansenmatrix(feiten(), { vastgoedtype: 'kantoorpand' });
+    for (const k of zonder.kansen) {
       assert.equal(k.financieel, FINANCIEEL.GEEN_VERBRUIK,
         `${k.sleutel} meldt ${k.financieel} terwijl er geen verbruik bekend is`);
+    }
+    const met = kansenmatrix(feiten(), {
+      vastgoedtype: 'kantoorpand',
+      niveau2: { jaarverbruik_kwh: 450000 },
+    });
+    for (const k of met.kansen) {
+      assert.equal(k.financieel, FINANCIEEL.GEEN_PRIJS,
+        `${k.sleutel} meldt ${k.financieel} terwijl het verbruik bekend is en de prijs niet; `
+        + 'dan ligt de blokkade bij Vibe Energy en niet bij de klant');
     }
   });
 
