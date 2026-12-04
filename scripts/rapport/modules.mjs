@@ -28,7 +28,9 @@ import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
 import { kansenModule } from './module-kansen.mjs';
 import { portefeuilleModule } from './module-portefeuille.mjs';
 import { samenvattingModule } from './module-samenvatting.mjs';
-import { tijdlijn, hoogteUitSvg } from './design/grafiek.mjs';
+import { tijdlijn, hoogteUitSvg, kansenMatrix } from './design/grafiek.mjs';
+import { COMMERCIEEL, TECHNISCH, KLASSE as KANSKLASSE } from './kansen/assen.mjs';
+import { witteLijst } from '../witte-lijst.mjs';
 import { subsidiesModule } from './module-subsidies.mjs';
 import { wetgevingModule } from './module-wetgeving.mjs';
 import { initiatievenModule } from './module-initiatieven.mjs';
@@ -1094,6 +1096,181 @@ export function vervolgstappen(f, ctx) {
   };
 }
 
+/* ============================================================================
+   DE OPPORTUNITY MATRIX ALS FIGUUR — §29
+   ----------------------------------------------------------------------------
+   `kansenMatrix()` in design/grafiek.mjs was volledig gebouwd en volledig
+   getoetst, en had buiten zijn eigen toets NUL aanroepers. De matrix verscheen
+   in het document dus uitsluitend als tabel, terwijl §29 de Opportunity Matrix
+   bij de onderdelen noemt die visueel overtuigender moeten worden — naast
+   'Grafieken' en 'Visuele hiërarchie'.
+
+   DE FIGUUR IS NIET OPNIEUW GEBOUWD. §7 verbiedt een tweede
+   rendercomponent; hier staat alleen de AANROEP en de AFBEELDING van de assen
+   op de negen cellen. Dat laatste was het werkelijk ontbrekende stuk:
+   `kansenMatrix()` vraagt `impact` en `haalbaarheid` op drie niveaus, en
+   `kansen/assen.mjs` levert acht assen met elk hun eigen waarden.
+
+   WAAROM DEZE WIKKEL IN DIT BESTAND STAAT. De figuur hoort bij de MODULE en
+   niet bij de renderer: `render.mjs` leest `blokken` en kent het kansendomein
+   niet, en een afbeelding van COMMERCIEEL op 'impact' daar neerzetten zou de
+   renderer domeinkennis geven die hij niet hoort te hebben. Deze registratie
+   is de enige plek waar een module wordt samengesteld, en `roadmapBlok()`
+   hierboven doet voor de vervolgstappenmodule precies hetzelfde.
+
+   GEEN SAMENGESTELDE SCORE. assen.mjs zegt met zoveel woorden: "Een getal dat
+   acht assen samenvat, maakt precies het verschil onzichtbaar waarvoor de
+   assen zijn gemaakt." De twee tabellen hieronder zijn daarom een REDUCTIE van
+   één as naar drie niveaus, en niet een gemiddelde over assen. `impact` komt
+   van COMMERCIEEL ("is er een reden om hierover een gesprek te voeren?") en
+   `haalbaarheid` van TECHNISCH ("kan het hier, bouwkundig en elektrisch?") —
+   de twee vragen die de assen van de figuur stellen.
+
+   ONBEKEND VALT LAAG EN NOOIT MIDDEN. grafiek.mjs stelt die regel zelf:
+   "Een kans in de verkeerde cel is een verkeerd advies: rechtsboven betekent
+   'nu doen'. Dus geen terugval op een middenwaarde." Een oplossing waarvan de
+   techniek niet is vastgesteld, hoort niet naast een oplossing waarvan zij is
+   aangetoond.
+
+   `witteLijst()` EN GEEN OBJECTLITERAAL: `TABEL['constructor']` geeft op een
+   literaal een FUNCTIE, en die is waarheidswaar. Een as met zo'n waarde zou
+   dan stil een niveau krijgen in plaats van te knallen.
+   ========================================================================== */
+export const IMPACT_VAN_COMMERCIEEL = witteLijst({
+  [COMMERCIEEL.AANGETOOND]: 'hoog',   // een gemeten gegeven wijst deze oplossing aan
+  [COMMERCIEEL.PLAUSIBEL]: 'midden',  // een uitlegbare keten van signalen
+  [COMMERCIEEL.AFHANKELIJK]: 'laag',  // de regel is bekend, het gegeven niet
+  [COMMERCIEEL.GEEN]: 'laag',         // aantoonbaar geen aanleiding
+  [COMMERCIEEL.ONBEKEND]: 'laag',     // wij weten het niet en zeggen dat
+});
+
+export const HAALBAARHEID_VAN_TECHNISCH = witteLijst({
+  [TECHNISCH.AANGETOOND]: 'hoog',
+  [TECHNISCH.WAARSCHIJNLIJK]: 'midden',
+  [TECHNISCH.BELEMMERD]: 'laag',      // een gemeten gegeven staat het in de weg
+  [TECHNISCH.ONMOGELIJK]: 'laag',
+  [TECHNISCH.ONBEKEND]: 'laag',
+});
+
+/* De klassen die het KERNRAPPORT behandelt — dezelfde drie als het
+   handelingsblok van module-kansen.mjs. ONVOLDOENDE en NIET_RELEVANT staan
+   met opzet buiten de figuur: zij zouden samen in de cel linksonder belanden
+   en die cel is dan een opsomming van alles waarover het document juist niets
+   belooft. Dat ze er niet staan, zégt de voet van de figuur, en de tekstblokken
+   eronder noemen ze alle twee bij naam. */
+const FIGUURKLASSEN = [KANSKLASSE.CONCREET, KANSKLASSE.KANSRIJK, KANSKLASSE.COLLECTIEF];
+
+/**
+ * Het grafiekblok met de Opportunity Matrix, of `null`.
+ *
+ * @param {object[]} kansen  de kansen uit `kansenModule()`
+ * @returns {{soort: 'grafiek', svg: string, hoogteMm: number, voet: string}|null}
+ */
+export function kansenmatrixFiguur(kansen) {
+  const lijst = Array.isArray(kansen) ? kansen : [];
+  const inFiguur = lijst.filter((k) => FIGUURKLASSEN.includes(k?.klasse));
+  if (!inFiguur.length) return null;
+
+  const cellen = inFiguur.map((k) => {
+    const impact = IMPACT_VAN_COMMERCIEEL[k.commercieel];
+    const haalbaarheid = HAALBAARHEID_VAN_TECHNISCH[k.technisch];
+    /* WERPT EN FILTERT NIET STIL. Een nieuwe waarde op een van de twee assen
+       zonder afbeelding hier hoort zichtbaar stuk te gaan; wegfilteren zou een
+       kans uit de figuur laten verdwijnen zonder dat er iets rood werd. */
+    if (!impact || !haalbaarheid) {
+      throw new Error(
+        `kansenmatrixFiguur: '${k.naam}' heeft commercieel '${k.commercieel}' en technisch `
+        + `'${k.technisch}'; een van die twee heeft geen niveau in IMPACT_VAN_COMMERCIEEL of `
+        + 'HAALBAARHEID_VAN_TECHNISCH in modules.mjs',
+      );
+    }
+    return { label: k.naam, impact, haalbaarheid };
+  });
+
+  const buiten = lijst.length - inFiguur.length;
+  let svg;
+  try {
+    svg = kansenMatrix({
+      titel: 'Waar deze kansen staan',
+      cellen,
+      asLabels: { x: 'Haalbaar hier', y: 'Commerciële aanleiding' },
+    });
+  } catch {
+    /* Past de figuur niet op de kolombreedte of op een blad, dan slaan wij
+       haar over. Dezelfde afweging als bij `roadmapBlok()`: een rapportage
+       zonder figuur is minder, een rapportage met een stukgelopen figuur is
+       kapot. De tabel eronder draagt dezelfde beoordeling. */
+    return null;
+  }
+  if (!svg) return null;
+
+  return {
+    soort: 'grafiek',
+    svg,
+    hoogteMm: hoogteUitSvg(svg),
+    voet:
+      'De verticale as is de commerciële aanleiding en de horizontale de technische haalbaarheid; '
+      + 'het zijn twee afzonderlijke beoordelingen en geen samengesteld cijfer. Rechtsboven staat '
+      + 'wat nu kan. Een oplossing waarvan wij de techniek niet hebben vastgesteld, staat links — '
+      + 'dat is geen afwijzing maar een open vraag.'
+      + (buiten
+        ? ` ${buiten === 1 ? 'Eén oplossing staat' : `${buiten} oplossingen staan`} niet in deze `
+          + 'figuur, omdat wij ze aantoonbaar kunnen uitsluiten of er geen enkel gegeven over '
+          + 'hebben; zij staan met naam en reden in de blokken hieronder.'
+        : ''),
+  };
+}
+
+/* ============================================================================
+   `na:` EN GEEN WIKKELFUNCTIE OM `fn` — WAAROM DAT VERSCHIL ERTOE DOET
+   ----------------------------------------------------------------------------
+   De eerste versie registreerde de kansenmodule als een WIKKEL:
+   `{ sleutel: 'kansen', fn: kansenMetFiguur }`, met die wikkel in dit bestand.
+   Dat werkt en het brak de BRONGRAAF, gemeten met scripts/sync/test/graaf.test.mjs:
+
+     moduleBestanden()  leidt het bestand van een module af uit `fn.name` en de
+                        importregels van dit bestand. `kansenMetFiguur` staat in
+                        geen importregel, dus gold de kansenmodule als LOKAAL.
+     moduleFeiten()     leest voor een lokale module alleen haar functieblok in
+                        dit bestand. Dat blok leest geen enkel feit.
+
+   Gevolg, letterlijk uit de toetsuitvoer: "de kansenmodule leest 0 feiten" en
+   "de kansenmodule leest BAG-feiten en staat niet in de registerlijst". De
+   graaf verloor dus de hele keten bron → feit → kansenmodule, en dat is precies
+   de keten waarop de drift- en G2-bevindingen rusten.
+
+   `fn.name` IS DAAR GEEN TOEVALLIGE AFHANKELIJKHEID VAN. `moduleBestanden()`
+   zegt het zelf: "`MODULES` draagt de functie zelf, dus `fn.name` is de
+   werkelijke naam en geen afspraak." Een wikkel die zich `kansenModule` laat
+   NOEMEN om die afleiding te misleiden, zou dat contract breken op de enige
+   plek waar het meetbaar is.
+
+   DUS: `fn` blijft de geïmporteerde modulefunctie, en wat ERNA gebeurt staat in
+   een eigen veld. `stelSamen()` past `na` generiek toe en kent het
+   kansendomein niet; de domeinkennis blijft in dit bestand, waar de module
+   wordt samengesteld.
+   ========================================================================== */
+/**
+ * De kansenmodule MET de figuur erin.
+ *
+ * De figuur gaat vóór de eerste tabel staan: eerst het beeld, dan het detail.
+ * Andersom leest de tabel als de boodschap en de figuur als een plaatje erna.
+ * Is er geen tabel — dan is er niets te doen en draagt het blad alleen
+ * voorbehouden — dan komt de figuur vooraan, maar `kansenmatrixFiguur()` geeft
+ * in dat geval al `null`.
+ *
+ * @param {object} m  de uitkomst van `kansenModule()`
+ */
+export function metKansenmatrix(m) {
+  if (!m || m.status !== MODULESTATUS.GEREED) return m;
+  const figuur = kansenmatrixFiguur(m.kansen);
+  if (!figuur) return m;
+  const blokken = [...(m.blokken || [])];
+  const voor = blokken.findIndex((b) => b.soort === 'tabel');
+  blokken.splice(voor === -1 ? 0 : voor, 0, figuur);
+  return { ...m, blokken };
+}
+
 /** De moduleregistratie. De sleutel is wat `uit: [...]` uitschakelt. */
 /* ============================================================================
    DE MODULEREGISTRATIE
@@ -1152,7 +1329,12 @@ export const MODULES = ordenNaarVolgorde([
   /* Alleen bij een gebied: bij een pand telt deze module de panden van de
      hele gemeente en dat is niet waar de lezer om vroeg. */
   { sleutel: 'gebied', fn: gebiedModule, minimumset: false, kern: true, alleenBijEntiteit: ['gebied'] },
-  { sleutel: 'kansen', fn: kansenModule, minimumset: false, kern: true },
+  /* `na: metKansenmatrix` voegt de Opportunity Matrix als figuur toe en laat de
+     module zelf ongemoeid. `fn` blijft met opzet de geïmporteerde
+     `kansenModule` — zie de toelichting bij `metKansenmatrix()`: een wikkel om
+     `fn` maakt deze module in de brongraaf lokaal en laat haar daar nul feiten
+     lezen. */
+  { sleutel: 'kansen', fn: kansenModule, na: metKansenmatrix, minimumset: false, kern: true },
   { sleutel: 'subsidies', fn: subsidiesModule, minimumset: false, kern: false },
   { sleutel: 'infrastructuur', fn: infrastructuurModule, minimumset: false, kern: true },
   { sleutel: 'wetgeving', fn: wetgevingModule, minimumset: false, kern: false },

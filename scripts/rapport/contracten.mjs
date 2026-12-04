@@ -221,12 +221,66 @@ export const BLADGRENZEN = witteLijst({
   complex: Object.freeze({ min: 6, max: 9 }),
 });
 
+/* ============================================================================
+   §30 NOEMT ZES TYPEN, EN TWEE DAARVAN ZONDER GETAL
+   ----------------------------------------------------------------------------
+   `BLADGRENZEN` hierboven draagt de vier typen waar §30 een getal bij geeft.
+   Voor VvE en Portefeuille geeft §30 geen getal maar wél een EIS, in één woord:
+
+     VvE          "compact en contextafhankelijk"
+     Portefeuille "dynamisch"
+
+   DIE TWEE KREGEN DEZELFDE MELDING ALS EEN TYPE DAT §30 NIET NOEMT. Er stond
+   letterlijk "§30 noemt geen paginabereik voor 'portefeuille'", en dat is
+   onwaar: §30 noemt portefeuille, hij noemt er geen getal bij. Een lezer van
+   die melding concludeert dat §30 over een portefeuille zwijgt en stopt met
+   zoeken. Het verschil is ook praktisch: bij de zeven typen die §30 niet
+   noemt valt er niets te doen, en bij deze twee staat er een eis zonder getal.
+
+   ER WORDT HIER GEEN GETAL VERZONNEN. §30 geeft er geen; een band bedenken
+   zou de overtreding van §5 zijn waar dat artikel voor is. Wat deze tabel
+   toevoegt is het ONDERSCHEID, met §30's eigen woorden als waarde zodat de
+   melding kan citeren in plaats van samenvatten.
+
+   EN §30 NOEMT RAPPORTAGESOORTEN, GEEN SLEUTELS UIT DEZE TABEL. Dat is het
+   verschil waar `corporatiebezit` op viel: hij stond bij de zeven typen die
+   §30 niet noemt, terwijl hij `entiteit: 'portefeuille'` draagt, langs
+   dezelfde objectlijsteis komt en door dezelfde portefeuillemodule wordt
+   gerenderd. Het is dus een PORTEFEUILLERAPPORTAGE, en "dynamisch" geldt er
+   net zo goed. Dat het woord 'corporatiebezit' niet in §30 staat, maakt hem
+   niet ongenoemd — het maakt hem een tweede naam voor een genoemde soort.
+
+   DE POORT STAAT IN test/bladregel-paragraaf30.test.mjs: elk vastgoedtype met
+   entiteit 'portefeuille' moet in deze tabel staan. Zonder die poort valt een
+   veertiende portefeuilletype stil terug op NIET_GENOEMD, en dan is dit
+   commentaar een belofte en de code iets anders.
+   ========================================================================== */
+export const BLADREGEL_ZONDER_GETAL = witteLijst({
+  vve: 'compact en contextafhankelijk',
+  portefeuille: 'dynamisch',
+  corporatiebezit: 'dynamisch',
+});
+
+/** In welke van de drie groepen van §30 een vastgoedtype valt. */
+export const PARAGRAAF30 = witteLijst({
+  MET_GETAL: 'MET_GETAL',           // §30 geeft een bereik: er valt te toetsen
+  ZONDER_GETAL: 'ZONDER_GETAL',     // §30 noemt het type, zonder getal
+  NIET_GENOEMD: 'NIET_GENOEMD',     // §30 komt dit type niet tegen
+});
+
 /**
  * De vier standen die `binnenBladgrens()` kan vaststellen.
  *
  * `NIET_GETOETST` is de belangrijkste van de vier: zonder hem is "er is geen
  * band" niet te onderscheiden van "de band is gehaald", en dat verschil is
  * precies waar deze functie op omviel.
+ *
+ * ER IS MET OPZET GEEN VIJFDE STAND BIJGEKOMEN voor de twee typen die §30
+ * zonder getal noemt. Een stand zegt wat er met de BAND is gebeurd, en bij die
+ * twee is er geen band — dat is precies `NIET_GETOETST`. In welke van de drie
+ * groepen van §30 het type valt, is een andere vraag en staat daarom in een
+ * eigen veld (`paragraaf30`). Een vijfde stand zou bovendien elke aanroeper
+ * raken die vandaag op vier namen rekent.
  */
 export const BLADSTAND = witteLijst({
   BINNEN: 'BINNEN',
@@ -252,8 +306,21 @@ export const BLADSTAND = witteLijst({
  *            waarom: string}}
  */
 export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
+  /* In welke groep van §30 dit type valt. Dit wordt BOVENAAN bepaald en niet
+     pas bij de terugval, zodat elke uitkomst het veld draagt — ook `BINNEN` en
+     `BOVEN_STREEF`. Een veld dat alleen in de faaltakken bestaat, is voor een
+     aanroeper niet te lezen zonder de takken te kennen. */
+  const groep = (t) => {
+    if (typeof t !== 'string' || !t) return PARAGRAAF30.NIET_GENOEMD;
+    if (BLADGRENZEN[t]) return PARAGRAAF30.MET_GETAL;
+    if (BLADREGEL_ZONDER_GETAL[t]) return PARAGRAAF30.ZONDER_GETAL;
+    return PARAGRAAF30.NIET_GENOEMD;
+  };
+  const paragraaf30 = groep(type);
+
   const nietGetoetst = (waarom, inhoud = null) => ({
-    ok: true, stand: BLADSTAND.NIET_GETOETST, inhoud, grens: null, blokkerend: false, waarom,
+    ok: true, stand: BLADSTAND.NIET_GETOETST, inhoud, grens: null, blokkerend: false,
+    paragraaf30, waarom,
   });
 
   if (typeof type !== 'string' || !type) {
@@ -273,29 +340,96 @@ export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
   const grens = BLADGRENZEN[type];
   const inhoud = metOmslag ? bladen - 1 : bladen;
   if (!grens) {
+    /* DE TWEE GEVALLEN APART. Zij kregen dezelfde melding, en dat was een
+       onjuiste bewering over §30 — zie de toelichting bij
+       `BLADREGEL_ZONDER_GETAL`. */
+    const woorden = BLADREGEL_ZONDER_GETAL[type];
     return nietGetoetst(
-      `§30 noemt geen paginabereik voor '${type}'; er wordt niets getoetst en niets verzonnen`,
+      woorden
+        ? `§30 noemt '${type}' wel, maar zonder getal: "${woorden}". Er is dus geen band om tegen `
+          + 'te leggen, en er wordt er geen verzonnen'
+        : `§30 noemt '${type}' niet; er wordt niets getoetst en niets verzonnen`,
       inhoud,
     );
   }
   if (inhoud < grens.min) {
     return {
-      ok: false, stand: BLADSTAND.ONDER_STREEF, inhoud, grens, blokkerend: false,
+      ok: false, stand: BLADSTAND.ONDER_STREEF, inhoud, grens, blokkerend: false, paragraaf30,
       waarom: `${inhoud} inhoudsbladen, en §30 streeft naar minstens ${grens.min}. Een rapport dat `
         + 'te kort is, mist waarschijnlijk een module die leeg is gebleven',
     };
   }
   if (inhoud > grens.max) {
     return {
-      ok: false, stand: BLADSTAND.BOVEN_STREEF, inhoud, grens, blokkerend: false,
+      ok: false, stand: BLADSTAND.BOVEN_STREEF, inhoud, grens, blokkerend: false, paragraaf30,
       waarom: `${inhoud} inhoudsbladen, en §30 streeft naar hoogstens ${grens.max}. §30 verbiedt in `
         + 'dezelfde paragraaf om hiervoor informatie weg te halen, dus dit is een melding en geen '
         + 'afkeuring: de winst hoort uit de bladvuller te komen',
     };
   }
   return {
-    ok: true, stand: BLADSTAND.BINNEN, inhoud, grens, blokkerend: false,
+    ok: true, stand: BLADSTAND.BINNEN, inhoud, grens, blokkerend: false, paragraaf30,
     waarom: `${inhoud} inhoudsbladen, binnen de ${grens.min}–${grens.max} van §30`,
+  };
+}
+
+/* ============================================================================
+   "DYNAMISCH" ALS REGEL, EN NIET ALS AFWEZIGHEID VAN EEN REGEL
+   ----------------------------------------------------------------------------
+   §30 zegt over een portefeuillerapportage één woord: "dynamisch". Dat woord
+   geeft geen band, dus er valt geen bladaantal te toetsen — en zolang dat het
+   hele antwoord was, bestond de eis in de code uitsluitend als het ONTBREKEN
+   van een eis. Dat is wat het gatenregister erover schreef, en dat was juist.
+
+   WAT HET WOORD WÉL UITSLUIT, en dat is zonder één verzonnen getal te meten:
+   een portefeuillerapportage die voor één object even lang is als voor
+   veertig, is niet dynamisch. De regel vergelijkt daarom METINGEN bij
+   verschillende omvangen in plaats van één meting met een band.
+
+   ZIJ MELDT EN BLOKKEERT NIET, net als `binnenBladgrens()`. §30 verbiedt in
+   dezelfde paragraaf om voor een paginagetal informatie weg te halen; een
+   poort die hierop zou blokkeren, nodigt uit tot het omgekeerde — informatie
+   TOEVOEGEN om een regel te halen.
+   ========================================================================== */
+/**
+ * Beweegt de lengte van dit rapporttype mee met de omvang van zijn onderwerp?
+ *
+ * @param {{omvang: number, bladen: number}[]} metingen
+ *   `omvang` is het aantal objecten in de portefeuille, `bladen` het gemeten
+ *   aantal inhoudsbladen bij die omvang.
+ * @returns {{ok: boolean, gemeten: boolean, blokkerend: boolean,
+ *            omvangen: number[], bladen: number[], waarom: string}}
+ */
+export function dynamischeBladregel(metingen) {
+  /* STRIKT OP HET TYPE EN NIET OP WAARHEIDSWAARDE. `omvang: 0` en `bladen: 0`
+     zijn waarheidsonwaar en zouden als "ontbreekt" lezen; `NaN` glipt door
+     elke vergelijking heen. Een portefeuille van nul objecten en een rapport
+     van nul bladen bestaan niet — dat is een meting die niet is gelukt, en
+     die mag de uitkomst niet bepalen. */
+  const goed = (Array.isArray(metingen) ? metingen : []).filter((m) => Number.isInteger(m?.omvang)
+    && m.omvang > 0 && Number.isInteger(m?.bladen) && m.bladen > 0);
+  const omvangen = [...new Set(goed.map((m) => m.omvang))].sort((a, b) => a - b);
+  const bladen = [...new Set(goed.map((m) => m.bladen))].sort((a, b) => a - b);
+
+  if (omvangen.length < 2) {
+    return {
+      ok: true, gemeten: false, blokkerend: false, omvangen, bladen,
+      waarom: 'er zijn geen metingen bij twee verschillende omvangen, dus of de lengte meebeweegt '
+        + 'is NIET GEMETEN. Dit is geen uitspraak dat zij meebeweegt',
+    };
+  }
+  if (bladen.length < 2) {
+    return {
+      ok: false, gemeten: true, blokkerend: false, omvangen, bladen,
+      waarom: `bij ${omvangen.length} verschillende omvangen (${omvangen.join(', ')}) rendert dit `
+        + `rapport ${bladen[0]} inhoudsbladen. §30 vraagt een portefeuillerapportage die `
+        + '"dynamisch" is; een lengte die niet met de omvang meebeweegt, is dat niet',
+    };
+  }
+  return {
+    ok: true, gemeten: true, blokkerend: false, omvangen, bladen,
+    waarom: `de lengte beweegt mee: bij omvang ${omvangen.join(', ')} rendert dit rapport `
+      + `${bladen.join(', ')} inhoudsbladen`,
   };
 }
 
@@ -332,7 +466,24 @@ export const VASTGOEDTYPEN = witteLijst({
 
      Dit veld is dus geen beleid maar een feit over de aanvraagreis.
      `scripts/seo/test/conversie.test.mjs` kruist de verklaring tegen
-     aanvraag.js, zodat zij niet kan gaan afwijken wanneer die reis verandert. */
+     aanvraag.js, zodat zij niet kan gaan afwijken wanneer die reis verandert.
+
+     EN DE REDENERING HIERBOVEN GELDT NIET VOOR ÉÉN TYPE DAT ER WÉL STAAT.
+     Nagemeten op 4 december 2026 in aanvraag/aanvraag.js: `TYPEN_PAND` draagt
+     tien typen, `TYPEN_GEBIED` twee, en `corporatiebezit` is daar het tiende
+     van de eerste lijst. Het verschil tussen de twee woordenboeken is dus
+     inderdaad precies `portefeuille` — maar `corporatiebezit` draagt
+     `entiteit: 'portefeuille'` en daarmee DEZELFDE objectlijsteis, en de reis
+     verzamelt `portefeuille_csv` evenmin voor hem. Elke publieke aanvraag van
+     dat type loopt op `verzamelFeiten()` stap 1c-bis vast.
+
+     DE EIS WORDT HIER NIET WEGGEHAALD en het type wordt hier ook niet uit de
+     reis gezet. Zonder objectlijst zou dat document over de gemeente gaan en
+     niet over het bezit van een corporatie, en dat is geen rapportage maar een
+     verwisseling. Wat er ONTBRAK was dat de uitgang machineleesbaar zei dat
+     hij een VRAAG is: `BLOKKADESOORT.OBJECTLIJST_ONTBREEKT` met het gevraagde
+     veld in `blokkade.vraagt` (engine.mjs). Een reis die dat veld verzamelt,
+     is daarmee de resterende stap — en die stap staat in aanvraag/aanvraag.js. */
   portefeuille: {
     label: 'Vastgoedportefeuille', entiteit: 'portefeuille', collectief: true,
     in_aanvraagreis: false,
@@ -542,6 +693,13 @@ export const LEADSTATUS = [
 export const AANVRAAGVELDEN = [
   'vastgoedtype', 'rol', 'straat', 'huisnummer', 'toevoeging', 'postcode',
   'plaats', 'gemeente', 'vbo_id', 'pand_id', 'synthetisch', 'pv', 'doelstelling',
+  /* WAAROVER EEN GEBIEDSRAPPORTAGE GAAT. Zonder deze twee kon zij uitsluitend
+     over een hele gemeente gaan: `engine.mjs` zette soort en rubriek hard op
+     'gemeente'. `gebiedsoort` is een sleutel uit `GEBIEDSSOORTEN` in
+     engine.mjs en `gebiedscode` de CBS-statcode van dat gebied — een
+     wijkcode 'WK020216', een buurtcode 'BU02021682'. Geen van beide draagt
+     een persoonsgegeven: het zijn openbare gebiedsindelingen van het CBS. */
+  'gebiedsoort', 'gebiedscode',
   /* De objectlijst bij een portefeuillerapportage, als TEKST. Nooit als pad —
      zie VERBODEN_AANVRAAGVELDEN hieronder. */
   'portefeuille_csv', 'portefeuille_naam',

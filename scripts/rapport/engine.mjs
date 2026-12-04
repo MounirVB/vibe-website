@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
 import { gebied as cbsGebied } from './adapters/cbs-gebiedsindelingen.mjs';
-import { naarStatcode } from './gebieden/stelsels.mjs';
+import { naarStatcode, naarKaleGemeentecode, gemeenteUitStatcode, SOORTEN } from './gebieden/stelsels.mjs';
 import {
   gebiedsstatusVoorPostcode, gebiedsstatusVoorGemeente,
   machineleesbareStand, congestiespreiding,
@@ -37,7 +37,8 @@ import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module
 import { maakGebied } from './gebieden/entiteiten.mjs';
 import { lees as leesProfiel } from './gebiedsprofielen/opslag.mjs';
 import { voorRapportage } from './gebiedsprofielen/profiel.mjs';
-import { VASTGOEDTYPEN } from './contracten.mjs';
+import { VASTGOEDTYPEN, AANVRAAGVELDEN } from './contracten.mjs';
+import { witteLijst } from '../witte-lijst.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
 import { verwerkPortefeuille } from './portefeuille.mjs';
 import { schoonKwalificatie } from './kwalificatie.mjs';
@@ -118,6 +119,140 @@ export function hellingVoorDak(dak) {
   if (aandeelPlat >= 0.6) return 12;   // overwegend plat: opgestelde rijen
   if (aandeelPlat <= 0.2) return 35;   // overwegend schuin
   return 20;                            // gemengd dak; tussen beide in
+}
+
+/* ============================================================================
+   WAAR EEN GEBIEDSRAPPORTAGE OVER GAAT — EN DAT WAS ALTIJD DE HELE GEMEENTE
+   ----------------------------------------------------------------------------
+   `verzamelFeiten()` zette de gebiedsroute hard op gemeente, op twee plekken:
+   `naarStatcode(gem.gemeentecode, { soort: 'gemeente' })` en
+   `cbsGebied({ rubriek: 'gemeente', … })`. Een rapportage over een wijk of een
+   buurt was daarmee onbereikbaar.
+
+   EN BEIDE LAGEN ERONDER KONDEN HET AL. Gemeten in deze repository:
+
+     gebieden/stelsels.mjs            `SOORTEN` draagt wijk (WK, 6 cijfers) en
+                                      buurt (BU, 8 cijfers), met
+                                      `gemeenteUitStatcode()` om de gemeente
+                                      uit zo'n code te halen
+     adapters/cbs-gebiedsindelingen   `RUBRIEKEN` draagt `wijk_gegeneraliseerd`
+                                      en `buurt_gegeneraliseerd`
+
+   Het ontbrekende stuk was dus geen bron en geen geometrie maar één parameter.
+   §33 vraagt een voorbeeld op dit niveau; dat was geen ontbrekend voorbeeld
+   maar een ontbrekende route.
+
+   DE GEMEENTE BLIJFT NODIG, OOK BIJ EEN WIJK. De netbeheerder, de projecten,
+   de vestigingen en de bedrijfstakken zijn alle op gemeentecode gesleuteld;
+   zonder gemeente valt het halve rapport weg. Bij een wijk- of buurtcode komt
+   die gemeente daarom UIT DE CODE — via `gemeenteUitStatcode()` en niet via
+   een `slice()` hier. Dat laatste is letterlijk de stille fout waartegen die
+   laag is gebouwd: `'WK020216'.slice(2, 6)` geeft '0202' en lijkt te werken
+   tot er een code langskomt waar het niet voor opgaat.
+
+   EEN OPGEGEVEN GEMEENTE WINT NIET van de gebiedscode. Zou dat wel zo zijn,
+   dan ging de grens over de wijk en de netbeheerder over een andere gemeente,
+   en dat verschil is in het document niet te zien.
+
+   WOONPLAATS KAN HIER NIET BIJ. §33 noemt hem, `SOORTEN` kent hem niet, en
+   deze engine gebruikt het woord uitsluitend als BAG-adresveld. Een
+   woonplaatsroute vraagt eerst een gebiedssoort met een grensbron, en dat is
+   een laag en geen parameter.
+   ========================================================================== */
+/** De gebiedssoorten waarover een rapportage kan gaan, van groot naar klein. */
+export const GEBIEDSSOORTEN = Object.freeze(['gemeente', 'wijk', 'buurt']);
+
+/**
+ * Het ONDERWERP van een gebiedsrapportage: welke soort, welke statcode, welke
+ * rubriek bij de bron, en in welke gemeente het ligt.
+ *
+ * Raakt geen netwerk. Dat is met opzet: de weigeringen die deze keuze moet
+ * geven zijn daarmee zonder één extern verzoek te meten, en de opvraging zelf
+ * is elders al getoetst.
+ *
+ * @param {object} aanvraag   met optioneel `gebiedsoort` en `gebiedscode`
+ * @param {object|null} gemeente  de gemeente uit het register, of null
+ * @returns {{ok: boolean, soort: string|null, rubriek: string|null,
+ *            statcode: string|null, gemeentecode: string|null,
+ *            naam: string|null, waarom: string|null}}
+ */
+export function gebiedsonderwerp(aanvraag = {}, gemeente = null) {
+  const weiger = (waarom) => ({
+    ok: false, soort: null, rubriek: null, statcode: null, gemeentecode: null, naam: null, waarom,
+  });
+
+  const ruweSoort = typeof aanvraag?.gebiedsoort === 'string' ? aanvraag.gebiedsoort.trim().toLowerCase() : '';
+
+  /* ---- geen soort opgegeven: de bestaande gemeenteroute, ongewijzigd ---- */
+  if (!ruweSoort) {
+    if (!gemeente?.gemeentecode) {
+      return weiger('er is geen gemeente vastgesteld, dus er is geen gebied om een grens van op te halen');
+    }
+    const vertaald = naarStatcode(gemeente.gemeentecode, { soort: 'gemeente' });
+    if (!vertaald.ok) {
+      return weiger(`de gemeentecode is niet om te zetten naar een CBS-statcode: ${vertaald.waarom}`);
+    }
+    return {
+      ok: true, soort: 'gemeente', rubriek: 'gemeente', statcode: vertaald.statcode,
+      gemeentecode: gemeente.gemeentecode, naam: gemeente.naam || vertaald.statcode, waarom: null,
+    };
+  }
+
+  /* ---- een soort opgegeven ---- */
+  if (!GEBIEDSSOORTEN.includes(ruweSoort)) {
+    /* `SOORTEN[ruweSoort]` wordt hier NIET als waarheidswaarde gebruikt: een
+       geërfde sleutel zoals 'constructor' geeft op een objectliteraal een
+       functie, en die is waarheidswaar. De lijst beslist. */
+    const bestaat = Object.hasOwn(SOORTEN, ruweSoort);
+    return weiger(
+      `'${ruweSoort}' is geen gebiedssoort waarover deze rapportage kan gaan; dat zijn `
+      + `${GEBIEDSSOORTEN.join(', ')}`
+      + (bestaat
+        ? `. '${ruweSoort}' bestaat wel als gebiedssoort, maar er is geen rapportage voor`
+        : ''),
+    );
+  }
+
+  const code = typeof aanvraag?.gebiedscode === 'string' ? aanvraag.gebiedscode.trim() : '';
+  if (ruweSoort === 'gemeente' && !code) {
+    /* Soort 'gemeente' zonder code mag terugvallen op de gemeente uit de
+       aanvraag: dat is dezelfde rapportage als zonder soort. */
+    return gebiedsonderwerp({}, gemeente);
+  }
+  if (!code) {
+    return weiger(`soort '${ruweSoort}' is opgegeven zonder gebiedscode; zonder code is er geen gebied`);
+  }
+
+  const vertaald = naarStatcode(code, { soort: ruweSoort });
+  if (!vertaald.ok) return weiger(`'${code}' is geen ${ruweSoort}code: ${vertaald.waarom}`);
+  if (vertaald.soort !== ruweSoort) {
+    return weiger(
+      `'${code}' hoort bij een ${vertaald.soort} en niet bij een ${ruweSoort}; een grens van de `
+      + 'verkeerde soort onder de kop van deze rapportage is erger dan geen grens',
+    );
+  }
+
+  /* De gemeente waarin dit gebied ligt. Bij soort gemeente is dat het gebied
+     zelf; bij een wijk of buurt komt zij uit de code. */
+  const uitCode = ruweSoort === 'gemeente'
+    ? { ok: true, statcode: vertaald.statcode }
+    : gemeenteUitStatcode(vertaald.statcode);
+  if (!uitCode.ok) return weiger(`de gemeente van '${code}' is niet vast te stellen: ${uitCode.waarom}`);
+  const kaal = naarKaleGemeentecode(uitCode.statcode);
+  if (!kaal.ok) return weiger(`de gemeentecode van '${code}' is niet te lezen: ${kaal.waarom}`);
+
+  return {
+    ok: true,
+    soort: ruweSoort,
+    rubriek: ruweSoort,
+    statcode: vertaald.statcode,
+    gemeentecode: kaal.gemeentecode,
+    /* GEEN NAAM UIT DE CODE. De naam van een wijk of buurt komt van de bron
+       (`cbsGebied()` geeft hem terug); hem hier afleiden zou een naam
+       verzinnen. Bij soort gemeente staat hij al in het register. */
+    naam: ruweSoort === 'gemeente' ? (gemeente?.naam || vertaald.statcode) : null,
+    waarom: null,
+  };
 }
 
 /* ---------------------------------------------------------- stap 1: feiten */
@@ -237,6 +372,7 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       _aanvraag: { ...aanvraag },
       _blokkade: `'${aanvraag.vastgoedtype}' is geen bekend vastgoedtype. Bekend zijn: ` +
         `${Object.keys(VASTGOEDTYPEN).join(', ')}.`,
+      _blokkade_soort: BLOKKADESOORT.ONBEKEND_TYPE,
     };
   }
   const feiten = { _aanvraag: { ...aanvraag, vastgoedtype: type } };
@@ -249,6 +385,7 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   const kw = schoonKwalificatie(aanvraag.kwalificatie);
   if (!kw.ok) {
     feiten._blokkade = kw.waarom;
+    feiten._blokkade_soort = BLOKKADESOORT.KWALIFICATIE_ONGELDIG;
     return feiten;
   }
   feiten._kwalificatie = kw.kwalificatie;
@@ -263,7 +400,18 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   const code = feiten.adres?.status === B.STATUS.GEMETEN
     ? feiten.adres.waarde.gemeentecode
     : null;
-  const gem = gemeenteUit(bronnen, { gemeentecode: code || aanvraag.gemeentecode, gemeente: aanvraag.gemeente });
+  /* EEN WIJK- OF BUURTCODE BRENGT ZIJN EIGEN GEMEENTE MEE, en die gaat vóór
+     wat de aanvraag als gemeente noemt. Zou het andersom zijn, dan ging de
+     grens over de wijk en de netbeheerder over een andere gemeente. De
+     afleiding zelf staat in `gebiedsonderwerp()`; hier wordt zij alleen
+     gebruikt om de gemeente op te zoeken. Een onbruikbare combinatie wordt
+     hier NIET afgewezen — dat gebeurt bij stap 1c-ter, met de volledige reden
+     erbij — maar valt dan terug op de gemeente uit de aanvraag. */
+  const vooruitGebied = gebiedsonderwerp(aanvraag, null);
+  const gem = gemeenteUit(bronnen, {
+    gemeentecode: (vooruitGebied.ok ? vooruitGebied.gemeentecode : null) || code || aanvraag.gemeentecode,
+    gemeente: aanvraag.gemeente,
+  });
   /* DE GETOONDE NAAM KOMT UIT EEN BRON MET EEN LICENTIE. Het register
      `data/geo/gemeenten.json` is bij de Locatieserver opgehaald en die draagt
      geen licentieverklaring; zijn velden mogen dus niet in een klantdocument.
@@ -282,6 +430,7 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     feiten._blokkade = code || aanvraag.gemeente || aanvraag.gemeentecode
       ? 'de gemeente uit de aanvraag staat niet in het gemeenteregister'
       : 'er is geen gemeente vastgesteld en geen gemeente opgegeven';
+    feiten._blokkade_soort = BLOKKADESOORT.GEEN_GEMEENTE;
     return feiten;
   }
 
@@ -340,6 +489,20 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       feiten._blokkade =
         `een rapportage over ${VASTGOEDTYPEN[type].label.toLowerCase()} vraagt een objectlijst, en die is er niet. ` +
         'Zonder lijst zou dit document over de gemeente gaan en niet over uw bezit';
+      /* DIT IS EEN VRAAG EN GEEN MISLUKKING, en dat stond alleen in de zin
+         hierboven. Gemeten: elke publieke aanvraag van het type
+         `corporatiebezit` eindigt op ONVOLDOENDE_DATA — de keuzelijst van de
+         aanvraagreis biedt het type aan, de aanvraagreis verzamelt geen
+         objectlijst, en de afnemer kreeg dezelfde uitgang als een adres dat
+         niet bestaat. Het verschil is commercieel het grootste dat er is: dit
+         is een lead met één duidelijke volgende stap.
+
+         `vraagt` noemt het VELD en niet een zin, zodat een afnemer weet wat
+         hij moet opvragen zonder op tekst te matchen. Het veld staat in
+         `AANVRAAGVELDEN` en is TEKST en nooit een pad — zie
+         `VERBODEN_AANVRAAGVELDEN` in contracten.mjs. */
+      feiten._blokkade_soort = BLOKKADESOORT.OBJECTLIJST_ONTBREEKT;
+      feiten._blokkade_vraagt = ['portefeuille_csv'];
       return feiten;
     }
     feiten.portefeuille = verwerkPortefeuille(csv, {
@@ -375,18 +538,25 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
          van drie cijfers zou stil een voorloopnul missen. `naarStatcode()`
          uit gebieden/stelsels.mjs kent de vijf stelsels die deze repo
          werkelijk gebruikt en WEIGERT wat er niet in past, met de reden. */
-      const vertaald = naarStatcode(gem.gemeentecode, { soort: 'gemeente' });
-      if (!vertaald.ok) {
+      /* EN DE SOORT KOMT NU UIT DE AANVRAAG. Hier stond tweemaal 'gemeente'
+         hard ingevuld; `gebiedsonderwerp()` kiest de soort, de statcode en de
+         rubriek, en weigert met de reden wanneer de combinatie niet kan. Zie
+         de toelichting daar. */
+      const onderwerp = gebiedsonderwerp(aanvraag, gem);
+      if (!onderwerp.ok) {
         feiten[GEBIEDSAGGREGATIE] = {
           status: B.STATUS.FOUT, waarde: null,
-          waarom: `de gemeentecode is niet om te zetten naar een CBS-statcode: ${vertaald.waarom}`,
+          waarom: `het gebied van deze rapportage is niet vast te stellen: ${onderwerp.waarom}`,
         };
         return feiten;
       }
-      const statcode = vertaald.statcode;
+      const statcode = onderwerp.statcode;
+      feiten.gebiedsonderwerp = {
+        soort: onderwerp.soort, statcode, rubriek: onderwerp.rubriek,
+      };
 
       const grens = await cbsGebied({
-        rubriek: 'gemeente',
+        rubriek: onderwerp.rubriek,
         statcode,
         jaarcode: new Date().getFullYear(),
         metGeometrie: true,
@@ -413,10 +583,16 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
 
            `lees()` en `voorRapportage()` zijn synchroon en raken geen netwerk.
            Geen profiel: de bestaande weg, ongewijzigd. */
+        /* DE SOORT KOMT UIT HET ONDERWERP en niet uit een vaste waarde. Hier
+           stond 'gemeente'; met een wijkstatcode zou dat een entiteit van de
+           verkeerde soort opleveren, en dan leest deze naad een profiel op een
+           sleutel die niet bij dit gebied hoort. Voor een wijk of buurt
+           bestaat er vandaag geen vooraf berekend profiel, en dan valt deze
+           tak terug op zelf tellen binnen de polygoon — de bestaande weg. */
         const ent = maakGebied({
-          soort: 'gemeente',
+          soort: onderwerp.soort,
           identificatie: statcode,
-          naam: gem.naam || statcode,
+          naam: (onderwerp.soort === 'gemeente' ? gem.naam : grens?.waarde?.naam) || statcode,
           jaargang: new Date().getFullYear(),
         });
         const uitProfiel = ent.ok
@@ -687,6 +863,111 @@ export function dataversie(feiten) {
   return `dv2-${hash({ feiten: kern }).slice(0, 16)}`;
 }
 
+/* ============================================================================
+   WAAROM EEN RAPPORT NIET DOORKOMT — EN DAT STOND ALLEEN IN PROZA
+   ----------------------------------------------------------------------------
+   `ONVOLDOENDE_DATA` droeg uitsluitend `waarom`, een zin voor een mens. Een
+   afnemer kon daarmee niet onderscheiden tussen:
+
+     "wij hebben dit adres niet eenduidig kunnen vaststellen"  een mislukking
+     "een rapportage over corporatiebezit vraagt een objectlijst"  een VRAAG
+
+   Commercieel is dat het grootste verschil dat er is: het tweede is een lead
+   met een duidelijke volgende stap en werd behandeld als een fout. Wie het
+   onderscheid wil, moest op tekst matchen — en dan verandert een nette
+   herformulering stil het gedrag van een afnemer.
+
+   DIT IS HETZELFDE SOORT GAT als het machineleesbare `zon`-veld op de
+   dakmodule: de weigering stond in de TEKST en nergens anders, en wie de tekst
+   niet las, rekende verder.
+
+   DE LIJST IS EEN WITTE LIJST. Een soort die er niet in staat, komt niet in de
+   uitkomst; `null` is dan het eerlijke antwoord. Een terugval op een van de
+   vijf zou een afnemer een onderscheid geven dat niet is gemeten.
+   ========================================================================== */
+export const BLOKKADESOORT = witteLijst({
+  ONBEKEND_TYPE: 'ONBEKEND_TYPE',                 // het vastgoedtype bestaat niet
+  KWALIFICATIE_ONGELDIG: 'KWALIFICATIE_ONGELDIG', // het kwalificatieobject is afgewezen
+  GEEN_GEMEENTE: 'GEEN_GEMEENTE',                 // geen gemeente vastgesteld of opgegeven
+  OBJECTLIJST_ONTBREEKT: 'OBJECTLIJST_ONTBREEKT', // een portefeuille zonder objectlijst
+  MINIMUMSET_INCOMPLEET: 'MINIMUMSET_INCOMPLEET', // locatieprofiel of netbeheerder niet GEREED
+});
+
+/**
+ * De soort van een blokkade, of `null` als zij niet in de lijst staat.
+ *
+ * `vraagt` is de lijst AANVRAAGVELDEN die deze rapportage nog nodig heeft. Hij
+ * is leeg wanneer er niets te vragen valt — een onbekend vastgoedtype vraagt
+ * niets, die aanvraag is gewoon fout. Een leeg veld en een gevuld veld zijn
+ * daarmee twee verschillende antwoorden, en dat was precies het onderscheid
+ * dat ontbrak: een lead met een volgende stap tegenover een mislukking.
+ *
+ * ALLEEN VELDEN DIE OOK ECHT BESTAAN. Een veldnaam die niet in
+ * `AANVRAAGVELDEN` staat, is voor een afnemer niet in te vullen; die zou een
+ * vraag stellen die nergens aankomt. Wat er niet in staat valt eruit, en dan
+ * is `vraagt` leeg — niet stil gevuld met een naam die niemand kent.
+ */
+const blokkade = (soort, waarom, vraagt = []) => ({
+  soort: (typeof soort === 'string' && BLOKKADESOORT[soort]) || null,
+  vraagt: (Array.isArray(vraagt) ? vraagt : [])
+    .filter((v) => typeof v === 'string' && AANVRAAGVELDEN.includes(v)),
+  waarom,
+});
+
+/**
+ * De datum waartegen dit document zijn eigen inhoud beoordeelt.
+ *
+ * ÉÉN PLEK, en dat is de hele reparatie: deze uitdrukking stond drie keer in
+ * `stelSamen()` en kon dus drie keer uiteenlopen. Zij komt uit de
+ * MOMENTOPNAME wanneer die er is, want anders wordt een herbouwd rapport
+ * tegen de dag van de herbouw gelegd en is het niet meer hetzelfde document.
+ */
+function datumVan(feiten, generatiedatum) {
+  return generatiedatum || feiten?._generatiedatum || new Date().toISOString().slice(0, 10);
+}
+
+/* ============================================================================
+   DE MODULECONTEXT — ZONDER DATUM KAN GEEN MODULE OVER GELDIGHEID BESLISSEN
+   ----------------------------------------------------------------------------
+   `ctx` droeg vastgoedtype, entiteit, collectief, rol, intentie en
+   toerekening, en geen DATUM. Gevolg, gemeten: het subsidieblad toetst alleen
+   `status === GOEDGEKEURD` en `zichtbaarheid === 'PUBLIEK'` en kijkt niet naar
+   `geldig_van`/`geldig_tot` — het hééft geen datum om tegen te leggen. Alle
+   zestien SPRILA-posten in `data/prijzen/prijsstaffels.json` staan op
+   `geldig_tot: 2026-12-18`; vanaf 19 december 2026 blijft het blad diezelfde
+   bedragen tonen. §20 verbiedt dat met zoveel woorden.
+
+   DE DATUMGRENDEL BESTAAT AL, maar alleen in de rekenkern
+   (`financieel.mjs`, status VERLOPEN). Deze context is wat de MODULEkant nodig
+   had om hem te kunnen gebruiken.
+
+   STAAT APART OM MEETBAAR TE ZIJN. Zolang deze opbouw binnen `stelSamen()`
+   stond, was zij alleen te toetsen door een volledige rapportage te maken en
+   daarna aan een module te vragen wat zij had gezien. Dezelfde reden als bij
+   `weigertOpbrengst()` hierboven.
+   ========================================================================== */
+/**
+ * @param {object} feiten
+ * @param {{generatiedatum?: string}} [opties]
+ * @returns {object} de context die elke module meekrijgt
+ */
+export function bouwContext(feiten, { generatiedatum } = {}) {
+  const type = normaliseerType(feiten?._aanvraag?.vastgoedtype);
+  return {
+    vastgoedtype: type,
+    entiteit: type ? VASTGOEDTYPEN[type].entiteit : null,
+    collectief: type ? VASTGOEDTYPEN[type].collectief : null,
+    rol: feiten?._aanvraag?.rol || null,
+    intentie: feiten?._intentie || null,
+    toerekening: feiten?.toerekening,
+    /* DE DATUM VAN HET DOCUMENT en niet van de klok. Nooit null: een
+       ontbrekende peildatum die als waarde leest, is precies de val waar dit
+       onderwerp op rust — `null > geldig_tot` is false, en dan is elke
+       verlopen post weer geldig. */
+    peildatum: datumVan(feiten, generatiedatum),
+  };
+}
+
 /* ------------------------------------------------------- stap 3: samenstellen */
 export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
   /* De uitgeschakelde modules horen bij de IDENTITEIT van het rapport: twee
@@ -694,6 +975,7 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
      hetzelfde document. */
   feiten._uitgeschakeld = uit;
   const type = normaliseerType(feiten._aanvraag?.vastgoedtype);
+  const datum = datumVan(feiten, generatiedatum);
 
   /* DE TOEREKENING WORDT HIER BEREKEND EN NIET IN `verzamelFeiten`.
      Zij leidt zich volledig af uit feiten die al zijn opgehaald — pand,
@@ -706,20 +988,17 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
     vastgoedtype: type, rol: feiten._aanvraag?.rol,
   });
 
-  const ctx = {
-    vastgoedtype: type,
-    entiteit: type ? VASTGOEDTYPEN[type].entiteit : null,
-    collectief: type ? VASTGOEDTYPEN[type].collectief : null,
-    rol: feiten._aanvraag?.rol || null,
-    intentie: feiten._intentie || null,
-    toerekening: feiten.toerekening,
-  };
+  /* De context komt uit `bouwContext()` en wordt hier niet een tweede keer
+     opgebouwd: dan zou de peildatum op één van de twee plekken kunnen
+     ontbreken. */
+  const ctx = bouwContext(feiten, { generatiedatum: datum });
 
   if (feiten._blokkade) {
     return {
       status: 'ONVOLDOENDE_DATA', waarom: feiten._blokkade,
+      blokkade: blokkade(feiten._blokkade_soort, feiten._blokkade, feiten._blokkade_vraagt),
       vastgoedtype: type || null, modules: [], dataversie: dataversie(feiten),
-      generatiedatum: generatiedatum || feiten._generatiedatum || new Date().toISOString().slice(0, 10),
+      generatiedatum: datum,
     };
   }
 
@@ -735,7 +1014,15 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
     /* De KERNVLAG reist mee met de module. De renderer moet hem kunnen lezen
        zonder de modulelijst te kennen, en het rapportobject gaat straks naar
        het CRM — daar is dezelfde scheiding bruikbaar. */
-    modules.push({ ...m.fn(feiten, ctx), kern: m.kern !== false });
+    /* `na` IS EEN NABEWERKING OP DE UITKOMST, en de engine kent hem generiek.
+       Hij bestaat omdat een WIKKEL om `fn` de brongraaf breekt: die leidt het
+       bestand van een module af uit `fn.name` en de importregels van
+       modules.mjs, en een wikkel staat in geen importregel. Gemeten gevolg van
+       de eerste versie, met scripts/sync/test/graaf.test.mjs: "de kansenmodule
+       leest 0 feiten". Zie de toelichting bij `metKansenmatrix()` in
+       modules.mjs; de domeinkennis staat dáár en niet hier. */
+    const rauw = m.fn(feiten, ctx);
+    modules.push({ ...(m.na ? m.na(rauw, ctx) : rauw), kern: m.kern !== false });
   }
 
   /* De minimumset. Een uitgeschakelde of lege minimummodule maakt het rapport
@@ -746,11 +1033,14 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
     .filter((x) => !x || x.status !== MODULESTATUS.GEREED);
 
   if (ontbreekt.length) {
+    const waarom = 'de minimumset is niet compleet: '
+      + ontbreekt.map((x) => `${x.sleutel} is ${x.status.toLowerCase()}`).join(' en ');
     return {
       status: 'ONVOLDOENDE_DATA',
-      waarom: `de minimumset is niet compleet: ${ontbreekt.map((x) => `${x.sleutel} is ${x.status.toLowerCase()}`).join(' en ')}`,
+      waarom,
+      blokkade: blokkade(BLOKKADESOORT.MINIMUMSET_INCOMPLEET, waarom),
       vastgoedtype: type, modules, dataversie: dataversie(feiten),
-      generatiedatum: generatiedatum || feiten._generatiedatum || new Date().toISOString().slice(0, 10),
+      generatiedatum: datum,
     };
   }
 
@@ -793,8 +1083,18 @@ export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
   };
 }
 
+/* De naam van het gebied waarover deze rapportage gaat. Bij een gemeente is
+   dat de gemeente; bij een wijk of buurt de naam die de BRON gaf. Hem uit de
+   code afleiden zou een naam verzinnen, en zonder naam van de bron blijft de
+   statcode staan — die is wél gemeten. */
+function gebiedsnaam(feiten) {
+  const o = feiten.gebiedsonderwerp;
+  if (!o || o.soort === 'gemeente') return feiten.gemeente?.naam || null;
+  return feiten.gebiedsgrens?.waarde?.naam || o.statcode;
+}
+
 function titelVoor(feiten, type) {
-  if (type === 'gebied') return `Energie-inzicht ${feiten.gemeente.naam}`;
+  if (type === 'gebied') return `Energie-inzicht ${gebiedsnaam(feiten) || feiten.gemeente.naam}`;
   /* De titel komt uit de BAG, dan uit wat de aanvrager zelf opgaf, en anders
      uit de gemeente. NOOIT uit de `weergavenaam` van de Locatieserver — die
      terugval stond er wel, en dan belandt een veld van een bron zonder
@@ -813,7 +1113,19 @@ function titelVoor(feiten, type) {
 function ondertitelVoor(feiten, type) {
   const g = feiten.gemeente;
   const L = VASTGOEDTYPEN[type].label;
-  if (type === 'gebied') return `Gebiedsrapportage · gemeente ${g.naam}, provincie ${g.provincie}`;
+  if (type === 'gebied') {
+    /* BIJ EEN WIJK OF BUURT MAG HIER NIET 'gemeente X' STAAN. Dan belooft de
+       ondertitel een rapportage over de hele gemeente terwijl de grens, de
+       pandtelling en de kerncijfers over één wijk gaan. De gemeente blijft
+       erbij staan — zij is de context en de sleutel van de netbeheerder — maar
+       het ONDERWERP staat vooraan. */
+    const o = feiten.gebiedsonderwerp;
+    if (o && o.soort !== 'gemeente') {
+      return `Gebiedsrapportage · ${o.soort} ${gebiedsnaam(feiten)}, gemeente ${g.naam}, `
+        + `provincie ${g.provincie}`;
+    }
+    return `Gebiedsrapportage · gemeente ${g.naam}, provincie ${g.provincie}`;
+  }
   /* Postcode en woonplaats uit de BAG, niet uit de Locatieserver. */
   const v = feiten.verblijfsobject?.waarde;
   return `${L} · ${v?.postcode ? `${v.postcode} ` : ''}${v?.woonplaats || g.naam}`;
