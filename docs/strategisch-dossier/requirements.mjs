@@ -244,10 +244,23 @@ export const REQUIREMENTS = [
     beschrijving: 'Netbeheerder Intelligence met tien transportvormen beschikbaar in rapportages, opvolging en SEO',
     acceptatie: 'per mogelijkheid status, voorwaarden, doelgroep, geografische beschikbaarheid en officiële bron',
     implementatie: ['data/netbeheerders/transportvormen.json', 'scripts/rapport/netbeheerder-intelligence.mjs'],
-    test: ['scripts/rapport/test/netbeheerder-intelligence.test.mjs'],
+    test: [
+      'scripts/rapport/test/netbeheerder-intelligence.test.mjs',
+      'scripts/rapport/test/net01-drie-afnemers.test.mjs',
+    ],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: '39 transportvormen met familie, aanvraagbaarheid en geografische beschikbaarheid; beschikbaar in de rapportage. Opvolging en SEO nog niet',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'Gemeten 4 december 2026. De vijf acceptatievelden staan op 39 van 39 transportvormen: '
+      + 'status, voorwaarden, doelgroep, geografische beschikbaarheid en bron. De drie afnemers die '
+      + 'dit requirement noemt lezen de laag werkelijk — rapportage via module-infrastructuur.mjs, '
+      + 'opvolging via api/rapport/opvolging.js, SEO via scripts/seo/pseo/entiteiten.mjs — en dat is '
+      + 'gemeten op de CODE na zonderCommentaar(), niet op het woord. Arnhem (0202) krijgt 17 vormen: '
+      + '2 lokaal, 10 mogelijk, 1 uitgesloten, 4 landelijk; een onbekende gemeentecode krijgt er nul. '
+      + 'VAN GEDEELTELIJK VERHOOGD: het bewijsveld zei "Opvolging en SEO nog niet" en dat was op 4 '
+      + 'december niet meer waar. De meting staat nu als toets in net01-drie-afnemers.test.mjs, want '
+      + 'een zin in dit veld is een bewering en geen status — §5 verbiedt een gunstiger status zonder '
+      + 'aantoonbaar bewijs. Die toets draagt ook de spiegel: pseo/pagina.mjs noemt het woord alleen '
+      + 'in een toetsfixture en geldt daarom NIET als afnemer.',
   },
   {
     id: 'INIT-01', herkomst: 'FC §19', prioriteit: PRIORITEIT.P2,
