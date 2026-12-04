@@ -37,7 +37,7 @@
    afgebroken, hoort niet aan de broncode te komen. In een kopie kan een
    afbreking hooguit een map in /tmp achterlaten.
    ========================================================================== */
-import { readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync, readdirSync } from 'node:fs';
 import { AANVULLENDE_MUTATIES, AANVULLENDE_BUNDELS } from './qa/mutatie-aanvullingen.mjs';
 /* DE ACHTTIEN KLASSEN VAN §63. De bestaande set dekte er drie; `mutatie-klassen-63.mjs`
    voegt er acht toe en noemt de zeven die nog ONGEDEKT zijn met de reden. Die
@@ -60,6 +60,23 @@ const ECHT = join(HIER, '..');
    een kopie van wat de toetsen nodig hebben, met node_modules als SYMLINK —
    kopiëren daarvan kost minuten en levert niets op. */
 const KOPIEER = ['scripts', 'api', 'data', 'aanvraag', 'beheer', 'vibe', 'package.json'];
+
+/* DE PAGINALAAG HOORT ER OOK IN, en dat is op 4 december 2026 gebleken.
+   Twee §63-mutatieklassen leunen op SEO-bundels — `cta-nulmeting.test.mjs` en
+   `integratie-duurzaamheid.test.mjs` — en die lezen de GEGENEREERDE HTML van de
+   site, niet alleen een register in `data/`. Zonder deze mappen was de kopie
+   zonder pagina's, waren beide bundels daar rood, en weigerde de hele proef te
+   draaien met "de suite is al rood voordat er iets gemuteerd is".
+
+   Die weigering is juist — een mutatieproef op een rode suite meet niets, want
+   elke mutatie lijkt dan gevangen. Maar de oorzaak lag in de kopie en niet in de
+   code: dezelfde bundels zijn in de werkboom groen.
+
+   Gemeten omvang: 448 HTML-bestanden, samen 12 MB. Dat is een seconde kopiëren.
+   De 45 MB aan afbeeldingen in `assets/` blijft er bewust buiten: geen enkele
+   toets leest een PNG, en een mutatieproef die tientallen megabytes beeld
+   verplaatst wordt niet meer gedraaid. */
+const KOPIEER_PAGINAS = ['regios', 'kennis', 'sectoren', 'toepassingen'];
 const KOPPEL = ['api/node_modules', 'node_modules'];
 
 let WORTEL = ECHT;
@@ -68,13 +85,24 @@ let werkmap = null;
 function maakKopie() {
   werkmap = mkdtempSync(join(tmpdir(), 'vibe-mutatie-'));
   const doel = join(werkmap, 'repo');
-  for (const naam of KOPIEER) {
+  for (const naam of [...KOPIEER, ...KOPIEER_PAGINAS]) {
     const van = join(ECHT, naam);
     if (!existsSync(van)) continue;
     cpSync(van, join(doel, naam), {
       recursive: true,
       filter: (bron) => !bron.includes('node_modules'),
     });
+  }
+  /* De wortelpagina's apart: zij liggen los naast de mappen hierboven, en een
+     `cpSync` van de hele wortel zou .git, uitvoer/ en assets/ meenemen. */
+  for (const naam of readdirSync(ECHT)) {
+    if (!naam.endsWith('.html')) continue;
+    cpSync(join(ECHT, naam), join(doel, naam));
+  }
+  /* En de drie losse artefacten die de SEO-bundels lezen. */
+  for (const naam of ['robots.txt', 'sitemap.xml', 'sitemap-regios.xml', 'sitemap-nationaal.xml']) {
+    const van = join(ECHT, naam);
+    if (existsSync(van)) cpSync(van, join(doel, naam));
   }
   for (const naam of KOPPEL) {
     const van = join(ECHT, naam);
@@ -198,20 +226,47 @@ const MUTATIES = [
     naar: '  if (false) {',
   },
   {
+    /* ───── K09 IS OP 4 DECEMBER 2026 HERSCHREVEN, en niet verzwakt ─────────
+       Hij muteerde een regel in `api/rapport/aanvraag.js` die daar niet meer
+       staat: de leesfunctie voor een tempogrens is naar
+       `api/rapport/omgeving.js::grensUitOmgeving()` verhuisd en draagt daar nu
+       ook een plafond. De proef meldde hem als ONGELDIG — "de te muteren tekst
+       staat er niet meer" — en dat is de juiste melding, want een mutatie die
+       niet landt bewijst niets. Als overlever tellen zou nog erger zijn: dan
+       leest een VERHUIZING als een gat in de toetsen.
+
+       De EIGENSCHAP is dezelfde gebleven: een onleesbare waarde in de omgeving
+       mag de begrenzer niet uitzetten. `if (false)` laat `NaN` en negatieve
+       getallen door de controle heen, en dan komt er een grens uit die geen
+       grens is. */
     id: 'K09', groep: 'kritiek', bundels: ['keten'],
     waarom: 'een onleesbare tempogrens in de omgeving zet de begrenzer uit',
-    bestand: 'api/rapport/aanvraag.js',
-    van: '  return Number.isFinite(n) && n > 0 ? Math.floor(n) : standaard;',
-    naar: '  return Number.isFinite(n) ? Math.floor(n) : standaard;',
+    bestand: 'api/rapport/omgeving.js',
+    van: '  if (!Number.isFinite(n) || n <= 0) {',
+    naar: '  if (false) {',
   },
 
   /* ---- de identiteit van een rapportage ------------------------------ */
   {
+    /* ───── K10 IS OP 4 DECEMBER 2026 HERSCHREVEN, en niet verzwakt ─────────
+       Hij muteerde de TOELATINGSLIJST van negen feitnamen in `dataversie()`.
+       Die lijst bestaat niet meer, en dat is geen verlies maar de reparatie die
+       K10 beschreef: de hash leest nu de feiten zelf. De kop van die functie
+       legt uit wat de lijst kostte — vier verschillende congestie-uitkomsten
+       kregen hetzelfde nummer omdat `congestie` er niet in stond, terwijl het
+       blad 'Reproduceerbaarheid' afdrukte dat dat nummer vastlegt welke versie
+       van elke bron is gebruikt.
+
+       De eigenschap blijft: twee rapportages met verschillende inhoud mogen
+       niet hetzelfde nummer krijgen. De mutatie knipt nu de lus af na het
+       EERSTE feit — `kern` draagt dan alleen de alfabetisch eerste sleutel, en
+       alles wat daarna verschilt valt uit de hash. Dat is dezelfde fout in zijn
+       scherpste vorm, en zij landt op code die er werkelijk staat. */
     id: 'K10', groep: 'kritiek', bundels: ['rapport'],
     waarom: 'twee rapportages met verschillende inhoud krijgen dezelfde dataversie',
     bestand: 'scripts/rapport/engine.mjs',
-    van: "    extern: ['adres', 'verblijfsobject', 'pand', 'dak', 'opbrengst', 'netbeheerder', 'projecten', 'vestigingen', 'bedrijfstakken']",
-    naar: "    extern: ['adres']",
+    van: '    if (BUITEN_DE_VERSIE.has(k)) continue;',
+    naar: '    if (BUITEN_DE_VERSIE.has(k) || kern.length >= 1) continue;',
   },
   {
     id: 'K11', groep: 'kritiek', bundels: ['rapport'],
@@ -343,11 +398,20 @@ const MUTATIES = [
 
   /* ---- de leadregel ------------------------------------------------------ */
   {
+    /* ───── B04 IS OP 4 DECEMBER 2026 HERSCHREVEN, en niet verzwakt ─────────
+       Hij muteerde `if (!body.leadId)` — een WAARHEIDStoets, en juist het gat
+       dat bevinding B-10 beschreef: een leadId `0` is een geldige numerieke
+       sleutel en viel daar weg als "afwezig". De reparatie verving die regel
+       door `leesLeadId()`, een VORMtoets. De oude mutatie landde dus niet meer.
+
+       De eigenschap is dezelfde: een HTTP 200 zonder bruikbare leadId mag niet
+       als vastgelegde lead tellen. De mutatie laat `leesLeadId()` nu altijd
+       slagen, zodat ook `undefined` en een leeg object een lead opleveren. */
     id: 'B04', groep: 'belangrijk', bundels: ['keten'],
     waarom: 'een HTTP 200 zonder leadId telt als een vastgelegde lead',
     bestand: 'api/adapters/crm.js',
-    van: '  if (!body.leadId)',
-    naar: '  if (false)',
+    van: 'export function leesLeadId(ruw) {',
+    naar: "export function leesLeadId(ruw) {\n  return { ok: true, leadId: 'altijd-goed' };",
   },
   {
     id: 'B05', groep: 'belangrijk', bundels: ['keten'],
