@@ -1,3 +1,15 @@
+# `node_modules/` MET slash matcht alleen een MAP, en dat is hier een keer duur
+# geweest. Ik had in elke agent-worktree een symlink `node_modules` naar de
+# hoofdboom gezet om de afhankelijkheden te delen. Een symlink is geen map, dus
+# viel hij buiten dit patroon; een agent committe hem met `git add -A`, en bij
+# het mergen schreef git die symlink in de HOOFDBOOM. Daar wees hij naar zijn
+# eigen pad: een kring. De echte map was weg, `ls` gaf "Too many levels of
+# symbolic links" en geen enkele module liet zich meer oplossen.
+#
+# Zonder slash matcht het patroon beide vormen. Dat is wat hier nodig is: niet
+# "de map node_modules hoort niet in de repository" maar "niets met deze naam
+# hoort erin", en een symlink hoort er het minst van alles in.
+node_modules
 node_modules/
 .DS_Store
 review/
