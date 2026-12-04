@@ -20,7 +20,8 @@ Drie poorten, en alle drie zijn te draaien zonder iets te veranderen:
 |---|---|---|
 | `node scripts/start.mjs --controleer` | de negentien onderdelen van §73 op de DRAAIENDE opstelling | DRAAIT 19/19 |
 | `node scripts/release/releasebranch.mjs` | de negen voorwaarden van §58 op de boom | GOED 9/9 |
-| `node scripts/release/herstelproef.mjs` | back-up én werkelijke terugzetting, zeven onderdelen | HERSTELD 7/7, negatieve proef GOED |
+| `node scripts/release/herstelproef.mjs` | back-up én werkelijke terugzetting, negen onderdelen | HERSTELD 9/9, negatieve proef GOED |
+| `node scripts/release/opslagbackup.mjs --proef` | de back-upVOORZIENING zelf: manifest, incrementele ronde, integriteitscontrole, bewaartermijn | PASS |
 
 Plus de suite: `node scripts/toets.mjs` → 3.320 toetsen in 567 suites, 0 fouten.
 
@@ -35,7 +36,7 @@ is geen productie-PASS.**
 |---|---|---|
 | **A · technisch lokaal gereed** | draait op deze machine, met toetsen | de suite plus `start.mjs --controleer` |
 | **B · gereed voor echte externe integratietests** | de adapter bestaat en is op een testadapter bewezen; er is nog nooit met de echte dienst gesproken | een testadapter met een toets die de isolatie meet |
-| **C · gereed voor gecontroleerde deployment** | de configuratie staat klaar, de releasepoorten zijn groen, de herstelproef is gedraaid | `releasebranch.mjs` 9/9 + `herstelproef.mjs` 7/7 |
+| **C · gereed voor gecontroleerde deployment** | de configuratie staat klaar, de releasepoorten zijn groen, de herstelproef is gedraaid | `releasebranch.mjs` 9/9 + `herstelproef.mjs` 9/9 |
 | **D · gereed voor publieke activering** | de vlag kan aan zonder dat er iets onbedoeld openbaar wordt | de vlag bestaat, de poort kent haar, en er is een activeringstest |
 | **E · volledig operationeel in productie** | draait in productie en is daar gemeten | **nergens bereikt — er is niets gedeployed** |
 
@@ -221,7 +222,7 @@ de velden van elke lead terug zonder enige controle. Dat gat is gedicht.
 | e-mail / CRM | B | testadapters; zie fase C |
 | secrets | C | `intelligence/.env.voorbeeld` met uitsluitend LEGE sleutels, gemeten |
 | monitoring / logging | A | `/api/intern/rapportage/toestand` en het beheerscherm; geen externe monitor |
-| back-ups / herstel / rollback | C | `herstelproef.mjs`, 7/7 teruggezet, negatieve proef GOED |
+| back-ups / herstel / rollback | C | `opslagbackup.mjs --proef` PASS — de voorziening zelf: manifest, incrementele ronde, integriteitscontrole, bewaartermijn — plus `herstelproef.mjs` 9/9 teruggezet met negatieve proef GOED |
 
 **Geen nieuwe hostingarchitectuur.** §59 vraagt dat uitdrukkelijk, en er is er
 geen bijgekomen: de bestaande railpack-/Caddy-opstelling blijft, met de

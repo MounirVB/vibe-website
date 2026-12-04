@@ -648,7 +648,7 @@ in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
 |---|---|
 | **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten |
 | **B · gereed voor echte externe integratietests** | CRM, e-mail en de opvolglaag — adapters bestaan en zijn op een testadapter bewezen; er is nooit met de echte dienst gesproken |
-| **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, back-up en herstel |
+| **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, en back-up en herstel — die laatste op `opslagbackup.mjs --proef` PASS plus `herstelproef.mjs` 9/9, niet op de proef alleen |
 | **D · gereed voor publieke activering** | **nergens bereikt** — dat vraagt de besluiten uit de directie-actielijst |
 | **E · volledig operationeel in productie** | **nergens bereikt — er is niets uitgerold** |
 
