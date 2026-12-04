@@ -33,6 +33,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 
 import { audit as secretaudit } from './secretaudit.mjs';
@@ -111,7 +112,14 @@ const CONTROLES = [];
    meting meer. `releasepoorten.test.mjs` telt daarom per paragraaf. Zonder dit
    veld zou een §58-controle kunnen worden vervangen door een controle over een
    ander onderwerp zonder dat het totaal verandert. */
-const controle = (nr, naam, fn, paragraaf = 58) => CONTROLES.push({ nr, naam, fn, paragraaf });
+const controle = (nr, naam, fn, paragraaf = 58, voorwaarde = true) => CONTROLES.push({
+  nr, naam, fn, paragraaf, voorwaarde,
+});
+
+/* Het aantal gewijzigde of ongevolgde bestanden. Als FUNCTIE, want de
+   controles worden gedefinieerd vóór de uitvoering begint en een constante
+   zou hier nog leeg zijn. */
+const vuilAantal = () => git('status', '--porcelain').uit.split('\n').filter(Boolean).length;
 
 /* ------------------------------------------------------------------------ 1 */
 controle(1, 'geen secrets', () => {
@@ -507,7 +515,91 @@ controle(10, 'elk gevolgd bestand heeft precies één classificatie', () => {
         + 'Draai `node scripts/release/classificatie.mjs` voor de volledige lijst'
       : 'de pushkant van §45 is NIET GEMETEN: er is geen origin/main in deze werkboom',
   };
-}, 45);
+}, 45, false);
+
+/* ----------------------------------------------------------------------- 11 */
+/**
+ * Het REPRODUCEERBAARHEIDSMANIFEST van de voorbereide releasebranch.
+ *
+ * `git ls-files -s` geeft per gevolgd bestand de BLOB-SHA zoals git die
+ * kent — dus de inhoud, niet de tijd en niet de rechten. Een hash over die
+ * gesorteerde lijst is de identiteit van wat er op de branch zou komen te
+ * staan, en die is door iedereen met dezelfde commit na te rekenen.
+ */
+export function reproduceerbaarheid({ wortel = WORTEL } = {}) {
+  const sha = git('rev-parse', 'HEAD').uit;
+  const ruw = git('ls-files', '-s');
+  if (!ruw.ok) return { ok: false, waarom: `git ls-files -s faalde: ${ruw.fout}` };
+  const regels = ruw.uit.split('\n').filter(Boolean).map((r) => {
+    /* `<rechten> <blob> <stage>\t<pad>` */
+    const m = r.match(/^\d+\s+([0-9a-f]+)\s+\d+\t(.+)$/);
+    return m ? { blob: m[1], pad: m[2] } : null;
+  }).filter(Boolean);
+  if (regels.length !== ruw.uit.split('\n').filter(Boolean).length) {
+    return { ok: false, waarom: 'niet elke regel van git ls-files -s is te lezen' };
+  }
+  const gesorteerd = [...regels].sort((a, b) => a.pad.localeCompare(b.pad));
+  const h = createHash('sha256');
+  for (const r of gesorteerd) h.update(`${r.blob} ${r.pad}\n`);
+  return {
+    ok: true,
+    sha,
+    bestanden: gesorteerd.length,
+    boomhash: h.digest('hex'),
+    wortel,
+  };
+}
+
+controle(11, 'de voorbereiding is reproduceerbaar', () => {
+  /* ==========================================================================
+     §58 VRAAGT EEN SCHONE, REPRODUCEERBARE LOKALE RELEASEBRANCH. Dit script
+     maakt die branch met opzet niet — er werken meerdere sessies in deze
+     repository en `git switch -c` verplaatst HEAD onder een andere sessie
+     vandaan — en `releasepoorten.test.mjs` eist zelfs dat het geen enkele
+     git-SCHRIJFactie bevat. Daarmee bleef "reproduceerbaar" een woord zonder
+     meting: het script drukte een commando af en verder niets.
+
+     WAT REPRODUCEERBAARHEID HIER BETEKENT, zonder één git-schrijfactie: de
+     INHOUD die op die branch zou komen te staan, is eenduidig vast te leggen
+     en door iedereen na te rekenen. Dat is precies wat een manifest doet —
+     dezelfde oplossing die §79 voor de ZIP gebruikt, waar de identiteit van
+     het pakket de commit-SHA plus een hash per bestand is.
+
+     TWEE KEER METEN MOET HETZELFDE GEVEN. Een manifest dat per run verandert,
+     legt niets vast; daarom wordt hij hier twee keer berekend en vergeleken.
+
+     EEN VUILE WERKBOOM BLOKKEERT DEZE CONTROLE NIET, en dat is een keuze met
+     een reden. De branch zou uit de COMMIT komen (`git switch -c <naam>
+     <sha>`), niet uit de werkboom; ongecommitteerd werk komt er dus niet in.
+     Maar §58 zegt SCHOON, dus het aantal gewijzigde bestanden staat in
+     `aandacht` — met de mededeling dat wat daar staat niet meegaat.
+     ====================================================================== */
+  const a = reproduceerbaarheid();
+  if (!a.ok) return { ok: false, bevindingen: [a.waarom], toelichting: 'het manifest is niet te maken' };
+  const b = reproduceerbaarheid();
+  const bevindingen = [];
+  if (a.boomhash !== b.boomhash) {
+    bevindingen.push('twee metingen van hetzelfde manifest geven een andere hash; dan legt hij niets vast');
+  }
+  if (!/^[0-9a-f]{40}$/.test(a.sha)) {
+    bevindingen.push(`HEAD levert geen volledige SHA op: '${a.sha}'`);
+  }
+  if (a.bestanden < 100) {
+    bevindingen.push(`het manifest draagt ${a.bestanden} bestanden; een manifest over een lege set legt niets vast`);
+  }
+  return {
+    ok: bevindingen.length === 0,
+    bevindingen,
+    toelichting: `manifest over ${a.bestanden} gevolgde bestanden, boomhash ${a.boomhash.slice(0, 16)}… `
+      + `op commit ${a.sha.slice(0, 12)} — twee metingen gelijk`,
+    aandacht: vuilAantal() > 0
+      ? `${vuilAantal()} gewijzigd(e) of ongevolgd(e) bestand(en) in de werkboom. §58 zegt SCHOON; `
+        + 'de branch zou uit de COMMIT komen, dus dat werk gaat er NIET in mee — maar het is ook '
+        + 'niet gereproduceerd'
+      : null,
+    manifest: { sha: a.sha, bestanden: a.bestanden, boomhash: a.boomhash },
+  };
+}, 58, false);
 
 /* ========================================================================== */
 uit('='.repeat(92));
@@ -536,7 +628,7 @@ for (const c of CONTROLES) {
   let r;
   try { r = c.fn(set); } catch (e) { r = { ok: false, bevindingen: [e.message], toelichting: 'de controle viel om' }; }
   uitkomsten.push({
-    nr: c.nr, naam: c.naam, paragraaf: c.paragraaf, ...r,
+    nr: c.nr, naam: c.naam, paragraaf: c.paragraaf, voorwaarde: c.voorwaarde, ...r,
   });
   uit(`${r.ok ? 'GOED' : 'FOUT'}  ${String(c.nr).padStart(2)} · §${c.paragraaf} · ${c.naam}`);
   uit(`         ${r.toelichting}`);

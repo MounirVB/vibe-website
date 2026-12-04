@@ -94,13 +94,69 @@ describe('releasebranch.mjs — de negen controles van §58', () => {
        onderwerp: het totaal blijft dan gelijk. Sinds er ook een controle voor
        §45 bij staat, zou de oude vorm bovendien rood staan op een UITBREIDING
        in plaats van op een verlies. */
-    const voor58 = uitkomst.json.controles.filter((c) => c.paragraaf === 58);
-    assert.equal(voor58.length, 9,
-      `${voor58.length} controles voor §58 (van ${uitkomst.json.controles.length} in totaal). §58 noemt `
-      + 'negen voorwaarden: geen secrets, geen vertrouwelijke dossiers, geen ongeautoriseerde '
-      + 'brongegevens, geen interne prijsconfiguratie, geen testklanten, geen testmailadressen, '
-      + 'geen lokale machinepaden, geen ongewenste debugfunctionaliteit, geen onbedoelde '
-      + 'openbare beheerroutes.');
+    const voorwaarden = uitkomst.json.controles.filter((c) => c.paragraaf === 58 && c.voorwaarde);
+    assert.equal(voorwaarden.length, 9,
+      `${voorwaarden.length} VOORWAARDEN voor §58 (van ${uitkomst.json.controles.length} controles in `
+      + 'totaal). §58 noemt negen voorwaarden: geen secrets, geen vertrouwelijke dossiers, geen '
+      + 'ongeautoriseerde brongegevens, geen interne prijsconfiguratie, geen testklanten, geen '
+      + 'testmailadressen, geen lokale machinepaden, geen ongewenste debugfunctionaliteit, geen '
+      + 'onbedoelde openbare beheerroutes.');
+  });
+
+  test('een controle die GEEN §58-voorwaarde is, is als zodanig gemerkt', () => {
+    /* HET VELD `voorwaarde` SCHEIDT DE NEGEN VAN DE REST, en zonder dat
+       onderscheid is de telling hierboven niet te maken. §58 draagt namelijk
+       twee soorten eisen: de negen opgesomde voorwaarden, en de kopregel
+       "Bereid een schone, REPRODUCEERBARE lokale releasebranch voor". Die
+       laatste is een eigen controle en geen tiende voorwaarde. */
+    for (const c of uitkomst.json.controles) {
+      assert.equal(typeof c.voorwaarde, 'boolean',
+        `controle ${c.nr} (${c.naam}) zegt niet of zij een §58-voorwaarde is`);
+    }
+    const overig = uitkomst.json.controles.filter((c) => !c.voorwaarde);
+    assert.ok(overig.length > 0,
+      'elke controle heet een §58-voorwaarde; dan is de §45-classificatie er stil een van gemaakt');
+  });
+
+  test('de reproduceerbaarheid van §58 wordt GEMETEN en niet beweerd', () => {
+    /* §58 vraagt een SCHONE, REPRODUCEERBARE lokale releasebranch. Dit script
+       maakt die branch met opzet niet — meerdere sessies in één repository —
+       en daarmee bleef "reproduceerbaar" een woord zonder meting: er werd een
+       commando afgedrukt en verder niets.
+
+       Wat er nu wordt gemeten is de IDENTITEIT van wat op die branch zou komen
+       te staan: de commit-SHA plus een hash over elke gevolgde blob. Dezelfde
+       oplossing die §79 voor de ZIP gebruikt. */
+    const c = uitkomst.json.controles.find((x) => /reproduceerbaar/.test(x.naam));
+    assert.ok(c, 'er is geen controle op de reproduceerbaarheid van de voorbereiding');
+    assert.equal(c.paragraaf, 58);
+    assert.equal(c.ok, true, `de reproduceerbaarheidscontrole staat op FOUT: ${JSON.stringify(c.bevindingen)}`);
+    assert.ok(c.manifest, 'de controle levert geen manifest op');
+    assert.match(c.manifest.sha, /^[0-9a-f]{40}$/, 'het manifest draagt geen volledige commit-SHA');
+    assert.match(c.manifest.boomhash, /^[0-9a-f]{64}$/, 'het manifest draagt geen SHA-256 over de boom');
+    assert.ok(c.manifest.bestanden > 100,
+      `het manifest draagt ${c.manifest.bestanden} bestanden; over een lege set legt hij niets vast`);
+    /* DE AFGEKORTE SHA DIE DE POORT AFDRUKT, MOET DIE VAN HET MANIFEST ZIJN.
+       Anders drukt zij een branchcommando af dat naar een andere commit wijst
+       dan het manifest beschrijft — en dan legt het manifest iets anders vast
+       dan er gemaakt zou worden. */
+    assert.equal(typeof uitkomst.json.sha, 'string');
+    assert.ok(c.manifest.sha.startsWith(uitkomst.json.sha),
+      `het afgedrukte '${uitkomst.json.sha}' is geen voorvoegsel van de manifest-SHA ${c.manifest.sha}`);
+  });
+
+  test('het manifest is tweemaal hetzelfde — twee runs van de poort', () => {
+    /* EEN MANIFEST DAT PER RUN VERANDERT LEGT NIETS VAST. De controle
+       vergelijkt al twee metingen binnen één run; deze toets doet het over
+       twee RUNS, want een tijdstempel of een telling die meeloopt, zou binnen
+       één run gelijk kunnen blijven. */
+    const twee = draai('releasebranch.mjs', ['--json']);
+    assert.ok(twee.json, 'de tweede run gaf geen JSON');
+    const een = uitkomst.json.controles.find((x) => /reproduceerbaar/.test(x.naam));
+    const b = twee.json.controles.find((x) => /reproduceerbaar/.test(x.naam));
+    assert.equal(b.manifest.boomhash, een.manifest.boomhash,
+      'twee runs geven een andere boomhash; dan is de voorbereiding niet reproduceerbaar');
+    assert.equal(b.manifest.bestanden, een.manifest.bestanden);
   });
 
   test('elke controle noemt WELKE paragraaf zij dient', () => {
