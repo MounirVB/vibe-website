@@ -68,6 +68,33 @@ export const MAX_PER_EMAIL = grensUitOmgeving('RAPPORT_MAX_PER_EMAIL', 4, { max:
    `grensUitOmgeving()` voorkomt dat 1e99 de grens stil uitzet. */
 export const MAX_VERVOLG_PER_RAPPORT = grensUitOmgeving('RAPPORT_MAX_VERVOLG', 40, { max: 1000 });
 
+/* DE GRENS OP DE ADRESZOEKROUTE — bevinding 28, tweede helft.
+
+   Bevinding 18 en 28 noemden twee dingen over `POST /api/public/site/adres`.
+   Het eerste — een bevestiging zonder oorspronkelijke vraag gaf EXACT met het
+   adres, de postcode, het gebruiksdoel en het oppervlak van een WILLEKEURIG
+   BAG-object — is gerepareerd: `bevestig()` weigert nu vóór de bronaanroep.
+   Het tweede, "zonder tempogrens", stond nog open; nagemeten op 5 december
+   2026 draagt die route geen enkele begrenzing.
+
+   WAT DAT KOST. De route bevraagt de Basisregistratie. Zonder grens is zij een
+   ongegrensde doorgeefluik naar een externe bron: wie haar in een lus aanroept,
+   stuurt onze naam naar die bron met een tempo dat wij niet kiezen. Dat is geen
+   gegevenslek — er komt niets uit wat niet openbaar is — maar het is wel ons
+   verkeer op andermans endpoint.
+
+   RUIMER DAN DE AANVRAAGGRENS, en dat is geen slordigheid. Een bezoeker die
+   een adres zoekt, typt, corrigeert, kiest uit een lijst en bevestigt; acht
+   verzoeken zoals bij een rapportageaanvraag zou een normale reis afbreken.
+   Zestig per tien minuten is ruim voor één mens en smal voor een lus.
+
+   PER IP EN NIET PER ADRES. Een grens per gezocht adres is te omzeilen door een
+   letter te veranderen, en zou bovendien twee mensen achter hetzelfde
+   kantoor-NAT die hetzelfde pand zoeken tegen elkaar laten werken. Het IP is
+   hier het enige wat de aanroeper kenmerkt; het wordt nergens bewaard, net als
+   bij de aanvraagroute. */
+export const MAX_ADRES_PER_IP = grensUitOmgeving('RAPPORT_MAX_ADRES_PER_IP', 60, { max: 10000 });
+
 /** Genormaliseerd vastgoedtype, of null bij onbekend. */
 export function leesType(ruw) {
   if (ruw === undefined || ruw === null || ruw === '') return 'bedrijfspand';

@@ -33,7 +33,7 @@ import { Wachtrij } from './wachtrij.js';
 import { zoek, bevestig, UITKOMST } from './adres.js';
 import {
   valideer, idempotentiesleutel, maakTeller, nieuweCorrelatie,
-  MAX_PER_IP, MAX_PER_EMAIL, MAX_VERVOLG_PER_RAPPORT, VENSTER_MS,
+  MAX_PER_IP, MAX_PER_EMAIL, MAX_VERVOLG_PER_RAPPORT, MAX_ADRES_PER_IP, VENSTER_MS,
 } from './aanvraag.js';
 import {
   nieuwDossier, leverAan, publiekeStand, GEGEVENSSLEUTELS,
@@ -202,13 +202,17 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
 
   const perIp = maakTeller();
   const perEmail = maakTeller();
+  /* De tempogrens van de adreszoekroute, apart van die van de aanvraag: zij
+     heeft een eigen venster nodig omdat één adreszoektocht meer verzoeken kost
+     dan één rapportageaanvraag. Zie MAX_ADRES_PER_IP in aanvraag.js. */
+  const perAdresIp = maakTeller();
   /* De tempogrens van de publieke vervolgflow, PER RAPPORTAGE. Niet per IP: de
      aanvrager komt vaak achter hetzelfde kantoor-NAT vandaan als zijn collega,
      en een grens per IP zou dan de tweede lead raken. */
   const perVervolg = maakTeller();
   const idempotent = new Map(); // sleutel -> {rapport_id, tijd}
   const schoonmaak = setInterval(() => {
-    perIp.schoon(); perEmail.schoon(); perVervolg.schoon();
+    perIp.schoon(); perEmail.schoon(); perVervolg.schoon(); perAdresIp.schoon();
     const grens = Date.now() - VENSTER_MS;
     for (const [k, v] of idempotent) if (v.tijd < grens) idempotent.delete(k);
     /* ======================================================================
@@ -236,6 +240,17 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
   /* --------------------------------------------------- POST /adres */
   r.post('/adres', async (req, res) => {
     const b = req.body || {};
+    /* DE TEMPOGRENS STAAT VÓÓR ALLES — bevinding 28, tweede helft. Deze route
+       bevraagt de Basisregistratie, dus hoort de grens te vallen voordat er
+       iets wordt opgezocht en niet erna. Hetzelfde antwoord als de
+       aanvraagroute geeft: 429 met een Retry-After, zodat een client weet dat
+       hij het later mag proberen in plaats van te denken dat het adres niet
+       bestaat. */
+    const ip = req.ip || 'onbekend';
+    if (!perAdresIp.raak(ip, MAX_ADRES_PER_IP)) {
+      res.setHeader('Retry-After', String(Math.ceil(VENSTER_MS / 1000)));
+      return res.status(429).json({ ok: false, fout: 'te_veel_adresverzoeken' });
+    }
     try {
       if (b.bevestig) {
         const uit = await bevestig(b.bevestig);

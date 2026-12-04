@@ -410,3 +410,76 @@ function post(pad, body) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
 }
+
+/* ============================================================================
+   BEVINDING 28, TWEEDE HELFT — DE TEMPOGRENS OP /adres
+   ----------------------------------------------------------------------------
+   Bevinding 28 noemde twee dingen. Het eerste — een bevestiging zonder
+   oorspronkelijke vraag gaf EXACT met de gegevens van een WILLEKEURIG
+   BAG-object — is gerepareerd en staat hierboven als eigen geval. Het tweede,
+   "zonder tempogrens", stond nog open: nagemeten op 5 december 2026 droeg de
+   route geen enkele begrenzing.
+
+   DEZE TOETS FAALT OP DE OUDE CODE. Zonder de grens geeft het 61e verzoek
+   dezelfde 200 als het eerste; met de grens een 429 met een `Retry-After`.
+
+   HIJ MEET OOK WAT ER NIET MAG GEBEUREN. Een 429 die als "adres niet gevonden"
+   leest, is erger dan geen grens: dan vertelt de site de bezoeker dat zijn
+   adres niet bestaat terwijl wij hem tegenhouden. Daarom wordt geëist dat het
+   antwoord een EIGEN foutcode draagt en geen adresuitkomst.
+   ========================================================================== */
+describe('bevinding 28 · de tempogrens op de adresroute', () => {
+  test('het verzoek boven de grens krijgt 429 met Retry-After', async () => {
+    /* De grens komt uit de code en staat niet hier: een getal hier zou stil
+       uiteenlopen met de instelling. */
+    const { MAX_ADRES_PER_IP, VENSTER_MS: venster } = await import('../rapport/aanvraag.js');
+    assert.ok(MAX_ADRES_PER_IP >= 10 && MAX_ADRES_PER_IP <= 10000,
+      `MAX_ADRES_PER_IP is ${MAX_ADRES_PER_IP}; dat is geen bruikbare grens voor een zoekroute`);
+
+    /* Een lege vraag: die wordt vóór de bronaanroep geweigerd, dus belast deze
+       toets de (vervangen) bron niet en meet zij uitsluitend de grens. */
+    let laatste = null;
+    for (let i = 0; i < MAX_ADRES_PER_IP + 1; i += 1) {
+      laatste = await post('/api/public/site/adres', { query: '' });
+    }
+    assert.equal(laatste.status, 429,
+      `het verzoek NA de grens gaf ${laatste.status} in plaats van 429; dan begrenst de route niet`);
+    assert.ok(laatste.headers.get('retry-after'),
+      'de 429 draagt geen Retry-After; dan weet een client niet dat hij later mag terugkomen');
+    assert.equal(Number(laatste.headers.get('retry-after')), Math.ceil(venster / 1000),
+      'de Retry-After loopt niet gelijk met het venster van de teller');
+
+    const body = await laatste.json();
+    assert.equal(body.ok, false);
+    assert.equal(body.fout, 'te_veel_adresverzoeken',
+      `de 429 draagt foutcode ${JSON.stringify(body.fout)}; een eigen code is nodig omdat een `
+      + 'voorkant een tempogrens niet als "adres niet gevonden" mag presenteren');
+    assert.equal(body.uitkomst, undefined,
+      'het antwoord draagt een adresuitkomst; dan leest een tempogrens als een uitspraak over het adres');
+  });
+
+  test('en de verzoeken TOT de grens komen gewoon door', async () => {
+    /* De spiegel. Zonder haar bewijst de toets hierboven alleen dat de route
+       429 kan geven — ook als zij dat altijd zou doen. Deze loopt op een
+       ANDERE routeketen, want de teller van de vorige toets zit vol. */
+    const app2 = express();
+    app2.use(express.json({ limit: '8kb' }));
+    const keten2 = maakRapportRoutes({ log: () => {} });
+    app2.use('/api/public/site', keten2.routes);
+    const server2 = await new Promise((klaar) => {
+      const s = app2.listen(0, '127.0.0.1', () => klaar(s));
+    });
+    const basis2 = `http://127.0.0.1:${server2.address().port}`;
+    try {
+      for (let i = 0; i < 5; i += 1) {
+        const r = await fetch(`${basis2}/api/public/site/adres`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '' }),
+        });
+        assert.notEqual(r.status, 429, `verzoek ${i + 1} werd al begrensd; de grens staat te laag`);
+      }
+    } finally {
+      await new Promise((klaar) => server2.close(klaar));
+      keten2?.stop?.();
+    }
+  });
+});

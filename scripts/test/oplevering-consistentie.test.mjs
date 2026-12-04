@@ -363,12 +363,50 @@ describe('grens 2b · elke mutatie noemt een bundel die BESTAAT', () => {
 
 describe('grens 3 · na het bouwen wordt de boom opnieuw gemeten', () => {
   test('het script meet de staat voor EN na, en meldt het verschil', () => {
+    /* ───── DEZE TOETS PINDE EEN VARIABELENAAM EN MEET NU DE EIGENSCHAP ──────
+       Hij eiste letterlijk `const naStaat = werkboomstaat()`. Toen de nameting
+       op 5 december werd gerepareerd — zij vuurde op haar eigen doelmap — werd
+       dat `naStaatRuw` plus een gefilterde `naStaat`, en de toets viel om op een
+       hernoeming die niets kapot maakte.
+
+       Wat hij wil weten is of er een TWEEDE meting is en of haar uitkomst wordt
+       vergeleken. Dat staat hieronder, en dat gaat niet stuk op een naam. */
     const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
-    assert.match(code, /const naStaat = werkboomstaat\(\)/,
-      'zonder een tweede meting is niet te zien of een meetstap de boom heeft veranderd');
+    const metingen = (code.match(/werkboomstaat\(\)/g) || []).length;
+    assert.ok(metingen >= 2,
+      `werkboomstaat() wordt ${metingen} keer aangeroepen. Zonder een tweede meting is niet te zien `
+      + 'of een meetstap de boom heeft veranderd.');
     assert.match(code, /reproduceerbaar/);
     assert.match(code, /werkboom_schoon_voor/);
     assert.match(code, /werkboom_schoon_na/);
+  });
+
+  test('de nameting negeert de EIGEN doelmap', () => {
+    /* ───────────── DE REPARATIE VAN 5 DECEMBER 2026, ALS TOETS ──────────────
+       De nameting vuurde op haar eigen uitvoer: de run begon schoon, schreef
+       drieëntwintig meetbestanden naar `uitvoer/oplevering/` — zijn opdracht —
+       en concludeerde dat de boom was veranderd. `reproduceerbaar: false` bij
+       elke run, dus onafhankelijk van wat de metingen deden.
+
+       Een vlag die altijd staat, draagt geen informatie: dan leest een ECHTE
+       verandering als de normale stand. */
+    const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
+    assert.match(code, /doelRelatief/,
+      'de nameting kent de eigen doelmap niet meer; dan vuurt zij weer op haar eigen uitvoer');
+    assert.match(code, /nameting_negeerde/,
+      'oplevering.json zegt niet meer WAT de nameting heeft genegeerd; dan is de uitsluiting '
+      + 'onzichtbaar en kan niemand nagaan of zij te ruim is');
+  });
+
+  test('en als zij WEL iets vindt, noemt zij de bestanden', () => {
+    /* De tweede helft van hetzelfde defect: de melding kwam zonder
+       aanknopingspunt. `ongecommitte_bestanden` werd gevuld uit de staat VÓÓR
+       de bouw, en die was schoon — dus zei de poort dat er iets was veranderd
+       en kon zij geen enkel bestand noemen. */
+    const code = zonderCommentaar(readFileSync(SCRIPT, 'utf8'));
+    assert.match(code, /door_een_meetstap_veranderd: naStaat\.bestanden/,
+      'oplevering.json draagt niet de bestanden die de NAMETING overhield; een waarschuwing '
+      + 'zonder aanknopingspunt is niet na te lopen');
   });
 
   test('werkboomstaat() noemt de commit en de tak, niet alleen schoon of niet', () => {

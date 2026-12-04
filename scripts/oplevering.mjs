@@ -50,7 +50,7 @@
 import {
   existsSync, mkdirSync, cpSync, writeFileSync, statSync, rmSync,
 } from 'node:fs';
-import { join, dirname, resolve, relative } from 'node:path';
+import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 
@@ -494,7 +494,43 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     } catch { return null; }
   })();
 
-  const naStaat = werkboomstaat();
+  /* ════════════ DE NAMETING SLUIT DE EIGEN DOELMAP UIT ═══════════════════
+     Deze controle bestaat om te zien of een MEETSTAP de boom heeft veranderd —
+     de SEO-keten schrijft naar de wortel, en dan is het pakket niet
+     reproduceerbaar uit deze commit.
+
+     Op 5 december 2026 vuurde zij op haar EIGEN uitvoer. De run begon met een
+     schone boom, schreef drieëntwintig meetbestanden naar `uitvoer/oplevering/`
+     — want dat is zijn opdracht — en concludeerde daarna dat de boom was
+     veranderd. `reproduceerbaar: false`, met `ongecommitte_bestanden: []`: de
+     poort zei dat er iets was veranderd en kon geen enkel bestand noemen.
+
+     TWEE DINGEN WAREN FOUT, en elk op zijn eigen manier.
+
+     1 · ZIJ VUURT ALTIJD. De doelmap wordt elke run gevuld, dus was het
+     oordeel onafhankelijk van wat de metingen deden. Een vlag die altijd staat,
+     draagt geen informatie — en dan leest een ECHTE verandering als de normale
+     stand. Precies de vorm die deze repository deze week het vaakst heeft
+     opgelevered: een poort die niet meet wat hij beweert.
+
+     2 · ZIJ NOEMDE GEEN BESTAND. `ongecommitte_bestanden` werd gevuld uit de
+     staat VÓÓR de bouw, en die was schoon. De lezer kreeg dus een waarschuwing
+     zonder aanknopingspunt.
+
+     Beide gerepareerd: de nameting negeert de doelmap, en wat zij overhoudt
+     staat bij naam in `oplevering.json` én in de melding. */
+  const doelRelatief = relative(WORTEL, UIT).split(sep).join('/');
+  const naStaatRuw = werkboomstaat();
+  const naBestanden = naStaatRuw.bestanden.filter((b) => {
+    const pad = b.replace(/^"|"$/g, '');
+    return !(doelRelatief && (pad === doelRelatief || pad.startsWith(`${doelRelatief}/`)));
+  });
+  const naStaat = {
+    ...naStaatRuw,
+    schoon: naBestanden.length === 0,
+    aantal: naBestanden.length,
+    bestanden: naBestanden,
+  };
   const reproduceerbaar = naStaat.aantal === staat.aantal;
 
   const samen = {
@@ -507,6 +543,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     werkboom_schoon_na: naStaat.schoon,
     reproduceerbaar,
     ongecommitte_bestanden: staat.schoon ? [] : staat.bestanden,
+    /* Wat de NAMETING overhield, buiten de doelmap. Dit veld bestond niet, en
+       daardoor meldde `reproduceerbaar: false` een verandering zonder te zeggen
+       welke. Een waarschuwing zonder aanknopingspunt is niet na te lopen. */
+    door_een_meetstap_veranderd: naStaat.bestanden,
+    nameting_negeerde: doelRelatief ? [doelRelatief] : [],
     gepusht: false,
     uitgerold: false,
     metingen: uitslagen,
