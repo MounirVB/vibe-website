@@ -73,15 +73,36 @@ describe('het blad komt er, en elk bedrag draagt zijn herkomst', () => {
   });
 
   test('de voet noemt de meetdatum uit het register en niet die van vandaag', () => {
+    /* DEZE TOETS IS AANGESCHERPT EN NIET VERZWAKT (gat G-fb7b0dda). Hij las
+       eerder de HELE voet en weigerde elke voorkomst van de datum van vandaag.
+       Sinds de voet ook de PEILDATUM noemt — nodig omdat een afgedrukt blad
+       zijn geldigheidsvenster overleeft — kan die ruwe vorm het verschil niet
+       meer maken tussen 'vandaag staat er als meetdatum' (het defect) en
+       'vandaag staat er als peildatum' (de reparatie).
+
+       DE BEWAAKTE EIGENSCHAP IS DEZELFDE: de MEETZIN noemt de meetdatum uit
+       het register, en niet de klok. Daarom wordt nu de meetzin gelezen en
+       niet de hele voet. Nagemeten dat de scherpere vorm het defect nog
+       steeds vangt: met `gemeten op ${vandaag}` in plaats van
+       `gemeten op ${groep.gemeten_op}` is deze toets rood. */
     const reg = laadPrijzen();
     const gemeten = reg.groepen?.sprila?.gemeten_op;
     assert.ok(gemeten, 'de groep sprila draagt geen gemeten_op; dan meet deze toets niets');
     const t = blok(subsidiesModule(FEITEN, { rol: 'eigenaar' }), /SPRILA/);
-    assert.ok(t.voet.includes(gemeten),
-      `de voet noemt ${gemeten} niet: ${t.voet.slice(0, 120)}`);
-    assert.ok(!t.voet.includes(new Date().toISOString().slice(0, 10))
-      || gemeten === new Date().toISOString().slice(0, 10),
-      'de voet draagt de datum van vandaag in plaats van de meetdatum');
+
+    const meetzin = (t.voet.match(/gemeten op[^.]*\./i) || [''])[0];
+    assert.ok(meetzin, `de voet draagt geen meetzin: ${t.voet.slice(0, 160)}`);
+    assert.ok(meetzin.includes(gemeten),
+      `de meetzin noemt ${gemeten} niet: ${meetzin}`);
+    const vandaag = new Date().toISOString().slice(0, 10);
+    assert.ok(!meetzin.includes(vandaag) || gemeten === vandaag,
+      `de meetzin draagt de datum van vandaag in plaats van de meetdatum: ${meetzin}`);
+
+    /* EN DE PEILDATUM STAAT ER APART EN GELABELD, zodat de twee datums niet
+       voor elkaar kunnen worden gelezen. */
+    assert.match(t.voet, /peildatum \d{4}-\d{2}-\d{2}/,
+      'de voet noemt geen peildatum; dan is van een afgedrukt blad niet te zien tegen welke datum '
+      + 'de geldigheid is beoordeeld');
   });
 
   test('elke drempelregel draagt een bron, een URL en een ophaaldatum', () => {

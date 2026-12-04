@@ -25,6 +25,13 @@
    DRIE ROLLEN KRIJGEN DIT BLAD NIET. SPRILA sluit overheidsinstellingen
    expliciet uit. Een gemeenteambtenaar een blad voorhouden met bedragen
    waarop zijn organisatie geen recht heeft, is geen service maar ruis.
+
+   EEN VERLOPEN BEDRAG KOMT ER NIET OP (§20, SUB-01, gat G-fb7b0dda). `post()`
+   toetste alleen status en zichtbaarheid; de geldigheidsvelden
+   `geldig_van`/`geldig_tot` werden niet gelezen, terwijl ALLE sprila-posten op
+   `geldig_tot: 2026-12-18` staan. Vanaf 19 december 2026 bleef dit blad
+   dezelfde bedragen tonen. De datumpoort staat nu ook hier, met de peildatum
+   uit `ctx.peildatum` — die `bouwContext()` in `engine.mjs` al meeleverde.
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
 import { laadPrijzen } from './financieel.mjs';
@@ -82,29 +89,70 @@ export function alineas(ruw) {
   return uit;
 }
 
-/** Een post uit het register, maar alleen als hij werkelijk goedgekeurd is. */
-function post(reg, sleutel) {
+/* ============================================================================
+   DE PEILDATUM — EEN VERLOPEN BEDRAG IS GEEN ACTUEEL BEDRAG (§20, SUB-01)
+   ----------------------------------------------------------------------------
+   GEMETEN GAT (G-fb7b0dda). `post()` toetste alleen de status en de
+   zichtbaarheid en keek NIET naar `geldig_van`/`geldig_tot`. Alle zestien
+   SPRILA-posten in het register staan op `geldig_tot: 2026-12-18`; vanaf 19
+   december 2026 bleef dit blad diezelfde bedragen tonen zolang niemand met de
+   hand de status op VERLOPEN zette.
+
+   DE REGEL IS DIE VAN `financieel.mjs` EN NIET EEN TWEEDE REGEL. Daar staat
+   hij als: geldigheid staat LOS van de status — een post die GOEDGEKEURD heet
+   maar buiten zijn venster wordt opgevraagd, is niet goedgekeurd voor die
+   datum, en beide richtingen tellen. Dezelfde vergelijking, hier op de
+   bladkant. ISO-datums (JJJJ-MM-DD) zijn lexicografisch te vergelijken; dat
+   doet de rekenkern ook.
+
+   DE PEILDATUM IS NOOIT EEN AFWEZIGE WAARDE. `undefined > '2026-12-18'` is
+   `false`, en dan is elke verlopen post weer geldig — de vierde van de
+   dertien valkuilen van deze boom. `bepaalPeildatum()` valt daarom terug op
+   de dag van vandaag en nooit op 'geen grens'.
+   ========================================================================== */
+const ISO_DATUM = /^\d{4}-\d{2}-\d{2}$/;
+
+export function bepaalPeildatum(ruw) {
+  if (typeof ruw === 'string' && ISO_DATUM.test(ruw.trim())) return ruw.trim();
+  /* GEEN BRUIKBARE DATUM MEEGEKREGEN: de klok, en niet 'geen grens'. Een
+     onleesbare peildatum is geen reden om de datumpoort uit te zetten. */
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** Valt deze post binnen zijn geldigheidsvenster op `op`? */
+function geldigOp(p, op) {
+  if (p.geldig_van && op < p.geldig_van) return false;
+  if (p.geldig_tot && op > p.geldig_tot) return false;
+  return true;
+}
+
+/**
+ * Een post uit het register, maar alleen als hij werkelijk goedgekeurd is EN
+ * op de peildatum geldig is.
+ */
+function post(reg, sleutel, op) {
   const p = (reg.posten || []).find((x) => x.sleutel === sleutel);
   if (!p) return null;
   if (p.status !== PRIJSSTATUS.GOEDGEKEURD) return null;
   if (p.zichtbaarheid && p.zichtbaarheid !== 'PUBLIEK') return null;
+  if (!geldigOp(p, op)) return null;
   return p;
 }
 
-function acRijen(reg) {
+function acRijen(reg, op) {
   const rijen = [];
   for (const [basis, label] of AC) {
-    const mkb = post(reg, `${basis}_mkb`);
-    const groot = post(reg, `${basis}_grootbedrijf`);
+    const mkb = post(reg, `${basis}_mkb`, op);
+    const groot = post(reg, `${basis}_grootbedrijf`, op);
     if (!mkb && !groot) continue;
     rijen.push([label, mkb ? euro(mkb.waarde) : '—', groot ? euro(groot.waarde) : '—']);
   }
   return rijen;
 }
 
-function dcRijen(reg) {
-  const mkb = post(reg, 'sprila_dc_per_station_mkb');
-  const groot = post(reg, 'sprila_dc_per_station_grootbedrijf');
+function dcRijen(reg, op) {
+  const mkb = post(reg, 'sprila_dc_per_station_mkb', op);
+  const groot = post(reg, 'sprila_dc_per_station_grootbedrijf', op);
   const staffel = mkb?.staffel || groot?.staffel;
   if (!Array.isArray(staffel)) return [];
   return staffel.map((band) => {
@@ -117,10 +165,10 @@ function dcRijen(reg) {
   });
 }
 
-function batterijRijen(reg) {
-  const mkb = post(reg, 'sprila_batterij_per_kwh_mkb');
-  const groot = post(reg, 'sprila_batterij_per_kwh_grootbedrijf');
-  const max = post(reg, 'sprila_batterij_max_kwh');
+function batterijRijen(reg, op) {
+  const mkb = post(reg, 'sprila_batterij_per_kwh_mkb', op);
+  const groot = post(reg, 'sprila_batterij_per_kwh_grootbedrijf', op);
+  const max = post(reg, 'sprila_batterij_max_kwh', op);
   const rijen = [];
   if (mkb || groot) {
     rijen.push([
@@ -156,9 +204,14 @@ function batterijRijen(reg) {
  * @param {object} [opties]  `{ pad }` — het prijsregister dat gelezen wordt
  */
 export function subsidiesModule(feiten, ctx = {}, opties = {}) {
+  /* DE PEILDATUM STAAT BOVENAAN, zodat elke uitgang hem kan noemen. Een blad
+     dat niet zegt tegen welke datum het is beoordeeld, is niet na te rekenen. */
+  const op = bepaalPeildatum(ctx.peildatum);
+
   if (!feiten || feiten._blokkade) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      peildatum: op,
       waarom: 'Er is geen rapportage opgesteld, dus er is ook geen regeling bij te zoeken.',
     };
   }
@@ -166,6 +219,7 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
   if (UITGESLOTEN_ROLLEN.has(ctx.rol)) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      peildatum: op,
       waarom:
         'SPRILA sluit overheidsinstellingen uit — provincie, gemeente, waterschap, ZBO en ' +
         'openbaar lichaam. U vraagt deze rapportage aan namens een gemeente, dus laten wij de ' +
@@ -179,6 +233,7 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
   } catch (e) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      peildatum: op,
       waarom: `Het prijsregister is niet te lezen: ${e.message}`,
     };
   }
@@ -186,9 +241,9 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
   const groep = reg.groepen?.sprila;
   const groepBronUrl = groep?.bron_url || null;
   const groepGemeten = groep?.gemeten_op || null;
-  const rijen = [...acRijen(reg), ...dcRijen(reg), ...batterijRijen(reg)];
+  const rijen = [...acRijen(reg, op), ...dcRijen(reg, op), ...batterijRijen(reg, op)];
   const drempels = DREMPELS
-    .map(([s, label]) => [label, post(reg, s)])
+    .map(([s, label]) => [label, post(reg, s, op)])
     .filter(([, p]) => p)
     /* ELKE KENMERKREGEL DRAAGT ZIJN BRON. Acceptatiecriterium A1.3, en de
        toets eronder vuurde meteen: hier stond alleen label en waarde. Een
@@ -202,8 +257,50 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
     }));
 
   if (!rijen.length) {
+    /* ======================================================================
+       TWEE LEGE STATEN DIE NIET DEZELFDE ZIJN
+       ----------------------------------------------------------------------
+       'er staat niets in het register' en 'wat er staat is buiten zijn
+       geldigheidsvenster' sturen de lezer naar een andere handeling: het
+       eerste vraagt een vastgesteld bedrag, het tweede een HERMETING bij de
+       bron. Eén gezamenlijke tekst zou het tweede als het eerste laten lezen,
+       en dan wacht iemand op RVO terwijl er een meting openstaat.
+
+       DE REDEN KOMT UIT HET REGISTER EN NIET UIT EEN AANNAME: hij wordt pas
+       'buiten de geldigheid' genoemd wanneer er werkelijk sprila-posten zijn
+       die op de peildatum zouden zijn weggevallen.
+       ====================================================================== */
+    const sprilaPosten = (reg.posten || []).filter((p) => String(p.sleutel).startsWith('sprila_'));
+    const goedgekeurd = sprilaPosten.filter(
+      (p) => p.status === PRIJSSTATUS.GOEDGEKEURD
+        && (!p.zichtbaarheid || p.zichtbaarheid === 'PUBLIEK'),
+    );
+    const buitenVenster = goedgekeurd.filter((p) => !geldigOp(p, op));
+
+    if (goedgekeurd.length && buitenVenster.length === goedgekeurd.length) {
+      const tot = goedgekeurd.map((p) => p.geldig_tot).filter(Boolean).sort().at(-1) || null;
+      const van = goedgekeurd.map((p) => p.geldig_van).filter(Boolean).sort()[0] || null;
+      const verlopen = Boolean(tot) && op > tot;
+      return {
+        naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+        peildatum: op,
+        waarom: verlopen
+          ? 'De bedragen van deze regeling zijn verlopen: zij golden tot en met '
+            + `${tot}, en dit document heeft peildatum ${op}. Wij houden u geen bedrag voor dat `
+            + 'buiten zijn geldigheid valt. Zodra de regeling bij de bron is hermeten, staat het '
+            + 'nieuwe bedrag hier met zijn meetdatum erbij.'
+          : `De bedragen van deze regeling gaan pas gelden vanaf ${van}, en dit document heeft `
+            + `peildatum ${op}. Een bedrag van volgende week is vandaag net zo onbruikbaar als een `
+            + 'bedrag van vorig jaar, dus wij laten het weg.',
+        waarom_soort: verlopen ? 'VERLOPEN' : 'NOG_NIET_GELDIG',
+        geldig_van: van,
+        geldig_tot: tot,
+      };
+    }
+
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      peildatum: op,
       waarom:
         'Er staat op dit moment geen regeling met vastgestelde bedragen in het register. Dat is ' +
         'een lege staat met een reden en geen nul: zodra een bedrag is vastgesteld, staat het ' +
@@ -219,7 +316,11 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
       rijen,
       voet:
         `Bedragen zoals RVO ze publiceert, gemeten op ${groep?.gemeten_op || 'de meetdatum in het register'}. ` +
-        'Voor het mkb is het bedrag doorgaans het dubbele van dat voor een groot bedrijf.',
+        'Voor het mkb is het bedrag doorgaans het dubbele van dat voor een groot bedrijf. ' +
+        /* DE PEILDATUM IN DE VOET, en dat is geen opsmuk: zonder die regel is
+           van een afgedrukt blad niet te zien tegen welke datum de geldigheid
+           is beoordeeld, en een PDF overleeft zijn geldigheidsvenster. */
+        `Beoordeeld op geldigheid tegen peildatum ${op}.`,
     },
   ];
 
@@ -261,5 +362,6 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
   return {
     naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken,
     bronnen: [groep?.bron || 'RVO — SPRILA'],
+    peildatum: op,
   };
 }
