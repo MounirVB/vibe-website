@@ -254,8 +254,19 @@ describe('de GA4-export', () => {
         'De aanloopregels dragen de PERIODE van de export, en zonder periode is een verkeersgetal '
         + 'niet te plaatsen. Doen: bewaar ze in `aanloop` in plaats van ze weg te gooien.');
       assert.equal(u.rijen[0].sessies, 318);
-      assert.equal(u.rijen[0].kanaal, 'Organic Search',
+      /* DE KANAALGROEP HOORT MEE, en deze eis is SCHERPER geworden. Hier stond
+         `u.rijen[0].kanaal === 'Organic Search'`: de naam van de EERSTE rij op
+         paginaniveau. Dat is een halve waarheid zodra een pagina meerdere
+         kanalen heeft, en het was precies de vorm waarin het kanaal verderop
+         werd weggegooid. Wat er nu staat is de volledige uitsplitsing. */
+      assert.deepEqual(u.rijen[0].kanaalnamen, ['Organic Search'],
         'De kanaalgroep hoort mee: §54 vraagt naar ORGANISCHE acquisitie, niet naar alle sessies.');
+      assert.equal(u.rijen[0].per_kanaalklasse.ORGANISCH.sessies, 318,
+        'Doen: houd de maten per kanaalklasse apart, zodat organisch verkeer te scheiden is zonder '
+        + 'de naam van één rij voor de hele pagina te laten gelden.');
+      assert.equal(u.rijen[0].kanaal, undefined,
+        'Doen: zet GEEN rijveld op paginaniveau. Een pagina met drie kanalen zou dan één kanaal '
+        + 'lijken te hebben.');
       assert.equal(u.rijen[0].vertoningen, null,
         'Een GA4-export draagt geen vertoningen. Doen: null, nooit 0.');
     });

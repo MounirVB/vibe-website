@@ -1315,12 +1315,45 @@ poort('13 Conversiepaden', true, () => {
   };
 });
 
-/* ======================================================= 14 · MOBIEL */
+/* ======================================================= 14 · MOBIEL
+   DE SCOPE LIEP OVER DE GEGENEREERDE PAGINA'S EN NIET OVER DE SITE
+   ----------------------------------------------------------------------------
+   Hier stond `indexRoutes.filter((x) => !x.bestaand)`. §21 vraagt mobiele
+   werking van ALLE bestaande pagina's; deze poort liep over de gegenereerde
+   pagina's en liet de met de hand geschreven pagina's buiten beeld.
+
+   GEMETEN, op 4 december 2026 in deze werkboom:
+
+     INDEX, bestaand: false   397 routes, 397 met bestand, 0 bevinding(en)
+     INDEX, bestaand: true     34 routes,  34 met bestand, 0 bevinding(en)
+     NOINDEX                   17 routes,  17 met bestand, 0 bevinding(en)
+
+   De 34 + 17 pagina's die buiten de poort vielen, zijn dus even schoon als de
+   397 die erin zaten. De scope is daarom verruimd zonder de drie regels te
+   verzwakken: 448 pagina's, en dat is precies het getal dat poort 1 op schijf
+   telt. Was er wél een bevinding geweest, dan hoorde die hier te staan als
+   bevinding en niet als een smallere scope.
+
+   WAT DEZE POORT NIET IS, en dat staat in zijn eigen meting zodat niemand hem
+   voor meer houdt: dit is een STATISCHE heuristiek op de HTML, geen
+   browsermeting. Hij vindt een ontbrekende viewport-meta, een inline vaste
+   pixelbreedte en een tabel die niet kan schuiven. Hij meet GEEN werkelijke
+   lay-out op een toestel; die acceptatie hoort bij het browserharnas (ACC-04)
+   en niet in een SEO-poort die geen browser start.
+   ========================================================================== */
 poort('14 Mobiele regressierisico\'s', true, () => {
   const fouten = [];
-  for (const r of indexRoutes.filter((x) => !x.bestaand)) {
+  /* ALLE GEPUBLICEERDE EN GEDEPUBLICEERDE PAGINA'S. NOINDEX hoort erbij: die
+     pagina's zijn met een link te bereiken en worden dus op een telefoon
+     bekeken, ook al staan ze niet in de index. PENDING hoort er NIET bij — die
+     routes hebben per definitie geen bestand (poort 1 toetst dat). */
+  const teToetsen = [...indexRoutes, ...noindexRoutes];
+  let gemeten = 0;
+  let zonderBestand = 0;
+  for (const r of teToetsen) {
     const s = htmlVan(r.route);
-    if (!s) continue;
+    if (!s) { zonderBestand += 1; continue; }
+    gemeten += 1;
     if (!/<meta name="viewport" content="width=device-width,initial-scale=1">/.test(s)) fouten.push(`${r.route}: viewport-meta ontbreekt of wijkt af`);
     /* Een vaste pixelbreedte in een inline stijl is de klassieke oorzaak van
        horizontaal schuiven op een telefoon. */
@@ -1328,7 +1361,21 @@ poort('14 Mobiele regressierisico\'s', true, () => {
     if (vast.length) fouten.push(`${r.route}: ${vast.length} inline vaste breedte(s) (${vast.slice(0, 3).join(', ')}px)`);
     if (/<table/.test(s) && !/ve-scroll-x/.test(s)) fouten.push(`${r.route}: <table> zonder ve-scroll-x om hem te laten schuiven`);
   }
-  return { ok: fouten.length === 0, meting: `${indexRoutes.filter((x) => !x.bestaand).length} nieuwe pagina's getoetst`, details: fouten };
+  /* EEN ROUTE ZONDER BESTAND IS HIER GEEN BEVINDING MAAR WEL EEN GETAL. Poort 1
+     is de poort die pariteit tussen register en schijf afdwingt; deze poort zou
+     daar een tweede, zwakkere melding van maken. Maar `continue` zonder telling
+     maakte de meting onwaar: "397 pagina's getoetst" stond er ook als er 390
+     bestanden waren. */
+  const nieuwe = indexRoutes.filter((x) => !x.bestaand).length;
+  return {
+    ok: fouten.length === 0,
+    meting:
+      `${gemeten} van ${teToetsen.length} bestaande pagina's getoetst `
+      + `(${indexRoutes.length} INDEX waarvan ${nieuwe} gegenereerd, ${noindexRoutes.length} NOINDEX)`
+      + `${zonderBestand ? ` · ${zonderBestand} route(s) zonder bestand, zie poort 1` : ''}`
+      + ' · STATISCHE heuristiek op de HTML, geen browsermeting (zie ACC-04)',
+    details: fouten,
+  };
 });
 
 /* ======================================================= 15 · PROJECTEN */
@@ -2040,6 +2087,241 @@ poort('19 Commerciële belofte tegen het productregister', true, () => {
 });
 
 /* ============================================================== rapport */
+/* ================================= 20 · ACTUALITEIT VAN TIJDGEBONDEN INHOUD
+   ----------------------------------------------------------------------------
+   §22 van de opdracht vraagt ACTUALITEIT. Er was geen enkel mechanisme dat
+   verlopen inhoud rood maakte: geen veld dat verval definieert en geen poort
+   die erop toetst. `grep` op geldig_tot, vervalt en verloopt gaf in scripts/seo/
+   en in het inhoudsschema nul treffers.
+
+   WAT ER DOOR DAT GAT HEEN KWAM, zelf nagemeten op 4 december 2026: /subsidies
+   presenteerde VIJF verlopen loketdata in de tegenwoordige of toekomende tijd —
+   Flex-e "het loket sluit 15 oktober 2026" (twee formuleringen), DUMAVA "open
+   tot 16 oktober 2026", SDE++ "opent 27 oktober 2026" en "sluit 26 november
+   2026". Een bezoeker leest daar in december een mogelijkheid die er niet is.
+
+   DE POORT MEET DE HTML EN NIET HET REGISTER. Dat onderscheid is de hele
+   constructie. De detector hieronder loopt over alle 448 bestaande pagina's en
+   zoekt een WERKWOORD in de tegenwoordige of toekomende tijd met een
+   Nederlandse datum erachter. Het register `data/seo/vervaldata.json` zegt
+   uitsluitend of zo'n uitspraak IS AANGEMELD en of hij als verlopen is erkend;
+   de DATUM wordt uit de zin op de pagina gelezen en niet uit het register. Twee
+   plekken met dezelfde datum lopen op een dag uit elkaar.
+
+   DRIE BLOKKERENDE BEVINDINGEN, EN ÉÉN DIE NIET BLOKKEERT
+
+     B1 een gedetecteerde uitspraak die NIET is aangemeld. Wie een datum op de
+        site zet, meldt hem aan; anders groeit er stilletjes nieuwe
+        tijdgebonden inhoud buiten dit mechanisme om.
+     B2 een aangemelde uitspraak die NIET MEER op haar pagina staat. Dan
+        bewaakt het register een zin die niet bestaat, en dat is de vorm waarin
+        dit soort registers decoratie worden.
+     B3 een VERLOPEN uitspraak die niet als verlopen is erkend, OF waarvan de
+        erkenning zelf is verlopen (`herstel_voor` is voorbij).
+
+     A1 een verlopen uitspraak MET een geldige erkenning. Die wordt bij naam
+        genoemd en blokkeert niet.
+
+   WAAROM A1 BESTAAT, en dat is een keuze die hier hoort te staan. De inhoud van
+   subsidies.html is niet herstelbaar binnen het eigendom waarin deze poort is
+   gebouwd. Een verplichte poort die rood blijft tot een ánder bestand wordt
+   aangepast, blokkeert elke release en wordt dan uitgezet — en een uitgezette
+   poort bewaakt niets. Dit is hetzelfde patroon dat poort 10 gebruikt met
+   "[stond er al vóór deze release]". Het verschil met wegkijken is de
+   `herstel_voor`-datum: daarna blokkeert de bevinding alsnog, dus de erkenning
+   kan niet verrotten.
+
+   WAT DEZE POORT NIET MEET, eerlijk benoemd. Hij ziet geen uitspraak zonder
+   datum ("op dit moment nog open"), geen bedrag dat is gewijzigd en geen
+   voorwaarde die is herzien. Hij ziet een DATUM in een vooruitkijkende zin, en
+   dat is de categorie die aantoonbaar was verlopen.
+   ========================================================================== */
+const VERVAL_MAANDEN = Object.freeze({
+  januari: 0, februari: 1, maart: 2, april: 3, mei: 4, juni: 5,
+  juli: 6, augustus: 7, september: 8, oktober: 9, november: 10, december: 11,
+});
+
+/* DE WERKWOORDEN DIE VOORUITKIJKEN. "gesloten op 1 oktober 2026" staat er met
+   opzet NIET bij: dat is de verleden tijd en dus juist de vorm die WEL klopt.
+   "gecontroleerd op 10 oktober 2026" ook niet — dat is een leesdatum en geen
+   geldigheidsclaim. Precies dat onderscheid is wat deze poort moet maken, want
+   anders meldt hij elke bronregel op de site als verlopen inhoud. */
+const VERVAL_PATROON = new RegExp(
+  '\\b(open tot|openstelling tot|geldig tot|aanvragen tot|aanvragen kan tot'
+  + '|sluit op|sluit|opent op|opent|loopt tot|loopt af op)\\s+'
+  + `(\\d{1,2})\\s+(${Object.keys(VERVAL_MAANDEN).join('|')})\\s+(\\d{4})`,
+  'gi',
+);
+
+poort('20 Actualiteit van tijdgebonden inhoud', true, () => {
+  const fouten = [];
+  const advies = [];
+
+  /* DE PEILDATUM STAAT IN DE METING. Een poort die met een datum rekent en niet
+     zegt met welke, is niet na te lopen; en een overschrijfbare peildatum die
+     in de uitslag staat, is geen sluipweg maar een zichtbare keuze. Een
+     onleesbare waarde laat de poort FALEN in plaats van terugvallen op vandaag:
+     stil terugvallen zou van een typefout een groene poort maken. */
+  const ruwePeildatum = process.env.SEO_VERVAL_PEILDATUM || null;
+  let peildatum = new Date();
+  if (ruwePeildatum) {
+    const d = new Date(`${ruwePeildatum}T12:00:00Z`);
+    if (Number.isNaN(d.getTime())) {
+      return {
+        ok: false,
+        meting: 'peildatum onleesbaar',
+        details: [`SEO_VERVAL_PEILDATUM="${ruwePeildatum}" is geen JJJJ-MM-DD-datum`],
+      };
+    }
+    peildatum = d;
+  }
+  const peil = peildatum.toISOString().slice(0, 10);
+
+  const registerpad = process.env.SEO_VERVALREGISTER
+    ? resolve(process.env.SEO_VERVALREGISTER)
+    : resolve(wortel, 'data', 'seo', 'vervaldata.json');
+  /* FAIL CLOSED. Ontbreekt het register, dan is er geen grond om een uitspraak
+     aangemeld te noemen, en dan hoort deze poort te falen in plaats van groen
+     te worden omdat er niets te vergelijken is. */
+  if (!existsSync(registerpad)) {
+    return {
+      ok: false,
+      meting: `vervaldataregister ontbreekt · peildatum ${peil}`,
+      details: [`${registerpad} bestaat niet; zonder register kan geen uitspraak als aangemeld gelden`],
+    };
+  }
+  let reg20;
+  try { reg20 = JSON.parse(readFileSync(registerpad, 'utf8')); } catch (e) {
+    return { ok: false, meting: 'vervaldataregister onleesbaar', details: [String(e.message)] };
+  }
+  const aangemeld = new Map();
+  for (const u of Array.isArray(reg20.uitspraken) ? reg20.uitspraken : []) {
+    aangemeld.set(`${u.route ?? ''}::${String(u.uitspraak ?? '').toLowerCase()}`, u);
+  }
+
+  /* ÉÉN BEVINDING PER VERSCHILLENDE UITSPRAAK, met het aantal voorkomens erbij.
+     Dezelfde zin staat op /subsidies drie keer — in de tabel, in de lopende
+     tekst en in de FAQ — en drie identieke regels in de uitslag maken de
+     uitslag onleesbaar. Het AANTAL reist mee, want dat zegt hoeveel plekken er
+     moeten worden herschreven. */
+  const perUitspraak = new Map();
+  const teToetsen = [...indexRoutes, ...noindexRoutes];
+  let gemeten = 0;
+  let treffers = 0;
+  for (const r of teToetsen) {
+    const s = htmlVan(r.route);
+    if (!s) continue;
+    gemeten += 1;
+    /* DE ZICHTBARE TEKST, inclusief wat buiten <main> staat: een loketdatum in
+       een FAQ-blok of in een samenvatting onderaan is voor de bezoeker even
+       waar als een in de hoofdtekst. */
+    const t = tekstVan(s);
+    for (const m of t.matchAll(VERVAL_PATROON)) {
+      treffers += 1;
+      const uitspraak = m[0].replace(/\s+/g, ' ').toLowerCase();
+      const sleutel = `${r.route}::${uitspraak}`;
+      const eerder = perUitspraak.get(sleutel);
+      if (eerder) { eerder.voorkomens += 1; continue; }
+      perUitspraak.set(sleutel, {
+        route: r.route,
+        letterlijk: m[0],
+        /* DE DATUM UIT DE ZIN. `Date.UTC` met 12:00 zodat geen enkele tijdzone
+           de dag kan verschuiven; een poort die om middernacht een andere
+           uitslag geeft, is niet na te lopen. */
+        datum: new Date(Date.UTC(Number(m[4]), VERVAL_MAANDEN[m[3].toLowerCase()], Number(m[2]), 12)),
+        voorkomens: 1,
+      });
+    }
+  }
+
+  let verlopen = 0;
+  let erkendVerlopen = 0;
+  for (const [sleutel, v] of perUitspraak) {
+    const waar = v.route || '(home)';
+    const hoeveel = v.voorkomens === 1 ? '' : ` (${v.voorkomens}x op deze pagina)`;
+    const u = aangemeld.get(sleutel);
+    if (!u) {
+      /* B1 — niet aangemeld. */
+      fouten.push(
+        `${waar}: de uitspraak "${v.letterlijk}"${hoeveel} noemt een datum in de tegenwoordige of `
+        + 'toekomende tijd en staat NIET in data/seo/vervaldata.json [NIEUW — blokkeert]',
+      );
+      continue;
+    }
+    const isVerlopen = v.datum.getTime() < peildatum.getTime();
+    const erkend = u.erkend_verlopen || null;
+
+    if (!isVerlopen) {
+      if (erkend) {
+        advies.push(
+          `${waar}: "${v.letterlijk}" is NIET verlopen maar staat wel als erkend_verlopen. `
+          + 'Doen: haal die erkenning weg; een erkenning voor iets wat klopt, maakt de lijst onleesbaar.',
+        );
+      }
+      continue;
+    }
+
+    verlopen += 1;
+    if (!erkend) {
+      /* B3a — verlopen en niet erkend. */
+      fouten.push(
+        `${waar}: "${v.letterlijk}"${hoeveel} is VERLOPEN (${v.datum.toISOString().slice(0, 10)} ligt `
+        + `voor peildatum ${peil}) en is niet als verlopen erkend [NIEUW — blokkeert]`,
+      );
+      continue;
+    }
+    const herstelVoor = erkend.herstel_voor ? new Date(`${erkend.herstel_voor}T12:00:00Z`) : null;
+    if (!herstelVoor || Number.isNaN(herstelVoor.getTime())) {
+      fouten.push(
+        `${waar}: "${v.letterlijk}" is erkend verlopen maar de erkenning draagt geen geldige `
+        + 'herstel_voor-datum. Doen: zet een datum; een erkenning zonder termijn is een parkeerplaats '
+        + '[NIEUW — blokkeert]',
+      );
+      continue;
+    }
+    if (herstelVoor.getTime() < peildatum.getTime()) {
+      /* B3b — de erkenning zelf is verlopen. */
+      fouten.push(
+        `${waar}: "${v.letterlijk}" is verlopen en de ERKENNING is op ${erkend.herstel_voor} `
+        + `afgelopen (peildatum ${peil}). Doen: herstel de inhoud of verantwoord een nieuwe termijn `
+        + '[NIEUW — blokkeert]',
+      );
+      continue;
+    }
+    /* A1 — bekend, erkend, binnen de termijn. */
+    erkendVerlopen += 1;
+    const dagen = Math.round((herstelVoor.getTime() - peildatum.getTime()) / 86400000);
+    advies.push(
+      `${waar}: "${v.letterlijk}"${hoeveel} is VERLOPEN — ${u.onderwerp || 'geen onderwerp'} `
+      + `[stond er al vóór deze release; erkend op ${erkend.op}, blokkeert vanaf `
+      + `${erkend.herstel_voor}, over ${dagen} dag(en)]`,
+    );
+  }
+  const gezien = perUitspraak;
+
+  /* B2 — het register bewaakt een zin die niet (meer) op de pagina staat. Dit is
+     de regel die voorkomt dat het register decoratie wordt: zonder haar zou een
+     aanmelding blijven staan nadat de zin is herschreven, en dan houdt de poort
+     een bewaking in de lucht die niets raakt. */
+  for (const [sleutel, u] of aangemeld) {
+    if (gezien.has(sleutel)) continue;
+    fouten.push(
+      `data/seo/vervaldata.json meldt "${u.uitspraak}" aan op route "${u.route}", maar die uitspraak `
+      + 'staat daar niet (meer). Doen: haal de aanmelding weg, of herstel de verwijzing '
+      + '[NIEUW — blokkeert]',
+    );
+  }
+
+  return {
+    ok: fouten.length === 0,
+    meting:
+      `${gemeten} pagina's gelezen · ${treffers} tijdgebonden uitspraak(en) · ${gezien.size} verschillend · `
+      + `${verlopen} verlopen (${erkendVerlopen} erkend) · ${aangemeld.size} aangemeld · peildatum ${peil}`,
+    details: fouten,
+    advies,
+  };
+});
+
 const breedte = 52;
 console.log('');
 console.log('VIBE ENERGY — SEO/GEO-POORT');

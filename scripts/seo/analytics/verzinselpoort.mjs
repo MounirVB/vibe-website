@@ -41,6 +41,11 @@
       geen rijgrens gemeten; `GA4_AFKAPGRENS` staat daarom op null. Een poort
       die een getal in dat veld toestaat, zou een geschatte grens laten
       doorgaan voor een gemeten grens.
+
+   6. DE KANAALUITSPLITSING IS OOK VERKEER. De samenvoeging draagt sinds deze
+      ronde per pagina `kanalen` met dezelfde maten per kanaalklasse. Dat is een
+      tweede plek waar verkeersgetallen staan, en een tweede plek die deze poort
+      niet keurt, is een gat waarlangs regel 1 te ontlopen is. Zie code V12.
    ========================================================================== */
 
 /** De sleutels die een VERKEERSgetal dragen — uit een export, nooit uit de opslag. */
@@ -163,6 +168,44 @@ export function keurVerkeersgetallen(samenvoeging) {
        erbij, ÓF ONTBREEKT met een reden. De tweede vorm is nodig voor precies
        het geval waarin de opslag de vraag niet kan beantwoorden — en dat is
        iets anders dan nul. */
+    /* ======================================================================
+       REGEL 6 — DE KANAALUITSPLITSING IS OOK VERKEER
+       ----------------------------------------------------------------------
+       `kanalen` draagt per kanaalklasse dezelfde maten als de kolommen
+       hierboven. Dat is een TWEEDE plek waar verkeersgetallen staan, en een
+       tweede plek die deze poort niet keurt, is een gat: wie daar een getal
+       neerzet zonder bron, ontloopt regel 1 volledig.
+
+       DE EIS IS DAAROM GELIJK AAN DIE VAN DE KOLOM: staat er in een klasse een
+       getal, dan moet er een bronbestand bij. Dat bestand mag op twee plekken
+       staan — in de klasse zelf (`kanalen[klasse].bronbestand`) of in de bron
+       van de kolom (`bron[maat].bestand`) — en die tweede plek is nodig omdat
+       de kolom ONTBREEKT kan dragen terwijl de uitsplitsing wél getallen heeft.
+       Dat is precies het geval waarin het kanaal niet te bepalen is: de kolom
+       zwijgt dan met een reden en de uitsplitsing toont wat er wél is gemeten.
+       Zonder die tweede plek zou deze regel juist de pagina's afkeuren waar de
+       poort zijn werk goed doet. */
+    for (const [klasse, maten] of Object.entries(r.kanalen || {})) {
+      if (!maten || typeof maten !== 'object') continue;
+      for (const maat of VERKEERSMATEN) {
+        const v = maten[maat];
+        if (v === null || v === undefined) continue;
+        if (typeof v !== 'number' || !Number.isFinite(v)) {
+          meld('V13', `${waar}.kanalen.${klasse}.${maat}`,
+            `de kanaaluitsplitsing draagt ${typeof v} in plaats van een getal of null`,
+            'gebruik een getal of null; null betekent NIET GEMETEN');
+          continue;
+        }
+        if (!maten.bronbestand && !r.bron?.[maat]?.bestand) {
+          meld('V12', `${waar}.kanalen.${klasse}.${maat}`,
+            `de kanaaluitsplitsing draagt het getal ${v} zonder bronbestand; een getal zonder bron `
+            + 'is niet na te lopen, ook niet als het in een uitsplitsing staat',
+            `zet kanalen.${klasse}.bronbestand, of bron.${maat}.bestand, op de bestandsnaam van de `
+            + 'export waar deze uitsplitsing uit komt');
+        }
+      }
+    }
+
     for (const maat of OPSLAGMATEN) {
       const v = r[maat];
       if (v === undefined) continue;

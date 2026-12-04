@@ -308,10 +308,25 @@ describe('de stappen die de directie moet zetten', () => {
 });
 
 describe('er wordt geen API-endpoint verzonnen', () => {
-  test('de genoemde methoden dragen hun herkomst en zijn niet als gemeten gepresenteerd', () => {
-    assert.match(GENOEMDE_API_METHODEN.herkomst, /niet zelf tegen een API gemeten/,
-      'Doen: zeg uitdrukkelijk dat deze namen uit een document komen en in deze sessie niet tegen '
-      + 'een API zijn gemeten. Een methodenaam zonder die markering leest als een gemeten feit.');
+  test('de genoemde methoden dragen hun herkomst en wat DIT script wel en niet deed', () => {
+    /* DEZE EIS IS BIJGESTELD EN NIET VERZWAKT. Hij luidde: de herkomst moet
+       zeggen "in deze sessie niet zelf tegen een API gemeten". Dat las als "er
+       is nog niets", en dat is onwaar over de repository:
+       intelligence/src/analytics/gsc.ts implementeert deze endpoints en legt in
+       zijn eigen kop een meting van 1 november 2026 vast. Zie de toets op die
+       verwijzing in int05-herstelronde.test.mjs.
+
+       WAT ER ONVERANDERD MOET BLIJVEN is de uitspraak over DIT script: hier
+       wordt geen aanroep gedaan. Dat is precies wat hieronder wordt afgedwongen
+       — nu in de vorm die ook de bestaande laag noemt, zodat de lezer niet van
+       een gat uitgaat dat er niet is. */
+    assert.match(GENOEMDE_API_METHODEN.herkomst, /In DIT script is geen enkele API-aanroep gedaan/,
+      'Doen: zeg uitdrukkelijk dat DIT script geen aanroep doet. Een methodenaam zonder die '
+      + 'markering leest als een hier gemeten feit.');
+    assert.match(GENOEMDE_API_METHODEN.herkomst, /gsc\.ts|IMPLEMENTEERT/,
+      'Doen: noem de laag die deze endpoints AL implementeert. Zonder die verwijzing rapporteert '
+      + 'deze oplevering zwakker dan wat er in de repository staat, en kunnen de twee lagen '
+      + 'ongemerkt uiteenlopen.');
     assert.ok(GENOEMDE_API_METHODEN.search_console.length > 0);
   });
 

@@ -1,0 +1,82 @@
+{
+  "_toelichting": "Elke uitspraak op de site die een DATUM in de tegenwoordige of toekomende tijd noemt — een loket dat sluit, een regeling die opent, iets dat geldig is tot. §22 van de opdracht vraagt actualiteit, en zonder register is er niets dat verlopen inhoud rood kan maken: een zin als 'het loket sluit 15 oktober 2026' blijft staan en leest in december nog als een openstaande mogelijkheid.",
+  "_gelezen_door": "poort 20 in scripts/seo/audit.mjs",
+  "_de_datum_staat_in_de_ZIN_en_niet_hier": "Dit register noemt met opzet GEEN vervaldatum. De poort leest de datum uit de uitspraak op de pagina zelf. Twee plekken met dezelfde datum lopen op een dag uit elkaar, en dan bewaakt de poort een datum die niet op de site staat.",
+  "_wat_de_poort_afdwingt": [
+    "Elke gedetecteerde uitspraak MOET hier staan. Een niet-aangemelde uitspraak is blokkerend: wie een datum op de site zet, meldt hem aan.",
+    "Elke aangemelde uitspraak MOET op haar pagina voorkomen. Staat zij er niet meer, dan bewaakt dit register een zin die niet bestaat, en dat is blokkerend.",
+    "Een VERLOPEN uitspraak is blokkerend, TENZIJ zij hier als erkend_verlopen staat met een reden en een herstel_voor-datum. Na die datum vervalt de erkenning en wordt de bevinding alsnog blokkerend; een erkenning is geen parkeerplaats."
+  ],
+  "_gemeten_op": "2026-12-04",
+  "_meting": "14 treffers op 1 van de 448 bestaande pagina's, nagemeten over data/seo/routes.json met de detector van poort 20. Zes verschillende uitspraken, waarvan vijf verlopen en één nog geldig.",
+  "_waarom_de_vijf_verlopen_uitspraken_niet_blokkeren": "De inhoud van subsidies.html is niet herstelbaar binnen het eigendom waarin deze poort is gebouwd (scripts/seo/** en data/seo/**). Een verplichte poort die rood blijft tot een ander bestand wordt aangepast, blokkeert elke release en wordt dan uitgezet — en een uitgezette poort bewaakt niets. Daarom het patroon dat deze repository al gebruikt in poort 10: de bestaande bevinding wordt bij naam genoemd en blokkeert niet, elke NIEUWE blokkeert wel. De erkenning vervalt op herstel_voor, zodat dit geen stilstand wordt.",
+  "uitspraken": [
+    {
+      "route": "subsidies",
+      "uitspraak": "sluit 15 oktober 2026",
+      "aard": "SLUITING",
+      "onderwerp": "Flex-e — subsidie voor flexibiliteitsmaatregelen",
+      "bron": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "erkend_verlopen": {
+        "op": "2026-12-04",
+        "waarom": "Het loket is op 15 oktober 2026 gesloten en de pagina schrijft 'sluit' in de tegenwoordige tijd. De zin hoort naar de verleden tijd en de RVO-pagina hoort opnieuw gelezen te worden; dat is een inhoudswijziging in subsidies.html.",
+        "herstel_voor": "2027-01-15"
+      }
+    },
+    {
+      "route": "subsidies",
+      "uitspraak": "sluit op 15 oktober 2026",
+      "aard": "SLUITING",
+      "onderwerp": "Flex-e — subsidie voor flexibiliteitsmaatregelen, tweede formulering",
+      "bron": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "erkend_verlopen": {
+        "op": "2026-12-04",
+        "waarom": "Dezelfde sluiting als hierboven, in een andere formulering op dezelfde pagina. Beide formuleringen staan hier apart omdat de poort de LETTERLIJKE uitspraak bewaakt; één van de twee aanmelden zou de andere onbewaakt laten.",
+        "herstel_voor": "2027-01-15"
+      }
+    },
+    {
+      "route": "subsidies",
+      "uitspraak": "open tot 16 oktober 2026",
+      "aard": "SLUITING",
+      "onderwerp": "DUMAVA — Subsidieregeling duurzaam maatschappelijk vastgoed 2025",
+      "bron": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "erkend_verlopen": {
+        "op": "2026-12-04",
+        "waarom": "Het loket is op 16 oktober 2026 gesloten en de pagina schrijft 'is open tot' in de tegenwoordige tijd. Inhoudswijziging in subsidies.html.",
+        "herstel_voor": "2027-01-15"
+      }
+    },
+    {
+      "route": "subsidies",
+      "uitspraak": "opent 27 oktober 2026",
+      "aard": "OPENING",
+      "onderwerp": "SDE++ — openstelling najaarsronde 2026",
+      "bron": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+      "erkend_verlopen": {
+        "op": "2026-12-04",
+        "waarom": "Een aanstaande opening die inmiddels heeft plaatsgevonden EN alweer gesloten is. De zin leest als een vooruitzicht terwijl de ronde achter ons ligt. Inhoudswijziging in subsidies.html.",
+        "herstel_voor": "2027-01-15"
+      }
+    },
+    {
+      "route": "subsidies",
+      "uitspraak": "sluit 26 november 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SDE++ — sluiting najaarsronde 2026",
+      "bron": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+      "erkend_verlopen": {
+        "op": "2026-12-04",
+        "waarom": "De ronde is op 26 november 2026 gesloten en de pagina schrijft 'sluit' in de tegenwoordige tijd. Inhoudswijziging in subsidies.html.",
+        "herstel_voor": "2027-01-15"
+      }
+    },
+    {
+      "route": "subsidies",
+      "uitspraak": "open tot 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf"
+    }
+  ]
+}

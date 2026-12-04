@@ -21,10 +21,19 @@
      · een VERKEERSgetal bestaat niet zonder export;
      · een OPSLAGtelling is volledig voor die opslag en mag dus 0 zijn.
 
-   DE DERDE SOORT IS DE LASTIGSTE, en ook die staat hieronder: een opslagvraag
-   die de opslag NIET KAN beantwoorden. `offerte_overdrachten` is dat geval —
-   de offerteroute bewaart de overdracht niet — en die hoort ONTBREEKT te
-   dragen met de reden, want "niet te weten" is iets anders dan nul.
+   DE DERDE SOORT IS DE LASTIGSTE: een opslagvraag die de opslag NIET KAN
+   beantwoorden. Die hoort ONTBREEKT te dragen met de reden, want "niet te
+   weten" is iets anders dan nul. `offerte_overdrachten` WAS dat geval en is het
+   NIET MEER: `api/rapport/intern-niveaus.js:987-991` legt de overdracht vast,
+   dus die kolom is een gewone opslagtelling geworden. De derde soort blijft als
+   REGEL bestaan — de verzinselpoort toetst hem met code V11 — maar hij heeft in
+   deze tabel geen voorbeeld meer, en een voorbeeld verzinnen zou een gat
+   naspelen dat gedicht is.
+
+   DE VIERDE SOORT IS ER BIJGEKOMEN: een verkeersgetal dat wel is gemeten maar
+   niet aan een KANAAL toe te wijzen. Deze tabel kopt organisch bezoek, dus een
+   pagina met verkeer uit een onbekende kanaalgroep draagt ONTBREEKT met die
+   reden. Die toetsen staan in `int05-herstelronde.test.mjs`.
    ========================================================================== */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +43,6 @@ import { tmpdir } from 'node:os';
 
 import {
   voegSamen, ONTBREEKT, REDEN_GEEN_EXPORT, REDEN_GEEN_ENKELE_EXPORT, REDEN_KOLOM_ONTBREEKT,
-  REDEN_OVERDRACHT_NIET_BEWAARD,
 } from '../samenvoeging.mjs';
 import {
   keurVerkeersgetallen, eisGeenVerzinsel, VERKEERSMATEN, OPSLAGMATEN,
@@ -317,20 +325,37 @@ describe('met export: elk getal noemt zijn bestand', () => {
   });
 });
 
-describe('de offerte-overdracht draagt ONTBREEKT en geen nul', () => {
-  test('offerte_overdrachten is ONTBREEKT met de gemeten reden', async () => {
+describe('de offerte-overdracht is een opslagtelling en dus mag nul', () => {
+  test('nul overdrachten is een MEETWAARDE en geen ONTBREEKT', async () => {
     await metOpslag(async ({ map, opslag }) => {
+      /* DEZE TOETS IS OMGEDRAAID. Hij eiste dat `offerte_overdrachten` ONTBREEKT
+         droeg, met de reden dat de offerteroute niets bewaart. Die reden is in
+         de bron weerlegd: api/rapport/intern-niveaus.js:987-991 roept
+         bewaarDossier() aan met offerte_overdracht. De opslag KAN de vraag dus
+         beantwoorden, en dan is nul een meting.
+
+         DEZE FIXTURE heeft wél een gesprek op OFFERTE_IN_VOORBEREIDING en GEEN
+         vastgelegde overdracht: iemand heeft het gesprek verzet zonder dat er
+         ooit een overdracht langs de route is gegaan. Dat hoort 0 te zijn in
+         deze kolom en 1 in de kolom offertevoorbereiding. */
       legAan(opslag, { herkomst_url: '/netcongestie', totOfferte: true });
 
       const s = await voegSamen({ wortel: map, exportbestanden: [] });
       const r = s.landingspaginas[0];
 
-      assert.equal(r.offerte_overdrachten, ONTBREEKT,
-        'De offerteroute bouwt de overdracht en bewaart hem niet, dus de opslag KAN deze vraag niet '
-        + 'beantwoorden. Doen: ONTBREEKT, niet 0. Een 0 zou zeggen "er zijn geen offertes uit deze '
-        + 'pagina gekomen", en dat weten wij niet.');
-      assert.equal(r.waarom_ontbreekt.offerte_overdrachten, REDEN_OVERDRACHT_NIET_BEWAARD);
-      assert.match(r.waarom_ontbreekt.offerte_overdrachten, /bewaart hem niet/);
+      assert.equal(r.offerte_overdrachten, 0,
+        'Doen: tel de rapportages met een offerte_overdracht. Nul is hier een MEETWAARDE — de '
+        + 'opslag is volledig voor zichzelf — en geen ONTBREEKT.');
+      assert.notEqual(r.offerte_overdrachten, ONTBREEKT);
+      assert.equal(r.waarom_ontbreekt.offerte_overdrachten, undefined,
+        'Doen: geen ONTBREEKT-reden naast een getal. Een toelichting die het getal tegenspreekt, is '
+        + 'erger dan geen toelichting.');
+      assert.match(r.bron.offerte_overdrachten.gerekend_met, /intern-niveaus\.js:9\d\d/,
+        'Doen: noem het bestand en de regels waar de overdracht wordt vastgelegd.');
+      assert.equal(r.offertevoorbereiding, 1,
+        'Het gesprek IS op offertevoorbereiding gezet. Doen: houd dat een aparte kolom; wie de twee '
+        + 'optelt, rapporteert een offerte die niet is gebouwd.');
+      assert.equal(s.poort.rood, false, JSON.stringify(s.poort.bevindingen));
     });
   });
 

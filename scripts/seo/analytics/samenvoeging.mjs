@@ -8,11 +8,28 @@
    Dit is waar §54 om vraagt: "van organisch bezoek tot gewonnen opdracht" op
    één regel per landingspagina. De regel draagt:
 
-     vertoningen · klikken   uit een prestatie-export   — of ONTBREEKT
+     vertoningen · klikken   uit een prestatie-export, ORGANISCH — of ONTBREEKT
      aanvragen               uit de rapportopslag
      leads                   uit de rapportopslag
      dossiers niveau 2 / 3   uit de rapportopslag, GEREKEND met stand()
-     offerte-overdrachten    NIET MEETBAAR — zie hieronder
+     offerte-overdrachten    uit de rapportopslag — zie hieronder
+
+   DE VERKEERSKOLOMMEN ZIJN ORGANISCH, EN DAT IS NU AFGEDWONGEN
+
+   De kop van deze tabel belooft "VAN ORGANISCH BEZOEK TOT GEWONNEN OPDRACHT".
+   GEMETEN BEVINDING op deze laag: die belofte werd niet nagekomen. De
+   kanaalkolom werd in `prestatie-export.mjs` per rij gelezen en daarna
+   weggegooid — `voegExportsSamen()` droeg het veld niet over — en de
+   dubbeltelling binnen één export telde rijen OP zonder naar kanaal te kijken.
+   Een GA4-export met een kanaaldimensie leverde dus betaald, direct en
+   referral opgeteld onder een kop die organisch bezoek belooft.
+
+   WAT ER NU GEBEURT. Elke verkeerskolom draagt de ORGANISCHE maat. Daarnaast
+   staat per pagina `kanalen` met dezelfde maten per klasse, zodat niets wordt
+   weggegooid. En de belangrijkste regel: is er ook maar één rij met een
+   kanaalnaam die het register niet kent, dan draagt de verkeerskolom ONTBREEKT
+   met die reden — want dan is organisch niet van de rest te scheiden en zou
+   elk getal een aanname zijn.
 
    TWEE SOORTEN GETALLEN, EN ZE WORDEN NOOIT GEMENGD
 
@@ -32,13 +49,21 @@
    reden draagt, en zodra een nul op een verkeersmaat niet aantoonbaar gemeten
    is.
 
-   DE OFFERTE-OVERDRACHT IS NIET MEETBAAR, EN DAT IS GEEN VOETNOOT
+   DE OFFERTE-OVERDRACHT IS WEL MEETBAAR GEWORDEN
 
-   GEMETEN (zie de kop van `keten.mjs`): `POST /niveaus/:id/offerte` bouwt de
-   overdracht en bewaart hem niet. Deze kolom draagt daarom ONTBREEKT met die
-   reden. Wat er WEL staat, is een kolom `offertevoorbereiding`: hoe vaak het
-   gesprek op `OFFERTE_IN_VOORBEREIDING` is gezet volgens `dossier.historie`.
-   Dat is een ander feit en het staat daarom in een andere kolom.
+   DE OUDE STAND: deze kolom droeg onvoorwaardelijk ONTBREEKT, met de reden dat
+   `POST /niveaus/:id/offerte` de overdracht bouwt en niet bewaart. Die reden is
+   in deze sessie nagemeten in de bron en ONWAAR geworden:
+   `api/rapport/intern-niveaus.js:987-991` roept `bewaarDossier()` aan met
+   `offerte_overdracht` en `offerte_overdrachten`, en de samenvatting draagt op
+   :963 de `herkomst_url` van de aanvraag.
+
+   De kolom is daarom een OPSLAGTELLING geworden: nul is hier een meetwaarde,
+   want de opslag is volledig voor zichzelf. Naast die kolom blijft
+   `offertevoorbereiding` staan: hoe vaak het gesprek op
+   `OFFERTE_IN_VOORBEREIDING` is gezet volgens `dossier.historie`. Dat is een
+   ANDER feit — de route verzet het gesprek niet — en de twee worden nooit
+   opgeteld.
 
    DE KOPPELSLEUTEL IS DE GENORMALISEERDE URL
 
@@ -54,7 +79,7 @@ import { resolve, join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { normaliseerUrl, geheelGetal } from '../gsc-import.mjs';
-import { leesPrestatieExport, voegExportsSamen } from './prestatie-export.mjs';
+import { leesPrestatieExport, voegExportsSamen, KANAALKLASSE } from './prestatie-export.mjs';
 import { meetKeten, PROJECTWORTEL } from './keten.mjs';
 import {
   ONTBREEKT, VERKEERSMATEN, keurVerkeersgetallen,
@@ -136,11 +161,16 @@ export const REDEN_KOLOM_ONTBREEKT =
   + 'kolom voor deze maat. Een Search Console-export draagt klikken en vertoningen; een GA4-export '
   + 'draagt sessies, gebruikers en gebeurtenissen. Exporteer het tabblad dat deze maat wél draagt.';
 
-export const REDEN_OVERDRACHT_NIET_BEWAARD =
-  'de route POST /api/intern/beheer/niveaus/:id/offerte bouwt de overdracht en bewaart hem niet '
-  + '(gemeten: na HTTP 200 met offerteregels droeg het dossier geen offerte- of overdrachtsleutel). '
-  + 'Er is dus geen veld in de opslag dat zegt dat er een overdracht is gebouwd. De kolom '
-  + 'offertevoorbereiding meet iets anders: dat iemand het gesprek heeft verzet.';
+/* DE VIERDE REDEN, en zij is de kern van de organische belofte. Een pagina met
+   ook maar één rij in een onbekende kanaalgroep is niet in organisch en
+   niet-organisch te splitsen; elk getal zou dan een aanname zijn over waar dat
+   verkeer vandaan kwam. */
+export const REDEN_KANAAL_ONBEKEND =
+  'deze pagina draagt verkeer uit een kanaalgroep die het register niet kent, of uit een export '
+  + 'zonder kanaalkolom. Organisch is daarmee niet van betaald, direct en referral te scheiden, en '
+  + 'deze tabel kopt organisch bezoek. Doen: exporteer de kanaalgroepering mee, of vul '
+  + 'ORGANISCHE_KANAALNAMEN of NIET_ORGANISCHE_KANAALNAMEN in prestatie-export.mjs aan met de ECHTE '
+  + 'naam uit uw interface.';
 
 /* ============================================================================
    DE SAMENVOEGING
@@ -188,35 +218,67 @@ export async function voegSamen({
     const o = opslagPerUrl.get(url) || null;
     const rapportages = o?.rapportages || [];
 
-    /* --- de VERKEERSkant. Zonder export: ONTBREEKT met de reden. --- */
+    /* ======================================================================
+       DE VERKEERSKANT — ORGANISCH, OF ONTBREEKT MET DE REDEN
+       ----------------------------------------------------------------------
+       VIER UITKOMSTEN PER MAAT, en ze zijn niet uitwisselbaar omdat elk de
+       lezer naar een andere handeling stuurt:
+
+         1 geen enkele bruikbare export     exporteer iets
+         2 pagina staat in geen export      deze pagina had geen vertoningen in
+                                            de periode, of de export is afgekapt
+         3 de kolom bestaat niet            exporteer het andere tabblad
+         4 het kanaal is niet te bepalen    exporteer de kanaalgroepering mee
+
+       De vierde is nieuw en hij is de reden dat deze kop nu waar is. Een
+       pagina met een onbekende kanaalgroep kan geen organisch getal dragen:
+       alles wat er dan staat, is een aanname over waar dat verkeer vandaan
+       kwam.
+
+       EN EEN AFWEZIGE ORGANISCHE KLASSE IS GEEN ONTBREKENDE METING, zolang het
+       kanaal van elke rij WEL bekend is. Staat een pagina met alleen betaalde
+       rijen in de export, dan is organisch daar werkelijk nul gemeten — de rij
+       van die pagina stond er, dus de nul komt uit een meting en niet uit een
+       aanname. Zie code V05 in de verzinselpoort voor waarom die grens bij het
+       bestaan van de rij ligt en niet bij de waarde nul.
+       ====================================================================== */
     const bron = {};
     const waarom_ontbreekt = {};
     const verkeer = {};
+    const klassen = e?.per_kanaalklasse || {};
+    const organisch = klassen[KANAALKLASSE.ORGANISCH] || null;
+    const kanaalOnbepaald = Boolean(klassen[KANAALKLASSE.ONBEKEND]);
     for (const maat of VERKEERSMATEN) {
-      if (e && e[maat] !== null && e[maat] !== undefined) {
-        verkeer[maat] = e[maat];
-        bron[maat] = {
-          bestand: e.bronbestanden.join(' + '),
-          systeem: e.bronnen.join(' + '),
-          label: exportSamen.telling_label,
-          /* DE RIJ VAN DEZE PAGINA STOND WERKELIJK IN EEN EXPORT — dat is wat
-             een nul in deze rij tot een meting maakt. Deze tak loopt alleen
-             als `e` bestaat, dus als de pagina in minstens één export voorkomt.
-             De verzinselpoort test op precies dit veld; zie de toelichting bij
-             code V05 daar voor waarom het niet op de waarde nul test. */
-          rij_bestaat_in_export: true,
-        };
-      } else {
+      const inExport = Boolean(e) && e[maat] !== null && e[maat] !== undefined;
+      if (!inExport) {
         verkeer[maat] = ONTBREEKT;
-        /* DRIE REDENEN, EN ZE ZIJN NIET UITWISSELBAAR. Elk stuurt de lezer
-           naar een andere handeling: geen export meegeven (exporteer iets),
-           pagina niet in de export (deze pagina heeft geen vertoningen in de
-           periode, of de export is afgekapt), of de kolom bestaat niet in dit
-           soort export (exporteer het andere tabblad). */
         if (!bruikbaar.length) waarom_ontbreekt[maat] = REDEN_GEEN_ENKELE_EXPORT;
         else if (!e) waarom_ontbreekt[maat] = REDEN_GEEN_EXPORT;
         else waarom_ontbreekt[maat] = REDEN_KOLOM_ONTBREEKT;
+        continue;
       }
+      if (kanaalOnbepaald) {
+        verkeer[maat] = ONTBREEKT;
+        waarom_ontbreekt[maat] = REDEN_KANAAL_ONBEKEND;
+        continue;
+      }
+      /* `?? 0` MAG HIER, en alleen hier: we weten dat de rij van deze pagina in
+         de export stond (`inExport`) en dat elk kanaal van die rijen bekend is
+         (`!kanaalOnbepaald`). Er is dan geen organische rij, en dat betekent
+         nul organisch verkeer — een meting en geen aanname. */
+      verkeer[maat] = organisch?.[maat] ?? 0;
+      bron[maat] = {
+        bestand: e.bronbestanden.join(' + '),
+        systeem: e.bronnen.join(' + '),
+        label: exportSamen.telling_label,
+        kanaalklasse: KANAALKLASSE.ORGANISCH,
+        kanaalnamen: e.kanaalnamen,
+        /* DE RIJ VAN DEZE PAGINA STOND WERKELIJK IN EEN EXPORT — dat is wat
+           een nul in deze rij tot een meting maakt. De verzinselpoort test op
+           precies dit veld; zie de toelichting bij code V05 daar voor waarom
+           het niet op de waarde nul test. */
+        rij_bestaat_in_export: true,
+      };
     }
 
     /* --- de OPSLAGkant. Hier mag een nul staan: de opslag is volledig. --- */
@@ -232,6 +294,9 @@ export async function voegSamen({
     const niveau3 = rapportages.filter((r) => r.niveau === 3).length;
     const offertevoorbereiding = rapportages.filter((r) => r.offertevoorbereiding).length;
     const afgerondeGesprekken = rapportages.filter((r) => r.afgerond).length;
+    /* DE GEBOUWDE OVERDRACHTEN, uit meta.dossier.offerte_overdracht. Dit is een
+       OPSLAGTELLING en dus mag nul: de opslag is volledig voor zichzelf. */
+    const offerteOverdrachten = rapportages.filter((r) => r.offerte_overdracht).length;
 
     /* DE ROUTESTAAT. Geen verkeersgegeven: een uitspraak over de site, uit
        data/seo/routes.json. Drie uitkomsten, en de derde is met opzet geen van
@@ -255,15 +320,32 @@ export async function voegSamen({
       dossiers_niveau_2: niveau2,
       dossiers_niveau_3: niveau3,
 
-      /* DE KOLOM DIE NIET MEETBAAR IS, met de reden ernaast. Zij draagt
-         ONTBREEKT en niet 0, precies zoals een pagina zonder export dat doet —
-         want ook hier is de vraag niet 'nul' maar 'niet te weten'. */
-      offerte_overdrachten: ONTBREEKT,
+      /* DE GEBOUWDE OFFERTE-OVERDRACHTEN. Een getal en geen ONTBREEKT: de route
+         legt de overdracht vast (intern-niveaus.js:987-991), dus de opslag KAN
+         deze vraag beantwoorden en een nul is hier een meetwaarde. */
+      offerte_overdrachten: offerteOverdrachten,
 
-      /* Wat er in plaats daarvan WEL navraagbaar is. Een ander feit, dus een
-         andere kolom. */
+      /* EEN ANDER FEIT, DUS EEN ANDERE KOLOM. Een verzet gesprek is geen
+         gebouwde overdracht; wie ze optelt, rapporteert offertes dubbel. */
       offertevoorbereiding,
       afgeronde_gesprekken: afgerondeGesprekken,
+
+      /* WAT ER PER KANAALKLASSE IS GEMETEN. Niets wordt weggegooid: de
+         verkeerskolommen hierboven zijn de ORGANISCHE maten, en hier staat
+         dezelfde maat per klasse zodat betaald en onbekend verkeer zichtbaar
+         blijven in plaats van stil mee te tellen. */
+      /* MET HET BRONBESTAND IN ELKE KLASSE. De verkeerskolom kan ONTBREEKT
+         dragen terwijl deze uitsplitsing wél getallen heeft — juist wanneer het
+         kanaal niet te bepalen is. Dan staat er geen `bron[maat]`, en zonder een
+         bronbestand hier zou een getal in deze uitsplitsing niet na te lopen
+         zijn. De verzinselpoort eist dat met code V12. */
+      kanalen: e
+        ? Object.fromEntries(Object.entries(klassen).map(([klasse, maten]) => [
+          klasse, { ...maten, bronbestand: e.bronbestanden.join(' + ') },
+        ]))
+        : null,
+      kanaalnamen: e?.kanaalnamen || [],
+      kanaal_onbepaald: kanaalOnbepaald,
 
       campagnes: [...new Set(rapportages.map((r) => r.campagne).filter(Boolean))],
       intenties: [...new Set(rapportages.map((r) => r.intentie).filter(Boolean))],
@@ -275,12 +357,12 @@ export async function voegSamen({
         leads: opslagbron,
         dossiers_niveau_2: { ...opslagbron, gerekend_met: 'scripts/rapport/niveaus.mjs stand().hoogste_niveau' },
         dossiers_niveau_3: { ...opslagbron, gerekend_met: 'scripts/rapport/niveaus.mjs stand().hoogste_niveau' },
+        offerte_overdrachten: { ...opslagbron, gerekend_met: 'dossier.offerte_overdracht, vastgelegd door api/rapport/intern-niveaus.js:987-991' },
         offertevoorbereiding: { ...opslagbron, gerekend_met: 'dossier.historie[].naar === OFFERTE_IN_VOORBEREIDING' },
         afgeronde_gesprekken: { ...opslagbron, gerekend_met: 'dossier.historie[].naar === AFGEROND' },
       },
       waarom_ontbreekt: {
         ...waarom_ontbreekt,
-        offerte_overdrachten: REDEN_OVERDRACHT_NIET_BEWAARD,
         ...(register.ok ? {} : { routestaat: register.waarom }),
       },
     };
@@ -322,6 +404,7 @@ export async function voegSamen({
       rapport_ids: nietToerekenbaar.map((r) => r.rapport_id),
     },
     ketenbreuken: keten.breuken,
+    ketenwaarschuwingen: keten.waarschuwingen,
     schakels: keten.schakels.map((s) => ({ nr: s.nr, van: s.van, naar: s.naar, veld: s.veld, stand: s.stand })),
   };
 
@@ -385,10 +468,13 @@ export is er geen cijfer.`);
     }
 
     console.log(`\n${'-'.repeat(110)}`);
+    console.log('De verkeerskolommen dragen ORGANISCH verkeer. Staat er ONTBREEKT waar de pagina wél in');
+    console.log('een export staat, lees dan de reden onder PER GETAL DE BRON: dan is het kanaal niet te');
+    console.log('bepalen en zou elk getal een aanname zijn over waar dat verkeer vandaan kwam.');
     console.log(
       `${'landingspagina'.padEnd(34)}${'route'.padStart(9)}${'vertoning.'.padStart(11)}${'klikken'.padStart(10)}`
       + `${'aanvr.'.padStart(8)}${'leads'.padStart(7)}${'niv2'.padStart(6)}${'niv3'.padStart(6)}`
-      + `${'offerte'.padStart(11)}${'off.voorb.'.padStart(11)}`,
+      + `${'overdr.'.padStart(9)}${'off.voorb.'.padStart(11)}`,
     );
     console.log('-'.repeat(110));
     for (const r of s.landingspaginas) {
@@ -398,7 +484,7 @@ export is er geen cijfer.`);
         + `${nf(r.vertoningen).slice(0, 10).padStart(11)}${nf(r.klikken).slice(0, 9).padStart(10)}`
         + `${String(r.aanvragen).padStart(8)}${String(r.leads).padStart(7)}`
         + `${String(r.dossiers_niveau_2).padStart(6)}${String(r.dossiers_niveau_3).padStart(6)}`
-        + `${nf(r.offerte_overdrachten).slice(0, 10).padStart(11)}${String(r.offertevoorbereiding).padStart(11)}`,
+        + `${String(r.offerte_overdrachten).padStart(9)}${String(r.offertevoorbereiding).padStart(11)}`,
       );
     }
 
@@ -415,6 +501,13 @@ export is er geen cijfer.`);
       for (const [maat, waarom] of Object.entries(r.waarom_ontbreekt)) {
         console.log(`    ${maat.padEnd(22)} ${'ONTBREEKT'.padStart(10)}   omdat: ${waarom}`);
       }
+      if (r.kanaalnamen.length) console.log(`    kanaalgroepen          ${r.kanaalnamen.join(', ')}`);
+      for (const [klasse, maten] of Object.entries(r.kanalen || {})) {
+        const zichtbaar = Object.entries(maten)
+          .filter(([k, v]) => k !== 'rij_aantal' && v !== null && v !== undefined)
+          .map(([k, v]) => `${k} ${v}`);
+        if (zichtbaar.length) console.log(`    ${`kanaal ${klasse}`.padEnd(22)} ${zichtbaar.join(' · ')}`);
+      }
       if (r.campagnes.length) console.log(`    campagnes              ${r.campagnes.join(', ')}`);
     }
 
@@ -428,10 +521,18 @@ export is er geen cijfer.`);
     console.log(`\n${'-'.repeat(110)}`);
     console.log('DE KETENBREUKEN DIE DEZE TABEL ONVOLLEDIG MAKEN');
     console.log('-'.repeat(110));
+    if (!s.ketenbreuken.length) {
+      console.log('  GEEN. Deze lijst is geteld op de gelezen rapportages en niet aangenomen.');
+    }
     for (const b of s.ketenbreuken) {
       console.log(`\n  schakel ${b.schakel}: ${b.naam}`);
       console.log(`    gevolg   ${b.gevolg}`);
       console.log(`    bewijs   ${b.bewijs}`);
+    }
+    for (const w of s.ketenwaarschuwingen) {
+      console.log(`\n  WAARSCHUWING ${w.over}: ${w.naam}`);
+      console.log(`    gevolg   ${w.gevolg}`);
+      console.log(`    bewijs   ${w.bewijs}`);
     }
 
     console.log(`\n${'-'.repeat(110)}`);
