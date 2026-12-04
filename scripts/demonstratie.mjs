@@ -194,6 +194,62 @@ const KLANTEN = [
     ],
     piek_kw: 31,
   },
+  {
+    /* ========================================================================
+       DE WONINGCORPORATIE — het perspectief dat NIET was gemeten
+       ------------------------------------------------------------------------
+       FC §67 noemt acht perspectieven. Zeven ervan stonden in de commerciële
+       acceptatie met een gemeten uitkomst; bij het vijfde — de
+       woningcorporatie — stond letterlijk "NIET GEMETEN in de demonstratie".
+       Dat is nu gemeten, en de uitkomst is een WEIGERING. Die weigering is het
+       antwoord en niet het ontbreken van een antwoord.
+
+       WAT ER GEMETEN WORDT. `corporatiebezit` staat in de publieke keuzelijst
+       van de aanvraagreis en draagt in `contracten.mjs` entiteit
+       `portefeuille`. De engine weigert een portefeuillerapportage zonder
+       objectlijst, en de aanvraagreis kan er geen meesturen. Elke publieke
+       aanvraag van dit type komt dus onvermijdelijk uit op ONVOLDOENDE_DATA —
+       met de reden erbij. Dat is wat een corporatiebestuurder vandaag krijgt,
+       en het hoort in de demonstratie te staan in plaats van buiten beeld.
+
+       ER IS GEEN CORPORATIESPECIFIEKE LANDINGSPAGINA. Gemeten over de 4.700
+       routes in `data/seo/routes.json`: geen enkele route noemt een
+       woningcorporatie. Dit klanttype begint daarom op de vastgoedpagina, en
+       dat gegeven is zelf een uitkomst van deze demonstratie.
+
+       EN ER IS GEEN CORPORATIESPECIFIEKE MODULE — bijvoorbeeld een
+       labelverdeling over het bezit als eigen uitkomst. Die ontbreekt in
+       `scripts/rapport/`, buiten het eigendom van deze werkstroom, en wordt
+       hier dus gemeld en niet gebouwd.
+       ====================================================================== */
+    sleutel: 'corporatie',
+    intentie: 'portefeuillescan',
+    rol_tekst: 'Woningcorporatie met bezit in de wijk',
+    landingspagina: '/energie-als-vastgoedopbrengst',
+    /* DE GEMEENTE STAAT ER EXPLICIET BIJ, en dat is geen opsmuk. Zonder haar
+       strandt deze aanvraag op "er is geen gemeente vastgesteld en geen
+       gemeente opgegeven" — een ANDERE blokkade dan de blokkade die dit
+       klanttype hoort te laten zien. Bij entiteit `portefeuille` draaien de
+       gebouwmodules niet, dus er is geen verblijfsobject waaruit de gemeente
+       volgt. Mijn eerste versie liet dat weg en de uitvoer noemde toen een
+       reden die de toelichting hierboven niet dekte. */
+    aanvraag: {
+      straat: 'Westblaak', huisnummer: 180, plaats: 'Rotterdam', gemeente: 'Rotterdam',
+      vastgoedtype: 'corporatiebezit', rol: 'eigenaar',
+    },
+    kwalificatie: null,
+    volledigeKeten: false,
+    niveau2: [],
+    piek_kw: null,
+    waarom_niet_verder:
+      '`corporatiebezit` draagt in contracten.mjs entiteit `portefeuille`, en de engine weigert een '
+      + 'portefeuillerapportage zonder objectlijst. De publieke aanvraagreis verzamelt geen '
+      + 'objectlijst (in_aanvraagreis: false), dus elke publieke aanvraag van dit type eindigt op '
+      + 'ONVOLDOENDE_DATA. De weg die WEL bestaat, loopt achter de beheersleutel langs de '
+      + 'portefeuilleroute — zie het klanttype vastgoedbeheerder hierboven. Een '
+      + 'corporatiespecifieke uitkomst (bijvoorbeeld een labelverdeling over het bezit) bestaat '
+      + 'niet.',
+  },
 ];
 
 /* De projectprijzen van deze demonstratie. Zij vullen UITSLUITEND posten die
@@ -250,10 +306,195 @@ async function wachtTotLuistert(ms = 30000) {
 
 const AFGEROND = new Set(['GEREED', 'ONVOLDOENDE_DATA', 'MISLUKT']);
 
+/* ============================================================================
+   DE VIER INTELLIGENCELAGEN EN HUN MODULES
+   ----------------------------------------------------------------------------
+   Op modulehoogte, zodat de toets ernaast dezelfde tabel leest als de
+   demonstratie. Een toets met een eigen kopie van deze lijst keurt een
+   demonstratie goed die een laag is kwijtgeraakt.
+   ========================================================================== */
+export const LAGEN = [
+  ['Area Intelligence', ['locatieprofiel', 'initiatieven'], 'waar het pand staat en wat er in het gebied speelt'],
+  ['Property Intelligence', ['gebouwkenmerken', 'dak'], 'het pand zelf: bouwjaar, oppervlak, dak en opbrengstindicatie'],
+  ['Capacity Intelligence', ['infrastructuur', 'netbeheerder'], 'wat de netbeheerder hier aanbiedt en waar het net knelt'],
+  ['Opportunity Intelligence', ['kansen'], 'welke oplossingen hier kans maken, en waarom'],
+];
+
+/* De klassen die een CONCRETE kans dragen. Deze twee namen staan in
+   `scripts/rapport/kansen/assen.mjs`; een derde naam hier zou een kans tonen
+   die de bron niet zo noemt. */
+export const DRAAGT_EEN_GESPREK = ['CONCREET', 'COLLECTIEF'];
+
+/**
+ * Het volledige rapportdocument uit de eigen wegwerpopslag.
+ *
+ * WAAROM VAN SCHIJF EN NIET VIA EEN ROUTE. De beheerroute geeft de META terug,
+ * en die houdt per module alleen naam, sleutel, status en reden over — precies
+ * de vier velden waarmee deze demonstratie `kansen=GEREED` afdrukte. De
+ * kansen zelf, hun klasse, hun reden en hun signalen staan in `rapport.json`,
+ * en er is geen interne route die dat document teruggeeft. De demonstratie
+ * KENT haar eigen opslagmap, dus zij leest hem daar.
+ */
+export function leesRapportUitOpslag(opslagPad, id) {
+  if (!opslagPad || !id) return null;
+  const pad = join(opslagPad, id, 'rapport.json');
+  if (!existsSync(pad)) return null;
+  try { return JSON.parse(readFileSync(pad, 'utf8')); } catch { return null; }
+}
+
+/* ============================================================================
+   DE COMMERCIËLE UITKOMST VAN DE VIER LAGEN SAMEN
+   ----------------------------------------------------------------------------
+   WAT HIER STOND, EN WAAROM DAT NIET GENOEG WAS. Deze demonstratie drukte voor
+   Opportunity Intelligence één regel af: `kansen=GEREED`. Dat is een
+   MODULESTAND en geen uitkomst. §76 vraagt te tonen hoe Capacity, Area,
+   Property en Opportunity Intelligence GEZAMENLIJK aan de commerciële uitkomst
+   bijdragen, en een stand zegt daar niets over: een module die gereed is kan
+   twaalf kansen hebben opgeleverd waarvan er nul een gesprek dragen.
+   Een parallelle dekkingsanalyse vond dat.
+                                                                     ·
+   WAT ER NU STAAT, in de keten waarin het ontstaat:
+                                                                     ·
+     bron → signaal → klasse van de kans → as van de lead
+                                                                     ·
+   · DE KLASSENVERDELING over alle kansen. Hij stond al wél in de uitvoer, maar
+     pas bij stap 4 als één van de zes assen van de LEAD — `commerciele_relevantie`
+     — en dus NA de laagregel die hem had moeten verklaren. Hij hoort op de
+     plek waar de laag wordt getoond.
+   · DE REDEN PER CONCRETE KANS. Die ontbrak volledig. Zij is het antwoord op
+     "waarom denkt u dat dit hier kan", en zonder die zin is een klasse een
+     bewering. `kans.waarom` is er juist voor gemaakt.
+   · WELKE LAAG DE DOORSLAG GAF. Elke kans draagt haar signalen met `bron`; elke
+     module draagt haar `bronnen`. Door die twee te verbinden staat er per
+     concrete kans WELKE van de vier lagen het beslissende gegeven leverde —
+     en dat is letterlijk wat §76 vraagt.
+   · DE FINANCIËLE AS, apart en met de uitkomst erbij. In deze demonstratie
+     meldt zij voor alle kansen GEEN_VERBRUIK. Dat is geen storing en ook geen
+     succes: het is de gemeten stand, en zij hoort in de uitvoer te staan in
+     plaats van weggelaten te worden.
+
+   DEZE FUNCTIE REKENT NIETS UIT. Zij leest wat de kansenmodule al heeft
+   vastgelegd en zet het naast de bronnen van de andere drie lagen. Zou zij een
+   klasse zelf bepalen, dan was er een tweede beoordeling naast de bestaande —
+   en die wordt onvermijdelijk de zwakste van de twee.
+   ========================================================================== */
+export function kansenuitkomst(rapport, { lagen = LAGEN } = {}) {
+  const modules = rapport?.modules || [];
+  const mod = modules.find((m) => m?.sleutel === 'kansen') || null;
+  if (!mod) {
+    return {
+      beschikbaar: false,
+      waarom: 'het rapportdocument is niet gelezen of draagt geen kansenmodule',
+      modulestand: null,
+    };
+  }
+  if (!Array.isArray(mod.kansen) || !mod.kansen.length) {
+    return {
+      beschikbaar: false,
+      waarom: `de kansenmodule staat op ${mod.status} en draagt geen enkele kans`,
+      modulestand: mod.status ?? null,
+    };
+  }
+
+  /* WELKE BRON BIJ WELKE LAAG HOORT, uit de rapportage zelf. Een vaste tabel
+     hier zou op de dag dat een module een bron bijkrijgt stil verouderen. */
+  const laagVanBron = new Map();
+  for (const [naam, sleutels] of lagen) {
+    for (const m of modules.filter((x) => sleutels.includes(x?.sleutel))) {
+      for (const b of (m.bronnen || [])) if (!laagVanBron.has(b)) laagVanBron.set(b, naam);
+    }
+  }
+
+  const lagenVan = (kans) => {
+    const uit = [];
+    for (const s of (kans.signalen || [])) {
+      /* `bron: null` is een EIGEN geval en geen onbekende laag: een
+         sectorhypothese heeft met opzet geen bron. Die twee samenvallen zou
+         een hypothese tot een gemeten bron promoveren. */
+      if (!s?.bron) { if (!uit.includes('eigen hypothese')) uit.push('eigen hypothese'); continue; }
+      const laag = laagVanBron.get(s.bron) || 'buiten de vier lagen';
+      if (!uit.includes(laag)) uit.push(laag);
+    }
+    return uit;
+  };
+
+  const dragend = mod.kansen.filter((k) => DRAAGT_EEN_GESPREK.includes(k.klasse));
+  return {
+    beschikbaar: true,
+    modulestand: mod.status ?? null,
+    totaal: mod.kansen.length,
+    telling: mod.telling || null,
+    /* De lagen met hun bronnen, zoals die in DEZE rapportage staan. */
+    bronnen_per_laag: Object.fromEntries(lagen.map(([naam, sleutels]) => [
+      naam,
+      [...new Set(modules.filter((m) => sleutels.includes(m?.sleutel)).flatMap((m) => m.bronnen || []))],
+    ])),
+    /* Elke kans die een gesprek draagt, met haar reden en haar herkomst. */
+    dragende_kansen: dragend.map((k) => ({
+      naam: k.naam,
+      klasse: k.klasse,
+      bewijs: k.bewijs,
+      waarom: k.waarom,
+      data: k.data?.tekst ?? null,
+      financieel: k.financieel,
+      lagen: lagenVan(k),
+    })),
+    /* En de kansen die er GEEN dragen, geteld per klasse met hun reden-soort.
+       Een demonstratie die alleen de winnaars toont, is een verkooppraatje. */
+    niet_dragend: mod.kansen
+      .filter((k) => !DRAAGT_EEN_GESPREK.includes(k.klasse))
+      .map((k) => ({ naam: k.naam, klasse: k.klasse, data: k.data?.tekst ?? null })),
+  };
+}
+
+/** De uitkomst als regels voor de uitvoer. Geen eigen berekening. */
+export function kansenregels(uitkomst) {
+  if (!uitkomst?.beschikbaar) {
+    return [
+      `Opportunity Intelligence   GEEN UITKOMST GELEZEN — ${uitkomst?.waarom || 'onbekend'}`,
+      '                           een modulestand alleen zegt niet wat er commercieel uit komt (§76)',
+    ];
+  }
+  const t = uitkomst.telling || {};
+  const verdeling = (naam, obj) => `${naam.padEnd(22)} ${Object.entries(obj || {})
+    .map(([k, v]) => `${k} ${v}`).join(' · ') || '—'}`;
+  const regels = [
+    `DE COMMERCIËLE UITKOMST VAN DE VIER LAGEN SAMEN — ${uitkomst.totaal} oplossingen beoordeeld`,
+    `  ${verdeling('klasse', t.perKlasse)}`,
+    `  ${verdeling('bewijskracht', t.perBewijs)}`,
+    `  ${verdeling('technisch', t.perTechnisch)}`,
+    `  ${verdeling('financieel', t.perFinancieel)}`,
+    `  ${verdeling('urgentie', t.perUrgentie)}`,
+    `  ${verdeling('collectief', t.perCollectief)}`,
+  ];
+  if (!uitkomst.dragende_kansen.length) {
+    regels.push('  GEEN enkele kans draagt een gesprek: geen van de oplossingen is CONCREET of COLLECTIEF.');
+    regels.push('  Dat is de uitkomst en geen storing — zie de reden per oplossing in de bijlage.');
+  }
+  for (const k of uitkomst.dragende_kansen) {
+    regels.push(`  · ${k.naam} — ${k.klasse}, bewijs ${k.bewijs}, financieel ${k.financieel}`);
+    regels.push(`      waarom: ${String(k.waarom || '').slice(0, 150)}`);
+    regels.push(`      beslissend gegeven uit: ${k.lagen.join(', ') || 'geen enkel signaal'}`
+      + ` · gegevens ${k.data || '—'}`);
+  }
+  const perKlasse = {};
+  for (const k of uitkomst.niet_dragend) perKlasse[k.klasse] = (perKlasse[k.klasse] || 0) + 1;
+  if (uitkomst.niet_dragend.length) {
+    regels.push(`  ${uitkomst.niet_dragend.length} oplossing(en) dragen GEEN gesprek: `
+      + `${Object.entries(perKlasse).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
+  }
+  for (const [laag, bronnen] of Object.entries(uitkomst.bronnen_per_laag)) {
+    regels.push(`  ${laag.padEnd(26)} levert: ${bronnen.length ? bronnen.join(', ').slice(0, 110) : 'geen bron in deze rapportage'}`);
+  }
+  regels.push('  De toerekening van een bron aan een laag komt uit de modules van DEZE rapportage;');
+  regels.push('  een bron die twee lagen voeden, staat bij de eerste laag die hem noemt.');
+  return regels;
+}
+
 /* ----------------------------------------------------------------------------
    DE ACHT STAPPEN VAN §76, voor één klanttype
 -------------------------------------------------------------------------- */
-async function keten(klant, sleutel) {
+async function keten(klant, sleutel, opslagPad = null) {
   const stappen = [];
   const stap = (nr, naam, uitkomst, bewijs, extra = {}) => {
     stappen.push({ nr, naam, uitkomst, bewijs, ...extra });
@@ -347,12 +588,6 @@ async function keten(klant, sleutel) {
      §76 vraagt te tonen hoe zij GEZAMENLIJK aan de commerciële uitkomst
      bijdragen; dat is hier zichtbaar als: welke module van welke laag is
      gereed, en wat draagt zij bij. */
-  const LAGEN = [
-    ['Area Intelligence', ['locatieprofiel', 'initiatieven'], 'waar het pand staat en wat er in het gebied speelt'],
-    ['Property Intelligence', ['gebouwkenmerken', 'dak'], 'het pand zelf: bouwjaar, oppervlak, dak en opbrengstindicatie'],
-    ['Capacity Intelligence', ['infrastructuur', 'netbeheerder'], 'wat de netbeheerder hier aanbiedt en waar het net knelt'],
-    ['Opportunity Intelligence', ['kansen'], 'welke oplossingen hier kans maken, en waarom'],
-  ];
   const bijdrage = [];
   for (const [naam, sleutels, wat] of LAGEN) {
     const eigen = modules.filter((m) => sleutels.includes(m.sleutel));
@@ -361,12 +596,33 @@ async function keten(klant, sleutel) {
     uit(`        ${naam.padEnd(26)} ${standen}`);
   }
 
-  /* De congestiestand, met het voorbehoud van §11 erbij. */
-  if (meta?.congestie) {
-    const c = meta.congestie;
+  /* 3c · DE COMMERCIËLE UITKOMST, en waar zij op rust.
+     Zie de kop van `kansenuitkomst()`: een modulestand is geen uitkomst. */
+  const volRapport = leesRapportUitOpslag(opslagPad, id);
+  const kansen = kansenuitkomst(volRapport);
+  for (const regel of kansenregels(kansen)) uit(`        ${regel}`);
+
+  /* ==========================================================================
+     DE CONGESTIESTAND, MET HET VOORBEHOUD VAN §11 ERBIJ
+     --------------------------------------------------------------------------
+     EEN ONTBREKENDE STAND IS EEN STAND, en het weglaten ervan was een gat.
+     Deze regels stonden achter `if (meta?.congestie)`. Gemeten op Utrechtseweg
+     310 in Arnhem: `meta.congestie` is er NIET, dus de demonstratie drukte over
+     netcongestie helemaal niets af — op een rapportage die via de
+     landingspagina `/netcongestie` was aangevraagd. Een lezer ziet dan geen
+     beperking staan en leest dat als "er is geen beperking". Dat is precies de
+     verwarring die §11 verbiedt, en het is dezelfde val als de tweewaardige
+     lezing hieronder: een afwezige waarde die als waarde leest.
+
+     DE STAND WORDT DUS ALTIJD GENOEMD zodra er een interne meting is. Is er
+     geen beheersleutel, dan is er niets gemeten en staat er ook niets — en dan
+     zegt de regel dát.
+     ====================================================================== */
+  if (meta) {
+    const c = meta.congestie || null;
     const stand = (b) => (b === null || b === undefined ? 'NIET VASTGESTELD' : (b ? 'BEPERKT' : 'ruimte'));
-    uit(`        congestie (GEBIED)         vorm ${c.vorm}`
-      + (c.vorm === 'PER_RICHTING'
+    uit(`        congestie (GEBIED)         ${c ? `vorm ${c.vorm}` : 'NIET VASTGESTELD — deze rapportage draagt geen gebiedsstand'}`
+      + (c?.vorm === 'PER_RICHTING'
         /* DRIE standen en niet twee. `beperkt_afname` is `true`, `false` of
            `null`, en `null` betekent NIET VASTGESTELD. Een tweewaardige lezing
            (`b ? 'BEPERKT' : 'ruimte'`) maakte van "de bron zegt hier niets"
@@ -376,13 +632,18 @@ async function keten(klant, sleutel) {
         ? `, afname ${stand(c.beperkt_afname)}, teruglevering ${stand(c.beperkt_teruglevering)}`
         : ''));
     uit('                                   dit is een GEBIEDSstand en geen uitspraak over deze aansluiting (§11)');
+    if (!c) {
+      uit('                                   NIET VASTGESTELD is geen uitspraak dat er ruimte is');
+    }
+  } else {
+    uit('        congestie (GEBIED)         NIET GEMETEN — zonder beheersleutel is er geen interne meting');
   }
 
   if (publiek.json?.status !== 'GEREED') {
     /* EEN WEIGERING IS OOK EEN UITKOMST. Zij hoort te zeggen WAT er ontbreekt. */
     stap(4, 'commerciële lead', 'GEEN — de rapportage is niet gereed',
       `status ${publiek.json?.status}: ${meta?.waarom || publiek.json?.waarom || 'geen reden vastgelegd'}`);
-    return { stappen, bijdrage, id, gestrand: `de rapportage kwam uit op ${publiek.json?.status}` };
+    return { stappen, bijdrage, kansen, id, gestrand: `de rapportage kwam uit op ${publiek.json?.status}` };
   }
 
   /* 4 · COMMERCIËLE LEAD */
@@ -428,7 +689,7 @@ async function keten(klant, sleutel) {
 
   if (!klant.volledigeKeten) {
     uit(`        STOPT HIER — ${klant.waarom_niet_verder || 'dit klanttype loopt de keten tot hier'}`);
-    return { stappen, bijdrage, id, tot: 4, waarom_niet_verder: klant.waarom_niet_verder || null };
+    return { stappen, bijdrage, kansen, id, tot: 4, waarom_niet_verder: klant.waarom_niet_verder || null };
   }
 
   /* 5 · AANVULLENDE GEGEVENS — de uitnodiging én de levering */
@@ -499,7 +760,7 @@ async function keten(klant, sleutel) {
     /* GEEN STORING MAAR EEN POORT. De weigering noemt het niveau en de
        vraaglijst; die tekst is de vervolgstap voor de verkoper. */
     return {
-      stappen, bijdrage, id,
+      stappen, bijdrage, kansen, id,
       geweigerd_bij: 'niveau 3 businesscase',
       waarom: metPrijs.json?.waarom || null,
       nog_nodig: (metPrijs.json?.nog_nodig || []).map((x) => x.sleutel || x),
@@ -553,7 +814,7 @@ async function keten(klant, sleutel) {
   uit(`    · opvolging (§12)                 ${(p.open || []).length} open, ${(p.wacht || []).length} wachtend, `
     + `${(p.geblokkeerd || []).length} geblokkeerd van ${opvolging.json?.acties ?? '—'} acties`);
 
-  return { stappen, bijdrage, id, tot: 8 };
+  return { stappen, bijdrage, kansen, id, tot: 8 };
 }
 
 /* ========================================================================== */
@@ -573,17 +834,61 @@ async function hoofd() {
   const server = spawn('node', ['scripts/dev-server.mjs', '--poort', String(POORT)], {
     cwd: WORTEL, env, stdio: ['ignore', 'pipe', 'pipe'],
   });
+  /* DE UITVOER VAN DE SERVER WORDT BEWAARD en niet weggegooid. Hij werd naar
+     een pijp geschreven die niemand uitlas; viel de server om met EADDRINUSE,
+     dan stond de reden in die pijp en zag niemand haar ooit. */
+  let serverfout = '';
+  server.stderr?.on('data', (d) => { serverfout = `${serverfout}${d}`.slice(-4000); });
+  server.stdout?.on('data', (d) => { serverfout = `${serverfout}${d}`.slice(-4000); });
   const opruimen = () => { try { server.kill('SIGTERM'); } catch { /* al weg */ } };
   process.on('SIGINT', () => { opruimen(); process.exit(130); });
 
   try {
     if (!await wachtTotLuistert()) {
       uit('De opstelling luistert niet binnen 30 seconden. Er is niets gedemonstreerd.');
+      if (serverfout.trim()) uit(`de server zei: ${serverfout.trim().slice(-600)}`);
       process.exitCode = 1;
       return;
     }
     const sleutelbestand = join(env.RAPPORT_OPSLAG, 'beheersleutel.txt');
-    const sleutel = existsSync(sleutelbestand) ? readFileSync(sleutelbestand, 'utf8').trim() : null;
+    /* ======================================================================
+       IS DE SERVER DIE ANTWOORDT ONZE EIGEN SERVER?
+       ----------------------------------------------------------------------
+       GEMETEN, EN DIT IS ÉÉN KEER ECHT GEBEURD. Op poort 4311 draaide een
+       server van een ANDERE sessie op deze machine. `wachtTotLuistert()`
+       vraagt `/` op en is tevreden met elke statuscode, dus de demonstratie
+       ging door — tegen een vreemd proces. De uitkomst: stap 1 HTTP 404, stap
+       2 HTTP 404, "beheersleutel ONTBREEKT", exitcode 0, en een samenvatting
+       die meldde dat de keten tot stap 2 kwam. Een demonstratie die een ander
+       proces demonstreert en met 0 afsluit, is erger dan een die niet start.
+
+       HET BEWIJS IS HET SLEUTELBESTAND. `scripts/dev-server.mjs` schrijft zijn
+       beheersleutel in `RAPPORT_OPSLAG`, en die map is deze ronde vers
+       aangemaakt met `mkdtempSync` — geen ander proces kent haar naam. Staat
+       het bestand er, dan is de server die het schreef de onze. Staat het er
+       niet, dan is de opstelling niet de onze en stopt de demonstratie met een
+       reden in plaats van met een lege keten.
+       ==================================================================== */
+    const tot = Date.now() + 30000;
+    while (!existsSync(sleutelbestand) && Date.now() < tot && server.exitCode === null) {
+      await new Promise((k) => { setTimeout(k, 200); });
+    }
+    if (!existsSync(sleutelbestand)) {
+      uit(`DE OPSTELLING OP POORT ${POORT} IS NIET DE ONZE.`);
+      uit('');
+      uit(`Er antwoordt wel iets op ${BASIS}, maar onze eigen server heeft zijn beheersleutel`);
+      uit('niet in de verse opslagmap van deze ronde geschreven. Twee mogelijkheden, en beide');
+      uit('maken elke meting hieronder waardeloos:');
+      uit(`  · de poort was al bezet en een ander proces antwoordt (kies een andere --poort);`);
+      uit('  · onze server is omgevallen vóór hij de sleutel schreef.');
+      uit(`eigen serverproces: ${server.exitCode === null ? 'draait nog' : `gestopt met code ${server.exitCode}`}`);
+      if (serverfout.trim()) uit(`de server zei: ${serverfout.trim().slice(-800)}`);
+      uit('');
+      uit('ER IS NIETS GEDEMONSTREERD.');
+      process.exitCode = 1;
+      return;
+    }
+    const sleutel = readFileSync(sleutelbestand, 'utf8').trim() || null;
     uit(`opstelling     ${BASIS}   (opslag: ${env.RAPPORT_OPSLAG})`);
     uit(`beheersleutel  ${sleutel ? 'gelezen uit het sleutelbestand, niet afgedrukt' : 'ONTBREEKT — de interne stappen worden overgeslagen'}`);
     uit('');
@@ -594,7 +899,7 @@ async function hoofd() {
       uit('-'.repeat(100));
       uit(`KLANTTYPE: ${klant.rol_tekst}`);
       uit('-'.repeat(100));
-      const r = await keten(klant, sleutel);
+      const r = await keten(klant, sleutel, env.RAPPORT_OPSLAG);
       uitkomsten.push({ klant: klant.sleutel, rol: klant.rol_tekst, ...r });
       uit('');
     }
@@ -632,7 +937,22 @@ async function hoofd() {
   }
 }
 
-hoofd().catch((e) => {
-  console.error(`de demonstratie strandde: ${e?.stack || e}`);
-  process.exit(1);
-});
+/* ============================================================================
+   ALLEEN DRAAIEN ALS DIT HÉT SCRIPT IS
+   ----------------------------------------------------------------------------
+   `hoofd()` stond hier zonder voorwaarde, en daarmee startte een `import` van
+   dit bestand de hele demonstratie: een server, vier klanttypen en vier PDF's.
+   De toets ernaast kon de uitvoerfuncties dus niet aanroepen en las de BRONTEKST
+   met een reguliere expressie — een toets die de code niet uitvoert, kan niet
+   zien of zij werkt. Met deze voorwaarde is dit bestand zowel een script als
+   een module, en verandert er voor de opdrachtregel niets.
+   ========================================================================== */
+const DIT_IS_HET_SCRIPT = process.argv[1]
+  && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+
+if (DIT_IS_HET_SCRIPT) {
+  hoofd().catch((e) => {
+    console.error(`de demonstratie strandde: ${e?.stack || e}`);
+    process.exit(1);
+  });
+}
