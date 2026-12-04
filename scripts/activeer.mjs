@@ -47,6 +47,7 @@
 import { existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DIENSTEN, beoordeelDienst, staatErIn } from './activeringsdiensten.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -61,10 +62,7 @@ const uit = (s = '') => { if (!ALS_JSON) console.log(s); };
 const TIJDSLIMIET_MS = Number(vlag('geduld', 15000));
 
 /** Aanwezig of afwezig — nooit de waarde, nooit een deel ervan. */
-const aanwezig = (naam) => {
-  const v = process.env[naam];
-  return typeof v === 'string' && v.trim().length > 0;
-};
+const aanwezig = (naam) => staatErIn(naam, process.env);
 
 async function leesproef(url, opties = {}) {
   try {
@@ -84,105 +82,20 @@ async function leesproef(url, opties = {}) {
 }
 
 /* ============================================================================
-   DE DIENSTEN
+   DE DIENSTEN — EN WAAROM ZIJ HIER NIET MEER STAAN
    ----------------------------------------------------------------------------
-   De variabelenamen zijn GEMETEN en niet verzonnen: de vier
-   `RAPPORT_*`-namen komen uit `BRONREGISTER` (veld `secretnaam`), de
-   `INTEL_*`-namen uit `intelligence/.env.voorbeeld`. Een naam die hier niet
-   klopt, levert "ontbreekt" op voor een sleutel die er wél staat — en dan
-   blokkeert deze procedure een dienst die klaar is.
-   ========================================================================== */
-const DIENSTEN = [
-  {
-    sleutel: 'crm',
-    naam: 'CRM',
-    eis: 'INT-01',
-    variabelen: ['INTEL_CRM_TOKEN', 'INTEL_CRM_SOORT'],
-    adapter: 'api/adapters/crm.js',
-    modusvariabele: 'CRM_MODUS',
-    afhankelijk: 'de leadoverdracht en de herleidbaarheid van omzet naar acquisitiebron',
-    /* GEEN PROEF ZONDER ENDPOINT. Welk CRM het is, staat in `INTEL_CRM_SOORT`;
-       een vast endpoint hier zou een aanname zijn over een systeem dat deze
-       sessie nooit heeft gezien. De proef is daarom: staat de configuratie er
-       en is zij volledig. */
-    proef: null,
-    waarom_geen_proef:
-      'welk CRM het is, staat in INTEL_CRM_SOORT; er is in deze sessie geen endpoint gemeten en '
-      + 'een verzonnen endpoint zou een verzoek naar een vreemde host sturen',
-  },
-  {
-    sleutel: 'mail',
-    naam: 'E-maildienst',
-    eis: 'INT-02',
-    variabelen: ['RESEND_API_KEY'],
-    adapter: 'api/adapters/mail.js',
-    modusvariabele: 'MAIL_MODUS',
-    afhankelijk: 'zeven van de negen opvolgacties van §12 zijn mailacties',
-    /* HET ACCOUNT WORDT BEVRAAGD, NIET EEN VERZENDING GEDAAN. Dit endpoint
-       geeft de geverifieerde afzenderdomeinen terug; dat is precies wat er voor
-       activering moet kloppen, en er gaat geen bericht naar iemand. */
-    proef: (env) => leesproef('https://api.resend.com/domains', {
-      headers: { authorization: `Bearer ${env.RESEND_API_KEY}` },
-    }),
-    proeftekst: 'GET /domains bij de maildienst — de geverifieerde afzenderdomeinen, geen verzending',
-  },
-  {
-    sleutel: 'ep_online',
-    naam: 'EP-Online (energielabels)',
-    eis: 'INT-03',
-    variabelen: ['RAPPORT_EP_ONLINE_SLEUTEL'],
-    adapter: null,
-    afhankelijk: 'het energielabelveld in de rapportage',
-    proef: null,
-    waarom_geen_proef:
-      'dit is geen sleutelvraag maar een LICENTIEvraag: RECHTEN.ep_online staat op '
-      + 'klantrapport:false, en de licentiepoort weigert het veld met de reden erbij. Een sleutel '
-      + 'verandert dat recht niet',
-  },
-  {
-    sleutel: 'gsc',
-    naam: 'Google Search Console',
-    eis: 'INT-05',
-    variabelen: ['INTEL_GSC_CLIENT_EMAIL', 'INTEL_GSC_PRIVATE_KEY', 'INTEL_GSC_SITE_URL'],
-    adapter: null,
-    afhankelijk: 'elke uitspraak over vindbaarheid',
-    proef: null,
-    waarom_geen_proef:
-      'Search Console vraagt een OAuth-ondertekening met een servicesleutel; dat is geen '
-      + 'leesverzoek met een kop erin en het hoort niet in een bereikbaarheidsproef',
-  },
-  {
-    sleutel: 'ga4',
-    naam: 'Google Analytics 4',
-    eis: 'INT-05',
-    variabelen: ['INTEL_GA4_PROPERTY_ID', 'INTEL_GA4_CLIENT_EMAIL', 'INTEL_GA4_PRIVATE_KEY'],
-    adapter: null,
-    afhankelijk: 'elke uitspraak over conversie',
-    proef: null,
-    waarom_geen_proef: 'zelfde grond als Search Console: een OAuth-ondertekening',
-  },
-  {
-    sleutel: 'kvk',
-    naam: 'KVK',
-    eis: null,
-    variabelen: ['RAPPORT_KVK_SLEUTEL'],
-    adapter: null,
-    afhankelijk: 'organisatiegegevens bij een aanvraag',
-    proef: null,
-    waarom_geen_proef: 'in deze sessie is geen KVK-endpoint gemeten',
-  },
-  {
-    sleutel: 'dso',
-    naam: 'DSO / Ozon (omgevingswet)',
-    eis: null,
-    variabelen: ['RAPPORT_DSO_SLEUTEL'],
-    adapter: null,
-    afhankelijk: 'de wetgevingsmodule',
-    proef: null,
-    waarom_geen_proef: 'in deze sessie is geen DSO-endpoint gemeten',
-  },
-];
+   De tabel staat in `scripts/activeringsdiensten.mjs`, samen met de
+   beoordeling per dienst. Twee redenen, en de tweede is de belangrijkste:
 
+     1. Dit bestand is een SCRIPT: het meet bij het laden en sluit af met
+        `process.exit(0)`. Een toets kan het dus niet importeren om de tabel na
+        te meten, en een tabel die niemand kan nameten, drijft weg van de code.
+
+     2. GEMETEN GAT (C39 / G-d2420756): de CRM-dienst stond hier met
+        `INTEL_CRM_TOKEN` en `INTEL_CRM_SOORT`, en `api/adapters/crm.js` leest
+        die twee nergens. De CRM-dienst leest nu `CONFIGURATIEVARIABELEN` uit
+        die adapter, zodat er geen tweede lijst is die kan afwijken.
+   ========================================================================== */
 /* ============================================================================
    DE LOKALE BRONNEN DIE GEEN SLEUTEL NODIG HEBBEN
    ----------------------------------------------------------------------------
@@ -229,49 +142,53 @@ const uitkomsten = [];
 
 for (const d of DIENSTEN) {
   if (ALLEEN && d.sleutel !== ALLEEN) continue;
-  const ontbreekt = d.variabelen.filter((v) => !aanwezig(v));
-  const volledig = ontbreekt.length === 0;
   const modus = d.modusvariabele ? (process.env[d.modusvariabele] || 'niet gezet') : null;
 
+  /* DE PROEF WORDT ALLEEN GEDAAN BIJ EEN VOLLEDIGE HARDE EISENLIJST. De
+     beoordeling wordt daarom twee keer aangeroepen: eerst zonder proef, om te
+     weten of er één mag worden gedaan, en daarna met de uitkomst. Dat is
+     goedkoper dan de voorwaarde hier te herhalen, want een tweede exemplaar
+     van diezelfde voorwaarde zou kunnen afwijken van die in
+     `beoordeelDienst()`. */
+  const droog = beoordeelDienst(d, process.env, null);
   let proef = null;
-  if (volledig && typeof d.proef === 'function') {
-    proef = await d.proef(process.env);
+  if (droog.volledig && typeof d.proef === 'function') {
+    proef = await d.proef(process.env, { leesproef });
   }
-
-  /* DE GRADATIE WORDT AFGELEID UIT WAT ER IS GEMETEN, en nooit toegekend op
-     grond van "de sleutel staat er". Een sleutel die er staat maar waarmee de
-     dienst 401 geeft, is geen gereedheid. */
-  let gradatie;
-  let grond;
-  if (!volledig) {
-    gradatie = d.adapter ? 'A' : '—';
-    grond = d.adapter
-      ? `de adapter bestaat en is getoetst; de sleutel ontbreekt (${ontbreekt.join(', ')})`
-      : `er is geen adapter en geen sleutel (${ontbreekt.join(', ')})`;
-  } else if (!proef) {
-    gradatie = d.adapter ? 'A' : '—';
-    grond = `de configuratie is volledig, maar er is geen proef gedaan: ${d.waarom_geen_proef}`;
-  } else if (proef.ok && proef.status >= 200 && proef.status < 300) {
-    gradatie = 'B';
-    grond = `de dienst antwoordde ${proef.status} op een leesverzoek`;
-  } else if (proef.ok && (proef.status === 401 || proef.status === 403)) {
-    gradatie = 'A';
-    grond = `de dienst is bereikbaar maar WEIGERT de sleutel (${proef.status}); de sleutel is onjuist of mist een recht`;
-  } else {
-    gradatie = 'A';
-    grond = proef.ok ? `de dienst antwoordde ${proef.status}` : `de dienst antwoordde niet: ${proef.waarom}`;
-  }
+  const b = proef ? beoordeelDienst(d, process.env, proef) : droog;
 
   uitkomsten.push({
     dienst: d.sleutel, naam: d.naam, eis: d.eis,
-    variabelen: d.variabelen, ontbreekt, volledig,
-    modus, adapter: d.adapter, gradatie, grond,
+    variabelen: d.variabelen, ontbreekt: b.ontbreekt, volledig: b.volledig,
+    /* DE INSTELBARE VARIABELEN MET HUN TERUGVAL, en nooit hun waarde. */
+    instelbaar: b.instelbaar,
+    niet_gelezen: b.niet_gelezen,
+    waarom_niet_gelezen: d.waarom_niet_gelezen || null,
+    modus, adapter: d.adapter, gradatie: b.gradatie, grond: b.grond,
     proef: proef ? { status: proef.status, ok: proef.ok } : null,
     afhankelijk: d.afhankelijk,
   });
 
   uit(`${d.naam}${d.eis ? ` (${d.eis})` : ''}`);
-  uit(`  sleutels      ${d.variabelen.map((v) => `${v}=${aanwezig(v) ? 'aanwezig' : 'ONTBREEKT'}`).join(', ')}`);
+  uit(`  sleutels      ${d.variabelen.length === 0
+    ? 'geen — deze dienst vraagt geen geheim'
+    : d.variabelen.map((v) => `${v}=${aanwezig(v) ? 'aanwezig' : 'ONTBREEKT'}`).join(', ')}`);
+  /* ==========================================================================
+     DE VARIABELEN DIE DE IMPLEMENTATIE WERKELIJK LEEST
+     --------------------------------------------------------------------------
+     Dit blok is de reparatie van C39. Het drukt per variabele af of hij is
+     gezet en wat er gebeurt als hij dat niet is. Een mens die livemodus gaat
+     aanzetten, hoort te zien dat het leadeindpunt op zijn terugval staat.
+     ======================================================================== */
+  if (b.instelbaar.length > 0) {
+    uit(`  gelezen door  ${d.adapter || 'de implementatie'} — ${b.instelbaar_gezet} van ${b.instelbaar.length} gezet`);
+    for (const v of b.instelbaar) {
+      uit(`    ${v.naam.padEnd(22)} ${v.gezet ? 'gezet' : `niet gezet → terugval: ${v.terugval ?? 'geen'}`}`);
+    }
+  }
+  if (b.niet_gelezen.length > 0) {
+    uit(`  NIET gelezen  ${b.niet_gelezen.join(', ')} — ${d.waarom_niet_gelezen || 'zonder reden erbij'}`);
+  }
   if (d.modusvariabele) uit(`  modus         ${d.modusvariabele}=${modus}${modus === 'test' ? ' (er gaat niets naar buiten)' : ''}`);
   if (d.adapter) {
     uit(`  adapter       ${d.adapter}${existsSync(join(WORTEL, d.adapter)) ? '' : ' — BESTAAT NIET'}`);
@@ -279,7 +196,7 @@ for (const d of DIENSTEN) {
     uit('  adapter       geen');
   }
   if (proef) uit(`  proef         ${d.proeftekst} → ${proef.ok ? proef.status : proef.waarom}`);
-  uit(`  gradatie §78  ${gradatie} — ${grond}`);
+  uit(`  gradatie §78  ${b.gradatie} — ${b.grond}`);
   uit(`  blokkeert     ${d.afhankelijk}`);
   uit('');
 }
@@ -298,12 +215,19 @@ if (!ALLEEN) {
 }
 
 const metSleutel = uitkomsten.filter((u) => u.volledig === true).length;
-const zonder = uitkomsten.filter((u) => u.volledig === false).length;
+/* DRIE STANDEN EN NIET TWEE. Een dienst die GEEN harde eis stelt, is niet
+   "zonder sleutel": er is geen sleutel die hij mist. Hem bij de ontbrekende
+   sleutels tellen, meldt een gat dat er niet is — en dat was precies de
+   verkeerde kant van C39. */
+const zonderEis = uitkomsten.filter((u) => Array.isArray(u.variabelen) && u.variabelen.length === 0).length;
+const zonder = uitkomsten.filter((u) => u.volledig === false
+  && Array.isArray(u.variabelen) && u.variabelen.length > 0).length;
 const opB = uitkomsten.filter((u) => u.gradatie === 'B').length;
 
 uit('='.repeat(96));
 uit(`DIENSTEN MET VOLLEDIGE CONFIGURATIE  ${metSleutel}`);
-uit(`DIENSTEN ZONDER SLEUTEL              ${zonder}`);
+uit(`DIENSTEN MET EEN ONTBREKENDE SLEUTEL ${zonder}`);
+uit(`DIENSTEN ZONDER HARDE EIS            ${zonderEis}  (zij vragen geen geheim; hun configuratie staat per variabele hierboven)`);
 uit(`OP GRADATIE B (gereed voor externe integratietests)  ${opB}`);
 uit('');
 uit('GRADATIE E — volledig operationeel in productie — is door dit script NOOIT toe te');
@@ -320,7 +244,12 @@ if (ALS_JSON) {
   console.log(JSON.stringify({
     gemeten_op: new Date().toISOString(),
     diensten: uitkomsten,
-    samenvatting: { met_volledige_configuratie: metSleutel, zonder_sleutel: zonder, op_gradatie_b: opB },
+    samenvatting: {
+      met_volledige_configuratie: metSleutel,
+      ontbrekende_sleutel: zonder,
+      zonder_harde_eis: zonderEis,
+      op_gradatie_b: opB,
+    },
   }, null, 2));
 }
 

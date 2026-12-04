@@ -151,3 +151,86 @@ geldt geen bewaartermijn — een verwijderde map is er nog steeds te lezen.
 - de proef draait op **nagebootste** rapportages. Een rapportage van een echte
   aanvrager draagt een pandadres, en dat hoort niet in een proef, niet in een
   tijdelijke map en niet in een logboek.
+
+---
+
+## De CRM-leadoverdracht — de variabelen die de adapter werkelijk leest
+
+**Status:** LOKAAL AF en getoetst; de laatste schakel is één besluit —
+`CRM_MODUS` op `live` zetten in de doelomgeving. Dat besluit is **niet** van een
+werkstroom: §5 verbiedt `CRM_MODUS=live` in deze ronde, en §50 sluit af met
+"maak geen live records aan".
+
+**Waarom deze sectie bestaat.** Tot ronde 3 keurde `scripts/activeer.mjs` de
+CRM-dienst op `INTEL_CRM_TOKEN` en `INTEL_CRM_SOORT`. Gemeten: `api/adapters/crm.js`
+leest die twee **nergens** — nul `process.env`-treffers op beide namen in de code
+met het commentaar eruit. De variabelen die het live-pad wél leest, stonden in
+geen enkel document. Stap 2 van de uitvoeringsstappen in
+`directie-actielijst.md` keurde daarmee een dienst op de verkeerde namen: de
+procedure kon "sleutel aanwezig" zeggen terwijl het leadeindpunt niet was
+ingesteld, en "ONTBREEKT" over twee namen die voor de leadoverdracht niets doen.
+
+### Welke omgevingsvariabelen er nodig zijn
+
+**Geen enkele is verplicht, en dat is de meetuitkomst zelf.** De leadadapter
+leest geen geheim: de leadroute wordt bereikt zonder sleutel, met hoogstens een
+optionele kopregel voor proefverkeer. Elke variabele hieronder heeft een
+terugval, en díe terugval is wat er geldt zolang niemand iets instelt.
+
+| variabele | waarvoor | zonder haar geldt |
+|---|---|---|
+| `LEAD_EINDPUNT` | de route waar een lead naartoe gaat in livemodus | de leadroute van het dashboard, **vast in de code** |
+| `LEAD_STATUS_EINDPUNT` | de route van de statusdoorgifte | het leadeindpunt met `/status` erachter |
+| `LEAD_SITE` | het merk waaronder de lead wordt aangeboden | `vibe` |
+| `LEAD_QA_HEADER` | de kopregel `X-Vibe-Qa` waarmee proefverkeer herkenbaar is | geen kopregel |
+| `PUBLIEKE_BASIS` | de basis-URL in `page_url` als de aanroeper geen pagina meegeeft | de publieke site |
+| `CRM_MODUS` | de enige schakelaar tussen test en live | `test` — er gaat niets naar buiten |
+
+**Deze tabel is geen tweede lijst.** `CONFIGURATIEVARIABELEN` in
+`api/adapters/crm.js` is de bron; `api/adapters/test/crm-projectie.test.mjs`
+houdt die tabel gelijk aan wat de code werkelijk uit de omgeving leest, en
+`scripts/test/activeringsnaad-crm.test.mjs` houdt deze sectie én de
+activeringsprocedure gelijk aan die tabel. Een variabele die erbij komt en hier
+niet komt te staan, valt in die laatste toets om.
+
+**`INTEL_CRM_SOORT` en `INTEL_CRM_TOKEN` horen niet bij deze adapter.** Zij
+horen bij de statusrapporteur van de intelligencelaag
+(`intelligence/src/kern/config.ts` · `KOPPELING_EIS.crm`), die voor `crm`
+`routes: []` draagt en dus geen client heeft. Wat zij doen, is de funnelstappen
+aanvraag, afspraak, voorstel en gewonnen op ONBEKEND zetten
+(`intelligence/src/analytics/koppelingen.ts` · `funnelBeeld`). Zij blijven in de
+activeringsprocedure staan — met de aantekening dat de leadadapter ze niet leest
+— omdat zij daar wél iets betekenen.
+
+### De controle NA het aanzetten — vier stappen, in deze orde
+
+1. `node scripts/activeer.mjs --dienst crm`. Zij **leest** en verandert niets.
+   Per variabele staat er of hij is gezet en welke terugval er anders geldt.
+   Controleer in het bijzonder dat `LEAD_EINDPUNT` is gezet: op de terugval
+   wijst de keten naar een host die vast in de code staat.
+2. `acceptatieproef()` uit `api/adapters/crm.js` met een **benoemde** opdracht.
+   In livemodus weigert zij zonder die opdracht, omdat een proef die daar
+   zonder opdracht loopt het live record maakt dat §50 uitsluit. Zij doet vier
+   stappen: registreren, leescontrole, statusdoorgifte, opruimen — en zij ruimt
+   altijd op, ook na een mislukte stap.
+3. Pas daarna `CRM_MODUS=live`, en uitsluitend in de doelomgeving.
+4. Eén rapportage via `scripts/demonstratie.mjs` in de doelomgeving, en nameten
+   dat `crm.lees()` de lead teruggeeft met de velden die zijn verstuurd.
+
+### Wat er gebeurt als die controle faalt
+
+`CRM_MODUS` terug naar `test`. De adapter legt dan weer alleen vast en verstuurt
+niets; dat is getoetst. Let op de grens: een aangemaakt CRM-record is **niet**
+terug te draaien vanaf deze kant. `vergeet()` ruimt op wat deze adapter bewaart,
+en `ACCEPTATIE_VOORBEHOUD` zegt dat met zoveel woorden — of de ontvangende route
+een verwijdering kent, is ONGEMETEN, want er is geen toegang tot die route.
+
+### Wat deze sectie niet dekt
+
+- de vorm die de ontvangende leadroute werkelijk gebruikt voor `leadId` en voor
+  de statusdoorgifte. `leesLeadId()` weigert wat aantoonbaar geen identificatie
+  kan zijn en schrijft geen formaat voor dat hier niet is gemeten;
+- of de ontvangende route `onderdruk_notificaties` honoreert. Het verzoek staat
+  in het lichaam; de honorering is ONGEMETEN;
+- een leesproef op de leadroute. Die route is een POST-route, en een
+  bereikbaarheidsproef die er iets naartoe stuurt, maakt een record aan.

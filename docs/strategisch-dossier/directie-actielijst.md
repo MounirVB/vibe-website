@@ -289,6 +289,13 @@ betekent echt.
    repository: `secretaudit.mjs` draait in de releasepoort en zou dat vinden.
 2. `node scripts/activeer.mjs` — de centrale activeringsprocedure (zie onder).
    Zij doet per dienst een **alleen-lezen** proef en verandert niets.
+   **Let op welke namen zij per dienst keurt.** Tot ronde 3 keurde zij de
+   CRM-dienst op `INTEL_CRM_TOKEN` en `INTEL_CRM_SOORT`, en gemeten leest
+   `api/adapters/crm.js` die twee nergens: deze stap keurde een dienst op de
+   verkeerde variabelen. Zij leest nu `CONFIGURATIEVARIABELEN` uit de adapter
+   zelf en drukt per variabele af of hij is gezet en welke terugval er anders
+   geldt. De leadadapter vraagt **geen geheim**; wat er voor hem telt, staat in
+   `activeringsprocedure.md` onder "De CRM-leadoverdracht".
 3. Pas daarna `MAIL_MODUS` en `CRM_MODUS` van `test` naar echt zetten, en
    uitsluitend in de doelomgeving.
 
