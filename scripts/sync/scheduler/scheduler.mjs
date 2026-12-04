@@ -113,9 +113,12 @@ import {
   opslag, journaliseer, REGEL, TAAKSTATUS, zetTaak, isAlGedaan, herstel,
   stageerVersie, bevestigVersie, actueleWaarde, actueleVersie, versies,
   zetDodeLetter, wisDodeLetter, schrijfAtomisch, dodeLetters,
+  licentiewachtstand, zetLicentiewachtstand,
 } from './opslag.mjs';
 import { SLOT, neemSlot, vernieuwSlot, geefSlotVrij } from './slot.mjs';
-import { vergelijk, samenvatting as vatSamen, AARD } from './detectie.mjs';
+import {
+  vergelijk, samenvatting as vatSamen, AARD, LICENTIE,
+} from './detectie.mjs';
 import { tempoper } from './tempo.mjs';
 import { taakregister, foutsoortVan, OPHAALSOORT, taaksleutelVan } from './taken.mjs';
 import { draaiLagen, bronnamenUitDataset } from './lagen.mjs';
@@ -758,11 +761,17 @@ export async function draaiCyclus({
       dode_letters: dodeLetters(o),
     };
     const profielfouten = uitkomsten.flatMap((u) => u.profielen?.fouten || []);
+    /* DE LICENTIEWIJZIGINGEN VAN DEZE CYCLUS, en de WACHTSTAND die er al
+       stond. Twee aparte lijsten: de eerste is wat deze ronde heeft gezien, de
+       tweede is wat nog op een mens wacht — ook van een vorige ronde. Zonder
+       die tweede zou de poort precies één cyclus dicht staan. */
+    const licentiewijzigingen = uitkomsten.map((u) => u.licentiewijziging).filter(Boolean);
+    const licentiewacht = licentiewachtstand(o);
     /* Het voorlopige oordeel: alles behalve de lagen, want die hebben nog niet
        gedraaid. Dezelfde functie als het eindoordeel — niet een tweede regel
        ernaast, want een tweede implementatie wordt de zwakste. */
     const redenenVoorDeLagen = oordeelsredenen({
-      mislukkingen, profielfouten, storingen, slotKwijt,
+      mislukkingen, profielfouten, storingen, slotKwijt, licentiewacht,
     });
 
     /* ---- 3b · de vier afgeleide lagen die §34 na de profielen noemt ----
@@ -877,6 +886,11 @@ export async function draaiCyclus({
          de lagen geteld, zodat het dashboard hetzelfde oordeel krijgt als dit
          verslag. */
       storingen,
+      /* DE LICENTIEKANT, twee lijsten. `licentiewijzigingen` is wat DEZE cyclus
+         zag; `licentiewachtstand` is wat op een akkoord van een mens wacht, ook
+         uit een vorige ronde. */
+      licentiewijzigingen,
+      licentiewachtstand: licentiewacht,
       /* De statistiek van de BESTAANDE wachtrij, onveranderd overgenomen. Dit is
          de rij die het werk heeft gedaan; zijn eigen tellers zijn de meting. */
       wachtrij: rij.toestand(),
@@ -974,6 +988,9 @@ export async function draaiCyclus({
       laagfouten,
       storingen,
       slotKwijt,
+      /* DE WACHTSTAND WORDT HIER OPNIEUW GELEZEN, want `verwerkBron()` kan er
+         tijdens deze cyclus een hebben bijgezet. */
+      licentiewacht: licentiewachtstand(o),
       afgeleideLagen,
       gevraagdAan,
       gedraaid,
@@ -1028,6 +1045,7 @@ function oordeelsredenen({
   laagfouten = [],
   storingen = { opgegeven: [], wachtend: [], dode_letters: [] },
   slotKwijt = [],
+  licentiewacht = [],
   afgeleideLagen = null,
   gevraagdAan = [],
   gedraaid = [],
@@ -1052,6 +1070,19 @@ function oordeelsredenen({
   if (slotKwijt.length) {
     redenen.push(`het slot op de werkmap is tijdens deze cyclus kwijtgeraakt `
       + `(${slotKwijt.map((x) => x.reden).join(', ')}); er kan een tweede cyclus hebben gelopen`);
+  }
+  /* EEN OPEN LICENTIEWACHTSTAND IS ALTIJD ROOD, en dat is dezelfde regel als
+     bij de opgegeven-lijst: daar komt hij niet uit zonder een mens. De
+     wachtstand is de publicatiepoort — `storingen.test.mjs::'een rode poort
+     publiceert niet'` legt vast dat een rode cyclus niets uitgeeft. Zou een
+     gewijzigd gebruiksrecht alleen de ÉNE cyclus rood maken waarin het werd
+     gezien, dan was de volgende ronde groen en zou de nieuwe voorwaarde stil
+     in een klantdocument belanden. */
+  if (licentiewacht.length) {
+    redenen.push(`${licentiewacht.length} licentiewachtstand(en) open: `
+      + `${licentiewacht.map((x) => `${x.taaksleutel} ${x.stand} (${x.was || 'geen'} → ${x.nu || 'geen'})`).join(', ')}`
+      + '; een gewijzigd gebruiksrecht vraagt een akkoord van een mens voordat deze bron weer '
+      + 'mag worden uitgegeven');
   }
   /* NUL LAGEN TERWIJL ER OM LAGEN IS GEVRAAGD. `gevraagdAan.length` staat er
      met opzet bij: een aanroeper die alle vier de lagen expliciet uitzet, heeft
@@ -1125,6 +1156,10 @@ function verslagZonderCyclus({
     storingen: {
       opgegeven: [], wachtend: [], al_gedaan: [], dode_letters: dodeLetters(o),
     },
+    /* DEZE CYCLUS ZAG NIETS, dus geen wijzigingen — maar de WACHTSTAND die er
+       al stond, staat er nog en hoort gelezen te kunnen worden. */
+    licentiewijzigingen: [],
+    licentiewachtstand: licentiewachtstand(o),
     wachtrij: leeg.toestand(),
     tempo: tp.toestand(),
     ladder: uitzonderingen(laadLadder(o), nu),
@@ -1255,6 +1290,27 @@ async function verwerkBron(ctx, taak) {
   /* ---- d · wijzigingsdetectie op INHOUD, per entiteit ---- */
   const vorige = actueleWaarde(o, sleutel);
   const v = vergelijk(vorige, op.waarde, { entiteiten: def.entiteiten });
+
+  /* ---- d2 · DE LICENTIE, als eigen geval ----
+     Dit staat VOOR de bevestiging, zodat de wachtstand er is ook als het
+     proces tussen de bevestiging en het cyclus-einde wegvalt — dezelfde reden
+     waarom `zetDodeLetter()` meteen schrijft (bevinding B4). De versie wordt
+     wél bevestigd: de dataset zelf is geldig en de historie hoort te bestaan.
+     Wat dicht gaat, is de PUBLICATIE ervan, en dat is het rode cyclusoordeel
+     plus de wachtstand. */
+  const lic = v.licentie || null;
+  let licentiewijziging = null;
+  if (lic && (lic.stand === LICENTIE.GEWIJZIGD || lic.stand === LICENTIE.VERDWENEN)) {
+    licentiewijziging = {
+      taaksleutel: sleutel, bron: taak.bron, stand: lic.stand,
+      was: lic.was, nu: lic.nu, velden: lic.velden, waarom: lic.waarom,
+    };
+    zetLicentiewachtstand(o, licentiewijziging);
+    journaliseer(o, REGEL.LICENTIE_GEWIJZIGD, {
+      cyclus: cyclusId, bron: taak.bron, taaksleutel: sleutel,
+      stand: lic.stand, was: lic.was, nu: lic.nu, waarom: lic.waarom,
+    });
+  }
 
   /* ---- e · bevestigen: herlezen, hash vergelijken, dan aanwijzen ---- */
   const bev = bevestigVersie(o, sleutel, taak.taak_id, stage.hash);
@@ -1390,6 +1446,11 @@ async function verwerkBron(ctx, taak) {
     profielen,
     versies: versies(o, sleutel).length,
     oneens,
+    /* HET LICENTIEOORDEEL REIST MEE, altijd, en `licentiewijziging` is `null`
+       als er geen is. Een veld dat alleen bij een wijziging bestaat, leest bij
+       een gewone ronde als `undefined` en dus als "niet gemeten". */
+    licentie: lic,
+    licentiewijziging,
   };
 }
 
