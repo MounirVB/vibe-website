@@ -29,6 +29,7 @@
    ========================================================================== */
 import { createHash } from 'node:crypto';
 import { LEADSTATUS, HERKOMSTKLASSE } from '../../scripts/rapport/contracten.mjs';
+import { GEGEVENS, VORM } from '../../scripts/rapport/niveaus.mjs';
 import { magOvergaan } from '../rapport/leadmapping.js';
 
 const EINDPUNT = process.env.LEAD_EINDPUNT || 'https://dashboard.vibeenergy.nl/api/public/site/lead';
@@ -49,6 +50,228 @@ const STATUS_EINDPUNT = process.env.LEAD_STATUS_EINDPUNT || `${EINDPUNT}/status`
 
 /** De lead_types die de route voor merk `vibe` accepteert. */
 export const TOEGESTANE_SOORTEN = ['netcongestie', 'contact', 'brochure'];
+
+/* ============================================================================
+   DE VARIABELEN DIE DEZE ADAPTER WERKELIJK LEEST — ÉÉN MACHINELEESBARE BRON
+   ----------------------------------------------------------------------------
+   Gemeten gat (G-d2420756): `scripts/activeer.mjs` keurt de CRM-dienst op
+   `INTEL_CRM_TOKEN` en `INTEL_CRM_SOORT`, en dit bestand leest die nergens.
+   De variabelen die het live-pad WEL leest, stonden in geen document — gemeten
+   met nul treffers in `docs/`, `intelligence/.env.voorbeeld`, `railpack.json`
+   en `package.json`. Stap 2 van de uitvoeringsstappen keurde daarmee een
+   dienst op de verkeerde variabelen.
+
+   DEZE TABEL IS DE BRON EN GEEN TWEEDE LIJST. `api/adapters/test/crm-projectie.test.mjs`
+   leest de CODE van dit bestand — met het commentaar eruit, want een poort die
+   zijn eigen toelichting leest, meet niets — en eist dat de verzameling
+   `process.env.X` hierin precies gelijk is aan de namen hieronder. Een
+   variabele die erbij komt zonder regel, valt daar om.
+
+   WAT HIER NIET WORDT GEDAAN: de activeringsprocedure of de documentatie
+   aanpassen. Die bestanden horen bij een andere werkstroom; deze tabel is wat
+   zij kunnen lezen in plaats van hun eigen lijst te onderhouden.
+   ========================================================================== */
+export const CONFIGURATIEVARIABELEN = Object.freeze([
+  {
+    naam: 'LEAD_EINDPUNT',
+    waarvoor: 'de route waar een lead naartoe gaat in livemodus',
+    verplicht: false,
+    terugval: 'de leadroute van het dashboard',
+  },
+  {
+    naam: 'LEAD_STATUS_EINDPUNT',
+    waarvoor: 'de route waar een statusdoorgifte naartoe gaat; een eigen variabele, zodat wie '
+      + 'het leadeindpunt verzet niet stil ook deze route verzet',
+    verplicht: false,
+    terugval: 'het leadeindpunt met /status erachter',
+  },
+  {
+    naam: 'LEAD_SITE',
+    waarvoor: 'het merk waaronder de lead wordt aangeboden; de route accepteert per merk andere soorten',
+    verplicht: false,
+    terugval: 'vibe',
+  },
+  {
+    naam: 'LEAD_QA_HEADER',
+    waarvoor: 'de kopregel X-Vibe-Qa waarmee een proefverzoek herkenbaar is voor de ontvangende kant',
+    verplicht: false,
+    terugval: 'geen kopregel',
+  },
+  {
+    naam: 'PUBLIEKE_BASIS',
+    waarvoor: 'de basis-URL die in page_url komt wanneer de aanroeper geen pagina meegeeft',
+    verplicht: false,
+    terugval: 'de publieke site',
+  },
+  {
+    naam: 'CRM_MODUS',
+    waarvoor: "de enige schakelaar tussen test en live; alles behalve 'live' blijft test",
+    verplicht: false,
+    terugval: 'test',
+  },
+]);
+
+/* ============================================================================
+   DE ZEVENTIEN SOORTEN AANVULLENDE KLANTGEGEVENS VAN §8 NIVEAU 2
+   ----------------------------------------------------------------------------
+   Afgeleid uit `scripts/rapport/niveaus.mjs` en hier niet opnieuw opgeschreven:
+   een tweede lijst naast een bestaande wordt de zwakste, want zij erft geen
+   wijziging. Wat deze projectie eraan toevoegt is de VORM, want die bepaalt of
+   een waarde mee mag — zie `dossierProjectie()`.
+   ========================================================================== */
+export const GEGEVENSSOORTEN = Object.freeze(
+  GEGEVENS.map((g) => Object.freeze({
+    sleutel: g.sleutel, label: g.label, vorm: g.vorm, waarom: g.waarom,
+  })),
+);
+
+/* ============================================================================
+   DE PROJECTIE VAN HET NIVEAUDOSSIER NAAR HET CRM
+   ----------------------------------------------------------------------------
+   §50 noemt twaalf CRM-functies. Vijf ervan kwamen in het verzoeklichaam niet
+   voor, en dat is hier gemeten en niet aangenomen:
+
+     · Aanvullende klantgegevens (G-d6d382b9) — de gegevensingang bestaat
+       (`POST /niveaus/:id/gegeven`) en de opvolgactie UITNODIGING_GEGEVENS
+       bestaat, maar geen van de zeventien soorten stond in het verzoek.
+     · Businesscase (G-11568eb7) — `in_crm: false` in intern-niveaus.js is een
+       eerlijk opgeschreven keuze over het WEGSCHRIJVEN; de projectie zelf
+       ontbrak.
+     · Offerte (G-2638d792) — `grep -c -i offerte` gaf nul voor dit bestand.
+     · Medewerkertoewijzing (G-0a547363) — `toegewezen_aan` had een schrijver
+       in de opvolging en geen lezer hier.
+     · Vervolgacties — `vervolgactie` idem.
+
+   GEEN ENKEL BEDRAG REIST MEE, en dat is een grens met een reden. Elke tekst
+   die deze keten naar buiten stuurt, gaat door `eisGeenLek()` in de
+   opvolgsjablonen; dit verzoek niet. Een projectie die de investering, de
+   besparing of het controletotaal van de offerte meestuurt, zou de enige weg
+   naar buiten zijn die die poort niet passeert. Wat hier wél reist is de
+   IDENTITEIT — wanneer, door wie, onder welke prijsversie, hoeveel van de
+   twintig onderwerpen een waardering kregen — en dat is precies wat een
+   verkoper nodig heeft om te weten of er iets te bespreken valt.
+
+   DE INHOUD VAN EEN BESTAND REIST OOK NIET MEE. Kwartierdata en energiefacturen
+   zijn de twee soorten met `vorm: BESTAND`; hun waarde draagt een bestandsnaam
+   en meetgegevens van een klant. Dat het er IS, is het commerciële feit; wat
+   erin staat hoort in de rapportage en niet in een leadveld.
+
+   AFWEZIG, NUL EN ONWAAR ZIJN DRIE DINGEN. `aangeleverd` komt uit
+   `Object.hasOwn()` en niet uit de waarheid van de waarde: 0 kWh teruglevering
+   en een afwezig EMS zijn ANTWOORDEN. Een projectie met `|| null` maakt daar
+   'niet aangeleverd' van, en dan belt een verkoper iemand na over een vraag
+   die al beantwoord is.
+   ========================================================================== */
+export function dossierProjectie(dossier) {
+  if (!dossier || typeof dossier !== 'object') return null;
+  const aangeleverd = dossier.gegevens || {};
+
+  const soorten = GEGEVENSSOORTEN.map((g) => {
+    const heeft = Object.hasOwn(aangeleverd, g.sleutel);
+    const bestand = g.vorm === VORM.BESTAND;
+    return {
+      sleutel: g.sleutel,
+      label: g.label,
+      vorm: g.vorm,
+      aangeleverd: heeft,
+      /* `?? null` EN NIET `|| null`: zie de toelichting hierboven. */
+      waarde: heeft && !bestand ? (aangeleverd[g.sleutel] ?? null) : null,
+      /* Waarom dit gegeven nodig is. Voor een openstaand gegeven is dat het
+         argument waarmee een verkoper erom kan vragen. */
+      waarom: g.waarom,
+      versies: Array.isArray(dossier.versies?.[g.sleutel]) ? dossier.versies[g.sleutel].length : 0,
+    };
+  });
+  const binnen = soorten.filter((s) => s.aangeleverd);
+
+  /* DE SOORT VAN DE TOEWIJZING, met het verschil tussen drie standen expliciet.
+     Een dossier van vóór het medewerkersregister draagt alleen
+     `toegewezen_aan`; die naam MEDEWERKER noemen zou een persoon beweren waar
+     een configuratiebestemming staat. */
+  const t = dossier.toewijzing || null;
+  const toewijzing = t && t.aan
+    ? { aan: t.aan, soort: t.soort || 'ONBEKEND', sleutel: t.sleutel ?? null, op: t.op ?? null }
+    : (dossier.toegewezen_aan
+      ? {
+        aan: dossier.toegewezen_aan,
+        soort: 'ONBEKEND',
+        sleutel: null,
+        op: null,
+        waarom: 'dit dossier draagt alleen `toegewezen_aan` en geen `toewijzing`; of dit een persoon '
+          + 'is of een configuratiebestemming, is uit het dossier niet vast te stellen',
+      }
+      : { aan: null, soort: 'GEEN', sleutel: null, op: null });
+
+  const bc = dossier.businesscase || null;
+  const ov = dossier.offerte_overdracht || null;
+
+  return {
+    rapport_id: dossier.rapport_id ?? null,
+    gesprek: dossier.gesprek ?? null,
+    klantgegevens: {
+      van: GEGEVENSSOORTEN.length,
+      aangeleverd: binnen.length,
+      open: GEGEVENSSOORTEN.length - binnen.length,
+      soorten,
+    },
+    toewijzing,
+    /* DE VERVOLGACTIE ZONDER HAAR VOLLEDIGE TEKST. `toelichting` draagt de hele
+       interne taakomschrijving; die hoort in het dossier en niet als leadveld. */
+    vervolgactie: dossier.vervolgactie
+      ? {
+        actie: dossier.vervolgactie.actie ?? null,
+        wat: dossier.vervolgactie.wat ?? null,
+        voor: dossier.vervolgactie.voor ?? null,
+        op: dossier.vervolgactie.op ?? null,
+      }
+      : null,
+    businesscase: bc
+      ? {
+        aanwezig: true,
+        op: bc.op ?? null,
+        door: bc.door ?? null,
+        niveau: bc.niveau ?? null,
+        prijsbron: bc.prijsbron ?? null,
+        markering: bc.markering ?? null,
+        prijsversie: bc.prijsversie ?? null,
+        voorbehouden: Array.isArray(bc.voorbehouden) ? bc.voorbehouden.length : 0,
+        onderwerpen: bc.onderwerpen ?? null,
+        bedragen_meegestuurd: false,
+        waarom_geen_bedragen:
+          'De bedragen van een businesscase gaan langs `eisGeenLek()` zodra zij in een bericht '
+          + 'belanden; dit verzoek passeert die poort niet. Daarom reist de identiteit mee en niet '
+          + 'de uitkomst. De bedragen staan in de vastgelegde businesscase bij het rapport_id.',
+      }
+      : { aanwezig: false, waarom: 'voor dit dossier is geen businesscase vastgelegd' },
+    offerte: ov
+      ? {
+        aanwezig: true,
+        op: ov.op ?? null,
+        door: ov.door ?? null,
+        deal: ov.deal ?? null,
+        generatie: ov.generatie ?? null,
+        generaties: Array.isArray(dossier.offerte_overdrachten) ? dossier.offerte_overdrachten.length : 0,
+        nieuwe_generatie: ov.nieuwe_generatie === true,
+        regels: ov.regels ?? null,
+        regelhash: ov.offerte_regelhash ?? null,
+        status: ov.offerte_status ?? null,
+        referentie: ov.offerte_referentie ?? null,
+        prijsbron: ov.prijsbron ?? null,
+        goedkeuring: ov.goedkeuring ?? null,
+        verstuurd: ov.verstuurd === true,
+        /* WAT DEZE KETEN ZELF NIET DOET, en dat staat in het verzoek en niet
+           alleen in een commentaar: een scherm dat 'overdracht gereed' toont
+           wordt anders gelezen als 'de offerte staat in het CRM'. */
+        in_crm: ov.in_crm === true,
+        bedragen_meegestuurd: false,
+      }
+      : { aanwezig: false, waarom: 'voor dit dossier is geen offerteoverdracht vastgelegd' },
+    reviews: {
+      technisch: dossier.technische_review?.door ?? null,
+      financieel: dossier.financiele_review?.door ?? null,
+    },
+  };
+}
 
 /* ============================================================================
    DE VELDEN DIE AL EEN EIGEN PLEK IN HET VERZOEK HEBBEN
@@ -80,7 +303,22 @@ export const VELDEN_MET_EIGEN_PLEK = Object.freeze({
  * herkomst, testcontext, bodygrens, honeypot (`metadata.company`),
  * tijdsdrempel (`elapsed_ms`), snelheidslimiet, validatie, opslag, melding.
  */
-export function naarVerzoek(lead, { lead_type = 'contact', pagina, elapsedMs = 4200 } = {}) {
+export function naarVerzoek(lead, {
+  lead_type = 'contact', pagina, elapsedMs = 4200,
+  /* HET NIVEAUDOSSIER, OPTIONEEL. Zonder dossier staat er `dossier: null` in
+     het verzoek en geen half gevulde projectie: 'niet meegegeven' en 'leeg
+     dossier' zijn twee verschillende antwoorden. */
+  dossier = null,
+  /* §50: "onderdrukking van echte notificaties". Dit veld VRAAGT die
+     onderdrukking en legt vast dat wij het hebben gevraagd. Of de ontvangende
+     route hem honoreert, is ONGEMETEN — er is geen toegang tot die route — en
+     daarom staat het als verzoek in het lichaam en niet als vaststelling in
+     een toelichting. */
+  onderdrukMeldingen = false,
+  /* Staat deze registratie in een acceptatieproef? Dan hoort de ontvangende
+     kant dat te kunnen zien zonder onze kopregels te hoeven kennen. */
+  acceptatie = false,
+} = {}) {
   const v = lead.velden || {};
   /* ÉÉN BRON VOOR BEIDE PROJECTIES. `metadata.velden` en `metadata.herkomst`
      worden hieronder uit DEZELFDE invoer gemaakt, zodat de klasse in de ene
@@ -140,6 +378,13 @@ export function naarVerzoek(lead, { lead_type = 'contact', pagina, elapsedMs = 4
          projectie draagt ALLE velden, ook de vijf hierboven: voor hen is dit
          de enige plek waar hun klasse staat. */
       herkomst: Object.fromEntries(perVeld.map(([k, x]) => [k, x.herkomst])),
+      /* DE COMMERCIËLE STAND VAN HET DOSSIER — vijf van de twaalf CRM-functies
+         van §50 die hier niet in stonden. Zie `dossierProjectie()`. */
+      dossier: dossierProjectie(dossier),
+      /* DEZE TWEE STAAN ER ALLEEN WANNEER ZE WAAR ZIJN. Een `false` in elk
+         verzoek leest als 'wij hebben erover nagedacht'; afwezig is afwezig. */
+      ...(onderdrukMeldingen ? { onderdruk_notificaties: true } : {}),
+      ...(acceptatie ? { acceptatie: true } : {}),
     },
   };
 }
@@ -390,6 +635,22 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
      fasen en de uitkomst. */
   const doorgiftes = [];
   const doorgegevenPerSleutel = new Map(); // doorgiftesleutel -> uitkomst
+  /* ==========================================================================
+     DE TELLER VAN DE NAGEBOOTSTE LEAD-IDENTIFICATIE — MONOTOON, EN WAAROM
+     --------------------------------------------------------------------------
+     De testadapter maakte zijn sleutel uit `geregistreerd.length + 1`. Dat is
+     een LENGTE en geen teller: zodra `vergeet()` een lead opruimt, zakt de
+     lengte en geeft de volgende registratie DEZELFDE identificatie terug.
+     Gemeten in de opruimtoets: na `vergeet('L-6')` leverde de herkansing weer
+     'test-1' op. Een leescontrole die vergelijkt of de bevestigde sleutel bij
+     DEZE registratie hoort, kan die twee dan niet onderscheiden — en dat is
+     precies de controle die een acceptatieproef uitvoert.
+
+     DEZE TELLER LOOPT ALLEEN OMHOOG. `leeg()` zet hem met opzet NIET terug: een
+     verse adapter begint bij 1, en binnen één adapter is een sleutel nooit
+     hergebruikt. Zo blijft `assert.equal(rij.verzoek.lead_id, 'test-1')` in
+     api/adapters/test/statusdoorgifte.test.mjs staan wat het was. */
+  let nagebootsteTeller = 0;
   const versturen = verstuur || verstuurEcht;
   const versturenStatus = verstuurStatus || verstuur || verstuurStatusEcht;
 
@@ -537,7 +798,8 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
            die alleen `{ok:true}` teruggeeft. En hij boekt langs DEZELFDE
            `boek()` als de livetak, dus de ok-controle staat ook hier vóór de
            push. */
-        const nagebootst = beoordeelAntwoord(true, { ok: true, leadId: `test-${geregistreerd.length + 1}` });
+        nagebootsteTeller += 1;
+        const nagebootst = beoordeelAntwoord(true, { ok: true, leadId: `test-${nagebootsteTeller}` });
         return boek(lead, verzoek, idem, nagebootst, 'test');
       }
 
@@ -612,5 +874,253 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
     status(rapport_id) { return huidigeStand(rapport_id); },
     /** De externe sleutel van deze lead, of `null` als die er niet is. */
     leadIdVan(rapport_id) { return leadIds.has(rapport_id) ? leadIds.get(rapport_id) : null; },
+
+    /* ========================================================================
+       DE LEESCONTROLE — WAT STAAT ER WERKELIJK OVER DEZE LEAD
+       ------------------------------------------------------------------------
+       Gemeten gat (G-3f6ecb47): INT-01 belooft een acceptatie met "leescontrole,
+       opruiming en onderdrukte notificaties", en het adapteroppervlak was
+       `modus, geregistreerd, afgekeurd, doorgiftes, leeg, registreer, zetStatus,
+       status, leadIdVan` — geen lees-, verwijder- of archieffunctie. Dat deel
+       van het requirement was uitsluitend een etiket.
+
+       EEN WEIGERING IS GEEN LEGE LEAD. Een onbekend rapport_id levert
+       `ok: false` met de reden, en een AFGEKEURDE registratie levert die reden
+       terug en niet 'onbekend' — dezelfde scheiding die `zetStatus()` al maakt.
+
+       ZIJ GEEFT GEEN PERSOONSGEGEVEN TERUG, en dat is geen netheid: zou deze
+       uitkomst naam, e-mailadres of telefoonnummer dragen, dan was er een
+       tweede weg waarlangs die gegevens een log of een scherm bereiken dat
+       `verwijderAanvrager()` in scripts/qa/privacy/bewaarbeleid.mjs niet kent.
+       Wat zij wél geeft, is WELKE velden er staan — want dat is de vraag van
+       een leescontrole: is de lead volledig aangekomen.
+       ====================================================================== */
+    lees(rapport_id) {
+      const rij = geregistreerd.find((r) => r.lead?.rapport_id === rapport_id);
+      if (!rij) {
+        const afgewezen = afgekeurd.find((a) => a.rapport_id === rapport_id);
+        return afgewezen
+          ? {
+            ok: false,
+            afgekeurd: true,
+            rapport_id,
+            waarom: `voor rapport_id '${String(rapport_id)}' is de registratie afgekeurd (${afgewezen.waarom})`,
+          }
+          : {
+            ok: false,
+            afgekeurd: false,
+            rapport_id,
+            waarom: `dit CRM kent voor rapport_id '${String(rapport_id)}' geen bevestigde lead`,
+          };
+      }
+      return {
+        ok: true,
+        rapport_id,
+        leadId: rij.uitkomst?.leadId ?? null,
+        status: huidigeStand(rapport_id),
+        geregistreerd_op: rij.tijd,
+        idempotentie: rij.idempotentie,
+        adapter: gekozen,
+        /* ALLEEN DE NAMEN. Zie de toelichting hierboven. */
+        velden: Object.keys(rij.verzoek?.metadata?.velden || {})
+          .concat(Object.keys(VELDEN_MET_EIGEN_PLEK).filter((k) => rij.verzoek?.metadata?.herkomst
+            && Object.hasOwn(rij.verzoek.metadata.herkomst, k)))
+          .sort(),
+        signalen: rij.verzoek?.metadata?.signalen || [],
+        /* De projectie van het dossier zoals zij is meegestuurd, of `null` als
+           er geen dossier bij deze registratie zat. */
+        dossier: rij.verzoek?.metadata?.dossier ?? null,
+        doorgiftes: doorgiftes.filter((d) => d.rapport_id === rapport_id).length,
+      };
+    },
+
+    /* ========================================================================
+       DE OPRUIMING — ÉÉN LEAD UIT ALLE PLEKKEN VAN DEZE ADAPTER
+       ------------------------------------------------------------------------
+       `leeg()` wist ALLES en is daarmee geen opruiming van een acceptatieproef:
+       wie één proeflead weghaalt, hoort de rest van de boekhouding te houden.
+       Deze functie haalt dat ene rapport_id uit elke plek die deze adapter
+       heeft — en dat zijn ze allemaal, want ze staan hier bij elkaar.
+
+       DE IDEMPOTENTIEGRENDEL GAAT MEE WEG, en dat is de helft die je vergeet.
+       Bleef `bevestigdPerSleutel` staan, dan bevestigde de sleutel na het
+       opruimen nog een lead die niet meer bestaat, en kreeg een herkansing
+       `herhaling: true` met een leadId waar niets achter zit.
+
+       ZIJ RAAKT GEEN ANDERE LEAD AAN. Dat staat hier omdat het de enige reden
+       is dat deze functie naast `leeg()` bestaat.
+       ====================================================================== */
+    vergeet(rapport_id) {
+      const sleutel = sleutelVoor(rapport_id);
+      const telling = {
+        geregistreerd: 0, afgekeurd: 0, doorgiftes: 0, status: false, leadId: false,
+      };
+      for (let i = geregistreerd.length - 1; i >= 0; i -= 1) {
+        if (geregistreerd[i].lead?.rapport_id === rapport_id) {
+          geregistreerd.splice(i, 1);
+          telling.geregistreerd += 1;
+        }
+      }
+      for (let i = afgekeurd.length - 1; i >= 0; i -= 1) {
+        if (afgekeurd[i].rapport_id === rapport_id) {
+          afgekeurd.splice(i, 1);
+          telling.afgekeurd += 1;
+        }
+      }
+      for (let i = doorgiftes.length - 1; i >= 0; i -= 1) {
+        if (doorgiftes[i].rapport_id === rapport_id) {
+          doorgegevenPerSleutel.delete(doorgiftes[i].idempotentie);
+          doorgiftes.splice(i, 1);
+          telling.doorgiftes += 1;
+        }
+      }
+      telling.status = statussen.delete(rapport_id);
+      telling.leadId = leadIds.delete(rapport_id);
+      const sleutelWeg = bevestigdPerSleutel.delete(sleutel);
+      const iets = telling.geregistreerd > 0 || telling.afgekeurd > 0 || telling.doorgiftes > 0
+        || telling.status || telling.leadId || sleutelWeg;
+      return {
+        ...telling,
+        idempotentiesleutel: sleutelWeg,
+        ok: iets,
+        rapport_id,
+        waarom: iets ? null : `dit CRM had voor rapport_id '${String(rapport_id)}' niets om op te ruimen`,
+      };
+    },
+  };
+}
+
+/* ============================================================================
+   DE ACCEPTATIEPROCEDURE — VIER CONTROLES, EN DE GRENDEL VOOR LIVEMODUS
+   ----------------------------------------------------------------------------
+   §50 vraagt: "Bereid gecontroleerde echte integratieacceptatie voor, inclusief
+   leescontrole, verwijdering of archivering en onderdrukking van echte
+   notificaties." En sluit af met: "Maak geen live records aan."
+
+   Die twee eisen samen bepalen de vorm. De procedure is VOLLEDIG LOKAAL
+   uitvoerbaar op de testadapter — dat is wat 'voorbereid' betekent — en in
+   livemodus WEIGERT zij zonder een benoemde opdracht. Niet omdat livemodus
+   verboden is, maar omdat een proef die daar zonder opdracht loopt, precies het
+   live record maakt dat §50 uitsluit. De opdracht is een TEKST en geen vlag: er
+   hoort te staan wie hem gaf.
+
+   DE VIER STAPPEN, in deze orde, en elk met zijn eigen uitkomst:
+     1. registreren     — de lead aanbieden, met het verzoek om onderdrukking
+     2. leescontrole    — staat hij er, met de velden die wij stuurden
+     3. statusdoorgifte — beweegt de fase, en komt dat terug
+     4. opruimen        — de proeflead weer weg, uit elke plek
+
+   WAT HIER ONGEMETEN BLIJFT en niet wordt verzonnen: of de ontvangende route
+   `onderdruk_notificaties` honoreert en of zij een verwijdering kent. Er is
+   geen toegang tot `dashboard.vibeenergy.nl`. Stap 4 ruimt op wat DEZE adapter
+   bewaart; de uitkomst draagt dat voorbehoud met zich mee, zodat een groene
+   proef niet als 'het record is aan de andere kant weg' leest.
+   ========================================================================== */
+export const ACCEPTATIE_VOORBEHOUD =
+  'Deze proef meet de adapterkant. Of de ontvangende route onderdruk_notificaties honoreert en '
+  + 'of zij een verwijdering kent, is ONGEMETEN: er is geen toegang tot die route. Stap 4 ruimt op '
+  + 'wat deze adapter bewaart, niet wat de andere kant bewaart.';
+
+export async function acceptatieproef(adapter, {
+  lead, dossier = null, opdracht = null, naar = LEADSTATUS[1],
+} = {}) {
+  const stappen = [];
+  const basis = {
+    adapter: adapter?.modus ?? null,
+    opdracht,
+    onderdruk_notificaties: true,
+    voorbehoud: ACCEPTATIE_VOORBEHOUD,
+  };
+  if (!adapter || typeof adapter.registreer !== 'function') {
+    return { ...basis, ok: false, stappen, waarom: 'er is geen CRM-adapter meegegeven' };
+  }
+  if (!lead?.rapport_id) {
+    return { ...basis, ok: false, stappen, waarom: 'een acceptatieproef zonder lead met rapport_id meet niets' };
+  }
+  if (adapter.modus === 'live' && !(typeof opdracht === 'string' && opdracht.trim().length >= 2)) {
+    return {
+      ...basis,
+      ok: false,
+      stappen,
+      waarom: 'deze adapter staat in livemodus en er is geen benoemde opdracht meegegeven. §50 sluit '
+        + 'af met "Maak geen live records aan"; een proef die hier zonder opdracht loopt, maakt er een. '
+        + 'Geef `opdracht` mee met de naam van wie hem gaf.',
+    };
+  }
+  if (typeof adapter.lees !== 'function' || typeof adapter.vergeet !== 'function') {
+    return {
+      ...basis,
+      ok: false,
+      stappen,
+      waarom: 'deze adapter kent geen lees() of vergeet(); zonder die twee is er geen leescontrole en '
+        + 'geen opruiming, en dan is de proef een etiket',
+    };
+  }
+
+  const id = lead.rapport_id;
+  const opties = { dossier, onderdrukMeldingen: true, acceptatie: true };
+  const verzoek = naarVerzoek(lead, opties);
+
+  /* 1 · REGISTREREN. */
+  const een = await adapter.registreer(lead, opties);
+  stappen.push({
+    stap: 'registreren',
+    ok: een.ok === true,
+    waarom: een.ok === true ? null : (een.waarom || 'de registratie is afgekeurd zonder reden'),
+    leadId: een.leadId ?? null,
+    verzoek,
+  });
+
+  /* 2 · LEESCONTROLE. Alleen wanneer er iets te lezen valt; een leescontrole op
+     een afgekeurde registratie meet de afkeuring en niet de leesweg. */
+  if (een.ok === true) {
+    const gelezen = adapter.lees(id);
+    const zelfdeLead = gelezen.ok === true && gelezen.leadId === (een.leadId ?? null);
+    stappen.push({
+      stap: 'leescontrole',
+      ok: zelfdeLead,
+      waarom: gelezen.ok !== true
+        ? (gelezen.waarom || 'de leescontrole gaf geen reden')
+        : (zelfdeLead ? null : `de leescontrole gaf leadId '${gelezen.leadId}' terug en niet '${een.leadId}'`),
+      velden: gelezen.velden ?? null,
+      dossier_meegestuurd: gelezen.dossier !== null && gelezen.dossier !== undefined,
+    });
+
+    /* 3 · STATUSDOORGIFTE. */
+    const gezet = adapter.zetStatus(id, naar);
+    const dg = gezet.ok === true && gezet.doorgifte ? await gezet.doorgifte : null;
+    stappen.push({
+      stap: 'statusdoorgifte',
+      ok: gezet.ok === true && (dg === null || dg.ok === true),
+      waarom: gezet.ok !== true
+        ? (gezet.waarom || 'de overgang is geweigerd zonder reden')
+        : (dg && dg.ok !== true ? (dg.waarom || 'de doorgifte mislukte zonder reden') : null),
+      van: gezet.van ?? null,
+      naar,
+      /* `null` BETEKENT HIER 'DEZE ADAPTER KENT GEEN DOORGIFTE' en niet 'de
+         doorgifte mislukte'. Zie `doeCrm()` in api/rapport/opvolging.js. */
+      doorgifte: dg ? { ok: dg.ok === true, verstuurd: dg.verstuurd === true } : null,
+    });
+  }
+
+  /* 4 · OPRUIMEN. Dit gebeurt ALTIJD, ook na een mislukte stap: een proef die
+     bij een fout zijn eigen lead laat staan, vervuilt de volgende proef. */
+  const weg = adapter.vergeet(id);
+  const moestWeg = een.ok === true || weg.afgekeurd > 0;
+  stappen.push({
+    stap: 'opruimen',
+    ok: moestWeg ? weg.ok === true : true,
+    waarom: moestWeg && weg.ok !== true ? weg.waarom : null,
+    weggehaald: weg,
+    /* DE NAMETING, en niet de belofte van `vergeet()` zelf. */
+    nog_leesbaar: adapter.lees(id).ok === true,
+  });
+
+  return {
+    ...basis,
+    rapport_id: id,
+    ok: stappen.every((s) => s.ok === true) && stappen.length === 4,
+    stappen,
+    waarom: null,
   };
 }

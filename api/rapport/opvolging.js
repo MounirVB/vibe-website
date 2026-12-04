@@ -114,6 +114,7 @@
       OVERGANG en verjaart niet met de volgende stap. Dat verschil is geen
       detail — het is waarom de ene wachttijd mag hebben en de andere niet.
    ========================================================================== */
+import { createHash } from 'node:crypto';
 import {
   GESPREK, OVERGANGEN, mag, verzet, dossierstand,
 } from './niveaus.js';
@@ -122,6 +123,9 @@ import { LEADSTATUS } from '../../scripts/rapport/contracten.mjs';
 import { rapportageBericht, maakMailadapter } from '../adapters/mail.js';
 import { maakCrmAdapter } from '../adapters/crm.js';
 import { eisGeenLek } from '../../scripts/rapport/financieel/lekpoort.mjs';
+import {
+  transportvormenVoorGemeente, gegevensNogAanTeLeveren,
+} from '../../scripts/rapport/netbeheerder-intelligence.mjs';
 
 /* ============================================================================
    DE GEÏSOLEERDE MAILOMGEVING — EEN BESTEMMING DIE NIET BESTAAT
@@ -140,8 +144,252 @@ export const TESTBESTEMMING = 'opvolging@vibe-opvolging.test';
 /** Waar een interne toewijzing of een intern bericht heen gaat. */
 export const INTERNE_BESTEMMING = process.env.OPVOLGING_INTERN || 'opvolgdesk@vibe-opvolging.test';
 
-/** Aan wie een lead wordt toegewezen. Zie meting 4 in de koptekst. */
+/** Aan wie een lead wordt toegewezen wanneer er geen register is. Zie meting 4. */
 export const TOEWIJZING_BESTEMMING = process.env.OPVOLGING_TOEWIJZING || 'Vibe Energy · opvolgdesk';
+
+/* ============================================================================
+   HET MEDEWERKERSREGISTER — DE GRENS VAN METING 4, NU MET EEN DEUR
+   ----------------------------------------------------------------------------
+   Meting 4 in de koptekst zei: er is geen medewerkersregister, dus gaat een
+   toewijzing naar ÉÉN benoemde bestemming. Dat was juist, en het eindigde met
+   "zodra er een register is, hangt hij aan TOEWIJZING_BESTEMMING". Deze laag is
+   dat register — en zij verzint geen namenlijst.
+
+   DE NAMEN KOMEN UIT DE OMGEVING EN STAAN NIET IN DEZE REPOSITORY. Een naam is
+   een persoonsgegeven; die hoort niet in een bestand dat in de geschiedenis
+   blijft staan. `OPVOLGING_MEDEWERKERS` draagt ze, en zolang die variabele
+   leeg is, doet deze laag EXACT wat zij deed: terugvallen op
+   `TOEWIJZING_BESTEMMING`, met de reden erbij.
+
+   DE VORM, en zij is met opzet klein: `sleutel=naam` of `sleutel=naam=bestemming`,
+   gescheiden door een puntkomma. De sleutel is wat in het dossier en in het CRM
+   belandt naast de naam, zodat een toewijzing navraagbaar is ook nadat iemand
+   van naam verandert.
+
+   EEN MISVORMDE REGEL VERDWIJNT NIET STIL. Zou hij dat doen, dan krijgt een
+   deel van de dossiers een andere toewijzing om een reden die niemand ziet.
+   Hij wordt een BEVINDING, en de aanroeper kan die lezen.
+
+   EEN DUBBELE SLEUTEL WORDT GEWEIGERD en overschrijft de eerste niet. In een
+   objectliteral wint de LAATSTE — dat heeft deze repository al eenentwintig
+   requirementblokken gekost — en bij een medewerkersregister zou dat betekenen
+   dat de dossiers van de eerste persoon stil bij de tweede belanden.
+   ========================================================================== */
+export const MEDEWERKERSVARIABELE = 'OPVOLGING_MEDEWERKERS';
+
+export const TOEWIJZINGSOORT = Object.freeze({
+  /** Een persoon uit het register. */
+  MEDEWERKER: 'MEDEWERKER',
+  /** De configuratiebestemming, omdat er geen register is. */
+  BESTEMMING: 'BESTEMMING',
+  /** Het dossier was al toegewezen; er is niets veranderd. */
+  ONVERANDERD: 'ONVERANDERD',
+});
+
+/**
+ * Leest het medewerkersregister uit de omgeving.
+ *
+ * @returns {{medewerkers: Array<{sleutel: string, naam: string, bestemming: string|null}>,
+ *            gevuld: boolean, waarom: string|null, bevindingen: Array<{regel: string, waarom: string}>}}
+ */
+export function leesMedewerkers({ omgeving = process.env } = {}) {
+  const ruw = typeof omgeving[MEDEWERKERSVARIABELE] === 'string'
+    ? omgeving[MEDEWERKERSVARIABELE]
+    : '';
+  const bevindingen = [];
+  const medewerkers = [];
+  const gezien = new Set();
+
+  for (const regel of ruw.split(';')) {
+    const tekst = regel.trim();
+    if (!tekst) continue;
+    const delen = tekst.split('=').map((d) => d.trim());
+    const [sleutel, naam, bestemming] = delen;
+    if (delen.length < 2 || !sleutel || !naam) {
+      bevindingen.push({
+        regel: tekst,
+        waarom: `'${tekst}' is geen regel van de vorm sleutel=naam (of sleutel=naam=bestemming); `
+          + 'deze regel is niet in het register opgenomen',
+      });
+      continue;
+    }
+    if (gezien.has(sleutel)) {
+      bevindingen.push({
+        regel: tekst,
+        waarom: `sleutel '${sleutel}' staat twee keer in het register; de tweede regel is geweigerd, `
+          + 'want een sleutel die zich laat overschrijven legt de dossiers van de eerste persoon '
+          + 'stil bij de tweede',
+      });
+      continue;
+    }
+    gezien.add(sleutel);
+    medewerkers.push({ sleutel, naam, bestemming: bestemming || null });
+  }
+
+  return {
+    medewerkers,
+    gevuld: medewerkers.length > 0,
+    waarom: medewerkers.length > 0
+      ? null
+      : `${MEDEWERKERSVARIABELE} is leeg of ontbreekt, dus er is geen medewerkersregister. `
+        + 'Een toewijzing gaat daarom naar de configuratiebestemming en niet naar een persoon; '
+        + 'de namenlijst is een invoer van de directie en wordt hier niet verzonnen.',
+    bevindingen,
+  };
+}
+
+/**
+ * Wijst dit dossier toe: aan een medewerker uit het register, of — zonder
+ * register — aan de configuratiebestemming.
+ *
+ * DE KEUZE IS DETERMINISTISCH EN GEEN OMSLAGBEURT. Een teller in dit proces zou
+ * bij een herstart opnieuw beginnen en hetzelfde dossier aan iemand anders
+ * geven; dan is de toewijzing niet navraagbaar. De sleutel van het dossier
+ * bepaalt de index, dus hetzelfde dossier krijgt altijd dezelfde persoon en
+ * verschillende dossiers verdelen zich over het register.
+ *
+ * @returns {{aan: string, soort: string, sleutel: string|null, op: string|null, waarom: string|null}}
+ */
+export function wijsToe(dossier, {
+  register = leesMedewerkers(), bestemming = TOEWIJZING_BESTEMMING, nu = Date.now(),
+} = {}) {
+  if (dossier?.toegewezen_aan) {
+    /* AL TOEGEWEZEN IS AL TOEGEWEZEN. Opnieuw toewijzen maakt onduidelijk wie
+       het oppakt; dat bezwaar staat ook in `nietAls` van actie 4. */
+    return {
+      aan: dossier.toegewezen_aan,
+      soort: TOEWIJZINGSOORT.ONVERANDERD,
+      sleutel: dossier.toewijzing?.sleutel ?? null,
+      op: dossier.toewijzing?.op ?? null,
+      waarom: `dit dossier is al toegewezen aan ${dossier.toegewezen_aan}`,
+    };
+  }
+  const lijst = register?.medewerkers || [];
+  if (!lijst.length) {
+    return {
+      aan: bestemming,
+      soort: TOEWIJZINGSOORT.BESTEMMING,
+      sleutel: null,
+      op: new Date(nu).toISOString(),
+      waarom: register?.waarom
+        || `er is geen medewerkersregister; de toewijzing gaat naar ${bestemming}`,
+    };
+  }
+  const sleutel = String(dossier?.rapport_id ?? '');
+  const getal = parseInt(createHash('sha256').update(sleutel).digest('hex').slice(0, 8), 16);
+  const gekozen = lijst[getal % lijst.length];
+  return {
+    aan: gekozen.naam,
+    soort: TOEWIJZINGSOORT.MEDEWERKER,
+    sleutel: gekozen.sleutel,
+    bestemming: gekozen.bestemming ?? null,
+    op: new Date(nu).toISOString(),
+    waarom: null,
+  };
+}
+
+/* ============================================================================
+   HET §18-KANAAL — WAT DE NETBEHEERDER HIER BIEDT, IN DE OPVOLGING
+   ----------------------------------------------------------------------------
+   Gemeten gat (G-c77f8ad0). §18 sluit af met: "Maak deze informatie
+   daadwerkelijk beschikbaar in relevante rapportages, commerciële opvolging en
+   SEO-pagina's", en vraagt per mogelijkheid de status, voorwaarden, doelgroep,
+   geografische beschikbaarheid en officiële bron.
+
+   IN DE RAPPORTAGE STOND ZIJ AL — `scripts/rapport/module-infrastructuur.mjs`
+   bouwt er twee tabellen van. IN DE OPVOLGING NIET: dit bestand had nul
+   treffers op transportvorm, netbeheerder en infrastructuur. De enige brug was
+   het SIGNAAL `transportvormen_bekend` uit `leadmapping.js`, dat als los woord
+   in de interne mail belandde. Een verkoper zag dus DAT er transportvormen
+   bekend waren, en niet WELKE, met welke status of met welke voorwaarde.
+
+   EN `gegevensNogAanTeLeveren()` HAD NUL PRODUCTIE-AANROEPERS. Dat is precies
+   de functie die §18 in de opvolging wil zien: wat moet deze klant nog
+   aanleveren voordat een vorm te beoordelen is. Zij wordt hier aangeroepen en
+   niet nagemaakt.
+
+   DE MODULE WORDT NIET GELEZEN MAAR HET REGISTER. `module-infrastructuur.mjs`
+   levert gerenderde tabellen — rijen met tekst — en geen machineleesbare
+   vormen; gemeten op haar uitkomst, die `blokken` en `bijlage` draagt. Een
+   opvolging die uit tabelrijen terugleest, leest de OPMAAK. Daarom komt deze
+   laag langs dezelfde weg als die module zelf: `transportvormenVoorGemeente()`.
+
+   NIET GEMETEN IS GEEN LEGE LIJST. Zonder gemeentecode, zonder vastgestelde
+   netbeheerder of met een onleesbaar register staat er `gemeten: false` met de
+   reden. Een lege lijst leest als "er valt hier niets te halen", en dat is een
+   andere uitspraak.
+   ========================================================================== */
+export function netbeheerderOpvolging({
+  gemeentecode = null, aangeleverd = [], register = null, nu = null,
+} = {}) {
+  const leeg = (waarom) => ({
+    gemeten: false, waarom, netbeheerder: null, gemeentecode: gemeentecode ?? null,
+    vormen: [], telling: { vormen: 0, hier_aantoonbaar: 0, verouderd: 0, met_ontbrekende_gegevens: 0 },
+  });
+  if (!gemeentecode) {
+    return leeg('er is geen gemeentecode bekend voor dit dossier, dus is er geen netbeheerder '
+      + 'vastgesteld en zijn er geen transportvormen gemeten');
+  }
+  let uit;
+  try {
+    uit = transportvormenVoorGemeente(gemeentecode, {
+      ...(register ? { register } : {}),
+      ...(nu ? { nu } : {}),
+    });
+  } catch (e) {
+    return leeg(`het transportvormenregister is niet te lezen: ${e.message}`);
+  }
+  if (!uit.netbeheerder?.sleutel) {
+    return leeg(uit.waarschuwingen?.[0]
+      || `voor gemeentecode '${gemeentecode}' is geen netbeheerder vastgesteld; `
+        + 'landelijke regelingen zijn geen lokale beschikbaarheid');
+  }
+
+  /* DE DRIE EMMERS KOMEN SAMEN MÉT HUN HERKOMST. `lokaal` is aantoonbaar hier,
+     `mogelijk` is niet uitgesloten en `landelijk` is een kader — en die drie
+     mogen in een gesprek niet door elkaar lopen. `geldt_hier` draagt dat
+     onderscheid al per vorm; `emmer` maakt het leesbaar zonder een tweede
+     waarheid te maken. UITGESLOTEN vormen gaan NIET mee: daarover is al
+     vastgesteld dat zij hier niet gelden. */
+  const vormen = [
+    ...uit.lokaal.map((v) => ({ v, emmer: 'LOKAAL' })),
+    ...uit.mogelijk.map((v) => ({ v, emmer: 'MOGELIJK' })),
+    ...uit.landelijk.map((v) => ({ v, emmer: 'LANDELIJK' })),
+  ].map(({ v, emmer }) => ({
+    sleutel: v.sleutel,
+    naam: v.naam,
+    emmer,
+    status: v.status,
+    status_reden: v.status_reden ?? null,
+    voorwaarden: Array.isArray(v.voorwaarden) ? v.voorwaarden : [],
+    doelgroep: v.doelgroep ?? null,
+    geografische_beschikbaarheid: v.geografische_beschikbaarheid ?? null,
+    bron: v.bron ?? null,
+    landelijk: v.landelijk === true,
+    aanvraagbaar: v.aanvraagbaar === true,
+    geldt_hier: v.geldt_hier ?? null,
+    geldt_hier_waarom: v.geldt_hier_waarom ?? null,
+    verouderd: v.verouderd === true,
+    /* DE FUNCTIE DIE GEEN PRODUCTIE-AANROEPER HAD. */
+    nog_aan_te_leveren: gegevensNogAanTeLeveren(v, { aangeleverd }),
+  }));
+
+  return {
+    gemeten: true,
+    waarom: null,
+    netbeheerder: uit.netbeheerder.sleutel,
+    netbeheerdernaam: uit.netbeheerder.naam ?? null,
+    gemeentecode: uit.gemeentecode ?? gemeentecode,
+    vormen,
+    waarschuwingen: uit.waarschuwingen || [],
+    telling: {
+      vormen: vormen.length,
+      hier_aantoonbaar: vormen.filter((v) => v.emmer === 'LOKAAL').length,
+      verouderd: vormen.filter((v) => v.verouderd).length,
+      met_ontbrekende_gegevens: vormen.filter((v) => v.nog_aan_te_leveren.aantal_ontbrekend > 0).length,
+    },
+  };
+}
 
 /* ============================================================================
    DE ONTVANGERPOORT — DE DOMEINGRENS IN HET UITVOERPAD ZELF
@@ -289,6 +537,61 @@ function aanhef(voornaam) {
   return voornaam ? `Beste ${voornaam},` : 'Goedendag,';
 }
 
+/* ============================================================================
+   HET §18-BLOK IN DE INTERNE TOEWIJZING
+   ----------------------------------------------------------------------------
+   WAT ER WEL IN STAAT: per vorm de naam, onze classificatie, of hij hier
+   aantoonbaar geldt, hoeveel gegevens de klant nog moet aanleveren en de
+   pagina waar wij het hebben gemeten. Dat is wat §18 per mogelijkheid vraagt,
+   in de vorm waarin een verkoper er iets mee kan.
+
+   WAT ER NIET IN STAAT: de volledige voorwaardenlijst. Die loopt per vorm op
+   tot drie alinea's en staat volledig in de rapportage; een interne mail met
+   negen keer drie alinea's wordt niet gelezen. Het AANTAL voorwaarden staat er
+   wel, zodat te zien is dat er iets te lezen valt.
+
+   EN HIJ ZEGT HET WANNEER ER NIETS IS GEMETEN. Een leeg blok leest als "er
+   valt hier niets te halen", en dat is een andere uitspraak dan "wij hebben
+   het niet vastgesteld".
+   ========================================================================== */
+const VORMEN_IN_DE_MAIL = 5;
+
+function netbeheerderBlok(nb) {
+  if (!nb || nb.gemeten !== true) {
+    return [
+      'Netbeheerder: NIET GEMETEN.',
+      `Reden: ${nb?.waarom || 'er is voor dit dossier geen netbeheerdermeting meegegeven'}.`,
+      'Dat is iets anders dan "er valt hier niets te halen" — er is niet gekeken.',
+    ].join('\n');
+  }
+  const regels = nb.vormen.slice(0, VORMEN_IN_DE_MAIL).map((v) => {
+    const nog = v.nog_aan_te_leveren;
+    const gegevens = nog.niets_gemeten
+      ? 'benodigde gegevens niet gemeten'
+      : (nog.aantal_ontbrekend === 0
+        ? 'alle benodigde gegevens zijn binnen'
+        : `${nog.aantal_ontbrekend} van de ${nog.nodig.length} gegevens nog op te halen: ${nog.ontbrekend.join('; ')}`);
+    return [
+      `- ${v.naam}`,
+      `  classificatie: ${v.status}${v.verouderd ? ' (VEROUDERD — opnieuw meten)' : ''}`,
+      `  geldt hier: ${v.geldt_hier}${v.landelijk ? ' (landelijk kader, geen lokale toezegging)' : ''}`,
+      `  doelgroep: ${v.doelgroep || 'niet vastgelegd'}`,
+      `  voorwaarden: ${v.voorwaarden.length} vastgelegd — volledig in de rapportage`,
+      `  ${gegevens}`,
+      `  gemeten op: ${v.bron?.url || 'geen bron vastgelegd'}`,
+    ].join('\n');
+  });
+  return [
+    `Netbeheerder: ${nb.netbeheerdernaam || nb.netbeheerder} (gemeentecode ${nb.gemeentecode}).`,
+    `Transportvormen: ${nb.telling.vormen} in beeld, ${nb.telling.hier_aantoonbaar} hier aantoonbaar, `
+    + `${nb.telling.met_ontbrekende_gegevens} met gegevens die de klant nog moet aanleveren.`,
+    nb.vormen.length > VORMEN_IN_DE_MAIL
+      ? `De ${VORMEN_IN_DE_MAIL} meest relevante staan hieronder; de rest staat in de rapportage.`
+      : '',
+    ...regels,
+  ].filter((r) => r !== '').join('\n');
+}
+
 const AFSLUITING = 'Met vriendelijke groet,\nVibe Energy';
 
 export const SJABLONEN = Object.freeze({
@@ -357,7 +660,13 @@ export const SJABLONEN = Object.freeze({
     bouw: (ctx) => ({
       onderwerp: `Toegewezen — ${ctx.titel || 'rapportageaanvraag'} (${ctx.rapport_id})`,
       tekst: [
-        `Dossier ${ctx.rapport_id} is toegewezen aan ${ctx.toewijzing}.`, '',
+        `Dossier ${ctx.rapport_id} is toegewezen aan ${ctx.toewijzing}.`,
+        /* DE SOORT VAN DE TOEWIJZING STAAT ERBIJ. Zonder die regel leest een
+           configuratiebestemming als een persoon, en dan wacht iedereen op
+           iemand die niet bestaat. */
+        `Soort toewijzing: ${ctx.toewijzingsoort}${
+          ctx.toewijzingsoort === 'BESTEMMING' ? ' — er is geen medewerkersregister ingesteld' : ''}.`,
+        '',
         `Stand van het gesprek: ${ctx.gesprek}.`,
         `Haalbaar niveau nu: ${ctx.niveaulabel || 'onbekend'}.`,
         `Gegevens: ${ctx.voortgangstekst}.`,
@@ -366,6 +675,11 @@ export const SJABLONEN = Object.freeze({
         ctx.nog_nodig.length
           ? `Nog op te halen:\n${opsommingNogNodig(ctx.nog_nodig)}`
           : 'Er staan geen gegevens meer open.',
+        '',
+        /* §18 — de netbeheerderinformatie, in het kanaal 'commerciële
+           opvolging' dat zij volgens die paragraaf hoort te bereiken. */
+        'WAT DE NETBEHEERDER HIER BIEDT',
+        netbeheerderBlok(ctx.netbeheerder),
         '',
         'DIT BERICHT DRAAGT GEEN CONTACTGEGEVENS. Naam, e-mailadres en telefoonnummer',
         'staan bij de lead in het CRM; ze hier herhalen zou een tweede plek maken waar',
@@ -840,8 +1154,23 @@ export function openstaandeFouten(dossier) {
 export function maakContext({
   dossier, rapport = null, kwalificatie = null, contact = null,
   geleverd = null, bestemming = null, nu = Date.now(), aanleidingOp = null,
+  /* HET MEDEWERKERSREGISTER EN DE NETBEHEERDERMETING, elk met een terugval die
+     doet wat deze laag vóór hen deed. Zij staan in de OPTIES en niet in een
+     modulevaste waarde, zodat een toets de koppeling kan meten in plaats van
+     de omgeving van de machine (valkuil 10). */
+  register = null,
+  netbeheerder = null,
 }) {
   const stand = dossierstand(dossier, { rapport, kwalificatie });
+  const medewerkers = register || leesMedewerkers();
+  const toewijzing = wijsToe(dossier, { register: medewerkers, nu });
+  /* DE NETBEHEERDERMETING HANGT AAN DE GEMEENTECODE VAN HET RAPPORT. Zonder
+     rapport is er geen code, en dan staat er `gemeten: false` — zie
+     `netbeheerderOpvolging()`. De aanroeper mag haar ook meegeven; dat is wat
+     een toets doet die niet van het register op schijf wil afhangen. */
+  const nb = netbeheerder || netbeheerderOpvolging({
+    gemeentecode: rapport?.gemeente?.gemeentecode ?? null,
+  });
   const email = contact?.email || null;
   const voornaam = contact?.naam ? String(contact.naam).trim().split(/\s+/)[0] : null;
   const dagen = aanleidingOp ? Math.max(0, Math.round((nu - Date.parse(aanleidingOp)) / DAG)) : null;
@@ -870,7 +1199,16 @@ export function maakContext({
     nog_nodig: stand.nog_nodig || [],
     markeringen: stand.markeringen || [],
     signalen: Array.isArray(dossier?.signalen) ? dossier.signalen : [],
-    toewijzing: TOEWIJZING_BESTEMMING,
+    /* `toewijzing` BLIJFT EEN TEKST. Het sjabloon zet hem in een zin
+       ("toegewezen aan ..."), en `api/test/opvolging.test.mjs` leest die zin;
+       er een object van maken zou daar '[object Object]' opleveren. Wie de
+       SOORT nodig heeft, leest `toewijzingsoort` of `toewijzingstand`. */
+    toewijzing: toewijzing.aan,
+    toewijzingsoort: toewijzing.soort,
+    toewijzingstand: toewijzing,
+    medewerkersregister: medewerkers,
+    /* DE NETBEHEERDERMETING VAN §18. */
+    netbeheerder: nb,
     reviewTechnisch: dossier?.technische_review?.door || null,
     reviewFinancieel: dossier?.financiele_review?.door || null,
     dagenSindsAanleiding: dagen === null ? 'enkele' : dagen,
@@ -1285,9 +1623,23 @@ export async function voerUit(regel, opties = {}) {
      bericht niet, dan is er ook niemand die weet dat hij is toegewezen. */
   if (actie.kanaal === KANAAL.INTERNE_TOEWIJZING && doetMail) {
     /* DE TOEWIJZING ZELF. Geen statusovergang, dus geen `verzet()`: dit is het
-       veld dat `nieuwDossier()` aanmaakt en dat tot nu toe geen schrijver had. */
-    volgend = { ...volgend, toegewezen_aan: TOEWIJZING_BESTEMMING };
-    uitkomst.toegewezen_aan = TOEWIJZING_BESTEMMING;
+       veld dat `nieuwDossier()` aanmaakt en dat tot nu toe geen schrijver had.
+
+       TWEE VELDEN EN GEEN TWEEDE WAARHEID. `toegewezen_aan` is de TEKST die
+       `dossierstand()` al leest en die hier niet verdwijnt; `toewijzing` draagt
+       de SOORT en de sleutel, zodat de CRM-projectie een persoon niet van een
+       configuratiebestemming hoeft te raden. Zij komen uit DEZELFDE uitspraak
+       van `wijsToe()`, dus kunnen ze niet uiteen lopen. */
+    const gekozen = ctx.toewijzingstand;
+    volgend = {
+      ...volgend,
+      toegewezen_aan: gekozen.aan,
+      toewijzing: {
+        aan: gekozen.aan, soort: gekozen.soort, sleutel: gekozen.sleutel, op: gekozen.op,
+      },
+    };
+    uitkomst.toegewezen_aan = gekozen.aan;
+    uitkomst.toewijzing = volgend.toewijzing;
   }
 
   if (actie.kanaal === KANAAL.TAAK) {
