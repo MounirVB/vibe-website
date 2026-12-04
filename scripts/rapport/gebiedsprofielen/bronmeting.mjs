@@ -548,6 +548,167 @@ export const ROUTES = Object.freeze({
     vult_overig: ['netbeheerder'],
     kan_niet: ['een som over een netgebied met een verdeelde gemeente'],
   },
+
+  /* ============================================================================
+     DRIE ROUTES VOOR DE §16-KENMERKEN — ALLE DRIE LOKAAL, NUL VERZOEKEN
+     ----------------------------------------------------------------------------
+     §16 vraagt veertien gegevensgroepen in een gebiedsprofiel. Negen daarvan
+     zijn een TELLING met een noemer en horen in `VELDEN` van velden.mjs. Vijf
+     zijn dat niet: een netbeheerdersnaam, een congestiestand per netvlak en
+     richting, een lijst netuitbreidingen, een sectorverdeling en een lijst
+     bekendmakingen. Die staan in `KENMERKEN` van kenmerken.mjs en hebben
+     dezelfde routeplicht — een kenmerk zonder route is net zo onnavolgbaar als
+     een getal zonder route.
+
+     DRIE DINGEN DIE DEZE DRIE ROUTES GEMEEN HEBBEN, en ze zijn de reden dat de
+     kenmerken vandaag te vullen zijn terwijl vier TELLINGEN dat niet zijn:
+
+       · zij lezen een bestand dat IN DEZE REPOSITORY of in de genegeerde
+         werkmap staat, dus `verzoeken: 0`;
+       · zij leveren ALLE gebieden tegelijk, dus de klasse is
+         BULK_ALLE_GEBIEDEN en het moment PER_RAPPORTAGE — net als
+         `ibis_register` en `netbeheerder_register` hierboven;
+       · hun inhoud is door een ANDERE laag gemeten en vastgelegd. De getallen
+         hieronder komen uit die bestanden zelf en uit de koppen van de
+         modules die ze ophalen; waar een getal niet in deze ronde is gemeten,
+         staat dat erbij. Dat is dezelfde vorm als `ahn` hierboven.
+     ========================================================================== */
+
+  /* ----------------------------------------------------------------- 13 */
+  cbs_bedrijfstakken: {
+    id: 'cbs_bedrijfstakken',
+    titel: 'CBS 81575NED — vestigingen per bedrijfstak en gemeente, via het eigen register',
+    bronnaam: 'CBS (tabel 81575NED, vestigingen per bedrijfstak)',
+    endpoint: 'data/bewijs/bedrijfstakken.json',
+    vraag: 'lokaal bestand',
+    kosten: KOSTEN.BULK_ALLE_GEBIEDEN,
+    moment: MOMENT.PER_RAPPORTAGE,
+    gemeten: {
+      datum: '2026-12-04',
+      verzoeken: 0,
+      bytes: 1725038,
+      bytes_hoe: 'wc -c data/bewijs/bedrijfstakken.json, gemeten 4 december 2026',
+      gebieden: 342,
+      gebieden_hoe: 'het veld `gemeenten_met_profiel` in dat bestand, nagelezen tegen het aantal sleutels in `per_gemeente`',
+      secties: 21,
+      periode: '2026JJ00',
+      bron_datum: '2026-10-12',
+      min_vestigingen_voor_lq: 50,
+      let_op:
+        'DE LOCATIEQUOTIËNT IS NIET ALTIJD PUBLICEERBAAR. Het register zet per tak '
+        + '`lq_publiceerbaar`, en bij minder dan 50 vestigingen staat die op false — een quotiënt '
+        + 'over een handvol vestigingen is ruis. Een sectorkenmerk dat die vlag negeert, publiceert '
+        + 'een getal dat het register zelf niet wil publiceren. '
+        + 'EN HET TOTAAL SLUIT NIET ALTIJD: het bestand draagt per gemeente `totaal_cbs` naast '
+        + '`totaal_secties` met `afronding_verschil` ertussen, omdat het CBS per sectie afrondt. '
+        + 'Daarom is de noemer van een aandeel het SECTIETOTAAL en niet het CBS-totaal.',
+    },
+    licentie: {
+      tekst: 'CBS — CC BY 4.0',
+      url: 'https://creativecommons.org/licenses/by/4.0/',
+      waar_gemeten: 'het veld `licentie` in data/bewijs/bedrijfstakken.json; dezelfde aanbieder als 85005NED hierboven',
+    },
+    actualisatie: 'per jaargang van de tabel; het register draagt bron_datum 2026-10-12 en periode 2026JJ00',
+    vult: [],
+    vult_overig: ['bedrijfssectoren'],
+    kan_niet: ['een sectorverdeling binnen een bedrijventerrein — het register is GEMEENTELIJK'],
+  },
+
+  /* ----------------------------------------------------------------- 14 */
+  capaciteitskaart_voorraad: {
+    id: 'capaciteitskaart_voorraad',
+    titel: 'Capaciteitskaart — de werkkopie die de scheduler bijhoudt',
+    bronnaam: 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+    endpoint: '.sync/capaciteit/voorraad.json',
+    vraag: 'lokale werkkopie; de rapportage haalt NOOIT zelf op',
+    kosten: KOSTEN.BULK_ALLE_GEBIEDEN,
+    moment: MOMENT.PER_RAPPORTAGE,
+    gemeten: {
+      datum: '2026-12-04',
+      verzoeken: 0,
+      /* GEEN EIGEN OMVANGMETING. De werkkopie staat in `.sync/`, die map is
+         genegeerd en in deze werkboom niet aanwezig — gemeten met
+         `existsSync(voorraadpad())` op 4 december 2026: false. De omvang
+         hieronder is daarom NIET door deze laag gemeten maar overgenomen uit
+         de kop van scripts/rapport/capaciteit/index.mjs, waar zij op
+         30 november 2026 is gemeten. */
+      bestanden: 7,
+      bestanden_hoe: 'de sleutels van BESTANDEN in scripts/rapport/capaciteit/adapter.mjs, geteld 4 december 2026',
+      grootste_bestand: 'congestie_pc6.csv',
+      grootste_bestand_bytes: 47032375,
+      grootste_bestand_hoe: 'overgenomen uit de kop van scripts/rapport/capaciteit/index.mjs, daar gemeten 2026-11-30; in deze ronde NIET opnieuw gemeten',
+      /* `gebieden` is hier het aantal gemeenten waarvoor de koppeling een
+         antwoord kan geven, en dat is er precies één per gemeentecode die in
+         `congestie_pc6` voorkomt. Zonder voorraad is dat niet te meten, dus
+         staat hier de GEMETEN noemer van het gemeenteregister en niet een
+         getal over de bron. */
+      gebieden: 342,
+      gebieden_hoe: 'het aantal gemeenten van jaargang 2026 waarvoor een kenmerk kan worden gevraagd; het aantal gemeenten dat de voorraad WERKELIJK dekt is zonder voorraad niet te meten',
+      let_op:
+        'EEN GEMEENTE IS GEEN CAPACITEITSGEBIED. `gebiedenVoorGemeente()` geeft een LIJST '
+        + 'voedingsgebieden en TenneT-stations en kiest er geen; bij meer dan één staat er geen '
+        + 'enkel `gebied`-veld in de uitkomst. Een kenmerk dat daar één kleur van maakt, voegt '
+        + 'netvlakken samen en dat verbiedt §17. '
+        + 'EN EEN LEGE VOORRAAD IS GEEN GEBIED ZONDER CONGESTIE: zonder werkkopie is de uitkomst '
+        + 'ONBEKEND met de reden, nooit "er is ruimte".',
+    },
+    licentie: {
+      tekst: 'geen licentieverklaring bij de bron; de brondata-export wordt door de bron zelf aangeboden voor "nadere analyse"',
+      waar_gemeten: 'RECHTEN.capaciteitskaart en PER_GEBRUIKSVORM in scripts/rapport/capaciteit/bron.mjs; in deze ronde niet opnieuw gemeten',
+      voorwaarde: 'KLANTRAPPORT staat op TOEGESTAAN en SEO_PAGINA op GEWEIGERD. Een kenmerk uit deze route is dus NOOIT publiek.',
+    },
+    actualisatie: 'de scheduler hoort dagelijks te verversen; `actualisatie: {dagen: 1}` in integratiebeheer.mjs',
+    vult: [],
+    vult_overig: ['netcongestie', 'netuitbreidingen'],
+    kan_niet: [
+      'de aansluitwaarde of het gecontracteerde transportvermogen van een aansluiting',
+      'een gemeentelijke congestiekleur — die zou twee netvlakken samenvoegen',
+    ],
+  },
+
+  /* ----------------------------------------------------------------- 15 */
+  initiatievenregister: {
+    id: 'initiatievenregister',
+    titel: 'Eigen initiatievenregister — bekendmakingen uit het KOOP-repository',
+    bronnaam: 'KOOP SRU (officiële publicaties, Gemeenteblad)',
+    endpoint: 'data/initiatieven/initiatieven.json',
+    vraag: 'lokaal bestand',
+    kosten: KOSTEN.BULK_ALLE_GEBIEDEN,
+    moment: MOMENT.PER_RAPPORTAGE,
+    gemeten: {
+      datum: '2026-12-04',
+      verzoeken: 0,
+      bytes: 28900,
+      bytes_hoe: 'wc -c data/initiatieven/initiatieven.json, gemeten 4 december 2026',
+      objecten: 10,
+      objecten_hoe: 'het veld `opgenomen` in dat bestand, nagelezen tegen de lengte van `initiatieven`',
+      /* DIT IS HET GETAL DAT ERTOE DOET en het is met opzet geen 342. Het
+         register draagt tien bekendmakingen over ZES gemeenten; voor de andere
+         336 is de uitkomst ONBEKEND met de reden, en dat is geen nul. */
+      gebieden: 6,
+      gebieden_hoe: 'het aantal unieke `locatie.gemeentecode` over de tien opgenomen initiatieven, geteld 4 december 2026',
+      geweigerd: 2,
+      let_op:
+        'EEN LEEG ANTWOORD IS GEEN LEEG GEBIED. `initiatievenVoor()` geeft bij een gemeente zonder '
+        + 'treffer status ONBEKEND met de reden dat het register uitsluitend bekendmakingen bevat '
+        + 'die wij hebben opgehaald en getoetst. Wie dat als nul leest, beweert dat er in 336 '
+        + 'gemeenten niets speelt. '
+        + 'EN HET REGISTER WEIGERT ZELF: twee publicaties staan in `geweigerd` omdat hun soort niet '
+        + 'uit SOORTEN komt. Die horen niet in een profiel.',
+    },
+    licentie: {
+      tekst: 'CC0 1.0 — officiële publicaties via het KOOP-repository (repository.overheid.nl)',
+      waar_gemeten: 'het veld `licentie` in data/initiatieven/initiatieven.json, gelezen 4 december 2026',
+      voorwaarde: 'altijd met de publicatie-identificatie en de publicatiedatum erbij, en met een directe link naar de publicatie',
+    },
+    actualisatie: 'per oogstronde van het eigen register; het bestand draagt versie 1.0.0',
+    vult: [],
+    vult_overig: ['lokale_initiatieven', 'collectieve_oplossingen'],
+    kan_niet: [
+      'een uitspraak dat er in een gebied géén initiatief is',
+      'een telling van deelnemers of van opgesteld vermogen in een initiatief',
+    ],
+  },
 });
 
 /* ========================================================== DE KOSTENRAMING */

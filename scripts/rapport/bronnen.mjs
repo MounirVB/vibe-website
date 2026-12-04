@@ -529,6 +529,7 @@ export async function verblijfsobject(vboId) {
   if (!r.ok) {
     return omhulsel(STATUS.FOUT, null, {
       bron: 'PDOK BAG WFS', bron_url: url, waarom: `de bron gaf ${r.status || r.fout}`,
+      reden: redenVanBronuitslag(r),
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
@@ -537,6 +538,7 @@ export async function verblijfsobject(vboId) {
     return omhulsel(STATUS.ONBEKEND, null, {
       bron: 'PDOK BAG WFS', bron_url: url,
       waarom: `de BAG kent geen verblijfsobject met identificatie ${vboId}`,
+      reden: REDEN.GEEN_RESULTAAT,
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
@@ -576,6 +578,7 @@ export async function pand(pandId) {
   if (!r.ok) {
     return omhulsel(STATUS.FOUT, null, {
       bron: 'PDOK BAG WFS', bron_url: url, waarom: `de bron gaf ${r.status || r.fout}`,
+      reden: redenVanBronuitslag(r),
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
@@ -584,6 +587,7 @@ export async function pand(pandId) {
     return omhulsel(STATUS.ONBEKEND, null, {
       bron: 'PDOK BAG WFS', bron_url: url,
       waarom: `de BAG kent geen pand met identificatie ${pandId}`,
+      reden: REDEN.GEEN_RESULTAAT,
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
@@ -636,6 +640,13 @@ export async function dak(pandId) {
       waarom: nieuwbouw
         ? 'dit pand zit niet in de huidige 3DBAG-collectie; dat komt bij recente nieuwbouw voor en betekent niet dat er geen dak is'
         : `de bron gaf ${r.status || r.fout}`,
+      /* DE 404 IS HIER GEVAL 1 EN NIET GEVAL 5, en dat is de enige plek in deze
+         keten waar van `redenVanBronuitslag()` wordt afgeweken. Die functie
+         leest een 404 als een verdwenen endpoint — juist voor een VAST
+         endpoint. Hier staat de pandidentificatie in het pad, dus een 404 is
+         een antwoord OVER DIT PAND: het zit niet in deze collectieversie. Het
+         onderscheid stond al in `status` hierboven; alleen de code ontbrak. */
+      reden: nieuwbouw ? REDEN.GEEN_RESULTAAT : redenVanBronuitslag(r),
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
@@ -646,6 +657,7 @@ export async function dak(pandId) {
     return omhulsel(STATUS.ONBEKEND, null, {
       bron: '3DBAG', bron_url: url,
       waarom: 'de 3DBAG gaf geen attributen voor dit pand',
+      reden: REDEN.GEEN_RESULTAAT,
       herkomst: HERKOMST.VASTGESTELD_FEIT,
     });
   }
@@ -722,6 +734,14 @@ export async function opbrengst({ coordinaat, hoek = 35, azimut = 0, verlies = 1
   if (!r.ok || typeof ey !== 'number') {
     return omhulsel(STATUS.FOUT, null, {
       bron: 'PVGIS', bron_url: url, waarom: `de bron gaf ${r.status || r.fout || 'geen E_y'}`,
+      /* TWEE OORZAKEN IN ÉÉN TAK, EN ZIJ ZIJN NIET HETZELFDE GEVAL. Antwoordt
+         de dienst niet, dan is het een bronuitslag (geval 4, 5, 6 of 7).
+         Antwoordt hij netjes met HTTP 200 maar zonder `E_y`, dan is dat geval
+         1: de bron heeft iets gezegd en er zat geen bruikbaar getal in. Die
+         tweede vorm als storing melden, legt de oorzaak bij de dienst terwijl
+         er een geldig antwoord lag. De tak zelf blijft heel — alleen de code
+         onderscheidt nu de twee. */
+      reden: r.ok ? REDEN.GEEN_RESULTAAT : redenVanBronuitslag(r),
       herkomst: HERKOMST.INDICATIEVE_SCHATTING,
     });
   }

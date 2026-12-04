@@ -674,6 +674,243 @@ export function overlappendeGebieden(pc6rijen) {
   };
 }
 
+/* ============================================================================
+   HET TRANSPORTVORMENREGISTER AAN DE GEMETEN GEBIEDSSTAND
+   ----------------------------------------------------------------------------
+   HET GAT DAT HIER WORDT GEDICHT, gemeten op 4 december 2026.
+   `transportvormenVoor()` in netbeheerder-intelligence.mjs selecteert op
+   netbeheerdersleutel en op geografische beschikbaarheid. `geldtHier()` daar
+   kijkt naar gemeentecode en provincie en NIET naar de gemeten stand per
+   netvlak en per richting. Gevolg: een rapportage kan congestiemanagement,
+   een capaciteitsbeperkingscontract of een alternatief transportrecht
+   aanbieden in een gebied waar de gemeten stand geen enkele beperking laat
+   zien — of juist zwijgen waar hij wél knelt.
+
+   WAT DEZE FUNCTIE DAAROM DOET: zij legt de stand náást de vorm en zegt of de
+   stand de vorm ONDERSTEUNT. Zij kiest niets, zij verwijdert niets uit de
+   lijst en zij verzint geen urgentie.
+
+   ───────── DRIE DINGEN DIE HET REGISTER NIET DRAAGT, EN DUS GEMETEN ────────
+   GEEN RICHTING PER VORM. Gemeten over alle 39 vormen in
+   data/netbeheerders/transportvormen.json: NUL dragen een veld met `richting`,
+   `afname`, `opwek` of `teruglevering`. Een uitspraak als "deze vorm helpt bij
+   terugleverkrapte" zou hier dus verzonnen zijn. De gemeten stand reist
+   daarom PER RICHTING mee in de uitkomst, en de toeschrijving blijft aan de
+   lezer.
+
+   GEEN NETVLAK PER VORM. Idem: het register zegt niet of een vorm op het
+   middenspanningsnet van de regionale netbeheerder of op het
+   hoogspanningsnet van TenneT werkt. Daarom worden de netvlakken hier NIET
+   samengevoegd maar doorgegeven zoals `machineleesbareStand()` ze levert —
+   §17 verbiedt die samenvoeging uitdrukkelijk.
+
+   EEN GEMEENTE IS GEEN CAPACITEITSGEBIED. Komt de stand uit
+   `gebiedsstatusVoorGemeente()`, dan draagt zij vorm MEERDUIDIG en GEEN
+   richting. Dan is de uitkomst NIET_VASTGESTELD met die reden, en niet
+   "geen beperking".
+   ========================================================================== */
+
+/**
+ * Of een transportvorm een gemeten knelpunt NODIG heeft om hier zinnig te zijn.
+ *
+ * DIT IS ONZE INDELING EN GEEN VELD VAN DE BRON, en daarom staat zij hier met
+ * een reden per soort in plaats van als lijstje. De indeling gaat over de
+ * SOORT uit het register (`soort`), niet over de familie: de familie zegt
+ * welk product het is, de soort zegt wat voor instrument het is.
+ *
+ * `vraagt_knelpunt: true` betekent: deze vorm bestaat omdat er krapte is.
+ * Zonder gemeten krapte is er geen gemeten grond om hem hier aan te bieden —
+ * dat hij contractueel bestaat, blijft waar.
+ */
+export const SOORTGROND = Object.freeze({
+  congestiemanagement: {
+    vraagt_knelpunt: true,
+    waarom: 'congestiemanagement is de wettelijke reactie op een tekort aan transportcapaciteit; '
+      + 'zonder gemeten tekort is er niets te managen',
+  },
+  capaciteitsbeperkend: {
+    vraagt_knelpunt: true,
+    waarom: 'een capaciteitsbeperkingscontract ruilt capaciteit in voor een beperking, en die ruil '
+      + 'heeft alleen zin waar de capaciteit krap is',
+  },
+  flexdienst: {
+    vraagt_knelpunt: true,
+    waarom: 'een flexdienst wordt door de netbeheerder ingekocht om een knelpunt te verzachten',
+  },
+  tijdsgebonden: {
+    vraagt_knelpunt: true,
+    waarom: 'een tijdsgebonden transportrecht bestaat omdat de capaciteit niet op elk uur '
+      + 'beschikbaar is',
+  },
+  alternatief: {
+    vraagt_knelpunt: true,
+    waarom: 'een alternatief transportrecht is de route die de netbeheerder aanbiedt WANNEER een '
+      + 'regulier recht niet kan worden afgegeven',
+  },
+  regulier: {
+    vraagt_knelpunt: false,
+    waarom: 'een reguliere transportovereenkomst is de normale weg en hangt niet aan een knelpunt',
+  },
+  groepscontract: {
+    vraagt_knelpunt: false,
+    waarom: 'een groepscontract is een contractvorm tussen meer partijen; hij kan ook zonder '
+      + 'knelpunt worden gesloten',
+  },
+  collectief: {
+    vraagt_knelpunt: false,
+    waarom: 'een collectieve vorm is een samenwerkingsvorm en geen congestie-instrument',
+  },
+});
+
+/**
+ * De gemeten standen die een knelpunt AANTONEN, per richting.
+ *
+ * Leunt op `beperkt_afname` en `beperkt_teruglevering` uit
+ * `machineleesbareStand()`, en die zijn met opzet drie-waardig:
+ * true = ten minste één gemeten netvlak knelt, false = alle netvlakken gemeten
+ * en geen knelt, null = niet vastgesteld. Die drie worden hier NIET tot twee
+ * gemaakt; dat is precies de fout die GRIJS eerder als ruimte liet lezen.
+ */
+export const KNELPUNTSTAND = Object.freeze({
+  GEMETEN_KNELPUNT: 'GEMETEN_KNELPUNT',
+  GEMETEN_RUIMTE: 'GEMETEN_RUIMTE',
+  NIET_VASTGESTELD: 'NIET_VASTGESTELD',
+});
+
+function knelpuntstandUit(stand) {
+  if (!stand || typeof stand !== 'object') {
+    return {
+      stand: KNELPUNTSTAND.NIET_VASTGESTELD,
+      waarom: 'er is geen gemeten gebiedsstand meegegeven; een ontbrekende stand is geen gebied '
+        + 'zonder congestie',
+      per_richting: null,
+    };
+  }
+  if (stand.vorm === 'MEERDUIDIG') {
+    return {
+      stand: KNELPUNTSTAND.NIET_VASTGESTELD,
+      waarom: `deze stand gaat over ${stand.gebieden ?? 'meer dan één'} capaciteitsgebieden en `
+        + 'draagt daarom geen richting. Een gemeente is geen capaciteitsgebied en haar stand mag '
+        + 'niet tot één uitspraak worden samengevat.',
+      per_richting: null,
+    };
+  }
+  if (stand.vorm !== 'PER_RICHTING') {
+    return {
+      stand: KNELPUNTSTAND.NIET_VASTGESTELD,
+      waarom: `'${stand.vorm}' is geen bekende standvorm uit machineleesbareStand()`,
+      per_richting: null,
+    };
+  }
+  const perRichting = {
+    [RICHTING.AFNAME]: { beperkt: stand.beperkt_afname ?? null, netvlakken: stand.afname || {} },
+    [RICHTING.TERUGLEVERING]: {
+      beperkt: stand.beperkt_teruglevering ?? null, netvlakken: stand.teruglevering || {},
+    },
+  };
+  const waarden = Object.values(perRichting).map((r) => r.beperkt);
+  /* `true` GAAT VOOR `null`, en `null` GAAT VOOR `false`. Knelt één gemeten
+     richting, dan is er een knelpunt. Is er één richting niet vastgesteld en
+     knelt de andere niet, dan is "er is ruimte" onhoudbaar. */
+  if (waarden.some((b) => b === true)) {
+    return {
+      stand: KNELPUNTSTAND.GEMETEN_KNELPUNT,
+      waarom: 'ten minste één gemeten netvlak knelt in ten minste één richting',
+      per_richting: perRichting,
+    };
+  }
+  if (waarden.every((b) => b === false)) {
+    return {
+      stand: KNELPUNTSTAND.GEMETEN_RUIMTE,
+      waarom: 'alle netvlakken zijn in beide richtingen gemeten en geen enkele knelt',
+      per_richting: perRichting,
+    };
+  }
+  return {
+    stand: KNELPUNTSTAND.NIET_VASTGESTELD,
+    waarom: 'ten minste één netvlak draagt geen gemeten kleur. Eén gemeten TRANSPARANT naast een '
+      + 'GRIJS is geen ruimte.',
+    per_richting: perRichting,
+  };
+}
+
+/**
+ * Legt het transportvormenregister naast de gemeten gebiedsstand.
+ *
+ * @param {object[]} vormen de vormen uit `transportvormenVoor()` of
+ *   `transportvormenVoorGemeente()`; elk met `sleutel`, `soort` en `status`
+ * @param {object} stand    de uitkomst van `machineleesbareStand()`
+ * @returns {{knelpunt: object, vormen: object[], ondersteund: number,
+ *            zonder_gemeten_grond: number, onbekende_soorten: string[]}}
+ */
+export function koppelVormenAanStand(vormen, stand) {
+  const knelpunt = knelpuntstandUit(stand);
+  const lijst = Array.isArray(vormen) ? vormen : [];
+  const onbekendeSoorten = new Set();
+
+  const uit = lijst.map((v) => {
+    const grond = SOORTGROND[v?.soort];
+    if (!grond) {
+      /* EEN ONBEKENDE SOORT VALT NIET STIL DOOR NAAR "ondersteund". Dat is de
+         val waar deze repository eerder op is gevallen: een nieuwe waarde die
+         aan de goede kant van de streep belandt omdat niemand hem heeft
+         ingedeeld. */
+      onbekendeSoorten.add(String(v?.soort));
+      return {
+        sleutel: v?.sleutel ?? null,
+        soort: v?.soort ?? null,
+        vraagt_knelpunt: null,
+        gemeten_grond: false,
+        waarom: `'${v?.soort}' staat niet in SOORTGROND, dus of deze vorm een gemeten knelpunt `
+          + 'nodig heeft, is niet ingedeeld. Deel hem in voordat hij in een rapportage komt.',
+      };
+    }
+    if (!grond.vraagt_knelpunt) {
+      return {
+        sleutel: v.sleutel,
+        soort: v.soort,
+        vraagt_knelpunt: false,
+        /* EEN VORM DIE GEEN KNELPUNT NODIG HEEFT, HEEFT OOK GEEN GEMETEN
+           GROND NODIG. `gemeten_grond: true` zou hier suggereren dat de stand
+           hem ondersteunt, en dat doet de stand niet — hij doet er niets toe. */
+        gemeten_grond: true,
+        waarom: grond.waarom,
+      };
+    }
+    if (knelpunt.stand === KNELPUNTSTAND.GEMETEN_KNELPUNT) {
+      return {
+        sleutel: v.sleutel, soort: v.soort, vraagt_knelpunt: true, gemeten_grond: true,
+        waarom: `${grond.waarom}, en ${knelpunt.waarom}`,
+      };
+    }
+    return {
+      sleutel: v.sleutel, soort: v.soort, vraagt_knelpunt: true, gemeten_grond: false,
+      waarom: knelpunt.stand === KNELPUNTSTAND.GEMETEN_RUIMTE
+        ? `${grond.waarom}. Hier is echter gemeten dat ${knelpunt.waarom.toLowerCase()}, dus er is `
+          + 'geen gemeten grond om deze vorm in dit gebied als urgent aan te bieden. Dat hij '
+          + 'contractueel bestaat, blijft waar.'
+        : `${grond.waarom}. De stand is hier niet vastgesteld (${knelpunt.waarom}), dus er is geen `
+          + 'gemeten grond — en ook geen gemeten weerlegging.',
+    };
+  });
+
+  return {
+    knelpunt,
+    vormen: uit,
+    ondersteund: uit.filter((x) => x.gemeten_grond === true).length,
+    zonder_gemeten_grond: uit.filter((x) => x.gemeten_grond === false).length,
+    onbekende_soorten: [...onbekendeSoorten],
+    /* HET VOORBEHOUD DAT UIT HET REGISTER ZELF VOLGT, en dat hier niet mag
+       worden weggelaten: zonder richting en zonder netvlak per vorm is deze
+       koppeling een ONDERSTEUNING en geen toewijzing. */
+    voorbehoud:
+      'Het transportvormenregister draagt per vorm geen richting en geen netvlak — gemeten over '
+      + 'alle 39 vormen: nul. Deze koppeling zegt dus of de gemeten gebiedsstand een vorm '
+      + 'ondersteunt, en nooit dat een vorm een specifieke richting of een specifiek netvlak '
+      + 'oplost. De gemeten stand staat per richting in `knelpunt.per_richting`.',
+  };
+}
+
 /** Of een gemeten gebiedsstatus volledig is: beide netvlakken bekend. */
 export function volledigheidVanKoppeling(gebieden) {
   const netvlakken = new Set((gebieden || []).map((g) => g.gebied?.netvlak).filter(Boolean));
