@@ -611,10 +611,25 @@ ${punten.map((p, i) => `${i + 1}. **${p}**`).join('\n')}
 
 ${losse.map((p) => `- ${p}`).join('\n') || '_niet uit de paragraaf te snijden; zie de opdracht zelf._'}
 
-Samen **${punten.length + losse.length}**. Dat verklaart de twee getallen die in de
-dekkingsanalyses naast elkaar staan — "2 van de 12" voor de acceptatieregel en
-"zes van de tien" voor de opsomming: twee noemers voor twee verschillende
-verzamelingen, en beide kloppen.
+## De twee noemers, en waarom zij elkaar niet tegenspreken
+
+Geteld in de opdracht zelf: **${punten.length}** opsommingspunten onder "Realiseer:" en
+**${losse.length}** losse zinnen die met een hoofdletter beginnen en op een punt eindigen.
+In de dekkingsanalyses staan twee noemers naast elkaar — *"zes van de tien"*
+voor de opsomming en *"2 van de 12"* voor de acceptatieregel — en zij gaan over
+twee verschillende verzamelingen:
+
+- **tien** is de opsomming hierboven, letterlijk;
+- **twaalf** is die tien plus de twee losse zinnen die een VERPLICHTING
+  uitspreken. De derde losse zin stelt vast DAT GEO bindend is; dat is een
+  status en geen opdracht om iets te realiseren, en zij telt daarom niet mee.
+  De drie zinnen staan hierboven, zodat die splitsing na te lopen is in plaats
+  van op gezag te moeten worden aangenomen.
+
+Een naïeve telling komt op ${punten.length + losse.length} uit door die derde zin mee te nemen. Dat is
+niet de maat die §25 aanlegt, en \`scripts/geo/test/paragraaf-25-dekking.test.mjs\`
+gebruikt hem ook niet: die bundel meet twaalf verplichtingen, één meting per
+verplichting.
 
 ## Wat hier NIET wordt beweerd
 

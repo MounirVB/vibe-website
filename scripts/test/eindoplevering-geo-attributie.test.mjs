@@ -44,16 +44,26 @@ import { SCHAKELS } from '../seo/analytics/keten.mjs';
 const WORTEL = resolve(import.meta.dirname, '..', '..');
 const OPDRACHT = join(WORTEL, 'docs', 'strategisch-dossier', '01-opdracht-final-completion.md');
 
-/** De tien punten die §25 onder "Realiseer:" opsomt, uit de opdracht zelf. */
-function punten25() {
+/** Het blok van §25 uit de opdracht, zonder de kop. */
+function blok25() {
   const regels = readFileSync(OPDRACHT, 'utf8').split('\n');
   const start = regels.findIndex((r) => /^##\s*25\./.test(r));
   assert.notEqual(start, -1, 'paragraaf 25 staat niet in de opdracht; dan meet deze bundel niets');
   const rest = regels.slice(start + 1);
   const eind = rest.findIndex((r) => /^##\s/.test(r));
-  return (eind === -1 ? rest : rest.slice(0, eind))
+  return eind === -1 ? rest : rest.slice(0, eind);
+}
+
+/** De tien punten die §25 onder "Realiseer:" opsomt, uit de opdracht zelf. */
+function punten25() {
+  return blok25()
     .filter((r) => /^-\s+\S/.test(r))
     .map((r) => r.replace(/^-\s+/, '').replace(/\.\s*$/, '').trim());
+}
+
+/** De losse normatieve zinnen van §25 — zij horen bij de verplichtingen. */
+function losse25() {
+  return blok25().filter((r) => /^[A-Z]/.test(r) && /\.\s*$/.test(r)).map((r) => r.trim());
 }
 
 /** Vult één onderdeel in een wegwerpmap en geeft de bestanden met hun inhoud. */
@@ -139,6 +149,32 @@ describe('18-geo-implementatie draagt een GEO-dossier en niet alleen SEO', () =>
     assert.ok(/NIET GEDEKT|niet volledig|GEDEELTELIJK|ONGEDEKT/i.test(inhoud.alles)
       || /\bPASS\b/.test(inhoud.alles),
       'het onderdeel noemt per punt geen stand; een dossier zonder standen leest als "alles klaar"');
+  });
+
+  test('de twee noemers worden met GETELDE getallen uitgelegd, en de derde zin benoemd', () => {
+    /* DE TEGENSPRAAK UIT HET REGISTER, EN MIJN EIGEN MISREKENING ERBIJ. De
+       dekkingsanalyses zetten "2 van de 12" en "zes van de tien" naast elkaar.
+       Mijn eerste telling kwam op DERTIEN uit — tien opsommingspunten plus
+       drie losse zinnen — en op die grond zou de twaalf niet na te rekenen
+       zijn. Dat was de telling en niet de paragraaf: de derde losse zin stelt
+       vast DAT GEO bindend is en spreekt geen verplichting uit.
+
+       Een patroon kan dat verschil niet zien, en daarom moet het document het
+       BENOEMEN in plaats van een getal te poneren. Deze regel eist dat het
+       document beide getelde aantallen draagt — zodat zij meelopen als de
+       paragraaf verandert — en dat het de derde zin uitlegt. */
+    const n = punten25().length;
+    const l = losse25().length;
+    const doc = inhoud.bestanden.find((b) => b.naam === 'geo-implementatie.md');
+    assert.ok(doc, 'geo-implementatie.md ontbreekt in het onderdeel');
+    assert.ok(doc.tekst.includes(`**${n}**`) && doc.tekst.includes(`**${l}**`),
+      `het document noemt de getelde aantallen (${n} opsommingspunten, ${l} losse zinnen) niet; `
+      + 'dan lopen zij niet mee als §25 verandert');
+    assert.match(doc.tekst, /derde losse zin/,
+      'het document legt niet uit waarom de noemer twaalf is en niet dertien; dan staan er twee '
+      + 'getallen naast elkaar zonder dat de lezer de splitsing kan nalopen');
+    assert.ok(doc.tekst.includes(`op ${n + l} uit`),
+      `het document benoemt de naïeve telling (${n + l}) niet als zodanig`);
   });
 
   test('de SEO-stukken blijven erin staan, maar als SEO benoemd', () => {
