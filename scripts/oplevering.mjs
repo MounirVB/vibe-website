@@ -280,6 +280,20 @@ export const METINGEN = [
     opdracht: ['docs/strategisch-dossier/zevenmeting.mjs'],
     wat: 'de §7-hermeting: raakt de genoemde toets de genoemde implementatie, of is de verwijzing decoratief',
   },
+  {
+    /* §16: de gemeentepagina's over dertien aspecten, met een uitslag in vier
+       gradaties. Deze meting PUBLICEERT NIETS — zij verzet geen route en raakt
+       het publicatiebesluit niet aan; dat is een eis van §16 en er staat een
+       toets op de code die het bewijst.
+
+       Zij blokkeert op een GEBLOKKEERDE pagina en op een ontbrekend bestand,
+       maar NIET op een pagina die inhoudelijk klopt en nog niet publicatieklaar
+       is: dat is een toestand van de release, geen defect. Juist dat
+       onderscheid is wat §16 vraagt. */
+    naam: 'gemeentepoort', bestand: 'gemeentepoort.txt', blokkeert: true,
+    opdracht: ['scripts/seo/gemeentepoort.mjs'],
+    wat: 'de §16-controle van de gemeentepagina\'s: dertien aspecten per pagina, vier gradaties, zonder iets te publiceren',
+  },
 ];
 
 export function meet({ map, snel = false }) {

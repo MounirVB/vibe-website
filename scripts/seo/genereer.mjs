@@ -164,7 +164,12 @@ const famOp = new Map(opl.families.map((f) => [f.slug, f]));
    datum noemt. */
 const BRON = {
   vestigingen: { naam: `CBS, tabel ${'81575NED'} — vestigingen van bedrijven per gemeente`, url: 'https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table', datum: vestBron.bron_datum },
-  terreinen: { naam: 'IBIS Bedrijventerreinen (Interprovinciaal Overleg, CC0)', url: 'https://data.overheid.nl/dataset/35825-ligging-bedrijventerreinen', datum: terrBron.bron_datum },
+  /* De URL komt UIT HET REGISTER dat de licentie vastlegt, niet uit een
+     letterlijke waarde hier. Tot 4 december 2026 stond zij hier hardgecodeerd
+     terwijl `data/bewijs/bedrijventerreinen.json` de licentie in proza noemde;
+     de §16-poort kon de aangehaalde bron toen niet aan een licentie koppelen.
+     Eén plek voor het kenmerk betekent dat die twee niet meer uiteen kunnen lopen. */
+  terreinen: { naam: 'IBIS Bedrijventerreinen (Interprovinciaal Overleg, CC0)', url: terrBron.licentie_registratie_url, datum: terrBron.bron_datum },
   netbeheer: { naam: 'Netbeheergebieden elektriciteit, Stichting Mijnaansluiting.nl', url: 'https://data.overheid.nl/dataset/81000-netbeheergebieden-elektriciteit--gas--media--riolering--warmte-en-water', datum: nbBron.bron_datum },
   geo: { naam: 'CBS gemeente-indeling 2026 / PDOK Bestuurlijke Grenzen', url: 'https://www.pdok.nl/', datum: '2026-10-10' },
   bedrijfstakken: {

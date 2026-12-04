@@ -94,7 +94,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('de achttien metingen dekken de poorten die dit project heeft gebouwd', () => {
+  test('de twintig metingen dekken de poorten die dit project heeft gebouwd', () => {
     /* De verwachting staat als literal: een poort die stil uit deze lijst
        verdwijnt, is een poort die niet meer in het opleverpakket zit.
 
@@ -146,14 +146,27 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
                               verwijzingen goed. De tekstroute slaat de
                               registerbestanden nu over.
 
-       Deze haak is vier keer eerder omgedraaid en dat hoort zo: hij is er om
+       VAN NEGENTIEN NAAR TWINTIG, Final Acceptance Order §16:
+
+         gemeentepoort        §16 — de gemeentepagina's over dertien aspecten,
+                              in vier gradaties. Drie van die dertien aspecten
+                              zaten in de eerste versie fout en gaven alle drie
+                              een VALSE bevinding: `areaserved` vroeg precies de
+                              claim terug die de GEO-review als ongegrond had
+                              geschrapt, `metadata` leidde de gemeentenaam uit
+                              de slug af ("Aa En Hunze"), en `licentiepoort`
+                              vergeleek het domein terwijl een register het
+                              API-endpoint vastlegt en een pagina de
+                              mensleesbare vindplaats aanhaalt.
+
+       Deze haak is vijf keer eerder omgedraaid en dat hoort zo: hij is er om
        een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
-      'gebiedsprofielen', 'geheimenscan', 'herstelproef', 'matrixvalidatie',
-      'mutatie-releasepoorten', 'platform', 'publiek-artefact', 'qa-host',
-      'releasebranch', 'requirements', 'reviewrol', 'schaalbaarheid',
-      'secretaudit', 'suite', 'zevenmeting',
+      'gebiedsprofielen', 'geheimenscan', 'gemeentepoort', 'herstelproef',
+      'matrixvalidatie', 'mutatie-releasepoorten', 'platform',
+      'publiek-artefact', 'qa-host', 'releasebranch', 'requirements',
+      'reviewrol', 'schaalbaarheid', 'secretaudit', 'suite', 'zevenmeting',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 

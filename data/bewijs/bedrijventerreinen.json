@@ -4,6 +4,8 @@
   "bron_url": "https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=WarmteAtlas:IBISbedrijventerreinen&outputFormat=application/json&propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,GEM_CODES,HA_BRUTO,HA_NETTO,HA_TOTTUIT,WLOC_TYPE",
   "bron_datum": "2026-10-10",
   "licentie": "De registratie op data.overheid.nl (ligging bedrijventerreinen, Interprovinciaal Overleg) vermeldt CC-0 1.0. Op het WFS-endpoint staat geen licentieverklaring.",
+  "_licentie_registratie_url": "De URL van de registratie waar de licentie hierboven op doelt. Tot 4 december 2026 stond deze alleen in scripts/seo/genereer.mjs als bronverwijzing, en noemde de licentieverklaring hier de registratie wel bij naam maar niet bij kenmerk. De gemeentepoort van §16 kon de aangehaalde bron daardoor niet aan deze licentie koppelen: 337 pagina's halen dataset 35825 aan en het register zei 'ligging bedrijventerreinen'. Nu staat het kenmerk aan beide kanten, en leest de generator het hier.",
+  "licentie_registratie_url": "https://data.overheid.nl/dataset/35825-ligging-bedrijventerreinen",
   "scope": "BEDRIJVENTERREIN",
   "stabiele_sleutel": "CBS-gemeentecode (GEM_CODES zonder 'GM')",
   "features_in_bron": 3744,
