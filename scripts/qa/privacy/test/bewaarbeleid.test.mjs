@@ -611,6 +611,42 @@ describe('een sleutel hoort niet in de uitvoer van een proces', () => {
     assert.equal(u.treffers.length, 0);
   });
 
+  /* ==========================================================================
+     EEN FIXTURE IN EEN STRING IS GEEN GEBRUIK VAN EEN OMGEVINGSVARIABELE
+     --------------------------------------------------------------------------
+     Deze toets viel op 4 december 2026 om op `SLEUTEL`. Die variabele bestaat
+     niet: de treffer stond in `scripts/release/test/secretaudit-inhoud.test.mjs`
+     als de STRING
+
+         'export const SLEUTEL = process.env.SLEUTEL;\n'
+
+     — de inhoud van een bestand dat die toets in een WEGWERP-repo schrijft om
+     te bewijzen dat de secretaudit zo'n regel vindt. De scan las dus de
+     testdata van een andere toets als een echte omgevingsvariabele.
+
+     Dat is in deze repository de ELFDE keer dat een poort zijn eigen
+     meetmateriaal meet, en de oplossing is elke keer dezelfde vorm: leg de
+     regel op CODE en niet op TEKST. Voor commentaar bestaat
+     `zonderCommentaar()`; voor stringliteralen is er niets, dus staat die
+     stap hier.
+
+     WAAROM NIET "sla toetsbestanden over": een echte omgevingsvariabele die
+     alleen in een toets wordt gelezen, is nog steeds een variabele die in de
+     lijst hoort. De stringgrens is de juiste scheiding, niet de bestandsnaam.
+     ======================================================================== */
+  /** De bron zonder stringliteralen en zonder commentaar. */
+  function alleenCode(tekst) {
+    const zonderBlok = tekst.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    const zonderRegel = zonderBlok.split('\n').map((r) => r.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
+    /* Strings in één keer weg, met de ontsnappingen erin. Drie soorten, en de
+       template moet mee: een fixture staat er even vaak in als in een gewone
+       string. */
+    return zonderRegel
+      .replace(/'(?:\\.|[^'\\\n])*'/g, "''")
+      .replace(/"(?:\\.|[^"\\\n])*"/g, '""')
+      .replace(/`(?:\\.|[^`\\])*`/g, '``');
+  }
+
   test('de lijst met sleutelvariabelen dekt elke geheime variabele in de boom', () => {
     /* Zelfde meting als het commando in de bronuitleg, maar nu als toets.
        Komt er een vijfde geheime variabele bij, dan valt deze toets om en
@@ -618,7 +654,7 @@ describe('een sleutel hoort niet in de uitvoer van een proces', () => {
     const namen = new Set();
     for (const map of ['api', 'scripts', 'aanvraag']) {
       for (const pad of alleBronnen(join(WORTEL_REPO, map))) {
-        const tekst = readFileSync(pad, 'utf8');
+        const tekst = alleenCode(readFileSync(pad, 'utf8'));
         for (const m of tekst.matchAll(/process\.env\.([A-Z0-9_]*(?:SLEUTEL|KEY|TOKEN|SECRET|WACHTWOORD|PASS)[A-Z0-9_]*)/g)) {
           namen.add(m[1]);
         }
@@ -626,6 +662,23 @@ describe('een sleutel hoort niet in de uitvoer van een proces', () => {
     }
     const gemist = [...namen].filter((n) => !bewaar.SLEUTELVARIABELEN.includes(n));
     assert.deepEqual(gemist, [], `niet in SLEUTELVARIABELEN: ${gemist.join(', ')}`);
+    /* En de scan moet WEL iets vinden; vond hij niets, dan meet deze toets
+       alleen nog zijn eigen stringfilter. */
+    assert.ok(namen.size >= 3,
+      `de scan vond ${namen.size} geheime variabele(n); dat is te weinig om een meting te zijn — `
+      + 'controleer of `alleenCode()` niet te veel wegfiltert');
+  });
+
+  test('een fixture in een string telt NIET als gebruik, een echte aanroep WEL', () => {
+    /* De regel uit de bevinding van 4 december 2026, beide kanten op. */
+    const metFixture = "writeFileSync(p, 'export const X = process.env.PROEF_SLEUTEL;');";
+    const metGebruik = 'const x = process.env.PROEF_SLEUTEL;';
+    const vind = (t) => [...alleenCode(t).matchAll(/process\.env\.([A-Z0-9_]*SLEUTEL[A-Z0-9_]*)/g)].map((m) => m[1]);
+    assert.deepEqual(vind(metFixture), [],
+      'een omgevingsvariabele binnen een STRING is testmateriaal en geen gebruik; die treffer maakte\n'
+      + 'deze toets rood op een variabele die niet bestaat');
+    assert.deepEqual(vind(metGebruik), ['PROEF_SLEUTEL'],
+      'een ECHTE aanroep buiten een string moet wel worden gevonden; anders meet de scan niets');
   });
 });
 

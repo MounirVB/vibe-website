@@ -79,7 +79,7 @@ describe('--scope16 is een poort die een mens kan draaien', () => {
 });
 
 describe('--seo-uitvoer geeft voorSeo() een productieaanroeper', () => {
-  test('zij schrijft de SEO-projectie van één gemeente naar een opgegeven pad', () => {
+  test('zij schrijft de SEO-projectie van één gemeente naar een opgegeven pad', async () => {
     const map = mkdtempSync(join(tmpdir(), 'vibe-seo-uit-'));
     mappen.push(map);
     const doel = join(map, 'seo.json');
@@ -94,19 +94,46 @@ describe('--seo-uitvoer geeft voorSeo() een productieaanroeper', () => {
     assert.ok(Array.isArray(g.kenmerken), 'de §16-kenmerken ontbreken in de projectie');
     assert.ok(g.kenmerken.some((k) => k.veld16 === 9),
       'de netbeheerder (§16-veld 9) staat niet in de SEO-projectie');
-    /* DE WEIGERINGENLIJST REIST MEE, OOK WANNEER ZIJ LEEG IS. Zonder dat veld
+    /* ======================================================================
+       DE WEIGERINGENLIJST REIST MEE, OOK WANNEER ZIJ LEEG IS. Zonder dat veld
        leest een kortere projectie als een kleiner gebied.
 
-       EN ZIJ IS HIER WERKELIJK LEEG, gemeten: Arnhem draagt vier openbare
-       velden en twee openbare kenmerken, en geen enkel GEVULD gegeven dat
-       geweerd moet worden. `geweerd` gaat namelijk over gevulde gegevens die
-       niet openbaar mogen; een VERVALLEN gegeven staat er niet in — dat is
-       geen weigering maar een ontbrekende meting. De weigering zelf wordt
-       gemeten in `area16-naad.test.mjs`, met een congestiestand uit de
-       gemeten voorraadfixture. */
+       MAAR OF ZIJ LEEG IS, HANGT AF VAN DE OMGEVING — en deze bewering stond
+       als `deepEqual(g.geweerd, [])` met de toelichting "zij is hier werkelijk
+       leeg, gemeten". Dat was waar in de worktree waarin zij is geschreven, en
+       onwaar in de hoofdwerkboom.
+
+       DE OORZAAK IS `.sync/`. Die map is genegeerd, dus een VERSE worktree
+       heeft geen capaciteitsvoorraad en levert geen `netcongestie` en geen
+       `netuitbreidingen`. In de hoofdwerkboom staat die voorraad wél, en dan
+       dragen die twee kenmerken een gevulde waarde die NIET openbaar mag —
+       `publiek: false` in het kenmerkenboek — dus komen zij terecht in
+       `geweerd`. Dat is precies wat die lijst moet doen.
+
+       De toets meet daarom nu de KOPPELING in plaats van een momentopname:
+       zonder voorraad hoort de lijst leeg te zijn, met voorraad hoort zij
+       precies de twee niet-publieke voorraadkenmerken te dragen. Beide
+       richtingen zijn deterministisch, en de tweede is scherper dan de oude
+       pin — zij bewijst dat de weigering wérkt in plaats van dat er niets te
+       weigeren was.
+       ====================================================================== */
     assert.ok(Array.isArray(g.geweerd), 'het veld `geweerd` ontbreekt in de uitvoer');
-    assert.deepEqual(g.geweerd, [],
-      `Arnhem draagt zonder capaciteitsvoorraad geen te weren gegeven; gemeten: ${JSON.stringify(g.geweerd)}`);
+    const { bestandenUitVoorraad } = await import('../../capaciteit/voorraad.mjs');
+    const heeftVoorraad = bestandenUitVoorraad() !== null;
+    const geweerdeVelden = g.geweerd.map((x) => x.veld).sort();
+    if (heeftVoorraad) {
+      assert.deepEqual(geweerdeVelden, ['netcongestie', 'netuitbreidingen'],
+        'met een capaciteitsvoorraad horen precies de twee niet-publieke voorraadkenmerken te worden '
+        + `geweerd uit een OPENBARE projectie. Gemeten: ${JSON.stringify(g.geweerd)}. Staat er minder, `
+        + 'dan lekt een gegeven waarvoor geen publicatierecht is gemeten.');
+      for (const x of g.geweerd) {
+        assert.match(x.waarom, /niet als publiek gemerkt/,
+          `de weigering van '${x.veld}' noemt geen grond; een weigering zonder grond is niet na te lezen`);
+      }
+    } else {
+      assert.deepEqual(g.geweerd, [],
+        `zonder capaciteitsvoorraad draagt Arnhem geen te weren gegeven; gemeten: ${JSON.stringify(g.geweerd)}`);
+    }
   });
 
   test('en met --droog schrijft zij niets', () => {

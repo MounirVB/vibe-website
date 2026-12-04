@@ -123,8 +123,49 @@ describe('een bewaard gebiedsprofiel draagt na verrijking §16-kenmerken', () =>
   test('metKenmerken bestaat en levert alle acht kenmerken op een echt profiel', async () => {
     const p = await verrijkt('GM0202@2026.json', '0202');
     assert.equal(Object.keys(p.kenmerken).length, 8);
-    assert.deepEqual(p.kenmerkdekking.velden16_gevuld, [7, 9],
-      `Arnhem hoort §16-veld 7 en 9 te dragen; gemeten: ${JSON.stringify(p.kenmerkdekking.velden16_gevuld)}`);
+
+    /* ======================================================================
+       DE GEVULDE VELDEN HANGEN AF VAN DE OMGEVING, EN DAT MAG EEN TOETS NIET
+       VASTPINNEN.
+       ----------------------------------------------------------------------
+       Deze bewering stond op `deepEqual(…, [7, 9])` en werd rood bij de
+       integratie: gemeten `[7, 9, 10, 11]`. Dat was GEEN defect maar meer
+       dekking — velden 10 (`netcongestie`) en 11 (`netuitbreidingen`) komen
+       uit `capaciteitskaart_voorraad`, en die voorraad was aanwezig.
+
+       Op een machine ZONDER die voorraad zijn er twee, met de voorraad vier.
+       Een `deepEqual` op de volledige lijst is daarmee een toets die op de ene
+       machine groen is en op de andere rood — en een intermitterende toets is
+       erger dan een ontbrekende: hij leert de lezer opnieuw draaien in plaats
+       van kijken.
+
+       De toets splitst daarom in twee beweringen die BEIDE deterministisch
+       zijn: de velden die altijd kunnen (7 en 9) horen er altijd te zijn, en
+       de voorraadvelden (10 en 11) horen er te zijn PRECIES wanneer de
+       voorraad er is. Dat tweede is scherper dan de oude pin, want het meet
+       de koppeling in plaats van een momentopname ervan.
+       ====================================================================== */
+    const gevuld = p.kenmerkdekking.velden16_gevuld;
+    const { bestandenUitVoorraad } = await import('../../capaciteit/voorraad.mjs');
+    const heeftVoorraad = bestandenUitVoorraad() !== null;
+
+    for (const veld of [7, 9]) {
+      assert.ok(gevuld.includes(veld),
+        `§16-veld ${veld} hoort ALTIJD gevuld te zijn voor Arnhem — het komt niet uit de `
+        + `capaciteitsvoorraad. Gemeten: ${JSON.stringify(gevuld)}`);
+    }
+    for (const veld of [10, 11]) {
+      assert.equal(
+        gevuld.includes(veld), heeftVoorraad,
+        `§16-veld ${veld} komt uit capaciteitskaart_voorraad en hoort dus gevuld te zijn PRECIES `
+        + `wanneer die voorraad er is. Voorraad aanwezig: ${heeftVoorraad}; veld gevuld: `
+        + `${gevuld.includes(veld)}. Gemeten lijst: ${JSON.stringify(gevuld)}`,
+      );
+    }
+    /* En niets BUITEN die vier, anders glipt een nieuw veld stil mee. */
+    assert.deepEqual([...gevuld].sort((a, b) => a - b).filter((v) => ![7, 9, 10, 11].includes(v)), [],
+      `er is een §16-veld gevuld dat deze toets niet kent: ${JSON.stringify(gevuld)}. Komt er een `
+      + 'veld bij, werk deze toets dan bij in plaats van hem te verruimen.');
   });
 
   test('metKenmerken weigert een sleutel die niet in het kenmerkenboek staat', () => {

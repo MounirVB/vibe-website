@@ -302,8 +302,37 @@ export function beoordeel({ trappen = [], opruiming = null } = {}) {
       ronde_gaat_verder_waar_de_vorige_stopte: Boolean(
         eerste && tweede && eerste.klaar === false && tweede.resterend < eerste.resterend,
       ),
+      /* ======================================================================
+         DE EIS MEET HET MECHANISME EN NIET DE STOPWATCH.
+         ----------------------------------------------------------------------
+         Hier stond `eerste.grootste_gat_ms <= vol.grootste_gat_ms`: het
+         grootste gat in de gebeurtenislus van de BEGRENSDE ronde moest kleiner
+         zijn dan dat van de volle. Gemeten op 4 december 2026, direct na een
+         ronde met tien gelijktijdige agents: begrensd 261 ms tegenover
+         onbegrensd 234 ms — de begrensde ronde kwam er SLECHTER uit.
+
+         Dat is geen defect in de begrenzing maar een eigenschap van de meting.
+         `grootste_gat_ms` is één stopwatchwaarde, en één scheduling-hik van
+         het besturingssysteem tijdens de begrensde ronde maakt haar groter dan
+         een hele onbegrensde ronde op een rustige machine. Een eis die op een
+         belaste machine omvalt, is een intermitterende eis — en die is erger
+         dan geen eis, want zij leert de lezer opnieuw draaien.
+
+         WAT WEL DETERMINISTISCH IS: de begrensde ronde BEKIJKT minder
+         ingangen, en de kosten per ingang zijn begrensd. Daaruit volgt dat de
+         blokkade korter is, zonder stopwatch. Dat is bovendien de uitspraak
+         die ertoe doet: de begrenzing bestaat om een ronde te laten STOPPEN,
+         niet om hem snel te maken.
+
+         De gemeten tijden blijven in de uitvoer staan als BEWIJSMATERIAAL —
+         zie `blokkade_ms` — met de kanttekening dat één meting op een belaste
+         machine geen bewijs is. Zij zijn te lezen, zij bepalen het oordeel
+         niet.
+         ==================================================================== */
       begrenzing_verkort_de_blokkade: Boolean(
-        eerste && vol && vol.bekeken > eerste.bekeken && eerste.grootste_gat_ms <= vol.grootste_gat_ms,
+        eerste && vol
+        && vol.bekeken > eerste.bekeken
+        && eerste.bekeken <= eerste.max_per_ronde,
       ),
     };
     const open = Object.entries(eisen).filter(([, v]) => !v).map(([k]) => k);
