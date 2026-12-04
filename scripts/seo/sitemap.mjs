@@ -23,6 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOST, url, bestand } from './lib/paden.mjs';
+import { robotsMetSitemap } from './lib/robots.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wortel = resolve(hier, '..', '..');
@@ -182,39 +183,52 @@ ${deelbestanden
 `;
 writeFileSync(resolve(wortel, 'sitemap.xml'), xml);
 
-/* robots.txt — de sitemapverwijzing moet naar de host die 200 geeft, en de
-   bouwinvoer hoort geen crawlbudget te kosten. De staticfile-host serveert de
-   hele repowortel, dus data/, scripts/, docs/ en intelligence/ zijn publiek
-   opvraagbaar. Daar staat niets geheims in — .env en backups/ zijn genegeerd en
-   de geheimenscan draait in CI — maar het is samen enkele megabytes JSON,
-   Markdown en broncode die geen zoekresultaat horen te worden.
+/* ============================================================================
+   robots.txt — ALLEEN DE SITEMAPREGEL, nooit het hele bestand
+   ----------------------------------------------------------------------------
+   Dit script schreef hier een volledige robots.txt van achttien regels. Dat
+   ging op 4 december 2026 mis, en de vorm is leerzaam genoeg om op te schrijven:
+   TWEE SCHRIJVERS OP ÉÉN BESTAND.
 
-   LET OP: dit is GEEN toegangsbeperking. robots.txt vraagt een crawler iets;
-   het houdt niemand tegen. De beveiliging van het platform zit in de
-   authenticatie van het dashboard en in de rechten op de database, niet hier. */
-const robots = `User-agent: *
-Allow: /
+   robots.txt was ondertussen met de hand uitgebreid tot 111 regels — drie
+   crawlergroepen, de antwoordmachines bij naam, een `Content-Signal`-regel, en
+   zeven interne mappen op Disallow in plaats van vijf. Er staan toetsen op elk
+   van die onderdelen. Eén ketenrun langs `bouw.mjs` zette het bestand terug op
+   achttien regels, en zes toetsen werden rood: de helft van de inhoud was weg.
 
-# Bouwinvoer, geen inhoud. Deze mappen worden door de statische host wel
-# geserveerd maar horen niet gecrawld te worden:
-#   data/         het routeregister, de geo- en bewijsdata en de inhoudsbestanden
-#   scripts/      de generator en de poorten
-#   docs/         interne ontwerp- en redactiedocumentatie
-#   intelligence/ de broncode van het intelligenceplatform
-Disallow: /data/
-Disallow: /scripts/
-Disallow: /docs/
-Disallow: /api/
-Disallow: /intelligence/
+   De schrijver wist niet wat hij overschreef, en dat kan hij ook niet weten.
+   Wat hij WEL hoort te weten is het sitemapadres — dat volgt uit de sitemaps
+   die hij net zelf heeft geschreven. Dus dat is wat hij nog aanraakt.
 
-# Sitemap op de host die zelf 200 geeft. De apex vibeenergy.nl stuurt met 301
-# door naar www; een sitemapverwijzing naar een doorverwijzing is onnodig.
-Sitemap: ${HOST}/sitemap.xml
-`;
-writeFileSync(resolve(wortel, 'robots.txt'), robots);
+   Bestaat robots.txt niet, dan schrijft hij wel een volledig bestand: een site
+   zonder robots.txt is slechter af dan een site met een minimale. Maar een
+   BESTAAND bestand wordt alleen op zijn `Sitemap:`-regels bijgewerkt, en de
+   rest blijft letterlijk staan.
+   ========================================================================== */
+const robotsPad = resolve(wortel, 'robots.txt');
+const robotsUit = robotsMetSitemap(
+  existsSync(robotsPad) ? readFileSync(robotsPad, 'utf8') : null,
+  `Sitemap: ${HOST}/sitemap.xml`,
+);
+const robotsHoe = robotsUit.hoe;
+if (!existsSync(robotsPad) || readFileSync(robotsPad, 'utf8') !== robotsUit.inhoud) {
+  /* HET PAD STAAT HIER LETTERLIJK, en niet als `robotsPad`. Dat is geen
+     doublure maar een eis van de afhankelijkheidsgraaf: `uitvoerpaden()` in
+     scripts/sync/graaf.mjs leest de tekst binnen de schrijfactie, en
+     `padbindingen()` bewaart alleen constanten waarvan het pad met `data/` of
+     `scripts/` begint. `robots.txt` staat in de wortel en viel daar dus buiten.
+
+     Gemeten gevolg toen hier `writeFileSync(robotsPad, …)` stond:
+     `uitvoerpaden('scripts/seo/sitemap.mjs')` gaf alleen nog `sitemap.xml`, en
+     de graaf hield dit script voor iets wat robots.txt niet schrijft. De kop van
+     `uitvoerpaden()` noemt juist dit bestand als de reden dat die functie
+     bestaat — "zonder deze functie leest hij als een keuring, iets wat je mag
+     overslaan". */
+  writeFileSync(resolve(wortel, 'robots.txt'), robotsUit.inhoud);
+}
 
 console.log(`sitemap.xml : sitemapindex met ${deelbestanden.length} deelbestand(en), samen ${totaalUrls} URL's`);
 for (const d of deelbestanden) console.log(`  ${d.naam.padEnd(26)} ${String(d.aantal).padStart(5)} URL's · lastmod ${d.lastmod}`);
-console.log(`robots.txt  : sitemap op ${HOST}`);
+console.log(`robots.txt  : sitemap op ${HOST} — ${robotsHoe}`);
 console.log('lastmod-herkomst:');
 for (const [k, v] of Object.entries(herkomsten)) console.log(`  ${k.padEnd(32)} ${v}`);

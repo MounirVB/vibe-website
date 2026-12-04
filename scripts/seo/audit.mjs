@@ -763,12 +763,30 @@ poort('6  Structured data', true, () => {
      een datum uit `data/seo/vingerafdrukken.json`, waar de gemeten
      inhoudsdatum van precies deze pagina's al in staat.
 
-     Tot die reparatie er is, doet deze ratel het enige dat zij kan: de stand
-     zichtbaar maken en hem niet laten groeien. OMLAAG mag altijd en de poort
-     zegt bij elke run hoe laag hij kan; OMHOOG blokkeert, want dat betekent
-     dat er een pagina zonder actualiteitsdatum bij is gekomen.
+     OMLAAG mag altijd en de poort zegt bij elke run hoe laag hij kan; OMHOOG
+     blokkeert, want dat betekent dat er een pagina zonder actualiteitsdatum bij
+     is gekomen.
+
+     ────────── VAN 35 NAAR 1 OP 4 DECEMBER 2026, EN DAT IS GOED NIEUWS ────────
+     De reparatie die hierboven wordt aangekondigd — "werk in die stap, met een
+     datum uit `data/seo/vingerafdrukken.json`" — is er gekomen:
+     `herstel-bestaand.mjs` leest dat grootboek nu (commit 7f6d3bc, "de lastmod
+     van de 34 handgeschreven paginas komt uit de inhoud, niet uit git") en
+     `ad6262e` gaf de actualiteitsdatum een motor.
+
+     Alleen stond die reparatie in de GENERATOR en niet in de gecommitte HTML:
+     de keten was sindsdien niet gedraaid. De generatieronde van 4 december
+     rolde haar uit, en toen bleef er van de 35 precies ÉÉN over: `/nieuws`, de
+     nieuwshub. Die draagt geen datum omdat zij nog geen artikel draagt, en dat
+     is een gemeten lege staat en geen gebrek.
+
+     Gemeten: 430 van de 431 pagina's met JSON-LD dragen een `dateModified` op
+     een paginaknoop. De ratel hoort dus op 1 te staan — hem op 35 laten zou
+     betekenen dat er 34 pagina's hun datum kunnen verliezen zonder dat deze
+     poort iets zegt. Een ratel die stilstaat op een opgelost gebrek, meet niets
+     meer.
      ======================================================================== */
-  const RATEL_ZONDER_DATEMODIFIED = 35;
+  const RATEL_ZONDER_DATEMODIFIED = 1;
   const zonderDatum = [];
 
   /* De knooptypen die DE PAGINA ZELF dateren. `FAQPage` staat er met opzet

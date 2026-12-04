@@ -5,10 +5,22 @@
    geen enkele poort een regel over `dateModified`: 431 INDEX-routes met een
    ld+json-blok, 396 met een actualiteitsdatum op de paginaknoop en 35 zonder,
    en niets dat dat getal ooit zou melden of zou tegenhouden als het groeide.
-   Onder die 35 vallen de homepage en alle 16 projectpagina's — juist de
+   Onder die 35 vielen de homepage en alle 16 projectpagina's — juist de
    pagina's die §25's "praktijkvoorbeelden" zijn en het harde bewijs dat deze
    onderneming echt bouwt. Een antwoordmachine weegt recentheid; een
    referentiecase zonder datum is niet te dateren.
+
+   OP 4 DECEMBER 2026 IS DAT VAN 35 NAAR 1 GEGAAN. De reparatie zat al in
+   `herstel-bestaand.mjs` — dat leest de inhoudsdatum uit
+   `data/seo/vingerafdrukken.json` — maar stond alleen in de GENERATOR; de
+   keten was sindsdien niet gedraaid. De generatieronde rolde haar uit. Van de
+   431 pagina's met JSON-LD dragen er nu 430 een actualiteitsdatum.
+
+   Wat overblijft is `/nieuws`, de nieuwshub. Die draagt geen datum omdat zij
+   nog geen artikel draagt: een gemeten lege staat, geen gebrek. De toets die
+   hieronder vastpinde WELKE pagina's het gebrek droegen, pint nu die ene — en
+   eist van de zeventien die het eerder niet hadden dat zij hun datum HOUDEN.
+   Dat is dezelfde toets in de andere richting, en even scherp.
 
    WAT DEZE TOETS DOET DAT DE RATEL ZELF NIET KAN. Een ratel met een
    handgezet getal is een belofte: zij bewijst niet dat het getal nog de
@@ -134,20 +146,36 @@ describe('de ratel op de actualiteitsdatum staat op de werkelijke stand', () => 
     assert.ok(lijst[1].includes('WebPage'), 'WebPage staat niet meer in de lijst paginatypen');
   });
 
-  test('de 16 projectpagina\'s en de homepage zitten werkelijk in de gemeten groep', () => {
-    /* Zonder deze regel zou de ratel op 35 kunnen staan terwijl zij een
-       andere 35 telt. Dit pint vast WELKE pagina's het gebrek dragen, want
-       dat is wat de bevinding beschrijft. */
+  test('de zeventien die hun datum kregen, HOUDEN hem', () => {
+    /* Zonder deze regel zou de ratel op 1 kunnen staan terwijl zij een ANDERE
+       pagina telt. Dit pint vast welke pagina's het gebrek NIET meer dragen,
+       en dat is wat er is gerepareerd: de homepage en alle zestien
+       projectpagina's. Raakt een van de zeventien zijn datum kwijt terwijl er
+       elders een bij komt, dan blijft het getal 1 en verandert de
+       werkelijkheid — precies wat een getal alleen niet kan zien. */
     const projecten = indexRoutes.filter((r) => r.subsoort === 'project').map((r) => r.route);
     assert.equal(projecten.length, 16, `het register telt ${projecten.length} projectroutes, verwacht 16`);
     const zonderSet = new Set(zonder);
-    const metDatum = projecten.filter((p) => !zonderSet.has(p));
+    const weerZonder = projecten.filter((p) => zonderSet.has(p));
     assert.deepEqual(
-      metDatum, [],
-      `${metDatum.length} projectpagina('s) heeft inmiddels wel een actualiteitsdatum: ${metDatum.join(', ')}.\n`
-      + 'Dat is goed nieuws en geen fout, maar de ratel hoort dan omlaag en deze lijst hoort bijgewerkt.'
+      weerZonder, [],
+      `${weerZonder.length} projectpagina('s) draagt GEEN actualiteitsdatum meer: ${weerZonder.join(', ')}.\n`
+      + 'Deze pagina\'s hadden er een na de generatieronde van 4 december. Draai de SEO-keten\n'
+      + '(node scripts/seo/bouw.mjs --offline); herstel-bestaand.mjs haalt de datum uit\n'
+      + 'data/seo/vingerafdrukken.json.'
     );
-    assert.ok(zonderSet.has('(home)'), 'de homepage draagt inmiddels een actualiteitsdatum; werk de ratel bij');
+    assert.ok(!zonderSet.has('(home)'),
+      'de homepage draagt geen actualiteitsdatum meer; zij had er een na de generatieronde van 4 december');
+  });
+
+  test('de ENE pagina zonder datum is de nieuwshub, en dat is een lege staat', () => {
+    /* De ratel staat op 1. Welke pagina dat is, hoort erbij te staan: een
+       ratel van 1 die morgen een ANDERE pagina betreft, is een gebrek dat
+       ongemerkt van plaats verwisselt. */
+    assert.deepEqual(zonder, ['nieuws'],
+      `de pagina's zonder actualiteitsdatum zijn: ${zonder.join(', ') || '(geen)'}. Verwacht was alleen 'nieuws',\n`
+      + 'de nieuwshub zonder artikelen. Staat er een andere bij, dan is dat een pagina die haar datum kwijt is;\n'
+      + 'staat er niets, dan mag de ratel naar 0 en hoort deze toets dat te zeggen in plaats van om te vallen.');
   });
 });
 

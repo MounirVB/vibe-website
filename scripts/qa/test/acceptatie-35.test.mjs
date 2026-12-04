@@ -167,12 +167,46 @@ describe('de stand discrimineert', () => {
     }
   });
 
-  test('een gewijzigde licentie komt werkelijk alleen als envelopveld eruit', () => {
+  test('een gewijzigde licentie is een EIGEN geval en geen envelopveld meer', () => {
+    /* ─────────────── DEZE TOETS IS OP 4 DECEMBER 2026 OMGEDRAAID ────────────
+       Hij eiste letterlijk dat een gewijzigde licentie er "alleen als
+       envelopveld [\"licentie\"]" uitkwam — en dat was de beschrijving van het
+       GEBREK: de scheduler zag wel dát het veld anders was, maar behandelde
+       een licentiewijziging niet als een eigen geval met een publicatiepoort.
+
+       Die reparatie is er gekomen (`detectie.mjs::licentieoordeel()`,
+       `opslag.mjs::licentiewachtstand()` en een journaalregel
+       `LICENTIE_GEWIJZIGD` in de scheduler). Daarmee werd deze toets van
+       vangnet een ANKER: hij hield de reparatie tegen die hij had moeten
+       bewaken. Dat is in deze repository vaker gebeurd, en de regel is steeds
+       dezelfde — een toets die een defect als "gemeten gedrag" vastlegt, hoort
+       om te gaan op het moment dat het defect verdwijnt, niet de reparatie
+       tegen te houden.
+
+       Wat hij nu meet is de WERKING, en in drie standen, zodat hij niet groen
+       kan staan op een detector die altijd hetzelfde zegt. */
     const p = stand.punten.find((x) => x.naam === 'Licentiewijzigingen');
-    assert.match(String(p.bewijs.een_gewijzigde_licentie_komt_eruit_als), /envelopveld \["licentie"\]/,
-      'de meting van de licentiewijziging treft niets; dan meet dit punt niets');
+    assert.ok(p, 'het punt Licentiewijzigingen staat niet in de stand');
+
+    assert.equal(p.bewijs.een_gewijzigde_licentie_komt_eruit_als, 'GEWIJZIGD',
+      'een gewijzigde licentie komt niet als eigen geval uit de detectie');
+    assert.equal(p.bewijs.een_verdwenen_licentie_komt_eruit_als, 'VERDWENEN',
+      'een VERDWENEN licentie wordt niet van een gewijzigde onderscheiden; dan is het een vlag en geen oordeel');
+    assert.equal(p.bewijs.een_ongewijzigde_licentie_komt_eruit_als, 'ONGEWIJZIGD',
+      'een ONGEWIJZIGDE licentie komt er ook als wijziging uit; dan meldt de detector altijd iets');
+
+    /* En de poort erachter: detecteren zonder gevolg is geen poort. */
+    assert.equal(p.bewijs.cyclus_met_gewijzigde_licentie_oordeel, 'FAIL',
+      'een cyclus met een gewijzigde licentie komt niet op FAIL; dan detecteert hij zonder te blokkeren');
+    assert.ok(p.bewijs.openstaande_wachtstanden >= 1,
+      'er blijft geen wachtstand open; dan is de publicatie niet werkelijk opgehouden');
+    assert.ok(p.bewijs.journaal_LICENTIE_GEWIJZIGD >= 1,
+      'het journaal legt de licentiewijziging niet vast; dan is er later geen spoor van');
+
     assert.equal(p.bewijs.afwezige_licentie_wordt_afgekeurd, true,
       'ook het ONTBREKEN van een licentie wordt niet meer afgekeurd; dat is een regressie');
+    assert.equal(p.uitkomst, PUNT.DRAAIT,
+      `het punt staat op ${p.uitkomst}; de reparatie is er, dus hoort hij te DRAAIEN`);
   });
 });
 

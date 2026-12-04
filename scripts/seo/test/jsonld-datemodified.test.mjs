@@ -253,27 +253,50 @@ describe('de keten is aangesloten op de ECHTE paginas en het ECHTE grootboek', (
       `dateModified en lastmod zouden uiteenlopen: ${afwijkend.join(' | ')}`);
   });
 
-  test('de normalisatie laat het grootboek ONGEMOEID — geen lastmod verschuift', async () => {
-    /* DIT IS DE VOORWAARDE WAARONDER DE REPARATIE OMKEERBAAR IS. Zou
-       `zonderDatestempel()` de hash van een nog niet gedateerde pagina
-       veranderen, dan zou het dateren 34 lastmod-datums verzetten zonder dat
-       er één letter inhoud veranderde — precies het defect dat het grootboek
-       moest oplossen. */
+  test('DATEREN verschuift geen enkele lastmod — de genormaliseerde hash blijft gelijk', async () => {
+    /* ─────────────── DEZE TOETS IS OP 4 DECEMBER 2026 OMGEDRAAID ────────────
+       Hij eiste dat `zonderDatestempel()` de bytes van deze pagina's NIET
+       veranderde. Dat was waar zolang zij nog geen actualiteitsdatum droegen:
+       er was niets te normaliseren. De generatieronde van 4 december rolde de
+       reparatie uit, de 34 pagina's kregen hun datum, en de normalisatie doet
+       sindsdien precies waarvoor zij bestaat — zij haalt die stempel weg. De
+       toets viel om op het succes van de reparatie die hij moest bewaken.
+
+       DE EIGENSCHAP DIE HET ECHT OM GAAT, blijft dezelfde en is nu pas te
+       meten: de hash waarmee het grootboek werkt mag niet van de DATUM
+       afhangen, want anders bepaalt de datum de hash die de datum bepaalt. Dat
+       is hier nu rechtstreeks getoetst: dezelfde pagina met twee verschillende
+       datums normaliseert naar dezelfde hash. Zou `zonderDatestempel()` de
+       stempel laten staan, dan zijn die twee hashes verschillend en valt deze
+       toets om — op de echte pagina's, niet op een fixture. */
     const { createHash } = await import('node:crypto');
-    const h = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+    const h = (t) => createHash('sha256').update(t).digest('hex').slice(0, 16);
     let vergeleken = 0;
     const verschoven = [];
+    const ongevoelig = [];
     for (const x of handgeschreven) {
-      const s = readFileSync(resolve(WORTEL, x.bestand), 'utf8');
+      const bron = readFileSync(resolve(WORTEL, x.bestand), 'utf8');
       const rij = vingers[x.route];
-      if (!rij) continue;
+      if (!rij || !/application\/ld\+json/.test(bron)) continue;
       vergeleken += 1;
-      if (h(zonderDatestempel(s)) !== h(s)) {
-        verschoven.push(`${x.route}: de normalisatie verandert de bytes van een ongedateerde pagina`);
+
+      /* Twee datums die beide niet de huidige zijn, zodat de meting niet per
+         ongeluk de bestaande stand vergelijkt met zichzelf. */
+      const a = zetDateModified(bron, '2019-01-02').html;
+      const b = zetDateModified(bron, '2024-11-30').html;
+      if (h(zonderDatestempel(a)) !== h(zonderDatestempel(b))) {
+        verschoven.push(`${x.route}: twee datums geven een verschillende genormaliseerde hash`);
+      }
+      /* En de spiegel: de normalisatie moet op deze pagina's WEL iets doen.
+         Deed zij niets, dan zou de vergelijking hierboven ook kloppen terwijl
+         er niets wordt genormaliseerd — groen zonder meting. */
+      if (h(zonderDatestempel(a)) === h(a)) {
+        ongevoelig.push(`${x.route}: de normalisatie haalt de datestempel niet weg`);
       }
     }
     assert.ok(vergeleken >= 30, `${vergeleken} paginas bekeken; te weinig om iets te meten`);
     assert.deepEqual(verschoven, [], verschoven.join(' | '));
+    assert.deepEqual(ongevoelig, [], ongevoelig.join(' | '));
   });
 
   test('herstel-bestaand.mjs geeft de WebPage-knoop geen `gewijzigd: null` meer', async () => {

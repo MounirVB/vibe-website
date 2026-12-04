@@ -37,6 +37,7 @@ import {
   CONTRACT, VARIABELEN, SCOPES, SLEUTELSOORT, PROPERTY_BESLUIT, STAPPEN,
   GENOEMDE_API_METHODEN, standVanVariabelen,
 } from '../oauth-contract.mjs';
+import { DIENSTEN } from '../../../activeringsdiensten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = join(HIER, '..', '..', '..', '..');
@@ -104,13 +105,41 @@ describe('de zes variabelen worden bij naam genoemd en komen uit een gemeten bro
     }
   });
 
-  test('elk van de zes staat LETTERLIJK in scripts/activeer.mjs', () => {
-    for (const v of VARIABELEN) {
-      assert.ok(ACTIVEER.includes(`'${v.naam}'`),
-        `${v.naam} staat niet in scripts/activeer.mjs. Dat script is de centrale `
-        + 'activeringsprocedure; een variabele die het contract noemt en de procedure niet, wordt '
-        + 'bij activering niet nagekeken. Doen: gebruik de naam uit die procedure.');
+  test('elk van de zes wordt door de ACTIVERINGSPROCEDURE nagekeken', () => {
+    /* ─────── DEZE TOETS LAS EEN BESTAND EN VRAAGT NU DE PROCEDURE ───────────
+       Hij eiste dat elke naam LETTERLIJK in `scripts/activeer.mjs` stond. Op 4
+       december 2026 is de dienstentabel daaruit naar
+       `scripts/activeringsdiensten.mjs` verplaatst — `activeer.mjs` importeert
+       hem nu — en de toets viel om op een verplaatsing die niets kapot maakte.
+
+       Wat hij wil weten is of de procedure de variabele NAKIJKT, niet in welk
+       bestand de naam staat. Dat is nu rechtstreeks gevraagd: de tabel die de
+       procedure gebruikt, wordt geïmporteerd en afgezocht. Een naam die uit die
+       tabel verdwijnt, maakt deze toets rood; een naam die naar een derde
+       bestand verhuist, niet — en dat is het verschil tussen een koppeling
+       meten en een vindplaats vastpinnen. */
+    const namen = new Set();
+    for (const d of Object.values(DIENSTEN)) {
+      for (const v of (d.variabelen || [])) namen.add(typeof v === 'string' ? v : v.naam);
     }
+    assert.ok(namen.size >= 6,
+      `de dienstentabel noemt ${namen.size} variabelen; te weinig om iets te meten`);
+    for (const v of VARIABELEN) {
+      assert.ok(namen.has(v.naam),
+        `${v.naam} wordt door de activeringsprocedure niet nagekeken. De tabel staat in `
+        + 'scripts/activeringsdiensten.mjs en wordt door scripts/activeer.mjs gebruikt; een variabele '
+        + 'die het contract noemt en de procedure niet, blijft bij activering onopgemerkt leeg.');
+    }
+  });
+
+  test('activeer.mjs gebruikt die tabel werkelijk', () => {
+    /* De schakel ertussen. Zonder deze regel zou de tabel kunnen kloppen
+       terwijl de procedure hem niet meer importeert — dan meet de toets
+       hierboven een lijst die niemand leest. */
+    assert.match(ACTIVEER, /from '\.\/activeringsdiensten\.mjs'/,
+      'scripts/activeer.mjs importeert de dienstentabel niet meer; dan keurt de procedure iets anders');
+    assert.match(ACTIVEER, /\bDIENSTEN\b/,
+      'scripts/activeer.mjs gebruikt DIENSTEN niet; de import alleen keurt niets');
   });
 
   test('de drie GSC-namen en de drie GA4-namen staan bij de juiste dienst', () => {

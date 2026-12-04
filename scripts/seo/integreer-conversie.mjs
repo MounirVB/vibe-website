@@ -121,9 +121,37 @@ function splitsInhoud(inhoud) {
 
    De aanvraagpagina zelf blijft ongemoeid: haar knop wijst naar haar eigen
    `#aanvraag`, en die naar zichzelf laten wijzen met een querystring maakt
-   een lus. */
+   een lus.
+
+   ───────────── `/aanvraag` STAAT HIER SINDS 4 DECEMBER 2026 BIJ ─────────────
+   Deze tabel kende de EIGEN BESTEMMING van deze pas niet als aansluitbare
+   HERKOMST, en dat kostte 349 pagina's hun context.
+
+   Wat er gebeurde. De generator is op 4 december opnieuw gedraaid — de
+   gecommitte HTML liep ruim achter. Sindsdien levert hij op een regiopagina
+   zelf een knop naar `/aanvraag?van=…&p=pandadvies`: de juiste BESTEMMING, maar
+   de propositie van de PANDpagina en zonder de zes contextparameters. Deze pas
+   keek naar die knop, vond `/aanvraag` niet in de tabel hierboven, en zette de
+   pagina op BEWUSTE UITZONDERING met de grond "navigatie binnen de site".
+
+   Gemeten gevolg: pagina's met `data-conversie` liepen van 395 terug naar 46.
+   Op `regios/drenthe/assen` ging de knop van acht parameters naar twee — `type`,
+   `gebied`, `intentie`, `paginatype`, `product` en `rapportagetype` vielen weg,
+   en daarmee de hele attributie van die lead.
+
+   DE REGEL DIE HIERUIT VOLGT. Een pas die een bestemming SCHRIJFT, moet die
+   bestemming ook als herkomst kunnen LEZEN. Anders is hij niet idempotent zodra
+   een andere schrijver diezelfde bestemming gaat produceren — en dat is precies
+   wat de generator ging doen. De pas blijft `data-conversie` als merk van eigen
+   werk gebruiken; dit patroon gaat over een knop die er nog niet staat.
+
+   Dit is GEEN commercieel besluit. De bestemming `/aanvraag` met acht
+   parameters is wat de 349 gecommitte pagina's al droegen vóór de
+   generatieronde; deze regel brengt die stand terug in plaats van een nieuwe te
+   kiezen. */
 const AANSLUITBAAR = [
   { patroon: /^\/energieadvies(\?|#|$)/, groep: 'aanvraagreis' },
+  { patroon: /^\/aanvraag(\?|$)/, groep: 'aanvraagreis zonder context' },
   { patroon: /^\/contact(\?|#|$)/, groep: 'generiek contact' },
 ];
 

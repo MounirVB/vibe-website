@@ -488,8 +488,11 @@ export const ROUTES = Object.freeze({
          draagt, niet met wat de bron stuurde. */
       datum: '2026-11-30',
       verzoeken: 0,
-      bytes: 735134,
-      bytes_hoe: 'wc -c data/bewijs/bedrijventerreinen.json, gemeten 30 november 2026',
+      bytes: 735754,
+      bytes_hoe: 'wc -c data/bewijs/bedrijventerreinen.json, gemeten 4 december 2026. '
+        + 'Was 735.134 op 30 november; het verschil is de licentie-registratie-URL die '
+        + 'op 4 december in het register is vastgelegd omdat de §16-poort de aangehaalde '
+        + 'bron anders niet aan een licentie kon koppelen.',
       gebieden: 338,
       objecten: 3646,
       objecten_hoe: 'som van de terreinen in per_gemeente over 338 gemeenten',
