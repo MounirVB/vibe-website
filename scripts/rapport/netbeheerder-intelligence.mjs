@@ -272,7 +272,114 @@ function provincieSleutel(naam) {
  * regel in het rapport zet, kan die reden letterlijk overnemen; dan staat in
  * het document waarom iets er staat.
  */
-export function geldtHier(vorm, { gemeentecode, gemeenten } = {}) {
+/* ============================================================================
+   DE GEMETEN GEBIEDSSTAND TEGEN EEN CONGESTIEGEBIEDVORM — G-d3bade66, §17
+   ----------------------------------------------------------------------------
+   HET GAT. `geldtHier()` selecteerde op gemeentecode en geografische
+   beschikbaarheid, en niet op de GEMETEN stand per netvlak en richting.
+   Vijftien van de negenendertig vormen in het register — de grootste van de
+   negen geosoorten — konden daardoor nooit iets anders worden dan "wij kunnen
+   het niet bepalen", en een rapportage kon congestiemanagement aanbieden
+   zonder dat de gemeten beperking in die richting de selectie raakte.
+
+   DE VORIGE RONDE DEED DE HALVE STAP EN ZEI DAT ZELF.
+   `congestiegebiedBlok()` in `module-infrastructuur.mjs` zet de gemeten stand
+   NAAST die vijftien vormen en herclassificeert met opzet niets; zijn kop
+   schrijft: "DE DATALAAG ZELF IS NIET AANGERAAKT … de zin daar corrigeren is
+   een aparte stap." Dit is die stap.
+
+   VIER UITKOMSTEN, EN ZIJ ZIJN NIET UITWISSELBAAR:
+
+     geen stand meegegeven   NIET_TE_BEPALEN — geen stand is geen ruimte EN
+                             geen beperking
+     MEERDUIDIG              NIET_TE_BEPALEN — §16 verbiedt één gemeentelijke
+                             congestiestatus wanneer delen van de gemeente
+                             verschillen
+     beide richtingen null   NIET_TE_BEPALEN — GRIJS betekent dat de bron er
+                             niets over zegt. `beperkt_afname === null` is
+                             falsy; zou de code `!beperkt` lezen, dan wordt een
+                             ONGEMETEN gebied stil een gebied zonder congestie
+     gemeten, met of zonder  AANTOONBAAR of UITGESLOTEN, met de RICHTING erbij
+     beperking
+
+   TWEE GRENZEN DIE HIER HARD ZIJN:
+     §11  De uitkomst gaat over het GEBIED en nooit over deze aansluiting. Het
+          voorbehoud staat in de reden zelf, want de reden is wat een module
+          letterlijk in het document zet.
+     §13  De twee richtingen blijven apart. "congestie: ja" verliest welk
+          gesprek met de netbeheerder het is, en dat is commercieel het hele
+          verschil.
+   ========================================================================== */
+function congestiegebiedUitspraak(congestie) {
+  if (!congestie) {
+    return {
+      geldigheid: GELDIGHEID.NIET_TE_BEPALEN,
+      waarom: 'Deze vorm geldt alleen binnen een congestiegebied. Er is voor dit gebied geen '
+        + 'capaciteitsstand meegegeven; welk gebied bij dit adres hoort, bepaalt of de vorm hier '
+        + 'geldt.',
+    };
+  }
+
+  if (congestie.vorm === 'MEERDUIDIG') {
+    const n = Number.isFinite(congestie.gebieden) ? congestie.gebieden : null;
+    return {
+      geldigheid: GELDIGHEID.NIET_TE_BEPALEN,
+      waarom: 'Deze vorm geldt alleen binnen een congestiegebied, en deze gemeente valt onder '
+        + `meerdere congestiegebieden${n === null ? '' : ` (${n})`}. Welk gebied bij dit adres hoort, `
+        + 'is met een gemeentecode niet te bepalen; daarvoor is een postcode nodig. Wij noemen hier '
+        + 'geen gemeentelijke stand: delen van deze gemeente hebben verschillende standen.',
+    };
+  }
+
+  const a = congestie.beperkt_afname;
+  const t = congestie.beperkt_teruglevering;
+  /* EXPLICIET OP `true` EN OP `false`, en niet op waarheidswaarde. `null` is
+     een derde geval en hoort zijn eigen antwoord te krijgen. */
+  if (a !== true && a !== false && t !== true && t !== false) {
+    return {
+      geldigheid: GELDIGHEID.NIET_TE_BEPALEN,
+      waarom: 'Deze vorm geldt alleen binnen een congestiegebied. De capaciteitskaart zegt over dit '
+        + 'gebied niets: de stand is in geen van beide richtingen gemeten. Dat is iets anders dan '
+        + 'geen beperking.',
+    };
+  }
+
+  const knelt = [];
+  if (a === true) knelt.push('afname');
+  if (t === true) knelt.push('teruglevering');
+
+  const waar = congestie.gebied ? ` (${congestie.gebied})` : '';
+  const op = congestie.vernieuwd_op ? `, stand vernieuwd op ${congestie.vernieuwd_op}` : '';
+
+  if (!knelt.length) {
+    return {
+      geldigheid: GELDIGHEID.UITGESLOTEN,
+      waarom: `Deze vorm geldt alleen binnen een congestiegebied. Voor het gebied van deze `
+        + `gemeente${waar} is gemeten dat er in geen van beide richtingen een beperking geldt${op}; `
+        + 'deze vorm is hier dus niet aan de orde.',
+    };
+  }
+
+  return {
+    geldigheid: GELDIGHEID.AANTOONBAAR,
+    waarom: `Deze vorm geldt binnen een congestiegebied, en voor het gebied van deze gemeente${waar} `
+      + `is gemeten dat de ${knelt.join(' en de ')} knelt${op}. Dat is een uitspraak over het GEBIED `
+      + 'en niet over een afzonderlijke aansluiting: wat op dit adres kan, blijkt uit een '
+      + 'transportverzoek bij de netbeheerder.',
+  };
+}
+
+/**
+ * @param {object} vorm
+ * @param {object} [opties]
+ * @param {string} [opties.gemeentecode]
+ * @param {object} [opties.gemeenten]
+ * @param {object} [opties.congestie]  de uitkomst van
+ *   `machineleesbareStand()` uit `capaciteit/index.mjs`, of `null`. Zonder deze
+ *   stand blijft een congestiegebiedvorm NIET_TE_BEPALEN — zie
+ *   `congestiegebiedUitspraak()`.
+ */
+export function geldtHier(vorm, { gemeentecode, gemeenten, congestie = null } = {}) {
   const geo = vorm.geografische_beschikbaarheid || { soort: GEOSOORT.ONBEKEND };
   const code = normaliseerGemeentecode(gemeentecode);
 
@@ -348,12 +455,16 @@ export function geldtHier(vorm, { gemeentecode, gemeenten } = {}) {
       };
 
     case GEOSOORT.ALLEEN_CONGESTIEGEBIED:
-      return {
-        geldigheid: GELDIGHEID.NIET_TE_BEPALEN,
-        waarom: 'Deze vorm geldt alleen binnen een congestiegebied. Welke gebieden dat zijn, staat '
-          + 'niet in dit register: de capaciteitskaart is voor een commercieel rapport niet '
-          + 'vrijgegeven.',
-      };
+      /* HIER STOND EEN REDEN DIE ONWAAR WAS GEWORDEN, en zij is weg.
+         `geldtHier()` gaf als grond dat "de capaciteitskaart voor een
+         commercieel rapport niet is vrijgegeven". Gemeten in deze
+         repository: `capaciteit/bron.mjs` zet GEBRUIKSVORM.KLANTRAPPORT op
+         TOESTEMMING.TOEGESTAAN en `bronnen.mjs` legt de vrijgave vast. Die
+         zin stond in 96 bestanden onder uitvoer/ en werd in de vorige ronde
+         uit het KLANTDOCUMENT gefilterd; hier wordt hij bij de wortel
+         weggehaald, waar hij hoort. Wat er in plaats van komt, is het
+         antwoord dat de gemeten gebiedsstand wél geeft. */
+      return congestiegebiedUitspraak(congestie);
 
     case GEOSOORT.PILOTDEELNEMERS:
       return {
@@ -538,6 +649,10 @@ export function transportvormenVoor(netbeheerdersleutel, opties = {}) {
   const gemeenten = opties.gemeenten || laadGemeenten();
   const nu = opties.nu || vandaag();
   const code = normaliseerGemeentecode(opties.gemeentecode);
+  /* DE GEMETEN GEBIEDSSTAND, als de aanroeper hem heeft — G-d3bade66. Zonder
+     stand blijft elke congestiegebiedvorm NIET_TE_BEPALEN; dat is precies de
+     toestand van vóór deze reparatie en dus een veilige terugval. */
+  const congestie = opties.congestie || null;
 
   const nb = netbeheerderUitRegister(netbeheerdersleutel, register);
   const alle = register.transportvormen || [];
@@ -560,7 +675,7 @@ export function transportvormenVoor(netbeheerdersleutel, opties = {}) {
      mag nooit in `lokaal` terechtkomen. */
   const landelijk = alle
     .filter((v) => v.landelijk === true)
-    .map((v) => verrijk(v, geldtHier(v, { gemeentecode: code, gemeenten }), nu));
+    .map((v) => verrijk(v, geldtHier(v, { gemeentecode: code, gemeenten, congestie }), nu));
 
   const lokaal = [];
   const mogelijk = [];
@@ -573,7 +688,7 @@ export function transportvormenVoor(netbeheerdersleutel, opties = {}) {
       if (!bij.includes(netbeheerdersleutel)) continue;
 
       const uitspraak = code
-        ? geldtHier(vorm, { gemeentecode: code, gemeenten })
+        ? geldtHier(vorm, { gemeentecode: code, gemeenten, congestie })
         : { geldigheid: GELDIGHEID.NIET_TE_BEPALEN, waarom: 'Geen gemeentecode meegegeven; het gebied is niet getoetst.' };
       const verrijkt = verrijk(vorm, uitspraak, nu);
 

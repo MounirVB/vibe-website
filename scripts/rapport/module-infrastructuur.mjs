@@ -134,30 +134,28 @@ const VOORBEHOUD_ZINNEN = [
 ];
 
 /* ============================================================================
-   ÉÉN REDEN UIT DE DATALAAG IS ONWAAR GEWORDEN, EN DIE DRUKT DIT BLAD NIET AF
+   DE WEERLEGDE REDEN IS BIJ DE WORTEL WEGGEHAALD — G-d3bade66
    ----------------------------------------------------------------------------
-   `geldtHier()` geeft bij een vorm die alleen binnen een congestiegebied geldt
-   als grond dat de capaciteitskaart "voor een commercieel rapport niet
-   vrijgegeven" zou zijn. Dat was waar toen die regel werd geschreven en is het
-   niet meer: `capaciteit/bron.mjs` zet GEBRUIKSVORM.KLANTRAPPORT op
-   TOESTEMMING.TOEGESTAAN en `bronnen.mjs` legt de vrijgave vast. De
-   managementsamenvatting drukt de gebiedsstand inmiddels af als kerncijfer.
+   HIER STOND EEN FILTER. `geldtHier()` gaf bij een vorm die alleen binnen een
+   congestiegebied geldt als grond dat de capaciteitskaart "voor een commercieel
+   rapport niet vrijgegeven" zou zijn. Dat was waar toen die regel werd
+   geschreven en is het niet meer: `capaciteit/bron.mjs` zet
+   GEBRUIKSVORM.KLANTRAPPORT op TOESTEMMING.TOEGESTAAN en `bronnen.mjs` legt de
+   vrijgave vast. De zin stond in 96 bestanden onder uitvoer/, en de vorige
+   ronde weigerde hem AF TE DRUKKEN — met in zijn eigen kop de regel dat de
+   datalaag corrigeren "een aparte stap" was.
 
-   HET KLANTDOCUMENT MAG DIE ZIN DUS NIET DRAGEN — gemeten stond hij in 96
-   bestanden onder uitvoer/. Wat WAAR blijft, is het eerste deel: welke gebieden
-   het zijn, staat niet in het transportvormenregister. Die helft blijft staan;
-   de onware helft gaat eruit, en de plaats van het antwoord is
-   `congestiegebiedBlok()`, dat de gemeten gebiedsstand ernaast zet.
+   DIE STAP IS GEZET. `netbeheerder-intelligence.mjs` geeft voor een
+   congestiegebiedvorm nu `congestiegebiedUitspraak()`, die de GEMETEN
+   gebiedsstand gebruikt: AANTOONBAAR met de richting die knelt, UITGESLOTEN in
+   een gebied waar gemeten niets knelt, en NIET_TE_BEPALEN zonder stand, bij
+   een meerduidige gemeente of bij een ongemeten gebied.
 
-   DE DATALAAG ZELF IS NIET AANGERAAKT. `netbeheerder-intelligence.mjs` en
-   data/netbeheerders/transportvormen.json vallen buiten dit werk; de zin daar
-   corrigeren is een aparte stap. Dit filter is geen tweede implementatie van
-   die reden maar de weigering om haar af te drukken, in dezelfde vorm als het
-   landelijke voorbehoud hierboven. */
-const ONWARE_ZINNEN = [
-  [/:?\s*de capaciteitskaart is voor een commercieel rapport niet vrijgegeven\.?/gi,
-    '; welk gebied bij dit adres hoort, bepaalt of deze vorm hier geldt.'],
-];
+   HET FILTER IS DAAROM VERDWENEN. Een vervangregel die nul keer treft, is dode
+   code die de lezer laat denken dat de datalaag nog ongerepareerd is — en dat
+   is de zevende van de dertien valkuilen van deze boom: een toelichting die
+   iets anders belooft dan de code doet.
+   ========================================================================== */
 
 /* GEMETEN: de terugval kapte op teken 147 af, midden in een woord — "dan
    wordt geen trans…" en "de capaciteitskaart is voor een commercieel…" stonden
@@ -223,9 +221,14 @@ function korteReden(v, landelijk = false) {
      onzekerheid en geen gat. */
   let ruw = String(v.geldt_hier_waarom || '');
   for (const p of VOORBEHOUD_ZINNEN) ruw = ruw.replace(p, ' ');
-  /* Zie de toelichting bij `ONWARE_ZINNEN`: deze zin is in deze repository
-     weerlegd en komt daarom niet in een klantdocument. */
-  for (const [p, mee] of ONWARE_ZINNEN) ruw = ruw.replace(p, mee);
+  /* HIER STOND EEN FILTER (`ONWARE_ZINNEN`) dat één weerlegde zin uit de
+     datalaag onderweg verving. Dat was de goede reparatie zolang de datalaag
+     die zin nog gaf; bij G-d3bade66 is hij daar bij de wortel weggehaald —
+     `geldtHier()` geeft voor een congestiegebiedvorm nu de GEMETEN
+     gebiedsstand. Een vervangregel die daarna nul keer treft, is dode code die
+     de lezer laat denken dat de datalaag nog ongerepareerd is; hij is dus mee
+     verdwenen, en `infrastructuur-congestienaad.test.mjs` bewaakt beide
+     helften. */
   const zonder = ruw.replace(/\s{2,}/g, ' ').trim();
   return kortBuitenAanhalingen(zonder) || GEEN_EIGEN_LEZING;
 }
@@ -474,7 +477,17 @@ export function infrastructuurModule(feiten, ctx = {}) {
 
   let uit;
   try {
-    uit = transportvormenVoorGemeente(gemeentecode);
+    /* DE GEMETEN GEBIEDSSTAND GAAT MEE NAAR DE DATALAAG — G-d3bade66. Zonder
+       deze doorgift selecteert `geldtHier()` op gemeentecode en geografische
+       beschikbaarheid alleen, en dan raakt de gemeten beperking in deze
+       richting de SELECTIE niet: vijftien van de negenendertig vormen belanden
+       dan altijd in de emmer 'mogelijk'. `machineleesbareStand()` geeft `null`
+       zodra de capaciteitslaag niets heeft gemeten, en dat is de veilige
+       terugval: geen stand betekent NIET_TE_BEPALEN en nooit 'geen
+       beperking'. */
+    uit = transportvormenVoorGemeente(gemeentecode, {
+      congestie: machineleesbareStand(feiten?.congestie),
+    });
   } catch (e) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
@@ -619,7 +632,17 @@ export function infrastructuurModule(feiten, ctx = {}) {
      Zie de toelichting bij `congestiegebiedBlok()`: dit is de naad die §17
      eist en die hier ontbrak. Hij staat vóór het onderscheid hieronder, want
      dat onderscheid is de grens bij déze bewering. */
-  const congestieUit = congestiegebiedBlok(alleVormen, feiten);
+  /* DE UITGESLOTEN VORMEN HOREN HIER WEL BIJ, EN DAT IS GEMETEN — G-d3bade66.
+     Sinds `geldtHier()` de gemeten gebiedsstand gebruikt, komt een
+     congestiegebiedvorm in een gebied waar niets knelt in `uitgesloten`
+     terecht in plaats van in `mogelijk`. `alleVormen` bevat die emmer met
+     opzet niet — de bijlagetabel en de bronnenlijst horen geen vormen te
+     dragen die hier niet gelden. Maar dit BLOK gaat juist over wat de meting
+     voor die vormen betekent, inclusief "zij zijn hier niet aan de orde", en
+     dat is een uitkomst en geen stilte. Zonder deze toevoeging verdween het
+     blok precies in het geval dat het moest uitleggen; drie toetsen in
+     `infrastructuur-congestienaad.test.mjs` hebben dat gemeten. */
+  const congestieUit = congestiegebiedBlok([...alleVormen, ...(uit?.uitgesloten || [])], feiten);
   if (congestieUit) blokken.push(congestieUit.blok);
 
   /* HET ONDERSCHEID DAT ONDERNEMERS MAANDEN KOST. */
