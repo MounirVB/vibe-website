@@ -2136,6 +2136,11 @@ poort('19 Commerciële belofte tegen het productregister', true, () => {
    voorwaarde die is herzien. Hij ziet een DATUM in een vooruitkijkende zin, en
    dat is de categorie die aantoonbaar was verlopen.
    ========================================================================== */
+/* Hoeveel dagen vóór het verval deze poort gaat waarschuwen. Dertig en niet
+   zeven: een inhoudswijziging vraagt een bron opnieuw lezen, en dat is geen
+   handeling van een ochtend. */
+const VERVAL_WAARSCHUWING_DAGEN = 30;
+
 const VERVAL_MAANDEN = Object.freeze({
   januari: 0, februari: 1, maart: 2, april: 3, mei: 4, juni: 5,
   juli: 6, augustus: 7, september: 8, oktober: 9, november: 10, december: 11,
@@ -2256,6 +2261,22 @@ poort('20 Actualiteit van tijdgebonden inhoud', true, () => {
         advies.push(
           `${waar}: "${v.letterlijk}" is NIET verlopen maar staat wel als erkend_verlopen. `
           + 'Doen: haal die erkenning weg; een erkenning voor iets wat klopt, maakt de lijst onleesbaar.',
+        );
+      }
+      /* WAARSCHUWEN VÓÓR BLOKKEREN, en dat is geen vriendelijkheid maar een
+         eis aan een poort die met een datum rekent. Zonder deze regel wordt
+         deze poort op een willekeurige ochtend ROOD zonder dat iemand het zag
+         aankomen, en een poort die onverwacht een release blokkeert, wordt
+         uitgezet. GEMETEN op 4 december 2026: SPRILA "open tot 18 december
+         2026" is over 14 dagen verlopen, en dat is precies het geval waarvoor
+         deze regel bestaat. */
+      const dagenTot = Math.round((v.datum.getTime() - peildatum.getTime()) / 86400000);
+      if (dagenTot <= VERVAL_WAARSCHUWING_DAGEN) {
+        advies.push(
+          `${waar}: "${v.letterlijk}"${hoeveel} verloopt over ${dagenTot} dag(en) — `
+          + `${u.onderwerp || 'geen onderwerp'}. Doen: werk de inhoud bij vóór `
+          + `${v.datum.toISOString().slice(0, 10)}, want daarna BLOKKEERT deze poort tenzij de `
+          + `uitspraak als verlopen wordt erkend. Bron: ${u.bron || 'geen bron in het register'}`,
         );
       }
       continue;

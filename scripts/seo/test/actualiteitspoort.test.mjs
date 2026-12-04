@@ -275,6 +275,47 @@ describe('het register mag geen decoratie worden', () => {
   });
 });
 
+describe('de poort waarschuwt vóórdat hij blokkeert', () => {
+  test('een uitspraak die binnen dertig dagen verloopt, wordt GEMELD en blokkeert nog niet', () => {
+    /* WAAROM DEZE REGEL BESTAAT. Een poort die met een datum rekent, wordt
+       zonder deze waarschuwing op een willekeurige ochtend ROOD zonder dat
+       iemand het zag aankomen — en een poort die onverwacht een release
+       blokkeert, wordt uitgezet. GEMETEN op 4 december 2026: SPRILA "open tot
+       18 december 2026" is over 14 dagen verlopen; dat is precies dit geval. */
+    const u = draaiPoort({ peildatum: '2026-12-04' });
+    assert.equal(u.uitslag, 'PASS', u.tabelregel);
+    const vooraf = u.blok.filter((b) => b.includes('verloopt over'));
+    assert.equal(vooraf.length, 1,
+      'Doen: waarschuw bij een uitspraak die binnen dertig dagen verloopt. Alleen SPRILA (18 '
+      + `december 2026) valt daarbinnen. Gevonden:\n${u.blok.join('\n')}`);
+    assert.match(vooraf[0], /18 december 2026/);
+    assert.match(vooraf[0], /BLOKKEERT deze poort/,
+      'Doen: zeg wat er GEBEURT na die datum. Een waarschuwing zonder gevolg wordt gelezen als een '
+      + 'opmerking.');
+    assert.match(vooraf[0], /rvo\.nl/,
+      'Doen: geef de BRON mee uit het register. Wie de inhoud moet bijwerken, moet weten waar hij '
+      + 'de actuele stand haalt.');
+  });
+
+  test('ruim vóór de vervaldatum is er geen waarschuwing — de drempel doet werk', () => {
+    /* DE KOPPELING EN NIET DE OMGEVING: dezelfde pagina's en hetzelfde
+       register, alleen een andere peildatum. Zonder dit tegenvoorbeeld zou een
+       waarschuwing die ALTIJD verschijnt, net zo goed slagen. */
+    const r = metRegister({
+      uitspraken: OP_SUBSIDIES.map((uitspraak) => ({
+        route: 'subsidies', uitspraak, onderwerp: 'toets', bron: 'https://www.rvo.nl/toets',
+      })),
+    });
+    try {
+      const u = draaiPoort({ register: r.pad, peildatum: '2026-09-01' });
+      assert.equal(u.uitslag, 'PASS', `${u.tabelregel}\n${u.blok.join('\n')}`);
+      assert.equal(u.blok.filter((b) => b.includes('verloopt over')).length, 0,
+        'Op 1 september 2026 ligt de dichtstbijzijnde datum (15 oktober) 44 dagen weg — buiten de '
+        + `drempel van dertig dagen. Gevonden:\n${u.blok.join('\n')}`);
+    } finally { r.op(); }
+  });
+});
+
 describe('de detector onderscheidt vooruitkijken van terugkijken', () => {
   test('een leesdatum en een verleden tijd worden NIET als tijdgebonden gelezen', () => {
     /* DE VAL DIE DEZE TOETS DICHTHOUDT. /subsidies draagt 24 keer "Gecontroleerd
