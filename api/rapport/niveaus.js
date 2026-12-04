@@ -42,7 +42,26 @@
       businesscase, en dan moet navraagbaar zijn welke versie onder welk
       bedrag lag.
    ========================================================================== */
-import { stand, voortgang, valideer, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
+import { stand, voortgang, valideer, GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
+
+/* ============================================================================
+   DE GEGEVENSSLEUTELS, ÉÉN KEER AFGELEID UIT HET REGISTER
+   ----------------------------------------------------------------------------
+   GEMETEN VAL, en een eerdere ronde liep er zelf in: `GEGEVENS` is een ARRAY
+   van zeventien objecten met een `sleutel`, geen object dat op die sleutel is
+   geïndexeerd. `sleutel in GEGEVENS` is bij een array een INDEX-test, dus
+   'aansluiting' kwam er nooit door en de foutmelding bood de lezer de keuze
+   uit "0" tot "16".
+
+   DEZE VERZAMELING STOND IN `intern-niveaus.js`, en sinds er ook een PUBLIEKE
+   schrijfingang is (`POST /r/:id/gegeven`) hebben twee routers hem nodig. Hij
+   staat daarom hier, bij de gedeelde niveaulaag, in plaats van dat de publieke
+   router de interne importeert of — erger — zijn eigen lijst aflegt. Twee
+   lijsten lopen uiteen zodra er een gegeven bijkomt, en dan neemt de ene weg
+   iets aan wat de andere weigert. `intern-niveaus.js` voert hem door, zodat
+   bestaande lezers niets merken.
+   ========================================================================== */
+export const GEGEVENSSLEUTELS = new Set(GEGEVENS.map((g) => g.sleutel));
 
 /* ============================================================================
    DE COMMERCIËLE STATUS — OVER HET GESPREK, NIET OVER DE RAPPORTAGE
@@ -126,6 +145,53 @@ export const OVERGANGEN = {
   [GESPREK.AFGEROND]: [],
   [GESPREK.AFGEWEZEN]: [],
 };
+
+/* ============================================================================
+   DE VOORWAARDE IN WOORDEN — EN DE VOORWAARDE ZEGT HET ZELF
+   ----------------------------------------------------------------------------
+   GEMETEN GAT (G-1d702c1d). De overgangstabel gaat over HTTP naar het
+   beheerscherm, en `res.json()` laat een functie stil vallen. Vier van de
+   zestien overgangen dragen hun voorwaarde als FUNCTIE; die vier kwamen op het
+   scherm dus terecht als 'geen voorwaarde' — bij precies de vier overgangen
+   die er wél een hebben. Gemeten op de oude code: zestien overgangen, vier
+   voorwaardefuncties in de bron, NUL voorwaarden na serialisatie.
+
+   WAAROM HIER GEEN TWEEDE BESCHRIJVING STAAT. De makkelijke reparatie is een
+   `eis: '…'` naast de functie. Dat is een toelichting die binnen één wijziging
+   gaat afwijken van wat de functie werkelijk weigert — en een tabel die het
+   verkeerde belooft, is erger dan een tabel die niets belooft.
+
+   DE VOORWAARDE WORDT DAAROM GEËVALUEERD OP EEN LEEG DOSSIER, en haar eigen
+   bezwaartekst IS de tekst. Alle vier voorwaarden zijn zo gebouwd dat zij op
+   een leeg dossier precies hun eis uitspreken ('er is nog geen enkel gegeven
+   aangeleverd', 'er is nog geen businesscase vastgelegd', …). Dat is geen
+   toeval maar de vorm die `mag()` al afdwingt: een voorwaarde geeft `null` of
+   een reden.
+
+   EEN VOORWAARDE DIE OMVALT GEEFT GEEN `null`. Zou een toekomstige voorwaarde
+   op een leeg dossier gooien, dan is het antwoord een zichtbare melding en niet
+   'geen voorwaarde': een afwezige waarde mag nooit als waarde lezen.
+   ========================================================================== */
+export function voorwaardeTekst(overgang) {
+  const v = overgang?.voorwaarde;
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'string') return v.trim() ? v : null;
+  if (typeof v !== 'function') return null;
+  try {
+    /* HET LEGE DOSSIER EN NIET EEN VERZONNEN DOSSIER. Wie hier een gevulde
+       nabootsing zou meegeven, krijgt `null` terug — en dan adverteert de tabel
+       'geen voorwaarde' bij een overgang die er een heeft. */
+    const bezwaar = v({});
+    if (typeof bezwaar === 'string' && bezwaar.trim()) return bezwaar;
+    /* `null` op een LEEG dossier betekent: deze voorwaarde eist niets wat op
+       een leeg dossier ontbreekt. Dat is iets anders dan geen voorwaarde, en
+       het hoort te worden gezegd in plaats van weggelaten. */
+    return 'deze overgang draagt een voorwaarde die op een leeg dossier niets '
+      + 'tegenhoudt; zij is pas op een gevuld dossier te beoordelen';
+  } catch (e) {
+    return `de voorwaarde van deze overgang is niet uit te drukken zonder dossier: ${e.message}`;
+  }
+}
 
 /** Een leeg niveaudossier, zoals het bij een nieuwe rapportage hoort. */
 export function nieuwDossier({ rapport_id, nu = Date.now() } = {}) {
@@ -302,6 +368,54 @@ export function dossierstand(dossier, { rapport = null, kwalificatie = null } = 
     versies: Object.fromEntries(
       Object.entries(dossier.versies || {}).map(([k, v]) => [k, v.length]),
     ),
+  };
+}
+
+/* ============================================================================
+   DE STAND ZOALS DE LEAD HEM MAG ZIEN
+   ----------------------------------------------------------------------------
+   `dossierstand()` is gebouwd voor het BEHEERSCHERM en draagt daarom dingen
+   die een aanvrager niet hoort te lezen: `toegewezen_aan` (de naam van een
+   medewerker), `historie` (wie wat wanneer besloot), `reviews` (de namen van
+   de reviewers) en `heeft_businesscase`.
+
+   DE PUBLIEKE VERVOLGFLOW VAN §8/§9 HEEFT DIE NIET NODIG. Wat een lead moet
+   weten is: wat is er nog nodig, waarom, in welke vorm, en hoeveel staat er
+   al. Dat is precies de vraaglijst die `stand()` levert.
+
+   DIT IS EEN PROJECTIE EN GEEN TWEEDE STAND. Zij rekent niets zelf uit: één
+   aanroep van `stand()`, en daarna uitsluitend WEGLATEN. Een eigen berekening
+   hier zou binnen één wijziging een ander antwoord geven dan het beheerscherm,
+   en dan ziet de klant iets anders dan de verkoper — precies wat
+   `dossierstand()` in zijn kop belooft te voorkomen.
+   ========================================================================== */
+export function publiekeStand(dossier, { rapport = null, kwalificatie = null } = {}) {
+  const s = stand({
+    aangeleverd: dossier.gegevens || {},
+    rapport, kwalificatie,
+    doelniveau: NIVEAU.BUSINESSCASE,
+  });
+  return {
+    niveau: s.hoogste_niveau,
+    niveaulabel: NIVEAULABEL[s.hoogste_niveau],
+    voortgang: voortgang(s),
+    /* DE VRAAGLIJST ZELF. `nog_nodig` en `aanvullend` dragen label, vorm,
+       keuzes, eenheid en de reden — alles wat een formulier nodig heeft en
+       niets over de binnenkant. */
+    nog_nodig: s.nog_nodig,
+    aanvullend: s.aanvullend,
+    ontsluit_nog: s.ontsluit_nog,
+    /* WAT DE AANVRAGER ZELF HEEFT AANGELEVERD, als AANTAL versies per sleutel.
+       Niet de waarden: die heeft hij zelf gestuurd, maar een antwoord dat ze
+       alle terugspiegelt, maakt van een ondertekende link een leesbaar
+       klantdossier. */
+    aangeleverd: Object.fromEntries(
+      Object.entries(dossier.versies || {}).map(([k, v]) => [k, v.length]),
+    ),
+    /* De markeringen horen er WEL bij: 'dit getal lijkt onwaarschijnlijk' is
+       een opmerking over wat de aanvrager zojuist zelf opgaf. */
+    markeringen: s.markeringen,
+    fouten: s.fouten,
   };
 }
 

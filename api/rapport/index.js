@@ -33,12 +33,16 @@ import { Wachtrij } from './wachtrij.js';
 import { zoek, bevestig, UITKOMST } from './adres.js';
 import {
   valideer, idempotentiesleutel, maakTeller, nieuweCorrelatie,
-  MAX_PER_IP, MAX_PER_EMAIL, VENSTER_MS,
+  MAX_PER_IP, MAX_PER_EMAIL, MAX_VERVOLG_PER_RAPPORT, VENSTER_MS,
 } from './aanvraag.js';
+import {
+  nieuwDossier, leverAan, publiekeStand, GEGEVENSSLEUTELS,
+} from './niveaus.js';
 import { maakMailadapter } from '../adapters/mail.js';
 import { maakCrmAdapter } from '../adapters/crm.js';
 import { naarLead } from './leadmapping.js';
 import { vragenVoor } from '../../scripts/rapport/kwalificatie.mjs';
+import { aanvragerSleutel } from '../../scripts/qa/privacy/bewaarbeleid.mjs';
 import * as integratiestaat from './integratiestaat.js';
 
 /* ------------------------------------------------------------------ de werker
@@ -126,6 +130,55 @@ async function maakEnBewaar({ rapport_id, aanvraag, contact, correlatie }, { mai
   return { rapport_id, status: meta.status, mail: mailUitkomst, crm: crmUitkomst };
 }
 
+/* ============================================================================
+   DE PSEUDONIEME AANVRAGERSSLEUTEL, OP DE PLEK WAAR DE RAPPORTAGE ONTSTAAT
+   ----------------------------------------------------------------------------
+   GEMETEN GAT. `aanvragerSleutel()` bestond en werd nergens geschreven: de
+   bewaarbeleidslaag meldde van zichzelf "GEMETEN VANDAAG: nul, altijd", en
+   `vindVoorSleutel()` gaf daarom altijd `vindbaar: false`. Een
+   verwijderingsverzoek op E-MAILADRES — de vorm waarin zo'n verzoek binnenkomt
+   — was niet uit te voeren; het moest op rapport_id, en dat nummer heeft een
+   aanvrager zelden bij de hand.
+
+   DIT IS DE ENIGE PLEK WAAR HET ADRES NOG IN HANDEN IS. `opslag.maakAan()`
+   roept `schoonAanvraag()` aan, en die laat naam, e-mailadres en telefoonnummer
+   vallen. Daarna is er niets meer om een sleutel uit te rekenen. De sleutel
+   hoort dus hier, direct na het aanmaken, en nergens anders.
+
+   HET ADRES ZELF GAAT NIET MEE. De sleutel is een HMAC-SHA256 met een peper
+   uit de omgeving; zonder die peper is hij niet na te rekenen uit een
+   adressenlijst. De functie komt uit `bewaarbeleid.mjs` en wordt hier NIET
+   nagebouwd: een tweede implementatie naast een bestaande wordt de zwakste.
+
+   ZONDER PEPER GEBEURT ER NIETS, en dat is de bedoeling van die laag: er is met
+   opzet geen terugval op een vaste waarde, want dan zou niemand merken dat de
+   peper ontbreekt. De reden gaat naar het logboek en komt in de uitkomst te
+   staan; de rapportage loopt gewoon door.
+
+   TWEE VELDNAMEN, UIT ÉÉN BEREKENING. `scripts/qa/privacy/bewaarbeleid.mjs`
+   leest `aanvrager_sleutel` (de canonieke naam) en
+   `api/rapport/opslag.js::verwijderVoorSleutel()` zoekt op `meta.sleutel`.
+   Zolang die twee lagen het niet eens zijn, zou één naam betekenen dat ofwel
+   het OPZOEKEN ofwel het VERWIJDEREN niet werkt. Beide velden worden daarom
+   hier gezet, uit dezelfde ene berekening — zo kunnen zij niet uiteenlopen.
+   Het samenvoegen tot één naam hoort bij de eigenaar van `opslag.js`.
+   ========================================================================== */
+export function noteerAanvragerSleutel(rapport_id, email, { log, omgeving = process.env } = {}) {
+  const uit = aanvragerSleutel(email, { omgeving });
+  if (!uit.ok) {
+    /* DE REDEN, NOOIT HET ADRES. Een logregel met het e-mailadres erin zou de
+       pseudonimisering op dezelfde regel weer ongedaan maken. */
+    log?.('geen pseudonieme aanvragerssleutel vastgelegd', { rapport_id, waarom: uit.waarom });
+    return uit;
+  }
+  const meta = opslag.werkBij(rapport_id, {
+    aanvrager_sleutel: uit.sleutel,
+    sleutel: uit.sleutel,
+  });
+  if (!meta) return { ok: false, waarom: `rapportage ${rapport_id} bestaat niet (meer)` };
+  return { ok: true };
+}
+
 function platteTekst(html) {
   return String(html || '')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -149,9 +202,13 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
 
   const perIp = maakTeller();
   const perEmail = maakTeller();
+  /* De tempogrens van de publieke vervolgflow, PER RAPPORTAGE. Niet per IP: de
+     aanvrager komt vaak achter hetzelfde kantoor-NAT vandaan als zijn collega,
+     en een grens per IP zou dan de tweede lead raken. */
+  const perVervolg = maakTeller();
   const idempotent = new Map(); // sleutel -> {rapport_id, tijd}
   const schoonmaak = setInterval(() => {
-    perIp.schoon(); perEmail.schoon();
+    perIp.schoon(); perEmail.schoon(); perVervolg.schoon();
     const grens = Date.now() - VENSTER_MS;
     for (const [k, v] of idempotent) if (v.tijd < grens) idempotent.delete(k);
     /* ======================================================================
@@ -243,6 +300,12 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
 
     const rapport_id = opslag.nieuwId();
     opslag.maakAan(rapport_id, v.aanvraag);
+    /* DE PSEUDONIEME SLEUTEL, HIER EN NERGENS ANDERS. `maakAan()` heeft het
+       e-mailadres zojuist weggegooid (`schoonAanvraag()`); dit is het laatste
+       moment waarop een verwijderingsverzoek op e-mailadres nog uitvoerbaar te
+       maken is. Zonder peper gebeurt er niets en loopt de aanvraag gewoon
+       door — zie `noteerAanvragerSleutel()`. */
+    noteerAanvragerSleutel(rapport_id, v.contact.email, { log: logger });
     idempotent.set(sleutel, { rapport_id, tijd: Date.now() });
 
     const aangeboden = wachtrij.bied({ rapport_id, aanvraag: v.aanvraag, contact: v.contact, correlatie });
@@ -298,6 +361,24 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
     if (meta.status === opslag.STATUS.GEREED && meta.heeftPdf) {
       const v = maakVerwijzing(id);
       if (v.pad) status.pdf = v.pad;
+    }
+    /* ======================================================================
+       HET VERVOLGPAD, ZODAT DE VERVOLGFLOW TE VINDEN IS.
+       ----------------------------------------------------------------------
+       §9 vraagt een uitnodiging voor aanvullende gegevens. De ONDERTEKENDE
+       vervolgroute staat hieronder in de uitgifteroutes; zonder hem hier te
+       noemen is hij alleen uit de broncode te kennen, en dan is er weer een
+       laag met nul aanroepers.
+
+       DEZELFDE HANDTEKENING ALS DE PDF — zij is over het id en de vervaltijd
+       gezet, niet over het pad. Eén geheim dus, en geen tweede mechanisme dat
+       op het eerste kan achterlopen.
+
+       NIET BIJ IN_BEHANDELING EN NIET BIJ MISLUKT: zolang er geen rapportage
+       is, is er geen vraaglijst om op te antwoorden. */
+    if (MAG_AANLEVEREN.has(meta.status)) {
+      const v = maakVerwijzing(id);
+      if (v.pad) status.vervolg = vervolgpadUit(v.pad);
     }
     return res.json({ ok: true, ...status });
   });
@@ -393,6 +474,163 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.send(pdf);
+  });
+
+  /* ==========================================================================
+     DE PUBLIEKE VERVOLGFLOW — DE LEAD LEVERT ZELF AAN (§8 niveau 2, §9)
+     --------------------------------------------------------------------------
+     GEMETEN GAT. De enige schrijfingang voor de zeventien gegevens van niveau 2
+     was `POST /niveaus/:id/gegeven`, en die hangt onder `/api/intern/beheer`
+     achter `sleutelgrendel()`. Dat is een BEHEERDERSingang: een lead kon niets
+     aanleveren zonder dat een medewerker het voor hem intypte. §8 vraagt
+     letterlijk een geïntegreerde vervolgflow waarin de lead de gegevens
+     aanlevert, en §9 een uitnodiging daarvoor.
+
+     DRIE DINGEN DIE DEZE WEG MET OPZET NIET KAN, en elk is hieronder getoetst:
+       · een TOESTAND verzetten — dat is een besluit met een naam eraan;
+       · een REVIEW of een BUSINESSCASE vastleggen — §10 houdt menselijke
+         goedkeuring, en die hoort niet bij de aanvrager;
+       · iets INTERNS lezen. `publiekeStand()` laat `toegewezen_aan`, de
+         historie en de reviewnamen weg.
+     De route roept daarom alleen `leverAan()` aan en zet zelf geen enkel veld.
+
+     DE HANDTEKENING IS DEZELFDE ALS VAN DE PDF EN VAN `/r/:id/inzage`, en dat
+     is een bewuste keuze met de grond die in `api/server.js` staat: een inlog
+     per aanvrager vraagt een NIEUW persoonsgegeven, en een ingang op
+     e-mailadres laat iedereen het dossier van een ander openen.
+
+     DAT DEZE LINK NU OOK MAG SCHRIJVEN, IS EEN VERRUIMING en zij staat hier
+     hardop. Wie de verwijzing heeft — de aanvrager, of iemand aan wie hij zijn
+     mail heeft doorgestuurd — kan gegevens AANLEVEREN. Dat weegt lichter dan
+     wat dezelfde link al kon: de PDF openen en via `/inzage` alle bewaarde
+     adresgegevens lezen. En aanleveren is onomkeerbaar-vrij: `leverAan()`
+     overschrijft nooit, maar zet een nieuwe VERSIE naast de vorige, zodat
+     navraagbaar blijft welke opgave onder welk antwoord lag.
+     ======================================================================== */
+
+  /** Welke rapportagestatussen gegevens mogen ontvangen. */
+  const MAG_AANLEVEREN = new Set([opslag.STATUS.GEREED, opslag.STATUS.ONVOLDOENDE_DATA]);
+
+  /** `/r/<id>?t=&s=` → `/r/<id>/gegeven?t=&s=`. */
+  function vervolgpadUit(pad) {
+    return String(pad).replace('?', '/gegeven?');
+  }
+
+  /* Eén plek die de verwijzing toetst, de rapportage ophaalt en het dossier
+     erbij zoekt. Twee routes doen hetzelfde voorwerk; dat twee keer uitschrijven
+     is twee keer de kans dat er één een controle mist. */
+  function vervolgcontext(req, res) {
+    const { id } = req.params;
+    const u = toetsVerwijzing({ rapportId: id, t: req.query.t, s: req.query.s });
+    if (!u.ok) {
+      const m = meldingBij(u.reden);
+      res.status(m.status).json({ ok: false, fout: u.reden, kop: m.kop, waarom: m.tekst });
+      return null;
+    }
+    const meta = opslag.geldigId(id) ? opslag.lees(id) : null;
+    if (!meta || opslag.isVerlopen(meta)) {
+      /* Dezelfde vorm voor onbekend en verlopen: een verschil verraadt welke
+         id's bestaan. */
+      const m = meldingBij(REDEN.VERLOPEN);
+      res.status(m.status).json({ ok: false, fout: REDEN.VERLOPEN, kop: m.kop, waarom: m.tekst });
+      return null;
+    }
+    const dossier = meta.dossier || nieuwDossier({ rapport_id: id });
+    return { id, meta, dossier };
+  }
+
+  /* Het rapport en de kwalificatie zoals de niveaulaag ze wil lezen. Dezelfde
+     twee projecties als in `intern-niveaus.js`: zonder het volledige rapport
+     rekent `stand()` het dak niet mee en vraagt de lijst gegevens die de
+     rapportage al heeft. */
+  function rapportVoorStand(meta) {
+    const vol = opslag.leesRapport(meta.rapport_id);
+    if (vol) return vol;
+    return { rapport_id: meta.rapport_id, aanvraag: meta.aanvraag || null, modules: meta.modules || [] };
+  }
+
+  /* ------------------------------------- GET /r/:id/gegeven — de vraaglijst */
+  uitgifte.get('/r/:id/gegeven', (req, res) => {
+    const c = vervolgcontext(req, res);
+    if (!c) return undefined;
+    const stand = publiekeStand(c.dossier, {
+      rapport: rapportVoorStand(c.meta),
+      kwalificatie: c.meta.aanvraag?.kwalificatie ?? null,
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    return res.json({
+      ok: true,
+      rapport_id: c.id,
+      kan_aanleveren: MAG_AANLEVEREN.has(c.meta.status),
+      /* WAT ER MET EEN AANGELEVERD GEGEVEN GEBEURT, in het antwoord en niet
+         alleen in een toelichting: wie een formulier bouwt op deze route, hoort
+         te weten dat er niets wordt overschreven. */
+      hoe:
+        'Stuur per gegeven een POST naar dit pad met {"sleutel", "waarde"}. Een tweede opgave van '
+        + 'hetzelfde gegeven overschrijft de eerste niet maar komt als nieuwe versie ernaast.',
+      ...stand,
+    });
+  });
+
+  /* ------------------------------ POST /r/:id/gegeven — één gegeven aanleveren */
+  uitgifte.post('/r/:id/gegeven', (req, res) => {
+    const c = vervolgcontext(req, res);
+    if (!c) return undefined;
+
+    if (!MAG_AANLEVEREN.has(c.meta.status)) {
+      /* 409 en niet 422: het verzoek is goed gevormd, de rapportage is er nog
+         niet aan toe. */
+      return res.status(409).json({
+        ok: false,
+        fout: 'nog_niet_aanleverbaar',
+        waarom: 'deze rapportage is nog niet gereed; zodra zij klaar is, staat de vraaglijst klaar',
+      });
+    }
+
+    /* DE TEMPOGRENS PER RAPPORTAGE. Zie `MAX_VERVOLG_PER_RAPPORT`: zonder
+       grens is een ondertekende link een ongegrensde schrijfingang. */
+    if (!perVervolg.raak(c.id, MAX_VERVOLG_PER_RAPPORT)) {
+      res.setHeader('Retry-After', '600');
+      return res.status(429).json({
+        ok: false, fout: 'te_veel_opgaven',
+        waarom: `er zijn binnen dit venster al ${MAX_VERVOLG_PER_RAPPORT} gegevens voor deze `
+          + 'rapportage aangeleverd; probeert u het over enkele minuten opnieuw',
+      });
+    }
+
+    const { sleutel, waarde } = req.body || {};
+    if (!sleutel || !GEGEVENSSLEUTELS.has(sleutel)) {
+      return res.status(422).json({
+        ok: false,
+        fout: 'onbekend_gegeven',
+        waarom: `'${String(sleutel).slice(0, 40)}' is geen gegeven dat wij vragen`,
+        bekend: [...GEGEVENSSLEUTELS],
+      });
+    }
+
+    /* `door` KOMT NIET UIT HET VERZOEK. Wie via deze weg aanlevert, IS de
+       aanvrager; een meegestuurde naam zou het grootboek vervuilen met een
+       naam die niemand heeft gecontroleerd. */
+    const uit = leverAan(c.dossier, sleutel, waarde, { door: 'de aanvrager' });
+    if (!uit.ok) {
+      return res.status(422).json({ ok: false, fout: 'afgekeurd', waarom: uit.waarom, sleutel });
+    }
+
+    /* UITSLUITEND HET DOSSIER DAT `leverAan()` HEEFT GEBOUWD gaat naar de
+       opslag. Een `...req.body` erbij zou van deze route een weg maken om
+       `gesprek`, `businesscase` of `toegewezen_aan` te zetten. */
+    opslag.werkBij(c.id, { dossier: uit.dossier });
+    logger('een aanvrager heeft een gegeven aangeleverd', { rapport_id: c.id, sleutel });
+
+    const stand = publiekeStand(uit.dossier, {
+      rapport: rapportVoorStand(c.meta),
+      kwalificatie: c.meta.aanvraag?.kwalificatie ?? null,
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({
+      ok: true, rapport_id: c.id, sleutel, versie: uit.dossier.versies[sleutel].length, ...stand,
+    });
   });
 
   /**

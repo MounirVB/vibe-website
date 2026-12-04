@@ -56,6 +56,18 @@ export const VENSTER_MS = grensUitOmgeving('RAPPORT_TEMPO_VENSTER_MS', 10 * 60 *
 export const MAX_PER_IP = grensUitOmgeving('RAPPORT_MAX_PER_IP', 8, { max: 1000 });
 export const MAX_PER_EMAIL = grensUitOmgeving('RAPPORT_MAX_PER_EMAIL', 4, { max: 1000 });
 
+/* DE GRENS OP DE PUBLIEKE VERVOLGFLOW (§8 niveau 2, §9).
+   Een ondertekende verwijzing mag gegevens AANLEVEREN, en dat is een
+   SCHRIJFactie. Zonder grens is die link een ongegrensde schrijfingang: elke
+   opgave komt als nieuwe versie naast de vorige, dus kan één link de meta van
+   een rapportage laten groeien tot de schijf vol is.
+
+   VEERTIG PER VENSTER, en dat getal is niet willekeurig: niveau 2 vraagt
+   zeventien gegevens, en wie zich vergist en corrigeert heeft er ruim twee keer
+   zoveel nodig. Hoger zetten mag met `RAPPORT_MAX_VERVOLG`; het plafond van
+   `grensUitOmgeving()` voorkomt dat 1e99 de grens stil uitzet. */
+export const MAX_VERVOLG_PER_RAPPORT = grensUitOmgeving('RAPPORT_MAX_VERVOLG', 40, { max: 1000 });
+
 /** Genormaliseerd vastgoedtype, of null bij onbekend. */
 export function leesType(ruw) {
   if (ruw === undefined || ruw === null || ruw === '') return 'bedrijfspand';
