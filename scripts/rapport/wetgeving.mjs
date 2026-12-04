@@ -41,22 +41,29 @@
    de sleutel 'wetgeving' in MODULES. Het blad dat de klant leest, komt dus
    DAARUIT.
 
-   DE `wetgevingModule()` ONDERAAN DIT BESTAND IS DE OUDE VORM. Hij draagt
-   dezelfde naam en dezelfde sleutel als het echte blad, maar een andere vorm
-   (eigen kpi, eigen voorbehoudstekst) en wordt door geen productiecode
-   geïmporteerd; zijn enige aanroeper is `test/wetgeving.test.mjs`. Twee
-   implementaties met één naam is de val waar deze repo al drie keer op is
-   gestruikeld: de tweede erft geen verbetering en wordt de zwakste. Welke van
-   de twee de engine werkelijk rendert, staat sinds deze ronde vastgepind in
-   `test/module-wetgeving.test.mjs`.
+   ER STOND HIER EEN TWEEDE `wetgevingModule()`, EN DIE IS WEG. Hij droeg
+   dezelfde naam en dezelfde sleutel 'wetgeving' als het echte blad, maar een
+   andere vorm — een eigen kpi, een eigen voorbehoudstekst en één tabel per
+   verplichting — en werd door geen productiecode geïmporteerd; zijn enige
+   lezer was `test/wetgeving.test.mjs`. Twee implementaties met één naam is de
+   val waar deze repo al drie keer op is gestruikeld: de tweede erft geen
+   verbetering en wordt de zwakste.
 
-   WAT ER NOG MOET GEBEUREN, en wat deze stroom niet mocht doen. De oude vorm
-   hoort weg, en dat kan niet zonder de acht aanroepen in
-   `test/wetgeving.test.mjs` mee te verhuizen — drie ervan (de kpi, de telling
-   van één tabel per verplichting en de oplossingsblokken) bestaan in het echte
-   blad niet en meten dus iets dat de klant nooit ziet. Dat bestand valt buiten
-   het eigendom van deze stroom; de verwijdering staat als afhankelijkheid
-   gemeld.
+   WAT ER MET DE TOETSEN IS GEBEURD, want die hingen eraan. Alle negen
+   aanroepen wijzen nu naar `module-wetgeving.mjs`. Drie ervan meten het blad
+   in zijn echte vorm (één tabel met één rij per verplichting in plaats van
+   dertien tabellen; 'niet te lezen' met het pad erbij in plaats van 'niet
+   bruikbaar'), en twee meten nu de AFWEZIGHEID van wat alleen de dode vorm
+   had: het blad draagt geen kpi en geen oplossingsblok. Dat is geen verlies
+   van dekking maar het einde van dekking op iets wat een klant nooit zag; de
+   telling zelf wordt nagemeten op `beoordeelVerplichtingen()`, waar zij
+   hoort. `test/module-wetgeving.test.mjs` bewaakt dat er geen tweede export
+   terugkomt.
+
+   WAT HIERMEE ZICHTBAAR WERD, en wat een eigen bevinding is: het veld
+   `relevante_oplossingen` uit het register bereikt geen klantdocument. De
+   dode vorm rendeerde het met het voorbehoud erbij, het echte blad noemt het
+   niet. Het register keurt het veld nog wel op bestaande oplossingsleutels.
 
    SLUIT AAN OP `gebouwkenmerken` IN modules.mjs. Dat blad zegt over artikel
    3.87 Bbl: er geldt een minimumeis aan het energielabel voor kantoren, er
@@ -69,15 +76,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATUS, HERKOMST } from './bronnen.mjs';
-import { MODULESTATUS } from './contracten.mjs';
 import { OPLOSSINGEN } from './contracten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
 export const WETGEVINGSPAD = join(WORTEL, 'data', 'wetgeving', 'verplichtingen.json');
-
-const NAAM = 'Wetgeving en verplichtingen';
-const SLEUTEL = 'wetgeving';
 
 /* ----------------------------------------------------------------- STATUSSEN */
 export const VERPLICHTINGSTATUS = {
@@ -900,139 +903,5 @@ export function beoordeelVerplichtingen(feiten, ctx = {}, opties = {}) {
        precies de situatie: niemand vergeleek `opgesteld` met de
        generatiedatum. */
     actualiteit: actualiteitVan(reg, generatiedatum),
-  };
-}
-
-/* ------------------------------------------------------------------- MODULE */
-
-/** Sorteert op statusvolgorde en daarbinnen op naam. */
-function opVolgorde(a, b) {
-  const v = STATUSVOLGORDE.indexOf(a.status) - STATUSVOLGORDE.indexOf(b.status);
-  return v !== 0 ? v : a.naam.localeCompare(b.naam, 'nl');
-}
-
-function bronregels(u) {
-  const regels = [{
-    label: u.grondslag.regeling,
-    waarde: u.grondslag.artikel,
-    herkomst: HERKOMST.VASTGESTELD_FEIT,
-    bron: u.grondslag.toestand ? `${u.grondslag.regeling}, toestand ${u.grondslag.toestand}` : u.grondslag.regeling,
-    bron_url: u.grondslag.url,
-    opgehaald: u.grondslag.opgehaald,
-  }];
-  return regels;
-}
-
-/**
- * DE OUDE VORM VAN HET BLAD. Niet wat de klant leest — zie de kop van dit
- * bestand. `modules.mjs` rendert `wetgevingModule` uit `module-wetgeving.mjs`;
- * deze functie wordt uitsluitend nog door `test/wetgeving.test.mjs` aangeroepen
- * en hoort te verdwijnen zodra die toetsen zijn verhuisd.
- *
- * Eén blad met per verplichting de status, de criteria en wat er nog nodig is.
- */
-export function wetgevingModule(feiten, ctx = {}, opties = {}) {
-  if (!feiten || feiten._blokkade) {
-    return {
-      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
-      waarom: 'Er is geen rapportage opgesteld, dus er is ook geen verplichting bij te zoeken.',
-    };
-  }
-
-  let beoordeling;
-  try {
-    beoordeling = beoordeelVerplichtingen(feiten, ctx, opties);
-  } catch (e) {
-    return {
-      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
-      waarom: `Het verplichtingenregister is niet bruikbaar: ${e.message}`,
-    };
-  }
-
-  const blokken = [{
-    soort: 'voorbehoud',
-    kop: 'Wat dit blad is, en wat het niet is',
-    tekst:
-      'Hieronder staat per wettelijke verplichting welke voorwaarden zij stelt, welke daarvan ' +
-      'wij met gemeten gegevens hebben kunnen toetsen en welke gegevens er nog nodig zijn. ' +
-      'Een status zegt of een eis dit object RAAKT. Of eraan is tegemoetgekomen, beoordeelt het ' +
-      'bevoegd gezag — de gemeente, de omgevingsdienst of een uitvoerende dienst van het Rijk. ' +
-      `Elke grondslag hieronder is op ${beoordeling.uitkomsten[0]?.grondslag?.opgehaald || 'de datum in het register'} ` +
-      'bij de officiële bron opgehaald, met de URL en de HTTP-status erbij.',
-  }];
-
-  for (const u of [...beoordeling.uitkomsten].sort(opVolgorde)) {
-    const regels = [
-      {
-        label: 'Status', waarde: VERPLICHTINGSTATUSLABEL[u.status],
-        herkomst: HERKOMST.AFGELEID, bron: 'beoordeling in deze rapportage', bron_url: null, opgehaald: null,
-      },
-      ...bronregels(u),
-      {
-        label: 'Ingangsdatum', waarde: u.ingangsdatum || 'niet vastgesteld',
-        herkomst: HERKOMST.VASTGESTELD_FEIT,
-        bron: u.ingangsdatum_grondslag || u.grondslag.regeling,
-        bron_url: u.grondslag.url, opgehaald: u.grondslag.opgehaald,
-      },
-    ];
-    if (u.termijn) {
-      regels.push({
-        label: 'Termijn', waarde: u.termijn, herkomst: HERKOMST.VASTGESTELD_FEIT,
-        bron: u.grondslag.regeling, bron_url: u.grondslag.url, opgehaald: u.grondslag.opgehaald,
-      });
-    }
-    blokken.push({ soort: 'kenmerken', kop: u.naam, regels });
-    blokken.push({ soort: 'voorbehoud', kop: `${u.naam} — hoe wij hieraan komen`, tekst: `${u.korte_omschrijving}\n\n${u.waarom}` });
-
-    if (u.getoetst.length) {
-      blokken.push({
-        soort: 'tabel',
-        kop: `${u.naam} — de criteria`,
-        kolommen: ['Criterium', 'Wat de regeling eist', 'Wat wij hebben gemeten', 'Uitkomst'],
-        rijen: u.getoetst.map((g) => [
-          g.criterium,
-          g.eis_tekst,
-          g.gemeten && g.waarde !== null ? `${g.waarde}${g.bron ? ` (${g.bron})` : ''}` : (g.waarom || 'niet gemeten'),
-          g.uitkomst,
-        ]),
-      });
-    }
-    if (u.niet_vastgesteld.length) {
-      blokken.push({
-        soort: 'voorbehoud',
-        kop: `${u.naam} — wat wij niet hebben vastgesteld`,
-        tekst: u.niet_vastgesteld.map((t) => `· ${t}`).join('\n'),
-      });
-    }
-    if (u.nog_nodig.length) {
-      blokken.push({
-        soort: 'stappen',
-        kop: `${u.naam} — wat wij van u nodig hebben`,
-        stappen: u.nog_nodig.map((t) => ({
-          wie: 'u',
-          wat: t,
-          waarom: `Zonder dit gegeven blijft ${u.naam.toLowerCase()} op '${VERPLICHTINGSTATUSLABEL[u.status].toLowerCase()}' staan.`,
-        })),
-      });
-    }
-    if (u.relevante_oplossingen.length) {
-      blokken.push({
-        soort: 'voorbehoud',
-        kop: `${u.naam} — oplossingen die hiermee te maken hebben`,
-        tekst: `${u.relevante_oplossingen.map((s) => OPLOSSINGEN.find((o) => o.sleutel === s)?.naam || s).join(', ')}.\n\n${GEEN_PRODUCTBELOFTE}`,
-      });
-    }
-  }
-
-  const bronnen = [...new Set(beoordeling.uitkomsten.map((u) =>
-    u.grondslag.toestand ? `${u.grondslag.regeling}, toestand ${u.grondslag.toestand}` : u.grondslag.regeling))];
-
-  return {
-    naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen,
-    kpi: {
-      label: 'Verplichtingen die dit object mogelijk raken',
-      waarde: beoordeling.aantallen.VASTGESTELD + beoordeling.aantallen.MOGELIJK,
-      eenheid: `van ${beoordeling.uitkomsten.length}`,
-    },
   };
 }

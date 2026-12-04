@@ -1,13 +1,15 @@
 /* ============================================================================
    HET WETGEVINGSBLAD DAT WERKELIJK IN HET RAPPORT STAAT
    ----------------------------------------------------------------------------
-   `scripts/rapport/test/wetgeving.test.mjs` toetst de module uit
-   `wetgeving.mjs`. Die functie is door geen productiecode geïmporteerd:
-   `modules.mjs` haalt `wetgevingModule` uit `module-wetgeving.mjs`. Het blad
-   dat de klant leest, had dus geen eigen toets, en drie takken erin waren
-   onbewezen — de inklapregel bij meer dan drie NIET_VAN_TOEPASSING, de
-   bijlageblokken, en de beweringscan die deze module op zijn eigen uitvoer
-   legt.
+   TOT 4 DECEMBER 2026 WAREN ER TWEE. `wetgeving.mjs` droeg een eigen
+   `wetgevingModule` met dezelfde sleutel 'wetgeving' en een afwijkende vorm,
+   zonder enige productieaanroeper; `modules.mjs` haalt de module uit
+   `module-wetgeving.mjs`. Het blad dat de klant leest, had daardoor geen
+   eigen toets, en drie takken erin waren onbewezen — de inklapregel bij meer
+   dan drie NIET_VAN_TOEPASSING, de bijlageblokken, en de beweringscan die
+   deze module op zijn eigen uitvoer legt. Die dode vorm is verwijderd;
+   `scripts/rapport/test/wetgeving.test.mjs` meet nu hetzelfde blad als deze
+   bundel, en de toets hieronder bewaakt dat er geen tweede terugkomt.
 
    WAAROM ER HIER EEN REGISTER WORDT MEEGEGEVEN. Met het productieregister
    staan vandaag nul verplichtingen op NIET_VAN_TOEPASSING en nul op MOGELIJK.
@@ -28,7 +30,6 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { wetgevingModule } from '../module-wetgeving.mjs';
-import { wetgevingModule as oudeVorm } from '../wetgeving.mjs';
 import {
   VERPLICHTINGSTATUS, VERPLICHTINGSTATUSLABEL, beoordeelVerplichtingen,
   actualiteitVan, dagenTussen, ACTUALITEIT, HOUDBAARHEID, laadVerplichtingen,
@@ -126,7 +127,7 @@ const kop = (b) => String(b.kop || '');
 
 /* ================================================== HET JUISTE BLAD ======= */
 
-describe('de engine rendert DIT blad en niet de oude vorm', () => {
+describe('de engine rendert DIT blad, en er is geen tweede vorm meer', () => {
   test('modules.mjs voert onder de sleutel wetgeving de module uit module-wetgeving.mjs', () => {
     /* Twee functies met dezelfde naam en dezelfde sleutel is de val waar deze
        repo al drie keer op is gestruikeld: de tweede implementatie erft geen
@@ -135,16 +136,26 @@ describe('de engine rendert DIT blad en niet de oude vorm', () => {
     const regel = MODULES.find((m) => m.sleutel === 'wetgeving');
     assert.ok(regel, 'er staat geen wetgevingsmodule in MODULES');
     assert.equal(regel.fn, wetgevingModule);
-    assert.notEqual(regel.fn, oudeVorm, 'de engine rendert de oude vorm uit wetgeving.mjs');
   });
 
-  test('de twee vormen zijn werkelijk verschillend, dus de keuze doet ertoe', () => {
-    const nieuw = wetgevingModule(KANTOOR, { generatiedatum: VANDAAG });
-    const oud = oudeVorm(KANTOOR, { generatiedatum: VANDAAG });
-    assert.equal(nieuw.naam, 'Wat de wet van u vraagt');
-    assert.equal(oud.naam, 'Wetgeving en verplichtingen');
-    assert.equal(nieuw.kpi, undefined, 'het gerenderde blad draagt geen kpi');
-    assert.ok(oud.kpi, 'de oude vorm draagt er wel een; dat is het verschil dat niemand ziet');
+  test('wetgeving.mjs draagt GEEN wetgevingModule meer', async () => {
+    /* HIER STOND EEN VERGELIJKING TUSSEN DE TWEE VORMEN. Zij bestond om
+       zichtbaar te maken WELKE de engine rendert, en dat was nodig zolang er
+       twee waren. Sinds 4 december 2026 is de dode vorm uit wetgeving.mjs
+       verwijderd; de toets draait daarom om en bewaakt dat er geen tweede
+       terugkomt.
+
+       DE IMPORT GAAT VIA EEN NAMESPACE, zodat een teruggekeerde export hier
+       een duidelijke faalboodschap geeft in plaats van een linkfout die de
+       hele bundel neerhaalt. */
+    const mod = await import('../wetgeving.mjs');
+    assert.equal(mod.wetgevingModule, undefined,
+      'wetgeving.mjs exporteert opnieuw een wetgevingModule. Twee exports met dezelfde naam en '
+      + "dezelfde sleutel 'wetgeving' maken onzichtbaar welke de engine rendert.");
+    /* EN DE EXPORT DIE ER WEL HOORT TE ZIJN, BESTAAT NOG. Zonder deze regel
+       zou de toets ook groen staan als álles was verdwenen. */
+    assert.equal(typeof wetgevingModule, 'function');
+    assert.equal(wetgevingModule(KANTOOR, { generatiedatum: VANDAAG }).naam, 'Wat de wet van u vraagt');
   });
 });
 
