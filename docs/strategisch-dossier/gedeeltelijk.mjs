@@ -156,13 +156,16 @@ export const CLASSIFICATIE = {
     gemeten_in_deze_sessie: false,
   },
   'GEO-01': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'een monitoringsplan bestaat niet; structured data en bronvermeldingen staan wél in de '
-      + 'sjabloonlaag en zijn op alle 337 gemeentepagina\'s gemeten',
+    reden: null,
+    grond: 'VERVALLEN op 4 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond hier zei "een monitoringsplan bestaat niet", en dat was de '
+      + 'stand van 3 december VOORDAT scripts/geo/monitoringsplan.mjs in dezelfde ronde is '
+      + 'gebouwd. Het plan geeft CONTROLE = PASS met een afdruk, en de rubriek `niet_concluderen` '
+      + 'dekt het tweede acceptatiecriterium af.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'scripts/seo/gemeentepoort.mjs op 4 december: structured_data 337/337 goed, '
-      + 'bronvermelding 337/337 goed, elk met een ISO-peildatum (2.348 bronregels nagemeten, 0 '
-      + 'zonder datum)',
+    hoe_gemeten: 'scripts/geo/monitoringsplan.mjs gedraaid op 4 december (PASS, afdruk '
+      + '2293eba283691518, 12 vragen over 7 omgevingen) en de 117 toetsen in scripts/geo/test/ '
+      + 'zijn groen',
   },
   'RPT-01': {
     reden: 'IMPLEMENTATIE',

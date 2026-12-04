@@ -328,11 +328,34 @@ export const REQUIREMENTS = [
     id: 'GEO-01', herkomst: 'FC §25', prioriteit: PRIORITEIT.P1,
     beschrijving: 'GEO: citeerbare feiten, transparante methodologie, entiteitsrelaties en passende structured data',
     acceptatie: 'geen onbewezen claims over AI-rankings; een reproduceerbaar monitoringsplan',
-    implementatie: ['scripts/seo/lib/sjabloon.mjs'],
-    test: ['scripts/seo/pseo/test/naspeurbaarheid.test.mjs'],
+    implementatie: [
+      'scripts/seo/lib/sjabloon.mjs',
+      'scripts/geo/monitoringsplan.mjs',
+      'data/zichtbaarheid/monitoringsplan.json',
+    ],
+    test: [
+      'scripts/seo/pseo/test/naspeurbaarheid.test.mjs',
+      'scripts/geo/test/monitoringsplan.test.mjs',
+    ],
     review: null,
-    afhankelijk: ['SEO-03'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'structured data en bronvermeldingen staan in de sjabloonlaag; een monitoringsplan bestaat niet',
+    afhankelijk: ['SEO-03'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'Gemeten 4 december 2026. Beide acceptatiecriteria zijn gehaald. (1) Het '
+      + 'monitoringsplan BESTAAT en is reproduceerbaar: scripts/geo/monitoringsplan.mjs geeft '
+      + 'CONTROLE = PASS met afdruk 2293eba283691518, versie 1, herhaalinterval 90 dagen, 12 vragen '
+      + 'over 7 omgevingen waarvan 5 antwoordmachines, 84 waarnemingen per ronde en 12 vast te '
+      + 'leggen velden per waarneming; elke vraag wordt op haar eigen gepubliceerde pagina gesteld '
+      + 'en beantwoord. (2) Geen onbewezen claims over AI-rankings: het plan draagt een eigen '
+      + 'rubriek `niet_concluderen` met zes uitspraken, waarvan de eerste luidt dat er GEEN '
+      + 'ranglijst in een antwoordmachine bestaat, en een zoektocht over alle 448 pagina\'s op '
+      + 'ranking-claims in AI-omgevingen geeft nul treffers. Structured data en bronvermeldingen: '
+      + 'de §16-poort meet 337/337 goed op beide, elke bronregel met een ISO-peildatum (2.348 '
+      + 'bronregels nagemeten, nul zonder datum). VAN GEDEELTELIJK VERHOOGD: het bewijsveld zei '
+      + '"een monitoringsplan bestaat niet", en dat was de stand van 3 december VOORDAT dat plan '
+      + 'in dezelfde ronde is gebouwd. De 117 toetsen in scripts/geo/test/ zijn groen. '
+      + 'LET OP de afhankelijkheid van SEO-03: de lokale gegevens per pagina komen nog uit de '
+      + 'bewijsregisters en niet uit de 341 gebiedsprofielen. Dat raakt de BRON van de citeerbare '
+      + 'feiten, niet hun citeerbaarheid — elk cijfer op een pagina draagt vandaag een bron met '
+      + 'peildatum.',
   },
   {
     id: 'AUTH-01', herkomst: 'FC §26', prioriteit: PRIORITEIT.P1,
