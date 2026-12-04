@@ -323,6 +323,21 @@ export const METINGEN = [
     opdracht: ['scripts/release/releaseeenheid.mjs'],
     wat: 'de §19-grendel: elke bestemming die de conversieknoppen aanwijzen, zit in deze eenheid en wordt niet door de host weggefilterd',
   },
+  {
+    /* §5: per gedeeltelijk requirement de REDEN waarom het gedeeltelijk is, uit
+       de zes die de order noemt. Hij blokkeert niet op het AANTAL gedeeltelijke
+       requirements — dat is de stand van het werk en geen defect — maar wél
+       zodra er een gedeeltelijk requirement ZONDER reden staat, of een reden bij
+       een requirement dat niet meer gedeeltelijk is.
+
+       Dat eerste laat "21 gedeeltelijk" als onbepaald werk lezen; dat tweede
+       laat de directie werk zien dat al gedicht is. Beide maken dit deel van de
+       oplevering onbetrouwbaar, en dat is dezelfde grond als bij
+       `matrixvalidatie`. */
+    naam: 'gedeeltelijk', bestand: 'gedeeltelijk.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/gedeeltelijk.mjs'],
+    wat: 'de §5-classificatie: per gedeeltelijk requirement de reden, wie hem kan wegnemen, en of de grond in deze sessie is nagemeten',
+  },
 ];
 
 export function meet({ map, snel = false }) {

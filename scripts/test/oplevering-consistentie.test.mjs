@@ -163,8 +163,8 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
        een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
-      'gebiedsprofielen', 'geheimenscan', 'gemeentepoort', 'herstelproef',
-      'matrixvalidatie', 'mutatie-releasepoorten', 'negen-oplossingen',
+      'gebiedsprofielen', 'gedeeltelijk', 'geheimenscan', 'gemeentepoort',
+      'herstelproef', 'matrixvalidatie', 'mutatie-releasepoorten', 'negen-oplossingen',
       'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
       'releaseeenheid', 'requirements', 'reviewrol', 'schaalbaarheid',
       'secretaudit', 'suite', 'zevenmeting',
