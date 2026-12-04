@@ -94,7 +94,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('de twintig metingen dekken de poorten die dit project heeft gebouwd', () => {
+  test('de tweeentwintig metingen dekken de poorten die dit project heeft gebouwd', () => {
     /* De verwachting staat als literal: een poort die stil uit deze lijst
        verdwijnt, is een poort die niet meer in het opleverpakket zit.
 
@@ -164,9 +164,10 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'geheimenscan', 'gemeentepoort', 'herstelproef',
-      'matrixvalidatie', 'mutatie-releasepoorten', 'platform',
-      'publiek-artefact', 'qa-host', 'releasebranch', 'requirements',
-      'reviewrol', 'schaalbaarheid', 'secretaudit', 'suite', 'zevenmeting',
+      'matrixvalidatie', 'mutatie-releasepoorten', 'negen-oplossingen',
+      'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
+      'releaseeenheid', 'requirements', 'reviewrol', 'schaalbaarheid',
+      'secretaudit', 'suite', 'zevenmeting',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 

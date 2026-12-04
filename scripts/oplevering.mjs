@@ -294,6 +294,35 @@ export const METINGEN = [
     opdracht: ['scripts/seo/gemeentepoort.mjs'],
     wat: 'de §16-controle van de gemeentepagina\'s: dertien aspecten per pagina, vier gradaties, zonder iets te publiceren',
   },
+  {
+    /* §18: de commerciële keten over de negen oplossingspagina's, langs de acht
+       vragen van §67. Dit BLOKKEERT alleen op een DEFECT — een schakel die er
+       hoort te zijn en er niet is. Een DEKKINGSGAT (een ingang die nooit
+       end-to-end is doorlopen) en een BEWUSTE UITZONDERING (een vastgelegd
+       directiebesluit) komen wel in het pakket en houden de uitgifte niet op.
+
+       Dat onderscheid is de hele reden dat deze meting bestaat naast
+       `demonstratie`. Die laatste draait de keten écht, over vier klanttypen;
+       deze kijkt of de negen INGANGEN elk hun schakels hebben. Zou zij op een
+       dekkingsgat blokkeren, dan houdt zij de uitgifte op tot de demonstratie
+       negen klanttypen heeft — en dat is een besluit over de demonstratie en
+       niet over de code. */
+    naam: 'negen-oplossingen', bestand: 'negen-oplossingen.txt', blokkeert: true,
+    opdracht: ['scripts/qa/negen-oplossingen.mjs'],
+    wat: 'de §18-controle van de commerciële keten per oplossing: acht vragen, negen ingangen, defect apart van dekkingsgat',
+  },
+  {
+    /* §19: de CTA-grendel op de releaseëenheid van V1. 395 pagina's wijzen naar
+       /aanvraag en die route gaf op productie 404; deze meting weigert een
+       eenheid waarin de pagina's en hun bestemming niet samen zitten.
+
+       Hij staat hier met reden OOK in het pakket en niet alleen in de
+       releasepoort: het pakket is wat de directie leest, en de vraag "zou een
+       uitrol van deze stand 404's geven" hoort daar beantwoord te staan. */
+    naam: 'releaseeenheid', bestand: 'releaseeenheid.txt', blokkeert: true,
+    opdracht: ['scripts/release/releaseeenheid.mjs'],
+    wat: 'de §19-grendel: elke bestemming die de conversieknoppen aanwijzen, zit in deze eenheid en wordt niet door de host weggefilterd',
+  },
 ];
 
 export function meet({ map, snel = false }) {
