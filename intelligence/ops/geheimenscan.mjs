@@ -29,8 +29,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
 
-const HIER = dirname(fileURLToPath(import.meta.url));
+const DIT_BESTAND = fileURLToPath(import.meta.url);
+const HIER = dirname(DIT_BESTAND);
 const WORTEL = resolve(HIER, "..", "..");
 
 /* Bestanden die per definitie voorbeelden bevatten. Een placeholder in
@@ -46,7 +48,7 @@ const UITGEZONDERD = [
 const BINAIR = /\.(woff2?|ttf|eot|png|jpe?g|gif|svg|ico|mp4|webm|webp|pdf|zip|gz|dump)$/i;
 const MAX_BYTES = 2 * 1024 * 1024;
 
-const PATRONEN = [
+export const PATRONEN = [
   {
     naam: "OpenAI-sleutel",
     // sk- gevolgd door minstens 20 sleuteltekens. Het echte formaat is
@@ -63,7 +65,30 @@ const PATRONEN = [
   },
   {
     naam: "Google-API-sleutel",
-    re: /\bAIza[0-9A-Za-z_-]{35}\b/,
+    /* ======================================================================
+       GEEN `\b` NA EEN TEKENSET DIE `-` BEVAT — en dit patroon stond hier
+       nog in de oude vorm terwijl `scripts/release/secretaudit.mjs` al was
+       gerepareerd. Dat is de gevaarlijkste helft van een halve reparatie:
+       de scanner die GEEN release blokkeert was in orde, en deze — die in
+       de CI-poort staat (`.github/workflows/poort.yml`) — niet.
+
+       Een Google-API-sleutel is `AIza` plus 35 tekens uit [0-9A-Za-z_-].
+       `\b` eist een woordgrens NA die 35 tekens. Eindigt de sleutel op een
+       STREEPJE, dan staat er een niet-woordteken vóór het einde en is er
+       geen grens — en dan mist het patroon een geldige sleutel. Bij een
+       afsluitende `_` gaat het wel goed, want `_` is zelf een woordteken;
+       dat maakt het defect juist moeilijk te zien.
+
+       Gemeten in deze werkboom met `node -e`, op 'AIza' + 34 tekens + '-':
+         de oude vorm `\bAIza[0-9A-Za-z_-]{35}\b`          → false
+         deze vorm met negatieve vooruitblik                → true
+       en op 'AIza' + 34 tekens + '_' geven beide true.
+
+       WAAROM `{10,}` EN `{36,}` HIERONDER WEL MET `\b` KUNNEN: die kunnen
+       terugvallen op één teken minder en dan alsnog een grens vinden.
+       `{35}` is EXACT en kan dat niet.
+       ==================================================================== */
+    re: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/,
   },
   {
     naam: "Slack-token",
@@ -157,37 +182,26 @@ function gevolgdeBestanden() {
   return uit.split("\0").filter(Boolean);
 }
 
-const bevindingen = [];
-let gescand = 0;
-let overgeslagen = 0;
+const VRIJGAVE = /geheimenscan:\s*ok\s*[—-]\s*(.+)$/;
 
-for (const relpad of gevolgdeBestanden()) {
-  if (UITGEZONDERD.some((re) => re.test(relpad)) || BINAIR.test(relpad)) {
-    overgeslagen += 1;
-    continue;
-  }
-  const vol = join(WORTEL, relpad);
-  let s;
-  try {
-    s = statSync(vol);
-  } catch {
-    continue; // verwijderd maar nog in de index
-  }
-  if (s.size > MAX_BYTES) {
-    overgeslagen += 1;
-    continue;
-  }
+/* ============================================================================
+   ÉÉN PLEK WAAR DE PATRONEN OP TEKST WORDEN GELEGD
+   ----------------------------------------------------------------------------
+   DIT IS GEEN OPSCHONING MAAR EEN REPARATIE VAN EEN GEMETEN GAT. De scanlus
+   en de toets erop legden de patronen VERSCHILLEND aan: de lus per regel,
+   `scripts/release/test/geheimenscan-pem.test.mjs` over één hele string.
+   Gevolg: die toets stond 12/12 groen terwijl de poort een echte RSA-sleutel
+   van 1.704 bytes doorliet. Een synthetische detectieproef die niet door
+   DEZELFDE functie gaat als de poort, kan dat verschil opnieuw verbergen.
 
-  let inhoud;
-  try {
-    inhoud = readFileSync(vol, "utf8");
-  } catch {
-    overgeslagen += 1;
-    continue;
-  }
-  gescand += 1;
-
+   Daarom lopen zowel de scan als `detectieproef()` hieronder via deze
+   functie. Zij geeft nooit de treffer terug, alleen het patroon, het
+   regelnummer en de eerste 24 tekens van de regel.
+========================================================================== */
+export function trefferIn(inhoud, { patronen = PATRONEN, bestand = null } = {}) {
+  const bevindingen = [];
   const regels = inhoud.split("\n");
+
   for (let i = 0; i < regels.length; i += 1) {
     /* Een uitzondering per REGEL, met een reden erbij.
        -----------------------------------------------
@@ -201,12 +215,9 @@ for (const relpad of gevolgdeBestanden()) {
        stil doorlaten; een regel uitsluiten is zichtbaar in de diff en
        vraagt een reden. De patronen zelf blijven ongemoeid: ze
        verbreden zou juist een blinde vlek maken. */
-    const markering = /geheimenscan:\s*ok\s*[—-]\s*(.+)$/.exec(
-      regels[i] + " " + (regels[i - 1] ?? ""),
-    );
-    if (markering) continue;
+    if (VRIJGAVE.test(`${regels[i]} ${regels[i - 1] ?? ""}`)) continue;
 
-    for (const p of PATRONEN) {
+    for (const p of patronen) {
       /* EEN MEERREGELIG PATROON WORDT HIER NIET GETOETST. Zie de lus eronder:
          kop-plus-lichaam kan op geen enkele LOSSE regel matchen, en een poort
          die dat wel probeert, meldt nooit iets. Dat gat heeft een echte
@@ -214,7 +225,7 @@ for (const relpad of gevolgdeBestanden()) {
       if (p.meerregelig) continue;
       if (p.re.test(regels[i])) {
         bevindingen.push({
-          bestand: relpad,
+          bestand,
           regel: i + 1,
           patroon: p.naam,
           // NOOIT de treffer zelf loggen: dat zou het geheim in de
@@ -241,7 +252,7 @@ for (const relpad of gevolgdeBestanden()) {
      vrijgegeven. Een uitzondering per bestand komt er niet: die zou een echte
      sleutel die er later in belandt stil doorlaten.
      ====================================================================== */
-  for (const p of PATRONEN) {
+  for (const p of patronen) {
     if (!p.meerregelig) continue;
     const re = new RegExp(p.re.source, p.re.flags.includes("g") ? p.re.flags : `${p.re.flags}g`);
     let m;
@@ -249,9 +260,9 @@ for (const relpad of gevolgdeBestanden()) {
       const regelnr = inhoud.slice(0, m.index).split("\n").length;
       const hier = regels[regelnr - 1] ?? "";
       const vorige = regels[regelnr - 2] ?? "";
-      if (/geheimenscan:\s*ok\s*[—-]\s*(.+)$/.test(`${hier} ${vorige}`)) continue;
+      if (VRIJGAVE.test(`${hier} ${vorige}`)) continue;
       bevindingen.push({
-        bestand: relpad,
+        bestand,
         regel: regelnr,
         patroon: p.naam,
         /* Ook hier NOOIT de treffer zelf: bij een meerregelige treffer zou dat
@@ -261,30 +272,184 @@ for (const relpad of gevolgdeBestanden()) {
       if (m[0].length === 0) break;  // een leeg patroon zou hier eeuwig lopen
     }
   }
+  return bevindingen;
 }
 
-console.log("");
-console.log("GEHEIMENSCAN");
-console.log("");
-console.log(`  gescand        ${gescand} gevolgde tekstbestanden`);
-console.log(`  overgeslagen   ${overgeslagen} (binair, te groot of uitgezonderd)`);
-console.log(`  patronen       ${PATRONEN.length}`);
-console.log("");
+/** De scan over de gevolgde bestanden. */
+export function scan({ patronen = PATRONEN } = {}) {
+  const bevindingen = [];
+  let gescand = 0;
+  let overgeslagen = 0;
 
-if (bevindingen.length === 0) {
-  console.log("  UITSLAG        PASS — geen credentialvormen in de gevolgde bestanden");
+  for (const relpad of gevolgdeBestanden()) {
+    if (UITGEZONDERD.some((re) => re.test(relpad)) || BINAIR.test(relpad)) {
+      overgeslagen += 1;
+      continue;
+    }
+    const vol = join(WORTEL, relpad);
+    let s;
+    try {
+      s = statSync(vol);
+    } catch {
+      continue; // verwijderd maar nog in de index
+    }
+    if (s.size > MAX_BYTES) {
+      overgeslagen += 1;
+      continue;
+    }
+
+    let inhoud;
+    try {
+      inhoud = readFileSync(vol, "utf8");
+    } catch {
+      overgeslagen += 1;
+      continue;
+    }
+    gescand += 1;
+    bevindingen.push(...trefferIn(inhoud, { patronen, bestand: relpad }));
+  }
+  return { bevindingen, gescand, overgeslagen, patronen: patronen.length };
+}
+
+/* ============================================================================
+   DE SYNTHETISCHE DETECTIEPROEF — §44, voor de scanner die een release BLOKT
+   ----------------------------------------------------------------------------
+   §44: "Test dat een synthetisch secret daadwerkelijk wordt gedetecteerd.
+   Gebruik geen echte secrets als testfixture."
+
+   `scripts/release/secretaudit.mjs` had die proef al, over zijn EIGEN
+   patroontabel. Deze scanner is een ANDERE tabel, en hij staat wél in de
+   CI-poort (`.github/workflows/poort.yml`) — dus juist hier was het bewijs
+   nodig dat de patronen een geldige vorm werkelijk vinden.
+
+   ELKE WAARDE IS WEGWERP EN RANDOM. Er belandt dus geen vaste tekenreeks in
+   deze repository die ooit op een echte sleutel gaat lijken. De voorbeelden
+   gaan door `trefferIn()`, dezelfde functie die de poort gebruikt — een proef
+   die de patronen zelf aanroept, zou het verschil tussen "het patroon werkt"
+   en "de poort gebruikt het patroon goed" opnieuw verbergen.
+
+   DE PROEF KAN FALEN, en dat is een eis. Met een gebroken of lege
+   patroonlijst hoort zij GEMIST te melden; `scripts/release/test/` eist dat.
+========================================================================== */
+const letters = (n) => randomBytes(n * 2).toString("base64url").replace(/[^A-Za-z0-9]/g, "x").slice(0, n);
+
+export function synthetischeVoorbeelden() {
+  const lichaam = [];
+  /* Zes regels van 64 base64-tekens: de vorm die openssl schrijft. Ruim
+     boven de ondergrens van 100 tekens die het PEM-patroon eist. */
+  for (let i = 0; i < 6; i += 1) lichaam.push(letters(64));
+  return [
+    { naam: "OpenAI-sleutel", tekst: `sk-${letters(40)}` },
+    { naam: "GitHub-token", tekst: `ghp_${letters(36)}` },
+    { naam: "AWS-sleutel-ID", tekst: `AKIA${letters(16).toUpperCase().replace(/[^0-9A-Z]/g, "A")}` },
+    /* OP EEN STREEPJE EINDIGEND, met opzet. Dat is precies de geldige vorm
+       die de oude `\b`-variant van dit patroon miste, en een proef met een
+       random laatste teken vond dat defect maar één keer op 64 runs — die
+       flakiness is hoe het de eerste keer boven kwam. Nu is het de regel. */
+    { naam: "Google-API-sleutel", tekst: `AIza${letters(34)}-` },
+    { naam: "Slack-token", tekst: `xoxb-${letters(14)}` },
+    { naam: "Resend-sleutel", tekst: `re_${letters(24)}` },
+    {
+      naam: "privésleutel in PEM-vorm",
+      tekst: `-----BEGIN RSA PRIVATE KEY-----\n${lichaam.join("\n")}\n-----END RSA PRIVATE KEY-----`,
+    },
+    {
+      naam: "databaseverbinding met wachtwoord",
+      tekst: `postgres://intel_app:${letters(18)}@db.voorbeeld.invalid:5432/intel`,
+    },
+    {
+      naam: "toewijzing van een geheim aan een letterlijke waarde",
+      tekst: `INTEL_CRM_TOKEN=${letters(32)}`,
+    },
+  ];
+}
+
+export function detectieproef({ patronen = PATRONEN } = {}) {
+  const uitkomsten = [];
+  for (const v of synthetischeVoorbeelden()) {
+    const bevindingen = trefferIn(v.tekst, { patronen, bestand: "synthetisch" });
+    uitkomsten.push({
+      soort: v.naam,
+      gedetecteerd: bevindingen.some((b) => b.patroon === v.naam),
+      /* Een treffer op een ANDER patroon is geen bewijs voor dit patroon.
+         Zonder dit onderscheid zou één brede regex de hele tabel dekken. */
+      ook_door: bevindingen.map((b) => b.patroon).filter((n) => n !== v.naam),
+    });
+  }
+  /* ELK PATROON UIT DE TABEL MOET EEN VOORBEELD HEBBEN. Anders dekt de proef
+     de tabel niet en groeit er een patroon bij dat nooit is geprobeerd. */
+  const zonderVoorbeeld = patronen
+    .map((p) => p.naam)
+    .filter((n) => !uitkomsten.some((u) => u.soort === n));
+  const gemist = uitkomsten.filter((u) => !u.gedetecteerd);
+  return {
+    ok: gemist.length === 0 && zonderVoorbeeld.length === 0,
+    uitkomsten,
+    gemist,
+    zonder_voorbeeld: zonderVoorbeeld,
+  };
+}
+
+/* ---------------------------------------------------------------------- CLI */
+const IS_HOOFDMODULE = Boolean(process.argv[1])
+  && resolve(process.argv[1]) === resolve(DIT_BESTAND);
+
+if (IS_HOOFDMODULE) {
+  if (process.argv.includes("--detectie")) {
+    const d = detectieproef();
+    console.log("");
+    console.log("GEHEIMENSCAN — DETECTIEPROEF (synthetische waarden, geen echte)");
+    console.log("");
+    for (const u of d.uitkomsten) {
+      console.log(`  ${u.gedetecteerd ? "GEVONDEN " : "GEMIST   "} ${u.soort}`);
+    }
+    for (const n of d.zonder_voorbeeld) console.log(`  GEEN PROEF ${n}`);
+    console.log("");
+    console.log(d.ok
+      ? `  UITSLAG        PASS — alle ${d.uitkomsten.length} patronen vinden hun synthetische vorm`
+      : `  UITSLAG        FAIL — ${d.gemist.length} gemist, ${d.zonder_voorbeeld.length} zonder proef`);
+    console.log("");
+    process.exit(d.ok ? 0 : 1);
+  }
+
+  const r = scan();
+
   console.log("");
-  process.exit(0);
-}
+  console.log("GEHEIMENSCAN");
+  console.log("");
+  console.log(`  gescand        ${r.gescand} gevolgde tekstbestanden`);
+  console.log(`  overgeslagen   ${r.overgeslagen} (binair, te groot of uitgezonderd)`);
+  console.log(`  patronen       ${r.patronen}`);
 
-console.log(`  UITSLAG        FAIL — ${bevindingen.length} bevinding(en)`);
-console.log("");
-for (const b of bevindingen) {
-  console.log(`  ${b.bestand}:${b.regel}  ${b.patroon}`);
-  console.log(`      begin van de regel: ${b.fragment}`);
+  /* DE DETECTIEPROEF DRAAIT MEE, en dat is geen opsmuk. Een scan die niets
+     vindt kan twee dingen betekenen: er is niets, of de scan werkt niet.
+     Zonder deze regel is dat verschil in de CI-uitvoer niet te zien. */
+  const d = detectieproef();
+  console.log(`  detectieproef  ${d.ok ? "PASS" : "FAIL"} — ${d.uitkomsten.length} synthetische vormen`
+    + `${d.ok ? "" : `, ${d.gemist.length} GEMIST: ${d.gemist.map((g) => g.soort).join(", ")}`}`);
+  console.log("");
+
+  if (!d.ok) {
+    console.log("  UITSLAG        FAIL — de scan mist een synthetische vorm; zij meet dus niet wat zij beweert");
+    console.log("");
+    process.exit(1);
+  }
+
+  if (r.bevindingen.length === 0) {
+    console.log("  UITSLAG        PASS — geen credentialvormen in de gevolgde bestanden");
+    console.log("");
+    process.exit(0);
+  }
+
+  console.log(`  UITSLAG        FAIL — ${r.bevindingen.length} bevinding(en)`);
+  console.log("");
+  for (const b of r.bevindingen) {
+    console.log(`  ${b.bestand}:${b.regel}  ${b.patroon}`);
+    console.log(`      begin van de regel: ${b.fragment}`);
+  }
+  console.log("");
+  console.log("  Deze repository is PUBLIEK. Een gecommit geheim is openbaar;");
+  console.log("  rouleer het geheim en verwijder het daarna uit de boom.");
+  console.log("");
+  process.exit(1);
 }
-console.log("");
-console.log("  Deze repository is PUBLIEK. Een gecommit geheim is openbaar;");
-console.log("  rouleer het geheim en verwijder het daarna uit de boom.");
-console.log("");
-process.exit(1);

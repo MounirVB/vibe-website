@@ -33,9 +33,11 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 
 import { audit as secretaudit } from './secretaudit.mjs';
+import { meet as classificatie } from './classificatie.mjs';
 import { zonderCommentaar } from '../qa/statisch.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -104,7 +106,20 @@ const TEKSTVORM = /\.(?:html|htm|js|mjs|cjs|css|json|jsonl|md|txt|csv|tsv|xml|sv
 
 /* ========================================================================== */
 const CONTROLES = [];
-const controle = (nr, naam, fn) => CONTROLES.push({ nr, naam, fn });
+/* ELKE CONTROLE DRAAGT DE PARAGRAAF DIE ZIJ DIENT, en dat is geen etiket.
+   §58 somt NEGEN voorwaarden op en die negen moeten er alle negen zijn; sinds
+   er ook een controle voor §45 bij staat, is "het zijn er negen" geen geldige
+   meting meer. `releasepoorten.test.mjs` telt daarom per paragraaf. Zonder dit
+   veld zou een §58-controle kunnen worden vervangen door een controle over een
+   ander onderwerp zonder dat het totaal verandert. */
+const controle = (nr, naam, fn, paragraaf = 58, voorwaarde = true) => CONTROLES.push({
+  nr, naam, fn, paragraaf, voorwaarde,
+});
+
+/* Het aantal gewijzigde of ongevolgde bestanden. Als FUNCTIE, want de
+   controles worden gedefinieerd vóór de uitvoering begint en een constante
+   zou hier nog leeg zijn. */
+const vuilAantal = () => git('status', '--porcelain').uit.split('\n').filter(Boolean).length;
 
 /* ------------------------------------------------------------------------ 1 */
 controle(1, 'geen secrets', () => {
@@ -112,7 +127,14 @@ controle(1, 'geen secrets', () => {
      draait vijf vragen (werkboom, historie, blootstelling, artefacten,
      detectie) en draagt een detectieproef die bewijst dat zij werkelijk
      meet. Een tweede secretscanner hier zou de eerste stil laten verouderen. */
-  const a = secretaudit();
+  /* DE INHOUDSSCAN OVER DE HISTORIE WORDT HIER NIET GEDRAAID, en dat staat
+     er met opzet bij in plaats van stil te blijven. Zij kost over deze
+     historie 89 seconden (gemeten) en deze poort wordt per mutatieproef
+     opnieuw gestart. Wat zij meet, meet `node scripts/release/secretaudit.mjs`
+     wél, als eigen stap in de opleverronde. Deze controle leest de PAD-kant
+     van de historie en de volledige werkboomscan; de inhoudskant van de
+     historie staat in `aandacht` als een eigen uitspraak. */
+  const a = secretaudit({ metHistorieInhoud: false });
   /* ========================================================================
      DE WERKBOOM WORDT HIER ECHT GESCAND, EN DAT WAS NIET ZO.
      ------------------------------------------------------------------------
@@ -167,9 +189,15 @@ controle(1, 'geen secrets', () => {
        om de werkboom af te keuren — en het staat als blokkerende voorwaarde in
        docs/RELEASE-VOORWAARDEN.md. Historie herschrijven is een onomkeerbare
        handeling en vraagt een expliciete opdracht (§5). */
-    aandacht: inHistorie > 0
-      ? `${inHistorie} treffer(s) in de LOKALE historie; zie docs/RELEASE-VOORWAARDEN.md — dit blokkeert een PUSH, niet deze branch`
-      : null,
+    aandacht: [
+      inHistorie > 0
+        ? `${inHistorie} treffer(s) in de LOKALE historie; zie docs/RELEASE-VOORWAARDEN.md — dit blokkeert een PUSH, niet deze branch`
+        : null,
+      /* EN DE INHOUDSKANT IS HIER NIET GEMETEN. Dat is een andere uitspraak
+         dan "geen treffers", en zonder deze regel leest zij als die laatste. */
+      'de INHOUDSSCAN over de historie (§43) is hier NIET GEDRAAID — zij kost 89 s; '
+        + 'draai `node scripts/release/secretaudit.mjs` voor die uitspraak',
+    ].filter(Boolean).join(' | ') || null,
   };
 });
 
@@ -444,9 +472,138 @@ controle(9, 'geen onbedoeld openbare beheerroutes', (set) => {
   };
 });
 
+/* ----------------------------------------------------------------------- 10 */
+controle(10, 'elk gevolgd bestand heeft precies één classificatie', () => {
+  /* ==========================================================================
+     DIT IS EEN ANDERE NOEMER DAN DE NEGEN HIERBOVEN, en dat is de hele reden
+     dat deze controle bestaat.
+
+     Controle 2 t/m 9 draaien op `set.publiek`: de bestanden die `railpack.json`
+     werkelijk UITLEVERT. Dat is de juiste noemer voor de vraag "wat komt er
+     bij een bezoeker aan". Het is de VERKEERDE noemer voor §45, die vraagt
+     "welke onderdelen zijn geschikt voor de publieke website-REPOSITORY" —
+     want `docs/**` valt in `set.intern` en wordt daardoor door geen van de
+     negen ooit beoordeeld, terwijl de repository zelf publiek is.
+
+     De classificatie leest daarom `git ls-files` als noemer en de negen
+     categorieën uit §45 van de opdracht. Zij scant geen geheimen: dat doen
+     `geheimenscan.mjs` en `secretaudit.mjs`, en een derde tabel hier zou de
+     zwakste van de drie worden.
+     ====================================================================== */
+  const r = classificatie();
+  const bevindingen = [
+    ...(r.categorieen.ok ? [] : [`de categorieën zijn NIET GEMETEN: ${r.categorieen.waarom}`]),
+    ...r.ongeclassificeerd.slice(0, 20).map((p) => `zonder §45-categorie: ${p}`),
+    ...r.categorieen_zonder_regel.map((n) => `§45 noemt '${n}' en de toewijzing kent die categorie niet`),
+    ...r.regels_met_vreemde_categorie.map((n) => `de toewijzing kent '${n}' en §45 noemt die niet`),
+    ...r.dode_regels.map((d) => `regel zonder dekking en zonder vangnet: ${d}`),
+    ...r.vangnet_geraakt.map((d) => `een pad dat er nooit hoort te staan, staat er: ${d}`),
+  ];
+  return {
+    ok: r.ok,
+    bevindingen,
+    toelichting: `${r.gevolgd} gevolgde bestanden over ${r.categorieen.namen.length} §45-categorieën; `
+      + `${r.niet_geschikt_en_gevolgd.length} niet geschikt voor een publieke repository`,
+    /* DE PUSHKANT IS EEN EIGEN UITSPRAAK EN BLOKKEERT DEZE CONTROLE NIET.
+       §45 zegt "Push geen vertrouwelijke gegevens"; dat is een regel over een
+       HANDELING die dit script niet uitvoert. Wat het wél kan, is het getal
+       noemen. Is er geen origin/main, dan staat daar NIET GEMETEN. */
+    aandacht: r.origin_main_gemeten
+      ? `${r.niet_geschikt_en_gevolgd.length} bestand(en) horen niet in een publieke repository, `
+        + `waarvan ${r.niet_geschikt_en_gepusht.length} AL op origin/main staan — `
+        + `de overige ${r.niet_geschikt_en_gevolgd.length - r.niet_geschikt_en_gepusht.length} zijn nog niet gepusht. `
+        + 'Draai `node scripts/release/classificatie.mjs` voor de volledige lijst'
+      : 'de pushkant van §45 is NIET GEMETEN: er is geen origin/main in deze werkboom',
+  };
+}, 45, false);
+
+/* ----------------------------------------------------------------------- 11 */
+/**
+ * Het REPRODUCEERBAARHEIDSMANIFEST van de voorbereide releasebranch.
+ *
+ * `git ls-files -s` geeft per gevolgd bestand de BLOB-SHA zoals git die
+ * kent — dus de inhoud, niet de tijd en niet de rechten. Een hash over die
+ * gesorteerde lijst is de identiteit van wat er op de branch zou komen te
+ * staan, en die is door iedereen met dezelfde commit na te rekenen.
+ */
+export function reproduceerbaarheid({ wortel = WORTEL } = {}) {
+  const sha = git('rev-parse', 'HEAD').uit;
+  const ruw = git('ls-files', '-s');
+  if (!ruw.ok) return { ok: false, waarom: `git ls-files -s faalde: ${ruw.fout}` };
+  const regels = ruw.uit.split('\n').filter(Boolean).map((r) => {
+    /* `<rechten> <blob> <stage>\t<pad>` */
+    const m = r.match(/^\d+\s+([0-9a-f]+)\s+\d+\t(.+)$/);
+    return m ? { blob: m[1], pad: m[2] } : null;
+  }).filter(Boolean);
+  if (regels.length !== ruw.uit.split('\n').filter(Boolean).length) {
+    return { ok: false, waarom: 'niet elke regel van git ls-files -s is te lezen' };
+  }
+  const gesorteerd = [...regels].sort((a, b) => a.pad.localeCompare(b.pad));
+  const h = createHash('sha256');
+  for (const r of gesorteerd) h.update(`${r.blob} ${r.pad}\n`);
+  return {
+    ok: true,
+    sha,
+    bestanden: gesorteerd.length,
+    boomhash: h.digest('hex'),
+    wortel,
+  };
+}
+
+controle(11, 'de voorbereiding is reproduceerbaar', () => {
+  /* ==========================================================================
+     §58 VRAAGT EEN SCHONE, REPRODUCEERBARE LOKALE RELEASEBRANCH. Dit script
+     maakt die branch met opzet niet — er werken meerdere sessies in deze
+     repository en `git switch -c` verplaatst HEAD onder een andere sessie
+     vandaan — en `releasepoorten.test.mjs` eist zelfs dat het geen enkele
+     git-SCHRIJFactie bevat. Daarmee bleef "reproduceerbaar" een woord zonder
+     meting: het script drukte een commando af en verder niets.
+
+     WAT REPRODUCEERBAARHEID HIER BETEKENT, zonder één git-schrijfactie: de
+     INHOUD die op die branch zou komen te staan, is eenduidig vast te leggen
+     en door iedereen na te rekenen. Dat is precies wat een manifest doet —
+     dezelfde oplossing die §79 voor de ZIP gebruikt, waar de identiteit van
+     het pakket de commit-SHA plus een hash per bestand is.
+
+     TWEE KEER METEN MOET HETZELFDE GEVEN. Een manifest dat per run verandert,
+     legt niets vast; daarom wordt hij hier twee keer berekend en vergeleken.
+
+     EEN VUILE WERKBOOM BLOKKEERT DEZE CONTROLE NIET, en dat is een keuze met
+     een reden. De branch zou uit de COMMIT komen (`git switch -c <naam>
+     <sha>`), niet uit de werkboom; ongecommitteerd werk komt er dus niet in.
+     Maar §58 zegt SCHOON, dus het aantal gewijzigde bestanden staat in
+     `aandacht` — met de mededeling dat wat daar staat niet meegaat.
+     ====================================================================== */
+  const a = reproduceerbaarheid();
+  if (!a.ok) return { ok: false, bevindingen: [a.waarom], toelichting: 'het manifest is niet te maken' };
+  const b = reproduceerbaarheid();
+  const bevindingen = [];
+  if (a.boomhash !== b.boomhash) {
+    bevindingen.push('twee metingen van hetzelfde manifest geven een andere hash; dan legt hij niets vast');
+  }
+  if (!/^[0-9a-f]{40}$/.test(a.sha)) {
+    bevindingen.push(`HEAD levert geen volledige SHA op: '${a.sha}'`);
+  }
+  if (a.bestanden < 100) {
+    bevindingen.push(`het manifest draagt ${a.bestanden} bestanden; een manifest over een lege set legt niets vast`);
+  }
+  return {
+    ok: bevindingen.length === 0,
+    bevindingen,
+    toelichting: `manifest over ${a.bestanden} gevolgde bestanden, boomhash ${a.boomhash.slice(0, 16)}… `
+      + `op commit ${a.sha.slice(0, 12)} — twee metingen gelijk`,
+    aandacht: vuilAantal() > 0
+      ? `${vuilAantal()} gewijzigd(e) of ongevolgd(e) bestand(en) in de werkboom. §58 zegt SCHOON; `
+        + 'de branch zou uit de COMMIT komen, dus dat werk gaat er NIET in mee — maar het is ook '
+        + 'niet gereproduceerd'
+      : null,
+    manifest: { sha: a.sha, bestanden: a.bestanden, boomhash: a.boomhash },
+  };
+}, 58, false);
+
 /* ========================================================================== */
 uit('='.repeat(92));
-uit('RELEASEBRANCH — de negen controles van §58');
+uit('RELEASEBRANCH — de negen controles van §58, plus de §45-classificatie');
 uit('='.repeat(92));
 uit('');
 
@@ -470,8 +627,10 @@ const uitkomsten = [];
 for (const c of CONTROLES) {
   let r;
   try { r = c.fn(set); } catch (e) { r = { ok: false, bevindingen: [e.message], toelichting: 'de controle viel om' }; }
-  uitkomsten.push({ nr: c.nr, naam: c.naam, ...r });
-  uit(`${r.ok ? 'GOED' : 'FOUT'}  ${String(c.nr).padStart(2)} · ${c.naam}`);
+  uitkomsten.push({
+    nr: c.nr, naam: c.naam, paragraaf: c.paragraaf, voorwaarde: c.voorwaarde, ...r,
+  });
+  uit(`${r.ok ? 'GOED' : 'FOUT'}  ${String(c.nr).padStart(2)} · §${c.paragraaf} · ${c.naam}`);
   uit(`         ${r.toelichting}`);
   if (r.aandacht) uit(`         LET OP: ${r.aandacht}`);
   for (const b of (r.bevindingen || []).slice(0, 12)) uit(`         ✖ ${b}`);

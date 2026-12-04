@@ -66,7 +66,28 @@ const git = (...args) => {
    Daarom eist het e-mailpatroon hier een LETTER in het eerste domeinlabel.
    ========================================================================== */
 export const PATRONEN = [
-  { naam: 'private key', patroon: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  /* EEN KOP ALLEEN IS GEEN SLEUTEL, en dat is hier geen stijlkeuze maar een
+     vereiste geworden toen de HISTORIESCAN op inhoud ging meten.
+
+     Het patroon was `-----BEGIN [A-Z ]*PRIVATE KEY-----` en niets meer. Dat
+     matcht op elke plek waar die TEKST staat — dus ook op de patroontabel
+     hieronder, op de toetsen ernaast en op elk reviewdocument dat de
+     bevinding beschrijft. Zolang de scan alleen PADEN las, viel dat niet op;
+     een inhoudsscan over de volledige historie zou met de oude vorm bij elke
+     run een reeks meldingen geven op materiaal dat het geheim BESCHRIJFT in
+     plaats van draagt. Een poort die haar eigen patroontabel vindt, is in dit
+     project negen keer gezet.
+
+     DE VORM LOST HET OP, net zoals in `intelligence/ops/geheimenscan.mjs`:
+     een echte PEM-sleutel heeft een LICHAAM. Een RSA-2048-sleutel is ruim
+     1.600 base64-tekens, een EC-sleutel ruim 200; honderd is een ruime
+     ondergrens die geen echte sleutel mist. `AAAA` en het woord GEHEIM komen
+     er niet door. `\\n`-ontsnappingen tellen mee in het lichaam, want zo
+     belandt een sleutel in broncode. */
+  {
+    naam: 'private key',
+    patroon: /-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|[\r\n\s])*(?:[A-Za-z0-9+/=]|\\n|[\r\n]){100,}/,
+  },
   { naam: 'AWS access key id', patroon: /\bAKIA[0-9A-Z]{16}\b/ },
   { naam: 'GitHub token', patroon: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/ },
   { naam: 'Slack token', patroon: /\bxox[abprs]-[0-9A-Za-z-]{10,}\b/ },
@@ -91,7 +112,25 @@ export const PATRONEN = [
      meer" — zonder van het laatste teken af te hangen. */
   { naam: 'Google API key', patroon: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/ },
   { naam: 'Resend API key', patroon: /\bre_[0-9A-Za-z]{20,}\b/ },
-  { naam: 'verbindings-URL met wachtwoord', patroon: /\b[a-z+]{2,16}:\/\/[^\s:@/]+:[^\s:@/]{6,}@/ },
+  /* DE PLACEHOLDERUITSLUITING KOMT UIT `intelligence/ops/geheimenscan.mjs`,
+     en dat is de reparatie van valkuil 5: van twee implementaties van
+     dezelfde regel wordt de tweede de zwakste, want zij erft geen
+     verbetering. De sibling sloot `ci-wegwerp`, `wachtwoord`, `password`,
+     `CHANGEME`, `xxx` en `${…}` al uit; dit patroon niet.
+
+     Gemeten in deze werkboom toen de historiescan op INHOUD ging meten: van
+     de zeven verbindings-URL-kandidaten in de historie viel er met deze
+     uitsluiting vijf weg — de CI-wegwerpverbinding van `poort.yml`, de
+     placeholder in `restoretest.ts` en drie toetsfixtures. Alle vijf zijn
+     materiaal dat met opzet een credentialvorm draagt.
+
+     HET SCHEMA BLIJFT RUIM. De sibling beperkt zich tot postgres, mysql en
+     mongodb; hier blijft `[a-z+]{2,16}` staan. Het schema beperken zou het
+     patroon SMALLER maken, en dat is niet wat hier wordt overgenomen. */
+  {
+    naam: 'verbindings-URL met wachtwoord',
+    patroon: /\b[a-z+]{2,16}:\/\/[^\s:@/]+:(?!ci-wegwerp|wachtwoord|password|CHANGEME|xxx|\$\{)[^\s:@/]{6,}@/,
+  },
   { naam: 'beheersleutelbestand', patroon: /(^|\/)(beheersleutel|uitgiftesleutel)\.txt$/, opPad: true },
   /* EEN TEMPLATE IS GEEN GEHEIM, EN DAT IS GEMETEN. De eerste versie van dit
      patroon las `intelligence/.env.voorbeeld` als geheimbestand — een bestand
@@ -120,7 +159,20 @@ const UITGEZONDERD = [
   { patroon: /scripts\/release\/secretaudit\.mjs$/, reden: 'dit script; het draagt de patronen zelf' },
   { patroon: /scripts\/release\/test\//, reden: 'de toetsen van dit script, met synthetische waarden' },
   { patroon: /intelligence\/ops\/geheimenscan\.mjs$/, reden: 'de brede scanner; draagt ook patronen' },
+  /* DE DERDE PATROONTABEL. Deze twee stonden er al en deze hoort er in
+     dezelfde categorie bij: `scripts/pakket.mjs` scant de inhoud vóór het
+     inpakken en draagt daarvoor zijn eigen lijst. Zonder deze regel vindt de
+     inhoudsscan over de historie die lijst — valkuil 1, nu negen keer gezet
+     in dit project. Het is GEEN padallowlist voor gemak: het is de volledige
+     verzameling van bestanden die de patronen zelf dragen. */
+  { patroon: /scripts\/pakket\.mjs$/, reden: 'de inpakscan; draagt de derde patroontabel' },
   { patroon: /docs\/strategisch-dossier\//, reden: 'het dossier beschrijft de bevinding, zonder de waarde' },
+  /* DE REVIEWVERSLAGEN. Zij dragen de waarden die de reviewer ZELF heeft
+     geplant om te bewijzen dat een poort kan afgaan — nagemeten in deze
+     werkboom: de AWS-vorm in `22-release-engineering.md` staat op vier
+     plekken in een uitgevoerd faalscenario, met het woord PLANT in de waarde.
+     Een verslag dat zijn eigen proefwaarde citeert, is geen blootstelling. */
+  { patroon: /uitvoer\/reviews-ronde\d+\//, reden: 'een reviewverslag citeert zijn eigen geplante proefwaarde' },
 ];
 
 const uitgezonderd = (pad) => UITGEZONDERD.find((u) => u.patroon.test(pad)) || null;
@@ -149,6 +201,176 @@ export function historiePaden() {
     }
   }
   return { ok: true, treffers };
+}
+
+/* ============================================================================
+   2b · DE HISTORIE OP INHOUD — §43, en dit was het grootste gat van de vijf
+   ----------------------------------------------------------------------------
+   `historiePaden()` hierboven meet op PADEN. Dat vindt een `.env` of een
+   `beheersleutel.txt` die ooit is gecommit, maar NIET de vorm die
+   `intelligence/ops/geheimenscan.mjs` in de werkboom juist zoekt: een sleutel
+   die in een gewoon bronbestand is geplakt. §43 vraagt "secret scanning van
+   de volledige relevante Git-historie", en een padcontrole is dat niet.
+
+   WAAROM DIT IN TWEE SLAGEN GAAT, en niet in één.
+
+   SLAG 1 IS GIT ZELF. `git log --all -S<regex> --pickaxe-regex --name-only`
+   doorzoekt de INHOUD van elke blob in de hele historie, in C, en geeft
+   uitsluitend commit en pad terug. De waarde komt dus niet in dit proces.
+   Maar `--pickaxe-regex` is POSIX ERE — nagemeten in deze werkboom: `(?:` en
+   een negatieve vooruitblik geven `fatal: invalid regex`, en `--perl-regexp`
+   wordt door de pickaxe niet gehonoreerd. De voorfilters hieronder zijn
+   daarom met opzet RUIMER dan de echte patronen: een voorfilter die te veel
+   meldt is te repareren, een die te weinig meldt is een blinde vlek.
+
+   SLAG 2 LEEST ALLEEN DE KANDIDATEN. Per (commit, pad) uit slag 1 wordt die
+   ene blob gelezen en met het ECHTE patroon beoordeeld. Dat haalt de waarde
+   wel in het geheugen — onvermijdelijk om een voorfiltertreffer te kunnen
+   weerleggen — maar zij komt nooit in de uitvoer: gemeld worden het pad, de
+   commit en de SOORT, en verder niets.
+
+   DE DUUR IS GEMETEN EN NIET VERZONNEN: slag 1 kostte in deze werkboom 89
+   seconden over de volledige historie, met 119 kandidaatregels.
+========================================================================== */
+
+/**
+ * Het POSIX-ERE-voorfilter per inhoudspatroon, op naam.
+ *
+ * ELK VOORFILTER MOET EEN SUPERSET ZIJN van het echte patroon. `\b` en de
+ * vooruitblikken staan er niet in — die maken het patroon SMALLER — en `(?:`
+ * is in ERE geen groep maar een fout.
+ */
+export const ERE_VOORFILTER = Object.freeze({
+  'private key': '-----BEGIN [A-Z ]*PRIVATE KEY-----',
+  'AWS access key id': 'AKIA[0-9A-Z]{16}',
+  'GitHub token': 'gh[pousr]_[A-Za-z0-9]{36}',
+  'Slack token': 'xox[abprs]-[0-9A-Za-z-]{10}',
+  'Google API key': 'AIza[0-9A-Za-z_-]{35}',
+  'Resend API key': 're_[0-9A-Za-z]{20}',
+  'verbindings-URL met wachtwoord': '[a-z+]{2,16}://[^[:space:]:@/]+:[^[:space:]:@/]{6}',
+});
+
+/** Ziet de blob eruit als binair materiaal? Dan is een tekstpatroon zinloos. */
+const lijktBinair = (buf) => buf.includes(0);
+
+/* DE VRIJGAVEMARKERING VAN DEZE REPOSITORY, letterlijk dezelfde vorm als in
+   `intelligence/ops/geheimenscan.mjs`. Een toets die bewijst dat een sleutel
+   wordt afgeschermd, moet een sleutelVORM kunnen dragen; die regel wordt
+   vrijgegeven met een REDEN erbij, en die reden gaat mee in het rapport.
+
+   PER REGEL EN NIET PER BESTAND, om dezelfde reden als in de sibling: een
+   bestand vrijgeven zou een echt geheim dat er later in belandt stil
+   doorlaten, een regel vrijgeven is zichtbaar in de diff. */
+const VRIJGAVE = /geheimenscan:\s*ok\s*[—-]\s*(.+)$/;
+
+/**
+ * Waar in deze tekst treft dit patroon, en is die regel vrijgegeven?
+ *
+ * Geeft per treffer het REGELNUMMER en de vrijgavereden terug — nooit de
+ * waarde en nooit een fragment: bij een inhoudstreffer is elk fragment een
+ * deel van het geheim.
+ */
+export function trefferRegels(tekst, patroon) {
+  const regels = tekst.split('\n');
+  const uit = [];
+  const herbruik = new RegExp(patroon.source, patroon.flags.includes('g') ? patroon.flags : `${patroon.flags}g`);
+  let m;
+  while ((m = herbruik.exec(tekst)) !== null) {
+    const nr = tekst.slice(0, m.index).split('\n').length;
+    const hier = regels[nr - 1] ?? '';
+    const vorige = regels[nr - 2] ?? '';
+    const vrij = VRIJGAVE.exec(`${hier} ${vorige}`);
+    uit.push({ regel: nr, vrijgegeven: vrij ? vrij[1].trim() : null });
+    if (m[0].length === 0) break;
+  }
+  return uit;
+}
+
+export function historieInhoud({
+  wortel = WORTEL, patronen = PATRONEN, maxBlobBytes = 4 * 1024 * 1024,
+} = {}) {
+  const inhoudspatronen = patronen.filter((p) => !p.opPad);
+  const zonderFilter = inhoudspatronen.filter((p) => !ERE_VOORFILTER[p.naam]).map((p) => p.naam);
+  if (zonderFilter.length) {
+    return {
+      ok: false,
+      waarom: `geen ERE-voorfilter voor: ${zonderFilter.join(', ')} — zonder voorfilter zou dit `
+        + 'patroon stil buiten de historiescan vallen',
+      treffers: [], kandidaten: 0, gelezen: 0, overgeslagen: 0,
+    };
+  }
+  if (!inhoudspatronen.length) {
+    return { ok: false, waarom: 'er is geen enkel inhoudspatroon', treffers: [], kandidaten: 0, gelezen: 0, overgeslagen: 0 };
+  }
+
+  const ere = inhoudspatronen.map((p) => `(${ERE_VOORFILTER[p.naam]})`).join('|');
+  let ruw;
+  try {
+    ruw = execFileSync('git', [
+      'log', '--all', '--pickaxe-regex', `-S${ere}`, '--name-only', '--pretty=format:%H',
+    ], { cwd: wortel, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  } catch (e) {
+    return {
+      ok: false,
+      waarom: `git kon de historie niet op inhoud doorzoeken: ${String(e.message).split('\n')[0]}`,
+      treffers: [], kandidaten: 0, gelezen: 0, overgeslagen: 0,
+    };
+  }
+
+  const kandidaten = [];
+  let commit = null;
+  for (const regel of ruw.split('\n')) {
+    const r = regel.trim();
+    if (!r) continue;
+    if (/^[0-9a-f]{40}$/.test(r)) { commit = r; continue; }
+    if (commit) kandidaten.push({ commit, pad: r });
+  }
+
+  const treffers = [];
+  let gelezen = 0;
+  let overgeslagen = 0;
+  const gezien = new Set();
+  for (const k of kandidaten) {
+    const sleutel = `${k.commit}:${k.pad}`;
+    if (gezien.has(sleutel)) continue;
+    gezien.add(sleutel);
+    let blob;
+    try {
+      blob = execFileSync('git', ['cat-file', 'blob', sleutel], {
+        cwd: wortel, maxBuffer: maxBlobBytes + 1024, encoding: 'buffer',
+      });
+    } catch {
+      /* De blob bestaat in die commit niet meer (een verwijdering telt in de
+         pickaxe ook als verandering van het aantal treffers). Dat is geen
+         meetfout en ook geen bevinding. */
+      overgeslagen += 1;
+      continue;
+    }
+    if (blob.length > maxBlobBytes || lijktBinair(blob)) { overgeslagen += 1; continue; }
+    gelezen += 1;
+    const tekst = blob.toString('utf8');
+    for (const p of inhoudspatronen) {
+      const plekken = trefferRegels(tekst, p.patroon);
+      if (!plekken.length) continue;
+      /* EEN TREFFER WAARVAN ELKE PLEK IS VRIJGEGEVEN, is vrijgegeven. Staat
+         er ook maar één plek ZONDER markering, dan blijft de treffer open —
+         anders zou één vrijgegeven regel een onbedoelde tweede verbergen. */
+      const open = plekken.filter((x) => !x.vrijgegeven);
+      treffers.push({
+        pad: k.pad,
+        commit: k.commit,
+        soort: p.naam,
+        plekken: plekken.length,
+        open_plekken: open.length,
+        regels: open.map((x) => x.regel),
+        vrijgegeven: open.length === 0 ? plekken.map((x) => x.vrijgegeven).join('; ') : null,
+        /* NOOIT de waarde, en ook geen fragment: bij een inhoudstreffer is
+           elk fragment een deel van het geheim. */
+        uitgezonderd: uitgezonderd(k.pad)?.reden || null,
+      });
+    }
+  }
+  return { ok: true, kandidaten: kandidaten.length, gelezen, overgeslagen, treffers, voorfilter: ere };
 }
 
 /** Of een commit buiten deze machine kan zijn. Vier vragen, alle vier gemeten. */
@@ -248,6 +470,171 @@ export function artefacten() {
   return uit;
 }
 
+/* ============================================================================
+   4b · DE INHOUD VAN EEN ARTEFACT — §43, en dit was de tweede blinde vlek
+   ----------------------------------------------------------------------------
+   `artefacten()` hierboven somde alleen PAD en BYTES op. §43 vraagt "secret
+   scanning van buildartefacten" en "van ZIP-opleveringen", en een regel met
+   een bestandsgrootte is dat niet.
+
+   DE INHOUD WERD WEL GESCAND VÓÓR HET INPAKKEN (`scripts/pakket.mjs`), en
+   precies daarom is dit gat makkelijk te missen. Maar een ZIP die AL BESTAAT
+   — een oplevering van vorige week, gemaakt met een oudere patroonlijst of
+   met een inmiddels gerepareerde bug — is nooit opengemaakt. En een artefact
+   dat al is verstuurd, is juist het exemplaar waarvan je wil weten wat erin
+   zit.
+
+   ÉÉN BESTAND TEGELIJK, STREAMEND. Een oplevering is tientallen megabytes;
+   die in het geheugen uitpakken is onnodig. `unzip -p` (of `bsdtar -xOf`)
+   geeft één ingang op stdout. Is geen van beide aanwezig, dan staat er NIET
+   GEMETEN met de reden — nooit "geen bevindingen".
+
+   DE WAARDE KOMT NOOIT IN DE UITVOER. Gemeld worden het artefact, de INGANG
+   en de SOORT.
+========================================================================== */
+
+/** Het uitpakgereedschap, of null met de reden. */
+export function vindUitpakker(omgeving = process.env) {
+  const paden = String(omgeving.PATH || '').split(':').filter(Boolean);
+  for (const [bin, lijst, lees] of [
+    ['unzip', ['-Z1'], ['-p']],
+    ['bsdtar', ['-tf'], ['-xOf']],
+    ['tar', ['-tf'], ['-xOf']],
+  ]) {
+    for (const map of [...paden, '/usr/bin', '/bin', '/usr/local/bin', '/opt/homebrew/bin']) {
+      if (existsSync(join(map, bin))) return { bin: join(map, bin), naam: bin, lijst, lees };
+    }
+  }
+  return null;
+}
+
+/* Wat in een oplevering per definitie geen tekst is. Een PDF of een PNG
+   levert alleen valse treffers; de scan slaat ze over en ZEGT dat. */
+const BINAIRE_INGANG = /\.(woff2?|ttf|eot|png|jpe?g|gif|ico|mp4|webm|webp|pdf|zip|gz|tgz|dump|wasm)$/i;
+
+/** De buildmappen die deze repository als artefact oplevert. */
+export const ARTEFACTMAPPEN = Object.freeze([
+  'uitvoer/eindoplevering',
+  'uitvoer/oplevering-ronde3',
+  'uitvoer/publiek-artefact',
+]);
+
+function beoordeelTekst(tekst, patronen) {
+  const soorten = [];
+  for (const p of patronen) {
+    if (p.opPad) continue;
+    if (p.patroon.test(tekst)) soorten.push(p.naam);
+  }
+  return soorten;
+}
+
+function beoordeelPad(pad, patronen) {
+  const soorten = [];
+  for (const p of patronen) {
+    if (!p.opPad) continue;
+    if (p.patroon.test(pad)) soorten.push(p.naam);
+  }
+  return soorten;
+}
+
+/** Scant één ZIP op inhoud. */
+export function zipInhoud(zip, { patronen = PATRONEN, uitpakker = vindUitpakker(), maxBytes = 4 * 1024 * 1024 } = {}) {
+  if (!uitpakker) {
+    return { pad: zip, soort: 'zip', niet_gemeten: 'geen unzip, bsdtar of tar gevonden', treffers: [], gelezen: 0, overgeslagen: 0 };
+  }
+  let lijst;
+  try {
+    lijst = execFileSync(uitpakker.bin, [...uitpakker.lijst, zip], {
+      encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch (e) {
+    return {
+      pad: zip, soort: 'zip', niet_gemeten: `de inhoudsopgave is niet te lezen: ${String(e.message).split('\n')[0]}`,
+      treffers: [], gelezen: 0, overgeslagen: 0,
+    };
+  }
+  const ingangen = lijst.split('\n').map((s) => s.trim()).filter(Boolean).filter((s) => !s.endsWith('/'));
+  const treffers = [];
+  let gelezen = 0;
+  let overgeslagen = 0;
+  for (const ingang of ingangen) {
+    for (const soort of beoordeelPad(ingang, patronen)) {
+      treffers.push({ ingang, soort, waar: 'pad' });
+    }
+    if (BINAIRE_INGANG.test(ingang)) { overgeslagen += 1; continue; }
+    let buf;
+    try {
+      buf = execFileSync(uitpakker.bin, [...uitpakker.lees, zip, ingang], {
+        encoding: 'buffer', maxBuffer: maxBytes + 1024,
+      });
+    } catch { overgeslagen += 1; continue; }
+    if (buf.length > maxBytes || lijktBinair(buf)) { overgeslagen += 1; continue; }
+    gelezen += 1;
+    for (const soort of beoordeelTekst(buf.toString('utf8'), patronen)) {
+      treffers.push({ ingang, soort, waar: 'inhoud' });
+    }
+  }
+  return {
+    pad: zip, soort: 'zip', niet_gemeten: null, ingangen: ingangen.length,
+    gelezen, overgeslagen, treffers,
+  };
+}
+
+/** Scant één buildmap op inhoud. */
+export function mapInhoud(map, { patronen = PATRONEN, maxBytes = 4 * 1024 * 1024 } = {}) {
+  const treffers = [];
+  let gelezen = 0;
+  let overgeslagen = 0;
+  const loop = (m, basis) => {
+    for (const naam of readdirSync(m).sort()) {
+      const vol = join(m, naam);
+      const rel = basis ? `${basis}/${naam}` : naam;
+      let st;
+      try { st = statSync(vol); } catch { continue; }
+      if (st.isDirectory()) { loop(vol, rel); continue; }
+      if (!st.isFile()) continue;
+      for (const soort of beoordeelPad(rel, patronen)) treffers.push({ ingang: rel, soort, waar: 'pad' });
+      if (BINAIRE_INGANG.test(rel) || st.size > maxBytes) { overgeslagen += 1; continue; }
+      let buf;
+      try { buf = readFileSync(vol); } catch { overgeslagen += 1; continue; }
+      if (lijktBinair(buf)) { overgeslagen += 1; continue; }
+      gelezen += 1;
+      for (const soort of beoordeelTekst(buf.toString('utf8'), patronen)) {
+        treffers.push({ ingang: rel, soort, waar: 'inhoud' });
+      }
+    }
+  };
+  loop(map, '');
+  return { pad: map, soort: 'map', niet_gemeten: null, gelezen, overgeslagen, treffers };
+}
+
+/**
+ * Elk artefact dat er NU staat, op inhoud.
+ *
+ * GEEN ARTEFACT IS OOK EEN UITKOMST, en een andere dan "geen bevindingen":
+ * er is dan niets gescand. Het verschil staat in `aanwezig`.
+ */
+export function artefactInhoud({ wortel = WORTEL, patronen = PATRONEN, uitpakker = vindUitpakker() } = {}) {
+  const uitkomsten = [];
+  for (const z of artefacten()) {
+    uitkomsten.push(zipInhoud(z.pad, { patronen, uitpakker }));
+  }
+  for (const rel of ARTEFACTMAPPEN) {
+    const vol = join(wortel, rel);
+    if (!existsSync(vol)) continue;
+    uitkomsten.push(mapInhoud(vol, { patronen }));
+  }
+  const treffers = uitkomsten.flatMap((u) => u.treffers.map((t) => ({ artefact: u.pad, ...t })));
+  const nietGemeten = uitkomsten.filter((u) => u.niet_gemeten);
+  return {
+    aanwezig: uitkomsten.length,
+    uitkomsten,
+    treffers,
+    niet_gemeten: nietGemeten.map((u) => ({ pad: u.pad, waarom: u.niet_gemeten })),
+    uitpakker: uitpakker?.naam || null,
+  };
+}
+
 /* ---------------------------------------------------------------------- 5 */
 /**
  * DE DETECTIEPROEF. Maakt een WEGWERPgeheim met een geldige vorm, laat de
@@ -307,7 +694,17 @@ export function detectieproef({ patronen = PATRONEN } = {}) {
       { naam: 'Google API key', tekst: `AIza${randomBytes(64).toString('base64url').replace(/[^0-9A-Za-z_-]/g, 'x').slice(0, 35)}` },
       { naam: 'Resend API key', tekst: `re_${randomBytes(16).toString('hex').slice(0, 24)}` },
       { naam: 'verbindings-URL met wachtwoord', tekst: `postgres://gebruiker:${randomBytes(9).toString('hex')}@host:5432/db` },
-      { naam: 'private key', tekst: '-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----' },
+      /* EEN PEM MET EEN ECHT LICHAAM, want het patroon eist er nu een. Zes
+         regels van 64 tekens is de vorm die `openssl` schrijft. De waarde is
+         random en dus wegwerp; `AAAA` als lichaam stond hier eerst en is
+         precies de vorm die een patroontabel, een toets of een reviewtekst
+         draagt — geen sleutel. */
+      {
+        naam: 'private key',
+        tekst: `-----BEGIN RSA PRIVATE KEY-----\n${
+          Array.from({ length: 6 }, () => randomBytes(64).toString('base64').slice(0, 64)).join('\n')
+        }\n-----END RSA PRIVATE KEY-----`,
+      },
     ];
     for (const v of voorbeelden) {
       const p = patronen.find((x) => x.naam === v.naam);
@@ -327,7 +724,7 @@ export function detectieproef({ patronen = PATRONEN } = {}) {
 }
 
 /* ========================================================================== */
-export function audit() {
+export function audit({ metHistorieInhoud = true } = {}) {
   const h = historiePaden();
   const treffers = (h.treffers || []).map((t) => ({
     ...t,
@@ -335,10 +732,25 @@ export function audit() {
     nu: huidigeStaat(t.pad),
     uitgezonderd: uitgezonderd(t.pad)?.reden || null,
   }));
+
+  /* DE INHOUDSSCAN OVER DE HISTORIE DUURT MINUTEN, en daarom is zij af te
+     zetten. Afzetten levert dan ook NIET GEMETEN op met die reden erin, en
+     niet "geen bevindingen" — dat verschil is de hele reden dat dit veld
+     `waarom` draagt. */
+  const hi = metHistorieInhoud
+    ? historieInhoud()
+    : { ok: false, waarom: 'overgeslagen met --snel; de inhoudsscan over de historie is NIET GEDRAAID', treffers: [], kandidaten: 0, gelezen: 0, overgeslagen: 0 };
+  const inhoudstreffers = (hi.treffers || []).map((t) => ({
+    ...t,
+    blootstelling: blootstelling(t.commit),
+  }));
+
   return {
     historie: { ok: h.ok, waarom: h.waarom || null, treffers },
+    historie_inhoud: { ...hi, treffers: inhoudstreffers },
     templates: templatesMetWaarde(),
     artefacten: artefacten(),
+    artefact_inhoud: artefactInhoud(),
     detectie: detectieproef(),
     werkboom_schoon: git('status', '--porcelain') === '',
     commit: git('rev-parse', 'HEAD'),
@@ -359,7 +771,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(d.ok ? 0 : 1);
   }
 
-  const a = audit();
+  const a = audit({ metHistorieInhoud: !argv.includes('--snel') });
   if (argv.includes('--json')) { console.log(JSON.stringify(a, null, 2)); process.exit(0); }
 
   console.log('SECRETAUDIT');
@@ -407,21 +819,97 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log('');
 
-  console.log('3 · OPLEVERARTEFACTEN');
-  if (!a.artefacten.length) console.log('  geen Vibe-ZIP op het bureaublad');
-  for (const z of a.artefacten) console.log(`  ${(z.bytes / 1024 / 1024).toFixed(2)} MB  ${z.pad}`);
+  console.log('3 · GEHEIMEN IN DE HISTORIE, OP INHOUD (git pickaxe + bevestiging per blob)');
+  const hi = a.historie_inhoud;
+  if (!hi.ok) {
+    console.log(`  NIET GEMETEN: ${hi.waarom}`);
+  } else {
+    console.log(`  kandidaten uit de pickaxe   ${hi.kandidaten}`);
+    console.log(`  blobs werkelijk gelezen     ${hi.gelezen}`);
+    console.log(`  overgeslagen (binair/groot) ${hi.overgeslagen}`);
+    const echt = hi.treffers.filter((t) => !t.uitgezonderd && !t.vrijgegeven);
+    if (!hi.treffers.length) {
+      console.log('  geen treffer — geen enkele kandidaat hield stand tegen het echte patroon');
+    } else {
+      for (const t of hi.treffers) {
+        const etiket = t.uitgezonderd ? 'UITGEZONDERD' : (t.vrijgegeven ? 'VRIJGEGEVEN ' : 'TREFFER     ');
+        console.log(`  ${etiket} ${t.soort}`);
+        console.log(`    pad            ${t.pad}`);
+        console.log(`    in commit      ${t.commit.slice(0, 12)}`);
+        if (t.uitgezonderd) console.log(`    reden          ${t.uitgezonderd}`);
+        else if (t.vrijgegeven) console.log(`    vrijgegeven    ${t.vrijgegeven}`);
+        else {
+          console.log(`    regels         ${t.regels.join(', ')} (${t.open_plekken} van ${t.plekken} zonder vrijgave)`);
+          const b = t.blootstelling;
+          console.log(`    op remote tak  ${b.op_remote_tak.length ? `JA (${b.op_remote_tak.length} takken)` : 'NEE — alleen lokaal'}`);
+          console.log(`    in origin/main ${b.is_voorouder_van_origin_main ? 'JA' : 'nee'}`);
+        }
+      }
+      console.log(`  ${echt.length} OPEN treffer(s): niet uitgezonderd en niet vrijgegeven`);
+    }
+  }
   console.log('');
 
-  console.log('4 · DETECTIEPROEF');
+  console.log('4 · OPLEVERARTEFACTEN — PAD, BYTES EN INHOUD');
+  if (!a.artefacten.length) console.log('  geen Vibe-ZIP op het bureaublad');
+  for (const z of a.artefacten) console.log(`  ${(z.bytes / 1024 / 1024).toFixed(2)} MB  ${z.pad}`);
+  const ai = a.artefact_inhoud;
+  if (!ai.aanwezig) {
+    console.log('  er staat GEEN artefact; er is dus niets gescand — dit is geen schone uitslag');
+  } else {
+    console.log(`  gescande artefacten         ${ai.aanwezig} (uitpakker: ${ai.uitpakker || 'geen'})`);
+    for (const u of ai.uitkomsten) {
+      console.log(`  ${u.soort === 'zip' ? 'ZIP' : 'MAP'}  ${u.pad}`);
+      if (u.niet_gemeten) { console.log(`       NIET GEMETEN: ${u.niet_gemeten}`); continue; }
+      console.log(`       gelezen ${u.gelezen}, overgeslagen ${u.overgeslagen}, treffers ${u.treffers.length}`);
+      for (const t of u.treffers) console.log(`       TREFFER  ${t.soort} op ${t.waar} — ${t.ingang}`);
+    }
+  }
+  console.log('');
+
+  console.log('5 · DETECTIEPROEF');
   for (const u of a.detectie.uitkomsten) console.log(`  ${u.gedetecteerd ? 'GEVONDEN ' : 'GEMIST   '} ${u.soort}`);
   console.log('');
 
   const blootgesteld = a.historie.treffers.filter(
     (t) => t.blootstelling.op_remote_tak.length > 0 || t.blootstelling.is_voorouder_van_origin_main,
   );
+  /* DE INHOUDSTREFFERS DIE NIET ZIJN UITGEZONDERD. Een sleutel die in de
+     historie ín een bronbestand geplakt stond, is zwaarder dan een
+     geheimBESTAND: dat laatste staat meestal in .gitignore en is nooit
+     gecommit, dit is wél gecommit. */
+  const inhoudEcht = (a.historie_inhoud.treffers || []).filter((t) => !t.uitgezonderd && !t.vrijgegeven);
+  const artefactEcht = a.artefact_inhoud.treffers;
+
   console.log('='.repeat(92));
   if (!a.detectie.ok) {
     console.log(`EINDOORDEEL = FAIL — de scan mist ${a.detectie.gemist.length} synthetisch geheim(en); zij meet dus niet wat zij beweert`);
+    process.exit(1);
+  }
+  if (artefactEcht.length) {
+    console.log(`EINDOORDEEL = BLOOTGESTELD — ${artefactEcht.length} treffer(s) IN een opleverartefact`);
+    console.log('Een artefact is al verstuurd of klaar om te versturen; rotatie is een ONMIDDELLIJKE voorwaarde.');
+    process.exit(1);
+  }
+  if (inhoudEcht.length) {
+    const remote = inhoudEcht.filter(
+      (t) => t.blootstelling.op_remote_tak.length > 0 || t.blootstelling.is_voorouder_van_origin_main,
+    );
+    /* DIT IS MET OPZET GEEN "BLOOTGESTELD". Een credentialVORM in de historie
+       van een gevolgd bestand is een bevinding die een MENSELIJK oordeel
+       vraagt: een toetsfixture die bewijst dat een sleutel wordt afgeschermd,
+       draagt die vorm met opzet. Een poort die daar "rouleer onmiddellijk"
+       van maakt, roept wolf — en dat is in dit project de duurste faalmodus.
+       Wat deze audit wél doet, is het verschil onzichtbaar→zichtbaar maken. */
+    console.log(`EINDOORDEEL = INHOUDSTREFFER IN DE HISTORIE — ${inhoudEcht.length} credentialvorm(en) staan ÍN een`);
+    console.log(`gevolgd bestand in de historie${remote.length ? `, waarvan ${remote.length} op een remote tak` : ', alle alleen lokaal'}.`);
+    console.log('');
+    console.log('ELK VAN HEN VRAAGT EEN OORDEEL, en de audit kan dat niet geven:');
+    console.log('  · is de waarde ooit ECHT geweest? Dan is rotatie de enige herstelactie —');
+    console.log('    uit de historie halen helpt niet, want zij is gekloond;');
+    console.log('  · is zij synthetisch, bijvoorbeeld een fixture die bewijst dat een sleutel');
+    console.log('    wordt afgeschermd? Dan hoort er een vrijgavemarkering met een REDEN bij,');
+    console.log('    in dezelfde vorm die intelligence/ops/geheimenscan.mjs al gebruikt.');
     process.exit(1);
   }
   if (blootgesteld.length) {
@@ -433,6 +921,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`EINDOORDEEL = LOKAAL — ${a.historie.treffers.length} geheimbestand(en) in de historie, op GEEN remote.`);
     console.log('De blootstellingsroute is precies één: een push van een tak die deze commit bevat.');
     console.log('Zie docs/RELEASE-VOORWAARDEN.md V7 voor de twee wegen.');
+  } else if (!a.historie_inhoud.ok) {
+    console.log('EINDOORDEEL = ONVOLLEDIG — de padcontrole is schoon, maar de INHOUDSSCAN over de');
+    console.log(`historie is niet gedraaid: ${a.historie_inhoud.waarom}`);
+    process.exit(2);
   } else {
     console.log('EINDOORDEEL = SCHOON');
   }

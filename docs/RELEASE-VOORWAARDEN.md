@@ -402,6 +402,118 @@ git show --stat 23def60 | head
 Rouleren is de terugval én de voorkeursweg. Een herschreven historie zonder
 rotatie laat de sleutel geldig.
 
+### ROTATIE-RUNBOOK — zeven stappen, met per stap de controle
+
+§43 vraagt: *"Bereid de daadwerkelijke productiesleutelrotatie volledig voor."*
+De twee wegen hierboven zeggen WAT er moet gebeuren en niet HOE. Dit runbook
+is dat hoe. Het is **voorbereiding**: geen enkele stap hieronder is uitgevoerd,
+want rotatie raakt een draaiende productiedienst en valt onder §5.
+
+`scripts/release/rotatie.mjs` meet dit runbook tegen de code. Komt er een
+nieuwe lezer van de sleutel bij die hier niet staat, dan gaat die poort rood —
+anders zou dit document stil verouderen en zou stap 4 een dienst overslaan.
+
+**WELKE SLEUTEL.** `RAPPORT_BEHEER_SLEUTEL`. Hij staat in commit `23def60` in
+het bestand `uitvoer/browserreizen/opslag/beheersleutel.txt` (gemeten: één
+regel, één bestand van de 285 in die commit). Dat pad staat sinds die ronde in
+`.gitignore`; de WAARDE staat nog in de historie van die commit.
+
+**WAT HIJ OPENT.** De interne routes van de rapportagedienst. Hij gaat van de
+browser naar de server in de kopregel `x-beheer-sleutel`
+(`api/rapport/beheer.js:60`) en wordt daar vergeleken met de omgevingswaarde
+(`api/rapport/beheer.js:38`, minimaal 24 tekens). Zonder geldige sleutel
+antwoordt elke interne route 401, en zonder gezette sleutel 503.
+
+---
+
+**STAP 1 · Stel vast of de commit ooit buiten deze machine is geweest.**
+
+```
+node scripts/release/secretaudit.mjs
+```
+
+De audit meldt per treffer `op remote tak` en `in origin/main`. Staat de commit
+op GEEN remote, dan is de sleutel niet openbaar en is rotatie een
+voorzorgsmaatregel. Staat hij er wél, dan is hij openbaar en is rotatie
+onmiddellijk nodig — ook als dit runbook pas later wordt afgerond.
+
+**STAP 2 · Maak een nieuwe waarde, buiten de repository.**
+
+```
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+Minimaal 24 tekens; `api/rapport/beheer.js` weigert korter. Schrijf de waarde
+nergens in de werkboom op. Het ontwikkelserverscript schrijft hem met
+`mode 0o600` naar een bestand BUITEN de boom (`scripts/dev-server.mjs:212`);
+dat is de enige plek waar hij op schijf hoort te staan.
+
+**STAP 3 · Zet de nieuwe waarde bij de hostingpartij.**
+
+De omgeving van de API-dienst is de bron. Dit is de enige stap die buiten deze
+repository gebeurt en dus de enige die niet lokaal te controleren is. Zet hem
+daar en herstart de dienst; een variabele wijzigen zonder herdeploy laat het
+oude proces met de oude waarde doorlopen.
+
+**STAP 4 · Werk ELKE lezer bij.** Gemeten in deze boom (de lijst wordt door
+`scripts/release/rotatie.mjs` tegen de code gehouden):
+
+| waar | regel | wat er moet gebeuren |
+|---|---|---|
+| `api/rapport/beheer.js` | 38 | niets in de code; de dienst leest de omgeving |
+| `scripts/dev-server.mjs` | 61, 212 | lokale omgeving bijwerken, of hem weglaten — dan maakt het script per start een eigen wegwerpsleutel |
+| `scripts/belastingproef.mjs` | 31 | `--sleutel` of de omgeving bijwerken |
+| `scripts/browsertest-aanvraagreis.mjs` | 53 | idem |
+| `scripts/browsertest-paginareis.mjs` | 62 | idem |
+| `scripts/browsertest-twaalf.mjs` | 137 | idem |
+
+En het beheerscherm: de sleutel wordt daar met de hand ingevoerd en per
+verzoek in `x-beheer-sleutel` meegestuurd (`beheer/index.html` legt dat uit).
+Na rotatie moet iedere beheerder hem opnieuw invoeren; er is geen sessie en
+dus niets te ongeldig verklaren.
+
+**STAP 5 · Controleer dat de NIEUWE waarde werkt.**
+
+```
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -H "x-beheer-sleutel: ${NIEUWE_SLEUTEL}" <api-origin>/api/intern/rapportage/toestand
+```
+
+Verwacht: `200`. Komt er `503`, dan is de variabele niet gezet of te kort;
+komt er `401`, dan draait de dienst nog met de oude waarde — zie stap 3.
+
+**STAP 6 · Controleer dat de OUDE waarde nergens meer geldig is.** Dit is de
+stap die in een rotatie het vaakst overblijft, en zonder haar is er niets
+bewezen.
+
+```
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -H "x-beheer-sleutel: ${OUDE_SLEUTEL}" <api-origin>/api/intern/rapportage/toestand
+```
+
+Verwacht: `401`. Komt er `200`, dan is de rotatie niet doorgevoerd of draait er
+nog een tweede proces met de oude omgeving. Herhaal dit tegen **elke** origin
+die de interne routes draagt; `api/server.js` en `scripts/dev-server.mjs` zijn
+twee verschillende processen en ze lezen dezelfde variabelenaam.
+
+**STAP 7 · Leg de uitkomst vast en verwijder de oude waarde van schijf.**
+
+Noteer datum, de twee statuscodes van stap 5 en 6, en of de commit op een
+remote stond. De oude waarde hoeft daarna nergens meer te bestaan; het bestand
+dat `dev-server.mjs` buiten de boom schrijft, mag weg.
+
+### Wat dit runbook met opzet NIET doet
+
+- **Het herschrijft de historie niet.** Dat is destructief, §78 verbiedt het
+  zonder afzonderlijke goedkeuring, en na rotatie is het niet meer nodig.
+- **Het roteert de andere sleutels niet mee.** `RAPPORT_UITGIFTE_SLEUTEL`,
+  `RESEND_API_KEY` en de `INTEL_*`-sleutels staan niet in commit `23def60`;
+  gemeten in deze boom zijn de enige treffers in de historie de twee
+  verbindingsvormen in oudere intelligence-toetsfixtures die
+  `secretaudit.mjs` apart meldt. Een rotatie van alles tegelijk maakt stap 6
+  onmeetbaar, want dan is niet te zien welke sleutel een 401 veroorzaakte.
+- **Het voert niets uit.** Elke stap vraagt een expliciete opdracht.
+
 ---
 
 ## V8 · ~~De apex weigert echte browsers~~ — WEERLEGD, NIET BLOKKEREND
@@ -531,6 +643,98 @@ geen regressie. Wie dat wil toetsen, draait de poort.
 Alles wat met code is opgelost, staat in de commitberichten en in de koppen van
 de betrokken bestanden, met de meting erbij. Dit document is uitsluitend voor
 wat een mens moet doen of besluiten.
+
+---
+
+## V11 · CONCEPTBELEID PRIVACY (§46) — TER VASTSTELLING DOOR DE DIRECTIE
+
+> **Dit is een CONCEPT en geen vastgesteld beleid.** §46 vraagt letterlijk
+> *"Bereid conceptbeleid en configureerbare bewaartermijnen voor"* en daarna
+> *"Neem geen definitieve juridische besluiten namens de directie"*. Elke
+> termijn en elke grondslag hieronder is daarom een VOORSTEL met de meting
+> eronder waarop het rust. Vaststellen is een directiehandeling.
+
+### Waarom dit hier staat en niet in een eigen document
+
+De termijnen zijn configureerbaar en gemeten; wat ontbrak was de
+opgeschreven kant. `privacy.html` is de publieke privacyverklaring en noemt
+één fiscale bewaartermijn van zeven jaar; dat is een mededeling aan bezoekers
+en geen intern beleid. Dit document is de plek voor wat een mens moet
+besluiten, en vaststelling van een bewaartermijn is precies dat.
+
+### 1 · Welke gegevens dit platform verwerkt — gemeten, niet aangenomen
+
+| wat | waar | hoe lang | instelbaar met |
+|---|---|---|---|
+| rapportagegegevens (adres, pand, kwalificatie) | de rapportopslag buiten de repository | standaard 7 dagen | `RAPPORT_BEWAARTERMIJN_MS` |
+| de ondertekende verwijzing naar een rapportage | niets op schijf; de geldigheid zit in de handtekening | 7 dagen | **niet instelbaar** — `scripts/rapport/uitgifte.mjs · GELDIG_SECONDEN` |
+| contactgegevens van een aanvrager (naam, e-mail, telefoon) | gaan naar het CRM, niet naar de rapportopslag | buiten dit systeem | — |
+| brochureaanvragen | alleen in de verstuurde mail en in het CRM | buiten dit systeem | — |
+
+De eerste grens is in code getrokken: `api/rapport/opslag.js · schoonAanvraag()`
+laat uitsluitend vastgoed- en herkomstvelden door en laat contactgegevens
+vallen. `scripts/qa/privacy/bewaarbeleid.mjs · termijnen()` leest beide
+termijnen en meldt het verschil ertussen als bevinding `BT1`/`BT2`.
+
+### 2 · Doelbinding — het voorstel
+
+Per gegeven één doel, en een gebruik buiten dat doel is een wijziging die
+opnieuw moet worden besloten. Het technische register staat in
+`api/server.js · DOELREGISTER`; dit is de beleidsmatige kant ervan.
+
+- **adres- en pandgegevens** — uitsluitend om de rapportage te maken en
+  opnieuw te kunnen maken. Niet voor profilering, niet voor een
+  adressenbestand.
+- **contactgegevens** — uitsluitend om de aangevraagde rapportage of brochure
+  te leveren en de aanvraag op te volgen. Het telefoonnummer gaat met opzet
+  NIET mee in de mail aan de bezoeker: dat is een ander doel dan levering.
+- **herkomst en campagne** — uitsluitend om te weten welke pagina een
+  aanvraag opleverde. Dat is een uitspraak over een PAGINA en niet over een
+  persoon.
+
+### 3 · Bewaartermijnen — het voorstel, met de keuze die erin zit
+
+1. **Rapportagegegevens: 7 dagen**, de huidige standaard. Een rapportage is
+   een momentopname; na een week is de onderliggende netcapaciteit mogelijk
+   veranderd en is herberekenen beter dan bewaren.
+2. **De verwijzing even lang als de data.** Nu lopen die twee uit elkaar
+   zodra iemand `RAPPORT_BEWAARTERMIJN_MS` verzet, en dan krijgt een bezoeker
+   de melding VERLOPEN van de opslaglaag in plaats van van de uitgifte —
+   dezelfde tekst, een andere oorzaak. De directie kan besluiten dat
+   `GELDIG_SECONDEN` dezelfde instelbare bron krijgt.
+3. **Contactgegevens: de termijn van het CRM.** Die staat buiten dit systeem;
+   een verwijderingsverzoek moet daar apart worden uitgevoerd.
+4. **Een fiscale uitzondering blijft gelden.** `privacy.html` noemt zeven jaar
+   voor administratie; dat is een andere categorie dan een rapportage en
+   verandert hierdoor niet.
+
+### 4 · Rechten van de aanvrager — wat er technisch is, en wat niet
+
+- **Inzage** — `GET /r/:id/inzage` met de ondertekende verwijzing geeft de
+  aanvrager wat er over zijn rapportage is opgeslagen, met per veld het doel.
+  Dezelfde handtekening als de PDF; een aparte inlog zou een nieuw
+  persoonsgegeven vragen.
+- **Verwijdering op rapport_id** — `scripts/qa/privacy/bewaarbeleid.mjs ·
+  verwijderAanvrager()` voert dat uit en meldt elk onderdeel apart.
+- **Verwijdering op e-mailadres** — NOG NIET UITVOERBAAR, en dat staat hier
+  met zoveel woorden. `aanvragerSleutel()` bestaat, maar geen opslag- of
+  API-laag schrijft `aanvrager_sleutel` in de meta; `vindVoorSleutel()` geeft
+  daarom `vindbaar: false`. Zolang dat zo is, moet een verzoek op
+  `rapport_id` worden gedaan. De ontbrekende schakel is één veld bij het
+  aanmaken van een rapportage.
+
+### Wat directie moet besluiten
+
+1. De vier termijnen in paragraaf 3 vaststellen of wijzigen.
+2. Of `GELDIG_SECONDEN` dezelfde instelbare bron krijgt als de data.
+3. Of verwijdering op e-mailadres uitvoerbaar moet worden — dat vraagt dat de
+   pseudonieme sleutel bij het aanmaken wordt vastgelegd, en dus dat er een
+   pseudonym per aanvrager in de meta komt te staan.
+
+### Wat hier NIET is gedaan
+
+Niets hiervan is vastgesteld, en er is geen enkele termijn gewijzigd. De
+standaardwaarden in de code zijn onaangeroerd.
 
 ---
 
