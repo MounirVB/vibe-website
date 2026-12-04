@@ -256,9 +256,19 @@ automatisch.
 
 ---
 
-## De drie voorwaarden die de keten commercieel beperken
+## De vier voorwaarden die de keten commercieel beperken
 
-Deze drie zijn geen openstaande ontwikkeltaken maar besluiten.
+Deze vier zijn geen openstaande ontwikkeltaken maar besluiten of ontbrekende
+bevoegdheden.
+
+> **Dit waren er drie, en dat was onvolledig.** Het bewijsveld van ACC-07 in de
+> eisenmatrix noemde als derde voorwaarde het ontbrekende schrijfrecht op een
+> echt CRM; dit document noemde als derde dat er geen echte aanvraag is geweest.
+> Beide zijn waar en beide beperken de uitkomst, maar zij zijn niet hetzelfde —
+> en zo stond in het register een voorwaarde die de lezer van dit document
+> nergens tegenkwam. Gevonden bij het opnieuw meten van de 21 requirements
+> (§7), door een toets die de drie genoemde voorwaarden tegen dit document
+> legt. Nu staan ze er alle vier.
 
 ### 1 · Er is geen vastgestelde prijsstaffel
 
@@ -290,7 +300,34 @@ dan de grote ondernemerscasus.
 **Wat ervoor nodig is:** een post `netbeheerkosten_per_kw_per_jaar`, of de
 werkelijke tariefstructuur van de netbeheerder van de locatie.
 
-### 3 · Er is geen echte aanvraag geweest
+### 3 · Er is geen schrijfrecht op een echt CRM
+
+`CRM_MODUS=live` mag niet worden gezet: §5 van de opdracht verbiedt live
+CRM-records en §50 herhaalt *"maak geen live records aan"*. Alle metingen in dit
+document zijn daarom gedaan met de testadapter.
+
+Wat dat WEL en NIET betekent, en dat onderscheid is hier het belangrijkste:
+
+- **Wat is bewezen:** de adapter vertaalt een rapportage naar een lead met alle
+  zes commerciële assen (elk met waarde en uitleg, geen samengestelde score),
+  weigert een HTTP 200 zonder `leadId`, weigert een antwoord met `ok:false`,
+  en weigert een lead vooruit te zetten waarvan het CRM geen bevestigde
+  registratie kent. Dat laatste is op 3 december 2026 gerepareerd en met een
+  regressietoets vastgelegd.
+- **Wat niet is bewezen:** of het ECHTE eindpunt die lead accepteert zoals de
+  adapter hem aanbiedt. Het eindpunt staat op een host waartoe deze omgeving
+  geen toegang heeft, en het draagt geen lees-, verwijder- of archiefroute —
+  gemeten, niet aangenomen.
+
+Daarmee is de modus geen tijdelijke noodgreep maar de voorgeschreven werkwijze
+voor deze fase. De keten is tot aan de buitengrens aantoonbaar; de buitengrens
+zelf vraagt een bevoegdheid.
+
+**Wat ervoor nodig is:** een CRM-API-sleutel met schrijfrecht op deals en
+regels, plus een afgesproken venster waarin proefrecords mogen worden
+aangemaakt en daarna opgeruimd.
+
+### 4 · Er is geen echte aanvraag geweest
 
 Alle metingen in dit document komen van aanvragen die de demonstratie zelf heeft
 gedaan, op een machine, met mail en CRM in testmodus. Over conversie, over wat

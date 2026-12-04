@@ -594,10 +594,10 @@ export const REQUIREMENTS = [
     beschrijving: 'Gefaseerde productiearchitectuur met vier zelfstandig activeerbare fasen',
     acceptatie: 'één ontbrekende databron blokkeert niet alle productiewaarde',
     implementatie: ['docs/strategisch-dossier/releaseplan.md'],
-    test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
+    test: ['docs/strategisch-dossier/test/drie-requirements-zonder-meting.test.mjs'],
     review: null,
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'de vier fasen van FC paragraaf 56 met per fase de gemeten stand en de gradatie van FC paragraaf 78; fase A en B op C, fase C op A met CRM en e-mail op B, fase D op A. Gradatie E (volledig operationeel in productie) is nul keer van toepassing omdat er niets is uitgerold. Een ontbrekende databron blokkeert de fase niet: gemeten op een echte rapportage kwam de initiatievenmodule uit op LEEG met reden terwijl de andere elf gereed kwamen',
+    bewijs: 'de vier fasen van FC paragraaf 56 met per fase de gemeten stand en de gradatie van FC paragraaf 78; fase A en B op C, fase C op A met CRM en e-mail op B, fase D op A. Gradatie E (volledig operationeel in productie) is nul keer van toepassing omdat er niets is uitgerold. Een ontbrekende databron blokkeert de fase niet: gemeten op een echte rapportage kwam de initiatievenmodule uit op LEEG met reden terwijl de andere elf gereed kwamen HERMETEN 4 december 2026 (§7): de toetsverwijzing wees naar matrix.test.mjs, en dat bestand noemt PROD-01 nergens — er was dus GEEN enkele meting die zei dat dit requirement af was. Nu gemeten door drie-requirements-zonder-meting.test.mjs: het releaseplan draagt alle vier de fasen, elke fase draagt een gradatie uit paragraaf 78 (die tabel ontbrak en is toegevoegd; het plan noemde het woord gradatie nul keer terwijl het bewijsveld hier de gradatie per fase claimde), gradatie E komt nergens als TOEKENNING voor, en het acceptatiecriterium over een ontbrekende databron is in het plan zelf onderbouwd. 4 haken.',
   },
   {
     id: 'PROD-02', herkomst: 'FC §57', prioriteit: PRIORITEIT.P1,
@@ -706,10 +706,10 @@ export const REQUIREMENTS = [
     beschrijving: 'Commerciële eindacceptatie vanuit acht perspectieven met acht te beantwoorden vragen',
     acceptatie: 'de volledige commerciële keten is aantoonbaar bruikbaar',
     implementatie: ['docs/strategisch-dossier/commerciele-acceptatie.md'],
-    test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
+    test: ['docs/strategisch-dossier/test/drie-requirements-zonder-meting.test.mjs'],
     review: null,
     afhankelijk: ['NIV-04', 'OFF-01'], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'de acht perspectieven en de acht vragen van FC paragraaf 67, elk met een meting van 3 december 2026. Twee van de vier klanttypen lopen de volledige keten; de andere twee stoppen op een plek waar de keten zegt waarom. Drie voorwaarden beperken de uitkomst en zij zijn besluiten en geen openstaand werk: er is geen vastgestelde prijsstaffel, de vermogensbesparing kan niet worden gewaardeerd (geen van de 32 posten waardeert een kW), en er is geen enkele echte aanvraag geweest',
+    bewijs: 'de acht perspectieven en de acht vragen van FC paragraaf 67, elk met een meting van 3 december 2026. Twee van de vier klanttypen lopen de volledige keten; de andere twee stoppen op een plek waar de keten zegt waarom. Drie voorwaarden beperken de uitkomst en zij zijn besluiten en geen openstaand werk: er is geen vastgestelde prijsstaffel, de vermogensbesparing kan niet worden gewaardeerd (geen van de 32 posten waardeert een kW), en er is geen enkele echte aanvraag geweest HERMETEN 4 december 2026 (§7): ook hier wees de toets naar matrix.test.mjs zonder dat die ACC-07 kent. Nu gemeten: acht genummerde perspectiefkoppen, minstens acht vragen EN minstens acht meet- of weigeringswoorden (een vraag die alleen is gesteld, is niet beantwoord), alle vier de klanttypen aanwezig, en de beperkende voorwaarden tegen het document gelegd. Daar viel een echt gat uit: het bewijsveld noemde als derde voorwaarde het ontbrekende CRM-schrijfrecht, het document noemde als derde dat er geen echte aanvraag is geweest. Beide zijn waar; er stonden dus DRIE voorwaarden in het document en een VIERDE alleen in het register. Het document draagt ze nu alle vier. 4 haken.',
   },
 
   /* =================================================== M · OPLEVERING ==== */
@@ -748,10 +748,10 @@ export const REQUIREMENTS = [
     beschrijving: 'Minimale resterende directie-actielijst met elf velden per actie, uitsluitend wat menselijke toegang vraagt',
     acceptatie: 'alle zelfstandig uitvoerbare taken verwijderd; gerelateerde acties gecombineerd; één centrale activeringsprocedure',
     implementatie: ['docs/strategisch-dossier/directie-actielijst.md', 'scripts/activeer.mjs'],
-    test: ['docs/strategisch-dossier/test/matrix.test.mjs'],
+    test: ['docs/strategisch-dossier/test/drie-requirements-zonder-meting.test.mjs'],
     review: null,
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'vijf gecombineerde acties, elk met de elf velden van FC paragraaf 77. Alles wat zelfstandig kon worden gedaan is eruit gehaald en gedaan. Een centrale activeringsprocedure staat klaar: scripts/activeer.mjs leest per dienst of de sleutel er is, doet uitsluitend leesverzoeken, drukt geen sleutel af en kent gradatie E nooit toe. Gemeten: 7 diensten zonder sleutel, 5 open bronnen bereikbaar (PDOK 200, PDOK locatieserver 200, 3DBAG 200, PVGIS 200, IBIS 302)',
+    bewijs: 'vijf gecombineerde acties, elk met de elf velden van FC paragraaf 77. Alles wat zelfstandig kon worden gedaan is eruit gehaald en gedaan. Een centrale activeringsprocedure staat klaar: scripts/activeer.mjs leest per dienst of de sleutel er is, doet uitsluitend leesverzoeken, drukt geen sleutel af en kent gradatie E nooit toe. Gemeten: 7 diensten zonder sleutel, 5 open bronnen bereikbaar (PDOK 200, PDOK locatieserver 200, 3DBAG 200, PVGIS 200, IBIS 302) HERMETEN 4 december 2026 (§7): zelfde zelfrefererende toetsverwijzing, nu vervangen. Gemeten per actie over alle elf velden van paragraaf 77 afzonderlijk — niet op het totaal, want een actie zonder rollback of zonder activeringstest is niet door iemand anders uit te voeren dan de schrijver. Alle acties dragen alle elf. Plus: de lijst verantwoordt wat eruit is gehaald omdat het zelfstandig kon, en activeer.mjs bestaat EN drukt geen sleutelwaarde af — dat laatste is als negatieve haak gemeten, want een activeringsprocedure die een sleutel in een logboek zet is zelf een lek. 3 haken.',
   },
 ];
 

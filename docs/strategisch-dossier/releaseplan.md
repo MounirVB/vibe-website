@@ -166,6 +166,33 @@ op de rapportage van niveau 1.
 
 ---
 
+## De gradatie per fase — §56 gelegd tegen §78
+
+Deze tabel stond nergens, en dat was een gat: het bewijsveld van **PROD-01**
+droeg de gradatie per fase, maar het plan dat de directie leest noemde het
+woord *gradatie* nul keer. Een lezer kon dus niet zien hoe ver een fase is
+zonder het register erbij te pakken.
+
+De vijf gradaties staan hierboven in §78; dit is hun toepassing per fase.
+
+| fase | gradatie | wat die gradatie hier betekent |
+|---|---|---|
+| **Fase A** — websiteverbeteringen, aanvraagroute, conversie, bestaande SEO | **gradatie C** | gereed voor gecontroleerde deployment. De conversieweg is gebouwd en getoetst; wat ontbreekt is de uitrol zelf (V1) en de API-origin (V9) |
+| **Fase B** — niveau 1 Report Engine, Capacity Intelligence binnen de toegestane gebruiksvormen | **gradatie C** | gereed voor gecontroleerde deployment. De rapportageketen levert documenten en de poorten blokkeren uitgifte bij een bevinding |
+| **Fase C** — niveau 2, niveau 3, offerte-integratie, Commercial Intelligence | **gradatie A**, met e-mail en CRM op **gradatie B** | technisch lokaal gereed. De keten loopt op testadapters; e-mail en CRM staan op B omdat de adapters bestaan en bewezen zijn, maar er nooit met de echte dienst is gesproken |
+| **Fase D** — SEO-publicatiebatches, Authority-producten, geografische intelligence | **gradatie A** | technisch lokaal gereed. Publicatie vraagt een menselijk vrijgavemoment (§24), dus D komt niet verder dan A zonder besluit |
+
+**Gradatie E komt in dit plan nergens voor, en dat is geen omissie.** E is
+*volledig operationeel in productie*; met `PUSHED = NO` en `DEPLOYED = NO` kan
+die nergens gelden. Zou hij hier staan, dan ware dat de ernstigste soort
+onwaarheid in dit dossier: een claim dat iets in productie werkt terwijl er
+niets is uitgerold. `docs/strategisch-dossier/test/drie-requirements-zonder-meting.test.mjs`
+toetst dat na, en hij maakt onderscheid tussen een VERMELDING dat E niet geldt
+en een TOEKENNING van E.
+
+**Gradatie D (gereed voor publieke activering) ook niet**, en om dezelfde
+grond: D vraagt de besluiten uit de directie-actielijst.
+
 ## §57 · De centrale feature flags
 
 **Wat er is.** `data/seo/vlaggen.json` draagt per rapportagetype het besluit of
