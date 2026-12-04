@@ -56,7 +56,32 @@
    DE ROLLBACK RAAKT GIT NIET. Onderdeel 7 kopieert de huidige boomtoestand
    naar een wegwerpmap, verandert daar iets, en zet die kopie terug. Er wordt
    geen `git reset`, geen `git checkout` en geen `git clean` gedraaid — dat
-   zijn handelingen in een werkboom waarin meerdere sessies werken.
+   zijn handelingen in een werkboom waarin meerdere sessies werken. De ECHTE
+   git-rollback wordt wél gemeten, maar buiten dit script:
+   `test/rollback-git.test.mjs` doet het op een wegwerpKLOON in een tijdelijke
+   map, en die kloon wordt daarna weggegooid.
+
+   DRIE EIGENSCHAPPEN DIE EEN PASS HIER BETEKENIS GEVEN, en alle drie zijn er
+   gekomen omdat zij ontbraken:
+
+     1 · ELK ONDERDEEL NOEMT EEN ONDERGRENS. De haak op stap 1 was
+         `begin.bestanden > 0`, en één bestand is meer dan nul: verdween
+         `data/prijzen` of `data/netbeheerders`, dan proefde dit script nog
+         `package.json` en zei PASS. Nu zegt elk onderdeel zelf hoeveel
+         bestanden er minimaal horen te staan en welke verplichte paden het
+         niet heeft gevonden — en beide maken stap 1 rood, met de namen erbij.
+     2 · DE GEOGRAFISCHE DATAVERSIES GAAN OVER ELK PROFIEL UIT DE INDEX.
+         Hier stond `.slice(0, 5)` over een map met 342 bestanden. De lijst
+         komt nu uit de index, zodat een profiel dat de index noemt en dat op
+         schijf mist, wordt gemeld in plaats van overgeslagen. Er staat
+         bovendien een profiel van de VORIGE vorm naast de huidige, want
+         tijdens een migratie staan twee vormen naast elkaar.
+     3 · TWEE ONDERDELEN WORDEN NA HET HERSTEL DOOR HET PRODUCT GELEZEN.
+         Gelijke bytes zijn noodzakelijk en niet voldoende: een bestand dat
+         terugkomt op een pad waar de lezer niet kijkt, heeft dezelfde inhoud
+         en is voor het product afwezig. De `leest`-haak roept daarom de echte
+         lezer aan — op de BESCHADIGDE stand (moet weigeren) en op de
+         teruggezette stand (moet werken).
    ========================================================================== */
 import {
   mkdtempSync, mkdirSync, cpSync, rmSync, readdirSync, readFileSync,
@@ -67,6 +92,24 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+
+/* ----------------------------------------------------------------------------
+   TWEE LAGEN VAN HET PRODUCT ZELF, en met opzet geen eigen nabootsing ervan.
+   ----------------------------------------------------------------------------
+   `PROFIELVERSIE` bepaalt welke vorm van een gebiedsprofiel geldig is; zonder
+   die waarde zou het versiemigratiescenario hieronder een verzonnen vorm
+   dragen (valkuil 3: een toets die een fictie meet).
+
+   `voorraadpad`, `bestandenUitVoorraad` en `_vergeetVoorraad` zijn de ECHTE
+   lezers van de capaciteitsmomentopname. Een herstelproef die zelf een lezer
+   meebouwt, meet haar eigen lezer; §7 verbiedt die tweede implementatie en
+   hier zou zij ook het hele punt missen.
+
+   Beide imports zijn goedkoop gemeten (samen onder 0,1 s) en doen geen enkel
+   verzoek naar buiten.
+-------------------------------------------------------------------------- */
+import { PROFIELVERSIE } from '../rapport/gebiedsprofielen/profiel.mjs';
+import { voorraadpad, bestandenUitVoorraad, _vergeetVoorraad } from '../rapport/capaciteit/voorraad.mjs';
 
 const DIT_BESTAND = fileURLToPath(import.meta.url);
 const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
@@ -116,7 +159,13 @@ function bestanden(wortel) {
       else if (st.isFile()) uitkomst.push(vol);
     }
   };
-  if (existsSync(wortel)) loop(wortel);
+  /* EEN BESTAND IS OOK EEN WORTEL. `readdirSync` op een bestand gooit
+     ENOTDIR, en `kopieerUitRepo()` geeft hier zowel mappen (`data/prijzen`)
+     als bestanden (`railpack.json`) in. Zonder deze tak viel de telling per
+     pad om op het eerste losse bestand. */
+  if (!existsSync(wortel)) return uitkomst;
+  if (statSync(wortel).isFile()) return [wortel];
+  loop(wortel);
   return uitkomst;
 }
 
@@ -150,8 +199,22 @@ const nf = (n) => new Intl.NumberFormat('nl-NL').format(n);
    Stap 3 is de stap die het vaakst ontbreekt in een herstelproef, en zonder
    die stap meet stap 5 niets: een vergelijking van een map met zichzelf
    klopt altijd.
+
+   STAP 1 HEEFT EEN ONDERGRENS, EN DAT IS NIEUW. De haak was
+   `begin.bestanden > 0`, en één bestand is meer dan nul: verdween er een
+   register uit de bron, dan proefde dit script nog steeds iets en zei PASS.
+   Elk onderdeel noemt daarom nu ZELF hoeveel bestanden er minimaal horen te
+   staan (`ondergrens`) en welke verplichte paden het niet heeft kunnen vinden
+   (`ontbreekt`). Beide maken stap 1 ROOD, en beide staan in de uitvoer.
+
+   EN ER IS EEN OPTIONELE ZESDE EN ZEVENDE STAP: de LEESHAAK. Een
+   vingerafdruk zegt dat de bytes terug zijn; hij zegt niet dat het PRODUCT er
+   nog mee kan werken. Draagt een onderdeel een `leest()`, dan wordt die
+   aangeroepen op de BESCHADIGDE stand (moet NEE zeggen) en op de teruggezette
+   stand (moet JA zeggen). Dat is de koppeling, en niet de omgeving: zonder
+   bruikbare stand dit, met bruikbare stand dat — in één wegwerpmap.
 -------------------------------------------------------------------------- */
-function proef({ naam, wat, dekt, zetKlaar, maakStuk }) {
+export function proef({ naam, wat, dekt, zetKlaar, maakStuk, leest = null }) {
   const werk = mkdtempSync(join(tmpdir(), 'vibe-herstel-'));
   const bron = join(werk, 'bron');
   const backup = join(werk, 'backup');
@@ -163,11 +226,21 @@ function proef({ naam, wat, dekt, zetKlaar, maakStuk }) {
   const stap = (hoe, ok, toelichting) => { r.stappen.push({ hoe, ok, toelichting }); return ok; };
 
   try {
-    /* 1 · de bron */
-    const klaar = zetKlaar(bron);
+    /* 1 · de bron, met de ondergrens van het onderdeel zelf */
+    const klaar = zetKlaar(bron) || {};
     const begin = vingerafdruk(bron);
-    if (!stap('klaarzetten', begin.bestanden > 0,
-      `${nf(begin.bestanden)} bestanden, ${nf(begin.bytes)} bytes${klaar?.toelichting ? ` — ${klaar.toelichting}` : ''}`)) {
+    const ontbreekt = Array.isArray(klaar.ontbreekt) ? klaar.ontbreekt : [];
+    /* `?? 1` en niet `|| 1`: een onderdeel dat met opzet 0 meegeeft, hoort die
+       0 te houden. Een afwezige waarde die als waarde leest, is valkuil 4. */
+    const ondergrens = Number.isInteger(klaar.ondergrens) ? klaar.ondergrens : 1;
+    r.ondergrens = ondergrens;
+    r.ontbreekt = ontbreekt;
+    const genoeg = begin.bestanden >= ondergrens && ontbreekt.length === 0;
+    if (!stap('klaarzetten', genoeg,
+      `${nf(begin.bestanden)} bestanden (ondergrens ${nf(ondergrens)}), ${nf(begin.bytes)} bytes`
+      + `${klaar.toelichting ? ` — ${klaar.toelichting}` : ''}`
+      + `${ontbreekt.length ? ` — VERPLICHTE PADEN ONTBREKEN: ${ontbreekt.join(', ')}` : ''}`
+      + `${begin.bestanden < ondergrens ? ` — ONDER DE ONDERGRENS: ${nf(begin.bestanden)} < ${nf(ondergrens)}` : ''}`)) {
       return r;
     }
     r.begin = begin;
@@ -194,6 +267,19 @@ function proef({ naam, wat, dekt, zetKlaar, maakStuk }) {
       return r;
     }
 
+    /* 3b · DE LEESHAAK OP DE BESCHADIGDE STAND. Zegt de echte lezer van het
+       product hier nog JA, dan meet de haak in stap 5b niets — precies de
+       vorm van valkuil 9. */
+    if (leest) {
+      const kapot = leest(bron);
+      if (!stap('leesbaar na schade', kapot.ok === false,
+        kapot.ok === false
+          ? `de echte lezer weigert de beschadigde stand — ${kapot.toelichting}`
+          : `de echte lezer vindt de BESCHADIGDE stand bruikbaar: ${kapot.toelichting}`)) {
+        return r;
+      }
+    }
+
     /* 4 · terugzetten */
     rmSync(bron, { recursive: true, force: true });
     cpSync(backup, bron, { recursive: true, preserveTimestamps: true });
@@ -201,11 +287,26 @@ function proef({ naam, wat, dekt, zetKlaar, maakStuk }) {
     /* 5 · vergelijken */
     const na = vingerafdruk(bron);
     r.na = na;
-    r.ok = stap('terugzetten', na.hash === begin.hash,
+    const gelijk = stap('terugzetten', na.hash === begin.hash,
       na.hash === begin.hash
         ? `HERSTELD, vingerafdruk gelijk: ${na.hash.slice(0, 16)}…`
         : `NIET hersteld: ${na.hash.slice(0, 16)}… tegen ${begin.hash.slice(0, 16)}… `
           + `(${nf(na.bestanden)} tegen ${nf(begin.bestanden)} bestanden)`);
+    if (!gelijk) return r;
+
+    /* 5b · EN KAN HET PRODUCT ER WEER MEE WERKEN? Gelijke bytes zijn een
+       noodzakelijke en geen voldoende voorwaarde: een teruggezet bestand op
+       het verkeerde pad heeft dezelfde inhoud en is voor de lezer afwezig. */
+    if (leest) {
+      const heel = leest(bron);
+      r.ok = stap('leesbaar door het product', heel.ok === true,
+        heel.ok === true
+          ? `de echte lezer gebruikt de teruggezette stand — ${heel.toelichting}`
+          : `de bytes zijn terug maar de echte lezer kan er niets mee: ${heel.toelichting}`);
+      return r;
+    }
+
+    r.ok = true;
     return r;
   } catch (e) {
     stap('fout', false, e.message);
@@ -218,35 +319,113 @@ function proef({ naam, wat, dekt, zetKlaar, maakStuk }) {
 /* ----------------------------------------------------------------------------
    HULP: ECHTE GEGEVENS NABOOTSEN ZONDER DE ECHTE AAN TE RAKEN
 -------------------------------------------------------------------------- */
+/**
+ * Kopieert paden uit de repository naar een wegwerpmap en MELDT wat er niet
+ * was.
+ *
+ * HIER STOND `if (!existsSync(van)) continue;` EN NIETS ANDERS. Dat is een
+ * stille overslag, en zij maakte de proef blind voor precies de schade die zij
+ * hoort te vinden: verdween `data/prijzen` of `data/netbeheerders` uit de
+ * repository, dan zette het onderdeel 'configuratie' alleen nog
+ * `package.json` klaar, haalde `begin.bestanden > 0` en zei PASS. Een
+ * herstelproef die een verdwenen register niet meldt, dekt dat register niet.
+ *
+ * De overslag zelf blijft — een pad dat er niet is, valt niet te kopiëren —
+ * maar hij komt nu in `ontbreekt` terecht, en `proef()` laat stap 1 daarop
+ * vallen.
+ */
 function kopieerUitRepo(naar, paden) {
   let gekopieerd = 0;
+  const ontbreekt = [];
   for (const p of paden) {
     const van = join(WORTEL, p);
-    if (!existsSync(van)) continue;
+    if (!existsSync(van)) { ontbreekt.push(`${p} (bestaat niet)`); continue; }
     const doel = join(naar, p);
     mkdirSync(dirname(doel), { recursive: true });
     cpSync(van, doel, { recursive: true });
+    /* EEN LEGE MAP IS GEEN GEKOPIEERD PAD. `existsSync` zegt ja over een map
+       waaruit elk bestand is verdwenen, en dan zou de overslag alsnog stil
+       zijn — nu met één niveau ertussen. */
+    const n = bestanden(doel).length;
+    if (n === 0) { ontbreekt.push(`${p} (bestaat, nul bestanden)`); continue; }
     gekopieerd += 1;
   }
-  return gekopieerd;
+  return { gekopieerd, ontbreekt, ondergrens: paden.length };
 }
 
-/** Een rapportage zoals `api/rapport/opslag.js` haar wegschrijft. */
+/* ----------------------------------------------------------------------------
+   DE VIJF ARTEFACTEN PER RAPPORTAGE
+   ----------------------------------------------------------------------------
+   HIER STONDEN ER DRIE, en dat was een gemeten onderdekking: `meta.json`,
+   `rapport.html` en `rapport.pdf`. `api/rapport/opslag.js` schrijft er VIJF —
+   `bewaarResultaat()` zet naast die drie ook `momentopname.json` en
+   `rapport.json` weg, en `leesRapport()` bestaat juist omdat de niveaulaag dat
+   laatste bestand nodig heeft (het DAKOPPERVLAK staat niet in de meta). Een
+   herstelproef die twee van de vijf artefacten niet kent, dekt de twee
+   bestanden niet waarop niveau 3 rust.
+
+   DE VELDNAMEN KOMEN UIT `opslag.js` EN ZIJN NIET VERZONNEN: `maakAan()` zet
+   `rapport_id`, `status`, `aangemaakt`, `vervalt`, `aanvraag`, `modules`,
+   `dataversie` en `generatiedatum`; `bewaarResultaat()` voegt `titel`,
+   `waarom`, `congestie`, `heeftPdf`, `pdf_bytes` en `duur_ms` toe.
+
+   WAT DIT NOG STEEDS NIET IS, en dat hoort er met evenveel nadruk bij: deze
+   rapportages worden hier NAGEBOOTST en niet door `opslag.js` zelf
+   weggeschreven. De echte opslagmap van deze machine wordt met opzet nooit
+   aangeraakt — zij kan rapportages van echte aanvragers dragen. De heen-en-
+   terugweg DOOR de echte opslaglaag wordt apart gemeten, op een wegwerpmap,
+   door `test/herstel-opslaglaag.test.mjs`.
+
+   GEEN ADRES EN GEEN PERSOONSGEGEVEN. De aanvraag hieronder draagt een
+   gemeentecode en een vastgoedtype; `schoonAanvraag()` houdt die velden over.
+   Een straat met een huisnummer zou een uitspraak over een bestaand pand zijn.
+-------------------------------------------------------------------------- */
+export const ARTEFACTEN_PER_RAPPORTAGE = Object.freeze([
+  'meta.json', 'rapport.html', 'rapport.pdf', 'rapport.json', 'momentopname.json',
+]);
+
 function maakRapportage(map, id, bytesPdf) {
   const m = join(map, id);
   mkdirSync(m, { recursive: true });
+  const modules = [
+    { naam: 'Samenvatting', sleutel: 'samenvatting', status: 'GEREED', waarom: null },
+    { naam: 'Netbeheerder', sleutel: 'netbeheerder', status: 'GEREED', waarom: null },
+  ];
   writeFileSync(join(m, 'meta.json'), `${JSON.stringify({
     rapport_id: id,
     status: 'GEREED',
     aangemaakt: '2026-12-03T09:00:00.000Z',
     vervalt: '2026-12-10T09:00:00.000Z',
+    aanvraag: { vastgoedtype: 'gebied', rol: 'gemeente', gemeente: 'Arnhem' },
     titel: `Proefrapportage ${id}`,
-    modules: [{ sleutel: 'dak', naam: 'Dak', status: 'GEREED' }],
+    dataversie: 'dv1-0000000000000000',
+    generatiedatum: '2026-12-03',
+    modules,
+    congestie: { vorm: 'GEBIEDSSTAND', beperkt_afname: true, beperkt_teruglevering: false },
+    heeftPdf: true,
+    pdf_bytes: bytesPdf,
+    duur_ms: 1234,
   }, null, 2)}\n`);
   writeFileSync(join(m, 'rapport.html'), `<h1>Proefrapportage ${id}</h1>`);
   /* Een PDF van de juiste orde van grootte, met een vaste vulling zodat de
      vingerafdruk tussen runs van dit script niet verandert. */
   writeFileSync(join(m, 'rapport.pdf'), Buffer.alloc(bytesPdf, 0x25));
+  /* HET VOLLEDIGE RAPPORT. Dit is het bestand dat de niveaulaag leest; het
+     draagt per module meer dan de meta overhoudt. */
+  writeFileSync(join(m, 'rapport.json'), `${JSON.stringify({
+    rapport_id: id,
+    status: 'GEREED',
+    titel: `Proefrapportage ${id}`,
+    dataversie: 'dv1-0000000000000000',
+    generatiedatum: '2026-12-03',
+    modules,
+  }, null, 2)}\n`);
+  /* DE MOMENTOPNAME. Zonder dit bestand is een afgegeven rapportage niet meer
+     na te rekenen op de brondata waarop zij rustte. */
+  writeFileSync(join(m, 'momentopname.json'), `${JSON.stringify({
+    gemeten_op: '2026-12-03',
+    bronversies: { capaciteitskaart: 'bv1-000000000000', bestuurlijke_gebieden: 'bv1-111111111111' },
+  }, null, 2)}\n`);
   return m;
 }
 
@@ -509,15 +688,30 @@ export const ONDERDELEN = [
   {
     naam: 'rapportageopslag',
     dekt: 'Rapportageherstel',
-    wat: 'de rapportages met hun meta, HTML en PDF',
+    /* DE OMSCHRIJVING NOEMT GEEN DRIE BESTANDEN MEER. Hier stond 'met hun
+       meta, HTML en PDF', en dat waren de drie die dit onderdeel kende toen de
+       set er vijf bleek te zijn. Een omschrijving die minder opsomt dan de
+       proef dekt, is dezelfde fout als een proef die minder dekt dan zij
+       belooft — alleen de andere kant op. De set komt daarom uit het
+       register. */
+    wat: `de rapportages met elk ${ARTEFACTEN_PER_RAPPORTAGE.length} artefacten `
+      + `(${ARTEFACTEN_PER_RAPPORTAGE.join(', ')})`,
     zetKlaar: (bron) => {
       /* DRIE rapportages met verschillende omvang. De echte opslag staat
          buiten de repository en wordt NIET gekopieerd: zij kan rapportages
          van echte aanvragers dragen, en die horen niet in een proef. */
-      maakRapportage(bron, 'aaaaaaaaaaaaaaaaaaaaaa', 155418);
-      maakRapportage(bron, 'bbbbbbbbbbbbbbbbbbbbbb', 133471);
-      maakRapportage(bron, 'cccccccccccccccccccccc', 18721);
-      return { toelichting: 'drie nagebootste rapportages, niet de echte opslag' };
+      const ids = ['aaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccc'];
+      for (const [i, id] of ids.entries()) maakRapportage(bron, id, [155418, 133471, 18721][i]);
+      return {
+        toelichting: `${ids.length} nagebootste rapportages met elk ${ARTEFACTEN_PER_RAPPORTAGE.length} `
+          + `artefacten (${ARTEFACTEN_PER_RAPPORTAGE.join(', ')}), niet de echte opslag`,
+        /* DE ONDERGRENS IS AFGELEID EN NIET OPGESCHREVEN: drie rapportages maal
+           de artefactenset die `opslag.js` wegschrijft. Verdwijnt er één
+           artefact uit `maakRapportage()`, dan valt stap 1 om in plaats van
+           dat de proef stil minder dekt. */
+        ondergrens: ids.length * ARTEFACTEN_PER_RAPPORTAGE.length,
+        ontbreekt: [],
+      };
     },
     maakStuk: (bron) => {
       /* De vorm van schade die in de praktijk voorkomt: één map verdwijnt en
@@ -531,29 +725,96 @@ export const ONDERDELEN = [
   {
     naam: 'geografische dataversies',
     dekt: 'Geografische dataversies',
-    wat: 'de gebiedsprofielen met hun profielversie en index',
+    wat: 'ELK gebiedsprofiel uit de index, plus een profiel van de vorige vorm',
     zetKlaar: (bron) => {
-      const n = kopieerUitRepo(bron, ['data/gebiedsprofielen/index.json']);
-      /* De profielen zelf zijn vier megabyte; voor een herstelproef is de
-         INDEX het kritieke bestand — die bepaalt welke versie geldig is — plus
-         een handvol profielen. Alles kopiëren maakt de proef traag en meet
-         niets extra. */
-      const map = join(WORTEL, 'data', 'gebiedsprofielen', 'gemeente');
-      if (existsSync(map)) {
-        const eersten = readdirSync(map).sort().slice(0, 5);
-        for (const naam of eersten) {
-          const doel = join(bron, 'data', 'gebiedsprofielen', 'gemeente', naam);
-          mkdirSync(dirname(doel), { recursive: true });
-          cpSync(join(map, naam), doel, { recursive: true });
-        }
-        return { toelichting: `de index plus ${eersten.length} profielen uit de echte repository` };
+      /* ======================================================================
+         ELK PROFIEL, EN NIET DE EERSTE VIJF.
+         ----------------------------------------------------------------------
+         Hier stond `readdirSync(map).sort().slice(0, 5)` met de toelichting dat
+         dat een snelheidskeuze was. Gemeten: `data/gebiedsprofielen/gemeente`
+         draagt 342 bestanden en 4,0 MB. Voor §60 'Geografische dataversies'
+         bleven er daarmee 337 ongemeten — en een kopie van vier megabyte kost
+         op deze machine een fractie van een seconde. De snelheidsgrond hield
+         dus geen stand.
+
+         DE LIJST KOMT UIT DE INDEX EN NIET UIT DE MAP. Dat is het verschil
+         tussen "wat er ligt" en "wat er hoort te liggen": een profiel dat de
+         index noemt en dat op schijf ontbreekt, is precies het verlies dat
+         deze proef moet melden. Het komt in `ontbreekt` terecht en maakt stap 1
+         rood.
+         ==================================================================== */
+      const indexPad = join(WORTEL, 'data', 'gebiedsprofielen', 'index.json');
+      const r = kopieerUitRepo(bron, ['data/gebiedsprofielen/index.json']);
+      const ontbreekt = [...r.ontbreekt];
+      if (!existsSync(indexPad)) {
+        return { toelichting: 'de index ontbreekt', ondergrens: 1, ontbreekt };
       }
-      return { toelichting: `${n} bestand(en) uit de echte repository` };
+      const index = JSON.parse(readFileSync(indexPad, 'utf8'));
+      const lijst = Array.isArray(index) ? index : (index.profielen || []);
+      let gekopieerd = 0;
+      let laatsteProfiel = null;
+      for (const p of lijst) {
+        const rel = typeof p === 'string' ? p : p.pad;
+        if (!rel) continue;
+        const van = join(WORTEL, 'data', 'gebiedsprofielen', rel);
+        if (!existsSync(van)) { ontbreekt.push(`data/gebiedsprofielen/${rel} (in de index, niet op schijf)`); continue; }
+        const doel = join(bron, 'data', 'gebiedsprofielen', rel);
+        mkdirSync(dirname(doel), { recursive: true });
+        cpSync(van, doel);
+        gekopieerd += 1;
+        laatsteProfiel = doel;
+      }
+
+      /* ======================================================================
+         HET VERSIEMIGRATIESCENARIO — EEN PROFIEL VAN DE VORIGE VORM ERNAAST.
+         ----------------------------------------------------------------------
+         Tijdens een migratie staan twee vormen naast elkaar, en dat is de
+         toestand waarin een herstel het makkelijkst stil iets verandert: wie
+         bij het terugzetten "normaliseert", maakt van een bestand van vorm 1
+         een bestand van vorm 2 en dan is de migratie niet meer over te doen.
+         De vingerafdruk van deze proef gaat over de INHOUD, dus zo'n stille
+         normalisatie valt hier om.
+
+         DE VORM IS GEMETEN EN NIET VERZONNEN: `migreerVorm()` in
+         scripts/rapport/gebiedsprofielen/profiel.mjs kent precies één stap,
+         1 → 2, en die stap voegt `credits` toe. Een profiel van vorm 1 is dus
+         een profiel ZONDER `credits`. `test/herstelproef-ondergrens.test.mjs`
+         laat de echte migratiefunctie dit bestand lezen, zodat hier geen vorm
+         kan staan die de code niet kent.
+         ==================================================================== */
+      let vorige = 0;
+      if (laatsteProfiel && PROFIELVERSIE > 1) {
+        const p = JSON.parse(readFileSync(laatsteProfiel, 'utf8'));
+        delete p.credits;
+        const oud = { ...p, profielversie: PROFIELVERSIE - 1 };
+        const doel = join(bron, 'data', 'gebiedsprofielen', 'gemeente', `VORIGE-VORM@${PROFIELVERSIE - 1}.json`);
+        mkdirSync(dirname(doel), { recursive: true });
+        writeFileSync(doel, `${JSON.stringify(oud, null, 2)}\n`);
+        vorige = 1;
+      }
+
+      return {
+        toelichting: `de index plus ${nf(gekopieerd)} van de ${nf(lijst.length)} profielen die de index `
+          + `noemt, en ${vorige} profiel van vorm ${PROFIELVERSIE - 1} ernaast`,
+        /* De index, elk profiel uit de index, en het migratiebestand. */
+        ondergrens: 1 + lijst.length + vorige,
+        ontbreekt,
+      };
     },
     maakStuk: (bron) => {
+      /* TWEE SOORTEN SCHADE IN ÉÉN, en de tweede is de reden dat het
+         migratiebestand er staat: de index geldt niet meer EN het profiel van
+         de vorige vorm is weg. Een herstel dat alleen de huidige vorm
+         terugzet, komt hier niet door. */
       const idx = join(bron, 'data', 'gebiedsprofielen', 'index.json');
       if (existsSync(idx)) writeFileSync(idx, '{ "profielen": [] }\n');
-      return 'de index geleegd — de profielen staan er nog maar gelden niet meer';
+      /* De variabele heet `p` omdat `releasepoorten.test.mjs` elke `rmSync`
+         in dit bestand op zijn doel controleert en alleen namen toestaat die
+         aantoonbaar binnen de wegwerpmap vallen. */
+      const p = join(bron, 'data', 'gebiedsprofielen', 'gemeente', `VORIGE-VORM@${PROFIELVERSIE - 1}.json`);
+      if (existsSync(p)) rmSync(p);
+      return 'de index geleegd en het profiel van de vorige vorm verwijderd — de profielen staan er '
+        + 'nog maar gelden niet meer, en het migratiescenario is weg';
     },
   },
   {
@@ -561,11 +822,20 @@ export const ONDERDELEN = [
     dekt: 'Configuratieherstel',
     wat: 'de registers die beleid dragen: prijzen, vlaggen, rechten, netbeheerders',
     zetKlaar: (bron) => {
-      const n = kopieerUitRepo(bron, [
+      /* ALLE ZES ZIJN VERPLICHT, en dat is de hele reparatie van dit
+         onderdeel. Hier stond alleen een telling van wat er wél was; verdween
+         `data/prijzen` of `data/netbeheerders`, dan bleef dit onderdeel PASS
+         zeggen over `package.json` alleen. De ondergrens is het AANTAL PADEN:
+         elk pad moet ten minste één bestand opleveren. */
+      const r = kopieerUitRepo(bron, [
         'data/prijzen', 'data/seo/vlaggen.json', 'data/netbeheerders',
         'data/wetgeving', 'railpack.json', 'package.json',
       ]);
-      return { toelichting: `${n} configuratiepad(en) uit de echte repository` };
+      return {
+        toelichting: `${r.gekopieerd} van de ${r.ondergrens} verplichte configuratiepaden uit de echte repository`,
+        ondergrens: r.ondergrens,
+        ontbreekt: r.ontbreekt,
+      };
     },
     maakStuk: (bron) => {
       const v = join(bron, 'data', 'seo', 'vlaggen.json');
@@ -597,7 +867,13 @@ export const ONDERDELEN = [
       writeFileSync(join(bron, 'onderbroken', 'netbeheerders.json'), `${JSON.stringify({
         bron: 'netbeheerders', taak_id: 'netbeheerders:1', waarom: 'bron gaf 503', pogingen: 3,
       }, null, 2)}\n`);
-      return { toelichting: 'een journaal van drie regels, een taakstaat met een dode letter' };
+      return {
+        toelichting: 'een journaal van drie regels, een taakstaat met een dode letter',
+        /* Drie bestanden: journaal, taakstaat en één dode letter. Verdwijnt er
+           één uit `zetKlaar`, dan dekt dit onderdeel stil minder. */
+        ondergrens: 3,
+        ontbreekt: [],
+      };
     },
     maakStuk: (bron) => {
       /* DE SCHADE DIE HET MEEST VOORKOMT: een proces dat halverwege wegvalt en
@@ -618,7 +894,11 @@ export const ONDERDELEN = [
         diepte: 3, in_behandeling: 1, grenzen: { gelijktijdig: 2, maximaal: 50 },
         wachtend: ['aaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccc'],
       }, null, 2)}\n`);
-      return { toelichting: 'een wachtrij met drie wachtende rapportages' };
+      return {
+        toelichting: 'een wachtrij met drie wachtende rapportages',
+        ondergrens: 1,
+        ontbreekt: [],
+      };
     },
     maakStuk: (bron) => {
       writeFileSync(join(bron, 'wachtrij.json'), '{"diepte":0,"wachtend":[]}\n');
@@ -628,39 +908,108 @@ export const ONDERDELEN = [
   {
     naam: 'Capacity-momentopname',
     dekt: 'Capacity Intelligence-snapshots',
-    wat: 'de capaciteitsvoorraad per netvlak en richting',
+    wat: 'de capaciteitsvoorraad in de vorm die `voorraad.mjs` werkelijk wegschrijft',
+    /* ========================================================================
+       DE VORM KOMT UIT HET PRODUCT, EN DAT WAS HIER NIET ZO.
+       ------------------------------------------------------------------------
+       Deze proef fabriceerde `{gemeten_op, bron, gebieden:[{postcode, AFNAME,
+       TERUGLEVERING}]}`, en de schadestap platte "de twee richtingen tot één
+       stand". Dat is een mooi verhaal over §13 en het gaat over een vorm die
+       NERGENS wordt weggeschreven.
+
+       GEMETEN: `vernieuwVoorraad()` in scripts/rapport/capaciteit/voorraad.mjs
+       schrijft naar `voorraadpad(werkmap)` — dus `<werkmap>/capaciteit/
+       voorraad.json` — en de vorm is
+       `{_wat,_recht,_bron,bronversie,gemeten_op,fouten,niet_opgehaald,
+       bestanden{…}}`, waarbij `bestanden` per brondossier een omhulsel draagt
+       met `{status, waarde, opgehaald, bron, bron_url, mag}`. De zes sleutels
+       hieronder — pc6, tennet, projecten, nu, jaren, tennetgebieden — zijn de
+       zes die `laadBestanden()` oplevert.
+
+       EN DE PROEF LEEST HEM TERUG MET DE ECHTE LEZER. `bestandenUitVoorraad()`
+       is de functie waarmee een rapportage aan deze momentopname komt; geeft
+       die `null`, dan is de voorraad voor het product afwezig, ongeacht hoeveel
+       bytes er op schijf staan. Dat is de koppeling die de `leest`-haak meet.
+
+       WAAROM DE SCHADE 'bestanden' WEGHAALT. Dat is de gevaarlijkste van alle
+       varianten: `leesVoorraad()` geeft dan nog een geldig object terug — met
+       meetdatum en bronversie — en `bestandenUitVoorraad()` geeft `null`. Een
+       rapportage leest dat als "geen congestiegegevens", en een gebied zonder
+       congestiegegevens is GEEN gebied zonder congestie.
+       ====================================================================== */
     zetKlaar: (bron) => {
-      /* DE VORM VAN §13 WORDT HIER AANGEHOUDEN, en dat is geen opsmuk: een
-         momentopname waarin de twee netvlakken of de twee richtingen zijn
-         samengevoegd, is bij terugzetten niet meer te scheiden. De proef
-         bewaart dus de vorm die de echte voorraad draagt. */
-      writeFileSync(join(bron, 'voorraad.json'), `${JSON.stringify({
+      const omhulsel = (rijen) => ({
+        status: 'GEMETEN',
+        waarde: { rijen },
+        opgehaald: '2026-12-03',
+        bron: 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+        bron_url: 'https://capaciteitskaart.netbeheernederland.nl/',
+        mag: { OPVRAGING: 'TOEGESTAAN', INTERNE_VERWERKING: 'TOEGESTAAN' },
+      });
+      /* §13 BLIJFT HET PUNT, maar nu in de vorm die de bron draagt: de
+         kleurcellen staan per netvlak en per richting in eigen kolommen, en
+         een momentopname die ze samenvoegt is bij terugzetten niet meer te
+         scheiden. De postcodes zijn vier cijfers plus twee letters en horen
+         bij geen enkel pand: zij staan hier als celwaarde, niet als adres. */
+      const voorraad = {
+        _wat: 'Werkkopie van de brondata-export van de Capaciteitskaart. INTERN.',
+        _recht: 'OPSLAG staat op ONBEVESTIGD bij de bron; dit is interne verwerking in een '
+          + 'genegeerde werkmap, geen publicatie en geen historische reeks.',
+        _bron: 'Capaciteitskaart elektriciteitsnet, Netbeheer Nederland',
+        bronversie: 'bv1-00000000-bv1-11111111-bv1-22222222-bv1-33333333-bv1-44444444-bv1-55555555',
         gemeten_op: '2026-12-03',
-        bron: 'capaciteitskaart',
-        gebieden: [
-          {
-            postcode: '6812AR',
-            AFNAME: { MIDDENSPANNING_RNB: 'BEPERKT', HOOGSPANNING_TENNET: 'BEPERKT' },
-            TERUGLEVERING: { MIDDENSPANNING_RNB: 'BEPERKT', HOOGSPANNING_TENNET: 'RUIMTE' },
-          },
-          {
-            postcode: '3012KN',
-            AFNAME: { MIDDENSPANNING_RNB: 'RUIMTE', HOOGSPANNING_TENNET: 'BEPERKT' },
-            TERUGLEVERING: { MIDDENSPANNING_RNB: 'BEPERKT', HOOGSPANNING_TENNET: 'BEPERKT' },
-          },
-        ],
-      }, null, 2)}\n`);
-      return { toelichting: 'twee gebieden, beide richtingen en beide netvlakken apart' };
+        fouten: [],
+        niet_opgehaald: [],
+        bestanden: {
+          pc6: omhulsel([
+            { postcode: '6812AR', Gemeentecode: 'GM0202', afname: 'rood', teruglevering: 'oranje' },
+            { postcode: '3012KN', Gemeentecode: 'GM0599', afname: 'geel', teruglevering: 'rood' },
+          ]),
+          tennet: omhulsel([{ gebied: 'Arnhem', afname: 'rood', teruglevering: 'groen' }]),
+          projecten: omhulsel([{ gebied: 'Arnhem', project: 'uitbreiding', jaar: 2031 }]),
+          nu: omhulsel([{ gebied: 'Arnhem', jaar: 2026, afname: 'rood' }]),
+          jaren: omhulsel([{ gebied: 'Arnhem', jaar: 2031, afname: 'oranje' }]),
+          tennetgebieden: omhulsel([{ gebied: 'Arnhem', afname_mw: 0, teruglevering_mw: 120 }]),
+        },
+      };
+      const pad = voorraadpad(bron);
+      mkdirSync(dirname(pad), { recursive: true });
+      writeFileSync(pad, `${JSON.stringify(voorraad, null, 2)}\n`);
+      return {
+        toelichting: `de vorm van vernieuwVoorraad() met ${Object.keys(voorraad.bestanden).length} `
+          + 'brondossiers, op het pad dat voorraadpad() oplevert',
+        ondergrens: 1,
+        ontbreekt: [],
+      };
     },
     maakStuk: (bron) => {
-      /* De ergste schade is niet 'weg' maar 'samengevoegd': een momentopname
-         waarin AFNAME en TERUGLEVERING tot één stand zijn geplat, leest als
-         geldig en is onherstelbaar fout. */
-      writeFileSync(join(bron, 'voorraad.json'), `${JSON.stringify({
-        gemeten_op: '2026-12-03',
-        gebieden: [{ postcode: '6812AR', stand: 'BEPERKT' }, { postcode: '3012KN', stand: 'BEPERKT' }],
-      }, null, 2)}\n`);
-      return 'de twee richtingen en twee netvlakken tot één stand geplat — §13 geschonden';
+      const pad = voorraadpad(bron);
+      const v = JSON.parse(readFileSync(pad, 'utf8'));
+      delete v.bestanden;
+      v.bronversie = null;
+      writeFileSync(pad, `${JSON.stringify(v, null, 2)}\n`);
+      return 'de brondossiers uit de momentopname verwijderd en de bronversie geleegd — het bestand '
+        + 'leest nog als geldige JSON en draagt geen enkele congestiestand meer';
+    },
+    leest: (bron) => {
+      /* `_vergeetVoorraad()` moet hiervoor; `leesVoorraad()` houdt de voorraad
+         per PAD in het geheugen, en het pad is voor en na de schade hetzelfde.
+         Zonder dit zou de haak de stand van vóór de schade teruggeven — een
+         toets die zijn eigen cache meet. */
+      _vergeetVoorraad();
+      const b = bestandenUitVoorraad({ werkmap: bron });
+      if (!b) {
+        return {
+          ok: false,
+          toelichting: 'bestandenUitVoorraad() geeft null; voor een rapportage is er geen voorraad',
+        };
+      }
+      const dossiers = Object.keys(b).filter((k) => !['bronversie', 'fouten', 'niet_opgehaald'].includes(k));
+      return {
+        ok: dossiers.length > 0 && Boolean(b.bronversie),
+        toelichting: `bestandenUitVoorraad() levert ${dossiers.length} brondossier(s) op `
+          + `(${dossiers.join(', ')}) met bronversie ${b.bronversie ? 'aanwezig' : 'LEEG'}`,
+      };
     },
   },
   {
@@ -673,10 +1022,16 @@ export const ONDERDELEN = [
          hier zou werk van een andere sessie kunnen opruimen. Wat deze proef
          meet, is of een BOOMTOESTAND terug te zetten is — en dat is op een
          kopie net zo goed te meten. */
-      const n = kopieerUitRepo(bron, [
+      const r = kopieerUitRepo(bron, [
         'api/rapport', 'scripts/release', 'package.json', 'railpack.json', 'index.html',
       ]);
-      return { toelichting: `${n} pad(en) van de huidige boom, als wegwerpkopie — git is niet aangeraakt` };
+      return {
+        toelichting: `${r.gekopieerd} van de ${r.ondergrens} verplichte paden van de huidige boom, als `
+          + 'wegwerpkopie — git is hier niet aangeraakt; de ECHTE git-rollback wordt gemeten door '
+          + 'test/rollback-git.test.mjs op een wegwerpkloon',
+        ondergrens: r.ondergrens,
+        ontbreekt: r.ontbreekt,
+      };
     },
     maakStuk: (bron) => {
       /* De schade van een mislukte uitrol: een halve wijziging. Eén bestand
@@ -817,8 +1172,12 @@ if (IS_HOOFDMODULE) {
   uit('    toegepast en de echte intelligence-database is niet aangeraakt;');
   uit('  · een back-up naar een EXTERNE plek (objectopslag, een andere machine) is');
   uit('    niet geproefd: dat vraagt een bestemming en een sleutel die er niet zijn;');
-  uit('  · een rollback in GIT is niet geproefd maar nagebootst op een kopie, omdat');
-  uit('    er meerdere sessies in deze werkboom werken.');
+  uit('  · een rollback in GIT wordt hier niet gedaan maar nagebootst op een kopie, omdat');
+  uit('    er meerdere sessies in deze werkboom werken; de echte git-rollback wordt');
+  uit('    gemeten door scripts/release/test/rollback-git.test.mjs op een wegwerpkloon;');
+  uit('  · de rapportages zijn NAGEBOOTST en niet door api/rapport/opslag.js zelf');
+  uit('    weggeschreven; die heen-en-terugweg meet scripts/release/test/');
+  uit('    herstel-opslaglaag.test.mjs op een wegwerpmap.');
 
   if (ALS_JSON) {
     console.log(JSON.stringify({

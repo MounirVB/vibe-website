@@ -46,6 +46,17 @@ import { homedir } from 'node:os';
 
 import { METINGEN, werkboomstaat, meet } from './oplevering.mjs';
 import { REQUIREMENTS, STATUS, perStatus, controleer } from '../docs/strategisch-dossier/requirements.mjs';
+/* HET REGISTER VAN DE HERSTELPROEF, zodat onderdeel 35 geen tweede opsomming
+   wordt. Een rollbacktekst die zelf een aantal opschrijft, loopt uiteen met de
+   proef zodra die groeit — en dat is hier gebeurd: de tekst beloofde zeven
+   onderdelen terwijl de proef er negen draaide. Importeren is veilig: het
+   script draait zichzelf alleen als hoofdmodule. */
+import { PARAGRAAF_60, ALLE_ONDERDELEN, VRAAGT_POSTGRES } from './release/herstelproef.mjs';
+/* HET SCHAKELREGISTER VAN DE ATTRIBUTIEKETEN. Dit import is tegelijk de
+   reparatie van een gemeten gat: tot deze ronde importeerde geen enkel bestand
+   buiten scripts/seo/analytics/ deze laag, en droeg geen van de zevenendertig
+   onderdelen een attributiemeting. Zie onderdeel 6. */
+import { SCHAKELS } from './seo/analytics/keten.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -85,7 +96,7 @@ const sha256 = (pad) => createHash('sha256').update(readFileSync(pad)).digest('h
    niet te vullen is, krijgt een bestand `ONTBREEKT.md` met de REDEN — nooit
    een lege map, want een lege map leest als een vergissing.
 -------------------------------------------------------------------------- */
-const ONDERDELEN = [];
+export const ONDERDELEN = [];
 function onderdeel(nr, naam, vul, { waarom = null } = {}) {
   ONDERDELEN.push({ nr, naam, vul, waarom });
 }
@@ -258,6 +269,82 @@ onderdeel(6, 'commerciele-keten', (doel) => {
   if (d) n += schrijf(doel, 'demonstratie-uitvoer.txt', d);
   const json = join(WORTEL, 'uitvoer', 'demonstratie', 'demonstratie.json');
   if (existsSync(json)) { copyFileSync(json, join(doel, 'demonstratie.json')); n += 1; }
+
+  /* ==========================================================================
+     DE ATTRIBUTIEKETEN — EN DIT ONDERDEEL IS DE EERSTE AFNEMER BUITEN DE MAP.
+     --------------------------------------------------------------------------
+     GEMETEN: geen enkel bestand buiten `scripts/seo/analytics/` importeerde
+     `keten.mjs`, `samenvoeging.mjs` of `prestatie-export.mjs`, en van de
+     zevenendertig mappen in deze ZIP droeg er geen één een attributiemeting.
+     §6 vraagt per onderdeel of het is AANGESLOTEN, wordt GEBRUIKT en
+     COMMERCIEEL BRUIKBAAR is; een laag met nul aanroepers buiten zijn eigen
+     map is in dit project drie keer eerder aangetroffen.
+
+     WAT HIER WEL EN NIET IN GAAT. Het SCHAKELREGISTER gaat erin — per schakel
+     het veld dat hem draagt en het bestand plus de regel waar dat veld wordt
+     gezet. Dat is data uit de laag zelf en geen tweede beschrijving ervan.
+     De MEETUITKOMST over echte rapportages gaat er NIET in: die vraagt een
+     opslagwortel met rapportages, en dit script raakt geen opslagmap aan — het
+     pakket mag geen rapportage van een aanvrager dragen. De opdracht waarmee
+     die meting wél te doen is, staat in het document.
+     ======================================================================== */
+  const brekend = SCHAKELS.filter((s) => !s.sluit_niet);
+  const bijOntwerp = SCHAKELS.filter((s) => s.sluit_niet);
+  n += schrijf(doel, 'attributieketen.md', `# De attributieketen — de ${SCHAKELS.length} schakels, met hun dragende veld
+
+**Dit is het register uit \`scripts/seo/analytics/keten.mjs\`, niet een
+beschrijving ernaast.** Per schakel staat het VELD dat hem draagt en het
+bestand plus de regel waar dat veld wordt gezet of bewaard. Een schakel zonder
+veld is een naam; dat onderscheid is waar §6 "aangesloten" op neerkomt.
+
+| nr | van | naar | dragend veld | waar dat veld wordt gezet |
+|---|---|---|---|---|
+${SCHAKELS.map((s) => `| ${s.nr} | ${s.van} | ${s.naar} | ${s.veld ? `\`${s.veld}\`` : '**geen veld**'} | ${String(s.bewijs || '—').replace(/\|/g, '/')} |`).join('\n')}
+
+## Per schakel: waarom hij er zo in staat
+
+${SCHAKELS.map((s) => `### ${s.nr} · ${s.van} → ${s.naar}\n\n- **veld** ${s.veld ? `\`${s.veld}\`` : 'geen — er is geen veld dat deze schakel draagt'}\n- **bewijs** ${s.bewijs || '—'}\n- **sluit door ontwerp niet** ${s.sluit_niet ? 'JA' : 'nee'}\n${s.toelichting ? `\n${s.toelichting}\n` : ''}`).join('\n')}
+
+## Wat 'niet van toepassing' is, en waarom dat geen breuk is
+
+${bijOntwerp.length
+    ? `${bijOntwerp.length} van de ${SCHAKELS.length} schakels sluit **door ontwerp** niet: `
+      + `${bijOntwerp.map((s) => `${s.nr} (${s.van} → ${s.naar})`).join(', ')}. `
+      + 'Een meting die een ontwerpkeuze als storing rapporteert, kost het vertrouwen in de rest '
+      + 'van de meting — de eerste versie van deze laag telde een rapportage zonder dossier als '
+      + 'een gebroken schakel en meldde drie breuken waar er één was.'
+    : `Geen van de ${SCHAKELS.length} schakels sluit door ontwerp niet; elke schakel hoort te sluiten `
+      + 'en een lege waarde is daar dus wél een breuk. De meting onderscheidt desondanks drie '
+      + 'uitkomsten per schakel — gedragen, gebroken en niet van toepassing — omdat een rapportage '
+      + 'zonder dossier geen gebroken schakel is.'}
+
+De ${brekend.length} overige schakels horen te sluiten; een lege waarde daar is een breuk en
+niet een keuze.
+
+## Hoe u dit zelf meet
+
+De meting hierboven is het REGISTER. De uitkomst per rapportage vraagt een
+opslagwortel, en die zit met opzet niet in dit pakket: een opslagmap kan
+rapportages van echte aanvragers dragen, en \`scripts/eindoplevering.mjs\`
+raakt er daarom geen enkele aan.
+
+\`\`\`
+node scripts/seo/analytics/keten.mjs --opslag <pad naar een opslagmap>
+node scripts/seo/analytics/keten.mjs --opslag <pad> --json
+\`\`\`
+
+De uitkomst draagt per schakel een telling én de id's waar hij breekt — een
+telling zonder de id's erbij is niet na te lopen.
+
+## Wat de attributie NIET meet
+
+- **Geen contactgegevens.** \`schoonAanvraag()\` haalt die er bij het aanmaken
+  van een rapportage al uit; de opslag KAN ze niet dragen. De keten rekent dus
+  toe op \`herkomst_url\` — een pad op de eigen site — en nooit op een persoon.
+- **Geen uitgegeven offerte.** De schakel naar de offerte meet dat het gesprek
+  op offertevoorbereiding is gezet, met de naam van wie dat deed. Dat is iets
+  anders dan een offerte die de deur uit is.
+`);
   return n;
 });
 
@@ -430,9 +517,151 @@ onderdeel(17, 'seo-publicatiebatches', (doel) => kopieer(doel, [
   'data/seo/publicatiebesluit.json', 'data/seo/routes.json', 'data/seo/nationaal-doel.json',
 ], { plat: true }));
 
-onderdeel(18, 'geo-implementatie', (doel) => kopieer(doel, [
-  'docs/seo-meetplan-en-analytics.md', 'docs/seo-architectuur.md', 'data/seo/historische-urls.json',
-], { plat: true }));
+/* ============================================================================
+   ONDERDEEL 18 — GEO-IMPLEMENTATIE, EN NIET DRIE SEO-BESTANDEN
+   ----------------------------------------------------------------------------
+   DE ETIKETVAL. Dit onderdeel droeg `seo-meetplan-en-analytics.md`,
+   `seo-architectuur.md` en `historische-urls.json`. Alle drie over SEO: GTM,
+   Clarity, de Meta-pixel, GSC-indexatie en de geografische datapijplijn. §79
+   regel 2029 vraagt "GEO-implementatie", en §25 bedoelt daarmee de twaalf
+   verplichtingen die over ANTWOORDMACHINES gaan — niet over Google-posities.
+   Een map met een GEO-etiket en SEO-inhoud is de homoniemval van §25: 'geo'
+   als geografie tegenover 'GEO' als Generative Engine Optimization.
+
+   DE LAAG BESTAAT WEL, en dat is gemeten: `scripts/geo/monitoringsplan.mjs`,
+   `data/zichtbaarheid/monitoringsplan.json` en zes toetsbundels onder
+   `scripts/geo/test/`, waaronder `paragraaf-25-dekking.test.mjs` die per
+   verplichting één meting doet. Zij stond alleen niet in het pakket.
+
+   DE DRIE SEO-BESTANDEN BLIJVEN STAAN. §5: verwijder geen oorspronkelijke
+   functionaliteit. Zij gaan naar `seo-naast-geo/`, met een leeswijzer die
+   zegt wat SEO is en wat GEO — anders is de etiketval alleen verplaatst.
+   ========================================================================== */
+onderdeel(18, 'geo-implementatie', (doel) => {
+  /* DE TIEN PUNTEN KOMEN UIT DE OPDRACHT ZELF en niet uit een lijst hier.
+     Dezelfde opzet als de dekkingstoets van §60: een tweede exemplaar zou
+     kunnen uiteenlopen zonder dat iets rood wordt. */
+  const regels = readFileSync(join(WORTEL, 'docs', 'strategisch-dossier', '01-opdracht-final-completion.md'), 'utf8').split('\n');
+  const start = regels.findIndex((r) => /^##\s*25\./.test(r));
+  const rest = start === -1 ? [] : regels.slice(start + 1);
+  const eind = rest.findIndex((r) => /^##\s/.test(r));
+  const blok = eind === -1 ? rest : rest.slice(0, eind);
+  const punten = blok.filter((r) => /^-\s+\S/.test(r)).map((r) => r.replace(/^-\s+/, '').replace(/\.\s*$/, '').trim());
+  const losse = blok.filter((r) => /^[A-Z]/.test(r) && /\.\s*$/.test(r)).map((r) => r.trim());
+
+  /* De uitvoerbare laag: het plan, zijn controle en zijn blanco formulier. */
+  const plan = spawnSync('node', ['scripts/geo/monitoringsplan.mjs'], {
+    cwd: WORTEL, encoding: 'utf8', timeout: 300000,
+  });
+  const formulier = spawnSync('node', ['scripts/geo/monitoringsplan.mjs', '--formulier'], {
+    cwd: WORTEL, encoding: 'utf8', timeout: 300000,
+  });
+  /* En de §25-dekking als POORT. 116 toetsen over zes bundels; gemeten 4,4 s. */
+  const poort = spawnSync('node', ['--test', 'scripts/geo/test/*.test.mjs'], {
+    cwd: WORTEL, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024,
+  });
+
+  let n = 0;
+  n += schrijf(doel, 'monitoringsplan-controle.txt',
+    `# node scripts/geo/monitoringsplan.mjs\n# exitcode ${plan.status}\n\n${plan.stdout || ''}\n${plan.stderr || ''}`);
+  n += schrijf(doel, 'monitoringsplan-meetformulier.tsv',
+    `${formulier.stdout || `niet gegenereerd: exit ${formulier.status}\n${formulier.stderr || ''}`}`);
+  n += schrijf(doel, 'paragraaf-25-dekking.txt',
+    `# node --test scripts/geo/test/*.test.mjs\n# exitcode ${poort.status}\n\n${poort.stdout || ''}\n${poort.stderr || ''}`);
+  n += kopieer(doel, [
+    'data/zichtbaarheid/monitoringsplan.json', 'scripts/geo/monitoringsplan.mjs',
+  ], { plat: true });
+  /* De zes toetsbundels gaan mee als BRON: zij zijn het bewijs per
+     verplichting, en een uitslag zonder de meetlat ernaast is niet na te lopen. */
+  n += kopieer(doel, ['scripts/geo/test'], { plat: true });
+  /* De SEO-stukken blijven, onder hun eigen naam en in een eigen map. */
+  for (const p of ['docs/seo-meetplan-en-analytics.md', 'docs/seo-architectuur.md', 'data/seo/historische-urls.json']) {
+    n += kopieer(join(doel, 'seo-naast-geo'), [p], { plat: true });
+  }
+
+  n += schrijf(doel, 'geo-implementatie.md', `# GEO-implementatie — §25, en wat er van gemeten is
+
+**GEO is niet SEO, en deze map droeg tot deze ronde uitsluitend SEO.** Dat is de
+homoniemval die §25 zelf benoemt: *geo* als geografie tegenover **GEO** als
+*Generative Engine Optimization* — zichtbaarheid in antwoordmachines. De drie
+SEO-bestanden die hier stonden, staan nu in \`seo-naast-geo/\`; zij zijn niet
+verwijderd en zij zijn ook niet het GEO-dossier.
+
+## Waar het bewijs staat
+
+| bestand | wat erin staat |
+|---|---|
+| \`monitoringsplan-controle.txt\` | de uitkomst van \`node scripts/geo/monitoringsplan.mjs\`: de afdruk van het planbestand, het aantal vragen, het aantal omgevingen waarvan AI-zoekomgevingen, en de controle dat elke vraag ook echt op haar eigen gepubliceerde pagina wordt gesteld |
+| \`monitoringsplan-meetformulier.tsv\` | het blanco formulier: één rij per vraag per omgeving, met de velden die een tweede ronde vergelijkbaar maken |
+| \`monitoringsplan.json\` | het plan zelf — de vragen, de omgevingen, de uitgesloten conclusies |
+| \`paragraaf-25-dekking.txt\` | de volledige uitslag van de zes GEO-toetsbundels, met per §25-verplichting de meting en haar stand |
+| \`test/\` | de bundels zelf, zodat elke uitslag na te lopen is tegen zijn meetlat |
+| \`monitoringsplan.mjs\` | het script dat het plan controleert en uitgeeft |
+
+## De tien punten die §25 onder "Realiseer:" opsomt
+
+De lijst hieronder is uit \`01-opdracht-final-completion.md\` gesneden en niet
+overgetypt. De stand per punt staat in \`paragraaf-25-dekking.txt\`, in de
+bundel \`paragraaf-25-dekking.test.mjs\`, die per punt een eigen beschrijving
+draagt.
+
+${punten.map((p, i) => `${i + 1}. **${p}**`).join('\n')}
+
+## En twee verplichtingen in losse zinnen
+
+${losse.map((p) => `- ${p}`).join('\n') || '_niet uit de paragraaf te snijden; zie de opdracht zelf._'}
+
+## De twee noemers, en waarom zij elkaar niet tegenspreken
+
+Geteld in de opdracht zelf: **${punten.length}** opsommingspunten onder "Realiseer:" en
+**${losse.length}** losse zinnen die met een hoofdletter beginnen en op een punt eindigen.
+In de dekkingsanalyses staan twee noemers naast elkaar — *"zes van de tien"*
+voor de opsomming en *"2 van de 12"* voor de acceptatieregel — en zij gaan over
+twee verschillende verzamelingen:
+
+- **tien** is de opsomming hierboven, letterlijk;
+- **twaalf** is die tien plus de twee losse zinnen die een VERPLICHTING
+  uitspreken. De derde losse zin stelt vast DAT GEO bindend is; dat is een
+  status en geen opdracht om iets te realiseren, en zij telt daarom niet mee.
+  De drie zinnen staan hierboven, zodat die splitsing na te lopen is in plaats
+  van op gezag te moeten worden aangenomen.
+
+Een naïeve telling komt op ${punten.length + losse.length} uit door die derde zin mee te nemen. Dat is
+niet de maat die §25 aanlegt, en \`scripts/geo/test/paragraaf-25-dekking.test.mjs\`
+gebruikt hem ook niet: die bundel meet twaalf verplichtingen, één meting per
+verplichting.
+
+## Wat hier NIET wordt beweerd
+
+- **Geen uitspraak over AI-rankings.** §25 verbiedt onbewezen claims daarover
+  met zoveel woorden, en het monitoringsplan sluit de ranglijstconclusie
+  expliciet uit. Wat het plan meet, is of onze eigen vragen met onze eigen
+  gegevens worden beantwoord — niet op welke plaats wij staan.
+- **Geen automatische uitvraag.** Het plan bevraagt geen enkele externe
+  omgeving; het script leest alleen bestanden. De waarnemingen worden met de
+  hand vastgelegd, in de velden die het formulier voorschrijft. Dat is een
+  keuze en staat in het plan onder \`_waarom_geen_automatische_uitvraag\`.
+- **Geen productiemeting.** Er is deze ronde niets uitgerold; §78 blijft gelden.
+`);
+
+  n += schrijf(join(doel, 'seo-naast-geo'), 'waarom-dit-hier-staat.md', `# SEO naast GEO
+
+Deze drie bestanden stonden tot deze ronde in \`18-geo-implementatie\` als
+**het** GEO-dossier. Zij gaan over SEO:
+
+- \`seo-meetplan-en-analytics.md\` — GTM, Clarity, de Meta-pixel en
+  GSC-indexatie. Nul regels over AI-zoekomgevingen.
+- \`seo-architectuur.md\` — het SEO/GEO-fundament, waarvan het GEO-deel de
+  **geografische** datapijplijn is plus een regel over poort 6.
+- \`historische-urls.json\` — de doorverwijsstructuur van oude URL's.
+
+Zij zijn **niet verwijderd**: §5 verbiedt het weghalen van oorspronkelijke
+functionaliteit, en een meetplan voor zoekmachines hoort in een oplevering.
+Zij staan hier zodat de map erboven over GEO gaat en deze map over SEO, in
+plaats van dat één map beide namen draagt en één onderwerp dekt.
+`);
+  return n;
+});
 
 onderdeel(19, 'authority-producten', (doel) => {
   let n = kopieer(doel, ['uitvoer/authority'], { plat: true });
@@ -684,16 +913,30 @@ onderdeel(35, 'rollbackprocedure', (doel) => schrijf(doel, 'rollback.md', `# Rol
 
 ## Wat er lokaal is GEPROEFD
 
-\`node scripts/release/herstelproef.mjs\` zet zeven onderdelen terug en
-**vergelijkt op inhoud**, niet op aantal bestanden: rapportageopslag,
-geografische dataversies, configuratie, schedulerstaat, wachtrij,
-Capacity-momentopname en een boomtoestand. Per onderdeel wordt eerst een
-back-up gemaakt, dan wordt het onderdeel **werkelijk stukgemaakt**, dan
-teruggezet, dan vergeleken. Zonder die derde stap meet de vergelijking niets.
+\`node scripts/release/herstelproef.mjs\` zet ${PARAGRAAF_60.length} onderdelen terug en
+**vergelijkt op inhoud**, niet op aantal bestanden of tabellen. Het zijn de
+onderdelen die §60 opsomt, en de lijst hieronder komt uit het register van de
+proef zelf:
+
+${ALLE_ONDERDELEN.map((o) => `- **${o.dekt}** — ${o.wat}`).join('\n')}
+
+Per onderdeel wordt eerst een back-up gemaakt, dan wordt het onderdeel
+**werkelijk stukgemaakt**, dan teruggezet, dan vergeleken. Zonder die derde
+stap meet de vergelijking niets.
 
 En er is een **negatieve proef**: een beschadigde back-up moet een afwijkende
 vingerafdruk opleveren. Doet zij dat niet, dan is elke HERSTELD-regel zonder
 waarde.
+
+## De databasekant draait op een WEGWERPCLUSTER
+
+${VRAAGT_POSTGRES.length} van de onderdelen hierboven vragen PostgreSQL. De proef doet
+\`initdb\` in een tijdelijke map, start een server die **uitsluitend** op een
+unix-socket in die map luistert, en stopt hem in de \`finally\`. Er wordt nooit
+met een bestaande cluster verbonden en nooit een proces gestopt dat de proef
+niet zelf heeft gestart. Ontbreekt het PostgreSQL-gereedschap op de machine,
+dan staan die onderdelen op **NIET GEDRAAID** met de reden erbij en is het
+eindoordeel **ONVOLLEDIG** — nooit PASS.
 
 ## Wat een rollback per laag betekent
 
@@ -719,11 +962,17 @@ waarde.
 
 ## Wat de herstelproef NIET dekt
 
-- Er is **geen database**, dus ook geen databaseback-up.
+- De databaseproef draait op een **wegwerpcluster** met nagebootste rijen en de
+  tabelnamen uit \`intelligence/db/migraties\`; de zestig echte migraties zijn
+  niet toegepast en de echte intelligence-database is niet aangeraakt.
 - Een back-up naar een **externe** plek is niet geproefd: dat vraagt een
   bestemming en een sleutel die er niet zijn.
-- De git-rollback is **nagebootst op een kopie**, omdat er meerdere sessies in
-  deze werkboom werken.
+- De git-rollback wordt **binnen de herstelproef** nagebootst op een kopie,
+  omdat er meerdere sessies in deze werkboom werken. De ECHTE git-rollback —
+  \`git reset --hard\` en \`git checkout\` — wordt apart gemeten door
+  \`scripts/release/test/rollback-git.test.mjs\`, op een **wegwerpkloon** van
+  deze repository in een tijdelijke map. Die kloon wordt gemaakt, gebruikt en
+  weggegooid; de werkboom van deze machine wordt er nooit door aangeraakt.
 `));
 
 onderdeel(36, 'directie-actielijst', (doel) => kopieer(doel, [
@@ -754,92 +1003,110 @@ uitgepakt** en elk bestand nogmaals gehasht; die uitkomst staat in
 `));
 
 /* ========================================================================== */
-uit('='.repeat(100));
-uit('EINDOPLEVERING — de ZIP van §79 uit de definitieve gecontroleerde commit');
-uit('='.repeat(100));
-uit('');
-
-/* --- §80 controle 1: EEN SCHONE WERKBOOM ---------------------------------- */
-const voorStaat = werkboomstaat();
-uit('1 · DE WERKBOOM');
-uit(`  tak          ${voorStaat.tak}`);
-uit(`  commit       ${voorStaat.commit}`);
-uit(`  schoon       ${voorStaat.schoon ? 'JA' : `NEE — ${voorStaat.aantal} bestand(en)`}`);
-if (!voorStaat.schoon) {
-  for (const b of voorStaat.bestanden.slice(0, 20)) uit(`               ${b}`);
-  if (voorStaat.bestanden.length > 20) uit(`               … en ${voorStaat.bestanden.length - 20} meer`);
-  uit('');
-  uit('  §80 eist dat de oplevering UITSLUITEND uit de definitieve gecontroleerde commit');
-  uit('  komt. Een pakket uit een vuile boom draagt een SHA die niet beschrijft wat erin');
-  uit('  zit — en precies dat is wat §80 wil voorkomen. Commit eerst, of draai met --droog.');
-  if (!DROOG) process.exit(1);
-  uit('  --droog: er wordt wel gebouwd, maar dit pakket is NIET definitief.');
-}
-uit('');
-
-/* ============================================================================
-   DE STAGINGMAP EERST LEEG, EN DAT WAS NIET ZO.
+/* ----------------------------------------------------------------------------
+   DE INGANG — en UITSLUITEND als dit bestand zelf wordt uitgevoerd
    ----------------------------------------------------------------------------
-   `uitvoer/eindoplevering/` werd alleen met `mkdirSync(..., recursive)` per
-   onderdeel aangemaakt, nooit opgeruimd. Een bestand dat uit een BRONmap
-   verdwijnt — omdat het is verwijderd, omgenoemd of geredigeerd naar een
-   andere naam — bleef daardoor in de staging staan en ging mee in de ZIP.
+   DIT STOND ER NIET, en dat maakte het script onbenaderbaar voor een toets:
+   een `import` van dit bestand bouwde de hele ZIP, draaide de metingen en
+   eindigde met `process.exit`. De INHOUD van de zevenendertig onderdelen was
+   daardoor alleen te toetsen door de BRON als tekst te lezen — en dat kan niet
+   zien wat een onderdeel werkelijk oplevert zodra zijn tekst wordt opgebouwd
+   uit een register in plaats van letterlijk in het bestand te staan.
 
-   DAT RAAKT §80 RECHTSTREEKS: *"de oplevering komt uitsluitend uit de
-   definitieve gecontroleerde commit."* Een pakket dat een bestand draagt dat
-   in die commit niet meer bestaat, komt niet uit die commit.
+   `ONDERDELEN` is daarom een export en de uitvoering staat achter deze
+   grens. Dezelfde constructie als in scripts/release/herstelproef.mjs, en om
+   dezelfde reden.
+-------------------------------------------------------------------------- */
+const IS_HOOFDMODULE = Boolean(process.argv[1])
+  && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 
-   Gevonden op 3 december 2026 bij het bouwen van de definitieve ZIP: de
-   secretscontrole wees twee reviewrapporten af, die werden geredigeerd, en de
-   vraag "is dit nu een oude kopie of een echte treffer" was niet te
-   beantwoorden zonder de map met de hand weg te gooien. Een opleverstap
-   waarvan je niet kunt zien of hij vers is, levert geen bewijs.
+if (IS_HOOFDMODULE) {
+  uit('='.repeat(100));
+  uit('EINDOPLEVERING — de ZIP van §79 uit de definitieve gecontroleerde commit');
+  uit('='.repeat(100));
+  uit('');
 
-   De map is genegeerd (`.gitignore`), dus dit raakt de werkboomstaat niet —
-   die is hierboven al gemeten en moet schoon blijven.
-   ========================================================================== */
-if (existsSync(STAGING)) rmSync(STAGING, { recursive: true, force: true });
-
-/* --- de metingen ---------------------------------------------------------- */
-uit('2 · DE METINGEN');
-mkdirSync(METINGMAP, { recursive: true });
-const metingen = meet({ map: METINGMAP, snel: SNEL });
-let blokkerendRood = 0;
-for (const m of metingen) {
-  const rood = m.status !== 'PASS' && m.status !== 'OVERGESLAGEN';
-  if (rood && m.blokkeert) blokkerendRood += 1;
-  uit(`  ${String(m.status).padEnd(12)} ${m.naam.padEnd(22)} ${rood && !m.blokkeert ? '(mag falen) ' : ''}${m.bestand}`);
-}
-uit('');
-if (blokkerendRood && !DROOG) {
-  uit(`  ${blokkerendRood} blokkerende meting(en) staan rood. Er wordt geen pakket gebouwd.`);
-  process.exit(1);
-}
-
-/* --- de zevenendertig onderdelen ------------------------------------------ */
-uit('3 · DE ZEVENENDERTIG ONDERDELEN VAN §79');
-const gevuld = [];
-for (const o of ONDERDELEN) {
-  const naam = `${String(o.nr).padStart(2, '0')}-${o.naam}`;
-  const doel = join(STAGING, naam);
-  mkdirSync(doel, { recursive: true });
-  try { o.vul(doel); } catch (e) {
-    schrijf(doel, 'ONTBREEKT.md', `# Niet te vullen\n\n${e.message}\n`);
+  /* --- §80 controle 1: EEN SCHONE WERKBOOM ---------------------------------- */
+  const voorStaat = werkboomstaat();
+  uit('1 · DE WERKBOOM');
+  uit(`  tak          ${voorStaat.tak}`);
+  uit(`  commit       ${voorStaat.commit}`);
+  uit(`  schoon       ${voorStaat.schoon ? 'JA' : `NEE — ${voorStaat.aantal} bestand(en)`}`);
+  if (!voorStaat.schoon) {
+    for (const b of voorStaat.bestanden.slice(0, 20)) uit(`               ${b}`);
+    if (voorStaat.bestanden.length > 20) uit(`               … en ${voorStaat.bestanden.length - 20} meer`);
+    uit('');
+    uit('  §80 eist dat de oplevering UITSLUITEND uit de definitieve gecontroleerde commit');
+    uit('  komt. Een pakket uit een vuile boom draagt een SHA die niet beschrijft wat erin');
+    uit('  zit — en precies dat is wat §80 wil voorkomen. Commit eerst, of draai met --droog.');
+    if (!DROOG) process.exit(1);
+    uit('  --droog: er wordt wel gebouwd, maar dit pakket is NIET definitief.');
   }
-  const echt = bestandenIn(doel).length;
-  if (echt === 0) {
-    schrijf(doel, 'ONTBREEKT.md',
-      `# Leeg\n\nDit onderdeel leverde geen bestanden op.${o.waarom ? ` Reden: ${o.waarom}` : ''}\n`);
-  }
-  gevuld.push({ nr: o.nr, naam, bestanden: bestandenIn(doel).length });
-  uit(`  ${String(o.nr).padStart(2)} ${o.naam.padEnd(34)} ${String(bestandenIn(doel).length).padStart(5)} bestand(en)`);
-}
-uit('');
+  uit('');
 
-/* --- het opleverblad in de wortel van de ZIP ----------------------------- */
-const naStaat = werkboomstaat();
-const suiteTekst = meting('suite') || '';
-schrijf(STAGING, '00-OPLEVERING.md', `# Vibe Acquisition Engine — Final Completion Review
+  /* ============================================================================
+     DE STAGINGMAP EERST LEEG, EN DAT WAS NIET ZO.
+     ----------------------------------------------------------------------------
+     `uitvoer/eindoplevering/` werd alleen met `mkdirSync(..., recursive)` per
+     onderdeel aangemaakt, nooit opgeruimd. Een bestand dat uit een BRONmap
+     verdwijnt — omdat het is verwijderd, omgenoemd of geredigeerd naar een
+     andere naam — bleef daardoor in de staging staan en ging mee in de ZIP.
+
+     DAT RAAKT §80 RECHTSTREEKS: *"de oplevering komt uitsluitend uit de
+     definitieve gecontroleerde commit."* Een pakket dat een bestand draagt dat
+     in die commit niet meer bestaat, komt niet uit die commit.
+
+     Gevonden op 3 december 2026 bij het bouwen van de definitieve ZIP: de
+     secretscontrole wees twee reviewrapporten af, die werden geredigeerd, en de
+     vraag "is dit nu een oude kopie of een echte treffer" was niet te
+     beantwoorden zonder de map met de hand weg te gooien. Een opleverstap
+     waarvan je niet kunt zien of hij vers is, levert geen bewijs.
+
+     De map is genegeerd (`.gitignore`), dus dit raakt de werkboomstaat niet —
+     die is hierboven al gemeten en moet schoon blijven.
+     ========================================================================== */
+  if (existsSync(STAGING)) rmSync(STAGING, { recursive: true, force: true });
+
+  /* --- de metingen ---------------------------------------------------------- */
+  uit('2 · DE METINGEN');
+  mkdirSync(METINGMAP, { recursive: true });
+  const metingen = meet({ map: METINGMAP, snel: SNEL });
+  let blokkerendRood = 0;
+  for (const m of metingen) {
+    const rood = m.status !== 'PASS' && m.status !== 'OVERGESLAGEN';
+    if (rood && m.blokkeert) blokkerendRood += 1;
+    uit(`  ${String(m.status).padEnd(12)} ${m.naam.padEnd(22)} ${rood && !m.blokkeert ? '(mag falen) ' : ''}${m.bestand}`);
+  }
+  uit('');
+  if (blokkerendRood && !DROOG) {
+    uit(`  ${blokkerendRood} blokkerende meting(en) staan rood. Er wordt geen pakket gebouwd.`);
+    process.exit(1);
+  }
+
+  /* --- de zevenendertig onderdelen ------------------------------------------ */
+  uit('3 · DE ZEVENENDERTIG ONDERDELEN VAN §79');
+  const gevuld = [];
+  for (const o of ONDERDELEN) {
+    const naam = `${String(o.nr).padStart(2, '0')}-${o.naam}`;
+    const doel = join(STAGING, naam);
+    mkdirSync(doel, { recursive: true });
+    try { o.vul(doel); } catch (e) {
+      schrijf(doel, 'ONTBREEKT.md', `# Niet te vullen\n\n${e.message}\n`);
+    }
+    const echt = bestandenIn(doel).length;
+    if (echt === 0) {
+      schrijf(doel, 'ONTBREEKT.md',
+        `# Leeg\n\nDit onderdeel leverde geen bestanden op.${o.waarom ? ` Reden: ${o.waarom}` : ''}\n`);
+    }
+    gevuld.push({ nr: o.nr, naam, bestanden: bestandenIn(doel).length });
+    uit(`  ${String(o.nr).padStart(2)} ${o.naam.padEnd(34)} ${String(bestandenIn(doel).length).padStart(5)} bestand(en)`);
+  }
+  uit('');
+
+  /* --- het opleverblad in de wortel van de ZIP ----------------------------- */
+  const naStaat = werkboomstaat();
+  const suiteTekst = meting('suite') || '';
+  schrijf(STAGING, '00-OPLEVERING.md', `# Vibe Acquisition Engine — Final Completion Review
 
 | wat | waarde |
 |---|---|
@@ -883,137 +1150,139 @@ een manifest en een geheimenscan over élk bestand, en pakt de ZIP daarna
    niet kan
 3. \`03-requirementsmatrix\` — alle ${REQUIREMENTS.length} requirements met tien velden
 `);
-uit('4 · HET OPLEVERBLAD');
-uit(`  00-OPLEVERING.md geschreven; Final SHA ${voorStaat.commit}`);
-uit('');
+  uit('4 · HET OPLEVERBLAD');
+  uit(`  00-OPLEVERING.md geschreven; Final SHA ${voorStaat.commit}`);
+  uit('');
 
-/* --- inpakken ------------------------------------------------------------- */
-if (DROOG) {
-  uit('--droog: er wordt niet ingepakt.');
-  uit(`De staging staat in ${STAGING} met ${nf(bestandenIn(STAGING).length)} bestanden.`);
-  process.exit(0);
-}
-
-uit('5 · INPAKKEN');
-/* ============================================================================
-   DE ZIP KOMT OP HET BUREAUBLAD, en dat doet `pakket.mjs` ZELF.
-   ----------------------------------------------------------------------------
-   GEMETEN: `pakket.mjs` schrijft naar `join(HOME, 'Desktop', NAAM)` en gebruikt
-   `--naam` uitsluitend als BESTANDSNAAM. Mijn eerste versie gaf hem
-   `uitvoer/<naam>.zip` mee; dat werd `~/Desktop/uitvoer/<naam>.zip`, die map
-   bestaat niet, en `zip` stierf met status 15 zonder dat er iets over de
-   oorzaak op het scherm kwam.
-
-   §79 vraagt de ZIP op het bureaublad, dus die bestemming is juist. Dit script
-   leest hem daar, verifieert hem, en zet daarna een kopie in `uitvoer/` voor
-   wie hem naast de staging wil leggen.
-
-   `pakket.mjs` OVERSCHRIJFT NIET — met opzet. Een bestaande ZIP wordt daarom
-   eerst weggehaald, want een opleverronde moet opnieuw te draaien zijn.
-   ========================================================================== */
-const bureaublad = join(homedir(), 'Desktop');
-const zipPad = join(bureaublad, ZIPNAAM);
-const kopiePad = join(WORTEL, 'uitvoer', ZIPNAAM);
-if (existsSync(zipPad)) rmSync(zipPad);
-if (existsSync(kopiePad)) rmSync(kopiePad);
-const pak = spawnSync('node', ['scripts/pakket.mjs', '--bron', relative(WORTEL, STAGING), '--naam', ZIPNAAM], {
-  cwd: WORTEL, encoding: 'utf8', timeout: 1800000,
-});
-uit((pak.stdout || '').split('\n').map((r) => `  ${r}`).join('\n'));
-if (pak.status !== 0) {
-  uit(`  pakket.mjs gaf exitcode ${pak.status}`);
-  uit(pak.stderr || '');
-  process.exit(1);
-}
-
-/* --- §80: ONAFHANKELIJK UITPAKKEN EN VERIFIËREN -------------------------- */
-uit('6 · ONAFHANKELIJK UITPAKKEN EN VERIFIËREN');
-const controle = join(WORTEL, 'uitvoer', 'eindoplevering-controle');
-if (existsSync(controle)) rmSync(controle, { recursive: true, force: true });
-mkdirSync(controle, { recursive: true });
-const uitpak = spawnSync('unzip', ['-q', zipPad, '-d', controle], { encoding: 'utf8', timeout: 600000 });
-if (uitpak.status !== 0) {
-  uit(`  uitpakken mislukte: exit ${uitpak.status} ${uitpak.stderr || ''}`);
-  process.exit(1);
-}
-
-const uitgepakt = bestandenIn(controle);
-uit(`  ${nf(uitgepakt.length)} bestanden uitgepakt`);
-
-/* Het manifest uit de ZIP terug lezen en elke hash narekenen. */
-/* HET MANIFEST HEET `MANIFEST.txt` EN IS KOLOMGESCHEIDEN — gemeten in
-   `scripts/pakket.mjs`: `BYTES  SHA-256  PAD`, met de bytes rechts uitgelijnd.
-   Mijn eerste versie zocht een markdowntabel in `MANIFEST.md`; die bestaat
-   niet, en dan had deze controle NUL regels nagerekend en toch PASS gezegd.
-   Vandaar ook de ondergrens op het aantal nagerekende regels hieronder: een
-   verificatie die niets heeft nagerekend, is geen verificatie. */
-const manifestPad = uitgepakt.find((p) => basename(p) === 'MANIFEST.txt');
-let gecontroleerd = 0;
-const afwijkend = [];
-if (!manifestPad) {
-  uit('  GEEN MANIFEST.txt in de ZIP — dat is een blokkerende bevinding');
-  process.exit(1);
-}
-{
-  const manifest = readFileSync(manifestPad, 'utf8');
-  const wortel = dirname(manifestPad);
-  for (const m of manifest.matchAll(/^\s*(\d+)\s+([0-9a-f]{64})\s+(.+)$/gm)) {
-    const [, bytes, hash, pad] = m;
-    const vol = join(wortel, pad);
-    if (!existsSync(vol)) { afwijkend.push(`${pad}: staat in het manifest en niet in de ZIP`); continue; }
-    gecontroleerd += 1;
-    if (sha256(vol) !== hash) afwijkend.push(`${pad}: SHA-256 wijkt af`);
-    if (statSync(vol).size !== Number(bytes)) afwijkend.push(`${pad}: omvang wijkt af`);
+  /* --- inpakken ------------------------------------------------------------- */
+  if (DROOG) {
+    uit('--droog: er wordt niet ingepakt.');
+    uit(`De staging staat in ${STAGING} met ${nf(bestandenIn(STAGING).length)} bestanden.`);
+    process.exit(0);
   }
-  /* En de omgekeerde richting: staat er een bestand in de ZIP dat NIET in het
-     manifest voorkomt? §80 vraagt "volledige manifestdekking", en dat is de
-     kant die het makkelijkst wordt overgeslagen. */
-  const inManifest = new Set([...manifest.matchAll(/^\s*\d+\s+[0-9a-f]{64}\s+(.+)$/gm)].map((m) => m[1]));
-  for (const p of uitgepakt) {
-    const rel = relative(wortel, p);
-    if (rel === 'MANIFEST.txt') continue;
-    if (!inManifest.has(rel)) afwijkend.push(`${rel}: staat in de ZIP en NIET in het manifest`);
+
+  uit('5 · INPAKKEN');
+  /* ============================================================================
+     DE ZIP KOMT OP HET BUREAUBLAD, en dat doet `pakket.mjs` ZELF.
+     ----------------------------------------------------------------------------
+     GEMETEN: `pakket.mjs` schrijft naar `join(HOME, 'Desktop', NAAM)` en gebruikt
+     `--naam` uitsluitend als BESTANDSNAAM. Mijn eerste versie gaf hem
+     `uitvoer/<naam>.zip` mee; dat werd `~/Desktop/uitvoer/<naam>.zip`, die map
+     bestaat niet, en `zip` stierf met status 15 zonder dat er iets over de
+     oorzaak op het scherm kwam.
+
+     §79 vraagt de ZIP op het bureaublad, dus die bestemming is juist. Dit script
+     leest hem daar, verifieert hem, en zet daarna een kopie in `uitvoer/` voor
+     wie hem naast de staging wil leggen.
+
+     `pakket.mjs` OVERSCHRIJFT NIET — met opzet. Een bestaande ZIP wordt daarom
+     eerst weggehaald, want een opleverronde moet opnieuw te draaien zijn.
+     ========================================================================== */
+  const bureaublad = join(homedir(), 'Desktop');
+  const zipPad = join(bureaublad, ZIPNAAM);
+  const kopiePad = join(WORTEL, 'uitvoer', ZIPNAAM);
+  if (existsSync(zipPad)) rmSync(zipPad);
+  if (existsSync(kopiePad)) rmSync(kopiePad);
+  const pak = spawnSync('node', ['scripts/pakket.mjs', '--bron', relative(WORTEL, STAGING), '--naam', ZIPNAAM], {
+    cwd: WORTEL, encoding: 'utf8', timeout: 1800000,
+  });
+  uit((pak.stdout || '').split('\n').map((r) => `  ${r}`).join('\n'));
+  if (pak.status !== 0) {
+    uit(`  pakket.mjs gaf exitcode ${pak.status}`);
+    uit(pak.stderr || '');
+    process.exit(1);
   }
-  if (gecontroleerd === 0) {
-    afwijkend.push('er is NUL manifestregel nagerekend; het manifestformaat is veranderd');
+
+  /* --- §80: ONAFHANKELIJK UITPAKKEN EN VERIFIËREN -------------------------- */
+  uit('6 · ONAFHANKELIJK UITPAKKEN EN VERIFIËREN');
+  const controle = join(WORTEL, 'uitvoer', 'eindoplevering-controle');
+  if (existsSync(controle)) rmSync(controle, { recursive: true, force: true });
+  mkdirSync(controle, { recursive: true });
+  const uitpak = spawnSync('unzip', ['-q', zipPad, '-d', controle], { encoding: 'utf8', timeout: 600000 });
+  if (uitpak.status !== 0) {
+    uit(`  uitpakken mislukte: exit ${uitpak.status} ${uitpak.stderr || ''}`);
+    process.exit(1);
   }
+
+  const uitgepakt = bestandenIn(controle);
+  uit(`  ${nf(uitgepakt.length)} bestanden uitgepakt`);
+
+  /* Het manifest uit de ZIP terug lezen en elke hash narekenen. */
+  /* HET MANIFEST HEET `MANIFEST.txt` EN IS KOLOMGESCHEIDEN — gemeten in
+     `scripts/pakket.mjs`: `BYTES  SHA-256  PAD`, met de bytes rechts uitgelijnd.
+     Mijn eerste versie zocht een markdowntabel in `MANIFEST.md`; die bestaat
+     niet, en dan had deze controle NUL regels nagerekend en toch PASS gezegd.
+     Vandaar ook de ondergrens op het aantal nagerekende regels hieronder: een
+     verificatie die niets heeft nagerekend, is geen verificatie. */
+  const manifestPad = uitgepakt.find((p) => basename(p) === 'MANIFEST.txt');
+  let gecontroleerd = 0;
+  const afwijkend = [];
+  if (!manifestPad) {
+    uit('  GEEN MANIFEST.txt in de ZIP — dat is een blokkerende bevinding');
+    process.exit(1);
+  }
+  {
+    const manifest = readFileSync(manifestPad, 'utf8');
+    const wortel = dirname(manifestPad);
+    for (const m of manifest.matchAll(/^\s*(\d+)\s+([0-9a-f]{64})\s+(.+)$/gm)) {
+      const [, bytes, hash, pad] = m;
+      const vol = join(wortel, pad);
+      if (!existsSync(vol)) { afwijkend.push(`${pad}: staat in het manifest en niet in de ZIP`); continue; }
+      gecontroleerd += 1;
+      if (sha256(vol) !== hash) afwijkend.push(`${pad}: SHA-256 wijkt af`);
+      if (statSync(vol).size !== Number(bytes)) afwijkend.push(`${pad}: omvang wijkt af`);
+    }
+    /* En de omgekeerde richting: staat er een bestand in de ZIP dat NIET in het
+       manifest voorkomt? §80 vraagt "volledige manifestdekking", en dat is de
+       kant die het makkelijkst wordt overgeslagen. */
+    const inManifest = new Set([...manifest.matchAll(/^\s*\d+\s+[0-9a-f]{64}\s+(.+)$/gm)].map((m) => m[1]));
+    for (const p of uitgepakt) {
+      const rel = relative(wortel, p);
+      if (rel === 'MANIFEST.txt') continue;
+      if (!inManifest.has(rel)) afwijkend.push(`${rel}: staat in de ZIP en NIET in het manifest`);
+    }
+    if (gecontroleerd === 0) {
+      afwijkend.push('er is NUL manifestregel nagerekend; het manifestformaat is veranderd');
+    }
+  }
+  uit(`  ${nf(gecontroleerd)} manifestregels nagerekend; ${afwijkend.length} afwijking(en)`);
+  for (const a of afwijkend.slice(0, 10)) uit(`     ✖ ${a}`);
+
+  /* --- het bureaublad ------------------------------------------------------ */
+  uit('');
+  uit('7 · DE KOPIE IN uitvoer/');
+  /* De ZIP staat al op het bureaublad (zie stap 5). Hier komt er een kopie naast
+     de staging, zodat wie het pakket wil narekenen niet op het bureaublad hoeft
+     te zoeken. De kopie wordt op SHA-256 vergeleken: een kopie die afwijkt, is
+     erger dan geen kopie. */
+  if (ZONDER_BUREAUBLAD) {
+    uit('  --zonder-bureaublad: er is geen kopie in uitvoer/ gezet.');
+  } else {
+    mkdirSync(dirname(kopiePad), { recursive: true });
+    copyFileSync(zipPad, kopiePad);
+    const gelijk = sha256(zipPad) === sha256(kopiePad);
+    uit(`  ${kopiePad}`);
+    uit(`  kopie identiek aan die op het bureaublad: ${gelijk ? 'JA' : 'NEE — blokkerend'}`);
+    if (!gelijk) process.exit(1);
+  }
+  const bureaubladPad = zipPad;
+
+  /* --- het eindoordeel ----------------------------------------------------- */
+  const zipBytes = statSync(zipPad).size;
+  uit('');
+  uit('='.repeat(100));
+  uit(`ZIP            ${zipPad}`);
+  uit(`               ${nf(zipBytes)} bytes · SHA-256 ${sha256(zipPad)}`);
+  uit(`BUREAUBLAD     ${bureaubladPad}`);
+  if (!ZONDER_BUREAUBLAD) uit(`KOPIE          ${kopiePad}`);
+  uit(`FINAL SHA      ${voorStaat.commit}`);
+  uit(`WERKBOOM       voor ${voorStaat.schoon ? 'schoon' : 'vuil'} · na ${naStaat.schoon ? 'schoon' : 'vuil'}`);
+  uit(`ONDERDELEN     ${gevuld.length}/37`);
+  uit(`MANIFEST       ${nf(gecontroleerd)} regels nagerekend, ${afwijkend.length} afwijking(en)`);
+  const oordeel = afwijkend.length === 0 && voorStaat.schoon && blokkerendRood === 0 ? 'PASS' : 'DEELS';
+  uit(`EINDOORDEEL    ${oordeel}`);
+  uit('='.repeat(100));
+
+  process.exit(oordeel === 'PASS' ? 0 : 1);
+
 }
-uit(`  ${nf(gecontroleerd)} manifestregels nagerekend; ${afwijkend.length} afwijking(en)`);
-for (const a of afwijkend.slice(0, 10)) uit(`     ✖ ${a}`);
-
-/* --- het bureaublad ------------------------------------------------------ */
-uit('');
-uit('7 · DE KOPIE IN uitvoer/');
-/* De ZIP staat al op het bureaublad (zie stap 5). Hier komt er een kopie naast
-   de staging, zodat wie het pakket wil narekenen niet op het bureaublad hoeft
-   te zoeken. De kopie wordt op SHA-256 vergeleken: een kopie die afwijkt, is
-   erger dan geen kopie. */
-if (ZONDER_BUREAUBLAD) {
-  uit('  --zonder-bureaublad: er is geen kopie in uitvoer/ gezet.');
-} else {
-  mkdirSync(dirname(kopiePad), { recursive: true });
-  copyFileSync(zipPad, kopiePad);
-  const gelijk = sha256(zipPad) === sha256(kopiePad);
-  uit(`  ${kopiePad}`);
-  uit(`  kopie identiek aan die op het bureaublad: ${gelijk ? 'JA' : 'NEE — blokkerend'}`);
-  if (!gelijk) process.exit(1);
-}
-const bureaubladPad = zipPad;
-
-/* --- het eindoordeel ----------------------------------------------------- */
-const zipBytes = statSync(zipPad).size;
-uit('');
-uit('='.repeat(100));
-uit(`ZIP            ${zipPad}`);
-uit(`               ${nf(zipBytes)} bytes · SHA-256 ${sha256(zipPad)}`);
-uit(`BUREAUBLAD     ${bureaubladPad}`);
-if (!ZONDER_BUREAUBLAD) uit(`KOPIE          ${kopiePad}`);
-uit(`FINAL SHA      ${voorStaat.commit}`);
-uit(`WERKBOOM       voor ${voorStaat.schoon ? 'schoon' : 'vuil'} · na ${naStaat.schoon ? 'schoon' : 'vuil'}`);
-uit(`ONDERDELEN     ${gevuld.length}/37`);
-uit(`MANIFEST       ${nf(gecontroleerd)} regels nagerekend, ${afwijkend.length} afwijking(en)`);
-const oordeel = afwijkend.length === 0 && voorStaat.schoon && blokkerendRood === 0 ? 'PASS' : 'DEELS';
-uit(`EINDOORDEEL    ${oordeel}`);
-uit('='.repeat(100));
-
-process.exit(oordeel === 'PASS' ? 0 : 1);

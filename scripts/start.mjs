@@ -61,23 +61,145 @@ const POORT = Number(vlag('poort', process.env.PORT || 4000));
 const CONTROLEER = heeft('controleer');
 const ALS_JSON = heeft('json');
 const GEDULD_MS = Number(vlag('geduld', 180000));
+/* De fasekeuze van §56. `null` betekent: alle vier, en dat is de standaard —
+   een schakelaar die het gedrag zonder vlag verandert, breekt elke bestaande
+   aanroep. */
+const FASEKEUZE = (() => {
+  const v = vlag('fase', null);
+  if (v === null || v === undefined) return null;
+  const letter = String(v).trim().toUpperCase();
+  if (!['A', 'B', 'C', 'D'].includes(letter)) {
+    console.error(`'${v}' is geen fase uit §56; bekend zijn A, B, C en D.`);
+    process.exit(2);
+  }
+  return letter;
+})();
 
 const uit = (s = '') => { if (!ALS_JSON) console.log(s); };
 const BASIS = `http://127.0.0.1:${POORT}`;
 
 /* ============================================================================
-   DE FASEN UIT §56 — waar elk onderdeel bij hoort
+   HET FASEREGISTER VAN §56 — en waarom een etiket niet genoeg was
    ----------------------------------------------------------------------------
-   §56 beschrijft vier fasen en eist: "Maak iedere fase zelfstandig activeerbaar
-   waar architectonisch mogelijk" en "Eén ontbrekende databron mag niet alle
-   productiewaarde blokkeren." Dit script draagt die indeling mee in de
-   uitvoer, zodat zichtbaar is wat er per fase al staat.
+   §56 beschrijft vier fasen en eist twee dingen: "Maak iedere fase zelfstandig
+   activeerbaar waar architectonisch mogelijk" en "Eén ontbrekende databron mag
+   niet alle productiewaarde blokkeren."
+
+   DE TWEEDE HELFT WAS GEBOUWD, DE EERSTE NIET. De degradatie-eis zit in
+   `scripts/rapport/integratiebeheer.mjs`: per bron een status, een gevolg en
+   een terugval, met `schakelUit()` en `schakelIn()`. Maar de fasen zelf
+   bestonden hier alleen als ETIKET — vier regels tekst die in de uitvoer
+   werden meegedragen. Er was geen register waarin stond welke §56-onderdelen
+   bij welke fase horen, welke §73-metingen die fase meten, of waarmee een fase
+   te activeren is; en er was geen manier om één fase apart te valideren.
+
+   DIT REGISTER IS DAT, EN HET IS DATA. De §56-onderdelen staan er letterlijk
+   zoals de opdracht ze opsomt, zodat `scripts/test/start-fasen.test.mjs` ze
+   tegen §56 in `01-opdracht-final-completion.md` kan leggen. Dezelfde opzet
+   als `PARAGRAAF_60` in de herstelproef, en om dezelfde reden: een kop die een
+   indeling BEWEERT en een lijst die iets anders doet, is het defect dat dit
+   project al tien keer heeft gezet.
+
+   `--fase <A|B|C|D>` DRAAIT ÉÉN FASE, en dat is geen snelkoppeling maar de
+   meting zelf: een fase die alleen te valideren is door de andere drie mee te
+   draaien, is niet zelfstandig activeerbaar. Fase A en D vragen de drie
+   proefrapportages NIET — dat staat in `vraagt_rapportages` — en zijn dus in
+   seconden na te meten zonder de Report Engine.
+
+   `activeerbaar_via` NOEMT DE SCHAKELAAR DIE ER WERKELIJK IS, en waar die
+   ontbreekt staat dat met de reden. §56 zegt "waar architectonisch mogelijk";
+   een register dat voor elke fase een schakelaar verzint, leest als een
+   afdwinging en is er geen.
    ========================================================================== */
-const FASE = {
-  A: 'A — website, aanvraagroutes, conversie, bestaande SEO',
-  B: 'B — niveau 1 Report Engine, Capacity Intelligence binnen de rechten',
-  C: 'C — niveau 2, niveau 3, offerte-integratie, Commercial Intelligence',
-  D: 'D — SEO-publicatiebatches, Authority-producten, geografische intelligence',
+export const FASEREGISTER = Object.freeze({
+  A: Object.freeze({
+    letter: 'A',
+    titel: 'website, aanvraagroutes, conversie, bestaande SEO',
+    /* Letterlijk de vier punten die §56 onder "Fase A:" opsomt. */
+    onderdelen: Object.freeze([
+      'Technische websiteverbeteringen',
+      'Veilige aanvraagroutes',
+      'Conversie-integratie',
+      'Bestaande SEO-verbeteringen',
+    ]),
+    metingen: Object.freeze([1, 2, 3, 16, 19]),
+    vraagt_rapportages: false,
+    activeerbaar_via:
+      'de statische webroot en `scripts/dev-server.mjs` zijn er altijd; de PUBLICATIE van '
+      + 'SEO-pagina\'s staat per rapportagetype in `data/seo/vlaggen.json` en per batch in '
+      + '`data/seo/publicatiebesluit.json`. Beide zijn gemeten bestanden en geen code.',
+    zelfstandig: true,
+  }),
+  B: Object.freeze({
+    letter: 'B',
+    titel: 'niveau 1 Report Engine, Capacity Intelligence binnen de rechten, CRM, e-mail, analytics',
+    onderdelen: Object.freeze([
+      'Niveau 1 Report Engine',
+      'Capacity Intelligence binnen toegestane gebruiksvormen',
+      'CRM',
+      'E-mail',
+      'Analytics',
+    ]),
+    metingen: Object.freeze([4, 8, 9, 11, 12]),
+    vraagt_rapportages: true,
+    activeerbaar_via:
+      '`schakelIn()` en `schakelUit()` per bron in `scripts/rapport/integratiebeheer.mjs` — dat is '
+      + 'de degradatie-eis van §56 — plus `MAIL_MODUS` en `CRM_MODUS` in de omgeving, die deze '
+      + 'procedure zelf op `test` zet.',
+    zelfstandig: true,
+  }),
+  C: Object.freeze({
+    letter: 'C',
+    titel: 'niveau 2, niveau 3, offerte-integratie, Commercial Intelligence',
+    onderdelen: Object.freeze([
+      'Niveau 2 individuele analyse',
+      'Niveau 3 businesscase',
+      'Offerte-integratie',
+      'Commercial Intelligence',
+    ]),
+    metingen: Object.freeze([5, 6, 7, 10, 13, 17, 18]),
+    vraagt_rapportages: true,
+    activeerbaar_via:
+      'de BEHEERSLEUTEL. Elke interne route van deze fase hangt achter `sleutelgrendel()` in '
+      + '`scripts/dev-server.mjs`; zonder sleutel antwoorden zij 401 en is de fase dicht. Dat is '
+      + 'gemeten in onderdeel 16 van deze nameting: met sleutel 200, zonder sleutel geen 200.',
+    /* DE EERLIJKE KANT: fase C draait in HETZELFDE serverproces als A en B.
+       Hij is apart te VALIDEREN (`--fase C`) en niet apart te DEPLOYEN, en §56
+       zegt zelf "waar architectonisch mogelijk". */
+    zelfstandig: false,
+    niet_zelfstandig_omdat:
+      'de interne routes van deze fase worden door hetzelfde proces uitgeleverd als de publieke '
+      + 'website van fase A (`scripts/dev-server.mjs` mount beide op één poort). De fase is apart '
+      + 'te valideren en niet apart uit te rollen; dat is een architectuurgegeven en geen vlag.',
+  }),
+  D: Object.freeze({
+    letter: 'D',
+    titel: 'SEO-publicatiebatches, Authority-producten, geografische intelligence',
+    onderdelen: Object.freeze([
+      'Datagedreven SEO-publicatiebatches',
+      'Authority-producten',
+      'Uitgebreide geografische intelligence',
+      'Verdere commerciële optimalisatie',
+    ]),
+    metingen: Object.freeze([14, 15]),
+    vraagt_rapportages: false,
+    activeerbaar_via:
+      '`data/seo/publicatiebesluit.json` voor de batches en `node scripts/authority/maak-producten.mjs` '
+      + 'voor de producten; de actualisatiecyclus draait per aanroep van '
+      + '`scripts/sync/scheduler/cli.mjs` en is geen daemon.',
+    zelfstandig: true,
+  }),
+});
+
+/** De leesbare kop per fase, opgebouwd uit het register. */
+const FASE = Object.fromEntries(
+  Object.values(FASEREGISTER).map((f) => [f.letter, `${f.letter} — ${f.titel}`]),
+);
+
+/** Hoort deze meting bij de gekozen fase? Zonder keuze: alles. */
+const inFase = (nr) => {
+  if (!FASEKEUZE) return true;
+  return FASEREGISTER[FASEKEUZE].metingen.includes(nr);
 };
 
 /* ============================================================================
@@ -355,11 +477,47 @@ async function vraagAan(naam, velden, sleutel) {
   };
 }
 
+/* ----------------------------------------------------------------------------
+   DE KWALIFICATIEANTWOORDEN KOMEN UIT DE ROUTE DIE DE VRAGEN STELT
+   ----------------------------------------------------------------------------
+   §13 van de startprocedure mat Commercial Intelligence op de TELLING van de
+   publieke vragenlijst, en die lijst is maximaal vier vragen lang
+   (`MAX_VRAGEN` in scripts/rapport/kwalificatie.mjs). Daarmee stond het
+   onderdeel op DRAAIT zodra er een formulier was.
+
+   WAT ER ONTBRAK is de andere helft: wordt een ANTWOORD door de keten
+   doorgegeven, en ontsluit de interne weg de uitkomst? Die meting vraagt
+   antwoorden, en antwoorden vragen sleutels. De sleutels worden daarom hier
+   bij de route zelf OPGEHAALD en niet in dit script opgeschreven — een eigen
+   lijst zou een vraag kunnen dragen die `schoonKwalificatie()` stil weggooit,
+   en dan meet de nameting een fictie (valkuil 3).
+
+   Alle antwoorden staan op `true`. Dat is geen uitspraak over een pand: het
+   adres is verzonnen noch bestaand gemaakt — het is het eigen kantoor in de
+   aanvraag van deze proef — en de velden zijn ja/nee-voorkeuren van een
+   aanvrager, geen pandgegevens.
+-------------------------------------------------------------------------- */
+async function kwalificatieantwoorden({ vastgoedtype, rol }) {
+  const a = await haal(`/api/public/site/kwalificatie?type=${encodeURIComponent(vastgoedtype)}&rol=${encodeURIComponent(rol)}`);
+  const sleutels = (a.json?.vragen || []).map((v) => v.sleutel).filter((s) => typeof s === 'string');
+  return {
+    status: a.status,
+    sleutels,
+    antwoorden: Object.fromEntries(sleutels.map((s) => [s, true])),
+  };
+}
+
 async function deRapportages(sleutel) {
   const adres = await losAdresOp();
+  const kw = await kwalificatieantwoorden({ vastgoedtype: 'kantoorpand', rol: 'eigenaar' });
   const pand = await vraagAan('pand', {
     ...(adres.locatie || { straat: 'Utrechtseweg', huisnummer: 310, plaats: 'Arnhem' }),
     vastgoedtype: 'kantoorpand', rol: 'eigenaar',
+    /* DE ANTWOORDEN GAAN MEE. Zonder dit veld is `aanvraag.kwalificatie` in de
+       meta `null` en meet onderdeel 13 hieronder niets; dat is precies de
+       koppeling die daar wordt vastgelegd: zonder antwoorden niets, met
+       antwoorden deze sleutels. */
+    ...(kw.sleutels.length ? { kwalificatie: kw.antwoorden } : {}),
   }, sleutel);
   const gebied = await vraagAan('gebied', {
     gemeente: 'Arnhem', vastgoedtype: 'gebied', rol: 'gemeente',
@@ -372,7 +530,7 @@ async function deRapportages(sleutel) {
   const portefeuille = await vraagAan('portefeuille', {
     gemeente: 'Arnhem', vastgoedtype: 'portefeuille', rol: 'beheerder',
   }, sleutel);
-  return { adres, pand, gebied, portefeuille };
+  return { adres, kwalificatie: kw, pand, gebied, portefeuille };
 }
 
 async function nameting({ sleutel, rapportages, env }) {
@@ -380,7 +538,7 @@ async function nameting({ sleutel, rapportages, env }) {
   const voeg = (nr, naam, fase, stand, bewijs, waarom = null) => m.push({ nr, naam, fase, stand, bewijs, waarom });
 
   /* 1 · WEBSITE */
-  {
+  if (inFase(1)) {
     const a = await haal('/');
     voeg(1, 'Website', 'A', a.status === 200 ? STAND.DRAAIT : STAND.ONTBREEKT,
       `GET / → ${a.status}, ${a.bytes} bytes`);
@@ -388,7 +546,7 @@ async function nameting({ sleutel, rapportages, env }) {
 
   /* 2 · SEO-PAGINA'S. Niet de telling uit het register, maar een pagina die de
      draaiende server werkelijk uitlevert — en de telling erbij. */
-  {
+  if (inFase(2)) {
     const reg = join(WORTEL, 'data', 'seo', 'routes.json');
     let aantal = null; let proef = null;
     if (existsSync(reg)) {
@@ -405,7 +563,7 @@ async function nameting({ sleutel, rapportages, env }) {
   }
 
   /* 3 · CONVERSIEFLOW. Het formulier én de adresstap die eronder hangt. */
-  {
+  if (inFase(3)) {
     const pag = await haal('/aanvraag/');
     const adres = await haal('/api/public/site/adres', {
       method: 'POST',
@@ -420,7 +578,7 @@ async function nameting({ sleutel, rapportages, env }) {
 
   /* 4 · NIVEAU 1 REPORT ENGINE. De rapportages die deze procedure zelf heeft
      aangevraagd. Dit is het anker van de hele nameting. */
-  {
+  if (inFase(4)) {
     const gereed = [rapportages.pand, rapportages.gebied].filter((r) => r.ok && r.status === 'GEREED');
     const bewijs = [rapportages.pand, rapportages.gebied, rapportages.portefeuille]
       .map((r) => `${r.naam}: ${r.ok ? `${r.status}${r.intern?.pdf_bytes ? `, pdf ${r.intern.pdf_bytes} bytes in ${r.intern.duur_ms} ms` : ''}` : r.waarom}`)
@@ -432,7 +590,7 @@ async function nameting({ sleutel, rapportages, env }) {
   /* 5 en 6 · NIVEAU 2 EN NIVEAU 3. Beide bestaan als module met toetsen. De
      vraag die hier wordt gesteld is een andere: ontsluit de draaiende
      opstelling ze? */
-  {
+  if (inFase(5) || inFase(6)) {
     const l2 = laag(['scripts/rapport/niveaus.mjs', 'api/rapport/niveaus.js'],
       ['scripts/rapport/test/niveaus.test.mjs', 'api/test/niveauketen.test.mjs']);
     const route = await haal('/api/intern/beheer/niveaus', { headers: sleutel ? { 'x-beheer-sleutel': sleutel } : {} });
@@ -464,7 +622,7 @@ async function nameting({ sleutel, rapportages, env }) {
 
      Een offerte-overdracht die ZONDER businesscase 200 geeft, zou het ergste
      van de drie zijn; daar is deze meting dus ook een haak op. */
-  {
+  if (inFase(7)) {
     const l = laag(
       ['scripts/rapport/offerte/contract.mjs', 'scripts/rapport/offerte/adapter.mjs'],
       ['scripts/rapport/offerte/test/contract.test.mjs'],
@@ -519,6 +677,7 @@ async function nameting({ sleutel, rapportages, env }) {
   ];
 
   for (const [nr, naam, fase, paden, verwacht] of INTELLIGENCE) {
+    if (!inFase(nr)) continue;
     const l = laag(paden);
     const gezien = verwacht.filter((s) => alleModules.has(s));
     const stand = gezien.length === verwacht.length ? STAND.DRAAIT
@@ -538,14 +697,59 @@ async function nameting({ sleutel, rapportages, env }) {
      beheersleutel en niet in een publiek formulier. De vraag is dus niet of de
      publieke weg hem aanneemt — dat mag hij niet — maar of de INTERNE weg hem
      ontsluit. */
-  {
+  /* ==========================================================================
+     DE POORT REKENDE HTTP 400 ALS BEWIJS VAN ONTSLUITING.
+     --------------------------------------------------------------------------
+     Hier stond `const ontsloten = [200, 400, 422].includes(route.status)` over
+     een droogloop. Drie dingen waren daar mis, en alle drie zijn gemeten:
+
+       1 · 400 EN 422 ZIJN WEIGERINGEN. 422 geeft deze route zodra er geen
+           bruikbare lijst in het verzoek zit; 400 komt van `express.json()`
+           vóór de router, bij een lichaam dat geen geldige JSON is. Een poort
+           die een weigering als ontsluiting telt, staat ook groen als de
+           verwerking helemaal niet werkt. Alleen 200 blijft over.
+       2 · DE DROOGLOOP VERWERKT GEEN LIJST. `{droog:true}` laat de route zeggen
+           wat zij AAN zou nemen; er gaat geen enkel pand door
+           `verwerkPortefeuille()`. Een nameting die daarop DRAAIT zet, meet de
+           advertentie en niet de laag.
+       3 · DE JSON-WEG HAALT EEN ECHTE LIJST NOOIT. Gemeten:
+           `api/server.js:204` zet `express.json({ limit: '8kb' })` en
+           `data/voorbeeld/portefeuille-voorbeeld.csv` is 8.798 bytes. Een
+           objectlijst van betekenis moet dus als `text/csv` komen — daar geldt
+           het plafond van de route zelf (2 MiB). Juist op die weg geeft een
+           echte lijst 200, en niet 400 zoals het register bij de JSON-weg
+           veronderstelde.
+
+     DRAAIT VRAAGT NU EEN VERWERKTE LIJST: status 200 én panden in de uitkomst.
+     De droogloop blijft als tweede meetpunt in het bewijs staan, want een
+     droogloop die iets anders adverteert dan de route aanneemt, is zelf een
+     bevinding.
+     ======================================================================== */
+  if (inFase(10)) {
     const l = laag(['scripts/rapport/portefeuille.mjs', 'scripts/rapport/module-portefeuille.mjs'],
       ['scripts/rapport/test/portefeuille.test.mjs']);
-    const route = await haal('/api/intern/beheer/portefeuille', {
+    const droogloop = await haal('/api/intern/beheer/portefeuille', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...(sleutel ? { 'x-beheer-sleutel': sleutel } : {}) },
       body: JSON.stringify({ droog: true }),
     });
+
+    /* DE ECHTE OBJECTLIJST. Het voorbeeldbestand draagt met opzet verzonnen
+       straatnamen — de kop van dat bestand zegt dat zelf — zodat deze meting
+       geen uitspraak over een bestaand pand doet. Staat het bestand er niet,
+       dan is dat de uitkomst en niet een stille overslag. */
+    const csvPad = join(WORTEL, 'data', 'voorbeeld', 'portefeuille-voorbeeld.csv');
+    const csv = existsSync(csvPad) ? readFileSync(csvPad, 'utf8') : null;
+    const lijst = csv === null
+      ? { status: 0, json: null, fout: 'data/voorbeeld/portefeuille-voorbeeld.csv ontbreekt' }
+      : await haal('/api/intern/beheer/portefeuille', {
+        method: 'POST',
+        headers: { 'content-type': 'text/csv', ...(sleutel ? { 'x-beheer-sleutel': sleutel } : {}) },
+        body: csv,
+      });
+    const panden = lijst.json?.portefeuille?.panden?.length ?? 0;
+    const verwerkt = lijst.status === 200 && panden > 0;
+
     /* Wat de PUBLIEKE weg met dit type doet, gemeten in plaats van aangenomen:
        hij neemt het verzoek aan en komt uit op ONVOLDOENDE_DATA, omdat er geen
        objectlijst bij kan. Dat is samenhangend — `in_aanvraagreis: false` zegt
@@ -556,27 +760,85 @@ async function nameting({ sleutel, rapportages, env }) {
     const publiek = rapportages.portefeuille.ok
       ? `publieke weg → ${rapportages.portefeuille.status}`
       : `publieke weg geweigerd: ${rapportages.portefeuille.waarom}`;
-    const ontsloten = [200, 400, 422].includes(route.status);
     voeg(10, 'Portfolio Intelligence', 'C',
-      ontsloten ? STAND.DRAAIT : (l.volledig ? STAND.AANWEZIG_NIET_ONTSLOTEN : STAND.ONTBREEKT),
-      `${l.bestaat.length}/2 modules; ${publiek}; `
-      + `interne route /api/intern/beheer/portefeuille → ${route.status}`,
-      ontsloten ? null
-        : 'de portefeuillelaag is alleen vanuit een toets of de CLI te bereiken: er is geen interne route die een objectlijst aanneemt');
+      verwerkt ? STAND.DRAAIT : (l.volledig ? STAND.AANWEZIG_NIET_ONTSLOTEN : STAND.ONTBREEKT),
+      `${l.bestaat.length}/2 modules; ${publiek}; droogloop → ${droogloop.status}; `
+      + `POST text/csv van ${csv === null ? 0 : Buffer.byteLength(csv)} bytes → ${lijst.status}, `
+      + `${panden} panden verwerkt`,
+      verwerkt ? null
+        : `de interne route verwerkte geen objectlijst: ${lijst.status} met ${panden} panden`
+          + `${lijst.fout ? ` (${lijst.fout})` : ''}. Een droogloop die 200 geeft, bewijst alleen dat `
+          + 'de route bestaat — niet dat zij een lijst kan verwerken');
   }
 
-  /* 13 · COMMERCIAL INTELLIGENCE. De kwalificatievragen staan WEL in de
-     publieke weg; de kwalificatie-uitkomst en de leadtoewijzing horen achter
-     de sleutel. Beide worden hier gemeten. */
-  {
+  /* ==========================================================================
+     13 · COMMERCIAL INTELLIGENCE — DRIE METINGEN, NIET ÉÉN TELLING.
+     --------------------------------------------------------------------------
+     DIT ONDERDEEL STOND OP DRAAIT ZODRA ER MEER DAN NUL PUBLIEKE VRAGEN WAREN.
+     Dat zijn maximaal vier formuliervragen (`MAX_VRAGEN` in
+     scripts/rapport/kwalificatie.mjs), en de toelichting hierboven beloofde al
+     dat ook de kwalificatie-UITKOMST en de leadtoewijzing werden gemeten —
+     terwijl er in het blok geen enkele interne aanroep stond. OPL-01 erft die
+     meting, dus de zwakte plantte zich voort.
+
+     WAT ER NU WORDT GEMETEN, en elk van de drie moet kloppen:
+
+       a · DE VRAGEN. De publieke route levert ze; zonder vragen is er geen
+           formulier.
+       b · DE UITKOMST GAAT DOOR DE KETEN. De pandaanvraag van deze start is
+           MET antwoorden gedaan (zie `kwalificatieantwoorden()`), en de
+           interne rapportageroute hoort die antwoorden terug te geven in
+           `aanvraag.kwalificatie`. Dat is de KOPPELING en niet de omgeving:
+           zonder antwoorden is dat veld `null`, met antwoorden draagt het
+           precies de sleutels die de publieke route noemde.
+       c · DE LEADTOEWIJZING IS ONTSLOTEN. `/api/intern/beheer/niveaus`
+           levert per dossier `toegewezen_aan`. Gemeten wordt dat het dossier
+           van déze rapportage in dat overzicht staat en dat het veld er is —
+           de WAARDE is bij een vers dossier `null`, en dat staat zo in het
+           bewijs. `null` als uitkomst melden is iets anders dan `null` als
+           afwezigheid lezen (valkuil 4), en een toewijzing uitvoeren zou een
+           dossier muteren; dat doet een nameting niet.
+     ======================================================================== */
+  if (inFase(13)) {
     const l = laag(['scripts/rapport/kwalificatie.mjs', 'scripts/rapport/intentie.mjs'],
       ['scripts/rapport/test/kwalificatie.test.mjs']);
     const vragen = await haal('/api/public/site/kwalificatie');
     const n = vragen.json?.vragen?.length ?? 0;
+
+    /* b · de uitkomst in de interne meta van de eigen pandrapportage */
+    const gevraagd = rapportages.kwalificatie?.sleutels || [];
+    const terug = rapportages.pand.intern?.aanvraag?.kwalificatie || null;
+    const terugSleutels = terug ? Object.keys(terug) : [];
+    const doorgegeven = gevraagd.length > 0
+      && gevraagd.every((s) => Object.hasOwn(terug || {}, s));
+
+    /* c · de leadtoewijzing in het interne niveau-overzicht */
+    const overzicht = sleutel
+      ? await haal('/api/intern/beheer/niveaus', { headers: { 'x-beheer-sleutel': sleutel } })
+      : { status: 0, json: null };
+    const dossiers = overzicht.json?.dossiers || [];
+    const eigen = dossiers.find((d) => d.rapport_id === rapportages.pand.id) || null;
+    const toewijzingOntsloten = overzicht.status === 200 && Boolean(eigen)
+      && Object.hasOwn(eigen, 'toegewezen_aan');
+
+    const alledrie = n > 0 && doorgegeven && toewijzingOntsloten;
     voeg(13, 'Commercial Intelligence', 'C',
-      n > 0 ? STAND.DRAAIT : (l.volledig ? STAND.AANWEZIG_NIET_ONTSLOTEN : STAND.ONTBREEKT),
-      `GET /kwalificatie → ${vragen.status}, ${n} vragen; ${l.bestaat.length}/2 modules aanwezig`,
-      n > 0 ? null : 'de kwalificatielaag wordt door de draaiende opstelling niet aangeroepen');
+      alledrie ? STAND.DRAAIT : (l.volledig ? STAND.AANWEZIG_NIET_ONTSLOTEN : STAND.ONTBREEKT),
+      `GET /kwalificatie → ${vragen.status}, ${n} vragen; ${gevraagd.length} antwoorden meegegeven en `
+      + `${terugSleutels.length} terug uit de interne meta; /niveaus → ${overzicht.status}, `
+      + `${dossiers.length} dossiers, eigen dossier ${eigen ? 'gevonden' : 'NIET gevonden'}, `
+      + `toegewezen_aan ${eigen && Object.hasOwn(eigen, 'toegewezen_aan') ? `= ${JSON.stringify(eigen.toegewezen_aan)}` : 'ONTBREEKT als veld'}; `
+      + `${l.bestaat.length}/2 modules aanwezig`,
+      alledrie ? null
+        : [
+          n > 0 ? null : 'de publieke route levert geen kwalificatievragen',
+          doorgegeven ? null
+            : `de kwalificatie-uitkomst komt niet door de keten: ${gevraagd.length} antwoorden `
+              + `meegegeven, terug ${terug ? terugSleutels.join(', ') : 'null'}`,
+          toewijzingOntsloten ? null
+            : `de leadtoewijzing is niet ontsloten: /niveaus gaf ${overzicht.status}`
+              + `${sleutel ? '' : ' (geen beheersleutel)'}`,
+        ].filter(Boolean).join('; '));
   }
 
   /* 14 · AUTHORITY ENGINE.
@@ -584,7 +846,7 @@ async function nameting({ sleutel, rapportages, env }) {
      door de eigen toets van deze procedure afgedwongen: een bewijsregel zonder
      een getal is een bewering. Geteld wordt wat er werkelijk op schijf staat —
      het aantal gerenderde bestanden en het aantal productmappen. */
-  {
+  if (inFase(14)) {
     const l = laag(['scripts/authority/maak-producten.mjs', 'scripts/authority/producten'], ['scripts/authority/test']);
     const map = join(WORTEL, 'uitvoer', 'authority', 'producten');
     const hub = join(map, 'index.html');
@@ -616,7 +878,7 @@ async function nameting({ sleutel, rapportages, env }) {
   /* 15 · AUTOMATISCHE ACTUALISATIE. Eén cyclus in een EIGEN werkmap, zodat de
      nameting de echte opslag niet aanraakt. Zonder `--echt` gaat er niets naar
      buiten; dat is hier precies de bedoeling. */
-  {
+  if (inFase(15)) {
     const werkmap = mkdtempSync(join(tmpdir(), 'vibe-start-scheduler-'));
     const grond = await draai('node', ['scripts/sync/scheduler/cli.mjs', 'grondleg', '--werkmap', werkmap], env, 180000);
     const cyclus = grond.code === 0
@@ -635,7 +897,7 @@ async function nameting({ sleutel, rapportages, env }) {
   /* 16 · DASHBOARD. Twee metingen: staat het scherm er, en antwoordt de
      interne route MET sleutel en weigert zij ZONDER. Een beheerscherm dat
      zonder sleutel opengaat, is geen beheerscherm. */
-  {
+  if (inFase(16)) {
     const scherm = await haal('/beheer/');
     const metSleutel = sleutel
       ? await haal('/api/intern/beheer/overzicht', { headers: { 'x-beheer-sleutel': sleutel } })
@@ -649,7 +911,7 @@ async function nameting({ sleutel, rapportages, env }) {
 
   /* 17 en 18 · DE TESTADAPTERS. Niet "staat de modus op test" maar: wat hebben
      zij in deze start werkelijk vastgelegd, en staan zij aantoonbaar dicht? */
-  {
+  if (inFase(17) || inFase(18)) {
     const t = await haal('/api/intern/rapportage/testadapters',
       sleutel ? { headers: { 'x-beheer-sleutel': sleutel } } : {});
     const toestand = sleutel
@@ -696,7 +958,7 @@ async function nameting({ sleutel, rapportages, env }) {
   /* 19 · PRODUCTIECONFIGURATIE. Niet "er is een plan" maar: bestaan de
      bestanden die een uitrol nodig heeft, en zeggen de vlaggen wat er aan
      staat. */
-  {
+  if (inFase(19)) {
     const bestanden = [
       'railpack.json', 'docs/RELEASE-VOORWAARDEN.md', 'data/seo/vlaggen.json',
       'intelligence/.env.voorbeeld',
@@ -833,7 +1095,20 @@ async function hoofd() {
   process.exit(0);
 }
 
-hoofd().catch((e) => {
-  console.error(`startprocedure afgebroken: ${e?.stack || e}`);
-  process.exit(1);
-});
+/* ----------------------------------------------------------------------------
+   DE INGANG — en UITSLUITEND als dit bestand zelf wordt uitgevoerd
+   ----------------------------------------------------------------------------
+   DIT STOND ER NIET, en daardoor was het FASEREGISTER niet te toetsen: een
+   `import` van dit bestand startte de hele opstelling. Dezelfde grens als in
+   `scripts/release/herstelproef.mjs`, en om dezelfde reden — het register moet
+   tegen §56 in de opdracht te leggen zijn zonder een server te starten.
+-------------------------------------------------------------------------- */
+const IS_HOOFDMODULE = Boolean(process.argv[1])
+  && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+
+if (IS_HOOFDMODULE) {
+  hoofd().catch((e) => {
+    console.error(`startprocedure afgebroken: ${e?.stack || e}`);
+    process.exit(1);
+  });
+}

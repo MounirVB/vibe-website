@@ -68,11 +68,30 @@ const git = (...args) => {
   try { return execFileSync('git', args, { cwd: WORTEL, encoding: 'utf8' }).trim(); } catch { return null; }
 };
 
+/* ----------------------------------------------------------------------------
+   DEZELFDE OPDRACHT, MAAR ZONDER `trim()` — en dat is geen smaakverschil.
+   ----------------------------------------------------------------------------
+   `git status --porcelain` levert per regel `XY<spatie><pad>`, en bij een
+   gewijzigd maar niet gestageerd bestand is X een SPATIE: ` M scripts/x.mjs`.
+   De `trim()` hierboven haalt die spatie van de EERSTE regel af, en de lezer
+   hieronder doet `slice(3)`. Gemeten gevolg: het eerste gewijzigde bestand in
+   de lijst verloor steeds zijn eerste letter — `cripts/eindoplevering.mjs` in
+   plaats van `scripts/eindoplevering.mjs`.
+
+   DAT RAAKT §80 RECHTSTREEKS. Deze lijst is het bewijs dat een pakket uit een
+   bewegende boom komt; zij gaat mee in `oplevering.json`, in `INHOUD.md` en in
+   de weigeringsmelding. Een bewijsregel met een afgekapt pad wijst naar een
+   bestand dat niet bestaat.
+-------------------------------------------------------------------------- */
+const gitRuw = (...args) => {
+  try { return execFileSync('git', args, { cwd: WORTEL, encoding: 'utf8' }); } catch { return ''; }
+};
+
 /* ============================================================================
    1 · DE WERKBOOM
    ========================================================================== */
 export function werkboomstaat() {
-  const vuil = git('status', '--porcelain') || '';
+  const vuil = gitRuw('status', '--porcelain');
   const regels = vuil.split('\n').filter(Boolean);
   return {
     schoon: regels.length === 0,
@@ -165,9 +184,20 @@ export const METINGEN = [
     wat: 'de negen controles van §58 op de publieke en de interne set',
   },
   {
+    /* HET AANTAL STAAT HIER NIET MEER ALS TELWOORD. Deze regel beloofde
+       'zeven onderdelen' terwijl `herstelproef.mjs` er NEGEN draagt — de twee
+       databaseonderdelen van §60 waren er intussen bij gekomen. Een
+       opleverregel die minder belooft dan er wordt gemeten, laat de directie
+       precies de laag niet zien die eerder ontbrak.
+
+       De omschrijving noemt daarom de ONDERDELEN en geen telwoord;
+       `scripts/test/opleverteksten-60.test.mjs` legt haar tegen het register
+       van de proef, en dat register wordt op zijn beurt tegen §60 in de
+       opdracht zelf gelegd. */
     naam: 'herstelproef', bestand: 'herstelproef-60.txt', blokkeert: true,
     opdracht: ['scripts/release/herstelproef.mjs'],
-    wat: 'back-up én werkelijke terugzetting van zeven onderdelen, met een negatieve proef',
+    wat: 'back-up én werkelijke terugzetting van elk onderdeel dat §60 opsomt — inclusief '
+      + 'de databasekant op een wegwerpcluster — met een negatieve proef',
   },
   {
     naam: 'demonstratie', bestand: 'demonstratie-76.txt', blokkeert: true,
