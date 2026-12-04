@@ -263,6 +263,23 @@ export const METINGEN = [
     opdracht: ['docs/strategisch-dossier/valideer.mjs'],
     wat: 'de structurele validatie van §6: unieke ids, unieke sleutels per object, geldige statussen, bestaande verwijzingen, geen kring',
   },
+  {
+    /* §7: de eenentwintig requirements die twee `status:`-sleutels droegen,
+       opnieuw gemeten en NIET uit hun bewijsveld. Deze meting kijkt of de toets
+       die een requirement noemt de implementatie die datzelfde requirement
+       noemt werkelijk aanraakt — drie wezen naar `matrix.test.mjs`, de toets
+       van het register zelf.
+
+       Dit blokkeert WEL, om dezelfde reden als de matrixvalidatie: een
+       decoratieve toetsverwijzing maakt de status van dat requirement een
+       bewering zonder meting, en §5 verbiedt een gunstiger status zonder
+       bewijs. Het verschil met de matrixvalidatie is wat er gemeten wordt —
+       die kijkt of het register STRUCTUREEL klopt, deze of zijn verwijzingen
+       ergens op UITKOMEN. */
+    naam: 'zevenmeting', bestand: 'zevenmeting.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/zevenmeting.mjs'],
+    wat: 'de §7-hermeting: raakt de genoemde toets de genoemde implementatie, of is de verwijzing decoratief',
+  },
 ];
 
 export function meet({ map, snel = false }) {

@@ -127,14 +127,33 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
                               in het register dat de voortgang rapporteert,
                               maakt elk getal in de oplevering onbetrouwbaar.
 
-       Deze haak is drie keer eerder omgedraaid en dat hoort zo: hij is er om
+       VAN ACHTTIEN NAAR NEGENTIEN, Final Acceptance Order §7:
+
+         zevenmeting          §7 — de eenentwintig requirements die twee
+                              `status:`-sleutels droegen, opnieuw gemeten en
+                              NIET uit hun bewijsveld. Zij controleert of de
+                              toets die een requirement noemt de implementatie
+                              van datzelfde requirement aanraakt. Blokkeert, om
+                              dezelfde reden als `matrixvalidatie`: een
+                              decoratieve verwijzing maakt de status een
+                              bewering zonder meting.
+
+                              De eerste uitslag van dat script was zelf fout, en
+                              op de bekende manier: `requirements.mjs` bevat alle
+                              implementatiepaden als gegeven, dus kreeg elke
+                              toets die het register importeert een treffer op
+                              elk pad. Het register keurde zijn eigen
+                              verwijzingen goed. De tekstroute slaat de
+                              registerbestanden nu over.
+
+       Deze haak is vier keer eerder omgedraaid en dat hoort zo: hij is er om
        een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'geheimenscan', 'herstelproef', 'matrixvalidatie',
       'mutatie-releasepoorten', 'platform', 'publiek-artefact', 'qa-host',
       'releasebranch', 'requirements', 'reviewrol', 'schaalbaarheid',
-      'secretaudit', 'suite',
+      'secretaudit', 'suite', 'zevenmeting',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 

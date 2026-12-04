@@ -173,6 +173,98 @@ respectievelijk een aanpassing van de kopieerstap van het harnas.
 
 ---
 
+## 3a · De Mandatory Completion Order — wat er sinds de tussenstand is gedaan
+
+**Status van deze paragraaf:** gemeten op 3 en 4 december 2026. De tussenstand
+waarop de directie deze opdracht gaf, was `26a447c`.
+
+### De bewijsketen is de hele opgave geweest
+
+Vier eisen van de order bepalen alles wat hier staat, en zij lijken op elkaar
+maar zijn verschillend:
+
+| de eis | wat zij uitsluit |
+|---|---|
+| §4 · een bevinding sluit pas als de fout *aantoonbaar niet meer reproduceerbaar* is | een beschrijving van een toekomstige reparatie |
+| §4 · een regressietoets moet *vóór de reparatie aantoonbaar falen* | een extra toets die het defect niet kan detecteren |
+| §5 · geen status omhoog *zonder aantoonbaar bewijs* | een gunstiger woord in een bewijsveld |
+| §24 · een groene poort moet *aantoonbaar rood worden* bij het defect | een poort die altijd groen is |
+
+Elke reparatie hieronder draagt daarom twee ruwe uitslagen: rood op de oude
+code, groen op de nieuwe.
+
+### De cijfers
+
+| | |
+|---|---|
+| reviewbevindingen afgehandeld (§4) | **44** — 34 opgelost, 9 deels, 1 extern |
+| gatenclusters uit de scopeanalyse | 303 ruw → **289** na ontdubbelen op betekenis |
+| zelfstandig uitvoerbaar | 256, na de §26-herclassificatie **262** |
+| clusters afgemaakt in ronde 1 en 2 | **118** |
+| werkelijk extern geblokkeerd (§26) | **21** van de 33 — 6 half, 6 geen gat |
+| suite | **4151 → 5736** toetsen, 1103 suites |
+
+### Drie dingen die deze ronde heeft blootgelegd
+
+**1 · Drie requirements waren nooit gemeten.** PROD-01, ACC-07 en OPL-04
+noemden alle drie `matrix.test.mjs` als hun toets — het bestand dat de
+STRUCTUUR van het register meet en hen nergens noemt. Alle drie stonden op
+LOKAAL_OPERATIONEEL. Hun toetsverwijzing was decoratief, en de matrixcontrole
+keek alleen of het pad bestond. Dat is §24 in zijn zuiverste vorm: een
+requirement dat naar de toets van het register wijst, laat het register
+zichzelf goedkeuren.
+
+De meting is gebouwd in plaats van de status verlaagd, en zij bracht twee echte
+documentgaten aan het licht: het releaseplan noemde het woord *gradatie* nul
+keer terwijl het bewijsveld de gradatie per fase claimde, en het
+acceptatiedocument noemde een andere derde beperkende voorwaarde dan het
+register — het ontbrekende CRM-schrijfrecht stond alleen in het register.
+
+**2 · Mijn eigen indeling kostte 171 clusters een ronde.** In ronde 1 strandden
+171 van de 189 niet-gedane clusters op "buiten eigendom": ik had op
+requirement*familie* gegroepeerd, maar de bestanden die een cluster nodig heeft
+liggen vaak in het gebied van een andere familie. §26 is daar expliciet over —
+een ontbrekende lokale implementatie is geen blokkade. Opnieuw ingedeeld op
+bestand leverde ronde 2 nog 50 clusters op.
+
+**3 · Zes clusters bleken al gerepareerd.** Het gatenregister is gebouwd vóór
+de §4-reparaties landden, dus zes clusters kwamen terug als AL_AANWEZIG. Dat is
+geen verspilde moeite: het is zes keer onafhankelijk bevestigd dat een
+reparatie werkelijk is doorgevoerd, door een agent die er niet van wist.
+
+### Wat de integratie elke keer kostte
+
+Elk pakket was in zijn eigen worktree groen; samengevoegd faalden er zeven
+(ronde 1) en vier (ronde 2). Geen enkele is opgelost door een verwachting te
+verlagen. Twee oorzaken kwamen herhaald terug, en zij zijn leerzamer dan de
+losse naden:
+
+**Een toets die zijn OMGEVING vastpint in plaats van een koppeling.** Vier keer.
+`.sync/` is genegeerd, dus een verse worktree heeft **geen**
+capaciteitsvoorraad. Een agent mat daar correct "geen te weren gegeven"; in de
+hoofdwerkboom staat die voorraad wél en zijn er twee. Beide toetsen meten nu de
+koppeling — zonder voorraad leeg, met voorraad precies de twee niet-publieke
+kenmerken — en dat is scherper dan de oude pin: het bewijst dat de weigering
+*werkt* in plaats van dat er niets te weigeren was.
+
+**Een stopwatch als eis.** Twee keer, en de tweede keer omdat ik de eis had
+aangepast en de toets die hetzelfde beweerde had laten staan. De begrensde
+opruimronde moest een kleiner gat in de gebeurtenislus geven dan de
+onbegrensde; gemeten direct na tien gelijktijdige agents gaf zij 261 ms tegen
+234 ms. Eén scheduling-hik maakt één stopwatchwaarde groter dan een hele ronde
+op een rustige machine. Beide meten nu het mechanisme — minder ingangen
+bekeken, onder de eigen grens — en de tijden blijven als bewijsmateriaal staan.
+
+### Een poort die voor het eerst echt iets ving
+
+De API-bouwpoort, twee dagen eerder gebouwd met de grond *"zodat een nieuwe
+import die buiten de lijst valt, opvalt voordat een herbouw omvalt"*, viel om
+op twee nieuw gelezen datapaden. Nagemeten binnen de importsluiting van
+`api/server.js` (85 modules): beide worden écht in code gelezen. Het contract
+is uitgebreid en de poort niet verzwakt.
+
+---
+
 ## 3b · De onafhankelijke reviews (§66) — en wat zij over de rest van dit rapport zeggen
 
 **Dit is de belangrijkste paragraaf van dit rapport**, en zij relativeert de
