@@ -1,0 +1,939 @@
+[
+ {
+  "naam": "dossier-bewijs",
+  "eigendom": [
+   "docs/strategisch-dossier/requirements.mjs"
+  ],
+  "clusters": [
+   {
+    "wat": "G-a95b40d7 — databaseback-up (§60, post 1) ontbreekt in PROD-04 terwijl er in dezelfde repository een in CI getoetste PostgreSQL-back-upketen bestaat die het requirement niet noemt",
+    "reden": "De reparatie is een wijziging in docs/strategisch-dossier/requirements.mjs (de implementatie- en toetsvelden van PROD-04) en eventueel in scripts/toets.mjs; beide staan buiten mijn eigendom, en intell",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-119e7a89 — §41: het onderscheid tussen openbare commerciële signalen en daadwerkelijke klantleads bestaat niet en wordt door het bewijsveld van DASH-02 niet aangeraakt",
+    "reden": "api/rapport/leadmapping.js is eigendom van de stroom commercieel-crm, api/rapport/intern-niveaus.js van de stroom rapportniveaus, en het bewijsveld van DASH-02 staat in docs/strategisch-dossier/requir",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-e5df6079 — de acceptatiecriteria van DASH-01, DASH-02 en DASH-03 reproduceren de drie opsommingen van §40, §41 en §42 niet, en de matrixcontrole toetst dat ook niet",
+    "reden": "docs/strategisch-dossier/requirements.mjs (controleer(), :761-803) en valideer.mjs staan buiten mijn eigendom. Een acceptatiecriterium herschrijven is bovendien precies wat §5 verbiedt zonder eigendom",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-3dc0e61c — de matrix stelt voor Opportunity Intelligence als laag geen eindstatus vast (ACCEPTATIE)",
+    "reden": "Het requirement en zijn bewijsveld staan in docs/strategisch-dossier/requirements.mjs. Dat bestand staat niet in mijn eigendom (scripts/qa/**, scripts/browsertest-*.mjs, scripts/demonstratie.mjs, scri",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-ed4338e5 — RPT-03 voert scripts/rapport/oplossingen.mjs op als implementatielocatie terwijl die module met opzet uit de levende keten is gehaald (ACCEPTATIE)",
+    "reden": "Het implementatieveld staat in docs/strategisch-dossier/requirements.mjs; buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-0a0282c6 — er is geen requirement waarvan Portfolio Intelligence het onderwerp is (ACCEPTATIE)",
+    "reden": "docs/strategisch-dossier/requirements.mjs; buiten mijn eigendom, en hetzelfde botsingsrisico als bij G-3dc0e61c.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-62ed276d — geen requirement voor FC §35 in de centrale matrix (ACCEPTATIE)",
+    "reden": "docs/strategisch-dossier/requirements.mjs; buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-d1ac388a — de toetsbundels die automatische actualisatie het directst dekken staan in geen enkel `test`-veld van de matrix (TESTDEKKING)",
+    "reden": "De `test`-velden staan in docs/strategisch-dossier/requirements.mjs; buiten mijn eigendom. De bundels zelf (detectie, opslag, tempo, hergebruik, actualiteit, codelezer) bestaan al, dus er valt in mijn",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-24e3ff9a — De CTA-eventlaag die paragraaf 54 uitdrukkelijk noemt, heeft geen eigenaar in de requirementsmatrix",
+    "reden": "De reparatie is een wijziging in docs/strategisch-dossier/requirements.mjs, en dat bestand staat in geen enkele eigendomslijst. Paragraaf 5 verbiedt bovendien uitdrukkelijk acceptatiecriteria verander",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-94926dba — INT-05 draagt geen reviewbewijs, en Analytics komt in het reviewverslag van paragraaf 66 niet voor",
+    "reden": "Een reviewveld vullen vraagt een wijziging in docs/strategisch-dossier/requirements.mjs plus een review in docs/strategisch-dossier/reviewbevindingen.md; beide bestanden hebben geen eigenaar. En een r",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-dd3b060d · GEO-01's testveld wijst naar scripts/seo/pseo/test/naspeurbaarheid.test.mjs, een bundel die geen enkele §25-eis meet",
+    "reden": "Het testveld van GEO-01 staat in docs/strategisch-dossier/requirements.mjs. Dat bestand valt onder GEEN van de tien eigendomslijsten in stromen.json, dus ook niet onder de mijne, en negen andere agent",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-136824d8 · GEO-01's acceptatiecriteria reproduceren 2 van de 12 dingen die FC §25 opsomt",
+    "reden": "De acceptatieregel van GEO-01 staat in docs/strategisch-dossier/requirements.mjs, dat buiten het eigendom van deze stroom valt. Het herschrijven van een acceptatieregel is bovendien precies het soort ",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-8a9dfe99 · GEO-01's implementatieveld noemt de twee lagen niet die de structured data werkelijk uitgeven, en het reviewveld is leeg terwijl de review bestaat",
+    "reden": "Beide velden staan in docs/strategisch-dossier/requirements.mjs, buiten het eigendom van deze stroom.",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-81a75c0b — CAP-01 mist acceptatiecriteria voor twee van de drie §17-eisen: de zes afzonderlijke gebruiksrechten en de integratie in tien lagen",
+    "reden": "De acceptatiecriteria staan in docs/strategisch-dossier/requirements.mjs, buiten mijn eigendom. Een tweede acceptatietekst in mijn eigen bestanden zou een tweede waarheid naast de matrix zetten.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-43bb81d8 — scripts/rapport/kwalificatie.mjs staat in geen enkel implementatieveld van de matrix",
+    "reden": "docs/strategisch-dossier/requirements.mjs valt buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-cc3a6711 — het acceptatiecriterium van DASH-02 (onderscheid tussen openbare commerciële signalen en daadwerkelijke klantleads) is niet aantoonbaar",
+    "reden": "Het criterium hangt aan het dashboard en aan requirements.mjs, beide buiten mijn eigendom. Er staan geen openbare commerciële signalen op het dashboard, dus er is geen tweede categorie om van te onder",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-5ccff1a7 — geen requirement met acceptatiecriteria voor de datafundering zelf (bronregister, rechtenregister, de vier bronstatussen, vijf herkomstklassen, de licentiepoort en de dataversie-identiteit)",
+    "reden": "Een requirement toevoegen betekent docs/strategisch-dossier/requirements.mjs wijzigen, buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-92c2c425 — drie bewijsvelden in de matrix noemen 341 gebiedsprofielen waar 342 is gemeten",
+    "reden": "docs/strategisch-dossier/requirements.mjs valt buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "Cluster 4 — geen eigen requirement met acceptatiecriteria voor onderdeel 15 Conversion Engine",
+    "reden": "De reparatie is één nieuw requirementblok in docs/strategisch-dossier/requirements.mjs, en dat bestand staat niet in mijn eigendom. Het is ook het bestand waarin volgens de README 21 requirementblokke",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 8 — de acceptatievelden van SEO-01 en SEO-02 dekken niet de beoordelingspunten die §21 en §22 opsommen",
+    "reden": "De acceptatievelden staan in docs/strategisch-dossier/requirements.mjs, buiten mijn eigendom. §5 verbiedt mij bovendien een acceptatiecriterium te veranderen om een bestaande implementatie te laten sl",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 13 — uitvoer/reviews-ronde3/14-seo.md bestaat met acht bevindingen, maar drie SEO-rijen hebben review: null en geen van de acht bevindingen staat in reviewbevindingen.md of in de matrix",
+    "reden": "De reparatie is het opnemen van de acht bevindingen in docs/strategisch-dossier/reviewbevindingen.md en het vullen van het reviewveld in docs/strategisch-dossier/requirements.mjs. Beide staan buiten m",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 21 — geen onafhankelijke review van de publicatiebatch, terwijl §66 die over het SEO-gebied vraagt",
+    "reden": "Twee redenen die elkaar versterken. (1) De reviewartefacten leven in uitvoer/reviews-ronde3/ en SEO-04 heeft review: null in docs/strategisch-dossier/requirements.mjs; geen van beide paden staat in mi",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "C11 — de acceptatiecriteria van FIN-01 en NIV-03 zijn smaller dan de oorspronkelijke scope",
+    "reden": "Het criterium verbreden is tekstwerk in docs/strategisch-dossier/requirements.mjs, buiten mijn eigendom. §5 verbiedt mij ook een criterium te wijzigen om een implementatie te laten slagen.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C21 — er is geen requirement in de matrix dat §10(b) draagt (voorstel OFF-02)",
+    "reden": "docs/strategisch-dossier/requirements.mjs ligt buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C26 — een eigen requirement voor Property Intelligence met eigen acceptatiecriteria",
+    "reden": "docs/strategisch-dossier/requirements.mjs en test/matrix.test.mjs liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C27 — de toerekeningskern staat in geen enkel bewijsveld",
+    "reden": "Registratie in docs/strategisch-dossier/requirements.mjs, buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C36 — het testveld van INT-01 registreert de toetsen niet die de CRM-projectie dekken",
+    "reden": "docs/strategisch-dossier/requirements.mjs ligt buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C46 — de zes thematische niveau-1-producten van §8 worden door geen requirement geclaimd en door geen toets gemeten",
+    "reden": "docs/strategisch-dossier/requirements.mjs en de bundels van NIV-01 (scripts/rapport/test/rapport.test.mjs, api/test/rapportketen.test.mjs) liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C49 — de HTTP-laag van niveau 2 en 3 en haar toetsbundel staan niet in het bewijs van NIV-02 en NIV-03",
+    "reden": "Het is een bewijsgat in docs/strategisch-dossier/requirements.mjs, buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "G-6b0d86f8 — geen onafhankelijk reviewbewijs voor het subsidieonderdeel",
+    "reden": "Een reviewpad vullen vraagt een wijziging in docs/strategisch-dossier/requirements.mjs (`review`/`review_aanduiding`) en een reviewdocument in docs/. Geen van de tien stromen heeft requirements.mjs in",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-5640bb0b — geen reviewbewijs bij SUB-01: het veld review is null",
+    "reden": "Zelfde reden: requirements.mjs valt buiten elk eigendom, en 55 van de 63 requirements dragen review=null — dat is een dossierbesluit en geen codewijziging.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-0dd13297 — de ACM/KOOP-bulletinketen (ca. 3.200 regels implementatie, 1.749 regels toetsen) komt in geen enkel requirement voor als op te leveren functionaliteit",
+    "reden": "Een requirement toevoegen of de implementatie-/testvelden van AUTH-01 t/m AUTH-03 uitbreiden is een wijziging in docs/strategisch-dossier/requirements.mjs, buiten elk eigendom.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-24e1d5a7 — de status EXTERN_GEBLOKKEERD op AUTH-03 dekt de verkeerde zaak: geblokkeerd is de PUBLICATIE, niet het opstellen van het PR-proces",
+    "reden": "Status en acceptatiecriteria van AUTH-03 staan in requirements.mjs, buiten elk eigendom. §5 verbiedt mij bovendien een status te verplaatsen; dat mag alleen met bewijs en door wie het dossier bezit.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-ad6e5155 — de bewijsvelden van AUTH-01 en AUTH-02 noemen getallen die niet kloppen met de code die zij beweren te meten",
+    "reden": "De bewijsvelden staan in requirements.mjs, buiten elk eigendom. Wat ik WEL kon doen, is de tegenspraak zelf nameten in plaats van een van de twee lezers te geloven; die metingen staan in `tegenspraken",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-5f976810 — register, motor en Authority-product zijn niet traceerbaar vanuit de matrix; geen requirement noemt wetgeving.mjs, verplichtingen.json of wetgevingsmonitor.mjs",
+    "reden": "Vraagt uitbreiding van de implementatie-/testvelden in requirements.mjs én een nieuwe controle in docs/strategisch-dossier/valideer.mjs (dat minstens één aangehaalde toets de aangehaalde implementatie",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-a57bfa09 — geen eigen requirement en geen positieve acceptatiecriteria voor Wetgevingsintelligence; SUB-01 dekt het als helft met een acceptatietekst die alleen twee verboden noemt",
+    "reden": "Het cluster vraagt letterlijk een dossierwijziging: SUB-01 splitsen in SUB-01 (subsidies) en een nieuw WET-01 (wetgeving), met criteria uit §20:653-671. requirements.mjs valt buiten elk eigendom.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-38f4bac8 — NET-01 draagt de tien onderwerpen en de drie kanalen van §18 niet in zijn acceptatiecriteria",
+    "reden": "De acceptatiecriteria staan in docs/strategisch-dossier/requirements.mjs. Dat bestand staat in geen enkel eigendomsblok en wordt door tien gelijktijdige stromen gelezen; een wijziging daar valt buiten",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-8c8785f6 — RPT-03 verwijst naar een bestand dat in het document dood is",
+    "reden": "Het cluster stelt zelf vast dat de FUNCTIONALITEIT gedekt is (kansen/regels.mjs heeft oplossingen.mjs overgenomen; modules.mjs:23-27 legt dat uit) en dat alleen het BEWIJSVELD van RPT-03 naar het dode",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-a3672263 — PROD-01 draagt geen testbewijs voor §56: zijn test-veld noemt matrix.test.mjs, dat de woorden 'fase', 'releaseplan' en 'PROD-01' nul keer bevat, en zijn implementatie-veld noemt uitsluitend een markdownbesta",
+    "reden": "De reparatie is een wijziging aan docs/strategisch-dossier/requirements.mjs — het test- en implementatie-veld van PROD-01. Dat bestand staat NIET in het eigendom van deze werkstroom (eigendom: api/ser",
+    "uit_stroom": "security-productie"
+   },
+   {
+    "wat": "G-c76c35c6 — de intelligence-Postgres viel buiten de Productievoorbereiding ÉN buiten de matrix, terwijl het bewijsveld van PROD-05 en releaseplan.md:216 zeggen 'er IS geen database'",
+    "reden": "De matrixkant vraagt een wijziging aan docs/strategisch-dossier/requirements.mjs (het bewijsveld van PROD-05) en aan docs/strategisch-dossier/releaseplan.md:216. Beide vallen buiten het eigendom van d",
+    "uit_stroom": "security-productie"
+   },
+   {
+    "wat": "G-e297ce79 — FC §59 Deploymentvoorbereiding heeft geen enkel requirement in de matrix: geen id, geen acceptatiecriterium, geen status, geen testbewijs",
+    "reden": "Een requirement toevoegen is een wijziging aan docs/strategisch-dossier/requirements.mjs, buiten het eigendom van deze werkstroom.",
+    "uit_stroom": "security-productie"
+   },
+   {
+    "wat": "G-07c96fc2 — het bewijsveld van SEC-03 en SEC-02 loopt achter op de code: SEC-03 claimt dat /api/intern/rapportage/toestand NIET is gerepareerd terwijl api/server.js die route achter de gedeelde sleutelgrendel draagt, en",
+    "reden": "Het bijwerken van de bewijsvelden van SEC-02 en SEC-03 is een wijziging aan docs/strategisch-dossier/requirements.mjs, buiten het eigendom van deze werkstroom.",
+    "uit_stroom": "security-productie"
+   },
+   {
+    "wat": "G-2ba05633 — reviewbewijs ontbreekt in de matrix voor alle vijf Security-requirements: SEC-01 t/m SEC-05 hebben alle vijf review: null en geen review_aanduiding, terwijl §4 per requirement reviewbewijs eist en §66 Securi",
+    "reden": "Het vullen van de velden review en review_aanduiding van SEC-01 t/m SEC-05 is een wijziging aan docs/strategisch-dossier/requirements.mjs, buiten het eigendom van deze werkstroom.",
+    "uit_stroom": "security-productie"
+   }
+  ]
+ },
+ {
+  "naam": "dashboard",
+  "eigendom": [
+   "beheer/**",
+   "api/rapport/beheer.js"
+  ],
+  "clusters": [
+   {
+    "wat": "G-461b1247 — §42: herverwerking vanuit de uitzonderingenrij kan niet; de rij staat als getal op het scherm en er is geen actie op",
+    "reden": "api/rapport/wachtrij.js:184 (herkansUitzondering, nul aanroepers) staat in geen enkel eigendomsveld en api/rapport/beheer.js:236 is security-productie.",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-73dd7aac — §41: het dashboard is volledig read-only terwijl §41 een bruikbare commerciële omgeving vraagt; zeven mutatieroutes staan achter dezelfde grendel en worden door het scherm niet aangeroepen",
+    "reden": "beheer/beheer.js is eigendom van security-productie en api/rapport/intern-niveaus.js van rapportniveaus. Zelf nagemeten en bevestigd dat de bewering klopt: beheer/beheer.js doet 7 fetch-achtige aanroe",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-8f1aa500 — §42: vijf grootheden komen in de /overzicht-lading binnen en worden door het scherm weggegooid",
+    "reden": "beheer/beheer.js is eigendom van security-productie. Zelf nagemeten dat de vijf grootheden werkelijk IN de lading zitten: scripts/rapport/integratiebeheer.mjs levert per bron laatste_synchronisatie (:",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-4404a688 — geen dashboardoppervlak voor Opportunity Intelligence (INTEGRATIE)",
+    "reden": "Het oppervlak is beheer/index.html plus een route in api/rapport/beheer.js of api/rapport/intern-niveaus.js; alle drie buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-7ec0f64f — geen toets die vastlegt dat de capaciteitsvoorraad automatisch wordt ververst, terwijl integratiebeheer.mjs dagelijkse verversing claimt",
+    "reden": "De tweede helft van dit cluster ('dezelfde haak ontbreekt voor het beheerscherm: er is een toets op de API-aggregatie en geen op de weergave') raakt beheer/beheer.js en api/test/, beide buiten mijn ei",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-39cd92d7 + G-f4a90369 — §40: onderdelen die niet op het dashboard staan, en de ingangen van §41",
+    "reden": "Het hele cluster ligt in beheer/beheer.js, beheer/index.html en api/rapport/beheer.js — buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-dc0b05c7 — het beheerscherm toont de congestietelling niet; de API berekent haar wel",
+    "reden": "beheer/beheer.js en api/rapport/opslag.js vallen buiten mijn eigendom. De netvlakdimensie die DASH-03 claimt bestaat bovendien niet in de opslag, en dat repareren is een schemawijziging in een ander g",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-60fc1fe8 — de congestie-aggregatie en de offerte-overdracht worden door de API geleverd maar nergens gerenderd; /niveaus/:id wordt nooit opgevraagd",
+    "reden": "beheer/beheer.js en api/rapport/intern-niveaus.js vallen buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "C18 — geen ontsluiting van de overdracht in het beheerscherm",
+    "reden": "beheer/beheer.js ligt buiten mijn eigendom (en buiten de toetsontdekking van scripts/toets.mjs).",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "G-5a28fcf5 — Netbeheerder Intelligence is niet in het dashboard geïntegreerd",
+    "reden": "Vraagt wijzigingen in api/rapport/beheer.js, beheer/beheer.js en beheer/index.html. Die paden staan in het eigendom van de stroom security-productie. Niets uitgevoerd.",
+    "uit_stroom": "rapportage-engine"
+   }
+  ]
+ },
+ {
+  "naam": "api-routes",
+  "eigendom": [
+   "api/rapport/index.js",
+   "api/rapport/intern-niveaus.js",
+   "api/server.js",
+   "api/rapport/integratiestaat.js",
+   "api/rapport/aanvraag.js",
+   "api/rapport/niveaus.js"
+  ],
+  "clusters": [
+   {
+    "wat": "G-4f531efe — §42: de volledige operationele staat wordt per cyclus naar dashboardstaat.json geschreven en geen route en geen scherm leest dat bestand",
+    "reden": "DE LEZENDE KANT LIGT BUITEN MIJN EIGENDOM. Een route zou in api/rapport/beheer.js of api/rapport/index.js moeten komen en het scherm is beheer/** — beide in het eigendom van de stroom security-product",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-87cb2fd4 — queueherstel (§60, post 8) heeft geen implementatie: de wachtrij is in-memory en wordt bij een herstart weggegooid",
+    "reden": "api/rapport/wachtrij.js staat niet in mijn eigendom (mijn api-eigendom is uitsluitend api/rapport/integratiestaat.js). Het staat ook in geen enkel ander eigendomsveld in stromen.json, dus het is deze ",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-0308db54 — §39/§73: de claim dat het Dashboard DRAAIT rust op drie HTTP-statussen en niet op één inhoudelijke grootheid",
+    "reden": "scripts/start.mjs:636-644 staat buiten mijn eigendom (geen enkele stroom noemt start.mjs; mijn eigendom is scripts/sync/**, scripts/rapport/actualisatie.mjs en api/rapport/integratiestaat.js).",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-1d702c1d — §41/§42: de overgangstabel meldt 'geen voorwaarde' bij precies de vier overgangen die een voorwaarde HEBBEN",
+    "reden": "api/rapport/intern-niveaus.js:372-375 en api/rapport/niveaus.js zijn eigendom van de stroom rapportniveaus; beheer/beheer.js:291 van security-productie.",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-99a36e74 — De CRM-fasen van actie 2, 6 en 8 zijn in de productiestand onbereikbaar, en de actie faalt NA de mail: de route geeft 409 en bewaart het grootboek niet, zodat een tweede POST dezelfde mail opnieuw stuurt",
+    "reden": "DRIE DELEN, en elk heeft zijn eigen uitkomst. (1) De helft die het register NOEMT is WEERLEGD: 'met geleverd gezet blokkeert actie 1 (:431-435)' is niet meer waar — dat bezwaar is inmiddels een POOT-b",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-d9b84a50 — Er is geen aanjager die de opvolging automatisch laat afgaan: werkAf() en maakOpvolgwachtrij() hebben nul productie-aanroepers en de scheduler kent geen opvolgtaak",
+    "reden": "Een aanjager moet door iets GESTART worden, en elke plek die dat kan doen ligt buiten mijn eigendom: scripts/sync/scheduler/taken.mjs hoort bij automatisering, api/server.js bij security-productie, en",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-32f725dd — geen toets pint de twaalf ingangen van §41 of het onderscheid openbare signalen versus klantleads",
+    "reden": "Het onderwerp is api/rapport/intern-niveaus.js en het dashboard; een toets zou een gat vastpinnen in een gebied waar een andere werkstroom gelijktijdig aan werkt, en de twaalf ingangen moeten daar eer",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-502f2b52 — de CI-kant van §17 en §53 is in de commerciële omgeving niet ontsloten",
+    "reden": "Commercial Intelligence ligt in scripts/rapport/kwalificatie.mjs, api/rapport/intern-niveaus.js en het dashboard; alle buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "C32 — deduplicatie bestaat niet lokaal; de idempotentiesleutel is per rapportage",
+    "reden": "api/adapters/crm.js en api/rapport/index.js liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C38 — de commerciële status beweegt in de productieweg nooit voorbij LEADSTATUS[0]",
+    "reden": "api/rapport/opvolging.js, api/rapport/index.js en scripts/rapport/contracten.mjs liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C44 — veilige documentuploads voor kwartierdata en energiefacturen",
+    "reden": "Twee blokkades, en de tweede weegt het zwaarst. (1) De publieke ingang vraagt een mount in api/rapport/index.js en het plafond van express.json in api/server.js:86 — beide buiten mijn eigendom. (2) He",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C50 — een vervolgflow waarin DE LEAD zelf de zeventien gegevens van niveau 2 kan aanleveren",
+    "reden": "De enige schrijfingang zit achter sleutelgrendel() in de interne router; een PUBLIEKE, ondertekende vervolgroute vraagt een mount in api/rapport/index.js (de publieke router) en een formulier in aanvr",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "G-68fd0306 — pseudonimisering is geïmplementeerd maar niet aangesloten op de rapportageopslag; aanvragerSleutel() bestaat, maar aanvrager_sleutel wordt alleen GELEZEN en alleen door een toets geschreven, waardoor vindVoo",
+    "reden": "De ontbrekende schakel is één veld bij het AANMAKEN van een rapportage, en dat gebeurt in api/rapport/index.js (de POST /rapport-route die opslag.maakAan aanroept). Dat bestand valt buiten het eigendo",
+    "uit_stroom": "security-productie"
+   }
+  ]
+ },
+ {
+  "naam": "crm-opvolging",
+  "eigendom": [
+   "api/adapters/**",
+   "api/rapport/opvolging.js",
+   "api/rapport/leadmapping.js"
+  ],
+  "clusters": [
+   {
+    "wat": "C14 — hergebruik van de CRM-koppelingen voor de offerte (nul voorkomens van 'offerte' in api/adapters/crm.js)",
+    "reden": "api/adapters/crm.js ligt buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C30 — geen medewerkersregister, dus interne leadtoewijzing gaat naar één geconfigureerde bestemming",
+    "reden": "api/rapport/opvolging.js ligt buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C31 — businesscase en offerte komen niet in de CRM-projectie",
+    "reden": "api/adapters/crm.js ligt buiten mijn eigendom; in_crm:false is in intern-niveaus.js een bewuste keuze die in de code is onderbouwd, en de projectie zelf hoort in de adapter.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C33 — attributie bereikt het CRM niet (herkomst_url, campagne en organisatie zonder waarde)",
+    "reden": "api/adapters/crm.js en api/rapport/leadmapping.js liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C34 — een mislukte registratie telt als een vastgelegde lead in de poortrapportage",
+    "reden": "api/adapters/crm.js:148 en scripts/start.mjs liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C35 — er is geen gecontroleerde acceptatieprocedure voor het CRM met leescontrole en opruiming",
+    "reden": "api/adapters/crm.js, scripts/activeer.mjs en docs/strategisch-dossier/directie-actielijst.md liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C37 — zetStatus() verzet een lead die nooit is geregistreerd",
+    "reden": "api/adapters/crm.js:158 en api/rapport/opvolging.js liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C39 — de configuratienaad: de activeringsprocedure controleert variabelen die de CRM-adapter niet leest",
+    "reden": "scripts/activeer.mjs, api/adapters/crm.js en de documentatie liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C40 — aanvullende klantgegevens (de zeventien soorten van §8 niveau 2) bereiken het CRM niet",
+    "reden": "Het verzoeklichaam van api/adapters/crm.js ligt buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C41 — het live-pad van de CRM-adapter is door geen enkele toets geraakt",
+    "reden": "De te toetsen module api/adapters/crm.js is niet van deze werkstroom; een toets op een andere stroom’s live-pad in mijn testmap zou hun werk dubbelen en bij een wijziging daar rood worden zonder dat i",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "G-c77f8ad0 — het §18-kanaal 'commerciële opvolging' draagt de informatie niet; alleen één booleaanse vlag",
+    "reden": "Vraagt wijzigingen in api/rapport/opvolging.js en api/rapport/leadmapping.js. Die paden staan in het eigendom van de stroom commercieel-crm. Niets uitgevoerd. Wel gemeten dat de functie die §18 daar w",
+    "uit_stroom": "rapportage-engine"
+   }
+  ]
+ },
+ {
+  "naam": "release-start",
+  "eigendom": [
+   "scripts/release/herstelproef.mjs",
+   "scripts/start.mjs",
+   "scripts/oplevering.mjs",
+   "scripts/eindoplevering.mjs",
+   "scripts/publiek-artefact.mjs"
+  ],
+  "clusters": [
+   {
+    "wat": "G-980d850b — §42: Volgende geplande synchronisatie en Beveiligingsstatus bestaan nergens als grootheid",
+    "reden": "DE HELFT IS GEDAAN, DE ANDERE HELFT LIGT BUITEN MIJN EIGENDOM. 'Volgende geplande synchronisatie' is gebouwd en geproefd (zie wat_er_wel_is_gedaan). 'Beveiligingsstatus' niet: zelf gemeten dat die gro",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-78858067 — rapportage- en gegevensherstel worden geproefd op drie nagebootste rapportages, niet via de echte opslaglaag api/rapport/opslag.js",
+    "reden": "DE INHOUD IS GELEVERD, HET GENOEMDE ARTEFACT NIET AANGERAAKT. Het cluster vraagt een reparatie in scripts/release/herstelproef.mjs:190-206 en 213-229, en dat bestand staat in het eigendom van de stroo",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-0220573b — de proef slaat een verdwenen configuratiepad stil over en kent geen ondergrens per onderdeel",
+    "reden": "scripts/release/herstelproef.mjs en scripts/release/test/releasepoorten.test.mjs staan in het eigendom van de stroom security-productie. Beide codeplekken zelf nagemeten en bevestigd: herstelproef.mjs",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-37990b9c + G-9b997a73 — de toets van §60 haalt zijn meetlat uit het meetobject: releasepoorten.test.mjs:206 eist totaal === 7 terwijl de eigen faalmelding op :207-209 alle negen §60-onderdelen opsomt",
+    "reden": "scripts/release/test/releasepoorten.test.mjs is eigendom van de stroom security-productie. De tegenspraak is wel zelf gemeten — zie tegenspraken_gemeten.",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-6c6e2571 — geografische dataversies worden geproefd op 5 van 342 profielen",
+    "reden": "scripts/release/herstelproef.mjs:242 (`readdirSync(map).sort().slice(0, 5)`) is eigendom van de stroom security-ластproductie — scripts/release/**. Zelf nagemeten en bevestigd: `ls data/gebiedsprofiel",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-a554ad00 — release-rollback is nagebootst op een kopie van vijf paden; de echte rollbackprocedure (§79 r2046) is niet als geproefd artefact aanwezig",
+    "reden": "scripts/release/herstelproef.mjs:364-383 is eigendom van security-productie. Een wegwerpkloon van de repository waarin git reset/checkout wordt gemeten raakt bovendien git-handelingen, en daarvoor gel",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-d7ce4458 — Capacity Intelligence-snapshotherstel wordt geproefd op een vorm die in het product niet voorkomt",
+    "reden": "Twee bestanden, geen van beide mijn eigendom: scripts/release/herstelproef.mjs:327-359 (security-productie) en de echte vorm in scripts/rapport/capaciteit/voorraad.mjs (stroom capaciteit-data).",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-74e31856 — de platformpoort van §73 rekent HTTP 400 als bewijs dat Portfolio Intelligence 'ontsloten' is (ACCEPTATIE)",
+    "reden": "scripts/start.mjs:556 (`const ontsloten = [200, 400, 422].includes(route.status)`) staat niet in mijn eigendom. Een tweede poort ernaast bouwen onder scripts/qa/** zou de zwakste van de twee worden (v",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-e3c8379b — De attributie is nergens in een scherm of in de oplevering zichtbaar; de laag is uitsluitend CLI",
+    "reden": "Het scherm is beheer/**, eigendom van security-productie; de opleveringsmappen onder uitvoer/eindoplevering/ worden gegenereerd door scripts/eindoplevering.mjs, dat geen eigenaar heeft.",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-170db435 · De ZIP-sectie uitvoer/eindoplevering/18-geo-implementatie/ bevat geen GEO-implementatiedossier",
+    "reden": "uitvoer/ is gegenereerd materiaal; de bundel wordt geschreven door scripts/eindoplevering.mjs en scripts/oplevering.mjs, die onder geen van de tien eigendomslijsten vallen en zeker niet onder de mijne",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-aab6ca8f — de DRAAIT-stand van Commercial Intelligence in de startprocedure rust uitsluitend op de publieke kwalificatievragenlijst",
+    "reden": "scripts/start.mjs valt buiten mijn eigendom.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-a44bed0b — §56 'Maak iedere fase zelfstandig activeerbaar' bestaat alleen als etiket: scripts/start.mjs:73-78 definieert FASE A t/m D en draagt die indeling mee in de uitvoer, maar er is geen faseregister en geen per-f",
+    "reden": "scripts/start.mjs valt buiten het eigendom van deze werkstroom. Een faseregister NAAST dat script bouwen zou een tweede implementatie worden, en valkuil 5 van mijn opdracht is daar expliciet over: van",
+    "uit_stroom": "security-productie"
+   }
+  ]
+ },
+ {
+  "naam": "seo-analytics",
+  "eigendom": [
+   "scripts/seo/analytics/**",
+   "scripts/seo/audit.mjs",
+   "data/seo/**"
+  ],
+  "clusters": [
+   {
+    "wat": "G-231c2ac1 — 'Gewonnen opdrachten' bestaat niet als uitkomst; AFGEROND wordt ervoor gebruikt en meet iets anders",
+    "reden": "De uitkomst hoort in de gesprekstoestanden (api/rapport/niveaus.js, werkstroom rapportniveaus) en in de meters scripts/seo/analytics/keten.mjs en samenvoeging.mjs (geen eigenaar). Binnen mijn eigendom",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-76f711df — 'Zoekintentie' uit paragraaf 54 heeft geen uitvoerpad: het zoekopdrachtenprofiel wordt herkend en geweigerd, en niets leest het alsnog voor intentie",
+    "reden": "Het uitvoerpad hoort in scripts/seo/analytics/prestatie-export.mjs, dat geen eigenaar heeft in stromen.json.",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-b36fd278 — De attributiemeter leest het nieuwe dossier.offerte_overdracht niet; schakel 6 blijft hard op SLUIT NIET staan en het bewijsveld van INT-05 belooft het tegendeel",
+    "reden": "De reparatie zit in scripts/seo/analytics/keten.mjs en samenvoeging.mjs plus hun vier toetsen, en geen van die bestanden heeft een eigenaar in stromen.json.",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-bb39b86f — Twee parallelle analyticslagen die elkaar niet kennen, in strijd met paragraaf 7 'bouw geen parallelle componenten voor bestaande functionaliteit'",
+    "reden": "De samenvoeging raakt scripts/seo/analytics/oauth-contract.mjs (geen eigenaar) en intelligence/src/analytics/gsc.ts met zijn schema, CLI en drie toetsbestanden (geen eigenaar; intelligence/ops/** hoor",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-c8758fa5 — Tweede verouderde breukmelding: keten.mjs meldt dossier.niveau nog als dood veld dat het overzicht op 1 zet",
+    "reden": "De breukenlijst staat in scripts/seo/analytics/keten.mjs, dat geen eigenaar heeft in stromen.json.",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-fff7c1f8 — 'Organische acquisitie' wordt in de kop belooft maar niet afgedwongen: de kanaalgroep wordt per rij gelezen en daarna weggegooid",
+    "reden": "De samenvoeging zit in scripts/seo/analytics/prestatie-export.mjs (voegExportsSamen) en de kop in samenvoeging.mjs; geen van beide heeft een eigenaar in stromen.json.",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "Cluster 7 — §21 'Mobiele werking' wordt niet over alle 448 bestaande pagina's gemeten: poort 14 loopt alleen over de gegenereerde INDEX-pagina's en is een statische heuristiek",
+    "reden": "Poort 14 staat in scripts/seo/audit.mjs:1232-1245 en filtert daar op indexRoutes.filter((x) => !x.bestaand). Dat bestand is niet van mij. Zelf nagemeten: 431 INDEX-routes waarvan 34 met bestaand: true",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 11 — §23 'Geen plaatsnaamvervanging in generieke teksten' blijft op titel- en H1-niveau als afwijking vastgehouden: 339 van 431 titels delen één skelet en 343 één H1-skelet",
+    "reden": "De titels en H1's worden gegenereerd door scripts/seo/genereer.mjs en de ratel staat in scripts/seo/audit.mjs (MAX_TITEL_SKELETTEN = 339, nagemeten op regel 1812). Beide bestanden staan buiten mijn ei",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 15 — §22 'Actualiteit': er is geen vervalmechanisme en geen poort die verlopen inhoud rood maakt; /subsidies presenteert drie gesloten subsidieloketten in de tegenwoordige tijd",
+    "reden": "Twee delen, beide buiten bereik. (1) De POORT over de 448 BESTAANDE pagina's hoort in scripts/seo/audit.mjs of in het inhoudsschema data/inhoud/SCHEMA.md; geen van beide is van mij, en een tweede actu",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 22 — de batch loopt niet door de bestaande publicatiepoorten van scripts/seo/audit.mjs (19 verplichte poorten)",
+    "reden": "scripts/seo/audit.mjs EXPORTEERT NIETS — zelf nagemeten met grep op ^export: nul treffers; de poorten zijn closures in een array die bij import draait en het proces afsluit. De batch er door laten lop",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "C19 — de attributielaag spreekt de code tegen en zet dat vast als poort (schakel 6 met lees:()=>null)",
+    "reden": "scripts/seo/analytics/keten.mjs en samenvoeging.mjs liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   }
+  ]
+ },
+ {
+  "naam": "rapport-kern",
+  "eigendom": [
+   "scripts/rapport/engine.mjs",
+   "scripts/rapport/contracten.mjs",
+   "scripts/rapport/integratiebeheer.mjs",
+   "scripts/rapport/render.mjs",
+   "scripts/rapport/modules.mjs"
+  ],
+  "clusters": [
+   {
+    "wat": "G-c937f6e6 + G-38bbe6b6 — de Opportunity Matrix als figuur wordt nergens gerenderd; kansenMatrix() en donut() hebben nul aanroepers buiten hun eigen toets (INTEGRATIE)",
+    "reden": "De aanroep hoort in scripts/rapport/module-kansen.mjs of scripts/rapport/render.mjs, en de figuur zelf staat in scripts/rapport/design/grafiek.mjs; alle drie buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-1d1f1668 + G-0ac902cc — 'BLADGRENZEN dekt 3 van de 4 numerieke banden van §30 en laat tien van de dertien vastgoedtypen zonder band' (ACCEPTATIE/IMPLEMENTATIE)",
+    "reden": "BLADGRENZEN staat in scripts/rapport/contracten.mjs en de aanroeper hoort in scripts/rapport/render.mjs; beide buiten mijn eigendom. EN: de getallen van dit cluster zijn door mij nagemeten en deels WE",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-45e6ee0e — er is geen niveau 2, geen niveau 3 en geen offertevoorbereiding over een portefeuille (IMPLEMENTATIE)",
+    "reden": "`nietBijEntiteit: ['gebied','portefeuille']` staat in scripts/rapport/modules.mjs en de weg van de rangschikking naar een pandrapportage hoort in scripts/rapport/module-portefeuille.mjs; buiten mijn e",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-a1e5df68 — de publieke conversieflow kan geen portefeuillerapportage aanvragen (INTEGRATIE)",
+    "reden": "aanvraag/aanvraag.js en scripts/rapport/contracten.mjs (`in_aanvraagreis: false`); buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-e5e7a550 — het type corporatiebezit staat in de publieke keuzelijst maar eindigt onvermijdelijk op ONVOLDOENDE_DATA (INTEGRATIE)",
+    "reden": "De reparatie raakt aanvraag/aanvraag.js:264 (de keuzelijst) en scripts/rapport/contracten.mjs:227 (de entiteit) of scripts/rapport/engine.mjs:339-344 (de blokkade); alle drie buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-4e5433a4 — geen toetsdekking op drie open defecten: geen toets eist een niet-lege m.bronnen per module, geen toets meldt een gerenderde waarde zonder bron, en geen dataversie-toets noemt congestie of portefeuille",
+    "reden": "De tweede eis is onjuist gemeten (zie hieronder). De eerste vraagt een poort over alle modules in scripts/rapport/modules.mjs en de derde raakt scripts/rapport/test/rapport.test.mjs en engine.mjs; all",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-c0801459 — de dataversie dekt de inhoud niet volledig: feiten.congestie, feiten.portefeuille, feiten.portefeuille_congestie, feiten.gebiedsgrens en feiten[GEBIEDSAGGREGATIE] vallen buiten de hash",
+    "reden": "engine.mjs:586 en :740 vallen buiten mijn eigendom, en de reparatie verandert elke bestaande dataversie en dus elke momentopnamebestandsnaam — een migratie van uitvoer/.../momentopnamen die een andere",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "C43 — een rapportagedocument voor niveau 2 en niveau 3; businesscase() wordt nergens gerenderd",
+    "reden": "render.mjs, modules.mjs, engine.mjs en BLADGRENZEN in contracten.mjs liggen buiten mijn eigendom; §7 verbiedt een parallelle rendercomponent.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "G-5ffe721c — geen actualiteitscontrole op de subsidiebron: rvo_subsidies draagt geen verversingshorizon en hangt aan geen schedulertaak",
+    "reden": "scripts/rapport/integratiebeheer.mjs:481-495 en scripts/sync/scheduler/** (stroom automatisering) liggen buiten mijn eigendom.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-fb7b0dda — het subsidieblad kent geen peildatum en kan verlopen bedragen als actueel tonen",
+    "reden": "module-subsidies.mjs:84-90 `post()` en engine.mjs:615-622 (de ctx-bouw) liggen buiten mijn eigendom.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-45ab8baa — geen actualisatiekoppeling: BRONREGISTER.koop_sru heeft modules:{} en grond GEEN_KLOK, terwijl het register een momentopname per regel is",
+    "reden": "scripts/rapport/integratiebeheer.mjs:456-472 ligt buiten mijn eigendom (geen van de tien stromen draagt dat bestand).",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-cdbf1bbe — er is geen route voor een woonplaats-, wijk- of buurtrapportage",
+    "reden": "De gebiedsroute wordt hard op soort/rubriek 'gemeente' gezet in scripts/rapport/engine.mjs (regel ~378 en ~389). engine.mjs staat in geen enkel eigendomsblok en in het mijne niet. Niets uitgevoerd.",
+    "uit_stroom": "rapportage-engine"
+   }
+  ]
+ },
+ {
+  "naam": "overig",
+  "eigendom": [
+   "— bepaal zelf, en meld wat je nodig had"
+  ],
+  "clusters": [
+   {
+    "wat": "G-d0f3cdd4 — schedulerherstel wordt geproefd op een verzonnen opslagvorm; de echte vorm en de breekbare aanwijzerlaag worden niet geproefd",
+    "reden": "TWEE DELEN, EN HET EERSTE DEEL VAN DE BEWERING IS TE STRENG — ZELF NAGEMETEN. Het cluster stelt dat het scenario 'een teruggezette actueel.json die naar een niet-teruggezette versie wijst' niet wordt ",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-e7252f1e — geen acceptatie dat back-ups / herstel / rollback uitrolklaar is; twee dossierstukken zetten die stand toch op C met uitsluitend de 7/7 als bewijs",
+    "reden": "docs/strategisch-dossier/releaseplan.md:224 en eindrapport.md:651 staan buiten mijn eigendom. Ik mag een stand ook niet naar een gunstiger trap verplaatsen, en dat zou ik met de nieuwe voorziening in ",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-8585b073 — er is geen browserreis voor het Dashboard terwijl §64 die op desktop én mobiel eist, en de drie genoemde toetsbundels meten geen §40/§41/§42-grootheid op het scherm",
+    "reden": "scripts/browsertest-*.mjs zijn eigendom van de stroom acceptatie; beheer/** en de genoemde CSS-/statusdefecten liggen bij security-productie.",
+    "uit_stroom": "automatisering"
+   },
+   {
+    "wat": "G-46f2db4e — de financiele as van elke kans staat structureel op GEEN_VERBRUIK: signalen.mjs levert geen signaal jaarverbruik of kwartierdata (INTEGRATIE)",
+    "reden": "De naad zit in scripts/rapport/kansen/signalen.mjs en scripts/rapport/kansen/matrix.mjs — het gebied van de stroom rapportage-engine.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-87978fa9 — de gebiedskansen van bedrijventerreinen en de objectkansen zijn twee registers zonder verbinding (INTEGRATIE)",
+    "reden": "De koppeling hoort in scripts/rapport/kansen/signalen.mjs (een terreinsignaal) en scripts/rapport/kansen/regels.mjs; beide buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-8babb603 — de zeventien aanvullende gegevens van niveau 2 bereiken Opportunity Intelligence niet (INTEGRATIE)",
+    "reden": "ONTSLUIT staat in scripts/rapport/niveaus.mjs en de afnemer hoort in scripts/rapport/kansen/matrix.mjs; beide buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-e24bb945 — de vier echte uitkomsten van de financiele as (RENDABEL, WAARSCHIJNLIJK, MARGINAAL, NIET_RENDABEL) worden nergens toegekend (IMPLEMENTATIE)",
+    "reden": "De berekening hoort in scripts/rapport/kansen/matrix.mjs (financieleAs) met scripts/rapport/businesscase.mjs als rekenkern; buiten mijn eigendom. Deze as is ook pas bereikbaar nadat G-46f2db4e is opge",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-efb8e0ef — geen toets bewijst dat de financiele as of de gegevensas van een kans ooit iets anders dan de lege waarde kan worden; de bestaande toets pint de holle toestand vast (TESTDEKKING)",
+    "reden": "Gemeten: een toets die eist dat FINANCIEEL.GEEN_PRIJS via kansenmatrix() bereikbaar is, zou op deze commit ROOD blijven — signalen.mjs maakt het signaal niet (zie G-46f2db4e) en er is geen injectiepun",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-f3da4a6e — de as gegevensvolledigheid is dood: matrix.mjs:248 telt signalen met een naam die repobreed alleen op die regel voorkomt (IMPLEMENTATIE)",
+    "reden": "matrix.mjs:248 en de signaalnamen in signalen.mjs/regels.mjs liggen buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-9630a74b — het perspectief Woningcorporatie van FC §67 is niet gemeten EN er is geen corporatiespecifieke invulling (ACCEPTATIE)",
+    "reden": "De eerste helft is gedaan; de TWEEDE helft — een corporatiespecifieke uitkomst, bijvoorbeeld een labelverdeling over het bezit — vraagt een module onder scripts/rapport/ en valt buiten mijn eigendom. ",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-0c0980a0 — cache-invalidatie blijft bij een tekstueel plan: de herbouwketen wordt gemeld en niet uitgevoerd (INTEGRATIE)",
+    "reden": "scripts/sync/invalidatie.mjs en scripts/sync/scheduler/scheduler.mjs; het gebied van de stroom automatisering.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-463a1770 — 'volledige herverwerking' ontbreekt als modus (IMPLEMENTATIE)",
+    "reden": "scripts/sync/scheduler/cli.mjs en scripts/sync/scheduler/scheduler.mjs; buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-4a0ba6e7 — licentiewijzigingen worden niet als eigen geval behandeld (IMPLEMENTATIE)",
+    "reden": "scripts/sync/scheduler/taken.mjs en detectie.mjs; buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-53984a03 — de bronafhankelijke actualisatiefrequentie uit BRONREGISTER is niet aangesloten op de scheduler (INTEGRATIE)",
+    "reden": "De koppeling hoort in scripts/sync/scheduler/scheduler.mjs; buiten mijn eigendom.",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-56edd8d9 — geografische herberekening herrekent de gemeten profielvelden niet (IMPLEMENTATIE)",
+    "reden": "scripts/sync/scheduler/lagen.mjs; buiten mijn eigendom. De reparatie vraagt bovendien rechtmatige bronopvraging bij BAG-WFS, 3DBAG en PVGIS per profiel — dat is omvangrijk, en omvang is volgens §26 gé",
+    "uit_stroom": "acceptatie"
+   },
+   {
+    "wat": "G-b6bdba8e — Geen opvolgpaneel in het beveiligde beheerscherm, terwijl paragraaf 40 'Commerciele opvolging' als dashboardingang noemt",
+    "reden": "Het paneel hoort in beheer/, en beheer/** staat in stromen.json op naam van de werkstroom security-productie. Geen van mijn vijf eigendomspaden raakt een scherm.",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-d28d3bd4 — Geen acceptatiemeting van de opvolging over de werkelijke keten: de demonstratie van paragraaf 76 leest het plan alleen en de commerciele eindacceptatie noemt de laag alleen structureel",
+    "reden": "De drie plekken die het moeten dragen liggen alle buiten mijn eigendom: scripts/demonstratie.mjs en scripts/browsertest-*.mjs horen bij de werkstroom acceptatie, en docs/strategisch-dossier/commerciel",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-1940069e — Geen GA4-integratiecontract: er is geen Data API-client, geen methodenaam en geen testadapter — alleen een CSV-lezer en variabelenamen",
+    "reden": "INT-05 noemt als implementatie uitsluitend scripts/seo/analytics/{keten,prestatie-export,samenvoeging,oauth-contract,verzinselpoort}.mjs, en scripts/seo/analytics/** staat in GEEN ENKELE eigendomslijs",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-d0045ba3 — Open reviewbevinding op de GSC-importroute is niet hersteld: een ontbrekende positie wordt 0, beter dan rang 1",
+    "reden": "De reparatie zit in intelligence/src/analytics/gsc.ts, dat geen eigenaar heeft in stromen.json (alleen intelligence/ops/** is belegd, bij security-productie).",
+    "uit_stroom": "commercieel-crm"
+   },
+   {
+    "wat": "G-699bc068 · 35 pagina's met JSON-LD dragen geen dateModified",
+    "reden": "De IMPLEMENTATIE-helft vraagt een wijziging in scripts/seo/herstel-bestaand.mjs, dat niet onder het eigendom van de geo-stroom valt (eigendom = schema.mjs, genereer.mjs, audit.mjs, robots.txt, sjabloo",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-88b54e9d · docs/strategisch-dossier/eindrapport.md:649 zet \"de SEO- en GEO-laag\" in fase A \"technisch lokaal gereed\"",
+    "reden": "docs/strategisch-dossier/eindrapport.md en docs/strategisch-dossier/directie-actielijst.md vallen buiten het eigendom van deze stroom.",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-5cb244f4 · De Authority-JSON-LD spreekt haar eigen zichtbare bronregel tegen: citation draagt interne registersleutels en temporalCoverage is de renderdatum",
+    "reden": "scripts/authority/producten/render.mjs valt onder het eigendom van de werkstroom authority-subsidies (scripts/authority/**) en niet onder het mijne. Hem aanraken zou botsen met een gelijktijdig werken",
+    "uit_stroom": "geo"
+   },
+   {
+    "wat": "G-f8af5d27 + G-f96f6e5e — vier bronnen met een actualisatieklok niet aangesloten op het synchronisatiemodel; geen capaciteitstaak in het taakregister",
+    "reden": "De registratie zelf is ÉÉN regel in scripts/sync/scheduler/taken.mjs, en dat bestand valt buiten mijn eigendom (negen andere agents werken gelijktijdig). De vier bronnen pdok_bag_wfs, drie_d_bag en pv",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-d3bade66 — het register van transportvormen is niet gekoppeld aan de gemeten gebiedsstand; een rapportage kan congestiemanagement aanbieden zonder dat de gemeten beperking de selectie of de urgentie raakt",
+    "reden": "De KOPPELING is gebouwd in mijn eigendom, maar de AANROEP hoort in transportvormenVoor()/geldtHier() in scripts/rapport/netbeheerder-intelligence.mjs, en dat bestand valt buiten mijn eigendom. Zolang ",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-8abea20e — de gebiedsprofielen voeden SEO noch Commercial Intelligence; voorSeo() had geen productieaanroeper",
+    "reden": "Een SEO-pagina die een gebiedsprofiel leest, vraagt een wijziging in scripts/seo/** en de commerciële kant in scripts/rapport/kwalificatie.mjs of api/rapport/**; alle drie buiten mijn eigendom. Ik mag",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "G-28c7f5da — vooraf berekende gebiedsprofielen voor slechts 1 van de 10 door §14 gevraagde entiteitssoorten",
+    "reden": "SOORTEN staat in scripts/rapport/gebieden/stelsels.mjs:68, buiten mijn eigendom. Zonder woonplaats, postcodegebied, netgebied en congestiegebied in dat register kan de profielbouw ze niet aanmaken.",
+    "uit_stroom": "capaciteit-data"
+   },
+   {
+    "wat": "Cluster 1 — de browseracceptatie raakt de hero-CTA niet: scripts/browsertest-paginareis.mjs selecteert en klikt altijd de LAATSTE a[data-conversie]",
+    "reden": "De reparatie zit uitsluitend in scripts/browsertest-paginareis.mjs, en dat bestand staat niet in mijn eigendom (scripts/seo/classificeer.mjs, conversie.mjs, integreer-conversie.mjs, scripts/seo/pseo/*",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 2 — campagne-attributie bestaat als parameter maar wordt nergens gevuld: 0 van de 423 uitgegeven links draagt campagne=",
+    "reden": "De parameter zelf zit in scripts/seo/conversie.mjs (parametersVoor(), regel 318 en 354) en dat bestand is van mij, maar het ACCEPTATIECRITERIUM wordt gemeten op de uitgeleverde HTML van 423 pagina's. ",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 3 — de twee §63-mutatieklassen 'CTA-nulmeting' en 'Conversie-integratie' staan onder KLASSEN_63_ONGEDEKT",
+    "reden": "De lijst staat in scripts/qa/mutatie-klassen-63.mjs:248-261 en dat bestand is niet van mij. Nagemeten en bevestigd. Bovendien noemt de opgegeven reden daar letterlijk 'een gelijktijdige werkstroom in ",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "Cluster 5 — twee parallelle conversiepaden: genereer.mjs schrijft het conversieblok met conversieVoor() uit lib/conversiepropositie.mjs naar bestemming 'energieadvies', terwijl conversieBlokHtml() in conversie.mjs door g",
+    "reden": "De samenvoeging vraagt een wijziging in scripts/seo/genereer.mjs (regel 568 en 927) en scripts/seo/lib/conversiepropositie.mjs (regel 106 en 179). Alleen scripts/seo/conversie.mjs is van mij; de kant ",
+    "uit_stroom": "seo"
+   },
+   {
+    "wat": "C1 — mutatiedekking raakt alleen de prijspoort, niet de rekenkunde zelf",
+    "reden": "De mutanten staan in scripts/mutatieproef.mjs:255-276 en de klassenindeling in scripts/qa/mutatie-klassen-63.mjs:248-299. Beide liggen buiten het eigendom van deze werkstroom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C7 — de financiële buitendeur en de klantregel-witte-lijst hebben geen productieaanroeper",
+    "reden": "De juiste aanroeper van maakKlantregel() is de laag die een KLANTdocument rendert: scripts/rapport/cli.mjs, render.mjs en uitgifte.mjs. Alle drie liggen buiten mijn eigendom. De witte lijst op het ant",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C9 — geen eigen vlag voor de conversieflow en voor de financiële laag",
+    "reden": "data/seo/vlaggen.json en de vlaglaag liggen buiten mijn eigendom. releaseplan.md:193-199 legt bovendien uit waarom een extra vlaglaag boven een recht of een sleutel gevaarlijk is; dat is een architect",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C15 — hergebruik van de documentgeneratie: er wordt geen offertedocument gerenderd",
+    "reden": "De renderlaag (scripts/rapport/pdf.mjs, render.mjs, uitgifte.mjs) ligt buiten mijn eigendom. Een eigen renderer onder scripts/rapport/offerte/ zou een parallelle component zijn voor bestaande function",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C22 — de HTTP-toets stuurt zelf de defecte dealvorm en kijkt overdracht.deal nooit na; geen offertemodule in de mutatieklassen",
+    "reden": "De tweede helft vraagt twee mutatieklassen op contract.mjs en één op adapter.mjs in scripts/qa/mutatie-klassen-63.mjs — buiten mijn eigendom. api/test/intern-niveaus.test.mjs mocht ik niet wijzigen (m",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C25 — de lokale EP-Online-adapter bestaat niet",
+    "reden": "scripts/rapport/bronnen.mjs, integratiebeheer.mjs en de licentiepoort liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C28 — geen browseracceptatie op de property-uitkomst",
+    "reden": "De vier browserscripts (scripts/browsertest-*.mjs, scripts/browsertest/leadkeuze.mjs) liggen buiten mijn eigendom; een browserreis start bovendien een eigen server en schrijft rapportopslag, wat ik in",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C29 — somPotentieel() heeft nul productie-aanroepers",
+    "reden": "scripts/rapport/toerekening.mjs en scripts/rapport/portefeuille.mjs (de portefeuilleweg die zelf ontdubbelt) liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C42 — drie van de twaalf niveau-1-producten staan in de conversielaag uit (bedrijventerrein, portefeuille, appartementen)",
+    "reden": "data/seo/vlaggen.json en aanvraag/aanvraag.js liggen buiten mijn eigendom.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C45 — voorbeelden van de overgang tussen de drie rapportageniveaus",
+    "reden": "uitvoer/ is gegenereerd opleverматeriaal buiten mijn eigendom (en deels .gitignore).",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "C48 — geen toets in de bundels van NIV-01 raakt bedrijventerrein, vve, industrie, logistiek, supermarkt, winkelcentrum of corporatiebezit",
+    "reden": "De twee genoemde bundels (scripts/rapport/test/rapport.test.mjs en api/test/rapportketen.test.mjs) zijn bestaande toetsen van andere werkstromen; mijn eigendom dekt alleen EIGEN nieuwe toetsen.",
+    "uit_stroom": "rapportniveaus"
+   },
+   {
+    "wat": "G-14683561 — twee exports met dezelfde naam `wetgevingModule` en dezelfde sleutel 'wetgeving'; de eerste is dode code met een afwijkende vorm",
+    "reden": "DEELS GEDAAN. De dode export verwijderen kan niet zonder scripts/rapport/test/wetgeving.test.mjs te wijzigen — acht aanroepen, waarvan DRIE (de kpi, 'één tabel per verplichting' en de oplossingsblokke",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-384d9d78 — §27 integratie in de lokale website: de bundel is nergens vanaf de website te bereiken, staat in geen sitemap, geen navigatie, en draagt noindex op alle pagina's",
+    "reden": "DEELS GEDAAN. De INGANG ligt buiten mijn eigendom: sitemap.xml, sitemap-nationaal.xml, sitemap-regios.xml en vibe-nav.js zijn van niemand in deze verdeling, robots.txt is van de stroom geo, en railpac",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-0ce8a886 — geen testdekking op het subsidieblad zelf; het testbewijs van SUB-01 raakt het onderdeel niet",
+    "reden": "Het subsidieblad is scripts/rapport/module-subsidies.mjs. `scripts/rapport/module-*.mjs` staat in het eigendom van de stroom rapportage-engine; alleen module-wetgeving.mjs is expliciet aan deze stroom",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-1b74a6e4 — de subsidieberekening is onbereikbaar: subsidiebedrag() eist invoer.bedrijfsgrootte en geen productiecode levert dat veld",
+    "reden": "De reparatie zit in scripts/rapport/businesscase.mjs (:383-401, stroom rapportniveaus) en scripts/rapport/financieel.mjs (:923-928, geen eigenaar in deze verdeling). Beide buiten mijn eigendom; het ve",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-5bdf6f90 — zes van de zeven met naam genoemde regelingen van §20 hebben geen machineleesbaar register (Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal)",
+    "reden": "De registervorm die het cluster aanwijst is data/prijzen/prijsstaffels.json (groep + posten + geldig_van/geldig_tot). Dat bestand staat niet in mijn eigendom; data/wetgeving/** is dat wel, maar een su",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-ef5a67d7 — geen vervalpoort op subsidie-inhoud op de website: subsidies.html presenteert verstreken deadlines in de tegenwoordige tijd",
+    "reden": "data/inhoud/hub/subsidies.json en subsidies.html liggen buiten mijn eigendom (de inhoudslaag en de website-HTML zijn in deze verdeling aan geen stroom toegewezen; de SEO-bouw is van de stroom seo).",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-c37d9474 — geen reviewbewijs en geen commerciële acceptatie van de GEVULDE toestand van INIT-01; de bestaande acceptatie is gemeten op een geval waar de module LEEG uitkwam",
+    "reden": "Vraagt een wijziging in docs/strategisch-dossier/commerciele-acceptatie.md en releaseplan.md plus een beoordeeld klantdocument. Documenten buiten mijn eigendom, en de beoordeling zelf is mensenwerk.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-1b425807 — mogelijke_dubbelingen wordt berekend en weggegooid; het blad toont 2 rijen zonder melding",
+    "reden": "De verdenking wordt al expliciet meegeleverd door initiatieven.mjs:1574/1585 (mijn bestand, en dat deel werkt). De consumerende laag is scripts/rapport/module-initiatieven.mjs, dat onder `scripts/rapp",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-4a0ae47a — relevante_oplossingen, potentiele_doelgroep en mogelijke_vervolgstap bereiken geen klantdocument",
+    "reden": "De drie velden staan per initiatief in het register (mijn bestand) maar moeten door module-initiatieven.mjs worden gerenderd, en dat bestand hoort bij de stroom rapportage-engine.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-fceeec2c — de SEO-kant omzeilt de acht poorten: entiteiten.mjs:643 leest het register met een rauwe helper in plaats van met laadInitiatieven()",
+    "reden": "scripts/seo/pseo/** is eigendom van de stroom seo. De poortdoctrine zit juist bij het laden in mijn bestand (initiatieven.mjs:1338-1352 `laadInitiatieven`); de reparatie is één importregel in hun best",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-d9c5bd42 — een schedulercyclus kan de Authority-actualisatie overslaan en toch PASS heten",
+    "reden": "scheduler.mjs:447-463, lagen.mjs:533/:574 en het cyclusoordeel op scheduler.mjs:468 liggen in scripts/sync/scheduler/**, eigendom van de stroom automatisering.",
+    "uit_stroom": "authority-subsidies"
+   },
+   {
+    "wat": "G-0b0a0f72 — geplande netuitbreidingen (§18, tiende onderwerp) bestaan nergens in de repository",
+    "reden": "Vraagt nieuwe posten in data/netbeheerders/transportvormen.json en/of data/initiatieven/initiatieven.json. Die paden staan in het eigendom van de stromen capaciteit-data respectievelijk authority-subs",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-491ed617 — de bronsleutel transportvormenregister ontbreekt in RECHTEN",
+    "reden": "RECHTEN staat in scripts/rapport/bronnen.mjs, en dat bestand staat in het eigendom van de stroom capaciteit-data. Niets uitgevoerd. Wel gemeten dat de rapportagekant er niet op wacht: module-infrastru",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-e8245212 — collectieve energiesystemen (§18, negende onderwerp) als netbeheerdersaanbod ontbreekt",
+    "reden": "Vraagt nieuwe posten in data/netbeheerders/transportvormen.json (de energiehub- en cablepoolingpagina's staan daar in _gemeten_maar_niet_beoordeeld). Dat pad staat in het eigendom van de stroom capaci",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-a3663d0b — zeven à acht van §33's vijftien voorbeeldtypen bestaan niet",
+    "reden": "De voorbeeldenset staat als VOORBEELDEN in scripts/rapport/cli.mjs, en dat bestand staat in geen enkel eigendomsblok en in het mijne niet. Niets uitgevoerd.",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-e7103e4c — geen voorbeeldrapportage van de overgang tussen de drie rapportageniveaus",
+    "reden": "Vraagt een nieuwe voorbeeldtaak in scripts/rapport/cli.mjs en de niveaulaag scripts/rapport/niveaus.mjs; die laatste staat in het eigendom van de stroom rapportniveaus en cli.mjs in geen enkel blok. N",
+    "uit_stroom": "rapportage-engine"
+   },
+   {
+    "wat": "G-f5af85e1 — er is geen deploymentconfiguratie voor de acquisitie-engine zelf; railpack.json gebruikt provider staticfile en sluit api, scripts, beheer, data en uitvoer uit, dus het uitrolbare artefact is alleen statieke",
+    "reden": "railpack.json staat in de wortel en valt buiten het eigendom van deze werkstroom, en een nieuw bestand in de wortel (Procfile, railway.json) ook. Daarnaast zou een tweede poort op railpack.json onverm",
+    "uit_stroom": "security-productie"
+   },
+   {
+    "wat": "G-af18bb6b, resterende helft — het Google-API-sleutelpatroon in scripts/pakket.mjs (de tabel die de ZIP-oplevering keurt) draagt het defect nog, en datzelfde bestand draagt een PEM-patroon dat een echte meerregelige priv",
+    "reden": "scripts/pakket.mjs valt buiten het eigendom van deze werkstroom. Beide reparaties zijn eenregelig en bekend — de negatieve vooruitblik voor het Google-patroon, en [\\r\\n] in de lichaamsklasse van het P",
+    "uit_stroom": "security-productie"
+   }
+  ]
+ }
+]
