@@ -600,5 +600,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('EINDOORDEEL = PASS');
   console.log('');
   console.log('Maak de ZIP met:');
-  console.log(`  node scripts/pakket.mjs --bron ${relative(WORTEL, UIT)} --naam Vibe-Acquisition-Engine-Final-Completion-Review.zip`);
+  /* DE NAAM KOMT UIT DE OPDRACHT die nu geldt, en niet uit de vorige. §27 van
+     de Mandatory Completion Order vraagt een NIEUW pakket:
+     `Vibe-Acquisition-Engine-Final-Acceptance-Review.zip`. De oude naam —
+     `…-Final-Completion-Review.zip` — hoort bij de ronde ervoor en dat pakket
+     staat er nog; die naam hier laten staan zou de volgende ronde het vorige
+     pakket laten overschrijven. */
+  console.log(`  node scripts/pakket.mjs --bron ${relative(WORTEL, UIT)} --naam Vibe-Acquisition-Engine-Final-Acceptance-Review.zip`);
 }
