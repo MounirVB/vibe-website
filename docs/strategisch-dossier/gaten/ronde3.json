@@ -1,0 +1,499 @@
+[
+ {
+  "naam": "rapport-en-niveaus",
+  "clusters": [
+   {
+    "wat": "G-bb39b86f — Twee parallelle analyticslagen die elkaar niet kennen, in strijd met §7 'bouw geen parallelle componenten voor bestaande functionaliteit'",
+    "reden": "Het SAMENVOEGEN van de twee lagen tot één implementatie vraagt wijzigingen in intelligence/src/analytics/gsc.ts, zijn schema (migraties 0006 en 0050), zijn CLI ",
+    "paden": [],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-231c2ac1 — 'Gewonnen opdrachten' bestaat niet als uitkomst; AFGEROND wordt ervoor gebruikt en meet iets anders",
+    "reden": "De uitkomst moet in de gesprekstoestanden komen, en die staan in api/rapport/niveaus.js — GESPREK (regel 50-59) en OVERGANGEN (regel 73-128). Dat bestand staat ",
+    "paden": [
+     "api/rapport/niveaus.js"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 5 (G-e5e7a550) — het type corporatiebezit staat in de publieke keuzelijst maar eindigt onvermijdelijk op ONVOLDOENDE_DATA",
+    "reden": "De resterende stap ligt in aanvraag/aanvraag.js, dat niet in mijn eigendom staat (groep 'overig'). De publieke aanvraagreis verzamelt geen objectlijst en kent g",
+    "paden": [
+     "aanvraag.js",
+     "aanvraag/aanvraag.js"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 10 (G-fb7b0dda) — het subsidieblad kent geen peildatum en kan verlopen bedragen als actueel tonen (§20, SUB-01)",
+    "reden": "De beslissende regel staat in scripts/rapport/module-subsidies.mjs post() en dat bestand ligt niet in mijn eigendom (groep 'overig'). Nagemeten, 4 december 2026",
+    "paden": [
+     "financieel.mjs",
+     "module-subsidies.mjs",
+     "modules.mjs",
+     "scripts/rapport/module-subsidies.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 3 (G-45e6ee0e) — er is geen niveau 2, geen niveau 3 en geen offertevoorbereiding over een portefeuille: bij entiteit portefeuille draaien de gebouw- en dakmodule niet, dus geen dakoppervlak, geen PV-dimensionering en geen businessca",
+    "reden": "Niet haalbaar binnen deze ronde en binnen deze bestandsgroep. Gemeten: scripts/rapport/modules.mjs:1296-1297 zet nietBijEntiteit ['gebied','portefeuille'] op ge",
+    "paden": [
+     "scripts/rapport/bronnen.mjs",
+     "scripts/rapport/module-portefeuille.mjs",
+     "scripts/rapport/modules.mjs",
+     "scripts/rapport/portefeuille.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "Cluster 8 (C43) — een rapportagedocument voor niveau 2 en niveau 3; businesscase() wordt nergens gerenderd",
+    "reden": "Twee harde grenzen, beide gemeten. (1) EIGENDOM: een niveau-2/3-document vraagt scripts/rapport/businesscase.mjs, scripts/rapport/offerte/** en api/rapport/inte",
+    "paden": [
+     "api/rapport/intern-niveaus.js",
+     "modules.mjs",
+     "render.mjs",
+     "scripts/rapport/businesscase.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 4 (G-a1e5df68) — de publieke conversieflow kan geen portefeuillerapportage aanvragen: de aanvraagreis verzamelt portefeuille_csv en portefeuille_naam niet en kent geen uploadveld",
+    "reden": "De reparatie is een wijziging in aanvraag/aanvraag.js (een veld om de objectlijst als TEKST aan te leveren, en de verzendbody die het meeneemt). Dat bestand sta",
+    "paden": [
+     "aanvraag.js",
+     "aanvraag/aanvraag.js",
+     "contracten.mjs",
+     "scripts/seo/test/conversie.test.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-87978fa9 — de gebiedskansen van bedrijventerreinen en de objectkansen zijn twee registers zonder verbinding",
+    "reden": "De koppeling vraagt een terreinFEIT in het feitenobject, en dat bouwt scripts/rapport/engine.mjs — een bestand uit de verbodenlijst. Zelf nagemeten: het terrein",
+    "paden": [
+     "scripts/rapport/bedrijventerreinen/index.mjs",
+     "scripts/rapport/engine.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-e24bb945 — de vier echte uitkomsten van de financiële as (RENDABEL, WAARSCHIJNLIJK, MARGINAAL, NIET_RENDABEL) worden nergens toegekend",
+    "reden": "Er bestaat in deze boom GEEN vastgestelde rendabiliteitsstaffel. Zelf nagemeten: de vier namen komen buiten de definitie in kansen/assen.mjs:71-74 en de labels ",
+    "paden": [
+     "kansen/assen.mjs",
+     "module-kansen.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-9630a74b — het perspectief Woningcorporatie van §67 is niet gemeten EN er is geen corporatiespecifieke invulling",
+    "reden": "De tweede helft vraagt een NIEUWE module onder scripts/rapport/ (bijvoorbeeld een labelverdeling over het bezit). §3 verbiedt nieuwe architectuur en §26 verbied",
+    "paden": [],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-53984a03 — de bronafhankelijke actualisatiefrequentie uit BRONREGISTER is niet aangesloten op de scheduler",
+    "reden": "De koppeling hoort in scripts/sync/scheduler/scheduler.mjs (van mij), maar de frequentiedata komen uit scripts/rapport/integratiebeheer.mjs:110 — een bestand ui",
+    "paden": [
+     "scripts/rapport/integratiebeheer.mjs",
+     "scripts/sync/scheduler/scheduler.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-b6bdba8e — geen opvolgpaneel in het beveiligde beheerscherm",
+    "reden": "Het paneel hoort in beheer/, en beheer/** staat met naam in de verbodenlijst.",
+    "paden": [],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-1940069e — geen GA4-integratiecontract: geen Data API-client, geen methodenaam, geen testadapter",
+    "reden": "INT-05 noemt als implementatie uitsluitend scripts/seo/analytics/{keten,prestatie-export,samenvoeging,oauth-contract,verzinselpoort}.mjs, en scripts/seo/analyti",
+    "paden": [],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-88b54e9d — eindrapport.md:649 zet \"de SEO- en GEO-laag\" in fase A op 'technisch lokaal gereed'",
+    "reden": "De documenten zijn van mij, maar de claim weerleggen vraagt een eigen meting van de hele §25-laag (monitoringsplan, claimpoort op de JSON-LD, de geregistreerde ",
+    "paden": [],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-d3bade66 — het register van transportvormen is niet gekoppeld aan de gemeten gebiedsstand",
+    "reden": "scripts/rapport/netbeheerder-intelligence.mjs is van mij, maar de gemeten gebiedsstand komt uit scripts/rapport/modules.mjs:811-839 — een bestand uit de verbode",
+    "paden": [
+     "scripts/rapport/modules.mjs",
+     "scripts/rapport/netbeheerder-intelligence.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-28c7f5da — vooraf berekende gebiedsprofielen voor slechts 1 van de 10 door §14 gevraagde entiteitssoorten",
+    "reden": "scripts/rapport/gebieden/stelsels.mjs is van mij, maar het cluster noemt zelf de blokkade: CBS 85005NED kent geen wijk, buurt, woonplaats, postcodegebied of bed",
+    "paden": [
+     "scripts/rapport/gebieden/stelsels.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "C7 / G-577352c5 — de financiële buitendeur en de klantregel-witte-lijst hebben geen productieaanroeper",
+    "reden": "De juiste aanroeper van maakKlantregel() is de laag die een KLANTdocument rendert, en scripts/rapport/render.mjs staat met naam in de verbodenlijst (eigendom ra",
+    "paden": [
+     "scripts/rapport/cli.mjs",
+     "scripts/rapport/render.mjs",
+     "uitgifte.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C15 / G-2a00ccd8 — hergebruik van de documentgeneratie: er wordt geen offertedocument gerenderd",
+    "reden": "De renderlaag is scripts/rapport/render.mjs (verbodenlijst) plus pdf.mjs en uitgifte.mjs. Een eigen renderer onder scripts/rapport/offerte/ zou een parallelle c",
+    "paden": [
+     "pdf.mjs",
+     "scripts/rapport/render.mjs",
+     "uitgifte.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C22 / G-d66f1eae — de HTTP-toets stuurt zelf de defecte dealvorm en kijkt overdracht.deal nooit na; geen offertemodule in de mutatieklassen",
+    "reden": "De eerste helft vraagt een assertie in api/test/intern-niveaus.test.mjs, de toets van api/rapport/intern-niveaus.js — een bestand uit de verbodenlijst, eigendom",
+    "paden": [
+     "api/rapport/intern-niveaus.js",
+     "api/test/intern-niveaus.test.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C25 / G-13e0d5a5 — de lokale EP-Online-adapter bestaat niet",
+    "reden": "scripts/rapport/bronnen.mjs is van mij, maar `adapter: null` staat in scripts/rapport/integratiebeheer.mjs:330 en dat bestand staat met naam in de verbodenlijst",
+    "paden": [
+     "bronnen.mjs",
+     "integratiebeheer.mjs",
+     "scripts/rapport/bronnen.mjs",
+     "scripts/rapport/integratiebeheer.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C28 / G-b1b4f005 — geen browseracceptatie op de property-uitkomst",
+    "reden": "De browserscripts zijn van mij, maar een reis start een eigen server en schrijft rapportopslag. Chromium en een dev-server zijn in deze sessie NIET gestart (zie",
+    "paden": [],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "C29 — somPotentieel() heeft nul productie-aanroepers",
+    "reden": "scripts/rapport/toerekening.mjs en portefeuille.mjs zijn van mij; niet uitgevoerd binnen deze ronde. Een aanroeper toevoegen raakt de portefeuilleweg die zelf o",
+    "paden": [
+     "portefeuille.mjs",
+     "scripts/rapport/toerekening.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "C42 — drie van de twaalf niveau-1-producten staan in de conversielaag uit (bedrijventerrein, portefeuille, appartementen)",
+    "reden": "data/seo/vlaggen.json en api/rapport/aanvraag.js staan beide met naam in de verbodenlijst.",
+    "paden": [
+     "api/rapport/aanvraag.js",
+     "data/seo/vlaggen.js"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C45 / G-49693421 — voorbeelden van de overgang tussen de drie rapportageniveaus",
+    "reden": "scripts/rapport/cli.mjs is van mij, maar een voorbeeld van de NIVEAUovergang vraagt een dossier met aangeleverde niveau-2-gegevens, en die weg loopt via api/rap",
+    "paden": [
+     "api/rapport/intern-niveaus.js",
+     "scripts/rapport/cli.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C48 — geen toets in de bundels van NIV-01 raakt bedrijventerrein, vve, industrie, logistiek, supermarkt, winkelcentrum of corporatiebezit",
+    "reden": "scripts/rapport/test/rapport.test.mjs is van mij; api/test/rapportketen.test.mjs toetst api/rapport/** uit de verbodenlijst. Niet uitgevoerd: de zeven typen vra",
+    "paden": [
+     "api/test/rapportketen.test.mjs",
+     "scripts/rapport/test/rapport.test.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-1b74a6e4 — de subsidieberekening is onbereikbaar: subsidiebedrag() eist invoer.bedrijfsgrootte en geen productiecode levert dat veld",
+    "reden": "scripts/rapport/businesscase.mjs:383-401 en scripts/rapport/financieel.mjs:923-928 zijn van mij. Niet uitgevoerd: `bedrijfsgrootte` komt bij een eerste rapporta",
+    "paden": [
+     "api/rapport/intern-niveaus.js",
+     "scripts/rapport/businesscase.mjs",
+     "scripts/rapport/financieel.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-c37d9474 — geen reviewbewijs en geen commerciële acceptatie van de GEVULDE toestand van INIT-01",
+    "reden": "Vraagt een door een mens BEOORDEELD klantdocument plus wijzigingen in docs/strategisch-dossier/commerciele-acceptatie.md en releaseplan.md. De beoordeling zelf ",
+    "paden": [],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-e7103e4c — geen voorbeeldrapportage van de overgang tussen de drie rapportageniveaus",
+    "reden": "Vraagt een voorbeeldtaak in scripts/rapport/cli.mjs (van mij) MET aangeleverde niveau-2-gegevens, en die weg loopt via api/rapport/intern-niveaus.js en scripts/",
+    "paden": [
+     "api/rapport/intern-niveaus.js",
+     "scripts/rapport/cli.mjs",
+     "scripts/rapport/engine.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-f5af85e1 — er is geen deploymentconfiguratie voor de acquisitie-engine zelf; railpack.json gebruikt provider staticfile",
+    "reden": "railpack.json is van mij. Niet uitgevoerd: een servicedefinitie die api/, scripts/ en data/ meeneemt, verandert wat het uitrolbare artefact IS, en scripts/publi",
+    "paden": [
+     "publiek-artefact.mjs",
+     "railpack.js",
+     "scripts/publiek-artefact.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   }
+  ]
+ },
+ {
+  "naam": "api-en-crm",
+  "clusters": [
+   {
+    "wat": "C39 / G-d2420756 — de configuratienaad: de activeringsprocedure controleert variabelen die de CRM-adapter niet leest, en de variabelen die hij wél leest staan in geen document",
+    "reden": "Niet volledig te sluiten binnen mijn eigendom (api/adapters/**, api/rapport/opvolging.js, api/rapport/leadmapping.js). De naad loopt tussen drie bestanden en tw",
+    "paden": [
+     "api/rapport/leadmapping.js",
+     "api/rapport/opvolging.js",
+     "scripts/activeer.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-7ec0f64f — geen toets die vastlegt dat de capaciteitsvoorraad automatisch wordt ververst, terwijl integratiebeheer.mjs dagelijkse verversing claimt",
+    "reden": "Dit cluster heeft twee helften en alleen de tweede ligt in mijn eigendom. De TWEEDE helft is wel gedaan: er was een toets op de API-aggregatie (api/test/beheer-",
+    "paden": [
+     "api/rapport/beheer.js",
+     "api/test/beheer-naad.test.mjs",
+     "integratiebeheer.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-8585b073 — er is geen browserreis voor het Dashboard terwijl §64 die op desktop én mobiel eist",
+    "reden": "De drie genoemde defecten liggen in beheer/index.html:68, beheer/beheer.js:247 en beheer/beheer.css; beheer/** staat met naam in de verbodenlijst en in het eige",
+    "paden": [
+     "beheer/beheer.js",
+     "beheer/index.html"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-d28d3bd4 — geen acceptatiemeting van de opvolging over de werkelijke keten",
+    "reden": "scripts/demonstratie.mjs, de browserreizen en docs/strategisch-dossier/commerciele-acceptatie.md zijn van mij, maar de opvolgactie zelf loopt via api/rapport/op",
+    "paden": [
+     "api/rapport/opvolging.js",
+     "scripts/demonstratie.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-980d850b — §42: 'Volgende geplande synchronisatie' en 'Beveiligingsstatus' bestaan nergens als grootheid",
+    "reden": "BEIDE HELFTEN VRAGEN BESTANDEN BUITEN MIJN EIGENDOM, en ik heb dat zelf nagemeten in plaats van de reden van ronde 1 over te nemen. (a) VOLGENDE GEPLANDE SYNCHR",
+    "paden": [
+     "api/rapport/beheer.js",
+     "lagen.mjs",
+     "ronde2.js",
+     "scripts/eindoplevering.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   }
+  ]
+ },
+ {
+  "naam": "seo-geo-authority",
+  "clusters": [
+   {
+    "wat": "Cluster 15 / G-bcde8858 — §22 'Actualiteit': er is geen vervalmechanisme en geen poort die verlopen inhoud rood maakt; /subsidies presenteert gesloten subsidieloketten in de tegenwoordige tijd",
+    "reden": "Het MECHANISME is volledig gebouwd en groen; de INHOUD is niet gerepareerd en dat is de helft van het cluster. subsidies.html ligt buiten mijn eigendom (scripts",
+    "paden": [
+     "scripts/seo/audit.mjs",
+     "subsidies.html"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 11 / G-482f7456 — §23 'Geen plaatsnaamvervanging in generieke teksten' blijft op titel- en H1-niveau als afwijking vastgehouden: 339 van 431 titels delen één skelet en 343 één H1-skelet",
+    "reden": "De titels en H1's worden GEGENEREERD door scripts/seo/genereer.mjs, en dat bestand staat niet in mijn eigendom. Binnen mijn eigendom (scripts/seo/audit.mjs) kan",
+    "paden": [
+     "scripts/seo/audit.mjs",
+     "scripts/seo/genereer.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 22 / G-fe1d023f — de batch loopt niet door de bestaande publicatiepoorten van scripts/seo/audit.mjs (19 verplichte poorten)",
+    "reden": "Twee kanten en beide buiten bereik. (1) scripts/seo/pilot.mjs — het bestand dat zijn zes eigen poorten NAAST de bestaande zet en de pilotbestanden buiten de wer",
+    "paden": [
+     "pilot.mjs",
+     "scripts/seo/audit.mjs",
+     "scripts/seo/pilot.mjs",
+     "udit.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-699bc068 — 35 pagina's met JSON-LD dragen geen dateModified",
+    "reden": "De artefacten zelf laten dateren vraagt één coupled constante buiten mijn eigendom: RATEL_ZONDER_DATEMODIFIED in scripts/seo/audit.mjs staat op 35 en scripts/ge",
+    "paden": [
+     "genereer.mjs",
+     "nieuws.html",
+     "scripts/geo/test/actualiteitsdatum.test.mjs",
+     "scripts/seo/audit.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-8abea20e — de gebiedsprofielen voeden SEO noch Commercial Intelligence; voorSeo() had geen productieaanroeper",
+    "reden": "Zelf nagemeten: voorSeo() wordt in scripts/seo/pseo/entiteiten.mjs:632 wél aangeroepen door gebiedsprofielVoor(). De SEO-kant heeft dus een aanroeper; de commer",
+    "paden": [
+     "scripts/rapport/kwalificatie.mjs",
+     "scripts/seo/pseo/entiteiten.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "Cluster 2 / G-4ceabb9d — campagne-attributie bestaat als parameter maar wordt nergens gevuld: 0 van de 423 uitgegeven links draagt campagne=",
+    "reden": "scripts/seo/conversie.mjs is van mij, maar het acceptatiecriterium wordt gemeten op de UITGELEVERDE HTML van 423 pagina's. Die herbouwen schrijft data/seo/** en",
+    "paden": [
+     "scripts/seo/conversie.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "Cluster 5 — twee parallelle conversiepaden: genereer.mjs schrijft het conversieblok met conversieVoor() uit lib/conversiepropositie.mjs, terwijl conversieBlokHtml() in conversie.mjs iets anders doet",
+    "reden": "scripts/seo/genereer.mjs, scripts/seo/lib/conversiepropositie.mjs en scripts/seo/conversie.mjs zijn alle drie van mij, maar het samenvoegen van twee renderpaden",
+    "paden": [
+     "conversie.mjs",
+     "genereer.mjs",
+     "lib/conversiepropositie.mjs",
+     "scripts/seo/conversie.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "C9 — geen eigen vlag voor de conversieflow en voor de financiële laag",
+    "reden": "data/seo/vlaggen.json staat met naam in de verbodenlijst. Het cluster noemt zelf bovendien releaseplan.md:193-199, dat uitlegt waarom een extra vlaglaag boven e",
+    "paden": [
+     "data/seo/vlaggen.js"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-384d9d78 — §27 integratie in de lokale website: de Authority-bundel is nergens vanaf de website te bereiken",
+    "reden": "sitemap.xml, sitemap-nationaal.xml, sitemap-regios.xml, vibe-nav.js, robots.txt en railpack.json zijn van mij, maar poort Q8 (scripts/authority/producten/poort.",
+    "paden": [
+     "railpack.js",
+     "scripts/authority/producten/poort.mjs",
+     "scripts/seo/sitemap.mjs",
+     "vibe-nav.js"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-ef5a67d7 — geen vervalpoort op subsidie-inhoud: subsidies.html presenteert verstreken deadlines in de tegenwoordige tijd",
+    "reden": "data/inhoud/hub/subsidies.json en subsidies.html zijn van mij, maar subsidies.html is een GEGENEREERDE pagina (zij staat in data/seo/gegenereerd.json); hem bijw",
+    "paden": [
+     "data/inhoud/hub/subsidies.js",
+     "data/seo/gegenereerd.js",
+     "subsidies.html"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   }
+  ]
+ },
+ {
+  "naam": "sync-release-qa",
+  "clusters": [
+   {
+    "wat": "G-d0f3cdd4 — schedulerherstel wordt geproefd op een verzonnen opslagvorm; de echte vorm en de breekbare aanwijzerlaag worden niet geproefd",
+    "reden": "De reparatie zit in scripts/release/herstelproef.mjs:279-307. Dat bestand staat met naam in de verbodenlijst van deze opdracht en in het eigendom van de werkstr",
+    "paden": [
+     "scripts/release/herstelproef.mjs"
+    ],
+    "soort": "BUITEN_EIGENDOM"
+   },
+   {
+    "wat": "G-e7252f1e — geen acceptatie dat back-ups / herstel / rollback uitrolklaar is; twee dossierstukken zetten die stand toch op C",
+    "reden": "docs/strategisch-dossier/releaseplan.md en eindrapport.md vallen binnen mijn eigendom, maar ik heb de back-upvoorziening in deze sessie NIET gemeten. Een dossie",
+    "paden": [
+     "scripts/release/herstelproef.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-0c0980a0 — cache-invalidatie blijft bij een tekstueel plan: de herbouwketen wordt gemeld en niet uitgevoerd",
+    "reden": "scripts/sync/invalidatie.mjs en scripts/sync/scheduler/scheduler.mjs vallen binnen mijn eigendom, maar het uitvoeren van de herbouwketen schrijft de afgeleide S",
+    "paden": [
+     "scripts/sync/invalidatie.mjs",
+     "scripts/sync/scheduler/scheduler.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-463a1770 — 'volledige herverwerking' ontbreekt als modus",
+    "reden": "scripts/sync/scheduler/cli.mjs en scheduler.mjs zijn van mij. Niet uitgevoerd: binnen deze ronde is de tijd naar de dertien clusters gegaan die een afgeronde re",
+    "paden": [
+     "scheduler.mjs",
+     "scripts/sync/scheduler/cli.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-4a0ba6e7 — licentiewijzigingen worden niet als eigen geval behandeld",
+    "reden": "scripts/sync/scheduler/taken.mjs en detectie.mjs zijn van mij; niet uitgevoerd binnen deze ronde. Zie G-463a1770: de schedulerlaag is als geheel niet aangeraakt",
+    "paden": [
+     "detectie.mjs",
+     "scripts/sync/scheduler/taken.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-f8af5d27 + G-f96f6e5e — vier bronnen met een actualisatieklok niet aangesloten; geen capaciteitstaak in het taakregister",
+    "reden": "scripts/sync/scheduler/taken.mjs is van mij, maar de taak voedt capaciteit/voorraad.mjs en schrijft .sync/ — en .sync/ mag ik volgens de opdracht niet aanraken.",
+    "paden": [
+     "capaciteit/voorraad.mjs",
+     "scripts/sync/scheduler/taken.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "Cluster 3 — de twee §63-mutatieklassen 'CTA-nulmeting' en 'Conversie-integratie' staan onder KLASSEN_63_ONGEDEKT",
+    "reden": "scripts/qa/mutatie-klassen-63.mjs is van mij. Niet uitgevoerd: een klasse uit KLASSEN_63_ONGEDEKT halen is alleen eerlijk nadat de mutatieproef over die klasse ",
+    "paden": [
+     "scripts/qa/mutatie-klassen-63.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "C1 / G-03325e4d — mutatiedekking raakt alleen de prijspoort, niet de rekenkunde zelf",
+    "reden": "scripts/mutatieproef.mjs en scripts/qa/mutatie-klassen-63.mjs zijn van mij. Een mutant toevoegen is pas af als de proef hem GEDOOD ziet worden, en dat vraagt ee",
+    "paden": [
+     "scripts/mutatieproef.mjs",
+     "scripts/qa/mutatie-klassen-63.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   },
+   {
+    "wat": "G-d9c5bd42 — een schedulercyclus kan de Authority-actualisatie overslaan en toch PASS heten",
+    "reden": "scripts/sync/scheduler/scheduler.mjs en lagen.mjs zijn van mij; niet uitgevoerd binnen deze ronde. Het cyclusoordeel is alleen te meten door een cyclus te draai",
+    "paden": [
+     "lagen.mjs",
+     "scripts/sync/scheduler/scheduler.mjs"
+    ],
+    "soort": "OMVANG_BINNEN_DEZE_RONDE_NIET_HAALBAAR"
+   }
+  ]
+ }
+]

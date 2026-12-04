@@ -1,0 +1,27 @@
+[
+ {
+  "wat": "G-56edd8d9 — geografische herberekening herrekent de gemeten profielvelden niet",
+  "reden": "scripts/sync/scheduler/lagen.mjs is van mij, maar opnieuw meten vraagt rechtmatige bronopvraging bij BAG-WFS, 3DBAG en PVGIS PER PROFIEL (342 gemeenteprofielen). Dat is een belastingproef op externe bronnen en die is in deze opdracht uitdrukkelijk verboden.",
+  "soort_blokkade": "EXTERNE_TOEGANG"
+ },
+ {
+  "wat": "G-5bdf6f90 — zes van de zeven met naam genoemde regelingen van §20 hebben geen machineleesbaar register (Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal)",
+  "reden": "Een register met bedragen en geldigheidsvensters per regeling vraagt zes gemeten bronnen. Dat is rechtmatige bronopvraging bij RVO en andere uitvoerders — in deze opdracht is een belastingproef op een externe bron verboden, en zonder meting zou elk bedrag een verzinsel zijn (§2).",
+  "soort_blokkade": "EXTERNE_TOEGANG"
+ },
+ {
+  "wat": "G-0b0a0f72 — geplande netuitbreidingen (§18, tiende onderwerp) bestaan nergens in de repository",
+  "reden": "data/netbeheerders/transportvormen.json is van mij, maar nieuwe posten vragen de investeringsplannen van de netbeheerders. Die moeten worden OPGEHAALD; een post met een status, voorwaarden, doelgroep, geografie en bron die ik niet heb gemeten, is een verzinsel (§2). Externe opvraging is in deze opdracht beperkt tot read-only zonder belastingproef en is niet gedaan.",
+  "soort_blokkade": "EXTERNE_TOEGANG"
+ },
+ {
+  "wat": "G-e8245212 — collectieve energiesystemen (§18, negende onderwerp) als netbeheerdersaanbod ontbreekt",
+  "reden": "Idem G-0b0a0f72: de energiehub- en cablepoolingpagina's van Liander en Stedin staan met http_status 200 in het veld _gemeten_maar_niet_beoordeeld van data/netbeheerders/transportvormen.json, met de letterlijke tekst 'de inhoud is NIET beoordeeld'. Beoordelen vraagt de inhoud opnieuw ophalen en lezen; dat is niet gedaan.",
+  "soort_blokkade": "EXTERNE_TOEGANG"
+ },
+ {
+  "wat": "G-a3663d0b — zeven à acht van §33's vijftien voorbeeldtypen bestaan niet",
+  "reden": "scripts/rapport/cli.mjs is van mij, maar cli.mjs:46-50 noemt de grond zelf: voor industrie, logistiek en supermarkt ontbreekt een BAG-adres met die gebruiksfunctie. Zo'n adres moet worden gemeten bij de BAG; een adres verzinnen voor een voorbeeldrapportage is §2.",
+  "soort_blokkade": "EXTERNE_TOEGANG"
+ }
+]
