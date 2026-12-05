@@ -394,20 +394,39 @@ export const REQUIREMENTS = [
     beschrijving: 'Rapportagekwaliteit: managementsamenvatting die onmiddellijk de zes gevraagde dingen duidelijk maakt',
     acceptatie: 'geen administratieve metadata als primaire commerciële inzichten',
     implementatie: ['scripts/rapport/module-samenvatting.mjs'],
-    test: ['scripts/rapport/test/samenvatting-congestie.test.mjs'],
+    test: [
+      'scripts/rapport/test/samenvatting-congestie.test.mjs',
+      'scripts/rapport/test/samenvatting-paragraaf32.test.mjs',
+      'scripts/rapport/test/samenvatting-kerncijfers.test.mjs',
+    ],
     review: null,
-    afhankelijk: ['NIV-01'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'vier kerncijfers met herkomst, transportcapaciteit vóór de netbeheerdersnaam, kernzin per congestierichting. De aanbevolen vervolgstap en de ontbrekende gegevens staan er nog niet expliciet',
+    afhankelijk: ['NIV-01'], status: STATUS.LOKAAL_OPERATIONEEL,
+    /* HET OUDE BEWIJSVELD WAS VEROUDERD, en dat is gemeten en geen verwijt. Er
+       stond "De aanbevolen vervolgstap en de ontbrekende gegevens staan er nog
+       niet expliciet"; op 5 december 2026 draagt `commercieelBlok()` beide als
+       eigen rij ('Aanbevolen vervolgstap', 'Nog nodig van u') en toetst
+       samenvatting-paragraaf32.test.mjs dat op alle vijf de paden — 63 toetsen,
+       alle groen. Wat er WEL ontbrak was het eerste punt van §32. */
+    bewijs: 'vier kerncijfers met herkomst, transportcapaciteit vóór de netbeheerdersnaam, kernzin per congestierichting; de aanbevolen vervolgstap en de nog benodigde gegevens staan als eigen rij op blad 1, op alle vijf de paden (63 toetsen). Gemeten 5 december 2026 op de twaalf commerciële voorbeelden: het kerncijferblok van de eerste inhoudspagina was in VIJF gevallen uitsluitend administratief — 01, 02 en 04 alleen Netbeheerder, 08 en 10 Netbeheerder plus Bouwjaar — en dat is precies wat de slotregel van §32 uitsluit. omgevingscijfers() haalt nu de gebiedstelling (93.277 panden), het portefeuilletotaal (121 panden, 245.741 m² dak) en de woningmaten naar blad 1, uit gebiedModule() en portefeuilleModule() zelf. Na de reparatie draagt 12 van de 12 minstens één niet-administratief kerncijfer; mutatieproef met omgevingscijfers() uit: 24 van 32 toetsen groen, 8 rood',
   },
   {
     id: 'RPT-02', herkomst: 'FC §30', prioriteit: PRIORITEIT.P2,
     beschrijving: 'Rapportagelengtes binnen de gestelde bandbreedtes per type',
     acceptatie: 'geen essentiële informatie verwijderd om een limiet te halen',
-    implementatie: ['scripts/rapport/contracten.mjs', 'scripts/rapport/render.mjs'],
-    test: ['scripts/rapport/test/bladvoorschot.test.mjs', 'scripts/rapport/test/bladkeuring.test.mjs'],
+    implementatie: [
+      'scripts/rapport/contracten.mjs', 'scripts/rapport/render.mjs',
+      'scripts/rapport/bladkeuring.mjs', 'scripts/rapport/keur-bladen.mjs',
+    ],
+    test: [
+      'scripts/rapport/test/bladvoorschot.test.mjs', 'scripts/rapport/test/bladkeuring.test.mjs',
+      'scripts/rapport/test/bandhaalbaarheid.test.mjs',
+    ],
     review: null,
     afhankelijk: ['RPT-01'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'BLADGRENZEN per type met binnenBladgrens(); de bladvuller respecteert het voorschot. De gemeten lengtes liggen nog boven de band',
+    /* DE KEUZE DIE REVIEWBEVINDING 26 VROEG, IS GEMAAKT EN STAAT HIER MET
+       GETALLEN. Wat openstaat is de bladvuller van render.mjs, en dat is een
+       meetronde op zichzelf — vandaar GEDEELTELIJK en niet operationeel. */
+    bewijs: 'BLADGRENZEN per type met binnenBladgrens(), aangeroepen door bladkeuring.mjs op het echte bladaantal van de PDF. De band volgt sinds 5 december de SOORT van §30 en niet de sleutel: een kantoorpand, industrieel pand, logistiek centrum, supermarkt en winkelcentrum zijn bedrijfspanden, een bedrijventerrein is een gebiedsrapportage. Gemeten dekking 5 van 12 → 16 van 19 commerciële documenten tegen een band; de drie zonder band zijn vve, portefeuille en corporatiebezit, en §30 geeft die geen getal. KEUZE: de band is niet verkeerd — §30 geeft die getallen zelf — en de rapporten zijn te lang. bandhaalbaarheid() zegt per document welk van de twee: 14 van de 16 zijn VERSNIPPERING (de inhoud past bij volle bezetting binnen de band; het wit niet) en 2 zijn TE_VEEL_INHOUD (appartement, 105 en 268 mm moeten naar de technische bijlage). De inhoudsmaat komt uit de PDF zelf via bezetteHoogte(), niet uit een parameter. Uitgevoerd: de dakgrafiek van blad 1 is naar de bijlage — drie documenten een blad korter (05, 09, 20: 11 → 10 inhoudsbladen), vier korter zonder bladwinst, geen document langer, bladkeuring 0 fouten over 40 documenten. NIET GEDAAN: de versnippering zelf; die zit in de bladvuller van render.mjs en vraagt een eigen meetronde met een eigen faalmodus (een blad zonder voetregel)',
   },
   {
     id: 'RPT-03', herkomst: 'FC §31', prioriteit: PRIORITEIT.P1,
@@ -423,11 +442,19 @@ export const REQUIREMENTS = [
     id: 'RPT-04', herkomst: 'FC §33', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Vijftien representatieve commerciële voorbeeldrapportages plus voorbeelden van de niveauovergangen',
     acceptatie: 'weigeringsrapportages tellen niet mee; elke PDF-pagina visueel gecontroleerd',
-    implementatie: ['scripts/rapport/cli.mjs'],
-    test: ['scripts/rapport/test/bladkeuring.test.mjs'],
+    implementatie: [
+      'scripts/rapport/cli.mjs', 'scripts/rapport/contracten.mjs',
+      'data/voorbeeld/corporatiebezit-voorbeeld.csv',
+    ],
+    test: ['scripts/rapport/test/bladkeuring.test.mjs', 'scripts/rapport/test/paragraaf33.test.mjs'],
     review: null,
     afhankelijk: ['NIV-03', 'RPT-02'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'veertien voorbeelden 14/14 PASS, waarvan drie weigeringen — dus elf commerciële. Vier van de vijftien gevraagde typen ontbreken en de niveauovergangen bestaan nog niet',
+    /* DE OUDE TELLING WAS OP DRIE PUNTEN ONJUIST, en alle drie kwamen uit een
+       telling met de hand: er waren twee weigeringen en niet drie, twaalf
+       commerciële en niet elf, en acht ontbrekende posten en niet vier. Daarom
+       is de telling nu een contract (PARAGRAAF33 + PARAGRAAF33_DEKKING) met
+       een poort die hem tegen VOORBEELDEN kruist. */
+    bewijs: 'eenentwintig voorbeelden, 19 GEREED en 2 ONVOLDOENDE_DATA (de twee bedoelde weigeringen), EINDOORDEEL PASS; bladkeuring over de set: 40 documenten, 0 fouten. Dekking van §33 gemeten via PARAGRAAF33_DEKKING: 14 van de 15 posten. Zeven voorbeelden erbij op 5 december 2026 — kleine gemeente (Rozendaal), industriebedrijf (Westervoortsedijk 73 Arnhem, BAG industriefunctie, 7.317 m² dak), logistiek centrum (Vossenbeemd 101 Helmond, industrie + kantoorfunctie, 7.194 m²), supermarkt (Nieuwe Aamsestraat 44a Elst, winkelfunctie, 2.053 m²), woningcorporatie (corporatiebezit MET objectlijst, 90 verzonnen regels), collectief energieproject (intentie collectieve-verkenning) en individuele netcongestieanalyse (intentie netcongestieanalyse). De twee intentievoorbeelden verschillen aantoonbaar van hun tegenhanger: eigen dataversie, eigen md5 en een eigen blok respectievelijk een andere rangorde. NIVEAUOVERGANGEN levert drie documenten over één object met drie dataversies: haalbaar t/m niveau 1, 2 en 3, en 0 → 1 → 2 van de 12 oplossingen met al hun benodigde gegevens; mutatieproef met de aansluiting uit: één dataversie op drie documenten en 3 toetsen rood. NIET GEDEKT: woonplaats — GEBIEDSSOORTEN draagt gemeente, wijk en buurt, en gebieden/stelsels.mjs kent voor woonplaats geen stelsel en dus geen grensbron; zonder grensgeometrie is er geen BAG-telling. NIET GEDAAN: de visuele controle van elke PDF-pagina die §33 ook vraagt; de geometrische bladkeuring is gedraaid, een beeldcontrole niet',
   },
 
   /* ================================================ F · AUTOMATISERING == */

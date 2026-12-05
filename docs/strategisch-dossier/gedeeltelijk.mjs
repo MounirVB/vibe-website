@@ -168,21 +168,56 @@ export const CLASSIFICATIE = {
       + 'zijn groen',
   },
   'RPT-01': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'de aanbevolen vervolgstap en de ontbrekende gegevens staan niet expliciet in de '
-      + 'managementsamenvatting',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond hier zei "de aanbevolen vervolgstap en de ontbrekende '
+      + 'gegevens staan niet expliciet in de managementsamenvatting", en dat was VEROUDERD: '
+      + '`commercieelBlok()` draagt beide als eigen rij — "Aanbevolen vervolgstap" en "Nog nodig '
+      + 'van u" — op alle vijf de paden van `kernzin()`. Wat er WEL ontbrak is het EERSTE punt '
+      + 'van §32: vijf van de twaalf commerciële voorbeelden openden met uitsluitend '
+      + 'administratieve kerncijfers (01, 02 en 04 alleen Netbeheerder; 08 en 10 Netbeheerder '
+      + 'plus Bouwjaar). Dat is in dezelfde ronde gerepareerd met `omgevingscijfers()`.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'de twaalf voorbeelden herbouwd uit hun momentopname en het kerncijferblok van '
+      + 'de eerste inhoudspagina geteld: vóór 7 van 12 met een niet-administratief cijfer, na '
+      + '12 van 12. samenvatting-paragraaf32.test.mjs 63/63 en '
+      + 'samenvatting-kerncijfers.test.mjs 36/36; mutatieproef met omgevingscijfers() uit: 8 rood',
   },
   'RPT-02': {
     reden: 'IMPLEMENTATIE',
-    grond: 'de gemeten rapportagelengtes liggen boven de gestelde bandbreedte',
-    gemeten_in_deze_sessie: false,
+    grond: 'de gemeten rapportagelengtes liggen boven de gestelde bandbreedte. De KEUZE die '
+      + 'reviewbevinding 26 vroeg is op 5 december 2026 gemaakt en gemeten: de band is niet '
+      + 'verkeerd — §30 geeft die getallen zelf — en van de zestien documenten met een band zijn '
+      + 'er veertien te lang door VERSNIPPERING in de bladvuller en twee door TE_VEEL_INHOUD. '
+      + 'Wat openstaat is de bladvuller van render.mjs: hij schuift een module die drie '
+      + 'millimeter over het bladbudget gaat in zijn geheel door. Dat is een eigen meetronde met '
+      + 'een eigen faalmodus (een blad zonder voetregel en een bladnummering die niet meer '
+      + 'klopt) en hij valt buiten het pakket rapportkwaliteit.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/rapport/keur-bladen.mjs over de set van 21: 16 documenten '
+      + 'BOVEN_STREEF, oorzaken VERSNIPPERING=14 TE_VEEL_INHOUD=2, en 105 respectievelijk 268 mm '
+      + 'die naar de technische bijlage hoort. De dakgrafiek is in dezelfde ronde verplaatst: '
+      + 'drie documenten een blad korter',
   },
   'RPT-04': {
+    /* IMPLEMENTATIE en niet ONTWERPBESLUIT: er valt geen keuze te maken, er
+       ontbreekt code — een gebiedssoort met een grensbron. Dat die code in de
+       gebiedenlaag staat en niet in de rapportagelaag, maakt hem niet extern. */
     reden: 'IMPLEMENTATIE',
-    grond: 'vier van de vijftien gevraagde voorbeeldtypen ontbreken en de niveauovergangen bestaan '
-      + 'nog niet',
-    gemeten_in_deze_sessie: false,
+    grond: 'veertien van de vijftien gevraagde voorbeeldtypen zijn op 5 december 2026 gedekt en '
+      + 'de niveauovergangen bestaan als drie documenten over één object. Wat ONTBREEKT is '
+      + '§33-post 3, de woonplaats, en de grond daarvoor is een ontbrekende LAAG en geen '
+      + 'ontbrekend voorbeeld: `GEBIEDSSOORTEN` in engine.mjs draagt gemeente, wijk en buurt, '
+      + 'en `gebieden/stelsels.mjs` kent voor woonplaats geen stelsel en dus geen grensbron. '
+      + 'Zonder grensgeometrie is er niets om een BAG-telling op te doen. Een gebiedssoort met '
+      + 'een grensbron toevoegen raakt de gebiedenlaag en de CBS-adapter, en die vallen buiten '
+      + 'het pakket rapportkwaliteit. Daarnaast vraagt §33 een VISUELE controle van elke '
+      + 'PDF-pagina; de geometrische bladkeuring is gedraaid, een beeldcontrole niet.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/rapport/cli.mjs --voorbeelden: 21 documenten, 19 GEREED, 2 '
+      + 'ONVOLDOENDE_DATA, PASS; keur-bladen over die set 40 documenten 0 fouten; '
+      + '--niveauovergangen: 3 documenten met 3 dataversies en haalbaar t/m niveau 1, 2 en 3. '
+      + 'paragraaf33.test.mjs 29/29',
   },
   'AUT-02': {
     reden: 'ACCEPTATIE',
