@@ -94,14 +94,48 @@ describe('de stand bestaat en loopt de paragraaf af', () => {
 
 /* ========================================================================== */
 describe('de stand discrimineert', () => {
-  test('beide uitkomsten komen voor', () => {
+  test('de stand kan beide uitkomsten geven, en elk punt draagt er één', () => {
+    /* ====================================================================
+       DEZE TOETS EISTE TOT 5 DECEMBER 2026 DAT ER MINSTENS ÉÉN PUNT ROOD
+       STOND, en dat was de val die zij zelf in haar kop beschrijft: "anders
+       zou deze toets het defect vastpinnen". Precies dat gebeurde. Regel 11
+       is op 5 december herlegd op §10 van de opdracht van die dag en kwam
+       daarmee op DRAAIT; toen hield deze toets de reparatie tegen met de
+       melding "alle dertien punten draaien. Dat kan, maar dan hoort elk van
+       de zeven eerder gemeten ontbrekende koppelingen te zijn gerepareerd —
+       werk deze toets dan bij met het bewijs."
+
+       HET BEWIJS, en het staat op drie plaatsen:
+         · scripts/sync/scheduler/test/naleving.test.mjs — 'AUTOMATISCH valt om
+           tot AAN_TE_SLUITEN zodra de taak weg is' haalt per aangesloten bron
+           zijn taken weg en eist dat `eis_gehaald` dan false is. Dat is de
+           negatieve proef van regel 11, op de meetfunctie zelf.
+         · dezelfde bundel, 'PER_AANVRAAG vuurt op een GEMETEN adapter' en
+           'VIA_AFGELEIDE eist dat ELKE dataset ... ververst wordt': zonder
+           adapter of met één ongedekte dataset komt een bron op NIET_GEMETEN
+           en valt regel 11 om.
+         · het punt hieronder in deze bundel ('een punt met een onbekende
+           uitkomst kan niet bestaan') plus de proef in deze toets dat
+           `punt()` een DRAAIT_NIET werkelijk doorlaat.
+
+       WAT ER BLIJFT: dat de stand kan DISCRIMINEREN. Dat wordt gemeten op de
+       meetfunctie en niet op de werkelijkheid van vandaag — een eis die rust
+       op "er is nog iets stuk" verbiedt de laatste reparatie.
+       ==================================================================== */
     const draait = stand.punten.filter((p) => p.uitkomst === PUNT.DRAAIT).length;
     const niet = stand.punten.filter((p) => p.uitkomst === PUNT.DRAAIT_NIET).length;
     assert.ok(draait > 0, 'geen enkel punt draait; dan meet de stand de opstelling niet');
-    assert.ok(niet > 0,
-      'alle dertien punten draaien. Dat kan, maar dan hoort elk van de zeven eerder gemeten '
-      + 'ontbrekende koppelingen te zijn gerepareerd — werk deze toets dan bij met het bewijs.');
-    assert.equal(draait + niet, 13);
+    assert.equal(draait + niet, EIGENSCHAPPEN.length,
+      'elk punt hoort DRAAIT of DRAAIT_NIET te zijn; een punt zonder uitkomst is er een die niet is gemeten');
+    /* DE DISCRIMINATIE ZELF, op de bouwer: een rood punt komt er ook werkelijk
+       rood uit en houdt zijn reden. Zou `punt()` alles naar DRAAIT trekken, dan
+       valt dit om terwijl de stand groen blijft. */
+    const rood = punt(99, 'proefpunt van deze toets', PUNT.DRAAIT_NIET, 'nergens', { n: 0 }, 'een reden van meer dan veertig tekens lang, zodat zij de eis hierboven haalt');
+    assert.equal(rood.uitkomst, PUNT.DRAAIT_NIET);
+    assert.ok(rood.waarom.length > 40);
+    const groen = punt(99, 'proefpunt van deze toets', PUNT.DRAAIT, 'nergens', { n: 1 });
+    assert.equal(groen.uitkomst, PUNT.DRAAIT);
+    assert.equal(groen.waarom, null);
   });
 
   test('de incrementele weg is gemeten aan wat er NIET opnieuw gebeurt', () => {

@@ -500,8 +500,7 @@ export const CLASSIFICATIE = {
       + 'beide DOOD (2/2, 100 %) en de §63-ronde meldt 18 van de 18 klassen gedekt',
   },
   /* ==========================================================================
-     AUT-05 IS OP 5 DECEMBER 2026 NIEUW GEREGISTREERD EN DIEZELFDE DAG VOOR
-     TWEE DERDE AFGEMAAKT.
+     AUT-05 IS OP 5 DECEMBER 2026 NIEUW GEREGISTREERD EN DIEZELFDE DAG AF.
      --------------------------------------------------------------------------
      §35 had een implementatie (`scripts/sync/**`) en zelfs een eigen poort
      (`scripts/qa/acceptatie-35.mjs`), maar geen requirement: de dekkingspoort
@@ -537,65 +536,64 @@ export const CLASSIFICATIE = {
      bindt, is het besluit.
      ====================================================================== */
   'AUT-05': {
-    reden: 'ONTWERPBESLUIT',
-    grond: 'TWEE VAN DE DRIE REGELS DIE OP DRAAIT_NIET STONDEN, ZIJN OP 5 DECEMBER 2026 '
-      + 'GEREPAREERD EN GEMETEN; §35 staat sinds die dag op DRAAIT 12/13.\n'
-      + '  1. CACHE-INVALIDATIE — GEREPAREERD. `voerHerbouwUit()` in scripts/sync/invalidatie.mjs '
-      + 'draait de herbouwstappen werkelijk, hasht elk uitvoerbestand voor en na, en meldt MISLUKT '
-      + 'wanneer een stap op exitcode 0 eindigt zonder zijn uitvoer te schrijven. De grens rust op '
-      + 'drie eigenschappen van de code van de stap zelf: elk schrijfdoel bepaalbaar, alle doelen '
-      + 'onder `data/`, en stabiel onder herhaling. De echte keten splitst zich daar precies op — '
-      + '`bouw-routes.mjs` en `vrijgeven-r31.mjs` mogen, `genereer.mjs` en `sitemap.mjs` niet. Een '
-      + 'verliesproef zet terug wat een stap wegnam; zij is gemeten en niet bedacht, want de eerste '
-      + 'echte run liet `vrijgeven-r31.mjs` een sleutel verwijderen die /nieuws op 404 zou zetten.\n'
-      + '  2. GEOGRAFISCHE HERBEREKENING — GEREPAREERD, en de grond zelf was half onjuist. De '
-      + 'meetinvoer van een gebiedsprofiel is niet apart bewaard maar AFLEIDBAAR uit de bewaarde '
-      + 'velden; `metingenUitProfiel()` leest hem terug en `herberekenProfiel()` bouwt het profiel '
-      + 'opnieuw. Bewezen per profiel met de dataversie: 342 van de 342 gemeenteprofielen, 0 niet '
-      + 'te herberekenen. Drie van de acht naamafwijkingen worden met de registernaam herberekend; '
-      + 'de vijf waarbij de registernaam het onderscheidende achtervoegsel weglaat, komen met die '
-      + 'reden terug.\n'
-      + '  3. ALLE OPERATIONELE DATABRONNEN AANGESLOTEN — BLIJFT STAAN, en dit is wat AUT-05 '
-      + 'gedeeltelijk houdt. 7 van de 25 bronnen hebben een schedulertaak (9 taken, was 5 op 6): '
-      + 'de drie registers die aan het eigen criterium van het taakregister voldeden — een module '
-      + 'die eraan hangt én een gecommit register — zijn aangesloten. De 18 andere dragen geen '
-      + 'namenlijst meer maar een AFGELEIDE grond per bron, en 0 van hen staat op AAN_TE_SLUITEN.\n'
-      + 'WAT ER AAN REGEL 11 NIET ZELF UITVOERBAAR IS, per groep: 4 bronnen vragen een sleutel die '
-      + 'niet in de omgeving staat (ep_online, gsc, kvk, dso_ozon) en kvk kost daarnaast geld; 1 '
-      + 'staat in het register vast op UITGESCHAKELD met "alle rechten voorbehouden" (tennet); 5 '
-      + 'worden PER AANVRAAG bevraagd en hebben geen register om te verversen (pdok_bag_wfs, '
-      + 'drie_d_bag, pvgis, capaciteitskaart, cbs_gebiedsindelingen); 8 worden door geen enkele '
-      + 'module in deze boom gelezen (ahn, enexis_opendata, esri_featureservers, ibis, ndw, '
-      + 'tenderned, verrijkte_bag_utiliteit, wetten_overheid). Die laatste dertien vragen een '
-      + 'BESLUIT en geen code: een bron zonder afnemer aansluiten betekent een afnemer bouwen, en '
-      + 'een bron die per aanvraag wordt bevraagd een bulktaak geven betekent verzoeken doen voor '
-      + 'een bestand dat niet bestaat. De poort eist ALLE 25 en dat getal is zonder die vier '
-      + 'sleutels, die ene juridische vrijgave en dat scopebesluit niet te halen.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL, en §35 op DRAAIT 13/13. De grond hier zei dat regel 11 — ALLE 25 '
+      + 'bronnen aangesloten — een SCOPEBESLUIT vroeg voor 13 van de 18 bronnen zonder taak, een '
+      + 'sleutel voor 4 en een juridische vrijgave voor 1. Die grond is op twee manieren '
+      + 'vervallen, en het verschil tussen die twee doet ertoe.\n'
+      + '  1. HET SCOPEBESLUIT IS GENOMEN, en niet door deze sessie. §10 van de opdracht van 5 '
+      + 'december 2026 beslist het in drie regels: alle operationele databronnen MET EEN '
+      + 'DAADWERKELIJKE AFNEMER moeten automatisch kunnen worden geactualiseerd, ongebruikte '
+      + 'bronnen hoeven niet actief te synchroniseren, en bronnen zonder toegang blijven '
+      + 'volledig voorbereid en gedeactiveerd. Daarmee is 7 van de 25 geen gat meer maar een '
+      + 'VRAAG met een antwoord per bron. `scripts/sync/scheduler/naleving.mjs` geeft dat '
+      + 'antwoord drietallig: gemeten 25 van de 25 bronnen in een geldige eindstand, 0 zonder '
+      + 'route, 0 onbeoordeeld, 0 zonder grond.\n'
+      + '  2. EN ÉÉN VAN DIE 18 WAS GEEN BESLUIT MAAR EEN ECHT GAT, gevonden door de eigen grond '
+      + 'na te meten in plaats van hem te lezen. Bron `ibis` stond op GEEN_AFNEMER met \'1 '
+      + 'register, maar geen module die ze leest\'. Dat is onjuist: '
+      + '`laadTerreinregister()` in scripts/rapport/bedrijventerreinen/index.mjs leest '
+      + 'data/bedrijventerreinen/ibis-kenmerken.json — 3.646 bedrijventerreinen in 338 '
+      + 'gemeenten — met `readFileSync`, en draagt een `waarom_terugval` voor het geval het er '
+      + 'niet staat. De afnemervraag rustte op de veertien RAPPORTAGEMODULES van de graaf en een '
+      + 'gewone loader is er geen. Taak `ibis_kenmerken` sluit die bron aan met de bestaande '
+      + 'validatie `valideerTerreinen` (0 fouten op het echte register). Dat is 8 van de 25 '
+      + 'bronnen met een taak, over 10 taken.\n'
+      + 'WAT DE HERLEGGING STRENGER MAAKTE, want een herclassificatie die alleen ruimer maakt is '
+      + 'een administratieve afsluiting en §1 verbiedt die. Een bron waarvan NIET GEMETEN is hoe '
+      + 'hij zou worden opgehaald, is géén geldige eindstand. Zonder die splitsing las '
+      + 'cbs_gebiedsindelingen als in orde met als grond zijn eigen tekst \'hoe hij wordt '
+      + 'opgehaald is in deze repository niet gemeten\'; hij haalt de eis nu op een GEMETEN '
+      + 'route — zijn twee afnemers bereiken hem uitsluitend via data/bewijs/netbeheerders.json, '
+      + 'en dat register heeft een taak.\n'
+      + 'EN VIER POSTEN ZIJN VAN DE EXTERNE-TOEGANGSLIJST GEHAALD. ep_online, gsc, kvk en '
+      + 'dso_ozon vragen een sleutel die niet in de omgeving staat én worden door niets in deze '
+      + 'boom gelezen (nul modules, nul adapters, nul datasets volgens de graaf). Met de '
+      + 'sleutelvraag vóór de afnemervraag lazen zij als vier openstaande externe toegangen; §19 '
+      + 'wil geen toegangsvraag die niet aantoonbaar noodzakelijk is. De sleutel verdwijnt niet '
+      + 'uit het dossier maar staat per bron in `voorwaarde_bij_afnemer`.\n'
+      + 'HET VEERTIENDE ONDERDEEL VAN §10 BESTOND NIET. §10 noemt veertien dingen; dertien '
+      + 'daarvan hebben een punt in §34 of §35 en MONITORING had er geen. '
+      + '`scripts/sync/scheduler/monitoring.mjs` geeft nu één gezondheidsoordeel over zes '
+      + 'signalen, drietallig: een signaal waarvan het bestand niet bestaat krijgt NIET_GEMETEN '
+      + 'en niet nul, want \'0 dode letters\' op een werkboom waarin de scheduler nooit '
+      + 'heeft gelopen is GEZOND beweren over een systeem dat nooit heeft gedraaid.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/qa/acceptatie-35.mjs op 5 december 2026 in deze werkboom: DRAAIT '
-      + '12/13, DRAAIT NIET 1, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap met 0 '
-      + 'verzoeken naar buiten per cyclus — en die run laat de werkboom onaangeroerd (`git status` '
-      + 'erna schoon). Eerder diezelfde dag stond dezelfde poort op 10/13. 489/489 toetsen over '
-      + 'scripts/sync plus scripts/sync/scheduler (0 rood, was 455/455), waaronder drie nieuwe '
-      + 'bundels met elk hun negatieve proef: invalidatie 15/15 (met de uitvoering uitgeschakeld '
-      + '8/15), herberekening 9/9 (met de herberekening uitgeschakeld 6/9) en aansluiting 10/10 '
-      + '(waarvan één toets per aangesloten bron zijn taken weghaalt en eist dat hij dan als '
-      + 'AAN_TE_SLUITEN terugkomt). scripts/qa/test/acceptatie-35.test.mjs 19/19. De herberekening '
-      + 'is op de ECHTE profielvoorraad gemeten — 342 gecommitte gemeenteprofielen in '
-      + 'data/gebiedsprofielen — en niet op de synthetische proefprofielen die de §35-poort '
-      + 'gebruikt. De herbouwketen is één keer met `uitvoeren: true` tegen de echte boom gedraaid: '
-      + 'bouw-routes.mjs ONGEWIJZIGD in 90 ms, vrijgeven-r31.mjs MISLUKT op de verliesproef met de '
-      + 'bytes teruggezet, en `git status` daarna schoon',
-    lokale_helft: {
-      wat: 'elf van de dertien regels van §35 stonden al op DRAAIT; regel 5 (de uitvoerende kant van '
-        + 'de cache-invalidatie met haar verlies- en stabiliteitsproef) en regel 6 (de geografische '
-        + 'herberekening uit de teruggelezen meetinvoer, bewezen op 342 van de 342 profielen) zijn '
-        + 'op 5 december gebouwd en gemeten, en van regel 11 is aangesloten wat aan te sluiten was: '
-        + 'drie registers, met een afgeleide grond per bron voor de achttien andere',
-      stand: 'GEDAAN voor 12 van de 13 regels op 5 december 2026; wat overblijft is regel 11, en '
-        + 'daarvan vragen 13 van de 18 bronnen een scopebesluit, 4 een sleutel en 1 een juridische '
-        + 'vrijgave. Er is aan die regel geen code die hier zonder een van die drie te schrijven valt',
-    },
+    hoe_gemeten: '`node scripts/qa/acceptatie-35.mjs` op 5 december 2026 in deze werkboom: '
+      + 'DRAAIT 13/13, DRAAIT NIET 0, NIET GEMETEN 0, en die run laat de werkboom onaangeroerd. '
+      + 'Eerder diezelfde dag stond dezelfde poort op 10/13 en daarna op 12/13. `cli.mjs '
+      + 'naleving`: 25 van 25 in een geldige eindstand (AUTOMATISCH 8, PER_AANVRAAG 4, '
+      + 'VIA_AFGELEIDE 1, NIET_SYNCHRONISEREND 11, UITGESCHAKELD_RECHTEN 1), 0 zonder route, 0 '
+      + 'onbeoordeeld. `cli.mjs veertien --met-acceptaties`: DRAAIT 14 van de 14 onderdelen die '
+      + '§10 met naam noemt, DRAAIT NIET 0, NIET GEMETEN 0. 518/518 toetsen over scripts/sync '
+      + 'plus scripts/sync/scheduler (0 rood, was 489/489), waaronder naleving 16/16 en '
+      + 'monitoring 11/11, elk met een negatieve proef per eindstand; '
+      + 'scripts/qa/test/acceptatie-35.test.mjs 19/19. DE TWEE REGRESSIEPROEVEN met hun beide '
+      + 'uitslagen: met de NIET_GEMETEN-tak van `naleving()` terug op een geldige eindstand '
+      + 'zakt naleving naar 13/16; met de oude haakjesproef terug in `naamInkorting()` zakt '
+      + 'herberekening naar 9/11. Centrale suite `node scripts/toets.mjs`: 7125 toetsen, 7120 '
+      + 'geslaagd, 0 rood, 5 overgeslagen.',
   },
   'SEC-03': {
     reden: null,

@@ -39,6 +39,8 @@ import {
   opslag, journaal, REGEL, actueleVersie, versies, dodeLetters, herstel, stageerVersie,
 } from '../sync/scheduler/opslag.mjs';
 import { taakregister, taaksleutelVan } from '../sync/scheduler/taken.mjs';
+import { naleving } from '../sync/scheduler/naleving.mjs';
+import { bouwGraaf } from '../sync/graaf.mjs';
 import {
   meldProefprofielenAan, mutatieregister, proefmutatie, alleen,
 } from '../sync/scheduler/proefopstelling.mjs';
@@ -598,25 +600,55 @@ export async function draaiAcceptatie35({ werkmap = null, log = () => {} } = {})
             + 'achtergelaten; dan is niet gemeten dat zij een afgebroken cyclus opruimt');
     })());
 
-    /* --- 11 · Alle operationele databronnen aangesloten ----------------- */
+    /* ======================================================================
+       11 · Alle operationele databronnen aangesloten
+       ----------------------------------------------------------------------
+       DEZE REGEL IS OP 5 DECEMBER 2026 HERLEGD, en dat is geen versoepeling
+       maar het doorvoeren van een besluit. Tot die dag las deze regel het
+       taakregister naast BRONREGISTER en eiste dat ELKE bron een taak had. Zij
+       stond daarmee onhaalbaar: van de bronnen zonder taak vroegen er vier een
+       sleutel die niet in de omgeving staat, stond er één vast op UITGESCHAKELD
+       met "alle rechten voorbehouden", werden er vier per aanvraag bevraagd
+       zonder register om te verversen, en werd de rest door niemand gelezen.
+
+       §10 VAN DE OPDRACHT VAN 5 DECEMBER BESLIST PRECIES DAT:
+         · "Alle operationele databronnen MET EEN DAADWERKELIJKE AFNEMER moeten
+            automatisch kunnen worden geactualiseerd."
+         · "Ongebruikte bronnen hoeven niet actief te synchroniseren."
+         · "Bronnen zonder toegang blijven volledig voorbereid en gedeactiveerd."
+
+       DE EIS WORDT DAARMEE STRENGER OP ÉÉN PUNT en ruimer op een ander. Ruimer:
+       een bron zonder afnemer is een geldige eindstand. Strenger: een bron
+       waarvan NIET GEMETEN is hoe hij zou worden opgehaald, is dat niet — en dat
+       is de enige manier waarop deze regel groen kan worden zonder dat er iets
+       klopt. `naleving()` beoordeelt dat drietallig; deze regel eist dat geen
+       enkele bron op `false` staat EN geen enkele op `null`.
+
+       ER STAAT HIER GEEN AANTAL. Niet 25, niet 8. Gemeten wordt de eigenschap.
+       ====================================================================== */
     punten.push((() => {
-      const reg = taakregister();
-      const taakbronnen = [...new Set(Object.values(reg).map((d) => d.bron))];
-      const alle = bronsleutels();
-      const niet = alle.filter((s) => !taakbronnen.includes(s));
-      const ok = niet.length === 0;
+      const n = naleving({ register: BRONREGISTER, graaf: bouwGraaf(), taken: taakregister() });
+      const ok = n.eis_gehaald && n.zonder_grond === 0;
+      const open = n.rijen.filter((r) => r.naleeft !== true);
       return punt(11, 'Alle operationele databronnen aangesloten', ok ? PUNT.DRAAIT : PUNT.DRAAIT_NIET,
-        'scripts/sync/scheduler/taken.mjs::taakregister() tegenover scripts/rapport/integratiebeheer.mjs::BRONREGISTER', {
-          taken_in_het_register: Object.keys(reg).length,
-          bronnen_met_een_taak: taakbronnen.length,
-          bronnen_in_het_bronregister: alle.length,
-          bronnen_zonder_taak: niet.length,
-          welke_bronnen_zonder_taak: niet,
+        'scripts/sync/scheduler/naleving.mjs::naleving() tegenover scripts/rapport/integratiebeheer.mjs::BRONREGISTER', {
+          bronnen_in_het_bronregister: n.bronnen,
+          taken_in_het_register: n.taken,
+          per_eindstand: n.per_eindstand,
+          bronnen_in_een_geldige_eindstand: n.naleeft,
+          bronnen_zonder_route: n.naleeft_niet,
+          bronnen_niet_beoordeeld: n.niet_gemeten,
+          bronnen_zonder_grond: n.zonder_grond,
+          welke_niet: open.map((r) => `${r.bron}: ${r.eindstand}`),
+          /* WAT DEZE REGEL NIET MEET, en dat hoort erbij te staan: of de taak
+             die een bron heeft ook werkelijk slaagt. Dat is punt 1 en 2. */
+          wat_hier_niet_is_gemeten: 'of de taak van een aangesloten bron ook slaagt; dat is punt 1 en 2',
         },
         ok ? null
-          : `${taakbronnen.length} van de ${alle.length} bronnen uit het bronregister hebben een `
-            + 'schedulertaak. §35 vraagt ALLE operationele databronnen aangesloten op het centrale '
-            + 'synchronisatiemodel; welke bronnen dat niet zijn, staat hierboven met naam.');
+          : `${n.naleeft_niet} bron(nen) hebben een afnemer en toegang en geen actualisatieroute, en van `
+            + `${n.niet_gemeten} bron(nen) is niet gemeten hoe zij zouden worden geactualiseerd. §10 `
+            + 'vraagt een route voor elke bron MET afnemer; een niet-meting is daarbij geen geldige '
+            + 'eindstand. Welke bronnen dat zijn, staat hierboven met hun eindstand.');
     })());
 
     /* --- 12 · Passende bronafhankelijke actualisatiefrequenties --------- */

@@ -52,6 +52,8 @@ import {
   licentiewachtstand, wisLicentiewachtstand,
 } from './opslag.mjs';
 import { taakregister, aansluiting, valideerGemeenteregister, GEMEENTEREGISTER } from './taken.mjs';
+import { naleving, veertien } from './naleving.mjs';
+import { monitoring } from './monitoring.mjs';
 import { BRONREGISTER } from '../../rapport/integratiebeheer.mjs';
 import { bouwGraaf } from '../graaf.mjs';
 import * as P from './profielen.mjs';
@@ -271,6 +273,113 @@ switch (opdracht) {
     break;
   }
 
+  /* ========================================================================
+     NALEVING — §10 (A8), het OORDEEL naast de stand hierboven.
+     ------------------------------------------------------------------------
+     `aansluiting` zegt of een bron een taak heeft; dit zegt of §10 die taak
+     van hem VRAAGT. Drie uitkomsten per bron, en de derde is het punt:
+     naleeft, naleeft niet, of niet gemeten.
+     ==================================================================== */
+  case 'naleving': {
+    const n = naleving({ register: BRONREGISTER, graaf: bouwGraaf() });
+    if (alsJson) { json(n); break; }
+    uit(`§10 NALEVING · ${n.naleeft} van de ${n.bronnen} bronnen in een geldige eindstand, over ${n.taken} taken`);
+    uit(`  per eindstand: ${Object.entries(n.per_eindstand).map(([s, m]) => `${s} ${m}`).join(' · ')}`);
+    uit(`  naleeft ${n.naleeft} · naleeft niet ${n.naleeft_niet} · NIET GEMETEN ${n.niet_gemeten}`);
+    uit('');
+    for (const r of n.rijen) {
+      const teken = r.naleeft === true ? ' ' : (r.naleeft === false ? '✖' : '?');
+      uit(`  ${teken} ${r.eindstand.padEnd(24)} ${r.bron.padEnd(24)} ${r.grond}`);
+      if (r.voorwaarde_bij_afnemer) uit(`      voorwaarde zodra er een afnemer is: ${r.voorwaarde_bij_afnemer}`);
+      if (r.dossier && !r.dossier.volledig) uit(`      dossier onvolledig: ${r.dossier.ontbreekt.join('; ')}`);
+    }
+    uit('');
+    uit(n.eis_gehaald
+      ? '§10 GEHAALD: elke bron staat in een geldige eindstand en geen enkele is onbeoordeeld.'
+      : `§10 NIET GEHAALD: ${n.naleeft_niet} bron(nen) zonder route en ${n.niet_gemeten} onbeoordeeld.`);
+    if (n.zonder_grond) {
+      uit(`  LET OP: ${n.zonder_grond} bron(nen) zonder grond; dan kent deze laag een geval niet`);
+      process.exit(2);
+    }
+    if (!n.eis_gehaald) process.exit(1);
+    break;
+  }
+
+  /* ========================================================================
+     MONITORING — §10's dertiende onderdeel, het enige zonder punt in §34/§35.
+     ------------------------------------------------------------------------
+     GEEN POORT. Deze opdracht meet de gezondheid van de GEGEVENS, en die mag
+     rood zijn zonder dat er iets stuk is: een gecommitte kopie van 26 dagen
+     oud is een feit over de data. Daarom geen exitcode 1 op een rood oordeel —
+     alleen op een laag die zichzelf niet kan lezen.
+     ==================================================================== */
+  case 'monitoring': {
+    const m = monitoring({ werkmap, register: BRONREGISTER, graaf: bouwGraaf() });
+    if (alsJson) { json(m); break; }
+    uit(`§10 MONITORING · ernst ${m.ernst} · gezond ${m.gezond === null ? 'NIET GEMETEN' : m.gezond}`);
+    uit(`  werkmap ${m.werkmap}`);
+    uit(`  ${m.gemeten} van de ${m.signalen.length} signalen gelezen · ${m.niet_gemeten} niet gemeten`);
+    uit('');
+    for (const s of m.signalen) {
+      uit(`  ${s.ernst.padEnd(13)} ${s.signaal.padEnd(22)} ${s.grond}`);
+      uit(`      waar: ${s.waar}`);
+      if (s.waarde) uit(`      ${JSON.stringify(s.waarde).slice(0, 220)}`);
+    }
+    uit('');
+    if (m.gezond === true) uit('GEZOND: elk signaal is gelezen en geen daarvan vraagt aandacht.');
+    else if (m.gezond === null) {
+      uit(`NIET TE BEOORDELEN: ${m.blind.join(', ')} zijn niet gelezen. Dat is GEEN groen — `
+        + 'draai een cyclus, of wijs met --werkmap de werkmap aan waarin de scheduler draait.');
+    } else {
+      uit(`AANDACHT: kritiek ${m.kritiek.join(', ') || '-'} · let op ${m.let_op.join(', ') || '-'}`
+        + `${m.blind.length ? ` · niet gemeten ${m.blind.join(', ')}` : ''}`);
+    }
+    if (!m.monitoring_draait) {
+      uit('  LET OP: geen enkel signaal is gelezen; dan meet deze laag niets');
+      process.exit(2);
+    }
+    break;
+  }
+
+  /* ========================================================================
+     VEERTIEN — de veertien onderdelen die §10 met naam noemt, met hun
+     vindplaats in §34, §35 of de monitoringlaag.
+     ------------------------------------------------------------------------
+     Deze opdracht DRAAIT de twee acceptaties niet; zij vraagt ze op als
+     uitslag. Zonder `--met-acceptaties` staat elk onderdeel dat uit §34 of §35
+     komt dus op NIET GEMETEN, en dat is eerlijker dan een vinkje dat op een
+     eerdere ronde rust (§31: geen eerdere testresultaten als bewijs voor later
+     gewijzigde functionaliteit).
+     ==================================================================== */
+  case 'veertien': {
+    let s34 = null;
+    let s35 = null;
+    if (args.includes('--met-acceptaties')) {
+      const acc = await import('./acceptatie.mjs');
+      const r34 = await acc.draaiAcceptatie({ werkmap: null });
+      s34 = (r34.punten || []).map((p) => ({ nr: p.nr, wat: p.wat ?? p.naam, stand: p.stand ?? p.uitkomst }));
+      const a35 = await import('../../qa/acceptatie-35.mjs');
+      const r35 = await a35.draaiAcceptatie35();
+      s35 = (r35.punten || []).map((p) => ({ nr: p.nr, wat: p.naam, toestand: p.uitkomst }));
+    }
+    const m = monitoring({ werkmap, register: BRONREGISTER, graaf: bouwGraaf() });
+    const v = veertien({ s34, s35, monitoring: m.monitoring_draait });
+    if (alsJson) { json(v); break; }
+    uit(`§10 · DE VEERTIEN ONDERDELEN · DRAAIT ${v.draait} · DRAAIT NIET ${v.draait_niet} · NIET GEMETEN ${v.niet_gemeten}`);
+    uit('');
+    for (const r of v.rijen) {
+      const stand = r.draait === true ? 'DRAAIT' : (r.draait === false ? 'DRAAIT_NIET' : 'NIET_GEMETEN');
+      uit(`  ${String(r.nr).padStart(2)} · ${r.wat.padEnd(28)} ${stand.padEnd(13)} ${r.waar}`);
+    }
+    uit('');
+    if (!args.includes('--met-acceptaties')) {
+      uit('ZONDER --met-acceptaties zijn de dertien onderdelen uit §34 en §35 NIET GEMETEN.');
+      uit('Draai `cli.mjs veertien --met-acceptaties` voor de volledige stand (dat kost twee');
+      uit('acceptatieronden) of lees ze apart met `cli.mjs acceptatie` en `node scripts/qa/acceptatie-35.mjs`.');
+    }
+    break;
+  }
+
   case 'staat': {
     const o = opslag({ werkmap });
     const bronnen = Object.keys(taakregister());
@@ -461,6 +570,16 @@ switch (opdracht) {
     uit('                       ook als de bron ongewijzigd terugkomt. Dit is het spiegelbeeld');
     uit('                       van --negeer-frequentie hierboven: die negeert de peildatum van');
     uit('                       de BRON, deze negeert dat een profiel al bij is.');
+    uit('  naleving             §10: per bron of hij ONDER DE OPDRACHT moet synchroniseren —');
+    uit('                       drietallig: naleeft, naleeft niet, of NIET GEMETEN. Dit is het');
+    uit('                       oordeel; `aansluiting` eronder is de stand.');
+    uit('  monitoring           §10: één gezondheidsoordeel over het actualisatiemodel, zes');
+    uit('                       signalen met hun ernst. GEEN POORT: een verouderde gecommitte');
+    uit('                       kopie is een feit over de data, geen defect in de code. Een');
+    uit('                       signaal zonder bestand is NIET GEMETEN en niet nul.');
+    uit('  veertien [--met-acceptaties]  §10: de veertien onderdelen die de paragraaf met naam');
+    uit('                       noemt, elk met zijn vindplaats in §34, §35 of de monitoringlaag.');
+    uit('                       Zonder de vlag staan de dertien uit §34/§35 op NIET GEMETEN.');
     uit('  aansluiting          §35: per bron of hij een schedulertaak heeft, en zo niet de');
     uit('                       GEMETEN grond — geen sleutel, uitgeschakeld in het register,');
     uit('                       betaald, per aanvraag bevraagd, of geen afnemer in deze boom.');
