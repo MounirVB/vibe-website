@@ -1,0 +1,423 @@
+/*
+  DE TOETS OP DE §5-VERANTWOORDING VAN DE 303 GATEN
+
+  De verantwoording is het soort ding dat in deze repository het vaakst stil is
+  verouderd: een tabel met een oordeel per regel, waar de werkelijkheid onder
+  wegbeweegt. NET-01 en GEO-01 stonden op GEDEELTELIJK terwijl hun werk al
+  gedaan was. Dertien van de 53 clusters die ronde 3 openliet, bleken bij
+  nameting gedicht.
+
+  Deze toets meet daarom twee dingen, en het tweede is het belangrijkste:
+
+    1. de tabel is VOLLEDIG en CONSISTENT — 303 regels, precies één klasse per
+       gat, elk bewijs bestaat, elke pakketnaam bestaat, geen dubbele kring
+    2. de CONTROLE die veroudering vindt, VINDT WERKELIJK IETS. Zij wordt op
+       zelfgebouwde regels gedraaid waarin elk defect één keer voorkomt. Zonder
+       die spiegel bewijst een groene tabel alleen dat er niets wordt gemeten.
+*/
+
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  KLASSEN, PAKKETTEN, UITSLUITINGEN_26, SONDESOORTEN, RONDECOMMITS,
+  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN,
+  verantwoord, controleer, verouderd, draaiSonde,
+} from '../verantwoording.mjs';
+import { REGISTER, CLUSTERS, boekhouding } from '../gaten/herkomst.mjs';
+import { zonderCommentaar, zonderTekenreeksen } from '../../../scripts/qa/statisch.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const V = verantwoord();
+
+describe('de zes klassen', () => {
+  test('de vijf van §5 staan er, met de zesde erbij en verantwoord', () => {
+    for (const k of ['AANTOONBAAR_OPGELOST', 'DUBBEL', 'ZELF_UITVOERBAAR_OPEN',
+      'EXTERN_GEBLOKKEERD', 'NIET_VAN_TOEPASSING']) {
+      assert.ok(KLASSEN[k], `de klasse ${k} uit §5 staat niet in de tabel`);
+    }
+    assert.ok(KLASSEN.BELEGD_BIJ_ANDER_PAKKET, 'de zesde klasse is weg');
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/verantwoording.mjs'), 'utf8');
+    assert.match(bron, /DE ZESDE, en zij staat er omdat de vijf van §5 haar niet dekken/,
+      'de uitleg bij de zesde klasse is weg; dan groeit de lijst van §5 stil');
+  });
+
+  test('elke klasse zegt wat zij is, en of zij open staat', () => {
+    for (const [k, v] of Object.entries(KLASSEN)) {
+      assert.equal(v.sleutel, k, `${k} draagt een andere sleutel dan zijn naam`);
+      assert.ok(v.wat && v.wat.length > 20, `${k} zegt niet wat zij betekent`);
+      assert.equal(typeof v.open, 'boolean', `${k} zegt niet of het gat openstaat`);
+      assert.equal(typeof v.vraagt_bewijs, 'boolean');
+    }
+  });
+
+  test('de dertien pakketten van deze ronde staan er, met dit pakket erbij', () => {
+    assert.equal(PAKKETTEN.length, 13);
+    assert.ok(PAKKETTEN.includes('gaten-303'), 'dit pakket staat niet in zijn eigen lijst');
+    assert.equal(new Set(PAKKETTEN).size, 13, 'een pakketnaam staat er twee keer in');
+  });
+});
+
+describe('de tabel dekt alle 303 gaten', () => {
+  test('303 regels, één per gat, en geen gat twee keer', () => {
+    assert.equal(V.gaten, 303);
+    assert.equal(V.verantwoord, 303,
+      `${V.verantwoord} van de ${V.gaten} gaten zijn verantwoord. §5 vraagt er 303.`);
+  });
+
+  test('elk gat uit het register heeft precies één regel', () => {
+    const perGat = new Map();
+    for (const r of V.regels) perGat.set(r.gat, (perGat.get(r.gat) || 0) + 1);
+    const dubbel = [...perGat.entries()].filter(([, n]) => n > 1).map(([g]) => g);
+    assert.deepEqual(dubbel, [], 'een gat draagt twee classificaties');
+    const ontbrekend = REGISTER.gaten.map((g) => g.id).filter((id) => !perGat.has(id));
+    assert.deepEqual(ontbrekend, [], 'deze gaten zijn niet verantwoord');
+  });
+
+  test('geen cluster is zonder regel gebleven', () => {
+    assert.deepEqual(V.zonder_regel, [],
+      'deze clusters hebben geen classificatie. Dan valt een gat buiten de verantwoording en is §5 '
+      + 'niet gehaald voor dat gat.');
+  });
+
+  test('de klassen tellen op tot 303', () => {
+    assert.equal(Object.values(V.per_klasse).reduce((a, b) => a + b, 0), 303);
+  });
+
+  test('elke klasse is een bekende klasse', () => {
+    for (const r of V.regels) assert.ok(KLASSEN[r.klasse], `${r.gat} draagt onbekende klasse ${r.klasse}`);
+  });
+
+  test('elke grond zegt iets concreets', () => {
+    for (const r of V.regels) {
+      assert.ok(r.grond && r.grond.length > 40, `${r.gat} draagt geen bruikbare grond`);
+      assert.ok(!/^(nog niet|onvolledig|deels|open)\.?$/i.test(r.grond.trim()),
+        `${r.gat} draagt een grond zonder inhoud`);
+    }
+  });
+
+  test('elke regel draagt de acceptatiecriteria van zijn gat', () => {
+    /* §5: ontdubbel zonder de oorspronkelijke acceptatiecriteria te verliezen.
+       De requirements van het gat moeten dus in zijn regel staan — ook bij een
+       gat dat als DUBBEL is weggeschreven. */
+    const byId = new Map(REGISTER.gaten.map((g) => [g.id, g]));
+    for (const r of V.regels) {
+      const g = byId.get(r.gat);
+      for (const req of g.requirements) {
+        assert.ok(r.requirements.includes(req),
+          `${r.gat} verliest requirement ${req} in de verantwoording`);
+      }
+      for (const o of g.onderdelen) {
+        assert.ok(r.onderdelen.includes(o), `${r.gat} verliest onderdeel ${o}`);
+      }
+    }
+  });
+});
+
+describe('het bewijs per klasse', () => {
+  test('elke klasse die bewijs vraagt, draagt het', () => {
+    assert.deepEqual(V.zonder_bewijs, [],
+      'deze regels dragen geen commit, geen toets, geen dubbeldoel en geen sonde. Dan is hun klasse '
+      + 'een bewering.');
+  });
+
+  test('elke genoemde commit is een voorouder van HEAD', () => {
+    const metCommit = V.regels.filter((r) => r.commit);
+    assert.ok(metCommit.length > 100, 'er zijn vrijwel geen commitverwijzingen; controleer de afleiding');
+    for (const r of metCommit) {
+      const uitslag = draaiSonde({ soort: 'COMMIT', sha: r.commit });
+      assert.notEqual(uitslag, false,
+        `${r.gat} verwijst naar commit ${r.commit} en die is geen voorouder van HEAD`);
+    }
+  });
+
+  test('elk genoemd toetsbestand bestaat', () => {
+    for (const r of V.regels.filter((x) => x.toets)) {
+      assert.ok(existsSync(resolve(WORTEL, r.toets)),
+        `${r.gat} verwijst naar toets ${r.toets} en die bestaat niet`);
+    }
+  });
+
+  test('elke DUBBEL wijst naar een bestaand gat, en niet naar zichzelf', () => {
+    assert.deepEqual(V.dubbel_zonder_doel, []);
+    assert.deepEqual(V.dubbel_kring, []);
+    for (const r of V.regels.filter((x) => x.klasse === 'DUBBEL')) {
+      assert.notEqual(r.dubbel_met, r.gat, `${r.gat} is dubbel met zichzelf`);
+    }
+  });
+
+  test('elk BELEGD noemt een pakket uit de lijst', () => {
+    assert.deepEqual(V.onbekend_pakket, []);
+    for (const r of V.regels.filter((x) => x.klasse === 'BELEGD_BIJ_ANDER_PAKKET')) {
+      assert.ok(r.pakket, `${r.gat} is belegd zonder pakketnaam`);
+      assert.notEqual(r.pakket, 'gaten-303',
+        `${r.gat} is bij dit pakket zelf belegd; dan hoort hij ZELF_UITVOERBAAR_OPEN te zijn of gebouwd`);
+    }
+  });
+
+  test('geen enkele blokkade rust op een §26-uitsluiting', () => {
+    assert.deepEqual(V.blokkade_met_26_grond, [],
+      '§26 sluit vijf gronden uit: een omvangrijke reparatie, een architectuurkeuze, een ontbrekende '
+      + 'lokale implementatie, veel gewijzigde bestanden en een langdurige testsuite. Deze blokkades '
+      + 'noemen er een.');
+    assert.equal(UITSLUITINGEN_26.length, 5);
+  });
+
+  test('en die §26-controle vindt zo\'n grond werkelijk', () => {
+    /* De spiegel. Zonder haar bewijst de regel hierboven alleen dat de
+       patronen nooit aanslaan. */
+    const nep = controleer([{
+      gat: 'G-00000000', klasse: 'EXTERN_GEBLOKKEERD', grondsoort: 'DOSSIER',
+      grond: 'dit is een architectuurkeuze en daarom niet te doen', sonde: null, sonde_uitslag: null,
+    }]);
+    assert.deepEqual(nep.blokkade_met_26_grond, ['G-00000000']);
+  });
+});
+
+describe('de sondes · drietallig en werkelijk uitgevoerd', () => {
+  test('er draaien er veel, en geen enkele spreekt zijn regel tegen', () => {
+    assert.ok(V.sondes_gedraaid > 200, `slechts ${V.sondes_gedraaid} regels dragen een sonde`);
+    assert.deepEqual(V.tegenstrijdig, [],
+      'de sonde van deze regels zegt iets anders dan de regel zelf. Dat is een VEROUDERDE '
+      + 'classificatie — meet na en pas de klasse aan, verlaag de sonde niet.');
+  });
+
+  test('de uitslagen tellen op, en NIET GEMETEN is een eigen bak', () => {
+    assert.equal(
+      V.sondes_waar + V.sondes_onwaar + V.sondes_niet_gemeten,
+      V.sondes_gedraaid,
+      'de drie uitkomsten tellen niet op tot het aantal sondes; dan verdwijnt er een in een vierde bak',
+    );
+    for (const r of V.regels) {
+      assert.ok([true, false, null].includes(r.sonde_uitslag),
+        `${r.gat} draagt sonde-uitslag ${JSON.stringify(r.sonde_uitslag)}; alleen true/false/null mogen`);
+      if (!r.sonde) {
+        assert.equal(r.sonde_uitslag, null, `${r.gat} heeft geen sonde en toch een uitslag`);
+      }
+    }
+  });
+
+  test('een sonde zonder bestand geeft onwaar, niet een uitzondering', () => {
+    assert.equal(draaiSonde({ soort: 'CODE', pad: 'bestaat/echt/niet.mjs', patroon: 'x' }), false);
+    assert.equal(draaiSonde({ soort: 'BESTAAT', pad: 'bestaat/echt/niet.mjs' }), false);
+  });
+
+  test('een onbekende sondesoort geeft NIET GEMETEN en geen onwaar', () => {
+    /* Het verschil doet hier het werk: `false` zou een regel rood maken op een
+       sonde die nooit heeft gemeten. */
+    assert.equal(draaiSonde({ soort: 'BESTAAT_NIET_ALS_SOORT' }), null);
+    assert.equal(draaiSonde(null), null);
+  });
+
+  test('CODE leest commentaar niet mee, en CODE_STRIKT ook geen tekenreeksen', () => {
+    /* Regel 1 van deze repository: een poort die zijn eigen beschrijving leest,
+       meet niets. Twaalf keer de oorzaak geweest.
+
+       Het bewijsmateriaal is een ECHT geval uit de verantwoording zelf:
+       `case 'herverwerk'` in de scheduler-CLI. Dat is gedrag, niet een naam in
+       een beschrijving — dus moet CODE hem vinden en CODE_STRIKT niet, want die
+       haalt de tekenreeks weg. Daarom staat de sonde van G-463a1770 op CODE. */
+    const pad = 'scripts/sync/scheduler/cli.mjs';
+    const b = readFileSync(resolve(WORTEL, pad), 'utf8');
+    assert.ok(/case 'herverwerk'/.test(b), 'het bewijsmateriaal voor deze toets is weg');
+    assert.ok(/case 'herverwerk'/.test(zonderCommentaar(b)));
+    assert.ok(!/case 'herverwerk'/.test(zonderTekenreeksen(zonderCommentaar(b))));
+    assert.equal(SONDESOORTEN.CODE({ pad, patroon: "case 'herverwerk'" }), true);
+    assert.equal(SONDESOORTEN.CODE_STRIKT({ pad, patroon: "case 'herverwerk'" }), false);
+    assert.equal(RONDE3_SET['G-463a1770'].sonde.soort, 'CODE',
+      'de sonde van G-463a1770 staat niet op CODE; op CODE_STRIKT meet zij niets');
+  });
+
+  test('en CODE leest een naam in COMMENTAAR niet als code', () => {
+    /* De andere helft van regel 1. `vrijgeven-r31` komt in bouw.mjs alleen in
+       commentaar voor — als uitleg dat het script bewust buiten de keten
+       staat — en de sonde van G-18c03096 rust op precies dat verschil. */
+    const pad = 'scripts/seo/bouw.mjs';
+    const b = readFileSync(resolve(WORTEL, pad), 'utf8');
+    assert.ok(/vrijgeven-r31/.test(b), 'het bewijsmateriaal voor deze toets is weg');
+    assert.ok(!/vrijgeven-r31/.test(zonderCommentaar(b)),
+      'vrijgeven-r31 staat nu ook in de code van bouw.mjs; dan is het vrijgavescript in de keten '
+      + 'getrokken en is G-18c03096 geen permanente uitkomst meer');
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_CODE({ pad, patroon: 'vrijgeven-r31' }), true);
+  });
+
+  test('AFWEZIG_IN_CODE is de spiegel van CODE', () => {
+    const pad = 'docs/strategisch-dossier/verantwoording.mjs';
+    assert.equal(SONDESOORTEN.CODE({ pad, patroon: 'SONDESOORTEN' }), true);
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_CODE({ pad, patroon: 'SONDESOORTEN' }), false);
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_CODE({ pad, patroon: 'ditStaatErNiet12345' }), true);
+  });
+});
+
+describe('de controle vindt veroudering · op zelfgebouwde regels', () => {
+  const basis = {
+    gat: 'G-aaaaaaaa', klasse: 'AANTOONBAAR_OPGELOST', grondsoort: 'CODEMETING',
+    grond: 'een grond die lang genoeg is om de inhoudelijke drempel te halen, met een echte reden erin',
+    commit: 'HEAD', sonde: null, sonde_uitslag: null,
+  };
+
+  test('een regel die "opgelost" zegt terwijl de sonde nee zegt, valt op', () => {
+    const uit = controleer([{ ...basis, sonde: { soort: 'BESTAAT', pad: 'x' }, sonde_uitslag: false }]);
+    assert.equal(uit.tegenstrijdig.length, 1);
+    assert.match(uit.tegenstrijdig[0], /G-aaaaaaaa \(AANTOONBAAR_OPGELOST\)/);
+    assert.ok(verouderd(uit));
+  });
+
+  test('een OPEN regel waarvan het gebrek verdwenen is, valt óók op', () => {
+    /* Dit is de richting die NET-01 en GEO-01 liet staan: het werk was gedaan
+       en de classificatie zei van niet. */
+    const uit = controleer([{
+      ...basis, klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'rapportkwaliteit', commit: null,
+      sonde: { soort: 'AFWEZIG_IN_CODE', pad: 'x', patroon: 'y' }, sonde_uitslag: false,
+    }]);
+    assert.equal(uit.tegenstrijdig.length, 1);
+    assert.ok(verouderd(uit));
+  });
+
+  test('en een NIET_VAN_TOEPASSING met een onwaar geworden sonde ook', () => {
+    /* Deze drie liepen in de eerste versie stil door, omdat de controle alleen
+       naar AANTOONBAAR_OPGELOST en de open klassen keek. */
+    const uit = controleer([{
+      ...basis, klasse: 'NIET_VAN_TOEPASSING', commit: null,
+      sonde: { soort: 'BESTAAT', pad: 'x' }, sonde_uitslag: false,
+    }]);
+    assert.equal(uit.tegenstrijdig.length, 1);
+  });
+
+  test('NIET GEMETEN maakt geen enkele regel rood', () => {
+    const uit = controleer([{ ...basis, sonde: { soort: 'ONBEKEND' }, sonde_uitslag: null }]);
+    assert.deepEqual(uit.tegenstrijdig, []);
+    assert.ok(!verouderd(uit), 'een niet-gemeten sonde maakt de verantwoording verouderd');
+  });
+
+  test('een klasse die bewijs vraagt en niets draagt, valt op', () => {
+    const uit = controleer([{ ...basis, commit: null }]);
+    assert.deepEqual(uit.zonder_bewijs, ['G-aaaaaaaa (AANTOONBAAR_OPGELOST)']);
+  });
+
+  test('een onbekend pakket valt op', () => {
+    const uit = controleer([{
+      ...basis, klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'een-pakket-dat-niet-bestaat', commit: null,
+    }]);
+    assert.deepEqual(uit.onbekend_pakket, ['G-aaaaaaaa → een-pakket-dat-niet-bestaat']);
+  });
+
+  test('een DUBBEL naar een onbestaand gat valt op, en een kring ook', () => {
+    const los = controleer([{ ...basis, klasse: 'DUBBEL', dubbel_met: 'G-99999999', commit: null }]);
+    assert.deepEqual(los.dubbel_zonder_doel, ['G-aaaaaaaa → G-99999999']);
+
+    const echt = REGISTER.gaten.slice(0, 2).map((g) => g.id);
+    const kring = controleer([
+      { ...basis, gat: echt[0], klasse: 'DUBBEL', dubbel_met: echt[1], commit: null },
+      { ...basis, gat: echt[1], klasse: 'DUBBEL', dubbel_met: echt[0], commit: null },
+    ]);
+    assert.equal(kring.dubbel_kring.length, 2);
+  });
+
+  test('een schone regel maakt niets rood', () => {
+    const uit = controleer([basis]);
+    for (const k of FOUTLIJSTEN) assert.deepEqual(uit[k] ?? [], [], `${k} slaat aan op een schone regel`);
+    assert.ok(!verouderd(uit));
+  });
+
+  test('de echte tabel is NIET verouderd', () => {
+    assert.ok(!verouderd(V), `EINDOORDEEL VERANTWOORDING = VEROUDERD: ${
+      FOUTLIJSTEN.map((k) => `${k}=${(V[k] ?? []).length}`).join(' ')}`);
+  });
+});
+
+describe('de verantwoording loopt gelijk op met de registers', () => {
+  const BOEK = boekhouding();
+
+  test('de ronde-3-set bevat precies de clusters die ronde 3 openliet', () => {
+    assert.equal(Object.keys(RONDE3_SET).length, BOEK.open_na_ronde2,
+      `de tabel draagt ${Object.keys(RONDE3_SET).length} regels voor de ronde-3-set terwijl de `
+      + `boekhouding er ${BOEK.open_na_ronde2} meet`);
+    const hoofden = new Set(BOEK.indexen.ronde3.map((i) => CLUSTERS[i].leden[0]));
+    for (const id of Object.keys(RONDE3_SET)) {
+      assert.ok(hoofden.has(id), `${id} staat in de ronde-3-tabel en is geen hoofd uit die set`);
+    }
+  });
+
+  test('de tabel voor de niet-zelfstandige clusters dekt alle 33', () => {
+    assert.equal(Object.keys(NIET_ZELFSTANDIG).length, 33);
+    const hoofden = new Set(CLUSTERS.filter((c) => !c.zelfstandig).map((c) => c.leden[0]));
+    for (const id of Object.keys(NIET_ZELFSTANDIG)) {
+      assert.ok(hoofden.has(id), `${id} staat in de §26-tabel en is geen niet-zelfstandig cluster`);
+    }
+    for (const id of hoofden) {
+      assert.ok(NIET_ZELFSTANDIG[id], `${id} is niet-zelfstandig en staat niet in de §26-tabel`);
+    }
+  });
+
+  test('het dossier telt 21 echte blokkades en deze tabel 22, met de afwijking benoemd', () => {
+    /* `externe-blokkades.md` telt G-482ef1a1 in categorie C; §26 vraagt de
+       GEMETEN blokkade en die is er. De afwijking hoort te staan, niet weg te
+       vallen. */
+    const md = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/externe-blokkades.md'), 'utf8');
+    assert.match(md, /echt extern geblokkeerd \| 21/, 'het dossier telt niet langer 21 in categorie A');
+    assert.equal(V.per_klasse.EXTERN_GEBLOKKEERD, 22);
+    assert.match(NIET_ZELFSTANDIG['G-482ef1a1'].grond, /telt dit cluster óók in categorie C/,
+      'de afwijking van het dossier staat niet bij de regel die haar veroorzaakt');
+  });
+
+  test('elke ronde-commit uit de afleiding bestaat en is een voorouder', () => {
+    for (const [ronde, c] of Object.entries(RONDECOMMITS)) {
+      assert.match(c.sha, /^[0-9a-f]{8}$/, `ronde ${ronde} draagt geen leesbare sha`);
+      assert.notEqual(draaiSonde({ soort: 'COMMIT', sha: c.sha }), false,
+        `de integratiecommit van ronde ${ronde} (${c.sha}) is geen voorouder van HEAD`);
+    }
+  });
+
+  test('de grondsoort scheidt een codemeting van de terugmeldketen', () => {
+    for (const r of V.regels) {
+      assert.ok(['CODEMETING', 'TERUGMELDKETEN', 'REGISTER', 'DOSSIER'].includes(r.grondsoort),
+        `${r.gat} draagt onbekende grondsoort ${r.grondsoort}`);
+    }
+    assert.ok(V.per_grondsoort.CODEMETING >= 20,
+      `slechts ${V.per_grondsoort.CODEMETING} gronden zijn in deze sessie op code gemeten`);
+    assert.ok(V.per_grondsoort.CODEMETING < V.verantwoord,
+      'elke grond zou in deze sessie zijn nagemeten; dat is niet in één sessie te doen en de '
+      + 'bewering zou het onderscheid zinloos maken');
+    assert.ok(V.per_grondsoort.TERUGMELDKETEN > 0,
+      'er is geen enkele grond uit de terugmeldketen meer; controleer de afleiding');
+  });
+
+  test('ZELF_UITVOERBAAR_OPEN is leeg omdat het ene geval is GEBOUWD, en dat is te zien', () => {
+    /* Een lege klasse mag niet als "niet gebruikt" lezen. G-88b54e9d viel bij
+       geen enkel pakket; hij staat nu op AANTOONBAAR_OPGELOST met de poort die
+       in dit pakket is gebouwd als bewijs. */
+    assert.equal(V.per_klasse.ZELF_UITVOERBAAR_OPEN, 0);
+    const r = V.regels.find((x) => x.gat === 'G-88b54e9d');
+    assert.ok(r, 'G-88b54e9d staat niet in de verantwoording');
+    assert.equal(r.klasse, 'AANTOONBAAR_OPGELOST');
+    assert.ok(r.toets && existsSync(resolve(WORTEL, r.toets)),
+      'G-88b54e9d claimt opgelost te zijn zonder een bestaande toets');
+    assert.ok(existsSync(resolve(WORTEL, 'docs/strategisch-dossier/gradatiepoort.mjs')),
+      'de poort die dat gat dicht, bestaat niet');
+  });
+});
+
+describe('de verantwoording verandert niets', () => {
+  test('er staat geen schrijfactie en geen statuswijziging in de module', () => {
+    /* Dezelfde grens als bij `gedeeltelijk.mjs`: deze module classificeert en
+       verhoogt geen status. De controle leest de CODE — commentaar en
+       tekenreeksen eruit — want de woorden `writeFileSync` en `STATUS.` komen
+       in de uitleg hierboven wél voor. */
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/verantwoording.mjs'), 'utf8');
+    const code = zonderTekenreeksen(zonderCommentaar(bron));
+    for (const verboden of ['writeFileSync(', 'appendFileSync(', 'rmSync(', 'STATUS.']) {
+      assert.ok(!code.includes(verboden),
+        `verantwoording.mjs gebruikt ${verboden}; deze module classificeert en verandert niets`);
+    }
+  });
+
+  test('en die controle ziet een ECHTE schrijfactie wel', () => {
+    const nep = "const g = 'nul writeFileSync';\nwriteFileSync(pad, inhoud);\n";
+    const code = zonderTekenreeksen(zonderCommentaar(nep));
+    assert.ok(!code.includes("'nul writeFileSync'"));
+    assert.ok(code.includes('writeFileSync('));
+  });
+});

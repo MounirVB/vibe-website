@@ -338,6 +338,39 @@ export const METINGEN = [
     opdracht: ['docs/strategisch-dossier/gedeeltelijk.mjs'],
     wat: 'de §5-classificatie: per gedeeltelijk requirement de reden, wie hem kan wegnemen, en of de grond in deze sessie is nagemeten',
   },
+  {
+    /* §5: de verantwoording van de 303 gaten uit de dekkingsanalyses. Elk gat
+       draagt precies één uitkomst — opgelost, dubbel, zelf uitvoerbaar open,
+       extern geblokkeerd, niet van toepassing of belegd bij een ander pakket —
+       en elke regel draagt een SONDE die bij deze run wordt uitgevoerd.
+
+       Hij blokkeert WEL, en om dezelfde grond als `matrixvalidatie` en
+       `gedeeltelijk`: niet op het AANTAL open gaten, want dat is de stand van
+       het werk, maar zodra een gat GEEN uitkomst heeft of zodra een sonde zijn
+       eigen regel tegenspreekt. Dat tweede is wat deze meting toevoegt aan de
+       andere twee: zij vindt een classificatie die is verouderd doordat de code
+       onder haar is bewogen. Dertien van de 53 clusters die ronde 3 openliet,
+       bleken bij nameting al gedicht — dat soort veroudering hoort niet in een
+       opleverpakket te staan. */
+    naam: 'verantwoording', bestand: 'verantwoording-303.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/verantwoording.mjs'],
+    wat: 'de §5-verantwoording van de 303 gaten: één uitkomst per gat, met de sonde die haar in deze '
+      + 'run naloopt en een verouderde classificatie rood maakt',
+  },
+  {
+    /* De gradatieclaim van het eindrapport tegen de centrale matrix. Hij staat
+       hier omdat het pakket is wat de directie leest, en "technisch lokaal
+       gereed" de uitspraak is waarop zij een uitrolbesluit baseert.
+
+       Hij blokkeert WEL. Een laag die gradatie A claimt terwijl een van haar
+       requirements onder LOKAAL_OPERATIONEEL staat, is geen openstaande taak
+       maar een uitspraak die boven haar bewijs hangt — en dat maakt elke
+       gradatie in dit pakket onbetrouwbaar. */
+    naam: 'gradatiepoort', bestand: 'gradatiepoort.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/gradatiepoort.mjs'],
+    wat: 'elke laag die gradatie A claimt, gelegd tegen de status van haar requirements, met de eis '
+      + 'dat een uitzondering BIJ de claim staat',
+  },
 ];
 
 export function meet({ map, snel = false }) {
