@@ -432,7 +432,7 @@ export const REQUIREMENTS = [
     test: ['scripts/authority/test/pr.test.mjs'],
     review: null,
     afhankelijk: ['AUTH-01'], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'VAN EXTERN_GEBLOKKEERD VERLAAGD NAAR EEN LOKALE MEETBARE STAND, en de grond daarvoor '
+    bewijs: 'VAN EXTERN_GEBLOKKEERD AFGEHAALD, want er blokkeert niets extern, en de grond daarvoor '
       + 'stond al in het gatenregister: cluster-bevinding "De status EXTERN_GEBLOKKEERD op AUTH-03 '
       + 'dekt de verkeerde zaak: geblokkeerd is de PUBLICATIE van het ene publicabele product, niet '
       + 'het opstellen van het PR-proces." Het oude bewijsveld beschreef de licentiepoort van AUTH-02 '
