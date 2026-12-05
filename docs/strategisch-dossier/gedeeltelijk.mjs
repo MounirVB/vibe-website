@@ -345,17 +345,45 @@ export const CLASSIFICATIE = {
       + '--niveauovergangen: 3 documenten met 3 dataversies en haalbaar t/m niveau 1, 2 en 3. '
       + 'paragraaf33.test.mjs 29/29',
   },
+  /* BEIDE HELFTEN VAN DE OUDE GROND ZIJN NAGEMETEN EN WEGGENOMEN, en de tweede
+     bleek al vóór deze sessie achterhaald. Dat is de derde keer vandaag dat een
+     grond verouderd bleek omdat de reparatie al was geland.
+       · "nog niet over de hele keten doorgezet" — `echte-keten.mjs` bestond op
+         de basis al en zet de PDOK-ronde door twaalf schakels. Wat ontbrak was
+         de RUN. Die is op 5 december 2026 twee keer gedaan.
+       · "de §63-mutatieronde meldt de klasse Dependency Graph als NIET GEDEKT"
+         — nagemeten op dezelfde dag: M63-15 en M63-16 bestaan, draaien op de
+         ketenbundel en worden BEIDE GEDOOD (2/2), en de ronde meldt 18 van de
+         18 klassen gedekt. */
   'AUT-02': {
-    reden: 'ACCEPTATIE',
-    grond: 'de keten is gemeten over tien schakels en de ketenproef meldt 9 PASS, 1 NAAD, 0 GAT. '
-      + 'Wat §5 nog vraagt is de meting met ECHTE toegestane bronactualisaties naast de '
-      + 'synthetische; die laatste is er, de eerste is één cyclus bij PDOK en nog niet over de hele '
-      + 'keten doorgezet. De 14 bronnen zonder afnemer zijn MET REDEN niet aangesloten en zijn dus '
-      + 'geen gat.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond hier zei dat de meting met ECHTE toegestane '
+      + 'bronactualisaties "één cyclus bij PDOK en nog niet over de hele keten doorgezet" was. Zij '
+      + 'is op 5 december 2026 WEL over de hele keten gedraaid: `cli.mjs echte-keten --echt` geeft '
+      + 'PASS over de twaalf schakels van §11 met 11 PASS, 1 NAAD, 0 GAT en 0 NIET_GEMETEN, op 2 '
+      + 'GET-verzoeken bij PDOK, en de opgehaalde bronversie is door de keten gevolgd tot in de '
+      + 'rapportage en het dashboard. WAT ERBIJ IS GEBOUWD, want de run alleen was niet genoeg: de '
+      + 'echtheid van die ronde was een ECHO VAN EEN PARAMETER (`const echt = haal === null`) met '
+      + 'een prozagrond erbij die beweerde dat twee verzoeken de deur uit waren gegaan. Wie '
+      + '`globalThis.fetch` verving, kreeg diezelfde zin bij nul verkeer — en dan kan dit '
+      + 'acceptatiecriterium niet worden aangetoond. `externe-ronde.mjs` meet de externheid nu op '
+      + 'het ANTWOORD (een `Response` van de uitvoeromgeving met een gevulde `Response.url`, over '
+      + 'https, geen lusadres, onder de door de bron zelf aangekondigde herkomst) en schakel 2 '
+      + 'wordt een GAT zodra de gevraagde en de gemeten modus uiteenlopen. DE ENE NAAD IS MEETBAAR '
+      + 'GEMAAKT en niet weggedefinieerd: schakel 8 draagt geen vaste tekst meer maar de uitkomst '
+      + 'van `seonaad.mjs`, drietallig, met een positieve controle. Wat EXTERN blijft aan die naad '
+      + 'is het dichten zelf: dat vraagt vier aanroepen in `scripts/seo/pseo/entiteiten.mjs`, en '
+      + 'dat bestand valt buiten `scripts/sync/` en buiten het bezit van dit pakket. De 14 bronnen '
+      + 'zonder afnemer zijn MET REDEN niet aangesloten en zijn dus geen gat.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'scripts/sync/graaf.mjs gelezen op 4 december; de §63-mutatieronde meldt de '
-      + 'klasse Dependency Graph als NIET GEDEKT met de grond dat een bundel die de hele keten '
-      + 'draait nog niet bestaat',
+    hoe_gemeten: '`cli.mjs echte-keten --echt` twee keer gedraaid op 5 december 2026 (4 verzoeken '
+      + 'in totaal, 2 per ronde), beide PASS met 11 PASS / 1 NAAD / 0 GAT / 0 NIET_GEMETEN; '
+      + '`cli.mjs ketenproef` PASS met 9 PASS / 1 NAAD / 0 GAT bij nul verzoeken; 455/455 toetsen '
+      + 'over scripts/sync en scripts/sync/scheduler, waaronder de nieuwe bundels externe-ronde '
+      + '14/14 (zonder de reparatie 13/14, rood op "de GEMETEN stand hoort false te zijn") en '
+      + 'seonaad 21/21 (met de oude vaste naadtekst terug 19/21); mutatieproef M63-15 en M63-16 '
+      + 'beide DOOD (2/2, 100 %) en de §63-ronde meldt 18 van de 18 klassen gedekt',
   },
   'SEC-03': {
     reden: null,
