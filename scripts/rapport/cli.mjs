@@ -4,7 +4,8 @@
    ----------------------------------------------------------------------------
    node scripts/rapport/cli.mjs --type bedrijfspand --adres "Utrechtseweg 310 Arnhem"
    node scripts/rapport/cli.mjs --type gebied --gemeente Arnhem
-   node scripts/rapport/cli.mjs --voorbeelden            # de vier directierapporten
+   node scripts/rapport/cli.mjs --voorbeelden            # de voorbeeldenset van §33
+   node scripts/rapport/cli.mjs --niveauovergangen       # §33: één object op drie niveaus
    node scripts/rapport/cli.mjs --uit <momentopname.json>  # herbouw, zonder netwerk
 
    Vlaggen: --map <uit>  --geen-pdf  --zonder <module,module>  --synthetisch
@@ -12,13 +13,18 @@
    ========================================================================== */
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
-import { maakRapport, uitMomentopname, WORTEL } from './engine.mjs';
+import { maakRapport, uitMomentopname, bouwContext, WORTEL } from './engine.mjs';
 import { renderHtml, meetHtml, heeftBijlage } from './render.mjs';
 import { meetSectiehoogtes } from './meet.mjs';
 import { naarPdf, vindBrowser } from './pdf.mjs';
 import { toets } from './taalpoorten.mjs';
 import { toetsLicenties } from './licentiepoort.mjs';
 import { toetsLek } from './financieel/lekpoort.mjs';
+/* §33 slotregel — de drie rapportageniveaus. `stand()` is de laag die zegt
+   welk niveau met de aangeleverde gegevens haalbaar is en welke vereiste door
+   welke module wordt vervuld; zij wordt hier GEBRUIKT en niet nagebouwd. */
+import { stand as niveaustand, NIVEAU, NIVEAULABEL } from './niveaus.mjs';
+import { kansenVoorRapport } from './module-kansen.mjs';
 
 const argv = process.argv.slice(2);
 const vlag = (n, d = null) => {
@@ -50,7 +56,53 @@ const heeft = (n) => argv.includes(`--${n}`);
    voorbeeld van, en dat is iets anders dan een voorbeeld dat niet klopt.
 
    `synthetisch: true` zet het stempel op het document dat het een voorbeeld is
-   en niet aan een klant is uitgebracht. ============================================================================ */
+   en niet aan een klant is uitgebracht.
+
+   ────────────────── ZEVEN VOORBEELDEN ERBIJ, 5 DECEMBER 2026 ──────────────────
+   DE DRIE ONTBREKENDE TYPEN HIERBOVEN BESTAAN NU WEL, en de drie §33-posten die
+   helemaal geen voorbeeld hadden ook. Elk adres is in deze sessie in de BAG
+   opgezocht; het GEBRUIKSDOEL dat daar staat, staat erbij. Wat de BAG niet
+   zegt, wordt hier niet beweerd:
+
+     industrie   Westervoortsedijk 73 Arnhem   industriefunctie, 1 vbo,
+                                               7.317 m² dak, bouwjaar 2008
+     logistiek   Vossenbeemd 101 Helmond       industriefunctie + kantoorfunctie,
+                                               1 vbo, 7.194 m², bouwjaar 1999
+     supermarkt  Nieuwe Aamsestraat 44a Elst   winkelfunctie, 2 vbo,
+                                               2.053 m², bouwjaar 2006
+
+   DE BAG KENT GEEN 'LOGISTIEKFUNCTIE' EN GEEN 'SUPERMARKTFUNCTIE', en dat is
+   geen reden om ze te verzinnen maar wel een reden om op te schrijven wat er
+   WEL is gemeten. Een loods van 7.194 m² met een kantoordeel op een
+   bedrijventerrein is de vorm van een distributiecentrum; een winkelpand van
+   2.053 m² uit 2006 met twee verblijfsobjecten op een winkelpark de vorm van
+   een supermarkt. Het TYPE is in beide gevallen onze classificatie van het
+   object en geen veld uit een register — en het vastgoedtype bepaalt hier
+   alleen de omslag, de toerekeningsregel en de rolteksten, niet één getal.
+
+   DE DRIE POSTEN DIE OP EEN BESTAANDE ROUTE ZIJN GEBOUWD:
+
+     kleine gemeente            Rozendaal (GM0277), dezelfde gebiedsroute als
+                                Arnhem maar de kleinste gemeente van Nederland
+     woningcorporatie           corporatiebezit MET objectlijst. §33 sluit
+                                weigeringen uit, en voorbeeld 03 is er een;
+                                dit is het commerciële tegenstuk
+     collectief energieproject  intentie 'collectieve-verkenning' op een
+                                appartementencomplex
+     netcongestieanalyse        intentie 'netcongestieanalyse' op een
+                                industriepand
+
+   DE TWEE INTENTIES BESTONDEN AL in `intentie.mjs` en hadden geen enkel
+   voorbeeld. Zij veranderen de kernvraag van het document en de rangorde van de
+   oplossingen; §33 vraagt precies die twee rapportagesoorten bij naam.
+
+   `woonplaats` IS ER NIET BIJ, en de reden staat in engine.mjs bij
+   `GEBIEDSSOORTEN`: `gebieden/stelsels.mjs` kent gemeente, wijk en buurt, en de
+   BAG gebruikt het woord woonplaats uitsluitend als adresveld. Een
+   woonplaatsroute vraagt eerst een gebiedssoort met een grensbron. Dat is een
+   laag en geen voorbeeld, en hij wordt hier niet gesuggereerd met een
+   gemeenterapportage onder een andere naam.
+   ============================================================================ */
 export const VOORBEELDEN = [
   /* ---- gebied en portefeuille: geen adres, wel een gemeente ---- */
   {
@@ -143,7 +195,248 @@ export const VOORBEELDEN = [
     bestand: '14-WEIGERING-onbekende-gemeente',
     aanvraag: { vastgoedtype: 'bedrijfspand', gemeente: 'Middenmeer-aan-de-Vliet', rol: 'ondernemer', synthetisch: true },
   },
+
+  /* ---- de zeven van 5 december 2026; zie de toelichting boven deze lijst ----
+     DE NUMMERING LOOPT DOOR EN BEGINT NIET OPNIEUW. De bestandsnamen 01-14
+     staan in reviews, in een manifest met SHA-256 per bestand en in de
+     basislijn van het bladbeeld; ze hernummeren zou elk van die verwijzingen
+     stilzwijgend naar een ander document laten wijzen. */
+  {
+    /* §33 nr 2 — de kleinste gemeente van Nederland, dezelfde route als 01. */
+    bestand: '15-gebiedsrapportage-rozendaal-KLEINE-GEMEENTE',
+    aanvraag: { vastgoedtype: 'gebied', gemeente: 'Rozendaal', rol: 'gemeente', synthetisch: true },
+  },
+  {
+    /* §33 nr 6 — BAG: industriefunctie, 1 verblijfsobject, 7.317 m² dak.
+       Industriepark Kleefse Waard. */
+    bestand: '16-industrie-westervoortsedijk-73-arnhem',
+    aanvraag: { vastgoedtype: 'industrie', straat: 'Westervoortsedijk', huisnummer: 73, plaats: 'Arnhem', rol: 'ondernemer', synthetisch: true },
+  },
+  {
+    /* §33 nr 7 — BAG: industriefunctie + kantoorfunctie, 1 verblijfsobject,
+       7.194 m² dak, bouwjaar 1999. De BAG kent geen logistiekfunctie; zie de
+       toelichting boven deze lijst. */
+    bestand: '17-logistiek-vossenbeemd-101-helmond',
+    aanvraag: { vastgoedtype: 'logistiek', straat: 'Vossenbeemd', huisnummer: 101, plaats: 'Helmond', rol: 'eigenaar', synthetisch: true },
+  },
+  {
+    /* §33 nr 8 — BAG: winkelfunctie, 2 verblijfsobjecten, 2.053 m² dak,
+       bouwjaar 2006, op een winkelpark. */
+    bestand: '18-supermarkt-nieuwe-aamsestraat-44a-elst',
+    aanvraag: { vastgoedtype: 'supermarkt', straat: 'Nieuwe Aamsestraat', huisnummer: '44a', postcode: '6662NJ', plaats: 'Elst', rol: 'ondernemer', synthetisch: true },
+  },
+  {
+    /* §33 nr 12 — corporatiebezit MET objectlijst. §33 sluit weigeringen
+       uitdrukkelijk uit als dekking, en voorbeeld 03 is er een; dit is het
+       commerciële tegenstuk op dezelfde route. De 90 regels in dat bestand
+       zijn VERZONNEN en staan op straatnamen die in Nijmegen niet bestaan. */
+    bestand: '19-corporatiebezit-nijmegen-MET-objectlijst',
+    aanvraag: {
+      vastgoedtype: 'corporatiebezit', gemeente: 'Nijmegen', rol: 'corporatie', synthetisch: true,
+      portefeuille_csv: readFileSync(join(WORTEL, 'data/voorbeeld/corporatiebezit-voorbeeld.csv'), 'utf8'),
+      portefeuille_naam: 'corporatiebezit-voorbeeld.csv',
+    },
+  },
+  {
+    /* §33 nr 14 — de intentie 'collectieve-verkenning' uit intentie.mjs. Zij
+       zet `collectief` als kernoplossing vooraan en verandert daarmee de
+       kernvraag van het document. Hetzelfde pand als 09, met een andere vraag:
+       dat is het bewijs dat de intentie werkelijk doorwerkt. */
+    bestand: '20-collectief-energieproject-van-beethovenstraat-nijmegen',
+    aanvraag: {
+      vastgoedtype: 'complex', straat: 'Van Beethovenstraat', huisnummer: '4A-20',
+      postcode: '6521EN', plaats: 'Nijmegen', rol: 'vve_bestuurder',
+      intentie: 'collectieve-verkenning', synthetisch: true,
+    },
+  },
+  {
+    /* §33 nr 15 — de intentie 'netcongestieanalyse'. Hetzelfde pand als 16,
+       met een andere vraag: `aansluiting` en `peakshaving` als kern. */
+    bestand: '21-netcongestieanalyse-westervoortsedijk-73-arnhem',
+    aanvraag: {
+      vastgoedtype: 'industrie', straat: 'Westervoortsedijk', huisnummer: 73, plaats: 'Arnhem',
+      rol: 'ondernemer', intentie: 'netcongestieanalyse', synthetisch: true,
+    },
+  },
 ];
+
+/* ============================================================================
+   DE DEKKING VAN §33 — WELK VOORBEELD DEKT WELKE POST, EN WAT NIET
+   ----------------------------------------------------------------------------
+   WAAROM DEZE TABEL BESTAAT. Het requirementsregister schreef "Vier van de
+   vijftien gevraagde typen ontbreken"; een onafhankelijke review mat acht.
+   Beide getallen kwamen uit een telling met de hand. Een lezer die "vier"
+   leest, plant één sprint voor werk dat twee keer zo groot is.
+
+   DE TABEL IS MACHINELEESBAAR en de poort staat in test/paragraaf33.test.mjs:
+   elke post uit `PARAGRAAF33` moet hier staan, elke genoemde bestandsnaam moet
+   in `VOORBEELDEN` voorkomen, en een post zonder voorbeeld moet een `reden`
+   dragen. Daarmee kan de telling niet meer uit elkaar lopen met de set.
+
+   EEN WEIGERING DEKT NIETS. §33: "Weigeringsrapportages zijn aanvullende
+   negatieve tests en tellen niet mee als vervanging voor commerciële
+   voorbeeldrapportages." 03 en 14 staan daarom bij geen enkele post.
+   ========================================================================== */
+export const PARAGRAAF33_DEKKING = Object.freeze({
+  grote_gemeente: Object.freeze({ door: ['01-gebiedsrapportage-arnhem'] }),
+  kleine_gemeente: Object.freeze({ door: ['15-gebiedsrapportage-rozendaal-KLEINE-GEMEENTE'] }),
+  woonplaats: Object.freeze({
+    door: [],
+    reden: 'er is geen gebiedssoort \'woonplaats\'. `GEBIEDSSOORTEN` in engine.mjs draagt '
+      + 'gemeente, wijk en buurt; `gebieden/stelsels.mjs` kent voor woonplaats geen stelsel en '
+      + 'dus geen grensbron, en de BAG gebruikt het woord uitsluitend als adresveld. Zonder '
+      + 'grensgeometrie is er niets om een BAG-telling op te doen. Dat is een ontbrekende LAAG '
+      + 'en geen ontbrekend voorbeeld; een gemeenterapportage onder de naam woonplaats zou een '
+      + 'verwisseling zijn',
+  }),
+  bedrijventerrein: Object.freeze({ door: ['02-bedrijventerrein-arnhem'] }),
+  kantoorpand: Object.freeze({
+    door: [
+      '05-kantoorpand-utrechtseweg-310-arnhem',
+      '06-kantoorpand-westblaak-180-rotterdam-beheerder',
+      '07-kantoorpand-vijzelstraat-68-amsterdam',
+    ],
+  }),
+  industriebedrijf: Object.freeze({ door: ['16-industrie-westervoortsedijk-73-arnhem'] }),
+  logistiek_centrum: Object.freeze({ door: ['17-logistiek-vossenbeemd-101-helmond'] }),
+  supermarkt: Object.freeze({ door: ['18-supermarkt-nieuwe-aamsestraat-44a-elst'] }),
+  individueel_appartement: Object.freeze({
+    door: [
+      '08-individueel-appartement-nijmegen-WEIGERT-dak',
+      '10-appartement-havenstraat-1-hilversum-WEIGERT-dak',
+    ],
+  }),
+  appartementencomplex: Object.freeze({ door: ['09-appartementencomplex-nijmegen'] }),
+  vve: Object.freeze({ door: ['11-vve-van-beethovenstraat-nijmegen'] }),
+  woningcorporatie: Object.freeze({ door: ['19-corporatiebezit-nijmegen-MET-objectlijst'] }),
+  vastgoedportefeuille: Object.freeze({ door: ['04-portefeuille-rotterdam-MET-objectlijst'] }),
+  collectief_energieproject: Object.freeze({
+    door: ['20-collectief-energieproject-van-beethovenstraat-nijmegen'],
+  }),
+  netcongestieanalyse: Object.freeze({
+    door: ['21-netcongestieanalyse-westervoortsedijk-73-arnhem'],
+  }),
+});
+
+/* ============================================================================
+   DE OVERGANG TUSSEN DE DRIE RAPPORTAGENIVEAUS — §33, SLOTREGEL
+   ----------------------------------------------------------------------------
+   §33 vraagt: "Genereer tevens representatieve voorbeelden van de overgang
+   tussen de drie rapportageniveaus." GEMETEN op 5 december 2026, vóór deze
+   ronde: `find uitvoer -iname "*niveau*"` leverde één markdownbestand en twee
+   bronbestanden op, en nul documenten. Er bestond geen enkel voorbeeld van een
+   niveauovergang.
+
+   EN DE OORZAAK WAS GEEN ONTBREKEND VOORBEELD MAAR EEN ONTBREKENDE AANSLUITING.
+   `kansen/niveau2.mjs` leest `ctx?.niveau2 ?? feiten?._niveau2`; gemeten met een
+   zoekopdracht over scripts en api werd geen van die twee velden ooit gezet.
+   Een rapportage op niveau 2 was daarmee niet te maken — niet omdat de laag
+   ontbrak, maar omdat niemand haar vulde. `stelSamen()` neemt het nu aan via
+   zijn opties; zie de toelichting daar waarom het in `feiten` moet landen en
+   niet in de context.
+
+   DRIE DOCUMENTEN OVER ÉÉN OBJECT, en dat is wat een overgang zichtbaar maakt:
+   hetzelfde adres, dezelfde openbare bronnen, en per stap één pakket
+   aangeleverde gegevens erbij. GEMETEN VERSCHIL tussen niveau 1 en 2 op Peak
+   shaving, hetzelfde adres:
+
+     niveau 1   financieel GEEN_VERBRUIK   gegevens "0 van de 2 benodigde"
+     niveau 2   financieel GEEN_PRIJS      gegevens "2 van de 2 benodigde"
+
+   en de drie documenten dragen drie verschillende dataversies, want de
+   aangeleverde gegevens horen bij de identiteit van het rapport.
+
+   DE GEGEVENS ZIJN SYNTHETISCH EN ZIJN ZO GEMARKEERD. §33 staat dat
+   uitdrukkelijk toe: "Gebruik expliciet gemarkeerde synthetische aanvullende
+   klantgegevens voor niveau 2 en niveau 3." Elk document draagt bovendien de
+   voorbeeldbanner van `synthetisch: true`, en elk niveau-2-gegeven krijgt in
+   de keten `HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT` — het is het gegeven van
+   de klant en niet onze meting.
+
+   WAT NIVEAU 3 WEL EN NIET IS. `stand()` komt met deze gegevens op
+   `hoogste_niveau: 3`: de vereiste `dakconstructie` wordt vervuld door de
+   dakmodule van niveau 1, met het voorbehoud dat een constructieve keuring een
+   opname op locatie vraagt. Wat er NIET is, is een module die een businesscase
+   RENDERT: `financieel/lekpoort.mjs` schrijft dat zelf op — "op het moment van
+   deze meting rendert geen enkele module een businesscase". Het niveau-3-
+   document verschilt daarom van het niveau-2-document in zijn gegevensas en
+   zijn dataversie, en niet in een extra blad met bedragen. Dat is eerlijk
+   opgeschreven in plaats van opgevuld.
+   ========================================================================== */
+export const NIVEAUOVERGANGEN = Object.freeze({
+  /* Hetzelfde adres als voorbeeld 16: BAG industriefunctie, 7.317 m² dak. Een
+     groot industriepand is het geval waar een verdieping het meeste verschil
+     maakt — er is verbruik, er is dak en er is een grootverbruikaansluiting. */
+  aanvraag: Object.freeze({
+    vastgoedtype: 'industrie', straat: 'Westervoortsedijk', huisnummer: 73, plaats: 'Arnhem',
+    rol: 'ondernemer', synthetisch: true,
+  }),
+  stappen: Object.freeze([
+    Object.freeze({
+      niveau: 1,
+      bestand: '22-niveauovergang-1-eerste-energieanalyse',
+      /* NIVEAU 1 VRAAGT NIETS. `NIVEAUVEREISTEN[1]` is een lege lijst: de
+         eerste analyse komt volledig uit openbare registers. */
+      niveau2: null,
+      wat: 'uitsluitend openbare registers; de aanvrager levert niets aan',
+    }),
+    Object.freeze({
+      niveau: 2,
+      bestand: '23-niveauovergang-2-individuele-verdieping',
+      /* PRECIES DE VIER VEREISTEN VAN `NIVEAUVEREISTEN[2]` — jaarnota,
+         kwartierdata, transportvermogen en installaties — en niets meer. Een
+         pakket dat ook de niveau-3-gegevens al meeneemt, laat de overgang
+         niet zien. */
+      niveau2: Object.freeze({
+        aansluiting: 'grootverbruik_tot_1750kVA',
+        transportvermogen_kw: 1250,
+        energiefacturen: Object.freeze({
+          naam: 'SYNTHETISCH-jaarnota-2026.pdf', soort: 'application/pdf', bytes: 240000,
+        }),
+        kwartierdata: Object.freeze({
+          naam: 'SYNTHETISCH-kwartierdata-2026.csv', soort: 'text/csv', bytes: 1200000,
+          regels: 35040,
+        }),
+        klimaatinstallaties: Object.freeze([
+          Object.freeze({ soort: 'luchtbehandeling', bouwjaar: 2008, vermogen_kw: 180 }),
+        ]),
+      }),
+      wat: 'jaarnota, kwartierdata, transportvermogen en installaties — de vier vereisten van '
+        + 'NIVEAUVEREISTEN[2]',
+    }),
+    Object.freeze({
+      niveau: 3,
+      bestand: '24-niveauovergang-3-businesscase',
+      /* DE VIER VEREISTEN VAN `NIVEAUVEREISTEN[3]`: kwartierdata en
+         transportvermogen staan er al, `bestaande_opwek` komt hier bij, en
+         `dakconstructie` wordt vervuld door de dakmodule van niveau 1 — met
+         het voorbehoud dat `stand()` erbij levert. */
+      niveau2: Object.freeze({
+        aansluiting: 'grootverbruik_tot_1750kVA',
+        transportvermogen_kw: 1250,
+        jaarverbruik_kwh: 1850000,
+        teruglevering_kwh: 0,
+        bestaande_zonnepanelen: 0,
+        ems_aanwezig: false,
+        energiefacturen: Object.freeze({
+          naam: 'SYNTHETISCH-jaarnota-2026.pdf', soort: 'application/pdf', bytes: 240000,
+        }),
+        kwartierdata: Object.freeze({
+          naam: 'SYNTHETISCH-kwartierdata-2026.csv', soort: 'text/csv', bytes: 1200000,
+          regels: 35040,
+        }),
+        klimaatinstallaties: Object.freeze([
+          Object.freeze({ soort: 'luchtbehandeling', bouwjaar: 2008, vermogen_kw: 180 }),
+        ]),
+        elektrificatieplannen: Object.freeze([
+          Object.freeze({ wat: 'elektrische heftrucks', jaar: 2028, extra_vermogen_kw: 150 }),
+        ]),
+      }),
+      wat: 'daarbij jaarverbruik, teruglevering, bestaande opwek en elektrificatieplannen; '
+        + 'dakconstructie komt uit de dakmodule van niveau 1',
+    }),
+  ]),
+});
 
 /** De tekst van een gerenderd document, zonder stijl en zonder markup. */
 function platteTekstUit(html) {
@@ -169,11 +462,11 @@ export function veiligeNaam(n) {
   return schoon || 'rapport';
 }
 
-async function een(aanvraag, bestandRuw, map, opties) {
+async function een(aanvraag, bestandRuw, map, opties, niveau2 = null) {
   const bestand = veiligeNaam(bestandRuw);
   const zonder = String(vlag('zonder', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
   const { rapport, feiten, bewaarMomentopname } = await maakRapport(aanvraag, {
-    uit: zonder, momentopnameMap: join(map, 'momentopnamen'),
+    uit: zonder, momentopnameMap: join(map, 'momentopnamen'), niveau2,
   });
 
   /* TWEE PASSEN. Eerst laat de browser de werkelijke hoogte van elke sectie
@@ -268,6 +561,36 @@ async function een(aanvraag, bestandRuw, map, opties) {
     taalpoorten: t.ok ? `PASS (${t.getoetst} tekstdelen)` : `FAIL — ${t.bevindingen.map((b) => b.code).join(', ')}`,
     bevindingen: t.bevindingen,
     html: htmlPad, feiten,
+    /* HET RAPPORTOBJECT REIST MEE voor het niveauoverzicht hieronder:
+       `stand()` leest welke MODULES gereed zijn, want `dakconstructie` wordt
+       door de dakmodule vervuld en niet door een aangeleverd gegeven. Zonder
+       het rapport zou dat overzicht niveau 3 onhaalbaar noemen op een document
+       waarin het dak wél is gemeten. */
+    rapportObject: rapport,
+    /* DE GEGEVENSAS VAN DE KANSENMATRIX, als gemeten gevolg van aanleveren.
+       Dit is geen tweede matrix: `kansenVoorRapport()` is dezelfde ingang die
+       het kansenblad en blad 1 gebruiken. */
+    gegevensas: (() => {
+      /* DE CONTEXT KOMT UIT `bouwContext()` EN WORDT HIER NIET NAGEBOUWD. Mijn
+         eerste versie zette de velden met de hand uit het rapportobject; dat
+         object draagt `typelabel` en niet `entiteit`, dus `ctx.entiteit` werd
+         null en de matrix kwam op "0 van 12" bij alle drie de niveaus — een
+         meting die niets meet. Dit is dezelfde fout als een tweede
+         modulevolgorde naast het contract. */
+      const { kansen } = kansenVoorRapport(feiten, bouwContext(feiten, {
+        generatiedatum: rapport.generatiedatum,
+      }));
+      /* HET VELD HEET `data` EN NIET `gegevens`, en dat is gemeten: mijn
+         eerste versie las `k.gegevens?.volledig` en kwam op nul bij alle drie
+         de niveaus — een getal dat er geloofwaardig uitzag en niets meette.
+         De gegevensas staat in `k.data` (`{heeft, van, volledig, tekst}`). */
+      return {
+        totaal: kansen.length,
+        volledig: kansen.filter((k) => k.data?.volledig === true).length,
+        gegevens: kansen.reduce((n, k) => n + (k.data?.heeft || 0), 0),
+        benodigd: kansen.reduce((n, k) => n + (k.vervolggegevens || []).length, 0),
+      };
+    })(),
   };
 
   if (!opties.geenPdf) {
@@ -312,7 +635,18 @@ async function hoofd() {
     return;
   }
 
-  const taken = heeft('voorbeelden')
+  /* ==========================================================================
+     DE DRIE NIVEAUDOCUMENTEN OVER ÉÉN OBJECT — §33, SLOTREGEL
+     --------------------------------------------------------------------------
+     Zie de toelichting bij `NIVEAUOVERGANGEN`. Hier staan alleen de drie
+     aanroepen en het overzicht; de gegevens staan daar, bij elkaar, zodat een
+     lezer de drie pakketten naast elkaar ziet.
+     ====================================================================== */
+  const taken = heeft('niveauovergangen')
+    ? NIVEAUOVERGANGEN.stappen.map((s) => ({
+      bestand: s.bestand, aanvraag: NIVEAUOVERGANGEN.aanvraag, niveau2: s.niveau2, stap: s,
+    }))
+    : heeft('voorbeelden')
     ? VOORBEELDEN
     : [{
         bestand: String(vlag('naam', 'rapport')),
@@ -355,7 +689,8 @@ async function hoofd() {
   for (const t of taken) {
     process.stderr.write(`· ${t.bestand} … `);
     try {
-      const r = await een(t.aanvraag, t.bestand, map, opties);
+      const r = await een(t.aanvraag, t.bestand, map, opties, t.niveau2 || null);
+      if (t.stap) r.stap = t.stap;
       uitslagen.push(r);
       process.stderr.write(`${r.status} · ${r.taalpoorten}${r.pdf ? ` · PDF ${(r.pdfmeting.bytes / 1024).toFixed(0)} kB, ${r.pdfmeting.paginas} pagina's` : ''}\n`);
     } catch (e) {
@@ -392,6 +727,60 @@ async function hoofd() {
       for (const b of u.pdfbevindingen) console.log(`              · ${b}`);
     }
   }
+  /* ==========================================================================
+     HET OVERZICHT VAN DE OVERGANG — wat erbij kwam, en wat dat veranderde
+     --------------------------------------------------------------------------
+     DRIE DOCUMENTEN NAAST ELKAAR ZIJN NOG GEEN OVERGANG. Wat een lezer moet
+     kunnen zien is: welk pakket gegevens is er bijgekomen, welke vereisten van
+     `NIVEAUVEREISTEN` dat vervulde, welk niveau daarmee haalbaar werd, en wat
+     het aan de rapportage veranderde. Die laatste kolom is het antwoord op
+     "wat levert aanleveren mij op", en zij komt uit de GEGEVENSAS van de
+     kansenmatrix — geen telling van velden maar een gemeten gevolg.
+
+     DE VOORBEHOUDEN STAAN ERBIJ. `stand()` levert bij een vereiste die uit een
+     MODULE wordt vervuld het voorbehoud mee; voor `dakconstructie` is dat "of
+     de constructie het gewicht draagt, is op afstand niet vast te stellen".
+     Een niveau dat op een voorbehoud rust, hoort dat voorbehoud te noemen.
+     ====================================================================== */
+  const stappen = uitslagen.filter((u) => u.stap);
+  if (stappen.length) {
+    console.log('');
+    console.log('§33 · DE OVERGANG TUSSEN DE DRIE RAPPORTAGENIVEAUS');
+    console.log(`  object: ${[NIVEAUOVERGANGEN.aanvraag.straat, NIVEAUOVERGANGEN.aanvraag.huisnummer,
+      NIVEAUOVERGANGEN.aanvraag.plaats].join(' ')} · type ${NIVEAUOVERGANGEN.aanvraag.vastgoedtype}`);
+    for (const u of stappen) {
+      const s = niveaustand({
+        aangeleverd: u.stap.niveau2 || {},
+        rapport: u.rapportObject || null,
+        doelniveau: NIVEAU.BUSINESSCASE,
+      });
+      const drie = s.haalbaar.find((h) => h.niveau === NIVEAU.BUSINESSCASE);
+      console.log('');
+      console.log(`  NIVEAU ${u.stap.niveau} — ${NIVEAULABEL[u.stap.niveau]}`);
+      console.log(`    document        ${u.bestand}  (${u.bladen || '-'} bladen, ${u.dataversie})`);
+      console.log(`    aangeleverd     ${u.stap.wat}`);
+      console.log(`    vervulde eisen  ${s.vervulde_vereisten.join(', ') || 'geen'}`);
+      console.log(`    haalbaar t/m    niveau ${s.hoogste_niveau} — ${s.hoogste_label}`);
+      if (!drie?.ok) console.log(`    voor niveau 3   ontbreekt nog: ${(drie?.mist || []).join(', ')}`);
+      for (const v of s.voorbehouden || []) {
+        console.log(`    voorbehoud      ${v.vereiste} komt uit de module '${v.uit_module}': ${v.voorbehoud}`);
+      }
+      /* DE GEMETEN GEVOLGEN IN DE RAPPORTAGE ZELF. Per oplossing de stand van
+         de gegevensas; dat is wat er verandert door aan te leveren. */
+      if (u.gegevensas) {
+        const g = u.gegevensas;
+        console.log(
+          `    gegevensas      ${g.volledig} van ${g.totaal} oplossingen hebben al hun benodigde `
+          + `gegevens; ${g.gegevens} van ${g.benodigd} benodigde gegevens zijn er`,
+        );
+      }
+    }
+    console.log('');
+    console.log('  WAT NIVEAU 3 HIER NIET IS: geen enkele module rendert een businesscase');
+    console.log('  (zie scripts/rapport/financieel/lekpoort.mjs). Het derde document verschilt in');
+    console.log('  zijn gegevensas en zijn dataversie, niet in een blad met bedragen.');
+  }
+
   /* `lekbevindingen` hoort hier ook in — zonder die term drukt de CLI de
      bevindingen af en geeft hij exitcode 0, en dan is het geen poort maar een
      opmerking. De naadbeschrijving in financieel/index.mjs noemt dit

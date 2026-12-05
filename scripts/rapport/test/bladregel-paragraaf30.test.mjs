@@ -129,16 +129,51 @@ describe('binnenBladgrens zegt WELKE van de drie gevallen het is', () => {
     assert.ok(r.waarom.includes('dynamisch'), r.waarom);
   });
 
-  test('een type dat §30 NIET noemt, zegt dat ook zo', () => {
-    for (const type of ['kantoorpand', 'winkelcentrum', 'bedrijventerrein', 'industrie',
-      'logistiek', 'supermarkt']) {
+  /* ==========================================================================
+     OMGEDRAAID OP 5 DECEMBER 2026 — EN DIT IS DE TOETS DIE DE REPARATIE
+     TEGENHIELD
+     --------------------------------------------------------------------------
+     Hij eiste NIET_GENOEMD voor zes pandtypen, en daarmee legde hij vast dat
+     zeven van de twaalf commerciële voorbeelden tegen geen enkele band werden
+     gelegd. De redenering die deze toets voor `corporatiebezit` wél al volgde
+     — "§30 noemt rapportagesoorten, geen sleutels uit deze tabel" — geldt
+     woordelijk voor deze zes. Zie `BLADSOORT` in contracten.mjs.
+
+     DE DRIE GROEPEN VAN §30 BLIJVEN DRIE. Wat verandert is in welke groep deze
+     zes vallen: MET_GETAL via de soort, in plaats van NIET_GENOEMD.
+     ====================================================================== */
+  test('vijf pandtypen vallen onder "Bedrijfspand" van §30 en worden echt getoetst', () => {
+    for (const type of ['kantoorpand', 'winkelcentrum', 'industrie', 'logistiek', 'supermarkt']) {
       assert.ok(VASTGOEDTYPEN[type], `'${type}' is geen vastgoedtype`);
+      assert.equal(VASTGOEDTYPEN[type].entiteit, 'pand', `'${type}' is geen pandtype`);
       const r = binnenBladgrens(type, 11);
-      assert.equal(r.paragraaf30, PARAGRAAF30.NIET_GENOEMD, type);
-      assert.equal(r.stand, BLADSTAND.NIET_GETOETST, type);
-      assert.equal(r.grens, null, type);
+      assert.equal(r.paragraaf30, PARAGRAAF30.MET_GETAL, type);
+      assert.equal(r.stand, BLADSTAND.BOVEN_STREEF, type);
+      assert.deepEqual({ ...r.grens }, { min: 6, max: 9 }, type);
       assert.match(r.waarom, /§30/, type);
+      /* DE SOORT STAAT IN DE MELDING. Zonder dat zoekt een lezer "kantoorpand"
+         in §30 en vindt het woord daar niet. */
+      assert.match(r.waarom, /bedrijfspand/, type);
     }
+  });
+
+  test('een bedrijventerrein is een gebiedsrapportage en krijgt die band', () => {
+    const r = binnenBladgrens('bedrijventerrein', 11);
+    assert.equal(VASTGOEDTYPEN.bedrijventerrein.entiteit, 'gebied');
+    assert.equal(r.paragraaf30, PARAGRAAF30.MET_GETAL);
+    assert.deepEqual({ ...r.grens }, { min: 5, max: 8 });
+    assert.match(r.waarom, /gebied/);
+  });
+
+  test('elk pandtype valt onder een soort die §30 noemt', () => {
+    /* DE POORT DIE ONTBRAK. Zonder deze test valt een vijftiende pandtype
+       stil terug op NIET_GENOEMD en wordt het nooit tegen een band gelegd —
+       precies het gat dat hierboven is gedicht. */
+    const zonder = Object.entries(VASTGOEDTYPEN)
+      .filter(([, v]) => v.entiteit === 'pand')
+      .map(([s]) => s)
+      .filter((s) => binnenBladgrens(s, 11).paragraaf30 === PARAGRAAF30.NIET_GENOEMD);
+    assert.deepEqual(zonder, [], 'deze pandtypen vallen onder geen enkele soort van §30');
   });
 
   test('een geërfde sleutel is geen van de drie gevallen en wordt niet getoetst', () => {

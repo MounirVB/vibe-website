@@ -129,12 +129,24 @@ regionale netbeheerder daar TRANSPARANT geeft.
 
 | wat | gemeten |
 |---|---|
-| Bladgrenzen per type | `contracten.mjs`, `BLADGRENZEN`: gebied 5–8, bedrijfspand 6–9, appartement 4–6, met `binnenBladgrens()` |
-| Paginavulling | `BLADHOOGTE_MM = 296 − 17 − 22 = 257`, `BUDGET_MM = 257 − 18 = 239`; hoogten gemeten via CDP |
-| Vier blokken naar de technische bijlage | `module-gebied.mjs`, `module-infrastructuur.mjs`, `render.mjs` |
+| Bladgrenzen per type | `BLADGRENZEN`: gebied 5–8, bedrijfspand 6–9, appartement 4–6, complex 6–9 — de vier typen waar §30 een getal bij geeft. `BLADSOORT` verbindt kantoorpand, industrie, logistiek, supermarkt en winkelcentrum aan 'bedrijfspand' en bedrijventerrein aan 'gebied'; dat zijn verwijzingen en geen nieuwe bereiken |
+| Wie de grens tegen een document legt | `bladkeuring.mjs`, op het échte bladaantal van de PDF. Gemeten dekking: **16 van de 19** commerciële documenten; de drie zonder band zijn vve, portefeuille en corporatiebezit, en §30 geeft die geen getal |
+| De gemeten lengtes | **16 van de 16 staan BOVEN_STREEF.** Dat is de stand van 5 december 2026 en wordt hier niet gunstiger opgeschreven: 01 gebied 10/8, 02 bedrijventerrein 10/8, 05–07 kantoorpand 10–11/9, 08 appartement 9/6, 09 complex 10/9, 10 appartement 10/6, 12 winkelcentrum 10/9, 13 bedrijfspand 11/9, 15 gebied 10/8, 16 industrie 10/9, 17 logistiek 11/9, 18 supermarkt 11/9, 20 complex 10/9, 21 industrie 10/9 |
+| Waar die bladen zitten | `bandhaalbaarheid()`, met de inhoudsmaat uit de PDF zelf (`bezetteHoogte()`): **14 VERSNIPPERING, 2 TE_VEEL_INHOUD.** Veertien documenten passen bij volle bladvulling binnen hun band — die bladen zijn wit en geen inhoud. Twee niet: de appartementsrapportage moet 105 respectievelijk 268 mm naar de technische bijlage |
+| Paginavulling | `BLADHOOGTE_MM = 296 − 17 − 22 = 257`, `BUDGET_MM = 257 − 18 = 239`; hoogten gemeten via CDP. De haalbaarheidsmaat rekent met het geometrische tekstvlak van 258 mm en niet met die 239: de 18 mm is een reserve van de bladvuller en geen inhoud |
+| Vier blokken naar de technische bijlage | `module-gebied.mjs`, `module-infrastructuur.mjs`, `render.mjs`; sinds 5 december ook de dakgrafiek van blad 1 (`module-samenvatting.mjs`) — drie documenten een blad korter, geen document langer |
 | De regel die daarbij geldt | `render.mjs`: *"wat er NOOIT naar de bijlage mag: een bronvermelding, een voorbehoud of een beperking"* |
-| Managementsamenvatting | vier kerncijfers met herkomst per cijfer; de transportcapaciteit staat nu **vóór** de netbeheerdersnaam |
+| Managementsamenvatting | vier kerncijfers met herkomst per cijfer; de transportcapaciteit staat **vóór** de netbeheerdersnaam, en sinds 5 december draagt **12 van de 12** commerciële voorbeelden minstens één niet-administratief kerncijfer (was 7 van de 12) |
 | Marge | 18 mm; op 12 mm getest en **teruggedraaid** — vier van de veertien voorbeelden liepen over |
+
+**De keuze die §30 vroeg, is gemaakt.** Reviewbevinding 26 liet open of de BAND
+of het RAPPORT verkeerd is. De band is niet verkeerd: §30 geeft die getallen
+zelf, en hem ruimer maken zou een eis herschrijven om haar te halen. De
+rapporten zijn te lang, en de meting zegt per document op welke manier. Wat
+openstaat is de bladvuller van `render.mjs`: een module die drie millimeter over
+het bladbudget gaat, schuift in zijn geheel door. Dat is een eigen meetronde met
+een eigen faalmodus — een blad zonder voetregel en een bladnummering die niet
+meer klopt.
 
 **Twee gemeten correcties op mijn eigen werk:** "Gebruikte bronnen" was naar de
 bijlage verhuisd — dat overtreedt de regel van `render.mjs` zelf, en de

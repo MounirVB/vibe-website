@@ -33,7 +33,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import { VASTGOEDTYPEN, binnenBladgrens, BLADSTAND } from './contracten.mjs';
+import {
+  VASTGOEDTYPEN, binnenBladgrens, BLADSTAND, bandhaalbaarheid, BANDOORDEEL,
+} from './contracten.mjs';
 
 /* A4 in punten en de marges die render.mjs werkelijk aanhoudt.
 
@@ -381,6 +383,83 @@ export function bladgrensVan(eersteBlad, bladen) {
   return { ...binnenBladgrens(type, bladen), type, bijlage: false };
 }
 
+/* ============================================================================
+   HOEVEEL INHOUD ER WERKELIJK OP DE BLADEN STAAT — UIT DE PDF ZELF
+   ----------------------------------------------------------------------------
+   WAAROM DIT ER BIJ MOET. `bladgrensVan()` hierboven meldt BOVEN_STREEF en
+   noemt een getal. Wat die melding niet kan zeggen, is waar die bladen zitten,
+   en dat is het verschil tussen twee totaal verschillende opdrachten:
+
+     de inhoud past binnen de band, maar de bladvuller laat wit achter
+       → een renderprobleem; er hoeft geen woord weg
+     de inhoud past ook bij volmaakte bladvulling niet binnen de band
+       → een redactionele keuze; §30 vraagt dan verplaatsen naar de bijlage
+
+   Reviewbevinding 26 liet precies dat besluit open: "eerst moet vaststaan of
+   de BAND of het RAPPORT verkeerd is". Zonder een inhoudsmaat is dat besluit
+   niet te meten, en met de maat is het een rekensom.
+
+   DE MAAT KOMT UIT DE PDF EN NIET UIT EEN PARAMETER, en dat is met opzet. De
+   browsermeting van `meet.mjs` kent dezelfde getallen, maar die is alleen
+   beschikbaar op het moment van genereren; `keur-bladen.mjs` krijgt een MAP met
+   PDF's en niets anders. Een poort die om een meting vraagt die haar aanroeper
+   niet heeft, draait nooit. `pdftotext -bbox-layout` geeft per woord een
+   rechthoek, dus de bezette hoogte van een blad is af te lezen uit het laagste
+   woord BOVEN de voetband.
+
+   WAT ER WORDT GETELD. Per inhoudsblad: van de bovenmarge tot de onderkant van
+   het laagste woord dat niet in de voetband staat. Dat is de bezette hoogte —
+   inclusief het wit tussen de blokken, want dat wit is opmaak en geen
+   verspilling. De omslag telt niet mee: die draagt met opzet weinig tekst en is
+   geen inhoudsblad (zie `BLADGRENZEN`).
+
+   WAT DEZE MAAT NIET IS. Zij is een ONDERGRENS van de inhoud: een blok dat op
+   het volgende blad begint, laat hier wit achter dat in de maat niet voorkomt.
+   Daardoor kan `bandhaalbaarheid()` de inhoud onderschatten en dus eerder
+   'versnippering' dan 'te veel inhoud' zeggen. Dat is de goede kant om op te
+   missen: zij beschuldigt het document niet van te veel inhoud zolang dat niet
+   vaststaat.
+   ========================================================================== */
+
+/* DE GEOMETRISCHE HOOGTE EN NIET HET BUDGET VAN DE BLADVULLER, en dat is een
+   keuze met gevolgen. `render.mjs` rekent met `BLADHOOGTE_MM - 18`: 239 mm, met
+   18 mm speling omdat een browser een blok een paar millimeter hoger kan maken
+   dan de schatting. Het TEKSTVLAK van een A4 met deze marges is 258 mm.
+
+   `bandhaalbaarheid()` vraagt: past deze inhoud bij volmaakte bladvulling? Dat
+   is een vraag over wat een blad FYSIEK kan dragen, niet over de marge die de
+   vuller voor zichzelf houdt. Met 239 zou die speling als 'te veel inhoud'
+   lezen — 19 mm per blad, over acht bladen ruim een half blad — en dan zou de
+   poort de redactie aanspreken op een reserve van de renderer.
+
+   Gemeten verschil op de voorbeeldenset: met 258 mm komen acht van de tien uit
+   op VERSNIPPERING en twee op TE_VEEL_INHOUD. */
+const BLADBUDGET_MM = (A4.hoogte - MARGE.boven - MARGE.onder) / MM;
+
+/**
+ * De bezette hoogte van de INHOUDSbladen van dit document, in millimeter.
+ *
+ * @param {{nummer: number, hoogte: number, woorden: object[]}[]} bladen
+ * @returns {{inhoudMm: number|null, bladen: number, perBlad: number[]}}
+ *   `inhoudMm` is null wanneer er geen enkel inhoudsblad met tekst is — dan is
+ *   er niets gemeten, en dat is geen nul.
+ */
+export function bezetteHoogte(bladen) {
+  const perBlad = [];
+  for (const blad of bladen || []) {
+    /* Blad 1 is de omslag. */
+    if (blad.nummer <= 1) continue;
+    const boven = blad.woorden.filter((w) => w.tekst?.trim()
+      && (blad.hoogte - w.y2) > VOETBAND.tot);
+    if (!boven.length) { perBlad.push(0); continue; }
+    const laagste = Math.max(...boven.map((w) => w.y2));
+    perBlad.push(Math.max(0, (laagste - MARGE.boven) / MM));
+  }
+  const som = perBlad.reduce((n, x) => n + x, 0);
+  if (!perBlad.length || som <= 0) return { inhoudMm: null, bladen: perBlad.length, perBlad };
+  return { inhoudMm: som, bladen: perBlad.length, perBlad };
+}
+
 /**
  * De bevinding die bij een bladgrensstand hoort, of `null` wanneer er niets te
  * melden is.
@@ -399,15 +478,48 @@ export function bladgrensVan(eersteBlad, bladen) {
  * @param {object} bladgrens  uitkomst van `bladgrensVan()`
  * @param {number} bladen     het aantal pagina's, voor de vindplaats
  */
-export function bladgrensBevinding(bladgrens, bladen) {
+export function bladgrensBevinding(bladgrens, bladen, haalbaarheid = null) {
   const stand = bladgrens?.stand;
   if (stand !== BLADSTAND.BOVEN_STREEF && stand !== BLADSTAND.ONDER_STREEF) return null;
+  /* HET OORDEEL ERBIJ, zodra het is gemeten. Zonder dat is de melding een
+     getal; met dat erbij is zij een opdracht aan óf de bladvuller óf de
+     redactie. Is er niets gemeten, dan staat er niets bij — en nooit een
+     oordeel dat niet is gemeten. */
+  const erbij = haalbaarheid && haalbaarheid.oordeel !== BANDOORDEEL.NIET_GEMETEN
+    ? ` — ${haalbaarheid.oordeel}: ${haalbaarheid.waarom}`
+    : '';
   return {
     ernst: ERNST.LET_OP,
     blad: bladen,
     sleutel: 'bladgrens',
-    wat: `${bladgrens.waarom} (type '${bladgrens.type}', ${bladen} pagina's)`,
+    oordeel: haalbaarheid?.oordeel || BANDOORDEEL.NIET_GEMETEN,
+    wat: `${bladgrens.waarom} (type '${bladgrens.type}', ${bladen} pagina's)${erbij}`,
   };
+}
+
+/**
+ * De volledige §30-stand van één document: de band, de gemeten inhoudshoogte
+ * en het oordeel over de oorzaak.
+ *
+ * STAAT APART OM BEHOORLIJK TE TOETSEN, om precies de reden die een regel
+ * hoger bij `bladgrensBevinding()` staat: in `keurPdf()` verweven was deze
+ * aansluiting alleen te meten door een PDF op schijf te zetten, en een
+ * mutatieproef bewees het gat — `inhoudMm: null, budgetMm: 0` meegeven liet
+ * alle toetsen groen, want geen enkele toets vroeg de UITKOMST. Nu kan een
+ * toets synthetische bladen aanbieden en het oordeel terugvragen.
+ *
+ * @param {string} eersteBlad   platte tekst van blad 1 (de omslag)
+ * @param {object[]} bladen     de bladen met hun woordrechthoeken
+ * @returns {{bladgrens: object, bezet: object, haalbaarheid: object}}
+ */
+export function bandstandVan(eersteBlad, bladen) {
+  const aantal = Array.isArray(bladen) ? bladen.length : 0;
+  const bladgrens = bladgrensVan(eersteBlad, aantal);
+  const bezet = bezetteHoogte(bladen);
+  const haalbaarheid = bandhaalbaarheid(bladgrens.type, {
+    inhoudMm: bezet.inhoudMm, budgetMm: BLADBUDGET_MM, bladen: bezet.bladen,
+  });
+  return { bladgrens, bezet, haalbaarheid };
 }
 
 /* ==========================================================================
@@ -619,14 +731,20 @@ export function keurPdf(pad) {
   /* DE BLADBAND VAN §30, op het ECHTE bladaantal van deze PDF. Zie de
      toelichting bij `bladgrensVan()`: dit is de aansluiting die
      `binnenBladgrens()` niet had. */
-  const bladgrens = bladgrensVan(teksten[0] || '', bladen.length);
-  const bandbevinding = bladgrensBevinding(bladgrens, bladen.length);
+  /* EN WELK VAN DE TWEE HET IS — versnippering of te veel inhoud. De maat komt
+     uit de PDF zelf; zie `bezetteHoogte()`. De drie stappen staan in
+     `bandstandVan()` zodat een toets de uitkomst kan vragen zonder PDF. */
+  const { bladgrens, bezet, haalbaarheid } = bandstandVan(teksten[0] || '', bladen);
+  const bandbevinding = bladgrensBevinding(bladgrens, bladen.length, haalbaarheid);
   if (bandbevinding) bevindingen.push(bandbevinding);
 
   const telling = {};
   for (const b of bevindingen) telling[b.sleutel] = (telling[b.sleutel] || 0) + 1;
 
-  return { bestand: basename(pad), bladen: bladen.length, bevindingen, telling, bladgrens };
+  return {
+    bestand: basename(pad), bladen: bladen.length, bevindingen, telling, bladgrens,
+    bezet, haalbaarheid,
+  };
 }
 
 /** Keurt een lijst PDF's en vat samen. */
@@ -648,12 +766,28 @@ export function keurAlles(paden) {
     [BLADSTAND.NIET_GETOETST]: 0,
   };
   for (const r of perBestand) bladgrenzen[r.bladgrens.stand] += 1;
+  /* EN DE TWEE OORZAKEN APART GETELD. Een ronde waarin twaalf documenten
+     BOVEN_STREEF staan, is iets heel anders wanneer dat twaalf keer
+     versnippering is dan wanneer het twaalf keer te veel inhoud is: het eerste
+     hoort in de bladvuller, het tweede in de redactie. Alle vier de oordelen
+     staan er, ook op nul — NIET_GEMETEN moet te onderscheiden blijven van
+     'het is goed'. */
+  const bandoordelen = {
+    [BANDOORDEEL.BINNEN]: 0,
+    [BANDOORDEEL.VERSNIPPERING]: 0,
+    [BANDOORDEEL.TE_VEEL_INHOUD]: 0,
+    [BANDOORDEEL.NIET_GEMETEN]: 0,
+  };
+  for (const r of perBestand) {
+    bandoordelen[r.haalbaarheid?.oordeel || BANDOORDEEL.NIET_GEMETEN] += 1;
+  }
   return {
     bestanden: perBestand.length,
     bladen: perBestand.reduce((s, r) => s + r.bladen, 0),
     fouten,
     letOp,
     bladgrenzen,
+    bandoordelen,
     perBestand,
   };
 }
