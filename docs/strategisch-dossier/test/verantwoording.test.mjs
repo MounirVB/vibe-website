@@ -18,7 +18,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -419,5 +419,28 @@ describe('de verantwoording verandert niets', () => {
     const code = zonderTekenreeksen(zonderCommentaar(nep));
     assert.ok(!code.includes("'nul writeFileSync'"));
     assert.ok(code.includes('writeFileSync('));
+  });
+
+  test('geen regel noemt een publiek wortelbestand bij naam', () => {
+    /* ─────────── GEMETEN DEFECT, EN HET WAS VAN MIJ ────────────────────────
+       `publiekZonderVerwijzing()` in scripts/qa/statisch.mjs sluit een publiek
+       .js-bestand in de wortel uit zodra ENIG script zijn naam noemt. Deze
+       module is een script. Een sonde van G-384d9d78 noemde de
+       navigatiebundel bij naam, en daarmee ging die controle van vijf naar
+       VIER bevindingen — een echte dode vracht in de webroot verdween stil uit
+       de uitslag. `scripts/qa/test/statisch.test.mjs` ving het.
+
+       Deze toets houdt dat tegen voor elke volgende regel. Hij leest de
+       wortel, dus hij beweegt mee met wat daar werkelijk staat in plaats van
+       een lijst namen vast te pinnen. */
+    const wortelJs = readdirSync(WORTEL, { withFileTypes: true })
+      .filter((i) => i.isFile() && i.name.endsWith('.js'))
+      .map((i) => i.name);
+    assert.ok(wortelJs.length > 0, 'er staat geen enkel .js-bestand in de wortel; dan meet dit niets');
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/verantwoording.mjs'), 'utf8');
+    const genoemd = wortelJs.filter((n) => bron.includes(n));
+    assert.deepEqual(genoemd, [],
+      'deze module noemt een publiek wortelbestand bij naam. Daardoor ziet publiekZonderVerwijzing() '
+      + 'het als "ergens genoemd" en verdwijnt het uit zijn bevindingen. Kies een ander meetpunt.');
   });
 });

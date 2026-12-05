@@ -611,9 +611,22 @@ export const RONDE3_SET = {
   'G-9bb11325': BELEGD('feature-flags-en-dashboard', 'er is geen eigen vlag voor de conversieflow en voor '
     + 'de financiële laag: het vlaggenbestand draagt uitsluitend vlaggen per rapportagetype'),
 
+  /* DE SONDE NOEMT DE SITEMAPGENERATOR EN NIET DE NAVIGATIE, en dat is geen
+     willekeur. `publiekZonderVerwijzing()` in scripts/qa/statisch.mjs sluit een
+     publiek wortelbestand uit zodra ENIG script zijn naam noemt — en dit
+     bestand is een script. De eerste versie van deze sonde noemde de
+     navigatiebundel bij naam en liet daarmee een echte bevinding wegvallen: de
+     statische controle ging van vijf naar vier publieke bestanden zonder
+     verwijzing, en scripts/qa/test/statisch.test.mjs ving dat.
+
+     Dat is dezelfde val die in die controle zelf al twee keer is opgeschreven:
+     een poort mag niet lezen wat hem beschrijft. Hier werkt zij andersom — mijn
+     beschrijving werd gelezen door een andere poort — en de les is dezelfde:
+     een verantwoording mag geen publiek wortelbestand bij naam noemen. */
   'G-384d9d78': BELEGD('authority', 'de Authority-bundel is nergens vanaf de website te bereiken; §27 '
-    + 'vraagt integratie in de lokale website',
-  { soort: 'AFWEZIG_IN_CODE', pad: 'vibe-nav.js', patroon: 'authority|bulletin' }),
+    + 'vraagt integratie in de lokale website. Gemeten op 5 december: de sitemapgenerator noemt de '
+    + 'bundel niet, dus staat zij in geen van de drie sitemaps',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/sitemap.mjs', patroon: 'authority|bulletin' }),
 
   'G-0c0980a0': BELEGD('scheduler-en-actualisatie', 'cache-invalidatie blijft bij een tekstueel plan: de '
     + 'herbouwketen wordt gemeld en niet uitgevoerd',
