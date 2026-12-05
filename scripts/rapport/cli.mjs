@@ -96,12 +96,27 @@ const heeft = (n) => argv.includes(`--${n}`);
    voorbeeld. Zij veranderen de kernvraag van het document en de rangorde van de
    oplossingen; §33 vraagt precies die twee rapportagesoorten bij naam.
 
-   `woonplaats` IS ER NIET BIJ, en de reden staat in engine.mjs bij
-   `GEBIEDSSOORTEN`: `gebieden/stelsels.mjs` kent gemeente, wijk en buurt, en de
-   BAG gebruikt het woord woonplaats uitsluitend als adresveld. Een
-   woonplaatsroute vraagt eerst een gebiedssoort met een grensbron. Dat is een
-   laag en geen voorbeeld, en hij wordt hier niet gesuggereerd met een
-   gemeenterapportage onder een andere naam.
+   ──────────────── DE VIJFTIENDE POST: WOONPLAATS, 5 DECEMBER 2026 ───────────
+   HIER STOND: "`woonplaats` IS ER NIET BIJ … de BAG gebruikt het woord
+   uitsluitend als adresveld. Een woonplaatsroute vraagt eerst een gebiedssoort
+   met een grensbron." Die reden is weg omdat de LAAG er is: `GEBIEDSSOORTEN` in
+   engine.mjs draagt woonplaats, `GRENSBRON_PER_SOORT` wijst hem naar
+   `bag:woonplaats`, en adapters/bag-woonplaats.mjs haalt die grens op.
+
+   VOORBEELD 25 IS DAAROM EEN ECHTE WOONPLAATSRAPPORTAGE EN GEEN GEMEENTE ONDER
+   EEN ANDERE NAAM, en dat is gemeten en niet gesteld:
+
+     gemeente Rheden (GM0275)    35.086 panden — uit het gebiedsprofiel
+     woonplaats Velp (1500)      12.386 panden — binnen de BAG-woonplaatsgrens
+
+   Hetzelfde document noemt `PDOK BAG WFS (bag:woonplaats)` als bron van die
+   grens, naast `bag:pand` voor de telling. Een rapportage over Rheden zou drie
+   keer zoveel panden tellen; het verschil is dus in het document te zien.
+
+   DE GEMEENTE STAAT ER APART BIJ, EN DAT MOET. `bag:woonplaats` draagt geen
+   gemeentecode, en uit een woonplaatscode is zij niet af te leiden — zie de
+   toelichting bij `gebiedsonderwerp()`. Zonder `gemeente` weigert die functie,
+   en dan zou dit voorbeeld een weigering zijn in plaats van post 3.
    ============================================================================ */
 export const VOORBEELDEN = [
   /* ---- gebied en portefeuille: geen adres, wel een gemeente ---- */
@@ -258,6 +273,33 @@ export const VOORBEELDEN = [
       rol: 'ondernemer', intentie: 'netcongestieanalyse', synthetisch: true,
     },
   },
+
+  /* ---- de vijftiende §33-post, 5 december 2026 ----
+     22 tot en met 24 zijn de drie niveaudocumenten van `NIVEAUOVERGANGEN`;
+     deze set loopt daarom door op 25. Zie de toelichting boven deze lijst. */
+  {
+    /* §33 nr 3 — de WOONPLAATS, op de route die `GRENSBRON_PER_SOORT` naar
+       `bag:woonplaats` wijst.
+
+       WAAROM VELP EN NIET ARNHEM. Woonplaats 1296 is Arnhem en ligt in gemeente
+       Arnhem; een rapportage daarover zou náást voorbeeld 01 niets nieuws laten
+       zien. Velp (1500) ligt in gemeente Rheden en is één van de vijf
+       woonplaatsen daar — precies het geval waarvoor §33 deze post vraagt.
+
+       EN DE CODE IS DE SLEUTEL, NIET DE NAAM. Gemeten op de Locatieserver
+       bestaat de woonplaatsnaam 'Velp' twee keer: 1500 in Rheden en 3198 in
+       Land van Cuijk. Een voorbeeld op de naam zou dus niet eens eenduidig
+       zijn, en dat is de reden dat de grenslaag uitsluitend een code aanneemt. */
+    bestand: '25-woonplaats-velp-rheden',
+    aanvraag: {
+      vastgoedtype: 'gebied', gebiedsoort: 'woonplaats', gebiedscode: '1500',
+      /* DE GEMEENTE KOMT UIT DE AANVRAAG. `bag:woonplaats` draagt geen
+         gemeentecode; zonder dit veld weigert `gebiedsonderwerp()` met de
+         reden, en blijven de netbeheerder, de projecten, de vestigingen en de
+         bedrijfstakken leeg. */
+      gemeente: 'Rheden', rol: 'gemeente', synthetisch: true,
+    },
+  },
 ];
 
 /* ============================================================================
@@ -280,15 +322,12 @@ export const VOORBEELDEN = [
 export const PARAGRAAF33_DEKKING = Object.freeze({
   grote_gemeente: Object.freeze({ door: ['01-gebiedsrapportage-arnhem'] }),
   kleine_gemeente: Object.freeze({ door: ['15-gebiedsrapportage-rozendaal-KLEINE-GEMEENTE'] }),
-  woonplaats: Object.freeze({
-    door: [],
-    reden: 'er is geen gebiedssoort \'woonplaats\'. `GEBIEDSSOORTEN` in engine.mjs draagt '
-      + 'gemeente, wijk en buurt; `gebieden/stelsels.mjs` kent voor woonplaats geen stelsel en '
-      + 'dus geen grensbron, en de BAG gebruikt het woord uitsluitend als adresveld. Zonder '
-      + 'grensgeometrie is er niets om een BAG-telling op te doen. Dat is een ontbrekende LAAG '
-      + 'en geen ontbrekend voorbeeld; een gemeenterapportage onder de naam woonplaats zou een '
-      + 'verwisseling zijn',
-  }),
+  /* GEDEKT SINDS 5 DECEMBER 2026. Deze post droeg als enige van de vijftien een
+     `reden`, en die reden noemde een ontbrekende laag. De laag is er nu —
+     `GRENSBRON_PER_SOORT.woonplaats` → `bag:woonplaats` — en het voorbeeld is
+     gegenereerd: GEREED, 12.386 panden binnen de grens van Velp tegen 35.086 in
+     de hele gemeente Rheden. */
+  woonplaats: Object.freeze({ door: ['25-woonplaats-velp-rheden'] }),
   bedrijventerrein: Object.freeze({ door: ['02-bedrijventerrein-arnhem'] }),
   kantoorpand: Object.freeze({
     door: [
@@ -666,6 +705,15 @@ async function hoofd() {
             ? readFileSync(resolve(String(vlag('portefeuille'))), 'utf8') : undefined,
           portefeuille_naam: vlag('portefeuille') ? basename(String(vlag('portefeuille'))) : undefined,
           gemeente: vlag('gemeente') || undefined,
+          /* WAAROVER DE GEBIEDSRAPPORTAGE GAAT. Deze twee velden staan sinds de
+             wijk- en buurtronde in `AANVRAAGVELDEN` en waren via de CLI niet te
+             zetten: elke opdrachtregelrapportage ging dus over een hele
+             gemeente, ook nadat `gebiedsonderwerp()` er een soort bij kon
+             nemen. Een route die alleen via `--voorbeelden` bereikbaar is, is
+             met de hand niet na te meten — en voor de woonplaats was dat de
+             enige manier om één document te maken in plaats van tweeëntwintig. */
+          gebiedsoort: vlag('gebiedsoort') || undefined,
+          gebiedscode: vlag('gebiedscode') ? String(vlag('gebiedscode')) : undefined,
           plaats: vlag('plaats') || undefined,
           straat: vlag('straat') || undefined,
           huisnummer: vlag('huisnummer') || undefined,

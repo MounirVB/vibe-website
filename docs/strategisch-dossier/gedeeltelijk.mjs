@@ -326,24 +326,32 @@ export const CLASSIFICATIE = {
       + 'drie documenten een blad korter',
   },
   'RPT-04': {
-    /* IMPLEMENTATIE en niet ONTWERPBESLUIT: er valt geen keuze te maken, er
-       ontbreekt code — een gebiedssoort met een grensbron. Dat die code in de
-       gebiedenlaag staat en niet in de rapportagelaag, maakt hem niet extern. */
-    reden: 'IMPLEMENTATIE',
-    grond: 'veertien van de vijftien gevraagde voorbeeldtypen zijn op 5 december 2026 gedekt en '
-      + 'de niveauovergangen bestaan als drie documenten over één object. Wat ONTBREEKT is '
-      + '§33-post 3, de woonplaats, en de grond daarvoor is een ontbrekende LAAG en geen '
-      + 'ontbrekend voorbeeld: `GEBIEDSSOORTEN` in engine.mjs draagt gemeente, wijk en buurt, '
-      + 'en `gebieden/stelsels.mjs` kent voor woonplaats geen stelsel en dus geen grensbron. '
-      + 'Zonder grensgeometrie is er niets om een BAG-telling op te doen. Een gebiedssoort met '
-      + 'een grensbron toevoegen raakt de gebiedenlaag en de CBS-adapter, en die vallen buiten '
-      + 'het pakket rapportkwaliteit. Daarnaast vraagt §33 een VISUELE controle van elke '
-      + 'PDF-pagina; de geometrische bladkeuring is gedraaid, een beeldcontrole niet.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De oude grond noemde twee dingen, en ze zijn allebei afgemaakt.\n'
+      + '  1. "§33-post 3, de woonplaats, ontbreekt, en de grond is een ontbrekende LAAG: '
+      + '`gebieden/stelsels.mjs` kent voor woonplaats geen stelsel en dus geen grensbron." Die '
+      + 'zin was op beide helften onjuist, en dat is NAGEMETEN en niet nagelezen. `SOORTEN` '
+      + 'draagt woonplaats met het stelsel BAG_WOONPLAATS, en de grensbron bestaat ook: '
+      + '`bag:woonplaats` op de PDOK BAG WFS geeft numberMatched 2.503 en levert woonplaats 1500 '
+      + 'als MultiPolygon in EPSG:28992 met de naam Velp. Wat er WERKELIJK ontbrak was de aanname '
+      + 'in `verzamelFeiten()` dat elke gebiedssoort zijn grens bij CBS Gebiedsindelingen haalt; '
+      + '`GRENSBRON_PER_SOORT` in engine.mjs is die naad en adapters/bag-woonplaats.mjs de bron. '
+      + 'Voorbeeld 25-woonplaats-velp-rheden komt GEREED op met 12.386 panden binnen de grens van '
+      + 'Velp, tegen 35.086 in de hele gemeente Rheden — het is dus aantoonbaar geen '
+      + 'gemeenterapportage onder een andere naam.\n'
+      + '  2. "§33 vraagt een VISUELE controle van elke PDF-pagina; een beeldcontrole is niet '
+      + 'gedraaid." Die is nu gedraaid, over 736 van de 736 bladen van de 42 PDF\'s.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/rapport/cli.mjs --voorbeelden: 21 documenten, 19 GEREED, 2 '
-      + 'ONVOLDOENDE_DATA, PASS; keur-bladen over die set 40 documenten 0 fouten; '
-      + '--niveauovergangen: 3 documenten met 3 dataversies en haalbaar t/m niveau 1, 2 en 3. '
-      + 'paragraaf33.test.mjs 29/29',
+    hoe_gemeten: 'node scripts/rapport/cli.mjs --voorbeelden: 22 documenten, 20 GEREED, 2 '
+      + 'ONVOLDOENDE_DATA, EINDOORDEEL PASS; --niveauovergangen onveranderd (3 documenten, 3 '
+      + 'dataversies). paragraaf33.test.mjs 30/30, woonplaats-grens.test.mjs 20/20, '
+      + 'engine-gebiedsroute.test.mjs 19/19; mutatieproef met woonplaats uit GEBIEDSSOORTEN: '
+      + '65 van 69 groen. De beeldcontrole liep over scripts/rapport/bladbeeld.mjs (42 van 42 '
+      + 'documenten met een bladtelling gelijk aan keurPdf()) en vond drie dingen die alle drie '
+      + 'in de renderlaag staan: de 20 bladkeuring-FOUTen op het woord "null" in lopende tekst '
+      + 'van module-subsidies.mjs, "n.v.t.." met dubbele punt, en een kleine letter "u" in de '
+      + 'actorkolom',
   },
   'AUT-02': {
     reden: 'ACCEPTATIE',

@@ -31,6 +31,9 @@ import { maakGebied } from '../../gebieden/entiteiten.mjs';
 import { maakGebiedsprofiel, voorRapportage } from '../profiel.mjs';
 import { bewaar, lees, padVan, WORTEL } from '../opslag.mjs';
 import { naarStatcode } from '../../gebieden/stelsels.mjs';
+/* Een poort die haar eigen toelichting meeleest, meet niets — en engine.mjs
+   noemt `cbsGebied()` vaker in commentaar dan in code. */
+import { zonderCommentaar } from '../../../qa/statisch.mjs';
 
 const REPOWORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const engineTekst = () => readFileSync(join(REPOWORTEL, 'scripts', 'rapport', 'engine.mjs'), 'utf8');
@@ -157,12 +160,36 @@ describe('het pad wordt tegen de REPOWORTEL opgelost', () => {
 
 describe('de engine haakt op de juiste plek in', () => {
   test('het profiel wordt gelezen NA de grensstap en de telling blijft de terugval', () => {
-    const txt = engineTekst();
-    const iGrens = txt.indexOf('const grens = await cbsGebied(');
+    /* DE ANKERS ZIJN VERSOEPELD, EN DE EIS IS DAT NIET. Hier stond
+       `txt.indexOf('const grens = await cbsGebied(')`, en die ene letterlijke
+       regel hield een reparatie tegen: zodra de grensstap een TWEEDE bron kreeg
+       (`bag:woonplaats` voor §33-post 3) werd zij een keuze —
+
+         const grens = onderwerp.grensbron === GRENSBRON.BAG_WOONPLAATS
+           ? await woonplaatsgrens({ code: onderwerp.code })
+           : await cbsGebied({ … });
+
+       — en viel deze toets om met "de grensstap hoort er te zijn", terwijl die
+       stap er wél was. Wat deze toets moet bewaken is de VOLGORDE: grens, dan
+       profiel, dan de telling als terugval. Het anker is daarom de toekenning
+       `const grens =` plus de eis dat BEIDE bronnen in die stap worden
+       aangeroepen; een vindplaats die een bron weglaat, is nog steeds rood.
+
+       EN HET LEEST GEEN COMMENTAAR. `cbsGebied()` staat tientallen keren in de
+       toelichtingen van engine.mjs; een `indexOf` over de ruwe tekst zou daar
+       kunnen landen en dan meet deze toets een zin in plaats van code. */
+    const txt = zonderCommentaar(engineTekst());
+    const iGrens = txt.indexOf('const grens = ');
     const iProfiel = txt.indexOf('leesProfiel(ent.gebied)');
     const iTelling = txt.indexOf('await vulGebiedsaggregatie(feiten, { polygoon })');
 
     assert.ok(iGrens > -1, 'de grensstap hoort er te zijn');
+    const stap = txt.slice(iGrens, iProfiel > -1 ? iProfiel : undefined);
+    assert.match(stap, /await cbsGebied\(/,
+      'de grensstap roept CBS Gebiedsindelingen niet meer aan; gemeente, wijk en buurt halen hun '
+      + 'grens daar');
+    assert.match(stap, /await woonplaatsgrens\(/,
+      'de grensstap roept bag:woonplaats niet meer aan; dan is §33-post 3 weer onbereikbaar');
     assert.ok(iProfiel > -1,
       'de engine leest geen profiel; dan is deze hele laag opnieuw niet aangesloten');
     assert.ok(iTelling > -1, 'de telling hoort als terugval te blijven bestaan');
