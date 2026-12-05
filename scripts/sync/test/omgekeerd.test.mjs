@@ -132,7 +132,32 @@ describe('de omgekeerde vraag per bron — de volle lijst', () => {
     assert.equal(m.feitstatus.pand, 'ONBEKEND');
     assert.equal(m.feitstatus.dak, 'ONBEKEND');
     assert.equal(m.feitstatus.opbrengst, 'GEWEIGERD');
-    assert.deepEqual(m.modules.map((x) => x.module).sort(), ['dak', 'gebouwkenmerken']);
+    /* ======================================================================
+       DRIE MODULES EN NIET TWEE, SINDS `moduleprofiel()` OOK DE BIJLAGE TELT
+       ----------------------------------------------------------------------
+       Hier stond `['dak', 'gebouwkenmerken']`, en dat was de lijst die een
+       BLINDE meting opleverde: `moduleprofiel()` las uitsluitend `m.blokken`,
+       en dat is alleen het kernrapport. De wetgevingsmodule draagt haar
+       onderbouwing per criterium in `m.bijlage.blokken`, en die stond dus
+       buiten de meting.
+
+       GEMETEN op 5 december 2026, met de bijlage erbij:
+
+         gebouwkenmerken  GEREED → LEEG
+         dak              GEREED → LEEG
+         wetgeving        GEREED → GEREED, 5 → 3 blokken, weg: twee kenmerken
+
+       Die derde regel is geen nieuwe degradatie; zij was er altijd en werd
+       niet gezien. De bijlage is een document dat de klant evengoed krijgt,
+       dus een bron die hem leeghaalt, hoort in deze meting te staan.
+       `gemeten_gevolg` blijft MODULE_LEEG: twee modules vallen helemaal weg,
+       en dat is zwaarder dan verlies van inhoud.
+       ================================================================== */
+    assert.deepEqual(m.modules.map((x) => x.module).sort(),
+      ['dak', 'gebouwkenmerken', 'wetgeving']);
+    const wet = m.modules.find((x) => x.module === 'wetgeving');
+    assert.match(wet.wat, /verliest inhoud/,
+      'de wetgevingsmodule hoort te degraderen en niet om te vallen');
     assert.equal(m.gemeten_gevolg, GEVOLG.MODULE_LEEG);
   });
 
