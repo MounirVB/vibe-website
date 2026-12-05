@@ -662,7 +662,20 @@ export async function draaiEchteKeten({
   log('map B — foutafhandeling: een 503 en een ontbrekende licentieverwijzing');
   const mapB = verseMap('fout');
   const oB = opslag({ werkmap: mapB });
-  await grondleg({ werkmap: mapB });
+  /* ALLEEN DE BRON DIE DEZE SCHAKEL GEBRUIKT WORDT GRONDGELEGD, en het verschil
+     is gemeten in plaats van geschat. Een volle grondlegging legt zes datasets
+     vast; map B en map C bieden maar één taak aan en draaien zonder afgeleide
+     lagen, dus de vijf andere versies zijn daar dood gewicht.
+
+     GEMETEN MET `du -sk` op 5 december 2026, per werkmap:
+       map B  2.252 kB → 60 kB
+       map C  2.320 kB → 128 kB
+       map A  2.440 kB (ongewijzigd: die heeft alle zes de bronnen nodig)
+       ronde  7.012 kB → 2.628 kB
+     Deze proeven laten hun werkmap met opzet staan — de paden staan in de
+     uitkomst, zodat na te zoeken is wat er stond — en op deze machine draaien
+     tientallen werkbomen. Dan telt dat op. */
+  await grondleg({ werkmap: mapB, register: alleen(taakregister(), 'bestuurlijke_gebieden') });
   const bNul = actueleVersie(oB, 'bestuurlijke_gebieden')?.hash || null;
 
   const kapot = metStatus(503);
@@ -730,7 +743,7 @@ export async function draaiEchteKeten({
   log('map C — onderbreking tussen stageren en bevestigen, en het herstel erna');
   const mapC = verseMap('herstel');
   const oC = opslag({ werkmap: mapC });
-  await grondleg({ werkmap: mapC });
+  await grondleg({ werkmap: mapC, register: alleen(taakregister(), 'bestuurlijke_gebieden') });
   const herhaal = herhaler(op.opname);
 
   /* H1 · de echte bytes, herhaald: map C begint op een PDOK-versie. */
