@@ -134,6 +134,29 @@
   background: #fdf6e8; border-left: 3px solid var(--ve-warn); color: #92400e;
 }
 
+/* EEN BEVESTIGING IS GEEN WAARSCHUWING. Een gelukte documentupload werd
+   hiervoor met `is-waarschuwing` gemeld — oker met een oranje streep — omdat
+   dit blad geen bevestigingsvorm kende. Dan leest "Ontvangen" als een
+   probleem. */
+.aa-melding.is-gelukt {
+  padding: .75rem 1rem; border-radius: var(--ve-r-8, 8px);
+  background: #eef9f1; border-left: 3px solid #1e7d46; color: #14532d;
+}
+
+/* ------------------------------------------------------------------ upload */
+.aa-upload {
+  margin: 2.5rem 0 0; padding: 1.5rem; border-radius: var(--ve-r-12, 12px);
+  border: 1px solid var(--ve-hairline);
+}
+.aa-upload h2 { margin: 0 0 .5rem; }
+.aa-uploads { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .375rem; }
+.aa-uploads li {
+  font-size: .875rem; color: var(--ve-slate-600);
+  padding: .5rem .75rem; border-radius: var(--ve-r-8, 8px); background: var(--ve-canvas-low);
+}
+.aa-uploads:empty { display: none; }
+#upload-bestand { min-height: 2.75rem; }
+
 /* ------------------------------------------------------------- kandidaten */
 .aa-kandidaten { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .5rem; }
 .aa-kandidaat {

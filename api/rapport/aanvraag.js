@@ -169,6 +169,35 @@ export function valideer(body = {}) {
     doelstelling: tekst(body.doelstelling, 400),
   };
 
+  /* ==========================================================================
+     HET BEDRIJVENTERREIN — §64, het veld dat de reis onmogelijk maakte
+     --------------------------------------------------------------------------
+     GEMETEN, 5 december 2026. Een aanvraag met `bedrijventerrein: 'Kleefse
+     Waard'` kwam hier binnen, werd stil weggelaten, en de lead die eruit
+     volgde droeg negen velden zonder terrein. De aanvraagreis van §64 voor de
+     bedrijventerreinrapportage was daarmee niet te lopen: er was geen plek
+     waar het terrein bleef staan.
+
+     HET IS GEEN LOCATIE EN MAG DAT NIET WORDEN. `heeftLocatie` hieronder
+     blijft ongewijzigd: een terreinnaam is geen adres en geen gemeente, en zou
+     een aanvraag zonder locatie door de poort laten. Het terrein staat naast
+     de locatie, niet in plaats daarvan.
+
+     EN HET VERANDERT GEEN BEREKENING. `bedrijventerrein` is in
+     scripts/rapport/contracten.mjs een vastgoedtype met `entiteit: 'gebied'`;
+     de rapportage gaat over de gemeente. Dit veld noteert waar de aanvrager
+     het over heeft, zodat de opvolging dat weet — het rekent niets om. Het
+     terreinregister waarschuwt zelf dat een gemeentegetal geen terreingetal
+     is.
+
+     ALLEEN BIJ HET TYPE WAAR HET BIJ HOORT. Zou een terreinnaam bij een
+     appartementencomplex worden bewaard, dan staat er in de lead een terrein
+     dat bij de aanvraag niets betekent. De weigering is STIL en geen 422: het
+     veld is optioneel en een aanvrager die het type wijzigt, hoort geen fout
+     te krijgen voor een veld dat hij niet meer ziet. */
+  const terrein = tekst(body.bedrijventerrein, 120);
+  if (terrein && type === 'bedrijventerrein') aanvraag.bedrijventerrein = terrein;
+
   /* DE OPTIONELE KWALIFICATIE. `schoonKwalificatie()` weigert hard op een
      verboden veld — dat is het punt: wie jaarverbruik hierin smokkelt, krijgt
      422 met de reden, niet een stille verwijdering. Onbekende sleutels en

@@ -469,11 +469,43 @@ export const CLASSIFICATIE = {
       + 'schenden laat de module niet laden (0/1), en de `||`-fout terugzetten maakt hem 13/7',
   },
   'ACC-04': {
-    reden: 'ACCEPTATIE',
-    grond: 'drie van de twaalf reizen zijn niet als reis gemeten, elk met een eigen grond — de '
-      + 'aanvraagreis kent geen veld voor een bedrijventerrein, en een Authority-product is geen '
-      + 'klantreis',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond is NAGEMETEN en viel in drie stukken uiteen. Eén stuk hield '
+      + 'en is weggenomen: de aanvraagreis kende geen veld voor een bedrijventerrein, en '
+      + '`valideer()` liet een meegestuurde naam stil vallen — het veld bestaat nu, verschijnt bij '
+      + 'precies één vastgoedtype, geldt niet als locatie en komt in de lead met herkomstklasse '
+      + 'DOOR_GEBRUIKER_VERSTREKT plus het signaal `bedrijventerrein_benoemd`; gemeten 21/21 op '
+      + 'desktop 1440 en 21/21 op het mobiele profiel. Twee stukken waren VEROUDERD: de '
+      + 'gegevensupload had sinds commit 625ffb75 wél een route (die nu ook een oppervlak heeft, '
+      + 'naast BEIDE uitkomsten), en bronuitval was sinds commit 6bd9139d al een reis — zij meet nu '
+      + 'beide helften in plaats van alleen 1440. Het vierde stuk is GEMETEN niet van toepassing en '
+      + 'geen gat: de licentiepoort van de Authority-producten kent geen publieke uitgiftestand en '
+      + 'railpack.json sluit `uitvoer` uit van het artefact, dus er is geen bezoeker die er langs '
+      + 'kan. Die drie metingen zitten in het eindoordeel van scripts/browsertest/veertien.mjs, dat '
+      + 'de veertien uitbreidingen uit §64 van de ORDER leest in plaats van ze op te schrijven: '
+      + '14 van 14 gedekt, 0 gaten, 0 verdwaalde posten. En twee reizen die het GATENREGISTER als '
+      + 'ontbrekend noteerde bestaan nu ook: het Dashboard (G-8585b073) en de niveauovergang 1 → 2 '
+      + 'vanaf het beheerscherm (G-302df785), beide op desktop én mobiel, beide met hun weigering '
+      + 'als eigen stap.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/browsertest-twaalf.mjs volledig gedraaid op 5 december 2026 in deze '
+      + 'werkboom (24/24 reizen, twaalf pagina\'s × desktop 1440 en het MOBIEL-profiel uit '
+      + 'echte-browser.mjs), scripts/browsertest/veertien.mjs EINDOORDEEL DEKKING VOLLEDIG '
+      + '(8 BROWSERREIS, 5 KETENMETING, 1 NIET_VAN_TOEPASSING), '
+      + 'scripts/browsertest/bronuitvalreis.mjs EINDOORDEEL PASS over vier ronden, '
+      + 'scripts/browsertest/dashboardreis.mjs EINDOORDEEL PASS over beide helften, plus '
+      + 'scripts/browsertest/test/veertien.test.mjs 21/21, '
+      + 'scripts/browsertest/test/profielen.test.mjs 11/11, '
+      + 'scripts/browsertest/test/dashboardreis.test.mjs 27/27, '
+      + 'scripts/browsertest/test/bronuitval.test.mjs 8/8, '
+      + 'scripts/browsertest/test/aanleverblok.test.mjs 10/10 en '
+      + 'api/test/bedrijventerrein-in-de-keten.test.mjs 13/13. De hele suite op 5 december: '
+      + '6861 toetsen, 0 fouten, 5 overgeslagen met reden. Vier negatieve proeven: de '
+      + 'terreinregel uit aanvraag.js halen maakt de ketensuite 10/3, de lead- en opslagregels '
+      + 'eruit halen maakt haar 9/4, de halve mobiele meting terugzetten maakt de '
+      + 'profielensuite 7/4, en de aanleveraanroep uit toonLeeg() halen maakt de '
+      + 'aanleverbloksuite 9/1.',
   },
   'ACC-05': {
     reden: null,

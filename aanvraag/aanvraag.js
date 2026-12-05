@@ -582,6 +582,7 @@
     }
     vulKeuze(el('#vastgoedtype'), typen, voorstel);
     vulKeuze(el('#rol'), [['', '— kiest u een rol —']].concat(ROLLEN), staat.voorgesteldeRol || '');
+    toonTerreinveld();
 
     el('#object-adres').textContent = staat.adresregel
       ? 'Voor ' + staat.adresregel
@@ -591,6 +592,23 @@
       ? 'De Basisregistratie noteert hier ' + staat.gebruiksdoel + '. Klopt dat niet? Kiest u gerust iets anders.'
       : '';
   }
+
+  /* ---------------------------------------------------- het terreinveld
+     ÉÉN BRON VOOR 'HOORT DIT VELD HIER': het gekozen vastgoedtype. Zou de
+     zichtbaarheid aan `staat.voorgesteldType` uit de URL hangen, dan zou wie
+     het type HIER kiest geen veld krijgen — en dat is precies de bezoeker die
+     op de overzichtspagina niet op de terreinknop klikte.
+
+     HET VELD WORDT LEEGGEMAAKT ZODRA HET VERDWIJNT. Anders reist een
+     terreinnaam mee in een aanvraag over een appartementencomplex, en staat er
+     in de lead een terrein waar de bezoeker het type al had gewijzigd. */
+  function toonTerreinveld() {
+    var aan = el('#vastgoedtype').value === 'bedrijventerrein';
+    el('#terreinveld').classList.toggle('is-verborgen', !aan);
+    if (!aan) el('#bedrijventerrein').value = '';
+  }
+
+  el('#vastgoedtype').addEventListener('change', toonTerreinveld);
 
   el('#naar-contact').addEventListener('click', async function () {
     if (!el('#rol').value) {
@@ -770,6 +788,13 @@
     if (staat.plaats) body.plaats = staat.plaats;
     if (staat.gemeente) body.gemeente = staat.gemeente;
     if (!staat.straat && staat.soort === 'pand') body.straat = staat.vraag;
+    /* HET TERREIN GAAT ALLEEN MEE BIJ HET TYPE WAAR HET BIJ HOORT. Het veld is
+       dan ook zichtbaar; een naam die bij een ander type nog in de DOM staat,
+       hoort niet in de aanvraag. */
+    var terrein = (el('#bedrijventerrein').value || '').trim();
+    if (terrein && el('#vastgoedtype').value === 'bedrijventerrein') {
+      body.bedrijventerrein = terrein;
+    }
 
     try {
       var uit = await vraag('/rapport', body);
@@ -864,9 +889,120 @@
         'De link werkt tot ' + d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
         + '. U heeft hem ook per e-mail gekregen.';
     }
+    /* DE AANLEVERWEG KOMT UIT HET ANTWOORD EN WORDT HIER NIET OPGEBOUWD. Het
+       pad is ONDERTEKEND (`?t=&s=`); een pad dat deze pagina zelf in elkaar zet
+       zou die handtekening missen en 403 krijgen, en dan zou de bezoeker een
+       weigering zien voor zijn eigen rapportage. Staat `documenten` er niet,
+       dan is er niets aan te leveren en verschijnt het blok niet. */
+    if (j.documenten) startUpload(j.documenten);
+
     var kop = el('#status-klaar h1');
     if (kop) { kop.setAttribute('tabindex', '-1'); kop.focus({ preventScroll: true }); }
   }
+
+  /* ========================================================================
+     DE GEGEVENSUPLOAD — §46 en §64
+
+     De route neemt het bestand als RUW lichaam aan, met de inhoudssoort in
+     Content-Type en de naam in X-Bestandsnaam. Geen multipart: zie
+     api/rapport/index.js voor de grond. `fetch(pad, {method:'POST',
+     body: bestand})` stuurt precies dat, en een File uit een `<input
+     type=file>` is een geldig lichaam.
+
+     DE GRENZEN KOMEN VAN DE SERVER. Deze pagina draagt geen tweede lijst met
+     toegestane soorten en geen eigen bytegrens: zij zou achter de route aan
+     gaan lopen en de bezoeker iets toestaan wat daarna wordt geweigerd.
+     ======================================================================== */
+  var uploadpad = null;
+
+  function toonUploads(lijst) {
+    var ul = el('#upload-lijst');
+    ul.innerHTML = '';
+    (lijst || []).forEach(function (u) {
+      var li = document.createElement('li');
+      li.textContent = (u.naam || 'document ' + u.nummer) + ' — ' + u.soort + ', ' + u.bytes + ' bytes';
+      li.setAttribute('data-nummer', String(u.nummer));
+      ul.appendChild(li);
+    });
+  }
+
+  async function startUpload(pad) {
+    uploadpad = pad;
+    el('#uploadblok').classList.remove('is-verborgen');
+    try {
+      var r = await fetch(pad, { headers: { accept: 'application/json' } });
+      var j = await r.json();
+      if (!r.ok || !j.ok) {
+        technisch('#upload-melding', STORING_ANTWOORD,
+          'de documentenroute antwoordde ' + r.status);
+        return;
+      }
+      var g = j.grenzen || {};
+      var soorten = Object.keys(g.toegestane_soorten || {});
+      el('#upload-grenzen').textContent =
+        'Maximaal ' + Math.round((g.max_bytes || 0) / 1048576) + ' MB per document, '
+        + 'ten hoogste ' + g.max_aantal + ' documenten. Toegestaan: ' + soorten.join(', ') + '.';
+      toonUploads(j.uploads);
+    } catch (e) {
+      technisch('#upload-melding', STORING_ANTWOORD,
+        'de documentenroute was niet te bereiken: ' + String((e && e.message) || e));
+    }
+  }
+
+  el('#upload-verstuur').addEventListener('click', async function () {
+    if (!uploadpad) return;
+    var invoer = el('#upload-bestand');
+    var bestand = invoer.files && invoer.files[0];
+    if (!bestand) {
+      melding('#upload-melding', 'Kiest u eerst een document.', 'fout', 'invoer');
+      invoer.focus();
+      return;
+    }
+    var knop = el('#upload-verstuur');
+    bezig(knop, true, 'Versturen…');
+    melding('#upload-melding', '');
+    try {
+      var r = await fetch(uploadpad, {
+        method: 'POST',
+        /* DE SOORT KOMT VAN HET BESTAND. Een vaste soort meesturen zou de
+           keuring van de route op een verzinsel laten besluiten. Een browser
+           die geen soort kent, stuurt een lege waarde en krijgt van de route
+           de weigering die daarbij hoort — en niet onze gok. */
+        headers: {
+          'content-type': bestand.type || 'application/octet-stream',
+          'x-bestandsnaam': bestand.name || 'document',
+        },
+        body: bestand,
+      });
+      var j = null;
+      try { j = await r.json(); } catch (e2) { j = null; }
+      if (r.status === 201 && j && j.ok) {
+        /* GEEN `aard` BIJ EEN GELUKTE UPLOAD. `data-aard` zegt waarover een
+           STORING gaat; een bevestiging is geen storing en hoort er dus geen
+           te dragen. Zie de toelichting bij `melding()`. */
+        melding('#upload-melding',
+          'Ontvangen: ' + (j.upload && j.upload.naam ? j.upload.naam : 'uw document')
+          + '. Wij nemen het mee in de doorrekening.', 'gelukt', null);
+        invoer.value = '';
+        var opnieuw = await fetch(uploadpad, { headers: { accept: 'application/json' } });
+        var lijst = await opnieuw.json();
+        toonUploads(lijst.uploads);
+        return;
+      }
+      /* DE REDEN VAN DE ROUTE WORDT DOORGEGEVEN en niet vervangen. Zij weet
+         waarom een document is geweigerd — te groot, verkeerde soort, te veel
+         pogingen — en een eigen tekst zou de bezoeker naar de verkeerde
+         oorzaak sturen. */
+      if (j && j.waarom) { melding('#upload-melding', j.waarom, 'fout', 'invoer'); return; }
+      technisch('#upload-melding', STORING_ANTWOORD,
+        'de uploadroute antwoordde ' + r.status + ' zonder reden');
+    } catch (e) {
+      technisch('#upload-melding', 'Het document kon niet worden verstuurd. Probeert u het nog eens.',
+        'fout bij het versturen van een document: ' + String((e && e.message) || e));
+    } finally {
+      bezig(knop, false);
+    }
+  });
 
   function toonLeeg(j) {
     el('#status-bezig').classList.add('is-verborgen');
@@ -874,6 +1010,13 @@
     el('#leeg-reden').textContent = j.waarom
       ? j.waarom.charAt(0).toUpperCase() + j.waarom.slice(1) + '.'
       : 'Wij hebben te weinig gegevens om iets zinnigs te zeggen.';
+    /* OOK HIER, EN HIER HET HARDST. `MAG_AANLEVEREN` in api/rapport/index.js is
+       `{GEREED, ONVOLDOENDE_DATA}`: de server biedt het documentenpad juist ook
+       aan wanneer er te weinig gegevens waren. Dit is het ene scherm waarop de
+       bezoeker iets kán doen aan de uitkomst die hij net kreeg. Zou het blok
+       alleen bij een GEREDE rapportage verschijnen, dan is de aanleverweg dicht
+       in het geval waarvoor zij bestaat. */
+    if (j.documenten) startUpload(j.documenten);
   }
 
   /* De echte tijd sinds het eerste veld. De leadroute beschouwt een inzending

@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 
 import { nieuweLead, bekendeIds, geenNieuweReden } from './browsertest/leadkeuze.mjs';
 import { kiesConversieknop, contextGebreken } from './browsertest/conversiekeuze.mjs';
+import { profielVoor, cdpOpdrachten } from './browsertest/profielen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const { vindBrowser } = await import(join(HIER, 'rapport', 'pdf.mjs'));
@@ -78,9 +79,20 @@ const MOBIEL = heeft('mobiel');
 const SNEL = heeft('snel');
 const DOEL = vlag('map', join(tmpdir(), 'vibe-paginareis'));
 const EMAIL = vlag('email', 'paginareis@vibeenergy.nl');
+/* HET TERREIN — §64, de bedrijventerreinrapportage als eigen reis. Instelbaar,
+   want een vaste naam in de bron is een pin: wie het veld verplaatst naar een
+   keuzelijst uit `data/bewijs/bedrijventerreinen.json` hoeft deze reis dan niet
+   te herschrijven. */
+const TERREIN = vlag('terrein', 'Kleefse Waard');
 
-const BREED = MOBIEL ? 390 : 1440;
-const HOOG = MOBIEL ? 844 : 1000;
+/* HET PROFIEL KOMT UIT `browsertest/profielen.mjs` EN NIET UIT TWEE TERNARIES.
+   Hier stonden `MOBIEL ? 390 : 1440` en `MOBIEL ? 844 : 1000`, en de
+   pixelratio stond vast op 2 — een mobiele helft met een bureaubladpixelratio,
+   zonder aanraakscherm en zonder mobiele User-Agent. Zie de kop van
+   profielen.mjs voor waarom dat de mobiele weg niet meet. */
+const PROFIEL = profielVoor({ mobiel: MOBIEL });
+const BREED = PROFIEL.breedte;
+const HOOG = PROFIEL.hoogte;
 
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const stappen = [];
@@ -160,7 +172,10 @@ try {
 
   await s('Page.enable');
   await s('Runtime.enable');
-  await s('Emulation.setDeviceMetricsOverride', { width: BREED, height: HOOG, deviceScaleFactor: 2, mobile: MOBIEL });
+  /* HET VOLLEDIGE PROFIEL, en vóór de eerste navigatie — anders meet de eerste
+     pagina nog het bureaublad. De opdrachten komen uit `cdpOpdrachten()` zodat
+     de KEUZE te toetsen is zonder een browser te starten. */
+  for (const [methode, params] of cdpOpdrachten(PROFIEL)) await s(methode, params);
 
   const draai = async (expr) => {
     const r = await s('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
@@ -337,6 +352,39 @@ try {
         `url=${overgenomen.type} · formulier=${voorstel || '(leeg)'}${gebiedsroute ? ' · gebiedsroute' : ''}`);
     }
 
+    /* ============== 3b · HET BEDRIJVENTERREIN — §64, de reis die geen veld had
+       ----------------------------------------------------------------------
+       §64 noemt de BEDRIJVENTERREINRAPPORTAGE als eigen uitbreiding. Die reis
+       was niet te lopen, om precies één reden: het formulier kende geen veld
+       om een terrein aan te duiden. Gemeten op een lead van 5 december 2026
+       stond er geen veld `bedrijventerrein` in; wie vanaf
+       /sectoren/bedrijventerreinen binnenkwam, kon alleen een GEMEENTE
+       invullen.
+
+       DE MEETREGEL IS EEN GELIJKHEID EN GEEN AANWEZIGHEID, en dat is het punt:
+       het veld hoort te staan bij PRECIES ÉÉN vastgoedtype. Deze stap loopt
+       daarom op ALLE twaalf reizen en niet alleen op de terreinreis — op de
+       elf andere eist zij dat het veld er NIET staat. Een veld dat overal
+       opduikt, laat een terreinnaam in een aanvraag over een
+       appartementencomplex belanden, en dan staat er in de lead een terrein
+       waar de bezoeker het type al had gewijzigd. */
+    const terreintype = await draai(
+      '(document.querySelector("#vastgoedtype")||{}).value === "bedrijventerrein"');
+    const terreinZichtbaar = await draai(
+      '(() => { const v = document.querySelector("#terreinveld");'
+      + ' return !!v && v.offsetParent !== null; })()');
+    meld('het terreinveld staat er bij precies één vastgoedtype',
+      terreintype === terreinZichtbaar,
+      `type=bedrijventerrein: ${terreintype} · veld zichtbaar: ${terreinZichtbaar}`);
+    if (terreintype !== terreinZichtbaar) mislukt = true;
+
+    if (terreintype && terreinZichtbaar) {
+      await draai(`(() => { const i = document.querySelector('#bedrijventerrein');
+        i.value = ${JSON.stringify(TERREIN)};
+        i.dispatchEvent(new Event('input', {bubbles:true})); return true; })()`);
+      meld('het bedrijventerrein is ingevuld', true, TERREIN);
+    }
+
     await draai(`(() => { const r = document.querySelector('#rol');
       if (!r.value) { r.value = 'eigenaar'; r.dispatchEvent(new Event('change', {bubbles:true})); }
       return true; })()`);
@@ -377,6 +425,84 @@ try {
     meld('de rapportage is GEREED', klaar === true);
     if (!klaar) mislukt = true;
     await afdruk('rapportage');
+
+    /* ================ 4b · DE GEGEVENSUPLOAD — §64, een belofte zonder knop
+       ----------------------------------------------------------------------
+       §64 noemt GEGEVENSUPLOAD als eigen uitbreiding. De route bestaat (`POST
+       /r/:id/upload`, §46) en het publieke statusantwoord noemt haar zelf in
+       het veld `documenten`, maar geen enkele pagina bediende haar: op dit
+       scherm stond "Een jaarnota aanleveren" als tekst in een lijstje en er
+       was geen manier om dat te doen.
+
+       DEZE STAP MEET DE VOLLEDIGE KETEN en geen knop: de pagina haalt de
+       grenzen bij de route op, Chrome zet een echt bestand in het
+       bestandsveld, de route keurt het, de schijf bewaart het, en de lijst die
+       daarna verschijnt komt uit een TWEEDE aanroep van de route. Een
+       bevestiging die de pagina zelf had opgeschreven zou die laatste stap
+       overslaan — dan meet de reis haar eigen tekst.
+
+       `DOM.setFileInputFiles` EN GEEN GESIMULEERDE KLIK. Een bestandskiezer is
+       niet met JavaScript te vullen; dat is een beveiliging van de browser en
+       geen hindernis van dit harnas. CDP mag het wel, en dan is het een echte
+       `File` in een echt veld. */
+    if (klaar) {
+      const grenzenGekomen = await wachtTot(
+        '(() => { const b = document.querySelector("#uploadblok");'
+        + ' const g = document.querySelector("#upload-grenzen");'
+        + ' return !!b && !b.classList.contains("is-verborgen")'
+        + ' && !!g && (g.textContent || "").trim() !== ""; })()',
+        'het aanleverblok met de grenzen van de server', 20000).catch(() => false);
+      const grenzen = await draai('(document.querySelector("#upload-grenzen")||{}).textContent');
+      meld('het aanleverblok staat er, met de grenzen van de SERVER',
+        grenzenGekomen === true, String(grenzen || 'geen grenzen').trim());
+      if (grenzenGekomen !== true) mislukt = true;
+
+      if (grenzenGekomen === true) {
+        /* EEN ECHT BESTAND OP SCHIJF. Een paar regels kwartierdata: klein,
+           tekstueel, en precies waar de uitnodiging om vraagt. */
+        const document_ = join(DOEL, 'kwartierdata.csv');
+        writeFileSync(document_,
+          'tijdstip;kwh\n2026-12-05T00:00;12,4\n2026-12-05T00:15;11,9\n2026-12-05T00:30;13,1\n');
+
+        await s('DOM.enable');
+        const { root } = await s('DOM.getDocument', { depth: 1 });
+        const { nodeId } = await s('DOM.querySelector', {
+          nodeId: root.nodeId, selector: '#upload-bestand',
+        });
+        await s('DOM.setFileInputFiles', { files: [document_], nodeId });
+        const gekozen = await draai(
+          '(() => { const i = document.querySelector("#upload-bestand");'
+          + ' const f = i && i.files && i.files[0];'
+          + ' return f ? f.name + " · " + (f.type || "(geen soort)") : null; })()');
+        meld('de browser draagt een echt bestand in het bestandsveld',
+          Boolean(gekozen), String(gekozen || 'geen bestand'));
+
+        await draai('document.querySelector("#upload-verstuur").click(); true');
+        /* WACHTEN OP EEN ANTWOORD EN NIET OP SUCCES. Wie alleen op de gelukte
+           melding wacht, loopt bij een weigering zijn tijdslimiet in en meldt
+           dat als "liep af" — terwijl de route een reden gaf. */
+        await wachtTot(
+          '(() => { const m = document.querySelector("#upload-melding");'
+          + ' return !!m && (m.textContent || "").trim() !== ""; })()',
+          'een antwoord van de documentenroute', 30000).catch(() => false);
+        const uitslag = await draai(
+          '(() => { const m = document.querySelector("#upload-melding");'
+          + ' return { tekst: m ? (m.textContent || "").trim() : null,'
+          + ' gelukt: !!m && m.classList.contains("is-gelukt"),'
+          + ' aard: m ? m.getAttribute("data-aard") : null,'
+          + ' regels: [...document.querySelectorAll("#upload-lijst li")].map((l) => l.textContent.trim()) }; })()');
+        meld('het document is door de route AANGENOMEN', uitslag.gelukt === true,
+          `${uitslag.tekst || 'geen melding'}${uitslag.aard ? ` · aard=${uitslag.aard}` : ''}`);
+        if (uitslag.gelukt !== true) mislukt = true;
+        /* DE LIJST KOMT VAN DE SERVER. Zij is na de upload opnieuw bij
+           `GET /r/:id/upload` opgehaald; staat er een regel in, dan heeft de
+           route het document werkelijk in het dossier gezet. */
+        meld('de route meldt het document terug in haar eigen lijst',
+          uitslag.regels.length > 0, uitslag.regels.join(' | ') || 'lege lijst');
+        if (!uitslag.regels.length) mislukt = true;
+        await afdruk('aanlevering');
+      }
+    }
 
     /* ============ 5 · DE TOETS DIE ER HET MEEST TOE DOET ============== */
     if (klaar) {
@@ -426,6 +552,25 @@ try {
       const herkomst = velden.herkomst_url?.waarde || velden.herkomst_url || null;
       meld('de herkomst staat in de lead', Boolean(herkomst), String(herkomst || 'ontbreekt'));
       meld('de lead draagt signalen', signalen.length > 0, `${signalen.length} signalen`);
+
+      /* DE TOETS DIE DE TERREINREIS AFMAAKT. Een veld in een formulier dat
+         onderweg wordt weggelaten, is geen reis — dat was precies de stand:
+         `valideer()` liet `bedrijventerrein` stil vallen, en de lead droeg
+         negen velden zonder terrein. Deze stap meet het EINDE van de keten en
+         niet het begin. */
+      if (terreintype) {
+        const uitLead = velden.bedrijventerrein?.waarde ?? velden.bedrijventerrein ?? null;
+        meld('het bedrijventerrein staat in de lead', uitLead === TERREIN,
+          `${uitLead === null ? 'ontbreekt' : String(uitLead)} (ingevuld: ${TERREIN})`);
+        if (uitLead !== TERREIN) mislukt = true;
+        /* EN ALS EIGEN SIGNAAL. Zonder dit signaal is een aanvraag over een
+           terrein in een lijst niet te onderscheiden van een gewone
+           gemeenteaanvraag: het vastgoedtype zegt `bedrijventerrein`, maar een
+           verkoper die op signalen filtert, ziet dat veld niet. */
+        meld('de lead draagt het signaal bedrijventerrein_benoemd',
+          signalen.includes('bedrijventerrein_benoemd'), signalen.join(', '));
+        if (!signalen.includes('bedrijventerrein_benoemd')) mislukt = true;
+      }
     }
   }
 } catch (e) {
@@ -445,7 +590,13 @@ try {
 
 const gefaald = stappen.filter((s) => !s.ok);
 console.log('');
-console.log(`PAGINAREIS ${PAGINA} ${MOBIEL ? '[mobiel 390px]' : '[desktop 1440px]'} — ${stappen.length - gefaald.length}/${stappen.length}`);
+console.log(`PAGINAREIS ${PAGINA} [${PROFIEL.naam}] — ${stappen.length - gefaald.length}/${stappen.length}`);
 writeFileSync(join(DOEL, `reis${PAGINA.replace(/\//g, '-')}${MOBIEL ? '-mobiel' : ''}.json`),
-  JSON.stringify({ basis: BASIS, pagina: PAGINA, mobiel: MOBIEL, stappen }, null, 2));
+  JSON.stringify({
+    basis: BASIS, pagina: PAGINA, mobiel: MOBIEL,
+    /* HET GEMETEN PROFIEL IN HET VERSLAG. Zonder dit veld is uit een verslag
+       niet te zien of de mobiele helft meer was dan een smalle viewport. */
+    profiel: PROFIEL,
+    stappen,
+  }, null, 2));
 process.exit(gefaald.length || mislukt ? 1 : 0);

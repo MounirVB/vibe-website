@@ -33,6 +33,9 @@ import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+import { REIZEN as TWAALF } from './browsertest/twaalf.mjs';
+import { profielVoor } from './browsertest/profielen.mjs';
+
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = resolve(HIER, '..');
 
@@ -64,21 +67,14 @@ const OPSLAGMAP = vlag('opslag', mkdtempSync(join(tmpdir(), 'vibe-reizen-opslag-
  * De twaalf. `dekt` is het aantal aangesloten pagina's met dezelfde
  * (paginatype, rapportagetype) — gemeten uit de classificatie, zodat een reis
  * niet als representatief wordt opgevoerd zonder dat te zijn.
+ *
+ * DE LIJST STAAT IN `browsertest/twaalf.mjs` en niet hier. Dit script start bij
+ * het importeren een server; daardoor was de lijst voor geen enkele andere
+ * poort te lezen. `browsertest/veertien.mjs` MEET nu welke van de veertien
+ * uitbreidingen van §64 door deze twaalf worden gedekt, in plaats van die
+ * dekking te beweren.
  */
-const REIZEN = [
-  { pagina: '/regios/drenthe/aa-en-hunze', familie: 'gemeente', intentie: 'gebiedsrapportage' },
-  { pagina: '/regios/drenthe', familie: 'regio', intentie: 'gebiedsrapportage' },
-  { pagina: '/kennis', familie: 'overzicht', intentie: 'netcongestieanalyse' },
-  { pagina: '/kennis/batterij-dimensioneren', familie: 'kennis', intentie: 'batterijverkenning' },
-  { pagina: '/laadplein', familie: 'oplossing', intentie: 'laadpleinanalyse' },
-  { pagina: '/sectoren/opslag-en-distributie', familie: 'sector', intentie: 'vastgoedenergieanalyse' },
-  { pagina: '/kennis/energiehandel-en-flexibiliteit', familie: 'kennis', intentie: 'ems-verkenning' },
-  { pagina: '/kennis/terugleverbeperking', familie: 'kennis', intentie: 'zonpotentieel' },
-  { pagina: '/kennis/subsidiemechanismen', familie: 'kennis', intentie: 'subsidieverkenning' },
-  { pagina: '/sectoren/transport-en-wagenparken', familie: 'sector', intentie: 'elektrificatieanalyse' },
-  { pagina: '/sectoren/bedrijventerreinen', familie: 'sector', intentie: 'bedrijventerreinrapportage' },
-  { pagina: '/toepassingen/meerdere-locaties', familie: 'toepassing', intentie: 'portefeuillescan' },
-];
+const REIZEN = TWAALF.map((r) => ({ ...r }));
 
 /* ---- de dekking per reis, uit de classificatie en niet uit een aanname ---- */
 const klas = JSON.parse(readFileSync(join(WORTEL, 'data', 'seo', 'paginaclassificatie.json'), 'utf8'));
@@ -209,7 +205,7 @@ let n = 0;
 for (const r of teDoen) {
   for (const mobiel of [false, true]) {
     n += 1;
-    const label = `${r.pagina} [${mobiel ? 'mobiel 390' : 'desktop 1440'}]`;
+    const label = `${r.pagina} [${profielVoor({ mobiel }).naam}]`;
     const u = await draaiReis({
       pagina: r.pagina,
       mobiel,
@@ -266,7 +262,7 @@ writeFileSync(verslagpad, `${JSON.stringify({
   reizen: uitkomsten.map((u) => ({
     pagina: u.pagina, familie: u.werkelijke_familie, intentie: u.werkelijk_type,
     implementatie: u.implementatie, dekt: u.dekt,
-    viewport: u.mobiel ? 'mobiel 390' : 'desktop 1440',
+    viewport: profielVoor({ mobiel: u.mobiel }).naam,
     geslaagd: u.geslaagd, totaal: u.totaal, laatste: u.laatste,
   })),
 }, null, 1)}\n`);

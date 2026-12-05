@@ -6,24 +6,43 @@
 
    §64 noemt veertien uitbreidingen op de twaalf paginareizen. Vier daarvan
    stonden in het bewijsveld van ACC-04 als NIET gemeten als reis, elk met een
-   grond. Drie van die gronden zijn op 5 december 2026 nagemeten en zij houden:
+   grond. Dit bestand is gebouwd voor de vierde, want die grond hield niet:
+   "bronuitval in de browser" was niet onmeetbaar — er was alleen nooit een
+   reis voor gebouwd.
 
-     bedrijventerreinrapportage  de aanvraagreis kent geen veld voor een
-                                 terrein — en er is ook geen rapportageroute
-                                 die OVER een terrein gaat; `bedrijventerrein`
-                                 is in contracten.mjs een vastgoedtype met
-                                 `entiteit: 'gebied'`, dus de rapportage gaat
-                                 over de GEMEENTE. Het register waarschuwt daar
-                                 zelf voor: "EEN GEMEENTEGETAL IS GEEN
-                                 TERREINGETAL", gemiddeld een factor elf mis.
-     Authority-product           geen route levert ze uit; gemeten in
-                                 scripts/dev-server.mjs en api/server.js staat
-                                 geen enkel pad onder /authority
-     gegevensupload              geen route neemt een upload aan; nul treffers
-                                 op `multipart` of `upload` in beide servers
+   TWEE VAN DE DRIE ANDERE GRONDEN ZIJN SINDSDIEN VERVALLEN, en dat hoort hier
+   te staan omdat deze kop ze eerst als geldig noteerde:
 
-   DE VIERDE GROND HIELD NIET, en daarom bestaat dit bestand. "Bronuitval in de
-   browser" was niet onmeetbaar — er is alleen nooit een reis voor gebouwd. Er
+     bedrijventerreinrapportage  VERVALLEN. De grond was juist — er was geen
+                                 veld voor een terrein — en hij is weggenomen:
+                                 `#bedrijventerrein` staat in het formulier,
+                                 `valideer()` neemt het veld aan bij precies
+                                 één vastgoedtype, en de lead draagt het met
+                                 herkomstklasse DOOR_GEBRUIKER_VERSTREKT plus
+                                 het signaal `bedrijventerrein_benoemd`. Wat
+                                 ONVERANDERD blijft: de rapportage gaat over de
+                                 GEMEENTE (`entiteit: 'gebied'` in
+                                 contracten.mjs) en het veld belooft niets
+                                 anders — het register waarschuwt zelf dat een
+                                 gemeentegetal geen terreingetal is, gemiddeld
+                                 een factor elf mis.
+     gegevensupload              VERVALLEN. "Geen route neemt een upload aan"
+                                 was waar tot commit 625ffb75; sinds die commit
+                                 bestaat POST /r/:id/upload (§46) en noemt het
+                                 publieke statusantwoord hem zelf in het veld
+                                 `documenten`. Het aanleverblok op het
+                                 statusscherm bedient hem nu, en de paginareis
+                                 meet dat met een echt bestand.
+     Authority-product           HOUDT, en nu als meting: de licentiepoort van
+                                 die producten kent precies twee
+                                 uitgiftestanden, INTERN en GESLOTEN, en geen
+                                 publieke; de bestanden gaan naar `uitvoer/` en
+                                 railpack.json sluit `uitvoer` uit van het
+                                 gepubliceerde artefact. Zie
+                                 `browsertest/veertien.mjs`, dat die drie
+                                 metingen in zijn eindoordeel meeneemt.
+
+   WAAROM BRONUITVAL GEEN CODE NODIG HAD om te ontstaan, en dat is het punt. Er
    is geen code voor nodig om een bronstoring te maken: `RAPPORT_TIMEOUT_MS`
    bestaat al (scripts/rapport/bronnen.mjs:237) en op `1` haalt geen enkele
    externe bron zijn tijdslimiet. Dat is een ECHTE uitval van PDOK, de 3DBAG en
@@ -73,6 +92,8 @@ import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { profielVoor, cdpOpdrachten } from './profielen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = resolve(HIER, '..', '..');
@@ -262,7 +283,7 @@ async function startBrowser(browser) {
 }
 
 /* ------------------------------------------------------------------ de ronde */
-async function ronde({ naam, timeoutMs, browser }) {
+async function ronde({ naam, timeoutMs, browser, profiel }) {
   const server = startServer({ timeoutMs });
   let bro = null;
   try {
@@ -274,7 +295,12 @@ async function ronde({ naam, timeoutMs, browser }) {
     const s = (m, p) => bro.stuur(m, p, sessionId);
     await s('Page.enable');
     await s('Runtime.enable');
-    await s('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    /* HET PROFIEL UIT `profielen.mjs`, EN VÓÓR DE EERSTE NAVIGATIE. Hier stond
+       één vaste viewport van 1440 bij 1000 — een reis die alleen het bureaublad
+       meet, terwijl §64 elke reis op desktop EN mobiel vraagt. De mobiele helft
+       kreeg daarmee nooit een meting, en een storingsmelding die op een
+       telefoon buiten beeld valt is een storing die de bezoeker niet ziet. */
+    for (const [methode, params] of cdpOpdrachten(profiel)) await s(methode, params);
 
     const draai = async (expr) => {
       const r = await s('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
@@ -326,9 +352,12 @@ async function ronde({ naam, timeoutMs, browser }) {
       + ' opKandidaten: !!document.querySelector(\'.aa-stap[data-stap="kandidaten"].is-nu\') }; })()',
     );
 
-    return { naam, timeoutMs, basis, knopDicht, ...gemeten, fout: null };
+    return { naam, timeoutMs, profiel: profiel.naam, basis, knopDicht, ...gemeten, fout: null };
   } catch (e) {
-    return { naam, timeoutMs, fout: e.message, tekst: null, aard: null, opObject: false, opKandidaten: false };
+    return {
+      naam, timeoutMs, profiel: profiel.naam, fout: e.message,
+      tekst: null, aard: null, opObject: false, opKandidaten: false,
+    };
   } finally {
     bro?.stop();
     server.stop();
@@ -369,74 +398,91 @@ uit(`browser   ${browser}`);
 uit(`adres     ${ADRES}`);
 uit('');
 
-/* BRON UIT EERST. Die ronde doet GEEN enkel geslaagd verzoek naar buiten —
-   elke aanroep valt op zijn tijdslimiet van 1 ms — en is dus de goedkoopste
-   voor de registers van derden. */
-const metUitval = await ronde({ naam: 'bron UIT', timeoutMs: 1, browser });
-const metBron = await ronde({ naam: 'bron AAN', timeoutMs: null, browser });
+/* BEIDE HELFTEN, want §64 vraagt elke reis op desktop EN mobiel. Het profiel
+   komt uit `profielen.mjs` en daarmee uit het MOBIEL-profiel van
+   scripts/seo/lib/echte-browser.mjs: viewport, pixelratio, aanraakscherm én
+   User-Agent via CDP-emulatie. Een meegegeven User-Agent alleen is de meetfout
+   die in dit onderzoek drie keer de verkeerde kant op heeft gewezen.
 
-for (const r of [metUitval, metBron]) {
-  uit('-'.repeat(96));
-  uit(`RONDE ${r.naam}${r.timeoutMs === null ? '  (normale tijdslimiet)' : `  (RAPPORT_TIMEOUT_MS=${r.timeoutMs})`}`);
-  if (r.fout) { uit(`  de ronde viel om: ${r.fout}`); continue; }
-  uit(`  zoekknop dicht:   ${r.knopDicht}`);
-  uit(`  melding aard:     ${r.aard === null ? 'GEEN' : r.aard}`);
-  uit(`  melding tekst:    ${r.tekst ? `${r.tekst.slice(0, 110)}${r.tekst.length > 110 ? '…' : ''}` : 'GEEN'}`);
-  uit(`  stap object:      ${r.opObject}   kandidaten: ${r.opKandidaten}`);
-}
-uit('');
-
-/* -------------------------------------------------------------- het oordeel */
+   BRON UIT EERST, binnen elke helft. Die ronde doet GEEN enkel geslaagd
+   verzoek naar buiten — elke aanroep valt op zijn tijdslimiet van 1 ms — en is
+   dus de goedkoopste voor de registers van derden. Over beide helften samen
+   doet deze reis twee gewone adresvragen aan de PDOK-locatieserver en niets
+   meer. */
+const HELFTEN = [profielVoor({ mobiel: false }), profielVoor({ mobiel: true })];
 const bevindingen = [];
+const alleRonden = [];
 
-if (metUitval.fout) {
-  bevindingen.push(`de ronde met bron UIT viel om: ${metUitval.fout}`);
-} else if (metUitval.knopDicht) {
-  /* Dit is GEEN bevinding over bronuitval: de pagina kon niet starten omdat
-     haar API-origin hier niet is ingericht. Dat hoort als zodanig te staan en
-     niet als een geslaagde of gefaalde bronmeting. */
-  bevindingen.push('de zoekknop stond dicht; deze ronde meet de inrichting van de API-origin '
-    + 'en niet de bronuitval');
-} else {
-  const k = keurBronmelding(metUitval);
-  uit(`BRON UIT  ${k.ok ? 'GOED' : 'BEVINDING'} — ${k.waarom}`);
-  if (!k.ok) bevindingen.push(`bij bronuitval: ${k.waarom}`);
-  /* EN DE REIS MAG NIET DOORLOPEN. Een pagina die bij een uitgevallen
-     Basisregistratie tóch naar de objectstap gaat, draagt een adres dat
-     nergens is bevestigd. */
-  if (metUitval.opObject || metUitval.opKandidaten) {
-    bevindingen.push('bij bronuitval gaat de reis tóch verder dan de locatiestap; dan reist er '
-      + 'een adres mee dat geen register heeft bevestigd');
+for (const profiel of HELFTEN) {
+  const metUitval = await ronde({ naam: 'bron UIT', timeoutMs: 1, browser, profiel });
+  const metBron = await ronde({ naam: 'bron AAN', timeoutMs: null, browser, profiel });
+  alleRonden.push(metUitval, metBron);
+
+  for (const r of [metUitval, metBron]) {
+    uit('-'.repeat(96));
+    uit(`RONDE ${r.naam} · ${r.profiel}`
+      + `${r.timeoutMs === null ? '  (normale tijdslimiet)' : `  (RAPPORT_TIMEOUT_MS=${r.timeoutMs})`}`);
+    if (r.fout) { uit(`  de ronde viel om: ${r.fout}`); continue; }
+    uit(`  zoekknop dicht:   ${r.knopDicht}`);
+    uit(`  melding aard:     ${r.aard === null ? 'GEEN' : r.aard}`);
+    uit(`  melding tekst:    ${r.tekst ? `${r.tekst.slice(0, 110)}${r.tekst.length > 110 ? '…' : ''}` : 'GEEN'}`);
+    uit(`  stap object:      ${r.opObject}   kandidaten: ${r.opKandidaten}`);
   }
+  uit('');
+
+  /* ------------------------------------------------------------ het oordeel
+     PER HELFT, en elke bevinding draagt de helft waarin zij valt. Een
+     bevinding zonder helft laat niet zien of de mobiele weg het probleem is. */
+  const waar = ` [${profiel.naam}]`;
+  if (metUitval.fout) {
+    bevindingen.push(`de ronde met bron UIT viel om${waar}: ${metUitval.fout}`);
+  } else if (metUitval.knopDicht) {
+    /* Dit is GEEN bevinding over bronuitval: de pagina kon niet starten omdat
+       haar API-origin hier niet is ingericht. Dat hoort als zodanig te staan en
+       niet als een geslaagde of gefaalde bronmeting. */
+    bevindingen.push(`de zoekknop stond dicht${waar}; deze ronde meet de inrichting van de `
+      + 'API-origin en niet de bronuitval');
+  } else {
+    const k = keurBronmelding(metUitval);
+    uit(`BRON UIT  ${k.ok ? 'GOED' : 'BEVINDING'}${waar} — ${k.waarom}`);
+    if (!k.ok) bevindingen.push(`bij bronuitval${waar}: ${k.waarom}`);
+    /* EN DE REIS MAG NIET DOORLOPEN. Een pagina die bij een uitgevallen
+       Basisregistratie tóch naar de objectstap gaat, draagt een adres dat
+       nergens is bevestigd. */
+    if (metUitval.opObject || metUitval.opKandidaten) {
+      bevindingen.push(`bij bronuitval${waar} gaat de reis tóch verder dan de locatiestap; dan `
+        + 'reist er een adres mee dat geen register heeft bevestigd');
+    }
+  }
+
+  if (metBron.fout) {
+    bevindingen.push(`de ronde met bron AAN viel om${waar}: ${metBron.fout}`);
+  } else if (metBron.knopDicht) {
+    bevindingen.push(`de zoekknop stond dicht in de ronde met bron AAN${waar}`);
+  } else {
+    /* ═══ DE KOPPELING ═══ Zonder deze controle is de ronde hierboven geen
+       meting: een technische melding bij bronuitval zegt niets als de pagina
+       diezelfde melding ook geeft als alles werkt. */
+    const verder = metBron.opObject || metBron.opKandidaten;
+    uit(`BRON AAN  ${verder ? 'GOED' : 'BEVINDING'}${waar} — de reis komt ${verder ? 'wél' : 'NIET'} verder dan de locatiestap`);
+    if (!verder) {
+      bevindingen.push(`met werkende bronnen komt de reis ook niet verder dan de locatiestap${waar}; `
+        + `dan meet de ronde met bron UIT niets (melding: ${metBron.tekst || 'geen'})`);
+    }
+    if (metBron.aard === AARD.ADRES) {
+      /* Een echte GEEN-treffer op dit adres is geen bevinding over bronuitval,
+         maar wel een signaal dat de controleronde het verkeerde adres gebruikt. */
+      bevindingen.push(`met werkende bronnen geeft dit adres een uitspraak van aard 'adres'${waar}; `
+        + 'kies een adres dat de registers kennen, anders vergelijkt deze reis twee weigeringen');
+    }
+  }
+  uit('');
 }
 
-if (metBron.fout) {
-  bevindingen.push(`de ronde met bron AAN viel om: ${metBron.fout}`);
-} else if (metBron.knopDicht) {
-  bevindingen.push('de zoekknop stond dicht in de ronde met bron AAN');
-} else {
-  /* ═══ DE KOPPELING ═══ Zonder deze controle is de ronde hierboven geen
-     meting: een technische melding bij bronuitval zegt niets als de pagina
-     diezelfde melding ook geeft als alles werkt. */
-  const verder = metBron.opObject || metBron.opKandidaten;
-  uit(`BRON AAN  ${verder ? 'GOED' : 'BEVINDING'} — de reis komt ${verder ? 'wél' : 'NIET'} verder dan de locatiestap`);
-  if (!verder) {
-    bevindingen.push('met werkende bronnen komt de reis ook niet verder dan de locatiestap; '
-      + `dan meet de ronde met bron UIT niets (melding: ${metBron.tekst || 'geen'})`);
-  }
-  if (metBron.aard === AARD.ADRES) {
-    /* Een echte GEEN-treffer op dit adres is geen bevinding over bronuitval,
-       maar wel een signaal dat de controleronde het verkeerde adres gebruikt. */
-    bevindingen.push(`met werkende bronnen geeft dit adres een uitspraak van aard 'adres'; `
-      + 'kies een adres dat de registers kennen, anders vergelijkt deze reis twee weigeringen');
-  }
-}
-
-uit('');
 const oordeel = bevindingen.length
   ? `BEVINDINGEN — ${bevindingen.length}`
-  : 'PASS — een uitgevallen bron levert een melding van onze kant, en met werkende bronnen '
-    + 'loopt dezelfde reis door';
+  : 'PASS — op beide helften levert een uitgevallen bron een melding van onze kant, en met '
+    + 'werkende bronnen loopt dezelfde reis door';
 for (const b of bevindingen) uit(`  · ${b}`);
 uit(`EINDOORDEEL BRONUITVALREIS = ${oordeel}`);
 
@@ -444,7 +490,8 @@ if (ALS_JSON) {
   console.log(JSON.stringify({
     adres: ADRES,
     browser,
-    ronden: [metUitval, metBron],
+    helften: HELFTEN.map((p) => p.naam),
+    ronden: alleRonden,
     oordeel,
     bevindingen,
   }, null, 2));
