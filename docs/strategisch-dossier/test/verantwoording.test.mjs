@@ -19,6 +19,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -198,6 +199,44 @@ describe('de sondes · drietallig en werkelijk uitgevoerd', () => {
         assert.equal(r.sonde_uitslag, null, `${r.gat} heeft geen sonde en toch een uitslag`);
       }
     }
+  });
+
+  test('elk sondepad is een GEVOLGD bestand — anders breekt de sonde in een verse worktree', () => {
+    /* ──────────── DE LES DIE DEZE REPOSITORY AL EEN KEER HEEFT BETAALD ──────
+       Een toets die zijn OMGEVING vastpint in plaats van een koppeling, breekt
+       in een verse worktree. `.sync/` is genegeerd, dus daar staat geen
+       voorraad; vier toetsen van een eerdere ronde hebben daarop
+       tegenstrijdige uitslagen gegeven.
+
+       Een sonde die naar een GEGENEREERD bestand wijst, heeft hetzelfde
+       gebrek: hier is hij waar, in een verse boom onwaar, en dan leest de
+       verantwoording als verouderd terwijl er niets is veranderd. Daarom moet
+       elk sondepad in git staan.
+
+       DE UITZONDERING IS BESTAAT_NIET, en die is logisch: dat is precies de
+       sonde die meet dat een bestand er NIET is. Zijn pad hoort dus ook niet
+       gevolgd te zijn, en daar wordt hier op getoetst — niet overgeslagen. */
+    const gevolgd = new Set(
+      execFileSync('git', ['ls-files'], { cwd: WORTEL, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+        .split('\n').filter(Boolean),
+    );
+    assert.ok(gevolgd.size > 1000, `git ls-files gaf ${gevolgd.size} bestanden; de meting is niet gelukt`);
+
+    const metPad = V.regels.filter((r) => r.sonde && r.sonde.pad);
+    assert.ok(metPad.length > 40, 'er zijn vrijwel geen sondes met een pad; controleer de tabel');
+    const ongevolgd = [];
+    const tochGevolgd = [];
+    for (const r of metPad) {
+      const moetBestaan = r.sonde.soort !== 'BESTAAT_NIET';
+      if (moetBestaan && !gevolgd.has(r.sonde.pad)) ongevolgd.push(`${r.gat} → ${r.sonde.pad}`);
+      if (!moetBestaan && gevolgd.has(r.sonde.pad)) tochGevolgd.push(`${r.gat} → ${r.sonde.pad}`);
+    }
+    assert.deepEqual(ongevolgd, [],
+      'deze sondes wijzen naar een bestand dat niet in git staat. In een verse worktree bestaat het '
+      + 'niet, en dan leest de verantwoording als verouderd zonder dat er iets is veranderd.');
+    assert.deepEqual(tochGevolgd, [],
+      'deze BESTAAT_NIET-sonde wijst naar een bestand dat WEL in git staat; dan is het gat gedicht '
+      + 'en hoort de regel te worden herzien.');
   });
 
   test('een sonde zonder bestand geeft onwaar, niet een uitzondering', () => {
