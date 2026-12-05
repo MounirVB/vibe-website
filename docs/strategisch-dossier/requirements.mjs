@@ -896,9 +896,25 @@ export const REQUIREMENTS = [
        stand hieronder is gemeten.
 
        DE STATUS VOLGT UIT DIE METING EN NIET UIT DE AANWEZIGHEID VAN DE
-       BESTANDEN: 10 van de 13 op DRAAIT is GEDEELTELIJK. De drie die niet
-       uitkomen, staan met hun eigen gemeten getal in
-       `docs/strategisch-dossier/gedeeltelijk.mjs`. */
+       BESTANDEN. Op 5 december 2026 stond zij op 10 van de 13; na de ronde
+       hieronder op 12 van de 13, en dat is nog steeds GEDEELTELIJK. De regel
+       die overblijft staat met zijn gemeten getal in
+       `docs/strategisch-dossier/gedeeltelijk.mjs`.
+
+       WAT ER IN DIE RONDE IS GEREPAREERD, en in beide gevallen was de GROND
+       zelf half onjuist:
+         · regel 5 (cache-invalidatie) leverde de keten als tekst. Nu voert
+           `voerHerbouwUit()` hem uit, met de uitvoer voor en na gehasht, een
+           verliesproef die teruglegt wat een stap wegnam, en een journaalregel
+           per stap.
+         · regel 6 (geografische herberekening) meldde dat de gemeten velden
+           niet te herberekenen zijn omdat de metingen niet in het bewaarde
+           profiel staan. Zij zijn AFLEIDBAAR uit de bewaarde velden, en dat is
+           per profiel bewezen: 342 van de 342 komen op hun eigen dataversie
+           uit.
+       Regel 11 — alle 25 bronnen aangesloten — is van 5 naar 7 bronnen met een
+       taak gegaan en blijft op DRAAIT_NIET; waarom, staat per bron in
+       `taken.mjs::aansluiting()`. */
     id: 'AUT-05', herkomst: 'FC §35', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Automatische actualisatie: alle operationele databronnen op het centrale synchronisatiemodel, met de tien genoemde eigenschappen en bronafhankelijke frequenties',
     acceptatie: 'alle operationele databronnen aangesloten op het centrale synchronisatiemodel; passende bronafhankelijke actualisatiefrequenties; incremental updates, volledige herverwerking, versiebeheer, wijzigingsdetectie, cache-invalidatie, geografische herberekening, licentiewijzigingen, bronuitval, verouderde gegevens en herstelprocedures alle tien ondersteund; onnodige API-aanroepen voorkomen',
@@ -910,10 +926,16 @@ export const REQUIREMENTS = [
       'scripts/sync/scheduler/detectie.mjs',
       'scripts/sync/scheduler/opslag.mjs',
       'scripts/sync/scheduler/tempo.mjs',
+      'scripts/sync/scheduler/lagen.mjs',
+      'scripts/sync/scheduler/taken.mjs',
+      'scripts/sync/scheduler/cli.mjs',
       'scripts/qa/acceptatie-35.mjs',
     ],
     test: [
       'scripts/qa/test/acceptatie-35.test.mjs',
+      'scripts/sync/test/invalidatie.test.mjs',
+      'scripts/sync/scheduler/test/herberekening.test.mjs',
+      'scripts/sync/scheduler/test/aansluiting.test.mjs',
       'scripts/sync/scheduler/test/herverwerking.test.mjs',
       'scripts/sync/scheduler/test/detectie.test.mjs',
       'scripts/sync/scheduler/test/frequentie.test.mjs',
@@ -924,7 +946,7 @@ export const REQUIREMENTS = [
     review: null,
     review_aanduiding: 'geen apart reviewverslag: `node scripts/qa/acceptatie-35.mjs` is de stand per punt, en scripts/qa/test/acceptatie-35.test.mjs bewaakt dat die meting zelf werkt',
     afhankelijk: ['AUT-01', 'AUT-02'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'GEMETEN OP 2026-12-05 met `node scripts/qa/acceptatie-35.mjs`: DRAAIT 10/13, DRAAIT NIET 3, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap uit de gecommitte kopieën en met 0 verzoeken naar buiten per cyclus. WAT DRAAIT, elk met zijn eigen getal: incremental updates (cyclus 1 herberekende 3 profielen en sloeg 21 over, cyclus 2 herberekende 0 en sloeg 24 over, cyclus 3 na een mutatie 2); volledige herverwerking (`cli.mjs herverwerk` meldt volledige_herverwerking true en herberekent 3 van de 3 geraakte profielen waar de incrementele ronde er 0 doet); versiebeheer (31 VERSIE_GESTAGEERD, 30 VERSIE_BEVESTIGD, 1 VERSIE_VERWORPEN over 6 taaksleutels); wijzigingsdetectie (dezelfde bytes ONGEWIJZIGD, andere bytes met dezelfde inhoud TECHNISCH_IRRELEVANT, een echte wijziging INHOUDELIJK met 1 nieuw / 1 gewijzigd / 1 verdwenen van 342 entiteiten); licentiewijzigingen (een gewijzigd gebruiksrecht maakt het cyclusoordeel FAIL en laat 1 wachtstand open, een afwezige licentie wordt afgekeurd); bronuitval (2 ophaalpogingen op de kapotte bron, 1 TAAK_MISLUKT, 1 TAAK_HERKANSING, 1 dode letter, oordeel FAIL); verouderde gegevens (`cli.mjs actualiteit` beoordeelt op peildatum 2026-12-05 de 9 LEVERENDE bronnen als 4 ACTUEEL, 3 VEROUDERD, 1 zonder meetdatum en 1 zonder houdbaarheid, naast 16 bronnen die niets leveren); herstelprocedures (een met opzet achtergelaten weesstage is teruggevonden, 1 van 1, journaal HERSTEL_WEESSTAGE 1); frequenties (25 bronnen, grond per bron BELEID 7 / GEMETEN_IN_REGISTER 4 / GEEN_KLOK 14, 0 bronnen zonder grond); en onnodige API-aanroepen (0 verzoeken naar buiten over alle vier cycli van de poort, en in een eigen wegwerpwerkmap een tweede ronde waarin 6 taken OVERGESLAGEN worden met per taak de frequentiegrond erbij). WAT NIET DRAAIT, met het gemeten gevolg: cache-invalidatie levert de herbouwketen als TEKST (13 stappen gemeld in cyclus 3) en geen enkele laag voert hem uit; de geografische herberekening verzoent 341/342 gemeenten maar herberekent de gemeten profielvelden niet en benoemt dat zelf in `niet_herberekend`; en 5 van de 25 bronnen uit het BRONREGISTER hebben een schedulertaak (6 taken), dus 20 zijn niet aangesloten en staan bij naam in de stand. TOETSEN op dezelfde dag in deze werkboom: 455/455 over scripts/sync en scripts/sync/scheduler (0 rood), plus scripts/qa/test/acceptatie-35.test.mjs 19/19',
+    bewijs: 'GEMETEN OP 2026-12-05 met `node scripts/qa/acceptatie-35.mjs`: DRAAIT 12/13, DRAAIT NIET 1, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap uit de gecommitte kopieën en met 0 verzoeken naar buiten per cyclus. Die stand stond eerder op die dag op 10/13; regel 5 en regel 6 zijn in dezelfde sessie gerepareerd en gemeten (zie hieronder). WAT DRAAIT, elk met zijn eigen getal: incremental updates (cyclus 1 herberekende 3 profielen en sloeg 21 over, cyclus 2 herberekende 0 en sloeg 24 over, cyclus 3 na een mutatie 2); volledige herverwerking (`cli.mjs herverwerk` meldt volledige_herverwerking true en herberekent 3 van de 3 geraakte profielen waar de incrementele ronde er 0 doet); versiebeheer (31 VERSIE_GESTAGEERD, 30 VERSIE_BEVESTIGD, 1 VERSIE_VERWORPEN over 6 taaksleutels); wijzigingsdetectie (dezelfde bytes ONGEWIJZIGD, andere bytes met dezelfde inhoud TECHNISCH_IRRELEVANT, een echte wijziging INHOUDELIJK met 1 nieuw / 1 gewijzigd / 1 verdwenen van 342 entiteiten); licentiewijzigingen (een gewijzigd gebruiksrecht maakt het cyclusoordeel FAIL en laat 1 wachtstand open, een afwezige licentie wordt afgekeurd); bronuitval (2 ophaalpogingen op de kapotte bron, 1 TAAK_MISLUKT, 1 TAAK_HERKANSING, 1 dode letter, oordeel FAIL); verouderde gegevens (`cli.mjs actualiteit` beoordeelt op peildatum 2026-12-05 de 9 LEVERENDE bronnen als 4 ACTUEEL, 3 VEROUDERD, 1 zonder meetdatum en 1 zonder houdbaarheid, naast 16 bronnen die niets leveren); herstelprocedures (een met opzet achtergelaten weesstage is teruggevonden, 1 van 1, journaal HERSTEL_WEESSTAGE 1); frequenties (25 bronnen, grond per bron BELEID 7 / GEMETEN_IN_REGISTER 4 / GEEN_KLOK 14, 0 bronnen zonder grond); en onnodige API-aanroepen (0 verzoeken naar buiten over alle vier cycli van de poort, en in een eigen wegwerpwerkmap een tweede ronde waarin 6 taken OVERGESLAGEN worden met per taak de frequentiegrond erbij). WAT ER OP 5 DECEMBER 2026 IS BIJGEKOMEN, met het gemeten bewijs per regel. CACHE-INVALIDATIE (regel 5) wordt uitgevoerd in plaats van gemeld: `voerHerbouwUit()` in scripts/sync/invalidatie.mjs draait de stappen met `spawnSync`, hasht elk uitvoerbestand VOOR en NA, en meldt MISLUKT wanneer een stap op exitcode 0 eindigt zonder zijn uitvoer te schrijven. Een stap mag draaien op drie eigenschappen van zijn eigen code — elk schrijfdoel bepaalbaar, alle doelen onder `data/`, en stabiel onder herhaling — en de echte keten splitst zich daar precies op: `bouw-routes.mjs` en `vrijgeven-r31.mjs` mogen, `genereer.mjs` en `sitemap.mjs` niet (de eerste schrijft honderden HTML-bestanden naar een tijdens de run berekend pad en ruimt er met `rmSync(p)` ook op; de tweede schrijft in de webwortel, en publiceren blijft een besluit van een mens onder §5). De VERLIESPROEF is gemeten en niet bedacht: de eerste echte run liet `vrijgeven-r31.mjs` de sleutel `vrijgegeven.nieuws` uit data/seo/publicatiebesluit.json verwijderen — dat bestand zegt bij die sleutel zelf dat verwijderen /nieuws terugzet op 404 — waarna de oude bytes zijn teruggezet en de keten daar stopt. GEOGRAFISCHE HERBEREKENING (regel 6): de meetinvoer van een gebiedsprofiel is niet apart bewaard maar AFLEIDBAAR uit de bewaarde velden, en dat is per profiel bewezen doordat de herberekening op de bewaarde `dataversie` uitkomt — 342 van de 342 gemeenteprofielen, in 66 ms, zonder één verzoek naar buiten. Drie van de acht naamafwijkingen worden met de registernaam herberekend; de vijf waarbij de registernaam het onderscheidende achtervoegsel weglaat (\'Laren (NH.)\' → \'Laren\') komen met die reden terug, want een profiel drukt zijn naam af in een klantdocument. WAT NIET DRAAIT: 7 van de 25 bronnen uit het BRONREGISTER hebben een schedulertaak (9 taken, was 5 op 6), dus 18 niet — en die 18 dragen sinds deze ronde geen namenlijst maar een AFGELEIDE grond per bron in `taken.mjs::aansluiting()`: 4 missen een sleutel in de omgeving, 1 staat in het register vast op UITGESCHAKELD, 5 worden per aanvraag bevraagd zonder register om te verversen, 8 worden door geen enkele module in deze boom gelezen, en 0 staan op AAN_TE_SLUITEN. TOETSEN op dezelfde dag in deze werkboom: 489/489 over scripts/sync en scripts/sync/scheduler (0 rood, was 455/455), waaronder de nieuwe bundels invalidatie 15/15 (zonder de uitvoering 8/15), herberekening 9/9 (zonder de herberekening 6/9) en aansluiting 10/10; plus scripts/qa/test/acceptatie-35.test.mjs 19/19. GEEN GECOMMIT GEGEVENSBESTAND IS IN DIE RONDE HERSCHREVEN: zowel het schrijven van een herberekend profiel als het uitvoeren van de herbouwketen staat standaard UIT en wordt alleen door de productie-ingang `cli.mjs cyclus` aangezet, dezelfde opzet als `eerbiedigFrequentie`',
   },
 
   /* =================================================== G · DASHBOARD ===== */

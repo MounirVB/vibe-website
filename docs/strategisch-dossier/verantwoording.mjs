@@ -771,9 +771,20 @@ export const RONDE3_SET = {
     + 'bundel niet, dus staat zij in geen van de drie sitemaps',
   { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/sitemap.mjs', patroon: 'authority|bulletin' }),
 
-  'G-0c0980a0': BELEGD('scheduler-en-actualisatie', 'cache-invalidatie blijft bij een tekstueel plan: de '
-    + 'herbouwketen wordt gemeld en niet uitgevoerd',
-  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/sync/invalidatie.mjs', patroon: 'spawnSync|execSync' }),
+  /* DIT GAT IS OP 5 DECEMBER 2026 GEDICHT DOOR HET PAKKET WAAR HET LAG, en de
+     sonde heeft dat zelf gemeld: zij stond op AFWEZIG_IN_CODE voor
+     `spawnSync|execSync` in invalidatie.mjs en werd onwaar. Dat is precies
+     waarvoor een sonde op een BELEGD-regel bedoeld is — hij beweegt mee zodra
+     het andere pakket levert — en de regel hoort dan van klasse te veranderen
+     en niet van sonde. Zij staat daarom nu als CODE in plaats van
+     AFWEZIG_IN_CODE: dezelfde meting, de andere kant op. */
+  'G-0c0980a0': OPGELOST('de cache-invalidatie wordt uitgevoerd in plaats van gemeld: '
+    + '`voerHerbouwUit()` in scripts/sync/invalidatie.mjs draait de herbouwstappen met `spawnSync`, '
+    + 'hasht elk uitvoerbestand voor en na, zet terug wat een stap wegnam en stopt de keten per pad. '
+    + 'De scheduler roept hem aan na de wijzigingsdetectie en journaliseert per stap; de '
+    + 'productie-ingang `cli.mjs cyclus` zet de uitvoering aan. Gemeten: §35 regel 5 van DRAAIT_NIET '
+    + 'naar DRAAIT, en scripts/sync/test/invalidatie.test.mjs 15/15 tegen 8/15 met de uitvoering uit',
+  '9cb63e77', { soort: 'CODE', pad: 'scripts/sync/invalidatie.mjs', patroon: 'spawnSync' }),
 
   'G-f8af5d27': BELEGD('scheduler-en-actualisatie', 'vier bronnen met een actualisatieklok zijn niet op het '
     + 'synchronisatiemodel aangesloten en er is geen capaciteitstaak in het taakregister',
