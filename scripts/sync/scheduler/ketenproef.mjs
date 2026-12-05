@@ -75,6 +75,33 @@ export const SCHAKEL = {
   NIET_GEMETEN: 'NIET_GEMETEN',
 };
 
+/* ============================================================================
+   DE SEO-NAAD STAAT HIER ÉÉN KEER, ALS CONSTANTE.
+   ----------------------------------------------------------------------------
+   Deze tekst wordt door TWEE ketenproeven afgedrukt — deze en de echte uit
+   `echte-keten.mjs` — en hij draagt een PAD. Twee keer dezelfde naad
+   opschrijven betekent dat de ene veroudert zodra `entiteiten.mjs` een
+   injectiepunt krijgt en de andere wordt bijgewerkt; dan staat er in één van de
+   twee uitslagen een grens die niet meer bestaat. Vandaar één constante.
+   ========================================================================== */
+export const NAAD_SEO = 'NAAD: `scripts/seo/pseo/entiteiten.mjs` leest de gecommitte kopieën via '
+  + '`laadGemeenten()` en `laadBewijsregister()` zonder padargument. Een bronversie uit de '
+  + 'versieopslag van de scheduler bereikt de kandidatenlijst daarom NIET; de lijst wordt wel per '
+  + 'cyclus herberekend en aan de gewijzigde bronnen gebonden. '
+  /* HET GETAL IS OP 5 DECEMBER 2026 NAGEMETEN EN BIJGESTELD. Hier stond
+     "dichten vraagt ÉÉN injectiepunt", en dat was een schatting. Gemeten met
+     `grep -n` op dat bestand: VIER aanroepen zonder padargument —
+     `laadGemeenten()` op r104 en `laadBewijsregister()` op r349, r716 en r874.
+     De weg ernaartoe bestaat al: `alleKandidaten(opties)` geeft zijn opties
+     door aan `alleEntiteiten(opties)`, dus er is geen nieuwe parameterketen
+     nodig; wat er moet gebeuren is die opties tot aan die vier aanroepen
+     doorgeven. Een te laag genoemd aantal werk laat een naad kleiner lijken
+     dan hij is, en dan wordt hij ingepland als een regel. */
+  + 'Dichten vraagt dat de vier aanroepen zonder padargument in `entiteiten.mjs` '
+  + '(`laadGemeenten()` r104, `laadBewijsregister()` r349/r716/r874) hun register uit de meegegeven '
+  + 'opties halen; `alleKandidaten(opties)` geeft die al door aan `alleEntiteiten(opties)`. '
+  + 'Dat bestand valt buiten `scripts/sync/` en is hier niet aangeraakt.';
+
 /* ===================================================== de drie mutaties */
 
 export function doopGemeenteOm(basis) {
@@ -379,11 +406,7 @@ export async function draaiKetenproef({ werkmap = null, graaf = null, log = () =
       gebonden_aan_de_gemuteerde_bronnen: raakbaar,
       niet_gebonden: (s1.niet_gebonden_aan_een_gesynchroniseerde_bron || []).length,
       gepubliceerd: s1.gepubliceerd,
-    }, 'NAAD: `scripts/seo/pseo/entiteiten.mjs` leest de gecommitte kopieën via `laadGemeenten()` en '
-      + '`laadBewijsregister()` zonder padargument. Een bronversie uit de versieopslag van de scheduler '
-      + 'bereikt de kandidatenlijst daarom NIET; de lijst wordt wel per cyclus herberekend en aan de '
-      + 'gewijzigde bronnen gebonden. Dichten vraagt één injectiepunt in `entiteiten.mjs` — dat bestand '
-      + 'valt buiten `scripts/sync/` en is hier niet aangeraakt.');
+    }, NAAD_SEO);
   })());
 
   /* ---- schakel 9 · Authority Engine ---- */
@@ -449,6 +472,13 @@ export async function draaiKetenproef({ werkmap = null, graaf = null, log = () =
 /**
  * De drie regels uit een rapportage die de keten draagt.
  *
+ * GEËXPORTEERD OMDAT DE ECHTE KETENPROEF HEM HERGEBRUIKT. `echte-keten.mjs`
+ * meet precies dezelfde drie regels — de gemeentenaam, de netbeheerder en de
+ * kansenmodule — maar met een bronversie die bij PDOK is OPGEHAALD in plaats
+ * van uit de gecommitte kopie. Twee keer dezelfde samenstelling schrijven zou
+ * betekenen dat de ene de correctie op het netbeheerderLABEL mist die de andere
+ * wel heeft; die val staat hieronder beschreven en is één keer gevallen.
+ *
  * `profielen.mjs` bewaart per versie alleen de modulesleutels met hun status —
  * met opzet, want een bewaarde rapportage is een document en geen cache. Voor
  * de keten is de TEKST nodig: de gemeentenaam en de netbeheerder zoals zij in
@@ -457,7 +487,7 @@ export async function draaiKetenproef({ werkmap = null, graaf = null, log = () =
  * `P.herbereken()` doet, achter hetzelfde netwerksurrogaat, en zonder iets te
  * bewaren.
  */
-async function leesRapportregel(o, id) {
+export async function leesRapportregel(o, id) {
   const p = P.lees(o, id);
   if (!p) return null;
   const { metProefnetwerk } = await import('../proefaanvraag.mjs');

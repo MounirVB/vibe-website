@@ -6,12 +6,16 @@
    licentiepoorten (K13–K15), financiële berekeningen (K16, K22, K23) en
    dashboardautorisatie (K17–K19).
 
-   DIT BESTAND VOEGT DE MUTATIES VAN DIE KLASSEN TOE, en het noemt aan het eind
-   met evenveel nadruk welke klassen nog NIET gedekt zijn en waarom. De getallen
-   worden nergens opgeschreven behalve hier: `scripts/mutatieproef.mjs` rekent
-   `18 - KLASSEN_63_ONGEDEKT.length` uit de lijst zelf, zodat een klasse die
-   erbij komt of afgaat niet op twee plekken hoeft te worden bijgewerkt. Om
-   dezelfde reden staat hierboven geen aantal meer: de lijst is de noemer.
+   DIT BESTAND DRAAGT DE MUTATIES VAN DIE KLASSEN, en het noemt aan het eind
+   met evenveel nadruk welke klassen nog NIET gedekt zijn en waarom.
+
+   HET AANTAL STAAT HIER MET OPZET NIET IN PROZA. Het stond er wel ("dit
+   bestand voegt er TIEN toe") en het was op 5 december 2026 één te laag, want
+   er waren er elf. Een getal in een kop veroudert stil. `KLASSEN_63.length` is
+   de meting, en `scripts/mutatieproef.mjs` rekent `18 -
+   KLASSEN_63_ONGEDEKT.length` uit de lijst zelf — zodat een klasse die erbij
+   komt of afgaat niet op twee plekken hoeft te worden bijgewerkt. De lijst is
+   de noemer.
 
    OP 4 DECEMBER 2026 ZIJN ER TWEE KLASSEN AFGEGAAN: CTA-nulmeting (M63-10) en
    Conversie-integratie (M63-11). Hun grond was dat er een GELIJKTIJDIGE
@@ -19,21 +23,26 @@
    een eigen werkboom is die grond vervallen; beide mutanten zijn geplaatst,
    op hun bundel gedraaid en gedood.
 
-   OP 5 DECEMBER 2026 ZIJN ER DRIE AFGEGAAN: Zoekintentie (M63-17, M63-18),
-   Geografische koppelingen (M63-19) en Publicatiepoorten (M63-20, M63-21).
+   OP 5 DECEMBER 2026 ZIJN ER VIJF AFGEGAAN, uit twee pakketten die parallel
+   liepen:
 
-   WAAROM DEZE BLOK OP 17 BEGINT EN NIET OP 12. Gemeten op dezelfde dag in
-   `git show scheduler-actualisatie-fco:scripts/qa/mutatie-klassen-63.mjs`: die
-   tak registreert in DIT bestand M63-12 tot en met M63-16 voor de klassen
-   Scheduler en Dependency Graph. Twee takken die dezelfde ids aan verschillende
-   mutaties geven, laten de uitslag twee keer hetzelfde id afdrukken en maken van
-   een samenvoeging een inhoudelijk besluit in plaats van een tekstuele. De
-   nummers hier zijn daarom opgeschoven; de twee blokken sluiten aan.
-   Hun gronden waren technisch en zijn weggenomen: er is een bundel bijgekomen
-   die de zoekintentiekoppeling werkelijk meet, de bundel die de
-   netbeheerderafleiding vangt is NAGEMETEN in plaats van afgeleid, en de
-   kopieerstap van het harnas legt nu een git-indexspiegel in de wegwerpkopie,
-   zodat de publicatiepoort daar dezelfde boom meet als in de werkboom.
+     SCHEDULER                  M63-12 t/m M63-14
+     DEPENDENCY GRAPH           M63-15, M63-16
+     ZOEKINTENTIE               M63-17, M63-18
+     GEOGRAFISCHE KOPPELINGEN   M63-19
+     PUBLICATIEPOORTEN          M63-20, M63-21
+
+   Hun gronden staan hieronder bij de mutaties zelf, met de gemeten uitslag
+   ervoor en erna. Eén van de schedulergronden bleek bij nameting ONJUIST, en
+   dat staat bij M63-12.
+
+   WAAROM HET TWEEDE BLOK OP 17 BEGINT EN NIET OP 12. Het pakket dat de drie
+   SEO- en publicatieklassen deed, heeft op dezelfde dag gemeten welke ids de
+   ANDERE tak gebruikte en zijn eigen nummers opgeschoven. Twee takken die
+   dezelfde ids aan verschillende mutaties geven, laten de uitslag twee keer
+   hetzelfde id afdrukken en maken van een samenvoeging een inhoudelijk besluit
+   in plaats van een tekstuele. Die afstemming is de reden dat dit bestand
+   zonder inhoudelijke keuze kon worden samengevoegd.
 
    WAAROM DIT EEN APART BESTAND IS. `scripts/mutatieproef.mjs` is het HARNAS en
    `scripts/qa/mutatie-aanvullingen.mjs` draagt de aanvullingen van een eerdere
@@ -445,6 +454,148 @@ export const KLASSEN_63 = [
     van: '    if (isMap(p)) uit.push(`${p}/**`);',
     naar: '    if (false) uit.push(`${p}/**`);',
   },
+
+  /* ===================================================================== 12
+     SCHEDULER — DRIE MUTANTEN, EN DE GROND OM ZE BUITEN TE LATEN IS WEERLEGD.
+
+     DE OUDE GROND, LETTERLIJK: "die dekking bestaat dus, maar buiten deze
+     centrale set; samenvoegen vraagt dat het harnas een tweede werkmapvorm
+     leert." Dat is op 5 december 2026 NAGEMETEN en het is niet waar.
+
+     WAT ER IS GEMETEN. De wegwerpkopie van `scripts/mutatieproef.mjs` —
+     dezelfde kopieerstap, letterlijk overgenomen: `scripts`, `api`, `data`,
+     `aanvraag`, `beheer`, `vibe`, `package.json`, de vier paginamappen, de
+     wortelpagina's, en `node_modules` als symlink — en daarin
+     `node --test scripts/sync/scheduler/test/storingen.test.mjs`. Uitslag:
+     20 van de 20 groen in 5,8 s, exitcode 0.
+
+     WAAROM HET HARNAS NIETS HOEFT TE LEREN. De schedulertoetsen maken hun
+     werkmap ZELF, met `mkdtempSync(join(tmpdir(), 'sync-storing-'))`. Zij
+     hebben geen `.sync/` in de boom nodig en geen git-index; wat zij van de
+     repository lezen — `data/`, `scripts/` en `api/` — staat al in de kopie.
+     De grond was een aanname over het harnas en geen meting ervan. Dat is de
+     tweede keer in deze week dat een bewijsveld ouder bleek dan de code.
+
+     DE DRIE MUTANTEN ZIJN DIE UIT `storingen.test.mjs`, in zijn eigen woorden:
+     "Haal in `afgeleide.mjs::voerAfgeleideUit()` de `try` weg, of schrijf
+     `actueel.json` vóór de bevestiging in plaats van erna, en deze toets wordt
+     rood." Zij staan hier in exact die drie vormen. */
+  {
+    /* ACTUEEL.JSON VÓÓR DE BEVESTIGING. De drietrap van §37 is stageren →
+       bevestigen → aanwijzen; deze mutatie wijst AAN bij het stageren. Dan
+       wordt elke half weggeschreven momentopname meteen de actuele, en dat is
+       precies het geval dat de bevestiging bestaat om tegen te houden.
+
+       NAGEMETEN OP 5 DECEMBER 2026: zonder de mutant 20/20 groen; met de
+       mutant 16/20, rood op 'een halve momentopname op schijf wordt NIET
+       bevestigd', 'een momentopname met een andere inhoud dan de verwachte
+       hash wordt verworpen', 'ONDERBROKEN tussen stageren en bevestigen' en
+       'EEN ECHT AFGEBROKEN PROCES midden in een afgeleide laag'. */
+    id: 'M63-12', groep: 'kritiek', bundels: ['schedulerstoringen'],
+    waarom: 'de aanwijzing `actueel.json` wordt bij het STAGEREN gezet in plaats van na de '
+      + 'bevestiging: een halve of omgewisselde momentopname wordt meteen de actuele',
+    bestand: 'scripts/sync/scheduler/afgeleide.mjs',
+    van: '  return { pad, hash, bytes: Buffer.byteLength(tekst) };',
+    naar: "  schrijfAtomisch(join(laagmap(o, laag), 'actueel.json'), `${JSON.stringify({ laag, hash })}\\n`);\n"
+      + '  return { pad, hash, bytes: Buffer.byteLength(tekst) };',
+  },
+  {
+    /* DE HASHVERGELIJKING UIT. De bevestiging leest de gestageerde bytes TERUG
+       en hasht ze opnieuw; dat is de enige stap die een omgewisselde
+       momentopname kan tegenhouden — geldige JSON, compleet, en van een andere
+       berekening. Zonder die vergelijking bevestigt de drietrap een aanname.
+
+       NAGEMETEN OP 5 DECEMBER 2026: zonder 20/20, met 19/20, rood op 'een
+       momentopname met een andere inhoud dan de verwachte hash wordt
+       verworpen'. */
+    id: 'M63-13', groep: 'kritiek', bundels: ['schedulerstoringen'],
+    waarom: 'de bevestiging vergelijkt de herberekende hash niet meer met de verwachte: een '
+      + 'omgewisselde of afgekapte momentopname wordt alsnog de actuele',
+    bestand: 'scripts/sync/scheduler/afgeleide.mjs',
+    van: '  if (!inhoud?.hash || herberekend !== inhoud.hash || (verwachteHash && verwachteHash !== herberekend)) {',
+    naar: '  if (false) {',
+  },
+  {
+    /* EEN GOOIENDE BEREKENING DIE GELUKT HEET. `voerAfgeleideUit()` vangt de
+       fout en geeft `ok: false`; de aanroeper laat de cyclus daarop mislukken.
+       Zet die ene waarde op `true` en een laag die halverwege omviel meldt
+       succes — met `momentopname: null` erbij, dus de lezer krijgt een geslaagde
+       laag zonder inhoud.
+
+       NAGEMETEN OP 5 DECEMBER 2026: zonder 20/20, met 18/20, rood op 'een
+       berekening die gooit laat de vorige momentopname de actuele' en 'een
+       geografische laag zonder gemeenteregister mislukt met een reden'. */
+    id: 'M63-14', groep: 'kritiek', bundels: ['schedulerstoringen'],
+    waarom: 'een afgeleide laag waarvan de berekening gooit, meldt ok:true: de cyclus blijft groen '
+      + 'terwijl er geen momentopname is',
+    bestand: 'scripts/sync/scheduler/afgeleide.mjs',
+    van: '      laag, ok: false, waarom: String(e.message || e), duur_ms: Date.now() - t0,',
+    naar: '      laag, ok: true, waarom: String(e.message || e), duur_ms: Date.now() - t0,',
+  },
+
+  /* ===================================================================== 12
+     DEPENDENCY GRAPH — DE BUNDEL DIE DE HELE KETEN DRAAIT, BESTAAT NU.
+
+     DE OUDE GROND, LETTERLIJK: "een MUTATIE op de graaf zou een andere vraag
+     stellen — vangen de toetsen een verbroken schakel — en dat vraagt eerst
+     een bundel die de hele keten draait. Die bestaat nog niet." Die grond was
+     JUIST en is op 5 december 2026 weggenomen:
+     `scripts/sync/scheduler/test/echte-keten.test.mjs` draait de keten over
+     alle twaalf schakels van §11 via `cli.mjs echte-keten --json`, in een
+     kindproces, met nul verzoeken naar buiten.
+
+     WAT EEN GRAAFMUTATIE STIL SLOOPT, en waarom geen bestaande toets dat zag.
+     De HERBEREKENING van een rapportage loopt niet via de graaf:
+     `verwerkBron()` gebruikt `geraakteRapportages(index, bron)` en die leest de
+     bronnen die een PROFIEL declareert. De graaf levert iets anders —
+     `invalidatieplan()` haalt er zijn DATASETS, MODULES en HERBOUWSTAPPEN uit.
+     Verdwijnt de rand bron → module, dan blijft elke rapportage netjes
+     herberekenen, blijft elke cyclus GROEN, en meldt het invalidatieplan dat
+     deze bron geen enkele module raakt. Dan rebuildt niemand de gegenereerde
+     pagina's en wordt er niets rood.
+
+     DAAROM MEET DE BUNDEL EEN KOPPELING EN GEEN LIJST. De eis is niet "de
+     graaf noemt locatieprofiel" maar: de graaf noemt de module WAARIN DE
+     WAARDE IS AANGEKOMEN. Schakel 7 van de ketenproef leest de nieuwe
+     gemeentenaam uit een module van het samengestelde rapport; schakel 5 leest
+     wat de graaf over diezelfde bron zegt. Lopen die twee uiteen, dan is er een
+     verbroken schakel. */
+  {
+    /* DE FEITENROUTE VAN EEN BESTANDSBRON. `bestuurlijke_gebieden` loopt niet
+       via een adapter maar via `lokaleBronnen()`; deze regel is de brug van een
+       DATASET naar een FEIT en daarmee naar een MODULE. Gemeten zonder mutant:
+       de bron hangt aan `locatieprofiel` en `samenvatting`, beide uitsluitend
+       via het feit `geoBron` en niet via een dataset. Valt de brug weg, dan
+       raakt deze bron volgens de graaf NUL modules.
+
+       NAGEMETEN OP 5 DECEMBER 2026: zonder de mutant 28/28 groen; met de mutant
+       26/28, rood op 'geen enkele schakel is een GAT' (schakel 5
+       cache-invalidatie wordt GAT) en op 'de module waarin de nieuwe
+       gemeentenaam staat, staat in het invalidatieplan'. */
+    id: 'M63-15', groep: 'kritiek', bundels: ['ketenbundel'],
+    waarom: 'een BESTANDSbron verliest zijn weg naar een feit en dus naar een module; het '
+      + 'invalidatieplan meldt dan dat de bron niets raakt terwijl de waarde wel in het rapport '
+      + 'verschuift — en niemand hergenereert de pagina\'s',
+    bestand: 'scripts/sync/graaf.mjs',
+    van: '        if (pad && eigenDatasets.includes(pad)) {',
+    naar: '        if (false) {',
+  },
+  {
+    /* DE MODULEHECHTING ZELF. Dit is de bredere variant: geen enkele bron
+       krijgt nog een module, langs welke van de twee wegen ook. Hij staat
+       NAAST M63-15 en niet in plaats daarvan, want zij raken twee verschillende
+       stukken code: M63-15 de brug dataset → feit voor bestandsbronnen,
+       M63-16 de toewijzing feit/dataset → module.
+
+       NAGEMETEN OP 5 DECEMBER 2026: zonder 28/28, met 26/28, rood op dezelfde
+       twee beweringen. */
+    id: 'M63-16', groep: 'kritiek', bundels: ['ketenbundel'],
+    waarom: 'geen enkele bron krijgt nog een module toegewezen: elk invalidatieplan is leeg en de '
+      + 'hele herbouwketen wordt stil nooit meer gemeld',
+    bestand: 'scripts/sync/graaf.mjs',
+    van: '      if (!raak.length && !viaDataset.length) continue;',
+    naar: '      if (true) continue;',
+  },
 ];
 
 /**
@@ -504,6 +655,19 @@ export const KLASSEN_63_BUNDELS = {
   netbeheerderafleiding: 'scripts/rapport/test/netbeheerder-intelligence.test.mjs',
   publiekartefact: 'scripts/test/publiek-artefact.test.mjs',
   beheerpoort: 'scripts/release/test/beheerpoort.test.mjs',
+  /* DE TWEE BUNDELS VAN DE SCHEDULERLAAG, en beide zijn op 5 december 2026
+     nagemeten IN DE WEGWERPKOPIE van het harnas en niet alleen in de werkboom.
+     Dat onderscheid doet ertoe: de grond om deze klassen buiten te laten was
+     een aanname over die kopie.
+
+       schedulerstoringen  20/20 groen in 5,8 s, exitcode 0
+       ketenbundel         28/28 groen in 13,7 s, exitcode 0
+
+     De schedulertoetsen maken hun werkmap zelf onder `tmpdir()`; zij hebben
+     geen `.sync/` in de boom en geen git-index nodig. Daarom hoefde de
+     kopieerstap van het harnas niets te leren. */
+  schedulerstoringen: 'scripts/sync/scheduler/test/storingen.test.mjs',
+  ketenbundel: 'scripts/sync/scheduler/test/echte-keten.test.mjs',
 };
 
 /* ============================================================================
@@ -527,52 +691,34 @@ export const KLASSEN_63_ONGEDEKT = [
      werkboom geplaatst, op hun bundel gedraaid en teruggedraaid, en beide
      worden GEDOOD. De getallen staan bij de mutaties zelf.
 
-     OP 5 DECEMBER 2026 ZIJN ER DRIE MEER AFGEGAAN: ZOEKINTENTIE,
-     GEOGRAFISCHE KOPPELINGEN EN PUBLICATIEPOORTEN.
-     ------------------------------------------------------------------------
-     Hun gronden zijn weggenomen en niet omzeild, en elk van de drie is met
-     een GEPLAATSTE mutant nagemeten:
+       OP 5 DECEMBER 2026 ZIJN ER VIJF AFGEGAAN: SCHEDULER, DEPENDENCY GRAPH,
+       ZOEKINTENTIE, GEOGRAFISCHE KOPPELINGEN en PUBLICATIEPOORTEN.
+       ------------------------------------------------------------------------
+       Hun gronden zijn weggenomen en niet omzeild, en elk van de vijf is met
+       een GEPLAATSTE mutant nagemeten; de uitslagen staan bij de mutaties
+       zelf. Twee pakketten deden dat parallel — het eerste de twee
+       schedulerklassen, het tweede de drie SEO- en publicatieklassen.
 
-       Zoekintentie             had als grond dat de intentie in de
-                                SEO-classificatie zit. Er bestond geen bundel
-                                die haar eigenschap mat — alleen een
-                                reproduceerbaarheidstoets die elke wijziging in
-                                de generator vangt. `zoekintentie.test.mjs`
-                                meet nu beide armen van de koppeling naar
-                                `nationaal-doel.json`; M63-17 en M63-18 vallen
-                                er elk op een andere arm.
-       Geografische koppelingen had als grond dat de bundel niet was
-                                vastgesteld omdat de laag meerdere afnemers
-                                heeft. Die is nu gemeten: van de drie
-                                kandidaten vangt alleen
-                                `netbeheerder-intelligence.test.mjs` M63-19; de
-                                twee andere lieten hem leven.
-       Publicatiepoorten        had als grond dat de poort `railpack.json` en
-                                de gevolgde boom leest en in een wegwerpkopie
-                                zonder git-index iets anders meet. De
-                                kopieerstap van `scripts/mutatieproef.mjs`
-                                kopieert nu `railpack.json` en `docs` en legt
-                                een git-indexspiegel in de kopie; M63-20 en
-                                M63-21 draaien daarop.
-
-     DE TWEE HIERONDER BLIJVEN, met hun oorspronkelijke grond. Een klasse uit
      deze lijst halen is alleen eerlijk nadat de mutatieproef over die klasse
      is gedraaid en de mutant dood is — niet omdat de reden oud klinkt.
      ==================================================================== */
-  {
-    klasse: 'Scheduler',
-    waarom:
-      'de scheduler draagt zijn EIGEN mutatiecontrole in `scripts/sync/scheduler/test/storingen.test.mjs`: '
-      + 'drie mutanten zijn daar geplaatst en teruggedraaid (actueel.json vóór de bevestiging, '
-      + 'hashvergelijking uit, gooiende berekening). Die dekking bestaat dus, maar buiten deze '
-      + 'centrale set; samenvoegen vraagt dat het harnas een tweede werkmapvorm leert.',
-  },
-  {
-    klasse: 'Dependency Graph',
-    waarom:
-      'de ketenproef (`scripts/sync/scheduler/ketenproef.mjs`) meet de keten over tien schakels en '
-      + 'rapporteert 9 PASS, 1 NAAD, 0 GAT. Een MUTATIE op de graaf zou een andere vraag stellen — '
-      + 'vangen de toetsen een verbroken schakel — en dat vraagt eerst een bundel die de hele keten '
-      + 'draait. Die bestaat nog niet.',
-  },
+  /* DEZE LIJST IS OP 5 DECEMBER 2026 LEEG GEWORDEN, en dat is een uitkomst en
+     geen opruiming.
+
+     Twee pakketten liepen die dag parallel. Het ene nam de gronden van
+     SCHEDULER en DEPENDENCY GRAPH weg (M63-12 t/m M63-16), het andere die van
+     ZOEKINTENTIE, GEOGRAFISCHE KOPPELINGEN en PUBLICATIEPOORTEN (M63-17 t/m
+     M63-21). Elk haalde zijn eigen klassen hier weg en liet die van de ander
+     staan; samengevoegd blijft er niets over.
+
+     DAT IS PRECIES HET SOORT UITSLAG DAT NAGEMETEN HOORT TE WORDEN. Een lege
+     lijst betekent `18 - 0 = 18` gedekt, en dat is een bewering over tien
+     mutaties die in deze samenvoeging voor het eerst naast elkaar staan. De
+     mutatieproef over M63-12 t/m M63-21 is de enige manier om haar te
+     controleren; staat één van die tien op OVERLEEFD, dan hoort zijn klasse
+     hier terug met die uitslag als grond.
+
+     En de regel hierboven blijft: een klasse uit deze lijst halen is alleen
+     eerlijk nadat de mutatieproef over die klasse is gedraaid en de mutant
+     dood is — niet omdat de reden oud klinkt. */
 ];

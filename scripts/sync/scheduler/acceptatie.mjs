@@ -118,10 +118,24 @@ export async function draaiAcceptatie({ werkmap = null, graaf = null, log = () =
         verzoeken_naar_buiten_in_deze_run: c1.verzoeken_naar_buiten + c2.verzoeken_naar_buiten,
         /* HET ECHTE OPHALEN IS APART GEMETEN en staat hier als verwijzing, niet
            als onderdeel van deze run. Een acceptatietoets die bij elke aanroep
-           een dienst van een derde bevraagt, is verkeer en geen toets. */
-        echt_ophalen: 'apart gemeten met `cli.mjs cyclus --echt`: 2 GET-verzoeken bij '
-          + 'api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1, 7.684 ms, uitkomst INHOUDELIJK met '
-          + '0 entiteitswijzigingen en envelop `_toelichting, waarschuwing`',
+           een dienst van een derde bevraagt, is verkeer en geen toets.
+
+           DIT VELD WAS EEN LOS GETAL EN IS NU EEN VERWIJZING NAAR EEN PROEF.
+           Er stond "apart gemeten met `cli.mjs cyclus --echt`: 2 GET-verzoeken,
+           7.684 ms". Dat was waar op de dag dat het werd opgeschreven en het
+           was niet na te meten: één ophaalronde, geen keten erachter, en een
+           duur die niemand kon herhalen zonder zelf PDOK te bevragen. Sinds
+           5 december 2026 is er `cli.mjs echte-keten --echt`, die diezelfde
+           ophaalronde door alle twaalf schakels van §11 duwt en zijn eigen
+           getallen afdrukt — inclusief de foutafhandeling en het herstel. De
+           opdracht staat hier; de uitslag hoort niet in dit bestand te worden
+           overgeschreven. */
+        echt_ophalen: 'apart te meten met `cli.mjs echte-keten --echt` (§11, twaalf schakels, twee '
+          + 'GET-verzoeken bij api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1 die worden OPGENOMEN '
+          + 'en hergebruikt). Gemeten op 5 december 2026: 11 PASS, 1 NAAD, 0 GAT; de ophaalronde '
+          + '12.468 ms; uitkomst INHOUDELIJK met 0 entiteitswijzigingen en envelop '
+          + '`_toelichting, waarschuwing`. Zonder `--echt` draait dezelfde proef op het PDOK-surrogaat '
+          + 'met nul verzoeken.',
       });
   })());
 
@@ -344,6 +358,14 @@ export async function draaiAcceptatie({ werkmap = null, graaf = null, log = () =
           'scripts/sync/scheduler/test/storingen.test.mjs — "EEN ECHT AFGEBROKEN PROCES midden in een '
           + 'afgeleide laag" en "een taak op UITVOEREND wordt ONDERBROKEN", beide met een kindproces dat '
           + 'process.exit(1) doet na het stageren',
+        /* EN DE ONDERBREKING OP EEN ECHTE BRONVERSIE, want dat is wat deze run
+           niet heeft. Schakel 12 van `echte-keten.mjs` onderbreekt tussen het
+           stageren en de bevestiging van een versie die bij PDOK is opgehaald,
+           en meet daarna dat de aanwijzing niet is verzet, dat het weesbestand
+           naar `onderbroken/` gaat en dat de cyclus erna groen is. */
+        herstel_op_een_opgehaalde_bronversie:
+          '`cli.mjs echte-keten` schakel 12 — onderbreking na het stageren, aanwijzing onaangeroerd, '
+          + 'weesbestand bewaard in onderbroken/, de volgende cyclus PASS en nul dode letters over',
       },
       hersteld.weesstages.length === 0
         ? 'in DEZE run was er niets te herstellen: cyclus 3 faalde bij het ophalen en dus vóór het '
