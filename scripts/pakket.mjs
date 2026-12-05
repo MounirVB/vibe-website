@@ -33,6 +33,7 @@ import { join, relative, dirname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { controleerManifest } from './release/lib/manifestcontrole.mjs';
 
 const argv = process.argv.slice(2);
 const vlag = (n, d = null) => {
@@ -393,16 +394,35 @@ if (r.status !== 0) {
 /* ------------------------------------------------- het manifest terugrekenen */
 const terug = mkdtempSync(join(tmpdir(), 'vibe-pakket-controle-'));
 spawnSync('unzip', ['-q', zip, '-d', terug]);
-let fout = 0;
-for (const r2 of regels) {
-  const pad = join(terug, r2.pad);
-  if (!existsSync(pad)) { console.log(`  ONTBREEKT in de ZIP: ${r2.pad}`); fout += 1; continue; }
-  if (sha256(pad) !== r2.sha256) { console.log(`  HASH WIJKT AF: ${r2.pad}`); fout += 1; }
-}
+/* BEIDE RICHTINGEN, en de controle zelf woont in een eigen module. §20 vraagt
+   een manifest dat in beide richtingen is nagerekend; tot 5 december 2026 liep
+   hier alleen richting 1 — een lus over `regels`, die per definitie niets kan
+   zien wat BUITEN die lijst in de ZIP is beland. Dat is de kant waarlangs
+   ongekeurd materiaal binnenkomt, want wat het manifest niet noemt, heeft ook de
+   geheimencontrole hierboven niet gezien.
+
+   De controle staat in `scripts/release/lib/manifestcontrole.mjs` en niet hier,
+   omdat dit script geen main guard heeft: importeren zou een ZIP op het
+   bureaublad leggen, en een controle die je niet kunt importeren kun je ook niet
+   toetsen. Zie de toelichting in die module. */
+const inZip = alleBestanden(terug).map((p) => relative(terug, p)).sort();
+const controle = controleerManifest({
+  regels,
+  inZip,
+  hashVan: (pad) => {
+    const vol = join(terug, pad);
+    return existsSync(vol) ? sha256(vol) : null;
+  },
+});
+for (const a of controle.afwijkingen) console.log(`  ${a.melding}`);
+const fout = controle.afwijkingen.length;
+
 rmSync(terug, { recursive: true, force: true });
 rmSync(werk, { recursive: true, force: true });
 
 console.log(`PAKKET: ${zip}`);
 console.log(`  ${regels.length} bestanden + MANIFEST.txt · ${(statSync(zip).size / 1024 / 1024).toFixed(2)} MB`);
 console.log(`  manifest teruggerekend uit de ZIP: ${fout ? `${fout} AFWIJKING(EN)` : 'alle hashes kloppen'}`);
+console.log(`  beide richtingen gecontroleerd: ${controle.richting1} manifest→ZIP, `
+  + `${controle.richting2} ZIP→manifest`);
 process.exit(fout ? 1 : 0);
