@@ -220,6 +220,21 @@ export const RECHTENSLEUTELS_PER_FAMILIE = Object.freeze({
   vastgoedtype: Object.freeze([
     Object.freeze({ sleutel: 'projecten_eigen', waarvoor: 'de eigen projectobjecten per vastgoedtype' }),
   ]),
+  /* ÉÉN SLEUTEL EN NIET TWEE. `RECHTEN.rvo_subsidies` draagt het gebruiksrecht
+     op de bedragen uit een gepubliceerde regeling, en de kop van die post zegt
+     met zoveel woorden dat een tweede post voor dezelfde bron twee plekken
+     oplevert waar een recht kan staan. De lokale regeling verwijst naar het
+     initiatievenregister en komt niet met een eigen afschrift mee, dus hoort
+     `koop_sru` hier niet bij: die bron wordt door deze familie niet gelezen.
+
+     `publiek: false` OP DIE POST IS GEEN WEIGERING VAN P7. Zie de kop van
+     `p7Bronrechten()` in besluit.mjs: deze poort weigert op een ONTBREKENDE
+     rechtspositie en niet op een rechtspositie die openbaarmaking nog niet
+     toestaat. Een pilotbestand mag lokaal bestaan; de uitkomst van P7 zegt dat
+     er ook bij. */
+  subsidieregeling: Object.freeze([
+    Object.freeze({ sleutel: 'rvo_subsidies', waarvoor: 'de bedragen, het budget en de loketstand per regeling' }),
+  ]),
 });
 
 /**
@@ -464,7 +479,24 @@ export function herlaad() {
 
 /* Van een productsleutel van de classificatie naar de oplossingsroute die er
    werkelijk over gaat. Alleen sleutels waarvoor zo'n route bestaat; de rest
-   levert geen link op in plaats van een gok. */
+   levert geen link op in plaats van een gok.
+
+   TWEE SLEUTELS STONDEN HIER NIET TERWIJL HUN ROUTE WEL BESTAAT, en dat is
+   gemeten: `kennis/peak-shaving` en `kennis/energiehandel-en-flexibiliteit`
+   staan beide als INDEX in data/seo/routes.json. `peakshaving` en
+   `flexibiliteit` zijn productsleutels van de classificatie, dus viel voor die
+   twee een bestaande, verwante pagina weg — niet omdat de regel hierboven dat
+   zegt, maar omdat de post ontbrak. `test/interne-links-relatie.test.mjs` legt
+   de regel nu machinaal vast: bestaat er een INDEX-route onder oplossing,
+   kennis of toepassing waarvan de slug de productsleutel bevat, dan MOET die
+   sleutel hier een post hebben. Een sleutel zonder zo'n route mag hier wel
+   staan (`collectief` → `energy-hubs`, een inhoudelijke keuze) en hoeft het
+   niet.
+
+   DE ZES SLEUTELS DIE HIER NIET STAAN, STAAN ER MET EEN GEMETEN REDEN NIET:
+   voor `carport`, `klimaat`, `warmtepomp` en `noodstroom` draagt het
+   routeregister geen enkele INDEX-route waarvan de slug dat woord bevat. Zij
+   leveren dus geen link op, en dat is de regel hierboven en geen vergissing. */
 export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
   zon: 'systeem-zonnepanelen',
   batterij: 'systeem-energieopslag',
@@ -472,6 +504,8 @@ export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
   ems: 'vibe-control',
   aansluiting: 'netcongestie',
   collectief: 'energy-hubs',
+  peakshaving: 'kennis/peak-shaving',
+  flexibiliteit: 'kennis/energiehandel-en-flexibiliteit',
 });
 
 /* Woorden die in een routeslug niets onderscheiden en een valse verwantschap
@@ -551,10 +585,47 @@ export function interneLinksVoor(kandidaat, { pad = ROUTESPAD } = {}) {
     zet('regios', 'Alle regio\'s', 'de regiowortel');
   }
 
-  /* 2 · de oplossing die bij elk product van deze pagina hoort. */
+  /* 1b · DE ROUTE WAARONDER DEZE PAGINA HANGT, als die zelf een INDEX-route is.
+          Een structurele verwantschap die het routeregister zelf vastlegt en
+          die geen enkele andere regel hier vindt: regel 1 kijkt naar het
+          GEBIED, regel 3 naar WOORDEN en regel 4 naar een vaste hub per soort.
+          Gemeten gevolg van het ontbreken: /subsidies/flex-e vond geen link
+          naar /subsidies, terwijl dat de hub is waar hij letterlijk onder
+          hangt en die als INDEX in het register staat.
+
+          DE REGEL IS ALGEMEEN EN NIET OP ÉÉN FAMILIE GESNEDEN, en hij levert
+          daarom ook niets op waar hij niets hoort op te leveren: van de
+          voorgenomen wortels `verplichtingen/`, `netbeheerders/`,
+          `transportvormen/`, `bedrijventerreinen/`, `initiatieven/`,
+          `plaatsen/` en `vastgoedtypen/` staat er geen enkele als INDEX in
+          data/seo/routes.json, dus valt de link daar weg in plaats van naar een
+          pagina te wijzen die niet bestaat.
+
+          DE DIRECTE OUDER EN NIET ELKE VOOROUDER. Eén niveau omhoog, want
+          `zet()` laat alleen een route door die zelf INDEX is en een hele keten
+          omhoog lopen zou van `regios/gelderland/arnhem` zowel
+          `regios/gelderland` als `regios` opleveren — twee links voor één
+          verband, waarvan regel 1 de eerste al zet. */
+  const ouder = String(kandidaat.route || '').split('/').slice(0, -1).join('/');
+  if (ouder) zet(ouder, `De pagina ${ouder}, waaronder deze route hangt`, 'de route waaronder deze pagina hangt');
+
+  /* 2 · de oplossing die bij elk product van deze pagina hoort.
+
+        DE LINKTEKST VOLGT DE SOORT VAN DE ROUTE EN NIET ÉÉN VASTE ZIN. Zij
+        stond op "Wat Vibe Energy met <product> doet", en dat is onwaar zodra de
+        post naar een KENNISpagina wijst: /kennis/peak-shaving legt uit wat
+        piekafvlakking is en niet wat Vibe ermee doet. De soort staat in het
+        routeregister; die lezen is goedkoper dan hem naast de tabel nog eens
+        opschrijven. */
   for (const p of kandidaat.product || []) {
     const r = OPLOSSINGSROUTE_PER_PRODUCT[p];
-    if (r) zet(r, `Wat Vibe Energy met ${p} doet`, `het product '${p}' van deze pagina`);
+    if (!r) continue;
+    const soort = rijen.find((x) => x.route === r)?.subsoort || null;
+    zet(
+      r,
+      soort === 'kennis' ? `Hoe ${p} werkt` : `Wat Vibe Energy met ${p} doet`,
+      `het product '${p}' van deze pagina`
+    );
   }
 
   /* 3 · kennis- en toepassingspagina's die een onderscheidend woord met deze

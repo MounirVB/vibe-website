@@ -47,10 +47,10 @@
    WAT 'MINSTENS DERTIG' IN PSEO-02 BETEKENT: EEN OPEN KEUZE, NIET AAN DEZE
    MODULE. De backlogregel heet 'Lokale pilot met minstens dertig
    kandidaatpaginas' (docs/autonoom/backlog.mjs, status TODO). Gemeten uitkomst
-   van dit script op 2026-12-03: 84 kandidaten beoordeeld, 8 door alle acht
-   poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 84 ≥ 30, en
+   van dit script op 2026-12-05: 91 kandidaten beoordeeld, 11 door alle acht
+   poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 91 ≥ 30, en
    `test/besluit.test.mjs` houdt die ondergrens vast. Onder de lezing 'dertig
-   PAGINA'S die door alle poorten komen' niet: 8 < 30. Dit script kiest niet
+   PAGINA'S die door alle poorten komen' niet: 11 < 30. Dit script kiest niet
    tussen die twee lezingen en verlaagt geen drempel om aan een getal te komen —
    dat zou precies de engine opleveren die pagina's maakt omdat het kan. Beide
    getallen staan in de uitvoer, zodat de keuze zichtbaar bij een mens ligt.
@@ -59,6 +59,39 @@
    2026-12-03, vóór en na de uitbreiding naar acht poorten: 8. Een getal in een
    prozaregel verjaart stil, en daarom staat het nu óók als constante in
    `BATCHSTAND` hieronder, met `test/publicatiegereed.test.mjs` eronder.
+
+   ────────────── WELKE POORT WEERT DE MEESTE KANDIDATEN, EN TERECHT? ──────────
+   Gemeten op 2026-12-05 over de volledige herbeoordeling van 1.472 kandidaten,
+   en het antwoord is in twee lagen te lezen. In ÉÉN laag is er maar één poort
+   die iets doet: P1_VRAAGBEWIJS weigert 1.407 van de 1.472 als eerste. Die
+   weigering is inhoudelijk juist en het tegendeel van te streng: zij komt uit
+   `data/.../entiteitregister.json` en dus uit de enige meting die deze
+   repository over zoekvraag heeft. De soorten die zij treft zijn
+   gemeente (UITSTELLEN), gemeente×product (geen rij), bedrijventerrein
+   (AFWIJZEN), netbeheerder×gemeente (AFWIJZEN), woonplaats (geen rij) en
+   vastgoedtype (UITSTELLEN) — en dat zijn precies de soorten waarvan de
+   geografische as al heeft bewezen wat zij opleveren: 349 pagina's, 29 klikken.
+   Deze poort verzwakken is wat §5 verbiedt.
+
+   IN DE TWEEDE LAAG — de 65 kandidaten die P1 wél halen — WEERT P6_UNICITEIT
+   het meest: 30 eerste weigeringen tegen 15 voor P3 en 9 voor P2. Ook die
+   weigering is juist, en zij legt het PLAFOND van deze engine bloot. P6 meet
+   een kandidaat tegen de 448 bestaande pagina's ÉN tegen de eerder goedgekeurde
+   kandidaten; twee leden van dezelfde familie halen onderling 0,17 tot 0,30
+   waar de drempel 0,16 is, want zij zijn naar inhoud één tekst met een andere
+   naam erin. Een familie van veertig transportvormen levert daarom geen veertig
+   pagina's maar één of twee.
+
+   DAARUIT VOLGT WAAR DE 30-50 VAN §24 WÉL LIGT, EN HET IS GEEN KWESTIE VAN
+   SCHAAL: dertig pagina's vragen dertig ONDERWERPEN, niet dertig leden van een
+   familie. Het entiteitregister draagt 22 rijen met BOUWEN of PROEF, waarvan 10
+   PROEF — en PROEF betekent "bouw er precies één". De bovengrens van wat dit
+   register vandaag toestaat ligt dus in de orde van twintig pagina's, en de
+   enige weg omhoog is een familie bij een positieve rij die er nog geen heeft.
+   `registerplafond()` in entiteiten.mjs rekent dat per rij uit en de uitvoer
+   van dit script noemt de rijen zonder familie bij naam. Op 5 december 2026 is
+   er één bijgekomen — `subsidieregeling`, op data/subsidies/regelingen.json —
+   en die bracht de telling van 8 naar 11.
    ========================================================================== */
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
@@ -72,6 +105,8 @@ import { PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11 } from './overlap.mjs';
 import {
   CONTROLES_24, controleerBatch, interneLinksVoor, INTERNE_LINKS,
 } from './publicatiegereed.mjs';
+import { beoordeelBatches, batchRegels } from './batches.mjs';
+import { registerplafond } from './entiteiten.mjs';
 import { esc } from '../lib/sjabloon.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -93,8 +128,8 @@ export const WORTEL = join(HIER, '..', '..', '..');
    bijgewerkt in plaats van dat een lezer een getal naleest dat niet meer klopt.
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
-  kandidaten: 84,
-  door_alle_poorten: 8,
+  kandidaten: 91,
+  door_alle_poorten: 11,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -102,13 +137,29 @@ export const BATCHSTAND = Object.freeze({
 
      DE TWEE GETALLEN ZIJN VERSCHILLEND EN DAT IS HET PUNT. Vóór de
      publicatiegerede variant bestond er geen enkel bestand waarop de vijf
-     artefactcontroles konden slagen; nu zijn er 2. De overige 6 falen op
-     'interne links' omdat het routeregister voor hun onderwerp minder dan
-     INTERNE_LINKS.ondergrens verwante INDEX-routes draagt, en §22 verbiedt een
-     link bijzetten om aan een aantal te komen. */
+     artefactcontroles konden slagen.
+
+     DIT GETAL STOND OP 2 VAN 8 EN IS OP 5 DECEMBER 2026 OPGELOPEN NAAR 7 VAN
+     11, en de drempel is daarbij niet aangeraakt: `INTERNE_LINKS.ondergrens`
+     staat nog op dezelfde 6. Wat eraan is gerepareerd, is dat de gemeten
+     relatie de kandidaat niet bereikte. Drie dingen, elk met zijn meting:
+       · `verplichtingen()` in entiteiten.mjs zette `product: []` als vaste
+         waarde terwijl data/wetgeving/verplichtingen.json per verplichting
+         `relevante_oplossingen` draagt, in exact de PRODUCTSLEUTELS van de
+         classificatie. Regel 2 van `interneLinksVoor()` kiest juist op dat veld.
+       · `OPLOSSINGSROUTE_PER_PRODUCT` noemde `peakshaving` en `flexibiliteit`
+         niet, terwijl `kennis/peak-shaving` en
+         `kennis/energiehandel-en-flexibiliteit` beide als INDEX in
+         data/seo/routes.json staan.
+       · er was geen regel voor de route WAARONDER een pagina hangt, dus vond
+         /subsidies/flex-e geen link naar /subsidies.
+     DE VIER DIE HET NOG NIET HALEN, HALEN HET OM DE OORSPRONKELIJKE REDEN: voor
+     hun onderwerp draagt het routeregister minder dan INTERNE_LINKS.ondergrens
+     verwante INDEX-routes, en §22 verbiedt een link bijzetten om aan een aantal
+     te komen. */
   alle_twaalf_pilot: 0,
-  alle_twaalf_publicatiegereed: 2,
-  gemeten_op: '2026-12-03',
+  alle_twaalf_publicatiegereed: 7,
+  gemeten_op: '2026-12-05',
 });
 
 /* ============================================================================
@@ -122,23 +173,26 @@ export const BATCHSTAND = Object.freeze({
    beoordeling meer kandidaten door de poorten zou brengen.
 
    DAT IS GEMETEN EN HET IS NIET WAAR. `--volledig` haalt elke grens weg en
-   beoordeelt ALLE entiteiten die de elf families kunnen opleveren. Gemeten op
-   2026-12-03: 1.465 kandidaten in plaats van 84, en exact DEZELFDE 8 komen door
-   — nul extra. De oorzaak staat in de telling per poort: P1_VRAAGBEWIJS weigert
-   1.403 van de 1.465 als eerste, omdat het entiteitregister voor juist die
-   soorten geen positief advies draagt (gemeente UITSTELLEN, gemeente×product
-   geen rij, bedrijventerrein AFWIJZEN, netbeheerder×gemeente AFWIJZEN,
-   woonplaats geen rij, vastgoedtype UITSTELLEN).
+   beoordeelt ALLE entiteiten die de twaalf families kunnen opleveren. Gemeten
+   op 2026-12-05: 1.472 kandidaten in plaats van 91, en exact DEZELFDE 11 komen
+   door — nul extra. De oorzaak staat in de telling per poort: P1_VRAAGBEWIJS
+   weigert 1.407 van de 1.472 als eerste, omdat het entiteitregister voor juist
+   die soorten geen positief advies draagt (gemeente UITSTELLEN,
+   gemeente×product geen rij, bedrijventerrein AFWIJZEN, netbeheerder×gemeente
+   AFWIJZEN, woonplaats geen rij, vastgoedtype UITSTELLEN).
 
    DE WEG NAAR DE 30-50 VAN §24 LOOPT DUS NIET VIA DE STEEKPROEFGRENS. Hij loopt
-   via de dertien registerrijen met advies BOUWEN of PROEF die nog geen familie
-   in deze engine hebben; dat is een andere post en hij is in deze ronde niet
-   gedaan. Een grens oprekken die niets oplevert, zou alleen de indruk van meer
-   werk geven.
+   via de registerrijen met advies BOUWEN of PROEF die nog geen familie in deze
+   engine hebben. Dat was op 3 december een lijst van dertien; op 5 december is
+   er één van afgegaan — `subsidieregeling` — en zijn het tien.
+   `registerplafond()` in entiteiten.mjs noemt ze bij naam en de uitvoer van dit
+   script drukt ze af, zodat de volgende post zichtbaar is in plaats van
+   beschreven. Een grens oprekken die niets oplevert, zou alleen de indruk van
+   meer werk geven.
 
    DE STEEKPROEF BLIJFT DE STANDAARD. Niet uit voorzichtigheid, maar omdat de
-   volledige run niets toevoegt aan de uitkomst en wel 1.465 besluiten in
-   `besluiten.json` zet waarin de acht die er zijn doorgekomen niet meer te
+   volledige run niets toevoegt aan de uitkomst en wel 1.472 besluiten in
+   `besluiten.json` zet waarin de elf die er zijn doorgekomen niet meer te
    vinden zijn.
    ========================================================================== */
 /* ============================================================================
@@ -183,9 +237,17 @@ export const BATCHSTAND = Object.freeze({
 
    DE WEG NAAR DE 30-50 VAN §24 LOOPT DUS NIET VIA DE GEOGRAFISCHE FAMILIES.
    Niet via de steekproefgrens (gemeten: --volledig levert nul extra), niet via
-   de gebiedsprofielen (gemeten: hierboven), maar via de dertien registerrijen
-   met advies BOUWEN of PROEF die nog geen familie in deze engine hebben. Dat
-   is een andere post en zij is in deze ronde niet gedaan.
+   de gebiedsprofielen (gemeten: hierboven), maar via de registerrijen met
+   advies BOUWEN of PROEF die nog geen familie in deze engine hebben.
+
+   DIE POST IS LATER OP DEZELFDE DAG AANGEVAT, EN DE TABEL HIERBOVEN IS DAARMEE
+   EEN DATUMOPNAME EN NIET DE HUIDIGE STAND. `subsidieregeling` is als twaalfde
+   familie toegevoegd en bracht de telling van 1.465/8 naar 1.472/11; de lijst
+   zonder familie ging van dertien naar tien. Deze tabel blijft onveranderd
+   staan omdat haar vóór-kolom een meting is van vóór de profielronde, en die
+   is niet opnieuw te maken. `BATCHSTAND` en `VOLLEDIGE_HERBEOORDELING`
+   hieronder dragen de HUIDIGE getallen, en `test/publicatiegereed.test.mjs`
+   rekent die elke keer na.
    ========================================================================== */
 export const HERBEOORDELING_PROFIELEN = Object.freeze({
   gemeten_op: '2026-12-05',
@@ -213,9 +275,9 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 });
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
-  kandidaten: 1465,
-  door_alle_poorten: 8,
-  eerste_weigering_p1: 1403,
+  kandidaten: 1472,
+  door_alle_poorten: 11,
+  eerste_weigering_p1: 1407,
   per_familie: Object.freeze({
     netbeheerder: 7,
     transportvorm: 39,
@@ -228,8 +290,9 @@ export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
     provincie: 12,
     woonplaats: 12,
     vastgoedtype: 8,
+    subsidieregeling: 7,
   }),
-  gemeten_op: '2026-12-03',
+  gemeten_op: '2026-12-05',
   gemeten_met: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig',
 });
 
@@ -429,6 +492,11 @@ function hoofd() {
     geschreven += 1;
   }
   const controle24 = controleerBatch(batchrijen, { publicatiegereed });
+  /* DE BATCHES VAN §24, PER REGISTERRIJ. Zie de kop van batches.mjs: dit is de
+     eenheid waarop het entiteitregister zijn advies al geeft, en dus de eenheid
+     waarover een mens kan vrijgeven. */
+  const batchuitslag = beoordeelBatches(batchrijen, controle24);
+  const plafond = registerplafond();
 
   /* Het besluitenbestand. `tekstShingles` gaat er NIET in: dat is een Set van
      honderden woordreeksen per kandidaat en maakt het bestand onleesbaar
@@ -451,6 +519,13 @@ function hoofd() {
         controles: CONTROLES_24,
         uitslag: controle24,
       },
+      /* DE CONCRETE EERSTE PUBLICATIEBATCHES VAN §24, elk met zijn stand en de
+         regel die hem tegenhoudt. Niets hiervan is gepubliceerd; `vrijgave_vraagt`
+         zegt wat er nog voor nodig is en dat dit script dat niet schrijft. */
+      batches_24: batchuitslag,
+      /* HET PLAFOND VAN HET ENTITEITREGISTER. Waarom de telling staat waar zij
+         staat, in de vorm die §24 vraagt: "wanneer de gegevens dit toelaten". */
+      registerplafond: plafond,
       besluiten: besluiten.map((b) => ({
         familie: b.kandidaat.familie,
         entiteit: b.kandidaat.entiteitsleutel,
@@ -518,6 +593,27 @@ function hoofd() {
     console.log(`  ${c.naam.padEnd(24)} ${String(u.ok).padStart(3)} ok / ${String(u.niet_ok).padStart(3)} niet · ${c.laag.toLowerCase()} · ${c.waar}`);
   }
   console.log(`  BESTANDEN DIE ALLE TWAALF HALEN           ${controle24.publicatiegereed} van ${controle24.kandidaten}`);
+  console.log('');
+  console.log(`DE CONCRETE EERSTE PUBLICATIEBATCHES (§24), PER REGISTERRIJ`);
+  for (const r of batchRegels(batchuitslag)) console.log(`  ${r}`);
+  console.log(`  ${batchuitslag.batches_publicatiegereed} van ${batchuitslag.batch_aantal} batches `
+    + `is volledig publicatiegereed, samen ${batchuitslag.paginas_in_gerede_batches} van `
+    + `${batchuitslag.paginas_totaal} pagina('s). GEPUBLICEERD = ${batchuitslag.gepubliceerd}.`);
+  console.log(`  vrijgave vraagt: ${batchuitslag.vrijgave_vraagt}`);
+  console.log('');
+  console.log('HET PLAFOND VAN HET ENTITEITREGISTER — WAAROM DE TELLING HIER STAAT');
+  console.log(`  rijen in het register                      ${plafond.rijen_totaal}`);
+  console.log(`  met advies BOUWEN of PROEF                 ${plafond.positief_totaal}`
+    + ` (${plafond.bouwrijen} BOUWEN, ${plafond.proefrijen} PROEF)`);
+  console.log(`  daarvan MET een familie in deze engine     ${plafond.met_familie.length}`);
+  console.log(`  daarvan ZONDER familie                     ${plafond.zonder_familie.length}`);
+  for (const r of plafond.zonder_familie) console.log(`    ${r.advies.padEnd(7)} ${r.naam}`);
+  console.log('  Een PROEF-rij levert er volgens het register precies één op, hoeveel entiteiten');
+  console.log('  haar familie ook heeft. Dat is de bovengrens die niet met code te verhogen is.');
+  if (plafond.genoemd_maar_niet_in_register.length) {
+    console.log(`  LET OP — een familie noemt een rij die het register niet draagt: `
+      + plafond.genoemd_maar_niet_in_register.join(', '));
+  }
   console.log('');
   console.log(`${geschreven} pagina('s) geschreven in ${paginamap}`);
   console.log(`besluiten: ${join(map, 'besluiten.json')}`);

@@ -120,6 +120,13 @@ export const FAMILIE_RAPPORTAGETYPE = Object.freeze({
       + 'belofte is dus niet zwakker maar van een ander niveau dan het onderwerp, en de pagina zegt '
       + 'dat ook.',
   },
+  subsidieregeling: {
+    type: 'subsidieverkenning',
+    waarom: 'Het enige AAN-staande type waarvan de modulelijst de module `subsidies` draagt zonder '
+      + 'daarnaast het dak of de gebouwkenmerken te beloven, en dat is precies het onderwerp van '
+      + 'deze pagina. De belofte is hier NIET zwakker dan het onderwerp: `subsidies` is de '
+      + 'subjectmodule van de familie en zij werd GEREED in de gemeten pandrapportage.',
+  },
 });
 
 /* ============================================================================
@@ -159,6 +166,13 @@ export function routeVoor(e) {
        niet als een gelijke URL die al bestaat. */
     case 'woonplaats': return `plaatsen/${slug(e.sleutel)}`;
     case 'vastgoedtype': return `vastgoedtypen/${slug(e.sleutel)}`;
+    /* ONDER DE BESTAANDE HUB EN NIET ERNAAST. `/subsidies` is een bestaande
+       INDEX-route en blijft wat zij is; `subsidies/<afkorting>` is een kind
+       eronder. Gemeten: het routeregister en de classificatie dragen onder dit
+       pad niets anders dan `/subsidies` zelf, dus botst er geen URL en draait de
+       kannibalisatiepoort zijn eerste regel hier niet. Een eigen wortel
+       `regelingen/` zou dezelfde pagina's buiten hun hub zetten. */
+    case 'subsidieregeling': return `subsidies/${slug(e.sleutel)}`;
     default: throw new Error(`geen routeregel voor familie '${e.familie}'`);
   }
 }
@@ -379,6 +393,61 @@ function tekstVastgoedtype(e) {
   };
 }
 
+/* DE TEKST VAN EEN SUBSIDIEREGELING KOMT UIT HAAR EIGEN GEMETEN WAARDEN EN
+   HEEFT GEEN VASTE STAART. Dat is dezelfde les als bij de netbeheerderfamilie,
+   en zij is hier opnieuw GEMETEN: met een vaste kop en een vaste
+   toezeggingsalinea deelden /subsidies/flex-e en /subsidies/eia 143 van hun
+   vijfwoordreeksen en haalden zij onderling jaccard 0,2273 bij een drempel van
+   0,16. P6_UNICITEIT weigerde EIA en SPRILA dus op TEKST VAN MIJ en niet op hun
+   onderwerp. Wat deze drie werkelijk onderscheidt, zijn het eerste gemeten
+   bedrag, het openstellingsvenster en de budgetstand — en die staan hier nu in.
+
+   DE BELOFTE BLIJFT BUITEN DE ZIN. Geen 'u krijgt', geen 'recht op', geen
+   'gegarandeerd': `scanSubsidiegaranties()` draait in entiteiten.mjs over de
+   samengestelde entiteit en gooit bij het eerste van zijn zes patronen. Deze
+   tekst zegt wat de REGELING doet en wat wij ervan hebben gemeten. */
+function tekstSubsidieregeling(e) {
+  const open = e.aantal_niet_gemeten;
+  const standKort = {
+    ACTUEEL_OPEN: 'het loket staat open',
+    ACTUEEL_GESLOTEN: 'het loket is gesloten',
+    NOG_NIET_OPEN: 'het loket gaat later open',
+    NIET_TE_BEOORDELEN: 'de loketstand is niet vastgesteld',
+  }[e.regelingstand] || 'de loketstand is niet vastgesteld';
+
+  /* Het venster, de budgetstand en het eerste bedrag — elk alleen als het
+     gemeten is. Een ontbrekende waarde levert geen zin op in plaats van een
+     zin met 'onbekend' erin: die zin zou op elke regeling zonder die waarde
+     woordelijk gelijk zijn en dus juist overlap toevoegen. */
+  const venster = e.loket_van && e.loket_tot
+    ? `van ${e.loket_van} tot ${e.loket_tot}`
+    : (e.loket_tot ? `tot ${e.loket_tot}` : null);
+  const budget = e.budget_totaal !== null
+    ? `budget ${new Intl.NumberFormat('nl-NL').format(e.budget_totaal)} euro`
+      + (e.budget_nog_beschikbaar !== null
+        ? `, nog beschikbaar ${new Intl.NumberFormat('nl-NL').format(e.budget_nog_beschikbaar)} euro`
+        : '')
+      + (e.budget_stand_per ? ` (${e.budget_stand_per})` : '')
+    : null;
+  const bedrag = e.bedrag_eerste ? e.bedrag_eerste.waarde : null;
+
+  const kenmerk = [bedrag, venster, budget].filter(Boolean);
+
+  return {
+    titel: `${e.kortLabel}: ${kenmerk.length ? kenmerk.join(' · ') : standKort} | Vibe Energy`,
+    h1: bedrag
+      ? `${e.label}: ${e.bedrag_eerste.wat.toLowerCase()} is ${bedrag}`
+      : (budget
+        ? `${e.label}: ${budget}, en geen bedrag per eenheid in de gelezen bron`
+        : `${e.label}: ${standKort}, en geen bedrag in de gelezen bron`),
+    beschrijving: `${e.korte_omschrijving ? e.korte_omschrijving.replace(/\s+/g, ' ') : 'Geen korte omschrijving vastgelegd.'} `
+      + `${kenmerk.length ? `Gemeten: ${kenmerk.join('; ')}. ` : ''}`
+      + `Bestuurslaag ${e.bestuurslaag}, ${standKort}. `
+      + `${tel(open, 'punt', 'punten')} ${open === 1 ? 'staat' : 'staan'} als niet gemeten op deze pagina.`,
+    intentie_primair: `${e.kortLabel} aanvragen voorwaarden`,
+  };
+}
+
 const TEKSTBOUWERS = {
   netbeheerder: tekstNetbeheerder,
   transportvorm: tekstTransportvorm,
@@ -391,6 +460,7 @@ const TEKSTBOUWERS = {
   provincie: tekstProvincie,
   woonplaats: tekstWoonplaats,
   vastgoedtype: tekstVastgoedtype,
+  subsidieregeling: tekstSubsidieregeling,
 };
 
 /* ============================================================================

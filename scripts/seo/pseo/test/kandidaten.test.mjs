@@ -33,6 +33,7 @@ import {
 } from '../../conversie.mjs';
 import { VORMSTATUS } from '../../../rapport/netbeheerder-intelligence.mjs';
 import { MODULES } from '../../../rapport/modules.mjs';
+import { scanSubsidiegaranties } from '../../../rapport/subsidieregelingen.mjs';
 
 const KANDIDATEN = alleKandidaten();
 
@@ -89,11 +90,100 @@ test('de netbeheerderlaag herhaalt de benodigde gegevens van haar vormen NIET', 
   }
 });
 
-test('geen enkel feit of waarschuwing noemt een BEDRAG', () => {
+/* ============================================================================
+   HET BEDRAGENVERBOD GELDT NIET MEER OVERAL — EN DAT IS ÉÉN FAMILIE EN GEEN
+   VRIJSTELLING
+   ----------------------------------------------------------------------------
+   Deze toets stond op "geen enkel feit of waarschuwing noemt een BEDRAG", over
+   ALLE families. De grond staat in de kop van entiteiten.mjs en gaat over een
+   `let_op`-regel van een netbeheerder: "een indicatief bedrag van een derde op
+   een Vibe-pagina leest als een Vibe-prijs", met `PRIJSSTATUS` in
+   contracten.mjs als bron. Dat contract gaat over een FINANCIËLE UITKOMST van
+   onze eigen rekenlaag ("zonder goedgekeurde prijs is `toonbaar` false"), en
+   een subsidiebedrag uit een gepubliceerde regeling is dat niet.
+
+   DRIE GEMETEN REDENEN WAAROM DE SUBSIDIEFAMILIE ERBUITEN VALT, en geen ervan
+   is 'anders past de implementatie niet':
+     1 · `RECHTEN.rvo_subsidies` in scripts/rapport/bronnen.mjs scopeert het
+         gebruiksrecht UITDRUKKELIJK op de bedragen: "Overgenomen zijn de
+         BEDRAGEN uit een gepubliceerde subsidieregeling, niet de paginatekst."
+     2 · scripts/rapport/module-subsidies.mjs drukt diezelfde bedragen al af in
+         het klantrapport, met een eigen datumpoort die ze bij een VERLOPEN
+         regeling weglaat. Een pagina die ze weglaat zou strenger zijn dan het
+         rapport over dezelfde bron.
+     3 · er is een eigen poort voor de belofte die hier werkelijk verboden is:
+         `scanSubsidiegaranties()` met zes patronen op 'u krijgt', 'recht op',
+         'gegarandeerd'. Die draait in `subsidieregelingen()` over elke
+         samengestelde entiteit en gooit.
+
+   DE UITZONDERING IS SMALLER DAN EEN UITZONDERING EN STRENGER DAN DE OUDE REGEL:
+   voor elke andere familie geldt het verbod onverkort — een `let_op` met een
+   bedrag maakt deze toets nog steeds rood — en voor de subsidiefamilie moet elk
+   bedrag dat op de pagina staat HERLEIDBAAR zijn tot een `bedragen`- of
+   `budget`-waarde van het regelingenregister. Een verzonnen bedrag haalt het
+   dus niet, en een bedrag uit een andere bron ook niet.
+   ========================================================================== */
+export const BEDRAGEN_TOEGESTAAN_IN = Object.freeze(['subsidieregeling']);
+
+test('geen enkel feit of waarschuwing noemt een BEDRAG, behalve in de subsidiefamilie', () => {
   for (const e of alleEntiteiten()) {
+    if (BEDRAGEN_TOEGESTAAN_IN.includes(e.familie)) continue;
     for (const f of [...e.feiten, ...e.waarschuwingen]) {
       assert.equal(GELDBEDRAG.test(f), false, `${e.familie}/${e.sleutel}: bedrag in "${f}"`);
     }
+  }
+});
+
+test('elk bedrag op een subsidiepagina komt uit het regelingenregister', () => {
+  const reg = JSON.parse(readFileSync(join(WORTEL, 'data', 'subsidies', 'regelingen.json'), 'utf8'));
+  /* Elk getal dat het register per regeling draagt, in de vorm waarin het op de
+     pagina terechtkomt. Zonder opmaak vergelijken zou '300000' naast '300.000'
+     zetten en dan toetst deze regel niets. */
+  const nl = (n) => new Intl.NumberFormat('nl-NL').format(n);
+  const toegestaan = new Map();
+  for (const r of reg.regelingen || []) {
+    const set = new Set();
+    for (const b of r.bedragen || []) set.add(nl(b.waarde));
+    for (const v of [r.budget?.totaal, r.budget?.nog_beschikbaar]) {
+      if (v !== null && v !== undefined) set.add(nl(v));
+    }
+    /* De toelichtingen van het register noemen hun eigen bedragen in proza, en
+       die teksten gaan onveranderd mee. Hun getallen horen dus ook toegestaan
+       te zijn — maar alleen de getallen die in DIE tekst staan. */
+    for (const t of [r.budget?.toelichting, ...(r.bedragen || []).map((b) => b.toelichting)]) {
+      for (const m of String(t || '').matchAll(/\d[\d.,]*/g)) set.add(m[0]);
+    }
+    toegestaan.set(r.sleutel, set);
+  }
+
+  const bedragen = alleEntiteiten({ families: ['subsidieregeling'] })
+    .flatMap((e) => [...e.feiten, ...e.waarschuwingen]
+      .filter((f) => GELDBEDRAG.test(f))
+      .map((f) => ({ e, f })));
+  assert.ok(bedragen.length > 0, 'de subsidiefamilie draagt geen enkel bedrag; dan toetst dit niets');
+
+  for (const { e, f } of bedragen) {
+    const set = toegestaan.get(e.registersleutel);
+    assert.ok(set, `${e.sleutel} hoort bij geen regeling in het register`);
+    for (const m of String(f).matchAll(/(\d[\d.,]*)\s*(?:euro|EUR)\b|€\s*(\d[\d.,]*)/gi)) {
+      const getalInZin = (m[1] || m[2]).replace(/[.,]+$/, '');
+      assert.ok(set.has(getalInZin),
+        `${e.sleutel}: het bedrag ${getalInZin} in "${f}" staat niet in het regelingenregister`);
+    }
+  }
+});
+
+test('geen enkele subsidiepagina doet een toezegging over een subsidie', () => {
+  /* DE POORT VAN HET REGISTER, OVER DE UITKOMST. `subsidieregelingen()` gooit
+     hier al op, dus deze toets is de spiegel: zij zegt dat die worp niet stil
+     is weggehaald. Zij draait op de kandidaten en dus op de tekst die de
+     tekstbouwer eraan toevoegt, en niet alleen op de entiteit. */
+  for (const k of KANDIDATEN.filter((x) => x.familie === 'subsidieregeling')) {
+    const bevindingen = scanSubsidiegaranties({
+      titel: k.titel, h1: k.h1, beschrijving: k.beschrijving,
+      feiten: k.feiten, waarschuwingen: k.waarschuwingen,
+    }, k.url);
+    assert.deepEqual(bevindingen, [], `${k.url} doet een toezegging: ${JSON.stringify(bevindingen)}`);
   }
 });
 

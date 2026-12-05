@@ -64,6 +64,14 @@ import {
 import { lees as leesProfiel, STANDAARDMAP as PROFIELENMAP } from '../../rapport/gebiedsprofielen/opslag.mjs';
 import { voorSeo } from '../../rapport/gebiedsprofielen/profiel.mjs';
 import { VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
+/* DE PRODUCTSLEUTELS KOMEN UIT DE CLASSIFICATIE EN WORDEN HIER NIET NAGEBOUWD.
+   `relevante_oplossingen` in data/wetgeving/verplichtingen.json gebruikt exact
+   deze twaalf sleutels; `maatregelenVan()` hieronder houdt dat vast in plaats
+   van een tweede vocabulaire op te schrijven dat apart veroudert. */
+import { PRODUCTSLEUTELS } from '../classificeer.mjs';
+import {
+  laadRegelingen, beoordeelRegeling, scanSubsidiegaranties, REGELINGSTAND, LOKETSTAND,
+} from '../../rapport/subsidieregelingen.mjs';
 /* HET INITIATIEVENREGISTER GAAT DOOR ZIJN EIGEN POORT. Zie `initiatieven()`
    hieronder: de rauwe `lees()`-helper omzeilde de acht poorten die
    `laadInitiatieven()` op elk initiatief legt. */
@@ -264,6 +272,72 @@ export const FAMILIES = Object.freeze({
     subjectmodule: 'gebouwkenmerken',
     bron: 'VASTGOEDTYPEN uit scripts/rapport/contracten.mjs',
   },
+  /* ------------------------------------------------------------------------
+     FAMILIE 12 · DE SUBSIDIEREGELING — DE EERSTE FAMILIE DIE NIET GEOGRAFISCH IS
+     EN NIET UIT EEN NETBEHEERDER- OF WETGEVINGSREGISTER KOMT
+
+     WAAROM ZIJ ER IS, EN WAAROM JUIST DEZE. De telling van §24 bleef op acht
+     pagina's staan, en de oorzaak is op 5 december 2026 gemeten: P1_VRAAGBEWIJS
+     weigerde toen 1.403 van de 1.465 kandidaten omdat het entiteitregister voor
+     hun soort geen positief advies draagt. Die twee getallen zijn de stand van
+     VÓÓR deze familie; de huidige staan in `VOLLEDIGE_HERBEOORDELING` in
+     pilot.mjs. Het register draagt 22 rijen met BOUWEN of PROEF; dertien
+     daarvan hadden geen familie in deze engine, en over die dertien kon de
+     engine dus niets zeggen — ook niet dat zij mogen. Precies dezelfde blinde
+     vlek als bij woonplaats en vastgoedtype, een laag hoger.
+
+     DRIE VAN DIE DERTIEN RIJEN HEBBEN EEN GEMETEN BRON IN DEZE REPOSITORY:
+     data/subsidies/regelingen.json, op 5 december 2026 van rvo.nl gelezen met
+     per regeling een url en een leesdatum. Deze familie bouwt op die bron en op
+     geen andere. De tien rijen zonder zo'n bron blijven zonder familie, en
+     `rijenZonderFamilie()` hieronder noemt ze bij naam in plaats van ze stil te
+     laten.
+
+     DE ANDERE VIER REGELINGEN KOMEN ER MET OPZET BIJ. SDE++ staat in het
+     register op UITSTELLEN, de lokale regelingen op AFWIJZEN, en DUMAVA en SVVE
+     hebben er geen rij. Zij leveren dus vier kandidaten die P1 op vier
+     verschillende manieren hoort te weigeren — UITSTELLEN, AFWIJZEN en tweemaal
+     ONGEMETEN. Een familie die alleen zijn drie winnaars aanlevert, bewijst niet
+     dat de poort nog werkt.
+     ------------------------------------------------------------------------ */
+  subsidieregeling: {
+    label: 'Subsidieregeling',
+    /* De registerrij hangt aan de REGELING en niet aan de familie; zie
+       SUBSIDIE_REGISTERRIJ. */
+    registerrij: null,
+    entiteit: 'pand',
+    subjectmodule: 'subsidies',
+    bron: 'data/subsidies/regelingen.json',
+  },
+});
+
+/**
+ * Van de sleutel van een regeling naar de rij in het entiteitregister.
+ *
+ * ZELFDE STRENGHEID ALS BIJ DE VERPLICHTINGEN. Het register noemt 'EIA, MIA,
+ * Vamil en KIA — de combinatie- en rekenvraag'; dat is de rij die over de
+ * fiscale regelingen gaat en dus de rij van EIA. Het noemt 'SPRILA' en 'Flex-e
+ * (subsidie flexibel elektriciteitsverbruik)' bij naam. Het noemt 'SDE++', maar
+ * op UITSTELLEN — die rij komt er dus WEL in, want een UITSTELLEN-weigering is
+ * een andere en betere weigering dan 'nooit gemeten'. Voor DUMAVA en SVVE
+ * draagt het register geen enkele rij; die staan op null en worden geweigerd
+ * omdat hun zoekvraag niet is gemeten.
+ *
+ * DE LOKALE REGELINGEN KRIJGEN DE AFWIJZEN-RIJ DIE OVER HEN GAAT, en niet de
+ * andere. Het register draagt twee afwijzende rijen in dit gebied:
+ * 'Programmatic laag van 162 subsidieregelingen uit de RVO open-data-API' gaat
+ * over een laag uit één landelijke API, en 'Provinciale en gemeentelijke
+ * subsidieregelingen' gaat over precies deze regeling. De tweede is de juiste;
+ * de eerste zou een andere entiteitsoort lenen.
+ */
+export const SUBSIDIE_REGISTERRIJ = Object.freeze({
+  flex_e: 'Flex-e (subsidie flexibel elektriciteitsverbruik)',
+  eia: 'EIA, MIA, Vamil en KIA — de combinatie- en rekenvraag',
+  sprila: 'SPRILA',
+  sde_plus_plus: 'SDE++',
+  dumava: null,
+  svve: null,
+  lokaal: 'Provinciale en gemeentelijke subsidieregelingen',
 });
 
 /**
@@ -537,6 +611,41 @@ export function transportvormen() {
    FAMILIE 3 · WETTELIJKE VERPLICHTING
    ========================================================================== */
 
+/* ============================================================================
+   DE MAATREGELEN DIE HET REGISTER PER VERPLICHTING NOEMT
+   ----------------------------------------------------------------------------
+   `relevante_oplossingen` is een GEMETEN veld van
+   data/wetgeving/verplichtingen.json: per verplichting de maatregelen waarmee
+   eraan te voldoen valt. Alle dertien rijen dragen het, en de waarden zijn
+   exact de `PRODUCTSLEUTELS` van scripts/seo/classificeer.mjs.
+
+   DIT VELD WAS ER AL EN KWAM NERGENS AAN. `verplichtingen()` zette
+   `product: []` als vaste waarde, en `interneLinksVoor()` in
+   publicatiegereed.mjs kiest zijn links juist OP dat veld (regel 2: de
+   oplossing die bij elk product van deze pagina hoort). De vijf
+   verplichtingenpagina's die door alle acht poorten kwamen, haalden daardoor 3
+   of 4 interne links terwijl §24 om interne links vraagt en de ondergrens 6 is
+   — niet omdat er geen verwante pagina's bestaan, maar omdat de gemeten relatie
+   de kandidaat niet bereikte.
+
+   EEN ONBEKENDE SLEUTEL GAAT ERUIT EN NIET STIL MEE. Zou het register morgen
+   een waarde dragen die geen productsleutel is, dan zou die via de kandidaat in
+   `OPLOSSINGSROUTE_PER_PRODUCT` worden opgezocht, daar niets vinden en geen
+   link opleveren — een stille nul. Daarom filtert deze functie op het
+   vocabulaire van de classificatie en geeft zij de afgekeurde waarden apart
+   terug, zodat de toets ze kan zien.
+   ========================================================================== */
+export function maatregelenVan(v) {
+  const ruw = Array.isArray(v?.relevante_oplossingen) ? v.relevante_oplossingen : [];
+  const geldig = [];
+  const onbekend = [];
+  for (const m of ruw) {
+    if (PRODUCTSLEUTELS.includes(m)) geldig.push(m);
+    else onbekend.push(m);
+  }
+  return { product: geldig, onbekend };
+}
+
 export function verplichtingen() {
   const reg = lees('data', 'wetgeving', 'verplichtingen.json');
   const uit = [];
@@ -553,6 +662,7 @@ export function verplichtingen() {
       feiten.push(`${sleutel} = ${JSON.stringify(waarde)}${toel ? ` — ${toel}` : ''}`);
     }
     if (v.criteria_logica?.waarom) feiten.push(v.criteria_logica.waarom);
+    const maatregelen = maatregelenVan(v);
     /* `niet_vastgesteld` GAAT NIET IN `feiten`. Eerst stond het er wel, en dan
        verscheen "Het aantal parkeervakken bij dit gebouw. Er is in fase 1 geen
        register waaruit wij dat meten." onder de kop "De gemeten feiten" — een
@@ -569,7 +679,14 @@ export function verplichtingen() {
       subjectmodule: FAMILIES.verplichting.subjectmodule,
       registerrij: VERPLICHTING_REGISTERRIJ[v.sleutel] ?? null,
       geografie: { niveau: 'land', naam: 'Nederland', plaats: null },
-      product: [],
+      /* De maatregelen die het register bij DEZE verplichting noemt; zie
+         `maatregelenVan()`. Dit veld wordt door geen enkele poort gelezen —
+         gemeten: `kandidaat.product` komt in besluit.mjs en overlap.mjs niet
+         voor — en bepaalt uitsluitend welke interne links regel 2 van
+         `interneLinksVoor()` vindt. Het vult dus geen poort aan en omzeilt er
+         ook geen. */
+      product: maatregelen.product,
+      maatregelen_onbekend: maatregelen.onbekend,
       soort: v.soort,
       korte_omschrijving: v.korte_omschrijving || null,
       aantal_criteria: criteria.length,
@@ -1164,6 +1281,267 @@ export function vastgoedtypen({ max = 3 } = {}) {
 }
 
 /* ============================================================================
+   FAMILIE 12 · SUBSIDIEREGELING
+   ----------------------------------------------------------------------------
+   `data/subsidies/regelingen.json` wordt NIET hier gelezen maar via
+   `laadRegelingen()` uit scripts/rapport/subsidieregelingen.mjs. Die functie
+   draait `valideerRegister()` over het bestand — een gesloten veldenlijst, de
+   bedragsoorten, de bestuurslagen en de datumvorm — en zonder die keuring zou
+   deze familie een halfgevulde regeling als entiteit opleveren.
+
+   DE STAND OP DE PEILDATUM KOMT OOK DAARVANDAAN. `beoordeelRegeling()` kent
+   vijf standen en niet twee, en de enige die hier blokkeert is VERLOPEN: een
+   loket dat OPEN heet terwijl zijn gemeten sluitingsdatum voorbij is. Het
+   acceptatiecriterium van SUB-01 zegt dat een verstreken termijn niet als
+   actueel mag gelden, en een pagina die dat toch doet, hoort niet te bestaan.
+   Zo'n regeling wordt dus overgeslagen MET de reden in
+   `NIET_SAMENSTELBAAR_SUBSIDIE`, niet stil weggelaten.
+
+   ACTUEEL_GESLOTEN IS GEEN WEIGERING. 'Het loket is op 15 oktober 2026
+   gesloten' is informatie en geen verouderde bewering; dat onderscheid staat in
+   de kop van `beoordeelRegeling()` en wordt hier niet opnieuw bedacht. De stand
+   komt wel als FEIT op de pagina en, zodra `actueel !== true`, ook als grens.
+
+   DE BEDRAGEN MOGEN HIER WEL, EN DAT IS EEN ANDER GEVAL DAN DE `let_op`-REGELS
+   VAN EEN TRANSPORTVORM. De kop van deze module gooit een geldbedrag uit een
+   `let_op` weg omdat een indicatief bedrag van een derde op een Vibe-pagina als
+   een Vibe-prijs leest. Een subsidiebedrag is geen prijs van ons: het is wat
+   een gepubliceerde regeling uitkeert, `RECHTEN.rvo_subsidies` scopeert het
+   gebruiksrecht uitdrukkelijk op juist die bedragen, en de zin zegt wat DE
+   REGELING doet en niet wat de lezer krijgt. Dat laatste is geen belofte op
+   mijn woord: `scanSubsidiegaranties()` draait hieronder over elke samengestelde
+   entiteit en gooit bij de eerste van zijn zes patronen.
+   ========================================================================== */
+
+/** Waarom een regeling geen entiteit is geworden. Leeg is de normale stand. */
+export const NIET_SAMENSTELBAAR_SUBSIDIE = 'VERLOPEN_UITSPRAAK';
+
+const getal = (n) => new Intl.NumberFormat('nl-NL').format(n);
+
+const bedragWaarde = (b) => (b.soort === 'PERCENTAGE'
+  ? `${b.waarde} ${b.eenheid || 'procent'}`
+  : `${getal(b.waarde)} ${b.eenheid || 'euro'}`);
+
+const bedragTekst = (b) => `${b.wat}: ${bedragWaarde(b)}${b.toelichting ? ` — ${b.toelichting}` : ''}`;
+
+/* ============================================================================
+   DE TOEZEGGINGSGRENS OP EEN PAGINA IS KORTER DAN DIE IN HET REGISTER
+   ----------------------------------------------------------------------------
+   `_geen_garantie` in data/subsidies/regelingen.json is een REGISTERnoot: zij
+   opent met "Niets in dit register is een toezegging" en legt daarna uit hoe
+   een bedrag per eenheid gelezen hoort te worden. Die noot letterlijk op een
+   pagina zetten was de eerste opzet en zij is om twee redenen vervangen.
+
+   DE EERSTE IS INHOUDELIJK: een pagina is het register niet. Een lezer van
+   /subsidies/flex-e leest een zin over een bestand dat hij niet ziet.
+
+   DE TWEEDE IS GEMETEN. Die noot is 45 van de 143 vijfwoordreeksen die
+   /subsidies/flex-e en /subsidies/eia deelden, en met haar erin haalden die
+   twee onderling jaccard 0,2273 tegen een drempel van 0,16 — P6_UNICITEIT
+   weigerde EIA en SPRILA dus op een alinea die op elke pagina van de familie
+   woordelijk gelijk is. Dezelfde val als bij de netbeheerderfamilie, waar een
+   vaste staart zes van de zeven pagina's omlegde.
+
+   DE SUBSTANTIE BLIJFT VOLLEDIG. Het acceptatiecriterium van SUB-01 vraagt dat
+   er geen toezegging over een subsidie wordt gedaan; die zin staat hieronder
+   onverkort, met de drie dingen die werkelijk beslissen (de volledige aanvraag,
+   het budget van dat moment, de uitvoerende dienst). Wat eraf is, is de
+   leeswijzer bij het begrip 'bedrag per eenheid' — en die hoort bij het
+   register. `scanSubsidiegaranties()` blijft over elke samengestelde entiteit
+   draaien, dus de poort is niet verzwakt maar de tekst verkort.
+   ========================================================================== */
+export const GEEN_TOEZEGGING =
+  'Dit is geen toezegging. Of een aanvraag wordt toegekend, beslist de uitvoerende dienst op de '
+  + 'volledige aanvraag en binnen het budget van dat moment.';
+
+/**
+ * De subsidieregelingen als entiteiten.
+ *
+ * @param {object} [opties]
+ * @param {string} [opties.peildatum] JJJJ-MM-DD. MEEGEVEN IN EEN TOETS: de
+ *        stand van een loket hangt van de dag af, en een toets die `new Date()`
+ *        laat beslissen verandert van kleur zonder dat de code verandert.
+ * @param {string} [opties.registerpad] een ander regelingenregister, voor een
+ *        toets die een VERLOPEN regeling wil zien.
+ */
+function bouwSubsidieregelingen({ peildatum = null, registerpad = undefined } = {}) {
+  const reg = registerpad ? laadRegelingen(registerpad) : laadRegelingen();
+  const op = peildatum || new Date().toISOString().slice(0, 10);
+  const uit = [];
+  const overgeslagen = [];
+  const slugs = new Map();
+
+  for (const r of reg.regelingen || []) {
+    const oordeel = beoordeelRegeling(r, op);
+    if (oordeel.stand === REGELINGSTAND.VERLOPEN) {
+      overgeslagen.push({
+        sleutel: r.sleutel,
+        reden: NIET_SAMENSTELBAAR_SUBSIDIE,
+        waarom: oordeel.waarom,
+      });
+      continue;
+    }
+
+    /* DE SLEUTEL VAN DE ROUTE IS DE AFKORTING EN NIET DE REGISTERSLEUTEL, want
+       'sde_plus_plus' is een bestandsnaam en 'SDE++' is hoe de regeling heet.
+       Een botsing na het slugificeren zou twee regelingen op één route zetten;
+       dat is geen zeldzaam geval om te negeren maar een gooi. */
+    const slug = slugify(r.afkorting || r.sleutel);
+    if (slugs.has(slug)) {
+      throw new Error(
+        `twee regelingen leveren de routesleutel '${slug}': ${slugs.get(slug)} en ${r.sleutel}`
+      );
+    }
+    slugs.set(slug, r.sleutel);
+
+    const feiten = [];
+    feiten.push(`${r.naam} is een regeling van de bestuurslaag ${r.bestuurslaag}`);
+    feiten.push(`stand van het loket op ${op}: ${oordeel.label} — ${oordeel.waarom}`);
+    /* DE MEETNOOT VAN HET LOKET ZELF, EN NIET ALLEEN HET OORDEEL EROVER. De zin
+       van `beoordeelRegeling()` hierboven is per opzet dezelfde vorm voor elke
+       regeling — zij vergelijkt stand met datum — terwijl `loket.waarom` per
+       regeling vastlegt WAT er is gelezen en wanneer. Dat is het gegeven dat
+       deze pagina van de andere onderscheidt, en zonder die regel vertelt de
+       pagina het oordeel zonder de meting. */
+    if (r.loket?.waarom) feiten.push(`wat over dit loket is gelezen: ${r.loket.waarom}`);
+    for (const b of r.bedragen || []) feiten.push(bedragTekst(b));
+    if (r.budget) {
+      const deel = [];
+      if (r.budget.totaal !== null && r.budget.totaal !== undefined) {
+        deel.push(`totaalbudget ${new Intl.NumberFormat('nl-NL').format(r.budget.totaal)} euro`);
+      }
+      /* NUL IS HIER EEN GEMETEN WAARDE EN GEEN LEEGTE: Flex-e draagt
+         `nog_beschikbaar: 0` met de toelichting dat beide subcategorieën zijn
+         overtekend. `null` is het andere geval en komt niet op de pagina. */
+      if (r.budget.nog_beschikbaar !== null && r.budget.nog_beschikbaar !== undefined) {
+        deel.push(`nog beschikbaar ${new Intl.NumberFormat('nl-NL').format(r.budget.nog_beschikbaar)} euro`);
+      }
+      if (r.budget.stand_per) deel.push(`stand per ${r.budget.stand_per}`);
+      if (deel.length) feiten.push(`budget: ${deel.join(', ')}`);
+      if (r.budget.toelichting) feiten.push(r.budget.toelichting);
+    }
+    /* DE DOELGROEP IN ONZE WOORDEN, MET DE GROND ERBIJ. `doelgroep.grond` zegt
+       per regeling waar de omschrijving vandaan komt en waarom zij geen citaat
+       is — `RECHTEN.rvo_subsidies` scopeert het gebruiksrecht op de bedragen en
+       niet op de paginatekst. Die grond hoort bij de omschrijving te staan en
+       niet in een bestand dat de lezer niet ziet. */
+    if (r.doelgroep?.tekst) {
+      feiten.push(`doelgroep in onze woorden: ${r.doelgroep.tekst}`
+        + `${r.doelgroep.grond ? ` (vastgesteld: ${r.doelgroep.grond})` : ''}`);
+    }
+    if (r.bedragen_elders) {
+      feiten.push(`de bedragen per eenheid van deze regeling staan in ${r.bedragen_elders} en niet in het regelingenregister`);
+    }
+
+    const waarschuwingen = [GEEN_TOEZEGGING];
+    if (oordeel.actueel !== true) {
+      waarschuwingen.push(
+        `De stand van dit loket is op ${op} niet vast te stellen: ${oordeel.waarom}`
+      );
+    }
+    for (const n of r.niet_gemeten || []) waarschuwingen.push(n);
+    if (r.wijziging_aangekondigd) {
+      waarschuwingen.push(`De bron kondigt een wijziging aan: ${r.wijziging_aangekondigd}`);
+    }
+
+    const entiteit = {
+      familie: 'subsidieregeling',
+      sleutel: slug,
+      registersleutel: r.sleutel,
+      label: r.naam,
+      kortLabel: r.afkorting || r.naam,
+      entiteit: FAMILIES.subsidieregeling.entiteit,
+      subjectmodule: FAMILIES.subsidieregeling.subjectmodule,
+      registerrij: SUBSIDIE_REGISTERRIJ[r.sleutel] ?? null,
+      geografie: {
+        niveau: r.bestuurslaag === 'RIJK' ? 'land' : 'geen',
+        naam: r.bestuurslaag === 'RIJK' ? 'Nederland' : null,
+        plaats: null,
+      },
+      /* GEEN PRODUCT. Het regelingenregister draagt geen veld dat een regeling
+         aan een maatregel koppelt — gemeten: `relevante_oplossingen` bestaat in
+         data/wetgeving/verplichtingen.json en niet hier. Een product erbij
+         verzinnen zou interne links opleveren op een verband dat niemand heeft
+         gemeten, en dat is precies wat §22 verbiedt. */
+      product: [],
+      bestuurslaag: r.bestuurslaag,
+      loketstand: r.loket?.stand || LOKETSTAND.NIET_GEMETEN,
+      regelingstand: oordeel.stand,
+      regelingstand_actueel: oordeel.actueel,
+      korte_omschrijving: r.korte_omschrijving || null,
+      aantal_bedragen: (r.bedragen || []).length,
+      aantal_niet_gemeten: (r.niet_gemeten || []).length,
+      /* DE WAARDEN DIE DEZE REGELING VAN DE ANDERE ONDERSCHEIDEN, en daarom
+         staan zij als eigen veld op de entiteit in plaats van alleen in de
+         feitenlijst: `tekstSubsidieregeling()` in kandidaten.mjs bouwt zijn
+         titel, kop en beschrijving eruit op. Dat is de les van de
+         netbeheerderfamilie — een vaste staart maakt zeven jassen om één tekst
+         en de uniciteitspoort weigert er dan zes. */
+      loket_van: r.loket?.open_van || null,
+      loket_tot: r.loket?.open_tot || null,
+      bedrag_eerste: (r.bedragen || []).length
+        ? { wat: r.bedragen[0].wat, waarde: bedragWaarde(r.bedragen[0]) }
+        : null,
+      budget_totaal: r.budget?.totaal ?? null,
+      budget_nog_beschikbaar: r.budget?.nog_beschikbaar ?? null,
+      budget_stand_per: r.budget?.stand_per || null,
+      feiten,
+      bronnen: [
+        r.bron?.url
+          ? {
+            naam: r.bron.naam,
+            url: r.bron.url,
+            opgehaald: r.bron.opgehaald,
+            http_status: r.bron.http_status,
+          }
+          : null,
+        ...(r.aanvullende_bronnen || []).map((b) => ({
+          naam: b.naam, url: b.url, opgehaald: b.opgehaald, http_status: b.http_status ?? null,
+        })),
+      ].filter(Boolean),
+      waarschuwingen,
+    };
+
+    /* DE POORT VAN HET REGISTER, OVER DE UITKOMST. De docstring van
+       `scanSubsidiegaranties()` zegt het zelf: draai dit over het register ÉN
+       over elke uitkomst. Een bevinding hier is geen reden om de patronen te
+       verzachten maar om de zin te herschrijven; dezelfde keuze staat in
+       module-wetgeving.mjs bij poort W1. */
+    const toezeggingen = scanSubsidiegaranties(
+      { feiten: entiteit.feiten, waarschuwingen: entiteit.waarschuwingen },
+      `subsidieregeling:${slug}`
+    );
+    if (toezeggingen.length) {
+      throw new Error(
+        `de samengestelde entiteit '${slug}' doet een subsidietoezegging: `
+        + toezeggingen.map((t) => `${t.code} op ${t.pad} ("${t.tekst}") — ${t.waarom}`).join('; ')
+      );
+    }
+
+    uit.push(entiteit);
+  }
+
+  return { entiteiten: uit, overgeslagen };
+}
+
+/** De subsidieregelingen als entiteiten. Zie `bouwSubsidieregelingen()`. */
+export function subsidieregelingen(opties = {}) {
+  return bouwSubsidieregelingen(opties).entiteiten;
+}
+
+/**
+ * De regelingen die GEEN entiteit zijn geworden, met de reden per stuk.
+ *
+ * DIT IS EEN EIGEN FUNCTIE EN GEEN EXTRA EIGENSCHAP OP DE LIJST HIERBOVEN. Een
+ * veld op een array overleeft geen `.map()`, geen spread en geen `JSON.stringify`
+ * van de lijst; de lezer ziet dan een lege overslaanlijst en concludeert dat er
+ * niets is overgeslagen. Dat is de stille nul die §2 verbiedt.
+ */
+export function overgeslagenSubsidieregelingen(opties = {}) {
+  return bouwSubsidieregelingen(opties).overgeslagen;
+}
+
+/* ============================================================================
    ALLES BIJ ELKAAR
    ========================================================================== */
 
@@ -1179,7 +1557,69 @@ export const FAMILIEBOUWERS = Object.freeze({
   provincie: (o) => provincies(o),
   woonplaats: (o) => woonplaatsen(o),
   vastgoedtype: (o) => vastgoedtypen(o),
+  subsidieregeling: (o) => subsidieregelingen(o),
 });
+
+/* ============================================================================
+   HET PLAFOND VAN HET REGISTER — WAAROM DE TELLING VAN §24 STAAT WAAR ZIJ STAAT
+   ----------------------------------------------------------------------------
+   §24 streeft naar 30 tot 50 inhoudelijk sterke kandidaten "wanneer de gegevens
+   dit toelaten" en verbiedt in de regel erna om aantallen te forceren. Die twee
+   zinnen samen vragen om een GEMETEN plafond en niet om een getal: hoeveel
+   onderwerpen laat het entiteitregister vandaag toe, en welke daarvan kan deze
+   engine bereiken?
+
+   Deze functie rekent dat uit over het register zelf. Zij telt niets dat niet
+   in een bestand staat: een rij heet 'met familie' zodra een van de families of
+   een van de drie sleuteltabellen (transportvorm, verplichting,
+   subsidieregeling) haar naam noemt, en anders 'zonder familie' — met de
+   klasse en het advies erbij, zodat een lezer kan zien welke post de volgende
+   is.
+
+   HIER STAAT MET OPZET GEEN VERWACHTE UITKOMST IN EEN GETAL. Een toets die
+   'dertien' vastpint, wordt rood door juist de reparatie die hij moest bewaken:
+   een familie erbij hoort dat getal te verlagen. `test/registerplafond.test.mjs`
+   toetst daarom de REGEL — elke positieve rij staat in precies één van de twee
+   lijsten — en niet de lengte ervan.
+   ========================================================================== */
+export function registerplafond(pad = ENTITEITREGISTERPAD) {
+  const rijen = entiteitregister(pad).adviezen || [];
+  const genoemd = new Set();
+  for (const f of Object.values(FAMILIES)) if (f.registerrij) genoemd.add(f.registerrij);
+  for (const tabel of [TRANSPORTVORM_REGISTERRIJ, VERPLICHTING_REGISTERRIJ, SUBSIDIE_REGISTERRIJ]) {
+    for (const v of Object.values(tabel)) if (v) genoemd.add(v);
+  }
+
+  const positief = rijen.filter((r) => r.advies === ADVIES.BOUWEN || r.advies === ADVIES.PROEF);
+  const beschrijf = (r) => ({
+    naam: r.naam, advies: r.advies, klasse: r.klasse || null,
+    zoekvraag: r.zoekvraag_oordeel || null, commercieel: r.commercieel || null,
+  });
+
+  return {
+    rijen_totaal: rijen.length,
+    positief_totaal: positief.length,
+    met_familie: positief.filter((r) => genoemd.has(r.naam)).map(beschrijf),
+    zonder_familie: positief.filter((r) => !genoemd.has(r.naam)).map(beschrijf),
+    /* Rijen die een familie noemt maar die in het register niet bestaan. Dit
+       hoort leeg te zijn; een naam die hier opduikt is een tikfout in een
+       sleuteltabel, en die levert stil ADVIES.ONGEMETEN op in plaats van een
+       fout. */
+    genoemd_maar_niet_in_register: [...genoemd]
+      .filter((n) => !rijen.some((r) => r.naam === n)).sort(),
+    /* PROEF betekent: bouw er precies ÉÉN. Een positieve rij op PROEF kan dus
+       nooit meer dan één pagina opleveren, hoeveel entiteiten haar familie ook
+       heeft. Dat is het harde deel van het plafond en het staat hier als
+       getal omdat het uit het register volgt en niet uit een keuze. */
+    proefrijen: positief.filter((r) => r.advies === ADVIES.PROEF).length,
+    bouwrijen: positief.filter((r) => r.advies === ADVIES.BOUWEN).length,
+  };
+}
+
+/** Alleen de positieve registerrijen zonder familie, als namen. */
+export function rijenZonderFamilie(pad = ENTITEITREGISTERPAD) {
+  return registerplafond(pad).zonder_familie.map((r) => r.naam);
+}
 
 /**
  * Alle entiteiten, met hun advies uit het register erbij.
