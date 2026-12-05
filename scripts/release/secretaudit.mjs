@@ -40,6 +40,7 @@ import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { OORDEEL, oordeelBij } from './historieregister.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -881,6 +882,25 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const inhoudEcht = (a.historie_inhoud.treffers || []).filter((t) => !t.uitgezonderd && !t.vrijgegeven);
   const artefactEcht = a.artefact_inhoud.treffers;
 
+  /* ==========================================================================
+     HET MENSELIJKE OORDEEL, UIT HET REGISTER EN NIET UIT EEN AANNAME
+     --------------------------------------------------------------------------
+     Hier eindigde deze audit met: "ELK VAN HEN VRAAGT EEN OORDEEL, en de audit
+     kan dat niet geven". Dat was waar en het bleef waar, want er was geen plek
+     waar dat oordeel kon landen. De bestaande vrijgavemarkering staat IN de
+     regel, en een regel in de HISTORIE is onveranderlijk — dus kon een
+     historietreffer nooit worden afgehandeld, hoe vaak hij ook werd bekeken.
+
+     `scripts/release/historieregister.mjs` is die plek: per combinatie van
+     commit, pad en soort één oordeel, met de grond en met hoe het is gemeten.
+     Vier uitslagen, en alleen `ECHT_OPEN` maakt rotatie een
+     productievoorwaarde. Een treffer ZONDER oordeel blijft open — het register
+     kan dus wel vrijpleiten maar niet stilzwijgend overslaan.
+  ======================================================================== */
+  const metOordeel = inhoudEcht.map((t) => ({ treffer: t, oordeel: oordeelBij(t) }));
+  const onbeoordeeld = metOordeel.filter((x) => x.oordeel === OORDEEL.NIET_BEOORDEELD);
+  const echtOpen = metOordeel.filter((x) => x.oordeel === OORDEEL.ECHT_OPEN);
+
   console.log('='.repeat(92));
   if (!a.detectie.ok) {
     console.log(`EINDOORDEEL = FAIL — de scan mist ${a.detectie.gemist.length} synthetisch geheim(en); zij meet dus niet wat zij beweert`);
@@ -891,26 +911,59 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log('Een artefact is al verstuurd of klaar om te versturen; rotatie is een ONMIDDELLIJKE voorwaarde.');
     process.exit(1);
   }
-  if (inhoudEcht.length) {
-    const remote = inhoudEcht.filter(
-      (t) => t.blootstelling.op_remote_tak.length > 0 || t.blootstelling.is_voorouder_van_origin_main,
+  if (echtOpen.length) {
+    /* EEN WAARDE DIE ECHT IS GEWEEST EN NOOIT IS GEROTEERD. Dit is de enige
+       uitslag van het register die iets afdwingt, en §43 zegt wat: *"Wanneer
+       een bestaande productiesleutel aantoonbaar is blootgesteld, markeer
+       intrekking als onmiddellijke productievoorwaarde."* */
+    console.log(`EINDOORDEEL = BLOOTGESTELD — ${echtOpen.length} ECHTE credentialwaarde(n) in de historie,`);
+    console.log('beoordeeld als ECHT_OPEN in scripts/release/historieregister.mjs.');
+    console.log('Rotatie van de betrokken sleutel is een ONMIDDELLIJKE productievoorwaarde;');
+    console.log('uit de historie halen helpt niet, want die historie is gekloond.');
+    for (const x of echtOpen) console.log(`  ${x.treffer.commit.slice(0, 12)}:${x.treffer.pad} — ${x.treffer.soort}`);
+    process.exit(1);
+  }
+  if (onbeoordeeld.length) {
+    const remote = onbeoordeeld.filter(
+      (x) => x.treffer.blootstelling.op_remote_tak.length > 0
+        || x.treffer.blootstelling.is_voorouder_van_origin_main,
     );
     /* DIT IS MET OPZET GEEN "BLOOTGESTELD". Een credentialVORM in de historie
        van een gevolgd bestand is een bevinding die een MENSELIJK oordeel
        vraagt: een toetsfixture die bewijst dat een sleutel wordt afgeschermd,
        draagt die vorm met opzet. Een poort die daar "rouleer onmiddellijk"
        van maakt, roept wolf — en dat is in dit project de duurste faalmodus.
-       Wat deze audit wél doet, is het verschil onzichtbaar→zichtbaar maken. */
-    console.log(`EINDOORDEEL = INHOUDSTREFFER IN DE HISTORIE — ${inhoudEcht.length} credentialvorm(en) staan ÍN een`);
-    console.log(`gevolgd bestand in de historie${remote.length ? `, waarvan ${remote.length} op een remote tak` : ', alle alleen lokaal'}.`);
+
+       WAT ER IS VERANDERD: het oordeel heeft nu een plek, en deze tak is
+       daarmee de uitslag "er is nog niet naar gekeken" en niet meer "hier kan
+       niemand iets mee". De vorige tekst eindigde met een aanwijzing naar een
+       vrijgavemarkering IN de regel; die bestaat voor een historische blob
+       niet, en dat is precies waarom deze treffers rondes lang open stonden. */
+    console.log(`EINDOORDEEL = ONBEOORDEELDE INHOUDSTREFFER — ${onbeoordeeld.length} credentialvorm(en) staan ÍN een`);
+    console.log(`gevolgd bestand in de historie${remote.length ? `, waarvan ${remote.length} op een remote tak` : ', alle alleen lokaal'},`);
+    console.log('en voor geen van hen staat er een oordeel in scripts/release/historieregister.mjs.');
     console.log('');
-    console.log('ELK VAN HEN VRAAGT EEN OORDEEL, en de audit kan dat niet geven:');
-    console.log('  · is de waarde ooit ECHT geweest? Dan is rotatie de enige herstelactie —');
-    console.log('    uit de historie halen helpt niet, want zij is gekloond;');
-    console.log('  · is zij synthetisch, bijvoorbeeld een fixture die bewijst dat een sleutel');
-    console.log('    wordt afgeschermd? Dan hoort er een vrijgavemarkering met een REDEN bij,');
-    console.log('    in dezelfde vorm die intelligence/ops/geheimenscan.mjs al gebruikt.');
+    for (const x of onbeoordeeld) console.log(`  ${x.treffer.commit.slice(0, 12)}:${x.treffer.pad} — ${x.treffer.soort}`);
+    console.log('');
+    console.log('WAT ER MOET GEBEUREN: lees de blob, stel vast of de waarde ooit ECHT is geweest,');
+    console.log('en leg dat vast met een grond en met hoe het is gemeten:');
+    console.log('  · SYNTHETISCH     een fixture die bewijst dat een sleutel wordt afgeschermd;');
+    console.log('  · ECHT_GEROTEERD  echt geweest, inmiddels ingetrokken — met datum;');
+    console.log('  · ECHT_OPEN       echt en nog geldig: rotatie is dan een productievoorwaarde.');
+    console.log('Draai daarna `node scripts/release/historieoordeel.mjs`.');
     process.exit(1);
+  }
+  if (inhoudEcht.length) {
+    /* ELKE TREFFER BEOORDEELD, EN GEEN VAN HEN ECHT_OPEN. De vormen staan nog
+       in de historie — dat verandert niet en hoeft niet te veranderen — maar
+       er is niets te roteren. De grond per treffer staat in het register. */
+    console.log(`EINDOORDEEL = BEOORDEELD — ${inhoudEcht.length} credentialvorm(en) in de historie, alle`);
+    console.log('beoordeeld in scripts/release/historieregister.mjs en geen enkele ECHT_OPEN.');
+    for (const x of metOordeel) {
+      console.log(`  ${x.oordeel.padEnd(16)} ${x.treffer.commit.slice(0, 12)}:${x.treffer.pad}`);
+    }
+    console.log('Geen rotatie nodig uit hoofde van deze treffers. De padcontrole van sectie 1');
+    console.log('staat hieronder en is een andere vraag.');
   }
   if (blootgesteld.length) {
     console.log(`EINDOORDEEL = BLOOTGESTELD — ${blootgesteld.length} geheimbestand(en) staan in een historie die buiten deze machine is`);
