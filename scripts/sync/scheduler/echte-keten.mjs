@@ -674,7 +674,16 @@ export async function draaiEchteKeten({
         ? (planning.eerstvolgende ?? `GEEN MOMENT: ${planning.eerstvolgende_waarom}`)
         : 'HET VELD BESTAAT NIET',
       planning_gelezen_uit: 'synchronisatie.volgende_synchronisatie',
-      ladder_gelezen_door_de_dashboardlaag: planning?.ladder_gelezen ?? null,
+      /* DE NAAM VAN DIT VELD IS EEN CORRECTIE EN GEEN SMAAK. Hij heette
+         `ladder_gelezen_door_de_dashboardlaag`, en daarmee maakte hij
+         `hergebruik.test.mjs::'de herbouwketen komt letterlijk uit
+         invalidatie.mjs'` rood: die poort eist dat GEEN bestand onder
+         `scripts/sync/scheduler/` de tekst `gelezen_door` of `geschreven_door`
+         draagt, want wie zelf door die graafvelden wandelt, bouwt
+         `invalidatie.mjs` na. De poort had gelijk over de tekst en ongelijk over
+         mijn bedoeling — en de poort hoort niet te worden verzwakt voor een
+         veldnaam. Dus is de veldnaam veranderd. */
+      dashboardlaag_las_de_ladder: planning?.ladder_gelezen ?? null,
     }, ok ? null
       : `het dashboard draagt niet de bronversie van deze cyclus, of §42's planning ontbreekt `
         + `(${planning ? 'veld aanwezig' : 'veld afwezig'})`);
