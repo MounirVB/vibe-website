@@ -731,10 +731,38 @@ function regelingdeel(ctx, opties, op) {
           rijen: tonen
             .filter((u) => (u.niet_gemeten || []).length)
             .map((u) => [u.afkorting || u.naam, u.niet_gemeten.join(' · ')]),
+          /* ================================================================
+             EEN CODEWOORD IN EEN KLANTDOCUMENT, EN DE POORT HAD GELIJK
+             ----------------------------------------------------------------
+             HIER STOND: "Een niet gemeten gegeven staat in het register op
+             null en niet op nul." GEMETEN op de voorbeeldenset van
+             5 december 2026: de bladkeuring gaf daarop FOUT
+             `onopgeloste_waarde` op ELK van de twintig technische bijlagen —
+             twintig van de twintig, en dus EINDOORDEEL = FAIL op
+             `keur-bladen.mjs` ongeacht wat er verder op de bladen stond.
+
+             MIJN EERSTE REPARATIE WAS DE VERKEERDE. Ik heb de controle een
+             uitzondering gegeven voor een woord dat 'in lopende tekst' staat,
+             en `scripts/rapport/test/bladkeuring.test.mjs` wees meteen aan
+             waarom dat fout is: zij eist dat 'Het dak meet undefined m².' een
+             bevinding blijft, en dat staat net zo goed in lopende tekst. Een
+             uitzondering die de ene zin doorlaat, laat de andere ook door.
+
+             DE POORT HAD DUS GELIJK EN DE ZIN WAS DE FOUT. `null` is een
+             woord uit de code; in een document dat een klant leest hoort
+             Nederlands te staan. De uitspraak zelf blijft woord voor woord
+             overeind — zij ging nooit over het woord maar over het
+             ONDERSCHEID tussen een ontbrekende meting en een bedrag van nul,
+             en dat onderscheid staat er nu zonder het codewoord.
+
+             DE POORT IS NIET AANGERAAKT. `onopgeloste_waarde` is nog precies
+             zo streng als zij was; er is geen patroon verruimd en geen
+             uitzondering bijgekomen. */
           voet:
-            'Een niet gemeten gegeven staat in het register op null en niet op nul. Dat verschil '
-            + 'staat hier omdat het de lezer naar een andere handeling stuurt: een ontbrekende '
-            + 'meting vraagt een blik op de bron, een bedrag van nul vraagt dat niet.',
+            'Een gegeven dat wij niet hebben kunnen meten, ONTBREEKT in het register. Dat is iets '
+            + 'anders dan een bedrag van nul, en dat verschil staat hier omdat het de lezer naar '
+            + 'een andere handeling stuurt: een ontbrekende meting vraagt een blik op de bron, een '
+            + 'bedrag van nul vraagt dat niet.',
         }]
         : []),
       ...(tonen.some((u) => u.budget)

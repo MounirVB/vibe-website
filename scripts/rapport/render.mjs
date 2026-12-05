@@ -1437,7 +1437,53 @@ function colofonSecties(rapport, { volledig = true } = {}) {
     .filter((m) => m.bronnen?.length)
     .map((m) => [[...new Set(m.bronnen)].join('; '), m.naam]);
 
+  /* ==========================================================================
+     DE LEESVOLGORDE VAN DE STAART — §8 STAAT HEM TOE EN ZIJ IS GEMETEN
+     --------------------------------------------------------------------------
+     §8: "De leesvolgorde mag zelfstandig worden aangepast." Deze vier secties
+     maakt de renderer zelf; zij dragen geen bewering over het onderwerp en
+     kunnen dus van plaats zonder dat er iets verschuift in wat het document
+     zegt. Dat is niet waar voor de modules — die volgen `MODULEVOLGORDE` in
+     contracten.mjs en die is hier niet aangeraakt.
+
+     DE VOLGORDE WAS: verantwoording, grenzen, adrestoewijzing, contact.
+     ZIJ IS NU:       contact, adrestoewijzing, verantwoording, grenzen.
+
+     DE REDACTIONELE GROND, en die staat vóór de meting. De vervolgstappen zijn
+     de laatste module van het kernrapport; daar vraagt het document iets van de
+     lezer. Vandaag volgden daarna drie tot vier bladen verantwoording voordat
+     het telefoonnummer kwam. De commerciële afsluiting — "Wat er nu nodig is"
+     en direct daarna "hoe u ons bereikt" — staat nu bij elkaar, en de
+     verantwoording staat waar verantwoording hoort: achteraan. Het laatste blad
+     is "Drie dingen die deze rapportage niet beweert", en dat is voor een
+     adviesdocument een sterker slot dan een bronnenlijst.
+
+     EN ZIJ IS GEMETEN, want een redactionele grond alleen zou hier niets
+     bewijzen. Over de voorbeeldenset van 5 december 2026, met dezelfde
+     browsermeting en uitsluitend de volgorde verschillend:
+
+       inhoud van vóór deze ronde, oude staartorde    207 bladen   1 van 17 binnen
+       inhoud van vóór deze ronde, deze staartorde    206 bladen   1 van 17 binnen
+       inhoud van ná deze ronde,   oude staartorde    198 bladen   1 van 17 binnen
+       inhoud van ná deze ronde,   deze staartorde    190 bladen   7 van 17 binnen
+
+     De twee wijzigingen van deze ronde winnen dus ELK AFZONDERLIJK NUL
+     documenten tegen hun band, en samen zes. Dat is geen optelling maar een
+     drempel: de verhuizing van de berekeningsverantwoording haalt per document
+     120 tot 165 mm weg, en pas met deze staartorde valt die winst op een
+     bladgrens in plaats van in het wit van het laatste blad. Zie de
+     regressietoets in test/leesorde-staart.test.mjs, die beide helften los
+     meet.
+
+     WAAROM HET WERKT, in één regel: `_contact` (51 mm) en de adrestoewijzing
+     (circa 50 mm) zijn de twee kleinste secties en kunnen niet breken. Achter
+     de bronnentabel landden zij samen op een eigen blad — gemeten 118 mm op een
+     blad van 239. Vóór die tabel passen zij in de gaten die de modules
+     overlaten, en de bronnentabel splitst daarna over wat er nog is.
+     ====================================================================== */
   return [
+    ...contactSecties(),
+    ...adrestoewijzingSecties(rapport, volledig),
     {
       naam: 'Verantwoording', sleutel: '_bronnen', status: MODULESTATUS.GEREED,
       blokken: [
@@ -1514,39 +1560,97 @@ function colofonSecties(rapport, { volledig = true } = {}) {
       }],
       bronnen: [],
     },
-    {
-      naam: 'Reproduceerbaarheid en contact', sleutel: '_reproductie', status: MODULESTATUS.GEREED,
-      blokken: [{
-        soort: 'voorbehoud', kop: null,
-        tekst:
-          `Deze rapportage draagt rapportnummer ${rapport.dataversie}. Dat nummer legt vast welke ` +
-          'versie van elke bron is gebruikt, zodat wij dit document later met dezelfde uitkomsten ' +
-          'kunnen reproduceren — ook wanneer de registers intussen zijn gewijzigd. Noemt u het bij ' +
-          'elk contact, dan weten wij precies welk document u voor u heeft.\n\n' +
-          'De adrestoewijzing van deze rapportage heeft zekerheidsklasse ' +
-          `${rapport.matchkwaliteit || 'n.v.t.'}. Klasse A betekent dat het adres eenduidig in de ` +
-          'Basisregistratie is teruggevonden; klasse B dat er op dit huisnummer meer adressen ' +
-          'bestaan en wij de meest waarschijnlijke hebben genomen. Klopt het adres op de voorzijde ' +
-          'niet, laat het ons dan weten — dan maken wij hem opnieuw.',
-      }],
-      bronnen: [],
-    },
-    {
-      naam: 'Contact', sleutel: '_contact', status: MODULESTATUS.GEREED,
-      blokken: [{
-        soort: 'voorbehoud', kop: null,
-        tekst:
-          'Heeft u een vraag over deze rapportage, of wilt u de volgende stap zetten? Bel ons, ' +
-          'dan kijken wij samen naar uw situatie. Een opname op locatie is kosteloos en ' +
-          'vrijblijvend.\n\n' +
-          'Vibe Energy · Arnhem\n' +
-          'Telefoon +31 85 060 0489\n' +
-          'E-mail info@vibeenergy.nl\n' +
-          'www.vibeenergy.nl',
-      }],
-      bronnen: [],
-    },
   ];
+}
+
+/**
+ * De contactsectie. Staat in een eigen functie omdat `colofonSecties()` haar
+ * nu VOORAAN in de staart zet en de volgorde daar leesbaar moet blijven; zie
+ * de toelichting bij die volgorde.
+ */
+function contactSecties() {
+  return [{
+    naam: 'Contact', sleutel: '_contact', status: MODULESTATUS.GEREED,
+    blokken: [{
+      soort: 'voorbehoud', kop: null,
+      tekst:
+        'Heeft u een vraag over deze rapportage, of wilt u de volgende stap zetten? Bel ons, ' +
+        'dan kijken wij samen naar uw situatie. Een opname op locatie is kosteloos en ' +
+        'vrijblijvend.\n\n' +
+        'Vibe Energy · Arnhem\n' +
+        'Telefoon +31 85 060 0489\n' +
+        'E-mail info@vibeenergy.nl\n' +
+        'www.vibeenergy.nl',
+    }],
+    bronnen: [],
+  }];
+}
+
+/* ============================================================================
+   DE REPRODUCTIEVERANTWOORDING GAAT NAAR DE BIJLAGE, DE ZEKERHEIDSKLASSE
+   BLIJFT IN DE KERN — §8
+   ----------------------------------------------------------------------------
+   HIER STOND ÉÉN BLOK MET TWEE ALINEA'S DIE EEN ANDERE FUNCTIE HEBBEN, en
+   daardoor was er geen keuze mogelijk tussen de twee:
+
+     alinea 1  wat het rapportnummer vastlegt en hoe dit document later met
+               dezelfde uitkomsten te reproduceren is
+               → BEREKENINGSVERANTWOORDING. §8 noemt die bij naam als inhoud
+                 die naar de technische bijlage MAG.
+     alinea 2  de zekerheidsklasse van de adrestoewijzing, met de uitnodiging
+               het te laten weten als het adres niet klopt
+               → een BEPERKING bij het onderwerp van het rapport, plus een
+                 vervolgstap. Die hoort bij de bewering en blijft dus in de
+                 kern — dezelfde regel die boven `kernSecties()` staat.
+
+   HET RAPPORTNUMMER BLIJFT IN DE KERN, en dat is gemeten en niet aangenomen:
+   de omslag draagt het in het kenmerkenraster onder 'Rapportnummer'. Wat naar
+   de bijlage gaat is de UITLEG van dat nummer, en niet het nummer zelf.
+
+   DE TWEEDE ALINEA VERVALT WANNEER ER GEEN ADRES IS. Gemeten op de
+   voorbeeldenset van 5 december 2026: `matchkwaliteit` is null bij elke
+   gebieds-, portefeuille- en corporatierapportage en gevuld (A of B) bij elk
+   pandtype. Voor een gebiedsrapportage stond hier dus "zekerheidsklasse
+   n.v.t." met twee zinnen uitleg over klasse A en B — 65 mm tekst over een
+   adres dat dat document niet heeft. Dat is geen informatie die verdwijnt; het
+   is tekst die nooit over dit document ging.
+
+   GEMETEN GEVOLG op de voorbeeldenset: in de kern valt deze sectie bij een
+   gebiedsrapportage helemaal weg (69 mm) en bij een pandrapportage houdt zij
+   de zekerheidsklasse (circa 50 mm). De BIJLAGE draagt beide alinea's en
+   verliest dus niets.
+   ========================================================================== */
+function adrestoewijzingSecties(rapport, volledig) {
+  const reproductie = {
+    soort: 'voorbehoud', kop: 'Hoe deze rapportage te reproduceren is',
+    tekst:
+      `Deze rapportage draagt rapportnummer ${rapport.dataversie}. Dat nummer legt vast welke `
+      + 'versie van elke bron is gebruikt, zodat wij dit document later met dezelfde uitkomsten '
+      + 'kunnen reproduceren — ook wanneer de registers intussen zijn gewijzigd. Noemt u het bij '
+      + 'elk contact, dan weten wij precies welk document u voor u heeft.',
+  };
+  /* DRIETALLIG OP DE KLASSE ZELF en niet op waarheidswaarde: een lege string
+     en null zijn beide "geen adrestoewijzing gemeten", en dan is er geen
+     klasse om te melden. */
+  const klasse = typeof rapport.matchkwaliteit === 'string' && rapport.matchkwaliteit.trim()
+    ? rapport.matchkwaliteit.trim() : null;
+  const zekerheid = klasse ? {
+    soort: 'voorbehoud', kop: 'De zekerheid van de adrestoewijzing',
+    tekst:
+      `De adrestoewijzing van deze rapportage heeft zekerheidsklasse ${klasse}. Klasse A `
+      + 'betekent dat het adres eenduidig in de Basisregistratie is teruggevonden; klasse B dat '
+      + 'er op dit huisnummer meer adressen bestaan en wij de meest waarschijnlijke hebben '
+      + 'genomen. Klopt het adres op de voorzijde niet, laat het ons dan weten — dan maken wij '
+      + 'hem opnieuw.',
+  } : null;
+  const blokken = volledig
+    ? [reproductie, ...(zekerheid ? [zekerheid] : [])]
+    : (zekerheid ? [zekerheid] : []);
+  if (!blokken.length) return [];
+  return [{
+    naam: volledig ? 'Reproduceerbaarheid en adrestoewijzing' : 'De adrestoewijzing',
+    sleutel: '_reproductie', status: MODULESTATUS.GEREED, blokken, bronnen: [],
+  }];
 }
 
 function netbeheerderUit(rapport) {

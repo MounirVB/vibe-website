@@ -443,8 +443,16 @@ describe('gebiedModule — geen getal dat elders is gemeten', () => {
 
   test('het dakoppervlak blijft leeg, want de BAG heeft het niet', async () => {
     const m = gebiedModule(await goedeFeiten(), CTX);
-    const opp = m.blokken.find((b) => b.soort === 'tabel' && /Oppervlak/i.test(b.kop || ''));
-    assert.ok(opp);
+    /* IN BEIDE DOCUMENTEN GEZOCHT, sinds §8 van 5 december 2026. Draagt deze
+       tabel geen gemeten som, dan staat zij in de technische bijlage: zij is
+       dan een technische detailtabel met uitsluitend de reden waarom er niets
+       staat, en §8 noemt die soort inhoud bij naam. Wat deze toets meet — de
+       streep, de reden, geen backtick, en de voet die zich niet herhaalt —
+       verandert daar niet door, en met beide lijsten erin blijft zij groen
+       welke van de twee takken de module ook neemt. */
+    const opp = [...(m.blokken || []), ...(m.bijlage?.blokken || [])]
+      .find((b) => b.soort === 'tabel' && /Oppervlak/i.test(b.kop || ''));
+    assert.ok(opp, 'de oppervlaktabel ontbreekt in zowel de kern als de bijlage');
     const dak = opp.rijen.find((r) => r[0] === 'Dakoppervlak');
     assert.equal(dak[1], '—');
     /* DE REDEN KOMT NU UIT DE LAAG DIE HET WEET, en niet uit een vaste zin in
@@ -462,11 +470,31 @@ describe('gebiedModule — geen getal dat elders is gemeten', () => {
     /* En er staan geen accenten in: een backtick is een codemarkering en
        leest op papier als een typefout. */
     assert.ok(!dak[2].includes('`'), `de verantwoording draagt een backtick: "${dak[2]}"`);
-    assert.match(opp.voet, /ondergrens van het dakvlak/i);
-    assert.ok(!/dakhellingsfactor.{0,40}×|maal 1[,.]/.test(opp.voet), 'er wordt niet opgehoogd');
-    /* En die zin staat er ÉÉN keer, ook al zegt de adapter hem zelf ook. */
-    assert.equal(opp.voet.match(/ondergrens van het dakvlak/gi).length, 1);
+    /* OVER DE HELE TABEL GETELD EN NIET ALLEEN OVER DE VOET, en dat is een
+       strengere eis dan hier stond. De voet opende met dezelfde `reden` die
+       ook al in een regel stond; gemeten op de gebiedsrapportage Arnhem van
+       5 december 2026 stond de zin over de 3DBAG daardoor woordelijk twee keer
+       in één tabel, twee regels uit elkaar. Een toets die alleen in de voet
+       telt, ziet die herhaling niet — zij telde één keer in de voet en één
+       keer in de rij en was over beide tevreden.
+
+       De eis is: de lezer krijgt deze uitspraak ergens in deze tabel, en
+       precies één keer. Of zij in een regel staat of in de voet, is opmaak. */
+    const heleTabel = `${(opp.rijen || []).map((r) => r.join(' ')).join('\n')}\n${opp.voet || ''}`;
+    assert.match(heleTabel, /ondergrens van het dakvlak/i);
+    assert.equal((heleTabel.match(/ondergrens van het dakvlak/gi) || []).length, 1,
+      'de uitspraak over de ondergrens staat meer dan één keer in dezelfde tabel');
+    assert.ok(!/dakhellingsfactor.{0,40}×|maal 1[,.]/.test(heleTabel), 'er wordt niet opgehoogd');
     assert.match(opp.voet, /Eén pand droeg geen bruikbare contour/);
+    /* EN GEEN ENKELE REGEL WORDT DOOR DE VOET HERHAALD. Dit is de bevinding
+       zelf, als eigen assertie: zonder deze regel zou een volgende ronde de
+       `reden` weer onvoorwaardelijk in de voet kunnen zetten. */
+    for (const r of opp.rijen || []) {
+      const cel = String(r[2] || '').trim();
+      if (cel.length < 40) continue;
+      assert.ok(!String(opp.voet || '').includes(cel),
+        `de voet herhaalt de verantwoording van regel '${r[0]}' woordelijk`);
+    }
   });
 
   test('naar gebruiksfunctie wordt niets getoond zolang het niet is geteld', async () => {

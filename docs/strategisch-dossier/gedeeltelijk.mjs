@@ -386,49 +386,69 @@ export const CLASSIFICATIE = {
       + 'samenvatting-kerncijfers.test.mjs 36/36; mutatieproef met omgevingscijfers() uit: 8 rood',
   },
   'RPT-02': {
-    /* ONTWERPBESLUIT EN NIET MEER IMPLEMENTATIE, en dat is geen herrubricering
-       maar het gevolg van de meetronde die de oude grond zelf vroeg. Die grond
-       wees één plek aan — "de bladvuller van render.mjs" — en die ronde is op
-       5 december gedraaid. De reparatie zit erin en levert één blad; de
-       PREMISSE van de grond is in dezelfde ronde weerlegd. Er valt geen code
-       meer te schrijven zonder eerst een keuze over het DOCUMENT. */
-    reden: 'ONTWERPBESLUIT',
-    grond: 'de bladvullerronde die de vorige grond openliet, is op 5 december 2026 gedraaid, en '
-      + 'zij heeft de premisse van die grond weerlegd. De reparatie zit erin — `loontBreken` '
-      + 'toetst nu `ruimteNaKop` in plaats van het bruto gat, en een splitsbaar eerste blok hoeft '
-      + 'niet meer HEEL in dat gat te passen — en levert één blad: voorbeeld 08 van 9 naar 8 '
-      + 'inhoudsbladen, de set van 196 naar 195, wit 7.077 → 6.866 mm, geen document langer, '
-      + '21 van de 21 PDF-poorten PASS (de faalmodus van de grond, een blad zonder voetregel, '
-      + 'trad niet op). WAT WEERLEGD IS: dat VERSNIPPERING in de bladvuller de veertien '
-      + 'documenten boven de band houdt. Met de snipperdrempel op 0 — de vuller op zijn '
-      + 'maximum — zakt het wit naar 5.375 mm en komt er een blad BIJ (196 in plaats van 195): '
-      + 'wat aan wit wordt gewonnen, komt terug als modulekoppen en tabelkoprijen. De '
-      + 'verspilling (wit PLUS splitsprijs) is invariant onder die drempel, en zij is 427 tot '
-      + '655 mm per document terwijl de band er 50 tot 310 mm van toestaat. WAT ER NU OPENSTAAT '
-      + 'IS EEN KEUZE OVER HET DOCUMENT, niet over de vuller: welke blokken verlaten de kern '
-      + 'naar de technische bijlage (§30, tweede regel: methodologie en detailtabellen), of mag '
-      + 'de leesorde van de modules wijzigen, of mag een figuur of een kaderalinea over een '
-      + 'bladgrens breken. Die keuze is redactioneel en niet technisch, want §28 vraagt dat de '
-      + 'bijlage AFZONDERLIJK beschikbaar is: een blok dat de kern verlaat, is weg uit het stuk '
-      + 'dat een prospect kan krijgen. De repo heeft er een gemeten precedent van — een eerdere '
-      + 'ronde verplaatste "Gebruikte bronnen" (169 mm) naar de bijlage en moest terug, omdat een '
-      + 'toets aanwees dat een herkomstoverzicht een bronvermelding is en §30 die juist bij de '
-      + 'gegevens houdt.',
+    /* HET ONTWERPBESLUIT IS VERVALLEN ALS GROND, en dat is geen
+       herrubricering: §8 van de vierde opdracht NEEMT de keuze die hier
+       openstond. Hij geeft de paginadoelen, noemt zes soorten inhoud die naar
+       de technische bijlage mag, en staat toe dat de leesvolgorde verandert.
+       De ronde is daarop gedraaid en levert 6 documenten extra binnen hun
+       band. Wat overblijft is geen besluit meer maar een REST, en die rest is
+       gemeten; de reden staat daarom op IMPLEMENTATIE. */
+    reden: 'IMPLEMENTATIE',
+    grond: 'de §8-ronde is op 5 december 2026 gedraaid en heeft de band gehaald voor 7 van de 17 '
+      + 'documenten die er een hebben; vóór die ronde was dat er 1. Tien documenten staan er nog '
+      + 'buiten, en per type is gemeten hoeveel zij missen. VIER WIJZIGINGEN, elk op FUNCTIE '
+      + 'gekozen en niet op lengte: de rekenstap die de jaaropbrengst herleidt is '
+      + 'berekeningsverantwoording en staat nu in de bijlage (117–166 mm, elf documenten); de '
+      + 'reproductieverantwoording is methodologie en staat nu alleen in de bijlage, terwijl de '
+      + 'zekerheidsklasse van de adrestoewijzing in de kern blijft en vervalt waar er geen adres '
+      + 'is; de oppervlaktabel van een gebiedsrapportage volgt haar eigen inhoud — met een '
+      + 'gemeten som in de kern, zonder som naar de bijlage; en de leesvolgorde van de staart '
+      + 'zet het commerciële slot bij elkaar (contact direct achter de vervolgstappen) in plaats '
+      + 'van drie bladen verantwoording ertussen. DE TWEE HELFTEN WERKEN ALLEEN SAMEN: de '
+      + 'verhuizingen alleen geven 198 bladen en 1 van 17 binnen, de leesorde alleen 206 bladen '
+      + 'en 1 van 17 binnen, samen 187 bladen en 7 van 17. WAT ER NOG BUITEN STAAT. Acht '
+      + 'documenten staan één of twee bladen boven hun band met oordeel VERSNIPPERING: de '
+      + 'PDF-meting zegt dat hun inhoud bij volle bezetting in 7 tot 8 bladen past, dus daar '
+      + 'hoeft geen woord weg en is het de bladvuller die het vel laat liggen. Gemeten geval: de '
+      + 'gebiedsrapportage Rozendaal eindigt op een blad dat alleen "Drie dingen die deze '
+      + 'rapportage niet beweert" draagt — 79 mm op een blad van 239, en 160 mm wit. Die sectie '
+      + 'is één stappenblok dat wél op een stapgrens te breken is, maar het gat op het blad '
+      + 'ervoor is 34 mm en de snipperdrempel staat op 70. EN DIE DREMPEL IS GEEN KNOP: gemeten '
+      + 'over de hele reeks 70, 60, 55, 50, 45, 40, 35, 30, 20, 10 en 0 mm blijft de set op 205 '
+      + 'of 206 bladen staan. De vorige ronde mat dat alleen op 70 tegen 0; het geldt over het '
+      + 'hele bereik. Twee documenten — de individuele appartementen — staan op TE_VEEL_INHOUD '
+      + 'met 96 mm en 230 mm die naar de bijlage zouden moeten. WAT DAARVOOR NODIG ZOU ZIJN, en '
+      + 'het is één beslissing en geen lijst: de enige post in de kern die groot genoeg is voor '
+      + 'die 96 en 230 mm is de tabel "Gebruikte bronnen" (180–220 mm in elk document). Die is '
+      + 'met opzet NIET verplaatst. De repo heeft er een gemeten precedent van — een eerdere '
+      + 'ronde zette hem in de bijlage en moest terug, omdat de toets "de weergavenaam van de '
+      + 'Locatieserver komt NIET in het rapport" eist dat "Bestuurlijke Grenzen (geleverd via '
+      + 'PDOK Locatieserver)" in het KERNdocument staat; een herkomstoverzicht is een '
+      + 'bronvermelding en §30 houdt die bij de gegevens. §28 vraagt bovendien dat de bijlage '
+      + 'AFZONDERLIJK beschikbaar is, dus een blok dat de kern verlaat is weg uit het stuk dat '
+      + 'een prospect kan krijgen. Dat is een licentie- en redactiebesluit over de vraag of de '
+      + 'volledige herkomsttabel uitsluitend in de technische bijlage mag staan, en het is het '
+      + 'enige dat de twee appartementen binnen hun band brengt.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/rapport/cli.mjs --voorbeelden op 5 december 2026 in deze werkboom: '
-      + '21 documenten, 21/21 pdfkeuring PASS; node scripts/rapport/keur-bladen.mjs over die set: '
-      + '40 documenten, 700 bladen (was 701), BOVEN_STREEF 16 van 16, oorzaken VERSNIPPERING=12 '
-      + 'BOVEN_VULBUDGET=2 TE_VEEL_INHOUD=2. De plafondmeting met het nieuwe `bladplanVoor()` over '
-      + 'de 19 momentopnamen: drempel 70 mm → 195 inhoudsbladen en 6.866 mm wit, drempel 0 mm → '
-      + '196 en 5.375 mm. scripts/rapport/test/*.test.mjs 1998 toetsen 0 rood (basislijn 1986), '
-      + 'waaronder de nieuwe scripts/rapport/test/bladvuller-gat.test.mjs (5/5; 2 rood zonder de '
-      + 'reparatie)',
+    hoe_gemeten: 'node scripts/rapport/cli.mjs --voorbeelden tweemaal gedraaid in deze werkboom — '
+      + 'eenmaal op de basis a536e1c1 en eenmaal na de wijzigingen — en daarna node '
+      + 'scripts/rapport/keur-bladen.mjs over beide mappen. VOOR: 20 documenten met modules, 205 '
+      + 'kernbladen, 42 PDF\'s met 20 FOUT en EINDOORDEEL FAIL, BINNEN=1 BOVEN_STREEF=16, '
+      + 'oorzaken VERSNIPPERING=12 BOVEN_VULBUDGET=2 TE_VEEL_INHOUD=2. NA: 187 kernbladen, 42 '
+      + 'PDF\'s met 736 bladen, 0 FOUT en EINDOORDEEL PASS, BINNEN=7 BOVEN_STREEF=10, oorzaken '
+      + 'VERSNIPPERING=8 BOVEN_VULBUDGET=0 TE_VEEL_INHOUD=2. De twintig FOUTen waren alle twintig '
+      + 'dezelfde valse bevinding: `onopgeloste_waarde` op de zin "staat in het register op null '
+      + 'en niet op nul" uit module-subsidies.mjs. De poort had gelijk — dat is een codewoord in '
+      + 'een klantdocument — en de zin is herschreven; de controle zelf is niet aangeraakt. De '
+      + 'twee helften zijn los gemeten op dezelfde browsermeting met bladenVoor() over de '
+      + 'opgeslagen momentopnamen. scripts/rapport/test/paragraaf8-kern-en-bijlage.test.mjs 13/13, '
+      + 'en per helft teruggedraaid: zonder de staartorde 1 rood, zonder de dakverhuizing 1 rood, '
+      + 'zonder de subsidiezin 1 rood, zonder de gebiedswijzigingen 2 rood',
     lokale_helft: {
-      wat: 'de bladvullerronde zelf: de reparatie in `loontBreken`, het meetinstrument '
-        + '`bladplanVoor()` dat wit en splitsprijs per blad geeft, en het vierde bandoordeel '
-        + 'BOVEN_VULBUDGET met `verspildMm` naast `verspildToegestaanMm`',
-      stand: 'GEDAAN op 5 december 2026 — één blad gewonnen, de faalmodus gemeten afwezig, en het '
-        + 'plafond van de vuller met een tegenproef vastgelegd',
+      wat: 'de §8-ronde: de vier verhuizingen op functie, de nieuwe staartorde, en de valse '
+        + 'bevinding die de bladkeuringspoort onvoorwaardelijk rood hield',
+      stand: 'GEDAAN op 5 december 2026 — 1 van 17 naar 7 van 17 binnen de band, 205 naar 187 '
+        + 'kernbladen, en de bladkeuring van 20 FOUT naar 0 FOUT',
     },
   },
   'RPT-04': {

@@ -537,6 +537,13 @@ export function dakEnOpbrengst(f, ctx) {
     regels,
   }];
 
+  /* WAT NAAR DE TECHNISCHE BIJLAGE GAAT. Vandaag één blok: de rekenstap die de
+     jaaropbrengst herleidt. Zie de toelichting bij die verhuizing, verderop in
+     deze functie. De lijst blijft leeg op elke route die geen opbrengst-
+     indicatie oplevert — dan is er niets te verantwoorden en krijgt de module
+     geen bijlagedeel. */
+  const bijlageBlokken = [];
+
   /* ONDERLINGE TOETS: past het gebouw op dit grondvlak?
      Gemeten geval: een woning van 198 m² met 2 bouwlagen kreeg een grondvlak
      van 8,2 m² en dus een dak van 8,2 m² — 1,0 kWp, 995 kWh. Het verblijfsobject
@@ -699,7 +706,39 @@ export function dakEnOpbrengst(f, ctx) {
       };
     }
 
-    blokken.push({
+    /* ==========================================================================
+       DE HERLEIDING GAAT NAAR DE TECHNISCHE BIJLAGE — §8, "Berekenings-
+       verantwoording"
+       --------------------------------------------------------------------------
+       §8 noemt zes soorten inhoud die naar de technische bijlage MAG, en
+       "Berekeningsverantwoording" is er een van. Deze rekenstap IS dat: zes
+       stappen van oppervlak naar jaaropbrengst, elk met zijn bron en zijn
+       aanname erbij. Gemeten op de voorbeeldenset van 5 december 2026 is zij
+       117 tot 166 mm in elf van de twintig documenten — het grootste enkele
+       blok van de dakmodule.
+
+       WAT ER IN DE KERN BLIJFT, EN DAT IS GEMETEN EN NIET AANGENOMEN. De drie
+       uitkomsten van deze reeks staan alle drie op het kerncijferblok van blad
+       1, mét hun herkomst en hun aanname in het sublabel — gemeten op
+       voorbeeld 05: "800 m² Dakoppervlak · 3DBAG, landelijk hoogtebestand",
+       "91,9 kWp Indicatief vermogen · 60 % bruikbaar, 0,21 kWp/m² — aanname,
+       ondergrens", "86,2 MWh/jaar Indicatieve opbrengst · PVGIS-SARAH3,
+       meetjaren 2005–2023". Hetzelfde blad draagt het voorbehoud "Wat deze
+       rapportage zegt" met de bandbreedte erin. In de kern verdwijnt dus geen
+       uitkomst, geen bron en geen aanname; wat verhuist is de HERLEIDING.
+
+       DE KERN HOUDT HET SPOOR. Het voorbehoud hieronder noemt waar de
+       stap-voor-stap herleiding staat. Zonder die regel is de verantwoording
+       uit het kerndocument niet terug te vinden, en §28 vraagt dat de bijlage
+       AFZONDERLIJK beschikbaar is — dan moet de kern zeggen dat zij bestaat.
+
+       DE CREDITS BLIJVEN STAAN. `m.bronnen` draagt 3DBAG én het stralingsmodel
+       (zie de terugkeer onderaan deze functie), en de licentiepoort leest die
+       lijst; de 3DBAG-credit staat bovendien als eigen blok in de kern. Dat is
+       gemeten: `ontleed()` in licentiepoort.mjs loopt over `m.blokken` en
+       NIET over `m.bijlage.blokken`, dus een bron die uitsluitend in een
+       rekenstap stond zou met deze verhuizing uit de creditlijst vallen. */
+    bijlageBlokken.push({
       soort: 'rekenstap',
       kop: 'Wat dit dak zou kunnen opwekken',
       stappen: [
@@ -743,7 +782,13 @@ export function dakEnOpbrengst(f, ctx) {
         'dakconstructie moet het gewicht dragen, obstakels en schaduw verkleinen het bruikbare ' +
         'vlak, de dakbedekking heeft een restlevensduur, en de aansluiting moet de teruglevering ' +
         'aankunnen. Die vier punten zijn in deze rapportage NIET onderzocht; een opname op locatie ' +
-        'stelt ze vast.',
+        'stelt ze vast.\n\n' +
+        /* HET SPOOR NAAR DE BIJLAGE. Zie de toelichting bij de verhuizing
+           hierboven: de bijlage is een AFZONDERLIJK document (§28), dus de
+           kern moet zeggen dat de herleiding bestaat en waar zij staat. */
+        'De stap-voor-stap herleiding van deze indicatie — dakoppervlak, bruikbaar deel, ' +
+        'vermogen en jaaropbrengst, elk met zijn bron en zijn aanname — staat in de technische ' +
+        'bijlage bij deze rapportage, onder "Wat dit dak zou kunnen opwekken".',
     });
   } else if (opp != null) {
     blokken.push({
@@ -786,6 +831,10 @@ export function dakEnOpbrengst(f, ctx) {
   return {
     naam: NAAM, sleutel: 'dak', status: MODULESTATUS.GEREED, blokken,
     bronnen: [d.bron, o?.status === STATUS.GEMETEN ? o.bron : null].filter(Boolean),
+    /* HET BIJLAGEDEEL, en alleen wanneer er werkelijk iets in staat. Een
+       `bijlage: { blokken: [] }` zou `bijlageSecties()` een sectie zonder
+       inhoud laten maken: een modulekop met niets eronder. */
+    ...(bijlageBlokken.length ? { bijlage: { blokken: bijlageBlokken } } : {}),
     /* ==========================================================================
        HET MACHINELEESBARE VELD — DE REDEN DAT BEVINDING 15 BESTOND
        --------------------------------------------------------------------------

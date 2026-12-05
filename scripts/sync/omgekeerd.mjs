@@ -279,16 +279,34 @@ function contextVan(feiten) {
   };
 }
 
+/* ============================================================================
+   HET PROFIEL TELT BEIDE DOCUMENTEN — EEN MEETGAT VAN 5 DECEMBER 2026
+   ----------------------------------------------------------------------------
+   Deze functie las `m.blokken`, en dat is uitsluitend het KERNrapport. Sinds
+   §8 staat de berekeningsverantwoording van de dakmodule in haar
+   `bijlage.blokken` — een eigen document dat de klant evengoed krijgt.
+
+   GEMETEN GEVOLG, en het is precies de faalmodus waar deze meting tegen
+   beschermt: met PVGIS weg verdween de rekenstap uit de bijlage en NIET uit
+   `m.blokken`, dus het profiel vóór en ná de uitval was identiek. De meting
+   meldde `gemeten: GEEN` waar het register `DEGRADEERT` vastlegt — zij zag de
+   degradatie niet meer en zou dus ook een ECHTE degradatie in een bijlagedeel
+   missen.
+
+   DE VRAAG DIE DEZE METING STELT is wat een bron voor de OPLEVERING betekent,
+   en de oplevering is kern plus bijlage. Beide tellen dus mee.
+   ========================================================================== */
 function moduleprofiel(rapport) {
   const uit = new Map();
   for (const m of rapport.modules || []) {
+    const alle = [...(m.blokken || []), ...(m.bijlage?.blokken || [])];
     uit.set(m.sleutel, {
       status: m.status,
-      blokken: (m.blokken || []).length,
+      blokken: alle.length,
       /* De SOORTEN blokken, want daar zit het verschil tussen GEREED-met-inhoud
          en GEREED-zonder-inhoud. Een `rekenstap` die verdwijnt terwijl de
          status GEREED blijft, is exact wat het register DEGRADEERT noemt. */
-      soorten: (m.blokken || []).map((b) => b.soort).sort(),
+      soorten: alle.map((b) => b.soort).sort(),
       bronnen: (m.bronnen || []).length,
     });
   }

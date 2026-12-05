@@ -197,6 +197,19 @@ function getalUit(s) {
 }
 
 /** Wat blad 1 en blad 4 voor dit dak afdrukken, plus wat niveau 3 ervan maakt. */
+/* ============================================================================
+   DE REKENSTAP STAAT SINDS §8 IN HET BIJLAGEDEEL VAN DE DAKMODULE
+   ----------------------------------------------------------------------------
+   §8 van de vierde opdracht zet de berekeningsverantwoording in de technische
+   bijlage. Wat deze toetsen meten is of blad 1 en de herleiding op HETZELFDE
+   vermogen uitkomen; dat is een eigenschap van de BEREKENING en niet van het
+   blad waarop zij staat. De negatieve toetsen worden hierdoor strenger: 'er is
+   geen rekenstap' zou na de verhuizing ook groen staan terwijl zij in de
+   bijlage wél bestond.
+   ========================================================================== */
+const rekenstapVan = (m) => [...(m?.blokken || []), ...(m?.bijlage?.blokken || [])]
+  .find((b) => b?.soort === 'rekenstap') || null;
+
 function keten(d, over = {}) {
   const f = feiten(d, over);
   const ctx = ctxVan(d);
@@ -204,7 +217,7 @@ function keten(d, over = {}) {
   const samenvatting = samenvattingModule(f, ctx);
   const kpi = kerncijfers(f);
   const rapport = { modules: [dak, samenvatting] };
-  const rekenstap = (dak.blokken || []).find((b) => b.soort === 'rekenstap');
+  const rekenstap = rekenstapVan(dak);
   return {
     f,
     ctx,
@@ -406,8 +419,8 @@ describe('B2 · de toerekeningsweigering reist mee tot in de offerte', () => {
     const labels = (dak.blokken.find((b) => b.soort === 'kenmerken')?.regels || []).map((r) => r.label);
     assert.ok(labels.some((l) => /dakoppervlak/i.test(l)),
       'zonder leesbare totaalregel toetst dit geval B1 en niet B2');
-    assert.ok(!dak.blokken.some((b) => b.soort === 'rekenstap'),
-      'een geweigerde toerekening mag geen rekenstap opleveren');
+    assert.equal(rekenstapVan(dak), null,
+      'een geweigerde toerekening mag geen rekenstap opleveren, ook niet in de bijlage');
   });
 
   test('de businesscase weigert, met de reden van de toerekening', () => {
@@ -502,7 +515,7 @@ describe('ontbrekende dakgegevens leveren nergens een getal', () => {
     const dak = dakEnOpbrengst(f, ctxVan(d));
     const kpi = kerncijfers(f);
     assert.equal(kpi.find((c) => c.label === 'Indicatief vermogen'), undefined);
-    assert.ok(!(dak.blokken || []).some((b) => b.soort === 'rekenstap'));
+    assert.equal(rekenstapVan(dak), null);
     const pv = dimensioneerPv({ rapport: { modules: [dak] }, gegevens: {}, opbrengstPerKwp: 950 });
     assert.equal(pv.ok, false);
   });

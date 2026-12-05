@@ -165,7 +165,17 @@ test('voorRapportage levert de WAARDE-vorm die het bestaande blad rendert', () =
      stuk, dan is de aansluiting geen aansluiting. */
   const module = gebiedModule({ gebiedsaggregatie: feit }, { entiteit: 'gebied' });
   assert.equal(module.status, MODULESTATUS.GEREED, module.waarom);
-  assert.ok(module.blokken.length >= 5);
+  /* GEEN VAST AANTAL BLOKKEN MEER. Hier stond `blokken.length >= 5`, en dat
+     getal hield sinds §8 de reparatie tegen die het moest bewaken: de
+     oppervlaktabel verhuist naar de bijlage zodra zij geen gemeten som
+     draagt, en dan zakt de kern onder de vijf zonder dat er iets mis is.
+     Wat deze toets wil weten is of het BLAD er komt, en dat is te zien aan de
+     onderdelen waaruit het bestaat: een kerncijferblok met de telling erin, en
+     de oppervlaktabel in een van de twee documenten. */
+  assert.ok((module.blokken || []).length > 0, 'de module levert geen enkel kernblok');
+  const alleBlokken = [...(module.blokken || []), ...(module.bijlage?.blokken || [])];
+  assert.ok(alleBlokken.some((b) => b.kop && b.kop.startsWith('Oppervlak')),
+    'de oppervlaktabel ontbreekt in zowel de kern als de bijlage');
   const kpi = module.blokken.find((b) => b.soort === 'kpi');
   assert.equal(kpi.kpis[0].waarde, '93.276');
 });
@@ -196,7 +206,15 @@ test('NAAD 1 IS GELEGD: de module toont het dakoppervlak uit het profiel', () =>
   assert.equal(feit.waarde.dakoppervlak.som_m2, 3000000, 'het profiel draagt het getal');
 
   const module = gebiedModule({ gebiedsaggregatie: feit }, { entiteit: 'gebied' });
-  const tabel = module.blokken.find((b) => b.kop && b.kop.startsWith('Oppervlak'));
+  /* IN BEIDE DOCUMENTEN GEZOCHT. Sinds §8 volgt deze tabel haar eigen inhoud:
+     mét een gemeten som draagt zij kerncijfers en staat zij in de kern, zonder
+     som draagt zij alleen de reden en staat zij in de bijlage. Dit geval heeft
+     een som, dus hij hoort in de kern te staan — maar wat deze toets MEET is
+     de som zelf, en dan is zoeken in allebei eerlijker dan de vindplaats
+     meebewijzen. */
+  const tabel = [...(module.blokken || []), ...(module.bijlage?.blokken || [])]
+    .find((b) => b.kop && b.kop.startsWith('Oppervlak'));
+  assert.ok(tabel, 'de oppervlaktabel ontbreekt in zowel de kern als de bijlage');
   const rij = tabel.rijen.find((r) => r[0] === 'Dakoppervlak');
   assert.notEqual(rij[1], '—', 'het profiel draagt een som; dan hoort er geen streep te staan');
   assert.match(rij[1], /3\.000\.000 m²/, `de som hoort op het blad te staan, kreeg "${rij[1]}"`);
@@ -211,7 +229,13 @@ test('en zonder dakmeting blijft de streep staan MET de reden van deze laag', ()
      een profiel zonder 3DBAG-tegels een leeg of verzonnen getal krijgen. */
   const feit = voorRapportage(profielVan());
   const module = gebiedModule({ gebiedsaggregatie: feit }, { entiteit: 'gebied' });
-  const tabel = module.blokken.find((b) => b.kop && b.kop.startsWith('Oppervlak'));
+  /* IN BEIDE DOCUMENTEN GEZOCHT: zonder gemeten som staat deze tabel sinds §8
+     in de technische bijlage — zij draagt dan uitsluitend de reden waarom er
+     niets staat. Wat deze toets meet is die streep MET de reden, en dat
+     verandert niet met het blad waarop zij belandt. */
+  const tabel = [...(module.blokken || []), ...(module.bijlage?.blokken || [])]
+    .find((b) => b.kop && b.kop.startsWith('Oppervlak'));
+  assert.ok(tabel, 'de oppervlaktabel ontbreekt in zowel de kern als de bijlage');
   const rij = tabel.rijen.find((r) => r[0] === 'Dakoppervlak');
   assert.equal(rij[1], '—', 'zonder dakmeting hoort hier een streep te staan en geen schatting');
   assert.ok(rij[2] && rij[2].length > 20, 'en een streep zonder reden is onbruikbaar');

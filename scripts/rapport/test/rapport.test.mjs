@@ -86,6 +86,28 @@ function feitenBasis(over = {}) {
 
 const alleTekst = (r) => JSON.stringify(r);
 
+/* ============================================================================
+   DE REKENSTAP WORDT IN BEIDE DOCUMENTEN GEZOCHT — §8, 5 december 2026
+   ----------------------------------------------------------------------------
+   Deze toetsen zochten `m.blokken.find(b => b.soort === 'rekenstap')`. Sinds
+   §8 staat de herleiding van de jaaropbrengst in het BIJLAGEdeel van de
+   dakmodule: zij is berekeningsverantwoording, en §8 noemt die bij naam als
+   inhoud die naar de technische bijlage mag.
+
+   DE ONDERWERPEN VAN DEZE TOETSEN ZIJN NIET VERANDERD. Of elke stap zijn bron
+   noemt, of een zadeldak een bandbreedte krijgt, of een onhoudbare uitkomst
+   helemaal géén herleiding oplevert — dat gaat over de BEREKENING en niet over
+   het blad waarop zij staat.
+
+   EN DE NEGATIEVE TOETSEN WORDEN HIERDOOR STRENGER, niet milder. `!m.blokken
+   .some(...)` zou na de verhuizing ook groen staan wanneer de rekenstap wél
+   bestond maar in de bijlage; dan zou een geweigerde opbrengst stilletjes in
+   het tweede document opduiken. Deze helper kijkt in allebei, dus "er is geen
+   herleiding" betekent weer wat het zegt.
+   ========================================================================== */
+const rekenstappenVan = (m) => [...(m?.blokken || []), ...(m?.bijlage?.blokken || [])]
+  .filter((b) => b?.soort === 'rekenstap');
+
 /* ====================================================================== A1.1
    Een rapport ontstaat zonder dat de aanvrager technische gegevens aanlevert. */
 describe('A1.1 · geen verplichte technische invoer', () => {
@@ -174,7 +196,7 @@ describe('A1.3 · herleidbaarheid van elk gegeven', () => {
   test('elke rekenstap benoemt waar zijn getal vandaan komt', () => {
     const r = stelSamen(feitenBasis());
     const dak = r.modules.find((m) => m.sleutel === 'dak');
-    const reken = dak.blokken.find((b) => b.soort === 'rekenstap');
+    const reken = rekenstappenVan(dak)[0];
     assert.ok(reken, 'de dakmodule heeft geen rekenstap');
     for (const s of reken.stappen) {
       assert.ok(s.bron, `rekenstap '${s.wat}' noemt geen bron`);
@@ -311,7 +333,7 @@ describe('A1.7 · toeschrijving van het dak', () => {
     const t = alleTekst(m);
     assert.ok(!/kwh/i.test(t), 'er staat een opbrengst in de weigering');
     assert.ok(!/kwp/i.test(t), 'er staat een vermogen in de weigering');
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'), 'er staat een rekenstap in de weigering');
+    assert.equal(rekenstappenVan(m).length, 0, 'er staat een rekenstap in de weigering');
   });
 
   test('een oppervlak in de weigering is altijd dat van het GEBOUW', () => {
@@ -366,7 +388,7 @@ describe('A1.7 · toeschrijving van het dak', () => {
     f.dak.waarde.glasdak = true;
     const m = dakEnOpbrengst(f, { vastgoedtype: 'bedrijfspand' });
     assert.equal(m.status, MODULESTATUS.GEREED);
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'), 'een glasdak mag geen opbrengst dragen');
+    assert.equal(rekenstappenVan(m).length, 0, 'een glasdak mag geen opbrengst dragen');
     assert.match(alleTekst(m), /glasdak/);
   });
 });
@@ -384,7 +406,7 @@ describe('de engine weigert een onhoudbaar getal', () => {
 
   test('een dak van 9 biljoen m² levert GEEN opbrengst', () => {
     const m = dakEnOpbrengst(metDak({ opp_dak_plat_m2: 9e12, opp_dak_totaal_m2: 9e12 }), {});
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'),
+    assert.equal(rekenstappenVan(m).length, 0,
       'een absurd oppervlak gaf eerder 1,15 petawattuur in een klantdocument');
     assert.match(alleTekst(m), /buiten elke realistische grens/);
   });
@@ -393,18 +415,18 @@ describe('de engine weigert een onhoudbaar getal', () => {
     const f = metDak();
     f.opbrengst.waarde.kwh_per_kwp_per_jaar = -400;
     const m = dakEnOpbrengst(f, {});
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.equal(rekenstappenVan(m).length, 0);
     assert.ok(!/-[\d.]+\s*kWh/.test(alleTekst(m)), 'er stond een negatieve jaaropbrengst in het rapport');
   });
 
   test('2.500 kWh per kWp is in Nederland onmogelijk en wordt geweigerd', () => {
     const f = metDak();
     f.opbrengst.waarde.kwh_per_kwp_per_jaar = 2500;
-    assert.ok(!dakEnOpbrengst(f, {}).blokken.some((b) => b.soort === 'rekenstap'));
+    assert.equal(rekenstappenVan(dakEnOpbrengst(f, {})).length, 0);
   });
 
   test('een normale waarde komt er gewoon door', () => {
-    assert.ok(dakEnOpbrengst(metDak(), {}).blokken.some((b) => b.soort === 'rekenstap'),
+    assert.ok(rekenstappenVan(dakEnOpbrengst(metDak(), {})).length > 0,
       'de grenzen mogen een gewoon dak niet tegenhouden');
   });
 
@@ -413,13 +435,13 @@ describe('de engine weigert een onhoudbaar getal', () => {
        dak heeft aangenomen. Dat als VASTGESTELD_FEIT afdrukken is onjuist. */
     const m = dakEnOpbrengst(metDak({ doosdeksel: true, opp_dak_plat_m2: 60952 }), {});
     assert.ok(!/m²/.test(alleTekst(m)), 'een aangenomen dak hoort geen oppervlak te tonen');
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.equal(rekenstappenVan(m).length, 0);
     assert.match(alleTekst(m), /geen dakvlak hebben kunnen afleiden|geen gemodelleerde vorm/);
   });
 
   test('een kas krijgt geen panelen, ook zonder glasdakvlag', () => {
     const m = dakEnOpbrengst(metDak({ kas: true, glasdak: false }), {});
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.equal(rekenstappenVan(m).length, 0);
     assert.match(alleTekst(m), /kas of warenhuis/);
   });
 
@@ -473,7 +495,7 @@ describe('de opbrengst is een bandbreedte waar oriëntatie onbekend is', () => {
     /* Beide schilden op het zuiden waarderen gaf een factor twee te hoog op
        elk zadeldak in Nederland. */
     const m = dakEnOpbrengst(metSchuin(0, 80), {});
-    const rk = m.blokken.find((b) => b.soort === 'rekenstap');
+    const rk = rekenstappenVan(m)[0];
     assert.ok(rk, 'er hoort een rekenstap te zijn');
     const eind = rk.stappen[rk.stappen.length - 1];
     assert.match(eind.getal, /tot/, 'een dak met twee schilden hoort een bandbreedte te krijgen');
@@ -482,14 +504,14 @@ describe('de opbrengst is een bandbreedte waar oriëntatie onbekend is', () => {
 
   test('een volledig plat dak krijgt GEEN bandbreedte', () => {
     const m = dakEnOpbrengst(metSchuin(600, 0), {});
-    const rk = m.blokken.find((b) => b.soort === 'rekenstap');
+    const rk = rekenstappenVan(m)[0];
     const eind = rk.stappen[rk.stappen.length - 1];
     assert.ok(!/tot/.test(eind.getal), 'een plat dak heeft geen tweede schild');
   });
 
   test('de voet legt uit waar de bandbreedte vandaan komt', () => {
     const m = dakEnOpbrengst(metSchuin(0, 80), {});
-    const rk = m.blokken.find((b) => b.soort === 'rekenstap');
+    const rk = rekenstappenVan(m)[0];
     assert.match(rk.voet, /geen oriëntatie van de dakvlakken geeft/);
     assert.match(rk.voet, /80 %/, 'de factor voor het tweede schild hoort benoemd');
   });
@@ -511,7 +533,7 @@ describe('de onderlinge toets oppervlakte tegen grondvlak', () => {
        heeft geen zin" en belt nooit meer. */
     const m = dakEnOpbrengst(geval(198, 8.2, 2.8, 2), {});
     assert.match(alleTekst(m), /spreken elkaar tegen/);
-    assert.ok(!m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.equal(rekenstappenVan(m).length, 0);
   });
 
   test('1.741 m² kantoor op 788 m² grondvlak is GEEN tegenspraak', () => {
@@ -521,7 +543,7 @@ describe('de onderlinge toets oppervlakte tegen grondvlak', () => {
     const m = dakEnOpbrengst(geval(1741, 788.4, 19.8, null), {});
     assert.ok(!/spreken elkaar tegen/.test(alleTekst(m)),
       'een gewoon kantoorgebouw werd als tegenstrijdig afgewezen');
-    assert.ok(m.blokken.some((b) => b.soort === 'rekenstap'));
+    assert.ok(rekenstappenVan(m).length > 0);
   });
 });
 

@@ -523,6 +523,41 @@ function grondvlak(w, t) {
   };
 }
 
+/* ============================================================================
+   DRAAGT DE OPPERVLAKTABEL EEN GEMETEN WAARDE, OF ALLEEN DE REDEN WAAROM NIET?
+   ----------------------------------------------------------------------------
+   DIT ONDERSCHEID BEPAALT WAAR DE TABEL HOORT, en het is een vraag over de
+   INHOUD en niet over de lengte. §8 houdt "Belangrijkste kerncijfers" in de
+   kern en laat "Technische detailtabellen" en "Uitgebreide technische
+   beperkingen" naar de technische bijlage. Een oppervlaktabel met twee gemeten
+   sommen erin is het eerste; een oppervlaktabel met twee streepjes en een
+   technische uitleg erbij is het tweede.
+
+   GEMETEN op de vier gebiedsrapportages van 5 december 2026: in alle vier
+   staan beide regels op een streep, en de derde kolom draagt de reden —
+   inclusief "het budget staat op 0", "555 kB per 869 panden", "4.905 B per
+   pand" en "1.061 B per pand gezipt". Dat is onze eigen uitvoeringstoestand en
+   onze eigen byteboekhouding, in een document dat een prospect leest.
+
+   EN DIE REDEN STAAT DAARMEE DRIE KEER OP DEZELFDE SPREAD, woordelijk: in de
+   regel 'Grondvlak van de panden', in de voet van dezelfde tabel, en in het
+   blok eronder — "Een zonpotentieel voor dit gebied kunnen wij nog niet geven:
+   dit gebied heeft 93.277 panden en het budget staat op 0 …". Het KERNrapport
+   verliest met deze verhuizing dus geen enkele mededeling: de reden blijft
+   voluit staan in dat voorbehoud, dat in de kern blijft omdat het een
+   beperking bij een bewering is.
+
+   ZODRA ER WÉL EEN SOM IS, BLIJFT DE TABEL IN DE KERN. Dan draagt zij
+   kerncijfers — het grondvlak van de panden en het dakoppervlak, met hun
+   dekking en hun methode — en die horen voorin. De regel hangt dus aan de
+   gegevens en niet aan een paginagetal.
+   ========================================================================== */
+function oppervlakHeeftWaarde(w, grond) {
+  if (grond?.som != null) return true;
+  const dak = w?.dakoppervlak || {};
+  return isGetal(dak.som_m2) && isGetal(dak.panden_gemeten) && dak.panden_gemeten > 0;
+}
+
 function oppervlakBlok(w, grond) {
   const dak = w?.dakoppervlak || {};
   /* BACKTICKS HOREN NIET OP EEN BLAD. De reden komt uit de adapterlaag en
@@ -575,19 +610,32 @@ function oppervlakBlok(w, grond) {
     rijen.push(['Dakoppervlak', '—', reden]);
   }
 
+  /* ==========================================================================
+     DE VOET HERHAALDE DE REGEL DIE ER TWEE LIJNEN BOVEN STOND, WOORDELIJK
+     --------------------------------------------------------------------------
+     GEMETEN op de gebiedsrapportage Arnhem van 5 december 2026: de regel
+     'Dakoppervlak' droeg in haar derde kolom "de BAG draagt geen dakoppervlak.
+     Het staat in de 3DBAG … 1.061 B per pand gezipt. Voor dit gebied is die
+     route niet gedraaid", en de voet onder diezelfde tabel opende met exact
+     diezelfde zin. Een lezer die twee keer hetzelfde leest, zoekt het verschil
+     en vindt het niet.
+
+     `reden` STAAT IN DE VOET ALLEEN NOG WANNEER GEEN REGEL HEM AL DRAAGT, en
+     dat is een toets op de tekst die werkelijk meekomt — niet op een vaste
+     aanname over welke tak is gelopen. Draagt een regel hem wel, dan begint de
+     voet bij de toelichting die er WEL bij hoort. */
+  const redenStaatAlInEenRij = rijen.some((r) => String(r[2] || '').includes(reden));
+  const ondergrens = /ondergrens/i.test(reden)
+    ? ''
+    : 'Het grondvlak is meetkundig de ondergrens van het dakvlak: een schuin dak is groter dan '
+      + 'zijn projectie, en wij hogen het niet op met een dakhellingsfactor.';
+
   return {
     soort: 'tabel',
     kop: 'Oppervlak: wat wij hebben, en wat de bron niet heeft',
     kolommen: ['Gegeven', 'Waarde', 'Waarop dit rust'],
     rijen,
-    voet: `${reden}.`
-      /* De adapter zegt dit zelf al; twee keer dezelfde zin in één voet laat
-         een lezer denken dat er twee dingen staan. Vandaar de toets op de
-         tekst die werkelijk meekomt, en niet een vaste aanvulling. */
-      + (/ondergrens/i.test(reden)
-        ? ''
-        : ' Het grondvlak is meetkundig de ondergrens van het dakvlak: een schuin dak is groter dan '
-          + 'zijn projectie, en wij hogen het niet op met een dakhellingsfactor.')
+    voet: `${redenStaatAlInEenRij ? '' : `${reden}. `}${ondergrens}`
       + (grond.zonderGeometrie
         ? (grond.zonderGeometrie === 1
           ? ' Eén pand droeg geen bruikbare contour en zit niet in de som.'
@@ -681,14 +729,47 @@ function voorbehoudBlok(t, voorbehoudVanDeAdapter) {
      daar staat wat de bron zelf niet waarmaakt, en dat hoort op het blad waar
      zijn getallen staan. */
   const eigen = zonderPunt(voorbehoudVanDeAdapter || '');
+  /* ==========================================================================
+     DIT BLOK ZEI DRIE DINGEN TWEE KEER, WOORDELIJK
+     --------------------------------------------------------------------------
+     DE GRENDEL BESTOND AL, maar hij stond op één van de drie zinnen. Gemeten
+     op de gebiedsrapportage Arnhem van 5 december 2026 stond er letterlijk,
+     binnen één voorbehoud van 51 mm:
+
+       "Elk getal in dit profiel is in dít gebied geteld en draagt erbij over
+        hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden
+        — geen kencijfer uit een ander gebied en geen steekproef die naar dit
+        gebied is opgerekt. Een gebiedstelling is nooit een uitspraak over een
+        afzonderlijk pand. Elk getal op dit blad is in dít gebied geteld, en
+        elk getal draagt erbij over hoeveel panden het gaat. Waar wij niet
+        konden tellen, staat een streep met de reden — geen kencijfer uit een
+        andere bron en geen uitkomst van een groter gebied."
+
+     De eerste helft komt uit de adapter, de tweede uit dit bestand, en zij
+     zeggen hetzelfde. Alleen de slotzin over het afzonderlijke pand werd al
+     overgeslagen; de twee andere niet.
+
+     DE GRENDEL STAAT NU PER ZIN, en hij toetst de EIGENSCHAP en niet een vaste
+     formulering: zegt het voorbehoud van de adapter al dat er in dít gebied is
+     geteld, dan voegt dit bestand die zin niet toe; zegt het al wat er staat
+     waar niet geteld kon worden, dan evenmin. Zwijgt de adapter, dan staat
+     alles er nog — er verdwijnt dus geen mededeling, alleen een herhaling.
+     ====================================================================== */
+  const zegtAlGeteld = /in d[íi]t gebied (is |zijn )?geteld|in dit profiel is/i.test(eigen);
+  const zegtAlOnteld = /konden tellen|niet geteld|staat de reden|staat een streep/i.test(eigen);
   return {
     soort: 'voorbehoud',
     kop: 'Waar dit blad op rust',
     tekst:
       (eigen ? `${eigen}. ` : '')
-      + 'Elk getal op dit blad is in dít gebied geteld, en elk getal draagt erbij over hoeveel '
-      + 'panden het gaat. Waar wij niet konden tellen, staat een streep met de reden — geen '
-      + 'kencijfer uit een andere bron en geen uitkomst van een groter gebied. '
+      + (zegtAlGeteld
+        ? ''
+        : 'Elk getal op dit blad is in dít gebied geteld, en elk getal draagt erbij over hoeveel '
+          + 'panden het gaat. ')
+      + (zegtAlOnteld
+        ? ''
+        : 'Waar wij niet konden tellen, staat een streep met de reden — geen kencijfer uit een '
+          + 'andere bron en geen uitkomst van een groter gebied. ')
       + (t.omhullend
         ? 'LET OP: deze telling loopt over de omhullende rechthoek om het gebied en bevat daardoor '
           + 'panden die erbuiten liggen. De getallen zijn dus te hoog, en hoeveel te hoog weten wij '
@@ -864,13 +945,21 @@ export function gebiedModule(feiten, ctx = {}) {
   const bouwjaarvoorbehoud = bouwjaarUit && bouwjaarUit.soort !== 'tabel' ? bouwjaarUit : null;
   const datakwaliteitsstappen = stappenBlok(grond);
 
+  /* DE OPPERVLAKTABEL VOLGT HAAR EIGEN INHOUD. Zie de toelichting bij
+     `oppervlakHeeftWaarde()`: met een gemeten som draagt zij kerncijfers en
+     blijft zij in de kern; zonder som draagt zij uitsluitend de technische
+     reden waarom er niets staat, en die staat voluit in het voorbehoud
+     eronder. */
+  const oppervlak = oppervlakBlok(w, grond);
+  const oppervlakInKern = oppervlakHeeftWaarde(w, grond);
+
   const blokken = [
     kerncijfersBlok(w, t, grond),
     kaartBlok(feiten),
     bouwjaarvoorbehoud,
     bouwjaarGrafiek(w, t),
     gebruiksfunctieBlok(w, t),
-    oppervlakBlok(w, grond),
+    oppervlakInKern ? oppervlak : null,
     zonBlok(grond),
     voorbehoudBlok(t, a.voorbehoud),
   ].filter(Boolean);
@@ -895,7 +984,14 @@ export function gebiedModule(feiten, ctx = {}) {
     status: MODULESTATUS.GEREED,
     blokken,
     bronnen,
-    bijlage: bijlage(w, t, grond, [bouwjaartabel, datakwaliteitsstappen].filter(Boolean)),
+    bijlage: bijlage(w, t, grond, [
+      bouwjaartabel,
+      /* VOORAAN IN DE BIJLAGE WANNEER ZIJ DE KERN HEEFT VERLATEN: zij hoort
+         bij de twee cijfers die zij had moeten dragen, en niet achter de
+         bouwjaarverdeling. */
+      oppervlakInKern ? null : oppervlak,
+      datakwaliteitsstappen,
+    ].filter(Boolean)),
   };
 }
 
