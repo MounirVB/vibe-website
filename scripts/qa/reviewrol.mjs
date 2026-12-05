@@ -48,15 +48,36 @@
                            toetsbestand bestaat
      HERSTELD_ZONDER_BEWIJS  het register zegt opgelost maar noemt geen
                            bestaand toetsbestand — §66 vraagt juist die toets
+     HERSTELD_TOETS_ROOD   het toetsbestand bestaat EN is opnieuw gedraaid EN
+                           hij faalt — zie de derde helft hieronder
      OPEN                  het register zegt open of extern geblokkeerd
      NIET_VERANTWOORD      de bevinding staat in een rapport en NIET in het
                            register
 
-   DE VIERDE IS DE BELANGRIJKSTE, want zij maakt de poort FAIL-CLOSED: een
-   nieuwe kritieke bevinding in een reviewrapport valt automatisch buiten het
-   register en wordt een gat. De identiteit komt uit de KOPREGEL van de
+   NIET_VERANTWOORD IS DE BELANGRIJKSTE, want zij maakt de poort FAIL-CLOSED:
+   een nieuwe kritieke bevinding in een reviewrapport valt automatisch buiten
+   het register en wordt een gat. De identiteit komt uit de KOPREGEL van de
    bevinding in het rapport en niet uit het register, dus het register kan
    zichzelf niet volledig verklaren.
+
+   ════════ EN DE DERDE HELFT: "HERHAAL RELEVANTE TESTS NA REPARATIE" ════════
+   §66 vraagt dat letterlijk, en het acceptatiecriterium van ACC-06 zegt het na:
+   *"bevestigde kritieke bevindingen hersteld EN DE BETROKKEN TOETSEN OPNIEUW
+   GEDRAAID"*. Tot 5 december 2026 mat deze rol daarvan niets. `existsSync()`
+   is het enige wat zij deed, en dat is een LEZING van de bestandsnaam en geen
+   meting van de toets: een toetsbestand dat bestaat en rood is, dat leeg is,
+   of dat op zijn eerste import omvalt, kwam even goed door als HERSTELD.
+
+   `--hertoets` draait daarom elk genoemd toetsbestand ECHT opnieuw, in een
+   eigen proces (`node --test --test-reporter=tap <pad>`), en neemt de exitcode
+   van die loop als uitspraak. Een rood resultaat geeft HERSTELD_TOETS_ROOD en
+   `--streng` zakt erop.
+
+   DRIETALLIG, en dat is hier geen nettigheid: `toets_groen` is `true`, `false`
+   of `null`, waar `null` betekent NIET GEDRAAID. Zonder dat derde geval zou
+   "niet herdraaid" als groen lezen — precies de stille PASS die deze rol moet
+   voorkomen. Daarom eist `--streng` ook `--hertoets`: een herhaling die niet
+   is gedraaid, is geen herhaling die is geslaagd.
 
    EN HET REGISTER IS GEEN BEWIJS. Het zegt wat `reviewbevindingen.md` zegt;
    de rol CONTROLEERT zelf of het genoemde toetsbestand bestaat. Dat is het
@@ -68,12 +89,20 @@
 
    Draaien:
      node scripts/qa/reviewrol.mjs
-     node scripts/qa/reviewrol.mjs --streng   (exitcode 1 bij een gat, een
+     node scripts/qa/reviewrol.mjs --hertoets (draait elke genoemde toets
+                                               opnieuw; duurt zo lang als die
+                                               toetsen samen duren)
+     node scripts/qa/reviewrol.mjs --streng --hertoets
+                                              (exitcode 1 bij een gat, een
                                                NIET_VERANTWOORDe bevinding, een
-                                               herstelclaim zonder bewijs of
-                                               een OPEN kritieke bevinding)
+                                               herstelclaim zonder bewijs, een
+                                               OPEN kritieke bevinding, een
+                                               herhaalde toets die ROOD is, of
+                                               een herhaling die niet is
+                                               gedraaid)
    ========================================================================== */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -112,13 +141,19 @@ export const STAND = {
   NIET_GEREVIEWD: 'NIET_GEREVIEWD',
 };
 
-/** De vier standen van één kritieke bevinding. Zie de kop. */
+/** De vijf standen van één kritieke bevinding. Zie de kop. */
 export const HERSTEL = {
   HERSTELD: 'HERSTELD',
   ZONDER_BEWIJS: 'HERSTELD_ZONDER_BEWIJS',
+  TOETS_ROOD: 'HERSTELD_TOETS_ROOD',
   OPEN: 'OPEN',
   NIET_VERANTWOORD: 'NIET_VERANTWOORD',
 };
+
+/** De standen waarop `--streng` zakt. Geen daarvan is een geslaagde herhaling. */
+export const FAALSTANDEN = new Set([
+  HERSTEL.ZONDER_BEWIJS, HERSTEL.TOETS_ROOD, HERSTEL.OPEN, HERSTEL.NIET_VERANTWOORD,
+]);
 
 /** Welke standen in het register als een reparatie gelden. */
 const HERSTELSTANDEN = new Set(['OPGELOST', 'DEELS_OPGELOST']);
@@ -277,6 +312,92 @@ export function leesRegister(pad = REGISTERPAD, lees = readFileSync) {
   }
 }
 
+/* ============================================================================
+   DE HERHALING — "Herhaal relevante tests na reparatie"
+   ----------------------------------------------------------------------------
+   Het verschil met `existsSync` is het hele punt: dit draait de toets. De
+   exitcode van de loop is de uitspraak, want dat is het enige wat een
+   toetsloop zelf over zichzelf zegt; de aantallen eronder komen uit de
+   TAP-uitvoer en zijn voor het verslag.
+
+   NIET GEDRAAID IS GEEN UITSLAG. Komt de loop niet van de grond — geen node,
+   geen rechten, een signaal — dan is `groen` `null` en niet `false`. Een
+   kapotte meting is iets anders dan een rode toets, en wie die twee
+   gelijkstelt, leert niets van de uitslag.
+
+   EN ER STAAT GEEN TIJDSLIMIET OP. Een stopwatch is hier geen eis: deze
+   vierentwintig toetsen duren samen ruim twee minuten en een grens die dicht
+   tegen die gemeten duur ligt, valt om onder machinelast. Duurt een toets te
+   lang, dan is dat een bevinding voor de toets en niet voor deze rol.
+   ========================================================================== */
+
+/**
+ * Hoe een toetsbestand werkelijk wordt gedraaid. Apart zodat hij te vervangen is.
+ *
+ * `NODE_TEST_CONTEXT` GAAT ERUIT, en dat is geen nettigheid. Node zet die
+ * variabele in de omgeving van elk toetsbestand dat hij draait. Erft een
+ * kleinkind haar, dan denkt het dat het zélf een toetskind is: het schrijft
+ * geen TAP maar de interne V8-serialisatie naar zijn ouder, en het sluit af
+ * met exitcode 0 OOK ALS ER TOETSEN FALEN.
+ *
+ * GEMETEN OP 5 DECEMBER 2026 in de eigen regressietoets van deze laag: een
+ * toetsbestand dat niet eens laadt, kwam met `groen: true` terug zodra deze
+ * functie van binnen een toetsloop werd aangeroepen. Precies de vorm die deze
+ * rol moet uitsluiten — een poort die groen meldt omdat zij de verkeerde kant
+ * van zijn eigen omgeving leest.
+ */
+export function draaiToetsbestand(pad, { wortel = WORTEL } = {}) {
+  const begin = Date.now();
+  const omgeving = { ...process.env };
+  delete omgeving.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', pad], {
+    cwd: wortel, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: omgeving,
+  });
+  const duur_ms = Date.now() - begin;
+  /* `r.error` of een signaal betekent dat de loop NIET is gedraaid. Dan is er
+     niets gemeten, en `null` zegt dat. */
+  if (r.error || r.signal || typeof r.status !== 'number') {
+    return {
+      gedraaid: false,
+      groen: null,
+      exitcode: r.status ?? null,
+      toetsen: null,
+      gefaald: null,
+      duur_ms,
+      reden: r.error ? String(r.error.message) : r.signal ? `signaal ${r.signal}` : 'geen exitcode',
+    };
+  }
+  const uit = `${r.stdout || ''}\n${r.stderr || ''}`;
+  const getal = (p) => { const m = p.exec(uit); return m ? Number(m[1]) : null; };
+  return {
+    gedraaid: true,
+    groen: r.status === 0,
+    exitcode: r.status,
+    toetsen: getal(/^# tests (\d+)$/m),
+    gefaald: getal(/^# fail (\d+)$/m),
+    duur_ms,
+    reden: r.status === 0 ? null : 'de toetsloop gaf een exitcode die niet nul is',
+  };
+}
+
+/**
+ * Een hertoetser die elk pad ÉÉN keer draait.
+ *
+ * Vierentwintig toetsbestanden dekken dertig bevindingen: zes paden worden door
+ * twee bevindingen genoemd. Zonder deze onthouding zou `eenheid-van-rekenen`
+ * vier keer draaien, en dan meet de rol dezelfde toets vier keer in plaats van
+ * dertig bevindingen één keer.
+ */
+export function maakHertoetser({ draai = draaiToetsbestand } = {}) {
+  const gezien = new Map();
+  const hertoetser = (pad) => {
+    if (!gezien.has(pad)) gezien.set(pad, draai(pad));
+    return gezien.get(pad);
+  };
+  hertoetser.gedraaide = gezien;
+  return hertoetser;
+}
+
 /**
  * De herstelstand van één kritieke bevinding.
  *
@@ -284,8 +405,11 @@ export function leesRegister(pad = REGISTERPAD, lees = readFileSync) {
  * @param {object|null} register
  * @param {(pad: string) => boolean} bestaat  de bewijscontrole, als parameter
  *   zodat zij te toetsen is zonder de bestanden van deze werkboom.
+ * @param {((pad: string) => object)|null} hertoetser  draait de genoemde toets
+ *   opnieuw. ONTBREEKT HIJ, dan is de herhaling NIET GEMETEN — `toets_groen`
+ *   wordt `null` en de stand blijft wat zij zonder herhaling was.
  */
-export function herstelstandVan(bevinding, register, bestaat) {
+export function herstelstandVan(bevinding, register, bestaat, hertoetser = null) {
   const ingang = register?.bevindingen?.find(
     (b) => b.gebied === bevinding.gebied && String(b.kenmerk).toUpperCase() === bevinding.kenmerk,
   ) || null;
@@ -296,6 +420,8 @@ export function herstelstandVan(bevinding, register, bestaat) {
       stand: null,
       bewijs: null,
       bewijs_bestaat: null,
+      toets_groen: null,
+      toets_uitslag: null,
       waarom: register
         ? 'deze kritieke bevinding staat in het reviewrapport en NIET in '
           + 'scripts/qa/kritieke-bevindingen.json; niemand heeft haar verantwoord'
@@ -317,23 +443,42 @@ export function herstelstandVan(bevinding, register, bestaat) {
       bevindingsnummer: ingang.bevinding ?? null,
       bewijs: ingang.bewijs ?? null,
       bewijs_bestaat: bewijsBestaat,
+      /* Een OPEN bevinding wordt niet herdraaid: haar toets is geen
+         herstelbewijs, en een groene toets naast een openstaande bevinding mag
+         haar niet hersteld laten lijken. */
+      toets_groen: null,
+      toets_uitslag: null,
       waarom: ingang.waarom || 'het register noemt geen reden',
     };
   }
+  /* DE HERHALING DIE §66 VRAAGT. Alleen zinvol als er een bestand IS; zonder
+     bestand is de claim al zonder bewijs. `null` is hier NIET GEDRAAID. */
+  const uitslag = hertoetser && bewijsBestaat === true ? hertoetser(ingang.bewijs) : null;
+  const toetsGroen = uitslag ? uitslag.groen ?? null : null;
+  const herstel = bewijsBestaat !== true
+    ? HERSTEL.ZONDER_BEWIJS
+    : toetsGroen === false ? HERSTEL.TOETS_ROOD : HERSTEL.HERSTELD;
   return {
     ...bevinding,
-    herstel: bewijsBestaat === true ? HERSTEL.HERSTELD : HERSTEL.ZONDER_BEWIJS,
+    herstel,
     stand: ingang.stand,
     bevindingsnummer: ingang.bevinding ?? null,
     bewijs: ingang.bewijs ?? null,
     bewijs_bestaat: bewijsBestaat,
-    waarom: bewijsBestaat === true
+    toets_groen: toetsGroen,
+    toets_uitslag: uitslag,
+    waarom: herstel === HERSTEL.HERSTELD
       ? (ingang.waarom || 'het register noemt geen reden')
-      : `het register meldt ${ingang.stand} maar `
-        + (ingang.bewijs
-          ? `het genoemde toetsbestand bestaat niet: ${ingang.bewijs}`
-          : 'noemt geen toetsbestand')
-        + ` — §66 vraagt juist die toets. ${ingang.waarom || ''}`.trimEnd(),
+      : herstel === HERSTEL.TOETS_ROOD
+        ? `het register meldt ${ingang.stand} en het toetsbestand bestaat, maar de toets is `
+          + `OPNIEUW GEDRAAID en faalt: ${uitslag.gefaald ?? '?'} van ${uitslag.toetsen ?? '?'} `
+          + `rood (exitcode ${uitslag.exitcode}). §66 vraagt de herhaling na reparatie, en dit `
+          + 'is de uitslag daarvan'
+        : `het register meldt ${ingang.stand} maar `
+          + (ingang.bewijs
+            ? `het genoemde toetsbestand bestaat niet: ${ingang.bewijs}`
+            : 'noemt geen toetsbestand')
+          + ` — §66 vraagt juist die toets. ${ingang.waarom || ''}`.trimEnd(),
   };
 }
 
@@ -343,7 +488,7 @@ function bestandVoor(gebied, namen) {
   return treffer ? join(MAP, treffer) : null;
 }
 
-export function rol({ register = leesRegister(), bestaat = existsSync } = {}) {
+export function rol({ register = leesRegister(), bestaat = existsSync, hertoetser = null } = {}) {
   const namen = existsSync(MAP) ? readdirSync(MAP) : [];
   return GEBIEDEN.map((g) => {
     const pad = bestandVoor(g, namen);
@@ -357,25 +502,128 @@ export function rol({ register = leesRegister(), bestaat = existsSync } = {}) {
       stand: gelezen.oordeel ? STAND.GEREVIEWD : STAND.ZONDER_OORDEEL,
       ...gelezen,
       /* DE KOPPELING. Per kritieke bevinding uit DIT rapport de stand uit het
-         register, met de bewijscontrole erbij. */
+         register, met de bewijscontrole erbij — en, als er een hertoetser is,
+         de uitslag van de HERHAALDE toets. */
       herstel: gelezen.kritiek.map(
-        (k) => herstelstandVan({ gebied: g.nr, kenmerk: k.kenmerk, kop: k.kop }, register, bestaat),
+        (k) => herstelstandVan(
+          { gebied: g.nr, kenmerk: k.kenmerk, kop: k.kop }, register, bestaat, hertoetser,
+        ),
       ),
     };
   });
 }
 
-/** De herstelstand over alle gebieden, geteld per stand. */
+/**
+ * De herstelstand over alle gebieden, geteld per stand.
+ *
+ * `herhaald` is DRIETALLIG geteld: groen, rood en niet gedraaid. Dat derde
+ * getal moet zichtbaar blijven, want anders leest een rol die zonder
+ * `--hertoets` is gedraaid als een rol waarin alles groen was.
+ */
 export function herstelsamenvatting(r) {
   const alle = r.flatMap((g) => g.herstel || []);
   const per = Object.fromEntries(Object.values(HERSTEL).map((h) => [h, 0]));
   for (const b of alle) per[b.herstel] += 1;
-  return { alle, per, totaal: alle.length };
+  const herhaald = {
+    groen: alle.filter((b) => b.toets_groen === true).length,
+    rood: alle.filter((b) => b.toets_groen === false).length,
+    niet_gedraaid: alle.filter((b) => (b.toets_groen ?? null) === null).length,
+  };
+  const bestanden = [...new Set(alle.filter((b) => b.toets_uitslag).map((b) => b.bewijs))];
+  /* DE STAND UIT HET REGISTER APART GETELD. `HERSTELD` dekt OPGELOST en
+     DEELS_OPGELOST, en dat verschil mag niet in één getal verdwijnen: "alle 30
+     hersteld" leest anders dan "28 opgelost en 2 half". */
+  const perRegisterstand = Object.create(null);
+  for (const b of alle) {
+    const k = b.stand || 'GEEN INGANG';
+    perRegisterstand[k] = (perRegisterstand[k] || 0) + 1;
+  }
+  return {
+    alle, per, totaal: alle.length, herhaald,
+    herhaalde_bestanden: bestanden.length,
+    per_registerstand: perRegisterstand,
+  };
+}
+
+/* ============================================================================
+   HET OORDEEL ALS FUNCTIE, EN NIET ALS LOSSE TEKST IN DE UITVOER
+   ----------------------------------------------------------------------------
+   Dit stond eerder alleen in het uitvoerblok onderaan, en daardoor was het
+   enige wat deze poort BESLUIT het enige wat niemand kon toetsen. Nu is het
+   een functie met een `faalt`, en de CLI drukt haar af.
+   ========================================================================== */
+export function poortoordeel(r, { register, samenvatting, hertoetsGevraagd = false } = {}) {
+  const h = samenvatting ?? herstelsamenvatting(r);
+  const gereviewd = r.filter((g) => g.stand === STAND.GEREVIEWD);
+  const gaten = r.filter((g) => g.stand === STAND.NIET_GEREVIEWD);
+  const zonder = r.filter((g) => g.stand === STAND.ZONDER_OORDEEL);
+  const kritiekTotaal = gereviewd.reduce((s, g) => s + (g.ernst?.KRITIEK || 0), 0);
+  const slecht = Object.entries(h.per)
+    .filter(([stand, n]) => n > 0 && FAALSTANDEN.has(stand))
+    .map(([stand, n]) => `${n} ${stand}`);
+
+  if (gaten.length || zonder.length) {
+    return {
+      faalt: true,
+      oordeel: `DEELS — ${gereviewd.length}/${GEBIEDEN.length} gereviewd, `
+        + `${gaten.length + zonder.length} zonder oordeel`,
+    };
+  }
+  if (!register) {
+    return {
+      faalt: true,
+      oordeel: `REVIEWDEKKING VOLLEDIG, HERSTEL NIET GEMETEN — ${gereviewd.length}/`
+        + `${GEBIEDEN.length} gereviewd, ${kritiekTotaal} kritiek, geen herstelregister`,
+    };
+  }
+  if (slecht.length) {
+    return {
+      faalt: true,
+      oordeel: `BEVINDINGEN — van de ${h.totaal} kritieke: ${h.per[HERSTEL.HERSTELD]} hersteld `
+        + `met bewijs, ${slecht.join(', ')}`,
+    };
+  }
+  /* ALLES VERANTWOORD. Maar "verantwoord" en "herhaald" zijn twee dingen: §66
+     vraagt de herhaling, en zonder `--hertoets` is die NIET GEDRAAID. Dat is
+     geen groen, en het oordeel zegt dat met zoveel woorden. */
+  if (!hertoetsGevraagd) {
+    return {
+      faalt: true,
+      oordeel: `REVIEWDEKKING VOLLEDIG, HERHALING NIET GEDRAAID — ${gereviewd.length}/`
+        + `${GEBIEDEN.length} gereviewd en alle ${h.totaal} kritieke bevindingen verantwoord `
+        + 'met een BESTAAND toetsbestand; §66 vraagt ook de herhaling na reparatie en die is '
+        + 'niet gemeten (draai met --hertoets)',
+    };
+  }
+  if (h.herhaald.niet_gedraaid > 0) {
+    return {
+      faalt: true,
+      oordeel: `HERHALING INCOMPLEET — ${h.herhaald.groen} van de ${h.totaal} kritieke `
+        + `bevindingen heeft een HERDRAAIDE groene toets, ${h.herhaald.niet_gedraaid} is niet `
+        + 'gedraaid',
+    };
+  }
+  return {
+    faalt: false,
+    oordeel: `VOLLEDIG — ${gereviewd.length}/${GEBIEDEN.length} gereviewd, alle ${h.totaal} `
+      + `kritieke bevindingen verantwoord en alle ${h.herhaalde_bestanden} betrokken `
+      + 'toetsbestanden OPNIEUW GEDRAAID en groen',
+  };
 }
 
 /* ------------------------------------------------------------------ uitvoer */
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const r = rol();
+  const HERTOETS = process.argv.includes('--hertoets');
+  /* De hertoetser draait ECHTE toetsloops in subprocessen. Hij staat achter een
+     vlag omdat die loops samen minuten duren; zonder de vlag is de herhaling
+     NIET GEDRAAID, en het eindoordeel zegt dat. */
+  const hertoetser = HERTOETS ? maakHertoetser() : null;
+  if (HERTOETS) {
+    console.log('--hertoets: elke genoemde toets wordt OPNIEUW GEDRAAID; dit duurt zo lang');
+    console.log('            als die toetsen samen duren.');
+    console.log('');
+  }
+  const r = rol({ hertoetser });
   const breed = Math.max(...GEBIEDEN.map((g) => g.naam.length));
 
   console.log('DE REVIEWROL — de negentien gebieden van §66');
@@ -468,6 +716,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (!n) continue;
       console.log(`  ${stand.padEnd(22)} ${String(n).padStart(2)} van de ${h.totaal}`);
     }
+    /* En waaruit die HERSTELD is opgebouwd. Een DEELS_OPGELOST hoort niet in
+       hetzelfde getal te verdwijnen als een OPGELOST. */
+    console.log(`  waarvan, volgens het register: ${Object.entries(h.per_registerstand)
+      .map(([k, n]) => `${n} ${k}`).join(', ')}`);
     /* ELKE BEVINDING DIE NIET SCHOON HERSTELD IS, STAAT ER VOLUIT. Een
        openstaande of onverantwoorde kritieke bevinding die alleen in een
        JSON-bestand staat, bestaat in de praktijk niet — dezelfde regel waarmee
@@ -483,38 +735,40 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         + (b.bewijs_bestaat === null ? ' — NIET GECONTROLEERD' : b.bewijs_bestaat ? ' — bestaat' : ' — BESTAAT NIET'));
       console.log(`     ${b.waarom}`);
     }
+
+    /* ======================================================================
+       DE HERHALING, DRIETALLIG GETELD
+       ----------------------------------------------------------------------
+       `niet_gedraaid` staat er als eigen getal en niet als restpost. Zonder
+       --hertoets is dat het volle aantal, en dan hoort de lezer te zien dat
+       hier NIETS is herhaald in plaats van dat er niets rood was.
+       ==================================================================== */
+    console.log('');
+    console.log(`  HERHAALDE TOETSEN  groen ${h.herhaald.groen}, rood ${h.herhaald.rood}, `
+      + `NIET GEDRAAID ${h.herhaald.niet_gedraaid} (van de ${h.totaal} bevindingen)`);
+    if (h.herhaalde_bestanden) {
+      const tijd = h.alle
+        .filter((b) => b.toets_uitslag)
+        .reduce((s, b) => { s.set(b.bewijs, b.toets_uitslag.duur_ms); return s; }, new Map());
+      const totaal = [...tijd.values()].reduce((a, b) => a + b, 0);
+      console.log(`                     ${h.herhaalde_bestanden} toetsbestand(en) werkelijk `
+        + `gedraaid, samen ${(totaal / 1000).toFixed(1)} s`);
+    } else {
+      console.log('                     --hertoets is niet gegeven: §66 vraagt "herhaal relevante');
+      console.log('                     tests na reparatie" en die herhaling is hier NIET GEMETEN');
+    }
   }
   console.log('');
 
   /* Een gat is geen bevinding en geen PASS. Het eindoordeel zegt daarom BEIDE
-     getallen en trekt er geen gemiddelde van.
-
-     EN HET KRITIEKE GETAL ALLEEN IS NIET MEER HET OORDEEL. Dat getal komt uit
-     de reviewRAPPORTEN en die veranderen niet als er wordt gerepareerd; een
-     oordeel dat eraan hangt, kan nooit groen worden. Wat er nu telt is of elke
-     kritieke bevinding VERANTWOORD is: hersteld met een bestaande toets, of
-     open met een reden. */
-  const onverantwoord = h.per[HERSTEL.NIET_VERANTWOORD];
-  const zonderBewijs = h.per[HERSTEL.ZONDER_BEWIJS];
-  const nogOpen = h.per[HERSTEL.OPEN];
-  const oordeel = gaten.length || zonder.length
-    ? `DEELS — ${gereviewd.length}/${GEBIEDEN.length} gereviewd, ${gaten.length + zonder.length} zonder oordeel`
-    : !register
-      ? `REVIEWDEKKING VOLLEDIG, HERSTEL NIET GEMETEN — ${gereviewd.length}/${GEBIEDEN.length} gereviewd, `
-        + `${kritiek.reduce((s, g) => s + g.ernst.KRITIEK, 0)} kritiek, geen herstelregister`
-      : (onverantwoord || zonderBewijs || nogOpen)
-        ? `BEVINDINGEN — van de ${h.totaal} kritieke: ${h.per[HERSTEL.HERSTELD]} hersteld met bewijs, `
-          + `${zonderBewijs} hersteld ZONDER bewijs, ${nogOpen} open, ${onverantwoord} niet verantwoord`
-        : `VOLLEDIG — ${gereviewd.length}/${GEBIEDEN.length} gereviewd en alle ${h.totaal} kritieke `
-          + 'bevindingen hersteld met een bestaande toets';
+     getallen en trekt er geen gemiddelde van. Zie `poortoordeel()` hierboven;
+     de CLI drukt alleen af wat die functie besluit, zodat het besluit
+     toetsbaar is zonder dit proces te starten. */
+  const { oordeel, faalt } = poortoordeel(r, {
+    register, samenvatting: h, hertoetsGevraagd: HERTOETS,
+  });
   console.log(`EINDOORDEEL REVIEWROL = ${oordeel}`);
 
   const STRENG = process.argv.includes('--streng');
-  /* FAIL-CLOSED OP DE DRIE DIE ERTOE DOEN, en niet meer op het ruwe
-     kritiekgetal: een gerepareerde bevinding hoort de poort te laten zakken,
-     een onverantwoorde niet. */
-  process.exit(
-    STRENG && (gaten.length || zonder.length || !register || onverantwoord || zonderBewijs || nogOpen)
-      ? 1 : 0,
-  );
+  process.exit(STRENG && faalt ? 1 : 0);
 }

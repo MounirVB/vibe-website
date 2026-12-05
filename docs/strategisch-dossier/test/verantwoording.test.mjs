@@ -24,7 +24,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   KLASSEN, PAKKETTEN, UITSLUITINGEN_26, SONDESOORTEN, RONDECOMMITS,
-  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN, REQUIREMENT_ZONDER_GAT,
+  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN, REQUIREMENT_ZONDER_GAT, VERVALLEN_ZONDER_GAT,
   verantwoord, controleer, verouderd, draaiSonde,
 } from '../verantwoording.mjs';
 import { REGISTER, CLUSTERS, boekhouding } from '../gaten/herkomst.mjs';
@@ -528,15 +528,32 @@ describe('de dekking, en de andere kant op', () => {
   test('elk OPEN requirement zonder gat draagt een reden waar zijn diepte dan staat', () => {
     /* Dit is de omgekeerde richting van scopedekking.md, en zij klopte niet.
        Dat document zegt dat elk gat aan een requirement hangt — waar — maar
-       niet dat elk OPEN requirement een gat heeft. ACC-06 heeft er geen, en
+       niet dat elk OPEN requirement een gat heeft. ACC-06 had er geen, en
        zonder reden zou "303 gaten" als de volledige diepte lezen terwijl er een
-       requirement buiten valt. */
+       requirement buiten valt.
+
+       ───────── DEZE TOETS PINDE EEN AANTAL EN MEET NU DE EIGENSCHAP ─────────
+       Hij eiste `open_zonder_gat.length >= 1` en droeg in zijn eigen melding de
+       instructie wat er moest gebeuren zodra dat nul werd: *"dan is deze
+       controle leeg en hoort de redentabel mee te bewegen"*. Op 5 december 2026
+       is dat gebeurd — ACC-06 ging naar LOKAAL_OPERATIONEEL — en toen was de
+       toets rood op precies de reparatie die hij moest bewaken. Dat is de vorm
+       die deze repository die dag vier keer heeft gezien.
+
+       WAT HIJ WIL WETEN is dat de twee kanten GELIJK OPLOPEN: zoveel open
+       requirements zonder gat, zoveel redenen. Die eigenschap is waar bij één,
+       bij vijf en bij nul, en zij vuurt zodra er een reden ontbreekt of een
+       reden blijft staan voor iets wat niet meer open is. */
     assert.deepEqual(V.open_zonder_gat_en_zonder_reden, [],
       'dit requirement staat op GEDEELTELIJK en draagt geen enkel gat in het register, zonder dat er '
       + 'staat waar zijn diepte dan wél staat');
-    assert.ok(V.open_zonder_gat.length >= 1,
-      'er is geen open requirement zonder gat meer; dan is deze controle leeg en hoort de redentabel '
-      + 'mee te bewegen');
+    assert.equal(
+      Object.keys(REQUIREMENT_ZONDER_GAT).length, V.open_zonder_gat.length,
+      `de redentabel draagt ${Object.keys(REQUIREMENT_ZONDER_GAT).length} regels terwijl er `
+      + `${V.open_zonder_gat.length} open requirements zonder gat zijn; die twee horen gelijk op te `
+      + 'lopen. Is de tabel leeg omdat er geen open requirement zonder gat meer is, dan hoort de '
+      + 'vervallen reden in VERVALLEN_ZONDER_GAT te staan en niet verdwenen te zijn.',
+    );
   });
 
   test('een reden bij een requirement dat NIET meer open is, valt op', () => {
@@ -552,13 +569,27 @@ describe('de dekking, en de andere kant op', () => {
     assert.deepEqual(V.reden_zonder_grond, []);
   });
 
-  test('en de reden van ACC-06 wijst naar registers die BESTAAN', () => {
-    /* Een reden die naar een ander register verwijst, is alleen een reden als
-       dat register er is. */
-    for (const pad of ['docs/strategisch-dossier/reviewbevindingen.md', 'scripts/qa/reviewrol.mjs']) {
-      assert.ok(REQUIREMENT_ZONDER_GAT['ACC-06'].includes(pad),
-        `de reden van ACC-06 noemt ${pad} niet meer`);
-      assert.ok(existsSync(resolve(WORTEL, pad)), `${pad} bestaat niet`);
+  test('en een VERVALLEN reden is niet stil weg: hij noemt nog zijn registers', () => {
+    /* De NET-01-behandeling: een reden die vervalt wordt vervallen VERKLAARD en
+       niet verwijderd, zodat te zien blijft DAT hij er was. En een reden die
+       naar een ander register verwijst, is alleen een reden als dat register er
+       is — ook als historie. */
+    assert.ok(Object.keys(VERVALLEN_ZONDER_GAT).length >= 1,
+      'er is geen enkele vervallen reden meer; dan is niet meer te zien dat de tabel ooit gevuld was');
+    for (const [id, grond] of Object.entries(VERVALLEN_ZONDER_GAT)) {
+      assert.match(grond, /VERVALLEN op \d{1,2} \w+ \d{4}/,
+        `${id} is vervallen verklaard zonder dag`);
+      const r = REQUIREMENTS.find((x) => x.id === id);
+      assert.ok(r, `${id} is vervallen verklaard en staat niet in de matrix`);
+      assert.notEqual(r.status, 'GEDEELTELIJK',
+        `${id} is vervallen verklaard en staat nog op GEDEELTELIJK; dan hoort zijn reden te LEVEN`);
+      assert.ok(!REQUIREMENT_ZONDER_GAT[id],
+        `${id} staat in beide tabellen; dan is niet te zien welke de levende is`);
+      /* Elk pad dat de grond noemt, bestaat. */
+      for (const m of grond.matchAll(/[\w./-]+\.(?:mjs|md|json)/g)) {
+        if (!m[0].includes('/')) continue;
+        assert.ok(existsSync(resolve(WORTEL, m[0])), `${id} noemt ${m[0]} en dat bestaat niet`);
+      }
     }
   });
 });
