@@ -409,6 +409,85 @@ git show --stat 23def60 | head
 Rouleren is de terugval én de voorkeursweg. Een herschreven historie zonder
 rotatie laat de sleutel geldig.
 
+### DE METING VAN 5 DECEMBER 2026
+
+> **DEZE SECTIE STAAT MET OPZET VÓÓR HET RUNBOOK EN NIET ERIN.**
+> `scripts/release/rotatie.mjs` leest het runbookblok vanaf zijn eigen kop, en
+> eist dat ELK repositorypad daarbinnen de sleutel `RAPPORT_BEHEER_SLEUTEL`
+> werkelijk leest — anders zet een pad in het runbook een lezer bij een rotatie
+> op een dwaalspoor. Mijn eerste versie zette deze meting ONDER het runbook; de
+> poort ging daarop rood met *"overbodige paden:
+> scripts/release/historieregister.mjs"*, en dat was terecht, want dat bestand
+> leest die sleutel niet. De poort deed precies zijn werk, dus is de tekst
+> verplaatst en niet de poort verruimd.
+>
+> **EN DAARNA GING ZIJ NÓG EEN KEER ROOD, op een subtielere manier.** Deze
+> aantekening noemde de kop van het runbook LETTERLIJK, tussen accenten. De
+> poort zoekt die kop met `indexOf`, dus begon het "runbookblok" bij mijn eigen
+> aantekening — zeven regels boven de echte kop — en nam de paden daaruit mee.
+> Een poort die zijn eigen beschrijving leest, meet niets; dat is in deze
+> repository twaalf keer de oorzaak geweest. De kop staat hier daarom in woorden
+> en niet als citaat.
+
+**Stap 1 van het runbook is uitgevoerd.** `node scripts/release/secretaudit.mjs`,
+sectie 1:
+
+```
+beheersleutelbestand
+  pad            uitvoer/browserreizen/opslag/beheersleutel.txt
+  toegevoegd in  23def6058d22
+  nu getrackt    nee
+  nu op schijf   nee
+  genegeerd      ja
+  op remote tak  NEE — alleen lokaal
+  in origin/main nee
+  lokale takken  45
+  HEAD staat     230 commits voor op origin/main
+```
+
+Apart nagemeten, en met een CONTROLEPROEF erbij omdat een lege uitslag ook
+"er zijn geen remote refs" kan betekenen:
+
+```
+git for-each-ref refs/remotes/ | wc -l      -> 76 remote refs aanwezig
+git branch -r --contains 23def60            -> leeg
+git branch -r --contains a0534318           -> origin/main   (de controleproef)
+git merge-base --is-ancestor 23def60 origin/main -> geen voorouder
+```
+
+Zonder die controleproef op `a0534318` zou "leeg" niet te onderscheiden zijn
+van "niet gemeten". De remote is `https://github.com/MounirVB/vibe-website.git`.
+
+**CONCLUSIE: de sleutel is niet openbaar.** Rotatie is daarmee een
+voorzorgsmaatregel en geen onmiddellijke productievoorwaarde — precies het
+onderscheid dat stap 1 moet maken. Wat blokkerend blijft, is de PUSH: één push
+van een tak die `23def60` bevat, maakt de sleutel onmiddellijk openbaar, en
+`.github/workflows/poort.yml` zegt over deze repository dat zij publiek is.
+
+**Het runbook is compleet.** `node scripts/release/rotatie.mjs` →
+`UITSLAG = RUNBOOK COMPLEET`: 5 lezers van de sleutel in de code, alle vijf in
+stap 4, plus 1 lezer buiten de lijst met zijn reden (een toets die zijn eigen
+synthetische waarde zet), en alle negen stappen aanwezig.
+
+**De twee inhoudstreffers zijn beoordeeld.** De regel hierboven noemt "de twee
+verbindingsvormen in oudere intelligence-toetsfixtures". Die stonden sinds hun
+ontdekking OPEN, en zij konden niet anders: de vrijgavemarkering van
+`secretaudit.mjs` staat IN de regel, en een regel in de historie is
+onveranderlijk. `scripts/release/historieregister.mjs` is daarom de plek
+geworden waar een oordeel over een historische blob landt — per combinatie van
+commit, pad en soort, met de grond en met hoe het is gemeten. Beide zijn
+**SYNTHETISCH**: het zijn fixtures die bewijzen dat een wachtwoord in een
+logregel wordt afgeschermd. `node scripts/release/historieoordeel.mjs` →
+`ELKE HISTORIETREFFER IS BEOORDEELD — geen rotatie nodig`.
+
+**En er is nu een weg om deze voorwaarde te omzeilen zonder iets te
+vernietigen.** `node scripts/release/schonebranch.mjs` bouwt een WORTELCOMMIT
+zonder ouder uit de §45-classificatie. Geen ouder betekent geen voorouders, dus
+`23def60` is daar geen voorouder — gemeten, controle 4 en 5. De
+ontwikkelhistorie blijft volledig intact op de ontwikkelbranch. Dat is weg 3
+naast de twee hieronder, en de enige die geen expliciete opdracht tot
+vernietiging vraagt.
+
 ### ROTATIE-RUNBOOK — zeven stappen, met per stap de controle
 
 §43 vraagt: *"Bereid de daadwerkelijke productiesleutelrotatie volledig voor."*
@@ -523,66 +602,6 @@ dat `dev-server.mjs` buiten de boom schrijft, mag weg.
 
 ---
 
-### DE METING VAN 5 DECEMBER 2026
-
-**Stap 1 van het runbook is uitgevoerd.** `node scripts/release/secretaudit.mjs`,
-sectie 1:
-
-```
-beheersleutelbestand
-  pad            uitvoer/browserreizen/opslag/beheersleutel.txt
-  toegevoegd in  23def6058d22
-  nu getrackt    nee
-  nu op schijf   nee
-  genegeerd      ja
-  op remote tak  NEE — alleen lokaal
-  in origin/main nee
-  lokale takken  45
-  HEAD staat     230 commits voor op origin/main
-```
-
-Apart nagemeten, en met een CONTROLEPROEF erbij omdat een lege uitslag ook
-"er zijn geen remote refs" kan betekenen:
-
-```
-git for-each-ref refs/remotes/ | wc -l      -> 76 remote refs aanwezig
-git branch -r --contains 23def60            -> leeg
-git branch -r --contains a0534318           -> origin/main   (de controleproef)
-git merge-base --is-ancestor 23def60 origin/main -> geen voorouder
-```
-
-Zonder die controleproef op `a0534318` zou "leeg" niet te onderscheiden zijn
-van "niet gemeten". De remote is `https://github.com/MounirVB/vibe-website.git`.
-
-**CONCLUSIE: de sleutel is niet openbaar.** Rotatie is daarmee een
-voorzorgsmaatregel en geen onmiddellijke productievoorwaarde — precies het
-onderscheid dat stap 1 moet maken. Wat blokkerend blijft, is de PUSH: één push
-van een tak die `23def60` bevat, maakt de sleutel onmiddellijk openbaar, en
-`.github/workflows/poort.yml` zegt over deze repository dat zij publiek is.
-
-**Het runbook is compleet.** `node scripts/release/rotatie.mjs` →
-`UITSLAG = RUNBOOK COMPLEET`: 5 lezers van de sleutel in de code, alle vijf in
-stap 4, plus 1 lezer buiten de lijst met zijn reden (een toets die zijn eigen
-synthetische waarde zet), en alle negen stappen aanwezig.
-
-**De twee inhoudstreffers zijn beoordeeld.** De regel hierboven noemt "de twee
-verbindingsvormen in oudere intelligence-toetsfixtures". Die stonden sinds hun
-ontdekking OPEN, en zij konden niet anders: de vrijgavemarkering van
-`secretaudit.mjs` staat IN de regel, en een regel in de historie is
-onveranderlijk. `scripts/release/historieregister.mjs` is daarom de plek
-geworden waar een oordeel over een historische blob landt — per combinatie van
-commit, pad en soort, met de grond en met hoe het is gemeten. Beide zijn
-**SYNTHETISCH**: het zijn fixtures die bewijzen dat een wachtwoord in een
-logregel wordt afgeschermd. `node scripts/release/historieoordeel.mjs` →
-`ELKE HISTORIETREFFER IS BEOORDEELD — geen rotatie nodig`.
-
-**En er is nu een weg om deze voorwaarde te omzeilen zonder iets te
-vernietigen.** `node scripts/release/schonebranch.mjs` bouwt een WORTELCOMMIT
-zonder ouder uit de §45-classificatie. Geen ouder betekent geen voorouders, dus
-`23def60` is daar geen voorouder — gemeten, controle 4 en 5. De
-ontwikkelhistorie blijft volledig intact op de ontwikkelbranch. Dat is weg 3
-naast de twee hieronder, en de enige die geen expliciete opdracht tot
-vernietiging vraagt.
 
 ---
 
