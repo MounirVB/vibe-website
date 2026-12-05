@@ -358,6 +358,28 @@ export const METINGEN = [
       + 'run naloopt en een verouderde classificatie rood maakt',
   },
   {
+    /* DE NAMETING VAN DE TERUGMELDKETEN, en zij staat hier naast de
+       verantwoording omdat zij de ZWAKSTE grond daarin meet. Voor 203 van de
+       289 clusters rust de uitkomst op één feit — de ronde die het cluster
+       bezat heeft het niet teruggemeld — en de sonde eronder meet of de
+       integratiecommit van die ronde een voorouder van HEAD is. Dat is waar
+       voor alle 203 tegelijk en zegt over een individueel gat niets.
+
+       Gemeten op 5 december 2026: van twaalf nagemeten regels weerspreken
+       ZEVEN die keten. Eén daarvan — queueherstel, §60 post 8 — stond nog
+       helemaal open en is in dit pakket gebouwd.
+
+       Hij blokkeert WEL, en op hetzelfde punt als de verantwoording: niet op
+       het aantal open gaten, maar zodra een nameting zijn eigen sonde
+       tegenspreekt of zodra een cluster zijn laatste anker verliest. Een
+       nameting die stil veroudert, is erger dan geen nameting: zij leent de
+       stevigheid van een codemeting aan een tekst. */
+    naam: 'nameting', bestand: 'nameting-terugmeldketen.txt', blokkeert: true,
+    opdracht: ['docs/strategisch-dossier/gaten/nameting.mjs'],
+    wat: 'de terugmeldketen nagemeten: per nagemeten gat de uitkomst met zijn sonde, en per '
+      + 'terugmeldcluster of de grond in deze boom nog na te meten is',
+  },
+  {
     /* De gradatieclaim van het eindrapport tegen de centrale matrix. Hij staat
        hier omdat het pakket is wat de directie leest, en "technisch lokaal
        gereed" de uitspraak is waarop zij een uitrolbesluit baseert.

@@ -12,7 +12,48 @@ is de herkomst van de registers; wat de 303 gaten STAAN is een meting:
 ```
 node docs/strategisch-dossier/gaten/herkomst.mjs     # de keten en de boekhouding
 node docs/strategisch-dossier/verantwoording.mjs     # één uitkomst per gat, met sondes
+node docs/strategisch-dossier/gaten/nameting.mjs     # de terugmeldketen nagemeten op de code
 ```
+
+## De zwakste grond in de verantwoording, en hoe zwak
+
+Voor **203 van de 289 clusters** rust de uitkomst op de TERUGMELDKETEN: de
+werkstroom die het cluster bezat heeft het in ronde 1 of 2 niet teruggemeld, en
+de integratiecommit van die ronde staat in de historie. De sonde eronder meet of
+`56f12613` of `63144c97` een voorouder van HEAD is — **één feit voor
+tweehonderd regels**, waar voor alle 203 tegelijk, en over een individueel gat
+zegt het niets.
+
+`nameting.mjs` legt twaalf van die regels tegen de code. Gemeten op 5 december
+2026:
+
+| | aantal |
+|---|---|
+| nagemeten | 12 |
+| weerspreken de keten | **7** |
+| bevestigen de keten | 5 |
+| niet nagemeten | 191 |
+
+De twaalf zijn GESELECTEERD en geen steekproef: een machinale zoektocht koos de
+gaten waarvan de eigen toelichting een naam of term noemt die in de gevolgde
+code niet voorkomt. Zeven van twaalf is dus geen schatting voor de 203.
+
+Zes van de zeven staan nog open en zijn bij het pakket belegd dat het onderwerp
+bezit (security-en-release, scheduler-en-actualisatie, negen-commerciele-ingangen
+tweemaal, rapportkwaliteit tweemaal). De zevende — **G-87cb2fd4, queueherstel
+(§60 post 8)** — viel bij geen enkel pakket en is in dit pakket gebouwd:
+`api/rapport/wachtrijstaat.js`, met `api/test/wachtrijherstel.test.mjs` eronder.
+
+En de module heeft in dezelfde run één van haar EIGEN regels weerlegd:
+G-fc15bbb3 (§28 Digitale PR) stond er eerst als open, op grond van de tekst van
+het register. De sonde zei nee — het PR-proces staat sinds `5328519e` in
+`scripts/authority/pr/` met 33 groene toetsen.
+
+**Daarnaast meet zij per terugmeldcluster of de grond nog NA TE METEN is**: 157
+clusters noemen in hun eigen toelichting een bestand dat in deze boom bestaat, 5
+noemen uitsluitend bestanden die hier niet bestaan (elk met de reden in
+`ZONDER_ANKER`), en 41 noemen geen enkel bestand. Dat laatste is NIET GEMETEN en
+geen nul.
 
 ## De ontdubbeling, met traceerbaarheid
 
@@ -160,4 +201,5 @@ tussen tien gelijktijdige worktrees bleek.
 | `eenentwintig.json` | de requirement-id's waarop de analyses zijn gericht |
 | `extern-ronde2.json` | de blokkades die ronde 2 zelf heeft gemeten |
 | `herkomst.mjs` | **de keten**: de brug, de boekhouding, het ontdubbelverlies, de tegenspraken |
+| `nameting.mjs` | **de terugmeldketen nagemeten**: twaalf gaten tegen de code, en per cluster of zijn grond na te meten is |
 | `../verantwoording.mjs` | **de uitkomst per gat**, met een sonde die in elke run draait |

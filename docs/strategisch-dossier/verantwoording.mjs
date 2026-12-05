@@ -29,14 +29,20 @@
 
    ──────────────────────── VIER SOORTEN GROND ────────────────────────────────
    `grondsoort` zegt waar de grond VANDAAN komt, want dat bepaalt hoe stevig
-   hij is. Gemeten op 5 december 2026 staat de verdeling op 47 · 209 · 33 · 14:
+   hij is. Gemeten op 5 december 2026 staat de verdeling op 59 · 197 · 33 · 14 —
+   zij stond op 47 · 209 voordat `gaten/nameting.mjs` twaalf terugmeldregels
+   tegen de code legde en er zeven weersprak:
 
      CODEMETING      — in deze sessie op de code of de artefacten gemeten, met
                        de sonde die die meting in elke run herhaalt.
      TERUGMELDKETEN  — afgeleid uit de terugmeldregisters: de ronde die het
                        cluster bezat heeft het NIET teruggemeld, en haar
                        integratiecommit staat in de historie. Dat is een
-                       verwijzing naar een commit, en geen codemeting.
+                       verwijzing naar een commit, en geen codemeting. DEZE
+                       GROND IS DE ZWAKSTE VAN DE VIER, en hoe zwak is gemeten:
+                       van twaalf nagemeten regels weerspraken ZEVEN de keten.
+                       Zie `gaten/nameting.mjs`; de 191 andere staan daar als
+                       niet nagemeten geteld, en dat is geen uitspraak over hen.
      DOSSIER         — overgenomen uit `externe-blokkades.md`, dat de 33
                        niet-zelfstandige clusters één voor één aan §26 heeft
                        gelegd.
@@ -58,6 +64,21 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zonderCommentaar, zonderTekenreeksen } from '../../scripts/qa/statisch.mjs';
 import { CLUSTERS, REGISTER, indexeer, boekhouding, volledigCluster } from './gaten/herkomst.mjs';
+/* ============================================================================
+   DE NAMETING STAAT IN EEN EIGEN MODULE, EN ZIJ GAAT HIER VOOR
+   ----------------------------------------------------------------------------
+   `gaten/nameting.mjs` heeft twaalf gaten waarvan de uitkomst op de
+   TERUGMELDKETEN rustte, in deze sessie tegen de code gelegd. Zeven van die
+   twaalf weerspreken die keten. Haar regels gaan hieronder VOOR op de afleiding
+   uit de rondes en voor op de twee tabellen in dit bestand: een codemeting
+   verslaat een commitverwijzing, altijd.
+
+   Zij staat in een eigen bestand omdat de afhankelijkheid één kant op moet
+   lopen — nameting.mjs leest `herkomst.mjs` en de matrix, en weet van dit
+   bestand niets. Haar twee sondesoorten worden hier BIJGESCHAKELD en niet
+   nagebouwd.
+   ========================================================================== */
+import { NAMETING, SONDESOORTEN_EXTRA, UITKOMSTEN as NAMETINGUITKOMSTEN } from './gaten/nameting.mjs';
 /* De matrix wordt hier UITSLUITEND GELEZEN, voor de vraag welk requirement geen
    gat draagt. Deze module verzet geen status; de toets bewijst dat door op de
    code -- commentaar en tekenreeksen eruit -- te zoeken op een statuszetting. */
@@ -165,6 +186,10 @@ class Gevonden extends Error {}
  *     bewijsmateriaal: de tekst "nul writeFileSync" las als een schrijfactie.
  */
 export const SONDESOORTEN = {
+  /* DE SOORTEN VAN DE NAMETING ERBIJ. Zij staan vooraan zodat een naam die
+     hieronder ook bestaat, de versie van dit bestand houdt — een nameting mag
+     een bestaande meting niet stil vervangen. */
+  ...SONDESOORTEN_EXTRA,
   CODE: ({ pad, patroon }) => {
     const b = bron(pad);
     if (b === null) return false;
@@ -761,6 +786,29 @@ export const RONDE3_SET = {
 };
 
 /* ============================================================================
+   DE NAMETING ALS REGEL — twaalf gaten met een codemeting in plaats van een
+   commitverwijzing
+   ----------------------------------------------------------------------------
+   De uitkomst, het pakket en de sonde komen uit `gaten/nameting.mjs`; wat hier
+   gebeurt is de omzetting naar de vorm van deze tabel. `grondsoort` is
+   CODEMETING, want dat is wat zij is — en `nameting` draagt de uitkomst mee,
+   zodat in de uitvoer te zien is WELKE regels op een nameting rusten en niet
+   op een ronde die niets terugmeldde.
+   ========================================================================== */
+export const NAMETING_REGELS = Object.freeze(Object.fromEntries(
+  Object.entries(NAMETING).map(([gat, r]) => [gat, {
+    klasse: r.klasse,
+    ...(r.pakket ? { pakket: r.pakket } : {}),
+    commit: r.commit ?? null,
+    ...(r.toets ? { toets: r.toets } : {}),
+    grondsoort: 'CODEMETING',
+    grond: r.grond,
+    sonde: r.sonde,
+    nameting: r.uitkomst,
+  }]),
+));
+
+/* ============================================================================
    DE AFLEIDING
    ========================================================================== */
 
@@ -778,7 +826,10 @@ export function verantwoord() {
   CLUSTERS.forEach((c, i) => {
     const hoofd = c.leden[0];
     const vol = volledigCluster(i);
-    const expliciet = NIET_ZELFSTANDIG[hoofd] ?? RONDE3_SET[hoofd] ?? null;
+    /* DE NAMETING EERST. Een regel die in deze sessie op de code is gemeten,
+       gaat voor op dezelfde regel uit een tabel of uit een ronde — anders zou
+       de oudste grond winnen. */
+    const expliciet = NAMETING_REGELS[hoofd] ?? NIET_ZELFSTANDIG[hoofd] ?? RONDE3_SET[hoofd] ?? null;
 
     let regel = expliciet;
     if (!regel) {
@@ -949,6 +1000,14 @@ export function controleer(regels) {
     perPakket[r.pakket] = (perPakket[r.pakket] || 0) + 1;
   }
 
+  /* WELKE REGELS OP EEN NAMETING RUSTEN. Zonder dit getal is in deze uitvoer
+     niet te zien dat er twaalf regels zijn die NIET uit een ronde komen maar
+     uit een meting op de code — en juist dat onderscheid is de hele reden dat
+     `gaten/nameting.mjs` bestaat. */
+  const perNameting = Object.create(null);
+  for (const k of Object.keys(NAMETINGUITKOMSTEN)) perNameting[k] = 0;
+  for (const r of regels.filter((x) => x.nameting)) perNameting[r.nameting] += 1;
+
   return {
     gaten: REGISTER.gaten.length,
     verantwoord: regels.length,
@@ -956,6 +1015,8 @@ export function controleer(regels) {
     per_klasse: perKlasse,
     per_grondsoort: perGrondsoort,
     per_pakket: perPakket,
+    per_nameting: perNameting,
+    nagemeten: regels.filter((r) => r.nameting).length,
     open: regels.filter((r) => KLASSEN[r.klasse].open).length,
     sondes_gedraaid: regels.filter((r) => r.sonde).length,
     sondes_waar: regels.filter((r) => r.sonde_uitslag === true).length,
@@ -997,6 +1058,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n  ${v.open} gaten staan OPEN`);
     console.log('\nGROND — waar de grond vandaan komt');
     for (const [k, n] of Object.entries(v.per_grondsoort)) console.log(`  ${String(n).padStart(3)}  ${k}`);
+    console.log(`\nNAMETING — ${v.nagemeten} regels rusten op een meting van 5 december en niet op een ronde`);
+    for (const [k, n] of Object.entries(v.per_nameting)) {
+      if (!n) continue;
+      const tegen = NAMETINGUITKOMSTEN[k].weerspreekt_de_keten ? 'weerspreekt de keten' : 'bevestigt de keten';
+      console.log(`  ${String(n).padStart(3)}  ${k.padEnd(22)} ${tegen}`);
+    }
     console.log('\nSONDES — uitgevoerd in deze run, drietallig');
     console.log(`  ${v.sondes_waar} waar · ${v.sondes_onwaar} onwaar · ${v.sondes_niet_gemeten} NIET GEMETEN`);
     console.log('\nDEKKING — en de andere kant op: welk requirement draagt geen gat?');
@@ -1011,15 +1078,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     if (!v.per_klasse.ZELF_UITVOERBAAR_OPEN) {
       /* EEN LEGE KLASSE IS GEEN ONGEBRUIKTE KLASSE, en dat verschil hoort hier
-         te staan. Precies één cluster viel bij geen enkel pakket van deze ronde:
-         G-88b54e9d, de gradatieclaim van het eindrapport. Die is in dit pakket
-         gebouwd (gradatiepoort.mjs) en staat daarom nu onder
-         AANTOONBAAR_OPGELOST. Zou de klasse leeg zijn omdat niemand hem heeft
-         gebruikt, dan zou dezelfde nul staan — dus zegt de regel welke van de
-         twee het is. */
+         te staan. TWEE clusters vielen bij geen enkel pakket van deze ronde, en
+         beide zijn hier gebouwd:
+
+           G-88b54e9d — de gradatieclaim van het eindrapport had geen meetlat
+                        (gradatiepoort.mjs);
+           G-87cb2fd4 — queueherstel bestond alleen in een commentaarregel
+                        (api/rapport/wachtrijstaat.js).
+
+         Het tweede is niet via de klasse gevonden maar via de NAMETING: de
+         terugmeldketen rekende hem als gesloten. Zou de klasse leeg zijn omdat
+         niemand hem heeft gebruikt, dan zou dezelfde nul staan — dus zegt de
+         regel welke van de twee het is. */
       console.log('\nZELF_UITVOERBAAR_OPEN is LEEG, en dat is een uitkomst en geen ongebruikte klasse:');
-      console.log('  G-88b54e9d was het enige cluster dat bij geen pakket van deze ronde viel, en is');
-      console.log('  in dit pakket gebouwd — zie gradatiepoort.mjs en zijn toets.');
+      console.log('  Twee clusters vielen bij geen pakket van deze ronde, en beide zijn hier gebouwd:');
+      console.log('   · G-88b54e9d de gradatieclaim zonder meetlat — gradatiepoort.mjs');
+      console.log('   · G-87cb2fd4 queueherstel (§60.8) — api/rapport/wachtrijstaat.js');
+      console.log('  Het tweede is via de nameting gevonden; de keten rekende hem als gesloten.');
     }
     for (const naam of FOUTLIJSTEN) {
       const lijst = v[naam] ?? [];

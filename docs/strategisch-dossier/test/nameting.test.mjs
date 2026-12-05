@@ -1,0 +1,267 @@
+/* ============================================================================
+   TOETS — DE NAMETING VAN DE TERUGMELDKETEN
+   ----------------------------------------------------------------------------
+   node --test docs/strategisch-dossier/test/nameting.test.mjs
+
+   WAT HIER WORDT VASTGEHOUDEN, in deze orde:
+
+     1. DE CONTROLES VINDEN IETS. Elke foutlijst wordt op een VERZONNEN regel
+        aangezet. Een poort die alleen op de echte tabel groen staat, bewijst
+        niet dat hij iets meet — dat is twaalf keer de oorzaak geweest.
+     2. ELKE SONDE DRAAIT en geeft een uitspraak, geen `undefined`.
+     3. DE ANKERLAAG MEET EEN KOPPELING en geen omgeving: een bestaand pad, een
+        afwezig pad en een dubbelzinnige basisnaam geven drie verschillende
+        uitkomsten.
+     4. DE NAMETING GAAT VOOR OP DE RONDE. Voor elk gat dat bij nameting open
+        bleek, wordt hier gemeten dat zijn cluster in ronde 1 of 2 is gesloten —
+        dus dat de afleiding hem ZONDER deze module als AANTOONBAAR_OPGELOST
+        zou opschrijven — en dat `verantwoording.mjs` hem nu als open belegt.
+     5. DE ECHTE TABEL IS NIET VEROUDERD.
+   ========================================================================== */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  NAMETING, UITKOMSTEN, SONDESOORTEN_EXTRA, ZONDER_ANKER, FOUTLIJSTEN,
+  nameet, verouderd, ankers, losPadOp, ketenclusters, draaiEigenSonde,
+} from '../gaten/nameting.mjs';
+import { CLUSTERS, REGISTER, boekhouding } from '../gaten/herkomst.mjs';
+import { verantwoord, KLASSEN, PAKKETTEN } from '../verantwoording.mjs';
+import { REQUIREMENTS } from '../requirements.mjs';
+
+const U = nameet();
+const V = verantwoord();
+
+/* ========================================================================== */
+describe('de nameting staat en is niet verouderd', () => {
+  test('elke regel draagt een bestaand gat, een bekende uitkomst en een bekende klasse', () => {
+    const ids = new Set(REGISTER.gaten.map((g) => g.id));
+    for (const [gat, r] of Object.entries(NAMETING)) {
+      assert.ok(ids.has(gat), `${gat} staat niet in register.json`);
+      assert.ok(UITKOMSTEN[r.uitkomst], `${gat} draagt uitkomst ${r.uitkomst}`);
+      assert.ok(KLASSEN[r.klasse], `${gat} draagt klasse ${r.klasse}`);
+      assert.ok(r.grond && r.grond.length > 80, `${gat} draagt een grond van ${r.grond?.length} tekens`);
+    }
+  });
+
+  test('elke sonde DRAAIT en geeft een uitspraak — geen onbekende soort', () => {
+    for (const [gat, r] of Object.entries(NAMETING)) {
+      assert.ok(r.sonde, `${gat} draagt geen sonde; dan is dit proza`);
+      const uit = draaiEigenSonde(r.sonde);
+      assert.notEqual(uit, undefined, `${gat} draagt sondesoort ${r.sonde.soort}, en die kent deze module niet`);
+      assert.equal(uit, true,
+        `de sonde van ${gat} geeft ${uit}. Bij \`false\` is de uitkomst ${r.uitkomst} niet meer de `
+        + 'gemeten stand en hoort deze regel opnieuw te worden gewogen; bij `null` is er niets gemeten');
+    }
+  });
+
+  test('een open regel is bij een BESTAAND pakket belegd, en niet bij dit pakket', () => {
+    for (const [gat, r] of Object.entries(NAMETING)) {
+      if (r.klasse !== 'BELEGD_BIJ_ANDER_PAKKET') continue;
+      assert.ok(PAKKETTEN.includes(r.pakket), `${gat} is belegd bij '${r.pakket}' en dat pakket bestaat niet`);
+      assert.notEqual(r.pakket, 'gaten-303',
+        `${gat} is bij dit pakket zelf belegd; dan hoort hij ZELF_UITVOERBAAR_OPEN te zijn of gebouwd`);
+    }
+  });
+
+  test('de echte nameting is NIET verouderd', () => {
+    assert.ok(!verouderd(U), `EINDOORDEEL NAMETING = VEROUDERD: ${
+      FOUTLIJSTEN.map((k) => `${k}=${(U[k] ?? []).length}`).join(' ')}`);
+  });
+
+  test('de telling sluit: nagemeten + niet nagemeten dekt de terugmeldclusters', () => {
+    const uitRonde12 = U.rijen.filter((r) => r.gemeten_keten === 'RONDE1_2').length;
+    assert.equal(uitRonde12 + U.niet_nagemeten, U.ketenclusters,
+      `${uitRonde12} nagemeten uit ronde 1/2 plus ${U.niet_nagemeten} niet nagemeten is niet `
+      + `${U.ketenclusters}`);
+    assert.equal(U.ketenclusters, new Set([
+      ...boekhouding().indexen.ronde1, ...boekhouding().indexen.ronde2,
+    ]).size);
+  });
+});
+
+/* ========================================================================== */
+describe('de controles vinden iets — op verzonnen regels', () => {
+  /* De controles van deze module werken op de echte tabel; om te bewijzen dat
+     zij iets vinden, worden hier de GEVALLEN nagebootst die zij horen te
+     vangen. Dat kan niet door `nameet()` te voeden — die leest de vaste tabel —
+     dus toetst dit blok de drie regels waarop de controles rusten. */
+
+  test('een sonde met een onbekende soort geeft `undefined` en niet stil `null`', () => {
+    assert.equal(draaiEigenSonde({ soort: 'DEZE_BESTAAT_NIET', pad: 'x' }), undefined);
+  });
+
+  test('een sonde die niet kan draaien geeft NIET GEMETEN en geen onwaar', () => {
+    /* Een ontbrekend requirement-id is niet hetzelfde als een requirement
+       zonder review: het eerste is NIET GEMETEN. */
+    assert.equal(draaiEigenSonde({ soort: 'REQUIREMENT_ZONDER_REVIEW', ids: ['BESTAAT-99'] }), null);
+  });
+
+  test('REQUIREMENT_ZONDER_REVIEW meet de matrix en niet zijn eigen tekst', () => {
+    const metReview = REQUIREMENTS.filter((r) => r.review).map((r) => r.id);
+    const zonder = REQUIREMENTS.filter((r) => !r.review).map((r) => r.id);
+    assert.ok(metReview.length > 0 && zonder.length > 0,
+      'deze toets meet niets als alle requirements dezelfde kant op staan');
+    assert.equal(SONDESOORTEN_EXTRA.REQUIREMENT_ZONDER_REVIEW({ ids: [zonder[0]] }), true);
+    assert.equal(SONDESOORTEN_EXTRA.REQUIREMENT_ZONDER_REVIEW({ ids: [metReview[0]] }), false);
+    assert.equal(
+      SONDESOORTEN_EXTRA.REQUIREMENT_ZONDER_REVIEW({ ids: [zonder[0], metReview[0]] }), false,
+      'één requirement MET reviewbewijs maakt de claim "geen van hen draagt er een" onwaar',
+    );
+  });
+
+  test('CODE_STRIKT laat een naam in een TEKENREEKS niet als code lezen', () => {
+    /* De val uit de kop van nameting.mjs, als geval. `publicatiekalender` staat
+       in `proces.mjs` uitsluitend in een label en in `materialen.mjs` als
+       uitgevoerde functie; alleen de tweede is een werkende laag. */
+    assert.equal(draaiEigenSonde({
+      soort: 'CODE', pad: 'scripts/authority/pr/proces.mjs', patroon: 'publicatiekalender',
+    }), true, 'het label staat er, met commentaar eruit');
+    assert.equal(draaiEigenSonde({
+      soort: 'CODE_STRIKT', pad: 'scripts/authority/pr/proces.mjs', patroon: 'publicatiekalender',
+    }), false, 'met tekenreeksen eruit blijft er in dat bestand geen code over die de naam draagt');
+    assert.equal(draaiEigenSonde({
+      soort: 'CODE_STRIKT', pad: 'scripts/authority/pr/materialen.mjs', patroon: 'export function publicatiekalender',
+    }), true);
+  });
+
+  test('een sonde op een bestand dat niet bestaat is ONWAAR en niet NIET GEMETEN', () => {
+    /* Met opzet: een regel die naar een verdwenen bestand wijst, hoort op te
+       vallen. `null` zou hem stil laten passeren. */
+    assert.equal(draaiEigenSonde({ soort: 'CODE', pad: 'bestaat/echt/niet.mjs', patroon: 'x' }), false);
+    assert.equal(draaiEigenSonde({ soort: 'AFWEZIG_IN_CODE', pad: 'bestaat/echt/niet.mjs', patroon: 'x' }), false);
+  });
+});
+
+/* ========================================================================== */
+describe('de ankerlaag meet een koppeling, niet een omgeving', () => {
+  test('drie soorten pad geven drie uitkomsten', () => {
+    /* EEN GEVOLGD BESTAAND BESTAND, en met opzet niet nameting.mjs zelf: de
+       ankerlaag leest `git ls-files`, dus een bestand dat nog niet is
+       toegevoegd bestaat voor haar niet. Dat is dezelfde grens die in deze
+       branch al eens is opgeschreven — een sondepad moet een GEVOLGD bestand
+       zijn, anders breekt het in een verse boom. */
+    const bestaand = losPadOp('docs/strategisch-dossier/gaten/herkomst.mjs');
+    assert.equal(bestaand.ok, true, 'een gevolgd pad wordt niet herkend');
+
+    const weg = losPadOp('scripts/dit/bestaat/echt/niet.mjs');
+    assert.equal(weg.ok, false);
+    assert.match(weg.waarom, /bestaat niet in deze boom/);
+
+    /* DE BASISNAAMROUTE WEIGERT EEN NAAM DIE TWEE BESTANDEN AANWIJST. Zonder
+       die weigering zou de ankerlaag een gok als meting laten lezen. */
+    const dubbel = losPadOp('render.mjs');
+    assert.equal(dubbel.ok, false);
+    assert.match(dubbel.waarom, /wijst \d+ bestanden aan/);
+  });
+
+  test('een pad dat alleen met zijn STAART wordt genoemd, wordt opgelost', () => {
+    const u = losPadOp('gaten/herkomst.mjs');
+    assert.equal(u.ok, true);
+    assert.equal(u.pad, 'docs/strategisch-dossier/gaten/herkomst.mjs');
+  });
+
+  test('elke terugmeldcluster heeft een drietallige ankerstand', () => {
+    const rijen = ankers();
+    assert.equal(rijen.length, ketenclusters().length);
+    for (const r of rijen) {
+      assert.ok([true, false, null].includes(r.stand), `${r.gat} draagt stand ${r.stand}`);
+      if (r.stand === null) {
+        assert.equal(r.aanwezig.length, 0);
+      }
+      if (r.stand === true) assert.ok(r.aanwezig.length > 0);
+    }
+  });
+
+  test('de verklaarde ankerloze clusters zijn precies de gemeten ankerloze', () => {
+    const gemeten = ankers().filter((a) => a.stand === false).map((a) => a.gat).sort();
+    assert.deepEqual(gemeten, Object.keys(ZONDER_ANKER).sort(),
+      'de lijst met redenen loopt uit de pas met de meting. Verdwijnt er een bestand uit de boom, '
+      + 'dan komt er een cluster bij en hoort hier een reden te worden opgeschreven');
+    for (const [gat, reden] of Object.entries(ZONDER_ANKER)) {
+      assert.ok(reden.length > 25, `${gat} draagt geen leesbare reden`);
+    }
+  });
+
+  test('de drie standen tellen op tot alle terugmeldclusters', () => {
+    const { na_te_meten: a, niet_na_te_meten: b, geen_anker: c } = U.ankers;
+    assert.equal(a + b + c, U.ketenclusters);
+    assert.ok(c > 0, 'geen enkel cluster zonder anker: dan meet deze laag haar derde uitkomst nooit');
+  });
+});
+
+/* ========================================================================== */
+describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
+  /* ==========================================================================
+     DIT IS HET GEVAL DAT DE MODULE RECHTVAARDIGT. Voor elk gat dat bij nameting
+     nog open bleek, geldt: zijn cluster is in ronde 1 of ronde 2 gesloten, dus
+     ZONDER deze module schrijft `verantwoord()` hem op als AANTOONBAAR_OPGELOST
+     met de integratiecommit van die ronde als enige bewijs. Met deze module
+     staat hij open en bij een pakket belegd.
+
+     Beide helften worden hier gemeten: de ronde-stand uit `herkomst.mjs` en de
+     uitkomst uit `verantwoording.mjs`.
+     ======================================================================== */
+  const boek = boekhouding();
+  const inRonde12 = new Set([
+    ...boek.indexen.ronde1.map((i) => CLUSTERS[i].leden[0]),
+    ...boek.indexen.ronde2.map((i) => CLUSTERS[i].leden[0]),
+  ]);
+
+  test('de zes gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
+    const open = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
+    assert.ok(open.length >= 6, `er staan ${open.length} gaten als GAT_STAAT_NOG; dat waren er zes`);
+    let uitDeRondes = 0;
+    for (const [gat, r] of open) {
+      const rij = V.regels.find((x) => x.gat === gat);
+      assert.ok(rij, `${gat} staat niet in de verantwoording`);
+      assert.equal(rij.klasse, 'BELEGD_BIJ_ANDER_PAKKET',
+        `${gat} staat op ${rij.klasse} terwijl de nameting zegt dat het gat er nog is`);
+      assert.equal(rij.grondsoort, 'CODEMETING',
+        `${gat} draagt grondsoort ${rij.grondsoort}; een nameting IS een codemeting`);
+      assert.equal(rij.pakket, r.pakket);
+      assert.ok(KLASSEN[rij.klasse].open, `${gat} wordt niet als open geteld`);
+      if (inRonde12.has(gat)) uitDeRondes += 1;
+    }
+    assert.ok(uitDeRondes >= 5,
+      `${uitDeRondes} van de ${open.length} openstaande gaten komen uit ronde 1 of 2. Lager dan vijf `
+      + 'betekent dat deze module iets anders weerspreekt dan de terugmeldketen');
+  });
+
+  test('het gat dat in dit pakket is gebouwd, staat met een TOETS en niet met een commit', () => {
+    const rij = V.regels.find((x) => x.gat === 'G-87cb2fd4');
+    assert.ok(rij);
+    assert.equal(rij.klasse, 'AANTOONBAAR_OPGELOST');
+    assert.equal(rij.grondsoort, 'CODEMETING');
+    assert.equal(rij.toets, 'api/test/wachtrijherstel.test.mjs');
+    assert.equal(rij.sonde_uitslag, true, 'de sonde bevestigt de reparatie van queueherstel niet');
+    assert.ok(inRonde12.has('G-87cb2fd4'),
+      'G-87cb2fd4 kwam niet uit ronde 1 of 2; dan is hij niet door de terugmeldketen gesloten en '
+      + 'is deze toets geen bewijs voor het nut van de nameting');
+  });
+
+  test('de vijf bevestigde gaten houden hun klasse, met een codemeting eronder', () => {
+    const eens = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_IS_GEDICHT');
+    assert.equal(eens.length, 5);
+    for (const [gat] of eens) {
+      const rij = V.regels.find((x) => x.gat === gat);
+      assert.equal(rij.klasse, 'AANTOONBAAR_OPGELOST', `${gat} staat op ${rij.klasse}`);
+      assert.equal(rij.grondsoort, 'CODEMETING',
+        `${gat} rust nog op de terugmeldketen; dan heeft de nameting hem niets gegeven`);
+    }
+  });
+
+  test('de verantwoording telt dezelfde namingen als deze module', () => {
+    assert.equal(V.nagemeten, Object.keys(NAMETING).length);
+    for (const [k, n] of Object.entries(U.per_uitkomst)) {
+      assert.equal(V.per_nameting[k], n, `de uitkomst ${k} loopt uit de pas: ${V.per_nameting[k]} tegen ${n}`);
+    }
+  });
+
+  test('de grondsoort TERUGMELDKETEN is met precies twaalf regels afgenomen', () => {
+    /* GEEN STOPWATCH EN GEEN VAST GETAL: dit is de boekhouding van deze ronde.
+       197 + 12 = 209, de stand van vóór de nameting. Loopt dat uiteen, dan
+       heeft een regel stil van grondsoort gewisseld. */
+    assert.equal(V.per_grondsoort.TERUGMELDKETEN + Object.keys(NAMETING).length, 209);
+  });
+});

@@ -165,7 +165,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'gedeeltelijk', 'geheimenscan', 'gemeentepoort',
       'gradatiepoort', 'herstelproef', 'matrixvalidatie', 'mutatie-releasepoorten',
-      'negen-oplossingen', 'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
+      'nameting', 'negen-oplossingen', 'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
       'releaseeenheid', 'requirements', 'reviewrol', 'schaalbaarheid',
       'secretaudit', 'suite', 'verantwoording', 'zevenmeting',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
