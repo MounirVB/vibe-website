@@ -27,6 +27,10 @@
                          GEÏSOLEERDE werkmap, met nul verzoeken naar buiten.
      ketenproef          §36: tien schakels van bronwijziging tot dashboard,
                          met één gecontroleerde synthetische mutatie
+     echte-keten         §11: twaalf schakels, met een bronversie die bij PDOK
+                         is OPGEHAALD als basis — inclusief foutafhandeling en
+                         herstel na onderbreking. Met `--echt` twee verzoeken;
+                         zonder die vlag op het PDOK-surrogaat, nul verzoeken
 
    GEEN PLANNER, GEEN DAEMON. Elke opdracht hierboven draait één keer en
    eindigt. Er wordt op deze machine niets ingeschreven in cron of launchd; er
@@ -332,6 +336,52 @@ switch (opdracht) {
     break;
   }
 
+  case 'echte-keten': {
+    /* ======================================================================
+       §11 — DE TWAALF SCHAKELS OP EEN BRONVERSIE VAN PDOK.
+       ----------------------------------------------------------------------
+       ZONDER `--echt` DRAAIT HIJ OP HET SURROGAAT, en dat is de standaard.
+       `ketenproef` doet nul verzoeken omdat zijn basis de gecommitte kopie is;
+       deze proef kan zijn basis bij PDOK ophalen en doet dat alleen als er om
+       wordt gevraagd. Twee verzoeken, en de opname bedient de schakels die
+       daarna nog een ophaalronde nodig hebben.
+       ====================================================================== */
+    const { draaiEchteKeten, pdokSurrogaat, SCHAKEL } = await import('./echte-keten.mjs');
+    const r = await draaiEchteKeten({
+      werkmap, haal: echt ? null : pdokSurrogaat().haal, log: voortgang,
+    });
+    if (alsJson) { json(r); break; }
+    uit(`ECHTE KETENPROEF (§11) — ${r.oordeel}`);
+    uit(`  modus     ${r.echt ? 'ECHT — twee GET-verzoeken bij PDOK' : 'SURROGAAT — nul verzoeken naar buiten (geef --echt mee voor de echte ronde)'}`);
+    uit(`  werkmappen keten=${r.werkmappen.keten}`);
+    uit(`             foutafhandeling=${r.werkmappen.foutafhandeling}`);
+    uit(`             herstel=${r.werkmappen.herstel}`);
+    uit(`  verzoeken naar buiten: ${r.verzoeken_naar_buiten}  ·  opgenomen ophaalronden: ${r.ophaalronden_opgenomen}`
+      + `  ·  uit de opname herhaald: ${r.verzoeken_uit_de_opname}`);
+    uit(`  (de cycli tellen samen ${r.verzoeken_geteld_door_de_cycli} ophaalaanroepen; dat getal telt `
+      + 'aanroepen van de ophaalfunctie en niet pakketjes op de lijn)');
+    uit(`  echte ophaalronde: ${r.echte_ophaalronde_ms} ms`);
+    uit('');
+    for (const c of r.cycli) {
+      uit(`  ${c.cyclus.padEnd(14)} ${c.oordeel.padEnd(4)} ${String(c.duur_ms).padStart(5)} ms · `
+        + `${c.aangeboden} aangeboden · ${c.mislukt} mislukt · ${c.verzoeken} ophaalaanroep(en)`);
+    }
+    uit('');
+    for (const s of r.schakels) {
+      uit(`${String(s.nr).padStart(2)}. ${s.uitkomst.padEnd(13)} ${s.schakel}`);
+      for (const [k, v] of Object.entries(s.bewijs)) {
+        uit(`      ${k.padEnd(38)} ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+      }
+      if (s.waarom) uit(`      WAAROM  ${s.waarom}`);
+      uit('');
+    }
+    uit(`UITKOMSTEN ${Object.entries(r.per_uitkomst).map(([k, v]) => `${k} ${v}`).join(' · ')} (van ${r.schakels.length} schakels)`);
+    uit(`Een ${SCHAKEL.NAAD} is een benoemde beperking met een pad en een reden; een ${SCHAKEL.GAT} is een `
+      + `ontbrekende schakel; ${SCHAKEL.NIET_GEMETEN} betekent dat deze run het niet heeft kunnen meten.`);
+    if (r.oordeel !== 'PASS') process.exitCode = 1;
+    break;
+  }
+
   case 'gecommit-vergelijk': {
     /* Wat zou er veranderen als de gecommitte kopie werd bijgewerkt met de
        actuele versie uit de opslag? Een leesopdracht; er wordt niets
@@ -376,7 +426,10 @@ switch (opdracht) {
     uit('  staat                wat er nu in de opslag staat');
     uit('  journaal [SOORT]     het journaal');
     uit('  acceptatie           §34: de dertien punten, elk met een gemeten bewijs');
-    uit('  ketenproef           §36: tien schakels van bronwijziging tot dashboard');
+    uit('  ketenproef           §36: tien schakels van bronwijziging tot dashboard, synthetisch');
+    uit('  echte-keten [--echt] §11: twaalf schakels op een bronversie van PDOK. Zonder --echt op');
+    uit('                       het surrogaat (nul verzoeken); met --echt twee GET-verzoeken, die');
+    uit('                       worden OPGENOMEN en hergebruikt voor de latere schakels.');
     uit('  gecommit-vergelijk   de gecommitte kopie tegen de actuele versie (leest alleen)');
     process.exit(2);
 }
