@@ -16,8 +16,17 @@ Authority-producten; het bedrijventerreinenregister; de opvolgarchitectuur; en
 het dichten van `/api/intern/rapportage/testadapters`, dat de volledige HTML van
 elk bericht en de velden van elke lead teruggaf zonder sleutelcontrole.
 
-**Vijf acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
+**Zes acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
 actie draagt de elf velden die §77 opsomt.
+
+**A6 is op 5 december 2026 toegevoegd**, en de reden dat zij er niet eerder
+stond hoort erbij: tot die dag was de rapportlengte een openstaande reparatie en
+niet een besluit. De bladvullerronde van RPT-02 heeft met een tegenproef
+aangetoond dat er geen instelling van de bladvuller bestaat die het gat dicht —
+wat aan wit wordt gewonnen komt terug als modulekoppen. Pas daarmee werd het een
+vraag die alleen de directie kan beantwoorden. §77 verbiedt een taak op deze
+lijst die zelfstandig kon worden uitgevoerd, en dat verbod gold hier tot
+commit `584bf88e`.
 
 ---
 
@@ -387,6 +396,90 @@ gaan.
 op de 37 attributen die er nu zijn. Gemeten: zonder
 `ibis-kenmerken.json` valt de laag terug op het zevenveldenbestand en levert
 nog 1 van de 5 kansregels — dus de terugval is getoetst en niet aangenomen.
+
+---
+
+## A6 · Rapportsamenstelling: wat verlaat de kern naar de technische bijlage
+
+**Toegevoegd op 5 december 2026**, na de bladvullerronde van RPT-02
+(commit `584bf88e`). Deze actie staat hier pas sinds die ronde heeft aangetoond
+dat het resterende verschil **niet** met een technische reparatie te overbruggen
+is. Tot dat moment was dit géén directiebesluit maar een openstaande reparatie,
+en §77 verbiedt uitdrukkelijk een taak op deze lijst die zelfstandig kon worden
+uitgevoerd.
+
+**Exacte reden.** De gemeten rapportagelengtes liggen boven de bandbreedte die
+RPT-02 stelt. De vorige grond schreef dat toe aan versnippering in de
+bladvuller. **Die premisse is weerlegd met een tegenproef**, en dat is de kern
+van deze actie: met de snipperdrempel op 0 — de vuller op zijn maximum — zakt
+het wit van 6.866 naar 5.375 mm en komt er een blad **bij** (196 in plaats van
+195). Wat aan wit wordt gewonnen, komt terug als modulekoppen en tabelkoprijen.
+
+De post die over bladen beslist is dus niet wit maar **wit plus splitsprijs**, en
+die is invariant onder de drempel: 427 tot 655 mm per document, terwijl de band
+er 50 tot 310 mm van toestaat. Er is geen instelling van de vuller die dat gat
+dicht.
+
+De technische kant is intussen wél gedaan en levert: `loontBreken` toetst nu
+`ruimteNaKop` in plaats van het bruto gat, en een splitsbaar eerste blok hoeft
+niet meer heel in dat gat te passen. Uitkomst: voorbeeld 08 van 9 naar 8
+inhoudsbladen, de set van 196 naar 195, wit 7.077 → 6.866 mm, geen document
+langer, en 21 van de 21 PDF-poorten PASS — de faalmodus waar de oude grond voor
+waarschuwde, een blad zonder voetregel, trad niet op.
+
+**Betrokken systeem.** `scripts/rapport/render.mjs` (`loontBreken`,
+`bladplanVoor()`); `scripts/rapport/contracten.mjs` (`bandhaalbaarheid()`,
+`BANDOORDEEL.BOVEN_VULBUDGET`, `verspildMm` naast `verspildToegestaanMm`);
+`scripts/rapport/bladkeuring.mjs`.
+
+**Benodigde toegang.** Geen technische toegang. Dit is een redactioneel besluit
+over de vorm van het klantrapport.
+
+**Benodigde beslissing.** Drie vragen, en zij sluiten elkaar niet uit:
+
+1. **Welke blokken verlaten de kern naar de technische bijlage?** §30 noemt voor
+   die bijlage methodologie en detailtabellen. Dit is de zwaarste van de drie,
+   want §28 vraagt dat de bijlage **afzonderlijk** beschikbaar is: een blok dat
+   de kern verlaat, is weg uit het stuk dat een prospect kan krijgen.
+2. **Mag de leesorde van de modules wijzigen?** Een andere orde laat blokken
+   anders tegen de bladgrenzen aanvallen en kost geen inhoud.
+3. **Mag een figuur of een kaderalinea over een bladgrens breken?** Dat is
+   vandaag verboden en het is de duurste enkele regel in de splitsprijs.
+
+**Directe URL.** n.v.t. — geen externe dienst.
+
+**Voorbereide configuratie.** `bandhaalbaarheid()` geeft per type al het vierde
+oordeel `BOVEN_VULBUDGET` met `verspildMm` naast `verspildToegestaanMm`, dus de
+uitkomst van elke keuze is per document te meten vóórdat zij wordt doorgevoerd.
+`bladplanVoor()` geeft wit en splitsprijs **per blad**, zodat zichtbaar is welk
+blok welke post veroorzaakt.
+
+**Exacte uitvoeringsstappen.**
+1. Besluit per vraag hierboven, en leg bij vraag 1 vast wélke blokken.
+2. Meet met `bladplanVoor()` per voorbeeld wat de keuze oplevert, vóór de
+   verplaatsing.
+3. Draai de bladkeuring en de 21 PDF-poorten; een blad zonder voetregel is een
+   harde weigering.
+
+**Verwachte benodigde tijd.** Het besluit: onbekend. De uitvoering en de meting
+daarna: enkele uren, want elke verplaatsing vraagt een hermeting over de hele
+voorbeeldset.
+
+**Afhankelijke functionaliteit.** RPT-02 (de bandbreedte per rapportagetype) en
+daarmee elk oordeel dat `binnenBladgrens()` afgeeft.
+
+**Activeringstest.** `node docs/strategisch-dossier/gedeeltelijk.mjs` — RPT-02
+hoort dan niet meer op `ONTWERPBESLUIT` te staan.
+
+**Rollback.** Zet de verplaatste blokken terug in de kern. Er gaat niets stuk:
+de bijlage en de kern lezen dezelfde rapportstructuur.
+
+> **EEN GEMETEN PRECEDENT, en het is de reden dat vraag 1 een besluit is en geen
+> opruimklus.** Een eerdere ronde verplaatste "Gebruikte bronnen" (169 mm) naar
+> de bijlage en moest dat terugdraaien: een toets wees aan dat een
+> herkomstoverzicht een bronvermelding is, en §30 houdt bronvermeldingen juist
+> bij de gegevens. Wie blokken op lengte kiest in plaats van op functie, haalt
+> precies het verkeerde blok weg.
 
 ---
 

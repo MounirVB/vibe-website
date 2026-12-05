@@ -103,6 +103,61 @@ describe('een NIET GEMETEN criterium is geen PASS', () => {
       + 'PASS doorgaan');
   });
 
+  test('REGRESSIE · een ontwerpbesluit is pas afgehandeld als het VOORBEREID is', () => {
+    /* ======================================================================
+       OP 5 DECEMBER 2026 SLOEG CRITERIUM 6 OM VAN GEHAALD NAAR NIET GEMETEN
+       zonder dat er iets slechter was geworden: RPT-02 kwam op ONTWERPBESLUIT
+       te staan, en de beoordeling gaf toen NIET_GEMETEN met de grond dat de
+       poort niet kan wegen of een besluit zelf beslisbaar was.
+
+       Dat was eerlijk, maar het hield het criterium permanent onbeantwoord
+       zodra er één ontwerpbesluit overbleef. En de weging hoeft deze poort niet
+       te maken: §77 maakt haar meetbaar. De directie-actielijst mag UITSLUITEND
+       werkzaamheden dragen die aantoonbaar niet zelfstandig konden worden
+       uitgevoerd — "Verwijder alle taken die zelfstandig uitgevoerd konden
+       worden." Staat een besluit daar, dan is de weging gedaan en vastgelegd.
+       Staat het er niet, dan wacht een requirement op iets wat nergens is
+       voorbereid, en dat is een echte bevinding.
+
+       DRIE STANDEN, en de middelste is de bevinding die vroeger onzichtbaar
+       was. Gemeten op de BEOORDELINGSFUNCTIE met wegwerpuitvoer, zodat de
+       controle niet aan de stand van vandaag hangt.
+       ==================================================================== */
+    const c6 = CRITERIA.find((c) => c.nr === 6);
+    assert.ok(c6, 'criterium 6 bestaat niet');
+
+    /* 1 · geen enkel ontwerpbesluit → GEHAALD */
+    const geen = c6.beoordeel(JSON.stringify({ gedeeltelijk: 3, regels: [
+      { id: 'X-01', reden: 'EXTERNE_TOEGANG' },
+    ] }), 0, true);
+    assert.equal(geen[0], STAND.GEHAALD, `geen besluit hoort GEHAALD te geven, kreeg ${geen[0]}`);
+
+    /* 2 · een besluit dat NIET in de actielijst staat → NIET_GEHAALD.
+       Dit is de kern: vroeger was dit NIET_GEMETEN en dus onzichtbaar. */
+    const onbekend = c6.beoordeel(JSON.stringify({ gedeeltelijk: 1, regels: [
+      { id: 'ZZ-99-BESTAAT-NIET', reden: 'ONTWERPBESLUIT' },
+    ] }), 0, true);
+    assert.equal(onbekend[0], STAND.NIET_GEHAALD,
+      'een ontwerpbesluit dat nergens is voorbereid, hoort NIET_GEHAALD te geven en niet '
+      + `NIET_GEMETEN — anders is het onzichtbaar. Kreeg ${onbekend[0]}`);
+    assert.match(onbekend[1], /ZZ-99-BESTAAT-NIET/, 'de grond noemt het requirement niet');
+
+    /* 3 · een besluit dat WEL in de actielijst staat → GEHAALD, en de grond
+       zegt uitdrukkelijk dat afgehandeld niet besloten betekent. */
+    const voorbereid = c6.beoordeel(JSON.stringify({ gedeeltelijk: 1, regels: [
+      { id: 'RPT-02', reden: 'ONTWERPBESLUIT' },
+    ] }), 0, true);
+    assert.equal(voorbereid[0], STAND.GEHAALD,
+      `RPT-02 staat als actie A6 in de directie-actielijst; dan hoort dit GEHAALD, kreeg ${voorbereid[0]}`);
+    assert.match(voorbereid[1], /VOORBEREID EN GEÏSOLEERD/,
+      'de grond zegt niet dat afgehandeld hier voorbereid betekent en niet besloten. Zonder die '
+      + 'zin leest GEHAALD als "de directie heeft besloten", en dat heeft zij niet');
+
+    /* 4 · onleesbare JSON blijft NIET_GEMETEN — de drietalligheid moet heel
+       blijven; een kapotte poort is geen uitspraak. */
+    assert.equal(c6.beoordeel('geen json', 0, true)[0], STAND.NIET_GEMETEN);
+  });
+
   test('een tijdslimiet geldt niet als uitslag', () => {
     /* `spawnSync` geeft bij een tijdslimiet of signaal status null. Dat is iets
        anders dan een niet-nul exitcode: de poort heeft niets gezegd. Een

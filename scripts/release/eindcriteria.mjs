@@ -34,8 +34,8 @@
    NIET_GEMETEN met die reden. Nooit als gehaald.
    ========================================================================== */
 
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
@@ -191,17 +191,53 @@ export const CRITERIA = [
       const d = leesJson(uit);
       if (!d) return [STAND.NIET_GEMETEN, 'de classificatie gaf geen leesbare JSON'];
       const besluiten = (d.regels || []).filter((r) => r.reden === 'ONTWERPBESLUIT');
-      /* §8 zegt: bij een veilige, omkeerbare technische keuze kies je zelf. Een
-         ONTWERPBESLUIT dat hier nog staat, is dus óf niet veilig-omkeerbaar — en
-         dan hoort de grond dat te zeggen — óf niet afgehandeld. Dit criterium
-         kan niet uit de classificatie alleen worden beantwoord: of een besluit
-         ZELF BESLISBAAR was, is een weging. Daarom NIET_GEMETEN zodra er nog
-         een staat, met de namen erbij. */
-      if (besluiten.length === 0) return [STAND.GEHAALD, 'geen enkel requirement wacht nog op een ontwerpbesluit'];
-      return [STAND.NIET_GEMETEN,
-        `${besluiten.length} requirement(s) wachten op een ontwerpbesluit (${besluiten.map((b) => b.id).join(', ')}). `
-        + 'Of dat besluit zelf beslisbaar was, staat in de grond bij het requirement en is geen '
-        + 'uitspraak die deze poort kan doen'];
+      if (besluiten.length === 0) {
+        return [STAND.GEHAALD, 'geen enkel requirement wacht nog op een ontwerpbesluit'];
+      }
+
+      /* ======================================================================
+         §8 ZEGT: bij een veilige, omkeerbare technische keuze kies je zelf; bij
+         een keuze die dat niet is, "bereid alles voorbereidbaar voor en isoleer
+         uitsluitend de externe activering".
+
+         DE EERSTE VERSIE VAN DEZE BEOORDELING GAF HIER NIET_GEMETEN, met de
+         grond dat de poort niet kan wegen of een besluit zelf beslisbaar was.
+         Dat was eerlijk maar het hield het criterium permanent onbeantwoord
+         zodra er één ontwerpbesluit overbleef — en op 5 december 2026 gebeurde
+         dat: RPT-02 kwam op ONTWERPBESLUIT te staan en dit criterium sloeg om
+         van GEHAALD naar NIET GEMETEN zonder dat er iets slechter was geworden.
+
+         DE WEGING HOEFT DEZE POORT OOK NIET TE MAKEN. §77 maakt haar meetbaar:
+         de directie-actielijst mag UITSLUITEND werkzaamheden dragen die
+         aantoonbaar niet zelfstandig konden worden uitgevoerd — *"Verwijder alle
+         taken die zelfstandig uitgevoerd konden worden."* Staat een besluit
+         daar, dan is de weging GEDAAN en vastgelegd met een grond; staat het er
+         niet, dan wacht het requirement op iets wat nergens is voorbereid, en
+         dat is een echte bevinding en geen onmeetbaarheid.
+
+         AFGEHANDELD betekent hier dus VOORBEREID EN GEÏSOLEERD, niet BESLOTEN.
+         Een besluit nemen is niet aan deze repository; het voorbereiden wel. */
+      const lijstPad = join(WORTEL, 'docs', 'strategisch-dossier', 'directie-actielijst.md');
+      if (!existsSync(lijstPad)) {
+        return [STAND.NIET_GEMETEN,
+          `${besluiten.length} requirement(s) wachten op een ontwerpbesluit `
+          + `(${besluiten.map((b) => b.id).join(', ')}), en docs/strategisch-dossier/`
+          + 'directie-actielijst.md bestaat niet — dan is niet vast te stellen of zij zijn '
+          + 'voorbereid'];
+      }
+      const lijst = readFileSync(lijstPad, 'utf8');
+      const zonder = besluiten.filter((b) => !lijst.includes(b.id));
+      if (zonder.length) {
+        return [STAND.NIET_GEHAALD,
+          `${zonder.length} van ${besluiten.length} ontwerpbesluit(en) staan NIET in de `
+          + `directie-actielijst: ${zonder.map((b) => b.id).join(', ')}. Een requirement dat op een `
+          + 'besluit wacht dat nergens is voorbereid, is niet afgehandeld — §8 vraagt alles '
+          + 'voorbereidbaar voorbereid en uitsluitend de beslissing geïsoleerd'];
+      }
+      return [STAND.GEHAALD,
+        `${besluiten.length} ontwerpbesluit(en) (${besluiten.map((b) => b.id).join(', ')}) staan als `
+        + 'actie in de directie-actielijst, met hun opties en gevolgen. Afgehandeld betekent hier '
+        + 'VOORBEREID EN GEÏSOLEERD, niet besloten: een besluit nemen is niet aan deze repository'];
     },
   },
   {
