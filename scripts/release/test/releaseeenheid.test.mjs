@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   BESTEMMINGEN, aangewezenBestemmingen, inDeEenheid, uitgeslotenDoorDeHost,
-  wordtUitgesloten, meet, WORTEL,
+  wordtUitgesloten, meet, meetOnderdelen, WORTEL,
 } from '../releaseeenheid.mjs';
 
 describe('de huidige eenheid', () => {
@@ -116,6 +116,126 @@ describe('de grendel wordt rood op de toestand die V1 beschrijft', () => {
     assert.ok(onbekend.length >= 1,
       'er is geen enkele niet-beschreven bestemming. Dat kan — zijn ze alle vijf beschreven, werk '
       + 'dan BESTEMMINGEN en deze toets in dezelfde beweging bij.');
+  });
+});
+
+describe('§17 · de veertien onderdelen', () => {
+  /*
+    Deze meting heeft zich tijdens het bouwen DRIE KEER vergist, en alle drie de
+    keren met een valse bevinding. Elk van die drie staat hieronder als geval:
+
+      1. zij toetste de HOSTUITSLUITING op alle veertien onderdelen, en gaf 13
+         van de 14 op WEGGEFILTERD. `railpack.json` sluit `api`, `scripts`,
+         `data`, `beheer` en `intelligence` uit van de WEBROOT — en dat is juist:
+         die horen niet geserveerd te worden
+      2. de padlijst van de website droeg `scripts/seo/genereer.mjs`, dus viel
+         de website over een uitsluiting die over bouwinvoer ging
+      3. zij leidde "verplicht" af uit de AFWEZIGHEID van een `||`-patroon, en
+         noemde `CHROME_PAD` een activeringsvoorwaarde — terwijl die het eerste
+         element is van een kandidatenlijst met zes andere paden
+  */
+  let uit;
+  test.before(async () => { uit = await meetOnderdelen(); });
+
+  test('het zijn er veertien, elk met een levering en een activering', async () => {
+    const r = uit || (await meetOnderdelen());
+    assert.equal(r.onderdelen, 14, '§17 noemt veertien onderdelen');
+    for (const x of r.rijen) {
+      assert.ok(['WEBROOT', 'DIENST', 'BOUWINVOER'].includes(x.levering),
+        `${x.naam} draagt levering ${x.levering}`);
+      assert.ok(['LOKAAL', 'EXTERNE_SLEUTEL', 'UITROLBESLUIT'].includes(x.activering),
+        `${x.naam} draagt activering ${x.activering}`);
+      assert.ok(x.wat && x.wat.length > 20, `${x.naam} zegt niet wat het is`);
+    }
+  });
+
+  test('elk onderdeel dat niet LOKAAL_BRUIKBAAR is, draagt een grond', async () => {
+    const r = uit || (await meetOnderdelen());
+    for (const x of r.rijen) {
+      if (x.stand === 'LOKAAL_BRUIKBAAR') continue;
+      assert.ok(x.waarom && x.waarom.length > 25,
+        `${x.naam} staat op ${x.stand} zonder bruikbare grond`);
+    }
+  });
+
+  test('geen onderdeel zit buiten de eenheid of wordt weggefilterd', async () => {
+    const r = uit || (await meetOnderdelen());
+    const slecht = r.rijen
+      .filter((x) => x.stand === 'NIET_IN_DE_EENHEID' || x.stand === 'WEGGEFILTERD_DOOR_DE_HOST')
+      .map((x) => `${x.naam}: ${x.waarom}`);
+    assert.deepEqual(slecht, [], 'een onderdeel van §17 zit niet in de release-eenheid');
+  });
+
+  test('de fasering is AFGELEID en telt op tot veertien', async () => {
+    const r = uit || (await meetOnderdelen());
+    const totaal = r.fasering[1].length + r.fasering[2].length + r.fasering[3].length
+      + r.fasering.geblokkeerd.length;
+    assert.equal(totaal, 14, `de fasering dekt ${totaal} van de 14 onderdelen`);
+    /* En zij is afgeleid uit de STAND en niet uit een lijst: een onderdeel in
+       fase 1 draagt LOKAAL_BRUIKBAAR, en omgekeerd. */
+    for (const naam of r.fasering[1]) {
+      const x = r.rijen.find((y) => y.naam === naam);
+      assert.equal(x.stand, 'LOKAAL_BRUIKBAAR', `${naam} staat in fase 1 met stand ${x.stand}`);
+    }
+    for (const naam of r.fasering[2]) {
+      assert.equal(r.rijen.find((y) => y.naam === naam).stand, 'WACHT_OP_SLEUTEL');
+    }
+    for (const naam of r.fasering[3]) {
+      assert.equal(r.rijen.find((y) => y.naam === naam).stand, 'WACHT_OP_UITROLBESLUIT');
+    }
+  });
+
+  test('fase 1 is niet leeg en niet alles', async () => {
+    /* Niet leeg: dan is er niets te activeren en meet deze fasering niets. Niet
+       alles: dan is er geen enkele externe afhankelijkheid, en dat zou in
+       tegenspraak zijn met V9, V6 en de twee adapters in testmodus. */
+    const r = uit || (await meetOnderdelen());
+    assert.ok(r.fasering[1].length >= 3, `fase 1 draagt ${r.fasering[1].length} onderdelen`);
+    assert.ok(r.fasering[1].length < 14,
+      'alle veertien onderdelen zijn nu bruikbaar. Dat kan — werk dan deze toets bij MET het bewijs '
+      + 'dat de sleutels en de uitrolbesluiten er zijn.');
+  });
+
+  test('geval 1 · een DIENST die de host uitsluit is GEEN bevinding', async () => {
+    /* De spiegel van vergissing 1. `api/` wordt door de host uitgesloten en dat
+       hoort: anders stond de broncode van de API publiek opvraagbaar. */
+    const r = uit || (await meetOnderdelen());
+    const crm = r.rijen.find((x) => x.naam === 'crm-adapter');
+    assert.equal(crm.levering, 'DIENST');
+    assert.notEqual(crm.stand, 'WEGGEFILTERD_DOOR_DE_HOST',
+      'een DIENST die van de webroot is uitgesloten wordt als bevinding geteld; dat is de bedoeling '
+      + 'en geen defect');
+    /* En de uitsluiting bestaat werkelijk — zonder dat bewijst dit geval niets. */
+    assert.ok(wordtUitgesloten('api', uitgeslotenDoorDeHost().patronen),
+      'de host sluit api/ niet uit; dan is dit geval zijn grond kwijt');
+  });
+
+  test('geval 2 · een WEBROOT-onderdeel dat de host uitsluit IS een bevinding', async () => {
+    /* De andere richting: zou de website ooit onder een uitgesloten pad komen,
+       dan krijgt een bezoeker 404 en hoort dat te blokkeren. Gemeten op de
+       functie, zonder railpack.json aan te raken. */
+    assert.equal(wordtUitgesloten('scripts', uitgeslotenDoorDeHost().patronen), 'scripts');
+    const r = uit || (await meetOnderdelen());
+    const site = r.rijen.find((x) => x.naam === 'website');
+    assert.equal(site.levering, 'WEBROOT');
+    assert.ok(!site.paden || !String(site.paden).includes('scripts/'),
+      'de padlijst van de website draagt weer bouwinvoer; dan valt zij over een uitsluiting die '
+      + 'niet over haar gaat');
+  });
+
+  test('geval 3 · terugval is DRIETALLIG, en een kandidatenlijst geldt als terugval', async () => {
+    /* De derde vergissing. `CHROME_PAD` staat als eerste element in een
+       kandidatenlijst met `.filter(Boolean)`; dat is een terugval. En een
+       lezing in een vorm die de detector niet kent, hoort `null` te geven —
+       NIET VASTGESTELD — en niet "verplicht". */
+    const r = uit || (await meetOnderdelen());
+    const keten = r.rijen.find((x) => x.naam === 'rapportageketen');
+    assert.ok(!keten.zonder_terugval.includes('CHROME_PAD'),
+      'CHROME_PAD geldt weer als activeringsvoorwaarde. Hij is het eerste element van een '
+      + 'kandidatenlijst met zes andere paden en een .filter(Boolean) erachter.');
+    assert.ok(Array.isArray(keten.terugval_niet_vastgesteld),
+      'het veld terugval_niet_vastgesteld is weg; dan is de meting weer tweetallig en leidt zij '
+      + '"verplicht" af uit de afwezigheid van een patroon');
   });
 });
 

@@ -41,7 +41,7 @@
    zit, of wel in de eenheid zit maar door de host wordt weggefilterd.
    ========================================================================== */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -173,6 +173,337 @@ export function wordtUitgesloten(pad, patronen) {
   return null;
 }
 
+/* ============================================================================
+   §17 — DE VEERTIEN ONDERDELEN, EN OF ZIJ GEZAMENLIJK FUNCTIONEREN
+   ----------------------------------------------------------------------------
+   §17 noemt veertien onderdelen die SAMEN moeten werken.
+   `scripts/release/deploymentplan.mjs` meet de zestien onderdelen van §59 elk
+   APART — 13 voorbereid, 3 niet — en dat is een ander ding. Een onderdeel kan
+   voorbereid zijn en toch omvallen omdat een ander onderdeel iets niet levert.
+
+   WAT HIER WORDT GEMETEN, en niets anders:
+
+     1. ZIT HET IN DE EENHEID — zijn de bestanden gevolgd, en sluit de host ze
+        niet alsnog van de webroot uit
+     2. WELKE OMGEVING LEEST HET — `process.env.X` in de CODE, na
+        `zonderCommentaar()`, en per variabele of de leesplek een TERUGVAL
+        draagt. Een variabele met terugval werkt lokaal; een zonder terugval is
+        een activeringsvoorwaarde
+     3. WAT LEEST HET VAN EEN ANDER — een onderdeel dat een pad leest dat een
+        ander onderdeel schrijft, hangt daarvan af. Dat is de KOPPELING, en die
+        is wat §17 met "gezamenlijk" bedoelt
+
+   DAARUIT VOLGT DE FASERING. Niet verzonnen: een onderdeel waarvan elke
+   koppeling lokaal te vervullen is, kan in fase 1; een onderdeel dat op een
+   sleutel wacht, in de fase waarin die sleutel er is; een onderdeel dat op een
+   uitrolbesluit wacht, pas daarna. De orde volgt uit de koppelingen.
+
+   WAT DEZE METING NIET ZEGT. Zij draait niets. Dat de keten WERKT meet de
+   demonstratie en het ingangenharnas; dat de onderdelen bij elkaar HOREN en
+   wie van wie afhangt, meet deze. Een groene uitslag hier betekent: de eenheid
+   is compleet en de afhankelijkheden zijn bekend — niet: de uitrol is gelukt.
+   ========================================================================== */
+
+/* DRIE SOORTEN LEVERING, en dat onderscheid is de reparatie van de eerste versie
+   van deze meting.
+
+   Die versie gaf 13 van de 14 onderdelen op WEGGEFILTERD_DOOR_DE_HOST. Te
+   uniform om waar te zijn, en nagemeten was de oorzaak dat zij twee dingen
+   verwarde. `railpack.json` sluit `api`, `scripts`, `data`, `beheer`,
+   `intelligence` en `uitvoer` uit van de WEBROOT — en dat is JUIST: die mappen
+   horen niet door een statische host geserveerd te worden. De API is een eigen
+   dienst met een eigen root, en dat meet `scripts/release/apibouwpoort.mjs`.
+
+     WEBROOT     moet door de statische host geserveerd worden. Een uitsluiting
+                 hier is fataal: de bezoeker krijgt 404
+     DIENST      draait als eigen proces met een eigen root. Een uitsluiting van
+                 de webroot is hier juist GOED — anders stond de broncode van de
+                 API publiek opvraagbaar
+     BOUWINVOER  wordt gelezen tijdens het bouwen of beheren en hoort nooit
+                 geserveerd te worden
+
+   De hostuitsluiting wordt dus ALLEEN op WEBROOT getoetst. Op de andere twee is
+   zij geen bevinding maar de bedoeling. */
+export const ONDERDELEN = [
+  {
+    naam: 'website',
+    levering: 'WEBROOT',
+    wat: 'de gegenereerde statische site — 448 pagina\'s, de webroot van de host',
+    /* UITSLUITEND de geserveerde bestanden. `scripts/seo/genereer.mjs` hoort
+       hier NIET bij: dat is bouwinvoer, en de host sluit `scripts/` met reden
+       uit. In de eerste versie stond hij hier wel, en toen meldde deze meting
+       de website als weggefilterd — een bevinding die er niet was. */
+    paden: ['index.html', 'regios', 'kennis', 'sectoren', 'toepassingen'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'aanvraagroute',
+    levering: 'WEBROOT',
+    wat: 'de aanvraagreis waar 395 conversieknoppen op uitkomen',
+    paden: ['aanvraag'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'publieke-api-configuratie',
+    levering: 'WEBROOT',
+    wat: 'het declaratieve blok dat zegt op welke origin de API staat (V9)',
+    /* Het declaratieve blok staat IN de pagina. `apibasis.mjs` is het tweede
+       exemplaar van de keuring en is bouwinvoer; `scripts/release/apipoort.mjs`
+       meet die twee tegen elkaar in een echte browser. */
+    paden: ['aanvraag/index.html'],
+    activering: 'UITROLBESLUIT',
+    waarom_activering: 'het blok draagt `"www.vibeenergy.nl": null`; welke origin de productie '
+      + 'gebruikt is een uitrolbesluit en geen code. Alle vier de terugvalvormen zijn een HARDE '
+      + 'fout met eigen reden, dus start de reis niet met een onjuiste waarde.',
+  },
+  {
+    naam: 'conversiecomponenten',
+    levering: 'BOUWINVOER',
+    wat: 'de knoppen met herkomst, propositie en rapportagetype',
+    paden: ['scripts/seo/integreer-conversie.mjs', 'scripts/seo/lib/conversiepropositie.mjs', 'data/seo/conversie-integratie.json'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'rapportageketen',
+    levering: 'DIENST',
+    wat: 'de engine, de modules en de uitgifte',
+    paden: ['scripts/rapport', 'api/rapport/index.js', 'api/rapport/aanvraag.js'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'crm-adapter',
+    levering: 'DIENST',
+    wat: 'de leadregistratie, met een testmodus die niets naar buiten stuurt',
+    paden: ['api/adapters/crm.js'],
+    activering: 'EXTERNE_SLEUTEL',
+    waarom_activering: 'de adapter draait in testmodus zonder sleutel; een echte registratie vraagt '
+      + 'LEAD_EINDPUNT en de bijbehorende toegang.',
+  },
+  {
+    naam: 'email-adapter',
+    levering: 'DIENST',
+    wat: 'de verzending, met een stub die niets verstuurt',
+    paden: ['api/adapters/mail.js'],
+    activering: 'EXTERNE_SLEUTEL',
+    waarom_activering: 'RESEND_API_KEY. In testmodus wordt niets verzonden, en dat is tijdens '
+      + 'acceptatie de bedoeling.',
+  },
+  {
+    naam: 'scheduler',
+    levering: 'DIENST',
+    wat: 'de automatische actualisatie met slot, ladder en journaal',
+    paden: ['scripts/sync/scheduler'],
+    activering: 'UITROLBESLUIT',
+    waarom_activering: 'er is geen servicedefinitie die hem als eigen proces uitrolt. Welke host hem '
+      + 'draait en met welk interval is een uitrolbesluit; zie deploymentplan.mjs.',
+  },
+  {
+    naam: 'database',
+    levering: 'DIENST',
+    wat: 'de intelligence-Postgres met genummerde migraties',
+    paden: ['intelligence/db/migraties', 'intelligence/railpack.json'],
+    activering: 'EXTERNE_SLEUTEL',
+    waarom_activering: 'INTEL_DB_URL. De migratiepoort draait lokaal op een wegwerpdatabase.',
+  },
+  {
+    naam: 'dashboard',
+    levering: 'DIENST',
+    wat: 'de beheerschil achter een sleutel',
+    paden: ['beheer', 'api/rapport/beheer.js', 'api/rapport/intern-niveaus.js'],
+    activering: 'UITROLBESLUIT',
+    waarom_activering: 'V6: het dashboard is in productie niet bereikbaar, en of het dat moet worden '
+      + 'is een directiebesluit.',
+  },
+  {
+    naam: 'feature-flags',
+    levering: 'BOUWINVOER',
+    wat: 'de centrale vlaggen voor onafhankelijk activeerbare onderdelen',
+    paden: ['data/seo/vlaggen.json'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'monitoring',
+    levering: 'BOUWINVOER',
+    wat: 'de poorten en de alerteerder',
+    paden: ['scripts/release', 'intelligence/ops'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'backup',
+    levering: 'BOUWINVOER',
+    wat: 'de back-up van de rapportopslag naar een tweede LOKALE bestemming',
+    paden: ['scripts/release/opslagbackup.mjs', 'scripts/release/herstelproef.mjs'],
+    activering: 'LOKAAL',
+  },
+  {
+    naam: 'rollback',
+    levering: 'BOUWINVOER',
+    wat: 'de terugzetting, met een herstelproef die haar werkelijk uitvoert',
+    paden: ['scripts/release/herstelproef.mjs', 'scripts/release/releasebranch.mjs'],
+    activering: 'LOKAAL',
+  },
+];
+
+/**
+ * De omgevingsvariabelen die de CODE van een pad leest, met per variabele of de
+ * leesplek een terugval draagt.
+ *
+ * `process.env.X || standaard` en `grensUitOmgeving('X', standaard)` dragen een
+ * terugval; een kale `process.env.X` in een verplichte positie niet. Dat
+ * onderscheid is wat een activeringsvoorwaarde van een instelling scheidt.
+ *
+ * GEMETEN OP DE CODE na `zonderCommentaar()`. Een variabelenaam in een
+ * toelichting is geen lezing — dat is in deze repository twaalf keer de oorzaak
+ * geweest van een poort die niets vond.
+ */
+export function omgevingVan(paden, { zonderCommentaar: strip, codebestanden: lijst }) {
+  const uit = new Map();
+  for (const pad of paden) {
+    const abs = resolve(WORTEL, pad);
+    if (!existsSync(abs)) continue;
+    let bestanden;
+    try {
+      bestanden = statSync(abs).isDirectory() ? lijst(abs) : [abs];
+    } catch {
+      continue;
+    }
+    for (const f of bestanden) {
+      if (/\/test\/|\.test\./.test(f)) continue;
+      let code;
+      try {
+        code = strip(readFileSync(f, 'utf8'));
+      } catch {
+        continue;
+      }
+      /* Per TREFFER kijken of er een terugval op volgt. Een variabele die op de
+         ene plek een terugval heeft en op de andere niet, is een
+         activeringsvoorwaarde: de strengste leesplek bepaalt. */
+      for (const m of code.matchAll(/process\.env\.([A-Z][A-Z0-9_]*)([^\n]{0,40})/g)) {
+        const naam = m[1];
+        const staart = m[2];
+        /* DRIE WAARDEN, en de derde is de reparatie van de eerste versie.
+           Die versie leidde "verplicht" af uit de AFWEZIGHEID van een
+           `||`-patroon, en noemde daarom `CHROME_PAD` een
+           activeringsvoorwaarde. Nagemeten: die variabele is het EERSTE element
+           van een kandidatenlijst met zes andere paden, met `.filter(Boolean)`
+           erachter. Een terugval in een vorm die de detector niet kende.
+
+           Een statische detector kent nooit alle vormen. Daarom geldt nu: een
+           herkende terugval is `true`, een herkende verplichte positie is
+           `false`, en al het andere is `null` — TERUGVAL NIET VASTGESTELD. De
+           afwezigheid van een patroon is geen bewijs van een eis. */
+        let terugval = null;
+        if (/^\s*(\|\||\?\?)/.test(staart) || /^\s*\)\s*(\|\||\?\?)/.test(staart)) {
+          terugval = true;
+        } else if (/^\s*,/.test(staart)) {
+          /* Een komma erachter: de lezing staat in een lijst of argumentenrij.
+             Bij een kandidatenlijst (`[process.env.X, '/pad', …]`) is dat een
+             terugval; bij een argument niet noodzakelijk. Daarom `null` en geen
+             conclusie — behalve wanneer er een `.filter(Boolean)` in dezelfde
+             lijst staat, en dat is wel een kandidatenlijst. */
+          terugval = /filter\(Boolean\)/.test(code) ? true : null;
+        }
+        const eerder = uit.get(naam);
+        /* De STRENGSTE leesplek bepaalt: `false` wint van `null`, `null` van
+           `true`. Een variabele die op één plek verplicht is, is verplicht. */
+        const samen = eerder
+          ? (eerder.terugval === false || terugval === false ? false
+            : (eerder.terugval === null || terugval === null ? null : true))
+          : terugval;
+        uit.set(naam, { naam, terugval: samen });
+      }
+      for (const m of code.matchAll(/grensUitOmgeving\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*,/g)) {
+        /* `grensUitOmgeving(naam, standaard)` draagt per definitie een
+           standaard: het tweede argument is verplicht in elke aanroep in deze
+           repository, en de functie valt daarop terug bij een onleesbare waarde. */
+        if (!uit.has(m[1])) uit.set(m[1], { naam: m[1], terugval: true });
+      }
+    }
+  }
+  return [...uit.values()].sort((a, b) => a.naam.localeCompare(b.naam));
+}
+
+/** Meet de veertien onderdelen van §17. */
+export async function meetOnderdelen() {
+  const { zonderCommentaar, codebestanden } = await import('../qa/statisch.mjs');
+  const host = uitgeslotenDoorDeHost();
+
+  const rijen = ONDERDELEN.map((o) => {
+    const bestanden = o.paden.flatMap((p) => inDeEenheid(p));
+    const uitgesloten = o.paden.map((p) => wordtUitgesloten(p, host.patronen)).filter(Boolean);
+    const omgeving = omgevingVan(o.paden, { zonderCommentaar, codebestanden });
+    const zonderTerugval = omgeving.filter((v) => v.terugval === false).map((v) => v.naam);
+    const terugvalOnbekend = omgeving.filter((v) => v.terugval === null).map((v) => v.naam);
+
+    /* DE STAND. Een onderdeel waarvan geen bestand gevolgd is, zit niet in de
+       eenheid — hoe goed het verder ook werkt. Dat is de eerste vraag en zij
+       gaat voor. */
+    let stand;
+    let waarom;
+    if (!bestanden.length) {
+      stand = 'NIET_IN_DE_EENHEID';
+      waarom = `git volgt geen enkel bestand onder ${o.paden.join(', ')}`;
+    } else if (o.activering === 'LOKAAL' && zonderTerugval.length === 0) {
+      stand = 'LOKAAL_BRUIKBAAR';
+      waarom = `${bestanden.length} gevolgde bestand(en), ${omgeving.length} omgevingsvariabele(n)`
+        + (terugvalOnbekend.length ? `, waarvan ${terugvalOnbekend.length} met NIET VASTGESTELDE terugval: ${terugvalOnbekend.join(', ')}` : ', alle met terugval');
+    } else if (o.activering === 'LOKAAL') {
+      /* Een onderdeel dat LOKAAL heet en toch een variabele zonder terugval
+         leest, is niet lokaal bruikbaar. Die tegenspraak hoort op te vallen in
+         plaats van weggeschreven te worden. */
+      stand = 'LEEST_EEN_VERPLICHTE_VARIABELE';
+      waarom = `heet LOKAAL maar leest zonder terugval: ${zonderTerugval.join(', ')}`;
+    } else {
+      stand = o.activering === 'EXTERNE_SLEUTEL' ? 'WACHT_OP_SLEUTEL' : 'WACHT_OP_UITROLBESLUIT';
+      waarom = o.waarom_activering || 'geen grond vastgelegd';
+    }
+    /* De hostuitsluiting telt alleen voor WEBROOT — zie de uitleg bij
+       ONDERDELEN. Voor een DIENST of BOUWINVOER is uitsluiting van de webroot
+       juist de bedoeling, en dat staat hieronder ook zo in de uitslag. */
+    if (o.levering === 'WEBROOT' && uitgesloten.length && stand !== 'NIET_IN_DE_EENHEID') {
+      stand = 'WEGGEFILTERD_DOOR_DE_HOST';
+      waarom = `de host sluit deze WEBROOT-levering uit met patroon ${uitgesloten.join(', ')}; `
+        + 'een bezoeker krijgt dan 404';
+    }
+
+    return {
+      naam: o.naam,
+      wat: o.wat,
+      levering: o.levering,
+      activering: o.activering,
+      bestanden: bestanden.length,
+      uitgesloten_door: uitgesloten,
+      omgeving: omgeving.map((v) => v.naam),
+      zonder_terugval: zonderTerugval,
+      terugval_niet_vastgesteld: terugvalOnbekend,
+      stand,
+      waarom,
+    };
+  });
+
+  /* DE FASERING volgt uit de standen en niet uit een voorkeur. Fase 1 is wat nu
+     werkt; fase 2 wacht op een sleutel; fase 3 op een besluit. Een onderdeel in
+     een vroege fase mag niet afhangen van een latere — dat zou de fasering
+     omdraaien — en die controle staat hieronder. */
+  const fase = { 1: [], 2: [], 3: [], geblokkeerd: [] };
+  for (const r of rijen) {
+    if (r.stand === 'LOKAAL_BRUIKBAAR') fase[1].push(r.naam);
+    else if (r.stand === 'WACHT_OP_SLEUTEL') fase[2].push(r.naam);
+    else if (r.stand === 'WACHT_OP_UITROLBESLUIT') fase[3].push(r.naam);
+    else fase.geblokkeerd.push(r.naam);
+  }
+
+  return {
+    onderdelen: rijen.length,
+    lokaal_bruikbaar: fase[1].length,
+    wacht_op_sleutel: fase[2].length,
+    wacht_op_uitrolbesluit: fase[3].length,
+    geblokkeerd: fase.geblokkeerd.length,
+    fasering: fase,
+    rijen,
+  };
+}
+
 /* ------------------------------------------------------------------ meting */
 
 export function meet() {
@@ -256,6 +587,29 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         console.log(`  ${''.padEnd(18)} ${''.padStart(8)}  o.a. ${g.paginas.join(', ')}`);
       }
     }
+    /* §17 · DE VEERTIEN ONDERDELEN. Dit staat onder de CTA-grendel omdat die
+       de harde weigering draagt; deze tabel zegt of de eenheid COMPLEET is en
+       wie van wie afhangt. */
+    const o = await meetOnderdelen();
+    console.log();
+    console.log(`§17 · ${o.onderdelen} onderdelen die gezamenlijk moeten functioneren\n`);
+    console.log(`  ${'ONDERDEEL'.padEnd(26)} ${'LEVERING'.padEnd(11)} ${'OMGEVING'.padStart(8)}  STAND`);
+    for (const x of o.rijen) {
+      const omg = x.zonder_terugval.length
+        ? `${x.omgeving.length}/${x.zonder_terugval.length}!`
+        : String(x.omgeving.length);
+      console.log(`  ${x.naam.padEnd(26)} ${x.levering.padEnd(11)} ${omg.padStart(8)}  ${x.stand}`);
+      if (x.stand !== 'LOKAAL_BRUIKBAAR') console.log(`  ${''.padEnd(26)} ${''.padStart(8)}  ${x.waarom.slice(0, 110)}`);
+    }
+    console.log();
+    console.log('  GEFASEERDE ACTIVERING, uit de standen en niet uit een voorkeur:');
+    console.log(`    fase 1 · nu bruikbaar          ${o.fasering[1].join(', ') || '(geen)'}`);
+    console.log(`    fase 2 · na een sleutel        ${o.fasering[2].join(', ') || '(geen)'}`);
+    console.log(`    fase 3 · na een uitrolbesluit  ${o.fasering[3].join(', ') || '(geen)'}`);
+    if (o.fasering.geblokkeerd.length) {
+      console.log(`    GEBLOKKEERD                    ${o.fasering.geblokkeerd.join(', ')}`);
+    }
+
     console.log();
     if (r.blokkerend) {
       console.log(`GEEN DOORGANG — ${r.blokkerend} bestemming(en) die de pagina's aanwijzen, zouden na uitrol 404 geven.`);
