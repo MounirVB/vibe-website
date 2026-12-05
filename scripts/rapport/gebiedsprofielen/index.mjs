@@ -238,8 +238,13 @@ export {
 
 export {
   REGISTERPADEN, laadRegisters, laadCapaciteitskenmerken, kenmerkenUitRegisters,
-  _vergeetRegisters,
+  leesVerrijkt, _vergeetRegisters,
 } from './kenmerkregisters.mjs';
+
+export {
+  SAMENSTELBAAR, NIET_SAMENSTELBAAR, provinciegroepen, netgebiedgroepen,
+  somNaarMetingen, leesLeden, stelSamen, stelSoortSamen, dekking14,
+} from './samenstelling.mjs';
 
 export {
   GROEPEN16, BEKENDE_GATEN, meetScope16, toetsScope16, scope16Regels,

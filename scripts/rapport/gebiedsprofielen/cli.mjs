@@ -54,9 +54,9 @@ import { maakGebied } from '../gebieden/entiteiten.mjs';
 import { gebiedsaggregatie } from '../adapters/bag-aggregatie.mjs';
 import { haalZonbulk, zonUitBulk, nieuweTeller } from './bouw.mjs';
 import {
-  maakGebiedsprofiel, PROFIELVERSIE, migreerVorm, metKenmerken, voorSeo,
+  maakGebiedsprofiel, PROFIELVERSIE, migreerVorm, metKenmerken, voorSeo, voorRapportage,
 } from './profiel.mjs';
-import { kenmerkenUitRegisters } from './kenmerkregisters.mjs';
+import { kenmerkenUitRegisters, leesVerrijkt } from './kenmerkregisters.mjs';
 import { meetScope16, toetsScope16, scope16Regels } from './scope16.mjs';
 import {
   SAMENSTELBAAR, NIET_SAMENSTELBAAR, stelSoortSamen, dekking14,
@@ -384,15 +384,25 @@ if (ALS_SCRIPT) {
         onleesbaar.push({ naam, waarom: e.message });
       }
     }
+    /* `--werkmap` MAAKT DE KOPPELING MEETBAAR, en dat was zij niet.
+       De capaciteitsvoorraad staat standaard in `.sync/` en die map is
+       genegeerd, dus in een verse werkboom is zij AFWEZIG — en dan staan
+       §16-10 en §16-11 altijd op NIET GELEZEN. Dat is een juiste uitkomst over
+       een niet-gemeten laag, maar het is geen uitspraak over de koppeling.
+       Met `--werkmap <pad>` leest deze poort de voorraad uit een map die de
+       aanroeper noemt, en dan is te zien wat de koppeling werkelijk oplevert.
+       Zonder voorraad X, met voorraad Y: dat is de meting. */
+    const werkmap = vlag('werkmap') || null;
     const kenmerken = [];
     for (const p of profielen) {
       const code = String(p.gebied?.identificatie || '').replace(/^GM/, '');
       /* eslint-disable-next-line no-await-in-loop */
-      kenmerken.push((await kenmerkenUitRegisters(code)).kenmerken);
+      kenmerken.push((await kenmerkenUitRegisters(code, { werkmap })).kenmerken);
     }
     const meting = meetScope16({ profielen, kenmerken });
     const uit = toetsScope16(meting);
     console.log(`§16-SCOPE  ${profielen.length} profiel(en) in ${map}`);
+    console.log(`WERKMAP    ${werkmap || '.sync (standaard)'} — de capaciteitsvoorraad van §16-10 en §16-11`);
     if (onleesbaar.length) console.log(`           ${onleesbaar.length} onleesbaar`);
     console.log('');
     for (const r of scope16Regels(meting)) console.log(`  ${r}`);
@@ -511,6 +521,133 @@ if (ALS_SCRIPT) {
       console.log(idx.ok ? `INDEX      ${idx.aantal} profiel(en) → ${idx.pad}` : `INDEX NIET BIJGEWERKT: ${idx.waarom}`);
     }
     process.exit(fout ? 1 : 0);
+  }
+
+  /* ============================================================================
+     --congestie: DE §16-10-KOPPELING ALS OPERATIONELE UITVOER
+     ----------------------------------------------------------------------------
+     DATA-04 noemde als openstaand punt: "congestie staat in de profielen nog
+     niet". Gemeten op 5 december 2026 was dat op twee plekken waar, en beide
+     zijn in deze ronde gerepareerd:
+
+       1. `voorRapportage()` — de projectie die de KLANTRAPPORTAGE voedt — las
+          `profiel.kenmerken` helemaal niet. Een verrijkt profiel verloor dus
+          al zijn acht §16-kenmerken, waaronder de congestiestand, precies op
+          de enige plek waar die stand mag staan;
+       2. er was geen productieingang die een profiel MET zijn kenmerken las.
+          `lees()` had twee aanroepers buiten de toetsen en beide kregen een
+          bestand zonder kenmerken.
+
+     DEZE TAK IS DE AFNEMER die de koppeling uitoefent. Zij leest elk
+     gemeenteprofiel met `leesVerrijkt()`, projecteert het met
+     `voorRapportage()` en drukt af WAT ER IN HET PROFIEL STAAT — per gemeente,
+     per voedingsgebied, met de kleurcodes per richting. Zij kiest geen kleur
+     per gemeente: §17 verbiedt die samenvatting, en `kenmerkNetcongestie()`
+     levert hem daarom ook niet.
+
+     NUL EXTERNE VERZOEKEN, en dat is de voorwaarde waaronder zij bestaat: de
+     voorraad komt uit de werkmap en wordt nooit opgehaald.
+
+     ZONDER VOORRAAD IS DE UITKOMST NIET NUL MAAR NIET GEMETEN. Dat staat in de
+     uitvoer als eigen regel, want "0 gemeenten met congestie" zou een bewering
+     zijn die niemand heeft gemeten.
+     ========================================================================== */
+  if (heeft('congestie')) {
+    const map = join(WORTEL, 'gemeente');
+    if (!existsSync(map)) {
+      console.log(`geen profielen: ${map} bestaat niet`);
+      process.exit(1);
+    }
+    const werkmap = vlag('werkmap') || null;
+    const gevraagd = (vlag('gemeenten') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const bestanden = readdirSync(map).filter((n) => n.endsWith('.json')).sort()
+      .filter((n) => !gevraagd.length || gevraagd.some((c) => n.startsWith(`${c}@`) || n.startsWith(`GM${c}@`)));
+
+    const rijen = [];
+    let metStand = 0;
+    let nietGelezen = 0;
+    let geenGebied = 0;
+    for (const naam of bestanden) {
+      const identificatie = naam.replace(/@.*$/, '').replace(/\.json$/, '');
+      const jaargang = /@(\d{4})\./.test(naam) ? Number(naam.match(/@(\d{4})\./)[1]) : null;
+      /* eslint-disable-next-line no-await-in-loop */
+      const r = await leesVerrijkt({ soort: 'gemeente', identificatie, jaargang }, { wortel: WORTEL, werkmap });
+      if (!r.ok) { rijen.push({ identificatie, waarom: r.waarom }); continue; }
+      const proj = voorRapportage(r.profiel);
+      const k = (proj.waarde?.kenmerken || []).find((x) => x.veld16 === 10) || null;
+      const vervallenK = (proj.waarde?.kenmerken_niet_gemeten || [])
+        .find((x) => x.sleutel === 'netcongestie') || null;
+      /* DE DRIE STANDEN KOMEN UIT HET KENMERK ZELF en niet uit de
+         registerlijst. Gemeten val: `niet_gelezen` draagt ook de regel
+         "zonder vastgestelde capaciteitsgebieden is er geen projectenlijst te
+         filteren" — en die staat er óók wanneer de voorraad WEL is gelezen en
+         deze gemeente er alleen niet in staat. Op die lijst sorteren maakte
+         van Arnhem een "niet gemeten" terwijl de voorraad was gelezen.
+         `register_niet_gelezen` is de vlag die `vervallenKenmerk()` zelf zet
+         en is het enige drietallige antwoord hier. */
+      const nietGelezenHier = vervallenK?.register_niet_gelezen === true;
+      if (k) {
+        metStand += 1;
+        rijen.push({
+          identificatie,
+          naam: r.profiel.gebied.naam,
+          zekerheid: k.waarde.zekerheid,
+          postcodes: k.waarde.postcodes_gevonden,
+          voedingsgebieden: (k.waarde.voedingsgebieden || []).map((v) => ({
+            identificatie: v.identificatie, beheerder: v.beheerder,
+            postcodes_in_gemeente: v.postcodes_in_gemeente,
+            kleurcodes_afname: v.kleurcodes_afname,
+            kleurcodes_teruglevering: v.kleurcodes_teruglevering,
+          })),
+          tennetstations: k.waarde.tennetstations || [],
+          een_gebied: k.waarde.een_gebied,
+          bron: k.bron,
+          peildatum: k.peildatum,
+        });
+      } else if (nietGelezenHier) {
+        nietGelezen += 1;
+        rijen.push({ identificatie, naam: r.profiel.gebied.naam, niet_gemeten: true, waarom: vervallenK?.waarom || 'de capaciteitsvoorraad is niet gelezen' });
+      } else {
+        geenGebied += 1;
+        rijen.push({ identificatie, naam: r.profiel.gebied.naam, geen_gebied: true, waarom: vervallenK?.waarom || 'onbekend' });
+      }
+    }
+
+    console.log(`§16-10 CONGESTIE IN HET GEBIEDSPROFIEL — ${bestanden.length} gemeenteprofiel(en)`);
+    console.log(`WERKMAP    ${werkmap || '.sync (standaard)'}`);
+    console.log('');
+    console.log(`MET STAND       ${metStand}`);
+    console.log(`NIET GEMETEN    ${nietGelezen}  (geen capaciteitsvoorraad — dit is GEEN gebied zonder congestie)`);
+    console.log(`GEEN GEBIED     ${geenGebied}  (de voorraad kent deze gemeente niet)`);
+    console.log('');
+    for (const r of rijen.filter((x) => x.voedingsgebieden)) {
+      console.log(`  ${r.identificatie} ${String(r.naam).padEnd(24)} ${r.zekerheid} · ${r.postcodes} postcode(s) · ${r.een_gebied ? 'één gebied' : 'meer dan één gebied'}`);
+      for (const v of r.voedingsgebieden) {
+        console.log(
+          `     voedingsgebied ${String(v.identificatie).padEnd(12)} ${String(v.beheerder || '?').padEnd(10)} `
+          + `${v.postcodes_in_gemeente} pc · afname ${JSON.stringify(v.kleurcodes_afname)} · `
+          + `teruglevering ${JSON.stringify(v.kleurcodes_teruglevering)}`,
+        );
+      }
+      for (const t of r.tennetstations) {
+        console.log(`     TenneT ${String(t.identificatie).padEnd(28)} ${t.postcodes_in_gemeente} pc`);
+      }
+    }
+    const doelpad = vlag('uit');
+    if (doelpad && !DROOG) {
+      schrijfAtomair(doelpad, `${JSON.stringify({
+        _wat: 'De §16-10-stand per gemeente, zoals zij in het gebiedsprofiel staat. INTERN: '
+          + 'RECHTEN.capaciteitskaart staat op publiek: false en PER_GEBRUIKSVORM.SEO_PAGINA op '
+          + 'GEWEIGERD. Niet herpubliceren.',
+        opgebouwd: new Date().toISOString().slice(0, 10),
+        werkmap: werkmap || '.sync',
+        met_stand: metStand, niet_gemeten: nietGelezen, geen_gebied: geenGebied,
+        gemeenten: rijen,
+      }, null, 1)}\n`);
+      console.log('');
+      console.log(`UITVOER    ${rijen.length} gemeente(n) → ${doelpad}`);
+    }
+    process.exit(0);
   }
 
   /* ---- --dekking14: de dekking van FC §14 over de profielmap, als METING.

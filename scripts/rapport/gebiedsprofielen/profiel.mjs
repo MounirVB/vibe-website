@@ -729,8 +729,91 @@ export function voorRapportage(profiel) {
         }
         : { posten: [], waarom: v.gebruiksdoel_posten?.waarom || 'niet geteld' },
       zon: profiel.zon,
+      /* ======================================================================
+         DE §16-KENMERKEN HOREN HIER, EN DAT WAS EEN GAT
+         ----------------------------------------------------------------------
+         DATA-04 vroeg veertien §16-velden in een commercieel bruikbaar
+         gebiedsenergieprofiel, en het bewijsveld noemde als openstaand punt:
+         "congestie staat in de profielen nog niet".
+
+         GEMETEN OP 5 DECEMBER 2026 WAS DAT PRECIES HIER WAAR. `metKenmerken()`
+         hangt acht §16-kenmerken aan een profiel — netbeheerder,
+         bedrijfssectoren, NETCONGESTIE, netuitbreidingen, initiatieven,
+         collectieve oplossingen en twee die geen bron hebben. `voorSeo()` en
+         `voorAuthority()` lazen die kenmerken. `voorRapportage()` NIET: die
+         functie bouwde `waarde` uit `profiel.velden` en raakte
+         `profiel.kenmerken` niet aan. Een verrijkt profiel verloor dus al zijn
+         §16-kenmerken op weg naar de KLANTRAPPORTAGE — de enige projectie
+         waar de congestiestand mag staan (`RECHTEN.capaciteitskaart` heeft
+         `klantrapport: true` en `publiek: false`).
+
+         DE TWEE POORTEN VAN `voorSeo()` ZIJN HIER NIET DEZELFDE. Daar is de
+         vraag "mag dit openbaar"; hier is zij "mag dit in een klantdocument".
+         Dat is `r.klantrapport` en niet `r.publiek`, en het verschil is
+         precies deze bron: de capaciteitskaart mag in een klantrapport en
+         nooit op een openbare pagina. Een kenmerk dat `klantrapport: false`
+         draagt — EP-Online — komt hier dus NIET in, met de weigering erbij.
+
+         ZONDER KENMERKEN IS DIT EEN LEGE LIJST EN GEEN ONTBREKEND VELD. Een
+         profiel dat niet is verrijkt, draagt `kenmerken: []` met
+         `kenmerken_gelezen: false` — en dat is iets anders dan een gebied
+         zonder kenmerken. Drietallig: true / false / nooit stil nul.
+         ====================================================================== */
+      ...kenmerkenVoorRapportage(profiel),
     },
     voorbehoud: profiel.voorbehoud,
+  };
+}
+
+/**
+ * De §16-kenmerken die in een KLANTRAPPORT mogen, met hun weigeringen.
+ *
+ * De poort is `RECHTEN.<bron>.klantrapport` en niet `publiek`. Een kenmerk dat
+ * de licentiepoort niet kan plaatsen, wordt geweigerd MET die reden — stilte
+ * zou het veld laten verdwijnen zonder dat iemand ziet waarom.
+ */
+function kenmerkenVoorRapportage(profiel) {
+  if (!profiel?.kenmerken || typeof profiel.kenmerken !== 'object') {
+    return {
+      kenmerken: [],
+      kenmerken_gelezen: false,
+      kenmerken_geweerd: [],
+      kenmerken_niet_gemeten: [],
+      kenmerken_waarom_leeg:
+        'dit profiel is niet verrijkt met de §16-kenmerken. Lees het met `leesVerrijkt()` uit '
+        + 'kenmerkregisters.mjs, of hang ze er met `metKenmerken()` aan. Dit is GEEN gebied zonder '
+        + 'netbeheerder, zonder sectorverdeling en zonder congestiestand — er is hier niets gelezen.',
+    };
+  }
+  const toegestaan = [];
+  const geweerd = [];
+  for (const [sleutel, k] of gevuldeKenmerken(profiel.kenmerken)) {
+    const r = rechtenVoor(k.bron);
+    if (!r.ok) { geweerd.push({ kenmerk: sleutel, bron: k.bron, waarom: r.waarom }); continue; }
+    if (!r.klantrapport) {
+      geweerd.push({
+        kenmerk: sleutel, bron: k.bron,
+        waarom: `RECHTEN.${r.sleutel} staat op klantrapport: false`,
+      });
+      continue;
+    }
+    toegestaan.push({
+      sleutel, titel: k.titel, veld16: k.veld16, waarde: k.waarde,
+      bron: k.bron, credit: r.credit || null, peildatum: k.peildatum,
+      herkomst: k.herkomst, geldt_voor: k.geldt_voor, geldt_niet_voor: k.geldt_niet_voor,
+      let_op: k.let_op || null,
+    });
+  }
+  return {
+    kenmerken: toegestaan,
+    kenmerken_gelezen: true,
+    kenmerken_geweerd: geweerd,
+    /* WAT ER NIET IS GEMETEN, MET DE REDEN. Een rapportage die alleen de
+       gevulde kenmerken krijgt, kan niet melden dat de congestiestand ontbreekt
+       omdat er geen voorraad is — en dan leest een leeg veld als 'geen
+       congestie'. Precies wat §17 verbiedt. */
+    kenmerken_niet_gemeten: vervallenKenmerken(profiel.kenmerken),
+    kenmerken_waarom_leeg: null,
   };
 }
 
