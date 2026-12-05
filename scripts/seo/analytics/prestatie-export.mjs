@@ -30,14 +30,21 @@
 
    HEADERGESTUURD EN WEIGEREND BIJ TWIJFEL — dezelfde regel als daar
 
-   De kolomnamen hieronder zijn INFERRED. Niemand in dit project heeft een
-   echte Search Console-prestatie-export of een echte GA4-export gezien; de
-   lijst dekt de Nederlandse en de Engelse interface en de vormen die Excel en
-   Spreadsheets ervan maken. Herkent deze lezer de kopregel niet, dan WEIGERT
-   hij en drukt hij de gevonden kopregel letterlijk af. Raden is hier erger dan
-   weigeren: een verkeerd gelezen kolom levert verkeerscijfers onder de
-   verkeerde pagina, en daar wordt vervolgens besloten waar het
-   publicatiebudget naartoe gaat.
+   Herkent deze lezer de kopregel niet, dan WEIGERT hij en drukt hij de
+   gevonden kopregel letterlijk af. Raden is hier erger dan weigeren: een
+   verkeerd gelezen kolom levert verkeerscijfers onder de verkeerde pagina, en
+   daar wordt vervolgens besloten waar het publicatiebudget naartoe gaat.
+
+   DE KOLOMNAMEN ZIJN SINDS 5 DECEMBER 2026 GEDEELTELIJK GEMETEN
+
+   Deze kop zei tot die dag dat ALLE namen INFERRED waren en dat niemand in dit
+   project een echte export had gezien. Dat tweede is niet meer waar: met de
+   sleutel die al in de bestaande infrastructuur staat is een ECHTE Search
+   Console-export opgehaald (333 pagina's, 821 zoekvragen, HTTP 200) en door
+   deze lezer gelezen. Welke namen daarmee GEMETEN zijn en welke INFERRED
+   blijven, staat per veld in `KOLOMHERKOMST` — met de scherpe grens die daar
+   hoort: de API is niet de interface, dus de Nederlandse kopregels van een
+   handmatig gedownloade CSV blijven INFERRED.
 
    ELKE TELLING IS EEN ONDERGRENS, TENZIJ ER EEN GEZAGHEBBEND TOTAAL IS
 
@@ -144,6 +151,108 @@ export const KOLOMNAMEN = Object.freeze({
      gekoppeld. */
   zoekterm: ['query', 'queries', 'zoekopdracht', 'zoekopdrachten', 'zoekterm', 'zoektermen', 'search query'],
 });
+
+/* ========================================================== DE HERKOMST ===
+   WELKE VAN DIE NAMEN IS GEMETEN, EN WELKE IS NOG INFERRED
+   ----------------------------------------------------------------------------
+   Tot 5 december 2026 stond boven `KOLOMNAMEN` één regel voor alle namen:
+   INFERRED. Dat was waar en het werd op die dag voor een deel ONWAAR, en een
+   lijst die zijn eigen stand te laag houdt, is net zo onbetrouwbaar als een
+   lijst die hem te hoog houdt.
+
+   WAT ER IS GEMETEN. Met de sleutel die al in de bestaande infrastructuur
+   staat (INTEL_GCS_SLEUTEL op vibe-intel-worker) is op 5 december 2026 een
+   ECHTE export opgehaald uit `sc-domain:vibeenergy.nl` over 2026-11-05 t/m
+   2026-12-02: 333 pagina's en 821 zoekvragen, HTTP 200. De veldnamen zijn met
+   `Object.keys()` van het antwoord afgelezen en niet gegokt, en de export is
+   daarna door `leesPrestatieExport()` zelf gehaald: profiel
+   `gsc-prestaties-paginas`, alle vijf kolommen toegewezen. Zie
+   `gsc-api.mjs` en `data/seo/analytics/gsc-meting.json`.
+
+   WAT ER NIET IS GEMETEN, EN DAAROM INFERRED BLIJFT. De API is niet de
+   interface. Een CSV die iemand in Search Console of GA4 aanklikt, draagt een
+   kopregel in de taal van die interface, en die kopregel heeft in dit project
+   nog niemand gezien. Alle Nederlandse namen en alle lange Engelse varianten
+   hierboven blijven dus INFERRED. Ze worden niet geschrapt — ze dekken de
+   interface-kant — maar ze dragen geen gemeten stempel.
+
+   DRIETALLIG, EN DAT IS DE REDEN DAT `herkomstVanKolom()` null KAN GEVEN: een
+   naam die in `KOLOMNAMEN` helemaal niet staat, is niet INFERRED (dat zou
+   betekenen dat iemand hem heeft afgeleid) maar ONGEMETEN. Deze lezer weigert
+   zo'n kopregel; dat is precies het gedrag dat hoort bij 'niets weten'.
+   ========================================================================== */
+export const KOLOMHERKOMST = Object.freeze({
+  gemeten_op: '2026-12-05',
+  hoe:
+    'POST {basis}/sites/sc-domain:vibeenergy.nl/searchAnalytics/query over 2026-11-05 t/m '
+    + '2026-12-02 met de bestaande INTEL_GCS_SLEUTEL; de veldnamen zijn met Object.keys() van het '
+    + 'antwoord afgelezen, en de daaruit geschreven CSV is door leesPrestatieExport() gelezen '
+    + '(profiel gsc-prestaties-paginas, vijf kolommen toegewezen)',
+  bewijs: 'data/seo/analytics/gsc-meting.json · scripts/seo/analytics/gsc-api.mjs',
+  /* DE NAMEN DIE DE ECHTE API GEEFT, per logisch veld. Dimensienamen (page,
+     query, date) zijn gemeten doordat de vraag met die dimensie HTTP 200 gaf;
+     maatnamen (clicks, impressions, ctr, position) doordat zij letterlijk als
+     sleutel in de rijen stonden. */
+  gemeten_api: Object.freeze({
+    pagina: Object.freeze(['page']),
+    klikken: Object.freeze(['clicks']),
+    vertoningen: Object.freeze(['impressions']),
+    ctr: Object.freeze(['ctr']),
+    positie: Object.freeze(['position']),
+    zoekterm: Object.freeze(['query']),
+    datum: Object.freeze(['date']),
+  }),
+  niet_gemeten: Object.freeze({
+    interface_kopregel:
+      'de kopregel van een CSV die iemand in de Search Console- of GA4-interface downloadt is NIET '
+      + 'gemeten. De API geeft veldnamen, geen kopregel. Alle Nederlandse namen en de lange Engelse '
+      + 'varianten in KOLOMNAMEN blijven daarom INFERRED.',
+    ga4:
+      'geen enkele GA4-naam is gemeten. Dezelfde sleutel levert voor analytics.readonly wel een '
+      + 'token (HTTP 200), maar accountSummaries geeft HTTP 403 omdat analyticsadmin.googleapis.com '
+      + 'in GCP-project 982954656950 uit staat. Zie scripts/seo/analytics/ga4.mjs.',
+  }),
+});
+
+export const HERKOMST = Object.freeze({ GEMETEN: 'GEMETEN', INFERRED: 'INFERRED' });
+
+/**
+ * De herkomst van één kolomnaam. DRIETALLIG:
+ *   'GEMETEN'   de echte API gaf deze naam, met datum en wijze in KOLOMHERKOMST
+ *   'INFERRED'  de naam staat in KOLOMNAMEN maar is niet tegen een bron gemeten
+ *   null        de naam staat nergens; er is niets over bekend
+ */
+export function herkomstVanKolom(veld, naam) {
+  const n = normaliseerKop(naam);
+  if (!n) return null;
+  const gemeten = KOLOMHERKOMST.gemeten_api[veld];
+  if (gemeten?.includes(n)) return HERKOMST.GEMETEN;
+  if (KOLOMNAMEN[veld]?.includes(n)) return HERKOMST.INFERRED;
+  return null;
+}
+
+/** Per logisch veld: hoeveel namen gemeten zijn en hoeveel nog INFERRED. */
+export function herkomstOverzicht() {
+  const rijen = Object.entries(KOLOMNAMEN).map(([veld, namen]) => {
+    const gemeten = namen.filter((n) => herkomstVanKolom(veld, n) === HERKOMST.GEMETEN);
+    return {
+      veld,
+      namen: namen.length,
+      gemeten: gemeten.length,
+      gemeten_namen: gemeten,
+      inferred: namen.length - gemeten.length,
+    };
+  });
+  return {
+    gemeten_op: KOLOMHERKOMST.gemeten_op,
+    hoe: KOLOMHERKOMST.hoe,
+    velden: rijen,
+    /* GEEN AANTAL ALS EIS. Dit getal staat in de uitvoer en nergens als
+       drempel: zodra een echte interface-export opduikt, hoort het te stijgen
+       zonder dat er een toets omvalt. */
+    velden_met_een_gemeten_naam: rijen.filter((r) => r.gemeten > 0).length,
+  };
+}
 
 /* ====================================================== DE KANAALKLASSE ===
    §54 vraagt naar ORGANISCHE acquisitie, niet naar alle sessies. De kanaalkolom
@@ -1100,10 +1209,15 @@ HERKENDE PROFIELEN`);
     if (p.verboden?.length) console.log(`    mag niet dragen: ${p.verboden.join(', ')}`);
     if (p.afkapgrens !== undefined) console.log(`    afkapgrens: ${p.afkapgrens === null ? 'NIET GEMETEN' : p.afkapgrens} — ${p.afkapgrens_herkomst}`);
   }
-  console.log('\nHERKENDE KOLOMNAMEN (Nederlands en Engels, INFERRED — niet gemeten)');
+  console.log('\nHERKENDE KOLOMNAMEN — per naam de herkomst');
+  console.log(`  GEMETEN op ${KOLOMHERKOMST.gemeten_op}: ${KOLOMHERKOMST.hoe}`);
+  console.log(`  bewijs: ${KOLOMHERKOMST.bewijs}`);
   for (const [veld, namen] of Object.entries(KOLOMNAMEN)) {
-    console.log(`  ${veld.padEnd(18)} ${namen.join(' · ')}`);
+    const gemerkt = namen.map((n) => (herkomstVanKolom(veld, n) === HERKOMST.GEMETEN ? `${n} [GEMETEN]` : n));
+    console.log(`  ${veld.padEnd(18)} ${gemerkt.join(' · ')}`);
   }
+  console.log(`\nWAT NIET IS GEMETEN\n  ${KOLOMHERKOMST.niet_gemeten.interface_kopregel}`);
+  console.log(`  ${KOLOMHERKOMST.niet_gemeten.ga4}`);
   console.log('\nEen kopregel die hier niet in staat, wordt GEWEIGERD met de gevonden kopregel erbij.');
   console.log('Vul dan KOLOMNAMEN aan met de ECHTE naam; omzeilen mag niet.');
 }

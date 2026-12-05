@@ -1,0 +1,100 @@
+{
+  "gemeten_op": "2026-12-05",
+  "basis_url": "https://www.googleapis.com/webmasters/v3",
+  "periode": {
+    "startDate": "2026-11-05",
+    "endDate": "2026-12-02",
+    "dagen": 28,
+    "eindverschuiving_dagen": 3
+  },
+  "eindverschuiving_waarom": "Search Console levert de laatste dagen onvolledig aan. De periode eindigt daarom 3 dagen voor vandaag. Dit is een gekozen marge en geen gemeten grens.",
+  "sleutel_aanwezig": true,
+  "gcp_project": "vibe-energy-509410",
+  "dienstaccount_domein": "vibe-energy-509410.iam.gserviceaccount.com",
+  "token_status": 200,
+  "properties": [
+    {
+      "property": "sc-domain:vibeenergy.nl",
+      "machtiging": "siteFullUser"
+    }
+  ],
+  "property": "sc-domain:vibeenergy.nl",
+  "vragen": 6,
+  "gelukt": true,
+  "waarom": null,
+  "totaal": {
+    "klikken": 127,
+    "vertoningen": 14548,
+    "ctr": 0.008729722298597746,
+    "positie": 22.586059939510587,
+    "aggregatie": "byProperty",
+    "soort": "GEZAGHEBBEND — de API telt deze rij zelf op over de property"
+  },
+  "paginas": {
+    "aantal": 333,
+    "volledig": true,
+    "klikken": 129,
+    "vertoningen": 15349,
+    "aggregatie": "byPage"
+  },
+  "zoekvragen": {
+    "aantal": 821,
+    "volledig": true,
+    "per_merk": {
+      "BRANDED": {
+        "klikken": 45,
+        "vertoningen": 114,
+        "zoekvragen": 2
+      },
+      "NON_BRANDED": {
+        "klikken": 2,
+        "vertoningen": 9219,
+        "zoekvragen": 819
+      },
+      "ONBEKEND": {
+        "klikken": 0,
+        "vertoningen": 0,
+        "zoekvragen": 0
+      }
+    },
+    "aggregatie": "byProperty",
+    "waarom_ondergrens": "Search Console laat zeldzame zoekvragen uit de zoekvraaglijst weg. De som over de zoekvragen is daarom een ONDERGRENS van het propertytotaal, ook bij volledig bladeren."
+  },
+  "dagen_in_reeks": 28,
+  "aggregatieverschil": {
+    "klikken": -2,
+    "vertoningen": -801,
+    "waarom": "de pagina-export draagt aggregatie byPage en het totaal byProperty. Die twee tellen verschillend, in BEIDE richtingen: één zoekresultaatpagina kan meer dan één URL van deze site tonen, en byPage telt die vertoning dan per URL. Dit verschil heet AGGREGATIEVERSCHIL en nooit \"afgekapt\"; of er werkelijk is afgekapt staat los in het veld `afgekapt`.",
+    "afgekapt": false
+  },
+  "veldnamen": {
+    "herkomst": "GEMETEN 2026-12-05 met Object.keys() op het echte antwoord van POST {basis}/sites/{property}/searchAnalytics/query",
+    "antwoord": [
+      "rows",
+      "responseAggregationType"
+    ],
+    "rij_met_dimensie": [
+      "keys",
+      "clicks",
+      "impressions",
+      "ctr",
+      "position"
+    ],
+    "rij_zonder_dimensie": [
+      "clicks",
+      "impressions",
+      "ctr",
+      "position"
+    ],
+    "aggregatietypen": {
+      "page": "byPage",
+      "query": "byProperty",
+      "date": "byProperty",
+      "geen": "byProperty"
+    },
+    "let_op": "een vraag zonder dimensies levert één rij ZONDER `keys`. Dat is de rij met het GEZAGHEBBENDE totaal van de property, en zij heeft geen dimensiewaarde om op te hangen."
+  },
+  "sleutelwaarde_afgedrukt": false,
+  "rijen_vastgelegd": false,
+  "waarom_geen_rijen": "de statische site serveert deze repository vanaf de wortel (gemeten in oauth-contract.mjs §5: https://www.vibeenergy.nl/package.json geeft HTTP 200). Een volledige pagina- en zoekvraaglijst in data/ staat daarmee op het publieke web. De aggregaten zijn genoeg om §28 na te lopen; de rijen schrijft u met --csv naar een pad buiten de gepubliceerde boom."
+}

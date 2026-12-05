@@ -103,7 +103,13 @@ describe('de zes stappen van §11, per gat', () => {
   });
 });
 
-describe('de acht herclassificaties dragen bewijs dat bestaat', () => {
+/* DEZE KOP DROEG EEN AANTAL — "de acht herclassificaties" — en de tabel kreeg
+   op 5 december 2026 een negende (G-1940069e). De controles eronder pinnen
+   niets: zij lopen de tabel af en toetsen per regel een EIGENSCHAP. Het getal
+   stond dus alleen in de titel, waar het bij de eerstvolgende reparatie
+   onwaar wordt zonder dat iets omvalt — precies de stille veroudering die deze
+   module elders opspoort. Het is er daarom uit. */
+describe('de herclassificaties dragen bewijs dat bestaat', () => {
   const gevolgd = new Set(
     execFileSync('git', ['ls-files'], { cwd: WORTEL, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
       .split('\n').filter(Boolean),

@@ -197,16 +197,34 @@ export const REGISTER = Object.freeze({
       + '`geindexeerd` hard op onbekend in plaats van op ja — alleen een GSC-waarneming mag dat '
       + 'veld vullen.',
     stap5: 'de inleeslaag voor GSC- en GA4-exports, de samenvoeging, de verzinselpoort en het '
-      + 'OAuth-contract zijn geïmplementeerd.',
+      + 'OAuth-contract zijn geïmplementeerd. SINDS 5 DECEMBER 2026 OOK DE ECHTE KANT: '
+      + 'gsc-api.mjs haalt een werkelijke export op met de bestaande sleutel (333 pagina\'s, 821 '
+      + 'zoekvragen, HTTP 200), ga4.mjs draagt de Data API-client met methodenaam en testadapter, '
+      + 'en monitoring.mjs de zeventien metingen van §28 — elk met een bron of met NIET GEMETEN.',
     stap6: 'de activering is nu EXACT bekend en bestaat uit één handeling in een bestaand account: '
       + 'analyticsadmin.googleapis.com aanzetten in GCP-project vibe-energy-509410.',
     stap7: 'NIET EEN SLEUTEL MAAR EEN SCHAKELAAR. De Search Console-kant is gemeten werkend met de '
       + 'sleutel die er al staat; de GA4-kant geeft HTTP 403 omdat de Analytics Admin API in het '
       + 'GCP-project uit staat. Er hoort dus NIETS te worden aangevraagd dat Vibe niet al heeft.',
+    /* BIJGESTELD OP 5 DECEMBER 2026, NADAT HET VORIGE VERVOLG IS UITGEVOERD.
+       Hier stond: "een echte Search Console-export ophalen met de bestaande
+       sleutel en de kolomnamen van INFERRED naar GEMETEN brengen". Dat is
+       gedaan — scripts/seo/analytics/gsc-api.mjs haalt de export op (333
+       pagina's, 821 zoekvragen, HTTP 200) en KOLOMHERKOMST in
+       prestatie-export.mjs draagt de vijf gemeten API-namen.
+
+       WAT HIER NU STAAT, IS WAT ER DAARNA NOG LOKAAL TE DOEN IS met dezelfde
+       werkende toegang, en niet een bedacht vervolg om deze poort te vullen:
+       `gsc_inventaris` in data/seo/historische-urls.json staat nog op
+       NOT_AVAILABLE met 0 URL's. Dat is de INDEXERINGSkant en een ander
+       artefact dan de prestatiedata; zij hangt aan G-2ba3e154, dat sinds deze
+       ronde ZELF_UITVOERBAAR_OPEN is in plaats van extern geblokkeerd — juist
+       omdat de toegang werkt. */
     resterend_lokaal_werk: {
-      wat: 'een echte Search Console-export ophalen met de bestaande sleutel en de kolomnamen van '
-        + 'INFERRED naar GEMETEN brengen; dat is lokaal werk en geen externe toegang',
-      waar: 'scripts/seo/analytics/prestatie-export.mjs',
+      wat: 'de prestatiekant is GEDAAN (echte export opgehaald, kolomnamen van INFERRED naar '
+        + 'GEMETEN, zeventien §28-metingen). Wat met dezelfde werkende toegang nog lokaal open '
+        + 'staat is de INDEXERINGSkant: gsc_inventaris staat op NOT_AVAILABLE met 0 URL\'s',
+      waar: 'data/seo/historische-urls.json',
     },
   },
 });

@@ -216,6 +216,31 @@ export const HERCLASSIFICATIE = {
     'scripts/rapport/test/paragraaf33.test.mjs',
   ),
 
+  /* ── GEDICHT OP 5 DECEMBER 2026, EN DE SONDE MOEST MEE ───────────────────
+     De oude sonde stond op `BESTAAT_NIET` voor scripts/seo/analytics/ga4.mjs
+     en dat was de juiste meting zolang dat bestand er niet was. Nu het er is,
+     zou dezelfde sonde `false` geven en als TEGENSPRAAK worden geteld — de
+     poort meet immers "true betekent: de regel staat nog". Zij meet daarom nu
+     de REPARATIE: de client zelf, op de code met commentaar en tekenreeksen
+     eruit, zodat de naam in deze toelichting niet zijn eigen bewijs wordt. */
+  'G-1940069e': OPGELOST_11(
+    'het GA4-integratiecontract draagt alle drie de onderdelen die dit gat miste. '
+    + '`scripts/seo/analytics/ga4.mjs` heeft (1) een Data API-client: `vraagRapport()` doet de '
+    + 'POST, `keurAntwoordvorm()` WEIGERT een antwoord waarvan de vorm afwijkt, en de kolomnamen '
+    + 'komen uit `dimensionHeaders`/`metricHeaders` van het antwoord zelf — zodat de GA4-namen '
+    + 'gemeten worden zodra de schakelaar om is en niet aangenomen blijven; (2) de methodenaam '
+    + '`properties.runReport`, MET de herkomst erbij dat zij uit de documentatie komt en in deze '
+    + 'sessie niet tegen de API is gemeten; (3) een testadapter `maakGa4Adapter()` die zijn vorm '
+    + 'uit VERWACHTE_VORM bouwt, zodat een toets niet groen kan worden op een vorm die de API niet '
+    + 'geeft. De JWT-ondertekening en het dienstaccount worden uit gsc-api.mjs HERGEBRUIKT; er '
+    + 'staat geen tweede ondertekenaar. Gedraaid op 5 december 2026: '
+    + 'scripts/seo/analytics/test/ 172/172 groen, waarvan 38 nieuw. Wat extern blijft is de ENE '
+    + 'handeling die `DE_ENE_HANDELING` isoleert — de Analytics-API\'s aanzetten in een bestaand '
+    + 'GCP-project — en die is een schakelaar en geen contract',
+    { soort: 'CODE_STRIKT', pad: 'scripts/seo/analytics/ga4.mjs', patroon: 'export async function vraagRapport' },
+    'scripts/seo/analytics/test/int05-gsc-monitoring.test.mjs',
+  ),
+
   /* ── de lokale helft is geleverd, wat overblijft is aantoonbaar extern ─── */
   'G-f8e45687': {
     klasse: 'EXTERN_GEBLOKKEERD',

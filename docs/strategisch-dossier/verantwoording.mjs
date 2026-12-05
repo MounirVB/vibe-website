@@ -381,12 +381,84 @@ export const NIET_ZELFSTANDIG = {
   'G-928e2b06': EXTERN('het echte leadeindpunt staat op dashboard.vibeenergy.nl en heeft geen lees-, '
     + 'verwijder- of archiefroute; er is geen toegang',
   { soort: 'CODE', pad: 'api/adapters/crm.js', patroon: 'dashboard\\.vibeenergy\\.nl' }),
-  'G-2ba3e154': EXTERN('historische GSC-exports ontbreken: `gsc_inventaris._status` staat op NOT_AVAILABLE '
-    + 'met 0 URL\'s, en een export vraagt accounttoegang',
-  { soort: 'TEKST', pad: 'data/seo/historische-urls.json', patroon: 'NOT_AVAILABLE' }),
-  'G-d573064f': EXTERN('het GA4-propertytype is een eigenaarsbesluit; zonder GTM-toegang is niet vast te '
-    + 'stellen of er een property achter de container hangt',
-  { soort: 'BESTAAT', pad: 'scripts/seo/analytics/oauth-contract.mjs' }),
+  /* ══════ DE GROND VAN DEZE REGEL IS OP 5 DECEMBER 2026 WEERLEGD ══════════
+     Zij zei: "een export vraagt accounttoegang". Die toegang IS er, en zij is
+     op die dag gebruikt: met de sleutel die al in de bestaande infrastructuur
+     staat gaf `POST /webmasters/v3/sites/sc-domain:vibeenergy.nl/
+     searchAnalytics/query` HTTP 200 en leverde 333 pagina's en 821 zoekvragen
+     over 2026-11-05 t/m 2026-12-02.
+
+     DAARMEE IS OOK HET GEVOLG WEERLEGD dat deze regel noemt — "§22's
+     prioritering op commerciële zoekintentie kan niet op zoekdata rusten".
+     Dat kan zij nu wel: de echte zoekvraag-export door
+     `prestatie-export.mjs --zoekintentie` gehaald geeft 805 termen over negen
+     intenties, met laadpleinanalyse als grootste vraagbak (91 termen, 2.207
+     vertoningen) en 52,2% van de vertoningen ONGECLASSIFICEERD — dat laatste
+     is zelf een bruikbare uitkomst: het signaalregister dekt minder dan de
+     helft van de vraag.
+
+     WAT ER OVERBLIJFT, en waarom deze regel toch OPEN blijft: `gsc_inventaris`
+     in data/seo/historische-urls.json is een URL-INVENTARIS uit de
+     INDEXERINGSexport, en dat is een ander artefact dan de prestatiedata. De
+     route daarnaartoe is in deze sessie NIET gemeten — searchAnalytics is
+     gemeten, urlInspection per URL niet — en zowel dat databestand als zijn
+     importer (scripts/seo/gsc-import.mjs) liggen buiten het eigendom van dit
+     pakket. EXTERN_GEBLOKKEERD zou nu een onware grond dragen, en dat is
+     erger dan een open gat: de klasse gaat daarom naar ZELF_UITVOERBAAR_OPEN
+     met de sonde die het resterende gebrek blijft meten. */
+  'G-2ba3e154': {
+    klasse: 'ZELF_UITVOERBAAR_OPEN',
+    grondsoort: 'CODEMETING',
+    toets: 'scripts/seo/analytics/test/int05-gsc-monitoring.test.mjs',
+    grond: 'DE OUDE GROND IS WEERLEGD. Zij zei dat een GSC-export accounttoegang vraagt; die '
+      + 'toegang staat er en is op 5 december 2026 gebruikt — searchAnalytics.query gaf HTTP 200 '
+      + 'met 333 pagina\'s en 821 zoekvragen op sc-domain:vibeenergy.nl, vastgelegd in '
+      + 'data/seo/analytics/gsc-meting.json. Het GEVOLG is daarmee ook weerlegd: de '
+      + 'zoekintentieprioritering rust nu op echte zoekdata (805 termen over negen intenties, '
+      + 'gelezen door prestatie-export.mjs --zoekintentie). WAT OVERBLIJFT is `gsc_inventaris`, en '
+      + 'dat is de URL-inventaris uit de INDEXERINGSexport en niet de prestatiedata: dat bestand '
+      + 'staat nog op NOT_AVAILABLE met 0 URL\'s. De route daarnaartoe (urlInspection per URL, of '
+      + 'een download door een mens met property-toegang) is in deze sessie niet gemeten, en zowel '
+      + 'data/seo/historische-urls.json als scripts/seo/gsc-import.mjs liggen buiten het eigendom '
+      + 'van het pakket int05-gsc. Daarom open en niet extern: een blokkade claimen op een toegang '
+      + 'die aantoonbaar werkt, zou de verkeerde handeling aanwijzen',
+    sonde: { soort: 'TEKST', pad: 'data/seo/historische-urls.json', patroon: 'NOT_AVAILABLE' },
+  },
+  /* ══════ DE HELFT DIE EEN BESLUIT WAS, IS EEN METING GEWORDEN ════════════
+     Deze regel droeg twee dingen onder één grond: het PROPERTYTYPE als
+     openstaand eigenaarsbesluit, en de vraag of er een GA4-property achter de
+     GTM-container hangt. Het eerste is op 5 december 2026 door de API zelf
+     beantwoord: `GET /webmasters/v3/sites` geeft HTTP 200 met precies één
+     property, `sc-domain:vibeenergy.nl`, machtiging `siteFullUser`. Er valt
+     dus niets te kiezen — een domeinproperty is wat er IS, en dat is gemeten
+     en geen besluit.
+
+     DE REGEL BLIJFT EXTERN GEBLOKKEERD om wat er daarna nog staat, en dat is
+     nu scherper te benoemen: de GA4-kant. Dezelfde sleutel levert voor
+     analytics.readonly een token (HTTP 200) en `accountSummaries` geeft HTTP
+     403 omdat de Analytics Admin API in het GCP-project uit staat. Zolang die
+     API uit staat, is er geen enkele weg om vast te stellen of er een
+     GA4-property achter de container hangt — en die schakelaar omzetten is een
+     handeling in een account, niet in deze repository. */
+  'G-d573064f': EXTERN('HET PROPERTYTYPE IS GEEN OPEN BESLUIT MEER: `GET /webmasters/v3/sites` gaf op '
+    + '5 december 2026 HTTP 200 met precies één property, sc-domain:vibeenergy.nl, machtiging '
+    + 'siteFullUser — een domeinproperty, gemeten in plaats van gekozen (vastgelegd in '
+    + 'data/seo/analytics/gsc-meting.json en in data/infrastructuur/railway-productie.json). WAT '
+    + 'OVERBLIJFT is de GA4-kant, en die is aantoonbaar geblokkeerd: dezelfde sleutel levert voor '
+    + 'analytics.readonly HTTP 200 op het token en HTTP 403 op accountSummaries, met als reden dat '
+    + 'analyticsadmin.googleapis.com in het GCP-project uit staat. Zolang die API uit staat is er '
+    + 'geen weg om te meten of er een GA4-property achter de GTM-container hangt; die schakelaar '
+    + 'omzetten is een handeling in een bestaand Vibe-account en staat geïsoleerd in '
+    + 'DE_ENE_HANDELING in scripts/seo/analytics/ga4.mjs',
+  /* DEZE SONDE MEET DE BLOKKADE ZELF EN NIET HAAR BESCHRIJVING, en dat was de
+     tweede versie. De eerste zocht `export const DE_ENE_HANDELING` in ga4.mjs
+     — dat meet of de ISOLATIE is opgeschreven, en die blijft staan ook nadat
+     de schakelaar om is. Dan zou deze regel eeuwig 'nog geblokkeerd' melden.
+     Nu leest zij de gemeten uitslag: zolang accountSummaries 403 geeft, staat
+     de blokkade. Zet iemand de API aan en wordt de meting opnieuw gedraaid,
+     dan wordt deze sonde onwaar en meldt de poort een TEGENSPRAAK — precies
+     het signaal dat deze regel dan verouderd is. */
+  { soort: 'TEKST', pad: 'data/infrastructuur/railway-productie.json', patroon: 'accountsummaries_status"?:\\s*403' }),
   'G-85313b6c': EXTERN('de rotatie zelf uitvoeren en de oude sleutel intrekken vraagt productiebevoegdheid; '
     + 'het runbook bestaat en de handeling is uitgesloten',
   { soort: 'BESTAAT', pad: 'scripts/release/rotatie.mjs' }),
@@ -640,10 +712,30 @@ export const RONDE3_SET = {
   },
 
   /* ── open, en belegd bij een ander pakket ─────────────────────────────── */
+  /* NAGEMETEN OP 5 DECEMBER 2026 EN SCHERPER GEWORDEN, MAAR NIET GEDICHT.
+     De naad is nu in zijn kleinste meetbare vorm bekend: dezelfde Search
+     Console-API wordt in deze repository via TWEE hosts aangeroepen —
+     www.googleapis.com/webmasters/v3 (gemeten werkend) en
+     searchconsole.googleapis.com/webmasters/v3 (intelligence/src/analytics/
+     gsc.ts:113-114). `scripts/seo/analytics/gsc-api.mjs` noemt die tweede host
+     bij bestand en regel in `BASIS`, en een toets wordt rood zodra die
+     verwijzing niet meer klopt; daarmee kan het verschil niet ongemerkt
+     groeien. Het SAMENVOEGEN is niet gedaan en de grond daarvoor is niet
+     veranderd: de TypeScript-laag draagt een eigen schema met twee migraties,
+     en één implementatie maken vraagt die migraties mee te nemen. */
   'G-bb39b86f': BELEGD('geo-seo-datalaag', 'twee parallelle analyticslagen die elkaar niet kennen: de '
     + 'TypeScript-laag onder intelligence/src/analytics en de mjs-laag onder scripts/seo/analytics. Beide '
     + 'bestaan nog; samenvoegen raakt een schema met twee migraties en is daarmee het onderwerp van de '
-    + 'datalaag',
+    + 'datalaag. NAGEMETEN OP 5 DECEMBER 2026: de naad is één basis-URL groot — '
+    + 'intelligence/src/analytics/gsc.ts:113-114 roept searchconsole.googleapis.com/webmasters/v3 aan en '
+    + 'de mjs-laag www.googleapis.com/webmasters/v3, en die laatste is gemeten werkend (HTTP 200 op '
+    + 'token, sites en searchAnalytics.query). De tweede host staat nu MET bestand en regel in BASIS van '
+    + 'scripts/seo/analytics/gsc-api.mjs, en scripts/seo/analytics/test/int05-gsc-monitoring.test.mjs '
+    + 'wordt rood zodra die verwijzing onwaar wordt — het verschil kan dus niet meer ongemerkt groeien. '
+    + 'WAT ER NOG NODIG IS om dit gat te dichten: één implementatie van de GSC-client waar beide lagen '
+    + 'uit lezen, met de twee migraties van het TypeScript-schema erin meegenomen. Dat is in dit pakket '
+    + 'niet gedaan omdat het de datalaag van intelligence/ herschrijft en §1 een tweede component naast '
+    + 'een bestaande verbiedt — het samenvoegen hoort in één hand, niet in twee pakketten tegelijk',
   { soort: 'BESTAAT', pad: 'intelligence/src/analytics/gsc.ts' }),
 
   'G-e5e7a550': BELEGD('rapportkwaliteit', 'het type corporatiebezit staat in de publieke keuzelijst maar '
