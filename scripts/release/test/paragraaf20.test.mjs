@@ -1,0 +1,226 @@
+/* ============================================================================
+   TOETS — DE §20-POORT MOET EEN VEROUDERD PAKKET VAN EEN ONGEBOUWD KUNNEN
+   ONDERSCHEIDEN
+   ----------------------------------------------------------------------------
+   §20 somt twintig posten op die minimaal in het opleverpakket moeten zitten.
+   `paragraaf20.mjs` legt die lijst tegen de staging.
+
+   DE EIS DIE HIER WORDT GEMETEN IS NIET "staan ze erin". Dat verandert bij elke
+   herbouw en een toets die het vastpint, zou de volgende herbouw tegenhouden —
+   in deze repository vijf keer gebeurd deze week. Wat hier wordt gemeten is dat
+   de POORT twee dingen kan:
+
+     1. EEN VEROUDERD PAKKET IS GEEN ONTBREKEND ONDERDEEL. Een post waarvoor een
+        bouwstap bestaat maar die nog niet in de staging staat, is VEROUDERD:
+        één herbouw vult hem. Een post zonder bouwstap is ONGEBOUWD: herbouwen
+        vult hem nooit. Die twee door elkaar halen zet iemand aan het herbouwen
+        van iets dat niet komt, of aan het bijbouwen van iets dat er al is.
+
+     2. DE NOEMER KOMT UIT DE OPDRACHT. `POSTEN` is met de hand gelegd; zou daar
+        een post ontbreken, dan meldt de poort twintig van de twintig over een
+        lijst van negentien. Daarom leest zij §20 letterlijk uit het
+        opdrachtbestand en vergelijkt.
+   ========================================================================== */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  POSTEN, STAND, meet, meetPost, wordtGebouwd, postenUitOpdracht, WORTEL, EIGEN_UITVOER,
+} from '../paragraaf20.mjs';
+
+/* Een wegwerpstaging, zodat de toets niet aan de echte uitvoer hangt. */
+function wegwerpStaging(inhoud) {
+  const map = mkdtempSync(join(tmpdir(), 'p20-'));
+  for (const [pad, tekst] of Object.entries(inhoud)) {
+    const vol = join(map, pad);
+    mkdirSync(join(vol, '..'), { recursive: true });
+    writeFileSync(vol, tekst);
+  }
+  return map;
+}
+
+describe('de noemer komt uit de opdracht', () => {
+  test('§20 wordt letterlijk uit het opdrachtbestand gelezen', () => {
+    const uit = postenUitOpdracht();
+    assert.ok(Array.isArray(uit), 'de opsomming van §20 is niet gevonden in het opdrachtbestand. '
+      + 'Dan is de noemer van deze poort niet na te rekenen.');
+    assert.ok(uit.length >= 15, `${uit.length} posten gelezen; §20 somt er meer op`);
+  });
+
+  test('de lijst in de code dekt de lijst in de opdracht precies', () => {
+    const r = meet({ staging: wegwerpStaging({}) });
+    assert.deepEqual(r.ontbrekende_regels, [],
+      'een post staat in §20 en niet in POSTEN. Dan meldt de poort een volledige dekking over een '
+      + 'te korte lijst.');
+    assert.deepEqual(r.extra_regels, [],
+      'POSTEN draagt een regel die §20 niet heeft. Dan is de noemer verzonnen.');
+    assert.equal(r.noemer_klopt, true);
+    assert.equal(r.posten, r.posten_in_de_opdracht);
+  });
+});
+
+describe('verouderd is iets anders dan ongebouwd', () => {
+  test('REGRESSIE · een post met een bouwstap heet VEROUDERD, niet ontbrekend', () => {
+    /* De eigenschap, niet de huidige uitslag: pak de posten die vandaag leeg
+       staan en eis dat hun oorzaak is vastgesteld. Een lege staging maakt ALLE
+       posten leeg, dus is dit meteen een meting over alle twintig. */
+    const r = meet({ staging: wegwerpStaging({}) });
+    assert.equal(r.leeg, POSTEN.length, 'een lege staging hoort elke post leeg te maken');
+    for (const rij of r.rijen) {
+      assert.ok(['VEROUDERD', 'ONGEBOUWD', 'NIET_VASTGESTELD'].includes(rij.oorzaak),
+        `post ${rij.nr} draagt geen oorzaak. Dan weet een lezer niet of herbouwen helpt.`);
+      assert.match(rij.grond, /bouwstap/,
+        `post ${rij.nr} meldt niet of er een bouwstap is`);
+    }
+    /* En de kern: er is ten minste één post waarvoor een bouwstap bestaat. Zou
+       dat er geen zijn, dan meet dit onderscheid niets. */
+    assert.ok(r.verouderd.length >= 1,
+      'geen enkele post heeft een bouwstap; dan kan deze poort het onderscheid niet maken en meet '
+      + 'zij alleen afwezigheid');
+  });
+
+  test('een post zonder aangewezen pad is NIET_VASTGESTELD, niet LEEG', () => {
+    /* Het drietallige geval. "Ik weet niet waar ik moet kijken" is geen
+       bevinding, en vier poorten in deze repository meldden een valse bevinding
+       doordat ze dat onderscheid niet maakten. */
+    const r = meetPost({ nr: 99, post: 'iets', paden: [] }, wegwerpStaging({}));
+    assert.equal(r.stand, STAND.NIET_VASTGESTELD);
+    assert.match(r.grond, /geen pad/);
+  });
+
+  test('wordtGebouwd geeft null als een bouwscript niet te lezen is', () => {
+    /* Dezelfde regel, op de andere as: een onleesbaar bouwscript is geen bewijs
+       dat de bouwstap ontbreekt. */
+    const r = wordtGebouwd(POSTEN[1], { opleveringPad: join(WORTEL, 'bestaat-niet.mjs') });
+    assert.equal(r, null, 'een ontbrekend bouwscript levert een harde false in plaats van null');
+  });
+
+  test('wordtGebouwd eist BEIDE schakels voor een meting', () => {
+    /* Een meting komt alleen in het pakket als oplevering.mjs haar kent ÉN
+       eindoplevering.mjs de metingen in de staging legt. Valt de tweede weg,
+       dan is 'verouderd' een valse bevinding. */
+    const nep = mkdtempSync(join(tmpdir(), 'p20-bouw-'));
+    const opl = join(nep, 'oplevering.mjs');
+    const eind = join(nep, 'eindoplevering.mjs');
+    writeFileSync(opl, "const METINGEN = [{ naam: 'x', bestand: 'gedeeltelijk.txt' }];\n");
+    /* eindoplevering die de metingen NIET wegschrijft */
+    writeFileSync(eind, 'const STAGING = 1;\n');
+    const post = { nr: 3, post: 'x', paden: ['24-testresultaten/metingen/gedeeltelijk.txt'] };
+    assert.equal(wordtGebouwd(post, { opleveringPad: opl, eindopleveringPad: eind }), false,
+      'de poort noemt dit gebouwd terwijl eindoplevering.mjs de metingen nergens in de staging '
+      + 'legt. Dan leest een post als verouderd die nooit in het pakket komt.');
+
+    /* En met beide schakels erin: wél gebouwd. De spiegel, zodat de controle
+       hierboven niet per ongeluk altijd false geeft. */
+    writeFileSync(eind, "const METINGMAP = join(STAGING, '24-testresultaten', 'metingen');\n"
+      + 'const m = meet({ map: METINGMAP, snel: SNEL });\n');
+    const uit = wordtGebouwd(post, { opleveringPad: opl, eindopleveringPad: eind });
+    assert.ok(Array.isArray(uit) && uit.length === 1,
+      `met beide schakels hoort de post gebouwd te zijn, kreeg ${JSON.stringify(uit)}`);
+    rmSync(nep, { recursive: true, force: true });
+  });
+});
+
+describe('een gevulde post wordt als gevuld gelezen', () => {
+  test('een bestand onder het aangewezen pad maakt de post GEVULD', () => {
+    const staging = wegwerpStaging({ '03-requirementsmatrix/matrix.md': '# matrix\n' });
+    const r = meetPost(POSTEN.find((p) => p.nr === 1), staging);
+    assert.equal(r.stand, STAND.GEVULD);
+    assert.equal(r.gevonden[0].bestanden, 1);
+    assert.ok(r.gevonden[0].bytes > 0);
+    rmSync(staging, { recursive: true, force: true });
+  });
+
+  test('een LEGE map is geen post', () => {
+    /* De val: `existsSync` op een map die iemand heeft aangemaakt maar nooit
+       gevuld. Dat is een belofte in een opleverpakket, en §20 vraagt inhoud. */
+    const staging = mkdtempSync(join(tmpdir(), 'p20-leeg-'));
+    mkdirSync(join(staging, '03-requirementsmatrix'), { recursive: true });
+    const r = meetPost(POSTEN.find((p) => p.nr === 1), staging);
+    assert.equal(r.stand, STAND.LEEG,
+      'een lege map wordt als gevulde post gelezen; dan keurt de poort een belofte goed');
+    rmSync(staging, { recursive: true, force: true });
+  });
+});
+
+describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
+  test('REGRESSIE · de eigen meting maakt post 14 niet GEVULD', () => {
+    /* §24 verbiedt een zelfreferentieel meetinstrument. Deze meting landt in
+       `24-testresultaten/metingen/` en dat pad IS post 14. Zonder uitsluiting
+       zou de poort haar eigen uitslag als acceptatieresultaat lezen. */
+    const staging = wegwerpStaging({
+      [`24-testresultaten/metingen/${EIGEN_UITVOER}`]: 'UITSLAG = VOLLEDIG\n',
+    });
+    const post14 = POSTEN.find((p) => p.nr === 14);
+    const r = meetPost(post14, staging);
+    assert.equal(r.stand, STAND.LEEG,
+      'de poort leest haar eigen uitvoer als bewijs voor post 14 "Definitieve acceptatieresultaten". '
+      + 'Dan keurt zij het pakket goed op niets anders dan haar eigen uitslag.');
+    rmSync(staging, { recursive: true, force: true });
+  });
+
+  test('de uitsluiting geldt ALLEEN voor de eigen uitvoer', () => {
+    /* De spiegel. Een uitsluiting die te breed is, maakt een echt gevulde post
+       leeg — en dat zou een valse bevinding zijn in de andere richting. */
+    const staging = wegwerpStaging({
+      [`24-testresultaten/metingen/${EIGEN_UITVOER}`]: 'UITSLAG\n',
+      '24-testresultaten/metingen/suite.txt': 'pass 6777\n',
+    });
+    const r = meetPost(POSTEN.find((p) => p.nr === 14), staging);
+    assert.equal(r.stand, STAND.GEVULD,
+      'een echte meting naast de eigen uitvoer maakt de post niet gevuld; de uitsluiting is te breed');
+    assert.equal(r.gevonden[0].bestanden, 1,
+      `${r.gevonden[0].bestanden} bestand(en) geteld; de eigen uitvoer hoort niet mee te tellen`);
+    rmSync(staging, { recursive: true, force: true });
+  });
+
+  test('oplevering.mjs draait deze poort als LAATSTE en laat hem niet blokkeren', () => {
+    /* Twee eigenschappen die in de meetstap zelf vastliggen en die omvallen
+       zodra iemand de lijst herordent. De eerste: zij meet de staging, en de
+       staging wordt door de stappen vóór haar gevuld — eerder in de lijst leest
+       zij de uitvoer van een vorige ronde. De tweede: bij een losse opleverrun
+       bestaat het eindpakket niet, dus zou een blokkade hier een valse
+       bevinding zijn. */
+    const bron = readFileSync(join(WORTEL, 'scripts', 'oplevering.mjs'), 'utf8');
+    const m = /naam: 'paragraaf20', bestand: '[^']+', blokkeert: (true|false)/.exec(bron);
+    assert.ok(m, 'paragraaf20 staat niet meer in METINGEN; dan draagt het pakket deze meting niet');
+    assert.equal(m[1], 'false',
+      'paragraaf20 blokkeert nu. Bij `node scripts/oplevering.mjs` is de doelmap niet de '
+      + 'eindopleveringstaging, dus zou elke losse opleverrun rood worden op een pakket dat nog '
+      + 'niet is gebouwd.');
+    const namen = [...bron.matchAll(/^\s{4}naam: '([^']+)'/gm)].map((x) => x[1]);
+    assert.equal(namen[namen.length - 1], 'paragraaf20',
+      `paragraaf20 is niet de laatste meetstap maar staat op positie `
+      + `${namen.indexOf('paragraaf20') + 1} van ${namen.length}. Dan meet hij een staging die de `
+      + 'stappen na hem nog moeten vullen.');
+  });
+});
+
+describe('de uitslag', () => {
+  test('BOUWBAAR en UITSLAG zijn twee verschillende dingen', () => {
+    /* Een verouderd pakket is ONVOLLEDIG en toch BOUWBAAR: dat is precies het
+       onderscheid dat §20 bruikbaar maakt. Zou de poort één uitslag geven, dan
+       leest een verouderd pakket als onhaalbaar. */
+    const r = meet({ staging: wegwerpStaging({}) });
+    assert.equal(r.uitslag, 'ONVOLLEDIG', 'een lege staging is niet volledig');
+    assert.equal(typeof r.bouwbaar, 'boolean');
+    assert.ok(Array.isArray(r.ongebouwd) && Array.isArray(r.verouderd));
+    assert.equal(r.ongebouwd.length + r.verouderd.length
+      + r.rijen.filter((x) => x.oorzaak === 'NIET_VASTGESTELD').length, r.leeg,
+      'de oorzaken tellen niet op tot het aantal lege posten');
+  });
+
+  test('de echte staging levert een uitslag met een grond per post', () => {
+    const r = meet();
+    assert.equal(r.rijen.length, POSTEN.length);
+    for (const rij of r.rijen) {
+      assert.ok(Object.values(STAND).includes(rij.stand));
+      assert.ok(rij.grond === undefined || rij.grond.length > 20 || rij.stand === STAND.GEVULD,
+        `post ${rij.nr} draagt geen bruikbare grond`);
+    }
+    assert.equal(r.gevuld + r.leeg + r.niet_vastgesteld, POSTEN.length,
+      'de standen tellen niet op tot het aantal posten');
+  });
+});

@@ -148,6 +148,69 @@ describe('de matrix is de ENIGE matrix', () => {
       + 'gemerkt is, en dus ook dat letterlijke tekst dat is');
   });
 
+  test('ELKE opdracht die deze ronde bindt, staat op schijf', () => {
+    /* ======================================================================
+       OP 5 DECEMBER 2026 STONDEN TWEE VAN DE DRIE OPDRACHTEN NERGENS.
+
+       De haak hierboven controleerde alleen `01-opdracht-final-completion.md`.
+       Gemeten over de hele repository: de tekst van de MANDATORY COMPLETION
+       ORDER en die van de FUNCTIONAL COMPLETION ORDER kwamen in geen enkel
+       bestand voor — niet in `docs/`, niet elders. Het dossier droeg dus de
+       opdracht van ronde 3, en de twee opdrachten waaraan déze ronde werkelijk
+       moet voldoen, waren alleen in het gesprek bekend.
+
+       WAT DAARAAN MISGAAT, is niet netheid. Het opleverpakket wordt gelezen
+       door iemand die het gesprek niet heeft gezien. Een pakket dat zegt een
+       opdracht te hebben uitgevoerd terwijl die opdracht er niet in zit, is
+       niet na te rekenen — en §4 van de eerste opdracht eist de letterlijke
+       tekst op schijf juist daarom.
+
+       Per opdracht twee ankers uit VERSCHILLENDE delen van de tekst, zodat een
+       ingekort bestand opvalt. De ankers zijn letterlijke directiewoorden en
+       geen samenvatting van mij: zou iemand ze herformuleren, dan is de belofte
+       "woord voor woord" niet meer waar en hoort dat te blijken. */
+    const opdrachten = [
+      {
+        bestand: '01-opdracht-final-completion.md',
+        ankers: [
+          'FINAL AUTONOMOUS COMPLETION',
+          'Geen scopevermindering',
+          'Vibe-Acquisition-Engine-Final-Completion-Review.zip',
+          'Ga door totdat de opdracht maximaal is voltooid',
+        ],
+      },
+      {
+        bestand: '02-opdracht-mandatory-completion.md',
+        ankers: [
+          'MANDATORY COMPLETION ORDER',
+          'Een beschrijving van een toekomstige reparatie telt niet als oplossing.',
+          'Een architectuurkeuze is geen externe blokkade',
+        ],
+      },
+      {
+        bestand: '03-opdracht-functional-completion.md',
+        ankers: [
+          'FUNCTIONAL COMPLETION ORDER',
+          'Een nieuwe classificatie zonder implementatie is geen afronding',
+          'Vibe-Acquisition-Engine-Production-Ready-Review.zip',
+        ],
+      },
+    ];
+    for (const o of opdrachten) {
+      const pad = join(WORTEL, 'docs', 'strategisch-dossier', o.bestand);
+      assert.ok(existsSync(pad),
+        `${o.bestand} staat niet op schijf. Dan draagt het opleverpakket een opdracht niet, en `
+        + 'is niet na te rekenen waaraan de oplevering moest voldoen.');
+      const t = readFileSync(pad, 'utf8');
+      for (const anker of o.ankers) {
+        assert.ok(t.includes(anker), `${o.bestand} mist '${anker}'`);
+      }
+      assert.ok(/^> \*\*LETTERLIJK\.\*\*/m.test(t),
+        `${o.bestand} draagt geen herkomstmerk LETTERLIJK vooraan; §4 eist dat letterlijke tekst `
+        + 'als zodanig gemerkt is');
+    }
+  });
+
   test('wat gereconstrueerd is, heet gereconstrueerd', () => {
     /* §4: "Claim niet dat een gereconstrueerde tekst de letterlijke
        oorspronkelijke opdracht is." Elk dossierbestand draagt daarom een

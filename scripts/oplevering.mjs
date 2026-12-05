@@ -414,6 +414,29 @@ export const METINGEN = [
     wat: 'elke laag die gradatie A claimt, gelegd tegen de status van haar requirements, met de eis '
       + 'dat een uitzondering BIJ de claim staat',
   },
+  {
+    /* ======================================================================
+       §20 — DE TWINTIG POSTEN VAN HET PAKKET ZELF
+
+       WAAROM DEZE MEETSTAP ALS LAATSTE STAAT, en dat is geen smaak. Zij meet de
+       STAGING, en de staging wordt door de meetstappen vóór haar gevuld. Stond
+       zij eerder, dan las zij de uitvoer van een vorige ronde en meldde drie
+       posten leeg die deze ronde juist zijn gevuld. Dat is dezelfde val als bij
+       `negen-ingangen` vóór `negen-oplossingen`: een poort waarvan het antwoord
+       afhangt van een stap die ná haar komt, pint haar eigen volgorde.
+
+       HIJ BLOKKEERT NIET, en dat is opzet. Bij `node scripts/oplevering.mjs`
+       is de doelmap `uitvoer/oplevering` en niet de eindopleveringstaging, dus
+       meet hij daar een pakket dat nog niet is gebouwd. De uitslag die telt,
+       komt uit `eindoplevering.mjs`. Een blokkade hier zou elke losse
+       opleverrun rood maken op een pakket dat nog niet bestaat — een poort die
+       een valse bevinding meldt, en dat is in deze ronde de duurste soort
+       geweest. */
+    naam: 'paragraaf20', bestand: 'paragraaf20.txt', blokkeert: false,
+    opdracht: ['scripts/release/paragraaf20.mjs'],
+    wat: 'de twintig posten die §20 minimaal in het opleverpakket eist, gelegd tegen de staging, met '
+      + 'per lege post of er een bouwstap voor is (verouderd) of niet (ongebouwd)',
+  },
 ];
 
 export function meet({ map, snel = false }) {
@@ -676,11 +699,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('EINDOORDEEL = PASS');
   console.log('');
   console.log('Maak de ZIP met:');
-  /* DE NAAM KOMT UIT DE OPDRACHT die nu geldt, en niet uit de vorige. §27 van
-     de Mandatory Completion Order vraagt een NIEUW pakket:
-     `Vibe-Acquisition-Engine-Final-Acceptance-Review.zip`. De oude naam —
-     `…-Final-Completion-Review.zip` — hoort bij de ronde ervoor en dat pakket
-     staat er nog; die naam hier laten staan zou de volgende ronde het vorige
-     pakket laten overschrijven. */
-  console.log(`  node scripts/pakket.mjs --bron ${relative(WORTEL, UIT)} --naam Vibe-Acquisition-Engine-Final-Acceptance-Review.zip`);
+  /* DE NAAM KOMT UIT DE OPDRACHT DIE NU GELDT, en niet uit een vorige. Dit is
+     de derde naam in drie rondes, en dat is opzet:
+
+       ronde 3  Vibe-Acquisition-Engine-Final-Completion-Review.zip
+       ronde 4  Vibe-Acquisition-Engine-Final-Acceptance-Review.zip   (§27 MCO)
+       ronde 5  Vibe-Acquisition-Engine-Production-Ready-Review.zip   (§20 FCO)
+
+     De oude namen hier laten staan zou de nieuwe ronde het vorige pakket laten
+     overschrijven — en `pakket.mjs` weigert dat ook, want hij overschrijft geen
+     bestaand bestand. Een naam die achterloopt levert dus geen stil verkeerd
+     pakket op maar een harde weigering, en die kost een ronde. */
+  console.log(`  node scripts/pakket.mjs --bron ${relative(WORTEL, UIT)} --naam Vibe-Acquisition-Engine-Production-Ready-Review.zip`);
 }
