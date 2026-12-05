@@ -34,7 +34,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -97,8 +97,21 @@ const ERKEND = Object.freeze({
   herstel_voor: '2099-01-01',
 });
 
+/* HOEVEEL PAGINA'S ER ZIJN, WORDT GETELD EN NIET OPGESCHREVEN. De twee toetsen
+   hieronder stonden met 448 en 397 in hun naam en in hun verwachting, en dat
+   zijn precies de twee getallen die bewegen zodra er een pagina bij komt. Op
+   5 december 2026 gebeurde dat — twee onderwerppagina's — en beide toetsen
+   werden rood op een uitbreiding die zij niet horen tegen te houden. Wat zij
+   WEL moeten bewaken, is dat de scope van de poort de HELE site is en niet de
+   gegenereerde helft. Dat is een eigenschap: het getal in de uitslag hoort
+   gelijk te zijn aan het aantal pagina's met een bestand in de classificatie,
+   en dus groter dan het aantal gegenereerde. */
+const bestaandeMetBestand = () => JSON.parse(
+  readFileSync(join(WORTEL, 'data', 'seo', 'paginaclassificatie.json'), 'utf8')
+).paginas.filter((p) => p.bestand).length;
+
 describe("poort 14 meet de mobiele werking over ALLE bestaande pagina's", () => {
-  test("de scope is 448 pagina's en niet de 397 gegenereerde", () => {
+  test("de scope is elke bestaande pagina en niet alleen de gegenereerde", () => {
     /* WAT HIER MIS WAS. `indexRoutes.filter((x) => !x.bestaand)` liet 34 met de
        hand geschreven INDEX-pagina's en 17 NOINDEX-pagina's buiten de poort,
        terwijl §21 mobiele werking van de BESTAANDE pagina's vraagt.
@@ -112,9 +125,18 @@ describe("poort 14 meet de mobiele werking over ALLE bestaande pagina's", () => 
     const u = draaiPoort({ peildatum: '2026-12-04' });
     const regel = u.volledig.split('\n').find((r) => r.startsWith('14 Mobiele'));
     assert.ok(regel, `poort 14 staat niet in de tabel:\n${u.volledig.slice(0, 600)}`);
-    assert.match(regel, /448 van 448 bestaande pagina's getoetst/,
-      'Doen: loop over alle INDEX- én NOINDEX-routes met een bestand. Hier stond "397 nieuwe '
-      + `pagina's getoetst". Regel:\n${regel}`);
+    const m = /(\d+) van (\d+) bestaande pagina's getoetst \((\d+) INDEX waarvan (\d+) gegenereerd/
+      .exec(regel);
+    assert.ok(m,
+      'Doen: loop over alle INDEX- én NOINDEX-routes met een bestand en noem dat in de meting. '
+      + `Hier stond "397 nieuwe pagina's getoetst". Regel:\n${regel}`);
+    const [, getoetst, totaal, , gegenereerd] = m.map(Number);
+    assert.equal(getoetst, totaal, `poort 14 slaat pagina's over: ${regel}`);
+    assert.equal(getoetst, bestaandeMetBestand(),
+      `poort 14 toetst ${getoetst} pagina's terwijl de classificatie ${bestaandeMetBestand()} `
+      + `bestanden noemt. Regel:\n${regel}`);
+    assert.ok(getoetst > gegenereerd,
+      'de scope is weer de gegenereerde helft geworden; §21 vraagt de BESTAANDE pagina\'s');
     assert.match(regel, / PASS /, `poort 14 faalt: ${regel}`);
     assert.match(regel, /geen browsermeting/,
       'Doen: zeg in de meting dat dit een STATISCHE heuristiek is. Een poort die "mobiele werking" '
@@ -132,8 +154,11 @@ describe('poort 20 bestaat en noemt de peildatum waarmee hij rekent', () => {
     assert.match(u.tabelregel, /peildatum 2026-12-04/,
       'Doen: zet de gebruikte peildatum in de meting. Een poort die met een datum rekent en niet '
       + 'zegt met welke, is niet na te lopen.');
-    assert.match(u.tabelregel, /448 pagina's gelezen/,
-      "Doen: lees ALLE bestaande pagina's. §22 gaat over de site en niet over de gegenereerde helft.");
+    const gelezen = Number((/(\d+) pagina's gelezen/.exec(u.tabelregel) || [])[1]);
+    assert.equal(gelezen, bestaandeMetBestand(),
+      "Doen: lees ALLE bestaande pagina's. §22 gaat over de site en niet over de gegenereerde "
+      + `helft. De classificatie noemt ${bestaandeMetBestand()} bestanden; de poort leest `
+      + `${gelezen}. Regel:\n${u.tabelregel}`);
   });
 });
 

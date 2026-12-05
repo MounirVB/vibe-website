@@ -578,8 +578,20 @@ export function transportvormen() {
       subjectmodule: FAMILIES.transportvorm.subjectmodule,
       registerrij: TRANSPORTVORM_REGISTERRIJ[v.familie] ?? null,
       geografie: { niveau: 'land', naam: 'Nederland', plaats: null },
-      product: ['aansluiting', ...(v.familie === 'opslag' ? ['batterij'] : []),
-        ...(v.familie === 'zonbalans' ? ['zon'] : [])],
+      /* DE VORMFAMILIE PLUS WAT HET REGISTER ZELF ALS MAATREGEL NOEMT, en in
+         die volgorde een VERENIGING en geen vervanging. De eerste drie
+         sleutels volgen uit de familie en stonden hier al; `relevante_oplossingen`
+         is op 5 december 2026 aan dit register toegevoegd en kan er alleen bij
+         doen. Zou het de familiesleutels VERVANGEN, dan zou een rij die geen
+         maatregel uit haar bron prijsgeeft links kwijtraken die zij vandaag
+         terecht heeft — een reparatie die iets afbreekt. */
+      product: [...new Set([
+        'aansluiting',
+        ...(v.familie === 'opslag' ? ['batterij'] : []),
+        ...(v.familie === 'zonbalans' ? ['zon'] : []),
+        ...maatregelenVan(v).product,
+      ])],
+      maatregelen_onbekend: maatregelenVan(v).onbekend,
       vormfamilie: v.familie,
       status: v.status,
       statusbetekenis: reg._statusbetekenis?.[v.status] || null,
@@ -644,6 +656,123 @@ export function maatregelenVan(v) {
     else onbekend.push(m);
   }
   return { product: geldig, onbekend };
+}
+
+/* ============================================================================
+   DE DRIE REGISTERS DIE EEN MAATREGELVELD DRAGEN, EN WAAR HUN BEWIJS STAAT
+   ----------------------------------------------------------------------------
+   `relevante_oplossingen` bestond op 5 december 2026 alleen in
+   data/wetgeving/verplichtingen.json. Twee andere registers misten het, en dat
+   was MEETBAAR het gebrek: /transportvormen/gto-liander en /subsidies/eia
+   haalden daardoor 5 en 4 interne links waar controle 7 van §24 om 6 vraagt —
+   niet omdat er geen verwante pagina bestaat, maar omdat niemand de relatie had
+   vastgelegd. Zij dragen het veld nu alle drie, in exact de twaalf
+   `PRODUCTSLEUTELS`.
+
+   DE BEWIJSVELDEN STAAN HIER EN NIET IN DE TOETS. Per register: welke velden
+   van een rij de GEMETEN BRONTEKST zijn. Dat onderscheid is de hele grendel van
+   §22. Niet in de lijst, en met opzet:
+
+     · `soort` en `familie` — dat is onze eigen taxonomie en geen bron. `soort`
+       van raamcontract_csp_landelijk is letterlijk 'collectief'; zou dat als
+       bewijs gelden, dan bewijst het register zichzelf.
+     · `niet_gemeten` — daar staat juist wat NIET is vastgesteld. Het woord
+       'energieprestatie' in de DUMAVA-rij staat in die lijst; als bewijs zou
+       het een maatregel opleveren uit een punt dat uitdrukkelijk ontbreekt.
+
+   `let_op` STAAT ER WEL IN, en dat is een bewuste asymmetrie: het zijn
+   voorbehouden bij de meting en dus brontekst, maar zij kunnen uitsluitend een
+   LEGE lijst onderbouwen — een voorbehoud noemt nooit een maatregel.
+
+   TWEE RIJVORMEN, OM ÉÉN GEMETEN REDEN. Bij `verplichting` en `transportvorm`
+   staat het veld OP de rij. Bij `subsidieregeling` kan dat niet:
+   `REGELINGVELDEN` in scripts/rapport/subsidieregelingen.mjs is een GESLOTEN
+   lijst en een onbekend veld op een regeling laat `valideerRegister()` gooien —
+   het hele subsidieblad en de SEO-keten vallen dan om. Dat bestand is in dit
+   pakket geen bezit, dus staat de post daar in een blok op het hoogste niveau,
+   dat die keuring niet raakt. `blok` zegt hier welke vorm het is; de regels
+   erboven gelden voor beide gelijk.
+   ========================================================================== */
+export const MAATREGELREGISTERS = Object.freeze({
+  verplichting: Object.freeze({
+    pad: ['data', 'wetgeving', 'verplichtingen.json'],
+    lijst: 'verplichtingen',
+    blok: null,
+    maatregelveld: 'relevante_oplossingen',
+    grondveld: 'relevante_oplossingen_grond',
+    bewijsvelden: Object.freeze(['naam', 'korte_omschrijving', 'criteria_toelichting',
+      'gevolg_bij_niet_voldoen', 'benodigde_gegevens']),
+  }),
+  transportvorm: Object.freeze({
+    pad: ['data', 'netbeheerders', 'transportvormen.json'],
+    lijst: 'transportvormen',
+    blok: null,
+    maatregelveld: 'relevante_oplossingen',
+    grondveld: 'relevante_oplossingen_grond',
+    bewijsvelden: Object.freeze(['naam', 'doelgroep', 'voorwaarden', 'benodigde_gegevens',
+      'status_reden', 'let_op']),
+  }),
+  subsidieregeling: Object.freeze({
+    pad: ['data', 'subsidies', 'regelingen.json'],
+    lijst: 'regelingen',
+    blok: '_relevante_oplossingen',
+    maatregelveld: 'maatregel',
+    grondveld: 'grond',
+    bewijsvelden: Object.freeze(['naam', 'korte_omschrijving', 'doelgroep', 'bedragen_elders']),
+  }),
+});
+
+/**
+ * De maatregelpost van één registerrij: de geldige maatregelen, de afgekeurde
+ * waarden en de grond — ongeacht of het veld op de rij staat of in een blok.
+ *
+ * @param {string} naam sleutel in `MAATREGELREGISTERS`
+ * @param {object} reg het hele registerbestand
+ * @param {object} rij de rij zelf
+ */
+export function maatregelpostVan(naam, reg, rij) {
+  const spec = MAATREGELREGISTERS[naam];
+  if (!spec) return { product: [], onbekend: [], grond: undefined, aanwezig: false };
+  const post = spec.blok ? (reg?.[spec.blok]?.[rij?.sleutel] ?? null) : rij;
+  const lijst = post?.[spec.maatregelveld];
+  const { product, onbekend } = maatregelenVan({ relevante_oplossingen: lijst });
+  return {
+    product,
+    onbekend,
+    grond: post?.[spec.grondveld],
+    aanwezig: Array.isArray(lijst),
+  };
+}
+
+/**
+ * De gemeten brontekst van één registerrij: alleen de bewijsvelden van zijn
+ * register, als één tekenreeks.
+ *
+ * Een object met een `tekst`-veld (`doelgroep` in het regelingenregister) geeft
+ * die tekst; een ander object geeft niets, want dan is er geen gemeten zin om
+ * naar te verwijzen.
+ */
+export function brontekstVan(rij, bewijsvelden) {
+  const uit = [];
+  for (const veld of bewijsvelden) {
+    const x = rij?.[veld];
+    if (typeof x === 'string') {
+      uit.push(x);
+    } else if (Array.isArray(x)) {
+      for (const y of x) {
+        if (typeof y === 'string') uit.push(y);
+      }
+    } else if (x && typeof x === 'object' && typeof x.tekst === 'string') {
+      /* ALLEEN `tekst` EN NIET ELKE WAARDE VAN HET OBJECT. `doelgroep` in het
+         regelingenregister is `{tekst, grond, rollen}`: `tekst` is de gemeten
+         omschrijving, `grond` zegt hoe zij is vastgesteld. Die grond is
+         meetverantwoording en geen brontekst — bij de rij `lokaal` staat er
+         letterlijk dat de regelingsteksten NIET zijn gelezen, en zo'n zin mag
+         nooit een maatregel onderbouwen. */
+      uit.push(x.tekst);
+    }
+  }
+  return uit.join(' · ');
 }
 
 export function verplichtingen() {
@@ -1444,6 +1573,8 @@ function bouwSubsidieregelingen({ peildatum = null, registerpad = undefined } = 
       waarschuwingen.push(`De bron kondigt een wijziging aan: ${r.wijziging_aangekondigd}`);
     }
 
+    const post = maatregelpostVan('subsidieregeling', reg, r);
+
     const entiteit = {
       familie: 'subsidieregeling',
       sleutel: slug,
@@ -1458,12 +1589,18 @@ function bouwSubsidieregelingen({ peildatum = null, registerpad = undefined } = 
         naam: r.bestuurslaag === 'RIJK' ? 'Nederland' : null,
         plaats: null,
       },
-      /* GEEN PRODUCT. Het regelingenregister draagt geen veld dat een regeling
-         aan een maatregel koppelt — gemeten: `relevante_oplossingen` bestaat in
-         data/wetgeving/verplichtingen.json en niet hier. Een product erbij
-         verzinnen zou interne links opleveren op een verband dat niemand heeft
-         gemeten, en dat is precies wat §22 verbiedt. */
-      product: [],
+      /* HET PRODUCT IS WAT HET REGISTER ALS MAATREGEL NOEMT, EN NIETS ANDERS.
+         Hier stond `product: []` met als grond dat het regelingenregister geen
+         veld droeg dat een regeling aan een maatregel koppelt. Dat is op
+         5 december 2026 verholpen aan de REGISTERKANT: het blok
+         `_relevante_oplossingen` in data/subsidies/regelingen.json noemt per
+         regeling de maatregel, met een grond die de gemeten bronzin citeert.
+         Drie van de zeven houden een LEGE lijst, met de reden erbij — bij EIA
+         is de bron drie keer opgevraagd en noemt zij geen enkel bedrijfsmiddel.
+         Een lege lijst levert hier dus nog steeds geen link op, en dat is het
+         antwoord van de bron en geen vergissing van deze functie. */
+      product: post.product,
+      maatregelen_onbekend: post.onbekend,
       bestuurslaag: r.bestuurslaag,
       loketstand: r.loket?.stand || LOKETSTAND.NIET_GEMETEN,
       regelingstand: oordeel.stand,

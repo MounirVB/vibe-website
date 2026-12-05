@@ -37,9 +37,10 @@
    ========================================================================== */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 import {
   voegSamen, ONTBREEKT, REDEN_GEEN_EXPORT, REDEN_GEEN_ENKELE_EXPORT, REDEN_KOLOM_ONTBREEKT,
@@ -49,6 +50,11 @@ import {
 } from '../verzinselpoort.mjs';
 import { laadOpslag } from '../keten.mjs';
 import { GESPREK } from '../../../../api/rapport/niveaus.js';
+
+/* De wortel van de repository, voor de toetsen die een echt register naast de
+   uitkomst leggen. `WORTEL` heet hier WORTEL_REPO omdat `wortel` in deze
+   toetsen al de wegwerpmap van de opslag is. */
+const WORTEL_REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 
 async function metOpslag(fn) {
   const map = mkdtempSync(join(tmpdir(), 'vibe-int05-samen-'));
@@ -524,10 +530,23 @@ describe('het routeregister plaatst de landingspagina', () => {
       legAan(opslag, { herkomst_url: '/netcongestie' });
 
       const s = await voegSamen({ wortel: map, exportbestanden: [] });
-      assert.equal(s.routeregister.routes, 4701,
+      /* HET AANTAL KOMT UIT HET REGISTER ZELF EN STAAT NIET MEER HIER. Er stond
+         `assert.equal(s.routeregister.routes, 4701)` met de aanwijzing dat
+         getal bij te werken zodra het register verandert. Op 5 december 2026
+         kwamen er twee routes bij en werd deze toets rood op een uitbreiding
+         die hij niet hoort tegen te houden. De EIGENSCHAP die hij bewaakt, is
+         dat deze laag het BESTAANDE register leest in plaats van een tweede
+         lijst met paden te bouwen — en die eigenschap is te toetsen door de
+         telling naast het bestand te leggen. Dat is bovendien strenger: een
+         register dat krimpt valt hier óók door. */
+      const uitBestand = JSON.parse(readFileSync(
+        join(WORTEL_REPO, 'data', 'seo', 'routes.json'), 'utf8'
+      )).routes.length;
+      assert.ok(uitBestand > 0, 'data/seo/routes.json draagt geen routes; dan toetst dit niets');
+      assert.equal(s.routeregister.routes, uitBestand,
         'Doen: lees het bestaande register in plaats van een tweede lijst met paden te bouwen. '
-        + 'GEMETEN: data/seo/routes.json draagt 4.701 routes. Wijkt dit getal af, dan is het '
-        + 'register gewijzigd — werk dan dit getal bij in plaats van de controle weg te halen.');
+        + `data/seo/routes.json draagt ${uitBestand} routes en deze laag telt `
+        + `${s.routeregister.routes}.`);
       assert.equal(s.landingspaginas[0].routestaat, 'INDEX');
       assert.equal(s.landingspaginas[0].routesoort, 'nationaal');
       assert.deepEqual(s.onbekende_routes, []);

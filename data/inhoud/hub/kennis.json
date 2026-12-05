@@ -91,6 +91,16 @@
     },
     {
       "soort": "kaarten",
+      "kop": "Warmte en klimaat",
+      "lead": "De twee lasten die het profiel van een pand per seizoen omgooien: elektrische warmte en koeling.",
+      "variant": "ve-sec--sunken ve-sec--line-y",
+      "kaarten": [
+        { "kop": "Warmtepomp en piekvermogen", "tekst": "Wat doet een warmtepomp met mijn aansluiting? Waarom de winterpiek uren duurt in plaats van minuten, wat dat met de basislast doet en waarom het maatgevende kwartier van seizoen kan wisselen.", "route": "kennis/warmtepomp-en-piekvermogen", "label": "Warmtepomp en piekvermogen" },
+        { "kop": "Koellast en klimaatinstallatie", "tekst": "Waarom levert piekafvlakking bij een koelhuis zo weinig op? Het verschil tussen een hoge bodem en een scherpe piek, waar thermische massa wel een buffer is en waar klimaat geen regelknop is.", "route": "kennis/klimaatinstallatie-en-koellast", "label": "Koellast en klimaat" }
+      ]
+    },
+    {
+      "soort": "kaarten",
       "kop": "Regels en geld",
       "lead": "Twee onderwerpen waar een plan op kan stranden nadat de techniek al klopte.",
       "kaarten": [

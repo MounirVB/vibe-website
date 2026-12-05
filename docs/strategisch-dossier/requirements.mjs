@@ -523,6 +523,9 @@ export const REQUIREMENTS = [
       'scripts/seo/pseo/pilot.mjs', 'scripts/seo/pseo/besluit.mjs',
       'scripts/seo/pseo/batches.mjs', 'scripts/seo/pseo/entiteiten.mjs',
       'scripts/seo/pseo/publicatiegereed.mjs',
+      'data/netbeheerders/transportvormen.json', 'data/subsidies/regelingen.json',
+      'data/inhoud/kennis/warmtepomp-en-piekvermogen.json',
+      'data/inhoud/kennis/klimaatinstallatie-en-koellast.json',
     ],
     test: [
       'scripts/seo/pseo/test/besluit.test.mjs', 'scripts/seo/pseo/test/pilot.test.mjs',
@@ -530,6 +533,7 @@ export const REQUIREMENTS = [
       'scripts/seo/pseo/test/batches-en-plafond.test.mjs',
       'scripts/seo/pseo/test/subsidiefamilie.test.mjs',
       'scripts/seo/pseo/test/interne-links-relatie.test.mjs',
+      'scripts/seo/pseo/test/maatregelveld-herkomst.test.mjs',
     ],
     review: null,
     afhankelijk: ['SEO-03'], status: STATUS.GEDEELTELIJK,
@@ -563,22 +567,46 @@ export const REQUIREMENTS = [
       + 'EENHEID: `batches.mjs` groepeert op registerrij — de eenheid waarop het register zijn '
       + 'advies al geeft — en geeft per batch PUBLICATIEGEREED of NIET_PUBLICATIEGEREED mét de '
       + 'controle die tegenhoudt. Uitkomst: 10 batches, 6 volledig publicatiegereed, 6 van de 11 '
-      + 'pagina\'s daarin. WAT DAARMEE OPENSTAAT IS ACCEPTATIECRITERIUM 2 EN NIETS ANDERS: "iedere '
-      + 'batch volledig publicatiegereed" is 6 van 10 en niet 10 van 10. De vier pagina\'s die het '
-      + 'niet halen, halen het alle vier op controle 7, en de reden is gemeten en niet te '
-      + 'omzeilen: voor hun onderwerp draagt het routeregister minder dan zes verwante '
-      + 'INDEX-routes. Bij /verplichtingen/label-c-kantoor en '
-      + '/verplichtingen/informatieplicht-energiebesparing wijzen de gemeten maatregelen naar '
-      + '`warmtepomp` en `klimaat`, en voor die twee productsleutels bestaat er op de site geen '
-      + 'enkele pagina; bij /transportvormen/gto-liander en /subsidies/eia draagt hun eigen '
-      + 'register geen maatregelveld. §22 verbiedt een link bijzetten om aan een aantal te komen, '
-      + 'dus staat daar NIET_PUBLICATIEGEREED met de reden erbij. DE 30-50 VAN §24 blijft onder de '
+      + 'pagina\'s daarin. '
+      + 'DE DERDE RONDE VAN DIEZELFDE DAG HEEFT DE VIER OPENSTAANDE PAGINA\'S AANGEPAKT EN '
+      + 'ACCEPTATIECRITERIUM 2 VAN 6 NAAR 8 VAN DE 10 BATCHES GEBRACHT, met de ondergrens '
+      + 'ONAANGERAAKT op 6: de laagste gemeten waarde van de ijkpopulatie is nog steeds 6 op '
+      + 'kennis/kw-versus-kwh, nu over 399 gegenereerde pagina\'s in plaats van 397. (4) DE TWEE '
+      + 'ONTBREKENDE ONDERWERPPAGINA\'S BESTAAN. `warmtepomp` en `klimaat` zijn productsleutels van '
+      + 'de classificatie met een eigen signaal, en de propositieregisters onder data/inhoud/ '
+      + 'schreven er al over — er was dus inhoud te BOUWEN en niets te verzinnen. '
+      + 'kennis/warmtepomp-en-piekvermogen en kennis/klimaatinstallatie-en-koellast zijn langs de '
+      + 'weg van de bestaande kennisartikelen gebouwd: 2.017 en 1.945 woorden in <main> (ondergrens '
+      + '900), 15 interne INDEX-links elk, en één cijferbewering mét bronregel — de gemeten '
+      + 'Liander-pagina Gepland koelen. De duplicaatpoort bewoog niet: hoogste jaccard 0,5673 bij '
+      + 'drempel 0,60, gelijk aan de stand ervoor. (5) HET MAATREGELVELD BESTAAT NU IN ALLE DRIE DE '
+      + 'REGISTERS, in exact de twaalf PRODUCTSLEUTELS: 39 van 39 transportvormen (18 met een '
+      + 'maatregel, 21 LEEG met een reden) en 7 van 7 regelingen (4 met, 3 leeg met een reden). Elke '
+      + 'post draagt een grond die een zin uit de bewijsvelden van DIEZELFDE rij citeert, en '
+      + 'scripts/seo/pseo/test/maatregelveld-herkomst.test.mjs toetst dat machinaal: het citaat moet '
+      + 'letterlijk in die rij staan én het productsignaal van de classificatie moet erop vuren. '
+      + 'Twee echte fouten zijn daarmee gevonden vóór de commit (een citaat met \'wooncooperatie\' '
+      + 'terwijl de bron \'wooncoöperatie\' zegt, en een citaat uit `doelgroep.grond` in plaats van '
+      + 'uit `doelgroep.tekst`). WAT DAARMEE OPENSTAAT ZIJN TWEE BATCHES, elk met een andere gemeten '
+      + 'reden. /subsidies/eia blijft op 4 interne links: de bron is op 5 december drie keer '
+      + 'rechtmatig opgevraagd (de EIA-pagina, de Energielijst-pagina en de overzichtspagina van de '
+      + 'lijst) en noemt geen enkel bedrijfsmiddel bij naam — alleen de hoofdcategorieën A tot en '
+      + 'met G, met de inhoud in een brochure. /verplichtingen/informatieplicht-energiebesparing '
+      + 'blijft op 4, en DAARMEE IS DE VORIGE GROND OP DIT PUNT WEERLEGD: die pagina wijst NIET naar '
+      + '`warmtepomp` en `klimaat`. Haar rij draagt `relevante_oplossingen: ["ems"]` en niets '
+      + 'anders, en dat is juist — de informatieplicht is een RAPPORTAGEplicht en daar helpt meten '
+      + 'aan, geen installatie. De pagina die wél naar die twee wees is '
+      + '/verplichtingen/energiebesparingsplicht-activiteit, en die haalde de ondergrens al (8 '
+      + 'links). §22 verbiedt in beide gevallen een link bijzetten om aan een aantal te komen, dus '
+      + 'staat daar NIET_PUBLICATIEGEREED met de reden erbij. DE 30-50 VAN §24 blijft onder de '
       + 'lezing "dertig KANDIDATEN beoordeeld" gehaald (1.472 ≥ 30) en onder "dertig PAGINA\'S door '
       + 'alle poorten" niet (11 < 30), met het registerplafond als gemeten grond. GEPUBLICEERD = 0 '
       + 'en beide grendels staan: de engine kan data/seo/publicatiebesluit.json noch de INDEX-regel '
       + 'in data/seo/routes.json schrijven. `node scripts/seo/bouw.mjs --offline`: KETEN VOLLEDIG '
-      + 'GEDRAAID, EINDOORDEEL POORT = PASS. 210/210 toetsen groen in scripts/seo/pseo/test/ en '
-      + '6805/6810 in de volledige suite (0 fail, 5 skipped)',
+      + 'GEDRAAID, EINDOORDEEL POORT = PASS over 20 poorten (433 INDEX, 450 bestanden). '
+      + '`node scripts/seo/gemeentepoort.mjs`: 337 PUBLICATIEKLAAR. 218/218 toetsen groen in '
+      + 'scripts/seo/pseo/test/, 406/406 in scripts/seo/test/ en 7054/7059 in de volledige suite '
+      + '(0 fail, 5 skipped)',
   },
   {
     id: 'GEO-01', herkomst: 'FC §25', prioriteit: PRIORITEIT.P1,

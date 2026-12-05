@@ -76,7 +76,7 @@ import { fileURLToPath } from 'node:url';
 
 import { conversieVoor, vlagVoor } from '../conversie.mjs';
 import {
-  shingles, hoogsteOverlap, feitenNietElders, kannibalisatie,
+  shingles, hoogsteOverlap, feitenNietElders, kannibalisatie, bestaandePaginas,
   PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11,
 } from './overlap.mjs';
 import { dekkingVoor } from './dekking.mjs';
@@ -286,6 +286,13 @@ export function p1Vraagbewijs(k, { proefPlekken = new Map() } = {}) {
 
 /* -- P2 · draagt deze pagina eigen inhoud die nergens anders al staat? ------- */
 
+/* HET AANTAL BESTAANDE PAGINA'S WORDT GETELD EN NIET OPGESCHREVEN. Hier stond
+   'de 448 bestaande pagina's' als letterlijk getal in de reden die een lezer te
+   zien krijgt. Op 5 december 2026 kwamen er twee onderwerppagina's bij en was
+   dat getal onwaar in een uitspraak die juist naspeurbaarheid belooft. Het
+   corpus is `bestaandePaginas()`, dus wordt het daar opgevraagd. */
+const corpusOmvang = () => bestaandePaginas().length;
+
 export function p2EigenInhoud(k, opties = {}) {
   const nieuw = feitenNietElders(k.feiten, opties);
   const bronnenMetUrl = (k.bronnen || []).filter((b) => b.url && b.opgehaald);
@@ -294,9 +301,9 @@ export function p2EigenInhoud(k, opties = {}) {
   if (nieuw.length < drempel) {
     return {
       ok: false,
-      waarom: `${nieuw.length} van de ${k.feiten.length} feiten komen nergens in de 448 bestaande `
-        + `pagina's voor; de drempel is ${drempel}. Minder dan dat is geen onderwerp maar een `
-        + 'herschikking van wat er al staat',
+      waarom: `${nieuw.length} van de ${k.feiten.length} feiten komen nergens in de `
+        + `${corpusOmvang()} bestaande pagina's voor; de drempel is ${drempel}. Minder dan dat is `
+        + 'geen onderwerp maar een herschikking van wat er al staat',
       meting: { eigen_feiten: nieuw.length, feiten_totaal: k.feiten.length, drempel },
     };
   }
@@ -310,8 +317,8 @@ export function p2EigenInhoud(k, opties = {}) {
   }
   return {
     ok: true,
-    waarom: `${nieuw.length} van de ${k.feiten.length} feiten staan letterlijk nergens in de 448 `
-      + `bestaande pagina's, en er ${bronnenMetUrl.length === 1 ? 'is' : 'zijn'} `
+    waarom: `${nieuw.length} van de ${k.feiten.length} feiten staan letterlijk nergens in de `
+      + `${corpusOmvang()} bestaande pagina's, en er ${bronnenMetUrl.length === 1 ? 'is' : 'zijn'} `
       + `${bronnenMetUrl.length} bron(nen) met url en ophaaldatum`,
     meting: {
       eigen_feiten: nieuw.length,
@@ -340,7 +347,7 @@ export function p3Kannibalisatie(k, { wortel = WORTEL, goedgekeurd = [] } = {}) 
   }
   return {
     ok: true,
-    waarom: `geen botsing met de 448 bestaande pagina's en geen met de ${goedgekeurd.length} eerder `
+    waarom: `geen botsing met de ${corpusOmvang()} bestaande pagina's en geen met de ${goedgekeurd.length} eerder `
       + `goedgekeurde kandidaten: geen gelijke url, geen gelijk aanbod op hetzelfde gebied, en `
       + `het kernsignaal blijft onder ${KERNSIGNAAL_DREMPEL}`,
     meting: { botsingen: [], drempel_kernsignaal: KERNSIGNAAL_DREMPEL },

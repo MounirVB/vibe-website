@@ -101,7 +101,7 @@ import { alleKandidaten } from './kandidaten.mjs';
 import { FAMILIEBOUWERS } from './entiteiten.mjs';
 import { beslisAlles, telling, STATUS, STATUSVOLGORDE, POORTEN } from './besluit.mjs';
 import { paginaHtml } from './pagina.mjs';
-import { PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11 } from './overlap.mjs';
+import { PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11, bestaandePaginas } from './overlap.mjs';
 import {
   CONTROLES_24, controleerBatch, interneLinksVoor, INTERNE_LINKS,
 } from './publicatiegereed.mjs';
@@ -153,12 +153,41 @@ export const BATCHSTAND = Object.freeze({
          data/seo/routes.json staan.
        · er was geen regel voor de route WAARONDER een pagina hangt, dus vond
          /subsidies/flex-e geen link naar /subsidies.
-     DE VIER DIE HET NOG NIET HALEN, HALEN HET OM DE OORSPRONKELIJKE REDEN: voor
-     hun onderwerp draagt het routeregister minder dan INTERNE_LINKS.ondergrens
-     verwante INDEX-routes, en §22 verbiedt een link bijzetten om aan een aantal
-     te komen. */
+     EN DAARNA VAN 7 VAN 11 NAAR 9 VAN 11, LATER OP DIEZELFDE DAG, en opnieuw
+     zonder dat `INTERNE_LINKS.ondergrens` van 6 is afgeweken. De vier die het
+     niet haalden vielen alle vier om op controle 7, en hun reden was
+     verschillend:
+       · /verplichtingen/label-c-kantoor noemt via zijn gemeten maatregelen
+         `warmtepomp` en `klimaat`, en voor die twee productsleutels bestond er
+         op de site GEEN ENKELE INDEX-pagina. De INHOUD bestond wel — beide zijn
+         productsleutels met een eigen signaal in classificeer.mjs en de
+         propositieregisters onder data/inhoud/ schrijven er op tientallen
+         plaatsen over — dus zijn de twee ontbrekende onderwerppagina's uit dat
+         materiaal gebouwd: kennis/warmtepomp-en-piekvermogen en
+         kennis/klimaatinstallatie-en-koellast. Die pagina haalt nu 7 links.
+       · /transportvormen/gto-liander kreeg zijn zesde link doordat
+         data/netbeheerders/transportvormen.json nu zelf een
+         `relevante_oplossingen` draagt. Voor deze rij staat daar `collectief`,
+         en de grond citeert de gemeten voorwaarde: "u vormt een energiehub met
+         andere bedrijven."
+     DE TWEE DIE HET NOG NIET HALEN, HALEN HET OM EEN GEMETEN REDEN DIE BUITEN
+     DEZE MODULE LIGT:
+       · /subsidies/eia blijft op 4 links. Het regelingenregister draagt nu wél
+         een maatregelveld, maar voor EIA is het LEEG met een reden: de bron is
+         op 5 december 2026 drie keer opgevraagd en noemt geen enkel
+         bedrijfsmiddel bij naam — alleen de hoofdcategorieën A tot en met G,
+         met de inhoud in een brochure. Een maatregel invullen zou een gok zijn.
+       · /verplichtingen/informatieplicht-energiebesparing blijft op 4 links, en
+         hier is de eerdere diagnose WEERLEGD: deze pagina wijst NIET naar
+         `warmtepomp` en `klimaat`. Haar rij in data/wetgeving/verplichtingen.json
+         draagt `relevante_oplossingen: ["ems"]` en niets anders, dus levert zij
+         één productlink op. De pagina die wél naar die twee wees, is
+         /verplichtingen/energiebesparingsplicht-activiteit, en die haalde de
+         ondergrens al.
+     §22 verbiedt in beide gevallen een link bijzetten om aan een aantal te
+     komen, dus staat daar NIET_PUBLICATIEGEREED met de reden erbij. */
   alle_twaalf_pilot: 0,
-  alle_twaalf_publicatiegereed: 7,
+  alle_twaalf_publicatiegereed: 9,
   gemeten_op: '2026-12-05',
 });
 
@@ -409,8 +438,8 @@ ${perFamilie}
       beschrijving en intentie.</li>
     <li>poort 11 van <code>scripts/seo/audit.mjs</code> houdt voor BESTAANDE pagina's
       ${POORT11.jaccard} aan en meet daar ${POORT11.gemeten_hoogste_jaccard} als hoogste waarde.</li>
-    <li>minstens <b>${PILOTDREMPEL.min_eigen_feiten}</b> feiten die letterlijk nergens in de 448
-      bestaande pagina's voorkomen.</li>
+    <li>minstens <b>${PILOTDREMPEL.min_eigen_feiten}</b> feiten die letterlijk nergens in de
+      ${bestaandePaginas().length} bestaande pagina's voorkomen.</li>
   </ul>
 
   <h2>Alle besluiten</h2>

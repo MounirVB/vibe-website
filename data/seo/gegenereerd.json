@@ -1,7 +1,7 @@
 {
   "_toelichting": "Administratie van de vorige generatorrun. Nodig om een bestand op te ruimen zodra zijn route van INDEX naar PENDING gaat.",
-  "_gegenereerd": "2026-11-10",
-  "aantal": 397,
+  "_gegenereerd": "2026-12-05",
+  "aantal": 399,
   "bestanden": [
     "energieadvies.html",
     "kennis.html",
@@ -12,6 +12,7 @@
     "kennis/ems-energiemanagementsysteem.html",
     "kennis/energiehandel-en-flexibiliteit.html",
     "kennis/energieprestatie-meten.html",
+    "kennis/klimaatinstallatie-en-koellast.html",
     "kennis/kw-versus-kwh.html",
     "kennis/laadinfrastructuur-dimensioneren.html",
     "kennis/load-balancing.html",
@@ -22,6 +23,7 @@
     "kennis/subsidiemechanismen.html",
     "kennis/terugleverbeperking.html",
     "kennis/transportvermogen-versus-aansluitwaarde.html",
+    "kennis/warmtepomp-en-piekvermogen.html",
     "laadplein.html",
     "netcongestie.html",
     "nieuws.html",

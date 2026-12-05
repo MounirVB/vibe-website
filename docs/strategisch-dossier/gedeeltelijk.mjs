@@ -289,41 +289,67 @@ export const CLASSIFICATIE = {
       + 'aspecten goed) en scripts/seo/test/gebiedsprofiel-op-de-pagina.test.mjs 15/15',
   },
   'SEO-04': {
-    /* IMPLEMENTATIE en niet langer ACCEPTATIE, en dat is geen herlabeling maar
-       een verschuiving van de grond. ACCEPTATIE betekent "de code werkt en is
-       nog niet aantoonbaar geaccepteerd"; de oude grond stond daarop omdat de
-       herbeoordeling van §24 nog niet was gedraaid. Zij is gedraaid, twee keer,
-       en de acceptatie is nu AANTOONBAAR — zij zegt alleen niet 'klaar'. Wat
-       overblijft is substantie en geen bewijs: twee registers dragen geen
-       gemeten maatregelveld en voor twee productsleutels bestaat er op de site
-       geen pagina. Dat is code en inhoud die er niet is. */
-    reden: 'IMPLEMENTATIE',
-    grond: 'DE HERBEOORDELING IS GEDRAAID EN DE VRAAG "WELKE POORT WEERT, EN TERECHT?" IS GEMETEN. '
-      + 'P1_VRAAGBEWIJS weigert 1.407 van de 1.472 als eerste — juist, want dat is het '
-      + 'entiteitregister en precies de soorten van de weerlegde geografische as. Onder de 65 die '
-      + 'P1 halen weert P6_UNICITEIT het meest (30 tegen 15 en 9), ook juist, en dat legt het '
-      + 'plafond bloot: dertig pagina\'s vragen dertig ONDERWERPEN en niet dertig leden van een '
-      + 'familie. Drie reparaties zijn doorgevoerd zonder één drempel te verlagen: de twaalfde '
-      + 'familie `subsidieregeling` (telling 8 → 11 door alle acht poorten, lijst zonder familie '
-      + '13 → 10), de drie ontbrekende relaties van controle 7 (2 → 7 van de 11 bestanden halen '
-      + 'alle twaalf controles, met `INTERNE_LINKS.ondergrens` onveranderd op 6) en de batchlaag '
-      + 'die §24 bij naam vraagt (10 batches per registerrij, 6 volledig publicatiegereed). WAT '
-      + 'OPENSTAAT IS ACCEPTATIECRITERIUM 2: "iedere batch volledig publicatiegereed" is 6 van 10. '
-      + 'De vier pagina\'s die het niet halen vallen alle vier om op controle 7, en de reden is '
-      + 'gemeten: label-c-kantoor en informatieplicht-energiebesparing wijzen via hun gemeten '
-      + 'maatregelen naar `warmtepomp` en `klimaat`, en voor die twee productsleutels bestaat er op '
-      + 'de site geen enkele INDEX-pagina; gto-liander en eia hebben in hun eigen register geen '
-      + 'maatregelveld. §22 verbiedt een link bijzetten om aan een aantal te komen. ZELF '
-      + 'UITVOERBAAR MAAR NIET LOKAAL: een maatregelveld in het transportvormen- en het '
-      + 'regelingenregister vraagt een meetronde tegen de bron van een derde, en de twee '
-      + 'ontbrekende onderwerppagina\'s zijn een inhoudsbesluit over de publieke site — geen van '
-      + 'beide hoort in dit pakket en geen van beide mag verzonnen worden.',
+    /* EXTERNE_TOEGANG EN NIET LANGER IMPLEMENTATIE, en dat is het gevolg van de
+       ronde die de oude grond zelf vroeg. Die grond noemde vier dingen die
+       ontbraken: twee onderwerppagina's en een maatregelveld in twee registers.
+       Alle vier zijn op 5 december 2026 gebouwd, en acceptatiecriterium 2 ging
+       van 6 van 10 naar 8 van 10. Wat de laatste twee batches tegenhoudt is
+       GEEN code meer:
+         · /subsidies/eia wacht op de inhoud van de RVO-Energielijst, en die is
+           langs de drie gemeten leesroutes niet te openen. Dat is een dataset
+           die hier niet is — precies de omschrijving van EXTERNE_TOEGANG.
+         · /verplichtingen/informatieplicht-energiebesparing wacht op een
+           ONTWERPBESLUIT over de publieke site. Beide staan in de grond, en de
+           tabel laat per post maar één reden toe; die van de twee die met geen
+           enkel besluit hier op te lossen is, weegt zwaarder. */
+    reden: 'EXTERNE_TOEGANG',
+    grond: 'DE VIER ONTBREKENDE DINGEN UIT DE VORIGE GROND ZIJN GEBOUWD, EN ACCEPTATIECRITERIUM 2 '
+      + 'GING VAN 6 VAN 10 NAAR 8 VAN 10 ZONDER ÉÉN DREMPEL TE VERLAGEN — `INTERNE_LINKS.ondergrens` '
+      + 'staat nog op dezelfde 6 en de laagste gemeten waarde van de ijkpopulatie is nog steeds 6 op '
+      + 'kennis/kw-versus-kwh. (1) DE TWEE ONTBREKENDE ONDERWERPPAGINA\'S BESTAAN: '
+      + 'kennis/warmtepomp-en-piekvermogen en kennis/klimaatinstallatie-en-koellast, gebouwd langs '
+      + 'de weg van de bestaande kennisartikelen uit materiaal dat al in de propositieregisters '
+      + 'stond (2.017 en 1.945 woorden in <main>, 15 interne INDEX-links elk, geen verzonnen '
+      + 'specificatie: de enige cijferbewering draagt een bronregel naar de gemeten Liander-pagina '
+      + 'Gepland koelen). (2) HET MAATREGELVELD BESTAAT IN BEIDE REGISTERS, in exact de twaalf '
+      + 'PRODUCTSLEUTELS en met een grond die de bronzin van diezelfde rij CITEERT: 39 van 39 '
+      + 'transportvormen (18 met een maatregel, 21 leeg met een reden) en 7 van 7 regelingen (4 met, '
+      + '3 leeg met een reden). DAARMEE HALEN 9 VAN DE 11 PAGINA\'S ALLE TWAALF CONTROLES, tegen 7 '
+      + 'ervoor. WAT NOG OPENSTAAT ZIJN TWEE BATCHES, elk met een andere gemeten reden. (a) '
+      + '/subsidies/eia blijft op 4 interne links: de bron is op 5 december drie keer rechtmatig '
+      + 'opgevraagd en noemt geen enkel bedrijfsmiddel — de EIA-pagina verwijst door naar de '
+      + 'Energielijst, die pagina noemt alleen de hoofdcategorieën A tot en met G, en de '
+      + 'overzichtspagina zet de inhoud in een brochure die langs deze route niet te openen is. Een '
+      + 'maatregel invullen zou een gok zijn die een interne link de verkeerde kant op stuurt. (b) '
+      + '/verplichtingen/informatieplicht-energiebesparing blijft op 4, en HIER IS DE VORIGE GROND '
+      + 'WEERLEGD: die zei dat deze pagina naar `warmtepomp` en `klimaat` wijst, en dat is niet zo. '
+      + 'Haar rij in data/wetgeving/verplichtingen.json draagt `relevante_oplossingen: ["ems"]` en '
+      + 'niets anders, en dat is ook juist: de informatieplicht is een RAPPORTAGEplicht — "een '
+      + 'overzicht van de getroffen maatregelen en het energiegebruik" — en daar helpt meten aan, '
+      + 'geen installatie. De pagina die wél naar die twee wees is '
+      + '/verplichtingen/energiebesparingsplicht-activiteit, en die haalde de ondergrens al. Een '
+      + 'rapportageplicht met één relevante maatregel kan via regel 2 nooit zes verwante '
+      + 'INDEX-routes halen; haar verwantschap zou van de hub /verplichtingen moeten komen, en die '
+      + 'staat met opzet niet op INDEX. Zo\'n hub openen om aan een aantal te komen is precies wat '
+      + '§22 verbiedt, en daarmee is dit een inhoudsbesluit over de publieke site en geen '
+      + 'codetaak.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --publicatiegereed en '
-      + '--volledig (1.472 kandidaten, 11 door alle poorten, 7 van 11 bestanden halen alle twaalf '
-      + 'controles, 6 van 10 batches PUBLICATIEGEREED, GEPUBLICEERD = 0); '
-      + 'node scripts/seo/bouw.mjs --offline geeft KETEN VOLLEDIG GEDRAAID en EINDOORDEEL POORT = '
-      + 'PASS; 210/210 toetsen in scripts/seo/pseo/test/, met een mutatieproef per reparatie',
+    hoe_gemeten: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --publicatiegereed '
+      + '--volledig, vóór en na: 7 van 11 → 9 van 11 bestanden met alle twaalf controles, 6 van 10 '
+      + '→ 8 van 10 batches PUBLICATIEGEREED, GEPUBLICEERD = 0 in beide runs; '
+      + 'node scripts/seo/bouw.mjs --offline geeft KETEN VOLLEDIG GEDRAAID met EINDOORDEEL POORT = '
+      + 'PASS over 20 poorten (433 INDEX, hoogste jaccard 0,5673 bij drempel 0,60 — ongewijzigd); '
+      + 'scripts/seo/pseo/test/maatregelveld-herkomst.test.mjs 8/8 met een mutatieproef, 218/218 in '
+      + 'scripts/seo/pseo/test/, 406/406 in scripts/seo/test/ en 7054/7059 in de volledige suite '
+      + '(0 fail, 5 skipped)',
+    lokale_helft: {
+      wat: 'de twee onderwerppagina\'s, het maatregelveld in het transportvormen- en het '
+        + 'regelingenregister, en de herkomsttoets die een maatregel zonder spoor in zijn eigen '
+        + 'bron weigert',
+      stand: 'GEDAAN op 5 december 2026 — acceptatiecriterium 2 van 6 naar 8 van de 10 batches; '
+        + 'wat overblijft is de Energielijst van RVO (extern) en één besluit over de publieke '
+        + 'site',
+    },
   },
   'GEO-01': {
     reden: null,

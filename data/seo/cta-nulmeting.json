@@ -518,6 +518,21 @@
    "aangesloten_bij_meting": true
   },
   {
+   "url": "/kennis/klimaatinstallatie-en-koellast",
+   "bestand": "kennis/klimaatinstallatie-en-koellast.html",
+   "herkomst": "DATA_CTA_ORIGINEEL",
+   "volledig": false,
+   "cta_oorspronkelijk": [
+    {
+     "href": "/contact",
+     "tekst": "Laat uw koellast doorrekenen"
+    }
+   ],
+   "heeft_formulier_oorspronkelijk": null,
+   "doorverwijzing_oorspronkelijk": null,
+   "aangesloten_bij_meting": true
+  },
+  {
    "url": "/kennis/kw-versus-kwh",
    "bestand": "kennis/kw-versus-kwh.html",
    "herkomst": "GIT_BOOM",
@@ -704,6 +719,21 @@
     }
    ],
    "heeft_formulier_oorspronkelijk": false,
+   "doorverwijzing_oorspronkelijk": null,
+   "aangesloten_bij_meting": true
+  },
+  {
+   "url": "/kennis/warmtepomp-en-piekvermogen",
+   "bestand": "kennis/warmtepomp-en-piekvermogen.html",
+   "herkomst": "DATA_CTA_ORIGINEEL",
+   "volledig": false,
+   "cta_oorspronkelijk": [
+    {
+     "href": "/contact",
+     "tekst": "Laat uw winterpiek doorrekenen"
+    }
+   ],
+   "heeft_formulier_oorspronkelijk": null,
    "doorverwijzing_oorspronkelijk": null,
    "aangesloten_bij_meting": true
   },

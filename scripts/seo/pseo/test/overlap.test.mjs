@@ -138,9 +138,31 @@ test('de drempel voor eigen feiten is drie en wordt niet stil verlaagd', () => {
 
 /* ----------------------------------------------------- 4 · tegen het corpus */
 
-test('het corpus is de 448 pagina’s uit de classificatie', () => {
-  assert.equal(bestaandePaginas().length, 448);
-  assert.ok(corpusShingles().size >= 440, `maar ${corpusShingles().size} pagina's gelezen`);
+test('het corpus is PRECIES de pagina’s met een bestand uit de classificatie', () => {
+  /* HIER STOND `assert.equal(bestaandePaginas().length, 448)`, EN DAT WAS HET
+     VERKEERDE SOORT TOETS. Op 5 december 2026 kwamen er twee kennisartikelen
+     bij — kennis/warmtepomp-en-piekvermogen en
+     kennis/klimaatinstallatie-en-koellast — en deze toets werd rood op een
+     uitbreiding die hij niet hoort tegen te houden. Een pagina erbij is geen
+     regressie; een pagina die STIL uit het corpus valt is dat wel, want dan
+     wordt de duplicaatpoort tegen minder gemeten dan hij zegt.
+     Daarom staat hier nu de EIGENSCHAP: het corpus is wat de classificatie zegt
+     dat het is, en vrijwel elk bestand is ook werkelijk gelezen. De verwachting
+     komt uit data/seo/paginaclassificatie.json en niet uit dit bestand. */
+  const uitRegister = JSON.parse(
+    readFileSync(join(WORTEL, 'data', 'seo', 'paginaclassificatie.json'), 'utf8')
+  ).paginas.filter((p) => p.bestand);
+  assert.ok(uitRegister.length > 0, 'de classificatie noemt geen enkel bestand');
+  assert.equal(bestaandePaginas().length, uitRegister.length);
+  assert.deepEqual(
+    bestaandePaginas().map((p) => p.route).sort(),
+    uitRegister.map((p) => p.route).sort()
+  );
+  /* EN ZE WORDEN OOK GELEZEN. Een corpus dat de helft van zijn bestanden niet
+     van schijf krijgt, meet niets; de marge van acht is de stand waarop de
+     drempel van `PILOTDREMPEL` is gekalibreerd. */
+  assert.ok(corpusShingles().size >= uitRegister.length - 8,
+    `${corpusShingles().size} van de ${uitRegister.length} pagina's gelezen`);
 });
 
 test('feitenNietElders ziet een feit dat al op een bestaande pagina staat', () => {

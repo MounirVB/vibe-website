@@ -75,6 +75,8 @@
     { "route": "kennis/energieprestatie-meten", "type": "kennis", "bezit": "energieprestatie en monitoring", "prioriteit": 2 },
     { "route": "kennis/normen-en-keuringen", "type": "kennis", "bezit": "relevante normen en keuringen", "prioriteit": 2 },
     { "route": "kennis/subsidiemechanismen", "type": "kennis", "bezit": "hoe subsidiemechanismen werken", "prioriteit": 2 },
+    { "route": "kennis/warmtepomp-en-piekvermogen", "type": "kennis", "bezit": "wat een warmtepomp met het piekvermogen doet", "prioriteit": 2 },
+    { "route": "kennis/klimaatinstallatie-en-koellast", "type": "kennis", "bezit": "koellast, ventilatie en klimaat als last op de aansluiting", "prioriteit": 2 },
 
     { "route": "subsidies", "type": "hub", "bezit": "subsidies en regelingen", "prioriteit": 1 }
   ],
