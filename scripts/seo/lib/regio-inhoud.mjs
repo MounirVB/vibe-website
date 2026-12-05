@@ -534,10 +534,83 @@ export function congestieKort(gebiedsnaam, linkHref) {
     `<p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren ` +
     `beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen ${esc(gebiedsnaam)} ` +
     `daarom geen congestiestatus toe.</p>` +
-    `<p><a class="ve-link" href="${linkHref('kennis/netcongestie-uitgelegd')}">Hoe netcongestie werkt</a> &middot; ` +
+    `<p><a class="ve-link" href="${linkHref('kennis/transportvermogen-versus-aansluitwaarde')}">Transportvermogen en aansluitwaarde</a> &middot; ` +
+    `<a class="ve-link" href="${linkHref('kennis/netaansluiting-aanvragen')}">Een netaansluiting aanvragen of verzwaren</a> &middot; ` +
+    `<a class="ve-link" href="${linkHref('kennis/netcongestie-uitgelegd')}">Hoe netcongestie werkt</a> &middot; ` +
     `<a class="ve-link" href="${CAPACITEITSKAART}" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>`
   );
 }
+
+/* ============================================================================
+   DE COMMERCIËLE KENNISKETEN VAN EEN GEMEENTEPAGINA
+   ----------------------------------------------------------------------------
+   DE GEMETEN REDEN DAT DIE TWEE LINKS HIERBOVEN ZIJN BIJGEKOMEN.
+
+   Gemeten op de 337 gemeentepagina's van 82560059, met de peildatum
+   2026-12-05:
+
+     "gecontracteerd(e) (transport)vermogen" in de zichtbare tekst   326 / 337
+     "aansluitwaarde"                                                326 / 337
+     "kwartiersprofiel"                                              326 / 337
+     link naar kennis/transportvermogen-versus-aansluitwaarde          0 / 337
+     link naar kennis/netaansluiting-aanvragen                         0 / 337
+     link naar kennis/netcongestie-uitgelegd                         337 / 337
+
+   Elke gemeentepagina gebruikte dus de vaktaal van de aansluitvraag in haar
+   eigen lopende tekst en verwees voor die vraag naar NIETS. De enige
+   kennisverwijzing die er stond, ging over netcongestie — en dat is precies
+   de as waarvan de GSC-meting van 29 november 2026 (92 dagen, 2026-08-28 t/m
+   2026-11-27) zegt dat zij niets oplevert: 349 regionale gebiedspagina's,
+   4.014 vertoningen, 29 klikken, en 115 echt geografische zoekopdrachten met
+   839 vertoningen en NUL klikken.
+
+   Dezelfde meting zegt waar de vraag wél zit, en dat is niet beredeneerd maar
+   geteld: `gecontracteerd vermogen` 105 vertoningen, `traforuimte` 98,
+   `bouwaansluiting stroom` 96, `gecontracteerd transportvermogen` 67,
+   `aansluiting verkleinen netbeheerder` 16 — samen 560 vertoningen en nul
+   klikken, omdat er geen pagina op stond. Die pagina's bestaan inmiddels:
+   `kennis/transportvermogen-versus-aansluitwaarde` is met 9 klikken op 1.071
+   vertoningen de best presterende kennispagina van de site.
+
+   DIT IS GEEN NIEUWE PAGINA EN GEEN NIEUWE CLAIM. Het is de verbinding tussen
+   een zoekintentie die de gemeentepagina al in haar eigen woorden gebruikt en
+   de pagina die die intentie bezit. De kennispagina blijft de canonieke
+   eigenaar; de gemeentepagina herhaalt zijn uitleg niet, net zoals zij de
+   netcongestie-uitleg niet herhaalt (zie de kop boven `congestieKort`).
+
+   WAAROM ER GEEN UITLEGZIN BIJ STAAT, en dat is gemeten en niet bezuinigd.
+   Poort 11 meet de jaccard over vijfwoordreeksen tussen alle gepubliceerde
+   pagina's, met drempel 0,60. Elk woord dat op alle 337 gemeentepagina's
+   gelijk staat, eet van de marge; de generatorkop documenteert een blok van
+   negentig gedeelde woorden dat de poort naar 0,6306 en FAIL bracht.
+
+   Drie volledige ketenruns (`node scripts/seo/bouw.mjs --offline`) op
+   2026-12-05, telkens 92.665 paren:
+
+     zonder deze links                          hoogste 0,5714  marge 0,0286
+     links + één uitleggende zin (21 woorden)   hoogste 0,5820  marge 0,0180
+     alleen de twee links                       hoogste 0,5741  marge 0,0259
+
+   De uitlegzin kostte dus 0,0106 aan marge — bijna vier keer zoveel als de
+   links zelf (0,0027) — voor informatie die de ankerteksten al dragen en die
+   op de kennispagina zelf volledig staat. Hij is er daarom uit. Wie hem
+   terugzet, geeft 37% van de resterende poortmarge weg; dat is dan een keuze
+   met een prijskaartje en geen stijlverbetering.
+   ========================================================================== */
+
+/**
+ * De twee kennisroutes die de aansluitvraag van een gemeentepagina bezitten.
+ *
+ * Deze lijst staat hier en niet in de poort, zodat de poort meet wat de
+ * inhoudslaag werkelijk aansluit en niet zijn eigen verlanglijst. Een route
+ * die hier wordt toegevoegd, moet door `congestieKort()` ook echt worden
+ * gelinkt — `scripts/seo/test/gemeente-inhoud.test.mjs` toetst dat op de
+ * uitvoer van de functie en niet op deze constante.
+ */
+export const COMMERCIELE_KENNISROUTES = Object.freeze([
+  'kennis/transportvermogen-versus-aansluitwaarde',
+  'kennis/netaansluiting-aanvragen',
+]);
 
 /* Een gemeente zonder eigen project moet dat ZEGGEN, niet suggereren.
 
