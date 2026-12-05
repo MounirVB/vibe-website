@@ -64,7 +64,18 @@ const DROOG = argv.includes('--droog');
 const SNEL = argv.includes('--snel');
 const ZONDER_BUREAUBLAD = argv.includes('--zonder-bureaublad');
 
-const ZIPNAAM = 'Vibe-Acquisition-Engine-Final-Completion-Review.zip';
+/* DE PAKKETNAAM KOMT UIT DE OPDRACHT DIE NU GELDT. Derde naam in drie rondes:
+
+     ronde 3  Vibe-Acquisition-Engine-Final-Completion-Review.zip
+     ronde 4  Vibe-Acquisition-Engine-Final-Acceptance-Review.zip   (§27 MCO)
+     ronde 5  Vibe-Acquisition-Engine-Production-Ready-Review.zip   (§20 FCO)
+
+   `pakket.mjs` overschrijft geen bestaand bestand, dus levert een achterlopende
+   naam geen stil verkeerd pakket op maar een harde weigering — en die kost een
+   ronde. De naam staat letterlijk in §20 van
+   `docs/strategisch-dossier/03-opdracht-functional-completion.md`, en
+   `scripts/release/paragraaf20.mjs` leest de postenlijst uit datzelfde blok. */
+const ZIPNAAM = 'Vibe-Acquisition-Engine-Production-Ready-Review.zip';
 const STAGING = join(WORTEL, 'uitvoer', 'eindoplevering');
 const METINGMAP = join(STAGING, '24-testresultaten', 'metingen');
 
@@ -1103,6 +1114,57 @@ if (IS_HOOFDMODULE) {
   }
   uit('');
 
+  /* ==========================================================================
+     STAP 4 · §20 — DE TWINTIG POSTEN, GEMETEN OP DE AFGEBOUWDE STAGING
+     --------------------------------------------------------------------------
+     §20 van de Functional Completion Order somt twintig posten op die minimaal
+     in dit pakket moeten zitten. Deze stap legt die lijst ertegen.
+
+     WAAROM HIER EN NIET IN `METINGEN`. De metingen draaien in stap 2, één regel
+     nadat de staging is gewist, en de onderdelen komen in stap 3. Een
+     §20-meting in stap 2 meldt dus gegarandeerd alle twintig posten leeg en
+     schrijft dat als §20-bewijs in het pakket. Zie de toelichting onderaan
+     `METINGEN` in `scripts/oplevering.mjs`.
+
+     DE UITSLAG BLOKKEERT NIET, en dat is een besluit met een grond: §20 zegt
+     "Neem minimaal op", en of een post ontbreekt doordat de bouwstap er niet is
+     (ONGEBOUWD) of doordat hij deze run niets opleverde, staat in de uitslag
+     zelf. Een pakket zónder dat blad is slechter dan een pakket met een blad
+     dat zegt wat er mist. De uitslag staat ook in het opleverblad hieronder,
+     waar een lezer hem vindt zonder te zoeken.
+     ======================================================================== */
+  uit('4 · §20 — DE TWINTIG POSTEN VAN HET PAKKET');
+  let p20 = null;
+  try {
+    const mod = await import('./release/paragraaf20.mjs');
+    p20 = mod.meet({ staging: STAGING });
+    const regels = [
+      '§20 — DE TWINTIG POSTEN VAN HET OPLEVERPAKKET',
+      `staging: ${relative(WORTEL, STAGING)}`,
+      `noemer: ${p20.posten} posten hier, ${p20.posten_in_de_opdracht} in §20 van de opdracht`
+        + ` → ${p20.noemer_klopt ? 'KLOPT' : 'WIJKT AF'}`,
+      '',
+      ...p20.rijen.map((r) => `${r.stand.padEnd(16)} ${String(r.nr).padStart(2)}  ${r.post}`
+        + (r.stand === 'GEVULD' ? `\n                     ${r.grond}` : `\n                     ${r.grond}`)),
+      '',
+      `GEVULD ${p20.gevuld} · LEEG ${p20.leeg} · NIET VASTGESTELD ${p20.niet_vastgesteld}`,
+      `verouderd: ${p20.verouderd.length ? `§${p20.verouderd.join(', §')}` : 'geen'}`,
+      `ongebouwd: ${p20.ongebouwd.length ? `§${p20.ongebouwd.join(', §')}` : 'geen'}`,
+      `BOUWBAAR = ${p20.bouwbaar ? 'JA' : 'NEE'}`,
+      `UITSLAG = ${p20.uitslag}`,
+    ];
+    writeFileSync(join(METINGMAP, 'paragraaf20.txt'), `${regels.join('\n')}\n`);
+    uit(`  ${p20.gevuld} GEVULD · ${p20.leeg} LEEG · ${p20.niet_vastgesteld} NIET VASTGESTELD`
+      + `  →  ${p20.uitslag}${p20.bouwbaar ? '' : ' (NIET BOUWBAAR)'}`);
+  } catch (e) {
+    /* NIET GEMETEN is geen uitslag. Valt deze stap om, dan staat dat in het
+       pakket als zodanig en niet als een geslaagde of gefaalde §20-controle. */
+    writeFileSync(join(METINGMAP, 'paragraaf20.txt'),
+      `§20 NIET GEMETEN — de poort kon niet draaien.\n\n${e.message}\n`);
+    uit(`  NIET GEMETEN — ${e.message}`);
+  }
+  uit('');
+
   /* --- het opleverblad in de wortel van de ZIP ----------------------------- */
   const naStaat = werkboomstaat();
   const suiteTekst = meting('suite') || '';
@@ -1119,6 +1181,7 @@ if (IS_HOOFDMODULE) {
 | testsuite | ${/tests (\d+)/.exec(suiteTekst)?.[1] || '?'} toetsen in ${/suites (\d+)/.exec(suiteTekst)?.[1] || '?'} suites, ${/fail (\d+)/.exec(suiteTekst)?.[1] || '?'} fouten |
 | metingen | ${metingen.filter((m) => m.status === 'PASS').length} van ${metingen.length} op PASS |
 | onderdelen van §79 | ${gevuld.length} van 37 |
+| posten van §20 | ${p20 ? `${p20.gevuld} GEVULD, ${p20.leeg} LEEG, ${p20.niet_vastgesteld} NIET VASTGESTELD — ${p20.uitslag}` : 'NIET GEMETEN'} |
 | bestanden in dit pakket | zie \`MANIFEST.txt\` |
 
 ## Hoe dit pakket is gemaakt

@@ -414,30 +414,32 @@ export const METINGEN = [
     wat: 'elke laag die gradatie A claimt, gelegd tegen de status van haar requirements, met de eis '
       + 'dat een uitzondering BIJ de claim staat',
   },
-  {
-    /* ======================================================================
-       §20 — DE TWINTIG POSTEN VAN HET PAKKET ZELF
-
-       WAAROM DEZE MEETSTAP ALS LAATSTE STAAT, en dat is geen smaak. Zij meet de
-       STAGING, en de staging wordt door de meetstappen vóór haar gevuld. Stond
-       zij eerder, dan las zij de uitvoer van een vorige ronde en meldde drie
-       posten leeg die deze ronde juist zijn gevuld. Dat is dezelfde val als bij
-       `negen-ingangen` vóór `negen-oplossingen`: een poort waarvan het antwoord
-       afhangt van een stap die ná haar komt, pint haar eigen volgorde.
-
-       HIJ BLOKKEERT NIET, en dat is opzet. Bij `node scripts/oplevering.mjs`
-       is de doelmap `uitvoer/oplevering` en niet de eindopleveringstaging, dus
-       meet hij daar een pakket dat nog niet is gebouwd. De uitslag die telt,
-       komt uit `eindoplevering.mjs`. Een blokkade hier zou elke losse
-       opleverrun rood maken op een pakket dat nog niet bestaat — een poort die
-       een valse bevinding meldt, en dat is in deze ronde de duurste soort
-       geweest. */
-    naam: 'paragraaf20', bestand: 'paragraaf20.txt', blokkeert: false,
-    opdracht: ['scripts/release/paragraaf20.mjs'],
-    wat: 'de twintig posten die §20 minimaal in het opleverpakket eist, gelegd tegen de staging, met '
-      + 'per lege post of er een bouwstap voor is (verouderd) of niet (ongebouwd)',
-  },
 ];
+
+/* ============================================================================
+   WAAROM §20 HIER NIET IN STAAT — EEN POORT DIE IK EERST VERKEERD PLAATSTE
+   ----------------------------------------------------------------------------
+   `scripts/release/paragraaf20.mjs` meet de twintig posten die §20 minimaal in
+   het opleverpakket eist. Die poort hoort in het pakket, en de eerste plaatsing
+   was hier: als achtentwintigste meting in METINGEN.
+
+   GEMETEN WAAROM DAT FOUT IS. `eindoplevering.mjs` doet in deze volgorde:
+
+     1. de staging WISSEN                      (regel ~1079)
+     2. de metingen draaien, in METINGMAP      (regel ~1084)
+     3. de zevenendertig onderdelen bouwen     (regel ~1097)
+
+   Een §20-meting in stap 2 kijkt dus naar een map die één regel eerder is
+   gewist, en meldt alle twintig posten LEEG — gegarandeerd, elke run. Dat
+   bestand belandt daarna ÍN het pakket als het §20-bewijs, en zegt dan het
+   tegendeel van de waarheid.
+
+   Een tweede run na stap 3 zou het overschrijven, maar dan staat er tussentijds
+   een verkeerd antwoord op schijf en blijft dat staan zodra de bouw ertussenin
+   afbreekt. Een artefact dat alleen juist is als alles goed gaat, is geen
+   bewijs. Daarom draait deze poort als EXPLICIETE STAP in
+   `eindoplevering.mjs`, ná de onderdelen — zie daar stap 4.
+   ========================================================================== */
 
 export function meet({ map, snel = false }) {
   const uit = [];

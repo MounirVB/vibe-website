@@ -176,25 +176,63 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
     rmSync(staging, { recursive: true, force: true });
   });
 
-  test('oplevering.mjs draait deze poort als LAATSTE en laat hem niet blokkeren', () => {
-    /* Twee eigenschappen die in de meetstap zelf vastliggen en die omvallen
-       zodra iemand de lijst herordent. De eerste: zij meet de staging, en de
-       staging wordt door de stappen vóór haar gevuld — eerder in de lijst leest
-       zij de uitvoer van een vorige ronde. De tweede: bij een losse opleverrun
-       bestaat het eindpakket niet, dus zou een blokkade hier een valse
-       bevinding zijn. */
+  test('REGRESSIE · deze poort staat NIET in METINGEN', () => {
+    /* ======================================================================
+       DIT WAS MIJN EIGEN EERSTE PLAATSING, EN ZIJ WAS GEGARANDEERD FOUT.
+
+       `eindoplevering.mjs` doet in deze volgorde: de staging WISSEN, dan de
+       metingen draaien, dan de zevenendertig onderdelen bouwen. Een
+       §20-meting die in METINGEN staat, kijkt dus naar een map die één regel
+       eerder is gewist — en meldt alle twintig posten LEEG, elke run, en
+       schrijft dat als §20-bewijs in het pakket.
+
+       Een tweede run na de onderdelen zou het overschrijven, maar dan staat er
+       tussentijds een verkeerd antwoord op schijf en blijft dat staan zodra de
+       bouw ertussenin afbreekt. Een artefact dat alleen juist is als alles
+       goed gaat, is geen bewijs.
+       ==================================================================== */
     const bron = readFileSync(join(WORTEL, 'scripts', 'oplevering.mjs'), 'utf8');
-    const m = /naam: 'paragraaf20', bestand: '[^']+', blokkeert: (true|false)/.exec(bron);
-    assert.ok(m, 'paragraaf20 staat niet meer in METINGEN; dan draagt het pakket deze meting niet');
-    assert.equal(m[1], 'false',
-      'paragraaf20 blokkeert nu. Bij `node scripts/oplevering.mjs` is de doelmap niet de '
-      + 'eindopleveringstaging, dus zou elke losse opleverrun rood worden op een pakket dat nog '
-      + 'niet is gebouwd.');
-    const namen = [...bron.matchAll(/^\s{4}naam: '([^']+)'/gm)].map((x) => x[1]);
-    assert.equal(namen[namen.length - 1], 'paragraaf20',
-      `paragraaf20 is niet de laatste meetstap maar staat op positie `
-      + `${namen.indexOf('paragraaf20') + 1} van ${namen.length}. Dan meet hij een staging die de `
-      + 'stappen na hem nog moeten vullen.');
+    assert.ok(!/naam: 'paragraaf20'/.test(bron),
+      'paragraaf20 staat weer in METINGEN. Die metingen draaien in eindoplevering.mjs één regel '
+      + 'nadat de staging is gewist, dus meldt deze poort daar gegarandeerd twintig lege posten en '
+      + 'schrijft dat als §20-bewijs in het pakket.');
+  });
+
+  test('eindoplevering.mjs draait haar NA de onderdelen en schrijft de uitslag weg', () => {
+    /* De positieve kant van dezelfde eis, en zij wordt op de ORDE gemeten en
+       niet op het woord: de §20-stap moet ná de lus over ONDERDELEN komen. Zou
+       iemand haar naar boven schuiven, dan is het gat terug. */
+    const bron = readFileSync(join(WORTEL, 'scripts', 'eindoplevering.mjs'), 'utf8');
+    const iOnderdelen = bron.indexOf('for (const o of ONDERDELEN)');
+    const iP20 = bron.indexOf("await import('./release/paragraaf20.mjs')");
+    assert.ok(iOnderdelen !== -1, 'de lus over de zevenendertig onderdelen is niet gevonden');
+    assert.ok(iP20 !== -1,
+      'eindoplevering.mjs draait de §20-poort niet; dan draagt het pakket geen §20-uitslag');
+    assert.ok(iP20 > iOnderdelen,
+      'de §20-stap staat VÓÓR het bouwen van de onderdelen. Dan meet zij een staging die daarna '
+      + 'nog wordt gevuld, en meldt zij posten leeg die wel in het pakket komen.');
+    assert.match(bron, /writeFileSync\(join\(METINGMAP, 'paragraaf20\.txt'\)/,
+      'de §20-uitslag wordt niet in de metingenmap geschreven; dan staat zij niet in het pakket');
+    /* En een omgevallen poort mag geen uitslag worden. */
+    assert.match(bron, /§20 NIET GEMETEN/,
+      'valt de §20-poort om, dan wordt dat niet als NIET GEMETEN vastgelegd — en dan leest een '
+      + 'ontbrekende meting als een geslaagde of gefaalde controle');
+  });
+
+  test('de pakketnaam komt uit §20 van de opdracht', () => {
+    /* Drie rondes, drie namen. `pakket.mjs` overschrijft geen bestaand bestand,
+       dus een achterlopende naam levert een harde weigering en kost een ronde.
+       Gemeten tegen de OPDRACHT en niet tegen een door mij gekozen tekenreeks. */
+    const opdracht = readFileSync(join(WORTEL, 'docs', 'strategisch-dossier',
+      '03-opdracht-functional-completion.md'), 'utf8');
+    const blok = /^## 20\..*$([\s\S]*?)^## 21\./m.exec(opdracht);
+    assert.ok(blok, '§20 is niet gevonden in het opdrachtbestand');
+    const naam = /(Vibe-Acquisition-Engine-[A-Za-z-]+\.zip)/.exec(blok[1]);
+    assert.ok(naam, '§20 noemt geen pakketnaam');
+    const eind = readFileSync(join(WORTEL, 'scripts', 'eindoplevering.mjs'), 'utf8');
+    assert.match(eind, new RegExp(`const ZIPNAAM = '${naam[1]}'`),
+      `eindoplevering.mjs bouwt niet '${naam[1]}', de naam die §20 noemt. pakket.mjs overschrijft `
+      + 'geen bestaand bestand, dus wordt dit een harde weigering bij de oplevering.');
   });
 });
 
