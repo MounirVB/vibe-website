@@ -37,6 +37,7 @@ import {
 } from '../subsidieregelingen.mjs';
 import { subsidiesModule } from '../module-subsidies.mjs';
 import { scanVerbodenBeweringen } from '../wetgeving.mjs';
+import { toetsLicenties, gebruikteBronnen, sleutelVoor } from '../licentiepoort.mjs';
 import { MODULESTATUS, ROLLEN } from '../contracten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -671,6 +672,36 @@ describe('SUB-01 · het blad draagt de zes regelingen werkelijk uit', () => {
 
   test('het blad noemt de bronnen van de regelingen', () => {
     assert.ok(m.bronnen.length >= 2, `${m.bronnen.length} bronnen; verwacht SPRILA plus de regelingen`);
+  });
+
+  test('de licentiepoort is schoon op dit blad, voor ELKE rol', () => {
+    /* NIET EEN TEKSTCONTROLE OP ONZE EIGEN VOORBEHOUDEN, maar de echte poort
+       uit licentiepoort.mjs over de uitvoer. Hij toetst vier dingen die hier
+       alle vier kunnen misgaan zodra er zes regelingen bij komen: L1 een
+       bronnaam die BRONSLEUTEL niet kent, L2 een bron die niet in een
+       klantrapport mag, L3 een ontbrekende verplichte bronvermelding, L4 een
+       feitelijke waarde zonder bron.
+
+       ELKE ROL, want de blokken verschuiven per rol: bij een uitgesloten rol
+       valt de SPRILA-tabel weg terwijl de RVO-bedragen van de andere
+       regelingen blijven staan — en dan moet de bronvermelding er nog zijn. */
+    for (const rol of Object.keys(ROLLEN)) {
+      const uit = toetsLicenties({ modules: [subsidiesModule(FEITEN, { rol, peildatum: PEILDATUM })] }, null);
+      const bev = (uit.bevindingen || []).map((b) => `${b.code} ${b.bron}: ${b.waarom}`);
+      assert.deepEqual(bev, [], `rol ${rol}: ${bev.join(' | ')}`);
+    }
+  });
+
+  test('elke bronnaam in dit blad is door BRONSLEUTEL te herkennen', () => {
+    /* ZONDER DEZE REGEL MEET DE TOETS HIERBOVEN MINDER DAN HET LIJKT: een
+       bronnaam die `sleutelVoor()` niet kent, levert geen L1 maar valt stil
+       buiten de hele poort. Dan is 'geen bevindingen' geen schoon blad maar
+       een blinde poort. */
+    const bronnen = gebruikteBronnen({ modules: [m] });
+    assert.ok(bronnen.length >= 5, `${bronnen.length} bronverwijzingen; dan meet deze toets weinig`);
+    for (const b of bronnen) {
+      assert.ok(sleutelVoor(b.bron), `bronnaam '${b.bron}' (${b.waar}) is door BRONSLEUTEL niet te herkennen`);
+    }
   });
 
   test('het blad draagt een machineleesbare stand van de regelingen', () => {

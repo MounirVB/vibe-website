@@ -681,10 +681,22 @@ function regelingdeel(ctx, opties, op) {
           u.doelgroep,
           [u.bron?.url, u.bron?.opgehaald].filter(Boolean).join(' · ') || '—',
         ]),
+        /* NIET "LETTERLIJK VAN DE BRON", en dat is een licentiegrens en geen
+           bescheidenheid. `RECHTEN.rvo_subsidies` zegt: "Overgenomen zijn de
+           BEDRAGEN uit een gepubliceerde subsidieregeling, niet de
+           paginatekst." Een doelgroepomschrijving als citaat opvoeren zou het
+           gebruiksrecht oprekken dat hier is vastgelegd. De omschrijving is
+           dus ONZE weergave van een gemeten gegeven, en dat staat erbij. */
         voet:
-          'De doelgroepomschrijving is LETTERLIJK van de bron en niet onze samenvatting; de grond '
-          + 'ervan staat per regeling in data/subsidies/regelingen.json. Of uw organisatie binnen '
-          + 'die omschrijving valt, stelt deze rapportage niet vast.',
+          'Deze doelgroepomschrijvingen zijn onze weergave van wat de bron over haar doelgroep '
+          + 'zegt, en geen citaat: het vastgelegde gebruiksrecht op deze bron gaat over de '
+          + 'bedragen uit een gepubliceerde regeling en niet over de paginatekst. De grond per '
+          + 'regeling staat in data/subsidies/regelingen.json. Of uw organisatie binnen de '
+          + 'omschrijving valt, stelt deze rapportage niet vast — lees daarvoor de regeling zelf '
+          + 'via de vindplaats hiernaast. Van de lokale en provinciale regelingen staan het '
+          + 'publicatiekenmerk, de publicatiedatum en de directe link per bekendmaking op het '
+          + 'blad "Wat er in dit gebied speelt"; dat is de voorwaarde die de bron van die '
+          + 'bekendmakingen stelt.',
       },
       /* WAT ER NIET IS GEMETEN, PER REGELING. Dit is geen bijzaak: een lezer
          die een percentage ziet en geen maximum, moet kunnen zien dat het

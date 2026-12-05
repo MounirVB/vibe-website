@@ -57,7 +57,21 @@
     "",
     "DE LOKALE REGELINGEN KOMEN NIET VAN RVO. Zij staan in data/initiatieven/initiatieven.json,",
     "opgehaald via KOOP SRU op 30 november 2026 met HTTP 200, en dit register verwijst ernaar in",
-    "plaats van ze te kopiëren. Een tweede exemplaar van hetzelfde gegeven veroudert apart."
+    "plaats van ze te kopiëren. Een tweede exemplaar van hetzelfde gegeven veroudert apart.",
+    "",
+    "DE DOELGROEPOMSCHRIJVINGEN ZIJN GEEN CITAAT, EN DAT IS EEN LICENTIEGRENS.",
+    "RECHTEN.rvo_subsidies in scripts/rapport/bronnen.mjs legt vast: 'Overgenomen zijn de BEDRAGEN",
+    "uit een gepubliceerde subsidieregeling, niet de paginatekst.' Een doelgroepomschrijving als",
+    "letterlijk citaat opvoeren zou dat gebruiksrecht oprekken. Elke `doelgroep.tekst` hieronder is",
+    "daarom onze weergave in het Nederlands van wat de gelezen pagina over haar doelgroep zegt, en",
+    "`doelgroep.grond` zegt dat per regeling. Het leesgereedschap gaf de pagina's bovendien deels",
+    "in het Engels samengevat terug; 'letterlijk' zou dus ook feitelijk onjuist zijn geweest.",
+    "",
+    "DE VOORWAARDE VAN KOOP WORDT ELDERS NAGEKOMEN. RECHTEN.koop_sru eist 'altijd met het",
+    "publicatiekenmerk en de publicatiedatum erbij, en met een directe link naar de publicatie'.",
+    "Die drie staan per bekendmaking in de bijlage van module-initiatieven.mjs. Dit register draagt",
+    "ze met opzet niet een tweede keer: het verwijst naar het initiatievenregister en noemt in de",
+    "bijlage van het subsidieblad waar de kenmerken te vinden zijn."
   ],
   "_geen_garantie": "Niets in dit register is een toezegging. Of een aanvraag wordt toegekend, beslist de uitvoerende dienst aan de hand van de regelingstekst, het beschikbare budget op het moment van aanvraag en de volledige aanvraag. Een gemeten bedrag per eenheid zegt wat de regeling PER EENHEID uitkeert wanneer een aanvraag wordt toegekend.",
   "regelingen": [
@@ -69,7 +83,7 @@
       "korte_omschrijving": "Drie onderdelen: een flexibiliteitsscan, een haalbaarheidsstudie en het treffen van flexibiliteitsmaatregelen. Dit register legt het onderdeel flexibiliteitsmaatregelen vast, omdat daarvan bedragen en datums zijn gelezen.",
       "doelgroep": {
         "tekst": "Grootverbruikers: organisaties met een elektriciteitsaansluiting groter dan 3x80 ampère en een contract met een meetbedrijf dat het verbruik vastlegt voor de energieleverancier en de netbeheerder.",
-        "grond": "letterlijk gelezen op de hoofdpagina van Flex-e, 5 december 2026",
+        "grond": "in eigen woorden overgenomen uit de doelgroepomschrijving op de hoofdpagina van Flex-e, gelezen 5 december 2026. GEEN LETTERLIJK CITAAT: RECHTEN.rvo_subsidies scopeert het gebruiksrecht op de BEDRAGEN uit een gepubliceerde regeling en niet op de paginatekst",
         "rollen": {}
       },
       "loket": {
@@ -193,7 +207,7 @@
       "korte_omschrijving": "Exploitatiesubsidie per openstellingsronde voor grootschalige productie van hernieuwbare energie of vermindering van CO2-uitstoot.",
       "doelgroep": {
         "tekst": "Bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen.",
-        "grond": "letterlijk gelezen op de hoofdpagina van de SDE++, 5 december 2026",
+        "grond": "in eigen woorden overgenomen uit de doelgroepomschrijving op de hoofdpagina van de SDE++, gelezen 5 december 2026. Geen letterlijk citaat; zie de reden bij flex_e",
         "rollen": {}
       },
       "loket": {
@@ -242,7 +256,7 @@
       "korte_omschrijving": "Subsidie voor verduurzaming van bestaand maatschappelijk vastgoed, met een lager percentage voor losse maatregelen en een hoger percentage voor een integraal project.",
       "doelgroep": {
         "tekst": "Eigenaren van bestaand maatschappelijk vastgoed: gebouwen van decentrale overheden, onderwijsinstellingen, zorginstellingen, culturele instellingen, amateursportverenigingen, religieuze instellingen, gebouwen met een publieke functie, rijksmonumenten, en openbare lichamen die door gemeenten, provincies of waterschappen zijn ingesteld.",
-        "grond": "letterlijk gelezen op de DUMAVA-pagina, 5 december 2026",
+        "grond": "in eigen woorden overgenomen uit de doelgroepopsomming op de DUMAVA-pagina, gelezen 5 december 2026. Geen letterlijk citaat; zie de reden bij flex_e",
         "rollen": {
           "gemeente": true
         }
@@ -308,7 +322,7 @@
       "korte_omschrijving": "Subsidie voor verduurzamingsonderzoek, advies, maatregelen en laadinfrastructuur bij verenigingen van eigenaars en vergelijkbare woonvormen.",
       "doelgroep": {
         "tekst": "Een gemengde vereniging van eigenaars (VvE), een woonvereniging of een wooncoöperatie.",
-        "grond": "letterlijk gelezen op de SVVE-pagina, 5 december 2026; de pagina vermeldt zelf dat haar inhoud op 3 december 2026 is gecontroleerd",
+        "grond": "in eigen woorden overgenomen uit de doelgroepomschrijving op de SVVE-pagina, gelezen 5 december 2026; die pagina vermeldt zelf dat haar inhoud op 3 december 2026 is gecontroleerd. Geen letterlijk citaat; zie de reden bij flex_e",
         "rollen": {
           "vve_bestuurder": true
         }
