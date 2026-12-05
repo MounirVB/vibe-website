@@ -38,11 +38,34 @@
    de eerste versie van deze proef zag daardoor nul documentantwoorden en
    las dat als "de apex antwoordt niet". Er moet een PAGE-doel uit
    `/json/list` komen. Zie `wachtOpPaginadoel()`.
+
+   ══════════════════ EN WAAROM HIER NU TWEE MOTOREN STAAN ══════════════════
+   §13 vraagt naar een GEÏSOLEERDE Firefox-testomgeving. Dit bestand sprak tot
+   5 december 2026 uitsluitend CDP, en dat is geen keuze maar een GRENS:
+   gemeten met Firefox 161.0.1, headless, met `--remote-debugging-port`, geeft
+   `/json/list` HTTP 404 en `/json/version` HTTP 404. `wachtOpPaginadoel()`
+   hieronder kan in Firefox dus nooit een doel vinden. Firefox spreekt op die
+   poort alleen WebDriver BiDi.
+
+   `meetMetMotor()` onderaan is de ene ingang die daarop kiest:
+
+     chromium → `meetMetEchteBrowser()` hieronder, via CDP
+     gecko    → `scripts/browsertest/firefox-bidi.mjs`, via WebDriver BiDi
+
+   Beide geven dezelfde vorm terug — `{url, hops, document, fout}` per URL —
+   zodat een vergelijking tussen de twee motoren een METING is en geen
+   vertaalslag. En de motornaam komt in beide gevallen uit het PROTOCOL van de
+   browser zelf en nooit uit een User-Agent; dat is de regel waar dit hele
+   onderzoek op is vastgelopen, en zij staat als code in
+   `scripts/browsertest/motoren.mjs`.
    ========================================================================== */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { motorUitZelfverklaring, PROTOCOL } from '../../browsertest/motoren.mjs';
 
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -95,7 +118,16 @@ export const MOBIEL = Object.freeze({
     + '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
 });
 
-export async function meetMetEchteBrowser(urls, {
+/**
+ * De CDP-meting, met de zelfverklaring van de browser erbij.
+ *
+ * GEEFT `{motor, uitkomsten}` TERUG en niet alleen de lijst. `motor` komt uit
+ * `Browser.getVersion` — de naam die Chrome zelf zet. Dat veld is nodig om een
+ * tweede motor ERNAAST te kunnen leggen: zonder zelfverklaring is "deze
+ * meting is van Chrome" een aanname van de aanroeper, en dan kan een proef met
+ * een Firefox-UA zich voor een Firefox-meting uitgeven. Zie `motoren.mjs`.
+ */
+export async function meetMetChromium(urls, {
   browser,
   tijdslimiet = 15000,
   perPagina = 8000,
@@ -127,6 +159,9 @@ export async function meetMetEchteBrowser(urls, {
 
   const uitkomsten = [];
   let ws = null;
+  /* `null` is hier NIET GEMETEN: de browser is niet naar zijn naam gevraagd of
+     gaf er geen. Dat is iets anders dan een lege naam. */
+  let zelfverklaring = null;
   try {
     const doel = await wachtOpPaginadoel(poort, tijdslimiet);
     ws = new WebSocket(doel.webSocketDebuggerUrl);
@@ -181,6 +216,18 @@ export async function meetMetEchteBrowser(urls, {
     await stuur('Network.enable');
     await stuur('Page.enable');
 
+    /* DE ZELFVERKLARING, en zij komt VÓÓR de UA-overschrijving hieronder. Dat
+       is geen smaak: `Emulation.setUserAgentOverride` verandert wat de PAGINA
+       in `navigator.userAgent` ziet, en een proef die daarna naar de motornaam
+       vraagt, zou zijn eigen overschrijving terugkrijgen. `Browser.getVersion`
+       geeft `product` uit de browser zelf en is niet te overschrijven. */
+    try {
+      const v = await stuur('Browser.getVersion');
+      zelfverklaring = { product: v?.product ?? null, userAgent: v?.userAgent ?? null };
+    } catch (e) {
+      zelfverklaring = { product: null, userAgent: null, waarom: e.message };
+    }
+
     /* Het profiel VOOR de eerste navigatie, anders meet de eerste pagina nog
        het bureaubladprofiel en lopen de pagina's binnen één run uiteen. */
     if (profiel) {
@@ -219,5 +266,53 @@ export async function meetMetEchteBrowser(urls, {
     await wacht(250);
     try { rmSync(werkmap, { recursive: true, force: true }); } catch { /* laat staan */ }
   }
+  const z = motorUitZelfverklaring(zelfverklaring || {});
+  return {
+    motor: {
+      ...z,
+      protocol: PROTOCOL.CDP,
+      versie: (String(zelfverklaring?.product ?? '').split('/')[1] || null),
+      /* WAT DE BROWSER LITERAL ZEI. Het oordeel hierboven is hieruit berekend
+         en niet omgekeerd. */
+      product_uit_protocol: zelfverklaring?.product ?? null,
+    },
+    uitkomsten,
+  };
+}
+
+/**
+ * De oorspronkelijke ingang, ONGEWIJZIGD van contract.
+ *
+ * Geeft de LIJST terug, zoals `scripts/seo/qa-host.mjs` hem sinds 3 december
+ * 2026 gebruikt. Wie de motornaam erbij wil, neemt `meetMetChromium()` of
+ * `meetMetMotor()`. Twee ingangen met hetzelfde lichaam zijn hier beter dan
+ * één met een veranderde teruggave: een aanroeper die `for (const u of uit)`
+ * doet, zou op een object stil nul rondes draaien.
+ */
+export async function meetMetEchteBrowser(urls, opties = {}) {
+  const { uitkomsten } = await meetMetChromium(urls, opties);
   return uitkomsten;
+}
+
+/* ============================================================================
+   DE ENE INGANG OVER TWEE MOTOREN — §13
+   ----------------------------------------------------------------------------
+   `motor` is een sleutel uit `scripts/browsertest/motoren.mjs`. Een onbekende
+   motor is een FOUT en geen stille terugval naar Chrome: dan zou een proef die
+   om Firefox vraagt een Chrome-uitslag krijgen en die als Firefox opschrijven.
+   Dat is dezelfde omkering als een User-Agent die voor een motor doorgaat.
+   ========================================================================== */
+export async function meetMetMotor(urls, { motor = 'chromium', ...opties } = {}) {
+  if (motor === 'chromium') return meetMetChromium(urls, opties);
+  if (motor === 'gecko') {
+    const { meetMetFirefox } = await import(
+      join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'browsertest', 'firefox-bidi.mjs')
+    );
+    return meetMetFirefox(urls, opties);
+  }
+  throw new Error(
+    `'${String(motor)}' is geen bekende motor. Bekend: chromium (CDP), gecko (WebDriver BiDi). `
+    + 'Er is met opzet geen terugval: een proef die om gecko vraagt en chromium krijgt, '
+    + 'schrijft een Chrome-meting op als Firefox.',
+  );
 }

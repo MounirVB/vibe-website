@@ -71,7 +71,8 @@ import { fileURLToPath } from 'node:url';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const { vindBrowser } = await import(join(HIER, '..', 'rapport', 'pdf.mjs'));
-const { meetMetEchteBrowser } = await import(join(HIER, 'lib', 'echte-browser.mjs'));
+const { meetMetEchteBrowser, meetMetMotor } = await import(join(HIER, 'lib', 'echte-browser.mjs'));
+const { vindMotor, STAND } = await import(join(HIER, '..', 'browsertest', 'motoren.mjs'));
 
 const arg = (naam, standaard) => {
   const i = process.argv.indexOf(`--${naam}`);
@@ -284,13 +285,24 @@ if (!ALLEEN_WWW) {
    `Emulation.setDeviceMetricsOverride` en een aanraakscherm — de verbinding
    blijft die van een browser en alleen het apparaat verandert.
 
-   FIREFOX IS NIET TE METEN OP DEZE MACHINE, en dat staat hieronder als NIET
-   GEMETEN met de grond erbij. Gemeten op 5 december 2026: `/Applications/`
-   draagt Chrome en Safari, geen Firefox, en er staat geen `geckodriver` of
-   `chromedriver` in PATH. De UA-matrix in sectie 2 meet wél Firefox-koppen —
-   zij vond daar 400 op Firefox 124 tot 132 — maar dat meet het BOTFILTER en
-   niet een bezoeker, en dat onderscheid is het hele leerstuk van V8. Een
-   Firefox-UA laten doorgaan voor een Firefox-meting zou die fout opnieuw maken.
+   FIREFOX WORDT HIER ECHT GEMETEN ZODRA HIJ ER STAAT, en niet via een
+   User-Agent. Dat onderscheid is het hele leerstuk van V8: de UA-matrix in
+   sectie 2 vond 400 op Firefox 124 tot 132, en dat meet het BOTFILTER en niet
+   een bezoeker.
+
+   WAT DE TECHNISCHE GRENS WAS, en hoe die is weggenomen. Gemeten op 5 december
+   2026 met Firefox 161.0.1, headless, met `--remote-debugging-port`:
+   `/json/list` en `/json/version` geven HTTP 404. De CDP-ingangen waarop
+   `lib/echte-browser.mjs` staat, bestaan in Firefox dus niet; Firefox spreekt
+   daar uitsluitend WebDriver BiDi. Dat is een TWEEDE PROTOCOL en geen tweede
+   pad, en het staat nu in `scripts/browsertest/firefox-bidi.mjs` — met de
+   ingebouwde WebSocket van Node, zonder geckodriver, zonder puppeteer en
+   zonder playwright.
+
+   STAAT ER GEEN FIREFOX, dan blijft dit NIET GEMETEN met het pad erbij. Een
+   afwezige motor is geen geslaagde meting, en `FIREFOX_PAD` is de uitweg:
+   een Firefox die buiten `/Applications` is uitgepakt, wordt gebruikt zonder
+   dat er iets aan deze machine verandert.
    ========================================================================== */
 if (!ALLEEN_WWW) {
   console.log('6 · Mobiel met een ECHTE browser, en de canonical op de eindpagina');
@@ -298,18 +310,65 @@ if (!ALLEEN_WWW) {
 
   /* Firefox eerst, zodat de lezer de grens van deze sectie kent voordat hij de
      mobiele uitslag leest. */
-  const firefoxPaden = ['/Applications/Firefox.app/Contents/MacOS/firefox', '/usr/bin/firefox', '/usr/local/bin/firefox'];
-  const firefox = firefoxPaden.find((p) => existsSync(p)) || null;
-  if (!firefox) {
-    console.log('  Firefox: NIET GEMETEN — niet aanwezig op deze machine');
-    console.log(`           gezocht op: ${firefoxPaden.join(', ')}`);
+  const gecko = vindMotor('gecko', { env: process.env, bestaat: (p) => existsSync(p) });
+  if (gecko.stand !== STAND.AANWEZIG) {
+    console.log(`  Firefox: NIET GEMETEN — ${gecko.waarom}`);
+    console.log(`           gezocht op: ${gecko.gekeken.length} pad(en)`);
     console.log('           De Firefox-KOPPEN in sectie 2 vullen dit niet in: die meten het botfilter.');
-    nietGemeten.push('een echte Firefox op de apex — Firefox is niet op deze machine aanwezig '
-      + `(gezocht op ${firefoxPaden.length} paden); de UA-matrix meet koppen en geen bezoeker`);
+    nietGemeten.push(`een echte Firefox op de apex — ${gecko.waarom}; de UA-matrix meet koppen `
+      + 'en geen bezoeker');
   } else {
-    console.log(`  Firefox: aanwezig op ${firefox} — nog niet via een protocol gemeten`);
-    nietGemeten.push(`een echte Firefox op de apex — Firefox staat op ${firefox} maar er is geen `
-      + 'geckodriver of WebDriver-koppeling in dit harnas');
+    console.log(`  Firefox: ${gecko.pad}`);
+    console.log(`           protocol ${gecko.protocol} (gevonden via ${gecko.bron})`);
+    try {
+      const ff = await meetMetMotor([`https://${APEX}/`, `https://${WWW}/`], {
+        motor: 'gecko',
+        browser: gecko.pad,
+        hostpatroon: new RegExp(APEX.replace(/\./g, '\\.')),
+      });
+      /* DE ZELFVERKLARING IS DE VOORWAARDE. Zonder `browserName` uit
+         `session.new` weet deze sectie niet wie er heeft gemeten, en dan is de
+         uitslag voor §21 niets waard — ook niet als er een antwoord is. */
+      if (!ff.motor?.is_echte_geckometing) {
+        nietGemeten.push('een echte Firefox op de apex — de browser noemde zich niet als firefox '
+          + `in zijn eigen protocol (${ff.motor?.waarom || 'geen reden'}); een User-Agent telt hier niet`);
+        console.log(`           NIET GEMETEN — ${ff.motor?.waarom || 'geen zelfverklaring'}`);
+      } else {
+        console.log(`           zelfverklaring: ${ff.motor.bron} → ${ff.motor.browser_naam_uit_protocol} ${ff.motor.versie || ''}`);
+        for (const u of ff.uitkomsten) {
+          console.log(`  ${u.url}`);
+          for (const h of u.hops) console.log(`     omleiding  ${h.status}  →  ${h.naar}   (server=${h.server})`);
+          if (u.document) console.log(`     document   ${u.document.status}  ${u.document.url}   (server=${u.document.server})`);
+          if (!u.hops.length && !u.document) console.log(`     GEEN antwoord${u.fout ? ` — ${u.fout}` : ''}`);
+        }
+        const apexFf = ff.uitkomsten.find((u) => u.url === `https://${APEX}/`);
+        const eindFf = apexFf?.document || null;
+        if (!apexFf || (!apexFf.hops.length && !eindFf)) {
+          /* Nul antwoorden is een MISLUKTE METING en geen weigering — dezelfde
+             val als in sectie 5, en die is daar al een keer dichtgelopen. */
+          nietGemeten.push(`de apex met een echte Firefox — nul antwoorden (${apexFf?.fout || 'geen reden'})`);
+          console.log('           NIET GEMETEN — nul antwoorden; dat is geen weigering maar een mislukte meting');
+        } else if (eindFf && eindFf.status >= 400) {
+          fouten.push(`de apex weigert een echte FIREFOX: eindantwoord ${eindFf.status} op ${eindFf.url} `
+            + '— Chrome en Firefox krijgen dus niet hetzelfde');
+        } else if (eindFf && eindFf.status === 200) {
+          console.log(`  OORDEEL: een bezoeker in een echte Firefox komt op de apex uit op ${eindFf.status} bij ${eindFf.url}.`);
+          /* DE VERGELIJKING MET SECTIE 5 is wat deze meting toevoegt: twee
+             MOTOREN die op een andere eindpagina uitkomen, is een verborgen
+             tweede site en geen detail. `apexEindBureaublad` is `null` als
+             sectie 5 niets mat, en dan wordt er niets vergeleken. */
+          if (apexEindBureaublad && apexEindBureaublad !== eindFf.url) {
+            fouten.push(`Chrome en Firefox komen op de apex op een ANDERE eindpagina uit: `
+              + `${apexEindBureaublad} tegenover ${eindFf.url}`);
+          }
+        } else {
+          fouten.push(`de apex geeft een echte Firefox eindstatus ${eindFf?.status ?? 'geen'} in plaats van een 200`);
+        }
+      }
+    } catch (e) {
+      nietGemeten.push(`een echte Firefox op de apex — ${e.message}`);
+      console.log(`           NIET GEMETEN — ${e.message}`);
+    }
   }
   console.log('');
 
