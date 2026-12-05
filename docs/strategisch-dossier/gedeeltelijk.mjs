@@ -739,18 +739,36 @@ export const CLASSIFICATIE = {
     reden: 'EXTERNE_TOEGANG',
     grond: 'er is geen echte GSC- of GA4-export in de repository, dus staan alle kolomnamen als '
       + 'INFERRED gemarkeerd. De drie acceptatiecriteria zijn elk gehaald en de keten reikt sinds '
-      + 'ronde 3 tot de gewonnen opdracht met opdrachtwaarde.',
+      + 'ronde 3 tot de gewonnen opdracht met opdrachtwaarde. '
+      + 'SINDS 5 DECEMBER 2026 KOMT DAAR ÉÉN TWEEDE EXTERNE GROND BIJ, en zij is nieuw gemeten en '
+      + 'niet nieuw bedacht: een Calendly-BOEKING levert geen lead in dit platform. '
+      + '`grep -rl calendly api/` geeft nul bestanden — er is geen webhook en geen import. De '
+      + 'herkomst die de veertig afspraakknoppen nu meedragen, is daarom terug te vinden IN '
+      + 'CALENDLY (het veld `Invitee.tracking` uit zijn eigen OpenAPI-schema) en niet in de eigen '
+      + 'lead. Die laatste stap vraagt een Calendly-sleutel of een webhook-URL in een account dat '
+      + 'hier niet is, en dat is precies wat §5 uitsluit. De EIGEN keten loopt langs /aanvraag en '
+      + 'de nevenroute, en die sluit wél: lead, businesscase en offerte dragen alle drie de bron.',
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'scripts/seo/analytics/test/gewonnen-opdracht-keten.test.mjs en '
       + 'api/test/gewonnen-opdracht.test.mjs op 4 december: 70/70 groen; keten.mjs draagt zes '
       + 'schakels van landingspagina tot offerte-overdracht plus gewonnenOpdracht(). Hergemeten op '
       + '5 december: de zes suites in scripts/seo/analytics/test/ samen 134/134 groen, waaronder '
-      + 'scripts/seo/analytics/test/int05-herstelronde.test.mjs',
+      + 'scripts/seo/analytics/test/int05-herstelronde.test.mjs. '
+      + 'OP 5 DECEMBER AANVULLEND GEMETEN voor §14: scripts/seo/test/boekingsherkomst.test.mjs '
+      + '26/26 over alle 40 afspraakknoppen van de site en over de door vibe/chrome.js gerenderde '
+      + 'knoppen in een DOM-stub, en api/test/rapportniveaus-overdracht.test.mjs 19/19 met vier '
+      + 'nieuwe toetsen die de bron bij de lead, de businesscase EN de offerte nameten. Beide '
+      + 'zijn negatief geproefd: met de HTML op de basiscommit 18/26, met vibe/chrome.js op de '
+      + 'basiscommit 21/26, en zonder de drie herkomstvelden in de vastgelegde businesscase 16/19',
     lokale_helft: {
       wat: 'de hele attributieketen, de inleeslaag voor GSC- en GA4-exports met Nederlandse en '
-        + 'Engelse kopregels, de verzinselpoort en het OAuth-contract zonder aanroep',
-      stand: 'GEDAAN — wat extern blijft is één echte export uit een account dat hier niet is; '
-        + 'daarom staan alle kolomnamen als INFERRED gemarkeerd in plaats van als gemeten',
+        + 'Engelse kopregels, de verzinselpoort, het OAuth-contract zonder aanroep, en sinds '
+        + '5 december de herkomst op elke afspraakknop plus de acquisitiebron bij de drie '
+        + 'eindpunten van §14',
+      stand: 'GEDAAN — wat extern blijft zijn TWEE dingen, en beide zijn een account: één echte '
+        + 'GSC- of GA4-export (daarom staan alle kolomnamen als INFERRED), en een Calendly-toegang '
+        + 'om een boeking als lead op te halen. De parameters die zo\'n ophaalactie zou teruglezen, '
+        + 'staan er nu wél op; wat ontbreekt is de sleutel om ze op te vragen',
     },
   },
   'PROD-02': {

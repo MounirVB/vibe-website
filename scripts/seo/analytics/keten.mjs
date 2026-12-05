@@ -475,6 +475,148 @@ export function offerteOverdracht(meta) {
 }
 
 /* ============================================================================
+   DE ACQUISITIEBRON BIJ DE DRIE — DE SLOTEIS VAN §14
+   ----------------------------------------------------------------------------
+   §14 vraagt letterlijk: *"Bewijs dat de oorspronkelijke acquisitiebron
+   teruggevonden kan worden bij de lead, businesscase en offerte."* Dat is een
+   ANDERE vraag dan die van de zes schakels hierboven, en het onderscheid is
+   precies waar deze laag eerder tekortschoot.
+
+   De schakels meten of een VERBINDING bestaat: is er een lead, is er een
+   businesscase, is er een overdracht. Schakel 5 leest `meta.dossier
+   .businesscase` en meldt `niveau 3`; dat is waar en het zegt niets over de
+   herkomst. GEMETEN OP 5 DECEMBER 2026 op de vastlegging van een volledige
+   keten: de businesscase droeg TWAALF velden en geen enkele over herkomst,
+   terwijl de lead en de offerte-overdracht hem beide wél dragen. Schakel 5
+   stond op SLUIT en de acquisitiebron viel er stil uit.
+
+   DEZE FUNCTIE MEET DE EIGENSCHAP en niet de verbinding: staat de bron er bij
+   alle drie de eindpunten nog in?
+
+   DRIETALLIG PER EINDPUNT, en de derde stand doet het werk.
+     true   het eindpunt draagt de herkomst
+     false  het eindpunt bestaat en draagt hem NIET — dat is het defect
+     null   NIET VAN TOEPASSING: er is geen businesscase of geen overdracht
+            vastgelegd, of de aanvraag bracht zelf geen herkomst mee. Dan is
+            er niets om door te geven en is een `false` een verzonnen gat.
+
+   WAAROM `herkomst_url` DE EIS IS EN `campagne` NIET. Een aanvraag zonder
+   campagne is normaal — deze repository heeft geen campagneregister en
+   organisch bezoek draagt er geen. Een aanvraag zonder BRONPAGINA is wat §14
+   het gat noemt. De campagne reist mee en wordt gemeld; hij maakt de bron
+   rijker, niet aanwezig.
+   ========================================================================== */
+export const EINDPUNTEN = Object.freeze(['lead', 'businesscase', 'offerte']);
+
+/**
+ * Is de oorspronkelijke acquisitiebron bij de lead, de businesscase en de
+ * offerte terug te vinden?
+ *
+ * @param {object} meta  de opgeslagen meta van één rapportage
+ * @param {object} lead  de lead zoals `naarLead()` hem bouwt
+ */
+export function acquisitiebron(meta, lead) {
+  const bron = meta?.aanvraag?.herkomst_url ?? null;
+  const d = meta?.dossier || null;
+  const bc = d?.businesscase || null;
+  const oo = d?.offerte_overdracht || null;
+
+  const nvt = (grond) => ({ draagt: null, herkomst_url: null, campagne: null, intentie: null, grond });
+  const wel = (o, waar) => ({
+    draagt: true,
+    herkomst_url: o.herkomst_url,
+    campagne: o.campagne ?? null,
+    intentie: o.intentie ?? null,
+    grond: `${waar} draagt herkomst_url=${o.herkomst_url}`,
+  });
+
+  if (!bron) {
+    const g = 'de aanvraag bracht zelf geen herkomst_url mee; er is niets om door te geven. '
+      + 'Dat gebeurt bij een directe aanvraag zonder landingspagina en is geen defect van een '
+      + 'volgende schakel (zie de voorwaarde op schakel 3)';
+    return {
+      bron: null,
+      lead: nvt(g), businesscase: nvt(g), offerte: nvt(g),
+      sluit: null,
+      grond: g,
+    };
+  }
+
+  /* DE LEAD. `naarLead()` zet `velden.herkomst_url` en `velden.campagne`; het
+     veld draagt waarde, herkomstklasse en bron, dus de waarde zit een laag
+     diep. `intentie` heet op de lead `rapportagetype` — dat is daar met opzet
+     zo genoemd, en die naamkeuze staat in leadmapping.js toegelicht. */
+  const lv = lead?.velden || {};
+  const leadUit = lv.herkomst_url?.waarde
+    ? {
+      draagt: true,
+      herkomst_url: lv.herkomst_url.waarde,
+      campagne: lv.campagne?.waarde ?? null,
+      intentie: lv.rapportagetype?.waarde ?? null,
+      grond: `lead.velden.herkomst_url=${lv.herkomst_url.waarde}`,
+    }
+    : {
+      draagt: false,
+      herkomst_url: null,
+      campagne: null,
+      intentie: null,
+      grond: `de aanvraag draagt herkomst_url=${bron} en de lead draagt hem niet; `
+        + 'naarLead() laat het veld vallen',
+    };
+
+  const bcUit = !bc
+    ? nvt('er is geen businesscase vastgelegd; zolang niemand op de knop heeft gedrukt, is er '
+      + 'niets om de bron in te bewaren')
+    : (bc.herkomst_url
+      ? wel(bc, 'de vastgelegde businesscase')
+      : {
+        draagt: false,
+        herkomst_url: null,
+        campagne: null,
+        intentie: null,
+        grond: `de aanvraag draagt herkomst_url=${bron} en de vastgelegde businesscase draagt hem `
+          + 'niet; de vraag "welke landingspagina levert businesscases op" is uit de opslag niet '
+          + 'te beantwoorden',
+      });
+
+  const ooUit = !oo
+    ? nvt('er is geen offerte-overdracht vastgelegd; de overgangstabel verwacht er pas een vanaf '
+      + 'OFFERTE_IN_VOORBEREIDING (zie de voorwaarde op schakel 6)')
+    : (oo.herkomst_url
+      ? wel(oo, 'de vastgelegde offerte-overdracht')
+      : {
+        draagt: false,
+        herkomst_url: null,
+        campagne: null,
+        intentie: null,
+        grond: `de aanvraag draagt herkomst_url=${bron} en de vastgelegde overdracht draagt hem niet`,
+      });
+
+  const standen = [leadUit.draagt, bcUit.draagt, ooUit.draagt];
+  /* `sluit` is OOK drietallig, en dat is geen symmetrie om de symmetrie: een
+     dossier waar nog geen businesscase ligt, heeft geen gesloten en ook geen
+     gebroken keten — het is te vroeg. Een `false` daar zou een gat melden dat
+     de ontwerpkeuze zelf is. */
+  const sluit = standen.includes(false)
+    ? false
+    : (standen.some((s) => s === true) ? true : null);
+
+  return {
+    bron,
+    lead: leadUit,
+    businesscase: bcUit,
+    offerte: ooUit,
+    sluit,
+    grond: sluit === false
+      ? `de bron valt uit bij: ${EINDPUNTEN.filter((e, i) => standen[i] === false).join(', ')}`
+      : (sluit === true
+        ? `de bron ${bron} is terug te vinden bij `
+          + `${EINDPUNTEN.filter((e, i) => standen[i] === true).join(', ')}`
+        : 'geen van de drie eindpunten is van toepassing op dit dossier'),
+  };
+}
+
+/* ============================================================================
    DE METING
    ----------------------------------------------------------------------------
    Loopt elke opgeslagen rapportage langs en vult per schakel in of hij op DEZE
@@ -575,6 +717,11 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
       niveau_bron: niveau.bron,
       dossier_niveau_veld: niveau.dossier_niveau_veld ?? null,
       heeft_businesscase: Boolean(meta.dossier?.businesscase),
+      /* DE SLOTEIS VAN §14, per rapportage en met de grond erbij. Zie
+         `acquisitiebron()` voor waarom dit naast de schakels staat en niet
+         erin: een schakel meet de verbinding, dit meet of de bron die
+         verbinding overleeft. */
+      acquisitiebron: acquisitiebron(meta, lead),
       offertevoorbereiding: ov,
       offerte_overdracht: oo,
       afgerond: af,
@@ -606,6 +753,37 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
   const gewonnen = rapportages.filter((r) => r.gewonnen);
   const metBedrag = gewonnen.filter((r) => Number.isFinite(r.gewonnen.opdrachtwaarde_excl));
   const gewonnenZonderWaarde = gewonnen.filter((r) => !Number.isFinite(r.gewonnen.opdrachtwaarde_excl));
+
+  /* ========================================================================
+     DE SLOTEIS VAN §14, OVER DE DRIE EINDPUNTEN GETELD
+     ------------------------------------------------------------------------
+     DRIE TELLINGEN PER EINDPUNT EN NIET ÉÉN PERCENTAGE. `nvt` is hier de
+     grootste van de drie en dat hoort zo: de meeste dossiers hebben nog geen
+     businesscase en nog geen overdracht. Zou dit één breuk zijn, dan meldde
+     deze meting een gat op elk dossier dat gewoon nog jong is — precies de
+     fout die de eerste versie van de schakelmeting maakte.
+     ====================================================================== */
+  const bronPerEindpunt = {};
+  for (const eindpunt of EINDPUNTEN) {
+    const rijen = rapportages.map((r) => r.acquisitiebron?.[eindpunt]?.draagt ?? null);
+    const valtUit = rapportages.filter((r) => r.acquisitiebron?.[eindpunt]?.draagt === false);
+    bronPerEindpunt[eindpunt] = {
+      draagt: rijen.filter((x) => x === true).length,
+      valt_uit: valtUit.length,
+      niet_van_toepassing: rijen.filter((x) => x === null).length,
+      /* DE REDENEN WAAROM HET NIET VAN TOEPASSING IS, uniek. Zonder deze
+         lijst leest een hoog `nvt` als een meetfout in plaats van als de
+         stand van de dossiers. */
+      nvt_redenen: [...new Set(rapportages
+        .filter((r) => r.acquisitiebron?.[eindpunt]?.draagt === null)
+        .map((r) => r.acquisitiebron[eindpunt].grond))].slice(0, 5),
+      valt_uit_op: valtUit.map((r) => ({
+        rapport_id: r.rapport_id,
+        waarom: r.acquisitiebron[eindpunt].grond,
+      })).slice(0, 10),
+    };
+  }
+  const bronValtUit = rapportages.filter((r) => r.acquisitiebron?.sluit === false);
 
   return {
     gemeten_op: new Date(nu).toISOString(),
@@ -640,6 +818,21 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
           + 'offertevoorbereiding is gezet',
         bewijs: 'api/rapport/intern-niveaus.js:987-991 legt offerte_overdracht vast; api/rapport/niveaus.js:118-122 laat de overgang zonder overdracht toe',
         rapportages: offerteZonderOverdracht.map((r) => r.rapport_id).slice(0, 10),
+      }] : []),
+      ...(bronValtUit.length ? [{
+        schakel: 'de sloteis van §14',
+        naam: 'de acquisitiebron valt onderweg uit de keten',
+        waarom:
+          'de aanvraag bracht een herkomst_url mee en minstens één van de drie eindpunten — lead, '
+          + 'businesscase, offerte — draagt hem niet meer. Welk eindpunt, staat per rapportage in '
+          + 'acquisitiebron.grond.',
+        gevolg:
+          `op ${bronValtUit.length} van de ${rapportages.length} rapportages is de oorspronkelijke `
+          + 'acquisitiebron niet bij alle drie de eindpunten terug te vinden; §14 eist dat juist bij '
+          + 'die drie',
+        bewijs: 'api/rapport/leadmapping.js (lead), api/rapport/intern-niveaus.js POST '
+          + '/niveaus/:id/businesscase (businesscase) en POST /niveaus/:id/offerte (overdracht)',
+        rapportages: bronValtUit.map((r) => ({ rapport_id: r.rapport_id, waarom: r.acquisitiebron.grond })).slice(0, 10),
       }] : []),
       ...(zonderHerkomst.length ? [{
         schakel: 1,
@@ -683,6 +876,15 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
       }] : []),
     ],
     niet_toerekenbaar: zonderHerkomst.length,
+    /* ========================================================================
+       §14 · DE ACQUISITIEBRON BIJ DE LEAD, DE BUSINESSCASE EN DE OFFERTE
+       ------------------------------------------------------------------------
+       Per eindpunt drie tellingen en de redenen erbij. Zie `acquisitiebron()`
+       voor waarom dit naast de zes schakels staat: een schakel meet of de
+       verbinding bestaat, dit meet of de BRON die verbinding overleeft.
+       ====================================================================== */
+    acquisitiebron_per_eindpunt: bronPerEindpunt,
+    acquisitiebron_valt_uit: bronValtUit.length,
     /* ========================================================================
        HET LAATSTE FEIT VAN §54 — GEWONNEN OPDRACHTEN, APART GETELD
        ------------------------------------------------------------------------

@@ -51,6 +51,12 @@ const { maakNiveauRoutes } = await import('../rapport/intern-niveaus.js');
 const { maakGeisoleerdeOmgeving } = await import('../rapport/opvolging.js');
 const { maakBeheerRoutes, sleutelgrendel } = await import('../rapport/beheer.js');
 const { GESPREK } = await import('../rapport/niveaus.js');
+/* VOOR BLOK 5 — §14. `naarLead()` bouwt de lead zoals de keten hem bouwt, en
+   `meetKeten()` is de laag die de directie leest. Beide worden NA het zetten
+   van RAPPORT_OPSLAG geladen, net als `opslag.js` hierboven: keten.mjs laadt
+   die module zelf opnieuw per wortel. */
+const { naarLead } = await import('../rapport/leadmapping.js');
+const { meetKeten, EINDPUNTEN } = await import('../../scripts/seo/analytics/keten.mjs');
 
 /* Dezelfde kerngegevens als `intern-niveaus.test.mjs` en
    `niveauketen.test.mjs`. Met opzet dezelfde: twee fixtures voor dezelfde
@@ -450,5 +456,104 @@ describe('de configuratie van §55 is over HTTP te bereiken', () => {
     assert.equal(bewaard.van, 20);
     assert.ok(Array.isArray(bewaard.zonder_waardering));
     assert.ok(!Object.hasOwn(bewaard, 'regels'), 'het dossier bewaart de volledige tabel');
+  });
+});
+
+/* ============================================================================
+   5 · §14 — DE ACQUISITIEBRON BIJ DE LEAD, DE BUSINESSCASE ÉN DE OFFERTE
+   ----------------------------------------------------------------------------
+   §14 van de Final Activation Order eist: *"Bewijs dat de oorspronkelijke
+   acquisitiebron teruggevonden kan worden bij de lead, businesscase en
+   offerte."*
+
+   DIT BLOK MEET DIE DRIE OVER ÉÉN ECHTE KETEN. De rapportage in deze bundel is
+   aangemaakt met `herkomst_url: '/netcongestie'` en `campagne: 'toets'`
+   (zie `nieuwDossierMetReviews()`), en is daarna over HTTP langs alle
+   overgangen gegaan tot en met de offerte-overdracht. Er is dus precies één
+   dossier waarop alle drie de vragen gelijktijdig te stellen zijn.
+
+   WAT ER GEMETEN IS OP 5 DECEMBER 2026, vóór de reparatie:
+
+     lead         `velden.herkomst_url` en `velden.campagne`   WEL
+     offerte      `offerte_overdracht.herkomst_url`            WEL
+     businesscase —                                            NIET
+
+   Twaalf velden in de vastgelegde businesscase, geen enkele over herkomst.
+   Gevolg: de vraag "welke landingspagina levert businesscases op" was uit de
+   opslag niet te beantwoorden, terwijl zij één schakel eerder en één schakel
+   later wél sluit. `scripts/seo/analytics/keten.mjs` meldde schakel 5
+   ondertussen als SLUITEND — die schakel kijkt of er een businesscase IS, niet
+   of de bron er nog in zit. Dat is het soort poort dat geen defect kan vinden.
+
+   DRIE AFZONDERLIJKE TOETSEN EN NIET ÉÉN. Zouden zij samen in één assertie
+   staan, dan zegt een rode uitslag "de attributie is stuk" zonder te zeggen
+   waar — en de reparatie zit per eindpunt op een andere plek.
+   ========================================================================== */
+describe('de acquisitiebron is bij alle drie de eindpunten terug te vinden', () => {
+  test('bij de LEAD', () => {
+    const meta = opslag.lees(rapportId);
+    const lead = naarLead({
+      rapport_id: meta.rapport_id,
+      aanvraag: meta.aanvraag || {},
+      contact: null,
+      rapport: { modules: meta.modules || [], titel: meta.titel || null },
+      correlatie: null,
+    });
+    assert.equal(lead.velden.herkomst_url?.waarde, '/netcongestie',
+      'de lead draagt de bronpagina niet; een verkoper ziet dan niet waar deze aanvraag vandaan kwam');
+    assert.equal(lead.velden.campagne?.waarde, 'toets',
+      'de campagneparameter komt niet tot de lead');
+  });
+
+  test('bij de BUSINESSCASE', () => {
+    const bc = opslag.lees(rapportId).dossier.businesscase;
+    assert.ok(bc, 'er is geen vastgelegde businesscase; deze toets meet dan niets');
+    assert.equal(bc.herkomst_url, '/netcongestie',
+      'de vastgelegde businesscase draagt de bronpagina niet. De lead draagt hem en de '
+      + 'offerte-overdracht draagt hem; de schakel ERTUSSEN laat hem vallen, en §14 eist hem bij '
+      + 'alle drie. Zonder dit veld is "welke landingspagina levert businesscases op" uit de '
+      + 'opslag niet te beantwoorden');
+    assert.equal(bc.campagne, 'toets',
+      'de campagneparameter komt niet tot de vastgelegde businesscase');
+    assert.ok(Object.hasOwn(bc, 'intentie'),
+      'de zoekintentie staat niet in de vastlegging; dan is de VRAAG van de bezoeker bij de '
+      + 'businesscase niet meer bekend');
+  });
+
+  test('bij de OFFERTE, en met dezelfde veldnamen als de businesscase', () => {
+    const o = opslag.lees(rapportId).dossier.offerte_overdracht;
+    assert.ok(o, 'er is geen vastgelegde overdracht; deze toets meet dan niets');
+    assert.equal(o.herkomst_url, '/netcongestie');
+    assert.equal(o.campagne, 'toets');
+    /* DEZELFDE NAMEN BIJ BEIDE. Twee lagen die hetzelfde feit onder een andere
+       naam bewaren, zijn met een vertaaltabel te verbinden — en die tabel gaat
+       een keer verkeerd staan. */
+    const bc = opslag.lees(rapportId).dossier.businesscase;
+    for (const veld of ['herkomst_url', 'campagne', 'intentie']) {
+      assert.ok(Object.hasOwn(o, veld) && Object.hasOwn(bc, veld),
+        `'${veld}' staat niet onder dezelfde naam in de businesscase én de overdracht`);
+    }
+  });
+
+  test('de ketenmeting ziet de bron bij alle drie, en meldt geen breuk', async () => {
+    /* DE MEETLAAG ZELF, en niet alleen de opslag. `keten.mjs` is wat de
+       directie leest; een gerepareerde opslag met een meetlaag die het niet
+       ziet, levert geen bewijs. */
+    const m = await meetKeten({ wortel: WERKMAP });
+    const rij = m.rapportages.find((r) => r.rapport_id === rapportId);
+    assert.ok(rij, 'de ketenmeting vindt deze rapportage niet');
+    assert.equal(rij.acquisitiebron.bron, '/netcongestie');
+    for (const eindpunt of EINDPUNTEN) {
+      assert.equal(rij.acquisitiebron[eindpunt].draagt, true,
+        `de ketenmeting ziet de bron niet bij ${eindpunt}: ${rij.acquisitiebron[eindpunt].grond}`);
+    }
+    assert.equal(rij.acquisitiebron.sluit, true, rij.acquisitiebron.grond);
+    assert.equal(m.acquisitiebron_valt_uit, 0,
+      `de ketenmeting meldt ${m.acquisitiebron_valt_uit} rapportage(s) waar de bron uitvalt`);
+    for (const eindpunt of EINDPUNTEN) {
+      assert.equal(m.acquisitiebron_per_eindpunt[eindpunt].valt_uit, 0,
+        `bij ${eindpunt} valt de bron uit: `
+        + JSON.stringify(m.acquisitiebron_per_eindpunt[eindpunt].valt_uit_op));
+    }
   });
 });

@@ -1115,11 +1115,33 @@ export const REQUIREMENTS = [
     id: 'INT-05', herkomst: 'FC §54', prioriteit: PRIORITEIT.P2,
     beschrijving: 'GSC en GA4: volledige attributieketen van organisch bezoek tot gewonnen opdracht',
     acceptatie: 'geen fictieve actuele verkeersgegevens; historische exports lokaal bruikbaar; OAuth voorbereid',
-    implementatie: ['scripts/seo/analytics/keten.mjs', 'scripts/seo/analytics/prestatie-export.mjs', 'scripts/seo/analytics/samenvoeging.mjs', 'scripts/seo/analytics/oauth-contract.mjs', 'scripts/seo/analytics/verzinselpoort.mjs'],
-    test: ['scripts/seo/analytics/test/keten.test.mjs', 'scripts/seo/analytics/test/prestatie-export.test.mjs', 'scripts/seo/analytics/test/samenvoeging.test.mjs', 'scripts/seo/analytics/test/oauth-contract.test.mjs'],
+    implementatie: [
+      'scripts/seo/analytics/keten.mjs', 'scripts/seo/analytics/prestatie-export.mjs',
+      'scripts/seo/analytics/samenvoeging.mjs', 'scripts/seo/analytics/oauth-contract.mjs',
+      'scripts/seo/analytics/verzinselpoort.mjs',
+      /* §14 VAN DE FINAL ACTIVATION ORDER — de afspraakknop en de drie
+         eindpunten. De keten begon bij `herkomst_url` in de aanvraag en liet
+         twee gaten open die beide aan deze requirement hangen: de veertig
+         afspraakknoppen op de site droegen geen herkomst, en de vastgelegde
+         businesscase droeg hem niet door. */
+      'scripts/seo/lib/boekingsherkomst.mjs', 'scripts/seo/lib/boekingspas.mjs',
+      'scripts/seo/integreer-conversie.mjs', 'scripts/seo/lib/ctastatus.mjs',
+      'api/rapport/intern-niveaus.js', 'vibe/chrome.js',
+    ],
+    test: [
+      'scripts/seo/analytics/test/keten.test.mjs', 'scripts/seo/analytics/test/prestatie-export.test.mjs',
+      'scripts/seo/analytics/test/samenvoeging.test.mjs', 'scripts/seo/analytics/test/oauth-contract.test.mjs',
+      'scripts/seo/test/boekingsherkomst.test.mjs', 'api/test/rapportniveaus-overdracht.test.mjs',
+    ],
     review: null,
     afhankelijk: ['SEO-01'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'de drie acceptatiecriteria zijn elk gehaald en gemeten: geen fictieve verkeersgegevens (de verzinselpoort staat GROEN over 4 gekeurde paginas), historische exports lokaal bruikbaar (GSC- en GA4-CSV ingelezen, Nederlandse en Engelse kopregels, afkapping als ONDERGRENS), en OAuth voorbereid zonder aanroep (zes variabelen bij naam, zeven directiestappen, read-only scopes). De attributieketen is schakel voor schakel gemeten op rapportage uMSSTjBm5rNibDiFfYQc7w: schakel 1 tot 5 sloten al, en schakel 6 — dossier naar offerte-overdracht — SLOOT NIET. Die is deze ronde gedicht: de offerteroute legt nu een overdrachtsamenvatting in het dossier vast MET herkomst_url, campagne en intentie, en de demonstratie stuurt die velden mee. Gemeten na de reparatie: herkomst /netcongestie komt van de landingspagina tot in de vastgelegde overdracht. 103 toetsen in 27 suites groen. Resteert: er is geen echte GSC- of GA4-export in de repo, dus alle kolomnamen staan als INFERRED gemarkeerd en een onbekende kopregel wordt geweigerd',
+    bewijs: 'de drie acceptatiecriteria zijn elk gehaald en gemeten: geen fictieve verkeersgegevens (de verzinselpoort staat GROEN over 4 gekeurde paginas), historische exports lokaal bruikbaar (GSC- en GA4-CSV ingelezen, Nederlandse en Engelse kopregels, afkapping als ONDERGRENS), en OAuth voorbereid zonder aanroep (zes variabelen bij naam, zeven directiestappen, read-only scopes). De attributieketen is schakel voor schakel gemeten op rapportage uMSSTjBm5rNibDiFfYQc7w: schakel 1 tot 5 sloten al, en schakel 6 — dossier naar offerte-overdracht — SLOOT NIET. Die is gedicht: de offerteroute legt een overdrachtsamenvatting in het dossier vast MET herkomst_url, campagne en intentie. '
+      + 'RONDE §14 OP 5 DECEMBER 2026 — DRIE GEMETEN GATEN, ALLE DRIE GEDICHT. (1) DE AFSPRAAKKNOPPEN. Gemeten op basis a536e1c1: 30 paginas met 40 links, alle 40 letterlijk https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1 en NUL met een herkomstparameter — de opdracht noemt vier paginas. Verdeling: project 16, sector 5, oplossing 4, overig 2, home 1, contact 1, overzicht 1. integreer-conversie.mjs zet nu op elke afspraakknop de vijf utm-velden die Calendly aantoonbaar TERUGMELDT; dat contract is gemeten in zijn eigen OpenAPI-schema (developer.calendly.com/openapi/calendly-api.yaml, HTTP 200, 759.134 bytes, schema InviteeTracking: utm_campaign, utm_source, utm_medium, utm_content, utm_term, salesforce_uuid). De paginaclassificatie gaat daarmee van 25 EXTERN naar 25 EXTERN_MET_HERKOMST. De pas is idempotent (tweede run: 0 gewijzigd, 30 ongewijzigd) en byte-identiek omkeerbaar. '
+      + '(2) DE HEADERKNOP VAN vibe/chrome.js, en die staat in §14 niet benoemd: `grep -rl vibe/chrome.js --include=*.html . | wc -l` geeft 434 paginas, elk met twee gerenderde afspraakknoppen zonder herkomst. Die dragen nu de bronpagina uit location.pathname, en bewaren bovendien de utm-parameters waarmee de bezoeker BINNENKWAM — de enige plek waar een inkomende advertentiecampagne bekend is. '
+      + '(3) DE BUSINESSCASE DROEG DE BRON NIET DOOR. Gemeten op de vastlegging van een volledige keten: de lead draagt herkomst_url en campagne, de offerte-overdracht draagt ze, en de twaalf velden van de vastgelegde businesscase droegen er geen enkele — terwijl §14 de bron bij alle DRIE eist. keten.mjs meldde schakel 5 ondertussen als SLUITEND, want die schakel kijkt of er een businesscase IS. POST /niveaus/:id/businesscase legt nu herkomst_url, campagne en intentie vast, onder dezelfde namen als de overdracht, en keten.mjs draagt `acquisitiebron()`: per rapportage drietallig per eindpunt, met de nvt-redenen erbij. '
+      + 'EN EEN VALSE METING WEGGEHAALD: afspraakknoppen() in scripts/qa/negen-ingangen.mjs las `van=` als herkomst — een parameter die Calendly niet terugmeldt. Dat was tegelijk vals negatief (de 40 gerepareerde knoppen) en vals positief (groen op een parameter die de dienst weggooit). Hij leest nu draagtHerkomst() uit lib/boekingsherkomst.mjs. '
+      + 'TOETSEN: scripts/seo/test/boekingsherkomst.test.mjs 26/26 (18/26 met de HTML op de basiscommit, 21/26 met vibe/chrome.js op de basiscommit), api/test/rapportniveaus-overdracht.test.mjs 19/19 (16/19 zonder de drie velden in de businesscase), scripts/seo/analytics/test 134/134, scripts/qa/test/negen-ingangen.test.mjs 40/40. '
+      + 'Resteert: er is geen echte GSC- of GA4-export in de repo, dus alle kolomnamen staan als INFERRED gemarkeerd en een onbekende kopregel wordt geweigerd. En: een Calendly-BOEKING levert geen lead in dit platform — `grep -rl calendly api/` geeft nul bestanden, er is geen webhook en geen import. De herkomst op een afspraakknop is dus terug te vinden IN CALENDLY en niet in de eigen lead; de eigen keten loopt langs /aanvraag en de nevenroute',
   },
   {
     id: 'FIN-01', herkomst: 'FC §55', prioriteit: PRIORITEIT.P1,

@@ -8,6 +8,7 @@
      node scripts/seo/integreer-conversie.mjs --terug             toon de terugdraai
      node scripts/seo/integreer-conversie.mjs --terug --schrijf   draai alles terug
      node scripts/seo/integreer-conversie.mjs --json <p>          schrijf de matrix weg
+     node scripts/seo/integreer-conversie.mjs --campagne <naam>   zet een campagneparameter
 
    `--schrijf` is bij BEIDE richtingen nodig. Hier stond "--terug draai alles
    terug" zonder die toevoeging, en `--terug` alleen drukt een volledige
@@ -47,6 +48,11 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { conversieVoor, normaliseerUrl } from './conversie.mjs';
+/* DE AFSPRAAKKNOPPEN WONEN IN EEN EIGEN BESTAND, en de reden staat in de kop
+   daarvan: dit bestand is een CLI met uitvoerende code op het hoogste niveau,
+   dus wie er één functie uit importeert, draait de hele pas over 450 pagina's.
+   Een toets kan die drie functies daarom niet uit dit bestand halen. */
+import { verrijkBoekingen, draaiBoekingenTerug } from './lib/boekingspas.mjs';
 
 const WORTEL = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const KLASSIFICATIE = join(WORTEL, 'data', 'seo', 'paginaclassificatie.json');
@@ -55,6 +61,11 @@ const argv = process.argv.slice(2);
 const SCHRIJF = argv.includes('--schrijf');
 const TERUG = argv.includes('--terug');
 const jsonPad = (() => { const i = argv.indexOf('--json'); return i === -1 ? null : argv[i + 1]; })();
+/* DE CAMPAGNEPARAMETER KOMT VAN DE AANROEPER EN WORDT NOOIT VERZONNEN. §14
+   vraagt dat campagneparameters door de volledige keten bewaard blijven; deze
+   repository heeft geen campagneregister, dus de enige eerlijke bron is de
+   opdrachtregel. Zonder vlag draagt geen enkele knop een campagne. */
+const campagneVlag = (() => { const i = argv.indexOf('--campagne'); return i === -1 ? null : (argv[i + 1] || null); })();
 
 /* ==========================================================================
    DE KNOP VINDEN
@@ -324,14 +335,25 @@ for (const p of paginas()) {
     continue;
   }
 
-  const origineel = readFileSync(pad, 'utf8');
+  const opSchijf = readFileSync(pad, 'utf8');
 
   /* ---------------------------------------------------------- terugdraaien */
   if (TERUG) {
-    /* DE NEVENROUTE EERST, want zij staat op pagina's die GEEN `data-conversie`
-       dragen — zij raakt de primaire knop immers niet aan. Zou de terugdraai
-       alleen op dat merk kijken, dan bleef de ingevoegde knop staan en was de
-       pas niet omkeerbaar. */
+    /* DE AFSPRAAKKNOPPEN EERST EN BUITEN ELKE `continue`. Elk van de takken
+       hieronder eindigt met `continue`, dus een terugdraai die ná een van hen
+       zou staan, wordt op de meeste pagina's nooit bereikt. Gemeten op de
+       dertig pagina's met een afspraakknop: vier dragen een nevenroute en
+       zouden hun verrijkte href houden. Daarom staat hij vóór alles, en daarom
+       draagt elke uitkomst het aantal mee in plaats van een eigen stand. */
+    const terugBoeking = draaiBoekingenTerug(opSchijf);
+    const origineel = terugBoeking.html;
+    const boek = terugBoeking.aantal ? { boekingsherkomst_teruggedraaid: terugBoeking.aantal } : {};
+    const schrijfBoeking = () => { if (SCHRIJF && origineel !== opSchijf) writeFileSync(pad, origineel); };
+
+    /* DE NEVENROUTE VÓÓR DE HOOFDPAS, want zij staat op pagina's die GEEN
+       `data-conversie` dragen — zij raakt de primaire knop immers niet aan.
+       Zou de terugdraai alleen op dat merk kijken, dan bleef de ingevoegde
+       knop staan en was de pas niet omkeerbaar. */
     const neven = NEVEN_KNOP.exec(origineel);
     if (neven) {
       /* Ook de witruimte vóór de knop gaat mee: anders blijft er een lege
@@ -339,18 +361,23 @@ for (const p of paginas()) {
       const voor = origineel.slice(0, neven.index).replace(/\s*$/, '');
       const html = `${voor}${origineel.slice(neven.index + neven[0].length)}`;
       if (SCHRIJF) writeFileSync(pad, html);
-      uitkomsten.push({ url, uitkomst: 'NEVENROUTE_TERUGGEDRAAID' });
+      uitkomsten.push({ url, uitkomst: 'NEVENROUTE_TERUGGEDRAAID', ...boek });
       continue;
     }
     if (!/data-conversie="/.test(origineel)) {
-      uitkomsten.push({ url, uitkomst: 'NIET_AANGESLOTEN' });
+      schrijfBoeking();
+      uitkomsten.push({
+        url,
+        uitkomst: terugBoeking.aantal ? 'BOEKINGSHERKOMST_TERUGGEDRAAID' : 'NIET_AANGESLOTEN',
+        ...boek,
+      });
       continue;
     }
     const m = laatsteKnop(origineel);
-    if (!m) { uitkomsten.push({ url, uitkomst: 'KNOP_WEG' }); continue; }
+    if (!m) { schrijfBoeking(); uitkomsten.push({ url, uitkomst: 'KNOP_WEG', ...boek }); continue; }
     const oudeHref = attribuut(m[1], 'data-cta-origineel');
     const oudeTekst = attribuut(m[1], 'data-cta-tekst-origineel');
-    if (oudeHref == null) { uitkomsten.push({ url, uitkomst: 'GEEN_ORIGINEEL' }); continue; }
+    if (oudeHref == null) { schrijfBoeking(); uitkomsten.push({ url, uitkomst: 'GEEN_ORIGINEEL', ...boek }); continue; }
 
     const deel = splitsInhoud(m[2]);
     /* CHIRURGISCH: alleen de href terugzetten en de drie data-attributen
@@ -366,28 +393,64 @@ for (const p of paginas()) {
     const nieuw = `<a class="ve-btn ve-btn--primair${/ve-btn--primair([^"]*)"/.exec(m[0])[1]}"${schoneAttrs}>${inhoud}</a>`;
     const html = origineel.slice(0, m.index) + nieuw + origineel.slice(m.index + m[0].length);
     if (SCHRIJF) writeFileSync(pad, html);
-    uitkomsten.push({ url, uitkomst: 'TERUGGEDRAAID', naar: oudeHref });
+    uitkomsten.push({ url, uitkomst: 'TERUGGEDRAAID', naar: oudeHref, ...boek });
     continue;
   }
 
   /* ------------------------------------------------------------ aansluiten */
+
+  /* ======================================================================
+     DE AFSPRAAKKNOPPEN EERST, EN BUITEN ELKE VOORWAARDE.
+     ----------------------------------------------------------------------
+     NIET AFHANKELIJK VAN `conversieVoor()`, en dat is de kern. Vier van de
+     dertig pagina's met een afspraakknop — /404, /contact, /over-ons en
+     /projecten — hebben GEEN rapportagetype, dus geeft de conversiecomponent
+     voor hen bewust geen weg en eindigt de pas hieronder meteen op
+     UITGEZONDERD. Hun afspraakknop bestaat niettemin en droeg geen herkomst.
+     Een pas die de verrijking achter die voorwaarde zet, laat juist de
+     contactpagina ongemeten.
+
+     NIET AFHANKELIJK VAN DE VLAG `conversieflow` om dezelfde reden: die vlag
+     gaat over het aanbieden van een conversieBLOK, en hier wordt geen blok
+     aangeboden. Er komen meetparameters bij een link die er al staat.
+     ====================================================================== */
+  const boeking = verrijkBoekingen(opSchijf, p, { campagne: campagneVlag });
+  const origineel = boeking.html;
+  const boek = (boeking.gewijzigd || boeking.ongewijzigd)
+    ? {
+      boekingsknoppen: boeking.gewijzigd + boeking.ongewijzigd,
+      boekingsherkomst: boeking.gewijzigd ? 'GEZET' : 'ONGEWIJZIGD',
+      boekingsurl: boeking.urls[0] || null,
+    }
+    : {};
+  const schrijfBoeking = () => { if (SCHRIJF && origineel !== opSchijf) writeFileSync(pad, origineel); };
+
   let conv = null;
-  try { conv = conversieVoor(url); } catch { conv = null; }
+  /* DE CAMPAGNE GAAT OOK DE EIGEN KETEN IN, en niet alleen de Calendly-link.
+     `campagne` is een AANVRAAGVELD: via `/aanvraag?campagne=…` landt hij in
+     `aanvraag.campagne`, en vandaar in de lead, de businesscase en de
+     offerte-overdracht. Dat is de helft van §14 die Calendly NIET kan leveren,
+     want uit een Calendly-boeking komt geen lead in dit platform. */
+  try { conv = conversieVoor(url, { campagne: campagneVlag }); } catch { conv = null; }
 
   if (!conv) {
+    schrijfBoeking();
     uitkomsten.push({
       url, uitkomst: 'UITGEZONDERD',
       paginatype: p.paginatype || null,
       waarom: 'de conversiecomponent geeft voor deze pagina bewust geen weg',
+      ...boek,
     });
     continue;
   }
 
   const m = laatsteKnop(origineel);
   if (!m) {
+    schrijfBoeking();
     uitkomsten.push({
       url, uitkomst: 'GEEN_KNOP', paginatype: p.paginatype || null,
       waarom: 'geen <a class="ve-btn ve-btn--primair"> gevonden; deze pagina draagt geen primaire knop',
+      ...boek,
     });
     continue;
   }
@@ -429,10 +492,13 @@ for (const p of paginas()) {
           + `(rapportagetype ${conv.rapportagetype || 'onbekend'}, herkomst ${url}). Daarmee is de `
           + 'reis vanaf deze pagina te meten zonder de commerciële keuze te wijzigen; welke van de '
           + 'twee routes primair hoort te zijn, is NIET besloten.',
+        ...boek,
       });
+      schrijfBoeking();
       continue;
     }
     if (mag && /href="\/aanvraag/.test(origineel)) {
+      schrijfBoeking();
       uitkomsten.push({
         url, uitkomst: 'BEWUSTE_UITZONDERING',
         paginatype: p.paginatype || null,
@@ -441,6 +507,7 @@ for (const p of paginas()) {
           + 'deze pagina draagt al een verwijzing naar /aanvraag, en een tweede knop naar dezelfde '
           + 'bestemming is geen route maar ruis',
         zouZijn: conv.ctaUrl,
+        ...boek,
       });
       continue;
     }
@@ -465,15 +532,18 @@ for (const p of paginas()) {
         naast: conv.ctaUrl,
         tekst: conv.ctaTekst,
         klasse,
+        ...boek,
       });
       continue;
     }
+    schrijfBoeking();
     uitkomsten.push({
       url, uitkomst: 'BEWUSTE_UITZONDERING',
       paginatype: p.paginatype || null,
       huidigeCta: bewaardeHref,
       waarom: waaromNiet(hrefAlsPad(bewaardeHref, url)),
       zouZijn: conv.ctaUrl,
+      ...boek,
     });
     continue;
   }
@@ -496,18 +566,28 @@ for (const p of paginas()) {
 
   const html = origineel.slice(0, m.index) + nieuweKnop + origineel.slice(m.index + m[0].length);
 
-  if (html === origineel) {
-    uitkomsten.push({ url, uitkomst: 'ONGEWIJZIGD', rapportagetype: conv.rapportagetype });
+  /* VERGELIJKEN MET WAT ER OP SCHIJF STOND EN NIET MET `origineel`. Die laatste
+     is de pagina ná de verrijking van de afspraakknoppen; zou de vergelijking
+     daarop rusten, dan heet een pagina waarvan alléén die knoppen veranderden
+     ONGEWIJZIGD en wordt zij niet geschreven. */
+  if (html === opSchijf) {
+    uitkomsten.push({ url, uitkomst: 'ONGEWIJZIGD', rapportagetype: conv.rapportagetype, ...boek });
     continue;
   }
   if (SCHRIJF) writeFileSync(pad, html);
   uitkomsten.push({
-    url, uitkomst: alAangesloten ? 'BIJGEWERKT' : 'AANGESLOTEN',
+    url,
+    /* ONGEWIJZIGD BLIJFT OVER DE PRIMAIRE KNOP GAAN. Veranderde alleen de
+       afspraakknop, dan is er aan de aansluiting niets gebeurd en hoort deze
+       pagina niet als AANGESLOTEN te worden geteld — dat getal moet over de
+       aanvraagreis blijven gaan. */
+    uitkomst: html === origineel ? 'ONGEWIJZIGD' : (alAangesloten ? 'BIJGEWERKT' : 'AANGESLOTEN'),
     rapportagetype: conv.rapportagetype || null,
     aan: Boolean(conv.aan),
     van: bewaardeHref,
     naar: conv.ctaUrl,
     tekst: conv.ctaTekst,
+    ...boek,
   });
 }
 
@@ -550,11 +630,43 @@ if (!TERUG) {
   }
 }
 
+/* DE AFSPRAAKKNOPPEN APART IN DE UITSLAG. Zij vallen onder ELKE uitkomst —
+   UITGEZONDERD, BEWUSTE_UITZONDERING, NEVENROUTE_ONGEWIJZIGD, ONGEWIJZIGD —
+   dus zonder eigen regel is uit de telling hierboven niet te zien dat er iets
+   met ze is gebeurd. Dat was precies het gat van §14: de knoppen stonden in
+   een stand die "bewust zo gelaten" heet, en droegen daarom nul herkomst. */
+const metBoeking = uitkomsten.filter((u) => u.boekingsknoppen || u.boekingsherkomst_teruggedraaid);
+const boekingsknoppen = metBoeking.reduce(
+  (n, u) => n + (u.boekingsknoppen || u.boekingsherkomst_teruggedraaid || 0), 0,
+);
+if (metBoeking.length) {
+  console.log(`\n  AFSPRAAKKNOPPEN — ${boekingsknoppen} op ${metBoeking.length} pagina's`);
+  if (TERUG) {
+    console.log('    herkomst teruggedraaid naar de oorspronkelijke bestemming');
+  } else {
+    const gezet = metBoeking.filter((u) => u.boekingsherkomst === 'GEZET').length;
+    console.log(`    ${gezet} pagina('s) kregen herkomst op elke afspraakknop`);
+    console.log(`    ${metBoeking.length - gezet} pagina('s) droegen hem al en zijn niet aangeraakt`);
+    const perPaginatype = {};
+    for (const u of metBoeking) {
+      const t = u.paginatype || 'onbekend';
+      perPaginatype[t] = (perPaginatype[t] || 0) + 1;
+    }
+    for (const [k, v] of Object.entries(perPaginatype).sort((a, b) => b[1] - a[1])) {
+      console.log(`      ${String(v).padStart(3)}  ${k}`);
+    }
+    const voorbeeld = metBoeking.find((u) => u.boekingsurl);
+    if (voorbeeld) console.log(`    voorbeeld: ${voorbeeld.boekingsurl}`);
+  }
+}
+
 if (jsonPad) {
   writeFileSync(resolve(jsonPad), JSON.stringify({
     gedraaid: SCHRIJF ? 'geschreven' : 'droog',
     modus: TERUG ? 'terug' : 'aansluiten',
     telling: tel,
+    campagne: campagneVlag,
+    afspraakknoppen: { paginas: metBoeking.length, knoppen: boekingsknoppen },
     paginas: uitkomsten,
   }, null, 1));
   console.log(`\nmatrix: ${resolve(jsonPad)}`);
