@@ -6,17 +6,26 @@
    licentiepoorten (K13–K15), financiële berekeningen (K16, K22, K23) en
    dashboardautorisatie (K17–K19).
 
-   DIT BESTAND VOEGT ER TIEN TOE, en het noemt aan het eind met evenveel
-   nadruk welke klassen nog NIET gedekt zijn en waarom. De getallen worden
-   nergens opgeschreven behalve hier: `scripts/mutatieproef.mjs` rekent
+   DIT BESTAND VOEGT DE MUTATIES VAN DIE KLASSEN TOE, en het noemt aan het eind
+   met evenveel nadruk welke klassen nog NIET gedekt zijn en waarom. De getallen
+   worden nergens opgeschreven behalve hier: `scripts/mutatieproef.mjs` rekent
    `18 - KLASSEN_63_ONGEDEKT.length` uit de lijst zelf, zodat een klasse die
-   erbij komt of afgaat niet op twee plekken hoeft te worden bijgewerkt.
+   erbij komt of afgaat niet op twee plekken hoeft te worden bijgewerkt. Om
+   dezelfde reden staat hierboven geen aantal meer: de lijst is de noemer.
 
    OP 4 DECEMBER 2026 ZIJN ER TWEE KLASSEN AFGEGAAN: CTA-nulmeting (M63-10) en
    Conversie-integratie (M63-11). Hun grond was dat er een GELIJKTIJDIGE
    werkstroom in de SEO-laag werkte — een planningsgrond, geen technische. In
    een eigen werkboom is die grond vervallen; beide mutanten zijn geplaatst,
    op hun bundel gedraaid en gedood.
+
+   OP 5 DECEMBER 2026 ZIJN ER DRIE AFGEGAAN: Zoekintentie (M63-12, M63-13),
+   Geografische koppelingen (M63-14) en Publicatiepoorten (M63-15, M63-16).
+   Hun gronden waren technisch en zijn weggenomen: er is een bundel bijgekomen
+   die de zoekintentiekoppeling werkelijk meet, de bundel die de
+   netbeheerderafleiding vangt is NAGEMETEN in plaats van afgeleid, en de
+   kopieerstap van het harnas legt nu een git-indexspiegel in de wegwerpkopie,
+   zodat de publicatiepoort daar dezelfde boom meet als in de werkboom.
 
    WAAROM DIT EEN APART BESTAND IS. `scripts/mutatieproef.mjs` is het HARNAS en
    `scripts/qa/mutatie-aanvullingen.mjs` draagt de aanvullingen van een eerdere
@@ -262,6 +271,172 @@ export const KLASSEN_63 = [
     van: 'if (!SCHRIJF) {\n  console.log(TERUG',
     naar: 'if (!SCHRIJF && !TERUG) {\n  console.log(TERUG',
   },
+
+  /* ===================================================================== 11
+     ZOEKINTENTIE, EERSTE KANT — DE KOPPELING NAAR HET REGISTER.
+
+     `intentieVoor()` in `scripts/seo/classificeer.mjs` leest de zoekintentie
+     van een route uit `data/seo/nationaal-doel.json`, veld `bezit`. Dat is de
+     enige plek waar is vastgelegd welke intentie een route in deze repository
+     BEZIT; staat de route er niet, dan valt de afleiding terug op de titel en
+     zegt dat in `intentie_bron`.
+
+     DEZE MUTATIE ZET DE OPZOEKING UIT. Alle 64 routes met een registerbezit
+     vallen dan terug op hun titel, en `intentie_bron` meldt "deze route staat
+     niet in nationaal-doel.json" over routes die er wél in staan. De
+     commerciële intentielaag (`lib/commerciele-intentie.mjs`) en de
+     conversieparameters van `conversie.mjs` leunen op dat veld.
+
+     NAGEMETEN OP 5 DECEMBER 2026, en de meting is de reden dat er een NIEUWE
+     bundel bij hoort. Met de mutant was `classificatie.test.mjs` 20 van 21
+     groen — rood op uitsluitend 'het bestand op schijf is gelijk aan een verse
+     run van de generator'. Dat is een reproduceerbaarheidstoets: hij vangt
+     ELKE wijziging in de generator en zegt niets over de zoekintentie; wie het
+     JSON-bestand daarna opnieuw genereert, heeft een groene suite met een
+     verbroken koppeling. `commerciele-intentie.test.mjs` (40/40) en
+     `conversie.test.mjs` (47/47) bleven groen: zij lezen het gecommitte
+     bestand. Op `zoekintentie.test.mjs` is de mutant 2 van 3 groen, rood op
+     'elke route die het register BEZIT, draagt die zoekintentie uit dat
+     register' (64 van 64 routes afwijkend); zonder de mutant 3 van 3 groen. */
+  {
+    /* ALLEEN `zoekintentie` IS GEREGISTREERD, en dat is een keuze met een
+       grond. `classificatie.test.mjs` wordt óók rood van deze mutant, maar
+       uitsluitend op zijn reproduceerbaarheidstoets; die naast de echte bundel
+       registreren zou een incidentele rode uitslag tot dekking verheffen. */
+    id: 'M63-12', groep: 'kritiek', bundels: ['zoekintentie'],
+    waarom: 'de zoekintentie wordt niet meer uit nationaal-doel.json gelezen: 64 routes krijgen de '
+      + 'titel als intentie en melden dat zij niet in het register staan',
+    bestand: 'scripts/seo/classificeer.mjs',
+    van: '  const bezit = bezitPerRoute.get(route);',
+    naar: '  const bezit = null;',
+  },
+
+  /* ===================================================================== 12
+     ZOEKINTENTIE, ANDERE KANT — EEN INTENTIE DIE NIEMAND HEEFT VASTGELEGD.
+
+     Een koppeling heeft twee kanten, en de tweede is hier de gevaarlijkere:
+     niet "het register wordt niet gelezen" maar "er komt een intentie uit
+     terwijl het register zwijgt". Deze mutatie geeft elke route zonder
+     registerpost een verzonnen bezit, mét het register als `intentie_bron`.
+     384 pagina's dragen dan een zoekintentie die nergens is vastgelegd en
+     noemen een bron die er niets over zegt.
+
+     NAGEMETEN OP 5 DECEMBER 2026: op `zoekintentie.test.mjs` 2 van 3 groen,
+     rood op 'een route die het register NIET bezit, valt terug op de titel en
+     zegt dat'; de eerste toets bleef groen — de twee armen van de koppeling
+     vangen dus werkelijk verschillende fouten. `classificatie.test.mjs` was
+     20 van 21 (opnieuw alleen de reproduceerbaarheidstoets). Zonder de mutant
+     3 van 3 groen. */
+  {
+    id: 'M63-13', groep: 'kritiek', bundels: ['zoekintentie'],
+    waarom: 'een route zonder vastgelegde zoekintentie krijgt er stil een, met nationaal-doel.json '
+      + 'als bron erbij — een verzinsel met een bronvermelding',
+    bestand: 'scripts/seo/classificeer.mjs',
+    van: '  const bezit = bezitPerRoute.get(route);\n  if (bezit) {',
+    naar: "  const bezit = bezitPerRoute.get(route) || 'zakelijke energie';\n  if (bezit) {",
+  },
+
+  /* ===================================================================== 13
+     GEOGRAFISCHE KOPPELINGEN — GEMEENTE NAAR NETBEHEERDER.
+
+     `netbeheerderVoor()` in `scripts/rapport/netbeheerder-intelligence.mjs` is
+     de koppeling van een gemeentecode naar de netbeheerder, en zij draagt één
+     grendel die alle afnemers overnemen: bij zekerheid VERDEELD mag GEEN
+     netbeheerder als DE netbeheerder van die gemeente worden genoemd. De kop
+     van die module schrijft erbij waarom: dan mag er ook geen 'bij uw
+     netbeheerder kunt u X aanvragen' in een rapport staan.
+
+     DEZE MUTATIE HAALT DIE GRENDEL WEG. Een verdeelde gemeente krijgt dan de
+     grootste netbeheerder als DE netbeheerder, met `lokaal` gevulde
+     transportvormen erbij — een gesprek met de verkeerde partij, aangeboden
+     als vastgesteld.
+
+     DE BUNDEL IS NAGEMETEN EN NIET AFGELEID, want de laag heeft meerdere
+     afnemers en dat was de vastgelegde grond waarom deze klasse ongedekt
+     stond. Gemeten op 5 december 2026 met de mutant geplaatst:
+       netbeheerder-intelligence.test.mjs   69 van 70 groen → VANGT HEM
+                                            ('bij zekerheid VERDEELD mag GEEN
+                                            netbeheerder als DE netbeheerder
+                                            worden genoemd')
+       net01-drie-afnemers.test.mjs         14 van 14 groen → vangt hem niet
+       transportvormen-gebiedsstand.test.mjs 12 van 12 groen → vangt hem niet
+     Zonder de mutant: 70 van 70 groen. Wie de twee andere bundels had
+     geregistreerd, had een overlever gekregen die als gat in de toetsen leest. */
+  {
+    id: 'M63-14', groep: 'kritiek', bundels: ['netbeheerderafleiding'],
+    waarom: 'de grendel op zekerheid VERDEELD valt weg: een gemeente met meerdere netbeheerders '
+      + 'krijgt er één als DE netbeheerder, met transportvormen als lokaal aanbod',
+    bestand: 'scripts/rapport/netbeheerder-intelligence.mjs',
+    van: "  const verdeeld = w.zekerheid === 'VERDEELD';",
+    naar: '  const verdeeld = false;',
+  },
+
+  /* ===================================================================== 14
+     PUBLICATIEPOORTEN — DE ALLOWLIST IS HET CONTRACT.
+
+     `scripts/publiek-artefact.mjs` bepaalt wat de statische host uitlevert.
+     `isPubliek()` beslist per pad, en voor een pad in een submap is de regel:
+     publiek alleen wanneer het EERSTE segment in `PUBLIEKE_MAPPEN` staat. Die
+     ene regel houdt `intelligence/`, `data/`, `docs/`, `scripts/`, `api/`,
+     `beheer/` en `uitvoer/` buiten. De kop van die module beschrijft de
+     meting die eraan voorafging: op 12 oktober 2026 gaf
+     `/intelligence/src/kern/db.ts` HTTP 200 en leverde `/data/seo/routes.json`
+     2,4 MB routeregister uit.
+
+     DEZE MUTATIE MAAKT ELKE SUBMAP PUBLIEK. Dat is exact de toestand van vóór
+     die reparatie, en zij is stil: de site blijft werken.
+
+     DE VASTGELEGDE GROND WAAROM DEZE KLASSE ONGEDEKT STOND, IS WEGGENOMEN EN
+     NIET OMZEILD. Zij luidde: de poort leest `railpack.json` en de GEVOLGDE
+     boom, en in een wegwerpkopie zonder git-index meet hij iets anders. De
+     kopieerstap van `scripts/mutatieproef.mjs` kopieert nu `railpack.json` en
+     `docs`, en legt een git-indexspiegel in de kopie: de paden komen uit
+     `git ls-files` van de echte boom, de mappenvorm wordt volledig gespiegeld
+     en alleen paden die ook in de kopie bestaan komen in de index.
+
+     NAGEMETEN OP 5 DECEMBER 2026 in de werkboom: met de mutant is
+     `publiek-artefact.test.mjs` 2 van 4 groen (rood op 'de poort staat op PASS
+     over de gevolgde boom' en op 'geen enkel INTERN wortelpad komt in de
+     publieke set') en `beheerpoort.test.mjs` 16 van 23. Zonder de mutant 4 van
+     4 en 23 van 23 groen. */
+  {
+    id: 'M63-15', groep: 'kritiek', bundels: ['publiekartefact', 'beheerpoort'],
+    waarom: 'elk pad in een submap wordt publiek: intelligence/, data/, docs/, scripts/, api/, '
+      + 'beheer/ en uitvoer/ worden door de statische host uitgeleverd',
+    bestand: 'scripts/publiek-artefact.mjs',
+    van: "  if (pad.includes('/')) return PUBLIEKE_MAPPEN.includes(pad.split('/')[0]);",
+    naar: "  if (pad.includes('/')) return true;",
+  },
+
+  /* ===================================================================== 15
+     PUBLICATIEPOORTEN, HET MECHANISME — HET PAD UITSLUITEN IS NIET DE INHOUD
+     UITSLUITEN.
+
+     `railpackExclude()` zet per intern wortelpad twee posten in de lijst: het
+     pad zelf en, als het een map is, `<map>/**`. Zonder die tweede post staat
+     de map in de uitsluitlijst en worden de bestanden eronder alsnog in de
+     bouwcontext gezet. De lijst leest dan als bescherming die er niet is —
+     dezelfde fout die `scripts/release/beheerpoort.mjs` bij de maprecursie
+     beschrijft.
+
+     DEZE MUTATIE IS APART GEREGISTREERD OMDAT ZIJ EEN ANDERE BUNDEL VRAAGT, en
+     dat is gemeten en niet aangenomen. Op 5 december 2026 met de mutant
+     geplaatst:
+       publiek-artefact.test.mjs   2 van 4 groen → VANGT HEM (controle 4 van de
+                                   poort en 'elke interne MAP wordt met haar
+                                   inhoud uitgesloten')
+       beheerpoort.test.mjs        23 van 23 groen → VANGT HEM NIET; die bundel
+                                   plant de maprecursie in een eigen
+                                   railpack-bron en raakt de generator niet
+     Zonder de mutant: 4 van 4 groen. */
+  {
+    id: 'M63-16', groep: 'kritiek', bundels: ['publiekartefact'],
+    waarom: 'de maprecursie verdwijnt uit de uitsluitlijst: de interne map staat erin, de bestanden '
+      + 'eronder belanden alsnog in de bouwcontext',
+    bestand: 'scripts/publiek-artefact.mjs',
+    van: '    if (isMap(p)) uit.push(`${p}/**`);',
+    naar: '    if (false) uit.push(`${p}/**`);',
+  },
 ];
 
 /**
@@ -303,6 +478,24 @@ export const KLASSEN_63_BUNDELS = {
      Zie de toelichting bij M63-10 en M63-11 voor de getallen. */
   ctanulmeting: 'scripts/seo/test/cta-nulmeting.test.mjs',
   conversieintegratie: 'scripts/seo/test/integratie-duurzaamheid.test.mjs',
+
+  /* ---------------------------------------------------------------------------
+     DE DRIE BUNDELS VAN 5 DECEMBER 2026 — bij de klassen ZOEKINTENTIE,
+     GEOGRAFISCHE KOPPELINGEN en PUBLICATIEPOORTEN.
+
+     `zoekintentie` en `publiekartefact` zijn NIEUW, en alleen omdat er geen
+     bundel bestond die de mutatie op de eigenschap zelf ving: de zoekintentie
+     werd alleen zijdelings geraakt door een reproduceerbaarheidstoets, en de
+     publicatiepoort had geen eigen bundel. `netbeheerderafleiding` en
+     `beheerpoort` zijn BESTAANDE bundels; bij die twee is alleen de
+     registratie bijgekomen.
+
+     Alle vier zijn nagemeten door de mutant te PLAATSEN en de bundel te
+     draaien. De getallen staan bij de mutaties M63-12 tot en met M63-16. */
+  zoekintentie: 'scripts/seo/test/zoekintentie.test.mjs',
+  netbeheerderafleiding: 'scripts/rapport/test/netbeheerder-intelligence.test.mjs',
+  publiekartefact: 'scripts/test/publiek-artefact.test.mjs',
+  beheerpoort: 'scripts/release/test/beheerpoort.test.mjs',
 };
 
 /* ============================================================================
@@ -326,22 +519,38 @@ export const KLASSEN_63_ONGEDEKT = [
      werkboom geplaatst, op hun bundel gedraaid en teruggedraaid, en beide
      worden GEDOOD. De getallen staan bij de mutaties zelf.
 
-     DE VIJF HIERONDER BLIJVEN, met hun oorspronkelijke grond. Een klasse uit
+     OP 5 DECEMBER 2026 ZIJN ER DRIE MEER AFGEGAAN: ZOEKINTENTIE,
+     GEOGRAFISCHE KOPPELINGEN EN PUBLICATIEPOORTEN.
+     ------------------------------------------------------------------------
+     Hun gronden zijn weggenomen en niet omzeild, en elk van de drie is met
+     een GEPLAATSTE mutant nagemeten:
+
+       Zoekintentie             had als grond dat de intentie in de
+                                SEO-classificatie zit. Er bestond geen bundel
+                                die haar eigenschap mat — alleen een
+                                reproduceerbaarheidstoets die elke wijziging in
+                                de generator vangt. `zoekintentie.test.mjs`
+                                meet nu beide armen van de koppeling naar
+                                `nationaal-doel.json`; M63-12 en M63-13 vallen
+                                er elk op een andere arm.
+       Geografische koppelingen had als grond dat de bundel niet was
+                                vastgesteld omdat de laag meerdere afnemers
+                                heeft. Die is nu gemeten: van de drie
+                                kandidaten vangt alleen
+                                `netbeheerder-intelligence.test.mjs` M63-14; de
+                                twee andere lieten hem leven.
+       Publicatiepoorten        had als grond dat de poort `railpack.json` en
+                                de gevolgde boom leest en in een wegwerpkopie
+                                zonder git-index iets anders meet. De
+                                kopieerstap van `scripts/mutatieproef.mjs`
+                                kopieert nu `railpack.json` en `docs` en legt
+                                een git-indexspiegel in de kopie; M63-15 en
+                                M63-16 draaien daarop.
+
+     DE TWEE HIERONDER BLIJVEN, met hun oorspronkelijke grond. Een klasse uit
      deze lijst halen is alleen eerlijk nadat de mutatieproef over die klasse
      is gedraaid en de mutant dood is — niet omdat de reden oud klinkt.
      ==================================================================== */
-  {
-    klasse: 'Zoekintentie',
-    waarom: 'zelfde grond: de zoekintentie zit in de SEO-classificatie '
-      + '(`scripts/seo/classificeer.mjs`, `data/seo/paginaclassificatie.json`).',
-  },
-  {
-    klasse: 'Geografische koppelingen',
-    waarom:
-      'de koppeling gemeente → netbeheerder zit in `netbeheerderVoor()`. Een mutatie daarop is te '
-      + 'maken, maar de bundel die hem zou vangen is nog niet vastgesteld: de laag heeft meerdere '
-      + 'afnemers en een mutatie zonder nagemeten bundel levert een overlever op die als gat leest.',
-  },
   {
     klasse: 'Scheduler',
     waarom:
@@ -357,13 +566,5 @@ export const KLASSEN_63_ONGEDEKT = [
       + 'rapporteert 9 PASS, 1 NAAD, 0 GAT. Een MUTATIE op de graaf zou een andere vraag stellen — '
       + 'vangen de toetsen een verbroken schakel — en dat vraagt eerst een bundel die de hele keten '
       + 'draait. Die bestaat nog niet.',
-  },
-  {
-    klasse: 'Publicatiepoorten',
-    waarom:
-      '`scripts/publiek-artefact.mjs` is zelf een poort met acht controles en hij staat op PASS met '
-      + '865 publieke en 1.220 interne bestanden. Een mutatie erop is zinvol, maar hij leest '
-      + '`railpack.json` en de gevolgde boom; in een wegwerpkopie zonder git-index meet hij iets '
-      + 'anders dan in de echte boom. Dat vraagt een aanpassing van de kopieerstap van het harnas.',
   },
 ];
