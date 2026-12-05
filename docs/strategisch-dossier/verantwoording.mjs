@@ -1,0 +1,1108 @@
+/* ============================================================================
+   §5 — DE VOLLEDIGE VERANTWOORDING VAN DE 303 GATEN
+   ----------------------------------------------------------------------------
+   §5 vraagt per gat precies één van vijf uitkomsten, met bewijs:
+
+     AANTOONBAAR_OPGELOST · DUBBEL · ZELF_UITVOERBAAR_OPEN ·
+     EXTERN_GEBLOKKEERD · NIET_VAN_TOEPASSING
+
+   en een zesde die deze ronde erbij hoort, omdat twaalf andere pakketten
+   gelijktijdig aan dezelfde gaten werken: BELEGD_BIJ_ANDER_PAKKET.
+
+   ─────────────────── WAAROM DIT GEEN DOCUMENT MAG ZIJN ──────────────────────
+   Een classificatie in proza veroudert stil. Dat is in deze repository geen
+   vermoeden: NET-01 en GEO-01 stonden op GEDEELTELIJK met een bewijsveld dat
+   zei dat er werk lag, terwijl dat werk al gedaan was. Twee van de
+   eenentwintig, in één ronde.
+
+   Daarom draagt elke regel hier een SONDE: een machinale controle die bij het
+   draaien wordt UITGEVOERD. Zegt de regel "opgelost" en zegt de sonde nee, dan
+   is de classificatie rood — niet de code. Zegt de regel "open" en zegt de
+   sonde dat het gat gedicht is, dan is zij óók rood. Dat tweede geval is het
+   belangrijkste: het is precies hoe NET-01 en GEO-01 te laat werden gevonden.
+
+   Een sonde kent drie uitkomsten: `true`, `false` en `null`. `null` betekent
+   NIET GEMETEN — een sonde die niet kon draaien, bijvoorbeeld omdat git
+   ontbreekt. Dat is niet hetzelfde als `false`, en het mag ook niet als `false`
+   worden gelezen; een stille nul zou een onbekende stand in een uitspraak
+   veranderen.
+
+   ──────────────────────── VIER SOORTEN GROND ────────────────────────────────
+   `grondsoort` zegt waar de grond VANDAAN komt, want dat bepaalt hoe stevig
+   hij is. Gemeten op 5 december 2026 staat de verdeling op 60 · 196 · 33 · 14 —
+   zij stond op 47 · 209 voordat `gaten/nameting.mjs` dertien terugmeldregels
+   tegen de code legde en er acht weersprak:
+
+     CODEMETING      — in deze sessie op de code of de artefacten gemeten, met
+                       de sonde die die meting in elke run herhaalt.
+     TERUGMELDKETEN  — afgeleid uit de terugmeldregisters: de ronde die het
+                       cluster bezat heeft het NIET teruggemeld, en haar
+                       integratiecommit staat in de historie. Dat is een
+                       verwijzing naar een commit, en geen codemeting. DEZE
+                       GROND IS DE ZWAKSTE VAN DE VIER, en hoe zwak is gemeten:
+                       van dertien nagemeten regels weerspraken ACHT de keten.
+                       Zie `gaten/nameting.mjs`; de 190 andere staan daar als
+                       niet nagemeten geteld, en dat is geen uitspraak over hen.
+     DOSSIER         — overgenomen uit `externe-blokkades.md`, dat de 33
+                       niet-zelfstandige clusters één voor één aan §26 heeft
+                       gelegd.
+     REGISTER        — rechtstreeks uit `register.json`: de 14 gaten die bij
+                       het ontdubbelen in een ander cluster zijn opgegaan
+                       dragen hun eigen formulering, requirements, onderdeel en
+                       §5-soort uit dat bestand.
+
+   Deze module VERHOOGT GEEN ENKELE STATUS en schrijft niets weg. Een gat gaat
+   dicht door de reparatie en de meting die erbij hoort, niet doordat hier een
+   woord naast komt te staan.
+
+   Draaien: node docs/strategisch-dossier/verantwoording.mjs [--json]
+   ========================================================================== */
+
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { zonderCommentaar, zonderTekenreeksen } from '../../scripts/qa/statisch.mjs';
+import { CLUSTERS, REGISTER, indexeer, boekhouding, volledigCluster } from './gaten/herkomst.mjs';
+/* ============================================================================
+   DE NAMETING STAAT IN EEN EIGEN MODULE, EN ZIJ GAAT HIER VOOR
+   ----------------------------------------------------------------------------
+   `gaten/nameting.mjs` heeft twaalf gaten waarvan de uitkomst op de
+   TERUGMELDKETEN rustte, in deze sessie tegen de code gelegd. Zeven van die
+   twaalf weerspreken die keten. Haar regels gaan hieronder VOOR op de afleiding
+   uit de rondes en voor op de twee tabellen in dit bestand: een codemeting
+   verslaat een commitverwijzing, altijd.
+
+   Zij staat in een eigen bestand omdat de afhankelijkheid één kant op moet
+   lopen — nameting.mjs leest `herkomst.mjs` en de matrix, en weet van dit
+   bestand niets. Haar twee sondesoorten worden hier BIJGESCHAKELD en niet
+   nagebouwd.
+   ========================================================================== */
+import { NAMETING, SONDESOORTEN_EXTRA, UITKOMSTEN as NAMETINGUITKOMSTEN } from './gaten/nameting.mjs';
+/* De matrix wordt hier UITSLUITEND GELEZEN, voor de vraag welk requirement geen
+   gat draagt. Deze module verzet geen status; de toets bewijst dat door op de
+   code -- commentaar en tekenreeksen eruit -- te zoeken op een statuszetting. */
+import { REQUIREMENTS } from './requirements.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+/* ─────────────────────────────── de klassen ────────────────────────────── */
+
+export const KLASSEN = {
+  AANTOONBAAR_OPGELOST: {
+    sleutel: 'AANTOONBAAR_OPGELOST',
+    wat: 'het gat is gedicht en er is een commit of een toets die dat aanwijst',
+    open: false,
+    vraagt_bewijs: true,
+  },
+  DUBBEL: {
+    sleutel: 'DUBBEL',
+    wat: 'hetzelfde gat staat onder een ander id of in een ander cluster',
+    open: false,
+    vraagt_bewijs: true,
+  },
+  ZELF_UITVOERBAAR_OPEN: {
+    sleutel: 'ZELF_UITVOERBAAR_OPEN',
+    wat: 'het gat staat open, niemand anders is eigenaar, en het hoort hier gebouwd te worden',
+    open: true,
+    vraagt_bewijs: false,
+  },
+  EXTERN_GEBLOKKEERD: {
+    sleutel: 'EXTERN_GEBLOKKEERD',
+    wat: 'een externe toegang, een juridische toestemming of een bevoegd besluit ontbreekt aantoonbaar',
+    open: true,
+    vraagt_bewijs: true,
+  },
+  NIET_VAN_TOEPASSING: {
+    sleutel: 'NIET_VAN_TOEPASSING',
+    wat: 'de uitkomst is het juiste antwoord en verdwijnt niet door er werk in te stoppen',
+    open: false,
+    vraagt_bewijs: true,
+  },
+  BELEGD_BIJ_ANDER_PAKKET: {
+    /* DE ZESDE, en zij staat er omdat de vijf van §5 haar niet dekken. Deze
+       ronde draait dertien pakketten gelijktijdig. Een gat dat bij een ander
+       pakket ligt is niet opgelost, niet dubbel, niet extern geblokkeerd en
+       niet van de orde — en het hier als ZELF_UITVOERBAAR_OPEN opschrijven zou
+       twee pakketten hetzelfde bestand laten aanraken.
+
+       HAAR BEWIJS IS DE PAKKETNAAM, niet een commit: er is nog niets om naar
+       te verwijzen. Daarom staat `vraagt_bewijs` hier op false en toetst
+       `verantwoord()` in plaats daarvan of de genoemde pakketnaam bestaat. */
+    sleutel: 'BELEGD_BIJ_ANDER_PAKKET',
+    wat: 'het gat staat open en een ander pakket van deze ronde bezit het onderwerp',
+    open: true,
+    vraagt_bewijs: false,
+  },
+};
+
+/** De dertien pakketten van deze ronde. `gaten-303` is dit pakket zelf. */
+export const PAKKETTEN = Object.freeze([
+  'negen-commerciele-ingangen',
+  'geo-seo-datalaag',
+  'rapportkwaliteit',
+  'security-en-release',
+  'feature-flags-en-dashboard',
+  'initiatieven-en-subsidies',
+  'scheduler-en-actualisatie',
+  'authority',
+  'browseracceptatie-en-firefox',
+  'gemeentepaginas',
+  'mutatieklassen',
+  'directiebesluiten',
+  'gaten-303',
+]);
+
+/** De vijf uitsluitingen van §26: hiermee mag een blokkade NIET worden onderbouwd. */
+export const UITSLUITINGEN_26 = Object.freeze([
+  { naam: 'omvangrijke reparatie', patroon: /omvangrijke reparatie|grote reparatie|te groot om/i },
+  { naam: 'architectuurkeuze', patroon: /architectuurkeuze|architectuurbesluit/i },
+  { naam: 'ontbrekende lokale implementatie', patroon: /ontbrekende lokale implementatie|nog niet gebouwd/i },
+  { naam: 'veel gewijzigde bestanden', patroon: /veel bestanden|groot aantal bestanden/i },
+  { naam: 'langdurige testsuite', patroon: /langdurige testsuite|trage suite|duurt te lang/i },
+]);
+
+/* ──────────────────────────────── de sondes ────────────────────────────── */
+
+const bron = (pad) => (existsSync(resolve(WORTEL, pad)) ? readFileSync(resolve(WORTEL, pad), 'utf8') : null);
+
+/** Uitslag per sha, zodat één git-aanroep per commit volstaat. */
+const voorouders = new Map();
+
+/** Een gevonden treffer, om een boomdoorloop vroeg te kunnen afbreken. */
+class Gevonden extends Error {}
+
+/**
+ * De sondesoorten. Elk geeft `true`, `false` of `null`.
+ *
+ * CODE en CODE_STRIKT verschillen in hoeveel er wordt weggehaald, en dat
+ * onderscheid is hier met reden:
+ *
+ *   · CODE haalt alleen COMMENTAAR weg. Een `case 'herverwerk':` is code, ook
+ *     al staat de naam in een tekenreeks — de tekenreeks IS daar het gedrag.
+ *   · CODE_STRIKT haalt commentaar EN tekenreeksen weg. Dat is wat je nodig
+ *     hebt als de naam ook in een beschrijvend veld kan staan. De toets op
+ *     `gedeeltelijk.mjs` werd op precies dat punt rood op zijn eigen
+ *     bewijsmateriaal: de tekst "nul writeFileSync" las als een schrijfactie.
+ */
+export const SONDESOORTEN = {
+  /* DE SOORTEN VAN DE NAMETING ERBIJ. Zij staan vooraan zodat een naam die
+     hieronder ook bestaat, de versie van dit bestand houdt — een nameting mag
+     een bestaande meting niet stil vervangen. */
+  ...SONDESOORTEN_EXTRA,
+  CODE: ({ pad, patroon }) => {
+    const b = bron(pad);
+    if (b === null) return false;
+    return new RegExp(patroon).test(zonderCommentaar(b));
+  },
+  CODE_STRIKT: ({ pad, patroon }) => {
+    const b = bron(pad);
+    if (b === null) return false;
+    return new RegExp(patroon).test(zonderTekenreeksen(zonderCommentaar(b)));
+  },
+  AFWEZIG_IN_CODE: ({ pad, patroon }) => {
+    const b = bron(pad);
+    if (b === null) return false;
+    return !new RegExp(patroon).test(zonderCommentaar(b));
+  },
+  TEKST: ({ pad, patroon }) => {
+    const b = bron(pad);
+    if (b === null) return false;
+    return new RegExp(patroon).test(b);
+  },
+  /* Voor een .md, .json of .xml: daar is "commentaar eruit" zinloos en soms
+     schadelijk. `zonderCommentaar()` haalt `/* … *\/` weg, en dat kan in een
+     document gewone tekst zijn. */
+  AFWEZIG_IN_TEKST: ({ pad, patroon }) => {
+    const b = bron(pad);
+    if (b === null) return false;
+    return !new RegExp(patroon).test(b);
+  },
+  /* ──────────────────── OVER DE UITGELEVERDE ARTEFACTEN ──────────────────
+     Sommige gaten gaan niet over code maar over wat er in de 450 pagina's
+     STAAT. "De parameter bestaat maar wordt nergens gevuld" is in de
+     generator niet te meten — daar staat hij juist wél — maar in de
+     uitgeleverde HTML wel. Deze sonde leest elke .html in de boom en geeft
+     `true` zolang het patroon er NERGENS in staat: het gebrek bestaat nog. */
+  AFWEZIG_IN_ARTEFACTEN: ({ patroon }) => {
+    const re = new RegExp(patroon);
+    const over = ['node_modules', '.git', 'uitvoer', 'intelligence', '.sync', 'coverage'];
+    let gezien = 0;
+    const zoek = (map) => {
+      for (const item of readdirSync(map, { withFileTypes: true })) {
+        if (item.name.startsWith('.')) continue;
+        const pad = resolve(map, item.name);
+        if (item.isDirectory()) { if (!over.includes(item.name)) zoek(pad); continue; }
+        if (!item.name.endsWith('.html')) continue;
+        gezien += 1;
+        if (re.test(readFileSync(pad, 'utf8'))) throw new Gevonden();
+      }
+    };
+    try {
+      zoek(WORTEL);
+    } catch (e) {
+      if (e instanceof Gevonden) return false;
+      throw e;
+    }
+    /* GEEN PAGINA GEZIEN IS NIET GEMETEN. Een boom zonder HTML zou anders als
+       "het gebrek bestaat nog" lezen, en dat is een uitspraak over niets. */
+    return gezien === 0 ? null : true;
+  },
+  BESTAAT: ({ pad }) => existsSync(resolve(WORTEL, pad)),
+  /* De spiegel, en zij is niet overbodig. Een open gat van de vorm "deze module
+     bestaat niet" heeft een sonde nodig die WAAR is zolang het gat er is. Met
+     `BESTAAT` zou die regel altijd onwaar lezen en als tegenstrijdig worden
+     gemeld — een poort die rood staat op een correcte stand. */
+  BESTAAT_NIET: ({ pad }) => !existsSync(resolve(WORTEL, pad)),
+  COMMIT: ({ sha }) => {
+    /* ONTHOUDEN PER SHA. Tweehonderd regels verwijzen naar drie
+       integratiecommits; zonder deze cache start dit script git tweehonderd
+       keer en duurt de toets tien seconden in plaats van één. */
+    if (voorouders.has(sha)) return voorouders.get(sha);
+    let uit;
+    try {
+      execFileSync('git', ['merge-base', '--is-ancestor', sha, 'HEAD'], { cwd: WORTEL, stdio: 'ignore' });
+      uit = true;
+    } catch (e) {
+      /* Een commit die GEEN voorouder is, is een gemeten onwaarheid. Maar een
+         git dat niet draait of een boom zonder historie is NIET GEMETEN, en dat
+         is een derde uitkomst. */
+      uit = e && e.status === 1 ? false : null;
+    }
+    voorouders.set(sha, uit);
+    return uit;
+  },
+};
+
+export function draaiSonde(sonde) {
+  if (!sonde) return null;
+  const fn = SONDESOORTEN[sonde.soort];
+  if (!fn) return null;
+  try {
+    return fn(sonde);
+  } catch {
+    return null;
+  }
+}
+
+/* ───────────────────── de commits van de drie rondes ───────────────────── */
+
+export const RONDECOMMITS = Object.freeze({
+  1: { sha: '56f12613', wat: 'integratie: tien werkstromen, 68 clusters, en zes naden met dezelfde oorzaak' },
+  2: { sha: '63144c97', wat: 'integratie ronde 2: 50 clusters erbij, en de API-bouwpoort ving een echte contractdrift' },
+  3: { sha: '4c9fe8a3', wat: 'Ronde 3 binnen, en veertien naden dicht -- vijf toetsen waren ankers geworden' },
+});
+
+/* ============================================================================
+   DE 33 NIET-ZELFSTANDIGE CLUSTERS — §26, één voor één
+   ----------------------------------------------------------------------------
+   `externe-blokkades.md` heeft deze 33 aan §26 gelegd en kwam op A 21 echt
+   extern, B 6 met een lokale helft, C 6 geen gat. Die telling is hier
+   overgenomen MET één gemeten afwijking, en die staat erbij:
+
+   G-482ef1a1 (geen schrijfbevoegdheid op een echt CRM) staat in dat document
+   TWEE keer — in A1 als ontbrekende accounttoegang en in C als permanente
+   uitkomst. De telling 21/6/6 kan daarom alleen kloppen als hij in C wordt
+   geteld. §26 vraagt de GEMETEN blokkade, en die is er: `CRM_MODUS=live` is
+   verboden. Hij staat hier dus onder EXTERN_GEBLOKKEERD, waardoor A 22 wordt
+   en C 4 — bij een ongewijzigd totaal van 33.
+   ========================================================================== */
+
+const EXTERN = (grond, sonde) => ({ klasse: 'EXTERN_GEBLOKKEERD', grond, grondsoort: 'DOSSIER', sonde });
+
+export const NIET_ZELFSTANDIG = {
+  /* A1 · ontbrekende sleutel of accounttoegang */
+  'G-6c382d4b': EXTERN('de EP-Online-sleutel `RAPPORT_EP_ONLINE_SLEUTEL` is in het activeringsregister '
+    + 'voorbereid en niet gezet; een sleutelaanvraag bij RVO is een handeling bij een externe partij',
+  { soort: 'CODE', pad: 'scripts/activeringsdiensten.mjs', patroon: 'RAPPORT_EP_ONLINE_SLEUTEL' }),
+  'G-af4edfb2': EXTERN('de maildienstsleutel ontbreekt: de mailadapter weigert zonder `RESEND_API_KEY` '
+    + 'met `niet_geconfigureerd`, en het leadeindpunt is niet bereikbaar',
+  { soort: 'CODE', pad: 'api/adapters/mail.js', patroon: 'RESEND_API_KEY' }),
+  'G-928e2b06': EXTERN('het echte leadeindpunt staat op dashboard.vibeenergy.nl en heeft geen lees-, '
+    + 'verwijder- of archiefroute; er is geen toegang',
+  { soort: 'CODE', pad: 'api/adapters/crm.js', patroon: 'dashboard\\.vibeenergy\\.nl' }),
+  'G-2ba3e154': EXTERN('historische GSC-exports ontbreken: `gsc_inventaris._status` staat op NOT_AVAILABLE '
+    + 'met 0 URL\'s, en een export vraagt accounttoegang',
+  { soort: 'TEKST', pad: 'data/seo/historische-urls.json', patroon: 'NOT_AVAILABLE' }),
+  'G-d573064f': EXTERN('het GA4-propertytype is een eigenaarsbesluit; zonder GTM-toegang is niet vast te '
+    + 'stellen of er een property achter de container hangt',
+  { soort: 'BESTAAT', pad: 'scripts/seo/analytics/oauth-contract.mjs' }),
+  'G-85313b6c': EXTERN('de rotatie zelf uitvoeren en de oude sleutel intrekken vraagt productiebevoegdheid; '
+    + 'het runbook bestaat en de handeling is uitgesloten',
+  { soort: 'BESTAAT', pad: 'scripts/release/rotatie.mjs' }),
+
+  /* A1-afwijking · in het dossier ook onder C geteld */
+  'G-482ef1a1': EXTERN('`CRM_MODUS=live` mag niet worden gezet, dus is er geen schrijfbevoegdheid op een '
+    + 'echt CRM. Het dossier telt dit cluster óók in categorie C, met de grond dat de testadapter de '
+    + 'voorgeschreven werkwijze is; de BLOKKADE is gemeten en daarom staat hij hier',
+  { soort: 'CODE', pad: 'api/adapters/crm.js', patroon: 'CRM_MODUS' }),
+
+  /* A2 · ontbrekende juridische toestemming — tien gemeten weigeringen in de code zelf */
+  'G-fa98f951': EXTERN('openbare herpublicatie en SEO-pagina\'s met brongegevens van de Capaciteitskaart: '
+    + '`COMMERCIELE_HERPUBLICATIE` en `SEO_PAGINA` staan op GEWEIGERD met de grond "GEEN TOESTEMMING GEMETEN"',
+  { soort: 'CODE', pad: 'scripts/rapport/capaciteit/bron.mjs', patroon: 'GEWEIGERD' }),
+  'G-73f10fd4': EXTERN('Capacity Intelligence op een openbare pSEO-pagina vraagt een herpublicatierecht dat '
+    + 'niet is gemeten; de poort weigert met de voorwaarde "geen cijfer, geen kleur"',
+  { soort: 'CODE', pad: 'scripts/rapport/capaciteit/bron.mjs', patroon: 'SEO_PAGINA' }),
+  'G-e5dbf0c4': EXTERN('historische opslag en momentopname van de Capaciteitskaart staan beide op '
+    + 'ONBEVESTIGD met de grond dat de bron er niets over zegt',
+  { soort: 'CODE', pad: 'scripts/rapport/capaciteit/bron.mjs', patroon: 'ONBEVESTIGD' }),
+  'G-83154abb': EXTERN('hergebruik van energielabels in een commercieel klantrapport: het registerrecord '
+    + 'geeft geen open licentie, dus staat `ep_online.klantrapport` op false',
+  { soort: 'CODE', pad: 'scripts/rapport/bronnen.mjs', patroon: 'klantrapport' }),
+  'G-916e0009': EXTERN('de 28 gemeten subsidiebedragen mogen niet openbaar: er is geen licentieverklaring '
+    + 'van RVO gemeten, dus staat `rvo_subsidies.publiek` op false',
+  { soort: 'CODE', pad: 'scripts/rapport/bronnen.mjs', patroon: 'publiek' }),
+  'G-88ac259d': EXTERN('openbare herpublicatie van de letterlijke voorwaardenteksten van zes netbeheerders '
+    + 'vraagt toestemming van elk van hen; niet gemeten',
+  { soort: 'BESTAAT', pad: 'data/netbeheerders/transportvormen.json' }),
+  'G-ef0cf441': EXTERN('het transportvormenregister heeft geen post in `RECHTEN`, dus komt de licentiepoort '
+    + 'op ONBEVESTIGD uit en kan het product niet op rechtmatig bewijs rusten',
+  { soort: 'CODE_STRIKT', pad: 'scripts/authority/producten/licentiepoort.mjs', patroon: 'BUITEN_RECHTEN' }),
+  'G-47eebacd': EXTERN('een `RECHTEN`-post voor dat register vaststellen is een directiebesluit over het '
+    + 'gebruiksrecht; het registerbestand draagt op de wortel geen licentieveld',
+  { soort: 'CODE_STRIKT', pad: 'scripts/authority/producten/licentiepoort.mjs', patroon: 'BUITEN_RECHTEN' }),
+  'G-a1ef9e4d': EXTERN('het conceptbeleid definitief vaststellen als AVG-beleid is uitdrukkelijk verboden: '
+    + 'neem geen definitieve juridische besluiten namens de directie',
+  { soort: 'TEKST', pad: 'docs/RELEASE-VOORWAARDEN.md', patroon: 'V11' }),
+  'G-b56f2cc8': EXTERN('een juridische beoordeling van het verplichtingenregister door een bevoegde partij '
+    + 'ontbreekt; alle 13 verplichtingen dragen een niet-lege `niet_vastgesteld`',
+  { soort: 'TEKST', pad: 'data/wetgeving/verplichtingen.json', patroon: 'niet_vastgesteld' }),
+
+  /* A3 · structureel onbeschikbare externe bron */
+  'G-ed41bc5e': EXTERN('TenneT is een leeg omhulsel: 0 van de 39 transportvormen noemt tennet en het enige '
+    + 'informatierecord gaf HTTP 403, gemeten via curl en via fetch',
+  { soort: 'TEKST', pad: 'data/netbeheerders/transportvormen.json', patroon: '403' }),
+  'G-0a8beace': EXTERN('TenneT als bron is niet gemeten: het register meldt in `_niet_vastgesteld` dat '
+    + 'tennet.eu op een gewone GET HTTP 403 geeft',
+  { soort: 'TEKST', pad: 'data/netbeheerders/transportvormen.json', patroon: '_niet_vastgesteld' }),
+  'G-b1341325': EXTERN('de leesbare wetsartikel-URL is niet machinaal te verifiëren: een WAF of '
+    + 'JS-challenge staat ertussen, en het register zet zelf `leesbare_url_gemeten: false`',
+  { soort: 'CODE_STRIKT', pad: 'scripts/authority/producten/wetgevingsmonitor.mjs', patroon: 'leesbare_url_gemeten' }),
+
+  /* A4 · een besluit dat alleen de directie kan nemen */
+  'G-fa3833fe': EXTERN('zestien van de 32 posten van de prijsstaffel staan op ONTBREEKT. Een bedrag is niet '
+    + 'te meten, alleen vast te stellen; vier verplichte velden wachten op een besluit',
+  { soort: 'TEKST', pad: 'data/prijzen/prijsstaffels.json', patroon: 'ONTBREEKT|goedkeuring' }),
+  'G-a31824b2': EXTERN('de 349 hero-CTA\'s van de regio-as naar /aanvraag verleggen is een commercieel '
+    + 'besluit over de conversieroute van een hele as, en is als zodanig vastgelegd',
+  { soort: 'CODE', pad: 'scripts/seo/lib/conversiepropositie.mjs', patroon: 'aanvraag' }),
+
+  /* B · gedeeltelijk extern; de lokale helft is belegd */
+  'G-f8e45687': {
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'scheduler-en-actualisatie', grondsoort: 'DOSSIER',
+    grond: 'een back-up naar een EXTERNE bestemming vraagt een bestemming en een sleutel, maar de back-up '
+      + 'naar een tweede LOKALE bestemming met de volledige herstelproef erop is zelfstandig uitvoerbaar; '
+      + 'het dossier belegt die helft bij de automatiseringsstroom',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/release/opslagbackup.mjs' },
+  },
+  'G-9a4d5554': {
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'browseracceptatie-en-firefox', grondsoort: 'DOSSIER',
+    grond: 'de browserreis "Portefeuillerapportage" bestaat niet. Een reis SCHRIJVEN is lokaal werk en een '
+      + 'vlag lokaal aanzetten ook; §26 sluit een ontbrekende lokale implementatie uit als blokkade',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/browsertest-twaalf.mjs' },
+  },
+  'G-302df785': {
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'browseracceptatie-en-firefox', grondsoort: 'DOSSIER',
+    grond: 'browseracceptatie van de niveauovergangen: het beheerscherm bestaat en de niveauroutes zitten '
+      + 'erachter, dus is het ontbreken van de reis een ontbrekende lokale implementatie',
+    sonde: { soort: 'BESTAAT', pad: 'beheer/index.html' },
+  },
+  'G-ed3998b7': {
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'rapportkwaliteit', grondsoort: 'DOSSIER',
+    grond: 'de visuele controle van elke PDF-pagina vraagt een mens, maar het VISUELE ARTEFACT van elke '
+      + 'bladzijde is lokaal te maken — en zonder dat artefact kan die mens niet kijken',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/rapport/bladkeuring.mjs' },
+  },
+  'G-13b4726d': {
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'rapportkwaliteit', grondsoort: 'DOSSIER',
+    grond: 'een aangeleverde objectlijst wordt niet bewaard. De bewaartermijn en de grondslag zijn '
+      + 'juridisch, maar de CODE die een versie bewaart, de termijn afdwingt en bij verval verwijdert is '
+      + 'lokaal te bouwen en lokaal te toetsen',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/rapport/portefeuille.mjs' },
+  },
+  'G-acb771cd': {
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'security-en-release', grondsoort: 'DOSSIER',
+    grond: 'het beheerscherm in productie bereikbaar maken is een hostingbesluit, maar `railpack.json` '
+      + 'sluit `beheer/**` uit en de drie varianten staan al vast; wat ontbreekt is een POORT die meet of '
+      + 'de gekozen variant klopt vóór een uitrol, en dat is lokaal',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/release/beheerpoort.mjs' },
+  },
+
+  /* C · geen gat maar een permanente uitkomst */
+  'G-0d4951e1': {
+    klasse: 'NIET_VAN_TOEPASSING', grondsoort: 'DOSSIER',
+    grond: 'het §18-kanaal SEO-pagina\'s staat op 0 gepubliceerd, en dat IS de naleving: §24 zegt '
+      + 'letterlijk "publiceer niet zelfstandig". Nul gepubliceerd verdwijnt niet door er werk in te stoppen',
+    sonde: { soort: 'CODE_STRIKT', pad: 'scripts/seo/pseo/besluit.mjs', patroon: 'WACHT_OP_VRIJGAVE' },
+  },
+  'G-18c03096': {
+    klasse: 'NIET_VAN_TOEPASSING', grondsoort: 'DOSSIER',
+    grond: 'de 8 goedgekeurde kandidaten staan op WACHT_OP_VRIJGAVE omdat publiceren een menselijk '
+      + 'vrijgavemoment vraagt; het vrijgavescript staat met opzet buiten de keten',
+    sonde: { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/bouw.mjs', patroon: 'vrijgeven-r31' },
+  },
+  'G-fa07b347': {
+    klasse: 'NIET_VAN_TOEPASSING', grondsoort: 'DOSSIER',
+    grond: 'welke lezing van het aantal geldt (78 kandidaten of 8 publicatiegerede pagina\'s) is met opzet '
+      + 'bij een mens gelegd; het register toont beide lezingen en dat is het ontwerp',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/seo/pseo/test/besluit.test.mjs' },
+  },
+  'G-bfdb0d50': {
+    klasse: 'NIET_VAN_TOEPASSING', grondsoort: 'DOSSIER',
+    grond: 'het monitoringsplan DRAAIEN tegen echte antwoordmachines is een verboden verzoek aan een '
+      + 'externe dienst; het PLAN als artefact is wel gemaakt en staat bij de geo-stroom',
+    sonde: { soort: 'BESTAAT', pad: 'scripts/geo/monitoringsplan.mjs' },
+  },
+
+  /* en de dubbeling die het dossier zelf benoemt */
+  'G-0adc9cb8': {
+    klasse: 'DUBBEL', dubbel_met: 'G-fa3833fe', grondsoort: 'DOSSIER',
+    grond: 'dezelfde ontbrekende beslissing als de prijsstaffel, hier vanuit §10 gezien: de '
+      + 'prijsconfiguratie draagt geen goedkeuring omdat de staffel niet is vastgesteld. '
+      + '`externe-blokkades.md` noemt dit zelf "dubbel met A4"',
+    sonde: null,
+  },
+};
+
+/* ============================================================================
+   DE 53 CLUSTERS DIE AAN HET BEGIN VAN RONDE 3 OPEN STONDEN
+   ----------------------------------------------------------------------------
+   Dit is de set waar het om gaat, en de enige waar een bewijsveld werkelijk
+   verouderd kan zijn: de rondes 1 en 2 hebben hun gaten gesloten en niet
+   teruggemeld, maar deze 53 zijn teruggemeld met een reden — en daarna heeft
+   ronde 3 er nog aan gewerkt.
+
+   DERTIEN VAN DE 53 BLEKEN GEDICHT. Elk met een commit uit de historie en een
+   sonde op de code die dat herhaalt. Twee bleken dubbel met een ander cluster
+   uit dezelfde set. De overige 38 staan open, en 37 daarvan liggen bij een
+   ander pakket van deze ronde.
+   ========================================================================== */
+
+const OPGELOST = (grond, sha, sonde) => ({
+  klasse: 'AANTOONBAAR_OPGELOST', grond, grondsoort: 'CODEMETING', commit: sha, sonde,
+});
+/**
+ * Belegd bij een ander pakket.
+ *
+ * DE GRONDSOORT HANGT AF VAN DE SONDE, en dat is geen formaliteit. Draagt de
+ * regel een sonde, dan is de stand in deze sessie op de code gemeten en
+ * beweegt hij mee zodra dat andere pakket het gat dicht. Draagt hij er geen,
+ * dan komt de grond uit de terugmelding van ronde 3 — met bestand en regel
+ * erbij, maar door MIJ niet nagemeten. Die twee mogen niet onder dezelfde naam
+ * staan; dan zou de ene de stevigheid van de andere lenen.
+ */
+const BELEGD = (pakket, grond, sonde = null) => ({
+  klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket, grond,
+  grondsoort: sonde ? 'CODEMETING' : 'TERUGMELDKETEN',
+  sonde,
+});
+
+export const RONDE3_SET = {
+  /* ── gedicht, met commit en sonde ─────────────────────────────────────── */
+  'G-231c2ac1': OPGELOST('"Gewonnen opdrachten" bestaat nu als eigen uitkomst: de gesprekstoestanden in '
+    + 'api/rapport/niveaus.js dragen GEWONNEN met een opdrachtwaarde, in plaats van AFGEROND te hergebruiken',
+  'b02827ee', { soort: 'CODE', pad: 'api/rapport/niveaus.js', patroon: 'GEWONNEN' }),
+
+  'G-fb7b0dda': OPGELOST('het subsidieblad kent een peildatum en toont geen verlopen bedragen meer als '
+    + 'actueel; de post() van de subsidiemodule draagt die datum',
+  '6af9b23f', { soort: 'CODE', pad: 'scripts/rapport/module-subsidies.mjs', patroon: 'peildatum' }),
+
+  'G-53984a03': OPGELOST('de bronafhankelijke actualisatiefrequentie uit BRONREGISTER stuurt de scheduler: '
+    + 'scheduler.mjs leest dat register in code',
+  '481f1ce6', { soort: 'CODE', pad: 'scripts/sync/scheduler/scheduler.mjs', patroon: 'BRONREGISTER' }),
+
+  'G-d3bade66': OPGELOST('het register van transportvormen is gekoppeld aan de gemeten gebiedsstand: '
+    + 'congestiegebiedUitspraak() bepaalt per vorm wat de gemeten stand voor dit gebied betekent, in plaats '
+    + 'van alleen op gemeentecode te selecteren',
+  'ae220b62', { soort: 'CODE_STRIKT', pad: 'scripts/rapport/netbeheerder-intelligence.mjs', patroon: 'congestiegebiedUitspraak' }),
+
+  'G-d2420756': OPGELOST('de configuratienaad is dicht: de dienstentabel staat in een eigen module die '
+    + 'scripts/activeer.mjs importeert, dus keurt de activeringsprocedure de namen die de adapter werkelijk leest',
+  '21586106', { soort: 'CODE', pad: 'scripts/activeer.mjs', patroon: 'activeringsdiensten' }),
+
+  'G-d0f3cdd4': OPGELOST('de herstelproef proeft de ECHTE opslagvorm: zij importeert actueleWaarde(), '
+    + 'stageerVersie() en bevestigVersie() uit de opslagmodule van de scheduler zelf in plaats van een '
+    + 'verzonnen vorm na te bouwen',
+  'f8471133', { soort: 'CODE_STRIKT', pad: 'scripts/release/herstelproef.mjs', patroon: 'actueleWaarde' }),
+
+  'G-e7252f1e': OPGELOST('de back-upstand in het dossier rust op de voorziening: releaseplan.md verwijst '
+    + 'naar opslagbackup.mjs en niet meer naar een gradatie zonder meting',
+  '50141656', { soort: 'TEKST', pad: 'docs/strategisch-dossier/releaseplan.md', patroon: 'opslagbackup' }),
+
+  'G-463a1770': OPGELOST('"volledige herverwerking" bestaat als eigen modus: de CLI draagt het geval '
+    + 'herverwerk en de scheduler boekt volledige_herverwerking in zijn verslag',
+  '183804a8', { soort: 'CODE', pad: 'scripts/sync/scheduler/cli.mjs', patroon: "case 'herverwerk'" }),
+
+  'G-4a0ba6e7': OPGELOST('een licentiewijziging is een eigen geval geworden met een publicatiepoort '
+    + 'erachter: detectie.mjs draagt LICENTIE met de standen NIEUW, VERDWENEN en GEWIJZIGD',
+  '569f46f4', { soort: 'CODE_STRIKT', pad: 'scripts/sync/scheduler/detectie.mjs', patroon: 'LICENTIEVELDEN' }),
+
+  'G-4f197304': OPGELOST('de twee §63-mutatieklassen CTA-nulmeting en Conversie-integratie staan niet meer '
+    + 'onder KLASSEN_63_ONGEDEKT; hun grond was een gelijktijdige meting en die is er',
+  '7d195cd4', { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/qa/mutatie-klassen-63.mjs', patroon: "KLASSEN_63_ONGEDEKT[\\s\\S]{0,9000}?'CTA-nulmeting'" }),
+
+  'G-d9c5bd42': OPGELOST('een schedulercyclus kan de Authority-actualisatie niet meer overslaan en toch '
+    + 'PASS heten: het verslag boekt authority_verversd uit de laag zelf',
+  '183804a8', { soort: 'CODE_STRIKT', pad: 'scripts/sync/scheduler/scheduler.mjs', patroon: 'authority_verversd' }),
+
+  'G-699bc068': OPGELOST('de ratel op de actualiteitsdatum stond op 35 pagina\'s zonder dateModified en '
+    + 'staat nu op 1 — wat overblijft is de nieuwshub zonder artikelen, een gemeten lege staat',
+  '4c9fe8a3', { soort: 'CODE', pad: 'scripts/seo/audit.mjs', patroon: 'RATEL_ZONDER_DATEMODIFIED\\s*=\\s*1\\b' }),
+
+  'G-88b54e9d': {
+    klasse: 'AANTOONBAAR_OPGELOST', grondsoort: 'CODEMETING', commit: null,
+    toets: 'docs/strategisch-dossier/test/gradatiepoort.test.mjs',
+    grond: 'de gradatieclaim van het eindrapport had geen meetlat. Die is in dit pakket gebouwd: '
+      + 'gradatiepoort.mjs legt elke laag die in gradatie A staat tegen de requirements van die laag in de '
+      + 'centrale matrix, en wordt rood zodra een laag een requirement onder LOKAAL_OPERATIONEEL draagt. '
+      + 'Gemeten op 5 december: drie van de vijf lagen in A dragen zo\'n requirement (SEO-03 en SEO-04 '
+      + 'GEDEELTELIJK, AUT-02 GEDEELTELIJK, AUTH-03 EXTERN_GEBLOKKEERD), en het eindrapport noemt die '
+      + 'uitzonderingen nu bij naam',
+    sonde: { soort: 'CODE_STRIKT', pad: 'docs/strategisch-dossier/gradatiepoort.mjs', patroon: 'GRADATIE_A' },
+  },
+
+  /* ── dubbel met een ander cluster uit dezelfde set ────────────────────── */
+  'G-e7103e4c': {
+    klasse: 'DUBBEL', dubbel_met: 'G-49693421', grondsoort: 'CODEMETING',
+    grond: 'hetzelfde gat als G-49693421: een voorbeeld van de overgang tussen de drie rapportageniveaus. '
+      + 'Beide clusters vragen een voorbeeldtaak met aangeleverde niveau-2-gegevens en noemen dezelfde '
+      + 'bestanden (scripts/rapport/cli.mjs en api/rapport/intern-niveaus.js); twee lezers hebben hetzelfde '
+      + 'gebrek in twee formuleringen opgeschreven',
+    sonde: null,
+  },
+  'G-ef5a67d7': {
+    klasse: 'DUBBEL', dubbel_met: 'G-bcde8858', grondsoort: 'CODEMETING',
+    grond: 'hetzelfde gat als G-bcde8858: /subsidies presenteert verstreken deadlines in de tegenwoordige '
+      + 'tijd en er is geen vervalpoort op die inhoud. G-bcde8858 schrijft het als §22-actualiteit, dit '
+      + 'cluster als vervalpoort; het defect en het bestand zijn dezelfde',
+    sonde: null,
+  },
+
+  /* ── open, en belegd bij een ander pakket ─────────────────────────────── */
+  'G-bb39b86f': BELEGD('geo-seo-datalaag', 'twee parallelle analyticslagen die elkaar niet kennen: de '
+    + 'TypeScript-laag onder intelligence/src/analytics en de mjs-laag onder scripts/seo/analytics. Beide '
+    + 'bestaan nog; samenvoegen raakt een schema met twee migraties en is daarmee het onderwerp van de '
+    + 'datalaag',
+  { soort: 'BESTAAT', pad: 'intelligence/src/analytics/gsc.ts' }),
+
+  'G-e5e7a550': BELEGD('rapportkwaliteit', 'het type corporatiebezit staat in de publieke keuzelijst maar '
+    + 'eindigt onvermijdelijk op ONVOLDOENDE_DATA: de aanvraagreis verzamelt geen objectlijst. Gemeten '
+    + 'op 5 december: de aanvraagroute kent het woord corporatiebezit niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'api/rapport/aanvraag.js', patroon: 'corporatiebezit' }),
+
+  'G-45e6ee0e': BELEGD('rapportkwaliteit', 'bij entiteit portefeuille draaien de modules van niveau 2, '
+    + 'niveau 3 en de offertevoorbereiding niet: nietBijEntiteit zet ze uit, gemeten op 5 december',
+  { soort: 'CODE', pad: 'scripts/rapport/modules.mjs', patroon: 'nietBijEntiteit[^\\n]*portefeuille' }),
+
+  'G-1259d19d': BELEGD('rapportkwaliteit', 'er wordt geen rapportagedocument voor niveau 2 en niveau 3 '
+    + 'gerenderd: businesscase() heeft geen renderende afnemer, en de renderlaag noemt haar niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/render.mjs', patroon: 'businesscase' }),
+
+  'G-a1e5df68': BELEGD('negen-commerciele-ingangen', 'de publieke conversieflow kan geen '
+    + 'portefeuillerapportage aanvragen: de aanvraagreis kent geen veld om de objectlijst aan te '
+    + 'leveren. Gemeten: portefeuille_csv komt in de publieke aanvraagpagina niet voor',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'aanvraag/aanvraag.js', patroon: 'portefeuille_csv' }),
+
+  'G-87978fa9': BELEGD('geo-seo-datalaag', 'de gebiedskansen van bedrijventerreinen en de objectkansen zijn '
+    + 'twee registers zonder verbinding: de koppeling vraagt een terreinfeit in het feitenobject, en de '
+    + 'engine die dat object bouwt kent het woord terrein niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/engine.mjs', patroon: 'terrein' }),
+
+  'G-e24bb945': BELEGD('rapportkwaliteit', 'de vier uitkomsten van de financiële as worden nergens '
+    + 'toegekend, want er is geen vastgestelde rendabiliteitsstaffel in deze boom'),
+
+  /* HALF GEDICHT, en de grond is daarop aangepast. Het cluster heeft twee
+     helften: het perspectief METEN en een corporatiespecifieke invulling
+     BOUWEN. De eerste helft staat er: commerciele-acceptatie.md draagt een
+     eigen paragraaf "De woningcorporatie". De tweede niet. Zou de grond hier
+     nog "niet gemeten" zeggen, dan laat zij werk zien dat gedaan is. */
+  'G-9630a74b': BELEGD('rapportkwaliteit', 'het perspectief Woningcorporatie van §67 IS gemeten -- '
+    + 'commerciele-acceptatie.md draagt er een eigen paragraaf voor -- maar een corporatiespecifieke '
+    + 'invulling (bijvoorbeeld een labelverdeling over het bezit als eigen uitkomst) bestaat niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/modules.mjs', patroon: 'labelverdeling' }),
+
+  /* NAGEMETEN EN GEDICHT, terwijl de terugmelding van ronde 3 het tegendeel
+     zei. Die terugmelding gaf als reden dat `beheer/**` in de verbodenlijst
+     stond -- een EIGENDOMSvraag -- en keek niet naar de code. Gemeten op de
+     commitdatum: vóór 899440c4 (4 december 09:48) kwam het woord `opvolging`
+     nul keer in beheer/beheer.js voor; het ronde-3-register is om 10:26
+     geschreven, dus was het al verouderd toen het werd opgeschreven.
+     Dit is precies waarom een regel hier een sonde draagt. */
+  'G-b6bdba8e': OPGELOST('het beheerscherm draagt een opvolgpaneel: beheer/beheer.js haalt '
+    + '/niveaus/:id/opvolging op en rendert "Commerciële opvolging" met de open, wachtende en '
+    + 'geblokkeerde acties plus een knop per actie. Gemeten: vóór deze commit nul voorkomens van '
+    + '`opvolging` in dat bestand',
+  '899440c4', { soort: 'CODE', pad: 'beheer/beheer.js', patroon: '/opvolging' }),
+
+  'G-1940069e': BELEGD('geo-seo-datalaag', 'er is geen GA4-integratiecontract: geen Data API-client, geen '
+    + 'methodenaam en geen testadapter. Een testadapter is lokaal werk en dus geen externe blokkade. '
+    + 'Gemeten: er is geen clientmodule in de analyticsmap',
+  { soort: 'BESTAAT_NIET', pad: 'scripts/seo/analytics/ga4.mjs' }),
+
+  'G-28c7f5da': BELEGD('geo-seo-datalaag', 'vooraf berekende gebiedsprofielen bestaan voor 1 van de 10 door '
+    + '§14 gevraagde entiteitssoorten'),
+
+  'G-577352c5': BELEGD('rapportkwaliteit', 'de financiële buitendeur en de klantregel-witte-lijst hebben '
+    + 'geen productieaanroeper: de juiste aanroeper is de laag die een klantdocument rendert, en die '
+    + 'noemt maakKlantregel() niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/render.mjs', patroon: 'maakKlantregel' }),
+
+  'G-2a00ccd8': BELEGD('rapportkwaliteit', 'de documentgeneratie wordt niet hergebruikt voor een '
+    + 'offertedocument: de uitgiftelaag kent het woord offerte niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/uitgifte.mjs', patroon: 'offerte' }),
+
+  'G-d66f1eae': BELEGD('mutatieklassen', 'de HTTP-toets stuurt zelf de defecte dealvorm en kijkt '
+    + 'overdracht.deal nooit na, en er is geen offertemodule in de mutatieklassen',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'api/test/intern-niveaus.test.mjs', patroon: 'overdracht\\.deal' }),
+
+  'G-13e0d5a5': BELEGD('geo-seo-datalaag', 'de lokale EP-Online-adapter bestaat niet: `adapter: null` staat '
+    + 'in het integratiebeheer, en een lokale adapter met testantwoorden is zelfstandig uitvoerbaar',
+  { soort: 'CODE', pad: 'scripts/rapport/integratiebeheer.mjs', patroon: 'adapter:\\s*null' }),
+
+  'G-b1b4f005': BELEGD('browseracceptatie-en-firefox', 'er is geen browseracceptatie op de '
+    + 'property-uitkomst; een reis start een eigen server en schrijft rapportopslag. Gemeten: het '
+    + 'twaalf-reizenscript noemt de property-uitkomst niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/browsertest-twaalf.mjs', patroon: 'property' }),
+
+  'G-bba68675': BELEGD('rapportkwaliteit', 'somPotentieel() heeft nul productie-aanroepers: de functie die '
+    + 'het oorspronkelijke criterium "geen dakoppervlak twee keer toegerekend" afdwingt, wordt door de '
+    + 'portefeuillelaag niet aangeroepen',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/portefeuille.mjs', patroon: 'somPotentieel' }),
+
+  'G-0f9bad77': BELEGD('feature-flags-en-dashboard', 'drie van de twaalf niveau-1-producten staan in de '
+    + 'conversielaag uit: bedrijventerrein, portefeuille en appartementen. Gemeten op 5 december: drie '
+    + 'posten in het vlaggenbestand staan op aan:false',
+  { soort: 'TEKST', pad: 'data/seo/vlaggen.json', patroon: '"aan":\\s*false' }),
+
+  'G-49693421': BELEGD('rapportkwaliteit', 'er zijn geen voorbeelden van de overgang tussen de drie '
+    + 'rapportageniveaus; een voorbeeld vraagt een dossier met aangeleverde niveau-2-gegevens'),
+
+  'G-812de74b': BELEGD('rapportkwaliteit', 'geen toets in de bundels van NIV-01 raakt bedrijventerrein, '
+    + 'vve, industrie, logistiek, supermarkt, winkelcentrum of corporatiebezit',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/test/rapport.test.mjs', patroon: 'bedrijventerrein' }),
+
+  /* OOK GEDICHT, en ook met een terugmelding die achterliep. De configuratie
+     van de interne route geeft `bedrijfsgrootte` sinds fbb62bc5 (4 december
+     00:36) door, en de route geeft het subsidiebedrag terug. De koptekst in
+     businesscase.mjs schrijft dat zelf in de verleden tijd: "was tot deze ronde
+     niet eens TE berekenen". */
+  'G-1b74a6e4': OPGELOST('de subsidieberekening is bereikbaar: de configuratie van de interne '
+    + 'niveauroute geeft bedrijfsgrootte door uit de aanvraagbody, en het antwoord draagt het '
+    + 'subsidiebedrag als eigen post (null zolang het niet is vastgesteld, en null is hier niet nul)',
+  'fbb62bc5', { soort: 'CODE', pad: 'api/rapport/intern-niveaus.js', patroon: 'bedrijfsgrootte: body\\.bedrijfsgrootte' }),
+
+  'G-c37d9474': BELEGD('initiatieven-en-subsidies', 'er is geen reviewbewijs en geen commerciële '
+    + 'acceptatie van de GEVULDE toestand van INIT-01; de beoordeling zelf vraagt een mens',
+  { soort: 'AFWEZIG_IN_TEKST', pad: 'docs/strategisch-dossier/commerciele-acceptatie.md', patroon: 'INIT-01' }),
+
+  'G-f5af85e1': BELEGD('security-en-release', 'er is geen deploymentconfiguratie voor de acquisitie-engine '
+    + 'zelf: railpack.json gebruikt provider staticfile, dus api/, scripts/ en data/ gaan niet mee',
+  { soort: 'TEKST', pad: 'railpack.json', patroon: 'staticfile' }),
+
+  'G-7ec0f64f': BELEGD('scheduler-en-actualisatie', 'geen toets legt vast dat de capaciteitsvoorraad '
+    + 'automatisch wordt ververst, terwijl het integratiebeheer dagelijkse verversing claimt'),
+
+  'G-8585b073': BELEGD('browseracceptatie-en-firefox', 'er is geen browserreis voor het Dashboard terwijl '
+    + '§64 die op desktop én mobiel eist. Gemeten: het twaalf-reizenscript navigeert niet naar het '
+    + 'beheerscherm',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/browsertest-twaalf.mjs', patroon: '/beheer/' }),
+
+  'G-d28d3bd4': BELEGD('negen-commerciele-ingangen', 'er is geen acceptatiemeting van de opvolging over de '
+    + 'werkelijke keten. Gemeten op 5 december: de demonstratie doet nog uitsluitend een GET op '
+    + '/opvolging en drukt drie aantallen af, en geen van de drie browserreizen raakt de opvolging',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/browsertest-twaalf.mjs', patroon: 'opvolging' }),
+
+  'G-980d850b': BELEGD('feature-flags-en-dashboard', '"Volgende geplande synchronisatie" en '
+    + '"Beveiligingsstatus" bestaan nergens als grootheid, terwijl §42 ze op het operationele dashboard '
+    + 'vraagt. Gemeten: het woord beveilig komt in de dashboard-API niet voor',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'api/rapport/beheer.js', patroon: 'beveilig' }),
+
+  /* HET MECHANISME IS GEBOUWD, DE INHOUD NIET GEREPAREERD, en de sonde meet de
+     tweede helft. Gemeten op 5 december staat er drie keer letterlijk "Het
+     loket is open tot 16 oktober 2026" op een pagina die op 5 december wordt
+     gelezen. Deze sonde wordt onwaar zodra die zin verdwijnt, en dan hoort deze
+     regel opnieuw te worden gewogen. */
+  'G-bcde8858': BELEGD('initiatieven-en-subsidies', 'het vervalmechanisme is gebouwd en groen, maar de '
+    + 'INHOUD is niet gerepareerd: /subsidies zegt op drie plekken "Het loket is open tot 16 oktober '
+    + '2026", een datum die op de leesdatum is verstreken',
+  { soort: 'TEKST', pad: 'subsidies.html', patroon: 'Het loket is open tot 16 oktober 2026' }),
+
+  'G-482f7456': BELEGD('gemeentepaginas', '339 van de 431 titels delen één skelet: de '
+    + 'plaatsnaamvervanging blijft op titel- en H1-niveau als afwijking vastgehouden'),
+
+  'G-fe1d023f': BELEGD('gemeentepaginas', 'de publicatiebatch loopt niet door de 19 bestaande '
+    + 'publicatiepoorten maar zet zes eigen poorten ernaast'),
+
+  'G-8abea20e': BELEGD('geo-seo-datalaag', 'de gebiedsprofielen voeden Commercial Intelligence niet. '
+    + 'voorSeo() heeft inmiddels wél een SEO-aanroeper -- dat is in ronde 3 nagemeten -- maar de '
+    + 'kwalificatielaag kent het gebiedsprofiel niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/kwalificatie.mjs', patroon: 'gebiedsprofiel' }),
+
+  'G-4ceabb9d': BELEGD('negen-commerciele-ingangen', 'campagne-attributie bestaat als parameter en wordt '
+    + 'nergens gevuld. Gemeten op 5 december: 0 van de uitgeleverde HTML-bestanden draagt campagne= in een '
+    + 'conversielink, dus is dit gat NIET gedicht door de parameterherstelling van ronde 3',
+  { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: 'campagne=' }),
+
+  'G-94df4e71': BELEGD('gemeentepaginas', 'twee parallelle conversiepaden: de generator schrijft het '
+    + 'conversieblok met conversieVoor() en de conversiemodule heeft een eigen conversieBlokHtml(). '
+    + 'Gemeten op 5 december: die tweede weg bestaat nog',
+  { soort: 'CODE', pad: 'scripts/seo/conversie.mjs', patroon: 'conversieBlokHtml' }),
+
+  'G-9bb11325': BELEGD('feature-flags-en-dashboard', 'er is geen eigen vlag voor de conversieflow en voor '
+    + 'de financiële laag: het vlaggenbestand draagt uitsluitend vlaggen per rapportagetype. Gemeten: '
+    + 'geen sleutel met financ in de naam',
+  { soort: 'AFWEZIG_IN_TEKST', pad: 'data/seo/vlaggen.json', patroon: 'financ' }),
+
+  /* DE SONDE NOEMT DE SITEMAPGENERATOR EN NIET DE NAVIGATIE, en dat is geen
+     willekeur. `publiekZonderVerwijzing()` in scripts/qa/statisch.mjs sluit een
+     publiek wortelbestand uit zodra ENIG script zijn naam noemt — en dit
+     bestand is een script. De eerste versie van deze sonde noemde de
+     navigatiebundel bij naam en liet daarmee een echte bevinding wegvallen: de
+     statische controle ging van vijf naar vier publieke bestanden zonder
+     verwijzing, en scripts/qa/test/statisch.test.mjs ving dat.
+
+     Dat is dezelfde val die in die controle zelf al twee keer is opgeschreven:
+     een poort mag niet lezen wat hem beschrijft. Hier werkt zij andersom — mijn
+     beschrijving werd gelezen door een andere poort — en de les is dezelfde:
+     een verantwoording mag geen publiek wortelbestand bij naam noemen. */
+  'G-384d9d78': BELEGD('authority', 'de Authority-bundel is nergens vanaf de website te bereiken; §27 '
+    + 'vraagt integratie in de lokale website. Gemeten op 5 december: de sitemapgenerator noemt de '
+    + 'bundel niet, dus staat zij in geen van de drie sitemaps',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/sitemap.mjs', patroon: 'authority|bulletin' }),
+
+  'G-0c0980a0': BELEGD('scheduler-en-actualisatie', 'cache-invalidatie blijft bij een tekstueel plan: de '
+    + 'herbouwketen wordt gemeld en niet uitgevoerd',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/sync/invalidatie.mjs', patroon: 'spawnSync|execSync' }),
+
+  'G-f8af5d27': BELEGD('scheduler-en-actualisatie', 'vier bronnen met een actualisatieklok zijn niet op het '
+    + 'synchronisatiemodel aangesloten en er is geen capaciteitstaak in het taakregister',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/sync/scheduler/taken.mjs', patroon: 'capaciteitskaart' }),
+
+  'G-03325e4d': BELEGD('mutatieklassen', 'de mutatiedekking raakt alleen de prijspoort en niet de '
+    + 'rekenkunde zelf: er is geen mutant op de terugverdientijdformule, de annuïteitenfactor, het '
+    + 'eigengebruiksdeel of een dimensioneringsfactor',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/mutatieproef.mjs', patroon: 'terugverdien|annu' }),
+};
+
+/* ============================================================================
+   DE NAMETING ALS REGEL — twaalf gaten met een codemeting in plaats van een
+   commitverwijzing
+   ----------------------------------------------------------------------------
+   De uitkomst, het pakket en de sonde komen uit `gaten/nameting.mjs`; wat hier
+   gebeurt is de omzetting naar de vorm van deze tabel. `grondsoort` is
+   CODEMETING, want dat is wat zij is — en `nameting` draagt de uitkomst mee,
+   zodat in de uitvoer te zien is WELKE regels op een nameting rusten en niet
+   op een ronde die niets terugmeldde.
+   ========================================================================== */
+export const NAMETING_REGELS = Object.freeze(Object.fromEntries(
+  Object.entries(NAMETING).map(([gat, r]) => [gat, {
+    klasse: r.klasse,
+    ...(r.pakket ? { pakket: r.pakket } : {}),
+    commit: r.commit ?? null,
+    ...(r.toets ? { toets: r.toets } : {}),
+    grondsoort: 'CODEMETING',
+    grond: r.grond,
+    sonde: r.sonde,
+    nameting: r.uitkomst,
+  }]),
+));
+
+/* ============================================================================
+   DE AFLEIDING
+   ========================================================================== */
+
+export function verantwoord() {
+  const idx = indexeer();
+  const boek = boekhouding();
+  const ronde = new Map();
+  boek.indexen.ronde1.forEach((i) => ronde.set(i, 1));
+  boek.indexen.ronde2.forEach((i) => ronde.set(i, 2));
+  boek.indexen.ronde3.forEach((i) => ronde.set(i, 3));
+
+  const regels = [];
+  const zonderRegel = [];
+
+  CLUSTERS.forEach((c, i) => {
+    const hoofd = c.leden[0];
+    const vol = volledigCluster(i);
+    /* DE NAMETING EERST. Een regel die in deze sessie op de code is gemeten,
+       gaat voor op dezelfde regel uit een tabel of uit een ronde — anders zou
+       de oudste grond winnen. */
+    const expliciet = NAMETING_REGELS[hoofd] ?? NIET_ZELFSTANDIG[hoofd] ?? RONDE3_SET[hoofd] ?? null;
+
+    let regel = expliciet;
+    if (!regel) {
+      const r = ronde.get(i);
+      if (r === 1 || r === 2) {
+        const rc = RONDECOMMITS[r];
+        regel = {
+          klasse: 'AANTOONBAAR_OPGELOST',
+          grondsoort: 'TERUGMELDKETEN',
+          commit: rc.sha,
+          grond: `de werkstroom ${vol.stroom} heeft dit cluster in ronde ${r} NIET teruggemeld, terwijl zij `
+            + `${boek[`teruggemeld_ronde${r === 1 ? 2 : 3}`]} andere clusters wél met reden terugmeldde. `
+            + `Het bewijs is de integratiecommit van die ronde (${rc.sha}) en niet een codemeting; `
+            + 'die onderscheiding staat in grondsoort',
+          sonde: { soort: 'COMMIT', sha: rc.sha },
+        };
+      }
+    }
+    if (!regel) { zonderRegel.push(hoofd); return; }
+
+    const uitslag = draaiSonde(regel.sonde);
+    regels.push({
+      gat: hoofd,
+      cluster: i,
+      stroom: vol.stroom,
+      zelfstandig: c.zelfstandig,
+      ronde: ronde.get(i) ?? null,
+      wat: c.wat,
+      requirements: vol.requirements_uit_leden,
+      onderdelen: vol.onderdelen,
+      soorten: vol.soorten,
+      ...regel,
+      sonde_uitslag: uitslag,
+    });
+
+    /* De overige leden van een cluster zijn dubbelingen van het hoofd. Dat is
+       de ontdubbeling zelf, en zij wordt hier als klasse uitgeschreven zodat
+       elk van de 303 een eigen regel heeft. */
+    for (const lid of c.leden.slice(1)) {
+      const g = idx.gatVan.get(lid);
+      regels.push({
+        gat: lid,
+        cluster: i,
+        stroom: vol.stroom,
+        zelfstandig: c.zelfstandig,
+        ronde: ronde.get(i) ?? null,
+        wat: g.wat,
+        requirements: g.requirements,
+        onderdelen: g.onderdelen,
+        soorten: [g.soort],
+        klasse: 'DUBBEL',
+        dubbel_met: hoofd,
+        grondsoort: 'REGISTER',
+        grond: `samengevoegd met ${hoofd} bij het ontdubbelen op betekenis. De eigen formulering, `
+          + `requirements (${g.requirements.join(', ')}), onderdeel (${g.onderdelen.join(', ')}) en `
+          + `§5-soort (${g.soort}) blijven in register.json staan en zijn hier overgenomen`,
+        sonde: null,
+        sonde_uitslag: null,
+      });
+    }
+  });
+
+  return { ...controleer(regels), ...dekking(), zonder_regel: zonderRegel, regels };
+}
+
+/* ============================================================================
+   DE ANDERE KANT VAN DE DEKKING — welk requirement draagt GEEN gat?
+   ----------------------------------------------------------------------------
+   `scopedekking.md` zegt over de 303: *"Elk gat is aan een requirement-id
+   gekoppeld; er is geen enkel gat dat buiten de bestaande matrix valt."* Dat is
+   nagemeten en het klopt: alle requirement-id's in `register.json` bestaan.
+
+   DE OMGEKEERDE RICHTING KLOPT NIET, en die is hier de belangrijke. Van de 63
+   requirements worden er 54 door minstens één gat geraakt. Negen niet — en één
+   van die negen staat op GEDEELTELIJK. Dat is ACC-06.
+
+   Voor een requirement dat AF is, is "geen gat" het goede antwoord. Voor een
+   requirement dat GEDEELTELIJK is, betekent het dat zijn diepte NIET in dit
+   register staat, en dan hoort er bij te staan waar zij dan wél staat. Anders
+   leest "303 gaten" als de volledige diepte van het openstaande werk terwijl er
+   een requirement buiten valt.
+   ========================================================================== */
+
+/** Waarom een GEDEELTELIJK requirement geen enkel gat in het register draagt. */
+export const REQUIREMENT_ZONDER_GAT = {
+  'ACC-06': 'de diepte van dit requirement staat in een ANDER register: '
+    + 'docs/strategisch-dossier/reviewbevindingen.md draagt de dertig kritieke bevindingen per stuk, '
+    + 'en scripts/qa/reviewrol.mjs meet de dekking over de negentien gebieden van §66. De 28 '
+    + 'dekkingsanalyses hebben daar geen eigen gat van gemaakt omdat die bevindingen al genummerd en '
+    + 'gemeten waren; een tweede nummering ernaast zou een concurrerende backlog zijn',
+};
+
+export function dekking() {
+  const geraakt = new Set(REGISTER.gaten.flatMap((g) => g.requirements));
+  const zonderGat = REQUIREMENTS.filter((r) => !geraakt.has(r.id));
+  const buitenMatrix = [...geraakt].filter((id) => !REQUIREMENTS.some((r) => r.id === id));
+  const open = zonderGat.filter((r) => r.status === 'GEDEELTELIJK');
+  return {
+    requirements: REQUIREMENTS.length,
+    requirements_met_gat: geraakt.size,
+    requirements_zonder_gat: zonderGat.map((r) => `${r.id}:${r.status}`),
+    gat_buiten_de_matrix: buitenMatrix,
+    open_zonder_gat: open.map((r) => r.id),
+    open_zonder_gat_en_zonder_reden: open
+      .filter((r) => !REQUIREMENT_ZONDER_GAT[r.id])
+      .map((r) => `${r.id} (${r.status})`),
+    reden_zonder_grond: Object.entries(REQUIREMENT_ZONDER_GAT)
+      .filter(([, grond]) => !grond || grond.length < 40)
+      .map(([id]) => id),
+    verouderde_reden: Object.keys(REQUIREMENT_ZONDER_GAT)
+      .filter((id) => !open.some((r) => r.id === id)),
+  };
+}
+
+/* ============================================================================
+   DE CONTROLES DIE EEN VEROUDERDE CLASSIFICATIE VINDEN
+   ----------------------------------------------------------------------------
+   Zij staan apart van de afleiding zodat een toets ze op EIGEN regels kan
+   draaien. Zonder die scheiding is alleen te toetsen dat de echte tabel schoon
+   is, en dat bewijst niet dat de controle iets vindt — precies het soort poort
+   dat niets meet.
+   ========================================================================== */
+export function controleer(regels) {
+  const tegenstrijdig = regels.filter((r) => {
+    /* ELKE SONDE IS ZO GEFORMULEERD DAT `true` BETEKENT: de regel staat nog.
+       Voor een gedicht gat meet zij de reparatie; voor een open gat meet zij de
+       nog aanwezige staat (met AFWEZIG_IN_CODE, dat `true` geeft zolang het
+       gebrek er is). Daarmee is de controle één regel in plaats van een
+       uitzondering per klasse — en belangrijker: ze slaat GEEN klasse over.
+
+       Een eerdere versie keek alleen naar AANTOONBAAR_OPGELOST en de open
+       klassen. Drie NIET_VAN_TOEPASSING-regels met een onwaar geworden sonde
+       liepen daar stil door, en dat is precies het gedrag dat deze module hoort
+       te vangen.
+
+       `null` is NIET GEMETEN en nooit een tegenspraak: een sonde die niet kon
+       draaien zegt niets over de regel. */
+    return r.sonde_uitslag === false;
+  });
+
+  const zonderBewijs = regels.filter((r) => KLASSEN[r.klasse]?.vraagt_bewijs
+    && !r.commit && !r.toets && !r.dubbel_met && !r.sonde);
+
+  const onbekendPakket = regels.filter((r) => r.klasse === 'BELEGD_BIJ_ANDER_PAKKET'
+    && !PAKKETTEN.includes(r.pakket));
+
+  const dubbelZonderDoel = regels.filter((r) => r.klasse === 'DUBBEL'
+    && !REGISTER.gaten.some((g) => g.id === r.dubbel_met));
+
+  const dubbelKring = regels.filter((r) => {
+    if (r.klasse !== 'DUBBEL') return false;
+    const doel = regels.find((x) => x.gat === r.dubbel_met);
+    return doel ? doel.klasse === 'DUBBEL' && doel.dubbel_met === r.gat : false;
+  });
+
+  const blokkadeMet26Grond = regels.filter((r) => r.klasse === 'EXTERN_GEBLOKKEERD'
+    && UITSLUITINGEN_26.some((u) => u.patroon.test(r.grond)));
+
+  const perKlasse = Object.create(null);
+  for (const k of Object.keys(KLASSEN)) perKlasse[k] = 0;
+  for (const r of regels) perKlasse[r.klasse] += 1;
+
+  const perGrondsoort = Object.create(null);
+  for (const r of regels) perGrondsoort[r.grondsoort] = (perGrondsoort[r.grondsoort] || 0) + 1;
+
+  const perPakket = Object.create(null);
+  for (const r of regels.filter((x) => x.klasse === 'BELEGD_BIJ_ANDER_PAKKET')) {
+    perPakket[r.pakket] = (perPakket[r.pakket] || 0) + 1;
+  }
+
+  /* WELKE REGELS OP EEN NAMETING RUSTEN. Zonder dit getal is in deze uitvoer
+     niet te zien dat er twaalf regels zijn die NIET uit een ronde komen maar
+     uit een meting op de code — en juist dat onderscheid is de hele reden dat
+     `gaten/nameting.mjs` bestaat. */
+  const perNameting = Object.create(null);
+  for (const k of Object.keys(NAMETINGUITKOMSTEN)) perNameting[k] = 0;
+  for (const r of regels.filter((x) => x.nameting)) perNameting[r.nameting] += 1;
+
+  return {
+    gaten: REGISTER.gaten.length,
+    verantwoord: regels.length,
+    clusters: CLUSTERS.length,
+    per_klasse: perKlasse,
+    per_grondsoort: perGrondsoort,
+    per_pakket: perPakket,
+    per_nameting: perNameting,
+    nagemeten: regels.filter((r) => r.nameting).length,
+    open: regels.filter((r) => KLASSEN[r.klasse].open).length,
+    sondes_gedraaid: regels.filter((r) => r.sonde).length,
+    sondes_waar: regels.filter((r) => r.sonde_uitslag === true).length,
+    sondes_onwaar: regels.filter((r) => r.sonde_uitslag === false).length,
+    sondes_niet_gemeten: regels.filter((r) => r.sonde && r.sonde_uitslag === null).length,
+    tegenstrijdig: tegenstrijdig.map((r) => `${r.gat} (${r.klasse}): sonde zegt ${r.sonde_uitslag}`),
+    zonder_bewijs: zonderBewijs.map((r) => `${r.gat} (${r.klasse})`),
+    onbekend_pakket: onbekendPakket.map((r) => `${r.gat} → ${r.pakket}`),
+    dubbel_zonder_doel: dubbelZonderDoel.map((r) => `${r.gat} → ${r.dubbel_met}`),
+    dubbel_kring: dubbelKring.map((r) => `${r.gat} ↔ ${r.dubbel_met}`),
+    blokkade_met_26_grond: blokkadeMet26Grond.map((r) => r.gat),
+  };
+}
+
+/** De lijsten die de verantwoording VEROUDERD maken, in de orde van het verslag. */
+export const FOUTLIJSTEN = Object.freeze([
+  'zonder_regel', 'tegenstrijdig', 'zonder_bewijs', 'onbekend_pakket',
+  'dubbel_zonder_doel', 'dubbel_kring', 'blokkade_met_26_grond',
+  'gat_buiten_de_matrix', 'open_zonder_gat_en_zonder_reden', 'reden_zonder_grond',
+  'verouderde_reden',
+]);
+
+export function verouderd(uitslag) {
+  return FOUTLIJSTEN.some((k) => (uitslag[k] ?? []).length > 0);
+}
+
+/* ───────────────────────────────── stand ───────────────────────────────── */
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const v = verantwoord();
+  if (process.argv.includes('--json')) {
+    console.log(JSON.stringify(v, null, 2));
+  } else {
+    console.log(`§5 · ${v.verantwoord} van ${v.gaten} gaten verantwoord, over ${v.clusters} clusters\n`);
+    for (const [k, n] of Object.entries(v.per_klasse)) {
+      if (!n) continue;
+      console.log(`  ${String(n).padStart(3)}  ${k.padEnd(26)} ${KLASSEN[k].wat}`);
+    }
+    console.log(`\n  ${v.open} gaten staan OPEN`);
+    console.log('\nGROND — waar de grond vandaan komt');
+    for (const [k, n] of Object.entries(v.per_grondsoort)) console.log(`  ${String(n).padStart(3)}  ${k}`);
+    console.log(`\nNAMETING — ${v.nagemeten} regels rusten op een meting van 5 december en niet op een ronde`);
+    for (const [k, n] of Object.entries(v.per_nameting)) {
+      if (!n) continue;
+      const tegen = NAMETINGUITKOMSTEN[k].weerspreekt_de_keten ? 'weerspreekt de keten' : 'bevestigt de keten';
+      console.log(`  ${String(n).padStart(3)}  ${k.padEnd(22)} ${tegen}`);
+    }
+    console.log('\nSONDES — uitgevoerd in deze run, drietallig');
+    console.log(`  ${v.sondes_waar} waar · ${v.sondes_onwaar} onwaar · ${v.sondes_niet_gemeten} NIET GEMETEN`);
+    console.log('\nDEKKING — en de andere kant op: welk requirement draagt geen gat?');
+    console.log(`  ${v.requirements_met_gat} van de ${v.requirements} requirements worden door minstens één gat geraakt`);
+    console.log(`  ${v.requirements_zonder_gat.length} dragen er geen: ${v.requirements_zonder_gat.join('  ')}`);
+    for (const id of v.open_zonder_gat) {
+      console.log(`  ${id} staat OPEN en draagt geen gat — ${(REQUIREMENT_ZONDER_GAT[id] || 'ZONDER REDEN').slice(0, 120)}`);
+    }
+    console.log('\nBELEGD BIJ EEN ANDER PAKKET');
+    for (const [p, n] of Object.entries(v.per_pakket).sort((a, b) => b[1] - a[1])) {
+      console.log(`  ${String(n).padStart(3)}  ${p}`);
+    }
+    if (!v.per_klasse.ZELF_UITVOERBAAR_OPEN) {
+      /* EEN LEGE KLASSE IS GEEN ONGEBRUIKTE KLASSE, en dat verschil hoort hier
+         te staan. TWEE clusters vielen bij geen enkel pakket van deze ronde, en
+         beide zijn hier gebouwd:
+
+           G-88b54e9d — de gradatieclaim van het eindrapport had geen meetlat
+                        (gradatiepoort.mjs);
+           G-87cb2fd4 — queueherstel bestond alleen in een commentaarregel
+                        (api/rapport/wachtrijstaat.js).
+
+         Het tweede is niet via de klasse gevonden maar via de NAMETING: de
+         terugmeldketen rekende hem als gesloten. Zou de klasse leeg zijn omdat
+         niemand hem heeft gebruikt, dan zou dezelfde nul staan — dus zegt de
+         regel welke van de twee het is. */
+      console.log('\nZELF_UITVOERBAAR_OPEN is LEEG, en dat is een uitkomst en geen ongebruikte klasse:');
+      console.log('  Twee clusters vielen bij geen pakket van deze ronde, en beide zijn hier gebouwd:');
+      console.log('   · G-88b54e9d de gradatieclaim zonder meetlat — gradatiepoort.mjs');
+      console.log('   · G-87cb2fd4 queueherstel (§60.8) — api/rapport/wachtrijstaat.js');
+      console.log('  Het tweede is via de nameting gevonden; de keten rekende hem als gesloten.');
+    }
+    for (const naam of FOUTLIJSTEN) {
+      const lijst = v[naam] ?? [];
+      if (!lijst.length) continue;
+      console.log(`\n${naam.replace(/_/g, ' ').toUpperCase()} (${lijst.length}):`);
+      for (const r of lijst) console.log(`   ${r}`);
+    }
+    console.log(`\nEINDOORDEEL VERANTWOORDING = ${verouderd(v) ? 'VEROUDERD' : 'PASS'}`);
+  }
+  if (verouderd(v)) process.exitCode = 1;
+}

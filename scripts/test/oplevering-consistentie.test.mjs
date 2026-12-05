@@ -164,10 +164,10 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'gedeeltelijk', 'geheimenscan', 'gemeentepoort',
-      'herstelproef', 'matrixvalidatie', 'mutatie-releasepoorten', 'negen-oplossingen',
-      'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
+      'gradatiepoort', 'herstelproef', 'matrixvalidatie', 'mutatie-releasepoorten',
+      'nameting', 'negen-oplossingen', 'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
       'releaseeenheid', 'requirements', 'reviewrol', 'schaalbaarheid',
-      'secretaudit', 'suite', 'zevenmeting',
+      'secretaudit', 'suite', 'verantwoording', 'zevenmeting',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 

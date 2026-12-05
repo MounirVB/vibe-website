@@ -30,6 +30,7 @@ import { maakVerwijzing, toetsVerwijzing, meldingBij, REDEN } from '../../script
 
 import * as opslag from './opslag.js';
 import { Wachtrij } from './wachtrij.js';
+import { bewaarStaat, staatUitToestand, herstelOnderbroken } from './wachtrijstaat.js';
 import { zoek, bevestig, UITKOMST } from './adres.js';
 import {
   valideer, idempotentiesleutel, maakTeller, nieuweCorrelatie,
@@ -197,7 +198,29 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
   const crmadapter = crm || maakCrmAdapter();
   const logger = log || (() => {});
 
-  const wachtrij = new Wachtrij((taak) => maakEnBewaar(taak, { mail: mailadapter, crm: crmadapter, log: logger }));
+  /* ==========================================================================
+     QUEUEHERSTEL (§60, post 8) — EERST HERSTELLEN, DAN DE RIJ OPENEN
+     --------------------------------------------------------------------------
+     De orde is hier het hele mechanisme. `herstelOnderbroken()` leest de
+     toestand van de VORIGE draai; zou hij ná de eerste `bied()` lopen, dan zou
+     hij een rapportage van DEZE draai als onderbroken aanmerken en haar
+     middenin het werk op MISLUKT zetten.
+
+     DE UITKOMST GAAT NAAR HET LOGBOEK EN KOMT IN DE KETEN TE STAAN. Een
+     herstart die stil drie rapportages doodverklaart, is net zo onbruikbaar als
+     een herstart die ze stil laat hangen. `gemeten: null` betekent dat er geen
+     toestand stond — dat is geen lege rij maar NIET GEMETEN.
+     ======================================================================== */
+  const wachtrijherstel = herstelOnderbroken({ log: logger });
+
+  const wachtrij = new Wachtrij(
+    (taak) => maakEnBewaar(taak, { mail: mailadapter, crm: crmadapter, log: logger }),
+    undefined,
+    { volhard: (toestand) => bewaarStaat(staatUitToestand(toestand)) },
+  );
+  wachtrij.on('volharden mislukt', ({ fout }) => {
+    logger('de wachtrijtoestand kon niet worden bewaard', { fout: String(fout?.message || fout) });
+  });
   wachtrij.on('mislukt', ({ taak, fout }) => {
     opslag.markeerMislukt(taak.rapport_id, fout?.message);
     logger('rapportage mislukt', { rapport_id: taak.rapport_id, fout: String(fout?.message) });
@@ -928,5 +951,9 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
   return {
     routes: r, uitgifteRoutes: uitgifte, wachtrij, opslag,
     mail: mailadapter, crm: crmadapter, verwerkOpnieuw,
+    /* WAT HET HERSTEL BIJ HET OPSTARTEN HEEFT GEVONDEN. Het staat in de keten
+       en niet alleen in het logboek, zodat het beheerscherm en een toets
+       dezelfde uitkomst kunnen lezen. */
+    wachtrijherstel,
   };
 }

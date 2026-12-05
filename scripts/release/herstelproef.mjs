@@ -124,6 +124,13 @@ import {
   bronnenInOpslag, herstel, schrijfAtomisch, journaal, REGEL, TAAKSTATUS,
 } from '../sync/scheduler/opslag.mjs';
 import { valideerProjecten, PROJECTENREGISTER } from '../sync/scheduler/taken.mjs';
+/* DE WACHTRIJVORM KOMT UIT HET PRODUCT. Deze proef verzon haar eigen
+   `wachtrij.json` en proefde dus een vorm die de keten nooit wegschreef; sinds
+   5 december 2026 schrijft `api/rapport/wachtrijstaat.js` die toestand echt en
+   leest de proef haar met dezelfde functies terug. */
+import {
+  bewaarStaat as bewaarWachtrijstaat, leesStaat as leesWachtrijstaat, staatUitToestand,
+} from '../../api/rapport/wachtrijstaat.js';
 
 const DIT_BESTAND = fileURLToPath(import.meta.url);
 const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
@@ -1078,21 +1085,67 @@ export const ONDERDELEN = [
   {
     naam: 'wachtrij',
     dekt: 'Queueherstel',
-    wat: 'de wachtrijtoestand van de rapportageketen',
+    wat: 'de wachtrijtoestand van de rapportageketen, in de vorm die `wachtrijstaat.js` werkelijk wegschrijft',
+    /* ========================================================================
+       DEZE PROEF VERZON ZIJN EIGEN BESTAND, EN DAT WAS DE HELE FOUT.
+       ------------------------------------------------------------------------
+       Hier stond een `writeFileSync` met een met de hand geschreven
+       `{diepte, in_behandeling, grenzen, wachtend}`, en het platform schreef
+       NOOIT een `wachtrij.json`: `api/rapport/wachtrij.js` hield zijn rij in
+       het geheugen en had geen enkele schrijfactie. Deze proef zette dus een
+       bestand klaar, maakte het stuk en zette het terug — vijf groene stappen
+       over een bestand dat in productie niet bestond.
+
+       Nu komt de vorm uit `staatUitToestand()` en wordt hij met
+       `bewaarStaat()` weggeschreven: dezelfde twee functies die de
+       rapportageketen gebruikt. Loopt die vorm ooit uiteen, dan loopt deze
+       proef mee — dat is het verschil tussen een proef en een fixture.
+       ====================================================================== */
     zetKlaar: (bron) => {
-      writeFileSync(join(bron, 'wachtrij.json'), `${JSON.stringify({
-        diepte: 3, in_behandeling: 1, grenzen: { gelijktijdig: 2, maximaal: 50 },
-        wachtend: ['aaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccc'],
-      }, null, 2)}\n`);
+      const ids = ['aaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccc'];
+      const uit = bewaarWachtrijstaat(
+        staatUitToestand({
+          wachtend: ids.slice(1),
+          inUitvoering: [ids[0]],
+          grenzen: { gelijktijdig: 2, rijlengte: 50 },
+        }),
+        { wortel: bron },
+      );
       return {
-        toelichting: 'een wachtrij met drie wachtende rapportages',
+        toelichting: uit.ok
+          ? 'drie rapportages in de rij — één in uitvoering, twee wachtend — weggeschreven met bewaarStaat()'
+          : `bewaarStaat() kon niets wegschrijven: ${uit.waarom}`,
         ondergrens: 1,
-        ontbreekt: [],
+        ontbreekt: uit.ok ? [] : [`${uit.pad} (niet geschreven)`],
       };
     },
     maakStuk: (bron) => {
-      writeFileSync(join(bron, 'wachtrij.json'), '{"diepte":0,"wachtend":[]}\n');
-      return 'de wachtrij geleegd — drie wachtende aanvragen zouden verdwenen zijn';
+      bewaarWachtrijstaat(staatUitToestand({ grenzen: { gelijktijdig: 2, rijlengte: 50 } }), { wortel: bron });
+      return 'de wachtrij geleegd — drie onderbroken rapportages zouden na een herstart op IN_BEHANDELING blijven staan';
+    },
+    /* DE LEESHAAK MEET DE KOPPELING EN NIET DE BYTES. `leesStaat()` is de
+       functie waarmee `herstelOnderbroken()` aan de vorige draai komt; geeft
+       zij geen enkel rapport-id, dan weet een herstart niet wélke rapportages
+       zijn afgebroken en blijven zij voor altijd op IN_BEHANDELING. Op de
+       geleegde stand hoort dat NEE te zijn en op de teruggezette stand JA. */
+    leest: (bron) => {
+      const staat = leesWachtrijstaat({ wortel: bron });
+      if (!staat) {
+        return { ok: false, toelichting: 'leesStaat() geeft null; er is geen bruikbare wachtrijtoestand' };
+      }
+      const n = staat.wachtend.length + staat.in_uitvoering.length;
+      if (n === 0) {
+        return {
+          ok: false,
+          toelichting: 'leesStaat() geeft een toestand zonder enig rapport-id; een herstart kan dan geen '
+            + 'enkele onderbroken rapportage op MISLUKT zetten',
+        };
+      }
+      return {
+        ok: true,
+        toelichting: `leesStaat() geeft ${staat.in_uitvoering.length} in uitvoering en `
+          + `${staat.wachtend.length} wachtend; herstelOnderbroken() heeft ${n} rapport-id('s) om na te lopen`,
+      };
     },
   },
   {

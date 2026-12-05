@@ -23,10 +23,23 @@
       mislukte rapportage verdwijnt niet: hij wordt bewaard met zijn fout,
       zodat een beheerder hem handmatig opnieuw kan aanbieden (§47).
 
-   4. GEEN PERSISTENTE RIJ. Bij een herstart is de rij leeg en staan de
-      openstaande rapportages op IN_BEHANDELING. Dat is een bewuste grens van
-      deze fase; `herstelOnderbroken()` zet ze bij het opstarten op MISLUKT,
-      zodat niemand eeuwig op een rapportage wacht die nooit komt.
+   4. DE RIJ VOLHARDT, EN DE TAKEN NIET. Dit punt zei tot 5 december 2026 dat
+      er GEEN persistente rij was, en beloofde in dezelfde adem dat
+      `herstelOnderbroken()` de openstaande rapportages bij het opstarten op
+      MISLUKT zette. Gemeten: die functie bestond nergens in de code. Een
+      herstart gooide de rij weg en liet elke openstaande rapportage voor
+      altijd op IN_BEHANDELING staan — geen mail, geen fout, geen eindstatus.
+
+      Wat er nu gebeurt: `volhard` krijgt na elke verandering de TOESTAND van
+      de rij — rapport-id's, diepte en grenzen — en schrijft die weg via
+      `wachtrijstaat.js`. Bij het opstarten leest `herstelOnderbroken()` haar
+      terug en zet de onderbroken rapportages op MISLUKT met een reden.
+
+      DE TAKEN ZELF GAAN NIET MEE, en dat is geen tekortkoming maar een
+      privacygrens: een taak draagt de contactgegevens van de aanvrager en die
+      horen niet op schijf (zie de kop van `wachtrijstaat.js`). Een onderbroken
+      rapportage wordt dus niet afgemaakt; zij krijgt een eindstatus, zodat
+      niemand eeuwig wacht op iets wat nooit komt.
    ========================================================================== */
 import { EventEmitter } from 'node:events';
 
@@ -72,11 +85,25 @@ export const GRENZEN = {
 };
 
 export class Wachtrij extends EventEmitter {
-  constructor(werker, grenzen = GRENZEN) {
+  /**
+   * @param werker de functie die één taak uitvoert
+   * @param grenzen de vier grenzen hierboven
+   * @param volhard optioneel: krijgt na elke verandering `{wachtend,
+   *   inUitvoering, grenzen}` en bewaart die. `null` betekent een rij die
+   *   niets wegschrijft — dat is wat elke toets wil die alleen de rij meet.
+   *   De PRODUCTIEKETEN geeft hem wél mee; zie `maakRapportRoutes()`.
+   */
+  constructor(werker, grenzen = GRENZEN, { volhard = null } = {}) {
     super();
     this.werker = werker;
     this.grenzen = { ...GRENZEN, ...grenzen };
+    this.volhard = volhard;
     this.rij = [];
+    /* DE RAPPORT-ID'S DIE NU WORDEN UITGEVOERD. `bezig` is een getal en dat is
+       genoeg om de gelijktijdigheidsgrens te handhaven, maar niet om te zeggen
+       WELKE rapportage bij een herstart midden in het werk is afgebroken — en
+       dat is juist degene die nooit meer afkomt. */
+    this.inUitvoering = new Set();
     /* DE HERKANSINGEN DIE NOG IN DE WACHT STAAN. Zij staan hier zodat
        `toestand()` ze kan tellen én zodat `stop()` ze kan opruimen: een
        wachtende herkansing houdt de gebeurtenislus open, en dat is precies de
@@ -98,6 +125,7 @@ export class Wachtrij extends EventEmitter {
     }
     this.statistiek.aangeboden += 1;
     this.rij.push({ ...taak, poging: 0 });
+    this.#volhardNu();
     queueMicrotask(() => this.#pomp());
     return { ok: true, positie: this.rij.length };
   }
@@ -105,12 +133,37 @@ export class Wachtrij extends EventEmitter {
   get diepte() { return this.rij.length; }
   get actief() { return this.bezig; }
 
+  /**
+   * Geeft de toestand aan `volhard`, en GOOIT NOOIT.
+   *
+   * Een rij die niet kan volharden, mag het verzoekpad niet breken: dan zou een
+   * volle schijf een aanvraag laten mislukken die zonder deze voorziening
+   * gewoon was gelukt. De reden gaat als `volharden mislukt` naar de
+   * gebeurtenissen, zodat zij niet stil verdwijnt.
+   */
+  #volhardNu() {
+    if (!this.volhard) return;
+    try {
+      this.volhard({
+        wachtend: this.rij.map((t) => t?.rapport_id).filter(Boolean),
+        inUitvoering: [...this.inUitvoering],
+        grenzen: this.grenzen,
+      });
+    } catch (e) {
+      this.emit('volharden mislukt', { fout: e });
+    }
+  }
+
   async #pomp() {
     while (this.bezig < this.grenzen.gelijktijdig && this.rij.length) {
       const taak = this.rij.shift();
       this.bezig += 1;
+      if (taak?.rapport_id) this.inUitvoering.add(taak.rapport_id);
+      this.#volhardNu();
       this.#voerUit(taak).finally(() => {
         this.bezig -= 1;
+        if (taak?.rapport_id) this.inUitvoering.delete(taak.rapport_id);
+        this.#volhardNu();
         if (this.rij.length) queueMicrotask(() => this.#pomp());
       });
     }
@@ -157,6 +210,11 @@ export class Wachtrij extends EventEmitter {
         const klok = setTimeout(() => {
           this.herkansingsklokken.delete(klok);
           this.rij.unshift(taak);
+          /* EXPLICIET VOLHARDEN, en niet op `#pomp()` vertrouwen: staat de rij
+             vol aan het werk, dan doet die lus niets en zou deze herkansing
+             niet in de bewaarde toestand staan. Een taak die wacht en nergens
+             staat, is precies het verlies dat punt 4 beschrijft. */
+          this.#volhardNu();
           this.#pomp();
         }, wacht);
         this.herkansingsklokken.add(klok);
@@ -196,6 +254,10 @@ export class Wachtrij extends EventEmitter {
          zijn zij werk. Zonder dit getal leest een beheerscherm een rij van nul
          met nul actief, terwijl er drie taken over een paar seconden terugkomen. */
       herkansingen_in_de_wacht: this.herkansingsklokken.size,
+      /* De id's die NU worden uitgevoerd. Het beheerscherm (§47) kan daarmee
+         zeggen wélke rapportage hangt, in plaats van alleen dat er één hangt. */
+      in_uitvoering: [...this.inUitvoering],
+      volhardt: Boolean(this.volhard),
       uitzonderingen: this.uitzonderingen.length,
       ...this.statistiek,
       grenzen: this.grenzen,
@@ -219,6 +281,11 @@ export class Wachtrij extends EventEmitter {
     const gestopt = this.herkansingsklokken.size;
     for (const klok of this.herkansingsklokken) clearTimeout(klok);
     this.herkansingsklokken.clear();
+    /* DE BEWAARDE TOESTAND MOET DE STOP MEEMAKEN. Zonder deze regel blijft er
+       een bestand staan dat zegt dat er nog taken wachten, terwijl zij zojuist
+       in de uitzonderingenlijst zijn gezet — en dan verklaart het herstel bij
+       de volgende start rapportages dood die al een eindstatus hebben. */
+    this.#volhardNu();
     if (gestopt) {
       this.uitzonderingen.push({
         taak: null,
