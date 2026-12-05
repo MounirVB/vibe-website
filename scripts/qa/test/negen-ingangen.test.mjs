@@ -45,6 +45,22 @@ const NEGEN = ingangen();
 
 /* De twee soorten ingang, uit de meting en niet uit een lijst hier. */
 const METKNOP = NEGEN.filter((o) => reisurl(o, HTML(o), MATRIX).herkomst_bron === 'PAGINAKNOP');
+/* ─────────── DE DERDE BRON IS OP 5 DECEMBER 2026 BIJGEKOMEN ────────────────
+   Dit harnas kende twee bronnen voor een reisurl: de primaire conversieknop op
+   de pagina, en anders de vastgelegde `zouZijn` uit de conversiematrix. Bij het
+   samenvoegen van deze ronde bleek er een derde: de NEVENROUTE.
+
+   Een ander pakket gaf de vier Calendly-pagina's een tweede knop naar
+   `/aanvraag` met de volledige context — `data-conversie-neven` — en zette hun
+   matrixstand van BEWUSTE_UITZONDERING naar NEVENROUTE_ONGEWIJZIGD. Die stand
+   draagt geen `zouZijn`, want er is geen hypothetische URL meer: de echte knop
+   staat op de pagina. Vier van de negen ingangen hadden daardoor plotseling
+   geen reis, en deze toets viel daar terecht over.
+
+   De nevenroute is een BETERE bron dan de matrix en een slechtere dan de
+   primaire knop: hij is een echte knop, maar niet de knop die een bezoeker als
+   eerste ziet. Daarom staat hij hier als eigen groep en niet bij METKNOP. */
+const VIANEVENROUTE = NEGEN.filter((o) => reisurl(o, HTML(o), MATRIX).herkomst_bron === 'PAGINAKNOP_NEVENROUTE');
 const VIADEMATRIX = NEGEN.filter((o) => reisurl(o, HTML(o), MATRIX).herkomst_bron === 'CONVERSIEMATRIX_ZOUZIJN');
 
 describe('de twaalf stappen van de reis', () => {
@@ -133,13 +149,26 @@ describe('de negen ingangen en hun klanttypen', () => {
 
 describe('de reisurl komt uit een register', () => {
   test('alle negen ingangen hebben een reis, en elke reis noemt haar bron', () => {
-    assert.equal(METKNOP.length + VIADEMATRIX.length, 9,
-      'een ingang heeft geen reis. Dan is er iets veranderd aan de conversieknoppen of aan de '
-      + 'conversiematrix, en dan loopt dit harnas niet negen reizen.');
-    assert.ok(METKNOP.length > 0, 'geen enkele pagina draagt nog een conversieknop');
-    assert.ok(VIADEMATRIX.length > 0,
-      'geen enkele pagina valt nog terug op de conversiematrix. Zijn de Calendly-knoppen vervangen '
-      + 'door formulieren, dan is dat goed nieuws — werk dan deze toets bij met het bewijs.');
+    const totaal = METKNOP.length + VIANEVENROUTE.length + VIADEMATRIX.length;
+    assert.equal(totaal, 9,
+      `${totaal} van de 9 ingangen heeft een reis (${METKNOP.length} via de primaire knop, `
+      + `${VIANEVENROUTE.length} via een nevenroute, ${VIADEMATRIX.length} via de matrix). Mist er `
+      + 'een, dan is er iets veranderd aan de conversieknoppen of aan de conversiematrix, en dan '
+      + 'loopt dit harnas niet negen reizen.');
+    assert.ok(METKNOP.length > 0, 'geen enkele pagina draagt nog een primaire conversieknop');
+    /* GEEN EIS MEER OP DE MATRIXROUTE. Zij was er, en zij mag verdwijnen: sinds
+       de nevenroute bestaat, is een vastgelegde `zouZijn` niet meer de enige
+       manier om een Calendly-pagina te meten. Een toets die blijft eisen dat er
+       nog iemand op de matrix terugvalt, zou die verbetering tegenhouden — dat
+       is in deze repository een eigen les. Wat wél wordt geëist: elke reis NOEMT
+       haar bron, en dat is de eigenschap waar deze toets over gaat. */
+    for (const o of NEGEN) {
+      const r = reisurl(o, HTML(o), MATRIX);
+      assert.ok(r.herkomst_bron, `${o.url} heeft een reis zonder herkomstbron`);
+      assert.ok(['PAGINAKNOP', 'PAGINAKNOP_NEVENROUTE', 'CONVERSIEMATRIX_ZOUZIJN'].includes(r.herkomst_bron),
+        `${o.url} draagt onbekende herkomstbron ${r.herkomst_bron}`);
+      assert.ok(r.url, `${o.url} draagt geen reisurl`);
+    }
   });
 
   test('de knop die gevolgd wordt, is de EERSTE in documentorde en draagt van en rapportagetype', () => {

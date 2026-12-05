@@ -409,6 +409,47 @@ export function reisurl(ingang, html, matrix) {
     };
   }
 
+  /* ══════════ DE NEVENROUTE — DE TWEEDE BRON, EN ZIJ IS BETER DAN DE DERDE ══
+     Toegevoegd op 5 december 2026 bij de samenvoeging. Twee pakketten liepen
+     parallel: dit harnas las de pagina (`data-conversie`) en anders de
+     `zouZijn` uit de conversiematrix. Het andere pakket gaf de vier
+     Calendly-pagina's een NEVENROUTE — een tweede knop naar `/aanvraag` met de
+     volledige context — en zette hun matrixstand van BEWUSTE_UITZONDERING naar
+     NEVENROUTE_ONGEWIJZIGD. Die nieuwe stand draagt geen `zouZijn`, want er is
+     geen hypothetische URL meer: de echte knop staat op de pagina.
+
+     Gevolg bij het samenvoegen: vier van de negen ingangen hadden plotseling
+     geen reis. Beide kanten waren juist; wat ontbrak was deze derde bron.
+
+     WAAROM `data-conversie-neven` EN NIET `data-conversie`. Die twee namen zijn
+     met opzet verschillend. `data-conversie` betekent "dit is de primaire
+     aangesloten knop", en `integreer-conversie.mjs` herkent daarmee zijn eigen
+     werk; een nevenroute zou dan als primaire aansluiting lezen en de pas zou
+     de Calendly-knop alsnog gaan vervangen. De naam scheidt de twee gevallen.
+
+     DEZE BRON IS BETER DAN DE MATRIX en slechter dan de primaire knop. Hij is
+     een ECHTE knop op de pagina, dus de reis bestaat werkelijk — maar hij is
+     niet de knop die een bezoeker als eerste ziet. Dat onderscheid staat in
+     `herkomst_bron` en komt in de uitvoer terecht. */
+  const neven = [...html.matchAll(/<a\s+[^>]*href="([^"]*\/aanvraag[^"]*)"[^>]*data-conversie-neven="([^"]*)"[^>]*>/g)]
+    .map((m) => ({ href: m[1].replace(/&amp;/g, '&'), type: m[2] }));
+  if (neven.length) {
+    const eerste = neven[0];
+    return {
+      herkomst_bron: 'PAGINAKNOP_NEVENROUTE',
+      url: eerste.href,
+      knop: { href: eerste.href, rapportagetype: eerste.type },
+      aantal_knoppen: neven.length,
+      waarom: `${keuze.waarom}. Deze pagina draagt een NEVENROUTE: een tweede knop naar /aanvraag `
+        + `met rapportagetype ${eerste.type}, naast een primaire knop die een afspraak boekt. De `
+        + 'reis bestaat dus werkelijk en wordt langs die nevenroute gelopen; de primaire knop is '
+        + 'onaangeroerd en welke van de twee primair hoort te zijn, is een commercieel besluit.',
+      contextgebreken: context.gebreken,
+      afspraakknoppen: afspraken,
+      uitzondering: null,
+    };
+  }
+
   const rij = (matrix?.paginas || []).find((p) => p.url === ingang.url) || null;
   if (rij?.uitkomst === 'BEWUSTE_UITZONDERING' && rij.zouZijn) {
     return {

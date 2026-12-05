@@ -410,9 +410,25 @@ for (const p of paginas()) {
       && IS_CALENDLY.test(String(bewaardeHref || ''))
       && conv.aan === true;
     if (mag && NEVEN_KNOP.test(origineel)) {
+      /* DE REDEN HOORT ERBIJ, en die regel is op 5 december 2026 bij de
+         samenvoeging gebleken. Deze stand was nieuw en droeg alleen een url,
+         een paginatype en een rapportagetype — geen `waarom`. Een toets uit een
+         ander pakket eist van ELKE niet-aangesloten uitkomst een reden van
+         betekenis, met de grond: "§2 van de vervolgopdracht vraagt directie om
+         de uitzonderingen te kunnen wegen. Een uitzondering zonder reden is
+         niet te wegen." Die eis geldt ook voor een stand die later is
+         bijgekomen, en juist dan — een nieuwe naam zonder reden leest als een
+         afgehandeld geval. */
       uitkomsten.push({
         url, uitkomst: 'NEVENROUTE_ONGEWIJZIGD',
         paginatype: p.paginatype || null, rapportagetype: conv.rapportagetype || null,
+        huidigeCta: bewaardeHref,
+        waarom: 'de primaire knop boekt een afspraak via Calendly en blijft onaangeroerd — dat is '
+          + 'een bewuste commerciële keuze en vervangen is een besluit voor directie. Er is een '
+          + 'NEVENROUTE naast gezet: een tweede knop naar /aanvraag met de volledige context '
+          + `(rapportagetype ${conv.rapportagetype || 'onbekend'}, herkomst ${url}). Daarmee is de `
+          + 'reis vanaf deze pagina te meten zonder de commerciële keuze te wijzigen; welke van de '
+          + 'twee routes primair hoort te zijn, is NIET besloten.',
       });
       continue;
     }

@@ -99,6 +99,7 @@ sluiting.
 | pad | eerste vindplaats | boot of runtime |
 | --- | --- | --- |
 | `data/voorbeeld/portefeuille-voorbeeld.csv` | `scripts/rapport/cli.mjs:80` | **BOOT** |
+| `data/voorbeeld/corporatiebezit-voorbeeld.csv` | `scripts/rapport/cli.mjs:236` | **BOOT** |
 | `data/geo/gemeenten.json` | `scripts/rapport/engine.mjs:67` | runtime |
 | `data/geo/bron.json` | `scripts/rapport/engine.mjs:68` | runtime |
 | `data/bewijs/netbeheerders.json` | `scripts/rapport/engine.mjs:69` | runtime |
@@ -204,10 +205,12 @@ Dit is het enige blok dat de poort leest. De tekst erboven is toelichting.
     "data/prijzen/prijsstaffels.json",
     "data/seo/publicatiebesluit.json",
     "data/subsidies/regelingen.json",
+    "data/voorbeeld/corporatiebezit-voorbeeld.csv",
     "data/voorbeeld/portefeuille-voorbeeld.csv",
     "data/wetgeving/verplichtingen.json"
   ],
   "bootkritiek": [
+    "data/voorbeeld/corporatiebezit-voorbeeld.csv",
     "data/voorbeeld/portefeuille-voorbeeld.csv"
   ],
   "schrijfdoelen": [

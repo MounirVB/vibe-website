@@ -348,16 +348,37 @@ describe('grens 2b · elke mutatie noemt een bundel die BESTAAT', () => {
        afzonderlijk wordt gerapporteerd. Dat geldt ook voor een klasse waarvoor
        nog geen mutatie bestaat: '11 van de 18' zonder noemer is precies het
        soort cijfer waar dit project zich van onderscheidt. */
+    /* ─────────── DEZE TOETS IS OP 5 DECEMBER 2026 OMGEDRAAID ────────────────
+       Hij eiste `KLASSEN_63_ONGEDEKT.length > 0` en zei in zijn eigen melding
+       wat er dan moest gebeuren: *"de lijst ongedekte klassen is leeg; staan
+       alle achttien klassen nu gedekt?"* Dat is op die dag gebeurd. Twee
+       pakketten liepen parallel: het ene dekte Scheduler en Dependency Graph
+       (M63-12 t/m M63-16), het andere Zoekintentie, Geografische koppelingen en
+       Publicatiepoorten (M63-17 t/m M63-21). Elk haalde zijn eigen klassen uit
+       de lijst en liet die van de ander staan; samengevoegd bleef er niets over.
+
+       De EIS blijft wat zij was — §63 wil iedere ongedekte klasse afzonderlijk
+       gerapporteerd — maar zij geldt nu voor nul gevallen, en zij vuurt zodra er
+       weer één bijkomt. Een toets die een niet-lege lijst blijft eisen, zou de
+       dekking tegenhouden die hij moest bewaken. */
     const klassen = await import('../qa/mutatie-klassen-63.mjs');
-    assert.ok(klassen.KLASSEN_63_ONGEDEKT.length > 0,
-      'de lijst ongedekte klassen is leeg; staan alle achttien klassen nu gedekt? Werk dan ook de '
-      + 'telling in het eindrapport bij.');
-    assert.equal(klassen.KLASSEN_63.length + klassen.KLASSEN_63_ONGEDEKT.length >= 15, true);
+    assert.equal(klassen.KLASSEN_63_ONGEDEKT.length, 0,
+      `${klassen.KLASSEN_63_ONGEDEKT.length} klasse(n) staan weer als ongedekt: `
+      + `${klassen.KLASSEN_63_ONGEDEKT.map((k) => k.klasse).join(', ')}. Dat kan — een klasse `
+      + 'hoort hier terug zodra haar mutant OVERLEEFT. Werk dan ook de telling in het '
+      + 'eindrapport bij.');
+    /* De vorm blijft geëist, voor elke klasse die er ooit weer bij komt. */
     for (const k of klassen.KLASSEN_63_ONGEDEKT) {
       assert.ok(k.klasse && k.klasse.length > 3, 'een ongedekte klasse draagt geen naam');
       assert.ok(k.waarom && k.waarom.length > 60,
         `klasse '${k.klasse}' draagt geen reden van betekenis: "${k.waarom}"`);
     }
+    /* En de NOEMER moet blijven kloppen: achttien klassen, alle gedekt of met
+       een reden. Zonder deze regel zou een lege lijst óók groen staan wanneer
+       iemand de mutaties zou weghalen. */
+    assert.equal(klassen.KLASSEN_63.length, 21,
+      `${klassen.KLASSEN_63.length} §63-mutaties. Op 5 december waren het 21 — elf uit de eerdere `
+      + 'rondes plus tien uit deze. Daalt dit getal, dan is er dekking weggehaald.');
   });
 });
 
