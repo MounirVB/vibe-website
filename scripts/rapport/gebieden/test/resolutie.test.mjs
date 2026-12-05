@@ -163,7 +163,16 @@ describe('resolutie — een code', () => {
     const a = resolveerCode('0202');
     assert.equal(a.zekerheid, ZEKERHEID.GEWEIGERD);
     assert.equal(a.status, STATUS.GEWEIGERD);
-    assert.deepEqual(a.kandidaat_soorten, ['gemeente', 'bedrijventerrein']);
+    /* DE WEIGERING BLIJFT; DE KANDIDATENLIJST IS VORMBEWUST GEWORDEN. Deze
+       toets eiste ['gemeente', 'bedrijventerrein'] voor '0202', en die
+       tweede was onmogelijk: gemeten draagt geen van de 3.646 IBIS-RIN-waarden
+       een voorloopnul. Zie stelsels.test.mjs voor de vier gemeten vormen. */
+    assert.deepEqual(a.kandidaat_soorten, ['gemeente']);
+    /* En een code die wél op meer soorten past, noemt ze alle vier. */
+    assert.deepEqual(
+      resolveerCode('1690').kandidaat_soorten,
+      ['gemeente', 'bedrijventerrein', 'woonplaats', 'postcodegebied'],
+    );
   });
 
   test('een wijkcode levert de identiteit maar geen grens, met de meting erbij', () => {

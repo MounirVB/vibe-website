@@ -116,8 +116,27 @@ describe('stelsels — de kale cijfercode: de gemeten botsing', () => {
   test('zonder soort wordt een kale cijfercode geweigerd', () => {
     const h = herkenCode('1525');
     assert.equal(h.ok, false);
-    assert.deepEqual(h.kandidaat_soorten, ['gemeente', 'bedrijventerrein']);
+    /* DE WEIGERING IS ONVERANDERD; DE KANDIDATENLIJST IS GEGROEID, en dat is
+       de meting en niet een versoepeling. '1525' past op vier vormen sinds
+       woonplaats en postcodegebied bestaan: vier cijfers zonder voorloopnul
+       is óók een BAG-woonplaatscode en óók een PC4-gebied. */
+    assert.deepEqual(h.kandidaat_soorten, ['gemeente', 'bedrijventerrein', 'woonplaats', 'postcodegebied']);
     assert.match(h.waarom, /raad niet/);
+  });
+
+  test('de kandidatenlijst volgt de VORM en is geen vaste lijst', () => {
+    /* DIT IS DE REPARATIE DIE MET §14 MEEKWAM. De lijst was vast, en daardoor
+       noemde zij bij '0202' een bedrijventerrein — terwijl gemeten is dat
+       geen van de 3.646 RIN-waarden een voorloopnul draagt. Een onmogelijke
+       kandidaat is een onjuist antwoord op dezelfde vraag. */
+    assert.deepEqual(herkenCode('0202').kandidaat_soorten, ['gemeente'],
+      "'0202' draagt een voorloopnul; alleen een gemeentecode doet dat");
+    assert.deepEqual(herkenCode('0202100000207664').kandidaat_soorten, ['vastgoedobject'],
+      'zestien cijfers passen alleen op een BAG-objectidentificatie');
+    assert.deepEqual(herkenCode('812').kandidaat_soorten, ['bedrijventerrein'],
+      'drie cijfers passen alleen op een IBIS-RIN');
+    /* EN OOK MET ÉÉN KANDIDAAT WORDT ER NIET GEKOZEN. */
+    assert.equal(herkenCode('812').ok, false, 'met één passende soort werd alsnog geraden');
   });
 
   test('de gemeten botsingslijst is niet leeg en bevat alleen viercijferige codes', () => {
@@ -215,9 +234,20 @@ describe('stelsels — de soortentabel zelf', () => {
   });
 
   test('een onbekende soort wordt geweigerd', () => {
-    const h = herkenCode('GM0202', { soort: 'woonplaats' });
+    /* BIJGEWERKT OP 5 DECEMBER 2026, EN DE BEDOELING IS ONVERANDERD. Deze
+       toets gebruikte 'woonplaats' als voorbeeld van een onbekende soort, en
+       die is sinds FC §14's tien soorten BEKEND. Een toets die de oude
+       aanname vasthoudt, zou de uitbreiding tegenhouden — dus is het
+       voorbeeld vervangen door een soort die deze laag werkelijk niet kent,
+       en staat de oude vraag er als TWEEDE meting onder: een gemeentecode is
+       nog steeds geen woonplaatscode. */
+    const h = herkenCode('GM0202', { soort: 'res_regio' });
     assert.equal(h.ok, false);
     assert.match(h.waarom, /geen bekende gebiedssoort/);
+
+    const w = herkenCode('GM0202', { soort: 'woonplaats' });
+    assert.equal(w.ok, false, 'een gemeentestatcode werd als woonplaatscode aanvaard');
+    assert.match(w.waarom, /BAG-woonplaatscode/);
   });
 
   test('niet-tekst wordt geweigerd in plaats van naar string geduwd', () => {
