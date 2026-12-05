@@ -99,6 +99,25 @@ uitvoer/eindoplevering/
 uitvoer/eindoplevering-controle/
 uitvoer/demonstratie/
 uitvoer/schaalbaarheid/
+
+# DE UITVOER VAN HET HARNAS VAN DE NEGEN INGANGEN — om twee redenen genegeerd.
+#
+# PRIVACY. `reizen.json` draagt per reis de titel van de rapportage, en die is
+# het adres van het pand ("Utrechtseweg 310-B01"). Negen echte pandadressen in
+# de geschiedenis is precies de fout van commit 23def60, langs een ander pad.
+# `dekking.json` draagt met opzet geen adres — maar hij hoort bij hetzelfde
+# journaal en is even reproduceerbaar, dus hij staat hier ook.
+#
+# EN HET IS EEN METING EN GEEN VOORRAAD. `dekking.json` is de ledger die de
+# §18-poort leest. Zou hij gevolgd worden, dan zou een gecommitte uitslag van
+# vorige week dekking melden voor een reis die vandaag misschien strandt —
+# een poort die haar eigen oude uitvoer leest, meet niets. Daarom: zonder
+# ledger valt de poort terug op de demonstratie en meldt zij haar dekkingsgat;
+# met ledger leest zij de meting. Die koppeling is wat
+# scripts/qa/test/negen-ingangen.test.mjs toetst, met en zonder ledger.
+#
+#   node scripts/qa/negen-ingangen.mjs --poort 4480
+uitvoer/ingangen/
 uitvoer/Vibe-Acquisition-Engine-Final-Completion-Review.zip
 
 # De uitvoer van `scripts/oplevering.mjs`. Gegenereerd, 19,6 MB, en volledig
