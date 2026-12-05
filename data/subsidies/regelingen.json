@@ -74,6 +74,65 @@
     "bijlage van het subsidieblad waar de kenmerken te vinden zijn."
   ],
   "_geen_garantie": "Niets in dit register is een toezegging. Of een aanvraag wordt toegekend, beslist de uitvoerende dienst aan de hand van de regelingstekst, het beschikbare budget op het moment van aanvraag en de volledige aanvraag. Een gemeten bedrag per eenheid zegt wat de regeling PER EENHEID uitkeert wanneer een aanvraag wordt toegekend.",
+  "_relevante_oplossingen": {
+    "_toelichting": [
+      "WELKE VIBE-MAATREGEL DEZE REGELING RAAKT, PER REGELING, IN EXACT DE TWAALF PRODUCTSLEUTELS",
+      "van scripts/seo/classificeer.mjs. Het veld heet hetzelfde als in",
+      "data/wetgeving/verplichtingen.json, want het is dezelfde vraag met hetzelfde vocabulaire.",
+      "",
+      "WAAROM HET HIER STAAT EN NIET PER REGELING. `REGELINGVELDEN` in",
+      "scripts/rapport/subsidieregelingen.mjs is een GESLOTEN lijst: een onbekend veld op een",
+      "regeling laat `valideerRegister()` gooien, en dat bestand is in dit pakket geen bezit. Een",
+      "blok op het hoogste niveau raakt die keuring niet — zij keurt de wortel alleen op versie,",
+      "opgesteld, regelingen en _geen_garantie. Hoort het veld ooit per rij te staan, dan is dat",
+      "een regel in REGELINGVELDEN_OPTIONEEL en daarna een verhuizing van dit blok.",
+      "",
+      "DE GROND IS GEEN SIERSEL MAAR DE GRENDEL VAN §22. Elk citaat tussen dubbele aanhalingstekens",
+      "staat LETTERLIJK in de bewijsvelden van diezelfde regeling — naam, korte_omschrijving,",
+      "doelgroep.tekst en bedragen_elders — en",
+      "scripts/seo/pseo/test/maatregelveld-herkomst.test.mjs toetst dat machinaal. Drie van de zeven",
+      "regelingen houden een LEGE lijst, met de reden erbij: een gegokte maatregel stuurt een",
+      "interne link de verkeerde kant op en is erger dan een ontbrekende."
+    ],
+    "flex_e": {
+      "maatregel": [
+        "flexibiliteit"
+      ],
+      "grond": "de naam en de omschrijving van de gemeten regeling noemen de maatregel: \"subsidie voor flexibiliteitsmaatregelen\". NIET opgenomen is `aansluiting`: de aansluitgrootte in de doelgroep bepaalt WIE mag aanvragen en is geen maatregel die iemand treft."
+    },
+    "eia": {
+      "maatregel": [],
+      "grond": "GEEN MAATREGEL VAST TE STELLEN UIT DE BRON, en dat is op 5 december 2026 drie keer geprobeerd. De gelezen EIA-pagina (https://www.rvo.nl/subsidies-financiering/eia) noemt geen enkel bedrijfsmiddel bij naam en verwijst voor de voorwaarde door naar de Energielijst; die pagina (https://www.rvo.nl/subsidies-financiering/eia/energielijst) noemt alleen de hoofdcategorieen A tot en met G en geen bedrijfsmiddel; en de overzichtspagina van de lijst (https://www.rvo.nl/milieu-energielijst-2026) zet de inhoud in een brochure die langs deze leesroute niet te openen is. GEVOLG, EN DAT IS GEMETEN: /subsidies/eia blijft op controle 7 van §24 staan met 4 interne links waar de ondergrens 6 is. Dat is het antwoord van de bron en geen vergissing van de engine."
+    },
+    "sde_plus_plus": {
+      "maatregel": [
+        "zon"
+      ],
+      "grond": "de gemeten doelgroep noemt waarvoor deze regeling bestaat: \"Bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen.\" NIET opgenomen is `klimaat`, hoewel het woord in de naam staat: \"Stimulering Duurzame Energieproductie en Klimaattransitie\" gaat over klimaatbeleid en niet over een klimaatinstallatie."
+    },
+    "dumava": {
+      "maatregel": [],
+      "grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten omschrijving onderscheidt wel twee soorten projecten — \"met een lager percentage voor losse maatregelen en een hoger percentage voor een integraal project\" — maar noemt geen enkele maatregel bij naam, en de doelgroep somt gebouwsoorten op in plaats van ingrepen."
+    },
+    "svve": {
+      "maatregel": [
+        "laden",
+        "collectief"
+      ],
+      "grond": "de gemeten omschrijving noemt de eerste maatregel — \"maatregelen en laadinfrastructuur bij verenigingen van eigenaars\" — en de gemeten doelgroep de tweede: \"Een gemengde vereniging van eigenaars (VvE), een woonvereniging of een wooncoöperatie.\""
+    },
+    "lokaal": {
+      "maatregel": [],
+      "grond": "GEEN MAATREGEL VAST TE STELLEN: dit is een verzamelrij over \"Regelingen van een provincie of gemeente die in de officiële bekendmakingen zijn gepubliceerd.\" en doelgroep.grond zegt zelf dat de regelingsteksten niet zijn gelezen. Zonder regelingstekst is er per regeling geen maatregel vast te stellen, en één maatregel voor de hele verzameling zou een gok over tientallen regelingen tegelijk zijn."
+    },
+    "sprila": {
+      "maatregel": [
+        "batterij",
+        "laden"
+      ],
+      "grond": "de gemeten omschrijving noemt beide maatregelen bij naam: \"Aanschafsubsidie voor private laadinfrastructuur en stationaire batterijen bij bedrijven.\""
+    }
+  },
   "regelingen": [
     {
       "sleutel": "flex_e",

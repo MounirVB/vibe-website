@@ -5,7 +5,7 @@
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
-  "ONGEWIJZIGD": 395
+  "ONGEWIJZIGD": 397
  },
  "paginas": [
   {
@@ -170,6 +170,11 @@
    "rapportagetype": "ems-verkenning"
   },
   {
+   "url": "/kennis/klimaatinstallatie-en-koellast",
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
+  },
+  {
    "url": "/kennis/kw-versus-kwh",
    "uitkomst": "ONGEWIJZIGD",
    "rapportagetype": "netcongestieanalyse"
@@ -219,6 +224,11 @@
    "url": "/kennis/transportvermogen-versus-aansluitwaarde",
    "uitkomst": "ONGEWIJZIGD",
    "rapportagetype": "netcongestieanalyse"
+  },
+  {
+   "url": "/kennis/warmtepomp-en-piekvermogen",
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "elektrificatieanalyse"
   },
   {
    "url": "/laadplein-zonder-verzwaring",

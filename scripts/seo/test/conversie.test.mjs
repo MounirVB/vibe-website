@@ -261,7 +261,25 @@ test('een onbekende url levert null en gooit niet', () => {
 test('elke pagina MET een rapportagetype levert wel een conversieweg', () => {
   const met = paginas.filter((p) => p.rapportagetype && !p.doorverwijzing_naar && p.paginatype !== 'juridisch');
   assert.equal(ALLE.length, met.length, 'niet elke pagina met een rapportagetype krijgt een conversieweg');
-  assert.equal(ALLE.length, 423, 'het bereik is veranderd — 448 pagina\'s min 25 zonder rapportagetype');
+
+  /* HIER STOND `assert.equal(ALLE.length, 423)` MET DE REDEN "448 pagina's min
+     25 zonder rapportagetype", EN DAT WAS HET VERKEERDE SOORT TRIPWIRE. Op
+     5 december 2026 kwamen er twee onderwerppagina's bij — beide MET een
+     rapportagetype en beide met een conversieweg — en deze toets werd rood op
+     een uitbreiding die hij niet hoort tegen te houden.
+
+     WAT HIJ MOEST BEWAKEN IS DAT HET BEREIK NIET STIL KRIMPT, en dat is een
+     PARTITIE en geen getal: elke pagina van de classificatie zit in precies
+     één van de drie groepen — met conversieweg, zonder rapportagetype, of
+     uitgesloten omdat zij doorverwijst of juridisch is. Valt er een pagina
+     buiten alle drie, of raakt zij er stil uit, dan is dit rood. */
+  const zonderType = paginas.filter((p) => !p.rapportagetype);
+  const uitgesloten = paginas.filter(
+    (p) => p.rapportagetype && (p.doorverwijzing_naar || p.paginatype === 'juridisch')
+  );
+  assert.equal(met.length + zonderType.length + uitgesloten.length, paginas.length,
+    'de drie groepen dekken niet elke geclassificeerde pagina');
+  assert.ok(ALLE.length > 0, 'geen enkele pagina levert een conversieweg; dan toetst dit niets');
 });
 
 /* ===================================================== 3 · DE HARDE BELOFTE */

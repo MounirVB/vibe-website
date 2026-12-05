@@ -1,20 +1,20 @@
 {
   "_toelichting": "Gegenereerd door scripts/seo/bouw-routes.mjs. Niet met de hand bijwerken. PENDING betekent: geen bestand, geen sitemapregel, geen canonical, geen interne link.",
-  "_gegenereerd": "2026-11-10",
-  "_routeset": "fe7b3f6b71e4a994",
+  "_gegenereerd": "2026-12-05",
+  "_routeset": "7f452d0cceae6c01",
   "_datum_regel": "Release 3.1: _gegenereerd is NIET de wandklok. Hij schuift alleen op als _routeset verandert, en dat is een hash over elke route met zijn staat. Dezelfde routeset geeft dus altijd hetzelfde bestand, ook over maanden heen. Zie de toelichting onderaan bouw-routes.mjs.",
   "samenvatting": {
-    "totaal_kandidaten": 4701,
-    "index": 431,
+    "totaal_kandidaten": 4703,
+    "index": 433,
     "pending": 4253,
     "noindex": 17,
     "nationaal": {
-      "totaal": 98,
-      "index": 81,
+      "totaal": 100,
+      "index": 83,
       "pending": 0,
       "noindex": 17,
       "bestaand": 51,
-      "nieuw_index": 47
+      "nieuw_index": 49
     },
     "regio": {
       "totaal": 4603,
@@ -275,6 +275,16 @@
       "bestaand": false
     },
     {
+      "route": "kennis/klimaatinstallatie-en-koellast",
+      "soort": "nationaal",
+      "subsoort": "kennis",
+      "staat": "INDEX",
+      "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
+      "bezit": "koellast, ventilatie en klimaat als last op de aansluiting",
+      "prioriteit": 2,
+      "bestaand": false
+    },
+    {
       "route": "kennis/kw-versus-kwh",
       "soort": "nationaal",
       "subsoort": "kennis",
@@ -372,6 +382,16 @@
       "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
       "bezit": "transportvermogen, aansluitwaarde en gecontracteerd vermogen",
       "prioriteit": 1,
+      "bestaand": false
+    },
+    {
+      "route": "kennis/warmtepomp-en-piekvermogen",
+      "soort": "nationaal",
+      "subsoort": "kennis",
+      "staat": "INDEX",
+      "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
+      "bezit": "wat een warmtepomp met het piekvermogen doet",
+      "prioriteit": 2,
       "bestaand": false
     },
     {

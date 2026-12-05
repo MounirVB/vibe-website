@@ -38,7 +38,7 @@ opgeschreven maar omdat de inhoud zonder hen onjuist wordt:
   begint.
 - [Sectoren](https://www.vibeenergy.nl/sectoren): de bedrijfstakken met hun
   eigen energieprofiel.
-- [Kennis](https://www.vibeenergy.nl/kennis): zeventien technische artikelen
+- [Kennis](https://www.vibeenergy.nl/kennis): negentien technische artikelen
   met de rekenregels erachter.
 - [Subsidies](https://www.vibeenergy.nl/subsidies): de regelingen en
   verplichtingen die van toepassing zijn.

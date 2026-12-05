@@ -409,15 +409,30 @@ export const MOBIELE_REGELS = Object.freeze([
    interne link in de zin van controle 7. De twee tellen hier dus apart, en
    `interne_links` begint op een eerlijke nul in plaats van op een één die de
    conversieknop dubbel meerekent. */
+/* TWEEDE BIJWERKING VAN DEZELFDE DAG, EN DE ONDERGRENS BEWEEGT OPNIEUW NIET.
+   De ijkpopulatie ging van 397 naar 399 gegenereerde pagina's: er zijn twee
+   kennisartikelen bij gekomen, kennis/warmtepomp-en-piekvermogen en
+   kennis/klimaatinstallatie-en-koellast. Zij dragen er 15 elk, dus:
+
+     gegenereerd_aantal   397 -> 399
+     gegenereerd_mediaan   52 -> 51   (twee waarden onder de mediaan erbij)
+
+   DE LAAGSTE BLIJFT 6 EN DE ROUTE BLIJFT kennis/kw-versus-kwh. Dat is de hele
+   §5-grendel van deze ronde: de twee nieuwe pagina's maken controle 7 van §24
+   haalbaar voor /verplichtingen/label-c-kantoor, en zij doen dat door een
+   VERWANTE PAGINA te laten bestaan — niet door de eis te verzetten. Had een van
+   de twee minder dan zes INDEX-links in <main> gedragen, dan zou de ondergrens
+   zijn GEZAKT en was dit bij de eigen reparatie een verlaagde drempel geweest.
+   Daarom is dat vooraf gemeten en niet achteraf aangenomen. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-05',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 52,
+  gegenereerd_mediaan: 51,
   gegenereerd_hoogste: 69,
   gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
-  gegenereerd_aantal: 397,
+  gegenereerd_aantal: 399,
   bestaand_aantal: 34,
   bestaand_hoogste: 0,
 });
@@ -493,10 +508,23 @@ export function herlaad() {
    staan (`collectief` → `energy-hubs`, een inhoudelijke keuze) en hoeft het
    niet.
 
-   DE ZES SLEUTELS DIE HIER NIET STAAN, STAAN ER MET EEN GEMETEN REDEN NIET:
-   voor `carport`, `klimaat`, `warmtepomp` en `noodstroom` draagt het
-   routeregister geen enkele INDEX-route waarvan de slug dat woord bevat. Zij
-   leveren dus geen link op, en dat is de regel hierboven en geen vergissing. */
+   TWEE VAN DE ZES ONTBREKENDE SLEUTELS HEBBEN NU WEL EEN ROUTE, en dat is de
+   reparatie van 5 december 2026. Hier stond dat het routeregister voor
+   `carport`, `klimaat`, `warmtepomp` en `noodstroom` geen enkele INDEX-route
+   draagt waarvan de slug dat woord bevat. Dat was waar en het hield twee
+   pagina's tegen: /verplichtingen/label-c-kantoor noemt via zijn gemeten
+   maatregelen `warmtepomp` en `klimaat`, en viel om op controle 7 van §24 met
+   5 links waar de ondergrens 6 is. DE INHOUD VOOR BEIDE ONDERWERPEN BESTOND
+   AL — `warmtepomp` en `klimaat` zijn productsleutels van de classificatie met
+   een eigen signaal, en de propositieregisters onder data/inhoud/ schrijven er
+   op tientallen plaatsen over — alleen een eigen onderwerppagina bestond niet.
+   Die zijn gebouwd uit dat materiaal: kennis/warmtepomp-en-piekvermogen en
+   kennis/klimaatinstallatie-en-koellast.
+
+   DE TWEE DIE ER NOG NIET STAAN, STAAN ER MET DEZELFDE GEMETEN REDEN NIET:
+   voor `carport` en `noodstroom` draagt het routeregister geen enkele
+   INDEX-route waarvan de slug dat woord bevat. Zij leveren dus geen link op,
+   en dat is de regel hierboven en geen vergissing. */
 export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
   zon: 'systeem-zonnepanelen',
   batterij: 'systeem-energieopslag',
@@ -506,6 +534,8 @@ export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
   collectief: 'energy-hubs',
   peakshaving: 'kennis/peak-shaving',
   flexibiliteit: 'kennis/energiehandel-en-flexibiliteit',
+  warmtepomp: 'kennis/warmtepomp-en-piekvermogen',
+  klimaat: 'kennis/klimaatinstallatie-en-koellast',
 });
 
 /* Woorden die in een routeslug niets onderscheiden en een valse verwantschap

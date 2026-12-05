@@ -5,7 +5,7 @@
     "scripts/seo/herstel-bestaand.mjs — de handgeschreven wortelpaginas"
   ],
   "_samenvoegen": "Elke schrijver werkt uitsluitend zijn EIGEN routes bij en laat de rest staan. Een route die uit de site verdwijnt blijft daarom achter; dat is onschadelijk, want sitemap.mjs zoekt alleen INDEX-routes op.",
-  "aantal": 432,
+  "aantal": 434,
   "routes": {
     "": {
       "hash": "c3c6dbbb906cd174",
@@ -52,8 +52,8 @@
       "gewijzigd": "2026-10-28"
     },
     "kennis": {
-      "hash": "9fdddc64ff267a47",
-      "gewijzigd": "2026-12-04"
+      "hash": "c1b3924f947720dc",
+      "gewijzigd": "2026-12-05"
     },
     "kennis/batterij-dimensioneren": {
       "hash": "2aa1aa96952e667f",
@@ -82,6 +82,10 @@
     "kennis/energieprestatie-meten": {
       "hash": "9d7c9ba4131397cc",
       "gewijzigd": "2026-12-04"
+    },
+    "kennis/klimaatinstallatie-en-koellast": {
+      "hash": "3f1de6e7ca8a705d",
+      "gewijzigd": "2026-12-05"
     },
     "kennis/kw-versus-kwh": {
       "hash": "50faa0bcb4ed40a2",
@@ -122,6 +126,10 @@
     "kennis/transportvermogen-versus-aansluitwaarde": {
       "hash": "27bdf25e82dea9d7",
       "gewijzigd": "2026-12-04"
+    },
+    "kennis/warmtepomp-en-piekvermogen": {
+      "hash": "bdb74c33c98a09a0",
+      "gewijzigd": "2026-12-05"
     },
     "laadplein": {
       "hash": "ceb719119865172f",

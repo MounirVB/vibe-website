@@ -198,6 +198,8 @@
   "transportvormen": [
     {
       "sleutel": "congestiemanagement_wettelijk_kader",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten bron beschrijft een wettelijke taak — \"Congestiemanagement als wettelijke taak van de netbeheerder\" — en noemt niets dat een aangeslotene zelf installeert of inzet.",
       "naam": "Congestiemanagement als wettelijke taak van de netbeheerder",
       "familie": "congestiemanagement",
       "soort": "congestiemanagement",
@@ -223,6 +225,8 @@
     },
     {
       "sleutel": "gopacs_platform",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde beschrijft het platform en zijn eigenaars — \"GOPACS (Grid Operators Platform for Congestion Solutions) is een congestiemanagementplatform en een initiatief van de Nederlandse netbeheerders.\" — en geen installatie aan de klantzijde.",
       "naam": "GOPACS — landelijk congestiemanagementplatform",
       "familie": "redispatch",
       "soort": "flexdienst",
@@ -253,6 +257,8 @@
     },
     {
       "sleutel": "deelnameverplichting_congestiemanagement",
+      "relevante_oplossingen": ["flexibiliteit"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de maatregel bij naam: \"bedrijven vanaf 60 megawatt zijn sowieso verplicht om afspraken te maken over flexibiliteit\".",
       "naam": "Deelnameverplichting congestiemanagement",
       "familie": "congestiemanagement",
       "soort": "congestiemanagement",
@@ -288,6 +294,8 @@
     },
     {
       "sleutel": "raamcontract_csp_landelijk",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN, en wel om een gemeten reden: \"Een eindklant bereikt dit niet zelf; het is een contract tussen de netbeheerders en een CSP.\" Een vorm die de klant niet bereikt, draagt voor hem ook geen maatregel.",
       "naam": "Landelijk raamcontract congestiemanagement met een CSP",
       "familie": "congestiemanagement",
       "soort": "collectief",
@@ -309,6 +317,8 @@
     },
     {
       "sleutel": "ato_regulier",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarden gaan over het te contracteren vermogen en de wachttijd, niet over een installatie. \"Het gewenste transportvermogen voor afname en voor teruglevering\" is een gegeven dat de klant aanlevert en geen maatregel die hij treft.",
       "naam": "Aansluit- en transportovereenkomst (ATO) met vast transportvermogen",
       "familie": "ato",
       "soort": "regulier",
@@ -341,6 +351,8 @@
     },
     {
       "sleutel": "blokstroom_liander",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarden stellen een drempel aan de aansluiting — \"u heeft een grootverbruikaansluiting die groter is dan 3x80 ampère.\" — en noemen geen installatie. De vraag \"Of uw proces elektriciteit kan gebruiken of terugleveren tussen 00.00 en 06.00 uur\" gaat over het proces dat er al staat.",
       "naam": "Blokstroom (Tijdsblok Gebonden Transportrecht) — Liander",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -382,6 +394,8 @@
     },
     {
       "sleutel": "blokstroom_zomerpilot_liander",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: op de gemeten pagina staat geen installatie of inzetvorm die de klant treft.",
       "naam": "Blokstroom met een tijdsblok overdag in de zomer (pilot) — Liander",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -407,6 +421,8 @@
     },
     {
       "sleutel": "blokstroom_afname_enexis",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarden gaan over het inwisselen van vermogen — \"u behoudt uw huidige gecontracteerd transportvermogen voor afname, en u mag dat vermogen desgewenst geheel of gedeeltelijk inwisselen voor Blokstroom.\" — en niet over een installatie.",
       "naam": "Blokstroom voor afname (tijdsblokgebonden transportrecht) — Enexis",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -450,6 +466,8 @@
     },
     {
       "sleutel": "blokstroom_teruglevering_enexis",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de doelgroep is \"Grootzakelijke klanten die willen terugleveren.\" Dat benoemt de richting van het transport en niet wat de klant daarvoor installeert.",
       "naam": "Blokstroom voor teruglevering — Enexis",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -473,6 +491,8 @@
     },
     {
       "sleutel": "blokstroom_stedin",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarden gaan over tijdvensters en de wachtlijst — \"met Blokstroom krijgt u niet sneller extra transportcapaciteit\" — en noemen geen installatie.",
       "naam": "Blokstroom — Stedin",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -516,6 +536,8 @@
     },
     {
       "sleutel": "blokstroom_westland",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde beschrijft het recht zelf — \"met Blokstroom kunt u stroom afnemen of terugleveren op vaste tijdsblokken\" — en niet een installatie aan de klantzijde.",
       "naam": "Blokstroom (alternatief transportrecht) — Westland Infra",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -557,6 +579,8 @@
     },
     {
       "sleutel": "blokstroom_coteq",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de stand van deze vorm is ONBEKEND en de gemeten pagina noemt geen installatie.",
       "naam": "Blokstroom (tijdsblok gebonden transportrecht) — Coteq",
       "familie": "blokstroom",
       "soort": "tijdsgebonden",
@@ -583,6 +607,8 @@
     },
     {
       "sleutel": "reststroom_liander",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde gaat over de vorm van het transportrecht — \"met Reststroom contracteert u VARIABEL transportvermogen\" — en niet over een installatie.",
       "naam": "Reststroom (Volledig Variabel Transportrecht) — Liander",
       "familie": "reststroom",
       "soort": "alternatief",
@@ -615,6 +641,8 @@
     },
     {
       "sleutel": "reststroom_enexis",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde zegt dat de vorm nog niet inzetbaar is — \"op dit moment is er onvoldoende zicht op hoeveel transportcapaciteit er beschikbaar is om volledig variabel transportrecht in te zetten.\" — en noemt geen installatie.",
       "naam": "Reststroom (volledig variabel transportrecht) — Enexis",
       "familie": "reststroom",
       "soort": "alternatief",
@@ -640,6 +668,8 @@
     },
     {
       "sleutel": "reststroom_stedin",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde gaat over het recht op vermogen — \"bij Reststroom is er in de basis geen recht op transportvermogen\" — en niet over een installatie.",
       "naam": "Reststroom — Stedin",
       "familie": "reststroom",
       "soort": "alternatief",
@@ -664,6 +694,8 @@
     },
     {
       "sleutel": "reststroom_westland",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde beschrijft het recht — \"met dit recht kunt u flexibel stroom afnemen of terugleveren als er ruimte is op het net\" — en noemt geen installatie.",
       "naam": "Volledig variabel transportrecht — Westland Infra",
       "familie": "reststroom",
       "soort": "alternatief",
@@ -700,6 +732,8 @@
     },
     {
       "sleutel": "reststroom_coteq",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de stand van deze vorm is ONBEKEND en de gemeten pagina noemt geen installatie.",
       "naam": "Reststroom (volledig variabel transportrecht, Non-Firm ATO) — Coteq",
       "familie": "reststroom",
       "soort": "alternatief",
@@ -719,6 +753,8 @@
     },
     {
       "sleutel": "gto_liander",
+      "relevante_oplossingen": ["collectief"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de maatregel bij naam: \"u vormt een energiehub met andere bedrijven.\" De doelgroep zegt hetzelfde: \"Groepen grootzakelijke bedrijven die samen een energiehub vormen.\"",
       "naam": "Groepscontract / groepstransportovereenkomst (GTO) — Liander",
       "familie": "gto",
       "soort": "groepscontract",
@@ -759,6 +795,8 @@
     },
     {
       "sleutel": "gto_enexis",
+      "relevante_oplossingen": ["collectief","ems"],
+      "relevante_oplossingen_grond": "twee gemeten voorwaarden noemen elk een maatregel: \"binnen een energiehub\" en \"voor het verdelen van de capaciteit is een energiemanagementsysteem nodig.\"",
       "naam": "Groepstransportovereenkomst (GTO) — Enexis",
       "familie": "gto",
       "soort": "groepscontract",
@@ -795,6 +833,8 @@
     },
     {
       "sleutel": "gto_coteq",
+      "relevante_oplossingen": ["collectief"],
+      "relevante_oplossingen_grond": "het gemeten benodigde gegeven noemt de maatregel: \"Het gezamenlijke energieprofiel\".",
       "naam": "Groepstransportovereenkomst (GTO) — Coteq",
       "familie": "gto",
       "soort": "groepscontract",
@@ -828,6 +868,8 @@
     },
     {
       "sleutel": "csc_liander",
+      "relevante_oplossingen": ["ems"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de maatregel als uitvoeringsvorm: \"u kunt het aanpassen zelf handmatig doen, automatisch via een EMS, of laten doen door een Congestie Service Provider.\"",
       "naam": "Capaciteitssturingscontract (CSC) — Liander",
       "familie": "csc",
       "soort": "flexdienst",
@@ -864,6 +906,8 @@
     },
     {
       "sleutel": "csc_enexis",
+      "relevante_oplossingen": ["ems"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde eist de maatregel of de bereidheid hem te nemen: \"u bent in het bezit van een slimme meter of energiemanagementsysteem, of bent bereid die aan te schaffen.\"",
       "naam": "Capaciteitssturingscontract (CSC) — Enexis",
       "familie": "csc",
       "soort": "flexdienst",
@@ -901,6 +945,8 @@
     },
     {
       "sleutel": "csc_afroep_stedin",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarden eisen een meter en een afroeproute — \"uw aansluiting moet een op afstand uitleesbare elektriciteitsmeter hebben\" — en geen installatie die vermogen levert of verschuift.",
       "naam": "Capaciteitssturingscontract op afroep — Stedin",
       "familie": "csc",
       "soort": "flexdienst",
@@ -935,6 +981,8 @@
     },
     {
       "sleutel": "csc_tijdvenster_stedin",
+      "relevante_oplossingen": ["peakshaving"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt waarop de afspraak rust: \"de afspraken worden gemaakt op basis van terugkerende, voorspelbare pieken\".",
       "naam": "Capaciteitssturingscontract met vaste tijdvensters — Stedin",
       "familie": "csc",
       "soort": "capaciteitsbeperkend",
@@ -968,6 +1016,8 @@
     },
     {
       "sleutel": "csc_westland",
+      "relevante_oplossingen": ["ems"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de maatregel: \"u heeft een slimme meter of een energiemanagementsysteem.\"",
       "naam": "Capaciteitssturingscontract (CSC) — Westland Infra",
       "familie": "csc",
       "soort": "flexdienst",
@@ -1003,6 +1053,8 @@
     },
     {
       "sleutel": "cbc_enexis",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde eist een vermogen en het vermogen om aan te passen — \"u bent in staat uw gecontracteerd transportvermogen tijdelijk aan te passen.\" — en noemt niet waarmee.",
       "naam": "Capaciteitsbeperkingscontract (CBC) — Enexis",
       "familie": "cbc",
       "soort": "capaciteitsbeperkend",
@@ -1036,6 +1088,8 @@
     },
     {
       "sleutel": "cbc_a_liander",
+      "relevante_oplossingen": ["ems"],
+      "relevante_oplossingen_grond": "het gemeten benodigde gegeven noemt de maatregel als uitvoeringsvorm: \"Hoe u de afroep technisch uitvoert: zelf, via een EMS of via een CSP\".",
       "naam": "Capaciteitsbeperkingscontract op afroep (CBC-A) — Liander",
       "familie": "cbc",
       "soort": "capaciteitsbeperkend",
@@ -1073,6 +1127,8 @@
     },
     {
       "sleutel": "cbc_t_liander",
+      "relevante_oplossingen": ["ems"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de maatregel: \"u heeft een slimme meter of energiemanagementsysteem.\"",
       "naam": "Capaciteitsbeperkingscontract met vast tijdvenster (CBC-T) — Liander",
       "familie": "cbc",
       "soort": "capaciteitsbeperkend",
@@ -1109,6 +1165,8 @@
     },
     {
       "sleutel": "groeps_cbc_liander",
+      "relevante_oplossingen": ["collectief","ems"],
+      "relevante_oplossingen_grond": "twee gemeten voorwaarden noemen elk een maatregel: \"u kunt gezamenlijk energieverbruik en/of opwek op afroep aanpassen.\" en \"u heeft een slimme meter of energiemanagementsysteem.\"",
       "naam": "Groeps capaciteitsbeperkingscontract op afroep (groeps-CBC) — Liander",
       "familie": "cbc",
       "soort": "collectief",
@@ -1148,6 +1206,8 @@
     },
     {
       "sleutel": "redispatch_vrije_biedingen_liander",
+      "relevante_oplossingen": ["flexibiliteit"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de markt waarop de maatregel wordt ingezet: \"biedingen doet u een dag van tevoren vanaf 15.00 uur tot 45 minuten voor het moment van levering (intraday), via een CSP die een bieding op GOPACS inlegt.\"",
       "naam": "Redispatch met vrije biedingen — Liander",
       "familie": "redispatch",
       "soort": "flexdienst",
@@ -1183,6 +1243,8 @@
     },
     {
       "sleutel": "biedplichtcontract_liander",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de gemeten voorwaarde eist flexibel vermogen — \"u heeft minimaal 100 kW flexibel vermogen beschikbaar voor verbruik of teruglevering dat u op korte termijn kunt aanpassen.\" — en noemt niet waarmee dat vermogen wordt geleverd.",
       "naam": "Biedplichtcontract voor redispatch — Liander",
       "familie": "redispatch",
       "soort": "flexdienst",
@@ -1216,6 +1278,8 @@
     },
     {
       "sleutel": "redispatch_enexis",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN: de doelgroep is \"Bedrijven die op zeer korte termijn hun verbruik of teruglevering kunnen aanpassen.\" Daar staat geen installatie bij.",
       "naam": "Redispatch (vrije biedingen of biedplichtcontract) — Enexis",
       "familie": "redispatch",
       "soort": "flexdienst",
@@ -1249,6 +1313,8 @@
     },
     {
       "sleutel": "redispatch_stedin",
+      "relevante_oplossingen": [],
+      "relevante_oplossingen_grond": "GEEN MAATREGEL VAST TE STELLEN uit het vocabulaire van de classificatie. De doelgroep noemt wel soorten bedrijven — \"zoals koel- en vrieshuizen, wind- en zonneparken en tuinders met een WKK\" — maar dat zijn bedrijfstypen en geen Vibe-maatregel, en geen productsignaal van scripts/seo/classificeer.mjs vuurt erop.",
       "naam": "Redispatch, met of zonder biedplichtcontract — Stedin",
       "familie": "redispatch",
       "soort": "flexdienst",
@@ -1282,6 +1348,8 @@
     },
     {
       "sleutel": "redispatch_westland",
+      "relevante_oplossingen": ["flexibiliteit"],
+      "relevante_oplossingen_grond": "de gemeten voorwaarde noemt de markt waarop de maatregel wordt ingezet: \"redispatch wordt op afroep ingezet tot 45 minuten voor het moment van levering (intraday), via een CSP.\"",
       "naam": "Redispatch, vrij of met biedplicht — Westland Infra",
       "familie": "redispatch",
       "soort": "flexdienst",
@@ -1313,6 +1381,8 @@
     },
     {
       "sleutel": "gepland_koelen_liander",
+      "relevante_oplossingen": ["klimaat"],
+      "relevante_oplossingen_grond": "de naam van de gemeten vorm IS de maatregel: \"Gepland koelen — Liander\".",
       "naam": "Gepland koelen — Liander",
       "familie": "csc",
       "soort": "flexdienst",
@@ -1347,6 +1417,8 @@
     },
     {
       "sleutel": "net_neutraal_aansluiten_stedin",
+      "relevante_oplossingen": ["batterij"],
+      "relevante_oplossingen_grond": "de gemeten doelgroep noemt de maatregel bij naam: \"Nieuwe klanten met grote stuurbare installaties zoals batterijen, e-boilers, WKK's en elektrolyzers.\"",
       "naam": "Net-neutraal aansluiten — Stedin",
       "familie": "csc",
       "soort": "capaciteitsbeperkend",
@@ -1382,6 +1454,8 @@
     },
     {
       "sleutel": "congestieneutrale_batterij_enexis",
+      "relevante_oplossingen": ["batterij","flexibiliteit"],
+      "relevante_oplossingen_grond": "de gemeten doelgroep noemt de eerste maatregel — \"Partijen die een batterij met een vermogen van meer dan 1 MW willen aansluiten.\" — en de gemeten voorwaarde de tweede: \"afroepbare flexibiliteit\".",
       "naam": "Congestieneutrale batterij (meer dan 1 MW) — Enexis",
       "familie": "opslag",
       "soort": "capaciteitsbeperkend",
@@ -1417,6 +1491,8 @@
     },
     {
       "sleutel": "zonbalans_enexis",
+      "relevante_oplossingen": ["zon"],
+      "relevante_oplossingen_grond": "de gemeten doelgroep noemt waarvoor deze vorm bestaat: \"Zakelijke klanten op de wachtlijst voor terugleververmogen\". NIET opgenomen is `batterij`, en dat is geen vergissing: de gemeten voorwaarde sluit hem uit — \"ZonBalans mag alleen worden gebruikt voor DIRECTE teruglevering; uitgestelde teruglevering, bijvoorbeeld met een batterij, is niet toegestaan.\"",
       "naam": "ZonBalans — Enexis",
       "familie": "zonbalans",
       "soort": "tijdsgebonden",
@@ -1452,6 +1528,8 @@
     },
     {
       "sleutel": "congestieverzachter",
+      "relevante_oplossingen": ["batterij"],
+      "relevante_oplossingen_grond": "de gemeten doelgroep noemt de maatregel bij naam: \"bijvoorbeeld met een batterij of een gasgenerator\".",
       "naam": "Congestieverzachter (maatschappelijk prioriteren)",
       "familie": "maatschappelijk_prioriteren",
       "soort": "congestiemanagement",

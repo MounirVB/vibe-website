@@ -278,7 +278,7 @@ describe('llms.txt bestaat en elke bewering erin is tegen de bron gelegd', () =>
     /* De getallen die llms.txt in WOORDEN schrijft, met hun bron ernaast.
        'twaalf provincies' en 'zeventien technische artikelen' staan als woord
        in de tekst, dus het woord wordt vergeleken en niet het cijfer. */
-    const WOORD = { 10: 'tien', 12: 'twaalf', 17: 'zeventien', 337: '337' };
+    const WOORD = { 10: 'tien', 12: 'twaalf', 17: 'zeventien', 19: 'negentien', 337: '337' };
     const inWoorden = [
       [tel('provincie'), 'provincies'],
       [tel('kennis'), 'technische artikelen'],

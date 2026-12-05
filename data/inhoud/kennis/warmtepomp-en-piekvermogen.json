@@ -1,0 +1,185 @@
+{
+  "route": "kennis/warmtepomp-en-piekvermogen",
+  "type": "kennis",
+  "titel": "Warmtepomp en piekvermogen uitgelegd | Vibe Energy",
+  "beschrijving": "Een warmtepomp verplaatst de winterpiek van gas naar uw aansluiting. Wat dat doet met uw vermogen in kW, met uw basislast en met de maand waarin de piek valt.",
+  "og_titel": "Warmtepomp: de winterpiek verhuist naar het net",
+  "h1": "Een warmtepomp verplaatst uw winterpiek van gas naar elektriciteit",
+  "lead": "Een gasketel vraagt niets van uw elektrische aansluiting. Een warmtepomp wel, en niet een beetje: hij draait uren achter elkaar op een koude ochtend, terwijl de rest van het pand nog nauwelijks op gang is. Daarmee verandert niet alleen wat u verbruikt, maar ook wanneer uw hoogste kwartier valt.",
+  "data_pagina": "kennis",
+  "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
+  "kruimel_label": "Warmtepomp en piekvermogen",
+  "gepubliceerd": "2026-12-05",
+  "gewijzigd": "2026-12-05",
+
+  "acties": [
+    { "soort": "primair", "route": "contact", "label": "Laat uw winterpiek doorrekenen" },
+    { "soort": "ghost", "anker": "#twee-seizoenen", "label": "Direct naar de twee maatgevende momenten" }
+  ],
+
+  "direct_antwoord": {
+    "vraag": "Wat doet een warmtepomp met het vermogen van een zakelijke aansluiting?",
+    "antwoord": "Een warmtepomp zet warmtevraag om in elektriciteitsvraag, en daarmee verhuist de winterpiek van de gasaansluiting naar de elektrische aansluiting. Het verschil met de meeste andere elektrificatiestappen is de duur: een kookzone of een lader vraagt minuten tot een paar uur veel vermogen, een warmtepomp draait op een koude dag uren achter elkaar. Daardoor stijgt niet alleen de hoogste kwartierwaarde in kW, maar ook de basislast waarover die piek zich opbouwt. Voor een grootverbruiker is de bindende grens daarbij het gecontracteerde transportvermogen en niet de fysieke capaciteit van de kabel. Welke maand het maatgevende moment oplevert, kan bovendien verschuiven: met koeling ligt de zwaarste kwartierwaarde vaak op een warme middag, met een warmtepomp op een koude ochtend bij een veel lagere bezetting.",
+    "voorbehoud": "Deze uitleg gaat over het elektrische vermogen op de aansluiting. Zij zegt niets over het rendement van een warmtepomp, over de bron die hij gebruikt, over de afgiftetemperatuur die uw gebouw nodig heeft, of over de vraag of een warmtepomp op uw pand bouwkundig past. Dat zijn installatievragen en geen vermogensvragen."
+  },
+
+  "secties": [
+    {
+      "soort": "specs",
+      "kop": "Wat er verandert, en in welke eenheid het verandert",
+      "rijen": [
+        ["Vermogen (kW)", "De hoogste kwartierwaarde stijgt. Dat getal bepaalt hoeveel transportvermogen u moet contracteren, niet uw jaarverbruik."],
+        ["Basislast", "Die stijgt mee zodra ook tapwater en verwarming elektrisch worden. Een warmtepomp draait uren achter elkaar, een kookzone minuten."],
+        ["Energie (kWh)", "Het elektriciteitsverbruik stijgt en het gasverbruik daalt. Dat is een verschuiving tussen twee energiedragers en zegt op zichzelf niets over uw piek."],
+        ["Maatgevend moment", "Koeling piekt op warme middagen, een warmtepomp voor verwarming en tapwater op koude ochtenden. Twee seizoenen, twee verschillende maatgevende momenten."],
+        ["Fasebalans", "Zware eenfasige apparatuur netjes over drie fasen verdelen is een ontwerpkeuze, niet iets dat zichzelf regelt."],
+        ["Gasaansluiting", "Die verdwijnt niet gratis. Afsluiten is een aparte stap met de netbeheerder."]
+      ],
+      "noot": "Vermogen en energie zijn twee verschillende grootheden; <a class=\"ve-link\" href=\"/kennis/kw-versus-kwh\">kW versus kWh</a> legt uit waarom een jaarverbruik de piek juist wegmiddelt."
+    },
+    {
+      "soort": "tekst",
+      "kop": "De duur is het verschil, niet de hoogte",
+      "lead": "Elektrificatie verhoogt de piek. Een warmtepomp doet dat op een manier die opslag anders laat uitpakken.",
+      "variant": "ve-sec--paper ve-sec--line-y",
+      "alineas": [
+        "Bijna elke elektrificatiestap in een bedrijfspand is kort. Een snellader trekt vol vermogen zolang de auto laadt, een inductiezone minuten, een compressor een opstartperiode. Een warmtepomp is anders: hij volgt het warmteverlies van het gebouw en dat warmteverlies houdt op een koude dag niet op. Gaat de ketel eruit en komt er een warmtepomp in, dan verhuist de winterpiek van gas naar elektriciteit, en dat is een vermogensvraag van uren en niet van minuten.",
+        "Dat onderscheid bepaalt wat een batterij voor u kan doen. Voor een korte piek is een batterij vooral een vermogensvraag: hij moet hoog genoeg kunnen leveren, en hoe lang hoeft niet lang te zijn. Voor een vraag die uren doorloopt is het omgekeerde waar — dan is de bruikbare capaciteit in kWh de begrenzing, en wordt het systeem dat die uren moet overbruggen snel groot. Opslag die een warmtepompwinter moet bijpassen, is daarmee vooral een energievraag.",
+        "Daar komt bij dat de uren waarin een batterij kan bijladen in de winter juist smaller zijn. Een pand dat 's nachts terugzakt naar verlichting en beveiliging heeft die uren wel; een pand waarin de warmtepomp ook 's nachts het gebouw op temperatuur houdt, heeft ze minder. Hoeveel diepte er overblijft, volgt uit het kwartiersprofiel van uw eigen aansluiting en niet uit een regel."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "twee-seizoenen",
+      "kop": "Twee seizoenen, twee maatgevende momenten",
+      "alineas": [
+        "Zodra een pand zowel koelt als elektrisch verwarmt, zijn er twee kandidaten voor de hoogste kwartierwaarde van het jaar. Koeling van zaal, winkel of kamers piekt op warme middagen, vaak samen met de drukte en met de hoogste zonopbrengst op het dak. Een warmtepomp voor verwarming en tapwater piekt op koude ochtenden, bij een veel lagere bezetting en zonder opbrengst van het dak.",
+        "Die twee momenten vragen verschillende dingen van hetzelfde systeem. Een batterij die op de zomerpiek is gedimensioneerd staat in januari grotendeels stil; een batterij die op de winterochtend is gedimensioneerd haalt de zomermiddag niet. Eigen opwek helpt bij het ene moment en vrijwel niet bij het andere. Die keuze hoort expliciet gemaakt te worden, met de bezettings- en verbruikscijfers van de locatie ernaast, in plaats van impliciet te volgen uit het seizoen waarin iemand de meting deed.",
+        "Een meetperiode van een paar weken is daarvoor niet genoeg. Voor een gebouw met een klimaatinstallatie is een vol jaar de ondergrens, omdat verwarmen en koelen tegengesteld op het weer reageren. Kan dat niet, dan noteert u expliciet welke toestanden ontbreken en wat daardoor buiten de bewijslast valt."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "De grens waar het op stuk loopt, staat niet in uw energielabel",
+      "variant": "ve-sec--sunken ve-sec--line-y",
+      "alineas": [
+        "Het energielabel van een utiliteitsgebouw komt uit een vastgelegde bepalingsmethode met standaard aannames over bedrijfstijden, bezetting en binnentemperatuur. Dat is bewust zo: het label moet twee panden vergelijkbaar maken, ongeacht wie erin zit. Gelijktijdigheid komt in die berekening niet voor.",
+        "En juist gelijktijdigheid bepaalt of de stap past. Of een warmtepomp, een laadplein of een extra productielijn erbij kan, hangt af van hoe hard er op één moment wordt getrokken en welk deel van uw installaties dan tegelijk aan staat. Bij een grootverbruiker is de bindende grens daarbij het gecontracteerde transportvermogen en niet de fysieke capaciteit van de kabel. Een pand kan dus op papier verbeteren en op de aansluiting vastlopen.",
+        "Daarom hoort een voorgenomen warmtepomp in de dimensionering te zitten en niet in een herontwerp een jaar later. Datzelfde geldt voor de omgekeerde richting bij nieuwbouw: een gebouw met laadpunten in de parkeerkelder, warmtepompen en een keuken heeft een zwaardere aansluiting nodig dan de bouwkast ooit had. Wie dat pas na oplevering uitrekent, vraagt een verzwaring aan in een markt waarin die aanvraag in de wachtrij komt."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Een warmtepomp is wél een regelbare last — binnen grenzen",
+      "alineas": [
+        "Een energiemanagementsysteem kan lasten sturen die vermogen kunnen inleveren of in de tijd kunnen opschuiven zonder dat het eindresultaat verandert. Warmte hoort daarbij: een warmtepomp, een boiler en elektrisch naverwarmen zijn alle drie installaties met thermische massa erachter, en dat maakt begrenzen en verschuiven mogelijk.",
+        "<h3>De drie dingen die een sturing met warmte kan doen</h3>",
+        "<ul><li><strong>Begrenzen.</strong> De installatie loopt door op lager vermogen. Het gebouw koelt langzaam af binnen een bandbreedte die u zelf vastlegt.</li><li><strong>Verschuiven.</strong> Dezelfde energie wordt op een ander moment afgenomen: voorwarmen vóór de piek, of warmtapwater bufferen buiten het maatgevende kwartier.</li><li><strong>Uitschakelen.</strong> De last stopt. Dat is bij warmte zelden de eerste keuze, want een gebouw dat te ver wegzakt moet daarna harder terugwerken.</li></ul>",
+        "De grens zit niet in de techniek maar in wat uw organisatie toestaat. Waar een temperatuur vastligt door het gebruik van de ruimte, is dat geen regelknop, en dan hoort die groep niet in het bereik van het regelsysteem te zitten. Leg de rangorde daarom op papier vast en niet alleen in de instellingen: de stuurbare lasten, hun volgorde, de ondergrens per last, het tijdvak waarin die volgorde geldt, en de rol die hem mag wijzigen."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat u nodig heeft voordat hier een getal uit komt",
+      "variant": "ve-sec--paper ve-sec--line-y",
+      "alineas": [
+        "<ul><li><strong>Het kwartiersprofiel van uw aansluiting</strong>, bij voorkeur over een vol jaar. Zonder die reeks is niet te zien hoe hoog en hoe lang uw pieken zijn, en in welke maand de hoogste valt.</li><li><strong>De fysieke aansluitcapaciteit</strong> in kVA of ampère per fase, en het <strong>gecontracteerde transportvermogen</strong> in kW. Dat zijn twee verschillende grenzen.</li><li><strong>Het vermogen van de voorgenomen warmtepomp</strong>, elektrisch en niet thermisch, met de aanname over de buitentemperatuur waarbij dat vermogen hoort.</li><li><strong>Wat er nog bij komt</strong>: laadpunten, een extra lijn, extra koeling. Elektrificatie telt op, en de piek telt op het moment dat die stappen samenvallen.</li><li><strong>Welke groepen onder geen voorwaarde begrensd mogen worden.</strong> Die lijst is een randvoorwaarde van het ontwerp en geen instelling achteraf.</li></ul>",
+        "Met die vijf gegevens is te bepalen of de stap binnen de bestaande aansluiting past, en zo niet, welke combinatie van sturing, opslag en eigen opwek de piek terugbrengt tot onder de grens die u mag afnemen. Zonder die gegevens is elk getal een aanname."
+      ]
+    },
+    {
+      "soort": "kaarten",
+      "kop": "Waar dit in de praktijk speelt",
+      "lead": "Drie situaties waarin de warmtepomp en de aansluiting elkaar in de weg zitten.",
+      "kaarten": [
+        {
+          "kop": "Pieken in verbruik",
+          "tekst": "Eén hoog kwartier bepaalt uw transportkosten en uw ruimte op de aansluiting. Een warmtepomp verplaatst dat kwartier naar de winter.",
+          "route": "toepassingen/pieken-in-verbruik",
+          "label": "Pieken in verbruik"
+        },
+        {
+          "kop": "Zorgvastgoed draait dag en nacht",
+          "tekst": "Klimaat, luchtbehandeling en warm tapwater lopen ook 's nachts door. Dat maakt de ruimte om een winterpiek af te vlakken kleiner dan in een kantoor.",
+          "route": "sectoren/zorgvastgoed",
+          "label": "Zorgvastgoed"
+        },
+        {
+          "kop": "Horeca: twee seizoenen op één aansluiting",
+          "tekst": "In de zomer is de zwaarste piek koeling, keuken en laden op een warme zaterdag. In de winter de warmtepomp op een koude ochtend.",
+          "route": "sectoren/horeca",
+          "label": "Horeca"
+        }
+      ]
+    }
+  ],
+
+  "faq_kop": "Vragen over een warmtepomp en uw aansluiting",
+  "faq": [
+    {
+      "vraag": "Verhoogt een warmtepomp mijn piek of mijn verbruik?",
+      "antwoord": "Beide, en dat zijn twee verschillende problemen. Het verbruik in kWh stijgt omdat warmtevraag van gas naar elektriciteit verhuist. De piek in kW stijgt omdat de installatie op koude dagen uren achter elkaar vermogen vraagt. Alleen de piek bepaalt of uw aansluiting het houdt en hoeveel transportvermogen u moet contracteren."
+    },
+    {
+      "vraag": "Kan een batterij de winterpiek van een warmtepomp opvangen?",
+      "antwoord": "Dat hangt af van de duur en niet van de hoogte. Een batterij kan een kort hoog kwartier wegnemen met relatief weinig capaciteit. Een vraag die uren doorloopt vraagt veel kWh, en dan wordt het systeem groot. Reken daarom eerst uit hoe lang de overschrijding duurt; dat volgt uit uw kwartiersprofiel en niet uit het vermogen van de warmtepomp."
+    },
+    {
+      "vraag": "Mag een energiemanagementsysteem mijn warmtepomp afschakelen?",
+      "antwoord": "Begrenzen en verschuiven kan, uitschakelen is zelden de eerste keuze. En waar een temperatuur vastligt door het gebruik van de ruimte, is dat geen regelknop en hoort die groep niet in het bereik van het regelsysteem te zitten. De rangorde hoort vooraf te worden vastgelegd door de mensen die weten wat niet mag wegvallen."
+    },
+    {
+      "vraag": "Wij halen de gasketel eruit. Moeten wij dan ook de gasaansluiting opzeggen?",
+      "antwoord": "Dat is een aparte stap met de netbeheerder en hij gaat niet automatisch. Zolang er nog iets op gas draait, blijft de aansluiting nodig. Neem die stap mee in de planning in plaats van hem na de verbouwing te ontdekken."
+    },
+    {
+      "vraag": "Wat als de aansluiting de warmtepomp niet aankan?",
+      "antwoord": "Dan zijn er drie routes, en ze sluiten elkaar niet uit: de piek verlagen met sturing en opslag, de stap kleiner maken of faseren, of extra vermogen aanvragen bij de netbeheerder. Die laatste route duurt in een congestiegebied lang, dus is het zinvol eerst te rekenen aan wat binnen de bestaande grens past."
+    },
+    {
+      "vraag": "Hoe lang moeten wij meten voordat dit te beoordelen is?",
+      "antwoord": "Voor een gebouw met een klimaatinstallatie is een vol jaar de ondergrens, omdat verwarmen en koelen tegengesteld op het weer reageren. Korter kan, mits u opschrijft welke toestanden ontbreken en wat u daardoor niet kunt aantonen."
+    }
+  ],
+
+  "verwant": [
+    {
+      "kop": "Verder in de kennisbank",
+      "items": [
+        { "route": "kennis/klimaatinstallatie-en-koellast", "naam": "Klimaatinstallatie en koellast" },
+        { "route": "kennis/kw-versus-kwh", "naam": "kW versus kWh" },
+        { "route": "kennis/peak-shaving", "naam": "Peak shaving" },
+        { "route": "kennis/transportvermogen-versus-aansluitwaarde", "naam": "Transportvermogen en aansluitwaarde" },
+        { "route": "kennis/ems-energiemanagementsysteem", "naam": "Wat een EMS doet" },
+        { "route": "kennis/netaansluiting-aanvragen", "naam": "Een netaansluiting aanvragen of verzwaren" }
+      ]
+    },
+    {
+      "kop": "Van begrip naar een plan",
+      "items": [
+        { "route": "energieadvies", "naam": "Energieadvies" },
+        { "route": "verduurzaming-bedrijfspanden", "naam": "Verduurzaming bedrijfspanden" },
+        { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" },
+        { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Een bestaande aansluiting optimaliseren" }
+      ]
+    },
+    {
+      "kop": "Per sector",
+      "items": [
+        { "route": "sectoren/zorgvastgoed", "naam": "Zorgvastgoed" },
+        { "route": "sectoren/horeca", "naam": "Horeca" },
+        { "route": "sectoren/retail", "naam": "Retail" },
+        { "route": "sectoren/bouw", "naam": "Bouw en nieuwbouw" }
+      ]
+    }
+  ],
+
+  "conversie": {
+    "kop": "De winterpiek is te rekenen, niet te schatten",
+    "tekst": "Stuur het kwartiersprofiel van uw aansluiting over een vol jaar, met uw aansluitwaarde, uw gecontracteerd transportvermogen en het elektrische vermogen van de voorgenomen warmtepomp. Daaruit volgt in welke maand uw maatgevende kwartier valt, hoe lang de overschrijding duurt en welke combinatie van sturing, opslag en opwek haar binnen de grens houdt.",
+    "primair": { "route": "contact", "label": "Laat uw winterpiek doorrekenen" },
+    "secundair": { "route": "kennis", "label": "Terug naar de kennisbank" }
+  },
+
+  "claims": []
+}

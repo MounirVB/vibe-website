@@ -109,7 +109,15 @@ export const PRODUCTSLEUTELS = [
   'noodstroom', 'peakshaving', 'flexibiliteit', 'aansluiting', 'collectief',
 ];
 
-const PRODUCTSIGNALEN = {
+/* GEËXPORTEERD OMDAT EEN TWEEDE LEZER DEZELFDE VRAAG STELT. De registers
+   data/netbeheerders/transportvormen.json en data/subsidies/regelingen.json
+   dragen sinds 5 december 2026 zelf een `relevante_oplossingen`-veld, en
+   `scripts/seo/pseo/test/maatregelveld-herkomst.test.mjs` houdt vast dat een
+   maatregel daar alleen mag staan als het signaal van DIT bestand op de
+   gemeten brontekst van die rij vuurt. Zonder die band zou "wanneer raakt dit
+   een product?" twee antwoorden hebben: een voor een pagina en een voor een
+   register. */
+export const PRODUCTSIGNALEN = {
   zon: /zonnepane|zonne-energie|zonnedak|\bpv\b|opwek|dakanalyse|teruglever|invoeding|\bpanelen\b|zonpotentieel|afregelverlies/i,
   /* `opslag` los is dubbelzinnig: de sector "opslag en distributie" bedoelt
      goederen, niet elektriciteit. Daarom de uitsluiting. */
@@ -386,6 +394,10 @@ const ROUTEBESLUITEN = {
     'knop "Laat uw inzetstrategie doorrekenen"; de beschrijving gaat over deelname en aggregatie, niet over de maat van een batterij'],
   'kennis/energieprestatie-meten': ['kennis', 'ems-verkenning', null,
     'h1 "Energieprestatie meten: wat u vastlegt voordat u ingrijpt"; knop "Laat uw meetgegevens doorrekenen"'],
+  'kennis/klimaatinstallatie-en-koellast': ['kennis', 'ems-verkenning', null,
+    'h1 "Koellast, ventilatie en klimaat: de vlakke bodem onder uw piek"; knop "Laat uw koellast '
+    + 'doorrekenen" — de pagina gaat over welke klimaatlasten te sturen zijn en welke groepen met '
+    + 'opzet buiten de regeling blijven, en dat is de invoer van een EMS-verkenning'],
   'kennis/kw-versus-kwh': ['kennis', 'netcongestieanalyse', null,
     'beschrijving "bepaalt of u een probleem met uw aansluiting heeft of met uw energierekening"'],
   'kennis/laadinfrastructuur-dimensioneren': ['kennis', 'laadpleinanalyse', null,
@@ -406,6 +418,10 @@ const ROUTEBESLUITEN = {
     'h1 "Terugleverbeperking: wat u werkelijk kwijtraakt"; knop "Laat uw afregelverlies doorrekenen"'],
   'kennis/transportvermogen-versus-aansluitwaarde': ['kennis', 'netcongestieanalyse', null,
     'h1 "Drie grenzen op één aansluiting, en ze zijn niet hetzelfde"; knop "Laat uw aansluitgegevens doorrekenen"'],
+  'kennis/warmtepomp-en-piekvermogen': ['kennis', 'elektrificatieanalyse', null,
+    'h1 "Een warmtepomp verplaatst uw winterpiek van gas naar elektriciteit"; knop "Laat uw '
+    + 'winterpiek doorrekenen" — de pagina gaat over wat een elektrificatiestap met het '
+    + 'piekvermogen van de aansluiting doet, en dat is exact de vraag van een elektrificatieanalyse'],
 
   /* Overzichten en hubs */
   kennis: ['overzicht', 'netcongestieanalyse', null,
@@ -604,6 +620,22 @@ const alleTekst = (velden) => velden.map((v) => v.tekst).join(' · ');
  * signaal stond. De uitsluiting bij `batterij` bestaat omdat "opslag en
  * distributie" over goederen gaat, niet over elektriciteit.
  */
+/**
+ * Vuurt het signaal van deze productsleutel op deze tekst?
+ *
+ * Eén plek voor de twee vormen die `PRODUCTSIGNALEN` kent — een losse regexp
+ * of een `{treffer, uitgesloten}`-paar — zodat een tweede lezer van de tabel
+ * de uitsluiting niet kan vergeten.
+ */
+export function productsignaalVuurt(sleutel, tekst) {
+  const sig = PRODUCTSIGNALEN[sleutel];
+  if (!sig) return false;
+  const treffer = sig instanceof RegExp ? sig : sig.treffer;
+  if (!treffer.test(tekst)) return false;
+  if (!(sig instanceof RegExp) && sig.uitgesloten.test(tekst)) return false;
+  return true;
+}
+
 function productenVoor(velden) {
   const alles = alleTekst(velden);
   const raak = [];

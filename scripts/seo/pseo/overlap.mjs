@@ -1,8 +1,17 @@
 /* ============================================================================
-   PSEO — OVERLAP EN KANNIBALISATIE, GEMETEN TEGEN DE 448 BESTAANDE PAGINA'S
+   PSEO — OVERLAP EN KANNIBALISATIE, GEMETEN TEGEN ALLE BESTAANDE PAGINA'S
    ----------------------------------------------------------------------------
    Deze module meet één ding: botst een KANDIDAATPAGINA met wat er al staat?
    Zij beslist niets. `besluit.mjs` gebruikt haar uitkomsten.
+
+   WAAR HIERONDER '448 BESTAANDE PAGINA'S' STAAT, IS DAT DE KALIBRATIESTAND VAN
+   3 DECEMBER 2026 EN NIET DE HUIDIGE OMVANG. Het corpus zelf wordt bij elke run
+   geteld — `bestaandePaginas()` leest data/seo/paginaclassificatie.json — en het
+   is sindsdien gegroeid: op 5 december 2026 kwamen er twee onderwerppagina's
+   bij. De DREMPELS hieronder zijn op die 448 gekalibreerd en dat getal hoort bij
+   de kalibratie te blijven staan; een uitspraak die een lezer te zien krijgt,
+   telt het corpus zelf. Dat onderscheid staat hier omdat de twee anders stil
+   uiteenlopen, en dat is op 5 december precies gebeurd in de reden van P2 en P3.
 
    WAAROM DIT BESTAAT, EN WAAROM MET DEZE GETALLEN.
 
