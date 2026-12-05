@@ -72,11 +72,19 @@ export const REDENEN = {
     zelf: false,
   },
   ONTWERPBESLUIT: {
-    /* DE ZEVENDE, en zij staat er omdat de zes van §5 haar niet dekken. CAP-01
-       wacht op een KEUZE: of de gebruiksrechten per toepassing gescheiden
-       moeten worden. Dat is geen ontbrekende implementatie — de implementatie
-       hangt ervan af — en ook geen externe toegang. Hem onder een van de zes
-       schuiven zou de lezer laten denken dat er code te schrijven is. */
+    /* DE ZEVENDE, en zij staat er omdat de zes van §5 haar niet dekken. Zij is
+       ingevoerd voor een keuze waarvan de IMPLEMENTATIE afhangt: niet een
+       ontbrekende implementatie, niet een ontbrekende externe toegang. Hem
+       onder een van de zes schuiven zou de lezer laten denken dat er code te
+       schrijven is.
+
+       HET VOORBEELD WAARVOOR ZIJ IS GEMAAKT, IS VERVALLEN. Dat was CAP-01: "of
+       de gebruiksrechten per toepassing gescheiden moeten worden". Nagemeten op
+       5 december 2026 — die scheiding bestond al en werkt — dus droeg dit vak
+       een keuze die niemand te maken had. CAP-01 staat sinds die dag op
+       LOKAAL_OPERATIONEEL. De reden blijft hier staan omdat het onderscheid
+       zelf nog nodig is zodra er wél een keuze onder een gat ligt, en zij staat
+       nu op nul posten — dat is zichtbaar in `per_reden`. */
     sleutel: 'ONTWERPBESLUIT',
     wat: 'er is een keuze te maken waarvan de implementatie afhangt',
     door: 'directie',
@@ -193,28 +201,43 @@ export const CLASSIFICATIE = {
      de val waar het register voor waarschuwt: een classificatie die op een
      onmeetbare helft rust, erft de veroudering van die helft.
 
-     WAT ER NU IS GEMETEN, op de productieroute en in beide richtingen — zie
-     `hoe_gemeten`. Wat overblijft is GEEN keuze maar een voorraadvernieuwing
-     over de volle 342 gemeenten, en dat is een operationele handeling
-     (`node scripts/sync/cli.mjs capaciteit-vernieuwen`, V4) en geen besluit.
+     EN DAARNA IS OOK DE ACCEPTATIE WEGGENOMEN, op dezelfde dag. De reden
+     ACCEPTATIE die hier stond, wees naar de VOLLE set van 342 profielen. Dat
+     is een DEKKINGSvraag, en zij staat niet in het acceptatiecriterium van
+     CAP-01: dat vraagt twee dingen — geen individuele aansluitcapaciteit uit
+     gebiedscongestie, en regionale en landelijke netvlakken nooit
+     samengevoegd. Die twee zijn nu gemeten over elke uitgang van de laag
+     (`scripts/rapport/capaciteit/acceptatie.mjs`), en die meting vond een echt
+     defect in de tweede helft. Zie `grond` en `hoe_gemeten` hieronder.
+
+     DE LANDELIJKE DEKKING BLIJFT EEN OPEN PUNT, maar van een ander
+     requirement: zij hoort bij DATA-04, waar zij extern geblokkeerd staat
+     (HTTP 401 op alle vier kanalen). Zij hier als CAP-01-acceptatie laten
+     staan zou dezelfde fout zijn als de oude ONTWERPBESLUIT-classificatie:
+     een grond onder het verkeerde requirement.
      ====================================================================== */
   'CAP-01': {
-    reden: 'ACCEPTATIE',
-    grond: 'de scheiding per veld BESTAAT en werkt: gemeten op de productieroute weert de openbare '
-      + 'projectie bij een gevulde capaciteitskant precies netcongestie en netuitbreidingen, met '
-      + 'dezelfde vier velden en dezelfde twee overige kenmerken ernaast. Wat ontbreekt is de '
-      + 'acceptatie over de VOLLE set: 0 van de 342 bewaarde profielen draagt de stand, omdat deze '
-      + 'werkboom geen landelijke capaciteitsvoorraad heeft. Dat vraagt een voorraadvernieuwing '
-      + '(V4) en geen besluit — de oude classificatie ONTWERPBESLUIT was onjuist.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond hierboven was juist en is weggenomen, maar NIET waar zij '
+      + 'wees. Zij noemde als ontbrekende acceptatie de VOLLE set van 342 profielen; dat is een '
+      + 'dekkingsvraag en staat niet in het acceptatiecriterium. Dat criterium vraagt twee dingen: '
+      + 'geen individuele aansluitcapaciteit uit gebiedscongestie, en regionale en landelijke '
+      + 'netvlakken nooit samengevoegd. Die twee zijn nu als meting gebouwd over ELKE uitgang van '
+      + 'de laag (vijf invarianten, EINDOORDEEL PASS, 0 gefaald), en die meting vond een echt '
+      + 'defect in de tweede helft: machineleesbareStand() greep gebiedsnaam en meetdatum '
+      + 'POSITIONEEL uit netvlakken[0] en schreef zo op 6441CV het knelpunt van TenneT toe aan het '
+      + 'gebied en de meetdatum van de regionale netbeheerder, die daar geen beperking meldt. Drie '
+      + 'rapportmodules drukken die zin af. De attributie volgt nu de dragende netvlakken en is '
+      + 'eenduidig of afwezig met de reden erbij. De afzonderlijke gebruiksrechten zijn ONGEWIJZIGD '
+      + 'gebleven: elf gebruiksvormen, SEO_PAGINA nog steeds GEWEIGERD.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs, 5/5, met '
-      + 'de gemarkeerde acceptatievoorraad en de nieuwe vlag --werkmap: zonder voorraad geweerd 0, '
-      + 'met voorraad geweerd 2 (netcongestie, netuitbreidingen), en nul van dertien bronnaalden in '
-      + 'de bytes van de openbare uitvoer',
-    lokale_helft: {
-      wat: 'de scheiding zelf, en het bewijs dat zij bij een GEVULDE bron werkt',
-      stand: 'GEDAAN op 5 december 2026',
-    },
+    hoe_gemeten: 'node scripts/rapport/capaciteit/acceptatie.mjs geeft EINDOORDEEL PASS met 0 '
+      + 'gefaald en 0 invarianten die nergens zijn gemeten; met de positionele greep tijdelijk '
+      + 'teruggezet FAIL met B2 12 van 12 en B1 2 van 12 gefaald. '
+      + 'scripts/rapport/capaciteit/test/cap01-acceptatie.test.mjs 18/18, en 14/18 met diezelfde '
+      + 'greep terug. scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs 5/5 '
+      + 'voor de veld-voor-veld scheiding bij een gevulde capaciteitskant.',
   },
   'NET-01': {
     reden: null,

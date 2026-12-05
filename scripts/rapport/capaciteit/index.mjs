@@ -180,6 +180,30 @@ function omhulsel(status, waarde, extra = {}) {
 }
 
 /**
+ * DE HARDE GRENS VAN ÉÉN UITGANG, op één plek.
+ *
+ * De eerste helft van het acceptatiecriterium van CAP-01 — *"geen individuele
+ * aansluitcapaciteit uit gebiedscongestie"* — stond als structuur in
+ * `model.mjs` en werd door ÉÉN van de twee ingangen van deze laag afgedwongen.
+ * Twee ingangen met dezelfde grens horen dezelfde functie te gebruiken; twee
+ * geschreven varianten lopen uiteen zodra er een derde bijkomt.
+ *
+ * @param {*} waarde de samengestelde uitkomst van een route
+ * @returns {object|null} een FOUT-omhulsel met de bevindingen, of `null`
+ *   wanneer de uitkomst de grens haalt
+ */
+export function grensOfFout(waarde) {
+  const grens = toetsGeenAansluituitspraak(waarde);
+  if (grens.ok) return null;
+  return omhulsel(STATUS.FOUT, null, {
+    herkomst: HERKOMST.VASTGESTELD_FEIT,
+    waarom:
+      'het samengestelde resultaat draagt een veld dat als uitspraak over een individuele '
+      + `aansluiting kan lezen: ${grens.bevindingen.map((x) => `${x.pad} (${x.waarom})`).join('; ')}`,
+  });
+}
+
+/**
  * Haalt de bestanden op die een gebiedsstatus nodig heeft.
  *
  * EEN KEER AANROEPEN PER RUN, niet per adres: `congestie_pc6.csv` is 47 MB.
@@ -570,15 +594,8 @@ export async function gebiedsstatusVoorPostcode(postcode, { bestanden = null, nu
   /* DE STRUCTUURTOETS LOOPT OP HET RESULTAAT ZELF, elke keer. Draagt het
      object toch een aansluitveld, dan komt er geen status uit maar een fout —
      want een rapport met zo'n veld erin is erger dan geen rapport. */
-  const grens = toetsGeenAansluituitspraak(waarde);
-  if (!grens.ok) {
-    return omhulsel(STATUS.FOUT, null, {
-      herkomst: HERKOMST.VASTGESTELD_FEIT,
-      waarom:
-        'het samengestelde resultaat draagt een veld dat als uitspraak over een individuele '
-        + `aansluiting kan lezen: ${grens.bevindingen.map((x) => `${x.pad} (${x.waarom})`).join('; ')}`,
-    });
-  }
+  const geweigerd = grensOfFout(waarde);
+  if (geweigerd) return geweigerd;
 
   return omhulsel(STATUS.GEMETEN, Object.freeze(waarde), {
     herkomst: HERKOMST.VASTGESTELD_FEIT,
@@ -619,12 +636,30 @@ export async function gebiedsstatusVoorGemeente(gemeentecode, { bestanden = null
   const status = g.zekerheid === ZEKERHEID.GEWEIGERD
     ? STATUS.GEWEIGERD
     : (g.zekerheid === ZEKERHEID.GEEN ? STATUS.ONBEKEND : STATUS.GEMETEN);
-  return omhulsel(status, status === STATUS.GEMETEN ? Object.freeze({
+  const gemeentewaarde = status === STATUS.GEMETEN ? Object.freeze({
     ...g,
     geldt_voor: 'GEBIED',
     geldt_niet_voor: GELDT_NIET_VOOR,
     bronversie: b.bronversie,
-  }) : null, {
+  }) : null;
+
+  /* DEZELFDE STRUCTUURTOETS ALS OP DE POSTCODEROUTE, en zij stond hier niet.
+     De eerste helft van het acceptatiecriterium van CAP-01 — *"geen
+     individuele aansluitcapaciteit uit gebiedscongestie"* — werd alleen door
+     `gebiedsstatusVoorPostcode()` afgedwongen. Deze route spreidt met `...g`
+     de hele uitkomst van `gebiedenVoorGemeente()` uit, en die bouwt haar
+     gebieden uit de BRONKOLOMMEN.
+
+     GEMETEN WAT ER VANDAAG GEBEURT, zodat hier geen defect wordt geclaimd dat
+     er niet is: `gebiedenVoorGemeente()` en `capGebied()` zetten elk veld bij
+     naam en spreiden geen enkele ruwe rij, dus er LEKT vandaag niets. Dit is
+     dus hardening en geen reparatie — maar de grens hoort een eigenschap van
+     de LAAG te zijn en niet van één van haar twee ingangen. Dezelfde functie
+     als op de postcoderoute, zodat de twee niet uiteen kunnen lopen. */
+  const geweigerd = gemeentewaarde ? grensOfFout(gemeentewaarde) : null;
+  if (geweigerd) return geweigerd;
+
+  return omhulsel(status, gemeentewaarde, {
     herkomst: HERKOMST.VASTGESTELD_FEIT,
     zekerheid: g.zekerheid,
     bevestiging_nodig: Boolean(g.bevestiging_nodig),
@@ -745,6 +780,123 @@ export function beperktUitKleuren(kleuren) {
   return false;
 }
 
+/* ============================================================================
+   WELKE NETVLAKKEN DE UITKOMST VAN EEN RICHTING DRAGEN
+   ----------------------------------------------------------------------------
+   GEMETEN DEFECT, 5 december 2026, en het is de tweede helft van het
+   acceptatiecriterium van CAP-01: *"regionale en landelijke netvlakken nooit
+   samengevoegd"*.
+
+   `machineleesbareStand()` zette hier:
+
+       gebied:       w.per_richting.AFNAME?.netvlakken?.[0]?.gebied_naam
+       vernieuwd_op: w.per_richting.AFNAME?.netvlakken?.[0]?.vernieuwd_op
+
+   Dat is een POSITIONELE greep: cel `[0]` is het netvlak dat als eerste in
+   `koppeling.gebieden` stond, en niet het netvlak waar de uitkomst op rust.
+   Gemeten op de brondatafixture van 30 november, postcode 6441CV Brunssum —
+   het geval dat de FAQ van de bron zelf als val noemt:
+
+     MIDDENSPANNING_RNB   TRANSPARANT   TRBK Treebeek             2026-08-01
+     HOOGSPANNING_TENNET  ROOD          Station Treebeek 150 kV   2026-10-19
+
+   `beperkt_afname` werd `true` — terecht, want TenneT knelt — en ernaast stond
+   `gebied: 'TRBK Treebeek'` en `vernieuwd_op: '2026-08-01'`: de naam en de
+   meetdatum van het netvlak dat JUIST GEEN beperking meldt. Drie afnemers
+   drukken dat letterlijk af — met een GREP-ANKER erbij en geen regelnummer,
+   want dit zijn bestanden die deze laag niet beheert en een regelnummer daarin
+   is binnen een dag onwaar (zie de kop boven en test/naden.test.mjs):
+
+     module-samenvatting.mjs        'afname beperkt, terug beperkt', herkomst
+                                    'gebiedsstand 2026-08-01'
+       grep -n "gebiedsstand" scripts/rapport/module-samenvatting.mjs
+     module-infrastructuur.mjs      'De capaciteitskaart meldt voor gebied TRBK
+                                    Treebeek, stand 2026-08-01 een beperking op
+                                    de afname en de teruglevering'
+       grep -n "cs.vernieuwd_op" scripts/rapport/module-infrastructuur.mjs
+     netbeheerder-intelligence.mjs  'voor het gebied van deze gemeente (TRBK
+                                    Treebeek) … knelt'
+       grep -n "congestie.vernieuwd_op" scripts/rapport/netbeheerder-intelligence.mjs
+
+   en `congestiespreiding()` telt panden onder diezelfde naam. Dat is precies
+   de samenvoeging die het criterium verbiedt: het knelpunt van het landelijke
+   net wordt toegeschreven aan het gebied en de meetdatum van het regionale
+   net. Commercieel bepaalt juist dát wie de klant moet bellen, en hier wees
+   het naar de verkeerde partij.
+
+   DE REPARATIE IS NIET "een ander netvlak kiezen" MAAR "de uitkomst mag niet
+   van de VOLGORDE afhangen". Daarom leidt deze functie de dragende cellen af
+   uit dezelfde twee kleurtabellen waar `beperktUitKleuren()` op rust — geen
+   tweede handlijst — en loopt de attributie daarlangs:
+
+     beperkt === true   de uitkomst rust op de BEPERKENDE gemeten cellen
+     beperkt === false  alle netvlakken zijn gemeten en geen knelt; de uitkomst
+                        rust op ALLE cellen samen
+     beperkt === null   niet vastgesteld; er is niets te attribueren
+
+   En waar de dragers het NIET eens zijn over de gebiedsnaam, komt er geen
+   naam. Dat is de derde stand uit §13 toegepast op de attributie: niet
+   "eenduidig", niet "verzonnen", maar NIET TOE TE WIJZEN met de reden erbij.
+   De afnemers hebben die terugval al (`cs.gebied ? … : 'dit gebied'`), en de
+   volledige tabel per netvlak staat ongewijzigd in `rapportblok()`.
+   ========================================================================== */
+
+/**
+ * De cellen van ÉÉN richting waarop de uitkomst van die richting rust.
+ *
+ * Spiegelt `beperktUitKleuren()` regel voor regel: dezelfde drie standen,
+ * afgeleid uit dezelfde twee tabellen.
+ *
+ * @param {object[]} cellen de netvlakcellen van één richting
+ * @returns {object[]} de dragende cellen; leeg wanneer er niets is vastgesteld
+ */
+export function dragendeNetvlakken(cellen) {
+  const lijst = (cellen || []).filter((c) => c && c.netvlak);
+  if (!lijst.length) return [];
+  const kleurVan = (c) => c.status?.kleur || null;
+  const beperkend = lijst.filter((c) => KLEURNAAM_BEPERKEND.has(kleurVan(c)));
+  /* `true` eerst, net als in `beperktUitKleuren()`: één gemeten knelpunt is een
+     geldige conclusie, ook als het andere netvlak onbekend is. */
+  if (beperkend.length) return beperkend;
+  /* Eén niet-gemeten netvlak maakt "geen beperking" onhoudbaar — en dan is er
+     ook geen uitkomst om aan een netvlak toe te schrijven. */
+  if (lijst.some((c) => !KLEURNAAM_GEMETEN.has(kleurVan(c)))) return [];
+  return lijst;
+}
+
+/**
+ * De attributie van de dragende cellen: één gebied en één datum, of geen.
+ *
+ * @param {object[]} dragers de cellen uit `dragendeNetvlakken()`, over beide
+ *   richtingen samengenomen
+ */
+export function attributieVanDragers(dragers) {
+  const lijst = (dragers || []).filter(Boolean);
+  const namen = [...new Set(lijst.map((c) => c.gebied_naam).filter(Boolean))];
+  const data = [...new Set(lijst.map((c) => c.vernieuwd_op).filter(Boolean))].sort();
+  return {
+    /* EENDUIDIG OF NIETS. Twee netvlakken met twee namen hebben geen
+       gezamenlijke naam, en er een van de twee uit kiezen is de samenvoeging
+       die CAP-01 verbiedt. */
+    gebied: namen.length === 1 ? namen[0] : null,
+    /* DE OUDSTE VAN DE DRAGERS. Een stand is niet frisser dan zijn stalste
+       drager; de jongste nemen zou de uitkomst actueler laten lijken dan de
+       meting waarop zij rust. */
+    vernieuwd_op: data.length ? data[0] : null,
+    netvlakken: Object.freeze(lijst.map((c) => c.netvlak)),
+    /* Per netvlak zijn EIGEN naam en datum, zodat niets verloren gaat wanneer
+       de gezamenlijke naam wegvalt. */
+    per_netvlak: Object.freeze(Object.fromEntries(lijst.map((c) => [
+      c.netvlak,
+      Object.freeze({ gebied: c.gebied_naam ?? null, vernieuwd_op: c.vernieuwd_op ?? null }),
+    ]))),
+    waarom: namen.length > 1
+      ? `de uitkomst rust op ${lijst.length} netvlakken met verschillende gebiedsnamen `
+        + `(${namen.join(' / ')}); één naam noemen zou het ene netvlak aan het andere toeschrijven`
+      : (namen.length ? null : 'geen van de dragende netvlakken draagt een gebiedsnaam'),
+  };
+}
+
 export function machineleesbareStand(statusOmhulsel) {
   const c = statusOmhulsel;
   if (c?.status !== STATUS.GEMETEN) return null;
@@ -755,23 +907,42 @@ export function machineleesbareStand(statusOmhulsel) {
       ? { vorm: 'MEERDUIDIG', gebieden: w.gebieden.length, afname: null, teruglevering: null }
       : null;
   }
+  const cellenVan = (richting) => w.per_richting[richting]?.netvlakken || [];
+  /* DE LUS BLIJFT ZOALS ZIJ WAS, met de `if (v.netvlak)` erin en niet in een
+     filter ervoor. Die regel is het ANKER van mutatie M63-02 in
+     scripts/qa/mutatie-klassen-63.mjs, en een anker met nul treffers meldt een
+     overlever die niets met de toetsen te maken heeft. `cellenVan()` ernaast
+     is daarom niet voorgefilterd; `dragendeNetvlakken()` doet dat zelf. */
   const perNetvlak = (richting) => {
     const uit = {};
-    for (const v of w.per_richting[richting]?.netvlakken || []) {
+    for (const v of cellenVan(richting)) {
       if (v.netvlak) uit[v.netvlak] = v.status?.kleur || null;
     }
     return uit;
   };
   const afname = perNetvlak('AFNAME');
   const teruglevering = perNetvlak('TERUGLEVERING');
+
+  const dragersAfname = dragendeNetvlakken(cellenVan('AFNAME'));
+  const dragersTerug = dragendeNetvlakken(cellenVan('TERUGLEVERING'));
+  const samen = attributieVanDragers([...dragersAfname, ...dragersTerug]);
+
   return {
     vorm: 'PER_RICHTING',
     afname,
     teruglevering,
     beperkt_afname: beperktUitKleuren(afname),
     beperkt_teruglevering: beperktUitKleuren(teruglevering),
-    gebied: w.per_richting.AFNAME?.netvlakken?.[0]?.gebied_naam || null,
-    vernieuwd_op: w.per_richting.AFNAME?.netvlakken?.[0]?.vernieuwd_op || null,
+    gebied: samen.gebied,
+    vernieuwd_op: samen.vernieuwd_op,
+    /* DE ATTRIBUTIE PER RICHTING, want afname en teruglevering kunnen op
+       verschillende netvlakken rusten — gemeten op 7532CC (afname regionaal,
+       teruglevering landelijk). Wie één zin per richting schrijft, hoort hier
+       het netvlak van DIE richting te vinden. */
+    herkomst_afname: Object.freeze(attributieVanDragers(dragersAfname)),
+    herkomst_teruglevering: Object.freeze(attributieVanDragers(dragersTerug)),
+    /* En waarom er geen gezamenlijke naam is, als die er niet is. */
+    gebied_waarom: samen.gebied ? null : samen.waarom,
   };
 }
 
