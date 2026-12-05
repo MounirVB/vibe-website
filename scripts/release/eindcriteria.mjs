@@ -76,7 +76,13 @@ export const CRITERIA = [
   {
     nr: 2,
     criterium: 'Volledige verantwoording van de 303 geïdentificeerde gaten',
-    poort: ['docs/strategisch-dossier/gaten/verantwoording.mjs', '--json'],
+    /* HET PAD IS OP 5 DECEMBER GECORRIGEERD. Dit criterium noemde
+       `docs/strategisch-dossier/gaten/verantwoording.mjs` en stond daarom op
+       NIET GEMETEN. Het pakket dat die poort bouwde, zette hem één map hoger:
+       `docs/strategisch-dossier/verantwoording.mjs`. Een criterium dat naar een
+       bestand wijst dat niet bestaat, is geen gat in het werk maar een gat in
+       de verwijzing — en het verschil hoort te blijken. */
+    poort: ['docs/strategisch-dossier/verantwoording.mjs', '--json'],
     traag: false,
     beoordeel: (uit, code, bestaat) => {
       if (!bestaat) {
@@ -86,27 +92,64 @@ export const CRITERIA = [
       }
       const d = leesJson(uit);
       if (!d) return [STAND.NIET_GEMETEN, 'de verantwoording gaf geen leesbare JSON'];
-      const open = d.zonder_classificatie?.length ?? null;
-      if (open === null) return [STAND.NIET_GEMETEN, 'de verantwoording noemt geen ongeclassificeerde gaten'];
-      return open === 0
-        ? [STAND.GEHAALD, `${d.gaten ?? '?'} gaten, alle geclassificeerd`]
-        : [STAND.NIET_GEHAALD, `${open} gaten zonder classificatie`];
+      if (typeof d.gaten !== 'number' || typeof d.verantwoord !== 'number') {
+        return [STAND.NIET_GEMETEN, 'de verantwoording noemt geen aantal gaten en verantwoorde gaten'];
+      }
+      /* En niet alleen het AANTAL: een verantwoording met interne
+         tegenstrijdigheden verantwoordt niets. De poort houdt die zelf bij. */
+      const scheef = (d.tegenstrijdig?.length ?? 0) + (d.zonder_bewijs?.length ?? 0);
+      if (d.verantwoord !== d.gaten) {
+        return [STAND.NIET_GEHAALD, `${d.gaten - d.verantwoord} van de ${d.gaten} gaten zijn niet verantwoord`];
+      }
+      if (scheef > 0) {
+        return [STAND.NIET_GEHAALD,
+          `alle ${d.gaten} gaten zijn verantwoord, maar ${scheef} regel(s) zijn tegenstrijdig of `
+          + 'dragen geen bewijs'];
+      }
+      return [STAND.GEHAALD,
+        `${d.verantwoord} van ${d.gaten} verantwoord over ${d.clusters} clusters, `
+        + `${d.sondes_gedraaid} sondes gedraaid waarvan ${d.sondes_waar} waar`];
     },
   },
   {
     nr: 3,
     criterium: 'Nul zelfstandig uitvoerbare openstaande gaten',
-    poort: ['docs/strategisch-dossier/gaten/verantwoording.mjs', '--json'],
+    poort: ['docs/strategisch-dossier/verantwoording.mjs', '--json'],
     traag: false,
     beoordeel: (uit, code, bestaat) => {
       if (!bestaat) return [STAND.NIET_GEMETEN, 'zie criterium 2: de poort bestaat niet'];
       const d = leesJson(uit);
       if (!d) return [STAND.NIET_GEMETEN, 'de verantwoording gaf geen leesbare JSON'];
-      const open = d.zelf_uitvoerbaar_open ?? null;
-      if (open === null) return [STAND.NIET_GEMETEN, 'de verantwoording telt geen zelf uitvoerbare open gaten'];
-      return open === 0
-        ? [STAND.GEHAALD, 'geen zelf uitvoerbaar gat meer open']
-        : [STAND.NIET_GEHAALD, `${open} zelf uitvoerbare gaten staan open`];
+      if (typeof d.open !== 'number') {
+        return [STAND.NIET_GEMETEN, 'de verantwoording telt geen open gaten'];
+      }
+      /* OPEN IS NIET HETZELFDE ALS ZELF UITVOERBAAR. De poort onderscheidt
+         EXTERN_GEBLOKKEERD en BELEGD_BIJ_ANDER_PAKKET van een gat dat hier en nu
+         te doen is; alleen dat laatste valt onder dit criterium. Telt de poort
+         die klasse niet apart, dan is het criterium NIET GEMETEN en niet
+         gehaald. */
+      const perKlasse = d.per_klasse || {};
+      const belegd = perKlasse.BELEGD_BIJ_ANDER_PAKKET ?? null;
+      const extern = perKlasse.EXTERN_GEBLOKKEERD ?? null;
+      if (belegd === null || extern === null) {
+        return [STAND.NIET_GEMETEN,
+          `${d.open} gaten staan open; de poort telt BELEGD_BIJ_ANDER_PAKKET of `
+          + 'EXTERN_GEBLOKKEERD niet apart, dus is niet te zeggen hoeveel daarvan zelf '
+          + 'uitvoerbaar zijn'];
+      }
+      /* ZELF UITVOERBAAR = open MIN belegd MIN extern. De eerste versie trok
+         alleen `belegd` af en meldde daarom 22 zelf uitvoerbare gaten terwijl
+         dezelfde regel erachter zei dat alle 22 extern geblokkeerd zijn — een
+         uitslag die zichzelf tegensprak. Gemeten: 70 open = 48 belegd + 22
+         extern, dus nul zelf uitvoerbaar. */
+      const zelf = d.open - belegd - extern;
+      return zelf <= 0
+        ? [STAND.GEHAALD,
+          `${d.open} open, waarvan ${belegd} belegd bij een ander pakket van deze ronde en `
+          + `${extern} aantoonbaar extern geblokkeerd — nul zelf uitvoerbaar`]
+        : [STAND.NIET_GEHAALD,
+          `${zelf} van de ${d.open} open gaten zijn zelf uitvoerbaar (${belegd} belegd, `
+          + `${extern} extern)`];
     },
   },
   {
