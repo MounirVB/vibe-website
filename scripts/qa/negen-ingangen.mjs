@@ -108,6 +108,9 @@ export const STAPPEN = Object.freeze([
   ['offertevoorbereiding', 'de overdracht naar de offerte, na twee goedkeuringen'],
 ]);
 
+/** De sleutels van STAPPEN, als grendel op `stap()` — zie daar. */
+export const STAPSLEUTELS = Object.freeze(new Set(STAPPEN.map(([s]) => s)));
+
 /* ============================================================================
    DE VIER UITKOMSTEN VAN EEN STAP
    ----------------------------------------------------------------------------
@@ -629,6 +632,18 @@ export async function doorloopIngang(ingang, ctx) {
      vergelijkt — zie `moduleverschillen()`. */
   let modulestanden = [];
   const stap = (sleutel, uitkomst, bewijs, extra = {}) => {
+    /* EEN STAP DIE NIET IN `STAPPEN` STAAT, IS GEEN STAP. Zonder deze grendel
+       zou een tikfout in een sleutel stil in de uitvoer en in de ledger landen
+       zonder dat enige tabel hem kent — en dan belooft dit harnas twaalf
+       stappen en legt het er elf vast. Hetzelfde voor een uitkomst buiten de
+       vier: `STAPUITKOMST` bestaat juist om een weigering van een storing te
+       onderscheiden, en een vijfde waarde zou aan beide kanten wegvallen. */
+    if (!STAPSLEUTELS.has(sleutel)) {
+      throw new Error(`stap '${sleutel}' staat niet in STAPPEN; voeg hem daar toe met een beschrijving`);
+    }
+    if (!Object.values(STAPUITKOMST).includes(uitkomst)) {
+      throw new Error(`stap '${sleutel}' kreeg uitkomst '${uitkomst}', en die staat niet in STAPUITKOMST`);
+    }
     const nr = stappen.length + 1;
     const rij = { nr, sleutel, uitkomst, bewijs, ...extra };
     stappen.push(rij);

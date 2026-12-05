@@ -32,9 +32,10 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 import {
-  STAPPEN, STAPUITKOMST, KLANTTYPEN, OVERIGE_REIZEN, DEKKINGSBESTAND, WORTEL,
+  STAPPEN, STAPSLEUTELS, STAPUITKOMST, KLANTTYPEN, OVERIGE_REIZEN, DEKKINGSBESTAND, WORTEL,
   ingangen, keurKlanttypen, conversieknoppen, afspraakknoppen, reisurl,
   niveau2Voor, leesDekking, meetOverigeReizen, moduleverschillen, keurAttributie,
+  doorloopIngang,
 } from '../negen-ingangen.mjs';
 import { INTENTIES } from '../../rapport/intentie.mjs';
 
@@ -204,6 +205,151 @@ describe('de reisurl komt uit een register', () => {
     assert.deepEqual(k.map((x) => x.index), [0, 1]);
     assert.equal(k[0].href, '/twee?van=a&rapportagetype=b', '&amp; is niet teruggedraaid');
     assert.equal(k[1].origineel, '/contact');
+  });
+});
+
+/* ============================================================================
+   DE REIS ZELF, MET EEN GEVEINSDE OPSTELLING
+   ----------------------------------------------------------------------------
+   `doorloopIngang()` krijgt zijn `haal` uit de context, dus de reis is te
+   doorlopen zonder server. Wat hier wordt getoetst is NIET of de keten werkt —
+   dat meet het harnas over de echte opstelling — maar de VORM van de reis: dat
+   elke vastgelegde stap in STAPPEN staat, dat haar uitkomst een van de vier is,
+   dat de nummering doorloopt, en dat een breuk op elke plek een uitkomst met
+   een reden oplevert in plaats van een uitzondering.
+   ========================================================================== */
+function veinsHaal(overschrijf = {}) {
+  const standaard = {
+    pagina: { status: 200, tekst: '<a class="ve-btn" href="/aanvraag?van=netcongestie&rapportagetype=netcongestieanalyse&paginatype=oplossing&product=zon" data-conversie="netcongestieanalyse">Vraag aan</a>', bytes: 180 },
+    formulier: { status: 200, tekst: '<form></form>', bytes: 99 },
+    adres: { status: 200, json: { uitkomst: 'EXACT', treffer: { vbo_id: '0202010000838007', postcode: '6812AR', plaats: 'Arnhem' }, kandidaten: [] } },
+    aanvraag: { status: 202, json: { ok: true, rapport_id: 'R1', status: 'IN_BEHANDELING' } },
+    publiek: { status: 200, json: { status: 'GEREED' } },
+    intern: { status: 200, json: { rapportage: { modules: [{ sleutel: 'dak', status: 'GEREED' }], pdf_bytes: 1, duur_ms: 1, dataversie: 'dv', titel: 'T' } } },
+    adapters: {
+      status: 200,
+      json: {
+        crm: [{
+          rapport_id: 'R1',
+          uitkomst: { ok: true },
+          velden: { herkomst_url: { waarde: '/netcongestie' } },
+          signalen: [1],
+          assen: {
+            klantintentie: { waarde: 'netcongestieanalyse' }, datakwaliteit: {}, commerciele_relevantie: {},
+            technische_haalbaarheid: {}, financiele_haalbaarheid: {}, urgentie: {},
+          },
+        }],
+        mail: [{}],
+        afgekeurd: [],
+      },
+    },
+    niveaus: { status: 200, json: { stand: { niveau: 3, niveaulabel: 'Businesscase', gesprek: 'ANALYSE_GEREED', nog_nodig: [], voortgang: { tekst: '5 van 15' } } } },
+    businesscase: { status: 200, json: { businesscase: { niveau: 3, investering: 1, besparing_per_jaar: 1, terugverdientijd_jaar: 1, netto_contante_waarde: 1, prijsbron: 'projectprijzen', voorbehouden: [], financieel: { toonbaar: false } } } },
+    offerte: { status: 200, json: { overdracht: { regels: [{}], controletotaal_excl: 1, goedkeuring: { technisch: { door: 'T' }, financieel: { door: 'F' } } }, verstuurd: false, in_crm: false, vastgelegd: { herkomst_url: '/netcongestie' } } },
+    overig: { status: 200, json: { ok: true } },
+  };
+  const a = { ...standaard, ...overschrijf };
+  return async (pad, opties = {}) => {
+    const post = (opties.method || 'GET') === 'POST';
+    if (pad.startsWith('/api/public/site/adres')) return a.adres;
+    if (pad === '/api/public/site/rapport') return a.aanvraag;
+    if (pad.startsWith('/api/public/site/rapport/')) return a.publiek;
+    if (pad.startsWith('/api/intern/beheer/rapportage/')) return a.intern;
+    if (pad === '/api/intern/rapportage/testadapters') return a.adapters;
+    if (/\/businesscase/.test(pad)) return a.businesscase;
+    if (/\/offerte$/.test(pad)) return a.offerte;
+    if (/\/niveaus\/[^/]+$/.test(pad) && !post) return a.niveaus;
+    if (pad.startsWith('/api/')) return a.overig;
+    if (pad.startsWith('/aanvraag')) return a.formulier;
+    return a.pagina;
+  };
+}
+
+const INGANG = ingangen().find((o) => o.url === '/netcongestie');
+const CTX = (haal) => ({
+  haal, beheerkop: {}, matrix: MATRIX, meld: () => {}, geduldMs: 50, intenties: INTENTIES,
+});
+
+describe('de vorm van een reis', () => {
+  test('elke vastgelegde stap staat in STAPPEN en draagt een van de vier uitkomsten', async () => {
+    const r = await doorloopIngang(INGANG, CTX(veinsHaal()));
+    assert.equal(r.uitkomst, 'KETEN_VOLLEDIG_DOORLOPEN',
+      `de geveinsde reis kwam uit op ${r.uitkomst}: ${r.gestrand || r.waarom_niet_verder || ''}`);
+    assert.equal(r.stappen.length, 12, 'een volledige reis legt niet twaalf stappen vast');
+    assert.deepEqual(r.stappen.map((s) => s.nr), [...Array(12).keys()].map((i) => i + 1));
+    for (const s of r.stappen) {
+      assert.ok(STAPSLEUTELS.has(s.sleutel), `stap '${s.sleutel}' staat niet in STAPPEN`);
+      assert.ok(Object.values(STAPUITKOMST).includes(s.uitkomst),
+        `stap '${s.sleutel}' draagt uitkomst '${s.uitkomst}', en die staat niet in STAPUITKOMST`);
+      assert.ok(s.bewijs && s.bewijs.length > 10, `stap '${s.sleutel}' draagt geen bewijs`);
+    }
+    assert.deepEqual(r.stappen.map((s) => s.sleutel), STAPPEN.map(([s]) => s),
+      'de reis legt de stappen in een andere orde vast dan STAPPEN ze noemt');
+  });
+
+  test('een breuk op elke plek geeft een uitkomst met een reden, geen uitzondering', async () => {
+    const gevallen = [
+      ['landingspagina', { pagina: { status: 404, tekst: '', bytes: 0 } }, /HTTP 404/],
+      ['aanvraagreis', { formulier: { status: 500, tekst: '', bytes: 0 } }, /HTTP 500/],
+      ['adres', { adres: { status: 200, json: { uitkomst: 'GEEN', waarom: 'niet teruggevonden' } } }, /Basisregistratie/],
+      ['aanvraag', { aanvraag: { status: 400, json: { fout: 'ongeldig' }, tekst: '' } }, /niet aangenomen/],
+      ['lead', { adapters: { status: 200, json: { crm: [], mail: [], afgekeurd: [] } } }, /CRM-testlead/],
+    ];
+    for (const [naam, breuk, patroon] of gevallen) {
+      const r = await doorloopIngang(INGANG, CTX(veinsHaal(breuk)));
+      assert.equal(r.uitkomst, 'GESTRAND', `${naam}: de reis strandde niet`);
+      assert.match(r.gestrand, patroon, `${naam}: de reden zegt niet wat er misging`);
+      assert.ok(r.stappen.length > 0 && r.stappen.length < 12, `${naam}: de reis legde twaalf stappen vast`);
+      assert.equal(r.stappen.at(-1).uitkomst, STAPUITKOMST.MISLUKT,
+        `${naam}: de laatste stap staat niet op MISLUKT`);
+    }
+  });
+
+  test('een geweigerde businesscase is GESTOPT_MET_REDEN en geen storing', async () => {
+    /* DE POORT VAN NIVEAU 3 DOET WAT ZIJ MOET DOEN, en dat mag dit harnas niet
+       als defect melden — anders blokkeert het op een gemeten grens. */
+    const r = await doorloopIngang(INGANG, CTX(veinsHaal({
+      businesscase: { status: 409, json: { waarom: 'dit dossier staat op niveau 1', nog_nodig: [{ sleutel: 'kwartierdata' }] } },
+    })));
+    assert.equal(r.uitkomst, 'GESTOPT_MET_REDEN');
+    assert.equal(r.businesscase, false);
+    assert.equal(r.offerte, false);
+    assert.match(r.waarom_niet_verder, /GEWEIGERD met een vastgelegde reden/);
+    const bc = r.stappen.find((s) => s.sleutel === 'businesscase');
+    assert.equal(bc.uitkomst, STAPUITKOMST.GEWEIGERD_MET_REDEN);
+    const off = r.stappen.find((s) => s.sleutel === 'offertevoorbereiding');
+    assert.equal(off.uitkomst, STAPUITKOMST.NIET_VAN_TOEPASSING,
+      'zonder businesscase staat de offertestap op MISLUKT; dan is een geaccepteerde grens een defect');
+  });
+
+  test('een rapportage die niet GEREED wordt, stopt met de reden van de engine', async () => {
+    const r = await doorloopIngang(INGANG, CTX(veinsHaal({
+      publiek: { status: 200, json: { status: 'ONVOLDOENDE_DATA', waarom: 'geen objectlijst' } },
+      intern: { status: 200, json: { rapportage: { modules: [], waarom: 'geen objectlijst meegestuurd' } } },
+    })));
+    assert.equal(r.uitkomst, 'GESTOPT_MET_REDEN');
+    assert.match(r.waarom_niet_verder, /ONVOLDOENDE_DATA/);
+    assert.match(r.waarom_niet_verder, /geen objectlijst/);
+  });
+
+  test('een lead met de herkomst van een ANDERE pagina laat de reis stranden', async () => {
+    /* De reis van /netcongestie mag niet groen worden op de lead van
+       /systeem-zonnepanelen. Dat is in de browserreis één keer echt gebeurd. */
+    const r = await doorloopIngang(INGANG, CTX(veinsHaal({
+      adapters: {
+        status: 200,
+        json: {
+          crm: [{
+            rapport_id: 'R1', uitkomst: { ok: true },
+            velden: { herkomst_url: { waarde: '/systeem-zonnepanelen' } },
+            signalen: [1], assen: { klantintentie: { waarde: 'netcongestieanalyse' } },
+          }],
+          mail: [], afgekeurd: [],
+        },
+      },
+    })));
+    assert.equal(r.uitkomst, 'GESTRAND');
+    assert.match(r.gestrand, /attributieketen is hier open/);
   });
 });
 
