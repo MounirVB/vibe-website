@@ -115,7 +115,7 @@ kloppen.*
 | 23 | Automatisering | `afgeleideLagen:{authority:false}` draait **0 van 4** lagen met `lagen_niet_gedraaid: null` en oordeel PASS | `scheduler.mjs:447` | zelfde contract als 22 |
 | 24 | GEO | poort 6 van de SEO-audit toetst van een FAQ alleen `q.name`, nooit `acceptedAnswer.text`, en `tekstVan()` stript elke `<script>` — dus **geen poort leest de JSON-LD-inhoud**. Proef met de poortcode zelf: PASS op JSON-LD met "42% besparing, terugverdientijd 3,1 jaar" en "98% uptime, Tier-1", drie items van de eigen verbodenlijst | `scripts/seo/audit.mjs:100,444,626,1299` | de poort uitbreiden naar JSON-LD betekent dat de verbodenlijst over de hele `@graph` gaat; dat kan bestaande pagina's afkeuren en vraagt eerst een inventarisatie van wat er nu in staat |
 | 25 | Data Intelligence | `m.bronnen` van de infrastructuurmodule is altijd `[]` — zie bevinding 11, hier als KRITIEK van een tweede reviewer bevestigd | `scripts/rapport/module-infrastructuur.mjs:248` | zie 11 |
-| 26 | Rapportagekwaliteit | een rapport met `bronnen: []` en verzonnen cijfers komt door alle poorten; `binnenBladgrens()` heeft repobreed **nul aanroepers en nul toetsen**, en alle 12 commerciële voorbeelden vallen buiten hun eigen bladband | `scripts/rapport/contracten.mjs:174` | zie bevinding 16; de bladgrens aanzetten keurt vandaag 12 van de 12 voorbeelden af, dus eerst moet vaststaan of de band of het rapport verkeerd is |
+| 26 | Rapportagekwaliteit | een rapport met `bronnen: []` en verzonnen cijfers komt door alle poorten. De bladgrenshelft is op 5 december 2026 afgehandeld: `binnenBladgrens()` heeft één functionele aanroeper (`bladkeuring.mjs`), de band volgt de SOORT van §30 en legt nu **16 van de 19** commerciële documenten tegen een bereik, en de keuze is gemaakt — zie hieronder | `scripts/rapport/contracten.mjs:174` | wat OPEN blijft is de bronplicht (bevinding 16): er is geen poort die eist dat een getal een bron draagt. Wat OPEN blijft aan de lengte is de bladvuller van `render.mjs`, met de meting in de volgende regel |
 | 28 | Geografische verwerking | `POST` met alleen `bevestig.vbo_id` en zonder `query` geeft `EXACT bevestigd=true` met adres, postcode, gebruiksdoel en oppervlak van een **willekeurig** BAG-object, zonder tempogrens | `api/rapport/adres.js:170` | zie bevinding 18 |
 
 Daarnaast staan er zeven HOGE bevindingen over schaal die geen kritiek zijn
@@ -348,9 +348,22 @@ een bewijsveld — nul echte aanroepen. Op het WOORD gemeten waren het twee
 aanroepers; op de CODE is het één. De functie `zonderTekenreeksen()` die deze
 sessie is toegevoegd, verdiende hier onmiddellijk haar plek.
 
-**Wat openstaat is een besluit, niet een reparatie.** De bladgrens aanzetten
-keurt vandaag 12 van de 12 voorbeelden af; eerst moet vaststaan of de BAND of
-het RAPPORT verkeerd is. Dat is een redactionele keuze over de rapportvorm.
+**HET BESLUIT IS GENOMEN OP 5 DECEMBER 2026, EN HET IS GEMETEN.** Hier stond:
+"De bladgrens aanzetten keurt vandaag 12 van de 12 voorbeelden af; eerst moet
+vaststaan of de BAND of het RAPPORT verkeerd is."
+
+| | |
+|---|---|
+| de band | **niet verkeerd.** §30 geeft die vier bereiken zelf — gebied 5–8, bedrijfspand 6–9, individueel appartement 4–6, appartementencomplex 6–9. Hem ruimer maken zou een eis herschrijven om haar te halen, en dat sluiten §5 en §72 uit |
+| de dekking | de band volgt sinds deze ronde de **SOORT** van §30 en niet de sleutel: kantoorpand, industrie, logistiek, supermarkt en winkelcentrum zijn bedrijfspanden, een bedrijventerrein is een gebiedsrapportage. Gemeten dekking 5 van 12 → **16 van de 19** commerciële documenten. De poort werd dus STRENGER, niet milder |
+| de rapporten | **te lang, alle zestien.** 0 BINNEN, 16 BOVEN_STREEF |
+| waar die bladen zitten | `bandhaalbaarheid()` met de inhoudsmaat uit de PDF zelf: **14 VERSNIPPERING** (de inhoud past bij volle bladvulling binnen de band; het wit niet) en **2 TE_VEEL_INHOUD** (de appartementsrapportage, 105 en 268 mm) |
+| uitgevoerd | de dakgrafiek van blad 1 naar de technische bijlage — een detail dat de dakmodule in de kern al met zijn bron draagt. Drie documenten een blad korter (05, 09, 20), vier korter zonder bladwinst, geen document langer, bladkeuring 0 fouten over 40 documenten |
+| open | de **bladvuller van `render.mjs`**. Een module die drie millimeter over het bladbudget gaat, schuift in zijn geheel door; dat is waar de veertien bladen versnippering zitten. Die reparatie heeft een eigen faalmodus — een blad zonder voetregel en een bladnummering die niet meer klopt — en vraagt een eigen meetronde |
+
+De melding blijft LET_OP en nooit FOUT: §30 verbiedt in dezelfde paragraaf om
+voor een paginalimiet informatie weg te halen, en een poort die hierop blokkeert
+dwingt precies dat af.
 
 ### Bevinding 10 · de API uit `api/` als root — STAAT, EN IS GROTER GEWORDEN
 
