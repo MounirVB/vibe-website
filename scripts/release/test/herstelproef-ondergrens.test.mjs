@@ -190,7 +190,25 @@ describe('geografische dataversies: alle profielen, en een vorige vorm ernaast',
       const bron = join(map, 'bron');
       mkdirSync(bron, { recursive: true });
       const klaar = onderdeel.zetKlaar(bron);
-      const profielen = tel(join(bron, 'data', 'gebiedsprofielen', 'gemeente'));
+      /* ====================================================================
+         DE TELLING GAAT OVER ALLE SOORTMAPPEN EN NIET OVER `gemeente` ALLEEN.
+         --------------------------------------------------------------------
+         Hier stond `tel(.../gemeente)`, en dat was juist zolang de profielmap
+         één soort droeg. Gemeten op 5 december 2026 draagt zij er DRIE: 342
+         gemeenten, 12 provincies en 4 netgebieden, samen 358 in de index. De
+         oude telling gaf 343 van de 358 — de 342 gemeenten plus het
+         migratiebestand — en maakte deze toets rood terwijl `zetKlaar()` alle
+         358 correct had gekopieerd en `ontbreekt` leeg was.
+
+         DIT IS EEN TOETS DIE ZIJN OMGEVING VASTPINDE in plaats van de
+         koppeling: hij nam de MAPSTRUCTUUR aan in plaats van de index te
+         volgen. De eis is onveranderd — élk profiel uit de index staat klaar —
+         en zij wordt nu soortonafhankelijk gemeten.
+         ==================================================================== */
+      const wortel = join(bron, 'data', 'gebiedsprofielen');
+      const profielen = readdirSync(wortel, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .reduce((som, e) => som + tel(join(wortel, e.name)), 0);
       assert.ok(profielen >= uitIndex(),
         `${profielen} van de ${uitIndex()} profielen uit de index zijn klaargezet. Een proef over een `
         + 'steekproef van vijf zegt niets over de andere; §60 vraagt de geografische dataversies.');
