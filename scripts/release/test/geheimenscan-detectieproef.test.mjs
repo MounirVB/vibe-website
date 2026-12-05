@@ -39,7 +39,7 @@ import { zonderCommentaar } from '../../qa/statisch.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const SCANNER = resolve(WORTEL, 'intelligence/ops/geheimenscan.mjs');
-const { synthetischeVoorbeelden, trefferIn } = await import(SCANNER);
+const { synthetischeVoorbeelden, trefferIn, PATRONEN } = await import(SCANNER);
 
 /* Het aantal trekkingen. Niet "een paar": met een kans van 1 op 4.651 is 2.000
    trekkingen ruim 35 % kans op een misser, en dat is genoeg om de oude fout
@@ -136,6 +136,108 @@ describe('de oorzaak kan niet terugkomen', () => {
       assert.ok(!wachtwoord.toLowerCase().startsWith(uitsluiting),
         `het synthetische wachtwoord begint met '${uitsluiting}' en wordt door het eigen patroon uitgesloten`);
     }
+  });
+
+  test('REGRESSIE · ELKE vorm staat buiten de uitsluitlijst van zijn EIGEN patroon', () => {
+    /* ========================================================================
+       DE CONTROLE HIERBOVEN NOEMDE ÉÉN VORM BIJ NAAM, EN DAAR GING HET MIS.
+
+       Op 5 december 2026 is het vaste voorvoegsel ingevoerd om te voorkomen
+       dat een trekking haar eigen placeholder vormt. `VEILIG_VOORVOEGSEL`
+       droeg twee sleutels — `dsn` en `toewijzing` — maar alleen de DSN gebruikte
+       hem. De toewijzingsvorm bleef `INTEL_CRM_TOKEN=${letters(32)}`, en het
+       patroon van die vorm sluit `xxx` uit. `x` zit in het alfabet, dus
+       1/57³ = 1 op 185.193 per trekking.
+
+       GEMETEN OVER 200.000 TREKKINGEN: 1 misser, en precies op die vorm. Bij
+       2.000 trekkingen per run is dat circa 1 op 100 suiterondes rood. Zo is
+       hij ook gevonden: één van zes volle suiterondes viel erop om, en dat is
+       exact wat de kop van dit bestand verbiedt.
+
+       ───────── EN DE EERSTE VERSIE VAN DEZE CONTROLE VING HET NIET ──────────
+       Zij deed `assert.ok(!new RegExp(u).test(vorm.tekst))` — bevat deze ene
+       trekking de uitsluiting? Vrijwel nooit, dus bleef zij groen met de oude
+       code erin. GEMETEN: met `letters(32)` teruggezet stond zij 7/7 groen.
+
+       DAT IS GEEN REGRESSIETOETS, en de opdracht zegt het letterlijk: een
+       extra toets die het oorspronkelijke defect niet kan detecteren, is er
+       geen. De eis is niet "deze tekst bevat geen xxx" maar "deze tekst KAN
+       geen xxx vormen", en dat verschil ziet één trekking nooit.
+
+       WAT DE EIS WERKELIJK IS. Het patroon kijkt naar de uitsluitlijst op de
+       plek waar de WAARDE begint — direct na de `=` of de `:`. Kan een
+       trekking daar het eerste teken bepalen, dan kan zij ook een placeholder
+       vormen. De eigenschap die dat onmogelijk maakt, is: het begin van de
+       waarde is VAST over trekkingen heen.
+
+       Dat is te meten zonder te weten waar het veld van elke vorm zit. Het
+       langste gemeenschappelijke voorvoegsel over veel trekkingen eindigt
+       precies waar het toeval begint. Eindigt dat voorvoegsel op een
+       scheidingsteken, dan begint de waarde met toeval en is de flake er.
+       ====================================================================== */
+    assert.ok(Array.isArray(PATRONEN) && PATRONEN.length === 9,
+      `${PATRONEN?.length} patronen; verwacht negen, één per synthetische vorm`);
+
+    const TREKKINGEN_HIER = 200;
+    const SCHEIDINGSTEKENS = ['=', ':', '"', "'", '/'];
+
+    /* Het langste gemeenschappelijke voorvoegsel over N trekkingen van één
+       vorm. Alles daarna is toeval. */
+    function vastVoorvoegsel(naam) {
+      let gemeen = null;
+      for (let i = 0; i < TREKKINGEN_HIER; i += 1) {
+        const t = synthetischeVoorbeelden().find((v) => v.naam === naam)?.tekst ?? '';
+        if (gemeen === null) { gemeen = t; continue; }
+        let j = 0;
+        while (j < gemeen.length && j < t.length && gemeen[j] === t[j]) j += 1;
+        gemeen = gemeen.slice(0, j);
+      }
+      return gemeen ?? '';
+    }
+
+    let gemeten = 0;
+    for (const p of PATRONEN) {
+      /* De uitsluitlijst uit het patroon zelf halen. Niet alle patronen hebben
+         er een — dan is er niets te meten en is dat geen bevinding. */
+      const groepen = [...String(p.re.source).matchAll(/\(\?!([^)]*)\)/g)];
+      if (!groepen.length) continue;
+      const uitsluitingen = groepen
+        .flatMap((g) => g[1].split('|'))
+        /* Alleen de uitsluitingen die een trekking KAN vormen: een letterlijke
+           reeks uit het alfabet. `${`, `process.env` en `$(` dragen tekens die
+           het alfabet niet heeft en zijn dus onmogelijk — die meetellen zou een
+           valse bevinding opleveren. */
+        .map((s) => s.replace(/\\/g, ''))
+        .filter((s) => s.length >= 2 && /^[A-Za-z0-9]+$/.test(s));
+      if (!uitsluitingen.length) continue;
+
+      const vorm = synthetischeVoorbeelden().find((v) => v.naam === p.naam);
+      assert.ok(vorm, `patroon '${p.naam}' heeft geen synthetische vorm met dezelfde naam`);
+
+      const vast = vastVoorvoegsel(p.naam);
+      assert.ok(vast.length > 0,
+        `de synthetische tekst van '${p.naam}' is volledig willekeurig; dan is er geen vast begin `
+        + 'en kan een trekking elke placeholder vormen');
+      const laatste = vast[vast.length - 1];
+      assert.ok(!SCHEIDINGSTEKENS.includes(laatste),
+        `het vaste deel van '${p.naam}' eindigt op '${laatste}', dus de WAARDE begint met toeval. `
+        + `Het patroon van deze vorm sluit ${uitsluitingen.map((u) => `'${u}'`).join(', ')} uit als `
+        + 'placeholder, en een trekking kan die daar dus vormen — dan sluit het patroon zijn eigen '
+        + 'proefmateriaal uit en wordt deze proef eens per zoveel runs rood zonder dat er iets mis '
+        + `is. Vast deel gemeten over ${TREKKINGEN_HIER} trekkingen: ${JSON.stringify(vast)}`);
+
+      /* En de tweede helft: het vaste begin van de waarde mag zelf geen
+         uitsluiting zijn. Een voorvoegsel dat toevallig 'xxx' is, lost niets
+         op — dan is de proef altijd stuk in plaats van soms. */
+      for (const u of uitsluitingen) {
+        const na = vast.slice(Math.max(0, vast.length - u.length));
+        assert.ok(!new RegExp(`^${u}`, 'i').test(na),
+          `het vaste voorvoegsel van '${p.naam}' begint met de uitsluiting '${u}'`);
+        gemeten += 1;
+      }
+    }
+    assert.ok(gemeten >= 5,
+      `slechts ${gemeten} uitsluiting(en) gemeten; dan zegt deze controle te weinig`);
   });
 
   test('de uitsluitlijst van het DSN-patroon bevat nog steeds xxx', () => {

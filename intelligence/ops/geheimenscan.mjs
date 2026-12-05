@@ -359,6 +359,23 @@ export function scan({ patronen = PATRONEN } = {}) {
        uitsluitlijst voorkomt. Met een schoon alfabet zou `xxx` nog steeds
        kunnen vallen — eens per 238.000 — en een proef die eens per 238.000
        runs rood wordt, is nog steeds een proef die rood wordt.
+
+   ───────────── EN DAAR BLEEF ÉÉN VORM BUITEN, OP 5 DECEMBER 2026 ────────────
+   Reparatie 2 is toen alleen op de DSN toegepast. `VEILIG_VOORVOEGSEL` droeg
+   wél een sleutel `toewijzing`, maar de synthetische tekst van die vorm was
+   `INTEL_CRM_TOKEN=${letters(32)}` — zonder voorvoegsel. Het patroon van die
+   vorm draagt `xxx` in zijn uitsluitlijst, `x` zit in het alfabet, dus
+   1/57³ = 1 op 185.193 per trekking.
+
+   GEMETEN OVER 200.000 TREKKINGEN: 1 misser, precies op die vorm. Bij 2.000
+   trekkingen per toetsrun is dat circa 1 op 100 suiterondes rood — en zo is
+   hij ook gevonden: één van zes volle suiterondes viel erop om.
+
+   HET VOORVOEGSEL STAAT NU OP BEIDE VORMEN. Maar de echte reparatie zit in de
+   TOETS: die controleerde het voorvoegsel alleen op de DSN, bij naam. Een
+   controle die één vorm bij naam noemt, mist de volgende vorm die erbij komt.
+   Zij loopt nu over ALLE vormen en legt elke synthetische waarde tegen de
+   uitsluitlijst van HAAR EIGEN patroon.
    ========================================================================= */
 const ALFABET = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const letters = (n) => {
@@ -399,7 +416,10 @@ export function synthetischeVoorbeelden() {
     },
     {
       naam: "toewijzing van een geheim aan een letterlijke waarde",
-      tekst: `INTEL_CRM_TOKEN=${letters(32)}`,
+      /* HET VOORVOEGSEL HOORT HIER, en het ontbrak tot 5 december 2026. Het
+         patroon van deze vorm sluit `xxx` uit als placeholder; zonder een vast
+         begin kan de trekking dat zelf vormen. Lengte blijft 32: 3 + 29. */
+      tekst: `INTEL_CRM_TOKEN=${VEILIG_VOORVOEGSEL.toewijzing}${letters(29)}`,
     },
   ];
 }
