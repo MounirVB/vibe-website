@@ -40,9 +40,11 @@
    aangenomen: `verzoeken_naar_buiten` van elke cyclus staat in de uitkomst.
 
    DE ECHTE BRONACTUALISATIE STAAT HIER NIET. §36 vraagt ook om een toegestane
-   echte ophaalronde; die loopt via `cli.mjs cyclus --echt` en kost twee
-   GET-verzoeken bij PDOK. Een proef die bij elke run een dienst van een derde
-   bevraagt, is geen toets maar verkeer.
+   echte ophaalronde. Die staat in `echte-keten.mjs`, die de twaalf schakels van
+   §11 op een bij PDOK opgehaalde bronversie draait en twee GET-verzoeken kost
+   (`cli.mjs echte-keten --echt`); zonder die vlag draait hij op een surrogaat
+   met nul verzoeken. Een proef die bij elke run een dienst van een derde
+   bevraagt, is geen toets maar verkeer — daarom blijft DEZE proef synthetisch.
    ========================================================================== */
 import { mkdtempSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +58,7 @@ import {
   GEMEENTEREGISTER, NETBEHEERDERREGISTER, GEMEENTELIJST,
 } from './taken.mjs';
 import { meldProefprofielenAan } from './proefopstelling.mjs';
+import { meetSeoNaad, naadtekst } from './seonaad.mjs';
 import { actueleMomentopname } from './afgeleide.mjs';
 import { LAAG } from './lagen.mjs';
 import * as P from './profielen.mjs';
@@ -76,31 +79,36 @@ export const SCHAKEL = {
 };
 
 /* ============================================================================
-   DE SEO-NAAD STAAT HIER ÉÉN KEER, ALS CONSTANTE.
+   DE SEO-NAAD STOND HIER ALS VASTE TEKST. NU WORDT HIJ GEMETEN.
    ----------------------------------------------------------------------------
-   Deze tekst wordt door TWEE ketenproeven afgedrukt — deze en de echte uit
-   `echte-keten.mjs` — en hij draagt een PAD. Twee keer dezelfde naad
-   opschrijven betekent dat de ene veroudert zodra `entiteiten.mjs` een
-   injectiepunt krijgt en de andere wordt bijgewerkt; dan staat er in één van de
-   twee uitslagen een grens die niet meer bestaat. Vandaar één constante.
+   Hier stond een constante met de vindplaatsen erin: `laadBewijsregister()` op
+   r349, r716 en r874. Twee van die drie nummers waren op 5 december 2026 al
+   ONJUIST — gemeten staan ze op 349, 753 en 911. Een naad die zijn eigen
+   vindplaats vastpint, veroudert bij de eerste regel die erboven bijkomt, en
+   dan wijst de uitslag van de ketenproef naar code die daar niet staat.
+
+   `seonaad.mjs` meet hem nu bij elke run: de aanroepen zonder padargument (op
+   de code, met de helpers van `scripts/qa/statisch.mjs`), of de loaders een pad
+   aannemen, en of een geïnjecteerd register de kandidatenlijst werkelijk
+   bereikt — met een positieve controle, want een meting die zoekt of iets NIET
+   voorkomt, slaagt ook als de detector blind is.
+
+   DE UITKOMST VAN SCHAKEL 8 VOLGT DIE METING en staat niet meer vast. Wordt de
+   naad gedicht, dan geeft deze schakel PASS zonder dat iemand dit bestand
+   bijwerkt; is de doorgifte niet te meten, dan NIET_GEMETEN en nooit stil PASS.
+   Zo kan een gedichte naad niet als NAAD blijven heten en een gegroeide naad
+   niet als PASS.
+
+   BEIDE KETENPROEVEN GEBRUIKEN DEZELFDE MODULE — deze en de echte uit
+   `echte-keten.mjs` — zodat er één plek is waar de naad wordt gemeten.
    ========================================================================== */
-export const NAAD_SEO = 'NAAD: `scripts/seo/pseo/entiteiten.mjs` leest de gecommitte kopieën via '
-  + '`laadGemeenten()` en `laadBewijsregister()` zonder padargument. Een bronversie uit de '
-  + 'versieopslag van de scheduler bereikt de kandidatenlijst daarom NIET; de lijst wordt wel per '
-  + 'cyclus herberekend en aan de gewijzigde bronnen gebonden. '
-  /* HET GETAL IS OP 5 DECEMBER 2026 NAGEMETEN EN BIJGESTELD. Hier stond
-     "dichten vraagt ÉÉN injectiepunt", en dat was een schatting. Gemeten met
-     `grep -n` op dat bestand: VIER aanroepen zonder padargument —
-     `laadGemeenten()` op r104 en `laadBewijsregister()` op r349, r716 en r874.
-     De weg ernaartoe bestaat al: `alleKandidaten(opties)` geeft zijn opties
-     door aan `alleEntiteiten(opties)`, dus er is geen nieuwe parameterketen
-     nodig; wat er moet gebeuren is die opties tot aan die vier aanroepen
-     doorgeven. Een te laag genoemd aantal werk laat een naad kleiner lijken
-     dan hij is, en dan wordt hij ingepland als een regel. */
-  + 'Dichten vraagt dat de vier aanroepen zonder padargument in `entiteiten.mjs` '
-  + '(`laadGemeenten()` r104, `laadBewijsregister()` r349/r716/r874) hun register uit de meegegeven '
-  + 'opties halen; `alleKandidaten(opties)` geeft die al door aan `alleEntiteiten(opties)`. '
-  + 'Dat bestand valt buiten `scripts/sync/` en is hier niet aangeraakt.';
+
+/** De uitkomst van schakel 8, afgeleid van de meting. Drietallig. */
+export function seoUitkomst(meting) {
+  if (meting?.doorgifte_aangekomen === true) return SCHAKEL.PASS;
+  if (meting?.doorgifte_aangekomen === false) return SCHAKEL.NAAD;
+  return SCHAKEL.NIET_GEMETEN;
+}
 
 /* ===================================================== de drie mutaties */
 
@@ -249,6 +257,12 @@ export async function draaiKetenproef({ werkmap = null, graaf = null, log = () =
   const gem = u('bestuurlijke_gebieden');
   const net = u('netbeheerder_register');
   const lijst = u('locatieserver_gemeenten');
+
+  /* DE SEO-NAAD WORDT HIER GEMETEN en niet in de schakel zelf, omdat de meting
+     asynchroon is (zij importeert `kandidaten.mjs`) en de schakels synchroon
+     worden gebouwd. Gemeten kosten: ~130 ms, nul verzoeken naar buiten. */
+  log('de seo-naad meten');
+  const seonaad = await meetSeoNaad();
   const schakels = [];
 
   /* ---- schakel 1 · bronwijziging ---- */
@@ -388,25 +402,23 @@ export async function draaiKetenproef({ werkmap = null, graaf = null, log = () =
     const raakbaar = Object.entries(gebonden)
       .filter(([, v]) => (v.kandidaten || []).length)
       .map(([k, v]) => `${k}: ${v.kandidaten.length}`);
-    /* DE NAAD, EN HIJ IS GEMETEN. `kandidaten.mjs` → `entiteiten.mjs` leest
-       `data/geo/gemeenten.json` en `data/bewijs/netbeheerders.json` met
-       `laadGemeenten()` en `laadBewijsregister()` ZONDER argument, en die
-       functies vallen dan terug op het pad in de repositoriewortel. De
-       versieopslag van de scheduler komt daar dus niet binnen: het aantal
-       kandidaten en hun advies veranderen door een synthetische bronversie
-       niet. Wat de scheduler WEL doet, is per cyclus de volle lijst
-       herberekenen en hem BINDEN aan de gesynchroniseerde bronnen, zodat
-       zichtbaar is welke kandidaten door deze bronwijziging worden geraakt.
-       Dat is een NAAD en geen PASS: de keten draagt hier een
-       afhankelijkheidsuitspraak en geen doorgegeven waarde. */
-    const ok = raakbaar.length > 0;
-    return schakel('SEO-kandidaten', ok ? SCHAKEL.NAAD : SCHAKEL.GAT, {
+    /* DE BINDING IS DE ONDERGRENS. Bindt de laag de kandidaten NIET aan de
+       gewijzigde bronnen, dan draagt de schakel niets — ook geen naad — en is
+       het een GAT. Boven die grens bepaalt de METING of dit een NAAD is of een
+       PASS; zie `seonaad.mjs` en `seoUitkomst()`. */
+    if (!raakbaar.length) {
+      return schakel('SEO-kandidaten', SCHAKEL.GAT, {
+        kandidaten: `${voor.seo?.kandidaten ?? '?'} → ${s1.kandidaten}`,
+      }, 'geen enkele kandidaat is aan een van de gemuteerde bronnen gebonden');
+    }
+    return schakel('SEO-kandidaten', seoUitkomst(seonaad), {
       kandidaten: `${voor.seo?.kandidaten ?? '?'} → ${s1.kandidaten}`,
       per_advies: s1.per_advies,
       gebonden_aan_de_gemuteerde_bronnen: raakbaar,
       niet_gebonden: (s1.niet_gebonden_aan_een_gesynchroniseerde_bron || []).length,
       gepubliceerd: s1.gepubliceerd,
-    }, NAAD_SEO);
+      naad: seonaad,
+    }, naadtekst(seonaad));
   })());
 
   /* ---- schakel 9 · Authority Engine ---- */

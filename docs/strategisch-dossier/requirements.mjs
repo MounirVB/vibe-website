@@ -722,11 +722,23 @@ export const REQUIREMENTS = [
     id: 'AUT-02', herkomst: 'FC §36', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Dependency Graph: de volledige keten van bronwijziging naar dashboard aantoonbaar',
     acceptatie: 'gemeten met synthetische én echte toegestane bronactualisaties',
-    implementatie: ['scripts/sync/scheduler/taken.mjs', 'scripts/sync/cli.mjs'],
-    test: ['scripts/sync/scheduler/test/cyclus.test.mjs'],
+    implementatie: ['scripts/sync/scheduler/taken.mjs', 'scripts/sync/cli.mjs', 'scripts/sync/scheduler/ketenproef.mjs', 'scripts/sync/scheduler/echte-keten.mjs', 'scripts/sync/scheduler/externe-ronde.mjs', 'scripts/sync/scheduler/seonaad.mjs'],
+    test: ['scripts/sync/scheduler/test/cyclus.test.mjs', 'scripts/sync/scheduler/test/echte-keten.test.mjs', 'scripts/sync/scheduler/test/externe-ronde.test.mjs', 'scripts/sync/scheduler/test/seonaad.test.mjs'],
     review: null,
-    afhankelijk: ['AUT-01'], status: STATUS.GEDEELTELIJK,
-    bewijs: '6 taken over 5 bronnen, elk met een actualisatiefrequentie en de grond ervan. 0 verzoeken naar buiten uit bestanden, 2 verzoeken per echte cyclus bij PDOK tegenover 1.440 per maand bij een uurlijkse ronde. 14 van de 25 bronnen hebben geen afnemer en zijn met reden niet aangesloten',
+    afhankelijk: ['AUT-01'], status: STATUS.LOKAAL_OPERATIONEEL,
+    /* DE ECHTE HELFT VAN HET ACCEPTATIECRITERIUM IS OP 5 DECEMBER 2026 OVER DE
+       HELE KETEN GEDRAAID, en daarmee verviel de grond die in gedeeltelijk.mjs
+       stond ("één cyclus bij PDOK en nog niet over de hele keten doorgezet").
+       Twee rondes van 2 GET-verzoeken, 4 verzoeken op die dag in totaal.
+
+       EN DE ECHTHEID VAN DIE RONDE IS NU GEMETEN IN PLAATS VAN BEWEERD. Zij was
+       een echo van een parameter (`const echt = haal === null`) met een
+       prozagrond erbij die zei dat twee verzoeken de deur uit waren gegaan; wie
+       `globalThis.fetch` verving kreeg diezelfde zin te lezen bij nul verkeer.
+       Dat raakt dit criterium in de kern: een ketenproef die zijn eigen ronde
+       niet van een surrogaat kan onderscheiden, kan "gemeten met echte
+       bronactualisaties" niet aantonen. */
+    bewijs: 'DE ECHTE RONDE OVER DE HELE KETEN, gedraaid op 5 december 2026 met `cli.mjs echte-keten --echt`: EINDOORDEEL PASS over de twaalf schakels van §11 met 11 PASS, 1 NAAD, 0 GAT en 0 NIET_GEMETEN. 2 GET-verzoeken bij PDOK (200 op de collectiewortel in 794 ms, 200 op de gemeentelaag in 12.428 ms), 5 schakels uit de opname herhaald in plaats van opnieuw opgehaald, gemeten 342 gemeenten / 12 provincies / licentie CC BY 4.0. De bij PDOK opgehaalde versie ih1-71e67886633f390d is door de keten gevolgd tot in de rapportage (bronversie ih1-2361062fb52a8b85, afgeleid van die versie) en tot in dashboardstaat.json, waar hij overeenkomt met de bevestigde versie. DE EXTERNHEID IS GEMETEN EN NIET AANGENOMEN: beide antwoorden zijn een `Response` van de uitvoeromgeving met een gevulde `Response.url` van dezelfde oorsprong (leeg bij een plaatselijk gebouwd antwoord), over https, geen lusadres, onder de door de bron zelf aangekondigde herkomst, met de Date van de server erbij (Sat, 05 Dec 2026 12:51:03/12:51:04 GMT) en content-type application/json respectievelijk application/geo+json. In surrogaatmodus is dezelfde meting GEMETEN false met nul als telling. DE SYNTHETISCHE HELFT: `cli.mjs ketenproef` geeft PASS over tien schakels met 9 PASS, 1 NAAD, 0 GAT bij nul verzoeken naar buiten. DE ENE NAAD IS MEETBAAR GEMAAKT: schakel 8 draagt geen vaste tekst meer maar de uitkomst van seonaad.mjs — 4 aanroepen zonder padargument in scripts/seo/pseo/entiteiten.mjs (gemeten in deze run, twee van de drie eerder vastgelegde regelnummers waren onjuist), loaders die een pad WEL aannemen, doorgifte niet aangekomen bij een positieve controle van 16 gemeentenamen; drietallig, zodat een gedichte naad PASS geeft zonder dat iemand een bestand bijwerkt. Dichten vraagt vier regels in entiteiten.mjs en dat bestand valt buiten scripts/sync/. 6 taken over 5 bronnen, elk met een actualisatiefrequentie en de grond ervan; 2 verzoeken per echte cyclus tegenover 1.440 per maand bij een uurlijkse ronde; 14 van de 25 bronnen hebben geen afnemer en zijn met reden niet aangesloten. Toetsen: 455/455 over scripts/sync en scripts/sync/scheduler, waaronder echte-keten 29/29, externe-ronde 14/14 en seonaad 21/21; mutatieproef M63-15 en M63-16 beide DOOD (2/2, 100 %), §63 18/18 klassen gedekt',
   },
   {
     id: 'AUT-03', herkomst: 'FC §37', prioriteit: PRIORITEIT.P1,

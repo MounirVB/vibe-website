@@ -54,6 +54,8 @@ import {
   haalBestuurlijkeGebieden, valideerGemeenteregister, taakregister, foutsoortVan,
   GEMEENTEREGISTER,
 } from '../taken.mjs';
+import { seoUitkomst } from '../ketenproef.mjs';
+import { naadtekst } from '../seonaad.mjs';
 import { WORTEL } from '../opslag.mjs';
 import { bouwGraaf } from '../../graaf.mjs';
 import { zonderCommentaar, zonderTekenreeksen } from '../../../qa/statisch.mjs';
@@ -102,17 +104,29 @@ describe('de twaalf schakels van §11, op een bronversie uit de ophaalfunctie', 
     assert.equal(KETEN.oordeel, 'PASS');
   });
 
-  test('de SEO-schakel is een NAAD met een pad erin, en geen PASS', () => {
-    /* VALKUIL 12 OMGEKEERD. Deze toets legt GEEN defect vast als gemeten
-       gedrag: hij eist dat de naad een PAD en een reden draagt. Wordt de naad
-       gedicht — één injectiepunt in `entiteiten.mjs` — dan wordt deze toets
-       rood en hoort hij te worden omgedraaid naar PASS. Dat is met opzet: een
-       gedichte naad die stil een NAAD blijft heten, is een verouderd
-       bewijsveld. */
+  test('de SEO-schakel VOLGT DE METING en draagt een pad, geen vaste tekst', () => {
+    /* VALKUIL 12 OMGEKEERD, EN NU ZONDER DE UITKOMST VAST TE PINNEN. Hier stond
+       `assert.equal(s.uitkomst, SCHAKEL.NAAD)` met de aantekening dat de toets
+       rood zou worden zodra de naad werd gedicht en dan moest worden
+       omgedraaid. Dat is precies een poort die de reparatie tegenhoudt die zij
+       moest bewaken. De uitkomst is nu de GEMETEN stand: `seoUitkomst()` over
+       de meting die in het bewijs staat. Wordt de naad gedicht in
+       `entiteiten.mjs`, dan slaat deze schakel om naar PASS en blijft deze
+       toets groen — en een gedichte naad kan niet stil NAAD blijven heten.
+       Zie `test/seonaad.test.mjs` voor de meting zelf. */
     const s = schakel(8);
-    assert.equal(s.uitkomst, SCHAKEL.NAAD);
-    assert.match(s.waarom, /scripts\/seo\/pseo\/entiteiten\.mjs/,
-      'een naad zonder pad is een mening');
+    assert.notEqual(s.bewijs.naad, undefined,
+      'schakel 8 hoort de meting MEE te dragen; zonder haar is de uitkomst niet na te rekenen');
+    assert.equal(s.uitkomst, seoUitkomst(s.bewijs.naad),
+      'de uitkomst van schakel 8 loopt niet gelijk op met zijn eigen meting');
+    assert.notEqual(s.uitkomst, SCHAKEL.NIET_GEMETEN,
+      `de naad hoort in deze boom meetbaar te zijn; er staat: ${s.waarom}`);
+    assert.equal(s.waarom, naadtekst(s.bewijs.naad),
+      'de reden hoort uit de meting te worden opgebouwd en niet uit een constante');
+    if (s.uitkomst === SCHAKEL.NAAD) {
+      assert.match(s.waarom, /scripts\/seo\/pseo\/entiteiten\.mjs/,
+        'een naad zonder pad is een mening');
+    }
     assert.ok(s.bewijs.gebonden_aan_de_gemuteerde_bronnen.length > 0,
       'de kandidatenlijst wordt wel aan de gewijzigde bronnen gebonden; dat is wat de schakel WEL draagt');
   });
@@ -131,6 +145,13 @@ describe('de twaalf schakels van §11, op een bronversie uit de ophaalfunctie', 
   test('zonder --echt is `verzoeken_naar_buiten` NUL en niet "twee die niet de deur uit gingen"', () => {
     assert.equal(KETEN.echt, false);
     assert.equal(KETEN.verzoeken_naar_buiten, 0);
+    /* EN DIE NUL IS GETELD EN NIET AFGELEID. Zie `externe-ronde.mjs`: dit getal
+       kwam uit `echt ? op.verzoeken() : 0` en komt nu uit de telling van
+       antwoorden die GEMETEN van buiten kwamen. In surrogaatmodus hoort de
+       gemeten stand `false` te zijn en niet `null`. */
+    assert.equal(KETEN.extern_gemeten, false,
+      `de externheid hoort gemeten false te zijn; er staat: ${KETEN.externheid}`);
+    assert.ok(KETEN.externheid && KETEN.externheid.length > 40, 'zonder reden is dit een vlag');
     assert.equal(KETEN.ophaalronden_opgenomen, 2,
       'de opname bevat de twee antwoorden die PDOK zou geven: de collectiewortel en de gemeentelaag');
     assert.ok(KETEN.verzoeken_uit_de_opname >= 4,

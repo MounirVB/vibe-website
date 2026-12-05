@@ -352,7 +352,8 @@ switch (opdracht) {
     });
     if (alsJson) { json(r); break; }
     uit(`ECHTE KETENPROEF (§11) — ${r.oordeel}`);
-    uit(`  modus     ${r.echt ? 'ECHT — twee GET-verzoeken bij PDOK' : 'SURROGAAT — nul verzoeken naar buiten (geef --echt mee voor de echte ronde)'}`);
+    uit(`  modus     gevraagd ${r.echt ? 'ECHT — twee GET-verzoeken bij PDOK' : 'SURROGAAT — nul verzoeken naar buiten (geef --echt mee voor de echte ronde)'}`);
+    uit(`            GEMETEN extern: ${r.extern_gemeten === null ? 'NIET GEMETEN' : r.extern_gemeten} — ${r.externheid}`);
     uit(`  werkmappen keten=${r.werkmappen.keten}`);
     uit(`             foutafhandeling=${r.werkmappen.foutafhandeling}`);
     uit(`             herstel=${r.werkmappen.herstel}`);

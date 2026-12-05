@@ -80,10 +80,12 @@ import {
 } from './taken.mjs';
 import { alleen, halveDataset, meldProefprofielenAan } from './proefopstelling.mjs';
 import {
-  SCHAKEL, NAAD_SEO, KETENPROFIEL, KETENGEMEENTE, KETENNAAM, KETENCODE_NIEUW,
+  SCHAKEL, seoUitkomst, KETENPROFIEL, KETENGEMEENTE, KETENNAAM, KETENCODE_NIEUW,
   KETENGEMEENTE_NIEUW, KETENNETBEHEERDER,
   doopGemeenteOm, voegGemeenteToe, vervangNetbeheerder, leesRapportregel,
 } from './ketenproef.mjs';
+import { meetSeoNaad, naadtekst } from './seonaad.mjs';
+import { antwoordbewijs, meetExterneRonde } from './externe-ronde.mjs';
 import { actueleMomentopname } from './afgeleide.mjs';
 import { LAAG } from './lagen.mjs';
 import * as P from './profielen.mjs';
@@ -121,20 +123,30 @@ export const SCHAKELS_11 = Object.freeze([
  * BIJ EEN FOUTSTATUS WORDT HET LICHAAM NIET GELEZEN. De ophaler gooit dan
  * voordat hij `json()` aanroept; het lichaam uitlezen zou een tweede manier
  * zijn waarop deze wikkel kan falen op een pad dat nooit wordt gebruikt.
+ *
+ * HIJ NEEMT OOK HET EXTERNHEIDSBEWIJS OP, en dat moet hier gebeuren en nergens
+ * anders. `antwoordbewijs()` leest eigenschappen van het antwoord zélf — is het
+ * een `Response` van de uitvoeromgeving, draagt `Response.url` de uiteindelijke
+ * URL, wat zegt de server in zijn koptekst — en na `await r.json()` is dat
+ * antwoord verbruikt. Zie `externe-ronde.mjs` voor wat die velden bewijzen.
+ * `onderliggend` staat in de uitkomst zodat een toets kan meten dat deze wikkel
+ * werkelijk de meegegeven functie wikkelt en niet een andere.
  */
 export function opnemer(haal = fetch) {
   const opname = [];
   async function opgenomen(url, opties) {
     const t0 = Date.now();
     const r = await haal(url, opties);
+    const bewijs = antwoordbewijs(r);
     const ok = Boolean(r?.ok);
     const body = ok ? await r.json() : null;
     opname.push({
       url: String(url), ok, status: r?.status ?? (ok ? 200 : null), body, duur_ms: Date.now() - t0,
+      ...bewijs,
     });
     return { ok, status: r?.status, json: async () => body };
   }
-  return { haal: opgenomen, opname, verzoeken: () => opname.length };
+  return { haal: opgenomen, opname, verzoeken: () => opname.length, onderliggend: haal };
 }
 
 /**
@@ -338,6 +350,9 @@ export async function draaiEchteKeten({
   const kosten = await kostenverschil();
   const mapA = werkmap || verseMap('keten');
   const oA = opslag({ werkmap: mapA });
+  /* ÉÉN METING VAN DE SEO-NAAD voor beide ketenproeven; zie `seonaad.mjs`.
+     Gemeten kosten ~130 ms en nul verzoeken naar buiten. */
+  const seonaad = await meetSeoNaad();
   const schakels = [];
 
   /* ---------------------------------------------------------- map A, nulstand */
@@ -408,13 +423,21 @@ export async function draaiEchteKeten({
   })());
 
   /* ---- schakel 2 · bronactualisatie, ECHT ---- */
+  const regel2 = journaal(oA, { soort: REGEL.OPHAAL_GEDAAN }).regels
+    .find((r) => r.cyclus === 'echt-1' && r.taaksleutel === 'bestuurlijke_gebieden');
+  /* DE EXTERNHEID WORDT GEMETEN EN NIET AFGELEID UIT `echt`. Zie
+     `externe-ronde.mjs`: hier stond de echtheid als echo van een parameter, met
+     een prozagrond erbij die beweerde dat twee verzoeken de deur uit waren
+     gegaan. De herkomst komt uit het JOURNAAL en wordt niet in die module
+     opgeschreven, zodat er één plek is waar de bron zijn adres declareert. */
+  const externeRonde = meetExterneRonde({ opname: op.opname, herkomst: regel2?.herkomst ?? null });
   schakels.push((() => {
-    const regel = journaal(oA, { soort: REGEL.OPHAAL_GEDAAN }).regels
-      .find((r) => r.cyclus === 'echt-1' && r.taaksleutel === 'bestuurlijke_gebieden');
+    const regel = regel2;
     if (!echtGelukt) {
       return schakel(2, SCHAKEL.NIET_GEMETEN, {
-        echt,
-        verzoeken_naar_buiten: echt ? op.verzoeken() : 0,
+        gevraagde_modus: echt ? 'ECHT' : 'SURROGAAT',
+        extern_gemeten: externeRonde.extern,
+        verzoeken_naar_buiten: externeRonde.extern_gemeten_aantal,
         ophaalronden_opgenomen: op.verzoeken(),
         antwoorden_opgenomen: op.opname.map((x) => `${x.ok ? x.status || 200 : `FOUT ${x.status}`} ${x.url}`),
         duur_ms: echteDuurMs,
@@ -422,15 +445,23 @@ export async function draaiEchteKeten({
         + 'ophaalronde is er geen bronversie van PDOK en meet deze keten niets.');
     }
     const val = valideerGemeenteregister(echteWaarde);
-    const ok = regel?.ophaalwijze === OPHAALSOORT.EXTERN && regel?.verzoeken === 2 && val.ok;
-    return schakel(2, ok ? SCHAKEL.PASS : SCHAKEL.GAT, {
-      echt,
-      grond: echt
-        ? 'de ophaalfunctie is het globale `fetch`; deze twee verzoeken zijn werkelijk de deur uit'
-        : 'een meegegeven ophaalfunctie (`pdokSurrogaat()`); nul verzoeken naar een dienst van een derde',
+    const basisOk = regel?.ophaalwijze === OPHAALSOORT.EXTERN && regel?.verzoeken === 2 && val.ok;
+    /* DE GEVRAAGDE MODUS MOET DE GEMETEN MODUS ZIJN. `--echt` zonder gemeten
+       externe antwoorden is geen echte ronde, en het surrogaat dat wél naar
+       buiten blijkt te gaan is geen surrogaat. Is de externheid niet te meten,
+       dan NIET_GEMETEN en nooit stil PASS. */
+    const modusKlopt = externeRonde.extern === echt;
+    const uitkomst = externeRonde.extern === null
+      ? SCHAKEL.NIET_GEMETEN
+      : (basisOk && modusKlopt) ? SCHAKEL.PASS : SCHAKEL.GAT;
+    const bewijs = {
+      gevraagde_modus: echt ? 'ECHT' : 'SURROGAAT',
+      extern_gemeten: externeRonde.extern,
+      grond: externeRonde.reden,
+      externheidsbewijs_per_antwoord: externeRonde.antwoorden,
       ophaalwijze: regel?.ophaalwijze ?? null,
       verzoeken_in_het_journaal: regel?.verzoeken ?? null,
-      verzoeken_naar_buiten: echt ? op.verzoeken() : 0,
+      verzoeken_naar_buiten: externeRonde.extern_gemeten_aantal,
       ophaalronden_opgenomen: op.verzoeken(),
       antwoorden_opgenomen: op.opname.map((x) => `${x.status || (x.ok ? 200 : '?')} ${x.url} (${x.duur_ms} ms)`),
       herkomst: regel?.herkomst ?? null,
@@ -443,9 +474,14 @@ export async function draaiEchteKeten({
         ? `nieuw ${u1.detectie.nieuw.length}, gewijzigd ${u1.detectie.veranderd.length}, verdwenen ${u1.detectie.verdwenen.length}`
         : null,
       kostenverschil: kosten,
-    }, ok ? null
+    };
+    if (uitkomst === SCHAKEL.PASS) return schakel(2, uitkomst, bewijs);
+    const waarom = !modusKlopt
+      ? `de gevraagde modus is ${echt ? 'ECHT' : 'SURROGAAT'} en de GEMETEN externheid is `
+        + `${externeRonde.extern === null ? 'NIET GEMETEN' : externeRonde.extern}. ${externeRonde.reden}`
       : `de ophaalronde was ${regel?.ophaalwijze} met ${regel?.verzoeken} verzoek(en) en de validatie `
-        + `gaf ${val.ok ? 'GOED' : val.fouten.join(' · ')}`);
+        + `gaf ${val.ok ? 'GOED' : val.fouten.join(' · ')}`;
+    return schakel(2, uitkomst, bewijs, waarom);
   })());
 
   if (!echtGelukt) {
@@ -457,7 +493,7 @@ export async function draaiEchteKeten({
     for (let nr = 3; nr <= SCHAKELS_11.length; nr += 1) schakels.push(nietGemeten(nr, waarom));
     return samenvatten({
       mapA, mapB: null, mapC: null, echt, op, hergebruikt: 0, gelegd, schakels,
-      cycli: [e1], nulhash, echteDuurMs,
+      cycli: [e1], nulhash, echteDuurMs, externeRonde,
     });
   }
 
@@ -606,14 +642,19 @@ export async function draaiEchteKeten({
     const raakbaar = Object.entries(s1.gebonden_aan_bron || {})
       .filter(([, v]) => (v.kandidaten || []).length)
       .map(([k, v]) => `${k}: ${v.kandidaten.length}`);
-    const ok = raakbaar.length > 0;
-    return schakel(8, ok ? SCHAKEL.NAAD : SCHAKEL.GAT, {
+    if (!raakbaar.length) {
+      return schakel(8, SCHAKEL.GAT, {
+        kandidaten: `${voor.seo?.kandidaten ?? '?'} → ${s1.kandidaten}`,
+      }, 'geen enkele kandidaat is aan een van de gemuteerde bronnen gebonden');
+    }
+    return schakel(8, seoUitkomst(seonaad), {
       kandidaten: `${voor.seo?.kandidaten ?? '?'} → ${s1.kandidaten}`,
       per_advies: s1.per_advies,
       gebonden_aan_de_gemuteerde_bronnen: raakbaar,
       niet_gebonden: (s1.niet_gebonden_aan_een_gesynchroniseerde_bron || []).length,
       gepubliceerd: s1.gepubliceerd,
-    }, NAAD_SEO);
+      naad: seonaad,
+    }, naadtekst(seonaad));
   })());
 
   /* ---- schakel 9 · Authority-producten ---- */
@@ -872,7 +913,7 @@ export async function draaiEchteKeten({
 
   return samenvatten({
     mapA, mapB, mapC, echt, op, hergebruikt: herhaal.verzoeken() + geenLicentie.verzoeken(),
-    gelegd, schakels, cycli: [e1, e2, f1, f2, h1, h2, h3], nulhash, echteDuurMs,
+    gelegd, schakels, cycli: [e1, e2, f1, f2, h1, h2, h3], nulhash, echteDuurMs, externeRonde,
   });
 }
 
@@ -905,21 +946,30 @@ export async function kostenverschil() {
 
 function samenvatten({
   mapA, mapB, mapC, echt, op, hergebruikt, gelegd, schakels, cycli, nulhash, echteDuurMs,
+  externeRonde,
 }) {
   const perUitkomst = {};
   for (const s of schakels) perUitkomst[s.uitkomst] = (perUitkomst[s.uitkomst] || 0) + 1;
   return {
     werkmappen: { keten: mapA, foutafhandeling: mapB, herstel: mapC },
+    /* `echt` IS DE GEVRAAGDE MODUS EN `extern_gemeten` DE GEMETEN STAND, en die
+       twee staan apart omdat zij uiteen kunnen lopen — dat uiteenlopen is
+       precies wat schakel 2 nu afstraft. */
     echt,
+    extern_gemeten: externeRonde?.extern ?? null,
+    externheid: externeRonde?.reden ?? null,
     /* VIER TELLINGEN EN NIET ÉÉN, en de namen doen hier het werk.
        `verslag.verzoeken_naar_buiten` van een cyclus telt AANROEPEN van de
        ophaalfunctie — bij een herhaling of een surrogaat staat daar dus een
-       getal zonder pakketje op de lijn. `opnemer()` weet hoeveel aanroepen hij
-       heeft gedaan, maar niet of zijn eigen `haal` het echte `fetch` was; dat
-       weet alleen deze functie, via `echt`. Daarom is
-       `verzoeken_naar_buiten` NUL zodra er een ophaalfunctie is meegegeven, en
-       niet "twee die niet de deur uit gingen". */
-    verzoeken_naar_buiten: echt ? op.verzoeken() : 0,
+       getal zonder pakketje op de lijn.
+
+       DIT GETAL WAS EEN AFLEIDING UIT `echt` EN IS NU EEN TELLING. Hier stond
+       `echt ? op.verzoeken() : 0`, met de toelichting dat `opnemer()` niet weet
+       of zijn eigen `haal` het echte `fetch` was. Dat weet hij nu wel: hij legt
+       per antwoord het externheidsbewijs vast en `meetExterneRonde()` telt
+       hoeveel antwoorden werkelijk van buiten kwamen. Een surrogaat levert
+       daar 0 op zonder dat er een parameter aan te pas komt. */
+    verzoeken_naar_buiten: externeRonde?.extern_gemeten_aantal ?? 0,
     ophaalronden_opgenomen: op.verzoeken(),
     verzoeken_uit_de_opname: hergebruikt,
     verzoeken_geteld_door_de_cycli: cycli.reduce((n, c) => n + (c.verzoeken_naar_buiten || 0), 0),
