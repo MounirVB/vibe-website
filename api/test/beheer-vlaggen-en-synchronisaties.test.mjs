@@ -416,6 +416,14 @@ describe('E · een uitgezette vlag is op de ROUTE te merken, niet alleen in de m
         }
       }
 
+      /* DE DERDE WEG IS EEN GET, en die was de stille. `bouwBusinesscase()`
+         heeft drie aanroepers — GET /businesscase, POST /businesscase en
+         POST /offerte — en het bewijsveld van deze vlag claimt dat alle drie
+         weigeren. Claimen is geen meten. */
+      const g = await vraag(`/api/intern/beheer/niveaus/${dossierId}/businesscase`, { headers: metSleutel });
+      assert.equal(g.status, 409, `GET /businesscase gaf ${g.status} in plaats van 409`);
+      assert.equal(g.json.vlag, 'niveau_3');
+
       /* MET DE VLAG AAN weigeren zij misschien nog, maar dan om een ANDERE
          reden — er is geen businesscase, geen review, geen prijsstaffel. Dat
          die reden verandert, is het bewijs dat de vlag de buitenste poort is
