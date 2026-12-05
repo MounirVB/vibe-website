@@ -106,18 +106,89 @@ export const CLASSIFICATIE = {
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'data/bewijs/bedrijventerreinen.json gelezen op 4 december: features_in_bron 3744, '
       + 'per_gemeente 3646 over 338 gemeenten, en de geboekte omvang komt overeen met het bestand '
-      + '(scripts/rapport/gebiedsprofielen/test/bronmeting.test.mjs 23/23)',
+      + '(scripts/rapport/gebiedsprofielen/test/bronmeting.test.mjs 23/23). Hergemeten op 5 '
+      + 'december: scripts/rapport/gebiedsprofielen/test/bronmeting.test.mjs en '
+      + 'scripts/rapport/bedrijventerreinen/test/contract.test.mjs samen 45/45 groen in deze '
+      + 'werkboom',
+    lokale_helft: {
+      wat: 'de tien kenmerken die wél uit de WFS te vullen zijn, plus het importcontract voor de '
+        + 'vier die de terreingrens nodig hebben',
+      stand: 'GEDAAN — 3.646 terreinen in 338 gemeenten; alleen de vier grensafhankelijke '
+        + 'kenmerken blijven leeg, met de reden erbij',
+    },
   },
+  /* DE OUDE GROND NOEMDE TWEE DINGEN IN ÉÉN ADEM, en maar één van de twee is
+     extern. "Energielabel wacht op een EP-Online-sleutel" is een echte externe
+     toegang. "Congestie staat nog niet in de profielen" was dat niet: de
+     congestiestand komt uit een LOKALE werkkopie en de velden 10 en 11 bestaan.
+     Gemeten op 5 december: met een voorraad in de werkmap zijn zij gevuld.
+     Twee gronden onder één reden laten de makkelijkste helft meeliften op de
+     moeilijkste. */
   'DATA-04': {
     reden: 'EXTERNE_TOEGANG',
-    grond: 'energielabel wacht op een EP-Online-sleutel; congestie staat nog niet in de profielen',
-    gemeten_in_deze_sessie: false,
+    grond: 'ALLEEN HET ENERGIELABEL IS EXTERN: dat wacht op een EP-Online-sleutel, en §5 verbiedt '
+      + 'het aanvragen van een account. De congestiekant is NIET extern — zij komt uit de lokale '
+      + 'werkkopie, en met een voorraad in de werkmap zijn de §16-velden 10 en 11 gevuld. Wat de '
+      + 'congestiekant nog vraagt is een voorraadvernieuwing over de volle set (V4) en dat de '
+      + 'BEWAARDE profielen de kenmerken zelf dragen: vandaag worden zij bij het lezen '
+      + 'bijgevoegd (metKenmerken) en staan zij niet in het bestand op schijf.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs, 5/5: met '
+      + 'de acceptatievoorraad draagt GM0153 de kenmerken 10 en 11 en worden zij uit de openbare '
+      + 'projectie geweerd. En gelezen op 5 december: '
+      + 'data/gebiedsprofielen/gemeente/GM0153@2026.json draagt 9 velden en GEEN sleutel '
+      + '`kenmerken`',
+    lokale_helft: {
+      wat: 'de congestiekant: velden 10 en 11 uit de lokale werkkopie, plus de vraag of de '
+        + 'BEWAARDE profielen die kenmerken zelf moeten dragen',
+      stand: 'MEETBAAR GEMAAKT op 5 december; de volledige vulling vraagt een voorraadvernieuwing '
+        + 'en de opslagkeuze staat open',
+    },
   },
+  /* ==========================================================================
+     CAP-01 WAS GECLASSIFICEERD ALS ONTWERPBESLUIT, EN DAT WAS ONJUIST.
+     --------------------------------------------------------------------------
+     De oude grond zei: "of de gebruiksrechten per toepassing gescheiden moeten
+     worden, is een keuze die niet is gemaakt. De implementatie hangt ervan af,
+     dus is dit geen ontbrekende code." Het bewijsveld van CAP-01 zelf vulde dat
+     aan met "een veld-voor-veld scheiding tussen intern en publiek bestaat
+     binnen een profiel niet".
+
+     NAGEMETEN OP 5 DECEMBER 2026, en beide beweringen houden geen stand.
+     `voorSeo()` in scripts/rapport/gebiedsprofielen/profiel.mjs doet precies
+     die scheiding, per veld EN per kenmerk, langs twee onafhankelijke poorten:
+     de vlag in het veldenboek en `RECHTEN.<bron>.publiek`. `netcongestie` en
+     `netuitbreidingen` staan in het kenmerkenboek al op `publiek: false`.
+
+     WAAROM DIT TWEE RONDES HEEFT OVERLEEFD. De gevulde kant was niet te meten.
+     `.sync/` is genegeerd, dus in elke werkboom zonder de voorraad van
+     123.563.169 B vervallen de velden 10 en 11 en is er niets te weren. De
+     bestaande toets zei dat zelf en nam de ene of de andere tak. Dat is precies
+     de val waar het register voor waarschuwt: een classificatie die op een
+     onmeetbare helft rust, erft de veroudering van die helft.
+
+     WAT ER NU IS GEMETEN, op de productieroute en in beide richtingen — zie
+     `hoe_gemeten`. Wat overblijft is GEEN keuze maar een voorraadvernieuwing
+     over de volle 342 gemeenten, en dat is een operationele handeling
+     (`node scripts/sync/cli.mjs capaciteit-vernieuwen`, V4) en geen besluit.
+     ====================================================================== */
   'CAP-01': {
-    reden: 'ONTWERPBESLUIT',
-    grond: 'of de gebruiksrechten per toepassing gescheiden moeten worden, is een keuze die niet is '
-      + 'gemaakt. De implementatie hangt ervan af, dus is dit geen ontbrekende code.',
-    gemeten_in_deze_sessie: false,
+    reden: 'ACCEPTATIE',
+    grond: 'de scheiding per veld BESTAAT en werkt: gemeten op de productieroute weert de openbare '
+      + 'projectie bij een gevulde capaciteitskant precies netcongestie en netuitbreidingen, met '
+      + 'dezelfde vier velden en dezelfde twee overige kenmerken ernaast. Wat ontbreekt is de '
+      + 'acceptatie over de VOLLE set: 0 van de 342 bewaarde profielen draagt de stand, omdat deze '
+      + 'werkboom geen landelijke capaciteitsvoorraad heeft. Dat vraagt een voorraadvernieuwing '
+      + '(V4) en geen besluit — de oude classificatie ONTWERPBESLUIT was onjuist.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs, 5/5, met '
+      + 'de gemarkeerde acceptatievoorraad en de nieuwe vlag --werkmap: zonder voorraad geweerd 0, '
+      + 'met voorraad geweerd 2 (netcongestie, netuitbreidingen), en nul van dertien bronnaalden in '
+      + 'de bytes van de openbare uitvoer',
+    lokale_helft: {
+      wat: 'de scheiding zelf, en het bewijs dat zij bij een GEVULDE bron werkt',
+      stand: 'GEDAAN op 5 december 2026',
+    },
   },
   'NET-01': {
     reden: null,
@@ -202,21 +273,48 @@ export const CLASSIFICATIE = {
       + 'reviewbevindingen.md',
     gemeten_in_deze_sessie: false,
   },
+  /* TWEE VAN DE DRIE GENOEMDE VOORZIENINGEN BESTAAN WEL, en dat is nagemeten en
+     niet nagelezen. De oude grond noemde gegevensinzage, pseudonimisering en
+     veilige uploads als ontbrekend.
+       · GEGEVENSINZAGE bestaat: `GET /r/:id/inzage` met de ondertekende
+         verwijzing, en V11 §4 beschrijft hem zelf.
+       · PSEUDONIMISERING bestaat: `noteerAanvragerSleutel()` in
+         api/rapport/index.js schrijft `aanvrager_sleutel` én `sleutel` in de
+         meta, direct na `opslag.maakAan()`, met het e-mailadres NIET in de
+         bytes. Daarmee is `vindVoorSleutel()` vindbaar en werkt verwijdering op
+         e-mailadres. V11 §4 zei daarover nog "NOG NIET UITVOERBAAR" — dat veld
+         was verouderd.
+     Wat van de drie overblijft is VEILIGE UPLOADS. */
   'SEC-04': {
     reden: 'IMPLEMENTATIE',
-    grond: 'van de elf voorzieningen van §46 ontbreken gegevensinzage, pseudonimisering en veilige '
-      + 'uploads. Het conceptbeleid bestaat en wacht op vaststelling — dat deel is V11 in '
-      + 'docs/RELEASE-VOORWAARDEN.md en een directiebesluit.',
+    grond: 'van de elf voorzieningen van §46 ontbreken er NA METING nog twee en niet drie: veilige '
+      + 'uploads, en de vaststelling van het conceptbeleid (V11 punt 1, een directiehandeling). '
+      + 'Gegevensinzage bestaat (GET /r/:id/inzage) en pseudonimisering bestaat: de pseudonieme '
+      + 'aanvragerssleutel wordt bij het aanmaken vastgelegd, waardoor verwijdering op '
+      + 'e-mailadres uitvoerbaar is. V11 punt 2 — de verwijzing dezelfde instelbare bron geven als '
+      + 'de data — is op 5 december 2026 zelf besloten en gebouwd.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'V11 gelezen op 4 december; api/server.js verwijst op drie plekken naar die '
-      + 'voorwaarde als grondslag voor zijn privacyantwoord',
+    hoe_gemeten: 'api/test/aanvragersleutel-bij-aanmaken.test.mjs 15/15 op 5 december (de sleutel '
+      + 'staat in de meta, het e-mailadres niet in de bytes, vindVoorSleutel vindt beide '
+      + 'rapportages en verwijderVoorSleutel ruimt ze op); '
+      + 'scripts/qa/privacy/test/bewaarbeleid.test.mjs 53/53',
   },
   'INT-04': {
     reden: 'EXTERNE_TOEGANG',
     grond: 'geometrie en rechtstreekse levering staan op ONBEKEND omdat er GEEN aanvraag bij IBIS '
-      + 'is gedaan — het contract zegt dat zelf. De toegangsstand is wél gemeten (DescribeFeatureType '
-      + 'HTTP 200, 56 attributen) en 22 van de 22 toetsen zijn groen.',
-    gemeten_in_deze_sessie: false,
+      + 'is gedaan — het contract zegt dat zelf, en een aanvraag bij een derde partij is precies '
+      + 'wat §5 uitsluit. De toegangsstand is wél gemeten (DescribeFeatureType HTTP 200, 56 '
+      + 'attributen). ONDERZOCHT OP 5 DECEMBER op een lokale helft: die is er, en zij is af — het '
+      + 'contract draagt alle negen onderdelen van §53, de 56 attributen met hun afbeelding en 8 '
+      + 'gemeten vallen. Er is geen code die zonder de aanvraag te schrijven valt.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/rapport/bedrijventerreinen/test/contract.test.mjs gedraaid op 5 december '
+      + 'in deze werkboom, samen met scripts/rapport/gebiedsprofielen/test/bronmeting.test.mjs: '
+      + '45/45 groen',
+    lokale_helft: {
+      wat: 'het importcontract, de attribuutafbeelding en de gemeten toegangsstand',
+      stand: 'GEDAAN — alleen de aanvraag zelf blijft extern',
+    },
   },
   'INT-05': {
     reden: 'EXTERNE_TOEGANG',
@@ -226,7 +324,15 @@ export const CLASSIFICATIE = {
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'scripts/seo/analytics/test/gewonnen-opdracht-keten.test.mjs en '
       + 'api/test/gewonnen-opdracht.test.mjs op 4 december: 70/70 groen; keten.mjs draagt zes '
-      + 'schakels van landingspagina tot offerte-overdracht plus gewonnenOpdracht()',
+      + 'schakels van landingspagina tot offerte-overdracht plus gewonnenOpdracht(). Hergemeten op '
+      + '5 december: de zes suites in scripts/seo/analytics/test/ samen 134/134 groen, waaronder '
+      + 'scripts/seo/analytics/test/int05-herstelronde.test.mjs',
+    lokale_helft: {
+      wat: 'de hele attributieketen, de inleeslaag voor GSC- en GA4-exports met Nederlandse en '
+        + 'Engelse kopregels, de verzinselpoort en het OAuth-contract zonder aanroep',
+      stand: 'GEDAAN — wat extern blijft is één echte export uit een account dat hier niet is; '
+        + 'daarom staan alle kolomnamen als INFERRED gemarkeerd in plaats van als gemeten',
+    },
   },
   'PROD-02': {
     reden: 'IMPLEMENTATIE',
@@ -276,8 +382,31 @@ export function classificeer(requirements) {
       grond: c.grond,
       gemeten_in_deze_sessie: c.gemeten_in_deze_sessie === true,
       hoe_gemeten: c.hoe_gemeten ?? null,
+      lokale_helft: c.lokale_helft ?? null,
     });
   }
+
+  /* ==========================================================================
+     §4 · ELKE BUITEN-EIGEN-BEREIK-POST MOET ZIJN LOKALE HELFT NOEMEN
+     --------------------------------------------------------------------------
+     §26 van de order zegt het scherpst: *"Een omvangrijke reparatie is geen
+     externe blokkade. Een architectuurkeuze is geen externe blokkade. Een
+     ontbrekende lokale implementatie is geen externe blokkade."* Die regel
+     splitst bijna elke blokkade in twee — een externe handeling die niet kan,
+     en een lokale voorbereiding die wél kan — en §4 vraagt per stuk WELKE van
+     de twee hier staat.
+
+     Een reden met `zelf: false` is dus pas af wanneer zij zegt wat de lokale
+     helft is en hoe die ervoor staat. Zonder dat veld leest "EXTERNE_TOEGANG"
+     als "hier valt niets te doen", en dat is aantoonbaar onwaar geweest:
+     DATA-04 liet de congestiekant meeliften op een EP-Online-sleutel die daar
+     niets mee te maken heeft.
+
+     DIT IS EEN HARDE EIS EN GEEN ADVIES: de module zet zijn exitcode op 1, net
+     als bij een ontbrekende of verouderde classificatie. */
+  const zonderLokaleHelft = uit
+    .filter((u) => !u.zelf_uitvoerbaar && !(u.lokale_helft?.wat && u.lokale_helft?.stand))
+    .map((u) => u.id);
 
   /* Een classificatie voor een requirement dat NIET meer gedeeltelijk is, hoort
      ook op te vallen: zij is dan verouderd en zou de lezer een gat laten zien
@@ -295,9 +424,11 @@ export function classificeer(requirements) {
     geclassificeerd: uit.length,
     zonder_classificatie: zonderClassificatie,
     verouderde_classificaties: verouderd,
+    zonder_lokale_helft: zonderLokaleHelft,
     zelf_uitvoerbaar: uit.filter((u) => u.zelf_uitvoerbaar).length,
     buiten_eigen_bereik: uit.filter((u) => !u.zelf_uitvoerbaar).length,
     gemeten_in_deze_sessie: uit.filter((u) => u.gemeten_in_deze_sessie).length,
+    lokale_helft_gedaan: uit.filter((u) => /^GEDAAN/.test(u.lokale_helft?.stand || '')).length,
     per_reden: perReden,
     regels: uit,
   };
@@ -324,6 +455,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const bron = u.gemeten_in_deze_sessie ? 'gemeten' : 'register';
       console.log(`${merk} ${bron.padEnd(8)} ${u.id.padEnd(9)} ${u.reden}`);
       console.log(`                      ${u.grond.slice(0, 140)}`);
+      /* DE LOKALE HELFT STAAT ERONDER, want zij is het antwoord op §4 en niet
+         een voetnoot: zonder dat regeltje leest 'ander' als 'hier valt niets
+         te doen'. */
+      if (u.lokale_helft) {
+        console.log(`                      lokale helft: ${u.lokale_helft.stand.slice(0, 90)}`);
+        console.log(`                      ... namelijk: ${u.lokale_helft.wat.slice(0, 90)}`);
+      }
     }
     if (r.zonder_classificatie.length) {
       console.log(`\nZONDER CLASSIFICATIE (${r.zonder_classificatie.length}): ${r.zonder_classificatie.join(', ')}`);
@@ -333,6 +471,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`\nVEROUDERDE CLASSIFICATIE (${r.verouderde_classificaties.length}): ${r.verouderde_classificaties.join(', ')}`);
       console.log('Deze requirements zijn niet meer GEDEELTELIJK; hun reden hoort te vervallen.');
     }
+    if (r.zonder_lokale_helft.length) {
+      console.log(`\nZONDER LOKALE HELFT (${r.zonder_lokale_helft.length}): ${r.zonder_lokale_helft.join(', ')}`);
+      console.log('§4 vraagt per buiten-eigen-bereik-post wat er LOKAAL wél kan en hoe dat ervoor staat.');
+    }
   }
-  if (r.zonder_classificatie.length || r.verouderde_classificaties.length) process.exitCode = 1;
+  if (r.zonder_classificatie.length || r.verouderde_classificaties.length
+    || r.zonder_lokale_helft.length) process.exitCode = 1;
 }

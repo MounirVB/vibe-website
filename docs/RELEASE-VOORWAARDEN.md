@@ -198,6 +198,53 @@ vlag terug naar `aan: false`. Het aanbieden blijft dan toegestaan, maar er is
 niets te leveren. `capaciteit/test/naden.test.mjs` bewaakt die afhankelijkheid
 expliciet.
 
+### AANVULLING 5 DECEMBER 2026 — de lokale helft is nu BEWEZEN en niet alleen gebouwd
+
+§8 vraagt bij een voorwaarde die op juridische toestemming wacht: *bereid alle
+onafhankelijke functionaliteit volledig voor en isoleer uitsluitend de
+daadwerkelijke externe activering.* Voor V3 was het eerste deel gebouwd en het
+BEWIJS ervan ontbrak, en dat verschil is groter dan het lijkt.
+
+**Wat niet te meten was.** De weigering is fail-closed en de poort
+`scripts/seo/test/bronwaarden-openbaar.test.mjs` meet dat nul openbare pagina's
+een waarde van de bron dragen. Maar in een werkboom zonder de capaciteitsvoorraad
+van 123.563.169 B is er niets te weren: de velden 10 en 11 vervallen, en de poort
+bewijst dan dat een LEGE bron niet lekt. Of een **gevulde** bron wordt
+tegengehouden, stond nergens gemeten — en dat is precies de vraag die telt zodra
+er een licentie komt.
+
+**Wat er nu is gemeten,** op de productieroute `cli.mjs --seo-uitvoer` met de
+nieuwe vlag `--werkmap` en een gemarkeerde acceptatievoorraad
+(`scripts/rapport/capaciteit/acceptatievoorraad.mjs`, opgebouwd uit de gemeten
+fixtures van 30 november):
+
+| | velden | kenmerken | geweerd |
+|---|---|---|---|
+| zonder voorraad | 4 | 7, 9 | 0 |
+| met voorraad | 4 | 7, 9 | **2** — netcongestie, netuitbreidingen |
+
+Dezelfde vier velden, dezelfde twee overige kenmerken, en de twee gevulde
+capaciteitskenmerken vallen eruit met een grond erbij. In de bytes van die
+openbare uitvoer staat geen van dertien bronnaalden: de twee legendateksten, zes
+interne kolom- en kanaalnamen en de vijf kleurnamen.
+`scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs`, 5/5.
+
+**Wat er daarmee overblijft als externe handeling.** Precies één: een
+schriftelijke bevestiging van de rechthebbende dat herpublicatie op een openbare
+pagina is toegestaan. Niets anders — geen code, geen keuze, geen integratie. Komt
+die bevestiging, dan verandert `PER_GEBRUIKSVORM.SEO_PAGINA` in
+`scripts/rapport/capaciteit/bron.mjs` en verandert de hele keten mee; dat de keten
+dan werkelijk anders beslist, is nu aantoonbaar in plaats van aangenomen.
+
+**Wat er met opzet NIET is gebouwd,** en dat is een keuze met een grond: een
+register waarmee een toestemming de poort opent. `licentiepoort.mjs` zegt
+daarover *"GEEN VLAG DIE DIT OPENT. Een parameter waarmee de poort opengaat, is
+een parameter die iemand in een haast meegeeft"*, en `netcongestiemonitor.mjs`
+gooit een fout zodra de poort open blijkt te staan zonder dat er een vulling is
+geschreven. Die twee samen zijn een bewuste constructie: de licentiepositie
+verandert in één bestand, met de licentie ernaast, en niet via een schakelaar.
+Daar is niets aan toegevoegd.
+
 ---
 
 ## V4 · De capaciteitsvoorraad staat niet in de repository — OPERATIONEEL
@@ -316,7 +363,44 @@ een gemeten gevolg.
 
 ---
 
-## V6 · Het dashboard is in productie niet bereikbaar — DIRECTIEBESLUIT
+## V6 · Het dashboard is in productie niet bereikbaar — BESLOTEN EN GEPOORT
+
+> **DEZE KOP STOND OP DIRECTIEBESLUIT EN DAT WAS VEROUDERD.** Nagemeten op
+> 5 december 2026: de keuze is op **4 december** al vastgelegd, niet als stand
+> van twee lijsten maar als configuratie, en er staat een poort op.
+>
+> `docs/strategisch-dossier/beheervariant.json` draagt
+> `"variant": "intern-houden"` met `"vastgelegd_op": "2026-12-04"` en de grond
+> erbij. Dat is **weg 1** van de drie hieronder: laten staan, lokaal of via een
+> tunnel gebruiken. `scripts/release/beheerpoort.mjs` gedraaid op 5 december
+> geeft `UITSLAG PASS` op zes eisen van die keuze:
+>
+> ```
+> PASS  'beheer' staat in INTERNE_WORTELPADEN
+> PASS  'beheer' staat niet in PUBLIEKE_MAPPEN
+> PASS  'beheer' staat in de uitsluitlijst
+> PASS  de maprecursie van 'beheer' staat in de uitsluitlijst
+> PASS  geen enkel bestand onder 'beheer' zit in de publieke set
+> PASS  geen publieke verwijzing naar 'beheer'
+> ```
+>
+> met als gemeten cijfers: 866 publieke bestanden waarvan 0 onder `beheer`, en
+> 49.490 verwijzingen uit 490 publieke tekstbestanden waarvan 0 naar `beheer`.
+>
+> **De keuze blokkeert niets.** Weg 1 veronderstelt dat het dashboard lokaal
+> wordt gebruikt, en dat kan: `scripts/dev-server.mjs` serveert de schil op
+> `http://127.0.0.1:<poort>/beheer/` naast de API, en drukt dat adres bij het
+> starten af. Er is dus geen ontbrekende functionaliteit — alleen een bewust
+> gesloten productieroute.
+>
+> **Wat er een besluit blijft** is het WIJZIGEN van dat veld naar weg 2 of 3.
+> Dan is het veld zelf het besluit en meet de poort meteen of de configuratie
+> bij de nieuwe keuze klopt. Weg 3 blijft buiten de toegestane handelingen: dat
+> is een hostingwijziging.
+>
+> De drie wegen hieronder blijven staan omdat zij het besluit beschrijven dat
+> openstaat; wat eronder staat als "de huidige stand" is sinds 4 december een
+> vastgelegde keuze en geen stand bij gebrek aan keuze.
 
 ### Wat er is gemeten
 
@@ -667,7 +751,7 @@ besluiten, en vaststelling van een bewaartermijn is precies dat.
 | wat | waar | hoe lang | instelbaar met |
 |---|---|---|---|
 | rapportagegegevens (adres, pand, kwalificatie) | de rapportopslag buiten de repository | standaard 7 dagen | `RAPPORT_BEWAARTERMIJN_MS` |
-| de ondertekende verwijzing naar een rapportage | niets op schijf; de geldigheid zit in de handtekening | 7 dagen | **niet instelbaar** — `scripts/rapport/uitgifte.mjs · GELDIG_SECONDEN` |
+| de ondertekende verwijzing naar een rapportage | niets op schijf; de geldigheid zit in de handtekening | volgt de data; standaard 7 dagen | `RAPPORT_BEWAARTERMIJN_MS` — sinds besluit V11.2 dezelfde bron als de data: `scripts/rapport/uitgifte.mjs · geldigSecondenVoor()` |
 | contactgegevens van een aanvrager (naam, e-mail, telefoon) | gaan naar het CRM, niet naar de rapportopslag | buiten dit systeem | — |
 | brochureaanvragen | alleen in de verstuurde mail en in het CRM | buiten dit systeem | — |
 
@@ -697,11 +781,12 @@ opnieuw moet worden besloten. Het technische register staat in
 1. **Rapportagegegevens: 7 dagen**, de huidige standaard. Een rapportage is
    een momentopname; na een week is de onderliggende netcapaciteit mogelijk
    veranderd en is herberekenen beter dan bewaren.
-2. **De verwijzing even lang als de data.** Nu lopen die twee uit elkaar
-   zodra iemand `RAPPORT_BEWAARTERMIJN_MS` verzet, en dan krijgt een bezoeker
-   de melding VERLOPEN van de opslaglaag in plaats van van de uitgifte —
-   dezelfde tekst, een andere oorzaak. De directie kan besluiten dat
-   `GELDIG_SECONDEN` dezelfde instelbare bron krijgt.
+2. **De verwijzing even lang als de data — UITGEVOERD op 5 december 2026.**
+   Hier stond dat die twee uit elkaar lopen zodra iemand
+   `RAPPORT_BEWAARTERMIJN_MS` verzet, en dat de directie kon besluiten de
+   verwijzing dezelfde instelbare bron te geven. Dat is een veilige, omkeerbare
+   technische keuze en zij is zelf genomen; zie BESLUIT V11.2 hieronder voor de
+   meting vóór en na.
 3. **Contactgegevens: de termijn van het CRM.** Die staat buiten dit systeem;
    een verwijderingsverzoek moet daar apart worden uitgevoerd.
 4. **Een fiscale uitzondering blijft gelden.** `privacy.html` noemt zeven jaar
@@ -716,25 +801,76 @@ opnieuw moet worden besloten. Het technische register staat in
   persoonsgegeven vragen.
 - **Verwijdering op rapport_id** — `scripts/qa/privacy/bewaarbeleid.mjs ·
   verwijderAanvrager()` voert dat uit en meldt elk onderdeel apart.
-- **Verwijdering op e-mailadres** — NOG NIET UITVOERBAAR, en dat staat hier
-  met zoveel woorden. `aanvragerSleutel()` bestaat, maar geen opslag- of
-  API-laag schrijft `aanvrager_sleutel` in de meta; `vindVoorSleutel()` geeft
-  daarom `vindbaar: false`. Zolang dat zo is, moet een verzoek op
-  `rapport_id` worden gedaan. De ontbrekende schakel is één veld bij het
-  aanmaken van een rapportage.
+- **Verwijdering op e-mailadres** — ~~NOG NIET UITVOERBAAR~~ **UITVOERBAAR**,
+  nagemeten op 5 december 2026. Deze regel zei dat geen opslag- of API-laag
+  `aanvrager_sleutel` in de meta schrijft en dat `vindVoorSleutel()` daarom
+  `vindbaar: false` geeft. Dat is niet meer zo, en het bewijsveld was dus
+  verouderd. `api/rapport/index.js · noteerAanvragerSleutel()` schrijft
+  `aanvrager_sleutel` **én** `sleutel` in de meta, direct na `opslag.maakAan()`,
+  en zonder peper gebeurt er niets en loopt de aanvraag door.
+  `api/test/aanvragersleutel-bij-aanmaken.test.mjs` meet 15/15: de sleutel staat
+  in de meta, het e-mailadres staat NIET in de bytes van `meta.json`, twee
+  panden van dezelfde persoon krijgen dezelfde sleutel, `vindVoorSleutel()`
+  vindt beide en `verwijderVoorSleutel()` ruimt ze op en laat de ander staan.
+  De "ontbrekende schakel van één veld" is gelegd.
 
 ### Wat directie moet besluiten
 
-1. De vier termijnen in paragraaf 3 vaststellen of wijzigen.
-2. Of `GELDIG_SECONDEN` dezelfde instelbare bron krijgt als de data.
-3. Of verwijdering op e-mailadres uitvoerbaar moet worden — dat vraagt dat de
-   pseudonieme sleutel bij het aanmaken wordt vastgelegd, en dus dat er een
-   pseudonym per aanvrager in de meta komt te staan.
+1. De vier termijnen in paragraaf 3 vaststellen of wijzigen. **Dit is het enige
+   openstaande punt van V11**, en het blijft staan: §46 verbiedt uitdrukkelijk
+   *"neem geen definitieve juridische besluiten namens de directie"*.
+2. ~~Of `GELDIG_SECONDEN` dezelfde instelbare bron krijgt als de data.~~
+   **ZELF BESLOTEN EN GEBOUWD op 5 december 2026 — zie hieronder.**
+3. ~~Of verwijdering op e-mailadres uitvoerbaar moet worden.~~ **AL
+   UITVOERBAAR**; zie de correctie in paragraaf 4 hierboven.
+
+### BESLUIT V11.2 — de verwijzing vervalt met de data mee
+
+§8 van de opdracht zegt dat een **veilige, omkeerbare technische keuze** zelf
+hoort te worden genomen in plaats van te blijven liggen, en deze is dat: zij
+voegt geen bron toe, zij koppelt een bestaande constante aan een bestaande
+instelling, en zij maakt de verwijzing nooit LANGER geldig dan de gegevens
+waarnaar hij wijst. Besluit: **gekoppeld.**
+
+**Wat er zonder de koppeling gebeurde,** gemeten op 5 december 2026 met
+`toetsTermijnen()` uit `scripts/qa/privacy/bewaarbeleid.mjs`:
+
+| `RAPPORT_BEWAARTERMIJN_MS` | data | link | bevindingen |
+|---|---|---|---|
+| niet gezet | 7 dagen | 7 dagen | BT2 |
+| 3 dagen | 3 dagen | **7 dagen** | BT1, BT2, BT3 |
+
+Vier dagen lang bleef de handtekening dus geldig op een rapportage die al was
+opgeruimd, en kreeg de bezoeker VERLOPEN van de **opslaglaag** in plaats van van
+de uitgifte: dezelfde tekst, een andere oorzaak, en dus een verkeerde diagnose
+bij elke klacht erover.
+
+**Wat er is gebouwd.** `geldigSecondenVoor(omgeving)` in
+`scripts/rapport/uitgifte.mjs` leest dezelfde variabele als
+`api/rapport/opslag.js`, met hetzelfde plafond van een jaar en dezelfde terugval
+op zeven dagen bij een onleesbare waarde (`abc`, `0`, `-5`).
+`maakVerwijzing()` gebruikt dat als standaard; een aanroeper die zelf een duur
+meegeeft, houdt die duur. `termijnInWoorden()` laat `meldingBij(VERLOPEN)` het
+werkelijke aantal dagen noemen, dus de verlooppagina drukt geen "zeven dagen"
+meer af bij een andere instelling. De constante `GELDIG_SECONDEN` blijft bestaan
+en is nu de terugval.
+
+**Na de koppeling, gemeten:** standaard géén bevinding meer (BT1 en BT2 zijn
+weg), en bij drie dagen alleen nog BT3 — en die gaat over `aanvraag/index.html`
+en `api/adapters/mail.js`, twee **statische** teksten die geen termijn kunnen
+afleiden. Wie de termijn verzet, moet die twee met de hand meenemen; dat staat nu
+bij naam in de bevinding.
+
+**Terugdraaien** is één regel: geef `maakVerwijzing()` zijn oude standaard
+`GELDIG_SECONDEN` terug.
 
 ### Wat hier NIET is gedaan
 
-Niets hiervan is vastgesteld, en er is geen enkele termijn gewijzigd. De
-standaardwaarden in de code zijn onaangeroerd.
+**Geen enkele termijn is vastgesteld en geen enkele standaardwaarde is
+gewijzigd.** Zonder `RAPPORT_BEWAARTERMIJN_MS` is de uitkomst exact dezelfde
+zeven dagen als voorheen — dat is in de toets vastgelegd. Wat er is veranderd is
+dat de twee termijnen niet meer uiteen kunnen lopen. Het vaststellen van de vier
+termijnen van paragraaf 3 blijft een directiehandeling.
 
 ---
 

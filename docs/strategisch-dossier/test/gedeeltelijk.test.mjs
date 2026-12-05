@@ -103,6 +103,44 @@ describe('de classificatie loopt gelijk op met het register', () => {
   });
 });
 
+/* ============================================================================
+   §4 · DE LOKALE HELFT VAN ELKE BUITEN-EIGEN-BEREIK-POST
+   ----------------------------------------------------------------------------
+   Deze eis is op 5 december 2026 toegevoegd omdat drie van de vier posten hun
+   lokale helft NIET noemden, en één van de drie daardoor een verkeerd beeld
+   gaf: DATA-04 schreef "energielabel wacht op een EP-Online-sleutel; congestie
+   staat nog niet in de profielen" onder één reden EXTERNE_TOEGANG. De
+   congestiekant komt uit een LOKALE werkkopie en heeft met die sleutel niets te
+   maken; zij liftte mee op de moeilijkste helft.
+   ========================================================================== */
+describe('§4 · elke buiten-eigen-bereik-post noemt zijn lokale helft', () => {
+  test('alle vier noemen WAT er lokaal kan en hoe dat ervoor staat', () => {
+    const r = classificeer(REQUIREMENTS);
+    const ander = r.regels.filter((u) => !u.zelf_uitvoerbaar);
+    assert.ok(ander.length > 0, 'er is geen enkele buiten-eigen-bereik-post; dan meet deze toets niets');
+    for (const u of ander) {
+      assert.ok(u.lokale_helft?.wat && u.lokale_helft.wat.length > 20,
+        `${u.id} zegt niet wat er lokaal wél kan. Zonder dat veld leest '${u.reden}' als "hier valt `
+        + 'niets te doen", en §26 verbiedt juist die lezing');
+      assert.ok(u.lokale_helft?.stand && u.lokale_helft.stand.length > 5,
+        `${u.id} zegt niet hoe zijn lokale helft ervoor staat`);
+    }
+  });
+
+  test('de module meldt de ontbrekende helften apart, en nu zijn dat er nul', () => {
+    const r = classificeer(REQUIREMENTS);
+    assert.ok(Array.isArray(r.zonder_lokale_helft), 'het veld `zonder_lokale_helft` ontbreekt');
+    assert.deepEqual(r.zonder_lokale_helft, [],
+      'een buiten-eigen-bereik-post zonder lokale helft hoort de module rood te maken');
+    /* En de teller die zegt hoeveel van die helften AF zijn, want "benoemd" en
+       "gedaan" zijn twee verschillende dingen. */
+    assert.equal(typeof r.lokale_helft_gedaan, 'number');
+    assert.ok(r.lokale_helft_gedaan >= 3,
+      `${r.lokale_helft_gedaan} van de lokale helften staat op GEDAAN; verwacht minstens drie `
+      + '(DATA-03, INT-04, INT-05)');
+  });
+});
+
 describe('elke grond is navolgbaar', () => {
   test('elke reden bestaat in de tabel', () => {
     for (const [id, c] of Object.entries(CLASSIFICATIE)) {
