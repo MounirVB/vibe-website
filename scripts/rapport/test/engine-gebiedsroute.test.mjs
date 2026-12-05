@@ -27,25 +27,62 @@
    extern verzoek te meten. Dat de opvraging zelf werkt, is al getoetst in
    `test/adapters-gebied.test.mjs`.
 
-   WOONPLAATS STAAT HIER NIET. §33 noemt die ook, en `gebieden/stelsels.mjs`
-   kent geen woonplaats als gebiedssoort — `engine.mjs` gebruikt het woord
-   alleen als BAG-adresveld. Een woonplaatsroute vraagt dus eerst een
-   gebiedssoort en een grensbron die deze repository niet heeft; dat is geen
-   parameter maar een laag, en zij staat buiten dit bestand.
+   WOONPLAATS STOND HIER NIET, EN STAAT ER NU WEL. De oude tekst zei:
+   "`gebieden/stelsels.mjs` kent geen woonplaats als gebiedssoort — `engine.mjs`
+   gebruikt het woord alleen als BAG-adresveld." Beide helften zijn op
+   5 december 2026 achterhaald: `SOORTEN` draagt woonplaats met het stelsel
+   BAG_WOONPLAATS, en de grens komt van `bag:woonplaats`. De weigeringen van die
+   route staan in test/woonplaats-grens.test.mjs, bij de bron die hem levert.
+
+   WAT DAT AAN DIT BESTAND VERANDERDE. De eerste toets hieronder eiste van ELKE
+   gebiedssoort een rubriek bij CBS Gebiedsindelingen, en legde de drie soorten
+   als lijst vast. Dat is precies de vorm die een reparatie tegenhoudt: de
+   woonplaats heeft daar géén rubriek, want die dienst heeft geen
+   woonplaatslaag. De eis is daarom niet "iedere soort bij het CBS" maar "iedere
+   soort een grensbron, en bij CBS ook een rubriek".
    ========================================================================== */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { gebiedsonderwerp, GEBIEDSSOORTEN, stelSamen } from '../engine.mjs';
+import {
+  gebiedsonderwerp, GEBIEDSSOORTEN, GRENSBRON, GRENSBRON_PER_SOORT, stelSamen,
+} from '../engine.mjs';
 import { RUBRIEKEN } from '../adapters/cbs-gebiedsindelingen.mjs';
 import { SOORTEN } from '../gebieden/stelsels.mjs';
 import { AANVRAAGVELDEN } from '../contracten.mjs';
 
 describe('de soorten die een gebiedsrapportage kan nemen', () => {
-  test('alle drie bestaan als gebiedssoort EN als rubriek bij de bron', () => {
-    assert.deepEqual([...GEBIEDSSOORTEN], ['gemeente', 'wijk', 'buurt']);
+  test('elke soort bestaat in de stelsellaag en wijst naar een grensbron', () => {
+    /* GEEN VASTGEPINDE LIJST MEER. Hier stond
+       `deepEqual([...GEBIEDSSOORTEN], ['gemeente','wijk','buurt'])`, en die
+       regel hield de vijftiende §33-post tegen: elke nieuwe soort maakte deze
+       toets rood zonder dat er iets kapot was. Wat WEL moet gelden is dat geen
+       soort zonder grensbron in de lijst kan staan — want dan neemt
+       `verzamelFeiten()` er stil een aan. */
+    assert.ok(GEBIEDSSOORTEN.length >= 3);
     for (const s of GEBIEDSSOORTEN) {
       assert.ok(SOORTEN[s], `'${s}' is geen gebiedssoort in gebieden/stelsels.mjs`);
-      assert.ok(RUBRIEKEN[s], `'${s}' is geen rubriek bij CBS Gebiedsindelingen`);
+      const g = GRENSBRON_PER_SOORT[s];
+      assert.ok(g, `'${s}' staat in GEBIEDSSOORTEN zonder grensbron`);
+      assert.ok(Object.values(GRENSBRON).includes(g.bron), `'${s}' wijst naar een onbekende bron`);
+    }
+  });
+
+  test('een soort op CBS heeft daar een rubriek, en een soort erbuiten juist niet', () => {
+    /* DE RUBRIEK IS DE SLEUTEL BIJ ÉÉN DIENST en niet een eigenschap van een
+       gebied. Een rubriek bij een soort die CBS niet kent, zou `cbsGebied()`
+       een collectienaam geven die daar niet bestaat: dan is de grens LEEG in
+       plaats van anders, en een leeg ruimtelijk filter telt nul panden zonder
+       één foutmelding. */
+    for (const s of GEBIEDSSOORTEN) {
+      const g = GRENSBRON_PER_SOORT[s];
+      if (g.bron === GRENSBRON.CBS_GEBIEDSINDELINGEN) {
+        assert.ok(g.rubriek, `'${s}' komt van CBS en draagt geen rubriek`);
+        assert.ok(RUBRIEKEN[s], `'${s}' is geen rubriek bij CBS Gebiedsindelingen`);
+      } else {
+        assert.equal(g.rubriek, null, `'${s}' komt niet van CBS en draagt daar toch een rubriek`);
+        assert.equal(RUBRIEKEN[s], undefined,
+          `'${s}' komt niet van CBS en staat toch in RUBRIEKEN; dan is de bronkeuze dubbel`);
+      }
     }
   });
 
@@ -131,7 +168,13 @@ describe('elke onmogelijke combinatie WEIGERT met de reden erbij', () => {
   });
 
   test('een soort die deze rapportage niet kan nemen', () => {
-    for (const soort of ['provincie', 'land', 'bedrijventerrein', 'woonplaats', 'res']) {
+    /* 'woonplaats' STOND IN DEZE LIJST, en de toets bleef groen toen die soort
+       erbij kwam: de weigering ging toen over de CODE ('PV25' is geen
+       woonplaatscode) en niet meer over de soort, terwijl de naam van de toets
+       het tweede beweerde. Een toets die om de juiste reden groen blijft,
+       verdwijnt hieruit; de woonplaatsroute staat nu bij de gevallen die wél
+       kunnen. */
+    for (const soort of ['provincie', 'land', 'bedrijventerrein', 'res']) {
       const r = gebiedsonderwerp({ gebiedsoort: soort, gebiedscode: 'PV25' }, { gemeentecode: '0202', naam: 'A' });
       assert.equal(r.ok, false, soort);
       assert.match(r.waarom, new RegExp(soort), soort);

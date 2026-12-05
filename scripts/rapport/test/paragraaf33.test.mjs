@@ -9,6 +9,11 @@
      voorbeelddocumenten van een
        niveauovergang                      0
 
+   EN NA DE WOONPLAATSRONDE VAN 5 DECEMBER 2026 zijn het vijftien van de
+   vijftien. De laatste post was nr 3, de WOONPLAATS, en die hing niet op een
+   ontbrekend voorbeeld maar op een ontbrekende grensbron; zie
+   test/woonplaats-grens.test.mjs voor wat daar werkelijk ontbrak.
+
    EN DE TELLING ZELF LIEP UIT ELKAAR. `docs/strategisch-dossier/requirements.mjs`
    schreef bij RPT-04 "veertien voorbeelden, waarvan drie weigeringen — dus elf
    commerciële. Vier van de vijftien gevraagde typen ontbreken." Gemeten waren
@@ -75,6 +80,10 @@ describe('§33 · de dekkingstabel en de voorbeeldenlijst lopen niet uit elkaar'
   });
 
   test('een post zonder voorbeeld draagt een GEMETEN reden', () => {
+    /* SINDS 5 DECEMBER 2026 LOOPT DEZE TOETS OVER NUL POSTEN, en dat is geen
+       reden om hem weg te halen: hij is de eis waaraan een volgende ronde moet
+       voldoen zodra zij een post terugzet op "geen voorbeeld". Wat de dekking
+       van VANDAAG meet, staat hieronder in deel 2 — vijftien van de vijftien. */
     for (const p of PARAGRAAF33) {
       const d = PARAGRAAF33_DEKKING[p.sleutel];
       if (d.door.length) continue;
@@ -101,15 +110,29 @@ describe('de gemeten dekking van §33', () => {
   const gedekt = PARAGRAAF33.filter((p) => PARAGRAAF33_DEKKING[p.sleutel].door.length);
   const open = PARAGRAAF33.filter((p) => !PARAGRAAF33_DEKKING[p.sleutel].door.length);
 
-  test('veertien van de vijftien posten hebben een commercieel voorbeeld', () => {
-    assert.equal(gedekt.length, 14, `gedekt: ${gedekt.map((p) => p.sleutel).join(', ')}`);
+  test('alle vijftien posten hebben een commercieel voorbeeld', () => {
+    /* HET GETAL IS DE EIS ZELF. §33 vraagt vijftien voorbeeldrapportages; hier
+       stond 14 met de woonplaats als enige open post, en die post is op
+       5 december 2026 geleverd met `25-woonplaats-velp-rheden`. Deze toets kan
+       dus alleen rood worden door dekking WEG te halen. */
+    assert.equal(gedekt.length, PARAGRAAF33.length,
+      `niet gedekt: ${open.map((p) => p.sleutel).join(', ') || 'geen'}`);
+    assert.equal(PARAGRAAF33.length, 15);
   });
 
-  test('de enige openstaande post is de woonplaats, en de reden is een ontbrekende LAAG', () => {
-    assert.deepEqual(open.map((p) => p.sleutel), ['woonplaats']);
-    const reden = PARAGRAAF33_DEKKING.woonplaats.reden;
-    assert.match(reden, /GEBIEDSSOORTEN/, 'de reden noemt de laag niet waar hij vastloopt');
-    assert.match(reden, /grensbron|grensgeometrie/);
+  test('er staat geen post meer open', () => {
+    assert.deepEqual(open.map((p) => p.sleutel), []);
+  });
+
+  test('de woonplaats wordt gedekt door een woonplaatsrapportage', () => {
+    /* NIET OP DE BESTANDSNAAM. Dat een voorbeeld werkelijk door de
+       woonplaatsroute naar `bag:woonplaats` loopt — en niet een
+       gemeenterapportage onder een andere naam is — wordt gemeten in
+       test/woonplaats-grens.test.mjs, deel 4. Hier staat alleen de koppeling. */
+    assert.deepEqual(PARAGRAAF33_DEKKING.woonplaats.door, ['25-woonplaats-velp-rheden']);
+    const v = VOORBEELDEN.find((x) => x.bestand === '25-woonplaats-velp-rheden');
+    assert.equal(v.aanvraag.vastgoedtype, 'gebied');
+    assert.equal(v.aanvraag.gebiedsoort, 'woonplaats');
   });
 
   test('geen weigering dekt een post — §33 sluit dat uitdrukkelijk uit', () => {

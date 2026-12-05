@@ -25,7 +25,12 @@ import { fileURLToPath } from 'node:url';
 import * as B from './bronnen.mjs';
 import { MODULES, MODULESTATUS } from './modules.mjs';
 import { gebied as cbsGebied } from './adapters/cbs-gebiedsindelingen.mjs';
-import { naarStatcode, naarKaleGemeentecode, gemeenteUitStatcode, SOORTEN } from './gebieden/stelsels.mjs';
+/* De tweede grensbron. Zij bestaat omdat CBS Gebiedsindelingen geen
+   woonplaatslaag heeft en de BAG er wél een; zie adapters/bag-woonplaats.mjs. */
+import { woonplaatsgrens } from './adapters/bag-woonplaats.mjs';
+import {
+  naarStatcode, naarKaleGemeentecode, gemeenteUitStatcode, herkenCode, SOORTEN,
+} from './gebieden/stelsels.mjs';
 import {
   gebiedsstatusVoorPostcode, gebiedsstatusVoorGemeente,
   machineleesbareStand, congestiespreiding,
@@ -154,13 +159,62 @@ export function hellingVoorDak(dak) {
    dan ging de grens over de wijk en de netbeheerder over een andere gemeente,
    en dat verschil is in het document niet te zien.
 
-   WOONPLAATS KAN HIER NIET BIJ. §33 noemt hem, `SOORTEN` kent hem niet, en
-   deze engine gebruikt het woord uitsluitend als BAG-adresveld. Een
-   woonplaatsroute vraagt eerst een gebiedssoort met een grensbron, en dat is
-   een laag en geen parameter.
+   ──────────────── WOONPLAATS, EN DE GROND DIE NIET MEER KLOPTE ─────────────
+   HIER STOND: "§33 noemt hem, `SOORTEN` kent hem niet, en deze engine gebruikt
+   het woord uitsluitend als BAG-adresveld." Die zin was op 5 december 2026 op
+   beide helften onjuist, en dat is NAGEMETEN en niet nagelezen:
+
+     · `SOORTEN` in gebieden/stelsels.mjs DRAAGT woonplaats, met het stelsel
+       BAG_WOONPLAATS, vier cijfers, ouder_soort 'gemeente' — erbij gekomen in
+       de §14-ronde van diezelfde dag.
+     · de GRENSBRON bestaat ook: `bag:woonplaats` op de PDOK BAG WFS levert
+       een MultiSurface. Gemeten: GetCapabilities noemt die laag, de hele laag
+       draagt 2.503 woonplaatsen — hetzelfde getal als de Locatieserver — en
+       woonplaats 1500 (Velp) komt terug als MultiPolygon in EPSG:28992. Zie
+       adapters/bag-woonplaats.mjs voor de volledige meting.
+
+   WAT ER WERKELIJK ONTBRAK was dus geen laag en geen bron, maar de aanname in
+   deze functie dat elke gebiedssoort zijn grens bij CBS Gebiedsindelingen
+   haalt. Daarom zegt het onderwerp nu WELKE grensbron erbij hoort — zie
+   `GRENSBRON` — in plaats van dat `verzamelFeiten()` er één aanneemt.
+
+   EEN WOONPLAATS BRENGT ZIJN GEMEENTE NIET MEE, en dat is het enige echte
+   verschil met een wijk. `bag:woonplaats` draagt geen gemeentecode
+   (DescribeFeatureType zegt dat zelf) en uit de code is zij niet af te leiden:
+   82 van de 2.503 woonplaatscodes zijn op vier tekens óók een geldige
+   gemeentecode. Bij een wijk komt de gemeente dus UIT DE CODE en bij een
+   woonplaats uit de AANVRAAG — en zonder gemeente weigert deze functie, want
+   de netbeheerder, de projecten, de vestigingen en de bedrijfstakken zijn alle
+   op gemeentecode gesleuteld.
    ========================================================================== */
 /** De gebiedssoorten waarover een rapportage kan gaan, van groot naar klein. */
-export const GEBIEDSSOORTEN = Object.freeze(['gemeente', 'wijk', 'buurt']);
+export const GEBIEDSSOORTEN = Object.freeze(['gemeente', 'wijk', 'buurt', 'woonplaats']);
+
+/* ============================================================================
+   WELKE BRON DE GRENS VAN WELKE SOORT LEVERT
+   ----------------------------------------------------------------------------
+   DIT IS GEEN TABEL VOOR DE NETHEID. Zolang `verzamelFeiten()` één bron
+   aannam, kon er geen gebiedssoort bij waarvan de grens ergens anders staat —
+   en dat was precies de reden dat §33-post 3 open bleef staan terwijl zowel de
+   soort als de bron er al waren.
+
+   `rubriek` is de sleutel bij CBS Gebiedsindelingen en is `null` voor een
+   soort die daar niet bestaat. De CBS-dienst geeft 63 collecties en geen
+   daarvan is een woonplaatslaag (gemeten in gebieden/stelsels.mjs, punt 6);
+   dat is geen tekort van die dienst maar de reden dat de BAG hier de bron is.
+   ========================================================================== */
+export const GRENSBRON = {
+  CBS_GEBIEDSINDELINGEN: 'CBS_GEBIEDSINDELINGEN',
+  BAG_WOONPLAATS: 'BAG_WOONPLAATS',
+};
+
+/** Per gebiedssoort: welke grensbron, en onder welke rubriek daar. */
+export const GRENSBRON_PER_SOORT = Object.freeze({
+  gemeente: Object.freeze({ bron: GRENSBRON.CBS_GEBIEDSINDELINGEN, rubriek: 'gemeente' }),
+  wijk: Object.freeze({ bron: GRENSBRON.CBS_GEBIEDSINDELINGEN, rubriek: 'wijk' }),
+  buurt: Object.freeze({ bron: GRENSBRON.CBS_GEBIEDSINDELINGEN, rubriek: 'buurt' }),
+  woonplaats: Object.freeze({ bron: GRENSBRON.BAG_WOONPLAATS, rubriek: null }),
+});
 
 /**
  * Het ONDERWERP van een gebiedsrapportage: welke soort, welke statcode, welke
@@ -173,12 +227,13 @@ export const GEBIEDSSOORTEN = Object.freeze(['gemeente', 'wijk', 'buurt']);
  * @param {object} aanvraag   met optioneel `gebiedsoort` en `gebiedscode`
  * @param {object|null} gemeente  de gemeente uit het register, of null
  * @returns {{ok: boolean, soort: string|null, rubriek: string|null,
- *            statcode: string|null, gemeentecode: string|null,
- *            naam: string|null, waarom: string|null}}
+ *            statcode: string|null, code: string|null, grensbron: string|null,
+ *            gemeentecode: string|null, naam: string|null, waarom: string|null}}
  */
 export function gebiedsonderwerp(aanvraag = {}, gemeente = null) {
   const weiger = (waarom) => ({
-    ok: false, soort: null, rubriek: null, statcode: null, gemeentecode: null, naam: null, waarom,
+    ok: false, soort: null, rubriek: null, statcode: null, code: null, grensbron: null,
+    gemeentecode: null, naam: null, waarom,
   });
 
   const ruweSoort = typeof aanvraag?.gebiedsoort === 'string' ? aanvraag.gebiedsoort.trim().toLowerCase() : '';
@@ -194,6 +249,7 @@ export function gebiedsonderwerp(aanvraag = {}, gemeente = null) {
     }
     return {
       ok: true, soort: 'gemeente', rubriek: 'gemeente', statcode: vertaald.statcode,
+      code: vertaald.statcode, grensbron: GRENSBRON.CBS_GEBIEDSINDELINGEN,
       gemeentecode: gemeente.gemeentecode, naam: gemeente.naam || vertaald.statcode, waarom: null,
     };
   }
@@ -223,6 +279,59 @@ export function gebiedsonderwerp(aanvraag = {}, gemeente = null) {
     return weiger(`soort '${ruweSoort}' is opgegeven zonder gebiedscode; zonder code is er geen gebied`);
   }
 
+  /* ==========================================================================
+     DE WOONPLAATSROUTE — EEN ANDERE GRENSBRON EN EEN ANDERE GEMEENTEKETEN
+     --------------------------------------------------------------------------
+     Zij staat VÓÓR `naarStatcode()`, en dat is geen volgorde maar een eis:
+     `naarStatcode('1500', {soort:'woonplaats'})` weigert terecht, want CBS
+     Gebiedsindelingen kent deze soort niet. Een woonplaats wordt gesleuteld met
+     BAG_WOONPLAATS, en de grens komt van `bag:woonplaats`.
+
+     DE GEMEENTE KOMT HIER UIT DE AANVRAAG EN NERGENS ANDERS, en dat is het
+     omgekeerde van de wijkroute hieronder. Gemeten in gebieden/stelsels.mjs:
+     82 van de 2.503 woonplaatscodes zijn op vier tekens óók een geldige
+     gemeentecode, dus uit '1690' is geen gemeente te lezen. Zonder gemeente
+     weigeren wij — niet omdat de grens dan ontbreekt (die komt uit de BAG) maar
+     omdat de netbeheerder, de projecten, de vestigingen en de bedrijfstakken
+     alle op gemeentecode zijn gesleuteld en het halve rapport dan leeg blijft.
+     ====================================================================== */
+  if (ruweSoort === 'woonplaats') {
+    const h = herkenCode(code, { soort: 'woonplaats' });
+    if (!h.ok) return weiger(`'${code}' is geen woonplaatscode: ${h.waarom}`);
+    if (!gemeente?.gemeentecode) {
+      return weiger(
+        `woonplaats '${h.code}' brengt geen gemeente mee: \`bag:woonplaats\` draagt geen `
+        + 'gemeentecode (gemeten met DescribeFeatureType) en uit de code is zij niet af te leiden '
+        + '— 82 van de 2.503 woonplaatscodes zijn op vier tekens óók een geldige gemeentecode. '
+        + 'Geef de gemeente mee in de aanvraag; zonder haar blijven de netbeheerder, de '
+        + 'projecten, de vestigingen en de bedrijfstakken leeg',
+      );
+    }
+    const kaalWp = naarKaleGemeentecode(gemeente.gemeentecode);
+    if (!kaalWp.ok) {
+      return weiger(`de gemeentecode van deze aanvraag is niet te lezen: ${kaalWp.waarom}`);
+    }
+    return {
+      ok: true,
+      soort: 'woonplaats',
+      /* GEEN RUBRIEK, want er is geen CBS-collectie voor deze soort. Een
+         rubriek invullen zou `cbsGebied()` een collectienaam geven die daar
+         niet bestaat, en dan is de grens leeg in plaats van anders. */
+      rubriek: null,
+      /* EN GEEN STATCODE. Een woonplaats heeft er geen; '1500' is een
+         BAG-woonplaatscode. Hem als statcode doorgeven zou hem verderop in het
+         CBS-stelsel laten lezen, en daar is '1500' niets. */
+      statcode: null,
+      code: h.code,
+      grensbron: GRENSBRON.BAG_WOONPLAATS,
+      gemeentecode: kaalWp.gemeentecode,
+      /* GEEN NAAM UIT DE CODE — net als bij een wijk. De naam komt van
+         `bag:woonplaats` zelf, in het veld `woonplaats`. */
+      naam: null,
+      waarom: null,
+    };
+  }
+
   const vertaald = naarStatcode(code, { soort: ruweSoort });
   if (!vertaald.ok) return weiger(`'${code}' is geen ${ruweSoort}code: ${vertaald.waarom}`);
   if (vertaald.soort !== ruweSoort) {
@@ -244,8 +353,10 @@ export function gebiedsonderwerp(aanvraag = {}, gemeente = null) {
   return {
     ok: true,
     soort: ruweSoort,
-    rubriek: ruweSoort,
+    rubriek: GRENSBRON_PER_SOORT[ruweSoort].rubriek,
     statcode: vertaald.statcode,
+    code: vertaald.statcode,
+    grensbron: GRENSBRON_PER_SOORT[ruweSoort].bron,
     gemeentecode: kaal.gemeentecode,
     /* GEEN NAAM UIT DE CODE. De naam van een wijk of buurt komt van de bron
        (`cbsGebied()` geeft hem terug); hem hier afleiden zou een naam
@@ -406,7 +517,13 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
      afleiding zelf staat in `gebiedsonderwerp()`; hier wordt zij alleen
      gebruikt om de gemeente op te zoeken. Een onbruikbare combinatie wordt
      hier NIET afgewezen — dat gebeurt bij stap 1c-ter, met de volledige reden
-     erbij — maar valt dan terug op de gemeente uit de aanvraag. */
+     erbij — maar valt dan terug op de gemeente uit de aanvraag.
+
+     EEN WOONPLAATSCODE BRENGT GEEN GEMEENTE MEE, en dan is deze vooruitblik
+     met opzet leeg: `gebiedsonderwerp(aanvraag, null)` weigert voor een
+     woonplaats zonder gemeente, en de regel hieronder valt dus terug op de
+     gemeente uit de aanvraag. Dat is daar de JUISTE bron — zie de toelichting
+     bij de woonplaatsroute — en niet een stille terugval. */
   const vooruitGebied = gebiedsonderwerp(aanvraag, null);
   const gem = gemeenteUit(bronnen, {
     gemeentecode: (vooruitGebied.ok ? vooruitGebied.gemeentecode : null) || code || aanvraag.gemeentecode,
@@ -515,7 +632,11 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
 
      1. DE AGGREGATIE VRAAGT EEN GEOMETRIE. `bag:pand` draagt geen
         gemeentecode — gemeten met DescribeFeatureType — dus zonder polygoon
-        is er niets te tellen. Die polygoon komt van CBS Gebiedsindelingen.
+        is er niets te tellen. WELKE bron die polygoon levert, zegt het
+        onderwerp zelf (`grensbron`) en niet deze plek: voor gemeente, wijk en
+        buurt is dat CBS Gebiedsindelingen, voor een woonplaats de BAG-laag
+        `bag:woonplaats`. Hier stond één vaste aanroep, en dát was de reden dat
+        §33-post 3 open bleef terwijl zowel de soort als de bron al bestonden.
      2. DE JAARCODE IS NIET VRIJBLIJVEND. Gemeten: `GM0202` met jaarcode 2025
         én 2024 komt terug als 'opgeheven of gewijzigd', omdat die jaargangen
         een einddatum dragen. Alleen de lopende jaargang levert een bruikbare
@@ -553,14 +674,25 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
       const statcode = onderwerp.statcode;
       feiten.gebiedsonderwerp = {
         soort: onderwerp.soort, statcode, rubriek: onderwerp.rubriek,
+        /* DE CODE EN DE BRON REIZEN MEE. Zonder `code` is een woonplaats
+           verderop niet te noemen — zij heeft geen statcode — en zonder
+           `grensbron` kan een lezer van de momentopname niet zien welke bron
+           bepaalde WELKE panden zijn geteld. */
+        code: onderwerp.code, grensbron: onderwerp.grensbron,
       };
 
-      const grens = await cbsGebied({
-        rubriek: onderwerp.rubriek,
-        statcode,
-        jaarcode: new Date().getFullYear(),
-        metGeometrie: true,
-      });
+      /* DE GRENSSTAP VOLGT HET ONDERWERP. Eén aanroep per bron, en geen
+         terugval van de ene naar de andere: zou `bag:woonplaats` falen en de
+         CBS-route alsnog draaien, dan stond er een GEMEENTEgrens onder de kop
+         van een woonplaats — en dat verschil is in het document niet te zien. */
+      const grens = onderwerp.grensbron === GRENSBRON.BAG_WOONPLAATS
+        ? await woonplaatsgrens({ code: onderwerp.code })
+        : await cbsGebied({
+          rubriek: onderwerp.rubriek,
+          statcode,
+          jaarcode: new Date().getFullYear(),
+          metGeometrie: true,
+        });
       const polygoon = grens?.waarde?.geometrie || null;
       if (polygoon) {
         /* ==================================================================
@@ -589,11 +721,22 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
            sleutel die niet bij dit gebied hoort. Voor een wijk of buurt
            bestaat er vandaag geen vooraf berekend profiel, en dan valt deze
            tak terug op zelf tellen binnen de polygoon — de bestaande weg. */
+        /* DE IDENTIFICATIE IS `code` EN NIET `statcode`, en dat verschil begint
+           bij de woonplaats: zij heeft geen statcode, en `maakGebied()` zou op
+           `null` weigeren met "een woonplaats zonder identificatie is geen
+           entiteit". Voor gemeente, wijk en buurt zijn de twee velden dezelfde
+           waarde, dus dit verandert daar niets.
+           EN DE JAARGANG ALLEEN WAAR ZIJ BESTAAT. CBS Gebiedsindelingen
+           publiceert jaargangen; de BAG niet. Een woonplaats een CBS-jaargang
+           meegeven zou een jaartal in de sleutel zetten dat bij de bron niet
+           bestaat. */
         const ent = maakGebied({
           soort: onderwerp.soort,
-          identificatie: statcode,
-          naam: (onderwerp.soort === 'gemeente' ? gem.naam : grens?.waarde?.naam) || statcode,
-          jaargang: new Date().getFullYear(),
+          identificatie: onderwerp.code,
+          naam: (onderwerp.soort === 'gemeente' ? gem.naam : grens?.waarde?.naam) || onderwerp.code,
+          jaargang: onderwerp.grensbron === GRENSBRON.CBS_GEBIEDSINDELINGEN
+            ? new Date().getFullYear()
+            : null,
         });
         const uitProfiel = ent.ok
           ? leesProfiel(ent.gebied)
@@ -637,7 +780,15 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
           status: B.STATUS.GEMETEN,
           waarde: {
             statcode, naam: grens?.waarde?.naam || null,
+            /* EEN BAG-WOONPLAATS HEEFT GEEN JAARGANG, en `null` hoort hier dan
+               ook te staan: dat betekent NIET GEMETEN en niet "jaargang nul".
+               De module zet de jaargang alleen in de voet als zij er is. */
             jaarcode: grens?.waarde?.jaarcode || null,
+            /* De identificatie waarop deze grens is opgehaald, in het stelsel
+               van de bron die hem leverde. Bij een woonplaats is dat de
+               BAG-woonplaatscode en is `statcode` null. */
+            code: onderwerp.code,
+            grensbron: onderwerp.grensbron,
           },
           bron: grens?.bron || 'CBS Gebiedsindelingen (PDOK OGC API Features)',
           bron_url: grens?.bron_url || null,
@@ -647,7 +798,11 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
         feiten[GEBIEDSAGGREGATIE] = {
           status: B.STATUS.ONBEKEND, waarde: null,
           bron: grens?.bron || 'CBS Gebiedsindelingen',
-          waarom: `de gemeentegrens is niet opgehaald: ${grens?.waarom || 'onbekende reden'}`,
+          /* 'de gemeentegrens' stond hier, en dat was onjuist zodra de
+             rapportage over een wijk, een buurt of een woonplaats gaat: de
+             lezer kreeg een reden over een gebied dat hij niet had gevraagd. */
+          waarom: `de grens van ${onderwerp.soort} ${onderwerp.code} is niet opgehaald: `
+            + `${grens?.waarom || 'onbekende reden'}`,
         };
       }
     } catch (e) {
@@ -1110,13 +1265,20 @@ export function stelSamen(feiten, { uit = [], generatiedatum, niveau2 = null } =
 }
 
 /* De naam van het gebied waarover deze rapportage gaat. Bij een gemeente is
-   dat de gemeente; bij een wijk of buurt de naam die de BRON gaf. Hem uit de
-   code afleiden zou een naam verzinnen, en zonder naam van de bron blijft de
-   statcode staan — die is wél gemeten. */
+   dat de gemeente; bij een wijk, buurt of woonplaats de naam die de BRON gaf.
+   Hem uit de code afleiden zou een naam verzinnen, en zonder naam van de bron
+   blijft de IDENTIFICATIE staan — die is wél gemeten.
+
+   `o.code` EN NIET `o.statcode`, en dat is geen nettigheid: een woonplaats
+   heeft geen statcode, en met `o.statcode` stond er bij een naamloze
+   woonplaats "Energie-inzicht null" in de <h1> en de <title>. Voor gemeente,
+   wijk en buurt dragen beide velden dezelfde waarde. `o.code` kan bij een
+   oudere momentopname ontbreken; dan valt hij terug op `statcode`, want een
+   herbouw uit een bestand van gisteren mag niet stil een lege kop krijgen. */
 function gebiedsnaam(feiten) {
   const o = feiten.gebiedsonderwerp;
   if (!o || o.soort === 'gemeente') return feiten.gemeente?.naam || null;
-  return feiten.gebiedsgrens?.waarde?.naam || o.statcode;
+  return feiten.gebiedsgrens?.waarde?.naam || o.code || o.statcode;
 }
 
 function titelVoor(feiten, type) {

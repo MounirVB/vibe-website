@@ -1107,9 +1107,12 @@ export const AANVRAAGVELDEN = [
   /* WAAROVER EEN GEBIEDSRAPPORTAGE GAAT. Zonder deze twee kon zij uitsluitend
      over een hele gemeente gaan: `engine.mjs` zette soort en rubriek hard op
      'gemeente'. `gebiedsoort` is een sleutel uit `GEBIEDSSOORTEN` in
-     engine.mjs en `gebiedscode` de CBS-statcode van dat gebied — een
-     wijkcode 'WK020216', een buurtcode 'BU02021682'. Geen van beide draagt
-     een persoonsgegeven: het zijn openbare gebiedsindelingen van het CBS. */
+     engine.mjs en `gebiedscode` de code van dat gebied IN HET STELSEL VAN ZIJN
+     EIGEN GRENSBRON — een wijkcode 'WK020216' of een buurtcode 'BU02021682'
+     bij CBS Gebiedsindelingen, en een BAG-woonplaatscode '1500' bij
+     `bag:woonplaats`. "De CBS-statcode" stond hier, en dat was één stelsel te
+     weinig: een woonplaats heeft geen statcode. Geen van beide velden draagt
+     een persoonsgegeven: het zijn openbare gebiedsindelingen. */
   'gebiedsoort', 'gebiedscode',
   /* De objectlijst bij een portefeuillerapportage, als TEKST. Nooit als pad —
      zie VERBODEN_AANVRAAGVELDEN hieronder. */
