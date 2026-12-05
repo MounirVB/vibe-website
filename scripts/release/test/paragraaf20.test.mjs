@@ -26,6 +26,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import {
   POSTEN, STAND, meet, meetPost, wordtGebouwd, postenUitOpdracht, WORTEL, EIGEN_UITVOER,
 } from '../paragraaf20.mjs';
@@ -217,6 +218,51 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
     assert.match(bron, /§20 NIET GEMETEN/,
       'valt de §20-poort om, dan wordt dat niet als NIET GEMETEN vastgelegd — en dan leest een '
       + 'ontbrekende meting als een geslaagde of gefaalde controle');
+  });
+
+  test('REGRESSIE · de ZIP die het script legt, blokkeert de volgende run niet', () => {
+    /* ========================================================================
+       HET OPLEVERSCRIPT BLOKKEERDE ZICHZELF ZODRA HET ÉÉN KEER HAD GEDRAAID.
+
+       `.gitignore` negeerde de oplever-ZIP bij EXACTE NAAM — die van ronde 3.
+       Elke ronde krijgt van de opdracht een nieuwe naam, dus viel de nieuwe
+       buiten die regel. En het gevolg is erger dan een vuile `git status`:
+       `eindoplevering.mjs` legt een kopie in `uitvoer/`, en de §80-controle die
+       dat script als EERSTE doet eist een schone werkboom met
+       `git status --porcelain` — dat telt ongevolgde bestanden mee. Het pakket
+       liet dus zijn eigen kopie achter als enige vuile post, en de VOLGENDE run
+       zou daarop weigeren.
+
+       GEMETEN OP 5 DECEMBER 2026 na de eerste bouw van ronde 5: één ongevolgd
+       bestand, `uitvoer/Vibe-Acquisition-Engine-Production-Ready-Review.zip`, en
+       `werkboomstaat()` gaf schoon=false.
+
+       DEZE CONTROLE PINT GEEN NAAM. Zij leest de naam die het script werkelijk
+       bouwt en vraagt git of DIE naam genegeerd wordt. Komt er een ronde 6 met
+       een vierde naam, dan meet zij die vierde naam — en valt zij om zodra
+       iemand de ignore-regel terug versmalt naar één exacte naam.
+       ====================================================================== */
+    const eind = readFileSync(join(WORTEL, 'scripts', 'eindoplevering.mjs'), 'utf8');
+    const m = /const ZIPNAAM = '([^']+)'/.exec(eind);
+    assert.ok(m, 'eindoplevering.mjs noemt geen ZIPNAAM');
+    const pad = `uitvoer/${m[1]}`;
+
+    /* `git check-ignore` geeft exitcode 0 als het pad genegeerd wordt, 1 als
+       niet. Dat is de enige bron die hier telt: een patroon met het oog
+       beoordelen is precies hoe de vorige regel drie rondes lang goed leek. */
+    const r = spawnSync('git', ['check-ignore', '-q', pad], { cwd: WORTEL });
+    assert.equal(r.status, 0,
+      `'${pad}' wordt NIET door .gitignore gedekt. eindoplevering.mjs legt die kopie neer, en de `
+      + 'eerste §80-controle van datzelfde script eist een schone werkboom met '
+      + '`git status --porcelain`, dat ongevolgde bestanden meetelt. Het pakket blokkeert dan zijn '
+      + 'eigen volgende run.');
+
+    /* En de spiegel: de regel mag niet zó breed zijn dat zij de hele uitvoermap
+       negeert. `uitvoer/authority/**` is wél gevolgd, en dat hoort zo. */
+    const gevolgd = spawnSync('git', ['check-ignore', '-q', 'uitvoer/authority'], { cwd: WORTEL });
+    assert.notEqual(gevolgd.status, 0,
+      'uitvoer/authority wordt nu ook genegeerd; dan is de ignore-regel te breed geworden en '
+      + 'verdwijnen gevolgde opleverbestanden stil uit de historie');
   });
 
   test('de pakketnaam komt uit §20 van de opdracht', () => {

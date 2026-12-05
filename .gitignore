@@ -118,7 +118,27 @@ uitvoer/schaalbaarheid/
 #
 #   node scripts/qa/negen-ingangen.mjs --poort 4480
 uitvoer/ingangen/
-uitvoer/Vibe-Acquisition-Engine-Final-Completion-Review.zip
+
+# DE OPLEVER-ZIP, PER KLASSE EN NIET PER NAAM.
+#
+# Hier stond één exacte naam: `…-Final-Completion-Review.zip`, de ZIP van ronde
+# 3. Elke ronde krijgt van de opdracht een NIEUWE naam — ronde 4
+# `…-Final-Acceptance-Review`, ronde 5 `…-Production-Ready-Review` — en de
+# nieuwe naam viel dus buiten deze regel.
+#
+# GEMETEN OP 5 DECEMBER 2026, en het gevolg is erger dan een vuile `git status`:
+# `eindoplevering.mjs` legt een kopie van de ZIP in `uitvoer/`, en de
+# §80-controle die het script als EERSTE doet eist een schone werkboom met
+# `git status --porcelain` — dat telt ongevolgde bestanden mee. Het pakket liet
+# dus zijn eigen kopie achter als enige vuile post, en de VOLGENDE opleverrun
+# zou daarop weigeren. Een opleverscript dat zichzelf blokkeert zodra het één
+# keer heeft gedraaid.
+#
+# Daarom de klasse en niet de naam: elke ronde valt er nu onder, ook de volgende
+# die nog geen naam heeft. `scripts/release/test/paragraaf20.test.mjs` toetst de
+# koppeling — de naam die `eindoplevering.mjs` bouwt, moet door deze regel
+# worden gedekt.
+uitvoer/Vibe-Acquisition-Engine-*.zip
 
 # De uitvoer van `scripts/oplevering.mjs`. Gegenereerd, 19,6 MB, en volledig
 # reproduceerbaar uit de commit die in `oplevering.json` staat — dat bestand
