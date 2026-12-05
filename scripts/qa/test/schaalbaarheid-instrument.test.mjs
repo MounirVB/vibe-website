@@ -208,9 +208,32 @@ describe('B2 · de geheugenmeting kent de procesboom en noemt de PID-waarde een 
          meet voordat het kleinkind bestaat, is intermitterend en leert de lezer
          opnieuw draaien in plaats van kijken. */
       let boom = [];
+      /* ════ BEIDE GETALLEN UIT ÉÉN MOMENTOPNAME ════════════════════════════
+         GEMETEN DEFECT IN DEZE TOETS ZELF, op basis 8256005 — dus voor deze
+         ronde al aanwezig, en hier nagemeten:
+
+             AssertionError: de boom (57.200 kB) is niet groter dan de PID
+             alleen (59.616 kB)
+
+         Dat is onmogelijk — de boom BEVAT de eigen PID — en toch klopte het:
+         de boomwaarde kwam uit een `ps`-lijst van een moment eerder en
+         `rssKb(process.pid)` deed een NIEUWE `ps`-aanroep daarna. Tussen die
+         twee momenten groeide het RSS van dit testproces met 2,4 MB, en de
+         toets vergeleek dus twee tijdstippen in plaats van twee grootheden.
+
+         `schaalbaarheid.mjs` schrijft die regel zelf voor, bij het
+         herstelgedrag: *"BEIDE GETALLEN KOMEN UIT DEZELFDE BEMONSTERINGEN, en
+         dat is een voorwaarde en geen gemak: zou de ene uit de bemonstering
+         komen en de andere uit de synchrone meting, dan kon de ondergrens
+         HOGER uitkomen dan de piek waar hij in zit."* Precies dat gebeurde —
+         in de toets die die eigenschap moet bewaken.
+
+         De tabel wordt daarom BEWAARD en beide getallen komen eruit. */
+      let tabel = null;
       const tot = Date.now() + 8000;
       while (Date.now() < tot) {
-        boom = boomOnder(process.pid, ontleedPs(psNu()));
+        tabel = ontleedPs(psNu());
+        boom = boomOnder(process.pid, tabel);
         if (boom.length >= 3) break;
         await new Promise((k) => { setTimeout(k, 150); });
       }
@@ -220,11 +243,17 @@ describe('B2 · de geheugenmeting kent de procesboom en noemt de PID-waarde een 
       assert.ok(boom.some((p) => p.pid === kind.pid), 'het eigen kindproces zit niet in de boom');
 
       const boomKb = boom.reduce((a, p) => a + p.rss_kb, 0);
-      const alleenDezePid = rssKb(process.pid);
-      assert.ok(alleenDezePid > 0, 'het RSS van de eigen PID is niet te meten');
+      const alleenDezePid = tabel.get(process.pid)?.rssKb ?? 0;
+      assert.ok(alleenDezePid > 0, 'het RSS van de eigen PID staat niet in dezelfde momentopname');
       assert.ok(boomKb > alleenDezePid,
         `de boom (${boomKb} kB) is niet groter dan de PID alleen (${alleenDezePid} kB); dan meet de `
         + 'boomwaarde niet wat zij belooft');
+
+      /* EN `rssKb()` BLIJFT GETOETST, want dat is de functie die de proef voor
+         de ondergrens gebruikt. Alleen niet meer als tegenhanger van een getal
+         uit een ander moment: hier wordt gemeten dat zij een POSITIEF getal
+         voor deze PID geeft, en dat is tijdonafhankelijk. */
+      assert.ok(rssKb(process.pid) > 0, 'rssKb() geeft geen positief getal voor de eigen PID');
     } finally {
       /* ALLEEN DE PID DIE DEZE TOETS ZELF HEEFT GESTART. Het kleinkind loopt
          zelf af; er draaien tientallen werkbomen op deze machine. */
@@ -328,5 +357,183 @@ describe('B3 · onderdeel 2 zegt dat het de PROFIELCACHE meet en niet de telweg'
     assert.match(CODE, /PROFIELCACHE/, 'de uitkomst noemt de profielcache niet');
     assert.match(CODE, /ongecachete_telweg/,
       'er staat niet in het dossier dat de ongecachete telweg NIET is gemeten');
+  });
+});
+
+/* ==========================================================================
+   B10 · EEN GEMOTIVEERDE WEIGERING IS GEEN FOUT VAN DE KETEN
+   --------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026, over een volle ronde van `schaalbaarheid.mjs`:
+
+     onderdeel 2  n=2 totaal=3  foutpercentage 33,3 %
+     Cuijk (geen profiel, TELWEG): ONVOLDOENDE_DATA in 1.620 ms
+
+   Nul ketens hadden gefaald. Land van Cuijk heeft geen gebiedsprofiel, de
+   engine liep de telweg en de keten gaf ONVOLDOENDE_DATA — een eindstand die
+   `api/rapport/opslag.js` als een van zijn vier statussen kent, die een
+   `waarom` draagt en die de aanvrager met een reden te zien krijgt. Dat is de
+   keten die zijn grens kent, niet de keten die stuk is.
+
+   HET IS DEZELFDE VORM DIE ONDERDEEL 3 AL HAD OPGELOST: daar wordt een 413 van
+   het plafond apart geteld met de toelichting "GEEN FOUT VAN DE KETEN". De
+   rapportage-onderdelen telden hun weigeringen nog wel als fout, en dan staat
+   er in het dossier een foutpercentage dat over iets anders gaat.
+   ======================================================================== */
+describe('B10 · een gemotiveerde weigering telt niet als fout', () => {
+  let grootheden;
+  before(() => { grootheden = uitDeBron('grootheden'); });
+
+  test('drie pogingen, één gemotiveerde weigering: foutpercentage 0 en niet 33,3', () => {
+    const g = grootheden([1639, 2433], { fouten: 0, geweigerd: 1, totaal: 3 });
+    assert.equal(g.n, 2);
+    assert.equal(g.totaal, 3);
+    assert.equal(g.foutpercentage, 0,
+      'een ONVOLDOENDE_DATA wordt nog als fout van de keten geteld');
+    assert.equal(g.weigeringspercentage, 33.3,
+      'de weigering is weggevallen in plaats van apart geteld');
+    assert.equal(g.geweigerd, 1);
+    assert.equal(g.fouten, 0);
+  });
+
+  test('een ECHTE fout blijft een fout, en de twee lopen niet door elkaar', () => {
+    const g = grootheden([1000], { fouten: 2, geweigerd: 1, totaal: 4 });
+    assert.equal(g.foutpercentage, 50, 'twee van vier pogingen faalden; dat is 50 procent');
+    assert.equal(g.weigeringspercentage, 25);
+    /* De som van de drie groepen is het totaal. Zonder deze regel kan een
+       poging in geen enkele groep vallen en stil verdwijnen. */
+    assert.equal(g.n + g.fouten + g.geweigerd, g.totaal);
+  });
+
+  test('zonder `geweigerd` verandert niets — de oude aanroepvorm blijft werken', () => {
+    const g = grootheden([1000, 2000], { fouten: 1, totaal: 3 });
+    assert.equal(g.foutpercentage, 33.3);
+    assert.equal(g.geweigerd, 0);
+    assert.equal(g.weigeringspercentage, 0);
+  });
+
+  test('nul geslaagde metingen: de reden noemt fouten EN weigeringen apart', () => {
+    const g = grootheden([], { fouten: 1, geweigerd: 2, totaal: 3 });
+    assert.equal(g.n, 0);
+    assert.equal(g.foutpercentage, 33.3);
+    assert.equal(g.weigeringspercentage, 66.7);
+    assert.match(g.waarschuwing, /1 fout/);
+    assert.match(g.waarschuwing, /2 gemotiveerd geweigerd/);
+  });
+
+  test('uitkomstVan · de drie eindstanden van de keten, en TIJD_OP is een fout', () => {
+    const uitkomstVan = uitDeBron('uitkomstVan', {
+      UITKOMST: { GESLAAGD: 'GESLAAGD', GEMOTIVEERD_GEWEIGERD: 'GEMOTIVEERD_GEWEIGERD', FOUT: 'FOUT' },
+    });
+    assert.equal(uitkomstVan('GEREED'), 'GESLAAGD');
+    assert.equal(uitkomstVan('ONVOLDOENDE_DATA'), 'GEMOTIVEERD_GEWEIGERD');
+    assert.equal(uitkomstVan('MISLUKT'), 'FOUT');
+    /* TIJD_OP is van de PROEF en niet van de keten: wij weten dan niet wat er
+       is gebeurd. Dat telt als fout, want een onbekende uitkomst mag nooit als
+       gemotiveerde weigering lezen. */
+    assert.equal(uitkomstVan('TIJD_OP'), 'FOUT');
+    assert.equal(uitkomstVan('IN_BEHANDELING'), 'FOUT');
+    assert.equal(uitkomstVan(undefined), 'FOUT');
+  });
+
+  test('verdeel · de drie groepen sluiten elkaar uit en dekken alles', () => {
+    const verdeel = uitDeBron('verdeel', {
+      UITKOMST: { GESLAAGD: 'GESLAAGD', GEMOTIVEERD_GEWEIGERD: 'GEMOTIVEERD_GEWEIGERD', FOUT: 'FOUT' },
+    });
+    const v = verdeel([
+      { uitkomst: 'GESLAAGD' }, { uitkomst: 'GESLAAGD' },
+      { uitkomst: 'GEMOTIVEERD_GEWEIGERD' },
+      { uitkomst: 'FOUT' },
+    ]);
+    assert.equal(v.geslaagd.length, 2);
+    assert.equal(v.geweigerd.length, 1);
+    assert.equal(v.fout.length, 1);
+    assert.equal(v.totaal, 4);
+    assert.equal(v.geslaagd.length + v.geweigerd.length + v.fout.length, v.totaal);
+  });
+
+  test('geen enkel onderdeel telt een rapportagepoging nog met `x.ok`', () => {
+    /* ====================================================================
+       DIT IS DE BEVINDING ALS CODETOETS, en zij is MET OPZET smal.
+
+       `const goed = r.filter((x) => x.ok)` gevolgd door
+       `fouten: r.length - goed.length` was de vorm die drie eindstanden tot
+       twee maakte. Die aftrekking staat elders in dit script nog vijf keer en
+       daar is zij JUIST: onderdeel 4, 5, 7, 10 en 12 kennen geen
+       ONVOLDOENDE_DATA — daar is alles-behalve-200 of alles-behalve-exit-0
+       werkelijk een fout. Een toets die de aftrekking repobreed verbiedt, zou
+       vijf correcte plekken afkeuren en daarmee de verkeerde les vastpinnen.
+
+       Wat hier wél geldt: een poging die door `eenRapportage()` is gedaan,
+       draagt drie standen, en dan mag `ok` niet de teller zijn.
+       ==================================================================== */
+    assert.ok(!/filter\(\(x\) => x\.ok\)/.test(CODE),
+      'een rapportagepoging wordt nog op `x.ok` geteld; dan is ONVOLDOENDE_DATA weer een fout');
+    const metGeweigerd = (CODE.match(/geweigerd: v\.geweigerd\.length/g) || []).length;
+    assert.ok(metGeweigerd >= 2,
+      `${metGeweigerd} onderdeel(en) geven hun weigeringen apart door; onderdeel 1 en 2 doen `
+      + 'beide rapportagepogingen en moeten dat beide doen');
+    /* En de verdeling komt uit ÉÉN functie. Twee plekken die zelf verdelen,
+       lopen uiteen zodra er een vierde status bij komt. */
+    assert.ok((CODE.match(/verdeel\(/g) || []).length >= 3,
+      'de drieslag wordt niet via de gedeelde `verdeel()` gedaan');
+  });
+
+  test('het dossier draagt de weigeringen MET hun reden', () => {
+    assert.match(CODE, /weigeringen:/,
+      'het dossier noemt geen weigeringen, dus een weigeringspercentage is niet na te rekenen');
+    assert.match(CODE, /weigeringspercentage/,
+      'er is geen apart percentage voor gemotiveerde weigeringen');
+  });
+});
+
+/* ==========================================================================
+   B11 · EEN ONDERDEEL DAT DE GEBEURTENISLUS STILZET, HEEFT TOCH EEN GETAL
+   --------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026, over een volle ronde: ZEVEN van de twaalf
+   onderdelen kregen `geheugen_boom_piek_mb: null` met
+   `geheugen_boom_bemonsteringen: 0`. Bij onderdeel 7 (scheduler, 3 x 1.812 ms)
+   en 12 (Authority-producten, 2 x circa 795 ms) komt dat doordat die
+   onderdelen met `spawnSync` werken: dan draait de async-bemonsteraar geen
+   enkele ronde. `null` las in het dossier als "hier is geen geheugen" terwijl
+   het "hier is niet gemeten" betekent — en §65 vraagt geheugengebruik PER
+   onderdeel.
+   ======================================================================== */
+describe('B11 · de momentopname op de onderdeelgrens', () => {
+  test('er is een APARTE grootheid voor de momentopname, met een eigen naam', () => {
+    assert.match(CODE, /geheugen_boom_grens_mb/,
+      'er is geen apart veld voor de synchrone momentopname op de onderdeelgrens');
+    assert.match(CODE, /geheugen_boom_grootheid/,
+      'het dossier zegt per onderdeel niet WELKE grootheid het geheugengetal is');
+    /* DE MOMENTOPNAME MAG DE BEMONSTERDE PIEK NIET STIL OPTILLEN. Twee bronnen
+       in één getal is geen uitspraak meer — dezelfde regel als ONDERGRENS
+       tegenover PIEK bij het herstelgedrag. */
+    assert.match(CODE, /piekBoomGrensKb/,
+      'de hoogste momentopname wordt niet apart bijgehouden');
+    assert.ok(!/piekBoomKb\s*=\s*Math\.max\(geheugen\.piekBoomKb,\s*boomGrensKb/.test(CODE),
+      'de synchrone momentopname wordt in de bemonsterde piek gerekend');
+  });
+
+  test('de synchrone boommeting vraagt dezelfde expliciete ps-vorm', () => {
+    /* Nooit op een procesnaam, ook niet in de nieuwe synchrone weg. */
+    const treffers = CODE.match(/'ps', \['-eo', 'pid=,ppid=,rss=,ucomm='\]/g) || [];
+    assert.ok(treffers.length >= 2,
+      `de synchrone boommeting gebruikt een andere ps-vorm dan de bemonsterde (${treffers.length} treffer(s))`);
+  });
+
+  test('het dossier noemt de onderdelen die NIET zijn bemonsterd', () => {
+    assert.match(CODE, /geheugen_onderdelen_zonder_bemonstering/,
+      'het dossier zegt niet welke onderdelen zonder bemonstering zijn gebleven');
+    assert.match(CODE, /geheugen_piek_procesboom_op_grenzen_mb/,
+      'de hoogste momentopname komt niet in het herstelgedrag terecht');
+  });
+
+  test('de uitvoer noemt een momentopname geen piek', () => {
+    /* Dezelfde regel die `geheugen_piek_mb` heeft laten verdwijnen: een
+       ondergrens of een momentopname die zich een piek noemt, leest als een
+       plafond. */
+    assert.match(BRON, /momentopname op de grens/,
+      'de uitvoer legt niet uit dat het grensgetal een momentopname is');
+    assert.match(BRON, /is geen piek: het zware/,
+      'er staat niet bij dat een momentopname op de grens geen piek is');
   });
 });
