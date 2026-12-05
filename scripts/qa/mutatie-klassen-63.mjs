@@ -19,8 +19,16 @@
    een eigen werkboom is die grond vervallen; beide mutanten zijn geplaatst,
    op hun bundel gedraaid en gedood.
 
-   OP 5 DECEMBER 2026 ZIJN ER DRIE AFGEGAAN: Zoekintentie (M63-12, M63-13),
-   Geografische koppelingen (M63-14) en Publicatiepoorten (M63-15, M63-16).
+   OP 5 DECEMBER 2026 ZIJN ER DRIE AFGEGAAN: Zoekintentie (M63-17, M63-18),
+   Geografische koppelingen (M63-19) en Publicatiepoorten (M63-20, M63-21).
+
+   WAAROM DEZE BLOK OP 17 BEGINT EN NIET OP 12. Gemeten op dezelfde dag in
+   `git show scheduler-actualisatie-fco:scripts/qa/mutatie-klassen-63.mjs`: die
+   tak registreert in DIT bestand M63-12 tot en met M63-16 voor de klassen
+   Scheduler en Dependency Graph. Twee takken die dezelfde ids aan verschillende
+   mutaties geven, laten de uitslag twee keer hetzelfde id afdrukken en maken van
+   een samenvoeging een inhoudelijk besluit in plaats van een tekstuele. De
+   nummers hier zijn daarom opgeschoven; de twee blokken sluiten aan.
    Hun gronden waren technisch en zijn weggenomen: er is een bundel bijgekomen
    die de zoekintentiekoppeling werkelijk meet, de bundel die de
    netbeheerderafleiding vangt is NAGEMETEN in plaats van afgeleid, en de
@@ -303,7 +311,7 @@ export const KLASSEN_63 = [
        grond. `classificatie.test.mjs` wordt óók rood van deze mutant, maar
        uitsluitend op zijn reproduceerbaarheidstoets; die naast de echte bundel
        registreren zou een incidentele rode uitslag tot dekking verheffen. */
-    id: 'M63-12', groep: 'kritiek', bundels: ['zoekintentie'],
+    id: 'M63-17', groep: 'kritiek', bundels: ['zoekintentie'],
     waarom: 'de zoekintentie wordt niet meer uit nationaal-doel.json gelezen: 64 routes krijgen de '
       + 'titel als intentie en melden dat zij niet in het register staan',
     bestand: 'scripts/seo/classificeer.mjs',
@@ -328,7 +336,7 @@ export const KLASSEN_63 = [
      20 van 21 (opnieuw alleen de reproduceerbaarheidstoets). Zonder de mutant
      3 van 3 groen. */
   {
-    id: 'M63-13', groep: 'kritiek', bundels: ['zoekintentie'],
+    id: 'M63-18', groep: 'kritiek', bundels: ['zoekintentie'],
     waarom: 'een route zonder vastgelegde zoekintentie krijgt er stil een, met nationaal-doel.json '
       + 'als bron erbij — een verzinsel met een bronvermelding',
     bestand: 'scripts/seo/classificeer.mjs',
@@ -363,7 +371,7 @@ export const KLASSEN_63 = [
      Zonder de mutant: 70 van 70 groen. Wie de twee andere bundels had
      geregistreerd, had een overlever gekregen die als gat in de toetsen leest. */
   {
-    id: 'M63-14', groep: 'kritiek', bundels: ['netbeheerderafleiding'],
+    id: 'M63-19', groep: 'kritiek', bundels: ['netbeheerderafleiding'],
     waarom: 'de grendel op zekerheid VERDEELD valt weg: een gemeente met meerdere netbeheerders '
       + 'krijgt er één als DE netbeheerder, met transportvormen als lokaal aanbod',
     bestand: 'scripts/rapport/netbeheerder-intelligence.mjs',
@@ -400,7 +408,7 @@ export const KLASSEN_63 = [
      publieke set') en `beheerpoort.test.mjs` 16 van 23. Zonder de mutant 4 van
      4 en 23 van 23 groen. */
   {
-    id: 'M63-15', groep: 'kritiek', bundels: ['publiekartefact', 'beheerpoort'],
+    id: 'M63-20', groep: 'kritiek', bundels: ['publiekartefact', 'beheerpoort'],
     waarom: 'elk pad in een submap wordt publiek: intelligence/, data/, docs/, scripts/, api/, '
       + 'beheer/ en uitvoer/ worden door de statische host uitgeleverd',
     bestand: 'scripts/publiek-artefact.mjs',
@@ -430,7 +438,7 @@ export const KLASSEN_63 = [
                                    railpack-bron en raakt de generator niet
      Zonder de mutant: 4 van 4 groen. */
   {
-    id: 'M63-16', groep: 'kritiek', bundels: ['publiekartefact'],
+    id: 'M63-21', groep: 'kritiek', bundels: ['publiekartefact'],
     waarom: 'de maprecursie verdwijnt uit de uitsluitlijst: de interne map staat erin, de bestanden '
       + 'eronder belanden alsnog in de bouwcontext',
     bestand: 'scripts/publiek-artefact.mjs',
@@ -491,7 +499,7 @@ export const KLASSEN_63_BUNDELS = {
      registratie bijgekomen.
 
      Alle vier zijn nagemeten door de mutant te PLAATSEN en de bundel te
-     draaien. De getallen staan bij de mutaties M63-12 tot en met M63-16. */
+     draaien. De getallen staan bij de mutaties M63-17 tot en met M63-21. */
   zoekintentie: 'scripts/seo/test/zoekintentie.test.mjs',
   netbeheerderafleiding: 'scripts/rapport/test/netbeheerder-intelligence.test.mjs',
   publiekartefact: 'scripts/test/publiek-artefact.test.mjs',
@@ -531,21 +539,21 @@ export const KLASSEN_63_ONGEDEKT = [
                                 reproduceerbaarheidstoets die elke wijziging in
                                 de generator vangt. `zoekintentie.test.mjs`
                                 meet nu beide armen van de koppeling naar
-                                `nationaal-doel.json`; M63-12 en M63-13 vallen
+                                `nationaal-doel.json`; M63-17 en M63-18 vallen
                                 er elk op een andere arm.
        Geografische koppelingen had als grond dat de bundel niet was
                                 vastgesteld omdat de laag meerdere afnemers
                                 heeft. Die is nu gemeten: van de drie
                                 kandidaten vangt alleen
-                                `netbeheerder-intelligence.test.mjs` M63-14; de
+                                `netbeheerder-intelligence.test.mjs` M63-19; de
                                 twee andere lieten hem leven.
        Publicatiepoorten        had als grond dat de poort `railpack.json` en
                                 de gevolgde boom leest en in een wegwerpkopie
                                 zonder git-index iets anders meet. De
                                 kopieerstap van `scripts/mutatieproef.mjs`
                                 kopieert nu `railpack.json` en `docs` en legt
-                                een git-indexspiegel in de kopie; M63-15 en
-                                M63-16 draaien daarop.
+                                een git-indexspiegel in de kopie; M63-20 en
+                                M63-21 draaien daarop.
 
      DE TWEE HIERONDER BLIJVEN, met hun oorspronkelijke grond. Een klasse uit
      deze lijst halen is alleen eerlijk nadat de mutatieproef over die klasse

@@ -2,7 +2,7 @@
 /* ============================================================================
    MUTATIEPROEF — vangen de toetsen de fouten die ertoe doen?
    ----------------------------------------------------------------------------
-   node scripts/mutatieproef.mjs [--groep kritiek] [--alleen M63-12,M63-14]
+   node scripts/mutatieproef.mjs [--groep kritiek] [--alleen K01,B02]
                                  [--toon-overlevers] [--kopie]
 
    EEN GROENE TOETSENSUITE BEWIJST NIETS over wat zij niet toetst. Deze proef
@@ -596,7 +596,7 @@ const AANGEVULD = [
 ];
 
 /* ----------------------------------------------------------------- --alleen
-   EEN GERICHTE RONDE, met de ids als lijst: `--alleen M63-12,M63-14`.
+   EEN GERICHTE RONDE, met de ids als lijst: `--alleen K01,B02`.
 
    De volle ronde duurt uren, en dat is de reden dat een nieuwe mutatie
    vroeger met de hand in de werkboom werd geplaatst om hem één keer te zien
@@ -610,7 +610,7 @@ const ALLEEN = (vlag('alleen', null) || '').split(',').map((s) => s.trim()).filt
    vergeten lijst stil alles draaien en uren later een uitslag geven op iets
    anders dan gevraagd. */
 if (heeft('alleen') && !ALLEEN.length) {
-  console.error('--alleen staat er zonder id. Geef de ids als lijst: --alleen M63-12,M63-14');
+  console.error('--alleen staat er zonder id. Geef de ids als lijst: --alleen K01,B02');
   exit(2);
 }
 const onbekend = ALLEEN.filter((id) => !AANGEVULD.some((m) => m.id === id));
