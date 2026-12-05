@@ -181,7 +181,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'gedeeltelijk', 'geheimenscan', 'gemeentepoort',
       'gradatiepoort', 'herstelproef', 'matrixvalidatie', 'mutatie-releasepoorten',
-      'nameting', 'negen-ingangen', 'negen-oplossingen', 'paragraaf20', 'platform',
+      'nameting', 'negen-ingangen', 'negen-oplossingen', 'platform',
       'publiek-artefact', 'qa-host', 'releasebranch', 'releaseeenheid',
       'requirements', 'reviewrol', 'schaalbaarheid', 'secretaudit',
       'suite', 'verantwoording', 'zevenmeting',
@@ -238,8 +238,8 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('precies VIJF metingen mogen falen zonder te blokkeren, elk met een reden', () => {
-    /* Elk van de vijf is een BESLUIT en geen gemak, en de reden staat erbij:
+  test('precies VIER metingen mogen falen zonder te blokkeren, elk met een reden', () => {
+    /* Elk van de vier is een BESLUIT en geen gemak, en de reden staat erbij:
 
          qa-host         meet een EXTERNE host. Een netwerkstoring of een
                          wijziging bij de hoster mag geen pakket tegenhouden;
@@ -260,20 +260,20 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
          reviewrol       meet hoeveel van de negentien gebieden van §66 een
                          review hebben. Een ontbrekende review is een
                          openstaande taak en geen falende toets.
-         paragraaf20     meet de twintig posten van §20 tegen de STAGING van het
-                         opleverpakket. Bij `node scripts/oplevering.mjs` is de
-                         doelmap `uitvoer/oplevering` en niet de
-                         eindopleveringstaging; daar meet hij dus een pakket dat
-                         nog niet is gebouwd, en een blokkade zou elke losse
-                         opleverrun rood maken op een valse bevinding. De uitslag
-                         die telt, komt uit `eindoplevering.mjs`. Toegevoegd op
-                         5 december 2026, bij de opdracht die het pakket bij
-                         naam noemt.
+       EN ÉÉN POORT HOORT HIER UITDRUKKELIJK NIET, ook al zou hij passen:
+       `scripts/release/paragraaf20.mjs`, de §20-poort op de twintig posten van
+       het opleverpakket. Ik heb hem op 5 december 2026 eerst wél als
+       niet-blokkerende meting toegevoegd, en dat was fout: `eindoplevering.mjs`
+       wist de staging, draait dán de metingen, en bouwt dáárna de
+       zevenendertig onderdelen. Een §20-meting in METINGEN kijkt dus naar een
+       net gewiste map en meldt alle twintig posten leeg — gegarandeerd, elke
+       run, en dat bestand belandt als §20-bewijs in het pakket. Hij draait nu
+       als expliciete stap 4 van `eindoplevering.mjs`, ná de onderdelen. Zie de
+       toelichting onderaan `METINGEN`.
 
-       Een zesde naam hier is een versoepeling en hoort op te vallen. */
+       Een vijfde naam hier is een versoepeling en hoort op te vallen. */
     const nietBlokkerend = METINGEN.filter((m) => !m.blokkeert).map((m) => m.naam).sort();
-    assert.deepEqual(nietBlokkerend,
-      ['paragraaf20', 'qa-host', 'reviewrol', 'schaalbaarheid', 'secretaudit'],
+    assert.deepEqual(nietBlokkerend, ['qa-host', 'reviewrol', 'schaalbaarheid', 'secretaudit'],
       'een andere meting mag nu falen zonder de oplevering te stoppen; dat hoort een besluit te zijn');
   });
 });
