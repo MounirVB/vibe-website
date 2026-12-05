@@ -235,6 +235,66 @@ export const HERCLASSIFICATIE = {
     sonde: { soort: 'CODE_STRIKT', pad: 'scripts/release/opslagbackup.mjs', patroon: 'export function externeBestemming' },
   },
 
+  /* ==========================================================================
+     PAKKET `ingangen` — drie gaten uit 'negen-commerciele-ingangen', gebouwd op
+     5 december 2026 in commit ac08b0c0
+     --------------------------------------------------------------------------
+     DE SONDES WIJZEN NAAR DE REPARATIE EN NIET NAAR EEN AANTAL. Geen van de
+     drie noemt een telling of een regelnummer: wat gemeten wordt is de
+     EIGENSCHAP (het veld reist mee, de weging staat in de juiste orde, de
+     acceptatie voert de actie uit). De aantallen staan in de grond, waar zij
+     mogen verouderen zonder een poort tegen te houden.
+     ======================================================================== */
+
+  'G-a1e5df68': OPGELOST_11(
+    'de publieke conversieflow kan een portefeuillerapportage aanvragen, en zij levert een '
+    + 'DOCUMENT. Drie lagen moesten samenkomen en alleen de bovenste ontbrak: '
+    + '`scripts/rapport/engine.mjs` las `portefeuille_csv` al bij stap 1c en '
+    + '`scripts/rapport/cli.mjs` maakte er al een rapport mee, maar `valideer()` in '
+    + 'api/rapport/aanvraag.js nam het veld niet over en `aanvraag/aanvraag.js` had geen plek om '
+    + 'de lijst in te doen. Gemeten over de ECHTE publieke route met twintig objecten: status '
+    + 'GEREED, elf modules, `portefeuille=GEREED`, rapportage-HTML in de opslag — waar diezelfde '
+    + 'aanvraag eerder op ONVOLDOENDE_DATA uitkwam met "vraagt een objectlijst". '
+    + 'DE 8 kB-GRENS IS GEMETEN EN NIET VERHOOGD: twintig panden kosten 2.076 van de 8.192 bytes '
+    + 'en de kantelrand ligt bij 109 panden (8.229 B). Verhogen zou de grens voor elke publieke '
+    + 'JSON-route tegelijk oprekken; in plaats daarvan zet de route een EIGEN plafond, afgeleid '
+    + 'van MAX_BODY en strikt daaronder, zodat de weigering de maat, de grens en de ondertekende '
+    + 'aanleverroute draagt in plaats van een 413 zonder reden. '
+    + 'EN §29 ERBIJ: `corporatiebezit` stond in de lijst waarvoor de reis één straatadres opzoekt, '
+    + 'dus moest een portefeuillehouder één pand kiezen dat daarna niets betekende; dat type vraagt '
+    + 'nu een gemeente. De unie van de twee keuzelijsten is onveranderd, zodat het contract '
+    + '`in_aanvraagreis` blijft kloppen',
+    { soort: 'CODE', pad: 'aanvraag/aanvraag.js', patroon: 'portefeuille_csv' },
+    'api/test/portefeuille-aanvraag.test.mjs',
+  ),
+
+  /* G-99a36e74 STAAT HIER MET OPZET NIET. Die regel is een NAMETING en niet een
+     §11-herclassificatie: haar eigen sonde in `gaten/nameting.mjs` werd onwaar
+     toen de reparatie landde, en die module schrijft voor wat er dan gebeurt —
+     de regel wordt daar opnieuw gewogen, van GAT_STAAT_NOG naar
+     GEDICHT_IN_DIT_PAKKET. Hem HIER ook neerzetten zou twee bronnen voor
+     dezelfde uitspraak geven, en `HERCLASSIFICATIE` gaat vóór de nameting: dan
+     zou de poort van nameting.mjs rood blijven staan op een regel die deze
+     tabel al had overschreven. Eén gat, één plaats. */
+
+  'G-d28d3bd4': OPGELOST_11(
+    'er is een acceptatiemeting van de opvolging over de WERKELIJKE keten, en zij voert de actie '
+    + 'UIT in plaats van het plan te lezen. Twee harnassen: `scripts/qa/negen-ingangen.mjs` draagt '
+    + 'de stap `commerciele_opvolging` die RAPPORTAGE_VERSTREKKING over de interne route aanzet en '
+    + 'de geboekte leadfasen uit het antwoord leest, en `scripts/browsertest-paginareis.mjs` doet '
+    + 'hetzelfde vanuit een echte browser na de leadcontrole. `scripts/browsertest-twaalf.mjs` '
+    + 'boekt de uitkomst DRIETALLIG in zijn verslag — uitgevoerd, vastgelegd bezwaar, of NIET '
+    + 'GEMETEN — zodat een `--snel`-run geen dekking meldt die hij niet heeft. '
+    + 'RAPPORTAGE_VERSTREKKING is met opzet de gemeten actie: vier van de negen acties dragen '
+    + '`crmstatussen: []` en verzetten per definitie geen fase, dus zou "de eerste in de lijst" een '
+    + 'stap opleveren die altijd groen is. Gemeten in een echte browser op /laadplein, desktop en '
+    + 'mobiel, 17/17: met de reparatie van G-99a36e74 "RAPPORTAGE_GEGENEREERD → '
+    + 'RAPPORTAGE_GELEVERD", met die reparatie uit "er is geen e-mailadres bekend" — dezelfde '
+    + 'meting die het stilstaan van de keten zichtbaar maakt',
+    { soort: 'CODE', pad: 'scripts/qa/negen-ingangen.mjs', patroon: 'commerciele_opvolging' },
+    'scripts/qa/test/negen-ingangen.test.mjs',
+  ),
+
   /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
   'G-7ec0f64f': {
     klasse: 'DUBBEL',
@@ -312,6 +372,59 @@ export const SONDE_ERBIJ = {
       + 'scripts/seo/audit.mjs niet en haalt zijn POORTEN uit het eigen ./besluit.mjs. De eigen '
       + 'poorten staan dus nog NAAST de bestaande publicatiepoorten in plaats van erop, en §24 '
       + 'vraagt letterlijk de bestaande poorten te gebruiken',
+  },
+
+  /* ==========================================================================
+     PAKKET `ingangen` — de twee die OPEN blijven, met wat er nog nodig is
+     --------------------------------------------------------------------------
+     Beide gaten houden hun klasse. Wat hier bij komt is de helft die op
+     5 december 2026 in commit ac08b0c0 WEL is gebouwd, en de precieze rest —
+     zodat de volgende lezer niet opnieuw hoeft vast te stellen waar de scheiding
+     ligt. Geen van beide rest is "nog niet gebouwd": de ene is een bestand
+     buiten dit pakket, de andere is een WAARDE die niemand mag verzinnen.
+     ======================================================================== */
+
+  'G-4ceabb9d': {
+    /* DE SONDE BLIJFT OP DE ARTEFACTEN STAAN, en dat is met opzet. De
+       CODEketen is compleet, maar het gat zoals het is opgeschreven gaat over
+       de uitgeleverde pagina's; die sonde vervangen door een codemeting zou
+       de regel groen maken op werk dat de meting niet dekt. */
+    sonde: { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: 'campagne=' },
+    bijstelling: 'DE CODEKETEN IS IN DIT PAKKET AFGEMAAKT EN GEMETEN, de artefacten niet. '
+      + 'Gemeten gebrek: `valideer()` accepteerde `campagne`, `opslag.schoonAanvraag()` bewaarde '
+      + 'hem en `naarLead()` droeg hem — maar `aanvraag/aanvraag.js` las de sleutel niet uit de '
+      + 'querystring en stuurde hem dus nooit mee. Wie uit een advertentie of een nieuwsbrief kwam, '
+      + 'verloor zijn herkomst bij het formulier. De reis leest hem nu, keurt hem op dezelfde vorm '
+      + 'als de route (zodat een waarde die daar stil zou wegvallen hier al afvalt) en stuurt hem '
+      + 'mee; de vijf schakels URL → body → route → bewaarde aanvraag → lead staan achter elkaar in '
+      + 'api/test/portefeuille-aanvraag.test.mjs. '
+      + 'WAT ER OVERBLIJFT IS GEEN CODE MAAR EEN WAARDE. De generator kan `campagne=` al in elke '
+      + 'conversielink zetten: `scripts/seo/integreer-conversie.mjs` draagt de vlag `--campagne` en '
+      + 'geeft die door aan `conversieVoor()`. Hij is nooit met een waarde aangeroepen, en dat is '
+      + 'juist: er is geen campagneregister, conversie.mjs schrijft zelf op dat een campagne "nooit '
+      + 'wordt verzonnen", en §28 verbiedt het verzinnen van verkeersgegevens. Een campagnenaam in '
+      + '423 statische pagina\'s zetten zonder lopende campagne zou dus een verzinsel publiceren. '
+      + 'NODIG OM DE SONDE TE SLUITEN: één campagnenaam uit een werkelijk lopende uitgave, en dan '
+      + '`node scripts/seo/integreer-conversie.mjs --campagne <naam>`. Dat bestand valt onder '
+      + 'scripts/seo/** en daarmee buiten dit pakket',
+  },
+
+  'G-daef74dd': {
+    sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop' },
+    bijstelling: 'NAGEMETEN OP 5 DECEMBER 2026 EN DE PLAATS IS SCHERPER DAN DE GROND ZEI. '
+      + '`laatsteKnop()` wordt op twee plekken aangeroepen: in de terugdraaipas en — dat is de '
+      + 'plek die telt — in de AANSLUITpas, waar zij de enige knop kiest die een conversieweg '
+      + 'krijgt. Daardoor blijft een eerdere primaire knop hoger op de pagina naar /energieadvies '
+      + 'of /contact wijzen, en §21 vraagt beoordeling van de primaire ÉN de secundaire CTA. '
+      + 'WAAROM HET HIER NIET IS GEDAAN: `scripts/seo/**` staat uitdrukkelijk buiten het pakket '
+      + '`ingangen`. Het is dus geen externe blokkade en geen omvangskwestie — het is een '
+      + 'eigendomsgrens, en daarom blijft deze regel ZELF_UITVOERBAAR_OPEN in plaats van '
+      + 'EXTERN_GEBLOKKEERD. '
+      + 'DAT DE BROWSERACCEPTATIE DE EIS AL DRAAGT, maakt de reparatie meetbaar zodra zij komt: '
+      + '`scripts/browsertest-paginareis.mjs` meldt per reis "de gevolgde knop is de EERSTE in '
+      + 'documentorde, niet de laatste" en keurt daarnaast ELKE conversieknop op de '
+      + 'contextparameters. Een pas die alle primaire knoppen aansluit, wordt daar dus zichtbaar en '
+      + 'niet alleen in deze tekst',
   },
 };
 
