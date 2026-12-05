@@ -365,8 +365,8 @@ export const METINGEN = [
        integratiecommit van die ronde een voorouder van HEAD is. Dat is waar
        voor alle 203 tegelijk en zegt over een individueel gat niets.
 
-       Gemeten op 5 december 2026: van twaalf nagemeten regels weerspreken
-       ZEVEN die keten. Eén daarvan — queueherstel, §60 post 8 — stond nog
+       Gemeten op 5 december 2026: van dertien nagemeten regels weerspreken
+       ACHT die keten. Eén daarvan — queueherstel, §60 post 8 — stond nog
        helemaal open en is in dit pakket gebouwd.
 
        Hij blokkeert WEL, en op hetzelfde punt als de verantwoording: niet op

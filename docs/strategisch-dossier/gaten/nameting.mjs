@@ -88,6 +88,19 @@ export const SONDESOORTEN_EXTRA = {
     if (rijen.some((r) => !r)) return null;
     return rijen.every((r) => !r.review);
   },
+  /* ──────── WAT EEN REQUIREMENT NIET AANWIJST, is ook een meting ─────────
+     Een gat van de vorm "de functionaliteit bestaat, maar de matrix verbindt
+     haar niet aan dit requirement" gaat niet over code maar over de MATRIX.
+     Deze sonde leest de implementatie-, toets- en bewijsvelden van één
+     requirement en geeft `true` zolang het patroon er in geen van drieën
+     staat. Een onbekend id is NIET GEMETEN. */
+  REQUIREMENT_NOEMT_NIET: ({ id, patroon }) => {
+    const r = REQUIREMENTS.find((x) => x.id === id);
+    if (!r) return null;
+    const velden = [...(r.implementatie || []), ...(r.test || []), String(r.bewijs || '')];
+    const re = new RegExp(patroon);
+    return !velden.some((v) => re.test(String(v)));
+  },
 };
 
 const lees = (pad) => (existsSync(resolve(WORTEL, pad)) ? readFileSync(resolve(WORTEL, pad), 'utf8') : null);
@@ -229,6 +242,37 @@ export const NAMETING = {
       soort: 'CODE',
       pad: 'api/rapport/opvolging.js',
       patroon: 'nietAls:\\s*\\(ctx\\)\\s*=>\\s*geenOntvanger\\(ctx\\)\\s*\\|\\|\\s*\\(ctx\\.geleverd',
+    },
+  },
+  'G-a95b40d7': {
+    uitkomst: 'GAT_STAAT_NOG',
+    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
+    pakket: 'security-en-release',
+    /* DIT GAT GAAT OVER DE MATRIX EN NIET OVER CODE, en dáárom staat het hier
+       en wordt het niet hier gerepareerd: `requirements.mjs` is de centrale
+       matrix, en deze module LEEST haar. Twee pakketten die dezelfde rij
+       bijwerken is precies wat de werkstroomindeling moet voorkomen.
+
+       NAGEMETEN, EN ER IS MEER GEDREVEN DAN HET GAT ZEGT. De negen
+       "Back-up en herstel"-clusters uit de terugmeldketen zijn alle negen
+       nagelopen: zeven bleken gedicht (de ondergrens per onderdeel, de
+       Capacity-vorm uit het product, de 342 profielen in plaats van 5, de
+       dynamische §60-telling, opslagbackup.mjs, herstel-opslaglaag.test.mjs
+       en rollback-git.test.mjs bestaan alle). Queueherstel stond nog open en
+       is in dit pakket gebouwd. Dit is de negende, en hij staat nog. */
+    grond: 'de matrix verbindt de bestaande back-upketen niet aan §60. Nagemeten op 5 december 2026 op '
+      + 'PROD-04 als data: `implementatie` noemt uitsluitend `herstelproef.mjs` en `test` uitsluitend '
+      + '`releasepoorten.test.mjs`, terwijl `scripts/release/opslagbackup.mjs`, '
+      + '`test/herstel-opslaglaag.test.mjs`, `test/rollback-git.test.mjs` en de in CI getoetste '
+      + 'PostgreSQL-keten onder `intelligence/src/ops/` alle bestaan. Het bewijsveld is óók '
+      + 'verouderd: het zegt "zeven onderdelen op HERSTELD 7/7" en "voert geen enkele git-handeling '
+      + 'uit", terwijl de proef vandaag NEGEN onderdelen draait (alle PASS) en er een eigen '
+      + 'rollback-git-toets naast staat. Een lezer van alleen PROD-04 concludeert dat er minder is '
+      + 'dan er is',
+    sonde: {
+      soort: 'REQUIREMENT_NOEMT_NIET',
+      id: 'PROD-04',
+      patroon: 'opslagbackup|ops/backup|rollback-git|herstel-opslaglaag',
     },
   },
   'G-634882c2': {

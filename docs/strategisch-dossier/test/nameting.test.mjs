@@ -110,6 +110,17 @@ describe('de controles vinden iets — op verzonnen regels', () => {
     );
   });
 
+  test('REQUIREMENT_NOEMT_NIET leest de drie velden van één requirement', () => {
+    /* Hij hoort WAAR te zijn op iets wat het requirement niet aanwijst, ONWAAR
+       op iets wat het wél aanwijst, en NIET GEMETEN op een onbekend id. Zonder
+       dat tweede geval zou hij altijd waar zijn en niets meten. */
+    const f = SONDESOORTEN_EXTRA.REQUIREMENT_NOEMT_NIET;
+    assert.equal(f({ id: 'PROD-04', patroon: 'dit-bestand-bestaat-niet-999' }), true);
+    assert.equal(f({ id: 'PROD-04', patroon: 'herstelproef' }), false,
+      'PROD-04 noemt herstelproef.mjs in zijn implementatieveld; dan hoort deze sonde onwaar te zijn');
+    assert.equal(f({ id: 'BESTAAT-99', patroon: 'x' }), null);
+  });
+
   test('CODE_STRIKT laat een naam in een TEKENREEKS niet als code lezen', () => {
     /* De val uit de kop van nameting.mjs, als geval. `publicatiekalender` staat
        in `proces.mjs` uitsluitend in een label en in `materialen.mjs` als
@@ -208,9 +219,9 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     ...boek.indexen.ronde2.map((i) => CLUSTERS[i].leden[0]),
   ]);
 
-  test('de zes gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
+  test('de zeven gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
     const open = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
-    assert.ok(open.length >= 6, `er staan ${open.length} gaten als GAT_STAAT_NOG; dat waren er zes`);
+    assert.ok(open.length >= 7, `er staan ${open.length} gaten als GAT_STAAT_NOG; dat waren er zeven`);
     let uitDeRondes = 0;
     for (const [gat, r] of open) {
       const rij = V.regels.find((x) => x.gat === gat);
@@ -223,8 +234,8 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
       assert.ok(KLASSEN[rij.klasse].open, `${gat} wordt niet als open geteld`);
       if (inRonde12.has(gat)) uitDeRondes += 1;
     }
-    assert.ok(uitDeRondes >= 5,
-      `${uitDeRondes} van de ${open.length} openstaande gaten komen uit ronde 1 of 2. Lager dan vijf `
+    assert.ok(uitDeRondes >= 6,
+      `${uitDeRondes} van de ${open.length} openstaande gaten komen uit ronde 1 of 2. Lager dan zes `
       + 'betekent dat deze module iets anders weerspreekt dan de terugmeldketen');
   });
 

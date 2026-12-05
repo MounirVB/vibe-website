@@ -29,9 +29,9 @@
 
    ──────────────────────── VIER SOORTEN GROND ────────────────────────────────
    `grondsoort` zegt waar de grond VANDAAN komt, want dat bepaalt hoe stevig
-   hij is. Gemeten op 5 december 2026 staat de verdeling op 59 · 197 · 33 · 14 —
-   zij stond op 47 · 209 voordat `gaten/nameting.mjs` twaalf terugmeldregels
-   tegen de code legde en er zeven weersprak:
+   hij is. Gemeten op 5 december 2026 staat de verdeling op 60 · 196 · 33 · 14 —
+   zij stond op 47 · 209 voordat `gaten/nameting.mjs` dertien terugmeldregels
+   tegen de code legde en er acht weersprak:
 
      CODEMETING      — in deze sessie op de code of de artefacten gemeten, met
                        de sonde die die meting in elke run herhaalt.
@@ -40,8 +40,8 @@
                        integratiecommit staat in de historie. Dat is een
                        verwijzing naar een commit, en geen codemeting. DEZE
                        GROND IS DE ZWAKSTE VAN DE VIER, en hoe zwak is gemeten:
-                       van twaalf nagemeten regels weerspraken ZEVEN de keten.
-                       Zie `gaten/nameting.mjs`; de 191 andere staan daar als
+                       van dertien nagemeten regels weerspraken ACHT de keten.
+                       Zie `gaten/nameting.mjs`; de 190 andere staan daar als
                        niet nagemeten geteld, en dat is geen uitspraak over hen.
      DOSSIER         — overgenomen uit `externe-blokkades.md`, dat de 33
                        niet-zelfstandige clusters één voor één aan §26 heeft

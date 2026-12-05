@@ -24,25 +24,39 @@ de integratiecommit van die ronde staat in de historie. De sonde eronder meet of
 tweehonderd regels**, waar voor alle 203 tegelijk, en over een individueel gat
 zegt het niets.
 
-`nameting.mjs` legt twaalf van die regels tegen de code. Gemeten op 5 december
+`nameting.mjs` legt dertien van die regels tegen de code. Gemeten op 5 december
 2026:
 
 | | aantal |
 |---|---|
-| nagemeten | 12 |
-| weerspreken de keten | **7** |
+| nagemeten | 13 |
+| weerspreken de keten | **8** |
 | bevestigen de keten | 5 |
-| niet nagemeten | 191 |
+| niet nagemeten | 190 |
 
-De twaalf zijn GESELECTEERD en geen steekproef: een machinale zoektocht koos de
+De dertien zijn GESELECTEERD en geen steekproef: een machinale zoektocht koos de
 gaten waarvan de eigen toelichting een naam of term noemt die in de gevolgde
-code niet voorkomt. Zeven van twaalf is dus geen schatting voor de 203.
+code niet voorkomt, en daarnaast is de hele laag **Back-up en herstel** (negen
+clusters) van begin tot eind nagelopen. Acht van dertien is dus geen schatting
+voor de 203.
 
-Zes van de zeven staan nog open en zijn bij het pakket belegd dat het onderwerp
-bezit (security-en-release, scheduler-en-actualisatie, negen-commerciele-ingangen
-tweemaal, rapportkwaliteit tweemaal). De zevende — **G-87cb2fd4, queueherstel
-(§60 post 8)** — viel bij geen enkel pakket en is in dit pakket gebouwd:
-`api/rapport/wachtrijstaat.js`, met `api/test/wachtrijherstel.test.mjs` eronder.
+Zeven van de acht staan nog open en zijn bij het pakket belegd dat het onderwerp
+bezit (security-en-release tweemaal, scheduler-en-actualisatie,
+negen-commerciele-ingangen tweemaal, rapportkwaliteit tweemaal). De achtste —
+**G-87cb2fd4, queueherstel (§60 post 8)** — viel bij geen enkel pakket en is in
+dit pakket gebouwd: `api/rapport/wachtrijstaat.js`, met
+`api/test/wachtrijherstel.test.mjs` eronder.
+
+Van die negen Back-up-en-herstelclusters bleken er **zeven gedicht**: de
+ondergrens per onderdeel bestaat, de Capacity-momentopname wordt op de vorm uit
+het product geproefd, de geografische dataversies gaan niet meer over vijf van de
+342 profielen, de §60-telling in de toets is dynamisch geworden,
+`opslagbackup.mjs` bestaat, en `test/herstel-opslaglaag.test.mjs` en
+`test/rollback-git.test.mjs` bestaan beide. De achtste was queueherstel. De
+negende — **G-a95b40d7** — staat nog: PROD-04 wijst geen van die bestanden aan
+en zijn bewijsveld zegt nog "zeven onderdelen op HERSTELD 7/7" terwijl de proef
+negen onderdelen draait. Dat is een wijziging in de CENTRALE matrix en daarom
+belegd, niet hier doorgevoerd.
 
 En de module heeft in dezelfde run één van haar EIGEN regels weerlegd:
 G-fc15bbb3 (§28 Digitale PR) stond er eerst als open, op grond van de tekst van
@@ -201,5 +215,5 @@ tussen tien gelijktijdige worktrees bleek.
 | `eenentwintig.json` | de requirement-id's waarop de analyses zijn gericht |
 | `extern-ronde2.json` | de blokkades die ronde 2 zelf heeft gemeten |
 | `herkomst.mjs` | **de keten**: de brug, de boekhouding, het ontdubbelverlies, de tegenspraken |
-| `nameting.mjs` | **de terugmeldketen nagemeten**: twaalf gaten tegen de code, en per cluster of zijn grond na te meten is |
+| `nameting.mjs` | **de terugmeldketen nagemeten**: dertien gaten tegen de code, en per cluster of zijn grond na te meten is |
 | `../verantwoording.mjs` | **de uitkomst per gat**, met een sonde die in elke run draait |
