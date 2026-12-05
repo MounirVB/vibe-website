@@ -181,16 +181,65 @@ describe('elke grond is navolgbaar', () => {
     }
   });
 
-  test('het aantal nagemeten gronden is niet nul en niet alles', () => {
-    /* Niet nul: dan is de hele classificatie afgeleid van bewijsvelden en erft
-       zij hun veroudering. Niet alles: dan beweert zij meer te hebben gemeten
-       dan er in één sessie te meten valt, en dat zou het onderscheid zinloos
-       maken. */
-    assert.ok(UITSLAG.gemeten_in_deze_sessie >= 5,
-      `slechts ${UITSLAG.gemeten_in_deze_sessie} gronden zijn nagemeten; dan rust de classificatie `
-      + 'vrijwel geheel op bewijsvelden');
-    assert.ok(UITSLAG.gemeten_in_deze_sessie < UITSLAG.geclassificeerd,
-      'elke grond zou in deze sessie zijn nagemeten; controleer dat dat werkelijk zo is');
+  test('elke nagemeten grond draagt een EIGEN, concrete meetverwijzing', () => {
+    /* ========================================================================
+       DEZE HAAK HAD EEN PLAFOND, EN DAT PLAFOND BLOKKEERDE DE EINDSTAND.
+
+       Zij eiste `gemeten_in_deze_sessie < geclassificeerd`: niet álle gronden
+       mochten zijn nagemeten, want "dan beweert zij meer te hebben gemeten dan
+       er in één sessie te meten valt". Die grond was juist toen er twintig
+       gedeeltelijke requirements waren.
+
+       Op 5 december 2026 zijn het er zes, en hebben acht parallelle pakketten
+       elk hun eigen grond nagemeten. Zes van zes is dus niet ongeloofwaardig
+       maar precies de bedoeling — en de haak werd rood op de uitkomst die zij
+       moest bewaken. Dat is in deze repository de vijfde keer dat een toets een
+       AANTAL vastpinde en daarmee de reparatie tegenhield.
+
+       WAT HET PLAFOND WERKELIJK WILDE VOORKOMEN is een BLANKETCLAIM: dat iemand
+       `gemeten_in_deze_sessie: true` over de hele linie zet zonder te meten. Dat
+       is scherper te meten dan met een verhouding, en zonder de eindstand te
+       verbieden:
+
+         · elke meetverwijzing is UNIEK — copy-paste over alle posten valt op;
+         · elke meetverwijzing noemt een CONCREET anker: een pad, een getal of
+           een datum. "gemeten in deze sessie" zonder anker is een woord.
+
+       De ondergrens blijft, maar nu MEESCHALEND. Een vaste 5 zou onhaalbaar
+       worden zodra er minder dan vijf posten over zijn — hetzelfde soort anker
+       als het plafond dat hier net is weggehaald.
+       ====================================================================== */
+    const ondergrens = Math.ceil(UITSLAG.geclassificeerd / 2);
+    assert.ok(UITSLAG.gemeten_in_deze_sessie >= ondergrens,
+      `${UITSLAG.gemeten_in_deze_sessie} van ${UITSLAG.geclassificeerd} gronden zijn nagemeten, `
+      + `ondergrens ${ondergrens}; dan rust de classificatie vrijwel geheel op bewijsvelden en erft `
+      + 'zij hun veroudering');
+
+    const verwijzingen = Object.entries(CLASSIFICATIE)
+      .filter(([, c]) => c.gemeten_in_deze_sessie === true)
+      .map(([id, c]) => [id, String(c.hoe_gemeten || '')]);
+
+    /* UNIEK. Twee posten die woordelijk dezelfde meetverwijzing dragen, zijn
+       niet twee metingen. */
+    const gezien = new Map();
+    for (const [id, h] of verwijzingen) {
+      const sleutel = h.replace(/\s+/g, ' ').trim();
+      assert.ok(!gezien.has(sleutel),
+        `${id} draagt woordelijk dezelfde meetverwijzing als ${gezien.get(sleutel)}; dan is één van `
+        + 'de twee niet afzonderlijk gemeten');
+      gezien.set(sleutel, id);
+    }
+
+    /* CONCREET. Een pad, een getal of een datum — iets wat iemand kan nalopen. */
+    for (const [id, h] of verwijzingen) {
+      const heeftAnker = /[\w./-]+\.(?:mjs|json|md|js|html)/.test(h)
+        || /\b\d{2,}\b/.test(h)
+        || /\b\d{4}-\d{2}-\d{2}\b/.test(h)
+        || /\b\d+ (?:december|november|oktober|september)\b/.test(h);
+      assert.ok(heeftAnker,
+        `${id} zegt gemeten te zijn maar noemt geen pad, geen getal en geen datum; dan is de `
+        + `verwijzing niet na te lopen. Nu: ${JSON.stringify(h.slice(0, 120))}`);
+    }
   });
 
   test('elk genoemd toetsbestand in hoe_gemeten bestaat', () => {
