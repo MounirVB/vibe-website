@@ -128,21 +128,31 @@ export const CLASSIFICATIE = {
     hoe_gemeten: 'scripts/rapport/test/net01-drie-afnemers.test.mjs, 14/14',
   },
   'INIT-01': {
-    reden: 'INTEGRATIE',
-    grond: 'de koppeling aan geografische entiteiten gaat via gemeentenaam en niet via de '
-      + 'entiteitenlaag; de laag bestaat, de aansluiting niet',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De aansluiting is gemaakt in '
+      + 'scripts/rapport/initiatieven-entiteiten.mjs; alle 10 initiatieven in het register krijgen '
+      + 'een EENDUIDIGE gebiedsentiteit (8x GM, 2x PV) en initiatievenVoor() vergelijkt op die '
+      + 'codes in plaats van op een naam. Onderweg is één echt defect gevonden en gerepareerd: een '
+      + 'meegegeven provincienaam ging vóór de provincie van de gemeentecode zelf, waardoor een '
+      + 'Noord-Hollandse regeling als treffer voor Rotterdam terugkwam.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/rapport/test/initiatieven-entiteitkoppeling.test.mjs, 42/42; met de '
+      + 'oude naamvergelijking tijdelijk teruggezet 39/42',
   },
   'SUB-01': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'zes van de zeven regelingen van §20 (Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal) hebben '
-      + 'geen eigen register. De actualiteitscontrole bestaat wél en werkt: de audit meldt per '
-      + 'verlopen uitspraak de erkenning met hersteltermijn.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De zes ontbrekende registers zijn gebouwd in '
+      + 'data/subsidies/regelingen.json (7 regelingen, elk met bron-URL en peildatum) en '
+      + 'scripts/rapport/subsidieregelingen.mjs legt er een keuring, een '
+      + 'toezeggingspoort en een actualiteitscontrole per peildatum op. Het subsidieblad is de '
+      + 'afnemer: zonder afnemer was het register data en geen functionaliteit.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'poort 20 van scripts/seo/audit.mjs gedraaid op 4 december: zes uitspraken, vijf '
-      + 'verlopen met een erkenning die een herstel_voor-datum draagt, één nog geldig. De audit '
-      + 'schrijft NIETS — nul writeFileSync — dus is die erkenning vastgelegde data en geen '
-      + 'zelfdemping.',
+    hoe_gemeten: 'scripts/rapport/test/subsidieregelingen.test.mjs 61/61 en '
+      + 'scripts/rapport/test/module-subsidies.test.mjs 34/34; met de verloopgrendel tijdelijk '
+      + 'uitgezet 53/61. Stand op peildatum 2026-12-05: 2 open, 3 gesloten, 2 niet te beoordelen, '
+      + '0 verlopen, 0 blokkerend.',
   },
   'SEO-03': {
     reden: 'INTEGRATIE',

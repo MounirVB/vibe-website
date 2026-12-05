@@ -266,21 +266,82 @@ export const REQUIREMENTS = [
     id: 'INIT-01', herkomst: 'FC §19', prioriteit: PRIORITEIT.P2,
     beschrijving: 'Local Initiative Intelligence operationeel, gekoppeld aan geografische entiteiten en energieoplossingen',
     acceptatie: 'zes statuswaarden van aangekondigd tot beëindigd; geen fictieve betrokkenheid van Vibe',
-    implementatie: ['scripts/rapport/initiatieven.mjs', 'scripts/rapport/adapters/koop-sru.mjs'],
-    test: ['scripts/rapport/test/initiatieven.test.mjs'],
+    implementatie: [
+      'scripts/rapport/initiatieven.mjs',
+      'scripts/rapport/initiatieven-entiteiten.mjs',
+      'scripts/rapport/adapters/koop-sru.mjs',
+    ],
+    test: [
+      'scripts/rapport/test/initiatieven.test.mjs',
+      'scripts/rapport/test/initiatieven-entiteitkoppeling.test.mjs',
+    ],
     review: null,
-    afhankelijk: ['DATA-02'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'INITIATIEFSTATUS kent 8 waarden (de 6 gevraagde plus AFGEROND en ONBEKEND) en OPLOSSINGEN_PER_SOORT koppelt 11 oplossingen aan initiatiefsoorten; initiatieven.test.mjs meet de poorten. De koppeling aan geografische entiteiten gaat nog via gemeentenaam en niet via de entiteitenlaag',
+    afhankelijk: ['DATA-02'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'INITIATIEFSTATUS kent 8 waarden (de 6 gevraagde plus AFGEROND en ONBEKEND) en '
+      + 'OPLOSSINGEN_PER_SOORT koppelt 11 oplossingen aan initiatiefsoorten; initiatieven.test.mjs '
+      + 'meet de poorten. DE KOPPELING AAN DE ENTITEITENLAAG IS OP 5 DECEMBER 2026 GEMAAKT en het '
+      + 'bewijsveld zei tot die dag terecht dat zij via een gemeentenaam liep. '
+      + 'scripts/rapport/initiatieven-entiteiten.mjs sluit `gebieden/entiteiten.mjs` en '
+      + '`gebieden/resolutie.mjs` aan: alle 10 initiatieven in het register krijgen nu een '
+      + 'EENDUIDIGE gebiedsentiteit met een stabiele identificatie — 8x GM, 2x PV — in plaats van '
+      + 'een naam, en `initiatievenVoor()` vergelijkt op die codes. GEMETEN GROND VOOR DE '
+      + 'ZWAKKE SLEUTEL: over de 342 rijen van data/geo/gemeenten.json is er precies 1 botsing op '
+      + 'de kernnaam (Bergen → GM0373 PV27 en GM0893 PV31); de oude naam-Map gaf daar null. Met '
+      + 'het GEMETEN tweede recordveld `overheidwetgeving:provincienaam` wordt dat EENDUIDIG '
+      + 'GM0893, zonder dat veld blijft het MEERDUIDIG en wordt er NIET gekozen — de redactieregel '
+      + 'noemt dan beide kandidaten. ÉÉN ECHT DEFECT GEVONDEN EN GEREPAREERD: '
+      + "initiatievenVoor({ gemeentecode: '0599', provincie: 'Noord-Holland' }) gaf prb-2025-11430 "
+      + 'als TREFFER voor Rotterdam, want de meegegeven provincienaam ging vóór de provincie van de '
+      + 'gemeentecode zelf. Nu is de gemeentecode de sterke sleutel en wordt de tegenstrijdigheid '
+      + 'gemeld. REGRESSIEBEWIJS: met de oude vergelijking teruggezet 39/42 groen (3 rood), met de '
+      + 'reparatie 42/42 groen. De koppeling bereikt het document: het blad draagt een eigen '
+      + 'kenmerkblok met de identificatie per initiatief, en 1.804 van 1.804 toetsen in '
+      + 'scripts/rapport/test blijven groen.',
   },
   {
     id: 'SUB-01', herkomst: 'FC §20', prioriteit: PRIORITEIT.P2,
     beschrijving: 'Subsidie- en wetgevingsintelligence met actualiteitscontrole',
     acceptatie: 'geen verouderde bedragen of deadlines als actueel; geen gegarandeerde subsidie of compliance geclaimd',
-    implementatie: ['scripts/rapport/module-subsidies.mjs', 'scripts/rapport/module-wetgeving.mjs'],
-    test: ['scripts/rapport/test/wetgeving.test.mjs'],
+    implementatie: [
+      'data/subsidies/regelingen.json',
+      'scripts/rapport/subsidieregelingen.mjs',
+      'scripts/rapport/module-subsidies.mjs',
+      'scripts/rapport/module-wetgeving.mjs',
+    ],
+    test: [
+      'scripts/rapport/test/wetgeving.test.mjs',
+      'scripts/rapport/test/subsidieregelingen.test.mjs',
+      'scripts/rapport/test/module-subsidies.test.mjs',
+    ],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'data/wetgeving/verplichtingen.json draagt 13 verplichtingen; module-subsidies.mjs rekent met SPRILA en sluit 3 rollen uit op een gemeten voorwaarde uit de regeling. De 6 andere regelingen van §20 (Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal) hebben geen eigen register, en de actualiteitscontrole hangt niet aan de scheduler',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'data/wetgeving/verplichtingen.json draagt 13 verplichtingen. DE ZES ONTBREKENDE '
+      + 'REGISTERS ZIJN OP 5 DECEMBER 2026 GEBOUWD: data/subsidies/regelingen.json draagt 7 '
+      + 'regelingen — Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal en SPRILA — en elk draagt een bron '
+      + 'met URL en peildatum. Zes zijn die dag van rvo.nl gelezen; de lokale laag VERWIJST naar '
+      + 'data/initiatieven/initiatieven.json (KOOP SRU, HTTP 200, 30 november 2026) in plaats van '
+      + 'een tweede afschrift te maken, en SPRILA draagt hier geen bedragen maar '
+      + '`bedragen_elders: data/prijzen/prijsstaffels.json`. Gemeten stand op peildatum 2026-12-05: '
+      + '2 ACTUEEL_OPEN, 3 ACTUEEL_GESLOTEN, 2 NIET_TE_BEOORDELEN, 0 VERLOPEN, 0 blokkerend. '
+      + 'DE ACTUALITEITSCONTROLE IS PER REGELING EN TEGEN EEN PEILDATUM: een loket dat OPEN heet '
+      + 'terwijl zijn gemeten sluitingsdatum voorbij is, wordt VERLOPEN, zijn bedragen worden van '
+      + 'het blad weggelaten en het aantal weggelaten bedragen staat erbij; een `erkend_verlopen` '
+      + 'met `herstel_voor` neemt de blokkade weg maar niet de onjuistheid, en vervalt na die '
+      + 'datum — dezelfde vorm als data/seo/vervaldata.json. Nagemeten over de tijd: SPRILA is '
+      + 'ACTUEEL_OPEN op 2026-12-18 en VERLOPEN op 2026-12-19. GEEN GEGARANDEERDE SUBSIDIE: '
+      + 'scanSubsidiegaranties() draagt 6 patronen (S1..S6) met per patroon een proefzin die hem '
+      + 'aantoonbaar laat vuren; gemeten dat de bestaande nalevingspoort W1..W6 van wetgeving.mjs '
+      + 'die zinnen NIET vangt, dus is dit geen dubbelwerk. De poort staat op het register én op '
+      + 'de uitvoer van het blad. De doelgroep is DRIETALLIG: true/false/null waar null NIET '
+      + 'VASTGESTELD betekent — gemeten staan er 3 beslissingen in het register (SPRILA sluit '
+      + 'gemeente uit, DUMAVA noemt gemeente, SVVE noemt vve_bestuurder) en voor elke andere rol '
+      + 'is het antwoord null met de reden. ÉÉN GEMETEN VERLIES VERMEDEN: de rolpoort gaf een '
+      + 'gemeente eerst een LEEG blad omdat SPRILA overheidsinstellingen uitsluit; sinds het blad '
+      + 'zeven regelingen draagt, verbergt dat juist DUMAVA, waarvan de gemeten doelgroep '
+      + 'letterlijk gebouwen van decentrale overheden noemt. De poort is nu per regeling en vijf '
+      + 'toetsen zijn omgedraaid met hun bewaakte eigenschap erbij. REGRESSIEBEWIJS: met de '
+      + 'verloopgrendel in beoordeelRegeling() uitgezet 53/61 groen (8 rood), met de grendel 61/61 '
+      + 'groen. Toetsen: subsidieregelingen.test.mjs 61/61 en module-subsidies.test.mjs 34/34.',
   },
 
   /* ================================================= D · SEO / GEO ======= */

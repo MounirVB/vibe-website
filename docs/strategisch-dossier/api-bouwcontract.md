@@ -109,6 +109,7 @@ sluiting.
 | `scripts/projecten.json` | `scripts/rapport/engine.mjs:74` | runtime |
 | `data/prijzen/prijsstaffels.json` | `scripts/rapport/financieel.mjs:70` | runtime |
 | `data/wetgeving/verplichtingen.json` | `scripts/rapport/wetgeving.mjs:58` | runtime |
+| `data/subsidies/regelingen.json` | `scripts/rapport/subsidieregelingen.mjs:66` | runtime |
 | `data/netbeheerders/transportvormen.json` | `scripts/rapport/netbeheerder-intelligence.mjs:51` | runtime |
 | `data/initiatieven/initiatieven.json` | `scripts/rapport/initiatieven.mjs:72` | runtime |
 | `data/gebiedsprofielen` | `scripts/rapport/gebiedsprofielen/opslag.mjs:40` | runtime, en schrijfdoel |
@@ -202,6 +203,7 @@ Dit is het enige blok dat de poort leest. De tekst erboven is toelichting.
     "data/netbeheerders/transportvormen.json",
     "data/prijzen/prijsstaffels.json",
     "data/seo/publicatiebesluit.json",
+    "data/subsidies/regelingen.json",
     "data/voorbeeld/portefeuille-voorbeeld.csv",
     "data/wetgeving/verplichtingen.json"
   ],

@@ -36,6 +36,25 @@
 import { MODULESTATUS } from './contracten.mjs';
 import { laadPrijzen } from './financieel.mjs';
 import { PRIJSSTATUS } from './contracten.mjs';
+/* ============================================================================
+   DE ZES REGELINGEN DIE GEEN REGISTER HADDEN — SUB-01
+   ----------------------------------------------------------------------------
+   Tot 5 december 2026 droeg dit blad ÉÉN regeling: SPRILA. §20 noemt zeven, en
+   het bewijsveld van SUB-01 zei dat van de zes andere — Flex-e, EIA, SDE++,
+   DUMAVA, SVVE en relevante lokale subsidies — geen eigen register bestond.
+
+   data/subsidies/regelingen.json is dat register en
+   `scripts/rapport/subsidieregelingen.mjs` is zijn keuring en zijn
+   actualiteitscontrole. Dit blad is de afnemer: zonder afnemer is een register
+   data en geen functionaliteit.
+   ========================================================================== */
+import {
+  beoordeelRegelingen, scanSubsidiegaranties, REGELINGSTAND,
+} from './subsidieregelingen.mjs';
+/* De NALEVINGSpoort, niet de subsidiepoort. Het acceptatiecriterium van SUB-01
+   verbiedt beide beloftes, en de twee patroonsets vangen elkaars zinnen niet —
+   zie `klaar()` onderaan. */
+import { scanVerbodenBeweringen } from './wetgeving.mjs';
 
 const NAAM = 'Subsidies en regelingen';
 const SLEUTEL = 'subsidies';
@@ -216,26 +235,46 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
     };
   }
 
-  if (UITGESLOTEN_ROLLEN.has(ctx.rol)) {
-    return {
-      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
-      peildatum: op,
-      waarom:
-        'SPRILA sluit overheidsinstellingen uit — provincie, gemeente, waterschap, ZBO en ' +
-        'openbaar lichaam. U vraagt deze rapportage aan namens een gemeente, dus laten wij de ' +
-        'bedragen weg in plaats van ze voor te houden.',
-    };
-  }
+  /* ======================= DE ROLPOORT IS PER REGELING EN NIET PER BLAD =====
+     HIER STOND EEN VROEGE UITGANG: rol 'gemeente' → het hele blad LEEG, met de
+     reden dat SPRILA overheidsinstellingen uitsluit. Dat was juist zolang dit
+     blad UITSLUITEND SPRILA droeg.
+
+     Sinds het blad zeven regelingen draagt, is dezelfde uitgang een verlies:
+     de gemeten doelgroep van DUMAVA noemt letterlijk 'gebouwen van decentrale
+     overheden' en 'openbare lichamen die door gemeenten, provincies of
+     waterschappen zijn ingesteld'. Een gemeenteambtenaar een leeg blad geven
+     verbergt dan precies de regeling die voor hem is gemaakt.
+
+     DE BESCHERMING BLIJFT, EN DIE IS WAT ZIJ WAS: geen SPRILA-bedrag voor een
+     uitgesloten rol. Zie `sprilaUitgesloten` hieronder — de SPRILA-tabel, de
+     drempels en het registervoorbehoud vervallen dan, met de reden als
+     voorbehoudblok op het blad. De regelingen waarvoor de rol niet is
+     uitgesloten, blijven staan. */
+  const sprilaUitgesloten = UITGESLOTEN_ROLLEN.has(ctx.rol);
+
+  /* DE ZES REGELINGEN WORDEN EERST GEBOUWD, want elke uitgang hieronder moet
+     ze kunnen meenemen. Een SPRILA die wegvalt, maakt de andere zes niet
+     onwaar — en een blad dat op LEEG gaat omdat één van de zeven regelingen
+     buiten haar venster valt, verbergt de zes die er wél staan. */
+  const regelingen = regelingdeel(ctx, opties, op);
 
   let reg;
   try {
     reg = opties.pad ? laadPrijzen(opties.pad) : laadPrijzen();
   } catch (e) {
-    return {
-      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
-      peildatum: op,
+    return klaar({
+      op,
+      blokken: regelingen.blokken,
+      bronnen: regelingen.bronnen,
+      bijlage: regelingen.bijlage,
+      regelingen,
+      /* HET PRIJSREGISTER IS ONLEESBAAR EN DAT BLIJFT EEN REDEN. Hij is niet
+         meer de hele uitkomst: de zes andere regelingen komen uit een ánder
+         register en zijn wel gelezen. */
       waarom: `Het prijsregister is niet te lezen: ${e.message}`,
-    };
+      waarom_soort: 'PRIJSREGISTER_ONLEESBAAR',
+    });
   }
 
   const groep = reg.groepen?.sprila;
@@ -255,6 +294,33 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
       bron_url: groepBronUrl,
       opgehaald: groepGemeten,
     }));
+
+  /* ================= DE SPRILA-UITSLUITING, NU ALS BLOK EN NIET ALS UITGANG */
+  if (sprilaUitgesloten) {
+    return klaar({
+      op,
+      blokken: [
+        {
+          soort: 'voorbehoud',
+          kop: 'SPRILA staat niet op dit blad',
+          tekst:
+            'SPRILA sluit overheidsinstellingen uit — provincie, gemeente, waterschap, ZBO en '
+            + 'openbaar lichaam. U vraagt deze rapportage aan namens een gemeente, dus laten wij de '
+            + 'bedragen van die regeling weg in plaats van ze voor te houden. De regelingen '
+            + 'hieronder sluiten uw organisatievorm niet uit.',
+        },
+        ...regelingen.blokken,
+      ],
+      bronnen: regelingen.bronnen,
+      bijlage: regelingen.bijlage,
+      regelingen,
+      waarom:
+        'SPRILA sluit overheidsinstellingen uit — provincie, gemeente, waterschap, ZBO en '
+        + 'openbaar lichaam. U vraagt deze rapportage aan namens een gemeente, dus laten wij de '
+        + 'bedragen van die regeling weg in plaats van ze voor te houden.',
+      waarom_soort: 'ROL_UITGESLOTEN',
+    });
+  }
 
   if (!rijen.length) {
     /* ======================================================================
@@ -281,31 +347,55 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
       const tot = goedgekeurd.map((p) => p.geldig_tot).filter(Boolean).sort().at(-1) || null;
       const van = goedgekeurd.map((p) => p.geldig_van).filter(Boolean).sort()[0] || null;
       const verlopen = Boolean(tot) && op > tot;
-      return {
-        naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
-        peildatum: op,
-        waarom: verlopen
-          ? 'De bedragen van deze regeling zijn verlopen: zij golden tot en met '
-            + `${tot}, en dit document heeft peildatum ${op}. Wij houden u geen bedrag voor dat `
-            + 'buiten zijn geldigheid valt. Zodra de regeling bij de bron is hermeten, staat het '
-            + 'nieuwe bedrag hier met zijn meetdatum erbij.'
-          : `De bedragen van deze regeling gaan pas gelden vanaf ${van}, en dit document heeft `
-            + `peildatum ${op}. Een bedrag van volgende week is vandaag net zo onbruikbaar als een `
-            + 'bedrag van vorig jaar, dus wij laten het weg.',
+      const waarom = verlopen
+        ? 'De bedragen van deze regeling zijn verlopen: zij golden tot en met '
+          + `${tot}, en dit document heeft peildatum ${op}. Wij houden u geen bedrag voor dat `
+          + 'buiten zijn geldigheid valt. Zodra de regeling bij de bron is hermeten, staat het '
+          + 'nieuwe bedrag hier met zijn meetdatum erbij.'
+        : `De bedragen van deze regeling gaan pas gelden vanaf ${van}, en dit document heeft `
+          + `peildatum ${op}. Een bedrag van volgende week is vandaag net zo onbruikbaar als een `
+          + 'bedrag van vorig jaar, dus wij laten het weg.';
+      return klaar({
+        op,
+        blokken: [
+          /* DE REDEN STAAT OP HET BLAD EN NIET ALLEEN IN HET VELD. Zij was de
+             hele uitkomst toen dit blad één regeling droeg; nu staat zij als
+             blok bóven de zes andere, zodat een lezer ziet dat SPRILA
+             ontbreekt en waarom. */
+          {
+            soort: 'voorbehoud',
+            kop: verlopen
+              ? 'De SPRILA-bedragen staan niet op dit blad: zij zijn verlopen'
+              : 'De SPRILA-bedragen staan niet op dit blad: zij gelden nog niet',
+            tekst: waarom,
+          },
+          ...regelingen.blokken,
+        ],
+        bronnen: regelingen.bronnen,
+        bijlage: regelingen.bijlage,
+        regelingen,
+        waarom,
         waarom_soort: verlopen ? 'VERLOPEN' : 'NOG_NIET_GELDIG',
-        geldig_van: van,
-        geldig_tot: tot,
-      };
+        extra: { geldig_van: van, geldig_tot: tot },
+      });
     }
 
-    return {
-      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
-      peildatum: op,
-      waarom:
-        'Er staat op dit moment geen regeling met vastgestelde bedragen in het register. Dat is ' +
-        'een lege staat met een reden en geen nul: zodra een bedrag is vastgesteld, staat het ' +
-        'hier met dezelfde herkomstregels als de rest van deze rapportage.',
-    };
+    const waarom =
+      'Er staat op dit moment geen regeling met vastgestelde bedragen in het prijsregister. Dat is '
+      + 'een lege staat met een reden en geen nul: zodra een bedrag is vastgesteld, staat het '
+      + 'hier met dezelfde herkomstregels als de rest van deze rapportage.';
+    return klaar({
+      op,
+      blokken: [
+        { soort: 'voorbehoud', kop: 'Er staan geen SPRILA-bedragen in het register', tekst: waarom },
+        ...regelingen.blokken,
+      ],
+      bronnen: regelingen.bronnen,
+      bijlage: regelingen.bijlage,
+      regelingen,
+      waarom,
+      waarom_soort: 'GEEN_VASTGESTELDE_BEDRAGEN',
+    });
   }
 
   const blokken = [
@@ -359,9 +449,338 @@ export function subsidiesModule(feiten, ctx = {}, opties = {}) {
     });
   }
 
-  return {
-    naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken,
-    bronnen: [groep?.bron || 'RVO — SPRILA'],
+  return klaar({
+    op,
+    blokken: [...blokken, ...regelingen.blokken],
+    bronnen: [groep?.bron || 'RVO — SPRILA', ...regelingen.bronnen],
+    bijlage: regelingen.bijlage,
+    regelingen,
+  });
+}
+
+/* ============================================================================
+   DE AFSLUITING — ÉÉN UITGANG MET ÉÉN POORT EROP
+   ----------------------------------------------------------------------------
+   Elke uitgang van dit blad loopt hierlangs, en dat is geen netheid maar de
+   enige manier waarop de toezeggingspoort iets waard is. `module-wetgeving.mjs`
+   doet hetzelfde met `scanVerbodenBeweringen`, en met dezelfde reden erbij:
+   een belofte die in deze module ONTSTAAT, raakt een scan op het register
+   niet.
+
+   EEN BLAD IS LEEG WANNEER ER NIETS OP STAAT, en niet wanneer één van de zeven
+   regelingen wegvalt. Dat verschil is precies wat er met SUB-01 is veranderd:
+   zolang dit blad uitsluitend SPRILA droeg, waren 'SPRILA valt weg' en 'het
+   blad is leeg' hetzelfde — nu niet meer.
+   ========================================================================== */
+function klaar({
+  op, blokken = [], bronnen = [], bijlage = null, regelingen = null,
+  waarom = null, waarom_soort = null, extra = {},
+}) {
+  /* EEN BLAD DAT ALLEEN REDENEN DRAAGT, IS EEN LEEG BLAD. Daarom wordt de
+     inhoud geteld VOORDAT de foutmelding van het subsidieregister erbij komt:
+     anders zou een blad met twee foutmeldingen en nul regelingen op GEREED
+     staan. */
+  const inhoud = blokken.length;
+  const alles = [...blokken];
+  if (regelingen?.fout && inhoud) {
+    alles.push({
+      soort: 'voorbehoud',
+      kop: 'De overige regelingen staan niet op dit blad',
+      tekst: `Het subsidieregister is niet te gebruiken: ${regelingen.fout}`,
+    });
+  }
+
+  const redenen = [waarom, regelingen?.fout ? `Het subsidieregister is niet te gebruiken: ${regelingen.fout}` : null]
+    .filter(Boolean).join(' ');
+
+  const uit = {
+    naam: NAAM,
+    sleutel: SLEUTEL,
+    status: inhoud ? MODULESTATUS.GEREED : MODULESTATUS.LEEG,
+    blokken: inhoud ? alles : [],
+    bronnen: inhoud ? [...new Set(bronnen.filter(Boolean))] : [],
     peildatum: op,
+    ...(redenen ? { waarom: redenen } : {}),
+    ...(waarom_soort ? { waarom_soort } : {}),
+    ...(bijlage && inhoud ? { bijlage } : {}),
+    ...extra,
+  };
+
+  /* ======================= TWEE POORTEN OP DE EIGEN UITVOER =================
+     Het acceptatiecriterium van SUB-01 noemt er twee: "geen gegarandeerde
+     subsidie OF COMPLIANCE geclaimd". Dat zijn twee verschillende beloftes en
+     dus twee poorten:
+
+       scanSubsidiegaranties   S1..S6 — een toezegging over een subsidie
+       scanVerbodenBeweringen  W1..W6 — een uitspraak over naleving
+
+     ZIJ VANGEN ELKAARS ZINNEN NIET. Gemeten: 'u krijgt de subsidie zodra u
+     aanvraagt' komt door alle zes W-patronen heen, en 'uw pand voldoet aan de
+     wet' door alle zes S-patronen. Eén van de twee hier aanroepen zou de helft
+     van het criterium onbewaakt laten.
+
+     Een lijst bevindingen; leeg is schoon. Vuurt een van de twee, dan gaat het
+     blad eruit en staat de bevinding in de reden — een belofte doorlaten is
+     erger dan een leeg blad. */
+  const bevindingen = [
+    ...scanSubsidiegaranties({ blokken: uit.blokken, bijlage: uit.bijlage }, 'module-subsidies'),
+    ...scanVerbodenBeweringen({ blokken: uit.blokken, bijlage: uit.bijlage }, 'module-subsidies'),
+  ];
+  if (bevindingen.length) {
+    return {
+      naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
+      peildatum: op,
+      waarom:
+        'Dit blad is tegengehouden door de eigen controle op subsidietoezeggingen en '
+        + 'nalevingsbeweringen: '
+        + `${bevindingen.map((b) => `${b.code} op ${b.pad} ("${b.tekst}") — ${b.waarom}`).join('; ')}.`,
+      waarom_soort: 'TOEZEGGING_GEBLOKKEERD',
+    };
+  }
+
+  if (regelingen) {
+    uit.regelingen = {
+      versie: regelingen.versie,
+      peildatum: regelingen.peildatum,
+      aantallen: regelingen.aantallen,
+      verlopen: regelingen.verlopen,
+      uitgesloten: regelingen.uitgesloten,
+      fout: regelingen.fout,
+    };
+  }
+  return uit;
+}
+
+/* ============================================================================
+   DE ZES REGELINGEN OP HET BLAD
+   ----------------------------------------------------------------------------
+   DE TABEL TELT, DE BIJLAGE VERTELT. Dat is de gemeten les uit
+   `module-wetgeving.mjs`: daar zette de eerste opzet alle open punten per
+   verplichting in één tabelcel, en de langste cel werd 947 tekens. De
+   doelgroepomschrijving van DUMAVA is 340 tekens; die hoort niet in een cel
+   van een tabel met vier kolommen. Op het kernblad staan dus korte, harde
+   feiten — stand, periode, meetdatum — en de omschrijvingen staan in de
+   bijlage.
+
+   EEN VERLOPEN REGELING LEVERT GEEN BEDRAGEN. `beoordeelRegelingen()` laat ze
+   al weg en zegt hoeveel; dit blad noemt dat getal, want een weglating zonder
+   telling is een stille bewering dat er niets was.
+   ========================================================================== */
+const datumNl = (iso) => {
+  if (!iso) return null;
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+
+function bedragTekst(b) {
+  if (b.soort === 'PERCENTAGE') return `${new Intl.NumberFormat('nl-NL').format(b.waarde)}%`;
+  return euro(b.waarde);
+}
+
+function periodeTekst(u) {
+  if (u.open_van && u.open_tot) return `${datumNl(u.open_van)} t/m ${datumNl(u.open_tot)}`;
+  if (u.open_tot) return `tot en met ${datumNl(u.open_tot)}`;
+  if (u.open_van) return `vanaf ${datumNl(u.open_van)}`;
+  return 'niet gemeten';
+}
+
+function regelingdeel(ctx, opties, op) {
+  let uitkomst;
+  try {
+    uitkomst = beoordeelRegelingen({
+      peildatum: op,
+      rol: ctx.rol || null,
+      register: opties.subsidieregister || null,
+      pad: opties.subsidiepad || null,
+    });
+  } catch (e) {
+    /* GEEN STILTE, EN OOK GEEN BLAD DAT ALLEEN UIT REDENEN BESTAAT. De fout
+       gaat als `fout` terug; `klaar()` zet hem als voorbehoud op het blad
+       zodra er inhoud is om hem bij te zetten, en laat het blad LEEG met de
+       reden wanneer er niets anders is. Een blad met twee foutmeldingen en
+       nul regelingen is geen gevuld blad. */
+    return {
+      blokken: [],
+      bronnen: [],
+      bijlage: null,
+      versie: null,
+      peildatum: op,
+      aantallen: null,
+      verlopen: [],
+      uitgesloten: [],
+      fout: e.message,
+    };
+  }
+
+  /* WAT ER NIET OP HET BLAD KOMT, EN WAAROM. Drie categorieën en elk met een
+     eigen behandeling:
+       · rol UITGESLOTEN  → niet in de tabel, wel bij naam genoemd
+       · VERLOPEN         → wel in de tabel met de stand, maar zonder bedragen
+       · SPRILA           → staat al in zijn eigen tabel hierboven */
+  const uitgesloten = uitkomst.uitkomsten.filter((u) => u.rol_past === false);
+  const tonen = uitkomst.uitkomsten.filter((u) => u.rol_past !== false && u.sleutel !== 'sprila');
+  const verlopen = uitkomst.uitkomsten.filter((u) => u.stand === REGELINGSTAND.VERLOPEN);
+
+  const blokken = [];
+  if (tonen.length) {
+    blokken.push({
+      soort: 'tabel',
+      kop: 'Regelingen waarnaar het waard is te kijken',
+      kolommen: ['Regeling', 'Stand van het loket', 'Aanvraagperiode', 'Bron gelezen op'],
+      rijen: tonen.map((u) => [
+        u.afkorting || u.naam,
+        u.stand_label,
+        periodeTekst(u),
+        datumNl(u.bron?.opgehaald) || 'onbekend',
+      ]),
+      voet:
+        `Beoordeeld tegen peildatum ${op}; register ${uitkomst.versie}, opgesteld `
+        + `${uitkomst.opgesteld}${uitkomst.dagen_oud === null ? '' : ` (${uitkomst.dagen_oud} dagen vóór deze peildatum)`}. `
+        + 'Een gesloten loket staat er met opzet bij: weten dat een ronde voorbij is, is iets anders '
+        + 'dan niet weten dat de regeling bestaat. Wat elke regeling vraagt en van wie, staat in de '
+        + 'technische bijlage.',
+    });
+  }
+
+  /* DE BEDRAGEN PER EENHEID, met per regel de bron en de peildatum ernaast —
+     dezelfde eis die de SPRILA-drempels hierboven dragen. */
+  const bedragregels = tonen.flatMap((u) => (u.bedragen || []).map((b) => ({
+    label: `${u.afkorting || u.naam} — ${b.wat}`,
+    waarde: bedragTekst(b),
+    herkomst: 'VASTGESTELD_FEIT',
+    bron: u.bron?.naam || null,
+    bron_url: u.bron?.url || null,
+    opgehaald: u.bron?.opgehaald || null,
+  })));
+  if (bedragregels.length) {
+    blokken.push({
+      soort: 'kenmerken',
+      kop: 'Wat deze regelingen per eenheid uitkeren',
+      regels: bedragregels,
+    });
+  }
+
+  if (verlopen.length) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: `${verlopen.length === 1 ? 'Eén regeling draagt' : `${verlopen.length} regelingen dragen`} een uitspraak die niet meer actueel is`,
+      tekst:
+        verlopen
+          .map((u) => `· ${u.afkorting || u.naam}: ${u.stand_waarom} `
+            + `${u.bedragen_weggelaten ? `De ${u.bedragen_weggelaten} gemeten bedragen zijn van dit blad weggelaten.` : 'Er stonden geen bedragen bij.'}`)
+          .join('\n')
+        + '\n\nWij laten zo\'n bedrag met opzet weg in plaats van het te tonen: een bedrag dat bij '
+        + 'een verstreken termijn hoort, leest als een bedrag van vandaag.',
+    });
+  }
+
+  if (uitgesloten.length) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: `${uitgesloten.length === 1 ? 'Eén regeling sluit' : `${uitgesloten.length} regelingen sluiten`} uw organisatievorm uit`,
+      tekst: uitgesloten.map((u) => `· ${u.afkorting || u.naam}: ${u.rol_waarom}`).join('\n'),
+    });
+  }
+
+  if (blokken.length) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: 'Wat hierboven NIET staat',
+      tekst: uitkomst.geen_garantie,
+    });
+  }
+
+  const bijlage = tonen.length ? {
+    blokken: [
+      {
+        soort: 'tabel',
+        kop: 'Per regeling: voor wie zij is en waar wij het hebben gelezen',
+        kolommen: ['Regeling', 'Voor wie de bron haar bedoelt', 'Vindplaats'],
+        rijen: tonen.map((u) => [
+          u.naam,
+          u.doelgroep,
+          [u.bron?.url, u.bron?.opgehaald].filter(Boolean).join(' · ') || '—',
+        ]),
+        /* NIET "LETTERLIJK VAN DE BRON", en dat is een licentiegrens en geen
+           bescheidenheid. `RECHTEN.rvo_subsidies` zegt: "Overgenomen zijn de
+           BEDRAGEN uit een gepubliceerde subsidieregeling, niet de
+           paginatekst." Een doelgroepomschrijving als citaat opvoeren zou het
+           gebruiksrecht oprekken dat hier is vastgelegd. De omschrijving is
+           dus ONZE weergave van een gemeten gegeven, en dat staat erbij. */
+        voet:
+          'Deze doelgroepomschrijvingen zijn onze weergave van wat de bron over haar doelgroep '
+          + 'zegt, en geen citaat: het vastgelegde gebruiksrecht op deze bron gaat over de '
+          + 'bedragen uit een gepubliceerde regeling en niet over de paginatekst. De grond per '
+          + 'regeling staat in data/subsidies/regelingen.json. Of uw organisatie binnen de '
+          + 'omschrijving valt, stelt deze rapportage niet vast — lees daarvoor de regeling zelf '
+          + 'via de vindplaats hiernaast. Van de lokale en provinciale regelingen staan het '
+          + 'publicatiekenmerk, de publicatiedatum en de directe link per bekendmaking op het '
+          + 'blad "Wat er in dit gebied speelt"; dat is de voorwaarde die de bron van die '
+          + 'bekendmakingen stelt.',
+      },
+      /* WAT ER NIET IS GEMETEN, PER REGELING. Dit is geen bijzaak: een lezer
+         die een percentage ziet en geen maximum, moet kunnen zien dat het
+         maximum niet op de gelezen pagina stond — en niet dat er geen maximum
+         is. */
+      ...(tonen.some((u) => (u.niet_gemeten || []).length)
+        ? [{
+          soort: 'tabel',
+          kop: 'Wat wij per regeling NIET hebben kunnen meten',
+          kolommen: ['Regeling', 'Niet gemeten'],
+          rijen: tonen
+            .filter((u) => (u.niet_gemeten || []).length)
+            .map((u) => [u.afkorting || u.naam, u.niet_gemeten.join(' · ')]),
+          voet:
+            'Een niet gemeten gegeven staat in het register op null en niet op nul. Dat verschil '
+            + 'staat hier omdat het de lezer naar een andere handeling stuurt: een ontbrekende '
+            + 'meting vraagt een blik op de bron, een bedrag van nul vraagt dat niet.',
+        }]
+        : []),
+      ...(tonen.some((u) => u.budget)
+        ? [{
+          soort: 'tabel',
+          kop: 'Budget en budgetstand per regeling',
+          kolommen: ['Regeling', 'Budget', 'Stand per', 'Toelichting'],
+          rijen: tonen.filter((u) => u.budget).map((u) => [
+            u.afkorting || u.naam,
+            u.budget.totaal === null ? 'niet gemeten' : euro(u.budget.totaal),
+            u.budget.stand_per ? datumNl(u.budget.stand_per) : 'niet gemeten',
+            u.budget.toelichting || '—',
+          ]),
+          voet:
+            'Een budgetstand verandert per dag. Zonder de datum ernaast is niet te zien of u naar '
+            + 'vorige week of naar vorig jaar kijkt, en daarom staat die kolom er. Een overtekend '
+            + 'budget betekent dat er meer is aangevraagd dan er beschikbaar is.',
+        }]
+        : []),
+      ...(tonen.some((u) => u.wijziging_aangekondigd)
+        ? [{
+          soort: 'kenmerken',
+          kop: 'Aangekondigde wijzigingen',
+          regels: tonen.filter((u) => u.wijziging_aangekondigd).map((u) => ({
+            label: `${u.afkorting || u.naam} — per ${datumNl(u.wijziging_aangekondigd.per)}`,
+            waarde: u.wijziging_aangekondigd.wat,
+            herkomst: 'VASTGESTELD_FEIT',
+            bron: u.bron?.naam || null,
+            bron_url: u.wijziging_aangekondigd.bron || u.bron?.url || null,
+            opgehaald: u.bron?.opgehaald || null,
+          })),
+        }]
+        : []),
+    ],
+  } : null;
+
+  return {
+    blokken,
+    bronnen: tonen.map((u) => u.bron?.naam).filter(Boolean),
+    bijlage,
+    versie: uitkomst.versie,
+    opgesteld: uitkomst.opgesteld,
+    peildatum: uitkomst.peildatum,
+    aantallen: uitkomst.aantallen,
+    verlopen: verlopen.map((u) => u.sleutel),
+    uitgesloten: uitgesloten.map((u) => u.sleutel),
+    fout: null,
   };
 }
