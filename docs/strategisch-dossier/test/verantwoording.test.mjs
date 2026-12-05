@@ -251,6 +251,17 @@ describe('de sondes · drietallig en werkelijk uitgevoerd', () => {
     assert.equal(SONDESOORTEN.AFWEZIG_IN_CODE({ pad, patroon: 'ditStaatErNiet12345' }), true);
   });
 
+  test('BESTAAT_NIET is de spiegel van BESTAAT, en zij is niet overbodig', () => {
+    /* Een open gat van de vorm "deze module bestaat niet" heeft een sonde nodig
+       die WAAR is zolang het gat er is. Met BESTAAT zou die regel altijd onwaar
+       lezen en als tegenstrijdig worden gemeld — een poort die rood staat op een
+       correcte stand. Gemeten: dat gebeurde bij G-1940069e. */
+    assert.equal(SONDESOORTEN.BESTAAT({ pad: 'docs/strategisch-dossier/verantwoording.mjs' }), true);
+    assert.equal(SONDESOORTEN.BESTAAT_NIET({ pad: 'docs/strategisch-dossier/verantwoording.mjs' }), false);
+    assert.equal(SONDESOORTEN.BESTAAT_NIET({ pad: 'bestaat/echt/niet.mjs' }), true);
+    assert.equal(RONDE3_SET['G-1940069e'].sonde.soort, 'BESTAAT_NIET');
+  });
+
   test('AFWEZIG_IN_TEKST leest een document zoals het er staat', () => {
     /* Voor een .md of .json is "commentaar eruit" zinloos en soms schadelijk:
        `zonderCommentaar()` haalt een blokcommentaar weg, en in een document kan
@@ -395,6 +406,30 @@ describe('de verantwoording loopt gelijk op met de registers', () => {
       assert.match(c.sha, /^[0-9a-f]{8}$/, `ronde ${ronde} draagt geen leesbare sha`);
       assert.notEqual(draaiSonde({ soort: 'COMMIT', sha: c.sha }), false,
         `de integratiecommit van ronde ${ronde} (${c.sha}) is geen voorouder van HEAD`);
+    }
+  });
+
+  test('twee terugmeldingen van ronde 3 bleken bij nameting ACHTERHAALD', () => {
+    /* HET PUNT VAN DEZE HELE MODULE, in twee gevallen hard te maken.
+
+       G-b6bdba8e ("geen opvolgpaneel in het beheerscherm") en G-1b74a6e4 ("de
+       subsidieberekening is onbereikbaar") stonden in het ronde-3-register als
+       open. Beide waren toen al gedicht: het paneel sinds 899440c4 (4 december
+       09:48), het subsidieveld sinds fbb62bc5 (4 december 00:36) — en het
+       register is om 10:26 geschreven. De terugmeldingen gaven een
+       EIGENDOMSreden ("beheer/** staat in de verbodenlijst") en hadden de code
+       niet gemeten.
+
+       Deze toets houdt vast DAT die twee zijn omgezet, met hun commit erbij.
+       Zonder hem zou een volgende ronde ze opnieuw als open werk lezen. */
+    for (const [id, sha] of [['G-b6bdba8e', '899440c4'], ['G-1b74a6e4', 'fbb62bc5']]) {
+      const r = V.regels.find((x) => x.gat === id);
+      assert.ok(r, `${id} staat niet in de verantwoording`);
+      assert.equal(r.klasse, 'AANTOONBAAR_OPGELOST',
+        `${id} staat op ${r.klasse}; hij is in deze sessie op de code gemeten als gedicht`);
+      assert.equal(r.commit, sha);
+      assert.equal(r.grondsoort, 'CODEMETING');
+      assert.equal(r.sonde_uitslag, true, `de sonde van ${id} bevestigt de reparatie niet`);
     }
   });
 

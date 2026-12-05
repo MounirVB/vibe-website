@@ -220,6 +220,11 @@ export const SONDESOORTEN = {
     return gezien === 0 ? null : true;
   },
   BESTAAT: ({ pad }) => existsSync(resolve(WORTEL, pad)),
+  /* De spiegel, en zij is niet overbodig. Een open gat van de vorm "deze module
+     bestaat niet" heeft een sonde nodig die WAAR is zolang het gat er is. Met
+     `BESTAAT` zou die regel altijd onwaar lezen en als tegenstrijdig worden
+     gemeld — een poort die rood staat op een correcte stand. */
+  BESTAAT_NIET: ({ pad }) => !existsSync(resolve(WORTEL, pad)),
   COMMIT: ({ sha }) => {
     /* ONTHOUDEN PER SHA. Tweehonderd regels verwijzen naar drie
        integratiecommits; zonder deze cache start dit script git tweehonderd
@@ -553,65 +558,110 @@ export const RONDE3_SET = {
   { soort: 'BESTAAT', pad: 'intelligence/src/analytics/gsc.ts' }),
 
   'G-e5e7a550': BELEGD('rapportkwaliteit', 'het type corporatiebezit staat in de publieke keuzelijst maar '
-    + 'eindigt onvermijdelijk op ONVOLDOENDE_DATA: de aanvraagreis verzamelt geen objectlijst'),
+    + 'eindigt onvermijdelijk op ONVOLDOENDE_DATA: de aanvraagreis verzamelt geen objectlijst. Gemeten '
+    + 'op 5 december: de aanvraagroute kent het woord corporatiebezit niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'api/rapport/aanvraag.js', patroon: 'corporatiebezit' }),
 
   'G-45e6ee0e': BELEGD('rapportkwaliteit', 'bij entiteit portefeuille draaien de modules van niveau 2, '
-    + 'niveau 3 en de offertevoorbereiding niet; nietBijEntiteit zet ze uit'),
+    + 'niveau 3 en de offertevoorbereiding niet: nietBijEntiteit zet ze uit, gemeten op 5 december',
+  { soort: 'CODE', pad: 'scripts/rapport/modules.mjs', patroon: 'nietBijEntiteit[^\\n]*portefeuille' }),
 
   'G-1259d19d': BELEGD('rapportkwaliteit', 'er wordt geen rapportagedocument voor niveau 2 en niveau 3 '
-    + 'gerenderd; businesscase() heeft geen renderende afnemer'),
+    + 'gerenderd: businesscase() heeft geen renderende afnemer, en de renderlaag noemt haar niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/render.mjs', patroon: 'businesscase' }),
 
   'G-a1e5df68': BELEGD('negen-commerciele-ingangen', 'de publieke conversieflow kan geen '
-    + 'portefeuillerapportage aanvragen: de aanvraagreis kent geen veld om de objectlijst aan te leveren'),
+    + 'portefeuillerapportage aanvragen: de aanvraagreis kent geen veld om de objectlijst aan te '
+    + 'leveren. Gemeten: portefeuille_csv komt in de publieke aanvraagpagina niet voor',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'aanvraag/aanvraag.js', patroon: 'portefeuille_csv' }),
 
   'G-87978fa9': BELEGD('geo-seo-datalaag', 'de gebiedskansen van bedrijventerreinen en de objectkansen zijn '
-    + 'twee registers zonder verbinding; de koppeling vraagt een terreinfeit in het feitenobject'),
+    + 'twee registers zonder verbinding: de koppeling vraagt een terreinfeit in het feitenobject, en de '
+    + 'engine die dat object bouwt kent het woord terrein niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/engine.mjs', patroon: 'terrein' }),
 
   'G-e24bb945': BELEGD('rapportkwaliteit', 'de vier uitkomsten van de financiële as worden nergens '
     + 'toegekend, want er is geen vastgestelde rendabiliteitsstaffel in deze boom'),
 
-  'G-9630a74b': BELEGD('rapportkwaliteit', 'het perspectief Woningcorporatie van §67 is niet gemeten en er '
-    + 'is geen corporatiespecifieke invulling'),
+  /* HALF GEDICHT, en de grond is daarop aangepast. Het cluster heeft twee
+     helften: het perspectief METEN en een corporatiespecifieke invulling
+     BOUWEN. De eerste helft staat er: commerciele-acceptatie.md draagt een
+     eigen paragraaf "De woningcorporatie". De tweede niet. Zou de grond hier
+     nog "niet gemeten" zeggen, dan laat zij werk zien dat gedaan is. */
+  'G-9630a74b': BELEGD('rapportkwaliteit', 'het perspectief Woningcorporatie van §67 IS gemeten -- '
+    + 'commerciele-acceptatie.md draagt er een eigen paragraaf voor -- maar een corporatiespecifieke '
+    + 'invulling (bijvoorbeeld een labelverdeling over het bezit als eigen uitkomst) bestaat niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/modules.mjs', patroon: 'labelverdeling' }),
 
-  'G-b6bdba8e': BELEGD('feature-flags-en-dashboard', 'er is geen opvolgpaneel in het beveiligde '
-    + 'beheerscherm; het paneel hoort in beheer/ en dat is dashboardgebied'),
+  /* NAGEMETEN EN GEDICHT, terwijl de terugmelding van ronde 3 het tegendeel
+     zei. Die terugmelding gaf als reden dat `beheer/**` in de verbodenlijst
+     stond -- een EIGENDOMSvraag -- en keek niet naar de code. Gemeten op de
+     commitdatum: vóór 899440c4 (4 december 09:48) kwam het woord `opvolging`
+     nul keer in beheer/beheer.js voor; het ronde-3-register is om 10:26
+     geschreven, dus was het al verouderd toen het werd opgeschreven.
+     Dit is precies waarom een regel hier een sonde draagt. */
+  'G-b6bdba8e': OPGELOST('het beheerscherm draagt een opvolgpaneel: beheer/beheer.js haalt '
+    + '/niveaus/:id/opvolging op en rendert "Commerciële opvolging" met de open, wachtende en '
+    + 'geblokkeerde acties plus een knop per actie. Gemeten: vóór deze commit nul voorkomens van '
+    + '`opvolging` in dat bestand',
+  '899440c4', { soort: 'CODE', pad: 'beheer/beheer.js', patroon: '/opvolging' }),
 
   'G-1940069e': BELEGD('geo-seo-datalaag', 'er is geen GA4-integratiecontract: geen Data API-client, geen '
-    + 'methodenaam en geen testadapter. Een testadapter is lokaal werk en dus geen externe blokkade'),
+    + 'methodenaam en geen testadapter. Een testadapter is lokaal werk en dus geen externe blokkade. '
+    + 'Gemeten: er is geen clientmodule in de analyticsmap',
+  { soort: 'BESTAAT_NIET', pad: 'scripts/seo/analytics/ga4.mjs' }),
 
   'G-28c7f5da': BELEGD('geo-seo-datalaag', 'vooraf berekende gebiedsprofielen bestaan voor 1 van de 10 door '
     + '§14 gevraagde entiteitssoorten'),
 
   'G-577352c5': BELEGD('rapportkwaliteit', 'de financiële buitendeur en de klantregel-witte-lijst hebben '
-    + 'geen productieaanroeper; de juiste aanroeper is de laag die een klantdocument rendert'),
+    + 'geen productieaanroeper: de juiste aanroeper is de laag die een klantdocument rendert, en die '
+    + 'noemt maakKlantregel() niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/render.mjs', patroon: 'maakKlantregel' }),
 
   'G-2a00ccd8': BELEGD('rapportkwaliteit', 'de documentgeneratie wordt niet hergebruikt voor een '
-    + 'offertedocument; er wordt geen offerte gerenderd'),
+    + 'offertedocument: de uitgiftelaag kent het woord offerte niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/uitgifte.mjs', patroon: 'offerte' }),
 
   'G-d66f1eae': BELEGD('mutatieklassen', 'de HTTP-toets stuurt zelf de defecte dealvorm en kijkt '
     + 'overdracht.deal nooit na, en er is geen offertemodule in de mutatieklassen',
   { soort: 'AFWEZIG_IN_CODE', pad: 'api/test/intern-niveaus.test.mjs', patroon: 'overdracht\\.deal' }),
 
   'G-13e0d5a5': BELEGD('geo-seo-datalaag', 'de lokale EP-Online-adapter bestaat niet: `adapter: null` staat '
-    + 'in het integratiebeheer, en een lokale adapter met testantwoorden is zelfstandig uitvoerbaar'),
+    + 'in het integratiebeheer, en een lokale adapter met testantwoorden is zelfstandig uitvoerbaar',
+  { soort: 'CODE', pad: 'scripts/rapport/integratiebeheer.mjs', patroon: 'adapter:\\s*null' }),
 
   'G-b1b4f005': BELEGD('browseracceptatie-en-firefox', 'er is geen browseracceptatie op de '
-    + 'property-uitkomst; een reis start een eigen server en schrijft rapportopslag'),
+    + 'property-uitkomst; een reis start een eigen server en schrijft rapportopslag. Gemeten: het '
+    + 'twaalf-reizenscript noemt de property-uitkomst niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/browsertest-twaalf.mjs', patroon: 'property' }),
 
-  'G-bba68675': BELEGD('rapportkwaliteit', 'somPotentieel() heeft nul productie-aanroepers; de functie die '
-    + 'het oorspronkelijke criterium draagt is onbereikbaar'),
+  'G-bba68675': BELEGD('rapportkwaliteit', 'somPotentieel() heeft nul productie-aanroepers: de functie die '
+    + 'het oorspronkelijke criterium "geen dakoppervlak twee keer toegerekend" afdwingt, wordt door de '
+    + 'portefeuillelaag niet aangeroepen',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/portefeuille.mjs', patroon: 'somPotentieel' }),
 
   'G-0f9bad77': BELEGD('feature-flags-en-dashboard', 'drie van de twaalf niveau-1-producten staan in de '
-    + 'conversielaag uit: bedrijventerrein, portefeuille en appartementen'),
+    + 'conversielaag uit: bedrijventerrein, portefeuille en appartementen. Gemeten op 5 december: drie '
+    + 'posten in het vlaggenbestand staan op aan:false',
+  { soort: 'TEKST', pad: 'data/seo/vlaggen.json', patroon: '"aan":\\s*false' }),
 
   'G-49693421': BELEGD('rapportkwaliteit', 'er zijn geen voorbeelden van de overgang tussen de drie '
     + 'rapportageniveaus; een voorbeeld vraagt een dossier met aangeleverde niveau-2-gegevens'),
 
   'G-812de74b': BELEGD('rapportkwaliteit', 'geen toets in de bundels van NIV-01 raakt bedrijventerrein, '
-    + 'vve, industrie, logistiek, supermarkt, winkelcentrum of corporatiebezit'),
+    + 'vve, industrie, logistiek, supermarkt, winkelcentrum of corporatiebezit',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/test/rapport.test.mjs', patroon: 'bedrijventerrein' }),
 
-  'G-1b74a6e4': BELEGD('initiatieven-en-subsidies', 'de subsidieberekening is onbereikbaar: '
-    + 'subsidiebedrag() eist invoer.bedrijfsgrootte en geen productiecode levert dat veld'),
+  /* OOK GEDICHT, en ook met een terugmelding die achterliep. De configuratie
+     van de interne route geeft `bedrijfsgrootte` sinds fbb62bc5 (4 december
+     00:36) door, en de route geeft het subsidiebedrag terug. De koptekst in
+     businesscase.mjs schrijft dat zelf in de verleden tijd: "was tot deze ronde
+     niet eens TE berekenen". */
+  'G-1b74a6e4': OPGELOST('de subsidieberekening is bereikbaar: de configuratie van de interne '
+    + 'niveauroute geeft bedrijfsgrootte door uit de aanvraagbody, en het antwoord draagt het '
+    + 'subsidiebedrag als eigen post (null zolang het niet is vastgesteld, en null is hier niet nul)',
+  'fbb62bc5', { soort: 'CODE', pad: 'api/rapport/intern-niveaus.js', patroon: 'bedrijfsgrootte: body\\.bedrijfsgrootte' }),
 
   'G-c37d9474': BELEGD('initiatieven-en-subsidies', 'er is geen reviewbewijs en geen commerciële '
     + 'acceptatie van de GEVULDE toestand van INIT-01; de beoordeling zelf vraagt een mens',
@@ -625,16 +675,29 @@ export const RONDE3_SET = {
     + 'automatisch wordt ververst, terwijl het integratiebeheer dagelijkse verversing claimt'),
 
   'G-8585b073': BELEGD('browseracceptatie-en-firefox', 'er is geen browserreis voor het Dashboard terwijl '
-    + '§64 die op desktop én mobiel eist'),
+    + '§64 die op desktop én mobiel eist. Gemeten: het twaalf-reizenscript navigeert niet naar het '
+    + 'beheerscherm',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/browsertest-twaalf.mjs', patroon: '/beheer/' }),
 
   'G-d28d3bd4': BELEGD('negen-commerciele-ingangen', 'er is geen acceptatiemeting van de opvolging over de '
-    + 'werkelijke keten'),
+    + 'werkelijke keten. Gemeten op 5 december: de demonstratie doet nog uitsluitend een GET op '
+    + '/opvolging en drukt drie aantallen af, en geen van de drie browserreizen raakt de opvolging',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/browsertest-twaalf.mjs', patroon: 'opvolging' }),
 
   'G-980d850b': BELEGD('feature-flags-en-dashboard', '"Volgende geplande synchronisatie" en '
-    + '"Beveiligingsstatus" bestaan nergens als grootheid, terwijl §42 ze op het operationele dashboard vraagt'),
+    + '"Beveiligingsstatus" bestaan nergens als grootheid, terwijl §42 ze op het operationele dashboard '
+    + 'vraagt. Gemeten: het woord beveilig komt in de dashboard-API niet voor',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'api/rapport/beheer.js', patroon: 'beveilig' }),
 
+  /* HET MECHANISME IS GEBOUWD, DE INHOUD NIET GEREPAREERD, en de sonde meet de
+     tweede helft. Gemeten op 5 december staat er drie keer letterlijk "Het
+     loket is open tot 16 oktober 2026" op een pagina die op 5 december wordt
+     gelezen. Deze sonde wordt onwaar zodra die zin verdwijnt, en dan hoort deze
+     regel opnieuw te worden gewogen. */
   'G-bcde8858': BELEGD('initiatieven-en-subsidies', 'het vervalmechanisme is gebouwd en groen, maar de '
-    + 'INHOUD is niet gerepareerd: /subsidies presenteert gesloten loketten in de tegenwoordige tijd'),
+    + 'INHOUD is niet gerepareerd: /subsidies zegt op drie plekken "Het loket is open tot 16 oktober '
+    + '2026", een datum die op de leesdatum is verstreken',
+  { soort: 'TEKST', pad: 'subsidies.html', patroon: 'Het loket is open tot 16 oktober 2026' }),
 
   'G-482f7456': BELEGD('gemeentepaginas', '339 van de 431 titels delen één skelet: de '
     + 'plaatsnaamvervanging blijft op titel- en H1-niveau als afwijking vastgehouden'),
@@ -642,8 +705,10 @@ export const RONDE3_SET = {
   'G-fe1d023f': BELEGD('gemeentepaginas', 'de publicatiebatch loopt niet door de 19 bestaande '
     + 'publicatiepoorten maar zet zes eigen poorten ernaast'),
 
-  'G-8abea20e': BELEGD('geo-seo-datalaag', 'de gebiedsprofielen voeden Commercial Intelligence niet; '
-    + 'voorSeo() heeft inmiddels een SEO-aanroeper, de commerciële kant niet'),
+  'G-8abea20e': BELEGD('geo-seo-datalaag', 'de gebiedsprofielen voeden Commercial Intelligence niet. '
+    + 'voorSeo() heeft inmiddels wél een SEO-aanroeper -- dat is in ronde 3 nagemeten -- maar de '
+    + 'kwalificatielaag kent het gebiedsprofiel niet',
+  { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/rapport/kwalificatie.mjs', patroon: 'gebiedsprofiel' }),
 
   'G-4ceabb9d': BELEGD('negen-commerciele-ingangen', 'campagne-attributie bestaat als parameter en wordt '
     + 'nergens gevuld. Gemeten op 5 december: 0 van de uitgeleverde HTML-bestanden draagt campagne= in een '
@@ -651,10 +716,14 @@ export const RONDE3_SET = {
   { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: 'campagne=' }),
 
   'G-94df4e71': BELEGD('gemeentepaginas', 'twee parallelle conversiepaden: de generator schrijft het '
-    + 'conversieblok met conversieVoor() en de conversiemodule heeft een eigen conversieBlokHtml()'),
+    + 'conversieblok met conversieVoor() en de conversiemodule heeft een eigen conversieBlokHtml(). '
+    + 'Gemeten op 5 december: die tweede weg bestaat nog',
+  { soort: 'CODE', pad: 'scripts/seo/conversie.mjs', patroon: 'conversieBlokHtml' }),
 
   'G-9bb11325': BELEGD('feature-flags-en-dashboard', 'er is geen eigen vlag voor de conversieflow en voor '
-    + 'de financiële laag: het vlaggenbestand draagt uitsluitend vlaggen per rapportagetype'),
+    + 'de financiële laag: het vlaggenbestand draagt uitsluitend vlaggen per rapportagetype. Gemeten: '
+    + 'geen sleutel met financ in de naam',
+  { soort: 'AFWEZIG_IN_TEKST', pad: 'data/seo/vlaggen.json', patroon: 'financ' }),
 
   /* DE SONDE NOEMT DE SITEMAPGENERATOR EN NIET DE NAVIGATIE, en dat is geen
      willekeur. `publiekZonderVerwijzing()` in scripts/qa/statisch.mjs sluit een
