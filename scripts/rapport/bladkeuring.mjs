@@ -436,6 +436,12 @@ export function bladgrensVan(eersteBlad, bladen) {
    op VERSNIPPERING en twee op TE_VEEL_INHOUD. */
 const BLADBUDGET_MM = (A4.hoogte - MARGE.boven - MARGE.onder) / MM;
 
+/* GEËXPORTEERD voor de aanroeper die de inhoudshoogte NIET uit een PDF haalt
+   maar uit de browsermeting van de bladvuller — zie de §30-regel in cli.mjs.
+   Die aanroeper moet dezelfde fysieke maat gebruiken als deze keuring, anders
+   geven twee metingen van hetzelfde document een ander oordeel. */
+export const BLADVLAK_BUDGET_MM = BLADBUDGET_MM;
+
 /**
  * De bezette hoogte van de INHOUDSbladen van dit document, in millimeter.
  *
@@ -510,14 +516,20 @@ export function bladgrensBevinding(bladgrens, bladen, haalbaarheid = null) {
  *
  * @param {string} eersteBlad   platte tekst van blad 1 (de omslag)
  * @param {object[]} bladen     de bladen met hun woordrechthoeken
+ * @param {{vullerBudgetMm?: number|null}} opties
+ *   `vullerBudgetMm` is de bladhoogte waarmee de BLADVULLER rekent. Hij komt
+ *   als PARAMETER en niet uit een import, om dezelfde reden waarom
+ *   `margesUitRenderer()` de brontekst krijgt aangeleverd: deze laag meet en
+ *   oordeelt, en hangt met opzet niet aan render.mjs. `null` is NIET GEMETEN —
+ *   dan is de uitkomst precies zoals zij zonder deze parameter was.
  * @returns {{bladgrens: object, bezet: object, haalbaarheid: object}}
  */
-export function bandstandVan(eersteBlad, bladen) {
+export function bandstandVan(eersteBlad, bladen, { vullerBudgetMm = null } = {}) {
   const aantal = Array.isArray(bladen) ? bladen.length : 0;
   const bladgrens = bladgrensVan(eersteBlad, aantal);
   const bezet = bezetteHoogte(bladen);
   const haalbaarheid = bandhaalbaarheid(bladgrens.type, {
-    inhoudMm: bezet.inhoudMm, budgetMm: BLADBUDGET_MM, bladen: bezet.bladen,
+    inhoudMm: bezet.inhoudMm, budgetMm: BLADBUDGET_MM, bladen: bezet.bladen, vullerBudgetMm,
   });
   return { bladgrens, bezet, haalbaarheid };
 }
@@ -614,7 +626,7 @@ function wezeKopOp(regels) {
  * @param {string} pad   absoluut pad naar de PDF
  * @returns {object} { bestand, bladen, bevindingen, telling }
  */
-export function keurPdf(pad) {
+export function keurPdf(pad, { vullerBudgetMm = null } = {}) {
   if (!existsSync(pad)) {
     return {
       bestand: basename(pad),
@@ -734,7 +746,8 @@ export function keurPdf(pad) {
   /* EN WELK VAN DE TWEE HET IS — versnippering of te veel inhoud. De maat komt
      uit de PDF zelf; zie `bezetteHoogte()`. De drie stappen staan in
      `bandstandVan()` zodat een toets de uitkomst kan vragen zonder PDF. */
-  const { bladgrens, bezet, haalbaarheid } = bandstandVan(teksten[0] || '', bladen);
+  const { bladgrens, bezet, haalbaarheid } = bandstandVan(teksten[0] || '', bladen,
+    { vullerBudgetMm });
   const bandbevinding = bladgrensBevinding(bladgrens, bladen.length, haalbaarheid);
   if (bandbevinding) bevindingen.push(bandbevinding);
 
@@ -748,8 +761,8 @@ export function keurPdf(pad) {
 }
 
 /** Keurt een lijst PDF's en vat samen. */
-export function keurAlles(paden) {
-  const perBestand = paden.map((p) => keurPdf(p));
+export function keurAlles(paden, { vullerBudgetMm = null } = {}) {
+  const perBestand = paden.map((p) => keurPdf(p, { vullerBudgetMm }));
   const fouten = perBestand.flatMap((r) => r.bevindingen.filter((b) => b.ernst === ERNST.FOUT)
     .map((b) => ({ bestand: r.bestand, ...b })));
   const letOp = perBestand.flatMap((r) => r.bevindingen.filter((b) => b.ernst === ERNST.LET_OP)
@@ -769,12 +782,15 @@ export function keurAlles(paden) {
   /* EN DE TWEE OORZAKEN APART GETELD. Een ronde waarin twaalf documenten
      BOVEN_STREEF staan, is iets heel anders wanneer dat twaalf keer
      versnippering is dan wanneer het twaalf keer te veel inhoud is: het eerste
-     hoort in de bladvuller, het tweede in de redactie. Alle vier de oordelen
+     hoort in de bladvuller, het tweede in de redactie. Alle VIJF de oordelen
      staan er, ook op nul — NIET_GEMETEN moet te onderscheiden blijven van
-     'het is goed'. */
+     'het is goed', en BOVEN_VULBUDGET van beide: dat is een document waarvan
+     de inhoud fysiek in de band past en niet in het budget van de vuller, en
+     dus óók in de redactie hoort en niet in de vuller. */
   const bandoordelen = {
     [BANDOORDEEL.BINNEN]: 0,
     [BANDOORDEEL.VERSNIPPERING]: 0,
+    [BANDOORDEEL.BOVEN_VULBUDGET]: 0,
     [BANDOORDEEL.TE_VEEL_INHOUD]: 0,
     [BANDOORDEEL.NIET_GEMETEN]: 0,
   };
