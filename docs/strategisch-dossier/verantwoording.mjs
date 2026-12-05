@@ -79,6 +79,47 @@ import { CLUSTERS, REGISTER, indexeer, boekhouding, volledigCluster } from './ga
    nagebouwd.
    ========================================================================== */
 import { NAMETING, SONDESOORTEN_EXTRA, UITKOMSTEN as NAMETINGUITKOMSTEN } from './gaten/nameting.mjs';
+/* ============================================================================
+   EN BOVEN DE NAMETING STAAT DE §11-RECONCILIATIE
+   ----------------------------------------------------------------------------
+   `gaten/reconciliatie.mjs` behandelt de 47 gaten die deze module als
+   BELEGD_BIJ_ANDER_PAKKET afsloot. §11 van de activeringsopdracht is daar hard
+   over — *"De status BELEGD_BIJ_ANDER_PAKKET is geen definitieve eindstatus"* —
+   en de elf pakketten waarnaar zij waren doorgeschoven zijn samengevoegd. De
+   vraag is dus niet meer wie het doet maar OF het is gebeurd.
+
+   WAT DAT HIER VERANDERT, en het is meer dan een woord:
+
+     · BELEGD IS GEEN EINDSTAND MEER. `eindstand_11` zegt per klasse of §11 haar
+       als eindstand toestaat, en `belegd_is_geen_eindstand` wordt rood zodra een
+       regel die stand nog draagt. Dat is een EIGENSCHAP: ook een klasse die
+       later bijkomt, is geen eindstand totdat iemand haar die vlag geeft.
+     · ACHT VAN DE 47 ZIJN VAN KLASSE VERANDERD, elk op een meting van 5
+       december 2026. Twee van die acht stonden open terwijl zij gedicht waren,
+       en hun sonde keek naar het bestand van vóór de reparatie.
+     · DE OVERIGE 39 GAAN NAAR ZELF_UITVOERBAAR_OPEN. Hun eigen sonde meet het
+       gebrek nog, dus is de functionaliteit niet geleverd; de overdracht
+       vervalt maar het werk blijft staan.
+
+   EN DAARMEE ZIJN ER TWEE EINDOORDELEN, want het zijn twee vragen. `verouderd()`
+   gaat over de CLASSIFICATIES — een sonde die zijn regel tegenspreekt, een
+   verwijzing naar niets, een overdracht naar een eigenaar die niet bestaat — en
+   zet de exitcode om. `openstaandWerk()` gaat over de STAND VAN HET WERK en doet
+   dat niet. Die grens is niet hier verzonnen: `scripts/oplevering.mjs` noemt
+   deze meting blokkerend en schrijft erbij waarop, namelijk *"niet op het AANTAL
+   open gaten, want dat is de stand van het werk"*.
+
+   §32 — *"Geen algemene PASS wanneer zelfstandig oplosbare essentiële
+   functionaliteit ontbreekt"* — wordt daarom afgedwongen door de poort die
+   daarvoor is: criterium 1 en criterium 3 van `scripts/release/eindcriteria.mjs`
+   lezen deze uitvoer en staan beide op NIET GEHAALD. Die twee signalen door
+   elkaar halen zou rood laten zeggen dat er iets mis is zonder te zeggen wat —
+   en dan is niet meer te zien welke van de twee is opgelost als het groen wordt.
+   ========================================================================== */
+import {
+  HERCLASSIFICATIE, SONDE_ERBIJ, BELEGD_BIJ_OPLEVERING, EINDSTANDEN_11,
+  SONDESOORTEN_EXTRA_11, isEindstand, grondVanOpheffing,
+} from './gaten/reconciliatie.mjs';
 /* De matrix wordt hier UITSLUITEND GELEZEN, voor de vraag welk requirement geen
    gat draagt. Deze module verzet geen status; de toets bewijst dat door op de
    code -- commentaar en tekenreeksen eruit -- te zoeken op een statuszetting. */
@@ -136,6 +177,20 @@ export const KLASSEN = {
   },
 };
 
+/* ============================================================================
+   WELKE KLASSE §11 ALS EINDSTAND TOESTAAT — GESTEMPELD, NIET OPGESOMD
+   ----------------------------------------------------------------------------
+   §11 noemt vier eindstanden en BELEGD is er geen van. Die vlag wordt hier op
+   elke klasse gezet in plaats van per klasse met de hand bijgeschreven, en dat
+   is geen stijlkeuze: `EINDSTANDEN_11` staat in één bestand, dus kan er geen
+   tweede lijst naast ontstaan die er anders over denkt. Een klasse die later
+   bijkomt, krijgt de vlag NIET en is daarmee automatisch geen eindstand —
+   liever een poort die te streng is dan een die stil een nieuwe uitgang opent.
+   ========================================================================== */
+for (const [sleutel, klasse] of Object.entries(KLASSEN)) {
+  klasse.eindstand_11 = isEindstand(sleutel);
+}
+
 /** De dertien pakketten van deze ronde. `gaten-303` is dit pakket zelf. */
 export const PAKKETTEN = Object.freeze([
   'negen-commerciele-ingangen',
@@ -190,6 +245,11 @@ export const SONDESOORTEN = {
      hieronder ook bestaat, de versie van dit bestand houdt — een nameting mag
      een bestaande meting niet stil vervangen. */
   ...SONDESOORTEN_EXTRA,
+  /* EN DE SOORT VAN DE §11-RECONCILIATIE. `SLEUTEL_ONTBREEKT` meet de
+     AANWEZIGHEID van een omgevingsvariabele en nooit haar waarde; §18 verbiedt
+     het tonen van een secret in een rapportage, en deze module drukt haar
+     uitkomsten af. Ook hier bijgeschakeld en niet nagebouwd. */
+  ...SONDESOORTEN_EXTRA_11,
   CODE: ({ pad, patroon }) => {
     const b = bron(pad);
     if (b === null) return false;
@@ -840,7 +900,13 @@ export function verantwoord() {
     /* DE NAMETING EERST. Een regel die in deze sessie op de code is gemeten,
        gaat voor op dezelfde regel uit een tabel of uit een ronde — anders zou
        de oudste grond winnen. */
-    const expliciet = NAMETING_REGELS[hoofd] ?? NIET_ZELFSTANDIG[hoofd] ?? RONDE3_SET[hoofd] ?? null;
+    /* DE §11-HERCLASSIFICATIE STAAT BOVENAAN, en om dezelfde reden waarom de
+       nameting boven een ronde staat: zij is van vandaag en de andere drie
+       tabellen zijn van gisteren. De oude tabellen blijven ONGEWIJZIGD staan —
+       hun aantallen worden elders getoetst tegen de boekhouding — zodat te zien
+       blijft wat de vorige oplevering zei en wat deze meting daarvan maakt. */
+    const expliciet = HERCLASSIFICATIE[hoofd]
+      ?? NAMETING_REGELS[hoofd] ?? NIET_ZELFSTANDIG[hoofd] ?? RONDE3_SET[hoofd] ?? null;
 
     let regel = expliciet;
     if (!regel) {
@@ -860,6 +926,44 @@ export function verantwoord() {
       }
     }
     if (!regel) { zonderRegel.push(hoofd); return; }
+
+    /* ──────── DE OVERDRACHT WORDT OPGEHEVEN, HET WERK BLIJFT STAAN ─────────
+       Wat na de herclassificatie nog BELEGD is, kan dat niet blijven: §11 staat
+       die stand niet meer toe en het pakket dat hem bezat bestaat niet meer als
+       openstaande overdracht. De klasse gaat daarom naar ZELF_UITVOERBAAR_OPEN
+       — een klasse die deze module al had, dus geen nieuwe component.
+
+       WAT ER NIET GEBEURT is de grond vervangen. De inhoudelijke reden van dit
+       gat is in een eerdere ronde op de code gemeten en staat in zijn eigen
+       regel, met zijn eigen sonde eronder; die blijft staan en de §11-grond
+       komt er NAAST. Een herclassificatie die de oude grond overschrijft, zou
+       de meting weggooien waar zij op rust.
+
+       `pakket` BLIJFT OOK STAAN, als `voormalig_pakket`. Zonder dat veld is na
+       deze ronde niet meer te zien waar het gat heeft gelegen, en dan is de
+       volgende lezer de herkomst kwijt van 39 regels. */
+    if (regel.klasse === 'BELEGD_BIJ_ANDER_PAKKET') {
+      const erbij = SONDE_ERBIJ[hoofd] ?? null;
+      regel = {
+        ...regel,
+        klasse: 'ZELF_UITVOERBAAR_OPEN',
+        voormalig_pakket: regel.pakket,
+        pakket: undefined,
+        grond: `${regel.grond}. §11: ${grondVanOpheffing(regel.pakket)}`
+          + (erbij ? `. ${erbij.bijstelling}` : ''),
+        /* EEN SONDE DIE ERBIJ KOMT, VERVANGT ER GEEN. Drie van de 47 droegen
+           helemaal geen sonde; alleen daar wordt er een gezet. */
+        sonde: regel.sonde ?? (erbij ? erbij.sonde : null),
+        /* EN DAN IS DE GROND GEEN TERUGMELDING MEER. `grondsoort` zegt waar de
+           grond vandaan komt, en de definitie bovenaan deze module is scherp:
+           CODEMETING is "in deze sessie op de code gemeten, met de sonde die
+           die meting in elke run herhaalt". Dat is precies wat deze drie
+           regels nu hebben. Hen op TERUGMELDKETEN laten staan zou de zwakste
+           grondsoort laten claimen wat zij niet meer is — en het onderscheid
+           dat deze module maakt, bestaat juist om dat te voorkomen. */
+        grondsoort: erbij ? 'CODEMETING' : regel.grondsoort,
+      };
+    }
 
     const uitslag = draaiSonde(regel.sonde);
     regels.push({
@@ -903,7 +1007,27 @@ export function verantwoord() {
     }
   });
 
-  return { ...controleer(regels), ...dekking(), zonder_regel: zonderRegel, regels };
+  /* ────── EEN CONTROLE OVER DE VOLLEDIGE SET HOORT NIET IN `controleer()` ───
+     `niet_gereconcilieerd` vraagt: staan alle 47 overgedragen gaten in deze
+     verantwoording? Dat is alleen te beantwoorden met de HELE set in de hand,
+     en `controleer()` wordt met opzet ook op kleine zelfgebouwde regelsets
+     gedraaid — dat is de spiegel die bewijst dat de controles werkelijk iets
+     vinden. Deze controle daar zetten maakte elke spiegeltoets rood op 47
+     ontbrekende gaten die er niet in zaten omdat de toets ze niet aanbood.
+
+     Hij staat daarom hier, naast `zonder_regel`, dat precies dezelfde
+     eigenschap over dezelfde volledige set meet. */
+  const nietGereconcilieerd = BELEGD_BIJ_OPLEVERING
+    .filter((g) => !regels.some((r) => r.gat === g))
+    .map((g) => `${g} stond op de overdracht van §11 en komt in deze verantwoording niet voor`);
+
+  return {
+    ...controleer(regels),
+    ...dekking(),
+    zonder_regel: zonderRegel,
+    niet_gereconcilieerd: nietGereconcilieerd,
+    regels,
+  };
 }
 
 /* ============================================================================
@@ -967,6 +1091,18 @@ export const REQUIREMENT_ZONDER_GAT = {
     + 'drie die niet uitkomen — scheduler, workers en monitoring — vragen een hostkeuze, een '
     + 'schaalbesluit en een alarmbestemming; dat zijn uitrolbesluiten en geen genummerde defecten, '
     + 'en zij staan als ONTWERPBESLUIT in gedeeltelijk.mjs',
+  /* OPL-04 kwam er op 5 december 2026 bij, en zijn reden is van een andere
+     soort dan de drie hierboven: die zeggen "de diepte staat in een eigen
+     poort", en deze zegt "de diepte staat in dit register, maar onder de
+     requirements van de gaten zelf". */
+  'OPL-04': 'de diepte van dit requirement staat IN deze verantwoording, en niet onder een eigen '
+    + 'gatnummer. Het acceptatiecriterium is "alle zelfstandig uitvoerbare taken verwijderd", en '
+    + 'wat dat weerspreekt zijn de 39 regels die hierboven op ZELF_UITVOERBAAR_OPEN staan — elk '
+    + 'met een eigen gat-id, een eigen requirement en een sonde die het gebrek meet. Die 39 hangen '
+    + 'aan de requirements waar zij inhoudelijk over gaan (rapportkwaliteit, SEO, scheduler, '
+    + 'security), niet aan OPL-04; dat requirement is de SOM ervan. Er een 304e gat naast '
+    + 'bijnummeren zou dezelfde defecten een tweede keer nummeren — precies de concurrerende '
+    + 'backlog die §4 verbiedt, en dezelfde grond die ACC-06 hier eerder droeg',
 };
 
 /**
@@ -1038,6 +1174,40 @@ export function controleer(regels) {
   const onbekendPakket = regels.filter((r) => r.klasse === 'BELEGD_BIJ_ANDER_PAKKET'
     && !PAKKETTEN.includes(r.pakket));
 
+  /* ══════════════════ §11 · TWEE SOORTEN ROOD, EN ZE MOETEN APART ══════════
+     Beide lijsten hieronder komen uit `eindstand_11`, en toch zijn zij niet
+     hetzelfde. Het verschil bepaalt of de EXITCODE omgaat, en `oplevering.mjs`
+     schrijft die grens zelf op bij deze meting: zij blokkeert *"niet op het
+     AANTAL open gaten, want dat is de stand van het werk, maar zodra een gat
+     GEEN uitkomst heeft of zodra een sonde zijn eigen regel tegenspreekt."*
+
+       BELEGD_BIJ_ANDER_PAKKET is VEROUDERING. De regel wijst naar een eigenaar
+       die niet meer bestaat: de elf pakketten zijn samengevoegd. Dat is een
+       administratieve inconsistentie en precies wat §11 verbiedt — *"geen
+       openstaande overdrachten tussen pakketten"* — dus hoort zij in
+       `FOUTLIJSTEN` en zet zij de exitcode om.
+
+       ZELF_UITVOERBAAR_OPEN is OPENSTAAND WERK. De classificatie is juist, de
+       sonde bevestigt haar, er is niets verouderd — het werk is alleen niet
+       gedaan. Dat in dezelfde emmer gooien zou de exitcode van deze meting
+       laten afhangen van de stand van het werk, en dan zegt rood niet meer
+       WAT er mis is. Deze repository heeft die les als "rood is geen getal"
+       opgeschreven.
+
+     §32 BLIJFT DAARMEE GEDEKT, en door de poort die daarvoor is: criterium 3
+     van `scripts/release/eindcriteria.mjs` ("Nul zelfstandig uitvoerbare
+     openstaande gaten") leest `open`, `per_klasse` en trekt belegd en extern
+     af. Zolang die 39 onder BELEGD stonden, kwam dat op nul uit en meldde hij
+     GEHAALD; nu meet hij ze en meldt NIET GEHAALD. Die poort is niet gewijzigd.
+
+     BEIDE LIJSTEN ZIJN EEN EIGENSCHAP EN GEEN AANTAL. Er staat geen 47, geen 39
+     en geen plafond: zij vullen zich uit `eindstand_11`. Dicht iemand een gat,
+     dan worden zij korter zonder dat hier iets wordt bijgewerkt. Een getal zou
+     precies de reparatie tegenhouden die het moet bewaken — acht keer gebeurd. */
+  const nogBelegd = regels.filter((r) => r.klasse === 'BELEGD_BIJ_ANDER_PAKKET');
+  const openstaandWerkRegels = regels
+    .filter((r) => !KLASSEN[r.klasse]?.eindstand_11 && r.klasse !== 'BELEGD_BIJ_ANDER_PAKKET');
+
   const dubbelZonderDoel = regels.filter((r) => r.klasse === 'DUBBEL'
     && !REGISTER.gaten.some((g) => g.id === r.dubbel_met));
 
@@ -1084,6 +1254,19 @@ export function controleer(regels) {
     sondes_waar: regels.filter((r) => r.sonde_uitslag === true).length,
     sondes_onwaar: regels.filter((r) => r.sonde_uitslag === false).length,
     sondes_niet_gemeten: regels.filter((r) => r.sonde && r.sonde_uitslag === null).length,
+    per_eindstand_11: {
+      eindstand: regels.filter((r) => KLASSEN[r.klasse]?.eindstand_11).length,
+      nog_belegd: nogBelegd.length,
+      openstaand_werk: openstaandWerkRegels.length,
+    },
+    /* VEROUDERING — zet de exitcode om. */
+    belegd_is_geen_eindstand: nogBelegd.map((r) => `${r.gat} → ${r.pakket}`),
+    /* OPENSTAAND WERK — een uitslag, geen veroudering; staat NIET in FOUTLIJSTEN. */
+    openstaand_werk: openstaandWerkRegels.map((r) => `${r.gat} (${r.klasse})`
+      + `${r.voormalig_pakket ? ` — lag bij ${r.voormalig_pakket}` : ''}`),
+    buiten_de_overdracht: regels
+      .filter((r) => HERCLASSIFICATIE[r.gat] && !BELEGD_BIJ_OPLEVERING.includes(r.gat))
+      .map((r) => `${r.gat} is op §11 geherclassificeerd en stond niet op de overdracht`),
     tegenstrijdig: tegenstrijdig.map((r) => `${r.gat} (${r.klasse}): sonde zegt ${r.sonde_uitslag}`),
     zonder_bewijs: zonderBewijs.map((r) => `${r.gat} (${r.klasse})`),
     onbekend_pakket: onbekendPakket.map((r) => `${r.gat} → ${r.pakket}`),
@@ -1099,10 +1282,30 @@ export const FOUTLIJSTEN = Object.freeze([
   'dubbel_zonder_doel', 'dubbel_kring', 'blokkade_met_26_grond',
   'gat_buiten_de_matrix', 'open_zonder_gat_en_zonder_reden', 'reden_zonder_grond',
   'verouderde_reden',
+  /* De drie van §11 die VEROUDERING zijn. `openstaand_werk` staat hier met
+     opzet NIET bij: zie de uitleg in `controleer()`. */
+  'niet_gereconcilieerd', 'buiten_de_overdracht', 'belegd_is_geen_eindstand',
 ]);
 
 export function verouderd(uitslag) {
   return FOUTLIJSTEN.some((k) => (uitslag[k] ?? []).length > 0);
+}
+
+/**
+ * Staat er zelfstandig uitvoerbaar werk open? Een EIGEN vraag, met een eigen
+ * antwoord en een eigen regel in de afdruk.
+ *
+ * Zij zet de exitcode NIET om, en dat is de grens die `oplevering.mjs` bij deze
+ * meting beschrijft: blokkeren op het aantal open gaten zou de uitslag van een
+ * classificatiecontrole laten afhangen van de stand van het werk. §32 — *"geen
+ * algemene PASS wanneer zelfstandig oplosbare essentiële functionaliteit
+ * ontbreekt"* — wordt afgedwongen door criterium 3 van
+ * `scripts/release/eindcriteria.mjs`, dat deze uitvoer leest.
+ */
+export const WERKLIJSTEN = Object.freeze(['openstaand_werk']);
+
+export function openstaandWerk(uitslag) {
+  return WERKLIJSTEN.some((k) => (uitslag[k] ?? []).length > 0);
 }
 
 /* ───────────────────────────────── stand ───────────────────────────────── */
@@ -1134,9 +1337,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const id of v.open_zonder_gat) {
       console.log(`  ${id} staat OPEN en draagt geen gat — ${(REQUIREMENT_ZONDER_GAT[id] || 'ZONDER REDEN').slice(0, 120)}`);
     }
-    console.log('\nBELEGD BIJ EEN ANDER PAKKET');
-    for (const [p, n] of Object.entries(v.per_pakket).sort((a, b) => b[1] - a[1])) {
+    console.log('\n§11 · DE VIER EINDSTANDEN, EN WAT ER BUITEN VALT');
+    console.log(`  ${v.per_eindstand_11.eindstand} regels staan op een eindstand die §11 toestaat `
+      + `(${Object.keys(EINDSTANDEN_11).join(', ')})`);
+    console.log(`  ${v.per_eindstand_11.nog_belegd} regels staan nog op BELEGD — VEROUDERING: zij `
+      + 'wijzen naar een eigenaar die niet meer bestaat');
+    console.log(`  ${v.per_eindstand_11.openstaand_werk} regels staan op ZELF_UITVOERBAAR_OPEN — `
+      + 'OPENSTAAND WERK: de classificatie klopt, het werk is niet gedaan');
+    console.log('\nWAAR DE 47 OVERGEDRAGEN GATEN HEBBEN GELEGEN');
+    const voormalig = Object.create(null);
+    for (const r of v.regels.filter((x) => x.voormalig_pakket)) {
+      voormalig[r.voormalig_pakket] = (voormalig[r.voormalig_pakket] || 0) + 1;
+    }
+    for (const [p, n] of Object.entries(voormalig).sort((a, b) => b[1] - a[1])) {
       console.log(`  ${String(n).padStart(3)}  ${p}`);
+    }
+    if (Object.keys(v.per_pakket).length) {
+      console.log('\nNOG BELEGD BIJ EEN ANDER PAKKET — §11 staat dit niet meer toe');
+      for (const [p, n] of Object.entries(v.per_pakket).sort((a, b) => b[1] - a[1])) {
+        console.log(`  ${String(n).padStart(3)}  ${p}`);
+      }
     }
     if (!v.per_klasse.ZELF_UITVOERBAAR_OPEN) {
       /* EEN LEGE KLASSE IS GEEN ONGEBRUIKTE KLASSE, en dat verschil hoort hier
@@ -1157,14 +1377,44 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log('   · G-88b54e9d de gradatieclaim zonder meetlat — gradatiepoort.mjs');
       console.log('   · G-87cb2fd4 queueherstel (§60.8) — api/rapport/wachtrijstaat.js');
       console.log('  Het tweede is via de nameting gevonden; de keten rekende hem als gesloten.');
+    } else {
+      /* ──── EN NU IS DIE KLASSE NIET MEER LEEG, OP ÉÉN BESLUIT VAN §11 ──────
+         Hierboven staat waarom een LEGE klasse geen ongebruikte klasse is. De
+         omgekeerde lezing hoort er net zo hard bij: deze klasse is niet gevuld
+         doordat er werk bij is gekomen, maar doordat §11 de uitgang BELEGD
+         heeft gesloten. Hetzelfde openstaande werk stond er gisteren ook —
+         het stond alleen onder een naam die als afsluiting las.
+
+         Zonder deze regel zou een volgende lezer de sprong van 0 naar 39 als
+         een verslechtering lezen in plaats van als het opheffen van een
+         administratieve categorie. */
+      console.log(`\nZELF_UITVOERBAAR_OPEN draagt ${v.per_klasse.ZELF_UITVOERBAAR_OPEN} regels, en dat is`);
+      console.log('  GEEN nieuw werk: het zijn de overdrachten die §11 heeft opgeheven. Dezelfde gaten');
+      console.log('  stonden in de vorige oplevering onder BELEGD_BIJ_ANDER_PAKKET — een stand die');
+      console.log('  §11 uitdrukkelijk geen eindstatus noemt. De elf pakketten zijn samengevoegd, dus');
+      console.log('  is er geen eigenaar meer om naar te verwijzen; de eigen sonde van elke regel is');
+      console.log('  in deze run opnieuw uitgevoerd en meet het gebrek nog.');
+      console.log('  Twee clusters vielen eerder bij geen pakket en zijn in de vorige ronde gebouwd:');
+      console.log('   · G-88b54e9d de gradatieclaim zonder meetlat — gradatiepoort.mjs');
+      console.log('   · G-87cb2fd4 queueherstel (§60.8) — api/rapport/wachtrijstaat.js');
     }
-    for (const naam of FOUTLIJSTEN) {
+    for (const naam of [...FOUTLIJSTEN, ...WERKLIJSTEN]) {
       const lijst = v[naam] ?? [];
       if (!lijst.length) continue;
       console.log(`\n${naam.replace(/_/g, ' ').toUpperCase()} (${lijst.length}):`);
       for (const r of lijst) console.log(`   ${r}`);
     }
-    console.log(`\nEINDOORDEEL VERANTWOORDING = ${verouderd(v) ? 'VEROUDERD' : 'PASS'}`);
+    /* TWEE EINDOORDELEN, want het zijn twee vragen. Eén regel die ze samenvat
+       zou de lezer laten denken dat een verouderde classificatie en openstaand
+       werk hetzelfde probleem zijn — en dan is niet meer te zien welke van de
+       twee is opgelost als de regel groen wordt. */
+    console.log(`\nEINDOORDEEL VERANTWOORDING = ${verouderd(v) ? 'VEROUDERD' : 'PASS'}`
+      + '   (de classificaties zelf: sondes, bewijs, verwijzingen, overdrachten)');
+    console.log(`§11 OPENSTAAND WERK      = ${openstaandWerk(v)
+      ? `${v.per_eindstand_11.openstaand_werk} ZELFSTANDIG UITVOERBARE GATEN OPEN` : 'GEEN'}`
+      + '   (de stand van het werk; criterium 3 van eindcriteria.mjs weegt dit)');
   }
+  /* ALLEEN VEROUDERING ZET DE EXITCODE OM. `oplevering.mjs` noemt deze meting
+     blokkerend en schrijft erbij waarop: niet op het aantal open gaten. */
   if (verouderd(v)) process.exitCode = 1;
 }

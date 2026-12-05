@@ -13,7 +13,66 @@ is de herkomst van de registers; wat de 303 gaten STAAN is een meting:
 node docs/strategisch-dossier/gaten/herkomst.mjs     # de keten en de boekhouding
 node docs/strategisch-dossier/verantwoording.mjs     # één uitkomst per gat, met sondes
 node docs/strategisch-dossier/gaten/nameting.mjs     # de terugmeldketen nagemeten op de code
+node docs/strategisch-dossier/gaten/reconciliatie.mjs # §11: de 47 overdrachten, definitief
 ```
+
+## §11 — BELEGD_BIJ_ANDER_PAKKET is geen eindstatus meer
+
+De vorige oplevering sloot **47 gaten** af als `BELEGD_BIJ_ANDER_PAKKET`. §11
+van de activeringsopdracht noemt die stand geen eindstatus en staat er vier toe:
+aantoonbaar opgelost, dubbel **met verwijzing**, niet van toepassing **met
+onderbouwing**, en aantoonbaar extern geblokkeerd. De elf pakketten waarnaar die
+47 waren doorgeschoven zijn samengevoegd, dus is de vraag niet meer wie het doet
+maar **of het is gebeurd**.
+
+`reconciliatie.mjs` legt elk van de 47 langs de zes stappen die §11 opsomt, en
+`../verantwoording.mjs` neemt die uitkomst over als hoogste laag — boven de
+nameting, om dezelfde reden waarom de nameting boven een ronde staat.
+
+Gemeten op 5 december 2026:
+
+| uitkomst | aantal | wat |
+| --- | --- | --- |
+| van klasse veranderd | 8 | zes aantoonbaar opgelost, één extern, één dubbel |
+| open en zelfstandig uitvoerbaar | 39 | `ZELF_UITVOERBAAR_OPEN`, met pad en sonde per gat |
+| nog op BELEGD | 0 | de uitgang is dicht |
+
+**Twee van de acht stonden open terwijl zij gedicht waren**, en de oorzaak is
+dezelfde als bij een poort die zijn eigen beschrijving leest — alleen de andere
+kant op: hun sonde keek naar `scripts/browsertest-twaalf.mjs` terwijl de reis in
+`scripts/browsertest/dashboardreis.mjs` is gebouwd. Een sonde die naar de oude
+plaats wijst, blijft melden dat het gat openstaat.
+
+**`verantwoording.mjs` drukt hierdoor TWEE eindoordelen af, want het zijn twee
+vragen — en alleen het eerste zet de exitcode om:**
+
+```
+EINDOORDEEL VERANTWOORDING = PASS   (de classificaties zelf: sondes, bewijs, overdrachten)
+§11 OPENSTAAND WERK      = 39 ZELFSTANDIG UITVOERBARE GATEN OPEN   (de stand van het werk)
+```
+
+Een BELEGD is VEROUDERING — de regel wijst naar een eigenaar die niet bestaat —
+en maakt de meting rood. Een `ZELF_UITVOERBAAR_OPEN` is OPENSTAAND WERK: de
+classificatie klopt, de sonde bevestigt haar, het werk is niet gedaan. Die twee
+in één emmer gooien zou de exitcode van een classificatiecontrole aan de stand
+van het werk hangen, en `oplevering.mjs` schrijft bij deze meting zelf op dat
+zij *"niet op het AANTAL open gaten"* blokkeert.
+
+§32 — *"Geen algemene PASS wanneer zelfstandig oplosbare essentiële
+functionaliteit ontbreekt"* — wordt afgedwongen door de poort die daarvoor is.
+`scripts/release/eindcriteria.mjs` is niet gewijzigd en ging op twee criteria om:
+
+| criterium | zonder deze ronde | met deze ronde |
+| --- | --- | --- |
+| 3 · nul zelfstandig uitvoerbare openstaande gaten | GEHAALD (69 − 47 belegd − 22 extern = 0) | **NIET GEHAALD** — 39 van 62 |
+| 1 · nul zelfstandig uitvoerbare gedeeltelijke requirements | GEHAALD (9 van 9 niet zelf uitvoerbaar) | **NIET GEHAALD** — OPL-04 |
+
+De **22 externe** gaten zijn op dezelfde dag hercontroleerd tegen `process.env`
+en de bestaande configuratie, zoals §11 en §6 vragen. Niet alle 22 langs
+dezelfde weg: alleen een SLEUTEL-blokkade is tegen de omgeving te meten, en een
+juridische toestemming, een onbereikbare bron of een directiebesluit niet — daar
+staat `NIET_GEMETEN_LANGS_DEZE_WEG` en geen nul. Geen enkele blokkade bleek
+vervallen; de sleutelsonde drukt nooit een waarde af.
 
 ## De zwakste grond in de verantwoording, en hoe zwak
 
@@ -216,4 +275,5 @@ tussen tien gelijktijdige worktrees bleek.
 | `extern-ronde2.json` | de blokkades die ronde 2 zelf heeft gemeten |
 | `herkomst.mjs` | **de keten**: de brug, de boekhouding, het ontdubbelverlies, de tegenspraken |
 | `nameting.mjs` | **de terugmeldketen nagemeten**: dertien gaten tegen de code, en per cluster of zijn grond na te meten is |
+| `reconciliatie.mjs` | **§11**: de 47 overdrachten langs de zes stappen, de vier eindstanden als eigenschap, en de 22 externe gaten tegen de omgeving |
 | `../verantwoording.mjs` | **de uitkomst per gat**, met een sonde die in elke run draait |

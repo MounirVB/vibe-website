@@ -161,6 +161,16 @@ export const UITKOMSTEN = {
    ----------------------------------------------------------------------------
    `klasse` en `pakket` zijn de uitkomst die `verantwoording.mjs` van deze
    nameting overneemt; `sonde` is de meting die haar in elke run herhaalt.
+
+   DAT `klasse` HIER OP BELEGD_BIJ_ANDER_PAKKET KAN STAAN, is geen tegenspraak
+   met §11 — dat die stand geen eindstatus is — en het is nuttig dat het blijft
+   staan. Deze tabel is de NAMETING van 5 december 2026: zij legt vast wat er
+   toen is gemeten, inclusief bij welk pakket het gat toen lag. De EINDSTAND
+   wordt een laag hoger bepaald: `gaten/reconciliatie.mjs` heft de overdracht op
+   en `verantwoording.mjs` zet de regel om naar ZELF_UITVOERBAAR_OPEN, met het
+   oude pakket bewaard in `voormalig_pakket`. Hier BELEGD weghalen zou die
+   herkomst wissen; de poort die op de eindstand let, leest de omgezette regels
+   en niet deze tabel.
    ========================================================================== */
 export const NAMETING = {
   /* ───────── gedicht in dit pakket ──────────────────────────────────────── */

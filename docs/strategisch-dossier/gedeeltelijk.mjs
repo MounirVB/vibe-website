@@ -1092,6 +1092,62 @@ export const CLASSIFICATIE = {
       + 'modusgrens (2 van 37 falend) en zonder de opvang van de uitvoer van de opstelling '
       + '(1 van 43 falend), de tweede zonder de HEAD-grendel (2 van 23 falend)',
   },
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     OPL-04 — ERBIJ GEKOMEN OP 5 DECEMBER 2026, DOOR §11
+     --------------------------------------------------------------------------
+     Dit vak gaat de andere kant op dan de meeste hier. De blokken hierboven die
+     op `reden: null` staan, zijn VERVALLEN: hun requirement bleek bij nameting
+     af. OPL-04 is het omgekeerde — het stond op LOKAAL_OPERATIONEEL en zakt,
+     omdat een meting zijn acceptatiecriterium weerspreekt.
+
+     Dat is dezelfde beweging als bij NET-01 en GEO-01, alleen in de richting
+     die zeldzamer is en daarom makkelijker blijft staan: een claim die te hoog
+     staat, verdwijnt niet door hem te herlezen.
+     ══════════════════════════════════════════════════════════════════════════ */
+  'OPL-04': {
+    reden: 'IMPLEMENTATIE',
+    grond: 'het acceptatiecriterium van dit requirement is "alle zelfstandig uitvoerbare taken '
+      + 'verwijderd", en dat is op 5 december 2026 gemeten onwaar. §11 van de activeringsopdracht '
+      + 'noemt BELEGD_BIJ_ANDER_PAKKET geen eindstatus; de 47 gaten die de vorige oplevering zo '
+      + 'afsloot, zijn hercontroleerd tegen de code. ACHT veranderden van klasse — zes aantoonbaar '
+      + 'opgelost (twee daarvan stonden open omdat hun sonde naar het bestand van vóór de reparatie '
+      + 'keek), een aantoonbaar extern geblokkeerd, een dubbel met verwijzing — en NEGENENDERTIG '
+      + 'staan open en zijn zelfstandig uitvoerbaar. Wat hier ontbreekt is dus geen regel in de '
+      + 'actielijst maar IMPLEMENTATIE: 39 gaten met elk een pad en een sonde die het gebrek nog '
+      + 'meet. Zij staan bij naam in de uitvoer van docs/strategisch-dossier/verantwoording.mjs '
+      + 'onder GEEN EINDSTAND VAN 11, met per regel het pakket waar het gat heeft gelegen. Dit is '
+      + 'GEEN externe toegang en geen ontwerpbesluit: §26 sluit "een ontbrekende lokale '
+      + 'implementatie" uitdrukkelijk uit als blokkade, en de elf pakketten die deze gaten bezaten '
+      + 'zijn samengevoegd, dus is er ook geen eigenaar meer om naar te verwijzen.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node docs/strategisch-dossier/gaten/reconciliatie.mjs geeft EINDOORDEEL '
+      + 'RECONCILIATIE = PASS met 47 overgedragen gaten, 8 van klasse veranderd en 22 externe '
+      + 'gaten hercontroleerd (6 SLEUTEL · 10 JURIDISCH · 3 STRUCTUREEL · 3 BESLUIT; 6 maal '
+      + 'BLOKKADE_STAAT en 16 maal NIET_GEMETEN_LANGS_DEZE_WEG, want een sleutelmeting op een '
+      + 'juridische blokkade is een categoriefout). node docs/strategisch-dossier/'
+      + 'verantwoording.mjs komt uit op 219 opgelost · 18 dubbel · 39 zelf uitvoerbaar open · 23 '
+      + 'extern · 4 niet van toepassing = 303, met 0 regels op BELEGD en 286 sondes waar, 0 onwaar '
+      + 'en 0 niet gemeten. DIE MODULE DRUKT NU TWEE EINDOORDELEN AF, want het zijn twee vragen: '
+      + 'EINDOORDEEL VERANTWOORDING = PASS (de classificaties zelf zijn niet verouderd — geen '
+      + 'sonde spreekt zijn regel tegen, geen overdracht staat open) en §11 OPENSTAAND WERK = 39 '
+      + 'ZELFSTANDIG UITVOERBARE GATEN OPEN (de stand van het werk). Alleen de eerste zet de '
+      + 'exitcode om, en dat is de grens die scripts/oplevering.mjs bij deze meting zelf opschrijft: '
+      + 'zij blokkeert "niet op het AANTAL open gaten, want dat is de stand van het werk". §32 '
+      + 'wordt afgedwongen door de poort die daarvoor is. DE REGRESSIE IS AAN BEIDE KANTEN GEMETEN '
+      + 'op scripts/release/eindcriteria.mjs --snel, en op TWEE criteria: criterium 3 ("Nul '
+      + 'zelfstandig uitvoerbare openstaande gaten") ging van GEHAALD met "nul zelf uitvoerbaar" '
+      + '(69 open - 47 belegd - 22 extern) naar NIET GEHAALD met "39 van de 62 open gaten zijn '
+      + 'zelf uitvoerbaar (0 belegd, 23 extern)", en criterium 1 ("Nul zelfstandig uitvoerbare '
+      + 'gedeeltelijke requirements") van GEHAALD naar NIET GEHAALD met "1 van de 10 zijn zelf '
+      + 'uitvoerbaar: OPL-04" — gemeten dat de negen andere gedeeltelijke requirements alle negen '
+      + 'NIET zelf uitvoerbaar zijn, dus stond dat criterium vóór deze wijziging op 9 van 9 niet '
+      + 'zelf uitvoerbaar. Geen van beide poorten is gewijzigd; alleen de klasse die criterium 3 '
+      + 'aftrok is verdwenen en dit requirement staat niet meer te hoog. '
+      + 'Toetsen: docs/strategisch-dossier/test/reconciliatie.test.mjs 18/18 en '
+      + 'docs/strategisch-dossier/test/verantwoording.test.mjs 60/60, met de spiegel die een '
+      + 'openstaande overdracht op een zelfgebouwde regel werkelijk VINDT',
+  },
 };
 
 export function classificeer(requirements) {
