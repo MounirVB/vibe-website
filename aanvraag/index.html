@@ -84,6 +84,36 @@
       <p class="aa-hint" id="type-hint"></p>
     </div>
 
+    <!-- ====================================================================
+         HET TERREINVELD — §64, de reis die geen veld had
+
+         De browseracceptatie van §64 noemt de BEDRIJVENTERREINRAPPORTAGE als
+         eigen reis. Die reis was tot 5 december 2026 niet te lopen, om precies
+         één reden: dit formulier kende geen veld om een terrein aan te duiden.
+         Wie op /sectoren/bedrijventerreinen op de knop drukte, kwam hier met
+         `type=bedrijventerrein` in de URL, koos dat type in de lijst hierboven
+         en kon daarna alleen een GEMEENTE hebben ingetypt. Het terrein zelf
+         bestond nergens in de keten; gemeten op een lead van 5 december 2026
+         stond er geen veld `bedrijventerrein` in.
+
+         WAT ER WEL EN NIET WORDT BELOOFD, en dat staat er met opzet letterlijk
+         onder. `bedrijventerrein` is in scripts/rapport/contracten.mjs een
+         vastgoedtype met `entiteit: 'gebied'`: de rapportage wordt opgemaakt
+         over de GEMEENTE. Het terreinregister waarschuwt zelf dat een
+         gemeentegetal geen terreingetal is — gemiddeld een factor elf mis. Dit
+         veld voegt dus geen rekenlaag toe en doet ook niet alsof: het noteert
+         WELK terrein u bedoelt, zodat de opvolging daarover gaat. Een veld dat
+         meer zou suggereren, zou een belofte zijn.
+         ==================================================================== -->
+    <div class="aa-veld is-verborgen" id="terreinveld">
+      <label for="bedrijventerrein">Welk bedrijventerrein? <span class="aa-optioneel">optioneel</span></label>
+      <input id="bedrijventerrein" name="bedrijventerrein" type="text" maxlength="120"
+             autocomplete="off" placeholder="Kleefse Waard">
+      <p class="aa-hint">De rapportage wordt opgemaakt over de hele gemeente. Over een
+      afzonderlijk terrein rekenen wij niet — een gemeentegetal is geen terreingetal. De naam
+      van het terrein gaat wel mee, zodat het gesprek daarna daarover gaat.</p>
+    </div>
+
     <div class="aa-veld">
       <label for="rol">In welke rol vraagt u dit aan?</label>
       <select id="rol" name="rol">
@@ -197,8 +227,6 @@
         <ul>
           <li><strong>Doorsturen.</strong> De rapportage is bedoeld om intern te delen — met uw
             directie, uw VvE of uw vastgoedbeheerder.</li>
-          <li><strong>Een jaarnota aanleveren.</strong> Dan kunnen wij de eerste doorrekening maken.
-            Zonder verbruik is er geen terugverdientijd.</li>
           <li><strong>Een opname op locatie.</strong> Dakconstructie, obstakels, schaduw en de
             meterkast zijn op afstand niet vast te stellen. Die opname is kosteloos.</li>
         </ul>
@@ -214,6 +242,49 @@
       <div class="aa-knoppen">
         <button type="button" class="ve-btn" data-terug="locatie">Een ander adres proberen</button>
       </div>
+    </div>
+
+    <!-- ======================================================================
+         DE GEGEVENSUPLOAD — §64, en een belofte die geen knop had
+
+         Bij "Wat u hierna kunt doen" stond "Een jaarnota aanleveren" als tekst
+         in een lijstje, en er was geen enkele manier om dat te doen. De route
+         bestaat (`POST /r/:id/upload`, §46) en het publieke statusantwoord
+         noemt hem zelf in het veld `documenten` — met de toelichting dat elke
+         browser hem kan bedienen. Alleen: geen enkele pagina deed dat. §64
+         noemt gegevensupload als eigen reis, en die reis had geen oppervlak.
+
+         DIT BLOK STAAT NAAST BEIDE UITKOMSTEN en niet binnen `#status-klaar`.
+         `MAG_AANLEVEREN` in api/rapport/index.js is `{GEREED,
+         ONVOLDOENDE_DATA}`: de server biedt het documentenpad óók aan wanneer
+         er te weinig gegevens waren. Juist dán is aanleveren het punt — "zonder
+         verbruik is er geen terugverdientijd" is precies de reden waarom een
+         rapportage leeg blijft. Stond dit blok in `#status-klaar`, dan was de
+         knop onzichtbaar in het enige geval waarin hij het meest doet.
+
+         GEEN MULTIPART, want de route neemt het bestand als RUW lichaam aan
+         met zijn inhoudssoort in de kopregel. Zie api/rapport/index.js voor de
+         grond daarachter: één tekstontleder minder op het aanvaloppervlak.
+
+         DE GRENZEN KOMEN VAN DE SERVER, niet uit deze pagina. Zou hier een
+         tweede lijst met toegestane soorten staan, dan zou zij achter de route
+         aan gaan lopen en zou de bezoeker een weigering krijgen voor iets wat
+         de pagina net toestond. -->
+    <div class="aa-upload is-verborgen" id="uploadblok">
+      <h2>Een document aanleveren</h2>
+      <p class="aa-lead" id="upload-waarvoor">Heeft u een jaarnota, kwartierdata of een
+      installatieschema? Dan kunnen wij de eerste doorrekening maken. Zonder verbruik is er
+      geen terugverdientijd.</p>
+      <div class="aa-veld">
+        <label for="upload-bestand">Uw document</label>
+        <input id="upload-bestand" type="file">
+        <p class="aa-hint" id="upload-grenzen"></p>
+      </div>
+      <div class="aa-melding" id="upload-melding" role="status" aria-live="polite"></div>
+      <div class="aa-knoppen">
+        <button type="button" class="ve-btn ve-btn--primair" id="upload-verstuur">Stuur dit document mee</button>
+      </div>
+      <ul class="aa-uploads" id="upload-lijst"></ul>
     </div>
   </section>
 

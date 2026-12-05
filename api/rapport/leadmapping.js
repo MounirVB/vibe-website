@@ -79,6 +79,14 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
 
     /* 9–12 · waar gaat het over */
     adres: V(rapport?.adres?.adresregel, F, 'BAG'),
+    /* HET BEDRIJVENTERREIN IS DOOR DE AANVRAGER VERSTREKT en staat daarom op
+       `G` en niet op `F`. Dat onderscheid is hier het hele punt: `gemeente`
+       hieronder komt uit Bestuurlijke Gebieden en is een vastgesteld feit, de
+       terreinnaam is wat iemand heeft ingetypt. Zou hij als feit staan, dan
+       zou een verkoper een niet-geverifieerde naam voor een registerwaarde
+       aanzien. §64 noemt de bedrijventerreinrapportage als eigen reis, en tot
+       5 december 2026 kwam het terrein in geen enkel leadveld terecht. */
+    bedrijventerrein: V(aanvraag?.bedrijventerrein, G),
     gemeente: V(rapport?.gemeente?.naam, F, 'Bestuurlijke Gebieden, Kadaster'),
     provincie: V(rapport?.gemeente?.provincie, F, 'Bestuurlijke Gebieden, Kadaster'),
     bag_pand: V(rapport?.pand_id, F, 'BAG'),
@@ -121,6 +129,13 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
 
      Deze vier kijken naar modules die bij een GEBIED wel vuren. Het blijven
      vaststellingen en geen gewichten; het wegen is een directiebesluit. */
+  /* EEN BENOEMD TERREIN IS EEN EIGEN SIGNAAL. Zonder dit signaal is een
+     aanvraag over een terrein in de lijst niet te onderscheiden van een
+     gewone gemeenteaanvraag — het vastgoedtype zegt `bedrijventerrein`, maar
+     een verkoper die op signalen filtert, ziet dat veld niet. Het blijft een
+     vaststelling en geen gewicht: of een terrein zwaarder weegt, is een
+     directiebesluit (CRM-04). */
+  if (aanvraag?.bedrijventerrein) signalen.push('bedrijventerrein_benoemd');
   if (m('gebied') === 'GEREED') signalen.push('gebiedsprofiel_beschikbaar');
   if (m('initiatieven') === 'GEREED') signalen.push('lokale_initiatieven_gevonden');
   if (m('infrastructuur') === 'GEREED') signalen.push('transportvormen_bekend');

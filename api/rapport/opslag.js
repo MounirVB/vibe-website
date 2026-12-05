@@ -185,6 +185,11 @@ export function schoonAanvraag(a = {}) {
        rapportage dan het origineel. `herkomst_url` is een pad op de eigen
        site en bevat per definitie geen persoonsgegeven. */
     'kwalificatie', 'intentie', 'herkomst_url', 'campagne',
+    /* HET BEDRIJVENTERREIN hoort hier om dezelfde reden als `gemeente`: het is
+       een GEBIEDSAANDUIDING en geen contactgegeven. Zonder deze regel staat
+       het terrein wel in de lead en niet in de bewaarde aanvraag, en dan is
+       een herbouw van het rapport een andere aanvraag dan het origineel. */
+    'bedrijventerrein',
   ];
   const uit = {};
   for (const k of toegestaan) if (a[k] !== undefined && a[k] !== null && a[k] !== '') uit[k] = a[k];
