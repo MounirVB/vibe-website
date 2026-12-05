@@ -43,6 +43,8 @@ import { uitbreidingenVoorGebied, dekkingsvoorbehoud } from '../capaciteit/netui
 import { netbeheerdersleutel } from '../capaciteit/koppeling.mjs';
 import { initiatievenVoor, OPLOSSINGEN_PER_SOORT } from '../initiatieven.mjs';
 import { kenmerkenVoorGemeente } from './kenmerken.mjs';
+import { metKenmerken } from './profiel.mjs';
+import { lees as leesProfiel, STANDAARDMAP } from './opslag.mjs';
 
 const WORTEL = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 
@@ -180,5 +182,98 @@ export async function kenmerkenUitRegisters(gemeentecode, { werkmap = null, peil
       ...reg.niet_gelezen,
       ...(cap.waarom ? [{ register: 'capaciteitsvoorraad', waarom: cap.waarom }] : []),
     ],
+  };
+}
+
+/* ============================================================================
+   DE PRODUCTIEINGANG — EEN PROFIEL MET ZIJN §16-KENMERKEN IN ÉÉN AANROEP
+   ----------------------------------------------------------------------------
+   WAAROM DEZE FUNCTIE BESTAAT, en het is geen gemak.
+
+   GEMETEN OP 5 DECEMBER 2026: `lees()` uit opslag.mjs had twee aanroepers
+   buiten de toetsen — `scripts/rapport/engine.mjs` (de rapportageketen) en
+   `scripts/seo/pseo/entiteiten.mjs` (de SEO-kandidaten) — en BEIDE lazen het
+   bestand zoals het op schijf staat: ZONDER §16-kenmerken. Die kenmerken
+   worden met opzet niet bewaard (zie de kop van kenmerken.mjs: de klokken
+   lopen uiteen en een bewaarde congestiestand is de dag erna oud), maar het
+   gevolg was dat ELKE productielezer een profiel zonder netbeheerder, zonder
+   sectorverdeling en zonder congestiestand kreeg — terwijl de afleiding
+   bestond, getoetst was en nul verzoeken kost.
+
+   EEN GEGEVEN DAT JE PER ONGELUK KUNT OVERSLAAN, WORDT OVERGESLAGEN. Daarom
+   staat hier één ingang die beide stappen doet, en draagt haar uitkomst
+   `kenmerken_gelezen` plus `niet_gelezen`, zodat een lezer het verschil ziet
+   tussen "dit gebied heeft geen congestie" en "er is hier niets gelezen".
+
+   DE NAAD DIE HIERNA NOG OPEN STAAT, met de precieze plek:
+   `scripts/rapport/engine.mjs` regel 598-601 doet vandaag
+
+       const uitProfiel = ent.ok ? leesProfiel(ent.gebied) : { ok: false, … };
+
+   en dat moet worden
+
+       const uitProfiel = ent.ok ? await leesVerrijkt(ent.gebied) : { ok: false, … };
+
+   met `leesVerrijkt` uit dit bestand in plaats van `lees` uit opslag.mjs. De
+   omliggende functie is al `async` (zij doet `await cbsGebied(...)` een paar
+   regels eerder), dus die `await` kost geen herstructurering. Dat bestand is
+   GEDEELD en is door deze werkstroom NIET gewijzigd; `voorRapportage()` draagt
+   de kenmerken nu wél, dus die ene regel is alles wat de rapportageketen nog
+   van deze koppeling vraagt. De toets
+   'de rapportageprojectie draagt de congestiestand' meet de koppeling aan deze
+   kant, en niet de regel in dat bestand.
+   ========================================================================== */
+/**
+ * Leest een bewaard profiel EN hangt zijn §16-kenmerken eraan.
+ *
+ * @param {object} gebied   een entiteit uit ../gebieden/entiteiten.mjs
+ * @param {object} [opties]
+ * @param {string} [opties.wortel]  de profielmap
+ * @param {string} [opties.werkmap] de map met de capaciteitsvoorraad
+ * @returns {Promise<{ok:true, profiel, kenmerken_gelezen:boolean, niet_gelezen:object[]}
+ *                  |{ok:false, waarom:string}>}
+ */
+export async function leesVerrijkt(gebied, { wortel = STANDAARDMAP, werkmap = null, peildatum = null } = {}) {
+  const r = leesProfiel(gebied, { wortel });
+  if (!r.ok || !r.profiel) return r;
+
+  /* ALLEEN EEN GEMEENTE HEEFT §16-KENMERKEN, en dat is een meting en geen
+     keuze: alle vijf de registers achter die kenmerken zijn op GEMEENTECODE
+     gesleuteld (netbeheerders.json 342 sleutels, bedrijfstakken.json 342,
+     initiatieven per gemeentecode, de capaciteitsvoorraad via
+     `gebiedsstatusVoorGemeente()`). Voor een provincie- of netgebiedprofiel is
+     er dus geen afleiding, en dat staat in de uitkomst in plaats van dat de
+     kenmerken stil leeg blijven. */
+  if (gebied.soort !== 'gemeente') {
+    return {
+      ...r,
+      kenmerken_gelezen: false,
+      niet_gelezen: [{
+        register: 'alle vijf',
+        waarom:
+          `de §16-kenmerken zijn op gemeentecode gesleuteld; voor een ${gebied.soort} bestaat die `
+          + 'afleiding niet. Dit is geen gebied zonder netbeheerder of zonder congestiestand.',
+      }],
+    };
+  }
+
+  const code = String(r.profiel.gebied?.identificatie || '').replace(/^GM/, '');
+  const { kenmerken, niet_gelezen: nietGelezen } = await kenmerkenUitRegisters(code, { werkmap, peildatum });
+  const verrijkt = metKenmerken(r.profiel, kenmerken);
+  if (!verrijkt.ok) {
+    /* EEN MISLUKTE VERRIJKING MAG HET PROFIEL NIET WEGGOOIEN. De tellingen
+       staan er nog; alleen de kenmerken ontbreken, en dat staat erbij. */
+    return {
+      ...r,
+      kenmerken_gelezen: false,
+      niet_gelezen: [...nietGelezen, { register: 'kenmerken', waarom: verrijkt.waarom }],
+    };
+  }
+  return {
+    ok: true,
+    pad: r.pad,
+    profiel: verrijkt.profiel,
+    kenmerken_gelezen: true,
+    niet_gelezen: nietGelezen,
   };
 }

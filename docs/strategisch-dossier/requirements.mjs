@@ -199,11 +199,43 @@ export const REQUIREMENTS = [
     id: 'DATA-02', herkomst: 'FC §14', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Landelijke geografische structuur voor tien entiteitssoorten met officiële identificaties',
     acceptatie: 'officiële identificaties en relaties; dezelfde gegevens voor rapportages, SEO, Authority en Commercial Intelligence',
-    implementatie: ['scripts/rapport/gebieden/stelsels.mjs', 'scripts/rapport/gebieden/entiteiten.mjs'],
-    test: ['scripts/rapport/gebieden/test/stelsels.test.mjs', 'scripts/rapport/gebieden/test/entiteiten.test.mjs'],
+    implementatie: [
+      'scripts/rapport/gebieden/stelsels.mjs', 'scripts/rapport/gebieden/entiteiten.mjs',
+      'scripts/rapport/gebiedsprofielen/samenstelling.mjs',
+    ],
+    test: [
+      'scripts/rapport/gebieden/test/stelsels.test.mjs', 'scripts/rapport/gebieden/test/entiteiten.test.mjs',
+      'scripts/rapport/gebieden/test/tien-soorten.test.mjs',
+      'scripts/rapport/gebiedsprofielen/test/samenstelling.test.mjs',
+    ],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'SOORTEN kent 6 van de 10 gevraagde entiteitssoorten (land, provincie, gemeente, wijk, buurt, bedrijventerrein); woonplaats, postcodegebied, netgebied en congestiegebied ontbreken. Vooraf berekende profielen bestaan alleen voor gemeente: 341 stuks',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'Gemeten 5 december 2026. ALLE TIEN entiteitssoorten van §14 staan in SOORTEN, elk met '
+      + 'een officiële identificatie die in deze sessie is gemeten: BAG-woonplaatscode (2.503 '
+      + 'woonplaatsen, vier cijfers, bereik 1000–3636, geen voorloopnul), Nederlandse postcode '
+      + '(474.676 PC6-gebieden), Mijnaansluiting-netbeheerdercode (6 features op de WFS-laag, '
+      + 'dezelfde zes codes als data/bewijs/netbeheerders.json), capaciteitskaartgebied (8 '
+      + 'voedingsgebied-id\'s en 5 TenneT-stations in de meegecommitte brondatarijen) en '
+      + 'BAG-objectidentificatie (16 cijfers, objecttype op positie 5-6). `SOORTEN_FC14` telt tegen '
+      + 'de opdracht en niet tegen de tabel. HET VORIGE BEWIJSVELD WAS ZELF TWEE KEER ONJUIST: het '
+      + 'noemde "6 van de 10" door `land` mee te tellen — §14 noemt hem niet — en het liet '
+      + '`vastgoedobject` ongenoemd, dat §14 wél noemt. De dekking was dus 5 van de 10. TWEE '
+      + 'WEIGERINGEN ZIJN BEWEZEN en niet aangenomen: vijf panden in Land van Cuijk (GM1982, '
+      + 'gevormd 2022) dragen alle vijf een identificatie die met 0756 begint — Boxmeer, opgeheven '
+      + '— dus komt er uit een BAG-identificatie geen gemeente; en 82 van de 2.503 woonplaatscodes '
+      + 'zijn op vier tekens óók een geldige gemeentecode, waardoor een kale cijfercode nu op vier '
+      + 'soorten past en vormbewust wordt geweigerd. VOORAF BEREKENDE PROFIELEN: 358 stuks over '
+      + 'DRIE soorten in plaats van 342 over één — 342 gemeenten, 12 provincies, 4 netgebieden, '
+      + 'gebouwd met NUL externe verzoeken door over de gemeenteprofielen te sommeren. De controle: '
+      + 'de som over de 12 provincieprofielen is exact gelijk aan de som over de 342 gemeenten '
+      + '(11.464.503 panden, 23.965.175 kWp, 3.322.718 installaties). Coteq en Rendo krijgen GEEN '
+      + 'netgebiedprofiel omdat geen van hun gemeenten heel in hun gebied ligt (aandelen 1,9 % tot '
+      + '71,1 %) — `mogenSamen()` weigert die som. De zeven soorten zonder profiel dragen elk een '
+      + 'gemeten reden in `NIET_SAMENSTELBAAR`, en zij zijn verschillend: KLEINER_DAN_HET_LID '
+      + '(woonplaats, postcodegebied, wijk, buurt), GEEN_GEBIED (vastgoedobject: voor één object is '
+      + 'elke noemer 1), BRON_ONBEREIKBAAR (congestiegebied: alle vier kanalen HTTP 401) en '
+      + 'ANDERE_BRON (bedrijventerrein: uit het IBIS-register en niet uit een som). '
+      + '`cli.mjs --dekking14` meet dit. 138/138 en 269/269 toetsen groen',
   },
   {
     id: 'DATA-03', herkomst: 'FC §15', prioriteit: PRIORITEIT.P1,
@@ -219,11 +251,41 @@ export const REQUIREMENTS = [
     id: 'DATA-04', herkomst: 'FC §16', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Gebiedsenergieprofielen commercieel bruikbaar: veertien velden met onderscheid feit/afgeleid/indicatief/ontbrekend',
     acceptatie: 'geen fictieve gebiedsverbruiken; per veld de herkomstklasse',
-    implementatie: ['scripts/rapport/gebiedsprofielen/velden.mjs', 'scripts/rapport/gebiedsprofielen/profiel.mjs'],
-    test: ['scripts/rapport/gebiedsprofielen/test/velden.test.mjs', 'scripts/rapport/gebiedsprofielen/test/profiel.test.mjs'],
+    implementatie: [
+      'scripts/rapport/gebiedsprofielen/velden.mjs', 'scripts/rapport/gebiedsprofielen/profiel.mjs',
+      'scripts/rapport/gebiedsprofielen/kenmerkregisters.mjs',
+    ],
+    test: [
+      'scripts/rapport/gebiedsprofielen/test/velden.test.mjs', 'scripts/rapport/gebiedsprofielen/test/profiel.test.mjs',
+      'scripts/rapport/gebiedsprofielen/test/congestie-koppeling.test.mjs',
+    ],
     review: null,
     afhankelijk: ['DATA-01'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'negen velden met dekking en herkomst per veld; vier gevuld in de landelijke bouw. Energielabel wacht op EP-Online, congestie staat in de profielen nog niet',
+    bewijs: 'negen velden met dekking en herkomst per veld; vier gevuld in de landelijke bouw. '
+      + 'DE CONGESTIEKOPPELING IS OP 5 DECEMBER 2026 GEBOUWD EN GEMETEN, en het openstaande punt '
+      + '"congestie staat in de profielen nog niet" zat op twee plekken die het bewijsveld niet '
+      + 'noemde. (1) `voorRapportage()` — de projectie die de KLANTRAPPORTAGE voedt, en de enige '
+      + 'plek waar de congestiestand mag staan omdat RECHTEN.capaciteitskaart `klantrapport: true` '
+      + 'en `publiek: false` draagt — las `profiel.kenmerken` helemaal niet. `voorSeo()` en '
+      + '`voorAuthority()` deden dat wél; een verrijkt profiel verloor dus al zijn acht '
+      + '§16-kenmerken precies daar. (2) Er was geen productieingang die een profiel MET zijn '
+      + 'kenmerken las: `lees()` had buiten de toetsen twee aanroepers en beide kregen het bestand '
+      + 'zonder kenmerken. `leesVerrijkt()` doet nu beide stappen. DE KOPPELING IS AAN BEIDE KANTEN '
+      + 'GEMETEN, met een voorraad uit de meegecommitte brondatarijen: `--congestie` geeft zonder '
+      + 'voorraad 0 met stand / 3 niet gemeten / 0 geen gebied en met voorraad 2 / 0 / 1; de '
+      + '§16-poort gaat van §16-10 NIET GELEZEN (342) naar 17/342 en van 6 naar 8 gevulde groepen '
+      + 'van 14. Een derde defect kwam daarbij boven: `vervallenKenmerken()` liet de vlag '
+      + '`register_niet_gelezen` vallen, waardoor "de voorraad is niet gelezen" en "deze gemeente '
+      + 'staat niet in de voorraad" als één uitkomst lazen. WAT NOG EXTERN IS: het energielabel '
+      + 'wacht op een EP-Online-sleutel (RECHTEN.ep_online `klantrapport: false`, geen sleutel in '
+      + 'de omgeving), en de LANDELIJKE congestievoorraad is niet op te halen — gemeten 5 december '
+      + '2026 gaven alle vier kanalen van data.partnersinenergie.nl HTTP 401. De 17 van 342 is dus '
+      + 'de dekking van de 106 meegecommitte rijen en geen landelijke dekking. WAT NIET EXTERN IS '
+      + 'en openstaat: de §16-groepen 2, 4, 5 en 6 (BUDGETKEUZE en ONTBREKENDE_LEZER) en groep 12 '
+      + '(ONTBREKENDE_BRON), elk met hun reden in BEKENDE_GATEN. EN ÉÉN REGEL IN EEN GEDEELD '
+      + 'BESTAND: scripts/rapport/engine.mjs regel 598-601 leest het profiel nog met `leesProfiel()` '
+      + 'in plaats van `await leesVerrijkt()`; de omliggende functie is al async. 282/282 toetsen '
+      + 'groen',
   },
   {
     id: 'CAP-01', herkomst: 'FC §17', prioriteit: PRIORITEIT.P0,
@@ -369,21 +431,77 @@ export const REQUIREMENTS = [
     id: 'SEO-03', herkomst: 'FC §23', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Datagedreven geografische SEO met unieke lokale gegevens per pagina',
     acceptatie: 'zelfstandige informatiewaarde per pagina; contextspecifiek conversieproduct; geen plaatsnaamvervanging',
-    implementatie: ['scripts/seo/pseo/pagina.mjs', 'scripts/seo/pseo/entiteiten.mjs'],
-    test: ['scripts/seo/pseo/test/pagina.test.mjs'],
+    implementatie: [
+      'scripts/seo/pseo/pagina.mjs', 'scripts/seo/pseo/entiteiten.mjs',
+      'scripts/seo/lib/gebiedsprofiel.mjs', 'scripts/seo/genereer.mjs',
+    ],
+    test: [
+      'scripts/seo/pseo/test/pagina.test.mjs',
+      'scripts/seo/test/gebiedsprofiel-op-de-pagina.test.mjs',
+    ],
     review: null,
-    afhankelijk: ['DATA-04'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'pseo/ draagt 8 toetsbestanden en levert 78 kandidaten over 9 families met een publicatiebeslissing per kandidaat. De 341 gebiedsprofielen worden er nog niet in gelezen, dus de lokale gegevens per pagina komen nog niet uit de geografische database',
+    afhankelijk: ['DATA-04'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'Gemeten 5 december 2026. DE GENERATOR LEEST DE GEBIEDSPROFIELEN NU WERKELIJK. Vóór '
+      + 'deze ronde, gemeten met `zonderCommentaar()` en `zonderTekenreeksen()` over de CODE van '
+      + 'genereer.mjs, bouw-routes.mjs, lib/regio-inhoud.mjs en genereer-nationaal.mjs: '
+      + '\'gebiedsprofielen\' kwam in geen van de vier voor, en 0 van de 448 HTML-bestanden droeg '
+      + 'een pandtelling, een bouwjaarverdeling of een opgesteld zonvermogen uit een profiel. NA DE '
+      + 'AANSLUITING: 349 pagina\'s met een pandvoorraadsectie (337 gemeenten en 12 provincies) en '
+      + '337 met de volledige bouwjaarverdeling over zes klassen. Arnhem draagt 93.277 panden, '
+      + '20.152 van vóór 1945 tot 13.098 van 2015 en later, en 109.510 kWp over 21.847 '
+      + 'installaties, elk met bron en ISO-peildatum. DE OVERLAP TUSSEN PAGINA\'S IS GEDAALD en '
+      + 'niet gestegen — dat was het risico: poort 11 van scripts/seo/audit.mjs ging van hoogste '
+      + 'jaccard 0,5714 (marge 0,0286, gemeten op een schone uitpakking van 82560059) naar 0,5673 '
+      + '(marge 0,0327) bij een drempel van 0,60. DRIE DEFECTEN IN DE SEO-PROJECTIE ZIJN DAARBIJ '
+      + 'BLOOTGELEGD EN GEREPAREERD: `voorSeo()` liet de POSTEN van een verdeling vallen (zonder '
+      + 'die zes klassen kon een pagina niets anders dan "93.196 panden met een bouwjaar", een zin '
+      + 'die op 342 pagina\'s gelijk is); zij liet de METHODE vallen, waardoor elke pagina de '
+      + 'variant "er zit nog veldvermogen in" opschreef — ook de 102 van de 342 profielen waar het '
+      + 'veldvermogen wél is afgetrokken; en de bronregel van een `specs()`-blok nestte een alinea '
+      + 'in een alinea op 337 pagina\'s. WAT ER NIET OP KOMT: geen enkele van de 349 regiopagina\'s '
+      + 'draagt een veldnaam of legendawaarde van de capaciteitskaart, en geen energielabel — die '
+      + 'weigering komt uit RECHTEN en niet uit een vlag. DE VOLLEDIGE KETEN IS GEDRAAID '
+      + '(`node scripts/seo/bouw.mjs --offline`): KETEN VOLLEDIG GEDRAAID, EINDOORDEEL POORT = '
+      + 'PASS over 20 van 20 poorten, poort 19 met 756 belofteknoppen en 0 blokkerend. '
+      + '`scripts/seo/gemeentepoort.mjs`: 337 PUBLICATIEKLAAR, 13 van 13 aspecten 337 goed en 0 '
+      + 'fout. 350/350 toetsen groen in scripts/seo/test/',
   },
   {
     id: 'SEO-04', herkomst: 'FC §24', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Programmatic SEO-publicatiebatches, 30-50 inhoudelijk sterke kandidaten waar de gegevens dat toelaten',
     acceptatie: 'alle bestaande publicatiepoorten doorlopen; lokaal publicatiegereed; niet zelfstandig publiceren',
     implementatie: ['scripts/seo/pseo/pilot.mjs', 'scripts/seo/pseo/besluit.mjs'],
-    test: ['scripts/seo/pseo/test/besluit.test.mjs', 'scripts/seo/pseo/test/pilot.test.mjs'],
+    test: [
+      'scripts/seo/pseo/test/besluit.test.mjs', 'scripts/seo/pseo/test/pilot.test.mjs',
+      'scripts/seo/pseo/test/herbeoordeling-profielen.test.mjs',
+    ],
     review: null,
     afhankelijk: ['SEO-03'], status: STATUS.GEDEELTELIJK,
-    bewijs: '78 kandidaten over negen families gemeten; 8 pagina\'s geschreven, 0 gepubliceerd. De batch is nog niet op de nieuwe gebiedsprofielen herbeoordeeld',
+    bewijs: 'DE HERBEOORDELING OP DE NIEUWE GEBIEDSPROFIELEN IS OP 5 DECEMBER 2026 GEDRAAID, met '
+      + '358 profielen over drie soorten in plaats van 342 over één. 1.465 kandidaten beoordeeld, '
+      + '8 door alle acht poorten, 0 gepubliceerd — elke publicatiepoort staat en de pilot raakt '
+      + 'publicatiebesluit.json en routes.json niet aan. HET TOTAAL GROEIDE NIET, en dat is de '
+      + 'eerlijke uitkomst: rijkere gegevens leveren geen extra publiceerbare pagina\'s op. WAT WEL '
+      + 'VERSCHOOF zijn twaalf kandidaten van de ene poort naar de andere — eerste weigering '
+      + 'P2_EIGEN_INHOUD van 21 naar 9 en P3_KANNIBALISATIE van 3 naar 15, met P1 (1.403) en P6 '
+      + '(30) onveranderd. Die twaalf zijn de PROVINCIES: zij halen nu ZEVEN van de acht poorten en '
+      + 'vallen om op precies één, P3_KANNIBALISATIE, met de reden "de url /regios/drenthe is al '
+      + 'een bestaande pagina". DAT IS GEEN GAT MAAR HET ANTWOORD: de provinciepagina bestaat al en '
+      + 'staat op INDEX, dus horen de profielgegevens op de BESTAANDE pagina — en daar staan zij '
+      + 'sinds deze ronde (zie SEO-03, 12 van de 12). Twee verjaarde metingen zijn daarbij '
+      + 'gerepareerd: de familiebouwer droeg een VASTE waarschuwing "de profielenlaag draagt '
+      + 'uitsluitend gemeenten" die onwaar is geworden, en `gebiedsprofielVoor()` was op de '
+      + 'gemeente vastgelegd en kon de twee nieuwe soorten niet bereiken. Eén echt gat is gedicht: '
+      + 'de SEO-projectie droeg geen bron-URL, terwijl P2 een bron met zowel url als ophaaldatum '
+      + 'eist; die URL stond in ROUTES als het gemeten endpoint en komt nu mee als `bron_url`, '
+      + 'null zodra dat endpoint een lokaal bestandspad is. DE 30-50 VAN §24 IS NIET GEHAALD en de '
+      + 'reden is gemeten: onder de lezing "dertig KANDIDATEN beoordeeld" wel (1.465 ≥ 30), onder '
+      + '"dertig PAGINA\'S door alle poorten" niet (8 < 30). De weg daarheen loopt NIET via de '
+      + 'geografische families — niet via de steekproefgrens (--volledig levert nul extra), niet '
+      + 'via de gebiedsprofielen (gemeten: hierboven) — maar via de dertien registerrijen met '
+      + 'advies BOUWEN of PROEF die nog geen familie in deze engine hebben. Dat is een andere post '
+      + 'en zij is niet gedaan; geen drempel is verlaagd om aan een getal te komen. 179/179 toetsen '
+      + 'groen',
   },
   {
     id: 'GEO-01', herkomst: 'FC §25', prioriteit: PRIORITEIT.P1,

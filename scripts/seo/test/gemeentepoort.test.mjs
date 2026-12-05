@@ -250,7 +250,20 @@ describe('elk aspect wordt rood op zijn eigen defect', () => {
        de eerste regel leest hier groen blijven. */
     const een = B.html.match(/<p class="ve-small" data-bron>[\s\S]*?<\/p>/g);
     assert.ok(een && een.length >= 3, 'te weinig bronregels voor dit geval');
-    const html = B.html.replace(een[een.length - 1], een[een.length - 1].replace(/\(\d{4}-\d{2}-\d{2}\)/, ''));
+    /* DE MUTATIE HAALT ALLE DATA UIT DIE ÉNE REGEL, en dat is sinds SEO-03 een
+       noodzakelijke aanscherping van de mutatie zelf — niet van het aspect.
+
+       GEMETEN: de bronregel onder de pandvoorraadsectie noemt TWEE bronnen met
+       elk hun eigen peildatum ("Basisregistratie Adressen en Gebouwen (BAG),
+       Kadaster (2026-12-01) · CBS, CC BY 4.0 (2026-12-01)"). Een `replace()`
+       met een niet-globale regexp haalde daar één van de twee data uit, en dan
+       draagt de regel nog steeds een ISO-datum — de mutatie leverde dus niet
+       meer de toestand die dit geval wil meten, en de toets viel om op zijn
+       eigen mutatie in plaats van op het aspect. `replaceAll()` herstelt de
+       bedoeling: ÉÉN regel zonder enige peildatum. */
+    const kaal = een[een.length - 1].replaceAll(/\s*\(\d{4}-\d{2}-\d{2}\)/g, '');
+    assert.ok(!/\(\d{4}-\d{2}-\d{2}\)/.test(kaal), 'de mutatie liet een peildatum staan');
+    const html = B.html.replace(een[een.length - 1], kaal);
     assert.notEqual(html, B.html);
     assert.equal(meet({ html }).aspecten.bronvermelding, false);
   });

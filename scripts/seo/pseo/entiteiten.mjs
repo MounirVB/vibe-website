@@ -634,7 +634,26 @@ export function verplichtingen() {
  * "Wat hier niet staat".
  */
 export function gebiedsprofielVoor(gemeentecode, { profielenmap = GEBIEDSPROFIELENMAP, jaargang = 2026 } = {}) {
-  const gebied = { soort: 'gemeente', identificatie: `GM${gemeentecode}`, jaargang };
+  return gebiedsprofielVoorGebied({
+    soort: 'gemeente', identificatie: `GM${gemeentecode}`, jaargang, profielenmap,
+  });
+}
+
+/* ============================================================================
+   HETZELFDE, VOOR ELKE SOORT — EN WAAROM DAT NODIG WERD
+   ----------------------------------------------------------------------------
+   `gebiedsprofielVoor()` was op de GEMEENTE vastgelegd, en dat was juist zolang
+   de profielmap alleen gemeenten droeg. Gemeten op 5 december 2026 draagt zij
+   drie soorten: 342 gemeenten, 12 provincies en 4 netgebieden. Een functie die
+   `GM${code}` samenstelt, kan die twee nieuwe soorten niet bereiken.
+
+   DE OUDE NAAM BLIJFT, want hij heeft aanroepers in dit bestand en in de
+   toetsen; hij is nu een omhulsel van één regel om deze functie.
+   ========================================================================== */
+export function gebiedsprofielVoorGebied({
+  soort, identificatie, jaargang = 2026, profielenmap = GEBIEDSPROFIELENMAP,
+} = {}) {
+  const gebied = { soort, identificatie, jaargang };
   let r;
   try {
     r = leesProfiel(gebied, { wortel: profielenmap });
@@ -644,7 +663,7 @@ export function gebiedsprofielVoor(gemeentecode, { profielenmap = GEBIEDSPROFIEL
   if (!r?.ok || !r.profiel) {
     return {
       ok: false,
-      waarom: `voor GM${gemeentecode} staat geen profiel in ${profielenmap}`
+      waarom: `voor ${soort} ${identificatie} staat geen profiel in ${profielenmap}`
         + `${r?.waarom ? `: ${r.waarom}` : ''}`,
       velden: [],
     };
@@ -660,6 +679,13 @@ export function gebiedsprofielVoor(gemeentecode, { profielenmap = GEBIEDSPROFIEL
     velden: seo.velden,
     geweerd: seo.geweerd,
     credits: seo.credits,
+    /* DE SAMENSTELLING VAN EEN SAMENGESTELD PROFIEL REIST MEE. Een provincie-
+       of netgebiedprofiel is een SOM over gemeenteprofielen; loopt die som niet
+       over alle gemeenten die het gebied raken, dan zijn de getallen een
+       ondergrens en moet de kandidaat dat als waarschuwing dragen. Zonder dit
+       veld zou een netgebiedpagina een som over 66 gemeenten presenteren als
+       het hele netgebied. */
+    samenstelling: r.profiel.samenstelling || null,
   };
 }
 
@@ -688,13 +714,24 @@ function profielFeitenEnBronnen(profiel) {
   }
   const perBron = new Map();
   for (const v of profiel.velden) {
-    if (!perBron.has(v.bron)) perBron.set(v.bron, { credit: v.credit, peildatum: v.peildatum, velden: [] });
+    if (!perBron.has(v.bron)) {
+      perBron.set(v.bron, {
+        credit: v.credit, peildatum: v.peildatum, url: v.bron_url || null, velden: [],
+      });
+    }
     perBron.get(v.bron).velden.push(v.sleutel);
   }
   for (const [naam, b] of perBron) {
     bronnen.push({
       naam: `${naam} — ${b.velden.join(', ')} uit het gebiedsprofiel`,
-      url: null,
+      /* DE URL KOMT UIT HET PROFIEL EN STOND HIER OP `null`, EN DAT WEIGERDE
+         TWAALF KANDIDATEN. Poort P2_EIGEN_INHOUD eist dat ten minste één bron
+         zowel een url als een ophaaldatum draagt; alle twaalf provincies
+         vielen daarop om. De SEO-projectie draagt sinds 5 december 2026
+         `bron_url`, afgeleid uit het gemeten ENDPOINT van de route in
+         bronmeting.mjs — niet verzonnen, en `null` zodra dat endpoint een
+         lokaal bestandspad is. */
+      url: b.url || null,
       opgehaald: b.peildatum || profiel.peildatum,
       licentie: b.credit || null,
       gebiedsprofiel: profiel.dataversie,
@@ -901,34 +938,93 @@ export function netbeheerderGemeenten({ max = 3 } = {}) {
   return uit;
 }
 
-export function provincies({ max = 2 } = {}) {
+export function provincies({ max = 2, profielenmap = GEBIEDSPROFIELENMAP } = {}) {
   const bron = lees('data', 'geo', 'provincies.json');
   const lijst = (bron.provincies || []).slice().sort((a, b) => a.slug.localeCompare(b.slug));
-  return lijst.slice(0, max).map((p) => ({
-    familie: 'provincie',
-    sleutel: p.slug,
-    label: p.naam,
-    kortLabel: p.naam,
-    entiteit: FAMILIES.provincie.entiteit,
-    subjectmodule: FAMILIES.provincie.subjectmodule,
-    registerrij: FAMILIES.provincie.registerrij,
-    geografie: { niveau: 'provincie', naam: p.naam, plaats: null },
-    product: ['zon', 'batterij', 'laden', 'aansluiting'],
-    feiten: [`provincie ${p.naam}`],
-    /* Zelfde correctie als bij de gemeentefamilie: het bestand draagt `bron` en
-       `ophaaldatum` en die gingen verloren. */
-    bronnen: [{ naam: bron.bron || 'data/geo/provincies.json', url: null, opgehaald: bron.ophaaldatum || null }],
-    /* GEEN GEBIEDSPROFIEL VOOR EEN PROVINCIE, en dat is gemeten en niet
-       vergeten: `data/gebiedsprofielen/index.json` draagt op 3 december 2026
-       342 profielen en alle 342 zijn van de soort `gemeente`. Een provincie
-       optellen uit haar gemeenten kan alleen via `voegProfielenSamen()`, en die
-       functie weigert een verdeling op te tellen. Dat hoort op de pagina te
-       staan en niet stil te blijven. */
-    waarschuwingen: [
-      'Voor een provincie is geen gebiedsprofiel berekend: de profielenlaag draagt uitsluitend '
-      + 'gemeenten. De cijfers van de gemeenten in deze provincie zijn hier niet opgeteld.',
-    ],
-  }));
+  return lijst.slice(0, max).map((p) => {
+    /* ======================================================================
+       HIER STOND DAT ER GEEN PROVINCIEPROFIEL BESTAAT, EN DAT IS VERJAARD
+       ----------------------------------------------------------------------
+       De vorige versie droeg een vaste waarschuwing met deze grond: "gemeten
+       op 3 december 2026 draagt data/gebiedsprofielen/index.json 342 profielen
+       en alle 342 zijn van de soort gemeente". Die meting was juist en is op
+       5 december 2026 ONJUIST GEWORDEN: de index draagt nu 358 profielen,
+       waarvan 12 van de soort `provincie`, gebouwd door
+       scripts/rapport/gebiedsprofielen/samenstelling.mjs met
+       `voegProfielenSamen()`.
+
+       Een vaste waarschuwing die een gemeten stand vastlegt, wordt daarmee een
+       ONWARE zin op de pagina — en zij weigerde deze familie op
+       P2_EIGEN_INHOUD, want zonder profielfeiten draagt een provinciepagina
+       alleen haar naam. Gemeten vóór deze wijziging: alle 12 provincies
+       geweigerd op P2_EIGEN_INHOUD.
+
+       DE WAARSCHUWING IS NU VOORWAARDELIJK en komt uit de UITKOMST: is er geen
+       profiel, dan zegt zij dat met de reden die de leeslaag teruggeeft; is de
+       som over de gemeenten niet volledig, dan zegt zij dat de getallen een
+       ondergrens zijn. Dat laatste komt uit `samenstelling.waarschuwing` van
+       het profiel zelf en wordt hier niet opnieuw bedacht.
+       ====================================================================== */
+    const profiel = gebiedsprofielVoorGebied({
+      soort: 'provincie', identificatie: p.provinciecode, profielenmap,
+    });
+    const uitProfiel = profielFeitenEnBronnen(profiel);
+
+    const waarschuwingen = [];
+    if (!profiel.ok) {
+      waarschuwingen.push(`Geen gebiedsprofiel voor deze provincie: ${profiel.waarom}`);
+    }
+    if (profiel.samenstelling?.waarschuwing) {
+      waarschuwingen.push(profiel.samenstelling.waarschuwing);
+    }
+    /* DE BOUWJAARVERDELING IS NIET OPGETELD, en dat hoort op de pagina te
+       staan: `voegProfielenSamen()` weigert een verdeling op te tellen omdat
+       het verschil stil in de som schuift zodra één gemeente een restpost
+       mist. Die reden komt uit het profiel en niet uit deze module. */
+    for (const n of profiel.samenstelling?.niet_samengevoegd || []) {
+      waarschuwingen.push(`Niet opgeteld over de gemeenten: ${n.veld} — ${n.waarom}`);
+    }
+    for (const w of profiel.geweerd || []) {
+      waarschuwingen.push(`Het veld ${w.veld} uit het gebiedsprofiel staat hier niet: ${w.waarom}`);
+    }
+
+    return {
+      familie: 'provincie',
+      sleutel: p.slug,
+      label: p.naam,
+      kortLabel: p.naam,
+      entiteit: FAMILIES.provincie.entiteit,
+      subjectmodule: FAMILIES.provincie.subjectmodule,
+      registerrij: FAMILIES.provincie.registerrij,
+      geografie: { niveau: 'provincie', naam: p.naam, plaats: null },
+      product: ['zon', 'batterij', 'laden', 'aansluiting'],
+      provinciecode: p.provinciecode,
+      gebiedsprofiel: profiel.ok
+        ? {
+          dataversie: profiel.dataversie,
+          peildatum: profiel.peildatum,
+          velden: profiel.velden.length,
+          leden_meegeteld: profiel.samenstelling?.leden_meegeteld ?? null,
+          leden_aangeboden: profiel.samenstelling?.leden_aangeboden ?? null,
+        }
+        : null,
+      feiten: [
+        `provincie ${p.naam}, provinciecode ${p.provinciecode}`,
+        ...(profiel.samenstelling
+          ? [`dit profiel is een som over ${profiel.samenstelling.leden_meegeteld} van de `
+            + `${profiel.samenstelling.leden_aangeboden} gemeenteprofielen van deze provincie`]
+          : []),
+        ...uitProfiel.feiten,
+      ],
+      /* Zelfde correctie als bij de gemeentefamilie: het bestand draagt `bron` en
+         `ophaaldatum` en die gingen verloren. */
+      bronnen: [
+        { naam: bron.bron || 'data/geo/provincies.json', url: null, opgehaald: bron.ophaaldatum || null },
+        ...uitProfiel.bronnen,
+      ],
+      waarschuwingen,
+    };
+  });
 }
 
 /* ============================================================================

@@ -47,7 +47,20 @@ test('een identificatie die een pad zou kunnen breken, wordt geweigerd', () => {
 });
 
 test('een onbekende gebiedssoort krijgt geen pad', () => {
-  assert.equal(padVan({ soort: 'postcodegebied', identificatie: '6821' }).ok, false);
+  /* BIJGEWERKT OP 5 DECEMBER 2026. `postcodegebied` was hier het voorbeeld van
+     een onbekende soort; sinds FC §14's tien soorten in SOORTEN staan, IS die
+     soort bekend en krijgt hij een pad. Dat is precies de uitbreiding die deze
+     ronde heeft gebouwd, dus mag deze toets hem niet tegenhouden.
+
+     DE TOETS MEET DE REGEL EN NIET HET VOORBEELD: een soort die niet in
+     SOORTEN staat, krijgt geen pad. En er staat een TWEEDE meting onder, want
+     anders zou niemand zien dat het voorbeeld van richting is veranderd. */
+  assert.equal(padVan({ soort: 'res_regio', identificatie: 'RES01' }).ok, false);
+  assert.equal(padVan({ soort: null, identificatie: '6821' }).ok, false);
+
+  const pc = padVan({ soort: 'postcodegebied', identificatie: '6821' }, { wortel: 'x' });
+  assert.equal(pc.ok, true, 'een postcodegebied is sinds §14 een bekende soort');
+  assert.match(pc.pad, /postcodegebied/);
 });
 
 test('bewaren en teruglezen levert hetzelfde profiel', () => {

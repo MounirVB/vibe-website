@@ -141,6 +141,77 @@ export const BATCHSTAND = Object.freeze({
    `besluiten.json` zet waarin de acht die er zijn doorgekomen niet meer te
    vinden zijn.
    ========================================================================== */
+/* ============================================================================
+   DE HERBEOORDELING OP DE NIEUWE GEBIEDSPROFIELEN — SEO-04
+   ----------------------------------------------------------------------------
+   §24 vraagt "herbeoordeel alle bestaande publicatiekandidaten", en het
+   bewijsveld van SEO-04 noemde als openstaand punt: "de publicatiebatch is nog
+   niet op de nieuwe gebiedsprofielen herbeoordeeld".
+
+   DIE HERBEOORDELING IS OP 5 DECEMBER 2026 GEDRAAID, met de profielmap zoals
+   zij er nu staat: 358 profielen over drie soorten (342 gemeenten, 12
+   provincies, 4 netgebieden) in plaats van 342 over één.
+
+   DE UITKOMST IS BELANGRIJKER DAN HET TOTAAL, want het totaal verschoof niet:
+   1.465 kandidaten, 8 door alle poorten — hetzelfde getal als op 3 december.
+   WAT WEL VERSCHOOF, is de eerste weigering van twaalf kandidaten:
+
+     EERSTE WEIGERING          vóór     na    verschil
+     P1_VRAAGBEWIJS            1403   1403     0
+     P2_EIGEN_INHOUD             21      9   −12
+     P3_KANNIBALISATIE            3     15   +12
+     P6_UNICITEIT                30     30     0
+     DOOR ALLE POORTEN            8      8     0
+
+   DIE TWAALF ZIJN DE TWAALF PROVINCIES, en hun verschuiving is het hele
+   resultaat van deze ronde. Zij vielen om op P2_EIGEN_INHOUD: eerst met "1 van
+   de 1 feiten komen nergens in de 448 bestaande pagina's voor; de drempel is
+   3" — een provinciekandidaat droeg niets dan zijn naam — en daarna, met het
+   samengestelde profiel erbij, met "geen enkele bron draagt zowel een url als
+   een ophaaldatum". Dat tweede is ook gedicht: de SEO-projectie draagt sinds
+   deze ronde `bron_url`, afgeleid uit het GEMETEN endpoint van de route.
+
+   NU HALEN ZIJ ZEVEN VAN DE ACHT POORTEN en vallen zij om op precies één:
+   P3_KANNIBALISATIE, met de reden "URL_BESTAAT met /regios/drenthe".
+
+   EN DAT IS GEEN GAT MAAR HET ANTWOORD. De provinciepagina BESTAAT al, is
+   gepubliceerd en staat op INDEX. Een tweede provinciepagina bouwen zou
+   kannibalisatie zijn, en de poort weigert hem terecht. De conclusie van deze
+   herbeoordeling is dus dat de profielgegevens van een provincie op de
+   BESTAANDE pagina horen — en daar staan ze sinds deze ronde ook: 12 van de 12
+   provinciepagina's dragen hun samengestelde profiel (zie SEO-03).
+
+   DE WEG NAAR DE 30-50 VAN §24 LOOPT DUS NIET VIA DE GEOGRAFISCHE FAMILIES.
+   Niet via de steekproefgrens (gemeten: --volledig levert nul extra), niet via
+   de gebiedsprofielen (gemeten: hierboven), maar via de dertien registerrijen
+   met advies BOUWEN of PROEF die nog geen familie in deze engine hebben. Dat
+   is een andere post en zij is in deze ronde niet gedaan.
+   ========================================================================== */
+export const HERBEOORDELING_PROFIELEN = Object.freeze({
+  gemeten_op: '2026-12-05',
+  gemeten_met: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig',
+  profielen_in_de_map: 358,
+  profielsoorten: 3,
+  kandidaten: 1465,
+  door_alle_poorten: 8,
+  /* De eerste weigering per poort, vóór en na. `verschoven` is het aantal
+     kandidaten dat van poort veranderde; het totaal `door` is gelijk gebleven. */
+  eerste_weigering_voor: Object.freeze({
+    P1_VRAAGBEWIJS: 1403, P2_EIGEN_INHOUD: 21, P3_KANNIBALISATIE: 3, P6_UNICITEIT: 30,
+  }),
+  eerste_weigering_na: Object.freeze({
+    P1_VRAAGBEWIJS: 1403, P2_EIGEN_INHOUD: 9, P3_KANNIBALISATIE: 15, P6_UNICITEIT: 30,
+  }),
+  verschoven: 12,
+  verschoven_welke: 'de twaalf provincies',
+  provincie_poorten_gehaald: 7,
+  provincie_enige_rode_poort: 'P3_KANNIBALISATIE',
+  provincie_reden:
+    'de provinciepagina /regios/<provincie> BESTAAT al en staat op INDEX; een tweede pagina voor '
+    + 'dezelfde entiteit is kannibalisatie. De profielgegevens horen dus op de bestaande pagina, '
+    + 'en daar staan zij sinds deze ronde ook.',
+});
+
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1465,
   door_alle_poorten: 8,

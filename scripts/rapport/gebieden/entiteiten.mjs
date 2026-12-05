@@ -1,5 +1,6 @@
 /* ============================================================================
-   GEBIEDEN · HET ENTITEITSMODEL — ÉÉN VORM VOOR ZES SOORTEN
+   GEBIEDEN · HET ENTITEITSMODEL — ÉÉN VORM VOOR ELF SOORTEN
+   (de tien van FC §14, plus `land` om de ouderketen te kunnen sluiten)
    ----------------------------------------------------------------------------
    AREA-04. Een gebied is in deze laag geen naam en geen string, maar een
    entiteit met een STABIELE IDENTIFICATIE, een jaargang, een geldigheid en een
@@ -43,6 +44,13 @@ import {
 function weiger(waarom, extra = {}) {
   return { ok: false, waarom, ...extra };
 }
+
+/* De stelsels waarin CBS Gebiedsindelingen werkelijk een jaargang publiceert.
+   Gemeten: `jrstatcode` komt alleen uit die dienst, en die kent gemeente,
+   provincie, wijk en buurt. Voor een BAG-woonplaats, een postcode, een
+   netgebied, een capaciteitskaartgebied en een BAG-object bestaat geen
+   jaargangsleutel, en een verzonnen sleutel is erger dan geen sleutel. */
+const STELSELS_MET_JAARGANG = new Set([STELSELS.CBS_STATCODE, STELSELS.CBS_JRSTATCODE]);
 
 /** Een naam zonder achtervoegsel tussen haakjes: 'Bergen (NH.)' → 'Bergen'. */
 export function kernnaam(naam) {
@@ -105,7 +113,14 @@ export function maakGebied({
     soort,
     stelsel: h.stelsel === STELSELS.CBS_JRSTATCODE ? STELSELS.CBS_STATCODE : h.stelsel,
     identificatie: h.code,
-    identificatie_jaargang: jaargangDefinitief && h.stelsel !== STELSELS.IBIS_RIN && soort !== 'land'
+    /* EEN JRSTATCODE BESTAAT ALLEEN IN HET CBS-STELSEL, en dat is niet een
+       nettigheid: `2026ENX` of `20260202100000207664` zou een sleutel zijn die
+       bij geen enkele bron bestaat. Daarom wordt hij alleen gevormd voor de
+       stelsels waarin het CBS werkelijk jaargangen publiceert. Vóór §14's tien
+       soorten stond hier een uitsluitingslijst (IBIS_RIN en land); met zes
+       stelsels erbij is een TOELATINGSlijst de enige vorm die niet stil
+       verkeerd gaat zodra er een stelsel bijkomt. */
+    identificatie_jaargang: jaargangDefinitief && STELSELS_MET_JAARGANG.has(h.stelsel)
       ? `${jaargangDefinitief}${h.code}`
       : null,
     naam: String(naam).trim(),
@@ -292,6 +307,44 @@ export function ouderVan(gebied, { provincieVan = null } = {}) {
       'data/bewijs/bedrijventerreinen.json en moet bij het bouwen worden meegegeven'
     );
   }
+  /* ---- de vier soorten van §14 waarvan de ouder NIET in de code zit ------
+     Elk met een EIGEN gemeten reden, want zij vragen vier verschillende
+     vervolgstappen en niet één. Een gezamenlijke "niet af te leiden" zou die
+     vier verschillen wegpoetsen. */
+  if (soort === 'woonplaats') {
+    return weiger(
+      'een BAG-woonplaatscode draagt geen gemeentecode. Gemeten op de PDOK Locatieserver: '
+      + "woonplaats Arnhem is '1296' en ligt in gemeente '0202'; alle 2.503 woonplaatsen dragen "
+      + 'daar een eigen `gemeentecode`, dus geef die mee bij het bouwen'
+    );
+  }
+  if (soort === 'postcodegebied') {
+    return weiger(
+      'een postcode draagt geen gemeentecode, en deze repo heeft NIET gemeten of een PC4-gebied '
+      + 'ooit een gemeentegrens oversteekt. De PDOK Locatieserver levert per PC6 een '
+      + '`gemeentecode` en de rijen van de Capaciteitskaart doen dat ook (kolom `Gemeentecode`); '
+      + 'geef die mee in plaats van hem uit de code te lezen'
+    );
+  }
+  if (soort === 'vastgoedobject') {
+    return weiger(
+      'DE EERSTE VIER CIJFERS VAN EEN BAG-IDENTIFICATIE ZIJN NIET DE GEMEENTE. Gemeten op vijf '
+      + "panden binnen de gemeentegrens van Land van Cuijk (GM1982): alle vijf beginnen met '0756', "
+      + 'de code van de in 2022 opgeheven gemeente Boxmeer. Wie hier een gemeente afleidt, noemt bij '
+      + 'elke samengevoegde gemeente de verkeerde; vraag de ligging op bij de BAG of geef de '
+      + 'gemeente mee'
+    );
+  }
+  if (soort === 'netgebied' || soort === 'congestiegebied') {
+    /* Deze twee hebben `ouder_soort: 'land'` en komen dus nooit hier: de
+       vastgelegde landstap hieronder zou hen ook kunnen bedienen. Maar zij
+       staan hier expliciet, zodat het ANTWOORD niet van de volgorde van deze
+       functie afhangt wanneer iemand `ouder_soort` ooit verschuift. */
+    return {
+      ok: true, wijze: 'vastgelegd',
+      ouder: { soort: 'land', identificatie: 'NL', naam: LANDEN.NL, sleutel: 'land:NL', herkomst: HERKOMST.AFGELEID },
+    };
+  }
   /* gemeente → provincie: niet uit de code. GM0202 draagt geen PV-deel. */
   if (!provincieVan) {
     return weiger(
@@ -368,14 +421,41 @@ export function relatie(klein, groot) {
   if (groot.soort === 'land') return RELATIE.LIGT_IN;
   if (klein.soort === 'land') return RELATIE.GEEN;
 
-  /* Een bedrijventerrein hangt alleen aan zijn meegegeven gemeente. Tegenover
-     een wijk of buurt is er zonder geometrie niets te zeggen: IBIS draagt geen
-     wijkcode (gemeten velden: rin, naam, jaar, ha_bruto, ha_netto,
-     ha_uitgeefbaar, type). */
-  if (klein.soort === 'bedrijventerrein' || groot.soort === 'bedrijventerrein') {
-    const t = klein.soort === 'bedrijventerrein' ? klein : groot;
+  /* ==========================================================================
+     EEN SOORT BUITEN DE NESTKETEN HANGT ALLEEN AAN ZIJN MEEGEGEVEN OUDER
+     --------------------------------------------------------------------------
+     Dit was de bedrijventerreinregel, en zij geldt woord voor woord ook voor
+     de vier soorten die §14 erbij zet. Zij staat nu ÉÉN keer, en dat is geen
+     opruimwerk: vier kopieën van deze regel zijn vier plekken waar `ONBEKEND`
+     per ongeluk `GEEN` wordt, en dat is de fout die hier juist verboden is.
+
+     DE GEMETEN GROND PER SOORT, en hij is overal anders:
+       bedrijventerrein  IBIS draagt geen wijkcode (gemeten velden: rin, naam,
+                         jaar, ha_bruto, ha_netto, ha_uitgeefbaar, type);
+       woonplaats        de Locatieserver draagt per woonplaats een
+                         gemeentecode en géén wijk- of buurtcode;
+       postcodegebied    idem, en of een PC4 een gemeentegrens oversteekt is
+                         NIET gemeten;
+       vastgoedobject    de BAG-identificatie draagt een OPGEHEVEN gemeentecode
+                         (bewezen op Land van Cuijk), dus zelfs de gemeente is
+                         er niet uit te lezen;
+       netgebied /       hun ouder is het land, dus tegenover elk ander gebied
+       congestiegebied   dan het land is er zonder geometrie niets te zeggen.
+
+     Tegenover een wijk, een buurt of elkaar is het antwoord dus ONBEKEND en
+     nooit GEEN. Wie ONBEKEND als 'geen overlap' leest, telt vervolgens dubbel.
+     ========================================================================== */
+  const buitenNest = (g) => Boolean(SOORTEN[g.soort]) && !SOORTEN[g.soort].nest && g.soort !== 'land';
+  if (buitenNest(klein) || buitenNest(groot)) {
+    /* Twee soorten buiten de nestketen zijn zonder geometrie niet te
+       vergelijken, ook niet wanneer één van de twee een ouder draagt: een
+       bedrijventerrein en een woonplaats in dezelfde gemeente overlappen
+       misschien wel en misschien niet. */
+    if (buitenNest(klein) && buitenNest(groot)) return RELATIE.ONBEKEND;
+    const t = buitenNest(klein) ? klein : groot;
     const ander = t === klein ? groot : klein;
-    if (ander.soort !== 'gemeente') return RELATIE.ONBEKEND;
+    const ouderSoort = SOORTEN[t.soort].ouder_soort;
+    if (ander.soort !== ouderSoort) return RELATIE.ONBEKEND;
     if (!t.ouder) return RELATIE.ONBEKEND;
     if (t.ouder.identificatie !== ander.identificatie) return RELATIE.GEEN;
     return t === klein ? RELATIE.LIGT_IN : RELATIE.GEEN;

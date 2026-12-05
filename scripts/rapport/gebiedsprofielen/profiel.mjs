@@ -64,6 +64,20 @@ export const PROFIELVERSIE = 2;
 const isGetal = (n) => typeof n === 'number' && Number.isFinite(n);
 const vandaag = () => new Date().toISOString().slice(0, 10);
 
+/**
+ * Het endpoint van een route, maar alleen wanneer het een echte URL is.
+ *
+ * Vijf van de vijftien routes in `ROUTES` hebben als endpoint een LOKAAL PAD
+ * ('data/bewijs/netbeheerders.json', '.sync/capaciteit/voorraad.json') en één
+ * de tekst 'onbekend'. Een lezer buiten deze machine kan daar niets mee, en
+ * een bronregel die naar een bestandspad linkt, is erger dan een bronregel
+ * zonder link.
+ */
+export function endpointAlsUrl(route) {
+  const e = ROUTES[route]?.endpoint;
+  return typeof e === 'string' && /^https?:\/\//.test(e) ? e : null;
+}
+
 /* ----------------------------------------------------------- DE RECHTEN */
 /**
  * De licentiepositie van een bronnaam, via de tabel die L1 al gebruikt.
@@ -288,28 +302,50 @@ function veldenUitMetingen(m, { peildatum }) {
   /* ---- 6 · het zonvermogen dat er al staat ---- */
   const z = m?.zon;
   if (isGetal(z?.totaal_kwp) && isGetal(z?.installaties)) {
-    const opDak = isGetal(z.veld_kwp) ? z.totaal_kwp - z.veld_kwp : null;
+    /* `veld_al_afgetrokken` IS EEN DERDE STAND EN GEEN GEMAK.
+                                                                     ·
+       Deze tak kende twee gevallen: mét `veld_kwp` (dan wordt het veldvermogen
+       hier afgetrokken) en zonder (dan zit het er nog in, en dat staat als
+       let_op bij het veld). Een SOM over gemeenteprofielen is een derde geval:
+       daar is het veldvermogen AL per gemeente afgetrokken, en het afgetrokken
+       bedrag is in de som niet meer te noemen. Zonder deze stand zou een
+       samengesteld profiel moeten kiezen tussen twee onwaarheden —
+       `veld_kwp: 0` (er stond wél vermogen op velden) of geen veld_kwp (dan
+       belooft het let_op dat het er nog in zit terwijl het eruit is). */
+    const alAfgetrokken = z.veld_al_afgetrokken === true;
+    const opDak = alAfgetrokken
+      ? z.totaal_kwp
+      : (isGetal(z.veld_kwp) ? z.totaal_kwp - z.veld_kwp : null);
     velden.zon_geinstalleerd_kwp = maakVeld('zon_geinstalleerd_kwp', {
       waarde: Math.round(opDak === null ? z.totaal_kwp : opDak),
       noemer: { geteld: z.installaties, van: z.installaties, soort: OBJECTSOORT.INSTALLATIE },
       route: 'cbs_zonnestroom',
-      methode:
-        opDak === null
+      methode: z.methode
+        || (opDak === null
           ? `post E007161 van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`
-          : `post E007161 minus A050178 (groot op veld) van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`,
+          : `post E007161 minus A050178 (groot op veld) van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`),
       herkomst: HERKOMST.VASTGESTELD_FEIT,
       peildatum: z.peildatum || peildatum,
-      let_op:
-        opDak === null
+      /* DE AANROEPER MAG DIT VOORBEHOUD OVERSCHRIJVEN, en dat is nodig voor
+         een SOM: daar is het veldvermogen in sommige delen afgetrokken en in
+         andere niet, en alleen de aanroeper weet in hoeveel. Zonder deze
+         opening zou een samengesteld profiel moeten kiezen tussen "het zit er
+         nog in" en "het is eruit", en beide zijn dan onwaar. */
+      let_op: z.let_op
+        || (opDak === null
           ? 'LET OP: hier zit vermogen op VELDEN in. Gemeten voor Arnhem 2025: 12.898 van de ' +
             '122.408 kWp stond op een veld en niet op een dak.'
-          : null,
+          : (alAfgetrokken
+            ? 'het vermogen op VELDEN is per deelgebied al afgetrokken; dit is het vermogen op ' +
+              'daken. Het afgetrokken bedrag is in deze som niet meer per deelgebied te noemen.'
+            : null)),
     });
     velden.zon_installaties = maakVeld('zon_installaties', {
       waarde: z.installaties,
       noemer: { geteld: z.installaties, van: z.installaties, soort: OBJECTSOORT.INSTALLATIE },
       route: 'cbs_zonnestroom',
-      methode: `post E007161 van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`,
+      methode: z.methode_installaties
+        || `post E007161 van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`,
       herkomst: HERKOMST.VASTGESTELD_FEIT,
       peildatum: z.peildatum || peildatum,
     });
@@ -707,8 +743,91 @@ export function voorRapportage(profiel) {
         }
         : { posten: [], waarom: v.gebruiksdoel_posten?.waarom || 'niet geteld' },
       zon: profiel.zon,
+      /* ======================================================================
+         DE §16-KENMERKEN HOREN HIER, EN DAT WAS EEN GAT
+         ----------------------------------------------------------------------
+         DATA-04 vroeg veertien §16-velden in een commercieel bruikbaar
+         gebiedsenergieprofiel, en het bewijsveld noemde als openstaand punt:
+         "congestie staat in de profielen nog niet".
+
+         GEMETEN OP 5 DECEMBER 2026 WAS DAT PRECIES HIER WAAR. `metKenmerken()`
+         hangt acht §16-kenmerken aan een profiel — netbeheerder,
+         bedrijfssectoren, NETCONGESTIE, netuitbreidingen, initiatieven,
+         collectieve oplossingen en twee die geen bron hebben. `voorSeo()` en
+         `voorAuthority()` lazen die kenmerken. `voorRapportage()` NIET: die
+         functie bouwde `waarde` uit `profiel.velden` en raakte
+         `profiel.kenmerken` niet aan. Een verrijkt profiel verloor dus al zijn
+         §16-kenmerken op weg naar de KLANTRAPPORTAGE — de enige projectie
+         waar de congestiestand mag staan (`RECHTEN.capaciteitskaart` heeft
+         `klantrapport: true` en `publiek: false`).
+
+         DE TWEE POORTEN VAN `voorSeo()` ZIJN HIER NIET DEZELFDE. Daar is de
+         vraag "mag dit openbaar"; hier is zij "mag dit in een klantdocument".
+         Dat is `r.klantrapport` en niet `r.publiek`, en het verschil is
+         precies deze bron: de capaciteitskaart mag in een klantrapport en
+         nooit op een openbare pagina. Een kenmerk dat `klantrapport: false`
+         draagt — EP-Online — komt hier dus NIET in, met de weigering erbij.
+
+         ZONDER KENMERKEN IS DIT EEN LEGE LIJST EN GEEN ONTBREKEND VELD. Een
+         profiel dat niet is verrijkt, draagt `kenmerken: []` met
+         `kenmerken_gelezen: false` — en dat is iets anders dan een gebied
+         zonder kenmerken. Drietallig: true / false / nooit stil nul.
+         ====================================================================== */
+      ...kenmerkenVoorRapportage(profiel),
     },
     voorbehoud: profiel.voorbehoud,
+  };
+}
+
+/**
+ * De §16-kenmerken die in een KLANTRAPPORT mogen, met hun weigeringen.
+ *
+ * De poort is `RECHTEN.<bron>.klantrapport` en niet `publiek`. Een kenmerk dat
+ * de licentiepoort niet kan plaatsen, wordt geweigerd MET die reden — stilte
+ * zou het veld laten verdwijnen zonder dat iemand ziet waarom.
+ */
+function kenmerkenVoorRapportage(profiel) {
+  if (!profiel?.kenmerken || typeof profiel.kenmerken !== 'object') {
+    return {
+      kenmerken: [],
+      kenmerken_gelezen: false,
+      kenmerken_geweerd: [],
+      kenmerken_niet_gemeten: [],
+      kenmerken_waarom_leeg:
+        'dit profiel is niet verrijkt met de §16-kenmerken. Lees het met `leesVerrijkt()` uit '
+        + 'kenmerkregisters.mjs, of hang ze er met `metKenmerken()` aan. Dit is GEEN gebied zonder '
+        + 'netbeheerder, zonder sectorverdeling en zonder congestiestand — er is hier niets gelezen.',
+    };
+  }
+  const toegestaan = [];
+  const geweerd = [];
+  for (const [sleutel, k] of gevuldeKenmerken(profiel.kenmerken)) {
+    const r = rechtenVoor(k.bron);
+    if (!r.ok) { geweerd.push({ kenmerk: sleutel, bron: k.bron, waarom: r.waarom }); continue; }
+    if (!r.klantrapport) {
+      geweerd.push({
+        kenmerk: sleutel, bron: k.bron,
+        waarom: `RECHTEN.${r.sleutel} staat op klantrapport: false`,
+      });
+      continue;
+    }
+    toegestaan.push({
+      sleutel, titel: k.titel, veld16: k.veld16, waarde: k.waarde,
+      bron: k.bron, credit: r.credit || null, peildatum: k.peildatum,
+      herkomst: k.herkomst, geldt_voor: k.geldt_voor, geldt_niet_voor: k.geldt_niet_voor,
+      let_op: k.let_op || null,
+    });
+  }
+  return {
+    kenmerken: toegestaan,
+    kenmerken_gelezen: true,
+    kenmerken_geweerd: geweerd,
+    /* WAT ER NIET IS GEMETEN, MET DE REDEN. Een rapportage die alleen de
+       gevulde kenmerken krijgt, kan niet melden dat de congestiestand ontbreekt
+       omdat er geen voorraad is — en dan leest een leeg veld als 'geen
+       congestie'. Precies wat §17 verbiedt. */
+    kenmerken_niet_gemeten: vervallenKenmerken(profiel.kenmerken),
+    kenmerken_waarom_leeg: null,
   };
 }
 
@@ -735,6 +854,72 @@ export function voorSeo(profiel) {
     toegestaan.push({
       sleutel, titel: v.titel, waarde: v.waarde, eenheid: v.eenheid,
       dekking: v.dekking, bron: v.bron, credit: r.credit || null, peildatum: v.peildatum,
+      /* DE METHODE GAAT MEE, EN DAT IS GEEN NETTIGHEID.
+                                                                     ·
+         GEMETEN GEVOLG VAN HAAR AFWEZIGHEID. `zonAlinea()` in
+         scripts/seo/lib/gebiedsprofiel.mjs leest de methode om te bepalen of
+         het vermogen op VELDEN uit het getal is afgetrokken: 102 van de 342
+         profielen dragen "post E007161 minus A050178" en 240 niet. Zonder dit
+         veld was `methode` daar `undefined`, en schreef ELKE pagina de
+         240-variant op — ook de 102 waar het veldvermogen wél was
+         afgetrokken. Een toets vond dat op de provincie Groningen.
+                                                                     ·
+         EN §25 VRAAGT HAAR OOK. "Transparante methodologie" op een openbare
+         pagina kan niet bestaan zonder de bewerking per getal. De methode
+         beschrijft HOE een getal is bepaald en voegt geen gegeven toe; zij
+         staat achter dezelfde twee rechtenpoorten als het getal zelf. */
+      methode: v.methode,
+      /* ====================================================================
+         DE BRON-URL KOMT UIT DE GEMETEN ROUTE EN WORDT NIET VERZONNEN
+         --------------------------------------------------------------------
+         Een profiel draagt een bronNAAM ('PDOK BAG WFS (bag:pand)') en geen
+         URL. `RECHTEN` draagt er ook geen voor deze bronnen — gemeten: alleen
+         `capaciteitskaart` heeft een `bron_url`. Maar `ROUTES` in
+         bronmeting.mjs draagt per route het ENDPOINT dat werkelijk is
+         gemeten, en dat is de URL waar het getal vandaan komt.
+
+         GEMETEN GEVOLG VAN HET ONTBREKEN. `besluit.mjs` poort P2_EIGEN_INHOUD
+         eist dat ten minste één bron zowel een url als een ophaaldatum
+         draagt: "een feit zonder naspeurbare bron is op een Vibe-pagina geen
+         feit". Alle twaalf provinciekandidaten vielen daarop om, terwijl de
+         URL in de routetabel stond.
+
+         EEN LOKAAL PAD IS GEEN URL. Vijf van de vijftien routes hebben als
+         endpoint een bestandspad ('data/bewijs/netbeheerders.json',
+         '.sync/capaciteit/voorraad.json') en één 'onbekend'. Die leveren
+         `null` en geen link naar een bestand dat buiten deze machine niet
+         bestaat. */
+      bron_url: endpointAlsUrl(v.route),
+      /* ====================================================================
+         DE POSTEN VAN EEN VERDELING REIZEN MEE, EN DAT WAS EEN GAT
+         --------------------------------------------------------------------
+         Deze lus gaf `waarde` door en liet `posten` vallen. Voor een telling
+         is dat hetzelfde, maar `bouwjaar_klassen` en `gebruiksdoel_posten`
+         ZIJN een verdeling: hun `waarde` is alleen het gedateerde totaal, en
+         de zes klassen eronder zijn het gegeven.
+
+         GEMETEN GEVOLG. §23 vraagt "unieke lokale gegevens per pagina", en de
+         rijkste unieke gegevens die een gebiedsprofiel draagt, zijn juist die
+         klassen: Arnhem heeft 20.152 panden van vóór 1945 en 13.098 van 2015
+         of later, en die verhouding is per gemeente anders. Met alleen
+         `waarde` kon een openbare pagina er niets anders mee doen dan "93.196
+         panden met een bouwjaar" — een getal dat op 342 pagina's dezelfde zin
+         oplevert.
+
+         DE RECHTEN ZIJN DEZELFDE. Een post is geen nieuw gegeven maar een
+         onderdeel van hetzelfde veld; hij komt uit dezelfde bron, is al door
+         dezelfde twee poorten gegaan en draagt dezelfde peildatum.
+         `sluit` gaat mee omdat een verdeling die NIET sluit, niet als
+         volledige indeling mag worden gepresenteerd.
+         ==================================================================== */
+      ...(Array.isArray(v.posten)
+        ? {
+          posten: v.posten.map((p) => ({ label: p.label, aantal: p.aantal })),
+          som_posten: v.som_posten ?? null,
+          sluit: v.sluit ?? null,
+        }
+        : {}),
+      let_op: v.let_op || null,
     });
   }
 
@@ -866,12 +1051,52 @@ export function voegProfielenSamen(profielen, { gebied, aandeelVan = null, peild
       });
       continue;
     }
+    /* ======================================================================
+       DE METHODE VAN EEN SOM IS NIET DE METHODE VAN HET EERSTE DEEL
+       ----------------------------------------------------------------------
+       Hier stond `delen[0].methode`, en dat was een GEMETEN defect en geen
+       slordigheid. Gemeten op 5 december 2026 over de 342 gemeenteprofielen:
+       `zon_geinstalleerd_kwp` is op TWEE manieren bepaald —
+
+         102x  post E007161 minus A050178 (groot op veld) van CBS 85005NED
+         240x  post E007161 van CBS 85005NED
+
+       — en dat verschil is inhoudelijk: in die 240 zit vermogen op VELDEN er
+       nog in. Een som die de methode van het eerste deel opschrijft, belooft
+       dus voor 240 van de 342 delen iets anders dan er is gebeurd. Welk deel
+       als eerste in de lijst staat, bepaalt dan wat er in het profiel komt te
+       staan — en dat is de gevaarlijkste vorm van een fout: de uitkomst hangt
+       af van de sorteerorde.
+
+       DAAROM DRAGEN DE SOMMEN HUN METHODEN ALLE, met de telling erbij, en
+       `methode_eenduidig` zegt of het er één was. Dat laatste is wat een
+       aanroeper nodig heeft om te beslissen of hij een voorbehoud moet
+       opschrijven; zie `somNaarMetingen()` in samenstelling.mjs.
+       ====================================================================== */
+    const perMethode = new Map();
+    for (const d of delen) perMethode.set(d.methode, (perMethode.get(d.methode) || 0) + 1);
+    const methoden = [...perMethode.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([methode, aantal]) => ({ methode, aantal }));
+    const kop = `som over ${lijst.length} ${lijst[0].gebied.soort}profielen`;
+
+    const perRoute = new Set(delen.map((d) => d.route));
     metingen[sleutel] = {
       waarde: delen.reduce((s, x) => s + x.waarde, 0),
       geteld: delen.reduce((s, x) => s + x.noemer.geteld, 0),
       van: delen.reduce((s, x) => s + x.noemer.van, 0),
       route: delen[0].route,
-      methode: `som over ${lijst.length} ${lijst[0].gebied.soort}profielen; per gebied: ${delen[0].methode}`,
+      /* EEN SOM OVER TWEE ROUTES IS OOK EEN FEIT DAT MEE MOET. `route` kan er
+         maar één zijn (het veldenboek eist een bekende route), dus staat de
+         lijst ernaast in plaats van dat de tweede route verdwijnt. */
+      routes: [...perRoute],
+      route_eenduidig: perRoute.size === 1,
+      methode: methoden.length === 1
+        ? `${kop}; per gebied: ${methoden[0].methode}`
+        : `${kop}; de delen zijn op ${methoden.length} manieren bepaald: `
+          + methoden.map((m) => `${m.methode} (${m.aantal}x)`).join('; '),
+      methoden,
+      methode_eenduidig: methoden.length === 1,
     };
   }
   nietSamengevoegd.push({

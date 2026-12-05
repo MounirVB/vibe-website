@@ -280,11 +280,26 @@ export function gevuldeKenmerken(kenmerken) {
   return Object.entries(kenmerken || {}).filter(([, v]) => v && v.vervallen === false);
 }
 
-/** Alle vervallen kenmerken, met hun reden. */
+/**
+ * Alle vervallen kenmerken, met hun reden.
+ *
+ * `register_niet_gelezen` REIST MEE, en dat is geen uitbreiding maar een
+ * reparatie. Deze functie liet de vlag vallen die `vervallenKenmerk()` juist
+ * zet, en daarmee werd de DRIETALLIGHEID bij de eerste doorgeefstap plat:
+ * een lezer van deze lijst kon niet meer zien of een kenmerk leeg is omdat het
+ * register is gelezen en dit gebied er niet in staat, of omdat er niets is
+ * gelezen. Gemeten gevolg: de congestieroute van de CLI meldde Arnhem als
+ * "niet gemeten" terwijl de voorraad wél was gelezen en Arnhem er alleen niet
+ * in stond — twee verschillende uitkomsten die als één lazen.
+ */
 export function vervallenKenmerken(kenmerken) {
   return Object.entries(kenmerken || {})
     .filter(([, v]) => v && v.vervallen === true)
-    .map(([sleutel, v]) => ({ sleutel, waarom: v.waarom }));
+    .map(([sleutel, v]) => ({
+      sleutel,
+      waarom: v.waarom,
+      register_niet_gelezen: Boolean(v.register_niet_gelezen),
+    }));
 }
 
 /* ============================================================================

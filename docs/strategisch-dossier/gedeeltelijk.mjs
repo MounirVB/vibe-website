@@ -92,10 +92,20 @@ export const REDENEN = {
  */
 export const CLASSIFICATIE = {
   'DATA-02': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'vooraf berekende profielen bestaan alleen voor de entiteitssoort gemeente (341 stuks); '
-      + 'de negen andere soorten van FC §14 hebben er geen',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. Alle TIEN entiteitssoorten van §14 staan in SOORTEN met een in die '
+      + 'sessie gemeten officiële identificatie, en de profielmap draagt 358 profielen over drie '
+      + 'soorten (342 gemeenten, 12 provincies, 4 netgebieden) in plaats van 342 over één. De '
+      + 'zeven soorten zonder profiel dragen elk een gemeten reden in NIET_SAMENSTELBAAR, en die '
+      + 'redenen zijn verschillend: KLEINER_DAN_HET_LID, GEEN_GEBIED, BRON_ONBEREIKBAAR en '
+      + 'ANDERE_BRON. De oude grond noemde "de negen andere soorten"; dat was zelf onjuist, want '
+      + 'het bewijsveld telde `land` mee en liet `vastgoedobject` weg.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/rapport/gebieden/test/tien-soorten.test.mjs 23/23 en '
+      + 'scripts/rapport/gebiedsprofielen/test/samenstelling.test.mjs 18/18; '
+      + 'node scripts/rapport/gebiedsprofielen/cli.mjs --dekking14 geeft 3 van de 10 soorten met '
+      + 'een profiel en per soort zonder profiel de reden',
   },
   'DATA-03': {
     reden: 'EXTERNE_TOEGANG',
@@ -126,23 +136,39 @@ export const CLASSIFICATIE = {
      moeilijkste. */
   'DATA-04': {
     reden: 'EXTERNE_TOEGANG',
-    grond: 'ALLEEN HET ENERGIELABEL IS EXTERN: dat wacht op een EP-Online-sleutel, en §5 verbiedt '
-      + 'het aanvragen van een account. De congestiekant is NIET extern — zij komt uit de lokale '
-      + 'werkkopie, en met een voorraad in de werkmap zijn de §16-velden 10 en 11 gevuld. Wat de '
-      + 'congestiekant nog vraagt is een voorraadvernieuwing over de volle set (V4) en dat de '
-      + 'BEWAARDE profielen de kenmerken zelf dragen: vandaag worden zij bij het lezen '
-      + 'bijgevoegd (metKenmerken) en staan zij niet in het bestand op schijf.',
+    /* TWEE PAKKETTEN MATEN DEZELFDE GROND en kwamen met verschillende helften
+       terug. Zij spreken elkaar niet tegen: samen zijn zij scherper dan elk
+       apart, dus staan beide metingen hier.
+
+         · het ene mat dat de CONGESTIEKANT niet extern is — met een voorraad in
+           de werkmap zijn §16-10 en §16-11 gevuld
+         · het andere mat dat de LANDELIJKE voorraad niet op te halen is: alle
+           vier de kanalen van data.partnersinenergie.nl gaven HTTP 401
+
+       Samengenomen: de koppeling is gebouwd en gemeten, de lokale voorraad vult
+       haar gedeeltelijk, en de landelijke vulling is extern geblokkeerd met een
+       gemeten weigering. */
+    grond: 'HET ENERGIELABEL IS EXTERN: dat wacht op een EP-Online-sleutel — RECHTEN.ep_online '
+      + 'draagt `klantrapport: false` en er is geen sleutel in de omgeving — en §5 verbiedt het '
+      + 'aanvragen van een account. DE CONGESTIEKOPPELING IS GEBOUWD EN GEMETEN: zonder voorraad '
+      + 'staan §16-10 en §16-11 op NIET GELEZEN (342), met een voorraad uit de meegecommitte '
+      + 'brondatarijen op 17/342 en 16/342, en de §16-dekking gaat van 6 naar 8 gevulde groepen '
+      + 'van de 14. DE LANDELIJKE VOORRAAD IS WEL EXTERN: alle vier de kanalen van '
+      + 'data.partnersinenergie.nl gaven op 5 december 2026 HTTP 401. Wat daarnaast openstaat en '
+      + 'NIET extern is: dat de BEWAARDE profielen de kenmerken zelf dragen — vandaag worden zij '
+      + 'bij het lezen bijgevoegd (metKenmerken) en staan zij niet in het bestand op schijf — plus '
+      + 'de groepen 2, 4, 5, 6 en 12, elk met hun reden in BEKENDE_GATEN.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs, 5/5: met '
+    hoe_gemeten: 'scripts/rapport/gebiedsprofielen/test/cap01-publieke-scheiding.test.mjs 5/5: met '
       + 'de acceptatievoorraad draagt GM0153 de kenmerken 10 en 11 en worden zij uit de openbare '
-      + 'projectie geweerd. En gelezen op 5 december: '
-      + 'data/gebiedsprofielen/gemeente/GM0153@2026.json draagt 9 velden en GEEN sleutel '
-      + '`kenmerken`',
+      + 'projectie geweerd. Gelezen op 5 december: data/gebiedsprofielen/gemeente/GM0153@2026.json '
+      + 'draagt 9 velden en GEEN sleutel `kenmerken`. De vier 401-antwoorden van '
+      + 'data.partnersinenergie.nl zijn op dezelfde dag gemeten.',
     lokale_helft: {
       wat: 'de congestiekant: velden 10 en 11 uit de lokale werkkopie, plus de vraag of de '
         + 'BEWAARDE profielen die kenmerken zelf moeten dragen',
-      stand: 'MEETBAAR GEMAAKT op 5 december; de volledige vulling vraagt een voorraadvernieuwing '
-        + 'en de opslagkeuze staat open',
+      stand: 'MEETBAAR GEMAAKT op 5 december; de volledige vulling vraagt de landelijke voorraad '
+        + '(HTTP 401) en de opslagkeuze staat open',
     },
   },
   /* ==========================================================================
@@ -226,15 +252,34 @@ export const CLASSIFICATIE = {
       + '0 verlopen, 0 blokkerend.',
   },
   'SEO-03': {
-    reden: 'INTEGRATIE',
-    grond: 'de 341 gebiedsprofielen worden door de generator nog niet gelezen; de lokale gegevens '
-      + 'per pagina komen uit de bewijsregisters en niet uit de geografische laag',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De generator leest de gebiedsprofielen nu werkelijk — gemeten met '
+      + 'zonderCommentaar() en zonderTekenreeksen() over de CODE, waar het woord vóór die dag in '
+      + 'geen van de vier generatorbestanden voorkwam — en 349 pagina\'s dragen een '
+      + 'pandvoorraadsectie met hun eigen pandtelling, bouwjaarverdeling over zes klassen en '
+      + 'opgesteld zonvermogen, elk met bron en ISO-peildatum. De duplicaatpoort ging daarbij '
+      + 'van hoogste jaccard 0,5714 naar 0,5673 bij een drempel van 0,60: de overlap DAALDE.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/seo/bouw.mjs --offline (KETEN VOLLEDIG GEDRAAID, EINDOORDEEL POORT '
+      + '= PASS over 20 poorten), node scripts/seo/gemeentepoort.mjs (337 PUBLICATIEKLAAR, 13/13 '
+      + 'aspecten goed) en scripts/seo/test/gebiedsprofiel-op-de-pagina.test.mjs 15/15',
   },
   'SEO-04': {
     reden: 'ACCEPTATIE',
-    grond: 'de publicatiebatch is nog niet op de nieuwe gebiedsprofielen herbeoordeeld',
-    gemeten_in_deze_sessie: false,
+    grond: 'DE HERBEOORDELING IS OP 5 DECEMBER 2026 GEDRAAID op 358 profielen over drie soorten: '
+      + '1.465 kandidaten, 8 door alle acht poorten, 0 gepubliceerd. Het totaal groeide NIET; wat '
+      + 'verschoof zijn twaalf kandidaten — de provincies — van eerste weigering P2_EIGEN_INHOUD '
+      + 'naar P3_KANNIBALISATIE. Zij halen nu zeven van de acht poorten en vallen om op "de url '
+      + '/regios/drenthe is al een bestaande pagina". Wat OPENSTAAT is dus niet de herbeoordeling '
+      + 'maar de 30-50 van §24: onder de lezing "dertig KANDIDATEN beoordeeld" gehaald (1.465), '
+      + 'onder "dertig PAGINA\'S door alle poorten" niet (8). De weg daarheen loopt via de '
+      + 'dertien registerrijen met advies BOUWEN of PROEF die nog geen familie in deze engine '
+      + 'hebben — niet via de geografische families en niet via de steekproefgrens, beide '
+      + 'gemeten: --volledig levert nul extra.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig, en '
+      + 'scripts/seo/pseo/test/herbeoordeling-profielen.test.mjs 14/14',
   },
   'GEO-01': {
     reden: null,
