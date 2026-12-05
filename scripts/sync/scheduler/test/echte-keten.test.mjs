@@ -211,6 +211,25 @@ describe('DE GRAAF MOET DE MODULE NOEMEN WAARIN DE WAARDE AANKOMT', () => {
       'het getal dat §41 draagt: hoeveel profielen zijn NIET aangeraakt');
   });
 
+  test('het dashboard draagt de bronversie van de cyclus EN §42s planning', () => {
+    /* DE PLANNING IS HIER EEN EIGEN BEWERING, en zij staat er omdat mijn eerste
+       versie van schakel 10 het veld één niveau te hoog las. Dat gaf
+       `undefined`, dat als `null` werd afgedrukt, en `null` leest als NIET
+       GEMETEN terwijl de momentopname wel een planning droeg.
+
+       EEN LEGE PLANNING MAG: `null` met een reden is een geldige uitkomst. Wat
+       niet mag is dat het veld ONTBREEKT, want dan kan niemand die twee
+       gevallen onderscheiden. */
+    const s = schakel(10);
+    assert.equal(s.bewijs.komt_overeen_met_de_bevestigde_versie, true);
+    assert.equal(s.bewijs.bestand, 'dashboardstaat.json',
+      'de leesbare kopie naast integratiestaat.json hoort te zijn geschreven, en pas NA de bevestiging');
+    assert.notEqual(s.bewijs.volgende_synchronisatie, 'HET VELD BESTAAT NIET',
+      '§42 vraagt de volgende geplande synchronisatie; een veldnaam die net niet bestaat levert '
+      + 'undefined, en undefined leest als NIET GEMETEN');
+    assert.equal(s.bewijs.planning_gelezen_uit, 'synchronisatie.volgende_synchronisatie');
+  });
+
   test('de herbouwstappen worden GEMELD en niet uitgevoerd', () => {
     const inval = schakel(5);
     assert.ok(Array.isArray(inval.bewijs.herbouwstappen) && inval.bewijs.herbouwstappen.length >= 1,

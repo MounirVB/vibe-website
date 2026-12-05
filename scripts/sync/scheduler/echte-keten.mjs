@@ -643,8 +643,24 @@ export async function draaiEchteKeten({
     const bestand = join(mapA, 'dashboardstaat.json');
     const opSchijf = existsSync(bestand) ? JSON.parse(readFileSync(bestand, 'utf8')) : null;
     const hashes = d1.bronversies || {};
+    /* §42 'VOLGENDE GEPLANDE SYNCHRONISATIE' STAAT ONDER `synchronisatie`, en
+       dat is een CORRECTIE op mijn eerste versie. Die las
+       `d1.volgende_synchronisatie` — één niveau te hoog — en kreeg dus
+       `undefined`, dat in dit veld als `null` werd afgedrukt. De uitslag van de
+       echte ronde van 5 december meldde daardoor `volgende_synchronisatie: null`
+       terwijl de momentopname wél een planning droeg. Een veldnaam die net niet
+       bestaat levert `undefined`, en `undefined` leest als NIET GEMETEN; dat is
+       in deze repository de vierde valkuil en hij is deze week twee keer
+       gevallen.
+
+       EEN LEGE PLANNING IS GEEN FOUT en maakt deze schakel niet rood: `null` met
+       een reden is een geldige uitkomst (geen enkele bron met een gepland
+       moment). Wat de schakel WEL eist, is dat het veld bestaat — anders kan
+       niemand die twee gevallen onderscheiden. */
+    const planning = d1.synchronisatie?.volgende_synchronisatie ?? null;
     const ok = hashes.bestuurlijke_gebieden === na.hash && Boolean(opSchijf)
-      && d1.synchronisatie?.laatste_cyclus?.cyclus === 'echt-2';
+      && d1.synchronisatie?.laatste_cyclus?.cyclus === 'echt-2'
+      && planning !== null && Object.hasOwn(planning, 'eerstvolgende');
     return schakel(10, ok ? SCHAKEL.PASS : SCHAKEL.GAT, {
       bestand: opSchijf ? 'dashboardstaat.json' : 'NIET GESCHREVEN',
       bronversie_in_het_dashboard: hashes.bestuurlijke_gebieden || null,
@@ -654,8 +670,14 @@ export async function draaiEchteKeten({
       authority: d1.authority_producten,
       bronnen_die_aandacht_vragen: d1.bronnen?.aandacht?.length ?? null,
       laatste_cyclus: d1.synchronisatie?.laatste_cyclus ?? null,
-      volgende_synchronisatie: d1.volgende_synchronisatie?.eerstvolgende ?? null,
-    }, ok ? null : 'het dashboard draagt niet de bronversie van deze cyclus');
+      volgende_synchronisatie: planning
+        ? (planning.eerstvolgende ?? `GEEN MOMENT: ${planning.eerstvolgende_waarom}`)
+        : 'HET VELD BESTAAT NIET',
+      planning_gelezen_uit: 'synchronisatie.volgende_synchronisatie',
+      ladder_gelezen_door_de_dashboardlaag: planning?.ladder_gelezen ?? null,
+    }, ok ? null
+      : `het dashboard draagt niet de bronversie van deze cyclus, of §42's planning ontbreekt `
+        + `(${planning ? 'veld aanwezig' : 'veld afwezig'})`);
   })());
 
   /* ================================= map B · schakel 11 · foutafhandeling ==== */
