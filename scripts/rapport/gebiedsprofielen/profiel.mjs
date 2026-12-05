@@ -64,6 +64,20 @@ export const PROFIELVERSIE = 2;
 const isGetal = (n) => typeof n === 'number' && Number.isFinite(n);
 const vandaag = () => new Date().toISOString().slice(0, 10);
 
+/**
+ * Het endpoint van een route, maar alleen wanneer het een echte URL is.
+ *
+ * Vijf van de vijftien routes in `ROUTES` hebben als endpoint een LOKAAL PAD
+ * ('data/bewijs/netbeheerders.json', '.sync/capaciteit/voorraad.json') en één
+ * de tekst 'onbekend'. Een lezer buiten deze machine kan daar niets mee, en
+ * een bronregel die naar een bestandspad linkt, is erger dan een bronregel
+ * zonder link.
+ */
+export function endpointAlsUrl(route) {
+  const e = ROUTES[route]?.endpoint;
+  return typeof e === 'string' && /^https?:\/\//.test(e) ? e : null;
+}
+
 /* ----------------------------------------------------------- DE RECHTEN */
 /**
  * De licentiepositie van een bronnaam, via de tabel die L1 al gebruikt.
@@ -855,6 +869,27 @@ export function voorSeo(profiel) {
          beschrijft HOE een getal is bepaald en voegt geen gegeven toe; zij
          staat achter dezelfde twee rechtenpoorten als het getal zelf. */
       methode: v.methode,
+      /* ====================================================================
+         DE BRON-URL KOMT UIT DE GEMETEN ROUTE EN WORDT NIET VERZONNEN
+         --------------------------------------------------------------------
+         Een profiel draagt een bronNAAM ('PDOK BAG WFS (bag:pand)') en geen
+         URL. `RECHTEN` draagt er ook geen voor deze bronnen — gemeten: alleen
+         `capaciteitskaart` heeft een `bron_url`. Maar `ROUTES` in
+         bronmeting.mjs draagt per route het ENDPOINT dat werkelijk is
+         gemeten, en dat is de URL waar het getal vandaan komt.
+
+         GEMETEN GEVOLG VAN HET ONTBREKEN. `besluit.mjs` poort P2_EIGEN_INHOUD
+         eist dat ten minste één bron zowel een url als een ophaaldatum
+         draagt: "een feit zonder naspeurbare bron is op een Vibe-pagina geen
+         feit". Alle twaalf provinciekandidaten vielen daarop om, terwijl de
+         URL in de routetabel stond.
+
+         EEN LOKAAL PAD IS GEEN URL. Vijf van de vijftien routes hebben als
+         endpoint een bestandspad ('data/bewijs/netbeheerders.json',
+         '.sync/capaciteit/voorraad.json') en één 'onbekend'. Die leveren
+         `null` en geen link naar een bestand dat buiten deze machine niet
+         bestaat. */
+      bron_url: endpointAlsUrl(v.route),
       /* ====================================================================
          DE POSTEN VAN EEN VERDELING REIZEN MEE, EN DAT WAS EEN GAT
          --------------------------------------------------------------------

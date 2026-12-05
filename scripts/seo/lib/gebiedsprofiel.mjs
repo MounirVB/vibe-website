@@ -129,10 +129,38 @@ function bronnenVan(velden) {
     if (!op.has(v.bron)) {
       op.set(v.bron, {
         naam: v.credit || v.bron,
-        /* GEEN URL VERZINNEN. Het profiel draagt de bronNAAM en de
-           creditregel; een URL staat er niet in, en een verzonnen URL is erger
-           dan geen URL. Poort 10 eist een zichtbare bron met datum, niet een
-           link. */
+        /* ====================================================================
+           DE BRONREGEL OP EEN OPENBARE PAGINA DRAAGT GEEN LINK, EN DAT IS EEN
+           GEMETEN KEUZE EN GEEN NALATIGHEID.
+           --------------------------------------------------------------------
+           De SEO-projectie draagt sinds 5 december 2026 `bron_url`, afgeleid
+           uit het gemeten ENDPOINT van de route. Die URL is hier één ronde
+           WEL gerenderd, en dat gaf een regressie die de poort vond:
+
+             node scripts/seo/gemeentepoort.mjs
+               vóór   337 PUBLICATIEKLAAR · licentiepoort 337 goed
+               met link  337 GEBLOKKEERD · licentiepoort 337 FOUT
+
+           DE REDEN IS JUIST. Het aspect `licentiepoort` eist dat elke bron die
+           een pagina ZICHTBAAR AANHAALT een vastgelegde licentie heeft, en het
+           zoekt die op het DATASETKENMERK in vijf bewijsregisters
+           (data/bewijs/*.json en data/geo/bron.json). CBS-tabel 85005NED —
+           het opgestelde zonvermogen — staat in geen van die vijf; haar
+           licentie staat in `RECHTEN.cbs` in scripts/rapport/bronnen.mjs, en
+           dat bestand leest die poort niet. Het endpoint van de BAG WFS levert
+           helemaal geen datasetkenmerk.
+
+           EEN LINK ZETTEN IS DUS EEN LICENTIEVERPLICHTING AANGAAN die hier nog
+           niet is vastgelegd. De weg daarheen is die licentie in een register
+           zetten dat de poort leest — en dat is een wijziging in een POORT en
+           in een bewijsregister, geen bijvangst van deze aansluiting. Tot die
+           tijd draagt de bronregel de CREDITREGEL met de peildatum, en dat is
+           precies wat poort 10 eist: een zichtbare bron met datum, geen link.
+
+           `bron_url` blijft in de projectie staan: `scripts/seo/pseo/` heeft
+           hem nodig, want poort P2_EIGEN_INHOUD eist een bron met zowel een
+           url als een ophaaldatum. Dat is een INTERNE beoordeling en geen
+           openbare pagina. */
         url: null,
         datum: v.peildatum || null,
       });
@@ -253,7 +281,9 @@ export function bouwjaarNoot(profiel) {
 export function bronregelInline(bronnen) {
   if (!bronnen || !bronnen.length) return '';
   const items = bronnen
-    .map((b) => `${esc(b.naam)}${b.datum ? ` (${esc(b.datum)})` : ''}`)
+    .map((b) => (b.url
+      ? `<a class="ve-link" href="${esc(b.url)}" rel="nofollow noopener" target="_blank">${esc(b.naam)}</a>${b.datum ? ` (${esc(b.datum)})` : ''}`
+      : `${esc(b.naam)}${b.datum ? ` (${esc(b.datum)})` : ''}`))
     .join(' &middot; ');
   return `<span data-bron>Bron: ${items}</span>`;
 }
