@@ -16,12 +16,16 @@ Authority-producten; het bedrijventerreinenregister; de opvolgarchitectuur; en
 het dichten van `/api/intern/rapportage/testadapters`, dat de volledige HTML van
 elk bericht en de velden van elke lead teruggaf zonder sleutelcontrole.
 
-**Zes acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
+**Zeven acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
 actie draagt de elf velden die §77 opsomt.
 
-**A6 is op 5 december 2026 toegevoegd**, en de reden dat zij er niet eerder
-stond hoort erbij: tot die dag was de rapportlengte een openstaande reparatie en
-niet een besluit. De bladvullerronde van RPT-02 heeft met een tegenproef
+**A6 en A7 zijn op 5 december 2026 toegevoegd.** A7 kwam erbij toen §59
+Deploymentvoorbereiding als requirement PROD-06 werd geregistreerd: dertien van
+de zestien onderdelen zijn voorbereid, en de drie andere vragen een host, een
+schaalbesluit en een alarmbestemming.
+
+Bij A6 hoort de reden dat zij er niet eerder stond: tot die dag was de
+rapportlengte een openstaande reparatie en niet een besluit. De bladvullerronde van RPT-02 heeft met een tegenproef
 aangetoond dat er geen instelling van de bladvuller bestaat die het gat dicht —
 wat aan wit wordt gewonnen komt terug als modulekoppen. Pas daarmee werd het een
 vraag die alleen de directie kan beantwoorden. §77 verbiedt een taak op deze
@@ -480,6 +484,92 @@ de bijlage en de kern lezen dezelfde rapportstructuur.
 > herkomstoverzicht een bronvermelding is, en §30 houdt bronvermeldingen juist
 > bij de gegevens. Wie blokken op lengte kiest in plaats van op functie, haalt
 > precies het verkeerde blok weg.
+
+---
+
+## A7 · Uitrol van de scheduler, de workers en de monitoring
+
+**Toegevoegd op 5 december 2026**, bij de registratie van §59
+Deploymentvoorbereiding als requirement PROD-06. Dertien van de zestien
+onderdelen van §59 zijn voorbereid met een bestaand pad en een eigen bewijsregel;
+deze actie gaat over de drie die dat niet zijn, en alle drie vragen een besluit
+in plaats van code.
+
+**Exacte reden.** Zelf nagemeten op 5 december: `railpack.json` in de wortel
+draagt precies drie sleutels — `$schema`, `provider: "staticfile"` en `exclude` —
+en **nul diensten**. Er is dus geen enkele servicedefinitie die een
+langlopend proces uitrolt, en een statische host levert geen proces.
+
+1. **Scheduler.** Welke host hem draait en met welk interval, is een
+   uitrolbesluit. De scheduler zelf bestaat en werkt lokaal.
+2. **Workers.** Dezelfde ontbrekende servicedefinitie, plus een schaalbesluit:
+   hoeveel workers en op welke host. De worker-CLI bestaat —
+   `intelligence/src/cli/worker.ts`, nagemeten aanwezig.
+3. **Monitoring.** Er is geen externe monitor en geen alarmbestemming. Een
+   alarm vraagt een postbus of een webhook, en die bestaat buiten deze
+   repository. §5 sluit betaalde aankopen, abonnementen en nieuwe
+   contractuele verplichtingen uit, dus kan dit hier niet worden geregeld.
+
+**Betrokken systeem.** `railpack.json`; `scripts/sync/scheduler/`;
+`intelligence/src/cli/worker.ts`; `scripts/release/deploymentplan.mjs` (de poort
+die de zestien onderdelen meet).
+
+**Benodigde toegang.** Toegang tot de hostingomgeving, en voor de monitoring een
+bestemming (postbus of webhook) die buiten deze repository bestaat.
+
+**Benodigde beslissing.** Vier vragen:
+1. Welke host draait de scheduler, en met welk interval per brontaak?
+2. Hoeveel workers, op welke host, en met welke schaalregel?
+3. Welke alarmbestemming — een bestaande postbus, of een webhook naar een
+   dienst die al in gebruik is? Een nieuwe betaalde dienst valt buiten §5.
+4. Wordt `railpack.json` uitgebreid met diensten, of krijgt elke dienst een
+   eigen configuratie met een eigen root? De API-bouwpoort meldt al dat de
+   API-dienst niet uit de wortel te bouwen is: die `exclude`-lijst sluit alle
+   insluitregels uit.
+
+**Directe URL.** n.v.t. — welke hostingomgeving het wordt, is vraag 1.
+
+**Voorbereide configuratie.** `node scripts/release/deploymentplan.mjs` noemt
+per onderdeel de stand met zijn grond, en `node scripts/activeer.mjs` doet per
+externe dienst een alleen-lezen proef zonder iets te wijzigen. De dertien
+voorbereide onderdelen hoeven niet opnieuw te worden bekeken.
+
+**Exacte uitvoeringsstappen.**
+1. Besluit per vraag hierboven.
+2. Leg de servicedefinities vast; `railpack.json` is nu niet gewijzigd en draagt
+   nog steeds nul diensten.
+3. `node scripts/release/deploymentplan.mjs` — de drie onderdelen horen dan van
+   NIET VOORBEREID naar voorbereid te gaan.
+
+**Verwachte benodigde tijd.** Het besluit: onbekend. De configuratie en de
+controle daarna: enkele uren.
+
+**Afhankelijke functionaliteit.** De automatische actualisatie (AUT-05 en §35)
+draait na uitrol pas zonder dat een mens de keten start. Zolang deze actie open
+staat, is actualisatie een handmatige handeling — en dat is precies wat §35
+niet wil.
+
+**Activeringstest.** `node scripts/release/deploymentplan.mjs` meldt zestien van
+de zestien onderdelen voorbereid, en `node docs/strategisch-dossier/
+gedeeltelijk.mjs` draagt PROD-06 niet meer.
+
+**Rollback.** Verwijder de servicedefinities. De statische website blijft
+draaien zoals nu; zij is niet van deze diensten afhankelijk.
+
+> **EEN GROND DIE IS ACHTERHAALD, en hij hoort hier rechtgezet.**
+> `scripts/release/deploymentplan.mjs` geeft bij het onderdeel Scheduler als
+> tweede grond dat *"bevinding 21 van de review (de scheduler heeft geen slot)
+> nog open staat"*. Zelf nagemeten op 5 december:
+> `scripts/qa/kritieke-bevindingen.json` zet die bevinding op **OPGELOST** met
+> `scripts/sync/scheduler/test/slot.test.mjs` als bewijs (regel 112), en dat
+> bestand bestaat. Van de dertig bevindingen in dat register staan er 28 op
+> OPGELOST en 2 op DEELS_OPGELOST.
+>
+> Het oordeel NIET VOORBEREID blijft overeind op de EERSTE grond — er is geen
+> servicedefinitie — dus de poortuitslag verandert niet. De tekst van die
+> tweede grond is wel verouderd en het verschil hoort te blijken: een poort die
+> een juist oordeel op een achterhaalde grond geeft, is bij de volgende
+> verandering niet meer te vertrouwen.
 
 ---
 
