@@ -16,7 +16,7 @@ Authority-producten; het bedrijventerreinenregister; de opvolgarchitectuur; en
 het dichten van `/api/intern/rapportage/testadapters`, dat de volledige HTML van
 elk bericht en de velden van elke lead teruggaf zonder sleutelcontrole.
 
-**Zeven acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
+**Acht acties.** Gerelateerde zaken zijn gecombineerd, zoals §77 vraagt. Elke
 actie draagt de elf velden die §77 opsomt.
 
 **A6 en A7 zijn op 5 december 2026 toegevoegd.** A7 kwam erbij toen §59
@@ -405,6 +405,8 @@ nog 1 van de 5 kansregels — dus de terugval is getoetst en niet aangenomen.
 
 ## A6 · Rapportsamenstelling: wat verlaat de kern naar de technische bijlage
 
+**Requirement.** RPT-02
+
 **Toegevoegd op 5 december 2026**, na de bladvullerronde van RPT-02
 (commit `584bf88e`). Deze actie staat hier pas sinds die ronde heeft aangetoond
 dat het resterende verschil **niet** met een technische reparatie te overbruggen
@@ -489,6 +491,8 @@ de bijlage en de kern lezen dezelfde rapportstructuur.
 
 ## A7 · Uitrol van de scheduler, de workers en de monitoring
 
+**Requirement.** PROD-06
+
 **Toegevoegd op 5 december 2026**, bij de registratie van §59
 Deploymentvoorbereiding als requirement PROD-06. Dertien van de zestien
 onderdelen van §59 zijn voorbereid met een bestaand pad en een eigen bewijsregel;
@@ -570,6 +574,112 @@ draaien zoals nu; zij is niet van deze diensten afhankelijk.
 > tweede grond is wel verouderd en het verschil hoort te blijken: een poort die
 > een juist oordeel op een achterhaalde grond geeft, is bij de volgende
 > verandering niet meer te vertrouwen.
+
+---
+
+## A8 · Welke van de vijfentwintig databronnen moet het platform werkelijk verversen
+
+**Requirement.** AUT-05
+
+**Toegevoegd op 5 december 2026**, nadat twee van de drie niet-draaiende regels
+van §35 wél zijn gebouwd. Cache-invalidatie draait nu werkelijk — `voerHerbouwUit()`
+voert de herbouwstappen uit, hasht elk uitvoerbestand vóór en na, en zet terug
+wat een stap wegnam — en de geografische herberekening draait over de volledige
+gecommitte voorraad: 342 van 342 gemeenteprofielen bewezen, 0 niet te
+herberekenen. Deze actie gaat over de derde regel.
+
+**Exacte reden.** §35 vraagt *"Sluit alle operationele databronnen aan op het
+centrale synchronisatiemodel."* Gemeten na deze ronde: **7 van de 25 bronnen uit
+het BRONREGISTER hebben een schedulertaak** (9 taken, was 5 bronnen met 6
+taken). De achttien andere dragen nu geen namenlijst meer maar een **afgeleide
+grond per bron**: 4 GEEN_SLEUTEL, 1 UITGESCHAKELD, 5 GEEN_BULKROUTE,
+8 GEEN_AFNEMER, 0 AAN_TE_SLUITEN, 0 zonder grond.
+
+Die laatste twee klassen zijn de reden dat dit een besluit is en geen
+reparatie, en het verschil is precies wat §35 onbeantwoord laat:
+
+- **GEEN_BULKROUTE (5).** Deze bronnen worden **per aanvraag** bevraagd via een
+  adapter en hebben geen gecommit register om te verversen. Een taak toevoegen
+  betekent een bulkroute invoeren voor een bestand dat niet bestaat.
+- **GEEN_AFNEMER (8).** Deze bronnen worden door **geen enkele module** in deze
+  boom gelezen. Ze verversen zou gegevens actueel houden die niemand gebruikt;
+  ze aansluiten betekent eerst een afnemer **bouwen**.
+
+**De vraag is dus wat "operationeel" betekent.** Een bron in het register zonder
+afnemer is óf een bron die het platform hoort te gaan gebruiken — en dan is dat
+nieuwe functionaliteit die de opdracht niet vraagt — óf een bron die niet
+operationeel is en dat ook hoort te zeggen. Dat onderscheid kan hier niet worden
+gemeten: het volgt uit wat het platform commercieel moet doen.
+
+**Betrokken systeem.** `scripts/sync/scheduler/taken.mjs` (het taakregister en
+`aansluiting()`); `scripts/sync/scheduler/cli.mjs aansluiting`; het BRONREGISTER
+met `RECHTEN` per bron.
+
+**Benodigde toegang.** Voor vier bronnen een sleutel die hier niet staat
+(`ep_online`, `gsc`, `kvk`, `dso_ozon`); voor `kvk` daarnaast een abonnement van
+€ 6,40 per maand, wat §5 als aankoop uitsluit. Voor `tennet` een juridische
+vrijgave: het BRONREGISTER zet die bron vast op UITGESCHAKELD met als grond
+*"TenneT: alle rechten zijn voorbehouden"*.
+
+**Benodigde beslissing.** Drie vragen:
+1. Welke van de acht bronnen zonder afnemer moet het platform gaan gebruiken?
+   Per bron die blijft staan: hoort zij uit het BRONREGISTER, of wacht zij op
+   een afnemer die later komt?
+2. Voor de vijf bronnen zonder bulkroute: komt er een gecommit register, of
+   blijft per-aanvraag de bedoeling? Het tweede is een geldig antwoord en dan
+   hoort §35 die bronnen niet te eisen.
+3. Wordt de sleutel voor `ep_online`, `gsc` en `dso_ozon` geregeld? Dat raakt
+   ook DATA-04 en INT-05, die op dezelfde sleutels wachten.
+
+**Directe URL.** n.v.t. — de vier sleutels horen bij A4, Externe diensten met
+een sleutel.
+
+**Voorbereide configuratie.** `node scripts/sync/scheduler/cli.mjs aansluiting`
+geeft per bron de stand met zijn grond, afgeleid en niet opgesomd. Komt er een
+afnemer of een sleutel bij, dan verschuift die bron uit zichzelf naar
+AAN_TE_SLUITEN — er is geen lijst die iemand moet bijwerken.
+
+**Exacte uitvoeringsstappen.**
+1. Besluit per vraag hierboven.
+2. Voor een bron die het platform gaat gebruiken: eerst de afnemer, dan de taak.
+   Andersom levert een taak die data verversen die niemand leest.
+3. Voor een bron die niet operationeel is: zet de status in het BRONREGISTER en
+   leg de grond vast. De aansluitstand neemt dat over.
+4. `node scripts/qa/acceptatie-35.mjs` — regel 11 gaat dan van DRAAIT_NIET naar
+   DRAAIT.
+
+**Verwachte benodigde tijd.** Het besluit: onbekend. Per bron die wordt
+aangesloten: enkele uren, want een afnemer en een validatie horen erbij.
+
+**Afhankelijke functionaliteit.** §35 regel 11, en daarmee requirement AUT-05.
+De twee regels die nu wél draaien — cache-invalidatie en geografische
+herberekening — zijn hier niet van afhankelijk.
+
+**Activeringstest.** `node scripts/sync/scheduler/cli.mjs aansluiting` meldt nul
+bronnen op AAN_TE_SLUITEN **en** nul zonder grond, en
+`node docs/strategisch-dossier/gedeeltelijk.mjs` draagt AUT-05 niet meer.
+
+**Rollback.** Haal de taak uit het taakregister. De bron valt dan terug op de
+afgeleide grond; er gaat niets stuk, en de negatieve proef in
+`scripts/sync/scheduler/test/aansluiting.test.mjs` meet precies dat — zij haalt
+per aangesloten bron zijn taken weg en eist dat die bron als AAN_TE_SLUITEN
+terugkomt.
+
+> **TWEE DINGEN DIE HIER NIET ZIJN GEDAAN, met de reden.**
+>
+> **De publicatiestappen van de herbouwketen voeren niet uit.** `genereer.mjs`
+> schrijft honderden HTML-bestanden naar een pad dat tijdens de run wordt
+> berekend en ruimt met `rmSync` ook op; `sitemap.mjs` schrijft `sitemap.xml` en
+> `robots.txt` in de webwortel. §5 verbiedt massale SEO-publicatie zonder
+> besluit, dus komen beide per cyclus op GEWEIGERD met het gemeten waarom in het
+> journaal. Dat is geen gat maar een grens.
+>
+> **De acht naamafwijkingen in de profielvoorraad zijn niet weggewerkt.** Drie
+> zijn een schrijfwijzeverschil dat de herberekening zou overnemen, maar bij
+> vijf laat de registernaam een onderscheidend achtervoegsel weg — `Laren (NH.)`
+> wordt `Laren`. Een gebiedsprofiel drukt zijn naam af in een klantdocument, dus
+> welke van de twee daar hoort te staan is een inhoudsbesluit. Het schrijven
+> staat daarom standaard UIT en geen enkel gecommit profiel is herschreven.
 
 ---
 

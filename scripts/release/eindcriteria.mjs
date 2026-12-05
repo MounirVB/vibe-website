@@ -225,8 +225,31 @@ export const CRITERIA = [
           + 'directie-actielijst.md bestaat niet — dan is niet vast te stellen of zij zijn '
           + 'voorbereid'];
       }
+      /* ──────── EEN VERMELDING IS GEEN VOORBEREIDING, EN DAT VERSCHIL BEET ────
+         De eerste versie van deze controle deed `lijst.includes(b.id)`. Binnen
+         het uur gaf zij een VALSE POSITIEVE: AUT-05 kwam op ONTWERPBESLUIT te
+         staan en werd meteen als voorbereid gelezen, omdat "AUT-05" in actie A7
+         voorkomt — in het veld *Afhankelijke functionaliteit*, als
+         AFHANKELIJKHEID en niet als onderwerp. Er was geen actie voor AUT-05.
+
+         Een vrije tekst doorzoeken op een id telt elke vermelding mee: een
+         afhankelijkheid, een verwijzing, een zin die zegt dat iets NIET nodig
+         is. Daarom draagt elke actie nu een expliciet veld `**Requirement.**`
+         met de id's die zij afhandelt, en zoekt deze controle daarop. Zo is
+         'voorbereid' een verklaring die iemand heeft opgeschreven en niet een
+         toevallige woordtreffer. */
       const lijst = readFileSync(lijstPad, 'utf8');
-      const zonder = besluiten.filter((b) => !lijst.includes(b.id));
+      const afgehandeld = new Set();
+      for (const m of lijst.matchAll(/^\*\*Requirement\.\*\*\s*(.+)$/gm)) {
+        for (const id of m[1].split(/[,\s]+/)) if (id.trim()) afgehandeld.add(id.trim());
+      }
+      if (afgehandeld.size === 0) {
+        return [STAND.NIET_GEMETEN,
+          'geen enkele actie in de directie-actielijst draagt een veld **Requirement.**; dan is '
+          + 'niet vast te stellen welk besluit bij welk requirement hoort, en een vrije '
+          + 'tekstzoekactie op een id telt ook een afhankelijkheid mee'];
+      }
+      const zonder = besluiten.filter((b) => !afgehandeld.has(b.id));
       if (zonder.length) {
         return [STAND.NIET_GEHAALD,
           `${zonder.length} van ${besluiten.length} ontwerpbesluit(en) staan NIET in de `

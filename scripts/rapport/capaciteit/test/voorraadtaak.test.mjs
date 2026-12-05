@@ -167,9 +167,57 @@ describe('de taak is NOG NIET geregistreerd, en dat is zichtbaar', () => {
       + 'weg en vervang hem door een toets die meet dat de taak draait.');
   });
 
-  test('en het aantal taken is zes, zodat een stille wijziging opvalt', () => {
-    const lijst = Object.values(taakregister());
-    assert.equal((Array.isArray(lijst) ? lijst : Object.values(lijst)).length, 6);
+  test('elke taak is heel en noemt een eigen sleutel — een stille wijziging valt op', () => {
+    /* ======================================================================
+       DEZE REGEL WAS `assert.equal(lijst.length, 6)`, EN DAT WAS EEN ANKER.
+
+       De ironie staat één toets hierboven: die verklaart zichzelf uitdrukkelijk
+       als vangnet en GEEN anker, met de zin *"Zonder die omslag zou zij de
+       reparatie tegenhouden"* — en de toets er direct onder pinde een aantal.
+
+       Op 5 december 2026 sloten drie databronnen aan op de scheduler (§35 regel
+       11, van 5 naar 7 van de 25 bronnen) en groeide het register van 6 naar 9
+       taken. Deze assertie werd daardoor rood op precies de uitbreiding die
+       §35 vraagt. Achtste keer deze week dat een vastgepind aantal een
+       reparatie tegenhield.
+
+       WAT "EEN STILLE WIJZIGING VALT OP" WERKELIJK VRAAGT is niet een getal
+       maar een invariant op elke taak. Een taak die erbij komt en niet heel is,
+       valt hier om; een taak die erbij komt en wel heel is, hoort niemand tegen
+       te houden. Het AANTAL wordt afgedrukt in plaats van geëist, zodat een
+       lezer de groei ziet zonder dat de toets haar verbiedt.
+
+       Deze toets gaat over het taakregister als geheel en niet over de
+       capaciteitstaak; die staat hierboven. Hij hoort hier omdat dit bestand de
+       enige plek is die het register van buiten de schedulermap leest, en
+       daarmee de plek waar een vervuild register het eerst opvalt.
+       ==================================================================== */
+    const register = taakregister();
+    const lijst = Object.values(register);
+    assert.ok(lijst.length >= 1, 'het taakregister is leeg; dan meet dit bestand niets');
+
+    /* Elke taak heel: de acht velden die een taak uitvoerbaar maken. */
+    for (const [sleutel, t] of Object.entries(register)) {
+      assert.equal(t.sleutel, sleutel,
+        `taak '${sleutel}' draagt sleutel '${t.sleutel}'; dan verwijst het register naar zichzelf `
+        + 'met twee namen');
+      for (const veld of ['bron', 'dataset', 'tempo', 'ophalen', 'ophaalwijze', 'valideren']) {
+        assert.ok(t[veld] !== undefined && t[veld] !== null,
+          `taak '${sleutel}' mist het veld '${veld}'; dan is zij niet uitvoerbaar`);
+      }
+      assert.equal(typeof t.ophalen, 'function', `taak '${sleutel}' kan niet ophalen`);
+      assert.equal(typeof t.valideren, 'function',
+        `taak '${sleutel}' kan haar uitkomst niet valideren; dan landt ongekeurde data in de `
+        + 'voorraad');
+    }
+
+    /* Geen dubbele sleutel, en geen twee taken op dezelfde bron ÉN dataset:
+       dat zou dezelfde bron twee keer per cyclus bevragen. */
+    const paren = lijst.map((t) => `${t.bron}::${t.dataset}`);
+    assert.equal(new Set(paren).size, paren.length,
+      `twee taken delen bron en dataset: ${paren.filter((p, i) => paren.indexOf(p) !== i).join(', ')}`);
+
+    console.log(`  ${lijst.length} taken over ${new Set(lijst.map((t) => t.bron)).size} bronnen`);
   });
 });
 

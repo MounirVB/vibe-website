@@ -156,6 +156,44 @@ describe('een NIET GEMETEN criterium is geen PASS', () => {
     /* 4 · onleesbare JSON blijft NIET_GEMETEN — de drietalligheid moet heel
        blijven; een kapotte poort is geen uitspraak. */
     assert.equal(c6.beoordeel('geen json', 0, true)[0], STAND.NIET_GEMETEN);
+
+    /* ======================================================================
+       5 · REGRESSIE BINNEN DE REGRESSIE — EEN VERMELDING IS GEEN VOORBEREIDING
+
+       De eerste versie van deze beoordeling deed `lijst.includes(b.id)` en gaf
+       binnen het uur een VALSE POSITIEVE: AUT-05 kwam op ONTWERPBESLUIT te
+       staan en werd meteen als voorbereid gelezen, omdat "AUT-05" in actie A7
+       voorkomt — in het veld *Afhankelijke functionaliteit*, als
+       AFHANKELIJKHEID en niet als onderwerp. Er bestond geen actie voor AUT-05.
+
+       Dit is de duurste soort fout in deze repository: een poort die een
+       bevinding MIST is hinderlijk, maar een poort die groen wordt op een
+       toevallige woordtreffer maakt elke andere uitslag onbetrouwbaar.
+
+       `DATA-04` is hier het proefgeval en dat is geen willekeurige keuze: die
+       id komt WÉL in de actielijst voor — A8 noemt hem bij de sleutels waar hij
+       op wacht — maar nergens als `**Requirement.**`. Zou iemand de controle
+       terugdraaien naar een vrije tekstzoekactie, dan wordt deze regel rood.
+       ==================================================================== */
+    const vermeld = c6.beoordeel(JSON.stringify({ gedeeltelijk: 1, regels: [
+      { id: 'DATA-04', reden: 'ONTWERPBESLUIT' },
+    ] }), 0, true);
+    assert.equal(vermeld[0], STAND.NIET_GEHAALD,
+      'DATA-04 komt in de directie-actielijst voor als AFHANKELIJKHEID en niet als onderwerp van '
+      + 'een actie. Dat telt nu als voorbereid, dus leest deze poort een vermelding als een '
+      + 'voorbereiding — en dan wordt zij groen op een toevallige woordtreffer.');
+
+    /* En de spiegel: de id's die WEL een eigen actie hebben, moeten door blijven
+       komen. Zonder deze regel zou een te strenge controle alles afkeuren en
+       daarmee even nutteloos zijn. */
+    const lijst = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/directie-actielijst.md'), 'utf8');
+    const velden = [...lijst.matchAll(/^\*\*Requirement\.\*\*\s*(.+)$/gm)].map((m) => m[1].trim());
+    assert.ok(velden.length >= 3,
+      `${velden.length} actie(s) dragen een veld **Requirement.**; verwacht er ten minste drie `
+      + '(A6, A7, A8). Zonder dat veld kan deze poort niet meten welk besluit bij welk requirement '
+      + 'hoort');
+    assert.ok(velden.includes('AUT-05'),
+      `AUT-05 heeft geen eigen actie met een Requirement-veld; gevonden: ${velden.join(' · ')}`);
   });
 
   test('een tijdslimiet geldt niet als uitslag', () => {
