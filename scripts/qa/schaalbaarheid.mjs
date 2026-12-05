@@ -745,7 +745,7 @@ onderdeel(2, 'grote gemeenten (gebiedsrapportage)', async () => {
    gemeten bytegrens erbij.
 -------------------------------------------------------------------------- */
 onderdeel(3, 'grote portefeuilles', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel; de portefeuilleroute hangt achter de sleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   const kop = { 'content-type': 'text/csv', 'x-beheer-sleutel': beheersleutel };
   const maten = [50, 500, 2000].map(schaal);
   const metingen = [];
@@ -834,7 +834,7 @@ onderdeel(4, 'geografische queries (adresoplossing)', async () => {
 
 /* 5 · CAPACITY INTELLIGENCE */
 onderdeel(5, 'Capacity Intelligence', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   /* De congestietelling over ALLE rapportages van deze proef. Dat is de
      zwaarste capaciteitsvraag die het platform kent: zij leest elke meta en
      telt per richting en per netvlak. */
@@ -855,7 +855,7 @@ onderdeel(5, 'Capacity Intelligence', async () => {
 
 /* 6 · PDF-GENERATIE */
 onderdeel(6, 'PDF-generatie', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   const kop = { 'x-beheer-sleutel': beheersleutel };
   const lijst = await haal('/api/intern/beheer/overzicht', { headers: kop });
   const rijen = lijst.json?.rapportages?.rapportages || [];
@@ -900,7 +900,7 @@ onderdeel(7, 'scheduler', async () => {
 
 /* 8 · WACHTRIJ */
 onderdeel(8, 'wachtrij', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   const kop = { 'x-beheer-sleutel': beheersleutel };
   /* DE PIEKDIEPTE MOET TIJDENS DE BELASTING WORDEN GEMETEN. De eindstand is
      altijd nul — de rij is dan leeg — en dan leest 'afgewezen: 0' als 'de rij
@@ -1059,8 +1059,39 @@ if (!await wachtTotLuistert()) {
   opruimen();
   process.exit(1);
 }
+/* ----------------------------------------------------------------------------
+   DE BEHEERSLEUTEL — MET EEN WACHT, EN NIET ÉÉN BLIK
+   ----------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026, in één ronde van `schaalbaarheid.test.mjs`:
+   vier onderdelen (3, 5, 6 en 8) meldden `GEEN METING — geen beheersleutel`,
+   en de toets "wat NIET is gemeten, draagt een reden" werd rood omdat
+   "geen beheersleutel" zeventien tekens is en die poort er dertig eist.
+
+   HIER STOND ÉÉN `existsSync`, direct nadat de server antwoordde op `/`.
+   `wachtTotLuistert()` meet dat de server LUISTERT; de ontwikkelserver
+   schrijft zijn sleutelbestand daar los van. Tussen die twee ligt een race, en
+   die valt alleen op een drukke machine op — op deze machine liepen op dat
+   moment vijf volledige suites naast elkaar.
+
+   DIE RACE MAAKT GEEN VERKEERDE METING MAAR WEL EEN VERLOREN METING, en zij
+   leest als de tweede: vier onderdelen op GEEN METING, met een reden die
+   niets over schaalbaarheid zegt. Er wordt daarom kort gewacht, en een
+   uitblijvende sleutel draagt nu een reden van betekenis in plaats van twee
+   woorden.
+-------------------------------------------------------------------------- */
 const sleutelbestand = join(OPSLAG, 'beheersleutel.txt');
-beheersleutel = existsSync(sleutelbestand) ? readFileSync(sleutelbestand, 'utf8').trim() : null;
+{
+  const tot = Date.now() + 10000;
+  while (Date.now() < tot && !existsSync(sleutelbestand)) await wacht(100);
+  beheersleutel = existsSync(sleutelbestand)
+    ? (readFileSync(sleutelbestand, 'utf8').trim() || null)
+    : null;
+}
+/* De reden die de onderdelen hieronder doorgeven als de sleutel er niet is.
+   Eén tekst op één plek, want vier onderdelen gebruiken hem. */
+const GEEN_SLEUTEL = 'de ontwikkelserver heeft binnen tien seconden geen beheersleutel in '
+  + `${OPSLAG} geschreven; de interne beheerroutes hangen achter die sleutel, dus dit onderdeel `
+  + 'is NIET GEMETEN — en dat is iets anders dan een onderdeel dat nul oplevert';
 
 const geheugenVoor = rssKb(server.pid);
 const opslagVoor = mapBytes(OPSLAG);

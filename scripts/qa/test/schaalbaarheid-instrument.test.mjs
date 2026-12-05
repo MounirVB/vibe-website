@@ -527,6 +527,45 @@ describe('B11 · de momentopname op de onderdeelgrens', () => {
       'de hoogste momentopname komt niet in het herstelgedrag terecht');
   });
 
+  /* ========================================================================
+     B12 · DE BEHEERSLEUTEL WORDT AFGEWACHT EN NIET ÉÉN KEER BEKEKEN
+     ------------------------------------------------------------------------
+     GEMETEN OP 5 DECEMBER 2026, in één ronde van `schaalbaarheid.test.mjs`
+     terwijl er vijf volledige suites naast elkaar liepen: vier onderdelen
+     (3, 5, 6 en 8) meldden `GEEN METING — geen beheersleutel`, en de poort
+     "wat NIET is gemeten, draagt een reden" werd rood omdat die reden
+     zeventien tekens is en er dertig worden geëist.
+
+     `wachtTotLuistert()` meet dat de server LUISTERT; de sleutel schrijft hij
+     daar los van. Eén `existsSync` direct daarna is dus een race, en die
+     verliest vier van de twaalf onderdelen op een drukke machine.
+     ==================================================================== */
+  test('B12 · de sleutel wordt afgewacht, en een uitblijvende sleutel draagt een echte reden', () => {
+    /* Een wachtlus op het sleutelbestand, en niet één blik. */
+    assert.match(CODE, /while \(Date\.now\(\) < tot && !existsSync\(sleutelbestand\)\)/,
+      'de beheersleutel wordt niet afgewacht; op een drukke machine verliest dat vier onderdelen');
+
+    /* En de reden moet de poort van schaalbaarheid.test.mjs halen: meer dan
+       dertig tekens. Die eis staat daar en wordt hier NAGEMETEN op de tekst
+       zelf, zodat een ingekorte reden hier omvalt en niet pas in een volle
+       ronde van tientallen minuten. */
+    const m = /const GEEN_SLEUTEL = ([\s\S]*?);\n/.exec(CODE);
+    assert.ok(m, 'er is geen gedeelde reden voor een ontbrekende beheersleutel');
+    const tekst = m[1].split('\n').map((r) => r.trim().replace(/^\+\s*/, ''))
+      .join(' ').replace(/'/g, '').replace(/\$\{[^}]*\}/g, 'X');
+    assert.ok(tekst.length > 30,
+      `de reden bij een ontbrekende beheersleutel is ${tekst.length} tekens; de poort eist meer dan 30`);
+    assert.match(tekst, /NIET GEMETEN/,
+      'de reden zegt niet dat het onderdeel NIET GEMETEN is; "nul" en "niet gemeten" zijn twee dingen');
+
+    /* En hij staat op ÉÉN plek. Vier onderdelen gebruiken hem; vier eigen
+       teksten lopen uiteen zodra er één wordt bijgewerkt. */
+    assert.equal((CODE.match(/waarschuwing: GEEN_SLEUTEL/g) || []).length, 4,
+      'niet alle vier de onderdelen achter de beheersleutel gebruiken dezelfde reden');
+    assert.ok(!/waarschuwing: 'geen beheersleutel/.test(CODE),
+      "er staat nog een korte 'geen beheersleutel'-reden in de bron");
+  });
+
   test('de uitvoer noemt een momentopname geen piek', () => {
     /* Dezelfde regel die `geheugen_piek_mb` heeft laten verdwijnen: een
        ondergrens of een momentopname die zich een piek noemt, leest als een
