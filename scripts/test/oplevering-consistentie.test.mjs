@@ -94,7 +94,7 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
     }
   });
 
-  test('de tweeentwintig metingen dekken de poorten die dit project heeft gebouwd', () => {
+  test('de zevenentwintig metingen dekken de poorten die dit project heeft gebouwd', () => {
     /* De verwachting staat als literal: een poort die stil uit deze lijst
        verdwijnt, is een poort die niet meer in het opleverpakket zit.
 
@@ -159,15 +159,32 @@ describe('grens 2 · de metingen komen uit DEZE run', () => {
                               API-endpoint vastlegt en een pagina de
                               mensleesbare vindplaats aanhaalt.
 
-       Deze haak is vijf keer eerder omgedraaid en dat hoort zo: hij is er om
+       VAN DRIEËNTWINTIG NAAR ZEVENENTWINTIG op 5 december 2026, uit de
+       Functional Completion Order. Drie poorten komen uit de pakketten van die
+       ronde — `gradatiepoort`, `nameting` en `verantwoording` — en de vierde is
+       de integratie:
+
+         negen-ingangen       §6 — alle negen commerciële ingangen end-to-end
+                              over de geïntegreerde opstelling. Hij staat VÓÓR
+                              `negen-oplossingen` en dat is geen smaak: die
+                              poort LEEST de ledger die dit harnas schrijft, en
+                              die ledger is met opzet genegeerd omdat hij een
+                              meetuitkomst is. Draait het harnas niet in dezelfde
+                              run, dan meldt de §18-poort acht dekkingsgaten op
+                              een stand waarin er nul zijn — en dat is de vorm
+                              die hier bekend staat als een toets die zijn
+                              omgeving pint in plaats van een koppeling.
+
+       Deze haak is acht keer eerder omgedraaid en dat hoort zo: hij is er om
        een VERANDERING te laten opvallen, niet om er een te verbieden. */
     assert.deepEqual(METINGEN.map((m) => m.naam).sort(), [
       'authority', 'authority-producten', 'cta-classificatie', 'demonstratie',
       'gebiedsprofielen', 'gedeeltelijk', 'geheimenscan', 'gemeentepoort',
       'gradatiepoort', 'herstelproef', 'matrixvalidatie', 'mutatie-releasepoorten',
-      'nameting', 'negen-oplossingen', 'platform', 'publiek-artefact', 'qa-host', 'releasebranch',
-      'releaseeenheid', 'requirements', 'reviewrol', 'schaalbaarheid',
-      'secretaudit', 'suite', 'verantwoording', 'zevenmeting',
+      'nameting', 'negen-ingangen', 'negen-oplossingen', 'platform',
+      'publiek-artefact', 'qa-host', 'releasebranch', 'releaseeenheid',
+      'requirements', 'reviewrol', 'schaalbaarheid', 'secretaudit',
+      'suite', 'verantwoording', 'zevenmeting',
     ], 'de metingenlijst is veranderd; ga na of er een poort uit het pakket is gevallen');
   });
 

@@ -295,6 +295,27 @@ export const METINGEN = [
     wat: 'de §16-controle van de gemeentepagina\'s: dertien aspecten per pagina, vier gradaties, zonder iets te publiceren',
   },
   {
+    /* §6 · DE NEGEN COMMERCIËLE INGANGEN, END-TO-END over de geïntegreerde
+       opstelling. Dit harnas doorloopt alle negen en schrijft daarna de ledger
+       `uitvoer/ingangen/dekking.json`.
+
+       HIJ STAAT VÓÓR `negen-oplossingen` EN DAT IS GEEN SMAAK. Die poort LEEST
+       die ledger om de dekkingsvraag te beantwoorden, en de ledger is met opzet
+       genegeerd — het is een meetuitkomst en geen bron. Draait het harnas niet
+       in dezelfde run, dan leest de §18-poort een afwezige of verouderde ledger
+       en meldt zij acht dekkingsgaten op een stand waarin er nul zijn. Dat is
+       precies de vorm die deze repository kent als "een toets die zijn omgeving
+       pint in plaats van een koppeling": de uitslag hing dan aan een bestand dat
+       een verse checkout niet heeft.
+
+       De ledger draagt zelf een verouderingscontrole, dus een oude ledger
+       liegt niet — hij zwijgt. Maar zwijgen is in een oplevering geen antwoord,
+       en daarom wordt hij hier gemaakt. */
+    naam: 'negen-ingangen', bestand: 'negen-ingangen.txt', blokkeert: true,
+    opdracht: ['scripts/qa/negen-ingangen.mjs'],
+    wat: 'de §6-ronde: alle negen commerciële ingangen end-to-end over de draaiende opstelling, met de ledger die de §18-poort leest',
+  },
+  {
     /* §18: de commerciële keten over de negen oplossingspagina's, langs de acht
        vragen van §67. Dit BLOKKEERT alleen op een DEFECT — een schakel die er
        hoort te zijn en er niet is. Een DEKKINGSGAT (een ingang die nooit
