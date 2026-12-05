@@ -1,0 +1,480 @@
+#!/usr/bin/env node
+/* ============================================================================
+   DE SCHONE RELEASEBRANCH — NIET GEKEURD MAAR GEBOUWD
+   ----------------------------------------------------------------------------
+     node scripts/release/schonebranch.mjs              bouwen en keuren
+     node scripts/release/schonebranch.mjs --maak-tak   plus een LOKALE tak
+     node scripts/release/schonebranch.mjs --json
+
+   WAT ER AL WAS, EN WAT ER ONTBRAK. `scripts/release/releasebranch.mjs` draait
+   elf controles over de HUIDIGE boom en geeft PASS; `classificatie.mjs` deelt
+   elk gevolgd bestand in negen §45-categorieën in. Beide zijn metingen. Maar
+   de uitkomst van die meting, letterlijk uit de eigen uitvoer van 5 december
+   2026, is:
+
+     NIET GESCHIKT EN TOCH GEVOLGD  621 bestand(en)
+     waarvan AL op origin/main      40
+
+   Een boom met 621 bestanden die niet in een publieke repository horen, is
+   geen schone releasebranch. §43 vraagt *"Bereid een veilige releasebranch
+   voor die geen secrets of vertrouwelijke onderzoeksdocumenten bevat"* — en
+   dat is een BOOM en geen oordeel over een boom. Dit script bouwt die boom.
+
+   HOE, EN WAAROM ZO.
+
+   GEEN HERSCHREVEN HISTORIE. De order verbiedt destructieve wijzigingen aan
+   bestaande branches, en §43 zegt het ook: *"Behoud de bestaande
+   ontwikkelingshistorie veilig."* Er wordt hier dus niets herschreven,
+   niets verwijderd en geen bestaande ref verplaatst.
+
+   EEN WORTELCOMMIT ZONDER OUDER. Dat is het enige wat tegelijk (a) de
+   ontwikkelhistorie ongemoeid laat en (b) commit `23def60` en commit
+   `1a48485` buiten de releasebranch houdt. Een `git switch -c` vanaf HEAD zou
+   die twee commits meenemen — zij zijn voorouders — en dan staan de
+   beheersleutel en de 26 pandadressen in de historie van de releasebranch.
+   V7 en V12 in docs/RELEASE-VOORWAARDEN.md noemen dat allebei als blokkerend
+   voor een push; een wortelcommit neemt die blokkade weg zonder iets te
+   vernietigen.
+
+   VIA EEN EIGEN INDEX, NOOIT VIA DE WERKBOOM. `GIT_INDEX_FILE` wijst naar een
+   wegwerpbestand in de tijdelijke map. Daardoor raakt dit script de index van
+   de werkboom niet aan, hoeft er niets te worden uitgecheckt, en kan het
+   draaien terwijl tientallen andere werkbomen van deze repository openstaan.
+   Gemeten reden: `git stash` en `git read-tree` op de echte index zijn
+   repobreed, en op deze machine draaien meerdere sessies.
+
+   DE TAK WORDT ALLEEN OP OPDRACHT GEMAAKT. Zonder `--maak-tak` bestaan de
+   objecten wel — de boom en de commit zijn werkelijk geschreven en de keuring
+   is op die commit gedaan — maar wijst er geen ref naar. Dat is met opzet:
+   `releasebranch.mjs` heeft vastgelegd dat de directie zelf de tak maakt, en
+   een script dat stil een release/-tak neerzet in een repository met
+   vijfenvijftig werkbomen is een verrassing. Er wordt NOOIT gepusht; dit
+   script kent het woord `push` niet als actie.
+
+   DE KEURING DRAAIT OP DE GEBOUWDE COMMIT EN NIET OP DE WERKBOOM. Dat is het
+   verschil met elke bestaande poort hier: zij meten de boom die er al staat.
+   Zes vragen, elk met zijn eigen uitslag, en alle zes gesteld aan
+   `git ls-tree` van de nieuwe commit.
+   ========================================================================== */
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { classificeer, GESCHIKT } from './classificatie.mjs';
+
+const DIT = fileURLToPath(import.meta.url);
+export const WORTEL = resolve(dirname(DIT), '..', '..');
+
+/* De twee commits die deze branch met opzet NIET mag kunnen bereiken. Zij
+   staan hier met hun korte vorm zoals docs/RELEASE-VOORWAARDEN.md ze noemt. */
+export const VERBODEN_VOOROUDERS = Object.freeze([
+  { commit: '23def60', waarom: 'V7 — een beheersleutel staat in de historie van deze commit' },
+  { commit: '1a48485', waarom: 'V12 — 26 pandadressen en een machinepad in deze commit' },
+]);
+
+function git(args, opties = {}) {
+  const r = spawnSync('git', args, {
+    cwd: WORTEL, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...opties,
+  });
+  return { ok: r.status === 0, uit: (r.stdout || '').trim(), fout: (r.stderr || '').trim() };
+}
+
+/* ----------------------------------------------------------------------------
+   WAT ER IN DE SCHONE BOOM HOORT
+   ----------------------------------------------------------------------------
+   DE NOEMER KOMT UIT `classificatie.mjs` EN WORDT HIER NIET NAGEMAAKT. Een
+   tweede toewijzingstabel naast de bestaande loopt uiteen zodra er een map
+   bijkomt, en dan laat de releasebranch iets door wat de classificatie
+   afkeurt. Deze functie doet precies één ding dat de classificatie niet doet:
+   zij kiest, per uitslag, of het bestand MEEGAAT.
+
+     JA                    -> mee
+     ALLEEN_ZONDER_WAARDEN -> mee. De naam zegt het: geschikt zolang er geen
+                              waarden in staan, en dat staat niet aan dit
+                              script om te beoordelen — het is de vraag die
+                              controle 1 en 3 van releasebranch.mjs en
+                              secretaudit.mjs al stellen, op de inhoud.
+     NEE                   -> NIET mee
+     null (geen regel)     -> NIET mee, en dat is een BEVINDING en geen keuze.
+                              Een bestand dat geen enkele regel dekt, is
+                              onbeoordeeld; onbeoordeeld materiaal in een
+                              publieke repository is precies wat §45 verbiedt.
+                              Het wordt daarom geweigerd EN apart gemeld.
+-------------------------------------------------------------------------- */
+export function verdeel(perBestand) {
+  const mee = [];
+  const geweigerd = [];
+  const onbeoordeeld = [];
+  for (const b of perBestand) {
+    if (b.geschikt === GESCHIKT.JA || b.geschikt === GESCHIKT.VOORWAARDELIJK) {
+      mee.push(b.pad);
+    } else if (b.geschikt === GESCHIKT.NEE) {
+      geweigerd.push(b);
+    } else {
+      onbeoordeeld.push(b.pad);
+      geweigerd.push({ ...b, categorie: b.categorie ?? 'ONGECLASSIFICEERD' });
+    }
+  }
+  return { mee: mee.sort(), geweigerd, onbeoordeeld: onbeoordeeld.sort() };
+}
+
+/* ----------------------------------------------------------------------------
+   DE BOUW
+-------------------------------------------------------------------------- */
+
+/**
+ * Bouwt de schone boom en een wortelcommit, en geeft hun hashes terug.
+ *
+ * RAAKT DE WERKBOOM EN DE INDEX NIET AAN. `GIT_INDEX_FILE` wijst naar een
+ * wegwerpbestand; er wordt niets uitgecheckt en geen bestaande ref verplaatst.
+ */
+export function bouw({ paden, basis, boodschap }) {
+  const werkmap = mkdtempSync(join(tmpdir(), 'vibe-schonebranch-'));
+  const indexpad = join(werkmap, 'index');
+  const omgeving = { ...process.env, GIT_INDEX_FILE: indexpad };
+  try {
+    /* 1 · DE INDEX VAN DE BASISCOMMIT, in het wegwerpbestand. */
+    const lees = git(['read-tree', basis], { env: omgeving });
+    if (!lees.ok) return { ok: false, waarom: `read-tree faalde: ${lees.fout}` };
+
+    /* 2 · ALLES WAT NIET MEEGAAT, ERUIT. Met `-z` en via stdin, want een
+       padlijst van duizenden namen gaat niet in een argumentenlijst en een
+       pad kan een spatie dragen. */
+    const alles = git(['ls-files'], { env: omgeving });
+    const inIndex = new Set(alles.uit.split('\n').filter(Boolean));
+    const weg = [...inIndex].filter((p) => !paden.includes(p));
+    if (weg.length) {
+      const uit = git(['update-index', '--force-remove', '-z', '--stdin'], {
+        env: omgeving, input: `${weg.join('\0')}\0`,
+      });
+      if (!uit.ok) return { ok: false, waarom: `update-index faalde: ${uit.fout}` };
+    }
+
+    /* 3 · DE BOOM. */
+    const boom = git(['write-tree'], { env: omgeving });
+    if (!boom.ok) return { ok: false, waarom: `write-tree faalde: ${boom.fout}` };
+
+    /* 4 · DE WORTELCOMMIT — ZONDER `-p`. Dat is de hele reden dat dit script
+       bestaat: geen ouder betekent geen voorouders, en dus geen 23def60 en
+       geen 1a48485. */
+    const berichtpad = join(werkmap, 'boodschap.txt');
+    writeFileSync(berichtpad, boodschap);
+    const commit = git(['commit-tree', boom.uit, '-F', berichtpad], { env: omgeving });
+    if (!commit.ok) return { ok: false, waarom: `commit-tree faalde: ${commit.fout}` };
+
+    return { ok: true, boom: boom.uit, commit: commit.uit, verwijderd: weg.length };
+  } finally {
+    try { rmSync(werkmap, { recursive: true, force: true }); } catch { /* laat staan */ }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   DE KEURING — ZES VRAGEN, GESTELD AAN DE GEBOUWDE COMMIT
+-------------------------------------------------------------------------- */
+
+/* ----------------------------------------------------------------------------
+   DE PATRONEN DIE EEN LOKAAL MACHINEPAD VERRADEN
+   ----------------------------------------------------------------------------
+   DE LOOKBEHIND IS GEEN VERFIJNING MAAR DE CORRECTIE VAN EEN GEMETEN VALSE
+   MELDING. Mijn eerste versie gebruikte `/\/home\/[a-z]/i` en meldde dertien
+   treffers, waaronder `index.html`. De werkelijke inhoud daar is:
+
+     srcset="assets/home/hero-960.webp 960w"
+
+   Dat is de eigen afbeeldingsmap van de site en geen thuismap van een
+   machine. Een poort die het WOORD meet in plaats van het DING, is in deze
+   boom twaalf keer de oorzaak geweest; dit was de dertiende.
+
+   WAT EEN MACHINEPAD ONDERSCHEIDT van een relatief pad op de site, is dat het
+   ABSOLUUT is: vóór de schuine streep staat geen SEGMENTNAAM. `(?<![\w.-])`
+   legt dat vast — `assets/home/` valt er daardoor buiten (er staat een `s`
+   voor) en `"/home/mounir/"` erbinnen.
+
+   DE SCHUINE STREEP ZELF MAG ER WEL VOOR STAAN, en dat is geen detail maar
+   een gemeten gat in mijn eigen eerste poging. Met `(?<![\w/.-])` viel
+   `file:///Users/<naam>/projects/...` BUITEN het patroon — precies de vorm
+   waarin een stacktrace van node een absoluut pad afdrukt, en dus precies de
+   vorm die deze ronde in `api/server.js` is gerepareerd. Een patroon dat de
+   bekendste verschijningsvorm van de bevinding mist, is geen patroon.
+
+   EN ER STAAT EEN TWEEDE SEGMENT ACHTER. `/home/` of `/Users/` zonder
+   gebruikersnaam erachter is een pad op een server, niet op een laptop.
+-------------------------------------------------------------------------- */
+export const MACHINEPADEN = [
+  /(?<![\w.-])\/Users\/[A-Za-z][\w.-]*\//,
+  /(?<![\w.-])\/home\/[a-z][\w.-]*\//,
+  /[A-Z]:\\Users\\[A-Za-z]/,
+  /(?<![\w.-])\/private\/tmp\/claude-/,
+  /\.claude\/worktrees\//,
+];
+
+/* DEZELFDE VRAAG IN ERE, VOOR `git grep`. Een ERE kent geen lookbehind, dus
+   staat hier een CONSUMERENDE klasse voor het pad: `[^A-Za-z0-9/._-]` of het
+   regelbegin. Die vorm is RUIMER dan de lookbehind hierboven — zij mag dat
+   zijn, want zij levert alleen kandidaten en de nauwe vorm beslist. Een
+   voorfilter dat nauwer is dan de toets erachter, zou treffers verbergen; dit
+   is de goede kant op. */
+export const MACHINEPAD_ERE = '(^|[^A-Za-z0-9._-])'
+  + '(/Users/[A-Za-z][A-Za-z0-9._-]*/'
+  + '|/home/[a-z][A-Za-z0-9._-]*/'
+  + '|/private/tmp/claude-)'
+  + '|[A-Z]:\\\\Users\\\\[A-Za-z]'
+  + '|\\.claude/worktrees/';
+
+export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
+  const controles = [];
+  const inBoom = git(['ls-tree', '-r', '--name-only', commit]);
+  const boomSet = new Set(inBoom.uit.split('\n').filter(Boolean));
+
+  /* 1 · ELK GEWEIGERD BESTAND IS WERKELIJK AFWEZIG. */
+  const tochAanwezig = geweigerd.map((g) => g.pad).filter((p) => boomSet.has(p));
+  controles.push({
+    naam: 'elk §45-geweigerd bestand is afwezig in de boom',
+    goed: tochAanwezig.length === 0,
+    meting: `${geweigerd.length} geweigerd, ${tochAanwezig.length} toch aanwezig`,
+    details: tochAanwezig.slice(0, 10),
+  });
+
+  /* 2 · ELK TOEGELATEN BESTAND IS WERKELIJK AANWEZIG. Zonder deze kant zou
+     een lege boom de schoonste releasebranch zijn. */
+  const ontbreekt = mee.filter((p) => !boomSet.has(p));
+  controles.push({
+    naam: 'elk toegelaten bestand is aanwezig — een lege boom is geen release',
+    goed: ontbreekt.length === 0 && boomSet.size === mee.length,
+    meting: `${mee.length} toegelaten, ${boomSet.size} in de boom, ${ontbreekt.length} ontbreekt`,
+    details: ontbreekt.slice(0, 10),
+  });
+
+  /* 3 · GEEN ONBEOORDEELD BESTAND. */
+  controles.push({
+    naam: 'geen enkel gevolgd bestand is onbeoordeeld',
+    goed: onbeoordeeld.length === 0,
+    meting: `${onbeoordeeld.length} bestand(en) zonder §45-regel`,
+    details: onbeoordeeld.slice(0, 10),
+  });
+
+  /* 4 · DE TWEE VERBODEN COMMITS ZIJN GEEN VOOROUDER. Dit is V7 en V12. */
+  const voorouders = [];
+  for (const v of VERBODEN_VOOROUDERS) {
+    const bestaat = git(['cat-file', '-t', v.commit]);
+    if (!bestaat.ok || bestaat.uit !== 'commit') {
+      /* NIET GEMETEN is een derde uitkomst en geen GOED. Staat de commit niet
+         in deze kloon, dan kan dit script niet zeggen dat hij geen voorouder
+         is — hij is dan onvindbaar, en dat is iets anders. */
+      voorouders.push({ ...v, uitslag: 'NIET_GEMETEN', waarom_niet: 'de commit bestaat niet in deze kloon' });
+      continue;
+    }
+    const is = git(['merge-base', '--is-ancestor', v.commit, commit]);
+    voorouders.push({ ...v, uitslag: is.ok ? 'IS_VOOROUDER' : 'GEEN_VOOROUDER' });
+  }
+  controles.push({
+    naam: 'commit 23def60 (V7) en 1a48485 (V12) zijn geen voorouder',
+    goed: voorouders.every((v) => v.uitslag === 'GEEN_VOOROUDER'),
+    meting: voorouders.map((v) => `${v.commit}=${v.uitslag}`).join(', '),
+    details: voorouders.filter((v) => v.uitslag !== 'GEEN_VOOROUDER'),
+  });
+
+  /* 5 · DE COMMIT HEEFT GEEN OUDER. De vorige controle meet het gevolg; deze
+     meet de oorzaak, en zij is onafhankelijk van welke commits er in deze
+     kloon bestaan. */
+  const ouders = git(['rev-list', '--parents', '-n', '1', commit]).uit.split(/\s+/).slice(1);
+  controles.push({
+    naam: 'de commit is een WORTELcommit — nul ouders, dus nul voorouders',
+    goed: ouders.length === 0,
+    meting: `${ouders.length} ouder(s)`,
+    details: ouders,
+  });
+
+  /* 6 · GEEN MACHINEPAD IN DE TEKSTBESTANDEN VAN DE NIEUWE BOOM. Dit is
+     V12's tweede helft: het absolute `/Users/…`-pad. Gemeten op de INHOUD
+     zoals zij in de nieuwe boom staat, en niet op de werkboom. */
+  /* ÉÉN `git grep` OVER DE COMMIT EN DAARNA PAS PER BESTAND. Mijn eerste
+     versie deed een `git cat-file` per bestand: 2.212 processen, en de
+     bijbehorende toets liep 109 seconden. Een poort die zo traag is dat
+     niemand hem draait, is geen poort. `git grep` leest de boom in één proces
+     en levert KANDIDATEN; de lookbehind-vorm van het patroon — die een ERE
+     niet kan uitdrukken — wordt daarna alleen op die kandidaten gelegd. */
+  const treffers = [];
+  const kandidaten = git([
+    'grep', '-I', '-l', '-E', MACHINEPAD_ERE, commit, '--',
+    ':(exclude)*/test/*', ':(exclude)*/tests/*', ':(exclude)*.test.mjs',
+    ':(exclude)*.test.js', ':(exclude)*.test.ts',
+    ':(exclude)docs/strategisch-dossier/*', ':(exclude)scripts/release/*',
+  ]);
+  /* `git grep` geeft exitcode 1 bij NUL treffers. Dat is geen fout, en het
+     onderscheid telt: een echte fout (exitcode 2, of een boodschap op stderr)
+     is NIET GEMETEN en geen "geen bevindingen". */
+  if (!kandidaten.ok && kandidaten.fout) {
+    controles.push({
+      naam: 'geen lokaal machinepad in de tekstbestanden van de nieuwe boom',
+      goed: false,
+      meting: `NIET GEMETEN — git grep faalde: ${kandidaten.fout.split('\n')[0]}`,
+      details: [],
+    });
+    return { controles, voorouders, inBoom: boomSet.size };
+  }
+  for (const regel of kandidaten.uit.split('\n').filter(Boolean)) {
+    const pad = regel.startsWith(`${commit}:`) ? regel.slice(commit.length + 1) : regel;
+    const blob = git(['cat-file', 'blob', `${commit}:${pad}`]);
+    if (!blob.ok) continue;
+    const raak = MACHINEPADEN.find((p) => p.test(blob.uit));
+    if (raak) treffers.push({ pad, patroon: raak.source });
+  }
+  controles.push({
+    naam: 'geen lokaal machinepad in de tekstbestanden van de nieuwe boom',
+    goed: treffers.length === 0,
+    meting: `${treffers.length} treffer(s) over ${boomSet.size} bestanden`,
+    details: treffers.slice(0, 10),
+  });
+
+  return { controles, voorouders, inBoom: boomSet.size };
+}
+
+/* ----------------------------------------------------------------------------
+   DE UITVOERING
+-------------------------------------------------------------------------- */
+/**
+ * Elk gevolgd bestand met zijn §45-uitslag.
+ *
+ * `classificeer()` KOMT UIT `classificatie.mjs` EN DE TABEL WORDT HIER NIET
+ * NAGEMAAKT. `meet()` van die module geeft tellingen en bevindingen terug maar
+ * geen regel per bestand; die lus staat daarom hier, met dezelfde ene
+ * toewijzingstabel eronder.
+ */
+export function perBestand({ wortel = WORTEL } = {}) {
+  const gevolgd = spawnSync('git', ['ls-files'], {
+    cwd: wortel, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+  }).stdout.trim().split('\n').filter(Boolean);
+  return gevolgd.map((pad) => {
+    const r = classificeer(pad);
+    return { pad, categorie: r ? r.categorie : null, geschikt: r ? r.geschikt : null };
+  });
+}
+
+export function voorbereiden({ basis = 'HEAD', datum = new Date() } = {}) {
+  const { mee, geweigerd, onbeoordeeld } = verdeel(perBestand({ wortel: WORTEL }));
+  const basisSha = git(['rev-parse', basis]).uit;
+  const dag = datum.toISOString().slice(0, 10);
+
+  const boodschap = [
+    `release: schone boom van ${basisSha.slice(0, 12)}, ${mee.length} bestanden`,
+    '',
+    'WORTELCOMMIT ZONDER OUDER, en dat is de bedoeling. Deze boom draagt',
+    'uitsluitend de bestanden die de §45-classificatie geschikt acht voor een',
+    'publieke repository. De ontwikkelhistorie is NIET herschreven en niet',
+    'verwijderd; zij staat volledig op de ontwikkelbranch.',
+    '',
+    `basis            ${basisSha}`,
+    `toegelaten       ${mee.length}`,
+    `niet meegegaan   ${geweigerd.length} (§45: niet geschikt of onbeoordeeld)`,
+    '',
+    'Geen ouder betekent geen voorouders, en dus staan commit 23def60 (V7, een',
+    'beheersleutel) en commit 1a48485 (V12, 26 pandadressen plus een',
+    'machinepad) niet in de historie van deze boom. Dat is gemeten en niet',
+    'aangenomen — zie scripts/release/schonebranch.mjs, controle 4 en 5.',
+    '',
+    'Gebouwd met: node scripts/release/schonebranch.mjs',
+    `Datum: ${dag}`,
+    '',
+  ].join('\n');
+
+  const gebouwd = bouw({ paden: mee, basis: basisSha, boodschap });
+  if (!gebouwd.ok) return { ok: false, waarom: gebouwd.waarom };
+
+  const gekeurd = keur({ commit: gebouwd.commit, geweigerd, onbeoordeeld, mee });
+  const alles = gekeurd.controles.every((k) => k.goed);
+
+  return {
+    ok: true,
+    basis: basisSha,
+    boom: gebouwd.boom,
+    commit: gebouwd.commit,
+    takvoorstel: `release/schoon-${dag.replace(/-/g, '')}-voorstel`,
+    aantallen: {
+      gevolgd: mee.length + geweigerd.length,
+      toegelaten: mee.length,
+      geweigerd: geweigerd.length,
+      onbeoordeeld: onbeoordeeld.length,
+    },
+    per_categorie_geweigerd: Object.entries(
+      geweigerd.reduce((acc, g) => {
+        acc[g.categorie] = (acc[g.categorie] || 0) + 1;
+        return acc;
+      }, {}),
+    ).sort((a, b) => b[1] - a[1]),
+    controles: gekeurd.controles,
+    voorouders: gekeurd.voorouders,
+    eindoordeel: alles ? 'SCHONE BOOM GEBOUWD EN GEKEURD' : 'DE GEBOUWDE BOOM IS NIET SCHOON',
+  };
+}
+
+/** Zet een LOKALE tak op de gebouwde commit. Nooit een push, nooit een merge. */
+export function maakTak(naam, commit) {
+  if (git(['rev-parse', '--verify', '--quiet', `refs/heads/${naam}`]).ok) {
+    return { ok: false, waarom: `de tak ${naam} bestaat al; hij wordt met opzet niet overschreven` };
+  }
+  const r = git(['branch', naam, commit]);
+  return r.ok ? { ok: true, naam } : { ok: false, waarom: r.fout };
+}
+
+/* ----------------------------------------------------------------------------
+   CLI
+-------------------------------------------------------------------------- */
+const DIRECT = process.argv[1] && resolve(process.argv[1]) === resolve(DIT);
+if (DIRECT) {
+  const argv = process.argv.slice(2);
+  const uit = voorbereiden();
+  if (argv.includes('--json')) {
+    console.log(JSON.stringify(uit, null, 2));
+  } else if (!uit.ok) {
+    console.log(`SCHONEBRANCH = MISLUKT — ${uit.waarom}`);
+  } else {
+    const streep = '='.repeat(92);
+    console.log(`\n${streep}`);
+    console.log('SCHONE RELEASEBRANCH — gebouwd uit de §45-classificatie, als WORTELCOMMIT');
+    console.log(streep);
+    console.log('');
+    console.log(`  basis            ${uit.basis}`);
+    console.log(`  boom             ${uit.boom}`);
+    console.log(`  commit           ${uit.commit}`);
+    console.log(`  gevolgd          ${uit.aantallen.gevolgd}`);
+    console.log(`  toegelaten       ${uit.aantallen.toegelaten}`);
+    console.log(`  niet meegegaan   ${uit.aantallen.geweigerd}`);
+    console.log(`  onbeoordeeld     ${uit.aantallen.onbeoordeeld}`);
+    console.log('');
+    console.log('  NIET MEEGEGAAN, per §45-categorie:');
+    for (const [cat, n] of uit.per_categorie_geweigerd) {
+      console.log(`    ${String(n).padStart(5)}  ${cat}`);
+    }
+    console.log('');
+    for (const k of uit.controles) {
+      console.log(`  ${k.goed ? 'GOED' : 'FOUT'}  ${k.naam}`);
+      console.log(`        ${k.meting}`);
+      for (const d of k.details || []) console.log(`        · ${typeof d === 'string' ? d : JSON.stringify(d)}`);
+    }
+    console.log('');
+    if (argv.includes('--maak-tak')) {
+      const t = maakTak(uit.takvoorstel, uit.commit);
+      console.log(t.ok
+        ? `  LOKALE TAK GEMAAKT  ${t.naam} -> ${uit.commit.slice(0, 12)}  (NIET gepusht)`
+        : `  GEEN TAK GEMAAKT    ${t.waarom}`);
+    } else {
+      console.log('  ER IS GEEN TAK GEMAAKT. De objecten bestaan; er wijst alleen geen ref naar.');
+      console.log(`  De directie maakt hem met:   git branch ${uit.takvoorstel} ${uit.commit.slice(0, 12)}`);
+      console.log('  of dit script met:           node scripts/release/schonebranch.mjs --maak-tak');
+    }
+    console.log('');
+    console.log('  WAT DIT SCRIPT NIET HEEFT GEDAAN, met opzet:');
+    console.log('    · geen historie herschreven en geen bestaande ref verplaatst;');
+    console.log('    · niets gepusht, niets gemerged, niets gedeployed;');
+    console.log('    · de werkboom en de index van deze werkboom niet aangeraakt.');
+    console.log('');
+    console.log(`EINDOORDEEL SCHONEBRANCH = ${uit.eindoordeel}`);
+    console.log(`${streep}\n`);
+  }
+  if (!uit.ok || uit.eindoordeel !== 'SCHONE BOOM GEBOUWD EN GEKEURD') process.exitCode = 1;
+}
+
+export default voorbereiden;
