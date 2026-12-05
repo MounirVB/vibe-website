@@ -43,7 +43,7 @@
       bedrag lag.
    ========================================================================== */
 import { stand, voortgang, valideer, GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
-import { staatAan, weigering } from '../../scripts/vlaggen.mjs';
+import { staatAan, weigering, vlagdefinitie } from '../../scripts/vlaggen.mjs';
 
 /* ============================================================================
    DE GEGEVENSSLEUTELS, ÉÉN KEER AFGELEID UIT HET REGISTER
@@ -321,17 +321,39 @@ function metAfgeleidNiveau(dossier, { rapport = null, kwalificatie = null } = {}
    OVERGANG ERNAARTOE wordt geweigerd. Een vlag die geschiedenis herschrijft is
    geen schakelaar maar gegevensverlies.
    ========================================================================== */
+export const VLAG_NIVEAU_2 = 'niveau_2';
+export const VLAG_NIVEAU_3 = 'niveau_3';
+
 export const STAND_PER_NIVEAUVLAG = Object.freeze({
-  niveau_2: Object.freeze([
+  [VLAG_NIVEAU_2]: Object.freeze([
     GESPREK.UITGENODIGD_VOOR_GEGEVENS,
     GESPREK.GEGEVENS_ONTVANGEN,
     GESPREK.ANALYSE_GEREED,
   ]),
-  niveau_3: Object.freeze([
+  [VLAG_NIVEAU_3]: Object.freeze([
     GESPREK.BUSINESSCASE_GEREED,
     GESPREK.OFFERTE_IN_VOORBEREIDING,
   ]),
 });
+
+/* ============================================================================
+   DE TABEL WORDT BIJ HET LADEN TEGEN HET REGISTER GEHOUDEN
+   ----------------------------------------------------------------------------
+   WAAROM DIT HIER STAAT EN NIET IN EEN TOETS. Een sleutel die niet in
+   `scripts/vlaggen.mjs` bestaat, levert `staatAan('typefout') === false` op —
+   want een onbekende vlag geeft geen toestemming — en dan zou ELKE overgang
+   naar niveau 2 of 3 stil worden geweigerd. Dat is de ergste soort fout die
+   deze constructie kan maken: zij lijkt op een besluit. Een laag die zichzelf
+   pas in een toets afkeurt, draait tot die toets een keer wordt gedraaid.
+   ========================================================================== */
+for (const sleutel of Object.keys(STAND_PER_NIVEAUVLAG)) {
+  if (!vlagdefinitie(sleutel)) {
+    throw new Error(
+      `'${sleutel}' staat in STAND_PER_NIVEAUVLAG maar is geen vlag in scripts/vlaggen.mjs; `
+      + 'een onbekende vlag geeft geen toestemming en zou elke overgang stil weigeren',
+    );
+  }
+}
 
 /**
  * Welke niveauvlag deze doelstand beheerst, of `null` als geen enkele dat doet.
@@ -339,9 +361,8 @@ export const STAND_PER_NIVEAUVLAG = Object.freeze({
  * niveau: een gesprek dichtzetten moet altijd kunnen, ook met een vlag uit.
  */
 export function niveauvlagVoor(naar) {
-  for (const [vlag, standen] of Object.entries(STAND_PER_NIVEAUVLAG)) {
-    if (standen.includes(naar)) return vlag;
-  }
+  if (STAND_PER_NIVEAUVLAG[VLAG_NIVEAU_2].includes(naar)) return VLAG_NIVEAU_2;
+  if (STAND_PER_NIVEAUVLAG[VLAG_NIVEAU_3].includes(naar)) return VLAG_NIVEAU_3;
   return null;
 }
 

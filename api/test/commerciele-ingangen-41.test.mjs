@@ -43,7 +43,7 @@ const express = (await import('express')).default;
 const opslag = await import('../rapport/opslag.js');
 const internNiveaus = await import('../rapport/intern-niveaus.js');
 const { maakNiveauRoutes } = internNiveaus;
-const { sleutelgrendel } = await import('../rapport/beheer.js');
+const { sleutelgrendel, maakBeheerRoutes } = await import('../rapport/beheer.js');
 const { nieuwDossier, GESPREK } = await import('../rapport/niveaus.js');
 
 let server; let basis;
@@ -88,6 +88,13 @@ function legNeer({ gemeente, vastgoedtype, congestie = null, extra = {}, dossier
 before(async () => {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+  /* DEZELFDE TWEE REGELS ALS api/server.js EN scripts/dev-server.mjs, en in
+     dezelfde volgorde. De beheerrouter draagt zijn grendel zelf op
+     `routes.use()`; de niveaurouter krijgt hem er los voor, want
+     `app.use(pad, router)` neemt de middleware van een ANDERE router op dat
+     pad niet over. Zonder de beheerrouter hier zou de nieuwe toets op de
+     `elders`-verwijzingen 404 meten in plaats van de ontsluiting. */
+  app.use('/api/intern/beheer', maakBeheerRoutes({ sleutel: SLEUTEL }));
   app.use('/api/intern/beheer', sleutelgrendel(SLEUTEL), maakNiveauRoutes({}));
   await new Promise((klaar) => {
     server = app.listen(0, '127.0.0.1', () => {
@@ -145,20 +152,46 @@ describe('het register van §41', () => {
     }
   });
 
-  test('een NIET ontsloten ingang noemt de laag waar hij woont en waarom hij hier niet staat', () => {
+  /* ==========================================================================
+     DEZE TWEE TOETSEN ZIJN OMGEDRAAID — 5 december 2026
+     --------------------------------------------------------------------------
+     Zij heetten "een NIET ontsloten ingang noemt de laag waar hij woont" en
+     "de drie zonder interne route zijn de drie die in het gatenregister
+     stonden", en de eerste zei het zelf: "zijn alle twaalf ontsloten, dan
+     hoort deze toets te worden omgedraaid".
+
+     DAT MOMENT IS ER. Hermeten op de draaiende opstelling zijn alle drie wél
+     ontsloten, en twee secties hoger op hetzelfde scherm: bedrijventerreinen
+     en initiatieven langs /onderdelen, collectieve kansen langs /kansen. Het
+     register zei het tegendeel, en een verkoper die dat leest doet niets.
+
+     WAT ER IN DE PLAATS KOMT IS GEEN ZWAKKERE TOETS MAAR EEN STERKERE. De
+     oude vorm pinde DRIE NAMEN; die lijst veroudert zodra er een route
+     bijkomt, en precies dat gebeurde. De nieuwe vorm pint geen namen maar
+     meet de KOPPELING: elke `elders`-verwijzing wordt opgezocht op de
+     draaiende routerset, en het veld dat zij noemt moet er werkelijk in
+     staan. Een verwijzing naar een route die niet bestaat, of naar een veld
+     dat uit het antwoord is verdwenen, maakt deze toets rood.
+     ======================================================================== */
+  test('een ingang die NIET ontsloten is, noemt de laag waar hij woont en waarom', () => {
     const niet = internNiveaus.INGANGEN_41.filter((i) => !i.ontsloten);
-    assert.ok(niet.length > 0, 'zijn alle twaalf ontsloten, dan hoort deze toets te worden omgedraaid');
+    /* NUL IS HIER EEN GELDIGE UITKOMST en geen reden om de toets uit te
+       zetten: de lus loopt dan nul keer en de volgende toets doet het werk.
+       Wie een ingang op `ontsloten: false` zet, moet hem wel verantwoorden. */
     for (const i of niet) {
       assert.ok(String(i.woont_in || '').length > 10, `'${i.eis}' noemt geen laag`);
       assert.ok(String(i.waarom || '').length > 10, `'${i.eis}' noemt geen reden`);
+      assert.equal(i.elders, undefined,
+        `'${i.eis}' heet NIET ontsloten maar noemt wel een route in \`elders\`; dat is tegenspraak`);
     }
   });
 
-  test('de drie zonder interne route zijn de drie die in het gatenregister stonden', () => {
+  test('elke ingang is ontsloten — en een die dat niet is, hoort hieronder te worden gemeten', () => {
     const niet = internNiveaus.INGANGEN_41.filter((i) => !i.ontsloten).map((i) => i.eis);
-    assert.deepEqual(niet.sort(), [
-      'Collectieve kansen', 'Lokale initiatieven', 'Relevante bedrijventerreinen',
-    ]);
+    assert.deepEqual(niet, [],
+      `deze ingangen heten niet ontsloten: ${niet.join(', ')}. Klopt dat, dan is dat een BESLUIT `
+      + 'en hoort de reden in het register te staan — en dan hoort dit getal hier te worden '
+      + 'bijgewerkt in plaats van de bewering te laten staan.');
   });
 });
 
@@ -199,6 +232,51 @@ describe('elke ontsloten ingang wijst naar iets dat BESTAAT', () => {
        zwakste van de twee worden. */
     assert.ok(elders.some((i) => i.eis === 'Congestiesignalen'),
       'Congestiesignalen hoort naar de bestaande aggregatie te wijzen en niet opnieuw te worden gebouwd');
+  });
+
+  /* ==========================================================================
+     ELKE `elders`-VERWIJZING WORDT OPGEHAALD EN NAGELOPEN
+     --------------------------------------------------------------------------
+     DIT IS WAT ER ONTBRAK TOEN DRIE INGANGEN VEROUDERDEN. De oude toets las
+     uitsluitend de VORM van het veld — begint het met `GET /api/intern/` — en
+     niet of de route bestaat of het veld erin staat. Daardoor kon het register
+     drie keer 'niet ontsloten' beweren terwijl de routes antwoordden, en kon
+     een verwijzing naar een verdwenen veld blijven staan.
+
+     DE ROUTERSET IS DIE VAN DE ECHTE APPLICATIE. Dit beschrijft dezelfde twee
+     `app.use`-regels als `api/server.js` en `scripts/dev-server.mjs`, inclusief
+     de losse `sleutelgrendel()` voor de niveaurouter — want
+     `app.use(pad, router)` neemt de middleware van een ANDERE router op dat
+     pad niet over, en dat gat is eerder gemeten en gedicht.
+     ======================================================================== */
+  test('elke `elders`-verwijzing bestaat werkelijk: de route antwoordt 200 en het veld staat erin', async () => {
+    const elders = internNiveaus.INGANGEN_41.filter((i) => i.ontsloten && i.elders);
+    assert.ok(elders.length >= 4,
+      `er zijn ${elders.length} elders-verwijzingen; onder de vier meet deze toets te weinig`);
+
+    const geraakt = [];
+    for (const i of elders) {
+      /* `GET /api/intern/beheer/onderdelen · bedrijventerreinen` splitst in een
+         route en een VELDAANDUIDING. Die aanduiding is geen puntpad maar de
+         naam waaronder het onderdeel in het antwoord staat; daarom wordt er op
+         de SERIALISATIE gezocht en niet met `volg()`. Een onderdeel heet in
+         `/onderdelen` `sleutel` en in `/kansen` is het een veldnaam, en die
+         twee vormen door elkaar lezen zou een onzichtbare aanname zijn. */
+      const [routedeel, velddeel] = String(i.elders).replace(/^GET /, '').split('·').map((s) => s.trim());
+      const r = await haal(routedeel);
+      assert.equal(r.status, 200,
+        `'${i.eis}' wijst naar ${routedeel} en die route gaf ${r.status}`);
+      const body = await r.json();
+      assert.equal(body.ok, true, `${routedeel} antwoordde met ok !== true`);
+      if (velddeel) {
+        assert.ok(JSON.stringify(body).includes(`"${velddeel}"`),
+          `'${i.eis}' wijst naar '${velddeel}' in ${routedeel}, en dat veld staat niet in het antwoord`);
+        geraakt.push(`${i.eis} → ${routedeel} · ${velddeel}`);
+      }
+    }
+    /* VAL: een lus die nul keer iets controleert, meet niets. */
+    assert.ok(geraakt.length >= 4,
+      `slechts ${geraakt.length} verwijzingen zijn werkelijk nagelopen: ${geraakt.join('; ')}`);
   });
 });
 

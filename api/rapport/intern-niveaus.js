@@ -154,12 +154,42 @@ export { GEGEVENSSLEUTELS } from './niveaus.js';
    Hier een tweede optellen zou de zwakste van de twee worden — dat is in deze
    repository al drie keer gebeurd.
 
-   WAT NIET WORDT ONTSLOTEN, STAAT ER MET DE LAAG ERBIJ. Drie ingangen —
-   relevante bedrijventerreinen, collectieve kansen en lokale initiatieven —
-   hebben geen interne route. Dat is een leesbare uitspraak met een reden, en
-   niet een leeg vak: §27 verbiedt dashboards met uitsluitend placeholders, en
-   een ingang die stil ontbreekt is erger dan een ingang die zegt dat hij
-   ontbreekt.
+   DRIE INGANGEN STONDEN HIER OP `ontsloten: false` EN DAT WAS NIET MEER WAAR.
+   ----------------------------------------------------------------------------
+   HERMETEN OP 5 DECEMBER 2026, op de draaiende opstelling, met de beheersleutel
+   in de kop. De drie openbare signalen — relevante bedrijventerreinen,
+   collectieve kansen en lokale initiatieven — stonden hier als 'geen interne
+   route', en bij bedrijventerreinen stond dat er letterlijk: "er is geen
+   interne route die bedrijventerreinen ontsluit". Gemeten antwoord van het
+   DASHBOARD van vandaag:
+
+     GET /api/intern/beheer/onderdelen   bedrijventerreinen   3.646 terreinen
+                                                              over 338 gemeenten,
+                                                              register KENMERKEN
+     GET /api/intern/beheer/onderdelen   initiatieven         10 initiatieven,
+                                                              per soort en per status
+     GET /api/intern/beheer/kansen       per_collectief       de collectieve as,
+                                                              apart geteld
+
+   Alle drie dus wél, en alle drie achter DEZELFDE grendel als deze route. Een
+   verkoper die dit antwoord leest, las 'niet ontsloten' bij drie ingangen die
+   twee secties hoger op zijn scherm staan — dat is de duurste leesfout die een
+   kaart kan veroorzaken, want hij brengt iemand tot niets doen.
+
+   WAAROM HET BEWIJSVELD KON VEROUDEREN. De uitspraak ging over DEZE route en is
+   in die lezing nog steeds juist: `/niveaus` telt uitsluitend over bestaande
+   dossiers en kan een gebiedssignaal niet weten. Maar de vraag van §41 is niet
+   "ontsluit deze route het" — het is "ondersteunt de commerciële omgeving het".
+   Daarom staat er nu `elders:` met de route en het veld erbij, net zoals bij
+   Congestiesignalen, en meet `api/test/beheer-dashboard-ontsluiting.test.mjs`
+   elke `elders`-verwijzing na op de draaiende routerset. Een kaart die zijn
+   eigen verwijzing niet laat meten, veroudert opnieuw.
+
+   WAT NIET WORDT ONTSLOTEN, ZOU ER MET DE LAAG ERBIJ STAAN. Dat is nu geen
+   enkele ingang. §27 verbiedt dashboards met uitsluitend placeholders, en een
+   ingang die stil ontbreekt is erger dan een ingang die zegt dat hij ontbreekt
+   — maar een ingang die zegt dat hij ontbreekt terwijl hij bestaat, is het
+   ergste van de drie.
 
    DE ZIJDE IS ONDERDEEL VAN DE INGANG. Negen van de twaalf gaan over een
    KLANTLEAD: er is een aanvraag met contactgegevens geweest. Drie gaan over
@@ -177,11 +207,14 @@ export const INGANGEN_41 = Object.freeze([
   {
     eis: 'Relevante bedrijventerreinen',
     zijde: 'OPENBAAR_SIGNAAL',
-    ontsloten: false,
-    woont_in: 'de capaciteits- en geografische laag (scripts/rapport/capaciteit/** en '
-      + 'scripts/rapport/gebiedsprofielen/**); er is geen interne route die bedrijventerreinen ontsluit',
+    ontsloten: true,
+    /* ELDERS EN MET OPZET NIET HIER — dezelfde vorm als bij Congestiesignalen.
+       Gemeten op 5 december 2026: 3.646 terreinen over 338 gemeenten, met de
+       herkomst van het register (KENMERKEN of BEWIJS_TERUGVAL) erbij. */
+    elders: 'GET /api/intern/beheer/onderdelen · bedrijventerreinen',
     waarom: 'een bedrijventerrein is een openbaar signaal over een GEBIED en hangt niet aan een '
-      + 'rapportage; deze route telt uitsluitend over bestaande dossiers en kan het dus niet weten',
+      + 'rapportage; deze route telt uitsluitend over bestaande dossiers en kan het dus niet weten. '
+      + 'Het dashboard ontsluit het langs de registerroute, achter dezelfde grendel',
   },
   {
     eis: 'Vastgoedtypen',
@@ -200,19 +233,28 @@ export const INGANGEN_41 = Object.freeze([
   {
     eis: 'Collectieve kansen',
     zijde: 'OPENBAAR_SIGNAAL',
-    ontsloten: false,
-    woont_in: 'de kansenlaag (scripts/rapport/kansen/**) en de module `kansen` in de rapportage',
+    ontsloten: true,
+    /* `per_collectief` IS DE COLLECTIEVE AS, APART GETELD. Die staat er met
+       opzet naast de klassen en niet erin: bij een collectieve kans ligt het
+       besluit niet bij één eigenaar, en dat is een ander gesprek. */
+    elders: 'GET /api/intern/beheer/kansen · per_collectief',
     waarom: 'de opslag houdt per module alleen naam, sleutel, status en reden over; of er '
-      + 'werkelijk een collectieve kans IS gevonden, staat niet in een machineleesbaar veld',
+      + 'werkelijk een collectieve kans IS gevonden, staat niet in een machineleesbaar veld van '
+      + 'DEZE route. De kansenroute telt over kansKLASSEN en houdt de collectieve as apart',
   },
   {
     eis: 'Lokale initiatieven',
     zijde: 'OPENBAAR_SIGNAAL',
-    ontsloten: false,
-    woont_in: 'de initiatievenlaag en de module `initiatieven` in de rapportage',
-    waarom: 'zelfde reden als bij collectieve kansen: de modulestatus GEREED zegt dat de module '
-      + 'heeft gedraaid en niet dat er een initiatief is gevonden. Een telling op status zou een '
-      + 'getal opleveren dat iets anders betekent dan het lijkt',
+    ontsloten: true,
+    /* UIT HET REGISTER EN NIET UIT DE MODULESTATUS. De oude reden hieronder
+       blijft onverkort gelden en is precies waarom de ontsluiting langs het
+       REGISTER loopt: een telling op modulestatus zou een getal opleveren dat
+       iets anders betekent dan het lijkt. Gemeten: 10 initiatieven, met de
+       verdeling per soort en per status en het aantal geweigerde erbij. */
+    elders: 'GET /api/intern/beheer/onderdelen · initiatieven',
+    waarom: 'de modulestatus GEREED zegt dat de module heeft gedraaid en niet dat er een '
+      + 'initiatief is gevonden; een telling op status zou een getal opleveren dat iets anders '
+      + 'betekent dan het lijkt. Het dashboard telt daarom uit het initiatievenregister',
   },
   {
     eis: 'Openstaande leads',
@@ -340,6 +382,12 @@ export function commercieleStaat(rijen = []) {
           + 'commerciële telling opblazen met het aantal keer dat de keten is geprobeerd',
       },
       openbare_signalen: {
+        /* `ontsloten: false` GAAT OVER DEZE ROUTE EN NIET OVER HET DASHBOARD,
+           en dat onderscheid stond er niet — waardoor drie ingangen in
+           INGANGEN_41 jarenlang 'niet ontsloten' heetten terwijl twee andere
+           routes van hetzelfde scherm ze wel gaven. De uitspraak hieronder is
+           in haar eigen lezing juist en blijft daarom staan; wat erbij komt,
+           is waar een lezer dan WEL moet kijken. */
         ontsloten: false,
         woont_in:
           'de capaciteits-, geografische-, kansen- en initiatievenlaag; die leveren uitspraken over '
@@ -347,6 +395,16 @@ export function commercieleStaat(rijen = []) {
         waarom:
           'deze route telt over bestaande dossiers. Een gebiedssignaal zonder aanvraag komt hier '
           + 'dus niet voor, en dat is het onderscheid dat §41 vraagt — geen gemis dat wordt verzwegen',
+        ontsloten_door_het_dashboard: true,
+        elders: [
+          'GET /api/intern/beheer/onderdelen · bedrijventerreinen, initiatieven, '
+          + 'geografische_entiteiten, gebiedsprofielen',
+          'GET /api/intern/beheer/kansen · per_collectief',
+        ],
+        let_op:
+          'die routes hangen achter DEZELFDE grendel als deze, maar de cijfers gaan over een '
+          + 'GEBIED en niet over een lead. Ze bij de klantleads optellen is precies wat de '
+          + 'slotregel van §41 verbiedt',
       },
     },
     geografische_prioritering: {
