@@ -72,6 +72,10 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
 import { kiesConversieknop, contextGebreken } from '../browsertest/conversiekeuze.mjs';
+/* WIE WEET WAT EEN AFSPRAKENBOEKER TERUGMELDT. Zie `afspraakknoppen()`
+   hieronder: dit harnas las `van=` en dat is een parameter die Calendly
+   aantoonbaar weggooit. De gemeten waarheid staat op één plek. */
+import { herkomstUit } from '../seo/lib/boekingsherkomst.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = resolve(HIER, '../..');
@@ -365,14 +369,54 @@ export function conversieknoppen(html) {
   return uit;
 }
 
-/** Elke `<a>` met een absolute href naar een afsprakenboeker, met haar params. */
+/* ============================================================================
+   DE AFSPRAAKKNOPPEN — EN WAAROM `van=` HIER HET VERKEERDE VELD WAS
+   ----------------------------------------------------------------------------
+   DEZE MEETREGEL WAS AANTOONBAAR ONJUIST, en dat is op 5 december 2026
+   gemeten in Calendly's eigen OpenAPI-schema (gedownload van
+   developer.calendly.com/openapi/calendly-api.yaml, HTTP 200, 759.134 bytes).
+   Het schema `InviteeTracking`, waarnaar het `Invitee`-object verwijst, draagt
+   precies zes velden: utm_campaign, utm_source, utm_medium, utm_content,
+   utm_term en salesforce_uuid. `van` staat er NIET bij.
+
+   Deze functie las `van=` en zette daarop `draagt_herkomst: true`. Dat is
+   tweemaal fout, en de tweede fout is de duurdere:
+
+     VALS NEGATIEF  een knop met een utm_content die Calendly WEL terugmeldt,
+                    werd als "zonder herkomst" gelezen. Na de reparatie van
+                    deze ronde geldt dat voor alle veertig afspraakknoppen op
+                    de site.
+     VALS POSITIEF  een knop met `van=` werd als dragend gelezen, terwijl die
+                    parameter in de boeking nooit aankomt. Een poort die groen
+                    wordt op een parameter die de dienst weggooit, maakt elke
+                    andere uitslag onbetrouwbaar.
+
+   DE WAARHEID WOONT OP ÉÉN PLEK: `draagtHerkomst()` in
+   scripts/seo/lib/boekingsherkomst.mjs, met de gemeten bron in zijn kop.
+   Deze functie leent hem in plaats van een tweede regel te schrijven.
+
+   DRIETALLIG, want `null` is hier een echte uitkomst: de href is wel absoluut
+   en wel naar calendly, maar niet te lezen als URL. "Ik kon het niet lezen" is
+   geen bewijs dat er geen herkomst op staat.
+   ========================================================================== */
 export function afspraakknoppen(html) {
   const uit = [];
   for (const m of String(html).matchAll(/<a\s[^>]*href="(https?:\/\/[^"]*calendly[^"]*)"/g)) {
     const href = m[1].replace(/&amp;/g, '&');
-    let params = new URLSearchParams();
-    try { params = new URL(href).searchParams; } catch { /* onleesbaar */ }
-    uit.push({ href, draagt_herkomst: Boolean(String(params.get('van') ?? '').trim()) });
+    const h = herkomstUit(href);
+    uit.push({
+      href,
+      draagt_herkomst: h.draagt,
+      bronpagina: h.bronpagina,
+      campagne: h.campagne,
+      rapportagetype: h.rapportagetype,
+      /* DE REDEN HOORT ERBIJ. Een `false` zonder grond laat de lezer gokken of
+         de parameter ontbreekt of de meting faalde. */
+      grond: h.grond,
+      /* Parameters die deze dienst aantoonbaar niet terugmeldt. Zij staan hier
+         zodat een `van=` op zo'n link opvalt in plaats van stil goed te lijken. */
+      vreemde_parameters: h.vreemde_parameters,
+    });
   }
   return uit;
 }
@@ -720,7 +764,11 @@ export async function doorloopIngang(ingang, ctx) {
     stap('contextspecifieke_cta', STAPUITKOMST.MISLUKT, reis.waarom, { herkomst_bron: null });
     return klaar('GESTRAND', { gestrand: 'er is geen reis vanaf deze ingang', waarom_niet_verder: reis.waarom });
   }
-  const afspraakZonderHerkomst = reis.afspraakknoppen.filter((a) => !a.draagt_herkomst).length;
+  /* `=== false` EN NIET `!a.draagt_herkomst`. Het veld is drietallig sinds de
+     meetregel uit lib/boekingsherkomst.mjs komt; met `!` zou `null` — niet te
+     lezen — als "zonder herkomst" worden geteld, en dat is een gat melden waar
+     een onbekende staat. */
+  const afspraakZonderHerkomst = reis.afspraakknoppen.filter((a) => a.draagt_herkomst === false).length;
   if (reis.herkomst_bron !== 'PAGINAKNOP') {
     bevindingen.push({
       soort: 'HERKOMST_NIET_DOOR_DE_PAGINA',

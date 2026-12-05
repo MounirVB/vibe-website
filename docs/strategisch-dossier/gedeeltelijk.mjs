@@ -820,7 +820,15 @@ export const CLASSIFICATIE = {
       + 'De drie acceptatiecriteria zijn elk gehaald en de keten reikt sinds ronde 3 tot de gewonnen '
       + 'opdracht met opdrachtwaarde. De oude grond — "er is geen echte GSC- of GA4-export in de '
       + 'repository, dus staan alle kolomnamen als INFERRED gemarkeerd" — is feitelijk nog juist, '
-      + 'maar liet de helft die werkt meeliften op de helft die niet werkt.',
+      + 'maar liet de helft die werkt meeliften op de helft die niet werkt.\n'
+      + 'TWEEDE EXTERNE GROND, los van Google en op 5 december 2026 gemeten voor §14: een '
+      + 'Calendly-BOEKING levert geen lead in dit platform. `grep -rl calendly api/` geeft nul '
+      + 'bestanden — er is geen webhook en geen import. De herkomst die de veertig '
+      + 'afspraakknoppen nu meedragen, is daarom terug te vinden IN CALENDLY (het veld '
+      + '`Invitee.tracking` uit zijn eigen OpenAPI-schema) en niet in de eigen lead. Die laatste '
+      + 'stap vraagt een Calendly-sleutel of een webhook-URL in een account dat hier niet is. De '
+      + 'EIGEN keten loopt langs /aanvraag en de nevenroute, en die sluit wel: lead, '
+      + 'businesscase en offerte dragen alle drie de bron.',
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'scripts/seo/analytics/test/gewonnen-opdracht-keten.test.mjs en '
       + 'api/test/gewonnen-opdracht.test.mjs op 4 december: 70/70 groen; keten.mjs draagt zes '
@@ -842,7 +850,8 @@ export const CLASSIFICATIE = {
       stand: 'GEDAAN voor de keten en de inleeslaag; de echte GSC-export is sinds 5 december 2026 '
         + 'LOKAAL UITVOERBAAR geworden en nog niet gedaan. Extern blijft alleen de GA4-kant, en '
         + 'daar is de ontbrekende handeling één schakelaar in een bestaand Vibe-GCP-project en geen '
-        + 'nieuwe sleutel',
+        + 'nieuwe sleutel. De Calendly-kant staat in de grond hierboven: die boeking levert geen '
+        + 'lead in dit platform, en dat is een tweede externe grond los van Google',
     },
   },
   'PROD-02': {

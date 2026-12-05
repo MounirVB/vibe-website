@@ -205,23 +205,46 @@ describe('de reisurl komt uit een register', () => {
     assert.match(r.waarom, /geen vastgelegde zouZijn-URL/);
   });
 
-  test('de afspraakknoppen worden gemeten op hun herkomstparameter, niet aangenomen', () => {
-    /* DIT IS DE GRENS DIE DE OPDRACHT VRAAGT TE BENOEMEN. Zij wordt GETELD: een
-       href die `van=` draagt, hoort als dragend te worden gelezen, en een die
-       dat niet doet niet. Beide gevallen staan hier, want een meting die maar
-       één uitslag kan geven, meet niets. */
-    for (const o of VIADEMATRIX) {
-      const knoppen = afspraakknoppen(HTML(o));
-      assert.ok(knoppen.length > 0, `${o.url} draagt geen afspraakknop meer`);
-      assert.deepEqual(knoppen.filter((k) => k.draagt_herkomst), [],
-        `${o.url}: een afspraakknop draagt wél een herkomstparameter`);
-    }
+  test('de afspraakknoppen worden gemeten op het veld dat de DIENST terugmeldt', () => {
+    /* DIT IS DE GRENS DIE DE OPDRACHT VRAAGT TE BENOEMEN, en de regel erachter
+       is op 5 december 2026 gecorrigeerd. Hier stond: "een href die `van=`
+       draagt, hoort als dragend te worden gelezen". Dat was onjuist — gemeten
+       in Calendly's eigen OpenAPI-schema draagt `Invitee.tracking` uitsluitend
+       de vijf utm-velden plus salesforce_uuid, en `van` staat er niet bij.
+
+       Beide uitslagen staan hier, want een meting die maar één uitslag kan
+       geven, meet niets. En de DERDE staat er ook: `null` voor een href die
+       geen afspraakbestemming is. */
     const metHerkomst = afspraakknoppen(
-      '<a href="https://calendly.com/x/30min?van=energy-hubs">Plan</a>',
+      '<a href="https://calendly.com/x/30min?hide_gdpr_banner=1&amp;utm_content=energy-hubs">Plan</a>',
     );
     assert.equal(metHerkomst.length, 1);
     assert.equal(metHerkomst[0].draagt_herkomst, true,
-      'een Calendly-href MET van= wordt niet als dragend gelezen; dan kan deze meting nooit groen worden');
+      'een Calendly-href MET utm_content wordt niet als dragend gelezen; dan kan deze meting nooit '
+      + 'groen worden terwijl de hele site die parameter sinds deze ronde draagt');
+    assert.equal(metHerkomst[0].bronpagina, 'energy-hubs');
+
+    const zonder = afspraakknoppen('<a href="https://calendly.com/x/30min?hide_gdpr_banner=1">Plan</a>');
+    assert.equal(zonder[0].draagt_herkomst, false, zonder[0].grond);
+
+    /* HET VALSE POSITIEF DAT DEZE TOETS EERDER ZELF AFDWONG. `van=` komt niet
+       terug uit de boeking; een poort die er groen op wordt, maakt elke andere
+       uitslag onbetrouwbaar. */
+    const valsPositief = afspraakknoppen('<a href="https://calendly.com/x/30min?van=energy-hubs">Plan</a>');
+    assert.equal(valsPositief[0].draagt_herkomst, false,
+      '`van=` wordt als herkomst gelezen terwijl Calendly die parameter niet terugmeldt');
+    assert.deepEqual(valsPositief[0].vreemde_parameters, ['van'],
+      'de parameter die de dienst weggooit, wordt niet gemeld');
+
+    /* EN DE PAGINA'S ZELF, als de harnasfixtures er een dragen: elke
+       afspraakknop hoort nu herkomst te dragen. Geen gepind aantal — de
+       verzameling wordt gemeten. */
+    for (const o of NEGEN) {
+      for (const k of afspraakknoppen(HTML(o))) {
+        assert.equal(k.draagt_herkomst, true,
+          `${o.url}: een afspraakknop draagt geen herkomst — ${k.grond}`);
+      }
+    }
   });
 
   test('conversieknoppen leest in documentorde en laat een anker zonder attribuut staan', () => {

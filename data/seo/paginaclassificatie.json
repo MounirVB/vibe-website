@@ -555,7 +555,7 @@
           "tekst": "Naar de homepage"
         },
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=404&utm_term=Pagina%20niet%20gevonden",
           "tekst": "Plan een gesprek"
         }
       ],
@@ -564,9 +564,9 @@
       "cta_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "cta_secundair": null,
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=404&utm_term=Pagina%20niet%20gevonden",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -587,7 +587,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "83603f6b8eab4960"
+      "vingerafdruk": "9650d8c4658c2e1b"
     },
     {
       "url": "/algemene-voorwaarden",
@@ -1244,7 +1244,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=energy-hubs&utm_term=energy%20hub",
           "tekst": "Plan een gesprek"
         },
         {
@@ -1280,7 +1280,7 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=collectieve-verkenning naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -1313,8 +1313,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "3de8aa4e60873caa"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "44b275514de1d4de"
     },
     {
       "url": "/exploitatie-zonder-investering",
@@ -1466,7 +1466,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=index&utm_term=merknavigatie",
           "tekst": "Plan een gesprek"
         },
         {
@@ -1510,9 +1510,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=index&utm_term=merknavigatie",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -1546,8 +1546,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "19068ead03a2b4e1"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "9d83c751400c0533"
     },
     {
       "url": "/industrie-logistiek",
@@ -1615,7 +1615,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aelektrificatieanalyse&utm_content=industrie-logistiek&utm_term=logistiek%2C%20transport%2C%20koeling",
           "tekst": "Plan een gesprek"
         },
         {
@@ -1651,9 +1651,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aelektrificatieanalyse&utm_content=industrie-logistiek&utm_term=logistiek%2C%20transport%2C%20koeling",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -1685,8 +1685,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "5149abd14b642bbb"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "2f7394677d253a11"
     },
     {
       "url": "/industrie-recreatie",
@@ -1752,7 +1752,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=industrie-recreatie&utm_term=recreatie%2C%20parken%2C%20hotels",
           "tekst": "Plan een gesprek"
         },
         {
@@ -1788,9 +1788,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=industrie-recreatie&utm_term=recreatie%2C%20parken%2C%20hotels",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -1821,8 +1821,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "4d3932790d65f242"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "9d9b68d92df42a9e"
     },
     {
       "url": "/industrie-residentieel",
@@ -1880,7 +1880,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=industrie-residentieel&utm_term=woningportefeuilles",
           "tekst": "Plan een gesprek"
         },
         {
@@ -1912,9 +1912,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=industrie-residentieel&utm_term=woningportefeuilles",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -1944,8 +1944,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "1f2517f178f1a17d"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "ddd6a46c4cc36bab"
     },
     {
       "url": "/industrie-vastgoed",
@@ -2007,7 +2007,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avastgoedenergieanalyse&utm_content=industrie-vastgoed&utm_term=kantoren%20en%20commercieel%20vastgoed",
           "tekst": "Plan een gesprek"
         },
         {
@@ -2039,9 +2039,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avastgoedenergieanalyse&utm_content=industrie-vastgoed&utm_term=kantoren%20en%20commercieel%20vastgoed",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -2076,8 +2076,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "a69820233f241512"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "e8caa3de7adfcda7"
     },
     {
       "url": "/industrie-vve",
@@ -2139,7 +2139,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avve-analyse&utm_content=industrie-vve&utm_term=VvE%20en%20wooncomplexen",
           "tekst": "Plan een gesprek"
         },
         {
@@ -2171,9 +2171,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avve-analyse&utm_content=industrie-vve&utm_term=VvE%20en%20wooncomplexen",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -2208,8 +2208,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "07b6d6c270af832a"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "b444b2803b3d4087"
     },
     {
       "url": "/kennis",
@@ -4602,7 +4602,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aems-verkenning&utm_content=microgrids&utm_term=microgrid",
           "tekst": "Plan een gesprek"
         },
         {
@@ -4634,7 +4634,7 @@
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=ems-verkenning naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -4668,8 +4668,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "81f27600ec2cf1f1"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "fc4572475286a906"
     },
     {
       "url": "/netcongestie-check",
@@ -5561,7 +5561,7 @@
           "tekst": "De sturing"
         },
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=over-ons&utm_term=over%20Vibe",
           "tekst": "Plan een gesprek"
         },
         {
@@ -5578,9 +5578,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=over-ons&utm_term=over%20Vibe",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -5601,7 +5601,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "46e415905a911433"
+      "vingerafdruk": "143c14ed7921f2bd"
     },
     {
       "url": "/privacy",
@@ -5707,7 +5707,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=project-arnhem-60&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
           "tekst": "Plan een gesprek"
         },
         {
@@ -5731,9 +5731,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=project-arnhem-60&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -5763,8 +5763,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "b99fe4215a038c2b"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "106448c6ceb39dcc"
     },
     {
       "url": "/project-bart-crumstraat",
@@ -5810,7 +5810,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-bart-crumstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum",
           "tekst": "Plan een gesprek"
         },
         {
@@ -5834,9 +5834,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-bart-crumstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -5870,8 +5870,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "198e068ca416ec98"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "ef9811399c21ca16"
     },
     {
       "url": "/project-burchtstraat",
@@ -5919,7 +5919,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-burchtstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
           "tekst": "Plan een gesprek"
         },
         {
@@ -5943,9 +5943,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-burchtstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -5979,8 +5979,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "5d5a96ae960518f3"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "fe695b4679079d6d"
     },
     {
       "url": "/project-dormio-medemblik",
@@ -6026,7 +6026,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=project-dormio-medemblik&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6050,9 +6050,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=project-dormio-medemblik&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6083,8 +6083,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "60630452c89c064a"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "d562778b52d0ffe1"
     },
     {
       "url": "/project-formupgrade",
@@ -6130,7 +6130,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-formupgrade&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6154,9 +6154,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-formupgrade&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6190,8 +6190,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "e4ee171145cac4a8"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "777d61ad9050cf67"
     },
     {
       "url": "/project-hazenweg-61",
@@ -6245,7 +6245,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hazenweg-61&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6269,9 +6269,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hazenweg-61&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6305,8 +6305,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "0ab549dbc9ff85e4"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "ab0a6597e04a6346"
     },
     {
       "url": "/project-hedin-alkmaar",
@@ -6348,7 +6348,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-alkmaar&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6372,9 +6372,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-alkmaar&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6408,8 +6408,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "119a91c190ede217"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "69056b87bf728247"
     },
     {
       "url": "/project-hedin-amsterdam",
@@ -6459,7 +6459,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-amsterdam&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6483,9 +6483,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-amsterdam&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6519,8 +6519,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "d576f9a023991224"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "8d87dfe78c2f2cac"
     },
     {
       "url": "/project-ketsheuvel",
@@ -6568,7 +6568,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-ketsheuvel&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6592,9 +6592,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-ketsheuvel&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6628,8 +6628,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "0aed76629ffecb2d"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "549ca16678f3190f"
     },
     {
       "url": "/project-kwakkenbergflat",
@@ -6677,7 +6677,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-kwakkenbergflat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6701,9 +6701,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-kwakkenbergflat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6737,8 +6737,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "e5abeae976ad286c"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "676629f24b07efcb"
     },
     {
       "url": "/project-nieuw-schoonoord",
@@ -6786,7 +6786,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-nieuw-schoonoord&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6810,9 +6810,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-nieuw-schoonoord&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6846,8 +6846,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "069384f8b727ef45"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "4b40352a59105bfa"
     },
     {
       "url": "/project-piersonstraat",
@@ -6895,7 +6895,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-piersonstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
           "tekst": "Plan een gesprek"
         },
         {
@@ -6919,9 +6919,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-piersonstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -6955,8 +6955,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "46ef0b381056b25c"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "904b40057a87d1ff"
     },
     {
       "url": "/project-purmerend",
@@ -7002,7 +7002,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-purmerend&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7026,9 +7026,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-purmerend&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -7062,8 +7062,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "657e8d9d9fe85d28"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "07c047c9a7770c67"
     },
     {
       "url": "/project-ratio-16",
@@ -7113,7 +7113,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-ratio-16&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7137,9 +7137,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-ratio-16&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -7173,8 +7173,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "e691ad96e8295fce"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "19ef38da2a909089"
     },
     {
       "url": "/project-schouwburgring",
@@ -7220,7 +7220,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-schouwburgring&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7244,9 +7244,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-schouwburgring&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -7280,8 +7280,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "5be44287312ab2cd"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "8a14e75fc85a4a84"
     },
     {
       "url": "/project-van-beethovenstraat",
@@ -7329,7 +7329,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-van-beethovenstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7353,9 +7353,9 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-van-beethovenstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -7389,8 +7389,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "36f7b0641128286c"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "b9ab21bc494694a9"
     },
     {
       "url": "/projecten",
@@ -7450,7 +7450,7 @@
           "tekst": "Bekijk Ratio 16, Duiven"
         },
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverzicht&utm_content=projecten&utm_term=projectoverzicht",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7467,9 +7467,9 @@
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN",
-      "conversiestatus_actueel_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
+      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverzicht&utm_content=projecten&utm_term=projectoverzicht",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -7490,7 +7490,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "2f3758df18edc288"
+      "vingerafdruk": "34dfa31c04bd961d"
     },
     {
       "url": "/regios",
@@ -54095,7 +54095,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Alaadpleinanalyse&utm_content=systeem-laadpalen&utm_term=zakelijke%20laadpalen",
           "tekst": "Plan een gesprek"
         },
         {
@@ -54135,7 +54135,7 @@
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=laadpleinanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -54170,8 +54170,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "d5867e60c92560a2"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "47ef1199ee52c20e"
     },
     {
       "url": "/systeem-zonnepanelen",
@@ -55817,7 +55817,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aems-verkenning&utm_content=vibe-control&utm_term=EMS",
           "tekst": "Plan een gesprek"
         },
         {
@@ -55849,7 +55849,7 @@
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
-      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=ems-verkenning naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -55883,8 +55883,8 @@
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
-      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "0a7d98c838ba1d8b"
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
+      "vingerafdruk": "8ac52712039b25a3"
     },
     {
       "url": "/waarom-vibe",

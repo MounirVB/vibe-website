@@ -1165,6 +1165,43 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
           zonder_waardering: bc.onderwerpen.zonder_waardering,
         }
         : null,
+      /* ====================================================================
+         DE ACQUISITIEBRON — GEMETEN GAT VAN 5 DECEMBER 2026
+         --------------------------------------------------------------------
+         §14 eist dat de oorspronkelijke acquisitiebron teruggevonden kan
+         worden bij de LEAD, de BUSINESSCASE én de OFFERTE. Nagemeten op de
+         vastgelegde samenvatting van een volledige keten:
+
+           lead      `velden.herkomst_url` en `velden.campagne`   WEL
+                     (api/rapport/leadmapping.js:76-77)
+           offerte   `offerte_overdracht.herkomst_url`            WEL
+                     (de offerteroute hieronder; die laag draagt ook
+                     `campagne` en `intentie`)
+           bc        —                                            NIET
+
+         Twaalf velden in de vastlegging, geen enkele over herkomst. Gevolg:
+         de vraag "welke landingspagina levert businesscases op" was uit de
+         opslag niet te beantwoorden, terwijl zij één schakel eerder en één
+         schakel later wél sluit. De schakel ERTUSSEN was de enige die hem
+         liet vallen — en `keten.mjs` meldde schakel 5 als sluitend, want hij
+         keek of er een businesscase WAS en niet of de bron er nog in zat.
+
+         DRIE VELDEN EN NIET ÉÉN. Dezelfde drie als de offerte-overdracht, en
+         met dezelfde namen: herkomst_url, campagne en intentie. Twee lagen die
+         dezelfde drie feiten onder andere namen bewaren, zijn met een
+         vertaaltabel te verbinden — en die tabel gaat een keer verkeerd staan.
+
+         UIT `meta.aanvraag` EN NIET UIT HET VERZOEK. Een route die de herkomst
+         uit het request-body zou lezen, laat een scherm de acquisitiebron
+         kiezen. De bron is wat de bezoeker bij zijn AANVRAAG meebracht, en
+         die staat in de meta van de rapportage.
+
+         `null` BLIJFT `null`. Een directe aanvraag zonder landingspagina
+         draagt geen herkomst, en dat is een geldige uitkomst — geen lege
+         tekenreeks en geen 'onbekend' dat later als paginanaam wordt gelezen. */
+      herkomst_url: meta.aanvraag?.herkomst_url || null,
+      campagne: meta.aanvraag?.campagne || null,
+      intentie: meta.aanvraag?.intentie || null,
     };
     const nieuw = { ...dossier, businesscase: samenvatting };
     bewaarDossier(id, nieuw);

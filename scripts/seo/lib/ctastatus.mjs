@@ -57,7 +57,8 @@
  */
 export const CONVERSIESTATUS = {
   GEEN_WEG: 'GEEN_WEG',                       // geen formulier en geen knop erheen
-  EXTERN: 'EXTERN',                           // alleen een externe agenda
+  EXTERN: 'EXTERN',                           // alleen een externe agenda, ZONDER herkomst
+  EXTERN_MET_HERKOMST: 'EXTERN_MET_HERKOMST', // een externe agenda die de bronpagina meedraagt
   GENERIEK: 'GENERIEK',                       // een weg zonder enige context
   MET_HERKOMST: 'MET_HERKOMST',               // draagt `van=` / `p=`: wél herkomst, GEEN rapportagetype
   EIGEN_FORMULIER: 'EIGEN_FORMULIER',         // een <form> op de pagina zelf — zie de waarschuwing hieronder
@@ -65,6 +66,35 @@ export const CONVERSIESTATUS = {
   NIET_GEWENST: 'NIET_GEWENST',               // deze pagina hoort geen weg te hebben
   ONBEKEND: 'ONBEKEND',                       // niet vastgesteld
 };
+
+/* ============================================================================
+   WAAROM `EXTERN` IN TWEEËN IS GESPLITST — GEMETEN OP 5 DECEMBER 2026
+   ----------------------------------------------------------------------------
+   `EXTERN` betekende: "de enige weg is een externe agenda". Die ene trede
+   dekte twee heel verschillende standen, en §14 gaat precies over het verschil
+   ertussen.
+
+   GEMETEN BEGINSITUATIE op commit a536e1c1: dertig pagina's dragen veertig
+   afspraakknoppen, alle veertig naar letterlijk dezelfde URL, en nul van de
+   veertig draagt een herkomstparameter. Een bezoeker die van /energy-hubs naar
+   een afspraak ging, kwam bij sales aan zonder dat iemand wist waar hij
+   vandaan kwam. In de classificatie stonden al die pagina's op `EXTERN` — en
+   nadat de herkomst erop was gezet, stonden zij nog steeds op `EXTERN`. De
+   reparatie was aan dat veld dus niet te zien, en een veld dat een reparatie
+   niet kan laten zien, kan ook een terugval niet laten zien.
+
+   DE SPLITSING IS GEEN ADMINISTRATIE. `EXTERN` blijft het gat: bij sales komt
+   een afspraak binnen zonder bronpagina. `EXTERN_MET_HERKOMST` zegt dat de
+   boeking aan een pagina toerekenbaar is.
+
+   WAT GEEN VAN DE TWEE ZEGT, en dat hoort erbij: een externe boeking levert
+   géén lead in dit platform. Er is in deze repository geen Calendly-webhook en
+   geen Calendly-import — gemeten, `grep -rl calendly api/` geeft nul
+   bestanden. Daarom staat `EXTERN_MET_HERKOMST` in de ladder ONDER
+   `MET_RAPPORTAGETYPE` en niet ernaast: de herkomst is terug te vinden in
+   Calendly, niet in de eigen keten. `implementatiestatusVan()` rekent hem
+   daarom NIET als aangesloten.
+   ========================================================================== */
 
 /** Of de uitvoering overeenkomt met wat er gewenst is. */
 export const IMPLEMENTATIESTATUS = {
@@ -84,8 +114,18 @@ export const PRODUCTIESTATUS = {
  *
  * `bestemmingen` is de verzameling paden die als conversieweg gelden, en komt
  * van de aanroeper — deze module kent de site niet.
+ *
+ * `herkomstOpExtern` is om dezelfde reden óók van de aanroeper: een functie
+ * `(href) => true|false|null` die zegt of een EXTERNE bestemming de bronpagina
+ * meedraagt. Welke parameter een externe dienst terugmeldt, is kennis over die
+ * dienst en niet over de site; in de praktijk is dit `draagtHerkomst()` uit
+ * lib/boekingsherkomst.mjs. Zonder deze functie blijft de uitkomst `EXTERN`
+ * met de grond dat het NIET GEMETEN is — en niet met de grond dat er geen
+ * herkomst staat.
  */
-export function conversiestatusVan({ knoppen, heeftFormulier, bestemmingen, externPatroon }) {
+export function conversiestatusVan({
+  knoppen, heeftFormulier, bestemmingen, externPatroon, herkomstOpExtern = null,
+}) {
   if (knoppen == null) return { status: CONVERSIESTATUS.ONBEKEND, grond: 'de knoppen van deze stand zijn niet vastgesteld' };
 
   const paden = knoppen.map((k) => String(k.href || ''));
@@ -135,7 +175,46 @@ export function conversiestatusVan({ knoppen, heeftFormulier, bestemmingen, exte
     };
   }
   if (extern.length) {
-    return { status: CONVERSIESTATUS.EXTERN, grond: `de enige weg is extern: ${extern[0]}` };
+    /* DE HERKOMST OP EEN EXTERNE BESTEMMING. De vraag wordt aan de aanroeper
+       gestéld en niet hier beantwoord: deze module kent de site niet en weet
+       dus ook niet welke dienst welke parameter terugmeldt. `herkomstOpExtern`
+       is daarom een functie die de aanroeper meegeeft — in de praktijk
+       `draagtHerkomst()` uit lib/boekingsherkomst.mjs, die het gemeten
+       doorgeefcontract van Calendly kent.
+
+       DRIETALLIG, en de derde stand doet het werk: `null` betekent NIET
+       GEMETEN. Zonder die stand zou een ontbrekende meting als "geen herkomst"
+       lezen, en dan meldt dit veld een gat waar alleen een onbekende staat. */
+    const metHerkomst = herkomstOpExtern
+      ? extern.filter((h) => herkomstOpExtern(h) === true)
+      : [];
+    const zonderHerkomst = herkomstOpExtern
+      ? extern.filter((h) => herkomstOpExtern(h) === false)
+      : [];
+    if (metHerkomst.length && !zonderHerkomst.length) {
+      return {
+        status: CONVERSIESTATUS.EXTERN_MET_HERKOMST,
+        grond: `de enige weg is extern en draagt de bronpagina mee: ${metHerkomst[0]}`,
+      };
+    }
+    if (metHerkomst.length && zonderHerkomst.length) {
+      /* DE ZWAKSTE VAN DE TWEE WINT. Eén knop zonder herkomst op dezelfde
+         pagina maakt die pagina gedeeltelijk onmeetbaar, en een pagina die
+         hierop als volledig toerekenbaar wordt geteld, verbergt dat. */
+      return {
+        status: CONVERSIESTATUS.EXTERN,
+        grond: `${metHerkomst.length} van de ${extern.length} externe knoppen draagt de bronpagina `
+          + `mee en ${zonderHerkomst.length} niet; de zwakste bepaalt deze stand`,
+      };
+    }
+    if (!herkomstOpExtern) {
+      return {
+        status: CONVERSIESTATUS.EXTERN,
+        grond: `de enige weg is extern: ${extern[0]}. Of hij herkomst meedraagt is NIET GEMETEN — `
+          + 'de aanroeper gaf geen `herkomstOpExtern` mee',
+      };
+    }
+    return { status: CONVERSIESTATUS.EXTERN, grond: `de enige weg is extern en draagt geen herkomst: ${extern[0]}` };
   }
   return {
     status: CONVERSIESTATUS.GEEN_WEG,

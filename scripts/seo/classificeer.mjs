@@ -60,6 +60,12 @@ import {
   CONVERSIESTATUS, conversiestatusVan, implementatiestatusVan,
   publicatiestatusVan, productiestatusVan,
 } from './lib/ctastatus.mjs';
+/* WIE WEET WELKE PARAMETER EEN EXTERNE AGENDA TERUGMELDT. `lib/ctastatus.mjs`
+   kent de site niet en een externe dienst al helemaal niet; die kennis zit in
+   `lib/boekingsherkomst.mjs`, met de gemeten bron erbij. Daarom reist de
+   functie als argument mee in plaats van dat één van de twee modules de ander
+   gaat kennen. */
+import { draagtHerkomst } from './lib/boekingsherkomst.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -1038,12 +1044,18 @@ export function classificeerAlles(wortel = WORTEL) {
       heeftFormulier: p.heeft_formulier,
       bestemmingen: BESTEMMINGSPATRONEN,
       externPatroon: CONVERSIE_EXTERN,
+      herkomstOpExtern: draagtHerkomst,
     });
     const statusOorspronkelijk = conversiestatusVan({
       knoppen: nul ? nul.cta_oorspronkelijk : null,
       heeftFormulier: nul ? nul.heeft_formulier_oorspronkelijk === true : false,
       bestemmingen: BESTEMMINGSPATRONEN,
       externPatroon: CONVERSIE_EXTERN,
+      /* OOK OP DE NULMETING, en met opzet dezelfde functie: de nulmeting van
+         5 december draagt veertig afspraakknoppen zonder herkomst. Zou hier
+         geen functie staan, dan kwam die stand terug als "NIET GEMETEN" en
+         was het verschil tussen vóór en ná deze ronde niet leesbaar. */
+      herkomstOpExtern: draagtHerkomst,
     });
     const statusGewenst = ctaGewenst
       ? {

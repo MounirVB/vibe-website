@@ -103,6 +103,133 @@
      ook het vragenformulier en moet bereikbaar blijven. */
   var BOEKING = 'https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1';
 
+  /* ====================================================================
+     DE HERKOMST OP EEN AFSPRAAKKNOP — §14
+     --------------------------------------------------------------------
+     WAT ER GEMETEN LAG op 5 december 2026. De dertig pagina's met een
+     afspraakknop IN DE HTML dragen hun herkomst sinds deze ronde; die komt
+     van `scripts/seo/integreer-conversie.mjs`. Deze header-knop staat
+     ergens anders: hij wordt door dit bestand GERENDERD, op elke pagina
+     die chrome.js laadt. Gemeten:
+
+       grep -rl 'vibe/chrome.js' --include='*.html' . | wc -l   ->  434
+
+     Vierhonderdvierendertig pagina's, twee knoppen per pagina (header en
+     mobiel menu), en geen van beide droeg een herkomstparameter. Dat is
+     een ruimere opening dan de veertig statische knoppen, en zij staat in
+     §14 niet benoemd.
+
+     WAT DEZE LAAG WEET EN WAT NIET. Zij draait in de browser en heeft geen
+     paginaclassificatie: het rapportagetype en de zoekintentie van de
+     pagina zijn hier niet beschikbaar. Wat zij WEL weet is het pad waarop
+     de bezoeker staat — en dat is de bronpagina, het veld waar §14 over
+     gaat. Er wordt niets bijbedacht wat zij niet kan weten.
+
+     EN ZIJ BEWAART DE INKOMENDE CAMPAGNE, wat de statische pas niet kan.
+     Een bezoeker die via een advertentie met `?utm_campaign=...` binnenkomt
+     en daarna een afspraak boekt, nam die campagne tot deze ronde niet mee
+     naar de boeking. §14 vraagt uitdrukkelijk de campagneparameters door de
+     VOLLEDIGE keten te behouden; dit is de enige plek waar die
+     oorspronkelijke campagne bekend is.
+
+     DE VIJF NAMEN ZIJN DIE VAN `Invitee.tracking` uit Calendly's eigen
+     OpenAPI-schema, en ze staan hier opnieuw omdat een browserscript geen
+     ES-module kan importeren. Dat is een tweede plek met dezelfde waarden,
+     en dat is hier het risico: scripts/seo/test/boekingsherkomst.test.mjs
+     LEEST deze constanten uit dit bestand en vergelijkt ze met
+     scripts/seo/lib/boekingsherkomst.mjs, zodat de twee niet uiteen kunnen
+     lopen zonder dat een toets rood wordt.
+     ==================================================================== */
+  var UTM_SOURCE = 'vibeenergy.nl';
+  var UTM_MEDIUM = 'website';
+  var CALENDLY_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+  /* De bronpagina in dezelfde spelling als `van=` en als `utm_content` van de
+     statische pas: 'energy-hubs', en de homepage heet 'index' en niet een lege
+     tekst. Een lege parameter valt uit de querystring weg, en dan is juist de
+     herkomst van de drukstbezochte pagina onvindbaar. */
+  function routeVanPad(pad) {
+    var r = String(pad || '/').replace(/[?#].*$/, '').replace(/\.html$/, '');
+    r = r.replace(/^\/+/, '').replace(/\/+$/, '');
+    return (r === '' || r === 'index') ? 'index' : r;
+  }
+
+  /* De utm-parameters waarmee de bezoeker BINNENKWAM. Zij gaan vóór onze
+     eigen waarden: een advertentiecampagne is de oorspronkelijke
+     acquisitiebron en deze site is alleen de plek waar hij landde. */
+  function inkomendeUtm() {
+    var uit = {};
+    try {
+      var q = new URL(location.href).searchParams;
+      for (var i = 0; i < CALENDLY_UTM.length; i++) {
+        var v = q.get(CALENDLY_UTM[i]);
+        if (v) uit[CALENDLY_UTM[i]] = v;
+      }
+    } catch (e) { /* geen URL-ondersteuning: dan geen inkomende herkomst */ }
+    return uit;
+  }
+
+  /**
+   * De herkomst op een boekings-URL zetten.
+   *
+   * TOEVOEGEN EN TER PLEKKE VERVANGEN, NOOIT HERORDENEN. `boekingslink()`
+   * hieronder herkent een afspraakknop met een PREFIXvergelijking op BOEKING;
+   * een URL die niet meer met BOEKING begint, opent de popup niet en
+   * navigeert van de site af. Daarom blijft `hide_gdpr_banner=1` vooraan en
+   * wordt een bestaande parameter op zijn eigen plaats overschreven.
+   *
+   * @param {string} href  de bestaande bestemming. Op de dertig statische
+   *        pagina's draagt die al utm_content, utm_campaign en utm_term van de
+   *        pas; die blijven staan tenzij de bezoeker met een eigen campagne
+   *        binnenkwam.
+   * @param {boolean} vulBronpagina  of utm_content gezet mag worden wanneer
+   *        hij ontbreekt. Waar voor de knoppen die dit bestand zelf rendert.
+   */
+  function metHerkomst(href, vulBronpagina) {
+    var inkomend = inkomendeUtm();
+    var zet = {};
+    if (inkomend.utm_source) zet.utm_source = inkomend.utm_source;
+    if (inkomend.utm_medium) zet.utm_medium = inkomend.utm_medium;
+    /* DE PREFIX `campagne:` IS DEZELFDE AFSPRAAK als in
+       scripts/seo/lib/boekingsherkomst.mjs: drie soorten kunnen in
+       utm_campaign staan en zonder prefix is een campagnenaam niet van een
+       rapportagetype te onderscheiden. */
+    if (inkomend.utm_campaign) zet.utm_campaign = 'campagne:' + inkomend.utm_campaign;
+    if (inkomend.utm_term) zet.utm_term = inkomend.utm_term;
+
+    var heeft = {};
+    var q = href.indexOf('?');
+    if (q !== -1) {
+      var paren = href.slice(q + 1).split('&');
+      for (var i = 0; i < paren.length; i++) {
+        heeft[decodeURIComponent(paren[i].split('=')[0] || '')] = true;
+      }
+    }
+    if (!heeft.utm_source) zet.utm_source = zet.utm_source || UTM_SOURCE;
+    if (!heeft.utm_medium) zet.utm_medium = zet.utm_medium || UTM_MEDIUM;
+    if (vulBronpagina && !heeft.utm_content) zet.utm_content = routeVanPad(location.pathname);
+
+    var uit = href;
+    for (var k = 0; k < CALENDLY_UTM.length; k++) {
+      var naam = CALENDLY_UTM[k];
+      if (!(naam in zet)) continue;
+      var paar = naam + '=' + encodeURIComponent(zet[naam]);
+      if (heeft[naam]) {
+        uit = uit.replace(new RegExp('([?&])' + naam + '=[^&#]*'), '$1' + paar);
+      } else {
+        uit += (uit.indexOf('?') === -1 ? '?' : '&') + paar;
+      }
+    }
+    return uit;
+  }
+
+  /* De bestemming van de knoppen die DIT bestand rendert. Een functie en geen
+     constante: zij leest `location`, en op moduleniveau staat die er bij een
+     vroeg geladen script nog niet in zijn definitieve vorm. */
+  function boekingsbestemming() {
+    return metHerkomst(BOEKING, true);
+  }
+
   var JURIDISCH = [
     ['privacy',              'Privacyverklaring'],
     ['algemene-voorwaarden', 'Algemene voorwaarden'],
@@ -207,7 +334,7 @@
                het nummer komt uit BEDRIJFSGEGEVENS, dezelfde bron als de footer. */
             '<a class="ve-btn ve-btn--ghost ve-telbtn" href="tel:' + BEDRIJFSGEGEVENS.telHref + '"' +
               ' aria-label="Bel Vibe Energy" title="Bel direct">' + ic('telefoon') + '</a>' +
-            '<a class="ve-btn ve-btn--primair ve-btn--sm" href="' + BOEKING + '">Plan een gesprek</a>' +
+            '<a class="ve-btn ve-btn--primair ve-btn--sm" href="' + esc(boekingsbestemming()) + '">Plan een gesprek</a>' +
             '<button class="ve-menubtn" type="button" aria-expanded="false" aria-controls="ve-mobiel" aria-label="Menu openen">' +
               ic('menu') + '</button>' +
           '</div>' +
@@ -229,7 +356,7 @@
       groep('Doelgroepen', DOELGROEPEN, true) +
       groep('Vibe Energy', BEDRIJF, false) +
       '<div class="ve-mobiel__cta">' +
-        '<a class="ve-btn ve-btn--primair ve-btn--blok" href="' + BOEKING + '">Plan een gesprek</a>' +
+        '<a class="ve-btn ve-btn--primair ve-btn--blok" href="' + esc(boekingsbestemming()) + '">Plan een gesprek</a>' +
       '</div></div>';
   }
 
@@ -356,7 +483,30 @@
       var a = e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || !boekingslink(a)) return;
 
-      var url = a.getAttribute('href');
+      /* ================================================================
+         DE INKOMENDE CAMPAGNE WORDT ER OP HET MOMENT VAN DE KLIK OP GEZET.
+         ----------------------------------------------------------------
+         WAAROM HIER EN NIET IN DE OPMAAK. De dertig statische
+         afspraakknoppen dragen hun bronpagina, rapportagetype en
+         zoekintentie al uit `integreer-conversie.mjs` — dat is wat de PAGINA
+         weet. Wat zij niet kan weten, is waarmee de BEZOEKER binnenkwam: een
+         advertentielink met `?utm_campaign=...` bestaat pas op het moment van
+         het bezoek. §14 vraagt de campagneparameters door de volledige keten
+         te behouden, en dit is de enige plek waar die oorspronkelijke
+         campagne bekend is.
+
+         GEEN DOM-HERSCHRIJVING. De href in de opmaak blijft staan: hij is van
+         de statische pas en die moet zijn eigen werk kunnen terugdraaien.
+         Alleen de URL die naar de popup gaat, krijgt de inkomende herkomst
+         erbij.
+
+         `false` VOOR DE BRONPAGINA. Draagt de knop al een utm_content, dan
+         blijft die staan; draagt hij er geen, dan vult deze laag hem OOK niet
+         — want dan is dit een knop die de statische pas niet kent en zou een
+         bronpagina uit `location` een herkomst beweren die de pagina zelf
+         nergens heeft vastgelegd. De header- en menuknoppen krijgen hun
+         bronpagina bij het renderen, met `true`. */
+      var url = metHerkomst(a.getAttribute('href'), false);
       e.preventDefault();                            // bewust géén stopPropagation
 
       /* al een overlay open? dan niets nogmaals initialiseren */

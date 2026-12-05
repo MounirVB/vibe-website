@@ -128,7 +128,23 @@ function legAan(opslag, { herkomst_url = null, totOfferte = false, metOverdracht
       },
       versies: {},
       uploads: [],
-      businesscase: totOfferte ? { op: op(5), door: 'toets', niveau: 3, investering: null } : null,
+      /* DE BUSINESSCASE DRAAGT DE HERKOMST, en deze fixture deed dat niet.
+         Op 5 december 2026 is gemeten dat POST /niveaus/:id/businesscase
+         twaalf velden vastlegde en geen enkele over herkomst, terwijl de lead
+         en de offerte-overdracht hem beide wél dragen; §14 eist hem bij alle
+         DRIE. Die route legt sindsdien herkomst_url, campagne en intentie vast
+         en deze fixture volgt haar — om precies dezelfde reden die boven
+         `overdrachtsamenvatting()` staat: een fixture met een vorm die de
+         route niet schrijft, toetst een laag op iets wat nooit bestaat.
+
+         ZONDER DEZE DRIE VELDEN IS DEZE KETEN NIET GESLOTEN, en dan hoort de
+         toets hieronder ook geen lege breukenlijst te verwachten. */
+      businesscase: totOfferte
+        ? {
+          op: op(5), door: 'toets', niveau: 3, investering: null,
+          herkomst_url, campagne: null, intentie: null,
+        }
+        : null,
       technische_review: totOfferte ? { door: 'toets technisch', akkoord: true, op: op(6) } : null,
       financiele_review: totOfferte ? { door: 'toets financieel', akkoord: true, op: op(6) } : null,
       toegewezen_aan: null,
