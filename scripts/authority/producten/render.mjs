@@ -419,6 +419,71 @@ ${links.map((l) => `  <li><a href="${esc(l.pad)}">${esc(l.titel)}</a>${l.waarom 
 
 /* ------------------------------------------------------------- ITEMPAGINA'S */
 
+/**
+ * De velden van één bekendmaking uit de monitor collectieve energieprojecten.
+ *
+ * EEN EIGEN BLOK EN GEEN HERGEBRUIK VAN `item.status`. Dat veld is hierboven de
+ * schakelaar van de transportmonitor en zet een blok aan dat `item.geo`,
+ * `item.voorwaarden` en `item.bron.opgehaald` verwacht. De stand van een
+ * bekendmaking lijkt op een vormstatus en is iets anders: zij is AFGELEID uit
+ * woorden in de brontekst, en het bewijswoord hoort daarom zichtbaar naast de
+ * stand te staan. Dat kan het andere blok niet.
+ *
+ * DE ONGEWIJZIGDE BRONTITEL STAAT VOLUIT. De paginakop is een samengesteld
+ * label uit drie gemeten velden; wie wil weten wat de bekendmaking werkelijk
+ * heet, hoort dat op dezelfde pagina te kunnen lezen zonder de bron te openen.
+ */
+function initiatiefregels(i) {
+  const r = [];
+  r.push(`<h3>Stand van zaken</h3><p><strong>${esc(i.status_label)}</strong><br>
+    ${i.status_bewijs
+    ? `Afgeleid uit het woord ${esc(i.status_bewijs)} in de brontekst.`
+    : 'Er is geen bewijswoord voor een stand in de brontekst gevonden.'}</p>`);
+  r.push(`<h3>Soort</h3><p>${esc(i.soort_label)}<br>
+    <span class="onder">sleutel ${esc(i.soort)}${i.soort_bewijs ? `, afgeleid uit het woord ${esc(i.soort_bewijs)}` : ''}</span></p>`);
+  r.push(`<h3>Titel van de bekendmaking, ongewijzigd</h3>
+<p class="quote">${esc(i.naam)}</p>
+<p class="onder">Herkomst: ${esc(i.naam_herkomst)}. De kop van deze pagina is een samengesteld label
+uit de soort, het gebied en het publicatiekenmerk; de titel hierboven is wat de bron zelf draagt.</p>`);
+  r.push(`<h3>Waar</h3><p>Dekking ${esc(i.dekkingsniveau)}${i.dekkingsgebied ? ` — ${esc(i.dekkingsgebied)}` : ''}.<br>
+    ${i.gemeentenaam
+    ? `Gemeente ${esc(i.gemeentenaam)} (${esc(i.gemeentecode)})${i.provincie ? `, provincie ${esc(i.provincie)}` : ''}.`
+    : esc(i.provincie_waarom || 'geen gemeente in de bron')}<br>
+    <span class="onder">Plaats: ${i.plaats ? esc(i.plaats) : 'niet in het record'}. Bedrijventerrein: ${i.terrein ? esc(i.terrein) : 'niet in het record'}.</span></p>`);
+  if (i.organisaties?.length) {
+    r.push(`<h3>Organisaties die de brontekst letterlijk noemt</h3>
+<ul>${i.organisaties.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+<p class="onder">Dit is de bekendmakende organisatie. De initiatiefnemer staat niet in het record.</p>`);
+  }
+  if (i.oplossingen?.length) {
+    r.push(`<h3>Vibe-oplossingen die bij deze soort horen</h3>
+<ul>${i.oplossingen.map((o) => `<li>${esc(o.naam)} <span class="onder">(${esc(o.sleutel)})</span></li>`).join('')}</ul>`);
+  }
+  if (i.doelgroep) r.push(`<h3>Voor wie dit mogelijk iets betekent</h3><p>${esc(i.doelgroep)}</p>`);
+  if (i.vervolgstap) r.push(`<h3>Mogelijke vervolgstap</h3><p>${esc(i.vervolgstap)}</p>`);
+  if (i.dubbeling) {
+    r.push(`<p class="stand">Mogelijk dezelfde zaak als ${esc(i.dubbeling.met.join(', '))}. ${esc(i.dubbeling.waarom)}.</p>`);
+  }
+  r.push(`<h3>Bron</h3><p>${i.bron.url
+    ? `<a href="${esc(i.bron.url)}" rel="nofollow noreferrer">${esc(i.bron.url)}</a>`
+    : 'geen URL in het register'}<br>
+    <span class="onder">${esc(i.bron.naam || 'bronnaam niet in het register')}, publicatiekenmerk
+    ${esc(i.bron.identificatie || 'niet in het register')}, bekendgemaakt ${esc(i.publicatiedatum || 'datum niet in het register')},
+    opgehaald ${esc(i.bron.opgehaald || 'niet in het register')}${i.bron.http_status ? `, HTTP ${esc(i.bron.http_status)}` : ''}</span></p>`);
+  if (i.brontekst) {
+    r.push(`<h3>De brontekst waarop de afleiding rust</h3>
+<p class="quote">${esc(i.brontekst)}</p>
+<p class="onder">Letterlijk de tekst die het register bij deze publicatie heeft vastgelegd. De
+afleiding leest hem in kleine letters en zoekt er alleen hele woorden in; wat er niet staat, leidt
+niets af.</p>`);
+  }
+  if (i.redactie?.length) {
+    r.push(`<h3>Wat hieraan nog moet gebeuren</h3>
+<ul>${i.redactie.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`);
+  }
+  return r.join('\n');
+}
+
 function itemregels(item) {
   const r = [];
   if (item.ok === false) {
@@ -531,6 +596,8 @@ ${item.eisen.map((e) => `    <tr><th scope="row">${esc(e.sleutel)}</th><td>${esc
         ${esc(b.waarvoor || '')}</p>`);
     }
   }
+  /* --- de velden van de monitor collectieve energieprojecten --- */
+  if (item.initiatief) r.push(initiatiefregels(item.initiatief));
   /* --- de kanaalvelden van de gesloten monitor --- */
   if (item.responsvorm) {
     r.push(`<h3>Kanaal</h3><p>${esc(item.pad)} — ${esc(item.responsvorm)}, gemeten ${esc(item.gemeten)}</p>`);

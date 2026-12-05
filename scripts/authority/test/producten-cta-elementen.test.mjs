@@ -79,10 +79,12 @@ describe('elke CTA draagt een handeling naar een bestaande route van de website'
         assert.ok(treffers.length >= 1, `${b.pad} draagt geen enkele CTA-route`);
       }
     }
-    /* 477 HTML-pagina's: 5 productpagina's, 414 itempagina's, 57 filterpagina's
-       en de hub. De hub zit niet in `bestandenVoor`, dus hier 476. WAS 454 met
-       vier producten; de wetgevingsvariant zonder RVO-bedragen levert er 22 bij. */
-    assert.equal(paginas, 476, 'het aantal productpagina\'s is veranderd');
+    /* 495 HTML-pagina's: 6 productpagina's, 424 itempagina's, 64 filterpagina's
+       en de hub. De hub zit niet in `bestandenVoor`, dus hier 494. WAS 454 met
+       vier producten; de wetgevingsvariant zonder RVO-bedragen levert er 22 bij
+       en de monitor collectieve energieprojecten 18 (1 productpagina,
+       10 publicaties, 7 filters). 476 + 18 = 494. */
+    assert.equal(paginas, 494, 'het aantal productpagina\'s is veranderd');
   });
 
   test('een itempagina noemt waar de stap over gaat', () => {

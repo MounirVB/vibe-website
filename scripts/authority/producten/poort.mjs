@@ -23,6 +23,8 @@
      Q9  de elementen die §27 vraagt, staan werkelijk in de gerenderde tekst:
          filters, grafieken, kaart, vergelijking, methodologie, actualiteit en
          een CTA met een handeling naar een bestaande route van de website
+     Q10 de GEBRUIKSVOORWAARDE van een bron is NAGEKOMEN en niet alleen
+         afgedrukt — zie de kop hieronder
 
    ──────────── WAAROM Q5 EN Q7 BESTAAN TERWIJL ZE VANDAAG NIETS VINDEN ──────
    Gemeten op 3 december 2026 met het patroonpaar uit bulletin.mjs over
@@ -57,6 +59,40 @@
    zijn model draagt en hem niet rendert, wel. Anders zou de poort een element
    voorschrijven dat in dat register niet bestaat, en dan is de uitweg een lege
    kaart — precies het lege dashboard dat §27 verbiedt.
+
+   ──────────────────────────── WAAROM Q10 BESTAAT ───────────────────────────
+   EEN VOORWAARDE DIE WORDT AFGEDRUKT, IS NIET EEN VOORWAARDE DIE WORDT
+   NAGEKOMEN. Q3 toetst de CREDITREGEL letterlijk in elk bestand, en dat is de
+   enige rechtenplicht die tot nu toe gemeten werd. De `voorwaarde` van een
+   bronpost werd alleen gerenderd: `licentieblok()` zet hem onder een kopje en
+   daarmee was het klaar.
+
+   Gemeten op 5 december 2026 in RECHTEN (scripts/rapport/bronnen.mjs): vier
+   posten dragen een `voorwaarde`, en drie daarvan zijn een EIS OVER DE
+   WEERGAVE van het gegeven zelf:
+
+     koop_sru  'altijd met het publicatiekenmerk en de publicatiedatum erbij,
+                en met een directe link naar de publicatie'
+     cbs       'altijd met de tabel-id en ... de eenheid uit MeasureCodes'
+     ibis      'altijd met het peiljaar erbij'
+     pvgis     'uitsluitend als eigen berekening presenteren'
+
+   De eerste drie zijn te METEN: staat dat kenmerk, die datum, die link, dat
+   peiljaar werkelijk op de pagina waar het gegeven staat? Een product mag die
+   eis daarom DECLAREREN per onderdeel, met de letterlijke tekenreeksen die er
+   volgens de bronvoorwaarde bij horen, en Q10 kijkt of ze er staan.
+
+   WAAROM EEN DECLARATIE EN GEEN VASTE REGEL PER BRON. De plek waar de eis moet
+   worden nagekomen, verschilt per product: bij de monitor collectieve
+   energieprojecten is dat de itempagina van die ene bekendmaking, bij de
+   gemeenteprofielen zou het de pagina van die ene gemeente zijn. Een poort die
+   zelf bedenkt waar hij moet kijken, kijkt een keer op de verkeerde pagina en
+   wordt dan uitgezet. Hetzelfde patroon als Q9: het product declareert, de
+   poort meet het paar.
+
+   DE DECLARATIE DRAAGT GEEN FUNCTIES, alleen tekenreeksen. De modellen van deze
+   laag worden met `deepEqual` getoetst; een functie in het model is daar niet
+   met een literal te vergelijken.
    ========================================================================== */
 import { existsSync } from 'node:fs';
 import { join, dirname, normalize, sep } from 'node:path';
@@ -181,6 +217,83 @@ export function toetsProduct(product, bestanden, opties = {}) {
     }
     for (const sleutel of intern) {
       if (t.includes(sleutel)) bev('Q7', b.pad, `er staat een interne prijspost in de uitgifte — "${sleutel}"`);
+    }
+  }
+
+  return { ok: bevindingen.length === 0, bevindingen };
+}
+
+/**
+ * Q10 over één product: is de gebruiksvoorwaarde van de bron NAGEKOMEN?
+ *
+ * Twee delen, en ze meten verschillende dingen.
+ *
+ *   Q10a  per ONDERDEEL dat een `licentieplicht` declareert: staat elke
+ *         verplichte tekenreeks op de pagina van dát onderdeel? Dit is de eis
+ *         zelf — het publicatiekenmerk bij de publicatie, het peiljaar bij het
+ *         oppervlak.
+ *   Q10b  de voorwaardeTEKST van elke bronpost staat op de productpagina én in
+ *         de citeerbare Markdown. Wie het product doorgeeft, geeft de
+ *         voorwaarde mee; anders staat de eis alleen in de HTML die niemand
+ *         meeneemt.
+ *
+ * Een product zonder voorwaarden en zonder declaratie wordt hier niet op
+ * afgerekend: dan is er geen eis om na te komen.
+ *
+ * @param {object} product
+ * @param {{pad: string, inhoud: string}[]} bestanden  de bestanden VAN DIT PRODUCT
+ */
+export function toetsVoorwaarden(product, bestanden) {
+  const bevindingen = [];
+  const bev = (deelcode, waar, waarom) => bevindingen.push({
+    code: 'Q10', deelcode, product: product.sleutel, waar, waarom,
+  });
+
+  const platteTekst = new Map(bestanden.map((b) => [b.pad, platte(b.inhoud)]));
+  const map = slug(product.sleutel);
+
+  /* ------------------------------------------------------------------ Q10a */
+  for (const item of product.items || []) {
+    const plicht = item.licentieplicht;
+    if (!plicht) continue;
+    const pad = join(map, `${slug(item.sleutel)}.html`);
+    const tekst = platteTekst.get(pad);
+    if (tekst === undefined) {
+      bev('Q10a', pad, `onderdeel '${item.sleutel}' declareert een licentieplicht, maar zijn pagina `
+        + 'staat niet in de uitgifte');
+      continue;
+    }
+    if (!(plicht.verplichte_tekst || []).length) {
+      bev('Q10a', pad, `onderdeel '${item.sleutel}' declareert een licentieplicht zonder verplichte `
+        + 'tekst. Een lege plicht is geen plicht en zou hier stil goedkeuren');
+      continue;
+    }
+    for (const nodig of plicht.verplichte_tekst) {
+      if (!String(nodig || '').trim()) {
+        bev('Q10a', pad, `de licentieplicht van '${item.sleutel}' draagt een lege waarde; de `
+          + `voorwaarde van ${plicht.bron} is dan niet na te komen en niet te meten`);
+        continue;
+      }
+      if (!tekst.includes(platte(nodig))) {
+        bev('Q10a', pad, `de voorwaarde van ${plicht.bron} eist "${nodig}" op deze pagina, en die `
+          + `staat er niet. Voorwaarde: ${plicht.voorwaarde}`);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ Q10b */
+  const indexPad = join(map, 'index.html');
+  const markdownPad = join(map, `${map}.md`);
+  for (const voorwaarde of product.uitgifte?.voorwaarden || []) {
+    for (const pad of [indexPad, markdownPad]) {
+      const tekst = platteTekst.get(pad);
+      if (tekst === undefined) {
+        bev('Q10b', pad, `het bestand bestaat niet in de uitgifte, dus de voorwaarde is niet te toetsen`);
+        continue;
+      }
+      if (!tekst.includes(platte(voorwaarde))) {
+        bev('Q10b', pad, `de gebruiksvoorwaarde van een bron staat niet in dit bestand: "${voorwaarde}"`);
+      }
     }
   }
 
