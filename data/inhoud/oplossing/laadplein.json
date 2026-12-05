@@ -226,7 +226,8 @@
         { "route": "sectoren/parkeren", "naam": "Parkeren" },
         { "route": "sectoren/retail", "naam": "Retail" },
         { "route": "industrie-logistiek", "naam": "Logistiek" },
-        { "route": "industrie-vastgoed", "naam": "Kantoren en vastgoed" }
+        { "route": "industrie-vastgoed", "naam": "Kantoren en vastgoed" },
+        { "route": "solar-carports", "naam": "Solar carports" }
       ]
     },
     {

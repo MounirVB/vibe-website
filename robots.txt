@@ -23,7 +23,7 @@ Allow: /
 # HTML-bestanden draagt. Valt de uitsluitlijst om bij een hostingwijziging, dan
 # is dit wat er nog overblijft.
 #
-# Hermeten op 5 december 2026: van de 435 URL's in de drie sitemaps valt er NUL
+# Hermeten op 5 december 2026: van de 438 URL's in de drie sitemaps valt er NUL
 # onder een van deze zeven regels. Er wordt dus niets geblokkeerd dat gevonden
 # moet worden.
 Disallow: /data/
@@ -106,6 +106,6 @@ Content-Signal: search=yes, ai-input=yes
 Sitemap: https://www.vibeenergy.nl/sitemap.xml
 
 # Er is naast de sitemaps een machineleesbare samenvatting van de site op
-# /llms.txt, voor een lezer die de 435 sitemap-URL's niet wil doorlopen.
+# /llms.txt, voor een lezer die de 438 sitemap-URL's niet wil doorlopen.
 # robots.txt kent geen directive om daarnaar te verwijzen, dus dit is een
 # toelichting en geen regel; de vindbaarheid hangt aan het vaste pad.

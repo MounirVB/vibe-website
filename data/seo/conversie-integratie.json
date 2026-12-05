@@ -5,7 +5,8 @@
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
-  "ONGEWIJZIGD": 397
+  "ONGEWIJZIGD": 399,
+  "BIJGEWERKT": 1
  },
  "paginas": [
   {
@@ -171,8 +172,12 @@
   },
   {
    "url": "/kennis/klimaatinstallatie-en-koellast",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "ems-verkenning"
+   "uitkomst": "BIJGEWERKT",
+   "rapportagetype": "ems-verkenning",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+   "tekst": "Vraag de EMS-verkenning aan"
   },
   {
    "url": "/kennis/kw-versus-kwh",
@@ -229,6 +234,11 @@
    "url": "/kennis/warmtepomp-en-piekvermogen",
    "uitkomst": "ONGEWIJZIGD",
    "rapportagetype": "elektrificatieanalyse"
+  },
+  {
+   "url": "/klimaat-en-koeling",
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/laadplein-zonder-verzwaring",
@@ -2265,6 +2275,11 @@
    "rapportagetype": "vastgoedenergieanalyse"
   },
   {
+   "url": "/solar-carports",
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
+  },
+  {
    "url": "/subsidies",
    "uitkomst": "ONGEWIJZIGD",
    "rapportagetype": "subsidieverkenning"
@@ -2347,6 +2362,11 @@
    "url": "/toepassingen/terugleverbeperking",
    "uitkomst": "ONGEWIJZIGD",
    "rapportagetype": "zonpotentieel"
+  },
+  {
+   "url": "/vastgoedportefeuille",
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "portefeuillescan"
   },
   {
    "url": "/verduurzaming-bedrijfspanden",

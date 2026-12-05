@@ -176,7 +176,8 @@
       "items": [
         { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" },
         { "route": "toepassingen/processen-sturen-met-ems", "naam": "Processen sturen met een EMS" },
-        { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Een bestaande aansluiting optimaliseren" }
+        { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Een bestaande aansluiting optimaliseren" },
+        { "route": "klimaat-en-koeling", "naam": "Klimaat en koeling" }
       ]
     }
   ],

@@ -738,6 +738,21 @@
    "aangesloten_bij_meting": true
   },
   {
+   "url": "/klimaat-en-koeling",
+   "bestand": "klimaat-en-koeling.html",
+   "herkomst": "DATA_CTA_ORIGINEEL",
+   "volledig": false,
+   "cta_oorspronkelijk": [
+    {
+     "href": "/contact",
+     "tekst": "Vraag de EMS-verkenning aan"
+    }
+   ],
+   "heeft_formulier_oorspronkelijk": null,
+   "doorverwijzing_oorspronkelijk": null,
+   "aangesloten_bij_meting": true
+  },
+  {
    "url": "/laadplein",
    "bestand": "laadplein.html",
    "herkomst": "GIT_BOOM",
@@ -10999,6 +11014,21 @@
    "aangesloten_bij_meting": true
   },
   {
+   "url": "/solar-carports",
+   "bestand": "solar-carports.html",
+   "herkomst": "DATA_CTA_ORIGINEEL",
+   "volledig": false,
+   "cta_oorspronkelijk": [
+    {
+     "href": "/contact",
+     "tekst": "Vraag de zonpotentieelrapportage aan"
+    }
+   ],
+   "heeft_formulier_oorspronkelijk": null,
+   "doorverwijzing_oorspronkelijk": null,
+   "aangesloten_bij_meting": true
+  },
+  {
    "url": "/subsidies",
    "bestand": "subsidies.html",
    "herkomst": "GIT_BOOM",
@@ -11383,6 +11413,21 @@
     }
    ],
    "heeft_formulier_oorspronkelijk": false,
+   "doorverwijzing_oorspronkelijk": null,
+   "aangesloten_bij_meting": true
+  },
+  {
+   "url": "/vastgoedportefeuille",
+   "bestand": "vastgoedportefeuille.html",
+   "herkomst": "DATA_CTA_ORIGINEEL",
+   "volledig": false,
+   "cta_oorspronkelijk": [
+    {
+     "href": "/contact",
+     "tekst": "Begin met uw objectlijst"
+    }
+   ],
+   "heeft_formulier_oorspronkelijk": null,
    "doorverwijzing_oorspronkelijk": null,
    "aangesloten_bij_meting": true
   },

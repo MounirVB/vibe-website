@@ -63,14 +63,39 @@ const METKNOP = NEGEN.filter((o) => reisurl(o, HTML(o), MATRIX).herkomst_bron ==
 const VIANEVENROUTE = NEGEN.filter((o) => reisurl(o, HTML(o), MATRIX).herkomst_bron === 'PAGINAKNOP_NEVENROUTE');
 const VIADEMATRIX = NEGEN.filter((o) => reisurl(o, HTML(o), MATRIX).herkomst_bron === 'CONVERSIEMATRIX_ZOUZIJN');
 
-describe('de twaalf stappen van de reis', () => {
+describe('de stappen van de reis', () => {
+  /* HIER STOND `STAPPEN.length === 12`, EN DAT WAS EEN GEPIND AANTAL.
+     Op 5 december 2026 kwam er een stap bij — `gevraagde_aanlevering`, de
+     stap die aanlevert wat de rapportage zelf opvraagt — en dit getal hield
+     precies de uitbreiding tegen die het hoorde te bewaken. De EIGENSCHAP is:
+     elke stap van de keten van §29 staat erin, elke sleutel is uniek en elke
+     stap zegt wat zij is. Het AANTAL staat in de melding en is geen eis. */
+  const KETEN_VAN_29 = [
+    'landingspagina', 'contextspecifieke_cta', 'aanvraagreis', 'adres_of_gebied', 'klanttype',
+    'rapportage', 'crm_testlead', 'commerciele_kwalificatie', 'aanvullende_gegevens',
+    'individuele_energieanalyse', 'businesscase', 'offertevoorbereiding',
+  ];
+
   test('elke stap draagt een sleutel en een beschrijving, en de sleutels zijn uniek', () => {
-    assert.equal(STAPPEN.length, 12, 'de reis van de opdracht telt twaalf stappen');
-    assert.equal(new Set(STAPPEN.map(([s]) => s)).size, 12, 'een stapsleutel komt dubbel voor');
+    const sleutels = STAPPEN.map(([s]) => s);
+    assert.equal(new Set(sleutels).size, sleutels.length,
+      `een stapsleutel komt dubbel voor in de ${STAPPEN.length} stappen`);
     for (const [sleutel, wat] of STAPPEN) {
       assert.ok(sleutel && /^[a-z0-9_]+$/.test(sleutel), `${sleutel} is geen sleutel`);
       assert.ok(wat && wat.length > 20, `${sleutel} zegt niet wat hij is`);
     }
+  });
+
+  test('de keten van §29 staat er volledig in, in haar eigen orde', () => {
+    const sleutels = STAPPEN.map(([s]) => s);
+    const mist = KETEN_VAN_29.filter((s) => !sleutels.includes(s));
+    assert.deepEqual(mist, [],
+      `deze stappen van de keten van §29 staan niet in STAPPEN: ${mist.join(', ')}. `
+      + 'Een harnas dat de keten belooft en een schakel weglaat, meet de keten niet.');
+    /* En de orde van die twaalf is de orde van de opdracht; een extra stap mag
+       ertussen staan, maar de keten mag niet omgewisseld worden. */
+    const volgorde = sleutels.filter((s) => KETEN_VAN_29.includes(s));
+    assert.deepEqual(volgorde, KETEN_VAN_29, 'de keten van §29 staat in een andere orde');
   });
 
   test('de stapuitkomsten onderscheiden een weigering van een storing', () => {
@@ -84,10 +109,14 @@ describe('de twaalf stappen van de reis', () => {
   });
 });
 
-describe('de negen ingangen en hun klanttypen', () => {
-  test('het zijn er negen, uit de classificatie, elk met een klanttype en een grond', () => {
-    assert.equal(NEGEN.length, 9,
-      `de classificatie telt ${NEGEN.length} oplossingspagina's; verwacht negen`);
+describe('de ingangen en hun klanttypen', () => {
+  /* HIER STOND `NEGEN.length === 9`. Dat getal hield op 5 december 2026
+     precies het werk tegen dat §13 vraagt: de drie ontbrekende ingangen
+     erbij maken. De eigenschap is dat de tabel GELIJK LOOPT met de
+     classificatie — niet dat er negen zijn. */
+  test('elke oplossingspagina uit de classificatie draagt een klanttype met een grond', () => {
+    assert.ok(NEGEN.length >= 9,
+      `de classificatie telt ${NEGEN.length} oplossingspagina's; de negen van §29 zijn de ondergrens`);
     for (const o of NEGEN) {
       assert.ok(o.rapportagetype, `${o.url} draagt geen rapportagetype`);
       assert.ok(o.klant, `${o.url} heeft geen klanttype`);
@@ -114,7 +143,11 @@ describe('de negen ingangen en hun klanttypen', () => {
   test('elk vastgoedtype, elke rol en elke kwalificatiesleutel bestaat werkelijk', async () => {
     const k = await keurKlanttypen();
     assert.deepEqual(k.gebreken, [], 'de klanttypetabel verwijst naar iets wat niet bestaat');
-    assert.equal(k.gekeurd, 9);
+    /* Geen gepind aantal: de keuring hoort ELK klanttype te hebben gezien. */
+    assert.equal(k.gekeurd, Object.keys(KLANTTYPEN).length,
+      'de keuring heeft niet elk klanttype gezien');
+    assert.equal(k.gekeurd, NEGEN.length,
+      'de klanttypetabel en de oplossingspagina\'s lopen niet gelijk');
   });
 
   test('de keuring wordt rood op een geplant gebrek', async () => {
@@ -148,10 +181,10 @@ describe('de negen ingangen en hun klanttypen', () => {
 });
 
 describe('de reisurl komt uit een register', () => {
-  test('alle negen ingangen hebben een reis, en elke reis noemt haar bron', () => {
+  test('elke ingang heeft een reis, en elke reis noemt haar bron', () => {
     const totaal = METKNOP.length + VIANEVENROUTE.length + VIADEMATRIX.length;
-    assert.equal(totaal, 9,
-      `${totaal} van de 9 ingangen heeft een reis (${METKNOP.length} via de primaire knop, `
+    assert.equal(totaal, NEGEN.length,
+      `${totaal} van de ${NEGEN.length} ingangen heeft een reis (${METKNOP.length} via de primaire knop, `
       + `${VIANEVENROUTE.length} via een nevenroute, ${VIADEMATRIX.length} via de matrix). Mist er `
       + 'een, dan is er iets veranderd aan de conversieknoppen of aan de conversiematrix, en dan '
       + 'loopt dit harnas niet negen reizen.');
@@ -299,10 +332,16 @@ function veinsHaal(overschrijf = {}) {
     businesscase: { status: 200, json: { businesscase: { niveau: 3, investering: 1, besparing_per_jaar: 1, terugverdientijd_jaar: 1, netto_contante_waarde: 1, prijsbron: 'projectprijzen', voorbehouden: [], financieel: { toonbaar: false } } } },
     offerte: { status: 200, json: { overdracht: { regels: [{}], controletotaal_excl: 1, goedkeuring: { technisch: { door: 'T' }, financieel: { door: 'F' } } }, verstuurd: false, in_crm: false, vastgelegd: { herkomst_url: '/netcongestie' } } },
     overig: { status: 200, json: { ok: true } },
+    /* De ONDERTEKENDE documentroute, `/r/<id>/upload?t=&s=`. Zij hoort bij de
+       stap `gevraagde_aanlevering`: de route waarlangs een KLANT aanlevert
+       wat de rapportage zelf opvroeg. */
+    aanleveren: { status: 201, json: { ok: true, upload: { nummer: 1, soort: 'text/csv', bytes: 6102, regels: 97, naam: 'objectlijst.csv' } } },
+    documentenlijst: { status: 200, json: { ok: true, uploads: [{ nummer: 1, regels: 97 }] } },
   };
   const a = { ...standaard, ...overschrijf };
   return async (pad, opties = {}) => {
     const post = (opties.method || 'GET') === 'POST';
+    if (/^\/r\//.test(pad)) return post ? a.aanleveren : a.documentenlijst;
     if (pad.startsWith('/api/public/site/adres')) return a.adres;
     if (pad === '/api/public/site/rapport') return a.aanvraag;
     if (pad.startsWith('/api/public/site/rapport/')) return a.publiek;
@@ -327,8 +366,13 @@ describe('de vorm van een reis', () => {
     const r = await doorloopIngang(INGANG, CTX(veinsHaal()));
     assert.equal(r.uitkomst, 'KETEN_VOLLEDIG_DOORLOPEN',
       `de geveinsde reis kwam uit op ${r.uitkomst}: ${r.gestrand || r.waarom_niet_verder || ''}`);
-    assert.equal(r.stappen.length, 12, 'een volledige reis legt niet twaalf stappen vast');
-    assert.deepEqual(r.stappen.map((s) => s.nr), [...Array(12).keys()].map((i) => i + 1));
+    /* GEEN GEPIND AANTAL. Een reis die een document krijgt, loopt elke stap
+       van STAPPEN; de stap `gevraagde_aanlevering` staat dan op
+       NIET_VAN_TOEPASSING en wordt wél vastgelegd. De eigenschap is dat de
+       reis ALLE stappen vastlegt, in de orde van STAPPEN, elk met een nummer. */
+    assert.equal(r.stappen.length, STAPPEN.length,
+      `een volledige reis legt ${r.stappen.length} van de ${STAPPEN.length} stappen vast`);
+    assert.deepEqual(r.stappen.map((s) => s.nr), [...Array(STAPPEN.length).keys()].map((i) => i + 1));
     for (const s of r.stappen) {
       assert.ok(STAPSLEUTELS.has(s.sleutel), `stap '${s.sleutel}' staat niet in STAPPEN`);
       assert.ok(Object.values(STAPUITKOMST).includes(s.uitkomst),
@@ -351,7 +395,8 @@ describe('de vorm van een reis', () => {
       const r = await doorloopIngang(INGANG, CTX(veinsHaal(breuk)));
       assert.equal(r.uitkomst, 'GESTRAND', `${naam}: de reis strandde niet`);
       assert.match(r.gestrand, patroon, `${naam}: de reden zegt niet wat er misging`);
-      assert.ok(r.stappen.length > 0 && r.stappen.length < 12, `${naam}: de reis legde twaalf stappen vast`);
+      assert.ok(r.stappen.length > 0 && r.stappen.length < STAPPEN.length,
+        `${naam}: de reis legde alle ${STAPPEN.length} stappen vast en strandde dus nergens`);
       assert.equal(r.stappen.at(-1).uitkomst, STAPUITKOMST.MISLUKT,
         `${naam}: de laatste stap staat niet op MISLUKT`);
     }
@@ -382,6 +427,114 @@ describe('de vorm van een reis', () => {
     assert.equal(r.uitkomst, 'GESTOPT_MET_REDEN');
     assert.match(r.waarom_niet_verder, /ONVOLDOENDE_DATA/);
     assert.match(r.waarom_niet_verder, /geen objectlijst/);
+  });
+
+  /* ══════════════ DE RAPPORTAGE DIE EEN VRAAG IS, 5 DECEMBER 2026 ═══════════
+     Drie toetsen, en de derde is de belangrijkste: de voorwaarde om verder te
+     gaan moet SMAL zijn, anders loopt dit harnas door een echte storing heen.
+     ======================================================================== */
+  const PORTEFEUILLE = ingangen().find((o) => KLANTTYPEN[o.url]?.aanlevering);
+  const VRAAGHAAL = (extra = {}) => veinsHaal({
+    pagina: { status: 200, tekst: `<a class="ve-btn" href="/aanvraag?van=${PORTEFEUILLE.route}&rapportagetype=${PORTEFEUILLE.rapportagetype}&type=corporatiebezit" data-conversie="${PORTEFEUILLE.rapportagetype}">Vraag aan</a>`, bytes: 180 },
+    publiek: {
+      status: 200,
+      json: {
+        status: 'ONVOLDOENDE_DATA',
+        waarom: 'een rapportage over corporatiebezit vraagt een objectlijst, en die is er niet',
+        documenten: '/r/R1/upload?t=1&s=x',
+        vervolg: '/r/R1/gegeven?t=1&s=x',
+      },
+    },
+    intern: { status: 200, json: { rapportage: { modules: [], waarom: 'een rapportage over corporatiebezit vraagt een objectlijst, en die is er niet' } } },
+    adapters: {
+      status: 200,
+      json: {
+        crm: [{
+          rapport_id: 'R1',
+          uitkomst: { ok: true },
+          velden: { herkomst_url: { waarde: `/${PORTEFEUILLE.route}` } },
+          signalen: [1],
+          assen: {
+            klantintentie: { waarde: PORTEFEUILLE.rapportagetype }, datakwaliteit: {}, commerciele_relevantie: {},
+            technische_haalbaarheid: {}, financiele_haalbaarheid: {}, urgentie: {},
+          },
+        }],
+        mail: [{}],
+        afgekeurd: [],
+      },
+    },
+    ...extra,
+  });
+
+  test('een rapportage die een VASTGELEGDE VRAAG is, levert aan en loopt door', async () => {
+    assert.ok(PORTEFEUILLE, 'geen enkel klanttype levert iets aan; dan toetst dit niets');
+    const r = await doorloopIngang(PORTEFEUILLE, CTX(VRAAGHAAL()));
+
+    const rapport = r.stappen.find((s) => s.sleutel === 'rapportage');
+    assert.equal(rapport.uitkomst, STAPUITKOMST.GEWEIGERD_MET_REDEN,
+      'een vraag is geen document; zij hoort als weigering MET reden te staan en niet als storing');
+    assert.match(rapport.bewijs, /VASTGELEGDE VRAAG/);
+
+    const aanlevering = r.stappen.find((s) => s.sleutel === 'gevraagde_aanlevering');
+    assert.equal(aanlevering.uitkomst, STAPUITKOMST.GEHAALD,
+      'de ondertekende aanleverroute is niet gemeten');
+    assert.match(aanlevering.bewijs, /97 regels/, 'de uitslag van de aanlevering staat niet in het bewijs');
+
+    /* EN DE REIS GAAT DOOR. Dit is wat eerder ongemeten bleef: de lead en de
+       attributiekeuring van een ingang waarvan de eerste rapportage een vraag
+       is. Beide zijn er, gemeten op de echte opstelling op 5 december 2026. */
+    const sleutels = r.stappen.map((s) => s.sleutel);
+    assert.ok(sleutels.includes('crm_testlead'), 'de reis stopte voor de lead');
+    assert.ok(sleutels.includes('commerciele_kwalificatie'), 'de attributiekeuring is niet gelopen');
+    assert.equal(r.stappen.find((s) => s.sleutel === 'commerciele_kwalificatie').uitkomst,
+      STAPUITKOMST.GEHAALD, 'de attributie van deze ingang sluit niet');
+
+    /* En het feit dat de eerste rapportage een vraag was, staat als BEVINDING
+       in de uitvoer en niet alleen in een stapbewijs. */
+    assert.ok((r.bevindingen || []).some((b) => b.soort === 'RAPPORTAGE_IS_EEN_VRAAG'),
+      'de uitvoer meldt niet dat de eerste rapportage een vraag was');
+  });
+
+  test('zonder ondertekende aanleverroute stopt de reis precies zoals eerst', async () => {
+    const r = await doorloopIngang(PORTEFEUILLE, CTX(VRAAGHAAL({
+      publiek: { status: 200, json: { status: 'ONVOLDOENDE_DATA', waarom: 'geen objectlijst' } },
+    })));
+    assert.equal(r.uitkomst, 'GESTOPT_MET_REDEN');
+    assert.ok(!r.stappen.some((s) => s.sleutel === 'gevraagde_aanlevering'),
+      'zonder aanleverroute is er niets aan te leveren, en dan hoort die stap er niet te staan');
+  });
+
+  test('een MISLUKTE rapportage gaat NOOIT door, ook niet met een aanleverroute', async () => {
+    /* De grens van de verruiming. Zou dit harnas ook na MISLUKT doorlopen,
+       dan meet het de staart van een rapportage die er niet is. */
+    const r = await doorloopIngang(PORTEFEUILLE, CTX(VRAAGHAAL({
+      publiek: {
+        status: 200,
+        json: { status: 'MISLUKT', waarom: 'de rapportage kwam niet door de kwaliteitspoorten', documenten: '/r/R1/upload?t=1&s=x' },
+      },
+    })));
+    assert.equal(r.uitkomst, 'GESTOPT_MET_REDEN');
+    assert.match(r.waarom_niet_verder, /MISLUKT/);
+    assert.ok(!r.stappen.some((s) => s.sleutel === 'gevraagde_aanlevering'));
+  });
+
+  test('een aanleverroute die weigert, laat de reis STRANDEN', async () => {
+    /* Anders is een kapotte aanleverroute niet van een werkende te
+       onderscheiden: de reis zou gewoon doorlopen en de ingang groen melden. */
+    const r = await doorloopIngang(PORTEFEUILLE, CTX(VRAAGHAAL({
+      aanleveren: { status: 413, json: { fout: 'document_te_groot' }, tekst: '' },
+    })));
+    assert.equal(r.uitkomst, 'GESTRAND');
+    assert.match(r.gestrand, /aanleverroute/);
+    assert.equal(r.stappen.find((s) => s.sleutel === 'gevraagde_aanlevering').uitkomst,
+      STAPUITKOMST.MISLUKT);
+  });
+
+  test('een ingang die een document krijgt, zet de aanleverstap op NIET_VAN_TOEPASSING', async () => {
+    const r = await doorloopIngang(INGANG, CTX(veinsHaal()));
+    const stap = r.stappen.find((s) => s.sleutel === 'gevraagde_aanlevering');
+    assert.equal(stap.uitkomst, STAPUITKOMST.NIET_VAN_TOEPASSING,
+      'een reis die een document krijgt, vraagt niets op — dat is geen storing en geen succes');
   });
 
   test('een lead met de herkomst van een ANDERE pagina laat de reis stranden', async () => {
@@ -499,6 +652,56 @@ describe('de synthetische gegevens van niveau 2', () => {
     assert.deepEqual(niveau2Voor({ piek_kw: null }), [],
       'een klanttype zonder piekvermogen levert toch gegevens aan');
   });
+
+  /* ═══════ DE AANLEVERING ONTSLUIT NIVEAU 3 ZONDER DE KWALIFICATIE ═════════
+     DE REGRESSIE DIE HIERONDER LIGT, GEMETEN OP 5 DECEMBER 2026.
+     Dit harnas leverde vijf gegevens aan met als grond dat zij niveau 2 en 3
+     ontsluiten. Over de echte opstelling kwam /klimaat-en-koeling daarmee uit
+     op niveau 1 met een geweigerde businesscase, terwijl /vibe-control met
+     dezelfde vijf op niveau 3 uitkwam. Het verschil was de KWALIFICATIE:
+     `heeft_zonnepanelen: false` vervult `bestaande_opwek` als voorkennis, en
+     die vraag staat in `INTENTIEVOORKEUR` van de ene ingang en niet van de
+     andere. Niveau 3 hing dus aan de vragenlijst van de ingang en niet aan de
+     aangeleverde gegevens.
+
+     Deze toets legt de EIGENSCHAP vast: de aanlevering alleen — zonder enige
+     voorkennis uit een kwalificatie — brengt het dossier op niveau 3. Zij
+     faalt aantoonbaar zonder de zesde sleutel: met vijf gegevens geeft
+     `stand()` hoogste_niveau 1, met zes geeft hij 3. */
+  test('de aanlevering alleen brengt elk klanttype op niveau 3, zonder kwalificatie', async () => {
+    const { stand, NIVEAU } = await import('../../rapport/niveaus.mjs');
+    /* De dakmodule van de eerste rapportage vervult `dakconstructie`; die
+       hoort bij de rapportage en niet bij de aanlevering. */
+    const rapport = { modules: [{ sleutel: 'dak', status: 'GEREED' }] };
+    const metPiek = NEGEN.filter((o) => o.klant.piek_kw !== null);
+    assert.ok(metPiek.length > 0, 'geen enkel klanttype levert gegevens aan; dan toetst dit niets');
+    for (const o of metPiek) {
+      const s = stand({
+        aangeleverd: Object.fromEntries(niveau2Voor(o.klant)),
+        rapport,
+        /* MET OPZET GEEN KWALIFICATIE: wat hier wordt gemeten is de
+           aanlevering en niet de vragenlijst van de ingang. */
+        kwalificatie: null,
+      });
+      assert.ok(s.hoogste_niveau >= NIVEAU.BUSINESSCASE,
+        `${o.url} komt met de aangeleverde gegevens op niveau ${s.hoogste_niveau} en niet op `
+        + `${NIVEAU.BUSINESSCASE}. Nog nodig: ${(s.nog_nodig || []).map((x) => x.sleutel || x).join(', ')}. `
+        + 'Dan hangt het niveau van deze ingang aan de vraag of haar vragenlijst toevallig het '
+        + 'ontbrekende gegeven afdekt.');
+    }
+  });
+
+  test('en de tegenproef: zonder de opwek blijft hetzelfde dossier op niveau 1', async () => {
+    /* Zonder dit geval zou de toets hierboven ook groen staan als `stand()`
+       alles op niveau 3 zet. */
+    const { stand } = await import('../../rapport/niveaus.mjs');
+    const klant = NEGEN.find((o) => o.klant.piek_kw !== null).klant;
+    const zonder = Object.fromEntries(niveau2Voor(klant).filter(([s]) => s !== 'bestaande_zonnepanelen'));
+    const s = stand({ aangeleverd: zonder, rapport: { modules: [{ sleutel: 'dak', status: 'GEREED' }] }, kwalificatie: null });
+    assert.ok(s.hoogste_niveau < 3,
+      `zonder bestaande_zonnepanelen komt dit dossier toch op niveau ${s.hoogste_niveau}; `
+      + 'dan meet de toets hierboven de aanlevering niet');
+  });
 });
 
 describe('de ledger — de koppeling naar de §18-poort', () => {
@@ -536,10 +739,11 @@ describe('de ledger — de koppeling naar de §18-poort', () => {
     const r = leesDekking({ bestand: pad });
     assert.equal(r.aanwezig, true);
     assert.equal(r.gemeten_op, '2026-12-05T00:00:00.000Z');
-    assert.equal(r.perIngang.size, 9, 'niet elke ingang staat in de gelezen kaart');
-    /* ZEVEN EN NIET NEGEN: /laadplein en /systeem-laadpalen dragen beide
-       `laadpleinanalyse`, /microgrids en /vibe-control beide `ems-verkenning`.
-       Dat is waarom er twee kaarten zijn. */
+    assert.equal(r.perIngang.size, NEGEN.length, 'niet elke ingang staat in de gelezen kaart');
+    /* MINDER KAARTEN DAN INGANGEN, en dat is het punt van twee kaarten:
+       /laadplein en /systeem-laadpalen dragen beide `laadpleinanalyse`, en
+       /microgrids, /vibe-control en /klimaat-en-koeling alle drie
+       `ems-verkenning`. Het getal komt uit de classificatie en staat hier niet. */
     assert.equal(r.dekking.size, new Set(NEGEN.map((o) => o.rapportagetype)).size);
     for (const o of NEGEN) {
       assert.equal(r.perIngang.get(o.url).bron, 'HARNAS');
@@ -649,22 +853,63 @@ describe('waarom de ene reis verder komt dan de andere', () => {
   });
 });
 
-describe('de drie andere reizen die de opdracht noemt', () => {
+describe('de drie ingangen van §13', () => {
   test('per naam staat er een uitkomst met het getal waarop zij rust', () => {
     const r = meetOverigeReizen();
     assert.equal(r.length, OVERIGE_REIZEN.length);
     for (const o of r) {
-      assert.equal(typeof o.eigen_ingang, 'boolean', `${o.naam} draagt geen uitkomst`);
-      assert.equal(typeof o.routes_met_dit_woord, 'number');
-      assert.equal(typeof o.paginas_met_dit_woord, 'number');
+      /* DRIETALLIG: true, false of null. `null` betekent NIET GEMETEN. */
+      assert.ok([true, false, null].includes(o.eigen_ingang), `${o.naam} draagt geen uitkomst`);
       assert.ok(o.bewijs.includes('routes'), `${o.naam} noemt niet waarop de meting rust`);
+      if (o.eigen_ingang !== null) {
+        assert.equal(typeof o.routes_met_dit_woord, 'number');
+        assert.equal(typeof o.paginas_met_dit_woord, 'number');
+      }
     }
   });
 
-  test('de meting kan een ingang WEL vinden — anders meet zij niets', () => {
-    /* De spiegel. Zonder dit geval zou `eigen_ingang: false` ook kunnen komen
-       doordat de functie nooit iets vindt, en dan zegt 'Klimaat heeft geen
-       ingang' niets. `netcongestie` IS een oplossingspagina, gemeten. */
+  /* ══════════════════════════ DE REGRESSIETOETS ════════════════════════════
+     §13: de commerciële acceptatiepoort meldde negen geaccepteerde
+     oplossingen terwijl het gebruikersreizenrapport voor Klimaat, Solar
+     carports en Vastgoedportefeuilles GEEN zelfstandige ingang vond. Deze
+     toets is die eis, en zij toetst de eigenschap en niet een pad: per naam
+     moet er een indexeerbare oplossingspagina zijn met een conversieknop die
+     de herkomst van de pagina én een rapportagetype meedraagt.
+
+     DEZE TOETS FAALT ZONDER DE DRIE PAGINA'S. Nagemeten op 5 december 2026
+     tegen `data/seo/paginaclassificatie.json` uit commit a536e1c1 (de basis
+     van dit werk): Klimaat, Solar carports en Vastgoedportefeuilles gaven
+     alle drie `eigen_ingang: false` met nul oplossingspagina's. Tegen het
+     register van nu geven alle drie `true`. De spiegeltoets hieronder houdt
+     dat verschil vast zonder een register van 453 pagina's als fixture mee te
+     dragen. */
+  test('elk van de drie namen heeft een eigen ingang MET een contextspecifieke conversieflow', () => {
+    for (const o of meetOverigeReizen()) {
+      assert.equal(o.eigen_ingang, true,
+        `${o.naam} heeft geen zelfstandige ingang. Gemeten: ${o.oplossingspaginas.length} `
+        + `oplossingspagina('s) ${JSON.stringify(o.oplossingspaginas)}, waarvan `
+        + `${o.ingangen.length} met een contextspecifieke conversieknop. §13 vraagt per ingang een `
+        + 'eigen pagina met een eigen conversieflow; een pagina zonder aangesloten knop is een '
+        + 'artikel en geen ingang.');
+      for (const i of o.ingangen) {
+        assert.ok(i.rapportagetype,
+          `${i.url} is een ingang zonder rapportagetype; dan belooft de knop geen product`);
+        assert.deepEqual(i.gebreken, [],
+          `${i.url}: de aanvraagknop mist context (${i.gebreken.join(' | ')})`);
+      }
+      /* En de ingang moet in de klanttypetabel staan, anders loopt het harnas
+         hem niet. Dat is de band tussen deze meting en de reis zelf. */
+      for (const i of o.ingangen) {
+        assert.ok(KLANTTYPEN[i.url],
+          `${i.url} is een ingang zonder klanttype; dit harnas zou hem niet doorlopen`);
+      }
+    }
+  });
+
+  test('de meting kan een ingang WEL en NIET vinden — anders meet zij niets', () => {
+    /* De spiegel, in beide richtingen. Zonder deze twee gevallen zou een
+       uitkomst 'true' ook kunnen komen doordat de functie alles goedkeurt, en
+       'false' doordat zij nooit iets vindt. */
     const [gevonden] = meetOverigeReizen({ namen: [{ naam: 'Netcongestie', woorden: ['netcongestie'] }] });
     assert.equal(gevonden.eigen_ingang, true);
     assert.ok(gevonden.oplossingspaginas.includes('/netcongestie'));
@@ -674,13 +919,83 @@ describe('de drie andere reizen die de opdracht noemt', () => {
     assert.equal(niet.paginas_met_dit_woord, 0);
   });
 
-  test('een woord in de body maakt van een pagina geen ingang', () => {
-    /* `klimaatinstallaties` staat in de tekst van meerdere pagina's. De meting
-       kijkt alleen naar pad, titel, h1 en primaire intentie; zou zij de hele
-       pagina lezen, dan heette elk van die pagina's een klimaatingang. */
-    const [klimaat] = meetOverigeReizen({ namen: [{ naam: 'Klimaat', woorden: ['klimaat'] }] });
-    assert.equal(klimaat.eigen_ingang, false,
-      'er is een oplossingspagina met klimaat in pad, titel, h1 of intentie gekomen. Dat is dan een '
-      + 'nieuwe ingang — werk KLANTTYPEN en deze toets bij met het bewijs.');
+  test('een register waarin de pagina ontbreekt, geeft FALSE — en dat is de stand van vóór dit werk', () => {
+    /* HET TEGENBEWIJS VAN DE REGRESSIETOETS, zonder een register van 453
+       pagina's als fixture. Een classificatie met dezelfde drie onderwerpen,
+       maar uitsluitend op pagina's van een ANDER paginatype — precies de
+       stand die §13 beschrijft: klimaat had een kennispagina, portefeuille
+       een toepassingspagina, carport niets. */
+    const map = mkdtempSync(join(tmpdir(), 'vibe-ingangen-toets-'));
+    const klassPad = join(map, 'klass.json');
+    const routePad = join(map, 'routes.json');
+    writeFileSync(klassPad, JSON.stringify({
+      paginas: [
+        { url: '/kennis/klimaatinstallatie-en-koellast', titel: 'Koellast', h1: 'Koeling', paginatype: 'kennis', indexeerbaar: true, cta_actueel: [{ tekst: 'Vraag de EMS-verkenning aan', href: '/aanvraag?van=kennis&rapportagetype=ems-verkenning' }] },
+        { url: '/toepassingen/meerdere-locaties', titel: 'Portefeuille', h1: 'Eén portefeuille', paginatype: 'toepassing', indexeerbaar: true, cta_actueel: [{ tekst: 'Vraag aan', href: '/aanvraag?van=x&rapportagetype=portefeuillescan' }] },
+      ],
+    }));
+    writeFileSync(routePad, JSON.stringify({ routes: [{ route: 'kennis/klimaatinstallatie-en-koellast' }] }));
+
+    const r = meetOverigeReizen({ klassbestand: klassPad, routebestand: routePad });
+    for (const o of r) {
+      assert.equal(o.eigen_ingang, false,
+        `${o.naam} heet hier een ingang terwijl er geen oplossingspagina staat`);
+      assert.deepEqual(o.ingangen, []);
+    }
+    /* En de meting ZIET die pagina's wel — zij noemt ze onder een ander
+       paginatype. Een meting die ze helemaal niet vindt, zou hetzelfde
+       antwoord geven om de verkeerde reden. */
+    const klimaat = r.find((o) => o.naam === 'Klimaat');
+    assert.ok(klimaat.andere_paginatypen.some((x) => x.includes('(kennis)')),
+      'de meting ziet de kennispagina niet; dan zegt FALSE niets over het paginatype');
+  });
+
+  test('een oplossingspagina ZONDER contextspecifieke knop is geen ingang', () => {
+    /* De grens waar §13 om gaat: "een poort die beide als hetzelfde leest is
+       een poort die niets meet". Drie keer dezelfde pagina, met een knop die
+       telkens één parameter mist. */
+    const map = mkdtempSync(join(tmpdir(), 'vibe-ingangen-knop-'));
+    const routePad = join(map, 'routes.json');
+    writeFileSync(routePad, JSON.stringify({ routes: [] }));
+    const maak = (cta, extra = {}) => {
+      const pad = join(map, `k-${Math.random().toString(36).slice(2)}.json`);
+      writeFileSync(pad, JSON.stringify({
+        paginas: [{ url: '/carport-proef', titel: 'Carport', h1: 'Carport', paginatype: 'oplossing', indexeerbaar: true, rapportagetype: 'zonpotentieel', cta_actueel: cta, ...extra }],
+      }));
+      return meetOverigeReizen({ namen: [{ naam: 'Solar carports', woorden: ['carport'] }], klassbestand: pad, routebestand: routePad })[0];
+    };
+
+    assert.equal(maak([{ tekst: 'Plan een gesprek', href: 'https://calendly.com/vibeenergy-sales/30min' }]).eigen_ingang, false,
+      'een pagina met alleen een boekingsknop is geen ingang naar de rapportage');
+    assert.equal(maak([{ tekst: 'Vraag aan', href: '/aanvraag' }]).eigen_ingang, false,
+      'een kale /aanvraag-knop draagt geen context en is dus geen contextspecifieke flow');
+    assert.equal(maak([{ tekst: 'Vraag aan', href: '/aanvraag?van=carport-proef' }]).eigen_ingang, false,
+      'zonder rapportagetype belooft de knop geen product');
+    assert.equal(maak([{ tekst: 'Vraag aan', href: '/aanvraag?rapportagetype=zonpotentieel' }]).eigen_ingang, false,
+      'zonder van= is de omzet uit deze ingang niet aan de pagina toe te rekenen');
+    assert.equal(maak([{ tekst: 'Vraag aan', href: '/aanvraag?van=carport-proef&rapportagetype=zonpotentieel' }]).eigen_ingang, true,
+      'met herkomst én rapportagetype is dit wél een ingang — anders keurt deze toets alles af');
+
+    /* En met een vastgoedcontext hoort de knop die ook mee te dragen: een
+       pagina die een portefeuillescan belooft en geen type meegeeft, levert
+       een pandrapportage. Dat is gemeten gedrag, geen aanname. */
+    assert.equal(
+      maak([{ tekst: 'Vraag aan', href: '/aanvraag?van=carport-proef&rapportagetype=zonpotentieel' }], { vastgoedcontext: 'corporatiebezit' }).eigen_ingang,
+      false,
+      'een pagina met een vastgoedcontext wiens knop geen type= draagt, stuurt de reis naar een ander onderwerp',
+    );
+    assert.equal(
+      maak([{ tekst: 'Vraag aan', href: '/aanvraag?van=carport-proef&rapportagetype=zonpotentieel&type=corporatiebezit' }], { vastgoedcontext: 'corporatiebezit' }).eigen_ingang,
+      true,
+    );
+  });
+
+  test('een onleesbaar register geeft NULL en niet FALSE', () => {
+    /* "Ik kon het niet lezen" is geen bewijs dat de ingang er niet is. */
+    const r = meetOverigeReizen({ klassbestand: 'data/seo/bestaat-niet-xyz.json' });
+    for (const o of r) {
+      assert.equal(o.eigen_ingang, null);
+      assert.match(o.bewijs, /NIET GEMETEN/);
+    }
   });
 });

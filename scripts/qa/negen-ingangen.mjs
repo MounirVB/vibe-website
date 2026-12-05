@@ -104,6 +104,17 @@ export const STAPPEN = Object.freeze([
   ['adres_of_gebied', 'de locatiestap: een pand uit de Basisregistratie of een gebied'],
   ['klanttype', 'vastgoedtype en rol — wie er beslist'],
   ['rapportage', 'de rapportage zelf: modules, PDF, dataversie'],
+  /* TOEGEVOEGD OP 5 DECEMBER 2026, EN HIJ MEET MEER DAN ERVOOR.
+     Een rapportage kan uitkomen op een VASTGELEGDE VRAAG in plaats van een
+     document: de portefeuilleroute antwoordt "een rapportage over een
+     portefeuille vraagt een objectlijst" en geeft in hetzelfde antwoord een
+     ONDERTEKENDE aanleverroute mee. Dit harnas stopte daar, en liet daarmee de
+     hele commerciële staart van die ingang ongemeten — terwijl de lead, de
+     kwalificatie en de attributie er wél zijn. Deze stap levert aan wat er
+     gevraagd wordt, over de publieke ondertekende route, en de reis gaat
+     daarna verder. Voor elke ingang die een document krijgt, staat de stap op
+     NIET_VAN_TOEPASSING. */
+  ['gevraagde_aanlevering', 'wat de rapportage zelf opvraagt, aangeleverd over de ondertekende route'],
   ['crm_testlead', 'de lead in de CRM-TESTadapter; nul echte records'],
   ['commerciele_kwalificatie', 'de assen van §11 op die lead'],
   ['aanvullende_gegevens', 'de gegevens die alleen de klant heeft (SYNTHETISCH)'],
@@ -223,6 +234,66 @@ export const KLANTTYPEN = Object.freeze({
     kwalificatie: { heeft_zonnepanelen: false, energiekosten_verlagen: true },
     piek_kw: 120,
   },
+  /* ══════════════ DE DRIE INGANGEN VAN §13, 5 DECEMBER 2026 ══════════════
+     Gemeten vóór dit werk met `meetOverigeReizen()`: Klimaat, Solar carports
+     en Vastgoedportefeuilles hadden geen van drieën een eigen ingang. Carport
+     had nul routes en nul pagina's, klimaat één kennispagina, portefeuille
+     drie pagina's van een ander paginatype. De drie pagina's bestaan nu, en
+     daarmee loopt deze tabel weer gelijk met de classificatie. */
+  '/klimaat-en-koeling': {
+    vastgoedtype: 'bedrijfspand',
+    rol: 'eigenaar',
+    locatie: { straat: 'Keulsekade', huisnummer: 20, plaats: 'Utrecht' },
+    grond: 'h1 "Koeling staat nooit stil. Uw aansluiting merkt dat als eerste." — een klimaatinstallatie '
+      + 'hangt in elk bedrijfspand, en de pagina draagt geen vastgoedcontext: de bezoeker kiest het type zelf',
+    /* De twee vragen die `INTENTIEVOORKEUR['ems-verkenning']` vooropzet
+       (scripts/rapport/kwalificatie.mjs): energiekosten_verlagen en
+       netbeperking. Dat is de contextspecifieke flow van déze ingang en geen
+       keuze van dit harnas. */
+    kwalificatie: { energiekosten_verlagen: true, netbeperking: true },
+    piek_kw: 340,
+  },
+  '/solar-carports': {
+    vastgoedtype: 'kantoorpand',
+    rol: 'eigenaar',
+    locatie: { straat: 'Laan van Vollenhove', huisnummer: 1, plaats: 'Zeist' },
+    grond: 'h1 "Een tweede dak, boven de auto\'s die er toch al staan." — een carport staat op het '
+      + 'parkeerterrein van een pand, en de pagina verwijst naar parkeren, automotive en kantoren',
+    /* `INTENTIEVOORKEUR['zonpotentieel']` zet heeft_zonnepanelen en
+       meer_eigen_opwek vooraan. */
+    kwalificatie: { heeft_zonnepanelen: false, meer_eigen_opwek: true },
+    piek_kw: 210,
+  },
+  '/vastgoedportefeuille': {
+    /* GEMETEN KEUZE EN GEEN VOORKEUR. Van de dertien VASTGOEDTYPEN dragen er
+       twee entiteit `portefeuille`: `portefeuille` (in_aanvraagreis: false) en
+       `corporatiebezit`. Alleen de tweede kan een publieke reis kiezen, en de
+       conversieknop van deze pagina draagt hem ook mee (`type=corporatiebezit`).
+       Zou hier een pandtype staan, dan meet dit harnas een pandrapportage op
+       een pagina die een portefeuillescan belooft. */
+    vastgoedtype: 'corporatiebezit',
+    rol: 'beheerder',
+    locatie: { straat: 'Kelvinbaan', huisnummer: 40, plaats: 'Nieuwegein' },
+    grond: 'h1 "Een portefeuille is geen groot pand. Het is een rangorde."; de conversieknop van deze '
+      + 'pagina draagt zelf `type=corporatiebezit`, het enige type in de aanvraagreis met entiteit portefeuille',
+    /* `INTENTIEVOORKEUR['portefeuillescan']`: energiekosten_verlagen en
+       uitbreidingsplannen staan daar vooraan. */
+    kwalificatie: { energiekosten_verlagen: true, uitbreidingsplannen: true },
+    /* GEEN PIEKVERMOGEN, en dat is §11. Een portefeuille heeft niet één
+       aansluiting; een transportvermogen opgeven zou een uitspraak zijn over
+       een aansluiting die niet bestaat. Het gegeven dat deze reis wél nodig
+       heeft, is de objectlijst hieronder. */
+    piek_kw: null,
+    /* WAT DEZE INGANG AANLEVERT ALS DE RAPPORTAGE EROM VRAAGT. Zie
+       `AANLEVERBAAR` en stap 6b. Het bestand is het voorbeeldbestand van de
+       repository en draagt in zijn eigen kop dat de gegevens VERZONNEN zijn. */
+    aanlevering: {
+      bestand: 'data/voorbeeld/corporatiebezit-voorbeeld.csv',
+      soort: 'text/csv',
+      naam: 'objectlijst.csv',
+      waarom: 'een rapportage over een portefeuille vraagt een objectlijst; die heeft alleen de eigenaar',
+    },
+  },
   '/energy-hubs': {
     vastgoedtype: 'bedrijventerrein',
     rol: 'parkmanager',
@@ -242,21 +313,51 @@ export const KLANTTYPEN = Object.freeze({
 });
 
 /* DE GEGEVENS VAN NIVEAU 2, SYNTHETISCH, PER VASTGOEDTYPE GESCHAALD.
-   Vijf sleutels, dezelfde vijf die `demonstratie.mjs` aanlevert, want dat zijn
-   de sleutels die `NIVEAUVEREISTEN[2]` en `[3]` ontsluiten. De GETALLEN zijn
-   geschaald naar de omvang van het klanttype, zodat negen reizen geen negen
+   De sleutels die `NIVEAUVEREISTEN[2]` en `[3]` ontsluiten. De GETALLEN zijn
+   geschaald naar de omvang van het klanttype, zodat twaalf reizen geen twaalf
    keer hetzelfde bedrag opleveren — een harnas waarin elke ingang hetzelfde
-   antwoord geeft, is niet van een harnas te onderscheiden dat niets meet. */
+   antwoord geeft, is niet van een harnas te onderscheiden dat niets meet.
+
+   ─────── DE ZESDE SLEUTEL, EN WAAROM HIJ ER OP 5 DECEMBER 2026 BIJ KWAM ─────
+   Hier stonden VIJF sleutels, dezelfde vijf die `demonstratie.mjs` aanlevert,
+   met als grond dat zij niveau 2 en 3 ontsluiten. GEMETEN over de echte
+   opstelling bleek dat niet waar: /klimaat-en-koeling kwam met die vijf uit op
+   NIVEAU 1 en een geweigerde businesscase, terwijl /vibe-control met exact
+   dezelfde vijf op niveau 3 uitkwam. Hetzelfde rapportagetype, hetzelfde
+   aantal gegevens, een ander niveau.
+
+   HET VERSCHIL ZAT NIET IN DE GEGEVENS MAAR IN DE KWALIFICATIE.
+   `NIVEAUVEREISTEN[3]` eist `bestaande_opwek`, en `stand()` in
+   scripts/rapport/niveaus.mjs laat die vereiste vervullen door het gegeven
+   `bestaande_zonnepanelen` — óf door voorkennis uit de kwalificatie, want
+   `heeft_zonnepanelen: false` vult hem op nul. De klanttypen van
+   /vibe-control en /systeem-zonnepanelen dragen die vraag; die van
+   /klimaat-en-koeling niet, want `INTENTIEVOORKEUR['ems-verkenning']` zet
+   andere vragen vooraan en een bezoeker krijgt er maar vier.
+
+   Niveau 3 hing dus aan de vraag of de vragenlijst van déze ingang toevallig
+   naar zonnepanelen vroeg. Dat is geen eigenschap van de keten maar van het
+   harnas, en het maakte de uitkomst van negen reizen een gelukstreffer. De
+   zesde sleutel haalt die afhankelijkheid weg: `bestaande_zonnepanelen` is
+   een §8-gegeven dat de aanvrager zelf kan opgeven (het staat ook in de
+   vraaglijst die de niveauroute teruggeeft), en het wordt nu voor elke ingang
+   aangeleverd in plaats van voor sommige. */
 export function niveau2Voor(klant) {
   if (klant.piek_kw === null) return [];
   const piek = klant.piek_kw;
   const jaar = Math.round(piek * 1600);
+  /* De bestaande opwek volgt de kwalificatie van dit klanttype en spreekt hem
+     niet tegen: wie in het formulier zegt dat er geen panelen liggen, levert
+     hier nul kWp aan. Nul is een GEMETEN waarde en geen lege: `valideer()`
+     geeft er `ok: true` op. */
+  const opwek = klant.kwalificatie?.heeft_zonnepanelen === true ? Math.round(piek * 0.3) : 0;
   return [
     ['aansluiting', piek > 300 ? 'grootverbruik_tot_1750kVA' : piek > 200 ? '3x80A' : '3x63A'],
     ['transportvermogen_kw', Math.round(piek * 0.8)],
     ['jaarverbruik_kwh', jaar],
     ['energiefacturen', { naam: 'jaarnota.pdf', bytes: 210000 }],
     ['kwartierdata', { naam: 'kwartier.csv', bytes: 1800000, regels: 35040 }],
+    ['bestaande_zonnepanelen', opwek],
   ];
 }
 
@@ -523,51 +624,127 @@ export function reisurl(ingang, html, matrix) {
 }
 
 /* ============================================================================
-   DE DRIE ANDERE REIZEN DIE DE OPDRACHT NOEMT
+   DE DRIE INGANGEN VAN §13 — BESTAAN ZIJ, EN ZIJN ZIJ EEN INGANG?
    ----------------------------------------------------------------------------
-   'Klimaat', 'Solar carports' en 'Vastgoedportefeuilles' staan in de opdracht
-   als reizen. Of zij een EIGEN INGANG hebben, is een meting en geen aanname —
-   en het antwoord mag ook "nee" zijn. Gemeten wordt over twee registers: de
-   routelijst (bestaat er een pad voor) en de classificatie (is er een pagina
-   met dit onderwerp, en van welk paginatype).
+   'Klimaat', 'Solar carports' en 'Vastgoedportefeuilles' staan in §29 tussen
+   de negen commerciële ingangen, en §13 zegt dat het gebruikersreizenrapport
+   voor precies deze drie GEEN zelfstandige ingang vond. Of zij er een hebben,
+   is een meting en geen aanname — en het antwoord mag ook "nee" zijn.
 
-   Een naam die GEEN eigen oplossingspagina heeft, is daarmee geen ingang; dat
-   is de uitkomst en er wordt er geen verzonnen.
+   WAT ER EERST WERD GEMETEN, EN WAAROM DAT TE WEINIG WAS. Deze functie keek
+   alleen of er een pagina van het type `oplossing` bestond met het woord in
+   haar pad, titel, h1 of primaire intentie. Dat is de helft van de eis: §13
+   vraagt een ingang MET EEN EIGEN CONTEXTSPECIFIEKE CONVERSIEFLOW. Een pagina
+   zonder aangesloten knop is een artikel en geen ingang, en een poort die die
+   twee als hetzelfde leest, meet niets — dat staat met zoveel woorden in de
+   opdracht.
+
+   DE EIGENSCHAP, NIET DE WAARDE. Er staat hier met opzet GEEN verwacht
+   rapportagetype per naam en GEEN verwacht pad. Gemeten wordt:
+
+     · is er een pagina van het type `oplossing` die dit onderwerp in haar
+       eigen velden draagt (pad, titel, h1, primaire intentie — nooit de body,
+       want `klimaatinstallaties` staat in de body van elf pagina's en dat
+       maakt van geen van die elf een klimaatingang);
+     · draagt die pagina een knop die naar de aanvraagreis wijst MET de
+       herkomst van de pagina (`van=`) EN een rapportagetype;
+     · en als de pagina een vastgoedcontext heeft, draagt die knop hem mee.
+
+   Welk rapportagetype dat is, is informatie en geen eis. Wordt het morgen een
+   ander type dat de reis beter bedient, dan hoort deze poort daar niet rood
+   van te worden.
+
+   DRIETALLIG. `eigen_ingang` is true, false of NULL, en null betekent NIET
+   GEMETEN: de classificatie was niet te lezen. "Ik kon het register niet
+   lezen" is geen bewijs dat de ingang er niet is.
    ========================================================================== */
 export const OVERIGE_REIZEN = Object.freeze([
-  { naam: 'Klimaat', woorden: ['klimaat'] },
+  { naam: 'Klimaat', woorden: ['klimaat', 'koeling', 'koellast'] },
   { naam: 'Solar carports', woorden: ['carport', 'zonnecarport'] },
   { naam: 'Vastgoedportefeuilles', woorden: ['portefeuille', 'vastgoedportefeuille'] },
 ]);
 
-export function meetOverigeReizen({ namen = OVERIGE_REIZEN } = {}) {
-  const klass = lees('data/seo/paginaclassificatie.json');
-  const routes = lees('data/seo/routes.json');
-  const routelijst = (Array.isArray(routes) ? routes : routes.routes || [])
-    .map((r) => String(typeof r === 'string' ? r : (r.pad || r.url || r.route || '')).toLowerCase());
+/** Draagt deze geclassificeerde pagina een contextspecifieke conversieweg? */
+export function conversiewegVan(pagina) {
+  const knoppen = (pagina?.cta_actueel || [])
+    .map((c) => ({ tekst: c.tekst || '', href: String(c.href || '').replace(/&amp;/g, '&') }))
+    .filter((c) => c.href.includes('/aanvraag'));
+  const gebreken = [];
+  const met = knoppen.filter((c) => {
+    const p = new URLSearchParams(c.href.split('?')[1] || '');
+    const mist = [];
+    if (!String(p.get('van') || '').trim()) mist.push('van');
+    if (!String(p.get('rapportagetype') || '').trim()) mist.push('rapportagetype');
+    if (pagina.vastgoedcontext && !String(p.get('type') || '').trim()) mist.push('type');
+    if (mist.length) gebreken.push(`${c.href.slice(0, 80)} mist ${mist.join(', ')}`);
+    return mist.length === 0;
+  });
+  return {
+    aantal_aanvraagknoppen: knoppen.length,
+    contextspecifiek: met.length > 0,
+    rapportagetypen: [...new Set(met.map((c) => new URLSearchParams(c.href.split('?')[1] || '').get('rapportagetype')))],
+    gebreken,
+  };
+}
+
+export function meetOverigeReizen({ namen = OVERIGE_REIZEN, klassbestand = 'data/seo/paginaclassificatie.json', routebestand = 'data/seo/routes.json' } = {}) {
+  let klass = null;
+  let routelijst = [];
+  let onleesbaar = null;
+  try {
+    klass = lees(klassbestand);
+    const routes = lees(routebestand);
+    routelijst = (Array.isArray(routes) ? routes : routes.routes || [])
+      .map((r) => String(typeof r === 'string' ? r : (r.pad || r.url || r.route || '')).toLowerCase());
+  } catch (e) {
+    onleesbaar = e.message;
+  }
 
   return namen.map(({ naam, woorden }) => {
+    if (!klass) {
+      return {
+        naam,
+        woorden,
+        /* NULL EN NIET FALSE. Zie de kop. */
+        eigen_ingang: null,
+        routes_met_dit_woord: null,
+        paginas_met_dit_woord: null,
+        oplossingspaginas: [],
+        ingangen: [],
+        andere_paginatypen: [],
+        rapportagetypen: [],
+        bewijs: `NIET GEMETEN: de registers waren niet te lezen (${onleesbaar})`,
+      };
+    }
     const inRoute = routelijst.filter((p) => woorden.some((w) => p.includes(w)));
-    /* ALLEEN DE VELDEN DIE EEN INGANG BEPALEN: pad, titel, h1 en de primaire
-       intentie. Niet de hele pagina — `klimaatinstallaties` staat in de body
-       van elf pagina's en dat maakt van geen enkele een klimaatingang. */
     const treffers = klass.paginas.filter((p) => {
       const veld = `${p.url} ${p.titel || ''} ${p.h1 || ''} ${p.intentie_primair || ''}`.toLowerCase();
       return woorden.some((w) => veld.includes(w));
     });
     const oplossingen = treffers.filter((p) => p.paginatype === 'oplossing');
+    const beoordeeld = oplossingen.map((p) => ({
+      url: p.url,
+      rapportagetype: p.rapportagetype ?? null,
+      vastgoedcontext: p.vastgoedcontext ?? null,
+      indexeerbaar: p.indexeerbaar === true,
+      ...conversiewegVan(p),
+    }));
+    const ingangen = beoordeeld.filter((p) => p.contextspecifiek && p.indexeerbaar);
     return {
       naam,
       woorden,
-      eigen_ingang: oplossingen.length > 0,
+      /* DE EIS VAN §13 IN ÉÉN VELD: een eigen, indexeerbare oplossingspagina
+         met een contextspecifieke conversieweg. */
+      eigen_ingang: ingangen.length > 0,
       routes_met_dit_woord: inRoute.length,
       paginas_met_dit_woord: treffers.length,
       oplossingspaginas: oplossingen.map((p) => p.url),
-      andere_paginatypen: [...new Set(treffers.map((p) => `${p.url} (${p.paginatype})`))].slice(0, 6),
-      rapportagetypen: [...new Set(treffers.map((p) => p.rapportagetype).filter(Boolean))],
-      bewijs: `gemeten over ${routelijst.length} routes in data/seo/routes.json en `
-        + `${klass.paginas.length} pagina's in data/seo/paginaclassificatie.json, op pad, titel, h1 en `
-        + 'primaire intentie',
+      ingangen,
+      andere_paginatypen: [...new Set(treffers.filter((p) => p.paginatype !== 'oplossing').map((p) => `${p.url} (${p.paginatype})`))].slice(0, 6),
+      rapportagetypen: [...new Set(ingangen.flatMap((p) => p.rapportagetypen).filter(Boolean))],
+      bewijs: `gemeten over ${routelijst.length} routes in ${routebestand} en `
+        + `${klass.paginas.length} pagina's in ${klassbestand}, op pad, titel, h1 en primaire `
+        + 'intentie, en per oplossingspagina op de parameters van haar aanvraagknop',
     };
   });
 }
@@ -886,21 +1063,103 @@ export async function doorloopIngang(ingang, ctx) {
   const meta = intern.json?.rapportage || null;
   const modules = meta?.modules || [];
   const gereed = modules.filter((m) => m.status === 'GEREED').length;
-  if (publiek.json?.status !== 'GEREED') {
+  const waaromNietGereed = meta?.waarom || publiek.json?.waarom || null;
+  /* ══════════════════ DE UITGANG IS DRIETALLIG EN NIET TWEETALLIG ═══════════
+     EEN DOCUMENT · een VASTGELEGDE VRAAG · een STORING.
+
+     De middelste bestond en werd hier als de derde behandeld. Gemeten op
+     5 december 2026 op `vastgoedtype: corporatiebezit`: de publieke route gaf
+     HTTP 202, de status kwam uit op ONVOLDOENDE_DATA met de reden "een
+     rapportage over corporatiebezit vraagt een objectlijst, en die is er
+     niet", en in hetzelfde antwoord stonden `vervolg` en `documenten` — twee
+     ONDERTEKENDE verwijzingen waarmee de aanvrager kan aanleveren. De
+     CRM-lead was er ook, met zes assen en de herkomst van de pagina erop.
+
+     Dit harnas stopte op dat punt en meldde GESTOPT_MET_REDEN. Daarmee bleef
+     de hele commerciële staart van die ingang ongemeten: de lead, de
+     attributiekeuring, de aanvullende gegevens. Dat is geen strengere meting
+     maar een kortere.
+
+     DE VOORWAARDE IS SMAL, zodat een echte storing nog steeds stopt. Verder
+     gaan mag alleen bij ONVOLDOENDE_DATA (niet bij MISLUKT), met een
+     VASTGELEGDE reden, met een ondertekende aanleverroute in het antwoord, en
+     met een klanttype dat zegt wat het aanlevert. Valt er één van die vier
+     weg, dan gebeurt precies wat hier eerder gebeurde. */
+  const vraag = {
+    status: publiek.json?.status || null,
+    waarom: waaromNietGereed,
+    documenten: publiek.json?.documenten || null,
+    vervolg: publiek.json?.vervolg || null,
+  };
+  const magVerder = vraag.status === 'ONVOLDOENDE_DATA'
+    && Boolean(vraag.waarom) && Boolean(vraag.documenten) && Boolean(klant.aanlevering);
+  if (publiek.json?.status !== 'GEREED' && !magVerder) {
     stap('rapportage', STAPUITKOMST.GEWEIGERD_MET_REDEN,
-      `status ${publiek.json?.status || 'onbekend'}: ${meta?.waarom || publiek.json?.waarom || 'geen reden vastgelegd'}`,
+      `status ${vraag.status || 'onbekend'}: ${vraag.waarom || 'geen reden vastgelegd'}`,
       { rapport_id: id });
     return klaar('GESTOPT_MET_REDEN', {
       rapport_id: id,
-      waarom_niet_verder: `de rapportage kwam uit op ${publiek.json?.status}: `
-        + `${meta?.waarom || publiek.json?.waarom || 'geen reden vastgelegd'}`,
+      waarom_niet_verder: `de rapportage kwam uit op ${vraag.status}: `
+        + `${vraag.waarom || 'geen reden vastgelegd'}`,
     });
   }
   modulestanden = modules.map((m) => ({ sleutel: m.sleutel, status: m.status }));
-  stap('rapportage', STAPUITKOMST.GEHAALD,
-    `GEREED — ${modules.length} modules, ${gereed} gereed; PDF ${meta?.pdf_bytes ?? '—'} bytes in `
-    + `${meta?.duur_ms ?? '—'} ms; dataversie ${meta?.dataversie || '—'}; titel "${meta?.titel || '—'}"`,
-    { rapport_id: id, modules: modules.map((m) => `${m.sleutel}=${m.status}`) });
+  if (magVerder) {
+    stap('rapportage', STAPUITKOMST.GEWEIGERD_MET_REDEN,
+      `${vraag.status} met een VASTGELEGDE VRAAG: ${vraag.waarom}. In hetzelfde antwoord staat een `
+      + 'ondertekende aanleverroute, dus de reis is hier geen doodlopend pad',
+      { rapport_id: id, vraag: vraag.waarom });
+    bevindingen.push({
+      soort: 'RAPPORTAGE_IS_EEN_VRAAG',
+      wat: `de eerste rapportage van ${ingang.url} is geen document maar een vraag: ${vraag.waarom}. `
+        + 'Het gevraagde gegeven heeft alleen de klant, en de publieke aanvraagroute kan het niet '
+        + 'dragen — gemeten op 5 december 2026: de inhoud van een objectlijst in de aanvraagbody '
+        + 'geeft HTTP 413 (de publieke JSON-grens staat op 8 kb) en `valideer()` in '
+        + 'api/rapport/aanvraag.js neemt portefeuille_csv en portefeuille_naam niet over (bewijs: '
+        + 'dezelfde dataversie met en zonder een CSV in de body).',
+      waarom_blijft_het_zo: 'de aanvraagreis die dat veld wel kan verzamelen staat in '
+        + 'aanvraag/aanvraag.js en valt buiten dit pakket; de ondertekende documentroute werkt wél '
+        + 'en wordt in de volgende stap gemeten',
+    });
+  } else {
+    stap('rapportage', STAPUITKOMST.GEHAALD,
+      `GEREED — ${modules.length} modules, ${gereed} gereed; PDF ${meta?.pdf_bytes ?? '—'} bytes in `
+      + `${meta?.duur_ms ?? '—'} ms; dataversie ${meta?.dataversie || '—'}; titel "${meta?.titel || '—'}"`,
+      { rapport_id: id, modules: modules.map((m) => `${m.sleutel}=${m.status}`) });
+  }
+
+  /* 6b · WAT DE RAPPORTAGE ZELF OPVRAAGT, over de PUBLIEKE ondertekende route.
+     Niet over een beheerroute: het punt is dat een KLANT dit kan. */
+  if (!klant.aanlevering) {
+    stap('gevraagde_aanlevering', STAPUITKOMST.NIET_VAN_TOEPASSING,
+      'deze ingang kreeg een document en vraagt in de eerste rapportage niets op dat alleen de klant heeft');
+  } else {
+    const a = klant.aanlevering;
+    const inhoud = readFileSync(resolve(WORTEL, a.bestand), 'utf8');
+    const gezet = await haal(vraag.documenten, {
+      method: 'POST',
+      headers: { 'content-type': a.soort, 'x-bestandsnaam': a.naam },
+      body: inhoud,
+    });
+    const lijst = await haal(vraag.documenten);
+    const aantal = (lijst.json?.uploads || []).length;
+    const upload = gezet.json?.upload || null;
+    stap('gevraagde_aanlevering',
+      gezet.status === 201 && upload ? STAPUITKOMST.GEHAALD : STAPUITKOMST.MISLUKT,
+      upload
+        ? `${a.naam} (${a.waarom}) over de ondertekende route: HTTP ${gezet.status}, ${upload.bytes} bytes, `
+          + `${upload.regels ?? '—'} regels, ${aantal} document(en) in het dossier. De inhoud is `
+          + 'VERZONNEN; zie de kop van het bestand zelf'
+        : `de aanleverroute weigerde: HTTP ${gezet.status} — `
+          + `${gezet.json?.waarom || gezet.json?.fout || gezet.tekst.slice(0, 160)}`,
+      { bestand: a.bestand, bytes: upload?.bytes ?? null, regels: upload?.regels ?? null });
+    if (!(gezet.status === 201 && upload)) {
+      return klaar('GESTRAND', {
+        rapport_id: id,
+        gestrand: 'de rapportage vroeg een gegeven op en de ondertekende aanleverroute nam het niet aan',
+      });
+    }
+  }
 
   /* 7 · DE CRM-TESTLEAD. */
   const adapters = await haal('/api/intern/rapportage/testadapters', { headers: beheerkop });
@@ -990,7 +1249,8 @@ export async function doorloopIngang(ingang, ctx) {
   if (!niveau2.length) {
     stap('aanvullende_gegevens', STAPUITKOMST.NIET_VAN_TOEPASSING,
       'dit klanttype draagt geen piekvermogen en daarmee geen synthetische niveau-2-gegevens; '
-      + 'een gebiedsrapportage gaat niet over één aansluiting (§11)');
+      + 'een gebied en een portefeuille gaan niet over één aansluiting, en een transportvermogen '
+      + 'opgeven zou een uitspraak zijn over een aansluiting die niet bestaat (§11)');
   } else {
     const uitnodiging = await haal(`/api/intern/beheer/niveaus/${id}/verzet`, {
       method: 'POST',
@@ -1393,14 +1653,23 @@ function regels(r) {
   }
   uit.push('');
   uit.push('-'.repeat(100));
-  uit.push('DE DRIE ANDERE REIZEN DIE DE OPDRACHT NOEMT — BESTAAT ER EEN EIGEN INGANG?');
+  uit.push('DE DRIE INGANGEN VAN §13 — BESTAAT ER EEN EIGEN, CONTEXTSPECIFIEKE INGANG?');
   uit.push('-'.repeat(100));
   for (const o of r.overige_genoemde_reizen) {
-    uit.push(`${o.naam.padEnd(24)} eigen ingang: ${o.eigen_ingang ? 'JA' : 'NEE'}`
-      + ` · ${o.routes_met_dit_woord} route(s), ${o.paginas_met_dit_woord} pagina('s) met dit woord in `
-      + 'pad, titel, h1 of primaire intentie');
-    if (o.andere_paginatypen.length) uit.push(`${' '.repeat(24)} wel: ${o.andere_paginatypen.join(', ')}`);
-    if (o.rapportagetypen.length) uit.push(`${' '.repeat(24)} rapportagetypen: ${o.rapportagetypen.join(', ')}`);
+    /* DRIETALLIG, ook in de uitvoer: null is NIET GEMETEN en geen NEE. */
+    const stand = o.eigen_ingang === null ? 'NIET GEMETEN' : (o.eigen_ingang ? 'JA' : 'NEE');
+    uit.push(`${o.naam.padEnd(24)} eigen ingang: ${stand}`
+      + ` · ${o.routes_met_dit_woord ?? '—'} route(s), ${o.paginas_met_dit_woord ?? '—'} pagina('s) met dit `
+      + 'woord in pad, titel, h1 of primaire intentie');
+    for (const i of o.ingangen || []) {
+      uit.push(`${' '.repeat(24)} ingang ${i.url} → ${i.rapportagetype || '—'}`
+        + `${i.vastgoedcontext ? ` (type=${i.vastgoedcontext})` : ''}`
+        + ` · ${i.aantal_aanvraagknoppen} aanvraagknop(pen), contextspecifiek: ${i.contextspecifiek ? 'ja' : 'NEE'}`);
+      for (const g of i.gebreken || []) uit.push(`${' '.repeat(26)} gebrek: ${g}`);
+    }
+    const zonder = (o.oplossingspaginas || []).filter((u) => !(o.ingangen || []).some((i) => i.url === u));
+    if (zonder.length) uit.push(`${' '.repeat(24)} oplossingspagina ZONDER contextspecifieke knop: ${zonder.join(', ')}`);
+    if (o.andere_paginatypen.length) uit.push(`${' '.repeat(24)} ander paginatype: ${o.andere_paginatypen.join(', ')}`);
   }
   if (r.ledger) {
     uit.push('');

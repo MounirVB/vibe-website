@@ -1,20 +1,20 @@
 {
   "_toelichting": "Gegenereerd door scripts/seo/bouw-routes.mjs. Niet met de hand bijwerken. PENDING betekent: geen bestand, geen sitemapregel, geen canonical, geen interne link.",
   "_gegenereerd": "2026-12-05",
-  "_routeset": "7f452d0cceae6c01",
+  "_routeset": "a2b7ad2b1a4c5679",
   "_datum_regel": "Release 3.1: _gegenereerd is NIET de wandklok. Hij schuift alleen op als _routeset verandert, en dat is een hash over elke route met zijn staat. Dezelfde routeset geeft dus altijd hetzelfde bestand, ook over maanden heen. Zie de toelichting onderaan bouw-routes.mjs.",
   "samenvatting": {
-    "totaal_kandidaten": 4703,
-    "index": 433,
+    "totaal_kandidaten": 4706,
+    "index": 436,
     "pending": 4253,
     "noindex": 17,
     "nationaal": {
-      "totaal": 100,
-      "index": 83,
+      "totaal": 103,
+      "index": 86,
       "pending": 0,
       "noindex": 17,
       "bestaand": 51,
-      "nieuw_index": 49
+      "nieuw_index": 52
     },
     "regio": {
       "totaal": 4603,
@@ -392,6 +392,16 @@
       "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
       "bezit": "wat een warmtepomp met het piekvermogen doet",
       "prioriteit": 2,
+      "bestaand": false
+    },
+    {
+      "route": "klimaat-en-koeling",
+      "soort": "nationaal",
+      "subsoort": "oplossing",
+      "staat": "INDEX",
+      "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
+      "bezit": "klimaatinstallatie / koellast / koeling binnen de bestaande aansluiting",
+      "prioriteit": 1,
       "bestaand": false
     },
     {
@@ -53344,6 +53354,16 @@
       "bestaand": false
     },
     {
+      "route": "solar-carports",
+      "soort": "nationaal",
+      "subsoort": "oplossing",
+      "staat": "INDEX",
+      "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
+      "bezit": "solar carport / zonnecarport / overkapping met zonnepanelen op eigen terrein",
+      "prioriteit": 1,
+      "bestaand": false
+    },
+    {
       "route": "subsidies",
       "soort": "nationaal",
       "subsoort": "hub",
@@ -53495,6 +53515,16 @@
       "staat": "INDEX",
       "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
       "bezit": "terugleverbeperking bij zonnepanelen",
+      "prioriteit": 1,
+      "bestaand": false
+    },
+    {
+      "route": "vastgoedportefeuille",
+      "soort": "nationaal",
+      "subsoort": "oplossing",
+      "staat": "INDEX",
+      "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
+      "bezit": "vastgoedportefeuille verduurzamen / portefeuillebrede energieanalyse op objectlijst",
       "prioriteit": 1,
       "bestaand": false
     },

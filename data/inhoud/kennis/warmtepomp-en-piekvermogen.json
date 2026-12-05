@@ -160,7 +160,8 @@
         { "route": "energieadvies", "naam": "Energieadvies" },
         { "route": "verduurzaming-bedrijfspanden", "naam": "Verduurzaming bedrijfspanden" },
         { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" },
-        { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Een bestaande aansluiting optimaliseren" }
+        { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Een bestaande aansluiting optimaliseren" },
+        { "route": "klimaat-en-koeling", "naam": "Klimaat en koeling" }
       ]
     },
     {

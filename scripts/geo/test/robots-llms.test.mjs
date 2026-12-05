@@ -262,11 +262,31 @@ describe('llms.txt bestaat en elke bewering erin is tegen de bron gelegd', () =>
     );
   });
 
-  test('alle tien oplossingspagina\'s staan erin, en geen elfde die niet bestaat', () => {
+  test('ELKE oplossingspagina uit het register staat erin, en geen die niet bestaat', () => {
+    /* HIER STOND `oplossingen.length === 10`, EN DAT WAS EEN GEPIND AANTAL.
+       Op 5 december 2026 kwamen er drie oplossingsroutes bij — §13 van de
+       Final Activation-opdracht vroeg de ontbrekende commerciële ingangen voor
+       Klimaat, Solar carports en Vastgoedportefeuilles werkelijk te maken — en
+       dit getal hield precies die uitbreiding tegen. Het voegde ook niets toe:
+       de twee assertions hieronder meten de EIGENSCHAP waar deze toets over
+       gaat, namelijk dat de samenvatting en het register dezelfde lijst
+       dragen, in beide richtingen. Het aantal staat in de melding. */
     const oplossingen = indexRoutes.filter((r) => r.subsoort === 'oplossing').map((r) => r.route);
-    assert.equal(oplossingen.length, 10, `het register heeft ${oplossingen.length} oplossingsroutes; llms.txt noemt er tien`);
+    assert.ok(oplossingen.length > 0, 'het routeregister kent geen enkele oplossingsroute');
     const mist = oplossingen.filter((r) => !llms.includes(`https://www.vibeenergy.nl/${r}`));
-    assert.deepEqual(mist, [], `llms.txt noemt de oplossingspagina(\'s) ${mist.join(', ')} niet`);
+    assert.deepEqual(mist, [],
+      `llms.txt noemt ${mist.length} van de ${oplossingen.length} oplossingspagina's niet: ${mist.join(', ')}`);
+
+    /* EN DE ANDERE KANT OP, want een samenvatting die een pagina noemt die
+       niet bestaat, belooft een antwoord op een plek waar er geen is. De
+       sectiekop staat in llms.txt zelf; de lijst eronder wordt vergeleken. */
+    const sectie = (llms.split('## De oplossingen, elk op een eigen pagina')[1] || '').split('\n##')[0];
+    const genoemd = [...sectie.matchAll(/https:\/\/www\.vibeenergy\.nl\/([^)\s]+)/g)].map((m) => m[1]);
+    assert.ok(genoemd.length > 0, 'de oplossingssectie van llms.txt is leeg of de kop is veranderd');
+    const verdwaald = genoemd.filter((r) => !oplossingen.includes(r));
+    assert.deepEqual(verdwaald, [],
+      `llms.txt noemt ${verdwaald.length} oplossingspagina('s) die niet als oplossingsroute in het `
+      + `routeregister staan: ${verdwaald.join(', ')}`);
   });
 
   test('de aantallen in llms.txt komen uit het register en niet uit het hoofd', () => {

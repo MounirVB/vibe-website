@@ -424,15 +424,31 @@ export const MOBIELE_REGELS = Object.freeze([
    de twee minder dan zes INDEX-links in <main> gedragen, dan zou de ondergrens
    zijn GEZAKT en was dit bij de eigen reparatie een verlaagde drempel geweest.
    Daarom is dat vooraf gemeten en niet achteraf aangenomen. */
+/* DERDE BIJWERKING VAN DEZELFDE DAG, EN DE ONDERGRENS BEWEEGT WEER NIET.
+   De ijkpopulatie ging van 399 naar 402 gegenereerde pagina's: §13 van de
+   Final Activation-opdracht vroeg de drie ontbrekende commerciële ingangen
+   werkelijk te maken, en dat zijn /klimaat-en-koeling, /solar-carports en
+   /vastgoedportefeuille.
+
+     gegenereerd_aantal   399 -> 402
+     gegenereerd_mediaan   51 ->  49   (drie waarden onder de mediaan erbij)
+
+   DE LAAGSTE BLIJFT 6 EN DE ROUTE BLIJFT kennis/kw-versus-kwh, en dat is
+   vooraf gemeten en niet achteraf aangenomen: de drie nieuwe pagina's dragen
+   13, 12 en 10 INDEX-links in <main>. Had een van de drie er minder dan zes
+   gedragen, dan was de ondergrens GEZAKT door mijn eigen toevoeging — precies
+   de verlaagde drempel die §5 verbiedt. De waarden hier zijn opnieuw gemeten
+   met de methode van de toets zelf (over data/seo/routes.json en de bestanden
+   op schijf), niet bijgeteld. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-05',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 51,
+  gegenereerd_mediaan: 49,
   gegenereerd_hoogste: 69,
   gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
-  gegenereerd_aantal: 399,
+  gegenereerd_aantal: 402,
   bestaand_aantal: 34,
   bestaand_hoogste: 0,
 });
@@ -521,10 +537,23 @@ export function herlaad() {
    Die zijn gebouwd uit dat materiaal: kennis/warmtepomp-en-piekvermogen en
    kennis/klimaatinstallatie-en-koellast.
 
-   DE TWEE DIE ER NOG NIET STAAN, STAAN ER MET DEZELFDE GEMETEN REDEN NIET:
-   voor `carport` en `noodstroom` draagt het routeregister geen enkele
-   INDEX-route waarvan de slug dat woord bevat. Zij leveren dus geen link op,
-   en dat is de regel hierboven en geen vergissing. */
+   EN `carport` HEEFT SINDS 5 DECEMBER 2026 WÉL EEN ROUTE. §13 van de Final
+   Activation-opdracht vroeg de drie ontbrekende commerciële ingangen werkelijk
+   te maken, en /solar-carports is er een van: een INDEX-route onder paginatype
+   `oplossing` waarvan de slug het woord draagt. De regel hierboven dwingt dan
+   een post af, en `test/interne-links-relatie.test.mjs` heeft dat ook gedaan —
+   die toets werd rood op precies deze sleutel.
+
+   DE ÉÉN DIE ER NOG NIET STAAT, STAAT ER MET DEZELFDE GEMETEN REDEN NIET:
+   voor `noodstroom` draagt het routeregister geen enkele INDEX-route waarvan de
+   slug dat woord bevat. Die levert dus geen link op, en dat is de regel
+   hierboven en geen vergissing.
+
+   WAAROM `klimaat` NAAR HET KENNISARTIKEL BLIJFT WIJZEN en niet naar de nieuwe
+   ingang /klimaat-en-koeling: de pagina's die deze tabel gebruiken zijn
+   verplichtingen- en subsidiepagina's, en die vragen de UITLEG van een
+   maatregel en niet de commerciële ingang ervan. Beide routes bestaan en beide
+   staan op INDEX; de keuze is inhoudelijk en niet technisch. */
 export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
   zon: 'systeem-zonnepanelen',
   batterij: 'systeem-energieopslag',
@@ -532,6 +561,7 @@ export const OPLOSSINGSROUTE_PER_PRODUCT = Object.freeze({
   ems: 'vibe-control',
   aansluiting: 'netcongestie',
   collectief: 'energy-hubs',
+  carport: 'solar-carports',
   peakshaving: 'kennis/peak-shaving',
   flexibiliteit: 'kennis/energiehandel-en-flexibiliteit',
   warmtepomp: 'kennis/warmtepomp-en-piekvermogen',

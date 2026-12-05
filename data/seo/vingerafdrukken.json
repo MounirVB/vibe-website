@@ -5,7 +5,7 @@
     "scripts/seo/herstel-bestaand.mjs — de handgeschreven wortelpaginas"
   ],
   "_samenvoegen": "Elke schrijver werkt uitsluitend zijn EIGEN routes bij en laat de rest staan. Een route die uit de site verdwijnt blijft daarom achter; dat is onschadelijk, want sitemap.mjs zoekt alleen INDEX-routes op.",
-  "aantal": 434,
+  "aantal": 437,
   "routes": {
     "": {
       "hash": "53c2cdd642174c37",
@@ -84,7 +84,7 @@
       "gewijzigd": "2026-12-04"
     },
     "kennis/klimaatinstallatie-en-koellast": {
-      "hash": "3f1de6e7ca8a705d",
+      "hash": "e4a0aeb05444838c",
       "gewijzigd": "2026-12-05"
     },
     "kennis/kw-versus-kwh": {
@@ -120,20 +120,24 @@
       "gewijzigd": "2026-12-04"
     },
     "kennis/terugleverbeperking": {
-      "hash": "1c227c722e3859f3",
-      "gewijzigd": "2026-12-04"
+      "hash": "9c0ebb182fda7fab",
+      "gewijzigd": "2026-12-05"
     },
     "kennis/transportvermogen-versus-aansluitwaarde": {
       "hash": "27bdf25e82dea9d7",
       "gewijzigd": "2026-12-04"
     },
     "kennis/warmtepomp-en-piekvermogen": {
-      "hash": "bdb74c33c98a09a0",
+      "hash": "a6b422e720adf072",
+      "gewijzigd": "2026-12-05"
+    },
+    "klimaat-en-koeling": {
+      "hash": "8087e4dde138a7f7",
       "gewijzigd": "2026-12-05"
     },
     "laadplein": {
-      "hash": "ceb719119865172f",
-      "gewijzigd": "2026-12-04"
+      "hash": "ce905123e5922bb8",
+      "gewijzigd": "2026-12-05"
     },
     "microgrids": {
       "hash": "4f8ab8598baee8c7",
@@ -1675,6 +1679,10 @@
       "hash": "c6e7bf4c270388b9",
       "gewijzigd": "2026-12-04"
     },
+    "solar-carports": {
+      "hash": "6a4c6d75a3a1be24",
+      "gewijzigd": "2026-12-05"
+    },
     "subsidies": {
       "hash": "a6636889d9a82ff4",
       "gewijzigd": "2026-12-04"
@@ -1716,8 +1724,8 @@
       "gewijzigd": "2026-12-04"
     },
     "toepassingen/meerdere-locaties": {
-      "hash": "3d9f347e10f35936",
-      "gewijzigd": "2026-12-04"
+      "hash": "71be0e8b8f2217de",
+      "gewijzigd": "2026-12-05"
     },
     "toepassingen/netcongestie-bij-uitbreiding": {
       "hash": "08804465db9012f1",
@@ -1735,9 +1743,13 @@
       "hash": "698b0a6cf03d3937",
       "gewijzigd": "2026-12-04"
     },
+    "vastgoedportefeuille": {
+      "hash": "ccc26399df018f00",
+      "gewijzigd": "2026-12-05"
+    },
     "verduurzaming-bedrijfspanden": {
-      "hash": "77593e28334a2982",
-      "gewijzigd": "2026-12-04"
+      "hash": "e11da46f24212364",
+      "gewijzigd": "2026-12-05"
     },
     "vibe-control": {
       "hash": "3e70a4afd1993317",
