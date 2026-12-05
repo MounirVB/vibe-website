@@ -26,6 +26,7 @@ import {
   nameet, verouderd, ankers, losPadOp, ketenclusters, draaiEigenSonde,
 } from '../gaten/nameting.mjs';
 import { CLUSTERS, REGISTER, boekhouding } from '../gaten/herkomst.mjs';
+import { UIT_DE_TERUGMELDKETEN } from '../gaten/reconciliatie.mjs';
 import { verantwoord, KLASSEN, PAKKETTEN } from '../verantwoording.mjs';
 import { REQUIREMENTS } from '../requirements.mjs';
 
@@ -226,12 +227,30 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     for (const [gat, r] of open) {
       const rij = V.regels.find((x) => x.gat === gat);
       assert.ok(rij, `${gat} staat niet in de verantwoording`);
-      assert.equal(rij.klasse, 'BELEGD_BIJ_ANDER_PAKKET',
-        `${gat} staat op ${rij.klasse} terwijl de nameting zegt dat het gat er nog is`);
+      /* ───────── DEZE ASSERTIE EISTE DE KLASSENAAM EN MEET NU DE STAND ───────
+         Hier stond `assert.equal(rij.klasse, 'BELEGD_BIJ_ANDER_PAKKET')`. Dat
+         was de klasse die deze gaten op 5 december droegen, maar niet wat deze
+         toets wil weten: §11 heeft die stand op diezelfde dag afgeschaft — zij
+         is geen eindstatus — en toen was de assertie rood op een regel die
+         precies even open stond als ervoor.
+
+         WAT HIJ WIL WETEN is dat de nameting deze gaten OPEN houdt waar de
+         terugmeldketen ze als gesloten zou opschrijven. Die eigenschap is waar
+         onder elke open klasse en zij vuurt zodra zo'n gat op een gesloten
+         stand belandt — ook op een nieuwe open klasse die later bijkomt. */
+      assert.ok(KLASSEN[rij.klasse].open,
+        `${gat} staat op ${rij.klasse} en wordt niet als open geteld, terwijl de nameting zegt dat `
+        + 'het gebrek er nog is');
+      assert.notEqual(rij.klasse, 'AANTOONBAAR_OPGELOST',
+        `${gat} staat op opgelost — precies de uitkomst die zonder deze nameting uit de `
+        + 'terugmeldketen zou rollen');
       assert.equal(rij.grondsoort, 'CODEMETING',
         `${gat} draagt grondsoort ${rij.grondsoort}; een nameting IS een codemeting`);
-      assert.equal(rij.pakket, r.pakket);
-      assert.ok(KLASSEN[rij.klasse].open, `${gat} wordt niet als open geteld`);
+      /* HET PAKKET BLIJFT LEESBAAR, ook nadat §11 de overdracht ophief: het
+         staat dan in `voormalig_pakket`. Zonder die gelijkheid is na deze ronde
+         niet meer te zien waar de nameting het gat had belegd. */
+      assert.equal(rij.pakket ?? rij.voormalig_pakket, r.pakket,
+        `${gat} is zijn pakketherkomst kwijt`);
       if (inRonde12.has(gat)) uitDeRondes += 1;
     }
     assert.ok(uitDeRondes >= 6,
@@ -269,10 +288,40 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     }
   });
 
-  test('de grondsoort TERUGMELDKETEN is met precies twaalf regels afgenomen', () => {
-    /* GEEN STOPWATCH EN GEEN VAST GETAL: dit is de boekhouding van deze ronde.
-       197 + 12 = 209, de stand van vóór de nameting. Loopt dat uiteen, dan
-       heeft een regel stil van grondsoort gewisseld. */
-    assert.equal(V.per_grondsoort.TERUGMELDKETEN + Object.keys(NAMETING).length, 209);
+  test('elke regel die de TERUGMELDKETEN verliet, staat op een lijst met een reden', () => {
+    /* DIT IS DE BOEKHOUDING VAN DE TERUGMELDKETEN. 209 is de stand van vóór de
+       nameting en dat getal BEWEEGT NIET: het is een feit over het verleden en
+       geen huidige meting. Wat ervan af gaat, moet verantwoord zijn.
+
+       ───────── DEZE TOETS TELDE ALLEEN DE NAMETING, EN WERD ROOD ────────────
+       Hier stond `TERUGMELDKETEN + NAMETING.length === 209`, met in de
+       toelichting "loopt dat uiteen, dan heeft een regel stil van grondsoort
+       gewisseld". Op 5 december 2026 liep het uiteen zonder dat er iets stil
+       gebeurde: de §11-reconciliatie haalde VIJF regels uit die keten — twee
+       door ze op een meting te herclassificeren, drie door ze de sonde te
+       geven die zij nooit hadden. Alle vijf een verbetering, en de toets ving
+       ze als defect.
+
+       WAT HIJ NU MEET is de volledige afboeking: de keten plus ALLE regels die
+       haar met een reden hebben verlaten, is nog steeds 209. Een regel die
+       zonder op zo'n lijst te staan van grondsoort wisselt, laat de som niet
+       uitkomen — en dat is wat deze toets wil weten. */
+    const verlaten = [...new Set([...Object.keys(NAMETING), ...UIT_DE_TERUGMELDKETEN])];
+    assert.equal(V.per_grondsoort.TERUGMELDKETEN + verlaten.length, 209,
+      `${V.per_grondsoort.TERUGMELDKETEN} regels rusten nog op de terugmeldketen en ${verlaten.length} `
+      + 'hebben haar met een reden verlaten; samen horen dat de 209 van vóór de nameting te zijn. '
+      + 'Komt dat niet uit, dan is een regel van grondsoort gewisseld zonder op de nameting of op '
+      + 'UIT_DE_TERUGMELDKETEN te staan.');
+
+    /* En elke verlater draagt werkelijk een meting; zonder deze helft zou de
+       som ook uitkomen door een naam op de lijst te zetten. */
+    for (const gat of verlaten) {
+      const rij = V.regels.find((x) => x.gat === gat);
+      assert.ok(rij, `${gat} staat op een verlaterslijst en niet in de verantwoording`);
+      assert.notEqual(rij.grondsoort, 'TERUGMELDKETEN',
+        `${gat} staat op een verlaterslijst en rust nog op de terugmeldketen`);
+      assert.ok(rij.sonde || rij.commit || rij.dubbel_met,
+        `${gat} heeft de terugmeldketen verlaten zonder sonde, commit of verwijzing`);
+    }
   });
 });

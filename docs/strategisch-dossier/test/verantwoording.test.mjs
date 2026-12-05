@@ -24,9 +24,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   KLASSEN, PAKKETTEN, UITSLUITINGEN_26, SONDESOORTEN, RONDECOMMITS,
-  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN, REQUIREMENT_ZONDER_GAT, VERVALLEN_ZONDER_GAT,
-  verantwoord, controleer, verouderd, draaiSonde,
+  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN, WERKLIJSTEN, REQUIREMENT_ZONDER_GAT,
+  VERVALLEN_ZONDER_GAT,
+  verantwoord, controleer, verouderd, openstaandWerk, draaiSonde,
 } from '../verantwoording.mjs';
+import {
+  HERCLASSIFICATIE, SONDE_ERBIJ, BELEGD_BIJ_OPLEVERING, EINDSTANDEN_11,
+  isEindstand, reconcilieer,
+} from '../gaten/reconciliatie.mjs';
 import { REGISTER, CLUSTERS, boekhouding } from '../gaten/herkomst.mjs';
 import { REQUIREMENTS } from '../requirements.mjs';
 import { zonderCommentaar, zonderTekenreeksen } from '../../../scripts/qa/statisch.mjs';
@@ -399,9 +404,50 @@ describe('de controle vindt veroudering · op zelfgebouwde regels', () => {
     assert.ok(!verouderd(uit));
   });
 
-  test('de echte tabel is NIET verouderd', () => {
-    assert.ok(!verouderd(V), `EINDOORDEEL VERANTWOORDING = VEROUDERD: ${
-      FOUTLIJSTEN.map((k) => `${k}=${(V[k] ?? []).length}`).join(' ')}`);
+  test('de echte tabel is niet VEROUDERD — op de §11-lijsten na, en die zijn een uitkomst', () => {
+    /* ─────────── WAAROM DEZE TOETS NIET MEER `!verouderd(V)` EIST ───────────
+       Tot 5 december 2026 stond hier één assertie: de tabel mag niet verouderd
+       zijn. Dat kon groen staan omdat 47 open gaten onder
+       BELEGD_BIJ_ANDER_PAKKET waren geparkeerd, en §11 verbiedt juist die
+       uitgang: *"Geen openstaande overdrachten tussen pakketten. Geen
+       administratieve afsluiting."*
+
+       De verantwoording is daarom nu ROOD, en dat moet zij zijn — §32: *"Geen
+       algemene PASS wanneer zelfstandig oplosbare essentiële functionaliteit
+       ontbreekt."* Een toets die dat wegpoetst, zou hetzelfde doen als de
+       klasse die hij vervangt.
+
+       WAT HIER WORDT GESCHEIDEN zijn twee soorten rood:
+
+         VEROUDERING — een regel die niet meer klopt: een sonde die zijn eigen
+                       regel tegenspreekt, een commit die geen voorouder is,
+                       een verwijzing naar niets. Die lijsten MOETEN leeg zijn,
+                       en zij worden hier stuk voor stuk nagelopen.
+         OPENSTAAND   — werk dat gemeten niet is gedaan. Dat is geen
+             WERK      veroudering maar de uitslag, en zij hoort niet
+                       weggetoetst te worden.
+
+       Zou iemand de §11-lijsten later leegmaken door de gaten te DICHTEN, dan
+       blijft deze toets groen: hij eist niet dat zij gevuld zijn. */
+    assert.ok(FOUTLIJSTEN.length >= 13, 'de lijst met verouderingscontroles is uitgedund');
+    for (const k of FOUTLIJSTEN) {
+      assert.deepEqual(V[k] ?? [], [],
+        `${k} is niet leeg. Dat is een VEROUDERDE classificatie en geen openstaand werk: meet na `
+        + 'en pas de klasse aan.');
+    }
+    assert.ok(!verouderd(V), 'de verantwoording is VEROUDERD');
+
+    /* EN HET OPENSTAANDE WERK STAAT ER WEL, in zijn eigen lijst. Deze assertie
+       eist NIET dat die lijst gevuld is — dicht iemand de 39 gaten, dan hoort
+       dit groen te blijven. Wat zij eist is dat de twee signalen APART blijven:
+       `openstaand_werk` mag nooit in `FOUTLIJSTEN` belanden, want dan hangt de
+       exitcode van deze meting aan de stand van het werk en zegt rood niet meer
+       wat er mis is. `oplevering.mjs` beschrijft die grens bij deze meting. */
+    assert.ok(!FOUTLIJSTEN.includes('openstaand_werk'),
+      'openstaand werk staat in FOUTLIJSTEN; dan blokkeert de oplevering op het aantal open gaten');
+    assert.deepEqual(WERKLIJSTEN, ['openstaand_werk']);
+    assert.equal(openstaandWerk(V), V.openstaand_werk.length > 0);
+    assert.equal(V.openstaand_werk.length, V.per_eindstand_11.openstaand_werk);
   });
 });
 
@@ -429,13 +475,30 @@ describe('de verantwoording loopt gelijk op met de registers', () => {
     }
   });
 
-  test('het dossier telt 21 echte blokkades en deze tabel 22, met de afwijking benoemd', () => {
+  test('het dossier telt 21 echte blokkades en deze tabel meer, met de afwijking benoemd', () => {
     /* `externe-blokkades.md` telt G-482ef1a1 in categorie C; §26 vraagt de
        GEMETEN blokkade en die is er. De afwijking hoort te staan, niet weg te
-       vallen. */
+       vallen.
+
+       ──────── DEZE TOETS PINDE 22 EN MEET NU DE RICHTING ────────────────────
+       Hier stond `assert.equal(V.per_klasse.EXTERN_GEBLOKKEERD, 22)`. Op
+       5 december 2026 werd dat 23: de §11-hercontrole wees G-f8e45687 aan als
+       aantoonbaar extern — de lokale helft van die back-up is geleverd en
+       getoetst, en wat overblijft is een externe bestemming met drie
+       variabelen die niet gezet zijn. Een juiste reclassificatie maakte de
+       toets rood, en dat is de vorm die deze repository acht keer heeft
+       betaald.
+
+       WAT HIJ WIL WETEN is dat deze tabel MEER blokkades telt dan categorie A
+       van het dossier, en dat elke extra er met reden staat. Die eigenschap is
+       waar bij 22, bij 23 en bij 25, en zij vuurt zodra de tabel ONDER de
+       dossiertelling zakt — want dan is er een gemeten blokkade verdwenen. */
     const md = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/externe-blokkades.md'), 'utf8');
     assert.match(md, /echt extern geblokkeerd \| 21/, 'het dossier telt niet langer 21 in categorie A');
-    assert.equal(V.per_klasse.EXTERN_GEBLOKKEERD, 22);
+    assert.ok(V.per_klasse.EXTERN_GEBLOKKEERD > 21,
+      `deze tabel telt ${V.per_klasse.EXTERN_GEBLOKKEERD} blokkades en het dossier er 21 in `
+      + 'categorie A. Zakt deze telling tot op of onder die van het dossier, dan is een gemeten '
+      + 'blokkade uit deze tabel verdwenen zonder dat er een reden bij staat.');
     assert.match(NIET_ZELFSTANDIG['G-482ef1a1'].grond, /telt dit cluster óók in categorie C/,
       'de afwijking van het dossier staat niet bij de regel die haar veroorzaakt');
   });
@@ -496,11 +559,20 @@ describe('de verantwoording loopt gelijk op met de registers', () => {
       'er is geen enkele grond uit de terugmeldketen meer; controleer de afleiding');
   });
 
-  test('ZELF_UITVOERBAAR_OPEN is leeg omdat het ene geval is GEBOUWD, en dat is te zien', () => {
-    /* Een lege klasse mag niet als "niet gebruikt" lezen. G-88b54e9d viel bij
-       geen enkel pakket; hij staat nu op AANTOONBAAR_OPGELOST met de poort die
-       in dit pakket is gebouwd als bewijs. */
-    assert.equal(V.per_klasse.ZELF_UITVOERBAAR_OPEN, 0);
+  test('het ene geval dat bij geen pakket viel, is GEBOUWD en dat is te zien', () => {
+    /* ──────── DEZE TOETS PINDE EEN NUL, EN ZIJ WERD ROOD OP §11 ─────────────
+       Hier stond `assert.equal(V.per_klasse.ZELF_UITVOERBAAR_OPEN, 0)`, met
+       als gedachte: deze klasse is leeg want het ene geval dat bij geen pakket
+       viel, is gebouwd. Die nul was echter niet de uitkomst van een meting maar
+       van een AFVOERPUT — 47 open gaten stonden onder BELEGD_BIJ_ANDER_PAKKET,
+       en §11 zegt dat dat geen eindstatus is. Zodra die uitgang dichtgaat,
+       staan er 39 regels in deze klasse en was de assertie rood op precies de
+       reparatie die §11 vraagt.
+
+       WAT HIJ WIL WETEN is onveranderd en staat hieronder: G-88b54e9d viel bij
+       geen enkel pakket, is in de vorige ronde gebouwd, en draagt een
+       BESTAANDE toets plus de poort die het gat dicht. Dat is een eigenschap
+       van één regel en van geen enkele telling. */
     const r = V.regels.find((x) => x.gat === 'G-88b54e9d');
     assert.ok(r, 'G-88b54e9d staat niet in de verantwoording');
     assert.equal(r.klasse, 'AANTOONBAAR_OPGELOST');
@@ -508,6 +580,182 @@ describe('de verantwoording loopt gelijk op met de registers', () => {
       'G-88b54e9d claimt opgelost te zijn zonder een bestaande toets');
     assert.ok(existsSync(resolve(WORTEL, 'docs/strategisch-dossier/gradatiepoort.mjs')),
       'de poort die dat gat dicht, bestaat niet');
+  });
+});
+
+describe('§11 · BELEGD is geen eindstand meer', () => {
+  test('de zesde klasse bestaat nog en is géén eindstand van §11', () => {
+    /* De klasse BLIJFT, en dat is met opzet: zij staat in de uitleg van drie
+       andere modules en in het eindrapport van de vorige oplevering. Weghalen
+       zou die geschiedenis onleesbaar maken. Wat verandert is haar STATUS. */
+    assert.ok(KLASSEN.BELEGD_BIJ_ANDER_PAKKET, 'de zesde klasse is weg');
+    assert.equal(KLASSEN.BELEGD_BIJ_ANDER_PAKKET.eindstand_11, false);
+    assert.equal(KLASSEN.ZELF_UITVOERBAAR_OPEN.eindstand_11, false,
+      'een gat dat openstaat en zelfstandig uitvoerbaar is, is geen afsluiting');
+    for (const k of Object.keys(EINDSTANDEN_11)) {
+      assert.equal(KLASSEN[k].eindstand_11, true, `${k} is een eindstand van §11 en staat niet zo`);
+    }
+    assert.equal(Object.keys(EINDSTANDEN_11).length, 4, '§11 noemt precies vier eindstanden');
+  });
+
+  test('geen enkele regel staat nog op BELEGD', () => {
+    const belegd = V.regels.filter((r) => r.klasse === 'BELEGD_BIJ_ANDER_PAKKET');
+    assert.deepEqual(belegd.map((r) => r.gat), [],
+      '§11: "De status BELEGD_BIJ_ANDER_PAKKET is geen definitieve eindstatus." Deze regels dragen '
+      + 'haar nog, en daarmee is er een openstaande overdracht tussen pakketten.');
+  });
+
+  test('alle 47 overgedragen gaten zijn verantwoord, en niemand anders is binnengeslopen', () => {
+    assert.equal(BELEGD_BIJ_OPLEVERING.length, 47,
+      'de overdracht van de vorige oplevering telde 47 gaten');
+    assert.equal(new Set(BELEGD_BIJ_OPLEVERING).size, 47, 'een gat staat twee keer op de overdracht');
+    assert.deepEqual(V.niet_gereconcilieerd, []);
+    assert.deepEqual(V.buiten_de_overdracht, []);
+    /* Elk van de 47 draagt nu een eindstand van §11 óf staat als openstaand
+       werk in de ene lijst die daarvoor is. Een derde mogelijkheid is er niet,
+       en dat is wat deze assertie uitsluit. */
+    for (const gat of BELEGD_BIJ_OPLEVERING) {
+      const r = V.regels.find((x) => x.gat === gat);
+      assert.ok(r, `${gat} stond op de overdracht en is niet verantwoord`);
+      const afgesloten = KLASSEN[r.klasse].eindstand_11;
+      const alsOpenstaand = [...V.openstaand_werk, ...V.belegd_is_geen_eindstand]
+        .some((m) => m.startsWith(gat));
+      assert.ok(afgesloten !== alsOpenstaand,
+        `${gat} is noch op een eindstand van §11 afgesloten, noch als openstaand werk gemeld`);
+    }
+  });
+
+  test('elk gat dat van klasse veranderde, gaat naar een eindstand die §11 toestaat', () => {
+    for (const [gat, r] of Object.entries(HERCLASSIFICATIE)) {
+      assert.ok(isEindstand(r.klasse),
+        `${gat} is geherclassificeerd naar ${r.klasse} en dat is geen eindstand van §11`);
+      assert.ok(r.grond && r.grond.length > 80, `${gat} draagt geen uitgeschreven grond`);
+      assert.ok(r.sonde, `${gat} is geherclassificeerd zonder sonde; dan is het een bewering`);
+      const rij = V.regels.find((x) => x.gat === gat);
+      assert.equal(rij.klasse, r.klasse, `${gat} komt niet met zijn herclassificatie uit de afleiding`);
+      assert.equal(rij.sonde_uitslag, true,
+        `de sonde van ${gat} bevestigt zijn nieuwe klasse niet`);
+      /* §11 eist DUBBEL met verwijzing en NIET_VAN_TOEPASSING met onderbouwing. */
+      if (r.klasse === 'DUBBEL') {
+        assert.ok(REGISTER.gaten.some((g) => g.id === r.dubbel_met),
+          `${gat} is dubbel zonder verwijzing naar een bestaand gat`);
+      }
+    }
+  });
+
+  test('en de drie die geen sonde hadden, hebben er nu een die werkelijk meet', () => {
+    /* Een regel zonder sonde is een classificatie in proza — precies wat de
+       koptekst van deze module verbiedt. Vijf van de 47 hadden er geen; twee
+       daarvan bleken bij meting gedicht, en de drie andere krijgen er hier een. */
+    for (const [gat, r] of Object.entries(SONDE_ERBIJ)) {
+      const rij = V.regels.find((x) => x.gat === gat);
+      assert.ok(rij, `${gat} staat niet in de verantwoording`);
+      assert.ok(rij.sonde, `${gat} draagt nog geen sonde`);
+      assert.equal(rij.sonde_uitslag, true,
+        `de nieuwe sonde van ${gat} meet zijn gebrek niet; dan is de regel verouderd`);
+      assert.ok(r.bijstelling && r.bijstelling.length > 60,
+        `${gat} krijgt een sonde zonder dat er staat wat er is gemeten`);
+      assert.ok(rij.grond.includes(r.bijstelling),
+        `de bijstelling van ${gat} komt niet in zijn grond terecht`);
+    }
+  });
+
+  test('de §11-poort VINDT een BELEGD werkelijk, op een zelfgebouwde regel', () => {
+    /* ─────────────── DE SPIEGEL, EN ZONDER HAAR MEET DIT NIETS ──────────────
+       De drie asserties hierboven zeggen dat de echte tabel geen BELEGD meer
+       draagt. Dat zou ook groen staan als de controle helemaal niets deed.
+       Hier wordt hij op een regel gedraaid waarin het defect één keer
+       voorkomt. */
+    const nep = controleer([{
+      gat: 'G-00000000', klasse: 'BELEGD_BIJ_ANDER_PAKKET', pakket: 'rapportkwaliteit',
+      voormalig_pakket: null, grondsoort: 'CODEMETING',
+      grond: 'een grond die lang genoeg is om de inhoudelijke drempel van deze module te halen',
+      sonde: null, sonde_uitslag: null,
+    }]);
+    assert.deepEqual(nep.belegd_is_geen_eindstand, ['G-00000000 → rapportkwaliteit']);
+    assert.ok(verouderd(nep), 'een openstaande overdracht maakt de verantwoording niet rood');
+    assert.deepEqual(nep.openstaand_werk, [],
+      'een BELEGD telt ook als openstaand werk; dan staat hij in twee emmers en is niet te zien '
+      + 'welke van de twee is opgelost als er een leegloopt');
+
+    /* ZELF_UITVOERBAAR_OPEN komt in de ANDERE lijst, met het voormalige pakket
+       erbij zodat de herkomst niet wegvalt — en hij maakt de verantwoording
+       NIET verouderd. Dat is de kern van de scheiding: de classificatie klopt,
+       het werk is alleen niet gedaan. */
+    const open = controleer([{
+      gat: 'G-00000000', klasse: 'ZELF_UITVOERBAAR_OPEN', voormalig_pakket: 'authority',
+      grondsoort: 'CODEMETING',
+      grond: 'een grond die lang genoeg is om de inhoudelijke drempel van deze module te halen',
+      sonde: null, sonde_uitslag: null,
+    }]);
+    assert.deepEqual(open.openstaand_werk, ['G-00000000 (ZELF_UITVOERBAAR_OPEN) — lag bij authority']);
+    assert.deepEqual(open.belegd_is_geen_eindstand, []);
+    assert.ok(!verouderd(open),
+      'openstaand werk maakt de verantwoording VEROUDERD; dan blokkeert de oplevering op de stand '
+      + 'van het werk in plaats van op een verouderde classificatie');
+    assert.ok(openstaandWerk(open), 'openstaand werk wordt niet als zodanig gemeld');
+
+    /* En een regel op een eindstand van §11 maakt géén van beide lijsten rood;
+       zonder deze tegenproef zou de controle op alles aanslaan. */
+    const schoon = controleer([{
+      gat: 'G-00000000', klasse: 'NIET_VAN_TOEPASSING', grondsoort: 'DOSSIER',
+      grond: 'een grond die lang genoeg is om de inhoudelijke drempel van deze module te halen',
+      sonde: { soort: 'BESTAAT', pad: 'docs/strategisch-dossier/verantwoording.mjs' },
+      sonde_uitslag: true,
+    }]);
+    assert.deepEqual(schoon.belegd_is_geen_eindstand, []);
+    assert.deepEqual(schoon.openstaand_werk, []);
+    assert.ok(!openstaandWerk(schoon));
+  });
+
+  test('de sleutelsonde van §11 meet AANWEZIGHEID, drietallig, en drukt geen waarde af', () => {
+    /* §11 vraagt de externe gaten te meten tegen `process.env`; §18 verbiedt
+       het tonen van een secret. Deze sonde doet het eerste zonder het tweede. */
+    const naam = 'TOETS_SLEUTEL_DIE_NERGENS_STAAT';
+    assert.equal(draaiSonde({ soort: 'SLEUTEL_ONTBREEKT', variabelen: [naam], omgeving: {} }), true);
+    assert.equal(
+      draaiSonde({ soort: 'SLEUTEL_ONTBREEKT', variabelen: [naam], omgeving: { [naam]: 'x' } }),
+      false,
+      'een sleutel die in de omgeving staat, heft de blokkade op — dat is §6',
+    );
+    /* Een LEGE waarde geeft geen toegang. */
+    assert.equal(
+      draaiSonde({ soort: 'SLEUTEL_ONTBREEKT', variabelen: [naam], omgeving: { [naam]: '' } }),
+      true,
+    );
+    /* En een blokkade zonder sleutel is NIET GEMETEN en geen "ontbreekt". */
+    assert.equal(draaiSonde({ soort: 'SLEUTEL_ONTBREEKT', variabelen: [] }), null);
+
+    /* De uitkomst draagt de waarde niet. Dat is hier te toetsen omdat de sonde
+       niets anders teruggeeft dan een booleaanse stand. */
+    const uit = draaiSonde({
+      soort: 'SLEUTEL_ONTBREEKT', variabelen: [naam], omgeving: { [naam]: 'geheim-abc123' },
+    });
+    assert.equal(typeof uit, 'boolean');
+    assert.ok(!String(uit).includes('geheim'));
+  });
+
+  test('de hercontrole van de externe gaten dekt alle 22 en meet alleen waar dat kan', () => {
+    const u = reconcilieer({ omgeving: {} });
+    assert.equal(u.extern_hercontroleerd, 22, '§11 noemt 22 extern geblokkeerde gaten');
+    assert.deepEqual(u.soortdrift, [],
+      'een blokkade van een soort die de omgeving niet meet, draagt toch variabelen — of omgekeerd');
+    assert.deepEqual(u.onbekend_gat, [], 'een gat-id bestaat niet in het register');
+    /* Met een LEGE omgeving staan alle sleutelblokkades; dat is de tegenproef
+       dat de meting werkelijk naar de omgeving kijkt. */
+    assert.ok(u.per_stand.BLOKKADE_STAAT > 0);
+    assert.deepEqual(u.toegang_bestaat_al, []);
+
+    /* En met de sleutels WEL gezet, valt de blokkade van de vijf gewone
+       sleutelgaten om — terwijl de omgekeerde regel (CRM_MODUS mag niet gezet
+       zijn) dan juist een OVERTREDING meldt. Zonder deze helft bewijst de
+       bovenstaande meting alleen dat er niets wordt gelezen. */
+    const alles = new Proxy({}, { get: () => 'gezet', has: () => true });
+    const v2 = reconcilieer({ omgeving: alles });
+    assert.ok(v2.toegang_bestaat_al.length > 0,
+      'met alle sleutels gezet valt geen enkele blokkade om; dan leest de sonde de omgeving niet');
+    assert.ok(v2.overtreding.length > 0,
+      'CRM_MODUS gezet hoort als OVERTREDING te lezen en niet als opgeheven blokkade');
   });
 });
 

@@ -1,0 +1,682 @@
+/* ============================================================================
+   §11 — DE 47 OVERGEDRAGEN GATEN DEFINITIEF RECONCILIËREN
+   ----------------------------------------------------------------------------
+   De oplevering van 5 december 2026 sloot 303 gaten af als 213 opgelost, 17
+   dubbel, 4 niet van toepassing, 22 extern geblokkeerd en 47
+   BELEGD_BIJ_ANDER_PAKKET. §11 is over die laatste 47 onomwonden:
+
+     *"De status BELEGD_BIJ_ANDER_PAKKET is geen definitieve eindstatus."*
+
+   DE VRAAG IS NIET MEER WIE HET DOET MAAR OF HET IS GEBEURD. De elf pakketten
+   waarnaar die 47 zijn doorgeschoven, zijn samengevoegd. Een gat dat als
+   'belegd' is afgevoerd en waarvan het pakket is gemerged, is daarmee nog geen
+   werkende functionaliteit — en §11 noemt stap 4 apart: *"Controleer of de
+   functionaliteit daadwerkelijk werkt."*
+
+   ──────────────────── WAT DEZE MODULE IS, EN WAT ZIJ NIET IS ────────────────
+   Zij is de HOOGSTE LAAG boven `verantwoording.mjs`: haar regels gaan voor op
+   de nameting, op de §26-tabel en op de ronde-3-set, om dezelfde reden waarom
+   de nameting voorgaat op een ronde — een meting van vandaag verslaat een
+   verwijzing van gisteren.
+
+   Zij REPAREERT GEEN IMPLEMENTATIEBESTAND. Van de 47 is er geen enkele in deze
+   ronde door dít pakket gedicht; wat hier gebeurt is meten, herclassificeren en
+   de poort zo zetten dat een overdracht niet meer als eindstand kan wegvallen.
+   Wat open bleef, staat als bevinding in het verslag met zijn pad erbij.
+
+   ───────────────────── DE VIER EINDSTANDEN, EN DE VIJFDE ────────────────────
+   §11 geeft precies vier eindstanden: aantoonbaar opgelost, dubbel MET
+   VERWIJZING, niet van toepassing MET ONDERBOUWING, en aantoonbaar extern
+   geblokkeerd. BELEGD is er geen van, en ZELF_UITVOERBAAR_OPEN ook niet.
+
+   DAT LAATSTE IS GEEN GEBREK IN DEZE MODULE MAAR HAAR UITKOMST. 39 van de 47
+   zijn in deze sessie opnieuw op de code gemeten en hun gebrek staat er nog —
+   gemeten door de sonde die bij elke regel hoort, niet uit een document
+   gelezen. Die 39 als 'opgelost' of 'niet van toepassing' wegschrijven zou de
+   administratieve afsluiting zijn die §1 verbiedt, en §32 zegt het nog een keer:
+   *"Geen algemene PASS wanneer zelfstandig oplosbare essentiële functionaliteit
+   ontbreekt."* Zij gaan daarom naar ZELF_UITVOERBAAR_OPEN — een klasse die
+   `verantwoording.mjs` al had, dus geen nieuwe component. De overdracht is
+   opgeheven, het werk is niet gedaan, en dat staat er als zodanig.
+
+   WAAR DAT ROOD WORDT, is een vraag apart en zij hoort niet hier. BELEGD is
+   VEROUDERING — de regel wijst naar een eigenaar die niet meer bestaat — en
+   maakt `verantwoording.mjs` rood. ZELF_UITVOERBAAR_OPEN is OPENSTAAND WERK: de
+   classificatie klopt en de sonde bevestigt haar. Dat afdwingen is het werk van
+   criterium 1 en criterium 3 van `scripts/release/eindcriteria.mjs`, die deze
+   stand lezen en er beide op NIET GEHAALD staan. Zie de uitleg bij
+   `controleer()` in `verantwoording.mjs` voor waarom die twee signalen apart
+   blijven.
+
+   ──────────────────────── DE SONDECONVENTIE IS DEZELFDE ─────────────────────
+   `true` betekent DE REGEL STAAT NOG. Voor een gedicht gat meet de sonde de
+   reparatie; voor een open gat het nog aanwezige gebrek. `null` is NIET GEMETEN
+   en nooit een tegenspraak — "ik kon het niet lezen" is geen bewijs dat het er
+   niet is.
+
+   Draaien: node docs/strategisch-dossier/gaten/reconciliatie.mjs [--json]
+   ========================================================================== */
+
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { REGISTER } from './herkomst.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/* ============================================================================
+   DE VIER EINDSTANDEN VAN §11 — ALS EIGENSCHAP, NIET ALS AANTAL
+   ----------------------------------------------------------------------------
+   `eindstand_11` is de vlag waar de poort op draait. Zij staat hier en niet in
+   `verantwoording.mjs` als lijst van namen, zodat een klasse die er later bij
+   komt niet stil als eindstand meeglijdt: een nieuwe klasse heeft de vlag niet
+   en is dus geen eindstand totdat iemand haar expliciet geeft.
+   ========================================================================== */
+
+export const EINDSTANDEN_11 = Object.freeze({
+  AANTOONBAAR_OPGELOST: 'het gat is gedicht en er is een meting die dat in elke run herhaalt',
+  DUBBEL: 'hetzelfde gat staat onder een ander id — MET verwijzing naar dat id',
+  NIET_VAN_TOEPASSING: 'de uitkomst is het juiste antwoord — MET onderbouwing',
+  EXTERN_GEBLOKKEERD: 'een externe toegang, een juridische toestemming of een bevoegd besluit '
+    + 'ontbreekt aantoonbaar',
+});
+
+/** Is deze klasse een eindstand die §11 toestaat? Een eigenschap, geen telling. */
+export function isEindstand(klasse) {
+  return Object.prototype.hasOwnProperty.call(EINDSTANDEN_11, klasse);
+}
+
+/* ============================================================================
+   DE SONDESOORT DIE §11 VRAAGT — EEN SLEUTEL IN DE OMGEVING
+   ----------------------------------------------------------------------------
+   §11 vraagt de 22 externe gaten opnieuw te controleren *"op toegestane
+   alternatieven en bestaande toegang"*, en §6 zegt waarom: *"Vraag niet opnieuw
+   om toegang wanneer een bestaande toegestane configuratie beschikbaar is."*
+   Een gat dat extern heette omdat een sleutel ontbrak, is geen extern gat meer
+   als die sleutel al in de omgeving staat.
+
+   DEZE SONDE DRUKT GEEN WAARDE AF, en dat is geen nette bijkomstigheid maar de
+   eis van §18 ("Toon geen secrets in logs of rapportages"). Zij kijkt naar
+   AANWEZIGHEID en naar niets anders: de naam gaat erin, een booleaanse stand
+   komt eruit. Een lege waarde telt als afwezig — een variabele die bestaat met
+   een lege inhoud geeft geen toegang.
+
+   DRIETALLIG, met de derde stand expliciet: een lege variabelenlijst is NIET
+   GEMETEN en geen "alles ontbreekt". Dat verschil is hier het hele punt — een
+   juridische blokkade heeft geen sleutel, en daar een sleutelmeting op leggen
+   zou een categoriefout als meting laten lezen.
+   ========================================================================== */
+
+export const SONDESOORTEN_EXTRA_11 = {
+  SLEUTEL_ONTBREEKT: ({ variabelen, omgeving = process.env }) => {
+    if (!Array.isArray(variabelen) || variabelen.length === 0) return null;
+    const gezet = variabelen.filter((n) => String(omgeving[n] ?? '').length > 0);
+    return gezet.length === 0;
+  },
+};
+
+/* ============================================================================
+   DE ACHT DIE VAN KLASSE VERANDEREN
+   ----------------------------------------------------------------------------
+   Elk van de acht is in deze sessie gemeten, en bij elk staat WAT er is gedraaid
+   of gelezen. Zij zijn niet gevonden door de 47 toelichtingen te herlezen maar
+   door per gat te zoeken naar de laag die hem zou moeten dichten — en twee van
+   de acht laten precies zien waarom dat nodig was:
+
+   G-8585b073 EN G-302df785 WAREN GEDICHT EN HUN SONDE KEEK NAAR HET VERKEERDE
+   BESTAND. Beide sondes stonden op `AFWEZIG_IN_CODE` in
+   `scripts/browsertest-twaalf.mjs`, en beide stonden daar terecht op `true`: de
+   reis is niet in dát bestand gebouwd maar in `scripts/browsertest/
+   dashboardreis.mjs`. Een sonde die naar de oude plaats wijst, blijft groen
+   mélden dat het gat openstaat — dezelfde valse uitslag als een poort die zijn
+   eigen beschrijving leest, alleen de andere kant op. Het bewijs stond
+   intussen al in de matrix: `requirements.mjs` noemt beide gat-id's bij naam in
+   het bewijsveld van RPT-04, en `gedeeltelijk.mjs` herhaalt het.
+   ========================================================================== */
+
+const OPGELOST_11 = (grond, sonde, toets = null) => ({
+  klasse: 'AANTOONBAAR_OPGELOST',
+  grondsoort: 'CODEMETING',
+  commit: null,
+  ...(toets ? { toets } : {}),
+  grond,
+  sonde,
+});
+
+export const HERCLASSIFICATIE = {
+  /* ── gedicht, en de sonde wees naar het bestand van vóór de reparatie ──── */
+  'G-8585b073': OPGELOST_11(
+    'de browserreis voor het Dashboard bestaat, en niet in het bestand waar de oude sonde keek: '
+    + '`scripts/browsertest/dashboardreis.mjs` noemt /beheer/ zestien keer, probeert eerst een '
+    + 'VERKEERDE beheersleutel, opent daarna met de juiste, doet een echte gebiedsaanvraag buiten '
+    + 'de browser om en eist dat de rapportagetelling op het scherm MEEBEWEEGT. Gedraaid op '
+    + '5 december 2026: scripts/browsertest/test/dashboardreis.test.mjs 27/27 groen. De oude sonde '
+    + 'stond op AFWEZIG_IN_CODE in scripts/browsertest-twaalf.mjs en gaf daar terecht `true` — de '
+    + 'reis staat in een ander bestand, dus meette zij de afwezigheid van een verplaatsing',
+    { soort: 'CODE', pad: 'scripts/browsertest/dashboardreis.mjs', patroon: '/beheer/' },
+    'scripts/browsertest/test/dashboardreis.test.mjs',
+  ),
+
+  'G-302df785': OPGELOST_11(
+    'de browseracceptatie van de niveauovergang 1 → 2 bestaat, in dezelfde reis: zij opent het '
+    + 'dossier van DIE rapportage op het veld dossier-telling en niet op "de eerste in de lijst", '
+    + 'verzet naar UITGENODIGD_VOOR_GEGEVENS, probeert GEGEVENS_ONTVANGEN zonder gegeven en krijgt '
+    + 'de weigering MET de voorwaarde uit de overgangstabel, legt dan een gegeven vast en haalt '
+    + 'dezelfde overgang wel. Die laatste stap is de tegenproef: een route die altijd weigert, '
+    + 'weigert ook terecht. Gedraaid op 5 december 2026: 27/27 groen, elk veld drietallig',
+    { soort: 'CODE', pad: 'scripts/browsertest/dashboardreis.mjs', patroon: 'dossier' },
+    'scripts/browsertest/test/dashboardreis.test.mjs',
+  ),
+
+  'G-9a4d5554': OPGELOST_11(
+    'de reis "Portefeuillerapportage" bestaat op BEIDE helften. Gedraaid op 5 december 2026: '
+    + '`node scripts/browsertest/veertien.mjs` geeft die post BROWSERREIS met desktop true en '
+    + 'mobiel true, met scripts/browsertest-twaalf.mjs en scripts/browsertest-paginareis.mjs als '
+    + 'meetpunten, en het register komt uit op EINDOORDEEL VEERTIEN = DEKKING VOLLEDIG — 14 van de '
+    + '14 posten van §64 gedekt, 0 gaten, 0 verdwaalde posten. Het dossier belegde de lokale helft '
+    + 'bij de browserstroom; die helft is geleverd',
+    { soort: 'CODE_STRIKT', pad: 'scripts/browsertest/veertien.mjs', patroon: 'portefeuillerapportage' },
+    'scripts/browsertest/test/veertien.test.mjs',
+  ),
+
+  'G-acb771cd': OPGELOST_11(
+    'de POORT die het dossier als de lokale helft benoemde — meten of de gekozen uitrolvariant '
+    + 'klopt vóór een uitrol — bestaat: `scripts/release/beheerpoort.mjs` draagt de drie wegen van '
+    + 'V6 in VARIANTEN, `leesVariant()` die een onbekende variant met grond weigert, '
+    + '`excludeDekking()` tegen railpack.json, `verwijzingenNaarSchil()` en `grendelMeting()`. '
+    + 'Gedraaid op 5 december 2026 samen met de back-uptoetsen: 57/57 groen. Het hostingbesluit '
+    + 'zelf blijft bij de directie en is geen gat',
+    { soort: 'CODE_STRIKT', pad: 'scripts/release/beheerpoort.mjs', patroon: 'export function grendelMeting' },
+    'scripts/release/test/beheerpoort.test.mjs',
+  ),
+
+  'G-ed3998b7': OPGELOST_11(
+    'het visuele artefact per bladzijde bestaat, en dat was de lokale helft: '
+    + '`scripts/rapport/bladbeeld.mjs` zet elke PDF-pagina met pdftoppm om naar `blad-NN.png` — '
+    + '`bladnaam()` met voorloopnullen, `rasterDocument()` met een vingerafdruk per vlak zodat een '
+    + 'veranderde bladzijde te benoemen is — en `scripts/rapport/bladkeuring.mjs` keurt elke '
+    + 'bladzijde met `keurPdf()` en `keurAlles()`. Die laag heeft productie-aanroepers: render.mjs, '
+    + 'cli.mjs, pakket.mjs en keur-bladen.mjs. De mens die kijkt, kan nu kijken; dat kijken zelf is '
+    + 'een §30-handeling en geen gat',
+    { soort: 'CODE_STRIKT', pad: 'scripts/rapport/bladbeeld.mjs', patroon: 'export function rasterDocument' },
+    'scripts/rapport/test/bladkeuring.test.mjs',
+  ),
+
+  'G-49693421': OPGELOST_11(
+    'de voorbeelden van de overgang tussen de drie rapportageniveaus bestaan: '
+    + '`scripts/rapport/cli.mjs` draagt de opdracht `--niveauovergangen` (§33, één object op drie '
+    + 'niveaus) met drie taken die `22-niveauovergang-1-eerste-energieanalyse`, '
+    + '`23-niveauovergang-2-individuele-verdieping` en `24-niveauovergang-3-businesscase` '
+    + 'opleveren. De §33-toets schrijft de kentering zelf op: waar eerder '
+    + '"voorbeelddocumenten van een niveauovergang: 0" stond, is de dekking nu vijftien van de '
+    + 'vijftien posten. Gedraaid op 5 december 2026: scripts/rapport/test/paragraaf33.test.mjs '
+    + '30/30 groen',
+    { soort: 'CODE', pad: 'scripts/rapport/cli.mjs', patroon: 'niveauovergangen' },
+    'scripts/rapport/test/paragraaf33.test.mjs',
+  ),
+
+  /* ── de lokale helft is geleverd, wat overblijft is aantoonbaar extern ─── */
+  'G-f8e45687': {
+    klasse: 'EXTERN_GEBLOKKEERD',
+    grondsoort: 'CODEMETING',
+    toets: 'scripts/release/test/opslagbackup.test.mjs',
+    grond: 'de LOKALE helft die het dossier bij de automatiseringsstroom belegde, is geleverd en '
+      + 'getoetst: `scripts/release/opslagbackup.mjs` maakt, controleert, herstelt en ruimt een '
+      + 'back-up naar een tweede lokale bestemming, met `keurBestemming()` die een bestemming '
+      + 'BINNEN de bron of binnen de repository weigert, een manifest, en VOLLEDIG naast '
+      + 'INCREMENTEEL. Gedraaid op 5 december 2026 met herstel-opslaglaag.test.mjs erbij: 57/57 '
+      + 'groen, waaronder de suite "de externe bestemming is voorbereid, niet uitgevoerd". Wat '
+      + 'overblijft is de EXTERNE bestemming, en die is aantoonbaar geblokkeerd: '
+      + '`externeBestemming()` weigert zonder zijn drie omgevingsvariabelen, dit bestand draagt met '
+      + 'opzet geen netwerkcliënt, en geen van de drie staat in deze omgeving of in enige gecommitte '
+      + 'configuratie — gemeten met `node scripts/activeer.mjs`: 0 diensten met volledige '
+      + 'configuratie, 6 met een ontbrekende sleutel',
+    sonde: { soort: 'CODE_STRIKT', pad: 'scripts/release/opslagbackup.mjs', patroon: 'export function externeBestemming' },
+  },
+
+  /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
+  'G-7ec0f64f': {
+    klasse: 'DUBBEL',
+    dubbel_met: 'G-f8af5d27',
+    grondsoort: 'CODEMETING',
+    grond: 'de TOETS die dit gat vroeg, bestaat: `scripts/rapport/capaciteit/test/'
+      + 'voorraadtaak.test.mjs` legt de actualisatieklok van één dag vast, onderscheidt de drie '
+      + 'standen VERS, VEROUDERD en ONTBREEKT, en draagt een suite "de taak is NOG NIET '
+      + 'geregistreerd, en dat is zichtbaar" die omslaat zodra het taakregister haar opneemt. Wat '
+      + 'van dit cluster overblijft is dus niet de ontbrekende toets maar de ontbrekende '
+      + 'REGISTRATIE, en dat is letterlijk de tweede helft van G-f8af5d27 ("geen capaciteitstaak in '
+      + 'het taakregister"). Twee regels voor één ontbrekende koppeling zouden hem twee keer laten '
+      + 'meetellen',
+    sonde: { soort: 'CODE_STRIKT', pad: 'scripts/rapport/capaciteit/voorraad.mjs', patroon: 'export const CAPACITEITSTAAK' },
+  },
+};
+
+/* ============================================================================
+   DE DRIE DIE GEEN SONDE HADDEN, EN NU WEL
+   ----------------------------------------------------------------------------
+   Vijf van de 47 droegen helemaal geen sonde: hun grond kwam uit de terugmelding
+   van ronde 3 en was door niemand nagemeten. Dat is een classificatie in proza,
+   en precies wat `verantwoording.mjs` in zijn eigen koptekst verbiedt.
+
+   Twee van die vijf bleken bij meting van klasse te veranderen (G-7ec0f64f en
+   G-49693421, hierboven). De drie andere staan nog open — en krijgen hier de
+   meting die eronder hoorde, zodat een volgende ronde niet opnieuw een tekst
+   hoeft te vertrouwen.
+
+   GEEN VAN DE DRIE SONDES PINT EEN AANTAL, en bij één is dat met reden:
+   G-482f7456 gaat over een ratel die op 339 staat. De sonde meet dat de RATEL
+   BESTAAT en niet dat hij op 339 staat — zodra iemand de titels werkelijk
+   ontdubbelt zakt dat getal, en een sonde op `= 339` zou dan rood worden op de
+   reparatie die zij moet bewaken. Dat is in deze repository acht keer gebeurd.
+   ========================================================================== */
+
+/**
+ * De vijf gaten van de 47 die hun grond uit de TERUGMELDKETEN hadden.
+ *
+ * Zij zijn te herkennen aan het ontbreken van een sonde: `BELEGD()` in
+ * `verantwoording.mjs` zet `grondsoort` op TERUGMELDKETEN zodra er geen sonde
+ * is, juist omdat die twee gronden niet dezelfde stevigheid hebben.
+ *
+ * ALLE VIJF VERLATEN DIE KETEN IN DEZE RONDE: twee bleken bij meting van klasse
+ * te veranderen en drie krijgen een sonde. Deze lijst staat er omdat
+ * `test/nameting.test.mjs` de boekhouding van de terugmeldketen bijhoudt — 209
+ * regels vóór de nameting — en die som alleen klopt als te zien is WIE haar
+ * heeft verlaten en waarom. Een getal bijstellen zou de controle zinloos maken;
+ * de regels noemen is de meting.
+ */
+export const UIT_DE_TERUGMELDKETEN = Object.freeze([
+  'G-7ec0f64f', 'G-28c7f5da', 'G-49693421', 'G-482f7456', 'G-fe1d023f',
+]);
+
+export const SONDE_ERBIJ = {
+  'G-28c7f5da': {
+    sonde: { soort: 'AFWEZIG_IN_TEKST', pad: 'data/gebiedsprofielen/index.json', patroon: '"soort": "wijk"' },
+    bijstelling: 'de grond noemt "1 van de 10 entiteitssoorten" en dat is op 5 december 2026 '
+      + 'onjuist geworden, in twee richtingen. De SOORTENtabel dekt er inmiddels tien van de tien: '
+      + '`scripts/rapport/gebieden/stelsels.mjs` draagt elf soorten en `SOORTEN_FC14` laat er geen '
+      + 'enkele van de tien ongedekt. De vooraf berekende PROFIELEN bestaan voor drie soorten, niet '
+      + 'voor één: data/gebiedsprofielen draagt gemeente (342), provincie (12) en netgebied (4), '
+      + 'samen 358 in de index. Het gat staat dus nog, met een kleinere rest dan zijn tekst zegt — '
+      + 'en de sonde meet de eerstvolgende ontbrekende soort in plaats van een telling',
+  },
+  'G-482f7456': {
+    sonde: { soort: 'CODE', pad: 'scripts/seo/audit.mjs', patroon: 'MAX_TITEL_SKELETTEN' },
+    bijstelling: 'de ratel staat er nog: `scripts/seo/audit.mjs` draagt MAX_TITEL_SKELETTEN en '
+      + 'MAX_H1_SKELETTEN als TOLERANTIE in plaats van als eis, en blokkeert alleen wat er '
+      + 'bovenuit komt. Daarmee blijft de §23-afwijking gehouden en niet opgelost',
+  },
+  'G-fe1d023f': {
+    sonde: { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/pseo/pilot.mjs', patroon: "from '[^']*audit\\.mjs'" },
+    bijstelling: 'gemeten op 5 december 2026: `scripts/seo/pseo/pilot.mjs` importeert '
+      + 'scripts/seo/audit.mjs niet en haalt zijn POORTEN uit het eigen ./besluit.mjs. De eigen '
+      + 'poorten staan dus nog NAAST de bestaande publicatiepoorten in plaats van erop, en §24 '
+      + 'vraagt letterlijk de bestaande poorten te gebruiken',
+  },
+};
+
+/* ============================================================================
+   DE 47, ALS GEMETEN INVOER
+   ----------------------------------------------------------------------------
+   Deze lijst is de uitkomst van de vorige oplevering en wordt hier als DATA
+   gedragen, niet uit `verantwoording.mjs` opgehaald. Dat is met opzet: die
+   module importeert dit bestand, dus zou de andere richting een kring maken.
+   Dat de twee lijsten gelijk zijn, is daarom een EIGENSCHAP die aan de kant van
+   `verantwoording.mjs` wordt getoetst — `niet_gereconcilieerd` en
+   `buiten_de_overdracht` worden rood zodra zij uit elkaar lopen.
+   ========================================================================== */
+
+export const BELEGD_BIJ_OPLEVERING = Object.freeze([
+  'G-03325e4d', 'G-0f9bad77', 'G-1259d19d', 'G-13b4726d', 'G-13e0d5a5', 'G-1940069e',
+  'G-28c7f5da', 'G-2a00ccd8', 'G-2ba05633', 'G-302df785', 'G-384d9d78', 'G-45e6ee0e',
+  'G-482f7456', 'G-49693421', 'G-4ceabb9d', 'G-577352c5', 'G-634882c2', 'G-7ec0f64f',
+  'G-812de74b', 'G-8585b073', 'G-87978fa9', 'G-8abea20e', 'G-94df4e71', 'G-980d850b',
+  'G-99a36e74', 'G-9a4d5554', 'G-9630a74b', 'G-9bb11325', 'G-a1e5df68', 'G-a95b40d7',
+  'G-acb771cd', 'G-b1b4f005', 'G-bb39b86f', 'G-bba68675', 'G-bcde8858', 'G-c37d9474',
+  'G-d28d3bd4', 'G-d66f1eae', 'G-d9b84a50', 'G-daef74dd', 'G-e24bb945', 'G-e5e7a550',
+  'G-ed3998b7', 'G-f5af85e1', 'G-f8af5d27', 'G-f8e45687', 'G-fe1d023f',
+]);
+
+/**
+ * De grond waarop een overdracht WORDT OPGEHEVEN zonder dat het werk is gedaan.
+ *
+ * Eén afgeleide zin per gat, met de pakketnaam erin, en geen tweede tabel met
+ * 39 keer hetzelfde in andere woorden. Dat is geen bezuiniging op de
+ * verantwoording: de INHOUDELIJKE grond van zo'n gat staat al in zijn eigen
+ * regel in `verantwoording.mjs`, met zijn eigen sonde eronder, en die blijft
+ * daar staan. Wat hier bijkomt is uitsluitend waarom BELEGD niet langer de
+ * uitkomst mag zijn.
+ */
+export function grondVanOpheffing(pakket) {
+  return `het pakket ${pakket} is samengevoegd, dus is er geen pakket meer dat dit gat bezit — `
+    + 'de overdracht is daarmee opgeheven zoals §11 eist. De eigen sonde van deze regel is in deze '
+    + 'sessie opnieuw uitgevoerd en meet het gebrek nog, dus is de functionaliteit niet geleverd '
+    + '(§11 stap 4). Het gat is zelfstandig uitvoerbaar en staat open; het als opgelost of als niet '
+    + 'van toepassing wegschrijven zou de administratieve afsluiting zijn die §1 verbiedt';
+}
+
+/* ============================================================================
+   DE HERCONTROLE VAN DE 22 EXTERNE GATEN — §11, LAATSTE REGEL
+   ----------------------------------------------------------------------------
+   §11 vraagt de 22 opnieuw te controleren *"op toegestane alternatieven en
+   bestaande toegang"*. Dat is niet voor alle 22 dezelfde vraag, en ze door één
+   sleutelmeting halen zou een geloofwaardig fout antwoord geven — de vorm die
+   in deze repository vijf keer een valse uitslag heeft opgeleverd.
+
+   VIER SOORTEN BLOKKADE, en alleen bij de eerste zegt `process.env` iets:
+
+     SLEUTEL      een ontbrekende sleutel of accounttoegang. HIER is de meting
+                  van §6 van toepassing: staat de sleutel al in de omgeving of
+                  in een bestaande toegestane configuratie, dan is het gat niet
+                  extern meer.
+     JURIDISCH    een ontbrekende toestemming. Een sleutel geeft geen
+                  toestemming, dus is een sleutelmeting hier een categoriefout.
+                  De stand is NIET GEMETEN langs deze weg — niet "ontbreekt".
+     STRUCTUREEL  de bron antwoordt niet of staat achter een WAF. Geen sleutel
+                  in het spel.
+     BESLUIT      een keuze die alleen de directie kan maken.
+
+   DE UITKOMST VAN DE METING, op 5 december 2026 in deze werkboom: geen van de
+   gemeten sleutelnamen staat in de omgeving, en `node scripts/activeer.mjs`
+   komt uit op 0 diensten met een volledige configuratie tegen 6 met een
+   ontbrekende sleutel. De zes SLEUTEL-blokkades staan dus alle zes nog. Dat is
+   een gemeten uitkomst en geen aanname — en zij kan omslaan: zet iemand de
+   sleutel, dan wordt de sonde van die regel onwaar en meldt de poort hem als
+   tegenstrijdig.
+
+   WAT HIER UITDRUKKELIJK NIET GEBEURT. De twee BESLUIT-gaten raken A1, en DEEL
+   A van deze opdracht neemt A1. Of §3 die twee posten laat vervallen is een
+   uitspraak over een directiebesluit en niet over code; zij staan daarom met
+   `besluit_nu_genomen_in` gemarkeerd en ONGEWIJZIGD, zodat het pakket dat DEEL
+   A bezit erover beslist. Zelf herclassificeren zou hier een gok als meting
+   laten lezen.
+   ========================================================================== */
+
+export const BLOKKADESOORTEN = Object.freeze({
+  SLEUTEL: { sleutel: 'SLEUTEL', meet_de_omgeving: true },
+  JURIDISCH: { sleutel: 'JURIDISCH', meet_de_omgeving: false },
+  STRUCTUREEL: { sleutel: 'STRUCTUREEL', meet_de_omgeving: false },
+  BESLUIT: { sleutel: 'BESLUIT', meet_de_omgeving: false },
+});
+
+export const EXTERN_HERCONTROLE = {
+  /* ── de zes waar §6 werkelijk iets te zeggen heeft ─────────────────────── */
+  'G-6c382d4b': { soort: 'SLEUTEL', variabelen: ['RAPPORT_EP_ONLINE_SLEUTEL'] },
+  'G-af4edfb2': { soort: 'SLEUTEL', variabelen: ['RESEND_API_KEY'] },
+  'G-928e2b06': {
+    /* DE NAMEN ZIJN GEMETEN EN NIET GERADEN, en de eerste poging was fout. Ik
+       schreef hier `CRM_LEAD_URL` en `CRM_API_SLEUTEL` op; gemeten in
+       api/adapters/crm.js staan er `LEAD_EINDPUNT`, `LEAD_STATUS_EINDPUNT`,
+       `LEAD_SITE`, `LEAD_QA_HEADER`, `CRM_MODUS` en `PUBLIEKE_BASIS`. Met de
+       geraden namen had deze sonde "blokkade staat" gemeld op twee variabelen
+       die niemand ooit zet — een geloofwaardig fout antwoord, en precies de
+       val die in deze repository vijf keer een veldnaam heeft gekost. */
+    soort: 'SLEUTEL',
+    variabelen: ['LEAD_EINDPUNT', 'LEAD_STATUS_EINDPUNT'],
+    alternatief: 'de testadapter van api/adapters/crm.js is de voorgeschreven werkwijze zolang '
+      + 'CRM_MODUS niet op live mag; dat is een toegestaan alternatief voor de keten, niet voor de '
+      + 'lees- en verwijderroutes die dit gat vraagt',
+  },
+  'G-2ba3e154': { soort: 'SLEUTEL', variabelen: ['INTEL_GSC_CLIENT_EMAIL', 'INTEL_GSC_PRIVATE_KEY', 'INTEL_GSC_SITE_URL'] },
+  'G-d573064f': { soort: 'SLEUTEL', variabelen: ['INTEL_GA4_PROPERTY_ID', 'INTEL_GA4_CLIENT_EMAIL', 'INTEL_GA4_PRIVATE_KEY'] },
+  'G-482ef1a1': {
+    soort: 'SLEUTEL',
+    variabelen: ['CRM_MODUS'],
+    omgekeerd: true,
+    alternatief: 'deze variabele MAG niet op live staan. De meting is hier dus omgekeerd: de '
+      + 'blokkade staat zolang hij NIET gezet is, en zou hij gezet zijn dan is dat een overtreding '
+      + 'en geen opgeheven blokkade',
+  },
+
+  /* ── de rotatie: geen sleutel maar een bevoegdheid ─────────────────────── */
+  'G-85313b6c': {
+    soort: 'BESLUIT',
+    variabelen: [],
+    grond: 'de oude sleutel intrekken vraagt productiebevoegdheid; het runbook '
+      + '(scripts/release/rotatie.mjs) bestaat en de handeling is uitgesloten. §37C noemt dit '
+      + 'letterlijk als geldige stopgrond',
+  },
+
+  /* ── tien juridische: een sleutel geeft geen toestemming ───────────────── */
+  'G-fa98f951': { soort: 'JURIDISCH', variabelen: [] },
+  'G-73f10fd4': { soort: 'JURIDISCH', variabelen: [] },
+  'G-e5dbf0c4': { soort: 'JURIDISCH', variabelen: [] },
+  'G-83154abb': { soort: 'JURIDISCH', variabelen: [] },
+  'G-916e0009': { soort: 'JURIDISCH', variabelen: [] },
+  'G-88ac259d': { soort: 'JURIDISCH', variabelen: [] },
+  'G-ef0cf441': { soort: 'JURIDISCH', variabelen: [] },
+  'G-47eebacd': { soort: 'JURIDISCH', variabelen: [] },
+  'G-a1ef9e4d': { soort: 'JURIDISCH', variabelen: [] },
+  'G-b56f2cc8': { soort: 'JURIDISCH', variabelen: [] },
+
+  /* ── drie structureel onbereikbaar ─────────────────────────────────────── */
+  'G-ed41bc5e': { soort: 'STRUCTUREEL', variabelen: [] },
+  'G-0a8beace': { soort: 'STRUCTUREEL', variabelen: [] },
+  'G-b1341325': { soort: 'STRUCTUREEL', variabelen: [] },
+
+  /* ── twee besluiten, en DEEL A neemt A1 ────────────────────────────────── */
+  'G-fa3833fe': {
+    soort: 'BESLUIT',
+    variabelen: [],
+    besluit_nu_genomen_in: '§3 A1',
+    grond: '§3 kiest projectspecifieke prijzen en verbiedt het publiceren van interne prijsstaffels '
+      + 'en het introduceren van onbevestigde landelijke standaardprijzen. Of de zestien posten op '
+      + 'ONTBREEKT daarmee VERVALLEN of juist als "goedgekeurde interne calculatieparameters" van '
+      + '§3 niveau 3 moeten worden vastgesteld, is een uitspraak over dat besluit. Dit pakket meet '
+      + 'gaten; het pakket dat DEEL A bezit beslist dit',
+  },
+  'G-a31824b2': {
+    soort: 'BESLUIT',
+    variabelen: [],
+    besluit_nu_genomen_in: '§5 A3',
+    grond: 'de 349 hero-CTA\'s van de regio-as naar /aanvraag verleggen is een commercieel besluit '
+      + 'over de conversieroute van een hele as. §5 vraagt per pagina "een contextspecifieke '
+      + 'commerciële vervolgstap" en verbiedt massale publicatie van dunne pagina\'s, wat op die '
+      + 'as raakt; de routekeuze zelf staat er niet in. Ongewijzigd, met de verwijzing erbij',
+  },
+};
+
+/* ============================================================================
+   DE AFLEIDING — DE ZES STAPPEN VAN §11, PER GAT
+   ========================================================================== */
+
+/** Draait een sonde van deze module. Alleen voor de eigen afdruk en toets. */
+export function draaiEigenSonde(sonde, omgeving = process.env) {
+  if (!sonde) return null;
+  const fn = SONDESOORTEN_EXTRA_11[sonde.soort];
+  if (!fn) return undefined; /* `undefined` = deze module kent de soort niet */
+  try { return fn({ ...sonde, omgeving }); } catch { return null; }
+}
+
+/**
+ * De zes stappen die §11 opsomt, per gat, met een drietallige uitslag per stap.
+ *
+ * `functionaliteit` is de stap waar dit misgaat en zij is AFGELEID uit de
+ * klasse én de sonde, niet uit de sonde alleen. De sondeconventie zegt `true` =
+ * de regel staat nog; voor een AANTOONBAAR_OPGELOST betekent dat WERKT en voor
+ * een open regel juist WERKT_NIET. Eén van die twee lezingen weglaten zou de
+ * helft van de 47 omdraaien.
+ */
+export function stappen({ gat, klasse, pakket, sonde, sonde_uitslag, toets, dubbel_met }) {
+  const g = REGISTER.gaten.find((x) => x.id === gat) ?? null;
+  const padBestaat = sonde && sonde.pad ? existsSync(resolve(WORTEL, sonde.pad)) : null;
+
+  let functionaliteit = 'NIET_GEMETEN';
+  if (sonde_uitslag !== null && sonde_uitslag !== undefined) {
+    const positief = klasse === 'AANTOONBAAR_OPGELOST';
+    functionaliteit = (positief ? sonde_uitslag : !sonde_uitslag) ? 'WERKT' : 'WERKT_NIET';
+  }
+
+  return {
+    /* 1 · de oorspronkelijke requirement */
+    requirement: g ? g.requirements : null,
+    /* 2 · het implementatiepakket waaraan hij was overgedragen */
+    pakket: pakket ?? null,
+    /* 3 · is de wijziging geïntegreerd? Gemeten aan het bestand waarin de
+       meting kijkt: bestaat het in deze boom, dan is er iets om te meten. */
+    geintegreerd: padBestaat,
+    /* 4 · werkt de functionaliteit? */
+    functionaliteit,
+    /* 5 · het acceptatiebewijs, en of het bestaat */
+    acceptatiebewijs: toets ?? null,
+    acceptatiebewijs_bestaat: toets ? existsSync(resolve(WORTEL, toets)) : null,
+    /* 6 · is er in DIT pakket iets hersteld? Nee, en dat hoort er te staan. */
+    hersteld_in_dit_pakket: false,
+    verwijzing: dubbel_met ?? null,
+  };
+}
+
+export function reconcilieer({ omgeving = process.env } = {}) {
+  const extern = Object.entries(EXTERN_HERCONTROLE).map(([gat, r]) => {
+    const soort = BLOKKADESOORTEN[r.soort] ?? null;
+    const sonde = r.variabelen.length ? { soort: 'SLEUTEL_ONTBREEKT', variabelen: r.variabelen } : null;
+    const gemeten = draaiEigenSonde(sonde, omgeving);
+    /* DE OMGEKEERDE LEZING STAAT APART. Bij G-482ef1a1 is "de variabele staat
+       er niet" juist de blokkade die moet blijven staan; bij de andere vijf is
+       het de blokkade die kan vervallen. Dezelfde meting, twee betekenissen —
+       en zij door elkaar halen zou een overtreding als vooruitgang laten lezen. */
+    let stand;
+    if (gemeten === null || gemeten === undefined) stand = 'NIET_GEMETEN_LANGS_DEZE_WEG';
+    else if (r.omgekeerd) stand = gemeten ? 'BLOKKADE_STAAT' : 'OVERTREDING_GEMETEN';
+    else stand = gemeten ? 'BLOKKADE_STAAT' : 'TOEGANG_BESTAAT_AL';
+    return {
+      gat,
+      soort: r.soort,
+      meet_de_omgeving: soort ? soort.meet_de_omgeving : null,
+      aantal_variabelen: r.variabelen.length,
+      stand,
+      ...(r.alternatief ? { alternatief: r.alternatief } : {}),
+      ...(r.besluit_nu_genomen_in ? { besluit_nu_genomen_in: r.besluit_nu_genomen_in } : {}),
+    };
+  });
+
+  const herclassificeerd = Object.entries(HERCLASSIFICATIE).map(([gat, r]) => ({ gat, naar: r.klasse }));
+
+  const perStand = Object.create(null);
+  for (const r of extern) perStand[r.stand] = (perStand[r.stand] || 0) + 1;
+  const perSoort = Object.create(null);
+  for (const r of extern) perSoort[r.soort] = (perSoort[r.soort] || 0) + 1;
+
+  /* ── de controles die DEZE module verouderd maken ──────────────────────── */
+
+  /* Een herclassificatie naar een stand die §11 niet kent, zou het hele punt
+     van deze module ongedaan maken. */
+  const geen_eindstand = herclassificeerd
+    .filter((r) => !isEindstand(r.naar))
+    .map((r) => `${r.gat} → ${r.naar}`);
+
+  /* Een herclassificatie van een gat dat niet was overgedragen. */
+  const buiten_de_overdracht = [
+    ...Object.keys(HERCLASSIFICATIE).filter((g) => !BELEGD_BIJ_OPLEVERING.includes(g))
+      .map((g) => `${g} is geherclassificeerd en stond niet op de overdracht`),
+    ...Object.keys(SONDE_ERBIJ).filter((g) => !BELEGD_BIJ_OPLEVERING.includes(g))
+      .map((g) => `${g} krijgt een sonde en stond niet op de overdracht`),
+  ];
+
+  /* Een id dat in het gatenregister niet bestaat. */
+  const alleIds = new Set(REGISTER.gaten.map((g) => g.id));
+  const onbekend_gat = [
+    ...BELEGD_BIJ_OPLEVERING, ...Object.keys(EXTERN_HERCONTROLE),
+  ].filter((g) => !alleIds.has(g));
+
+  /* Een DUBBEL zonder verwijzing is wat §11 uitdrukkelijk niet toestaat. */
+  const dubbel_zonder_verwijzing = Object.entries(HERCLASSIFICATIE)
+    .filter(([, r]) => r.klasse === 'DUBBEL' && !alleIds.has(r.dubbel_met))
+    .map(([g, r]) => `${g} → ${r.dubbel_met ?? 'GEEN'}`);
+
+  /* Een sleutelmeting op een blokkade die geen sleutel heeft, of omgekeerd. */
+  const soortdrift = extern
+    .filter((r) => (r.aantal_variabelen > 0) !== (BLOKKADESOORTEN[r.soort]?.meet_de_omgeving === true))
+    .map((r) => `${r.gat}: soort ${r.soort} met ${r.aantal_variabelen} variabele(n)`);
+
+  /* Een blokkade die bij meting is VERVALLEN hoort niet stil extern te blijven
+     heten. Dit is de lijst die §11 wil zien, en op 5 december is zij leeg. */
+  const toegang_bestaat_al = extern
+    .filter((r) => r.stand === 'TOEGANG_BESTAAT_AL')
+    .map((r) => `${r.gat} — de sleutel staat in de omgeving; dit gat is niet extern meer`);
+
+  /* En de andere kant: een variabele die gezet is terwijl zij dat niet mag. */
+  const overtreding = extern
+    .filter((r) => r.stand === 'OVERTREDING_GEMETEN')
+    .map((r) => `${r.gat} — een variabele staat gezet die niet gezet mag worden`);
+
+  return {
+    overgedragen: BELEGD_BIJ_OPLEVERING.length,
+    herclassificeerd: herclassificeerd.length,
+    sonde_erbij: Object.keys(SONDE_ERBIJ).length,
+    naar_eindstand: herclassificeerd.filter((r) => isEindstand(r.naar)).length,
+    extern_hercontroleerd: extern.length,
+    per_blokkadesoort: perSoort,
+    per_stand: perStand,
+    eindstanden_11: Object.keys(EINDSTANDEN_11),
+    geen_eindstand,
+    buiten_de_overdracht,
+    onbekend_gat,
+    dubbel_zonder_verwijzing,
+    soortdrift,
+    toegang_bestaat_al,
+    overtreding,
+    extern,
+    rijen: Object.entries(HERCLASSIFICATIE).map(([gat, r]) => ({ gat, ...r })),
+  };
+}
+
+export const FOUTLIJSTEN = Object.freeze([
+  'geen_eindstand', 'buiten_de_overdracht', 'onbekend_gat',
+  'dubbel_zonder_verwijzing', 'soortdrift', 'toegang_bestaat_al', 'overtreding',
+]);
+
+export function verouderd(uitslag) {
+  return FOUTLIJSTEN.some((k) => (uitslag[k] ?? []).length > 0);
+}
+
+/* ───────────────────────────────── stand ───────────────────────────────── */
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const u = reconcilieer();
+  if (process.argv.includes('--json')) {
+    console.log(JSON.stringify(u, null, 2));
+  } else {
+    console.log(`§11 · ${u.overgedragen} overgedragen gaten, ${u.herclassificeerd} van klasse `
+      + `veranderd op een meting van deze sessie\n`);
+    console.log('DE VIER EINDSTANDEN DIE §11 TOESTAAT');
+    for (const [k, wat] of Object.entries(EINDSTANDEN_11)) console.log(`  ${k.padEnd(22)} ${wat}`);
+    console.log('\nHERCLASSIFICEERD — met de stappen die DIT bestand kan meten');
+    /* STAP 4 STAAT HIER NIET, en dat is geen weglating maar een grens. De
+       sondesoorten CODE, CODE_STRIKT, TEKST en de rest horen bij
+       `../verantwoording.mjs`, en die module importeert deze — de andere
+       richting zou een kring maken. Stap 4 wordt daar dus uitgevoerd, voor alle
+       303 regels tegelijk, en niet hier half nagebouwd. Een tweede
+       implementatie naast een bestaande wordt de zwakste. */
+    for (const r of u.rijen) {
+      const s = stappen({ ...r, sonde_uitslag: undefined });
+      const bewijs = s.acceptatiebewijs
+        ? `${s.acceptatiebewijs}${s.acceptatiebewijs_bestaat ? '' : '  ← BESTAAT NIET'}`
+        : 'de sonde zelf';
+      console.log(`  ${r.gat}  →  ${r.klasse.padEnd(22)} ${(r.sonde?.pad ?? '').padEnd(46)}`
+        + `${s.geintegreerd === false ? ' PAD BESTAAT NIET' : ''}`);
+      console.log(`              req ${(s.requirement ?? []).join(', ')}`);
+      console.log(`              bewijs ${bewijs}`);
+    }
+    console.log('\n  Stap 4 ("werkt de functionaliteit?") wordt voor alle 303 regels tegelijk');
+    console.log('  uitgevoerd in docs/strategisch-dossier/verantwoording.mjs, waar de sondesoorten');
+    console.log('  staan. Hier nabouwen zou een tweede meting naast een bestaande zetten.');
+    console.log(`\n  ${u.sonde_erbij} gaten droegen geen sonde en hebben er nu een:`);
+    for (const g of Object.keys(SONDE_ERBIJ)) console.log(`   · ${g}`);
+    console.log(`\nDE 22 EXTERNE, HERCONTROLEERD (§11 laatste regel, §6)`);
+    for (const [k, n] of Object.entries(u.per_blokkadesoort)) console.log(`  ${String(n).padStart(3)}  ${k}`);
+    console.log('  per uitkomst:');
+    for (const [k, n] of Object.entries(u.per_stand)) console.log(`   ${String(n).padStart(3)}  ${k}`);
+    for (const r of u.extern.filter((x) => x.besluit_nu_genomen_in)) {
+      console.log(`  ${r.gat} raakt een besluit dat DEEL A nu neemt (${r.besluit_nu_genomen_in}) — ONGEWIJZIGD gelaten`);
+    }
+    for (const naam of FOUTLIJSTEN) {
+      const lijst = u[naam] ?? [];
+      if (!lijst.length) continue;
+      console.log(`\n${naam.replace(/_/g, ' ').toUpperCase()} (${lijst.length}):`);
+      for (const x of lijst) console.log(`   ${x}`);
+    }
+    console.log(`\nEINDOORDEEL RECONCILIATIE = ${verouderd(u) ? 'VEROUDERD' : 'PASS'}`);
+  }
+  if (verouderd(u)) process.exitCode = 1;
+}
