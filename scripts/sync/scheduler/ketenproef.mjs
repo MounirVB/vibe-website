@@ -87,8 +87,20 @@ export const SCHAKEL = {
 export const NAAD_SEO = 'NAAD: `scripts/seo/pseo/entiteiten.mjs` leest de gecommitte kopieën via '
   + '`laadGemeenten()` en `laadBewijsregister()` zonder padargument. Een bronversie uit de '
   + 'versieopslag van de scheduler bereikt de kandidatenlijst daarom NIET; de lijst wordt wel per '
-  + 'cyclus herberekend en aan de gewijzigde bronnen gebonden. Dichten vraagt één injectiepunt in '
-  + '`entiteiten.mjs` — dat bestand valt buiten `scripts/sync/` en is hier niet aangeraakt.';
+  + 'cyclus herberekend en aan de gewijzigde bronnen gebonden. '
+  /* HET GETAL IS OP 5 DECEMBER 2026 NAGEMETEN EN BIJGESTELD. Hier stond
+     "dichten vraagt ÉÉN injectiepunt", en dat was een schatting. Gemeten met
+     `grep -n` op dat bestand: VIER aanroepen zonder padargument —
+     `laadGemeenten()` op r104 en `laadBewijsregister()` op r349, r716 en r874.
+     De weg ernaartoe bestaat al: `alleKandidaten(opties)` geeft zijn opties
+     door aan `alleEntiteiten(opties)`, dus er is geen nieuwe parameterketen
+     nodig; wat er moet gebeuren is die opties tot aan die vier aanroepen
+     doorgeven. Een te laag genoemd aantal werk laat een naad kleiner lijken
+     dan hij is, en dan wordt hij ingepland als een regel. */
+  + 'Dichten vraagt dat de vier aanroepen zonder padargument in `entiteiten.mjs` '
+  + '(`laadGemeenten()` r104, `laadBewijsregister()` r349/r716/r874) hun register uit de meegegeven '
+  + 'opties halen; `alleKandidaten(opties)` geeft die al door aan `alleEntiteiten(opties)`. '
+  + 'Dat bestand valt buiten `scripts/sync/` en is hier niet aangeraakt.';
 
 /* ===================================================== de drie mutaties */
 
