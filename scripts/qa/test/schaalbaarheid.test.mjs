@@ -34,11 +34,27 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const BRON = readFileSync(join(WORTEL, 'scripts', 'qa', 'schaalbaarheid.mjs'), 'utf8');
 const CODE = BRON.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const POORT = 4299;
+/* ============================================================================
+   GEEN VASTE POORT MEER, EN DAAROM GEEN `--poort`
+   ----------------------------------------------------------------------------
+   HIER STOND `const POORT = 4299`. Op deze machine draaien ongeveer
+   vijfenvijftig werkbomen van deze repository, en twee die deze toets naast
+   elkaar draaien vragen dan dezelfde poort. Wat er dan gebeurde, is gemeten op
+   5 december 2026: onze eigen ontwikkelserver kreeg EADDRINUSE en stierf, de
+   proef kreeg 200 van de VREEMDE server, liep volledig door en schreef een
+   dossier met `GEMETEN 4/12` — met p50/p90/p95 over tien geografische queries
+   die een ander proces had geantwoord.
+
+   `scripts/qa/schaalbaarheid.mjs` vraagt het besturingssysteem nu zelf een
+   vrije poort als er geen `--poort` is, en erkent een antwoord pas als een
+   opstelling wanneer ONS EIGEN kindproces meldt dat het daar luistert. Deze
+   toets geeft daarom geen poort meer op en leest uit het dossier wélke poort
+   het is geworden en op wiens gezag.
+   ========================================================================== */
 let uit;
 
 before(() => {
-  const r = spawnSync('node', ['scripts/qa/schaalbaarheid.mjs', '--licht', '--json', '--poort', String(POORT)], {
+  const r = spawnSync('node', ['scripts/qa/schaalbaarheid.mjs', '--licht', '--json'], {
     cwd: WORTEL, encoding: 'utf8', timeout: 900000,
   });
   const tekst = r.stdout || '';
@@ -68,12 +84,41 @@ describe('de twaalf onderdelen van §65', () => {
     'Authority-producten',
   ];
 
-  test('de proef draait en levert een leesbare uitkomst', () => {
+  test('de proef draait en levert een leesbare uitkomst — van DEZE run', () => {
     const pad = join(WORTEL, 'uitvoer', 'schaalbaarheid', 'schaalbaarheid.json');
     assert.ok(uit.json, `geen JSON uit de proef. stderr: ${uit.stderr}`);
     const inhoud = JSON.parse(readFileSync(pad, 'utf8'));
+    /* HET DOSSIER STAAT OP EEN VAST PAD. Twee proeven in dezelfde werkboom
+       schrijven dus hetzelfde bestand, en dan zou deze toets de uitkomst van
+       een andere run kunnen keuren zonder dat te merken. De poort komt per run
+       van het besturingssysteem en staat in BEIDE: op stdout van deze
+       spawnSync, en in het bestand. */
+    assert.equal(inhoud.opstelling?.poort, uit.json.poort,
+      `het dossier op schijf draagt poort ${inhoud.opstelling?.poort} en deze run meldde `
+      + `${uit.json.poort}; dan is het bestand van een andere run`);
+    assert.equal(inhoud.opstelling?.server_pid, uit.json.server_pid,
+      'het dossier op schijf hoort bij een ander serverproces dan deze run heeft gestart');
     assert.equal(inhoud.onderdelen.length, 12);
     uit.inhoud = inhoud;
+  });
+
+  test('het dossier zegt WELKE server is gemeten en op wiens gezag', () => {
+    /* Zonder dit stond er een `basis` in het dossier zonder dat iets zei of die
+       server van deze proef was. Met een bezette poort was hij dat niet, en dan
+       staan er kwantielen van een ander proces in een dossier. */
+    const o = uit.inhoud.opstelling;
+    assert.ok(o, 'het dossier draagt geen opstelling');
+    assert.equal(typeof o.poort, 'number');
+    assert.ok(o.poort > 0, `geen bruikbare poort in het dossier: ${o.poort}`);
+    assert.equal(o.poort_gevraagd, null,
+      'deze toets geeft geen poort op; het dossier beweert dat er een is gevraagd');
+    assert.equal(o.poort_gekozen_door, 'BESTURINGSSYSTEEM');
+    assert.ok((o.poort_waarom || '').length > 20, `de reden is te kort: "${o.poort_waarom}"`);
+    assert.equal(typeof o.server_pid, 'number', 'het dossier zegt niet welk proces is gemeten');
+    assert.match(o.eigen_server_waarom || '', /eigen server/,
+      'het dossier zegt niet dat de gemeten server onze eigen was');
+    assert.match(uit.inhoud.basis, new RegExp(`127\\.0\\.0\\.1:${o.poort}$`),
+      'de `basis` en de gekozen poort spreken elkaar tegen');
   });
 
   test('alle twaalf onderdelen komen voor', () => {

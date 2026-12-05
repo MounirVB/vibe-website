@@ -2,7 +2,12 @@
 /* ============================================================================
    SCHAALBAARHEID — de twaalf onderdelen van §65, met de acht grootheden
    ----------------------------------------------------------------------------
-     node scripts/qa/schaalbaarheid.mjs [--poort 4250] [--json] [--licht]
+     node scripts/qa/schaalbaarheid.mjs [--poort <nr>] [--json] [--licht]
+
+   ZONDER `--poort` VRAAGT ZIJ HET BESTURINGSSYSTEEM EEN VRIJE POORT. Dat is
+   geen gemak: er draaien ongeveer vijfenvijftig werkbomen van deze repository
+   op deze machine, en een vaste poort betekent dat twee proeven elkaars server
+   meten. `--poort` blijft een VERZOEK en geen bevel — zie `kiesPoort()`.
 
    §65 noemt TWAALF onderdelen die onder gecontroleerde lokale belasting moeten
    worden getest, en ACHT grootheden die per onderdeel moeten worden gemeten:
@@ -27,6 +32,14 @@
    meerdere processen, een echte netwerklatentie en de snelheidsgrenzen van de
    bronnen.
 
+   DE PROEF MEET HAAR EIGEN SERVER, EN DAT MOEST WORDEN AFGEDWONGEN. Gemeten op
+   5 december 2026 met een vreemde server op de gevraagde poort: onze eigen
+   ontwikkelserver kreeg EADDRINUSE en stierf, `wachtTotLuistert()` vroeg `/`,
+   kreeg 200 van die VREEMDE server en de proef liep door — exitcode 0, een
+   dossier op schijf met `GEMETEN 4/12`, p50/p90/p95 over tien geografische
+   queries die een ander proces had geantwoord, en nergens een woord dat de
+   gemeten server niet de onze was. Zie `kiesPoort()` en `wachtTotLuistert()`.
+
    HET GEHEUGEN WORDT TWEEMAAL GEMETEN, en het eerste getal is met opzet een
    ONDERGRENS. `ps -o rss= -p <pid>` op de PID die dit script zelf heeft
    gestart, geeft het eigen serverproces; de PDF-stap start daar een browser
@@ -35,6 +48,7 @@
    werkbomen van deze repository op deze machine.
    ========================================================================== */
 import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
 import {
   mkdtempSync, mkdirSync, readdirSync, statSync, existsSync, readFileSync, writeFileSync,
 } from 'node:fs';
@@ -56,8 +70,6 @@ const argv = process.argv.slice(2);
 const vlag = (n, d) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d : argv[i + 1]; };
 const ALS_JSON = argv.includes('--json');
 const LICHT = argv.includes('--licht');
-const POORT = Number(vlag('poort', 4250));
-const BASIS = `http://127.0.0.1:${POORT}`;
 const GEDULD_MS = Number(vlag('geduld', 300000));
 
 const uit = (s = '') => { if (!ALS_JSON) console.log(s); };
@@ -362,6 +374,112 @@ function mapBytes(wortel) {
 }
 
 /* ----------------------------------------------------------------------------
+   DE POORT — EEN VERZOEK, GEEN BEVEL
+   ----------------------------------------------------------------------------
+   HIER STOND `Number(vlag('poort', 4250))` EN DAARMEE WAS DE POORT EEN AANNAME.
+   Op deze machine draaien ongeveer vijfenvijftig werkbomen van deze
+   repository, en `scripts/qa/test/schaalbaarheid.test.mjs` vroeg altijd
+   dezelfde 4299. Twee proeven naast elkaar vragen dan dezelfde poort, en wat
+   er dan gebeurt is GEMETEN op 5 december 2026 met een vreemde server op die
+   poort:
+
+     onze eigen ontwikkelserver          EADDRINUSE, proces weg
+     `wachtTotLuistert()` vroeg `/`      200 — van de VREEMDE server
+     de proef                            liep door, exitcode 0
+     het dossier                         `GEMETEN 4/12`, basis 127.0.0.1:<bezet>
+     onderdeel 4                         n=10 met p50/p90/p95 van een ander proces
+     onderdeel 3, 5, 6 en 8              `geen beheersleutel` — want die schreef
+                                         de vreemde server in ZIJN opslagmap
+     geheugen bij de start               null — onze PID bestond niet meer
+
+   DIE VIER ONDERDELEN ZIJN PRECIES DE VIER die de meting van 5 december als
+   `GEEN METING — geen beheersleutel` meldde. Dat is toen aan een race tussen
+   luisteren en het schrijven van de sleutel toegeschreven (zie B12 lager in
+   dit bestand), en de wachtlus die daaruit volgde blijft nuttig — maar een
+   bezette poort geeft hetzelfde beeld en wordt door geen enkele wachtlus
+   opgelost.
+
+   TWEE DINGEN ZIJN DAAROM VERANDERD. Hier: de poort wordt bij het
+   besturingssysteem OPGEHAALD in plaats van aangenomen, en `--poort` is een
+   verzoek dat wordt ingewilligd als de poort vrij is. Bij
+   `wachtTotLuistert()`: de opstelling geldt pas als ONZE EIGEN server meldt dat
+   hij op die poort luistert.
+-------------------------------------------------------------------------- */
+
+/**
+ * Bindt 127.0.0.1:`poort` kort en zegt of dat lukte. `0` vraagt het
+ * besturingssysteem er een vrije.
+ *
+ * DE ENIGE BETROUWBARE PROEF IS BINDEN. Een vraag aan `/` op die poort meet of
+ * er IEMAND luistert en niet of wij er terecht kunnen; een vreemde server die
+ * `connection refused` geeft op `/` kan de poort nog steeds bezet houden.
+ */
+function bindProef(poort) {
+  return new Promise((klaar) => {
+    const s = createServer();
+    s.on('error', (e) => klaar({ vrij: false, poort: null, code: e.code || 'ONBEKEND' }));
+    s.listen(poort, '127.0.0.1', () => {
+      const p = s.address().port;
+      s.close(() => klaar({ vrij: true, poort: p, code: null }));
+    });
+  });
+}
+
+/**
+ * De poort waarop deze proef haar eigen server zet, met de reden erbij.
+ *
+ * DRIE UITKOMSTEN, en zij staan alle drie in het dossier:
+ *   VERZOEK             `--poort` is gegeven en die poort was vrij
+ *   BESTURINGSSYSTEEM   geen `--poort`, of de gevraagde was bezet
+ *   GEEN                het besturingssysteem gaf er geen — dan is er niets
+ *                       te meten en dat moet opvallen
+ */
+async function kiesPoort(gevraagd) {
+  const g = Number.isFinite(gevraagd) && gevraagd > 0 ? Math.floor(gevraagd) : null;
+  if (g !== null) {
+    const p = await bindProef(g);
+    if (p.vrij) {
+      return {
+        poort: g, gevraagd: g, gekozen_door: 'VERZOEK',
+        waarom: `de gevraagde poort ${g} was vrij`,
+      };
+    }
+    const vervanger = await bindProef(0);
+    if (!vervanger.vrij) {
+      return {
+        poort: null, gevraagd: g, gekozen_door: 'GEEN',
+        waarom: `poort ${g} is bezet (${p.code}) en het besturingssysteem gaf geen vervanger `
+          + `(${vervanger.code}); er is geen poort om op te meten`,
+      };
+    }
+    return {
+      poort: vervanger.poort, gevraagd: g, gekozen_door: 'BESTURINGSSYSTEEM',
+      waarom: `poort ${g} is bezet (${p.code}) — op deze machine draaien tientallen werkbomen van `
+        + `deze repository; het besturingssysteem gaf ${vervanger.poort} in plaats daarvan`,
+    };
+  }
+  const vrij = await bindProef(0);
+  if (!vrij.vrij) {
+    return {
+      poort: null, gevraagd: null, gekozen_door: 'GEEN',
+      waarom: `het besturingssysteem gaf geen vrije poort (${vrij.code}); er is geen poort om op te meten`,
+    };
+  }
+  return {
+    poort: vrij.poort, gevraagd: null, gekozen_door: 'BESTURINGSSYSTEEM',
+    waarom: `geen --poort gevraagd; het besturingssysteem gaf ${vrij.poort}`,
+  };
+}
+
+const POORTKEUZE = await kiesPoort(argv.includes('--poort') ? Number(vlag('poort', null)) : null);
+if (POORTKEUZE.poort === null) {
+  console.error(`de proef kan niet starten: ${POORTKEUZE.waarom}`);
+  process.exit(1);
+}
+const POORT = POORTKEUZE.poort;
+const BASIS = `http://127.0.0.1:${POORT}`;
+
+/* ----------------------------------------------------------------------------
    DE OPSTELLING
 -------------------------------------------------------------------------- */
 const OPSLAG = mkdtempSync(join(tmpdir(), 'vibe-schaal-'));
@@ -380,19 +498,93 @@ const ENV = {
 const server = spawn('node', ['scripts/dev-server.mjs', '--poort', String(POORT)], {
   cwd: WORTEL, env: ENV, stdio: ['ignore', 'pipe', 'pipe'],
 });
-let serverUit = '';
-server.stdout.on('data', (d) => { serverUit += d; });
-server.stderr.on('data', (d) => { serverUit += d; });
+/* STDOUT EN STDERR APART, en dat is hier een voorwaarde en geen opmaak. De
+   LUISTERMELDING van onze eigen server komt op stdout; een EADDRINUSE van Node
+   komt op stderr en draagt diezelfde `127.0.0.1:<poort>` in zijn tekst. Eén
+   gezamenlijke buffer zou de foutmelding laten doorgaan voor de
+   luistermelding. */
+let serverStdout = '';
+let serverStderr = '';
+let serverGestopt = null;
+server.stdout.on('data', (d) => { serverStdout += d; });
+server.stderr.on('data', (d) => { serverStderr += d; });
+server.on('exit', (code, signaal) => { serverGestopt = { code, signaal }; });
+const serverUit = () => serverStdout + serverStderr;
 const opruimen = () => { try { server.kill('SIGTERM'); } catch { /* al weg */ } };
 process.on('SIGINT', () => { opruimen(); process.exit(130); });
 
+/**
+ * De stand van ONZE EIGEN opstelling, als functie en niet als waarde.
+ *
+ * `wachtTotLuistert()` wacht, en in die tijd verandert deze stand: het
+ * serverproces kan sterven en de luistermelding kan nog komen. Een waarde die
+ * één keer wordt doorgegeven, bevriest precies wat er moet worden afgewacht.
+ */
+function eigenOpstelling() {
+  return {
+    gestopt: serverGestopt,
+    /* ALLEEN ONZE EIGEN STDOUT. `scripts/dev-server.mjs` drukt de WERKELIJK
+       gebonden poort af (`server.address().port`), dus deze regel is het bewijs
+       dat ONZE server die poort heeft — geen vraag aan het netwerk, die
+       iedereen kan beantwoorden. */
+    meldtOnzePoort: new RegExp(`127\\.0\\.0\\.1:${POORT}\\b`).test(serverStdout),
+  };
+}
+
+/**
+ * Wacht tot ONZE EIGEN server luistert.
+ *
+ * ================= DIT IS DE BEVINDING, EN ZIJ IS GEMETEN =================
+ * Hier stond één vraag: `fetch(BASIS + '/')`, en elke 200 was goed. Met een
+ * vreemde server op de gevraagde poort — twee werkbomen die dezelfde proef
+ * draaien is genoeg — stierf onze eigen server op EADDRINUSE, antwoordde de
+ * vreemde met 200, en liep de hele proef door op diens keten. Exitcode 0, een
+ * dossier met `GEMETEN 4/12` en tien kwantielen van een ander proces.
+ *
+ * EEN ANTWOORD OP EEN POORT IS GEEN IDENTITEIT. Er zijn nu DRIE voorwaarden,
+ * en de eerste twee gaan over ons eigen kindproces:
+ *   1. ons serverproces leeft nog — is het weg, dan stopt de proef METEEN met
+ *      de uitvoer van dat proces als reden, in plaats van een vreemde te meten;
+ *   2. ons serverproces heeft op zijn EIGEN stdout gemeld dat het op deze poort
+ *      luistert;
+ *   3. en dan pas: er komt een antwoord op `/`.
+ *
+ * DE UITKOMST IS EEN OORDEEL MET EEN REDEN en niet `true`/`false`: een
+ * opstelling die niet komt, hoort te zeggen WELKE van de drie voorwaarden het
+ * was. `false` dwong de aanroeper de laatste 600 tekens serveruitvoer af te
+ * drukken en de lezer te laten raden.
+ * ======================================================================== */
 async function wachtTotLuistert(ms = 30000) {
   const eind = Date.now() + ms;
+  let laatste = 'onze eigen server heeft nog niet gemeld dat hij luistert';
   while (Date.now() < eind) {
-    try { if ((await fetch(`${BASIS}/`, { signal: AbortSignal.timeout(2000) })).status) return true; } catch { /* nog niet */ }
+    const stand = eigenOpstelling();
+    if (stand.gestopt) {
+      return {
+        ok: false,
+        waarom: `ONS EIGEN SERVERPROCES IS GESTOPT (exitcode ${stand.gestopt.code}, signaal `
+          + `${stand.gestopt.signaal}) voordat het meldde dat het op ${POORT} luisterde. Wie op `
+          + 'die poort wél antwoordt, is een ander proces en wordt niet gemeten',
+      };
+    }
+    if (!stand.meldtOnzePoort) {
+      laatste = `onze eigen server heeft niet gemeld dat hij op 127.0.0.1:${POORT} luistert`;
+    } else {
+      try {
+        const a = await fetch(`${BASIS}/`, { signal: AbortSignal.timeout(2000) });
+        if (a.status) {
+          return {
+            ok: true,
+            waarom: `onze eigen server meldt 127.0.0.1:${POORT} op zijn eigen stdout en antwoordt `
+              + `met HTTP ${a.status}`,
+          };
+        }
+        laatste = 'een antwoord zonder status';
+      } catch (e) { laatste = e.message; }
+    }
     await wacht(200);
   }
-  return false;
+  return { ok: false, waarom: `binnen ${ms} ms geen eigen opstelling: ${laatste}` };
 }
 
 async function haal(pad, opties = {}) {
@@ -461,6 +653,30 @@ function verdeel(pogingen) {
   const geweigerd = pogingen.filter((x) => x.uitkomst === UITKOMST.GEMOTIVEERD_GEWEIGERD);
   const fout = pogingen.filter((x) => x.uitkomst === UITKOMST.FOUT);
   return { geslaagd, geweigerd, fout, totaal: pogingen.length };
+}
+
+/**
+ * Hoe vaak elke HTTP-status voorkwam, als `{ '200': 7, '429': 3 }`.
+ *
+ * ================== EEN FOUT ZONDER CODE IS GEEN METING ==================
+ * GEMETEN OP 5 DECEMBER 2026, in een volle ronde van deze proef: onderdeel 4
+ * meldde `n=0 totaal=10 fouten=10 foutpercentage 100` met als enige toelichting
+ * `uitkomsten {}` — de verdeling werd uitsluitend over de GESLAAGDE antwoorden
+ * gemaakt, dus zij was leeg precies wanneer zij nodig was. Dezelfde tien
+ * verzoeken los op een verse server gaven tien keer 200 in 145–510 ms.
+ *
+ * Een foutpercentage van honderd zonder statuscode laat de lezer kiezen tussen
+ * een stukke keten, een begrenzer die aansloeg en een bron die niet antwoordde
+ * — en die drie vragen een ander besluit. `0` is hier een eigen code: dan is er
+ * geen antwoord geweest.
+ * ======================================================================== */
+function statusverdeling(pogingen) {
+  const uitk = {};
+  for (const p of pogingen) {
+    const k = String(p.status ?? 0);
+    uitk[k] = (uitk[k] || 0) + 1;
+  }
+  return uitk;
 }
 
 let beheersleutel = null;
@@ -825,10 +1041,16 @@ onderdeel(4, 'geografische queries (adresoplossing)', async () => {
   const goed = r.filter((x) => x.status === 200);
   const uitkomsten = {};
   for (const x of goed) { const u = x.json?.uitkomst || '?'; uitkomsten[u] = (uitkomsten[u] || 0) + 1; }
+  /* DE STATUSSEN VAN ALLE TIEN EN NIET ALLEEN VAN DE GESLAAGDE. Zonder deze
+     regel stond er bij tien mislukkingen `uitkomsten {}` en was de oorzaak
+     onvindbaar; zie `statusverdeling()`. */
+  const statussen = statusverdeling(r);
   return {
     ...grootheden(goed.map((x) => x.ms), { fouten: r.length - goed.length, totaal: r.length }),
     eenheid: 'ms per adresvraag',
-    extra: `uitkomsten ${JSON.stringify(uitkomsten)}; vier adressen afgewisseld`,
+    statusverdeling: statussen,
+    extra: `uitkomsten ${JSON.stringify(uitkomsten)}; HTTP ${JSON.stringify(statussen)}; `
+      + 'vier adressen afgewisseld',
   };
 }, { naarBuiten: 1, toelichting: 'één verzoek per adresvraag naar de PDOK-locatieserver, tenzij uit de cache' });
 
@@ -1054,8 +1276,13 @@ uit('externe bron. Per onderdeel staat hoeveel verzoeken naar buiten gaan.');
 if (LICHT) uit('--licht: alle aantallen gehalveerd.');
 uit('');
 
-if (!await wachtTotLuistert()) {
-  uit(`de opstelling luistert niet binnen 30 seconden:\n${serverUit.slice(-600)}`);
+const OPSTELLING = await wachtTotLuistert();
+if (!OPSTELLING.ok) {
+  /* OP STDERR EN NIET VIA `uit()`. Met `--json` zwijgt `uit()`, en dan verliet
+     deze proef het toneel met exitcode 1 zonder één woord over waarom. */
+  console.error(`de opstelling is niet van ons: ${OPSTELLING.waarom}`);
+  console.error(`poortkeuze: ${POORTKEUZE.waarom}`);
+  console.error(`uitvoer van ons eigen serverproces:\n${serverUit().slice(-600)}`);
   opruimen();
   process.exit(1);
 }
@@ -1078,6 +1305,13 @@ if (!await wachtTotLuistert()) {
    niets over schaalbaarheid zegt. Er wordt daarom kort gewacht, en een
    uitblijvende sleutel draagt nu een reden van betekenis in plaats van twee
    woorden.
+
+   EN DE RACE WAS NIET DE ENIGE OORZAAK VAN DAT BEELD. Een BEZETTE poort geeft
+   exact dezelfde vier onderdelen zonder sleutel — de sleutel wordt dan door een
+   vreemde server in diens eigen opslagmap geschreven — en geen wachtlus lost
+   dat op. Die kant is gemeten en gerepareerd bij `kiesPoort()` hierboven. Deze
+   wachtlus blijft staan voor het geval dat zij werkelijk dekt: onze eigen
+   server luistert, maar heeft de sleutel nog niet weggeschreven.
 -------------------------------------------------------------------------- */
 const sleutelbestand = join(OPSLAG, 'beheersleutel.txt');
 {
@@ -1096,6 +1330,8 @@ const GEEN_SLEUTEL = 'de ontwikkelserver heeft binnen tien seconden geen beheers
 const geheugenVoor = rssKb(server.pid);
 const opslagVoor = mapBytes(OPSLAG);
 uit(`opstelling     ${BASIS}  (PID ${server.pid})`);
+uit(`poort          ${POORTKEUZE.gekozen_door} — ${POORTKEUZE.waarom}`);
+uit(`eigen server   ${OPSTELLING.waarom}`);
 uit(`opslag         ${OPSLAG}`);
 uit(`geheugen voor  ${geheugenVoor === null ? 'niet te meten' : `${nf(Math.round(geheugenVoor / 1024))} MB RSS`}`);
 uit('');
@@ -1358,6 +1594,18 @@ if (ALS_JSON) {
   mkdirSync(dirname(pad), { recursive: true });
   const inhoud = {
     basis: BASIS,
+    /* WELKE SERVER ER IS GEMETEN, en op wiens gezag. Zonder dit stond er een
+       `basis` in het dossier zonder dat iets zei of die server van deze proef
+       was; met een bezette poort was hij dat niet. */
+    opstelling: {
+      poort: POORT,
+      poort_gevraagd: POORTKEUZE.gevraagd,
+      poort_gekozen_door: POORTKEUZE.gekozen_door,
+      poort_waarom: POORTKEUZE.waarom,
+      server_pid: server.pid,
+      eigen_server_waarom: OPSTELLING.waarom,
+      opslag: OPSLAG,
+    },
     licht: LICHT,
     geheugen_bij_start_mb: geheugenVoor === null ? null : Number((geheugenVoor / 1024).toFixed(1)),
     geheugen_bij_start_grootheid: 'RSS van het serverproces ALLEEN — een ONDERGRENS',
@@ -1366,7 +1614,15 @@ if (ALS_JSON) {
     samenvatting: { gemeten, niet_van_toepassing: nvt, niet_gemeten: niet, totaal: 12 },
   };
   writeFileSync(pad, `${JSON.stringify(inhoud, null, 2)}\n`);
-  console.log(JSON.stringify({ geschreven: pad, ...inhoud.samenvatting }, null, 2));
+  /* DE POORT GAAT MEE NAAR STDOUT, en dat is geen opsmuk. Het dossier staat op
+     een VAST pad; twee proeven in dezelfde werkboom schrijven dus hetzelfde
+     bestand. Wie dat bestand leest, kan zo nagaan of het van ZIJN run is — de
+     poort is per run uniek omdat het besturingssysteem hem uitdeelt. Zonder dit
+     veld leest een toets het dossier van een andere run zonder dat te kunnen
+     merken, en dat is dezelfde fout als een vreemde server meten. */
+  console.log(JSON.stringify({
+    geschreven: pad, poort: POORT, server_pid: server.pid, ...inhoud.samenvatting,
+  }, null, 2));
 }
 
 opruimen();

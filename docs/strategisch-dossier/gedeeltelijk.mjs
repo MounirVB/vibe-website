@@ -476,10 +476,30 @@ export const CLASSIFICATIE = {
     gemeten_in_deze_sessie: false,
   },
   'ACC-05': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'de schaalbaarheidsmeting is gedraaid en de reparaties die zij aanwijst zijn niet '
-      + 'doorgevoerd, met de reden per stuk in reviewbevindingen.md',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond was juist op het moment dat hij werd geschreven en is '
+      + 'weggenomen. Hij zei dat de reparaties die de schaalbaarheidsreview van §66 aanwijst niet '
+      + 'waren doorgevoerd; nagemeten op de code zijn alle zes hoofdzaken uit het bewijsveld en '
+      + 'alle zeven HOGE bevindingen over de betrouwbaarheid van de meting nu geimplementeerd — de '
+      + 'vier onvalideerde wachtrijgrenzen (één lezer grensUitOmgeving() met boven- EN ondergrens), '
+      + 'de geheugenmeting over de procesboom naast de ondergrens, de gemeten_weg van onderdeel 2, '
+      + 'de begrensde opruiming, de afkapping die zichzelf meldt en het kwantielvoorbehoud dat niet '
+      + 'meer aan n < 20 hangt. Daar kwamen deze sessie drie gemeten defecten bij die niemand had '
+      + 'aangewezen: de proef mat een server die zij niet had gestart (bezette poort, GEMETEN 4/12 '
+      + 'met exitcode 0), een mislukking droeg haar statuscode niet, en de NAAD-toets op de '
+      + 'procesboom haalde zijn drempel met `ps` in plaats van met het kleinkind. Alle drie '
+      + 'gerepareerd met een regressietoets die zonder de reparatie aantoonbaar faalt.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/qa/schaalbaarheid.mjs --licht --json gedraaid op 5 december 2026: '
+      + 'GEMETEN 10/12, 1 NIET VAN TOEPASSING (er is geen database), 1 NIET GEMETEN met reden '
+      + '(de SEO-bouw schrijft gecommitte HTML in de wortel), foutpercentage 0 op alle tien, '
+      + 'herstel GEREED in 2.023 ms, piek procesboom 1.210,8 MB tegen 203,3 MB voor het '
+      + 'serverproces alleen over 45 bemonsteringen. scripts/qa/test/schaalbaarheid.test.mjs 19/19 '
+      + 'en scripts/qa/test/schaalbaarheid-instrument.test.mjs 40/40; de hele map '
+      + 'scripts/qa/test/ 193/193. Negatieve proeven: met de pre-reparatiebron faalt het '
+      + 'instrument 28/3/9-geannuleerd, en een boomOnder() die alleen de eerste laag kinderen telt '
+      + 'komt door de OUDE NAAD-toets heen (1/1 PASS) en valt op de nieuwe om',
   },
   'ACC-06': {
     reden: 'IMPLEMENTATIE',
