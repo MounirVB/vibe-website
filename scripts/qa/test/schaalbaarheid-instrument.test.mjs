@@ -25,7 +25,9 @@
    of heet zij anders, dan faalt deze toets met die reden — een toets die zijn
    eigen aanknopingspunt kwijt is, mag niet groen worden.
    ========================================================================== */
-import { test, describe, before } from 'node:test';
+import {
+  test, describe, before, after,
+} from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -50,9 +52,13 @@ const CODE = BRON.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
  * functie af op 58 tekens — de toets viel om met een syntaxfout in plaats van
  * met een bevinding. De haakjes worden daarom eerst gebalanceerd, en pas daarna
  * begint het LICHAAM.
+ *
+ * `async` HOORT ERBIJ. Zonder `(?:async )?` vond deze regexp alleen de
+ * synchrone functies, en dan is een `async function` niet te toetsen zonder
+ * haar na te typen — precies wat de kop van dit bestand verbiedt.
  */
 function functietekst(naam) {
-  const m = new RegExp(`(?:^|\\n)function ${naam}\\s*\\(`).exec(CODE);
+  const m = new RegExp(`(?:^|\\n)(?:async )?function ${naam}\\s*\\(`).exec(CODE);
   if (!m) return null;
   const begin = m.index + (m[0].startsWith('\n') ? 1 : 0);
   let haakjes = 0;
@@ -197,12 +203,43 @@ describe('B2 · de geheugenmeting kent de procesboom en noemt de PID-waarde een 
        Hier wordt dezelfde vorm nagebouwd met processen die deze toets ZELF
        start: één kind dat één kleinkind start. Geen zoekopdracht op een naam,
        geen vreemde PID.
+
+       ════ HET KLEINKIND WORDT BIJ NAAM GENOEMD ═══════════════════════════
+       GEMETEN DEFECT IN DEZE TOETS ZELF, op 5 december 2026 op basis 009d9864.
+       De voorwaarde was `boom.length >= 3` met als toelichting "verwacht werden
+       dit proces, het kind en het kleinkind". Die drempel wordt ook zonder
+       kleinkind gehaald, want `spawnSync('ps', …)` is op het moment van meten
+       ZELF een kindproces van dit proces en staat in zijn eigen uitvoer.
+       Nagemeten, tien milliseconden na het starten van het kind — dus voordat
+       het kleinkind kon bestaan:
+
+           zonder eigen kind   boom.length = 2   [node, ps]
+           met kind, 10 ms     boom.length = 3   [node, ps, node]
+
+       De toets ging dus groen op de eerste momentopname (21 ms) en heeft het
+       kleinkind nooit gezien. Een toets die zijn eigen naam niet waarmaakt,
+       bewaakt niets.
+
+       HET KLEINKIND MELDT NU ZIJN EIGEN PID op de stdout van het kind, en er
+       wordt gewacht tot precies DIE PID in de boom staat. En de twee processen
+       leven lang genoeg dat de wachtlus geen stopwatch is: het meetbare feit is
+       dat de PID in de boom staat, niet dat hij er binnen een bepaalde tijd is.
        ==================================================================== */
     const { spawn } = await import('node:child_process');
+    /* VIJFTIG SECONDEN, ruim langer dan de wachtlus hieronder. Met vier
+       seconden hing het van machinelast af of de boom er nog stond op het
+       moment van meten, en dat is een stopwatch als eis. Beide processen
+       worden hieronder op hun EIGEN PID weer opgeruimd. */
     const kind = spawn(process.execPath, ['-e',
       'const {spawn}=require("node:child_process");'
-      + 'spawn(process.execPath,["-e","setTimeout(()=>{},4000)"],{stdio:"ignore"});'
-      + 'setTimeout(()=>{},4000);'], { stdio: 'ignore' });
+      + 'const k=spawn(process.execPath,["-e","setTimeout(()=>{},50000)"],{stdio:"ignore"});'
+      + 'process.stdout.write("KLEINKIND "+k.pid+"\\n");'
+      + 'setTimeout(()=>{},50000);'], { stdio: ['ignore', 'pipe', 'ignore'] });
+    let kleinkindPid = null;
+    kind.stdout.on('data', (d) => {
+      const m = /KLEINKIND (\d+)/.exec(String(d));
+      if (m) kleinkindPid = Number(m[1]);
+    });
     try {
       /* WACHTEN TOT DE BOOM ER IS en niet één momentopname nemen: een toets die
          meet voordat het kleinkind bestaat, is intermitterend en leert de lezer
@@ -230,19 +267,38 @@ describe('B2 · de geheugenmeting kent de procesboom en noemt de PID-waarde een 
 
          De tabel wordt daarom BEWAARD en beide getallen komen eruit. */
       let tabel = null;
-      const tot = Date.now() + 8000;
+      const tot = Date.now() + 20000;
       while (Date.now() < tot) {
         tabel = ontleedPs(psNu());
         boom = boomOnder(process.pid, tabel);
-        if (boom.length >= 3) break;
+        /* DE DRIE DIE ERTOE DOEN, bij PID en niet op aantal: dit proces, het
+           kind en het kleinkind. `ps` zelf mag erbij staan — maar hij mag de
+           voorwaarde niet vullen. */
+        if (kleinkindPid
+          && boom.some((p) => p.pid === kind.pid)
+          && boom.some((p) => p.pid === kleinkindPid)) break;
         await new Promise((k) => { setTimeout(k, 150); });
       }
-      assert.ok(boom.length >= 3,
-        `de boom onder dit proces draagt ${boom.length} proces(sen); verwacht werden dit proces, `
-        + 'het kind en het kleinkind');
-      assert.ok(boom.some((p) => p.pid === kind.pid), 'het eigen kindproces zit niet in de boom');
+      assert.ok(kleinkindPid, 'het kindproces heeft de PID van zijn kleinkind niet gemeld');
+      assert.ok(boom.some((p) => p.pid === kind.pid),
+        `het eigen kindproces (${kind.pid}) zit niet in de boom: `
+        + `${boom.map((p) => `${p.pid}/${p.naam}`).join(' ')}`);
+      assert.ok(boom.some((p) => p.pid === kleinkindPid),
+        `het KLEINKIND (${kleinkindPid}) zit niet in de boom; dan telt de boommeting alleen de `
+        + `eerste laag kinderen: ${boom.map((p) => `${p.pid}/${p.naam}`).join(' ')}`);
+      assert.ok(boom.some((p) => p.pid === process.pid), 'de boom telt zijn eigen wortel niet mee');
 
       const boomKb = boom.reduce((a, p) => a + p.rss_kb, 0);
+      /* EN HET KLEINKIND ZIT OOK IN HET GETAL, niet alleen in de lijst. De
+         eerste versie van deze toets telde de kilobytes van een boom waarin het
+         kleinkind nooit was gevonden; dan is de som een som van iets anders. */
+      const eigenDrie = [process.pid, kind.pid, kleinkindPid]
+        .map((pid) => tabel.get(pid)?.rssKb ?? 0);
+      assert.ok(eigenDrie.every((kb) => kb > 0),
+        `niet alle drie de eigen processen dragen een RSS in dezelfde momentopname: ${eigenDrie}`);
+      assert.ok(boomKb >= eigenDrie.reduce((a, b) => a + b, 0),
+        `de boom telt ${boomKb} kB terwijl dit proces, het kind en het kleinkind er samen al `
+        + `${eigenDrie.reduce((a, b) => a + b, 0)} kB dragen`);
       const alleenDezePid = tabel.get(process.pid)?.rssKb ?? 0;
       assert.ok(alleenDezePid > 0, 'het RSS van de eigen PID staat niet in dezelfde momentopname');
       assert.ok(boomKb > alleenDezePid,
@@ -255,9 +311,13 @@ describe('B2 · de geheugenmeting kent de procesboom en noemt de PID-waarde een 
          voor deze PID geeft, en dat is tijdonafhankelijk. */
       assert.ok(rssKb(process.pid) > 0, 'rssKb() geeft geen positief getal voor de eigen PID');
     } finally {
-      /* ALLEEN DE PID DIE DEZE TOETS ZELF HEEFT GESTART. Het kleinkind loopt
-         zelf af; er draaien tientallen werkbomen op deze machine. */
+      /* ALLEEN DE PID'S DIE DEZE TOETS ZELF HEEFT GESTART, en nooit een
+         patroon: er draaien tientallen werkbomen van deze repository op deze
+         machine. Het kleinkind leeft vijftig seconden en moet dus apart op zijn
+         EIGEN, gemelde PID worden opgeruimd — een kleinkind dat blijft hangen
+         zou de volgende meting vervuilen. */
       try { kind.kill('SIGTERM'); } catch { /* al weg */ }
+      if (kleinkindPid) { try { process.kill(kleinkindPid, 'SIGTERM'); } catch { /* al weg */ } }
     }
   });
 
@@ -574,5 +634,212 @@ describe('B11 · de momentopname op de onderdeelgrens', () => {
       'de uitvoer legt niet uit dat het grensgetal een momentopname is');
     assert.match(BRON, /is geen piek: het zware/,
       'er staat niet bij dat een momentopname op de grens geen piek is');
+  });
+});
+
+/* ==========================================================================
+   B13 · DE PROEF MEET HAAR EIGEN SERVER, OP EEN POORT DIE ZIJ HEEFT GEKREGEN
+   --------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026 met een vreemde server op de gevraagde poort —
+   twee werkbomen die deze proef naast elkaar draaien is genoeg, en er staan er
+   ongeveer vijfenvijftig op deze machine:
+
+     onze eigen ontwikkelserver      EADDRINUSE, proces weg
+     `wachtTotLuistert()` vroeg `/`  200 — van de VREEMDE server
+     de proef                        liep volledig door, exitcode 0
+     het dossier                     `GEMETEN 4/12`, basis op de bezette poort
+     onderdeel 4                     n=10, p50/p90/p95 van een ANDER proces
+     onderdeel 3, 5, 6 en 8          `geen beheersleutel` — de vreemde server
+                                     schreef die in ZIJN eigen opslagmap
+     geheugen bij de start           null; onze PID bestond niet meer
+
+   TWEE LAGEN, en zij dekken elk een andere helft. `kiesPoort()` zorgt dat de
+   poort wordt GEKREGEN in plaats van aangenomen; `wachtTotLuistert()` zorgt dat
+   een antwoord op die poort pas een opstelling is als ONS EIGEN kindproces
+   meldt dat het daar luistert. De eerste voorkomt de botsing, de tweede maakt
+   dat een botsing nooit stil een meting wordt.
+   ======================================================================== */
+describe('B13 · de poort wordt gekregen, niet aangenomen', () => {
+  let bindProef; let kiesPoort;
+  before(async () => {
+    const { createServer } = await import('node:net');
+    bindProef = uitDeBron('bindProef', { createServer });
+    kiesPoort = uitDeBron('kiesPoort', { bindProef });
+  });
+
+  /** Een poort die ECHT bezet is, met de luisteraar erbij om weer op te ruimen. */
+  const bezetEenPoort = async () => {
+    const { createServer } = await import('node:net');
+    const s = createServer();
+    await new Promise((k) => { s.listen(0, '127.0.0.1', k); });
+    return { poort: s.address().port, sluit: () => new Promise((k) => s.close(k)) };
+  };
+
+  test('een bezette poort is niet vrij, en een gekregen poort wel', async () => {
+    /* GEEN VAST POORTNUMMER IN DEZE TOETS. Een toets die 4299 bezet maakt om
+       te bewijzen dat 4299 bezet kan zijn, botst zelf met de werkboom ernaast.
+       Het besturingssysteem wijst er een aan en die wordt bezet gemaakt. */
+    const bezet = await bezetEenPoort();
+    try {
+      assert.equal((await bindProef(bezet.poort)).vrij, false,
+        `poort ${bezet.poort} is bezet door deze toets en wordt toch vrij gemeld`);
+      const gekregen = await bindProef(0);
+      assert.equal(gekregen.vrij, true, `het besturingssysteem gaf geen vrije poort: ${gekregen.code}`);
+      assert.ok(gekregen.poort > 0, 'een gekregen poort is geen positief getal');
+    } finally { await bezet.sluit(); }
+  });
+
+  test('DE BEVINDING · een bezette poort levert een ANDERE poort, met de reden erbij', async () => {
+    const bezet = await bezetEenPoort();
+    try {
+      const k = await kiesPoort(bezet.poort);
+      assert.notEqual(k.poort, bezet.poort,
+        `de proef zou haar server op de bezette poort ${bezet.poort} zetten; daar luistert een `
+        + 'ander proces, en dat proces werd gemeten');
+      assert.equal(k.gevraagd, bezet.poort, 'het dossier verliest welke poort was gevraagd');
+      assert.equal(k.gekozen_door, 'BESTURINGSSYSTEEM');
+      assert.match(k.waarom, new RegExp(`\\b${bezet.poort}\\b`),
+        'de reden noemt de bezette poort niet, dus is niet na te gaan wat er is gebeurd');
+      /* En de vervanger is werkelijk te binden. Een getal dat niemand heeft
+         gebonden, is een aanname. */
+      assert.equal((await bindProef(k.poort)).vrij, true,
+        `de gekozen vervanger ${k.poort} is zelf niet te binden`);
+    } finally { await bezet.sluit(); }
+  });
+
+  test('zonder verzoek vraagt zij het besturingssysteem er een', async () => {
+    const k = await kiesPoort(null);
+    assert.equal(k.gevraagd, null);
+    assert.equal(k.gekozen_door, 'BESTURINGSSYSTEEM');
+    assert.ok(k.poort > 0, `geen bruikbare poort: ${JSON.stringify(k)}`);
+    assert.ok((k.waarom || '').length > 20, `de reden is te kort om iets te betekenen: "${k.waarom}"`);
+  });
+
+  test('een VRIJE gevraagde poort wordt ingewilligd — `--poort` blijft werken', async () => {
+    /* `scripts/oplevering.mjs` vraagt 4289 en `oplevering-consistentie.test.mjs`
+       eist dat elke meting een EIGEN poort vraagt. Dat verzoek moet dus worden
+       ingewilligd zolang de poort vrij is; anders is de reparatie een
+       versoepeling van een andere eis. */
+    const vrij = await bindProef(0);
+    const k = await kiesPoort(vrij.poort);
+    assert.equal(k.poort, vrij.poort, 'een vrije gevraagde poort wordt niet ingewilligd');
+    assert.equal(k.gekozen_door, 'VERZOEK');
+  });
+
+  test('het dossier zegt op welke poort is gemeten en op wiens gezag', () => {
+    for (const veld of ['poort_gevraagd', 'poort_gekozen_door', 'poort_waarom', 'eigen_server_waarom']) {
+      assert.match(CODE, new RegExp(veld),
+        `het dossier draagt geen \`${veld}\`; dan staat er een \`basis\` zonder dat iets zegt of `
+        + 'die server van deze proef was');
+    }
+  });
+});
+
+describe('B13 · een antwoord op een poort is geen identiteit', () => {
+  let wachtTotLuistert;
+  /** De stand die de toets aan de gewraakte functie voorschotelt. */
+  let stand;
+  let stub; let BASIS;
+
+  before(async () => {
+    const { createServer } = await import('node:http');
+    /* EEN ECHTE VREEMDE SERVER, en geen nabootsing van `fetch`. De bevinding
+       gaat erover dat een ANDER proces 200 geeft; dat moet hier ook een ander
+       proces zijn — of in elk geval een echte HTTP-server die deze proef niet
+       heeft gestart. */
+    stub = createServer((_, res) => { res.writeHead(200); res.end('vreemde server'); });
+    await new Promise((k) => { stub.listen(0, '127.0.0.1', k); });
+    BASIS = `http://127.0.0.1:${stub.address().port}`;
+    wachtTotLuistert = uitDeBron('wachtTotLuistert', {
+      /* `eigenOpstelling` is met opzet een FUNCTIE en geen waarde: de stand
+         verandert terwijl er wordt gewacht. */
+      eigenOpstelling: () => stand,
+      POORT: stub.address().port,
+      BASIS,
+      wacht: (ms) => new Promise((k) => { setTimeout(k, ms); }),
+    });
+  });
+
+  after(() => { stub.close(); });
+
+  test('de vreemde server antwoordt werkelijk met 200 — anders meet deze toets niets', async () => {
+    const a = await fetch(`${BASIS}/`);
+    assert.equal(a.status, 200, 'de opgezette vreemde server antwoordt niet; dan bewijst het '
+      + 'vervolg van deze suite niets');
+  });
+
+  test('DE BEVINDING · ons serverproces is weg, de poort antwoordt 200: GEEN opstelling', async () => {
+    /* Dit is de vorm waarin het gebeurde: EADDRINUSE, ons proces weg, en een
+       ander proces dat 200 geeft. Vóór de reparatie gaf `wachtTotLuistert()`
+       hier `true` terug en liep de hele proef op de keten van dat andere
+       proces. */
+    stand = { gestopt: { code: 1, signaal: null }, meldtOnzePoort: false };
+    const r = await wachtTotLuistert(5000);
+    assert.equal(r.ok, false,
+      'een 200 van een proces dat deze proef niet heeft gestart, geldt nog als opstelling');
+    assert.match(r.waarom, /EIGEN SERVERPROCES IS GESTOPT/,
+      `de reden zegt niet dat ons eigen proces weg was: "${r.waarom}"`);
+  });
+
+  test('ons proces leeft, maar meldde nooit deze poort: ook geen opstelling', async () => {
+    /* De tweede helft van dezelfde race: het exitbericht kan NA het eerste
+       antwoord komen. Dan is de enige vraag die telt of ONS kindproces zelf
+       heeft gemeld dat het hier luistert. */
+    stand = { gestopt: null, meldtOnzePoort: false };
+    const r = await wachtTotLuistert(600);
+    assert.equal(r.ok, false, 'een 200 zonder dat onze eigen server deze poort meldde, geldt als opstelling');
+    assert.match(r.waarom, new RegExp(`\\b${stub.address().port}\\b`),
+      `de reden noemt de poort niet: "${r.waarom}"`);
+  });
+
+  test('en als onze eigen server de poort WEL meldt, komt de opstelling er', async () => {
+    /* Zonder deze toets zou een functie die altijd `ok: false` teruggeeft de
+       twee hierboven halen, en dan meet de proef nooit meer iets. */
+    stand = { gestopt: null, meldtOnzePoort: true };
+    const r = await wachtTotLuistert(5000);
+    assert.equal(r.ok, true, `de eigen opstelling wordt niet erkend: ${r.waarom}`);
+    assert.match(r.waarom, /HTTP 200/, 'de reden draagt de statuscode van het antwoord niet');
+  });
+});
+
+/* ==========================================================================
+   B14 · EEN FOUT ZONDER CODE IS GEEN METING
+   --------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026 in een volle ronde: onderdeel 4 meldde
+   `n=0 totaal=10 fouten=10 foutpercentage 100` met als enige toelichting
+   `uitkomsten {}`. Die verdeling werd uitsluitend over de GESLAAGDE antwoorden
+   gemaakt en was dus leeg precies wanneer zij nodig was. Dezelfde tien
+   verzoeken los op een verse server gaven tien keer 200 in 145–510 ms.
+   ======================================================================== */
+describe('B14 · een mislukking draagt haar statuscode', () => {
+  let statusverdeling;
+  before(() => { statusverdeling = uitDeBron('statusverdeling'); });
+
+  test('de verdeling gaat over ALLE pogingen, niet alleen de geslaagde', () => {
+    const v = statusverdeling([
+      { status: 200 }, { status: 200 }, { status: 429 }, { status: 503 }, { status: 429 },
+    ]);
+    assert.deepEqual(v, { 200: 2, 429: 2, 503: 1 });
+  });
+
+  test('tien mislukkingen geven een verdeling die NIET leeg is', () => {
+    /* Dit is de bevinding in haar kleinste vorm: nul geslaagde pogingen hoort
+       de meest gevulde verdeling te geven, niet de leegste. */
+    const v = statusverdeling(Array.from({ length: 10 }, () => ({ status: 429 })));
+    assert.deepEqual(v, { 429: 10 });
+    assert.notDeepEqual(v, {}, 'bij tien mislukkingen blijft de verdeling leeg');
+  });
+
+  test('geen antwoord draagt een eigen code en leest niet als een status', () => {
+    /* `haal()` geeft `status: 0` als er geen antwoord kwam. `0` en `200` zijn
+       twee verschillende uitkomsten en mogen niet samenvallen. */
+    assert.deepEqual(statusverdeling([{ status: 0 }, {}, { status: undefined }]), { 0: 3 });
+  });
+
+  test('onderdeel 4 geeft die verdeling door aan het dossier', () => {
+    assert.match(CODE, /statusverdeling: statussen/,
+      'onderdeel 4 draagt zijn statusverdeling niet in het dossier');
+    assert.match(CODE, /statusverdeling\(r\)/,
+      'de verdeling wordt niet over ALLE pogingen van onderdeel 4 gemaakt');
   });
 });
