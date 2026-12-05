@@ -86,8 +86,32 @@ describe('de twee termijnen', () => {
     assert.equal(t.data.dagen, 7);
     assert.equal(t.link.dagen, 7);
     assert.equal(t.data.instelbaar, 'RAPPORT_BEWAARTERMIJN_MS');
-    /* DE ASYMMETRIE IS DE BEVINDING: de data is instelbaar, de link niet. */
-    assert.equal(t.link.instelbaar, null);
+    /* HIER STOND `assert.equal(t.link.instelbaar, null)` MET DE TOELICHTING
+       "DE ASYMMETRIE IS DE BEVINDING". Die toets legde het defect vast als
+       gemeten gedrag, en hij hoorde dus om te draaien toen besluit V11.2 de
+       koppeling legde — anders had hij de reparatie tegengehouden. Nu is de
+       EIS: beide termijnen hebben dezelfde instelbare bron. */
+    assert.equal(t.link.instelbaar, 'RAPPORT_BEWAARTERMIJN_MS');
+  });
+
+  /* DE KOPPELING, GEMETEN ALS KOPPELING EN NIET ALS WAARDE. Zonder instelling
+     geeft de link de standaard; MET een instelling schuift hij mee. Een toets
+     die alleen 7 dagen vastpint, zou ook groen zijn op een link die de
+     instelling negeert. */
+  test('verzet je de bewaartermijn, dan verzet de link mee', () => {
+    const drie = bewaar.termijnen({ omgeving: { RAPPORT_BEWAARTERMIJN_MS: String(3 * 24 * 3600 * 1000) } });
+    assert.equal(drie.data.dagen, 3);
+    assert.equal(drie.link.dagen, 3, 'de verwijzing mag niet langer geldig blijven dan de data bestaat');
+
+    const uur = bewaar.termijnen({ omgeving: { RAPPORT_BEWAARTERMIJN_MS: String(3600_000) } });
+    assert.equal(uur.link.seconden, 3600);
+
+    /* En een onleesbare waarde verkort NIETS: een configuratiefout die elke
+       link direct laat verlopen, is erger dan geen koppeling. */
+    for (const slecht of ['abc', '0', '-5']) {
+      const t = bewaar.termijnen({ omgeving: { RAPPORT_BEWAARTERMIJN_MS: slecht } });
+      assert.equal(t.link.dagen, 7, `'${slecht}' hoort op zeven dagen terug te vallen`);
+    }
   });
 
   /* DEZE TOETS STOND ER EERDER MET TWEE `includes`, EN DAT WAS DE FOUT. Met
@@ -97,23 +121,23 @@ describe('de twee termijnen', () => {
      houd je alleen vast met een VOLLEDIGE vergelijking: wie BT2 er later uit
      haalt of een BT4 toevoegt, krijgt hier een rode toets en niet een stille
      groene. */
-  test('bij één uur staan er DRIE bevindingen, niet twee', () => {
+  test('bij één uur blijft alleen BT3 over, en dat zijn de statische teksten', () => {
     const u = bewaar.toetsTermijnen({ omgeving: { RAPPORT_BEWAARTERMIJN_MS: String(3600_000) } });
-    assert.equal(u.ok, false);
+    /* DEZE TOETS EISTE ['BT1','BT2','BT3'] en dat was de stand VOOR besluit
+       V11.2. Hij hoorde om te draaien toen de koppeling landde: BT1 (de
+       termijnen lopen uiteen) en BT2 (de asymmetrie) kunnen niet meer
+       voorkomen, want de link leest nu dezelfde variabele. De volledige
+       vergelijking blijft — wie de koppeling weghaalt, krijgt hier rood. */
     const codes = u.bevindingen.map((b) => b.code);
-    assert.deepEqual(
-      codes, ['BT1', 'BT2', 'BT3'],
-      'de volledige verzameling, in deze orde — BT2 (de asymmetrie) blijft bij '
-      + 'elke termijn staan en mag in geen opsomming wegvallen',
-    );
+    assert.deepEqual(codes, ['BT3'],
+      'BT1 en BT2 horen weg te zijn door de koppeling; BT3 blijft, want '
+      + 'aanvraag/index.html en de mailadapter kunnen geen termijn afleiden');
+    assert.equal(u.ok, false, 'met een statische tekst die zeven dagen noemt is dit niet in orde');
     /* Elke bevinding moet ook zeggen WAAROM; een code zonder reden is geen
        bevinding maar een label. */
     for (const b of u.bevindingen) {
       assert.ok(b.waarom && b.waarom.length > 20, `${b.code} hoort een reden te dragen`);
     }
-    /* En de drie redenen moeten van elkaar verschillen: één reden die bij drie
-       codes hetzelfde zegt, verbergt twee onbekende oorzaken. */
-    assert.equal(new Set(u.bevindingen.map((b) => b.waarom)).size, 3);
   });
 
   test('een onleesbare waarde valt terug op zeven dagen en zet de termijn NIET uit', () => {
@@ -123,9 +147,14 @@ describe('de twee termijnen', () => {
     }
   });
 
-  test('op de standaardwaarden blijft alleen de asymmetrie over', () => {
+  test('op de standaardwaarden is er geen bevinding meer', () => {
+    /* HIER STOND ['BT2'] — "alleen de asymmetrie blijft over". Besluit V11.2
+       nam die asymmetrie weg, dus hoort deze toets de LEGE verzameling te
+       eisen. Een toets die BT2 blijft verwachten, zou de reparatie als
+       regressie melden. */
     const u = bewaar.toetsTermijnen({ omgeving: {} });
-    assert.deepEqual(u.bevindingen.map((b) => b.code), ['BT2']);
+    assert.deepEqual(u.bevindingen.map((b) => b.code), []);
+    assert.equal(u.ok, true);
   });
 });
 

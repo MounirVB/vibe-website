@@ -46,7 +46,7 @@ import {
 import { join, resolve, sep } from 'node:path';
 
 import { geldigId, STATUS } from '../../../api/rapport/opslag.js';
-import { GELDIG_SECONDEN } from '../../rapport/uitgifte.mjs';
+import { GELDIG_SECONDEN, geldigSecondenVoor } from '../../rapport/uitgifte.mjs';
 
 /* De bestandsnamen die één rapportage op schijf vormt. Uit `opslag.js`
    overgenomen en NIET geïmporteerd — het zijn daar letterlijke strings in
@@ -80,12 +80,17 @@ export function termijnen({ omgeving = process.env } = {}) {
       instelbaar: 'RAPPORT_BEWAARTERMIJN_MS',
       standaard: ruw === undefined || ruw === '',
     },
+    /* DE LINK VOLGT DE DATA SINDS BESLUIT V11.2 (5 december 2026). Hier stond
+       `seconden: GELDIG_SECONDEN` met `instelbaar: null`, en die asymmetrie WAS
+       de bevinding BT2. Zij is weggenomen in de code en niet in dit veld: de
+       functie `geldigSecondenVoor()` leest dezelfde variabele, dus dit veld
+       meet de koppeling en beschrijft haar niet. */
     link: {
-      seconden: GELDIG_SECONDEN,
-      dagen: Number((GELDIG_SECONDEN / 86_400).toFixed(3)),
-      bron: 'scripts/rapport/uitgifte.mjs · GELDIG_SECONDEN',
-      instelbaar: null,
-      standaard: true,
+      seconden: geldigSecondenVoor(omgeving),
+      dagen: Number((geldigSecondenVoor(omgeving) / 86_400).toFixed(3)),
+      bron: 'scripts/rapport/uitgifte.mjs · geldigSecondenVoor()',
+      instelbaar: 'RAPPORT_BEWAARTERMIJN_MS',
+      standaard: geldigSecondenVoor(omgeving) === GELDIG_SECONDEN,
     },
     opruimen: [
       {
@@ -109,7 +114,12 @@ export function toetsTermijnen({ omgeving = process.env } = {}) {
   const b = [];
   const dataSec = t.data.ms / 1000;
 
-  if (dataSec !== t.link.seconden) {
+  /* EEN VERSCHIL KLEINER DAN ÉÉN SECONDE IS GEEN BEVINDING. De vervaltijd in
+     de handtekening staat in HELE seconden en `geldigSecondenVoor()` rondt naar
+     boven af, dus een bewaartermijn van 1.500 ms geeft een link van 2 s. Dat is
+     de resolutie van het formaat en niet een afwijkend beleid; erop melden zou
+     BT1 bij elke niet-ronde millisecondewaarde laten afgaan. */
+  if (Math.abs(dataSec - t.link.seconden) >= 1) {
     b.push({
       code: 'BT1',
       waarom:
@@ -132,13 +142,20 @@ export function toetsTermijnen({ omgeving = process.env } = {}) {
     });
   }
 
-  /* De klanttekst noemt een hard getal. Dat is alleen waar bij de standaard. */
+  /* De klanttekst noemt een hard getal. Dat is alleen waar bij de standaard.
+     SINDS BESLUIT V11.2 IS DE VERLOOPPAGINA HIERUIT GEHAALD: `meldingBij()`
+     leidt het aantal dagen af via `termijnInWoorden()` en noemt dus altijd de
+     werkelijke termijn. Wat overblijft zijn de teksten die NIETS kunnen
+     afleiden omdat zij statisch zijn, en die staan hier bij naam — zodat wie de
+     termijn verzet, weet welke twee bestanden met de hand mee moeten. */
   if (t.data.dagen !== 7) {
     b.push({
       code: 'BT3',
       waarom:
-        `de bewaartermijn staat op ${t.data.dagen} dagen, terwijl de mailtekst en de verlooppagina ` +
-        '"zeven dagen" afdrukken. Een van de twee liegt tegen de aanvrager.',
+        `de bewaartermijn staat op ${t.data.dagen} dagen, terwijl aanvraag/index.html en ` +
+        'api/adapters/mail.js "zeven dagen" als vaste tekst afdrukken. Een van de twee liegt ' +
+        'tegen de aanvrager. De verlooppagina zelf leidt de termijn sinds besluit V11.2 af ' +
+        '(scripts/rapport/uitgifte.mjs · termijnInWoorden) en valt hier niet meer onder.',
     });
   }
 

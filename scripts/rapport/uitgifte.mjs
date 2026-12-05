@@ -44,6 +44,71 @@ export const REDEN = {
 /** Standaard geldigheidsduur. Lang genoeg voor een e-mail, kort genoeg om te verlopen. */
 export const GELDIG_SECONDEN = 7 * 24 * 60 * 60;
 
+/* ============================================================================
+   DE VERWIJZING VERVALT MET DE DATA — BESLUIT V11.2, 5 DECEMBER 2026
+   ----------------------------------------------------------------------------
+   V11 vroeg de directie: *"Of `GELDIG_SECONDEN` dezelfde instelbare bron krijgt
+   als de data."* §8 van de opdracht zegt dat een VEILIGE, OMKEERBARE technische
+   keuze zelf genomen hoort te worden, en deze is dat: zij voegt geen bron toe,
+   zij koppelt een bestaande constante aan een bestaande instelling, en zij maakt
+   de link nooit LANGER geldig dan de gegevens waarnaar hij wijst.
+
+   WAT ER ZONDER DE KOPPELING GEBEURDE, gemeten op 5 december 2026 met
+   `toetsTermijnen()` uit scripts/qa/privacy/bewaarbeleid.mjs:
+
+     RAPPORT_BEWAARTERMIJN_MS niet gezet   → bevinding BT2
+     RAPPORT_BEWAARTERMIJN_MS = 3 dagen    → bevindingen BT1, BT2, BT3
+                                             data 3 dagen · link 7 dagen
+
+   Die drie dagen zijn geen bedachte waarde: de bewaartermijn is met opzet
+   instelbaar, en wie hem verkort, verwacht dat de hele keten meebeweegt. In de
+   oude stand bleef de handtekening vier dagen geldig op een rapportage die al
+   was opgeruimd. De bezoeker kreeg dan VERLOPEN van de OPSLAGLAAG in plaats van
+   van de uitgifte: dezelfde tekst, een andere oorzaak, en dus een verkeerde
+   diagnose bij elke klacht erover.
+
+   DRIE EIGENSCHAPPEN DIE DEZE KOPPELING MOET HEBBEN.
+
+   1. GEEN TWEEDE PARSER. `api/rapport/opslag.js` leest dezelfde variabele via
+      `grensUitOmgeving()` en kapt af op een jaar. Die functie leest
+      `process.env` rechtstreeks en is dus niet te gebruiken voor een
+      meegegeven omgeving — en api/ mag hier niet geïmporteerd worden, want
+      api/ importeert dít bestand. De regels staan daarom hieronder NA en
+      verwijzen naar hun bron, met hetzelfde plafond en dezelfde terugval.
+   2. EEN ONLEESBARE WAARDE VERKORT NIETS. `abc`, een lege string, nul of een
+      negatief getal vallen terug op zeven dagen. Een configuratiefout die
+      stilletjes elke link direct laat verlopen, is erger dan geen koppeling.
+   3. DE STANDAARD BLIJFT DE STANDAARD. Zonder de variabele is de uitkomst
+      exact `GELDIG_SECONDEN`, dus alle bestaande aanroepers en toetsen houden
+      hetzelfde antwoord. De constante blijft bestaan en blijft geëxporteerd;
+      zij is nu de TERUGVAL en niet meer het enige antwoord.
+
+   TERUGDRAAIEN is één regel: geef `maakVerwijzing()` zijn oude standaard
+   `GELDIG_SECONDEN` terug. Dat is de omkeerbaarheid waarop §8 doelt.
+   ========================================================================== */
+
+/** Hetzelfde plafond als `api/rapport/opslag.js · BEWAARTERMIJN_MS`: een jaar. */
+export const GELDIG_SECONDEN_MAX = 365 * 24 * 60 * 60;
+
+/**
+ * De geldigheidsduur van een verwijzing, afgeleid van de bewaartermijn van de
+ * data. Zonder `RAPPORT_BEWAARTERMIJN_MS` is dit `GELDIG_SECONDEN`.
+ *
+ * @param {Record<string,string|undefined>} [omgeving]
+ * @returns {number} seconden, altijd een positief geheel getal
+ */
+export function geldigSecondenVoor(omgeving = process.env) {
+  const ruw = omgeving?.RAPPORT_BEWAARTERMIJN_MS;
+  if (ruw === undefined || ruw === '') return GELDIG_SECONDEN;
+  const ms = Number(ruw);
+  if (!Number.isFinite(ms) || ms <= 0) return GELDIG_SECONDEN;
+  /* Naar boven afronden, niet naar beneden: bij een bewaartermijn van 1.500 ms
+     zou `Math.floor` nul seconden geven, en een verwijzing die bij het maken al
+     verlopen is, is geen korte termijn maar een storing. */
+  const sec = Math.min(Math.ceil(ms / 1000), GELDIG_SECONDEN_MAX);
+  return sec > 0 ? sec : GELDIG_SECONDEN;
+}
+
 /**
  * De ondertekeningssleutel. Uitsluitend uit de omgeving — er is met opzet geen
  * terugval op een vaste waarde. Een ingebakken standaardsleutel is erger dan
@@ -70,8 +135,11 @@ function handtekening(rapportId, vervalt, s) {
  * Maakt een ondertekende verwijzing.
  * @returns {{pad: string, rapport_id: string, vervalt: number} | {fout: string}}
  */
-export function maakVerwijzing(rapportId, { nu = Date.now(), geldigSeconden = GELDIG_SECONDEN, omgeving } = {}) {
+export function maakVerwijzing(rapportId, { nu = Date.now(), geldigSeconden = null, omgeving } = {}) {
   const s = sleutel(omgeving);
+  /* De standaard komt uit de BEWAARTERMIJN en niet meer uit de constante; een
+     aanroeper die zelf een duur meegeeft, houdt die duur. Zie besluit V11.2. */
+  const duur = geldigSeconden == null ? geldigSecondenVoor(omgeving) : geldigSeconden;
   if (!s) {
     return {
       fout: REDEN.GEEN_SLEUTEL,
@@ -79,7 +147,7 @@ export function maakVerwijzing(rapportId, { nu = Date.now(), geldigSeconden = GE
         'Zet hem in de omgevingsconfiguratie van het dashboard, niet in de repository.',
     };
   }
-  const vervalt = Math.floor(nu / 1000) + geldigSeconden;
+  const vervalt = Math.floor(nu / 1000) + duur;
   const sig = handtekening(rapportId, vervalt, s);
   return {
     rapport_id: rapportId,
@@ -115,16 +183,39 @@ export function toetsVerwijzing({ rapportId, t, s: gegeven }, { nu = Date.now(),
   return { ok: true, reden: REDEN.GELDIG, rapport_id: rapportId };
 }
 
+/* De termijn in woorden. Op de standaard geeft dit letterlijk 'zeven dagen',
+   zodat de tekst leest zoals hij altijd las; bij een andere instelling noemt hij
+   het werkelijke aantal in plaats van een getal dat niet meer klopt. Dat is
+   bevinding BT3 uit scripts/qa/privacy/bewaarbeleid.mjs voor de pagina die hem
+   WEL kan afleiden — de statische teksten in aanvraag/index.html en in de
+   mailadapter kunnen dat niet, en die blijven dus onder BT3 staan. */
+const WOORD = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven',
+  'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien'];
+
+export function termijnInWoorden(omgeving = process.env) {
+  const sec = geldigSecondenVoor(omgeving);
+  const dagen = sec / 86_400;
+  if (Number.isInteger(dagen) && dagen >= 1 && dagen < WOORD.length) {
+    return `${WOORD[dagen]} ${dagen === 1 ? 'dag' : 'dagen'}`;
+  }
+  if (sec < 3600) {
+    const min = Math.max(1, Math.round(sec / 60));
+    return `${min} ${min === 1 ? 'minuut' : 'minuten'}`;
+  }
+  if (sec < 86_400) return `${Math.max(1, Math.round(sec / 3600))} uur`;
+  return `${Math.round(dagen)} dagen`;
+}
+
 /**
  * De tekst die een bezoeker te zien krijgt. Een verlopen link is geen fout van
  * de bezoeker, en de tekst hoort dat te weerspiegelen.
  */
-export function meldingBij(reden) {
+export function meldingBij(reden, { omgeving } = {}) {
   switch (reden) {
     case REDEN.VERLOPEN:
       return {
         kop: 'Deze verwijzing is verlopen',
-        tekst: 'Een rapportage blijft zeven dagen opvraagbaar. Daarna vervalt de verwijzing, ' +
+        tekst: `Een rapportage blijft ${termijnInWoorden(omgeving)} opvraagbaar. Daarna vervalt de verwijzing, ` +
           'omdat zij gegevens over een specifiek pand bevat. Vraag gerust een nieuwe aan; ' +
           'de gegevens worden dan opnieuw opgehaald en zijn dus ook actueler.',
         status: 410,
