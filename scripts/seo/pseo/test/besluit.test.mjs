@@ -18,7 +18,7 @@ import { join } from 'node:path';
 
 import {
   STATUS, STATUSVOLGORDE, POORTEN, POORTSTATUS,
-  beslis, beslisAlles, telling, isVrijgegeven, publicatiebesluit,
+  beslis, beslisAlles, telling, isVrijgegeven, waaromNietVrijgegeven, publicatiebesluit,
   p1Vraagbewijs, p2EigenInhoud, p3Kannibalisatie, p4Rapportagedekking,
   p5Conversieweg, p6Uniciteit,
 } from '../besluit.mjs';
@@ -362,14 +362,62 @@ test('GEPUBLICEERD is onbereikbaar zonder een regel van een mens in publicatiebe
   assert.equal(isVrijgegeven(k.route), false);
 });
 
-test('vrijgave vraagt TWEE dingen: een regel van een mens EN een INDEX-route', () => {
+/* ============================================================================
+   DEZE TOETS IS OMGEDRAAID TOEN DE CENTRALE VLAG LANDDE — 5 december 2026
+   ----------------------------------------------------------------------------
+   Hij heette "vrijgave vraagt TWEE dingen" en pinde `isVrijgegeven('nieuws')
+   === true` met de omgeving van het moment. Sinds `scripts/vlaggen.mjs` bestaat
+   zijn het DRIE dingen: een regel van een mens, de stand INDEX, en de centrale
+   vlag `seo_publicatiebatches` — die publiek werkt en daarom standaard UIT
+   staat (PROD-02: "onbedoelde publieke activering is niet mogelijk").
+
+   DE OUDE VORM HIELD DE REPARATIE TEGEN. Hij pinde zijn OMGEVING in plaats van
+   de KOPPELING, en werd daarmee rood door precies de verbetering die hij hoorde
+   te meten. Deze vorm meet de koppeling: zonder vlag X, met vlag Y, met het
+   besluitbestand als constante ertussen.
+   ========================================================================== */
+test('vrijgave vraagt DRIE dingen: een regel van een mens, een INDEX-route EN de centrale vlag', () => {
   const besluit = publicatiebesluit();
   /* `nieuws` staat wél in `vrijgegeven` en is wél INDEX. */
   assert.ok(besluit.vrijgegeven.nieuws, 'de vrijgaveregel voor nieuws is verdwenen');
-  assert.equal(isVrijgegeven('nieuws'), true);
-  /* Een route die niemand heeft vrijgegeven, is niet vrijgegeven — ook niet als
-     hij toevallig bestaat. */
-  assert.equal(isVrijgegeven('contact'), false);
+
+  const oud = process.env.VLAG_SEO_PUBLICATIEBATCHES;
+  try {
+    /* MET de vlag: de twee oude voorwaarden gelden onverkort. */
+    process.env.VLAG_SEO_PUBLICATIEBATCHES = 'aan';
+    assert.equal(isVrijgegeven('nieuws'), true,
+      'met de vlag aan hoort een vrijgegeven INDEX-route vrij te zijn');
+    /* Een route die niemand heeft vrijgegeven, is niet vrijgegeven — ook niet
+       als hij toevallig bestaat en ook niet met de vlag aan. */
+    assert.equal(isVrijgegeven('contact'), false);
+    assert.match(waaromNietVrijgegeven('contact'), /publicatiebesluit\.json/);
+
+    /* ZONDER de vlag: niets is vrij, ook niet wat een mens heeft vrijgegeven. */
+    process.env.VLAG_SEO_PUBLICATIEBATCHES = 'uit';
+    assert.equal(isVrijgegeven('nieuws'), false,
+      'met de vlag uit hoort GEEN enkele route vrij te zijn');
+    assert.match(waaromNietVrijgegeven('nieuws'), /VLAG_SEO_PUBLICATIEBATCHES/,
+      'de reden hoort de variabele te noemen die hem opent');
+
+    /* EN HET BESLUIT IS NIET GEWIST. Een vlag die het bestand zou leegmaken,
+       snijdt de weg terug af. */
+    assert.ok(publicatiebesluit().vrijgegeven.nieuws,
+      'de vlag hoort het besluit van een mens niet weg te halen');
+
+    /* DE STANDAARD IS UIT, en dat is de acceptatie van PROD-02 en geen
+       toevalligheid van deze werkboom. */
+    delete process.env.VLAG_SEO_PUBLICATIEBATCHES;
+    assert.equal(isVrijgegeven('nieuws'), false,
+      'zonder omgevingsvariabele hoort deze publiek werkende vlag UIT te staan');
+
+    /* EN EEN ONLEESBARE WAARDE ZET HEM NIET AAN. `misschien` is geen `aan`. */
+    process.env.VLAG_SEO_PUBLICATIEBATCHES = 'misschien';
+    assert.equal(isVrijgegeven('nieuws'), false,
+      'een onleesbare waarde hoort nooit als aan te lezen');
+  } finally {
+    if (oud === undefined) delete process.env.VLAG_SEO_PUBLICATIEBATCHES;
+    else process.env.VLAG_SEO_PUBLICATIEBATCHES = oud;
+  }
 });
 
 test('geen enkele kandidaat van de pilot bereikt GEPUBLICEERD', () => {

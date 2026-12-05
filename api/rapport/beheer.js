@@ -36,6 +36,7 @@ import { laad as laadIntegratiestaat } from './integratiestaat.js';
 import { KLASSEVOLGORDE, KLASSELABEL } from '../../scripts/rapport/kansen/assen.mjs';
 import * as netbeheerders from '../../scripts/rapport/netbeheerder-intelligence.mjs';
 import { laadTerreinregister, samenvatting as terreinsamenvatting } from '../../scripts/rapport/bedrijventerreinen/index.mjs';
+import { alleStanden, staatAan, weigering } from '../../scripts/vlaggen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 /** De wortel van de repository, vanaf dit bestand geteld. */
@@ -85,6 +86,24 @@ function leesSleutel(req) {
  */
 export function sleutelgrendel(sleutel = sleutelUitOmgeving()) {
   return (req, res, next) => {
+    /* ======================================================================
+       DE VLAG `dashboardfunctionaliteit` — §57, ONDERDEEL TWAALF
+       ----------------------------------------------------------------------
+       HIER EN NIET BIJ ELKE ROUTE APART. Deze grendel is al de enige plek
+       waarlangs élke interne beheerroute binnenkomt: dit bestand gebruikt
+       hem op `routes.use()`, en `api/server.js` en `scripts/dev-server.mjs`
+       zetten hem er apart voor `intern-niveaus.js` bij — want
+       `app.use(pad, router)` neemt de middleware van een andere router op
+       dat pad niet over, en dat gat is eerder gemeten en gedicht. Eén vlag
+       op één grendel dekt daarmee alle elf interne paden.
+
+       503 EN NIET 401, om dezelfde reden als bij een ontbrekende sleutel:
+       er is niets mis met het verzoek, de opstelling is zo ingericht. En de
+       melding noemt de variabele, zodat een beheerder niet hoeft te raden
+       welke van de twee redenen het is. ============================== */
+    if (!staatAan('dashboardfunctionaliteit')) {
+      return res.status(503).json({ ok: false, waarom: weigering('dashboardfunctionaliteit') });
+    }
     if (!sleutel) {
       return res.status(503).json({
         ok: false,

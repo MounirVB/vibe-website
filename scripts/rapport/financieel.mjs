@@ -64,6 +64,11 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRIJSSTATUS, PRIJSZICHTBAARHEID, HERKOMSTKLASSE } from './contracten.mjs';
+/* ONDER EEN ANDERE NAAM, en dat is geen smaak: dit bestand heeft op regel 473
+   al een eigen `weigering(reg, status, waarom, extra)` over een geweigerde
+   PRIJSPOST. Twee functies met dezelfde naam in één bestand laat `node --check`
+   meteen omvallen, en dat is precies wat de statische poort hier vond. */
+import { staatAan, weigering as vlagWeigering } from '../vlaggen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -295,6 +300,37 @@ export function prijsVoor(sleutel, {
 } = {}) {
   const reg = register || laadPrijzen();
   eisDatum(op, 'prijsVoor(op)');
+
+  /* ========================================================================
+     DE VLAG `financiele_berekeningen` — §57, ONDERDEEL ZES
+     ------------------------------------------------------------------------
+     HIER, OMDAT DIT DE ENIGE PRIJSOPVRAGING IS. `mandje().vraag()` gaat
+     erlangs en dus ook `bereken()`, `berekenIntern()`, de businesscase en de
+     offerteregels: gemeten met een grep op `prijsVoor(` over deze laag staat
+     er precies één aanroep buiten de export zelf, namelijk die in `mandje()`.
+     Eén poort, zes afnemers.
+
+     DE WEIGERING GEBRUIKT `onbruikbaar()` EN NIET IETS NIEUWS, en dat is de
+     hele reden dat deze vlag hier zit en niet in `bereken()`. Een onbruikbare
+     prijs is een stand die deze laag overal al verwerkt: `weigerOmPrijzen()`
+     noemt de ontbrekende posten, elke uitkomst komt op `toonbaar: false`, en
+     `bereken()` schrijft dan zijn eigen regel — "Er staat geen bedrag in deze
+     rapportage". De rapportage verschijnt dus zonder bedragen in plaats van
+     met bedragen uit een laag die uit hoorde te staan. Een eigen weg in
+     `bereken()` zou een tweede, zwakkere terugval opleveren, en de
+     lekcontrole op de uitgang (`bewaakPubliekeUitkomst()`) overslaan.
+
+     DE STATUS IS `ONTBREEKT`. Dat is wat de laag voor "er is geen prijs"
+     gebruikt, en een uitgezette rekenlaag levert geen prijs. `CONCEPT` zou
+     zeggen dat er een prijs is die nog niet is vrijgegeven, en dat is iets
+     anders.
+     ==================================================================== */
+  if (!staatAan('financiele_berekeningen')) {
+    return onbruikbaar(reg, PRIJSSTATUS.ONTBREEKT, vlagWeigering('financiele_berekeningen'), {
+      vlag_uit: 'financiele_berekeningen',
+    });
+  }
+
   const post = zoekPost(reg, sleutel);
 
   if (!post) {

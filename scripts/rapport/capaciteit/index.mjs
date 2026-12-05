@@ -104,6 +104,7 @@
      die er nooit was. Deze werkstroom raakt conversie.mjs niet aan.
    ========================================================================== */
 import { STATUS, HERKOMST } from '../bronnen.mjs';
+import { staatAan, weigering } from '../../vlaggen.mjs';
 import {
   KANALEN, NIET_GEBRUIKTE_KANALEN, GEBRUIKSVORM, TOESTEMMING, PER_GEBRUIKSVORM,
   RECHTEN_CAPACITEITSKAART, DISCLAIMER_BRON, AFRADING_BRON, VERNIEUWD_OP,
@@ -190,6 +191,41 @@ function omhulsel(status, waarde, extra = {}) {
  * @param {string[]} [opties.gemeentecodes] alleen deze gemeenten bewaren
  */
 export async function laadBestanden({ postcodes = null, gemeentecodes = null } = {}) {
+  /* ========================================================================
+     DE VLAG `capacity_intelligence` — §57, ONDERDEEL DRIE
+     ------------------------------------------------------------------------
+     HIER, OMDAT DIT DE ENIGE PLEK IS WAAR DE BRON WORDT BEVRAAGD. Alles wat
+     deze laag over congestie zegt, komt uit deze zes bestanden; wie ze niet
+     krijgt, krijgt geen stand. De tweede ingang — `bestandenUitRijen()` —
+     krijgt zijn rijen van de AANROEPER en bevraagt niemand, dus daar hoort
+     geen vlag: dat zou een aanroeper met eigen gegevens tegenhouden zonder dat
+     er iets naar buiten ging.
+
+     DE TERUGVAL IS AL GEBOUWD EN WORDT HERGEBRUIKT. `gebiedsstatusVoorPostcode()`
+     ziet `pc6.status !== GEMETEN` en antwoordt met STATUS.FOUT plus het veld
+     `wat_dit_niet_betekent`: "dit is GEEN uitspraak dat er in dit gebied geen
+     congestie is. Er is niets gemeten." Dat is precies de juiste mededeling
+     bij een uitgezette vlag, en zij staat er al. Een eigen weg hier zou een
+     tweede, zwakkere terugval opleveren.
+
+     DE STATUS IS `FOUT` EN NIET `ONBEKEND`, en dat is een keuze. `ONBEKEND`
+     betekent in deze laag: de bron is gelezen en wist het niet. Hier is de
+     bron niet gelezen. Die twee mogen niet op één hoop.
+     ====================================================================== */
+  if (!staatAan('capacity_intelligence')) {
+    const waarom = weigering('capacity_intelligence');
+    const dicht = Object.freeze({ status: STATUS.FOUT, waarde: null, waarom, bronversie: null, herhaalbaar: false });
+    const namen = ['congestie_pc6', 'tennetcongestie', 'projecten', 'voedingsgebieden',
+      'voedingsgebieden_year_granularity', 'tennetgebieden'];
+    return {
+      pc6: dicht, tennet: dicht, projecten: dicht, nu: dicht, jaren: dicht, tennetgebieden: dicht,
+      fouten: namen.map((bestand) => ({ bestand, status: STATUS.FOUT, waarom, herhaalbaar: false })),
+      bronversie: null,
+      niet_opgehaald: Object.freeze(namen.map((bestand) => ({ bestand, waarom }))),
+      vlag_uit: waarom,
+    };
+  }
+
   const pcSet = postcodes ? new Set(postcodes.map(normaliseerPostcode).filter(Boolean)) : null;
   const gmSet = gemeentecodes ? new Set(gemeentecodes.map((g) => gemeentecodeUitCel(g)).filter(Boolean)) : null;
   const filterPc6 = (pcSet || gmSet)

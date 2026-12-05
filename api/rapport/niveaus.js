@@ -43,6 +43,7 @@
       bedrag lag.
    ========================================================================== */
 import { stand, voortgang, valideer, GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
+import { staatAan, weigering } from '../../scripts/vlaggen.mjs';
 
 /* ============================================================================
    DE GEGEVENSSLEUTELS, ÉÉN KEER AFGELEID UIT HET REGISTER
@@ -301,12 +302,59 @@ function metAfgeleidNiveau(dossier, { rapport = null, kwalificatie = null } = {}
   return { ...dossier, hoogste_niveau: s.hoogste_niveau, _stand: s };
 }
 
+/* ============================================================================
+   DE VLAGGEN `niveau_2` EN `niveau_3` — §57, ONDERDELEN ZEVEN EN ACHT
+   ----------------------------------------------------------------------------
+   WELKE STAND BIJ WELK NIVEAU HOORT, en dit is geen etiket maar de keten uit
+   §8: niveau 1 is de verstrekte rapportage, niveau 2 is de individuele
+   verdieping waarvoor de klant gegevens aanlevert, en niveau 3 is de
+   technische en financiële businesscase met de offerte erachter.
+
+   WAAROM DE VLAG IN `mag()` ZIT EN NIET IN DE ROUTES. `mag()` is de ENIGE
+   poort: `verzet()` gaat erlangs, de interne route gaat erlangs, en het
+   beheerscherm toont haar antwoord letterlijk bij de knop die grijs blijft.
+   Een vlag in de route zou de reden alleen op één van die drie wegen laten
+   zien, en de andere twee stil open laten.
+
+   WAT EEN UITGEZETTE VLAG NIET DOET: een bestaand dossier terugzetten. Een
+   dossier dat al op ANALYSE_GEREED staat, blijft daar staan; alleen de
+   OVERGANG ERNAARTOE wordt geweigerd. Een vlag die geschiedenis herschrijft is
+   geen schakelaar maar gegevensverlies.
+   ========================================================================== */
+export const STAND_PER_NIVEAUVLAG = Object.freeze({
+  niveau_2: Object.freeze([
+    GESPREK.UITGENODIGD_VOOR_GEGEVENS,
+    GESPREK.GEGEVENS_ONTVANGEN,
+    GESPREK.ANALYSE_GEREED,
+  ]),
+  niveau_3: Object.freeze([
+    GESPREK.BUSINESSCASE_GEREED,
+    GESPREK.OFFERTE_IN_VOORBEREIDING,
+  ]),
+});
+
+/**
+ * Welke niveauvlag deze doelstand beheerst, of `null` als geen enkele dat doet.
+ * De eindstanden (GEWONNEN, VERLOREN, AFGEROND, AFGEWEZEN) horen bij geen
+ * niveau: een gesprek dichtzetten moet altijd kunnen, ook met een vlag uit.
+ */
+export function niveauvlagVoor(naar) {
+  for (const [vlag, standen] of Object.entries(STAND_PER_NIVEAUVLAG)) {
+    if (standen.includes(naar)) return vlag;
+  }
+  return null;
+}
+
 /** Mag deze overgang, en zo niet: waarom niet. */
 export function mag(ruwDossier, naar, { rapport = null, kwalificatie = null } = {}) {
   const dossier = metAfgeleidNiveau(ruwDossier, { rapport, kwalificatie });
   const van = dossier?.gesprek;
   if (!Object.hasOwn(GESPREK, String(naar))) {
     return { ok: false, waarom: `'${naar}' is geen bekende gesprekstatus` };
+  }
+  const vlag = niveauvlagVoor(String(naar));
+  if (vlag && !staatAan(vlag)) {
+    return { ok: false, waarom: weigering(vlag), vlag };
   }
   if (!van || !Object.hasOwn(OVERGANGEN, van)) {
     return { ok: false, waarom: `het dossier staat op '${van}', en dat is geen bekende stand` };

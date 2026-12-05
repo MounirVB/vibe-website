@@ -83,6 +83,7 @@ import { dekkingVoor } from './dekking.mjs';
 import { ADVIES } from './entiteiten.mjs';
 import { hoofdtekstVan } from './pagina.mjs';
 import { bronrechtenVan, actualiteitVan } from './publicatiegereed.mjs';
+import { staatAan, weigering } from '../../vlaggen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
@@ -165,9 +166,55 @@ function indexRoutes(pad = ROUTESPAD) {
  * door de bouwketen geschreven.
  */
 export function isVrijgegeven(route) {
+  /* ========================================================================
+     DE VLAG `seo_publicatiebatches` — §57, ONDERDEEL TIEN
+     ------------------------------------------------------------------------
+     EEN DERDE VOORWAARDE, NAAST DE TWEE DIE HIER AL STONDEN. Vrijgave vraagt
+     een handmatige regel in data/seo/publicatiebesluit.json EN de stand INDEX
+     in data/seo/routes.json; daar komt nu een centrale schakelaar bij. Alle
+     drie moeten waar zijn, en de vlag is de enige die niet per route maar in
+     één keer voor de hele as geldt — dat is wat §57 met 'onafhankelijk
+     activeerbaar onderdeel' bedoelt.
+
+     PUBLIEK, DUS STANDAARD UIT. Gemeten in deze werkboom: het besluitbestand
+     draagt 327 vrijgegeven routes. Zonder deze vlag zou één `git pull` in een
+     opstelling die nog niet klaar is 327 pagina's op INDEX zetten. Met de
+     vlag uit is dat getal 0 en blijft elk van de 327 besluiten staan.
+
+     DE VLAG HAALT GEEN BESLUIT WEG. `publicatiebesluit()` blijft het bestand
+     onverkort teruggeven; alleen de UITSPRAAK of een route vandaag vrij is,
+     valt negatief uit. Een vlag die een besluit zou wissen, zou de weg terug
+     afsnijden.
+     ==================================================================== */
+  if (!staatAan('seo_publicatiebatches')) return false;
   const besluit = publicatiebesluit();
   const sleutel = String(route).replace(/^\/+/, '');
   return Boolean(besluit.vrijgegeven?.[sleutel]) && indexRoutes().has(sleutel);
+}
+
+/**
+ * Waarom een route niet vrij is, in de vorm die een lezer tot actie brengt.
+ *
+ * DRIE REDENEN EN NIET EEN. Zonder deze functie zou een route die door de vlag
+ * dicht staat niet te onderscheiden zijn van een route waarvoor niemand een
+ * besluit heeft genomen — en dat zijn twee verschillende acties: de een vraagt
+ * een omgevingsvariabele, de ander een mens.
+ */
+export function waaromNietVrijgegeven(route) {
+  const sleutel = String(route).replace(/^\/+/, '');
+  if (!staatAan('seo_publicatiebatches')) return weigering('seo_publicatiebatches');
+  if (!besluitVoor(sleutel)) {
+    return `er is geen regel voor '${sleutel}' onder \`vrijgegeven\` in data/seo/publicatiebesluit.json; `
+      + 'deze engine kan dat bestand niet schrijven';
+  }
+  if (!indexRoutes().has(sleutel)) {
+    return `'${sleutel}' staat niet als INDEX in data/seo/routes.json`;
+  }
+  return null;
+}
+
+function besluitVoor(sleutel) {
+  return Boolean(publicatiebesluit().vrijgegeven?.[sleutel]);
 }
 
 /* ============================================================================

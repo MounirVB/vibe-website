@@ -62,6 +62,11 @@ import {
   PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING, PROPOSITIE_PER_RAPPORTAGETYPE,
 } from './lib/conversiepropositie.mjs';
 import { AANVRAAGVELDEN, VERBODEN_AANVRAAGVELDEN, VASTGOEDTYPEN } from '../rapport/contracten.mjs';
+/* ONDER EEN ANDERE NAAM, en dat is geen smaak: dit bestand exporteert zelf al
+   een `staatAan(rapportagetype)` die over een RAPPORTAGETYPE gaat. Twee
+   functies met dezelfde naam in één bestand is hoe de helft van de code een
+   andere vraag gaat stellen dan zij denkt. */
+import { staatAan as centraalAan, weigering as centraleWeigering } from '../vlaggen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
@@ -261,10 +266,47 @@ export function pagina(url) {
 
 /* ------------------------------------------------------------------ waarheid */
 
+/* ============================================================================
+   DE VLAG `rapportageproducten` — §57, ONDERDEEL TWEE
+   ----------------------------------------------------------------------------
+   DEZE VLAG STAAT VÓÓR data/seo/vlaggen.json EN VERVANGT HET NIET. Dat bestand
+   is het BELEID per rapportagetype — veertien besluiten met per besluit een
+   gemeten reden, en `scripts/seo/test/conversie.test.mjs` toetst elke reden
+   opnieuw tegen de laag waar zij uit komt. Daar een tweede waarheid naast
+   zetten zou de zwakste van de twee worden; dat is in deze repository al drie
+   keer gebeurd.
+
+   WAT DE CENTRALE VLAG DAARAAN TOEVOEGT, is wat §57 vraagt en dat bestand niet
+   kan geven: ÉÉN schakelaar voor het hele onderdeel. Met `VLAG_RAPPORTAGE-
+   PRODUCTEN=uit` komt elke vlag uit dat bestand terug met `aan: false` — de
+   veertien besluiten blijven staan, maar geen enkel type wordt bij naam
+   belooft.
+
+   EN DE TERUGVAL IS AL GEBOUWD. Een uitgeschakelde typevlag valt langs
+   `terugvalSleutel()` terug op de bestaande adviespropositie, met het gewenste
+   type bewaard in de parameter `rapportagetype`. Deze vlag hergebruikt dat
+   pad en bouwt er geen tweede: `aan: false` is een stand die deze module al
+   veertien keer per run verwerkt.
+   ========================================================================== */
+
 /** De vlag van een rapportagetype, of null wanneer het type niet bestaat. */
 export function vlagVoor(rapportagetype) {
   if (!rapportagetype) return null;
-  return vlaggen().vlaggen[rapportagetype] || null;
+  const vlag = vlaggen().vlaggen[rapportagetype] || null;
+  if (!vlag) return null;
+  if (centraalAan('rapportageproducten')) return vlag;
+  return {
+    ...vlag,
+    aan: false,
+    reden: `${centraleWeigering('rapportageproducten')} Het besluit in data/seo/vlaggen.json blijft `
+      + `staan en luidt: ${vlag.reden}`,
+    /* HET BESLUIT UIT HET BESTAND BLIJFT LEESBAAR NAAST DE VLAG. Zonder dit
+       veld zou een lezer niet kunnen onderscheiden of dit type uit staat
+       vanwege het centrale onderdeel of vanwege zijn eigen poorten — en dat
+       zijn twee verschillende mededelingen met twee verschillende acties. */
+    aan_volgens_beleid: vlag.aan === true,
+    uit_door_centrale_vlag: true,
+  };
 }
 
 export function staatAan(rapportagetype) {
@@ -410,6 +452,13 @@ function kopVoor(p, { aan, entiteit }) {
 export function conversieVoor(urlOfPagina, opties = {}) {
   const p = typeof urlOfPagina === 'string' ? pagina(urlOfPagina) : urlOfPagina;
   if (geenConversieweg(p)) return null;
+  /* DE VLAG `conversieflow` — §57, ONDERDEEL EEN, OP DE TWEEDE WEG.
+     `null` is hier geen nieuwe uitkomst maar de bestaande: `geenConversieweg()`
+     levert hem al voor een doorverwijsstub, een juridische pagina en een pagina
+     zonder rapportagetype, en elke aanroeper kan hem. `conversieOverzicht()`
+     slaat hem over en `conversieBlokHtml(null)` geeft een lege tekenreeks. Met
+     deze vlag uit draagt geen enkele pagina een conversieblok. */
+  if (!centraalAan('conversieflow')) return null;
 
   const gewenst = p.rapportagetype;
   const vlag = vlagVoor(gewenst);

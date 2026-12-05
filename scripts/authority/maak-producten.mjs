@@ -41,6 +41,7 @@ import { maakProduct as netcongestiemonitor } from './producten/netcongestiemoni
 import { alleBestanden, bestandenVoor, schrijfProducten, slug, UITVOERMAP } from './producten/render.mjs';
 import { toetsProduct, toetsVerwijzingen, toetsElementen } from './producten/poort.mjs';
 import { UITGIFTE } from './producten/licentiepoort.mjs';
+import { staatAan, weigering } from '../vlaggen.mjs';
 
 /**
  * De producten, in de volgorde waarin zij op de overzichtspagina staan.
@@ -105,11 +106,35 @@ export function bouwUitgifte(opties = {}) {
   };
 }
 
+/* ============================================================================
+   DE VLAG `authority_producten` — §57, ONDERDEEL NEGEN
+   ----------------------------------------------------------------------------
+   DEZE VLAG IS PUBLIEK EN STAAT DAAROM STANDAARD UIT. Een Authority-product is
+   materiaal dat de deur uit gaat: een bulletin, een gemeenteprofiel, een
+   monitor. §57 sluit af met "Voorkom onbedoelde publieke activering", en een
+   uitgifte die aan staat omdat niemand hem heeft uitgezet, is precies dat.
+   `scripts/vlaggen.mjs` dwingt die combinatie af: een vlag met `publiek: true`
+   mag geen `standaard: true` hebben, en het register weigert te laden als dat
+   toch gebeurt.
+
+   DE VLAG ZIT OP HET SCHRIJVEN EN NIET OP HET BOUWEN, en dat is een gemeten
+   keuze. `bouwUitgifte()` bouwt, rendert en toetst — Q1 tot en met Q9, de
+   registerpoort en de licentiepoort — en raakt de schijf niet aan. Dat is de
+   enige manier om te zien OF er iets uitgegeven kan worden zonder het uit te
+   geven, en precies de vorm die `scripts/activeer.mjs` voor elke externe
+   dienst gebruikt: "een activeringsprocedure die activeert, kan niet veilig
+   worden gedraaid om te KIJKEN of activeren kan". Een vlag op `bouwUitgifte()`
+   zou die controle onmogelijk maken.
+   ========================================================================== */
+
 /** De hele keten, met schrijven als de poorten groen zijn. */
 export function draai({ peildatum = null, schrijf = false, map = UITVOERMAP } = {}) {
   const uitgifte = bouwUitgifte({ peildatum });
   if (!schrijf) {
     return { ...uitgifte, geschreven: false };
+  }
+  if (!staatAan('authority_producten')) {
+    return { ...uitgifte, geschreven: false, aantal: 0, map: null, schrijf_waarom: weigering('authority_producten') };
   }
   const w = schrijfProducten(uitgifte, { map });
   return { ...uitgifte, geschreven: w.geschreven, map: w.map || null, aantal: w.aantal || 0, schrijf_waarom: w.waarom || null };

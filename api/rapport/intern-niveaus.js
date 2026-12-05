@@ -56,6 +56,7 @@ import { eisGeenLek } from '../../scripts/rapport/financieel/lekpoort.mjs';
 import {
   ACTIES, plan as opvolgplan, voerUit as voerOpvolgingUit, openstaandeFouten,
 } from './opvolging.js';
+import { alleStanden, staatAan, weigering } from '../../scripts/vlaggen.mjs';
 
 /* Hoe groot een geüploade objectlijst mag zijn. Niet 'zo groot als het
    geheugen toelaat': de ontleder leest de hele tekst in, en een verzoek van
@@ -502,6 +503,23 @@ export function opbrengstPerKwpUit(rapport) {
       een getal toe dat niet navraagbaar is.
    ========================================================================== */
 function bouwBusinesscase({ meta, dossier, body = {}, nu }) {
+  /* ========================================================================
+     DE VLAG `niveau_3` — §57, ONDERDEEL ACHT, OP DE TWEEDE WEG
+     ------------------------------------------------------------------------
+     `mag()` in niveaus.js dekt de OVERGANG naar BUSINESSCASE_GEREED. Deze
+     functie is de andere weg naar niveau 3: zij bouwt de businesscase, en
+     zowel `POST /niveaus/:id/businesscase` als `POST /niveaus/:id/offerte`
+     gaat erlangs. Een vlag die alleen de overgang dekte, zou een
+     businesscase laten bouwen en afgeven terwijl het onderdeel uit staat —
+     en dan is het antwoord van de route de levering.
+
+     409 EN NIET 503: de SERVER is ingericht, de opstelling heeft dit
+     onderdeel uitgezet. Dezelfde code als een geweigerde overgang, zodat
+     het beheerscherm hem langs `muteer()` op dezelfde plek toont.
+     ==================================================================== */
+  if (!staatAan('niveau_3')) {
+    return { ok: false, status: 409, antwoord: { ok: false, waarom: weigering('niveau_3'), vlag: 'niveau_3' } };
+  }
   const rapport = rapportUit(meta);
   const kwalificatie = kwalificatieUit(meta);
 
