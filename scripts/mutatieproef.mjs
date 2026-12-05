@@ -2,7 +2,8 @@
 /* ============================================================================
    MUTATIEPROEF — vangen de toetsen de fouten die ertoe doen?
    ----------------------------------------------------------------------------
-   node scripts/mutatieproef.mjs [--groep kritiek] [--toon-overlevers]
+   node scripts/mutatieproef.mjs [--groep kritiek] [--alleen M63-12,M63-14]
+                                 [--toon-overlevers] [--kopie]
 
    EEN GROENE TOETSENSUITE BEWIJST NIETS over wat zij niet toetst. Deze proef
    draait het om: zij BREEKT de code met opzet en kijkt of de suite rood
@@ -37,16 +38,21 @@
    afgebroken, hoort niet aan de broncode te komen. In een kopie kan een
    afbreking hooguit een map in /tmp achterlaten.
    ========================================================================== */
-import { readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync, readdirSync } from 'node:fs';
+import {
+  readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync, existsSync, symlinkSync,
+  readdirSync, mkdirSync,
+} from 'node:fs';
 import { AANVULLENDE_MUTATIES, AANVULLENDE_BUNDELS } from './qa/mutatie-aanvullingen.mjs';
-/* DE ACHTTIEN KLASSEN VAN §63. De bestaande set dekte er drie; `mutatie-klassen-63.mjs`
-   voegt er acht toe en noemt de zeven die nog ONGEDEKT zijn met de reden. Die
-   laatste lijst wordt onderaan afgedrukt: §63 eist dat iedere overgeslagen of
-   niet-detecteerbare mutatie AFZONDERLIJK wordt gerapporteerd, en dat geldt ook
-   voor een klasse waarvoor nog geen mutatie bestaat. Zonder die lijst leest
-   '11 van de 18' als een percentage zonder noemer. */
+/* DE ACHTTIEN KLASSEN VAN §63. De bestaande set dekte er drie;
+   `mutatie-klassen-63.mjs` draagt de mutaties van de klassen die daarna zijn
+   gedekt en noemt met evenveel nadruk de klassen die nog ONGEDEKT zijn, met de
+   reden. Die laatste lijst wordt onderaan afgedrukt: §63 eist dat iedere
+   overgeslagen of niet-detecteerbare mutatie AFZONDERLIJK wordt gerapporteerd,
+   en dat geldt ook voor een klasse waarvoor nog geen mutatie bestaat. Zonder
+   die lijst leest '16 van de 18' als een percentage zonder noemer. Hier staat
+   geen aantal: `KLASSEN_63_ONGEDEKT` is de noemer en wordt uitgerekend. */
 import { KLASSEN_63, KLASSEN_63_BUNDELS, KLASSEN_63_ONGEDEKT } from './qa/mutatie-klassen-63.mjs';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +65,19 @@ const ECHT = join(HIER, '..');
    bestanden mee; dan mist de kopie node_modules en draait er niets. Daarom
    een kopie van wat de toetsen nodig hebben, met node_modules als SYMLINK —
    kopiëren daarvan kost minuten en levert niets op. */
-const KOPIEER = ['scripts', 'api', 'data', 'aanvraag', 'beheer', 'vibe', 'package.json'];
+const KOPIEER = [
+  'scripts', 'api', 'data', 'aanvraag', 'beheer', 'vibe', 'package.json',
+  /* `docs` EN `railpack.json` HOREN ERIN SINDS 5 DECEMBER 2026, en de reden is
+     de §63-klasse PUBLICATIEPOORTEN. `scripts/publiek-artefact.mjs` is zelf een
+     poort: hij leest `railpack.json` en vergelijkt de excludelijst daar met de
+     allowlist in zijn eigen bron. Zonder dat bestand meldt hij "railpack.json
+     ontbreekt" en is hij rood vóór er iets gemuteerd is.
+     `scripts/release/test/beheerpoort.test.mjs` leest daarbij de VASTGELEGDE
+     keuze uit `docs/strategisch-dossier/beheervariant.json` en het bouwcontract
+     ernaast; zonder `docs` valt die bundel om op zijn eigen voorwaarde.
+     Gemeten omvang: docs 4,1 MB in 103 bestanden. */
+  'docs', 'railpack.json',
+];
 
 /* DE PAGINALAAG HOORT ER OOK IN, en dat is op 4 december 2026 gebleken.
    Twee §63-mutatieklassen leunen op SEO-bundels — `cta-nulmeting.test.mjs` en
@@ -81,6 +99,7 @@ const KOPPEL = ['api/node_modules', 'node_modules'];
 
 let WORTEL = ECHT;
 let werkmap = null;
+let indexspiegel = { ok: false, waarom: 'nog niet gemaakt' };
 
 function maakKopie() {
   werkmap = mkdtempSync(join(tmpdir(), 'vibe-mutatie-'));
@@ -109,7 +128,76 @@ function maakKopie() {
     if (!existsSync(van)) continue;
     try { symlinkSync(van, join(doel, naam), 'dir'); } catch { /* bestaat al */ }
   }
+  indexspiegel = spiegelGitIndex(doel);
   return doel;
+}
+
+/* ============================================================================
+   DE GIT-INDEXSPIEGEL — WAAROM DE KOPIE EEN EIGEN GIT-INDEX KRIJGT
+   ----------------------------------------------------------------------------
+   `scripts/publiek-artefact.mjs` bepaalt de publieke set uit `git ls-files`:
+   de GEVOLGDE boom, niet de bestanden op schijf. In een wegwerpkopie zonder
+   git-index geeft dat commando "not a git repository", de poort stopt met
+   exit 1 en elke bundel die haar aanroept is rood vóór er iets gemuteerd is.
+   Dat was de vastgelegde grond waarom de §63-klasse PUBLICATIEPOORTEN ongedekt
+   bleef.
+
+   WAT HIER WEL EN NIET WORDT GESPIEGELD, want dat verschil is het hele punt:
+
+     · de PADEN komen uit `git ls-files` van de echte boom — dezelfde vraag die
+       de poort stelt;
+     · er wordt alleen een pad in de index gezet dat OOK IN DE KOPIE BESTAAT.
+       Zou de hele lijst erin gaan, dan zou de poort controle 6 ("elk publiek
+       pad is een bestaand gewoon bestand") op de 336 niet gekopieerde
+       afbeeldingen laten falen, en dan meet zij de kopie in plaats van de code;
+     · de MAPPENVORM wordt wél volledig gespiegeld, als lege mappen. De poort
+       vraagt met `statSync(...).isDirectory()` of een intern wortelpad een map
+       is, en bouwt daar `<map>/**` van. Zonder `uitvoer/`, `intelligence/` en
+       `.github/` zou die excludelijst korter zijn dan die in `railpack.json`
+       en viel controle 4 om op de kopie;
+     · de INHOUD van de blobs wordt niet gespiegeld: elk pad krijgt dezelfde
+       lege blob. `git ls-files` leest alleen namen uit de index. Een poort die
+       bestandsinhoud VIA git zou opvragen (`git show`, `git cat-file`) meet
+       hier dus niets — die bestaat vandaag niet, en als zij er komt hoort dat
+       hier te worden opgelost en niet stil te worden aangenomen.
+
+   Een kopie zonder deze spiegel mat iets anders dan de echte boom. Dat is
+   precies de valkuil die dit bestand elders bestrijdt: een poort die zijn eigen
+   omgeving meet in plaats van de code.
+   ========================================================================== */
+function spiegelGitIndex(doel) {
+  let getrackt;
+  try {
+    getrackt = execFileSync('git', ['-C', ECHT, 'ls-files', '-z'], {
+      encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    }).split('\0').filter(Boolean);
+  } catch (e) {
+    return { ok: false, waarom: `git ls-files in de echte boom faalde: ${e.message.split('\n')[0]}` };
+  }
+
+  /* De mappenvorm eerst: elke map waarin een gevolgd bestand ligt, bestaat ook
+     in de kopie — ook wanneer de inhoud niet is meegekomen. */
+  for (const pad of getrackt) {
+    const map = dirname(pad);
+    if (map && map !== '.') {
+      try { mkdirSync(join(doel, map), { recursive: true }); } catch { /* bestaat al */ }
+    }
+  }
+
+  const aanwezig = getrackt.filter((p) => existsSync(join(doel, p)));
+  try {
+    execFileSync('git', ['-C', doel, 'init', '-q'], { encoding: 'utf8' });
+    const leeg = execFileSync('git', ['-C', doel, 'hash-object', '-w', '--stdin'], {
+      input: '', encoding: 'utf8',
+    }).trim();
+    const regels = aanwezig.map((p) => `100644 ${leeg}\t${p}`).join('\0');
+    execFileSync('git', ['-C', doel, 'update-index', '-z', '--index-info'], {
+      input: `${regels}\0`, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch (e) {
+    return { ok: false, waarom: `de index van de kopie is niet te vullen: ${e.message.split('\n')[0]}` };
+  }
+  return { ok: true, getrackt: getrackt.length, gespiegeld: aanwezig.length };
 }
 
 function ruimKopieOp() {
@@ -507,7 +595,34 @@ const AANGEVULD = [
   ...KLASSEN_63.filter((a) => !MUTATIES.some((m) => m.id === a.id)),
 ];
 
-const teDraaien = AANGEVULD.filter((m) => !m.overslaan && (!GROEP || m.groep === GROEP));
+/* ----------------------------------------------------------------- --alleen
+   EEN GERICHTE RONDE, met de ids als lijst: `--alleen M63-12,M63-14`.
+
+   De volle ronde duurt uren, en dat is de reden dat een nieuwe mutatie
+   vroeger met de hand in de werkboom werd geplaatst om hem één keer te zien
+   doodgaan — precies de vorm die de kop van dit bestand verbiedt, want een
+   afgebroken proef laat die mutatie dan in de bron staan.
+
+   De selectie werkt op het ID en niet op een bundel of een bestand: een
+   onbekend id is een STILLE lege ronde en wordt daarom hieronder geweigerd. */
+const ALLEEN = (vlag('alleen', null) || '').split(',').map((s) => s.trim()).filter(Boolean);
+/* `--alleen` ZONDER WAARDE IS GEEN VOLLE RONDE. Zonder deze weigering zou een
+   vergeten lijst stil alles draaien en uren later een uitslag geven op iets
+   anders dan gevraagd. */
+if (heeft('alleen') && !ALLEEN.length) {
+  console.error('--alleen staat er zonder id. Geef de ids als lijst: --alleen M63-12,M63-14');
+  exit(2);
+}
+const onbekend = ALLEEN.filter((id) => !AANGEVULD.some((m) => m.id === id));
+if (onbekend.length) {
+  console.error(`--alleen noemt ${onbekend.length} onbekend(e) id(s): ${onbekend.join(', ')}`);
+  console.error('Een gerichte ronde op een id dat niet bestaat, is een lege ronde die als groen leest.');
+  exit(2);
+}
+
+const teDraaien = AANGEVULD.filter((m) => !m.overslaan
+  && (!GROEP || m.groep === GROEP)
+  && (!ALLEEN.length || ALLEEN.includes(m.id)));
 
 function draaiBundels(namen) {
   const paden = namen.map((n) => BUNDELS[n]).filter(Boolean);
@@ -523,7 +638,8 @@ function draaiBundels(namen) {
   return uit.status === 0;
 }
 
-console.log(`MUTATIEPROEF — ${teDraaien.length} mutaties${GROEP ? ` (groep ${GROEP})` : ''}\n`);
+console.log(`MUTATIEPROEF — ${teDraaien.length} mutaties${GROEP ? ` (groep ${GROEP})` : ''}`
+  + `${ALLEEN.length ? ` (alleen ${ALLEEN.join(', ')})` : ''}\n`);
 
 /* Eerst: is de suite groen ZONDER mutatie? Zonder die controle meet de hele
    proef niets — elke mutatie lijkt dan gevangen. */
@@ -531,12 +647,35 @@ const bundelsInGebruik = [...new Set(teDraaien.flatMap((m) => m.bundels))];
 process.stdout.write('een wegwerpkopie maken … ');
 WORTEL = maakKopie();
 console.log(werkmap);
+console.log(indexspiegel.ok
+  ? `  git-indexspiegel: ${indexspiegel.gespiegeld} van ${indexspiegel.getrackt} gevolgde paden`
+  + ' staan in de index van de kopie (de rest is niet gekopieerd — zie de toelichting)'
+  : `  git-indexspiegel NIET GEMAAKT: ${indexspiegel.waarom}`);
+if (!indexspiegel.ok) {
+  console.log('  Elke bundel die `git ls-files` in de kopie nodig heeft (de publicatiepoort) meet');
+  console.log('  hierdoor NIETS. Dat hoort hieronder als een rode vooraf-meting op te vallen.');
+}
+
+/* `--kopie` MAAKT ALLEEN DE KOPIE EN LAAT HAAR STAAN.
+   Zonder deze vlag is een rode vooraf-meting niet na te lopen: de kopie wordt
+   bij afloop opgeruimd, en dan is de enige informatie "de suite is al rood".
+   Dat is precies de toestand waarin de publicatiepoortklasse maanden ongedekt
+   bleef. Opruimen is dan aan de lezer: rm -rf ${TMPDIR}vibe-mutatie-* */
+if (heeft('kopie')) {
+  console.log('\nDe kopie blijft staan. Draai een bundel erin met:');
+  console.log(`  cd ${WORTEL} && node --test <bundelpad>`);
+  exit(0);
+}
 
 process.stdout.write('vooraf: de toetsen zonder mutatie … ');
 if (!draaiBundels(bundelsInGebruik)) {
   console.log('ROOD');
   console.log('\nDe suite is al rood voordat er iets gemuteerd is. Een mutatieproef op een');
   console.log('rode suite meet niets: elke mutatie lijkt gevangen. Eerst de suite groen.');
+  if (!indexspiegel.ok) {
+    console.log('LET OP: de git-indexspiegel is hierboven NIET gemaakt. Begin daar; de bundels die');
+    console.log('de publieke set bij de bron opvragen, kunnen zonder die index niets meten.');
+  }
   exit(2);
 }
 console.log('groen\n');
