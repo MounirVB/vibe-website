@@ -25,6 +25,30 @@
    semantische uniciteit — staat hier de maat (`sjabloonaandeel`) en niet de
    ondergrens opnieuw.
 
+   DE NEGEN ASPECTEN VAN §12, EN WAAR ZIJ WORDEN GEMETEN. Deze tabel is er
+   zodat na te rekenen valt dat er geen aspect tussen de twee poorten door
+   valt, en dat er ook geen aspect dubbel wordt beoordeeld:
+
+     1 zelfstandige lokale informatiewaarde  hier · lokale_feiten
+     2 unieke gegevens                       hier · onderscheidende_feiten
+     3 bronrechten                           gemeentepoort · licentiepoort
+     4 actualiteit                           gemeentepoort · actualiteit
+     5 commerciële zoekintentie              hier · commerciele_kennisketen
+     6 contextspecifieke conversie           hier · conversiecontext
+     7 interne links                         gemeentepoort · interne_links
+                                             (TELLING) plus hier ·
+                                             profielgestuurde_links (KOPPELING)
+     8 semantische uniciteit                 gemeentepoort ·
+                                             semantische_uniciteit (ONDERGRENS)
+                                             plus hier · sjabloonaandeel (MAAT)
+     9 correcte structured data              gemeentepoort · structured_data,
+                                             geografisch, areaserved
+
+   Bij 7 en 8 staan er twee, en dat is geen dubbeling: §12 noemt bij beide een
+   kwaliteit en gemeentepoort zet er een drempel. "Er staat één landelijke
+   link" is iets anders dan "de links volgen het profiel van deze gemeente", en
+   "twee eigen alinea's" is iets anders dan "hoeveel van de pagina is sjabloon".
+
    DE ZES ASPECTEN HIER METEN ELK IETS DAT ÉRGENS FOUT KAN GAAN.
    Een aspect zonder faalwijze is geen poort maar een vinkje. Per aspect staat
    bij `ASPECTEN` welke faalwijze hij vangt en wat er gemeten is.
