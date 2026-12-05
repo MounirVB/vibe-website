@@ -22,6 +22,8 @@ Drie poorten, en alle drie zijn te draaien zonder iets te veranderen:
 | `node scripts/release/releasebranch.mjs` | de negen voorwaarden van §58 op de boom | GOED 9/9 |
 | `node scripts/release/herstelproef.mjs` | back-up én werkelijke terugzetting, negen onderdelen | HERSTELD 9/9, negatieve proef GOED |
 | `node scripts/release/opslagbackup.mjs --proef` | de back-upVOORZIENING zelf: manifest, incrementele ronde, integriteitscontrole, bewaartermijn | PASS |
+| `node scripts/activeer.mjs` | de vijftien onderdelen van §24 in één procedure, read-only | 15 GOED, 0 FOUT; de handeling die iets verandert is OVERGESLAGEN omdat preflight read-only is |
+| `node scripts/activeer.mjs --modus droogloop` | dezelfde vijftien, nu werkelijk uitgevoerd: de API op een vrije poort, de smoke gedraaid | 15 GOED, 0 FOUT; `GET /health` 200 en de interne route 503 zonder sleutel |
 
 Plus de suite: `node scripts/toets.mjs` → 3.320 toetsen in 567 suites, 0 fouten.
 
@@ -283,12 +285,49 @@ bereikbaar maken).
 
 ---
 
-## De branch
+## De releasebron — één, en niet twee
 
-`releasebranch.mjs` maakt **geen** branch aan, en dat is een keuze: er werken
-meerdere sessies in tientallen werkbomen van deze repository, en een script dat
-op eigen initiatief `git switch -c` draait, verplaatst HEAD onder een andere
-sessie vandaan. De poort controleert wat er op de branch zou komen te staan en
-drukt het commando af dat de directie zelf kan geven.
+**Hier stonden tot 5 december 2026 twee bronnen, en de onveilige stond
+vooraan.** Deze paragraaf zei dat `releasebranch.mjs` *"het commando afdrukt
+dat de directie zelf kan geven"*, en dat commando was
+`git switch -c release/vibe-acquisition-<datum> <HEAD-sha>` met een
+`git push origin HEAD` eronder. Tegelijk zegt `docs/RELEASE-VOORWAARDEN.md`
+letterlijk: *"Een `git switch -c` vanaf HEAD zou die twee commits WEL meenemen
+— zij zijn voorouders."* Dat zijn **23def60** (V7, een beheersleutel) en
+**1a48485** (V12, 26 pandadressen). Twee documenten, twee tegengestelde
+instructies: §17 van de Final Activation Order vraagt dat die tegenspraak
+verdwijnt, en dit is hem.
+
+**Er is één gecontroleerde releasebron: de wortelcommit zonder ouder.**
+
+| wat | waar |
+|---|---|
+| de bron bouwen en keuren | `node scripts/release/schonebranch.mjs` |
+| de bron vaststellen, keuren en de drift meten | `node scripts/activeer.mjs` |
+| de negen voorwaarden op de **boom** | `node scripts/release/releasebranch.mjs` |
+
+Het verschil tussen die drie is geen smaak. `releasebranch.mjs` meet de BOOM
+van de huidige commit en zegt niets over de HISTORIE. `schonebranch.mjs` bouwt
+een commit **zonder ouder**: geen ouder betekent geen voorouders, en dus geen
+23def60 en geen 1a48485. De boom van de ontwikkelcommit gaat daar in als
+**inhoud**; de commit die eruit komt staat los van die historie.
+
+**De bron wordt niet vastgepind op een SHA, en dat is gemeten en niet bedacht.**
+Twee bouwen van dezelfde werkboom geven dezelfde **boom** en een **andere
+commit**, omdat `git commit-tree` de klok meeneemt. De identiteit van de
+releasebron is daarom zijn boomhash. Dat heeft een praktisch gevolg dat op
+5 december 2026 is nagemeten: de eerder gemelde schone wortelcommit verschilt
+**103 paden** van een bouw op de definitieve commit — zij mist dus werk dat wel
+is geaccepteerd. `scripts/activeer.mjs` meet dat verschil bij elke draai als
+stap 4, want §17 vraagt ook *"controleer dat alle definitieve wijzigingen zijn
+opgenomen in de veilige release"*.
+
+**Er is geen tweede weg.** Een procedure die bij een ontbrekende of onvindbare
+bron terugvalt op `HEAD`, valt terug op de historie die V7 en V12 draagt.
+`bepaalReleasebron()` in `scripts/activeringsgrenzen.mjs` kent `HEAD` daarom
+niet als kandidaat: lukt de opgegeven bron niet, dan is de uitkomst *geen
+bron*, met de grond erbij, en komt de procedure niet verder dan lezen.
+`scripts/test/activeringsgrenzen.test.mjs` legt dat vast — met de
+HEAD-terugval erin ingebracht valt die toets om.
 
 De bestaande ontwikkelbranch blijft (§58). Er is deze ronde **niets gepusht**.
