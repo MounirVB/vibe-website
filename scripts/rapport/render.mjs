@@ -525,6 +525,13 @@ const BLADHOOGTE_MM = 296 - 17 - 22;  // paginahoogte minus de padding boven en 
    witruimte is dat niet. */
 const BUDGET_MM = BLADHOOGTE_MM - 18;
 
+/* GEËXPORTEERD OMDAT DE HAALBAARHEIDSVRAAG HEM NODIG HEEFT. `bandhaalbaarheid()`
+   rekent met het TEKSTVLAK van een A4 (258 mm) en dat is juist: zij vraagt wat
+   een blad fysiek kan dragen. Maar er is een tweede vraag — haalt DEZE vuller
+   die band — en die is met 258 niet te stellen. Zie de toelichting bij
+   `vullerBudgetMm` in contracten.mjs. */
+export const BLADVULLER_BUDGET_MM = BUDGET_MM;
+
 /* De hoogte van een tabel, uit elkaar getrokken in een VAST deel (kop, koprij,
    voet) en een deel PER RIJ. Dat is niet netter maar noodzakelijk: een tabel
    die hoger is dan een blad moet op een rijgrens gesplitst kunnen worden, en
@@ -898,7 +905,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
        `gebruikt` is nul op een werkelijk leeg blad, dus deze ene test dekt
        beide gevallen — en het voorschot telt nu altijd mee. */
     if (h <= BUDGET_MM && gebruikt + h <= BUDGET_MM) {
-      huidig.push({ module: m, blokken: null });
+      huidig.push({ module: m, blokken: null, hoogteMm: h });
       gebruikt += h;
       continue;
     }
@@ -922,14 +929,50 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     const gat = BUDGET_MM - gebruikt;
     const blokkenVanM = m.blokken || [];
     const eersteBlok = blokkenVanM.length ? blokHoogte(m, 0, schaalVoor(m)) : Infinity;
-    /* `bezet()` EN NIET `huidig.length`: een blad met alleen het voorschot
+    /* ========================================================================
+       DE DREMPEL STOND OP HET GAT EN HOORT OP DE INHOUD DIE ER LANDT
+       ------------------------------------------------------------------------
+       `gat >= GAT_DREMPEL_MM` meet de ruimte VÓÓR de modulekop. Wat er aan
+       INHOUD op dit blad terechtkomt, is het gat min die kop — en de kop is
+       gemeten 13 mm. De drempel van 70 mm ("ongeveer een kwart blad, genoeg
+       voor een kop met een tabel van vijf regels") is een uitspraak over
+       inhoud, niet over bruto ruimte; op een gat van 70 landt met de oude maat
+       57 mm inhoud en dat is de snipper die de drempel moest voorkomen.
+
+       `ruimteNaKop` is daarom de ene maat, en hij is dezelfde maat die de lus
+       hieronder gebruikt (`BUDGET_MM - gebruikt - deelH`, met `deelH` beginnend
+       op de kophoogte). Daarmee kunnen de twee niet meer uiteenlopen.
+       ====================================================================== */
+    const ruimteNaKop = gat - kopHoogte(m);
+    /* ========================================================================
+       EEN EERSTE BLOK DAT ZELF KAN BREKEN, HOEFDE NIET HEEL TE PASSEN
+       ------------------------------------------------------------------------
+       `kopHoogte(m) + eersteBlok <= gat` eist dat het HELE eerste blok in het
+       gat past. Een module die opent met een tabel van tien rijen past dus
+       nooit in een gat, hoe groot dat gat ook is — terwijl juist een tabel op
+       een rijgrens te breken is en `splitsBlok()` dat al kan. Dit is de
+       bladvuller die de grond van RPT-02 noemt: "hij schuift een module die
+       drie millimeter over het bladbudget gaat in zijn geheel door."
+
+       EN `>= 1` IN PLAATS VAN `>= 2` BLOKKEN. Een module van één splitsbaar
+       blok kon helemaal niet in een gat breken: zij viel door naar de tak
+       hieronder, die haar ongebroken op een nieuw blad zet. Dat is dezelfde
+       fout bij een module die maar één blok heeft. `_grenzen` is zo'n sectie:
+       één stappenblok van drie genummerde stappen, gemeten 79 mm.
+
+       DIT MAAKT GEEN SNIPPERS. `ruimteNaKop >= GAT_DREMPEL_MM` staat er nog,
+       dus er landt altijd minstens een kwart blad INHOUD op dit blad; en
+       `splitsBlok()` geeft één deel terug zodra er na de vaste delen geen
+       enkel item in past, waarna de lus hieronder het blad gewoon sluit.
+
+       `bezet()` EN NIET `huidig.length`: een blad met alleen het voorschot
        erop is ook bezet, en juist daar moet de module kunnen breken. Zonder
-       deze wijziging valt de eerste module van het eerste blad door naar de
-       tak hieronder, die hem ongebroken neerzet — en dan loopt het blad over. */
+       dat valt de eerste module van het eerste blad door naar de tak
+       hieronder, die hem ongebroken neerzet — en dan loopt het blad over. */
     const loontBreken = bezet()
-      && blokkenVanM.length >= 2
-      && gat >= GAT_DREMPEL_MM
-      && kopHoogte(m) + eersteBlok <= gat;
+      && blokkenVanM.length >= 1
+      && ruimteNaKop >= GAT_DREMPEL_MM
+      && (eersteBlok <= ruimteNaKop || splitsbaar(blokkenVanM[0]));
 
     /* EEN NIEUW BLAD BEGINNEN MAG ALLEEN ALS DAT WERKELIJK IETS OPLEVERT.
        Staat er een module op dit blad, dan schuift zij naar het volgende en is
@@ -941,7 +984,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
        gebeuren. */
     if (h <= BUDGET_MM && !loontBreken && (huidig.length > 0 || gebruikt === 0)) {
       nieuwBlad();
-      huidig.push({ module: m, blokken: null });
+      huidig.push({ module: m, blokken: null, hoogteMm: h });
       gebruikt += h;
       continue;
     }
@@ -1020,7 +1063,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
           }
         }
         if (deel.length) {
-          huidig.push({ module: m, blokken: deel, vervolg: !eerste });
+          huidig.push({ module: m, blokken: deel, vervolg: !eerste, hoogteMm: deelH });
           eerste = false;
           deel = [];
         }
@@ -1032,7 +1075,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null) {
     }
     if (deel.length) {
       if (huidig.length && gebruikt + deelH > BUDGET_MM) nieuwBlad();
-      huidig.push({ module: m, blokken: deel, vervolg: !eerste });
+      huidig.push({ module: m, blokken: deel, vervolg: !eerste, hoogteMm: deelH });
       gebruikt += deelH;
     }
   }
@@ -1053,12 +1096,7 @@ export function meetHtml(rapport, opties = {}) {
      kernrapport niet voor. Zonder deze parameter viel de bladvuller voor de
      bijlage terug op de schatting; gemeten gevolg: de opmaak telde 5 bladen
      en de PDF werd er 7. */
-  const secties = opties.bijlage === true
-    ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
-    /* De KERN krijgt de verkorte verantwoording: alleen de verplichte
-       bronvermeldingen. De volledige staat in de bijlage, waar hij al stond —
-       zie de toelichting in colofonSecties(). */
-    : [...kernSecties(rapport), ...colofonSecties(rapport, { volledig: false })];
+  const secties = sectiesVoor(rapport, { bijlage: opties.bijlage === true });
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>meting</title>
 <style>${stijl(fontRegels())}
 /* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
@@ -1167,6 +1205,125 @@ export function bijlageSecties(rapport) {
 
 export const heeftBijlage = (rapport) => bijlageSecties(rapport).length > 0;
 
+/**
+ * De secties van één document, in de volgorde waarin de bladvuller ze krijgt.
+ *
+ * STOND TWEE KEER IN DIT BESTAND, woordelijk gelijk: één keer in `meetHtml()`
+ * en één keer in `renderHtml()`. Dat is hier geen netheidskwestie maar een
+ * meetgat: de MEETpas en de RENDERpas moeten dezelfde secties in dezelfde
+ * volgorde zien, want de meting wordt per sectiesleutel opgeslagen en in de
+ * renderpas weer opgezocht. Lopen de twee kopieën uiteen, dan vindt de vuller
+ * de sleutel niet en valt hij stil terug op de schatting — zonder dat iets dat
+ * meldt.
+ *
+ * Zij is geëxporteerd omdat de bladplanning buiten de HTML-bouw te meten moet
+ * zijn; zie `bladplanVoor()`.
+ */
+export function sectiesVoor(rapport, { bijlage = false } = {}) {
+  return bijlage
+    ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
+    /* De KERN krijgt de verkorte verantwoording: alleen de verplichte
+       bronvermeldingen. De volledige staat in de bijlage, waar hij al stond —
+       zie de toelichting in colofonSecties(). */
+    : [...kernSecties(rapport), ...colofonSecties(rapport, { volledig: false })];
+}
+
+/**
+ * Het voorschot op het eerste inhoudsblad: de testmarkering plus de leadalinea.
+ *
+ * GELDT OOK VOOR DE BIJLAGE. Beide documenten komen uit dezelfde `renderHtml()`
+ * en krijgen daar op `i === 0` dezelfde banner en dezelfde leadalinea. Het
+ * voorschot voor de bijlage op nul zetten zou 50 mm ongereserveerd laten op
+ * haar eerste blad.
+ */
+export const voorschotVan = (rapport) => (rapport.synthetisch ? 26 : 0) + 24;
+
+/**
+ * De bladplanning van een document, mét de bezetting per blad in millimeter.
+ *
+ * DIT IS HET INSTRUMENT DAT §30 VRAAGT EN DAT ONTBRAK. `bladenVoor()` levert de
+ * indeling en `bezetteHoogte()` in bladkeuring.mjs levert de bezetting van een
+ * BESTAANDE PDF — maar tussen die twee zat geen meting die zegt WAAR de vuller
+ * zijn wit laat. Zonder die vindplaats is "versnippering" een oordeel zonder
+ * adres, en is van een wijziging in de vuller niet te zien of zij werkt.
+ *
+ * `bezet` is per blad de som van de hoogtes die de vuller zelf heeft gebruikt;
+ * `wit` is het verschil met het budget waarmee hij rekent. Beide komen uit
+ * dezelfde gemeten tabel als de indeling, dus de drie getallen horen bij
+ * elkaar.
+ */
+export function bladplanVoor(rapport, { gemeten = null, bijlage = false } = {}) {
+  const secties = sectiesVoor(rapport, { bijlage });
+  const voorschot = voorschotVan(rapport);
+  const bladen = bladenVoor(secties, voorschot, gemeten);
+
+  /* DE HOOGTE KOMT UIT DE VULLER ZELF (`hoogteMm` per plaatsing) en wordt hier
+     NIET nagerekend. Nareken op de oorspronkelijke modulelijst gaat mis zodra
+     een blok is GESPLITST: een gesplitst deel is een nieuw object, `indexOf()`
+     geeft −1 en de opzoeking loopt op `undefined`. Wat de vuller heeft gerekend,
+     is ook precies wat zijn bladindeling verklaart. */
+  const perBlad = bladen.map((groep, bi) => {
+    let bezet = bi === 0 ? voorschot : 0;
+    for (const x of groep) bezet += Number(x.hoogteMm) || 0;
+    return {
+      bezet, wit: Math.max(0, BUDGET_MM - bezet),
+      op: groep.map((x) => ({
+        sleutel: x.module.sleutel,
+        blokken: Array.isArray(x.blokken) ? x.blokken.length : null,
+        vervolg: x.vervolg === true,
+      })),
+    };
+  });
+
+  /* ==========================================================================
+     DE INHOUD ZOALS ZIJ IS, NAAST DE INHOUD ZOALS ZIJ IS GEPLAATST
+     --------------------------------------------------------------------------
+     `bezetMm` telt op wat de vuller heeft NEERGELEGD, en dat is meer dan de
+     inhoud: elk vervolgdeel van een gesplitste module krijgt zijn eigen
+     modulekop, en een gesplitste tabel zijn eigen koprij. `inhoudMm` telt de
+     secties ONGESPLITST, en het verschil met `bezetMm` is dus precies de prijs
+     van het splitsen.
+
+     WAAROM DIE TWEE NAAST ELKAAR MOETEN STAAN, en het is de meting waarop de
+     grond van RPT-02 omsloeg. Zonder `inhoudMm` leest wit als de enige
+     verspilling, en dan lijkt een lagere snipperdrempel gratis winst. Gemeten
+     over de voorbeeldenset van 19 documenten, met dezelfde momentopnamen:
+
+       snipperdrempel 70 mm   195 inhoudsbladen   6.866 mm wit
+       snipperdrempel  0 mm   196 inhoudsbladen   5.375 mm wit
+
+     Het wit zakte met 1.491 mm en het aantal bladen ging met één OMHOOG: wat
+     aan wit werd gewonnen, kwam als modulekoppen en koprijen terug. Daarom is
+     `verspildMm` — wit PLUS splitsprijs — de maat die over bladen beslist, en
+     niet het wit alleen.
+     ====================================================================== */
+  const hoogteVanSectie = (m) => {
+    const g = gemeten?.[m.sleutel];
+    return typeof g === 'number' ? g : null;
+  };
+  const gemetenSecties = secties.map(hoogteVanSectie);
+  const alleGemeten = gemetenSecties.every((h) => typeof h === 'number');
+  /* DRIETALLIG: `null` is NIET GEMETEN en geen nul. Zonder browsermeting valt
+     `bladenVoor()` terug op de tekenschatting met een eigen marge; die som
+     opgeven als "de inhoud" zou een schatting als meting laten lezen. */
+  const inhoudMm = alleGemeten
+    ? voorschot + gemetenSecties.reduce((n, h) => n + h, 0)
+    : null;
+
+  const bezetMm = perBlad.reduce((n, b) => n + b.bezet, 0);
+  return {
+    bladen: bladen.length,
+    budgetMm: BUDGET_MM,
+    voorschot,
+    bezetMm,
+    witMm: perBlad.reduce((n, b) => n + b.wit, 0),
+    inhoudMm,
+    splitsprijsMm: inhoudMm == null ? null : Math.max(0, bezetMm - inhoudMm),
+    verspildMm: inhoudMm == null ? null : bladen.length * BUDGET_MM - inhoudMm,
+    perBlad,
+  };
+}
+
 export function renderHtml(rapport, opties = {}) {
   const fonts = opties.font === false ? '' : fontRegels();
   const d = new Date(rapport.generatiedatum + 'T12:00:00Z');
@@ -1188,13 +1345,8 @@ export function renderHtml(rapport, opties = {}) {
   /* HET KERNRAPPORT laat de bijlageblokken weg; `--bijlage` rendert alleen
      die blokken, met hun eigen voorblad en dezelfde verantwoording. */
   const alsBijlage = opties.bijlage === true;
-  const secties = alsBijlage
-    ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
-    /* De KERN krijgt de verkorte verantwoording: alleen de verplichte
-       bronvermeldingen. De volledige staat in de bijlage, waar hij al stond —
-       zie de toelichting in colofonSecties(). */
-    : [...kernSecties(rapport), ...colofonSecties(rapport, { volledig: false })];
-  const voorschot = (rapport.synthetisch ? 26 : 0) + 24; // testmarkering + inleiding
+  const secties = sectiesVoor(rapport, { bijlage: alsBijlage });
+  const voorschot = voorschotVan(rapport); // testmarkering + inleiding
   /* Een rapportage zonder houdbaarheidsdatum wordt over een jaar nog
      voorgehouden als actueel. De registers veranderen; dit document niet. */
   const geldigDagen = 60;

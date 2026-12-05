@@ -139,10 +139,15 @@ describe('bandhaalbaarheid zegt WELKE van de twee oorzaken het is', () => {
     assert.equal(r.versnippering, null, 'zonder bladaantal is versnippering NIET GEMETEN');
   });
 
-  test('de vier oordelen zijn een contract en er is geen vijfde', () => {
+  test('de vijf oordelen zijn een contract en er is geen zesde', () => {
+    /* BOVEN_VULBUDGET kwam er op 5 december 2026 bij. Hij is niet een vijfde
+       naam voor versnippering: hij zegt dat de inhoud FYSIEK in de band past en
+       niet in het budget waarmee de bladvuller rekent, en dat is het enige
+       geval waarin er in de vuller niets te halen valt én de redactie aan zet
+       is zonder dat de inhoud te veel is voor een A4. */
     assert.deepEqual(
       Object.keys(BANDOORDEEL).sort(),
-      ['BINNEN', 'NIET_GEMETEN', 'TE_VEEL_INHOUD', 'VERSNIPPERING'],
+      ['BINNEN', 'BOVEN_VULBUDGET', 'NIET_GEMETEN', 'TE_VEEL_INHOUD', 'VERSNIPPERING'],
     );
   });
 });
@@ -449,5 +454,120 @@ describe('BLADSOORT verwijst en verzint niet', () => {
     const zonder = commercieel.filter((t) => !binnenBladgrens(t, 11).grens);
     assert.deepEqual(zonder.sort(), ['portefeuille', 'vve'],
       'alleen de twee typen die §30 zonder getal noemt horen zonder band te blijven');
+  });
+});
+
+/* ==========================================================================
+   4 · HET VULLERBUDGET — "DE WINST HOORT UIT DE BLADVULLER TE KOMEN" IS
+       GEMETEN, EN GOLD NIET OVERAL
+   --------------------------------------------------------------------------
+   De tabel hierboven oordeelt met `budgetMm` = het TEKSTVLAK van een A4
+   (258 mm). Dat is juist voor de vraag "past dit fysiek in de band" — maar de
+   bladvuller vult tot 239 mm, en die 18 mm speling is zelf gemeten: met 12 mm
+   liep de technische bijlage van vier van de veertien voorbeelden over.
+
+   Daardoor bestond er een geval dat het oordeel niet kende: de inhoud past
+   fysiek in de band en niet in het budget waarmee deze vuller rekent. Dan valt
+   er in de vuller niets te halen en geldt de TWEEDE regel van §30 —
+   methodologie en detailtabellen naar de technische bijlage.
+
+   GEMETEN op 5 december 2026 met `node scripts/rapport/keur-bladen.mjs` over de
+   set van 21, nu met het vullerbudget erbij: VERSNIPPERING 12,
+   BOVEN_VULBUDGET 2, TE_VEEL_INHOUD 2. De twee die omsloegen zijn
+   02-bedrijventerrein (1918 mm, band 5-8) en 15-gebiedsrapportage-rozendaal
+   (1983 mm, band 5-8).
+   ========================================================================== */
+const VULBUDGET = 239; // BLADVULLER_BUDGET_MM in render.mjs
+
+describe('het budget van de bladvuller als tweede maat', () => {
+  test('fysiek haalbaar en niet met het vullerbudget geeft BOVEN_VULBUDGET', () => {
+    /* 02-bedrijventerrein: 1918 mm, band 5-8, 10 inhoudsbladen.
+       1918/258 = 8 bladen (binnen de band), 1918/239 = 9 (erbuiten). */
+    const r = bandhaalbaarheid('bedrijventerrein', {
+      inhoudMm: 1918, budgetMm: BUDGET, bladen: 10, vullerBudgetMm: VULBUDGET,
+    });
+    assert.equal(r.oordeel, BANDOORDEEL.BOVEN_VULBUDGET);
+    assert.equal(r.minimum, 8, 'fysiek past het in acht bladen');
+    assert.equal(r.minimumVuller, 9, 'met 239 mm per blad zijn er negen nodig');
+    assert.ok(r.teVerplaatsenMm > 0,
+      'dit oordeel hoort te zeggen HOEVEEL er naar de bijlage moet, niet alleen dat er iets moet');
+    assert.equal(r.blokkerend, false, '§30 verbiedt schrappen voor een limiet');
+  });
+
+  test('past het ook in het vullerbudget, dan blijft het VERSNIPPERING', () => {
+    /* 01-gebiedsrapportage: 1862 mm, band 5-8. 1862/239 = 8, dus binnen de
+       band — de extra bladen zijn dan werkelijk wit. Dit is de tegenproef:
+       zonder haar zou het nieuwe oordeel alles overnemen. */
+    const r = bandhaalbaarheid('gebied', {
+      inhoudMm: 1862, budgetMm: BUDGET, bladen: 10, vullerBudgetMm: VULBUDGET,
+    });
+    assert.equal(r.oordeel, BANDOORDEEL.VERSNIPPERING);
+    assert.equal(r.minimumVuller, 8);
+  });
+
+  test('zonder vullerbudget verandert geen enkel oordeel van de gemeten set', () => {
+    /* DRIETALLIG: `vullerBudgetMm` weglaten is NIET GEMETEN en geen nul. Een
+       aanroeper die het budget niet kent, hoort precies het oude oordeel te
+       krijgen in plaats van een onhaalbaarheid die niemand heeft gemeten. */
+    for (const [type, inhoudMm, bladen, verwacht] of GEMETEN) {
+      const r = bandhaalbaarheid(type, { inhoudMm, budgetMm: BUDGET, bladen });
+      assert.equal(r.oordeel, verwacht, `${type} ${inhoudMm}mm/${bladen}`);
+      assert.equal(r.minimumVuller, null, `${type}: minimumVuller hoort NIET GEMETEN te zijn`);
+      assert.equal(r.verspildMm, null, `${type}: verspildMm hoort NIET GEMETEN te zijn`);
+    }
+  });
+
+  test('een bladbudget van nul of NaN is NIET GEMETEN en geen budget', () => {
+    for (const ruw of [0, NaN, -239, null, undefined, '239']) {
+      const r = bandhaalbaarheid('gebied', {
+        inhoudMm: 1918, budgetMm: BUDGET, bladen: 10, vullerBudgetMm: ruw,
+      });
+      assert.equal(r.minimumVuller, null, `vullerBudgetMm=${JSON.stringify(ruw)}`);
+      assert.equal(r.oordeel, BANDOORDEEL.VERSNIPPERING, `vullerBudgetMm=${JSON.stringify(ruw)}`);
+    }
+  });
+
+  test('de verspilling staat er in millimeter, naast wat de band ervan toestaat', () => {
+    /* Dit is wat "versnippering" vóór deze ronde NIET zei. De melding was een
+       opdracht aan de bladvuller zonder getal, en daarmee niet te beoordelen. */
+    const r = bandhaalbaarheid('kantoorpand', {
+      inhoudMm: 1836, budgetMm: BUDGET, bladen: 10, vullerBudgetMm: VULBUDGET,
+    });
+    assert.equal(r.oordeel, BANDOORDEEL.VERSNIPPERING);
+    assert.equal(r.verspildMm, 10 * VULBUDGET - 1836);
+    assert.equal(r.verspildToegestaanMm, 9 * VULBUDGET - 1836);
+    assert.ok(r.verspildMm > r.verspildToegestaanMm,
+      'een document boven de band laat per definitie meer onbenut dan de band toestaat');
+    assert.match(r.waarom, /onbenut/, 'het getal hoort in de melding te staan');
+  });
+
+  test('zonder bladaantal is de verspilling NIET GEMETEN en de toegestane wel', () => {
+    const r = bandhaalbaarheid('kantoorpand', {
+      inhoudMm: 1836, budgetMm: BUDGET, vullerBudgetMm: VULBUDGET,
+    });
+    assert.equal(r.verspildMm, null, 'zonder bladaantal is er niets onbenut gemeten');
+    assert.equal(r.verspildToegestaanMm, 9 * VULBUDGET - 1836);
+  });
+
+  test('bandstandVan geeft het vullerbudget door en verzint er geen', () => {
+    /* De naad: `keurPdf()` → `bandstandVan()` → `bandhaalbaarheid()`. Zonder
+       deze toets kon de parameter stil wegvallen en bleef elk oordeel
+       VERSNIPPERING, met alle toetsen groen. */
+    const bladen = [
+      { nummer: 1, hoogte: 841.89, woorden: [{ tekst: 'Bedrijventerrein', y2: 200 }] },
+      ...Array.from({ length: 10 }, (_, i) => ({
+        nummer: i + 2, hoogte: 841.89, woorden: [{ tekst: 'inhoud', y2: 600 }],
+      })),
+    ];
+    /* De typevlag moet een HELE regel zijn — zie `typeUitOmslag()`. */
+    const omslag = 'Vibe Energy\nBedrijventerrein\nBedrijventerrein · gemeente Arnhem';
+    const met = bandstandVan(omslag, bladen, { vullerBudgetMm: VULBUDGET });
+    const zonder = bandstandVan(omslag, bladen);
+    assert.equal(met.bladgrens.type, 'bedrijventerrein', 'de omslag levert geen type op');
+    assert.ok(met.bezet.inhoudMm > 0, 'de bezette hoogte is niet gemeten; dan meet deze toets niets');
+    assert.equal(zonder.haalbaarheid.minimumVuller, null,
+      'zonder parameter hoort het vullerminimum NIET GEMETEN te zijn');
+    assert.equal(met.haalbaarheid.minimumVuller, Math.ceil(met.bezet.inhoudMm / VULBUDGET),
+      'met parameter hoort het vullerminimum op die parameter te rusten');
   });
 });

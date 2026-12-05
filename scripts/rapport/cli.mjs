@@ -14,7 +14,11 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { maakRapport, uitMomentopname, bouwContext, WORTEL } from './engine.mjs';
-import { renderHtml, meetHtml, heeftBijlage } from './render.mjs';
+import {
+  renderHtml, meetHtml, heeftBijlage, bladplanVoor, BLADVULLER_BUDGET_MM,
+} from './render.mjs';
+import { BLADVLAK_BUDGET_MM } from './bladkeuring.mjs';
+import { bandhaalbaarheid } from './contracten.mjs';
 import { meetSectiehoogtes } from './meet.mjs';
 import { naarPdf, vindBrowser } from './pdf.mjs';
 import { toets } from './taalpoorten.mjs';
@@ -550,8 +554,53 @@ async function een(aanvraag, bestandRuw, map, opties, niveau2 = null) {
   const t = toets(rapport, [platteTekstUit(html)]);
   const lic = toetsLicenties(rapport, html);
 
+  /* ==========================================================================
+     §30 · DE LENGTE TEGEN DE BAND, MET DE MAAT VAN DE VULLER ZELF
+     --------------------------------------------------------------------------
+     `keur-bladen.mjs` doet deze meting ook, maar met de inhoudshoogte die uit
+     de PDF te lezen is: van de bovenmarge tot het laagste woord boven de
+     voetband, per blad opgeteld. Die maat telt het wit TUSSEN de blokken mee en
+     het wit ONDER het laatste blok niet, en zij loopt dus beide kanten op.
+     GEMETEN op de voorbeeldenset van 5 december 2026, filler-maat min PDF-maat
+     over de zestien documenten met een band: van −51 tot +46 mm. Op deze set
+     geven beide maten alle zestien hetzelfde oordeel, maar de marge is klein —
+     voorbeeld 02 staat op 1.926/239 = 8,06 bladen — en een verschil van tien
+     millimeter kan `minimumVuller` een blad laten verschuiven.
+
+     HIER IS DIE PDF-MAAT NIET NODIG. Op dit punt staat de browsermeting klaar
+     waarmee de bladvuller zelf heeft gerekend, en dat is dezelfde tabel waarop
+     hij zijn indeling baseert. `budgetMm` blijft het fysieke TEKSTVLAK — de
+     vraag "past dit fysiek in de band" verandert niet — en `vullerBudgetMm`
+     zegt erbij of DEZE vuller die band kan halen.
+
+     Zonder browsermeting draagt `plan.inhoudMm` null, en dan zegt
+     `bandhaalbaarheid()` NIET_GEMETEN in plaats van een oordeel op een
+     schatting. */
+  /* EEN WEIGERING HEEFT GEEN BLADPLAN. `renderHtml()` levert daar één blad met
+     een uitleg en geen modules; `sectiesVoor()` erop toepassen zou over een
+     leeg rapportobject lopen. Een weigering telt in §30 ook niet mee — zie
+     `VOORBEELDEN` en §33. */
+  const plan = rapport.status === 'ONVOLDOENDE_DATA'
+    ? null : bladplanVoor(rapport, { gemeten });
+  const band = plan && bandhaalbaarheid(aanvraag.vastgoedtype, {
+    inhoudMm: plan.inhoudMm,
+    budgetMm: BLADVLAK_BUDGET_MM,
+    bladen: plan.bladen,
+    vullerBudgetMm: BLADVULLER_BUDGET_MM,
+  });
+
   const r = {
     bestand, type: aanvraag.vastgoedtype, status: rapport.status,
+    bladplan: plan && {
+      bladen: plan.bladen, inhoudMm: plan.inhoudMm, witMm: plan.witMm,
+      splitsprijsMm: plan.splitsprijsMm, verspildMm: plan.verspildMm,
+      budgetMm: plan.budgetMm,
+    },
+    band: band && {
+      oordeel: band.oordeel, grens: band.grens, minimum: band.minimum,
+      minimumVuller: band.minimumVuller, teVerplaatsenMm: band.teVerplaatsenMm,
+      waarom: band.waarom,
+    },
     licentiepoort: lic.ok ? `PASS (${lic.bronnen.length} bronnen)` : `FAIL — ${lic.bevindingen.length} bevinding(en)`,
     licentiebevindingen: lic.bevindingen,
     lekpoort: lekUitslag,
@@ -707,6 +756,23 @@ async function hoofd() {
     if (u.dataversie) console.log(`  dataversie  ${u.dataversie}`);
     if (u.modules) console.log(`  modules     ${u.modules.join('  ')}`);
     if (u.taalpoorten) console.log(`  taalpoorten ${u.taalpoorten}`);
+    /* §30, met de maat van de vuller zelf. `verspild` is wit PLUS de prijs van
+       het splitsen; dat is de post die over bladen beslist, en zij is met opzet
+       niet samengevat tot "wit". */
+    if (u.bladplan && u.band) {
+      const g = u.band.grens;
+      console.log(
+        `  §30-lengte  ${u.bladplan.bladen} inhoudsbladen`
+        + `${g ? ` · band ${g.min}-${g.max}` : ' · geen band in §30'}`
+        + ` · inhoud ${u.bladplan.inhoudMm == null ? 'NIET GEMETEN' : `${Math.round(u.bladplan.inhoudMm)} mm`}`
+        + ` · verspild ${u.bladplan.verspildMm == null ? 'NIET GEMETEN' : `${Math.round(u.bladplan.verspildMm)} mm`}`
+        + ` (wit ${Math.round(u.bladplan.witMm)} + splitsprijs ${u.bladplan.splitsprijsMm == null ? '?' : Math.round(u.bladplan.splitsprijsMm)})`
+        + ` · ${u.band.oordeel}`,
+      );
+      if (u.band.teVerplaatsenMm > 0) {
+        console.log(`              ${u.band.teVerplaatsenMm} mm hoort naar de technische bijlage — ${u.band.waarom}`);
+      }
+    }
     if (u.licentiepoort) console.log(`  licenties   ${u.licentiepoort}`);
     /* De lekpoort hoort naast de andere twee te staan. Een poort die alleen
        bij een treffer iets zegt, is voor een lezer niet te onderscheiden van

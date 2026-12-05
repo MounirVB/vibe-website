@@ -598,9 +598,47 @@ export function isAdministratiefKerncijfer(kpi) {
   return ADMINISTRATIEVE_KERNCIJFERS.includes(label);
 }
 
-/** De drie uitkomsten van `bandhaalbaarheid()`, plus de niet-meting. */
+/* ============================================================================
+   DE VIERDE UITKOMST — "DE WINST HOORT UIT DE BLADVULLER TE KOMEN" WAS EEN
+   BEWERING, EN ZIJ IS OP 5 DECEMBER 2026 GEMETEN EN WEERLEGD
+   ----------------------------------------------------------------------------
+   `VERSNIPPERING` zegt letterlijk: "de winst hoort uit de bladvuller te komen
+   en niet uit het document." Dat is een opdracht aan de renderer, en zij rustte
+   op `minimum = ceil(inhoudMm / 258)` — 258 mm is het TEKSTVLAK van een A4.
+
+   DE VULLER KAN DIE 258 NIET HALEN, en dat is geen slordigheid. Hij vult tot
+   `BLADHOOGTE_MM - 18` = 239 mm, en de toelichting bij `BUDGET_MM` in
+   render.mjs legt vast dat die 18 mm zelf een meting is: met 12 mm liep de
+   technische bijlage van vier van de veertien voorbeelden één pagina over. Een
+   oordeel dat de vuller aanspreekt op een capaciteit die hij per constructie
+   niet heeft, stuurt de volgende ronde een doodlopende weg in.
+
+   GEMETEN, met `bladplanVoor()` over de 19 voorbeelden met een momentopname:
+
+     snipperdrempel 70 mm   195 inhoudsbladen   6.866 mm wit
+     snipperdrempel  0 mm   196 inhoudsbladen   5.375 mm wit
+
+   Het wit zakte met 1.491 mm en er kwam een blad BIJ: elk vervolgdeel krijgt
+   zijn eigen modulekop en elke gesplitste tabel zijn eigen koprij, en die prijs
+   is even groot als de winst. De verspilling van de vuller is dus niet het wit
+   maar wit PLUS splitsprijs, en die is invariant onder de drempel.
+
+   `BOVEN_VULBUDGET` is daarom geen vijfde naam voor hetzelfde. Hij zegt: de
+   inhoud past FYSIEK in de band, en niet in het budget waarmee deze vuller
+   rekent. Dan is er geen bladvullerwinst te halen en geldt de tweede regel van
+   §30 — methodologie en detailtabellen naar de technische bijlage — en niet de
+   eerste. `teVerplaatsenMm` staat erbij, zodat het een getal is en geen
+   richting.
+
+   HIJ MAAKT DE POORT NIET MILDER. `binnenBladgrens()` is niet aangeraakt en
+   geen enkel document komt hierdoor binnen de band; er verandert uitsluitend
+   WIE er wordt aangesproken. Zonder `vullerBudgetMm` is de uitkomst precies
+   zoals zij was — zie de drietallige terugval in `bandhaalbaarheid()`.
+   ========================================================================== */
+/** De vier uitkomsten van `bandhaalbaarheid()`, plus de niet-meting. */
 export const BANDOORDEEL = witteLijst({
   VERSNIPPERING: 'VERSNIPPERING',   // de inhoud past; het wit niet
+  BOVEN_VULBUDGET: 'BOVEN_VULBUDGET', // fysiek haalbaar, niet met dit bladbudget
   TE_VEEL_INHOUD: 'TE_VEEL_INHOUD', // ook bij volle bezetting past het niet
   BINNEN: 'BINNEN',                 // het document staat al in de band
   NIET_GEMETEN: 'NIET_GEMETEN',     // er is geen inhoudshoogte meegegeven
@@ -616,16 +654,26 @@ export const BANDOORDEEL = witteLijst({
  *        inclusief het voorschot van blad 1. `null` = NIET GEMETEN.
  * @param {number} opties.budgetMm        bruikbare hoogte per blad
  * @param {number|null} opties.bladen     werkelijk aantal INHOUDSbladen
+ * @param {number|null} opties.vullerBudgetMm  hoogte per blad waarmee de
+ *        BLADVULLER rekent (`BLADVULLER_BUDGET_MM` uit render.mjs). `null` is
+ *        NIET GEMETEN: dan blijft de uitkomst precies zoals zij zonder deze
+ *        parameter was, en wordt er geen onhaalbaarheid beweerd die niemand
+ *        heeft gemeten.
  * @returns {{oordeel: string, haalbaar: boolean|null, minimum: number|null,
- *            inhoud: number|null, grens: {min: number, max: number}|null,
+ *            minimumVuller: number|null, inhoud: number|null,
+ *            grens: {min: number, max: number}|null,
  *            versnippering: number|null, teVerplaatsenMm: number|null,
+ *            verspildMm: number|null, verspildToegestaanMm: number|null,
  *            blokkerend: boolean, waarom: string}}
  */
-export function bandhaalbaarheid(type, { inhoudMm = null, budgetMm = 0, bladen = null } = {}) {
+export function bandhaalbaarheid(
+  type, { inhoudMm = null, budgetMm = 0, bladen = null, vullerBudgetMm = null } = {},
+) {
   const grens = BLADGRENZEN[bladsoortVan(type)] || null;
   const geen = (oordeel, waarom, extra = {}) => ({
-    oordeel, haalbaar: null, minimum: null, inhoud: null, grens, versnippering: null,
-    teVerplaatsenMm: null, blokkerend: false, waarom, ...extra,
+    oordeel, haalbaar: null, minimum: null, minimumVuller: null, inhoud: null, grens,
+    versnippering: null, teVerplaatsenMm: null, verspildMm: null, verspildToegestaanMm: null,
+    blokkerend: false, waarom, ...extra,
   });
 
   if (!grens) {
@@ -650,6 +698,34 @@ export function bandhaalbaarheid(type, { inhoudMm = null, budgetMm = 0, bladen =
   const minimum = Math.ceil(inhoudMm / budgetMm);
   const haalbaar = minimum <= grens.max;
   const versnippering = Number.isInteger(bladen) && bladen > 0 ? bladen - minimum : null;
+  /* STRIKT OP HET TYPE, om dezelfde reden als `inhoudMm` hierboven: `0` is
+     waarheidsonwaar en `NaN` glipt door elke vergelijking. Een bladbudget van
+     nul bestaat niet, en een vuller die er geen heeft is NIET GEMETEN. */
+  const minimumVuller = goedGetal(vullerBudgetMm)
+    ? Math.ceil(inhoudMm / vullerBudgetMm) : null;
+
+  /* ==========================================================================
+     DE VERSPILLING IN MILLIMETER, EN WAT DE BAND ERVAN TOESTAAT
+     --------------------------------------------------------------------------
+     `VERSNIPPERING` zei: "de winst hoort uit de bladvuller te komen." Dat is
+     een opdracht en geen meting, en zonder getal is zij niet te beoordelen.
+     Deze twee getallen maken er een meting van: hoeveel millimeter deze
+     bladindeling onbenut laat, en hoeveel de band ervan toestaat.
+
+     ONBENUT IS NIET HETZELFDE ALS WIT. Elk vervolgdeel van een gesplitste
+     module krijgt een eigen modulekop en elke gesplitste tabel een eigen
+     koprij; die prijs staat niet als wit op het blad en kost evengoed ruimte.
+     `bladen × vullerBudgetMm − inhoudMm` telt beide, want het is het verschil
+     tussen wat er aan bladen staat en wat de inhoud nodig had.
+
+     Zij zijn `null` zodra het bladaantal of het vullerbudget ontbreekt. Een
+     verspilling van nul melden op een document dat niet is gemeten, zou als
+     "perfect gevuld" lezen.
+     ====================================================================== */
+  const verspildMm = minimumVuller != null && Number.isInteger(bladen) && bladen > 0
+    ? Math.round(bladen * vullerBudgetMm - inhoudMm) : null;
+  const verspildToegestaanMm = minimumVuller != null
+    ? Math.round(grens.max * vullerBudgetMm - inhoudMm) : null;
 
   if (!haalbaar) {
     /* HOEVEEL ER MOET VERHUIZEN, en dat getal is de hele opdracht van §30's
@@ -657,8 +733,9 @@ export function bandhaalbaarheid(type, { inhoudMm = null, budgetMm = 0, bladen =
        boven het huidige document uitkomt: het wit is een andere post. */
     const teVerplaatsenMm = Math.ceil(inhoudMm - grens.max * budgetMm);
     return {
-      oordeel: BANDOORDEEL.TE_VEEL_INHOUD, haalbaar: false, minimum, inhoud: inhoudMm, grens,
-      versnippering, teVerplaatsenMm, blokkerend: false,
+      oordeel: BANDOORDEEL.TE_VEEL_INHOUD, haalbaar: false, minimum, minimumVuller,
+      inhoud: inhoudMm, grens,
+      versnippering, teVerplaatsenMm, verspildMm, verspildToegestaanMm, blokkerend: false,
       waarom: `${Math.round(inhoudMm)} mm inhoud vult bij volle bezetting ${minimum} bladen, en §30 `
         + `staat hoogstens ${grens.max} toe. Er is dus ${teVerplaatsenMm} mm die naar de technische `
         + 'bijlage hoort — §30 vraagt verplaatsen van methodologie en detailtabellen, en verbiedt '
@@ -666,18 +743,42 @@ export function bandhaalbaarheid(type, { inhoudMm = null, budgetMm = 0, bladen =
     };
   }
   if (Number.isInteger(bladen) && bladen > 0 && bladen > grens.max) {
+    /* FYSIEK HAALBAAR, MAAR NIET MET DIT BLADBUDGET. Zie de toelichting bij
+       `BANDOORDEEL.BOVEN_VULBUDGET`. Is `minimumVuller` niet gemeten, dan valt
+       deze tak weg en blijft het oordeel VERSNIPPERING — er wordt geen
+       onhaalbaarheid beweerd op een getal dat ontbreekt. */
+    if (minimumVuller != null && minimumVuller > grens.max) {
+      const teVerplaatsenMm = Math.ceil(inhoudMm - grens.max * vullerBudgetMm);
+      return {
+        oordeel: BANDOORDEEL.BOVEN_VULBUDGET, haalbaar: true, minimum, minimumVuller,
+        inhoud: inhoudMm, grens, versnippering, teVerplaatsenMm,
+        verspildMm, verspildToegestaanMm, blokkerend: false,
+        waarom: `${Math.round(inhoudMm)} mm inhoud past fysiek in ${minimum} bladen en §30 staat `
+          + `${grens.max} toe, maar de bladvuller rekent met ${Math.round(vullerBudgetMm)} mm per `
+          + `blad en heeft er dan ${minimumVuller} nodig. Er is hier dus GEEN bladvullerwinst te `
+          + `halen: ${teVerplaatsenMm} mm hoort naar de technische bijlage — §30 vraagt verplaatsen `
+          + 'van methodologie en detailtabellen, en verbiedt in dezelfde paragraaf om er informatie '
+          + 'voor weg te halen',
+      };
+    }
     return {
-      oordeel: BANDOORDEEL.VERSNIPPERING, haalbaar: true, minimum, inhoud: inhoudMm, grens,
-      versnippering, teVerplaatsenMm: 0, blokkerend: false,
+      oordeel: BANDOORDEEL.VERSNIPPERING, haalbaar: true, minimum, minimumVuller,
+      inhoud: inhoudMm, grens,
+      versnippering, teVerplaatsenMm: 0, verspildMm, verspildToegestaanMm, blokkerend: false,
       waarom: `${Math.round(inhoudMm)} mm inhoud past in ${minimum} bladen en §30 staat `
         + `${grens.max} toe, maar dit document rendert ${bladen}. Die ${versnippering} `
-        + `blad${versnippering === 1 ? '' : 'en'} zijn wit en geen inhoud: de winst hoort uit de `
-        + 'bladvuller te komen en niet uit het document',
+        + `blad${versnippering === 1 ? '' : 'en'} zijn wit en geen inhoud`
+        + (verspildMm != null
+          ? `: deze bladindeling laat ${verspildMm} mm onbenut en de band staat er `
+            + `${verspildToegestaanMm} mm van toe, dus er is ${verspildMm - verspildToegestaanMm} mm `
+            + 'bladvullerwinst nodig'
+          : '; hoeveel millimeter de indeling onbenut laat is NIET GEMETEN, want het budget van de '
+            + 'bladvuller is niet meegegeven'),
     };
   }
   return {
-    oordeel: BANDOORDEEL.BINNEN, haalbaar: true, minimum, inhoud: inhoudMm, grens,
-    versnippering, teVerplaatsenMm: 0, blokkerend: false,
+    oordeel: BANDOORDEEL.BINNEN, haalbaar: true, minimum, minimumVuller, inhoud: inhoudMm, grens,
+    versnippering, teVerplaatsenMm: 0, verspildMm, verspildToegestaanMm, blokkerend: false,
     waarom: `${Math.round(inhoudMm)} mm inhoud past in ${minimum} bladen, binnen de `
       + `${grens.min}–${grens.max} van §30`,
   };

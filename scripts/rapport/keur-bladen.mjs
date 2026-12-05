@@ -18,6 +18,11 @@ import { readdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 
 import { keurAlles, ERNST } from './bladkeuring.mjs';
+/* HET BUDGET VAN DE VULLER KOMT HIER BINNEN, in de CLI, en niet in
+   bladkeuring.mjs. Die laag meet en oordeelt en hangt met opzet niet aan de
+   renderer — zie de toelichting bij `bandstandVan()`. Deze laag mag dat wel:
+   zij staat naast render.mjs in dezelfde map en wordt met de hand gestart. */
+import { BLADVULLER_BUDGET_MM } from './render.mjs';
 
 const argv = process.argv.slice(2);
 const vlag = (n, d = null) => {
@@ -49,7 +54,7 @@ if (!paden.length) {
   process.exit(2);
 }
 
-const uit = keurAlles(paden);
+const uit = keurAlles(paden, { vullerBudgetMm: BLADVULLER_BUDGET_MM });
 const stil = heeft('stil');
 
 /* ----------------------------------------------------------------- uitvoer */
@@ -117,9 +122,13 @@ if (!stil) {
   if (metBand.length) {
     console.log('');
     console.log('§30 · RAPPORTAGELENGTES — gemeten lengte tegen de band');
+    /* `min` is het bladaantal bij volmaakte vulling van het TEKSTVLAK (258 mm);
+       `vul` datzelfde getal met het budget waarmee de bladvuller werkelijk
+       rekent (239 mm). Staat `vul` boven de band en `min` niet, dan valt er in
+       de vuller niets te halen — zie BANDOORDEEL.BOVEN_VULBUDGET. */
     console.log(
       `  ${'document'.padEnd(34)} ${'type'.padEnd(17)} ${'band'.padEnd(5)} `
-      + `${'bld'.padStart(3)} ${'min'.padStart(3)} ${'inhoud'.padStart(7)}  oordeel`,
+      + `${'bld'.padStart(3)} ${'min'.padStart(3)} ${'vul'.padStart(3)} ${'inhoud'.padStart(7)}  oordeel`,
     );
     for (const r of metBand) {
       const g = r.bladgrens;
@@ -127,7 +136,7 @@ if (!stil) {
       console.log(
         `  ${basename(r.bestand).slice(0, 34).padEnd(34)} ${String(g.type).padEnd(17)} `
         + `${`${g.grens.min}-${g.grens.max}`.padEnd(5)} ${String(g.inhoud).padStart(3)} `
-        + `${String(h.minimum ?? '-').padStart(3)} `
+        + `${String(h.minimum ?? '-').padStart(3)} ${String(h.minimumVuller ?? '-').padStart(3)} `
         + `${(h.inhoud != null ? `${Math.round(h.inhoud)}mm` : '-').padStart(7)}  `
         + `${g.stand}${h.oordeel ? ` / ${h.oordeel}` : ''}`,
       );

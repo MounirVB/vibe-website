@@ -354,20 +354,50 @@ export const CLASSIFICATIE = {
       + 'samenvatting-kerncijfers.test.mjs 36/36; mutatieproef met omgevingscijfers() uit: 8 rood',
   },
   'RPT-02': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'de gemeten rapportagelengtes liggen boven de gestelde bandbreedte. De KEUZE die '
-      + 'reviewbevinding 26 vroeg is op 5 december 2026 gemaakt en gemeten: de band is niet '
-      + 'verkeerd — §30 geeft die getallen zelf — en van de zestien documenten met een band zijn '
-      + 'er veertien te lang door VERSNIPPERING in de bladvuller en twee door TE_VEEL_INHOUD. '
-      + 'Wat openstaat is de bladvuller van render.mjs: hij schuift een module die drie '
-      + 'millimeter over het bladbudget gaat in zijn geheel door. Dat is een eigen meetronde met '
-      + 'een eigen faalmodus (een blad zonder voetregel en een bladnummering die niet meer '
-      + 'klopt) en hij valt buiten het pakket rapportkwaliteit.',
+    /* ONTWERPBESLUIT EN NIET MEER IMPLEMENTATIE, en dat is geen herrubricering
+       maar het gevolg van de meetronde die de oude grond zelf vroeg. Die grond
+       wees één plek aan — "de bladvuller van render.mjs" — en die ronde is op
+       5 december gedraaid. De reparatie zit erin en levert één blad; de
+       PREMISSE van de grond is in dezelfde ronde weerlegd. Er valt geen code
+       meer te schrijven zonder eerst een keuze over het DOCUMENT. */
+    reden: 'ONTWERPBESLUIT',
+    grond: 'de bladvullerronde die de vorige grond openliet, is op 5 december 2026 gedraaid, en '
+      + 'zij heeft de premisse van die grond weerlegd. De reparatie zit erin — `loontBreken` '
+      + 'toetst nu `ruimteNaKop` in plaats van het bruto gat, en een splitsbaar eerste blok hoeft '
+      + 'niet meer HEEL in dat gat te passen — en levert één blad: voorbeeld 08 van 9 naar 8 '
+      + 'inhoudsbladen, de set van 196 naar 195, wit 7.077 → 6.866 mm, geen document langer, '
+      + '21 van de 21 PDF-poorten PASS (de faalmodus van de grond, een blad zonder voetregel, '
+      + 'trad niet op). WAT WEERLEGD IS: dat VERSNIPPERING in de bladvuller de veertien '
+      + 'documenten boven de band houdt. Met de snipperdrempel op 0 — de vuller op zijn '
+      + 'maximum — zakt het wit naar 5.375 mm en komt er een blad BIJ (196 in plaats van 195): '
+      + 'wat aan wit wordt gewonnen, komt terug als modulekoppen en tabelkoprijen. De '
+      + 'verspilling (wit PLUS splitsprijs) is invariant onder die drempel, en zij is 427 tot '
+      + '655 mm per document terwijl de band er 50 tot 310 mm van toestaat. WAT ER NU OPENSTAAT '
+      + 'IS EEN KEUZE OVER HET DOCUMENT, niet over de vuller: welke blokken verlaten de kern '
+      + 'naar de technische bijlage (§30, tweede regel: methodologie en detailtabellen), of mag '
+      + 'de leesorde van de modules wijzigen, of mag een figuur of een kaderalinea over een '
+      + 'bladgrens breken. Die keuze is redactioneel en niet technisch, want §28 vraagt dat de '
+      + 'bijlage AFZONDERLIJK beschikbaar is: een blok dat de kern verlaat, is weg uit het stuk '
+      + 'dat een prospect kan krijgen. De repo heeft er een gemeten precedent van — een eerdere '
+      + 'ronde verplaatste "Gebruikte bronnen" (169 mm) naar de bijlage en moest terug, omdat een '
+      + 'toets aanwees dat een herkomstoverzicht een bronvermelding is en §30 die juist bij de '
+      + 'gegevens houdt.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/rapport/keur-bladen.mjs over de set van 21: 16 documenten '
-      + 'BOVEN_STREEF, oorzaken VERSNIPPERING=14 TE_VEEL_INHOUD=2, en 105 respectievelijk 268 mm '
-      + 'die naar de technische bijlage hoort. De dakgrafiek is in dezelfde ronde verplaatst: '
-      + 'drie documenten een blad korter',
+    hoe_gemeten: 'node scripts/rapport/cli.mjs --voorbeelden op 5 december 2026 in deze werkboom: '
+      + '21 documenten, 21/21 pdfkeuring PASS; node scripts/rapport/keur-bladen.mjs over die set: '
+      + '40 documenten, 700 bladen (was 701), BOVEN_STREEF 16 van 16, oorzaken VERSNIPPERING=12 '
+      + 'BOVEN_VULBUDGET=2 TE_VEEL_INHOUD=2. De plafondmeting met het nieuwe `bladplanVoor()` over '
+      + 'de 19 momentopnamen: drempel 70 mm → 195 inhoudsbladen en 6.866 mm wit, drempel 0 mm → '
+      + '196 en 5.375 mm. scripts/rapport/test/*.test.mjs 1998 toetsen 0 rood (basislijn 1986), '
+      + 'waaronder de nieuwe scripts/rapport/test/bladvuller-gat.test.mjs (5/5; 2 rood zonder de '
+      + 'reparatie)',
+    lokale_helft: {
+      wat: 'de bladvullerronde zelf: de reparatie in `loontBreken`, het meetinstrument '
+        + '`bladplanVoor()` dat wit en splitsprijs per blad geeft, en het vierde bandoordeel '
+        + 'BOVEN_VULBUDGET met `verspildMm` naast `verspildToegestaanMm`',
+      stand: 'GEDAAN op 5 december 2026 — één blad gewonnen, de faalmodus gemeten afwezig, en het '
+        + 'plafond van de vuller met een tegenproef vastgelegd',
+    },
   },
   'RPT-04': {
     /* IMPLEMENTATIE en niet ONTWERPBESLUIT: er valt geen keuze te maken, er
