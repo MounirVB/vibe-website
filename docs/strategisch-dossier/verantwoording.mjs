@@ -54,6 +54,10 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zonderCommentaar, zonderTekenreeksen } from '../../scripts/qa/statisch.mjs';
 import { CLUSTERS, REGISTER, indexeer, boekhouding, volledigCluster } from './gaten/herkomst.mjs';
+/* De matrix wordt hier UITSLUITEND GELEZEN, voor de vraag welk requirement geen
+   gat draagt. Deze module verzet geen status; de toets bewijst dat door op de
+   code -- commentaar en tekenreeksen eruit -- te zoeken op een statuszetting. */
+import { REQUIREMENTS } from './requirements.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -764,7 +768,56 @@ export function verantwoord() {
     }
   });
 
-  return { ...controleer(regels), zonder_regel: zonderRegel, regels };
+  return { ...controleer(regels), ...dekking(), zonder_regel: zonderRegel, regels };
+}
+
+/* ============================================================================
+   DE ANDERE KANT VAN DE DEKKING — welk requirement draagt GEEN gat?
+   ----------------------------------------------------------------------------
+   `scopedekking.md` zegt over de 303: *"Elk gat is aan een requirement-id
+   gekoppeld; er is geen enkel gat dat buiten de bestaande matrix valt."* Dat is
+   nagemeten en het klopt: alle requirement-id's in `register.json` bestaan.
+
+   DE OMGEKEERDE RICHTING KLOPT NIET, en die is hier de belangrijke. Van de 63
+   requirements worden er 54 door minstens één gat geraakt. Negen niet — en één
+   van die negen staat op GEDEELTELIJK. Dat is ACC-06.
+
+   Voor een requirement dat AF is, is "geen gat" het goede antwoord. Voor een
+   requirement dat GEDEELTELIJK is, betekent het dat zijn diepte NIET in dit
+   register staat, en dan hoort er bij te staan waar zij dan wél staat. Anders
+   leest "303 gaten" als de volledige diepte van het openstaande werk terwijl er
+   een requirement buiten valt.
+   ========================================================================== */
+
+/** Waarom een GEDEELTELIJK requirement geen enkel gat in het register draagt. */
+export const REQUIREMENT_ZONDER_GAT = {
+  'ACC-06': 'de diepte van dit requirement staat in een ANDER register: '
+    + 'docs/strategisch-dossier/reviewbevindingen.md draagt de dertig kritieke bevindingen per stuk, '
+    + 'en scripts/qa/reviewrol.mjs meet de dekking over de negentien gebieden van §66. De 28 '
+    + 'dekkingsanalyses hebben daar geen eigen gat van gemaakt omdat die bevindingen al genummerd en '
+    + 'gemeten waren; een tweede nummering ernaast zou een concurrerende backlog zijn',
+};
+
+export function dekking() {
+  const geraakt = new Set(REGISTER.gaten.flatMap((g) => g.requirements));
+  const zonderGat = REQUIREMENTS.filter((r) => !geraakt.has(r.id));
+  const buitenMatrix = [...geraakt].filter((id) => !REQUIREMENTS.some((r) => r.id === id));
+  const open = zonderGat.filter((r) => r.status === 'GEDEELTELIJK');
+  return {
+    requirements: REQUIREMENTS.length,
+    requirements_met_gat: geraakt.size,
+    requirements_zonder_gat: zonderGat.map((r) => `${r.id}:${r.status}`),
+    gat_buiten_de_matrix: buitenMatrix,
+    open_zonder_gat: open.map((r) => r.id),
+    open_zonder_gat_en_zonder_reden: open
+      .filter((r) => !REQUIREMENT_ZONDER_GAT[r.id])
+      .map((r) => `${r.id} (${r.status})`),
+    reden_zonder_grond: Object.entries(REQUIREMENT_ZONDER_GAT)
+      .filter(([, grond]) => !grond || grond.length < 40)
+      .map(([id]) => id),
+    verouderde_reden: Object.keys(REQUIREMENT_ZONDER_GAT)
+      .filter((id) => !open.some((r) => r.id === id)),
+  };
 }
 
 /* ============================================================================
@@ -848,6 +901,8 @@ export function controleer(regels) {
 export const FOUTLIJSTEN = Object.freeze([
   'zonder_regel', 'tegenstrijdig', 'zonder_bewijs', 'onbekend_pakket',
   'dubbel_zonder_doel', 'dubbel_kring', 'blokkade_met_26_grond',
+  'gat_buiten_de_matrix', 'open_zonder_gat_en_zonder_reden', 'reden_zonder_grond',
+  'verouderde_reden',
 ]);
 
 export function verouderd(uitslag) {
@@ -871,6 +926,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [k, n] of Object.entries(v.per_grondsoort)) console.log(`  ${String(n).padStart(3)}  ${k}`);
     console.log('\nSONDES — uitgevoerd in deze run, drietallig');
     console.log(`  ${v.sondes_waar} waar · ${v.sondes_onwaar} onwaar · ${v.sondes_niet_gemeten} NIET GEMETEN`);
+    console.log('\nDEKKING — en de andere kant op: welk requirement draagt geen gat?');
+    console.log(`  ${v.requirements_met_gat} van de ${v.requirements} requirements worden door minstens één gat geraakt`);
+    console.log(`  ${v.requirements_zonder_gat.length} dragen er geen: ${v.requirements_zonder_gat.join('  ')}`);
+    for (const id of v.open_zonder_gat) {
+      console.log(`  ${id} staat OPEN en draagt geen gat — ${(REQUIREMENT_ZONDER_GAT[id] || 'ZONDER REDEN').slice(0, 120)}`);
+    }
     console.log('\nBELEGD BIJ EEN ANDER PAKKET');
     for (const [p, n] of Object.entries(v.per_pakket).sort((a, b) => b[1] - a[1])) {
       console.log(`  ${String(n).padStart(3)}  ${p}`);

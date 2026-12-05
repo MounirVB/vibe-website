@@ -23,10 +23,11 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   KLASSEN, PAKKETTEN, UITSLUITINGEN_26, SONDESOORTEN, RONDECOMMITS,
-  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN,
+  NIET_ZELFSTANDIG, RONDE3_SET, FOUTLIJSTEN, REQUIREMENT_ZONDER_GAT,
   verantwoord, controleer, verouderd, draaiSonde,
 } from '../verantwoording.mjs';
 import { REGISTER, CLUSTERS, boekhouding } from '../gaten/herkomst.mjs';
+import { REQUIREMENTS } from '../requirements.mjs';
 import { zonderCommentaar, zonderTekenreeksen } from '../../../scripts/qa/statisch.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -423,6 +424,58 @@ describe('de verantwoording loopt gelijk op met de registers', () => {
       'G-88b54e9d claimt opgelost te zijn zonder een bestaande toets');
     assert.ok(existsSync(resolve(WORTEL, 'docs/strategisch-dossier/gradatiepoort.mjs')),
       'de poort die dat gat dicht, bestaat niet');
+  });
+});
+
+describe('de dekking, en de andere kant op', () => {
+  test('geen gat verwijst naar een requirement buiten de matrix', () => {
+    assert.deepEqual(V.gat_buiten_de_matrix, [],
+      'een gat noemt een requirement dat niet in de centrale matrix staat; dan hangt het buiten de scope');
+  });
+
+  test('54 van de 63 requirements worden door een gat geraakt, en dat is te zien', () => {
+    assert.equal(V.requirements, REQUIREMENTS.length);
+    assert.equal(V.requirements_met_gat + V.requirements_zonder_gat.length, V.requirements,
+      'met gat en zonder gat tellen niet op tot het aantal requirements');
+    assert.ok(V.requirements_zonder_gat.length > 0,
+      'elk requirement draagt nu een gat; dan meet deze controle niets meer');
+  });
+
+  test('elk OPEN requirement zonder gat draagt een reden waar zijn diepte dan staat', () => {
+    /* Dit is de omgekeerde richting van scopedekking.md, en zij klopte niet.
+       Dat document zegt dat elk gat aan een requirement hangt — waar — maar
+       niet dat elk OPEN requirement een gat heeft. ACC-06 heeft er geen, en
+       zonder reden zou "303 gaten" als de volledige diepte lezen terwijl er een
+       requirement buiten valt. */
+    assert.deepEqual(V.open_zonder_gat_en_zonder_reden, [],
+      'dit requirement staat op GEDEELTELIJK en draagt geen enkel gat in het register, zonder dat er '
+      + 'staat waar zijn diepte dan wél staat');
+    assert.ok(V.open_zonder_gat.length >= 1,
+      'er is geen open requirement zonder gat meer; dan is deze controle leeg en hoort de redentabel '
+      + 'mee te bewegen');
+  });
+
+  test('een reden bij een requirement dat NIET meer open is, valt op', () => {
+    /* Dezelfde veroudering als bij de classificaties: een reden voor een
+       gedicht gat laat de lezer werk zien dat niet bestaat. */
+    assert.deepEqual(V.verouderde_reden, [],
+      'deze requirements dragen een reden en staan niet meer op GEDEELTELIJK; haal de reden weg');
+    for (const [id, grond] of Object.entries(REQUIREMENT_ZONDER_GAT)) {
+      assert.ok(grond && grond.length > 40, `${id} draagt een reden zonder inhoud`);
+      const r = REQUIREMENTS.find((x) => x.id === id);
+      assert.ok(r, `${id} staat in de redentabel en niet in de matrix`);
+    }
+    assert.deepEqual(V.reden_zonder_grond, []);
+  });
+
+  test('en de reden van ACC-06 wijst naar registers die BESTAAN', () => {
+    /* Een reden die naar een ander register verwijst, is alleen een reden als
+       dat register er is. */
+    for (const pad of ['docs/strategisch-dossier/reviewbevindingen.md', 'scripts/qa/reviewrol.mjs']) {
+      assert.ok(REQUIREMENT_ZONDER_GAT['ACC-06'].includes(pad),
+        `de reden van ACC-06 noemt ${pad} niet meer`);
+      assert.ok(existsSync(resolve(WORTEL, pad)), `${pad} bestaat niet`);
+    }
   });
 });
 
