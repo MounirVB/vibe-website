@@ -286,6 +286,129 @@ export function leesRapport(id) {
   try { return JSON.parse(readFileSync(pad, 'utf8')); } catch { return null; }
 }
 
+/* ============================================================================
+   DE DOCUMENTEN VAN DE AANVRAGER — §46 "Veilige documentuploads", opslaghelft
+   ----------------------------------------------------------------------------
+   DE MAP ZIT ÍN DE RAPPORTAGEMAP, en dat is de hele reden dat deze functies
+   hier staan en niet in een eigen opslaglaag. Drie dingen volgen eruit, en
+   geen van de drie hoeft apart te worden gebouwd:
+
+     · `verwijder(id)` doet een `rmSync` op de HELE map, dus een
+       verwijderingsverzoek neemt de documenten mee — §46
+       "Gegevensverwijdering";
+     · `ruimVerlopenOp()` verwijdert diezelfde map op de vervaldatum, dus de
+       documenten vallen onder dezelfde bewaartermijn als de rapportage — §46
+       "Bewaartermijnen";
+     · een tweede opslagwortel voor uploads zou een tweede bewaarbeleid zijn,
+       en dat is precies de vorm waarin in deze boom een voorziening
+       achterloopt op haar tweelingbroer.
+
+   Dat die twee werkelijk meenemen, wordt GEMETEN en niet aangenomen — zie
+   `api/test/sec46-uploads.test.mjs`.
+
+   DE NAAM OP SCHIJF KOMT VAN DE SERVER. `upload-<nummer>.<extensie>`, met het
+   nummer uit de teller in de meta. De naam van de aanvrager is een
+   metagegeven in `dossier.uploads` en raakt nooit een pad. Een gesaneerde
+   clientnaam zou ook kunnen, maar "niet gebruiken" is sterker dan "repareren".
+
+   `geldigId()` STAAT VOOR ELKE FUNCTIE HIERONDER, en het nummer moet een
+   geheel getal boven nul zijn. Zonder die twee is `join(WORTEL, id, 'uploads',
+   naam)` een pad uit een verzoek.
+========================================================================== */
+
+/** De map met de documenten van één rapportage, of `null` bij een onmogelijk id. */
+function uploadmap(id) {
+  if (!geldigId(id)) return null;
+  return join(WORTEL, id, 'uploads');
+}
+
+/** Is dit een bruikbaar uploadnummer? Geen `0`, geen `1.5`, geen `'1'`. */
+function geldigNummer(n) {
+  return Number.isInteger(n) && n > 0 && n <= 10_000;
+}
+
+/**
+ * Bewaart één gekeurd document.
+ *
+ * NEEMT DE UITKOMST VAN `keurUpload()` AAN EN KEURT NIET ZELF. Twee
+ * keuringen naast elkaar lopen uiteen; de keuring staat in
+ * `api/rapport/uploads.js` en deze functie weigert alleen wat zij niet kan
+ * wegschrijven.
+ *
+ * @returns {{ok: true, nummer, bestand, bytes}|{ok: false, waarom: string}}
+ */
+export function bewaarUpload(id, { inhoud, extensie, soort, naam = null, regels = null } = {}) {
+  const map = uploadmap(id);
+  if (!map) return { ok: false, waarom: 'ongeldig rapport-id' };
+  const meta = lees(id);
+  if (!meta) return { ok: false, waarom: 'deze rapportage bestaat niet' };
+  if (!Buffer.isBuffer(inhoud) || inhoud.length === 0) {
+    return { ok: false, waarom: 'er is geen inhoud om te bewaren' };
+  }
+  if (typeof extensie !== 'string' || !/^[a-z0-9]{1,8}$/.test(extensie)) {
+    return { ok: false, waarom: 'de extensie komt niet uit de keuring' };
+  }
+
+  /* DE TELLER STAAT IN DE META EN WORDT NIET UIT DE MAP GETELD. Een map
+     tellen geeft na een verwijdering van upload 2 opnieuw nummer 2 voor het
+     volgende document, en dan verwijst een eerder vastgelegd metagegeven naar
+     andere bytes. */
+  const nummer = Number(meta.upload_teller || 0) + 1;
+  if (!geldigNummer(nummer)) return { ok: false, waarom: 'de uploadteller is onbruikbaar' };
+  const bestand = `upload-${nummer}.${extensie}`;
+
+  mkdirSync(map, { recursive: true });
+  /* RECHTEN 0600: alleen het serverproces. Een document van een aanvrager
+     hoort niet leesbaar te zijn voor elke andere gebruiker van de machine. */
+  writeFileSync(join(map, bestand), inhoud, { mode: 0o600 });
+  werkBij(id, { upload_teller: nummer });
+
+  return {
+    ok: true,
+    nummer,
+    bestand,
+    bytes: inhoud.length,
+    soort: soort ?? null,
+    naam,
+    /* DRIETALLIG: `null` is NIET GEMETEN (de soort kent geen regels), `0` is
+       geteld en nul. */
+    regels: regels === null || regels === undefined ? null : Number(regels),
+    ontvangen: new Date().toISOString(),
+  };
+}
+
+/**
+ * De bytes van één bewaard document, of `null`.
+ *
+ * HET BESTAND WORDT UIT HET NUMMER OPGEBOUWD EN NIET UIT EEN NAAM. De
+ * aanroeper geeft het nummer en de extensie zoals die in het dossier staan;
+ * een naam uit een verzoek komt hier nooit langs.
+ */
+export function leesUpload(id, nummer, extensie) {
+  const map = uploadmap(id);
+  if (!map || !geldigNummer(Number(nummer))) return null;
+  if (typeof extensie !== 'string' || !/^[a-z0-9]{1,8}$/.test(extensie)) return null;
+  const pad = join(map, `upload-${Number(nummer)}.${extensie}`);
+  if (!existsSync(pad)) return null;
+  return readFileSync(pad);
+}
+
+/**
+ * Wat er werkelijk op schijf staat, als bestandsnamen.
+ *
+ * DIT IS DE SCHIJF EN NIET HET DOSSIER, en het verschil is de bedoeling: een
+ * dossierregel zonder bestand is een belofte, een bestand zonder dossierregel
+ * is een wees. Beide zijn bevindingen en beide zijn alleen te zien door de
+ * twee naast elkaar te leggen.
+ */
+export function uploadsOpSchijf(id) {
+  const map = uploadmap(id);
+  if (!map || !existsSync(map)) return [];
+  return readdirSync(map)
+    .filter((n) => /^upload-\d+\.[a-z0-9]{1,8}$/.test(n))
+    .sort();
+}
+
 export function isVerlopen(meta, { nu = Date.now() } = {}) {
   if (!meta?.vervalt) return false;
   return new Date(meta.vervalt).getTime() < nu;

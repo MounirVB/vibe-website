@@ -320,6 +320,31 @@ app.get("/r/:id/inzage", (req, res) => {
     });
   }
 
+  /* ==========================================================================
+     DE DOCUMENTEN HOREN IN DE INZAGE, EN DAT IS GEEN AANVULLING MAAR EEN EIS.
+     --------------------------------------------------------------------------
+     §46 noemt Gegevensinzage en Veilige documentuploads als twee
+     voorzieningen. Zodra de tweede bestaat, is de eerste zonder haar
+     ONVOLLEDIG: wie een energienota heeft opgestuurd en vraagt wat wij over
+     hem hebben, krijgt anders een antwoord waarin dat document niet voorkomt.
+
+     METADATA EN GEEN INHOUD, met het ophaalpad erbij. De bytes gaan via
+     `GET /r/:id/upload/:nummer` — dezelfde handtekening, en daar met de
+     inhoudssoort uit de keuring en `Content-Disposition: attachment`.
+  ======================================================================== */
+  const documenten = (meta.dossier?.uploads || []).map((u) => ({
+    nummer: u.nummer,
+    soort: u.soort,
+    bytes: u.bytes,
+    /* DE NAAM DIE U HEBT MEEGESTUURD — drietallig: `null` betekent dat er geen
+       bruikbare naam bij zat, niet dat de naam leeg was. */
+    uw_bestandsnaam: u.naam ?? null,
+    regels: u.regels ?? null,
+    ontvangen: u.ontvangen,
+    doel: 'het document dat u zelf hebt aangeleverd voor uw energieanalyse',
+    ophalen: `/r/${id}/upload/${u.nummer}`,
+  }));
+
   return res.json({
     ok: true,
     rapport_id: id,
@@ -327,9 +352,14 @@ app.get("/r/:id/inzage", (req, res) => {
     aangemaakt: meta.aangemaakt,
     vervalt: meta.vervalt,
     bewaard,
+    /* `aantal: 0` IS NIET HETZELFDE ALS AFWEZIG, en daarom staat dit veld er
+       altijd: een inzage zonder de rubriek laat de vraag "en mijn nota dan?"
+       onbeantwoord, en een lege lijst antwoordt haar. */
+    documenten,
     niet_bewaard: INZAGE_NIET_BEWAARD,
     termijn: {
-      wat: "de rapportage en alles hierboven worden op de vervaldatum verwijderd",
+      wat: "de rapportage, de aangeleverde documenten en alles hierboven worden op de "
+        + "vervaldatum verwijderd",
       instelbaar_met: "RAPPORT_BEWAARTERMIJN_MS",
       verwijdering_op_verzoek:
         "een verzoek op dit rapport_id kan eerder worden uitgevoerd; "
