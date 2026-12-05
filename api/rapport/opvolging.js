@@ -852,39 +852,49 @@ export const ACTIES = Object.freeze([
        zonder adres is er geen levering, en dan is RAPPORTAGE_GELEVERD een fase
        die niets beschrijft.
 
-       EN DAAR ZIT EEN OPEN BEVINDING, die deze ronde NIET is gerepareerd en
-       hier staat omdat zij anders alleen in een rapport staat. Het ADRES wordt
-       EERST gewogen. In de productiestand van GET/POST /niveaus/:id/opvolging
-       is er geen contact — `opslag.schoonAanvraag()` haalt het e-mailadres er
-       bij het aanmaken uit — en dan blokkeert deze tekst de HELE actie, ook
-       haar twee leadfasen, terwijl `geleverd` gevuld is. `geleverd` wordt in
-       api/rapport/index.js alleen gezet wanneer de mail WERKELIJK is uitgegaan,
-       dus is de levering dan een feit en beschrijft RAPPORTAGE_GELEVERD wél
-       iets.
+       EN DE VOLGORDE VAN DIE TWEE BEZWAREN WAS DE HELE COMMERCIËLE STAART.
+       Hier stond het adres EERST. In de productiestand van
+       GET/POST /niveaus/:id/opvolging is er geen contact —
+       `opslag.schoonAanvraag()` haalt het e-mailadres er bij het aanmaken uit,
+       en dat hoort zo: contactgegevens gaan naar het CRM en niet naar de
+       rapportopslag. Met het adres vooraan blokkeerde `geenOntvanger()` dus de
+       HELE actie, inclusief haar twee leadfasen, terwijl `geleverd` gevuld was.
 
        GEMETEN GEVOLG, op een dossier met een bevestigde lead, `geleverd` gezet
-       en geen contact: de leadstand blijft op RAPPORTAGE_AANGEVRAAGD, ook na
+       en geen contact: de leadstand bleef op RAPPORTAGE_AANGEVRAAGD, ook na
        drie rondes; omdat `volgendeStatussen()` maar één fase vooruit toestaat
-       zijn de fasen van actie 2, 6 en 8 daarna onbereikbaar; en actie 8 — die
-       geen mail heeft en dus wél afgaat — boekt zichzelf als mislukt met
+       waren de fasen van actie 2, 6 en 8 daarna onbereikbaar; en actie 8 — die
+       geen mail heeft en dus wél afging — boekte zichzelf als mislukt met
        'overgang van RAPPORTAGE_AANGEVRAAGD naar GEKWALIFICEERDE_LEAD is niet
-       toegestaan' en gaat volgens regel B nooit meer af.
+       toegestaan' en ging volgens regel B nooit meer af. De hele keten van §29
+       vanaf 'kwalificatie' stond daarmee in productie stil.
 
-       DE REPARATIE IS `geleverd` EERST WEGEN, en zij is hier niet uitgevoerd om
-       twee redenen die elk buiten deze werkstroom liggen:
-       `api/test/crm-naad.test.mjs` (regel 407) pint het huidige gedrag vast, en
-       `api/test/intern-niveaus.test.mjs` (regel 747) keert bij een leeg plan
-       stil terug en loopt met een opengaande actie vast op een dossier waarvoor
-       nooit een lead is geregistreerd. Beide bestanden horen bij een andere
-       werkstroom. */
-    nietAls: (ctx) => geenOntvanger(ctx)
-      || (ctx.geleverd
-        ? {
-          poot: POOT.MAIL,
-          waarom: `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
-            + 'een tweede levering is dezelfde mail twee keer',
-        }
-        : null),
+       `geleverd` WORDT NU EERST GEWOGEN, en de grond is dat het een FEIT is:
+       `api/rapport/index.js` regel 129 zet het veld uitsluitend bij
+       `mailUitkomst.ok` — dus alleen wanneer de mail werkelijk is uitgegaan.
+       Is de rapportage geleverd, dan beschrijft RAPPORTAGE_GELEVERD iets, ook
+       als dit proces het adres niet meer kan zien. Het bezwaar gaat dan tegen
+       de MAIL (een tweede levering is dezelfde mail twee keer) en niet tegen de
+       leadfasen.
+
+       IS ER GEEN LEVERING EN GEEN ADRES, dan blokkeert de HELE actie nog
+       steeds, en dat is onveranderd: zonder levering beschrijft
+       RAPPORTAGE_GELEVERD niets. Dat geval heeft zijn eigen toets.
+
+       DE TWEE TOETSEN DIE DEZE REPARATIE TEGENHIELDEN, zijn meegegaan en niet
+       weggehaald. `api/test/crm-naad.test.mjs` pinde het oude gedrag vast op
+       een opstelling die `geleverd` WEL gezet had — zijn eigen grond ("zonder
+       adres is er geen levering") gold daar dus niet; die toets meet nu beide
+       standen apart. Dat is in deze boom les nummer twaalf van dezelfde soort:
+       een toets die het defect als gemeten gedrag vastlegt, houdt de reparatie
+       tegen die hij moest bewaken. */
+    nietAls: (ctx) => (ctx.geleverd
+      ? {
+        poot: POOT.MAIL,
+        waarom: `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
+          + 'een tweede levering is dezelfde mail twee keer',
+      }
+      : geenOntvanger(ctx)),
   },
   {
     sleutel: 'ONTVANGSTBEVESTIGING',

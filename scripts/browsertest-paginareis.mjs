@@ -571,6 +571,80 @@ try {
           signalen.includes('bedrijventerrein_benoemd'), signalen.join(', '));
         if (!signalen.includes('bedrijventerrein_benoemd')) mislukt = true;
       }
+
+      /* ========================================================================
+         6 · DE COMMERCIËLE OPVOLGING — G-d28d3bd4
+         ------------------------------------------------------------------------
+         De opvolglaag had een plan, een grootboek en negen acties, en werd door
+         GEEN ENKELE reis over de werkelijke keten gemeten: de demonstratie van
+         §76 deed een GET en drukte drie aantallen af. Het verschil tussen "de
+         laag bestaat" en "de laag doet iets" is precies deze stap: er wordt een
+         actie UITGEVOERD, en daarna wordt gekeken of de LEADFASE verder staat.
+
+         EN DAT WAS GEEN THEORIE. Tot deze ronde woog `nietAls` van
+         RAPPORTAGE_VERSTREKKING eerst de ONTVANGER en dan `geleverd`; in de
+         stand van deze route is er geen contact, want `schoonAanvraag()` haalt
+         het e-mailadres bij het aanmaken weg. De hele actie bleef daardoor
+         geblokkeerd, inclusief haar twee leadfasen, en de lead bleef op
+         RAPPORTAGE_AANGEVRAAGD staan.
+
+         RAPPORTAGE_VERSTREKKING EN NIET "DE EERSTE IN DE LIJST". Vier van de
+         negen acties hebben `crmstatussen: []` en verzetten dus per definitie
+         geen fase; die kiezen zou een stap opleveren die altijd groen is. Dat
+         is dezelfde val als "de laatste knop in documentorde" eerder in deze
+         reis.
+
+         DRIETALLIG. Staat de actie niet open, dan wordt het BEZWAAR gemeld en
+         is dat geen storing — het plan zegt dan waarom. Alleen een actie die
+         afgaat zonder een fase te verzetten, is een defect.
+
+         ER GAAT NIETS NAAR BUITEN: scripts/dev-server.mjs zet MAIL_MODUS en
+         CRM_MODUS onvoorwaardelijk op 'test'.
+         ====================================================================== */
+      if (lead?.rapport_id && BEHEERKOP) {
+        const opvolgpad = `${BASIS}/api/intern/beheer/niveaus/${lead.rapport_id}/opvolging`;
+        const plan = await (await fetch(opvolgpad, { headers: BEHEERKOP })).json();
+        const open = plan?.plan?.open || [];
+        const geblokkeerd = plan?.plan?.geblokkeerd || [];
+        const doel = open.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+        if (!doel) {
+          const bezwaar = geblokkeerd.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+          meld('de opvolging noemt RAPPORTAGE_VERSTREKKING met een vastgelegd bezwaar',
+            Boolean(bezwaar?.waarom),
+            bezwaar?.waarom || `niet open en niet geblokkeerd; ${open.length} open, `
+              + `${geblokkeerd.length} geblokkeerd`);
+          if (!bezwaar?.waarom) mislukt = true;
+        } else {
+          const gedaan = await fetch(opvolgpad, {
+            method: 'POST',
+            headers: { ...BEHEERKOP, 'content-type': 'application/json' },
+            body: JSON.stringify({
+              actie: 'RAPPORTAGE_VERSTREKKING',
+              door: 'de paginareis (synthetisch)',
+            }),
+          });
+          const j = await gedaan.json().catch(() => null);
+          /* HET PAD IS GEMETEN EN NIET GEGOKT, en mijn eerste versie had het
+             mis: zij las `j.uitkomst.crm` en kreeg HTTP 200 met nul geboekte
+             fasen en geen reden — een stap die een echte reparatie als defect
+             aanwees. `voerUit()` geeft `{ok, dossier, regel, uitkomst, boeking}`
+             terug en de route zet dát hele object onder `uitkomst`. De
+             CRM-stappen staan dus één laag dieper. `boeking.crm` is hier de
+             juiste ingang: dat veld bestaat ALTIJD op een geslaagde actie (null
+             of een lijst), terwijl `uitkomst.crm` afwezig is zodra de lijst leeg
+             is — en afwezig leest te makkelijk als nul.
+             Elke stap draagt `naar`, `ok` en `waarom`; zie doeCrm(). */
+          const stappenCrm = j?.uitkomst?.boeking?.crm || [];
+          const geboekt = stappenCrm.filter((s) => s.ok === true).map((s) => s.naar);
+          meld('de opvolgactie verzet de leadfase werkelijk', geboekt.length > 0,
+            geboekt.length
+              ? `${geboekt.join(' → ')} · mail ${j?.mailmodus || '—'}, crm ${j?.crmmodus || '—'} `
+                + '(VASTGELEGD, nul verzonden)'
+              : `HTTP ${gedaan.status} zonder geboekte fase: `
+                + `${stappenCrm.map((s) => `${s.naar} — ${s.waarom}`).join(' | ') || j?.waarom || 'geen reden'}`);
+          if (!geboekt.length) mislukt = true;
+        }
+      }
     }
   }
 } catch (e) {

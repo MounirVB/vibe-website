@@ -117,6 +117,23 @@ export const STAPPEN = Object.freeze([
   ['gevraagde_aanlevering', 'wat de rapportage zelf opvraagt, aangeleverd over de ondertekende route'],
   ['crm_testlead', 'de lead in de CRM-TESTadapter; nul echte records'],
   ['commerciele_kwalificatie', 'de assen van §11 op die lead'],
+  /* TOEGEVOEGD OP 5 DECEMBER 2026 — G-d28d3bd4.
+     De opvolglaag bestond, had een plan, een grootboek en negen acties, en werd
+     door GEEN ENKELE acceptatie over de WERKELIJKE keten gemeten: de
+     demonstratie van §76 deed een GET op /opvolging en drukte drie aantallen
+     af, en geen van de drie browserreizen raakte de laag. Dat is het verschil
+     tussen "de laag is er" en "de laag doet iets": deze stap VOERT een actie
+     UIT over de interne route en kijkt of de LEADFASE daarna werkelijk verder
+     staat.
+
+     EN DAT IS NIET THEORETISCH. Tot deze ronde woog `nietAls` van
+     RAPPORTAGE_VERSTREKKING eerst de ONTVANGER en dan `geleverd`, en in de
+     productiestand is er geen contact — `opslag.schoonAanvraag()` haalt het
+     e-mailadres er bij het aanmaken uit. Daardoor bleef de leadstand op
+     RAPPORTAGE_AANGEVRAAGD staan en waren de fasen van actie 2, 6 en 8
+     onbereikbaar. Die reparatie staat in api/rapport/opvolging.js; deze stap is
+     de meting die haar over de keten vasthoudt. */
+  ['commerciele_opvolging', 'de opvolglaag: een actie werkelijk uitvoeren en de leadfase zien verzetten'],
   ['aanvullende_gegevens', 'de gegevens die alleen de klant heeft (SYNTHETISCH)'],
   ['individuele_energieanalyse', 'het niveau waarop het dossier na die gegevens uitkomt'],
   ['businesscase', 'de businesscase, met projectprijzen van dit harnas'],
@@ -1243,6 +1260,74 @@ export async function doorloopIngang(ingang, ctx) {
       ? ` — gelijk aan het rapportagetype van de knop`
       : ` — '${intentie}' staat met opzet niet in INTENTIES, dus ONBEKEND is hier het juiste antwoord`),
     { assen: Object.keys(assen), herkomst_url: leadHerkomst, klantintentie: leadIntentie, intentie_in_register: intentieBekend });
+
+  /* ══════════════════ 8b · DE COMMERCIËLE OPVOLGING, UITGEVOERD ═════════════
+     G-d28d3bd4. Niet "het plan bestaat" maar: een actie gaat af over de interne
+     route, en de LEADFASE staat daarna verder. Dat laatste is het punt — een
+     actie die zichzelf boekt terwijl de fase blijft staan, is geen opvolging.
+
+     RAPPORTAGE_VERSTREKKING IS DE JUISTE ACTIE om dit op te meten: zij is de
+     enige met twee CRM-fasen (RAPPORTAGE_GEGENEREERD en RAPPORTAGE_GELEVERD),
+     en `volgendeStatussen()` staat maar één fase vooruit toe — dus zonder haar
+     zijn de fasen van actie 2, 6 en 8 niet te bereiken.
+
+     DRIE UITKOMSTEN EN NIET TWEE. Staat de actie niet open, dan is dat een
+     GEWEIGERD_MET_REDEN met het bezwaar erbij en geen storing: het plan zegt
+     dan waarom. Alleen een actie die afgaat zonder de fase te verzetten is een
+     defect, want dat is precies de toestand die hier is gerepareerd.
+     ======================================================================== */
+  const opvolgpad = `/api/intern/beheer/niveaus/${id}/opvolging`;
+  const planVoor = await haal(opvolgpad, { headers: beheerkop });
+  const open = planVoor.json?.plan?.open || [];
+  const geblokkeerd = planVoor.json?.plan?.geblokkeerd || [];
+  const verstrekking = open.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+  if (!verstrekking) {
+    const bezwaar = geblokkeerd.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+    stap('commerciele_opvolging', STAPUITKOMST.GEWEIGERD_MET_REDEN,
+      `RAPPORTAGE_VERSTREKKING staat niet open: ${bezwaar?.waarom || 'geen bezwaar vastgelegd'}. `
+      + `Het plan draagt ${open.length} open en ${geblokkeerd.length} geblokkeerde actie(s)`,
+      { opvolging_uitgevoerd: false, opvolging_bezwaar: bezwaar?.waarom || null });
+  } else {
+    const gedaan = await haal(opvolgpad, {
+      method: 'POST', headers: beheerkop,
+      body: JSON.stringify({ actie: 'RAPPORTAGE_VERSTREKKING', door: 'Harnas negen ingangen (synthetisch)' }),
+    });
+    /* DE CRM-STAPPEN UIT HET ANTWOORD ZELF, en niet een tweede telling: elke
+       stap draagt `naar`, `ok` en `waarom` — zie `doeCrm()`.
+
+       HET PAD IS GEMETEN. `voerUit()` geeft `{ok, dossier, regel, uitkomst,
+       boeking}` terug, en de route zet dát hele object onder `uitkomst`. De
+       CRM-stappen staan dus op `uitkomst.boeking.crm` en niet op
+       `uitkomst.crm` — die laatste las ik eerst, en toen meldde de stap HTTP
+       200 met nul geboekte fasen op een keten die het goed deed.
+       `boeking.crm` bestaat altijd (null of een lijst); `uitkomst.crm` is
+       afwezig zodra de lijst leeg is, en afwezig leest te makkelijk als nul. */
+    const crmstappen = gedaan.json?.uitkomst?.boeking?.crm || [];
+    const geboekt = crmstappen.filter((s) => s.ok === true).map((s) => s.naar);
+    const mislukt = crmstappen.filter((s) => s.ok !== true);
+    const naStand = await haal(`/api/intern/beheer/niveaus/${id}`, { headers: beheerkop });
+    if (gedaan.status !== 200 || !geboekt.length) {
+      stap('commerciele_opvolging', STAPUITKOMST.MISLUKT,
+        `de actie ging af (HTTP ${gedaan.status}) en verzette geen enkele leadfase`
+        + `${mislukt.length ? `: ${mislukt.map((s) => `${s.naar} — ${s.waarom}`).join(' | ')}` : ''}`,
+        { opvolging_uitgevoerd: false });
+      return klaar('GESTRAND', {
+        rapport_id: id,
+        gestrand: 'de opvolglaag voerde een actie uit zonder de leadfase te verzetten; de '
+          + 'commerciële staart staat hier stil',
+      });
+    }
+    stap('commerciele_opvolging', STAPUITKOMST.GEHAALD,
+      `RAPPORTAGE_VERSTREKKING UITGEVOERD — ${geboekt.length} leadfase(n) geboekt `
+      + `(${geboekt.join(' → ')})${mislukt.length ? `; ${mislukt.length} niet geboekt` : ''}; `
+      + `mail ${gedaan.json?.mailmodus || '—'}, crm ${gedaan.json?.crmmodus || '—'} — VASTGELEGD, `
+      + `nul verzonden; gesprek staat nu op ${naStand.json?.stand?.gesprek || '—'}`,
+      {
+        opvolging_uitgevoerd: true,
+        leadfasen_geboekt: geboekt,
+        opvolging_mailmodus: gedaan.json?.mailmodus || null,
+      });
+  }
 
   /* 9 · AANVULLENDE GEGEVENS. */
   const niveau2 = niveau2Voor(klant);

@@ -578,12 +578,54 @@
     ['appartement', 'Individueel appartement'],
     ['complex', 'Appartementencomplex'],
     ['vve', 'Vereniging van eigenaars'],
-    ['corporatiebezit', 'Corporatiebezit'],
   ];
+  /* ========================================================================
+     WELKE LIJST EEN TYPE IN STAAT, GAAT OVER DE LOCATIEVRAAG EN NIET OVER DE
+     ENTITEIT — §29, "geen kunstmatige verplichting om irrelevante gegevens in
+     te voeren"
+     ------------------------------------------------------------------------
+     `TYPEN_PAND` is de lijst waarvoor de reis één ADRES opzoekt in de
+     Basisregistratie; `TYPEN_GEBIED` die waarvoor zij met een GEMEENTE
+     volstaat. Dat is het enige verschil tussen de twee, en het gaat dus over
+     de vraag die de bezoeker krijgt.
+
+     CORPORATIEBEZIT IS HIERHEEN VERHUISD, en dat is de reparatie van hetzelfde
+     gat dat bij de collectieve reis is gedicht. Gemeten op 5 december 2026:
+     `corporatiebezit` stond in `TYPEN_PAND`, dus vroeg de reis een
+     straatadres, zocht dat op, en kwam met het dak en het bouwjaar van ÉÉN
+     pand terug — terwijl het type `entiteit: 'portefeuille'` draagt en de
+     rapportage over het hele bezit gaat. Het acceptatieharnas deed hetzelfde:
+     het gaf voor /vastgoedportefeuille één straatadres op. Een
+     woningcorporatie met vierhonderd woningen moest dus één adres kiezen dat
+     daarna niets betekende.
+
+     DE UNIE VAN DE TWEE LIJSTEN BLIJFT GELIJK, en dat is geen bijkomstigheid:
+     `scripts/seo/test/conversie.test.mjs` kruist die unie tegen
+     `in_aanvraagreis` in contracten.mjs. Verhuizen mag daarom; toevoegen of
+     weghalen zou dat contract raken.
+     ====================================================================== */
   var TYPEN_GEBIED = [
     ['gebied', 'Gemeente of wijk'],
     ['bedrijventerrein', 'Bedrijventerrein'],
+    ['corporatiebezit', 'Corporatiebezit'],
   ];
+
+  /* ========================================================================
+     DE TYPEN DIE EEN OBJECTLIJST VRAGEN
+     ------------------------------------------------------------------------
+     In `scripts/rapport/contracten.mjs` zijn dit de typen met
+     `entiteit: 'portefeuille'`. Die tabel is niet in de browser te lezen —
+     deze pagina is gewone scriptloze JS zonder bundelstap — dus staat de lijst
+     hier. TWEE LIJSTEN DIE HETZELFDE ZEGGEN KUNNEN UIT ELKAAR LOPEN, en dat is
+     in deze boom al vaker de oorzaak geweest; `api/test/portefeuille-aanvraag.test.mjs`
+     kruist deze lijst daarom tegen `VASTGOEDTYPEN` en wordt rood zodra er een
+     portefeuilletype bij komt dat hier niet staat.
+     ====================================================================== */
+  var TYPEN_MET_OBJECTLIJST = ['corporatiebezit', 'portefeuille'];
+
+  function vraagtObjectlijst(type) {
+    return TYPEN_MET_OBJECTLIJST.indexOf(type) !== -1;
+  }
   var ROLLEN = [
     ['eigenaar', 'Vastgoedeigenaar'],
     ['ondernemer', 'Ondernemer / huurder'],
@@ -624,6 +666,7 @@
     vulKeuze(el('#vastgoedtype'), typen, voorstel);
     vulKeuze(el('#rol'), [['', '— kiest u een rol —']].concat(ROLLEN), staat.voorgesteldeRol || '');
     toonTerreinveld();
+    toonPortefeuilleveld();
 
     el('#object-adres').textContent = staat.adresregel
       ? 'Voor ' + staat.adresregel
@@ -649,7 +692,77 @@
     if (!aan) el('#bedrijventerrein').value = '';
   }
 
-  el('#vastgoedtype').addEventListener('change', toonTerreinveld);
+  /* ---------------------------------------------------- het objectlijstveld
+     DEZELFDE REGEL ALS BIJ HET TERREINVELD, en om dezelfde twee redenen: de
+     zichtbaarheid hangt aan het GEKOZEN type (niet aan het voorstel uit de
+     URL, want dan krijgt wie het type hier kiest geen veld), en het veld wordt
+     LEEGGEMAAKT zodra het verdwijnt — anders reist een objectlijst mee in een
+     aanvraag over een bedrijfspand. */
+  function toonPortefeuilleveld() {
+    var aan = vraagtObjectlijst(el('#vastgoedtype').value);
+    el('#portefeuilleveld').classList.toggle('is-verborgen', !aan);
+    if (!aan) {
+      el('#portefeuille-csv').value = '';
+      el('#portefeuille-bestand').value = '';
+      el('#portefeuille-stand').textContent = '';
+      objectlijst = null;
+    }
+  }
+
+  el('#vastgoedtype').addEventListener('change', function () {
+    toonTerreinveld();
+    toonPortefeuilleveld();
+  });
+
+  /* ========================================================================
+     HET BESTAND WORDT IN DE BROWSER GELEZEN
+     ------------------------------------------------------------------------
+     `File.text()` geeft de INHOUD; wat er naar de server gaat is tekst en
+     nooit een naam waarvan de server iets zou openen. Zie
+     VERBODEN_AANVRAAGVELDEN in contracten.mjs: `portefeuille_bestand`, `pad`
+     en `bestand` worden door de route hard geweigerd, en dat hoort zo.
+
+     DE MAAT WORDT HIER NIET GEKEURD. Het plafond staat in
+     `api/rapport/aanvraag.js` (`MAX_OBJECTLIJST_IN_AANVRAAG`, afgeleid van de
+     JSON-grens van de server) en de weigering dáár draagt de maat, de grens én
+     de weg die wél werkt. Een tweede grens in deze pagina zou achter die route
+     aan gaan lopen — dezelfde afweging die bij de documentupload staat.
+     ====================================================================== */
+  var objectlijst = null;
+
+  el('#portefeuille-bestand').addEventListener('change', async function () {
+    var invoer = el('#portefeuille-bestand');
+    var bestand = invoer.files && invoer.files[0];
+    if (!bestand) { objectlijst = null; el('#portefeuille-stand').textContent = ''; return; }
+    try {
+      var inhoud = await bestand.text();
+      objectlijst = { csv: inhoud, naam: bestand.name || 'objectlijst.csv' };
+      /* HET AANTAL REGELS EN NIET HET AANTAL OBJECTEN. Hoeveel objecten erin
+         staan, bepaalt de server bij het ontdubbelen; een getal dat deze
+         pagina verzint zou straks van het rapport afwijken. */
+      var regels = inhoud.split('\n').filter(function (r) { return r.trim() !== ''; }).length;
+      el('#portefeuille-stand').textContent = 'Gelezen: ' + objectlijst.naam + ', '
+        + regels + ' regel' + (regels === 1 ? '' : 's') + '. De lijst gaat mee met uw aanvraag.';
+      el('#portefeuille-csv').value = '';
+    } catch (e) {
+      objectlijst = null;
+      melding('#portefeuille-stand', 'Dit bestand kon niet worden gelezen. Plakt u de lijst '
+        + 'hieronder, of levert u hem na de aanvraag aan.', 'fout', 'invoer');
+    }
+  });
+
+  el('#portefeuille-csv').addEventListener('input', function () {
+    var tekst = el('#portefeuille-csv').value;
+    if (!tekst.trim()) {
+      /* ALLEEN HET GEPLAKTE WEGHALEN, en niet een gelezen bestand: wie een
+         bestand koos en daarna in het tekstvak typte en wiste, hoort zijn
+         bestand te houden. */
+      if (objectlijst && objectlijst.geplakt) objectlijst = null;
+      return;
+    }
+    objectlijst = { csv: tekst, naam: null, geplakt: true };
+    el('#portefeuille-bestand').value = '';
+  });
 
   el('#naar-contact').addEventListener('click', async function () {
     if (!el('#rol').value) {
@@ -836,6 +949,24 @@
     if (terrein && el('#vastgoedtype').value === 'bedrijventerrein') {
       body.bedrijventerrein = terrein;
     }
+
+    /* DE OBJECTLIJST, OM DEZELFDE REDEN ALLEEN BIJ HET TYPE WAAR ZIJ BIJ HOORT.
+       `portefeuille_csv` draagt de INHOUD; de route weigert elk padveld hard.
+       Zonder lijst gaat er niets mee en levert de reis wat zij nu levert: de
+       vastgelegde vraag plus de ondertekende aanleverroute. */
+    if (objectlijst && objectlijst.csv && objectlijst.csv.trim()
+        && vraagtObjectlijst(el('#vastgoedtype').value)) {
+      body.portefeuille_csv = objectlijst.csv;
+      if (objectlijst.naam) body.portefeuille_naam = objectlijst.naam;
+    }
+
+    /* DE CAMPAGNE. `valideer()` in api/rapport/aanvraag.js accepteert dit veld
+       al en `opslag.schoonAanvraag()` bewaart het — maar deze pagina las het
+       niet uit de URL en stuurde het dus nooit mee. Gemeten op 5 december
+       2026: nul aanvragen met een campagne, terwijl de hele keten erop
+       voorbereid was. Wie uit een advertentie of een nieuwsbrief komt met
+       `?campagne=…`, verloor zijn herkomst bij het formulier. */
+    if (staat.campagne) body.campagne = staat.campagne;
 
     try {
       var uit = await vraag('/rapport', body);
@@ -1193,7 +1324,7 @@
 
   try {
     var zp = new URLSearchParams(location.search);
-    ['van', 'rapportagetype', 'type', 'rol', 'gebied'].forEach(function (k) {
+    ['van', 'rapportagetype', 'type', 'rol', 'gebied', 'campagne'].forEach(function (k) {
       var v = zp.get(k);
       if (!v) return;
       if (k === 'van') {
@@ -1251,6 +1382,16 @@
       }
       if (k === 'rol') staat.voorgesteldeRol = geldigeWaarde(ROLLEN, v.slice(0, 40));
       if (k === 'gebied') { staat.soort = 'gebied'; el('#gemeente').value = v.slice(0, 80); }
+      /* DE CAMPAGNE WORDT HIER GEKEURD EN NIET ALLEEN DOORGEGEVEN. `valideer()`
+         laat uitsluitend `[\w.-]{1,80}` door en verwijdert de rest STIL — en
+         een veld dat stil wordt verwijderd, is een attributie die je kwijt bent
+         zonder dat iemand het ziet. Dezelfde vorm hier betekent: wat deze
+         pagina meestuurt, komt ook aan. Een UTM-waarde met een spatie of een
+         plus hoort dus hier al af te vallen en niet pas daar. */
+      if (k === 'campagne') {
+        var c = v.slice(0, 80);
+        if (/^[\w.-]{1,80}$/.test(c)) staat.campagne = c;
+      }
     });
     if (staat.soort === 'gebied') {
       var g = els('.aa-kaart').filter(function (x) { return x.dataset.soort === 'gebied'; })[0];
