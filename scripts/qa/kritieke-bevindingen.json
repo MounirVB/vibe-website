@@ -9,6 +9,7 @@
     "EXTERN_GEBLOKKEERD": "de reparatie hangt aan iets buiten deze repository"
   },
   "_bron": "docs/strategisch-dossier/reviewbevindingen.md — de stand hieronder is de stand die dat document draagt. De rol neemt die stand NIET als bewijs: zij controleert zelf of het genoemde toetsbestand bestaat, en meldt het verschil.",
+  "_herhaling": "EN HET BESTAAN VAN DAT BESTAND IS OOK GEEN BEWIJS. §66 vraagt 'Herhaal relevante tests na reparatie' en het acceptatiecriterium van ACC-06 zegt dat na. `node scripts/qa/reviewrol.mjs --hertoets` draait elk `bewijs` hieronder ECHT opnieuw in een eigen proces en neemt de exitcode als uitspraak; een bestaand maar ROOD toetsbestand is dan HERSTELD_TOETS_ROOD en geen HERSTELD. Zonder die vlag is de herhaling NIET GEDRAAID — drietallig, geen nul — en `--streng` zakt daarop. Gemeten op 5 december 2026: 24 toetsbestanden dekken deze 30 ingangen, alle 24 opnieuw gedraaid, 0 rood, samen 171,6 s.",
   "_gemeten": "2026-12-05",
   "bevindingen": [
     {
@@ -92,9 +93,9 @@
       "waarom": "GET /r/:id toetste nooit meta.status: een rapportage op MISLUKT gaf 200 application/pdf"
     },
     {
-      "gebied": "15", "kenmerk": "B1", "bevinding": "8a", "stand": "DEELS_OPGELOST",
-      "bewijs": "scripts/seo/test/schema-areaserved.test.mjs",
-      "waarom": "de GENERATOR hangt Service.areaServed nu achter een werkvoorwaarde; de 326 reeds gegenereerde gemeentepagina's dragen de oude bewering tot er een generatieronde over heen is gegaan"
+      "gebied": "15", "kenmerk": "B1", "bevinding": "8a", "stand": "OPGELOST",
+      "bewijs": "scripts/seo/test/areaserved-uitgeleverd.test.mjs",
+      "waarom": "TWEE HELFTEN, beide dicht. De GENERATOR hangt Service.areaServed achter een werkvoorwaarde en scripts/seo/test/schema-areaserved.test.mjs houdt dat vast. De tweede helft — 'de 326 reeds gegenereerde gemeentepagina's dragen de oude bewering tot er een generatieronde over heen is gegaan' — is op 5 december 2026 GEMETEN OP HET ARTEFACT en niet op de generator: over 450 uitgeleverde HTML-pagina's dragen er 430 een areaServed, en de niet-Country-namen zijn er precies VIJFTIEN — de 11 gemeenten met een opgeleverd project uit data/bewijs/projecten-geo.json plus hun 4 provincies. Nul pagina's noemen een gebied zonder bewezen werk. De nieuwe poort meet beide kanten (ook: een gebied MET werk moet genoemd blijven, anders is de poort te halen door areaServed overal weg te laten) en is bewezen: met één geplante 'areaServed AdministrativeArea Stadskanaal' in regios/groningen/stadskanaal.html gaf zij 4/5 met die pagina bij naam, terwijl de generatorpoort 4/4 groen bleef — dat verschil IS de tweede helft."
     },
     {
       "gebied": "15", "kenmerk": "B2", "bevinding": "24", "stand": "OPGELOST",

@@ -904,22 +904,43 @@ export function verantwoord() {
 
    DE OMGEKEERDE RICHTING KLOPT NIET, en die is hier de belangrijke. Van de 63
    requirements worden er 54 door minstens één gat geraakt. Negen niet — en één
-   van die negen staat op GEDEELTELIJK. Dat is ACC-06.
+   van die negen stond op GEDEELTELIJK. Dat was ACC-06.
 
    Voor een requirement dat AF is, is "geen gat" het goede antwoord. Voor een
    requirement dat GEDEELTELIJK is, betekent het dat zijn diepte NIET in dit
    register staat, en dan hoort er bij te staan waar zij dan wél staat. Anders
    leest "303 gaten" als de volledige diepte van het openstaande werk terwijl er
    een requirement buiten valt.
+
+   DE TABEL IS OP 5 DECEMBER 2026 LEEG GERAAKT, en dat is geen verslapping: het
+   is de uitkomst. ACC-06 staat sinds die dag op LOKAAL_OPERATIONEEL, en een
+   reden bij een requirement dat niet meer open is, is precies de veroudering
+   die `verouderde_reden` moet vinden. Hij staat daarom niet stil weggehaald
+   maar als VERVALLEN record hieronder — dezelfde behandeling die NET-01 in
+   `gedeeltelijk.mjs` kreeg, zodat te zien blijft DAT de reden er was.
    ========================================================================== */
 
-/** Waarom een GEDEELTELIJK requirement geen enkel gat in het register draagt. */
-export const REQUIREMENT_ZONDER_GAT = {
-  'ACC-06': 'de diepte van dit requirement staat in een ANDER register: '
+/**
+ * Waarom een GEDEELTELIJK requirement geen enkel gat in het register draagt.
+ *
+ * LEEG IS HIER DE JUISTE STAND zolang elk GEDEELTELIJK requirement een gat
+ * draagt; `open_zonder_gat_en_zonder_reden` zegt het zodra dat niet meer zo is.
+ */
+export const REQUIREMENT_ZONDER_GAT = {};
+
+/**
+ * De redenen die zijn VERVALLEN, met de dag en de grond. Historie, geen eis:
+ * `dekking()` gebruikt deze tabel niet, zij staat er zodat een weggevallen
+ * reden niet stil weg is.
+ */
+export const VERVALLEN_ZONDER_GAT = {
+  'ACC-06': 'VERVALLEN op 5 december 2026, toen ACC-06 van GEDEELTELIJK naar LOKAAL_OPERATIONEEL '
+    + 'ging. De reden luidde: de diepte van dit requirement staat in een ANDER register — '
     + 'docs/strategisch-dossier/reviewbevindingen.md draagt de dertig kritieke bevindingen per stuk, '
     + 'en scripts/qa/reviewrol.mjs meet de dekking over de negentien gebieden van §66. De 28 '
     + 'dekkingsanalyses hebben daar geen eigen gat van gemaakt omdat die bevindingen al genummerd en '
-    + 'gemeten waren; een tweede nummering ernaast zou een concurrerende backlog zijn',
+    + 'gemeten waren; een tweede nummering ernaast zou een concurrerende backlog zijn. Die redenering '
+    + 'is nog waar; wat verviel is de voorwaarde dat het requirement open staat',
 };
 
 export function dekking() {

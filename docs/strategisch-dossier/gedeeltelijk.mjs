@@ -482,12 +482,28 @@ export const CLASSIFICATIE = {
     gemeten_in_deze_sessie: false,
   },
   'ACC-06': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'negentien van de dertig kritieke reviewbevindingen staan open. De reviewdekking zelf is '
-      + 'volledig: 19 van de 19 gebieden gereviewd.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De oude grond zei "negentien van de dertig kritieke '
+      + 'reviewbevindingen staan open"; dat was de stand van 3 december en hij was bij nameting '
+      + 'onjuist. Gemeten: scripts/qa/kritieke-bevindingen.json draagt 30 van de 30 kritieke '
+      + 'bevindingen, nul OPEN en nul NIET_VERANTWOORD — 28 OPGELOST en 2 DEELS_OPGELOST. Wat '
+      + 'WEL openstond was de andere helft van §66, en die stond in geen enkele grond: "Herhaal '
+      + 'relevante tests na reparatie" werd niet gemeten. De rol keek met existsSync of het '
+      + 'genoemde toetsbestand BESTOND, dus een bestaande maar rode, lege of niet-ladende toets '
+      + 'kwam even goed door als HERSTELD. Dat is nu een echte herhaling (--hertoets), met een '
+      + 'vijfde stand HERSTELD_TOETS_ROOD en een drietallige uitslag waarin null NIET GEDRAAID '
+      + 'betekent. Bevinding 8a is daarbij dicht gegaan op het ARTEFACT in plaats van op de '
+      + 'generator. De 2 DEELS_OPGELOST zijn de uitrolbesluiten V9 en V10 en zijn GEEN '
+      + 'ontbrekende lokale implementatie; zij staan in docs/RELEASE-VOORWAARDEN.md.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'scripts/qa/reviewrol.mjs gedraaid op 4 december: GEREVIEWD 19 van 19, KRITIEK 30 '
-      + 'over 17 gebieden',
+    hoe_gemeten: 'node scripts/qa/reviewrol.mjs --hertoets --streng geeft exitcode 0 met '
+      + 'EINDOORDEEL VOLLEDIG — 19/19 gereviewd, 24 betrokken toetsbestanden opnieuw gedraaid, '
+      + '30 van de 30 bevindingen groen, 0 rood, 0 niet gedraaid (171,6 s). '
+      + 'scripts/qa/test/reviewrol-hertoets.test.mjs 18/18 en '
+      + 'scripts/seo/test/areaserved-uitgeleverd.test.mjs 5/5; de eerste is bewezen rood zonder '
+      + 'de reparatie (2 van 18 falend met de standbeslissing uit, 3 van 18 met de '
+      + 'NODE_TEST_CONTEXT-wis uit)',
   },
 };
 

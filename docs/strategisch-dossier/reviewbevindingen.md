@@ -391,3 +391,101 @@ hierboven als feit.
 Dit raakt de bouwconfiguratie van een EXTERNE hostingomgeving. De API draait
 vandaag (`/health` 200); de bevinding gaat over een herbouw, en dat is V10 in
 `docs/RELEASE-VOORWAARDEN.md` — niet blokkerend, wel voor een herbouw.
+
+---
+
+## §19 · De afronding van ACC-06 op 5 december 2026
+
+**Wat er van ACC-06 nog openstond was niet de reviewdekking en niet het
+herstel, maar de HERHALING.** Dat is het tweede deel van de eis die §66
+letterlijk stelt — *"Herstel bevestigde kritieke bevindingen. Herhaal relevante
+tests na reparatie."* — en het acceptatiecriterium van ACC-06 zegt het na:
+*"bevestigde kritieke bevindingen hersteld en de betrokken toetsen opnieuw
+gedraaid"*.
+
+### Eerst de grond nagemeten, en zij was verouderd
+
+De §5-classificatie zei: *"negentien van de dertig kritieke reviewbevindingen
+staan open"*. Dat getal komt uit de ronde van 3 december. Gemeten op 5 december
+in `scripts/qa/kritieke-bevindingen.json`: **dertig van de dertig** kritieke
+bevindingen dragen een ingang, **nul** staan OPEN, en nul zijn
+NIET_VERANTWOORD. De rol zei het zelf al: `EINDOORDEEL REVIEWROL = VOLLEDIG`.
+
+### Wat die VOLLEDIG werkelijk mat — en wat niet
+
+`reviewrol.mjs` controleerde per bevinding of het genoemde toetsbestand
+**bestaat** (`existsSync`). Dat is de bestandsnaam lezen. Een toetsbestand dat
+bestaat en ROOD is, dat leeg is of dat op zijn eerste import omvalt, kwam even
+goed door als HERSTELD — en het eindoordeel luidde *"alle 30 kritieke
+bevindingen hersteld met een bestaande toets"*.
+
+`node scripts/qa/reviewrol.mjs --hertoets` draait nu elk genoemd toetsbestand
+**echt opnieuw**, in een eigen proces, en neemt de exitcode van die loop als
+uitspraak. Vier nieuwe eigenschappen:
+
+| | |
+|---|---|
+| nieuwe stand | `HERSTELD_TOETS_ROOD` — het bestand bestaat, is herdraaid en faalt |
+| drietallig | `toets_groen` is `true`, `false` of `null`, waar `null` NIET GEDRAAID betekent. Zonder dat derde geval leest "niet herhaald" als groen |
+| fail-closed | `--streng` zakt op een rode herhaling **en** op een herhaling die niet is gedraaid; zonder `--hertoets` is het oordeel `HERHALING NIET GEDRAAID` en geen VOLLEDIG |
+| één keer per pad | 24 toetsbestanden dekken 30 bevindingen; zes paden worden door twee bevindingen genoemd en draaien één keer |
+
+**De gemeten uitslag van 5 december 2026:** 24 toetsbestanden opnieuw gedraaid,
+**30 van de 30 bevindingen groen, 0 rood, 0 niet gedraaid**, samen 171,6 s.
+Er staat met opzet **geen tijdslimiet** op die loop: een grens dicht tegen een
+gemeten duur valt om onder machinelast.
+
+> **Een val die deze laag zelf heeft opgeleverd, en die hier hoort te staan.**
+> Node zet `NODE_TEST_CONTEXT` in de omgeving van elk toetsbestand dat hij
+> draait. Erft een kleinkindproces die variabele, dan denkt het dat het zélf
+> een toetskind is: het schrijft de interne V8-serialisatie in plaats van TAP
+> **en het sluit af met exitcode 0 ook als er toetsen falen**. Gemeten in de
+> eigen regressietoets: een toetsbestand dat niet eens laadt, kwam met
+> `groen: true` terug zolang deze functie van binnen een toetsloop werd
+> aangeroepen. De draaier wist die variabele nu uit de omgeving van het
+> subproces. Dit is dezelfde vorm als alle andere van deze ronde — een poort
+> die groen meldt omdat hij de verkeerde kant van zijn eigen omgeving leest —
+> maar nu in het instrument dat de herhaling moet meten.
+
+### Bevinding 8a · de tweede helft is dicht, en zij is op het ARTEFACT gemeten
+
+8a stond op DEELS_OPGELOST met één reden: *"de 326 reeds gegenereerde
+gemeentepagina's dragen de oude bewering tot er een generatieronde over heen is
+gegaan, en dat is een aparte controleerbare stap"*. Die stap was niet
+gecontroleerd, want `schema-areaserved.test.mjs` leest `genereer.mjs` — de
+BRON, niet het resultaat.
+
+Gemeten over de uitgeleverde HTML op 5 december 2026:
+
+| | |
+|---|---|
+| uitgeleverde pagina's | 450, waarvan 430 met een `areaServed` in hun JSON-LD |
+| niet-`Country`-namen | **15**: Alkmaar, Amsterdam, Arnhem, Duiven, Hengelo, Medemblik, Nijmegen, Purmerend, Renkum, Rheden, Tilburg — plus Gelderland, Noord-Brabant, Noord-Holland, Overijssel |
+| gebieden met bewezen werk | **15**, onafhankelijk afgeleid uit `data/bewijs/projecten-geo.json` + `data/geo/*.json` (11 gemeenten met een opgeleverd project, en de 4 provincies waarin die liggen) |
+| pagina's die een gebied ZONDER werk noemen | **0** |
+
+`scripts/seo/test/areaserved-uitgeleverd.test.mjs` houdt dat vast en meet
+**beide kanten**: een naam zonder bewezen werk is de oorspronkelijke bevinding,
+en een gebied MET werk dat nergens wordt genoemd zou betekenen dat de reparatie
+de ware uitspraak ook heeft weggehaald. Zonder die tweede kant is de poort te
+halen door `areaServed` overal te verwijderen, en §5 verbiedt juist het
+weghalen van functionaliteit om een eis te halen.
+
+**Bewezen dat de poort kan afgaan:** met één geplante
+`"areaServed":{"@type":"AdministrativeArea","name":"Stadskanaal"}` in
+`regios/groningen/stadskanaal.html` gaf zij 4/5 met die pagina bij naam —
+terwijl de bestaande generatorpoort 4/4 groen bleef. Dat verschil IS de tweede
+helft. De plant is daarna teruggedraaid (`git checkout --`).
+
+### Wat van ACC-06 NIET zelf uitvoerbaar is
+
+Twee van de dertig ingangen staan nog op DEELS_OPGELOST, en het zijn precies de
+twee uitrolbesluiten:
+
+| bevinding | wat er rest | waar het staat |
+|---|---|---|
+| 9 · `window.VIBE_API` | welke origin de productie gebruikt. De keuring is op twee plekken geïmplementeerd en alle vier de terugvalvormen zijn een harde fout; het blok draagt `"www.vibeenergy.nl": null` als bewuste keuze | V9 in `docs/RELEASE-VOORWAARDEN.md` — BLOKKEREND |
+| 10 · de API uit `api/` als root | de bouwconfiguratie van een externe hostingomgeving. De poort MELDT dat `railpack.json` de API-dienst niet kan bouwen; de API draait vandaag | V10 in `docs/RELEASE-VOORWAARDEN.md` — niet blokkerend, wel voor een herbouw |
+
+Beide zijn een besluit over een omgeving die hier niet staat. Zij zijn geen
+ontbrekende implementatie en worden hier niet als zodanig geteld.
