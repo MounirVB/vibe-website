@@ -73,6 +73,9 @@ const jsonPad = (() => { const i = argv.indexOf('--json'); return i === -1 ? nul
    ========================================================================== */
 const KNOP = /<a\s+class="ve-btn ve-btn--primair[^"]*"([^>]*)>([\s\S]*?)<\/a>/g;
 
+/** De ingevoegde nevenroute, aan haar eigen merk herkenbaar. Zie NEVENROUTE. */
+const NEVEN_KNOP = /<a\s+class="ve-btn ve-btn--ghost[^"]*"[^>]*data-conversie-neven="[^"]*"[^>]*>[\s\S]*?<\/a>/;
+
 function laatsteKnop(html) {
   const alle = [...html.matchAll(KNOP)];
   if (!alle.length) return null;
@@ -193,9 +196,71 @@ function magAansluiten(href, paginaUrl = '/') {
   return AANSLUITBAAR.find((a) => a.patroon.test(pad))?.groep || null;
 }
 
+/* ==========================================================================
+   DE NEVENROUTE — BESLUIT VAN 5 DECEMBER 2026 OVER DE VIER OPLOSSINGSPAGINA'S
+   --------------------------------------------------------------------------
+   WAT ER LAG. Vier pagina's — /energy-hubs, /microgrids, /systeem-laadpalen en
+   /vibe-control — stonden als BEWUSTE UITZONDERING met de grond dat hun knop
+   een Calendly-afspraak boekt en dat vervangen een commercieel besluit is. Die
+   grond is juist en blijft staan.
+
+   WAT ER ONDER DIE GROND WEGVIEL, en dat is gemeten op 5 december 2026:
+
+     grep -c 'href="/aanvraag'  energy-hubs.html microgrids.html \
+                                systeem-laadpalen.html vibe-control.html
+     0  0  0  0
+
+   Nul. Op deze vier pagina's kan een bezoeker GEEN rapportage aanvragen —
+   niet via een knop, niet via een tekstlink, nergens. De hele rapportagemotor
+   is er voor hen onbereikbaar. Dat is geen commerciële afweging meer maar een
+   ontbrekende route, en §8 van de opdracht zegt met zoveel woorden: maak van
+   een ontbrekend directiebesluit geen algemene ontwikkelblokkade.
+
+   DE KEUZE, EN WAAROM ZIJ VEILIG EN OMKEERBAAR IS. De Calendly-knop blijft de
+   PRIMAIRE knop en wordt niet aangeraakt: niet zijn href, niet zijn tekst, niet
+   zijn klasse. Er komt een route BIJ, als ghost-knop direct achter hem, met de
+   volledige context van de conversiecomponent. Het commerciële besluit gaat
+   over welke route PRIMAIR is, en dat besluit wordt hier niet genomen.
+
+   WAT ZIJ KOST, en dat hoort er eerlijk bij: de afsluitende rij draagt daarna
+   drie knoppen in plaats van twee. Dat is drukker. Afgezet tegen een pagina
+   waarvan de bezoeker geen rapportage kán aanvragen, is dat de goedkopere kant.
+
+   VIER GRENZEN.
+   1. ALLEEN `paginatype: oplossing`. Precies deze vier dragen Calendly én dat
+      paginatype — gemeten: home 1, sector 5, project 16, oplossing 4. De
+      andere 22 blijven onaangeroerd; een projectcase is een referentie en geen
+      conversiepagina, en de homepagina is een eigen afweging.
+   2. ALLEEN BIJ EEN CALENDLY-KNOP. Een andere externe bestemming is een andere
+      vraag en krijgt hier geen route bij.
+   3. NIETS ALS DE PAGINA AL EEN AANVRAAGROUTE HEEFT. Een tweede knop naar
+      dezelfde bestemming is geen route maar ruis.
+   4. IDEMPOTENT EN TERUGDRAAIBAAR, net als de hoofdpas: de ingevoegde knop
+      draagt `data-conversie-neven`, wordt daaraan herkend en wordt door
+      `--terug --schrijf` in zijn geheel weer verwijderd.
+   ========================================================================== */
+const NEVENROUTE_PAGINATYPEN = ['oplossing'];
+const IS_CALENDLY = /^https?:\/\/(www\.)?calendly\.com/;
+
+/**
+ * De ghost-klasse die bij DEZE rij hoort.
+ *
+ * GEMETEN WAAROM DIT NIET EEN VASTE STRING IS. De afsluitende sectie is op
+ * energy-hubs en systeem-laadpalen donker en draagt `ve-btn--ghost-dark`; op
+ * microgrids en vibe-control is zij licht en draagt `ve-btn--ghost`. Een vaste
+ * klasse zou op twee van de vier pagina's een onleesbare knop opleveren. Daarom
+ * wordt de klasse van de ghost-knop die al in dezelfde rij staat overgenomen,
+ * en alleen als die er niet is valt hij terug op de lichte variant.
+ */
+function ghostklasseNa(html, vanaf) {
+  const venster = html.slice(vanaf, vanaf + 600);
+  const m = /class="(ve-btn ve-btn--ghost[^"]*)"/.exec(venster);
+  return m ? m[1] : 've-btn ve-btn--ghost ve-btn--lg';
+}
+
 function waaromNiet(href) {
   const h = String(href || '');
-  if (/^https?:\/\/(www\.)?calendly\.com/.test(h)) {
+  if (IS_CALENDLY.test(h)) {
     return 'de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze '
       + 'en vervangen door een formulier is een besluit voor directie';
   }
@@ -263,6 +328,20 @@ for (const p of paginas()) {
 
   /* ---------------------------------------------------------- terugdraaien */
   if (TERUG) {
+    /* DE NEVENROUTE EERST, want zij staat op pagina's die GEEN `data-conversie`
+       dragen — zij raakt de primaire knop immers niet aan. Zou de terugdraai
+       alleen op dat merk kijken, dan bleef de ingevoegde knop staan en was de
+       pas niet omkeerbaar. */
+    const neven = NEVEN_KNOP.exec(origineel);
+    if (neven) {
+      /* Ook de witruimte vóór de knop gaat mee: anders blijft er een lege
+         regel met inspringing achter en is het bestand niet byte-identiek. */
+      const voor = origineel.slice(0, neven.index).replace(/\s*$/, '');
+      const html = `${voor}${origineel.slice(neven.index + neven[0].length)}`;
+      if (SCHRIJF) writeFileSync(pad, html);
+      uitkomsten.push({ url, uitkomst: 'NEVENROUTE_TERUGGEDRAAID' });
+      continue;
+    }
     if (!/data-conversie="/.test(origineel)) {
       uitkomsten.push({ url, uitkomst: 'NIET_AANGESLOTEN' });
       continue;
@@ -324,6 +403,55 @@ for (const p of paginas()) {
      naar het generieke contactformulier wijst, wordt aangesloten. */
   const groep = magAansluiten(bewaardeHref, url);
   if (!groep) {
+    /* ------------------------------------------------- DE NEVENROUTE ------
+       De primaire knop blijft precies zoals hij is; er komt een route bij.
+       Zie de toelichting bij NEVENROUTE_PAGINATYPEN hierboven. */
+    const mag = NEVENROUTE_PAGINATYPEN.includes(p.paginatype)
+      && IS_CALENDLY.test(String(bewaardeHref || ''))
+      && conv.aan === true;
+    if (mag && NEVEN_KNOP.test(origineel)) {
+      uitkomsten.push({
+        url, uitkomst: 'NEVENROUTE_ONGEWIJZIGD',
+        paginatype: p.paginatype || null, rapportagetype: conv.rapportagetype || null,
+      });
+      continue;
+    }
+    if (mag && /href="\/aanvraag/.test(origineel)) {
+      uitkomsten.push({
+        url, uitkomst: 'BEWUSTE_UITZONDERING',
+        paginatype: p.paginatype || null,
+        huidigeCta: bewaardeHref,
+        waarom: `${waaromNiet(hrefAlsPad(bewaardeHref, url))}. Een nevenroute is niet toegevoegd: `
+          + 'deze pagina draagt al een verwijzing naar /aanvraag, en een tweede knop naar dezelfde '
+          + 'bestemming is geen route maar ruis',
+        zouZijn: conv.ctaUrl,
+      });
+      continue;
+    }
+    if (mag) {
+      const eind = m.index + m[0].length;
+      /* DE INSPRINGING KOMT VAN DE REGEL VAN DE PRIMAIRE KNOP ZELF, en niet uit
+         `splitsInhoud()`. Die laatste geeft de witruimte BINNEN de knop, en die
+         is één niveau dieper — gemeten: de ingevoegde regel kwam met veertien
+         spaties naast broers en zusters met twaalf. */
+      const regelbegin = origineel.lastIndexOf('\n', m.index) + 1;
+      const inspring = /^[ \t]*/.exec(origineel.slice(regelbegin, m.index))[0] || '  ';
+      const klasse = ghostklasseNa(origineel, eind);
+      const extra = `\n${inspring}<a class="${klasse}" href="${esc(conv.ctaUrl)}"`
+        + ` data-conversie-neven="${esc(conv.rapportagetype || 'terugval')}">${esc(conv.ctaTekst)}</a>`;
+      const html = origineel.slice(0, eind) + extra + origineel.slice(eind);
+      if (SCHRIJF) writeFileSync(pad, html);
+      uitkomsten.push({
+        url, uitkomst: 'NEVENROUTE',
+        paginatype: p.paginatype || null,
+        rapportagetype: conv.rapportagetype || null,
+        primair_blijft: bewaardeHref,
+        naast: conv.ctaUrl,
+        tekst: conv.ctaTekst,
+        klasse,
+      });
+      continue;
+    }
     uitkomsten.push({
       url, uitkomst: 'BEWUSTE_UITZONDERING',
       paginatype: p.paginatype || null,

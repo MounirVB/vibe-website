@@ -112,20 +112,73 @@ describe('de negen oplossingen', () => {
     assert.deepEqual(slecht, [], 'een schakel die er hoort te zijn, is er niet');
   });
 
-  test('de vier Calendly-pagina\'s staan op NIET GEMETEN en niet op onwaar', async () => {
-    /* Dit is vergissing 3, als toets. Zouden deze vier op `false` staan, dan
-       meldt de poort een directiebesluit als defect — en een poort die dat doet,
-       wordt terecht genegeerd. */
+  /* ==========================================================================
+     DEZE TOETS IS OP 5 DECEMBER 2026 OMGEDRAAID, EN DAT HOORDE ZO.
+     --------------------------------------------------------------------------
+     Zij eiste PRECIES VIER oplossingen met een bewuste uitzondering, en dat was
+     de juiste eis zolang de vier Calendly-pagina's geen eigen aanvraagroute
+     hadden: drie van de acht vragen hangen aan de conversieknop, en een
+     Calendly-afspraak draagt geen `rapportagetype` en geen `van=`.
+
+     Wat er is veranderd is geen meetwijziging maar een ROUTE. Die vier pagina's
+     dragen sinds vandaag naast de Calendly-knop een tweede knop naar
+     `/aanvraag` met de volledige context — besluit over de nevenroute in
+     scripts/seo/integreer-conversie.mjs. De Calendly-knop is onaangeroerd; het
+     commerciële besluit over welke route primair is, is NIET genomen.
+
+     GEMETEN MET DEZELFDE POORT, scripts/qa/negen-oplossingen.mjs:
+
+                            vóór           na
+       waarom_aanvragen     5 ja, 4 n.g.   9 ja, 0 n.g.
+       lead_kwalificatie    5 ja, 4 n.g.   9 ja, 0 n.g.
+       attributie           5 ja, 4 n.g.   9 ja, 0 n.g.
+       bewuste uitzondering 4              0
+
+     Twaalf antwoorden die "langs deze weg niet te meten" waren, zijn nu
+     gemeten. Een toets die vier uitzonderingen blijft eisen, zou die twaalf
+     tegenhouden — precies het patroon waarvoor deze repository een eigen les
+     heeft: een toets die het defect als gemeten gedrag vastlegt, moet omdraaien
+     als de reparatie landt.
+
+     WAT ER BLIJFT STAAN, want dat is de kern van de oude toets: de poort mag
+     een bewuste uitzondering NOOIT als defect melden. Die eis is hieronder
+     bewaard en geldt nu voor nul gevallen — en zij vuurt zodra er weer één
+     bijkomt, bijvoorbeeld wanneer een nieuwe oplossingspagina met een
+     Calendly-knop wordt toegevoegd.
+     ======================================================================== */
+  test('een bewuste uitzondering is NIET GEMETEN en nooit onwaar — nu nul gevallen', async () => {
+    /* `ZONDER_LEDGER` zoals de buurtoetsen: het dekkingsgrootboek gaat over de
+       vraag of een ingang end-to-end is doorlopen, en deze toets gaat over de
+       KNOPPEN. Hem hier wel lezen zou een uitslag laten afhangen van een
+       bestand dat er niets over zegt. */
     const r = await meetAlles(ZONDER_LEDGER);
     const metUitzondering = r.uitslagen.filter((u) => u.ongemeten.length);
-    assert.equal(metUitzondering.length, 4,
-      `${metUitzondering.length} oplossingen dragen een bewuste uitzondering, verwacht vier`);
+    assert.equal(metUitzondering.length, 0,
+      'de vier Calendly-oplossingen dragen sinds de nevenroute een eigen aanvraagroute, dus is er '
+      + `geen enkele vraag meer die langs deze weg niet te meten is. Gemeten: ${
+        metUitzondering.map((u) => `${u.url} (${u.ongemeten.join(', ')})`).join('; ')}`);
+    /* De vorm blijft geëist voor elk geval dat er ooit weer bij komt. */
     for (const u of metUitzondering) {
       for (const k of u.ongemeten) {
         assert.equal(u.antwoorden[k], null, `${u.url}/${k} staat niet op null`);
         assert.match(u.toelichting[k], /bewuste uitzondering/,
           `${u.url}/${k} is NIET GEMETEN zonder de reden erbij`);
       }
+    }
+  });
+
+  /* En de keerzijde, als eigen toets: de drie knopvragen staan voor ALLE negen
+     op `true`. Zonder deze toets zou het verwijderen van de nevenroute alleen
+     de uitzonderingsteller raken, en die staat hierboven op nul — dus zou een
+     teruggedraaide route groen blijven. */
+  test('de drie knopvragen staan voor alle negen oplossingen op ja', async () => {
+    const r = await meetAlles();
+    for (const vraag of ['waarom_aanvragen', 'lead_kwalificatie', 'attributie']) {
+      const ja = r.uitslagen.filter((u) => u.antwoorden[vraag] === true).map((u) => u.url);
+      assert.equal(ja.length, 9,
+        `${vraag}: ${ja.length} van de 9 oplossingen staat op ja. Ontbreekt: ${
+          r.uitslagen.filter((u) => u.antwoorden[vraag] !== true)
+            .map((u) => `${u.url} → ${u.toelichting[vraag]}`).join('; ')}`);
     }
   });
 
