@@ -42,17 +42,43 @@ import {
 /* ----------------------------------------------------------------------------
    DE BASISLIJN — gemeten in deze werkboom, met de reden per paragraaf
    ----------------------------------------------------------------------------
-   Deze drie paragrafen hebben GEEN requirement in `requirements.mjs` en geen
-   document dat hen afdekt. Dat is een bevinding en geen toestemming; zij
-   staan hier zodat een VIERDE niet stil kan bijkomen.
+   Een paragraaf hoort hier alleen als zij GEEN requirement in
+   `requirements.mjs` heeft en geen document dat haar afdekt. Dat is een
+   bevinding en geen toestemming; zij staat hier zodat een VOLGENDE niet stil
+   kan bijkomen.
+
+   OP 5 DECEMBER 2026 IS DEZE LIJST LEEG GERAAKT, en dat is de bedoelde
+   richting. De drie posten die er stonden — §35, §45 en §59 — hebben sinds
+   die dag een requirement met een gemeten status: AUT-05 (FC §35), SEC-06
+   (FC §45) en PROD-06 (FC §59), alle drie GEDEELTELIJK met hun grond in
+   `docs/strategisch-dossier/gedeeltelijk.mjs`. De poort meldt sindsdien
+   DEKKING VOLLEDIG met 0 ONTBREEKT.
+
+   EEN LEGE BASISLIJN IS GEEN LOSGELATEN RATCHET. De assertie hieronder eist
+   dat de echte boom dan ook werkelijk volledig gedekt is, en de fixtureproef
+   verderop bewijst dat de poort een paragraaf die opnieuw uit de matrix valt
+   nog steeds aanwijst. Dat is de EIGENSCHAP; het aantal van vandaag staat
+   hier met opzet niet meer.
 -------------------------------------------------------------------------- */
-export const BASISLIJN_ONGEDEKT = Object.freeze({
-  35: 'Automatische actualisatie — AUT-01 dekt §34 en AUT-02 dekt §36; §35 valt ertussenuit',
-  45: 'Repositorybeveiliging — de classificatie bestaat nu als code '
-    + '(scripts/release/classificatie.mjs, releasebranch-controle 10), maar nog niet als requirement',
-  59: 'Deploymentvoorbereiding — het onderdeel bestaat als document (releaseplan.md) '
-    + 'maar niet als eis met een acceptatiecriterium',
-});
+export const BASISLIJN_ONGEDEKT = Object.freeze({});
+
+/* ----------------------------------------------------------------------------
+   DE FIXTUREBOUWER staat op modulehoogte en niet in één describe, omdat twee
+   blokken hem nodig hebben: de ratchet gebruikt hem voor de omgekeerde proef
+   en het laatste blok voor de poortproeven.
+-------------------------------------------------------------------------- */
+/** Een wegwerpopdracht en wegwerpmatrix in een tijdelijke map. */
+function bouwWegwerp({ paragrafen, herkomsten }) {
+  const map = mkdtempSync(join(tmpdir(), 'vibe-dekking-'));
+  mkdirSync(join(map, 'docs'), { recursive: true });
+  const opdracht = join(map, 'docs', 'opdracht.md');
+  writeFileSync(opdracht, paragrafen.map((p) => `## ${p.nr}. ${p.titel}\n\nIets.\n`).join('\n'));
+  const matrix = join(map, 'docs', 'requirements.mjs');
+  writeFileSync(matrix, `export const REQUIREMENTS = [\n${
+    herkomsten.map((h, i) => `  { id: 'X-0${i + 1}', herkomst: '${h}' },`).join('\n')
+  }\n];\n`);
+  return { map, opdracht, matrix };
+}
 
 /* ========================================================================== */
 describe('de noemer komt uit de opdracht en niet uit de matrix', () => {
@@ -146,14 +172,16 @@ describe('de RATCHET — de ongedekte verzameling mag krimpen en niet groeien', 
       + 'maar niet stil niets.');
   });
 
-  test('de basislijn is niet leeg — anders bewijst de ratchet niets', () => {
-    /* VALKUIL 8: een toets die nul keer treft, meet niets. Zolang de drie
-       paragrafen van de basislijn er zijn, is deze ratchet aantoonbaar
-       werkzaam. Zijn zij alle drie gerepareerd, dan hoort de basislijn leeg
-       te zijn en vangt de toets hierboven elke terugval. */
+  test('een lege basislijn mag alleen bij volledige dekking', () => {
+    /* VALKUIL 8: een toets die nul keer treft, meet niets. Een basislijn met
+       posten erin is aantoonbaar werkzaam; een LEGE basislijn mag alleen
+       bestaan als de echte boom werkelijk volledig gedekt is. Anders zou het
+       leegmaken van deze tabel het vangnet weghalen in plaats van het gat te
+       dichten. */
     const r = meet();
     assert.ok(Object.keys(BASISLIJN_ONGEDEKT).length > 0 || r.ok,
-      'de basislijn is leeg terwijl de dekking niet volledig is');
+      'de basislijn is leeg terwijl de dekking niet volledig is: '
+      + `${r.ontbreekt.join(' | ')}`);
   });
 
   test('elke basislijnregel draagt een reden', () => {
@@ -172,29 +200,70 @@ describe('de RATCHET — de ongedekte verzameling mag krimpen en niet groeien', 
       `§${overbodig.join(', §')} staat in de basislijn maar is inmiddels gedekt; haal hem eruit`);
   });
 
-  test('§59 staat erin — dat is het gat waar deze poort voor is gemaakt', () => {
+  /* ==========================================================================
+     HIER STOND EEN TOETS DIE DE BEVINDING VASTPINDE IN PLAATS VAN DE EIS.
+     --------------------------------------------------------------------------
+     Zij heette '§59 staat erin — dat is het gat waar deze poort voor is
+     gemaakt' en eiste `p.toestand === ONTBREEKT`. Dat is de UITKOMST van 4
+     december en niet de eigenschap die bewaakt hoort te worden: op 5 december
+     kreeg §59 zijn requirement (PROD-06) en werd deze toets rood op precies de
+     reparatie die hij moest bewaken. Zijn eigen foutmelding zei dat al
+     ("§59 is gedekt; haal hem uit de basislijn").
+
+     In deze repository is dat de zesde keer dat een toets een AANTAL of een
+     VINDPLAATS vastpinde en daarmee de reparatie tegenhield. Wat ervoor in de
+     plaats komt, zijn twee EIGENSCHAPPEN: de dekking is volledig, en de poort
+     wijst een paragraaf die opnieuw uit de matrix valt nog steeds aan.
+     ====================================================================== */
+  test('de dekking is VOLLEDIG — elke paragraaf heeft een requirement, een document of een reden', () => {
+    /* DIT IS DE REGRESSIEHAAK VAN DE REGISTRATIE VAN 5 DECEMBER 2026. Haal
+       AUT-05, SEC-06 of PROD-06 uit requirements.mjs, of sloop hun
+       §-verwijzing uit `herkomst`, en deze assertie wordt rood met de
+       paragraaf erbij. Zij pint geen aantal: krimpt de opdracht of komt er een
+       paragraaf bij, dan blijft de eis dezelfde. */
     const r = meet();
-    const p = r.paragrafen.find((x) => x.nr === 59);
-    assert.ok(p, '§59 staat niet in de opdracht; dan is de aanleiding verdwenen');
-    assert.equal(p.toestand, TOESTAND.ONTBREEKT,
-      '§59 is gedekt; haal hem uit de basislijn van deze toets');
+    assert.deepEqual(r.ontbreekt, [],
+      `deze paragrafen vallen buiten elke dekking: ${r.ontbreekt.join(' | ')}. `
+      + 'Of de paragraaf krijgt een requirement met een gemeten status, of zij krijgt een reden '
+      + 'in UITVOERINGSREGELS of BUITEN_DE_MATRIX — maar niet stil niets.');
+    assert.equal(r.ok, true,
+      `de poort is niet ok: ontbreekt=${r.ontbreekt.length}, `
+      + `pad_ontbreekt=${r.pad_ontbreekt.length}, `
+      + `dode uitzonderingen=${r.uitzondering_zonder_paragraaf.length}, `
+      + `onbekende paragrafen in de matrix=${r.matrix_noemt_onbekende_paragraaf.length}`);
+  });
+
+  test('een paragraaf die opnieuw uit de matrix valt, wordt nog steeds aangewezen', () => {
+    /* DE OMGEKEERDE PROEF, en zonder haar bewijst de assertie hierboven alleen
+       dat de matrix vandaag klopt. Op een wegwerpopdracht met drie
+       opeenvolgende paragrafen en een matrix die de middelste NIET noemt, moet
+       de poort juist die middelste aanwijzen. Dat is het mechanisme waarvoor
+       deze poort is gebouwd — §59 kon wegvallen zonder dat iets rood werd —
+       gemeten op een fixture in plaats van op de echte boom, zodat de proef
+       niet verandert zodra de echte boom wordt gerepareerd. */
+    const b = bouwWegwerp({
+      paragrafen: [
+        { nr: 58, titel: 'Releasebranch' },
+        { nr: 59, titel: 'Deploymentvoorbereiding' },
+        { nr: 60, titel: 'Back-up en herstel' },
+      ],
+      herkomsten: ['FC §58', 'FC §60'],
+    });
+    try {
+      const r = meet({
+        opdracht: b.opdracht, matrix: b.matrix, wortel: b.map,
+        uitvoeringsregels: {}, buitenDeMatrix: {},
+      });
+      assert.equal(r.ok, false, 'de poort meldt volledige dekking terwijl de middelste ontbreekt');
+      assert.deepEqual(r.ontbrekende_nummers, [59]);
+      assert.equal(r.paragrafen.find((p) => p.nr === 59).toestand, TOESTAND.ONTBREEKT);
+    } finally { rmSync(b.map, { recursive: true, force: true }); }
   });
 });
 
 /* ========================================================================== */
 describe('de poort KAN rood worden, gemeten op een wegwerpopdracht', () => {
-  /** Een wegwerpopdracht en wegwerpmatrix in een tijdelijke map. */
-  function bouw({ paragrafen, herkomsten }) {
-    const map = mkdtempSync(join(tmpdir(), 'vibe-dekking-'));
-    mkdirSync(join(map, 'docs'), { recursive: true });
-    const opdracht = join(map, 'docs', 'opdracht.md');
-    writeFileSync(opdracht, paragrafen.map((p) => `## ${p.nr}. ${p.titel}\n\nIets.\n`).join('\n'));
-    const matrix = join(map, 'docs', 'requirements.mjs');
-    writeFileSync(matrix, `export const REQUIREMENTS = [\n${
-      herkomsten.map((h, i) => `  { id: 'X-0${i + 1}', herkomst: '${h}' },`).join('\n')
-    }\n];\n`);
-    return { map, opdracht, matrix };
-  }
+  const bouw = bouwWegwerp;
 
   test('een paragraaf zonder requirement en zonder reden levert ONTBREEKT', () => {
     const b = bouw({

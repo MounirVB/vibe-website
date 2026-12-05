@@ -517,7 +517,11 @@ describe('de dekking, en de andere kant op', () => {
       'een gat noemt een requirement dat niet in de centrale matrix staat; dan hangt het buiten de scope');
   });
 
-  test('54 van de 63 requirements worden door een gat geraakt, en dat is te zien', () => {
+  /* DE NAAM VAN DEZE TOETS DROEG "54 van de 63", en die twee getallen staan er
+     niet meer: de asserties zelf pinnen geen aantal en de matrix groeit. Op 5
+     december 2026 kwamen er drie requirements bij en was de naam onjuist
+     terwijl de toets groen stond — een naam die liegt is erger dan geen naam. */
+  test('met gat en zonder gat tellen op tot het aantal requirements, en beide zijn niet leeg', () => {
     assert.equal(V.requirements, REQUIREMENTS.length);
     assert.equal(V.requirements_met_gat + V.requirements_zonder_gat.length, V.requirements,
       'met gat en zonder gat tellen niet op tot het aantal requirements');

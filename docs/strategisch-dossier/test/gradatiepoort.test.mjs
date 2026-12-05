@@ -111,10 +111,22 @@ describe('de poort verandert niets', () => {
 describe('de poort wordt rood zonder de reparatie', () => {
   const bestand = readFileSync(EINDRAPPORT, 'utf8');
 
+  /* DE ANKERS HIERONDER PINDEN EEN TELWOORD, en dat kostte op 5 december 2026
+     twee rode toetsen. Zij zochten letterlijk `#### De vier uitzonderingen op
+     gradatie A`. Toen AUT-05 als vijfde uitzondering bijkwam, veranderde die
+     kop in `#### De uitzonderingen op gradatie A` — de spiegel haalde niets
+     meer weg en de proef mat niets. Het anker is nu de EIGENSCHAP van de kop
+     (een vierde-niveaukop over uitzonderingen op gradatie A) en niet het
+     aantal van vandaag. */
+  const KOPANKER = /#### De .*uitzonderingen op gradatie A[\s\S]*?\n### /;
+
   test('de claim zonder benoemde uitzonderingen is CLAIM BOVEN HET REGISTER', () => {
     /* De stand van vóór de reparatie, nagebouwd uit het echte bestand: de
-       alinea met de vier namen eruit. */
-    const zonder = bestand.replace(/#### De vier uitzonderingen op gradatie A[\s\S]*?\n### /, '### ');
+       alinea met de namen eruit. */
+    const zonder = bestand.replace(KOPANKER, '### ');
+    assert.notEqual(zonder, bestand,
+      'de vervanging haalde niets weg; dan meet deze spiegel het ONGEWIJZIGDE bestand en bewijst '
+      + 'zij niets. Controleer het kopanker tegen de echte kop in het eindrapport.');
     const u = meet({ bron: zonder });
     assert.ok(u.regel_gevonden, 'de nagebouwde bron draagt de claimregel niet meer');
     assert.equal(u.uitzonderingen, ECHT.uitzonderingen,
@@ -128,9 +140,16 @@ describe('de poort wordt rood zonder de reparatie', () => {
   test('een naam dertig paragrafen verderop dekt de claim NIET', () => {
     /* Zonder het venster zou een toevallige vermelding elders in een rapport
        van duizend regels de claim dekken. Dat is de stille dekking die dit
-       dossier al een keer heeft laten passeren. */
-    const zonder = bestand.replace(/#### De vier uitzonderingen op gradatie A[\s\S]*?\n### /, '### ');
-    const elders = `${zonder}\n\n## 99 · losse noot\n\nAUT-02, SEO-03, SEO-04 en AUTH-03 bestaan.\n`;
+       dossier al een keer heeft laten passeren.
+
+       DE NAMEN KOMEN UIT DE METING en staan hier niet als lijst. Een vaste
+       lijst zou precies de uitzondering kunnen missen die vandaag bestaat, en
+       dan slaagt deze proef terwijl zij niets aanwijst. */
+    const zonder = bestand.replace(KOPANKER, '### ');
+    assert.notEqual(zonder, bestand, 'de vervanging haalde niets weg; zie het kopanker');
+    const namen = ECHT.lagen.flatMap((l) => l.uitzonderingen.map((u) => u.id));
+    assert.ok(namen.length >= 1, 'er is geen uitzondering om buiten het venster te zetten');
+    const elders = `${zonder}\n\n## 99 · losse noot\n\n${namen.join(', ')} bestaan.\n`;
     const u = meet({ bron: elders });
     assert.equal(u.oordeel, 'CLAIM BOVEN HET REGISTER',
       'een vermelding buiten het claimvenster dekt de claim; dan meet de poort het hele bestand');

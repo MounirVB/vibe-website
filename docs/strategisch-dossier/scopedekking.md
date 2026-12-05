@@ -34,6 +34,18 @@ dat er in deze ronde geen nieuwe functiegebieden hoeven te worden bedacht — wa
 en geen enkel onderdeel is leeg. Dat komt overeen met de matrix zelf: 36
 LOKAAL_OPERATIONEEL en 22 GEDEELTELIJK over 63 requirements.
 
+> **De drie getallen in de regel hierboven zijn een momentopname en zijn
+> achterhaald.** Gemeten op 5 december 2026 met
+> `node docs/strategisch-dossier/requirements.mjs --json`: 66 requirements, 53
+> LOKAAL_OPERATIONEEL, 3 MET_TESTADAPTER, 1 WACHT_OP_ACTIVERING en 9
+> GEDEELTELIJK. Het verschil in het totaal komt van drie requirements die op
+> die dag zijn geregistreerd voor paragrafen die een implementatie en een poort
+> hadden maar geen eis: AUT-05 (§35), SEC-06 (§45) en PROD-06 (§59).
+> **De dekkingsclaim hierboven — alle 28 onderdelen aan minstens één
+> requirement — is tegen de 63 van toen gemeten en is NIET opnieuw tegen de 66
+> gemeten.** Zij kan door de drie nieuwe id's alleen ruimer zijn geworden en
+> niet smaller, maar dat is een gevolgtrekking en geen meting.
+
 ## Wat de tegenlezer ervan maakte
 
 Elk onderdeel is door een TWEEDE agent gelezen met de opdracht de dekkingsclaim

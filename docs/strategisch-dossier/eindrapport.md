@@ -686,17 +686,27 @@ bronuitval in de browser.
 
 ## 5 · Requirementsdekking (§75)
 
-**63 requirements, elk met één eindstatus.**
+**66 requirements, elk met één eindstatus.** Gemeten met
+`node docs/strategisch-dossier/requirements.mjs --json` op 5 december 2026.
 
 | eindstatus | aantal |
 |---|---|
 | volledig operationeel | **0** |
-| lokaal operationeel | **36** |
+| lokaal operationeel | **53** |
 | operationeel met testadapter | **3** |
 | technisch gereed, wacht op externe activering | **1** |
-| gedeeltelijk afgerond | **22** |
-| extern geblokkeerd | **1** |
+| gedeeltelijk afgerond | **9** |
+| extern geblokkeerd | **0** |
 | niet afgerond | **0** |
+
+> **Deze tabel was tot 5 december 2026 verouderd, en niet door een afronding
+> van die dag alleen.** Zij droeg 36 lokaal operationeel, 22 gedeeltelijk en 1
+> extern geblokkeerd over 63 requirements, terwijl de matrix op de basis van
+> die dag 53 / 6 / 0 over 63 mat. De drie requirements die op 5 december zijn
+> geregistreerd — AUT-05 (§35), SEC-06 (§45) en PROD-06 (§59), alle drie
+> `GEDEELTELIJK` — brengen het totaal op 66 en het aantal gedeeltelijke op 9.
+> Deze tabel wordt door geen enkele poort tegen `requirements.mjs` gelegd; dat
+> is de reden dat zij stil kon verouderen.
 
 **Nul requirements staan op VOLLEDIG OPERATIONEEL, en dat is de enige eerlijke
 stand:** er is deze ronde niets gepusht en niets uitgerold. §78 zegt het zo —
@@ -1005,36 +1015,49 @@ in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
 
 | gradatie | waar van toepassing |
 |---|---|
-| **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten — **met vier uitzonderingen die hieronder bij naam staan** |
+| **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten — **met de uitzonderingen die hieronder bij naam staan** |
 | **B · gereed voor echte externe integratietests** | CRM, e-mail en de opvolglaag — adapters bestaan en zijn op een testadapter bewezen; er is nooit met de echte dienst gesproken |
 | **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, en back-up en herstel — die laatste op `opslagbackup.mjs --proef` PASS plus `herstelproef.mjs` 9/9, niet op de proef alleen |
 | **D · gereed voor publieke activering** | **nergens bereikt** — dat vraagt de besluiten uit de directie-actielijst |
 | **E · volledig operationeel in productie** | **nergens bereikt — er is niets uitgerold** |
 
-#### De vier uitzonderingen op gradatie A
+#### De uitzonderingen op gradatie A
 
 Gradatie A betekent in het releaseplan *"draait op deze machine, met toetsen"*,
 en dat is precies wat de centrale matrix per requirement met
-`LOKAAL_OPERATIONEEL` vastlegt. Drie van de drie lagen hierboven dragen een
+`LOKAAL_OPERATIONEEL` vastlegt. Twee van de drie lagen hierboven dragen een
 requirement dat daaronder staat. Die laag hoort daarmee niet uit gradatie A —
 de rest van de laag draait wél — maar de uitzondering hoort bij de claim te
-staan en niet dertig paragrafen verderop:
+staan en niet dertig paragrafen verderop.
 
-- **AUT-02** (§36 Dependency Graph) staat op `GEDEELTELIJK`: de keten is over
-  tien schakels gemeten met 9 PASS, 1 NAAD, 0 GAT, en de meting met echte
-  toegestane bronactualisaties over de hele keten is er nog niet.
-- **SEO-03** (§23 datagedreven geografische SEO) staat op `GEDEELTELIJK`: de
-  341 gebiedsprofielen worden door de generator nog niet gelezen.
-- **SEO-04** (§24 publicatiebatches) staat op `GEDEELTELIJK`: de batch is niet
-  op de nieuwe gebiedsprofielen herbeoordeeld.
-- **AUTH-03** (§28 digitale PR) staat op `EXTERN_GEBLOKKEERD`.
+**Nu uitzondering, gemeten op 5 december 2026:**
 
-`docs/strategisch-dossier/gradatiepoort.mjs` meet dit. Hij wordt rood zodra een
-laag in gradatie A een requirement onder `LOKAAL_OPERATIONEEL` draagt dat hier
-niet bij naam staat — en dus ook zodra er een requirement bij komt, of er een
-uit deze lijst omhoog gaat zonder dat de lijst meebeweegt. Dat laatste is de
-richting die in dit dossier twee keer is misgegaan: NET-01 en GEO-01 stonden op
-`GEDEELTELIJK` terwijl hun werk al gedaan was.
+- **AUT-05** (§35 Automatische actualisatie) staat op `GEDEELTELIJK`:
+  `node scripts/qa/acceptatie-35.mjs` geeft DRAAIT 10 van de 13 regels van
+  §35, met cache-invalidatie, geografische herberekening en "alle operationele
+  databronnen aangesloten" (5 van 25) op DRAAIT_NIET.
+- **SEO-04** (§24 publicatiebatches) staat op `GEDEELTELIJK`: 6 van de 10
+  batches zijn volledig publicatiegereed; de vier andere vallen om op
+  controle 7.
+
+**Vervallen als uitzondering, en niet stil weggehaald:**
+
+- **AUT-02** (§36 Dependency Graph) stond hier op `GEDEELTELIJK` en staat
+  sinds 5 december 2026 op `LOKAAL_OPERATIONEEL`.
+- **SEO-03** (§23 datagedreven geografische SEO) idem — de generator leest de
+  gebiedsprofielen nu werkelijk.
+- **AUTH-03** (§28 digitale PR) stond hier als `EXTERN_GEBLOKKEERD` en staat
+  in de matrix op `LOKAAL_OPERATIONEEL`.
+
+`docs/strategisch-dossier/gradatiepoort.mjs` meet dit, maar in één richting.
+Hij wordt rood zodra een laag in gradatie A een requirement onder
+`LOKAAL_OPERATIONEEL` draagt dat hier niet bij naam staat — zo is AUT-05 hier
+terechtgekomen. Hij wordt NIET rood van de omgekeerde fout: een naam die hier
+blijft staan terwijl het requirement omhoog is gegaan, komt er stil door.
+Gemeten op 5 december 2026 waren dat er drie van de vier, en dat is precies de
+richting die in dit dossier eerder is misgegaan: NET-01 en GEO-01 stonden op
+`GEDEELTELIJK` terwijl hun werk al gedaan was. Deze lijst hoort dus tegen de
+matrix gelezen te worden en niet alleen tegen de poort.
 
 ### De productievoorwaarden die ontbreken
 
@@ -1111,7 +1134,7 @@ manifest en een belofte.
 ## Wat dit rapport NIET zegt
 
 - **Niets over productie.** Er is niets gepusht en niets uitgerold; nul van de
-  63 requirements staat op volledig operationeel.
+  66 requirements staat op volledig operationeel.
 - **Niets over conversie.** Er is geen enkele echte aanvraag geweest. Alle
   rapportages in dit pakket zijn door de proeven zelf aangevraagd, met mail en
   CRM in testmodus.
