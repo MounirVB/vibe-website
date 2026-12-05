@@ -266,20 +266,41 @@ export const CLASSIFICATIE = {
       + 'aspecten goed) en scripts/seo/test/gebiedsprofiel-op-de-pagina.test.mjs 15/15',
   },
   'SEO-04': {
-    reden: 'ACCEPTATIE',
-    grond: 'DE HERBEOORDELING IS OP 5 DECEMBER 2026 GEDRAAID op 358 profielen over drie soorten: '
-      + '1.465 kandidaten, 8 door alle acht poorten, 0 gepubliceerd. Het totaal groeide NIET; wat '
-      + 'verschoof zijn twaalf kandidaten — de provincies — van eerste weigering P2_EIGEN_INHOUD '
-      + 'naar P3_KANNIBALISATIE. Zij halen nu zeven van de acht poorten en vallen om op "de url '
-      + '/regios/drenthe is al een bestaande pagina". Wat OPENSTAAT is dus niet de herbeoordeling '
-      + 'maar de 30-50 van §24: onder de lezing "dertig KANDIDATEN beoordeeld" gehaald (1.465), '
-      + 'onder "dertig PAGINA\'S door alle poorten" niet (8). De weg daarheen loopt via de '
-      + 'dertien registerrijen met advies BOUWEN of PROEF die nog geen familie in deze engine '
-      + 'hebben — niet via de geografische families en niet via de steekproefgrens, beide '
-      + 'gemeten: --volledig levert nul extra.',
+    /* IMPLEMENTATIE en niet langer ACCEPTATIE, en dat is geen herlabeling maar
+       een verschuiving van de grond. ACCEPTATIE betekent "de code werkt en is
+       nog niet aantoonbaar geaccepteerd"; de oude grond stond daarop omdat de
+       herbeoordeling van §24 nog niet was gedraaid. Zij is gedraaid, twee keer,
+       en de acceptatie is nu AANTOONBAAR — zij zegt alleen niet 'klaar'. Wat
+       overblijft is substantie en geen bewijs: twee registers dragen geen
+       gemeten maatregelveld en voor twee productsleutels bestaat er op de site
+       geen pagina. Dat is code en inhoud die er niet is. */
+    reden: 'IMPLEMENTATIE',
+    grond: 'DE HERBEOORDELING IS GEDRAAID EN DE VRAAG "WELKE POORT WEERT, EN TERECHT?" IS GEMETEN. '
+      + 'P1_VRAAGBEWIJS weigert 1.407 van de 1.472 als eerste — juist, want dat is het '
+      + 'entiteitregister en precies de soorten van de weerlegde geografische as. Onder de 65 die '
+      + 'P1 halen weert P6_UNICITEIT het meest (30 tegen 15 en 9), ook juist, en dat legt het '
+      + 'plafond bloot: dertig pagina\'s vragen dertig ONDERWERPEN en niet dertig leden van een '
+      + 'familie. Drie reparaties zijn doorgevoerd zonder één drempel te verlagen: de twaalfde '
+      + 'familie `subsidieregeling` (telling 8 → 11 door alle acht poorten, lijst zonder familie '
+      + '13 → 10), de drie ontbrekende relaties van controle 7 (2 → 7 van de 11 bestanden halen '
+      + 'alle twaalf controles, met `INTERNE_LINKS.ondergrens` onveranderd op 6) en de batchlaag '
+      + 'die §24 bij naam vraagt (10 batches per registerrij, 6 volledig publicatiegereed). WAT '
+      + 'OPENSTAAT IS ACCEPTATIECRITERIUM 2: "iedere batch volledig publicatiegereed" is 6 van 10. '
+      + 'De vier pagina\'s die het niet halen vallen alle vier om op controle 7, en de reden is '
+      + 'gemeten: label-c-kantoor en informatieplicht-energiebesparing wijzen via hun gemeten '
+      + 'maatregelen naar `warmtepomp` en `klimaat`, en voor die twee productsleutels bestaat er op '
+      + 'de site geen enkele INDEX-pagina; gto-liander en eia hebben in hun eigen register geen '
+      + 'maatregelveld. §22 verbiedt een link bijzetten om aan een aantal te komen. ZELF '
+      + 'UITVOERBAAR MAAR NIET LOKAAL: een maatregelveld in het transportvormen- en het '
+      + 'regelingenregister vraagt een meetronde tegen de bron van een derde, en de twee '
+      + 'ontbrekende onderwerppagina\'s zijn een inhoudsbesluit over de publieke site — geen van '
+      + 'beide hoort in dit pakket en geen van beide mag verzonnen worden.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig, en '
-      + 'scripts/seo/pseo/test/herbeoordeling-profielen.test.mjs 14/14',
+    hoe_gemeten: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --publicatiegereed en '
+      + '--volledig (1.472 kandidaten, 11 door alle poorten, 7 van 11 bestanden halen alle twaalf '
+      + 'controles, 6 van 10 batches PUBLICATIEGEREED, GEPUBLICEERD = 0); '
+      + 'node scripts/seo/bouw.mjs --offline geeft KETEN VOLLEDIG GEDRAAID en EINDOORDEEL POORT = '
+      + 'PASS; 210/210 toetsen in scripts/seo/pseo/test/, met een mutatieproef per reparatie',
   },
   'GEO-01': {
     reden: null,

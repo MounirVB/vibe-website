@@ -470,38 +470,66 @@ export const REQUIREMENTS = [
     id: 'SEO-04', herkomst: 'FC §24', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Programmatic SEO-publicatiebatches, 30-50 inhoudelijk sterke kandidaten waar de gegevens dat toelaten',
     acceptatie: 'alle bestaande publicatiepoorten doorlopen; lokaal publicatiegereed; niet zelfstandig publiceren',
-    implementatie: ['scripts/seo/pseo/pilot.mjs', 'scripts/seo/pseo/besluit.mjs'],
+    implementatie: [
+      'scripts/seo/pseo/pilot.mjs', 'scripts/seo/pseo/besluit.mjs',
+      'scripts/seo/pseo/batches.mjs', 'scripts/seo/pseo/entiteiten.mjs',
+      'scripts/seo/pseo/publicatiegereed.mjs',
+    ],
     test: [
       'scripts/seo/pseo/test/besluit.test.mjs', 'scripts/seo/pseo/test/pilot.test.mjs',
       'scripts/seo/pseo/test/herbeoordeling-profielen.test.mjs',
+      'scripts/seo/pseo/test/batches-en-plafond.test.mjs',
+      'scripts/seo/pseo/test/subsidiefamilie.test.mjs',
+      'scripts/seo/pseo/test/interne-links-relatie.test.mjs',
     ],
     review: null,
     afhankelijk: ['SEO-03'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'DE HERBEOORDELING OP DE NIEUWE GEBIEDSPROFIELEN IS OP 5 DECEMBER 2026 GEDRAAID, met '
-      + '358 profielen over drie soorten in plaats van 342 over één. 1.465 kandidaten beoordeeld, '
-      + '8 door alle acht poorten, 0 gepubliceerd — elke publicatiepoort staat en de pilot raakt '
-      + 'publicatiebesluit.json en routes.json niet aan. HET TOTAAL GROEIDE NIET, en dat is de '
-      + 'eerlijke uitkomst: rijkere gegevens leveren geen extra publiceerbare pagina\'s op. WAT WEL '
-      + 'VERSCHOOF zijn twaalf kandidaten van de ene poort naar de andere — eerste weigering '
-      + 'P2_EIGEN_INHOUD van 21 naar 9 en P3_KANNIBALISATIE van 3 naar 15, met P1 (1.403) en P6 '
-      + '(30) onveranderd. Die twaalf zijn de PROVINCIES: zij halen nu ZEVEN van de acht poorten en '
-      + 'vallen om op precies één, P3_KANNIBALISATIE, met de reden "de url /regios/drenthe is al '
-      + 'een bestaande pagina". DAT IS GEEN GAT MAAR HET ANTWOORD: de provinciepagina bestaat al en '
-      + 'staat op INDEX, dus horen de profielgegevens op de BESTAANDE pagina — en daar staan zij '
-      + 'sinds deze ronde (zie SEO-03, 12 van de 12). Twee verjaarde metingen zijn daarbij '
-      + 'gerepareerd: de familiebouwer droeg een VASTE waarschuwing "de profielenlaag draagt '
-      + 'uitsluitend gemeenten" die onwaar is geworden, en `gebiedsprofielVoor()` was op de '
-      + 'gemeente vastgelegd en kon de twee nieuwe soorten niet bereiken. Eén echt gat is gedicht: '
-      + 'de SEO-projectie droeg geen bron-URL, terwijl P2 een bron met zowel url als ophaaldatum '
-      + 'eist; die URL stond in ROUTES als het gemeten endpoint en komt nu mee als `bron_url`, '
-      + 'null zodra dat endpoint een lokaal bestandspad is. DE 30-50 VAN §24 IS NIET GEHAALD en de '
-      + 'reden is gemeten: onder de lezing "dertig KANDIDATEN beoordeeld" wel (1.465 ≥ 30), onder '
-      + '"dertig PAGINA\'S door alle poorten" niet (8 < 30). De weg daarheen loopt NIET via de '
-      + 'geografische families — niet via de steekproefgrens (--volledig levert nul extra), niet '
-      + 'via de gebiedsprofielen (gemeten: hierboven) — maar via de dertien registerrijen met '
-      + 'advies BOUWEN of PROEF die nog geen familie in deze engine hebben. Dat is een andere post '
-      + 'en zij is niet gedaan; geen drempel is verlaagd om aan een getal te komen. 179/179 toetsen '
-      + 'groen',
+    bewijs: 'Gemeten 5 december 2026, tweede ronde van die dag. DE EERSTE RONDE herbeoordeelde de '
+      + 'batch op de nieuwe gebiedsprofielen: 1.465 kandidaten, 8 door alle acht poorten, 0 '
+      + 'gepubliceerd, en het enige resultaat was dat twaalf provincies van eerste weigering '
+      + 'P2_EIGEN_INHOUD naar P3_KANNIBALISATIE verschoven met de reden "de url /regios/drenthe is '
+      + 'al een bestaande pagina" — geen gat maar het antwoord, want die gegevens staan sinds '
+      + 'dezelfde dag op de BESTAANDE provinciepagina (zie SEO-03). DE TWEEDE RONDE heeft de vraag '
+      + 'gesteld die daarna overbleef: WELKE POORT WEERT DE MEESTE KANDIDATEN, EN TERECHT? '
+      + 'P1_VRAAGBEWIJS weigert 1.407 van de 1.472 als eerste, en die weigering is juist: zij komt '
+      + 'uit het entiteitregister en treft precies de soorten van de weerlegde geografische as '
+      + '(349 pagina\'s, 29 klikken). Onder de 65 kandidaten die P1 wél halen weert P6_UNICITEIT het '
+      + 'meest: 30 eerste weigeringen tegen 15 voor P3 en 9 voor P2, telkens omdat twee leden van '
+      + 'dezelfde familie onderling 0,17 tot 0,30 jaccard halen bij een drempel van 0,16. OOK JUIST, '
+      + 'EN HET LEGT HET PLAFOND BLOOT: dertig pagina\'s vragen dertig ONDERWERPEN en niet dertig '
+      + 'leden van een familie. GEEN ENKELE DREMPEL IS VERLAAGD; `registerplafond()` rekent de '
+      + 'bovengrens nu per registerrij uit: 53 rijen, 22 met advies BOUWEN of PROEF, waarvan 10 op '
+      + 'PROEF en dus hoogstens één pagina. DRIE REPARATIES, ELK MET EEN MUTATIEPROEF. (1) De '
+      + 'TWAALFDE FAMILIE `subsidieregeling` op data/subsidies/regelingen.json neemt drie '
+      + 'BOUWEN-rijen van de lijst zonder familie (dertien → tien) en brengt de telling van 8 naar '
+      + '11 door alle acht poorten; de vier andere regelingen worden door P1 geweigerd op drie '
+      + 'verschillende gronden (UITSTELLEN, AFWIJZEN, tweemaal ONGEMETEN) en een VERLOPEN '
+      + 'loketuitspraak levert geen pagina op. (2) CONTROLE 7 VAN §24 GING VAN 2 VAN 8 NAAR 7 VAN 11 '
+      + 'ZONDER DAT DE EIS BEWOOG: `INTERNE_LINKS.ondergrens` staat nog op dezelfde 6. Wat eraan '
+      + 'mankeerde was dat de GEMETEN relatie de linkbouwer niet bereikte — `verplichtingen()` zette '
+      + '`product: []` terwijl het wetgevingsregister per verplichting `relevante_oplossingen` '
+      + 'draagt in exact de PRODUCTSLEUTELS van de classificatie; `OPLOSSINGSROUTE_PER_PRODUCT` '
+      + 'noemde `peakshaving` en `flexibiliteit` niet terwijl hun kennispagina als INDEX bestaat; en '
+      + 'er was geen regel voor de route waaronder een pagina hangt. (3) DE BATCH BESTAAT NU ALS '
+      + 'EENHEID: `batches.mjs` groepeert op registerrij — de eenheid waarop het register zijn '
+      + 'advies al geeft — en geeft per batch PUBLICATIEGEREED of NIET_PUBLICATIEGEREED mét de '
+      + 'controle die tegenhoudt. Uitkomst: 10 batches, 6 volledig publicatiegereed, 6 van de 11 '
+      + 'pagina\'s daarin. WAT DAARMEE OPENSTAAT IS ACCEPTATIECRITERIUM 2 EN NIETS ANDERS: "iedere '
+      + 'batch volledig publicatiegereed" is 6 van 10 en niet 10 van 10. De vier pagina\'s die het '
+      + 'niet halen, halen het alle vier op controle 7, en de reden is gemeten en niet te '
+      + 'omzeilen: voor hun onderwerp draagt het routeregister minder dan zes verwante '
+      + 'INDEX-routes. Bij /verplichtingen/label-c-kantoor en '
+      + '/verplichtingen/informatieplicht-energiebesparing wijzen de gemeten maatregelen naar '
+      + '`warmtepomp` en `klimaat`, en voor die twee productsleutels bestaat er op de site geen '
+      + 'enkele pagina; bij /transportvormen/gto-liander en /subsidies/eia draagt hun eigen '
+      + 'register geen maatregelveld. §22 verbiedt een link bijzetten om aan een aantal te komen, '
+      + 'dus staat daar NIET_PUBLICATIEGEREED met de reden erbij. DE 30-50 VAN §24 blijft onder de '
+      + 'lezing "dertig KANDIDATEN beoordeeld" gehaald (1.472 ≥ 30) en onder "dertig PAGINA\'S door '
+      + 'alle poorten" niet (11 < 30), met het registerplafond als gemeten grond. GEPUBLICEERD = 0 '
+      + 'en beide grendels staan: de engine kan data/seo/publicatiebesluit.json noch de INDEX-regel '
+      + 'in data/seo/routes.json schrijven. `node scripts/seo/bouw.mjs --offline`: KETEN VOLLEDIG '
+      + 'GEDRAAID, EINDOORDEEL POORT = PASS. 210/210 toetsen groen in scripts/seo/pseo/test/ en '
+      + '6805/6810 in de volledige suite (0 fail, 5 skipped)',
   },
   {
     id: 'GEO-01', herkomst: 'FC §25', prioriteit: PRIORITEIT.P1,

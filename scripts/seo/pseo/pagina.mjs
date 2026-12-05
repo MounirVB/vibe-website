@@ -111,7 +111,7 @@ export function hoofdtekstVan(kandidaat, conversie = null) {
    kandidaten loopt het blok tot 53 en het aandeel tot 66,2 %.
    ========================================================================== */
 export const CONVERSIEBLOK = Object.freeze({
-  kandidaten: 84,
+  kandidaten: 91,
   /* HERMETEN OP 3 DECEMBER 2026, en de toets hieronder dwong dat af — precies
      waarvoor zij er staat. Drie dingen veranderden tegelijk:
        1. de families `woonplaats` en `vastgoedtype` zijn erbij gekomen, dus
@@ -123,10 +123,22 @@ export const CONVERSIEBLOK = Object.freeze({
           (107 reeksen) — die familie leest het profiel met opzet niet, zodat
           zij de gemeentepagina niet overlapt;
        3. het aandeel zelf daalde daarmee van 0,671 naar 0,495.
-     Was op 30 november 2026: 78 kandidaten, kleinste 52/403, grootste 53/79. */
+     Was op 30 november 2026: 78 kandidaten, kleinste 52/403, grootste 53/79.
+
+     HERMETEN OP 5 DECEMBER 2026, opnieuw afgedwongen door de toets. De familie
+     `subsidieregeling` is erbij gekomen (84 → 91 kandidaten) en zij schuift
+     ALLEEN de bovengrens van de blokomvang op: 55 → 61. Dat is geen groter
+     conversieblok maar een ANDER blok — deze familie draagt rapportagetype
+     `subsidieverkenning`, en de belofte van dat type ("wij zoeken uit welke
+     regelingen er voor uw soort pand en uw locatie gelden") is langer dan die
+     van `ems-verkenning` en `vastgoedenergieanalyse`. De zeven pagina's met
+     blok 61 zijn precies de zeven subsidieregelingen.
+     Het kleinste en het grootste AANDEEL bewogen niet: die liggen bij
+     /verplichtingen/eed-energie-audit (52/403) en bij de twee
+     netbeheerder×gemeente-pagina's (53/107). */
   /* de omvang van het blok zelf, in vijfwoordreeksen */
   shingles_min: 48,
-  shingles_max: 55,
+  shingles_max: 61,
   /* het aandeel van de hoofdtekst dat uit het blok komt, als breuk van twee
      gemeten getallen in plaats van als afgerond percentage */
   kleinste_aandeel: Object.freeze({
@@ -144,7 +156,7 @@ export const CONVERSIEBLOK = Object.freeze({
     Object.freeze({ url: '/netbeheerders/enexis', shingles: 296, blok: 48 }),
     Object.freeze({ url: '/verplichtingen/label-c-kantoor', shingles: 402, blok: 52 }),
   ]),
-  gemeten_op: '2026-12-03',
+  gemeten_op: '2026-12-05',
   gemeten_met: 'node --test "scripts/seo/pseo/test/pagina.test.mjs"',
 });
 
