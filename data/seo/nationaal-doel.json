@@ -31,6 +31,9 @@
     { "route": "laadplein", "type": "oplossing", "bezit": "laadplein realiseren en exploiteren", "prioriteit": 1 },
     { "route": "energieadvies", "type": "oplossing", "bezit": "energieadvies en energiescan voor bedrijven", "prioriteit": 1 },
     { "route": "verduurzaming-bedrijfspanden", "type": "oplossing", "bezit": "verduurzaming bedrijfsvastgoed / energielabel / Paris Proof", "prioriteit": 1 },
+    { "route": "klimaat-en-koeling", "type": "oplossing", "bezit": "klimaatinstallatie / koellast / koeling binnen de bestaande aansluiting", "prioriteit": 1 },
+    { "route": "solar-carports", "type": "oplossing", "bezit": "solar carport / zonnecarport / overkapping met zonnepanelen op eigen terrein", "prioriteit": 1 },
+    { "route": "vastgoedportefeuille", "type": "oplossing", "bezit": "vastgoedportefeuille verduurzamen / portefeuillebrede energieanalyse op objectlijst", "prioriteit": 1 },
 
     { "route": "sectoren", "type": "hub", "bezit": "sectoroverzicht", "prioriteit": 1 },
     { "route": "sectoren/automotive", "type": "sector", "bezit": "dealerbedrijven en automotive", "prioriteit": 1 },

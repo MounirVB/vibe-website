@@ -59,6 +59,9 @@ opgeschreven maar omdat de inhoud zonder hen onjuist wordt:
 - [Energiemanagement (Vibe Control)](https://www.vibeenergy.nl/vibe-control)
 - [Energieadvies](https://www.vibeenergy.nl/energieadvies)
 - [Verduurzaming bedrijfspanden](https://www.vibeenergy.nl/verduurzaming-bedrijfspanden)
+- [Klimaat en koeling](https://www.vibeenergy.nl/klimaat-en-koeling)
+- [Solar carports](https://www.vibeenergy.nl/solar-carports)
+- [Vastgoedportefeuille](https://www.vibeenergy.nl/vastgoedportefeuille)
 
 ## De machineleesbare laag
 

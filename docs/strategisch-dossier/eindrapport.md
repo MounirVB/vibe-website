@@ -376,34 +376,55 @@ herkomst kunnen lezen.**
 ### §18 · De commerciële keten per oplossing
 
 §67 stelt acht vragen over de gebruikersreis. `demonstratie.mjs` beantwoordt ze
-voor vier klanttypen over de draaiende opstelling; de §18-poort doet het voor de
-**negen oplossingspagina's**, want een keten die voor vier klanttypen rond komt,
-kan op één van die negen ingangen nog stuk zijn.
+voor vier klanttypen over de draaiende opstelling; de §18-poort doet het voor
+**elke oplossingspagina uit de classificatie**, want een keten die voor vier
+klanttypen rond komt, kan op één van die ingangen nog stuk zijn. Het aantal komt
+uit `data/seo/paginaclassificatie.json` en staat niet in de poort: op
+5 december 2026 zijn dat **twaalf** pagina's, en niet langer negen.
+
+**Waarom twaalf.** §13 van de Final Activation-opdracht stelde vast dat de
+acceptatiepoort negen geaccepteerde oplossingen meldde terwijl het
+gebruikersreizenrapport voor Klimaat, Solar carports en Vastgoedportefeuilles
+geen zelfstandige ingang vond. Dat verschil is eerst gemeten en daarna gebouwd:
+`/klimaat-en-koeling` (ems-verkenning), `/solar-carports` (zonpotentieel) en
+`/vastgoedportefeuille` (portefeuillescan, `type=corporatiebezit`).
 
 | stand | aantal | wat het betekent |
 |---|---|---|
 | DEFECT | **0** | een schakel die er hoort te zijn en er niet is — blokkeert |
-| DEKKINGSGAT | **8** | de ingang is nooit end-to-end doorlopen — blokkeert niet |
-| BEWUSTE UITZONDERING | **4** | een vastgelegd directiebesluit |
-| volledig op alle acht | **1** | `/netcongestie` |
+| DEKKINGSGAT | **0** | de ingang is nooit end-to-end doorlopen — blokkeert niet |
+| BEWUSTE UITZONDERING | **0** | een vastgelegd directiebesluit |
+| volledig op alle acht | **12** | alle oplossingspagina's |
 
 Die drie standen zijn met opzet gescheiden. Een dekkingsgat laten blokkeren zou
-de uitgifte ophouden tot de demonstratie negen klanttypen heeft, en dat is een
-besluit over de demonstratie en niet over de code.
+de uitgifte ophouden tot de demonstratie evenveel klanttypen heeft als er
+ingangen zijn, en dat is een besluit over de demonstratie en niet over de code.
 
-**De openstaande §18-bevinding:** van de zeven distincte rapportagetypen over de
-negen ingangen is er één gedekt — `netcongestieanalyse`, via het klanttype
-ondernemer. `collectieve-verkenning`, `laadpleinanalyse`, `ems-verkenning`,
-`batterijverkenning`, `zonpotentieel` en `vastgoedenergieanalyse` zijn nooit
-end-to-end doorlopen.
+**De §18-bevinding die hier open stond, is gesloten en op twee manieren.** Zij
+was: van de distincte rapportagetypen over de negen ingangen was er één gedekt
+(`netcongestieanalyse`, via het klanttype ondernemer), en de andere zes waren
+nooit end-to-end doorlopen. (1) `scripts/qa/negen-ingangen.mjs` doorloopt sinds
+deze ronde ALLE ingangen over de draaiende opstelling en schrijft zijn ledger,
+die de §18-poort leest; uitslag 5 december 2026: **10 van de 12** tot en met de
+offertevoorbereiding, **2** gestopt met een vastgelegde reden en **0** gestrand.
+(2) De vier Calendly-pagina's — `/energy-hubs`, `/microgrids`,
+`/systeem-laadpalen`, `/vibe-control` — dragen naast de afspraakknop een
+NEVENROUTE naar `/aanvraag` met de volledige context, zodat hun reis werkelijk
+bestaat. De afspraakknop is onaangeroerd en draagt nog steeds geen
+herkomstparameter; dat staat per ingang in de uitvoer van het harnas als
+bevinding `HERKOMST_NIET_DOOR_DE_PAGINA`, **en niet op groen**.
 
-Vier pagina's — `/energy-hubs`, `/microgrids`, `/systeem-laadpalen`,
-`/vibe-control` — boeken een Calendly-afspraak. `integreer-conversie.mjs` laat
-die met opzet staan: *"een bewuste commerciële keuze; vervangen door een
-formulier is een besluit voor directie"*. Die vier staan op NIET GEMETEN met de
-reden erbij, **en niet op groen**: een afspraakboeking draagt geen
-herkomstparameter, dus is de omzet uit die ingang niet langs de pagina te
-herleiden.
+**De twee die stoppen, met de reden erbij.** `/energy-hubs` komt op niveau 2 en
+niet op 3: bij entiteit `gebied` draait de dakmodule niet, en
+`NIVEAUVEREISTEN[3]` vraagt die. `/vastgoedportefeuille` komt op niveau 1,
+omdat de eerste rapportage daar geen document is maar een vraag — "een
+rapportage over corporatiebezit vraagt een objectlijst" — met in hetzelfde
+antwoord een ondertekende aanleverroute die wél werkt (gemeten: HTTP 201,
+6.102 bytes, 97 regels) en een CRM-lead met zes assen en de herkomst van de
+pagina. Wat daar ontbreekt is de publieke aanvraagroute voor die lijst, met drie
+gemeten vindplaatsen: de publieke JSON-grens van 8 kb, `valideer()` in
+`api/rapport/aanvraag.js` dat `portefeuille_csv` niet overneemt, en het
+ontbrekende bestandsveld in `aanvraag/aanvraag.js`.
 
 Deze poort vergiste zich drie keer tijdens het bouwen, en alle drie de keren met
 een valse bevinding. Zij vroeg of het *rapportagetype* een businesscase kon

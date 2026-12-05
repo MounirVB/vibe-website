@@ -376,16 +376,16 @@
     "geografie_plaats": "Niveau \"plaats\" betekent: de pagina gaat over een plaats die geen eigen gemeente is. \"naam\" noemt dan de gemeente waarin die plaats ligt volgens data/geo/plaatsresolutie.json, zodat de naam controleerbaar blijft; \"plaats\" noemt de plaats zoals de pagina hem noemt."
   },
   "samenvatting": {
-    "aantal_paginas": 450,
+    "aantal_paginas": 453,
     "per_paginatype": {
       "gemeente": 337,
       "kennis": 19,
       "overig": 18,
       "project": 16,
       "sector": 16,
+      "oplossing": 12,
       "regio": 12,
       "toepassing": 10,
-      "oplossing": 9,
       "overzicht": 6,
       "juridisch": 3,
       "contact": 1,
@@ -394,31 +394,31 @@
       "nieuws": 1
     },
     "per_product": {
-      "aansluiting": 398,
+      "aansluiting": 400,
       "laden": 381,
+      "zon": 380,
       "batterij": 379,
-      "zon": 378,
-      "ems": 47,
-      "peakshaving": 15,
+      "ems": 48,
+      "peakshaving": 16,
       "collectief": 14,
-      "klimaat": 7,
+      "klimaat": 8,
+      "carport": 2,
       "flexibiliteit": 2,
       "noodstroom": 2,
-      "carport": 1,
       "warmtepomp": 1
     },
     "zonder_product": 7,
     "per_rapportagetype": {
       "gebiedsrapportage": 351,
       "netcongestieanalyse": 22,
-      "zonpotentieel": 13,
-      "ems-verkenning": 7,
+      "zonpotentieel": 14,
+      "ems-verkenning": 8,
       "laadpleinanalyse": 7,
       "batterijverkenning": 6,
       "vastgoedenergieanalyse": 5,
       "elektrificatieanalyse": 4,
+      "portefeuillescan": 4,
       "collectieve-verkenning": 3,
-      "portefeuillescan": 3,
       "subsidieverkenning": 2,
       "bedrijventerreinrapportage": 1,
       "vve-analyse": 1
@@ -429,24 +429,24 @@
       "complex": 7,
       "bedrijfspand": 6,
       "logistiek": 3,
+      "corporatiebezit": 2,
       "kantoorpand": 2,
       "portefeuille": 2,
       "bedrijventerrein": 1,
-      "corporatiebezit": 1,
       "industrie": 1,
       "vve": 1,
       "winkelcentrum": 1
     },
-    "zonder_vastgoedcontext": 71,
+    "zonder_vastgoedcontext": 73,
     "per_geografieniveau": {
       "gemeente": 351,
-      "land": 67,
+      "land": 70,
       "geen": 18,
       "provincie": 12,
       "plaats": 2
     },
     "per_publicatiestatus": {
-      "bestaand-te-verbeteren": 424,
+      "bestaand-te-verbeteren": 427,
       "bestaand": 25,
       "bestaand-zonder-conversieweg": 1
     },
@@ -3127,7 +3127,7 @@
       "cta_oorspronkelijk_volledig": false,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=klimaat&rapportagetype=ems-verkenning",
+          "href": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
           "tekst": "Vraag de EMS-verkenning aan"
         },
         {
@@ -3186,7 +3186,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "700a0706b4a2b152"
+      "vingerafdruk": "a213ee1c2e8760d6"
     },
     {
       "url": "/kennis/kw-versus-kwh",
@@ -4337,6 +4337,124 @@
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
       "vingerafdruk": "64f1cc145cf0fe76"
+    },
+    {
+      "url": "/klimaat-en-koeling",
+      "bestand": "klimaat-en-koeling.html",
+      "titel": "Klimaat en koeling binnen uw aansluiting | Vibe Energy",
+      "h1": "Koeling staat nooit stil. Uw aansluiting merkt dat als eerste.",
+      "beschrijving": "Koeling, ventilatie en verwarming bepalen samen de bodem onder uw piek. Wat daaraan te doen is binnen uw aansluiting, en wat eerst gemeten moet worden.",
+      "paginatype": "oplossing",
+      "paginatype_grond": "h1 \"Koeling staat nooit stil. Uw aansluiting merkt dat als eerste.\"; de beschrijving noemt koeling, ventilatie en verwarming als bodem onder de piek en vraagt wat sturing daaraan verandert. INTENTIES[\"ems-verkenning\"].rand draagt het product `klimaat`, en /kennis/klimaatinstallatie-en-koellast droeg dit rapportagetype al",
+      "intentie_primair": "klimaatinstallatie",
+      "intentie_secundair": [
+        "koellast",
+        "koeling binnen de bestaande aansluiting"
+      ],
+      "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "ems",
+        "klimaat",
+        "peakshaving",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "ems": "knoptekst",
+        "klimaat": "titel",
+        "peakshaving": "beschrijving",
+        "aansluiting": "titel"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [
+        {
+          "href": "/contact",
+          "tekst": "Vraag de EMS-verkenning aan"
+        }
+      ],
+      "cta_oorspronkelijk_herkomst": "DATA_CTA_ORIGINEEL",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "#aanvragen",
+          "tekst": "Vraag de EMS-verkenning aan"
+        },
+        {
+          "href": "#wat-wij-doen",
+          "tekst": "Wat wij in zo'n traject doen"
+        },
+        {
+          "href": "/aanvraag?van=klimaat-en-koeling&p=oplossingadvies&intentie=klimaatinstallatie&paginatype=oplossing&product=ems&rapportagetype=ems-verkenning",
+          "tekst": "Vraag de EMS-verkenning aan"
+        },
+        {
+          "href": "/projecten",
+          "tekst": "Bekijk gerealiseerde projecten"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=klimaat-en-koeling&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype ems-verkenning vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
+      },
+      "conversiestatus_oorspronkelijk": "GENERIEK",
+      "conversiestatus_oorspronkelijk_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=ems-verkenning naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "ems-verkenning",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "netbeheerder",
+        "kansen",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van ems-verkenning, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/klimaat-en-koeling",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "doelstelling"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-te-verbeteren",
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
+      "vingerafdruk": "662f4945f0d6e4f6"
     },
     {
       "url": "/laadplein-zonder-verzwaring",
@@ -53689,6 +53807,122 @@
       "vingerafdruk": "01d0fd058f307c50"
     },
     {
+      "url": "/solar-carports",
+      "bestand": "solar-carports.html",
+      "titel": "Solar carports boven het parkeerterrein | Vibe Energy",
+      "h1": "Een tweede dak, boven de auto's die er toch al staan.",
+      "beschrijving": "Een overkapping met zonnepanelen boven de parkeerplaatsen die er al liggen. Wat erop past, wat het net ermee doet en welke gegevens daarvoor nodig zijn.",
+      "paginatype": "oplossing",
+      "paginatype_grond": "h1 \"Een tweede dak, boven de auto's die er toch al staan.\"; een carport is opwek, en INTENTIES[\"zonpotentieel\"].rand draagt het product `carport`. Geen vastgoedcontext: een carport staat bij een kantoor, een hal en een winkel, en de bezoeker kiest het type zelf",
+      "intentie_primair": "solar carport",
+      "intentie_secundair": [
+        "zonnecarport",
+        "overkapping met zonnepanelen op eigen terrein"
+      ],
+      "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
+      "doelgroep": "exploitanten van parkeergarages en parkeerterreinen",
+      "doelgroep_grond": "signaal \"parkeergarage\" in titel, h1, beschrijving of knoptekst",
+      "product": [
+        "zon",
+        "carport"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "carport": "titel"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [
+        {
+          "href": "/contact",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
+        }
+      ],
+      "cta_oorspronkelijk_herkomst": "DATA_CTA_ORIGINEEL",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "#aanvragen",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
+        },
+        {
+          "href": "#wat-het-is",
+          "tekst": "Wat een carport anders maakt dan een dak"
+        },
+        {
+          "href": "/aanvraag?van=solar-carports&p=oplossingadvies&intentie=solar%20carport&paginatype=oplossing&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
+        },
+        {
+          "href": "/projecten",
+          "tekst": "Bekijk gerealiseerde projecten"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=solar-carports&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype zonpotentieel vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
+      },
+      "conversiestatus_oorspronkelijk": "GENERIEK",
+      "conversiestatus_oorspronkelijk_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "zonpotentieel",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van zonpotentieel, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/solar-carports",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "pand_id"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-te-verbeteren",
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
+      "vingerafdruk": "b0dae1b67ca48226"
+    },
+    {
       "url": "/subsidies",
       "bestand": "subsidies.html",
       "titel": "Subsidies voor energieopslag en laden | Vibe Energy",
@@ -55632,6 +55866,117 @@
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
       "vingerafdruk": "f88fcef31b980319"
+    },
+    {
+      "url": "/vastgoedportefeuille",
+      "bestand": "vastgoedportefeuille.html",
+      "titel": "Vastgoedportefeuille verduurzamen op rangorde | Vibe Energy",
+      "h1": "Een portefeuille is geen groot pand. Het is een rangorde.",
+      "beschrijving": "Een portefeuille is geen groot pand maar een rangorde: per object de aansluiting, het voedingsgebied en de ruimte voor opwek. Begin met uw objectlijst.",
+      "paginatype": "oplossing",
+      "paginatype_grond": "h1 \"Een portefeuille is geen groot pand. Het is een rangorde.\"; de pagina gaat over de objectlijst en de rangorde daarover. GEMETEN grond voor de vastgoedcontext: van de dertien VASTGOEDTYPEN dragen `portefeuille` en `corporatiebezit` entiteit `portefeuille`, en `portefeuille` staat op in_aanvraagreis: false. `corporatiebezit` is daarmee de enige keuze die de aanvraagreis kan voorstellen en die het BEZIT als onderwerp neemt in plaats van één pand; zonder deze context stelt de pagina een portefeuillescan voor en levert de reis een pandrapportage (zie de toelichting bij in_aanvraagreis in scripts/rapport/contracten.mjs)",
+      "intentie_primair": "vastgoedportefeuille verduurzamen",
+      "intentie_secundair": [
+        "portefeuillebrede energieanalyse op objectlijst"
+      ],
+      "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
+      "doelgroep": "vastgoedeigenaren en assetmanagers",
+      "doelgroep_grond": "signaal \"portefeuille\" in titel, h1, beschrijving of knoptekst",
+      "product": [
+        "zon",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": "corporatiebezit",
+      "vastgoedcontext_label": "Corporatiebezit",
+      "vastgoedcontext_entiteit": "portefeuille",
+      "cta_oorspronkelijk": [
+        {
+          "href": "/contact",
+          "tekst": "Begin met uw objectlijst"
+        }
+      ],
+      "cta_oorspronkelijk_herkomst": "DATA_CTA_ORIGINEEL",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "#aanvragen",
+          "tekst": "Begin met uw objectlijst"
+        },
+        {
+          "href": "#de-objectlijst",
+          "tekst": "Wat er in die lijst moet staan"
+        },
+        {
+          "href": "/aanvraag?van=vastgoedportefeuille&p=pandadvies&type=corporatiebezit&intentie=vastgoedportefeuille%20verduurzamen&paginatype=oplossing&product=zon&rapportagetype=portefeuillescan",
+          "tekst": "Vraag een energieadvies voor uw pand aan"
+        },
+        {
+          "href": "/projecten",
+          "tekst": "Bekijk gerealiseerde projecten"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=vastgoedportefeuille&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype portefeuillescan vraagt portefeuille-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
+      },
+      "conversiestatus_oorspronkelijk": "GENERIEK",
+      "conversiestatus_oorspronkelijk_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=portefeuillescan naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "portefeuillescan",
+      "rapportagetype_entiteit": "portefeuille",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "portefeuille",
+        "kansen",
+        "subsidies",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van portefeuillescan, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/vastgoedportefeuille",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "portefeuille_naam",
+        "portefeuille_csv"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-te-verbeteren",
+      "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
+      "vingerafdruk": "084efbaa39c61c95"
     },
     {
       "url": "/verduurzaming-bedrijfspanden",

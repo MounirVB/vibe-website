@@ -321,6 +321,48 @@ const ROUTEBESLUITEN = {
   'verduurzaming-bedrijfspanden': ['oplossing', 'vastgoedenergieanalyse', 'bedrijfspand',
     'knop "Vraag een energieprestatie-analyse aan"; titel "Bedrijfspand verduurzamen en label C"'],
 
+  /* ══════════ DE DRIE INGANGEN VAN §13, TOEGEVOEGD OP 5 DECEMBER 2026 ══════
+     De commerciële acceptatiepoort meldde negen geaccepteerde oplossingen,
+     terwijl het gebruikersreizenrapport voor Klimaat, Solar carports en
+     Vastgoedportefeuilles geen ZELFSTANDIGE ingang vond. Gemeten met
+     `meetOverigeReizen()` uit scripts/qa/negen-ingangen.mjs op 5 december
+     2026, vóór dit werk: alle drie `eigen_ingang: false`. Klimaat had één
+     kennispagina (/kennis/klimaatinstallatie-en-koellast), carport nul routes
+     en nul pagina's, portefeuille drie pagina's van een ander paginatype. Er
+     was dus niets te KOPPELEN voor carport en klimaat; die inconsistentie is
+     opgelost door de pagina's werkelijk te maken.
+
+     HET RAPPORTAGETYPE IS PER INGANG GEMETEN EN NIET GEKOZEN OP GEVOEL.
+     `INTENTIES` in scripts/rapport/intentie.mjs houdt per rapportagetype bij
+     welke producten kern en rand zijn:
+
+       ems-verkenning     rand: peakshaving, KLIMAAT, batterij
+       zonpotentieel      rand: batterij, aansluiting, CARPORT
+       portefeuillescan   kern: zon, aansluiting   (label "portefeuillescan")
+
+     Elk van de drie ingangen landt dus op het rapportagetype dat haar product
+     in het intentieregister al noemt, en elk van de drie heeft in
+     `INTENTIEVOORKEUR` (scripts/rapport/kwalificatie.mjs) een eigen
+     vragenlijst — dat is de contextspecifieke conversieflow die §13 eist, en
+     geen tweede register. */
+  'klimaat-en-koeling': ['oplossing', 'ems-verkenning', null,
+    'h1 "Koeling staat nooit stil. Uw aansluiting merkt dat als eerste."; de beschrijving noemt '
+    + 'koeling, ventilatie en verwarming als bodem onder de piek en vraagt wat sturing daaraan '
+    + 'verandert. INTENTIES["ems-verkenning"].rand draagt het product `klimaat`, en '
+    + '/kennis/klimaatinstallatie-en-koellast droeg dit rapportagetype al'],
+  'solar-carports': ['oplossing', 'zonpotentieel', null,
+    'h1 "Een tweede dak, boven de auto\'s die er toch al staan."; een carport is opwek, en '
+    + 'INTENTIES["zonpotentieel"].rand draagt het product `carport`. Geen vastgoedcontext: een '
+    + 'carport staat bij een kantoor, een hal en een winkel, en de bezoeker kiest het type zelf'],
+  'vastgoedportefeuille': ['oplossing', 'portefeuillescan', 'corporatiebezit',
+    'h1 "Een portefeuille is geen groot pand. Het is een rangorde."; de pagina gaat over de '
+    + 'objectlijst en de rangorde daarover. GEMETEN grond voor de vastgoedcontext: van de dertien '
+    + 'VASTGOEDTYPEN dragen `portefeuille` en `corporatiebezit` entiteit `portefeuille`, en '
+    + '`portefeuille` staat op in_aanvraagreis: false. `corporatiebezit` is daarmee de enige keuze '
+    + 'die de aanvraagreis kan voorstellen en die het BEZIT als onderwerp neemt in plaats van één '
+    + 'pand; zonder deze context stelt de pagina een portefeuillescan voor en levert de reis een '
+    + 'pandrapportage (zie de toelichting bij in_aanvraagreis in scripts/rapport/contracten.mjs)'],
+
   /* Sectorpagina's in de wortel (de oudere industrie-* reeks) */
   'industrie-logistiek': ['sector', 'elektrificatieanalyse', 'logistiek',
     'h1 "Klaar voor een elektrische vloot. Niet voor een grotere aansluiting."; beschrijving "Voor transportbedrijven en distributiecentra"'],

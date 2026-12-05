@@ -157,7 +157,8 @@
         { "route": "industrie-vve", "naam": "VvE's" },
         { "route": "sectoren/zorgvastgoed", "naam": "Zorgvastgoed" },
         { "route": "sectoren/retail", "naam": "Retail" },
-        { "route": "sectoren/gebiedsontwikkeling", "naam": "Gebiedsontwikkeling" }
+        { "route": "sectoren/gebiedsontwikkeling", "naam": "Gebiedsontwikkeling" },
+        { "route": "vastgoedportefeuille", "naam": "Vastgoedportefeuille" }
       ]
     },
     {

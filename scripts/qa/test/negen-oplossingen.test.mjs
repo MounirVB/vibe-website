@@ -95,14 +95,28 @@ describe('de acht vragen van §67', () => {
   });
 });
 
-describe('de negen oplossingen', () => {
-  test('het zijn er negen, uit de classificatie en niet uit een lijst hier', () => {
-    assert.equal(NEGEN.length, 9,
-      `de classificatie telt ${NEGEN.length} oplossingspagina's. Verwacht negen; is er een pagina bij `
-      + 'gekomen, werk dan ook de §18-paragraaf van het eindrapport bij.');
+describe('de oplossingen uit de classificatie', () => {
+  /* HIER STOND `NEGEN.length === 9`, MET IN DE MELDING DE OPDRACHT OM HET
+     EINDRAPPORT BIJ TE WERKEN ALS ER EEN PAGINA BIJ KWAM. Op 5 december 2026
+     kwam dat moment: §13 vraagt de drie ontbrekende commerciële ingangen
+     (Klimaat, Solar carports, Vastgoedportefeuilles) werkelijk te maken, en
+     dat maakt er twaalf. Een gepind aantal houdt dan precies het werk tegen
+     dat het hoorde te bewaken — in deze repository de achtste keer.
+
+     DE EIGENSCHAP IS WAT DEZE POORT MEET: elke oplossingspagina uit de
+     classificatie draagt een rapportagetype, en de poort loopt ze ALLE langs
+     in plaats van een deel. De negen van §29 blijven de ondergrens; het
+     AANTAL komt uit het register en staat in de melding. */
+  test('elke oplossingspagina draagt een rapportagetype, en de poort loopt ze alle langs', async () => {
+    assert.ok(NEGEN.length >= 9,
+      `de classificatie telt ${NEGEN.length} oplossingspagina's; §29 noemt negen commerciële `
+      + 'ingangen en dat is de ondergrens');
     for (const o of NEGEN) {
       assert.ok(o.rapportagetype, `${o.url} draagt geen rapportagetype in de classificatie`);
     }
+    const r = await meetAlles(ZONDER_LEDGER);
+    assert.equal(r.uitslagen.length, NEGEN.length,
+      'de poort beoordeelt niet elke oplossingspagina die de classificatie kent');
   });
 
   test('geen enkele oplossing heeft een DEFECT', async () => {
@@ -171,12 +185,12 @@ describe('de negen oplossingen', () => {
      op `true`. Zonder deze toets zou het verwijderen van de nevenroute alleen
      de uitzonderingsteller raken, en die staat hierboven op nul — dus zou een
      teruggedraaide route groen blijven. */
-  test('de drie knopvragen staan voor alle negen oplossingen op ja', async () => {
+  test('de drie knopvragen staan voor ELKE oplossing op ja', async () => {
     const r = await meetAlles();
     for (const vraag of ['waarom_aanvragen', 'lead_kwalificatie', 'attributie']) {
       const ja = r.uitslagen.filter((u) => u.antwoorden[vraag] === true).map((u) => u.url);
-      assert.equal(ja.length, 9,
-        `${vraag}: ${ja.length} van de 9 oplossingen staat op ja. Ontbreekt: ${
+      assert.equal(ja.length, NEGEN.length,
+        `${vraag}: ${ja.length} van de ${NEGEN.length} oplossingen staat op ja. Ontbreekt: ${
           r.uitslagen.filter((u) => u.antwoorden[vraag] !== true)
             .map((u) => `${u.url} → ${u.toelichting[vraag]}`).join('; ')}`);
     }
@@ -213,18 +227,30 @@ describe('de dekkingsvraag leest de gemeten reis en niet alleen de demonstratie'
     assert.equal(r.dekkingsbron.harnas_ingangen, 0);
     assert.ok(r.dekkingsbron.demonstratie_ingangen >= 4,
       'de demonstratie levert geen enkele dekking meer; dan is haar KLANTEN-tabel van vorm veranderd');
-    assert.equal(r.per_vraag.businesscase.nee, 8,
-      `zonder ledger staan er ${r.per_vraag.businesscase.nee} businesscasevragen op nee; de `
-      + 'demonstratie dekt één van de negen ingangen, dus verwacht acht');
-    assert.equal(r.per_vraag.offerte.nee, 8);
+    /* GEEN GEPIND AANTAL MEER. Hier stond `nee === 8`, met als grond dat de
+       demonstratie één van de negen ingangen dekt. Dat getal verschuift zodra
+       er een ingang bij komt — en de EIGENSCHAP die deze toets bedoelt, is dat
+       elke ingang die de demonstratie NIET dekt een gat meldt, en dat de twee
+       antwoorden samen alle ingangen dekken. */
+    for (const vraag of ['businesscase', 'offerte']) {
+      const v = r.per_vraag[vraag];
+      assert.equal(v.ja + v.nee + (v.niet_gemeten || 0), NEGEN.length,
+        `${vraag}: ${v.ja} ja + ${v.nee} nee dekt niet alle ${NEGEN.length} ingangen`);
+      assert.ok(v.nee > 0,
+        `${vraag}: zonder ledger meldt de poort geen enkel gat; dan leest zij de demonstratie niet `
+        + 'als haar enige bron');
+      assert.ok(v.ja > 0,
+        `${vraag}: zonder ledger dekt de demonstratie geen enkele ingang meer; dan is haar `
+        + 'KLANTEN-tabel van vorm veranderd');
+    }
   });
 
   test('MET ledger: nul gaten, en de toelichting noemt het harnas als bron', async () => {
     const r = await meetAlles({ dekkingsbestand: VOLLEDIG() });
     assert.equal(r.met_dekkingsgat, 0,
       'met een volledige ledger meldt de poort nog steeds een dekkingsgat; dan leest zij de meting niet');
-    assert.equal(r.per_vraag.businesscase.ja, 9);
-    assert.equal(r.per_vraag.offerte.ja, 9);
+    assert.equal(r.per_vraag.businesscase.ja, NEGEN.length);
+    assert.equal(r.per_vraag.offerte.ja, NEGEN.length);
     assert.equal(r.dekkingsbron.harnas_ingangen, new Set(NEGEN.map((o) => o.rapportagetype)).size);
     assert.equal(r.met_defect, 0, 'een ledger mag nooit een defect maken');
     for (const u of r.uitslagen) {
@@ -270,7 +296,7 @@ describe('de dekkingsvraag leest de gemeten reis en niet alleen de demonstratie'
       }))),
     });
     assert.equal(r.dekkingsbron.harnas_ingangen, 0, 'een verouderde rij telt mee als dekking');
-    assert.equal(r.dekkingsbron.harnas_vervallen.length, 9);
+    assert.equal(r.dekkingsbron.harnas_vervallen.length, NEGEN.length);
     assert.ok(r.met_dekkingsgat > 0, 'de poort meldt geen gat terwijl haar enige bron vervallen is');
   });
 

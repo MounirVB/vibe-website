@@ -347,6 +347,13 @@ const BEELDSET = {
   laadplein: ['carport', 'laadpaal', 'wandlader'],
   energieadvies: ['werkplaats', 'meting', 'meters'],
   'verduurzaming-bedrijfspanden': ['platdak', 'luchtkantoor', 'montage'],
+  /* De drie ingangen van §13. `carport` is hier geen keuze maar de enige foto
+     in het register die werkelijk een overkapping met panelen toont; zij staat
+     ook op /laadplein en /sectoren/parkeren, en dat is geen dubbeling van
+     hetzelfde onderwerp maar hetzelfde onderwerp. */
+  'klimaat-en-koeling': ['emstech', 'meters', 'luchtretail'],
+  'solar-carports': ['carport', 'panelen', 'laadpaal'],
+  vastgoedportefeuille: ['luchtvastgoed', 'platdak', 'meters'],
   /* hubs */
   sectoren: ['luchtvastgoed', 'platdak', 'kast'],
   toepassingen: ['omkasting', 'meters', 'emstech'],

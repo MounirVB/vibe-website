@@ -171,7 +171,8 @@
         { "route": "kennis/energieprestatie-meten", "naam": "Energieprestatie meten" },
         { "route": "vibe-control", "naam": "VIBE.CONTROL" },
         { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Bestaande aansluiting optimaliseren" },
-        { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" }
+        { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" },
+        { "route": "vastgoedportefeuille", "naam": "Vastgoedportefeuille" }
       ]
     },
     {
