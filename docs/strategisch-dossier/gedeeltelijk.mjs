@@ -500,51 +500,102 @@ export const CLASSIFICATIE = {
       + 'beide DOOD (2/2, 100 %) en de §63-ronde meldt 18 van de 18 klassen gedekt',
   },
   /* ==========================================================================
-     AUT-05 IS OP 5 DECEMBER 2026 NIEUW GEREGISTREERD, EN HIJ KOMT MET EEN
-     GEMETEN STAND BINNEN IN PLAATS VAN MET EEN CLASSIFICATIE.
+     AUT-05 IS OP 5 DECEMBER 2026 NIEUW GEREGISTREERD EN DIEZELFDE DAG VOOR
+     TWEE DERDE AFGEMAAKT.
      --------------------------------------------------------------------------
      §35 had een implementatie (`scripts/sync/**`) en zelfs een eigen poort
      (`scripts/qa/acceptatie-35.mjs`), maar geen requirement: de dekkingspoort
      meldde haar op ONTBREEKT. Dat gat zat in de REGISTRATIE.
 
-     DRIE VAN DE DERTIEN REGELS VAN §35 KOMEN NIET UIT, en zij dragen hier elk
-     hun eigen gemeten getal in plaats van één samenvattende zin. Dat is met
-     opzet: DATA-04 liet zien hoe twee gronden onder één reden de makkelijkste
-     helft op de moeilijkste laten meeliften.
+     DRIE VAN DE DERTIEN REGELS KWAMEN NIET UIT, en zij droegen hier elk hun
+     eigen gemeten getal in plaats van één samenvattende zin — met opzet, want
+     DATA-04 liet zien hoe twee gronden onder één reden de makkelijkste helft op
+     de moeilijkste laten meeliften. Precies dat onderscheid heeft nu zijn werk
+     gedaan: twee van de drie zijn gerepareerd en de derde blijkt een ANDERE
+     reden te hebben dan de twee andere.
 
-     EN GEEN VAN DE DRIE IS EXTERN GEBLOKKEERD. Dat is nagemeten en niet
-     aangenomen: de bron die eronder ligt antwoordt — AUT-02 deed op dezelfde
-     dag twee GET-verzoeken bij PDOK met HTTP 200. De reden is daarom
-     INTEGRATIE — de lagen bestaan en zijn niet op hun afnemer aangesloten —
-     en niet EXTERNE_TOEGANG.
+     BEIDE REPARATIES BEGONNEN MET HET WEERLEGGEN VAN DE EIGEN GROND, en dat is
+     de les van deze ronde:
+       · regel 5 zei "de invalidatielaag voert zelf niets uit". Dat was waar en
+         het gevolg was een echt defect; er is een uitvoerende kant gebouwd met
+         een grens die op de CODE van elke stap rust en op geen namenlijst.
+       · regel 6 zei dat de gemeten velden niet te herberekenen zijn omdat de
+         metingen niet in het bewaarde profiel staan. Die grond is nagemeten en
+         HALF ONJUIST: de metingen zijn niet apart bewaard maar wel AFLEIDBAAR
+         uit de bewaarde velden, en dat is per profiel bewezen met de dataversie
+         — 342 van de 342.
+
+     DE REDEN IS GEWIJZIGD VAN INTEGRATIE NAAR ONTWERPBESLUIT, en dat is geen
+     verzwaring maar de uitkomst van de meting. Wat overblijft is regel 11 —
+     ALLE 25 bronnen aangesloten — en van de 18 bronnen zonder taak is de
+     grootste groep (13) niet door een sleutel geblokkeerd maar door een KEUZE:
+     5 worden per aanvraag bevraagd en hebben geen register om te verversen, 8
+     worden door geen enkele module in deze boom gelezen. Hen aansluiten vraagt
+     een afnemer bouwen of een bulkroute invoeren, en dat is een scopebesluit.
+     EXTERNE_TOEGANG zou hier de zwaarst klinkende reden zijn en zij dekt maar
+     5 van de 18 (4 sleutels en 1 juridisch verbod); de reden die de rest
+     bindt, is het besluit.
      ====================================================================== */
   'AUT-05': {
-    reden: 'INTEGRATIE',
-    grond: 'DRIE VAN DE DERTIEN REGELS VAN §35 STAAN OP DRAAIT_NIET, elk met een eigen grond en een '
-      + 'eigen getal.\n'
-      + '  1. CACHE-INVALIDATIE: `herbouwketen()` levert de invalidatie als TEKST. Cyclus 3 meldt '
-      + '13 stappen en geen enkele laag voert er één uit; de invalidatielaag voert zelf niets uit '
-      + 'en er is 0 treffer op een uitvoering in de scheduler. Gevolg: de afgeleide bestanden '
-      + 'blijven na een bronwijziging op de oude gegevens staan tot een mens de keten draait.\n'
-      + '  2. GEOGRAFISCHE HERBEREKENING: de verzoening van het gemeenteregister met de '
-      + 'profielvoorraad draait wel (341/342 gemeenten met profiel, 1 weesprofiel, 9 '
-      + 'naamafwijkingen), maar de GEMETEN velden van een gebiedsprofiel — panden, dakoppervlak, '
-      + 'zonvermogen — worden niet opnieuw berekend. De laag benoemt dat zelf in '
-      + '`niet_herberekend`, en de grond is dat die velden niet in het bewaarde profiel staan: het '
-      + 'is de opslag van de meetinvoer die ontbreekt, niet de rekenstap.\n'
-      + '  3. ALLE OPERATIONELE DATABRONNEN AANGESLOTEN: 5 van de 25 bronnen uit het BRONREGISTER '
-      + 'hebben een schedulertaak (6 taken), dus 20 niet, en die 20 staan bij naam in de stand.\n'
-      + 'ALLE DRIE ZIJN ZELF UITVOERBAAR MAAR NIET IN DIT PAKKET: zij liggen in scripts/sync/**, '
-      + 'scripts/seo/** en scripts/rapport/**, en die mappen zijn hier uitsluitend GEMETEN.',
+    reden: 'ONTWERPBESLUIT',
+    grond: 'TWEE VAN DE DRIE REGELS DIE OP DRAAIT_NIET STONDEN, ZIJN OP 5 DECEMBER 2026 '
+      + 'GEREPAREERD EN GEMETEN; §35 staat sinds die dag op DRAAIT 12/13.\n'
+      + '  1. CACHE-INVALIDATIE — GEREPAREERD. `voerHerbouwUit()` in scripts/sync/invalidatie.mjs '
+      + 'draait de herbouwstappen werkelijk, hasht elk uitvoerbestand voor en na, en meldt MISLUKT '
+      + 'wanneer een stap op exitcode 0 eindigt zonder zijn uitvoer te schrijven. De grens rust op '
+      + 'drie eigenschappen van de code van de stap zelf: elk schrijfdoel bepaalbaar, alle doelen '
+      + 'onder `data/`, en stabiel onder herhaling. De echte keten splitst zich daar precies op — '
+      + '`bouw-routes.mjs` en `vrijgeven-r31.mjs` mogen, `genereer.mjs` en `sitemap.mjs` niet. Een '
+      + 'verliesproef zet terug wat een stap wegnam; zij is gemeten en niet bedacht, want de eerste '
+      + 'echte run liet `vrijgeven-r31.mjs` een sleutel verwijderen die /nieuws op 404 zou zetten.\n'
+      + '  2. GEOGRAFISCHE HERBEREKENING — GEREPAREERD, en de grond zelf was half onjuist. De '
+      + 'meetinvoer van een gebiedsprofiel is niet apart bewaard maar AFLEIDBAAR uit de bewaarde '
+      + 'velden; `metingenUitProfiel()` leest hem terug en `herberekenProfiel()` bouwt het profiel '
+      + 'opnieuw. Bewezen per profiel met de dataversie: 342 van de 342 gemeenteprofielen, 0 niet '
+      + 'te herberekenen. Drie van de acht naamafwijkingen worden met de registernaam herberekend; '
+      + 'de vijf waarbij de registernaam het onderscheidende achtervoegsel weglaat, komen met die '
+      + 'reden terug.\n'
+      + '  3. ALLE OPERATIONELE DATABRONNEN AANGESLOTEN — BLIJFT STAAN, en dit is wat AUT-05 '
+      + 'gedeeltelijk houdt. 7 van de 25 bronnen hebben een schedulertaak (9 taken, was 5 op 6): '
+      + 'de drie registers die aan het eigen criterium van het taakregister voldeden — een module '
+      + 'die eraan hangt én een gecommit register — zijn aangesloten. De 18 andere dragen geen '
+      + 'namenlijst meer maar een AFGELEIDE grond per bron, en 0 van hen staat op AAN_TE_SLUITEN.\n'
+      + 'WAT ER AAN REGEL 11 NIET ZELF UITVOERBAAR IS, per groep: 4 bronnen vragen een sleutel die '
+      + 'niet in de omgeving staat (ep_online, gsc, kvk, dso_ozon) en kvk kost daarnaast geld; 1 '
+      + 'staat in het register vast op UITGESCHAKELD met "alle rechten voorbehouden" (tennet); 5 '
+      + 'worden PER AANVRAAG bevraagd en hebben geen register om te verversen (pdok_bag_wfs, '
+      + 'drie_d_bag, pvgis, capaciteitskaart, cbs_gebiedsindelingen); 8 worden door geen enkele '
+      + 'module in deze boom gelezen (ahn, enexis_opendata, esri_featureservers, ibis, ndw, '
+      + 'tenderned, verrijkte_bag_utiliteit, wetten_overheid). Die laatste dertien vragen een '
+      + 'BESLUIT en geen code: een bron zonder afnemer aansluiten betekent een afnemer bouwen, en '
+      + 'een bron die per aanvraag wordt bevraagd een bulktaak geven betekent verzoeken doen voor '
+      + 'een bestand dat niet bestaat. De poort eist ALLE 25 en dat getal is zonder die vier '
+      + 'sleutels, die ene juridische vrijgave en dat scopebesluit niet te halen.',
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'node scripts/qa/acceptatie-35.mjs op 5 december 2026 in deze werkboom: DRAAIT '
-      + '10/13, DRAAIT NIET 3, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap met 0 '
-      + 'verzoeken naar buiten per cyclus. Afzonderlijk nagelopen met '
-      + 'scripts/sync/scheduler/cli.mjs in een eigen wegwerpwerkmap: cyclus PASS met 6 bronnen '
-      + 'OVERGESLAGEN op hun frequentie, herverwerk PASS met volledige_herverwerking true over 6 '
-      + 'taken, onaangeroerd en synthetisch beide PASS, herstel zonder weesstage. '
-      + 'scripts/qa/test/acceptatie-35.test.mjs 19/19 en 455/455 toetsen over scripts/sync plus '
-      + 'scripts/sync/scheduler, 0 rood',
+      + '12/13, DRAAIT NIET 1, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap met 0 '
+      + 'verzoeken naar buiten per cyclus — en die run laat de werkboom onaangeroerd (`git status` '
+      + 'erna schoon). Eerder diezelfde dag stond dezelfde poort op 10/13. 489/489 toetsen over '
+      + 'scripts/sync plus scripts/sync/scheduler (0 rood, was 455/455), waaronder drie nieuwe '
+      + 'bundels met elk hun negatieve proef: invalidatie 15/15 (met de uitvoering uitgeschakeld '
+      + '8/15), herberekening 9/9 (met de herberekening uitgeschakeld 6/9) en aansluiting 10/10 '
+      + '(waarvan één toets per aangesloten bron zijn taken weghaalt en eist dat hij dan als '
+      + 'AAN_TE_SLUITEN terugkomt). scripts/qa/test/acceptatie-35.test.mjs 19/19. De herberekening '
+      + 'is op de ECHTE profielvoorraad gemeten — 342 gecommitte gemeenteprofielen in '
+      + 'data/gebiedsprofielen — en niet op de synthetische proefprofielen die de §35-poort '
+      + 'gebruikt. De herbouwketen is één keer met `uitvoeren: true` tegen de echte boom gedraaid: '
+      + 'bouw-routes.mjs ONGEWIJZIGD in 90 ms, vrijgeven-r31.mjs MISLUKT op de verliesproef met de '
+      + 'bytes teruggezet, en `git status` daarna schoon',
+    lokale_helft: {
+      wat: 'elf van de dertien regels van §35 stonden al op DRAAIT; regel 5 (de uitvoerende kant van '
+        + 'de cache-invalidatie met haar verlies- en stabiliteitsproef) en regel 6 (de geografische '
+        + 'herberekening uit de teruggelezen meetinvoer, bewezen op 342 van de 342 profielen) zijn '
+        + 'op 5 december gebouwd en gemeten, en van regel 11 is aangesloten wat aan te sluiten was: '
+        + 'drie registers, met een afgeleide grond per bron voor de achttien andere',
+      stand: 'GEDAAN voor 12 van de 13 regels op 5 december 2026; wat overblijft is regel 11, en '
+        + 'daarvan vragen 13 van de 18 bronnen een scopebesluit, 4 een sleutel en 1 een juridische '
+        + 'vrijgave. Er is aan die regel geen code die hier zonder een van die drie te schrijven valt',
+    },
   },
   'SEC-03': {
     reden: null,

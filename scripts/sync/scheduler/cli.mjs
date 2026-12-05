@@ -51,7 +51,9 @@ import {
   opslag, journaal, versies, actueleVersie, dodeLetters, taakstaat, herstel, REGEL,
   licentiewachtstand, wisLicentiewachtstand,
 } from './opslag.mjs';
-import { taakregister, valideerGemeenteregister, GEMEENTEREGISTER } from './taken.mjs';
+import { taakregister, aansluiting, valideerGemeenteregister, GEMEENTEREGISTER } from './taken.mjs';
+import { BRONREGISTER } from '../../rapport/integratiebeheer.mjs';
+import { bouwGraaf } from '../graaf.mjs';
 import * as P from './profielen.mjs';
 import {
   proefmutatie, alleenOphaaldatum, mutatieregister, meldProefprofielenAan,
@@ -136,7 +138,20 @@ switch (opdracht) {
        in een script of een cron te staan.
        ====================================================================== */
     const eerbiedigFrequentie = !args.includes('--negeer-frequentie');
-    const r = await draaiCyclus({ werkmap, echt, eerbiedigFrequentie, log: voortgang });
+    /* ======================================================================
+       DEZELFDE PRODUCTIE-INGANG VOERT DE HERBOUWKETEN UIT — §35
+       ----------------------------------------------------------------------
+       Een cyclus die de bron bijwerkt en de afgeleide bestanden laat staan,
+       levert een platform dat zichzelf niet actueel houdt. Vanaf hier draaien
+       de herbouwstappen die `invalidatie.mjs::uitvoerbaarheid()` toelaat —
+       met de uitvoer voor en na gehasht en een verliesproef eromheen.
+
+       `--geen-herbouw` ZET HEM UIT, en die uitgang is er voor één geval: een
+       beheerder wil de bronversies bijwerken zonder de afgeleide datasets van
+       deze werkboom aan te raken.
+       ================================================================== */
+    const herbouwUitvoeren = !args.includes('--geen-herbouw');
+    const r = await draaiCyclus({ werkmap, echt, eerbiedigFrequentie, herbouwUitvoeren, log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -155,7 +170,9 @@ switch (opdracht) {
      HERBEREKENING, niet in het ophalen.
      ==================================================================== */
   case 'herverwerk': {
-    const r = await draaiCyclus({ werkmap, echt, volledig: true, log: voortgang });
+    const r = await draaiCyclus({
+      werkmap, echt, volledig: true, herbouwUitvoeren: !args.includes('--geen-herbouw'), log: voortgang,
+    });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -226,6 +243,31 @@ switch (opdracht) {
     uit(`  weesstages   ${r.weesstages.length}${r.weesstages.length ? `: ${r.weesstages.map((x) => `${x.bron}/${x.taak_id}`).join(', ')}` : ''}`);
     uit(`  taken        ${r.taken.length}${r.taken.length ? `: ${r.taken.map((x) => `${x.taak_id} (was ${x.was})`).join(', ')}` : ''}`);
     uit(`  terugvallen  ${r.teruggevallen.length}${r.teruggevallen.length ? `: ${r.teruggevallen.map((x) => `${x.bron} ${x.was}→${x.nu}`).join(', ')}` : ''}`);
+    break;
+  }
+
+  /* ========================================================================
+     AANSLUITING — §35's eerste eis, per bron, met de grond erbij.
+     ------------------------------------------------------------------------
+     Deze opdracht leest niets uit de werkmap: zij vergelijkt het taakregister
+     met BRONREGISTER en de graaf. Een bron die hier NIET op AANGESLOTEN staat,
+     draagt de reden ernaast — zie `aansluiting()` in taken.mjs voor de zeven
+     gronden en waarom zij worden afgeleid in plaats van opgeschreven.
+     ==================================================================== */
+  case 'aansluiting': {
+    const a = aansluiting({ register: BRONREGISTER, graaf: bouwGraaf() });
+    if (alsJson) { json(a); break; }
+    uit(`AANSLUITING · ${a.aangesloten} van de ${a.bronnen} bronnen met een taak, over ${a.taken} taken`);
+    uit(`  per stand: ${Object.entries(a.per_stand).map(([s, n]) => `${s} ${n}`).join(' · ')}`);
+    uit('');
+    for (const r of a.rijen) {
+      uit(`  ${r.stand.padEnd(15)} ${r.bron.padEnd(24)} ${r.waarom}`);
+    }
+    if (a.zonder_grond) {
+      uit('');
+      uit(`  LET OP: ${a.zonder_grond} bron(nen) zonder grond; dan kent deze stand een geval niet`);
+      process.exit(2);
+    }
     break;
   }
 
@@ -419,6 +461,9 @@ switch (opdracht) {
     uit('                       ook als de bron ongewijzigd terugkomt. Dit is het spiegelbeeld');
     uit('                       van --negeer-frequentie hierboven: die negeert de peildatum van');
     uit('                       de BRON, deze negeert dat een profiel al bij is.');
+    uit('  aansluiting          §35: per bron of hij een schedulertaak heeft, en zo niet de');
+    uit('                       GEMETEN grond — geen sleutel, uitgeschakeld in het register,');
+    uit('                       betaald, per aanvraag bevraagd, of geen afnemer in deze boom.');
     uit('  synthetisch          één cyclus met een synthetische bronversie');
     uit('  onaangeroerd         één cyclus met alleen een nieuwe ophaaldatum');
     uit('  licentie staat       de openstaande licentiewachtstanden');

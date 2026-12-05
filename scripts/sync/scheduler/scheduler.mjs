@@ -114,7 +114,7 @@ import {
   bron as bronVan, ouderdomDagen, isVerouderd,
 } from '../../rapport/integratiebeheer.mjs';
 import { bouwGraaf } from '../graaf.mjs';
-import { invalidatieplan } from '../invalidatie.mjs';
+import { invalidatieplan, voerHerbouwUit, STAPSTAND } from '../invalidatie.mjs';
 import { herkomstVan } from '../datasetherkomst.mjs';
 import {
   opslag, journaliseer, REGEL, TAAKSTATUS, zetTaak, isAlGedaan, herstel,
@@ -513,6 +513,29 @@ export async function draaiCyclus({
      ECHTE cyclus met de vlag aan tegenover dezelfde cyclus met de vlag uit, en
      dat `cli.mjs` de vlag werkelijk meegeeft. ========================== */
   eerbiedigFrequentie = false,
+  /* ==========================================================================
+     DE HERBOUWKETEN WERKELIJK UITVOEREN — §35, CACHE-INVALIDATIE
+     --------------------------------------------------------------------------
+     DEZELFDE OPZET ALS `eerbiedigFrequentie` HIERBOVEN, en om dezelfde reden:
+     de PRODUCTIE-INGANG zet hem aan (`cli.mjs` geeft bij `cyclus` en bij
+     `herverwerk` `herbouwUitvoeren: true` mee), de standaard staat uit.
+
+     WAAROM DE STANDAARD UIT STAAT, gemeten en niet gekozen uit voorzichtigheid.
+     Een herbouwstap schrijft in de REPOSITORIEWORTEL — `data/seo/routes.json`
+     — en niet in de werkmap van de scheduler. Elke toets en elk meetharnas
+     onder scripts/ draait cycli in een eigen wegwerpwerkmap juist om geen
+     bijwerking op de boom te hebben; met de standaard op `true` zou één
+     acceptatierun de afgeleide datasets van de werkboom herschrijven. De
+     koppeling wordt daarom gemeten waar zij hoort: in
+     `test/invalidatie.test.mjs` op het gedrag, en in `test/frequentie.test.mjs`
+     op de vraag of de CLI de vlag werkelijk doorgeeft.
+
+     WAT ER GEBEURT ALS HIJ AAN STAAT: na een bronwijziging draait
+     `voerHerbouwUit()` de stappen die hij mag draaien, met de uitvoer vóór en
+     na gehasht, een verliesproef die teruglegt wat een stap wegnam, en een
+     journaalregel per stap. Zie de kop van `scripts/sync/invalidatie.mjs`.
+     ====================================================================== */
+  herbouwUitvoeren = false,
   slotHoudbaarheidMs = SLOT.houdbaarheid_ms,
   log = () => {},
 } = {}) {
@@ -717,7 +740,7 @@ export async function draaiCyclus({
     const overgeslagen = [];
     const afgewezen = [];
 
-    const ctx = { o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig, log, cyclusId };
+    const ctx = { o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig, herbouwUitvoeren, log, cyclusId };
     const rij = new Wachtrij((taak) => verwerkBron(ctx, taak), { ...GRENZEN, ...grenzen });
 
     const uitkomsten = [];
@@ -985,6 +1008,12 @@ export async function draaiCyclus({
            doorgeven verving de standaardparameter van `draaiLagen()` volledig
            en zette daarmee ALLE vier de lagen uit. Zie `lagenschakelaar()`. */
         lagen: schakel.proxy,
+        /* DEZELFDE VLAG VOOR BEIDE AFGELEIDE SCHRIJFACTIES onder `data/`: de
+           herbouwketen van §35 en het bewaren van een herberekend
+           gebiedsprofiel. Eén begrip — mag deze cyclus afgeleide bestanden in
+           de repositoriewortel bijwerken — en dus niet twee schakelaars die
+           uiteen kunnen lopen. */
+        geografieSchrijven: herbouwUitvoeren,
         haken,
         log,
         cyclus: {
@@ -1416,7 +1445,7 @@ function kortoverLaag(naam, l) {
  */
 async function verwerkBron(ctx, taak) {
   const {
-    o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig = false, cyclusId,
+    o, g, staat, tp, reg, haken, nu, herberekenProfielen, volledig = false, herbouwUitvoeren = false, cyclusId,
   } = ctx;
   /* OP TAAKSLEUTEL OPZOEKEN EN NIET OP BRON, met een terugval op de bron voor
      een register dat met de hand is gebouwd. `taak.sleutel` komt uit `bied()`;
@@ -1555,6 +1584,47 @@ async function verwerkBron(ctx, taak) {
     });
   }
 
+  /* ==========================================================================
+     f-BIS · DE HERBOUWKETEN UITVOEREN — §35, CACHE-INVALIDATIE
+     --------------------------------------------------------------------------
+     TOT 5 DECEMBER 2026 STOND HIER ALLEEN HET JOURNAAL HIERBOVEN: de stappen
+     werden GEMELD en door niemand gedraaid, en het gemeten gevolg was dat de
+     afgeleide bestanden na een bronwijziging op de oude gegevens bleven staan
+     tot een mens de keten draaide.
+
+     RONDE 0 GAAT ER MET OPZET AF. Dat zijn de PRODUCENTEN van de dataset — de
+     `haal-*.mjs`-scripts. Die opnieuw laten draaien is een verversing van de
+     bron en geen herbouw van een afgeleide, en het zou een ronde verzoeken
+     naar een derde kosten binnen een cyclus die de bron net heeft opgehaald.
+     `herbouwketen()` houdt ze om dezelfde reden uit de benedenstroom.
+
+     EN ALLEEN BIJ EEN WIJZIGING. `plan.stappen` is al leeg wanneer de
+     inhoudshash gelijk is; `bronGewijzigd` is de tweede grendel, zodat een
+     ronde waarin alleen de integratiestaat het oneens was geen keten draait.
+     ====================================================================== */
+  const herbouwstappen = plan.stappen.filter((s) => (s.ronde ?? 0) > 0);
+  const herbouw = voerHerbouwUit(herbouwstappen, {
+    uitvoeren: Boolean(herbouwUitvoeren && bronGewijzigd),
+    haak: (regel) => {
+      /* EEN DROOGLOOP IS GEEN GEBEURTENIS en komt dus niet in het journaal.
+         Een regel die zegt dat er niets is gebeurd, leest later als een
+         uitvoering die er geen was. */
+      if (regel.stand === STAPSTAND.DROOG) return;
+      const soort = regel.stand === STAPSTAND.MISLUKT
+        ? REGEL.HERBOUW_MISLUKT
+        : (regel.stand === STAPSTAND.GEWEIGERD || regel.stand === STAPSTAND.NIET_GEDRAAID
+          ? REGEL.HERBOUW_GEWEIGERD
+          : REGEL.HERBOUW_UITGEVOERD);
+      journaliseer(o, soort, {
+        cyclus: cyclusId, bron: taak.bron, taaksleutel: sleutel,
+        script: regel.script, stand: regel.stand, ververst: regel.ververst || [],
+        doelen: regel.doelen || [], duur_ms: regel.duur_ms ?? null,
+        teruggezet: regel.teruggezet || null, verlies: regel.verlies || null,
+        waarom: regel.waarom || null,
+      });
+    },
+  });
+
   /* ---- g · alleen de geraakte profielen herberekenen ---- */
   const profielen = {
     geraakt: raak.ids.length,
@@ -1622,6 +1692,10 @@ async function verwerkBron(ctx, taak) {
       stappen: plan.stappen.map((s) => s.opdracht),
       keuringen: plan.keuringen.map((s) => s.opdracht),
       overgeslagen: plan.overgeslagen.map((s) => s.opdracht),
+      /* DE UITVOERING NAAST HET PLAN, en nooit in plaats daarvan. Wie alleen
+         `stappen` leest, ziet wat er zou moeten; wie `herbouw` leest, ziet wat
+         er is gebeurd en met welk gevolg per afgeleid bestand. */
+      herbouw,
     },
     profielen,
     versies: versies(o, sleutel).length,

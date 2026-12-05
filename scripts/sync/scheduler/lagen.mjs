@@ -69,7 +69,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { overzicht as bronoverzicht, aandacht, bronsleutels } from '../../rapport/integratiebeheer.mjs';
 import { volgendeGeplandeSynchronisatie } from '../../rapport/actualisatie.mjs';
-import { bouwIndex, STANDAARDMAP as GEBIEDSPROFIELMAP, INDEXBESTAND } from '../../rapport/gebiedsprofielen/opslag.mjs';
+import { bouwIndex, bewaar, STANDAARDMAP as GEBIEDSPROFIELMAP, INDEXBESTAND } from '../../rapport/gebiedsprofielen/opslag.mjs';
+import { maakGebiedsprofiel } from '../../rapport/gebiedsprofielen/profiel.mjs';
+import { verlies } from '../invalidatie.mjs';
 import { journaliseer, REGEL, dodeLetters, taakstaat, TAAKSTATUS, actueleVersie, actueleWaarde, WORTEL } from './opslag.mjs';
 import { LAAG, voerAfgeleideUit, actueleMomentopname } from './afgeleide.mjs';
 import * as P from './profielen.mjs';
@@ -125,8 +127,17 @@ export function profielvoorraad({ wortel = GEBIEDSPROFIELMAP } = {}) {
       }
     } catch { /* kapotte index: hieronder opnieuw bouwen */ }
   }
+  /* `ix.rijen` EN NIET `ix.profielen`, en dat verschil is op 5 december 2026
+     gemeten. `bouwIndex()` geeft `{ ok, aantal, rijen, fouten }` terug;
+     `bewaarIndex()` schrijft die rijen naar het BESTAND onder de naam
+     `profielen`. Deze terugval las dus de naam uit het bestand en kreeg
+     `undefined`, zodat zij ALTIJD een lege voorraad opleverde. In deze
+     repository viel dat niet op omdat `index.json` bestaat en de tak erboven
+     hem leest; in een verse map — en dat is wat een toets maakt — meldde de
+     laag nul profielen en dus elke gemeente in het register als gat. Precies
+     het onware beeld waar de toelichting hierboven tegen waarschuwt. */
   const ix = bouwIndex({ wortel });
-  return { profielen: ix.profielen || [], herkomst: 'opgebouwd uit de profielmap', gebouwd: true };
+  return { profielen: ix.rijen || [], herkomst: 'opgebouwd uit de profielmap', gebouwd: true };
 }
 
 /** Van `GM0014` naar `0014`: de vorm waarin het gemeenteregister zijn codes draagt. */
@@ -134,12 +145,262 @@ function registercode(identificatie) {
   return String(identificatie || '').replace(/^GM/, '');
 }
 
+/* ============================================================================
+   DE MEETINVOER TERUGLEZEN UIT HET BEWAARDE PROFIEL
+   ----------------------------------------------------------------------------
+   DE GROND ONDER REGEL 6 VAN §35 WAS: de gemeten velden van een gebiedsprofiel
+   worden niet opnieuw berekend, want de METINGEN staan niet in het bewaarde
+   bestand — `maakGebiedsprofiel({ metingen })` krijgt ze mee en legt ze niet
+   vast. Die grond is NAGEMETEN en hij is maar half waar.
+
+   WAT ER IS GEMETEN, op de 358 gecommitte profielen in deze werkboom. De
+   metingen zijn niet apart bewaard, maar zij zijn AFLEIDBAAR uit de velden die
+   er wél staan: elk gevuld veld draagt zijn waarde, zijn noemer, zijn route,
+   zijn methode en zijn peildatum, en elk vervallen veld draagt de REDEN waarom
+   het leeg is. Dat is precies wat `veldenUitMetingen()` als invoer nodig heeft.
+   `metingenUitProfiel()` leest het terug en `herberekenProfiel()` bouwt het
+   profiel er opnieuw uit.
+
+   EN DAT IS NIET AANGENOMEN MAAR BEWEZEN, per profiel. Een herberekening met
+   dezelfde gebiedsidentiteit MOET dezelfde `dataversie` opleveren — die hash
+   gaat over gebied, velden en zonsporten. Gemeten: 342 van de 342
+   gemeenteprofielen komen op de bewaarde dataversie uit. Komt een profiel daar
+   niet op uit, dan is de afleiding voor dát profiel ONVOLLEDIG en wordt het
+   niet herberekend; het staat dan met zijn reden in `niet_te_herberekenen`
+   in plaats van stil te worden overschreven met een geschat getal.
+
+   TWEE DINGEN DIE DE AFLEIDING MOEST ONDERSCHEIDEN, en beide zijn uit het
+   bestand te lezen in plaats van te gokken:
+     · of het veldvermogen van de zonpost AL is afgetrokken. Staat er `minus`
+       in de methode van `zon_geinstalleerd_kwp`, dan was `veld_kwp` meegegeven
+       en is het bewaarde getal netto. Zonder dat onderscheid kwamen 240 van de
+       342 profielen op een andere sport uit.
+     · of dit profiel een SOM over deelgebieden is. `voegProfielenSamen()`
+       bouwt provincie- en netgebiedprofielen uit andere PROFIELEN en niet uit
+       metingen; de methode begint dan met "som over N gemeenteprofielen". Zo'n
+       profiel hermeten vraagt zijn deelprofielen, en dat is een andere
+       handeling dan deze. Het komt met die reden terug.
+   ========================================================================== */
+
+/** Is dit veld gevuld (en dus een meting) of vervallen (en dus een reden)? */
+const gevuldVeld = (v, s) => Boolean(v?.[s]) && v[s].vervallen === false;
+const veldreden = (v, s) => (v?.[s] && v[s].vervallen === true ? v[s].waarom : undefined);
+
+/**
+ * De metingen waaruit dit bewaarde profiel is gebouwd, teruggelezen.
+ *
+ * @returns {{ok: boolean, metingen?: object, waarom?: string}}
+ */
+export function metingenUitProfiel(bestand) {
+  const v = bestand?.velden;
+  if (!v || typeof v !== 'object') {
+    return { ok: false, waarom: 'dit bestand draagt geen `velden`; het is geen gebiedsprofiel' };
+  }
+  const zonmethode = String(v.zon_geinstalleerd_kwp?.methode || '');
+  if (/^som over \d+/.test(zonmethode) || /^som over \d+/.test(String(v.panden_totaal?.methode || ''))) {
+    return {
+      ok: false,
+      waarom: 'dit profiel is een SOM over deelgebieden (`voegProfielenSamen()`): het is uit andere '
+        + 'profielen gebouwd en niet uit metingen. Opnieuw samenstellen vraagt de deelprofielen en '
+        + 'is een andere handeling dan een herberekening uit eigen meetinvoer.',
+    };
+  }
+  const m = {};
+  if (gevuldVeld(v, 'panden_totaal')) {
+    const f = v.panden_totaal;
+    m.panden_totaal = { waarde: f.waarde, route: f.route, methode: f.methode, peildatum: f.peildatum };
+  }
+  if (gevuldVeld(v, 'verblijfsobjecten_totaal')) {
+    const f = v.verblijfsobjecten_totaal;
+    m.verblijfsobjecten_totaal = { waarde: f.waarde, route: f.route, methode: f.methode, peildatum: f.peildatum };
+  }
+  m.grondvlak = gevuldVeld(v, 'grondvlak_som_m2')
+    ? {
+      som_m2: v.grondvlak_som_m2.waarde,
+      panden_gemeten: v.grondvlak_som_m2.noemer?.geteld,
+      route: v.grondvlak_som_m2.route,
+      methode: v.grondvlak_som_m2.methode,
+      peildatum: v.grondvlak_som_m2.peildatum,
+    }
+    : { waarom: veldreden(v, 'grondvlak_som_m2') };
+  m.dak = gevuldVeld(v, 'dakoppervlak_plat_m2') && gevuldVeld(v, 'dakoppervlak_schuin_m2')
+    ? {
+      plat_m2: v.dakoppervlak_plat_m2.waarde,
+      schuin_m2: v.dakoppervlak_schuin_m2.waarde,
+      panden_met_dakmeting: v.dakoppervlak_som_m2?.noemer?.geteld,
+      dakvlakken: gevuldVeld(v, 'dakvlakken_aantal') ? v.dakvlakken_aantal.waarde : undefined,
+      route: v.dakoppervlak_som_m2?.route,
+      methode: v.dakoppervlak_som_m2?.methode,
+      peildatum: v.dakoppervlak_som_m2?.peildatum,
+    }
+    : { waarom: veldreden(v, 'dakoppervlak_som_m2') };
+  if (gevuldVeld(v, 'bouwjaar_klassen')) {
+    const f = v.bouwjaar_klassen;
+    const posten = f.posten || [];
+    const na = posten.find((x) => /^bouwjaar na /.test(String(x?.label)));
+    const onbekend = posten.find((x) => x?.label === 'bouwjaar niet in de bron');
+    m.bouwjaar = {
+      klassen: posten.filter((x) => x !== na && x !== onbekend)
+        .map((x) => ({ label: x.label, panden: x.aantal })),
+      peiljaar: na ? Number(String(na.label).replace('bouwjaar na ', '')) : undefined,
+      na_peiljaar: na ? na.aantal : undefined,
+      onbekend: onbekend ? onbekend.aantal : undefined,
+      route: f.route, methode: f.methode, peildatum: f.peildatum,
+    };
+  } else {
+    m.bouwjaar = { waarom: veldreden(v, 'bouwjaar_klassen') };
+  }
+  if (gevuldVeld(v, 'gebruiksdoel_posten')) {
+    const f = v.gebruiksdoel_posten;
+    m.gebruiksdoel = {
+      posten: (f.posten || []).map((x) => ({ label: x.label, panden: x.aantal })),
+      panden_met_functie: f.waarde,
+      route: f.route, methode: f.methode, peildatum: f.peildatum,
+    };
+  } else {
+    m.gebruiksdoel = { waarom: veldreden(v, 'gebruiksdoel_posten') };
+  }
+  if (gevuldVeld(v, 'zon_geinstalleerd_kwp') && gevuldVeld(v, 'zon_installaties')) {
+    const f = v.zon_geinstalleerd_kwp;
+    m.zon = {
+      totaal_kwp: f.waarde,
+      /* ZIE DE KOP: `minus` in de methode betekent dat het veldvermogen al van
+         dit getal is afgetrokken. Dan hoort `veld_kwp: 0` erbij — het bewaarde
+         getal is netto — en zonder die nul komt de zonladder op de bruto-sport
+         uit met een andere titel, methode en waarschuwing. */
+      veld_kwp: / minus /.test(String(f.methode)) ? 0 : undefined,
+      installaties: v.zon_installaties.waarde,
+      periode: (String(f.methode).match(/periode (\S+)$/) || [])[1],
+      methode: f.methode,
+      methode_installaties: v.zon_installaties.methode,
+      peildatum: f.peildatum,
+      let_op: f.let_op ?? undefined,
+    };
+  } else {
+    m.zon = { waarom: veldreden(v, 'zon_geinstalleerd_kwp') };
+  }
+  if (gevuldVeld(v, 'terreinen_aantal')) {
+    const t = v.terreinen_aantal;
+    let peiljaren;
+    if (t.let_op) {
+      try { peiljaren = JSON.parse(String(t.let_op).replace('peiljaren in dit register: ', '')); } catch { /* geen peiljaren */ }
+    }
+    m.terreinen = {
+      aantal: t.waarde,
+      ha_bruto: gevuldVeld(v, 'terrein_ha_bruto') ? v.terrein_ha_bruto.waarde : undefined,
+      ha_netto: gevuldVeld(v, 'terrein_ha_netto') ? v.terrein_ha_netto.waarde : undefined,
+      ha_uitgeefbaar: gevuldVeld(v, 'terrein_ha_uitgeefbaar') ? v.terrein_ha_uitgeefbaar.waarde : undefined,
+      peildatum: t.peildatum,
+      peiljaren,
+    };
+  }
+  return { ok: true, metingen: m };
+}
+
+/**
+ * Een bewaard profiel opnieuw berekenen uit zijn eigen meetinvoer.
+ *
+ * `naam` is de naam uit het gemeenteregister. Is hij gelijk aan de bewaarde
+ * naam of niet meegegeven, dan is dit een CONTROLE: de uitkomst hoort byte
+ * voor byte dezelfde dataversie te dragen. Wijkt hij af, dan is dit de
+ * geografische herberekening waar §35 om vraagt — en dan wordt eerst met de
+ * OUDE naam bewezen dat de afleiding klopt, zodat een afwijking in de
+ * dataversie nooit aan de afleiding kan liggen.
+ */
+export function herberekenProfiel(bestand, { naam = null } = {}) {
+  const inv = metingenUitProfiel(bestand);
+  if (!inv.ok) return { ok: false, waarom: inv.waarom };
+  const bewijs = maakGebiedsprofiel({
+    gebied: bestand.gebied, metingen: inv.metingen, peildatum: bestand.peildatum,
+  });
+  if (!bewijs.ok) return { ok: false, waarom: `herberekening faalt: ${bewijs.waarom}` };
+  if (bewijs.profiel.dataversie !== bestand.dataversie) {
+    return {
+      ok: false,
+      bewezen: false,
+      waarom: 'de herberekening uit de teruggelezen meetinvoer komt op dataversie '
+        + `${bewijs.profiel.dataversie} uit en het bewaarde profiel draagt ${bestand.dataversie}. `
+        + 'De afleiding is voor dit profiel dus onvolledig; het wordt niet herberekend, want een '
+        + 'profiel overschrijven met een niet-bewezen herberekening zou een geschat getal in een '
+        + 'klantdocument zetten.',
+    };
+  }
+  /* ==========================================================================
+     EEN HERBEREKENING MAG OOK AAN DE NAAM NIETS WEGNEMEN
+     --------------------------------------------------------------------------
+     GEMETEN OP DE ECHTE VOORRAAD, en dit was geen verwachting. Acht van de 342
+     gemeenteprofielen dragen een andere naam dan het gemeenteregister, en bij
+     VIJF daarvan is de registernaam KORTER omdat het onderscheidende achtervoegsel
+     wegvalt: 'Laren (NH.)' → 'Laren', 'Rijswijk (ZH.)' → 'Rijswijk',
+     'Middelburg (Z.)' → 'Middelburg', 'Beek (L.)' → 'Beek', 'Stein (L.)' →
+     'Stein'. Een gebiedsprofiel DRUKT zijn naam af in een klantdocument; 'Laren'
+     zonder '(NH.)' is niet meer van het dorp Laren in Gelderland te
+     onderscheiden. Dat blind overnemen zou een onderscheid weghalen onder de
+     noemer van een herberekening.
+     De drie andere houden hun achtervoegsel — 'Hengelo (O.)' → 'Hengelo (O)' —
+     en dat is een schrijfwijze die wél mag worden overgenomen.
+     ====================================================================== */
+  const haakjes = (t) => [...String(t || '').matchAll(/\(([^)]*)\)/g)].map((m) => m[1].replace(/\.$/, ''));
+  const kwijt = haakjes(bestand.gebied?.naam).filter((h) => !haakjes(naam).includes(h));
+  if (Boolean(naam) && naam !== bestand.gebied?.naam && kwijt.length) {
+    return {
+      ok: false, bewezen: true, wijzigt: false,
+      waarom: `het register noemt deze gemeente '${naam}' en het profiel '${bestand.gebied?.naam}'; `
+        + `de registernaam laat het onderscheidende deel (${kwijt.map((h) => `(${h})`).join(', ')}) `
+        + 'weg. Een profiel drukt zijn naam af in een klantdocument, dus dit wordt niet '
+        + 'overgenomen: welke van de twee namen daar hoort te staan, is een inhoudsbesluit.',
+    };
+  }
+  const wijzigt = Boolean(naam) && naam !== bestand.gebied?.naam;
+  if (!wijzigt) {
+    return { ok: true, bewezen: true, wijzigt: false, profiel: bewijs.profiel, dataversie: bewijs.profiel.dataversie };
+  }
+  const nieuw = maakGebiedsprofiel({
+    gebied: { ...bestand.gebied, naam }, metingen: inv.metingen, peildatum: bestand.peildatum,
+  });
+  if (!nieuw.ok) return { ok: false, bewezen: true, waarom: `herberekening met de registernaam faalt: ${nieuw.waarom}` };
+  /* GEEN HERBEREKENING MAG IETS WEGNEMEN. Dezelfde proef als in de
+     invalidatielaag: elke objectsleutel en elke lijstlengte moet er nog zijn.
+     DE VERGELIJKING GAAT TUSSEN DE TWEE HERBEREKENINGEN en niet tegen het
+     bestand op schijf. Dat is geen gemak maar het enige juiste: `bewaar()`
+     voegt `bewaard` aan een bestand toe en `maakGebiedsprofiel()` kent dat veld
+     niet, dus een vergelijking met het bestand meldde voor alle acht
+     naamafwijkingen "1 gegeven weggenomen (bewaard)" — een weigering op een
+     veld dat de bouwer nooit maakt. De bewezen herberekening is byte voor byte
+     de bewaarde inhoud; wat er tussen HAAR en de nieuwe wegvalt, is werkelijk
+     door de naamwijziging verdwenen. */
+  const v = verlies(bewijs.profiel, nieuw.profiel);
+  if (v.verloren) {
+    return {
+      ok: false, bewezen: true,
+      waarom: `de herberekening met de registernaam zou ${v.verloren} gegeven(s) wegnemen `
+        + `(${[...v.sleutels_weg, ...v.lijsten_gekrompen].slice(0, 3).join(', ')}); dat wordt niet bewaard`,
+    };
+  }
+  return {
+    ok: true, bewezen: true, wijzigt: true, profiel: nieuw.profiel,
+    dataversie: nieuw.profiel.dataversie, was_naam: bestand.gebied?.naam, naam,
+  };
+}
+
 /**
  * De geografische verzoening. Leest, rekent, en beweert niets over metingen.
  *
  * @param {object} register  de bronversie van het gemeenteregister (`per_gemeente`)
  */
-export function verzoenGeografie(register, { wortel = GEBIEDSPROFIELMAP } = {}) {
+export function verzoenGeografie(register, {
+  wortel = GEBIEDSPROFIELMAP,
+  /* `herbereken: false` laat alleen de verzoening draaien. Dat is wat een
+     toets nodig heeft die over de DEKKING gaat en niet over de velden; 342
+     profielen teruglezen en herbouwen kost tijd. */
+  herbereken = true,
+  /* SCHRIJVEN IS EEN APARTE SCHAKELAAR, dezelfde opzet als `herbouwUitvoeren`
+     in de scheduler: de standaard raakt de boom niet aan en de
+     productie-ingang zet hem aan. Een gebiedsprofiel is een bron voor een
+     klantdocument; elke toets hier draait in een wegwerpwerkmap juist om die
+     bestanden niet te herschrijven. */
+  schrijf = false,
+} = {}) {
   const per = register?.per_gemeente;
   if (!per || typeof per !== 'object') {
     throw new Error('het gemeenteregister draagt geen `per_gemeente`; zonder gemeentelijst is er geen geografische '
@@ -167,6 +428,61 @@ export function verzoenGeografie(register, { wortel = GEBIEDSPROFIELMAP } = {}) 
     .sort()
     .map((c) => ({ code: c, profiel: perProfiel.get(c)?.pad || null, naam: perProfiel.get(c)?.naam || null }));
 
+  /* ==========================================================================
+     DE HERBEREKENING ZELF — §35, REGEL 6
+     --------------------------------------------------------------------------
+     Elk gemeenteprofiel in de voorraad wordt teruggelezen en opnieuw berekend
+     uit zijn eigen meetinvoer. Drie uitkomsten, en elk met een getal:
+       bewezen            de herberekening komt op de bewaarde dataversie uit;
+                          de afgeleide velden zijn dus actueel
+       bijgewerkt         het register draagt een andere naam dan het profiel,
+                          en het profiel is met die naam opnieuw berekend
+       niet te herberekenen  met de reden PER PROFIEL en niet als één zin over
+                          de hele laag
+     ====================================================================== */
+  const herberekening = {
+    gedraaid: herbereken,
+    schrijft: schrijf,
+    beoordeeld: 0,
+    /* BEWEZEN: de teruggelezen meetinvoer levert de bewaarde dataversie op.
+       Dat getal staat LOS van `bijgewerkt`: een profiel dat niets hoeft te
+       veranderen is wél herberekend, en een naamkwestie maakt de herberekening
+       niet onbewezen. */
+    bewezen: 0,
+    bijgewerkt: [],
+    naam_niet_overgenomen: [],
+    niet_te_herberekenen: [],
+    geschreven: [],
+  };
+  if (herbereken) {
+    for (const [code, p] of [...perProfiel].sort((a, b) => a[0].localeCompare(b[0]))) {
+      herberekening.beoordeeld += 1;
+      const pad = join(wortel, p.pad || '');
+      let bestand = null;
+      try { bestand = JSON.parse(readFileSync(pad, 'utf8')); } catch {
+        herberekening.niet_te_herberekenen.push({ code, waarom: `${p.pad} is niet te lezen of geen geldige JSON` });
+        continue;
+      }
+      const r = herberekenProfiel(bestand, { naam: per[code]?.naam || null });
+      if (r.bewezen) herberekening.bewezen += 1;
+      if (!r.ok) {
+        (r.bewezen ? herberekening.naam_niet_overgenomen : herberekening.niet_te_herberekenen)
+          .push({ code, waarom: r.waarom });
+        continue;
+      }
+      if (!r.wijzigt) continue;
+      herberekening.bijgewerkt.push({
+        code, was: r.was_naam, nu: r.naam, dataversie_was: bestand.dataversie, dataversie_nu: r.dataversie,
+      });
+      if (!schrijf) continue;
+      const b = bewaar(r.profiel, { wortel });
+      if (b.ok && !b.ongewijzigd) herberekening.geschreven.push(p.pad);
+      else if (!b.ok) {
+        herberekening.niet_te_herberekenen.push({ code, waarom: `bewaren geweigerd: ${b.waarom}` });
+      }
+    }
+  }
+
   const gedekt = codes.length - zonderProfiel.length;
   return {
     laag: LAAG.GEOGRAFIE,
@@ -191,10 +507,17 @@ export function verzoenGeografie(register, { wortel = GEBIEDSPROFIELMAP } = {}) 
         + 'gebiedsprofiel, niet per definitie een fout. Het profiel drukt zijn eigen naam af; wie de '
         + 'registernaam wil zien, moet het profiel opnieuw laten bouwen.'
       : null,
-    /* WAT DEZE LAAG NIET HEEFT GEDAAN, in de uitkomst en niet alleen in de kop. */
-    niet_herberekend: 'de gemeten velden van een gebiedsprofiel (panden, dakoppervlak, zonvermogen). Die komen '
-      + 'uit externe metingen die niet in het bewaarde profiel staan; offline hermeten is onmogelijk en '
-      + 'een geschat getal zou in een klantdocument belanden.',
+    /* WAT DEZE LAAG HEEFT HERBEREKEND, met het getal erbij — en per profiel de
+       reden waar dat niet kon. Dit veld heette tot 5 december 2026
+       `niet_herberekend` en droeg één zin over de hele laag: "de gemeten velden
+       van een gebiedsprofiel komen uit externe metingen die niet in het
+       bewaarde profiel staan". Die zin is nagemeten en onjuist bevonden — zie
+       de kop boven `metingenUitProfiel()`: de meetinvoer is uit de bewaarde
+       velden terug te lezen, en dat is per profiel bewezen met de dataversie.
+       Wat ER NIET uit te halen valt, staat nu per profiel in
+       `herberekening.niet_te_herberekenen` in plaats van als één zin voor alle
+       358. */
+    herberekening,
   };
 }
 
@@ -570,6 +893,11 @@ export async function draaiLagen(o, {
   peildatum = null,
   nu = Date.now(),
   lagen = { geografie: true, seo: true, authority: true, dashboard: true },
+  /* MAG DE GEOGRAFISCHE HERBEREKENING EEN PROFIEL BEWAREN? Dezelfde opzet als
+     `herbouwUitvoeren` in de scheduler, en de scheduler geeft diezelfde vlag
+     hier door: de standaard raakt de gecommitte profielen niet aan en de
+     productie-ingang (`cli.mjs cyclus`) zet hem aan. */
+  geografieSchrijven = false,
   gebiedsprofielmap = GEBIEDSPROFIELMAP,
   haken = {},
   log = () => {},
@@ -584,10 +912,11 @@ export async function draaiLagen(o, {
         throw new Error(`er is geen actuele versie van ${GEOGRAFIEBRON} in deze werkmap; `
           + 'draai eerst `grondleg` of een cyclus. Een geografische verzoening zonder gemeentelijst zou nul gaten melden.');
       }
-      return verzoenGeografie(register, { wortel: gebiedsprofielmap });
+      return verzoenGeografie(register, { wortel: gebiedsprofielmap, schrijf: geografieSchrijven });
     }, { bronhashes: { [GEOGRAFIEBRON]: bronhash(GEOGRAFIEBRON) }, haak: haken.naGeografieStage || null });
     log(`geografie: ${uit.geografie.ok
       ? `${uit.geografie.momentopname.gedekt}/${uit.geografie.momentopname.gemeenten_in_register} gemeenten met profiel`
+        + `, ${uit.geografie.momentopname.herberekening?.bewezen ?? 0} profielen herberekend`
         + `${uit.geografie.ongewijzigd ? ' (ongewijzigd)' : ''}`
       : `MISLUKT — ${uit.geografie.waarom}`}`);
   }

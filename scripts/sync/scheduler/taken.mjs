@@ -22,14 +22,16 @@
 
    WAT ER WEL IN STAAT: elke bron die zowel een MODULE raakt als een gecommit
    register op schijf heeft, want alleen dan is er iets te synchroniseren én
-   iets dat omvalt als het niet gebeurt. Gemeten met `bouwGraaf()` op
-   3 december 2026, en de vier bronnen die hier NIET staan met hun reden:
+   iets dat omvalt als het niet gebeurt.
 
-     pdok_bag_wfs    5 modules, 0 eigen datasets — de adapter bevraagt per
-                     aanvraag een WFS; er is geen register om te verversen
-     drie_d_bag      4 modules, 0 datasets — idem
-     pvgis           2 modules, 0 datasets — idem
-     capaciteitskaart 4 modules, 0 datasets — UITGESCHAKELD in het register
+   DAT CRITERIUM STAAT SINDS 5 DECEMBER 2026 ALS CODE in `aansluiting()`
+   onderaan dit bestand, en niet meer als een lijst van vier bronnen met hun
+   reden erboven. Die lijst was op 3 december gemeten en al verouderd: drie
+   registers die eraan voldeden — het regelingenregister, de prijsstaffels en
+   het bedrijventerreinenregister — stonden er niet in. Een reden die wordt
+   AFGELEID verschuift mee: komt er een sleutel in de omgeving of een register
+   op schijf, dan verandert de stand zonder dat hier iets wordt bijgewerkt. De
+   stand is te lezen met `node scripts/sync/scheduler/cli.mjs aansluiting`.
 
    EEN BRON KAN MEER DAN ÉÉN REGISTER HEBBEN, en daarom is de sleutel van een
    taak niet dezelfde als de sleutel van de bron. Gemeten: `cbs` draagt
@@ -54,6 +56,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WORTEL } from './opslag.mjs';
+import { geschrevenDoorEenScript } from '../graaf.mjs';
+import { WORTEL as PROFIELWORTEL } from '../../rapport/gebiedsprofielen/opslag.mjs';
 
 export const OPHAALSOORT = {
   EXTERN: 'EXTERN',
@@ -417,6 +421,24 @@ export function valideerProjecten(waarde) {
   });
 }
 
+/* ============================================================================
+   DRIE REGISTERS DIE ER TOT 5 DECEMBER 2026 BUITEN VIELEN
+   ----------------------------------------------------------------------------
+   §35 vraagt ALLE operationele databronnen op het centrale synchronisatiemodel.
+   De stand was 5 van de 25 bronnen met een taak. Dit zijn de drie registers die
+   aan het criterium uit de kop van dit bestand voldoen — een MODULE die eraan
+   hangt én een gecommit register op schijf — en er niet in stonden. Alle drie
+   via `uitBestand()`: nul verzoeken naar buiten.
+
+   HET GEBRUIKSRECHT IS EERST GELEZEN, niet aangenomen. `RECHTEN` in
+   scripts/rapport/bronnen.mjs draagt voor `koop_sru` CC0 1.0 en voor
+   `rvo_subsidies` "geen licentieverklaring gemeten; overgenomen zijn de
+   BEDRAGEN uit een gepubliceerde regeling". Beide staan op `intern: true` en
+   `klantrapport: true`, en een BESTAND-taak doet geen opvraging bij de bron —
+   hij leest de kopie die hier al ligt en kijkt of zij is veranderd. Daar is dus
+   geen enkel recht voor nodig dat wij niet hebben.
+   ========================================================================== */
+
 /* ========================================================= het register */
 
 export const GEMEENTEREGISTER = 'data/geo/bestuurlijke-gebieden.json';
@@ -425,6 +447,112 @@ export const GEMEENTELIJST = 'data/geo/gemeenten.json';
 export const VESTIGINGENREGISTER = 'data/bewijs/vestigingen.json';
 export const BEDRIJFSTAKKENREGISTER = 'data/bewijs/bedrijfstakken.json';
 export const PROJECTENREGISTER = 'scripts/projecten.json';
+export const REGELINGENREGISTER = 'data/subsidies/regelingen.json';
+export const PRIJSSTAFFELS = 'data/prijzen/prijsstaffels.json';
+export const TERREINENREGISTER = 'data/bewijs/bedrijventerreinen.json';
+
+/**
+ * Validatie van het regelingenregister (KOOP/RVO).
+ *
+ * DE DREMPEL ZIT OP DE SLEUTEL EN OP DE BRON, en niet op een aantal. Het aantal
+ * regelingen hoort te mogen groeien en krimpen zonder dat een
+ * synchronisatieronde rood wordt; wat er WEL moet kloppen is dat elke regeling
+ * een stabiele sleutel heeft — de subsidiemodule zoekt erop — en dat er een
+ * bronverwijzing bij staat, want een bedrag zonder vindplaats mag niet in een
+ * klantdocument.
+ */
+export function valideerRegelingen(waarde) {
+  const fouten = [];
+  const lijst = waarde?.regelingen;
+  if (!Array.isArray(lijst)) {
+    return uitkomst(['`regelingen` ontbreekt of is geen array'], { regelingen: 0 });
+  }
+  if (!lijst.length) fouten.push('het regelingenregister is leeg; dan heeft de subsidiemodule geen enkele regeling');
+  const zonderSleutel = lijst.filter((r) => !r?.sleutel);
+  if (zonderSleutel.length) fouten.push(`${zonderSleutel.length} regeling(en) zonder \`sleutel\``);
+  const dubbel = lijst.length - new Set(lijst.map((r) => r?.sleutel)).size;
+  if (dubbel) fouten.push(`${dubbel} dubbele sleutel(s); dan verdwijnt een regeling stil achter een andere`);
+  const zonderBron = lijst.filter((r) => !r?.bron?.url && !(r?.aanvullende_bronnen || []).length);
+  if (zonderBron.length) {
+    fouten.push(`${zonderBron.length} regeling(en) zonder bronverwijzing; een bedrag zonder vindplaats `
+      + 'hoort niet in een klantdocument');
+  }
+  return uitkomst(fouten, {
+    regelingen: lijst.length,
+    met_bedragen: lijst.filter((r) => (r?.bedragen || []).length).length,
+    bestuurslagen: new Set(lijst.map((r) => r?.bestuurslaag).filter(Boolean)).size,
+  });
+}
+
+/**
+ * Validatie van de prijsstaffels.
+ *
+ * `status: ONTBREEKT` IS GEEN FOUT. Gemeten op de gecommitte kopie: posten
+ * staan met opzet op ONTBREEKT tot er een goedgekeurde waarde is, en het
+ * prijsregister benoemt dat zelf. Een validatie die daarop afkeurt, maakt elke
+ * synchronisatieronde rood voor iets dat een besluit is en geen defect. Wat er
+ * WEL moet kloppen: een post hangt aan een groep die het bestand kent, en een
+ * post met een waarde draagt een eenheid.
+ */
+export function valideerPrijsstaffels(waarde) {
+  const fouten = [];
+  const posten = waarde?.posten;
+  if (!Array.isArray(posten)) {
+    return uitkomst(['`posten` ontbreekt of is geen array'], { posten: 0 });
+  }
+  const groepen = new Set(Object.keys(waarde?.groepen && typeof waarde.groepen === 'object' ? waarde.groepen : {}));
+  if (!groepen.size) fouten.push('`groepen` is leeg; dan hangt geen enkele post aan een groep');
+  const zonderSleutel = posten.filter((p) => !p?.sleutel);
+  if (zonderSleutel.length) fouten.push(`${zonderSleutel.length} post(en) zonder \`sleutel\``);
+  const kromGroep = groepen.size ? posten.filter((p) => p?.groep && !groepen.has(p.groep)) : [];
+  if (kromGroep.length) {
+    fouten.push(`${kromGroep.length} post(en) met een groep die het bestand zelf niet kent `
+      + `(${kromGroep.slice(0, 5).map((p) => p.sleutel).join(', ')})`);
+  }
+  const zonderEenheid = posten.filter((p) => p?.waarde !== null && p?.waarde !== undefined && !p?.eenheid);
+  if (zonderEenheid.length) {
+    fouten.push(`${zonderEenheid.length} post(en) met een waarde zonder eenheid; een getal zonder `
+      + 'eenheid is in een investeringsoverzicht niet te lezen');
+  }
+  return uitkomst(fouten, {
+    posten: posten.length,
+    groepen: groepen.size,
+    met_waarde: posten.filter((p) => p?.waarde !== null && p?.waarde !== undefined).length,
+  });
+}
+
+/**
+ * Validatie van het bedrijventerreinenregister (IBIS via de WarmteAtlas-WFS).
+ *
+ * DE SLEUTEL IS DE GEMEENTECODE EN DE WAARDE EEN LIJST TERREINEN. Het bestand
+ * zegt dat zelf in `stabiele_sleutel`. Zonder licentie geen klantdocument, en
+ * zonder peiljaar geen getal: het register mengt peiljaren en de voorwaarde bij
+ * deze bron is dat het peiljaar bij elk getal staat.
+ */
+export function valideerTerreinen(waarde) {
+  const fouten = [];
+  const per = waarde?.per_gemeente;
+  if (!per || typeof per !== 'object') {
+    return uitkomst(['`per_gemeente` ontbreekt of is geen object'], { gemeenten: 0 });
+  }
+  const codes = Object.keys(per);
+  if (!codes.length) fouten.push('geen enkele gemeente met een bedrijventerrein');
+  if (!waarde.licentie) fouten.push('geen `licentie`: zonder aantoonbaar gebruiksrecht mag geen cijfer van deze bron in een klantdocument');
+  if (!waarde.peiljaren || !Object.keys(waarde.peiljaren).length) {
+    fouten.push('geen `peiljaren`: deze bron mengt peiljaren en de voorwaarde erbij is dat het peiljaar bij elk getal staat');
+  }
+  const leeg = codes.filter((c) => !Array.isArray(per[c]) || !per[c].length);
+  if (leeg.length) fouten.push(`${leeg.length} gemeente(n) met een lege terreinenlijst (${leeg.slice(0, 5).join(', ')})`);
+  if (waarde.gemeenten_met_terrein !== undefined && Number(waarde.gemeenten_met_terrein) !== codes.length) {
+    fouten.push(`het kopveld \`gemeenten_met_terrein\` zegt ${waarde.gemeenten_met_terrein} en er staan ${codes.length} gemeenten in de lijst`);
+  }
+  return uitkomst(fouten, {
+    gemeenten: codes.length,
+    terreinen: codes.reduce((n, c) => n + (Array.isArray(per[c]) ? per[c].length : 0), 0),
+    peiljaren: Object.keys(waarde.peiljaren || {}).length,
+    licentie: waarde.licentie ? String(waarde.licentie).slice(0, 60) : null,
+  });
+}
 
 /**
  * Het taakregister. `ophalen` is een FUNCTIE die een opvraagfunctie teruggeeft,
@@ -504,6 +632,189 @@ export function taakregister({ echtOphalen = false } = {}) {
       ophaalwijze: OPHAALSOORT.BESTAND,
       valideren: valideerProjecten,
     },
+    /* DE DRIE NIEUWE, zie de kop hierboven. Het regelingenregister staat onder
+       `koop_sru` en niet onder `rvo_subsidies`, en dat is uit het bestand
+       gelezen: `_bron_lokaal` noemt "KOOP SRU (officiële publicaties)" als de
+       route waarlangs deze kopie wordt ververst, `_bron` noemt RVO als de
+       inhoudelijke herkomst. Twee taken op één dataset zouden dezelfde
+       wijziging twee keer detecteren en elke geraakte rapportage twee keer
+       herberekenen. */
+    koop_sru_regelingen: {
+      sleutel: 'koop_sru_regelingen',
+      bron: 'koop_sru',
+      dataset: REGELINGENREGISTER,
+      entiteiten: { pad: 'regelingen', sleutelveld: 'sleutel' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(REGELINGENREGISTER),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerRegelingen,
+    },
+    rvo_prijsstaffels: {
+      sleutel: 'rvo_prijsstaffels',
+      bron: 'rvo_subsidies',
+      dataset: PRIJSSTAFFELS,
+      entiteiten: { pad: 'posten', sleutelveld: 'sleutel' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(PRIJSSTAFFELS),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerPrijsstaffels,
+    },
+    ibis_terreinen: {
+      sleutel: 'ibis_terreinen',
+      bron: 'rvo_subsidies',
+      dataset: TERREINENREGISTER,
+      entiteiten: { pad: 'per_gemeente' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(TERREINENREGISTER),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerTerreinen,
+    },
+  };
+}
+
+/* ============================================================================
+   DE AANSLUITSTAND PER BRON — §35's EERSTE EIS, MET EEN REDEN PER BRON
+   ----------------------------------------------------------------------------
+   §35 vraagt ALLE operationele databronnen op het centrale synchronisatiemodel.
+   Dat getal stond in de acceptatie als "5 van de 25" met een namenlijst erbij,
+   en een namenlijst is geen reden. Deze functie LEIDT de stand per bron af uit
+   het register, de graaf en de omgeving, zodat zij meebeweegt in plaats van te
+   verouderen: komt er een sleutel in de omgeving, dan verschuift die bron van
+   GEEN_SLEUTEL naar AAN_TE_SLUITEN zonder dat hier iets wordt bijgewerkt.
+
+   DE ZES GRONDEN, en elke bron krijgt de EERSTE die op hem past:
+     AANGESLOTEN       er is een taak, en welke staat erbij
+     UITGESCHAKELD     het register zet hem vast op UITGESCHAKELD; een geslaagde
+                       synchronisatie wordt dan door `meldGeslaagd()` geweigerd
+     GEEN_SLEUTEL      de bron vraagt een geheim dat niet in de omgeving staat
+     BETAALD           de bron kost geld; §5 sluit betaalde aankopen uit
+     GEEN_BULKROUTE    er is wél een adapter maar geen register: zo'n bron wordt
+                       PER AANVRAAG bevraagd. Periodiek synchroniseren zou een
+                       ronde verzoeken kosten voor een bestand dat niet bestaat
+     GEEN_AFNEMER      geen module en geen adapter leest deze bron in deze
+                       repository; er valt niets om als hij niet wordt ververst
+     AAN_TE_SLUITEN    een module ÉN een gecommit register ÉN geen taak. Dat is
+                       een echt gat en geen reden; het hoort nul te zijn en de
+                       poort ernaast eist dat ook. Deze stand bestaat zodat een
+                       register dat er later bijkomt niet stil buiten de
+                       synchronisatie valt
+
+   DE VOLGORDE IS GEMETEN EN NIET WILLEKEURIG. De adaptervraag staat vóór de
+   registervraag, want `bouwGraaf()` hangt aan `pdok_bag_wfs` 358 datasets: dat
+   zijn de gebiedsprofielen die hem NOEMEN, en geen register van de bron zelf.
+   Stond de registervraag eerst, dan las die bron als "module zonder register"
+   met een reden die niet klopt. Hoeveel van die datasets werkelijk door een
+   script worden geschreven, staat daarom in de reden zelf.
+   ========================================================================== */
+
+export const AANSLUITING = {
+  AANGESLOTEN: 'AANGESLOTEN',
+  UITGESCHAKELD: 'UITGESCHAKELD',
+  GEEN_SLEUTEL: 'GEEN_SLEUTEL',
+  BETAALD: 'BETAALD',
+  GEEN_BULKROUTE: 'GEEN_BULKROUTE',
+  GEEN_AFNEMER: 'GEEN_AFNEMER',
+  AAN_TE_SLUITEN: 'AAN_TE_SLUITEN',
+};
+
+/** Draagt dit kostenveld een bedrag boven nul? */
+function kostGeld(kosten) {
+  const t = String(kosten ?? '');
+  if (/^\s*€\s*0\b/.test(t)) return false;
+  return /€\s*([1-9]|0[.,]\d*[1-9])/.test(t);
+}
+
+/**
+ * Per bron: is hij aangesloten, en zo niet, waarom niet?
+ *
+ * @param {object} opties.register   BRONREGISTER (injecteerbaar voor een toets)
+ * @param {object} opties.graaf      `bouwGraaf()`, voor modules en datasets
+ * @param {object} opties.omgeving   `process.env`, voor de geheimen
+ */
+export function aansluiting({ register, graaf = null, taken = null, omgeving = process.env } = {}) {
+  const reg = taken || taakregister();
+  const perBron = new Map();
+  for (const [sleutel, def] of Object.entries(reg)) {
+    if (!perBron.has(def.bron)) perBron.set(def.bron, []);
+    perBron.get(def.bron).push(sleutel);
+  }
+  const rijen = [];
+  for (const [sleutel, b] of Object.entries(register)) {
+    const info = graaf?.bronnen?.get(sleutel) || null;
+    const modules = (info?.modules || []).map((m) => m.module);
+    const datasets = info?.datasets || [];
+    const adapters = (info?.adapters || []).map((a) => a.functie);
+    /* EEN REGISTER VAN DE BRON TEGENOVER ONZE EIGEN AFGELEIDE. `bouwGraaf()`
+       hangt elke dataset aan elke bron die erin wordt GENOEMD, en een
+       gebiedsprofiel noemt PDOK BAG WFS, 3DBAG en het CBS. Daardoor draagt
+       `pdok_bag_wfs` 358 datasets die alle 358 ONZE eigen profielen zijn — geen
+       register van die bron, maar afnemers ervan. De grens komt uit de
+       profielenlaag zelf (`WORTEL` van gebiedsprofielen/opslag.mjs) en niet uit
+       een pad dat hier is opgeschreven, zodat zij meeverhuist als die laag
+       verhuist. Zonder dit onderscheid stond `netbeheerder_register` zonder
+       taak op GEEN_BULKROUTE terwijl hij een echt register heeft — gemeten in
+       de negatieve proef van test/aansluiting.test.mjs. */
+    const eigenAfgeleiden = datasets.filter((p) => p.startsWith(`${PROFIELWORTEL}/`));
+    const registers = datasets.filter((p) => !p.startsWith(`${PROFIELWORTEL}/`));
+    /* Hoeveel van die datasets worden werkelijk door een script GESCHREVEN? De
+       lezing zelf staat in `graaf.mjs`, want dit bestand mag niet zelf door de
+       graaf lopen — zie `geschrevenDoorEenScript()` voor waarom. */
+    const geschreven = geschrevenDoorEenScript(datasets, graaf).length;
+    const taaksleutels = perBron.get(sleutel) || [];
+    let stand;
+    let waarom;
+    if (taaksleutels.length) {
+      stand = AANSLUITING.AANGESLOTEN;
+      waarom = `taak ${taaksleutels.join(', ')}`;
+    } else if (b.vaste_status === 'UITGESCHAKELD') {
+      stand = AANSLUITING.UITGESCHAKELD;
+      waarom = `het register zet deze bron vast op UITGESCHAKELD: ${b.vaste_reden || 'geen reden in het register'}`;
+    } else if (b.secretnaam && !omgeving[b.secretnaam]) {
+      stand = AANSLUITING.GEEN_SLEUTEL;
+      waarom = `deze bron leest \`${b.secretnaam}\` uit de omgeving en die staat er niet; een taak zou `
+        + 'elke ronde op een ontbrekende sleutel mislukken';
+    } else if (kostGeld(b.kosten)) {
+      stand = AANSLUITING.BETAALD;
+      waarom = `deze bron kost geld (${String(b.kosten).slice(0, 60)}); §5 sluit een betaalde aankoop uit`;
+    } else if (modules.length && registers.length) {
+      stand = AANSLUITING.AAN_TE_SLUITEN;
+      waarom = `deze bron raakt ${modules.length} module(s) en heeft ${registers.length} gecommit `
+        + `register(s) (${registers.slice(0, 3).join(', ')}), en toch geen taak. Dat is een gat: er is `
+        + 'iets te synchroniseren én iets dat omvalt als het niet gebeurt';
+    } else if (adapters.length || b.adapter) {
+      stand = AANSLUITING.GEEN_BULKROUTE;
+      waarom = `deze bron wordt PER AANVRAAG bevraagd (${(adapters.length ? adapters : [b.adapter]).join(', ')}); `
+        + `van de ${datasets.length} dataset(s) die de graaf aan deze bron hangt is er 0 een register `
+        + `van de bron zelf — ${eigenAfgeleiden.length} zijn onze eigen gebiedsprofielen die hem NOEMEN `
+        + `en ${geschreven} wordt door een script geschreven. Er is daarmee geen bestand om periodiek `
+        + 'te verversen, en per aanvraag ophalen doet de adapter al';
+    } else if (!modules.length && !datasets.length) {
+      stand = AANSLUITING.GEEN_AFNEMER;
+      waarom = 'geen module, geen adapter en geen gecommit register lezen deze bron in deze '
+        + 'repository; er valt niets om als hij niet wordt ververst';
+    } else if (!modules.length) {
+      stand = AANSLUITING.GEEN_AFNEMER;
+      waarom = `deze bron heeft ${datasets.length} register(s) maar geen module die ze leest; `
+        + 'synchroniseren levert geen onderdeel op dat omvalt';
+    } else {
+      stand = AANSLUITING.GEEN_BULKROUTE;
+      waarom = `deze bron raakt ${modules.length} module(s) maar heeft geen register van zichzelf `
+        + `(${datasets.length} dataset(s) in de graaf, waarvan ${eigenAfgeleiden.length} onze eigen `
+        + 'gebiedsprofielen) en geen adapter; hoe hij wordt opgehaald is in deze repository niet gemeten';
+    }
+    rijen.push({ bron: sleutel, naam: b.naam, stand, waarom, taaksleutels, modules: modules.length, datasets: datasets.length });
+  }
+  const perStand = {};
+  for (const r of rijen) perStand[r.stand] = (perStand[r.stand] || 0) + 1;
+  return {
+    bronnen: rijen.length,
+    aangesloten: rijen.filter((r) => r.stand === AANSLUITING.AANGESLOTEN).length,
+    taken: Object.keys(reg).length,
+    per_stand: perStand,
+    /* GEEN ENKELE BRON ZONDER GROND. Dit getal hoort nul te zijn; staat er iets
+       anders, dan draagt deze functie een geval dat zij niet kent. */
+    zonder_grond: rijen.filter((r) => !r.stand || !r.waarom).length,
+    rijen: rijen.sort((a, b2) => a.bron.localeCompare(b2.bron)),
   };
 }
 

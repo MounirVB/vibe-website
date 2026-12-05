@@ -107,6 +107,15 @@ export const REGEL = {
   AFGELEIDE_BIJGEWERKT: 'AFGELEIDE_BIJGEWERKT',
   AFGELEIDE_MISLUKT: 'AFGELEIDE_MISLUKT',
   AFGELEIDE_VERWORPEN: 'AFGELEIDE_VERWORPEN',
+  /* DE HERBOUWKETEN VAN §35, drie soorten en niet één. `AFHANKELIJKEN`
+     hierboven is het PLAN; deze drie zijn de UITVOERING ervan, en zij staan
+     los omdat een gemeld plan jarenlang voor een uitvoering is doorgegaan.
+     GEWEIGERD is nadrukkelijk geen MISLUKT: het eerste is een grens die werkt
+     (een publicatiestap hoort bij een mens), het tweede is een stap die
+     draaide en fout ging — of die gegevens wegnam en is teruggedraaid. */
+  HERBOUW_UITGEVOERD: 'HERBOUW_UITGEVOERD',
+  HERBOUW_GEWEIGERD: 'HERBOUW_GEWEIGERD',
+  HERBOUW_MISLUKT: 'HERBOUW_MISLUKT',
   HERSTEL_WEESSTAGE: 'HERSTEL_WEESSTAGE',
   HERSTEL_TAAK: 'HERSTEL_TAAK',
   HERSTEL_TERUGVAL: 'HERSTEL_TERUGVAL',
