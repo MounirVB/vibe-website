@@ -24,6 +24,7 @@
       ongeluk als 'geleverd' geldt terwijl er niets is verzonden.
    ========================================================================== */
 import { createHash } from 'node:crypto';
+import { staatAan, weigering } from '../../scripts/vlaggen.mjs';
 
 const VAN = process.env.MAIL_VAN || 'Vibe Energy <no-reply@vibeenergy.nl>';
 const SALES = 'sales@vibeenergy.nl'; // vast, niet overschrijfbaar vanuit een verzoek
@@ -130,12 +131,39 @@ async function verstuurViaResend({ aan, van, antwoordNaar, onderwerp, html, teks
  * @param {{modus?: 'test'|'live', verstuur?: Function}} opties
  *   modus 'test' verstuurt NIETS en legt alles vast in `verzonden`.
  */
+/* ============================================================================
+   DE VLAG `email` — §57, ONDERDEEL VIJF
+   ----------------------------------------------------------------------------
+   DRIE MODI EN NIET TWEE. `test` legt vast en verstuurt niets; `live`
+   verstuurt; en `uit` doet geen van beide. Dat derde is wat §57 vraagt: een
+   onderdeel dat onafhankelijk te DEACTIVEREN is. Zonder die stand was de
+   enige manier om e-mail uit te zetten `MAIL_MODUS` níet op live zetten — en
+   dat is de standaard, dus geen schakelaar maar een afwezigheid.
+
+   DE VLAG STAAT VÓÓR DE MODUS EN VERVANGT HAAR NIET. `MAIL_MODUS=live` met
+   `VLAG_EMAIL=uit` verstuurt niets. Omgekeerd verstuurt `VLAG_EMAIL=aan`
+   zonder `MAIL_MODUS=live` ook niets: twee poorten in serie, en de buitenste
+   is centraal te lezen. Dat is met opzet, want een vlag die een bestaande,
+   getoetste poort vervangt zou de zwakste van de twee worden.
+
+   `uit` LEGT OOK NIETS VAST, en dat is het verschil met `test`. Een bericht
+   in `verzonden` is bewijs dat de keten hem heeft aangeboden; een
+   uitgeschakelde adapter heeft nooit iets aangeboden gekregen om vast te
+   leggen. Een lijst die wel vult, zou een keten die niets doet laten lijken
+   op een keten die alles doet behalve versturen.
+   ========================================================================== */
+export const MODUS_UIT = 'uit';
+
 export function maakMailadapter({ modus, verstuur } = {}) {
-  const gekozen = modus || (process.env.MAIL_MODUS === 'live' ? 'live' : 'test');
+  const gevraagd = modus || (process.env.MAIL_MODUS === 'live' ? 'live' : 'test');
+  const gekozen = staatAan('email') ? gevraagd : MODUS_UIT;
   const verzonden = [];
   const versturen = verstuur || (gekozen === 'live' ? verstuurViaResend : null);
 
   async function doe(bericht, ontvanger, idempotentie) {
+    if (gekozen === MODUS_UIT) {
+      return { ok: false, adapter: MODUS_UIT, fout: 'vlag_uit', waarom: weigering('email') };
+    }
     if (gekozen !== 'live') {
       verzonden.push({ ...bericht, aan: ontvanger, idempotentie, tijd: new Date().toISOString() });
       return { ok: true, adapter: 'test', id: `test-${verzonden.length}` };

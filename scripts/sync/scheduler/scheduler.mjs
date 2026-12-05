@@ -130,6 +130,7 @@ import { tempoper } from './tempo.mjs';
 import { taakregister, foutsoortVan, OPHAALSOORT, taaksleutelVan } from './taken.mjs';
 import { draaiLagen, bronnamenUitDataset } from './lagen.mjs';
 import * as P from './profielen.mjs';
+import { staatAan, weigering } from '../../vlaggen.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -527,6 +528,38 @@ export async function draaiCyclus({
     standaard: { per_minuut: 30 },
     perBron: Object.fromEntries(Object.values(reg).map((d) => [taaksleutelVan(d), d.tempo || { per_minuut: 30 }])),
   });
+
+  /* ====================================================================
+     DE VLAG `automatische_synchronisatie` — §57, ONDERDEEL ELF
+     --------------------------------------------------------------------
+     VÓÓR HET SLOT, en dat is geen plaatsingsdetail. Een cyclus die het slot
+     neemt en daarna weigert, houdt een slot vast dat een andere sessie nodig
+     had, en `herstel()` verklaart intussen elke gestageerde taak een wees.
+     Een vlag die uit staat hoort niets aan te raken.
+
+     ALLEEN BIJ `echt: true`, en dat is de koppeling die hier wordt gemeten.
+     `echt` bepaalt of `taakregister({ echtOphalen: echt })` werkelijk naar
+     buiten gaat; met `echt: false` bevraagt een cyclus geen enkele derde en
+     is er niets om te voorkomen. Zo blijft elke droge cyclus in de suite
+     draaien — gemeten: nul toetsen onder scripts/sync geven `echt: true` mee
+     — terwijl de vlag precies dekt waar §57 over gaat: verkeer naar bronnen
+     van derden dat aan staat omdat niemand het heeft uitgezet.
+
+     HET OORDEEL KOMT UIT `verslagZonderCyclus()` EN IS GEEN NIEUWE WAARDE.
+     Dezelfde weg als een niet-genomen slot: oordeel FAIL met de reden in het
+     verslag, en `verslag.gedraaid` op false voor wie de twee gevallen wil
+     scheiden. Een derde oordeelswaarde invoeren zou vier bestaande lezers
+     breken die alleen PASS en FAIL kennen.
+     ==================================================================== */
+  if (echt && !staatAan('automatische_synchronisatie')) {
+    const waarom = weigering('automatische_synchronisatie');
+    log(`cyclus ${cyclusId} draait NIET: ${waarom}`);
+    return verslagZonderCyclus({
+      o, cyclusId, echt, gestart, grenzen, tp, nu, trigger,
+      slot: { gehouden: false, reden: 'VLAG_UIT', waarom, houder: null },
+      waarom,
+    });
+  }
 
   /* ====================================================================
      STAP 0 · HET SLOT, EN HIJ STAAT VÓÓR `herstel()`.

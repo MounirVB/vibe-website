@@ -31,6 +31,7 @@ import { createHash } from 'node:crypto';
 import { LEADSTATUS, HERKOMSTKLASSE } from '../../scripts/rapport/contracten.mjs';
 import { GEGEVENS, VORM } from '../../scripts/rapport/niveaus.mjs';
 import { magOvergaan } from '../rapport/leadmapping.js';
+import { staatAan, weigering } from '../../scripts/vlaggen.mjs';
 
 const EINDPUNT = process.env.LEAD_EINDPUNT || 'https://dashboard.vibeenergy.nl/api/public/site/lead';
 const SITE = process.env.LEAD_SITE || 'vibe';
@@ -578,8 +579,28 @@ async function verstuurStatusEcht(verzoek, idempotentie) {
  *   dezelfde functie: een geïsoleerde omgeving die één weigerende verzendweg
  *   meegeeft, sluit daarmee ook de statusdoorgifte af en niet alleen de helft.
  */
+/* ============================================================================
+   DE VLAG `crm` — §57, ONDERDEEL VIER
+   ----------------------------------------------------------------------------
+   Dezelfde vorm als in `api/adapters/mail.js`, en met opzet dezelfde: drie
+   modi (`test`, `live`, `uit`) in plaats van twee, de vlag VÓÓR `CRM_MODUS` en
+   niet in de plaats ervan, en `uit` dat ook niets VASTLEGT. Een rij in
+   `geregistreerd` is bewijs dat de keten een lead heeft aangeboden; een
+   uitgeschakelde adapter heeft nooit iets aangeboden gekregen.
+
+   WAAROM DE WEIGERING LANGS `boek()` GAAT. Die functie is de enige plek die
+   boekt, voor beide modi, en zij zet een afgekeurde poging in `afgekeurd` —
+   zonder persoonsgegeven, met het rapport_id en de reden. Een weigering die
+   dat pad overslaat zou onzichtbaar zijn: `/api/intern/beheer/overzicht` leest
+   precies die lijst om te kunnen zeggen OF er een poging was en waarom zij is
+   afgekeurd, in plaats van alleen 'geen'. Daarom weigert `uit` met reden
+   `vlag_uit` dóór `boek()` heen.
+   ========================================================================== */
+export const CRM_MODUS_UIT = 'uit';
+
 export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
-  const gekozen = modus || (process.env.CRM_MODUS === 'live' ? 'live' : 'test');
+  const gevraagd = modus || (process.env.CRM_MODUS === 'live' ? 'live' : 'test');
+  const gekozen = staatAan('crm') ? gevraagd : CRM_MODUS_UIT;
   /* ==========================================================================
      TWEE LIJSTEN, EN DAT IS DE HELE BEVINDING 19
      --------------------------------------------------------------------------
@@ -706,6 +727,18 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
     const leadId = leadIds.has(rapport_id) ? leadIds.get(rapport_id) : null;
     const idem = doorgifteSleutelVoor(rapport_id, naar);
 
+    /* DE VLAG GELDT OOK VOOR DE STATUSDOORGIFTE. Zij is de tweede weg naar
+       buiten in deze adapter; een vlag die alleen `registreer()` dekt zou een
+       CRM dat 'uit' heet nog steeds statusverzoeken laten versturen. */
+    if (gekozen === CRM_MODUS_UIT) {
+      const uit = { ok: false, adapter: CRM_MODUS_UIT, verstuurd: false, waarom: weigering('crm') };
+      doorgiftes.push({
+        rapport_id, leadId, van: van ?? null, naar, idempotentie: idem,
+        uitkomst: uit, verzoek: null, tijd: new Date().toISOString(),
+      });
+      return uit;
+    }
+
     /* DEZELFDE FASE TWEE KEER DOORGEVEN IS ÉÉN DOORGIFTE. `magOvergaan()` staat
        blijven staan toe (`j <= i + 1`), dus zonder deze grendel zou een tweede
        aanroep met dezelfde fase een tweede verzoek naar buiten sturen. */
@@ -789,6 +822,14 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
       const eerder = bevestigdPerSleutel.get(idem);
       if (eerder) {
         return { ...eerder, adapter: gekozen, id: eerder.leadId, herhaling: true };
+      }
+
+      /* DE VLAG, NA DE IDEMPOTENTIE EN VÓÓR ELKE VERZENDWEG. Na de
+         idempotentie, omdat een al bevestigde lead een FEIT is dat niet
+         verdwijnt doordat iemand de vlag omzet; vóór de verzendweg, omdat
+         `uit` betekent dat er niets naar buiten gaat. */
+      if (gekozen === CRM_MODUS_UIT) {
+        return boek(lead, verzoek, idem, { ok: false, waarom: weigering('crm') }, CRM_MODUS_UIT);
       }
 
       if (gekozen !== 'live') {

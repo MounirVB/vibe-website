@@ -36,6 +36,7 @@ import { laad as laadIntegratiestaat } from './integratiestaat.js';
 import { KLASSEVOLGORDE, KLASSELABEL } from '../../scripts/rapport/kansen/assen.mjs';
 import * as netbeheerders from '../../scripts/rapport/netbeheerder-intelligence.mjs';
 import { laadTerreinregister, samenvatting as terreinsamenvatting } from '../../scripts/rapport/bedrijventerreinen/index.mjs';
+import { alleStanden, staatAan, weigering } from '../../scripts/vlaggen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 /** De wortel van de repository, vanaf dit bestand geteld. */
@@ -85,6 +86,24 @@ function leesSleutel(req) {
  */
 export function sleutelgrendel(sleutel = sleutelUitOmgeving()) {
   return (req, res, next) => {
+    /* ======================================================================
+       DE VLAG `dashboardfunctionaliteit` — §57, ONDERDEEL TWAALF
+       ----------------------------------------------------------------------
+       HIER EN NIET BIJ ELKE ROUTE APART. Deze grendel is al de enige plek
+       waarlangs élke interne beheerroute binnenkomt: dit bestand gebruikt
+       hem op `routes.use()`, en `api/server.js` en `scripts/dev-server.mjs`
+       zetten hem er apart voor `intern-niveaus.js` bij — want
+       `app.use(pad, router)` neemt de middleware van een andere router op
+       dat pad niet over, en dat gat is eerder gemeten en gedicht. Eén vlag
+       op één grendel dekt daarmee alle elf interne paden.
+
+       503 EN NIET 401, om dezelfde reden als bij een ontbrekende sleutel:
+       er is niets mis met het verzoek, de opstelling is zo ingericht. En de
+       melding noemt de variabele, zodat een beheerder niet hoeft te raden
+       welke van de twee redenen het is. ============================== */
+    if (!staatAan('dashboardfunctionaliteit')) {
+      return res.status(503).json({ ok: false, waarom: weigering('dashboardfunctionaliteit') });
+    }
     if (!sleutel) {
       return res.status(503).json({
         ok: false,
@@ -645,13 +664,59 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
          ================================================================== */
       onderdeelUitBestand({
         sleutel: 'seo_publicatiekandidaten',
-        naam: 'SEO-publicatiekandidaten',
-        paragraaf: '§40',
+        naam: 'SEO-publicatiebeheer',
+        paragraaf: '§40 · §57 SEO-publicatiebatches',
         pad: 'data/seo/publicatiebesluit.json',
         meet: () => {
           const b = leesJson('data/seo/publicatiebesluit.json');
           const vrij = b.vrijgegeven && typeof b.vrijgegeven === 'object' ? Object.keys(b.vrijgegeven) : [];
+          /* ================================================================
+             TWEE GETALLEN EN NIET EEN, EN DAT IS HET VERSCHIL TUSSEN
+             BEREIKBAAR EN BRUIKBAAR.
+             ----------------------------------------------------------------
+             Dit onderdeel meldde alleen `vrijgegeven: 327` — het aantal
+             BESLUITEN in het bestand. Dat is niet de vraag die een beheerder
+             stelt. Die vraag is: hoeveel routes zijn er VANDAAG werkelijk
+             vrij, en zo niet, waarom niet. Sinds de centrale vlag
+             `seo_publicatiebatches` bestaat, kunnen die twee uiteenlopen — en
+             een scherm dat alleen het eerste toont, meldt 327 vrijgegeven
+             pagina's terwijl er geen enkele vrij is.
+
+             EN HET IS DRIETALLIG, OM EEN GEMETEN REDEN. Vrijgave vraagt DRIE
+             voorwaarden: een regel van een mens, de stand INDEX in
+             data/seo/routes.json, en de centrale vlag. Deze route kan er twee
+             van zien. `data/seo/routes.json` valt BUITEN de insluitlijst van
+             docs/strategisch-dossier/api-bouwcontract.md, en gemeten met
+             `node scripts/release/apibouwpoort.mjs` maakt het importeren van
+             scripts/seo/pseo/besluit.mjs hier die poort ROOD op vijf
+             datapaden: plaatsresolutie.json, provincies.json,
+             paginaclassificatie.json, routes.json en vlaggen.json. Die poort
+             heeft gelijk — in de uitgeleverde API-boom liggen die bestanden
+             niet — en dat contract valt buiten het eigendom van deze stroom.
+
+             DUS: `false` is ZEKER en `null` is NIET GEMETEN. Staat de vlag
+             uit, dan is er geen enkele route vrij en dat is hier met
+             zekerheid te zeggen: de vlag is de buitenste van de drie
+             voorwaarden. Staat zij aan, dan hangt het antwoord aan een
+             register dat deze route niet mag lezen, en dan staat er `null`
+             met de reden erbij — niet 327, en niet 0.
+             ============================================================== */
+          const seoVlag = alleStanden().vlaggen.find((x) => x.sleutel === 'seo_publicatiebatches');
+          const vlagAan = seoVlag ? seoVlag.aan : null;
           return {
+            besluiten_in_bestand: vrij.length,
+            vandaag_vrijgegeven: vlagAan === false ? 0 : null,
+            centrale_vlag: seoVlag ? { sleutel: seoVlag.sleutel, aan: seoVlag.aan, omgeving: seoVlag.omgeving } : null,
+            waarom_geblokkeerd: vlagAan === false ? weigering('seo_publicatiebatches') : null,
+            vandaag_vrijgegeven_niet_gemeten: vlagAan === false ? null
+              : 'de derde voorwaarde (stand INDEX in data/seo/routes.json) is in de uitgeleverde '
+                + 'API-boom niet te lezen; dat bestand valt buiten de insluitlijst van het '
+                + 'api-bouwcontract. Draai `node scripts/seo/pseo/cli.mjs` of lees '
+                + '`isVrijgegeven()` in scripts/seo/pseo/besluit.mjs voor het volledige antwoord.',
+            /* DE OUDE SLEUTEL BLIJFT STAAN. §5 verbiedt het weghalen van
+               bestaande functionaliteit, en een lezer die op `vrijgegeven`
+               telt hoort niet stil `undefined` te krijgen. Hij betekent wat
+               hij altijd betekende: het aantal besluiten in het bestand. */
             vrijgegeven: vrij.length,
             vastgehouden_reden: typeof b.vastgehouden?.reden === 'string'
               ? b.vastgehouden.reden.slice(0, 200) : null,
@@ -675,15 +740,40 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
       onderdeelUitBestand({
         sleutel: 'authority_producten',
         naam: 'Authority-producten',
-        paragraaf: '§40',
+        paragraaf: '§40 · §57 Authority-producten',
         pad: 'scripts/authority/data/vertalingen.json',
         meet: () => {
           const v = leesJson('scripts/authority/data/vertalingen.json');
+          /* ================================================================
+             DE UITGIFTEBESLISSING ERBIJ, EN NIET DE UITGIFTE ZELF.
+             ----------------------------------------------------------------
+             Dit onderdeel meldde uitsluitend de grootte van het
+             vertalingenregister, met de eerlijke aantekening dat dat geen
+             voorraad uitgegeven producten is. Die aantekening blijft staan.
+             Wat eraan ontbrak, is de vraag die een beheerder stelt: MAG er
+             vandaag iets uitgegeven worden, en zo niet, waarom niet.
+
+             DIE VRAAG IS NU TE BEANTWOORDEN ZONDER IETS UIT TE GEVEN, en dat
+             is precies waarom de vlag `authority_producten` op het SCHRIJVEN
+             zit en niet op het bouwen — zie de kop bij `draai()` in
+             scripts/authority/maak-producten.mjs. Een leesroute die de
+             poorten zou moeten draaien om dit te weten, zou de uitgifte
+             moeten draaien, en dat mag een GET nooit.
+
+             ER WORDT HIER DUS NIETS GEBOUWD. Alleen de vlagstand, die een
+             besluit is en geen meting van de producten. Wie wil weten of de
+             poorten groen staan, draait `npm run authority:producten` — dat
+             bouwt, rendert en toetst zonder de schijf aan te raken.
+             ============================================================== */
+          const vlag = alleStanden().vlaggen.find((x) => x.sleutel === 'authority_producten');
           return {
             vertalingen: (v.vertalingen || []).length,
             versie: v.versie ?? null,
             opgehaald: v.opgehaald || null,
             periode: typeof v.periode === 'string' ? v.periode : null,
+            uitgifte_toegestaan: vlag ? vlag.aan : null,
+            uitgifte_vlag: vlag ? vlag.omgeving : null,
+            uitgifte_waarom: vlag && !vlag.aan ? weigering('authority_producten') : null,
             dit_is: 'het vertalingenregister dat de producten voedt, niet een voorraad '
               + 'uitgegeven producten: die worden bij elke publicatie opnieuw gebouwd',
           };
@@ -733,6 +823,152 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
         'De onderdelen van §40 en §41 die uit een LOKAAL register komen. Wat hier op niet-gemeten '
         + 'staat, is daarmee niet afwezig in het platform: het heeft in deze werkboom geen register '
         + 'om uit te lezen, en de reden staat erbij.',
+    });
+  });
+
+  /* ========================================================================
+     DE TWAALF FEATURE FLAGS VAN §57 — PRODUCTIECONFIGURATIE OP HET SCHERM
+     ------------------------------------------------------------------------
+     WAAROM DIT OP HET DASHBOARD HOORT EN NIET ALLEEN IN DE OMGEVING. §40
+     noemt 'Productieconfiguratie' als een van de negentien onderdelen, en §57
+     maakt twaalf onderdelen onafhankelijk activeerbaar. Een schakelaar die
+     alleen in de omgeving van een proces bestaat, is bij een storing niet te
+     lezen: dan is de eerste vraag "staat dit onderdeel wel aan", en die hoort
+     een beheerder te kunnen beantwoorden zonder op de machine te komen.
+
+     ER GAAT GEEN SLEUTELWAARDE MEE. `alleStanden()` draagt per vlag de NAAM
+     van de variabele en zijn STAND, nooit de waarde van iets anders. Dezelfde
+     regel als in de bronnentabel, die per bron alleen meldt OF het secret
+     aanwezig is.
+
+     DRIE AFGELEIDE LIJSTEN, en elke lijst bestaat omdat zij een andere vraag
+     beantwoordt. `afwijkend` is wat er in DEZE opstelling anders staat dan het
+     register voorschrijft — bij een storing de eerste vraag. `publiek_en_aan`
+     is de enige lijst die een WAARSCHUWING is: een publiek werkende vlag die
+     aan staat, is een bewuste keuze en hoort als zodanig zichtbaar te zijn.
+     `onleesbaar` zijn de variabelen waar een onleesbare waarde in stond; dat
+     is een typefout in de inrichting en geen stand, en de twee mogen niet op
+     één hoop.
+     ======================================================================== */
+  routes.get('/vlaggen', (_req, res) => {
+    const standen = alleStanden();
+    res.json({
+      ok: true,
+      gemeten_op: new Date().toISOString(),
+      ...standen,
+      toelichting:
+        'De twaalf onafhankelijk activeerbare onderdelen van §57. `bron` zegt waar de stand vandaan '
+        + 'komt: `omgeving` bij een leesbare waarde, `standaard` bij afwezigheid, en '
+        + '`standaard_na_afwijzing` wanneer er een onleesbare waarde stond — dat laatste is een '
+        + 'inrichtingsfout en geen besluit. Een publiek werkende vlag staat standaard UIT; dat is '
+        + 'een invariant van het register en geen afspraak.',
+    });
+  });
+
+  /* ========================================================================
+     DE SYNCHRONISATIELAAG — HET GAT G-4f531efe, GEMETEN EN GEDICHT
+     ------------------------------------------------------------------------
+     WAT ER STOND. `scripts/sync/scheduler/lagen.mjs` berekent per cyclus de
+     volledige operationele staat en schrijft hem naar `dashboardstaat.json`
+     naast `integratiestaat.json`. De kop van dat bestand zegt het zelf, op
+     regel 440: "DIT BESTAND IS GEEN API-ROUTE, en dat is het overgebleven gat.
+     Er wordt niets in `api/` geschreven: in deze werkboom werken meerdere
+     sessies tegelijk en een route toevoegen is hun werk." Het gatenregister
+     houdt dat vast als G-4f531efe: "geen route en geen scherm leest dat
+     bestand". Dit is die route.
+
+     ER WORDT NIETS OPNIEUW GEREKEND, en dat is de hele reden dat deze route
+     zo kort is. De scheduler heeft de staat al bepaald op het moment dat hij
+     hem kon bepalen — tijdens de cyclus, met de ladder en de integratiestaat
+     in de hand. Een tweede telling hier zou van de stand NA de cyclus uitgaan
+     en dus een ander moment meten; dat is in deze repository drie keer de
+     oorzaak geweest van twee cijfers die hetzelfde heetten.
+
+     DE KOPPELING WORDT GEMETEN EN NIET DE OMGEVING. `.sync/` staat in
+     .gitignore, dus een verse werkboom heeft geen werkmap. Dan meldt deze
+     route `gemeten: false` met het pad en de reden erbij — niet nul cycli, en
+     niet een route die omvalt. 'er heeft nooit een cyclus gedraaid' en 'er is
+     geen werkmap in deze werkboom' zijn twee verschillende mededelingen, en
+     alleen de tweede vraagt een `grondleg`.
+
+     DE WERKMAP KOMT UIT DEZELFDE VARIABELE ALS BIJ DE SCHEDULER.
+     `SYNC_WERKMAP`, met `<wortel>/.sync` als standaard — letterlijk
+     `STANDAARD_WERKMAP` uit scripts/sync/scheduler/opslag.mjs. Een eigen
+     standaard hier zou een route opleveren die een andere map leest dan de
+     laag die erin schrijft.
+     ======================================================================== */
+  routes.get('/synchronisaties', (_req, res) => {
+    const werkmap = process.env.SYNC_WERKMAP || join(WORTEL, '.sync');
+    const pad = join(werkmap, 'dashboardstaat.json');
+    /* DE VLAG STAAT IN ELK ANTWOORD EN NIET ALLEEN IN HET GEMETEN GEVAL, en dat
+       is geen opmaak. 'er is geen momentopname' en 'de automatische
+       synchronisatie staat uit' zijn twee verschillende mededelingen, en in een
+       verse opstelling zijn ze BEIDE waar — dan hoort een beheerder de tweede
+       te zien, want die verklaart de eerste. Gemeten in een echte browser: zonder
+       dit veld begon de sectie met 'niet gemeten' en stond de vlag er nergens. */
+    const vlagstand = (() => {
+      const v = alleStanden().vlaggen.find((x) => x.sleutel === 'automatische_synchronisatie');
+      return v ? { sleutel: v.sleutel, aan: v.aan, bron: v.bron, omgeving: v.omgeving } : null;
+    })();
+
+    const antwoord = (extra) => res.json({
+      ok: true,
+      gemeten_op: new Date().toISOString(),
+      werkmap,
+      bron: pad,
+      vlag: vlagstand,
+      toelichting:
+        'De momentopname die de scheduler per cyclus schrijft (scripts/sync/scheduler/lagen.mjs · '
+        + 'werkDashboardstatussenBij). Deze route rekent niets opnieuw: een tweede telling zou een '
+        + 'ander moment meten dan de cyclus zelf. `bevestigd` is het tijdstip van die cyclus en '
+        + 'niet van dit verzoek.',
+      ...extra,
+    });
+
+    if (!existsSync(pad)) {
+      return antwoord({
+        gemeten: false,
+        staat: null,
+        waarom: `'${pad}' bestaat niet. De synchronisatielaag heeft in deze opstelling nog geen `
+          + 'cyclus geschreven, of de werkmap staat elders — `.sync/` valt buiten versiebeheer, dus '
+          + 'een verse werkboom heeft er geen. Draai `node scripts/sync/scheduler/cli.mjs grondleg` '
+          + 'en daarna een cyclus.',
+      });
+    }
+
+    let staat;
+    try {
+      staat = JSON.parse(readFileSync(pad, 'utf8'));
+    } catch (e) {
+      return antwoord({
+        gemeten: false,
+        staat: null,
+        waarom: `'${pad}' is niet te lezen: ${e.message}`,
+      });
+    }
+
+    /* DE PROJECTIE IS SMAL EN MET OPZET. De momentopname draagt ook
+       `bronversies` — een hash per bron — en die hoort niet op een scherm: hij
+       is 25 regels lang en zegt een lezer niets. Wat hier doorkomt, is wat een
+       beheerder tot actie brengt. */
+    const s = staat.synchronisatie || {};
+    return antwoord({
+      gemeten: true,
+      waarom: null,
+      staat: {
+        bevestigd: staat.bevestigd || null,
+        hash: staat.hash || null,
+        laatste_cyclus: s.laatste_cyclus || null,
+        volgende_synchronisatie: s.volgende_synchronisatie || null,
+        taken_per_status: s.taken_per_status || null,
+        onderbroken: s.onderbroken ?? null,
+        dode_letters: Array.isArray(s.dode_letters) ? s.dode_letters : null,
+        bronnen: staat.bronnen || null,
+        geografie: staat.geografie || null,
+        seo_kandidaten: staat.seo_kandidaten || null,
+        authority_producten: staat.authority_producten || null,
+        rapportageprofielen: staat.rapportageprofielen || null,
+      },
     });
   });
 

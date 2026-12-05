@@ -409,9 +409,19 @@ export const CLASSIFICATIE = {
     },
   },
   'PROD-02': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'negen van de twaalf genoemde onderdelen hebben nog geen eigen feature flag',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond was juist en is weggenomen — negen van de twaalf onderdelen '
+      + 'van §57 hadden geen eigen vlag, en die negen zijn gebouwd. scripts/vlaggen.mjs draagt alle '
+      + 'twaalf; elke vlag is aan en uit gezet op dezelfde invoer en gaf twaalf keer een gemeten '
+      + 'verschil. De acceptatie — onbedoelde publieke activering is niet mogelijk — is een '
+      + 'INVARIANT geworden en geen afspraak: valideerRegister() weigert een vlag met publiek: true '
+      + 'en standaard: true, en die validatie draait bij het laden van de module.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/test/vlaggen.test.mjs 20/20 en '
+      + 'api/test/beheer-vlaggen-en-synchronisaties.test.mjs 16/16, plus drie negatieve proeven: '
+      + 'de vlagcontrole uit conversiepropositie.mjs halen maakt de suite 19/1, de invariant '
+      + 'schenden laat de module niet laden (0/1), en de `||`-fout terugzetten maakt hem 13/7',
   },
   'ACC-04': {
     reden: 'ACCEPTATIE',

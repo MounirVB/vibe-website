@@ -580,6 +580,193 @@
     if (o.toelichting) vak.appendChild(el('p', 'bh-lead', o.toelichting));
   }
 
+  /* ==========================================================================
+     DE TWAALF FEATURE FLAGS VAN §57
+     --------------------------------------------------------------------------
+     WAAROM OP DIT SCHERM. §57 maakt twaalf onderdelen onafhankelijk
+     activeerbaar; §40 noemt 'Productieconfiguratie' als een van de negentien
+     dashboardonderdelen. Een schakelaar die alleen in de omgeving van een
+     proces leeft, is bij een storing niet te lezen — en dan is de eerste vraag
+     "staat dit onderdeel wel aan".
+
+     DIT SCHERM SCHAKELT NIET. Er staat met opzet geen knop bij: een vlag die
+     een onderdeel van het platform aan of uit zet, hoort bij de INRICHTING van
+     een omgeving en niet bij een sessie in een browser. Wie hem omzet, zet de
+     omgevingsvariabele en herstart het proces — dan staat de keuze in de
+     configuratie van die omgeving en niet in het geheugen van één server. De
+     kolom `variabele` staat er daarom bij: zij is de instructie.
+
+     DRIE MERKJES, EN ELK ERVAN IS EEN ANDERE MEDEDELING. `uit` is een stand.
+     `onleesbaar` is een typefout in de inrichting — de stand viel terug op de
+     standaard en dat is niet hetzelfde als uitgezet. `publiek en aan` is de
+     enige waarschuwing op dit paneel: een vlag die iets naar buiten brengt en
+     die aan staat, is een bewuste keuze en hoort zichtbaar te zijn.
+     ======================================================================== */
+  function tekenVlaggen(v) {
+    const vak = $('#vlaggen');
+    vak.replaceChildren();
+    const lijst = v.vlaggen || [];
+    $('#vlaggen-telling').textContent = `${nl(v.aan)} aan, ${nl(v.uit)} uit`;
+
+    /* WAT ER IN DEZE OPSTELLING ANDERS STAAT DAN HET REGISTER VOORSCHRIJFT,
+       BOVENAAN. Twaalf regels waarvan tien voorspelbaar zijn, leest niemand;
+       de afwijking is wat een beheerder zoekt. */
+    const koppen = [];
+    if ((v.publiek_en_aan || []).length) {
+      koppen.push(['Publiek EN aan', (v.publiek_en_aan || []).join(', '), 'rood']);
+    }
+    if ((v.onleesbaar || []).length) {
+      koppen.push(['Onleesbare waarde in de omgeving', (v.onleesbaar || []).join(', '), 'oranje']);
+    }
+    if ((v.afwijkend || []).length) {
+      koppen.push(['Wijkt af van de standaard', (v.afwijkend || []).join(', '), 'oranje']);
+    }
+    if (koppen.length) {
+      vak.appendChild(tabel(['Let op', 'Welke vlaggen'],
+        koppen.map(([k, w, soort]) => [merk(k, soort), w])));
+    }
+
+    vak.appendChild(tabel(
+      ['Onderdeel (§57)', 'Stand', 'Herkomst', 'Variabele', 'Wat UIT doet'],
+      lijst.map((x) => {
+        const stand = el('div', 'bh-cel-actie');
+        stand.appendChild(merk(x.aan ? 'aan' : 'uit', x.aan ? 'groen' : 'grijs'));
+        if (x.publiek) stand.appendChild(merk('publiek', x.aan ? 'rood' : 'oranje'));
+        const herkomst = x.bron === 'standaard_na_afwijzing'
+          ? 'onleesbaar — teruggevallen op de standaard'
+          : x.bron;
+        return [
+          x.onderdeel,
+          stand,
+          herkomst,
+          /* GEEN WAARDE, ALLEEN DE NAAM. Dezelfde regel als in de
+             bronnentabel, die per bron uitsluitend meldt OF het secret
+             aanwezig is. */
+          `${x.omgeving}=${x.aan ? 'aan' : 'uit'}`,
+          String(x.wat_uit_doet || '—').slice(0, 220),
+        ];
+      }),
+      { leeg: 'er zijn geen vlaggen gemeld' },
+    ));
+    if (v.toelichting) vak.appendChild(el('p', 'bh-lead', v.toelichting));
+  }
+
+  /* ==========================================================================
+     DE SYNCHRONISATIELAAG — HET GAT G-4f531efe
+     --------------------------------------------------------------------------
+     `scripts/sync/scheduler/lagen.mjs` berekende de volledige operationele
+     staat per cyclus en schreef hem naar `dashboardstaat.json`; de kop van dat
+     bestand zei zelf dat geen route en geen scherm hem las. Dit paneel is de
+     leeskant van die route.
+
+     'NIET GEMETEN' IS EEN EIGEN UITKOMST MET EEN REDEN. Nul cycli en 'er is
+     geen werkmap in deze werkboom' zijn twee verschillende mededelingen, en
+     alleen de tweede vraagt een `grondleg`.
+
+     DE VLAG STAAT ERBIJ, want zonder haar is 'de laatste cyclus is van vorige
+     week' niet te onderscheiden van 'de automatische synchronisatie staat
+     uit'. Dat tweede is een besluit en geen storing.
+     ======================================================================== */
+  function tekenSynchronisaties(s) {
+    const vak = $('#synchronisaties');
+    vak.replaceChildren();
+
+    if (s.vlag) {
+      const v = el('div', 'bh-cel-actie');
+      v.appendChild(merk(s.vlag.aan ? 'automatische synchronisatie: aan' : 'automatische synchronisatie: uit',
+        s.vlag.aan ? 'groen' : 'grijs'));
+      v.appendChild(el('span', 'bh-waarom', `${s.vlag.omgeving} — herkomst ${s.vlag.bron}`));
+      vak.appendChild(v);
+    }
+
+    if (!s.gemeten) {
+      $('#synchronisaties-telling').textContent = 'niet gemeten';
+      vak.appendChild(merk('niet gemeten', 'oranje'));
+      vak.appendChild(el('p', 'bh-waarom', s.waarom || 'geen reden opgegeven'));
+      vak.appendChild(el('p', 'bh-waarom', `gezocht in: ${s.bron || s.werkmap || '—'}`));
+      return;
+    }
+
+    const st = s.staat || {};
+    const c = st.laatste_cyclus;
+    const vol = st.volgende_synchronisatie || {};
+    $('#synchronisaties-telling').textContent = c ? `laatste cyclus ${c.oordeel || '—'}` : 'nog geen cyclus';
+
+    vak.appendChild(tabel(
+      ['Gegeven', 'Waarde'],
+      [
+        ['Momentopname bevestigd', klok(st.bevestigd)],
+        ['Laatste cyclus', c ? c.cyclus : 'nog geen cyclus geschreven'],
+        ['Oordeel', c ? c.oordeel : '—'],
+        ['Duur', c && typeof c.duur_ms === 'number' ? duur(c.duur_ms) : '—'],
+        ['Taken aangeboden', c ? nl(c.aangeboden) : '—'],
+        ['Taken mislukt', c ? nl(c.mislukt) : '—'],
+        ['Verzoeken naar buiten', c ? nl(c.verzoeken_naar_buiten) : '—'],
+        ['Overgeslagen — opgegeven', c ? nl(c.overgeslagen_opgegeven) : '—'],
+        ['Overgeslagen — wachtend', c ? nl(c.overgeslagen_wachtend) : '—'],
+        /* ONDERBROKEN TAKEN APART. Een taak op ONDERBROKEN is de handtekening
+           van een weggevallen proces, en die hoort een beheerder te zien
+           zonder de taakstaat te openen. */
+        ['Onderbroken taken', nl(st.onderbroken)],
+        ['Dode letters', st.dode_letters ? nl(st.dode_letters.length) : '—'],
+        /* ======================================================================
+           §42 'VOLGENDE GEPLANDE SYNCHRONISATIE'
+           ----------------------------------------------------------------------
+           DE EERSTVOLGENDE STAAT IN `eerstvolgende` EN NIET IN `moment`. Deze
+           regel las eerst `vol.moment`, en dat veld bestaat uitsluitend PER
+           BRON (`volgende_synchronisatie.per_bron.<bron>.moment`). Gemeten in
+           een echte browser: de rij stond daardoor op '—' terwijl de
+           momentopname een eerstvolgend moment van 1 januari 2027 voor `cbs`
+           droeg. Een veldnaam die net niet bestaat levert `undefined` op, en
+           `undefined` leest als 'niet gemeten' — precies de leesfout die dit
+           scherm elders met `jaNee()` voorkomt.
+
+           ER STAAT MET OPZET GEEN AFTELLING BIJ. Een duur verandert elke
+           milliseconde en zou deze momentopname elke cyclus een nieuwe hash
+           geven; de kop van lagen.mjs legt dat uit.
+
+           EN HET AANTAL ZONDER MOMENT STAAT ERNAAST. 'de eerstvolgende is over
+           een maand' zonder 'en zes bronnen zijn nog nooit gesynchroniseerd'
+           is een halve mededeling. */
+        ['Volgende geplande synchronisatie', vol.eerstvolgende?.moment
+          ? `${klok(vol.eerstvolgende.moment)} — ${vol.eerstvolgende.bron} (${vol.eerstvolgende.grond})`
+          : (vol.eerstvolgende_waarom || '—')],
+        ['Bronnen met een gepland moment', nl(vol.met_moment)],
+        ['Bronnen zonder moment', vol.zonder_moment
+          ? Object.entries(vol.zonder_moment).filter(([, n]) => n > 0)
+            .map(([k, n]) => `${k}: ${n}`).join(', ') || 'geen'
+          : '—'],
+        ['Herkansingsladder gelezen', jaNee(vol.ladder_gelezen)],
+      ],
+    ));
+
+    if (st.dode_letters && st.dode_letters.length) {
+      vak.appendChild(tabel(['Bron', 'Soort', 'Waarom'],
+        st.dode_letters.map((d) => [d.bron, d.soort, d.waarom || '—'])));
+    }
+
+    /* DE DRIE AFGELEIDE LAGEN. Zij staan in dezelfde momentopname en horen
+       hier: 'Gegevensdekking' en 'SEO-publicatiepoorten' van §42 komen
+       hiervandaan en bestonden op dit scherm niet. */
+    const geo = st.geografie || {};
+    const seo = st.seo_kandidaten || {};
+    const auth = st.authority_producten || {};
+    const prof = st.rapportageprofielen || {};
+    vak.appendChild(tabel(
+      ['Afgeleide laag', 'Stand'],
+      [
+        ['Geografische dekking', geo.waarom
+          || `${nl(geo.profielen)} profielen van ${nl(geo.gemeenten_in_register)} gemeenten, `
+            + `${nl(geo.zonder_profiel)} zonder profiel`],
+        ['SEO-kandidaten', seo.waarom || `${nl(seo.kandidaten)} kandidaten, ${nl(seo.indexeerbaar)} indexeerbaar`],
+        ['Authority-producten', auth.waarom || `${nl(auth.producten)} producten, poort ${auth.poort || '—'}`],
+        ['Rapportageprofielen', `${nl(prof.aangemeld)} aangemeld, ${nl(prof.berekend)} berekend, ${nl(prof.uitgegeven)} uitgegeven`],
+      ],
+    ));
+
+    if (s.toelichting) vak.appendChild(el('p', 'bh-lead', s.toelichting));
+  }
+
   /* ============================================================================
      DE COMMERCIËLE KETEN NA DE RAPPORTAGE
      ----------------------------------------------------------------------------
@@ -1051,6 +1238,14 @@
 
     await paneel('#netbeheerders', async () => {
       tekenNetbeheerders(await haal('/netbeheerders'));
+    });
+
+    await paneel('#vlaggen', async () => {
+      tekenVlaggen(await haal('/vlaggen'));
+    });
+
+    await paneel('#synchronisaties', async () => {
+      tekenSynchronisaties(await haal('/synchronisaties'));
     });
 
     await paneel('#onderdelen', async () => {

@@ -759,7 +759,23 @@ describe('I · de dekking van §40 en §41', () => {
     ['Lokale initiatieven', { onderdeel: 'initiatieven' }],
     ['Opportunity Intelligence', { scherm: /haal\('\/kansen'\)/ }],
     ['Databronnen', { scherm: /tekenBronnen/ }],
-    ['Synchronisaties', { scherm: /laatste_synchronisatie/ }],
+    /* ======================================================================
+       DIT ANKER IS AANGESCHERPT — 5 december 2026.
+       ----------------------------------------------------------------------
+       Het was `/laatste_synchronisatie/`, en dat veld is de tijdstempel per
+       BRON in de bronnentabel. Daarmee gold 'Synchronisaties' als ontsloten
+       terwijl de synchronisatieLAAG — de cyclus, haar oordeel, de dode
+       letters, de onderbroken taken, de volgende geplande cyclus — nergens op
+       het scherm stond. Precies dat hield het gatenregister vast als
+       G-4f531efe: "de volledige operationele staat wordt per cyclus berekend
+       en naar dashboardstaat.json geschreven, en geen route en geen scherm
+       leest dat bestand".
+
+       EEN ANKER DAT EEN ZWAKKER FEIT ACCEPTEERT DAN HET ONDERDEEL VRAAGT, IS
+       EEN POORT DIE NIETS MEET. Het anker is daarom de renderfunctie van de
+       nieuwe sectie; die bestaat alleen als het scherm de laag werkelijk
+       ophaalt en tekent. ================================================ */
+    ['Synchronisaties', { scherm: /tekenSynchronisaties/ }],
     ['Uitzonderingen', { scherm: /tekenUitzonderingen/ }],
     ['Licenties', { scherm: /licentie/ }],
     ['SEO-publicatiekandidaten', { onderdeel: 'seo_publicatiekandidaten' }],

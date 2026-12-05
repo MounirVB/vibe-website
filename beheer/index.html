@@ -137,6 +137,28 @@
       <div class="bh-paneel" id="netbeheerders"></div>
     </section>
 
+    <!-- de twaalf onafhankelijk activeerbare onderdelen van §57 -->
+    <section>
+      <h2>Feature flags <span class="bh-telling" id="vlaggen-telling"></span></h2>
+      <p class="bh-lead">De twaalf onderdelen die onafhankelijk van elkaar aan of uit kunnen. De kolom
+      <strong>herkomst</strong> zegt waar de stand vandaan komt: <em>omgeving</em> bij een leesbare
+      waarde, <em>standaard</em> bij afwezigheid, en <em>onleesbaar</em> wanneer er iets in de
+      variabele stond dat geen <code>aan</code> en geen <code>uit</code> is — dat laatste is een
+      typefout in de inrichting en geen besluit. Een vlag die <strong>publiek</strong> werkt, staat
+      standaard uit; staat hij aan, dan is dat een keuze en wordt hij hier gemerkt.</p>
+      <div class="bh-paneel" id="vlaggen"></div>
+    </section>
+
+    <!-- de synchronisatielaag: wat de scheduler per cyclus heeft vastgelegd -->
+    <section>
+      <h2>Synchronisaties <span class="bh-telling" id="synchronisaties-telling"></span></h2>
+      <p class="bh-lead">De momentopname die de scheduler per cyclus wegschrijft. Staat er
+      <em>niet gemeten</em>, dan is er in deze opstelling nog geen cyclus geschreven of staat de
+      werkmap elders — <code>.sync/</code> valt buiten versiebeheer, dus een verse werkboom heeft er
+      geen. Dat is iets anders dan nul cycli.</p>
+      <div class="bh-paneel" id="synchronisaties"></div>
+    </section>
+
     <!-- de overige onderdelen van §40 en §41 uit de lokale registers -->
     <section>
       <h2>Registers en configuratie <span class="bh-telling" id="onderdelen-telling"></span></h2>

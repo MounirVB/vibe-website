@@ -55,6 +55,8 @@
    erboven. Op `/energieadvies` was `#aanvraag` nodig omdat het formulier daar
    22 schermen lager stond (18.886 van 22.270 px, gemeten in Chromium).
    ========================================================================== */
+import { staatAan, weigering } from '../../vlaggen.mjs';
+
 export const BESTEMMING = { route: 'aanvraag', anker: '' };
 
 /** De termijn die wij in fase 0 kunnen nakomen zonder Report Engine. */
@@ -179,6 +181,42 @@ export const PROPOSITIE_PER_RAPPORTAGETYPE = Object.freeze({
 export function conversieVoor(soort, { kop, route, secundair }) {
   const p = PROPOSITIES[soort];
   if (!p) throw new Error(`onbekende conversiepropositie '${soort}'`);
+
+  /* ========================================================================
+     DE VLAG `conversieflow` — §57, ONDERDEEL EEN
+     ------------------------------------------------------------------------
+     HIER, OMDAT DIT DE WEG IS DIE DE PAGINA'S WERKELIJK GEBRUIKT. Deze functie
+     wordt door `scripts/seo/genereer.mjs` tweemaal aangeroepen (regel 837 en
+     1290) en levert daarmee het conversieblok van de regio- en pandpagina's.
+     De tweede weg — `conversieVoor()` in scripts/seo/conversie.mjs — draagt
+     dezelfde vlag; dat zijn twee parallelle conversiepaden, een bekend gat, en
+     een vlag die er maar één dekt zou de helft van de knoppen laten staan.
+
+     WAT UIT BETEKENT, en dit is met opzet geen leeg blok. Een pagina zonder
+     enig vervolg is voor een bezoeker een doodlopende weg; §27 verbiedt
+     plaatshouders en dit zou het omgekeerde zijn. UIT betekent: géén belofte
+     van een rapportage en géén bestemming die er een uitgeeft. De knop wijst
+     naar /contact — menselijke opvolging, zoals data/seo/vlaggen.json het zelf
+     formuleert: "wie daar landt, krijgt menselijke opvolging en geen document".
+
+     MEETBAAR AAN DRIE DINGEN, en alle drie staan in de uitvoer-HTML:
+       · de bestemming is /contact en niet /aanvraag;
+       · de parameters `van` en `p` staan er niet meer in;
+       · de tekst noemt de termijn en belooft geen document.
+     ====================================================================== */
+  if (!staatAan('conversieflow')) {
+    return {
+      kop,
+      tekst: 'Wij kijken met u mee naar wat er op deze locatie mogelijk is. Een aanvraag kost een '
+        + `minuut; u hoort ${TERMIJN_HANDMATIG} van ons.`,
+      primair: { route: 'contact', label: 'Plan een adviesgesprek' },
+      secundair,
+      /* DE REDEN REIST MEE. `conversie()` in lib/sjabloon.mjs leest dit veld
+         niet en de HTML verandert er niet door; een generator of een poort die
+         wil weten WAAROM dit blok anders is, hoeft de vlag niet zelf te lezen. */
+      vlag_uit: weigering('conversieflow'),
+    };
+  }
 
   /* De herkomst gaat als queryparameter mee. Het formulier leest hem en stuurt
      hem door als metadata, zodat de lead weet waar hij vandaan komt zonder dat
