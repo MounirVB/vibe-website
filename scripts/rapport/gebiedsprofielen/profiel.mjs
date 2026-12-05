@@ -288,28 +288,50 @@ function veldenUitMetingen(m, { peildatum }) {
   /* ---- 6 · het zonvermogen dat er al staat ---- */
   const z = m?.zon;
   if (isGetal(z?.totaal_kwp) && isGetal(z?.installaties)) {
-    const opDak = isGetal(z.veld_kwp) ? z.totaal_kwp - z.veld_kwp : null;
+    /* `veld_al_afgetrokken` IS EEN DERDE STAND EN GEEN GEMAK.
+                                                                     ·
+       Deze tak kende twee gevallen: mét `veld_kwp` (dan wordt het veldvermogen
+       hier afgetrokken) en zonder (dan zit het er nog in, en dat staat als
+       let_op bij het veld). Een SOM over gemeenteprofielen is een derde geval:
+       daar is het veldvermogen AL per gemeente afgetrokken, en het afgetrokken
+       bedrag is in de som niet meer te noemen. Zonder deze stand zou een
+       samengesteld profiel moeten kiezen tussen twee onwaarheden —
+       `veld_kwp: 0` (er stond wél vermogen op velden) of geen veld_kwp (dan
+       belooft het let_op dat het er nog in zit terwijl het eruit is). */
+    const alAfgetrokken = z.veld_al_afgetrokken === true;
+    const opDak = alAfgetrokken
+      ? z.totaal_kwp
+      : (isGetal(z.veld_kwp) ? z.totaal_kwp - z.veld_kwp : null);
     velden.zon_geinstalleerd_kwp = maakVeld('zon_geinstalleerd_kwp', {
       waarde: Math.round(opDak === null ? z.totaal_kwp : opDak),
       noemer: { geteld: z.installaties, van: z.installaties, soort: OBJECTSOORT.INSTALLATIE },
       route: 'cbs_zonnestroom',
-      methode:
-        opDak === null
+      methode: z.methode
+        || (opDak === null
           ? `post E007161 van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`
-          : `post E007161 minus A050178 (groot op veld) van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`,
+          : `post E007161 minus A050178 (groot op veld) van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`),
       herkomst: HERKOMST.VASTGESTELD_FEIT,
       peildatum: z.peildatum || peildatum,
-      let_op:
-        opDak === null
+      /* DE AANROEPER MAG DIT VOORBEHOUD OVERSCHRIJVEN, en dat is nodig voor
+         een SOM: daar is het veldvermogen in sommige delen afgetrokken en in
+         andere niet, en alleen de aanroeper weet in hoeveel. Zonder deze
+         opening zou een samengesteld profiel moeten kiezen tussen "het zit er
+         nog in" en "het is eruit", en beide zijn dan onwaar. */
+      let_op: z.let_op
+        || (opDak === null
           ? 'LET OP: hier zit vermogen op VELDEN in. Gemeten voor Arnhem 2025: 12.898 van de ' +
             '122.408 kWp stond op een veld en niet op een dak.'
-          : null,
+          : (alAfgetrokken
+            ? 'het vermogen op VELDEN is per deelgebied al afgetrokken; dit is het vermogen op ' +
+              'daken. Het afgetrokken bedrag is in deze som niet meer per deelgebied te noemen.'
+            : null)),
     });
     velden.zon_installaties = maakVeld('zon_installaties', {
       waarde: z.installaties,
       noemer: { geteld: z.installaties, van: z.installaties, soort: OBJECTSOORT.INSTALLATIE },
       route: 'cbs_zonnestroom',
-      methode: `post E007161 van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`,
+      methode: z.methode_installaties
+        || `post E007161 van CBS 85005NED${z.periode ? `, periode ${z.periode}` : ''}`,
       herkomst: HERKOMST.VASTGESTELD_FEIT,
       peildatum: z.peildatum || peildatum,
     });
@@ -866,12 +888,52 @@ export function voegProfielenSamen(profielen, { gebied, aandeelVan = null, peild
       });
       continue;
     }
+    /* ======================================================================
+       DE METHODE VAN EEN SOM IS NIET DE METHODE VAN HET EERSTE DEEL
+       ----------------------------------------------------------------------
+       Hier stond `delen[0].methode`, en dat was een GEMETEN defect en geen
+       slordigheid. Gemeten op 5 december 2026 over de 342 gemeenteprofielen:
+       `zon_geinstalleerd_kwp` is op TWEE manieren bepaald —
+
+         102x  post E007161 minus A050178 (groot op veld) van CBS 85005NED
+         240x  post E007161 van CBS 85005NED
+
+       — en dat verschil is inhoudelijk: in die 240 zit vermogen op VELDEN er
+       nog in. Een som die de methode van het eerste deel opschrijft, belooft
+       dus voor 240 van de 342 delen iets anders dan er is gebeurd. Welk deel
+       als eerste in de lijst staat, bepaalt dan wat er in het profiel komt te
+       staan — en dat is de gevaarlijkste vorm van een fout: de uitkomst hangt
+       af van de sorteerorde.
+
+       DAAROM DRAGEN DE SOMMEN HUN METHODEN ALLE, met de telling erbij, en
+       `methode_eenduidig` zegt of het er één was. Dat laatste is wat een
+       aanroeper nodig heeft om te beslissen of hij een voorbehoud moet
+       opschrijven; zie `somNaarMetingen()` in samenstelling.mjs.
+       ====================================================================== */
+    const perMethode = new Map();
+    for (const d of delen) perMethode.set(d.methode, (perMethode.get(d.methode) || 0) + 1);
+    const methoden = [...perMethode.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([methode, aantal]) => ({ methode, aantal }));
+    const kop = `som over ${lijst.length} ${lijst[0].gebied.soort}profielen`;
+
+    const perRoute = new Set(delen.map((d) => d.route));
     metingen[sleutel] = {
       waarde: delen.reduce((s, x) => s + x.waarde, 0),
       geteld: delen.reduce((s, x) => s + x.noemer.geteld, 0),
       van: delen.reduce((s, x) => s + x.noemer.van, 0),
       route: delen[0].route,
-      methode: `som over ${lijst.length} ${lijst[0].gebied.soort}profielen; per gebied: ${delen[0].methode}`,
+      /* EEN SOM OVER TWEE ROUTES IS OOK EEN FEIT DAT MEE MOET. `route` kan er
+         maar één zijn (het veldenboek eist een bekende route), dus staat de
+         lijst ernaast in plaats van dat de tweede route verdwijnt. */
+      routes: [...perRoute],
+      route_eenduidig: perRoute.size === 1,
+      methode: methoden.length === 1
+        ? `${kop}; per gebied: ${methoden[0].methode}`
+        : `${kop}; de delen zijn op ${methoden.length} manieren bepaald: `
+          + methoden.map((m) => `${m.methode} (${m.aantal}x)`).join('; '),
+      methoden,
+      methode_eenduidig: methoden.length === 1,
     };
   }
   nietSamengevoegd.push({

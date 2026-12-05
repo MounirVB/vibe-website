@@ -1,0 +1,312 @@
+{
+ "profielversie": 2,
+ "gebied": {
+  "soort": "netgebied",
+  "identificatie": "Westland",
+  "identificatie_jaargang": null,
+  "naam": "Westland Infra Netbeheer B.V.",
+  "jaargang": null,
+  "sleutel": "netgebied:Westland",
+  "ouder": null
+ },
+ "peildatum": "2026-12-02",
+ "velden": {
+  "panden_totaal": {
+   "vervallen": false,
+   "sleutel": "panden_totaal",
+   "titel": "Panden in dit gebied",
+   "waarde": 84511,
+   "eenheid": "panden",
+   "noemer": {
+    "geteld": 84511,
+    "van": 84511,
+    "soort": "PAND"
+   },
+   "dekking": "over 84.511 van de 84.511 panden (100 %)",
+   "aandeel": 1,
+   "volledig": true,
+   "route": "bag_wfs_telling",
+   "bron": "PDOK BAG WFS (bag:pand)",
+   "methode": "som over 1 gemeenteprofielen; per gebied: fes:Intersects op bag:pand, geteld met resultType=hits",
+   "herkomst": "VASTGESTELD_FEIT",
+   "peildatum": "2026-12-02",
+   "publiek": true,
+   "let_op": null
+  },
+  "grondvlak_som_m2": {
+   "vervallen": true,
+   "waarde": null,
+   "waarom": "er is geen som van de pandcontouren voor dit gebied. Die vraagt de panden zelf, en dat is een route die met het aantal panden meeschaalt."
+  },
+  "dakoppervlak_som_m2": {
+   "vervallen": true,
+   "waarde": null,
+   "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+  },
+  "dakoppervlak_plat_m2": {
+   "vervallen": true,
+   "waarde": null,
+   "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+  },
+  "dakoppervlak_schuin_m2": {
+   "vervallen": true,
+   "waarde": null,
+   "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+  },
+  "bouwjaar_klassen": {
+   "vervallen": true,
+   "waarde": null,
+   "waarom": "er is geen bouwjaarverdeling voor dit gebied"
+  },
+  "gebruiksdoel_posten": {
+   "vervallen": true,
+   "waarde": null,
+   "waarom": "de gebruiksfunctie is voor dit gebied niet geteld. Het veld `gebruiksdoel` bestaat in `bag:pand`, maar op de telroute worden de panden niet opgehaald."
+  },
+  "zon_geinstalleerd_kwp": {
+   "vervallen": false,
+   "sleutel": "zon_geinstalleerd_kwp",
+   "titel": "Opgesteld zonvermogen",
+   "waarde": 180813,
+   "eenheid": "kWp",
+   "noemer": {
+    "geteld": 24042,
+    "van": 24042,
+    "soort": "INSTALLATIE"
+   },
+   "dekking": "over 24.042 van de 24.042 installaties (100 %)",
+   "aandeel": 1,
+   "volledig": true,
+   "route": "cbs_zonnestroom",
+   "bron": "CBS (tabel 85005NED)",
+   "methode": "som over 1 gemeenteprofielen; per gebied: post E007161 minus A050178 (groot op veld) van CBS 85005NED, periode 2025JJ00",
+   "herkomst": "VASTGESTELD_FEIT",
+   "peildatum": "2026-12-02",
+   "publiek": true,
+   "let_op": "het vermogen op VELDEN is per deelgebied al afgetrokken; dit is het vermogen op daken. Het afgetrokken bedrag is in deze som niet meer per deelgebied te noemen."
+  },
+  "zon_installaties": {
+   "vervallen": false,
+   "sleutel": "zon_installaties",
+   "titel": "Zonne-installaties",
+   "waarde": 24042,
+   "eenheid": "installaties",
+   "noemer": {
+    "geteld": 24042,
+    "van": 24042,
+    "soort": "INSTALLATIE"
+   },
+   "dekking": "over 24.042 van de 24.042 installaties (100 %)",
+   "aandeel": 1,
+   "volledig": true,
+   "route": "cbs_zonnestroom",
+   "bron": "CBS (tabel 85005NED)",
+   "methode": "som over 1 gemeenteprofielen; per gebied: post E007161 van CBS 85005NED, periode 2025JJ00",
+   "herkomst": "VASTGESTELD_FEIT",
+   "peildatum": "2026-12-02",
+   "publiek": true,
+   "let_op": null
+  }
+ },
+ "zon": {
+  "sporten": [
+   {
+    "trap": "THEORETISCH_DAKOPPERVLAK",
+    "titel": "Theoretisch dakoppervlak",
+    "waarde": null,
+    "eenheid": null,
+    "leesbaarheid": "GEEN",
+    "noemer": null,
+    "dekking": null,
+    "route": null,
+    "methode": null,
+    "waarom": "de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond."
+   },
+   {
+    "trap": "GEOMETRISCH_BRUIKBAAR",
+    "titel": "Geometrisch bruikbaar dakvlak",
+    "waarde": null,
+    "eenheid": null,
+    "leesbaarheid": "GEEN",
+    "noemer": null,
+    "dekking": null,
+    "route": null,
+    "methode": null,
+    "waarom": "niet vastgesteld. Wat van een dak bruikbaar is, volgt uit dakranden, obstakels, lichtstraten, schaduw en de opstelling van de rijen, en dat is een meting PER DAKVLAK. Deze repo heeft die meting niet voor een gebied, en een aftrekpercentage zou hier een aanname als meting presenteren."
+   },
+   {
+    "trap": "TECHNISCH_TE_ONDERZOEKEN",
+    "titel": "Panden die het onderzoeken waard zijn",
+    "waarde": null,
+    "eenheid": null,
+    "leesbaarheid": "GEEN",
+    "noemer": null,
+    "dekking": null,
+    "route": null,
+    "methode": null,
+    "waarom": "niet geteld: hiervoor is per pand een dakoppervlak nodig én een drempel die expliciet is gekozen. Zonder drempel is \"te onderzoeken\" geen telling maar een mening."
+   },
+   {
+    "trap": "DAADWERKELIJK_GEINSTALLEERD",
+    "titel": "Opgesteld zonvermogen (inclusief veldopstellingen)",
+    "waarde": 180813,
+    "eenheid": "kWp",
+    "leesbaarheid": "MEETWAARDE",
+    "noemer": {
+     "geteld": 24042,
+     "van": 24042,
+     "soort": "INSTALLATIE"
+    },
+    "dekking": "over 24.042 van de 24.042 installaties (100 %)",
+    "aandeel": 1,
+    "route": "cbs_zonnestroom",
+    "bron": "CBS (tabel 85005NED)",
+    "methode": "post E007161 (alle economische activiteit en woningen) van CBS 85005NED",
+    "herkomst": "VASTGESTELD_FEIT",
+    "let_op": "LET OP: hier zit vermogen op VELDEN in. Gemeten voor Arnhem 2025: 12.898 van de 122.408 kWp stond op een veld. Zet dit getal dus niet tegen een dakpotentieel af.",
+    "waarom": null
+   },
+   {
+    "trap": "FINANCIEEL_HAALBAAR",
+    "titel": "Financieel haalbaar vermogen",
+    "waarde": null,
+    "eenheid": null,
+    "leesbaarheid": "GEEN",
+    "noemer": null,
+    "dekking": null,
+    "route": null,
+    "methode": null,
+    "waarom": "niet berekend. Wat zich terugverdient hangt af van de opbrengst op het coördinaat, de aansluiting, het verbruikspatroon, de prijs van het moment en het contract. Dat zijn gegevens van één object en van één eigenaar; over een gebied bestaan ze niet. De financiële engine van deze repo rekent daarom per object en niet per gebied."
+   }
+  ],
+  "bovengrens_kwp": {
+   "waarde": null,
+   "waarom": "zonder dakoppervlak is er geen bovengrens: de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond."
+  },
+  "benutting": null,
+  "gevuld": 1,
+  "van": 5,
+  "voorbehoud": "Een gebied heeft geen zonpotentieel maar vijf verschillende getallen. Het theoretische dakoppervlak is een meetkundige bovengrens: het telt elke noordzijde, elke dakrand en elke lichtkoepel mee. Het is nooit realiseerbaar vermogen, en wij presenteren het ook niet zo. Wat werkelijk kan, blijkt uit een meting per dak en per aansluiting."
+ },
+ "dekking": {
+  "velden_gevuld": 3,
+  "velden_vervallen": 6,
+  "vervallen": [
+   {
+    "sleutel": "grondvlak_som_m2",
+    "waarom": "er is geen som van de pandcontouren voor dit gebied. Die vraagt de panden zelf, en dat is een route die met het aantal panden meeschaalt."
+   },
+   {
+    "sleutel": "dakoppervlak_som_m2",
+    "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+   },
+   {
+    "sleutel": "dakoppervlak_plat_m2",
+    "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+   },
+   {
+    "sleutel": "dakoppervlak_schuin_m2",
+    "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+   },
+   {
+    "sleutel": "bouwjaar_klassen",
+    "waarom": "er is geen bouwjaarverdeling voor dit gebied"
+   },
+   {
+    "sleutel": "gebruiksdoel_posten",
+    "waarom": "de gebruiksfunctie is voor dit gebied niet geteld. Het veld `gebruiksdoel` bestaat in `bag:pand`, maar op de telroute worden de panden niet opgehaald."
+   }
+  ],
+  "noemer_panden": 84511,
+  "zonder_noemer": false
+ },
+ "routes": [
+  "bag_wfs_telling",
+  "cbs_zonnestroom"
+ ],
+ "bronnen": [
+  "PDOK BAG WFS (bag:pand)",
+  "CBS (tabel 85005NED)"
+ ],
+ "credits": [
+  "Basisregistratie Adressen en Gebouwen (BAG), Kadaster",
+  "CBS, CC BY 4.0"
+ ],
+ "licentiebevindingen": [],
+ "voorbehoud": "Elk getal in dit profiel is in dít gebied geteld en draagt erbij over hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden — geen kencijfer uit een ander gebied en geen steekproef die naar dit gebied is opgerekt. Een gebiedstelling is nooit een uitspraak over een afzonderlijk pand.",
+ "dataversie": "ih1-7caf3e388381e23b",
+ "samenstelling": {
+  "wijze": "SOM_OVER_GEMEENTEPROFIELEN",
+  "lid_soort": "gemeente",
+  "leden_meegeteld": 1,
+  "leden_aangeboden": 4,
+  "leden": [
+   "gemeente:GM1783"
+  ],
+  "niet_meegeteld_gedeeld": [
+   {
+    "gemeentecode": "1842",
+    "aandeel": 89.3,
+    "zekerheid": "VERDEELD"
+   },
+   {
+    "gemeentecode": "0503",
+    "aandeel": 6.5,
+    "zekerheid": "OVERWEGEND"
+   },
+   {
+    "gemeentecode": "0556",
+    "aandeel": 14,
+    "zekerheid": "VERDEELD"
+   }
+  ],
+  "niet_meegeteld_zonder_profiel": [],
+  "niet_samengevoegd": [
+   {
+    "veld": "verblijfsobjecten_totaal",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "grondvlak_som_m2",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "dakoppervlak_som_m2",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "dakoppervlak_plat_m2",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "dakoppervlak_schuin_m2",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "terreinen_aantal",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "terrein_ha_bruto",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "terrein_ha_netto",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "terrein_ha_uitgeefbaar",
+    "waarom": "0 van de 1 profielen dragen dit veld. Een som over een deel van de gebieden is geen som over het samengestelde gebied."
+   },
+   {
+    "veld": "bouwjaar_klassen",
+    "waarom": "verdelingen worden niet opgeteld. Dat kan alleen wanneer alle profielen dezelfde klassen dragen én alle verdelingen sluiten; mist er één een restpost, dan schuift het verschil stil in de som."
+   }
+  ],
+  "peildatum_oudste_deel": "2026-12-02",
+  "peildatum_nieuwste_deel": "2026-12-02",
+  "voorbehoud_overlap": "Deze toets kijkt naar codes en meegegeven ouders, niet naar geometrie. Twee gebieden van dezelfde soort die elkaar fysiek overlappen, zijn hiermee niet te zien.",
+  "waarschuwing": "deze som loopt over 1 van de 4 gemeenten die dit gebied raken: 3 liggen er maar gedeeltelijk in en 0 dragen geen profiel. De getallen zijn dus een ONDERGRENS voor dit gebied en geen totaal."
+ },
+ "bewaard": "2026-12-05T08:26:01.522Z"
+}

@@ -11,11 +11,14 @@
      node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd --vernieuwen
      node scripts/rapport/gebiedsprofielen/cli.mjs --scope16      de §16-poort
      node scripts/rapport/gebiedsprofielen/cli.mjs --seo-uitvoer [--uit pad]
+     node scripts/rapport/gebiedsprofielen/cli.mjs --samenstellen [--soort provincie]
+     node scripts/rapport/gebiedsprofielen/cli.mjs --dekking14    §14 per soort
      node scripts/rapport/gebiedsprofielen/cli.mjs ... --droog     niets schrijven
 
-   DE LAATSTE DRIE TAKKEN DOEN NUL VERZOEKEN. `--lijst`, `--migreer`,
-   `--scope16` en `--seo-uitvoer` staan daarom VOOR `haalGrenzen()`: zij lezen
-   de profielmap en de vijf lokale registers, en niets anders.
+   DE LAATSTE VIJF TAKKEN DOEN NUL VERZOEKEN. `--lijst`, `--migreer`,
+   `--scope16`, `--seo-uitvoer`, `--samenstellen` en `--dekking14` staan daarom
+   VOOR `haalGrenzen()`: zij lezen de profielmap en de vijf lokale registers,
+   en niets anders.
 
    WAAROM DIT BESTAAT, en waarom het niet `meet.mjs` is.
 
@@ -55,6 +58,9 @@ import {
 } from './profiel.mjs';
 import { kenmerkenUitRegisters } from './kenmerkregisters.mjs';
 import { meetScope16, toetsScope16, scope16Regels } from './scope16.mjs';
+import {
+  SAMENSTELBAAR, NIET_SAMENSTELBAAR, stelSoortSamen, dekking14,
+} from './samenstelling.mjs';
 import {
   bewaar, bouwIndex, bewaarIndex, lees as leesProfiel, schrijfAtomair,
   WORTEL, STANDAARDMAP, INDEXBESTAND,
@@ -464,6 +470,72 @@ if (ALS_SCRIPT) {
       process.stdout.write(tekst);
     }
     console.error(`GEWEERD    ${geweerd} veld/kenmerk-weigering(en) over ${uit.length} gebied(en)`);
+    process.exit(0);
+  }
+
+  /* ---- --samenstellen: profielen voor de soorten die uit de 342 gemeente-
+     profielen te maken zijn (DATA-02 / FC §14). NUL VERZOEKEN: deze tak leest
+     de profielmap en twee gecommitte registers, en telt op. Zie
+     samenstelling.mjs voor wat er per soort NIET te maken is, en waarom. */
+  if (heeft('samenstellen')) {
+    const gevraagd = (vlag('soort') || SAMENSTELBAAR.join(','))
+      .split(',').map((s) => s.trim()).filter(Boolean);
+    let fout = 0;
+    for (const soort of gevraagd) {
+      const uit = stelSoortSamen({
+        soort, repowortel: join(STANDAARDMAP, '..', '..'), wortel: STANDAARDMAP, droog: DROOG, jaargang: JAAR,
+      });
+      if (!uit.ok) {
+        console.log(`SAMENSTELLEN ${soort} — NIET GEDAAN`);
+        console.log(`   ${uit.waarom}`);
+        if (uit.niet_samenstelbaar) console.log(`   soort: ${uit.niet_samenstelbaar.soort}`);
+        fout += 1;
+        continue;
+      }
+      console.log(`SAMENSTELLEN ${soort} — ${uit.groepen} groep(en) uit ${uit.bron.bestand}`);
+      for (const g of uit.gelukt) {
+        console.log(
+          `  ${DROOG ? 'DROOG' : (g.ongewijzigd ? 'GELIJK' : 'GESCHREVEN')} `
+          + `${g.identificatie.padEnd(12)} ${String(g.naam || '').padEnd(30)} `
+          + `${g.leden_meegeteld ?? '?'}/${g.leden_aangeboden ?? '?'} leden`,
+        );
+      }
+      for (const g of uit.geweigerd) {
+        console.log(`  GEWEIGERD ${g.identificatie.padEnd(12)} ${String(g.naam || '').padEnd(30)}`);
+        console.log(`     ${g.waarom}`);
+      }
+      console.log(`  ${uit.gelukt.length} profiel(en), ${uit.geweigerd.length} geweigerd`);
+    }
+    if (!DROOG) {
+      const idx = bewaarIndex({ wortel: STANDAARDMAP });
+      console.log(idx.ok ? `INDEX      ${idx.aantal} profiel(en) → ${idx.pad}` : `INDEX NIET BIJGEWERKT: ${idx.waarom}`);
+    }
+    process.exit(fout ? 1 : 0);
+  }
+
+  /* ---- --dekking14: de dekking van FC §14 over de profielmap, als METING.
+     Zij telt tegen de tien soorten van de opdracht en niet tegen de tabel —
+     `land` staat in de tabel en niet in §14, en dat verschil heeft het
+     bewijsveld van DATA-02 één keer de verkeerde telling gegeven. */
+  if (heeft('dekking14')) {
+    const d = dekking14({ wortel: STANDAARDMAP });
+    console.log(`§14-DEKKING  ${d.soorten_met_profiel} van de ${d.soorten_gevraagd} soorten dragen een profiel`);
+    console.log('');
+    for (const [soort, r] of Object.entries(d.per_soort)) {
+      const staat = r.profielen > 0 ? `${r.profielen} profiel(en)` : 'GEEN';
+      const reden = r.profielen > 0
+        ? ''
+        : (r.samenstelbaar
+          ? ' · samen te stellen, nog niet gedraaid'
+          : ` · ${r.niet_samenstelbaar?.soort || 'geen reden vastgelegd'}`);
+      console.log(`  ${soort.padEnd(18)} ${staat.padEnd(16)}${reden}`);
+    }
+    console.log('');
+    console.log('WAAROM EEN SOORT GEEN SAMENGESTELD PROFIEL KRIJGT:');
+    for (const [soort, r] of Object.entries(NIET_SAMENSTELBAAR)) {
+      console.log(`  ${soort} (${r.soort})`);
+      console.log(`     ${r.waarom}`);
+    }
     process.exit(0);
   }
 
