@@ -40,45 +40,54 @@ const bestand = (pad) => uitgifte.bestanden.find((b) => b.pad === pad);
 const product = (sleutel) => uitgifte.producten.find((p) => p.sleutel === sleutel);
 
 describe('de hele keten op de echte registers', () => {
-  test('vijf producten, alle poorten groen', () => {
-    /* WAS 4. De wetgevingsmonitor staat er sinds 4 december 2026 twee keer in:
-       gecombineerd met de RVO-subsidiebedragen (en daarmee intern) en als
-       variant met ALLEEN wetgeving, die volgens de eigen rechtenmeting
+  test('zes producten, alle poorten groen', () => {
+    /* WAS 4, DAARNA 5. De wetgevingsmonitor staat er sinds 4 december 2026 twee
+       keer in: gecombineerd met de RVO-subsidiebedragen (en daarmee intern) en
+       als variant met ALLEEN wetgeving, die volgens de eigen rechtenmeting
        openbaar mag. Zie de kop bij `VARIANT` in producten/wetgevingsmonitor.mjs
-       voor waarom die splitsing nodig was. */
-    assert.equal(BOUWERS.length, 5);
-    assert.equal(uitgifte.producten.length, 5);
+       voor waarom die splitsing nodig was.
+
+       EN SINDS 5 DECEMBER 2026 ZES: de monitor collectieve energieprojecten op
+       `data/initiatieven/initiatieven.json`. Dat was het enige register uit de
+       lijst van §26 dat nog geen product had. */
+    assert.equal(BOUWERS.length, 6);
+    assert.equal(uitgifte.producten.length, 6);
     assert.deepEqual(uitgifte.bevindingen, []);
     assert.equal(uitgifte.ok, true);
     assert.equal(uitgifte.waarom, null);
   });
 
-  test('de vijf standen: vier intern gevuld, één gesloten', () => {
+  test('de zes standen: vijf intern gevuld, één gesloten', () => {
     assert.deepEqual(uitgifte.producten.map((p) => [p.sleutel, p.uitgifte.stand]), [
       ['transportvormen', 'INTERN'],
       ['gemeentelijke-energieprofielen', 'INTERN'],
       ['subsidie-en-wetgevingsmonitor', 'INTERN'],
       ['wetgevingsmonitor', 'INTERN'],
+      ['collectieve-energieprojecten', 'INTERN'],
       ['netcongestiemonitor', 'GESLOTEN'],
     ]);
   });
 
-  test('twee van de vijf producten mogen volgens de rechtenmeting openbaar', () => {
+  test('drie van de zes producten mogen volgens de rechtenmeting openbaar', () => {
     /* GEMETEN EN NIET GEKOZEN: `publicatie_mogelijk` komt uit poortVoor() en
        staat op true zodra ELKE bron van het product in RECHTEN publiek is.
-       Vóór de splitsing was dit er één. INTERN blijven en openbaar MOGEN zijn
-       twee verschillende dingen: het publicatiebesluit staat niet in code. */
+       Vóór de splitsing was dit er één, daarna twee. De derde is de monitor
+       collectieve energieprojecten: `koop_sru` en `cbs_gebiedsindelingen` staan
+       beide op publiek: true. INTERN blijven en openbaar MOGEN zijn twee
+       verschillende dingen: het publicatiebesluit staat niet in code. */
     assert.deepEqual(
       uitgifte.producten.filter((p) => p.uitgifte.publicatie_mogelijk).map((p) => p.sleutel),
-      ['gemeentelijke-energieprofielen', 'wetgevingsmonitor'],
+      ['gemeentelijke-energieprofielen', 'wetgevingsmonitor', 'collectieve-energieprojecten'],
     );
   });
 
-  test('483 bestanden — de basislijn van 4 december 2026', () => {
-    /* WAS 460 met vier producten. De wetgevingsvariant levert dezelfde 23
-       bestanden als de gecombineerde monitor: 1 productpagina, 1 markdown, 13
-       itempagina's en 8 filterpagina's. 460 + 23 = 483. */
-    assert.equal(uitgifte.bestanden.length, 483);
+  test('502 bestanden — de basislijn van 5 december 2026', () => {
+    /* WAS 460 met vier producten, 483 met vijf. De wetgevingsvariant levert
+       dezelfde 23 bestanden als de gecombineerde monitor: 1 productpagina,
+       1 markdown, 13 itempagina's en 8 filterpagina's. 460 + 23 = 483.
+       De monitor collectieve energieprojecten levert er 19: 1 productpagina,
+       1 markdown, 10 publicatiepagina's en 7 filterpagina's. 483 + 19 = 502. */
+    assert.equal(uitgifte.bestanden.length, 502);
     assert.deepEqual(
       uitgifte.producten.map((p) => [slug(p.sleutel), bestandenVoor(p).length]),
       [
@@ -86,10 +95,11 @@ describe('de hele keten op de echte registers', () => {
         ['gemeentelijke-energieprofielen', 361],
         ['subsidie-en-wetgevingsmonitor', 23],
         ['wetgevingsmonitor', 23],
+        ['collectieve-energieprojecten', 19],
         ['netcongestiemonitor', 9],
       ],
     );
-    /* 65 + 361 + 23 + 23 + 9 = 481, plus de twee hubbestanden. */
+    /* 65 + 361 + 23 + 23 + 19 + 9 = 500, plus de twee hubbestanden. */
     assert.ok(bestand('index.html'));
     assert.ok(bestand('index.md'));
   });
@@ -144,7 +154,7 @@ describe('de hele keten op de echte registers', () => {
        zonder netwerk groen. De producten lezen uitsluitend bestanden. */
     const map = new URL('../producten/', import.meta.url);
     const namen = readdirSync(map).filter((n) => n.endsWith('.mjs'));
-    assert.equal(namen.length, 8);
+    assert.equal(namen.length, 9);
     for (const n of [...namen, '../maak-producten.mjs']) {
       const bron = readFileSync(new URL(n, map), 'utf8');
       assert.ok(!/\bfetch\s*\(/.test(bron), `${n} roept fetch aan`);
@@ -157,8 +167,9 @@ describe('de SEO-metadata en de bronvermelding op elke pagina', () => {
   test('elke HTML-pagina draagt titel, omschrijving, robots, taal en JSON-LD', () => {
     const html = uitgifte.bestanden.filter((b) => b.pad.endsWith('.html'));
     /* WAS 455 met vier producten; de wetgevingsvariant levert 22 HTML-pagina's
-       erbij (23 bestanden minus de ene Markdown). */
-    assert.equal(html.length, 477);
+       erbij (23 bestanden minus de ene Markdown) en de monitor collectieve
+       energieprojecten 18 (19 minus de ene Markdown). 477 + 18 = 495. */
+    assert.equal(html.length, 495);
     for (const b of html) {
       assert.match(b.inhoud, /<html lang="nl">/, `${b.pad} zonder taal`);
       assert.match(b.inhoud, /<title>[^<]{10,}<\/title>/, `${b.pad} zonder titel`);
@@ -199,7 +210,7 @@ describe('de SEO-metadata en de bronvermelding op elke pagina', () => {
     }
   });
 
-  test('de hub noemt alle vier de producten en alle creditregels', () => {
+  test('de hub noemt alle zes de producten en alle creditregels', () => {
     const hub = bestand('index.html').inhoud;
     for (const p of uitgifte.producten) assert.ok(hub.includes(p.titel), `de hub mist ${p.sleutel}`);
     for (const c of new Set(uitgifte.producten.flatMap((p) => p.uitgifte.credits))) {
@@ -320,7 +331,7 @@ describe('schrijven', () => {
     const map = schoneMap('groen');
     const w = schrijfProducten(uitgifte, { map });
     assert.equal(w.geschreven, true);
-    assert.equal(w.aantal, 483);
+    assert.equal(w.aantal, 502);
     assert.equal(existsSync(join(map, 'index.html')), true);
     assert.equal(existsSync(join(map, 'transportvormen', 'index.html')), true);
     assert.equal(existsSync(join(map, 'gemeentelijke-energieprofielen', 'gm0014.html')), true);

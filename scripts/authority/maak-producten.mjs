@@ -37,9 +37,12 @@ import {
   maakProduct as wetgevingsmonitor,
   maakWetgevingsproduct as wetgevingAlleen,
 } from './producten/wetgevingsmonitor.mjs';
+import { maakProduct as initiatievenmonitor } from './producten/initiatievenmonitor.mjs';
 import { maakProduct as netcongestiemonitor } from './producten/netcongestiemonitor.mjs';
 import { alleBestanden, bestandenVoor, schrijfProducten, slug, UITVOERMAP } from './producten/render.mjs';
-import { toetsProduct, toetsVerwijzingen, toetsElementen } from './producten/poort.mjs';
+import {
+  toetsProduct, toetsVerwijzingen, toetsElementen, toetsVoorwaarden,
+} from './producten/poort.mjs';
 import { UITGIFTE } from './producten/licentiepoort.mjs';
 import { staatAan, weigering } from '../vlaggen.mjs';
 
@@ -58,6 +61,7 @@ export const BOUWERS = Object.freeze([
   gemeenteprofielen,
   wetgevingsmonitor,
   wetgevingAlleen,
+  initiatievenmonitor,
   netcongestiemonitor,
 ]);
 
@@ -80,6 +84,10 @@ export function bouwUitgifte(opties = {}) {
     /* Q9 PER PRODUCT EN OP DE EIGEN BESTANDEN, want de elementen van §27 zijn
        een eigenschap van het product en niet van de bundel. */
     bevindingen.push(...toetsElementen(p, eigen).bevindingen);
+    /* Q10 OOK PER PRODUCT. Een gebruiksvoorwaarde hoort bij de bron van DIT
+       product, en de plaats waar zij moet worden nagekomen is de pagina van
+       het onderdeel dat het gegeven draagt. */
+    bevindingen.push(...toetsVoorwaarden(p, eigen).bevindingen);
   }
   /* Q8 draait over ALLE bestanden tegelijk, inclusief de hub: een verwijzing
      tussen twee producten is pas te toetsen wanneer beide in de lijst staan. */
@@ -101,7 +109,7 @@ export function bouwUitgifte(opties = {}) {
     bestanden,
     bevindingen,
     waarom: bevindingen.length
-      ? `${bevindingen.length} bevinding(en) in de poorten Q1–Q9; er wordt niets geschreven`
+      ? `${bevindingen.length} bevinding(en) in de poorten Q1–Q10; er wordt niets geschreven`
       : null,
   };
 }
@@ -171,7 +179,7 @@ function main() {
   }
 
   if (!u.ok) {
-    console.log('POORT        = ROOD (Q1–Q9)');
+    console.log('POORT        = ROOD (Q1–Q10)');
     for (const b of u.bevindingen.slice(0, 40)) {
       console.log(`  ${b.code} ${b.product} ${b.waar}: ${b.waarom}`);
     }
@@ -182,7 +190,7 @@ function main() {
     return;
   }
 
-  console.log('POORT        = GROEN (G1–G3, Q1–Q9)');
+  console.log('POORT        = GROEN (G1–G3, Q1–Q10)');
   console.log(`GESCHREVEN   = ${u.geschreven ? `JA — ${u.aantal} bestanden in ${u.map}` : 'NEE (geef --schrijf mee)'}`);
   console.log('GEPUBLICEERD = NEE    VERZONDEN = NEE');
   console.log('EINDOORDEEL  = PASS');

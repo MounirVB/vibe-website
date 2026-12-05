@@ -162,16 +162,18 @@ describe('de materialen komen uit de producten', () => {
       );
       assert.ok(m.stand_waarom.length > 30, `${m.product} zegt niet waarom`);
     }
-    /* WAS 1. Sinds de wetgevingsmonitor als eigen variant zonder RVO-bedragen
-       bestaat, mogen er twee: de gemeentelijke energieprofielen en die
-       wetgevingsvariant. Dat getal volgt uit de rechtenmeting en niet uit een
-       keuze hier — vandaar de vergelijking met `publicatie_mogelijk` hierboven. */
+    /* WAS 1, DAARNA 2. Sinds de wetgevingsmonitor als eigen variant zonder
+       RVO-bedragen bestaat, mogen er twee: de gemeentelijke energieprofielen en
+       die wetgevingsvariant. De DERDE is sinds 5 december 2026 de monitor
+       collectieve energieprojecten: `koop_sru` staat op publiek: true met een
+       CC0-licentie. Dat getal volgt uit de rechtenmeting en niet uit een keuze
+       hier — vandaar de vergelijking met `publicatie_mogelijk` hierboven. */
     const publiceerbaar = pr.materialen.filter((m) => m.stand === MATERIAALSTAND.PUBLICEERBAAR);
     assert.deepEqual(
       publiceerbaar.map((m) => m.product),
       uitgifte.producten.filter((p) => p.uitgifte.publicatie_mogelijk).map((p) => p.sleutel),
     );
-    assert.equal(publiceerbaar.length, 2, 'het aantal publiceerbare materialen is veranderd');
+    assert.equal(publiceerbaar.length, 3, 'het aantal publiceerbare materialen is veranderd');
   });
 
   test('elk citeerbaar feit draagt bron en meetdatum, en die staan in de tekst', () => {

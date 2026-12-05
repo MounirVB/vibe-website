@@ -2,7 +2,7 @@
 
 Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.
 
-Peildatum 2026-12-03. Stand: INTERN. Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
+Peildatum 2026-12-05. Stand: INTERN. Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
 
 > Dit product gaat over GEBIEDEN. Het zegt niets over een afzonderlijk pand, een afzonderlijke aansluiting of een afzonderlijke eigenaar.
 >
@@ -13,7 +13,7 @@ Peildatum 2026-12-03. Stand: INTERN. Elke bron van dit product staat in RECHTEN 
 ## Kerncijfers
 
 - **Gemeenten met een profiel** 342 gemeenten
-  - Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst AFGELEID
+  - Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-05 · over 342 van de 342 gemeenten · herkomst AFGELEID
 - **Panden in de gemeenten met een profiel** 11.464.503 panden
   - Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND
   - Let op: De profielen dragen twee peildata (2026-12-01 en 2026-12-02 en 2026-12-03); een som loopt dus over twee dagen.
@@ -73,7 +73,7 @@ _Bron: CBS (tabel 85005NED) · gemeten 2026-12-02 · 342 van de 342 gemeenten dr
 - █████████████ 14,71 kWp per installatie — Baarle-Nassau
 - █████████████ 14,53 kWp per installatie — Nederweert
 
-_Bron: Eigen berekening van Vibe Energy op CBS (tabel 85005NED) · gemeten 2026-12-03 · 342 van de 342 gemeenten dragen dit veld_
+_Bron: Eigen berekening van Vibe Energy op CBS (tabel 85005NED) · gemeten 2026-12-05 · 342 van de 342 gemeenten dragen dit veld_
 
 ## Tien gemeenten met het meeste bruto bedrijventerrein
 
@@ -146,5 +146,8 @@ Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsind
 ## Wat Vibe Energy hiermee doet
 
 Vibe Energy meet per pand en per aansluiting wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst op het coördinaat, het verbruikspatroon en de aansluiting.
+
+- [Energieadvies voor één pand](/energieadvies.html) — wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst en de aansluiting van dit object
+- [Een rapportage aanvragen](/aanvraag/index.html) — de aanvraagreis van Vibe Energy; wij vragen geen jaarverbruik en geen meterstand
 
 _Waarom deze belofte waargemaakt kan worden: Die belofte rust op de dakscan en de rekenkern van deze repository, die per object rekenen. Dit product noemt juist de vier sporten van de zonladder die over een gebied NIET bestaan._

@@ -2,7 +2,7 @@
 
 De vorm, de velden, de kanalen en de poort — zonder één waarde uit de bron. Dit product bestaat om te laten zien wat er klaarstaat en waarom het dicht blijft.
 
-Peildatum 2026-12-03. Stand: GESLOTEN. 2 van de 2 gevraagde gebruiksvormen staat op GEWEIGERD: SEO_PAGINA, COMMERCIELE_HERPUBLICATIE. Daarom draagt dit product geen enkele waarde uit de Capaciteitskaart.
+Peildatum 2026-12-05. Stand: GESLOTEN. 2 van de 2 gevraagde gebruiksvormen staat op GEWEIGERD: SEO_PAGINA, COMMERCIELE_HERPUBLICATIE. Daarom draagt dit product geen enkele waarde uit de Capaciteitskaart.
 
 > Dit product bevat geen enkele waarde uit de Capaciteitskaart. Dat is geen storing en geen lege staat: het is de uitkomst van een rechtenmeting.
 >
@@ -62,5 +62,8 @@ Dit product gebruikt geen gegevens waarvoor een bronvermelding is voorgeschreven
 ## Wat Vibe Energy hiermee wel doet
 
 Vibe Energy biedt een netcongestieanalyse per locatie aan. Die analyse is een dienst van Vibe Energy: het opzoeken van de netbeheerder, het aanwijzen van het voedingsgebied, het scheiden van afname en teruglevering, en het uitleggen van de wachtrij.
+
+- [Netcongestie op één locatie laten uitzoeken](/netcongestie-check.html) — een analyse per locatie, met bronvermelding en meetdatum en zonder uitspraak namens de netbeheerder
+- [Een rapportage aanvragen](/aanvraag/index.html) — de aanvraagreis van Vibe Energy
 
 _Waarom deze belofte waargemaakt kan worden: Die belofte rust op de gebruiksvorm KLANTRAPPORT, die op TOEGESTAAN staat — met bronvermelding, meetdatum en de disclaimer van de bron, en altijd als analyse van ons en niet als uitspraak van de netbeheerder. De belofte noemt geen uitkomst: geen cijfer, geen status, geen kleur._

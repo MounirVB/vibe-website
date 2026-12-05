@@ -541,30 +541,101 @@ export const REQUIREMENTS = [
     beschrijving: 'Minimaal drie zelfstandige Authority-informatieproducten op echte gegevens',
     acceptatie: 'een bulletin met drie offline fixtures is onvoldoende; geen ongeautoriseerde bronwaarden in openbare artefacten',
     implementatie: ['scripts/authority/maak-producten.mjs', 'scripts/authority/producten/'],
-    test: ['scripts/authority/test/producten-getal.test.mjs', 'scripts/authority/test/producten-licentiepoort.test.mjs'],
+    test: [
+      'scripts/authority/test/producten-getal.test.mjs',
+      'scripts/authority/test/producten-licentiepoort.test.mjs',
+      'scripts/authority/test/producten-registerkoppeling.test.mjs',
+    ],
     review: null,
     afhankelijk: ['DATA-04', 'NET-01'], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'vier producten met 459 bestanden in uitvoer/authority/producten/: 39 transportvormen, 341 gemeenteprofielen met 11.241.441 panden en 23.640.436 kWp, 13 verplichtingen met 28 subsidiebedragen, en een netcongestiemonitor met 6 velden op null. Elk getal draagt bron en meetdatum; +133 toetsen in 31 suites',
+    bewijs: 'Gemeten 5 december 2026 met `node scripts/authority/maak-producten.mjs '
+      + '--peildatum=2026-12-05`: ZES producten, 502 bestanden, poort G1-G3 en Q1-Q10 GROEN, nul '
+      + 'netwerkverzoeken. Vijf zijn gevuld uit een register in deze repository — 39 transportvormen, '
+      + '342 gemeenteprofielen met 11.464.503 panden en 23.965.175 kWp, 13 wettelijke verplichtingen '
+      + 'in twee varianten (met en zonder de RVO-subsidiebedragen), en 10 openbare bekendmakingen van '
+      + 'collectieve energieprojecten — en de zesde is de netcongestiemonitor, technisch voorbereid '
+      + 'met zeven kanalen en geen enkele waarde. Elk van de 34 kerncijfers draagt bron en meetdatum '
+      + 'of staat op niet gemeten MET de reden (G1-G3). BIJGEWERKT: dit veld zei "vier producten met '
+      + '459 bestanden ... 341 gemeenteprofielen"; dat was de stand van 3 december en de uitvoer gaf '
+      + 'die dag al vijf producten en 483 bestanden. HERKOMST IS NU GETOETST EN NIET AANGENOMEN: '
+      + 'producten-registerkoppeling.test.mjs bouwt elk gevuld product twee keer — met het echte '
+      + 'register en met een kleiner register van twee regels — en toetst dat de GERENDEERDE pagina '
+      + 'het grote getal niet draagt. Gemeten dat die toets nodig was: met `vormen_totaal` tijdelijk '
+      + 'hardgecodeerd op 39 bleef transportmonitor.test.mjs 20/20 groen terwijl de koppelingstoets '
+      + 'rood werd op 3 van 16. De 409 toetsen in scripts/authority/test/ (80 suites) zijn groen.',
   },
   {
     id: 'AUTH-02', herkomst: 'FC §27', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Authority-producten geïntegreerd in de lokale website met overzicht, filters, grafieken en CTA',
     acceptatie: 'zelfstandig bruikbaar; geen lege dashboards met placeholders',
-    implementatie: ['scripts/authority/producten/render.mjs', 'scripts/authority/producten/licentiepoort.mjs'],
-    test: ['scripts/authority/test/producten-uitgifte.test.mjs'],
+    implementatie: [
+      'scripts/authority/producten/render.mjs',
+      'scripts/authority/producten/poort.mjs',
+      'scripts/authority/producten/licentiepoort.mjs',
+    ],
+    test: [
+      'scripts/authority/test/producten-uitgifte.test.mjs',
+      'scripts/authority/test/producten-cta-elementen.test.mjs',
+    ],
     review: null,
     afhankelijk: ['AUTH-01'], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'de elementen van FC paragraaf 27 zijn alle aanwezig: hub, 4 productpagina s, 400 itempagina s, 50 filterpagina s, vergelijkingstabellen, CSS-staafgrafieken, een puntenkaart met 341 centroiden, bronvermelding, methodologie, actualiteit, interne links, CTA s en JSON-LD. Poorten Q1 tot Q8 draaien op de GERENDERDE tekst',
+    bewijs: 'Gemeten 5 december 2026. De elementen van FC paragraaf 27 zijn alle aanwezig: een hub, '
+      + '6 productpagina\'s, 424 itempagina\'s, 64 filterpagina\'s in 12 filtergroepen, 4 '
+      + 'vergelijkingstabellen, 16 CSS-staafgrafieken, 2 puntenkaarten (342 en 6 centroiden), '
+      + 'bronvermelding, methodologie, actualiteit, interne links, een contextspecifieke CTA en '
+      + 'JSON-LD op elk van de 495 HTML-pagina\'s. Poorten Q1 tot Q10 draaien op de GERENDERDE tekst '
+      + 'en niet op het model. Q9 toetst per product het DECLARATIE-paar: draagt het product het '
+      + 'element in zijn model, dan moet de pagina het uitgeven — en de CTA moet op ELKE pagina van '
+      + 'het product staan, niet alleen op de voorpagina (494 pagina\'s nagemeten). BIJGEWERKT: dit '
+      + 'veld zei "4 productpagina s, 400 itempagina s, 50 filterpagina s" en "Poorten Q1 tot Q8"; de '
+      + 'uitvoer gaf die dag al meer. NIEUW IS Q10: de gebruiksVOORWAARDE van een bron werd alleen '
+      + 'gerenderd en nergens gemeten. Drie posten in RECHTEN dragen een eis over de weergave van het '
+      + 'gegeven zelf; een onderdeel declareert nu de verplichte tekenreeksen en Q10a meet ze op de '
+      + 'pagina van dat onderdeel, Q10b de voorwaardetekst in de productpagina en in de citeerbare '
+      + 'Markdown. Gemeten dat Q10 rood wordt: met de publicatiedatum uit de weergave gaf de poort '
+      + '10 bevindingen en FAIL, met het voorwaardeblok uit de HTML 6 bevindingen over vijf '
+      + 'producten; hersteld GROEN. NIET GEPUBLICEERD: de uitgifte gaat naar '
+      + 'uitvoer/authority/producten/ en railpack.json sluit `uitvoer` en `uitvoer/**` uit van het '
+      + 'geserveerde artefact.',
   },
   {
     id: 'AUTH-03', herkomst: 'FC §28', prioriteit: PRIORITEIT.P3,
     beschrijving: 'Herhaalbaar digitale-PR-proces met concrete materialen, zonder outreach',
     acceptatie: 'geen externe outreach verstuurd',
-    implementatie: ['scripts/authority/producten/licentiepoort.mjs'],
-    test: ['scripts/authority/test/producten-licentiepoort.test.mjs'],
+    implementatie: [
+      'scripts/authority/maak-pr.mjs',
+      'scripts/authority/pr/proces.mjs',
+      'scripts/authority/pr/materialen.mjs',
+      'scripts/authority/pr/poort.mjs',
+    ],
+    test: ['scripts/authority/test/pr.test.mjs'],
     review: null,
-    afhankelijk: ['AUTH-01'], status: STATUS.EXTERN_GEBLOKKEERD,
-    bewijs: 'van de vier producten mag er precies EEN openbaar: de gemeentelijke energieprofielen, met vijf bronnen die alle vijf publiek:true dragen. De transportmonitor valt af omdat het transportvormenregister geen post in RECHTEN heeft; de wetgevingsmonitor omdat rvo_subsidies op publiek:false staat. Een bron met publiek:false sluit het hele product. railpack.json sluit uitvoer en uitvoer/** uit, dus niets wordt uitgeleverd',
+    afhankelijk: ['AUTH-01'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'VAN EXTERN_GEBLOKKEERD AFGEHAALD, want er blokkeert niets extern, en de grond daarvoor '
+      + 'stond al in het gatenregister: cluster-bevinding "De status EXTERN_GEBLOKKEERD op AUTH-03 '
+      + 'dekt de verkeerde zaak: geblokkeerd is de PUBLICATIE van het ene publicabele product, niet '
+      + 'het opstellen van het PR-proces." Het oude bewijsveld beschreef de licentiepoort van AUTH-02 '
+      + 'en noemde geen enkel onderdeel van paragraaf 28; implementatie en test wezen naar '
+      + 'producten/licentiepoort.mjs, dat over de rechten per product gaat en niet over digitale PR. '
+      + 'GEMETEN 5 december 2026 met `node scripts/authority/maak-pr.mjs --peildatum=2026-12-05`: '
+      + 'POORT P1-P7 GROEN, EINDOORDEEL PASS. Het proces dekt alle ACHT onderdelen van paragraaf 28, '
+      + 'elk met artefact, poort en ritme; 4 zijn vandaag vulbaar en 4 niet, en die vier dragen de '
+      + 'reden in plaats van een lege lijst — er is in deze repository geen gemeten publieke bron die '
+      + 'zegt welke vakmedia, branchepartners, ondernemersverenigingen of '
+      + 'bedrijventerreinorganisaties dit zijn, en een naam die daar zonder bron zou staan is een '
+      + 'verzonnen bewering over een derde. Concrete materialen: 6, één per informatieproduct, elk '
+      + 'met citeerbare feiten die bron en meetdatum in de TEKST dragen, de creditregels letterlijk, '
+      + 'en een rubriek "wat dit niet zegt"; 3 daarvan staan op PUBLICEERBAAR en 3 op INTERN_ALLEEN, '
+      + 'en die stand komt uit `publicatie_mogelijk` van de rechtenmeting en niet uit een keuze in '
+      + 'die laag. Plus een kalender met 9 posten uit de registers. HET OUTREACHVERBOD IS '
+      + 'BOUWTECHNISCH WAAR en niet alleen beleid: poort P5 weigert elk materiaal dat niet op '
+      + 'verzonden:false en verzendbaar:false staat, de doellijstvorm verbiedt elk contactveld (poort '
+      + 'D2), en de laag kent geen netwerkmodule en geen verzendfunctie — gemeten op de brontekst, '
+      + 'want een toets die een verzoek pas ontdekt wanneer het wordt gedaan is op een machine zonder '
+      + 'netwerk groen. De 33 toetsen in scripts/authority/test/pr.test.mjs (6 suites) zijn groen. '
+      + 'WAT HIER NIET IS GEDAAN: de vier doellijsten zijn leeg. Vullen vraagt een gemeten publieke '
+      + 'bron of een directiebesluit om namen van derden met de hand vast te leggen; paragraaf 28 '
+      + 'vraagt een herhaalbaar PROCES en concrete materialen, en die zijn er.',
   },
 
   /* ================================================ E · REPORT ENGINE ==== */
