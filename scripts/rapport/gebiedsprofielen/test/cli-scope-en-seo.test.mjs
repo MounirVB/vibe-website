@@ -50,9 +50,23 @@ afterEach(() => {
 function draai(args) {
   try {
     const uit = execFileSync(process.execPath, [CLI, ...args], {
-      cwd: WORTEL, encoding: 'utf8', timeout: 90000,
-      /* Geen netwerkonderschepping nodig: deze takken horen er geen te doen.
-         Doen zij er wél een, dan valt deze toets op de tijdslimiet. */
+      /* ──────── DE TIJDSLIMIET IS OP 5 DECEMBER 2026 VERRUIMD, MET DE METING ──
+         Zij stond op 90.000 ms en de toets viel daar in de PARALLELLE suiteronde
+         over — niet in een losse run. Nagemeten diezelfde dag: `--scope16` duurt
+         los **56 seconden** en geeft POORT GOED met 8 van de 14 groepen gevuld.
+         Hij hangt dus niet; hij is werkelijk traag, en onder gelijktijdige last
+         kost hij meer dan de helft extra.
+
+         EEN TIJDSLIMIET DIE DICHT TEGEN DE GEMETEN DUUR LIGT, IS EEN STOPWATCH
+         ALS EIS — en dat is in deze repository een eigen categorie bevinding: de
+         uitslag hangt dan aan machinelast in plaats van aan gedrag. Driehonderd
+         seconden is ruim vijf keer de gemeten duur; dat laat een trage machine
+         door en vangt een echte hang nog steeds.
+
+         De oorspronkelijke grond blijft gelden: deze takken horen geen
+         netwerkverzoek te doen, en doen zij er wél een, dan valt deze toets
+         alsnog op de limiet. */
+      cwd: WORTEL, encoding: 'utf8', timeout: 300000,
     });
     return { code: 0, uit };
   } catch (e) {
