@@ -51,6 +51,10 @@ import { PRIJSSTATUS } from './contracten.mjs';
 import {
   beoordeelRegelingen, scanSubsidiegaranties, REGELINGSTAND,
 } from './subsidieregelingen.mjs';
+/* De NALEVINGSpoort, niet de subsidiepoort. Het acceptatiecriterium van SUB-01
+   verbiedt beide beloftes, en de twee patroonsets vangen elkaars zinnen niet —
+   zie `klaar()` onderaan. */
+import { scanVerbodenBeweringen } from './wetgeving.mjs';
 
 const NAAM = 'Subsidies en regelingen';
 const SLEUTEL = 'subsidies';
@@ -502,16 +506,33 @@ function klaar({
     ...extra,
   };
 
-  /* DE TOEZEGGINGSPOORT OP DE EIGEN UITVOER. Een lijst bevindingen; leeg is
-     schoon. Vuurt hij, dan gaat het blad eruit en staat de bevinding in de
-     reden — een belofte doorlaten is erger dan een leeg blad. */
-  const bevindingen = scanSubsidiegaranties({ blokken: uit.blokken, bijlage: uit.bijlage }, 'module-subsidies');
+  /* ======================= TWEE POORTEN OP DE EIGEN UITVOER =================
+     Het acceptatiecriterium van SUB-01 noemt er twee: "geen gegarandeerde
+     subsidie OF COMPLIANCE geclaimd". Dat zijn twee verschillende beloftes en
+     dus twee poorten:
+
+       scanSubsidiegaranties   S1..S6 — een toezegging over een subsidie
+       scanVerbodenBeweringen  W1..W6 — een uitspraak over naleving
+
+     ZIJ VANGEN ELKAARS ZINNEN NIET. Gemeten: 'u krijgt de subsidie zodra u
+     aanvraagt' komt door alle zes W-patronen heen, en 'uw pand voldoet aan de
+     wet' door alle zes S-patronen. Eén van de twee hier aanroepen zou de helft
+     van het criterium onbewaakt laten.
+
+     Een lijst bevindingen; leeg is schoon. Vuurt een van de twee, dan gaat het
+     blad eruit en staat de bevinding in de reden — een belofte doorlaten is
+     erger dan een leeg blad. */
+  const bevindingen = [
+    ...scanSubsidiegaranties({ blokken: uit.blokken, bijlage: uit.bijlage }, 'module-subsidies'),
+    ...scanVerbodenBeweringen({ blokken: uit.blokken, bijlage: uit.bijlage }, 'module-subsidies'),
+  ];
   if (bevindingen.length) {
     return {
       naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.LEEG, blokken: [], bronnen: [],
       peildatum: op,
       waarom:
-        'Dit blad is tegengehouden door de eigen controle op subsidietoezeggingen: '
+        'Dit blad is tegengehouden door de eigen controle op subsidietoezeggingen en '
+        + 'nalevingsbeweringen: '
         + `${bevindingen.map((b) => `${b.code} op ${b.pad} ("${b.tekst}") — ${b.waarom}`).join('; ')}.`,
       waarom_soort: 'TOEZEGGING_GEBLOKKEERD',
     };

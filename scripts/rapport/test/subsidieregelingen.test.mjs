@@ -317,6 +317,37 @@ describe('SUB-01 · geen gegarandeerde subsidie — de poort en zijn negatieve p
     }
   });
 
+  test('de NALEVINGSpoort staat ook op dit blad, want het criterium noemt er twee', () => {
+    /* "geen gegarandeerde subsidie OF COMPLIANCE geclaimd" — twee beloftes en
+       dus twee poorten. Zij vangen elkaars zinnen niet: hieronder gemeten dat
+       een nalevingszin door ALLE zes S-patronen heen komt, en dat de
+       S-toezegging door alle zes W-patronen heen komt. Eén poort aanroepen zou
+       de helft van het criterium onbewaakt laten. */
+    const nalevingszin = 'Daarmee voldoet u aan de wet.';
+    assert.deepEqual(scanSubsidiegaranties({ tekst: nalevingszin }), [],
+      'de subsidiepoort vangt een nalevingszin al; dan is de tweede poort dubbelwerk');
+    assert.ok(scanVerbodenBeweringen({ tekst: nalevingszin }).length >= 1,
+      'de nalevingspoort vangt deze zin niet; dan meet deze toets niets');
+
+    /* En het blad zelf is schoon op BEIDE poorten. */
+    const m2 = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: PEILDATUM });
+    assert.deepEqual(scanVerbodenBeweringen({ blokken: m2.blokken, bijlage: m2.bijlage }, 'blad'), []);
+  });
+
+  test('een nalevingsbelofte die in de module ontstaat, houdt het blad tegen', () => {
+    /* NEGATIEVE PROEF OP DE TWEEDE POORT. Zonder deze toets is niet te weten
+       of `klaar()` scanVerbodenBeweringen werkelijk draait. */
+    const m3 = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: PEILDATUM }, {
+      subsidieregister: register([goed({
+        doelgroep: { tekst: 'Wie dit aanvraagt, voldoet aan de wet.', grond: 'proef', rollen: {} },
+      })]),
+    });
+    assert.equal(m3.waarom_soort, 'TOEZEGGING_GEBLOKKEERD');
+    assert.deepEqual(m3.blokken, []);
+    assert.match(m3.waarom, /^Dit blad is tegengehouden/);
+    assert.match(m3.waarom, /W1/);
+  });
+
   test('een zin die over de REGELING gaat, mag wel', () => {
     /* ANDERS GAAT DE POORT UIT. Een poort die op elke zin met het woord
        subsidie vuurt, maakt het blad onschrijfbaar en wordt dan weggehaald. */
