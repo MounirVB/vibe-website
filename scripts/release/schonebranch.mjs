@@ -2,8 +2,9 @@
 /* ============================================================================
    DE SCHONE RELEASEBRANCH — NIET GEKEURD MAAR GEBOUWD
    ----------------------------------------------------------------------------
-     node scripts/release/schonebranch.mjs              bouwen en keuren
-     node scripts/release/schonebranch.mjs --maak-tak   plus een LOKALE tak
+     node scripts/release/schonebranch.mjs                  bouwen en keuren
+     node scripts/release/schonebranch.mjs --maak-tak       plus een LOKALE tak
+     node scripts/release/schonebranch.mjs --vervolg=<sha>  een VOLGENDE release
      node scripts/release/schonebranch.mjs --json
 
    WAT ER AL WAS, EN WAT ER ONTBRAK. `scripts/release/releasebranch.mjs` draait
@@ -55,6 +56,37 @@
    verschil met elke bestaande poort hier: zij meten de boom die er al staat.
    Zes vragen, elk met zijn eigen uitslag, en alle zes gesteld aan
    `git ls-tree` van de nieuwe commit.
+
+   ══════════════════════ `--vervolg` — DE HERHAALBARE WEG ═════════════════════
+   §4 (A2) vraagt niet alleen een schone release maar ook: *"zorg dat alle
+   nieuwe geaccepteerde wijzigingen EVENEENS VEILIG WORDEN OPGENOMEN."*
+
+   WAT ER ZONDER `--vervolg` GEBEURT, en waarom dat niet genoeg is. Elke draai
+   van dit script bouwt een NIEUWE wortelcommit. Twee wortelcommits hebben geen
+   gemeenschappelijke voorouder, dus is de tweede geen vooruitgang op de
+   eerste: een releasetak die van de eerste naar de tweede gaat, kan niet
+   vooruitspoelen. Publiceren vraagt dan elke keer een `--force`, en dat is een
+   destructieve wijziging aan een bestaande tak — precies wat §4 verbiedt. De
+   weg was dus herhaalbaar in de bouw en niet in de PUBLICATIE.
+
+   WAT `--vervolg=<sha>` DOET. Het bouwt dezelfde schone boom, maar met de
+   VORIGE schone releasecommit als ouder. Gevolg: de releasetak spoelt vooruit,
+   er is geen force nodig, en er komt nog steeds geen enkele
+   ONTWIKKELcommit in de historie — de ouder is zelf een releasecommit.
+
+   WAT DAT KOST, EN WAAROM HET TOCH DE GOEDE KANT OP IS. Een keten houdt de
+   oude BOMEN in de historie. Zou release N een vertrouwelijk bestand hebben
+   meegenomen, dan staat dat er in release N+1 nog — de V7/V12-situatie,
+   opnieuw opgebouwd op de releasetak. Daarom is de keten alleen veilig onder
+   één voorwaarde, en die wordt hier GEMETEN in plaats van aangenomen:
+
+     ELKE COMMIT IN DE KETEN DRAAGT ZELF EEN GEKEURDE SCHONE BOOM.
+
+   Controle 5 meet dat. Zij vroeg eerst "nul ouders"; dat is de bijzondere
+   vorm van dezelfde eis en niet de eis zelf. De waardemeting per voorouder —
+   draagt een voorouder iets wat de tip niet draagt — staat in
+   `scripts/release/herkeuring.mjs`, want die module kent de waarden uit de
+   ontwikkelhistorie en dit script met opzet niet.
    ========================================================================== */
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -130,7 +162,9 @@ export function verdeel(perBestand) {
  * RAAKT DE WERKBOOM EN DE INDEX NIET AAN. `GIT_INDEX_FILE` wijst naar een
  * wegwerpbestand; er wordt niets uitgecheckt en geen bestaande ref verplaatst.
  */
-export function bouw({ paden, basis, boodschap }) {
+export function bouw({
+  paden, basis, boodschap, ouder = null,
+}) {
   const werkmap = mkdtempSync(join(tmpdir(), 'vibe-schonebranch-'));
   const indexpad = join(werkmap, 'index');
   const omgeving = { ...process.env, GIT_INDEX_FILE: indexpad };
@@ -156,15 +190,32 @@ export function bouw({ paden, basis, boodschap }) {
     const boom = git(['write-tree'], { env: omgeving });
     if (!boom.ok) return { ok: false, waarom: `write-tree faalde: ${boom.fout}` };
 
-    /* 4 · DE WORTELCOMMIT — ZONDER `-p`. Dat is de hele reden dat dit script
-       bestaat: geen ouder betekent geen voorouders, en dus geen 23def60 en
-       geen 1a48485. */
+    /* 4 · DE COMMIT. ZONDER `-p` is dat een WORTELcommit, en dat is de
+       standaard en de hele reden dat dit script bestaat: geen ouder betekent
+       geen voorouders, en dus geen 23def60 en geen 1a48485.
+
+       MET `ouder` wordt het een VERVOLGcommit, en die ouder MOET zelf een
+       schone releasecommit zijn. Dat wordt hier niet aangenomen: controle 5
+       meet de hele keten. Een ouder die geen commit is, is een fout en geen
+       terugval naar een wortelcommit — stil een andere vorm bouwen dan de
+       bediener vroeg, is hier het gevaarlijkste wat dit script kan doen. */
     const berichtpad = join(werkmap, 'boodschap.txt');
     writeFileSync(berichtpad, boodschap);
-    const commit = git(['commit-tree', boom.uit, '-F', berichtpad], { env: omgeving });
+    const argumenten = ['commit-tree', boom.uit];
+    if (ouder) {
+      const soort = git(['cat-file', '-t', ouder]);
+      if (!soort.ok || soort.uit !== 'commit') {
+        return { ok: false, waarom: `de opgegeven ouder '${ouder}' is in deze kloon geen commit` };
+      }
+      argumenten.push('-p', ouder);
+    }
+    argumenten.push('-F', berichtpad);
+    const commit = git(argumenten, { env: omgeving });
     if (!commit.ok) return { ok: false, waarom: `commit-tree faalde: ${commit.fout}` };
 
-    return { ok: true, boom: boom.uit, commit: commit.uit, verwijderd: weg.length };
+    return {
+      ok: true, boom: boom.uit, commit: commit.uit, verwijderd: weg.length, ouder: ouder || null,
+    };
   } finally {
     try { rmSync(werkmap, { recursive: true, force: true }); } catch { /* laat staan */ }
   }
@@ -231,6 +282,15 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
   /* 1 · ELK GEWEIGERD BESTAND IS WERKELIJK AFWEZIG. */
   const tochAanwezig = geweigerd.map((g) => g.pad).filter((p) => boomSet.has(p));
   controles.push({
+    /* ELKE CONTROLE DRAAGT EEN `sleutel`, EN DAT IS DE CORRECTIE VAN EEN
+       GEMETEN FOUT. De toetsen zochten hun controle met
+       `naam.includes('WORTELcommit')`. Toen controle 5 van vorm veranderde —
+       van "nul ouders" naar "elke commit in de keten is schoon" — vielen twee
+       toetsen om op een TypeError: zij vonden de controle niet meer. Dat is
+       les B van deze boom: een toets die de VINDPLAATS vastpint, houdt de
+       reparatie tegen die hij moet bewaken. De sleutel is stabiel, de naam mag
+       veranderen. */
+    sleutel: 'geweigerd-afwezig',
     naam: 'elk §45-geweigerd bestand is afwezig in de boom',
     goed: tochAanwezig.length === 0,
     meting: `${geweigerd.length} geweigerd, ${tochAanwezig.length} toch aanwezig`,
@@ -241,6 +301,7 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
      een lege boom de schoonste releasebranch zijn. */
   const ontbreekt = mee.filter((p) => !boomSet.has(p));
   controles.push({
+    sleutel: 'toegelaten-aanwezig',
     naam: 'elk toegelaten bestand is aanwezig — een lege boom is geen release',
     goed: ontbreekt.length === 0 && boomSet.size === mee.length,
     meting: `${mee.length} toegelaten, ${boomSet.size} in de boom, ${ontbreekt.length} ontbreekt`,
@@ -249,6 +310,7 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
 
   /* 3 · GEEN ONBEOORDEELD BESTAND. */
   controles.push({
+    sleutel: 'niets-onbeoordeeld',
     naam: 'geen enkel gevolgd bestand is onbeoordeeld',
     goed: onbeoordeeld.length === 0,
     meting: `${onbeoordeeld.length} bestand(en) zonder §45-regel`,
@@ -270,21 +332,62 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
     voorouders.push({ ...v, uitslag: is.ok ? 'IS_VOOROUDER' : 'GEEN_VOOROUDER' });
   }
   controles.push({
+    sleutel: 'verboden-voorouders',
     naam: 'commit 23def60 (V7) en 1a48485 (V12) zijn geen voorouder',
     goed: voorouders.every((v) => v.uitslag === 'GEEN_VOOROUDER'),
     meting: voorouders.map((v) => `${v.commit}=${v.uitslag}`).join(', '),
     details: voorouders.filter((v) => v.uitslag !== 'GEEN_VOOROUDER'),
   });
 
-  /* 5 · DE COMMIT HEEFT GEEN OUDER. De vorige controle meet het gevolg; deze
-     meet de oorzaak, en zij is onafhankelijk van welke commits er in deze
-     kloon bestaan. */
-  const ouders = git(['rev-list', '--parents', '-n', '1', commit]).uit.split(/\s+/).slice(1);
+  /* 5 · ELKE COMMIT IN DE KETEN DRAAGT EEN SCHONE BOOM. De vorige controle
+     meet het gevolg; deze meet de oorzaak, en zij is onafhankelijk van welke
+     commits er in deze kloon bestaan.
+
+     DEZE CONTROLE VROEG EERST "NUL OUDERS", EN DAT WAS DE BIJZONDERE VORM VAN
+     DEZE EIS EN NIET DE EIS ZELF. Een wortelcommit haalt haar altijd, want een
+     lege verzameling voorouders draagt niets. Maar zij sloot daarmee ook de
+     enige publiceerbare vervolgweg uit — zie `--vervolg` in de kop. Wat de
+     release veilig maakt, is niet de AFWEZIGHEID van ouders maar dat GEEN
+     ENKELE voorouder een boom draagt die deze poort zou afkeuren.
+
+     HOE DAT HIER WORDT GEMETEN: per voorouder dezelfde §45-vraag die controle
+     1 aan de tip stelt. `classificeer()` wordt op elk pad in die boom gelegd;
+     één pad op NEE of zonder regel maakt de voorouder onveilig. Dat is
+     dezelfde noemer als controle 1, en met opzet: deze controle bewaakt de
+     KETEN en niet de tabel. De onafhankelijke tweede weg over dezelfde keten —
+     op WAARDE in plaats van op pad — staat in `scripts/release/herkeuring.mjs`.
+
+     EEN KETENGRENS MET EEN REDEN. Boven een paar honderd commits zou deze
+     controle per draai honderden `ls-tree`-aanroepen doen, en een poort die
+     niemand draait is geen poort. Boven de grens is de uitslag daarom NIET
+     GEMETEN (`goed: false` met de reden erbij) en nooit stil GOED. */
+  const KETENGRENS = 200;
+  const keten = git(['rev-list', commit]).uit.split('\n').filter(Boolean);
+  const ketenVoorouders = keten.slice(1);
+  const onveilig = [];
+  let ketenGemeten = true;
+  if (ketenVoorouders.length > KETENGRENS) {
+    ketenGemeten = false;
+  } else {
+    for (const v of ketenVoorouders) {
+      const paden = git(['ls-tree', '-r', '--name-only', v]).uit.split('\n').filter(Boolean);
+      const fout = paden.filter((p) => {
+        const r = classificeer(p);
+        return !r || r.geschikt === GESCHIKT.NEE;
+      });
+      if (fout.length) {
+        onveilig.push(`${v.slice(0, 12)} — ${fout.length} pad(en) die §45 afkeurt, o.a. ${fout.slice(0, 3).join(', ')}`);
+      }
+    }
+  }
   controles.push({
-    naam: 'de commit is een WORTELcommit — nul ouders, dus nul voorouders',
-    goed: ouders.length === 0,
-    meting: `${ouders.length} ouder(s)`,
-    details: ouders,
+    sleutel: 'keten-schoon',
+    naam: 'elke commit in de keten draagt een boom die §45 toelaat — bij nul ouders geldt dat triviaal',
+    goed: ketenGemeten && onveilig.length === 0,
+    meting: ketenGemeten
+      ? `${ketenVoorouders.length} voorouder(s), ${onveilig.length} met een boom die §45 afkeurt`
+      : `NIET GEMETEN — ${ketenVoorouders.length} voorouders is meer dan de ketengrens van ${KETENGRENS}`,
+    details: onveilig,
   });
 
   /* 6 · GEEN MACHINEPAD IN DE TEKSTBESTANDEN VAN DE NIEUWE BOOM. Dit is
@@ -308,6 +411,7 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
      is NIET GEMETEN en geen "geen bevindingen". */
   if (!kandidaten.ok && kandidaten.fout) {
     controles.push({
+      sleutel: 'geen-machinepad',
       naam: 'geen lokaal machinepad in de tekstbestanden van de nieuwe boom',
       goed: false,
       meting: `NIET GEMETEN — git grep faalde: ${kandidaten.fout.split('\n')[0]}`,
@@ -323,6 +427,7 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
     if (raak) treffers.push({ pad, patroon: raak.source });
   }
   controles.push({
+    sleutel: 'geen-machinepad',
     naam: 'geen lokaal machinepad in de tekstbestanden van de nieuwe boom',
     goed: treffers.length === 0,
     meting: `${treffers.length} treffer(s) over ${boomSet.size} bestanden`,
@@ -353,34 +458,50 @@ export function perBestand({ wortel = WORTEL } = {}) {
   });
 }
 
-export function voorbereiden({ basis = 'HEAD', datum = new Date() } = {}) {
+export function voorbereiden({ basis = 'HEAD', datum = new Date(), vervolgOp = null } = {}) {
   const { mee, geweigerd, onbeoordeeld } = verdeel(perBestand({ wortel: WORTEL }));
   const basisSha = git(['rev-parse', basis]).uit;
   const dag = datum.toISOString().slice(0, 10);
 
+  const vorm = vervolgOp
+    ? [
+      `VERVOLGCOMMIT OP ${String(vervolgOp).slice(0, 12)}, en dat is de bedoeling. Deze boom`,
+      'draagt uitsluitend de bestanden die de §45-classificatie geschikt acht',
+      'voor een publieke repository. De ouder is zelf een releasecommit, dus',
+      'staat er nog steeds geen ONTWIKKELcommit in deze historie — en de',
+      'releasetak kan vooruitspoelen in plaats van geforceerd te worden.',
+    ]
+    : [
+      'WORTELCOMMIT ZONDER OUDER, en dat is de bedoeling. Deze boom draagt',
+      'uitsluitend de bestanden die de §45-classificatie geschikt acht voor een',
+      'publieke repository. De ontwikkelhistorie is NIET herschreven en niet',
+      'verwijderd; zij staat volledig op de ontwikkelbranch.',
+    ];
+
   const boodschap = [
     `release: schone boom van ${basisSha.slice(0, 12)}, ${mee.length} bestanden`,
     '',
-    'WORTELCOMMIT ZONDER OUDER, en dat is de bedoeling. Deze boom draagt',
-    'uitsluitend de bestanden die de §45-classificatie geschikt acht voor een',
-    'publieke repository. De ontwikkelhistorie is NIET herschreven en niet',
-    'verwijderd; zij staat volledig op de ontwikkelbranch.',
+    ...vorm,
     '',
     `basis            ${basisSha}`,
     `toegelaten       ${mee.length}`,
     `niet meegegaan   ${geweigerd.length} (§45: niet geschikt of onbeoordeeld)`,
+    ...(vervolgOp ? [`ouder            ${vervolgOp}`] : []),
     '',
-    'Geen ouder betekent geen voorouders, en dus staan commit 23def60 (V7, een',
-    'beheersleutel) en commit 1a48485 (V12, 26 pandadressen plus een',
-    'machinepad) niet in de historie van deze boom. Dat is gemeten en niet',
-    'aangenomen — zie scripts/release/schonebranch.mjs, controle 4 en 5.',
+    'Commit 23def60 (V7, een beheersleutel) en commit 1a48485 (V12, pandadressen',
+    'plus een machinepad) staan niet in de historie van deze boom. Dat is',
+    'gemeten en niet aangenomen — zie scripts/release/schonebranch.mjs,',
+    'controle 4 en 5, en de onafhankelijke tweede weg in',
+    'scripts/release/herkeuring.mjs.',
     '',
-    'Gebouwd met: node scripts/release/schonebranch.mjs',
+    `Gebouwd met: node scripts/release/schonebranch.mjs${vervolgOp ? ` --vervolg=${String(vervolgOp).slice(0, 12)}` : ''}`,
     `Datum: ${dag}`,
     '',
   ].join('\n');
 
-  const gebouwd = bouw({ paden: mee, basis: basisSha, boodschap });
+  const gebouwd = bouw({
+    paden: mee, basis: basisSha, boodschap, ouder: vervolgOp,
+  });
   if (!gebouwd.ok) return { ok: false, waarom: gebouwd.waarom };
 
   const gekeurd = keur({ commit: gebouwd.commit, geweigerd, onbeoordeeld, mee });
@@ -391,6 +512,7 @@ export function voorbereiden({ basis = 'HEAD', datum = new Date() } = {}) {
     basis: basisSha,
     boom: gebouwd.boom,
     commit: gebouwd.commit,
+    ouder: gebouwd.ouder,
     takvoorstel: `release/schoon-${dag.replace(/-/g, '')}-voorstel`,
     aantallen: {
       gevolgd: mee.length + geweigerd.length,
@@ -425,7 +547,18 @@ export function maakTak(naam, commit) {
 const DIRECT = process.argv[1] && resolve(process.argv[1]) === resolve(DIT);
 if (DIRECT) {
   const argv = process.argv.slice(2);
-  const uit = voorbereiden();
+  const vervolgVlag = argv.find((a) => a === '--vervolg' || a.startsWith('--vervolg='));
+  /* `--vervolg` ZONDER WAARDE IS EEN FOUT EN GEEN WORTELCOMMIT. Wie om een
+     vervolg vraagt en geen ouder noemt, bedoelt iets anders dan hij heeft
+     getypt; stil een wortelcommit bouwen zou dat verbergen. */
+  if (vervolgVlag && !vervolgVlag.includes('=')) {
+    console.log('SCHONEBRANCH = NIET GEDRAAID — --vervolg vraagt een commit: --vervolg=<sha>');
+    process.exitCode = 1;
+  }
+  const vervolgOp = vervolgVlag && vervolgVlag.includes('=')
+    ? vervolgVlag.slice(vervolgVlag.indexOf('=') + 1)
+    : null;
+  const uit = (vervolgVlag && !vervolgOp) ? { ok: false, waarom: '--vervolg zonder commit' } : voorbereiden({ vervolgOp });
   if (argv.includes('--json')) {
     console.log(JSON.stringify(uit, null, 2));
   } else if (!uit.ok) {
@@ -439,6 +572,7 @@ if (DIRECT) {
     console.log(`  basis            ${uit.basis}`);
     console.log(`  boom             ${uit.boom}`);
     console.log(`  commit           ${uit.commit}`);
+    console.log(`  ouder            ${uit.ouder || 'GEEN — dit is een wortelcommit'}`);
     console.log(`  gevolgd          ${uit.aantallen.gevolgd}`);
     console.log(`  toegelaten       ${uit.aantallen.toegelaten}`);
     console.log(`  niet meegegaan   ${uit.aantallen.geweigerd}`);

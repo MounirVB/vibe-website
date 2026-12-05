@@ -115,7 +115,7 @@ describe('2 · de keuring op een EIGEN wegwerprepository', () => {
         geweigerd: [{ pad: 'geheim/prijzen.json', categorie: 'Vertrouwelijke prijsconfiguratie' }],
         onbeoordeeld: [],
       });
-      const c1 = k.controles.find((x) => x.naam.includes('afwezig in de boom'));
+      const c1 = k.controles.find((x) => x.sleutel === 'geweigerd-afwezig');
       assert.equal(c1.goed, false, 'de keuring zag het geweigerde bestand niet; dan meet zij niets');
       assert.deepEqual(c1.details, ['geheim/prijzen.json']);
     } finally { rmSync(map, { recursive: true, force: true }); }
@@ -137,24 +137,76 @@ describe('2 · de keuring op een EIGEN wegwerprepository', () => {
         /* CONTROLE 4 KAN HIER NIET GOED STAAN, en dat is juist: 23def60 en
            1a48485 bestaan in een wegwerprepository niet, dus is hun stand
            NIET_GEMETEN. Dat wordt in de proef hieronder apart vastgelegd. */
-        if (c.naam.includes('23def60')) continue;
+        if (c.sleutel === 'verboden-voorouders') continue;
         assert.equal(c.goed, true, `${c.naam} — ${c.meting}`);
       }
       assert.equal(gebouwd.verwijderd, 1);
     } finally { rmSync(map, { recursive: true, force: true }); }
   });
 
-  test('een commit MET een ouder faalt op de wortelcommitcontrole', () => {
+  test('een commit met een ONTWIKKELvoorouder faalt op de ketencontrole', () => {
     const { map, g } = maakRepo();
     try {
-      /* DE GEWONE HEAD VAN DE PROEFREPOSITORY heeft een ouder. Zou controle 5
-         hem goedkeuren, dan zou een `git switch -c` vanaf HEAD ook door de
-         poort komen — en dan staan 23def60 en 1a48485 in de releasebranch. */
+      /* DE GEWONE HEAD VAN DE PROEFREPOSITORY heeft een ouder, en de boom van
+         die ouder draagt `geheim/prijzen.json` — een pad dat §45 niet dekt.
+         Zou controle 5 hem goedkeuren, dan zou een `git switch -c` vanaf HEAD
+         ook door de poort komen, en dan staan 23def60 en 1a48485 in de
+         releasebranch.
+
+         DEZE TOETS ZOEKT OP `sleutel` EN NIET OP DE NAAM. Hij deed dat eerst
+         wel — `naam.includes('WORTELcommit')` — en viel daardoor om met een
+         TypeError zodra controle 5 van "nul ouders" naar "elke commit in de
+         keten is schoon" ging. De EIS was niet veranderd, alleen de
+         formulering. Een toets die de vindplaats vastpint, houdt de reparatie
+         tegen die hij moet bewaken. */
       const head = g('rev-parse', 'HEAD').stdout.trim();
       const k = keurIn(map, { commit: head, mee: [], geweigerd: [], onbeoordeeld: [] });
-      const c5 = k.controles.find((x) => x.naam.includes('WORTELcommit'));
-      assert.equal(c5.goed, false, 'een commit met een ouder werd als wortelcommit geteld');
-      assert.equal(c5.meting, '1 ouder(s)');
+      const c5 = k.controles.find((x) => x.sleutel === 'keten-schoon');
+      assert.ok(c5, 'de ketencontrole bestaat niet meer onder de sleutel keten-schoon');
+      assert.equal(c5.goed, false,
+        'een commit met een voorouder die §45-afgekeurd materiaal draagt, kwam door de poort');
+      assert.match(c5.meting, /1 voorouder\(s\), 1 met een boom die §45 afkeurt/);
+    } finally { rmSync(map, { recursive: true, force: true }); }
+  });
+
+  test('een VERVOLGcommit op een SCHONE ouder komt wél door de ketencontrole', () => {
+    /* DE TEGENPROEF OP DE VORIGE, en de reden dat `--vervolg` bestaat. Zonder
+       haar zou "elke commit met een ouder faalt" ook een geldige implementatie
+       van controle 5 zijn, en dan is er geen publiceerbare vervolgweg: elke
+       release zou een nieuwe wortelcommit zijn en elke publicatie een force. */
+    const { map, g } = maakRepo();
+    try {
+      const basis = g('rev-parse', 'HEAD').stdout.trim();
+      const mee = ['publiek.html', 'tweede.html'];
+      const eerste = bouwIn(map, { paden: mee, basis, boodschap: 'release 1\n' });
+      assert.equal(eerste.ok, true, eerste.waarom);
+      const tweede = bouwIn(map, {
+        paden: mee, basis, boodschap: 'release 2\n', ouder: eerste.commit,
+      });
+      assert.equal(tweede.ok, true, tweede.waarom);
+      assert.equal(tweede.ouder, eerste.commit, 'de ouder is niet meegegeven aan commit-tree');
+
+      const k = keurIn(map, {
+        commit: tweede.commit, mee, geweigerd: [], onbeoordeeld: [],
+      });
+      const c5 = k.controles.find((x) => x.sleutel === 'keten-schoon');
+      assert.equal(c5.goed, true, `${c5.naam} — ${c5.meting}`);
+      assert.match(c5.meting, /1 voorouder\(s\), 0 met een boom die §45 afkeurt/);
+    } finally { rmSync(map, { recursive: true, force: true }); }
+  });
+
+  test('--vervolg op een ouder die geen commit is, is een FOUT en geen wortelcommit', () => {
+    /* STIL IETS ANDERS BOUWEN DAN DE BEDIENER VROEG is hier het gevaarlijkste
+       wat dit script kan doen: wie een vervolg vraagt en een wortelcommit
+       krijgt, publiceert met een force zonder het te weten. */
+    const { map, g } = maakRepo();
+    try {
+      const basis = g('rev-parse', 'HEAD').stdout.trim();
+      const uit = bouwIn(map, {
+        paden: ['publiek.html'], basis, boodschap: 'proef\n', ouder: 'deadbeefdeadbeef',
+      });
+      assert.equal(uit.ok, false, 'een onbestaande ouder werd stil genegeerd');
+      assert.match(uit.waarom, /geen commit/);
     } finally { rmSync(map, { recursive: true, force: true }); }
   });
 
@@ -173,10 +225,12 @@ describe('2 · de keuring op een EIGEN wegwerprepository', () => {
         assert.equal(v.uitslag, 'NIET_GEMETEN', JSON.stringify(v));
         assert.match(v.waarom_niet, /bestaat niet/);
       }
-      const c4 = k.controles.find((x) => x.naam.includes('23def60'));
+      const c4 = k.controles.find((x) => x.sleutel === 'verboden-voorouders');
       assert.equal(c4.goed, false, 'NIET_GEMETEN werd als GOED geteld');
-      const c5 = k.controles.find((x) => x.naam.includes('WORTELcommit'));
+      const c5 = k.controles.find((x) => x.sleutel === 'keten-schoon');
       assert.equal(c5.goed, true, 'de onafhankelijke controle 5 hoort hier WEL goed te staan');
+      assert.match(c5.meting, /0 voorouder\(s\)/,
+        'een wortelcommit heeft nul voorouders; dan is de ketenvraag triviaal waar');
     } finally { rmSync(map, { recursive: true, force: true }); }
   });
 });

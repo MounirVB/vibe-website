@@ -151,8 +151,12 @@ export const PATRONEN = [
 
 /* De sleutelnamen die een geheim aanduiden. Gebruikt voor de inhoudscontrole
    op templates; de lijst is bewust ruim, want een valse melding op een
-   TEMPLATE kost niets — daar hoort de waarde immers leeg te zijn. */
-const GEHEIMSLEUTEL = /(sleutel|secret|token|key|password|wachtwoord|credential)/i;
+   TEMPLATE kost niets — daar hoort de waarde immers leeg te zijn.
+
+   GEËXPORTEERD OMDAT `herkeuring.mjs` dezelfde vraag op een RELEASEBOOM stelt.
+   Een tweede lijst naast deze loopt uiteen zodra er een sleutelnaam bijkomt,
+   en dan laat de ene poort door wat de andere afkeurt. */
+export const GEHEIMSLEUTEL = /(sleutel|secret|token|key|password|wachtwoord|credential)/i;
 
 /* De bestandsnamen die een geheim MOGEN bevatten omdat zij het geheim
    beschrijven in plaats van dragen. Elk met zijn reden. */

@@ -473,13 +473,32 @@ van de huidige branchhistorie maakt hem dat wél, onmiddellijk en onherstelbaar.
 
 ### Wat er moet gebeuren — en wat ik niet heb gedaan
 
-Twee wegen, en beide vragen een expliciete opdracht:
-
 1. **De sleutel rouleren.** Dan maakt de historie niet meer uit. Dit is de
    enige weg die werkt als de commit ooit ergens anders terecht is gekomen.
-2. **De historie herschrijven** (`git rebase`/`filter-repo` over `23def60`).
-   Dat is een destructieve Git-operatie; §78 verbiedt die zonder afzonderlijke
-   goedkeuring, en ik heb hem dus niet uitgevoerd.
+   Het runbook staat onderaan deze voorwaarde.
+2. ~~**De historie herschrijven** (`git rebase`/`filter-repo` over
+   `23def60`).~~ **INGETROKKEN op 5 december 2026 — §17 vraagt ÉÉN
+   gecontroleerde releasebron, en twee wegen zijn er één te veel.**
+
+> **WAAROM DEZE INTREKKING HIER EEN REPARATIE IS EN GEEN OPRUIMING.**
+> Op 5 december 2026 is weg 2 onder V12 al ingetrokken, met die grond. Hier
+> bleef zij staan — dus bood dit document op de ene plek een route aan die het
+> op de andere plek had afgesloten. §17 zegt letterlijk: *"Verwijder
+> tegenstrijdige release-instructies uit de actuele operationele
+> documentatie."* Dit was de laatste.
+>
+> Het is gemeten en niet opgemerkt: `scripts/release/herkeuring.mjs`, controle
+> 17a, zoekt per sectie een **aangeboden genummerde route** naar een
+> destructieve git-handeling zonder intrekking, en meldde er één —
+> deze. De controle zoekt met opzet een AANGEBODEN ROUTE en geen WOORD, zodat
+> een verslag als dit blok de meting niet rood maakt.
+>
+> De grond waarom weg 2 hier stond, blijft waar en staat daarom niet weg: het
+> is onomkeerbaar, §78 verbiedt het zonder afzonderlijke goedkeuring, en op
+> deze machine dragen tientallen werkbomen van deze repository dezelfde commit.
+> Weg 1 heft de blokkade op zonder iets te vernietigen, en de schone
+> releasecommit houdt `23def60` buiten de releasehistorie. Daarmee is dit geen
+> alternatief maar een afgesloten route.
 
 ### Controle
 
@@ -1247,3 +1266,226 @@ nul adressen.
 Geen. De voorziening is regenereerbaar: `node scripts/rapport/bladbeeld.mjs`
 maakt de 396 bladen en de basislijn opnieuw, en de huidige basislijn draagt al
 geen adres meer.
+
+### NAGEMETEN OP 5 DECEMBER 2026 — HET GETAL 26 IS EEN REGELTELLING
+
+`node scripts/release/herkeuring.mjs` leest de blob zelf in plaats van het
+getal over te nemen, en komt uit op:
+
+```
+26 regel(s) met een "titel"       ← dit is het getal dat hierboven staat
+24 voorkomen(s) van "titel": "…"
+ 9 onderscheiden waarden
+ 6 daarvan adresvormig (straatnaam + huisnummer)
+ 2 daarvan MET huisnummertoevoeging — het criterium van deze voorwaarde zelf
+```
+
+De substantie van V12 verandert daar niet door: de twee adressen die deze
+voorwaarde als persoonsgegeven aanwijst — `Havenstraat 7B-1` en
+`van Beethovenstraat 4A-20` — stonden werkelijk in die commit. Wat verandert is
+dat "26 pandadressen" een telling van regels is en niet van adressen, en dat
+hoort te kloppen in een document waarop een push wordt tegengehouden.
+
+**En de nameting vond iets wat deze voorwaarde niet wist.** Zie **V15**: die
+twee adressen staan óók nog in de huidige boom, en dus in de schone
+releasecommit.
+
+---
+
+## V13 · ~~De schone releaseboom kon de acquisitiedienst niet starten~~ — GEREPAREERD op 5 december 2026
+
+### Wat er is gemeten
+
+`scripts/release/schonebranch.mjs` bouwt de schone releaseboom uit de
+§45-classificatie en keurt hem met zes controles: 6/6 GOED. Geen van die zes
+raakt de vraag of de boom KAN DRAAIEN — zij meten padindeling, voorouders en
+machinepaden.
+
+De onafhankelijke herkeuring van §4 stelt die vraag wel, en het antwoord was
+nee. De boom van de releasecommit uitgepakt, de afhankelijkheden geleend en
+gestart:
+
+```
+node api/server.js
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module
+  <boom>/scripts/rapport/financieel/lekpoort.mjs
+  imported from <boom>/scripts/rapport/cli.mjs
+```
+
+vóór `listen()`. De keten is statisch en dus onvermijdelijk:
+`api/server.js` → `api/rapport/intern-niveaus.js` →
+`scripts/rapport/financieel/projectprijzen.mjs` en `…/lekpoort.mjs`.
+`classificatie.mjs` zette `scripts/rapport/financieel/**` op **NEE**, dus gingen
+die negen bestanden niet mee.
+
+### Waarom dit blokkerend was
+
+§25 noemt werkende rapportageaanvragen de eerste commerciële prioriteit, en §4
+vraagt *"uitsluitend een aantoonbaar veilige releasehistorie"*. Een boom die
+veilig is en niet start, haalt de eerste eis niet en maakt de tweede
+betekenisloos.
+
+### Wat er is veranderd
+
+`scripts/rapport/financieel/**` staat op **ALLEEN_ZONDER_WAARDEN** in plaats
+van op NEE, met twee gemeten gronden:
+
+1. **De modules dragen nul bedragen.** Zij rekenen met het prijsregister, en
+   dat register blijft buiten de release (zie V14).
+2. **De stand was ook veiligheidskundig de verkeerde.** `lekpoort.mjs` is de
+   poort die interne prijzen uit een klantdocument houdt;
+   `scripts/rapport/financieel.mjs` — de rekenkern waar zij op zit — stond al
+   op ALLEEN_ZONDER_WAARDEN en ging dus al mee. Een boom met de rekenkern en
+   zonder zijn lekpoort is niet schoner, hij is onbewaakt.
+
+`data/prijzen/**` blijft **NEE**. §3 (A1): *"Publiceer geen interne
+prijsstaffels."*
+
+### Controle
+
+```
+node scripts/release/herkeuring.mjs
+  → D · de modulegraaf van api/dienst.json sluit in deze boom
+node scripts/release/herkeuring.mjs --startproef \
+  --afhankelijkheden=<pad naar api/node_modules>
+  → D · de dienst start werkelijk uit deze boom
+```
+
+### Terugval
+
+De classificatieregel is één `geschikt`-waarde. Blijkt een van die vijf
+modules ooit een bedrag te dragen, dan gaat zij terug naar NEE — en dan is de
+startproef de meting die zegt wat er in plaats daarvan moet gebeuren.
+
+---
+
+## V14 · De publieke release draagt geen prijsstaffel, en niveau 3 valt daarop om — BLOKKEREND VOOR NIVEAU 3
+
+### Wat er is gemeten
+
+`scripts/rapport/financieel.mjs` draagt het pad als constante:
+
+```
+export const PRIJSPAD = join(WORTEL, 'data', 'prijzen', 'prijsstaffels.json');
+```
+
+en `laadPrijzen()` **gooit** bij een onleesbaar bestand:
+
+```
+throw new Error(`het prijsregister is niet te lezen op ${pad}: ${e.message}`);
+```
+
+`data/prijzen/prijsstaffels.json` zit met opzet NIET in de schone releaseboom
+— §3 (A1) verbiedt het publiceren van interne prijsstaffels. Gemeten op de
+insluitlijst van `api/dienst.json`: achttien van de negentien posten zijn in
+de releaseboom aanwezig, en deze ene niet.
+
+### Waarom dit blokkerend is voor niveau 3 en niet voor fase 1
+
+Fase 1 (§25) levert de niveau-1-rapportage en die rekent niet met prijzen.
+Niveau 3 (§3) doet dat wel. In de huidige stand levert een niveau-3-verzoek op
+de publieke releaseboom een FOUT op, en niet het antwoord dat §3 juist
+voorschrijft — *"geen onbewezen investeringsbedragen"*, dus `toonbaar: false`
+met de reden erbij. Een fout is geen weigering: de klant ziet een storing in
+plaats van een eerlijke grens.
+
+### Wat er moet gebeuren
+
+Twee wegen, en de keuze tussen hen is geen lokale:
+
+1. **Het register aanleveren buiten de repository om** — als bestand in de
+   opslag van de dienst, of als pad in een omgevingsvariabele. Dan is er niets
+   aan de code te doen. Dit is de weg die §3 het meest recht doet: de staffel
+   is handelsbeleid en hoort in de omgeving, niet in een publieke boom.
+2. **`laadPrijzen()` laten weigeren in plaats van vallen** bij een ontbrekend
+   register: een leeg register met alle posten op `ONTBREEKT`, zodat de
+   bestaande weigeringsweg (`toonbaar: false`) afgaat. Dat is een wijziging in
+   de rekenkern en die valt buiten dit pakket; zij hoort bij wie
+   `scripts/rapport/financieel.mjs` bezit.
+
+Weg 1 en weg 2 sluiten elkaar niet uit: weg 2 is het vangnet voor het geval
+weg 1 een keer niet is gezet.
+
+### Controle
+
+```
+node -e "import('./scripts/rapport/financieel.mjs').then(m=>m.laadPrijzen())"
+```
+
+Verwacht na weg 2: geen worp, en een register waarin elke post op `ONTBREEKT`
+staat. Vandaag: een worp.
+
+### Terugval
+
+Niveau 1 en niveau 2 raken dit niet; de aanvraagroute blijft werken. Fase 1
+kan dus door terwijl deze voorwaarde open staat — dat is precies wat §25 zegt
+over ontbrekende aanvullende gegevens.
+
+---
+
+## V15 · Twee pandadressen met huisnummertoevoeging staan nog in de huidige boom — BLOKKEREND VOOR EEN PUSH
+
+### Wat er is gemeten
+
+V12 zegt: *"**HEAD is schoon.** Gemeten op `8aa99d4`: nul `titel`-velden, nul
+`/Users/`-paden."* Dat is waar — **voor dat ene bestand**.
+
+De onafhankelijke herkeuring zoekt de adressen niet in een bestand maar als
+letterlijke tekenreeks in de hele releaseboom, en vindt de twee die V12 zelf
+als persoonsgegeven aanwijst er nog in staan:
+
+```
+van Beethovenstraat 4A-20   scripts/rapport/test/bladgrens-naad.test.mjs
+                            scripts/rapport/test/samenvatting-kerncijfers.test.mjs
+Havenstraat 7B-1            scripts/rapport/bladbeeld.mjs
+                            scripts/rapport/test/bandhaalbaarheid.test.mjs
+                            scripts/rapport/test/bladbeeld.test.mjs
+```
+
+Eén van die vijf is **geen toets**: `scripts/rapport/bladbeeld.mjs` is
+productiecode.
+
+De vier adressen met een kaal huisnummer (`Westblaak 180`, `Vijzelstraat 68`,
+`Nieuwe Binnenweg 100`, `Kerkstraat 1`) staan er ook, over veertien bestanden.
+Zij zijn **geteld en geen bevinding**: V12's eigen criterium is de
+huisnummertoevoeging, en `Kerkstraat 1` is het kanonieke proefadres van deze
+repository.
+
+### Waarom geen enkele bestaande poort dit zag
+
+Controle 6 van `schonebranch.mjs` is de enige controle daar die naar INHOUD
+kijkt, en zij sluit elke testmap, elk `.test.mjs`, het strategisch dossier en
+`scripts/release` zelf uit — plus zij zoekt machinepaden en geen adressen.
+`secretaudit.mjs` zoekt credentialvormen. Een adres is geen van beide.
+
+### Wat niet is gemeten, en dat hoort erbij te staan
+
+**Of deze twee adressen een werkelijk bewoond pand aanwijzen, is in deze
+sessie niet vastgesteld en valt hier ook niet vast te stellen.** Zij hebben de
+vorm die V12 als persoonsgegeven aanmerkt; of de vorm hier een persoon raakt,
+is een privacybeoordeling en geen meting. Daarom staat deze voorwaarde als
+blokkerend voor een PUSH en niet als defect in de code.
+
+### Wat er moet gebeuren
+
+De vijf plekken vervangen door een proefadres zonder huisnummertoevoeging —
+het patroon dat deze repository elders al gebruikt. Dat is **niet** in dit
+pakket gedaan, en met reden: `uitvoer/bladbeeld/basislijn.json` is een
+vingerafdrukbasislijn op de uitvoer van `scripts/rapport/bladbeeld.mjs`, dus
+raakt deze wijziging de basislijn van een ander pakket. Een fixture van een
+ander pakket ongevraagd herschrijven levert een rode poort daar op, en dat is
+geen reparatie.
+
+### Controle
+
+```
+node scripts/release/herkeuring.mjs
+  → A · De 26 aangetroffen pandadressen
+```
+
+Verwacht na de wijziging: `0 met toevoeging teruggevonden`.
+
+### Terugval
+
+Geen wijziging nodig in de releasearchitectuur: dit is een fixturewijziging
+plus één regenereerstap (`node scripts/rapport/bladbeeld.mjs`).
