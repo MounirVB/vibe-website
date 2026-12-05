@@ -1104,6 +1104,14 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     const { meta, dossier } = leesDossier(id, { nu: nu() });
     if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
 
+    /* DE VLAG `niveau_3` VÓÓR DE VELDCONTROLE — zie de toelichting bij
+       `/niveaus/:id/offerte`. Zonder deze regel weigert de route met "draagt
+       de naam van wie hem vaststelt" terwijl het hele onderdeel uit staat, en
+       dat is een reden over het verkeerde ding. */
+    if (!staatAan('niveau_3')) {
+      return res.status(409).json({ ok: false, waarom: weigering('niveau_3'), vlag: 'niveau_3' });
+    }
+
     const { door } = req.body || {};
     if (!door || String(door).trim().length < 2) {
       return res.status(422).json({ ok: false, waarom: 'een vastgelegde businesscase draagt de naam van wie hem vaststelt' });
@@ -1181,6 +1189,24 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
     if (!opslag.geldigId(id)) return res.status(400).json({ ok: false, waarom: 'geen geldige rapportage-identificatie' });
     const { meta, dossier } = leesDossier(id, { nu: nu() });
     if (!meta) return res.status(404).json({ ok: false, waarom: 'onbekende rapportage' });
+
+    /* ======================================================================
+       DE VLAG `niveau_3` STAAT VÓÓR DE VELDCONTROLE, EN DAT IS EEN GEMETEN
+       CORRECTIE.
+       ----------------------------------------------------------------------
+       Zij stond eerst alleen in `bouwBusinesscase()`, en dat is ná de
+       controle op `door` hieronder. Gevolg, gemeten door de nieuwe toets E2:
+       met het onderdeel UIT antwoordde deze route 422 "een offerte-overdracht
+       draagt de naam van wie hem opstelt" — een reden over een ONTBREKEND
+       VELD terwijl het hele onderdeel uit stond. Wie dan de naam invult,
+       krijgt pas bij de tweede poging te horen dat het niet kan.
+
+       EEN WEIGERING MOET DE BUITENSTE GRENS NOEMEN EN NIET DE BINNENSTE. De
+       vlag is de buitenste: zonder haar valt er niets te valideren.
+       ==================================================================== */
+    if (!staatAan('niveau_3')) {
+      return res.status(409).json({ ok: false, waarom: weigering('niveau_3'), vlag: 'niveau_3' });
+    }
 
     const { deal, door } = req.body || {};
     if (!door || String(door).trim().length < 2) {

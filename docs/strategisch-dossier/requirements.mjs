@@ -639,11 +639,56 @@ export const REQUIREMENTS = [
     id: 'PROD-02', herkomst: 'FC §57', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Centrale feature flags voor twaalf onafhankelijk activeerbare onderdelen',
     acceptatie: 'onbedoelde publieke activering is niet mogelijk',
-    implementatie: ['data/seo/vlaggen.json'],
-    test: ['scripts/seo/test/conversie.test.mjs'],
+    implementatie: [
+      'scripts/vlaggen.mjs',
+      'data/seo/vlaggen.json',
+      'scripts/seo/lib/conversiepropositie.mjs',
+      'scripts/seo/conversie.mjs',
+      'scripts/rapport/capaciteit/index.mjs',
+      'api/adapters/crm.js',
+      'api/adapters/mail.js',
+      'scripts/rapport/financieel.mjs',
+      'api/rapport/niveaus.js',
+      'api/rapport/intern-niveaus.js',
+      'scripts/authority/maak-producten.mjs',
+      'scripts/seo/pseo/besluit.mjs',
+      'scripts/sync/scheduler/scheduler.mjs',
+      'api/rapport/beheer.js',
+      'beheer/beheer.js',
+    ],
+    test: [
+      'scripts/test/vlaggen.test.mjs',
+      'api/test/beheer-vlaggen-en-synchronisaties.test.mjs',
+      'scripts/seo/test/conversie.test.mjs',
+      'scripts/seo/pseo/test/besluit.test.mjs',
+    ],
     review: null,
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    bewijs: 'vlaggen.json draagt per rapportagetype een besluit met reden, en elke reden wordt in de toets opnieuw gemeten. Negen van de twaalf genoemde onderdelen hebben nog geen eigen vlag',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'HERMETEN EN GEBOUWD OP 5 DECEMBER 2026. Het oude bewijsveld was juist: drie van de twaalf '
+      + 'onderdelen hadden een schakelaar (data/seo/vlaggen.json per rapportagetype, CRM_MODUS, '
+      + 'MAIL_MODUS) en negen niet. scripts/vlaggen.mjs is nu die laag: twaalf vlaggen in de volgorde '
+      + 'van §57, elk met de omgevingsvariabele, de standaard, of hij publiek werkt en het '
+      + 'AANGRIJPPUNT. Elke vlag zet werkelijk iets om, per vlag gemeten door hem aan en uit te zetten '
+      + 'op dezelfde invoer: conversieflow /aanvraag met van= en p= wordt /contact zonder query en 423 '
+      + 'pagina\'s met conversieblok worden 0; rapportageproducten 11 van 14 typen aan wordt 0 van 14; '
+      + 'capacity_intelligence zes bestanden FOUT en nul verzoeken naar buiten; crm en email van modus '
+      + 'test naar modus uit met 0 vastgelegd; financiele_berekeningen 16 van 26 prijsposten bruikbaar '
+      + 'wordt 0; niveau_2 de overgang naar UITGENODIGD_VOOR_GEGEVENS wordt geweigerd; niveau_3 de '
+      + 'weigering draagt vlag: niveau_3 en de drie bouwwegen geven 409; authority_producten 483 '
+      + 'bestanden geschreven wordt 0 met reden; seo_publicatiebatches 327 vrijgegeven routes worden 0 '
+      + 'terwijl het besluitbestand onaangeroerd blijft; automatische_synchronisatie gedraaid true wordt '
+      + 'false met slotreden VLAG_UIT; dashboardfunctionaliteit elke interne beheerroute 503 met de vlag '
+      + 'als reden, gemeten op de draaiende opstelling over vier paden. DE ACCEPTATIE IS EEN INVARIANT '
+      + 'EN GEEN AFSPRAAK: valideerRegister() weigert een vlag met publiek: true en standaard: true, en '
+      + 'die validatie draait bij het laden van de module — een register dat haar schendt is niet te '
+      + 'importeren. Drie vlaggen staan daardoor standaard uit. Een onleesbare waarde valt terug op de '
+      + 'standaard met een waarschuwing en nooit op aan; `uit` door een besluit en `uit` door een '
+      + 'typefout dragen een andere herkomst. De stand staat op het dashboard: GET '
+      + '/api/intern/beheer/vlaggen, en het scherm toont de twaalf met hun variabele — gemeten in een '
+      + 'echte Chrome: 12 van 12 onderdelen bij naam, 12 variabelen. 36 toetsen in twee bestanden, en '
+      + 'drie negatieve proeven: de vlagcontrole uit conversiepropositie.mjs halen maakt de suite 19/1, '
+      + 'de invariant schenden laat de module niet laden (0/1), en de `||`-fout terugzetten maakt hem '
+      + '13/7',
   },
   {
     id: 'PROD-03', herkomst: 'FC §58', prioriteit: PRIORITEIT.P1,

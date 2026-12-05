@@ -44,7 +44,9 @@ const LEGEMAP = mkdtempSync(join(tmpdir(), 'vibe-vlagroute-leeg-'));
 process.env.RAPPORT_OPSLAG = OPSLAGMAP;
 
 const express = (await import('express')).default;
-const { maakBeheerRoutes } = await import('../rapport/beheer.js');
+const { maakBeheerRoutes, sleutelgrendel } = await import('../rapport/beheer.js');
+const { maakNiveauRoutes } = await import('../rapport/intern-niveaus.js');
+const opslag = await import('../rapport/opslag.js');
 const { VLAGGEN } = await import('../../scripts/vlaggen.mjs');
 const { zonderCommentaar } = await import('../../scripts/qa/statisch.mjs');
 
@@ -91,7 +93,7 @@ const MOMENTOPNAME = {
   rapportageprofielen: { aangemeld: 0, berekend: 0, uitgegeven: 0 },
 };
 
-let server; let basis;
+let server; let basis; let dossierId;
 
 const metSleutel = { authorization: `Bearer ${SLEUTEL}`, 'content-type': 'application/json' };
 async function vraag(pad, opties = {}) {
@@ -100,17 +102,37 @@ async function vraag(pad, opties = {}) {
   try { json = await r.json(); } catch { /* geen json */ }
   return { status: r.status, json };
 }
+const post = (pad, lichaam) => vraag(pad, {
+  method: 'POST', headers: metSleutel, body: JSON.stringify(lichaam),
+});
 
 before(async () => {
   writeFileSync(join(SYNCMAP, 'dashboardstaat.json'), `${JSON.stringify(MOMENTOPNAME, null, 2)}\n`);
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+  /* DEZELFDE TWEE REGELS ALS api/server.js EN scripts/dev-server.mjs. De
+     niveaurouter krijgt de grendel er los voor, want `app.use(pad, router)`
+     neemt de middleware van een ANDERE router op dat pad niet over. */
   app.use('/api/intern/beheer', maakBeheerRoutes({ sleutel: SLEUTEL }));
+  app.use('/api/intern/beheer', sleutelgrendel(SLEUTEL), maakNiveauRoutes({}));
   await new Promise((klaar) => {
     server = app.listen(0, '127.0.0.1', () => {
       basis = `http://127.0.0.1:${server.address().port}`;
       klaar();
     });
+  });
+
+  /* EEN ECHTE RAPPORTAGE IN DE OPSLAG, zodat de niveauroutes iets te weigeren
+     hebben. Zonder rij antwoorden zij 404 en dan meet blok E de 404 in plaats
+     van de vlag. */
+  dossierId = opslag.nieuwId();
+  opslag.maakAan(dossierId, {
+    vastgoedtype: 'kantoorpand', gemeente: 'Arnhem', straat: 'Teststraat', huisnummer: '1',
+  });
+  opslag.werkBij(dossierId, {
+    status: opslag.STATUS.GEREED,
+    titel: 'Arnhem 1',
+    modules: [{ sleutel: 'dak', naam: 'Dak', status: 'GEREED' }],
   });
 });
 
@@ -329,5 +351,113 @@ describe('D · het SCHERM haalt beide ladingen op en tekent ze', () => {
        een bron een scripttag kan worden. */
     const bron = schermcode();
     assert.ok(!/innerHTML/.test(bron), 'het scherm gebruikt innerHTML');
+  });
+});
+
+describe('E · een uitgezette vlag is op de ROUTE te merken, niet alleen in de module', () => {
+  /* ==========================================================================
+     DIT IS DE GEBRUIKERSREIS VAN DE BEHEERDER EN NIET EEN MODULEPROEF. Op het
+     beheerscherm staan knoppen voor 'Toestand verzetten', 'Businesscase
+     vaststellen' en 'Offerte-overdracht bouwen'; elk daarvan POST naar een van
+     deze routes, en `muteer()` in beheer/beheer.js zet het `waarom` uit het
+     antwoord letterlijk op het scherm. Een vlag die alleen in de module werkt,
+     is voor die beheerder niet te onderscheiden van een storing.
+
+     DE OMGEVINGSVARIABELE WORDT PER METING GEZET EN DAARNA TERUGGEDRAAID — de
+     koppeling en niet de omgeving. De vlaglezer leest `process.env` bij elke
+     aanroep en niet bij het laden, dus een draaiende server merkt het direct;
+     dat is hier ook wat er wordt gemeten.
+     ======================================================================== */
+  test('E1 · met niveau_2 UIT weigert de overgang naar UITGENODIGD_VOOR_GEGEVENS met de vlag als reden', async () => {
+    const oud = process.env.VLAG_NIVEAU_2;
+    try {
+      process.env.VLAG_NIVEAU_2 = 'uit';
+      const a = await post(`/api/intern/beheer/niveaus/${dossierId}/verzet`, {
+        naar: 'UITGENODIGD_VOOR_GEGEVENS', door: 'B. Eheerder',
+      });
+      assert.equal(a.status, 409, 'een uitgezet onderdeel is geen 500 en geen 200');
+      assert.match(a.json.waarom, /VLAG_NIVEAU_2/,
+        'de weigering hoort de variabele te noemen, zodat zij een instructie is');
+
+      /* MET DE VLAG AAN mag dezelfde overgang wel. Zonder deze helft meet de
+         meting hierboven alleen dat er íets weigert. */
+      process.env.VLAG_NIVEAU_2 = 'aan';
+      const b = await post(`/api/intern/beheer/niveaus/${dossierId}/verzet`, {
+        naar: 'UITGENODIGD_VOOR_GEGEVENS', door: 'B. Eheerder',
+      });
+      assert.equal(b.status, 200, `met de vlag aan hoort deze overgang te mogen; kreeg ${b.status}`);
+    } finally {
+      if (oud === undefined) delete process.env.VLAG_NIVEAU_2; else process.env.VLAG_NIVEAU_2 = oud;
+    }
+  });
+
+  test('E2 · met niveau_3 UIT weigeren de businesscase- en de offerteroute, beide met de vlag', async () => {
+    const oud = process.env.VLAG_NIVEAU_3;
+    try {
+      process.env.VLAG_NIVEAU_3 = 'uit';
+      /* ================================================================
+         TWEE LICHAMEN PER ROUTE, EN DAT IS HOE DE ORDENINGSFOUT IS GEVONDEN.
+         ----------------------------------------------------------------
+         Met een VOLLEDIG lichaam kwam de vlagcontrole aan de beurt; met een
+         LEEG lichaam antwoordde /offerte eerst 422 "een offerte-overdracht
+         draagt de naam van wie hem opstelt" — een reden over een ontbrekend
+         veld terwijl het hele onderdeel uit stond. Wie dan de naam invult,
+         hoort het pas bij de tweede poging. Een weigering moet de BUITENSTE
+         grens noemen, en de vlag is de buitenste: zonder haar valt er niets
+         te valideren. Beide lichamen staan hier zodat die ordening niet
+         stil kan terugdraaien. ====================================== */
+      for (const pad of ['businesscase', 'offerte']) {
+        for (const lichaam of [{ door: 'B. Eheerder' }, {}]) {
+          const a = await post(`/api/intern/beheer/niveaus/${dossierId}/${pad}`, lichaam);
+          assert.equal(a.status, 409,
+            `/${pad} met lichaam ${JSON.stringify(lichaam)} gaf ${a.status} in plaats van 409`);
+          assert.match(a.json.waarom, /VLAG_NIVEAU_3/, `/${pad} noemt de vlag niet in zijn reden`);
+          assert.equal(a.json.vlag, 'niveau_3');
+        }
+      }
+
+      /* MET DE VLAG AAN weigeren zij misschien nog, maar dan om een ANDERE
+         reden — er is geen businesscase, geen review, geen prijsstaffel. Dat
+         die reden verandert, is het bewijs dat de vlag de buitenste poort is
+         en niet de enige. */
+      process.env.VLAG_NIVEAU_3 = 'aan';
+      const b = await post(`/api/intern/beheer/niveaus/${dossierId}/businesscase`, { door: 'B. Eheerder' });
+      assert.ok(!/VLAG_NIVEAU_3/.test(JSON.stringify(b.json)),
+        'met de vlag aan hoort de weigering niet meer over de vlag te gaan');
+    } finally {
+      if (oud === undefined) delete process.env.VLAG_NIVEAU_3; else process.env.VLAG_NIVEAU_3 = oud;
+    }
+  });
+
+  test('E3 · een eindstand mag ALTIJD, ook met beide niveauvlaggen uit', async () => {
+    /* EEN VLAG DIE EEN GESPREK NIET MEER LAAT DICHTZETTEN, is geen schakelaar
+       maar een val: het dossier blijft dan voorgoed open staan. De eindstanden
+       horen bij geen niveau en gaan daarom niet langs een niveauvlag. */
+    const oud2 = process.env.VLAG_NIVEAU_2;
+    const oud3 = process.env.VLAG_NIVEAU_3;
+    const eigen = opslag.nieuwId();
+    opslag.maakAan(eigen, { vastgoedtype: 'kantoorpand', gemeente: 'Arnhem', straat: 'Teststraat', huisnummer: '2' });
+    opslag.werkBij(eigen, { status: opslag.STATUS.GEREED, titel: 'Arnhem 2', modules: [] });
+    try {
+      process.env.VLAG_NIVEAU_2 = 'uit';
+      process.env.VLAG_NIVEAU_3 = 'uit';
+      const a = await post(`/api/intern/beheer/niveaus/${eigen}/verzet`, {
+        naar: 'AFGEWEZEN', door: 'B. Eheerder', waarom: 'geen interesse',
+      });
+      assert.equal(a.status, 200, `een gesprek dichtzetten gaf ${a.status}; dat hoort altijd te mogen`);
+    } finally {
+      if (oud2 === undefined) delete process.env.VLAG_NIVEAU_2; else process.env.VLAG_NIVEAU_2 = oud2;
+      if (oud3 === undefined) delete process.env.VLAG_NIVEAU_3; else process.env.VLAG_NIVEAU_3 = oud3;
+    }
+  });
+
+  test('E4 · het scherm zet de reden uit het antwoord werkelijk op het scherm', () => {
+    /* ZONDER DEZE HAAK is een route die netjes 409 met een reden geeft nog
+       steeds een stille weigering: dan ziet de beheerder een knop die niets
+       doet. `muteer()` is de enige weg waarlangs de dossieracties gaan. */
+    const bron = schermcode();
+    assert.match(bron, /function muteer\(/, 'het scherm heeft geen muteer()');
+    assert.match(bron, /waarom/, 'muteer() leest het veld `waarom` niet uit het antwoord');
+    assert.match(bron, /dossier-melding/, 'de reden komt nergens op het scherm terecht');
   });
 });
