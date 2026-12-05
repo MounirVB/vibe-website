@@ -19,8 +19,13 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { GRADATIE_A, GRADATIE_A_WAARDIG, EINDRAPPORT, meet } from '../gradatiepoort.mjs';
 import { REQUIREMENTS, STATUS } from '../requirements.mjs';
+import { zonderCommentaar, zonderTekenreeksen } from '../../../scripts/qa/statisch.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const ECHT = meet();
 
@@ -75,6 +80,31 @@ describe('de poort meet de claim tegen het register', () => {
       'deze requirements staan onder LOKAAL_OPERATIONEEL in een laag die gradatie A claimt, en worden '
       + 'bij die claim niet genoemd.');
     assert.equal(ECHT.oordeel, 'PASS');
+  });
+});
+
+describe('de poort verandert niets', () => {
+  test('zij schrijft niet, en zij ZET geen status — zij vergelijkt er twee', () => {
+    /* Het verschil doet hier het werk. Deze module LEEST `STATUS` om een
+       vergelijking te kunnen maken; zij mag geen status toekennen, want §5
+       verbiedt een gunstiger status zonder bewijs en een poort is geen bewijs.
+       Gemeten op de code, met commentaar en tekenreeksen eruit: twee
+       voorkomens van `STATUS.`, beide als waarde in de lijst
+       GRADATIE_A_WAARDIG, en nul toekenningen. */
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/gradatiepoort.mjs'), 'utf8');
+    const code = zonderTekenreeksen(zonderCommentaar(bron));
+    for (const verboden of ['writeFileSync(', 'appendFileSync(', 'rmSync(', 'mkdirSync(']) {
+      assert.ok(!code.includes(verboden), `gradatiepoort.mjs gebruikt ${verboden}`);
+    }
+    assert.ok(!/\.status\s*=[^=]/.test(code), 'gradatiepoort.mjs kent een status toe');
+    assert.equal((code.match(/STATUS\./g) || []).length, 2,
+      'het aantal verwijzingen naar STATUS is veranderd; ga na of er niet een wordt GEZET');
+  });
+
+  test('en die controle ziet een ECHTE toekenning wel', () => {
+    const nep = "const tekst = 'r.status = iets';\nr.status = 'LOKAAL_OPERATIONEEL';\n";
+    const code = zonderTekenreeksen(zonderCommentaar(nep));
+    assert.ok(/\.status\s*=[^=]/.test(code), 'de controle ziet een echte toekenning niet');
   });
 });
 
