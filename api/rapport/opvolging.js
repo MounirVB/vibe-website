@@ -1744,10 +1744,16 @@ export async function werkAf(dossier, opties = {}) {
    WEIGERDE — een geweigerd sjabloon, een ontbrekende adapter — en daar is
    opnieuw aanbieden wel zinvol, want er is niets uitgegaan.
 
-   DE RIJ IS NIET PERSISTENT, net als de rapportagewachtrij. Bij een herstart
-   is hij leeg. Dat is hier ongevaarlijk en bij rapportages niet: het
-   grootboek staat in het dossier, dus de volgende ronde plant precies wat nog
-   open staat. Een verloren opvolgactie is uitgesteld, niet verdwenen.
+   DEZE RIJ VOLHARDT NIET, EN DE RAPPORTAGEWACHTRIJ SINDS 5 DECEMBER 2026 WEL.
+   Deze regel zei "niet persistent, net als de rapportagewachtrij"; dat laatste
+   is niet meer waar — `maakRapportRoutes()` geeft de rij een `volhard` mee en
+   herstelt bij het opstarten (zie `wachtrijstaat.js`).
+
+   HIER IS DAT NIET NODIG, en dat is een gemeten verschil en geen nalatigheid:
+   het grootboek staat in het DOSSIER, dus de volgende ronde plant precies wat
+   nog open staat. Een verloren opvolgactie is uitgesteld, niet verdwenen. Bij
+   een rapportage is dat anders: daar is de wachtende taak het enige spoor dat
+   er werk was, en zonder herstel blijft zij voor altijd op IN_BEHANDELING.
    ========================================================================== */
 export function maakOpvolgwachtrij({ adapters, grenzen = GRENZEN, bewaar = null, basis = {} } = {}) {
   const wachtrij = new Wachtrij(async (taak) => {

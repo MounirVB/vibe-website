@@ -76,6 +76,22 @@ export const BEWAARTERMIJN_MS = grensUitOmgeving(
   'RAPPORT_BEWAARTERMIJN_MS', 7 * 24 * 3600 * 1000, { max: 365 * 24 * 3600 * 1000 },
 );
 
+/* ============================================================================
+   DE NAAM VAN HET WACHTRIJBESTAND STAAT HIER, EN NIET IN DE WACHTRIJ
+   ----------------------------------------------------------------------------
+   `api/rapport/wachtrijstaat.js` schrijft de wachtrijtoestand in DEZE map, want
+   zij hoort bij dezelfde draai als de rapportages zelf. De naam staat hier
+   omdat dit bestand de map bezit: `ruimVerlopenOp()` hieronder telt de namen in
+   de map, en zonder deze constante zou dat ene bestand als rapportage worden
+   meegeteld. Een telling die 1 te hoog staat, is een telling die niemand meer
+   vertrouwt.
+
+   Hij staat hier ook om een cirkel te vermijden: `wachtrijstaat.js` leest
+   `WORTEL`, `STATUS` en `markeerMislukt()` uit dit bestand, dus mag dit bestand
+   niets uit dat bestand lezen.
+   ========================================================================== */
+export const WACHTRIJSTAAT = 'wachtrij.json';
+
 export const STATUS = {
   IN_BEHANDELING: 'IN_BEHANDELING',
   GEREED: 'GEREED',
@@ -332,8 +348,12 @@ export function ruimVerlopenOp({ nu = Date.now(), maxPerRonde = RUIM_MAX_PER_RON
     };
   }
   /* GESORTEERD, want anders heeft 'verdergaan waar de vorige ronde stopte'
-     geen betekenis: `readdirSync` belooft geen orde. */
-  const namen = readdirSync(WORTEL).sort();
+     geen betekenis: `readdirSync` belooft geen orde.
+
+     HET WACHTRIJBESTAND IS GEEN RAPPORTAGE. Het staat in dezelfde map en zou
+     anders in `totaal` en `resterend` meelopen — die twee getallen zeggen
+     letterlijk "hoeveel mappen er in totaal staan". */
+  const namen = readdirSync(WORTEL).filter((n) => n !== WACHTRIJSTAAT).sort();
   let begin = 0;
   if (ruimVoortgang !== null) {
     const i = namen.findIndex((n) => n > ruimVoortgang);
