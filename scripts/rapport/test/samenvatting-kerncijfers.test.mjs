@@ -50,6 +50,7 @@ import assert from 'node:assert/strict';
 import { samenvattingModule, kerncijfers } from '../module-samenvatting.mjs';
 import { gebiedModule } from '../module-gebied.mjs';
 import { portefeuilleModule } from '../module-portefeuille.mjs';
+import { dakEnOpbrengst } from '../modules.mjs';
 import { STATUS } from '../bronnen.mjs';
 import {
   MODULESTATUS, ADMINISTRATIEVE_KERNCIJFERS, isAdministratiefKerncijfer,
@@ -164,9 +165,23 @@ function pandfeiten() {
     netbeheerder: NETBEHEERDER,
     dak: {
       status: STATUS.GEMETEN,
+      bron: '3DBAG',
+      bron_url: 'https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0000',
       waarde: { opp_dak_totaal_m2: 4679, opp_dak_plat_m2: 4600, opp_dak_schuin_m2: 79 },
     },
-    opbrengst: { status: STATUS.GEMETEN, waarde: { kwh_per_kwp_per_jaar: 942, modelversie: 'PVGIS 5.3' } },
+    opbrengst: {
+      status: STATUS.GEMETEN,
+      bron: 'PVGIS (JRC, European Commission)',
+      waarde: {
+        kwh_per_kwp_per_jaar: 942, modelversie: 'PVGIS 5.3',
+        /* De dakmodule drukt de aannames van het stralingsmodel af; zonder dit
+           blok werpt zij. De waarden zijn die van de echte adapter. */
+        aannames: {
+          hellingshoek_graden: 20, azimut_graden: 0, systeemverlies_procent: 14,
+          modelversie: 'PVGIS 5.3', jaren: '2005–2023',
+        },
+      },
+    },
     /* EEN VERZAMELGEBOUW: veertien verblijfsobjecten, en het grootste is
        11.505 m². Dit is de fixture waarop de eerste versie van de reparatie
        omviel. */
@@ -389,6 +404,61 @@ describe('elke bron van een kerncijfer bereikt de bronnenlijst van de module', (
 /* ==========================================================================
    6 · HET CONTRACT ZELF
    ========================================================================== */
+/* ==========================================================================
+   7 · DE DAKGRAFIEK STAAT IN DE TECHNISCHE BIJLAGE — §30
+   --------------------------------------------------------------------------
+   §30: "Verplaats uitgebreide methodologie en detailtabellen naar technische
+   bijlagen", en in dezelfde paragraaf: verwijder er geen informatie voor. De
+   staafweergave plat/schuin is zo'n detail, en zij is een TWEEDE exemplaar:
+   de dakmodule draagt in de KERN een kenmerkenblok 'Het dak' met het platte en
+   het schuine dakdeel, elk met `bron: 3DBAG` en een bron-URL.
+
+   GEMETEN GEVOLG op de voorbeeldenset van deze ronde, inhoudsbladen vóór → na:
+     05 kantoorpand Utrechtseweg  11 → 10
+     09 appartementencomplex      11 → 10
+     20 collectief energieproject 11 → 10
+   en op 06, 07, 13 en 17 een kortere inhoud zonder dat er een blad afgaat.
+   Geen enkel document werd langer en de bladkeuring bleef op 0 fouten.
+   ========================================================================== */
+describe('de dakgrafiek is een detail en staat in de bijlage', () => {
+  test('het kernblad draagt geen grafiek meer', () => {
+    const m = samenvattingModule(pandfeiten(), PANDCTX);
+    assert.equal(
+      (m.blokken || []).some((b) => b.soort === 'grafiek'), false,
+      'de samenvatting draagt een grafiek in de kern',
+    );
+  });
+
+  test('de grafiek staat in het bijlageveld van de module', () => {
+    const m = samenvattingModule(pandfeiten(), PANDCTX);
+    const grafieken = (m.bijlage?.blokken || []).filter((b) => b.soort === 'grafiek');
+    assert.equal(grafieken.length, 1, 'de grafiek is verdwenen in plaats van verhuisd');
+    assert.match(grafieken[0].svg, /Waaruit dit dak bestaat/);
+    assert.ok(grafieken[0].voet, 'de toelichting bij de figuur is niet meeverhuisd');
+  });
+
+  test('zonder plat én schuin dakdeel is er geen grafiek en geen leeg bijlageveld', () => {
+    /* `heeftBijlage()` telt een module met een leeg bijlageveld als
+       bijlagedrager; dan krijgt een document een bijlagesectie zonder inhoud. */
+    const feiten = pandfeiten();
+    feiten.dak.waarde.opp_dak_schuin_m2 = 0;
+    const m = samenvattingModule(feiten, PANDCTX);
+    assert.equal(m.bijlage, undefined, 'er is een leeg bijlageveld overgebleven');
+  });
+
+  test('de getallen blijven in de KERN staan, bij de dakmodule', () => {
+    /* ER IS NIETS WEGGEHAALD, en dat is de helft van §30. Het platte en het
+       schuine dakdeel staan met hun bron in het kernrapport; wat verhuisde is
+       de staafweergave ervan. */
+    const feiten = pandfeiten();
+    const dak = dakEnOpbrengst(feiten, PANDCTX);
+    const regels = (dak.blokken || []).flatMap((b) => b.regels || []);
+    const plat = regels.find((r) => /plat/i.test(r.label || ''));
+    assert.ok(plat, `de dakmodule noemt het platte dakdeel niet: ${regels.map((r) => r.label).join(', ')}`);
+    assert.ok(plat.bron, 'het platte dakdeel draagt geen bron in de kern');
+  });
+});
+
 describe('de lijst administratieve kerncijfers is een contract en geen gevoel', () => {
   test('de twee labels staan erin en zijn precies de labels die de module gebruikt', () => {
     assert.deepEqual([...ADMINISTRATIEVE_KERNCIJFERS], ['Netbeheerder', 'Bouwjaar']);

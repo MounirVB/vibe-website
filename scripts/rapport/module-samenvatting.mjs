@@ -889,15 +889,40 @@ export function samenvattingModule(feiten, ctx = {}) {
      administratieve regel en niet het commerciële inzicht.
 
      ER IS NIETS WEGGEHAALD. Het adres draagt zijn bron nog, op hetzelfde blad,
-     en de omslag noemt het adres al als titel. De dakgrafiek blijft achteraan:
-     een verdeling plat/schuin is een detail bij een kerncijfer.
+     en de omslag noemt het adres al als titel.
+     ====================================================================== */
+  /* ==========================================================================
+     DE DAKGRAFIEK IS NAAR DE TECHNISCHE BIJLAGE — §30, EN NIET GESCHRAPT
+     --------------------------------------------------------------------------
+     §30 vraagt letterlijk: "Verplaats uitgebreide methodologie en
+     detailtabellen naar technische bijlagen", en verbiedt in dezelfde
+     paragraaf om er informatie voor weg te halen. Deze grafiek is zo'n detail,
+     en dit bestand zei dat zelf al: "een verdeling plat/schuin is een detail
+     bij een kerncijfer."
+
+     EN ZIJ IS EEN TWEEDE EXEMPLAAR. Gemeten op voorbeeld 13 (Kerkstraat 1
+     Cuijk): de dakmodule draagt in de KERN een kenmerkenblok 'Het dak' met
+     'Plat dakdeel 8,8 m²' en het schuine deel ernaast, elk met `bron: 3DBAG`
+     en een bron-URL. De getallen, hun herkomst en hun bron blijven dus
+     onveranderd in het kernrapport staan; wat verhuist is de staafweergave
+     ervan op blad 1.
+
+     GEMETEN WINST, over de voorbeeldenset van deze ronde: 51,0 mm op elk van
+     de documenten met zowel een plat als een schuin dakdeel. Dat haalt geen
+     enkel document binnen zijn band — die winst moet uit de bladvuller komen,
+     zie `bandhaalbaarheid()` — maar het is de enige millimeter die §30 hier
+     toestaat, en hij komt niet uit een bewering.
+
+     WAT ER NIET MEEVERHUIST: geen bronvermelding, geen voorbehoud en geen
+     beperking. De voet onder de grafiek legt uit waarom de verhouding de
+     hellingshoek bepaalt; dat is een toelichting bij een figuur en verhuist
+     met het figuur mee.
      ====================================================================== */
   const blokken = [
     { soort: 'kpi', kpis },
     { soort: 'voorbehoud', kop: 'Wat deze rapportage zegt', tekst: kernzin(feiten, ctx) },
     commercieelBlok(feiten, ctx),
     ...(objectregels.length ? [{ soort: 'kenmerken', kop: 'Waar deze rapportage over gaat', regels: objectregels }] : []),
-    grafiek,
   ].filter(Boolean);
 
   /* Alleen bronnen die hier een WAARDE hebben geleverd. */
@@ -942,5 +967,11 @@ export function samenvattingModule(feiten, ctx = {}) {
     })
     : null;
 
-  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen, zon };
+  return {
+    naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen, zon,
+    /* De dakgrafiek; zie de toelichting bij `blokken`. Geen bijlageveld zodra
+       er geen grafiek is: `heeftBijlage()` telt een module met een leeg
+       bijlageveld anders als bijlagedrager. */
+    ...(grafiek ? { bijlage: { blokken: [grafiek] } } : {}),
+  };
 }
