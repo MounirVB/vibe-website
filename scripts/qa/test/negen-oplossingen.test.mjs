@@ -27,16 +27,48 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import {
   VRAGEN, oplossingen, knoppen, meetOplossing, meetAlles, context,
-  demonstratiedekking, WORTEL,
+  demonstratiedekking, samengevoegdeDekking, WORTEL,
 } from '../negen-oplossingen.mjs';
 
-const CTX = await context();
+/* ============================================================================
+   ELKE METING HIERONDER GEEFT DE LEDGER EXPLICIET MEE
+   ----------------------------------------------------------------------------
+   `uitvoer/ingangen/dekking.json` is de gemeten dekking van het harnas van de
+   negen ingangen, en hij staat in .gitignore. Een toets die `meetAlles()`
+   zonder argument aanroept, meet dus iets anders in een werkboom waar dat
+   harnas net heeft gedraaid dan in een verse werkboom — en dat is precies de
+   fout die in deze repository het vaakst is gemaakt: een toets die zijn
+   omgeving vastpint in plaats van een koppeling.
+
+   `dekkingsbestand: null` betekent: GEEN ledger. Dat is de stand van een verse
+   werkboom en van elke poort die het harnas niet heeft gedraaid.
+   ========================================================================== */
+const ZONDER_LEDGER = { dekkingsbestand: null };
+const CTX = await context(ZONDER_LEDGER);
 const NEGEN = oplossingen();
 const BRON = (o) => readFileSync(resolve(WORTEL, o.bestand), 'utf8');
+
+/** Een ledger met negen volledig doorlopen reizen, buiten de werkboom. */
+function ledgerMet(rijen) {
+  const map = mkdtempSync(join(tmpdir(), 'vibe-poort-ledger-'));
+  const pad = join(map, 'dekking.json');
+  writeFileSync(pad, JSON.stringify({ gemeten_op: '2026-12-05T00:00:00.000Z', ingangen: rijen }, null, 2));
+  return pad;
+}
+const VOLLEDIG = () => ledgerMet(NEGEN.map((o) => ({
+  url: o.url,
+  rapportagetype: o.rapportagetype,
+  uitkomst: 'KETEN_VOLLEDIG_DOORLOPEN',
+  niveau: 3,
+  businesscase: true,
+  offerte: true,
+  herkomst_bron: 'PAGINAKNOP',
+})));
 
 /* /netcongestie is de enige oplossing die op alle acht vragen groen staat, en
    daarmee de spiegel waartegen elke mutatie wordt gelegd. */
@@ -74,7 +106,7 @@ describe('de negen oplossingen', () => {
   });
 
   test('geen enkele oplossing heeft een DEFECT', async () => {
-    const r = await meetAlles();
+    const r = await meetAlles(ZONDER_LEDGER);
     const slecht = r.uitslagen.filter((u) => u.fout.length)
       .map((u) => `${u.url}: ${u.fout.map((k) => `${k} — ${u.toelichting[k]}`).join('; ')}`);
     assert.deepEqual(slecht, [], 'een schakel die er hoort te zijn, is er niet');
@@ -84,7 +116,7 @@ describe('de negen oplossingen', () => {
     /* Dit is vergissing 3, als toets. Zouden deze vier op `false` staan, dan
        meldt de poort een directiebesluit als defect — en een poort die dat doet,
        wordt terecht genegeerd. */
-    const r = await meetAlles();
+    const r = await meetAlles(ZONDER_LEDGER);
     const metUitzondering = r.uitslagen.filter((u) => u.ongemeten.length);
     assert.equal(metUitzondering.length, 4,
       `${metUitzondering.length} oplossingen dragen een bewuste uitzondering, verwacht vier`);
@@ -98,11 +130,111 @@ describe('de negen oplossingen', () => {
   });
 
   test('het dekkingsgat staat in de uitvoer maar blokkeert niet', async () => {
-    const r = await meetAlles();
+    const r = await meetAlles(ZONDER_LEDGER);
     assert.ok(r.met_dekkingsgat > 0,
-      'er is geen enkel dekkingsgat meer. Dat kan — werk dan deze toets bij MET het bewijs '
-      + 'welke klanttypen de negen ingangen nu dekken.');
+      'zonder harnasledger is er geen enkel dekkingsgat meer. Dekt de demonstratie nu alle negen '
+      + 'ingangen, dan is dat goed nieuws — werk dan deze toets bij MET het bewijs welke klanttypen '
+      + 'dat doen.');
     assert.equal(r.met_defect, 0, 'een dekkingsgat is als defect geteld; dan blokkeert het wel');
+  });
+});
+
+/* ============================================================================
+   DE KOPPELING NAAR HET HARNAS — ZONDER LEDGER EN MET LEDGER
+   ----------------------------------------------------------------------------
+   DIT IS DE TOETS OP DE WIJZIGING VAN 5 DECEMBER 2026. De dekkingsvraag van
+   §18 las tot die dag UITSLUITEND de brontekst van `demonstratie.mjs`: welke
+   ingangen daar zijn INGERICHT. Dat gaf 1 van 9 en acht dekkingsgaten, en die
+   acht waren juist — maar zij bleven ook juist nadat de reizen wél waren
+   gelopen, want er was niets dat een gelopen reis kon melden.
+
+   Wat hier wordt getoetst is de KOPPELING en niet de uitslag van één ronde:
+   zonder ledger meldt de poort haar gat, met ledger leest zij de meting, en een
+   ledger die niet meer bij de classificatie past vervalt. De voorraad zelf
+   staat in .gitignore en wordt hier dus geschreven in plaats van verwacht.
+   ========================================================================== */
+describe('de dekkingsvraag leest de gemeten reis en niet alleen de demonstratie', () => {
+  test('ZONDER ledger: acht gaten, en de poort zegt waarop zij haar antwoord baseert', async () => {
+    const r = await meetAlles(ZONDER_LEDGER);
+    assert.equal(r.dekkingsbron.harnasledger, null, 'er is toch een ledger gelezen');
+    assert.equal(r.dekkingsbron.harnas_ingangen, 0);
+    assert.ok(r.dekkingsbron.demonstratie_ingangen >= 4,
+      'de demonstratie levert geen enkele dekking meer; dan is haar KLANTEN-tabel van vorm veranderd');
+    assert.equal(r.per_vraag.businesscase.nee, 8,
+      `zonder ledger staan er ${r.per_vraag.businesscase.nee} businesscasevragen op nee; de `
+      + 'demonstratie dekt één van de negen ingangen, dus verwacht acht');
+    assert.equal(r.per_vraag.offerte.nee, 8);
+  });
+
+  test('MET ledger: nul gaten, en de toelichting noemt het harnas als bron', async () => {
+    const r = await meetAlles({ dekkingsbestand: VOLLEDIG() });
+    assert.equal(r.met_dekkingsgat, 0,
+      'met een volledige ledger meldt de poort nog steeds een dekkingsgat; dan leest zij de meting niet');
+    assert.equal(r.per_vraag.businesscase.ja, 9);
+    assert.equal(r.per_vraag.offerte.ja, 9);
+    assert.equal(r.dekkingsbron.harnas_ingangen, new Set(NEGEN.map((o) => o.rapportagetype)).size);
+    assert.equal(r.met_defect, 0, 'een ledger mag nooit een defect maken');
+    for (const u of r.uitslagen) {
+      assert.match(u.toelichting.businesscase, /het harnas van de negen ingangen/,
+        `${u.url}: de toelichting noemt niet welke bron het antwoord gaf`);
+      assert.match(u.toelichting.businesscase, new RegExp(u.url.replace(/[/]/g, '\\/')),
+        `${u.url}: de toelichting noemt de reis van een ANDERE ingang`);
+    }
+  });
+
+  test('een reis die stopt met een VASTGELEGDE reden geldt als dekking; zonder reden niet', async () => {
+    const eersteUrl = NEGEN[0].url;
+    const metReden = await meetAlles({
+      dekkingsbestand: ledgerMet([{
+        url: eersteUrl, rapportagetype: NEGEN[0].rapportagetype,
+        uitkomst: 'GESTOPT_MET_REDEN', niveau: 1, businesscase: false, offerte: false,
+        waarom_niet_verder: 'de businesscase is GEWEIGERD met een vastgelegde reden: niveau 1',
+      }]),
+    });
+    const a = metReden.uitslagen.find((u) => u.url === eersteUrl);
+    assert.equal(a.antwoorden.businesscase, true,
+      'een doorlopen reis die met een vastgelegde reden stopt, telt niet als dekking — dan leest een '
+      + 'geaccepteerde grens als gat');
+    assert.match(a.toelichting.businesscase, /VASTGELEGDE reden/);
+
+    const zonderReden = await meetAlles({
+      dekkingsbestand: ledgerMet([{
+        url: eersteUrl, rapportagetype: NEGEN[0].rapportagetype,
+        uitkomst: 'GESTRAND', niveau: null, businesscase: false, offerte: false,
+      }]),
+    });
+    const b = zonderReden.uitslagen.find((u) => u.url === eersteUrl);
+    assert.equal(b.antwoorden.businesscase, false,
+      'een GESTRANDE reis geldt als dekking; dan belooft deze poort een keten die het niet haalde');
+  });
+
+  test('een VEROUDERDE ledgerrij belooft geen dekking', async () => {
+    const r = await meetAlles({
+      dekkingsbestand: ledgerMet(NEGEN.map((o) => ({
+        url: o.url,
+        rapportagetype: `${o.rapportagetype}-oud`,
+        uitkomst: 'KETEN_VOLLEDIG_DOORLOPEN', niveau: 3, businesscase: true, offerte: true,
+      }))),
+    });
+    assert.equal(r.dekkingsbron.harnas_ingangen, 0, 'een verouderde rij telt mee als dekking');
+    assert.equal(r.dekkingsbron.harnas_vervallen.length, 9);
+    assert.ok(r.met_dekkingsgat > 0, 'de poort meldt geen gat terwijl haar enige bron vervallen is');
+  });
+
+  test('de ledger gaat voor op de demonstratie, en de demonstratie blijft gelezen', () => {
+    /* DE DEMONSTRATIE WORDT NIET VERVANGEN. §5 verbiedt het weghalen van
+       bestaande functionaliteit, en een ingang die de demonstratie dekt en het
+       harnas niet, hoort gedekt te blijven. */
+    const alleenDemo = samengevoegdeDekking({ dekkingsbestand: null });
+    assert.ok(alleenDemo.dekking.has('netcongestieanalyse'));
+    assert.equal(alleenDemo.dekking.get('netcongestieanalyse').bron, 'DEMONSTRATIE');
+
+    const met = samengevoegdeDekking({ dekkingsbestand: VOLLEDIG() });
+    assert.equal(met.dekking.get('netcongestieanalyse').bron, 'HARNAS',
+      'de gemeten reis wint niet van de brontekst van de demonstratie');
+    assert.ok(met.dekking.has('bedrijventerreinrapportage'),
+      'een ingang die alleen de demonstratie dekt, is uit de samengevoegde kaart verdwenen');
+    assert.equal(met.dekking.get('bedrijventerreinrapportage').bron, 'DEMONSTRATIE');
   });
 });
 

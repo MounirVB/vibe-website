@@ -33,6 +33,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { leesDekking, DEKKINGSBESTAND } from './negen-ingangen.mjs';
+
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = resolve(HIER, '../..');
 
@@ -71,10 +73,34 @@ export const VRAGEN = [
     grens: 'dat de kwalificatie juist is, meet api/test/lead-assen.test.mjs',
   },
   {
+    /* ───── DE BEWIJSTEKST VAN DEZE VRAAG WAS ONWAAR — 5 DECEMBER 2026 ───────
+       Zij zei: "het rapportagetype heeft een niveauvereiste, dus de engine kent
+       hem". Nagemeten in `scripts/rapport/kwalificatie.mjs`: `NIVEAUVEREISTEN`
+       is `{1: [], 2: [...], 3: [...]}` — per NIVEAU een lijst DATAVELDEN, en
+       geen enkele sleutel noemt een rapportagetype. `niveauVanType()` hieronder
+       zocht naar `eis.rapportagetypen` en `eis.typen`; die velden bestaan niet,
+       dus de lus matchte nooit en de functie viel ALTIJD terug op
+       `rapportagetypen.has(t) ? 1 : null`. Omdat `rapportagetypen` uit dezelfde
+       classificatie komt als de pagina's, is dat voor alle negen waar — deze
+       vraag stond dus negen keer groen en mat hetzelfde als vraag 3.
+
+       WAT ER NU STAAT is kleiner en waar: deze poort leest de registers en kan
+       niet zien of een analyse op gang komt. Dat MEET het harnas van de negen
+       ingangen, en het gemeten niveau staat daarom als bewijs in de
+       toelichting zodra er een ledger is.
+
+       DE UITSLAG IS NIET VERANDERD, met opzet. Een gemeten niveau als EIS
+       nemen zou deze poort rood maken op een ingang die bij entiteit `gebied`
+       geen dakmodule heeft — en dat is een gemeten grens, geen defect in de
+       code. Wie daar een blokkade van wil maken, neemt een besluit over de
+       productafbakening en niet over een poort. */
     sleutel: 'individuele_analyse',
     vraag: 'Hoe wordt de individuele analyse gestart?',
-    meet: 'het rapportagetype heeft een niveauvereiste, dus de engine kent hem',
-    grens: 'of de analyse op een echt adres rond komt, meet de demonstratie',
+    meet: 'het rapportagetype staat in het register waarop de niveauladder begint; het gemeten '
+      + 'niveau van de reis staat erbij zodra het harnas van de negen ingangen is gedraaid',
+    grens: 'NIVEAUVEREISTEN is per NIVEAU gesleuteld en noemt DATAVELDEN, niet rapportagetypen; '
+      + 'er is dus geen type-specifieke niveauvereiste om te lezen. Of de analyse op een echt adres '
+      + 'op gang komt, meet scripts/qa/negen-ingangen.mjs en niet deze poort',
   },
   {
     /* ───── DEZE TWEE VRAGEN ZIJN OP 4 DECEMBER 2026 HERFORMULEERD ──────────
@@ -103,7 +129,9 @@ export const VRAGEN = [
        juist die acceptatie. */
     sleutel: 'businesscase',
     vraag: 'Hoe ontstaat een businesscase?',
-    meet: 'het rapportagetype van deze ingang is door de demonstratie tot een businesscase doorlopen',
+    meet: 'deze ingang is aantoonbaar doorlopen tot een vastgelegde uitkomst bij de businesscase — '
+      + 'gelezen uit de gemeten ledger van scripts/qa/negen-ingangen.mjs, en anders uit de '
+      + 'klanttypen van scripts/demonstratie.mjs',
     grens: 'niveau 2 vraagt klantdata (jaarnota, kwartierdata, transportvermogen, installaties); '
       + 'dat is geen eigenschap van de pagina en wordt hier dus niet beoordeeld',
     dekkingsgat: true,
@@ -111,7 +139,9 @@ export const VRAGEN = [
   {
     sleutel: 'offerte',
     vraag: 'Hoe ontstaat een offerte?',
-    meet: 'het rapportagetype van deze ingang is door de demonstratie tot de offerte-overdracht doorlopen',
+    meet: 'deze ingang is aantoonbaar doorlopen tot een vastgelegde uitkomst bij de '
+      + 'offerte-overdracht — gelezen uit de gemeten ledger van scripts/qa/negen-ingangen.mjs, en '
+      + 'anders uit de klanttypen van scripts/demonstratie.mjs',
     grens: 'een offerte vraagt twee menselijke goedkeuringen met naam; die kan geen poort geven',
     dekkingsgat: true,
   },
@@ -244,38 +274,60 @@ export function meetOplossing(o, ctx) {
      nergens op uitkomen; dat is precies het soort stille gat dat §18 vraagt te
      vinden. */
   const niveau = ctx.niveauVanType(o.rapportagetype);
+  /* HET GEMETEN NIVEAU VAN DE REIS, als het harnas is gedraaid. Dat is het
+     enige getal hier dat ergens op rust; zie de toelichting bij deze vraag. */
+  const gemetenNiveau = ctx.harnas.perIngang.get(o.url)?.niveau
+    ?? ctx.dekking.get(o.rapportagetype)?.niveau ?? null;
   a.individuele_analyse = niveau !== null;
-  toelichting.individuele_analyse = niveau !== null
-    ? `komt uit op niveau ${niveau}`
-    : `geen niveauvereiste bekend voor ${o.rapportagetype ?? '(geen)'}`;
+  toelichting.individuele_analyse = (niveau !== null
+    ? `${o.rapportagetype} staat in het productregister, dus de ladder begint op niveau ${niveau}`
+    : `${o.rapportagetype ?? '(geen)'} staat niet in het register waarop de ladder begint`)
+    + (gemetenNiveau !== null
+      ? `. GEMETEN door het harnas: de reis vanaf deze ingang kwam uit op niveau ${gemetenNiveau}`
+      : '. Niet gemeten op een echt adres: er is geen ledger van scripts/qa/negen-ingangen.mjs');
 
-  /* 6 en 7 · BUSINESSCASE EN OFFERTE — gedekt door de demonstratie? */
-  const gedekt = ctx.demonstratie.get(o.rapportagetype) ?? null;
+  /* 6 en 7 · BUSINESSCASE EN OFFERTE — IS DEZE INGANG DOORLOPEN?
+     --------------------------------------------------------------------------
+     TWEE BRONNEN, EN DE METING WINT VAN DE BRONTEKST. `demonstratiedekking()`
+     LEEST de KLANTEN-tabel van `demonstratie.mjs`: dat zegt welke ingangen daar
+     zijn INGERICHT, niet dat zij vandaag rond komen. `leesDekking()` leest de
+     ledger van `negen-ingangen.mjs`: dat is een uitslag van een reis over de
+     draaiende opstelling, met een tijdstempel. Een uitslag is sterker bewijs
+     dan een tabel, dus zij gaat voor — en WELKE bron het antwoord gaf, staat in
+     de toelichting. Een poort die twee bronnen samenvoegt zonder te zeggen welke
+     sprak, is niet na te lopen. */
+  /* DE EIGEN REIS VAN DEZE PAGINA GAAT VOOR op de verste reis op haar type.
+     /laadplein en /systeem-laadpalen dragen beide `laadpleinanalyse`, en een
+     antwoord dat voor de tweede de reis van de eerste noemt, vertelt over een
+     ander adres en een ander klanttype. */
+  const gedekt = ctx.harnas.perIngang.get(o.url) ?? ctx.dekking.get(o.rapportagetype) ?? null;
   if (!o.rapportagetype) {
     a.businesscase = null;
     a.offerte = null;
     toelichting.businesscase = 'zonder rapportagetype is er geen ingang om te dekken';
     toelichting.offerte = toelichting.businesscase;
   } else {
-    a.businesscase = Boolean(gedekt?.businesscase);
-    a.offerte = Boolean(gedekt?.offerte);
-    const beschrijf = (stap) => {
+    a.businesscase = Boolean(gedekt?.businesscase) || gedekt?.uitkomst === 'GESTOPT_MET_REDEN';
+    a.offerte = Boolean(gedekt?.offerte) || gedekt?.uitkomst === 'GESTOPT_MET_REDEN';
+    const beschrijf = (stap, gehaald) => {
       if (!gedekt) {
-        return `geen van de ${ctx.demonstratie.size} ingangen van de demonstratie gebruikt `
-          + `${o.rapportagetype}; deze ingang is nooit doorlopen, dus is er geen vastgelegde `
-          + `uitkomst voor ${stap}`;
+        return `geen enkele doorlopen reis gebruikt ${o.rapportagetype}: de demonstratie dekt `
+          + `${ctx.demonstratie.size} ingang(en) en de harnasledger `
+          + `${ctx.harnas.aanwezig ? `${ctx.harnas.dekking.size}` : '0 (geen ledger gedraaid)'}. `
+          + `Deze ingang is nooit doorlopen, dus is er geen vastgelegde uitkomst voor ${stap}`;
       }
-      if (gedekt.volledig) {
-        return `klanttype '${gedekt.sleutel}' doorloopt ${o.rapportagetype} over alle acht stappen`;
-      }
+      const wie = gedekt.bron === 'HARNAS'
+        ? `het harnas van de negen ingangen (${gedekt.ingang}, gemeten ${gedekt.gemeten_op || 'zonder tijdstempel'})`
+        : `klanttype '${gedekt.sleutel}' van de demonstratie`;
+      if (gehaald) return `${wie} doorliep ${o.rapportagetype} tot en met ${stap}`;
       if (gedekt.waarom_niet_verder) {
-        return `klanttype '${gedekt.sleutel}' stopt met een VASTGELEGDE reden, en dat is een `
-          + `geaccepteerde uitkomst: ${gedekt.waarom_niet_verder.slice(0, 160)}`;
+        return `${wie} doorliep ${o.rapportagetype} en stopte vóór ${stap} met een VASTGELEGDE `
+          + `reden — een geaccepteerde uitkomst: ${gedekt.waarom_niet_verder.slice(0, 200)}`;
       }
-      return `klanttype '${gedekt.sleutel}' stopt zonder vastgelegde reden`;
+      return `${wie} stopte zonder vastgelegde reden`;
     };
-    toelichting.businesscase = beschrijf('de businesscase');
-    toelichting.offerte = beschrijf('de offerte');
+    toelichting.businesscase = beschrijf('de businesscase', gedekt?.businesscase === true);
+    toelichting.offerte = beschrijf('de offerte-overdracht', gedekt?.offerte === true);
   }
 
   /* 8 · ATTRIBUTIE — `van=<eigen route>` op de knop. */
@@ -376,7 +428,29 @@ export function demonstratiedekking() {
   return uit;
 }
 
-export async function context() {
+/* ============================================================================
+   DE TWEE DEKKINGSBRONNEN, SAMENGEVOEGD MET DE BRON ERBIJ
+   ----------------------------------------------------------------------------
+   Zie de toelichting bij vraag 6 en 7. De ledger van het harnas gaat voor op de
+   brontekst van de demonstratie, want een uitslag is sterker bewijs dan een
+   inrichting. Elke rij draagt `bron`, zodat de toelichting kan zeggen wie sprak.
+
+   `dekkingsbestand: null` zet de ledger UIT. Dat is geen gemak maar de enige
+   manier om de KOPPELING te toetsen: zonder ledger meldt deze poort haar
+   dekkingsgat, met ledger leest zij de meting. Een toets die de aanwezigheid
+   van een gegenereerd bestand vastpint, breekt in een verse werkboom — en
+   `uitvoer/ingangen/` staat met opzet in .gitignore.
+   ========================================================================== */
+export function samengevoegdeDekking({ dekkingsbestand = DEKKINGSBESTAND } = {}) {
+  const demo = demonstratiedekking();
+  const harnas = leesDekking({ bestand: dekkingsbestand, wortel: WORTEL });
+  const uit = new Map();
+  for (const [type, d] of demo) uit.set(type, { bron: 'DEMONSTRATIE', ...d });
+  for (const [type, d] of harnas.dekking) uit.set(type, d);
+  return { demonstratie: demo, harnas, dekking: uit };
+}
+
+export async function context({ dekkingsbestand = DEKKINGSBESTAND } = {}) {
   const prop = await import('../seo/lib/conversiepropositie.mjs');
   const kwal = await import('../rapport/kwalificatie.mjs');
   const klass = lees('data/seo/paginaclassificatie.json');
@@ -427,6 +501,8 @@ export async function context() {
       .map((x) => [x.url, x.waarom]),
   );
 
+  const gevoegd = samengevoegdeDekking({ dekkingsbestand });
+
   return {
     uitzondering,
     PROPOSITIES: prop.PROPOSITIES,
@@ -434,12 +510,17 @@ export async function context() {
     rapportagetypen,
     typenaam,
     niveauVanType,
-    demonstratie: demonstratiedekking(),
+    /* `demonstratie` blijft staan: §5 verbiedt het weghalen van bestaande
+       functionaliteit en de toets ernaast leest hem. `dekking` is de
+       samengevoegde kaart waarop de poort haar antwoord geeft. */
+    demonstratie: gevoegd.demonstratie,
+    harnas: gevoegd.harnas,
+    dekking: gevoegd.dekking,
   };
 }
 
-export async function meetAlles() {
-  const ctx = await context();
+export async function meetAlles({ dekkingsbestand = DEKKINGSBESTAND } = {}) {
+  const ctx = await context({ dekkingsbestand });
   const lijst = oplossingen();
   const uitslagen = lijst.map((o) => meetOplossing(o, ctx));
 
@@ -459,6 +540,17 @@ export async function meetAlles() {
     met_defect: uitslagen.filter((u) => u.fout.length > 0).length,
     met_dekkingsgat: uitslagen.filter((u) => u.dekkingsgat.length > 0).length,
     met_uitzondering: uitslagen.filter((u) => u.ongemeten.length > 0).length,
+    /* WAAROP DE DEKKINGSVRAAG IS BEANTWOORD. Zonder deze regel is een poort met
+       nul dekkingsgaten niet te onderscheiden van een poort die een ledger uit
+       een vorige week heeft gelezen. */
+    dekkingsbron: {
+      harnasledger: ctx.harnas.aanwezig ? ctx.harnas.bestand : null,
+      harnasledger_gemeten_op: ctx.harnas.gemeten_op,
+      harnas_ingangen: ctx.harnas.dekking.size,
+      harnas_vervallen: ctx.harnas.vervallen,
+      demonstratie_ingangen: ctx.demonstratie.size,
+      rapportagetypen_gedekt: ctx.dekking.size,
+    },
     per_vraag: perVraag,
     uitslagen,
   };
@@ -474,6 +566,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`  ${r.met_defect} met een DEFECT — een schakel die er hoort te zijn en er niet is (blokkeert)`);
     console.log(`  ${r.met_dekkingsgat} met een DEKKINGSGAT — de ingang is nooit end-to-end doorlopen (blokkeert niet)`);
     console.log(`  ${r.met_uitzondering} met een BEWUSTE UITZONDERING — vastgelegd besluit, langs deze weg niet te meten\n`);
+    const d = r.dekkingsbron;
+    console.log('  DE DEKKINGSVRAAG IS BEANTWOORD OP:');
+    console.log(`    harnasledger   ${d.harnasledger
+      ? `${d.harnasledger} — ${d.harnas_ingangen} ingang(en), gemeten ${d.harnasledger_gemeten_op || 'zonder tijdstempel'}`
+      : 'GEEN. Draai `node scripts/qa/negen-ingangen.mjs` om de negen ingangen werkelijk te doorlopen.'}`);
+    console.log(`    demonstratie   ${d.demonstratie_ingangen} ingang(en) uit de KLANTEN-tabel van scripts/demonstratie.mjs`);
+    for (const v of d.harnas_vervallen) {
+      console.log(`    VERVALLEN      ${v.url}: gemeten als ${v.gemeten_als}, de classificatie zegt nu ${v.nu}`);
+    }
+    console.log();
     const breedte = Math.max(...VRAGEN.map((v) => v.sleutel.length));
     console.log(`  ${'VRAAG'.padEnd(breedte)}   ja  nee  niet gemeten`);
     for (const v of VRAGEN) {
