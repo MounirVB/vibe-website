@@ -342,6 +342,21 @@ export function uitvoerpaden(relpad) {
 }
 
 /**
+ * Welke van deze datasets worden door een SCRIPT geschreven?
+ *
+ * WAAROM DIT HIER STAAT EN NIET BIJ DE AANROEPER. `test/hergebruik.test.mjs`
+ * eist dat geen enkel bestand onder `scripts/sync/scheduler/` zelf door de
+ * graaf loopt — `gelezen_door` of `geschreven_door` daar aanraken betekent dat
+ * er een tweede graaflezing ontstaat die uiteen kan lopen met deze. De
+ * aansluitstand in `scheduler/taken.mjs` heeft dit getal nodig om een echt
+ * register te onderscheiden van een dataset die de bron alleen NOEMT, en
+ * gebruikt daarvoor deze functie.
+ */
+export function geschrevenDoorEenScript(paden, graaf) {
+  return (paden || []).filter((p) => (graaf?.datasets?.get(p)?.geschreven_door || []).length);
+}
+
+/**
  * dataset → wie hem leest en wie hem schrijft.
  *
  * Dit is de laag waarop cache-invalidatie rust: wie weet dat
