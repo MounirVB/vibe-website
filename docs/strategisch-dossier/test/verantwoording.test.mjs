@@ -249,6 +249,32 @@ describe('de sondes · drietallig en werkelijk uitgevoerd', () => {
     assert.equal(SONDESOORTEN.AFWEZIG_IN_CODE({ pad, patroon: 'SONDESOORTEN' }), false);
     assert.equal(SONDESOORTEN.AFWEZIG_IN_CODE({ pad, patroon: 'ditStaatErNiet12345' }), true);
   });
+
+  test('AFWEZIG_IN_TEKST leest een document zoals het er staat', () => {
+    /* Voor een .md of .json is "commentaar eruit" zinloos en soms schadelijk:
+       `zonderCommentaar()` haalt een blokcommentaar weg, en in een document kan
+       dat gewone tekst zijn. */
+    const pad = 'docs/strategisch-dossier/gaten/README.md';
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_TEKST({ pad, patroon: 'gatenregister' }), false);
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_TEKST({ pad, patroon: 'ditStaatErNiet12345' }), true);
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_TEKST({ pad: 'bestaat/niet.md', patroon: 'x' }), false);
+  });
+
+  test('AFWEZIG_IN_ARTEFACTEN meet de UITGELEVERDE pagina\'s, in beide richtingen', () => {
+    /* Hiermee is "de parameter bestaat maar wordt nergens gevuld" te meten. In
+       de generator staat hij juist wél; de vraag is wat er in de 450 pagina's
+       terechtkomt. Gemeten op 5 december: geen pagina draagt `campagne=` in een
+       conversielink, en dus staat G-4ceabb9d nog open ondanks de
+       parameterherstelling van ronde 3.
+
+       De spiegel staat erbij: `data-conversie` STAAT in de pagina's, dus moet
+       dezelfde sonde daar onwaar geven. Zonder die tweede meting bewijst de
+       eerste alleen dat er niets wordt gelezen. */
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_ARTEFACTEN({ patroon: 'campagne=' }), true);
+    assert.equal(SONDESOORTEN.AFWEZIG_IN_ARTEFACTEN({ patroon: 'data-conversie' }), false);
+    assert.equal(RONDE3_SET['G-4ceabb9d'].sonde.soort, 'AFWEZIG_IN_ARTEFACTEN',
+      'de sonde van G-4ceabb9d meet de generator in plaats van de uitgeleverde pagina\'s');
+  });
 });
 
 describe('de controle vindt veroudering · op zelfgebouwde regels', () => {

@@ -48,7 +48,7 @@
    Draaien: node docs/strategisch-dossier/verantwoording.mjs [--json]
    ========================================================================== */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,6 +140,9 @@ const bron = (pad) => (existsSync(resolve(WORTEL, pad)) ? readFileSync(resolve(W
 /** Uitslag per sha, zodat één git-aanroep per commit volstaat. */
 const voorouders = new Map();
 
+/** Een gevonden treffer, om een boomdoorloop vroeg te kunnen afbreken. */
+class Gevonden extends Error {}
+
 /**
  * De sondesoorten. Elk geeft `true`, `false` of `null`.
  *
@@ -173,6 +176,44 @@ export const SONDESOORTEN = {
     const b = bron(pad);
     if (b === null) return false;
     return new RegExp(patroon).test(b);
+  },
+  /* Voor een .md, .json of .xml: daar is "commentaar eruit" zinloos en soms
+     schadelijk. `zonderCommentaar()` haalt `/* … *\/` weg, en dat kan in een
+     document gewone tekst zijn. */
+  AFWEZIG_IN_TEKST: ({ pad, patroon }) => {
+    const b = bron(pad);
+    if (b === null) return false;
+    return !new RegExp(patroon).test(b);
+  },
+  /* ──────────────────── OVER DE UITGELEVERDE ARTEFACTEN ──────────────────
+     Sommige gaten gaan niet over code maar over wat er in de 450 pagina's
+     STAAT. "De parameter bestaat maar wordt nergens gevuld" is in de
+     generator niet te meten — daar staat hij juist wél — maar in de
+     uitgeleverde HTML wel. Deze sonde leest elke .html in de boom en geeft
+     `true` zolang het patroon er NERGENS in staat: het gebrek bestaat nog. */
+  AFWEZIG_IN_ARTEFACTEN: ({ patroon }) => {
+    const re = new RegExp(patroon);
+    const over = ['node_modules', '.git', 'uitvoer', 'intelligence', '.sync', 'coverage'];
+    let gezien = 0;
+    const zoek = (map) => {
+      for (const item of readdirSync(map, { withFileTypes: true })) {
+        if (item.name.startsWith('.')) continue;
+        const pad = resolve(map, item.name);
+        if (item.isDirectory()) { if (!over.includes(item.name)) zoek(pad); continue; }
+        if (!item.name.endsWith('.html')) continue;
+        gezien += 1;
+        if (re.test(readFileSync(pad, 'utf8'))) throw new Gevonden();
+      }
+    };
+    try {
+      zoek(WORTEL);
+    } catch (e) {
+      if (e instanceof Gevonden) return false;
+      throw e;
+    }
+    /* GEEN PAGINA GEZIEN IS NIET GEMETEN. Een boom zonder HTML zou anders als
+       "het gebrek bestaat nog" lezen, en dat is een uitspraak over niets. */
+    return gezien === 0 ? null : true;
   },
   BESTAAT: ({ pad }) => existsSync(resolve(WORTEL, pad)),
   COMMIT: ({ sha }) => {
@@ -505,7 +546,7 @@ export const RONDE3_SET = {
     + 'TypeScript-laag onder intelligence/src/analytics en de mjs-laag onder scripts/seo/analytics. Beide '
     + 'bestaan nog; samenvoegen raakt een schema met twee migraties en is daarmee het onderwerp van de '
     + 'datalaag',
-  { soort: 'BESTAAT', pad: 'scripts/seo/analytics/keten.mjs' }),
+  { soort: 'BESTAAT', pad: 'intelligence/src/analytics/gsc.ts' }),
 
   'G-e5e7a550': BELEGD('rapportkwaliteit', 'het type corporatiebezit staat in de publieke keuzelijst maar '
     + 'eindigt onvermijdelijk op ONVOLDOENDE_DATA: de aanvraagreis verzamelt geen objectlijst'),
@@ -570,7 +611,7 @@ export const RONDE3_SET = {
 
   'G-c37d9474': BELEGD('initiatieven-en-subsidies', 'er is geen reviewbewijs en geen commerciële '
     + 'acceptatie van de GEVULDE toestand van INIT-01; de beoordeling zelf vraagt een mens',
-  { soort: 'AFWEZIG_IN_CODE', pad: 'docs/strategisch-dossier/commerciele-acceptatie.md', patroon: 'INIT-01' }),
+  { soort: 'AFWEZIG_IN_TEKST', pad: 'docs/strategisch-dossier/commerciele-acceptatie.md', patroon: 'INIT-01' }),
 
   'G-f5af85e1': BELEGD('security-en-release', 'er is geen deploymentconfiguratie voor de acquisitie-engine '
     + 'zelf: railpack.json gebruikt provider staticfile, dus api/, scripts/ en data/ gaan niet mee',
@@ -603,7 +644,7 @@ export const RONDE3_SET = {
   'G-4ceabb9d': BELEGD('negen-commerciele-ingangen', 'campagne-attributie bestaat als parameter en wordt '
     + 'nergens gevuld. Gemeten op 5 december: 0 van de uitgeleverde HTML-bestanden draagt campagne= in een '
     + 'conversielink, dus is dit gat NIET gedicht door de parameterherstelling van ronde 3',
-  { soort: 'CODE', pad: 'scripts/seo/conversie.mjs', patroon: 'campagne' }),
+  { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: 'campagne=' }),
 
   'G-94df4e71': BELEGD('gemeentepaginas', 'twee parallelle conversiepaden: de generator schrijft het '
     + 'conversieblok met conversieVoor() en de conversiemodule heeft een eigen conversieBlokHtml()'),
