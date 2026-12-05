@@ -539,7 +539,94 @@ export function meetAlles({ vandaag, alleen = null } = {}) {
     ontbrekende_bestanden: ontbrekend,
     per_gradatie: perGradatie,
     per_aspect: perAspect,
+    dekking: dekking(),
     uitslagen,
+  };
+}
+
+/* ============================================================================
+   DE EXACTE GEOGRAFISCHE DEKKING — DRIE GETALLEN DIE MOETEN SLUITEN
+   ----------------------------------------------------------------------------
+   §12 noemt drie aantallen en vraagt letterlijk waarom ze verschillen: *"de 337
+   gemeentepagina's"*, *"de eerdere 326 gemeentepagina's"* en *"de 342
+   gemeentelijke entiteiten"*. Daarna: *"Leg de exacte geografische dekking
+   vast."*
+
+   DE VERZOENING BESTOND AL, MAAR NERGENS IN ÉÉN BEELD. Zij was alleen met een
+   losse sonde over twee bestanden te zien, en een getal dat je elke keer
+   opnieuw met de hand moet uitrekenen, is niet vastgelegd — het is onthouden.
+   Wat de drie getallen zijn:
+
+     342  gemeentelijke entiteiten in `data/geo/gemeenten.json`, opgehaald bij
+          PDOK. Dit is de buitenwereld en niet onze keuze.
+     337  routes met `subsoort: gemeente` en `staat: INDEX` in
+          `data/seo/routes.json` — de pagina's die bestaan en indexeerbaar zijn.
+     326  daarvan ZONDER een gerealiseerd eigen project; de andere 11 hebben er
+          wel een. Dit is dus geen ander aantal pagina's maar een DOORSNEDE van
+          dezelfde 337, en daar kwam de verwarring vandaan.
+
+   De vijf die het verschil 342 − 337 maken, staan niet als gat in dit register
+   maar met `staat: PENDING` en een eigen `reden`. Die reden telt deze functie
+   niet op maar geeft zij door: §12 vraagt de dekking vast te leggen, niet om
+   haar samen te vatten.
+
+   DEZE FUNCTIE REKENT NIETS UIT WAT ZIJ ZELF HEEFT GESCHREVEN. Beide aantallen
+   komen uit twee verschillende registers die door andere stappen worden
+   gevuld, en `sluit` is een harde gelijkheid tussen die twee — geen
+   bewijsveld dat meeverandert.
+   ========================================================================== */
+/**
+ * @param {object} [bronnen] De twee registers, injecteerbaar.
+ *
+ * WAAROM DIE PARAMETER BESTAAT, en het is geen testhaak. Zonder hem kan de
+ * sluitpost hieronder nooit aantoonbaar rood worden: zij slaagt omdat de echte
+ * data vandaag klopt, en een controle waarvan niemand kan laten zien dat zij
+ * faalt, is geen controle. Met een wegwerpregister is te meten dat een gemeente
+ * zonder route wordt gevonden en dat de telling niet stil sluit.
+ */
+export function dekking(bronnen = {}) {
+  const reg = bronnen.gemeenten ?? lees('data/geo/gemeenten.json');
+  const alleRoutes = bronnen.routes ?? lees('data/seo/routes.json').routes;
+  const routes = alleRoutes.filter((r) => r.subsoort === 'gemeente');
+  const perStaat = Object.create(null);
+  for (const r of routes) perStaat[r.staat] = (perStaat[r.staat] || 0) + 1;
+
+  const codes = new Set(routes.map((r) => String(r.gemeentecode)));
+  const zonderRoute = reg.gemeenten
+    .filter((g) => !codes.has(String(g.gemeentecode)))
+    .map((g) => ({ gemeentecode: g.gemeentecode, naam: g.naam }));
+
+  const index = routes.filter((r) => r.staat === 'INDEX');
+  const vastgehouden = routes
+    .filter((r) => r.staat !== 'INDEX')
+    .map((r) => ({
+      gemeentecode: r.gemeentecode,
+      naam: reg.gemeenten.find((g) => String(g.gemeentecode) === String(r.gemeentecode))?.naam
+        ?? null,
+      staat: r.staat,
+      reden: r.reden ?? null,
+    }))
+    .sort((a, b) => String(a.gemeentecode).localeCompare(String(b.gemeentecode)));
+
+  return {
+    entiteiten_in_het_register: reg.gemeenten.length,
+    register_bron: reg.bron ?? null,
+    register_ophaaldatum: reg.ophaaldatum ?? null,
+    routes_met_subsoort_gemeente: routes.length,
+    per_staat: perStaat,
+    indexeerbaar: index.length,
+    vastgehouden,
+    zonder_route: zonderRoute,
+    zonder_eigen_project: index.filter((r) => (r.bewijs?.eigen_projecten ?? 0) === 0).length,
+    met_eigen_project: index.filter((r) => (r.bewijs?.eigen_projecten ?? 0) > 0).length,
+    /* DE SLUITPOST. Elke entiteit hoort een route te hebben, en elke route hoort
+       óf indexeerbaar óf met een reden vastgehouden te zijn. Klopt dat niet, dan
+       is er een gemeente die in geen van beide beelden voorkomt — en dat is een
+       gat dat geen enkele andere poort hier zou zien. */
+    sluit: zonderRoute.length === 0
+      && routes.length === reg.gemeenten.length
+      && index.length + vastgehouden.length === routes.length,
+    elke_vastgehouden_heeft_een_reden: vastgehouden.every((v) => v.reden && v.reden.length > 20),
   };
 }
 
@@ -558,6 +645,28 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     console.log(`§16 · ${r.aantal} gemeentepagina's gemeten op ${r.gemeten_op}`);
     console.log(`  ${r.zonder_eigen_project} zonder eigen project, ${r.met_eigen_project} met`);
+    console.log();
+    /* §12 — DE DRIE GETALLEN, UITGESCHREVEN. Zonder dit blok moet een lezer de
+       verzoening elke keer met de hand maken over twee registers. */
+    const d = r.dekking;
+    console.log('§12 · DE EXACTE GEOGRAFISCHE DEKKING');
+    console.log(`  ${String(d.entiteiten_in_het_register).padStart(4)}  gemeentelijke entiteiten`
+      + `  (${d.register_bron ?? 'bron onbekend'}, opgehaald ${d.register_ophaaldatum ?? '?'})`);
+    console.log(`  ${String(d.indexeerbaar).padStart(4)}  indexeerbare pagina's`
+      + `  = ${d.zonder_eigen_project} zonder eigen project + ${d.met_eigen_project} met`);
+    console.log(`  ${String(d.vastgehouden.length).padStart(4)}  vastgehouden, elk met een reden`
+      + `  → ${d.elke_vastgehouden_heeft_een_reden ? 'ja' : 'NEE'}`);
+    for (const v of d.vastgehouden) {
+      console.log(`          ${v.gemeentecode}  ${String(v.naam ?? '?').padEnd(20)} ${v.staat}`
+        + `  ${(v.reden ?? '').slice(0, 86)}`);
+    }
+    if (d.zonder_route.length) {
+      console.log(`  ${String(d.zonder_route.length).padStart(4)}  ZONDER ENIGE ROUTE — dit is een gat:`);
+      for (const z of d.zonder_route) console.log(`          ${z.gemeentecode}  ${z.naam}`);
+    }
+    console.log(`  sluitpost: ${d.entiteiten_in_het_register} entiteiten = `
+      + `${d.indexeerbaar} indexeerbaar + ${d.vastgehouden.length} vastgehouden`
+      + `  → ${d.sluit ? 'SLUIT' : 'SLUIT NIET'}`);
     console.log();
     console.log('GRADATIE');
     for (const g of GRADATIES) console.log(`  ${String(r.per_gradatie[g]).padStart(4)}  ${g}`);

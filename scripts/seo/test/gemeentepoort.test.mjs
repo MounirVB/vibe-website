@@ -43,6 +43,7 @@ import {
   datasetkenmerken,
   bewijsalineas,
   graaf,
+  dekking,
   WORTEL,
 } from '../gemeentepoort.mjs';
 
@@ -455,5 +456,149 @@ describe('de poort publiceert niets', () => {
     assert.equal(graaf('<script type="application/ld+json">{kapot</script>'), null);
     assert.equal(graaf('<script type="application/ld+json">{"a":1}</script>'), null,
       'een JSON zonder @graph werd als graaf geteld');
+  });
+});
+
+describe('§12 · de exacte geografische dekking', () => {
+  /* ==========================================================================
+     §12 noemt drie aantallen en vraagt waarom ze verschillen: 337 pagina's, de
+     eerdere 326, en 342 gemeentelijke entiteiten. De verzoening bestond al in
+     de data maar nergens in één beeld — alleen met een losse sonde over twee
+     registers te zien. Een getal dat je elke keer opnieuw met de hand uitrekent
+     is niet vastgelegd; het is onthouden.
+
+     WAT HIER NIET WORDT GETOETST: de aantallen zelf. Die horen te veranderen
+     zodra een vastgehouden gemeente wordt vrijgegeven of PDOK herindeelt, en
+     een toets die 342 of 337 vastpint, zou die verandering tegenhouden — in
+     deze repository vijf keer gebeurd deze week. Wat wél wordt getoetst is dat
+     de drie getallen op elkaar SLUITEN en dat elk verschil een reden draagt.
+     ======================================================================== */
+  const d = dekking();
+
+  test('de sluitpost klopt: entiteiten = indexeerbaar + vastgehouden', () => {
+    assert.equal(d.indexeerbaar + d.vastgehouden.length, d.entiteiten_in_het_register,
+      `${d.indexeerbaar} indexeerbaar + ${d.vastgehouden.length} vastgehouden is niet `
+      + `${d.entiteiten_in_het_register} entiteiten. Dan valt er een gemeente buiten beide beelden, `
+      + 'en dat ziet geen enkele andere poort hier.');
+    assert.equal(d.sluit, true);
+  });
+
+  test('geen enkele entiteit mist een route', () => {
+    /* Het gevaarlijke geval: een gemeente die in het PDOK-register staat en in
+       routes.json helemaal niet voorkomt. Die is noch gepubliceerd noch
+       vastgehouden — zij bestaat in dit project simpelweg niet, en niemand zou
+       het zien. */
+    assert.deepEqual(d.zonder_route, [],
+      'er zijn gemeenten zonder enige route. Die zijn niet gepubliceerd en ook niet vastgehouden; '
+      + 'zij vallen stil buiten de dekking.');
+  });
+
+  test('elke vastgehouden gemeente draagt een eigen reden', () => {
+    /* §12 vraagt de dekking vast te leggen. Een gemeente die niet wordt
+       gepubliceerd zonder opgegeven grond is geen besluit maar een gat. */
+    assert.ok(d.vastgehouden.length >= 1,
+      'er is geen enkele vastgehouden gemeente; dan meet deze controle niets. Klopt dat, dan is '
+      + 'elke entiteit gepubliceerd en hoort deze toets te worden herzien.');
+    for (const v of d.vastgehouden) {
+      assert.ok(v.reden && v.reden.length > 20,
+        `${v.gemeentecode} ${v.naam ?? '?'} wordt vastgehouden zonder reden`);
+      assert.ok(v.naam, `${v.gemeentecode} is vastgehouden en heeft geen naam uit het GEO-register`);
+      assert.notEqual(v.staat, 'INDEX');
+    }
+    assert.equal(d.elke_vastgehouden_heeft_een_reden, true);
+  });
+
+  test('de 326 is een DOORSNEDE van de 337 en geen ander aantal pagina\'s', () => {
+    /* Hier kwam de verwarring in §12 vandaan. De twee tellingen horen op te
+       tellen tot het aantal indexeerbare pagina's; zou dat niet zo zijn, dan
+       zijn het werkelijk twee verschillende verzamelingen en is de vraag van
+       §12 nog open. */
+    assert.equal(d.zonder_eigen_project + d.met_eigen_project, d.indexeerbaar,
+      `${d.zonder_eigen_project} zonder + ${d.met_eigen_project} met eigen project is niet `
+      + `${d.indexeerbaar} indexeerbare pagina's. Dan zijn het twee verzamelingen in plaats van `
+      + 'twee doorsnedes van één.');
+  });
+
+  test('het register noemt zijn bron en zijn ophaaldatum', () => {
+    /* Een dekkingsbeeld zonder herkomst is een bewering. */
+    assert.ok(d.register_bron && d.register_bron.length > 5,
+      'het GEO-register noemt geen bron; dan is de 342 niet na te rekenen');
+    assert.match(String(d.register_ophaaldatum), /^\d{4}-\d{2}-\d{2}$/,
+      'het GEO-register noemt geen ophaaldatum');
+  });
+
+  test('de sluitpost kan WERKELIJK rood worden', () => {
+    /* ======================================================================
+       DE CONTROLES HIERBOVEN SLAGEN OMDAT DE ECHTE DATA VANDAAG KLOPT. Dat is
+       geen bewijs dat zij iets meten: een sluitpost waarvan niemand kan laten
+       zien dat hij faalt, is geen sluitpost. Daarom hier drie wegwerpregisters
+       waarin precies één ding mis is, met per geval de eis dat het wordt
+       gevonden.
+       ==================================================================== */
+    const drie = [
+      { gemeentecode: '0001', naam: 'Aagemeente' },
+      { gemeentecode: '0002', naam: 'Begemeente' },
+      { gemeentecode: '0003', naam: 'Cegemeente' },
+    ];
+
+    /* 1 · een gemeente zonder enige route */
+    const a = dekking({
+      gemeenten: { bron: 'wegwerp', ophaaldatum: '2026-01-01', gemeenten: drie },
+      routes: [
+        { subsoort: 'gemeente', gemeentecode: '0001', staat: 'INDEX', bewijs: { eigen_projecten: 0 } },
+        { subsoort: 'gemeente', gemeentecode: '0002', staat: 'INDEX', bewijs: { eigen_projecten: 1 } },
+      ],
+    });
+    assert.equal(a.sluit, false, 'een gemeente zonder route laat de sluitpost toch sluiten');
+    assert.deepEqual(a.zonder_route, [{ gemeentecode: '0003', naam: 'Cegemeente' }]);
+
+    /* 2 · alles gedekt: de spiegel, zodat geval 1 niet altijd false geeft */
+    const b = dekking({
+      gemeenten: { bron: 'wegwerp', ophaaldatum: '2026-01-01', gemeenten: drie },
+      routes: [
+        { subsoort: 'gemeente', gemeentecode: '0001', staat: 'INDEX', bewijs: { eigen_projecten: 0 } },
+        { subsoort: 'gemeente', gemeentecode: '0002', staat: 'INDEX', bewijs: { eigen_projecten: 1 } },
+        { subsoort: 'gemeente', gemeentecode: '0003', staat: 'PENDING', reden: 'x'.repeat(30) },
+      ],
+    });
+    assert.equal(b.sluit, true, 'een volledig gedekt register laat de sluitpost niet sluiten');
+    assert.equal(b.indexeerbaar, 2);
+    assert.equal(b.zonder_eigen_project, 1);
+    assert.equal(b.met_eigen_project, 1);
+
+    /* 3 · vastgehouden ZONDER reden — een besluit dat geen besluit is */
+    const c = dekking({
+      gemeenten: { bron: 'wegwerp', ophaaldatum: '2026-01-01', gemeenten: drie },
+      routes: [
+        { subsoort: 'gemeente', gemeentecode: '0001', staat: 'INDEX', bewijs: { eigen_projecten: 0 } },
+        { subsoort: 'gemeente', gemeentecode: '0002', staat: 'INDEX', bewijs: { eigen_projecten: 0 } },
+        { subsoort: 'gemeente', gemeentecode: '0003', staat: 'PENDING' },
+      ],
+    });
+    assert.equal(c.elke_vastgehouden_heeft_een_reden, false,
+      'een gemeente die zonder opgegeven grond wordt vastgehouden, komt door de controle');
+    /* En de telling sluit hier WEL: dat onderscheid hoort te blijken, want een
+       ontbrekende reden is een andere bevinding dan een ontbrekende route. */
+    assert.equal(c.sluit, true);
+
+    /* 4 · een route die geen gemeenteroute is, telt niet mee */
+    const e = dekking({
+      gemeenten: { bron: 'wegwerp', ophaaldatum: '2026-01-01', gemeenten: drie.slice(0, 1) },
+      routes: [
+        { subsoort: 'gemeente', gemeentecode: '0001', staat: 'INDEX', bewijs: { eigen_projecten: 0 } },
+        { subsoort: 'provincie', gemeentecode: '9999', staat: 'INDEX' },
+      ],
+    });
+    assert.equal(e.routes_met_subsoort_gemeente, 1,
+      'een provincieroute wordt als gemeenteroute geteld; dan is de noemer vervuild');
+    assert.equal(e.sluit, true);
+  });
+
+  test('dekking() staat in de uitslag van meetAlles', () => {
+    /* Anders staat het dekkingsbeeld niet in het opleverpakket en moet een
+       lezer het opnieuw uitrekenen — precies wat §12 wil voorkomen. */
+    const bron = readFileSync(resolve(WORTEL, 'scripts/seo/gemeentepoort.mjs'), 'utf8');
+    assert.match(bron, /dekking: dekking\(\)/,
+      'meetAlles geeft het dekkingsbeeld niet mee; dan belandt §12 niet in de uitslag');
   });
 });
