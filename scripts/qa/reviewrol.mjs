@@ -23,9 +23,55 @@
    metingen" als bewijs onder een eis die negentien gebieden vraagt; dat las
    als voortgang terwijl vijftien gebieden niemand had bekeken.
 
+   ═══════════════ EN DE TWEEDE HELFT VAN §66, DIE HIER ONTBRAK ═════════════
+   §66 vraagt twee dingen. Deze rol mat alleen het eerste.
+
+     1 · onafhankelijke reviews over negentien gebieden        — werd gemeten
+     2 · "Herstel bevestigde kritieke bevindingen. Herhaal
+          relevante tests na reparatie."                       — werd NIET gemeten
+
+   GEMETEN GEVOLG, op 5 december 2026. Deze rol gaf
+   `BEVINDINGEN — 30 kritiek over 17 gebied(en)` en `--streng` gaf exitcode 1,
+   terwijl `docs/strategisch-dossier/reviewbevindingen.md` beschrijft dat alle
+   negentien openstaande bevindingen op 3 en 4 december zijn afgehandeld. De
+   rol telt namelijk de ernstregels in de REVIEWRAPPORTEN, en die rapporten
+   veranderen niet als er wordt gerepareerd — zij zijn verslagen. Een poort
+   waarvan de uitslag niet KAN veranderen, meet niets over de reparatie: zij
+   zou ook over een jaar dertig kritieke bevindingen melden.
+
+   DAAROM EEN TWEEDE BRON, en die staat los van de rapporten:
+   `scripts/qa/kritieke-bevindingen.json` draagt per kritieke bevinding wat
+   ermee is gebeurd en WELKE TOETS dat vasthoudt. De rol legt de twee tegen
+   elkaar en dat levert vier standen per bevinding:
+
+     HERSTELD              het register zegt (deels) opgelost EN het genoemde
+                           toetsbestand bestaat
+     HERSTELD_ZONDER_BEWIJS  het register zegt opgelost maar noemt geen
+                           bestaand toetsbestand — §66 vraagt juist die toets
+     OPEN                  het register zegt open of extern geblokkeerd
+     NIET_VERANTWOORD      de bevinding staat in een rapport en NIET in het
+                           register
+
+   DE VIERDE IS DE BELANGRIJKSTE, want zij maakt de poort FAIL-CLOSED: een
+   nieuwe kritieke bevinding in een reviewrapport valt automatisch buiten het
+   register en wordt een gat. De identiteit komt uit de KOPREGEL van de
+   bevinding in het rapport en niet uit het register, dus het register kan
+   zichzelf niet volledig verklaren.
+
+   EN HET REGISTER IS GEEN BEWIJS. Het zegt wat `reviewbevindingen.md` zegt;
+   de rol CONTROLEERT zelf of het genoemde toetsbestand bestaat. Dat is het
+   verschil tussen een stand lezen en een stand meten, en het leverde
+   onmiddellijk iets op: bevinding 11/B2 — een snellaadstation met `aantal: 0`
+   dat een volledige investering en subsidie opleverde — is gerepareerd in
+   `scripts/rapport/financieel.mjs` en er is in de hele repository GEEN
+   toetsbestand dat `aantalStations` of "geen installatie opgegeven" noemt.
+
    Draaien:
      node scripts/qa/reviewrol.mjs
-     node scripts/qa/reviewrol.mjs --streng   (exitcode 1 bij een gat of KRITIEK)
+     node scripts/qa/reviewrol.mjs --streng   (exitcode 1 bij een gat, een
+                                               NIET_VERANTWOORDe bevinding, een
+                                               herstelclaim zonder bewijs of
+                                               een OPEN kritieke bevinding)
    ========================================================================== */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -33,6 +79,7 @@ import { fileURLToPath } from 'node:url';
 
 const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MAP = join(WORTEL, 'uitvoer', 'reviews-ronde3');
+const REGISTERPAD = join(WORTEL, 'scripts', 'qa', 'kritieke-bevindingen.json');
 
 /* De negentien gebieden, in de volgorde van §66. `sleutel` is waarop de
    `EINDOORDEEL`-regel in een rapport wordt herkend; `bestand` is het
@@ -64,6 +111,17 @@ export const STAND = {
   ZONDER_OORDEEL: 'RAPPORT_ZONDER_OORDEEL',
   NIET_GEREVIEWD: 'NIET_GEREVIEWD',
 };
+
+/** De vier standen van één kritieke bevinding. Zie de kop. */
+export const HERSTEL = {
+  HERSTELD: 'HERSTELD',
+  ZONDER_BEWIJS: 'HERSTELD_ZONDER_BEWIJS',
+  OPEN: 'OPEN',
+  NIET_VERANTWOORD: 'NIET_VERANTWOORD',
+};
+
+/** Welke standen in het register als een reparatie gelden. */
+const HERSTELSTANDEN = new Set(['OPGELOST', 'DEELS_OPGELOST']);
 
 const ERNSTEN = ['KRITIEK', 'HOOG', 'MIDDEL', 'LAAG'];
 
@@ -135,10 +193,29 @@ export function leesRapport(tekst, { sleutel }) {
      en niet alleen het begin. Buiten een aanhefregel wordt niets geteld, zodat
      een toelichting in proza geen bevinding wordt. */
   const aanhef = /^\s*(?:#{1,6}|[-*>|]|\d+[.)])\s/;
+  /* De kritieke bevindingen MET hun eigen kenmerk, in de volgorde van het
+     rapport. Dit is de linkerkant van de koppeling met het herstelregister. */
+  const kritiek = [];
   for (const regel of (bevindingen || '').split('\n')) {
     if (!aanhef.test(regel)) continue;
     const m = regel.slice(0, 90).match(/\b(KRITIEK|HOOG|MIDDEL|LAAG)\b/);
     if (m) ernst[m[1]] += 1;
+    if (m && m[1] === 'KRITIEK') {
+      kritiek.push({
+        kenmerk: kenmerkVan(regel),
+        kop: regel.trim().slice(0, 160),
+        geconfirmeerd: /\bGECONFIRMEERD\b/.test(regel),
+      });
+    }
+  }
+  /* TWEE BEVINDINGEN MET HETZELFDE KENMERK IN ÉÉN RAPPORT krijgen een
+     volgnummer, zodat zij niet op dezelfde registeringang vallen en de een de
+     ander stil verantwoordt. */
+  const gezien = new Map();
+  for (const k of kritiek) {
+    const n = (gezien.get(k.kenmerk) || 0) + 1;
+    gezien.set(k.kenmerk, n);
+    if (n > 1) k.kenmerk = `${k.kenmerk}#${n}`;
   }
   /* Hoeveel van de bevindingen de reviewer werkelijk heeft laten falen. Een
      VERMOEDEN is een leesbevinding en geen bewijs; het verschil hoort in de
@@ -148,10 +225,115 @@ export function leesRapport(tekst, { sleutel }) {
   return {
     oordeel: oordeelregel ? oordeelregel[1].trim() : null,
     ernst,
+    kritiek,
     geconfirmeerd,
     vermoeden,
     heeftBevindingenKopje: bevindingen !== null,
     heeftNietGemetenKopje: sectie(tekst, /niet heb kunnen meten/i) !== null,
+  };
+}
+
+/**
+ * Het eigen kenmerk van een bevinding, uit zijn KOPREGEL.
+ *
+ * DE REVIEWERS NUMMEREN NIET HETZELFDE, en dat is geen slordigheid: elk
+ * rapport is door een andere reviewer geschreven. Gemeten over de zeventien
+ * rapporten met een kritieke bevinding komen vijf vormen voor:
+ *
+ *     ### A01 · KRITIEK · `aanvraag/aanvraag.js:30` — …        → A01
+ *     ### B-01 · KRITIEK · `api/adapters/crm.js:148` …          → B-01
+ *     ### 1 · KRITIEK — `api/rapport/aanvraag.js:62` …          → 1
+ *     ### KRITIEK 1 — blad 1 noemt een opbrengst …              → KRITIEK-1
+ *     ### KRITIEK                                               → KRITIEK
+ *
+ * De laatste vorm draagt geen eigen aanduiding; dan IS `KRITIEK` het kenmerk.
+ * Dat is eerlijk en het werkt, omdat zo'n rapport er precies één heeft — en
+ * komt er een tweede bij, dan krijgt die `KRITIEK#2` en valt hij buiten het
+ * register. Precies wat er moet gebeuren met een bevinding die niemand heeft
+ * verantwoord.
+ */
+export function kenmerkVan(regel) {
+  const kop = String(regel).replace(/^\s*(?:#{1,6}|[-*>|]|\d+[.)])\s*/, '').trim();
+  const voor = /^\*{0,2}([A-Za-z]{0,3}-?\d{1,3}|[A-Za-z]{1,4})\*{0,2}\s*[·—–:-]\s*\**KRITIEK/.exec(kop);
+  if (voor) return voor[1].toUpperCase();
+  const na = /^\**KRITIEK\**\s*(\d{1,3})\b/.exec(kop);
+  if (na) return `KRITIEK-${na[1]}`;
+  return 'KRITIEK';
+}
+
+/**
+ * Het herstelregister, of null als het er niet is.
+ *
+ * `null` IS HIER NIET LEEG. Zonder register weet deze rol niets over
+ * reparaties, en dat is iets anders dan "er is niets gerepareerd". De uitvoer
+ * zegt dat verschil.
+ */
+export function leesRegister(pad = REGISTERPAD, lees = readFileSync) {
+  try {
+    const j = JSON.parse(lees(pad, 'utf8'));
+    return Array.isArray(j.bevindingen) ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * De herstelstand van één kritieke bevinding.
+ *
+ * @param {{gebied: string, kenmerk: string}} bevinding  uit het REVIEWRAPPORT
+ * @param {object|null} register
+ * @param {(pad: string) => boolean} bestaat  de bewijscontrole, als parameter
+ *   zodat zij te toetsen is zonder de bestanden van deze werkboom.
+ */
+export function herstelstandVan(bevinding, register, bestaat) {
+  const ingang = register?.bevindingen?.find(
+    (b) => b.gebied === bevinding.gebied && String(b.kenmerk).toUpperCase() === bevinding.kenmerk,
+  ) || null;
+  if (!ingang) {
+    return {
+      ...bevinding,
+      herstel: HERSTEL.NIET_VERANTWOORD,
+      stand: null,
+      bewijs: null,
+      bewijs_bestaat: null,
+      waarom: register
+        ? 'deze kritieke bevinding staat in het reviewrapport en NIET in '
+          + 'scripts/qa/kritieke-bevindingen.json; niemand heeft haar verantwoord'
+        : 'er is geen herstelregister gelezen, dus over deze bevinding is niets bekend — '
+          + 'dat is iets anders dan dat er niets is gerepareerd',
+    };
+  }
+  const isHerstel = HERSTELSTANDEN.has(String(ingang.stand));
+  /* DE BEWIJSCONTROLE IS EEN METING EN GEEN LEZING. Het register MAG zeggen
+     dat iets is opgelost; of er een toets staat die dat vasthoudt, bepaalt
+     deze rol zelf. `null` betekent: er is geen bestand genoemd, dus er is
+     niets om te controleren. */
+  const bewijsBestaat = ingang.bewijs ? Boolean(bestaat(join(WORTEL, ingang.bewijs))) : null;
+  if (!isHerstel) {
+    return {
+      ...bevinding,
+      herstel: HERSTEL.OPEN,
+      stand: ingang.stand,
+      bevindingsnummer: ingang.bevinding ?? null,
+      bewijs: ingang.bewijs ?? null,
+      bewijs_bestaat: bewijsBestaat,
+      waarom: ingang.waarom || 'het register noemt geen reden',
+    };
+  }
+  return {
+    ...bevinding,
+    herstel: bewijsBestaat === true ? HERSTEL.HERSTELD : HERSTEL.ZONDER_BEWIJS,
+    stand: ingang.stand,
+    bevindingsnummer: ingang.bevinding ?? null,
+    bewijs: ingang.bewijs ?? null,
+    bewijs_bestaat: bewijsBestaat,
+    waarom: bewijsBestaat === true
+      ? (ingang.waarom || 'het register noemt geen reden')
+      : `het register meldt ${ingang.stand} maar `
+        + (ingang.bewijs
+          ? `het genoemde toetsbestand bestaat niet: ${ingang.bewijs}`
+          : 'noemt geen toetsbestand')
+        + ` — §66 vraagt juist die toets. ${ingang.waarom || ''}`.trimEnd(),
   };
 }
 
@@ -161,19 +343,34 @@ function bestandVoor(gebied, namen) {
   return treffer ? join(MAP, treffer) : null;
 }
 
-export function rol() {
+export function rol({ register = leesRegister(), bestaat = existsSync } = {}) {
   const namen = existsSync(MAP) ? readdirSync(MAP) : [];
   return GEBIEDEN.map((g) => {
     const pad = bestandVoor(g, namen);
-    if (!pad) return { ...g, stand: STAND.NIET_GEREVIEWD, bestand: null };
+    if (!pad) {
+      return { ...g, stand: STAND.NIET_GEREVIEWD, bestand: null, kritiek: [], herstel: [] };
+    }
     const gelezen = leesRapport(readFileSync(pad, 'utf8'), g);
     return {
       ...g,
       bestand: pad.slice(WORTEL.length + 1),
       stand: gelezen.oordeel ? STAND.GEREVIEWD : STAND.ZONDER_OORDEEL,
       ...gelezen,
+      /* DE KOPPELING. Per kritieke bevinding uit DIT rapport de stand uit het
+         register, met de bewijscontrole erbij. */
+      herstel: gelezen.kritiek.map(
+        (k) => herstelstandVan({ gebied: g.nr, kenmerk: k.kenmerk, kop: k.kop }, register, bestaat),
+      ),
     };
   });
+}
+
+/** De herstelstand over alle gebieden, geteld per stand. */
+export function herstelsamenvatting(r) {
+  const alle = r.flatMap((g) => g.herstel || []);
+  const per = Object.fromEntries(Object.values(HERSTEL).map((h) => [h, 0]));
+  for (const b of alle) per[b.herstel] += 1;
+  return { alle, per, totaal: alle.length };
 }
 
 /* ------------------------------------------------------------------ uitvoer */
@@ -247,15 +444,77 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log('');
 
+  /* ========================================================================
+     DE TWEEDE HELFT VAN §66 — WAT ER MET DIE KRITIEKE BEVINDINGEN IS GEBEURD
+     ------------------------------------------------------------------------
+     Zie de kop. Zonder register staat hier NIET GEMETEN en geen nul: de rol
+     weet dan niets over reparaties, en dat is iets anders dan dat er niets is
+     gerepareerd.
+     ====================================================================== */
+  const register = leesRegister();
+  const h = herstelsamenvatting(r);
+
+  console.log('HERSTEL VAN DE KRITIEKE BEVINDINGEN — de tweede helft van §66');
+  console.log('-'.repeat(100));
+  if (!register) {
+    console.log('  NIET GEMETEN — er is geen leesbaar herstelregister op');
+    console.log(`                 ${REGISTERPAD.slice(WORTEL.length + 1)}`);
+    console.log('                 Zonder dat register is over GEEN enkele kritieke bevinding bekend');
+    console.log('                 of zij is gerepareerd. Dat is geen nul.');
+  } else {
+    console.log(`  register       ${REGISTERPAD.slice(WORTEL.length + 1)} (${register.bevindingen.length} ingangen, gemeten ${register._gemeten || 'zonder datum'})`);
+    for (const stand of Object.values(HERSTEL)) {
+      const n = h.per[stand];
+      if (!n) continue;
+      console.log(`  ${stand.padEnd(22)} ${String(n).padStart(2)} van de ${h.totaal}`);
+    }
+    /* ELKE BEVINDING DIE NIET SCHOON HERSTELD IS, STAAT ER VOLUIT. Een
+       openstaande of onverantwoorde kritieke bevinding die alleen in een
+       JSON-bestand staat, bestaat in de praktijk niet — dezelfde regel waarmee
+       reviewbevindingen.md zijn open lijst voluit opschrijft. */
+    for (const b of h.alle) {
+      if (b.herstel === HERSTEL.HERSTELD) continue;
+      console.log('');
+      console.log(`  ${b.herstel} · gebied ${b.gebied} · ${b.kenmerk}`);
+      console.log(`     ${b.kop}`);
+      console.log(`     register: ${b.stand || 'GEEN INGANG'}`
+        + (b.bevindingsnummer ? ` (bevinding ${b.bevindingsnummer})` : ''));
+      console.log(`     bewijs:   ${b.bewijs || 'geen toetsbestand genoemd'}`
+        + (b.bewijs_bestaat === null ? ' — NIET GECONTROLEERD' : b.bewijs_bestaat ? ' — bestaat' : ' — BESTAAT NIET'));
+      console.log(`     ${b.waarom}`);
+    }
+  }
+  console.log('');
+
   /* Een gat is geen bevinding en geen PASS. Het eindoordeel zegt daarom BEIDE
-     getallen en trekt er geen gemiddelde van. */
+     getallen en trekt er geen gemiddelde van.
+
+     EN HET KRITIEKE GETAL ALLEEN IS NIET MEER HET OORDEEL. Dat getal komt uit
+     de reviewRAPPORTEN en die veranderen niet als er wordt gerepareerd; een
+     oordeel dat eraan hangt, kan nooit groen worden. Wat er nu telt is of elke
+     kritieke bevinding VERANTWOORD is: hersteld met een bestaande toets, of
+     open met een reden. */
+  const onverantwoord = h.per[HERSTEL.NIET_VERANTWOORD];
+  const zonderBewijs = h.per[HERSTEL.ZONDER_BEWIJS];
+  const nogOpen = h.per[HERSTEL.OPEN];
   const oordeel = gaten.length || zonder.length
     ? `DEELS — ${gereviewd.length}/${GEBIEDEN.length} gereviewd, ${gaten.length + zonder.length} zonder oordeel`
-    : kritiek.length
-      ? `BEVINDINGEN — ${kritiek.reduce((s, g) => s + g.ernst.KRITIEK, 0)} kritiek over ${kritiek.length} gebied(en)`
-      : 'VOLLEDIG — 19/19 gereviewd, 0 kritiek';
+    : !register
+      ? `REVIEWDEKKING VOLLEDIG, HERSTEL NIET GEMETEN — ${gereviewd.length}/${GEBIEDEN.length} gereviewd, `
+        + `${kritiek.reduce((s, g) => s + g.ernst.KRITIEK, 0)} kritiek, geen herstelregister`
+      : (onverantwoord || zonderBewijs || nogOpen)
+        ? `BEVINDINGEN — van de ${h.totaal} kritieke: ${h.per[HERSTEL.HERSTELD]} hersteld met bewijs, `
+          + `${zonderBewijs} hersteld ZONDER bewijs, ${nogOpen} open, ${onverantwoord} niet verantwoord`
+        : `VOLLEDIG — ${gereviewd.length}/${GEBIEDEN.length} gereviewd en alle ${h.totaal} kritieke `
+          + 'bevindingen hersteld met een bestaande toets';
   console.log(`EINDOORDEEL REVIEWROL = ${oordeel}`);
 
   const STRENG = process.argv.includes('--streng');
-  process.exit(STRENG && (gaten.length || zonder.length || kritiek.length) ? 1 : 0);
+  /* FAIL-CLOSED OP DE DRIE DIE ERTOE DOEN, en niet meer op het ruwe
+     kritiekgetal: een gerepareerde bevinding hoort de poort te laten zakken,
+     een onverantwoorde niet. */
+  process.exit(
+    STRENG && (gaten.length || zonder.length || !register || onverantwoord || zonderBewijs || nogOpen)
+      ? 1 : 0,
+  );
 }

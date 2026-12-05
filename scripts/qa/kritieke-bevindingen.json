@@ -1,0 +1,165 @@
+{
+  "_wat": "HET HERSTELREGISTER VAN DE KRITIEKE BEVINDINGEN VAN §66. Per kritieke bevinding uit uitvoer/reviews-ronde3/ staat hier WAT ERMEE IS GEBEURD en WELKE TOETS dat vasthoudt. scripts/qa/reviewrol.mjs legt dit register tegen de reviewrapporten: een kritieke bevinding zonder ingang hieronder is NIET_VERANTWOORD en geen PASS, en een OPGELOST zonder bestaand toetsbestand is HERSTELD_ZONDER_BEWIJS.",
+  "_waarom": "§66 vraagt twee dingen: onafhankelijke reviews over negentien gebieden, EN 'Herstel bevestigde kritieke bevindingen. Herhaal relevante tests na reparatie.' De rol mat alleen het eerste. Zij telde 30 kritieke bevindingen uit de rapporten en kon dat getal nooit zien dalen — ook niet toen de reparaties waren gedaan. Een poort waarvan de uitslag niet kan veranderen, meet niets over de reparatie: met --streng gaf zij altijd exitcode 1. Dit register is de tweede helft van die meting.",
+  "_hoe_een_ingang_wordt_gevonden": "`gebied` is het nummervoorvoegsel van het reviewbestand, `kenmerk` de eigen aanduiding van de bevinding in dat rapport (A01, B1, B-01, G-01, 1, KRITIEK-1, of KRITIEK als het rapport er geen gaf). De rol leest dat kenmerk uit de KOPREGEL van de bevinding en niet uit dit bestand, dus een nieuwe kritieke bevinding in een rapport valt hier automatisch buiten en wordt een gat.",
+  "_standen": {
+    "OPGELOST": "de oorzaak is weggenomen en er is een toets die het vasthoudt",
+    "DEELS_OPGELOST": "een deel is weggenomen; wat openstaat is in `waarom` benoemd",
+    "OPEN": "niet gerepareerd",
+    "EXTERN_GEBLOKKEERD": "de reparatie hangt aan iets buiten deze repository"
+  },
+  "_bron": "docs/strategisch-dossier/reviewbevindingen.md — de stand hieronder is de stand die dat document draagt. De rol neemt die stand NIET als bewijs: zij controleert zelf of het genoemde toetsbestand bestaat, en meldt het verschil.",
+  "_gemeten": "2026-12-05",
+  "bevindingen": [
+    {
+      "gebied": "05", "kenmerk": "A01", "bevinding": "9", "stand": "DEELS_OPGELOST",
+      "bewijs": "scripts/release/test/apipoort.test.mjs",
+      "waarom": "window.VIBE_API is weg en alle vier terugvalvormen zijn een harde fout met een eigen reden; welke origin productie gebruikt is een uitrolbesluit (V9) en staat als null in aanvraag/index.html"
+    },
+    {
+      "gebied": "05", "kenmerk": "A02", "bevinding": "10", "stand": "DEELS_OPGELOST",
+      "bewijs": "scripts/release/test/apibouwpoort.test.mjs",
+      "waarom": "de poort MELDT nu dat railpack.json de API-dienst niet kan bouwen; de imports uit scripts/** zijn van 12 naar 37 gegroeid en dat raakt de bouwconfiguratie van een externe hostingomgeving"
+    },
+    {
+      "gebied": "06", "kenmerk": "1", "bevinding": "3", "stand": "OPGELOST",
+      "bewijs": "scripts/test/witte-lijst.test.mjs",
+      "waarom": "TABEL[s] als witte lijst liet constructor en __proto__ door vanaf de publieke route; zeven tabellen zijn prototypeloos gemaakt"
+    },
+    {
+      "gebied": "07", "kenmerk": "B1", "bevinding": "11", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/test/module-infrastructuur.test.mjs",
+      "waarom": "m.bronnen van de infrastructuurmodule was altijd leeg omdat de gelezen velden niet in het register stonden"
+    },
+    {
+      "gebied": "07", "kenmerk": "B2", "bevinding": "12", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/test/dataversie.test.mjs",
+      "waarom": "dataversie() dekte congestie en portefeuille niet; drie uitkomsten kregen dezelfde versie en de momentopname overschreef zichzelf"
+    },
+    {
+      "gebied": "07", "kenmerk": "B3", "bevinding": "13", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/test/bronplicht.test.mjs",
+      "waarom": "een lege of ontbrekende rechtwaarde viel in de licentiepoort OPEN in plaats van DICHT"
+    },
+    {
+      "gebied": "08", "kenmerk": "G-01", "bevinding": "17", "stand": "OPGELOST",
+      "bewijs": "scripts/seo/test/adresketen-identiteit.test.mjs",
+      "waarom": "de wacht bij een ambigu adres hing achter een huisnummercontrole; een postcode zonder huisnummer gaf EXACT en de server koos stil"
+    },
+    {
+      "gebied": "08", "kenmerk": "G-02", "bevinding": "18", "stand": "OPGELOST",
+      "bewijs": "api/test/adresketen-weigering.test.mjs",
+      "waarom": "bevestigen zonder vraag gaf de gegevens van een willekeurig BAG-object; bevestig() weigert nu voor de bronaanroep, en de tempogrens is op 5 december gebouwd"
+    },
+    {
+      "gebied": "09", "kenmerk": "B1", "bevinding": "1", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/capaciteit/test/spreiding.test.mjs",
+      "waarom": "kleurcode -1 (onvoldoende data) las als ruimte; vier grijze cellen geven nu null en de spreiding telt niet_vastgesteld"
+    },
+    {
+      "gebied": "09", "kenmerk": "B2", "bevinding": "2", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/capaciteit/test/machineleesbare-stand.test.mjs",
+      "waarom": "Object.keys(afname).length telde netvlaksleutels die de functie zelf zet; beperktUitKleuren() kijkt nu naar de KLEUR"
+    },
+    {
+      "gebied": "10", "kenmerk": "KRITIEK-1", "bevinding": "14", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs",
+      "waarom": "blad 1 en blad 4 rekenden de zonopbrengst langs twee paden; er is nu een centrale rekenkern"
+    },
+    {
+      "gebied": "10", "kenmerk": "KRITIEK-2", "bevinding": "15", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs",
+      "waarom": "de offerte prijsde een systeem dat volgens de dakmodule niet op het dak past; de overdracht las gedrukte tekst in plaats van een veld"
+    },
+    {
+      "gebied": "10", "kenmerk": "KRITIEK-3", "bevinding": "B2-dakweigering", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs",
+      "waarom": "de businesscase weigerde op elk dak van een soort; de toerekeningsweigering is in de rekenkern opgenomen"
+    },
+    {
+      "gebied": "11", "kenmerk": "B1", "bevinding": "B1-een-dakdeel", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/zon/test/eenheid-van-rekenen.test.mjs",
+      "waarom": "een pand met één dakdeel kreeg een businesscase met alleen kosten; het tekstparse-contract brak op elk dak met één noemenswaard dakdeel"
+    },
+    {
+      "gebied": "11", "kenmerk": "B2", "bevinding": "8", "stand": "OPGELOST",
+      "bewijs": "scripts/rapport/test/dc-aantal-nul.test.mjs",
+      "waarom": "getalOfNul(d?.aantal) || 1 maakte van aantal: 0 één snellaadstation, in de investering EN in de subsidie. aantalStations() in scripts/rapport/financieel.mjs scheidt nu AFWEZIG van NUL. GEMETEN OP 5 DECEMBER 2026 stond die reparatie ZONDER toets: repobreed noemde geen enkel *.test.mjs aantalStations of 'geen installatie opgegeven'. Deze rol meldde dat als HERSTELD_ZONDER_BEWIJS, en dat gat is diezelfde dag gedicht met 8 toetsen door de publieke ingang bereken(). Bewezen: met aantalStations() tijdelijk terug op `|| 1` gaf die suite 4/8 met vier rode toetsen; met de reparatie 8/8."
+    },
+    {
+      "gebied": "13", "kenmerk": "KRITIEK", "bevinding": "7", "stand": "OPGELOST",
+      "bewijs": "api/test/rapportketen.test.mjs",
+      "waarom": "GET /r/:id toetste nooit meta.status: een rapportage op MISLUKT gaf 200 application/pdf"
+    },
+    {
+      "gebied": "15", "kenmerk": "B1", "bevinding": "8a", "stand": "DEELS_OPGELOST",
+      "bewijs": "scripts/seo/test/schema-areaserved.test.mjs",
+      "waarom": "de GENERATOR hangt Service.areaServed nu achter een werkvoorwaarde; de 326 reeds gegenereerde gemeentepagina's dragen de oude bewering tot er een generatieronde over heen is gegaan"
+    },
+    {
+      "gebied": "15", "kenmerk": "B2", "bevinding": "24", "stand": "OPGELOST",
+      "bewijs": "scripts/seo/test/jsonld-inhoud.test.mjs",
+      "waarom": "geen enkele claimpoort las de JSON-LD; poort 6 toetste alleen q.name van een FAQ"
+    },
+    {
+      "gebied": "16", "kenmerk": "B1", "bevinding": "8d", "stand": "OPGELOST",
+      "bewijs": "scripts/test/witte-lijst.test.mjs",
+      "waarom": "BUITEN_RECHTEN had een prototypeketen; acht sleutels kwamen door de licentiepoort met ok: true"
+    },
+    {
+      "gebied": "17", "kenmerk": "B1", "bevinding": "21", "stand": "OPGELOST",
+      "bewijs": "scripts/sync/scheduler/test/slot.test.mjs",
+      "waarom": "de scheduler had geen slot; twee cycli naast elkaar schoven elkaars levende stage weg en meldden beide PASS"
+    },
+    {
+      "gebied": "17", "kenmerk": "B2", "bevinding": "22", "stand": "OPGELOST",
+      "bewijs": "scripts/sync/scheduler/test/oordeel.test.mjs",
+      "waarom": "een cyclus waarin geen enkele bron is aangeraakt rapporteerde PASS met nul taken"
+    },
+    {
+      "gebied": "17", "kenmerk": "B3", "bevinding": "23", "stand": "OPGELOST",
+      "bewijs": "scripts/sync/scheduler/test/oordeel.test.mjs",
+      "waarom": "een gedeeltelijke afgeleideLagen-vlag schakelde alle vier de lagen uit met lagen_niet_gedraaid: null en oordeel PASS"
+    },
+    {
+      "gebied": "18", "kenmerk": "B1", "bevinding": "8b", "stand": "OPGELOST",
+      "bewijs": "api/test/statusnamen.test.mjs",
+      "waarom": "opslag.STATUS.BEZIG bestaat niet, dus een herkansing zette status: undefined en die sleutel verdwijnt in JSON"
+    },
+    {
+      "gebied": "18", "kenmerk": "B2", "bevinding": "8c", "stand": "OPGELOST",
+      "bewijs": "api/test/intern-niveaus.test.mjs",
+      "waarom": "/api/intern/rapportage/toestand droeg een eigen zwakkere grendel; een sleutel van één teken gaf 200"
+    },
+    {
+      "gebied": "19", "kenmerk": "B-01", "bevinding": "19", "stand": "OPGELOST",
+      "bewijs": "api/test/crm-naad.test.mjs",
+      "waarom": "geregistreerd.push() stond voor de ok-controle: twee faalgevallen gaven '1 lead(s) vastgelegd' bij nul leads"
+    },
+    {
+      "gebied": "19", "kenmerk": "B-02", "bevinding": "20", "stand": "OPGELOST",
+      "bewijs": "api/test/crm-naad.test.mjs",
+      "waarom": "zetStatus() las || LEADSTATUS[0], dus een lead met een onbekend rapport_id ging vooruit"
+    },
+    {
+      "gebied": "20", "kenmerk": "1", "bevinding": "6", "stand": "OPGELOST",
+      "bewijs": "scripts/test/opslagpad.test.mjs",
+      "waarom": ".gitignore dekte de standaard opslagwortel niet; rapportages met adressen konden in git komen"
+    },
+    {
+      "gebied": "21", "kenmerk": "1", "bevinding": "4", "stand": "OPGELOST",
+      "bewijs": "scripts/release/test/geheimenscan-pem.test.mjs",
+      "waarom": "de PEM-poort kon niet afgaan: per regel getoetst op een patroon dat twee regels nodig heeft"
+    },
+    {
+      "gebied": "22", "kenmerk": "B1", "bevinding": "5", "stand": "OPGELOST",
+      "bewijs": "scripts/release/test/releasepoorten.test.mjs",
+      "waarom": "controle 1 scande de werkboom nooit: a.werkboom?.treffers bestaat niet"
+    },
+    {
+      "gebied": "23", "kenmerk": "B1", "bevinding": "8f", "stand": "OPGELOST",
+      "bewijs": "api/test/omgeving.test.mjs",
+      "waarom": "vier wachtrijgrenzen werden onvalideerd uit de omgeving gelezen; api/rapport/omgeving.js is nu de enige lezer met een onder- en een bovengrens"
+    }
+  ]
+}
