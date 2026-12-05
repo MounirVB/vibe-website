@@ -1008,6 +1008,12 @@ export async function draaiCyclus({
            doorgeven verving de standaardparameter van `draaiLagen()` volledig
            en zette daarmee ALLE vier de lagen uit. Zie `lagenschakelaar()`. */
         lagen: schakel.proxy,
+        /* DEZELFDE VLAG VOOR BEIDE AFGELEIDE SCHRIJFACTIES onder `data/`: de
+           herbouwketen van §35 en het bewaren van een herberekend
+           gebiedsprofiel. Eén begrip — mag deze cyclus afgeleide bestanden in
+           de repositoriewortel bijwerken — en dus niet twee schakelaars die
+           uiteen kunnen lopen. */
+        geografieSchrijven: herbouwUitvoeren,
         haken,
         log,
         cyclus: {
