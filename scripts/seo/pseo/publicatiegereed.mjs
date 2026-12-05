@@ -358,6 +358,28 @@ export const MOBIELE_REGELS = Object.freeze([
        /kennis/kw-versus-kwh met 6;
      · de 34 met de hand geschreven pagina's (`bestaand: true` in het register)
        halen alle 0 — hun navigatie staat buiten <main>.
+
+   HERMETEN OP 5 DECEMBER 2026, NA DE COMMERCIËLE KENNISKETEN VAN §12.
+   `congestieKort()` in lib/regio-inhoud.mjs linkt sindsdien ook
+   /kennis/transportvermogen-versus-aansluitwaarde en
+   /kennis/netaansluiting-aanvragen op elk van de 337 gemeentepagina's — twee
+   INDEX-routes die daar nog niet stonden terwijl de pagina's hun vaktaal wel
+   gebruikten. Dat tilt de bovenkant en de mediaan van deze ijkpopulatie:
+
+     gegenereerd_hoogste  67 -> 69   (regios/noord-brabant/tilburg)
+     gegenereerd_mediaan  50 -> 52
+
+   DE ONDERGRENS BEWEEGT NIET, en dat hoort ook niet: de laagste blijft
+   /kennis/kw-versus-kwh met 6, en dat is een kennispagina en geen
+   gemeentepagina. De gemeentepagina's zelf halen nu 17 tot 69 met mediaan 53.
+   De twee aantallen (397 en 34) en `bestaand_hoogste` zijn ongewijzigd.
+
+   DIT GETAL IS HIER BIJGEWERKT EN NIET DE TOETS AANGEPAST. De toets bij regel
+   492 van test/publicatiegereed.test.mjs doet de meting opnieuw over
+   routes.json en de bestanden; hij werd rood omdat de WERKELIJKHEID veranderde,
+   niet omdat hij fout stond. Een constante die een meting vastlegt, hoort mee
+   te bewegen met een gemeten verbetering — en de toets is precies het ding dat
+   afdwingt dat iemand dat ook doet.
    De ondergrens is dus de LAAGSTE waarde van de gegenereerde ijkpopulatie, zoals
    PILOTDREMPEL in overlap.mjs ook op de bestaande populatie is gekalibreerd. De
    34 handgeschreven pagina's zitten er met opzet niet in: hun nul zegt iets over
@@ -374,11 +396,12 @@ export const MOBIELE_REGELS = Object.freeze([
    conversieknop dubbel meerekent. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
-  gemeten_op: '2026-12-03',
+  gemeten_op: '2026-12-05',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 50,
-  gegenereerd_hoogste: 67,
+  gegenereerd_mediaan: 52,
+  gegenereerd_hoogste: 69,
+  gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
   gegenereerd_aantal: 397,
   bestaand_aantal: 34,
   bestaand_hoogste: 0,
