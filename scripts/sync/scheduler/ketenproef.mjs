@@ -260,7 +260,9 @@ export async function draaiKetenproef({ werkmap = null, graaf = null, log = () =
 
   /* DE SEO-NAAD WORDT HIER GEMETEN en niet in de schakel zelf, omdat de meting
      asynchroon is (zij importeert `kandidaten.mjs`) en de schakels synchroon
-     worden gebouwd. Gemeten kosten: ~130 ms, nul verzoeken naar buiten. */
+     worden gebouwd. Nul verzoeken naar buiten; gemeten op 5 december 2026 kost
+     zij 473 ms bij de eerste aanroep (de module-import zit erin) en daarna 210
+     en 248 ms. Hier stond "~130 ms" en dat getal is niet nagemeten. */
   log('de seo-naad meten');
   const seonaad = await meetSeoNaad();
   const schakels = [];

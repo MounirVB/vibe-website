@@ -351,7 +351,9 @@ export async function draaiEchteKeten({
   const mapA = werkmap || verseMap('keten');
   const oA = opslag({ werkmap: mapA });
   /* ÉÉN METING VAN DE SEO-NAAD voor beide ketenproeven; zie `seonaad.mjs`.
-     Gemeten kosten ~130 ms en nul verzoeken naar buiten. */
+     Nul verzoeken naar buiten; gemeten op 5 december 2026 kost zij 473 ms bij
+     de eerste aanroep (de module-import zit erin) en daarna 210 en 248 ms. Hier
+     stond "~130 ms" en dat getal is in deze boom niet nagemeten. */
   const seonaad = await meetSeoNaad();
   const schakels = [];
 
