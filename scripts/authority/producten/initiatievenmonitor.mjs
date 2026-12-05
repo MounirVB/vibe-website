@@ -429,8 +429,15 @@ export function maakProduct(opties = {}) {
       bron: `${bronnaam}, statussen ${UITVOERENDE_STATUSSEN.join(', ')}`,
       gemeten: opgehaald,
       herkomst: HERKOMST.AFGELEID,
-      let_op: 'Nul is hier een meting en geen leegte: elke publicatie draagt een status met een '
-        + 'bewijswoord uit de brontekst, dus er is niets ongetoetst gebleven.',
+      /* DE REDEN IS GETELD EN NIET BEWEERD. Hier stond "elke publicatie draagt
+         een status met een bewijswoord uit de brontekst, dus er is niets
+         ongetoetst gebleven", en dat was onwaar: de drie publicaties met stand
+         ONBEKEND dragen juist GEEN bewijswoord. De telling is daarom een
+         ondergrens, en dat hoort erbij te staan. */
+      let_op: 'Nul is hier een meting en geen leegte: elke publicatie is op de uitvoeringswoorden '
+        + `getoetst. Bij ${publicaties.filter((p) => p.status === 'ONBEKEND').length} van de `
+        + `${publicaties.length} is geen enkel stand-bewijswoord in de brontekst gevonden; die staan `
+        + 'op ONBEKEND, en voor die publicaties is dit getal een ondergrens.',
     }),
     ontbreekt({
       sleutel: 'menselijk_nagelezen',
@@ -509,7 +516,7 @@ export function maakProduct(opties = {}) {
   ];
 
   /* ------------------------------------------------------------- DE FILTERS */
-  const filterPosten = (naam, waarden, labelVan, hoort) => waarden.map((w) => {
+  const filterPosten = (waarden, labelVan, hoort) => waarden.map((w) => {
     const in_groep = publicaties.filter((p) => hoort(p, w));
     return {
       waarde: w,
@@ -517,7 +524,6 @@ export function maakProduct(opties = {}) {
       aantal: in_groep.length,
       sleutels: in_groep.map((p) => p.sleutel),
       waarom: null,
-      naam,
     };
   }).filter((p) => p.aantal > 0);
 
@@ -525,18 +531,17 @@ export function maakProduct(opties = {}) {
     {
       naam: 'soort',
       titel: 'Op soort initiatief',
-      posten: filterPosten('soort', soortenAanwezig, (s) => SOORTLABEL[s] || s, (p, s) => p.soort === s),
+      posten: filterPosten(soortenAanwezig, (s) => SOORTLABEL[s] || s, (p, s) => p.soort === s),
     },
     {
       naam: 'stand',
       titel: 'Op stand van zaken',
-      posten: filterPosten('stand', statussenAanwezig, (s) => STATUSLABEL[s] || s, (p, s) => p.status === s),
+      posten: filterPosten(statussenAanwezig, (s) => STATUSLABEL[s] || s, (p, s) => p.status === s),
     },
     {
       naam: 'dekking',
       titel: 'Op geografische dekking',
       posten: filterPosten(
-        'dekking',
         niveausAanwezig,
         (n) => `Dekking ${n}`,
         (p, n) => (p.geografische_dekking?.niveau || 'ONBEKEND') === n,

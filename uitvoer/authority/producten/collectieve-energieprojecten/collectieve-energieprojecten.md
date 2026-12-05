@@ -28,7 +28,7 @@ Peildatum 2026-12-05. Stand: INTERN. Elke bron van dit product staat in RECHTEN 
   - Let op: Gelijke soort in hetzelfde gebied is een VERDENKING en geen vaststelling. Het samenvoegen vraagt dat iemand de publicaties naast elkaar legt.
 - **Publicaties waarbij er volgens de bron werkelijk iets staat of draait** 0 publicaties
   - Bron: Initiatievenregister 1.0.0 (officiële bekendmakingen via KOOP SRU), statussen IN_UITVOERING, OPERATIONEEL, AFGEROND · gemeten 2026-11-30 · herkomst AFGELEID
-  - Let op: Nul is hier een meting en geen leegte: elke publicatie draagt een status met een bewijswoord uit de brontekst, dus er is niets ongetoetst gebleven.
+  - Let op: Nul is hier een meting en geen leegte: elke publicatie is op de uitvoeringswoorden getoetst. Bij 3 van de 10 is geen enkel stand-bewijswoord in de brontekst gevonden; die staan op ONBEKEND, en voor die publicaties is dit getal een ondergrens.
 - **Publicaties die een mens tegen de publicatie zelf heeft gelezen** niet gemeten — het register zegt dit zelf in `_tier`: geen van deze regels is door een mens tegen de publicatie zelf gelezen. Een nul zou hier lezen als een meting met uitkomst nul, en dat is het niet — er is geen redactieronde geweest.
   - Bron: Initiatievenregister 1.0.0 (officiële bekendmakingen via KOOP SRU) · gemeten 2026-11-30 · herkomst AFGELEID
 
