@@ -969,11 +969,37 @@ export function bouwContext(feiten, { generatiedatum } = {}) {
 }
 
 /* ------------------------------------------------------- stap 3: samenstellen */
-export function stelSamen(feiten, { uit = [], generatiedatum } = {}) {
+export function stelSamen(feiten, { uit = [], generatiedatum, niveau2 = null } = {}) {
   /* De uitgeschakelde modules horen bij de IDENTITEIT van het rapport: twee
      documenten met dezelfde bronnen maar een andere moduleselectie zijn niet
      hetzelfde document. */
   feiten._uitgeschakeld = uit;
+
+  /* ==========================================================================
+     DE AANGELEVERDE GEGEVENS VAN NIVEAU 2 — DE AANSLUITING DIE ONTBRAK
+     --------------------------------------------------------------------------
+     `kansen/niveau2.mjs` leest `ctx?.niveau2 ?? feiten?._niveau2` en bouwt
+     daaruit signalen voor de kansenmatrix. GEMETEN op 5 december 2026 met een
+     zoekopdracht over scripts en api: géén van die twee velden werd ergens
+     gezet. Een hele as van de matrix — de gegevens die de klant zelf
+     aanlevert — stond daarmee leeg, en §33 vraagt juist voorbeelden van de
+     OVERGANG tussen de drie rapportageniveaus.
+
+     HET LANDT IN `feiten` EN NIET ALLEEN IN `ctx`, en dat is geen keuze maar
+     een eis van de dataversie: `dataversieVan()` hasht de feitensleutels. Zou
+     dit gegeven alleen in de context staan, dan droegen de niveau-1- en de
+     niveau-2-rapportage over hetzelfde adres HETZELFDE rapportnummer terwijl
+     ze verschillende documenten zijn — en dat nummer is precies de belofte
+     "dit document is later met dezelfde uitkomsten te reproduceren".
+
+     VIA DE OPTIES EN NIET VIA DE AANVRAAG. Een aanvraag komt van een publiek
+     formulier; opties komen van de aanroeper. `niveau2signalen()` valideert
+     elke waarde apart met `valideerNiveau2()` en laat een ongeldige vorm
+     vallen, dus er komt langs deze weg geen onbeoordeelde waarde in de matrix.
+     ====================================================================== */
+  if (niveau2 && typeof niveau2 === 'object' && !Array.isArray(niveau2)) {
+    feiten._niveau2 = niveau2;
+  }
   const type = normaliseerType(feiten._aanvraag?.vastgoedtype);
   const datum = datumVan(feiten, generatiedatum);
 

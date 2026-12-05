@@ -514,6 +514,42 @@ export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
    document waarover zij niets weet.
    ========================================================================== */
 /* ============================================================================
+   §33 · DE VIJFTIEN GEVRAAGDE VOORBEELDRAPPORTAGES, ALS CONTRACT
+   ----------------------------------------------------------------------------
+   WAAROM DEZE LIJST HIER STAAT EN NIET IN EEN DOCUMENT. Het requirementsregister
+   schreef bij RPT-04 "Vier van de vijftien gevraagde typen ontbreken", en een
+   onafhankelijke review mat acht. Beide getallen kwamen uit een telling met de
+   hand, en een telling met de hand over vijftien posten gaat mis.
+
+   DE LIJST IS WOORDELIJK DIE VAN §33, in de volgorde van §33. `sleutel` is
+   stabiel zodat de dekkingstabel in `cli.mjs` eraan kan hangen en de poort in
+   test/paragraaf33.test.mjs kan eisen dat elke post óf een voorbeeld heeft óf
+   een gemeten reden waarom niet.
+
+   EEN WEIGERING DEKT NIETS. §33 zegt dat letterlijk: "Weigeringsrapportages
+   zijn aanvullende negatieve tests en tellen niet mee als vervanging voor
+   commerciële voorbeeldrapportages." De dekkingstabel toetst daarom op de
+   STATUS van het gegenereerde document en niet op het bestaan van een bestand.
+   ========================================================================== */
+export const PARAGRAAF33 = Object.freeze([
+  Object.freeze({ nr: 1, sleutel: 'grote_gemeente', naam: 'Grote gemeente' }),
+  Object.freeze({ nr: 2, sleutel: 'kleine_gemeente', naam: 'Kleine gemeente' }),
+  Object.freeze({ nr: 3, sleutel: 'woonplaats', naam: 'Woonplaats' }),
+  Object.freeze({ nr: 4, sleutel: 'bedrijventerrein', naam: 'Bedrijventerrein' }),
+  Object.freeze({ nr: 5, sleutel: 'kantoorpand', naam: 'Kantoorpand' }),
+  Object.freeze({ nr: 6, sleutel: 'industriebedrijf', naam: 'Industriebedrijf' }),
+  Object.freeze({ nr: 7, sleutel: 'logistiek_centrum', naam: 'Logistiek centrum' }),
+  Object.freeze({ nr: 8, sleutel: 'supermarkt', naam: 'Supermarkt' }),
+  Object.freeze({ nr: 9, sleutel: 'individueel_appartement', naam: 'Individueel appartement' }),
+  Object.freeze({ nr: 10, sleutel: 'appartementencomplex', naam: 'Appartementencomplex' }),
+  Object.freeze({ nr: 11, sleutel: 'vve', naam: 'VvE' }),
+  Object.freeze({ nr: 12, sleutel: 'woningcorporatie', naam: 'Woningcorporatie' }),
+  Object.freeze({ nr: 13, sleutel: 'vastgoedportefeuille', naam: 'Vastgoedportefeuille' }),
+  Object.freeze({ nr: 14, sleutel: 'collectief_energieproject', naam: 'Collectief energieproject' }),
+  Object.freeze({ nr: 15, sleutel: 'netcongestieanalyse', naam: 'Individuele netcongestieanalyse' }),
+]);
+
+/* ============================================================================
    §32 · WELKE KERNCIJFERS ADMINISTRATIEF ZIJN — DE SLOTREGEL, MEETBAAR
    ----------------------------------------------------------------------------
    §32 eindigt met: "Geen administratieve metadata als primaire commerciële
