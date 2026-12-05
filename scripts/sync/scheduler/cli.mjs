@@ -136,7 +136,20 @@ switch (opdracht) {
        in een script of een cron te staan.
        ====================================================================== */
     const eerbiedigFrequentie = !args.includes('--negeer-frequentie');
-    const r = await draaiCyclus({ werkmap, echt, eerbiedigFrequentie, log: voortgang });
+    /* ======================================================================
+       DEZELFDE PRODUCTIE-INGANG VOERT DE HERBOUWKETEN UIT — §35
+       ----------------------------------------------------------------------
+       Een cyclus die de bron bijwerkt en de afgeleide bestanden laat staan,
+       levert een platform dat zichzelf niet actueel houdt. Vanaf hier draaien
+       de herbouwstappen die `invalidatie.mjs::uitvoerbaarheid()` toelaat —
+       met de uitvoer voor en na gehasht en een verliesproef eromheen.
+
+       `--geen-herbouw` ZET HEM UIT, en die uitgang is er voor één geval: een
+       beheerder wil de bronversies bijwerken zonder de afgeleide datasets van
+       deze werkboom aan te raken.
+       ================================================================== */
+    const herbouwUitvoeren = !args.includes('--geen-herbouw');
+    const r = await draaiCyclus({ werkmap, echt, eerbiedigFrequentie, herbouwUitvoeren, log: voortgang });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -155,7 +168,9 @@ switch (opdracht) {
      HERBEREKENING, niet in het ophalen.
      ==================================================================== */
   case 'herverwerk': {
-    const r = await draaiCyclus({ werkmap, echt, volledig: true, log: voortgang });
+    const r = await draaiCyclus({
+      werkmap, echt, volledig: true, herbouwUitvoeren: !args.includes('--geen-herbouw'), log: voortgang,
+    });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
