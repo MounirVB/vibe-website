@@ -27,12 +27,12 @@
    worden gelezen; een stille nul zou een onbekende stand in een uitspraak
    veranderen.
 
-   ──────────────────────── DRIE SOORTEN GROND ────────────────────────────────
+   ──────────────────────── VIER SOORTEN GROND ────────────────────────────────
    `grondsoort` zegt waar de grond VANDAAN komt, want dat bepaalt hoe stevig
-   hij is:
+   hij is. Gemeten op 5 december 2026 staat de verdeling op 47 · 209 · 33 · 14:
 
-     CODEMETING      — in deze sessie (5 december 2026) op de code of de
-                       artefacten gemeten, met de sonde die dat herhaalt.
+     CODEMETING      — in deze sessie op de code of de artefacten gemeten, met
+                       de sonde die die meting in elke run herhaalt.
      TERUGMELDKETEN  — afgeleid uit de terugmeldregisters: de ronde die het
                        cluster bezat heeft het NIET teruggemeld, en haar
                        integratiecommit staat in de historie. Dat is een
@@ -40,6 +40,10 @@
      DOSSIER         — overgenomen uit `externe-blokkades.md`, dat de 33
                        niet-zelfstandige clusters één voor één aan §26 heeft
                        gelegd.
+     REGISTER        — rechtstreeks uit `register.json`: de 14 gaten die bij
+                       het ontdubbelen in een ander cluster zijn opgegaan
+                       dragen hun eigen formulering, requirements, onderdeel en
+                       §5-soort uit dat bestand.
 
    Deze module VERHOOGT GEEN ENKELE STATUS en schrijft niets weg. Een gat gaat
    dicht door de reparatie en de meting die erbij hoort, niet doordat hier een

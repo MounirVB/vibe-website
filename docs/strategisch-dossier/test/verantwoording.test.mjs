@@ -434,10 +434,20 @@ describe('de verantwoording loopt gelijk op met de registers', () => {
   });
 
   test('de grondsoort scheidt een codemeting van de terugmeldketen', () => {
+    const soorten = ['CODEMETING', 'TERUGMELDKETEN', 'REGISTER', 'DOSSIER'];
     for (const r of V.regels) {
-      assert.ok(['CODEMETING', 'TERUGMELDKETEN', 'REGISTER', 'DOSSIER'].includes(r.grondsoort),
-        `${r.gat} draagt onbekende grondsoort ${r.grondsoort}`);
+      assert.ok(soorten.includes(r.grondsoort), `${r.gat} draagt onbekende grondsoort ${r.grondsoort}`);
     }
+    /* De koptekst van de module noemt deze vier bij naam. Een vijfde soort die
+       er stil bij komt, zou die uitleg onwaar maken. */
+    const bron = readFileSync(resolve(WORTEL, 'docs/strategisch-dossier/verantwoording.mjs'), 'utf8');
+    assert.match(bron, /VIER SOORTEN GROND/);
+    for (const s of soorten) {
+      assert.ok(V.per_grondsoort[s] > 0, `de grondsoort ${s} wordt door geen enkele regel gebruikt`);
+      assert.ok(new RegExp(`${s}\\s+—`).test(bron), `${s} staat niet in de uitleg van de koptekst`);
+    }
+    assert.equal(Object.keys(V.per_grondsoort).length, soorten.length,
+      'er is een grondsoort bijgekomen die de koptekst niet noemt');
     assert.ok(V.per_grondsoort.CODEMETING >= 20,
       `slechts ${V.per_grondsoort.CODEMETING} gronden zijn in deze sessie op code gemeten`);
     assert.ok(V.per_grondsoort.CODEMETING < V.verantwoord,
