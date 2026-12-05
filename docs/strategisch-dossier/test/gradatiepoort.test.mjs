@@ -146,13 +146,39 @@ describe('de poort wordt rood zonder de reparatie', () => {
 
   test('een laag die de claim NIET noemt, levert geen stille uitzondering', () => {
     /* De omgekeerde beweging: haalt iemand de SEO- en GEO-laag uit gradatie A,
-       dan horen SEO-03 en SEO-04 geen stille uitzondering meer te zijn. De
-       poort mag geen claim handhaven die niet wordt gedaan. */
+       dan hoort haar uitzondering geen STILLE uitzondering meer te zijn. De
+       poort mag geen claim handhaven die niet wordt gedaan.
+
+       ─────────── DEZE TOETS PINDE EEN AANTAL EN MEET NU DE EIGENSCHAP ────────
+       Hij eiste `uitzonderingen.length >= 2` — SEO-03 en SEO-04 — en viel op 5
+       december om toen SEO-03 werd gesloten. Dat is de bekende vorm: een toets
+       die een getal vastpint, houdt de reparatie tegen die hij moest bewaken.
+
+       Wat hij WIL weten is dat de uitzonderingen uit het REGISTER komen en niet
+       uit de claimtekst. Dat is hier nu rechtstreeks gemeten: dezelfde laag met
+       en zonder claim draagt dezelfde uitzonderingen. Die eigenschap blijft waar
+       bij één uitzondering, bij vijf, en bij nul — en zij vuurt zodra de poort
+       de uitzonderingen uit de tekst zou gaan afleiden. */
     const smaller = bestand.replace('de SEO- en GEO-laag, ', '');
+    const metClaim = meet().lagen.find((l) => l.laag === 'de SEO- en GEO-laag');
     const u = meet({ bron: smaller });
     const laag = u.lagen.find((l) => l.laag === 'de SEO- en GEO-laag');
-    assert.equal(laag.geclaimd_in_gradatie_a, false);
-    assert.ok(laag.uitzonderingen.length >= 2, 'de laag draagt zijn uitzonderingen niet meer');
+
+    assert.equal(laag.geclaimd_in_gradatie_a, false, 'de claim is niet weggehaald');
+    assert.equal(metClaim.geclaimd_in_gradatie_a, true, 'de claim stond er niet in het echte document');
+    assert.deepEqual(
+      laag.uitzonderingen.map((x) => x.id).sort(),
+      metClaim.uitzonderingen.map((x) => x.id).sort(),
+      'de uitzonderingen van deze laag veranderen met de claimtekst; dan komen zij uit het '
+      + 'document in plaats van uit het register',
+    );
+    /* En zij zijn er werkelijk — anders bewijst de vergelijking hierboven
+       alleen dat twee lege lijsten gelijk zijn. Is dit getal nul, dan is de
+       laag volledig af en hoort dat met het bewijs in het eindrapport. */
+    assert.ok(laag.uitzonderingen.length >= 1,
+      `de laag draagt geen enkele uitzondering meer. Dat kan — SEO-03 is op 5 december gesloten. `
+      + 'Staat SEO-04 ook op LOKAAL_OPERATIONEEL, dan is deze laag af; werk dan deze toets bij MET '
+      + 'het bewijs.');
     assert.ok(!u.stille_uitzonderingen.includes('SEO-03'));
   });
 });
