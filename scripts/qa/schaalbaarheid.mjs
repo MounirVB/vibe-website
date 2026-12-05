@@ -93,15 +93,41 @@ const schaal = (n) => Math.max(1, LICHT ? Math.ceil(n / 2) : n);
    en staat het voorbehoud er altijd bij, met `n` erin. Zo kan 'p95' niet meer
    zonder `n` en zonder positie in een dossier staan.
 -------------------------------------------------------------------------- */
-function grootheden(waarden, { fouten = 0, totaal = null } = {}) {
+function grootheden(waarden, { fouten = 0, geweigerd = 0, totaal = null } = {}) {
   const n = waarden.length;
-  const alle = totaal ?? (n + fouten);
+  const alle = totaal ?? (n + fouten + geweigerd);
+  /* ──────────── EEN GEMOTIVEERDE WEIGERING IS GEEN FOUT ────────────────────
+     GEMETEN OP 5 DECEMBER 2026. Onderdeel 2 meldde `foutpercentage 33,3 %`
+     terwijl geen enkele keten had gefaald: Land van Cuijk heeft geen
+     gebiedsprofiel, de keten liep de telweg en gaf ONVOLDOENDE_DATA — een
+     eindstand die `AFGEROND` hieronder zelf als afgerond erkent en die de
+     aanvrager met een REDEN te zien krijgt ("Wij kunnen hier geen rapportage
+     van maken"). Dat is de keten die werkt, niet de keten die stuk is.
+
+     Dit is dezelfde vorm die onderdeel 3 al had opgelost: daar wordt een 413
+     van het plafond APART geteld met de toelichting "GEEN FOUT VAN DE KETEN".
+     Onderdeel 1, 2 en 10 telden hun weigeringen nog wél als fout, en dan staat
+     er een foutpercentage in het dossier dat over iets anders gaat.
+
+     DRIE UITKOMSTEN DUS, en zij zijn niet samen te voegen:
+       geslaagd   GEREED — er ligt een rapportage
+       geweigerd  ONVOLDOENDE_DATA — de keten zegt met een reden dat het niet kan
+       fouten     MISLUKT of TIJD_OP — de keten kwam er niet uit
+     `foutpercentage` gaat over de derde groep; `weigeringspercentage` over de
+     tweede. Beide staan in de uitvoer, dus er wordt niets weggepoetst — het
+     wordt alleen niet meer onder één noemer gelegd.
+  ------------------------------------------------------------------------- */
+  const pct = (x) => (alle ? Number(((x / alle) * 100).toFixed(1)) : null);
   if (!n) {
     return {
       n: 0, totaal: alle, gemiddelde: null, p50: null, p90: null, p95: null,
       laagste: null, hoogste: null, kwantielposities: null,
-      foutpercentage: alle ? Number(((fouten / alle) * 100).toFixed(1)) : null,
-      waarschuwing: `geen enkele geslaagde meting van de ${alle} pogingen; er is dus geen gemiddelde, `
+      fouten,
+      geweigerd,
+      foutpercentage: pct(fouten),
+      weigeringspercentage: pct(geweigerd),
+      waarschuwing: `geen enkele geslaagde meting van de ${alle} pogingen `
+        + `(${fouten} fout, ${geweigerd} gemotiveerd geweigerd); er is dus geen gemiddelde, `
         + 'geen p50, geen p90 en geen p95 over deze eenheid',
     };
   }
@@ -124,7 +150,10 @@ function grootheden(waarden, { fouten = 0, totaal = null } = {}) {
     /* WAT ELK KWANTIEL WERKELIJK IS. Zonder dit leest 'p95 = 4.200 ms' als een
        statistische uitspraak terwijl het de negentiende van twintig waarden is. */
     kwantielposities: { p50: plek(0.5), p90: plek(0.9), p95: plek(0.95) },
-    foutpercentage: alle ? Number(((fouten / alle) * 100).toFixed(1)) : 0,
+    fouten,
+    geweigerd,
+    foutpercentage: pct(fouten) ?? 0,
+    weigeringspercentage: pct(geweigerd) ?? 0,
     /* HET VOORBEHOUD HANGT AAN DE VORM EN NIET AAN EEN AANTAL. Een kwantiel uit
        `q()` is bij elk eindig aantal een POSITIE in de reeks; bij twintig
        metingen is dat niet minder waar dan bij tien. */
@@ -181,6 +210,40 @@ function rssKb(pid) {
   const r = spawnSync('ps', ['-o', 'rss=', '-p', String(pid)], { encoding: 'utf8' });
   const n = Number((r.stdout || '').trim().split('\n').pop());
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/* ----------------------------------------------------------------------------
+   DE SYNCHRONE MOMENTOPNAME — VOOR EEN ONDERDEEL DAT DE LUS BLOKKEERT
+   ----------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026, over een volle ronde: ZEVEN van de twaalf
+   onderdelen kregen `geheugen_boom_piek_mb: null` met
+   `geheugen_boom_bemonsteringen: 0`. Twee daarvan — 7 (scheduler) en 12
+   (Authority-producten) — draaien seconden lang en starten zware
+   kindprocessen; onderdeel 7 kostte 1.812 ms per cyclus maal drie, onderdeel
+   12 bijna 800 ms per bouw maal twee.
+
+   DE OORZAAK IS DE BEMONSTERAAR ZELF. `bemonsterGeheugen()` is een
+   async-lus; die draait alleen als de gebeurtenislus vrij is. Onderdeel 7 en
+   12 gebruiken `spawnSync`, en dat zet de lus volledig stil. De bemonsteraar
+   komt dus niet één keer aan de beurt, en `null` las in het dossier als "hier
+   is geen geheugen" in plaats van "hier is niet gemeten".
+
+   DE OPLOSSING IS NIET MEER BEMONSTEREN. Een synchrone `ps` elke halve
+   seconde zou de tijdmetingen vervuilen — dat staat in de kop bij `rssKb` en
+   het klopt nog. Er komt daarom één SYNCHRONE momentopname van de hele
+   procesboom op de ONDERDEELGRENS, en die draagt een eigen naam:
+
+     geheugen_boom_piek_mb         bemonsterd TIJDENS het onderdeel (of null)
+     geheugen_boom_grens_mb        één momentopname NA het onderdeel
+     geheugen_boom_grootheid       welke van de twee er is, en waarom
+
+   Twee getallen met elk een eigen naam, net als `ONDERGRENS` en `PIEK` bij het
+   herstelgedrag. Een momentopname op de grens is geen piek en mag zich niet
+   zo noemen: het zware moment van een onderdeel kan ervóór liggen.
+-------------------------------------------------------------------------- */
+function psLijstSynchroon() {
+  const r = spawnSync('ps', ['-eo', 'pid=,ppid=,rss=,ucomm='], { encoding: 'utf8' });
+  return r.stdout || null;
 }
 
 /** De procestabel, asynchroon opgehaald. `null` als `ps` niet antwoordde. */
@@ -248,6 +311,10 @@ function boomOnder(wortelPid, tabel) {
 const BEMONSTERING_MS = Math.max(100, Number(vlag('bemonstering', 500)) || 500);
 const geheugen = {
   n: 0, piekEigenKb: 0, piekBoomKb: 0, zwaarsteBoom: [], zonderAntwoord: 0,
+  /* De hoogste SYNCHRONE momentopname op een onderdeelgrens. Aparte sleutel,
+     want hij komt uit een andere bron dan `piekBoomKb` en mag die niet stil
+     optillen. Zie de kop bij `psLijstSynchroon()`. */
+  piekBoomGrensKb: 0,
 };
 let venster = null;
 let bemonsteren = false;
@@ -356,6 +423,46 @@ async function parallel(aantal, gelijktijdig, taak) {
 }
 
 const AFGEROND = new Set(['GEREED', 'ONVOLDOENDE_DATA', 'MISLUKT']);
+
+/* ----------------------------------------------------------------------------
+   DE DRIE EINDSTANDEN VAN EEN RAPPORTAGEPOGING
+   ----------------------------------------------------------------------------
+   `api/rapport/opslag.js` kent vier statussen, en drie daarvan zijn een EINDE:
+   GEREED, ONVOLDOENDE_DATA en MISLUKT. Alleen de derde is een mislukking.
+   ONVOLDOENDE_DATA draagt een `waarom` en wordt aan de aanvrager getoond; dat
+   is de keten die zijn grens kent.
+
+   `TIJD_OP` is van deze proef en niet van de keten: het geduld liep af voordat
+   er een eindstand was. Dat telt als fout, want wij weten dan niet wat er is
+   gebeurd — en NIET_GEMETEN is hier geen optie, de poging is wel gedaan.
+-------------------------------------------------------------------------- */
+export const UITKOMST = Object.freeze({
+  GESLAAGD: 'GESLAAGD',
+  GEMOTIVEERD_GEWEIGERD: 'GEMOTIVEERD_GEWEIGERD',
+  FOUT: 'FOUT',
+});
+
+/** Welke van de drie is deze status? */
+function uitkomstVan(status) {
+  if (status === 'GEREED') return UITKOMST.GESLAAGD;
+  if (status === 'ONVOLDOENDE_DATA') return UITKOMST.GEMOTIVEERD_GEWEIGERD;
+  return UITKOMST.FOUT;
+}
+
+/**
+ * Splitst een reeks pogingen in de drie standen.
+ *
+ * STAAT APART ZODAT ZIJ TE TOETSEN IS. Deze verdeling stond drie keer als
+ * `r.length - goed.length` in een onderdeel, en dat is precies de plek waar een
+ * weigering stil een fout werd.
+ */
+function verdeel(pogingen) {
+  const geslaagd = pogingen.filter((x) => x.uitkomst === UITKOMST.GESLAAGD);
+  const geweigerd = pogingen.filter((x) => x.uitkomst === UITKOMST.GEMOTIVEERD_GEWEIGERD);
+  const fout = pogingen.filter((x) => x.uitkomst === UITKOMST.FOUT);
+  return { geslaagd, geweigerd, fout, totaal: pogingen.length };
+}
+
 let beheersleutel = null;
 
 async function eenRapportage(velden, merk) {
@@ -370,7 +477,18 @@ async function eenRapportage(velden, merk) {
       organisatie: 'Vibe (proef)',
     }),
   });
-  if (!a.json?.rapport_id) return { ok: false, waarom: `HTTP ${a.status}: ${a.json?.fout || ''}`, ms: Date.now() - begin };
+  if (!a.json?.rapport_id) {
+    /* GEEN RAPPORT-ID IS EEN FOUT EN GEEN WEIGERING. Een 503 van de wachtrij
+       hoort hier ook onder: de aanvrager krijgt geen rapportage en ook geen
+       reden waarom zijn pand er geen kan krijgen. */
+    return {
+      ok: false,
+      uitkomst: UITKOMST.FOUT,
+      status: `HTTP_${a.status}`,
+      waarom: `HTTP ${a.status}: ${a.json?.fout || ''}`,
+      ms: Date.now() - begin,
+    };
+  }
   const id = a.json.rapport_id;
   const eind = Date.now() + GEDULD_MS;
   let laatste = null;
@@ -379,9 +497,18 @@ async function eenRapportage(velden, merk) {
     if (AFGEROND.has(laatste.json?.status)) break;
     await wacht(400);
   }
+  const status = laatste?.json?.status || 'TIJD_OP';
   return {
-    ok: laatste?.json?.status === 'GEREED',
-    status: laatste?.json?.status || 'TIJD_OP',
+    /* `ok` blijft staan en betekent nog steeds GEREED. Wie deze waarde leest,
+       krijgt niet stil een andere betekenis; wie de drieslag wil, leest
+       `uitkomst`. */
+    ok: status === 'GEREED',
+    uitkomst: uitkomstVan(status),
+    status,
+    /* DE REDEN VAN EEN WEIGERING HOORT MEE. Zonder dit veld staat er in het
+       dossier 'geweigerd 1' zonder dat iemand kan nagaan waarom, en dan is de
+       scheiding tussen weigering en fout niet na te rekenen. */
+    waarom: laatste?.json?.waarom || null,
     id,
     ms: Date.now() - begin,
   };
@@ -407,11 +534,17 @@ onderdeel(1, 'gelijktijdige rapportageaanvragen', async () => {
     ADRESSEN[i % ADRESSEN.length],
     `schaal-rap-${Date.now().toString(36)}-${i}`,
   ));
-  const goed = r.filter((x) => x.ok);
+  const v = verdeel(r);
   return {
-    ...grootheden(goed.map((x) => x.ms), { fouten: r.length - goed.length, totaal: r.length }),
+    ...grootheden(v.geslaagd.map((x) => x.ms), {
+      fouten: v.fout.length, geweigerd: v.geweigerd.length, totaal: v.totaal,
+    }),
     eenheid: 'ms per rapportage',
-    extra: `${goed.length}/${r.length} GEREED; drie panden afgewisseld zodat niet de cache wordt gemeten`,
+    /* De weigeringen met hun reden, machineleesbaar. Zonder dit veld is een
+       weigeringspercentage een getal zonder grond. */
+    weigeringen: v.geweigerd.map((x) => ({ status: x.status, waarom: x.waarom })),
+    extra: `${v.geslaagd.length}/${v.totaal} GEREED, ${v.geweigerd.length} gemotiveerd geweigerd, `
+      + `${v.fout.length} fout; drie panden afgewisseld zodat niet de cache wordt gemeten`,
   };
 }, { naarBuiten: 5, toelichting: 'elke rapportage doet ongeveer vijf verzoeken naar PDOK, 3DBAG en PVGIS' });
 
@@ -510,7 +643,27 @@ function profielindex() {
 }
 
 onderdeel(2, 'grote gemeenten (gebiedsrapportage)', async () => {
-  const gemeenten = ['Amsterdam', 'Arnhem', 'Cuijk'];
+  /* ──────────── 'LAND VAN CUIJK' EN NIET 'CUIJK' ───────────────────────────
+     GEMETEN OP 5 DECEMBER 2026. Hier stond `'Cuijk'`, en die gemeente bestaat
+     niet: de gemeentelijke herindeling van 2022 maakte er Land van Cuijk van.
+     `data/gebiedsprofielen/index.json` draagt `GM1982 Land van Cuijk` met
+     74.855 panden — de toelichting hierboven noemt die naam zelf al — maar de
+     aanvraag vroeg om 'Cuijk'.
+
+     WAT DAT MAT: de keten weigerde met `ONVOLDOENDE_DATA` en de reden "de
+     gemeente uit de aanvraag staat niet in het gemeenteregister". De derde van
+     de drie gemeenten mat dus een TYPEFOUT en geen gebiedsrapportage, en het
+     onderdeel meldde dat als 33,3 % fout. Twee defecten op één regel, en het
+     tweede verborg het eerste: zolang de weigering als fout werd geteld, las
+     dit als "een van de drie faalt soms" in plaats van "een van de drie
+     bestaat niet".
+
+     GEVOLG VOOR DE MEETWAARDE, en dat hoort erbij: alle drie de gemeenten
+     hebben nu een profiel, dus alle drie lopen de PROFIELCACHE. `gemeten_weg`
+     hieronder zegt dat (`3 van 3 uit de PROFIELCACHE, dus dit is geen
+     schaalmeting`). Dat is eerlijker dan een telweg die alleen werd gelopen
+     doordat er een verkeerde naam in stond. */
+  const gemeenten = ['Amsterdam', 'Arnhem', 'Land van Cuijk'];
   const index = profielindex();
   const hulp = {
     profielen: index.profielen,
@@ -530,12 +683,22 @@ onderdeel(2, 'grote gemeenten (gebiedsrapportage)', async () => {
       )),
     });
   }
-  const goed = r.filter((x) => x.ok);
+  const v = verdeel(r);
   const uitCache = standen.filter((s) => s.weg === 'PROFIELCACHE').length;
   const viaTelweg = standen.filter((s) => s.weg === 'TELWEG').length;
   return {
-    ...grootheden(goed.map((x) => x.ms), { fouten: r.length - goed.length, totaal: r.length }),
+    ...grootheden(v.geslaagd.map((x) => x.ms), {
+      fouten: v.fout.length, geweigerd: v.geweigerd.length, totaal: v.totaal,
+    }),
     eenheid: 'ms per gebiedsrapportage',
+    /* ──────── DE WEIGERINGEN MET HUN GEMEENTE EN HUN REDEN ─────────────────
+       GEMETEN OP 5 DECEMBER 2026: Land van Cuijk heeft geen gebiedsprofiel, de
+       engine liep de telweg en gaf ONVOLDOENDE_DATA. Dit onderdeel meldde dat
+       als `foutpercentage 33,3 %` terwijl er nul ketens hadden gefaald. Het
+       staat nu apart, met de gemeente erbij, want een weigering bij één van
+       drie gemeenten is een uitspraak over de DEKKING van de profiellaag en
+       niet over de schaalbaarheid van de keten. */
+    weigeringen: v.geweigerd.map((x) => ({ gemeente: x.gemeente, status: x.status, waarom: x.waarom })),
     /* WAT ER IS GEMETEN, machineleesbaar en per gemeente. Zonder dit veld staat
        er in het dossier een tijd naast de naam van een grote gemeente, en leest
        die tijd als een uitspraak over omvang. */
@@ -582,7 +745,7 @@ onderdeel(2, 'grote gemeenten (gebiedsrapportage)', async () => {
    gemeten bytegrens erbij.
 -------------------------------------------------------------------------- */
 onderdeel(3, 'grote portefeuilles', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel; de portefeuilleroute hangt achter de sleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   const kop = { 'content-type': 'text/csv', 'x-beheer-sleutel': beheersleutel };
   const maten = [50, 500, 2000].map(schaal);
   const metingen = [];
@@ -671,7 +834,7 @@ onderdeel(4, 'geografische queries (adresoplossing)', async () => {
 
 /* 5 · CAPACITY INTELLIGENCE */
 onderdeel(5, 'Capacity Intelligence', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   /* De congestietelling over ALLE rapportages van deze proef. Dat is de
      zwaarste capaciteitsvraag die het platform kent: zij leest elke meta en
      telt per richting en per netvlak. */
@@ -692,7 +855,7 @@ onderdeel(5, 'Capacity Intelligence', async () => {
 
 /* 6 · PDF-GENERATIE */
 onderdeel(6, 'PDF-generatie', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   const kop = { 'x-beheer-sleutel': beheersleutel };
   const lijst = await haal('/api/intern/beheer/overzicht', { headers: kop });
   const rijen = lijst.json?.rapportages?.rapportages || [];
@@ -737,7 +900,7 @@ onderdeel(7, 'scheduler', async () => {
 
 /* 8 · WACHTRIJ */
 onderdeel(8, 'wachtrij', async () => {
-  if (!beheersleutel) return { n: 0, waarschuwing: 'geen beheersleutel' };
+  if (!beheersleutel) return { n: 0, waarschuwing: GEEN_SLEUTEL };
   const kop = { 'x-beheer-sleutel': beheersleutel };
   /* DE PIEKDIEPTE MOET TIJDENS DE BELASTING WORDEN GEMETEN. De eindstand is
      altijd nul — de rij is dan leeg — en dan leest 'afgewezen: 0' als 'de rij
@@ -896,8 +1059,39 @@ if (!await wachtTotLuistert()) {
   opruimen();
   process.exit(1);
 }
+/* ----------------------------------------------------------------------------
+   DE BEHEERSLEUTEL — MET EEN WACHT, EN NIET ÉÉN BLIK
+   ----------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026, in één ronde van `schaalbaarheid.test.mjs`:
+   vier onderdelen (3, 5, 6 en 8) meldden `GEEN METING — geen beheersleutel`,
+   en de toets "wat NIET is gemeten, draagt een reden" werd rood omdat
+   "geen beheersleutel" zeventien tekens is en die poort er dertig eist.
+
+   HIER STOND ÉÉN `existsSync`, direct nadat de server antwoordde op `/`.
+   `wachtTotLuistert()` meet dat de server LUISTERT; de ontwikkelserver
+   schrijft zijn sleutelbestand daar los van. Tussen die twee ligt een race, en
+   die valt alleen op een drukke machine op — op deze machine liepen op dat
+   moment vijf volledige suites naast elkaar.
+
+   DIE RACE MAAKT GEEN VERKEERDE METING MAAR WEL EEN VERLOREN METING, en zij
+   leest als de tweede: vier onderdelen op GEEN METING, met een reden die
+   niets over schaalbaarheid zegt. Er wordt daarom kort gewacht, en een
+   uitblijvende sleutel draagt nu een reden van betekenis in plaats van twee
+   woorden.
+-------------------------------------------------------------------------- */
 const sleutelbestand = join(OPSLAG, 'beheersleutel.txt');
-beheersleutel = existsSync(sleutelbestand) ? readFileSync(sleutelbestand, 'utf8').trim() : null;
+{
+  const tot = Date.now() + 10000;
+  while (Date.now() < tot && !existsSync(sleutelbestand)) await wacht(100);
+  beheersleutel = existsSync(sleutelbestand)
+    ? (readFileSync(sleutelbestand, 'utf8').trim() || null)
+    : null;
+}
+/* De reden die de onderdelen hieronder doorgeven als de sleutel er niet is.
+   Eén tekst op één plek, want vier onderdelen gebruiken hem. */
+const GEEN_SLEUTEL = 'de ontwikkelserver heeft binnen tien seconden geen beheersleutel in '
+  + `${OPSLAG} geschreven; de interne beheerroutes hangen achter die sleutel, dus dit onderdeel `
+  + 'is NIET GEMETEN — en dat is iets anders dan een onderdeel dat nul oplevert';
 
 const geheugenVoor = rssKb(server.pid);
 const opslagVoor = mapBytes(OPSLAG);
@@ -931,6 +1125,16 @@ for (const o of ONDERDELEN) {
   venster = null;
   const naKb = rssKb(server.pid);
   if (naKb !== null) piekEigenSynchroonKb = Math.max(piekEigenSynchroonKb, naKb);
+  /* ÉÉN SYNCHRONE MOMENTOPNAME VAN DE BOOM, op de grens van dit onderdeel.
+     Zij kost één `ps` per onderdeel — twaalf in de hele proef — en vult
+     precies het gat dat de bemonsteraar laat vallen bij een onderdeel dat de
+     gebeurtenislus blokkeert. `null` betekent dat `ps` niets gaf of dat de PID
+     niet in de tabel stond; dat is iets anders dan nul kilobyte. */
+  const boomGrens = boomOnder(server.pid, ontleedPs(psLijstSynchroon()));
+  const boomGrensKb = boomGrens.length ? boomGrens.reduce((a, p) => a + p.rss_kb, 0) : null;
+  if (boomGrensKb !== null && boomGrensKb > geheugen.piekBoomGrensKb) {
+    geheugen.piekBoomGrensKb = boomGrensKb;
+  }
   const naOpslag = mapBytes(OPSLAG);
 
   const meting = {
@@ -946,6 +1150,19 @@ for (const o of ONDERDELEN) {
     geheugen_boom_piek_mb: vensterVanDitOnderdeel.piekBoomKb
       ? Number((vensterVanDitOnderdeel.piekBoomKb / 1024).toFixed(1)) : null,
     geheugen_boom_bemonsteringen: vensterVanDitOnderdeel.n,
+    /* DE MOMENTOPNAME OP DE GRENS, en zij heeft een eigen naam omdat zij een
+       andere grootheid is dan de piek hierboven. Zie de kop bij
+       `psLijstSynchroon()`: zeven van de twaalf onderdelen kregen nul
+       bemonsteringen, en bij onderdeel 7 en 12 komt dat doordat `spawnSync` de
+       gebeurtenislus stilzet. */
+    geheugen_boom_grens_mb: boomGrensKb === null ? null : Number((boomGrensKb / 1024).toFixed(1)),
+    geheugen_boom_grootheid: vensterVanDitOnderdeel.n > 0
+      ? `BEMONSTERD tijdens dit onderdeel — de hoogste van ${vensterVanDitOnderdeel.n} `
+        + `momentopname(n) van ${BEMONSTERING_MS} ms over de hele procesboom`
+      : 'NIET BEMONSTERD — de bemonsteraar is tijdens dit onderdeel niet aan de beurt geweest '
+        + '(een synchroon kindproces zet de gebeurtenislus stil). `geheugen_boom_grens_mb` is '
+        + 'daarom ÉÉN synchrone momentopname NA het onderdeel, en dat is geen piek: het zware '
+        + 'moment kan ervóór liggen.',
     opslag_delta_bytes: naOpslag.bytes - voorOpslag.bytes,
     opslag_delta_bestanden: naOpslag.bestanden - voorOpslag.bestanden,
     verzoeken_naar_buiten_per_eenheid: o.naarBuiten,
@@ -965,12 +1182,28 @@ for (const o of ONDERDELEN) {
     continue;
   }
   uit(`     ${r.n}/${r.totaal} metingen · gemiddeld ${nf(r.gemiddelde)} · p50 ${nf(r.p50)} · p90 ${nf(r.p90)} · p95 ${nf(r.p95)} · hoogste ${nf(r.hoogste)} ${r.eenheid || 'ms'}`);
-  uit(`     foutpercentage ${nf(r.foutpercentage, 1)} %${r.waarschuwing ? ` · ${r.waarschuwing}` : ''}`);
+  /* DE TWEE PERCENTAGES NAAST ELKAAR, en het tweede alleen als er iets is
+     geweigerd. Zo kan 'foutpercentage 0,0 %' niet lezen als 'alles is gelukt'
+     terwijl één van de drie ketens met een reden heeft geweigerd. */
+  uit(`     foutpercentage ${nf(r.foutpercentage, 1)} %`
+    + (r.geweigerd
+      ? ` · gemotiveerd geweigerd ${nf(r.weigeringspercentage, 1)} % (${r.geweigerd}) — GEEN fout van de keten`
+      : '')
+    + `${r.waarschuwing ? ` · ${r.waarschuwing}` : ''}`);
+  for (const w of r.weigeringen || []) {
+    uit(`       weigering: ${[w.gemeente, w.status].filter(Boolean).join(' ')} — ${w.waarom || 'zonder reden'}`);
+  }
   uit(`     geheugen ${meting.geheugen_mb === null ? '—' : `${nf(meting.geheugen_mb, 1)} MB RSS`}`
     + `${meting.geheugen_delta_mb === null ? '' : ` (${meting.geheugen_delta_mb >= 0 ? '+' : ''}${nf(meting.geheugen_delta_mb, 1)} MB)`}`
     + ' van het serverproces ALLEEN — ONDERGRENS'
-    + `${meting.geheugen_boom_piek_mb === null ? ''
-      : `; procesboom piek ${nf(meting.geheugen_boom_piek_mb, 1)} MB over ${meting.geheugen_boom_bemonsteringen} bemonstering(en)`}`);
+    + (meting.geheugen_boom_piek_mb !== null
+      ? `; procesboom piek ${nf(meting.geheugen_boom_piek_mb, 1)} MB over ${meting.geheugen_boom_bemonsteringen} bemonstering(en)`
+      : meting.geheugen_boom_grens_mb !== null
+        /* NIET BEMONSTERD, maar wél een getal — en het zegt zelf wat het is.
+           Hier stond niets, en dan las een onderdeel als "geen geheugen". */
+        ? `; procesboom ${nf(meting.geheugen_boom_grens_mb, 1)} MB als ÉÉN momentopname op de grens `
+          + '(niet bemonsterd: dit onderdeel zette de gebeurtenislus stil)'
+        : '; procesboom NIET GEMETEN — geen bemonstering en geen momentopname'));
   uit(`     opslag ${meting.opslag_delta_bytes >= 0 ? '+' : ''}${nf(meting.opslag_delta_bytes)} B in `
     + `${meting.opslag_delta_bestanden >= 0 ? '+' : ''}${nf(meting.opslag_delta_bestanden)} bestand(en)`);
   uit(`     naar buiten: ${o.naarBuiten} verzoek(en) per eenheid — ${o.toelichting || 'geen toelichting'}`);
@@ -1035,6 +1268,22 @@ const herstel = {};
   herstel.geheugen_piek_procesboom_mb = geheugen.piekBoomKb
     ? Number((geheugen.piekBoomKb / 1024).toFixed(1)) : null;
   herstel.geheugen_bemonsteringen = geheugen.n;
+  /* DE HOOGSTE SYNCHRONE MOMENTOPNAME, als eigen grootheid. Hij hoort NAAST
+     de bemonsterde piek en niet erin: de een komt uit een lus die stilvalt
+     zodra een onderdeel de gebeurtenislus blokkeert, de ander uit twaalf
+     momentopnamen op de onderdeelgrenzen. Twee bronnen in één getal is geen
+     uitspraak meer. */
+  herstel.geheugen_piek_procesboom_op_grenzen_mb = geheugen.piekBoomGrensKb
+    ? Number((geheugen.piekBoomGrensKb / 1024).toFixed(1)) : null;
+  herstel.geheugen_onderdelen_zonder_bemonstering = uitkomsten
+    .filter((u) => u.geheugen_boom_bemonsteringen === 0)
+    .map((u) => ({
+      nr: u.nr,
+      naam: u.naam,
+      /* `null` hier betekent: geen bemonstering EN geen momentopname. Dat is
+         NIET GEMETEN, en het staat er als null en niet als nul. */
+      grens_mb: u.geheugen_boom_grens_mb ?? null,
+    }));
   herstel.geheugen_bemonstering_ms = BEMONSTERING_MS;
   herstel.geheugen_bemonsteringen_zonder_antwoord = geheugen.zonderAntwoord;
   herstel.geheugen_boom_op_het_zwaarste_moment = geheugen.zwaarsteBoom.map((p) => ({
