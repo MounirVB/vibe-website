@@ -263,11 +263,53 @@ describe('de poort KAN rood worden', () => {
 
 /* ========================================================================== */
 describe('het plan rolt niets uit en wijzigt de wortelconfiguratie niet', () => {
-  test('de drie onderdelen zonder servicedefinitie zijn benoembaar', () => {
+  /* ==========================================================================
+     DEZE TOETS PINDE DE VINDPLAATS EN HIELD DAARMEE DE REPARATIE TEGEN DIE ZIJ
+     MOEST BEWAKEN.
+     --------------------------------------------------------------------------
+     Zij stond hier als `deepEqual(niet, ['Monitoring','Scheduler','Workers'])`.
+     Op 5 december 2026 is de bestaande infrastructuur read-only gemeten en
+     bleek de grond onder twee van die drie onjuist: vibe-intel-planner draait
+     als CRON-dienst met `0 * * * *` en vibe-intel-worker als eigen dienst,
+     beide met één instantie. Scheduler en Workers zijn daarmee VOORBEREID — en
+     deze toets werd rood op de reparatie in plaats van op een defect.
+
+     DAT IS IN DEZE REPOSITORY NEGEN KEER GEBEURD met een vastgepind aantal of
+     een vastgepinde vindplaats. Daarom toetst zij nu de EIGENSCHAP: er is
+     minstens één onderdeel dat niet is voorbereid (het plan mag niet te mooi
+     zijn), en elk niet-voorbereid onderdeel noemt een reden die zegt waarom het
+     hier niet af te maken is. Het AANTAL staat in de uitvoer van de poort en
+     niet in deze assertie.
+     ====================================================================== */
+  test('het plan is niet te mooi: minstens één onderdeel draagt een reden in plaats van een vinkje', () => {
     const r = meet();
     const niet = r.onderdelen.filter((x) => x.voorbereid === false).map((x) => x.naam).sort();
-    assert.deepEqual(niet, ['Monitoring', 'Scheduler', 'Workers'],
-      `de niet-voorbereide onderdelen zijn ${niet.join(', ')}; werk de reden in het plan bij`);
+    assert.ok(niet.length >= 1,
+      'elk §59-onderdeel heet voorbereid; controleer of dat werkelijk is gemeten en niet is aangenomen');
+    assert.deepEqual(r.zonder_reden, [],
+      `deze niet-voorbereide onderdelen dragen geen reden: ${r.zonder_reden.join(', ')}`);
+  });
+
+  test('elke VOORBEREIDE dienst heeft een startcommando dat naar een bestaand bestand wijst', () => {
+    /* EEN SERVICEDEFINITIE MET EEN STARTCOMMANDO DAT NIETS AANROEPT, IS GEEN
+       VOORBEREIDING MAAR EEN BELOFTE. Dezelfde regel als de padcontrole op het
+       plan, nu op de drie dienstdefinities. */
+    const r = meet();
+    assert.deepEqual(r.dienst_zonder_script, [],
+      `deze diensten starten een bestand dat niet bestaat: ${r.dienst_zonder_script.join(', ')}`);
+    assert.ok(r.diensten.length >= 2, `er staan ${r.diensten.length} dienstdefinities in het manifest`);
+    for (const d of r.diensten) {
+      assert.ok(d.instanties >= 1, `${d.dienst} draagt geen aantal instanties`);
+      assert.ok(String(d.starten).length > 0, `${d.dienst} draagt geen startcommando`);
+    }
+  });
+
+  test('een CRON-dienst draagt een cron-uitdrukking met vijf velden', () => {
+    const r = meet();
+    for (const d of r.diensten.filter((x) => x.soort === 'cron')) {
+      assert.match(String(d.cron), /^(\S+\s+){4}\S+$/,
+        `${d.dienst} heet een cron-dienst maar draagt '${d.cron}'`);
+    }
   });
 
   test('elke reden noemt WAAROM het een uitrolbesluit is', () => {

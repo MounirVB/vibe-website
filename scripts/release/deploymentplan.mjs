@@ -48,24 +48,27 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { leesContract, moduleSluiting } from './apibouwpoort.mjs';
+import { lijstUitParagraaf } from './lib/opdrachtlijsten.mjs';
 
 const DIT_BESTAND = fileURLToPath(import.meta.url);
 export const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
 export const OPDRACHTPAD = join(WORTEL, 'docs', 'strategisch-dossier', '01-opdracht-final-completion.md');
 
-/** De zestien onderdelen van §59, uit de opdracht zelf. */
+/**
+ * De zestien onderdelen van §59, uit de opdracht zelf.
+ *
+ * DE LEZER STAAT IN `lib/opdrachtlijsten.mjs` EN NIET MEER HIER. Deze functie
+ * had haar eigen scanner, en §18 van de vierde opdracht liet zien waar die
+ * tekortkomt: een paragraaf met TWEE opsommingen (negen controles én zes
+ * standen) krijgt daar stil de eerste van de twee terug. Twee scanners naast
+ * elkaar worden onvermijdelijk de zwakste van de twee — dat staat in dit
+ * pakket drie keer als gemeten les. De uitkomst van déze functie is
+ * onveranderd en haar toetsen bewijzen dat.
+ */
 export function onderdelenUitOpdracht(pad = OPDRACHTPAD) {
-  if (!existsSync(pad)) return { ok: false, waarom: 'de opdracht staat niet op zijn plek', namen: [] };
-  const regels = readFileSync(pad, 'utf8').split('\n');
-  const start = regels.findIndex((r) => /^##\s*59\./.test(r));
-  if (start === -1) return { ok: false, waarom: 'paragraaf 59 staat niet in de opdracht', namen: [] };
-  const rest = regels.slice(start + 1);
-  const einde = rest.findIndex((r) => /^##\s/.test(r));
-  const namen = (einde === -1 ? rest : rest.slice(0, einde))
-    .filter((r) => /^-\s+\S/.test(r))
-    .map((r) => r.replace(/^-\s+/, '').replace(/\.\s*$/, '').trim());
-  if (!namen.length) return { ok: false, waarom: 'paragraaf 59 draagt geen opsomming', namen: [] };
-  return { ok: true, namen };
+  const l = lijstUitParagraaf(pad, 59);
+  if (!l.ok) return { ok: false, waarom: l.waarom, namen: [] };
+  return { ok: true, namen: l.namen };
 }
 
 /* ----------------------------------------------------------------------------
@@ -106,21 +109,53 @@ export const PLAN = Object.freeze({
     wat: 'genummerde migraties met een poort erover',
     bewijs: 'node intelligence/ops/migratiepoort.mjs',
   },
+  /* ==========================================================================
+     SCHEDULER EN WORKERS STONDEN HIER OP NIET VOORBEREID MET ALS GROND DAT DE
+     HOST EN HET INTERVAL EEN UITROLBESLUIT WAREN. DIE GROND IS GEMETEN ONJUIST.
+     --------------------------------------------------------------------------
+     Op 5 december 2026 is de bestaande infrastructuur read-only gemeten
+     (`node scripts/release/infrastructuur.mjs`, momentopname in
+     data/infrastructuur/railway-productie.json). Wat daar staat:
+
+       · vibe-intel-planner draait als CRON-DIENST met schema `0 * * * *`,
+         start `npm run planner`, 1 replica, laatste uitrol SUCCESS en een
+         volgende run binnen het uur. Host en interval zijn dus geen open
+         besluit maar een draaiende instelling.
+       · vibe-intel-worker draait als EIGEN DIENST met `npm run worker`,
+         1 replica, laatste uitrol SUCCESS.
+
+     EN §9 VAN DE VIERDE OPDRACHT NEEMT HET RESTERENDE BESLUIT WEG: *"Kies
+     zelfstandig conservatieve startcapaciteiten en schaalgrenzen. Maak deze
+     configureerbaar."* Daarmee is er niets meer te beslissen en alles te
+     bereiden; de grenzen staan met hun reden in `CAPACITEIT` van
+     scripts/release/productieconfiguratie.mjs.
+
+     DE TWEEDE HELFT VAN DE OUDE SCHEDULERGROND WAS AL VERJAARD. Zij zei dat
+     "bevinding 21 (de scheduler heeft geen slot) nog open staat".
+     scripts/qa/kritieke-bevindingen.json zet bevinding 21 op OPGELOST met
+     scripts/sync/scheduler/test/slot.test.mjs als bewijs. Een grond die een
+     opgelost defect aanhaalt, houdt de voorbereiding tegen die hij moest
+     bewaken — dat is in deze repository acht keer gebeurd.
+     ====================================================================== */
   Scheduler: {
-    voorbereid: false,
-    waar: ['scripts/sync/scheduler'],
-    wat: 'de scheduler draait als CLI en is lokaal operationeel',
-    reden: 'er is GEEN servicedefinitie die hem als eigen proces uitrolt. Welke host hem draait '
-      + 'en met welk interval, is een uitrolbesluit; en bevinding 21 van de review (de scheduler '
-      + 'heeft geen slot) staat nog open — twee cycli naast elkaar beschadigden elkaars stage. '
-      + 'Een scheduler zonder slot als dienst uitrollen zou dat defect vermenigvuldigen.',
+    voorbereid: true,
+    waar: ['scripts/sync/scheduler/cli.mjs', 'scripts/sync/scheduler/slot.mjs'],
+    wat: 'de servicedefinitie is VOORBEREID naar het patroon dat in hetzelfde Railway-project al '
+      + 'draait: een CRON-dienst met `0 * * * *` en één instantie, met SYNC_WERKMAP op een volume '
+      + 'in plaats van in de container. Het slot bestaat (neemSlot) zodat twee cycli elkaars stage '
+      + 'niet beschadigen',
+    bewijs: 'node scripts/release/deploymentplan.mjs --manifest — blok diensten, dienst '
+      + 'vibe-acquisitie-scheduler',
   },
   Workers: {
-    voorbereid: false,
-    waar: ['intelligence/src/cli/worker.ts'],
-    wat: 'er IS een worker-CLI in de intelligence-laag',
-    reden: 'geen servicedefinitie en geen schaalbesluit; hoeveel workers en op welke host is '
-      + 'een uitrolbesluit',
+    voorbereid: true,
+    waar: ['intelligence/src/cli/worker.ts', 'api/rapport/wachtrij.js'],
+    wat: 'twee gemeten feiten, en samen dekken zij deze post. (1) de intelligence-worker draait AL '
+      + 'als eigen dienst met één replica. (2) de acquisitiemotor heeft met OPZET geen aparte '
+      + 'worker: de rapportagewachtrij zit in het API-proces, met de gelijktijdigheid uit '
+      + 'RAPPORT_GELIJKTIJDIG. Dat is precies wat §9 vraagt — geen onnodige vaste '
+      + 'infrastructuurkosten — en niet een ontbrekende dienst',
+    bewijs: 'node scripts/release/deploymentplan.mjs --manifest — blok diensten',
   },
   Queue: {
     voorbereid: true,
@@ -156,13 +191,28 @@ export const PLAN = Object.freeze({
       + 'van de beheersleutel heeft een runbook dat tegen de code wordt gemeten',
     bewijs: 'node scripts/release/rotatie.mjs',
   },
+  /* MONITORING BLIJFT NIET VOORBEREID, MAAR OM EEN ANDERE REDEN DAN HIER STOND.
+     De oude grond zei: "er is geen alarmbestemming; die bestaat buiten deze
+     repository". Dat is op 5 december 2026 gemeten ONJUIST — de bestemming IS
+     er. RESEND_API_KEY staat gezet op twee Railway-diensten en
+     INTEL_MAIL_AFZENDER plus INTEL_MAIL_ONTVANGER staan op vibe-intel-worker.
+     Wat ontbreekt is geen bestemming en geen toegang: het is een alarmPAD in de
+     acquisitiemotor zelf, en dat is een LOKALE implementatie. Zij valt buiten
+     dit pakket (api/server.js is van een andere werkstroom) en daarom staat
+     deze post op NIET VOORBEREID met de juiste reden in plaats van op een
+     vinkje. */
   Monitoring: {
     voorbereid: false,
     waar: ['api/server.js', 'api/rapport/integratiestaat.js'],
-    wat: 'er IS een /health-route en een interne toestandsroute achter de sleutelgrendel',
-    reden: 'er is geen externe monitor en geen alarmbestemming. Een alarm vraagt een '
-      + 'bestemming (een postbus of een webhook) en die bestaat buiten deze repository; '
-      + '§49 verbiedt daarop te wachten, maar het blijft een onderdeel dat NIET is voorbereid.',
+    wat: 'er IS een /health-route (gemeten HTTP 200 in productie) en een interne toestandsroute '
+      + 'achter de sleutelgrendel; Railway levert logs en metrics per dienst',
+    reden: 'er is geen alarmPAD in de acquisitiemotor: niets in api/ verstuurt een melding wanneer '
+      + 'de wachtrij vastloopt of een bron uitvalt. De BESTEMMING bestaat wél — gemeten: '
+      + 'RESEND_API_KEY op twee diensten, plus INTEL_MAIL_AFZENDER en INTEL_MAIL_ONTVANGER op '
+      + 'vibe-intel-worker — dus dit is geen ontbrekende toegang en geen uitrolbesluit maar een '
+      + 'ontbrekende lokale implementatie in een servicedefinitie die buiten dit pakket valt. '
+      + 'Railway-tracing staat daarnaast op alle zes diensten uit; dat aanzetten is een betaalde '
+      + 'laag en §9 wil onnodige vaste kosten voorkomen.',
   },
   Logging: {
     voorbereid: true,
@@ -242,6 +292,59 @@ export function serviceDefinitie({ wortel = WORTEL } = {}) {
   };
 }
 
+/* ----------------------------------------------------------------------------
+   DE VOORBEREIDE DIENSTEN — NAAR HET PATROON DAT AL DRAAIT
+   ----------------------------------------------------------------------------
+   GEEN ENKELE WAARDE IS HIER BEDACHT. De API-definitie komt uit het
+   bouwcontract en de modulesluiting (zie `serviceDefinitie()`). De
+   schedulerdefinitie volgt het GEMETEN patroon van vibe-intel-planner — een
+   CRON-dienst met `0 * * * *` en één instantie — en haar startcommando is de
+   CLI die er al is. De capaciteitsgrenzen komen uit `CAPACITEIT` van
+   productieconfiguratie.mjs, zodat er één bron voor die getallen is.
+
+   HET ROLT NIETS UIT. Een dienst aanmaken op Railway is een productiewijziging
+   en §18 verbiedt die tijdens de inventarisatie; §5 van de eerste opdracht
+   vraagt er een expliciete opdracht voor. `meet()` controleert alleen dat elk
+   startcommando naar een bestaand bestand wijst — een definitie die naar een
+   script verwijst dat er niet is, is een belofte.
+-------------------------------------------------------------------------- */
+export function voorbereideDiensten({ wortel = WORTEL } = {}) {
+  const api = serviceDefinitie({ wortel });
+  return [
+    { ...api, soort: 'web', cron: null, instanties: 1, grens_uit: 'Publieke API' },
+    {
+      dienst: 'vibe-acquisitie-scheduler',
+      soort: 'cron',
+      root: '.',
+      installeren: 'npm ci --prefix api',
+      starten: 'node scripts/sync/scheduler/cli.mjs cyclus',
+      cron: '0 * * * *',
+      instanties: 1,
+      gezondheidspad: null,
+      omgeving: ['SYNC_WERKMAP', 'RAPPORT_OPSLAG'],
+      grens_uit: 'Scheduler',
+      waarom_zo: 'hetzelfde patroon als vibe-intel-planner, dat in dit project al als CRON-dienst '
+        + 'met `0 * * * *` en één instantie draait. SYNC_WERKMAP hoort op een volume: de '
+        + 'standaard is <wortel>/.sync en die verdwijnt bij elke uitrol',
+    },
+    {
+      dienst: 'vibe-intel-worker',
+      soort: 'worker',
+      root: 'intelligence',
+      installeren: '(intelligence/railpack.json)',
+      starten: 'npm run worker',
+      cron: null,
+      instanties: 1,
+      gezondheidspad: null,
+      omgeving: ['INTEL_DB_URL', 'INTEL_LOG_NIVEAU'],
+      grens_uit: 'Workers',
+      waarom_zo: 'DEZE DIENST BESTAAT AL EN DRAAIT; de definitie staat hier zodat de uitrol '
+        + 'reproduceerbaar is en niet alleen in de Railway-instellingen leeft',
+      bestaat_al: true,
+    },
+  ];
+}
+
 /* ========================================================================== */
 export function meet({ wortel = WORTEL, opdracht = OPDRACHTPAD, plan = PLAN } = {}) {
   const o = onderdelenUitOpdracht(opdracht);
@@ -271,13 +374,26 @@ export function meet({ wortel = WORTEL, opdracht = OPDRACHTPAD, plan = PLAN } = 
   const zonderReden = onderdelen.filter((x) => x.in_plan && !x.voorbereid && !x.reden).map((x) => x.naam);
   const zonderBewijs = onderdelen.filter((x) => x.in_plan && x.voorbereid && !x.bewijs).map((x) => x.naam);
 
+  /* ELKE VOORBEREIDE DIENST MOET NAAR EEN BESTAAND SCRIPT WIJZEN. Een
+     servicedefinitie met een startcommando dat niets aanroept, is geen
+     voorbereiding maar een belofte — precies waar de padcontrole hierboven
+     voor is, nu ook voor de startcommando's. */
+  const diensten = voorbereideDiensten({ wortel });
+  const dienstZonderScript = diensten
+    .map((d) => {
+      const m = /(?:^|\s)((?:scripts|api|intelligence)\/[\w./-]+\.(?:mjs|js|ts))/.exec(d.starten || '');
+      if (!m) return null;
+      return existsSync(join(wortel, m[1])) ? null : `${d.dienst}: ${m[1]}`;
+    })
+    .filter(Boolean);
+
   return {
     /* DE POORT GAAT NIET OVER "ALLES VOORBEREID". §59 vraagt voorbereiding
        waar dat kan, en drie onderdelen kunnen aantoonbaar niet zonder een
        uitrolbesluit. Wat zij WEL eist: elk onderdeel heeft een toestand, elke
        toestand heeft een reden of een bewijs, en elk genoemd pad bestaat. */
     ok: buitenHetPlan.length === 0 && vreemd.length === 0 && zonderPad.length === 0
-      && zonderReden.length === 0 && zonderBewijs.length === 0,
+      && zonderReden.length === 0 && zonderBewijs.length === 0 && dienstZonderScript.length === 0,
     totaal: onderdelen.length,
     voorbereid: onderdelen.filter((x) => x.voorbereid === true).length,
     niet_voorbereid: onderdelen.filter((x) => x.voorbereid === false).length,
@@ -288,6 +404,8 @@ export function meet({ wortel = WORTEL, opdracht = OPDRACHTPAD, plan = PLAN } = 
     zonder_reden: zonderReden,
     zonder_bewijs: zonderBewijs,
     service: serviceDefinitie({ wortel }),
+    diensten,
+    dienst_zonder_script: dienstZonderScript,
   };
 }
 
@@ -297,7 +415,7 @@ const IS_HOOFDMODULE = Boolean(process.argv[1])
 
 if (IS_HOOFDMODULE) {
   if (process.argv.includes('--manifest')) {
-    console.log(JSON.stringify(serviceDefinitie(), null, 2));
+    console.log(JSON.stringify({ api: serviceDefinitie(), diensten: voorbereideDiensten() }, null, 2));
     process.exit(0);
   }
   const r = meet();
@@ -332,6 +450,13 @@ if (IS_HOOFDMODULE) {
   console.log(`      gezondheid    ${s.gezondheidspad}`);
   console.log(`      insluiten     ${s.insluiten.length} regel(s)`);
   console.log(`      omgeving      ${s.omgeving.length} variabele(n)`);
+  console.log('');
+  console.log(`  DE VOORBEREIDE DIENSTEN (${r.diensten.length}) — niets is uitgerold:`);
+  for (const d of r.diensten) {
+    console.log(`      ${d.dienst.padEnd(30)} ${d.soort.padEnd(7)} ${d.cron ? `CRON ${d.cron}` : 'doorlopend'}`
+      + ` · ${d.instanties} instantie(s)${d.bestaat_al ? ' · BESTAAT AL EN DRAAIT' : ''}`);
+    console.log(`      ${' '.repeat(30)} start: ${d.starten}`);
+  }
   console.log('      (volledig manifest: node scripts/release/deploymentplan.mjs --manifest)');
   console.log('');
   for (const [kop, lijst] of [
@@ -340,6 +465,7 @@ if (IS_HOOFDMODULE) {
     ['PAD IN HET PLAN DAT NIET BESTAAT', r.ontbrekende_paden],
     ['NIET VOORBEREID ZONDER REDEN', r.zonder_reden],
     ['VOORBEREID ZONDER BEWIJS', r.zonder_bewijs],
+    ['DIENST MET EEN STARTCOMMANDO DAT NIET BESTAAT', r.dienst_zonder_script],
   ]) {
     if (lijst.length) console.log(`  ${kop}: ${lijst.join(' | ')}`);
   }

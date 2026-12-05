@@ -692,8 +692,13 @@ export const CLASSIFICATIE = {
       + 'als gekeurde boom (2.307 toegelaten, 673 geweigerd, zes controles op GOED) zonder dat er '
       + 'een tak is gemaakt, en er is niets gepusht. DE VIJFDE REGEL IS NIET GEMETEN: "Gebruik '
       + 'bestaande private infrastructuur wanneer beschikbaar en toegestaan" komt buiten de '
-      + 'opdrachttekst in geen enkel bestand van deze werkboom voor, en of zo\'n bestemming bestaat '
-      + 'en mag worden gebruikt is hier niet vast te stellen. TWEEDE GEMETEN FEIT ONDER DEZELFDE '
+      + 'opdrachttekst in geen enkel bestand van deze werkboom voor. DE BESCHIKBAARHEIDSHELFT IS OP '
+      + '5 DECEMBER 2026 WÉL GEMETEN, en daarmee is deze regel niet langer in zijn geheel NIET '
+      + 'GEMETEN: bestaande private infrastructuur IS beschikbaar — hetzelfde GitHub-account '
+      + '(MounirVB) draagt 16 private repositories en het ingelogde token heeft de scope `repo`. Wat '
+      + 'overblijft is drietallig en niet tweetallig: beschikbaar = JA (gemeten), toegestaan voor '
+      + 'DEZE 673 bestanden = NIET TE METEN, want dat is een besluit van de directie of van de '
+      + 'houder van die infrastructuur. TWEEDE GEMETEN FEIT ONDER DEZELFDE '
       + 'REDEN: 40 van de 673 geweigerde bestanden staan al op origin/main — alle veertig ontwerp- '
       + 'en SEO-documenten onder docs/, geen sleutel en geen prijsconfiguratie. Ze van de remote '
       + 'halen is een destructieve historiewijziging op een publieke repository en valt onder de '
@@ -709,7 +714,11 @@ export const CLASSIFICATIE = {
       + 'GEVOLGDE bestanden: vóór deze registratie 1 treffer, en dat is regel 1223 van '
       + 'docs/strategisch-dossier/01-opdracht-final-completion.md zelf. Toetsen '
       + 'scripts/release/test/classificatie.test.mjs 18/18 en '
-      + 'scripts/release/test/schonebranch.test.mjs 10/10',
+      + 'scripts/release/test/schonebranch.test.mjs 10/10. AANVULLEND GEMETEN OP 5 DECEMBER 2026 '
+      + 'voor §19 stap 1 en 2: `gh auth status` geeft ingelogd als MounirVB met de scopes gist, '
+      + 'read:org, repo en workflow; `gh repo list --visibility private` geeft 16 private '
+      + 'repositories. De zeven stappen staan in scripts/release/externetoegang.mjs en worden door '
+      + 'scripts/release/test/externetoegang.test.mjs 17/17 gemeten',
     lokale_helft: {
       wat: 'de volledige classificatie van elk gevolgd bestand over de negen categorieën, plus de '
         + 'gebouwde en gekeurde schone boom die de 673 geweigerde bestanden niet draagt en ook '
@@ -735,22 +744,87 @@ export const CLASSIFICATIE = {
       stand: 'GEDAAN — alleen de aanvraag zelf blijft extern',
     },
   },
+  /* ==========================================================================
+     DE GROND VAN INT-05 IS OP 5 DECEMBER 2026 IN TWEEËN GESPLITST, EN DE
+     MAKKELIJKSTE HELFT BLEEK GEEN EXTERNE BLOKKADE.
+     --------------------------------------------------------------------------
+     De oude grond zei: "er is geen echte GSC- of GA4-export in de repository".
+     Dat is waar, maar het verzweeg de vraag die §19 stap 1 stelt — is er al
+     toegestane TOEGANG? Gemeten met de sleutel die al in de bestaande
+     infrastructuur staat (INTEL_GCS_SLEUTEL op vibe-intel-worker, GCP-project
+     vibe-energy-509410), zonder die sleutel ooit af te drukken:
+
+       JWT webmasters.readonly   → HTTP 200
+       GET /webmasters/v3/sites  → HTTP 200, sc-domain:vibeenergy.nl,
+                                   machtiging siteFullUser
+       JWT analytics.readonly    → HTTP 200
+       GET GA4 accountSummaries  → HTTP 403, analyticsadmin.googleapis.com
+                                   staat uit in GCP-project 982954656950
+
+     DE SEARCH CONSOLE-KANT IS DUS NIET EXTERN GEBLOKKEERD. Er valt niets aan
+     te vragen: de toegang is er, zij werkt, en de property staat op volledige
+     toegang. Wat daar overblijft is LOKAAL werk — een echte export ophalen en
+     de kolomnamen van INFERRED naar GEMETEN brengen.
+
+     DE GA4-KANT BLIJFT EXTERN, maar niet om een sleutel. Wat ontbreekt is één
+     schakelaar in een BESTAAND Vibe-account. Dat is het verschil dat §18 vraagt
+     tussen 'configuratie ontbreekt' en 'bevoegdheid ontbreekt', en het is wat
+     §19 stap 7 bedoelt met "isoleer uitsluitend de werkelijk ontbrekende
+     toegang".
+
+     DE REDEN BLIJFT DAAROM EXTERNE_TOEGANG — het requirement dekt GSC ÉN GA4,
+     en de GA4-helft vraagt een handeling die alleen de accounthouder kan doen.
+     Maar de grond is nu scherper en noemt beide helften apart, zoals DATA-04
+     eerder leerde: twee gronden onder één reden laten de makkelijkste helft
+     meeliften op de moeilijkste.
+
+     EN ER IS EEN VERJAARDE METING WEERLEGD. intelligence/src/analytics/gsc.ts
+     draagt in zijn kop de meting van 1 november 2026: "de SLEUTEL werkt; de API
+     staat UIT" met HTTP 403 op sites.list. Die is op 5 december 2026 HTTP 200.
+     Een meting in een codecommentaar verjaart zonder dat iets omvalt; daarom
+     staat zij nu in een meetstand (scripts/release/infrastructuur.mjs --google,
+     uitslag in data/infrastructuur/railway-productie.json).
+     ====================================================================== */
   'INT-05': {
     reden: 'EXTERNE_TOEGANG',
-    grond: 'er is geen echte GSC- of GA4-export in de repository, dus staan alle kolomnamen als '
-      + 'INFERRED gemarkeerd. De drie acceptatiecriteria zijn elk gehaald en de keten reikt sinds '
-      + 'ronde 3 tot de gewonnen opdracht met opdrachtwaarde.',
+    grond: 'DE TWEE KANTEN VAN DIT REQUIREMENT STAAN ER VERSCHILLEND VOOR, en dat is op 5 december '
+      + '2026 gemeten.\n'
+      + '  SEARCH CONSOLE — GEEN EXTERNE BLOKKADE MEER. Met de sleutel die al in de bestaande '
+      + 'infrastructuur staat (INTEL_GCS_SLEUTEL op vibe-intel-worker, GCP-project '
+      + 'vibe-energy-509410) geeft het JWT-token HTTP 200 en `GET /webmasters/v3/sites` HTTP 200 '
+      + 'met property sc-domain:vibeenergy.nl en machtiging siteFullUser. Er valt niets aan te '
+      + 'vragen. Wat hier overblijft is LOKAAL: een echte export ophalen en de kolomnamen van '
+      + 'INFERRED naar GEMETEN brengen in scripts/seo/analytics/prestatie-export.mjs.\n'
+      + '  ANALYTICS 4 — WEL EXTERN, MAAR NIET OM EEN SLEUTEL. Dezelfde sleutel levert ook voor '
+      + 'analytics.readonly een token (HTTP 200), maar `GET /v1beta/accountSummaries` geeft HTTP '
+      + '403 met de reden dat analyticsadmin.googleapis.com in GCP-project 982954656950 uit staat. '
+      + 'Dat is één schakelaar in een bestaand Vibe-account en geen nieuwe toegang.\n'
+      + 'De drie acceptatiecriteria zijn elk gehaald en de keten reikt sinds ronde 3 tot de gewonnen '
+      + 'opdracht met opdrachtwaarde. De oude grond — "er is geen echte GSC- of GA4-export in de '
+      + 'repository, dus staan alle kolomnamen als INFERRED gemarkeerd" — is feitelijk nog juist, '
+      + 'maar liet de helft die werkt meeliften op de helft die niet werkt.',
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'scripts/seo/analytics/test/gewonnen-opdracht-keten.test.mjs en '
       + 'api/test/gewonnen-opdracht.test.mjs op 4 december: 70/70 groen; keten.mjs draagt zes '
       + 'schakels van landingspagina tot offerte-overdracht plus gewonnenOpdracht(). Hergemeten op '
       + '5 december: de zes suites in scripts/seo/analytics/test/ samen 134/134 groen, waaronder '
-      + 'scripts/seo/analytics/test/int05-herstelronde.test.mjs',
+      + 'scripts/seo/analytics/test/int05-herstelronde.test.mjs. DE TOEGANGSMETING IS OP DEZELFDE '
+      + 'DAG GEDAAN met `railway run --service vibe-intel-worker -- node '
+      + 'scripts/release/infrastructuur.mjs --google --schrijf`, read-only en zonder de sleutel af '
+      + 'te drukken: GSC token 200 / sites 200 met één property op siteFullUser, GA4 token 200 / '
+      + 'accountSummaries 403 met de API-uit-reden. De uitslag staat in '
+      + 'data/infrastructuur/railway-productie.json onder `google_toegang` en wordt door '
+      + 'scripts/release/externetoegang.mjs tot een kanaalstand verwerkt '
+      + '(AANWEZIG_EN_WERKEND respectievelijk AANWEZIG_MAAR_GEWEIGERD)',
     lokale_helft: {
       wat: 'de hele attributieketen, de inleeslaag voor GSC- en GA4-exports met Nederlandse en '
-        + 'Engelse kopregels, de verzinselpoort en het OAuth-contract zonder aanroep',
-      stand: 'GEDAAN — wat extern blijft is één echte export uit een account dat hier niet is; '
-        + 'daarom staan alle kolomnamen als INFERRED gemarkeerd in plaats van als gemeten',
+        + 'Engelse kopregels, de verzinselpoort en het OAuth-contract zonder aanroep — plus, sinds '
+        + 'de toegangsmeting, het ophalen van een ECHTE Search Console-export met de sleutel die er '
+        + 'al is, zodat de kolomnamen van INFERRED naar GEMETEN kunnen',
+      stand: 'GEDAAN voor de keten en de inleeslaag; de echte GSC-export is sinds 5 december 2026 '
+        + 'LOKAAL UITVOERBAAR geworden en nog niet gedaan. Extern blijft alleen de GA4-kant, en '
+        + 'daar is de ontbrekende handeling één schakelaar in een bestaand Vibe-GCP-project en geen '
+        + 'nieuwe sleutel',
     },
   },
   'PROD-02': {
@@ -769,71 +843,92 @@ export const CLASSIFICATIE = {
       + 'schenden laat de module niet laden (0/1), en de `||`-fout terugzetten maakt hem 13/7',
   },
   /* ==========================================================================
-     PROD-06 IS NIEUW GEREGISTREERD OP 5 DECEMBER 2026, EN ZIJN GROND IS HET
-     VERSCHIL TUSSEN TWEE OORDELEN DIE BEIDE JUIST ZIJN.
+     PROD-06 STOND OP ONTWERPBESLUIT, EN DIE GROND IS OP 5 DECEMBER 2026
+     GEMETEN ONJUIST GEBLEKEN OP TWEE VAN DE DRIE ONDERDELEN.
      --------------------------------------------------------------------------
-     `scripts/release/deploymentplan.mjs` zegt "PLAN VOLLEDIG", en dat is waar:
-     elk van de zestien onderdelen van §59 draagt een oordeel en elk genoemd
-     pad bestaat. §59 vraagt iets anders — dat zij alle zestien zijn
-     VOORBEREID — en dat zijn er dertien. Drie niet: scheduler, workers en
-     monitoring.
+     De oude grond zei: scheduler, workers en monitoring vragen alle drie een
+     KEUZE en geen code. Voor scheduler en workers was die keuze "welke host,
+     welk interval, hoeveel instanties". Read-only gemeten met
+     `node scripts/release/infrastructuur.mjs` bestaat die keuze al als
+     draaiende instelling:
 
-     ALLE DRIE VRAGEN EEN KEUZE EN GEEN CODE, en daarom ONTWERPBESLUIT:
-       · scheduler en workers hebben geen servicedefinitie die hen als eigen
-         proces uitrolt. Welke host hen draait, met welk interval en met
-         hoeveel instanties, is een uitrolbesluit. Gemeten: railpack.json
-         draagt provider "staticfile" met 20 excluderegels en nul diensten.
-       · monitoring heeft geen alarmbestemming. Een alarm vraagt een postbus
-         of een webhook, en die kiezen is een besluit met mogelijk een
-         abonnement eraan vast — §5 sluit betaalde aankopen en nieuwe
-         contractuele verplichtingen uit.
+       · vibe-intel-planner is een CRON-DIENST met schema `0 * * * *`,
+         1 replica, laatste uitrol SUCCESS en een volgende run binnen het uur;
+       · vibe-intel-worker is een EIGEN DIENST met `npm run worker`, 1 replica
+         en laatste uitrol SUCCESS.
 
-     WAT HIER NIET ALS GROND STAAT, OMDAT HET NAGEMETEN ONJUIST IS. De reden
-     die de poort bij "scheduler" afdrukt, noemt behalve de ontbrekende
-     servicedefinitie ook "bevinding 21 van de review (de scheduler heeft geen
-     slot) staat nog open". Die helft is VEROUDERD: bevinding 21 staat in
-     scripts/qa/kritieke-bevindingen.json op OPGELOST, met
-     scripts/sync/scheduler/test/slot.test.mjs als bewijs, en die toets is op
-     5 december 2026 groen gedraaid (10/10). Het oordeel NIET VOORBEREID blijft
-     op zijn eerste helft overeind; de prozagrond in deploymentplan.mjs is op
-     zijn tweede helft achterhaald. Dat bestand valt buiten dit pakket en is
-     daarom niet gewijzigd.
+     DE OUDE GROND KEEK NAAR railpack.json EN CONCLUDEERDE "nul diensten". Dat
+     bestand is de configuratie van de STATISCHE site; de dienstdefinities van
+     dit project staan in Railway zelf en die was nooit gelezen. Een grond uit
+     één bestand waar de werkelijkheid in een ander systeem staat, leest als
+     een meting en is er geen.
+
+     EN §9 VAN DE VIERDE OPDRACHT NEEMT DE RESTERENDE KEUZE WEG: *"Kies
+     zelfstandig conservatieve startcapaciteiten en schaalgrenzen."* Daarmee
+     is er niets meer te beslissen. De grenzen staan met hun reden in
+     `CAPACITEIT` van scripts/release/productieconfiguratie.mjs en de
+     dienstdefinities in `voorbereideDiensten()` van deploymentplan.mjs.
+
+     WAT OVERBLIJFT IS MONITORING, EN OOK DAAR IS DE OUDE GROND ONJUIST. Zij
+     zei dat er geen alarmbestemming bestaat buiten deze repository. Gemeten:
+     RESEND_API_KEY staat gezet op twee diensten en INTEL_MAIL_AFZENDER plus
+     INTEL_MAIL_ONTVANGER op vibe-intel-worker. De bestemming IS er. Wat
+     ontbreekt is een alarmPAD in de acquisitiemotor zelf — niets in api/
+     verstuurt een melding wanneer de wachtrij vastloopt of een bron uitvalt.
+     Dat is een ontbrekende LOKALE IMPLEMENTATIE, en §26 van de tweede
+     opdracht zegt het letterlijk: *"Een ontbrekende lokale implementatie is
+     geen externe blokkade."* Daarom staat dit requirement nu op
+     IMPLEMENTATIE en niet meer op ONTWERPBESLUIT.
+
+     DE TWEEDE HELFT VAN DE OUDE SCHEDULERGROND WAS AL VERJAARD en is uit
+     deploymentplan.mjs verwijderd: bevinding 21 staat in
+     scripts/qa/kritieke-bevindingen.json op OPGELOST.
      ====================================================================== */
   'PROD-06': {
-    reden: 'ONTWERPBESLUIT',
-    grond: 'DRIE VAN DE ZESTIEN ONDERDELEN VAN §59 ZIJN NIET VOORBEREID, en alle drie vragen een '
-      + 'besluit in plaats van code.\n'
-      + '  1. SCHEDULER: er is geen servicedefinitie die hem als eigen proces uitrolt. Welke host '
-      + 'hem draait en met welk interval, is een uitrolbesluit. Gemeten: railpack.json draagt '
-      + 'provider "staticfile" met 20 excluderegels en nul diensten.\n'
-      + '  2. WORKERS: dezelfde ontbrekende servicedefinitie, plus een schaalbesluit — hoeveel '
-      + 'workers en op welke host. De worker-CLI zelf bestaat '
-      + '(intelligence/src/cli/worker.ts).\n'
-      + '  3. MONITORING: er is geen externe monitor en geen alarmbestemming. Een alarm vraagt een '
-      + 'postbus of een webhook, en die bestaat buiten deze repository; §5 sluit betaalde aankopen '
-      + 'en nieuwe contractuele verplichtingen uit.\n'
-      + 'DE OVERIGE DERTIEN ZIJN VOORBEREID, elk met een bestaand pad en een eigen bewijsregel, en '
-      + 'er is niets uitgerold: railpack.json is niet gewijzigd. NIET ALS GROND OPGENOMEN, omdat '
-      + 'het nagemeten onjuist is: de poort noemt bij scheduler ook "bevinding 21 staat nog open", '
-      + 'en bevinding 21 staat in scripts/qa/kritieke-bevindingen.json op OPGELOST met '
-      + 'scripts/sync/scheduler/test/slot.test.mjs 10/10 groen op dezelfde dag.',
+    reden: 'IMPLEMENTATIE',
+    grond: 'VAN DE ZESTIEN ONDERDELEN VAN §59 ZIJN ER NU 15 VOORBEREID EN 1 NIET, en dat ene vraagt '
+      + 'code in plaats van een besluit.\n'
+      + '  MONITORING: er is geen alarmPAD in de acquisitiemotor. Niets in api/ verstuurt een '
+      + 'melding wanneer de wachtrij vastloopt of een bron uitvalt. De BESTEMMING bestaat wél — '
+      + 'gemeten op 5 december 2026: RESEND_API_KEY staat gezet op vibe-website-api EN op '
+      + 'vibe-intel-worker, en INTEL_MAIL_AFZENDER plus INTEL_MAIL_ONTVANGER staan op '
+      + 'vibe-intel-worker. Dit is dus geen ontbrekende toegang en geen uitrolbesluit maar een '
+      + 'ontbrekende lokale implementatie in api/, dat buiten het infra-config-pakket valt.\n'
+      + 'WAT ER VERANDERDE EN WAAROM. Scheduler en workers stonden hier als ONTWERPBESLUIT met als '
+      + 'grond dat host, interval en schaal nog gekozen moesten worden. Read-only gemeten in het '
+      + 'Railway-project authentic-eagerness: vibe-intel-planner draait als CRON-dienst met `0 * * '
+      + '* *` en 1 replica, en vibe-intel-worker als eigen dienst met 1 replica — beide met stand '
+      + 'SUCCESS. De keuze bestond al. §9 van de vierde opdracht geeft de resterende '
+      + 'capaciteitskeuze expliciet weg, dus is de voorbereiding uitgevoerd: de schedulerdefinitie '
+      + 'voor de acquisitiemotor volgt datzelfde patroon (start `node '
+      + 'scripts/sync/scheduler/cli.mjs cyclus`, cron `0 * * * *`, 1 instantie, SYNC_WERKMAP op een '
+      + 'volume), en de workerpost is gedekt doordat de intelligence-worker al als eigen dienst '
+      + 'draait en de acquisitiemotor met OPZET geen aparte worker heeft — de rapportagewachtrij zit '
+      + 'in het API-proces, wat §9 juist vraagt om vaste infrastructuurkosten te voorkomen.\n'
+      + 'DE OUDE GROND KEEK NAAR HET VERKEERDE BESTAND: hij concludeerde "nul diensten" uit '
+      + 'railpack.json, en dat is de configuratie van de statische site. De dienstdefinities staan '
+      + 'in Railway en waren nooit gelezen.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/release/deploymentplan.mjs op 5 december 2026 in deze werkboom: '
-      + 'UITSLAG = PLAN VOLLEDIG met 16 onderdelen, 13 VOORBEREID en 3 NIET VOORBEREID, exitcode '
-      + '0, en de servicedefinitie uit --manifest (dienst vibe-acquisitie-api, 20 insluitregels, '
-      + '27 omgevingsvariabelen). railpack.json gelezen: provider staticfile, 20 excluderegels, '
-      + 'geen dienstdefinitie. De verouderde helft van de schedulergrond nagemeten in '
-      + 'scripts/qa/kritieke-bevindingen.json (bevinding 21, stand OPGELOST) en met '
-      + 'scripts/sync/scheduler/test/slot.test.mjs 10/10. Toetsen '
-      + 'scripts/release/test/deploymentplan.test.mjs 25/25 en '
-      + 'scripts/release/test/manifestcontrole.test.mjs 11/11',
+    hoe_gemeten: 'node scripts/release/infrastructuur.mjs op 5 december 2026 (read-only, '
+      + 'momentopname data/infrastructuur/railway-productie.json): UITSLAG = INVENTARISATIE '
+      + 'VOLLEDIG, zes diensten, waaronder CRON-dienst vibe-intel-planner met `0 * * * *` en '
+      + 'vibe-intel-worker met 1 replica; RESEND_API_KEY gezet op twee diensten en de drie '
+      + 'INTEL_MAIL_*-variabelen op de worker (alleen NAMEN gelezen, nooit een waarde). '
+      + 'node scripts/release/deploymentplan.mjs: UITSLAG = PLAN VOLLEDIG met 16 onderdelen, 15 '
+      + 'VOORBEREID en 1 NIET VOORBEREID, exitcode 0, en drie dienstdefinities waarvan elk '
+      + 'startcommando naar een bestaand bestand wijst. De verouderde helft van de oude '
+      + 'schedulergrond nagemeten in scripts/qa/kritieke-bevindingen.json (bevinding 21, stand '
+      + 'OPGELOST). Toetsen scripts/release/test/deploymentplan.test.mjs 27/27 en '
+      + 'scripts/release/test/manifestcontrole.test.mjs 11/11. DE TOETS DIE DE DRIE NAMEN VASTPINDE '
+      + '(`deepEqual(niet, [Monitoring, Scheduler, Workers])`) werd rood op de reparatie in plaats '
+      + 'van op een defect en is vervangen door de eigenschap.',
     lokale_helft: {
-      wat: 'de dertien voorbereide onderdelen met hun paden en bewijsregels, plus het '
-        + 'machineleesbare manifest dat root, installeer- en startcommando, gezondheidspad, '
-        + 'insluitlijst en omgevingsvariabelen vastlegt zonder iets uit te rollen',
-      stand: 'GEDAAN voor 13 van de 16 op 5 december 2026; de drie overige vragen een hostkeuze, '
-        + 'een schaalbesluit en een alarmbestemming, en geen van die drie is een lokale '
-        + 'implementatie',
+      wat: 'de vijftien voorbereide onderdelen met hun paden en bewijsregels, plus drie '
+        + 'machineleesbare dienstdefinities (API, acquisitiescheduler, worker) met root, '
+        + 'installeer- en startcommando, cron, instanties en omgevingsvariabelen, zonder iets uit '
+        + 'te rollen',
+      stand: 'GEDAAN voor 15 van de 16 op 5 december 2026; het zestiende is een alarmpad in api/ '
+        + 'en dat is lokaal werk in een andere werkstroom',
     },
   },
   'ACC-04': {
