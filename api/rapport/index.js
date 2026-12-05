@@ -38,6 +38,9 @@ import {
 import {
   nieuwDossier, leverAan, publiekeStand, GEGEVENSSLEUTELS,
 } from './niveaus.js';
+import {
+  keurUpload, SOORTEN, SOORTNAMEN, MAX_UPLOAD_BYTES, MAX_UPLOADS_PER_RAPPORT,
+} from './uploads.js';
 import { maakMailadapter } from '../adapters/mail.js';
 import { maakCrmAdapter } from '../adapters/crm.js';
 import { naarLead } from './leadmapping.js';
@@ -211,8 +214,13 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
      en een grens per IP zou dan de tweede lead raken. */
   const perVervolg = maakTeller();
   const idempotent = new Map(); // sleutel -> {rapport_id, tijd}
+  /* De tempogrens op UPLOADPOGINGEN, per rapportage. Hij staat hier en niet
+     bij de uploadroutes, omdat de opruiming hieronder hem moet kennen: een
+     teller die nooit wordt geschoond, groeit mee met het aantal rapportages. */
+  const perUpload = maakTeller();
   const schoonmaak = setInterval(() => {
     perIp.schoon(); perEmail.schoon(); perVervolg.schoon(); perAdresIp.schoon();
+    perUpload.schoon();
     const grens = Date.now() - VENSTER_MS;
     for (const [k, v] of idempotent) if (v.tijd < grens) idempotent.delete(k);
     /* ======================================================================
@@ -393,7 +401,14 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
        is, is er geen vraaglijst om op te antwoorden. */
     if (MAG_AANLEVEREN.has(meta.status)) {
       const v = maakVerwijzing(id);
-      if (v.pad) status.vervolg = vervolgpadUit(v.pad);
+      if (v.pad) {
+        status.vervolg = vervolgpadUit(v.pad);
+        /* HET DOCUMENTENPAD ERBIJ, om dezelfde reden als het vervolgpad: een
+           ingang die alleen uit de broncode te kennen is, is een laag met nul
+           aanroepers. §46 vraagt veilige documentuploads; zonder dit veld weet
+           geen enkele client dat zij bestaan. */
+        status.documenten = String(v.pad).replace('?', '/upload?');
+      }
     }
     return res.json({ ok: true, ...status });
   });
@@ -646,6 +661,216 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
     return res.json({
       ok: true, rapport_id: c.id, sleutel, versie: uit.dossier.versies[sleutel].length, ...stand,
     });
+  });
+
+  /* ==========================================================================
+     §46 · VEILIGE DOCUMENTUPLOADS — DE ENE PLEK
+     --------------------------------------------------------------------------
+     GEMETEN GAT, 5 december 2026. Van de elf voorzieningen van §46 was dit de
+     laatste die niet bestond, en zij bestond niet als FUNCTIONALITEIT:
+
+       · geen multipart-ontleder, geen `multer`, geen `req.files`;
+       · `dossier.uploads` werd op `[]` gezet en door niets gevuld — nul
+         schrijvers over api/ en scripts/;
+       · `scripts/rapport/niveaus.mjs` keurde een upload uitsluitend op de
+         METADATA die de aanroeper meldde, en schreef in zijn eigen
+         toelichting dat het inlezen van een aangeleverd bestand "op één plek
+         [hoort] te staan — in de route, met een omvanggrens en een
+         tijdslimiet". Die plek bestond niet.
+
+     GEEN MULTIPART, EN DAT IS EEN KEUZE MET EEN GROND. Het document komt als
+     RUW LICHAAM binnen met zijn inhoudssoort in de kopregel, en de naam van
+     het bestand in `X-Bestandsnaam`. Een multipart-ontleder is een tweede
+     tekstontleder op een aanvalsoppervlak, met grenzen (aantal velden, naam-
+     lengte, geneste grenzen) die apart moeten worden gezet en apart kunnen
+     ontbreken. `fetch(pad, {method:'POST', body: bestand})` stuurt precies dit
+     en elke browser kan het. Minder laag is hier minder risico.
+
+     DE GRENS STAAT OP TWEE PLEKKEN, en met opzet:
+       · `express.raw({limit})` weigert het lichaam vóór het in het geheugen
+         staat — dat is de grens die telt;
+       · `keurUpload()` meet dezelfde grens nog eens op de bytes. Zonder die
+         tweede meting zou een aanroeper die deze ontleder omzeilt (een toets,
+         een ander harnas) ongegrensd zijn.
+
+     WAT DEZE WEG NIET KAN, in dezelfde geest als `POST /r/:id/gegeven`: geen
+     toestand verzetten, geen review of businesscase vastleggen, en niets
+     interns lezen. Een upload wordt niet uitgepakt, niet omgezet en niet
+     uitgevoerd.
+     ======================================================================== */
+
+  /* De ontleder. `type: () => true` want de soortkeuring is van
+     `keurUpload()`: zou de ontleder op soort filteren, dan kreeg een
+     verkeerde soort een LEEG lichaam en daarmee de melding "geen document"
+     in plaats van "deze soort mag niet". Dat is een foutmelding die de
+     aanvrager de verkeerde kant op stuurt. */
+  const uploadOntleder = express.raw({ type: () => true, limit: MAX_UPLOAD_BYTES });
+
+  /* DE WEIGERING VAN DE ONTLEDER KRIJGT HET ANTWOORD VAN DEZE ROUTE.
+     Een vier-argumentsfunctie in de keten van één route is in express de
+     foutafhandelaar van JUIST die route — dezelfde vorm als
+     `portefeuilleOntleedfout` in intern-niveaus.js. Elke andere fout gaat
+     ongemoeid door naar de foutmuur. */
+  // eslint-disable-next-line no-unused-vars
+  function uploadOntleedfout(fout, _req, res, next) {
+    if (fout?.type === 'entity.too.large') {
+      return res.status(413).json({
+        ok: false,
+        fout: 'document_te_groot',
+        waarom: `het document is groter dan ${MAX_UPLOAD_BYTES} bytes`,
+        max_bytes: MAX_UPLOAD_BYTES,
+      });
+    }
+    return next(fout);
+  }
+
+  /** De dossierregels van de uploads, zoals de aanvrager ze mag zien. */
+  function uploadlijst(dossier) {
+    return (dossier?.uploads || []).map((u) => ({
+      nummer: u.nummer,
+      soort: u.soort,
+      bytes: u.bytes,
+      naam: u.naam ?? null,
+      regels: u.regels ?? null,
+      ontvangen: u.ontvangen,
+      ophalen: `/r/${dossier.rapport_id}/upload/${u.nummer}`,
+    }));
+  }
+
+  /* ------------------------------------- GET /r/:id/upload — wat is ontvangen */
+  uitgifte.get('/r/:id/upload', (req, res) => {
+    const c = vervolgcontext(req, res);
+    if (!c) return undefined;
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    return res.json({
+      ok: true,
+      rapport_id: c.id,
+      kan_aanleveren: MAG_AANLEVEREN.has(c.meta.status),
+      uploads: uploadlijst({ ...c.dossier, rapport_id: c.id }),
+      grenzen: {
+        max_bytes: MAX_UPLOAD_BYTES,
+        max_aantal: MAX_UPLOADS_PER_RAPPORT,
+        toegestane_soorten: Object.fromEntries(
+          SOORTNAMEN.map((s) => [s, SOORTEN[s].waarvoor]),
+        ),
+      },
+      hoe:
+        'Stuur het bestand als RUW lichaam met een POST naar dit pad, met de inhoudssoort in '
+        + 'Content-Type en eventueel de bestandsnaam in X-Bestandsnaam. Geen multipart.',
+    });
+  });
+
+  /* -------------------------- POST /r/:id/upload — één document aanleveren */
+  uitgifte.post('/r/:id/upload', uploadOntleder, uploadOntleedfout, (req, res) => {
+    const c = vervolgcontext(req, res);
+    if (!c) return undefined;
+
+    if (!MAG_AANLEVEREN.has(c.meta.status)) {
+      return res.status(409).json({
+        ok: false,
+        fout: 'nog_niet_aanleverbaar',
+        waarom: 'deze rapportage is nog niet gereed; zodra zij klaar is, kunt u documenten aanleveren',
+      });
+    }
+
+    /* DE TEMPOGRENS GELDT OP POGINGEN EN NIET OP GESLAAGDE UPLOADS. Een grens
+       die alleen geslaagde uploads telt, laat een ongegrensd aantal
+       geweigerde pogingen toe — en elke poging kost het byteplafond aan
+       geheugen. Drie pogingen per toegestaan document is ruim voor iemand die
+       zich vergist en krap voor wie het automatiseert. */
+    if (!perUpload.raak(c.id, MAX_UPLOADS_PER_RAPPORT * 3)) {
+      res.setHeader('Retry-After', '600');
+      return res.status(429).json({
+        ok: false, fout: 'te_veel_uploadpogingen',
+        waarom: 'er zijn binnen dit venster te veel documenten aangeboden voor deze rapportage; '
+          + 'probeert u het over enkele minuten opnieuw',
+      });
+    }
+
+    const al = (c.dossier.uploads || []).length;
+    const keuring = keurUpload({
+      inhoud: Buffer.isBuffer(req.body) ? req.body : null,
+      soort: req.get('content-type'),
+      naam: req.get('x-bestandsnaam'),
+      alAanwezig: al,
+    });
+    if (!keuring.ok) {
+      const { status, ...rest } = keuring;
+      return res.status(status).json({ ok: false, ...rest });
+    }
+
+    const bewaard = opslag.bewaarUpload(c.id, {
+      inhoud: req.body,
+      extensie: keuring.extensie,
+      soort: keuring.soort,
+      naam: keuring.naam,
+      regels: keuring.regels,
+    });
+    if (!bewaard.ok) {
+      logger('een document kon niet worden bewaard', { rapport_id: c.id, waarom: bewaard.waarom });
+      return res.status(500).json({
+        ok: false, fout: 'niet_bewaard',
+        waarom: 'het document kon niet worden bewaard. Dit ligt aan ons.',
+      });
+    }
+
+    /* UITSLUITEND DE REGEL DIE DE KEURING HEEFT OPGELEVERD gaat het dossier
+       in. Een `...req.body` of een veld uit een kopregel erbij zou van deze
+       route een weg maken om `gesprek` of `toegewezen_aan` te zetten. */
+    const regel = {
+      nummer: bewaard.nummer,
+      bestand: bewaard.bestand,
+      soort: bewaard.soort,
+      extensie: keuring.extensie,
+      bytes: bewaard.bytes,
+      naam: bewaard.naam,
+      regels: bewaard.regels,
+      ontvangen: bewaard.ontvangen,
+      door: 'de aanvrager',
+    };
+    const dossier = { ...c.dossier, uploads: [...(c.dossier.uploads || []), regel] };
+    opslag.werkBij(c.id, { dossier });
+    /* DE NAAM VAN HET BESTAND GAAT NIET NAAR HET LOGBOEK. Een bestandsnaam van
+       een aanvrager draagt vaak zijn eigen naam of adres. */
+    logger('een aanvrager heeft een document aangeleverd', {
+      rapport_id: c.id, nummer: regel.nummer, soort: regel.soort, bytes: regel.bytes,
+    });
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.status(201).json({
+      ok: true,
+      rapport_id: c.id,
+      upload: uploadlijst({ ...dossier, rapport_id: c.id }).at(-1),
+      aantal: dossier.uploads.length,
+      max_aantal: MAX_UPLOADS_PER_RAPPORT,
+    });
+  });
+
+  /* ------------------- GET /r/:id/upload/:nummer — het eigen document terug */
+  uitgifte.get('/r/:id/upload/:nummer', (req, res) => {
+    const c = vervolgcontext(req, res);
+    if (!c) return undefined;
+    const nummer = Number(req.params.nummer);
+    const regel = (c.dossier.uploads || []).find((u) => u.nummer === nummer);
+    /* HETZELFDE ANTWOORD VOOR "BESTAAT NIET" EN "NIET VAN U". Wie de
+       ondertekende verwijzing van deze rapportage heeft, kan uitsluitend de
+       documenten van DEZE rapportage zien; een nummer dat hier niet staat, is
+       niet gevonden — ook als het bij een andere rapportage wel bestaat. */
+    if (!regel) return res.status(404).json({ ok: false, fout: 'niet_gevonden' });
+    const bytes = opslag.leesUpload(c.id, nummer, regel.extensie);
+    if (!bytes) return res.status(404).json({ ok: false, fout: 'niet_gevonden' });
+
+    /* DE INHOUDSSOORT KOMT UIT DE KEURING EN NOOIT UIT HET VERZOEK, en het
+       document gaat als BIJLAGE naar buiten met een naam van de server.
+       `nosniff` erbij: zonder die kopregel mag een browser de soort zelf
+       raden, en dan is een geweigerde soort alsnog uitvoerbaar. */
+    res.setHeader('Content-Type', regel.soort);
+    res.setHeader('Content-Disposition', `attachment; filename="${regel.bestand}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    return res.send(bytes);
   });
 
   /**

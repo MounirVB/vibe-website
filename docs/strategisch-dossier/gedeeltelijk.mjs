@@ -313,10 +313,25 @@ export const CLASSIFICATIE = {
       + 'draait nog niet bestaat',
   },
   'SEC-03': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'één van de veertien punten is niet gerepareerd en staat als open bevinding in '
-      + 'reviewbevindingen.md',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond hier zei "één van de veertien punten is niet gerepareerd en '
+      + 'staat als open bevinding in reviewbevindingen.md", en die bewering is op twee manieren '
+      + 'WEERLEGD. Het bedoelde punt is bevinding 8c — /api/intern/rapportage/toestand met een '
+      + 'eigen zwakkere grendel — en die route hangt op de CODE gemeten achter de gedeelde '
+      + 'sleutelgrendel(); reviewbevindingen.md noemt 8c zelf bij de HERSTELDE bevindingen. En de '
+      + 'veertien punten dragen alle veertien een negatieve proef. Wat er WEL openstond, is door '
+      + 'adversarieel meten gevonden in plaats van door het bewijsveld te lezen: de '
+      + 'productieserver gaf op GET /r/%ZZ een HTML-stacktrace met absolute paden. Dat is '
+      + 'gerepareerd met api/rapport/foutmuur.js.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'api/test/sec47-adversarieel.test.mjs gedraaid op 5 december (42/42 groen, '
+      + 'inclusief de suite die de veertien punten uit de opdracht leest en per punt een proef '
+      + 'eist); de grendel van /api/intern/rapportage/toestand gelezen in api/server.js en '
+      + 'nagemeten over HTTP (geen sleutel 401, foute sleutel van juiste lengte 401, juiste '
+      + 'sleutel 200); het nieuwe lek gemeten met een eigen verkenningsscript tegen de echte '
+      + 'server en vastgelegd in api/test/sec47-foutmuur.test.mjs (26/26 met de reparatie, 15/26 '
+      + 'zonder)',
   },
   /* TWEE VAN DE DRIE GENOEMDE VOORZIENINGEN BESTAAN WEL, en dat is nagemeten en
      niet nagelezen. De oude grond noemde gegevensinzage, pseudonimisering en
@@ -331,18 +346,32 @@ export const CLASSIFICATIE = {
          was verouderd.
      Wat van de drie overblijft is VEILIGE UPLOADS. */
   'SEC-04': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'van de elf voorzieningen van §46 ontbreken er NA METING nog twee en niet drie: veilige '
-      + 'uploads, en de vaststelling van het conceptbeleid (V11 punt 1, een directiehandeling). '
-      + 'Gegevensinzage bestaat (GET /r/:id/inzage) en pseudonimisering bestaat: de pseudonieme '
-      + 'aanvragerssleutel wordt bij het aanmaken vastgelegd, waardoor verwijdering op '
-      + 'e-mailadres uitvoerbaar is. V11 punt 2 — de verwijzing dezelfde instelbare bron geven als '
-      + 'de data — is op 5 december 2026 zelf besloten en gebouwd.',
+    reden: null,
+    /* TWEE PAKKETTEN SCHREVEN HIER TEGENGESTELD, en dat is bij de samenvoeging
+       beslecht door te METEN. Het ene schreef dat er na meting nog TWEE
+       voorzieningen ontbraken — veilige uploads en de vaststelling — het andere
+       dat alle elf bestaan. Nagemeten op de samengevoegde boom:
+       `api/rapport/uploads.js` bestaat (11.706 bytes) met
+       `api/test/sec46-uploads.test.mjs` ernaast, en SEC-04 staat in het
+       register op LOKAAL_OPERATIONEEL. Het pakket dat de uploads BOUWDE heeft
+       dus recht; het andere schreef zijn grond voordat die bouw landde. */
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De grond hier noemde drie ontbrekende voorzieningen van §46 — '
+      + 'gegevensinzage, pseudonimisering en veilige uploads. Nagemeten: de eerste twee waren die '
+      + 'dag al AANWEZIG EN AANGESLOTEN, en de derde is die dag gebouwd. Alle elf technische '
+      + 'voorzieningen van §46 bestaan dus. Wat overblijft is het CONCEPTBELEID, en dat is geen '
+      + 'gedeeltelijke implementatie maar een vaststelling door de directie: het staat als V11 in '
+      + 'docs/RELEASE-VOORWAARDEN.md en het acceptatiecriterium van dit requirement verbiedt '
+      + 'letterlijk een definitief juridisch besluit namens de directie. Een reden in dit register '
+      + 'zou werk laten zien dat hier niet hoort te gebeuren.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'api/test/aanvragersleutel-bij-aanmaken.test.mjs 15/15 op 5 december (de sleutel '
-      + 'staat in de meta, het e-mailadres niet in de bytes, vindVoorSleutel vindt beide '
-      + 'rapportages en verwijderVoorSleutel ruimt ze op); '
-      + 'scripts/qa/privacy/test/bewaarbeleid.test.mjs 53/53',
+    hoe_gemeten: 'gegevensinzage gemeten als route GET /r/:id/inzage in api/server.js met '
+      + 'api/test/privacy-doelbinding-en-inzage.test.mjs 36/36 groen; pseudonimisering gemeten als '
+      + 'de aanroep noteerAanvragerSleutel() op api/rapport/index.js:323 met '
+      + 'api/test/aanvragersleutel-bij-aanmaken.test.mjs groen; veilige uploads gebouwd in '
+      + 'api/rapport/uploads.js plus de opslag- en routehelft, met api/test/sec46-uploads.test.mjs '
+      + '36/36 groen en twee tegenproeven (33/36 en 31/36). V11 gelezen op 5 december en nog '
+      + 'steeds niet vastgesteld.',
   },
   'INT-04': {
     reden: 'EXTERNE_TOEGANG',

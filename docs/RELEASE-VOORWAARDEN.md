@@ -448,6 +448,13 @@ twee niet uiteenlopen.
 
 ## V7 · Een beheersleutel staat in de historie van commit `23def60` — BLOKKEREND
 
+> **NAGEMETEN OP 5 DECEMBER 2026, en de stand is ongewijzigd BLOKKEREND voor
+> een push.** Wat er wél is veranderd: er is nu een schone releasebranch die
+> deze voorwaarde omzeilt zonder iets te vernietigen, en de twee
+> inhoudstreffers die hieronder bij "wat dit runbook met opzet NIET doet"
+> stonden, zijn beoordeeld. Zie *De meting van 5 december* onderaan deze
+> voorwaarde.
+
 ### Wat er is gemeten
 
 Een `git add -A` in deze ronde heeft een beheersleutel en 243 andere bestanden
@@ -485,6 +492,85 @@ git show --stat 23def60 | head
 
 Rouleren is de terugval én de voorkeursweg. Een herschreven historie zonder
 rotatie laat de sleutel geldig.
+
+### DE METING VAN 5 DECEMBER 2026
+
+> **DEZE SECTIE STAAT MET OPZET VÓÓR HET RUNBOOK EN NIET ERIN.**
+> `scripts/release/rotatie.mjs` leest het runbookblok vanaf zijn eigen kop, en
+> eist dat ELK repositorypad daarbinnen de sleutel `RAPPORT_BEHEER_SLEUTEL`
+> werkelijk leest — anders zet een pad in het runbook een lezer bij een rotatie
+> op een dwaalspoor. Mijn eerste versie zette deze meting ONDER het runbook; de
+> poort ging daarop rood met *"overbodige paden:
+> scripts/release/historieregister.mjs"*, en dat was terecht, want dat bestand
+> leest die sleutel niet. De poort deed precies zijn werk, dus is de tekst
+> verplaatst en niet de poort verruimd.
+>
+> **EN DAARNA GING ZIJ NÓG EEN KEER ROOD, op een subtielere manier.** Deze
+> aantekening noemde de kop van het runbook LETTERLIJK, tussen accenten. De
+> poort zoekt die kop met `indexOf`, dus begon het "runbookblok" bij mijn eigen
+> aantekening — zeven regels boven de echte kop — en nam de paden daaruit mee.
+> Een poort die zijn eigen beschrijving leest, meet niets; dat is in deze
+> repository twaalf keer de oorzaak geweest. De kop staat hier daarom in woorden
+> en niet als citaat.
+
+**Stap 1 van het runbook is uitgevoerd.** `node scripts/release/secretaudit.mjs`,
+sectie 1:
+
+```
+beheersleutelbestand
+  pad            uitvoer/browserreizen/opslag/beheersleutel.txt
+  toegevoegd in  23def6058d22
+  nu getrackt    nee
+  nu op schijf   nee
+  genegeerd      ja
+  op remote tak  NEE — alleen lokaal
+  in origin/main nee
+  lokale takken  45
+  HEAD staat     230 commits voor op origin/main
+```
+
+Apart nagemeten, en met een CONTROLEPROEF erbij omdat een lege uitslag ook
+"er zijn geen remote refs" kan betekenen:
+
+```
+git for-each-ref refs/remotes/ | wc -l      -> 76 remote refs aanwezig
+git branch -r --contains 23def60            -> leeg
+git branch -r --contains a0534318           -> origin/main   (de controleproef)
+git merge-base --is-ancestor 23def60 origin/main -> geen voorouder
+```
+
+Zonder die controleproef op `a0534318` zou "leeg" niet te onderscheiden zijn
+van "niet gemeten". De remote is `https://github.com/MounirVB/vibe-website.git`.
+
+**CONCLUSIE: de sleutel is niet openbaar.** Rotatie is daarmee een
+voorzorgsmaatregel en geen onmiddellijke productievoorwaarde — precies het
+onderscheid dat stap 1 moet maken. Wat blokkerend blijft, is de PUSH: één push
+van een tak die `23def60` bevat, maakt de sleutel onmiddellijk openbaar, en
+`.github/workflows/poort.yml` zegt over deze repository dat zij publiek is.
+
+**Het runbook is compleet.** `node scripts/release/rotatie.mjs` →
+`UITSLAG = RUNBOOK COMPLEET`: 5 lezers van de sleutel in de code, alle vijf in
+stap 4, plus 1 lezer buiten de lijst met zijn reden (een toets die zijn eigen
+synthetische waarde zet), en alle negen stappen aanwezig.
+
+**De twee inhoudstreffers zijn beoordeeld.** De regel hierboven noemt "de twee
+verbindingsvormen in oudere intelligence-toetsfixtures". Die stonden sinds hun
+ontdekking OPEN, en zij konden niet anders: de vrijgavemarkering van
+`secretaudit.mjs` staat IN de regel, en een regel in de historie is
+onveranderlijk. `scripts/release/historieregister.mjs` is daarom de plek
+geworden waar een oordeel over een historische blob landt — per combinatie van
+commit, pad en soort, met de grond en met hoe het is gemeten. Beide zijn
+**SYNTHETISCH**: het zijn fixtures die bewijzen dat een wachtwoord in een
+logregel wordt afgeschermd. `node scripts/release/historieoordeel.mjs` →
+`ELKE HISTORIETREFFER IS BEOORDEELD — geen rotatie nodig`.
+
+**En er is nu een weg om deze voorwaarde te omzeilen zonder iets te
+vernietigen.** `node scripts/release/schonebranch.mjs` bouwt een WORTELCOMMIT
+zonder ouder uit de §45-classificatie. Geen ouder betekent geen voorouders, dus
+`23def60` is daar geen voorouder — gemeten, controle 4 en 5. De
+ontwikkelhistorie blijft volledig intact op de ontwikkelbranch. Dat is weg 3
+naast de twee hieronder, en de enige die geen expliciete opdracht tot
+vernietiging vraagt.
 
 ### ROTATIE-RUNBOOK — zeven stappen, met per stap de controle
 
@@ -597,6 +683,9 @@ dat `dev-server.mjs` buiten de boom schrijft, mag weg.
   `secretaudit.mjs` apart meldt. Een rotatie van alles tegelijk maakt stap 6
   onmeetbaar, want dan is niet te zien welke sleutel een 401 veroorzaakte.
 - **Het voert niets uit.** Elke stap vraagt een expliciete opdracht.
+
+---
+
 
 ---
 
@@ -1058,6 +1147,20 @@ persoonsgegeven. Plus één absoluut `/Users/…`-pad met een gebruikersnaam.
 staat uitsluitend op de lokale ontwikkelbranch en op de worktrees van de
 agents.
 
+**Nagemeten op 5 december 2026, met de controleproef erbij.** Een lege uitslag
+van `git branch -r --contains` kan ook betekenen dat er geen remote refs
+bestaan; dat onderscheid is nu gemeten:
+
+```
+git for-each-ref refs/remotes/ | wc -l            -> 76 remote refs aanwezig
+git branch -r --contains 1a48485                  -> leeg
+git branch -r --contains a0534318                 -> origin/main  (controleproef)
+git merge-base --is-ancestor 1a48485 origin/main  -> geen voorouder
+git log -1 --format=%an 1a48485                   -> Claude, 4 dec 2026 00:05
+git show --stat 1a48485                           -> 403 bestanden, waarvan
+                                                     398 PNG's
+```
+
 ### Hoe het is ontstaan, en waarom dat hier staat
 
 Dit is mijn eigen fout als integratieverantwoordelijke, en zij hoort opgeschreven
@@ -1091,15 +1194,34 @@ de hele historie, want die zou hier opnieuw te duur en te luidruchtig zijn.
 Het blokkeert een **push**, net als V7. Het blokkeert dit pakket niet: de ZIP
 wordt uit de boom van de definitieve commit gebouwd en die is schoon.
 
-### Wat er moet gebeuren — niet door mij uitgevoerd
+### Wat er moet gebeuren — weg 1 is op 5 december 2026 GEBOUWD
 
 Dezelfde keuze als bij V7, en om dezelfde reden gecombineerd:
 
 1. **Een schone releasebranch** zonder `1a48485` en zonder `23def60`. Dat is de
    weg die §20 aanwijst en die geen bestaande historie herschrijft.
+   **DEZE WEG BESTAAT NU ALS GEREEDSCHAP.** `scripts/release/schonebranch.mjs`
+   bouwt een WORTELCOMMIT zonder ouder uit de §45-classificatie. Gemeten op
+   basis `625ffb75`: 2.833 gevolgde bestanden in, 2.212 mee, **621 niet mee**
+   (606 interne onderzoeksdossiers, 11 vertrouwelijke prijsconfiguratie, 3
+   operationele infrastructuur, 1 beveiligingsdocumentatie), 0 onbeoordeeld.
+   Zes controles op de gebouwde commit, 6/6 GOED, waaronder:
+
+   ```
+   commit 23def60 (V7) en 1a48485 (V12) zijn geen voorouder
+     23def60=GEEN_VOOROUDER, 1a48485=GEEN_VOOROUDER
+   de commit is een WORTELcommit — nul ouders, dus nul voorouders
+     0 ouder(s)
+   ```
+
+   Een `git switch -c` vanaf HEAD zou die twee commits WEL meenemen — zij zijn
+   voorouders. Dat is het hele verschil, en het is de reden dat het een
+   wortelcommit is.
 2. **Of de historie herschrijven** op de ontwikkelbranch. Dat is onomkeerbaar,
    het vraagt een expliciete opdracht, en er werken op deze machine tientallen
-   worktrees van deze repository — die dragen de commit óók.
+   worktrees van deze repository — die dragen de commit óók. **Na weg 1 is deze
+   weg niet meer nodig**, en de order verbiedt haar zonder afzonderlijke
+   goedkeuring.
 
 ### Controle na de wijziging
 
