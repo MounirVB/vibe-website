@@ -1,0 +1,455 @@
+{
+  "gemeten_op": "2026-12-05",
+  "gemeten_met": "scripts/release/infrastructuur.mjs --meet",
+  "toelichting": "Uitsluitend leescommando's. Van omgevingsvariabelen staan ALLEEN namen in dit bestand.",
+  "railway": {
+    "gemeten": true,
+    "waarom": null,
+    "ingelogd": true,
+    "project": "authentic-eagerness",
+    "project_id": "7c8d796e-bf0a-4ee5-88c8-6bcfa1b5c10a",
+    "omgevingen": [
+      "production"
+    ]
+  },
+  "diensten": [
+    {
+      "naam": "vibe-intel-worker",
+      "bron": {
+        "soort": "repo",
+        "waarde": "MounirVB/vibe-website"
+      },
+      "startcommando": "npm run worker",
+      "replicas": 1,
+      "cron": null,
+      "volgende_cronrun": null,
+      "dienstdomeinen": [],
+      "eigen_domeinen": [],
+      "laatste_uitrol": {
+        "stand": "SUCCESS",
+        "op": "2026-12-04T00:38:18.508Z",
+        "commit": "a0534318735ccff3c6538222391c8f8c72ffc03d",
+        "tak": "main"
+      },
+      "actieve_uitrollen": 1,
+      "tracing": false,
+      "auto_instrumentatie": false,
+      "variabelen": {
+        "gemeten": true,
+        "waarom": null,
+        "namen": [
+          "INTEL_DB_APP_ROL",
+          "INTEL_DB_ONDERHOUD_ROL",
+          "INTEL_DB_URL",
+          "INTEL_GCS_BUCKET",
+          "INTEL_GCS_SLEUTEL",
+          "INTEL_GSC_SITE_URL",
+          "INTEL_LOG_NIVEAU",
+          "INTEL_MAIL_ACTIEF",
+          "INTEL_MAIL_AFZENDER",
+          "INTEL_MAIL_ONTVANGER",
+          "INTEL_NETWERK_TOEGESTAAN",
+          "INTEL_OMGEVING",
+          "INTEL_ORGANISATIE",
+          "INTEL_SITE_BASIS_URL",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_VIBE_INTEL_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_URL",
+          "RESEND_API_KEY"
+        ]
+      }
+    },
+    {
+      "naam": "vibe-website-api",
+      "bron": {
+        "soort": "repo",
+        "waarde": "MounirVB/vibe-website"
+      },
+      "startcommando": null,
+      "replicas": null,
+      "cron": null,
+      "volgende_cronrun": null,
+      "dienstdomeinen": [
+        {
+          "domein": "vibe-website-api-production.up.railway.app",
+          "poort": null
+        }
+      ],
+      "eigen_domeinen": [],
+      "laatste_uitrol": {
+        "stand": "SUCCESS",
+        "op": "2026-12-04T00:38:18.509Z",
+        "commit": "a0534318735ccff3c6538222391c8f8c72ffc03d",
+        "tak": "main"
+      },
+      "actieve_uitrollen": 1,
+      "tracing": false,
+      "auto_instrumentatie": false,
+      "variabelen": {
+        "gemeten": true,
+        "waarom": null,
+        "namen": [
+          "APP_ORIGIN",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_PUBLIC_DOMAIN",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_VIBE_INTEL_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_URL",
+          "RAILWAY_STATIC_URL",
+          "RESEND_API_KEY"
+        ]
+      }
+    },
+    {
+      "naam": "vibe-intel-api",
+      "bron": {
+        "soort": "repo",
+        "waarde": "MounirVB/vibe-website"
+      },
+      "startcommando": "npm run dashboard",
+      "replicas": 1,
+      "cron": null,
+      "volgende_cronrun": null,
+      "dienstdomeinen": [
+        {
+          "domein": "vibe-intel-api-production.up.railway.app",
+          "poort": 8080
+        }
+      ],
+      "eigen_domeinen": [],
+      "laatste_uitrol": {
+        "stand": "SUCCESS",
+        "op": "2026-12-04T00:38:18.508Z",
+        "commit": "a0534318735ccff3c6538222391c8f8c72ffc03d",
+        "tak": "main"
+      },
+      "actieve_uitrollen": 1,
+      "tracing": false,
+      "auto_instrumentatie": false,
+      "variabelen": {
+        "gemeten": true,
+        "waarom": null,
+        "namen": [
+          "INTEL_DASHBOARD_ACHTER_TLS_PROXY",
+          "INTEL_DASHBOARD_BIND",
+          "INTEL_DASHBOARD_POORT",
+          "INTEL_DB_APP_ROL",
+          "INTEL_DB_ONDERHOUD_ROL",
+          "INTEL_DB_URL",
+          "INTEL_LOG_NIVEAU",
+          "INTEL_NETWERK_TOEGESTAAN",
+          "INTEL_OIDC_AUDIENCE",
+          "INTEL_OMGEVING",
+          "INTEL_ORGANISATIE",
+          "INTEL_SESSIE_GEHEIM",
+          "INTEL_SITE_BASIS_URL",
+          "INTEL_UITGIFTE_REPOSITORY",
+          "INTEL_UITGIFTE_WORKFLOW",
+          "PORT",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_PUBLIC_DOMAIN",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_VIBE_INTEL_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_URL",
+          "RAILWAY_STATIC_URL"
+        ]
+      }
+    },
+    {
+      "naam": "Postgres",
+      "bron": {
+        "soort": "image",
+        "waarde": "ghcr.io/railwayapp-templates/postgres-ssl:17"
+      },
+      "startcommando": null,
+      "replicas": 1,
+      "cron": null,
+      "volgende_cronrun": null,
+      "dienstdomeinen": [],
+      "eigen_domeinen": [],
+      "laatste_uitrol": {
+        "stand": "SUCCESS",
+        "op": "2026-10-10T11:34:03.862Z",
+        "commit": null,
+        "tak": null
+      },
+      "actieve_uitrollen": 1,
+      "tracing": false,
+      "auto_instrumentatie": false,
+      "variabelen": {
+        "gemeten": true,
+        "waarom": null,
+        "namen": [
+          "DATABASE_URL",
+          "PGDATA",
+          "PGDATABASE",
+          "PGHOST",
+          "PGPASSWORD",
+          "PGPORT",
+          "PGUSER",
+          "POSTGRES_DB",
+          "POSTGRES_PASSWORD",
+          "POSTGRES_USER",
+          "RAILWAY_DEPLOYMENT_DRAINING_SECONDS",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_VIBE_INTEL_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_URL",
+          "RAILWAY_VOLUME_ID",
+          "RAILWAY_VOLUME_MOUNT_PATH",
+          "RAILWAY_VOLUME_NAME",
+          "SSL_CERT_DAYS"
+        ]
+      }
+    },
+    {
+      "naam": "vibe-intel-planner",
+      "bron": {
+        "soort": "repo",
+        "waarde": "MounirVB/vibe-website"
+      },
+      "startcommando": "npm run planner",
+      "replicas": 1,
+      "cron": "0 * * * *",
+      "volgende_cronrun": "2026-12-05T21:00:00Z",
+      "dienstdomeinen": [],
+      "eigen_domeinen": [],
+      "laatste_uitrol": {
+        "stand": "SUCCESS",
+        "op": "2026-12-04T00:38:18.508Z",
+        "commit": "a0534318735ccff3c6538222391c8f8c72ffc03d",
+        "tak": "main"
+      },
+      "actieve_uitrollen": 1,
+      "tracing": false,
+      "auto_instrumentatie": false,
+      "variabelen": {
+        "gemeten": true,
+        "waarom": null,
+        "namen": [
+          "INTEL_DB_APP_ROL",
+          "INTEL_DB_ONDERHOUD_ROL",
+          "INTEL_DB_URL",
+          "INTEL_LOG_NIVEAU",
+          "INTEL_NETWERK_TOEGESTAAN",
+          "INTEL_OMGEVING",
+          "INTEL_ORGANISATIE",
+          "INTEL_SITE_BASIS_URL",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_VIBE_INTEL_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_URL"
+        ]
+      }
+    },
+    {
+      "naam": "vibe-website",
+      "bron": {
+        "soort": "repo",
+        "waarde": "MounirVB/vibe-website"
+      },
+      "startcommando": null,
+      "replicas": null,
+      "cron": null,
+      "volgende_cronrun": null,
+      "dienstdomeinen": [
+        {
+          "domein": "vibe-website-production.up.railway.app",
+          "poort": 8080
+        }
+      ],
+      "eigen_domeinen": [
+        {
+          "domein": "www.vibeenergy.nl",
+          "poort": 8080
+        }
+      ],
+      "laatste_uitrol": {
+        "stand": "SUCCESS",
+        "op": "2026-12-04T00:38:18.509Z",
+        "commit": "a0534318735ccff3c6538222391c8f8c72ffc03d",
+        "tak": "main"
+      },
+      "actieve_uitrollen": 1,
+      "tracing": false,
+      "auto_instrumentatie": false,
+      "variabelen": {
+        "gemeten": true,
+        "waarom": null,
+        "namen": [
+          "RAILPACK_PROVIDERS",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_PUBLIC_DOMAIN",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_VIBE_INTEL_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
+          "RAILWAY_SERVICE_VIBE_WEBSITE_URL",
+          "RAILWAY_STATIC_URL"
+        ]
+      }
+    }
+  ],
+  "volumes": {
+    "gemeten": true,
+    "waarom": null,
+    "regels": [
+      "Volume: postgres-volume",
+      "Attached to: Postgres",
+      "Mount path: /var/lib/postgresql/data",
+      "Storage used: 372MB/5000MB",
+      "Status: Ready"
+    ]
+  },
+  "backup": {
+    "gemeten": true,
+    "waarom": null,
+    "pitr": "off",
+    "archiefbucket": "not connected",
+    "ha": "no",
+    "dienst": "Postgres"
+  },
+  "http": [
+    {
+      "waarvoor": "publieke API · gezondheid",
+      "url": "https://vibe-website-api-production.up.railway.app/health",
+      "methode": "GET",
+      "verwacht": [
+        200
+      ],
+      "betekenis": "de dienst antwoordt",
+      "gemeten": true,
+      "status": 200,
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "waarvoor": "publieke API · aanvraagroute (kwalificatie)",
+      "url": "https://vibe-website-api-production.up.railway.app/api/public/site/kwalificatie",
+      "methode": "GET",
+      "verwacht": [
+        200
+      ],
+      "betekenis": "de aanvraagroute van de acquisitiemotor is uitgerold",
+      "gemeten": true,
+      "status": 404,
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "waarvoor": "publieke API · interne toestandsroute",
+      "url": "https://vibe-website-api-production.up.railway.app/api/intern/rapportage/toestand",
+      "methode": "GET",
+      "verwacht": [
+        401,
+        403,
+        503
+      ],
+      "betekenis": "de interne route bestaat en weigert zonder sleutel; 404 betekent dat zij niet is uitgerold",
+      "gemeten": true,
+      "status": 404,
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "waarvoor": "website",
+      "url": "https://www.vibeenergy.nl/",
+      "methode": "GET",
+      "verwacht": [
+        200
+      ],
+      "betekenis": "de statische site staat op het eigen domein",
+      "gemeten": true,
+      "status": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "waarvoor": "intelligence-API · inlogdoorverwijzing",
+      "url": "https://vibe-intel-api-production.up.railway.app/",
+      "methode": "GET",
+      "verwacht": [
+        302,
+        200
+      ],
+      "betekenis": "het beveiligde dashboard antwoordt en stuurt door naar de inlog",
+      "gemeten": true,
+      "status": 302,
+      "type": "text/plain; charset=utf-8"
+    },
+    {
+      "waarvoor": "CRM · leadroute van het dashboard",
+      "url": "https://dashboard.vibeenergy.nl/api/public/site/lead",
+      "methode": "GET",
+      "verwacht": [
+        405
+      ],
+      "betekenis": "de leadroute bestaat en neemt alleen POST aan — 404 zou betekenen dat zij er niet is",
+      "gemeten": true,
+      "status": 405,
+      "type": null
+    }
+  ],
+  "google_toegang": {
+    "gemeten_op": "2026-12-05",
+    "sleutel_aanwezig": true,
+    "site_url_aanwezig": true,
+    "json_leesbaar": true,
+    "gcp_project": "vibe-energy-509410",
+    "dienstaccount_domein": "vibe-energy-509410.iam.gserviceaccount.com",
+    "gsc": {
+      "token_status": 200,
+      "sites_status": 200,
+      "properties": [
+        {
+          "property": "sc-domain:vibeenergy.nl",
+          "machtiging": "siteFullUser"
+        }
+      ],
+      "reden": null
+    },
+    "ga4": {
+      "token_status": 200,
+      "accountsummaries_status": 403,
+      "aantal_accounts": null,
+      "reden": "Google Analytics Admin API has not been used in project 982954656950 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/analyticsadmin.googleapis.com/overview?project=982954656950 then retry. If you enabled this API recently, wait a few minutes for the act"
+    }
+  }
+}

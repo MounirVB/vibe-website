@@ -1293,7 +1293,143 @@ export const REQUIREMENTS = [
     review: null,
     review_aanduiding: 'geen apart reviewverslag: `node scripts/release/deploymentplan.mjs` geeft de stand per onderdeel en `--manifest` de servicedefinitie, met twee toetsbestanden ernaast',
     afhankelijk: ['PROD-03', 'PROD-04'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'GEMETEN OP 2026-12-05 met `node scripts/release/deploymentplan.mjs` (exitcode 0): 16 onderdelen uit §59, 13 VOORBEREID en 3 NIET VOORBEREID, elk met een pad dat bestaat. VOORBEREID zijn websitebuild (provider staticfile met de repowortel als webroot, exclude-lijst tegen de publieke allowlist), API (root, installeer- en startcommando, insluitlijst en schrijfdoelen in het machineleesbare bouwcontract), database (postgresql-client-17 in de deploystap, 60 SQL-migraties op schema intel, INTEL_DB_URL uit de omgeving), migraties, queue (in het API-proces, grens uit RAPPORT_GELIJKTIJDIG, met opzet geen externe queue), opslag (buiten de repository via RAPPORT_OPSLAG, met .gitignore als derde vangnet), e-mail en CRM (beide standaard in TESTMODUS), secrets (elke sleutel uit de omgeving zonder terugval op een vaste waarde, plus een rotatierunbook dat tegen de code wordt gemeten), logging, back-ups, herstel en rollback. NIET VOORBEREID zijn scheduler en workers — voor geen van beide bestaat een servicedefinitie die hen als eigen proces uitrolt; railpack.json draagt provider "staticfile" met 20 excluderegels en geen enkele dienst — en monitoring, waarvoor er geen externe monitor en geen alarmbestemming is. DE SERVICEDEFINITIE die er WEL is, is gemeten: dienst vibe-acquisitie-api, root ".", `npm ci --prefix api`, `node api/server.js`, gezondheid /health, 20 insluitregels en 27 omgevingsvariabelen. ER IS NIETS UITGEROLD en railpack.json is niet gewijzigd; §59 vraagt voorbereiden en de uitrol valt onder §5. TOETSEN: scripts/release/test/deploymentplan.test.mjs 25/25 en scripts/release/test/manifestcontrole.test.mjs 11/11',
+    bewijs: 'HERMETEN OP 2026-12-05 TEGEN DE ECHTE INFRASTRUCTUUR, en twee van de drie gronden onder '
+      + 'het vorige bewijsveld bleken ONJUIST. Dat veld zei dat scheduler en workers NIET voorbereid '
+      + 'waren omdat er "geen servicedefinitie bestaat die hen als eigen proces uitrolt" en omdat '
+      + '"welke host hen draait en met welk interval een uitrolbesluit is". Gemeten met '
+      + '`node scripts/release/infrastructuur.mjs` (read-only, momentopname in '
+      + 'data/infrastructuur/railway-productie.json): het Railway-project authentic-eagerness draagt '
+      + 'ZES diensten, waaronder een CRON-dienst vibe-intel-planner met schema `0 * * * *`, 1 replica '
+      + 'en stand SUCCESS, en een eigen worker-dienst vibe-intel-worker met `npm run worker`, 1 '
+      + 'replica en stand SUCCESS. Host en interval zijn dus geen open besluit maar een draaiende '
+      + 'instelling, en §9 van de vierde opdracht geeft de resterende capaciteitskeuze expliciet weg. '
+      + 'De schedulerdefinitie voor de acquisitiemotor is daarmee VOORBEREID naar datzelfde patroon '
+      + '(start `node scripts/sync/scheduler/cli.mjs cyclus`, cron `0 * * * *`, 1 instantie, '
+      + 'SYNC_WERKMAP op een volume) en de workerpost is gedekt door twee gemeten feiten: de '
+      + 'intelligence-worker draait al als eigen dienst, en de acquisitiemotor heeft met OPZET geen '
+      + 'aparte worker omdat de rapportagewachtrij in het API-proces zit. Gemeten uitslag nu: 16 '
+      + 'onderdelen uit §59, 15 VOORBEREID en 1 NIET VOORBEREID, elk pad bestaat en elk startcommando '
+      + 'wijst naar een bestaand bestand. HET ENE NIET-VOORBEREIDE ONDERDEEL IS MONITORING, en ook '
+      + 'daar is de oude grond onjuist: die zei dat er geen alarmbestemming bestaat buiten deze '
+      + 'repository. Gemeten: RESEND_API_KEY staat gezet op twee diensten en INTEL_MAIL_AFZENDER plus '
+      + 'INTEL_MAIL_ONTVANGER op vibe-intel-worker — de bestemming IS er. Wat ontbreekt is een '
+      + 'alarmPAD in de acquisitiemotor zelf, en dat is een ontbrekende LOKALE implementatie in api/ '
+      + 'en geen uitrolbesluit. De tweede helft van de oude schedulergrond was al verjaard: bevinding '
+      + '21 staat in scripts/qa/kritieke-bevindingen.json op OPGELOST. ER IS NIETS UITGEROLD en '
+      + 'railpack.json is niet gewijzigd. TOETSEN: scripts/release/test/deploymentplan.test.mjs 27/27 '
+      + '(twee nieuwe: elk startcommando wijst naar een bestaand bestand, en een cron-dienst draagt '
+      + 'vijf velden) en scripts/release/test/manifestcontrole.test.mjs 11/11. DE OUDE TOETS DIE DE '
+      + 'DRIE NAMEN VASTPINDE (`deepEqual(niet, [Monitoring, Scheduler, Workers])`) hield deze '
+      + 'reparatie tegen en is vervangen door de eigenschap: minstens één onderdeel draagt een reden '
+      + 'in plaats van een vinkje, en geen enkel niet-voorbereid onderdeel staat zonder reden',
+  },
+  {
+    /* ========================================================================
+       §23 VAN DE VIERDE OPDRACHT HAD GEEN REQUIREMENT, EN DAT IS HETZELFDE GAT
+       WAARVOOR DE DEKKINGSPOORT IS GEMAAKT.
+       ------------------------------------------------------------------------
+       PROD-06 dekt §59 van de EERSTE opdracht: deploymentvoorbereiding per
+       onderdeel. §23 van de vierde vraagt iets anders en scherper — één
+       centrale GECONTROLEERDE productieconfiguratie, met validatie VÓÓR
+       activering, ontbrekende waarden EXACT benoemd, en twee verboden die
+       toetsbaar zijn: geen stille fallbacks naar testconfiguraties en geen
+       testprijzen, testklanten of testmailadressen in productie.
+       ==================================================================== */
+    id: 'CFG-01', herkomst: 'FA §23 + §9', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Eén centrale gecontroleerde productieconfiguratie voor de zeventien posten van §23, met een validatie die vóór activering weigert',
+    acceptatie: 'de zeventien posten komen uit de opdracht zelf; ontbrekende waarden worden exact benoemd met post, dienst, soort en waarvoor; een testwaarde in een productieveld wordt GEWEIGERD en niet gemeld; een stille terugval naar een testconfiguratie is blokkerend; geen testprijs in het prijsregister; en elke §9-dienst draagt een conservatieve startcapaciteit met een plafond, een omgevingsvariabele en de reden voor die waarde',
+    implementatie: [
+      'scripts/release/productieconfiguratie.mjs',
+      'scripts/release/lib/opdrachtlijsten.mjs',
+      'data/infrastructuur/railway-productie.json',
+    ],
+    test: ['scripts/release/test/productieconfiguratie.test.mjs', 'scripts/release/test/opdrachtlijsten.test.mjs'],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: `node scripts/release/productieconfiguratie.mjs` geeft de stand per post, `--invullen` de exacte ontbrekende waarden en `--capaciteit` de §9-grenzen, met twee toetsbestanden ernaast',
+    afhankelijk: ['PROD-02', 'PROD-06'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'GEBOUWD EN GEMETEN OP 2026-12-05. De zeventien posten worden UIT §23 gelezen en staan '
+      + 'niet in de poort opgeschreven; elke post heeft een registerregel en het register noemt geen '
+      + 'post die §23 niet heeft. Gemeten tegen de ECHTE productieomgeving via de momentopname: 15 '
+      + 'verplichte waarden ontbreken, 0 testwaarden, 0 niet beoordeelde waarden, 3 STILLE '
+      + 'TERUGVALLEN NAAR EEN TESTCONFIGURATIE en 0 testprijzen in het prijsregister (32 posten, 0 '
+      + 'met status SYNTHETISCH). Die drie terugvallen zijn de kern van wat §23 verbiedt en zij zijn '
+      + 'alle drie gemeten in de code: CRM_MODUS niet gezet laat api/adapters/crm.js:602 op TESTMODUS '
+      + 'staan (geen enkele lead wordt vastgelegd en dat meldt niets), MAIL_MODUS niet gezet laat '
+      + 'api/adapters/mail.js:158 op TESTMODUS staan (de aanvrager krijgt nooit een rapportage), en '
+      + 'RAPPORT_OPSLAG niet gezet laat api/rapport/opslag.js in de container schrijven die bij de '
+      + 'volgende uitrol verdwijnt. DE WAARDECONTROLE IS OOK LIVE GEDRAAID, zonder één waarde af te '
+      + 'drukken: `railway run --service vibe-website-api -- node scripts/release/'
+      + 'productieconfiguratie.mjs --json` geeft APP_ORIGIN GOED, RESEND_API_KEY GOED, 0 testwaarden '
+      + 'en 24 ontbrekend op die ene dienst. §9 is doorgevoerd: alle elf diensten van §9 dragen een '
+      + 'grens met een plafond, een variabele en de gemeten reden — onder andere één replica voor de '
+      + 'publieke API omdat de tempobegrenzer zijn tellers in procesgeheugen houdt '
+      + '(api/rapport/aanvraag.js:260), en RAPPORT_GELIJKTIJDIG=2 omdat elke rapportage een eigen '
+      + 'Chrome start en de gemeten piek over de procesboom 1.210,8 MB was tegen 203,3 MB voor het '
+      + 'serverproces alleen. TOETSEN: scripts/release/test/productieconfiguratie.test.mjs 63/63 en '
+      + 'scripts/release/test/opdrachtlijsten.test.mjs 13/13. TWEE NEGATIEVE PROEVEN, beide met hun '
+      + 'uitslag: met de testwaardedetectie uitgeschakeld (`testwaarde()` geeft altijd false) wordt '
+      + 'de suite 34/63 met 29 falend; met de labelvergelijking vervangen door een substringtoets '
+      + 'wordt zij 56/63 met 7 falend — dat laatste is precies de valse bevinding die de poort niet '
+      + 'mag maken, want attest.nl, latest.vibeenergy.nl, protest.nl en contest@vibeenergy.nl dragen '
+      + 'alle vier de letters test en zijn geen van vier een testomgeving',
+  },
+  {
+    /* ========================================================================
+       §18 EN §19 VAN DE VIERDE OPDRACHT: DE INVENTARISATIE EN DE ISOLATIE.
+       ------------------------------------------------------------------------
+       §18 vraagt read-only controles met ZES onderscheiden standen, en dat
+       onderscheid is de hele eis: "werkt niet" is geen van de zes, en het
+       verschil tussen 'configuratie ontbreekt' en 'bevoegdheid ontbreekt'
+       bepaalt of iemand iets moet invullen of iets moet toestaan.
+
+       §19 verbiedt een algemene lijst met sleutels die mogelijk nodig zijn, en
+       vraagt per afhankelijkheid zeven stappen waarvan de eerste twee een
+       METING zijn: bestaat er al toegestane toegang, en bestaat er al
+       Vibe-configuratie. Dat is hier geen proza maar een opzoeking in de
+       gemeten omgeving van de zes draaiende diensten.
+       ==================================================================== */
+    id: 'INF-01', herkomst: 'FA §18 + §19', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Read-only inventarisatie van de bestaande Vibe-infrastructuur met zes onderscheiden standen, en de zeven stappen van §19 over elke externe afhankelijkheid',
+    acceptatie: 'geen wijziging aan productie en geen secret in een uitvoer of een bestand; elke §18-controle draagt minstens één bevinding; elke bevinding draagt een stand die uit §18 komt of null met een reden; de afhankelijkhedenlijst komt uit gedeeltelijk.mjs en niet uit een tweede lijst; elke stap van §19 heeft per afhankelijkheid een antwoord; en een kanaal waarvan gemeten is dat de toegang WERKT mag geen externe blokkade blijven heten zonder het resterende lokale werk te noemen',
+    implementatie: [
+      'scripts/release/infrastructuur.mjs',
+      'scripts/release/externetoegang.mjs',
+      'data/infrastructuur/railway-productie.json',
+    ],
+    test: ['scripts/release/test/infrastructuur.test.mjs', 'scripts/release/test/externetoegang.test.mjs'],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: `node scripts/release/infrastructuur.mjs` geeft de negen controles met hun standen en `node scripts/release/externetoegang.mjs --vragen` uitsluitend de toegang die aantoonbaar ontbreekt',
+    afhankelijk: ['SEC-06'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'GEMETEN OP 2026-12-05 met uitsluitend leescommando\'s en GET-verzoeken. §18: UITSLAG = '
+      + 'INVENTARISATIE VOLLEDIG over de negen controles die uit §18 zelf worden gelezen, met 34 '
+      + 'bevindingen en ALLE ZES standen van §18 werkelijk in gebruik (0 niet gemeten zonder reden). '
+      + 'Wat de inventarisatie vond: zes Railway-diensten in project authentic-eagerness '
+      + '(vibe-website op www.vibeenergy.nl, vibe-website-api, vibe-intel-api, vibe-intel-worker, '
+      + 'CRON-dienst vibe-intel-planner met `0 * * * *`, en Postgres met volume 372MB/5000MB), vijf '
+      + 'uitgerold vanuit MounirVB/vibe-website tak main. DE ZWAARSTE BEVINDING STOND IN GEEN ENKEL '
+      + 'ANDER DOCUMENT: de publieke API is Online en geeft `GET /health` HTTP 200, maar '
+      + '`GET /api/public/site/kwalificatie` geeft HTTP 404 en de uitgerolde commit draagt onder '
+      + '`api/` vier bestanden — de hele acquisitiemotor zit niet in productie, dus de aanvraagroute '
+      + 'van §25 bestaat daar niet. Verder gemeten: point-in-time recovery OFF met archiefbucket not '
+      + 'connected (BEVOEGDHEID_ONTBREEKT, want een archiefbucket is een betaalde bestemming), '
+      + 'tracing en auto-instrumentatie UIT op alle zes diensten, en de CRM-leadroute van het '
+      + 'dashboard bereikbaar met HTTP 405 op GET — de route bestaat, neemt alleen POST aan en vraagt '
+      + 'geen credential. §19: UITSLAG = ZEVEN STAPPEN VOLLEDIG over de zes EXTERNE_TOEGANG-posten '
+      + 'die uit gedeeltelijk.mjs worden gelezen, met per kanaal een gemeten stand (6 GEEN_TOEGANG, '
+      + '1 AANWEZIG_EN_WERKEND, 1 AANWEZIG_MAAR_GEWEIGERD). DE MEETOPZET VOND DIRECT IETS: de '
+      + 'Search Console-kant van INT-05 is GEEN externe blokkade meer. Met de sleutel die al in de '
+      + 'bestaande infrastructuur staat (INTEL_GCS_SLEUTEL op vibe-intel-worker, GCP-project '
+      + 'vibe-energy-509410) geeft het JWT-token HTTP 200 en `GET /webmasters/v3/sites` HTTP 200 met '
+      + 'property sc-domain:vibeenergy.nl en machtiging siteFullUser. De GA4-kant geeft HTTP 403, '
+      + 'maar niet om een sleutel: analyticsadmin.googleapis.com staat uit in GCP-project '
+      + '982954656950. Dat is één schakelaar in een bestaand Vibe-account en precies de isolatie die '
+      + '§19 stap 7 vraagt. De meting van 1 november 2026 in de kop van '
+      + 'intelligence/src/analytics/gsc.ts (HTTP 403, API uit) is daarmee verjaard. TOETSEN: '
+      + 'scripts/release/test/infrastructuur.test.mjs 20/20 en '
+      + 'scripts/release/test/externetoegang.test.mjs 17/17, met drie negatieve proeven in de tweede: '
+      + 'het lokale vervolg bij elk werkend kanaal weghalen maakt de poort rood, het naar een '
+      + 'onbestaand pad laten wijzen ook, en een momentopname zonder Google-meting zet beide '
+      + 'INT-05-kanalen op NIET_GEMETEN in plaats van op geen toegang',
   },
   {
     id: 'PROD-07', herkomst: 'FA §24', prioriteit: PRIORITEIT.P0,
