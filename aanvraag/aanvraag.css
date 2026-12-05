@@ -201,6 +201,19 @@
 .aa-vervolg ul { margin: 0 0 1rem; padding-left: 1.25rem; }
 .aa-vervolg li { margin-bottom: .625rem; line-height: 1.55; }
 
+/* ------------------------------------------------- de vervolgstap (FA §15)
+   Dezelfde omlijning als `.aa-upload` en niet de gevulde achtergrond van
+   `.aa-vervolg`: dit blok staat NAAST het uploadblok en hoort er visueel bij.
+   Twee gevulde blokken onder elkaar lezen als twee conclusies. */
+.aa-vervolgniveau {
+  margin: 2.5rem 0 0; padding: 1.5rem; border-radius: var(--ve-r-12, 12px);
+  border: 1px solid var(--ve-hairline);
+}
+.aa-vervolgniveau h2 { margin: 0 0 .5rem; }
+.aa-vervolglijst { margin: 1rem 0 0; padding-left: 1.25rem; }
+.aa-vervolglijst li { margin-bottom: .625rem; line-height: 1.55; font-size: .9375rem; }
+.aa-vervolglijst:empty { display: none; }
+
 /* GEEN DONKERE MODUS.
    Hier stond een `prefers-color-scheme: dark`-blok. Dat sloeg in een browser
    met een donkere systeeminstelling aan terwijl de REST van de site licht
