@@ -176,7 +176,20 @@ describe('aanleveren', () => {
     const r = await stuur(vervolgpad(gereed), { sleutel: 'verzonnen_veld', waarde: 1 });
     assert.equal(r.status, 422);
     const j = await r.json();
-    assert.ok(Array.isArray(j.bekend) && j.bekend.length === GEGEVENS.length);
+    /* HET AANTAL STOND HIER VASTGEPIND OP `GEGEVENS.length`, en daarmee hield
+       deze toets de reparatie van FA §15 tegen: met de collectieve gegevensset
+       erbij kent de route de UNIE van beide sets (zie `GEGEVENSSLEUTELS` in
+       api/rapport/niveaus.js) en gaf deze regel `27 !== 17`.
+
+       WAT ER WERKELIJK MOET KLOPPEN: de weigering biedt een BRUIKBARE lijst, en
+       er is geen §8-post uit gevallen. Het aantal wordt afgedrukt, niet geëist. */
+    assert.ok(Array.isArray(j.bekend) && j.bekend.length > 0,
+      'de weigering noemt geen enkele bekende gegevenssoort');
+    const bekend = new Set(j.bekend);
+    for (const g of GEGEVENS) {
+      assert.ok(bekend.has(g.sleutel),
+        `'${g.sleutel}' uit §8 staat niet in de lijst van ${j.bekend.length} bekende soorten`);
+    }
   });
 
   test('een waarde die de validatielaag afkeurt, geeft 422 en komt niet in de opslag', async () => {

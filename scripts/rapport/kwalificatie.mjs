@@ -245,7 +245,7 @@ export const NIVEAUVEREISTEN = {
  * Een weigering is hier GEEN fout maar een antwoord: zij noemt precies welk
  * gegeven er nog moet komen, en dat is de vervolgstap.
  */
-export function beoordeelNiveau(gevraagdNiveau, { aangeleverd = [] } = {}) {
+export function beoordeelNiveau(gevraagdNiveau, { aangeleverd = [], vereisten = null } = {}) {
   /* `Number(x) || 1` maakte van elke onleesbare waarde stil niveau 1: 0, 'twee'
      en null kwamen alle drie als EERSTE_ANALYSE terug. Een niveau dat niemand
      heeft gevraagd, is geen niveau — dat hoort te weigeren, want anders levert
@@ -257,7 +257,25 @@ export function beoordeelNiveau(gevraagdNiveau, { aangeleverd = [] } = {}) {
       waarom: `'${gevraagdNiveau}' is geen bestaand rapportageniveau; bekend zijn ${Object.keys(NIVEAUVEREISTEN).join(', ')}`,
     };
   }
-  const nodig = NIVEAUVEREISTEN[n];
+  /* ==========================================================================
+     ENTITEITSSPECIFIEKE VEREISTEN — FA §15, "passende acceptatiecriteria"
+     --------------------------------------------------------------------------
+     `vereisten` is OPTIONEEL en DRIETALLIG. Wordt er niets meegegeven, dan
+     gelden de individuele vereisten hierboven, onveranderd — dat is de
+     bestaande keten en die mag door een nieuwe entiteit niet verschuiven.
+
+     WAAROM HIER EEN PARAMETER EN NIET EEN TWEEDE TABEL IN DIT BESTAND. Het
+     niveaucontract weet niets van vastgoedtypen; de entiteit komt uit
+     `VASTGOEDTYPEN` en de collectieve lijst staat in `collectief.mjs`. Zou deze
+     functie die zelf opzoeken, dan zou het niveaucontract afhankelijk worden
+     van het vastgoedtyperegister, en dan moet elke aanroeper een type kennen —
+     ook de aanroepers die er geen hebben.
+
+     EEN LEGE LIJST IS EEN GELDIGE LIJST en betekent 'dit niveau eist niets'.
+     Daarom de expliciete `Array.isArray`-toets en niet `vereisten || …`: met
+     dat laatste zou `[]` stil terugvallen op de individuele vereisten.
+     ======================================================================== */
+  const nodig = Array.isArray(vereisten) ? vereisten : NIVEAUVEREISTEN[n];
   const heeft = new Set(aangeleverd);
   const mist = nodig.filter((g) => !heeft.has(g));
   if (mist.length) {

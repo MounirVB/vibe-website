@@ -42,7 +42,7 @@
       businesscase, en dan moet navraagbaar zijn welke versie onder welk
       bedrag lag.
    ========================================================================== */
-import { stand, voortgang, valideer, GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
+import { stand, voortgang, valideer, ALLE_GEGEVENS, NIVEAU } from '../../scripts/rapport/niveaus.mjs';
 import { staatAan, weigering, vlagdefinitie } from '../../scripts/vlaggen.mjs';
 
 /* ============================================================================
@@ -61,8 +61,24 @@ import { staatAan, weigering, vlagdefinitie } from '../../scripts/vlaggen.mjs';
    lijsten lopen uiteen zodra er een gegeven bijkomt, en dan neemt de ene weg
    iets aan wat de andere weigert. `intern-niveaus.js` voert hem door, zodat
    bestaande lezers niets merken.
+
+   EN DAT IS PRECIES GEBEURD, GEMETEN OP 5 DECEMBER 2026 (FA §15). Hier stond
+   `GEGEVENS` — de zeventien INDIVIDUELE posten van §8. Met de collectieve
+   gegevensset erbij weigerden beide schrijfroutes elk collectief gegeven met
+   HTTP 422 en "'deelnemers' is geen bekende gegevenssoort", terwijl
+   `valideer()` hem wél kent. De waarschuwing in de alinea hierboven is dus
+   geen hypothese: zij is één keer in vervulling gegaan, in dezelfde ronde
+   waarin zij werd geschreven.
+
+   `ALLE_GEGEVENS` IS DE UNIE en niet de collectieve set. Een pandaanvraag kan
+   daarmee ook een collectieve sleutel AANLEVEREN; die vervult vervolgens niets,
+   want `stand()` rekent alleen met de set van de entiteit. Dat is met opzet de
+   slappere grendel van de twee: zou deze route op de entiteit filteren, dan
+   viel een correctie om op een dossier waarvan het vastgoedtype niet te lezen
+   is — en dan verliest de aanvrager zijn opgave door een leesprobleem aan onze
+   kant. De grendel die ertoe doet, zit in de niveaubepaling.
    ========================================================================== */
-export const GEGEVENSSLEUTELS = new Set(GEGEVENS.map((g) => g.sleutel));
+export const GEGEVENSSLEUTELS = new Set(ALLE_GEGEVENS.map((g) => g.sleutel));
 
 /* ============================================================================
    DE COMMERCIËLE STATUS — OVER HET GESPREK, NIET OVER DE RAPPORTAGE
@@ -476,7 +492,13 @@ export function dossierstand(dossier, { rapport = null, kwalificatie = null } = 
     rapport_id: dossier.rapport_id,
     gesprek: dossier.gesprek,
     niveau: s.hoogste_niveau,
-    niveaulabel: NIVEAULABEL[s.hoogste_niveau],
+    /* HET LABEL KOMT UIT DE STAND EN WORDT HIER NIET OPNIEUW OPGEZOCHT.
+       GEMETEN OP 5 DECEMBER 2026 (FA §15): hier stond `NIVEAULABEL[...]`, en
+       een collectief dossier op niveau 3 kreeg daarmee 'Technische en
+       financiële businesscase' in plaats van de collectieve naam die §15 zelf
+       noemt — terwijl `stand()` het juiste label al droeg. Twee bronnen voor
+       hetzelfde label, en de tweede wist niets van de entiteit. */
+    niveaulabel: s.hoogste_label,
     voortgang: vg,
     nog_nodig: s.nog_nodig,
     aanvullend: s.aanvullend,
@@ -532,7 +554,13 @@ export function publiekeStand(dossier, { rapport = null, kwalificatie = null } =
   });
   return {
     niveau: s.hoogste_niveau,
-    niveaulabel: NIVEAULABEL[s.hoogste_niveau],
+    /* HET LABEL KOMT UIT DE STAND EN WORDT HIER NIET OPNIEUW OPGEZOCHT.
+       GEMETEN OP 5 DECEMBER 2026 (FA §15): hier stond `NIVEAULABEL[...]`, en
+       een collectief dossier op niveau 3 kreeg daarmee 'Technische en
+       financiële businesscase' in plaats van de collectieve naam die §15 zelf
+       noemt — terwijl `stand()` het juiste label al droeg. Twee bronnen voor
+       hetzelfde label, en de tweede wist niets van de entiteit. */
+    niveaulabel: s.hoogste_label,
     voortgang: voortgang(s),
     /* DE VRAAGLIJST ZELF. `nog_nodig` en `aanvullend` dragen label, vorm,
        keuzes, eenheid en de reden — alles wat een formulier nodig heeft en

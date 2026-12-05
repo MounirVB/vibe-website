@@ -224,11 +224,25 @@
 
       <div class="aa-vervolg">
         <h2>Wat u hierna kunt doen</h2>
+        <!-- ================================================================
+             DE TWEEDE PUNT VOLGT DE SOORT RAPPORTAGE — §15
+
+             "Een opname op locatie. Dakconstructie, obstakels, schaduw en de
+             meterkast" is de vervolgstap van een PAND. Bij een
+             gebiedsrapportage over een bedrijventerrein of een energy hub is
+             er geen dak en geen meterkast; de vervolgstap is dan de
+             COLLECTIEVE technische analyse, en die vraagt iets anders: wie er
+             meedoen, wat de gezamenlijke piek is en of er een
+             groepstransportovereenkomst ligt. `zetVervolgtaal()` in
+             aanvraag.js zet de juiste tekst; de pandtekst staat hier als
+             uitgangspunt omdat dat de meest voorkomende reis is.
+             ================================================================ -->
         <ul>
-          <li><strong>Doorsturen.</strong> De rapportage is bedoeld om intern te delen — met uw
-            directie, uw VvE of uw vastgoedbeheerder.</li>
-          <li><strong>Een opname op locatie.</strong> Dakconstructie, obstakels, schaduw en de
-            meterkast zijn op afstand niet vast te stellen. Die opname is kosteloos.</li>
+          <li><strong>Doorsturen.</strong> <span id="vervolg-delen">De rapportage is bedoeld om
+            intern te delen — met uw directie, uw VvE of uw vastgoedbeheerder.</span></li>
+          <li><strong id="vervolg-stap-kop">Een opname op locatie.</strong>
+            <span id="vervolg-stap">Dakconstructie, obstakels, schaduw en de meterkast zijn op
+            afstand niet vast te stellen. Die opname is kosteloos.</span></li>
         </ul>
         <p>Bellen kan ook: <a href="tel:+31850600489"><strong>+31 85 060 0489</strong></a>.</p>
       </div>
@@ -242,6 +256,33 @@
       <div class="aa-knoppen">
         <button type="button" class="ve-btn" data-terug="locatie">Een ander adres proberen</button>
       </div>
+    </div>
+
+    <!-- ======================================================================
+         DE OVERGANG NAAR HET VOLGENDE NIVEAU — §15 en §9
+
+         §15: "Ondersteun de overgang van gebiedsverkenning naar collectieve
+         technische analyse en businesscase."
+
+         WAT HIER STAAT, KOMT VOLLEDIG VAN DE SERVER. `GET /r/:id/gegeven`
+         (ondertekend; het pad komt als `vervolg` uit het statusantwoord) levert
+         het haalbare niveau, de voortgang en de lijst gegevens die het volgende
+         niveau nog nodig heeft — met per gegeven de REDEN en wat het ontsluit.
+         Deze pagina draagt dus geen tweede lijst: zou zij die wel dragen, dan
+         zou zij een collectief om individuele pandgegevens vragen zodra de
+         server-side set verandert, en dat is precies het gat van §15.
+
+         HET IS EEN LEESBLOK EN GEEN TWEEDE FORMULIER. De aanlevering zelf gaat
+         via `POST /r/:id/gegeven` en via de documentenupload hieronder; wat hier
+         ontbrak was dat een aanvrager KON WETEN wat de vervolgstap vraagt. Een
+         route die alleen uit de broncode te kennen is, heeft nul gebruikers.
+         ====================================================================== -->
+    <div class="aa-vervolgniveau is-verborgen" id="vervolgblok">
+      <h2 id="vervolg-niveau-kop">De vervolgstap</h2>
+      <p class="aa-lead" id="vervolg-niveau"></p>
+      <p class="aa-hint" id="vervolg-voortgang"></p>
+      <ul class="aa-vervolglijst" id="vervolg-lijst"></ul>
+      <p class="aa-klein" id="vervolg-slot"></p>
     </div>
 
     <!-- ======================================================================

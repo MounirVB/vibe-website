@@ -46,7 +46,8 @@
    ========================================================================== */
 import { bereken, vandaag } from './financieel.mjs';
 import { HERKOMSTKLASSE, PRIJSSTATUS } from './contracten.mjs';
-import { stand as niveaustand, NIVEAU, GEGEVENS, ONTSLUIT } from './niveaus.mjs';
+import { stand as niveaustand, NIVEAU, ALLE_GEGEVENS, ONTSLUIT } from './niveaus.mjs';
+import { collectieveRekeninvoer } from './collectief.mjs';
 /* DE PV-DIMENSIONERING REKENT NIET MEER ZELF. Zij had een eigen
    `bruikbaarDeel` en `kwpPerM2`, las het dakoppervlak uit de GEDRUKTE TEKST
    van blad 4 terug en rekende daar opnieuw mee. Gevolg, gemeten: de offerte
@@ -366,10 +367,38 @@ const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 function zonUit(rapport, opbrengstPerKwp) {
   const m = (rapport?.modules || []).find((x) => x.sleutel === 'dak');
   if (!m || m.status !== 'GEREED') {
+    /* ========================================================================
+       DE WEIGERING VAN EEN COLLECTIEF NOEMT DE JUISTE REDEN — FA §15
+       ------------------------------------------------------------------------
+       EEN GEBIEDSRAPPORTAGE HEEFT GEEN DAKMODULE, met opzet: `MODULES` sluit
+       hem uit voor `entiteit: 'gebied'`. De melding "de dakmodule van uw eerste
+       rapportage is niet gereed" leest dan als een STORING in een rapportage
+       die niets mankeert — en een parkmanager gaat op zoek naar een module die
+       er nooit hoorde te zijn.
+
+       EN DE WEIGERING ZELF BLIJFT STAAN. §15 zegt dat een collectief niet van
+       een irrelevante dakmodule mag AFHANGEN, niet dat er dan een dakoppervlak
+       verzonnen mag worden. De daken op een bedrijventerrein zijn die van de
+       DEELNEMERS; hun oppervlak staat per pand in de 3DBAG en niet in een
+       gebiedsopgave. Een collectieve kWp-maat uit een gebiedstelling zou een
+       bovengrens zijn die niemand heeft gemeten.
+       ====================================================================== */
+    const collectieveAanvraag = Boolean(
+      (rapport?.modules || []).some((x) => x?.sleutel === 'gebied'),
+    );
     return {
       ok: false,
       waarom: m?.zon?.waarom
-        || 'de dakmodule van uw eerste rapportage is niet gereed; zonder dakoppervlak is er geen bovengrens voor zonnestroom',
+        || (collectieveAanvraag
+          ? 'deze rapportage gaat over een GEBIED en heeft daarom geen dakmodule — die hoort bij één '
+            + 'pand. De daken binnen dit gebied zijn die van de afzonderlijke deelnemers; hun '
+            + 'oppervlak staat per pand in de 3DBAG en is hier niet opgegeven. Een collectieve '
+            + 'zonmaat uit een gebiedstelling zou een bovengrens zijn die niemand heeft gemeten. '
+            + 'Voor collectieve opwek hoort per deelnemend pand een eigen dakmeting te worden gedaan.'
+          : 'de dakmodule van uw eerste rapportage is niet gereed; zonder dakoppervlak is er geen bovengrens voor zonnestroom'),
+      /* De ontbrekende post heet bij een collectief anders, en dat reist door
+         tot in `nietOpgenomen()` van de offerte. */
+      ontbreekt_collectief: collectieveAanvraag,
     };
   }
 
@@ -414,7 +443,9 @@ export function dimensioneerPv({ rapport, gegevens, opbrengstPerKwp = null }) {
   if (!dak.ok) {
     return {
       ok: false, oplossing: 'zon', waarom: dak.waarom,
-      ontbreekt: ['dakoppervlak uit niveau 1'],
+      ontbreekt: [dak.ontbreekt_collectief
+        ? 'een dakmeting per deelnemend pand; een gebiedsrapportage draagt geen dakoppervlak'
+        : 'dakoppervlak uit niveau 1'],
       berekeningsversie: BEREKENINGSVERSIE,
     };
   }
@@ -485,14 +516,76 @@ export function piek({ gegevens, analyse = null }) {
   const kd = gegevens.kwartierdata;
   const tv = getal(gegevens.transportvermogen_kw?.waarde);
 
+  /* ==========================================================================
+     DE DERDE GRONDSLAG — DE OPGEGEVEN GEZAMENLIJKE PIEK (FA §15)
+     --------------------------------------------------------------------------
+     EEN COLLECTIEF HEEFT ZIJN GELIJKTIJDIGE PIEK VAAK WÉL EN ZIJN
+     KWARTIERBESTAND NIET. Hij staat in de portaal van de netbeheerder of in de
+     maandfactuur van de collectieve aansluiting, en een parkmanager kan hem
+     opgeven. Zonder deze tak leverde `gezamenlijke_piek_kw` niets op: dan reist
+     het enige getal dat een energy hub kan leveren, de keten in en komt er
+     nergens uit — en dan is niveau 3 bereikbaar maar leeg.
+
+     DIT IS GEEN SCHATTING VAN ONS, en dat is precies waarom hij mag. De
+     doctrine van deze functie verbiedt een piek die WIJ uit een jaarverbruik
+     afleiden; een opgave van de aanvrager is zijn gegeven. Het verschil staat
+     in de herkomst (DOOR_GEBRUIKER_VERSTREKT en niet AFGELEID), in
+     `grondslag`, en in een voorbehoud dat zegt wat een kwartierbestand hier wél
+     zou toevoegen: de GELIJKTIJDIGHEID over het jaar.
+
+     EEN GEMETEN PIEK GAAT VOOR, en dat is een RANGORDE en niet een voorwaarde.
+     De eerste versie van deze tak stond achter `if (!kd …)`, en toen viel zij
+     om op precies het geval waarvoor zij bestaat: een collectief dat ZOWEL de
+     gezamenlijke piek opgaf ALS een kwartierbestand aanleverde waarvan de
+     verwerkingsstap nog niet had gedraaid, kreeg de weigering 'de piek is er
+     nog niet uit gelezen' — met een bruikbaar getal in dezelfde opgave. Daarom
+     staat zij nu NA de gemeten tak en VÓÓR beide weigeringen.
+
+     DE INDIVIDUELE TAK VERANDERT NIET. `gezamenlijke_piek_kw` bestaat alleen in
+     de collectieve gegevensset; voor een pandaanvraag is `gezamenlijk` altijd
+     `null` en blijven beide weigeringen woordelijk staan.
+     ======================================================================== */
+  const gezamenlijk = getal(gegevens.gezamenlijke_piek_kw?.waarde);
+  const collTv = tv ?? getal(gegevens.collectief_transportvermogen_kw?.waarde);
+  const gemetenPiek = kd ? getal(analyse?.piek_kw) : null;
+  if (gemetenPiek === null && gezamenlijk !== null) {
+    return {
+      ok: true,
+      piek_kw: gezamenlijk,
+      transportvermogen_kw: collTv,
+      boven_contract_kw: collTv === null ? null : Number((gezamenlijk - collTv).toFixed(1)),
+      grondslag: 'OPGEGEVEN_GEZAMENLIJKE_PIEK',
+      grond: [
+        `${gezamenlijk} kW gezamenlijke piek, door u opgegeven voor dit collectief`,
+        collTv === null
+          ? 'gecontracteerd transportvermogen van de collectieve aansluiting niet opgegeven'
+          : `${collTv} kW gecontracteerd op de collectieve aansluiting, door u opgegeven`,
+      ],
+      voorbehoud: 'Deze piek is een OPGAVE en geen meting uit een kwartierbestand. Wat een bestand '
+        + 'van het collectieve meetpunt hieraan toevoegt, is de gelijktijdigheid over het jaar: hoe '
+        + 'vaak de deelnemers samen pieken en hoe lang. Die duur bepaalt de opslagmaat, en daarmee '
+        + 'kan deze maat veranderen.'
+        + (kd ? ' Er IS een kwartierbestand aangeleverd; de verwerkingsstap die er een piek uit '
+          + 'leest, heeft nog niet gedraaid. Zodra dat gebeurt, gaat de meting voor op deze opgave.' : ''),
+      herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+    };
+  }
+
   if (!kd) {
     return {
       ok: false,
-      waarom: 'zonder kwartierdata is uw piekvermogen niet vast te stellen. Een piek schatten uit een '
-        + 'jaarverbruik kan alleen met een profiel uit een ander pand, en dat is precies de soort '
-        + 'aanname die deze rapportage nergens maakt.',
-      ontbreekt: ['kwartierdata'],
-      transportvermogen_kw: tv,
+      waarom: gegevens.deelnemers
+        ? 'zonder kwartierdata van het collectieve meetpunt en zonder opgegeven gezamenlijke piek is '
+          + 'het piekvermogen van dit collectief niet vast te stellen. Een gezamenlijke piek uit de '
+          + 'som van de aansluitingen van de deelnemers afleiden zou de gelijktijdigheid verzinnen, '
+          + 'en dat is juist het getal waar een collectief op rust.'
+        : 'zonder kwartierdata is uw piekvermogen niet vast te stellen. Een piek schatten uit een '
+          + 'jaarverbruik kan alleen met een profiel uit een ander pand, en dat is precies de soort '
+          + 'aanname die deze rapportage nergens maakt.',
+      ontbreekt: gegevens.deelnemers
+        ? ['kwartierdata van het collectieve meetpunt of de opgegeven gezamenlijke piek']
+        : ['kwartierdata'],
+      transportvermogen_kw: collTv,
     };
   }
   /* DE PIEK KOMT UIT DE ANALYSE EN NIET UIT DE GEGEVENS, en dat onderscheid
@@ -509,7 +602,7 @@ export function piek({ gegevens, analyse = null }) {
      aangeleverd bestand parseert is een aanvalsoppervlak en hoort op één
      plek. Het verschil reist mee in de herkomst: AFGELEID uit het bestand van
      de klant, en nooit VASTGESTELD_FEIT. */
-  const gemeten = getal(analyse?.piek_kw);
+  const gemeten = gemetenPiek;
   if (gemeten === null) {
     return {
       ok: false,
@@ -1263,7 +1356,25 @@ export function businesscase({
   if (ns.fouten.length) {
     return { ok: false, waarom: 'een of meer aangeleverde gegevens zijn onbruikbaar', fouten: ns.fouten, niveaustand: ns };
   }
-  const gegevens = ns.geldig;
+  /* ==========================================================================
+     DE COLLECTIEVE INVOER GAAT DOOR DEZELFDE REKENKERN — FA §15
+     --------------------------------------------------------------------------
+     `collectieveRekeninvoer()` legt de naamkaart neer en rekent zelf niets uit;
+     zie de toelichting daar. Hij draait ALLEEN bij een collectieve entiteit, en
+     `ns.collectief` is drietallig: bij `null` (geen leesbaar vastgoedtype) en
+     `false` gaat er niets om, en dan is deze regel een no-op.
+
+     WAAROM HIER EN NIET IN `niveaus.mjs`. De stand moet de gegevens houden
+     zoals de aanvrager ze gaf — `geldig.gezamenlijk_verbruik_kwh` en niet
+     `geldig.jaarverbruik_kwh` — want dat is wat de vraaglijst, de voortgang en
+     het beheerscherm tonen. De omzetting hoort dus bij de REKENstap en niet bij
+     de standbepaling; anders ziet een parkmanager in zijn dossier een veld
+     terug dat hij nooit heeft ingevuld.
+     ======================================================================== */
+  const rekeninvoer = ns.collectief === true
+    ? collectieveRekeninvoer(ns.geldig)
+    : { gegevens: ns.geldig, omgezet: [], botsingen: [] };
+  const gegevens = rekeninvoer.gegevens;
 
   /* DE CONFIGURATIE WORDT EERST GEKEURD. Een businesscase die met een
      afgewezen parameter doorrekent, levert een getal onder een voorwaarde die
@@ -1297,9 +1408,20 @@ export function businesscase({
 
   /* WELKE OPLOSSINGEN DE AANGELEVERDE GEGEVENS ONTSLUITEN. De kaart staat in
      `niveaus.mjs`: elk gegeven van §8 noemt zelf wat het ontsluit. Zo bepaalt
-     niet deze module maar het gegevensmodel of een oplossing aan de orde is. */
+     niet deze module maar het gegevensmodel of een oplossing aan de orde is.
+
+     `ALLE_GEGEVENS` EN NIET `GEGEVENS`, sinds FA §15. Stond hier de lijst van
+     zeventien, dan ontsloot GEEN ENKEL collectief gegeven iets: `deelnemers`,
+     `gezamenlijke_piek_kw` en `collectieve_batterij_kwh` staan daar niet in, en
+     dan zou `dimensioneerZonderRekenpad()` bij een volledig ingevuld collectief
+     dossier melden dat klimaat, carport, flexibiliteit én collectief alle vier
+     'niet aan de orde' zijn — terwijl de aanvrager juist de collectieve
+     gegevens had aangeleverd. De individuele posten blijven in de lijst staan,
+     dus voor een pandaanvraag verandert er niets. */
   const bekend = new Set([...Object.keys(gegevens), ...Object.keys(ns.voorkennis?.bekend || {})]);
-  const ontsloten = new Set(GEGEVENS.filter((g) => bekend.has(g.sleutel)).flatMap((g) => g.ontsluit || []));
+  const ontsloten = new Set(
+    ALLE_GEGEVENS.filter((g) => bekend.has(g.sleutel)).flatMap((g) => g.ontsluit || []),
+  );
   const zonderPad = dimensioneerZonderRekenpad({ ontsloten });
 
   const dimensies = {
@@ -1570,6 +1692,19 @@ export function businesscase({
        omgekeerde van wat deze architectuur belooft.
        ==================================================================== */
     voorbehouden: ns.voorbehouden || [],
+    /* ======================================================================
+       DE COLLECTIEVE HERKOMST VAN DE REKENINVOER — FA §15
+       ----------------------------------------------------------------------
+       Welke collectieve opgave welke rekensleutel heeft gevuld, en welke
+       collectieve opgave NIET is gebruikt omdat er al een individuele stond.
+       Zonder dit veld is van een collectieve businesscase niet na te gaan dat
+       het jaarverbruik waarmee is gerekend het GEZAMENLIJKE verbruik was en
+       niet dat van één deelnemer — en dat is precies het onderscheid waar §15
+       over gaat.
+       ==================================================================== */
+    collectief: ns.collectief === true
+      ? { omgezet: rekeninvoer.omgezet, botsingen: rekeninvoer.botsingen }
+      : null,
     ontbreekt,
     /* DE BRUG TERUG. Wat er nog nodig is om deze businesscase te verbeteren,
        met het gevolg erbij. Dit is dezelfde lijst die niveau 2 toont. */

@@ -56,6 +56,11 @@
    ========================================================================== */
 import { NIVEAU, NIVEAULABEL, NIVEAUVEREISTEN, beoordeelNiveau } from './kwalificatie.mjs';
 import { HERKOMSTKLASSE } from './contracten.mjs';
+import {
+  COLLECTIEVE_GEGEVENS, COLLECTIEF_VERVULT, COLLECTIEVE_NIVEAULABEL,
+  collectiefVereistVoor, collectieveVereisten, collectieveVoorbehouden,
+  isCollectief, vastgoedtypeUit,
+} from './collectief.mjs';
 
 export { NIVEAU, NIVEAULABEL, NIVEAUVEREISTEN, beoordeelNiveau };
 
@@ -250,6 +255,75 @@ export const GEGEVENS = [
 ];
 
 /* ============================================================================
+   DE GEGEVENSSET VAN DEZE AANVRAAG — FA §15
+   ----------------------------------------------------------------------------
+   §29 van de Final Activation-opdracht: "Geen kunstmatige verplichting om
+   irrelevante gegevens in te voeren." §15 zegt hetzelfde scherper voor het
+   collectief: het mag "niet afhankelijk zijn van irrelevante gebouw- of
+   dakmodules".
+
+   DE ZEVENTIEN POSTEN VAN §8 ZIJN INDIVIDUEEL GESTELD. "Uw aansluiting", "uw
+   jaarverbruik", "bestaande zonnepanelen" — elke post gaat over één object met
+   één eigenaar. Een parkmanager van een bedrijventerrein met twintig bedrijven
+   kan die vragen niet beantwoorden zonder te gokken, en §15 verbiedt precies
+   dat gokken: "Verzin geen individuele aansluitgegevens."
+
+   VIER VAN DE ZEVENTIEN BLIJVEN WEL GELDEN VOOR EEN COLLECTIEF, en dat zijn de
+   posten die over het GEBIED kunnen gaan in plaats van over één meter:
+   `kwartierdata` (van het collectieve meetpunt), `energiefacturen`,
+   `energieproblemen` en `noodstroombehoefte`. Zij staan hieronder in
+   `OOK_COLLECTIEF`. De andere dertien zijn voor een collectief niet te stellen
+   en worden vervangen door `COLLECTIEVE_GEGEVENS`.
+
+   `kwartierdata` STAAT ER MET EEN GROND. Een energy hub achter één aansluiting
+   heeft één meetpunt, en dat profiel is voor collectieve peak shaving precies
+   even bepalend als bij een pand. Hij is dus niet 'per ongeluk individueel
+   gebleven': hij is het enige gegeven dat in beide gedaanten dezelfde vorm
+   heeft.
+   ========================================================================== */
+const OOK_COLLECTIEF = new Set([
+  'kwartierdata', 'energiefacturen', 'energieproblemen', 'noodstroombehoefte',
+]);
+
+/** Alle gegevens die deze laag kent, individueel en collectief. */
+export const ALLE_GEGEVENS = [...GEGEVENS, ...COLLECTIEVE_GEGEVENS];
+
+/**
+ * De gegevens die bij deze entiteit horen.
+ *
+ * DRIETALLIG IN HAAR INGANG. `collectief === null` betekent NIET GEMETEN en
+ * levert de bestaande zeventien posten: een aanvraag zonder leesbaar
+ * vastgoedtype mag nooit stil een ander product opleveren.
+ */
+export function gegevensVoor(collectief) {
+  if (collectief !== true) return GEGEVENS;
+  /* DE VIER OVERGENOMEN POSTEN KRIJGEN HUN COLLECTIEVE NOODZAAK, en dat is geen
+     opsmuk. `energiefacturen` draagt individueel `vereist_voor: [2, 3]` maar
+     vervult in `COLLECTIEF_VERVULT` geen enkele collectieve vereiste. Zou zijn
+     individuele vlag blijven staan, dan stond hij in `nog_nodig` als VEREIST
+     voor een niveau dat hij niet kan openen — een verplichting die niets
+     ontsluit, en precies wat §29 verbiedt ("Geen kunstmatige verplichting om
+     irrelevante gegevens in te voeren"). `kwartierdata` vervult wél
+     (`collectief_profiel`) en houdt zijn noodzaak dus, nu uit de collectieve
+     kaart in plaats van uit de individuele. */
+  const overgenomen = GEGEVENS
+    .filter((g) => OOK_COLLECTIEF.has(g.sleutel))
+    .map((g) => ({ ...g, vereist_voor: collectiefVereistVoor(g.sleutel) }));
+  return [...overgenomen, ...COLLECTIEVE_GEGEVENS];
+}
+
+/**
+ * Is deze aanvraag collectief? `true`, `false` of `null` (NIET GEMETEN).
+ *
+ * Het vastgoedtype komt uit de opgave van de aanroeper, en anders uit het
+ * rapportobject — dat draagt hem in twee verschillende vormen, zie
+ * `vastgoedtypeUit()`.
+ */
+export function collectiefVoor({ vastgoedtype = null, rapport = null } = {}) {
+  return isCollectief(vastgoedtype || vastgoedtypeUit(rapport));
+}
+
+/* ============================================================================
    WAT IS ER AL BEKEND
    ----------------------------------------------------------------------------
    §8: "Vraag niet opnieuw naar reeds bekende gegevens."
@@ -354,11 +428,15 @@ export function vraaglijst({
   rapport = null,
   kwalificatie = null,
   aangeleverd = {},
+  /* FA §15. `null` is NIET GEMETEN en levert de bestaande zeventien posten. */
+  vastgoedtype = null,
+  collectief = undefined,
 } = {}) {
   const voorkennis = alBekendUit({ rapport, kwalificatie });
+  const isColl = collectief === undefined ? collectiefVoor({ vastgoedtype, rapport }) : collectief;
   const uit = [];
 
-  for (const g of GEGEVENS) {
+  for (const g of gegevensVoor(isColl)) {
     const alGeleverd = Object.hasOwn(aangeleverd, g.sleutel)
       && aangeleverd[g.sleutel] !== null && aangeleverd[g.sleutel] !== undefined;
     if (alGeleverd) continue;
@@ -391,7 +469,7 @@ export function vraaglijst({
     if (a.noodzaak !== b.noodzaak) return a.noodzaak === 'VEREIST' ? -1 : 1;
     return b.ontsluit.length - a.ontsluit.length;
   });
-  return { doelniveau: Number(doelniveau), vragen: uit, voorkennis };
+  return { doelniveau: Number(doelniveau), vragen: uit, voorkennis, collectief: isColl };
 }
 
 /* ============================================================================
@@ -405,7 +483,14 @@ export function vraaglijst({
        dat de aanroeper iets anders stuurt dan het contract zegt.
    ========================================================================== */
 export function valideer(sleutel, waarde) {
-  const g = GEGEVENS.find((x) => x.sleutel === sleutel);
+  /* DE VOLLEDIGE SET EN NIET DIE VAN ÉÉN ENTITEIT. Deze functie krijgt geen
+     vastgoedtype, en dat is met opzet: `leverAan()` in `api/rapport/niveaus.js`
+     valideert een gegeven voordat het dossier wordt gelezen. Een gegeven dat
+     buiten de entiteit van de aanvraag valt, wordt dus wél gevalideerd en
+     vervult vervolgens NIETS — `stand()` rekent alleen met de set van de
+     entiteit. Zou hij hier worden geweigerd, dan zou een correctie op een
+     dossier waarvan het vastgoedtype niet te lezen is, stil omvallen. */
+  const g = ALLE_GEGEVENS.find((x) => x.sleutel === sleutel);
   if (!g) return { ok: false, waarom: `'${sleutel}' is geen bekend gegeven van niveau 2` };
   if (waarde === null || waarde === undefined || waarde === '') {
     return { ok: true, leeg: true, waarom: 'niet aangeleverd' };
@@ -505,10 +590,17 @@ export function valideer(sleutel, waarde) {
    Eén functie die alles samenbrengt: wat is aangeleverd, wat is geldig, welk
    niveau is daarmee haalbaar, en wat ontbreekt er nog — met het GEVOLG erbij.
    ========================================================================== */
-export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, doelniveau = NIVEAU.BUSINESSCASE } = {}) {
+export function stand({
+  aangeleverd = {}, rapport = null, kwalificatie = null, doelniveau = NIVEAU.BUSINESSCASE,
+  /* FA §15. Het vastgoedtype mag ook rechtstreeks worden meegegeven, voor een
+     aanroeper die een dossier beoordeelt zonder rapportobject bij de hand. */
+  vastgoedtype = null,
+} = {}) {
   const geldig = {};
   const fouten = [];
   const markeringen = [];
+  /* DRIETALLIG: `null` is NIET GEMETEN en houdt de individuele keten aan. */
+  const isCollectieveAanvraag = collectiefVoor({ vastgoedtype, rapport });
 
   for (const [sleutel, waarde] of Object.entries(aangeleverd)) {
     const v = valideer(sleutel, waarde);
@@ -526,7 +618,7 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
      `installaties`); deze kaart legt vast welk §8-gegeven elk van die
      vereisten vervult. Zonder deze kaart zouden er twee lijsten bestaan die
      langzaam uiteenlopen. */
-  const VERVULT = {
+  const INDIVIDUEEL_VERVULT = {
     jaarnota: { gegevens: ['energiefacturen'] },
     kwartierdata: { gegevens: ['kwartierdata'] },
     transportvermogen: { gegevens: ['transportvermogen_kw', 'aansluiting'] },
@@ -577,6 +669,21 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
     },
   };
 
+  /* ==========================================================================
+     DE COLLECTIEVE VERVULKAART — FA §15
+     --------------------------------------------------------------------------
+     Een collectief draait de individuele kaart NIET half mee. Zou hij dat doen,
+     dan zou `dakconstructie` erin blijven staan — met `uit_module: 'dak'`, een
+     module die een gebiedsrapportage per constructie niet heeft — en dan is
+     niveau 3 opnieuw onbereikbaar. Dat was precies het gemeten defect.
+
+     Het is dus een VERVANGING en geen aanvulling. De collectieve namen staan in
+     `collectief.mjs` naast de collectieve vereistenlijst, zodat een vereiste
+     zonder vervuller daar meteen zichtbaar is en niet verdeeld over twee
+     bestanden.
+     ======================================================================== */
+  const VERVULT = isCollectieveAanvraag === true ? COLLECTIEF_VERVULT : INDIVIDUEEL_VERVULT;
+
   /* Welke modules van de eerste rapportage GEREED zijn. Een module met status
      LEEG of MISLUKT vervult niets: een dakmodule die niets heeft gevonden,
      levert ook geen bovengrens. */
@@ -599,18 +706,38 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
     }
   }
 
+  /* DE COLLECTIEVE VOORBEHOUDEN — §15: "Verzin geen individuele
+     aansluitgegevens of collectieve contractrechten." Zij hangen niet aan een
+     VERVULDE vereiste maar aan de ENTITEIT: een collectief draagt ze ook — en
+     juist dán — wanneer er niets over het contractrecht is opgegeven. Daarom
+     staan zij hier naast de lus hierboven en niet erin. */
+  if (isCollectieveAanvraag === true) voorbehouden.push(...collectieveVoorbehouden(geldig));
+
+  const vereistenVoor = (n) => (isCollectieveAanvraag === true ? collectieveVereisten(n) : null);
+  const labelVoor = (n) => (isCollectieveAanvraag === true
+    ? COLLECTIEVE_NIVEAULABEL[n] || NIVEAULABEL[n]
+    : NIVEAULABEL[n]);
+
   const haalbaar = [];
   for (const n of [NIVEAU.EERSTE_ANALYSE, NIVEAU.VERDIEPING, NIVEAU.BUSINESSCASE]) {
-    const b = beoordeelNiveau(n, { aangeleverd: [...vervuld] });
-    haalbaar.push({ niveau: n, label: NIVEAULABEL[n], ...b });
+    const b = beoordeelNiveau(n, { aangeleverd: [...vervuld], vereisten: vereistenVoor(n) });
+    haalbaar.push({ niveau: n, label: labelVoor(n), ...b });
   }
   const hoogste = [...haalbaar].reverse().find((h) => h.ok) || haalbaar[0];
 
-  const nog = vraaglijst({ doelniveau, rapport, kwalificatie, aangeleverd: geldig });
+  const nog = vraaglijst({
+    doelniveau, rapport, kwalificatie, aangeleverd: geldig, collectief: isCollectieveAanvraag,
+  });
 
   return {
     geldig, fouten, markeringen,
     voorkennis,
+    /* DE ENTITEIT STAAT IN DE UITKOMST, en drietallig. Zonder dit veld kan een
+       afnemer — het beheerscherm, de publieke vervolgflow, `voortgang()` — niet
+       zien of hij naar een collectieve of een individuele stand kijkt, en dan
+       zou hij de noemer van de voortgang uit de verkeerde lijst halen. */
+    collectief: isCollectieveAanvraag,
+    vastgoedtype: vastgoedtype || vastgoedtypeUit(rapport),
     vervulde_vereisten: [...vervuld],
     /* DE VOORBEHOUDEN BIJ WAT ER IS VERVULD. Een vereiste die uit een module
        van de eerste rapportage komt in plaats van uit een opgave van de
@@ -619,7 +746,11 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
     voorbehouden,
     haalbaar,
     hoogste_niveau: hoogste.niveau,
-    hoogste_label: NIVEAULABEL[hoogste.niveau],
+    /* HET COLLECTIEVE LABEL — §15 noemt de drie namen zelf: gebiedsverkenning,
+       collectieve technische analyse, collectieve businesscase. Een collectief
+       dossier dat zichzelf 'Individuele verdieping' noemt, vertelt de verkoper
+       en de klant hetzelfde onjuiste verhaal. */
+    hoogste_label: labelVoor(hoogste.niveau),
     nog_nodig: nog.vragen.filter((v) => v.noodzaak === 'VEREIST'),
     aanvullend: nog.vragen.filter((v) => v.noodzaak === 'AANVULLEND'),
     /* WAT HET OPLEVERT ALS DE LEAD DOORGAAT. Een lijst ontbrekende velden is
@@ -630,7 +761,14 @@ export function stand({ aangeleverd = {}, rapport = null, kwalificatie = null, d
 
 /** De voortgang als één breuk, voor een voortgangsbalk en voor de lead. */
 export function voortgang(s) {
-  const vereist = GEGEVENS.filter((g) => g.vereist_voor.length > 0);
+  /* DE NOEMER KOMT UIT DE SET VAN DE ENTITEIT. Stond hier `GEGEVENS`, dan zou
+     een collectief dossier zijn voortgang aan de dertien INDIVIDUELE posten
+     meten die het nooit kan aanleveren: een parkmanager die alle collectieve
+     gegevens opgeeft, zou op "0 van de 11" blijven staan. Een balk met een
+     onbereikbare noemer is erger dan geen balk — zij zegt dat het werk niet
+     opschiet terwijl het af is. `s.collectief` is drietallig; alleen `true`
+     verschuift de noemer. */
+  const vereist = gegevensVoor(s?.collectief).filter((g) => g.vereist_voor.length > 0);
   const gereed = vereist.filter((g) => Object.hasOwn(s.geldig, g.sleutel)
     || Object.hasOwn(s.voorkennis.bekend, g.sleutel));
   return {
@@ -638,7 +776,11 @@ export function voortgang(s) {
     gereed: gereed.length,
     deel: vereist.length ? gereed.length / vereist.length : 0,
     /* GEEN PERCENTAGE ZONDER NOEMER. Een balk op "60 %" zonder te zeggen van
-       wat, is de soort cijfer waar dit project zich van onderscheidt. */
-    tekst: `${gereed.length} van de ${vereist.length} gegevens die een individuele analyse nodig heeft`,
+       wat, is de soort cijfer waar dit project zich van onderscheidt.
+
+       EN HET WOORD VOLGT DE ENTITEIT. "een individuele analyse" bij een
+       bedrijventerrein noemt het product dat de aanvrager NIET heeft gevraagd. */
+    tekst: `${gereed.length} van de ${vereist.length} gegevens die een `
+      + `${s?.collectief === true ? 'collectieve' : 'individuele'} analyse nodig heeft`,
   };
 }

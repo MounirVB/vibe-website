@@ -355,8 +355,49 @@
         v.classList.toggle('is-verborgen', v.dataset.voor !== staat.soort);
       });
       melding('#locatie-melding', '');
+      zetReistaal();
     });
   });
+
+  /* ========================================================================
+     DE REIS NOEMT WAT ZIJ WERKELIJK OPLEVERT — FA §15
+
+     GEMETEN OP 5 DECEMBER 2026. Wie op /energy-hubs op 'Vraag de collectieve
+     verkenning aan' drukte, kwam hier met `type=gebied` binnen en zag daarna:
+
+       stap 2 in de voortgangsbalk  "Uw pand"
+       tijdens het wachten         "Uw pand opzoeken in de Basisregistratie…"
+                                   "Het gebouw en het dak ophalen…"
+
+     Drie beloftes over een PAND in een reis die een GEBIEDSrapportage oplevert.
+     `MODULES` in scripts/rapport/modules.mjs sluit de dak- en gebouwmodule voor
+     `entiteit: 'gebied'` uit, dus die twee stappen gebeuren niet eens. §15 noemt
+     precies dit: een reis die een gebiedsrapportage belooft, mag er geen
+     pandrapportage van maken — en omgekeerd mag zij geen pand beloven waar zij
+     een gebied levert.
+
+     DE TEKSTEN ZIJN DE ENIGE PLEK WAAR DIT KAN. De reisroute zelf stond al goed
+     sinds 5 december (`type=gebied` kiest de gebiedsroute); wat ontbrak was dat
+     de pagina er iets anders bij zei dan zij deed.
+     ======================================================================== */
+  var STAPLABEL = { pand: 'Uw pand', gebied: 'Uw gebied' };
+
+  function isGebiedsreis() { return staat.soort === 'gebied'; }
+
+  function zetReistaal() {
+    var li = els('.aa-stappen li').filter(function (x) { return x.dataset.stap === 'object'; })[0];
+    var label = li && el('.aa-staplabel', li);
+    if (label) label.textContent = STAPLABEL[staat.soort] || STAPLABEL.pand;
+
+    var lead = el('.aa-stap[data-stap="klaar"] #status-bezig .aa-lead');
+    if (lead) {
+      lead.textContent = isGebiedsreis()
+        ? 'Dit duurt meestal een paar seconden. Wij halen de panden en de bedrijvigheid van dit '
+          + 'gebied op, kijken naar de transportcapaciteit en zoeken uit wie hier netbeheerder is.'
+        : 'Dit duurt meestal een paar seconden. Wij halen uw pand op bij de Basisregistratie, '
+          + 'kijken naar het dak en zoeken uit wie uw netbeheerder is.';
+    }
+  }
 
   function huidigeVraag() {
     return staat.soort === 'gebied'
@@ -830,11 +871,20 @@
   });
 
   /* ---------------------------------------------------------- 4 · status */
-  var TEKSTEN = [
+  var TEKSTEN_PAND = [
     'Uw pand opzoeken in de Basisregistratie…',
     'Het gebouw en het dak ophalen…',
     'Uitzoeken wie uw netbeheerder is…',
     'De rapportage opmaken…',
+    'De rapportage afdrukken…',
+  ];
+  /* VIJF STAPPEN DIE WERKELIJK GEBEUREN BIJ EEN GEBIEDSRAPPORTAGE. Geen pand,
+     geen dak: die modules draaien hier niet (FA §15, zie `zetReistaal()`). */
+  var TEKSTEN_GEBIED = [
+    'De grens van dit gebied ophalen…',
+    'De panden en de bedrijvigheid in dit gebied tellen…',
+    'De transportcapaciteit en de netbeheerder van dit gebied opzoeken…',
+    'De gebiedsrapportage opmaken…',
     'De rapportage afdrukken…',
   ];
 
@@ -842,6 +892,7 @@
     if (!staat.rapport_id || !API) return;
     var n = 0;
     var tot = Date.now() + 180000;
+    var TEKSTEN = isGebiedsreis() ? TEKSTEN_GEBIED : TEKSTEN_PAND;
 
     for (;;) {
       el('#status-tekst').textContent = TEKSTEN[Math.min(n, TEKSTEN.length - 1)];
@@ -895,9 +946,106 @@
        weigering zien voor zijn eigen rapportage. Staat `documenten` er niet,
        dan is er niets aan te leveren en verschijnt het blok niet. */
     if (j.documenten) startUpload(j.documenten);
+    zetVervolgtaal();
+    /* DE VERVOLGSTAP KOMT UIT HET ANTWOORD, om dezelfde reden als het
+       documentenpad: `vervolg` is ONDERTEKEND. Staat hij er niet, dan is er
+       niets aan te leveren en verschijnt het blok niet. */
+    if (j.vervolg) startVervolg(j.vervolg);
 
     var kop = el('#status-klaar h1');
     if (kop) { kop.setAttribute('tabindex', '-1'); kop.focus({ preventScroll: true }); }
+  }
+
+  /* ========================================================================
+     DE VERVOLGSTAP IN WOORDEN — FA §15
+
+     Bij een pandrapportage is de vervolgstap een OPNAME OP LOCATIE. Bij een
+     gebiedsrapportage over een bedrijventerrein of een energy hub bestaat die
+     opname niet: er is geen dak en geen meterkast, en de vervolgstap is de
+     COLLECTIEVE technische analyse. Die vraagt wie er meedoen, wat de
+     gezamenlijke piek is en of er een groepstransportovereenkomst ligt.
+
+     DEZE FUNCTIE BELOOFT NIETS OVER DE UITKOMST. Zij noemt de SOORT
+     vervolgstap; WELKE gegevens die stap vraagt, komt van de server — zie
+     `startVervolg()`. Zou deze pagina die lijst zelf dragen, dan vraagt zij een
+     collectief om individuele pandgegevens zodra de server-side set verandert.
+     ======================================================================== */
+  function zetVervolgtaal() {
+    if (!isGebiedsreis()) return;
+    var delen = el('#vervolg-delen');
+    if (delen) {
+      delen.textContent = 'De rapportage is bedoeld om in het gebied te delen — met het '
+        + 'parkmanagement, de deelnemende bedrijven of de gemeente.';
+    }
+    var kop = el('#vervolg-stap-kop');
+    if (kop) kop.textContent = 'Een collectieve technische analyse.';
+    var stap = el('#vervolg-stap');
+    if (stap) {
+      stap.textContent = 'Voor een gezamenlijke voorziening is nodig wie er meedoen, wat de '
+        + 'gezamenlijke piek is en of er een groepstransportovereenkomst ligt. Die drie bepalen de '
+        + 'maat; de aansluiting van een afzonderlijke deelnemer leiden wij niet uit het gebiedsbeeld '
+        + 'af.';
+    }
+  }
+
+  /* ========================================================================
+     WAT DE VERVOLGSTAP VRAAGT — VOLLEDIG VAN DE SERVER
+
+     `GET <vervolg>` levert `niveau`, `niveaulabel`, `voortgang` en twee lijsten:
+     `nog_nodig` (VEREIST voor het volgende niveau) en `aanvullend`. Elk item
+     draagt `label`, `waarom` en `ontsluit`. Deze functie drukt dat af en voegt
+     niets toe.
+
+     DRIE REGELS.
+     1. ZIJ BLOKKEERT NOOIT. Komt de route niet door — geen netwerk, een oude
+        server, een verlopen handtekening — dan blijft het blok verborgen. Een
+        leesblok mag een geleverde rapportage niet in de weg staan.
+     2. GEEN TWEEDE LIJST IN DEZE PAGINA. Het label en de reden komen van de
+        server; de reden dat §15 bestond, is dat twee lijsten uiteenliepen.
+     3. ALLEEN DE VEREISTE POSTEN. `aanvullend` is een lange lijst en hoort niet
+        op een bevestigingsblad; wie alles wil zien, krijgt dat in het gesprek.
+     ======================================================================== */
+  async function startVervolg(pad) {
+    try {
+      var r = await fetch(pad, { headers: { accept: 'application/json' } });
+      if (!r.ok) return;
+      var j = await r.json();
+      if (!j || !j.ok) return;
+      var nodig = Array.isArray(j.nog_nodig) ? j.nog_nodig : [];
+      if (!nodig.length && !j.niveaulabel) return;
+
+      el('#vervolg-niveau-kop').textContent = 'Wat de vervolgstap nog nodig heeft';
+      el('#vervolg-niveau').textContent = j.niveaulabel
+        ? 'Met de gegevens die nu bekend zijn, is dit haalbaar: ' + j.niveaulabel + '.'
+        : '';
+      el('#vervolg-voortgang').textContent = j.voortgang && j.voortgang.tekst
+        ? j.voortgang.tekst.charAt(0).toUpperCase() + j.voortgang.tekst.slice(1) + '.'
+        : '';
+
+      var ul = el('#vervolg-lijst');
+      ul.innerHTML = '';
+      nodig.forEach(function (v) {
+        var li = document.createElement('li');
+        var sterk = document.createElement('strong');
+        sterk.textContent = v.label + (v.eenheid ? ' (' + v.eenheid + ')' : '');
+        li.appendChild(sterk);
+        if (v.waarom) {
+          var waarom = document.createElement('span');
+          waarom.textContent = ' — ' + v.waarom + '.';
+          li.appendChild(waarom);
+        }
+        ul.appendChild(li);
+      });
+
+      el('#vervolg-slot').textContent = nodig.length
+        ? 'Deze gegevens hoeft u nu niet aan te leveren. Wij vragen ze in het gesprek, of u stuurt '
+          + 'ze mee met het document hieronder.'
+        : 'Er is op dit moment niets meer nodig voor de vervolgstap.';
+      el('#vervolgblok').classList.remove('is-verborgen');
+    } catch (e) {
+      /* REGEL 1: een leesblok mag een geleverde rapportage niet in de weg
+         staan. Geen melding, geen blok. */
+    }
   }
 
   /* ========================================================================
@@ -1109,6 +1257,15 @@
       if (g) g.click();
     }
   } catch (e) { /* een kapotte querystring mag de pagina niet breken */ }
+
+  /* DE REISTAAL ÉÉN KEER BIJ HET STARTEN, en niet alleen bij een klik. Wie met
+     `type=gebied` binnenkomt (352 pagina's doen dat, plus
+     /sectoren/bedrijventerreinen met `type=bedrijventerrein`) klikt de
+     gebiedskaart niet zelf aan: `g.click()` hierboven doet dat, en die weg
+     loopt wel langs `zetReistaal()`. Maar een bezoeker die rechtstreeks op
+     /aanvraag begint, hoort de pandtaal te zien — en dat is wat deze aanroep
+     vastzet in plaats van aan de HTML overlaat. */
+  zetReistaal();
 
   toon('locatie');
 

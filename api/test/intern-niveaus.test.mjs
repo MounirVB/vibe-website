@@ -340,11 +340,36 @@ describe('de keten als geheel', () => {
     assert.ok(a.json.overgangen.RAPPORTAGE_VERSTREKT.length >= 2);
   });
 
-  test('het overzicht telt de gegevenssoorten die niveau 2 kent', async () => {
+  test('het overzicht telt de gegevenssoorten die de keten kent', async () => {
+    /* ======================================================================
+       DEZE TOETS PINDE HET AANTAL OP `GEGEVENS.length`, EN DAARMEE HIELD HIJ
+       DE REPARATIE TEGEN DIE HIJ MOEST BEWAKEN.
+       ----------------------------------------------------------------------
+       FA §15 voegt de COLLECTIEVE gegevensset toe (`collectief.mjs`), en
+       `GEGEVENSSLEUTELS` in api/rapport/niveaus.js is sinds die reparatie de
+       UNIE van beide — anders weigeren beide schrijfroutes elk collectief
+       gegeven met 422. Deze toets gaf toen `27 !== 17`.
+
+       DE EIGENSCHAP DIE ERTOE DOET is niet het aantal maar de DEKKING: de
+       keten mag geen enkele §8-post zijn kwijtgeraakt, en het getal mag niet
+       stil naar nul zakken. Het aantal wordt AFGEDRUKT in de meldingen, niet
+       vastgepind.
+       ==================================================================== */
     const a = await vraag('/api/intern/beheer/niveaus', { headers: metSleutel });
-    assert.equal(a.json.gegevenssoorten, Object.keys(GEGEVENS).length);
-    assert.ok(a.json.gegevenssoorten >= 15,
-      `slechts ${a.json.gegevenssoorten} gegevenssoorten; §8 noemt zeventien soorten`);
+    const lijst = await vraag(`/api/intern/beheer/niveaus/${rapportId}/gegeven`, {
+      method: 'POST', headers: metSleutel,
+      body: JSON.stringify({ sleutel: 'bestaat-niet', waarde: 1, door: 'de toets' }),
+    });
+    assert.equal(lijst.status, 422);
+    const bekend = new Set(lijst.json.bekend);
+    assert.equal(a.json.gegevenssoorten, bekend.size,
+      `het overzicht noemt ${a.json.gegevenssoorten} soorten en de weigering ${bekend.size}`);
+    for (const g of GEGEVENS) {
+      assert.ok(bekend.has(g.sleutel),
+        `'${g.sleutel}' uit §8 is uit de keten verdwenen (${bekend.size} soorten bekend)`);
+    }
+    assert.ok(a.json.gegevenssoorten >= GEGEVENS.length,
+      `slechts ${a.json.gegevenssoorten} gegevenssoorten; §8 noemt er al ${GEGEVENS.length}`);
   });
 
   test('een rapportage zonder dossier staat op RAPPORTAGE_VERSTREKT en niveau 1', async () => {

@@ -875,7 +875,16 @@ export const CLASSIFICATIE = {
       + '14 van 14 gedekt, 0 gaten, 0 verdwaalde posten. En twee reizen die het GATENREGISTER als '
       + 'ontbrekend noteerde bestaan nu ook: het Dashboard (G-8585b073) en de niveauovergang 1 → 2 '
       + 'vanaf het beheerscherm (G-302df785), beide op desktop én mobiel, beide met hun weigering '
-      + 'als eigen stap.',
+      + 'als eigen stap. EEN VIJFDE REIS IS OP 5 DECEMBER 2026 GEMETEN EN GEREPAREERD, uit FA §15 '
+      + 'en niet uit §64: de GEBIEDSREIS beloofde een pand. Wie met `type=gebied` binnenkwam — 352 '
+      + 'pagina\'s dragen zo\'n knop — zag stap 2 als "Uw pand" en tijdens het wachten "Uw pand '
+      + 'opzoeken in de Basisregistratie…" en "Het gebouw en het dak ophalen…", terwijl `MODULES` '
+      + 'de dak- en gebouwmodule voor `entiteit: \'gebied\'` uitsluit en die twee stappen daar dus '
+      + 'niet eens gebeuren. Er zijn nu twee statuslijsten, de gebiedslijst noemt geen pand, geen '
+      + 'dak en geen gebouw, en de omschakeling hangt aan de GEKOZEN soort en niet aan de URL — '
+      + 'dezelfde grond als bij het terreinveld. Daarbij staat er een leesblok dat de vervolgstap '
+      + 'noemt, volledig uit het ondertekende `vervolg`-pad van de server, zodat die route niet '
+      + 'langer een laag met nul gebruikers is.',
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'scripts/browsertest-twaalf.mjs volledig gedraaid op 5 december 2026 in deze '
       + 'werkboom (24/24 reizen, twaalf pagina\'s × desktop 1440 en het MOBIEL-profiel uit '
@@ -893,7 +902,15 @@ export const CLASSIFICATIE = {
       + 'terreinregel uit aanvraag.js halen maakt de ketensuite 10/3, de lead- en opslagregels '
       + 'eruit halen maakt haar 9/4, de halve mobiele meting terugzetten maakt de '
       + 'profielensuite 7/4, en de aanleveraanroep uit toonLeeg() halen maakt de '
-      + 'aanleverbloksuite 9/1.',
+      + 'aanleverbloksuite 9/1. VOOR DE GEBIEDSREIS VAN FA §15 '
+      + '(scripts/browsertest/test/collectieve-reis.test.mjs 11/11): zij meet de STRUCTUUR die een '
+      + 'browserreis hier niet kan halen, want de gebiedsroute is in '
+      + 'scripts/browsertest-aanvraagreis.mjs niet af te dwingen zonder een gemeente te verzinnen '
+      + 'waarvan de gebiedsrapportage gegarandeerd lukt, en zo\'n gemeente is een pin die bij de '
+      + 'eerste databron-update omvalt. Negatieve proef: de statuslijstkeuze uit volgStatus() '
+      + 'halen maakt die suite 10/1. En zij vond een defect in mijn eigen plaatsing: het leesblok '
+      + 'stond tussen #status-klaar en #status-leeg en kwam daarmee boven de melding "wij kunnen '
+      + 'hier geen rapportage van maken" in beeld; het staat nu naast het uploadblok.',
   },
   'ACC-05': {
     reden: null,
