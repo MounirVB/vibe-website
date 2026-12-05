@@ -40,6 +40,7 @@ import { tmpdir } from 'node:os';
 
 import { subsidiesModule, alineas } from '../module-subsidies.mjs';
 import { laadPrijzen } from '../financieel.mjs';
+import { laadRegelingen } from '../subsidieregelingen.mjs';
 import { MODULESTATUS, PRIJSSTATUS, ROLLEN } from '../contracten.mjs';
 
 const FEITEN = {
@@ -143,21 +144,78 @@ describe('het blad komt er, en elk bedrag draagt zijn herkomst', () => {
 
 /* ========================================================================== */
 describe('de rolpoort sluit uit wat de regeling uitsluit', () => {
-  test('een gemeente krijgt GEEN bedragen, en wel een reden', () => {
+  /* ==========================================================================
+     DEZE GROEP IS OMGEDRAAID OP 5 DECEMBER 2026, EN DAT IS GEEN VERZWAKKING.
+     --------------------------------------------------------------------------
+     Hij eiste: rol 'gemeente' → status LEEG en `blokken: []`. Dat was de juiste
+     eis zolang dit blad UITSLUITEND SPRILA droeg: alles wat erop stond was dan
+     een bedrag waarop een overheidsinstelling geen recht heeft.
+
+     Sinds SUB-01 draagt het blad zeven regelingen, en de gemeten doelgroep van
+     DUMAVA noemt letterlijk 'gebouwen van decentrale overheden' en 'openbare
+     lichamen die door gemeenten, provincies of waterschappen zijn ingesteld'.
+     De oude eis houdt dan precies de regeling tegen die voor deze lezer is
+     gemaakt — en een toets die een reparatie tegenhoudt, moet omdraaien.
+
+     DE BEWAAKTE EIGENSCHAP IS DEZELFDE GEBLEVEN en staat hieronder in drie
+     delen: de rol wordt bij naam uitgesloten, de reden staat op het blad, en
+     er lekt geen SPRILA-bedrag. Nagemeten dat de nieuwe vorm het oude defect
+     nog steeds vangt: met de regel `if (sprilaUitgesloten)` uit
+     module-subsidies.mjs weggehaald, is 'geen SPRILA-tabel' rood.
+     ======================================================================== */
+  test('een gemeente krijgt GEEN SPRILA-bedragen, en wel een reden', () => {
     const m = subsidiesModule(FEITEN, { rol: 'gemeente' });
-    assert.equal(m.status, MODULESTATUS.LEEG);
-    assert.deepEqual(m.blokken, [], 'een uitgesloten rol krijgt tóch blokken te zien');
+    assert.equal(m.waarom_soort, 'ROL_UITGESLOTEN');
     assert.match(m.waarom, /overheidsinstellingen/,
       'de weigering zegt niet dat de regeling overheidsinstellingen uitsluit');
     assert.ok(m.waarom.length > 80, 'een weigering zonder onderbouwing');
+    /* DE REDEN STAAT OOK OP HET BLAD en niet alleen in een veld dat de
+       renderer niet leest. */
+    assert.ok(blok(m, /SPRILA staat niet op dit blad/),
+      'de reden staat niet als blok op het blad');
   });
 
-  test('geen enkel bedrag lekt in de weigering', () => {
-    /* Een weigering die de bedragen alsnog in zijn reden zet, is geen
-       weigering. */
+  test('de SPRILA-tabel en de SPRILA-drempels staan er niet', () => {
     const m = subsidiesModule(FEITEN, { rol: 'gemeente' });
-    assert.ok(!/€|\d{3}/.test(m.waarom),
-      `de weigering draagt een bedrag of een getal van drie cijfers: ${m.waarom}`);
+    assert.equal(blok(m, /^SPRILA — wat de regeling/), undefined,
+      'de SPRILA-bedragentabel staat op het blad van een uitgesloten rol');
+    assert.equal(blok(m, /Drempels die de regeling stelt/), undefined,
+      'de SPRILA-drempels staan op het blad van een uitgesloten rol');
+  });
+
+  test('geen enkel SPRILA-bedrag lekt, niet in de reden en niet in een blok', () => {
+    /* Een weigering die de bedragen alsnog ergens laat staan, is geen
+       weigering. Gemeten tegen de ECHTE bedragen uit het register en niet
+       tegen een patroon: een bedragenpatroon zou ook op het DUMAVA-maximum
+       vuuren, en dat bedrag hoort er juist wél te staan. */
+    const m = subsidiesModule(FEITEN, { rol: 'gemeente' });
+    const alles = JSON.stringify({ waarom: m.waarom, blokken: m.blokken, bijlage: m.bijlage });
+    const sprilaBedragen = (laadPrijzen().posten || [])
+      .filter((p) => String(p.sleutel).startsWith('sprila_') && typeof p.waarde === 'number')
+      .map((p) => new Intl.NumberFormat('nl-NL').format(p.waarde));
+    assert.ok(sprilaBedragen.length >= 1, 'geen sprila-bedragen in het register; dan meet deze toets niets');
+    for (const b of sprilaBedragen) {
+      assert.ok(!alles.includes(`€ ${b}`) && !alles.includes(`€ ${b}`),
+        `het SPRILA-bedrag ${b} staat op het blad van een uitgesloten rol`);
+    }
+  });
+
+  test('de regeling die deze rol WEL noemt, staat er juist wel', () => {
+    /* ZONDER DEZE TOETS IS DE OMKERING HIERBOVEN GRATIS: een te brede
+       reparatie — alles weglaten voor een gemeente — zou ook groen zijn. De
+       regeling wordt uit het REGISTER gelezen en niet bij naam aangenomen. */
+    const reg = laadRegelingen();
+    const voorGemeente = reg.regelingen.filter((r) => r.doelgroep?.rollen?.gemeente === true);
+    assert.ok(voorGemeente.length >= 1,
+      'geen enkele regeling noemt de rol gemeente; dan meet deze toets niets');
+    const m = subsidiesModule(FEITEN, { rol: 'gemeente' });
+    const t = blok(m, /Regelingen waarnaar het waard is/);
+    assert.ok(t, 'de regelingentabel staat niet op het blad van een gemeente');
+    const namen = t.rijen.map((r) => r[0]);
+    for (const r of voorGemeente) {
+      assert.ok(namen.includes(r.afkorting) || namen.includes(r.naam),
+        `${r.afkorting} staat niet op het blad terwijl de doelgroep de rol gemeente noemt`);
+    }
   });
 
   test('de uitgesloten rol bestaat werkelijk in ROLLEN', () => {
@@ -290,7 +348,25 @@ describe('de peildatum houdt verlopen bedragen van het blad', () => {
       `de mkb-cel is ${JSON.stringify(mkbCel(m))} op een peildatum binnen het venster`);
   });
 
-  test('op een peildatum NA geldig_tot is het blad LEEG met een reden', () => {
+  /* ==========================================================================
+     DRIE TOETSEN HIERONDER ZIJN OP 5 DECEMBER 2026 OMGEDRAAID.
+     --------------------------------------------------------------------------
+     Zij eisten status LEEG en `blokken: []` zodra de SPRILA-bedragen buiten hun
+     venster vielen. Dat was juist toen SPRILA het hele blad was.
+
+     Sinds SUB-01 draagt het blad zeven regelingen uit twee registers. 'SPRILA
+     valt weg' en 'het blad is leeg' zijn dan niet langer hetzelfde, en de oude
+     eis zou de zes andere regelingen van het blad houden omdat één regeling
+     verlopen is.
+
+     DE BEWAAKTE EIGENSCHAP IS ONVERANDERD: geen verlopen SPRILA-bedrag op het
+     blad, en de reden staat erbij met de twee richtingen onderscheiden
+     (VERLOPEN tegen NOG_NIET_GELDIG). Dat wordt nu gemeten op de SPRILA-CEL en
+     op `waarom_soort` in plaats van op de status van het hele blad —
+     nagemeten dat die vorm het defect nog vangt: met de datumpoort in `post()`
+     uitgezet is 'de mkb-cel is weg' rood.
+     ======================================================================== */
+  test('op een peildatum NA geldig_tot staan de SPRILA-bedragen er niet, met een reden', () => {
     /* De dag ná de laatste geldige dag van de post met het verste venster. */
     const laatste = sprila.map((p) => p.geldig_tot).sort().at(-1);
     const na = new Date(`${laatste}T00:00:00Z`);
@@ -298,22 +374,29 @@ describe('de peildatum houdt verlopen bedragen van het blad', () => {
     const peildatum = na.toISOString().slice(0, 10);
 
     const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum });
-    assert.equal(m.status, MODULESTATUS.LEEG,
-      `het blad staat op ${m.status} met peildatum ${peildatum}, na geldig_tot ${laatste}`);
-    assert.deepEqual(m.blokken, [], 'een verlopen regeling levert tóch blokken op');
+    assert.equal(m.waarom_soort, 'VERLOPEN',
+      `het blad meldt ${m.waarom_soort} met peildatum ${peildatum}, na geldig_tot ${laatste}`);
+    assert.equal(mkbCel(m), null, 'de SPRILA-tabel staat er nog met een verlopen bedrag erin');
+    assert.equal(blok(m, /^SPRILA — wat de regeling/), undefined,
+      'de SPRILA-bedragentabel staat op het blad met verlopen bedragen');
     assert.match(m.waarom, /verlopen|geldig/i,
-      'de lege staat zegt niet dat de bedragen buiten hun geldigheidsvenster liggen');
+      'de reden zegt niet dat de bedragen buiten hun geldigheidsvenster liggen');
     assert.ok(!/€/.test(m.waarom), `de reden draagt een bedrag: ${m.waarom}`);
+    assert.equal(m.geldig_tot, laatste, 'het blad noemt niet tot wanneer de bedragen golden');
   });
 
-  test('op een peildatum VÓÓR geldig_van is het blad eveneens leeg', () => {
+  test('op een peildatum VÓÓR geldig_van staan zij er evenmin, met de ANDERE reden', () => {
     const eerste = sprila.map((p) => p.geldig_van).filter(Boolean).sort()[0];
     assert.ok(eerste, 'geen enkele post draagt geldig_van; dan meet deze toets niets');
     const voor = new Date(`${eerste}T00:00:00Z`);
     voor.setUTCDate(voor.getUTCDate() - 1);
     const m = subsidiesModule(FEITEN, { rol: 'eigenaar', peildatum: voor.toISOString().slice(0, 10) });
-    assert.equal(m.status, MODULESTATUS.LEEG,
+    assert.equal(mkbCel(m), null,
       'een bedrag dat pas volgende week geldt, hoort vandaag niet op het blad te staan');
+    /* DE TWEE RICHTINGEN BLIJVEN ONDERSCHEIDEN. Eén gezamenlijke reden zou
+       'nog niet geldig' als 'verlopen' laten lezen, en dan wacht iemand op een
+       hermeting die niet nodig is. */
+    assert.equal(m.waarom_soort, 'NOG_NIET_GELDIG');
   });
 
   test('ZONDER peildatum valt de module terug op vandaag en niet op "geen grens"', () => {
@@ -324,9 +407,10 @@ describe('de peildatum houdt verlopen bedragen van het blad', () => {
     const vandaag = new Date().toISOString().slice(0, 10);
     const laatste = sprila.map((p) => p.geldig_tot).sort().at(-1);
     if (vandaag > laatste) {
-      assert.equal(m.status, MODULESTATUS.LEEG,
+      assert.equal(m.waarom_soort, 'VERLOPEN',
         `vandaag (${vandaag}) ligt na ${laatste}; zonder peildatum hoort de module op de klok terug `
-        + 'te vallen en het blad leeg te laten');
+        + 'te vallen en de SPRILA-bedragen weg te laten');
+      assert.equal(mkbCel(m), null);
     } else {
       assert.equal(m.status, MODULESTATUS.GEREED, m.waarom || '');
     }
@@ -426,25 +510,48 @@ describe('een post die niet is goedgekeurd komt niet op het blad', () => {
     } finally { op(); }
   });
 
-  test('vallen ALLE posten weg, dan is het blad LEEG met een reden', () => {
+  test('vallen ALLE posten weg, dan verdwijnt de SPRILA-tabel met een reden', () => {
     /* VALKUIL: een tabel zonder rijen leest als 'geen subsidie' terwijl het
-       'geen vastgesteld bedrag' is. */
+       'geen vastgesteld bedrag' is. OMGEDRAAID op 5 december 2026: de eis was
+       status LEEG, en dat hield sinds SUB-01 ook de zes andere regelingen van
+       het blad. De bewaakte eigenschap is dezelfde — de tabel verdwijnt en de
+       reden zegt dat het een lege staat is en geen nul. */
     const { pad, op } = wegwerpregister((p) => (String(p.sleutel).startsWith('sprila_')
       ? { ...p, status: PRIJSSTATUS.CONCEPT } : null));
     try {
       const m = subsidiesModule(FEITEN, { rol: 'eigenaar' }, { pad });
-      assert.equal(m.status, MODULESTATUS.LEEG);
-      assert.deepEqual(m.blokken, []);
+      assert.equal(m.waarom_soort, 'GEEN_VASTGESTELDE_BEDRAGEN');
+      assert.equal(blok(m, /^SPRILA — wat de regeling/), undefined,
+        'de SPRILA-tabel staat er zonder rijen');
       assert.match(m.waarom, /lege staat met een reden en geen nul/,
         'de lege staat zegt niet dat het een lege staat is en geen nul');
     } finally { op(); }
   });
 
-  test('een onleesbaar registerpad maakt het blad leeg en niet stil', () => {
+  test('een onleesbaar registerpad levert een reden en geen stilte', () => {
+    /* OMGEDRAAID: de eis was status LEEG. Een onleesbaar PRIJSregister maakt de
+       zes regelingen uit het SUBSIDIEregister niet onwaar; die komen uit een
+       ander bestand en zijn wél gelezen. De bewaakte eigenschap — een leesfout
+       wordt gemeld mét het pad — is onveranderd. */
     const m = subsidiesModule(FEITEN, { rol: 'eigenaar' }, { pad: '/bestaat/niet/prijsstaffels.json' });
-    assert.equal(m.status, MODULESTATUS.LEEG);
+    assert.equal(m.waarom_soort, 'PRIJSREGISTER_ONLEESBAAR');
     assert.match(m.waarom, /niet te lezen/);
     assert.match(m.waarom, /\/bestaat\/niet\/prijsstaffels\.json/,
       'de melding noemt het pad niet; dan is een leesfout niet na te trekken');
+    assert.equal(blok(m, /^SPRILA — wat de regeling/), undefined,
+      'er staat een SPRILA-tabel terwijl het prijsregister onleesbaar is');
+  });
+
+  test('en valt ALLES weg — geen prijsregister en geen subsidieregister — dan is het blad LEEG', () => {
+    /* DE LEGE STAAT BESTAAT NOG, en dat moet getoetst worden: zonder deze
+       toets zou `klaar()` nooit op MODULESTATUS.LEEG kunnen uitkomen en zou de
+       omkering hierboven de lege staat stil hebben weggenomen. */
+    const m = subsidiesModule(FEITEN, { rol: 'eigenaar' }, {
+      pad: '/bestaat/niet/prijsstaffels.json',
+      subsidiepad: '/bestaat/niet/regelingen.json',
+    });
+    assert.equal(m.status, MODULESTATUS.LEEG);
+    assert.deepEqual(m.blokken, []);
+    assert.ok(m.waarom.length > 20, 'een leeg blad zonder reden');
   });
 });

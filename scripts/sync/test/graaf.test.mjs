@@ -232,15 +232,26 @@ describe('2 · een bron die niemand gebruikt wordt gemeld', () => {
        `bronnen_ongebruikt_hard` ging daardoor van 12 naar 11: één bron is van
        'stil' naar 'met reden' gegaan. Het TOTAAL bleef 13, en dat hoort ook:
        er is geen bron aangesloten, alleen een verplichting vastgelegd.
+
+       DE DERDE VERSCHUIVING, 5 DECEMBER 2026 (SUB-01), EN OOK DIE IS GOED
+       NIEUWS. `koop_sru` is nu WERKELIJK AANGESLOTEN en valt daarom uit deze
+       lijst: data/subsidies/regelingen.json noemt hem in `_bron_lokaal`, want
+       de lokale laag van dat register rust op bekendmakingen die via KOOP SRU
+       zijn opgehaald (HTTP 200, 30 november 2026). Een ongebruikte bron die
+       een afnemer krijgt, is precies de richting die deze pin hoort te
+       bewaken: `bronnen_ongebruikt` ging van 13 naar 12 en `..._hard` bleef
+       11 — er is een bron AANGESLOTEN en niet een voorbehoud weggevallen.
        ====================================================================== */
     const s = samenvatting(GRAAF);
-    assert.deepEqual(s.bronnen_ongebruikt_met_voorbehoud, ['koop_sru', 'wetten_overheid'],
+    assert.deepEqual(s.bronnen_ongebruikt_met_voorbehoud, ['wetten_overheid'],
       `gemeten: ${JSON.stringify(s.bronnen_ongebruikt_met_voorbehoud)}. Was ['wetten_overheid'] tot `
-      + 'koop_sru een voorwaarde kreeg, en daarvoor [\'ibis\', \'wetten_overheid\'] tot ibis een '
-      + 'afnemer kreeg. Komt er een bij of valt er een weg, dan is dat een verschuiving die iemand '
-      + 'hoort te zien — en de richting zegt of het goed of slecht nieuws is.');
-    assert.equal(s.bronnen_ongebruikt, 13,
-      `gemeten ${s.bronnen_ongebruikt} ongebruikte bronnen; was 14 tot de bedrijventerreinenlaag ibis ging lezen`);
+      + 'koop_sru een voorwaarde kreeg, daarna [\'koop_sru\', \'wetten_overheid\'], en weer '
+      + '[\'wetten_overheid\'] toen koop_sru een afnemer kreeg. Komt er een bij of valt er een weg, '
+      + 'dan is dat een verschuiving die iemand hoort te zien — en de richting zegt of het goed of '
+      + 'slecht nieuws is.');
+    assert.equal(s.bronnen_ongebruikt, 12,
+      `gemeten ${s.bronnen_ongebruikt} ongebruikte bronnen; was 13 tot het subsidieregister koop_sru `
+      + 'ging noemen, en 14 tot de bedrijventerreinenlaag ibis ging lezen');
     /* De som hard + met voorbehoud wordt al gepind in '13 bronnen hangen
        nergens'; die bewering staat hier met opzet niet een tweede keer. */
     assert.equal(s.bronnen_ongebruikt_hard, 11,
@@ -306,13 +317,39 @@ describe('3 · de keten bron → adapter → feit → module', () => {
   });
 
   test('de subsidiemodule hangt via een BESTAND aan RVO en niet via een feit', () => {
+    /* BIJGEWERKT OP 5 DECEMBER 2026 (SUB-01). De module las één dataset; sinds
+       data/subsidies/regelingen.json bestaat, leest zij er twee. De bewaakte
+       eigenschap is onveranderd: de band met RVO loopt via een BESTAND en niet
+       via een feit. De lijst wordt daarom niet meer vastgepind op één pad —
+       dat zou bij elke nieuwe regeling rood worden zonder dat er iets stuk is
+       — maar er wordt gemeten dat beide registers erin zitten en dat er geen
+       feit bij komt kijken. */
     const md = moduleDatasets();
-    assert.deepEqual(md.get('subsidies'), ['data/prijzen/prijsstaffels.json']);
+    const datasets = md.get('subsidies');
+    assert.ok(datasets.includes('data/prijzen/prijsstaffels.json'), JSON.stringify(datasets));
+    assert.ok(datasets.includes('data/subsidies/regelingen.json'), JSON.stringify(datasets));
     const rvo = GRAAF.bronnen.get('rvo_subsidies');
     const subsidies = rvo.modules.find((m) => m.module === 'subsidies');
     assert.ok(subsidies, 'rvo_subsidies moet de subsidiemodule raken');
     assert.deepEqual(subsidies.via_feiten, [], 'niet via een feit');
     assert.ok(subsidies.via_datasets.includes('data/prijzen/prijsstaffels.json'));
+    assert.ok(subsidies.via_datasets.includes('data/subsidies/regelingen.json'),
+      'het nieuwe subsidieregister wordt niet aan RVO toegerekend');
+  });
+
+  test('het subsidieregister is GEMETEN_EXTERN en geen configuratiebestand', () => {
+    /* GEMETEN VAL, en de reden dat dit bestand twee bronvelden op het hoogste
+       niveau draagt. `bronnamenVan()` leest een bronnaam alleen als STRING en
+       loopt niet door een LIJST; de bron per regeling is een object in een
+       lijst. Zonder die twee velden las de graaf dit meetregister als
+       DATUM_ZONDER_BRON — 'redactie of configuratie en geen meting' — en dan
+       hangt de subsidiemodule aan een bestand dat niemand kan verversen. */
+    const d = datasetBronnen().get('data/subsidies/regelingen.json');
+    assert.ok(d, 'het subsidieregister staat niet in de datasetlijst van de graaf');
+    assert.equal(d.soort, 'GEMETEN_EXTERN');
+    assert.ok(d.sleutels.includes('rvo_subsidies'));
+    assert.ok(d.sleutels.includes('koop_sru'),
+      'de lokale laag komt via KOOP; één samengesteld bronveld zou die missen');
   });
 
   test('het feitvocabulaire komt uit de engine en bevat de gebiedsaggregatie', () => {

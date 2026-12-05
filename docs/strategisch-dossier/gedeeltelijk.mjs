@@ -141,15 +141,18 @@ export const CLASSIFICATIE = {
       + 'oude naamvergelijking tijdelijk teruggezet 39/42',
   },
   'SUB-01': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'zes van de zeven regelingen van §20 (Flex-e, EIA, SDE++, DUMAVA, SVVE, lokaal) hebben '
-      + 'geen eigen register. De actualiteitscontrole bestaat wél en werkt: de audit meldt per '
-      + 'verlopen uitspraak de erkenning met hersteltermijn.',
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De zes ontbrekende registers zijn gebouwd in '
+      + 'data/subsidies/regelingen.json (7 regelingen, elk met bron-URL en peildatum) en '
+      + 'scripts/rapport/subsidieregelingen.mjs legt er een keuring, een '
+      + 'toezeggingspoort en een actualiteitscontrole per peildatum op. Het subsidieblad is de '
+      + 'afnemer: zonder afnemer was het register data en geen functionaliteit.',
     gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'poort 20 van scripts/seo/audit.mjs gedraaid op 4 december: zes uitspraken, vijf '
-      + 'verlopen met een erkenning die een herstel_voor-datum draagt, één nog geldig. De audit '
-      + 'schrijft NIETS — nul writeFileSync — dus is die erkenning vastgelegde data en geen '
-      + 'zelfdemping.',
+    hoe_gemeten: 'scripts/rapport/test/subsidieregelingen.test.mjs 61/61 en '
+      + 'scripts/rapport/test/module-subsidies.test.mjs 34/34; met de verloopgrendel tijdelijk '
+      + 'uitgezet 53/61. Stand op peildatum 2026-12-05: 2 open, 3 gesloten, 2 niet te beoordelen, '
+      + '0 verlopen, 0 blokkerend.',
   },
   'SEO-03': {
     reden: 'INTEGRATIE',

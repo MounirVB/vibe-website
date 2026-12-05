@@ -1,0 +1,443 @@
+{
+  "versie": "1.0.0",
+  "opgesteld": "2026-12-05",
+  "_bron": "RVO — subsidies en financiering",
+  "_bron_lokaal": "KOOP SRU (officiële publicaties)",
+  "_waarom_twee_bronvelden": [
+    "DEZE TWEE VELDEN ZIJN VOOR DE HERKOMSTGRAAF EN NIET VOOR EEN LEZER. `bronnamenVan()` in",
+    "scripts/sync/datasetherkomst.mjs leest een bronNAAM alleen als die een STRING is, en loopt",
+    "twee niveaus diep door objecten-van-objecten — niet door een lijst. De bron per regeling",
+    "hieronder is een OBJECT in een LIJST, en daarmee zag de graaf dit bestand als",
+    "DATUM_ZONDER_BRON: 'noemt geen bron; het is redactie of configuratie en geen meting'. Dat is",
+    "onjuist — dit IS een meetregister.",
+    "",
+    "ER STAAN TWEE VELDEN EN NIET ÉÉN, omdat er werkelijk twee bronnen in dit bestand zitten: zes",
+    "regelingen zijn van rvo.nl gelezen en de lokale laag komt via KOOP SRU uit de officiële",
+    "bekendmakingen. Eén samengesteld veld zou de graaf één van de twee laten missen, en dat is",
+    "dezelfde fout die data/bewijs/netbeheerders.json met bron_netbeheergebieden en",
+    "bron_gemeentegrenzen al heeft laten zien.",
+    "",
+    "DE WAARHEID PER REGELING STAAT IN `bron` HIERONDER, met URL en peildatum. Deze twee velden",
+    "noemen alleen WELKE registerhouders erin voorkomen; zij vervangen niets."
+  ],
+  "_toelichting": [
+    "DE ZES REGELINGEN VAN §20 DIE GEEN EIGEN REGISTER HADDEN. SPRILA had er een:",
+    "data/prijzen/prijsstaffels.json, groep `sprila`, gevuld uit een meting met datum, HTTP-status",
+    "en bytegrootte. De zes andere regelingen die §20 noemt — Flex-e, EIA, SDE++, DUMAVA, SVVE en",
+    "relevante lokale subsidies — stonden nergens, en module-subsidies.mjs kon er dus niets over",
+    "zeggen.",
+    "",
+    "DIT REGISTER DRAAGT GEEN TOEKENNING EN GEEN RECHT. Het acceptatiecriterium van SUB-01 stelt",
+    "twee eisen: een verouderd bedrag of een verstreken termijn mag niet als actueel gelden, en er",
+    "mag geen toezegging over een subsidie worden gedaan. Daarom staat hier per regeling WAT DE",
+    "BRON ZEGT en niets daarbuiten, met de vindplaats en de peildatum eraan vast.",
+    "`scanSubsidiegaranties()` in scripts/rapport/subsidieregelingen.mjs scant dit bestand op de",
+    "formuleringen die een toezegging zouden maken, en de poort staat ook op de uitvoer van het",
+    "blad.",
+    "",
+    "DEZE ALINEA IS ÉÉN KEER HERSCHREVEN OMDAT DE POORT EROP VUURDE, en dat is met opzet zo",
+    "gelaten. Zij noemde de eis letterlijk — met de verboden woordcombinatie erin — en een patroon",
+    "leest geen ontkenning. Dezelfde keuze staat in module-wetgeving.mjs bij poort W1: liever de",
+    "zin aanpassen dan de poort, want een poort die op een onschuldige zin vuurt, wordt uitgezet.",
+    "",
+    "EEN NIET GEMETEN GEGEVEN IS `null` EN NOOIT 0. Waar een bedrag, een datum of een percentage",
+    "niet op de gelezen pagina stond, staat het veld op null EN staat het in `niet_gemeten` met de",
+    "reden. Een leeg bedragenlijstje betekent dus: wij hebben geen bedrag gelezen — niet: er is",
+    "geen bedrag."
+  ],
+  "_hoe_gemeten": [
+    "Elke regeling is op 5 december 2026 van rvo.nl gelezen met het WebFetch-gereedschap. De",
+    "URL staat per regeling in `bron.url` en de leesdatum in `bron.opgehaald`.",
+    "",
+    "`http_status` STAAT OP null EN DAT IS GEEN SLORDIGHEID. Het gereedschap gaf bij een geslaagde",
+    "oproep de inhoud terug zonder de statuscode te noemen; bij een mislukte oproep noemde het de",
+    "code wel (HTTP 404 op drie EIA-subpaden, zie `niet_gemeten` bij EIA). Een 200 invullen die wij",
+    "niet hebben gezien, zou een meting verzinnen — dezelfde regel die initiatieven.mjs toepast op",
+    "`bron.http_status`.",
+    "",
+    "DE LOKALE REGELINGEN KOMEN NIET VAN RVO. Zij staan in data/initiatieven/initiatieven.json,",
+    "opgehaald via KOOP SRU op 30 november 2026 met HTTP 200, en dit register verwijst ernaar in",
+    "plaats van ze te kopiëren. Een tweede exemplaar van hetzelfde gegeven veroudert apart."
+  ],
+  "_geen_garantie": "Niets in dit register is een toezegging. Of een aanvraag wordt toegekend, beslist de uitvoerende dienst aan de hand van de regelingstekst, het beschikbare budget op het moment van aanvraag en de volledige aanvraag. Een gemeten bedrag per eenheid zegt wat de regeling PER EENHEID uitkeert wanneer een aanvraag wordt toegekend.",
+  "regelingen": [
+    {
+      "sleutel": "flex_e",
+      "naam": "Flex-e — subsidie voor flexibiliteitsmaatregelen",
+      "afkorting": "Flex-e",
+      "bestuurslaag": "RIJK",
+      "korte_omschrijving": "Drie onderdelen: een flexibiliteitsscan, een haalbaarheidsstudie en het treffen van flexibiliteitsmaatregelen. Dit register legt het onderdeel flexibiliteitsmaatregelen vast, omdat daarvan bedragen en datums zijn gelezen.",
+      "doelgroep": {
+        "tekst": "Grootverbruikers: organisaties met een elektriciteitsaansluiting groter dan 3x80 ampère en een contract met een meetbedrijf dat het verbruik vastlegt voor de energieleverancier en de netbeheerder.",
+        "grond": "letterlijk gelezen op de hoofdpagina van Flex-e, 5 december 2026",
+        "rollen": {}
+      },
+      "loket": {
+        "stand": "GESLOTEN",
+        "stand_letterlijk": "Tijdelijk gesloten voor aanvragen",
+        "open_van": "2026-05-06",
+        "open_tot": "2026-10-15",
+        "waarom": "De drie onderdelen stonden op 5 december 2026 alle drie op 'Tijdelijk gesloten voor aanvragen'. Het onderdeel flexibiliteitsmaatregelen was open van woensdag 6 mei 2026 09:00 tot donderdag 15 oktober 2026 17:00."
+      },
+      "bedragen": [
+        {
+          "wat": "Subsidiepercentage van de subsidiabele kosten",
+          "soort": "PERCENTAGE",
+          "waarde": 40,
+          "eenheid": "procent",
+          "toelichting": null
+        },
+        {
+          "wat": "Maximaal subsidiebedrag per aanvraag",
+          "soort": "EURO",
+          "waarde": 300000,
+          "eenheid": "euro",
+          "toelichting": "Algemeen maximum."
+        },
+        {
+          "wat": "Maximaal subsidiebedrag per aanvraag, landbouwonderneming",
+          "soort": "EURO",
+          "waarde": 50000,
+          "eenheid": "euro",
+          "toelichting": "Lager maximum voor landbouwondernemingen."
+        },
+        {
+          "wat": "Minimaal subsidiebedrag per aanvraag",
+          "soort": "EURO",
+          "waarde": 25000,
+          "eenheid": "euro",
+          "toelichting": null
+        }
+      ],
+      "budget": {
+        "totaal": 16150573,
+        "nog_beschikbaar": 0,
+        "stand_per": "2026-10-16",
+        "toelichting": "Verleend 15.689.843 euro, in behandeling 19.790.045 euro, nog beschikbaar 0 euro (0 procent) op 16 oktober 2026. Beide subcategorieën zijn overtekend; herverdeling van budget uit andere onderdelen was volgens de bron nog mogelijk."
+      },
+      "niet_gemeten": [
+        "Of en wanneer het loket opnieuw opengaat. De bron noemt geen nieuwe openstelling.",
+        "De regelingstekst in de Staatscourant is niet gelezen; de bedragen hierboven komen van de voorlichtingspagina."
+      ],
+      "bron": {
+        "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+        "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+        "opgehaald": "2026-12-05",
+        "http_status": null,
+        "gemeten_met": "WebFetch; inhoud ontvangen, statuscode door het gereedschap niet teruggegeven"
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO — Flex-e, hoofdpagina",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e",
+          "opgehaald": "2026-12-05",
+          "waarvoor": "de doelgroep (grootverbruiker, aansluiting groter dan 3x80 ampère) en de stand van alle drie de onderdelen"
+        }
+      ],
+      "bedragen_elders": null,
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": null
+    },
+    {
+      "sleutel": "eia",
+      "naam": "EIA — Energie-investeringsaftrek",
+      "afkorting": "EIA",
+      "bestuurslaag": "RIJK",
+      "korte_omschrijving": "Een fiscale regeling: een deel van de investeringskosten van een energiezuinig bedrijfsmiddel mag van de fiscale winst worden afgetrokken. Het is geen uitkering maar een aftrekpost.",
+      "doelgroep": {
+        "tekst": "Niet gelezen op de pagina die is opgehaald.",
+        "grond": "de gelezen pagina noemt het aftrekpercentage en de aard van de regeling; een doelgroepomschrijving stond er niet",
+        "rollen": {}
+      },
+      "loket": {
+        "stand": "NIET_GEMETEN",
+        "stand_letterlijk": null,
+        "open_van": null,
+        "open_tot": null,
+        "waarom": "De gelezen pagina noemt geen openstellingsperiode en geen loketstand. De EIA is een fiscale regeling met een aanmeldtermijn per investering en niet met een aanvraagronde; die termijn is hier niet gemeten."
+      },
+      "bedragen": [
+        {
+          "wat": "Deel van de investeringskosten dat van de fiscale winst mag worden afgetrokken",
+          "soort": "PERCENTAGE",
+          "waarde": 40,
+          "eenheid": "procent",
+          "toelichting": "Een aftrekpost van 40 procent is niet 40 procent subsidie: het fiscale voordeel hangt af van het belastingtarief dat op de winst van toepassing is. Dat tarief staat niet in dit register."
+        }
+      ],
+      "budget": null,
+      "niet_gemeten": [
+        "Het minimale investeringsbedrag per bedrijfsmiddel — staat niet op de gelezen pagina.",
+        "Het maximale investeringsbedrag per kalenderjaar — staat niet op de gelezen pagina.",
+        "De aanmeldtermijn na het aangaan van de investeringsverplichting — staat niet op de gelezen pagina.",
+        "Het jaarbudget van de regeling — staat niet op de gelezen pagina.",
+        "Drie subpaden zijn geprobeerd en gaven HTTP 404: /eia/voorwaarden, /eia/aanvragen en /eia/aanvraagproces. De ontbrekende velden hierboven zijn dus niet elders binnen dit domein gemeten."
+      ],
+      "bron": {
+        "naam": "RVO — Energie-investeringsaftrek (EIA)",
+        "url": "https://www.rvo.nl/subsidies-financiering/eia",
+        "opgehaald": "2026-12-05",
+        "http_status": null,
+        "gemeten_met": "WebFetch; inhoud ontvangen, statuscode door het gereedschap niet teruggegeven"
+      },
+      "aanvullende_bronnen": [],
+      "bedragen_elders": null,
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": null
+    },
+    {
+      "sleutel": "sde_plus_plus",
+      "naam": "SDE++ — Stimulering Duurzame Energieproductie en Klimaattransitie",
+      "afkorting": "SDE++",
+      "bestuurslaag": "RIJK",
+      "korte_omschrijving": "Exploitatiesubsidie per openstellingsronde voor grootschalige productie van hernieuwbare energie of vermindering van CO2-uitstoot.",
+      "doelgroep": {
+        "tekst": "Bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen.",
+        "grond": "letterlijk gelezen op de hoofdpagina van de SDE++, 5 december 2026",
+        "rollen": {}
+      },
+      "loket": {
+        "stand": "GESLOTEN",
+        "stand_letterlijk": "Tijdelijk gesloten voor aanvragen",
+        "open_van": "2026-10-27",
+        "open_tot": "2026-11-26",
+        "waarom": "De aanvraagronde 2026 liep van dinsdag 27 oktober 2026 09:00 tot donderdag 26 november 2026 17:00. De aanvraagpagina stond op 5 december 2026 op 'Tijdelijk gesloten voor aanvragen'."
+      },
+      "bedragen": [],
+      "budget": {
+        "totaal": 8000000000,
+        "nog_beschikbaar": null,
+        "stand_per": null,
+        "toelichting": "Het verplichtingenbudget van de ronde 2026 is 8.000.000.000 euro. Hoeveel daarvan na de ronde is verleend, staat niet op de gelezen pagina."
+      },
+      "niet_gemeten": [
+        "De basisbedragen en correctiebedragen per categorie. De SDE++ rekent met een bedrag per categorie en per subsidie-intensiteit; die tabellen staan in de regelingsbijlage en zijn niet gelezen.",
+        "Of en wanneer er een ronde 2027 komt — de bron noemt die niet.",
+        "Hoeveel van het verplichtingenbudget na de ronde 2026 is verleend."
+      ],
+      "bron": {
+        "naam": "RVO — SDE++ aanvragen",
+        "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+        "opgehaald": "2026-12-05",
+        "http_status": null,
+        "gemeten_met": "WebFetch; inhoud ontvangen, statuscode door het gereedschap niet teruggegeven"
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO — SDE++, hoofdpagina",
+          "url": "https://www.rvo.nl/subsidies-financiering/sde",
+          "opgehaald": "2026-12-05",
+          "waarvoor": "de doelgroepomschrijving"
+        }
+      ],
+      "bedragen_elders": null,
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": null
+    },
+    {
+      "sleutel": "dumava",
+      "naam": "DUMAVA — Subsidieregeling duurzaam maatschappelijk vastgoed",
+      "afkorting": "DUMAVA",
+      "bestuurslaag": "RIJK",
+      "korte_omschrijving": "Subsidie voor verduurzaming van bestaand maatschappelijk vastgoed, met een lager percentage voor losse maatregelen en een hoger percentage voor een integraal project.",
+      "doelgroep": {
+        "tekst": "Eigenaren van bestaand maatschappelijk vastgoed: gebouwen van decentrale overheden, onderwijsinstellingen, zorginstellingen, culturele instellingen, amateursportverenigingen, religieuze instellingen, gebouwen met een publieke functie, rijksmonumenten, en openbare lichamen die door gemeenten, provincies of waterschappen zijn ingesteld.",
+        "grond": "letterlijk gelezen op de DUMAVA-pagina, 5 december 2026",
+        "rollen": {
+          "gemeente": true
+        }
+      },
+      "loket": {
+        "stand": "GESLOTEN",
+        "stand_letterlijk": "Tijdelijk gesloten voor aanvragen",
+        "open_van": "2026-06-01",
+        "open_tot": "2026-10-16",
+        "waarom": "Het loket was open van 1 juni 2026 09:00 tot 16 oktober 2026 17:00 en stond op 5 december 2026 op 'Tijdelijk gesloten voor aanvragen'."
+      },
+      "bedragen": [
+        {
+          "wat": "Subsidiepercentage, losse maatregelen",
+          "soort": "PERCENTAGE",
+          "waarde": 20,
+          "eenheid": "procent",
+          "toelichting": null
+        },
+        {
+          "wat": "Subsidiepercentage, integraal project",
+          "soort": "PERCENTAGE",
+          "waarde": 30,
+          "eenheid": "procent",
+          "toelichting": "Oplopend tot 40 procent bij een hoge energieprestatie. Welke prestatie dat precies is, staat niet op de gelezen pagina."
+        },
+        {
+          "wat": "Maximaal subsidiebedrag per aanvraag",
+          "soort": "EURO",
+          "waarde": 1500000,
+          "eenheid": "euro",
+          "toelichting": null
+        }
+      ],
+      "budget": {
+        "totaal": 405000000,
+        "nog_beschikbaar": null,
+        "stand_per": null,
+        "toelichting": "Het budget van de openstelling 2026 is 405.000.000 euro. Hoeveel daarvan is verleend, staat niet op de gelezen pagina."
+      },
+      "niet_gemeten": [
+        "Of er in 2027 opnieuw kan worden aangevraagd. De bron zegt letterlijk dat zij dat meldt zodra het bekend is.",
+        "Welke energieprestatie het percentage van 30 naar 40 procent brengt.",
+        "Hoeveel van het budget van 405 miljoen euro is verleend."
+      ],
+      "bron": {
+        "naam": "RVO — DUMAVA",
+        "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+        "opgehaald": "2026-12-05",
+        "http_status": null,
+        "gemeten_met": "WebFetch; inhoud ontvangen, statuscode door het gereedschap niet teruggegeven"
+      },
+      "aanvullende_bronnen": [],
+      "bedragen_elders": null,
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": null
+    },
+    {
+      "sleutel": "svve",
+      "naam": "SVVE — Subsidieregeling verduurzaming voor verenigingen van eigenaars",
+      "afkorting": "SVVE",
+      "bestuurslaag": "RIJK",
+      "korte_omschrijving": "Subsidie voor verduurzamingsonderzoek, advies, maatregelen en laadinfrastructuur bij verenigingen van eigenaars en vergelijkbare woonvormen.",
+      "doelgroep": {
+        "tekst": "Een gemengde vereniging van eigenaars (VvE), een woonvereniging of een wooncoöperatie.",
+        "grond": "letterlijk gelezen op de SVVE-pagina, 5 december 2026; de pagina vermeldt zelf dat haar inhoud op 3 december 2026 is gecontroleerd",
+        "rollen": {
+          "vve_bestuurder": true
+        }
+      },
+      "loket": {
+        "stand": "OPEN",
+        "stand_letterlijk": "Open voor aanvragen",
+        "open_van": null,
+        "open_tot": null,
+        "waarom": "Beide gelezen pagina's melden 'Open voor aanvragen' en dragen directe aanvraaglinks. Een sluitingsdatum staat er niet; het budget loopt volgens de bron over de periode 2023-2030 respectievelijk 2024-2030."
+      },
+      "bedragen": [],
+      "budget": {
+        "totaal": 179020000,
+        "nog_beschikbaar": 42886348,
+        "stand_per": "2026-10-31",
+        "toelichting": "Verduurzamingsadvies en -maatregelen: totaalbudget 179.020.000 euro over 2023 tot 2030; verleend voor advies 5.317.164 euro en voor maatregelen 116.522.977 euro; in behandeling 14.293.511 euro; nog beschikbaar 42.886.348 euro, stand per 31 oktober 2026. Voor laadpuntenadvies geldt een apart budget van 10.000.000 euro over 2024 tot 2030, waarvan 3.027.501 euro is verleend, 327.298 euro in behandeling is en 6.645.201 euro nog beschikbaar is, stand per dezelfde datum."
+      },
+      "niet_gemeten": [
+        "De subsidiebedragen en -percentages per maatregel. De gelezen pagina's noemen budget en doelgroep, geen bedragen per maatregel.",
+        "Wat er per 1 juli 2027 precies aan de regeling verandert; de bron meldt alleen dat zij wijzigt."
+      ],
+      "bron": {
+        "naam": "RVO — SVVE",
+        "url": "https://www.rvo.nl/subsidies-financiering/svve",
+        "opgehaald": "2026-12-05",
+        "http_status": null,
+        "gemeten_met": "WebFetch; inhoud ontvangen, statuscode door het gereedschap niet teruggegeven"
+      },
+      "aanvullende_bronnen": [
+        {
+          "naam": "RVO — SVVE, stand van zaken budget",
+          "url": "https://www.rvo.nl/subsidies-financiering/svve/budget",
+          "opgehaald": "2026-12-05",
+          "waarvoor": "de budgetstanden per 31 oktober 2026; die pagina vermeldt zelf dat haar inhoud op 5 november 2026 is gecontroleerd"
+        }
+      ],
+      "bedragen_elders": null,
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": {
+        "per": "2027-07-01",
+        "wat": "De bron meldt dat de SVVE per 1 juli 2027 wijzigt. Wat er verandert, staat er niet bij.",
+        "bron": "https://www.rvo.nl/subsidies-financiering/svve"
+      }
+    },
+    {
+      "sleutel": "lokaal",
+      "naam": "Lokale en provinciale subsidieregelingen",
+      "afkorting": "Lokaal en provinciaal",
+      "bestuurslaag": "PROVINCIE",
+      "korte_omschrijving": "Regelingen van een provincie of gemeente die in de officiële bekendmakingen zijn gepubliceerd. Dit register houdt er GEEN eigen afschrift van bij: de bekendmakingen staan in data/initiatieven/initiatieven.json en worden daar aan een gebiedsentiteit gekoppeld.",
+      "doelgroep": {
+        "tekst": "Per regeling verschillend; de regelingstekst bepaalt het. Niet gelezen.",
+        "grond": "de bekendmakingen zijn via KOOP SRU opgehaald als metadata; de regelingsteksten zelf zijn niet gelezen",
+        "rollen": {}
+      },
+      "loket": {
+        "stand": "NIET_GEMETEN",
+        "stand_letterlijk": null,
+        "open_van": null,
+        "open_tot": null,
+        "waarom": "Een bekendmaking in het Provinciaal blad zegt dat een regeling is vastgesteld of opengesteld; of het loket vandaag open staat, staat niet in de metadata. initiatieven.mjs zet de status van zulke publicaties daarom op ONBEKEND met de redactieregel 'lees de regeling om vast te stellen of zij open staat'."
+      },
+      "bedragen": [],
+      "budget": null,
+      "niet_gemeten": [
+        "De bedragen, percentages, openstellingsperiodes en voorwaarden van elke lokale regeling. Alleen de publicatiemetadata is gemeten, niet de regelingstekst.",
+        "Of dit alle lokale energieregelingen van Nederland zijn. Het zijn de bekendmakingen die deze repository heeft opgehaald en getoetst, en dat is uitdrukkelijk niet hetzelfde."
+      ],
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Provinciaal blad) via data/initiatieven/initiatieven.json",
+        "url": "https://zoek.officielebekendmakingen.nl/",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "gemeten_met": "scripts/rapport/adapters/koop-sru.mjs; de HTTP-status staat per publicatie in het initiatievenregister"
+      },
+      "aanvullende_bronnen": [],
+      "uit_initiatievenregister": {
+        "pad": "data/initiatieven/initiatieven.json",
+        "selectie": "geografische_dekking.niveau is PROVINCIE of GEMEENTE en soort is regionaal-programma",
+        "waarom":
+          "Een tweede afschrift van dezelfde bekendmaking zou apart verouderen, en de koppeling aan een gebiedsentiteit zit al in dat register (INIT-01). Dit register verwijst daarom en kopieert niet."
+      },
+      "bedragen_elders": null,
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": null
+    },
+    {
+      "sleutel": "sprila",
+      "naam": "SPRILA — Subsidieregeling private laadinfrastructuur",
+      "afkorting": "SPRILA",
+      "bestuurslaag": "RIJK",
+      "korte_omschrijving": "Aanschafsubsidie voor private laadinfrastructuur en stationaire batterijen bij bedrijven.",
+      "doelgroep": {
+        "tekst": "Aanvragers die economische activiteiten uitvoeren. Overheidsinstellingen — provincie, gemeente, waterschap, ZBO en openbaar lichaam — zijn uitgesloten.",
+        "grond": "gemeten voorwaarde uit de regeling, vastgelegd in scripts/rapport/module-subsidies.mjs vóór dit register bestond",
+        "rollen": {
+          "gemeente": false
+        }
+      },
+      "loket": {
+        "stand": "OPEN",
+        "stand_letterlijk": "Open voor aanvragen",
+        "open_van": "2026-01-20",
+        "open_tot": "2026-12-18",
+        "waarom": "Het loket is open van 20 januari 2026 09:00 tot 18 december 2026 12:00. Op 5 december 2026 nagemeten en gelijk aan de datum die data/prijzen/prijsstaffels.json als geldig_tot draagt."
+      },
+      "bedragen": [],
+      "budget": {
+        "totaal": 122500000,
+        "nog_beschikbaar": null,
+        "stand_per": "2026-11-20",
+        "toelichting": "Totaalbudget 122.500.000 euro. Twee van de drie categorieën waren op 20 november 2026 overtekend: laadinfrastructuur AC/DC voor andere aanvragers dan OV-concessiehouders of touringcarbedrijven met 2.263.602 euro boven het budget, en stationaire batterijen voor dezelfde groep met 817.810 euro boven het budget. Overtekening betekent dat er meer is aangevraagd dan er beschikbaar is."
+      },
+      "niet_gemeten": [
+        "Hoeveel van de overtekende aanvragen uiteindelijk wordt toegekend.",
+        "Of de ronde die RVO eind januari 2027 verwacht, dezelfde bedragen draagt."
+      ],
+      "bron": {
+        "naam": "RVO — SPRILA aanschaf",
+        "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+        "opgehaald": "2026-12-05",
+        "http_status": null,
+        "gemeten_met": "WebFetch; inhoud ontvangen, statuscode door het gereedschap niet teruggegeven"
+      },
+      "aanvullende_bronnen": [],
+      "bedragen_elders": "data/prijzen/prijsstaffels.json",
+      "erkend_verlopen": null,
+      "wijziging_aangekondigd": null
+    }
+  ]
+}
