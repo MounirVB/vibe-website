@@ -291,15 +291,64 @@ export const REQUIREMENTS = [
     id: 'CAP-01', herkomst: 'FC §17', prioriteit: PRIORITEIT.P0,
     beschrijving: 'Capacity Intelligence met afzonderlijke gebruiksrechten per toepassingsvorm, geïntegreerd in tien lagen',
     acceptatie: 'geen individuele aansluitcapaciteit uit gebiedscongestie; regionale en landelijke netvlakken nooit samengevoegd',
-    implementatie: ['scripts/rapport/capaciteit/bron.mjs', 'scripts/rapport/capaciteit/index.mjs'],
-    test: ['scripts/rapport/capaciteit/test/naden.test.mjs', 'scripts/rapport/capaciteit/test/spreiding.test.mjs'],
+    implementatie: [
+      'scripts/rapport/capaciteit/bron.mjs',
+      'scripts/rapport/capaciteit/index.mjs',
+      'scripts/rapport/capaciteit/acceptatie.mjs',
+    ],
+    test: [
+      'scripts/rapport/capaciteit/test/naden.test.mjs',
+      'scripts/rapport/capaciteit/test/spreiding.test.mjs',
+      'scripts/rapport/capaciteit/test/cap01-acceptatie.test.mjs',
+    ],
     review: 'uitvoer/reviews-ronde3/00-eindreview.md',
-    afhankelijk: [], status: STATUS.GEDEELTELIJK,
-    /* De vorige formulering sloot af met "Area- en SEO-integratie nog open".
-       Dat was feitelijk onjuist en in de verkeerde richting: het las als twee
-       onafgemaakte taken, terwijl de SEO-kant niet open is maar door het
-       gebruiksrecht GEWEIGERD. Nagemeten op 3 december 2026 en herschreven. */
-    bewijs: 'elf gebruiksvormen met eigen uitkomst; machineleesbareStand() dwingt §13 af. Acht aanroepers gemeten buiten de eigen map en de toetsen: modules.mjs (rapportblok), module-samenvatting.mjs, engine.mjs (per postcode), bedrijventerreinen/index.mjs (zelfde geldt_voor/geldt_niet_voor-vorm plus toetsGeenAansluituitspraak), sync/codelezer.mjs (de graafrand), en via de keten Opportunity, lead en dashboard. TWEE LAGEN DRAGEN HEM NIET, met verschillende grond: (1) SEO is GEEN openstaande taak maar een GEWEIGERD gebruiksrecht — SEO_PAGINA staat op GEWEIGERD in PER_GEBRUIKSVORM en alleen een bevoegd besluit (V3) kan dat veranderen; gemeten blijft dat nul openbare pagina s een legendastring, een gebiedsnaam of een verboden knopwoord dragen. (2) De gebiedsprofielen: gemeten 0 van de 342 profielen in data/gebiedsprofielen/gemeente draagt het woord capaciteit, congestie, netvlak of richting. data/ is intern (railpack exclude en INTERNE_WORTELPADEN), dus een profiel is INTERNE_VERWERKING en mag de stand dragen; maar het profiel is tegelijk de invoer voor de openbare regiopagina s, en een veld-voor-veld scheiding tussen intern en publiek bestaat binnen een profiel niet. Of die scheiding er moet komen is een ontwerpkeuze die niet is gemaakt en hier niet wordt aangenomen',
+    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
+    /* VAN GEDEELTELIJK VERHOOGD OP 5 DECEMBER 2026, en niet door een
+       herformulering. Het bewijsveld noemde als openstaande grond de
+       veld-voor-veld scheiding in de gebiedsprofielen; die bleek te bestaan
+       (`voorSeo()`) en is op 5 december bij een GEVULDE capaciteitskant gemeten.
+       Daarmee bleef over wat het acceptatiecriterium LETTERLIJK vraagt, en dat
+       stond nergens als meting: de twee verboden over ELKE uitgang van de laag.
+       Die meting is gebouwd, zij vond een defect, en het defect is gerepareerd.
+       De scheiding per gebruiksvorm is ONGEWIJZIGD gebleven — elf vormen, met
+       SEO_PAGINA nog steeds GEWEIGERD. */
+    bewijs: 'VERHOOGD OP 5 DECEMBER 2026, met het acceptatiecriterium zelf als meting. '
+      + 'scripts/rapport/capaciteit/acceptatie.mjs splitst de twee verboden van dit criterium in '
+      + 'vijf invarianten en meet die over ELKE uitgang van de laag op de productieroute: A1 geen '
+      + 'verboden sleutel (41 gemeten), A2 elke waarde met een eenheid op een GEBIEDSniveau (12), '
+      + 'B1 een genoemd gebied hoort bij een netvlak dat de uitkomst draagt (12), B2 de uitkomst is '
+      + 'onafhankelijk van de volgorde van de netvlakken (12), B3 de netvlakken blijven afzonderlijk '
+      + 'opvraagbaar (25). EINDOORDEEL PASS, 0 gefaald, 0 invarianten die nergens zijn gemeten. '
+      + 'DE POORT VOND EEN DEFECT EN DAT IS GEREPAREERD: machineleesbareStand() greep gebiedsnaam en '
+      + 'meetdatum POSITIONEEL uit netvlakken[0]. Gemeten op 6441CV Brunssum — het geval dat de FAQ '
+      + 'van de bron zelf noemt — stond naast beperkt_afname: true de naam TRBK Treebeek en de datum '
+      + '2026-08-01 van het REGIONALE net, dat daar TRANSPARANT is, terwijl het knelpunt bij TenneT '
+      + 'zit (Station Treebeek 150 kV, 2026-10-19). Drie rapportmodules drukken die zin af '
+      + '(module-samenvatting blad 1, module-infrastructuur, netbeheerder-intelligence) en '
+      + 'congestiespreiding telde panden onder die naam: het landelijke en het regionale netvlak '
+      + 'werden daar samengevoegd. De attributie volgt nu de DRAGENDE netvlakken, is eenduidig of '
+      + 'afwezig-met-reden, en draagt de oudste meetdatum van haar dragers. ZONDER DIE REPARATIE IS '
+      + 'DE POORT ROOD: B2 12 van 12 gefaald, B1 2 van 12, exitcode 1; cap01-acceptatie.test.mjs '
+      + 'gaat van 18/18 naar 14/18. De grens van helft A staat nu als één functie (grensOfFout) op '
+      + 'BEIDE ingangen in plaats van alleen op de postcoderoute. '
+      + 'WAT ONGEWIJZIGD BLIJFT, en dat is een vastgelegde eis: de AFZONDERLIJKE GEBRUIKSRECHTEN per '
+      + 'toepassing. Elf gebruiksvormen met eigen uitkomst in PER_GEBRUIKSVORM; SEO_PAGINA staat nog '
+      + 'steeds op GEWEIGERD en alleen een bevoegd besluit kan dat veranderen; '
+      + 'RECHTEN.capaciteitskaart.publiek blijft false en capaciteitskaart() blijft GEWEIGERD geven. '
+      + 'Acht aanroepers buiten de eigen map: modules.mjs, module-samenvatting.mjs, engine.mjs, '
+      + 'bedrijventerreinen/index.mjs, sync/codelezer.mjs, en via de keten Opportunity, lead en '
+      + 'dashboard. De veld-voor-veld scheiding in de gebiedsprofielen bestaat en is gemeten: '
+      + 'cap01-publieke-scheiding.test.mjs 5/5 — zonder voorraad geweerd 0, met een gevulde '
+      + 'capaciteitskant geweerd 2 (netcongestie, netuitbreidingen) en nul bronwaarden in de bytes '
+      + 'van de openbare uitvoer. '
+      + 'DE GRENS VAN DEZE METING: de poort draaide op de GEMARKEERDE acceptatievoorraad — 106 rijen '
+      + 'die letterlijk uit de brondata-export van 30 november 2026 komen, over 18 gemeenten en niet '
+      + '342 — omdat .sync/ in .gitignore staat en in deze werkboom afwezig is. De poort leest de '
+      + 'echte voorraad zodra die er is en noemt zelf welke van de twee zij gebruikte. De landelijke '
+      + 'dekking is geen onderdeel van dit acceptatiecriterium maar van DATA-04, waar zij extern '
+      + 'geblokkeerd staat (HTTP 401 op alle vier kanalen van data.partnersinenergie.nl). '
+      + 'Suite 6797 toetsen, 0 rood (basislijn 6779/0); de drie kritieke mutaties op deze laag '
+      + '(M63-01, M63-02, M63-09) zijn alle drie dood',
   },
   {
     id: 'NET-01', herkomst: 'FC §18', prioriteit: PRIORITEIT.P1,
