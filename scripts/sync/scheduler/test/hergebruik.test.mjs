@@ -88,10 +88,47 @@ describe('de uitvoerder is de BESTAANDE wachtrij', () => {
 describe('de vier ontbrekende eigenschappen zijn GEMETEN, niet aangenomen', () => {
   const wachtrijtekst = readFileSync(join(WORTEL, 'api', 'rapport', 'wachtrij.js'), 'utf8');
 
-  test('1 · geen persistentie — hij zegt het zelf', () => {
-    assert.match(wachtrijtekst, /GEEN PERSISTENTE RIJ/);
+  /* ==========================================================================
+     DEZE TOETS IS OP 5 DECEMBER 2026 OMGEDRAAID, en dat hoort erbij te staan.
+     --------------------------------------------------------------------------
+     Hij luidde `assert.match(wachtrijtekst, /GEEN PERSISTENTE RIJ/)`: hij legde
+     de ONTBREKENDE persistentie van de rapportagewachtrij vast als gemeten
+     gedrag. Toen die reparatie landde — `api/rapport/wachtrijstaat.js`, §60 post
+     8 — hield deze regel haar tegen. Dat is de vorm die in deze repository deze
+     week vijf keer is voorgekomen, en de les is niet "schrijf geen toets" maar
+     "draai hem om zodra de reparatie er is".
+
+     WAT HIJ NU MEET IS HET VERSCHIL DAT ER NOG WEL IS, en dat is de hele grond
+     waarop deze scheduler een eigen opslaglaag heeft: de rij bewaart een
+     TOESTAND — rapport-id's, diepte, grenzen — en geen TAKEN. Wie met de taak
+     en zijn gegevens een herstart wil overleven, heeft meer nodig dan deze rij,
+     en dat is precies wat `opslag.mjs` hiernaast doet.
+     ======================================================================== */
+  test('1 · de rij bewaart een TOESTAND en geen TAKEN', async () => {
+    assert.match(wachtrijtekst, /volhard/,
+      'de rij kent geen volhard-haak; dan is er niets dat een toestand bewaart');
     assert.doesNotMatch(wachtrijtekst, /writeFileSync|readFileSync|appendFileSync/,
-      'de bestaande rij raakt de schijf niet');
+      'de rij raakt de schijf niet ZELF — het schrijven staat in wachtrijstaat.js');
+
+    const { staatUitToestand } = await import('../../../../api/rapport/wachtrijstaat.js');
+    const id = 'q'.repeat(22);
+    const staat = staatUitToestand({
+      wachtend: [id],
+      inUitvoering: [],
+      grenzen: { gelijktijdig: 2, rijlengte: 50 },
+    });
+    assert.deepEqual(staat.wachtend, [id], 'het rapport-id hoort in de toestand te staan');
+    /* OP DE SLEUTELS EN NIET OP DE PLATTE TEKST. De eerste versie van deze
+       regel deed `JSON.stringify(staat).includes('contact')` en werd rood op
+       het `_wat`-veld, dat zelf zegt "geen contactgegevens". Een toets die zijn
+       eigen beschrijving leest, meet niets — dezelfde val als hierboven. */
+    assert.deepEqual(Object.keys(staat).sort(), [
+      '_wat', 'diepte', 'geschreven', 'grenzen', 'in_behandeling', 'in_uitvoering', 'wachtend',
+    ], 'de bewaarde toestand draagt andere velden dan rapport-id\'s, diepte en grenzen');
+    for (const veld of ['aanvraag', 'contact', 'correlatie', 'poging']) {
+      assert.equal(staat[veld], undefined,
+        `'${veld}' staat in de bewaarde toestand; dan bewaart de rij een TAAK en niet een toestand`);
+    }
   });
 
   test('2 · geen tempogrens — alleen een gelijktijdigheidsgrens', () => {

@@ -354,9 +354,17 @@ describe('dode letters', () => {
 });
 
 describe('wat deze laag toevoegt aan de bestaande wachtrij', () => {
-  test('api/rapport/wachtrij.js draagt zelf dat hij NIET persistent is', () => {
+  /* OMGEDRAAID OP 5 DECEMBER 2026. Deze regel eiste `/GEEN PERSISTENTE RIJ/` in
+     api/rapport/wachtrij.js en hield daarmee de reparatie van §60 post 8 tegen
+     (zie `wachtrijstaat.js` en de toelichting in
+     scheduler/test/hergebruik.test.mjs). Wat deze laag TOEVOEGT is niet meer
+     "persistentie tegenover geen persistentie" maar: de rij bewaart alleen een
+     TOESTAND, deze laag bewaart de taak MET zijn versies en zijn journaal. */
+  test('api/rapport/wachtrij.js bewaart een toestand en geen versies of journaal', () => {
     const tekst = readFileSync(join(SCHEDULER, '..', '..', '..', 'api', 'rapport', 'wachtrij.js'), 'utf8');
-    assert.match(tekst, /GEEN PERSISTENTE RIJ/, 'de aanname dat persistentie ontbreekt, wordt uit de bestaande code GELEZEN');
+    assert.match(tekst, /volhard/, 'de rij kent geen volhard-haak');
+    assert.doesNotMatch(tekst, /journaal|stageerVersie|actueleWaarde/,
+      'de bestaande rij kent geen versies en geen journaal; dat is wat deze laag toevoegt');
     assert.doesNotMatch(tekst, /per_minuut|tempogrens/, 'en dat hij geen tempogrens kent, ook');
   });
 
