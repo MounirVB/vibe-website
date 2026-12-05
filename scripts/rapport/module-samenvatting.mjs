@@ -37,6 +37,13 @@ import { gestapeldeStaaf, hoogteUitSvg } from './design/grafiek.mjs';
 import { kansenVoorRapport } from './module-kansen.mjs';
 import { KLASSE, TECHNISCH } from './kansen/assen.mjs';
 import { gegevenTekst } from './kansen/regels.mjs';
+/* §32 — de BELANGRIJKSTE FEITEN van een gebied en van een portefeuille komen
+   uit dezelfde modules die ze op hun eigen blad afdrukken, en niet uit een
+   tweede lezing van de feiten. Dezelfde keuze als bij `kansenVoorRapport()`
+   hierboven: één ingangspunt, zodat blad 1 en het latere blad niet uiteen
+   kunnen lopen. Zie de toelichting bij `omgevingscijfers()`. */
+import { gebiedModule } from './module-gebied.mjs';
+import { portefeuilleModule } from './module-portefeuille.mjs';
 
 const NAAM = 'In het kort';
 const SLEUTEL = 'samenvatting';
@@ -91,11 +98,181 @@ function dakcijfers(feiten) {
   };
 }
 
+/* ============================================================================
+   DE BELANGRIJKSTE FEITEN VAN EEN GEBIED, EEN PORTEFEUILLE EN EEN WONING
+   ----------------------------------------------------------------------------
+   §32 noemt als eerste van zes punten "Wat de belangrijkste feiten zijn", en
+   sluit af met "Geen administratieve metadata als primaire commerciële
+   inzichten". GEMETEN op 5 december 2026 over de twaalf commerciële
+   voorbeelden, het kerncijferblok van de eerste inhoudspagina:
+
+     01 gebiedsrapportage Arnhem       Netbeheerder=Liander
+     02 bedrijventerrein Arnhem        Netbeheerder=Liander
+     04 portefeuille Rotterdam         Netbeheerder=Stedin
+     08 appartement Nijmegen           Netbeheerder=Liander, Bouwjaar=2022
+     10 appartement Hilversum          Netbeheerder=Liander, Bouwjaar=1909
+
+   Vijf van de twaalf openden met uitsluitend administratieve gegevens: een WIE
+   en een registratiejaar. Dat is letterlijk wat de slotregel van §32 uitsluit,
+   en de reden was structureel: `dakcijfers()` hierboven is de ENIGE bron van
+   een inhoudelijk kerncijfer, en een gebied, een portefeuille en een
+   appartement waarvan het dak niet mag worden toegerekend hebben geen dak.
+   Alles wat daarna kwam — transportcapaciteit, netbeheerder, bouwjaar — vulde
+   de lege plaatsen.
+
+   EN DE FEITEN WAREN ER WEL. Gemeten op dezelfde set:
+
+     01/02  de gebiedsmodule telt 93.277 panden in Arnhem — op blad 3
+     04     de portefeuillemodule telt 121 panden en 245.741 m² dak — op blad 3
+     08/10  de BAG geeft het woonoppervlak van dit verblijfsobject en het
+            aantal verblijfsobjecten in het pand; dat laatste IS de grond
+            waarop de dakweigering rust
+
+   DRIE REGELS DIE HIER NIET WORDEN GEBROKEN, en alle drie staan boven in dit
+   bestand:
+
+   1 · GEEN GETAL ZONDER HERKOMST. Elk cijfer hieronder draagt zijn
+       herkomstregel; waar de module er geen levert, komt het cijfer er niet.
+   2 · DE TOEREKENING GELDT OOK HIER. Voor een appartement komt er GEEN
+       dakcijfer bij — niet het dak van het pand, niet een deel ervan. Wat er
+       bijkomt is het oppervlak van de woning zelf en het aantal woningen in
+       het pand, en dat tweede getal is precies waarom er geen dakcijfer staat.
+   3 · LIEVER DRIE CIJFERS DAN ZES. Deze functie VULT geen plaatsen op; zij
+       levert wat de module heeft en niets meer.
+
+   DE CIJFERS KOMEN UIT DE MODULES ZELF en niet uit een tweede lezing van de
+   feiten. `gebiedModule()` en `portefeuilleModule()` zijn zuivere functies van
+   `feiten` en `ctx`; ze hier aanroepen levert per definitie dezelfde getallen
+   als op hun eigen blad. Dat is dezelfde keuze als bij `kansenVoorRapport()`
+   — en zij is er niet voor de netheid: dit bestand draagt bovenaan het
+   verslag van de keer dat blad 1 zelf rekende en 101 kWp afdrukte waar blad 4
+   91,8 zei.
+   ========================================================================== */
+
+/* DE BRON REIST MEE OP HET CIJFER, en dat is geen netheid maar licentiepoort
+   L4: een waarde op een blad waarvan de bron de tabel 'Gebruikte bronnen'
+   niet bereikt, is precies de vorm waarvoor die regel bestaat. Het veld
+   `bronnen` wordt door de kpi-renderer niet gelezen (render.mjs drukt label,
+   waarde en herkomst af) en door `samenvattingModule()` opgeteld bij
+   `m.bronnen`. */
+
+/** Hoogstens `max` kerncijfers uit de kpi-blokken van een module. */
+function kpisUitModule(module, max) {
+  if (!module || module.status !== MODULESTATUS.GEREED) return [];
+  const uit = [];
+  for (const blok of module.blokken || []) {
+    if (blok?.soort !== 'kpi') continue;
+    for (const k of blok.kpis || []) {
+      /* DEZELFDE EIS ALS HIERONDER: label, waarde én herkomst. Een module die
+         een kerncijfer zonder herkomst levert, levert het hier niet. */
+      if (k?.label && k.waarde != null && k.herkomst) {
+        uit.push({ ...k, bronnen: [...(module.bronnen || [])] });
+      }
+      if (uit.length >= max) return uit;
+    }
+  }
+  return uit;
+}
+
+/**
+ * De belangrijkste feiten van het ONDERWERP, voor de routes zonder dakcijfer.
+ *
+ * @param {object} feiten
+ * @param {object} ctx
+ * @param {number} ruimte  hoeveel kerncijfers er nog bij kunnen
+ */
+function omgevingscijfers(feiten, ctx, ruimte) {
+  if (ruimte <= 0) return [];
+
+  if (ctx?.entiteit === 'gebied') {
+    /* De gebiedsmodule levert tot drie cijfers: de pandentelling, het
+       grondvlak van die panden en de bovengrens op dat grondvlak. Alle drie
+       dragen hun telmethode en peildatum in de herkomstregel. */
+    return kpisUitModule(gebiedModule(feiten, ctx), ruimte);
+  }
+
+  if (ctx?.entiteit === 'portefeuille') {
+    const p = feiten?.portefeuille;
+    const m = portefeuilleModule(feiten);
+    if (!p || m.status !== MODULESTATUS.GEREED) return [];
+    const uit = [];
+    const bronnen = [...(m.bronnen || [])];
+    const aantal = (p.panden || []).length;
+    if (aantal > 0) {
+      uit.push({
+        label: 'Panden in uw lijst', waarde: nf(aantal),
+        /* DE HERKOMST IS DE AANGELEVERDE LIJST, en dat staat er letterlijk.
+           Een telling uit een eigen bestand is geen meting van ons; dat
+           onderscheid is het hele voorbehoud van de portefeuillemodule. */
+        herkomst: p.bestand?.naam
+          ? `uit uw objectlijst ${p.bestand.naam}; niet aan de Basisregistratie getoetst`
+          : 'uit uw eigen objectlijst; niet aan de Basisregistratie getoetst',
+        bronnen,
+      });
+    }
+    /* HET OPTELBARE TOTAAL UIT DE PORTEFEUILLELAAG ZELF, met de dekking die
+       zij erbij levert. `toonbaar: false` betekent dat het totaal over te
+       weinig panden zou gaan; dan komt het hier niet, net zoals het op het
+       portefeuilleblad niet komt. */
+    for (const t of Object.values(p.totalen || {})) {
+      if (uit.length >= ruimte) break;
+      if (!t?.toonbaar || t.optelbaar === false || !(t.som > 0)) continue;
+      if (!/dak/i.test(t.naam || '')) continue;
+      uit.push({
+        label: `${t.naam} bij elkaar`, waarde: `${nf(Math.round(t.som))} ${t.eenheid}`,
+        herkomst: `opgeteld over ${nf(t.n)} van de ${nf(t.van)} panden uit uw lijst`,
+        bronnen,
+      });
+    }
+    return uit.slice(0, ruimte);
+  }
+
+  /* ---- een verblijfsobject: de woning zelf, en waarom er geen dak staat ----
+     Dit is de route van voorbeeld 08 en 10. De dakweigering staat drie bladen
+     verder en in de kernzin erboven; het GETAL waarop zij rust — het aantal
+     woningen in dit pand — stond nergens als kerncijfer.
+
+     ALLEEN OP DE VERBLIJFSOBJECTROUTE, en dat is een gemeten correctie op mijn
+     eerste versie. Zonder deze grens kwam 'Oppervlak van deze woning' ook op
+     de pandrapportages terecht: gemeten op voorbeeld 07 stond daar
+     "Oppervlak van deze woning = 11.505 m²" voor een kantoorverzamelgebouw,
+     en het verdrong de netbeheerder uit de vier. Een verblijfsobjectoppervlak
+     is alleen een KERNcijfer wanneer het verblijfsobject het ONDERWERP is;
+     `VASTGOEDTYPEN` draagt dat als `entiteit: 'verblijfsobject'`. */
+  if (ctx?.entiteit !== 'verblijfsobject') return [];
+  const uit = [];
+  const v = feiten?.verblijfsobject;
+  if (v?.status === STATUS.GEMETEN && v.waarde?.oppervlakte_m2 > 0) {
+    uit.push({
+      label: 'Oppervlak van deze woning', waarde: `${nf(v.waarde.oppervlakte_m2)} m²`,
+      herkomst: 'Basisregistratie Adressen en Gebouwen, bag:verblijfsobject',
+      bronnen: ['Basisregistratie Adressen en Gebouwen (BAG), bag:verblijfsobject'],
+    });
+  }
+  const p = feiten?.pand;
+  const magDak = feiten?.toerekening?.dak?.magToerekenen;
+  if (uit.length < ruimte && magDak === false
+      && p?.status === STATUS.GEMETEN && p.waarde?.aantal_verblijfsobjecten > 1) {
+    uit.push({
+      label: 'Woningen in dit pand', waarde: nf(p.waarde.aantal_verblijfsobjecten),
+      herkomst: 'Basisregistratie Adressen en Gebouwen, bag:pand — hierom is het dak niet aan '
+        + 'deze woning alleen toe te rekenen',
+      bronnen: ['Basisregistratie Adressen en Gebouwen (BAG), bag:pand'],
+    });
+  }
+  return uit.slice(0, ruimte);
+}
+
 /**
  * De kerncijfers. Elk met een herkomstregel; wat wij niet hebben, komt er
  * niet in als streepje te staan.
+ *
+ * @param {object} feiten
+ * @param {object} [ctx]  uit `stelSamen()`. Zonder ctx blijft het gedrag dat
+ *   van vóór 5 december 2026: alleen de dakroute en de administratieve
+ *   terugval. De samenvattingsmodule geeft hem altijd mee.
  */
-export function kerncijfers(feiten) {
+export function kerncijfers(feiten, ctx = {}) {
   const uit = [];
   const d = dakcijfers(feiten);
 
@@ -120,6 +297,13 @@ export function kerncijfers(feiten) {
       });
     }
   }
+
+  /* DE BELANGRIJKSTE FEITEN VAN HET ONDERWERP, voor de routes die geen dak
+     hebben. Zij staan VOOR de transportcapaciteit en de netbeheerder, want
+     §32 vraagt de feiten als eerste van zes punten en de slotregel sluit
+     administratieve metadata op die plaats uit. Zie de toelichting bij
+     `omgevingscijfers()` voor de meting die hieraan vooraf ging. */
+  uit.push(...omgevingscijfers(feiten, ctx, 4 - uit.length));
 
   /* ==========================================================================
      DE TRANSPORTCAPACITEIT STAAT VOOR HET BOUWJAAR
@@ -633,7 +817,7 @@ export function samenvattingModule(feiten, ctx = {}) {
     };
   }
 
-  const kpis = kerncijfers(feiten);
+  const kpis = kerncijfers(feiten, ctx);
   const grafiek = dakgrafiek(feiten);
 
   /* GEEN SAMENVATTING ZONDER CIJFERS. Een blad met alleen een alinea erop is
@@ -723,6 +907,14 @@ export function samenvattingModule(feiten, ctx = {}) {
   if (kpis.some((k) => k.label === 'Netbeheerder')) bronnen.push('netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)');
   if (kpis.some((k) => k.label === 'Bouwjaar')) bronnen.push('Basisregistratie Adressen en Gebouwen (BAG), bag:pand');
   if (kpis.some((k) => k.herkomst.includes('aanname'))) bronnen.push('aanname van Vibe Energy');
+  /* DE BRONNEN DIE MET EEN OMGEVINGSCIJFER ZIJN MEEGEREISD. Zij komen van de
+     gebieds- en portefeuillemodule zelf, dus blad 1 en het latere blad noemen
+     dezelfde namen in de tabel 'Gebruikte bronnen'. Zonder deze regel zou een
+     pandentelling van 93.277 op blad 1 staan terwijl haar bron alleen via het
+     gebiedsblad in de lijst komt — en bij een rapport waarvan dat blad om een
+     andere reden leeg blijft, komt zij er dan helemaal niet in. Dat is
+     licentiepoort L4. */
+  for (const k of kpis) for (const b of k.bronnen || []) bronnen.push(b);
   /* DE CAPACITEITSKAART HOORT IN DE LIJST ZODRA ZIJ HIER IETS LEVERT. Haar
      recht draagt een creditplicht en de voorwaarde dat de meetdatum erbij
      staat; een bron die een blad vult maar niet in de lijst staat, komt langs

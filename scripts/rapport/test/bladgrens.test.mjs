@@ -30,7 +30,9 @@ import { dirname, join } from 'node:path';
 import * as contracten from '../contracten.mjs';
 import { zonderCommentaar } from '../../qa/statisch.mjs';
 
-const { BLADGRENZEN, binnenBladgrens, VASTGOEDTYPEN } = contracten;
+const {
+  BLADGRENZEN, binnenBladgrens, VASTGOEDTYPEN, BLADSOORT, BLADREGEL_ZONDER_GETAL,
+} = contracten;
 
 /* DE STANDEN STAAN HIER ALS LETTERLIJKE STRINGS, met opzet. Zou deze toets de
    naam uit het contract vergelijken met wat de functie teruggeeft, dan zou een
@@ -88,14 +90,65 @@ describe('de band komt uit §30 en nergens anders vandaan', () => {
     assert.deepEqual({ ...BLADGRENZEN.appartement }, { min: 4, max: 6 });
   });
 
+  /* ==========================================================================
+     DEZE TOETS IS OMGEDRAAID OP 5 DECEMBER 2026, EN DAT HOORT HIER TE STAAN
+     --------------------------------------------------------------------------
+     Hij eiste `grens: null` voor vijf typen, waaronder `kantoorpand`,
+     `winkelcentrum` en `bedrijventerrein`. Daarmee legde hij het MEETGAT vast
+     dat RPT-02 moest oplossen: zeven van de twaalf commerciële voorbeelden
+     werden tegen geen enkele band gelegd, en deze toets hield die situatie
+     groen.
+
+     §30 noemt RAPPORTAGESOORTEN. Een kantoorpand, een industrieel pand, een
+     logistiek centrum, een supermarkt en een winkelcentrum zijn alle vijf een
+     bedrijfspand; een bedrijventerrein is een gebiedsrapportage. Zie de
+     toelichting bij `BLADSOORT` in contracten.mjs — hetzelfde argument dat
+     `corporatiebezit` al aan "dynamisch" verbond.
+
+     WAT ER NIET IS VERANDERD: `vve` en `portefeuille` houden `grens: null`,
+     want §30 noemt die twee zonder getal. Dat onderscheid is de helft van deze
+     toets en staat hieronder apart.
+     ====================================================================== */
+  test('een type dat §30 onder een tweede naam noemt, krijgt de band van die soort', () => {
+    const viaBedrijfspand = ['kantoorpand', 'industrie', 'logistiek', 'supermarkt', 'winkelcentrum'];
+    for (const type of viaBedrijfspand) {
+      assert.ok(VASTGOEDTYPEN[type], `'${type}' is geen vastgoedtype`);
+      const r = binnenBladgrens(type, 11);
+      assert.deepEqual({ ...r.grens }, { min: 6, max: 9 }, type);
+      assert.equal(r.soort, 'bedrijfspand', type);
+      assert.match(r.waarom, /bedrijfspand/, type);
+    }
+    const terrein = binnenBladgrens('bedrijventerrein', 11);
+    assert.deepEqual({ ...terrein.grens }, { min: 5, max: 8 });
+    assert.equal(terrein.soort, 'gebied');
+  });
+
   test('voor een type dat §30 géén getal geeft, wordt er niets verzonnen', () => {
-    for (const type of ['vve', 'portefeuille', 'kantoorpand', 'winkelcentrum', 'bedrijventerrein']) {
+    for (const type of ['vve', 'portefeuille']) {
       assert.ok(VASTGOEDTYPEN[type], `'${type}' is geen vastgoedtype`);
       const r = binnenBladgrens(type, 11);
       assert.equal(r.grens, null);
       assert.equal(r.stand, NIET_GETOETST);
       assert.match(r.waarom, /§30/);
     }
+  });
+
+  test('er komt geen enkel bereik bij dat niet in §30 staat', () => {
+    /* `BLADSOORT` mag uitsluitend VERWIJZEN. Zou er een eigen `{min, max}` in
+       staan, dan was er een band bijgekomen die §30 niet geeft — precies wat
+       deze hele laag niet mag doen. */
+    for (const [type, soort] of Object.entries(BLADSOORT)) {
+      assert.equal(typeof soort, 'string', `${type} verwijst niet naar een soort`);
+      assert.ok(
+        BLADGRENZEN[soort] || BLADREGEL_ZONDER_GETAL[soort],
+        `${type} verwijst naar '${soort}', en dat is geen bandsleutel uit §30`,
+      );
+    }
+    assert.deepEqual(
+      Object.keys(BLADGRENZEN).sort(),
+      ['appartement', 'bedrijfspand', 'complex', 'gebied'],
+      'er is een vijfde bereik bijgekomen; §30 geeft er vier',
+    );
   });
 
   test('geen enkele melding noemt §49', () => {

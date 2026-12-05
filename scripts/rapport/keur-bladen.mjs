@@ -97,6 +97,54 @@ if (!stil) {
     }
   }
 
+  /* ==========================================================================
+     §30 · DE RAPPORTAGELENGTES, PER TYPE, MET DE OORZAAK ERBIJ
+     --------------------------------------------------------------------------
+     DIT BLOK BESTOND NIET, en daardoor was de uitkomst van de bladband alleen
+     te lezen als één afgekapte LET_OP-regel tussen de andere bevindingen —
+     96 tekens, precies kort genoeg om het oordeel af te snijden. RPT-02 vraagt
+     "meet eerst per type de werkelijke lengte tegen de band"; dat is deze
+     tabel, en zij hoort in de uitvoer van de poort te staan en niet in een
+     losse meetscript.
+
+     DE DRIE KOLOMMEN DIE HET BESLUIT DRAGEN: `inhoud` is de uit de PDF gemeten
+     bezette hoogte, `min` het aantal bladen dat die inhoud bij volle bezetting
+     zou vullen, en `oordeel` zegt of de bladen die er bovenop zitten WIT zijn
+     (versnippering, een renderprobleem) of INHOUD (te veel, en dan vraagt §30
+     verplaatsen naar de technische bijlage).
+     ====================================================================== */
+  const metBand = uit.perBestand.filter((r) => r.bladgrens?.grens);
+  if (metBand.length) {
+    console.log('');
+    console.log('§30 · RAPPORTAGELENGTES — gemeten lengte tegen de band');
+    console.log(
+      `  ${'document'.padEnd(34)} ${'type'.padEnd(17)} ${'band'.padEnd(5)} `
+      + `${'bld'.padStart(3)} ${'min'.padStart(3)} ${'inhoud'.padStart(7)}  oordeel`,
+    );
+    for (const r of metBand) {
+      const g = r.bladgrens;
+      const h = r.haalbaarheid || {};
+      console.log(
+        `  ${basename(r.bestand).slice(0, 34).padEnd(34)} ${String(g.type).padEnd(17)} `
+        + `${`${g.grens.min}-${g.grens.max}`.padEnd(5)} ${String(g.inhoud).padStart(3)} `
+        + `${String(h.minimum ?? '-').padStart(3)} `
+        + `${(h.inhoud != null ? `${Math.round(h.inhoud)}mm` : '-').padStart(7)}  `
+        + `${g.stand}${h.oordeel ? ` / ${h.oordeel}` : ''}`,
+      );
+    }
+    console.log('');
+    console.log(`  standen      ${Object.entries(uit.bladgrenzen).map(([k, v]) => `${k}=${v}`).join('  ')}`);
+    console.log(`  oorzaken     ${Object.entries(uit.bandoordelen).map(([k, v]) => `${k}=${v}`).join('  ')}`);
+    const teVeel = metBand.filter((r) => r.haalbaarheid?.teVerplaatsenMm > 0);
+    if (teVeel.length) {
+      console.log('');
+      console.log('  WAT ER NAAR DE TECHNISCHE BIJLAGE HOORT — §30, en nooit schrappen');
+      for (const r of teVeel) {
+        console.log(`      ${basename(r.bestand)}: ${r.haalbaarheid.teVerplaatsenMm} mm`);
+      }
+    }
+  }
+
   console.log('');
   console.log(`EINDOORDEEL = ${uit.fouten.length ? 'FAIL' : 'PASS'}`
     + `  (${uit.fouten.length} fouten, ${uit.letOp.length} na te kijken)`);

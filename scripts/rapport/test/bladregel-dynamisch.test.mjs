@@ -162,10 +162,18 @@ describe('de poort ziet een portefeuillerapportage als §30-genoemd zonder getal
     });
   }
 
-  test('een type dat §30 niet noemt, blijft NIET_GENOEMD', () => {
+  /* OMGEDRAAID OP 5 DECEMBER 2026. Deze test eiste NIET_GENOEMD voor
+     `kantoorpand`, en legde daarmee vast dat drie van de twaalf commerciële
+     voorbeelden tegen geen band werden gelegd. Een kantoorpand is een
+     bedrijfspand en §30 noemt dat bereik; zie `BLADSOORT` in contracten.mjs.
+     Wat deze test nog wél toetst, is dat de keuring dat ook op de OMSLAG ziet
+     en niet alleen in de contractfunctie. */
+  test('een kantoorpand leest van de omslag als bedrijfspand van §30', () => {
     const u = bladgrensVan(omslagVan('kantoorpand'), 16);
-    assert.equal(u.paragraaf30, PARAGRAAF30.NIET_GENOEMD);
-    assert.equal(u.stand, BLADSTAND.NIET_GETOETST);
+    assert.equal(u.type, 'kantoorpand', 'de omslag blijft het eigen type noemen');
+    assert.equal(u.paragraaf30, PARAGRAAF30.MET_GETAL);
+    assert.deepEqual({ ...u.grens }, { min: 6, max: 9 });
+    assert.equal(u.stand, BLADSTAND.BOVEN_STREEF, `gemeten ${u.inhoud} inhoudsbladen`);
   });
 
   test('een type MET een band wordt nog steeds echt getoetst', () => {

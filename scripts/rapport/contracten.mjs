@@ -261,6 +261,85 @@ export const BLADREGEL_ZONDER_GETAL = witteLijst({
   corporatiebezit: 'dynamisch',
 });
 
+/* ============================================================================
+   §30 NOEMT RAPPORTAGESOORTEN, EN ZEVEN VAN DE TWAALF VOORBEELDEN KREGEN
+   DAARDOOR GEEN BAND
+   ----------------------------------------------------------------------------
+   GEMETEN op 5 december 2026, met de voorbeeldenset van deze ronde en
+   `binnenBladgrens()` op de SLEUTEL van het vastgoedtype:
+
+     getoetst tegen een band      5 van de 12 commerciële voorbeelden
+     NIET_GETOETST                7 van de 12
+     daarvan BOVEN_STREEF         5 van de 5 getoetste
+
+   De zeven zonder band waren `kantoorpand` (3×), `bedrijventerrein`,
+   `winkelcentrum`, `portefeuille` en `vve`. Voor de laatste twee is dat juist:
+   §30 noemt ze zonder getal. Voor de andere vijf was het een MEETGAT, en wel
+   precies het gat dat `BLADREGEL_ZONDER_GETAL` hierboven voor `corporatiebezit`
+   al had dichtgezet, met een argument dat woordelijk ook hier geldt:
+
+     "§30 NOEMT RAPPORTAGESOORTEN, GEEN SLEUTELS UIT DEZE TABEL. (…) Dat het
+      woord 'corporatiebezit' niet in §30 staat, maakt hem niet ongenoemd — het
+      maakt hem een tweede naam voor een genoemde soort."
+
+   EEN KANTOORPAND IS EEN BEDRIJFSPAND, en dat is geen interpretatie van §30
+   maar van het Nederlands: §30 noemt "Bedrijfspand: 6–9 pagina's" en een
+   kantoorpand, een industrieel pand, een logistiek centrum, een supermarkt en
+   een winkelcentrum zijn alle vijf een bedrijfspand. Alle vijf dragen
+   `entiteit: 'pand'` of `'pand'`-met-meer-units, lopen door dezelfde modules
+   en verschillen in niets dat een paginabereik raakt. Een bedrijventerrein
+   draagt `entiteit: 'gebied'` en is een GEBIEDSRAPPORTAGE; "5–8 pagina's"
+   geldt er net zo goed.
+
+   HIER WORDT GEEN GETAL VERZONNEN. Deze tabel bevat uitsluitend verwijzingen
+   naar een sleutel die in `BLADGRENZEN` of in `BLADREGEL_ZONDER_GETAL` al
+   staat; er komt geen bereik bij en geen bereik af. Wat zij toevoegt is dat de
+   band van §30 de SOORT volgt in plaats van de sleutel.
+
+   EN HET MAAKT DE POORT STRENGER, NIET MILDER. Na deze tabel worden 10 van de
+   12 commerciële voorbeelden tegen een band gelegd in plaats van 5, en alle
+   tien staan BOVEN_STREEF. Dat is de meting waar RPT-02 om vroeg; zij staat
+   met getallen in de toelichting bij `bandhaalbaarheid()` hieronder.
+
+   DE POORT STAAT IN test/bladgrens-soort.test.mjs: elk vastgoedtype met
+   `entiteit: 'pand'` moet in deze tabel of in `BLADGRENZEN` staan, en elke
+   waarde hier moet een bestaande bandsleutel zijn. Zonder die poort valt een
+   vijftiende pandtype stil terug op NIET_GENOEMD.
+   ========================================================================== */
+export const BLADSOORT = witteLijst({
+  /* §30 "Bedrijfspand: 6–9 pagina's" */
+  kantoorpand: 'bedrijfspand',
+  industrie: 'bedrijfspand',
+  logistiek: 'bedrijfspand',
+  supermarkt: 'bedrijfspand',
+  winkelcentrum: 'bedrijfspand',
+  /* §30 "Gebiedsrapportage: 5–8 pagina's" */
+  bedrijventerrein: 'gebied',
+});
+
+/**
+ * De sleutel waaronder §30 dit vastgoedtype kent.
+ *
+ * Geeft het type zelf terug wanneer §30 hem onder zijn eigen naam kent, de
+ * soortsleutel wanneer hij een tweede naam is voor een genoemde soort, en
+ * `null` wanneer §30 hem niet kent. Geen terugval op een gok.
+ *
+ * @param {string} type  sleutel uit VASTGOEDTYPEN
+ * @returns {string|null}
+ */
+export function bladsoortVan(type) {
+  if (typeof type !== 'string' || !type) return null;
+  if (BLADGRENZEN[type] || BLADREGEL_ZONDER_GETAL[type]) return type;
+  const soort = BLADSOORT[type];
+  if (!soort) return null;
+  /* EEN VERWIJZING NAAR EEN NIET-BESTAANDE BAND IS GEEN BAND. Zonder deze
+     regel zou een tikfout in de tabel hierboven een type een band geven die
+     nergens staat, en dan antwoordt `binnenBladgrens()` NIET_GETOETST terwijl
+     de tabel belooft dat er wel is getoetst. */
+  if (!BLADGRENZEN[soort] && !BLADREGEL_ZONDER_GETAL[soort]) return null;
+  return soort;
+}
+
 /** In welke van de drie groepen van §30 een vastgoedtype valt. */
 export const PARAGRAAF30 = witteLijst({
   MET_GETAL: 'MET_GETAL',           // §30 geeft een bereik: er valt te toetsen
@@ -310,13 +389,17 @@ export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
      pas bij de terugval, zodat elke uitkomst het veld draagt — ook `BINNEN` en
      `BOVEN_STREEF`. Een veld dat alleen in de faaltakken bestaat, is voor een
      aanroeper niet te lezen zonder de takken te kennen. */
-  const groep = (t) => {
-    if (typeof t !== 'string' || !t) return PARAGRAAF30.NIET_GENOEMD;
-    if (BLADGRENZEN[t]) return PARAGRAAF30.MET_GETAL;
-    if (BLADREGEL_ZONDER_GETAL[t]) return PARAGRAAF30.ZONDER_GETAL;
+  /* OP DE SOORT EN NIET OP DE SLEUTEL. Zie de toelichting bij `BLADSOORT`:
+     een kantoorpand is een bedrijfspand en §30 noemt dat bereik. `soort` is
+     het type zelf wanneer §30 hem onder zijn eigen naam kent. */
+  const soort = bladsoortVan(type);
+  const groep = (s) => {
+    if (!s) return PARAGRAAF30.NIET_GENOEMD;
+    if (BLADGRENZEN[s]) return PARAGRAAF30.MET_GETAL;
+    if (BLADREGEL_ZONDER_GETAL[s]) return PARAGRAAF30.ZONDER_GETAL;
     return PARAGRAAF30.NIET_GENOEMD;
   };
-  const paragraaf30 = groep(type);
+  const paragraaf30 = groep(soort);
 
   const nietGetoetst = (waarom, inhoud = null) => ({
     ok: true, stand: BLADSTAND.NIET_GETOETST, inhoud, grens: null, blokkerend: false,
@@ -337,39 +420,230 @@ export function binnenBladgrens(type, bladen, { metOmslag = true } = {}) {
     );
   }
 
-  const grens = BLADGRENZEN[type];
+  const grens = soort ? BLADGRENZEN[soort] : null;
   const inhoud = metOmslag ? bladen - 1 : bladen;
+  /* DE SOORT IN DE MELDING, zodra die van het type verschilt. Een lezer die
+     "'kantoorpand': §30 streeft naar hoogstens 9" leest, zoekt dat getal in
+     §30 en vindt het woord kantoorpand daar niet. Dan hoort erbij te staan
+     via welke soort de band geldt. */
+  const via = soort && soort !== type ? ` (via de soort '${soort}')` : '';
   if (!grens) {
     /* DE TWEE GEVALLEN APART. Zij kregen dezelfde melding, en dat was een
        onjuiste bewering over §30 — zie de toelichting bij
        `BLADREGEL_ZONDER_GETAL`. */
-    const woorden = BLADREGEL_ZONDER_GETAL[type];
+    const woorden = soort ? BLADREGEL_ZONDER_GETAL[soort] : null;
     return nietGetoetst(
       woorden
-        ? `§30 noemt '${type}' wel, maar zonder getal: "${woorden}". Er is dus geen band om tegen `
-          + 'te leggen, en er wordt er geen verzonnen'
+        ? `§30 noemt '${type}'${via} wel, maar zonder getal: "${woorden}". Er is dus geen band om `
+          + 'tegen te leggen, en er wordt er geen verzonnen'
         : `§30 noemt '${type}' niet; er wordt niets getoetst en niets verzonnen`,
       inhoud,
     );
   }
   if (inhoud < grens.min) {
     return {
-      ok: false, stand: BLADSTAND.ONDER_STREEF, inhoud, grens, blokkerend: false, paragraaf30,
-      waarom: `${inhoud} inhoudsbladen, en §30 streeft naar minstens ${grens.min}. Een rapport dat `
-        + 'te kort is, mist waarschijnlijk een module die leeg is gebleven',
+      ok: false, stand: BLADSTAND.ONDER_STREEF, inhoud, grens, blokkerend: false, paragraaf30, soort,
+      waarom: `${inhoud} inhoudsbladen, en §30 streeft naar minstens ${grens.min}${via}. Een rapport `
+        + 'dat te kort is, mist waarschijnlijk een module die leeg is gebleven',
     };
   }
   if (inhoud > grens.max) {
     return {
-      ok: false, stand: BLADSTAND.BOVEN_STREEF, inhoud, grens, blokkerend: false, paragraaf30,
-      waarom: `${inhoud} inhoudsbladen, en §30 streeft naar hoogstens ${grens.max}. §30 verbiedt in `
-        + 'dezelfde paragraaf om hiervoor informatie weg te halen, dus dit is een melding en geen '
-        + 'afkeuring: de winst hoort uit de bladvuller te komen',
+      ok: false, stand: BLADSTAND.BOVEN_STREEF, inhoud, grens, blokkerend: false, paragraaf30, soort,
+      waarom: `${inhoud} inhoudsbladen, en §30 streeft naar hoogstens ${grens.max}${via}. §30 `
+        + 'verbiedt in dezelfde paragraaf om hiervoor informatie weg te halen, dus dit is een '
+        + 'melding en geen afkeuring: wat er aan de hand is, zegt bandhaalbaarheid()',
     };
   }
   return {
-    ok: true, stand: BLADSTAND.BINNEN, inhoud, grens, blokkerend: false, paragraaf30,
-    waarom: `${inhoud} inhoudsbladen, binnen de ${grens.min}–${grens.max} van §30`,
+    ok: true, stand: BLADSTAND.BINNEN, inhoud, grens, blokkerend: false, paragraaf30, soort,
+    waarom: `${inhoud} inhoudsbladen, binnen de ${grens.min}–${grens.max} van §30${via}`,
+  };
+}
+
+/* ============================================================================
+   "TE LANG" IS TWEE VERSCHILLENDE DINGEN, EN DE POORT KON ZE NIET ONDERSCHEIDEN
+   ----------------------------------------------------------------------------
+   `binnenBladgrens()` hierboven meldt BOVEN_STREEF en noemt een getal. Wat zij
+   NIET kan zeggen is waar die bladen zitten, en dat is precies het verschil
+   tussen een renderfout en een redactionele keuze:
+
+     VERSNIPPERING  de inhoud past binnen de band, maar de bladvuller laat wit
+                    achter. Een module die drie millimeter over het bladbudget
+                    gaat, schuift in zijn geheel door. Dat is te verhelpen
+                    zonder één woord weg te halen.
+     TE VEEL INHOUD de inhoud past ook bij een volmaakte bladvulling niet
+                    binnen de band. Dan is er maar één route die §30 toestaat:
+                    "Verplaats uitgebreide methodologie en detailtabellen naar
+                    technische bijlagen" — verplaatsen, niet schrappen.
+
+   HET BESLUIT DAT REVIEWBEVINDING 26 OPENLIET. Die bevinding zegt: eerst moet
+   vaststaan of de BAND of het RAPPORT verkeerd is. Gemeten op 5 december 2026
+   met de browsermeting over de voorbeeldenset van deze ronde, in millimeters
+   gerenderde inhoud (alle secties van het kernrapport, inclusief de
+   verantwoording, plus 50 mm voorschot op blad 1) tegen een bladbudget van
+   239 mm:
+
+     type           inhoud mm   bij volle bezetting   band    werkelijk
+     gebied            1.860            8             5–8        10
+     complex           1.934            9             6–9        11
+     bedrijfspand      2.118            9             6–9        11
+     kantoorpand       1.875 … 2.125    8 … 9         6–9     10 … 11
+     winkelcentrum     1.819            8             6–9        10
+     bedrijventerrein  1.902            8             5–8        10
+     appartement       1.626            7             4–6         9
+     appartement       1.827            8             4–6        10
+
+   DE BAND IS NIET VERKEERD. §30 geeft die getallen zelf; er een ruimere band
+   van maken zou een eis herschrijven om haar te halen, en dat is wat §5 en §72
+   uitsluiten. De RAPPORTEN zijn te lang, en de meting zegt per type hoe:
+
+     gebied, complex, bedrijfspand, winkelcentrum, bedrijventerrein, kantoorpand
+       de inhoud past bij volle bezetting precies op het MAXIMUM van de band.
+       De twee bladen die er vandaag bovenop zitten, zijn versnippering.
+     appartement
+       de inhoud past ook bij volle bezetting NIET: 7 tot 8 bladen op een band
+       die 6 toestaat. Hier moet inhoud naar de technische bijlage.
+
+   DEZE FUNCTIE DWINGT NIETS AF, net als `binnenBladgrens()`. Zij zegt welk van
+   de twee het is, zodat de melding iets te doen geeft in plaats van een getal.
+
+   `null` IS NIET GEMETEN EN NOOIT NUL. Zonder browsermeting is de
+   inhoudshoogte onbekend; dan is `haalbaar` null en niet false. Een poort die
+   "niet gemeten" als "onhaalbaar" leest, meldt een redactionele keuze op een
+   document waarover zij niets weet.
+   ========================================================================== */
+/* ============================================================================
+   §32 · WELKE KERNCIJFERS ADMINISTRATIEF ZIJN — DE SLOTREGEL, MEETBAAR
+   ----------------------------------------------------------------------------
+   §32 eindigt met: "Geen administratieve metadata als primaire commerciële
+   inzichten." Dat was een regel zonder meting, en zij was gebroken.
+
+   GEMETEN op 5 december 2026, het kerncijferblok van de eerste inhoudspagina
+   van de twaalf commerciële voorbeelden:
+
+     01 gebiedsrapportage Arnhem        Netbeheerder=Liander                 1 cijfer
+     02 bedrijventerrein Arnhem         Netbeheerder=Liander                 1 cijfer
+     04 portefeuille Rotterdam          Netbeheerder=Stedin                  1 cijfer
+     08 appartement Nijmegen            Netbeheerder=Liander, Bouwjaar=2022  2 cijfers
+     10 appartement Hilversum           Netbeheerder=Liander, Bouwjaar=1909  2 cijfers
+     05-07, 09, 11-13                   dak, vermogen, opbrengst, netbeheerder
+
+   VIJF VAN DE TWAALF openden dus met uitsluitend administratieve gegevens,
+   terwijl de feiten er wél waren: de gebiedsrapportage van Arnhem telt
+   93.277 panden en zet dat getal op blad 3, de portefeuille van Rotterdam
+   121 panden met 245.741 m² dak en zet dat op blad 3.
+
+   WAAROM DEZE TWEE EN NIET MEER. Een kerncijfer is administratief wanneer het
+   zegt WIE of WANNEER iets is geregistreerd, en niet WAT er hier te halen
+   valt. `module-samenvatting.mjs` schreef dat onderscheid zelf al op — "De
+   naam van de netbeheerder is een WIE, de transportcapaciteit een KAN" — en
+   een bouwjaar uit de Basisregistratie is een registratiefeit. Dakoppervlak,
+   vermogen, opbrengst, transportcapaciteit en een gebiedstelling zijn alle
+   vijf een WAT.
+
+   DEZE LIJST IS GEEN VERBOD. Een netbeheerdersnaam hoort op blad 1; hij is
+   alleen geen PRIMAIR commercieel inzicht. De poort in
+   test/samenvatting-kerncijfers.test.mjs eist daarom dat elk GEREED rapport
+   minstens één NIET-administratief kerncijfer draagt — niet dat deze twee
+   verdwijnen.
+   ========================================================================== */
+export const ADMINISTRATIEVE_KERNCIJFERS = Object.freeze(['Netbeheerder', 'Bouwjaar']);
+
+/**
+ * Is dit kerncijfer administratieve metadata in de zin van §32?
+ *
+ * @param {{label?: string}} kpi
+ * @returns {boolean}
+ */
+export function isAdministratiefKerncijfer(kpi) {
+  const label = typeof kpi?.label === 'string' ? kpi.label.trim() : '';
+  if (!label) return false;
+  return ADMINISTRATIEVE_KERNCIJFERS.includes(label);
+}
+
+/** De drie uitkomsten van `bandhaalbaarheid()`, plus de niet-meting. */
+export const BANDOORDEEL = witteLijst({
+  VERSNIPPERING: 'VERSNIPPERING',   // de inhoud past; het wit niet
+  TE_VEEL_INHOUD: 'TE_VEEL_INHOUD', // ook bij volle bezetting past het niet
+  BINNEN: 'BINNEN',                 // het document staat al in de band
+  NIET_GEMETEN: 'NIET_GEMETEN',     // er is geen inhoudshoogte meegegeven
+});
+
+/**
+ * Past de inhoud van dit document binnen zijn band van §30 wanneer de
+ * bladvuller geen millimeter wit zou laten?
+ *
+ * @param {string} type        sleutel uit VASTGOEDTYPEN
+ * @param {object} opties
+ * @param {number|null} opties.inhoudMm   gerenderde inhoudshoogte in mm,
+ *        inclusief het voorschot van blad 1. `null` = NIET GEMETEN.
+ * @param {number} opties.budgetMm        bruikbare hoogte per blad
+ * @param {number|null} opties.bladen     werkelijk aantal INHOUDSbladen
+ * @returns {{oordeel: string, haalbaar: boolean|null, minimum: number|null,
+ *            inhoud: number|null, grens: {min: number, max: number}|null,
+ *            versnippering: number|null, teVerplaatsenMm: number|null,
+ *            blokkerend: boolean, waarom: string}}
+ */
+export function bandhaalbaarheid(type, { inhoudMm = null, budgetMm = 0, bladen = null } = {}) {
+  const grens = BLADGRENZEN[bladsoortVan(type)] || null;
+  const geen = (oordeel, waarom, extra = {}) => ({
+    oordeel, haalbaar: null, minimum: null, inhoud: null, grens, versnippering: null,
+    teVerplaatsenMm: null, blokkerend: false, waarom, ...extra,
+  });
+
+  if (!grens) {
+    return geen(
+      BANDOORDEEL.NIET_GEMETEN,
+      `§30 geeft '${type}' geen bereik, dus er is geen band waarvan de haalbaarheid te bepalen is`,
+    );
+  }
+  /* STRIKT OP HET TYPE EN NIET OP WAARHEIDSWAARDE: `inhoudMm: 0` en
+     `budgetMm: 0` zijn waarheidsonwaar en zouden als "ontbreekt" lezen, en
+     `NaN` glipt door elke vergelijking. Een document van nul millimeter en een
+     blad van nul millimeter bestaan niet. */
+  const goedGetal = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  if (!goedGetal(inhoudMm) || !goedGetal(budgetMm)) {
+    return geen(
+      BANDOORDEEL.NIET_GEMETEN,
+      'er is geen gemeten inhoudshoogte of geen bladbudget meegegeven; of de band haalbaar is, '
+      + 'is daarmee NIET GEMETEN. Dit is geen uitspraak dat zij onhaalbaar is',
+    );
+  }
+
+  const minimum = Math.ceil(inhoudMm / budgetMm);
+  const haalbaar = minimum <= grens.max;
+  const versnippering = Number.isInteger(bladen) && bladen > 0 ? bladen - minimum : null;
+
+  if (!haalbaar) {
+    /* HOEVEEL ER MOET VERHUIZEN, en dat getal is de hele opdracht van §30's
+       eigen tweede regel. Het is wat er boven de band uitkomt, niet wat er
+       boven het huidige document uitkomt: het wit is een andere post. */
+    const teVerplaatsenMm = Math.ceil(inhoudMm - grens.max * budgetMm);
+    return {
+      oordeel: BANDOORDEEL.TE_VEEL_INHOUD, haalbaar: false, minimum, inhoud: inhoudMm, grens,
+      versnippering, teVerplaatsenMm, blokkerend: false,
+      waarom: `${Math.round(inhoudMm)} mm inhoud vult bij volle bezetting ${minimum} bladen, en §30 `
+        + `staat hoogstens ${grens.max} toe. Er is dus ${teVerplaatsenMm} mm die naar de technische `
+        + 'bijlage hoort — §30 vraagt verplaatsen van methodologie en detailtabellen, en verbiedt '
+        + 'in dezelfde paragraaf om er informatie voor weg te halen',
+    };
+  }
+  if (Number.isInteger(bladen) && bladen > 0 && bladen > grens.max) {
+    return {
+      oordeel: BANDOORDEEL.VERSNIPPERING, haalbaar: true, minimum, inhoud: inhoudMm, grens,
+      versnippering, teVerplaatsenMm: 0, blokkerend: false,
+      waarom: `${Math.round(inhoudMm)} mm inhoud past in ${minimum} bladen en §30 staat `
+        + `${grens.max} toe, maar dit document rendert ${bladen}. Die ${versnippering} `
+        + `blad${versnippering === 1 ? '' : 'en'} zijn wit en geen inhoud: de winst hoort uit de `
+        + 'bladvuller te komen en niet uit het document',
+    };
+  }
+  return {
+    oordeel: BANDOORDEEL.BINNEN, haalbaar: true, minimum, inhoud: inhoudMm, grens,
+    versnippering, teVerplaatsenMm: 0, blokkerend: false,
+    waarom: `${Math.round(inhoudMm)} mm inhoud past in ${minimum} bladen, binnen de `
+      + `${grens.min}–${grens.max} van §30`,
   };
 }
 
