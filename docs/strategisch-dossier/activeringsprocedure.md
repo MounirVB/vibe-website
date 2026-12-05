@@ -16,6 +16,175 @@ ronde drie keer gebeurd.
 
 ---
 
+# De centrale procedure — §24
+
+**Eén opdracht, vijftien stappen, vier modi.**
+
+```
+node scripts/activeer.mjs                     de vijftien stappen, read-only
+node scripts/activeer.mjs --modus droogloop    idem, nu werkelijk uitgevoerd
+node scripts/activeer.mjs --modus activering   GEBOUWD EN NIET GEDRAAID
+node scripts/activeer.mjs --modus rollback     draait de handelingen terug
+node scripts/activeer.mjs --diensten           de dienstenmeting met leesproeven
+```
+
+| waar | wat |
+|---|---|
+| `scripts/activeer.mjs` | de opdrachtregel en de uitvoer |
+| `scripts/activeringsstappen.mjs` | de vijftien stappen, de motor, het journaal |
+| `scripts/activeringsgrenzen.mjs` | de vier modi, de bevoegdheid, de releasebron (§17) |
+| `scripts/activeringsdiensten.mjs` | de dienstentabel en haar beoordeling |
+| `scripts/test/activeringsprocedure.test.mjs` | de motor: modusgrens, idempotentie, onderbreking, terugdraaien |
+| `scripts/test/activeringsgrenzen.test.mjs` | de modi en de releasebron |
+
+## De vier modi, en wat zij wel en niet doen
+
+| modus | wat zij doet | mag iets veranderen |
+|---|---|---|
+| **preflight** (standaard) | alles lezen. Geen poort binden, geen verzoek doen, geen smoke draaien | nee |
+| **droogloop** | de stappen werkelijk uitvoeren op een geïsoleerde opstelling: de API op een VRIJE poort, de smoke gedraaid | nee |
+| **activering** | de controles plus de handelingen die iets vastzetten | ja |
+| **rollback** | uitsluitend terugdraaien wat het journaal als gedaan noteert, in omgekeerde orde | ja |
+
+**De geautoriseerde activering is gebouwd en NIET gedraaid.** §24 sluit af met
+*"Voer uitsluitend preflight, dry-run en toegestane geïsoleerde tests uit."*
+Zij is ook niet per ongeluk te draaien: zij vraagt **drie onafhankelijke
+factoren op drie plaatsen**, en één ontbrekende factor is genoeg om de hele
+procedure te laten weigeren.
+
+1. **De exacte modusnaam** op de opdrachtregel. Letterlijk vergeleken: geen
+   `trim`, geen kleine letters, geen afkorting, geen prefix. Een onbekende
+   waarde valt **niet** terug op preflight — zij wordt geweigerd.
+2. **Een bevoegdheidswoord in de omgeving**, in de variabele
+   `ACTIVERING_BEVOEGDHEID`. Het woord noemt de HANDELING, en voor activeren en
+   terugdraaien is het een ander woord:
+
+   | handeling | het woord dat in die variabele hoort |
+   |---|---|
+   | activering | `IK-ACTIVEER-VIBE-IN-PRODUCTIE` |
+   | rollback | `IK-DRAAI-DE-VIBE-ACTIVERING-TERUG` |
+
+   Twee woorden en niet één, zodat een omgeving waarin een activering is
+   toegestaan niet ook een terugdraaiing toestaat. `ja`, `1` en `true` staan per
+   ongeluk in een omgeving; deze woorden niet.
+3. **Een bevestiging die in DEZE draai is gemeten**: `--bevestig <de eerste
+   twaalf tekens van de boomhash van de releasebron>`. Die hash staat in de
+   uitvoer van de preflight. Hij is niet uit het hoofd te typen en niet uit een
+   vorige draai te kopiëren: zodra er één bestand verandert, verandert de boom
+   en is een oude bevestiging ongeldig. Voor een rollback is de bevestiging het
+   woord `terugdraaien`.
+
+## De vijftien stappen, en wat elk van hen werkelijk meet
+
+Elke stap levert **true, false of null**, waar null NIET GEMETEN betekent. Null
+is geen GOED: "ik kon het niet lezen" is geen bewijs dat het in orde is.
+
+| # | stap | wat zij meet, en met welke bestaande poort |
+|---|---|---|
+| 1 | read-only preflight | tak, HEAD en het aantal gewijzigde paden. Een vuile werkboom blokkeert niets: de release komt uit een commit |
+| 2 | controle van bestaande toegang | de dienstentabel uit `activeringsdiensten.mjs`, **zonder één verzoek**. Wie de leesproeven wil, vraagt `--diensten` |
+| 3 | configuratievalidatie | `valideerRegister()` uit `scripts/vlaggen.mjs`, plus: elke instelbare variabele noemt haar terugval, en geen naam is tegelijk harde eis en "niet gelezen" |
+| 4 | releasecommitcontrole (§17) | de ene gecontroleerde bron: wortelcommit, geen verboden voorouder, niet-lege boom, én de **drift** tegen een verse bouw |
+| 5 | secret scanning | `scripts/release/secretaudit.mjs --snel`, met zijn eigen exitcode. De inhoudsscan over de volledige historie is daarmee NIET gedraaid, en dat staat erbij |
+| 6 | licentiecontrole | elke bron in `RECHTEN` noemt zijn licentiepositie, geen bron is tegelijk publiek en geweigerd voor een klantrapport, en de licentiepoort kan aantoonbaar zowel toestaan als weigeren |
+| 7 | databasecontrole | dat er **geen** database is, gemeten: geen stuurprogramma in de afhankelijkheden en geen verbindingsvariabele in de servercode. Komt er ooit wel een, dan gaat deze stap rood met de mededeling dat zij hem niet meet |
+| 8 | migratievoorbereiding | `migreerVorm()` als **droogloop** over elk gemeenteprofiel; er wordt niets geschreven, in geen enkele modus |
+| 9 | back-upcontrole | de vier kernfuncties van `opslagbackup.mjs` plus de uitkomst van `externeBestemming()` |
+| 10 | integratieacceptatie | de modus die de adapters **zelf** kiezen (niet alleen de omgevingsvariabele), plus een isolatieproef met een verzendweg die **gooit** |
+| 11 | feature-flagcontrole | `alleStanden()`: geen publieke vlag die aanstaat, geen onleesbare stand |
+| 12 | deploymentvoorbereiding | `meet()` uit `scripts/release/deploymentplan.mjs`, met zijn eigen oordeel |
+| 13 | health checks | preflight: de route is geregistreerd. Droogloop: `GET /health` moet 200 geven **en** een interne route moet zonder sleutel weigeren |
+| 14 | smoke tests | de benoemde set bestaat; in droogloop wordt de set gedraaid die daarvoor is aangewezen |
+| 15 | rollbackvoorbereiding | elke handeling die iets verandert noemt een terugdraaiweg, en de herstelvoorzieningen bestaan |
+
+**De vijftien zijn alle vijftien CONTROLES.** Geen van hen verandert iets, en
+een toets legt dat vast. Wat wél iets verandert staat apart, met per handeling
+een terugdraaiweg — en in deze ronde is er precies één: de ene gecontroleerde
+releasebron als **lokale** ref vastzetten. Nooit een push, nooit een merge.
+
+**`--json` is te parsen, en dat was het eerst niet.** Gemeten op 5 december
+2026: `--modus droogloop --json` gaf geen geldige JSON, omdat het importeren
+van `api/server.js` bij het laden een regel naar stdout schrijft en die regel
+vóór het JSON-document kwam te staan. Stap 13 vangt die uitvoer nu op en zet
+haar in haar eigen bewijsveld — opgevangen, niet gedempt, want een
+waarschuwing van een opstelling die net wordt bevraagd is precies wat je wil
+zien. Een toets draait die stap in een eigen proces en eist dat stdout alleen
+het eigen document draagt.
+
+## Waarom zij idempotent is, en hoe dat te zien is
+
+| eigenschap | hoe zij is gebouwd | hoe zij te meten is |
+|---|---|---|
+| twee keer draaien geeft dezelfde eindstand | de `eindstand` is een hash over modus plus elk paar van stapsleutel en uitslag — geen tijd, geen duur | twee draaien, dezelfde `EINDSTAND` in de uitvoer |
+| een stap die al gereed is, draait niet opnieuw | het journaal houdt per stap een stand en een invoervingerafdruk bij | met `--journaal <pad buiten de repository>`: de tweede draai meldt `AL_GEREED` |
+| maar bij gewijzigde invoer draait zij WEL opnieuw | de vingerafdruk hangt aan de **boomhash** van de releasebron | verander één bestand en de stap loopt weer |
+| een onderbroken draai laat niets half staan | vóór de uitvoering staat `BEZIG` in het journaal, daarna `GEREED` | een `BEZIG` handeling wordt bij de volgende draai eerst **teruggedraaid**; kan dat niet, dan **weigert** de procedure te beginnen |
+
+**De vingerafdruk hangt aan de boom en niet aan de commit, en dat is gemeten.**
+Twee bouwen van dezelfde werkboom geven dezelfde boom en een **andere** commit,
+omdat `git commit-tree` de klok meeneemt. Een vingerafdruk op de commit-SHA zou
+bij elke draai veranderen, en dan zou "idempotent" betekenen: alles opnieuw.
+
+**Het journaal mag niet in de repository liggen.** Het wordt geweigerd met de
+reden erbij. Dezelfde grens staat in `api/rapport/opslag.js`: in commit
+`23def60` zijn 243 bestanden met rapportinhoud en een beheersleutel in de
+git-geschiedenis beland, en in git geldt geen bewaartermijn. Een journaal
+draagt geen persoonsgegeven, maar wel de stand van een productieactivering.
+
+## De ene gecontroleerde releasebron — §17
+
+§17: *"De uiteindelijke activeringsprocedure mag NOOIT automatisch terugvallen
+op een onveilige ontwikkelingshistorie. Gebruik één gecontroleerde
+releasebron."*
+
+**Er zijn twee wegen naar de bron en geen derde.**
+
+| weg | hoe | wanneer |
+|---|---|---|
+| **GEBOUWD** | de wortelcommit die `scripts/release/schonebranch.mjs` uit de §45-classificatie bouwt — zonder ouder, dus zonder voorouders | de standaard |
+| **GENOEMD** | `--releasebron <commit>`; hij wordt gekeurd en bij afkeuring **geweigerd**, niet vervangen | wanneer de directie een eerder gebouwde bron wil gebruiken |
+
+**`HEAD` is geen kandidaat.** Lukt de opgegeven bron niet, dan is de uitkomst
+*geen bron* met de grond erbij, en komt de procedure niet verder dan lezen. Dat
+is het hele verschil met een terugval: een tak vanaf `HEAD` draagt `23def60`
+(V7, een beheersleutel) en `1a48485` (V12, 26 pandadressen) als voorouder.
+
+**Drie controles per bron, met drie standen per controle:** wortelcommit zonder
+ouder · geen verboden voorouder · niet-lege boom. Staat een verboden commit
+niet in deze kloon, dan is die controle **NIET GEMETEN** en krijgt de bron geen
+goedkeuring — want een afwezige meting is geen goede uitslag.
+
+**En de drift, want §17 vraagt ook *"controleer dat alle definitieve
+wijzigingen zijn opgenomen in de veilige release"*.** Een genoemde bron wordt
+tegen een verse bouw gelegd. Dat is geen theorie: op 5 december 2026 is gemeten
+dat de eerder gemelde schone wortelcommit **103 paden** verschilt van een bouw
+op de definitieve commit — zij mist dus geaccepteerd werk. Een procedure die
+die bron blind had gebruikt, had een release gemaakt zonder die wijzigingen.
+
+**Een vastgepinde release-SHA werkt niet**, en dat is dezelfde meting van de
+andere kant: een herbouw reproduceert de **boom**, nooit de commit. De
+identiteit van de releasebron is daarom zijn boomhash.
+
+**De tegenstrijdige instructie is weg.** `scripts/release/releasebranch.mjs`
+drukte tot 5 december 2026 `git switch -c release/… <HEAD-sha>` af met een
+`git push origin HEAD` eronder, terwijl `docs/RELEASE-VOORWAARDEN.md` in
+dezelfde boom zegt dat precies dat de twee commits meeneemt. Die regel is
+vervangen door een verwijzing naar de ene bron; `docs/strategisch-dossier/releaseplan.md`
+en `docs/RELEASE-VOORWAARDEN.md` zijn op hetzelfde punt bijgewerkt.
+
+## Wat een mens hierna nog moet doen
+
+Niets van het bovenstaande vraagt een menselijke handeling. Wat er overblijft,
+vraagt **productiebevoegdheid** en staat niet in deze procedure maar in
+`docs/strategisch-dossier/directie-actielijst.md`:
+
+1. de lokale ref op de releasebron zetten — of de procedure in modus
+   `activering` draaien, met de drie factoren;
+2. pushen en uitrollen. Deze procedure kent het woord `push` niet als actie en
+   kan het dus ook niet per ongeluk doen.
+
+---
+
 ## Back-up naar een externe bestemming — de rapportageopslag
 
 ### Wat er LOKAAL af is

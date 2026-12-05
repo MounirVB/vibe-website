@@ -568,9 +568,15 @@ logregel wordt afgeschermd. `node scripts/release/historieoordeel.mjs` →
 vernietigen.** `node scripts/release/schonebranch.mjs` bouwt een WORTELCOMMIT
 zonder ouder uit de §45-classificatie. Geen ouder betekent geen voorouders, dus
 `23def60` is daar geen voorouder — gemeten, controle 4 en 5. De
-ontwikkelhistorie blijft volledig intact op de ontwikkelbranch. Dat is weg 3
-naast de twee hieronder, en de enige die geen expliciete opdracht tot
-vernietiging vraagt.
+ontwikkelhistorie blijft volledig intact op de ontwikkelbranch.
+
+**Voor de RELEASE is dat niet een derde optie maar de enige.** §17 van de Final
+Activation Order vraagt één gecontroleerde releasebron, en die is deze
+wortelcommit; `scripts/activeer.mjs` stelt hem vast, keurt hem en meet of alle
+definitieve wijzigingen erin zitten. De twee wegen hieronder gaan over de
+SLEUTEL en niet over de releasebron: rouleren blijft nodig zodra de commit ooit
+buiten deze machine is geweest, en dat is een andere vraag dan waar de release
+vandaan komt.
 
 ### ROTATIE-RUNBOOK — zeven stappen, met per stap de controle
 
@@ -1217,11 +1223,14 @@ Dezelfde keuze als bij V7, en om dezelfde reden gecombineerd:
    Een `git switch -c` vanaf HEAD zou die twee commits WEL meenemen — zij zijn
    voorouders. Dat is het hele verschil, en het is de reden dat het een
    wortelcommit is.
-2. **Of de historie herschrijven** op de ontwikkelbranch. Dat is onomkeerbaar,
-   het vraagt een expliciete opdracht, en er werken op deze machine tientallen
-   worktrees van deze repository — die dragen de commit óók. **Na weg 1 is deze
-   weg niet meer nodig**, en de order verbiedt haar zonder afzonderlijke
-   goedkeuring.
+2. ~~**Of de historie herschrijven** op de ontwikkelbranch.~~ **INGETROKKEN op
+   5 december 2026 — §17 vraagt ÉÉN gecontroleerde releasebron, en twee wegen
+   zijn er één te veel.** De grond waarom zij hier stond blijft waar: het is
+   onomkeerbaar, het vraagt een expliciete opdracht, en er werken op deze
+   machine tientallen worktrees van deze repository die de commit óók dragen.
+   Weg 1 lost dezelfde blokkade op zonder iets te vernietigen, dus is dit geen
+   alternatief maar een afgesloten route. Zij staat hier alleen nog als
+   verslag.
 
 ### Controle na de wijziging
 

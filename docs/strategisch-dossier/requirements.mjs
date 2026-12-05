@@ -1092,6 +1092,22 @@ export const REQUIREMENTS = [
     afhankelijk: ['SEC-01'], status: STATUS.GEDEELTELIJK,
     bewijs: 'GEMETEN OP 2026-12-05 in deze werkboom. `node scripts/release/classificatie.mjs` geeft UITSLAG = CLASSIFICATIE VOLLEDIG: 2.980 gevolgde bestanden, 9 categorieën gelezen UIT §45 van de opdracht, elk bestand in precies één categorie, 0 ongeclassificeerd en 0 dode regels. 673 bestanden zijn niet geschikt voor een publieke repository en toch gevolgd; 40 daarvan staan al op origin/main en dat zijn alle veertig ontwerp- en SEO-documenten onder docs/ (categorie Interne onderzoeksdossiers via de terugvalregel `^docs/`), geen sleutel en geen prijsconfiguratie. `node scripts/release/schonebranch.mjs` geeft EINDOORDEEL = SCHONE BOOM GEBOUWD EN GEKEURD op basis 4e435ead: 2.307 toegelaten, 673 niet meegegaan, 0 onbeoordeeld, en zes controles op GOED — elk geweigerd bestand afwezig, elk toegelaten bestand aanwezig, niets onbeoordeeld, twee eerdere commits GEEN_VOOROUDER, nul ouders (het is een WORTELcommit, dus de 40 al gepushte bestanden zitten ook niet in de historie ervan) en 0 lokale machinepaden over 2.307 bestanden. ER IS GEEN TAK GEMAAKT, niets gepusht en niets gemerged: het script drukt het commando voor de directie af. WAT NIET IS GEMETEN EN DAAROM OPENSTAAT: of er een bestaande private bestemming beschikbaar en toegestaan is — de zin uit §45 komt buiten de opdrachttekst in geen enkel bestand van deze werkboom voor. TOETSEN: scripts/release/test/classificatie.test.mjs 18/18 en scripts/release/test/schonebranch.test.mjs 10/10',
   },
+  {
+    id: 'SEC-07', herkomst: 'FA §17', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Eén gecontroleerde releasebron, zonder enige terugval op de ontwikkelingshistorie, en geen tegenstrijdige release-instructie in de operationele documentatie',
+    acceptatie: 'de activeringsprocedure stelt de releasebron vast langs precies twee wegen en kent HEAD niet als kandidaat; een mislukte opgave levert GEEN bron op in plaats van een vervanging; per bron wordt gemeten of hij een wortelcommit is, of de verboden commits geen voorouder zijn en of alle definitieve wijzigingen erin zitten; de operationele documentatie noemt één bron',
+    implementatie: [
+      'scripts/activeringsgrenzen.mjs',
+      'scripts/release/schonebranch.mjs',
+      'docs/strategisch-dossier/releaseplan.md',
+      'docs/RELEASE-VOORWAARDEN.md',
+    ],
+    test: ['scripts/test/activeringsgrenzen.test.mjs'],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: `node scripts/activeer.mjs` drukt de vastgestelde bron, zijn keuring en zijn drift af als stap 4',
+    afhankelijk: ['SEC-06'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'GEMETEN OP 2026-12-05. DE TEGENSTRIJDIGHEID IS GEMETEN EN WEGGEHAALD: scripts/release/releasebranch.mjs drukte `git switch -c release/vibe-acquisition-<datum> <HEAD-sha>` af met een `git push origin HEAD` eronder, terwijl docs/RELEASE-VOORWAARDEN.md in dezelfde boom letterlijk zegt dat een git switch -c vanaf HEAD de commits 23def60 (V7, een beheersleutel) en 1a48485 (V12, 26 pandadressen) WEL meeneemt omdat zij voorouders zijn. Die regel is vervangen door een verwijzing naar de ene bron; docs/strategisch-dossier/releaseplan.md draagt nu een paragraaf De releasebron met één bron in plaats van de oude paragraaf De branch, en weg 2 van V12 (de historie herschrijven) staat als INGETROKKEN. DE PROCEDURE KENT HEAD NIET ALS KANDIDAAT: bepaalReleasebron() heeft twee wegen — GENOEMD (gekeurd, bij afkeuring geweigerd en niet vervangen) en GEBOUWD (de wortelcommit uit schonebranch.mjs) — en levert bij elke mislukking bron null, sha null en boom null op, met de grond erbij. Gemeten over vier weigeringswegen: in geen van de vier komt er een sha uit, en de nagebootste git ziet geen enkele aanroep met HEAD erin. DRIE CONTROLES MET DRIE STANDEN: wortelcommit zonder ouder, verboden commit geen voorouder, niet-lege boom — en een verboden commit die niet in de kloon staat levert NIET GEMETEN op, wat de goedkeuring ONTHOUDT in plaats van haar te geven. DE DRIFT IS GEMETEN EN LEVERDE EEN BEVINDING: de eerder gemelde schone wortelcommit 0219f2c2 (zelf een wortelcommit, gebouwd uit basis 246e4f10 met 2283 bestanden) verschilt 103 paden van een bouw op de definitieve commit a536e1c1 — hij mist dus geaccepteerd werk, waaronder aanvraag/, api/rapport/aanvraag.js en api/rapport/opslag.js. Een procedure die hem blind had gebruikt, had een release gemaakt zonder die wijzigingen. EEN VASTGEPINDE RELEASE-SHA WERKT NIET, en dat is dezelfde meting van de andere kant: twee bouwen van dezelfde werkboom gaven dezelfde boom 70051918 en twee verschillende commits, omdat git commit-tree de klok meeneemt. De identiteit van de bron is daarom zijn boomhash. TOETSEN: scripts/test/activeringsgrenzen.test.mjs 23/23. REGRESSIEBEWIJS: met de HEAD-terugval ingebracht in bepaalReleasebron() gingen 2 van de 23 toetsen rood (21 pass, 2 fail); teruggezet weer 23/23',
+  },
 
   /* ============================================ I · EXTERNE INTEGRATIES == */
   {
@@ -1279,6 +1295,25 @@ export const REQUIREMENTS = [
     afhankelijk: ['PROD-03', 'PROD-04'], status: STATUS.GEDEELTELIJK,
     bewijs: 'GEMETEN OP 2026-12-05 met `node scripts/release/deploymentplan.mjs` (exitcode 0): 16 onderdelen uit §59, 13 VOORBEREID en 3 NIET VOORBEREID, elk met een pad dat bestaat. VOORBEREID zijn websitebuild (provider staticfile met de repowortel als webroot, exclude-lijst tegen de publieke allowlist), API (root, installeer- en startcommando, insluitlijst en schrijfdoelen in het machineleesbare bouwcontract), database (postgresql-client-17 in de deploystap, 60 SQL-migraties op schema intel, INTEL_DB_URL uit de omgeving), migraties, queue (in het API-proces, grens uit RAPPORT_GELIJKTIJDIG, met opzet geen externe queue), opslag (buiten de repository via RAPPORT_OPSLAG, met .gitignore als derde vangnet), e-mail en CRM (beide standaard in TESTMODUS), secrets (elke sleutel uit de omgeving zonder terugval op een vaste waarde, plus een rotatierunbook dat tegen de code wordt gemeten), logging, back-ups, herstel en rollback. NIET VOORBEREID zijn scheduler en workers — voor geen van beide bestaat een servicedefinitie die hen als eigen proces uitrolt; railpack.json draagt provider "staticfile" met 20 excluderegels en geen enkele dienst — en monitoring, waarvoor er geen externe monitor en geen alarmbestemming is. DE SERVICEDEFINITIE die er WEL is, is gemeten: dienst vibe-acquisitie-api, root ".", `npm ci --prefix api`, `node api/server.js`, gezondheid /health, 20 insluitregels en 27 omgevingsvariabelen. ER IS NIETS UITGEROLD en railpack.json is niet gewijzigd; §59 vraagt voorbereiden en de uitrol valt onder §5. TOETSEN: scripts/release/test/deploymentplan.test.mjs 25/25 en scripts/release/test/manifestcontrole.test.mjs 11/11',
   },
+  {
+    id: 'PROD-07', herkomst: 'FA §24', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Eén centrale activeringsprocedure die de volledige productievoorbereiding controleert, in vier onderscheiden modi en idempotent',
+    acceptatie: 'de vijftien onderdelen van FA paragraaf 24 zijn elk een stap met een drietallige uitslag; preflight, dry-run, geautoriseerde activering en rollback zijn onderscheiden modi; twee draaien geven dezelfde eindstand; een halverwege afgebroken draai laat niets half gedaan; de geautoriseerde activering is gebouwd en niet per ongeluk te draaien',
+    implementatie: [
+      'scripts/activeer.mjs',
+      'scripts/activeringsstappen.mjs',
+      'scripts/activeringsgrenzen.mjs',
+      'docs/strategisch-dossier/activeringsprocedure.md',
+    ],
+    test: [
+      'scripts/test/activeringsprocedure.test.mjs',
+      'scripts/test/activeringsgrenzen.test.mjs',
+    ],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: `node scripts/activeer.mjs` geeft de stand per stap met zijn meting en grond, en `--json` dezelfde uitkomst machineleesbaar',
+    afhankelijk: ['SEC-07'], status: STATUS.WACHT_OP_ACTIVERING,
+    bewijs: 'GEMETEN OP 2026-12-05. `node scripts/activeer.mjs` (preflight, exitcode 0): 15 GOED, 0 FOUT, 0 NIET GEMETEN, 1 OVERGESLAGEN — de enige handeling die iets verandert wordt in een leesmodus niet AANGEROEPEN. `--modus droogloop` (exitcode 0): 15 GOED, 0 FOUT, met de API op een VRIJE poort: GET /health gaf 200 en GET /api/intern/rapportage/toestand ZONDER sleutel gaf 503, en de smoke uit de set sloot af met exitcode 0. IDEMPOTENT, gemeten en niet belooft: twee draaien gaven dezelfde EINDSTAND fa4d62d91f9b43e8. De vingerafdruk hangt aan de BOOMHASH van de releasebron en niet aan de commit, omdat twee bouwen van dezelfde werkboom dezelfde boom (70051918) en een andere commit geven — gemeten, want git commit-tree neemt de klok mee. NIETS HALF: een BEZIG regel in het journaal wordt eerst teruggedraaid, en kan dat niet, dan WEIGERT de procedure te beginnen. DE GEAUTORISEERDE ACTIVERING IS GEBOUWD EN NIET GEDRAAID: zij vraagt drie onafhankelijke factoren op drie plaatsen (exacte modusnaam, een handelingsspecifiek bevoegdheidswoord in de omgeving, en een bevestiging gelijk aan de in die draai gemeten boomhash); `--modus activering` zonder die factoren gaf GEWEIGERD met BEVOEGDHEID_ONTBREEKT en BEVESTIGING_ONTBREEKT, en `--modus Activering` gaf ONBEKENDE_MODUS zonder terugval op preflight. ELKE STAP HERGEBRUIKT EEN BESTAANDE POORT in plaats van haar oordeel na te maken: secretaudit.mjs, schonebranch.mjs, deploymentplan.mjs, opslagbackup.mjs, vlaggen.mjs, activeringsdiensten.mjs, de profielmigratie als droogloop, het rechtenregister en de API zelf. EEN DEFECT IN DE EIGEN UITVOER IS GEVONDEN EN GEREPAREERD: `--modus droogloop --json` gaf geen geldige JSON, omdat het importeren van api/server.js bij het laden een regel naar stdout schrijft die vóór het JSON-document kwam te staan. Stap 13 vangt die uitvoer nu op en zet haar in haar bewijsveld — opgevangen en niet gedempt. TOETSEN: scripts/test/activeringsprocedure.test.mjs 43/43 en scripts/test/activeringsgrenzen.test.mjs 23/23. REGRESSIEBEWIJS, drie keer: met de modusgrens uitgezet draaide de procedure een veranderende handeling in preflight en gingen 2 van de 37 toetsen rood (teruggezet 37/37); met de opvang van de uitvoer weg ging 1 van de 43 rood (teruggezet 43/43); en met de HEAD-terugval ingebracht gingen 2 van de 23 grenzentoetsen rood (teruggezet 23/23). WAT ER OVERBLIJFT en waarom deze status WACHT_OP_ACTIVERING is: de modus activering is niet gedraaid, want FA paragraaf 24 sluit af met "voer uitsluitend preflight, dry-run en toegestane geisoleerde tests uit" en de handeling erin vraagt productiebevoegdheid',
+  },
 
   /* =================================================== K · ACCEPTATIE ==== */
   {
@@ -1387,11 +1422,19 @@ export const REQUIREMENTS = [
     id: 'OPL-04', herkomst: 'FC §77', prioriteit: PRIORITEIT.P0,
     beschrijving: 'Minimale resterende directie-actielijst met elf velden per actie, uitsluitend wat menselijke toegang vraagt',
     acceptatie: 'alle zelfstandig uitvoerbare taken verwijderd; gerelateerde acties gecombineerd; één centrale activeringsprocedure',
-    implementatie: ['docs/strategisch-dossier/directie-actielijst.md', 'scripts/activeer.mjs'],
-    test: ['docs/strategisch-dossier/test/drie-requirements-zonder-meting.test.mjs'],
+    implementatie: [
+      'docs/strategisch-dossier/directie-actielijst.md',
+      'scripts/activeer.mjs',
+      'scripts/activeringsstappen.mjs',
+      'scripts/activeringsgrenzen.mjs',
+    ],
+    test: [
+      'docs/strategisch-dossier/test/drie-requirements-zonder-meting.test.mjs',
+      'scripts/test/activeringsprocedure.test.mjs',
+    ],
     review: null,
-    afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'vijf gecombineerde acties, elk met de elf velden van FC paragraaf 77. Alles wat zelfstandig kon worden gedaan is eruit gehaald en gedaan. Een centrale activeringsprocedure staat klaar: scripts/activeer.mjs leest per dienst of de sleutel er is, doet uitsluitend leesverzoeken, drukt geen sleutel af en kent gradatie E nooit toe. Gemeten: 7 diensten zonder sleutel, 5 open bronnen bereikbaar (PDOK 200, PDOK locatieserver 200, 3DBAG 200, PVGIS 200, IBIS 302) HERMETEN 4 december 2026 (§7): zelfde zelfrefererende toetsverwijzing, nu vervangen. Gemeten per actie over alle elf velden van paragraaf 77 afzonderlijk — niet op het totaal, want een actie zonder rollback of zonder activeringstest is niet door iemand anders uit te voeren dan de schrijver. Alle acties dragen alle elf. Plus: de lijst verantwoordt wat eruit is gehaald omdat het zelfstandig kon, en activeer.mjs bestaat EN drukt geen sleutelwaarde af — dat laatste is als negatieve haak gemeten, want een activeringsprocedure die een sleutel in een logboek zet is zelf een lek. 3 haken.',
+    afhankelijk: ['PROD-07'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'vijf gecombineerde acties, elk met de elf velden van FC paragraaf 77. Alles wat zelfstandig kon worden gedaan is eruit gehaald en gedaan. Een centrale activeringsprocedure staat klaar: scripts/activeer.mjs leest per dienst of de sleutel er is, doet uitsluitend leesverzoeken, drukt geen sleutel af en kent gradatie E nooit toe. UITGEBREID 5 december 2026 (FA paragraaf 24): diezelfde opdracht draait nu de vijftien onderdelen van de productievoorbereiding in vier modi — gemeten 15 GOED en 0 FOUT in preflight, en 15 GOED en 0 FOUT in droogloop met de API op een vrije poort. Zie PROD-07 voor de procedure zelf. Gemeten: 7 diensten zonder sleutel, 5 open bronnen bereikbaar (PDOK 200, PDOK locatieserver 200, 3DBAG 200, PVGIS 200, IBIS 302) HERMETEN 4 december 2026 (§7): zelfde zelfrefererende toetsverwijzing, nu vervangen. Gemeten per actie over alle elf velden van paragraaf 77 afzonderlijk — niet op het totaal, want een actie zonder rollback of zonder activeringstest is niet door iemand anders uit te voeren dan de schrijver. Alle acties dragen alle elf. Plus: de lijst verantwoordt wat eruit is gehaald omdat het zelfstandig kon, en activeer.mjs bestaat EN drukt geen sleutelwaarde af — dat laatste is als negatieve haak gemeten, want een activeringsprocedure die een sleutel in een logboek zet is zelf een lek. 3 haken.',
   },
 ];
 

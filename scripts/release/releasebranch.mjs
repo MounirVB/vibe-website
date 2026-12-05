@@ -16,9 +16,16 @@
    Een branch aanmaken is een git-handeling, en in deze repository werken
    meerdere sessies in tientallen werkbomen. Een script dat op eigen initiatief
    `git checkout -b` draait, verplaatst HEAD onder een andere sessie vandaan.
-   Dit script CONTROLEERT dus wat er op een releasebranch zou komen te staan en
-   drukt af welke commando's de directie zelf kan geven. Zonder goedkeuring
-   gebeurt er niets onomkeerbaars — §5.
+   Dit script CONTROLEERT dus wat er op een releasebranch zou komen te staan.
+   Zonder goedkeuring gebeurt er niets onomkeerbaars — §5.
+
+   EN HET DRUKT GEEN TAKCOMMANDO MEER AF — §17 van de Final Activation Order.
+   Tot 5 december 2026 stond er onderaan een `git switch -c release/… <HEAD>`
+   met een `git push origin HEAD` eronder. Dat was een TWEEDE releasebron naast
+   de schone wortelcommit, en de onveilige van de twee: een tak vanaf HEAD
+   draagt 23def60 en 1a48485 als voorouder. §17 vraagt één gecontroleerde
+   releasebron, en dat is `scripts/release/schonebranch.mjs`, vastgesteld en
+   gekeurd door `scripts/activeer.mjs`.
 
    WAT DE SCOPE IS. De negen controles draaien op de PUBLIEKE SET: de bestanden
    die `railpack.json` werkelijk uitlevert. Dat is niet hetzelfde als "alles in
@@ -648,14 +655,40 @@ uit('  · de bestaande ontwikkelbranch is niet aangeraakt (§58);');
 uit('  · de git-historie is niet herschreven.');
 uit('');
 if (goed === CONTROLES.length) {
-  uit('De commandos die de DIRECTIE zelf kan geven om de branch te maken:');
-  uit(`    git switch -c release/vibe-acquisition-$(date +%Y%m%d) ${sha}`);
-  uit('    # en daarna, pas na uitdrukkelijke opdracht:');
-  uit('    # git push origin HEAD');
+  /* ==========================================================================
+     ER STAAT HIER GEEN `git switch -c` MEER, EN DAT IS §17.
+     --------------------------------------------------------------------------
+     Hier stond:  git switch -c release/vibe-acquisition-<datum> <HEAD-sha>
+     met daaronder een uitgecommentarieerde `git push origin HEAD`.
+
+     Die instructie sprak docs/RELEASE-VOORWAARDEN.md tegen, en dat document
+     zegt zelf waarom, met zoveel woorden: *"Een `git switch -c` vanaf HEAD zou
+     die twee commits WEL meenemen — zij zijn voorouders."* Dat zijn 23def60
+     (V7, een beheersleutel) en 1a48485 (V12, 26 pandadressen). Deze negen
+     controles meten de BOOM; zij zeggen niets over de HISTORIE die een tak
+     vanaf HEAD meeneemt, en toch drukte deze poort het commando af dat die
+     historie tot releasebron maakte.
+
+     §17 vraagt één gecontroleerde releasebron. Die staat in
+     `scripts/release/schonebranch.mjs` — een wortelcommit zonder ouder — en
+     `scripts/activeer.mjs` stelt hem vast, keurt hem, en meet of alle
+     definitieve wijzigingen erin zitten.
+     ======================================================================== */
+  uit('DE RELEASEBRON IS NIET DEZE TAK, en dat is met opzet.');
+  uit('');
+  uit('  Deze negen controles meten de BOOM van de huidige commit. Zij zeggen NIETS');
+  uit('  over de HISTORIE: een tak vanaf HEAD neemt 23def60 (V7, een beheersleutel) en');
+  uit('  1a48485 (V12, 26 pandadressen) mee, want dat zijn voorouders.');
+  uit('');
+  uit('  DE ENE GECONTROLEERDE RELEASEBRON (§17) is de wortelcommit zonder ouder:');
+  uit('      node scripts/release/schonebranch.mjs        bouwen en keuren');
+  uit('      node scripts/activeer.mjs                    vaststellen, keuren, drift meten');
+  uit('');
+  uit(`  De boom van ${sha} gaat daar in als INHOUD; de commit die eruit komt heeft`);
+  uit('  geen ouder en draagt dus geen enkele voorouder van deze tak.');
   uit('');
   uit('  LET OP: docs/RELEASE-VOORWAARDEN.md draagt blokkerende voorwaarden voor een');
-  uit('  PUSH die buiten deze negen controles vallen — onder andere het sleutelbestand');
-  uit('  in de lokale historie. Lees die eerst.');
+  uit('  PUSH die buiten deze negen controles vallen. Lees die eerst.');
 } else {
   uit('Er is nog geen branch voor te bereiden: los eerst de bevindingen hierboven op.');
 }

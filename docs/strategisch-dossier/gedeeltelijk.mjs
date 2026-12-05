@@ -962,6 +962,43 @@ export const CLASSIFICATIE = {
       + 'de reparatie (2 van 18 falend met de standbeslissing uit, 3 van 18 met de '
       + 'NODE_TEST_CONTEXT-wis uit)',
   },
+  /* ==========================================================================
+     PROD-07 IS NIET GEDEELTELIJK, EN DAT IS EEN ONDERSCHEID EN GEEN GUNST
+     --------------------------------------------------------------------------
+     Deze post staat hier met `reden: null` omdat zij anders zou ontbreken in
+     het register dat de lezer gebruikt om te zien waar nog werk ligt — en dan
+     zou hij moeten gokken of §24 nu wel of niet open is.
+
+     HET VERSCHIL MET GEDEELTELIJK is dat er geen lokale helft meer te doen is.
+     Bij een gedeeltelijk requirement ontbreekt implementatie, integratie,
+     acceptatie of testdekking. Hier ontbreekt alleen de HANDELING, en die is
+     met opzet niet gedaan: §24 sluit af met "voer uitsluitend preflight,
+     dry-run en toegestane geïsoleerde tests uit". Hem op GEDEELTELIJK zetten
+     zou lezen als "er valt nog code te schrijven", en dat is onwaar; hem op
+     LOKAAL_OPERATIONEEL zetten zou lezen als "er valt niets meer te doen", en
+     dat is óók onwaar. WACHT_OP_ACTIVERING is precies de derde stand.
+     ======================================================================== */
+  'PROD-07': {
+    reden: null,
+    grond: 'NIET GEDEELTELIJK, en daarom staat er geen reden bij: dit requirement staat op '
+      + 'WACHT_OP_ACTIVERING. De vijftien onderdelen van FA §24 zijn alle vijftien een stap met '
+      + 'een gemeten uitslag, de vier modi zijn onderscheiden, de idempotentie is een eigenschap '
+      + 'met een eigen toets, en een afgebroken draai laat niets half staan. Wat ontbreekt is '
+      + 'uitsluitend het DRAAIEN van de geautoriseerde activering, en dat is geen ontbrekende '
+      + 'implementatie maar een productiebevoegdheid: de modus vraagt drie onafhankelijke '
+      + 'factoren en §24 verbiedt haar uitvoeren in deze ronde. De handeling erachter — de ene '
+      + 'gecontroleerde releasebron als LOKALE ref vastzetten — is gebouwd mét terugdraaiweg en '
+      + 'is niet uitgevoerd.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/activeer.mjs geeft exitcode 0 met 15 GOED, 0 FOUT, 0 NIET GEMETEN '
+      + 'en 1 OVERGESLAGEN (de veranderende handeling, die in een leesmodus niet wordt '
+      + 'aangeroepen); --modus droogloop geeft exitcode 0 met 15 GOED en 0 FOUT, met GET /health '
+      + '200 en de interne route 503 zonder sleutel. Twee draaien gaven dezelfde EINDSTAND. '
+      + 'scripts/test/activeringsprocedure.test.mjs 43/43 en '
+      + 'scripts/test/activeringsgrenzen.test.mjs 23/23; de eerste is bewezen rood zonder de '
+      + 'modusgrens (2 van 37 falend) en zonder de opvang van de uitvoer van de opstelling '
+      + '(1 van 43 falend), de tweede zonder de HEAD-grendel (2 van 23 falend)',
+  },
 };
 
 export function classificeer(requirements) {
