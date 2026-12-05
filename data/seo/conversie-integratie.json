@@ -3,7 +3,8 @@
  "modus": "aansluiten",
  "telling": {
   "UITGEZONDERD": 25,
-  "BEWUSTE_UITZONDERING": 28,
+  "BEWUSTE_UITZONDERING": 24,
+  "NEVENROUTE_ONGEWIJZIGD": 4,
   "AANGESLOTEN": 393,
   "ONGEWIJZIGD": 2
  },
@@ -66,11 +67,9 @@
   },
   {
    "url": "/energy-hubs",
-   "uitkomst": "BEWUSTE_UITZONDERING",
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
    "paginatype": "oplossing",
-   "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-   "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=energy-hubs&p=gebiedsadvies&type=gebied&intentie=energy%20hub&paginatype=oplossing&product=zon&rapportagetype=collectieve-verkenning"
+   "rapportagetype": "collectieve-verkenning"
   },
   {
    "url": "/exploitatie-zonder-investering",
@@ -301,11 +300,9 @@
   },
   {
    "url": "/microgrids",
-   "uitkomst": "BEWUSTE_UITZONDERING",
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
    "paginatype": "oplossing",
-   "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-   "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=microgrids&p=oplossingadvies&intentie=microgrid&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning"
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/netcongestie-check",
@@ -3796,11 +3793,9 @@
   },
   {
    "url": "/systeem-laadpalen",
-   "uitkomst": "BEWUSTE_UITZONDERING",
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
    "paginatype": "oplossing",
-   "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-   "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=systeem-laadpalen&p=oplossingadvies&intentie=zakelijke%20laadpalen&paginatype=oplossing&product=laden&rapportagetype=laadpleinanalyse"
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/systeem-zonnepanelen",
@@ -3917,11 +3912,9 @@
   },
   {
    "url": "/vibe-control",
-   "uitkomst": "BEWUSTE_UITZONDERING",
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
    "paginatype": "oplossing",
-   "huidigeCta": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-   "waarom": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=vibe-control&p=oplossingadvies&intentie=EMS&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning"
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/waarom-vibe",
