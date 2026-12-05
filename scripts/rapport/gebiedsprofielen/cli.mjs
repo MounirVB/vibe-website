@@ -11,6 +11,7 @@
      node scripts/rapport/gebiedsprofielen/cli.mjs --verouderd --vernieuwen
      node scripts/rapport/gebiedsprofielen/cli.mjs --scope16      de §16-poort
      node scripts/rapport/gebiedsprofielen/cli.mjs --seo-uitvoer [--uit pad]
+     node scripts/rapport/gebiedsprofielen/cli.mjs ... --werkmap <pad>
      node scripts/rapport/gebiedsprofielen/cli.mjs ... --droog     niets schrijven
 
    DE LAATSTE DRIE TAKKEN DOEN NUL VERZOEKEN. `--lijst`, `--migreer`,
@@ -76,6 +77,31 @@ const heeft = (n) => argv.includes(`--${n}`);
 
 const DROOG = heeft('droog');
 const JAAR = Number(vlag('jaar') || new Date().getFullYear());
+
+/* ============================================================================
+   `--werkmap` — DE SEAM DIE DE CAPACITEITSKANT MEETBAAR MAAKT
+   ----------------------------------------------------------------------------
+   GEMETEN GAT, 5 december 2026. `kenmerkenUitRegisters()` neemt een `werkmap`
+   en geeft hem door tot `bestandenUitVoorraad({ werkmap })`; de hele keten
+   draagt die parameter. Deze CLI riep hem op twee plekken ZONDER werkmap aan,
+   dus de productieroute las altijd de vaste `.sync/`-map.
+
+   WAAROM DAT EEN GAT IS EN GEEN SMAAKKWESTIE. `.sync/` staat in `.gitignore`,
+   dus in een verse werkboom is er geen capaciteitsvoorraad. De velden 10 en 11
+   (congestiestand en netuitbreidingen) vervallen daar dus altijd, en de helft
+   van de publieke scheiding die CAP-01 vraagt — WAT er gebeurt als die velden
+   WEL gevuld zijn — was op geen enkele machine te meten behalve op die ene
+   waar de voorraad van 123 MB stond. `test/cli-scope-en-seo.test.mjs` zegt dat
+   zelf: de toets neemt de ene of de andere tak, afhankelijk van de omgeving.
+
+   Met deze vlag is de koppeling in elke checkout te meten:
+     zonder voorraad              velden 10 en 11 vervallen met de reden
+     met --werkmap <acceptatie>   zij zijn gevuld, en `voorSeo()` weert ze
+
+   DE VLAG OPENT NIETS. Zij wijst alleen een andere map aan om uit te LEZEN; het
+   publicatierecht blijft waar het staat (`RECHTEN.capaciteitskaart.publiek ===
+   false`), en de weigering in `voorSeo()` hangt daaraan en niet hieraan. */
+const WERKMAP = vlag('werkmap');
 
 /* De grenzenbron. Dezelfde aanroep die meet.mjs doet, met dezelfde parameters,
    zodat de uitkomst vergelijkbaar blijft met het meetverslag. */
@@ -382,7 +408,7 @@ if (ALS_SCRIPT) {
     for (const p of profielen) {
       const code = String(p.gebied?.identificatie || '').replace(/^GM/, '');
       /* eslint-disable-next-line no-await-in-loop */
-      kenmerken.push((await kenmerkenUitRegisters(code)).kenmerken);
+      kenmerken.push((await kenmerkenUitRegisters(code, { werkmap: WERKMAP })).kenmerken);
     }
     const meting = meetScope16({ profielen, kenmerken });
     const uit = toetsScope16(meting);
@@ -440,7 +466,7 @@ if (ALS_SCRIPT) {
       }
       const code = String(p.gebied?.identificatie || '').replace(/^GM/, '');
       /* eslint-disable-next-line no-await-in-loop */
-      const { kenmerken } = await kenmerkenUitRegisters(code);
+      const { kenmerken } = await kenmerkenUitRegisters(code, { werkmap: WERKMAP });
       const verrijkt = metKenmerken(p, kenmerken);
       const s = voorSeo(verrijkt.ok ? verrijkt.profiel : p);
       if (!s.ok) { console.error(`  ${naam}: ${s.waarom}`); continue; }
