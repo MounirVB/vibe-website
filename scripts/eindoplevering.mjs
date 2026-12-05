@@ -150,7 +150,22 @@ function meting(naam) {
 onderdeel(1, 'directiesamenvatting', (doel) => {
   const staat = werkboomstaat();
   const per = perStatus();
-  const tel = (s) => (per[s] || []).length;
+  /* ======================================================================
+     VIER UNDEFINED-WAARDEN IN DE DIRECTIESAMENVATTING, EN DIT WAS DE OORZAAK.
+
+     `perStatus()` geeft `{LOKAAL_OPERATIONEEL: 53, …}` — AANTALLEN, geen
+     lijsten. `(per[s] || []).length` werd dus `(53).length`, en dat is
+     `undefined`. Vier cellen in de tabel van §2 kwamen leeg in het
+     opleverpakket terecht; §12 van de Final Activation Order noemt ze bij
+     naam.
+
+     EN HET IS GEEN TYPEFOUT MAAR EEN AANNAME OVER EEN CONTRACT. Dezelfde
+     aanname staat in onderdeel 4, waar `for (const id of ids)` over een getal
+     itereert en een harde fout gooit. Daar is het gevolg erger: dat onderdeel
+     bestaat in het pakket uitsluitend als `ONTBREEKT.md` met de tekst "ids is
+     not iterable". Beide zijn hier gerepareerd.
+     ==================================================================== */
+  const tel = (s) => per[s] ?? 0;
   const suite = meting('suite') || '';
   const toetsen = /tests (\d+)/.exec(suite)?.[1] || '?';
   const suites = /suites (\d+)/.exec(suite)?.[1] || '?';
@@ -249,11 +264,42 @@ onderdeel(3, 'requirementsmatrix', (doel) => {
 });
 
 onderdeel(4, 'implementatiestatus', (doel) => {
+  /* ==========================================================================
+     DIT ONDERDEEL BESTOND IN HET PAKKET ALLEEN ALS FOUTMELDING.
+
+     Gemeten op 5 december 2026 in de staging van de definitieve bouw:
+     `04-implementatiestatus/` droeg één bestand, `ONTBREEKT.md`, met de tekst
+     "ids is not iterable". Het volledige overzicht van 66 requirements per
+     status stond dus NIET in het opleverpakket, en de bouw meldde toch
+     "37 van 37 onderdelen".
+
+     DE OORZAAK is dezelfde aanname als in onderdeel 1: `perStatus()` geeft
+     AANTALLEN en geen lijsten van id's. `ids.length` op een getal is
+     `undefined`, en `for (const id of ids)` op een getal gooit.
+
+     De id's komen nu uit REQUIREMENTS zelf, gegroepeerd op status. Dat is één
+     bron en niet twee — §12 vraagt letterlijk één centrale bron voor de
+     voortgangsrapportage.
+     ======================================================================== */
   const per = perStatus();
+  const idsPerStatus = new Map();
+  for (const r of REQUIREMENTS) {
+    if (!idsPerStatus.has(r.status)) idsPerStatus.set(r.status, []);
+    idsPerStatus.get(r.status).push(r.id);
+  }
   const regels = ['# Volledige implementatiestatus', '',
     'De zeven eindstatussen van §75, met per status welke requirements erop staan.', ''];
-  for (const [status, ids] of Object.entries(per)) {
+
+  /* DE TWEE BRONNEN TEGEN ELKAAR. `perStatus()` telt, deze lus groepeert; zij
+     horen hetzelfde te zeggen. Lopen ze uiteen, dan staat dat IN het document
+     in plaats van dat het ene getal het andere stil overschrijft. */
+  for (const [status, ids] of idsPerStatus) {
+    const geteld = per[status] ?? null;
+    const afwijking = geteld !== null && geteld !== ids.length
+      ? `  ⚠ perStatus() telt ${geteld}, deze lijst draagt ${ids.length} — die twee horen gelijk te zijn`
+      : null;
     regels.push(`## ${status} — ${ids.length}`, '');
+    if (afwijking) regels.push(afwijking, '');
     for (const id of ids) {
       const r = REQUIREMENTS.find((x) => x.id === id);
       regels.push(`- **${id}** (${r.herkomst}) ${r.beschrijving}`);
@@ -1096,21 +1142,81 @@ if (IS_HOOFDMODULE) {
 
   /* --- de zevenendertig onderdelen ------------------------------------------ */
   uit('3 · DE ZEVENENDERTIG ONDERDELEN VAN §79');
+  /* ==========================================================================
+     "37 VAN 37 ONDERDELEN" WAS GEEN METING.
+
+     Deze lus schreef bij een fout of een lege uitkomst een `ONTBREEKT.md` en
+     telde daarna `bestandenIn(doel).length` — dus ÉÉN. Een onderdeel dat
+     uitsluitend een foutmelding draagt, kwam zo in het pakket terecht als
+     gevuld, en het opleverblad meldde "37 van 37".
+
+     GEMETEN op 5 december 2026 in de definitieve bouw: DRIE onderdelen droegen
+     niets dan een ONTBREEKT.md — 04-implementatiestatus ("ids is not
+     iterable"), 20-dashboardbeelden (geen afdrukken van het beheerscherm) en
+     25-mutatietestresultaten. Het pakket meldde 37 van 37.
+
+     Dat is de vorm die in deze repository het meest voorkomt: een poort die
+     niet rood KAN worden. Een onderdeel heeft nu drie standen, en het verschil
+     tussen de tweede en de derde is het hele punt:
+
+       GEVULD      er is inhoud die niet alleen uit een ONTBREEKT bestaat;
+       AANGEMELD   er is uitsluitend een ONTBREEKT, met een REDEN die het
+                   onderdeel zelf heeft opgeschreven — een bewuste grens
+                   (bijvoorbeeld: deze meting is met --snel overgeslagen);
+       MISLUKT     er is uitsluitend een ONTBREEKT doordat de vulfunctie een
+                   fout GOOIDE. Dat is een defect en geen grens.
+
+     MISLUKT blokkeert de oplevering. AANGEMELD niet, want een grens die het
+     onderdeel zelf benoemt is informatie en geen gat — maar hij wordt wel
+     geteld en afgedrukt, zodat "37 van 37" nooit meer een lege belofte dekt.
+     ======================================================================== */
   const gevuld = [];
   for (const o of ONDERDELEN) {
     const naam = `${String(o.nr).padStart(2, '0')}-${o.naam}`;
     const doel = join(STAGING, naam);
     mkdirSync(doel, { recursive: true });
+    let geworpen = null;
     try { o.vul(doel); } catch (e) {
+      geworpen = e.message;
       schrijf(doel, 'ONTBREEKT.md', `# Niet te vullen\n\n${e.message}\n`);
     }
-    const echt = bestandenIn(doel).length;
-    if (echt === 0) {
+    const bestanden = bestandenIn(doel);
+    if (bestanden.length === 0) {
       schrijf(doel, 'ONTBREEKT.md',
         `# Leeg\n\nDit onderdeel leverde geen bestanden op.${o.waarom ? ` Reden: ${o.waarom}` : ''}\n`);
     }
-    gevuld.push({ nr: o.nr, naam, bestanden: bestandenIn(doel).length });
-    uit(`  ${String(o.nr).padStart(2)} ${o.naam.padEnd(34)} ${String(bestandenIn(doel).length).padStart(5)} bestand(en)`);
+    /* De inhoud MINUS de aanmelding. Dit is de enige telling die zegt of er
+       werkelijk iets in het pakket zit. */
+    const echt = bestandenIn(doel).filter((p) => basename(p) !== 'ONTBREEKT.md');
+    const stand = echt.length > 0 ? 'GEVULD' : (geworpen ? 'MISLUKT' : 'AANGEMELD');
+    gevuld.push({
+      nr: o.nr, naam, stand,
+      bestanden: echt.length,
+      bestanden_met_aanmelding: bestandenIn(doel).length,
+      fout: geworpen,
+    });
+    const merk = stand === 'GEVULD' ? '' : `  ${stand}${geworpen ? ` — ${geworpen}` : ''}`;
+    uit(`  ${String(o.nr).padStart(2)} ${o.naam.padEnd(34)} ${String(echt.length).padStart(5)} bestand(en)${merk}`);
+  }
+  const echtGevuld = gevuld.filter((g) => g.stand === 'GEVULD');
+  const aangemeld = gevuld.filter((g) => g.stand === 'AANGEMELD');
+  const mislukt = gevuld.filter((g) => g.stand === 'MISLUKT');
+  uit('');
+  uit(`  ${echtGevuld.length} GEVULD · ${aangemeld.length} AANGEMELD · ${mislukt.length} MISLUKT`
+    + ` van ${ONDERDELEN.length}`);
+  if (aangemeld.length) {
+    uit(`  aangemeld met een reden: ${aangemeld.map((g) => g.naam).join(', ')}`);
+  }
+  if (mislukt.length) {
+    uit('');
+    uit(`  ${mislukt.length} ONDERDEEL/ONDERDELEN IS/ZIJN MISLUKT — dat is een defect en geen grens:`);
+    for (const g of mislukt) uit(`    ${g.naam}: ${g.fout}`);
+    if (!DROOG) {
+      uit('');
+      uit('  Er wordt geen pakket gebouwd. Een onderdeel dat uitsluitend een foutmelding');
+      uit('  draagt, hoort niet als geleverd in een opleverpakket te staan.');
+      process.exit(1);
+    }
   }
   uit('');
 
@@ -1180,7 +1286,7 @@ if (IS_HOOFDMODULE) {
 | reproduceerbaar | ${voorStaat.commit === naStaat.commit && voorStaat.schoon === naStaat.schoon ? 'JA — het bouwen heeft de boom niet veranderd' : 'NEE — het bouwen heeft de boom veranderd; zie hieronder'} |
 | testsuite | ${/tests (\d+)/.exec(suiteTekst)?.[1] || '?'} toetsen in ${/suites (\d+)/.exec(suiteTekst)?.[1] || '?'} suites, ${/fail (\d+)/.exec(suiteTekst)?.[1] || '?'} fouten |
 | metingen | ${metingen.filter((m) => m.status === 'PASS').length} van ${metingen.length} op PASS |
-| onderdelen van §79 | ${gevuld.length} van 37 |
+| onderdelen van §79 | ${echtGevuld.length} GEVULD, ${aangemeld.length} AANGEMELD met een reden, ${mislukt.length} MISLUKT — van ${gevuld.length} |
 | posten van §20 | ${p20 ? `${p20.gevuld} GEVULD, ${p20.leeg} LEEG, ${p20.niet_vastgesteld} NIET VASTGESTELD — ${p20.uitslag}` : 'NIET GEMETEN'} |
 | bestanden in dit pakket | zie \`MANIFEST.txt\` |
 

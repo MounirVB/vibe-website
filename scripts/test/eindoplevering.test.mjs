@@ -204,14 +204,59 @@ describe('de droge ronde vult werkelijk zevenendertig mappen', () => {
     assert.match(uit, /DE ZEVENENDERTIG ONDERDELEN/);
     assert.match(uit, /er wordt niet ingepakt/);
 
-    /* Elke regel 'nn naam  n bestand(en)' — alle zevenendertig moeten er staan
-       en geen enkele mag op nul uitkomen. */
-    const regels = [...uit.matchAll(/^\s+(\d+) (\S+)\s+([\d.]+) bestand\(en\)$/gm)]
-      .map((m) => ({ nr: Number(m[1]), naam: m[2], n: Number(m[3].replace(/\./g, '')) }));
-    assert.equal(regels.length, 37, `${regels.length} onderdelen gevuld in de droge ronde`);
-    const leeg = regels.filter((x) => x.n === 0);
-    assert.deepEqual(leeg.map((x) => `${x.nr} ${x.naam}`), [],
-      'een onderdeel leverde nul bestanden op; dan hoort er een ONTBREEKT.md in te staan');
+    /* ======================================================================
+       DEZE CONTROLE CODEERDE DE FOUT DIE ZIJ MOEST VINDEN.
+
+       Zij eiste dat GEEN ENKEL onderdeel op nul bestanden uitkomt, met de
+       toelichting "dan hoort er een ONTBREEKT.md in te staan". En precies dat
+       was de fout: de lus schreef bij een mislukking een `ONTBREEKT.md` en
+       telde die daarna MEE, dus kwam elk onderdeel op minstens één bestand uit
+       en kon deze controle per definitie niet rood worden.
+
+       GEMETEN op 5 december 2026 in de definitieve bouw: drie onderdelen
+       droegen niets dan die aanmelding — 04-implementatiestatus ("ids is not
+       iterable"), 20-dashboardbeelden en 25-mutatietestresultaten — en het
+       opleverblad meldde "37 van 37".
+
+       DE EIS IS NU DRIETALLIG. Een onderdeel is GEVULD, of AANGEMELD met een
+       reden die het zelf heeft opgeschreven (een bewuste grens, bijvoorbeeld
+       een meting die met --snel is overgeslagen), of MISLUKT doordat de
+       vulfunctie gooide. Nul op MISLUKT is de eis; AANGEMELD mag en wordt
+       geteld.
+
+       Het AANTAL aangemelde onderdelen wordt AFGEDRUKT en niet geëist: in een
+       droge ronde met --snel zijn er legitiem meer dan in een volle bouw, en
+       een vast getal zou hier weer een anker worden.
+       ==================================================================== */
+    const regels = [...uit.matchAll(/^\s+(\d+) (\S+)\s+([\d.]+) bestand\(en\)(.*)$/gm)]
+      .map((m) => ({
+        nr: Number(m[1]),
+        naam: m[2],
+        n: Number(m[3].replace(/\./g, '')),
+        stand: /MISLUKT/.test(m[4]) ? 'MISLUKT' : /AANGEMELD/.test(m[4]) ? 'AANGEMELD' : 'GEVULD',
+      }));
+    assert.equal(regels.length, 37, `${regels.length} onderdeelregels gelezen, verwacht 37`);
+
+    const mislukt = regels.filter((x) => x.stand === 'MISLUKT');
+    assert.deepEqual(mislukt.map((x) => `${x.nr} ${x.naam}`), [],
+      'een onderdeel is MISLUKT: zijn vulfunctie gooide een fout. Dat is een defect en geen '
+      + 'grens, en zo n onderdeel hoort niet als geleverd in een opleverpakket te staan.');
+
+    /* Een onderdeel op nul moet een stand dragen. Zonder die regel zou een
+       stille nul weer als geleverd lezen. */
+    for (const x of regels.filter((x) => x.n === 0)) {
+      assert.notEqual(x.stand, 'GEVULD',
+        `onderdeel ${x.nr} ${x.naam} draagt nul bestanden en heet toch GEVULD`);
+    }
+    const aangemeldeOnderdelen = regels.filter((x) => x.stand === 'AANGEMELD');
+    console.log(`  ${regels.filter((x) => x.stand === 'GEVULD').length} gevuld, `
+      + `${aangemeldeOnderdelen.length} aangemeld met een reden`
+      + (aangemeldeOnderdelen.length ? `: ${aangemeldeOnderdelen.map((x) => x.naam).join(', ')}` : ''));
+
+    /* En de telling in het opleverblad moet die drie standen noemen in plaats
+       van één getal. */
+    assert.match(uit, /\d+ GEVULD · \d+ AANGEMELD · \d+ MISLUKT van 37/,
+      'de bouw meldt geen drietallige onderdeelstand; dan dekt "37 van 37" weer een lege belofte');
   });
 });
 

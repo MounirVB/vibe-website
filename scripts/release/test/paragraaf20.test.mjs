@@ -28,7 +28,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-  POSTEN, STAND, meet, meetPost, wordtGebouwd, postenUitOpdracht, WORTEL, EIGEN_UITVOER,
+  POSTEN, STAND, meet, meetPost, wordtGebouwd, postenUitOpdracht, WORTEL, EIGEN_UITVOER, AANMELDING,
 } from '../paragraaf20.mjs';
 
 /* Een wegwerpstaging, zodat de toets niet aan de echte uitvoer hangt. */
@@ -160,6 +160,42 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
       'de poort leest haar eigen uitvoer als bewijs voor post 14 "Definitieve acceptatieresultaten". '
       + 'Dan keurt zij het pakket goed op niets anders dan haar eigen uitslag.');
     rmSync(staging, { recursive: true, force: true });
+  });
+
+  test('REGRESSIE · een ONTBREEKT.md alleen maakt een post NIET gevuld', () => {
+    /* ======================================================================
+       `eindoplevering.mjs` schrijft in een onderdeel dat niets opleverde een
+       `ONTBREEKT.md` met de reden. Dat is goed gedrag. Maar deze poort telde
+       dat bestand als inhoud en meldde de post GEVULD — groen op een bestand
+       dat zegt dat het onderdeel leeg is.
+
+       GEMETEN op 5 december 2026: drie onderdelen in de staging droegen niets
+       dan een ONTBREEKT.md, en post 13 ("Dashboardbeelden") wijst naar een van
+       die drie. Hij stond GEVULD; hij hoort LEEG te staan.
+
+       Vijfde valse positieve in een poort van mijzelf, en dat soort fout is
+       duurder dan een gemiste bevinding.
+       ==================================================================== */
+    const staging = wegwerpStaging({
+      [`20-dashboardbeelden/${AANMELDING}`]: '# Geen dashboardbeelden\n\nEr staan geen afdrukken.\n',
+    });
+    const r = meetPost(POSTEN.find((p) => p.nr === 13), staging);
+    assert.equal(r.stand, STAND.LEEG,
+      'een onderdeel dat uitsluitend een ONTBREEKT.md draagt, wordt als gevulde post gelezen. Dan '
+      + 'keurt de poort een bestand goed dat zegt dat de post leeg is.');
+    rmSync(staging, { recursive: true, force: true });
+
+    /* De spiegel: echte inhoud NAAST de aanmelding maakt de post wel gevuld,
+       en de aanmelding telt daar niet in mee. */
+    const beide = wegwerpStaging({
+      [`20-dashboardbeelden/${AANMELDING}`]: '# deels\n',
+      '20-dashboardbeelden/beheer-overzicht.png': 'x',
+    });
+    const r2 = meetPost(POSTEN.find((p) => p.nr === 13), beide);
+    assert.equal(r2.stand, STAND.GEVULD);
+    assert.equal(r2.gevonden[0].bestanden, 1,
+      `${r2.gevonden[0].bestanden} bestand(en) geteld; de aanmelding hoort niet mee te tellen`);
+    rmSync(beide, { recursive: true, force: true });
   });
 
   test('de uitsluiting geldt ALLEEN voor de eigen uitvoer', () => {

@@ -224,12 +224,32 @@ export function postenUitOpdracht(pad = OPDRACHTPAD) {
    ========================================================================== */
 export const EIGEN_UITVOER = 'paragraaf20.txt';
 
+/* ============================================================================
+   EEN AANMELDING IS GEEN INHOUD — EN DEZE POORT TELDE HAAR MEE
+   ----------------------------------------------------------------------------
+   `eindoplevering.mjs` schrijft in een onderdeel dat niets opleverde een
+   `ONTBREEKT.md` met de reden. Dat is goed gedrag: de lezer weet dan wat er
+   mist. Maar deze poort telde dat bestand als inhoud, en meldde de post dus
+   GEVULD.
+
+   GEMETEN op 5 december 2026 in de staging van de definitieve bouw: drie
+   onderdelen droegen niets dan een ONTBREEKT.md — 04-implementatiestatus,
+   20-dashboardbeelden en 25-mutatietestresultaten. Post 13 van §20
+   ("Dashboardbeelden") wijst naar `20-dashboardbeelden`, en deze poort meldde
+   hem GEVULD op grond van een bestand dat zegt dat hij leeg is.
+
+   DAT IS DE VIJFDE VALSE POSITIEVE IN EEN POORT VAN MIJZELF, en dat soort fout
+   is duurder dan een gemiste bevinding: een poort die groen wordt op een
+   bestand dat het tegendeel zegt, maakt elke andere uitslag onbetrouwbaar.
+   ========================================================================== */
+export const AANMELDING = 'ONTBREEKT.md';
+
 function bytesVan(pad) {
   const s = statSync(pad);
   if (!s.isDirectory()) return s.size;
   let n = 0;
   for (const item of readdirSync(pad, { withFileTypes: true })) {
-    if (item.name === EIGEN_UITVOER) continue;
+    if (item.name === EIGEN_UITVOER || item.name === AANMELDING) continue;
     const vol = join(pad, item.name);
     n += item.isDirectory() ? bytesVan(vol) : statSync(vol).size;
   }
@@ -244,7 +264,7 @@ function bestandenVan(pad) {
   if (!s.isDirectory()) return 1;
   let n = 0;
   for (const item of readdirSync(pad, { withFileTypes: true })) {
-    if (item.name === EIGEN_UITVOER) continue;
+    if (item.name === EIGEN_UITVOER || item.name === AANMELDING) continue;
     n += item.isDirectory() ? bestandenVan(join(pad, item.name)) : 1;
   }
   return n;
