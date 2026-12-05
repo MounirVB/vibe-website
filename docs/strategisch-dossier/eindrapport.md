@@ -1005,11 +1005,36 @@ in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
 
 | gradatie | waar van toepassing |
 |---|---|
-| **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten |
+| **A · technisch lokaal gereed** | de scheduler, de wachtrij, de monitoring, de SEO- en GEO-laag, de Authority-producten — **met vier uitzonderingen die hieronder bij naam staan** |
 | **B · gereed voor echte externe integratietests** | CRM, e-mail en de opvolglaag — adapters bestaan en zijn op een testadapter bewezen; er is nooit met de echte dienst gesproken |
 | **C · gereed voor gecontroleerde deployment** | website, API, conversieweg, dashboard, rapportage niveau 1, configuratie, opslag, en back-up en herstel — die laatste op `opslagbackup.mjs --proef` PASS plus `herstelproef.mjs` 9/9, niet op de proef alleen |
 | **D · gereed voor publieke activering** | **nergens bereikt** — dat vraagt de besluiten uit de directie-actielijst |
 | **E · volledig operationeel in productie** | **nergens bereikt — er is niets uitgerold** |
+
+#### De vier uitzonderingen op gradatie A
+
+Gradatie A betekent in het releaseplan *"draait op deze machine, met toetsen"*,
+en dat is precies wat de centrale matrix per requirement met
+`LOKAAL_OPERATIONEEL` vastlegt. Drie van de drie lagen hierboven dragen een
+requirement dat daaronder staat. Die laag hoort daarmee niet uit gradatie A —
+de rest van de laag draait wél — maar de uitzondering hoort bij de claim te
+staan en niet dertig paragrafen verderop:
+
+- **AUT-02** (§36 Dependency Graph) staat op `GEDEELTELIJK`: de keten is over
+  tien schakels gemeten met 9 PASS, 1 NAAD, 0 GAT, en de meting met echte
+  toegestane bronactualisaties over de hele keten is er nog niet.
+- **SEO-03** (§23 datagedreven geografische SEO) staat op `GEDEELTELIJK`: de
+  341 gebiedsprofielen worden door de generator nog niet gelezen.
+- **SEO-04** (§24 publicatiebatches) staat op `GEDEELTELIJK`: de batch is niet
+  op de nieuwe gebiedsprofielen herbeoordeeld.
+- **AUTH-03** (§28 digitale PR) staat op `EXTERN_GEBLOKKEERD`.
+
+`docs/strategisch-dossier/gradatiepoort.mjs` meet dit. Hij wordt rood zodra een
+laag in gradatie A een requirement onder `LOKAAL_OPERATIONEEL` draagt dat hier
+niet bij naam staat — en dus ook zodra er een requirement bij komt, of er een
+uit deze lijst omhoog gaat zonder dat de lijst meebeweegt. Dat laatste is de
+richting die in dit dossier twee keer is misgegaan: NET-01 en GEO-01 stonden op
+`GEDEELTELIJK` terwijl hun werk al gedaan was.
 
 ### De productievoorwaarden die ontbreken
 
