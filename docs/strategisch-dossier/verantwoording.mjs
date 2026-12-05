@@ -925,8 +925,36 @@ export function verantwoord() {
  *
  * LEEG IS HIER DE JUISTE STAND zolang elk GEDEELTELIJK requirement een gat
  * draagt; `open_zonder_gat_en_zonder_reden` zegt het zodra dat niet meer zo is.
+ *
+ * OP 5 DECEMBER 2026 KWAMEN ER DRIE REGELS BIJ, en zij hebben alle drie
+ * dezelfde grond in een andere vorm. §35, §45 en §59 hadden een implementatie
+ * én een poort maar geen requirement: `scripts/release/paragraafdekking.mjs`
+ * meldde ze op ONTBREEKT. Hun registratie (AUT-05, SEC-06, PROD-06) is daarom
+ * NA het gatenregister van §6 geschreven, en hun diepte staat per punt in hun
+ * eigen poort. Een gat ernaast bijnummeren zou een tweede nummering zijn naast
+ * een meting die al per punt uitvalt — precies de concurrerende backlog die §4
+ * verbiedt, en de reden die ACC-06 hier eerder droeg.
  */
-export const REQUIREMENT_ZONDER_GAT = {};
+export const REQUIREMENT_ZONDER_GAT = {
+  'AUT-05': 'de diepte van dit requirement staat PER PUNT in zijn eigen poort en niet in het '
+    + 'gatenregister: `node scripts/qa/acceptatie-35.mjs` geeft de dertien regels van §35 elk een '
+    + 'stand (DRAAIT 10, DRAAIT_NIET 3, NIET_GEMETEN 0), met per punt het pad en het gemeten '
+    + 'getal. Dit requirement is op 5 december 2026 geregistreerd, dus ná het gatenregister van '
+    + '§6; drie gaten ernaast bijnummeren zou een tweede nummering zijn naast een meting die al '
+    + 'per punt uitvalt',
+  'SEC-06': 'de diepte staat in de twee standen van §45 zelf: `node scripts/release/'
+    + 'classificatie.mjs` (2.980 gevolgde bestanden, 9 categorieën, 0 onbeoordeeld, 673 niet '
+    + 'geschikt en gevolgd) en `node scripts/release/schonebranch.mjs` (2.307 toegelaten, 673 '
+    + 'geweigerd, zes controles op GOED). Wat openstaat is geen gat in de code maar een '
+    + 'ONTBREKENDE METING van één regel van §45 — of er bestaande private infrastructuur '
+    + 'beschikbaar en toegestaan is — en dat is een antwoord van de directie, niet een genummerd '
+    + 'defect',
+  'PROD-06': 'de diepte staat per onderdeel in `node scripts/release/deploymentplan.mjs`: 16 '
+    + 'onderdelen van §59, 13 VOORBEREID en 3 NIET VOORBEREID, elk met een pad en een reden. De '
+    + 'drie die niet uitkomen — scheduler, workers en monitoring — vragen een hostkeuze, een '
+    + 'schaalbesluit en een alarmbestemming; dat zijn uitrolbesluiten en geen genummerde defecten, '
+    + 'en zij staan als ONTWERPBESLUIT in gedeeltelijk.mjs',
+};
 
 /**
  * De redenen die zijn VERVALLEN, met de dag en de grond. Historie, geen eis:

@@ -849,6 +849,55 @@ export const REQUIREMENTS = [
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: '27 van de 34 waarden GEMETEN, 1 SCHATTING met de afleiding erbij, 7 NIET_GEMETEN met reden. Gemeten: 614.531 bytes per rapportage, 13,7 / 136,7 / 1.367,5 MB bij 100 / 1.000 / 10.000 rapportages per maand, 0 euro externe bronkosten als enige bevestigde bedragspost. Er staat geen enkele externe prijs in deze repository, dus het model rekent in rekenseconden, bytes en verzoeken',
   },
+  {
+    /* ========================================================================
+       §35 HAD EEN IMPLEMENTATIE, EEN POORT EN GEEN REQUIREMENT.
+       ------------------------------------------------------------------------
+       AUT-01 dekt §34 en AUT-02 dekt §36; §35 viel daar letterlijk tussenuit.
+       `scripts/release/paragraafdekking.mjs` meldde haar op ONTBREEKT — "geen
+       requirement, geen document en geen uitvoeringsregel" — terwijl
+       `scripts/qa/acceptatie-35.mjs` al een stand per punt gaf. Het gat zat
+       dus in de REGISTRATIE en niet in de functionaliteit.
+
+       HET ACCEPTATIECRITERIUM HIERONDER IS UIT DE OPDRACHT OVERGESCHREVEN en
+       niet uit die poort afgeleid. Dat is geen vormkwestie: een criterium dat
+       van de implementatie wordt afgelezen, keurt per definitie goed. §35
+       noemt de tien eigenschappen bij naam, plus drie eisen eromheen — alle
+       databronnen aangesloten, passende bronafhankelijke frequenties, en geen
+       onnodige API-aanroepen — en dat zijn de dertien regels waartegen de
+       stand hieronder is gemeten.
+
+       DE STATUS VOLGT UIT DIE METING EN NIET UIT DE AANWEZIGHEID VAN DE
+       BESTANDEN: 10 van de 13 op DRAAIT is GEDEELTELIJK. De drie die niet
+       uitkomen, staan met hun eigen gemeten getal in
+       `docs/strategisch-dossier/gedeeltelijk.mjs`. */
+    id: 'AUT-05', herkomst: 'FC §35', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Automatische actualisatie: alle operationele databronnen op het centrale synchronisatiemodel, met de tien genoemde eigenschappen en bronafhankelijke frequenties',
+    acceptatie: 'alle operationele databronnen aangesloten op het centrale synchronisatiemodel; passende bronafhankelijke actualisatiefrequenties; incremental updates, volledige herverwerking, versiebeheer, wijzigingsdetectie, cache-invalidatie, geografische herberekening, licentiewijzigingen, bronuitval, verouderde gegevens en herstelprocedures alle tien ondersteund; onnodige API-aanroepen voorkomen',
+    implementatie: [
+      'scripts/sync/actualiteit.mjs',
+      'scripts/sync/invalidatie.mjs',
+      'scripts/sync/graaf.mjs',
+      'scripts/sync/datasetherkomst.mjs',
+      'scripts/sync/scheduler/detectie.mjs',
+      'scripts/sync/scheduler/opslag.mjs',
+      'scripts/sync/scheduler/tempo.mjs',
+      'scripts/qa/acceptatie-35.mjs',
+    ],
+    test: [
+      'scripts/qa/test/acceptatie-35.test.mjs',
+      'scripts/sync/scheduler/test/herverwerking.test.mjs',
+      'scripts/sync/scheduler/test/detectie.test.mjs',
+      'scripts/sync/scheduler/test/frequentie.test.mjs',
+      'scripts/sync/scheduler/test/licentiewijziging.test.mjs',
+      'scripts/sync/scheduler/test/storingen.test.mjs',
+      'scripts/sync/test/actualiteit.test.mjs',
+    ],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: `node scripts/qa/acceptatie-35.mjs` is de stand per punt, en scripts/qa/test/acceptatie-35.test.mjs bewaakt dat die meting zelf werkt',
+    afhankelijk: ['AUT-01', 'AUT-02'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'GEMETEN OP 2026-12-05 met `node scripts/qa/acceptatie-35.mjs`: DRAAIT 10/13, DRAAIT NIET 3, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap uit de gecommitte kopieën en met 0 verzoeken naar buiten per cyclus. WAT DRAAIT, elk met zijn eigen getal: incremental updates (cyclus 1 herberekende 3 profielen en sloeg 21 over, cyclus 2 herberekende 0 en sloeg 24 over, cyclus 3 na een mutatie 2); volledige herverwerking (`cli.mjs herverwerk` meldt volledige_herverwerking true en herberekent 3 van de 3 geraakte profielen waar de incrementele ronde er 0 doet); versiebeheer (31 VERSIE_GESTAGEERD, 30 VERSIE_BEVESTIGD, 1 VERSIE_VERWORPEN over 6 taaksleutels); wijzigingsdetectie (dezelfde bytes ONGEWIJZIGD, andere bytes met dezelfde inhoud TECHNISCH_IRRELEVANT, een echte wijziging INHOUDELIJK met 1 nieuw / 1 gewijzigd / 1 verdwenen van 342 entiteiten); licentiewijzigingen (een gewijzigd gebruiksrecht maakt het cyclusoordeel FAIL en laat 1 wachtstand open, een afwezige licentie wordt afgekeurd); bronuitval (2 ophaalpogingen op de kapotte bron, 1 TAAK_MISLUKT, 1 TAAK_HERKANSING, 1 dode letter, oordeel FAIL); verouderde gegevens (`cli.mjs actualiteit` beoordeelt op peildatum 2026-12-05 de 9 LEVERENDE bronnen als 4 ACTUEEL, 3 VEROUDERD, 1 zonder meetdatum en 1 zonder houdbaarheid, naast 16 bronnen die niets leveren); herstelprocedures (een met opzet achtergelaten weesstage is teruggevonden, 1 van 1, journaal HERSTEL_WEESSTAGE 1); frequenties (25 bronnen, grond per bron BELEID 7 / GEMETEN_IN_REGISTER 4 / GEEN_KLOK 14, 0 bronnen zonder grond); en onnodige API-aanroepen (0 verzoeken naar buiten over alle vier cycli van de poort, en in een eigen wegwerpwerkmap een tweede ronde waarin 6 taken OVERGESLAGEN worden met per taak de frequentiegrond erbij). WAT NIET DRAAIT, met het gemeten gevolg: cache-invalidatie levert de herbouwketen als TEKST (13 stappen gemeld in cyclus 3) en geen enkele laag voert hem uit; de geografische herberekening verzoent 341/342 gemeenten maar herberekent de gemeten profielvelden niet en benoemt dat zelf in `niet_herberekend`; en 5 van de 25 bronnen uit het BRONREGISTER hebben een schedulertaak (6 taken), dus 20 zijn niet aangesloten en staan bij naam in de stand. TOETSEN op dezelfde dag in deze werkboom: 455/455 over scripts/sync en scripts/sync/scheduler (0 rood), plus scripts/qa/test/acceptatie-35.test.mjs 19/19',
+  },
 
   /* =================================================== G · DASHBOARD ===== */
   {
@@ -938,6 +987,37 @@ export const REQUIREMENTS = [
     review: null,
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'WEERLEGD met een echte Chrome via CDP: https://vibeenergy.nl/ geeft 301 (nginx) naar https://www.vibeenergy.nl/ en daar 200 (railway-hikari). Een bezoeker komt dus binnen. De 403/400 treft alleen fetch met een gespoofde volledige browser-UA — een botfilter bij de hoster; volledige browserkoppen hielpen niet, een UA van 117 tekens kreeg 301, dus geen versie- of lengtegrens. Read-only vastgesteld: A 213.249.67.37, NS nsn1/nsn2.mijndomein.nl, reverse server027.mijndomeinhosting.nl, eigen Lets Encrypt CN=vibeenergy.nl notAfter 24 jan 2027, tegenover CNAME 5x4susef.up.railway.app op www. qa-host.mjs is verbouwd: de UA-matrix schrijft niet meer in de bevindingen, sectie 5 meet met een echte browser en draagt het oordeel, zonder browser is het NIET GEMETEN, en nul antwoorden is een mislukte meting en geen weigering. EINDOORDEEL HOST = PASS. 9 toetsen in qa-host-conclusie.test.mjs pinnen dat vast. Overgebleven aanbeveling (niet blokkerend): apex naar Railway, DNS-wijziging dus niet uitgevoerd',
+  },
+  {
+    /* ========================================================================
+       §45 NOEMT ZICHZELF IN DE CODE EN STOND NIET IN DEZE MATRIX.
+       ------------------------------------------------------------------------
+       `scripts/release/classificatie.mjs` draagt §45 in zijn eigen kop en
+       leest de negen categorieën UIT de opdracht in plaats van ze te
+       herhalen; `scripts/release/schonebranch.mjs` bouwt de voorbereide
+       scheiding. Beide poorten stonden groen, en toch meldde
+       `scripts/release/paragraafdekking.mjs` §45 op ONTBREEKT: er was geen
+       requirement-id, geen acceptatiecriterium en geen status.
+
+       WAAROM DE STATUS GEDEELTELIJK IS EN NIET LOKAAL_OPERATIONEEL, en dit is
+       een meting en geen voorzichtigheid. Van de vijf regels die §45 stelt
+       zijn er vier gemeten en gehaald. De vijfde — *"Gebruik bestaande
+       private infrastructuur wanneer beschikbaar en toegestaan"* — is in deze
+       werkboom NERGENS gemeten: de zin komt in geen enkel ander bestand dan
+       de opdracht voor, en of er zo'n bestemming bestaat en mag worden
+       gebruikt, is geen uitkomst die hier te meten valt. Een criterium
+       waarvan de vervulling niet is gemeten, mag geen groene status dragen.
+       De grond staat met die meting in
+       `docs/strategisch-dossier/gedeeltelijk.mjs`. */
+    id: 'SEC-06', herkomst: 'FC §45', prioriteit: PRIORITEIT.P0,
+    beschrijving: 'Repositorybeveiliging: elk gevolgd bestand beoordeeld over de negen categorieën, met een voorbereide veilige scheiding',
+    acceptatie: 'elk onderdeel is beoordeeld op geschiktheid voor de publieke website-repository, met onderscheid over de negen genoemde categorieën; een veilige scheiding is VOORBEREID en niet uitgevoerd; bestaande private infrastructuur gebruikt wanneer beschikbaar en toegestaan; geen vertrouwelijke gegevens gepusht',
+    implementatie: ['scripts/release/classificatie.mjs', 'scripts/release/schonebranch.mjs'],
+    test: ['scripts/release/test/classificatie.test.mjs', 'scripts/release/test/schonebranch.test.mjs'],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: twee eigen standen — `node scripts/release/classificatie.mjs` en `node scripts/release/schonebranch.mjs` — elk met een toetsbestand ernaast',
+    afhankelijk: ['SEC-01'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'GEMETEN OP 2026-12-05 in deze werkboom. `node scripts/release/classificatie.mjs` geeft UITSLAG = CLASSIFICATIE VOLLEDIG: 2.980 gevolgde bestanden, 9 categorieën gelezen UIT §45 van de opdracht, elk bestand in precies één categorie, 0 ongeclassificeerd en 0 dode regels. 673 bestanden zijn niet geschikt voor een publieke repository en toch gevolgd; 40 daarvan staan al op origin/main en dat zijn alle veertig ontwerp- en SEO-documenten onder docs/ (categorie Interne onderzoeksdossiers via de terugvalregel `^docs/`), geen sleutel en geen prijsconfiguratie. `node scripts/release/schonebranch.mjs` geeft EINDOORDEEL = SCHONE BOOM GEBOUWD EN GEKEURD op basis 4e435ead: 2.307 toegelaten, 673 niet meegegaan, 0 onbeoordeeld, en zes controles op GOED — elk geweigerd bestand afwezig, elk toegelaten bestand aanwezig, niets onbeoordeeld, twee eerdere commits GEEN_VOOROUDER, nul ouders (het is een WORTELcommit, dus de 40 al gepushte bestanden zitten ook niet in de historie ervan) en 0 lokale machinepaden over 2.307 bestanden. ER IS GEEN TAK GEMAAKT, niets gepusht en niets gemerged: het script drukt het commando voor de directie af. WAT NIET IS GEMETEN EN DAAROM OPENSTAAT: of er een bestaande private bestemming beschikbaar en toegestaan is — de zin uit §45 komt buiten de opdrachttekst in geen enkel bestand van deze werkboom voor. TOETSEN: scripts/release/test/classificatie.test.mjs 18/18 en scripts/release/test/schonebranch.test.mjs 10/10',
   },
 
   /* ============================================ I · EXTERNE INTEGRATIES == */
@@ -1097,6 +1177,34 @@ export const REQUIREMENTS = [
     review: null,
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'een procedure met vijf stappen: voorvlucht, omgeving, gegevenslaag, diensten en nameting. Zij start niets zelf opnieuw maar dirigeert dev-server.mjs, de schedulerCLI en de profielmigratie. De nameting van FC paragraaf 73 geeft DRAAIT 19/19. Er is geen database: de wortel-package.json draagt nul afhankelijkheden en api/package.json alleen express; dat staat in de uitvoer in plaats van dat het wordt overgeslagen',
+  },
+  {
+    /* ========================================================================
+       §59 IS HET GAT WAARVOOR DE DEKKINGSPOORT IS GEMAAKT.
+       ------------------------------------------------------------------------
+       De kop van `scripts/release/paragraafdekking.mjs` zegt het zelf: §59
+       kon VOLLEDIG wegvallen — geen id, geen acceptatiecriterium, geen status,
+       geen testbewijs — zonder dat één toets rood werd, omdat elke bestaande
+       controle de matrix als eigen noemer nam. De implementatie bestond
+       intussen wel: `scripts/release/deploymentplan.mjs`,
+       `docs/strategisch-dossier/releaseplan.md` en `railpack.json`.
+
+       HET ACCEPTATIECRITERIUM NOEMT DE ZESTIEN ONDERDELEN VAN DE PARAGRAAF en
+       niet de uitslag van de poort. Die twee lopen uiteen, en dat verschil IS
+       de status: de poort zegt "PLAN VOLLEDIG" omdat elk onderdeel een
+       oordeel draagt, terwijl §59 vraagt dat zij alle zestien zijn
+       VOORBEREID. Dertien zijn het, drie niet. Daarmee is dit GEDEELTELIJK en
+       niet operationeel, met de grond in
+       `docs/strategisch-dossier/gedeeltelijk.mjs`. */
+    id: 'PROD-06', herkomst: 'FC §59', prioriteit: PRIORITEIT.P1,
+    beschrijving: 'Deploymentvoorbereiding voor de zestien genoemde onderdelen, op bestaande infrastructuur en zonder nieuwe hostingarchitectuur',
+    acceptatie: 'alle noodzakelijke deploymentconfiguratie is voorbereid voor websitebuild, API, database, migraties, scheduler, workers, queue, opslag, e-mail, CRM, secrets, monitoring, logging, back-ups, herstel en rollback; bestaande infrastructuur gebruikt waar mogelijk; geen onnodige nieuwe hostingarchitectuur',
+    implementatie: ['scripts/release/deploymentplan.mjs', 'docs/strategisch-dossier/releaseplan.md', 'railpack.json'],
+    test: ['scripts/release/test/deploymentplan.test.mjs', 'scripts/release/test/manifestcontrole.test.mjs'],
+    review: null,
+    review_aanduiding: 'geen apart reviewverslag: `node scripts/release/deploymentplan.mjs` geeft de stand per onderdeel en `--manifest` de servicedefinitie, met twee toetsbestanden ernaast',
+    afhankelijk: ['PROD-03', 'PROD-04'], status: STATUS.GEDEELTELIJK,
+    bewijs: 'GEMETEN OP 2026-12-05 met `node scripts/release/deploymentplan.mjs` (exitcode 0): 16 onderdelen uit §59, 13 VOORBEREID en 3 NIET VOORBEREID, elk met een pad dat bestaat. VOORBEREID zijn websitebuild (provider staticfile met de repowortel als webroot, exclude-lijst tegen de publieke allowlist), API (root, installeer- en startcommando, insluitlijst en schrijfdoelen in het machineleesbare bouwcontract), database (postgresql-client-17 in de deploystap, 60 SQL-migraties op schema intel, INTEL_DB_URL uit de omgeving), migraties, queue (in het API-proces, grens uit RAPPORT_GELIJKTIJDIG, met opzet geen externe queue), opslag (buiten de repository via RAPPORT_OPSLAG, met .gitignore als derde vangnet), e-mail en CRM (beide standaard in TESTMODUS), secrets (elke sleutel uit de omgeving zonder terugval op een vaste waarde, plus een rotatierunbook dat tegen de code wordt gemeten), logging, back-ups, herstel en rollback. NIET VOORBEREID zijn scheduler en workers — voor geen van beide bestaat een servicedefinitie die hen als eigen proces uitrolt; railpack.json draagt provider "staticfile" met 20 excluderegels en geen enkele dienst — en monitoring, waarvoor er geen externe monitor en geen alarmbestemming is. DE SERVICEDEFINITIE die er WEL is, is gemeten: dienst vibe-acquisitie-api, root ".", `npm ci --prefix api`, `node api/server.js`, gezondheid /health, 20 insluitregels en 27 omgevingsvariabelen. ER IS NIETS UITGEROLD en railpack.json is niet gewijzigd; §59 vraagt voorbereiden en de uitrol valt onder §5. TOETSEN: scripts/release/test/deploymentplan.test.mjs 25/25 en scripts/release/test/manifestcontrole.test.mjs 11/11',
   },
 
   /* =================================================== K · ACCEPTATIE ==== */

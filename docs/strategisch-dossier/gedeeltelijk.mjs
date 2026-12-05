@@ -83,8 +83,14 @@ export const REDENEN = {
        5 december 2026 — die scheiding bestond al en werkt — dus droeg dit vak
        een keuze die niemand te maken had. CAP-01 staat sinds die dag op
        LOKAAL_OPERATIONEEL. De reden blijft hier staan omdat het onderscheid
-       zelf nog nodig is zodra er wél een keuze onder een gat ligt, en zij staat
-       nu op nul posten — dat is zichtbaar in `per_reden`. */
+       zelf nog nodig is zodra er wél een keuze onder een gat ligt.
+
+       EN DAT IS GEBEURD, dus de slotzin "zij staat nu op nul posten" die hier
+       stond, was al onjuist op het moment dat zij werd geschreven: RPT-02 droeg
+       haar toen al. Op 5 december 2026 komt PROD-06 erbij — §59 mist drie
+       onderdelen die alle drie een uitrolbesluit vragen. Het AANTAL hoort niet
+       in dit commentaar: het staat in `per_reden` en verandert met elke ronde.
+       Wat hier hoort te staan is waaróm de zevende reden bestaat. */
     sleutel: 'ONTWERPBESLUIT',
     wat: 'er is een keuze te maken waarvan de implementatie afhangt',
     door: 'directie',
@@ -467,6 +473,53 @@ export const CLASSIFICATIE = {
       + 'seonaad 21/21 (met de oude vaste naadtekst terug 19/21); mutatieproef M63-15 en M63-16 '
       + 'beide DOOD (2/2, 100 %) en de §63-ronde meldt 18 van de 18 klassen gedekt',
   },
+  /* ==========================================================================
+     AUT-05 IS OP 5 DECEMBER 2026 NIEUW GEREGISTREERD, EN HIJ KOMT MET EEN
+     GEMETEN STAND BINNEN IN PLAATS VAN MET EEN CLASSIFICATIE.
+     --------------------------------------------------------------------------
+     §35 had een implementatie (`scripts/sync/**`) en zelfs een eigen poort
+     (`scripts/qa/acceptatie-35.mjs`), maar geen requirement: de dekkingspoort
+     meldde haar op ONTBREEKT. Dat gat zat in de REGISTRATIE.
+
+     DRIE VAN DE DERTIEN REGELS VAN §35 KOMEN NIET UIT, en zij dragen hier elk
+     hun eigen gemeten getal in plaats van één samenvattende zin. Dat is met
+     opzet: DATA-04 liet zien hoe twee gronden onder één reden de makkelijkste
+     helft op de moeilijkste laten meeliften.
+
+     EN GEEN VAN DE DRIE IS EXTERN GEBLOKKEERD. Dat is nagemeten en niet
+     aangenomen: de bron die eronder ligt antwoordt — AUT-02 deed op dezelfde
+     dag twee GET-verzoeken bij PDOK met HTTP 200. De reden is daarom
+     INTEGRATIE — de lagen bestaan en zijn niet op hun afnemer aangesloten —
+     en niet EXTERNE_TOEGANG.
+     ====================================================================== */
+  'AUT-05': {
+    reden: 'INTEGRATIE',
+    grond: 'DRIE VAN DE DERTIEN REGELS VAN §35 STAAN OP DRAAIT_NIET, elk met een eigen grond en een '
+      + 'eigen getal.\n'
+      + '  1. CACHE-INVALIDATIE: `herbouwketen()` levert de invalidatie als TEKST. Cyclus 3 meldt '
+      + '13 stappen en geen enkele laag voert er één uit; de invalidatielaag voert zelf niets uit '
+      + 'en er is 0 treffer op een uitvoering in de scheduler. Gevolg: de afgeleide bestanden '
+      + 'blijven na een bronwijziging op de oude gegevens staan tot een mens de keten draait.\n'
+      + '  2. GEOGRAFISCHE HERBEREKENING: de verzoening van het gemeenteregister met de '
+      + 'profielvoorraad draait wel (341/342 gemeenten met profiel, 1 weesprofiel, 9 '
+      + 'naamafwijkingen), maar de GEMETEN velden van een gebiedsprofiel — panden, dakoppervlak, '
+      + 'zonvermogen — worden niet opnieuw berekend. De laag benoemt dat zelf in '
+      + '`niet_herberekend`, en de grond is dat die velden niet in het bewaarde profiel staan: het '
+      + 'is de opslag van de meetinvoer die ontbreekt, niet de rekenstap.\n'
+      + '  3. ALLE OPERATIONELE DATABRONNEN AANGESLOTEN: 5 van de 25 bronnen uit het BRONREGISTER '
+      + 'hebben een schedulertaak (6 taken), dus 20 niet, en die 20 staan bij naam in de stand.\n'
+      + 'ALLE DRIE ZIJN ZELF UITVOERBAAR MAAR NIET IN DIT PAKKET: zij liggen in scripts/sync/**, '
+      + 'scripts/seo/** en scripts/rapport/**, en die mappen zijn hier uitsluitend GEMETEN.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/qa/acceptatie-35.mjs op 5 december 2026 in deze werkboom: DRAAIT '
+      + '10/13, DRAAIT NIET 3, NIET GEMETEN 0, over vier cycli in een geïsoleerde werkmap met 0 '
+      + 'verzoeken naar buiten per cyclus. Afzonderlijk nagelopen met '
+      + 'scripts/sync/scheduler/cli.mjs in een eigen wegwerpwerkmap: cyclus PASS met 6 bronnen '
+      + 'OVERGESLAGEN op hun frequentie, herverwerk PASS met volledige_herverwerking true over 6 '
+      + 'taken, onaangeroerd en synthetisch beide PASS, herstel zonder weesstage. '
+      + 'scripts/qa/test/acceptatie-35.test.mjs 19/19 en 455/455 toetsen over scripts/sync plus '
+      + 'scripts/sync/scheduler, 0 rood',
+  },
   'SEC-03': {
     reden: null,
     grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
@@ -528,6 +581,66 @@ export const CLASSIFICATIE = {
       + '36/36 groen en twee tegenproeven (33/36 en 31/36). V11 gelezen op 5 december en nog '
       + 'steeds niet vastgesteld.',
   },
+  /* ==========================================================================
+     SEC-06 IS NIEUW GEREGISTREERD OP 5 DECEMBER 2026, EN ZIJN GROND IS EEN
+     ONTBREKENDE METING EN GEEN ONTBREKENDE CODE.
+     --------------------------------------------------------------------------
+     §45 stelt vijf regels. Vier zijn gemeten en gehaald: elk gevolgd bestand
+     is beoordeeld (2.980 van 2.980, 0 onbeoordeeld), het onderscheid loopt
+     over de negen categorieën die UIT de opdracht worden gelezen, de veilige
+     scheiding is VOORBEREID als gekeurde boom zonder dat er een tak is
+     gemaakt, en er is in deze ronde niets gepusht.
+
+     DE VIJFDE REGEL IS "Gebruik bestaande private infrastructuur wanneer
+     beschikbaar en toegestaan", en die is in deze werkboom NERGENS gemeten:
+     de zin komt in geen enkel bestand buiten de opdrachttekst voor. Of er zo'n
+     bestemming bestaat en mag worden gebruikt, is geen uitkomst die hier te
+     meten valt — het is een antwoord van de directie of van de houder van die
+     infrastructuur. Daarom EXTERNE_TOEGANG en niet IMPLEMENTATIE: er valt
+     zonder dat antwoord geen regel code te schrijven.
+
+     EN ER IS EEN TWEEDE GEMETEN FEIT ONDER DEZELFDE REDEN, dat hier staat
+     omdat het anders stil wegvalt: 40 van de 673 niet-geschikte bestanden
+     staan AL op origin/main. Ze er afhalen is een destructieve wijziging in
+     bestaande historie op een publieke remote, en §5 verbiedt dat zonder
+     aantoonbare bevoegdheid. De voorbereiding dekt ze wél: de gebouwde boom is
+     een WORTELcommit met nul ouders, dus die veertig zitten niet in zijn
+     historie.
+     ====================================================================== */
+  'SEC-06': {
+    reden: 'EXTERNE_TOEGANG',
+    grond: 'VIER VAN DE VIJF REGELS VAN §45 ZIJN GEMETEN EN GEHAALD: 2.980 van de 2.980 gevolgde '
+      + 'bestanden zijn beoordeeld met 0 onbeoordeeld en 0 dode regels, het onderscheid loopt over '
+      + 'de negen categorieën die uit §45 zelf worden gelezen, de veilige scheiding is VOORBEREID '
+      + 'als gekeurde boom (2.307 toegelaten, 673 geweigerd, zes controles op GOED) zonder dat er '
+      + 'een tak is gemaakt, en er is niets gepusht. DE VIJFDE REGEL IS NIET GEMETEN: "Gebruik '
+      + 'bestaande private infrastructuur wanneer beschikbaar en toegestaan" komt buiten de '
+      + 'opdrachttekst in geen enkel bestand van deze werkboom voor, en of zo\'n bestemming bestaat '
+      + 'en mag worden gebruikt is hier niet vast te stellen. TWEEDE GEMETEN FEIT ONDER DEZELFDE '
+      + 'REDEN: 40 van de 673 geweigerde bestanden staan al op origin/main — alle veertig ontwerp- '
+      + 'en SEO-documenten onder docs/, geen sleutel en geen prijsconfiguratie. Ze van de remote '
+      + 'halen is een destructieve historiewijziging op een publieke repository en valt onder de '
+      + 'verboden handelingen van §5.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/release/classificatie.mjs op 5 december 2026 in deze werkboom: '
+      + 'UITSLAG = CLASSIFICATIE VOLLEDIG, 2.980 gevolgd, 9 categorieën, 0 ongeclassificeerd, 673 '
+      + 'niet geschikt en gevolgd, 40 daarvan al op origin/main (uit het JSON-veld '
+      + '`niet_geschikt_en_gepusht`, bestand voor bestand nagelezen). node '
+      + 'scripts/release/schonebranch.mjs: EINDOORDEEL SCHONE BOOM GEBOUWD EN GEKEURD op basis '
+      + '4e435ead, 2.307 toegelaten / 673 niet meegegaan / 0 onbeoordeeld, zes controles GOED, '
+      + 'wortelcommit met 0 ouders, geen tak gemaakt. De vijfde regel gezocht met git grep over de '
+      + 'GEVOLGDE bestanden: vóór deze registratie 1 treffer, en dat is regel 1223 van '
+      + 'docs/strategisch-dossier/01-opdracht-final-completion.md zelf. Toetsen '
+      + 'scripts/release/test/classificatie.test.mjs 18/18 en '
+      + 'scripts/release/test/schonebranch.test.mjs 10/10',
+    lokale_helft: {
+      wat: 'de volledige classificatie van elk gevolgd bestand over de negen categorieën, plus de '
+        + 'gebouwde en gekeurde schone boom die de 673 geweigerde bestanden niet draagt en ook '
+        + 'niet in zijn historie heeft',
+      stand: 'GEDAAN op 5 december 2026 — 2.980 van 2.980 beoordeeld en zes controles op GOED; wat '
+        + 'overblijft is de BESTEMMING voor de 673, en die is hier niet te kiezen',
+    },
+  },
   'INT-04': {
     reden: 'EXTERNE_TOEGANG',
     grond: 'geometrie en rechtstreekse levering staan op ONBEKEND omdat er GEEN aanvraag bij IBIS '
@@ -577,6 +690,74 @@ export const CLASSIFICATIE = {
       + 'api/test/beheer-vlaggen-en-synchronisaties.test.mjs 16/16, plus drie negatieve proeven: '
       + 'de vlagcontrole uit conversiepropositie.mjs halen maakt de suite 19/1, de invariant '
       + 'schenden laat de module niet laden (0/1), en de `||`-fout terugzetten maakt hem 13/7',
+  },
+  /* ==========================================================================
+     PROD-06 IS NIEUW GEREGISTREERD OP 5 DECEMBER 2026, EN ZIJN GROND IS HET
+     VERSCHIL TUSSEN TWEE OORDELEN DIE BEIDE JUIST ZIJN.
+     --------------------------------------------------------------------------
+     `scripts/release/deploymentplan.mjs` zegt "PLAN VOLLEDIG", en dat is waar:
+     elk van de zestien onderdelen van §59 draagt een oordeel en elk genoemd
+     pad bestaat. §59 vraagt iets anders — dat zij alle zestien zijn
+     VOORBEREID — en dat zijn er dertien. Drie niet: scheduler, workers en
+     monitoring.
+
+     ALLE DRIE VRAGEN EEN KEUZE EN GEEN CODE, en daarom ONTWERPBESLUIT:
+       · scheduler en workers hebben geen servicedefinitie die hen als eigen
+         proces uitrolt. Welke host hen draait, met welk interval en met
+         hoeveel instanties, is een uitrolbesluit. Gemeten: railpack.json
+         draagt provider "staticfile" met 20 excluderegels en nul diensten.
+       · monitoring heeft geen alarmbestemming. Een alarm vraagt een postbus
+         of een webhook, en die kiezen is een besluit met mogelijk een
+         abonnement eraan vast — §5 sluit betaalde aankopen en nieuwe
+         contractuele verplichtingen uit.
+
+     WAT HIER NIET ALS GROND STAAT, OMDAT HET NAGEMETEN ONJUIST IS. De reden
+     die de poort bij "scheduler" afdrukt, noemt behalve de ontbrekende
+     servicedefinitie ook "bevinding 21 van de review (de scheduler heeft geen
+     slot) staat nog open". Die helft is VEROUDERD: bevinding 21 staat in
+     scripts/qa/kritieke-bevindingen.json op OPGELOST, met
+     scripts/sync/scheduler/test/slot.test.mjs als bewijs, en die toets is op
+     5 december 2026 groen gedraaid (10/10). Het oordeel NIET VOORBEREID blijft
+     op zijn eerste helft overeind; de prozagrond in deploymentplan.mjs is op
+     zijn tweede helft achterhaald. Dat bestand valt buiten dit pakket en is
+     daarom niet gewijzigd.
+     ====================================================================== */
+  'PROD-06': {
+    reden: 'ONTWERPBESLUIT',
+    grond: 'DRIE VAN DE ZESTIEN ONDERDELEN VAN §59 ZIJN NIET VOORBEREID, en alle drie vragen een '
+      + 'besluit in plaats van code.\n'
+      + '  1. SCHEDULER: er is geen servicedefinitie die hem als eigen proces uitrolt. Welke host '
+      + 'hem draait en met welk interval, is een uitrolbesluit. Gemeten: railpack.json draagt '
+      + 'provider "staticfile" met 20 excluderegels en nul diensten.\n'
+      + '  2. WORKERS: dezelfde ontbrekende servicedefinitie, plus een schaalbesluit — hoeveel '
+      + 'workers en op welke host. De worker-CLI zelf bestaat '
+      + '(intelligence/src/cli/worker.ts).\n'
+      + '  3. MONITORING: er is geen externe monitor en geen alarmbestemming. Een alarm vraagt een '
+      + 'postbus of een webhook, en die bestaat buiten deze repository; §5 sluit betaalde aankopen '
+      + 'en nieuwe contractuele verplichtingen uit.\n'
+      + 'DE OVERIGE DERTIEN ZIJN VOORBEREID, elk met een bestaand pad en een eigen bewijsregel, en '
+      + 'er is niets uitgerold: railpack.json is niet gewijzigd. NIET ALS GROND OPGENOMEN, omdat '
+      + 'het nagemeten onjuist is: de poort noemt bij scheduler ook "bevinding 21 staat nog open", '
+      + 'en bevinding 21 staat in scripts/qa/kritieke-bevindingen.json op OPGELOST met '
+      + 'scripts/sync/scheduler/test/slot.test.mjs 10/10 groen op dezelfde dag.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'node scripts/release/deploymentplan.mjs op 5 december 2026 in deze werkboom: '
+      + 'UITSLAG = PLAN VOLLEDIG met 16 onderdelen, 13 VOORBEREID en 3 NIET VOORBEREID, exitcode '
+      + '0, en de servicedefinitie uit --manifest (dienst vibe-acquisitie-api, 20 insluitregels, '
+      + '27 omgevingsvariabelen). railpack.json gelezen: provider staticfile, 20 excluderegels, '
+      + 'geen dienstdefinitie. De verouderde helft van de schedulergrond nagemeten in '
+      + 'scripts/qa/kritieke-bevindingen.json (bevinding 21, stand OPGELOST) en met '
+      + 'scripts/sync/scheduler/test/slot.test.mjs 10/10. Toetsen '
+      + 'scripts/release/test/deploymentplan.test.mjs 25/25 en '
+      + 'scripts/release/test/manifestcontrole.test.mjs 11/11',
+    lokale_helft: {
+      wat: 'de dertien voorbereide onderdelen met hun paden en bewijsregels, plus het '
+        + 'machineleesbare manifest dat root, installeer- en startcommando, gezondheidspad, '
+        + 'insluitlijst en omgevingsvariabelen vastlegt zonder iets uit te rollen',
+      stand: 'GEDAAN voor 13 van de 16 op 5 december 2026; de drie overige vragen een hostkeuze, '
+        + 'een schaalbesluit en een alarmbestemming, en geen van die drie is een lokale '
+        + 'implementatie',
+    },
   },
   'ACC-04': {
     reden: null,
