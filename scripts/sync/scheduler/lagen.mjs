@@ -297,6 +297,57 @@ export function metingenUitProfiel(bestand) {
   return { ok: true, metingen: m };
 }
 
+/** Het besluit dat §10 over een naamafwijking neemt. */
+export const NAAMBESLUIT = {
+  /* De registernaam neemt een onderscheidend deel weg; §10 zegt dat het blijft. */
+  ACHTERVOEGSEL_BEHOUDEN: 'ACHTERVOEGSEL_BEHOUDEN',
+  /* Dezelfde delen, andere schrijfwijze: de officiële schrijfwijze van het
+     register wordt overgenomen. §10: "Gebruik officiële geografische
+     identificaties en officiële namen." */
+  OFFICIELE_SCHRIJFWIJZE: 'OFFICIELE_SCHRIJFWIJZE',
+  /* Werkelijk een andere naam — een herindeling of een hernoeming. Die wordt
+     overgenomen, want dat is geen inkorting maar een nieuwe naam. */
+  HERNOEMD: 'HERNOEMD',
+};
+
+/**
+ * De betekenisvolle naamdelen van een geografische naam.
+ *
+ * ÉÉN NORMALISATIE EN GEEN WOORDENLIJST. Haakjes, punten, koppeltekens en
+ * komma's worden scheidingstekens; diakrieten gaan eraf zodat 'Súdwest' en
+ * 'Sudwest' hetzelfde deel zijn; kleine verbindingswoorden vallen weg, want
+ * 'Bergen op Zoom' en 'Bergen aan Zoom' verschillen niet in hun geografische
+ * onderscheid. Er staat hier met opzet GEEN lijst van provincieafkortingen:
+ * '(NH)' is geen bijzonder geval maar gewoon een naamdeel, en een lijst zou
+ * verouderen zodra er een afkorting bijkomt.
+ */
+export function naamdelen(tekst) {
+  return String(tekst || '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((d) => d && !['op', 'aan', 'en', 'de', 'den', 'der', 'het', 'bij', 'van', 'ter', 'te'].includes(d));
+}
+
+/**
+ * Laat `nieuw` een onderscheidend deel van `bewaard` weg?
+ *
+ * DE EIGENSCHAP, EN GEEN VINDPLAATS: elk deel van de nieuwe naam komt in de
+ * bewaarde naam voor, EN de bewaarde naam heeft minstens één deel dat de nieuwe
+ * niet heeft. Dan is de nieuwe naam een INKORTING van dezelfde naam en neemt
+ * hij een onderscheid weg. Draagt de nieuwe naam een deel dat de bewaarde niet
+ * heeft, dan is het geen inkorting maar een andere naam — een herindeling, of
+ * een toevoeging — en daar gaat deze grens niet over.
+ */
+export function naamInkorting(bewaard, nieuw) {
+  const a = naamdelen(bewaard);
+  const b = naamdelen(nieuw);
+  if (!a.length || !b.length) return { kort: false, weg: [], toegevoegd: [] };
+  const weg = a.filter((d) => !b.includes(d));
+  const toegevoegd = b.filter((d) => !a.includes(d));
+  return { kort: weg.length > 0 && toegevoegd.length === 0, weg, toegevoegd };
+}
+
 /**
  * Een bewaard profiel opnieuw berekenen uit zijn eigen meetinvoer.
  *
@@ -326,7 +377,7 @@ export function herberekenProfiel(bestand, { naam = null } = {}) {
     };
   }
   /* ==========================================================================
-     EEN HERBEREKENING MAG OOK AAN DE NAAM NIETS WEGNEMEN
+     EEN HERBEREKENING MAG OOK AAN DE NAAM NIETS WEGNEMEN — §10
      --------------------------------------------------------------------------
      GEMETEN OP DE ECHTE VOORRAAD, en dit was geen verwachting. Acht van de 342
      gemeenteprofielen dragen een andere naam dan het gemeenteregister, en bij
@@ -339,16 +390,40 @@ export function herberekenProfiel(bestand, { naam = null } = {}) {
      noemer van een herberekening.
      De drie andere houden hun achtervoegsel — 'Hengelo (O.)' → 'Hengelo (O)' —
      en dat is een schrijfwijze die wél mag worden overgenomen.
+
+     DE GRENS LAG TOT 5 DECEMBER 2026 OP DE HAAKJES, EN DAT WAS EEN GAT.
+     De oude proef nam de inhoud van elk haakjespaar en weigerde zodra er een
+     verdween. Dat dekt 'Laren (NH.)' → 'Laren' en dekt NIET het geval zonder
+     haakjes, en dat is gemeten:
+
+       'Bergen op Zoom'                → 'Bergen'   WERD OVERGENOMEN
+       'Nuenen, Gerwen en Nederwetten' → 'Nuenen'   WERD OVERGENOMEN
+       'Súdwest-Fryslân'               → 'Sudwest'  WERD OVERGENOMEN
+
+     Alle drie nemen een onderscheidend geografisch deel weg, en alle drie zou
+     deze laag stilzwijgend in een klantdocument hebben gezet. §10 zegt het
+     zonder voorbehoud: "Behoud geografische achtervoegsels wanneer deze
+     noodzakelijk zijn om ambiguïteit te voorkomen." Daarom staat de grens nu op
+     de NAAMDELEN en niet op de haakjes — zie `naamInkorting()`.
      ====================================================================== */
-  const haakjes = (t) => [...String(t || '').matchAll(/\(([^)]*)\)/g)].map((m) => m[1].replace(/\.$/, ''));
-  const kwijt = haakjes(bestand.gebied?.naam).filter((h) => !haakjes(naam).includes(h));
-  if (Boolean(naam) && naam !== bestand.gebied?.naam && kwijt.length) {
+  const kort = naamInkorting(bestand.gebied?.naam, naam);
+  if (Boolean(naam) && naam !== bestand.gebied?.naam && kort.kort) {
     return {
-      ok: false, bewezen: true, wijzigt: false,
+      /* OK: TRUE, EN DAT IS SINDS 5 DECEMBER 2026 HET VERSCHIL. Tot die dag gaf
+         deze tak `ok: false` met als grond "welke van de twee namen daar hoort
+         te staan, is een inhoudsbesluit". Dat besluit is nu genomen — §10 van de
+         opdracht van 5 december: "Behoud geografische achtervoegsels wanneer
+         deze noodzakelijk zijn om ambiguïteit te voorkomen." De herberekening
+         zelf is bewezen en bruikbaar; alleen de NAAM wordt niet overgenomen.
+         Een afgehandeld besluit als mislukking boeken is precies de
+         administratieve rest die §1 verbiedt. */
+      ok: true, bewezen: true, wijzigt: false,
+      profiel: bewijs.profiel, dataversie: bewijs.profiel.dataversie,
+      naambesluit: NAAMBESLUIT.ACHTERVOEGSEL_BEHOUDEN,
       waarom: `het register noemt deze gemeente '${naam}' en het profiel '${bestand.gebied?.naam}'; `
-        + `de registernaam laat het onderscheidende deel (${kwijt.map((h) => `(${h})`).join(', ')}) `
-        + 'weg. Een profiel drukt zijn naam af in een klantdocument, dus dit wordt niet '
-        + 'overgenomen: welke van de twee namen daar hoort te staan, is een inhoudsbesluit.',
+        + `de registernaam laat het onderscheidende deel (${kort.weg.join(', ')}) weg. §10 besluit `
+        + 'dit: geografische achtervoegsels blijven wanneer zij ambiguïteit voorkomen. Het profiel '
+        + 'houdt zijn naam en is met die naam herberekend.',
     };
   }
   const wijzigt = Boolean(naam) && naam !== bestand.gebied?.naam;
@@ -380,6 +455,12 @@ export function herberekenProfiel(bestand, { naam = null } = {}) {
   return {
     ok: true, bewezen: true, wijzigt: true, profiel: nieuw.profiel,
     dataversie: nieuw.profiel.dataversie, was_naam: bestand.gebied?.naam, naam,
+    /* WELK BESLUIT HIER IS GENOMEN, en het verschil doet ertoe voor de lezer van
+       de verzoening. Dezelfde delen in een andere schrijfwijze is de officiële
+       schrijfwijze overnemen (§10 eerste regel); een deel erbij is een
+       hernoeming of herindeling en dus een nieuwe naam. */
+    naambesluit: kort.weg.length === 0 && kort.toegevoegd.length === 0
+      ? NAAMBESLUIT.OFFICIELE_SCHRIJFWIJZE : NAAMBESLUIT.HERNOEMD,
   };
 }
 
@@ -450,6 +531,8 @@ export function verzoenGeografie(register, {
        niet onbewezen. */
     bewezen: 0,
     bijgewerkt: [],
+    /* NIET OVERGENOMEN IS SINDS §10 EEN AFGEHANDELD BESLUIT EN GEEN OPENSTAANDE
+       POST. Elke rij draagt een `besluit`; de grond staat in de rij zelf. */
     naam_niet_overgenomen: [],
     niet_te_herberekenen: [],
     geschreven: [],
@@ -468,6 +551,15 @@ export function verzoenGeografie(register, {
       if (!r.ok) {
         (r.bewezen ? herberekening.naam_niet_overgenomen : herberekening.niet_te_herberekenen)
           .push({ code, waarom: r.waarom });
+        continue;
+      }
+      /* HET §10-BESLUIT WORDT GEMELD EN NIET OVERGESLAGEN. Deze tak geeft sinds
+         5 december `ok: true` met `wijzigt: false` — de herberekening is
+         bruikbaar, alleen de naam blijft. Zonder deze regel viel hij in
+         `if (!r.wijzigt) continue` en verdween het besluit uit de uitvoer; dan
+         is niet te zien dát er een naamafwijking met een grond is afgehandeld. */
+      if (r.naambesluit === NAAMBESLUIT.ACHTERVOEGSEL_BEHOUDEN) {
+        herberekening.naam_niet_overgenomen.push({ code, besluit: r.naambesluit, waarom: r.waarom });
         continue;
       }
       if (!r.wijzigt) continue;

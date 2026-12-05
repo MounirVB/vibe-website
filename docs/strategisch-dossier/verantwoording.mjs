@@ -937,7 +937,7 @@ export function verantwoord() {
  * LEEG IS HIER DE JUISTE STAND zolang elk GEDEELTELIJK requirement een gat
  * draagt; `open_zonder_gat_en_zonder_reden` zegt het zodra dat niet meer zo is.
  *
- * OP 5 DECEMBER 2026 KWAMEN ER DRIE REGELS BIJ, en zij hebben alle drie
+ * OP 5 DECEMBER 2026 KWAMEN ER DRIE REGELS BIJ, en zij hadden alle drie
  * dezelfde grond in een andere vorm. §35, §45 en §59 hadden een implementatie
  * én een poort maar geen requirement: `scripts/release/paragraafdekking.mjs`
  * meldde ze op ONTBREEKT. Hun registratie (AUT-05, SEC-06, PROD-06) is daarom
@@ -945,14 +945,16 @@ export function verantwoord() {
  * eigen poort. Een gat ernaast bijnummeren zou een tweede nummering zijn naast
  * een meting die al per punt uitvalt — precies de concurrerende backlog die §4
  * verbiedt, en de reden die ACC-06 hier eerder droeg.
+ *
+ * ER STAAN ER NU TWEE, en de derde is later die dag vervallen in plaats van
+ * verplaatst. AUT-05 is op 5 december op LOKAAL_OPERATIONEEL gezet — §35 staat
+ * sinds de herlegging van regel 11 op §10 op DRAAIT 13/13 — en een requirement
+ * dat niet meer GEDEELTELIJK is, hoort hier niet te staan. Deze poort meldde
+ * dat zelf, met `VEROUDERDE REDEN (1): AUT-05`; de regel is daarom weg en niet
+ * bijgewerkt. Dat onderscheid is de hele waarde van dit register: een reden die
+ * blijft staan nadat zij niet meer geldt, leest als een openstaande post.
  */
 export const REQUIREMENT_ZONDER_GAT = {
-  'AUT-05': 'de diepte van dit requirement staat PER PUNT in zijn eigen poort en niet in het '
-    + 'gatenregister: `node scripts/qa/acceptatie-35.mjs` geeft de dertien regels van §35 elk een '
-    + 'stand (DRAAIT 10, DRAAIT_NIET 3, NIET_GEMETEN 0), met per punt het pad en het gemeten '
-    + 'getal. Dit requirement is op 5 december 2026 geregistreerd, dus ná het gatenregister van '
-    + '§6; drie gaten ernaast bijnummeren zou een tweede nummering zijn naast een meting die al '
-    + 'per punt uitvalt',
   'SEC-06': 'de diepte staat in de twee standen van §45 zelf: `node scripts/release/'
     + 'classificatie.mjs` (2.980 gevolgde bestanden, 9 categorieën, 0 onbeoordeeld, 673 niet '
     + 'geschikt en gevolgd) en `node scripts/release/schonebranch.mjs` (2.307 toegelaten, 673 '

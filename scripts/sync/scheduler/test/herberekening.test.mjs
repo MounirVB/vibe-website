@@ -36,6 +36,7 @@ import { join } from 'node:path';
 
 import {
   verzoenGeografie, herberekenProfiel, metingenUitProfiel,
+  naamdelen, naamInkorting, NAAMBESLUIT,
 } from '../lagen.mjs';
 import { WORTEL } from '../opslag.mjs';
 import { maakGebiedsprofiel } from '../../../rapport/gebiedsprofielen/profiel.mjs';
@@ -134,7 +135,14 @@ describe('§35 · de herberekening volgt het register en neemt niets weg', () =>
   test('een registernaam die het onderscheidende deel weglaat, wordt NIET overgenomen', () => {
     /* GEMETEN OP DE ECHTE VOORRAAD: vijf van de acht naamafwijkingen zijn van
        dit soort — 'Laren (NH.)' tegenover 'Laren'. Een profiel drukt zijn naam
-       af in een klantdocument; het achtervoegsel weglaten is iets weghalen. */
+       af in een klantdocument; het achtervoegsel weglaten is iets weghalen.
+
+       EN SINDS §10 IS DIT EEN AFGEHANDELD BESLUIT EN GEEN MISLUKKING. Deze
+       toets eiste tot 5 december 2026 `ok: false` met de grond "welke van de
+       twee namen daar hoort te staan, is een inhoudsbesluit". §10 neemt dat
+       besluit — "Behoud geografische achtervoegsels wanneer deze noodzakelijk
+       zijn om ambiguïteit te voorkomen" — dus de herberekening is bruikbaar
+       (`ok: true`) en alleen de NAAM blijft (`wijzigt: false`). */
     const v = eigenVoorraad();
     /* HET PROEFPROFIEL WORDT GEBOUWD EN NIET GEKNIPT. Een bestand waarin
        alleen de naam is overgeschreven, draagt de dataversie van de OUDE naam
@@ -149,13 +157,73 @@ describe('§35 · de herberekening volgt het register en neemt niets weg', () =>
     assert.equal(gebouwd.ok, true);
     const metHaakje = gebouwd.profiel;
     const r = herberekenProfiel(metHaakje, { naam: v.profiel.gebied.naam });
-    assert.equal(r.ok, false);
+    assert.equal(r.ok, true, '§10 heeft dit besloten; een genomen besluit is geen mislukking');
+    assert.equal(r.wijzigt, false, 'het achtervoegsel blijft, dus de naam verandert niet');
+    assert.equal(r.naambesluit, NAAMBESLUIT.ACHTERVOEGSEL_BEHOUDEN);
+    assert.equal(r.profiel.gebied.naam, metHaakje.gebied.naam, 'het profiel houdt zijn eigen naam');
     assert.equal(r.bewezen, true, 'de herberekening zelf klopt; het is de NAAM die niet mag');
     assert.match(r.waarom, /onderscheidende deel/);
     /* en een schrijfwijzeverschil dat het achtervoegsel HOUDT, mag wel */
     const mag = herberekenProfiel(metHaakje, { naam: `${v.profiel.gebied.naam} (NH)` });
     assert.equal(mag.ok, true);
     assert.equal(mag.wijzigt, true);
+    assert.equal(mag.naambesluit, NAAMBESLUIT.OFFICIELE_SCHRIJFWIJZE);
+  });
+
+  test('een achtervoegsel ZONDER haakjes wordt ook niet weggenomen', () => {
+    /* ================================================================
+       DE REGRESSIETOETS VAN DEZE RONDE, EN HET GAT DAT ZIJ MEET.
+       ----------------------------------------------------------------
+       De grens stond tot 5 december 2026 op de inhoud van de HAAKJES:
+       `haakjes(bewaard).filter((h) => !haakjes(nieuw).includes(h))`.
+       Dat dekt 'Laren (NH.)' → 'Laren' en dekt niets zonder haakjes.
+       Gemeten met die oude proef:
+
+         'Bergen op Zoom'                → 'Bergen'   kwijt: [] OVERGENOMEN
+         'Nuenen, Gerwen en Nederwetten' → 'Nuenen'   kwijt: [] OVERGENOMEN
+         'Súdwest-Fryslân'               → 'Sudwest'  kwijt: [] OVERGENOMEN
+
+       Alle drie nemen een onderscheidend geografisch deel weg en alle
+       drie zouden stilzwijgend in een klantdocument zijn beland. §10
+       maakt geen uitzondering voor de schrijfwijze van het
+       achtervoegsel, dus de grens staat nu op de NAAMDELEN.
+       ================================================================ */
+    const v = eigenVoorraad();
+    const inv = metingenUitProfiel(v.profiel);
+    const basis = v.profiel.gebied.naam;
+    for (const [lang, kort] of [
+      [`${basis} op Zoom`, basis],
+      [`${basis}, Gerwen en Nederwetten`, basis],
+      [`${basis}-Fryslân`, basis],
+    ]) {
+      const gebouwd = maakGebiedsprofiel({
+        gebied: { ...v.profiel.gebied, naam: lang }, metingen: inv.metingen, peildatum: v.profiel.peildatum,
+      });
+      assert.equal(gebouwd.ok, true);
+      const r = herberekenProfiel(gebouwd.profiel, { naam: kort });
+      assert.equal(r.naambesluit, NAAMBESLUIT.ACHTERVOEGSEL_BEHOUDEN,
+        `'${lang}' → '${kort}' neemt een geografisch deel weg en hoort niet te worden overgenomen`);
+      assert.equal(r.wijzigt, false);
+      assert.equal(r.profiel.gebied.naam, lang, 'het profiel houdt de volledige naam');
+    }
+  });
+
+  test('`naamInkorting` scheidt een inkorting van een hernoeming, zonder woordenlijst', () => {
+    /* DE EIGENSCHAP: elk deel van de nieuwe naam zit in de oude EN de oude heeft
+       er een over. Een deel ERBIJ is geen inkorting maar een andere naam, en
+       daar gaat deze grens niet over — anders zou een herindeling worden
+       geweigerd. */
+    assert.equal(naamInkorting('Laren (NH.)', 'Laren').kort, true);
+    assert.equal(naamInkorting('Bergen op Zoom', 'Bergen').kort, true);
+    assert.equal(naamInkorting('Súdwest-Fryslân', 'Sudwest').kort, true, 'diakrieten mogen het verschil niet maken');
+    assert.equal(naamInkorting('Hengelo (O.)', 'Hengelo (O)').kort, false, 'dezelfde delen, andere schrijfwijze');
+    assert.equal(naamInkorting('Arnhem', 'Arnhem-Noord').kort, false, 'een deel erbij is een hernoeming');
+    assert.equal(naamInkorting('Arnhem', 'Arnhem (ketenproef)').kort, false,
+      'de ketenproef doopt om door toe te voegen; die mag niet worden geweigerd');
+    assert.deepEqual(naamdelen('Bergen op Zoom'), ['bergen', 'zoom'],
+      'verbindingswoorden zijn geen geografisch onderscheid');
+    assert.equal(naamInkorting('', 'Laren').kort, false, 'een lege naam is geen inkorting');
+    assert.equal(naamInkorting('Laren', '').kort, false);
   });
 
   test('de laag meldt per profiel waarom er niet is herberekend, en niet één zin voor alles', () => {

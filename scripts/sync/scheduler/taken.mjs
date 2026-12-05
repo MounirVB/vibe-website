@@ -450,6 +450,18 @@ export const PROJECTENREGISTER = 'scripts/projecten.json';
 export const REGELINGENREGISTER = 'data/subsidies/regelingen.json';
 export const PRIJSSTAFFELS = 'data/prijzen/prijsstaffels.json';
 export const TERREINENREGISTER = 'data/bewijs/bedrijventerreinen.json';
+/* HET IBIS-KENMERKENREGISTER IS EEN TWEEDE EN ANDER BESTAND dan het register
+   hierboven, en dat verschil is gemeten en niet aangenomen. `bedrijventerreinen
+   .json` draagt `features_in_bron` en wordt door taak `ibis_terreinen` onder
+   bron `rvo_subsidies` verefst; dit bestand draagt daarnaast `kanaal`,
+   `identificatie_per_terrein`, `geometrie` en `attributen_in_de_bron` — 37
+   attributen over 3.646 terreinen — en hangt in de graaf aan bron `ibis`.
+   Het wordt gelezen door `laadTerreinregister()` in
+   scripts/rapport/bedrijventerreinen/index.mjs, via de constante `KENMERKENPAD`
+   uit bron.mjs. Dát is de reden dat deze taak bestaat: die loader draagt een
+   terugval (`waarom_terugval`) voor het geval het bestand er niet is, dus er
+   valt werkelijk iets om wanneer dit register verouderd. */
+export const IBISKENMERKEN = 'data/bedrijventerreinen/ibis-kenmerken.json';
 
 /**
  * Validatie van het regelingenregister (KOOP/RVO).
@@ -669,6 +681,30 @@ export function taakregister({ echtOphalen = false } = {}) {
       ophaalwijze: OPHAALSOORT.BESTAND,
       valideren: valideerTerreinen,
     },
+    /* HET IBIS-KENMERKENREGISTER, EN WAAROM HET ER OP 5 DECEMBER 2026 BIJ IS
+       GEKOMEN. `aansluiting()` zette bron `ibis` op GEEN_AFNEMER met de grond
+       "1 register, maar geen module die ze leest". Die grond is nagemeten en
+       ONJUIST: de afnemervraag stond op de RAPPORTAGEMODULES van de graaf, en
+       `laadTerreinregister()` is geen rapportagemodule maar een gewone loader.
+       Hij leest dit bestand wel — `readFileSync` op `KENMERKENPAD` — en draagt
+       een terugval voor het geval het er niet staat. Onder §10 ("alle
+       operationele databronnen MET EEN DAADWERKELIJKE AFNEMER") is dit dus geen
+       ongebruikte bron maar een aan te sluiten bron, en dit is zijn taak.
+       GEEN NIEUWE VALIDATIE: `valideerTerreinen` keurt dit bestand zonder
+       aanpassing goed — gemeten 338 gemeenten, 3.646 terreinen, 2 peiljaren,
+       CC-0 — want beide registers dragen `per_gemeente`, `peiljaren`,
+       `licentie` en `gemeenten_met_terrein`. §1 verbiedt een nieuwe component
+       waar een bestaande volstaat. */
+    ibis_kenmerken: {
+      sleutel: 'ibis_kenmerken',
+      bron: 'ibis',
+      dataset: IBISKENMERKEN,
+      entiteiten: { pad: 'per_gemeente' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(IBISKENMERKEN),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerTerreinen,
+    },
   };
 }
 
@@ -802,7 +838,19 @@ export function aansluiting({ register, graaf = null, taken = null, omgeving = p
         + `(${datasets.length} dataset(s) in de graaf, waarvan ${eigenAfgeleiden.length} onze eigen `
         + 'gebiedsprofielen) en geen adapter; hoe hij wordt opgehaald is in deze repository niet gemeten';
     }
-    rijen.push({ bron: sleutel, naam: b.naam, stand, waarom, taaksleutels, modules: modules.length, datasets: datasets.length });
+    /* `registers` EN `eigen_afgeleiden` STAAN IN DE RIJ en niet alleen in de
+       grondtekst, want `naleving.mjs` heeft precies dit onderscheid nodig.
+       `datasets` alleen is daar onbruikbaar: `pdok_bag_wfs` draagt er 358 en
+       alle 358 zijn ONZE gebiedsprofielen die hem noemen, geen register van de
+       bron. Een naleving die op `datasets` test, zet die bron op NIET GEMETEN
+       terwijl zijn vier adapters gemeten zijn — dat is hier gebeurd voordat
+       deze twee velden bestonden. */
+    rijen.push({
+      bron: sleutel, naam: b.naam, stand, waarom, taaksleutels,
+      modules: modules.length, datasets: datasets.length,
+      registers: registers.length, eigen_afgeleiden: eigenAfgeleiden.length,
+      adapters: adapters.length,
+    });
   }
   const perStand = {};
   for (const r of rijen) perStand[r.stand] = (perStand[r.stand] || 0) + 1;
