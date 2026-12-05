@@ -25,7 +25,11 @@
    ========================================================================== */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+import { zonderCommentaar } from '../../qa/statisch.mjs';
 import {
   laadRegelingen, valideerRegister, valideerRegeling, beoordeelRegeling,
   beoordeelRegelingen, rolPast, scanSubsidiegaranties, SUBSIDIEGARANTIES,
@@ -35,6 +39,7 @@ import { subsidiesModule } from '../module-subsidies.mjs';
 import { scanVerbodenBeweringen } from '../wetgeving.mjs';
 import { MODULESTATUS, ROLLEN } from '../contracten.mjs';
 
+const HIER = dirname(fileURLToPath(import.meta.url));
 const PEILDATUM = '2026-12-05';
 
 const FEITEN = {
@@ -633,10 +638,19 @@ describe('SUB-01 · het blad draagt de zes regelingen werkelijk uit', () => {
     assert.ok(t.rijen.length >= 1);
   });
 
-  test('het blad gebruikt alleen bloksoorten die de renderer kent', () => {
-    const bekend = new Set(['tabel', 'kenmerken', 'voorbehoud', 'kpi', 'tekst', 'grafiek', 'figuur']);
+  test('het blad gebruikt alleen bloksoorten die de renderer WERKELIJK kent', () => {
+    /* DE LIJST KOMT UIT DE RENDERER EN NIET UIT DEZE TOETS. Een handmatige
+       witte lijst hier is een toets die zijn eigen aanname meet: hij blijft
+       groen op een bloksoort die de renderer nooit heeft gekend. De soorten
+       worden daarom uit de COMMENTAARVRIJE bron van render.mjs gelezen, zodat
+       een naam in een toelichting niet meetelt. */
+    const bron = zonderCommentaar(readFileSync(join(HIER, '..', 'render.mjs'), 'utf8'));
+    const bekend = new Set([...bron.matchAll(/soort\s*===\s*'([a-z_]+)'/g)].map((x) => x[1]));
+    assert.ok(bekend.size >= 3,
+      `${bekend.size} bloksoorten uit render.mjs gelezen; dan meet deze toets niets`);
     for (const b of [...m.blokken, ...(m.bijlage?.blokken || [])]) {
-      assert.ok(bekend.has(b.soort), `onbekende bloksoort: ${b.soort}`);
+      assert.ok(bekend.has(b.soort),
+        `bloksoort '${b.soort}' komt in render.mjs niet voor; bekend zijn: ${[...bekend].join(', ')}`);
     }
   });
 
