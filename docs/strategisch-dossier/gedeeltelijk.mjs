@@ -128,10 +128,17 @@ export const CLASSIFICATIE = {
     hoe_gemeten: 'scripts/rapport/test/net01-drie-afnemers.test.mjs, 14/14',
   },
   'INIT-01': {
-    reden: 'INTEGRATIE',
-    grond: 'de koppeling aan geografische entiteiten gaat via gemeentenaam en niet via de '
-      + 'entiteitenlaag; de laag bestaat, de aansluiting niet',
-    gemeten_in_deze_sessie: false,
+    reden: null,
+    grond: 'VERVALLEN op 5 december 2026: dit requirement staat sinds die dag op '
+      + 'LOKAAL_OPERATIONEEL. De aansluiting is gemaakt in '
+      + 'scripts/rapport/initiatieven-entiteiten.mjs; alle 10 initiatieven in het register krijgen '
+      + 'een EENDUIDIGE gebiedsentiteit (8x GM, 2x PV) en initiatievenVoor() vergelijkt op die '
+      + 'codes in plaats van op een naam. Onderweg is één echt defect gevonden en gerepareerd: een '
+      + 'meegegeven provincienaam ging vóór de provincie van de gemeentecode zelf, waardoor een '
+      + 'Noord-Hollandse regeling als treffer voor Rotterdam terugkwam.',
+    gemeten_in_deze_sessie: true,
+    hoe_gemeten: 'scripts/rapport/test/initiatieven-entiteitkoppeling.test.mjs, 42/42; met de '
+      + 'oude naamvergelijking tijdelijk teruggezet 39/42',
   },
   'SUB-01': {
     reden: 'IMPLEMENTATIE',

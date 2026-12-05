@@ -266,11 +266,37 @@ export const REQUIREMENTS = [
     id: 'INIT-01', herkomst: 'FC §19', prioriteit: PRIORITEIT.P2,
     beschrijving: 'Local Initiative Intelligence operationeel, gekoppeld aan geografische entiteiten en energieoplossingen',
     acceptatie: 'zes statuswaarden van aangekondigd tot beëindigd; geen fictieve betrokkenheid van Vibe',
-    implementatie: ['scripts/rapport/initiatieven.mjs', 'scripts/rapport/adapters/koop-sru.mjs'],
-    test: ['scripts/rapport/test/initiatieven.test.mjs'],
+    implementatie: [
+      'scripts/rapport/initiatieven.mjs',
+      'scripts/rapport/initiatieven-entiteiten.mjs',
+      'scripts/rapport/adapters/koop-sru.mjs',
+    ],
+    test: [
+      'scripts/rapport/test/initiatieven.test.mjs',
+      'scripts/rapport/test/initiatieven-entiteitkoppeling.test.mjs',
+    ],
     review: null,
-    afhankelijk: ['DATA-02'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'INITIATIEFSTATUS kent 8 waarden (de 6 gevraagde plus AFGEROND en ONBEKEND) en OPLOSSINGEN_PER_SOORT koppelt 11 oplossingen aan initiatiefsoorten; initiatieven.test.mjs meet de poorten. De koppeling aan geografische entiteiten gaat nog via gemeentenaam en niet via de entiteitenlaag',
+    afhankelijk: ['DATA-02'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'INITIATIEFSTATUS kent 8 waarden (de 6 gevraagde plus AFGEROND en ONBEKEND) en '
+      + 'OPLOSSINGEN_PER_SOORT koppelt 11 oplossingen aan initiatiefsoorten; initiatieven.test.mjs '
+      + 'meet de poorten. DE KOPPELING AAN DE ENTITEITENLAAG IS OP 5 DECEMBER 2026 GEMAAKT en het '
+      + 'bewijsveld zei tot die dag terecht dat zij via een gemeentenaam liep. '
+      + 'scripts/rapport/initiatieven-entiteiten.mjs sluit `gebieden/entiteiten.mjs` en '
+      + '`gebieden/resolutie.mjs` aan: alle 10 initiatieven in het register krijgen nu een '
+      + 'EENDUIDIGE gebiedsentiteit met een stabiele identificatie — 8x GM, 2x PV — in plaats van '
+      + 'een naam, en `initiatievenVoor()` vergelijkt op die codes. GEMETEN GROND VOOR DE '
+      + 'ZWAKKE SLEUTEL: over de 342 rijen van data/geo/gemeenten.json is er precies 1 botsing op '
+      + 'de kernnaam (Bergen → GM0373 PV27 en GM0893 PV31); de oude naam-Map gaf daar null. Met '
+      + 'het GEMETEN tweede recordveld `overheidwetgeving:provincienaam` wordt dat EENDUIDIG '
+      + 'GM0893, zonder dat veld blijft het MEERDUIDIG en wordt er NIET gekozen — de redactieregel '
+      + 'noemt dan beide kandidaten. ÉÉN ECHT DEFECT GEVONDEN EN GEREPAREERD: '
+      + "initiatievenVoor({ gemeentecode: '0599', provincie: 'Noord-Holland' }) gaf prb-2025-11430 "
+      + 'als TREFFER voor Rotterdam, want de meegegeven provincienaam ging vóór de provincie van de '
+      + 'gemeentecode zelf. Nu is de gemeentecode de sterke sleutel en wordt de tegenstrijdigheid '
+      + 'gemeld. REGRESSIEBEWIJS: met de oude vergelijking teruggezet 39/42 groen (3 rood), met de '
+      + 'reparatie 42/42 groen. De koppeling bereikt het document: het blad draagt een eigen '
+      + 'kenmerkblok met de identificatie per initiatief, en 1.804 van 1.804 toetsen in '
+      + 'scripts/rapport/test blijven groen.',
   },
   {
     id: 'SUB-01', herkomst: 'FC §20', prioriteit: PRIORITEIT.P2,

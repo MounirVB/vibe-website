@@ -108,8 +108,29 @@ export function initiatievenModule(feiten, ctx = {}) {
     ? uit.waarde.treffers
     : (Array.isArray(uit?.waarde) ? uit.waarde : []);
   const lijst = treffers
-    .map((t) => (t && typeof t === 'object' && t.initiatief ? { ...t.initiatief, _waarom: t.waarom } : t))
+    .map((t) => (t && typeof t === 'object' && t.initiatief
+      ? {
+        ...t.initiatief,
+        _waarom: t.waarom,
+        /* DE GEBIEDSENTITEIT REIST MEE TOT IN DE BIJLAGE (INIT-01). De
+           datalaag koppelt elk initiatief aan een entiteit met een stabiele
+           identificatie; zonder dit veld bleef die koppeling in de datalaag
+           hangen en zag een lezer alleen een gemeentenaam terug — precies de
+           zwakke sleutel die INIT-01 wegneemt. */
+        _gebiedsentiteit: t.gebiedsentiteit || null,
+        _relatie: t.relatie || null,
+      }
+      : t))
     .filter((i) => i && i.naam);
+
+  /* WAT DE KOPPELING NIET HEEFT KUNNEN VASTSTELLEN, en de tegenstrijdigheid in
+     de vraag zelf. Beide komen uit de datalaag; een module die ze niet leest,
+     maakt er stilte van. */
+  const zonderEntiteit = Array.isArray(uit?.waarde?.zonder_entiteit)
+    ? uit.waarde.zonder_entiteit
+    : (Array.isArray(uit?.zonder_entiteit) ? uit.zonder_entiteit : []);
+  const tegenstrijdigheid = uit?.waarde?.tegenstrijdigheid || uit?.tegenstrijdigheid || null;
+  const vraagGebied = uit?.waarde?.gebiedsentiteit || uit?.gebiedsentiteit || null;
 
   /* DE VERDENKING VAN EEN DUBBELING WERD BEREKEND EN WEGGEGOOID.
      `initiatievenVoor()` levert `mogelijke_dubbelingen` mee en zegt in zijn
@@ -196,6 +217,24 @@ export function initiatievenModule(feiten, ctx = {}) {
     });
   }
 
+  /* ======================= DE TEGENSTRIJDIGHEID IN DE VRAAG ================
+     De datalaag meldt het wanneer een vraag een gemeentecode en een provincie
+     draagt die niet bij elkaar horen; tot 5 december 2026 won de provincie en
+     kwam er een regeling uit een andere provincie op het blad. Deze module
+     stelt de vraag zelf uit één bron (`feiten.gemeente`), dus hij hoort hier
+     nooit te vuren — en precies daarom staat hij er: als hij ooit vuurt, is er
+     iets in `feiten.gemeente` zelf niet consistent, en dan is zwijgen de
+     slechtste uitkomst. */
+  if (tegenstrijdigheid) {
+    blokken.push({
+      soort: 'voorbehoud',
+      kop: 'Het gebied van deze selectie is niet eenduidig',
+      tekst:
+        `${tegenstrijdigheid.waarom} Wat hierboven staat, hoort bij de gemeente en niet bij de `
+        + 'genoemde provincie.',
+    });
+  }
+
   const bronnen = [...new Set(top.map((i) => i.bron?.naam).filter(Boolean))];
 
   return {
@@ -250,6 +289,54 @@ export function initiatievenModule(feiten, ctx = {}) {
          initiatief zonder relevante oplossingen krijgt geen rij 'geen', want
          dat zou als beoordeling lezen in plaats van als ontbrekende
          afleiding. */
+      /* ============ WAARAAN ELK INITIATIEF GEOGRAFISCH IS GEKOPPELD =========
+         INIT-01 vraagt een koppeling aan geografische ENTITEITEN. Die koppeling
+         zat tot 5 december 2026 in de datalaag en kwam in geen enkel document
+         terug: een lezer zag 'Medemblik' en kon niet zien dat er
+         `gemeente:GM0420` onder zat — en een naam is een zwakke sleutel, want
+         'Bergen' is er twee.
+
+         DIT IS GEEN VIJFDE KOLOM IN DE TABEL HIERBOVEN, en dat is een gemeten
+         keuze: met vijf kolommen brak 'gmb-2025-468361' na het koppelteken en
+         belandde '468361' alleen op een regel. Een eigen kenmerkblok houdt
+         beide heel.
+
+         DE NAAM UIT HET GEMEENTEREGISTER STAAT HIER NIET. data/geo/gemeenten.json
+         komt van de PDOK Locatieserver, die geen licentieverklaring draagt;
+         `platteEntiteit()` geeft dat door als `weergave_toegestaan: false`.
+         Wat hier staat is de IDENTIFICATIE, en die mag wel. */
+      ...(gesorteerd.some((i) => i._gebiedsentiteit) || zonderEntiteit.length
+        ? [{
+          soort: 'kenmerken',
+          kop: 'Waaraan deze initiatieven geografisch zijn gekoppeld',
+          regels: [
+            ...(vraagGebied ? [{
+              label: 'Het gevraagde gebied',
+              waarde: `${vraagGebied.soort} ${vraagGebied.identificatie}`,
+              herkomst: 'VASTGESTELD_FEIT',
+              bron: vraagGebied.bron || 'eigen gebiedsregister',
+            }] : []),
+            ...gesorteerd
+              .filter((i) => i._gebiedsentiteit)
+              .map((i) => ({
+                label: kortetitel(i.naam),
+                waarde: `${i._gebiedsentiteit.soort} ${i._gebiedsentiteit.identificatie}`
+                  + (i._gebiedsentiteit.ouder ? ` in ${i._gebiedsentiteit.ouder.identificatie}` : ''),
+                herkomst: i._gebiedsentiteit.herkomst || 'VASTGESTELD_FEIT',
+                bron: i._gebiedsentiteit.bron || 'eigen gebiedsregister',
+              })),
+            /* NIET GEKOPPELD IS EEN UITKOMST EN GEEN NUL. Een initiatief dat
+               niet aan een entiteit te koppelen was, staat hier met de reden —
+               stil weglaten zou de lijst completer laten lijken dan zij is. */
+            ...zonderEntiteit.map((z) => ({
+              label: `${z.sleutel} — niet gekoppeld`,
+              waarde: z.waarom,
+              herkomst: 'NIET_VASTGESTELD',
+              bron: 'eigen gebiedsregister',
+            })),
+          ],
+        }]
+        : []),
       ...(gesorteerd.some((i) => vervolgregels(i).length)
         ? [{
           soort: 'tabel',

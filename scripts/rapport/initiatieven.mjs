@@ -67,6 +67,14 @@ import { OPLOSSINGEN, HERKOMSTKLASSE } from './contracten.mjs';
 import { STATUS } from './bronnen.mjs';
 import { zoekBesluiten } from './adapters/koop-sru.mjs';
 import { BRONHOSTS } from '../authority/acm-besluiten.mjs';
+/* DE AANSLUITING OP DE ENTITEITENLAAG — INIT-01. Zie de kop van
+   `initiatieven-entiteiten.mjs` voor de gemeten grond: tot 5 december 2026
+   koppelde dit bestand aan een gebied via een NAAM, en de entiteitenlaag onder
+   `gebieden/` was niet aangesloten. */
+import {
+  gemeenteEntiteit, provincieEntiteit, entiteitVoorInitiatief, entiteitVoorVraag,
+  hoortBij, platteEntiteit, ZEKERHEID, RICHTING,
+} from './initiatieven-entiteiten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const INITIATIEVENPAD = join(HIER, '..', '..', 'data', 'initiatieven', 'initiatieven.json');
@@ -725,11 +733,52 @@ export function uitSruRecord(record, ctx = {}) {
   const brontekst = bronteksUit(record || {});
   const dekking = dekkingUit(record || {});
 
-  const g = gemeenteVoorNaam(dekking.niveau === 'GEMEENTE' ? dekking.gebied : null, {
-    organisatietype: record?.organisatietype,
-  });
+  /* ======================= DE KOPPELING AAN DE ENTITEITENLAAG (INIT-01) =====
+     HIER STOND `gemeenteVoorNaam()`, een Map van platte naam naar registerrij.
+     Die Map kan twee gemeenten met dezelfde kernnaam niet dragen en gaf voor
+     `ligtInGemeente: "Bergen"` een lege code met één redactieregel — terwijl
+     het record een TWEEDE gemeten veld draagt dat de botsing oplost:
+     `overheidwetgeving:provincienaam`.
+
+     `gemeenteEntiteit()` levert nu een gebiedsentiteit MET de zekerheid erbij.
+     De drie uitkomsten die hier iets veranderen:
+
+       EENDUIDIG   de code komt uit de entiteit (GM0893 → 0893) en de
+                   provincie staat als ouder vast
+       MEERDUIDIG  de code blijft leeg, maar de redactieregel NOEMT DE
+                   KANDIDATEN en zegt waarom er niet is gekozen
+       GEWEIGERD   de bron noemt de uitgever geen gemeente; dat was eerder een
+                   stille `null` en is nu een reden
+
+     Het verschil met de oude regel is dat een leeg codeveld nu altijd een
+     ONDERSCHEIDEN grond heeft. 'Deze naam bestaat niet' en 'deze naam bestaat
+     twee keer' sturen een redacteur naar een andere handeling. */
+  const koppeling = dekking.niveau === 'GEMEENTE'
+    ? gemeenteEntiteit({
+      naam: dekking.gebied,
+      organisatietype: record?.organisatietype || null,
+      provincienaam: record?.provincienaam || null,
+    })
+    : null;
+  const g = koppeling && koppeling.zekerheid === ZEKERHEID.EENDUIDIG
+    ? {
+      gemeentecode: koppeling.entiteit.identificatie.replace(/^GM/, ''),
+      naam: koppeling.entiteit.naam,
+    }
+    : null;
   if (dekking.niveau === 'GEMEENTE' && !g) {
-    redactie.push(`de gemeentenaam "${dekking.gebied}" staat niet in data/geo/gemeenten.json; de gemeentecode blijft leeg`);
+    if (koppeling?.zekerheid === ZEKERHEID.MEERDUIDIG) {
+      redactie.push(
+        `de gemeentenaam "${dekking.gebied}" past op ${koppeling.kandidaten.length} gemeenten `
+        + `(${koppeling.kandidaten.map((k) => `${k.naam} ${k.identificatie}`).join(', ')}); de `
+        + 'gemeentecode blijft leeg omdat er niet wordt gekozen. Stel hem met de hand vast aan de '
+        + 'hand van de publicatie, of vul `provincienaam` in het record aan',
+      );
+    } else if (koppeling?.zekerheid === ZEKERHEID.GEWEIGERD) {
+      redactie.push(`de gemeentecode blijft leeg: ${koppeling.waarom}`);
+    } else {
+      redactie.push(`de gemeentenaam "${dekking.gebied}" staat niet in data/geo/gemeenten.json; de gemeentecode blijft leeg`);
+    }
   }
   if (dekking.niveau === 'ONBEKEND') {
     redactie.push('de bron noemt geen organisatietype; stel de geografische dekking met de hand vast');
@@ -1504,11 +1553,19 @@ export function valideerRegister(reg, waar = 'het initiatievenregister', ctx = {
 
 /* ============================================================ DE SELECTIE */
 
-function provincieVanGemeente(code) {
-  for (const g of laadGemeenten().values()) {
-    if (g.gemeentecode === String(code)) return g.provincie;
-  }
-  return null;
+/**
+ * De provincie van een gemeente, nu via de entiteitenlaag.
+ *
+ * HIER STOND EEN LUS OVER `laadGemeenten().values()` — de naam-Map — die de
+ * provincieNAAM teruggaf. Een naam is de zwakke sleutel van INIT-01; de ouder
+ * van een gemeente-entiteit draagt de PV-code. Deze functie geeft daarom de
+ * entiteit terug en niet de naam, en de aanroepers vergelijken codes.
+ */
+function provincieEntiteitVanGemeente(code) {
+  const g = gemeenteEntiteit({ code });
+  if (g.zekerheid !== ZEKERHEID.EENDUIDIG || !g.entiteit?.ouder) return null;
+  const p = provincieEntiteit({ code: g.entiteit.ouder.identificatie });
+  return p.zekerheid === ZEKERHEID.EENDUIDIG ? p.entiteit : null;
 }
 
 /**
@@ -1611,9 +1668,24 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
     };
   }
 
-  const provincieVanVraag = provincie
-    || (gemeentecode ? provincieVanGemeente(gemeentecode) : null);
-  if (gemeentecode && !provincieVanVraag) {
+  /* ====================== HET GEVRAAGDE GEBIED IS NU EEN ENTITEIT ==========
+     HIER STOND:  provincie || (gemeentecode ? provincieVanGemeente(...) : null)
+
+     EN DAARIN ZAT EEN GEMETEN LEK. De meegegeven `provincie`-STRING ging vóór
+     de provincie van de gemeentecode zelf. Gemeten op 5 december 2026 met het
+     echte register: `initiatievenVoor({ gemeentecode: '0599', provincie:
+     'Noord-Holland' })` — Rotterdam ligt in Zuid-Holland — gaf
+     `prb-2025-11430` als TREFFER terug, met de tekst "dit geldt voor de hele
+     provincie Noord-Holland". Een Noord-Hollandse subsidieregeling in een
+     Rotterdamse rapportage, en elke regel apart juist.
+
+     DE GEMEENTECODE IS DE STERKE SLEUTEL EN WINT. De provincie van de vraag
+     komt vanaf nu uit de OUDER van de gemeente-entiteit en niet uit het
+     tweede argument. Een `provincie` die daarmee in tegenspraak is, wordt niet
+     stil overruled maar gemeld in `tegenstrijdigheid` — want een aanroeper die
+     twee gebieden door elkaar haalt, hoort dat te weten. */
+  const vraag = entiteitVoorVraag({ gemeentecode, provincie });
+  if (gemeentecode && vraag.zekerheid !== ZEKERHEID.EENDUIDIG) {
     /* Geen stille lege uitkomst: een onbekende gemeentecode is een fout bij de
        aanroeper, niet "er gebeurt daar niets". */
     return {
@@ -1624,9 +1696,43 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
     };
   }
 
+  const gemeenteVanVraag = gemeentecode ? vraag.entiteit : null;
+  const provincieVanVraagEntiteit = gemeentecode
+    ? provincieEntiteitVanGemeente(gemeentecode)
+    : (vraag.zekerheid === ZEKERHEID.EENDUIDIG && vraag.entiteit?.soort === 'provincie'
+      ? vraag.entiteit
+      : null);
+
+  /* DE TEGENSTRIJDIGHEID WORDT GEMELD EN NIET WEGGEPOETST. */
+  let tegenstrijdigheid = null;
+  if (gemeentecode && provincie && provincieVanVraagEntiteit) {
+    const meegegeven = provincieEntiteit({ naam: provincie });
+    if (meegegeven.zekerheid === ZEKERHEID.EENDUIDIG
+      && meegegeven.entiteit.identificatie !== provincieVanVraagEntiteit.identificatie) {
+      tegenstrijdigheid = {
+        waarom:
+          `de vraag noemt gemeente ${gemeenteVanVraag?.identificatie || gemeentecode}, die in `
+          + `${provincieVanVraagEntiteit.naam} (${provincieVanVraagEntiteit.identificatie}) ligt, `
+          + `én provincie "${provincie}" (${meegegeven.entiteit.identificatie}). De gemeentecode is `
+          + 'de sterke sleutel en die bepaalt het gebied; de meegegeven provincienaam is genegeerd.',
+        gemeente: platteEntiteit(gemeenteVanVraag),
+        provincie_uit_gemeente: platteEntiteit(provincieVanVraagEntiteit),
+        provincie_meegegeven: platteEntiteit(meegegeven.entiteit),
+      };
+    }
+  }
+
+  /* HET GEBIED WAARTEGEN WORDT VERGELEKEN. Bij een gemeentevraag is dat de
+     gemeente-entiteit; bij een provincievraag de provincie-entiteit. */
+  const vraagGebied = gemeenteVanVraag || provincieVanVraagEntiteit || null;
+
   const treffersUit = [];
   const nietVastgesteld = [];
   const eldersInProvincie = [];
+  /* Wat de koppeling aan de entiteitenlaag NIET heeft kunnen vaststellen.
+     Een initiatief zonder entiteit valt niet stil weg: hij staat hier met de
+     zekerheid en de reden uit `entiteitVoorInitiatief()`. */
+  const zonderEntiteit = [];
 
   for (const i of reg.initiatieven) {
     const niveau = i.geografische_dekking?.niveau;
@@ -1639,25 +1745,69 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
       continue;
     }
 
+    if (niveau === 'REGIO') {
+      nietVastgesteld.push({
+        sleutel: i.sleutel, niveau, gebied,
+        waarom: `er is geen register dat zegt welke gemeenten binnen "${gebied}" vallen`,
+      });
+      continue;
+    }
+
+    if (niveau !== 'GEMEENTE' && niveau !== 'TERREIN' && niveau !== 'PROVINCIE' && niveau !== 'LANDELIJK') {
+      nietVastgesteld.push({
+        sleutel: i.sleutel, niveau: niveau || null, gebied,
+        waarom: 'de dekking van dit initiatief is onbekend, dus het is niet aan een gebied toe te wijzen',
+      });
+      continue;
+    }
+
+    /* ======================= DE VERGELIJKING OP ENTITEITEN ================
+       `hoortBij()` vraagt BEIDE richtingen aan `relatie()` uit de
+       entiteitenlaag, en levert welke van de drie treffers het is:
+       ZELFDE, INITIATIEF_IN_VRAAG of VRAAG_IN_INITIATIEF. Wat hier op de
+       NAAM werd vergeleken, wordt nu op GM- en PV-codes vergeleken. */
+    const ke = entiteitVoorInitiatief(i);
+    if (ke.zekerheid !== ZEKERHEID.EENDUIDIG) {
+      zonderEntiteit.push({
+        sleutel: i.sleutel, niveau: niveau || null, gebied,
+        zekerheid: ke.zekerheid,
+        waarom: `dit initiatief is niet aan een gebiedsentiteit te koppelen: ${ke.waarom}`,
+      });
+      continue;
+    }
+    const entiteit = ke.entiteit;
+    const uitkomst = hoortBij(entiteit, vraagGebied);
+
     if (niveau === 'GEMEENTE' || niveau === 'TERREIN') {
-      const zelfdeGemeente = gemeentecode && i.locatie?.gemeentecode === String(gemeentecode);
-      const inProvincie = provincie && i.locatie?.gemeentecode
-        && provincieVanGemeente(i.locatie.gemeentecode) === provincie;
-      if (zelfdeGemeente) {
+      if (uitkomst.richting === RICHTING.ZELFDE) {
         treffersUit.push({
           sleutel: i.sleutel, niveau,
           waarom: `de bekendmaking is van gemeente ${i.locatie.gemeentenaam}`,
+          gebiedsentiteit: platteEntiteit(entiteit),
+          relatie: uitkomst.richting,
           initiatief: i,
         });
-      } else if (inProvincie) {
-        /* DE GEMEENTEVRAAG WEEGT ZWAARDER DAN DE PROVINCIE ERBIJ. Is er een
-           gemeentecode gevraagd, dan is DAT het gebied; een bekendmaking van
-           de gemeente ernaast is geen antwoord op "wat speelt hier". Hij gaat
-           in een eigen lijst en niet in `treffers`, zodat geen tellende of
-           renderende laag hem per ongeluk als lokaal gegeven kan opvoeren. */
+        continue;
+      }
+      /* DE GEMEENTEVRAAG WEEGT ZWAARDER DAN DE PROVINCIE ERBIJ. Is er een
+         gemeentecode gevraagd, dan is DAT het gebied; een bekendmaking van
+         de gemeente ernaast is geen antwoord op "wat speelt hier". Hij gaat
+         in een eigen lijst en niet in `treffers`, zodat geen tellende of
+         renderende laag hem per ongeluk als lokaal gegeven kan opvoeren.
+
+         DE PROVINCIE KOMT NU UIT DE OUDER VAN DE ENTITEIT. `entiteit.ouder`
+         is de PV-code uit het register; die vergelijking kan niet op een
+         spelling misgaan. */
+      const zelfdeProvincie = provincieVanVraagEntiteit
+        && entiteit.ouder?.identificatie === provincieVanVraagEntiteit.identificatie;
+      if (zelfdeProvincie) {
         const regel = {
           sleutel: i.sleutel, niveau,
-          waarom: `de bekendmaking is van gemeente ${i.locatie.gemeentenaam} binnen ${provincie}`,
+          waarom:
+            `de bekendmaking is van gemeente ${i.locatie.gemeentenaam} binnen `
+            + `${provincieVanVraagEntiteit.naam}`,
+          gebiedsentiteit: platteEntiteit(entiteit),
+          relatie: RICHTING.INITIATIEF_IN_VRAAG,
           initiatief: i,
         };
         if (gemeentecode) eldersInProvincie.push(regel);
@@ -1667,40 +1817,33 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
     }
 
     if (niveau === 'PROVINCIE') {
-      if (provincieVanVraag && plat(gebied || '') === plat(provincieVanVraag)) {
+      if (uitkomst.treffer) {
         treffersUit.push({
           sleutel: i.sleutel, niveau,
           /* DE FORMULERING IS HIER HET PRODUCT. "geldt voor de hele provincie"
              is het verschil tussen een lezer die denkt dat er iets om de hoek
              gebeurt en een lezer die weet dat hij in een regeling past. */
           waarom: `dit geldt voor de hele provincie ${gebied} en niet voor deze plek in het bijzonder`,
+          gebiedsentiteit: platteEntiteit(entiteit),
+          relatie: uitkomst.richting,
           initiatief: i,
         });
       }
       continue;
     }
 
-    if (niveau === 'LANDELIJK') {
+    /* LANDELIJK. `relatie()` geeft voor elk gebied LIGT_IN tegenover het land,
+       dus dit blijft een treffer bij elke vraag — maar nu omdat de
+       entiteitenlaag dat zegt en niet omdat de lus het overslaat. */
+    if (uitkomst.treffer) {
       treffersUit.push({
         sleutel: i.sleutel, niveau,
         waarom: 'dit geldt landelijk en niet voor deze plek in het bijzonder',
+        gebiedsentiteit: platteEntiteit(entiteit),
+        relatie: uitkomst.richting,
         initiatief: i,
       });
-      continue;
     }
-
-    if (niveau === 'REGIO') {
-      nietVastgesteld.push({
-        sleutel: i.sleutel, niveau, gebied,
-        waarom: `er is geen register dat zegt welke gemeenten binnen "${gebied}" vallen`,
-      });
-      continue;
-    }
-
-    nietVastgesteld.push({
-      sleutel: i.sleutel, niveau: niveau || null, gebied,
-      waarom: 'de dekking van dit initiatief is onbekend, dus het is niet aan een gebied toe te wijzen',
-    });
   }
 
   const perStatus = {};
@@ -1713,6 +1856,9 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
       herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT, opgehaald: vandaag(),
       niet_vastgesteld: nietVastgesteld,
       elders_in_provincie: eldersInProvincie,
+      zonder_entiteit: zonderEntiteit,
+      gebiedsentiteit: platteEntiteit(vraagGebied),
+      tegenstrijdigheid,
       /* EEN LEGE UITKOMST IS GEEN UITSPRAAK OVER HET GEBIED. Het register bevat
          wat wij hebben gemeten, en dat is niet alles wat er is bekendgemaakt. */
       waarom:
@@ -1738,6 +1884,15 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
          kop van deze functie: bij een gemeentevraag staan hier de
          bekendmakingen van ANDERE gemeenten in dezelfde provincie. */
       elders_in_provincie: eldersInProvincie,
+      /* DE ENTITEIT VAN HET GEVRAAGDE GEBIED, zodat een lezende laag de
+         identiteit kan noemen waartegen is vergeleken — `gemeente:GM0420` en
+         niet 'Medemblik'. */
+      gebiedsentiteit: platteEntiteit(vraagGebied),
+      /* Initiatieven die NIET aan een entiteit te koppelen waren, met de
+         zekerheid en de reden. Een lege lijst is schoon; een gevulde lijst is
+         werk voor een mens en geen nul. */
+      zonder_entiteit: zonderEntiteit,
+      tegenstrijdigheid,
     },
     gevraagd,
     bron: 'Initiatievenregister (eigen register uit officiële bekendmakingen)',
@@ -1745,6 +1900,9 @@ export function initiatievenVoor({ gemeentecode = null, provincie = null, terrei
     opgehaald: vandaag(),
     niet_vastgesteld: nietVastgesteld,
     elders_in_provincie: eldersInProvincie,
+    zonder_entiteit: zonderEntiteit,
+    gebiedsentiteit: platteEntiteit(vraagGebied),
+    tegenstrijdigheid,
     voorbehoud:
       'Elk initiatief hier is een publicatie van een andere organisatie. De status volgt uit de '
       + 'woorden van die publicatie en niet uit navraag; `status_bewijs` zegt per initiatief op '
