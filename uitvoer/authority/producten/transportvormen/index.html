@@ -16,17 +16,27 @@
  "name": "Monitor alternatieve transportmogelijkheden — 39 vormen bij 7 netbeheerders",
  "description": "Per transportvorm en per netbeheerder: status, voorwaarde, benodigde gegevens en de datum waarop de pagina van de netbeheerder is gelezen. 39 vormen, gemeten op 2026-11-30.",
  "inLanguage": "nl",
- "dateModified": "2026-12-03",
- "temporalCoverage": "2026-12-03",
+ "dateModified": "2026-12-05",
  "creator": {
   "@type": "Organization",
   "name": "Vibe Energy"
  },
  "citation": [
-  "transportvormenregister",
-  "netbeheerder_register",
-  "cbs_gebiedsindelingen"
- ]
+  {
+   "@type": "CreativeWork",
+   "name": "Transportvormen en flexibiliteitsprogramma's van de Nederlandse netbeheerders"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "CBS Gebiedsindelingen — CC BY 4.0",
+   "license": "https://creativecommons.org/licenses/by/4.0/deed.nl"
+  }
+ ],
+ "temporalCoverage": "2026-11-30/2026-12-05"
 }</script>
 <style>
   :root { color-scheme: light dark; --rand: #d8d8d8; --zacht: #666; --staaf: #1d6f42; }
@@ -58,6 +68,9 @@
   .staaf { background: var(--staaf); height: .7rem; border-radius: .2rem; display: block; }
   ul { padding-left: 1.2rem; } li { margin: .3rem 0; }
   ul.kaal { list-style: none; padding-left: 0; }
+  ul.handelingen { list-style: none; padding-left: 0; }
+  ul.handelingen li { margin: .5rem 0; }
+  ul.handelingen a { font-weight: 700; }
   a { word-break: break-word; }
   .quote { color: var(--zacht); border-left: 2px solid var(--rand); padding-left: .7rem; margin: .4rem 0; }
   .gaten li { color: var(--zacht); }
@@ -71,7 +84,7 @@
 Dit product is niet gepubliceerd en niet verzonden. Stand: INTERN.</p>
 <h1>Monitor alternatieve transportmogelijkheden</h1>
 <p class="onder">Wat een onderneming kan aanvragen wanneer er geen gewone transportcapaciteit is — per vorm, per netbeheerder, met de voorwaarde die de netbeheerder zelf publiceert.</p>
-<p class="onder">Peildatum 2026-12-03.</p>
+<p class="onder">Peildatum 2026-12-05.</p>
 <h2>Kerncijfers</h2>
 <div class="cijfers">
   <div class="cijfer">
@@ -105,20 +118,20 @@ Dit product is niet gepubliceerd en niet verzonden. Stand: INTERN.</p>
   <div class="cijfer">
     <div class="titel">Gemeenten waarover de gebiedstoets is gedraaid</div>
     <div class="waarde">342 gemeenten</div>
-    <div class="bron">Bron: CBS Gebiedsindelingen (data/geo/gemeenten.json) en het netbeheerderregister · gemeten 2026-12-03 · 10 daarvan leveren geen aanwijsbare netbeheerder op · herkomst AFGELEID</div>
+    <div class="bron">Bron: CBS Gebiedsindelingen (data/geo/gemeenten.json) en het netbeheerderregister · gemeten 2026-12-05 · 10 daarvan leveren geen aanwijsbare netbeheerder op · herkomst AFGELEID</div>
     <div class="letop">Let op: Voor 10 van de 342 gemeenten wijst het bewijsregister geen netbeheerder aan die als DE netbeheerder genoemd mag worden (zekerheid VERDEELD). Die gemeenten tellen bij geen enkele vorm mee. Dat is een onbepaalbaarheid en geen nul.</div>
     
   </div>
   <div class="cijfer">
     <div class="titel">Vormen waarvan de meting of de brondatum te oud is</div>
     <div class="waarde">3 vormen</div>
-    <div class="bron">Bron: Eigen beoordeling van Vibe Energy op de ophaaldata in het register · gemeten 2026-12-03 · grenzen: 180 dagen sinds de laatste ophaling, 365 dagen voor de datum op de bron zelf · herkomst AFGELEID</div>
+    <div class="bron">Bron: Eigen beoordeling van Vibe Energy op de ophaaldata in het register · gemeten 2026-12-05 · grenzen: 180 dagen sinds de laatste ophaling, 365 dagen voor de datum op de bron zelf · herkomst AFGELEID</div>
     
     
   </div>
 </div>
 <h2>Actualiteit</h2>
-<p>Elke vorm draagt de datum waarop zijn pagina is opgehaald. Op 2026-12-03 zijn 3 van de 39 vormen verouderd volgens de grenzen van 180 dagen (ophaling) en 365 dagen (datum op de bron zelf). Die twee grenzen zijn een keuze van Vibe Energy: netbeheerders publiceren geen actualiteitsbelofte.</p>
+<p>Elke vorm draagt de datum waarop zijn pagina is opgehaald. Op 2026-12-05 zijn 3 van de 39 vormen verouderd volgens de grenzen van 180 dagen (ophaling) en 365 dagen (datum op de bron zelf). Die twee grenzen zijn een keuze van Vibe Energy: netbeheerders publiceren geen actualiteitsbelofte.</p>
 <p class="onder">Verouderd: blokstroom_coteq (OUDE_BRON); raamcontract_csp_landelijk (OUDE_BRON); reststroom_coteq (OUDE_BRON)</p>
 <h2>Grafieken</h2>
 <h3>Vormen per status</h3>
@@ -283,12 +296,18 @@ Dit product is niet gepubliceerd en niet verzonden. Stand: INTERN.</p>
 <ul class="kaal"><li class="credit">Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0.</li><li class="credit">CBS Gebiedsindelingen — CC BY 4.0</li></ul>
 <h2>Wat Vibe Energy hiermee doet</h2>
 <p>Vibe Energy zoekt per locatie uit welke van deze vormen aantoonbaar van toepassing is, welke gegevens de netbeheerder daarvoor vraagt en wat er technisch nodig is om eraan te kunnen meedoen.</p>
+<ul class="handelingen">
+  <li><a href="/netcongestie.html">Netcongestie en de vormen die er naast bestaan</a> — de pagina op de website over congestie en de routes eromheen</li>
+  <li><a href="/aanvraag/index.html">Laten uitzoeken welke vorm hier van toepassing is</a> — de aanvraagreis van Vibe Energy; geen capaciteit en geen vergoeding wordt beloofd</li>
+</ul>
 <p class="onder">Waarom deze belofte waargemaakt kan worden: Die belofte rust op dit register: per vorm staat er wat de netbeheerder eist en welke gegevens een klant moet aanleveren. Er wordt geen capaciteit en geen vergoeding beloofd.</p>
 <h2>Verder in deze reeks</h2>
 <ul>
   <li><a href="../index.html">Alle informatieproducten</a> — de overzichtspagina</li>
   <li><a href="../gemeentelijke-energieprofielen/index.html">Gemeentelijke energieprofielen</a> — Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.</li>
   <li><a href="../subsidie-en-wetgevingsmonitor/index.html">Subsidie- en wetgevingsmonitor</a> — Wat een regeling eist, met het artikel en de toestandsdatum erbij — en welke subsidiebedragen er op de meetdatum gepubliceerd stonden.</li>
+  <li><a href="../wetgevingsmonitor/index.html">Wetgevingsmonitor</a> — Wat een wettelijke verplichting eist, met de regeling, het artikel en de toestandsdatum van de versie die wij hebben gelezen. Zonder subsidiebedragen, en daarom met een andere rechtspositie dan de gecombineerde monitor.</li>
+  <li><a href="../collectieve-energieprojecten/index.html">Monitor collectieve energieprojecten</a> — Openbaar bekendgemaakte energy hubs, warmteprogramma&#39;s en regionale programma&#39;s van ANDERE organisaties, afgeleid uit officiële bekendmakingen. Een steekproef met de noemer erbij, geen landelijk register.</li>
   <li><a href="../netcongestiemonitor/index.html">Netcongestiemonitor (technisch voorbereid, niet gevuld)</a> — De vorm, de velden, de kanalen en de poort — zonder één waarde uit de bron. Dit product bestaat om te laten zien wat er klaarstaat en waarom het dicht blijft.</li>
 </ul>
 <footer><div class="voorbehoud"><p>Dit is geen aanvraag en geen toezegging. Wat hier staat, is wat een netbeheerder op zijn eigen pagina publiceert, met de datum waarop wij die pagina hebben gelezen.</p><p>Dit is een landelijke regeling. Landelijk is GEEN lokale beschikbaarheid: hieruit volgt niet dat er op dit adres transportcapaciteit of een vergoeding te krijgen is.</p><p>Een status in dit product gaat over het aanbod van de netbeheerder. Of een vorm op een afzonderlijke aansluiting kan, beslist de netbeheerder op de aanvraag — vaak per transformatorstation, en die koppeling staat niet in dit register.</p></div>
