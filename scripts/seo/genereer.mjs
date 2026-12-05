@@ -16,6 +16,23 @@ import { HOST, href, url, bestand, routeGemeente, routeGemeenteFamilie, routePro
 import { conversieVoor, PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot} from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor } from './lib/beeld.mjs';
+/* ============================================================================
+   SEO-03 — DE GENERATOR LEEST DE GEBIEDSPROFIELEN
+   ----------------------------------------------------------------------------
+   GEMETEN OP 5 DECEMBER 2026 met `zonderCommentaar()` en `zonderTekenreeksen()`
+   over de CODE van dit bestand: 'gebiedsprofielen' kwam er niet in voor, en
+   ook niet in bouw-routes.mjs, lib/regio-inhoud.mjs of genereer-nationaal.mjs.
+   De 342 vooraf berekende profielen hadden dus geen enkele afnemer in de
+   generator; de lokale gegevens per pagina kwamen uit de bewijsregisters.
+
+   Deze import is die aansluiting. De PROJECTIE wordt niet hier gemaakt — zie
+   de kop van lib/gebiedsprofiel.mjs voor de twee poorten die `voorSeo()` in de
+   profielenlaag al draagt en die een eigen projectie hier zou missen.
+   ========================================================================== */
+import {
+  profielVoor, profielProse, profielLead, bouwjaarRijen, bouwjaarNoot,
+  samenstellingRegel,
+} from './lib/gebiedsprofiel.mjs';
 
 /* ------------------------------------------------------------- regiohero
    Elke regiopagina had een tekstopening zonder beeld. Een gemeente MET een
@@ -162,6 +179,24 @@ const famOp = new Map(opl.families.map((f) => [f.slug, f]));
 
 /* Bronverwijzingen, één keer gedefinieerd zodat elke pagina dezelfde bron en
    datum noemt. */
+/* DE JAARGANG VAN DE GEBIEDSPROFIELEN, en zij komt uit de INDEX en niet uit de
+   klok. De bestanden heten `GM0202@2026.json`; wie hier `getFullYear()` zet,
+   leest op 1 januari 2027 geen enkel profiel meer en de secties verdwijnen dan
+   stil van 342 pagina's. De index zegt welke jaargang er werkelijk ligt. */
+const PROFIELJAAR = (() => {
+  try {
+    const idx = lees('data', 'gebiedsprofielen', 'index.json');
+    const jaren = [...new Set((idx.profielen || [])
+      .filter((r) => r.soort === 'gemeente' && r.jaargang)
+      .map((r) => Number(r.jaargang)))].sort((a, b) => b - a);
+    return jaren[0] || null;
+  } catch {
+    /* Geen index is geen jaargang. `profielVoor()` geeft dan `ok: false` met
+       de reden en de secties vervallen — met een reden, niet stil. */
+    return null;
+  }
+})();
+
 const BRON = {
   vestigingen: { naam: `CBS, tabel ${'81575NED'} — vestigingen van bedrijven per gemeente`, url: 'https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table', datum: vestBron.bron_datum },
   /* De URL komt UIT HET REGISTER dat de licentie vastlegt, niet uit een
@@ -651,6 +686,15 @@ function bouwProvincie(p) {
      een provincie is iets anders dan die van elk van haar gemeenten. */
   const provProfiel = provincieProfiel(alleGem);
 
+  /* SEO-03: het SAMENGESTELDE gebiedsprofiel van deze provincie. Het bestaat
+     sinds `--samenstellen`; stond het er niet, dan is `ok: false` met de reden
+     en vervalt de sectie. De bouwjaarverdeling zit er NIET in — een verdeling
+     wordt niet opgeteld, want zodra één gemeente een restpost mist, schuift
+     het verschil stil in de som (zie voegProfielenSamen in profiel.mjs). */
+  const gebiedsprofiel = profielVoor({
+    soort: 'provincie', identificatie: p.provinciecode, jaargang: PROFIELJAAR,
+  });
+
   /* DE DODE ALIASREGEL, NU AANGESLOTEN.
      Deze variabele bestond al sinds de funderingscommit en werd nergens
      gebruikt: `naam` werd berekend en daarna weggegooid, waardoor 'Friesland'
@@ -738,6 +782,23 @@ function bouwProvincie(p) {
           lead: 'Opgeteld uit de gemeenten en afgezet tegen het landelijke beeld.',
           prose: bedrijfstakProfielBlok(p.naam, provProfiel, BRON.bedrijfstakken),
           variant: 've-sec--sunken ve-sec--line-y',
+        })
+      : '',
+    /* SEO-03 · DE PANDVOORRAAD UIT HET PROVINCIEPROFIEL.
+       Dit is een SAMENGESTELD profiel: een som over de gemeenteprofielen van
+       deze provincie, gebouwd door
+       scripts/rapport/gebiedsprofielen/samenstelling.mjs. Loopt die som niet
+       over alle gemeenten die de provincie raken, dan zegt
+       `samenstellingRegel()` dat erbij — dan zijn de getallen een ondergrens.
+       Gemeten voor de twaalf provincies: 342 van de 342 gemeenten zitten erin,
+       dus die regel is er vandaag leeg. */
+    gebiedsprofiel.ok
+      ? tekstsectie({
+          id: 'pandvoorraad',
+          kop: `Wat staat er in ${esc(p.naam)}?`,
+          lead: profielLead(gebiedsprofiel),
+          prose: profielProse(p.naam, gebiedsprofiel) + samenstellingRegel(gebiedsprofiel),
+          variant: 've-sec--paper ve-sec--line-y',
         })
       : '',
     /* Zelfde ingreep als op de gemeentepagina's: de langste tekstsectie van de
@@ -1002,6 +1063,12 @@ function bouwGemeente(g) {
   const bw = bewijsVanGemeente(g.gemeentecode);
   const fams = familiesVanGemeente(g);
   const buren = gemeentenMetPagina(p).filter((x) => x.g.gemeentecode !== g.gemeentecode);
+  /* SEO-03: het vooraf berekende gebiedsprofiel van déze gemeente. De jaargang
+     is die van de profielmap (`GM0202@2026.json`); staat er geen profiel voor
+     dit jaar, dan is `ok: false` met de reden en vervalt de sectie. */
+  const gebiedsprofiel = profielVoor({
+    soort: 'gemeente', identificatie: `GM${g.gemeentecode}`, jaargang: PROFIELJAAR,
+  });
 
   const segmenten = [...new Set(bw.projecten.map((x) => x.segment))];
   const sectoren = [...new Set(bw.projecten.map((x) => x.sector).filter(Boolean))];
@@ -1215,6 +1282,34 @@ function bouwGemeente(g) {
         terreinenAlinea(g.naam, bw.terreinen, BRON.terreinen) +
         netbeheerderAlinea(g.naam, bw.netbeheerder, BRON.netbeheer),
     }),
+    /* ======================================================================
+       SEO-03 · DE PANDVOORRAAD UIT HET GEBIEDSPROFIEL
+       ----------------------------------------------------------------------
+       Dit zijn de UNIEKE LOKALE GEGEVENS die §23 vraagt, en zij komen uit de
+       geografische database van §14 en §16 en niet uit een sjabloon met een
+       ingevulde plaatsnaam: een pandtelling, een bouwjaarverdeling over zes
+       klassen en het opgestelde zonvermogen, elk met zijn eigen bron en
+       peildatum.
+
+       GEEN PROFIEL IS GEEN LEGE SECTIE. `profielVoor()` geeft `ok: false` met
+       de reden, en dan vervallen beide blokken hieronder. Een sectie met
+       nullen zou beweren dat er in dit gebied geen panden staan. */
+    gebiedsprofiel.ok
+      ? tekstsectie({
+          id: 'pandvoorraad',
+          kop: `Wat staat er in ${esc(g.naam)}?`,
+          lead: profielLead(gebiedsprofiel),
+          prose: profielProse(g.naam, gebiedsprofiel) + samenstellingRegel(gebiedsprofiel),
+          variant: 've-sec--paper ve-sec--line-y',
+        })
+      : '',
+    bouwjaarRijen(gebiedsprofiel).length
+      ? specs({
+          kop: `De panden in ${esc(g.naam)} per bouwjaarklasse`,
+          rijen: bouwjaarRijen(gebiedsprofiel),
+          noot: bouwjaarNoot(gebiedsprofiel),
+        })
+      : '',
     tekstsectie({
       kop: `Is er transportcapaciteit in ${esc(g.naam)}?`,
       prose: congestieKort(g.naam, href),

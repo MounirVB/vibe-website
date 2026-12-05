@@ -840,6 +840,51 @@ export function voorSeo(profiel) {
     toegestaan.push({
       sleutel, titel: v.titel, waarde: v.waarde, eenheid: v.eenheid,
       dekking: v.dekking, bron: v.bron, credit: r.credit || null, peildatum: v.peildatum,
+      /* DE METHODE GAAT MEE, EN DAT IS GEEN NETTIGHEID.
+                                                                     ·
+         GEMETEN GEVOLG VAN HAAR AFWEZIGHEID. `zonAlinea()` in
+         scripts/seo/lib/gebiedsprofiel.mjs leest de methode om te bepalen of
+         het vermogen op VELDEN uit het getal is afgetrokken: 102 van de 342
+         profielen dragen "post E007161 minus A050178" en 240 niet. Zonder dit
+         veld was `methode` daar `undefined`, en schreef ELKE pagina de
+         240-variant op — ook de 102 waar het veldvermogen wél was
+         afgetrokken. Een toets vond dat op de provincie Groningen.
+                                                                     ·
+         EN §25 VRAAGT HAAR OOK. "Transparante methodologie" op een openbare
+         pagina kan niet bestaan zonder de bewerking per getal. De methode
+         beschrijft HOE een getal is bepaald en voegt geen gegeven toe; zij
+         staat achter dezelfde twee rechtenpoorten als het getal zelf. */
+      methode: v.methode,
+      /* ====================================================================
+         DE POSTEN VAN EEN VERDELING REIZEN MEE, EN DAT WAS EEN GAT
+         --------------------------------------------------------------------
+         Deze lus gaf `waarde` door en liet `posten` vallen. Voor een telling
+         is dat hetzelfde, maar `bouwjaar_klassen` en `gebruiksdoel_posten`
+         ZIJN een verdeling: hun `waarde` is alleen het gedateerde totaal, en
+         de zes klassen eronder zijn het gegeven.
+
+         GEMETEN GEVOLG. §23 vraagt "unieke lokale gegevens per pagina", en de
+         rijkste unieke gegevens die een gebiedsprofiel draagt, zijn juist die
+         klassen: Arnhem heeft 20.152 panden van vóór 1945 en 13.098 van 2015
+         of later, en die verhouding is per gemeente anders. Met alleen
+         `waarde` kon een openbare pagina er niets anders mee doen dan "93.196
+         panden met een bouwjaar" — een getal dat op 342 pagina's dezelfde zin
+         oplevert.
+
+         DE RECHTEN ZIJN DEZELFDE. Een post is geen nieuw gegeven maar een
+         onderdeel van hetzelfde veld; hij komt uit dezelfde bron, is al door
+         dezelfde twee poorten gegaan en draagt dezelfde peildatum.
+         `sluit` gaat mee omdat een verdeling die NIET sluit, niet als
+         volledige indeling mag worden gepresenteerd.
+         ==================================================================== */
+      ...(Array.isArray(v.posten)
+        ? {
+          posten: v.posten.map((p) => ({ label: p.label, aantal: p.aantal })),
+          som_posten: v.som_posten ?? null,
+          sluit: v.sluit ?? null,
+        }
+        : {}),
+      let_op: v.let_op || null,
     });
   }
 
