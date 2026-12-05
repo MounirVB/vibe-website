@@ -67,6 +67,9 @@ const { maakNiveauRoutes } = await import(join(WORTEL, 'api', 'rapport', 'intern
    in api/adapters/crm.js: rijen tellen is niet hetzelfde als bevestigde leads
    tellen, en vier lezers deden dat eerste. */
 const { telBevestigd } = await import(join(WORTEL, 'api', 'adapters', 'crm.js'));
+/* DE FOUTMUUR KOMT UIT DE BRON. Zie de toelichting onderaan dit bestand: hier
+   stond een eigen exemplaar, en `api/server.js` had er geen. */
+const { foutmuur } = await import(join(WORTEL, 'api', 'rapport', 'foutmuur.js'));
 
 const app = express();
 app.disable('x-powered-by');
@@ -199,14 +202,18 @@ app.use((_req, res) => res.status(404).type('html').send('<h1>404</h1>'));
 
 /* Het laatste vangnet. De routers vangen hun eigen fouten af; dit vangt wat
    daarbuiten valt — en vooral: het vervangt de standaardpagina van express,
-   die een stacktrace met absolute paden afdrukt. */
-// eslint-disable-next-line no-unused-vars
-app.use((fout, _req, res, _next) => {
-  console.error('[fout]', fout?.message || fout);
-  if (res.headersSent) return;
-  const status = fout?.status && fout.status >= 400 && fout.status < 500 ? fout.status : 500;
-  res.status(status).json({ ok: false, fout: 'onverwacht', waarom: 'het verzoek kon niet worden afgehandeld' });
-});
+   die een stacktrace met absolute paden afdrukt.
+
+   HIER STOND EEN EIGEN EXEMPLAAR, en dat was de helft van een gemeten gat:
+   deze server droeg het vangnet wél en `api/server.js` — de server die de
+   publieke routes van §47 draagt — niet. Een tweede implementatie naast een
+   bestaande wordt de zwakste; hier was het de ONTBREKENDE tweede die de
+   productieserver een stacktrace liet afdrukken. De muur staat nu één keer in
+   `api/rapport/foutmuur.js` en wordt door beide servers hergebruikt, zodat
+   een verbetering aan de een niet langs de ander heen kan. */
+app.use(foutmuur({
+  log: (bericht, ctx) => console.error(`[foutmuur] ${bericht}`, JSON.stringify(ctx)),
+}));
 
 const server = app.listen(POORT, '127.0.0.1', () => {
   const p = server.address().port;

@@ -99,6 +99,43 @@ function mapVoor(id) {
   return join(WORTEL, id);
 }
 
+/* ============================================================================
+   EEN LEESVRAAG OVER EEN ONMOGELIJK ID IS "BESTAAT NIET", GEEN UITZONDERING
+   ----------------------------------------------------------------------------
+   GEMETEN GAT, 5 december 2026, op de echte `api/server.js`:
+
+     GET /r/<id-van-4-tekens>?t=…&s=<geldige handtekening>
+       → HTTP 500, text/html
+         Error: ongeldig rapport-id
+           at mapVoor (file:///Users/<naam>/projects/…/api/rapport/opslag.js:98)
+           at Module.lees (…/api/rapport/opslag.js:142)
+           at …/api/rapport/index.js:441
+
+   Hetzelfde op `/r/<id>/inzage`. `mapVoor()` gooit — met recht, want een
+   SCHRIJFactie op een id dat de vorm niet heeft, is een padaanval en moet
+   hard afbreken. Maar de drie LEESroutes vroegen hem zonder vooraf `geldigId()`
+   te stellen, en dan is de uitzondering het antwoord geworden.
+
+   DRIE AANROEPERS, WAARVAN ÉÉN HET AL GOED DEED. `vervolgcontext()` in
+   api/rapport/index.js schrijft `opslag.geldigId(id) ? opslag.lees(id) : null`;
+   `GET /r/:id` en `GET /r/:id/inzage` doen dat niet. Eén van de drie had de
+   controle — de bekendste vorm waarin een gat in deze boom bestaat.
+
+   DE CONTROLE HOORT DUS IN DE LEZER EN NIET BIJ DE AANROEPER. Drie aanroepers
+   die elk zelf moeten onthouden dat zij eerst de vorm toetsen, is drie kansen
+   om het te vergeten; en de vierde aanroeper die er morgen bijkomt, weet het
+   niet. De schrijvers blijven gooien — daar is een onmogelijk id een
+   programmeerfout en geen verzoek.
+
+   HET ANTWOORD IS DAARDOOR GELIJK AAN DAT VAN EEN ONBEKEND ID, en dat is geen
+   bijkomstigheid. Een eigen fout voor "deze vorm kan niet" zou verraden welke
+   vorm wél kan.
+========================================================================== */
+function leespad(id, bestand) {
+  if (!geldigId(id)) return null;
+  return join(WORTEL, id, bestand);
+}
+
 /** Maakt een nieuwe rapportage aan met status IN_BEHANDELING. */
 export function maakAan(id, aanvraag, { nu = Date.now() } = {}) {
   const map = mapVoor(id);
@@ -139,8 +176,8 @@ export function schoonAanvraag(a = {}) {
 }
 
 export function lees(id) {
-  const pad = join(mapVoor(id), 'meta.json');
-  if (!existsSync(pad)) return null;
+  const pad = leespad(id, 'meta.json');
+  if (!pad || !existsSync(pad)) return null;
   try { return JSON.parse(readFileSync(pad, 'utf8')); } catch { return null; }
 }
 
@@ -218,14 +255,14 @@ export function markeerMislukt(id, waarom) {
 
 /** De bytes van de PDF, of null. */
 export function leesPdf(id) {
-  const pad = join(mapVoor(id), 'rapport.pdf');
-  if (!existsSync(pad)) return null;
+  const pad = leespad(id, 'rapport.pdf');
+  if (!pad || !existsSync(pad)) return null;
   return readFileSync(pad);
 }
 
 export function leesHtml(id) {
-  const pad = join(mapVoor(id), 'rapport.html');
-  if (!existsSync(pad)) return null;
+  const pad = leespad(id, 'rapport.html');
+  if (!pad || !existsSync(pad)) return null;
   return readFileSync(pad, 'utf8');
 }
 
@@ -244,8 +281,8 @@ export function leesHtml(id) {
  * beheerscherm hoort met de meta te werken, juist omdat die minder draagt.
  */
 export function leesRapport(id) {
-  const pad = join(mapVoor(id), 'rapport.json');
-  if (!existsSync(pad)) return null;
+  const pad = leespad(id, 'rapport.json');
+  if (!pad || !existsSync(pad)) return null;
   try { return JSON.parse(readFileSync(pad, 'utf8')); } catch { return null; }
 }
 

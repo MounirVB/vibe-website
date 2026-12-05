@@ -20,6 +20,7 @@ import { witteLijst } from "../scripts/witte-lijst.mjs";
 import { maakRapportRoutes } from "./rapport/index.js";
 import { maakBeheerRoutes, sleutelgrendel } from "./rapport/beheer.js";
 import { maakNiveauRoutes } from "./rapport/intern-niveaus.js";
+import { foutmuur } from "./rapport/foutmuur.js";
 import { toetsVerwijzing, meldingBij, REDEN } from "../scripts/rapport/uitgifte.mjs";
 import * as opslag from "./rapport/opslag.js";
 
@@ -640,6 +641,32 @@ app.post("/api/brochure", async (req, res) => {
 });
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: "not_found" }));
+
+/* ----------------------------------------------------------------------------
+   DE FOUTMUUR — ALS LAATSTE, EN DAAROM HIER
+   ----------------------------------------------------------------------------
+   GEMETEN GAT, 5 december 2026. `GET /r/%ZZ` gaf op deze server HTTP 400 met
+   een HTML-pagina van express erin: `URIError: Failed to decode param '%ZZ'`
+   met een volledige stacktrace, de gebruikersnaam van de machine en het pad
+   naar `api/node_modules/express/lib/router/index.js`. Hetzelfde op
+   `/r/%ZZ/inzage` en `/r/%ZZ/gegeven`. Zonder sleutel, zonder handtekening,
+   zonder geldig rapport-id — §47 "Onveilige foutmeldingen" én "Gegevenslekken"
+   op dezelfde regel.
+
+   DE AFHANDELAAR DIE HIERBOVEN BIJ `express.json()` STAAT, KON DIT NIET ZIEN.
+   Express geeft een fout alleen aan de afhandelaars die NA de fout in de
+   stapel staan; die ene staat op regel 205, vóór elke route. Hij vangt dus
+   precies de ontleedfout van de JSON-body en niets erachter. En een URIError
+   uit `decode_param` ontstaat in de router van express, dus vóór élke eigen
+   route — alleen een muur op app-niveau, na de 404, ziet hem.
+
+   DEZELFDE MUUR ALS IN `scripts/dev-server.mjs`, uit één bestand. Die server
+   had dit vangnet al en deze niet; twee implementaties van één voorziening is
+   er één te veel, en het was de productieserver die de zwakste droeg.
+-------------------------------------------------------------------------- */
+app.use(foutmuur({
+  log: (bericht, context) => console.error(`[foutmuur] ${bericht}`, JSON.stringify(context)),
+}));
 
 /* ----------------------------------------------------------------------------
    DE INGANG — EN UITSLUITEND ALS DIT BESTAND ZELF WORDT UITGEVOERD
