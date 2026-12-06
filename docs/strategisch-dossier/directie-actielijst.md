@@ -104,8 +104,8 @@ afgegeven uitkomst verandert, want elke uitkomst draagt zijn `prijsversie`.
 
 ## A2 · Uitrolbevoegdheid
 
-**Exacte reden.** Twee dingen die alleen met bevoegdheid kunnen, en zij hangen
-samen omdat zij over dezelfde uitrol gaan.
+**Exacte reden.** Drie dingen die alleen met bevoegdheid kunnen, en zij hangen
+samen omdat zij over dezelfde uitrol en dezelfde publieke repository gaan.
 
 1. **V1 · `/aanvraag` staat niet op `origin/main`.** De conversieweg is gebouwd
    en getoetst en is niet uitgerold. Zonder uitrol is er geen enkele echte
@@ -115,6 +115,39 @@ samen omdat zij over dezelfde uitrol gaan.
    voorouder** van `origin/main`, en HEAD loopt er ruim tachtig commits op voor.
    Het blokkeert dus een **push**, niet de branch. Historie herschrijven is
    onomkeerbaar en vraagt een expliciete opdracht.
+
+3. **V10 · veertig interne documenten staan al op `origin/main`.** Gemeten op
+   6 december 2026 met `node scripts/release/classificatie.mjs`: van de 3.494
+   gevolgde bestanden horen er volgens §45 **928 niet in een publieke
+   repository**, en daarvan staan er **40 al op `origin/main`**. Alle veertig
+   vallen in de categorie **Interne onderzoeksdossiers** (`geschikt: NEE`) en
+   staan alle onder `docs/`: het ontwerpsysteem (`vibe-design-tokens-v1.md`,
+   `vibe-component-library-v1.md`, `vibe-web-brandbook-v1.md` en twaalf
+   verwante), de negen `docs/compositions/*.json`, vijf `docs/qa/*.mjs` en de
+   vier SEO-architectuurdocumenten.
+
+   **Wat er NIET bij zit, en dat is apart gemeten per categorie:** van
+   *Vertrouwelijke prijsconfiguratie* (11 bestanden), *Persoonsgegevens* (14) en
+   *CRM-configuratie* (2) staat er **nul** op `origin/main`. De geheimenscan
+   over alle gevolgde bestanden vindt bovendien geen credentialvorm
+   (releasecriterium 11). Dit is dus **geen sleutel- of
+   persoonsgegevenslek**; het is openbaarmaking van intern ontwerp- en
+   SEO-materiaal, en de waarde daarvan is concurrentieel en niet juridisch.
+
+   **Waarom dit niet zelf op te lossen is.** Weghalen uit de historie van een
+   publieke repository is een destructieve historiewijziging, en die staat op de
+   lijst van handelingen die een expliciete opdracht vragen. Wat zij ook niet
+   doet: iets dat al publiek is, wordt er niet onpubliek van. De keuze is dus
+   **aanvaarden** — en de classificatieregel voor deze veertig bijstellen zodat
+   de poort niet elke ronde hetzelfde meldt — **of** verwijderen mét
+   historieherschrijving, met de 888 nog niet gepushte bestanden in één keer
+   mee. De tweede weg vraagt pushrecht en een expliciete opdracht; de eerste
+   vraagt alleen een besluit.
+
+   **Terugdraaiweg.** Bij aanvaarden: geen. Bij verwijderen: de volledige
+   repository staat vóór de ingreep in de kluisback-up, en
+   `node scripts/release/herstelproef.mjs` zet een back-up werkelijk terug —
+   die smoke draait met opzet niet in droogloop omdat hij dat echt doet.
 
 **V8 stond hier als derde punt en is geschrapt.** Hij luidde: *"de apex weigert
 echte browsers. Gemeten: de apex geeft 403 aan Chrome, 400 aan Firefox en 301
@@ -131,7 +164,7 @@ Het is een DNS-wijziging en dus niet uitgevoerd; de grond staat onder V8 in
 
 **En er is één punt BIJGEKOMEN, uit de onafhankelijke architectuurreview:**
 
-3. **V9 · de aanvraagpagina weet in productie niet waar de API staat.**
+4. **V9 · de aanvraagpagina weet in productie niet waar de API staat.**
    `window.VIBE_API` wordt nergens gezet, dus het formulier doet zijn verzoeken
    same-origin naar `/api/public/site` — en dat is de STATISCHE host. Gemeten:
    404 `text/html`. Dit is geen losse voorwaarde maar een **gevolg van V1 dat
