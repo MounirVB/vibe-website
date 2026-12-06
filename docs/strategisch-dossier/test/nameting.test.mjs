@@ -220,68 +220,88 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     ...boek.indexen.ronde2.map((i) => CLUSTERS[i].leden[0]),
   ]);
 
-  test('de gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
-    const open = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
-    /* ───────── DEZE ASSERTIE PINDE EEN AANTAL EN MEET NU DE EIGENSCHAP ───────
-       Hier stond `open.length >= 7`, met "dat waren er zeven" als boodschap.
-       Dat getal was de stand van 5 december 2026, en op dezelfde dag werd het
-       onjuist door de enige gebeurtenis die dit register WIL zien: een van die
-       zeven is gedicht. G-99a36e74 — de volgorde van twee bezwaren in `nietAls`
-       van RAPPORTAGE_VERSTREKKING — is gerepareerd, zijn eigen sonde werd
-       onwaar, en de regel is daarop van GAT_STAAT_NOG naar
-       GEDICHT_IN_DIT_PAKKET gegaan. De ondergrens van zeven hield die beweging
-       dus tegen in plaats van haar te bewaken.
+  test('de gaten die de nameting WEERSPREEKT, zouden zonder haar als gesloten gelden', () => {
+    /* ───────── DEZE ASSERTIE IS DRIE KEER VERSCHOVEN, EN ELKE KEER OMDAT ZIJ
+       DE REPARATIE TEGENHIELD DIE ZIJ MOEST BEWAKEN ─────────
+       Eerst stond er `open.length >= 7` — een AANTAL, dat onwaar werd zodra één
+       van de zeven werd gedicht. Daarna `klasse === 'BELEGD_BIJ_ANDER_PAKKET'`
+       — een KLASSENAAM, die §11 op dezelfde dag afschafte. Daarna
+       `open.length > 0` over de uitkomst GAT_STAAT_NOG — een UITKOMSTNAAM, en
+       die werd onwaar op 6 december 2026 toen het laatste gat met die naam werd
+       gedicht: G-daef74dd, de hero-CTA die op 369 pagina's niet was aangesloten.
+       De eis was op dat moment letterlijk "er moet nog iets openstaan", en dat
+       is geen eigenschap van deze module maar van de stand van het werk.
 
-       WAT DEZE ASSERTIE WERKELIJK NODIG HEEFT is een grendel tegen een LEGE
-       lus: zonder regels zou de lus hieronder niets toetsen en groen zijn. Dat
-       is `> 0`. Het AANTAL hoort in de uitvoer en niet in de eis — het staat
-       hieronder afgedrukt, zodat een lezer de stand ziet zonder dat een
-       reparatie er rood van wordt. Dit is dezelfde correctie die deze toets
-       EN WAT DE TOETS WERKELIJK WIL WETEN, scherper gezegd: dat de nameting
-       NUT heeft — dat zij minstens een cluster openhoudt dat de terugmeldketen
-       als gesloten zou opschrijven. Die eigenschap is waar bij zeven en bij
-       een, en zij vuurt zodra de nameting niets meer weerspreekt; dan hoort
-       iemand te kijken of de keten eindelijk gelijk heeft of of er een regel
-       stil van uitkomst is gewisseld.
+       WAT DEZE TOETS WERKELIJK WIL WETEN is dat de nameting de terugmeldketen
+       WEERSPREEKT: dat zij clusters anders beoordeelt dan de keten, die ze als
+       gesloten zou opschrijven met niets anders dan een integratiecommit. Dat
+       weerspreken is in de module zelf vastgelegd — `UITKOMSTEN[x]
+       .weerspreekt_de_keten` — en het geldt voor BEIDE tegenspraken:
+       GAT_STAAT_NOG ("de keten rekende dit af en het gebrek staat nog") en
+       GEDICHT_IN_DIT_PAKKET ("de keten rekende dit af, het stond nog, en het is
+       hier gebouwd"). De tweede is het STERKERE bewijs van nut: daar is het
+       gebrek niet alleen gevonden maar ook weggewerkt.
+
+       De eis vuurt dus zodra de nameting niets meer weerspreekt — dan is zij
+       een lijst en geen nameting — en niet zodra iemand het laatste gat dicht.
+       De AANTALLEN staan in de uitvoer, waar zij mogen veranderen.
 
      TWEE PAKKETTEN KWAMEN HIER ONAFHANKELIJK UIT, in dezelfde ronde en elk
      in hun eigen werkboom. Dat staat erbij omdat het iets zegt over het
      defect en niet over de pakketten: wie de keten van welke kant ook
-     narekent, komt op dezelfde regel uit.
-       eerder op de klassenaam heeft ondergaan; zie de toelichting daar. */
-    assert.ok(open.length > 0,
-      'geen enkele regel staat op GAT_STAAT_NOG; dan toetst de lus hieronder niets. Zijn alle '
-      + 'nagemeten gaten gedicht? Dan hoort deze suite te verdwijnen en niet groen te zijn.');
-    console.log(`      ${open.length} van de ${Object.keys(NAMETING).length} nagemeten gaten staan `
-      + 'nog op GAT_STAAT_NOG');
+     narekent, komt op dezelfde regel uit. */
+    const weerspreekt = Object.entries(NAMETING)
+      .filter(([, r]) => UITKOMSTEN[r.uitkomst]?.weerspreekt_de_keten === true);
+    assert.ok(weerspreekt.length > 0,
+      'geen enkele regel weerspreekt de terugmeldketen; dan toetst de lus hieronder niets en is '
+      + 'deze module een lijst in plaats van een nameting.');
+    const open = weerspreekt.filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
+    console.log(`      ${weerspreekt.length} van de ${Object.keys(NAMETING).length} nagemeten gaten `
+      + `weerspreken de keten; ${open.length} daarvan staan nog open`);
     let uitDeRondes = 0;
-    for (const [gat, r] of open) {
+    for (const [gat, r] of weerspreekt) {
       const rij = V.regels.find((x) => x.gat === gat);
       assert.ok(rij, `${gat} staat niet in de verantwoording`);
-      /* ───────── DEZE ASSERTIE EISTE DE KLASSENAAM EN MEET NU DE STAND ───────
-         Hier stond `assert.equal(rij.klasse, 'BELEGD_BIJ_ANDER_PAKKET')`. Dat
-         was de klasse die deze gaten op 5 december droegen, maar niet wat deze
-         toets wil weten: §11 heeft die stand op diezelfde dag afgeschaft — zij
-         is geen eindstatus — en toen was de assertie rood op een regel die
-         precies even open stond als ervoor.
-
-         WAT HIJ WIL WETEN is dat de nameting deze gaten OPEN houdt waar de
-         terugmeldketen ze als gesloten zou opschrijven. Die eigenschap is waar
-         onder elke open klasse en zij vuurt zodra zo'n gat op een gesloten
-         stand belandt — ook op een nieuwe open klasse die later bijkomt. */
-      assert.ok(KLASSEN[rij.klasse].open,
-        `${gat} staat op ${rij.klasse} en wordt niet als open geteld, terwijl de nameting zegt dat `
-        + 'het gebrek er nog is');
-      assert.notEqual(rij.klasse, 'AANTOONBAAR_OPGELOST',
-        `${gat} staat op opgelost — precies de uitkomst die zonder deze nameting uit de `
-        + 'terugmeldketen zou rollen');
       assert.equal(rij.grondsoort, 'CODEMETING',
         `${gat} draagt grondsoort ${rij.grondsoort}; een nameting IS een codemeting`);
-      /* HET PAKKET BLIJFT LEESBAAR, ook nadat §11 de overdracht ophief: het
-         staat dan in `voormalig_pakket`. Zonder die gelijkheid is na deze ronde
-         niet meer te zien waar de nameting het gat had belegd. */
-      assert.equal(rij.pakket ?? rij.voormalig_pakket, r.pakket,
-        `${gat} is zijn pakketherkomst kwijt`);
+      assert.equal(rij.sonde_uitslag, true,
+        `de sonde van ${gat} bevestigt zijn eigen uitkomst niet`);
+      if (r.uitkomst === 'GAT_STAAT_NOG') {
+        /* ───────── DEZE ASSERTIE EISTE DE KLASSENAAM EN MEET NU DE STAND ─────
+           Hier stond `assert.equal(rij.klasse, 'BELEGD_BIJ_ANDER_PAKKET')`. Dat
+           was de klasse die deze gaten op 5 december droegen, maar niet wat deze
+           toets wil weten: §11 heeft die stand op diezelfde dag afgeschaft — zij
+           is geen eindstatus — en toen was de assertie rood op een regel die
+           precies even open stond als ervoor.
+
+           WAT HIJ WIL WETEN is dat de nameting deze gaten OPEN houdt waar de
+           terugmeldketen ze als gesloten zou opschrijven. Die eigenschap is waar
+           onder elke open klasse en zij vuurt zodra zo'n gat op een gesloten
+           stand belandt — ook op een nieuwe open klasse die later bijkomt. */
+        assert.ok(KLASSEN[rij.klasse].open,
+          `${gat} staat op ${rij.klasse} en wordt niet als open geteld, terwijl de nameting zegt dat `
+          + 'het gebrek er nog is');
+        assert.notEqual(rij.klasse, 'AANTOONBAAR_OPGELOST',
+          `${gat} staat op opgelost — precies de uitkomst die zonder deze nameting uit de `
+          + 'terugmeldketen zou rollen');
+        /* HET PAKKET BLIJFT LEESBAAR, ook nadat §11 de overdracht ophief: het
+           staat dan in `voormalig_pakket`. Zonder die gelijkheid is niet meer te
+           zien waar de nameting het gat had belegd. Dit geldt voor een gat dat
+           nog BELEGD is; een gedicht gat is nergens meer belegd. */
+        assert.equal(rij.pakket ?? rij.voormalig_pakket, r.pakket,
+          `${gat} is zijn pakketherkomst kwijt`);
+      } else {
+        /* GEDICHT, EN DAN HOORT ER EEN TOETS ONDER TE STAAN EN GEEN RONDE. Een
+           gat dat de keten als gesloten afboekte en dat hier is GEBOUWD, is het
+           sterkste bewijs dat deze module nut heeft — maar alleen als het bewijs
+           een draaiende toets is en niet de integratiecommit van die ronde. */
+        assert.equal(rij.klasse, 'AANTOONBAAR_OPGELOST',
+          `${gat} is in een pakket gebouwd en staat op ${rij.klasse}`);
+        assert.ok(rij.toets,
+          `${gat} heet gebouwd zonder een toets te noemen; dan rust de uitkomst op proza`);
+        assert.equal(rij.commit ?? null, null,
+          `${gat} is in een pakket gebouwd en draagt tóch een ronde-commit als bewijs`);
+      }
       if (inRonde12.has(gat)) uitDeRondes += 1;
     }
     /* ───────── OOK HIER: DE EIGENSCHAP, NIET HET AANTAL ─────────────────────
@@ -307,10 +327,10 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
      narekent, komt op dezelfde regel uit.
        aandeel staat in de uitvoer, waar het mag veranderen. */
     assert.ok(uitDeRondes > 0,
-      `geen van de ${open.length} openstaande gaten komt uit ronde 1 of 2. Dan weerspreekt deze `
-      + 'module de terugmeldketen nergens meer, en is zij geen nameting maar een lijst.');
-    console.log(`      ${uitDeRondes} van die ${open.length} zouden zonder deze nameting uit de `
-      + 'terugmeldketen als GESLOTEN rollen');
+      `geen van de ${weerspreekt.length} weersproken gaten komt uit ronde 1 of 2. Dan weerspreekt `
+      + 'deze module de terugmeldketen nergens meer, en is zij geen nameting maar een lijst.');
+    console.log(`      ${uitDeRondes} van die ${weerspreekt.length} zouden zonder deze nameting uit `
+      + 'de terugmeldketen als GESLOTEN rollen');
   });
 
   test('het gat dat in dit pakket is gebouwd, staat met een TOETS en niet met een commit', () => {

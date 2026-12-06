@@ -711,8 +711,32 @@ test('het uitgeleverde blok staat ook WERKELIJK zo op een pagina op schijf', () 
   const html = readFileSync(pad, 'utf8');
   assert.ok(html.includes('ve-slot ve-slot--dark'),
     'regios/gelderland/arnhem.html draagt het conversieblok niet meer');
-  assert.match(html, /href="\/energieadvies\?van=regios%2Fgelderland%2Farnhem&amp;p=gebiedsadvies#aanvraag"/,
-    'de conversieknop op die pagina draagt niet meer de herkomst en de propositie');
+
+  /* ───────── HIER STOND ÉÉN LETTERLIJKE URL, EN DIE PINDE EEN BESTEMMING ────
+     De assertie was `match(/href="\/energieadvies\?van=…&amp;p=gebiedsadvies#aanvraag"/)`.
+     Dat is de bestemming die de toets twee blokken hoger zelf als verlaten
+     opschrijft — "/energieadvies draagt een BROCHUREFORMULIER zonder
+     adresmatching en zonder rapportage" — en zij stond hier als EIS. Gemeten op
+     6 december 2026: zodra de aansluitpas ook de hero-CTA aansluit, draagt die
+     knop `/aanvraag?…` met acht parameters en viel deze assertie om op een knop
+     die méér meedraagt dan zij eiste.
+
+     DE EIS IS DE EIGENSCHAP GEWORDEN EN IS STRIKTER DAN DE LETTERLIJKE TEKST:
+     de knop moet PRIMAIR zijn (de oude regexp nam elke `href` op de pagina),
+     moet door de aansluitpas zijn AANGESLOTEN (`data-conversie`, wat de oude
+     tekenreeks niet eiste), en moet herkomst én propositie meedragen. */
+  const primair = [...html.matchAll(/<a\s([^>]*)>/g)]
+    .map((m) => m[1])
+    .filter((attrs) => /class="[^"]*\bve-btn--primair\b/.test(attrs));
+  const aangesloten = primair
+    .filter((attrs) => /\bdata-conversie="/.test(attrs))
+    .map((attrs) => ((attrs.match(/\bhref="([^"]*)"/) || [])[1] || '').replace(/&amp;/g, '&'));
+  assert.ok(aangesloten.length > 0,
+    'regios/gelderland/arnhem.html draagt geen aangesloten PRIMAIRE conversieknop meer');
+  const metContext = aangesloten.filter((h) => h.includes('van=regios%2Fgelderland%2Farnhem')
+    && /[?&]p=[a-z-]+/.test(h));
+  assert.ok(metContext.length > 0,
+    `de conversieknop op die pagina draagt niet meer de herkomst en de propositie: ${aangesloten.join(' | ')}`);
 });
 
 test('conversie() escapet NIET zelf — de generator is daartoe verplicht', () => {

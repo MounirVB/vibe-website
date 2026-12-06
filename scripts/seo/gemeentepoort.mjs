@@ -76,7 +76,7 @@ export const ASPECTEN = [
   { sleutel: 'metadata', laag: 'inhoud', blokkeert: true, wat: 'titel, beschrijving, og- en twitter-velden aanwezig' },
   { sleutel: 'canonical', laag: 'inhoud', blokkeert: true, wat: 'canonical wijst naar de eigen route op de canonieke host' },
   { sleutel: 'interne_links', laag: 'inhoud', blokkeert: true, wat: 'links naar de provincie en naar ten minste één landelijke pagina' },
-  { sleutel: 'conversiecomponent', laag: 'inhoud', blokkeert: true, wat: 'een aanvraagknop naar /energieadvies met #aanvraag' },
+  { sleutel: 'conversiecomponent', laag: 'inhoud', blokkeert: true, wat: 'een PRIMAIRE knop die op het aanvraagformulier uitkomt' },
   { sleutel: 'rapportcontext', laag: 'inhoud', blokkeert: true, wat: 'de knop draagt de herkomstroute en een propositie mee' },
   { sleutel: 'bronvermelding', laag: 'inhoud', blokkeert: true, wat: 'elk cijferblok draagt een zichtbare bronregel met peildatum' },
   { sleutel: 'semantische_uniciteit', laag: 'inhoud', blokkeert: true, wat: 'ten minste twee bewijsalinea\'s staan op geen andere gemeentepagina' },
@@ -319,9 +319,42 @@ export function meetPagina({ route, record, html, alineaTelling, sitemapRoutes, 
 
   /* 7 en 8 · De conversieknop, en wat zij meedraagt. Dit zijn bewust twee
      aspecten: de knop kan er staan terwijl zij de herkomst niet meeneemt, en
-     dan komt een aanvraag binnen zonder te weten over welk gebied hij gaat. */
-  const knop = [...html.matchAll(/href="(\/energieadvies\?[^"]*)"/g)].map((m) => m[1]);
-  a.conversiecomponent = knop.some((h) => h.includes('#aanvraag'));
+     dan komt een aanvraag binnen zonder te weten over welk gebied hij gaat.
+
+     ───────── DEZE TWEE ASPECTEN PINDEN EEN BESTEMMING, EN DAT HIELD DE
+     REPARATIE VAN G-daef74dd TEGEN ─────────
+     Hier stond `matchAll(/href="(\/energieadvies\?[^"]*)"/g)` met daarna
+     `h.includes('#aanvraag')`. Dat is geen EIGENSCHAP maar een VINDPLAATS: de
+     poort keurde precies één bestemming goed, en de repository had die
+     bestemming zelf al verlaten. `scripts/seo/test/conversie.test.mjs` schrijft
+     op waarom: */
+  /* "/energieadvies draagt een BROCHUREFORMULIER zonder adresmatching en zonder
+     rapportage. De bestemming is nu /aanvraag — de reis die in deze sessie is
+     gemeten: adres, kandidaatkeuze, kwalificatie, rapportage, ondertekende PDF,
+     lead." */
+  /*  Gemeten op 6 december 2026: zodra de aansluitpas ook de hero-CTA aansluit,
+     wijst die knop naar `/aanvraag?…` met acht parameters en werden beide
+     aspecten op 337 gemeentepagina's ONWAAR — een poort die rood staat op een
+     knop die méér meedraagt dan de knop die zij eiste.
+
+     DE MEETREGEL IS SCHERPER GEWORDEN EN NIET ZWAKKER, op twee punten.
+      1 · Zij weegt alleen een PRIMAIRE knop. Hiervoor telde elke `<a href>` op
+          de pagina mee, dus ook een voetnootlink of een ghost-knop; een pagina
+          zonder enige primaire conversieknop kon groen staan.
+      2 · Zij eist dat de knop op het FORMULIER uitkomt, en dat is nu per
+          bestemming gemeten in plaats van per tekenreeks: `/aanvraag` IS het
+          formulier, `/energieadvies` is een landingspagina en komt alleen met
+          `#aanvraag` op zijn formulier uit. Een primaire knop naar
+          `/energieadvies?…` ZONDER anker is nog net zo rood als voorheen. */
+  const AANVRAAGREIS = /^\/(aanvraag|energieadvies)(\?|#|$)/;
+  const knop = [...html.matchAll(/<a\s([^>]*)>/g)]
+    .map((m) => m[1])
+    .filter((attrs) => /class="[^"]*\bve-btn--primair\b/.test(attrs))
+    .map((attrs) => (attrs.match(/\bhref="([^"]*)"/) || [])[1] || '')
+    .filter((h) => AANVRAAGREIS.test(h));
+  /* `/aanvraag` is zelf het formulier; `/energieadvies` is een landingspagina
+     en komt alleen met het anker op zijn formulier uit. */
+  a.conversiecomponent = knop.some((h) => /^\/aanvraag(\?|#|$)/.test(h) || h.includes('#aanvraag'));
   a.rapportcontext = knop.some((h) => {
     const q = h.replace(/&amp;/g, '&');
     return q.includes(`van=${encodeURIComponent(route)}`) && /[?&]p=[a-z-]+/.test(q);

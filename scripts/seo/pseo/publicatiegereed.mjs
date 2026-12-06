@@ -629,13 +629,41 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    de verlaagde drempel die §5 verbiedt. De waarden hier zijn opnieuw gemeten
    met de methode van de toets zelf (over data/seo/routes.json en de bestanden
    op schijf), niet bijgeteld. */
+/* VIERDE BIJWERKING, 6 DECEMBER 2026 — DE HERO-CTA WIJST NU NAAR DE
+   AANVRAAGREIS, EN DE ONDERGRENS BEWEEGT OPNIEUW NIET.
+   De aansluitpas `scripts/seo/integreer-conversie.mjs` sloot tot vandaag precies
+   ÉÉN primaire knop per pagina aan (G-daef74dd); zij gaat nu alle primaire
+   knoppen langs die `magAansluiten()` goedkeurt. Op 369 pagina's verhuist de
+   HERO-knop daarmee van `/energieadvies?…#aanvraag` naar `/aanvraag?…` met acht
+   contextparameters.
+
+   DAT RAAKT DEZE IJKPOPULATIE OP ÉÉN PUNT, en de reden staat vier alinea's
+   hoger al opgeschreven: `/energieadvies` IS een INDEX-route en `/aanvraag` is
+   dat met opzet niet — de map staat in `UITGESLOTEN_MAPPEN` van
+   classificeer.mjs, want een verwijzing naar de aanvraagreis is een
+   CONVERSIEWEG (controle 10) en geen interne link (controle 7). Een pagina die
+   `/energieadvies` alléén via haar hero linkte, verliest hier dus één UNIEKE
+   INDEX-link en wint een conversieweg met volledige attributie.
+
+     gegenereerd_mediaan   49 -> 48
+     gegenereerd_hoogste   69 -> 68   (regios/noord-brabant/tilburg)
+
+   DE LAAGSTE BLIJFT 6 EN DE ROUTE BLIJFT kennis/kw-versus-kwh, en dat is
+   VOORAF gemeten en niet achteraf aangenomen — precies de controle die §5 hier
+   eist. Was de laagste gezakt, dan had mijn eigen reparatie de drempel
+   verlaagd en hoorde de reparatie te wachten, niet het getal. De
+   gemeentepagina's gaan van 17–69 met mediaan 53 naar 16–68 met mediaan 52:
+   alle 337 verliezen dezelfde ene link, en geen van hen komt in de buurt van
+   de ondergrens van 6. De twee aantallen (402 en 34) en `bestaand_hoogste`
+   zijn ongewijzigd. Opnieuw gemeten met de methode van de toets zelf, over
+   data/seo/routes.json en de bestanden op schijf, en niet bijgeteld. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
-  gemeten_op: '2026-12-05',
+  gemeten_op: '2026-12-06',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 49,
-  gegenereerd_hoogste: 69,
+  gegenereerd_mediaan: 48,
+  gegenereerd_hoogste: 68,
   gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
   gegenereerd_aantal: 402,
   bestaand_aantal: 34,

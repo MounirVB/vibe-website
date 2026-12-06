@@ -77,20 +77,46 @@ const campagneVlag = (() => { const i = argv.indexOf('--campagne'); return i ===
       <use href="#ve-i-pijl"/></svg></a>
 
    De pijl-SVG hoort bij het ontwerp en blijft staan; alleen de tekst ervóór
-   wordt vervangen. Een pagina kan meerdere primaire knoppen hebben (boven in
-   de hero en onderaan in de donkere sectie). Wij nemen de LAATSTE: dat is de
+   wordt vervangen. Een pagina kan meerdere primaire knoppen hebben: boven in
+   de hero en onderaan in de donkere sectie.
+
+   ───────── ALLE PRIMAIRE KNOPPEN, EN NIET ALLEEN DE AFSLUITENDE ──────────
+   HIER STOND `laatsteKnop()`, EN DAT KOSTTE 369 PAGINA'S HUN HERO-CTA. Die
+   functie gaf `alle[alle.length - 1]` terug met als grond: "dat is de
    afsluitende conversiesectie, en dat is waar de bezoeker is als hij het
-   artikel uit heeft.
+   artikel uit heeft". Daarmee werkte deze pas per definitie op precies ÉÉN
+   knop per pagina, hoeveel er ook stonden.
+
+   GEMETEN OP 6 DECEMBER 2026 over de uitgeleverde pagina's: 451 dragen een
+   primaire knop, 394 dragen er MEER DAN ÉÉN, en op 383 droeg de LAATSTE de
+   conversieweg terwijl een EERDERE die niet droeg. Waar die eerdere knop heen
+   wees, apart geteld: 349 keer /energieadvies, 20 keer /contact en 14 keer een
+   ANKER op dezelfde pagina. Die laatste 14 zijn GEEN gebrek — een anker houdt
+   de bezoeker op de pagina en voert hem naar het aanvraagblok eronder — dus
+   ging het gebrek over 369 pagina's.
+
+   DE BESCHERMING IS `magAansluiten()` EN NIET EEN LIJST PAGINA'S. Een knop die
+   naar een anker op de eigen pagina wijst, naar een externe bestemming of naar
+   navigatie binnen de site, keurt zij niet goed; die blijft dus staan waar hij
+   stond. Nagemeten op dezelfde dag, per pagina en niet per aantal: 369
+   pagina's dragen meer dan één AANSLUITBARE knop, 34 precies één, en op 46
+   keurt zij er geen enkele goed. En op GEEN ENKELE pagina keurt zij een
+   eerdere knop goed terwijl zij de laatste afwijst — de nevenroute hieronder
+   weegt daarom nog steeds de afsluitende knop, en dat is dezelfde knop als
+   voorheen.
+
+   DE AFSLUITENDE KNOP HEEFT NOG ÉÉN EIGEN ROL, en alleen die: de NEVENROUTE
+   wordt erachter ingevoegd, want dat is de rij waar zij hoort. Dat is een
+   plaatsbepaling en geen beleid over welke knop mag worden aangesloten.
    ========================================================================== */
 const KNOP = /<a\s+class="ve-btn ve-btn--primair[^"]*"([^>]*)>([\s\S]*?)<\/a>/g;
 
 /** De ingevoegde nevenroute, aan haar eigen merk herkenbaar. Zie NEVENROUTE. */
 const NEVEN_KNOP = /<a\s+class="ve-btn ve-btn--ghost[^"]*"[^>]*data-conversie-neven="[^"]*"[^>]*>[\s\S]*?<\/a>/;
 
-function laatsteKnop(html) {
-  const alle = [...html.matchAll(KNOP)];
-  if (!alle.length) return null;
-  return alle[alle.length - 1];
+/** Elke primaire knop op de pagina, in DOCUMENTORDE. */
+function primaireKnoppen(html) {
+  return [...html.matchAll(KNOP)];
 }
 
 /* De tekst van de knop, los van de SVG die erachter staat, EN los van de
@@ -305,6 +331,81 @@ function bewaar(s) {
   return String(s == null ? '' : s).replace(/"/g, '&quot;');
 }
 
+/* ==========================================================================
+   DE STAND VAN ÉÉN KNOP, EN WAAROM DIE OP DE BEWAARDE HERKOMST RUST
+   --------------------------------------------------------------------------
+   Een knop die deze pas eerder heeft aangesloten, wijst naar `/aanvraag` met
+   context. Hem op zijn HUIDIGE href wegen zou hem elke volgende run opnieuw
+   als "aanvraagreis zonder context" behandelen; hij wordt daarom gewogen op
+   waar hij OORSPRONKELIJK heen wees — en die staat in `data-cta-origineel`.
+   Dat is dezelfde regel die de pas idempotent maakt.
+   ========================================================================== */
+function knopstand(m, url) {
+  const attrs = m[1];
+  const alAangesloten = /data-conversie="/.test(attrs);
+  const deel = splitsInhoud(m[2]);
+  const bewaardeHref = alAangesloten ? attribuut(attrs, 'data-cta-origineel') : attribuut(attrs, 'href');
+  const bewaardeTekst = alAangesloten ? attribuut(attrs, 'data-cta-tekst-origineel') : deel.tekst;
+  return {
+    m, attrs, alAangesloten, deel, bewaardeHref, bewaardeTekst,
+    groep: magAansluiten(bewaardeHref, url),
+  };
+}
+
+/* CHIRURGISCH: alleen `href` vervangen en de drie data-attributen toevoegen of
+   bijwerken. Alle andere attributen en alle witruimte binnen de knop blijven
+   zoals zij waren. De code zegt waarom: een eerste versie van deze pas
+   herbouwde de knop als geheel, en toen verschilden 377 bestanden alleen op
+   witruimte na het terugdraaien. */
+function aangeslotenKnop(stand, conv) {
+  const schoneAttrs = stand.attrs
+    .replace(/\s*data-conversie="[^"]*"/, '')
+    .replace(/\s*data-cta-origineel="[^"]*"/, '')
+    .replace(/\s*data-cta-tekst-origineel="[^"]*"/, '')
+    .replace(/href="[^"]*"/, `href="${esc(conv.ctaUrl)}"`);
+  const nieuweAttrs = `${schoneAttrs}`
+    + ` data-conversie="${esc(conv.rapportagetype || 'terugval')}"`
+    + ` data-cta-origineel="${bewaar(stand.bewaardeHref)}"`
+    + ` data-cta-tekst-origineel="${bewaar(stand.bewaardeTekst)}"`;
+  const klasseStaart = /ve-btn--primair([^"]*)"/.exec(stand.m[0])[1];
+  const deel = stand.deel;
+  return `<a class="ve-btn ve-btn--primair${klasseStaart}"${nieuweAttrs}>`
+    + `${deel.inspring}${esc(conv.ctaTekst)}${deel.uitspring}${deel.staart}</a>`;
+}
+
+/** Dezelfde chirurgie de andere kant op: de href terug, de drie merken eraf. */
+function teruggedraaideKnop(stand) {
+  const schoneAttrs = stand.attrs
+    .replace(/\s*data-conversie="[^"]*"/, '')
+    .replace(/\s*data-cta-origineel="[^"]*"/, '')
+    .replace(/\s*data-cta-tekst-origineel="[^"]*"/, '')
+    .replace(/href="[^"]*"/, `href="${stand.bewaardeHref}"`);
+  const deel = stand.deel;
+  const tekst = stand.bewaardeTekst == null ? deel.tekst : stand.bewaardeTekst;
+  const klasseStaart = /ve-btn--primair([^"]*)"/.exec(stand.m[0])[1];
+  return `<a class="ve-btn ve-btn--primair${klasseStaart}"${schoneAttrs}>`
+    + `${deel.inspring}${tekst}${deel.uitspring}${deel.staart}</a>`;
+}
+
+/**
+ * Vervang een reeks knoppen in DOCUMENTORDE, in één doorloop.
+ *
+ * WAAROM NIET MET `replace()` PER KNOP. De knoppen op één pagina zijn vaak
+ * tekstueel IDENTIEK — dezelfde klasse, dezelfde href, dezelfde tekst — en dan
+ * vervangt een `replace()` op de eerste treffer de verkeerde. Deze doorloop
+ * gebruikt de INDEX van elke treffer, en knipt het bestand ertussen ongemoeid
+ * door. Alles buiten de knoppen blijft daarmee byte-identiek.
+ */
+function vervangKnoppen(html, standen, maak) {
+  let uit = '';
+  let cursor = 0;
+  for (const stand of standen) {
+    uit += html.slice(cursor, stand.m.index) + maak(stand);
+    cursor = stand.m.index + stand.m[0].length;
+  }
+  return uit + html.slice(cursor);
+}
+
 /* ========================================================================== */
 function paginas() {
   if (!existsSync(KLASSIFICATIE)) {
@@ -373,27 +474,40 @@ for (const p of paginas()) {
       });
       continue;
     }
-    const m = laatsteKnop(origineel);
-    if (!m) { schrijfBoeking(); uitkomsten.push({ url, uitkomst: 'KNOP_WEG', ...boek }); continue; }
-    const oudeHref = attribuut(m[1], 'data-cta-origineel');
-    const oudeTekst = attribuut(m[1], 'data-cta-tekst-origineel');
-    if (oudeHref == null) { schrijfBoeking(); uitkomsten.push({ url, uitkomst: 'GEEN_ORIGINEEL', ...boek }); continue; }
+    /* ══════════ ELKE AANGESLOTEN KNOP TERUG, EN NIET ALLEEN DE LAATSTE ══════
+       Deze tak las `laatsteKnop()`, en dat was precies zo veilig als de
+       aansluitrichting die hem ook las: zolang er één knop per pagina werd
+       aangesloten, draaide één knop per pagina terug. Sluit de pas er meer aan,
+       dan laat een terugdraai op de laatste de HERO aangesloten achter — en dan
+       is de pas niet meer omkeerbaar en is de boom na een heen-en-terugronde
+       niet byte-identiek. Dat is de eigenschap waar de toets hiernaast op
+       staat, en zij meet een echte heen-en-terugronde over de hele boom. */
+    const aangesloten = primaireKnoppen(origineel)
+      .map((m) => knopstand(m, url))
+      .filter((s) => s.alAangesloten);
+    if (!aangesloten.length) { schrijfBoeking(); uitkomsten.push({ url, uitkomst: 'KNOP_WEG', ...boek }); continue; }
+    /* `data-cta-origineel` ontbreekt op ELKE aangesloten knop: dan is er geen
+       herkomst om naar terug te zetten. Ontbreekt hij op sommige, dan draaien
+       de knoppen die hem wél dragen terug en blijven de andere staan — melden
+       dat er niets kan, zou dan onwaar zijn. */
+    const metHerkomst = aangesloten.filter((s) => s.bewaardeHref != null);
+    if (!metHerkomst.length) { schrijfBoeking(); uitkomsten.push({ url, uitkomst: 'GEEN_ORIGINEEL', ...boek }); continue; }
 
-    const deel = splitsInhoud(m[2]);
-    /* CHIRURGISCH: alleen de href terugzetten en de drie data-attributen
-       weghalen. De rest van de attribuutstring en alle witruimte binnen de
-       knop blijft staan, zodat het bestand byte-identiek wordt aan wat er
-       vóór de pas stond. */
-    const schoneAttrs = m[1]
-      .replace(/\s*data-conversie="[^"]*"/, '')
-      .replace(/\s*data-cta-origineel="[^"]*"/, '')
-      .replace(/\s*data-cta-tekst-origineel="[^"]*"/, '')
-      .replace(/href="[^"]*"/, `href="${oudeHref}"`);
-    const inhoud = `${deel.inspring}${oudeTekst == null ? deel.tekst : oudeTekst}${deel.uitspring}${deel.staart}`;
-    const nieuw = `<a class="ve-btn ve-btn--primair${/ve-btn--primair([^"]*)"/.exec(m[0])[1]}"${schoneAttrs}>${inhoud}</a>`;
-    const html = origineel.slice(0, m.index) + nieuw + origineel.slice(m.index + m[0].length);
+    const html = vervangKnoppen(origineel, metHerkomst, teruggedraaideKnop);
     if (SCHRIJF) writeFileSync(pad, html);
-    uitkomsten.push({ url, uitkomst: 'TERUGGEDRAAID', naar: oudeHref, ...boek });
+    uitkomsten.push({
+      url,
+      uitkomst: 'TERUGGEDRAAID',
+      /* `naar` BLIJFT OVER DE AFSLUITENDE KNOP GAAN, zodat deze regel leesbaar
+         blijft naast de uitslag van vóór deze ronde; het AANTAL staat ernaast
+         en niet in de naam. */
+      naar: metHerkomst[metHerkomst.length - 1].bewaardeHref,
+      teruggedraaide_knoppen: metHerkomst.length,
+      ...(metHerkomst.length === aangesloten.length
+        ? {}
+        : { knoppen_zonder_herkomst: aangesloten.length - metHerkomst.length }),
+      ...boek,
+    });
     continue;
   }
 
@@ -444,8 +558,8 @@ for (const p of paginas()) {
     continue;
   }
 
-  const m = laatsteKnop(origineel);
-  if (!m) {
+  const standen = primaireKnoppen(origineel).map((k) => knopstand(k, url));
+  if (!standen.length) {
     schrijfBoeking();
     uitkomsten.push({
       url, uitkomst: 'GEEN_KNOP', paginatype: p.paginatype || null,
@@ -455,17 +569,22 @@ for (const p of paginas()) {
     continue;
   }
 
-  const attrs = m[1];
-  const alAangesloten = /data-conversie="/.test(attrs);
-  const huidigeHref = attribuut(attrs, 'href');
-  const bewaardeHref = alAangesloten ? attribuut(attrs, 'data-cta-origineel') : huidigeHref;
-  const deel = splitsInhoud(m[2]);
-  const bewaardeTekst = alAangesloten ? attribuut(attrs, 'data-cta-tekst-origineel') : deel.tekst;
+  /* HET GROEPSBELEID, NU OVER ELKE PRIMAIRE KNOP. Alleen een knop die vandaag
+     al naar de aanvraagreis of naar het generieke contactformulier wijst, wordt
+     aangesloten; `magAansluiten()` is de bescherming en zij weegt per knop. */
+  const aansluitbaar = standen.filter((s) => s.groep);
 
-  /* HET GROEPSBELEID. Alleen een knop die vandaag al naar de aanvraagreis of
-     naar het generieke contactformulier wijst, wordt aangesloten. */
-  const groep = magAansluiten(bewaardeHref, url);
-  if (!groep) {
+  /* DE AFSLUITENDE KNOP IS DE MAATSTAF VAN DE UITZONDERINGSTAK, en dat is geen
+     restant maar de juiste knop: de nevenroute wordt in ZIJN rij ingevoegd en
+     de bewuste uitzondering gaat over de knop die de bezoeker onderaan vindt.
+     Nagemeten op 6 december 2026 over alle geclassificeerde pagina's: er is
+     geen pagina waar `magAansluiten()` een eerdere knop goedkeurt en de
+     afsluitende afwijst, dus kiest deze tak dezelfde pagina's als voorheen. */
+  const afsluitende = standen[standen.length - 1];
+  const m = afsluitende.m;
+  const bewaardeHref = afsluitende.bewaardeHref;
+
+  if (!aansluitbaar.length) {
     /* ------------------------------------------------- DE NEVENROUTE ------
        De primaire knop blijft precies zoals hij is; er komt een route bij.
        Zie de toelichting bij NEVENROUTE_PAGINATYPEN hierboven. */
@@ -548,23 +667,11 @@ for (const p of paginas()) {
     continue;
   }
 
-  /* CHIRURGISCH: alleen `href` vervangen en de drie data-attributen
-     toevoegen of bijwerken. Alle andere attributen en alle witruimte binnen
-     de knop blijven zoals zij waren. */
-  const schoneAttrs = attrs
-    .replace(/\s*data-conversie="[^"]*"/, '')
-    .replace(/\s*data-cta-origineel="[^"]*"/, '')
-    .replace(/\s*data-cta-tekst-origineel="[^"]*"/, '')
-    .replace(/href="[^"]*"/, `href="${esc(conv.ctaUrl)}"`);
-  const nieuweAttrs = `${schoneAttrs}`
-    + ` data-conversie="${esc(conv.rapportagetype || 'terugval')}"`
-    + ` data-cta-origineel="${bewaar(bewaardeHref)}"`
-    + ` data-cta-tekst-origineel="${bewaar(bewaardeTekst)}"`;
-  const klasseStaart = /ve-btn--primair([^"]*)"/.exec(m[0])[1];
-  const nieuweKnop = `<a class="ve-btn ve-btn--primair${klasseStaart}"${nieuweAttrs}>`
-    + `${deel.inspring}${esc(conv.ctaTekst)}${deel.uitspring}${deel.staart}</a>`;
-
-  const html = origineel.slice(0, m.index) + nieuweKnop + origineel.slice(m.index + m[0].length);
+  /* ELKE AANSLUITBARE KNOP WORDT HERSCHREVEN, in documentorde en in één
+     doorloop. De chirurgie zelf staat in `aangeslotenKnop()`: alleen de href en
+     de drie data-attributen, alle andere attributen en alle witruimte binnen de
+     knop blijven zoals zij waren. */
+  const html = vervangKnoppen(origineel, aansluitbaar, (s) => aangeslotenKnop(s, conv));
 
   /* VERGELIJKEN MET WAT ER OP SCHIJF STOND EN NIET MET `origineel`. Die laatste
      is de pagina ná de verrijking van de afspraakknoppen; zou de vergelijking
@@ -575,18 +682,32 @@ for (const p of paginas()) {
     continue;
   }
   if (SCHRIJF) writeFileSync(pad, html);
+  /* NIEUW AANGESLOTEN OF BIJGEWERKT, EN DAT WEEGT NU OVER ALLE KNOPPEN. Hier
+     stond `alAangesloten` van de ene knop die deze pas pakte. Met meer dan één
+     knop is dat geen uitspraak meer over de pagina: een pagina waarvan de
+     afsluitende knop al was aangesloten en de hero niet, is nieuw AANGESLOTEN
+     en niet BIJGEWERKT. BIJGEWERKT blijft wat het was: élke aansluitbare knop
+     droeg het merk al. */
+  const nieuw = aansluitbaar.filter((s) => !s.alAangesloten).length;
   uitkomsten.push({
     url,
     /* ONGEWIJZIGD BLIJFT OVER DE PRIMAIRE KNOP GAAN. Veranderde alleen de
        afspraakknop, dan is er aan de aansluiting niets gebeurd en hoort deze
        pagina niet als AANGESLOTEN te worden geteld — dat getal moet over de
        aanvraagreis blijven gaan. */
-    uitkomst: html === origineel ? 'ONGEWIJZIGD' : (alAangesloten ? 'BIJGEWERKT' : 'AANGESLOTEN'),
+    uitkomst: html === origineel ? 'ONGEWIJZIGD' : (nieuw === 0 ? 'BIJGEWERKT' : 'AANGESLOTEN'),
     rapportagetype: conv.rapportagetype || null,
     aan: Boolean(conv.aan),
+    /* `van`, `naar` en `tekst` BLIJVEN OVER DE AFSLUITENDE KNOP GAAN, zodat
+       deze rijen leesbaar blijven naast de matrix van vóór deze ronde. Wat de
+       pas over de HELE pagina deed, staat in de twee tellingen ernaast — een
+       eigenschap per pagina en geen vast aantal. */
     van: bewaardeHref,
     naar: conv.ctaUrl,
     tekst: conv.ctaTekst,
+    primaire_knoppen: standen.length,
+    aangesloten_knoppen: aansluitbaar.length,
+    ...(nieuw && nieuw !== aansluitbaar.length ? { nieuw_aangesloten_knoppen: nieuw } : {}),
     ...boek,
   });
 }
