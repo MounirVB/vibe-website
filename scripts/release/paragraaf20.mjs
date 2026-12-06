@@ -37,6 +37,8 @@ import { fileURLToPath } from 'node:url';
 export const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const OPDRACHTPAD = join(WORTEL, 'docs', 'strategisch-dossier',
   '03-opdracht-functional-completion.md');
+export const OPDRACHTPAD_FA = join(WORTEL, 'docs', 'strategisch-dossier',
+  '04-opdracht-final-activation.md');
 
 export const STAND = Object.freeze({
   GEVULD: 'GEVULD',
@@ -185,6 +187,136 @@ export const POSTEN = Object.freeze([
 ]);
 
 /* ============================================================================
+   DE ZESTIEN POSTEN VAN §35 — DE OPDRACHT DIE NU GELDT
+   ----------------------------------------------------------------------------
+   §20 hierboven is de acceptatie van de VORIGE ronde en blijft staan: hij is
+   gehaald en zijn lijst hoort niet te verdwijnen omdat er een nieuwe opdracht
+   bij kwam. Maar het pakket dat NU wordt gebouwd heet
+   `Vibe-Acquisition-Engine-Final-Activation.zip` en §35 van de Final
+   Activation Order somt zestien posten op in plaats van twintig.
+
+   EEN POORT DIE DE VERKEERDE LIJST MEET, IS GEEN POORT. Zolang alleen §20 werd
+   gelezen, kon het nieuwe pakket volledig heten op de noemer van de vorige
+   ronde. Daarom staat §35 hier naast §20 — dezelfde machinerie, dezelfde
+   staging, een andere lijst — en niet in een tweede module: §1 van de opdracht
+   verbiedt een nieuw component waar een bestaand hergebruikt kan worden.
+
+   DE OPSOMMING IS GENUMMERD en niet met streepjes, en dat is de reden dat
+   `postenUitOpdracht()` de vorm als parameter draagt. Zonder dat verschil
+   leest zij nul posten uit §35 en meldt deze poort een noemer van null.
+   ========================================================================== */
+export const POSTEN_35 = Object.freeze([
+  {
+    nr: 1,
+    post: 'Directiesamenvatting.',
+    paden: ['01-directiesamenvatting'],
+    ook: ['docs/strategisch-dossier/eindrapport.md'],
+  },
+  {
+    nr: 2,
+    post: 'Definitieve requirementsstatus.',
+    paden: ['03-requirementsmatrix', '04-implementatiestatus'],
+    ook: ['docs/strategisch-dossier/requirements.mjs'],
+  },
+  {
+    nr: 3,
+    post: 'Afhandeling van de 303 gaten.',
+    paden: ['24-testresultaten/metingen/verantwoording-303.txt'],
+    ook: ['docs/strategisch-dossier/verantwoording.mjs'],
+  },
+  {
+    nr: 4,
+    post: 'Afhandeling van de acht inconsistenties.',
+    paden: ['24-testresultaten/metingen/gedeeltelijk.txt', '05-architectuurbesluiten'],
+    ook: ['docs/strategisch-dossier/gedeeltelijk.mjs'],
+  },
+  {
+    nr: 5,
+    post: 'Uitvoering van de acht directiebesluiten.',
+    paden: ['05-architectuurbesluiten', '36-directie-actielijst'],
+    ook: ['docs/strategisch-dossier/directie-actielijst.md'],
+  },
+  {
+    nr: 6,
+    post: 'Definitieve veilige releasecommit.',
+    paden: ['33-releaseplan', '24-testresultaten/metingen/releasebranch-58.txt'],
+    ook: ['scripts/release/releasebranch.mjs', 'scripts/release/schonebranch.mjs'],
+  },
+  {
+    nr: 7,
+    post: 'Actuele voorbeeldrapportages.',
+    paden: ['08-voorbeeldrapportages'],
+    ook: ['uitvoer/voorbeelden-ronde3'],
+  },
+  {
+    nr: 8,
+    post: 'Bewijs van alle negen commerciële gebruikersreizen.',
+    paden: ['06-commerciele-keten', '21-browserreizen'],
+    ook: ['uitvoer/ingangen/dekking.json'],
+  },
+  {
+    nr: 9,
+    post: 'Gecontroleerde productieconfiguratie.',
+    paden: ['32-productieconfiguratie'],
+    ook: ['scripts/release/productieconfiguratie.mjs'],
+  },
+  {
+    nr: 10,
+    post: 'Centrale activeringsprocedure.',
+    paden: ['34-activeringsprocedure'],
+    ook: ['scripts/activeer.mjs'],
+  },
+  {
+    nr: 11,
+    post: 'Gefaseerde livegang.',
+    paden: ['33-releaseplan'],
+    ook: ['docs/strategisch-dossier/releaseplan.md'],
+  },
+  {
+    nr: 12,
+    post: 'Rollbackprocedure.',
+    paden: ['35-rollbackprocedure'],
+    ook: ['scripts/release/herstelproef.mjs'],
+  },
+  {
+    nr: 13,
+    post: 'Security-acceptatie.',
+    paden: ['27-security-review', '28-secret-scanning'],
+    ook: ['intelligence/ops/geheimenscan.mjs', 'scripts/release/classificatie.mjs'],
+  },
+  {
+    nr: 14,
+    post: 'Definitieve testresultaten.',
+    paden: ['24-testresultaten'],
+    ook: ['scripts/toets.mjs'],
+  },
+  {
+    nr: 15,
+    post: 'Uitsluitend onvermijdelijke externe activeringshandelingen.',
+    paden: ['36-directie-actielijst'],
+    ook: ['docs/strategisch-dossier/directie-actielijst.md'],
+  },
+  {
+    nr: 16,
+    post: 'Manifest met bestandsgroottes en SHA-256-checksums.',
+    /* Het manifest wordt door `pakket.mjs` IN de ZIP gelegd en staat dus niet
+       in de staging; onderdeel 37 draagt de staging-kant. §35 vraagt hier MEER
+       dan §20: ook de bestandsgroottes. Of het manifest die draagt, meet
+       `manifestcontrole.mjs` en niet deze poort — die kijkt of de post
+       aanwezig is, niet of hij juist is. */
+    paden: ['37-manifest'],
+    ook: ['scripts/release/lib/manifestcontrole.mjs'],
+  },
+]);
+
+/* De twee lijsten, elk met de opdracht waaruit zij komt en de opsommingsvorm
+   die daar wordt gebruikt. `meet({ paragraaf })` kiest hiertussen. */
+export const PARAGRAFEN = Object.freeze({
+  20: { posten: POSTEN, pad: OPDRACHTPAD, nr: 20, vorm: 'streepje', naam: '§20 FCO' },
+  35: { posten: POSTEN_35, pad: OPDRACHTPAD_FA, nr: 35, vorm: 'nummer', naam: '§35 FA' },
+});
+
+/* ============================================================================
    DE POSTENLIJST KOMT UIT DE OPDRACHT ZELF, EN WORDT ERTEGEN GEHOUDEN
    ----------------------------------------------------------------------------
    `POSTEN` hierboven is met de hand gelegd, en dat is een risico: iemand kan een
@@ -196,13 +328,19 @@ export const POSTEN = Object.freeze([
    geen bewijsveld dat ik heb geschreven — het is de aangeleverde directietekst,
    woord voor woord op schijf gezet met een herkomstmerk.
    ========================================================================== */
-export function postenUitOpdracht(pad = OPDRACHTPAD) {
+export function postenUitOpdracht(pad = OPDRACHTPAD, nr = 20, vorm = 'streepje') {
   if (!existsSync(pad)) return null;
   const tekst = readFileSync(pad, 'utf8');
-  const blok = /^## 20\..*$([\s\S]*?)^## 21\./m.exec(tekst);
+  const blok = new RegExp(`^## ${nr}\\..*$([\\s\\S]*?)^## ${nr + 1}\\.`, 'm').exec(tekst);
   if (!blok) return null;
+  /* TWEE OPSOMMINGSVORMEN, want de twee opdrachten schrijven anders. §20 van de
+     Functional Completion Order gebruikt streepjes; §35 van de Final Activation
+     Order gebruikt nummers ("1. Directiesamenvatting."). Een patroon dat beide
+     probeert te vangen, zou een genummerde regel in een streepjeslijst ook
+     meenemen; daarom is de vorm een PARAMETER en geen gok. */
+  const patroon = vorm === 'nummer' ? /^\d{1,2}\.\s+(.+)$/ : /^- (.+)$/;
   return blok[1].split('\n')
-    .map((r) => /^- (.+)$/.exec(r.trim()))
+    .map((r) => patroon.exec(r.trim()))
     .filter(Boolean)
     .map((m) => m[1].trim());
 }
@@ -221,8 +359,16 @@ export function postenUitOpdracht(pad = OPDRACHTPAD) {
    zichzelf als bewijs leest. Dezelfde reden waarom `zevenmeting.mjs` de
    registerbestanden uitsluit en waarom de nameting van `oplevering.mjs` haar
    eigen doelmap overslaat.
+
+   EN ER ZIJN ER NU TWEE, want §35 kreeg een eigen uitvoerblad. Dat was de
+   eerste val die deze uitbreiding opende: `paragraaf35.txt` landt op hetzelfde
+   pad, en met alleen `paragraaf20.txt` uitgesloten kon de §35-poort post 14
+   GEVULD maken met niets dan haar eigen uitslag. Een lijst in plaats van één
+   naam, zodat een derde paragraaf hier niet stil buiten valt.
    ========================================================================== */
-export const EIGEN_UITVOER = 'paragraaf20.txt';
+export const EIGEN_UITVOER = Object.freeze(['paragraaf20.txt', 'paragraaf35.txt']);
+/** Is dit bestand de uitvoer van deze poort zelf? */
+export const isEigenUitvoer = (naam) => EIGEN_UITVOER.includes(naam);
 
 /* ============================================================================
    EEN AANMELDING IS GEEN INHOUD — EN DEZE POORT TELDE HAAR MEE
@@ -249,7 +395,7 @@ function bytesVan(pad) {
   if (!s.isDirectory()) return s.size;
   let n = 0;
   for (const item of readdirSync(pad, { withFileTypes: true })) {
-    if (item.name === EIGEN_UITVOER || item.name === AANMELDING) continue;
+    if (isEigenUitvoer(item.name) || item.name === AANMELDING) continue;
     const vol = join(pad, item.name);
     n += item.isDirectory() ? bytesVan(vol) : statSync(vol).size;
   }
@@ -264,7 +410,7 @@ function bestandenVan(pad) {
   if (!s.isDirectory()) return 1;
   let n = 0;
   for (const item of readdirSync(pad, { withFileTypes: true })) {
-    if (item.name === EIGEN_UITVOER || item.name === AANMELDING) continue;
+    if (isEigenUitvoer(item.name) || item.name === AANMELDING) continue;
     n += item.isDirectory() ? bestandenVan(join(pad, item.name)) : 1;
   }
   return n;
@@ -375,9 +521,16 @@ export function wordtGebouwd(post, {
   return door.length ? door : false;
 }
 
-export function meet({ staging = join(WORTEL, 'uitvoer', 'eindoplevering') } = {}) {
+export function meet({ staging = join(WORTEL, 'uitvoer', 'eindoplevering'), paragraaf = 20 } = {}) {
+  const keuze = PARAGRAFEN[paragraaf];
+  if (!keuze) {
+    throw new TypeError(
+      `meet(): paragraaf ${paragraaf} is niet bekend. Bekend: ${Object.keys(PARAGRAFEN).join(', ')}.`,
+    );
+  }
+  const LIJST = keuze.posten;
   const aanwezig = existsSync(staging);
-  const rijen = POSTEN.map((p) => {
+  const rijen = LIJST.map((p) => {
     const r = meetPost(p, staging);
     const bouw = wordtGebouwd(p);
     r.wordt_gebouwd = bouw === null ? null : bouw !== false;
@@ -399,11 +552,11 @@ export function meet({ staging = join(WORTEL, 'uitvoer', 'eindoplevering') } = {
   /* DE LIJST TEGEN DE OPDRACHT. Niet op gelijkheid van tekst — de opdracht
      schrijft "Afhandeling van de 303 gaten." en dat staat hier letterlijk zo —
      maar wel op AANTAL en op elke regel die in de opdracht staat en hier niet. */
-  const uitOpdracht = postenUitOpdracht();
-  const eigen = new Set(POSTEN.map((p) => p.post));
+  const uitOpdracht = postenUitOpdracht(keuze.pad, keuze.nr, keuze.vorm);
+  const eigen = new Set(LIJST.map((p) => p.post));
   const ontbrekendeRegels = uitOpdracht ? uitOpdracht.filter((r) => !eigen.has(r)) : null;
   const extraRegels = uitOpdracht
-    ? POSTEN.map((p) => p.post).filter((r) => !uitOpdracht.includes(r))
+    ? LIJST.map((p) => p.post).filter((r) => !uitOpdracht.includes(r))
     : null;
 
   const gevuld = rijen.filter((r) => r.stand === STAND.GEVULD).length;
@@ -429,7 +582,8 @@ export function meet({ staging = join(WORTEL, 'uitvoer', 'eindoplevering') } = {
     bouwbaar: ongebouwd.length === 0 && nietVastgesteld === 0 && noemerKlopt,
     staging: relative(WORTEL, staging),
     staging_aanwezig: aanwezig,
-    posten: POSTEN.length,
+    paragraaf: keuze.naam,
+    posten: LIJST.length,
     posten_in_de_opdracht: uitOpdracht ? uitOpdracht.length : null,
     noemer_klopt: noemerKlopt,
     ontbrekende_regels: ontbrekendeRegels,
@@ -446,7 +600,14 @@ export function meet({ staging = join(WORTEL, 'uitvoer', 'eindoplevering') } = {
 if (process.argv[1] && process.argv[1].endsWith('paragraaf20.mjs')) {
   const argv = process.argv.slice(2);
   const i = argv.indexOf('--staging');
-  const r = meet(i === -1 ? {} : { staging: resolve(argv[i + 1]) });
+  const p = argv.indexOf('--paragraaf');
+  /* 20 BLIJFT DE STANDAARD, zodat elke bestaande aanroep onveranderd meet. Wie
+     het pakket van de Final Activation Order keurt, vraagt --paragraaf 35. */
+  const paragraaf = p === -1 ? 20 : Number(argv[p + 1]);
+  const r = meet({
+    ...(i === -1 ? {} : { staging: resolve(argv[i + 1]) }),
+    paragraaf,
+  });
 
   if (argv.includes('--json')) {
     console.log(JSON.stringify(r, null, 2));
@@ -454,14 +615,14 @@ if (process.argv[1] && process.argv[1].endsWith('paragraaf20.mjs')) {
   }
 
   console.log('='.repeat(92));
-  console.log('§20 — DE TWINTIG POSTEN VAN HET OPLEVERPAKKET');
+  console.log(`${r.paragraaf} — DE ${r.posten} POSTEN VAN HET OPLEVERPAKKET`);
   console.log('='.repeat(92));
   console.log(`staging: ${r.staging}${r.staging_aanwezig ? '' : '  (BESTAAT NIET)'}`);
   if (r.posten_in_de_opdracht === null) {
-    console.log('DE OPDRACHT IS NIET GELEZEN — §20 niet gevonden in het opdrachtbestand. Dan is de');
-    console.log('noemer van deze poort niet na te rekenen.');
+    console.log(`DE OPDRACHT IS NIET GELEZEN — ${r.paragraaf} niet gevonden in het opdrachtbestand.`);
+    console.log('Dan is de noemer van deze poort niet na te rekenen.');
   } else {
-    console.log(`noemer: ${r.posten} posten hier, ${r.posten_in_de_opdracht} in §20 van de opdracht`
+    console.log(`noemer: ${r.posten} posten hier, ${r.posten_in_de_opdracht} in de opdracht`
       + ` → ${r.noemer_klopt ? 'KLOPT' : 'WIJKT AF'}`);
     for (const x of r.ontbrekende_regels || []) console.log(`  IN DE OPDRACHT, NIET HIER: ${x}`);
     for (const x of r.extra_regels || []) console.log(`  HIER, NIET IN DE OPDRACHT: ${x}`);

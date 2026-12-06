@@ -64,18 +64,27 @@ const DROOG = argv.includes('--droog');
 const SNEL = argv.includes('--snel');
 const ZONDER_BUREAUBLAD = argv.includes('--zonder-bureaublad');
 
-/* DE PAKKETNAAM KOMT UIT DE OPDRACHT DIE NU GELDT. Derde naam in drie rondes:
+/* DE PAKKETNAAM KOMT UIT DE OPDRACHT DIE NU GELDT. Vierde naam in vier rondes:
 
      ronde 3  Vibe-Acquisition-Engine-Final-Completion-Review.zip
      ronde 4  Vibe-Acquisition-Engine-Final-Acceptance-Review.zip   (§27 MCO)
      ronde 5  Vibe-Acquisition-Engine-Production-Ready-Review.zip   (§20 FCO)
+     ronde 6  Vibe-Acquisition-Engine-Final-Activation.zip          (§35 FA)
 
    `pakket.mjs` overschrijft geen bestaand bestand, dus levert een achterlopende
    naam geen stil verkeerd pakket op maar een harde weigering — en die kost een
-   ronde. De naam staat letterlijk in §20 van
-   `docs/strategisch-dossier/03-opdracht-functional-completion.md`, en
-   `scripts/release/paragraaf20.mjs` leest de postenlijst uit datzelfde blok. */
-const ZIPNAAM = 'Vibe-Acquisition-Engine-Production-Ready-Review.zip';
+   ronde.
+
+   EN DE POSTENLIJST IS MEEGEGAAN, want dat was het halve werk. §35 somt ZESTIEN
+   posten op waar §20 er twintig had, en de twee lijsten overlappen maar zijn
+   niet gelijk: §35 vraagt bijvoorbeeld ook "Afhandeling van de acht
+   inconsistenties" en "Bestandsgroottes" bij het manifest. Zolang alleen §20
+   werd gekeurd, kon dit pakket volledig heten op de noemer van de vorige ronde.
+   `scripts/release/paragraaf20.mjs --paragraaf 35` leest nu de zestien
+   LETTERLIJK uit §35 van `04-opdracht-final-activation.md` en legt ze tegen de
+   staging; §20 blijft daar als tweede lijst staan, want die acceptatie is
+   gehaald en hoort niet te verdwijnen omdat er een opdracht bij kwam. */
+const ZIPNAAM = 'Vibe-Acquisition-Engine-Final-Activation.zip';
 const STAGING = join(WORTEL, 'uitvoer', 'eindoplevering');
 const METINGMAP = join(STAGING, '24-testresultaten', 'metingen');
 
@@ -1239,35 +1248,50 @@ if (IS_HOOFDMODULE) {
      dat zegt wat er mist. De uitslag staat ook in het opleverblad hieronder,
      waar een lezer hem vindt zonder te zoeken.
      ======================================================================== */
-  uit('4 · §20 — DE TWINTIG POSTEN VAN HET PAKKET');
+  /* ══════════ TWEE LIJSTEN, EN §35 IS DE BINDENDE VAN DE TWEE ═══════════════
+     De opdracht die dit pakket vraagt is de Final Activation Order, en §35
+     daarvan somt ZESTIEN posten op. §20 van de vorige opdracht had er twintig;
+     die acceptatie is gehaald en zijn lijst blijft meelopen, maar hij is niet
+     meer de maat. Zolang alleen §20 werd gekeurd, kon dit pakket volledig heten
+     op de noemer van de vorige ronde — en dat is dezelfde vorm als een toets
+     die een andere route neemt dan de productiecode.
+
+     `p20` houdt de naam die de rest van dit script al gebruikt, maar draagt nu
+     de §35-uitslag: die bepaalt BOUWBAAR en de uitslag in het opleverblad. De
+     §20-uitslag wordt ernaast gemeten en weggeschreven, zodat de vorige
+     acceptatie navolgbaar blijft zonder de nieuwe te verdringen. */
+  uit('4 · §35 — DE ZESTIEN POSTEN VAN HET PAKKET (en §20 van de vorige ronde ernaast)');
   let p20 = null;
-  try {
-    const mod = await import('./release/paragraaf20.mjs');
-    p20 = mod.meet({ staging: STAGING });
-    const regels = [
-      '§20 — DE TWINTIG POSTEN VAN HET OPLEVERPAKKET',
-      `staging: ${relative(WORTEL, STAGING)}`,
-      `noemer: ${p20.posten} posten hier, ${p20.posten_in_de_opdracht} in §20 van de opdracht`
-        + ` → ${p20.noemer_klopt ? 'KLOPT' : 'WIJKT AF'}`,
-      '',
-      ...p20.rijen.map((r) => `${r.stand.padEnd(16)} ${String(r.nr).padStart(2)}  ${r.post}`
-        + (r.stand === 'GEVULD' ? `\n                     ${r.grond}` : `\n                     ${r.grond}`)),
-      '',
-      `GEVULD ${p20.gevuld} · LEEG ${p20.leeg} · NIET VASTGESTELD ${p20.niet_vastgesteld}`,
-      `verouderd: ${p20.verouderd.length ? `§${p20.verouderd.join(', §')}` : 'geen'}`,
-      `ongebouwd: ${p20.ongebouwd.length ? `§${p20.ongebouwd.join(', §')}` : 'geen'}`,
-      `BOUWBAAR = ${p20.bouwbaar ? 'JA' : 'NEE'}`,
-      `UITSLAG = ${p20.uitslag}`,
-    ];
-    writeFileSync(join(METINGMAP, 'paragraaf20.txt'), `${regels.join('\n')}\n`);
-    uit(`  ${p20.gevuld} GEVULD · ${p20.leeg} LEEG · ${p20.niet_vastgesteld} NIET VASTGESTELD`
-      + `  →  ${p20.uitslag}${p20.bouwbaar ? '' : ' (NIET BOUWBAAR)'}`);
-  } catch (e) {
-    /* NIET GEMETEN is geen uitslag. Valt deze stap om, dan staat dat in het
-       pakket als zodanig en niet als een geslaagde of gefaalde §20-controle. */
-    writeFileSync(join(METINGMAP, 'paragraaf20.txt'),
-      `§20 NIET GEMETEN — de poort kon niet draaien.\n\n${e.message}\n`);
-    uit(`  NIET GEMETEN — ${e.message}`);
+  for (const [nr, bestand] of [[35, 'paragraaf35.txt'], [20, 'paragraaf20.txt']]) {
+    try {
+      const mod = await import('./release/paragraaf20.mjs');
+      const r = mod.meet({ staging: STAGING, paragraaf: nr });
+      if (nr === 35) p20 = r;
+      const regels = [
+        `${r.paragraaf} — DE ${r.posten} POSTEN VAN HET OPLEVERPAKKET`,
+        `staging: ${relative(WORTEL, STAGING)}`,
+        `noemer: ${r.posten} posten hier, ${r.posten_in_de_opdracht} in de opdracht`
+          + ` → ${r.noemer_klopt ? 'KLOPT' : 'WIJKT AF'}`,
+        '',
+        ...r.rijen.map((x) => `${x.stand.padEnd(16)} ${String(x.nr).padStart(2)}  ${x.post}`
+          + `\n                     ${x.grond}`),
+        '',
+        `GEVULD ${r.gevuld} · LEEG ${r.leeg} · NIET VASTGESTELD ${r.niet_vastgesteld}`,
+        `verouderd: ${r.verouderd.length ? `post ${r.verouderd.join(', ')}` : 'geen'}`,
+        `ongebouwd: ${r.ongebouwd.length ? `post ${r.ongebouwd.join(', ')}` : 'geen'}`,
+        `BOUWBAAR = ${r.bouwbaar ? 'JA' : 'NEE'}`,
+        `UITSLAG = ${r.uitslag}`,
+      ];
+      writeFileSync(join(METINGMAP, bestand), `${regels.join('\n')}\n`);
+      uit(`  ${r.paragraaf}: ${r.gevuld} GEVULD · ${r.leeg} LEEG · ${r.niet_vastgesteld} NIET VASTGESTELD`
+        + `  →  ${r.uitslag}${r.bouwbaar ? '' : ' (NIET BOUWBAAR)'}`);
+    } catch (e) {
+      /* NIET GEMETEN is geen uitslag. Valt deze stap om, dan staat dat in het
+         pakket als zodanig en niet als een geslaagde of gefaalde controle. */
+      writeFileSync(join(METINGMAP, bestand),
+        `§${nr} NIET GEMETEN — de poort kon niet draaien.\n\n${e.message}\n`);
+      uit(`  §${nr} NIET GEMETEN — ${e.message}`);
+    }
   }
   uit('');
 

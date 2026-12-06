@@ -23,7 +23,7 @@
    ========================================================================== */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -151,9 +151,13 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
     /* §24 verbiedt een zelfreferentieel meetinstrument. Deze meting landt in
        `24-testresultaten/metingen/` en dat pad IS post 14. Zonder uitsluiting
        zou de poort haar eigen uitslag als acceptatieresultaat lezen. */
-    const staging = wegwerpStaging({
-      [`24-testresultaten/metingen/${EIGEN_UITVOER}`]: 'UITSLAG = VOLLEDIG\n',
-    });
+    /* ELKE eigen uitvoer, en niet één. Sinds §35 een eigen uitvoerblad kreeg,
+       is EIGEN_UITVOER een LIJST — en een toets die er één van pakte, zou de
+       tweede stil buiten de uitsluiting laten vallen. Dat is dezelfde vorm als
+       een gepinde vindplaats: zij houdt de uitbreiding tegen die zij bewaakt. */
+    const staging = wegwerpStaging(Object.fromEntries(
+      EIGEN_UITVOER.map((naam) => [`24-testresultaten/metingen/${naam}`, 'UITSLAG = VOLLEDIG\n']),
+    ));
     const post14 = POSTEN.find((p) => p.nr === 14);
     const r = meetPost(post14, staging);
     assert.equal(r.stand, STAND.LEEG,
@@ -202,7 +206,9 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
     /* De spiegel. Een uitsluiting die te breed is, maakt een echt gevulde post
        leeg — en dat zou een valse bevinding zijn in de andere richting. */
     const staging = wegwerpStaging({
-      [`24-testresultaten/metingen/${EIGEN_UITVOER}`]: 'UITSLAG\n',
+      ...Object.fromEntries(
+        EIGEN_UITVOER.map((naam) => [`24-testresultaten/metingen/${naam}`, 'UITSLAG\n']),
+      ),
       '24-testresultaten/metingen/suite.txt': 'pass 6777\n',
     });
     const r = meetPost(POSTEN.find((p) => p.nr === 14), staging);
@@ -248,11 +254,22 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
     assert.ok(iP20 > iOnderdelen,
       'de §20-stap staat VÓÓR het bouwen van de onderdelen. Dan meet zij een staging die daarna '
       + 'nog wordt gevuld, en meldt zij posten leeg die wel in het pakket komen.');
-    assert.match(bron, /writeFileSync\(join\(METINGMAP, 'paragraaf20\.txt'\)/,
-      'de §20-uitslag wordt niet in de metingenmap geschreven; dan staat zij niet in het pakket');
+    /* ════════ ELK UITVOERBLAD, EN NIET HET ENE DAT IK TOEN KENDE ══════════
+       Hier stond een `assert.match` op de letterlijke regel
+       `writeFileSync(join(METINGMAP, 'paragraaf20.txt')`. Sinds §35 een eigen
+       blad kreeg, schrijft de stap haar bestandsnamen uit een lus en staat die
+       regel er niet meer zo — en de toets werd rood op een uitbreiding die haar
+       eis juist RUIMER vervult. De eis is nu de EIGENSCHAP: voor elke naam in
+       EIGEN_UITVOER moet de bron die naam noemen én in METINGMAP schrijven. */
+    assert.match(bron, /writeFileSync\(join\(METINGMAP,/,
+      'de uitslag wordt niet in de metingenmap geschreven; dan staat zij niet in het pakket');
+    for (const naam of EIGEN_UITVOER) {
+      assert.ok(bron.includes(naam),
+        `eindoplevering.mjs noemt '${naam}' niet; dan draagt het pakket die uitslag niet`);
+    }
     /* En een omgevallen poort mag geen uitslag worden. */
-    assert.match(bron, /§20 NIET GEMETEN/,
-      'valt de §20-poort om, dan wordt dat niet als NIET GEMETEN vastgelegd — en dan leest een '
+    assert.match(bron, /NIET GEMETEN — de poort kon niet draaien/,
+      'valt de poort om, dan wordt dat niet als NIET GEMETEN vastgelegd — en dan leest een '
       + 'ontbrekende meting als een geslaagde of gefaalde controle');
   });
 
@@ -301,20 +318,44 @@ describe('de poort leest haar eigen uitvoer niet als bewijs', () => {
       + 'verdwijnen gevolgde opleverbestanden stil uit de historie');
   });
 
-  test('de pakketnaam komt uit §20 van de opdracht', () => {
-    /* Drie rondes, drie namen. `pakket.mjs` overschrijft geen bestaand bestand,
-       dus een achterlopende naam levert een harde weigering en kost een ronde.
-       Gemeten tegen de OPDRACHT en niet tegen een door mij gekozen tekenreeks. */
-    const opdracht = readFileSync(join(WORTEL, 'docs', 'strategisch-dossier',
-      '03-opdracht-functional-completion.md'), 'utf8');
-    const blok = /^## 20\..*$([\s\S]*?)^## 21\./m.exec(opdracht);
-    assert.ok(blok, '§20 is niet gevonden in het opdrachtbestand');
-    const naam = /(Vibe-Acquisition-Engine-[A-Za-z-]+\.zip)/.exec(blok[1]);
-    assert.ok(naam, '§20 noemt geen pakketnaam');
+  test('de pakketnaam komt uit de opdracht die NU geldt', () => {
+    /* ══════════ DEZE TOETS PINDE DE OPDRACHT VAN DE VORIGE RONDE ════════════
+       Zij las §20 van de Functional Completion Order en eiste die naam. Vier
+       rondes, vier namen — en bij de vierde werd zij rood op een naam die
+       KLOPT: de Final Activation Order vraagt in §35 om
+       `Vibe-Acquisition-Engine-Final-Activation.zip`.
+
+       Dat is dezelfde vorm als een gepind aantal: de toets hield de wijziging
+       tegen die zij moest bewaken. Zij leest nu de naam uit de NIEUWSTE
+       opdracht die er een noemt, en valt terug op de oudere zolang die er is.
+       `pakket.mjs` overschrijft geen bestaand bestand, dus een achterlopende
+       naam levert een harde weigering en kost een ronde. */
+    const naamUit = (bestand, nr) => {
+      const pad = join(WORTEL, 'docs', 'strategisch-dossier', bestand);
+      if (!existsSync(pad)) return null;
+      const blok = new RegExp(`^## ${nr}\\..*$([\\s\\S]*?)^## ${nr + 1}\\.`, 'm')
+        .exec(readFileSync(pad, 'utf8'));
+      if (!blok) return null;
+      const m = /(Vibe-Acquisition-Engine-[A-Za-z-]+\.zip)/.exec(blok[1]);
+      return m ? m[1] : null;
+    };
+    /* De nieuwste eerst. Komt er een vijfde opdracht, dan hoort zij hier
+       bovenaan bij — en dan is deze lijst het enige dat verandert. */
+    const kandidaten = [
+      ['04-opdracht-final-activation.md', 35],
+      ['03-opdracht-functional-completion.md', 20],
+    ];
+    let naam = null;
+    let herkomst = null;
+    for (const [bestand, nr] of kandidaten) {
+      const n = naamUit(bestand, nr);
+      if (n) { naam = n; herkomst = `§${nr} van ${bestand}`; break; }
+    }
+    assert.ok(naam, 'geen enkele opdracht noemt een pakketnaam; dan meet deze toets niets');
     const eind = readFileSync(join(WORTEL, 'scripts', 'eindoplevering.mjs'), 'utf8');
-    assert.match(eind, new RegExp(`const ZIPNAAM = '${naam[1]}'`),
-      `eindoplevering.mjs bouwt niet '${naam[1]}', de naam die §20 noemt. pakket.mjs overschrijft `
-      + 'geen bestaand bestand, dus wordt dit een harde weigering bij de oplevering.');
+    assert.match(eind, new RegExp(`const ZIPNAAM = '${naam}'`),
+      `eindoplevering.mjs bouwt niet '${naam}', de naam die ${herkomst} noemt. pakket.mjs `
+      + 'overschrijft geen bestaand bestand, dus wordt dit een harde weigering bij de oplevering.');
   });
 });
 
