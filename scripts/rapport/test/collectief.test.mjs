@@ -38,8 +38,10 @@ import assert from 'node:assert/strict';
 import {
   COLLECTIEVE_GEGEVENS, COLLECTIEVE_NIVEAUVEREISTEN, COLLECTIEF_VERVULT,
   COLLECTIEVE_NIVEAULABEL, COLLECTIEVE_ENTITEIT, REKENKAART, ONBEKEND,
+  COLLECTIEVE_VEREISTEN,
   collectiefVereistVoor, collectieveRekeninvoer, collectieveVoorbehouden,
   drietalligeKeuze, isCollectief, vastgoedtypeUit,
+  sleutelsVoorVereiste, vereistenZonderVervuller, vereistenaamAlsSleutel,
 } from '../collectief.mjs';
 import { ONTSLUIT, VORM, stand, voortgang, valideer, gegevensVoor } from '../niveaus.mjs';
 import { NIVEAU, NIVEAUVEREISTEN, beoordeelNiveau } from '../kwalificatie.mjs';
@@ -238,6 +240,69 @@ describe('geen vereiste zonder vervuller, geen gegeven zonder plaats', () => {
     for (const g of COLLECTIEVE_GEGEVENS) {
       assert.ok(!pand.has(g.sleutel),
         `'${g.sleutel}' staat in de vraaglijst van een pand; dat is een collectieve vraag`);
+    }
+  });
+
+  /* ========================================================================
+     DE AFBEELDING VAN GROEP NAAR VELD — ÉÉN PLEK EN DRIETALLIG
+     ------------------------------------------------------------------------
+     De vereistentabel noemt GROEPEN en de schrijfroutes nemen VELDEN aan; die
+     afbeelding staat uitsluitend in `COLLECTIEF_VERVULT` en wordt door de drie
+     functies hieronder GELEZEN, nooit herhaald. Wat hier wordt getoetst is dat
+     zij niets eigen toevoegt — een resolver met een eigen lijstje erin is de
+     tweede waarheid die deze naad veroorzaakte.
+     ====================================================================== */
+  test('COLLECTIEVE_VEREISTEN is de tabel zelf en geen tweede lijst', () => {
+    assert.deepEqual(
+      [...COLLECTIEVE_VEREISTEN].sort(),
+      [...new Set(Object.values(COLLECTIEVE_NIVEAUVEREISTEN).flat())].sort(),
+      'COLLECTIEVE_VEREISTEN wijkt af van de namen die de vereistentabel noemt',
+    );
+  });
+
+  test('sleutelsVoorVereiste() geeft precies de vervulkaart terug', () => {
+    for (const naam of COLLECTIEVE_VEREISTEN) {
+      assert.deepEqual(sleutelsVoorVereiste(naam), [...COLLECTIEF_VERVULT[naam].gegevens],
+        `'${naam}' krijgt andere velden dan COLLECTIEF_VERVULT noemt`);
+    }
+  });
+
+  test('DRIETALLIG: een naam die geen vereiste is, geeft null en niet een lege lijst', () => {
+    /* `null` is 'dit is GEEN vereiste'; een lege lijst zou 'deze vereiste heeft
+       geen vervuller' betekenen, en dat is een heel ander bericht. Een aanroeper
+       die de twee door elkaar haalt, maakt van elke tikfout een defect. */
+    /* DE PROTOTYPESLEUTELS STAAN ERBIJ. Deze resolver leest een naam die uit
+       een HTTP-lichaam komt; met `naam in COLLECTIEF_VERVULT` zou `__proto__`
+       of `constructor` een vervullerslijst opleveren die niemand heeft
+       opgeschreven. Dezelfde wacht die deze boom op zijn opzoektabellen heeft. */
+    for (const niet of ['deelnemers', 'jaarnota', 'ditbestaatniet', '', null, undefined, 7,
+      '__proto__', 'constructor', 'toString', 'hasOwnProperty', 'DEELNEMERSOPGAVE']) {
+      assert.equal(sleutelsVoorVereiste(niet), null,
+        `'${String(niet)}' is geen collectieve vereiste en hoort null te geven`);
+      assert.equal(vereistenaamAlsSleutel(niet), null,
+        `'${String(niet)}' is geen collectieve vereiste en hoort geen wegwijzer te geven`);
+    }
+  });
+
+  test('geen enkele vereiste is onbereikbaar: vereistenZonderVervuller() is leeg', () => {
+    assert.deepEqual(vereistenZonderVervuller(), [],
+      'er staat een vereiste in de tabel die langs geen enkele opgave te vervullen is — '
+      + 'precies de vorm waarmee dakconstructie niveau 3 blokkeerde');
+  });
+
+  test('de wegwijzer noemt de vereiste ÉN de velden, en uit één bron', () => {
+    for (const naam of COLLECTIEVE_VEREISTEN) {
+      const w = vereistenaamAlsSleutel(naam);
+      assert.ok(w, `'${naam}' levert geen wegwijzer op`);
+      assert.equal(w.vereiste, naam);
+      assert.deepEqual(w.lever_in_plaats_daarvan, sleutelsVoorVereiste(naam));
+      assert.ok(w.waarom.includes(naam), `de reden van '${naam}' noemt de vereiste niet`);
+      for (const veld of w.lever_in_plaats_daarvan) {
+        assert.ok(w.waarom.includes(veld),
+          `de reden van '${naam}' noemt het veld '${veld}' niet dat zij wel aanraadt`);
+        assert.equal(valideer(veld, undefined).ok, true,
+          `de wegwijzer van '${naam}' raadt '${veld}' aan, en valideer() kent dat veld niet`);
+      }
     }
   });
 });

@@ -87,8 +87,15 @@ const euro = (n) => (n === null || n === undefined ? '—' : `€ ${nf(Math.roun
    DE ADRESSEN ZIJN ECHTE ADRESSEN uit de BAG; dat moet, want de keten meet
    werkelijk op het pand. De CONTACTGEGEVENS zijn verzonnen en staan op
    `.invalid`.
+
+   DEZE TABEL WORDT GEËXPORTEERD, en dat is geen nettigheid. De poort op de
+   vereistennaad in `scripts/qa/negen-ingangen.mjs` legt elke opgave hieronder
+   langs `valideer()` — dezelfde validatie als de schrijfroute. Zou zij haar
+   eigen kopie van deze rijen dragen, dan meet zij haar kopie en niet wat deze
+   demonstratie werkelijk verstuurt; dat is precies hoe twee weigerde
+   veldvormen hier maanden onopgemerkt konden blijven.
    ========================================================================== */
-const KLANTEN = [
+export const KLANTEN = [
   {
     sleutel: 'ondernemer',
     /* De intentiesleutel komt uit INTENTIES in `scripts/rapport/intentie.mjs`;
@@ -196,8 +203,40 @@ const KLANTEN = [
        VELDEN, en de twee lijsten delen geen enkele naam.
 
        Wie de vereistentabel leest om te weten wat hij moet aanleveren, krijgt
-       namen die de route stil weigert. Dat is als bevinding opgeschreven; hier
-       staan de namen die de route werkelijk aanneemt. */
+       namen die de route stil weigert. Hier staan de namen die de route
+       werkelijk aanneemt.
+
+       ══════════ DE NAAD IS OP 6 DECEMBER 2026 GEDICHT, EN NIET HIER ═════════
+       De afbeelding van groep naar veld staat sindsdien op één plek:
+       `sleutelsVoorVereiste()` en `vereistenaamAlsSleutel()` in
+       `scripts/rapport/collectief.mjs`. Beide schrijfroutes antwoorden op een
+       GROEPnaam nu met de velden die haar vervullen, in plaats van met
+       'onbekend' en zevenentwintig sleutels erachter, en `GET /niveaus` draagt
+       de vereistentabel MET die velden. Deze reis gebruikt daarom niet langer
+       de kennis van wie het al wist: zij staat er als de uitkomst van wat de
+       route zelf aanwijst.
+
+       ══════════ EN TWEE VELDVORMEN WAREN NOG FOUT, GEMETEN ═════════════════
+       Gemeten op 6 december 2026, vóór deze reparatie: 8 van de 10 opgaven
+       aangenomen. `deelnemers` droeg per regel `aansluiting`, en
+       `collectieve_laadinfrastructuur` droeg `locatie` en `punten` — drie
+       namen die in geen enkele veldvorm staan. De validator antwoordde
+       'regel 1 draagt onbekend veld …' en weigerde beide lijsten.
+
+       HET GEVOLG WAS DE HELE REIS. `deelnemers` vervult `deelnemersopgave`, en
+       die vereiste staat op niveau 2 ÉN op niveau 3. Zonder haar bleef dit
+       dossier op niveau 1 (Gebiedsverkenning) staan, weigerde de
+       businesscaseroute met HTTP 409 en kwam de reis niet verder dan stap 7 —
+       terwijl de parkmanager alles had opgegeven wat een collectief kan
+       opgeven. De veldvormen hieronder komen uit `COLLECTIEVE_GEGEVENS` in
+       `scripts/rapport/collectief.mjs`:
+
+         deelnemers                     naam, soort, eigen_aansluiting, doet_mee
+         collectieve_laadinfrastructuur soort, aantal, vermogen_kw, gedeeld_met
+
+       `eigen_aansluiting` IS EEN JA/NEE OVER HET BESTAAN van een aansluiting en
+       niet haar capaciteit; §15 verbiedt het verzinnen van een individueel
+       aansluitgegeven, en een maat per deelnemer staat hier dus niet. */
     /* EN DE WAARDEN KOMEN UIT DE KEUZELIJSTEN VAN `valideer()`, niet uit mijn
        hoofd. Mijn tweede poging gaf `true`, `false` en een vrije tekst mee, en
        de validator weigerde alle drie met de lijst erbij: `bestaat` /
@@ -213,8 +252,8 @@ const KLANTEN = [
        uitdrukkelijk eist. */
     niveau2: [
       ['deelnemers', [
-        { naam: 'Deelnemer 1 (synthetisch)', aansluiting: 'eigen' },
-        { naam: 'Deelnemer 2 (synthetisch)', aansluiting: 'eigen' },
+        { naam: 'Deelnemer 1 (synthetisch)', soort: 'logistiek', eigen_aansluiting: true, doet_mee: true },
+        { naam: 'Deelnemer 2 (synthetisch)', soort: 'productie', eigen_aansluiting: true, doet_mee: true },
       ]],
       ['gezamenlijk_verbruik_kwh', 4200000],
       ['gezamenlijke_piek_kw', 900],
@@ -223,7 +262,9 @@ const KLANTEN = [
       ['collectieve_zeggenschap', 'parkmanagement_met_mandaat'],
       ['collectieve_opwek_kwp', 0],
       ['collectieve_batterij_kwh', 0],
-      ['collectieve_laadinfrastructuur', [{ locatie: 'entree', punten: 8 }]],
+      ['collectieve_laadinfrastructuur', [
+        { soort: 'ac', aantal: 8, vermogen_kw: 22, gedeeld_met: 'alle deelnemers' },
+      ]],
       ['gezamenlijke_ems_sturing', 'niet_aanwezig'],
     ],
     piek_kw: 900,

@@ -51,6 +51,10 @@ import { naarLead } from './leadmapping.js';
 import { opvolgronde } from './opvolgronde.js';
 import { grensUitOmgeving } from './omgeving.js';
 import { vragenVoor } from '../../scripts/rapport/kwalificatie.mjs';
+/* DEZELFDE WEGWIJZER ALS DE INTERNE SCHRIJFROUTE, uit dezelfde ene plek. Zie
+   `vereistenaamAlsSleutel()` in `scripts/rapport/collectief.mjs`: twee routes
+   die elk hun eigen tekst zouden formuleren, zijn opnieuw twee waarheden. */
+import { vereistenaamAlsSleutel } from '../../scripts/rapport/collectief.mjs';
 import { aanvragerSleutel } from '../../scripts/qa/privacy/bewaarbeleid.mjs';
 import * as integratiestaat from './integratiestaat.js';
 
@@ -720,10 +724,19 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
 
     const { sleutel, waarde } = req.body || {};
     if (!sleutel || !GEGEVENSSLEUTELS.has(sleutel)) {
+      const wegwijzer = vereistenaamAlsSleutel(sleutel);
       return res.status(422).json({
         ok: false,
         fout: 'onbekend_gegeven',
-        waarom: `'${String(sleutel).slice(0, 40)}' is geen gegeven dat wij vragen`,
+        waarom: wegwijzer
+          ? wegwijzer.waarom
+          : `'${String(sleutel).slice(0, 40)}' is geen gegeven dat wij vragen`,
+        ...(wegwijzer
+          ? {
+            vereiste: wegwijzer.vereiste,
+            lever_in_plaats_daarvan: wegwijzer.lever_in_plaats_daarvan,
+          }
+          : {}),
         bekend: [...GEGEVENSSLEUTELS],
       });
     }

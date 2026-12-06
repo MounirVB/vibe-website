@@ -47,7 +47,10 @@ const { maakGeisoleerdeOmgeving } = await import('../rapport/opvolging.js');
 const { maakBeheerRoutes, sleutelgrendel } = await import('../rapport/beheer.js');
 const { GESPREK } = await import('../rapport/niveaus.js');
 const { NIVEAU } = await import('../../scripts/rapport/niveaus.mjs');
-const { COLLECTIEVE_NIVEAULABEL } = await import('../../scripts/rapport/collectief.mjs');
+const {
+  COLLECTIEVE_NIVEAULABEL, COLLECTIEVE_VEREISTEN, sleutelsVoorVereiste,
+} = await import('../../scripts/rapport/collectief.mjs');
+const { GEGEVENSSLEUTELS } = await import('../rapport/niveaus.js');
 
 /* DE MODULES VAN EEN GEBIEDSRAPPORTAGE. `dak` en `gebouwkenmerken` staan er met
    opzet NIET in: `MODULES` in scripts/rapport/modules.mjs sluit ze uit voor
@@ -312,5 +315,117 @@ describe('een leeg collectief dossier wordt nog steeds geweigerd', () => {
     const s = a.json.stand || a.json;
     assert.equal(s.niveau, NIVEAU.EERSTE_ANALYSE,
       'een individuele aansluiting heeft een collectief niveau geopend');
+  });
+});
+
+/* ==========================================================================
+   3 · DE VEREISTENNAAD — EEN GROEPNAAM MAG NIET STIL WORDEN GEWEIGERD
+   --------------------------------------------------------------------------
+   HET GEMETEN GEBREK, 6 december 2026. De vereistentabel noemt GROEPEN en deze
+   route neemt VELDEN aan; geen enkele groepnaam is ook een aanleversleutel. Wie
+   `deelnemersopgave` opgaf — de naam die de tabel hem gaf — kreeg HTTP 422 met
+   "'deelnemersopgave' is geen bekende gegevenssoort" en zevenentwintig sleutels
+   erachter. Gemeten gevolg in `scripts/demonstratie.mjs`: 0 van de 6 opgaven
+   aangenomen bij de eerste poging.
+
+   WAT HIER WORDT GETOETST IS DE ROND REIS EN NIET DE TEKST. De weigering noemt
+   een veld, dat veld gaat er daarna WERKELIJK door, en dat gebeurt voor elke
+   vereiste uit de tabel — niet voor één voorbeeld, en zonder een aantal te
+   pinnen. Een toets die alleen op de tekst matcht, blijft groen op een
+   wegwijzer die naar een sleutel wijst die de route zelf niet aanneemt.
+   ========================================================================== */
+describe('een vereistenaam levert de velden op die haar vervullen', () => {
+  test('geen enkele vereiste uit de tabel is zelf een aanleversleutel', () => {
+    /* DE PREMISSE VAN DEZE NAAD, en zij wordt gemeten in plaats van aangenomen.
+       Zou een groepnaam ooit zelf een sleutel worden, dan hoort deze toets om te
+       vallen: dan is de wegwijzer voor die naam dode code en moet hij weg. */
+    for (const naam of COLLECTIEVE_VEREISTEN) {
+      assert.ok(!GEGEVENSSLEUTELS.has(naam),
+        `'${naam}' is inmiddels zelf een aanleversleutel; de wegwijzer voor deze naam is dan `
+        + 'dode code en hoort te verdwijnen');
+    }
+  });
+
+  test('de weigering noemt per vereiste een veld dat de route daarna aanneemt', async () => {
+    const id = await nieuwCollectiefDossier({ metGegevens: false });
+    /* De waarden per veld. Zij staan hier omdat een VORM nooit te raden is; de
+       sleutel komt uit de wegwijzer van de route en niet uit deze lijst. */
+    const WAARDEN = {
+      deelnemers: [{ naam: 'Deelnemer A', soort: 'logistiek', eigen_aansluiting: true, doet_mee: true }],
+      gezamenlijk_verbruik_kwh: 4200000,
+      gezamenlijke_piek_kw: 900,
+      collectief_transportvermogen_kw: 750,
+      collectieve_opwek_kwp: 450,
+      collectieve_batterij_kwh: 0,
+      collectieve_laadinfrastructuur: [{ soort: 'ac', aantal: 8, vermogen_kw: 22, gedeeld_met: 'A en B' }],
+      gezamenlijke_ems_sturing: 'niet_aanwezig',
+      kwartierdata: { naam: 'hub.csv', bytes: 1200000, regels: 35040 },
+    };
+
+    for (const naam of COLLECTIEVE_VEREISTEN) {
+      const weigering = await vraag(`/api/intern/beheer/niveaus/${id}/gegeven`, {
+        method: 'POST', headers: metSleutel,
+        body: JSON.stringify({ sleutel: naam, waarde: 1, door: 'de parkmanager' }),
+      });
+      assert.equal(weigering.status, 422,
+        `'${naam}' hoort als vereistenaam te worden geweigerd, niet met ${weigering.status}`);
+      const velden = weigering.json.lever_in_plaats_daarvan;
+      assert.ok(Array.isArray(velden) && velden.length > 0,
+        `de weigering van '${naam}' noemt geen veld dat haar vervult: `
+        + `${JSON.stringify(weigering.json).slice(0, 300)}`);
+      assert.deepEqual(velden, sleutelsVoorVereiste(naam),
+        `de route noemt voor '${naam}' andere velden dan de ene afbeelding in collectief.mjs — `
+        + 'dat zijn opnieuw twee waarheden');
+      assert.ok(String(weigering.json.waarom).includes(naam),
+        `de reden van de weigering noemt '${naam}' niet`);
+
+      /* DE RONDE REIS. Het eerste genoemde veld moet er werkelijk door. */
+      const [veld] = velden;
+      assert.ok(Object.hasOwn(WAARDEN, veld),
+        `deze toets heeft geen waarde voor '${veld}'; vul WAARDEN aan`);
+      const opgave = await vraag(`/api/intern/beheer/niveaus/${id}/gegeven`, {
+        method: 'POST', headers: metSleutel,
+        body: JSON.stringify({ sleutel: veld, waarde: WAARDEN[veld], door: 'de parkmanager' }),
+      });
+      assert.equal(opgave.status, 200,
+        `de route wees '${naam}' naar '${veld}', en weigert dat veld vervolgens zelf `
+        + `(${opgave.status}): ${JSON.stringify(opgave.json).slice(0, 300)}`);
+    }
+  });
+
+  test('een naam die geen vereiste is, houdt de bestaande weigering', async () => {
+    /* DE TEGENPROEF. Zou de wegwijzer op elke onbekende sleutel afgaan, dan was
+       hij geen wegwijzer meer maar een tweede validatielaag. */
+    const id = await nieuwCollectiefDossier({ metGegevens: false });
+    const a = await vraag(`/api/intern/beheer/niveaus/${id}/gegeven`, {
+      method: 'POST', headers: metSleutel,
+      body: JSON.stringify({ sleutel: 'ditbestaatniet', waarde: 1, door: 'de toets' }),
+    });
+    assert.equal(a.status, 422);
+    assert.equal(a.json.lever_in_plaats_daarvan, undefined,
+      'een naam die geen vereiste is, krijgt toch een wegwijzer');
+    assert.ok(Array.isArray(a.json.bekend) && a.json.bekend.length > 0,
+      'de bestaande sleutellijst is uit de weigering verdwenen');
+  });
+
+  test('de ketenroute draagt de vereistentabel MET de velden die haar vervullen', async () => {
+    const a = await vraag('/api/intern/beheer/niveaus', { headers: metSleutel });
+    assert.equal(a.status, 200);
+    const tabel = a.json.collectieve_vereisten;
+    assert.ok(tabel && typeof tabel === 'object',
+      'het ketenantwoord draagt geen collectieve vereistentabel');
+    const genoemd = new Set(Object.values(tabel).flat().map((r) => r.vereiste));
+    for (const naam of COLLECTIEVE_VEREISTEN) {
+      assert.ok(genoemd.has(naam), `vereiste '${naam}' staat niet in het ketenantwoord`);
+    }
+    for (const rij of Object.values(tabel).flat()) {
+      assert.ok(rij.vervuld_door.length > 0,
+        `'${rij.vereiste}' staat in het antwoord zonder een enkel veld dat haar vervult`);
+      for (const veld of rij.vervuld_door) {
+        assert.ok(a.json.gegevenssleutels.includes(veld),
+          `'${rij.vereiste}' verwijst naar '${veld}', dat niet in gegevenssleutels van `
+          + 'hetzelfde antwoord staat');
+      }
+    }
   });
 });

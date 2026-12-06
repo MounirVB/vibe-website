@@ -506,6 +506,77 @@ export const HERCLASSIFICATIE = {
       + 'meetellen',
     sonde: { soort: 'CODE_STRIKT', pad: 'scripts/rapport/capaciteit/voorraad.mjs', patroon: 'export const CAPACITEITSTAAK' },
   },
+
+  /* ==========================================================================
+     PAKKET `ingangen-rest` — DE CAMPAGNEWAARDE IS GEEN BOUWWERK
+     --------------------------------------------------------------------------
+     DEZE REGEL STOND OP ZELF_UITVOERBAAR_OPEN EN DAT HIELD NIET MEER BIJ
+     NAMETING. §11 staat vier eindstanden toe en de vraag is per gat welke van
+     de vier WAAR is. Voor G-4ceabb9d is dat op 6 december 2026 opnieuw gemeten,
+     en de uitkomst is EXTERN_GEBLOKKEERD van de soort BESLUIT — niet omdat er
+     iets te groot is, maar omdat wat nog nodig is GEEN CODE IS.
+
+     DRIE METINGEN VAN 6 DECEMBER 2026, en zij wijzen alle drie dezelfde kant op:
+
+       · 459 uitgeleverde .html-bestanden gelezen; NUL draagt een
+         campagneparameter met een waarde. De sonde hieronder herhaalt die
+         meting in elke run.
+       · `data/seo/conversie-integratie.json` — het register dat de generator
+         bijhoudt — draagt `campagne: null`. Er is dus geen campagne
+         vastgelegd, en dat is het veld waar zij zou staan.
+       · in data/ bestaat geen enkel ander bestand dat een campagne noemt. Er
+         is geen campagneregister om uit te lezen.
+
+     WAAROM DIT GEEN LOKAAL WERK MEER IS. De keten draagt de parameter al van
+     URL tot lead; dat is in commit ac08b0c0 gebouwd en staat achter elkaar in
+     `api/test/portefeuille-aanvraag.test.mjs`. Wat ontbreekt is de WAARDE: één
+     campagnenaam uit een werkelijk lopende uitgave. `conversie.mjs` schrijft
+     zelf op dat een campagne "nooit wordt verzonnen" en §28 verbiedt het
+     verzinnen van verkeersgegevens — een naam in 423 statische pagina's zetten
+     zonder lopende campagne zou een verzinsel publiceren, en dat is een
+     zwaardere overtreding dan een open gat. Of Vibe Energy een campagne voert
+     en onder welke naam, is een commercieel besluit van de directie; het is
+     dezelfde soort post als de twee BESLUIT-blokkades in `EXTERN_HERCONTROLE`.
+
+     WAT DE BLOKKADE OPHEFT, in één regel: `node scripts/seo/integreer-conversie.mjs
+     --campagne <naam>` met een naam uit een lopende uitgave. De vlag bestaat en
+     geeft hem door aan `conversieVoor()`; er is niets te bouwen.
+
+     DE SONDE IS GESCHERPT EN NIET VERZWAKT. Zij stond op het patroon
+     `campagne=`, dat ook een lege parameter of een vermelding in proza zou
+     tellen als "gevuld". Zij eist nu een parameter MET een waarde, achter een
+     `?` of een `&`. Gemeten na het scherpen: nog steeds nul pagina's, dus de
+     blokkade staat — en zij valt om zodra er één pagina een echte campagnenaam
+     draagt.
+     ======================================================================== */
+  'G-4ceabb9d': {
+    klasse: 'EXTERN_GEBLOKKEERD',
+    grondsoort: 'CODEMETING',
+    toets: 'api/test/portefeuille-aanvraag.test.mjs',
+    grond: 'DE CODEKETEN IS COMPLEET EN GETOETST; wat ontbreekt is een WAARDE die deze '
+      + 'repository niet kan hebben. `valideer()` accepteert `campagne`, '
+      + '`opslag.schoonAanvraag()` bewaart hem, `naarLead()` draagt hem en `aanvraag/aanvraag.js` '
+      + 'leest hem uit de querystring; de vijf schakels URL → body → route → bewaarde aanvraag → '
+      + 'lead staan achter elkaar in api/test/portefeuille-aanvraag.test.mjs. GEMETEN OP '
+      + '6 december 2026: van de 459 uitgeleverde .html-bestanden draagt er NUL een '
+      + 'campagneparameter met een waarde, `data/seo/conversie-integratie.json` draagt '
+      + '`campagne: null`, en in data/ bestaat geen enkel bestand dat een campagne noemt. '
+      + 'Er is dus geen campagne om in te vullen. De generator kan hem al zetten — '
+      + '`scripts/seo/integreer-conversie.mjs` draagt de vlag `--campagne` en geeft die door aan '
+      + '`conversieVoor()` — en hij is nooit met een waarde aangeroepen, wat juist is: '
+      + 'conversie.mjs schrijft zelf op dat een campagne "nooit wordt verzonnen" en §28 verbiedt '
+      + 'het verzinnen van verkeersgegevens. Een campagnenaam in 423 statische pagina\'s zetten '
+      + 'zonder lopende campagne zou een verzinsel publiceren. Of er een campagne loopt en onder '
+      + 'welke naam, is een commercieel besluit van de directie en geen bouwwerk; daarom is deze '
+      + 'post van de soort BESLUIT, dezelfde soort als de twee besluitposten in EXTERN_HERCONTROLE. '
+      + 'DE BLOKKADE WORDT OPGEHEVEN door één aanroep met een naam uit een lopende uitgave, en de '
+      + 'sonde hieronder valt op datzelfde moment om',
+    /* HET GESCHERPTE PATROON: een parameter MET een waarde, en niet de naam
+       alleen. `[?&]` sluit een vermelding in proza uit, en het verplichte teken
+       na het isgelijkteken sluit een lege parameter uit — die draagt de
+       herkomst niet, en zou als "gevuld" lezen. */
+    sonde: { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: '[?&]campagne=[^&"\'\\s>]' },
+  },
 };
 
 /* ============================================================================
@@ -571,56 +642,64 @@ export const SONDE_ERBIJ = {
   },
 
   /* ==========================================================================
-     PAKKET `ingangen` — de twee die OPEN blijven, met wat er nog nodig is
+     PAKKET `ingangen-rest` — DE ENE DIE OPEN BLIJFT, MET DE GEMETEN OMVANG
      --------------------------------------------------------------------------
-     Beide gaten houden hun klasse. Wat hier bij komt is de helft die op
-     5 december 2026 in commit ac08b0c0 WEL is gebouwd, en de precieze rest —
-     zodat de volgende lezer niet opnieuw hoeft vast te stellen waar de scheiding
-     ligt. Geen van beide rest is "nog niet gebouwd": de ene is een bestand
-     buiten dit pakket, de andere is een WAARDE die niemand mag verzinnen.
+     G-4ceabb9d IS OP 6 DECEMBER 2026 NAAR EEN EINDSTAND GEGAAN en staat sinds
+     die meting in `HERCLASSIFICATIE` hierboven, als EXTERN_GEBLOKKEERD van de
+     soort BESLUIT. Zijn regel staat daar en niet hier; twee tabellen met een
+     grond voor hetzelfde gat zouden twee waarheden zijn.
+
+     G-daef74dd BLIJFT OPEN, en wat hier bij komt is de GEMETEN OMVANG in plaats
+     van een herhaling van de grond. De reparatie is de aansluitpas in
+     `scripts/seo/integreer-conversie.mjs`, en dat pad staat uitdrukkelijk
+     buiten dit pakket. Dat is een eigendomsgrens en geen externe blokkade — en
+     het als opgelost of als niet van toepassing wegschrijven zou de
+     administratieve afsluiting zijn die §1 verbiedt.
      ======================================================================== */
 
-  'G-4ceabb9d': {
-    /* DE SONDE BLIJFT OP DE ARTEFACTEN STAAN, en dat is met opzet. De
-       CODEketen is compleet, maar het gat zoals het is opgeschreven gaat over
-       de uitgeleverde pagina's; die sonde vervangen door een codemeting zou
-       de regel groen maken op werk dat de meting niet dekt. */
-    sonde: { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: 'campagne=' },
-    bijstelling: 'DE CODEKETEN IS IN DIT PAKKET AFGEMAAKT EN GEMETEN, de artefacten niet. '
-      + 'Gemeten gebrek: `valideer()` accepteerde `campagne`, `opslag.schoonAanvraag()` bewaarde '
-      + 'hem en `naarLead()` droeg hem — maar `aanvraag/aanvraag.js` las de sleutel niet uit de '
-      + 'querystring en stuurde hem dus nooit mee. Wie uit een advertentie of een nieuwsbrief kwam, '
-      + 'verloor zijn herkomst bij het formulier. De reis leest hem nu, keurt hem op dezelfde vorm '
-      + 'als de route (zodat een waarde die daar stil zou wegvallen hier al afvalt) en stuurt hem '
-      + 'mee; de vijf schakels URL → body → route → bewaarde aanvraag → lead staan achter elkaar in '
-      + 'api/test/portefeuille-aanvraag.test.mjs. '
-      + 'WAT ER OVERBLIJFT IS GEEN CODE MAAR EEN WAARDE. De generator kan `campagne=` al in elke '
-      + 'conversielink zetten: `scripts/seo/integreer-conversie.mjs` draagt de vlag `--campagne` en '
-      + 'geeft die door aan `conversieVoor()`. Hij is nooit met een waarde aangeroepen, en dat is '
-      + 'juist: er is geen campagneregister, conversie.mjs schrijft zelf op dat een campagne "nooit '
-      + 'wordt verzonnen", en §28 verbiedt het verzinnen van verkeersgegevens. Een campagnenaam in '
-      + '423 statische pagina\'s zetten zonder lopende campagne zou dus een verzinsel publiceren. '
-      + 'NODIG OM DE SONDE TE SLUITEN: één campagnenaam uit een werkelijk lopende uitgave, en dan '
-      + '`node scripts/seo/integreer-conversie.mjs --campagne <naam>`. Dat bestand valt onder '
-      + 'scripts/seo/** en daarmee buiten dit pakket',
-  },
-
   'G-daef74dd': {
-    sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop' },
-    bijstelling: 'NAGEMETEN OP 5 DECEMBER 2026 EN DE PLAATS IS SCHERPER DAN DE GROND ZEI. '
-      + '`laatsteKnop()` wordt op twee plekken aangeroepen: in de terugdraaipas en — dat is de '
-      + 'plek die telt — in de AANSLUITpas, waar zij de enige knop kiest die een conversieweg '
-      + 'krijgt. Daardoor blijft een eerdere primaire knop hoger op de pagina naar /energieadvies '
-      + 'of /contact wijzen, en §21 vraagt beoordeling van de primaire ÉN de secundaire CTA. '
-      + 'WAAROM HET HIER NIET IS GEDAAN: `scripts/seo/**` staat uitdrukkelijk buiten het pakket '
-      + '`ingangen`. Het is dus geen externe blokkade en geen omvangskwestie — het is een '
-      + 'eigendomsgrens, en daarom blijft deze regel ZELF_UITVOERBAAR_OPEN in plaats van '
-      + 'EXTERN_GEBLOKKEERD. '
+    /* ══════════ HIER STAAT GEEN SONDE, EN DAT IS DE REGEL VAN DEZE TABEL ════
+       `verantwoording.mjs` zet de sonde van SONDE_ERBIJ uitsluitend wanneer de
+       regel er zelf GEEN heeft: *"een sonde die erbij komt, vervangt er geen"*.
+       G-daef74dd heeft er wel een — hij komt uit de nameting — dus zou een
+       sonde hier NOOIT draaien en alleen maar lezen als een actieve meting.
+       Die ene plek is `gaten/nameting.mjs`; daar is zij op 6 december 2026
+       gescherpt van de naam `laatsteKnop` naar de AANROEP `laatsteKnop(`, en
+       daar staat ook waarom de scherpste meting — de uitgeleverde HTML — op die
+       laag niet kan wonen. */
+    bijstelling: 'DE OMVANG IS OP 6 DECEMBER 2026 GEMETEN EN ZIJ IS SCHERPER DAN DE GRONDTEKST. '
+      + 'Over de uitgeleverde pagina\'s: 450 dragen een primaire knop, 394 dragen er meer dan één, '
+      + 'en op 383 draagt de LAATSTE primaire knop de conversieweg terwijl een EERDERE die niet '
+      + 'draagt. Waar die eerdere knop naartoe wijst, is apart geteld: 349 keer naar '
+      + '/energieadvies, 20 keer naar /contact en 14 keer naar een ANKER op dezelfde pagina. '
+      + 'DIE LAATSTE 14 ZIJN GEEN GEBREK, en dat is een correctie op de grondtekst: een anker '
+      + 'houdt de bezoeker op de pagina en voert hem naar het aanvraagblok eronder. Het gebrek '
+      + 'gaat dus over 369 pagina\'s en niet over alle 383. '
+      + 'EN DE NEGEN COMMERCIËLE INGANGEN HOREN NIET BIJ DIE 369. Per ingang nagemeten: elke '
+      + 'oplossingspagina draagt twee primaire knoppen, en bij de acht met een aanvraagformulier '
+      + 'wijst de eerste naar `#aanvragen` — een anker. Bij de vier Calendly-pagina\'s draagt geen '
+      + 'enkele primaire knop een conversieweg; dat is de bewuste uitzondering die het harnas al '
+      + 'als HERKOMST_NIET_DOOR_DE_PAGINA meldt. Een tweede bevinding in '
+      + 'scripts/qa/negen-ingangen.mjs is daarom NIET toegevoegd: zij zou op acht pagina\'s een '
+      + 'anker als gebrek melden en op vier een bestaande bevinding verdubbelen. De 369 staan op '
+      + 'regio-, sector- en kennispagina\'s, en die draagt geen reisharnas. '
+      + 'WAAROM HET HIER NIET IS GEDICHT: de aansluitpas staat in '
+      + '`scripts/seo/integreer-conversie.mjs`, en `scripts/seo/**` valt buiten dit pakket. Dat is '
+      + 'een eigendomsgrens en geen externe blokkade, dus blijft deze regel ZELF_UITVOERBAAR_OPEN '
+      + 'in plaats van EXTERN_GEBLOKKEERD. '
+      + 'DE SONDE IS WEL GESCHERPT, in `gaten/nameting.mjs` waar zij woont: van de naam '
+      + '`laatsteKnop` naar de AANROEP `laatsteKnop(`, met het commentaar eruit. De scherpste '
+      + 'meting zou de uitgeleverde HTML zijn — twee primaire knoppen die BEIDE een conversieweg '
+      + 'dragen, een vorm die vandaag op nul pagina\'s voorkomt en na de reparatie op 369; beide '
+      + 'richtingen van dat patroon zijn op 6 december 2026 nagemeten, inclusief een gefabriceerde '
+      + 'gerepareerde pagina met 50.000 tekens tussen de twee knoppen, in 44 ms over 459 '
+      + 'bestanden. Zij kan daar niet staan: de nametinglaag kent uitsluitend CODE, CODE_STRIKT en '
+      + 'AFWEZIG_IN_CODE, en de artefactsoort woont in verantwoording.mjs — die module importeert '
+      + 'de nameting, dus zou de andere richting een kring zijn. Het getal staat daarom hier. '
       + 'DAT DE BROWSERACCEPTATIE DE EIS AL DRAAGT, maakt de reparatie meetbaar zodra zij komt: '
       + '`scripts/browsertest-paginareis.mjs` meldt per reis "de gevolgde knop is de EERSTE in '
       + 'documentorde, niet de laatste" en keurt daarnaast ELKE conversieknop op de '
-      + 'contextparameters. Een pas die alle primaire knoppen aansluit, wordt daar dus zichtbaar en '
-      + 'niet alleen in deze tekst',
+      + 'contextparameters',
   },
 };
 
