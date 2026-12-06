@@ -56,9 +56,25 @@ c513122  V8 weerlegd: de apex weigert geen echte browsers — de meting was stuk
 |---|---|
 | **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
 | **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
-| **teststatus** | **3.676 toetsen in 656 suites — 3.674 pass, 0 fail, 2 overgeslagen.** Gemeten na de reparaties uit de §66-reviewronde; zie §3b. |
+| **teststatus** | **`node scripts/toets.mjs` is de enige bron.** Laatste eigen meting: 7780 toetsen in 1567 suites — 7775 geslaagd, 0 gefaald, 5 overgeslagen, 232,1 s (6 december 2026). Zie de momentopnamenotitie hieronder voor wat dit getal wel en niet is. |
 
-De twee overgeslagen toetsen zijn een **besluit** en geen gat: de twee
+> **Dit getal is een gedateerde momentopname en geen vaste eigenschap van dit
+> rapport.** Het stond hier tot 6 december 2026 op 3.676 toetsen in 656 suites
+> met 2 overgeslagen, en dat was verouderd: de suite is sindsdien ruim
+> verdubbeld. Er is nu één bron — `node scripts/toets.mjs` — en
+> `node docs/strategisch-dossier/directiesamenvatting-poort.mjs --volledig`
+> legt elk testaantal in dit dossier tegen die bron. Zonder `--volledig` blijft
+> de testbron NIET GEMETEN; de poort zegt dat dan ook, in plaats van te zwijgen.
+
+**De vijf overgeslagen toetsen zijn twee verschillende dingen, en dat verschil
+hoort hier te staan.** Twee zijn de mutatieproeven hieronder: een besluit. De
+andere drie slaan over omdat `uitvoer/voorbeelden-ronde3` in deze werkboom niet
+bestaat; zij melden zelf met welk commando die map wordt gemaakt
+(`node scripts/rapport/cli.mjs --voorbeelden --map uitvoer/voorbeelden-ronde3`).
+Dat is een ontbrekende invoer en geen gebrek in de toets — maar het is ook geen
+PASS, en een getal dat beide soorten optelt leest als één besluit.
+
+De twee overgeslagen mutatieproeven zijn een **besluit** en geen gat: de twee
 mutatieproeven in `scripts/release/test/releasepoorten.test.mjs` planten met
 opzet een overtreding in een **gevolgd** bestand. In een parallelle suite laat
 dat gelijktijdige toetsen falen — dat is één keer gebeurd en het maakte een hele
@@ -707,27 +723,50 @@ bronuitval in de browser.
 
 ## 5 · Requirementsdekking (§75)
 
-**66 requirements, elk met één eindstatus.** Gemeten met
-`node docs/strategisch-dossier/requirements.mjs --json` op 5 december 2026.
+**Elk requirement draagt één eindstatus, en `requirements.mjs` is de enige
+bron van die telling.** De stand van dit moment staat niet in dit document maar
+in het commando:
 
-| eindstatus | aantal |
-|---|---|
-| volledig operationeel | **0** |
-| lokaal operationeel | **53** |
-| operationeel met testadapter | **3** |
-| technisch gereed, wacht op externe activering | **1** |
-| gedeeltelijk afgerond | **9** |
-| extern geblokkeerd | **0** |
-| niet afgerond | **0** |
+```
+node docs/strategisch-dossier/requirements.mjs --json
+node docs/strategisch-dossier/directiesamenvatting-poort.mjs
+```
 
-> **Deze tabel was tot 5 december 2026 verouderd, en niet door een afronding
-> van die dag alleen.** Zij droeg 36 lokaal operationeel, 22 gedeeltelijk en 1
+De tweede regel is de poort die dit hoofdstuk tegen de eerste legt. Zij maakt
+dit rapport rood zodra er hier een aantal staat dat de matrix niet meer meet en
+dat niet uitdrukkelijk als voorbije stand is neergezet.
+
+> **De onderstaande tabel is een gedateerde momentopname van 6 december 2026 en
+> niet de stand van vandaag.** Zo stond de matrix op het moment van deze
+> meting: 72 requirements, 58 lokaal operationeel, 3 operationeel met
+> testadapter, 2 technisch gereed en wachtend op externe activering, 9
+> gedeeltelijk afgerond, 0 volledig operationeel, 0 extern geblokkeerd en 0
+> niet afgerond. Lees deze regel NOOIT als de huidige stand: draai het
+> commando hierboven. Dat deze tabel binnen één etmaal twee keer veranderde —
+> van 66 naar 71 naar 72 — is geen slordigheid maar de reden dat zij hier als
+> momentopname staat.
+>
+> | eindstatus | aantal op 6 december 2026 |
+> |---|---|
+> | volledig operationeel | 0 |
+> | lokaal operationeel | 58 |
+> | operationeel met testadapter | 3 |
+> | technisch gereed, wacht op externe activering | 2 |
+> | gedeeltelijk afgerond | 9 |
+> | extern geblokkeerd | 0 |
+> | niet afgerond | 0 |
+
+> **DE VOORGESCHIEDENIS VAN DEZE TABEL, want zij verklaart waarom zij nu zo
+> staat.** Tot 5 december 2026 was zij verouderd, en niet door een afronding
+> van die dag alleen: zij droeg 36 lokaal operationeel, 22 gedeeltelijk en 1
 > extern geblokkeerd over 63 requirements, terwijl de matrix op de basis van
-> die dag 53 / 6 / 0 over 63 mat. De drie requirements die op 5 december zijn
-> geregistreerd — AUT-05 (§35), SEC-06 (§45) en PROD-06 (§59), alle drie
-> `GEDEELTELIJK` — brengen het totaal op 66 en het aantal gedeeltelijke op 9.
-> Deze tabel wordt door geen enkele poort tegen `requirements.mjs` gelegd; dat
-> is de reden dat zij stil kon verouderen.
+> die dag 53 / 6 / 0 over 63 mat. Op 5 december kwamen AUT-05 (§35), SEC-06
+> (§45) en PROD-06 (§59) erbij, alle drie `GEDEELTELIJK`, en werd de tabel
+> bijgewerkt tot 66 requirements met 53 / 3 / 1 / 9. Een dag later was zij
+> alweer achterhaald — vijf requirements erbij — en dat is het bewijs van de
+> diagnose die er toen bij stond: *deze tabel wordt door geen enkele poort
+> tegen `requirements.mjs` gelegd.* Die poort bestaat nu, en de getallen staan
+> daarom in een gedateerd blok in plaats van als bewering.
 
 **Nul requirements staan op VOLLEDIG OPERATIONEEL, en dat is de enige eerlijke
 stand:** er is deze ronde niets gepusht en niets uitgerold. §78 zegt het zo —
@@ -923,6 +962,37 @@ overdracht droeg. De vraag *"hoeveel offertes komen uit /netcongestie"* was dus
 niet te beantwoorden. Gemeten na de reparatie: `herkomst_url = /netcongestie`
 komt van de landingspagina, via de lead en het dossier, tot in de vastgelegde
 overdracht.
+
+**HERMETEN OP 6 DECEMBER 2026 OVER DE HUIDIGE BOOM, en de keten sluit nog —
+maar de METING sprak zichzelf tegen.** De opslag is gevuld door de echte routes
+(`node scripts/demonstratie.mjs --poort 4391`, vijf rapportages uit vijf
+klanttypen) en daarna gelezen met `node scripts/seo/analytics/keten.mjs
+--opslag <die map>`. Uitkomst: alle zes schakels op SLUIT, nul breuken, nul
+rapportages zonder `herkomst_url`, en de drie eindpunten van §14 dragen de bron
+— lead 5 van 5, businesscase 2 van 2, offerte-overdracht 2 van 2, en nul keer
+`valt_uit`.
+
+Wat die run aan het licht bracht zat in het meetinstrument en niet in de keten.
+Schakel 6 meldde *"NIET GEMETEN — geen rapportage waarop deze schakel van
+toepassing is"* met nul gedragen, terwijl dezelfde uitvoer twee vastgelegde
+overdrachten met herkomst telde en ze in de tabel PER RAPPORTAGE met generatie
+en regelaantal afdrukte. De oorzaak was de ORDE van de meetlus:
+`POST /niveaus/:id/offerte` bouwt de overdracht en verzet het gesprek NIET, dus
+staat het gesprek daarna op `BUSINESSCASE_GEREED` terwijl de overdracht er al
+ligt — en de voorwaarde op schakel 6 streepte hem weg. De lus leest nu eerst
+het veld; de voorwaarde beslist alleen nog of een ONTBREKEND veld
+verschoonbaar is. Een breuk kan er niet door verdwijnen: een gesprek dat OP
+offertevoorbereiding staat zonder overdracht blijft GEBROKEN, en dat is als
+eigen geval getoetst. Regressieproef, beide uitslagen:
+`scripts/seo/analytics/test/keten-voorwaarde.test.mjs` geeft 3/3 met de
+reparatie en 1/3 zonder haar.
+
+**En de grens die blijft staan: een Calendly-BOEKING levert geen lead in dit
+platform.** `grep -rl calendly api/` geeft nul bestanden — geen webhook, geen
+import. De herkomst die de afspraakknoppen meedragen reist mee TOT IN de
+boeking en is daar alleen in Calendly terug te vinden. Dat is extern, het hoort
+zo te blijven staan, en de eigen keten langs `/aanvraag` en de nevenroute sluit
+wél.
 
 **De zes assen van §11 staan apart in de lead**, elk met een eigen waarde,
 herkomstklasse en **uitleg** — en er is geen samengestelde score, wat met een
