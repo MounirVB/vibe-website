@@ -117,8 +117,19 @@ export const NIET_SAMENSTELBAAR = Object.freeze({
   wijk: {
     soort: 'KLEINER_DAN_HET_LID',
     waarom:
-      'idem. Bovendien geeft de wijkroute van CBS Gebiedsindelingen 1.000 features met een '
-      + 'next-link (gemeten), dus is er geen goedkope landelijke lijst om over te bouwen.',
+      'idem: een wijk is kleiner dan een gemeente en komt niet uit een som over '
+      + 'gemeenteprofielen. ZIJ IS WEL TE BOUWEN, met een eigen meetroute: '
+      + '`node scripts/rapport/gebiedsprofielen/cli.mjs --wijken <gemeentecodes>`. '
+      + 'OP 6 DECEMBER 2026 IS DE OUDE REDEN SCHERPER GEWORDEN en niet zwakker. Hier stond '
+      + '"er is geen goedkope landelijke lijst"; de LIJST is juist goedkoop — vier pagina\'s '
+      + 'van samen 5.470.121 B leveren alle 3.423 wijken van jaargang 2025 — en wat kost, is '
+      + 'de pandtelling PER wijk: gemeten 1.507 panden in 2,2 s voor WK020201. Over 3.423 '
+      + 'wijken is dat ruim twee uur aan tellingen, en daarom bouwt die route een BATCH per '
+      + 'gemeente (§27: geen automatische massapublicatie). TWEE GEMETEN VALLEN STAAN ERBIJ: '
+      + 'jaarcode 2026 geeft op die collectie NUL features (de laag heeft die jaargang niet), '
+      + 'en de 110 Amsterdamse wijkcodes van jaargang 2025 dragen LETTERS (WK0363AA…) terwijl '
+      + 'STELSELS.CBS_STATCODE een wijkcode als "WK + zes cijfers" beschrijft — die worden '
+      + 'overgeslagen met hun reden.',
   },
   buurt: {
     soort: 'KLEINER_DAN_HET_LID',

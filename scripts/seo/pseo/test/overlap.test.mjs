@@ -189,18 +189,66 @@ test('het corpus is PRECIES de pagina’s met een bestand uit de classificatie',
     `${corpusShingles().size} van de ${uitRegister.length} pagina's gelezen`);
 });
 
+/* ============================================================================
+   HET BESTAANDE FEIT WORDT UIT HET CORPUS GELEZEN EN NIET OPGESCHREVEN
+   ----------------------------------------------------------------------------
+   HIER STOND DE LETTERLIJKE TEKST "Energie-infrastructuur voor bedrijven in
+   Arnhem", met de toelichting "dat is de h1 van /regios/gelderland/arnhem".
+   Dat was een GEPINDE VINDPLAATS, en op 6 december 2026 heeft zij precies de
+   reparatie tegengehouden die zij moest bewaken: G-482f7456 gaf elke
+   gemeentepagina een eigen H1 op een gemeten lokaal feit — de oude H1 was op
+   343 pagina's hetzelfde — en toen was die tekenreeks niet meer in het corpus
+   te vinden. De toets werd rood op een corpus dat RIJKER was geworden.
+
+   WAT ER TE BEWAKEN IS, is de EIGENSCHAP: `feitenNietElders()` laat een feit
+   vallen dat al ergens op een bestaande pagina staat, en hij vergelijkt
+   letterlijk en in kleine letters. Het feit waarmee dat wordt gemeten, komt nu
+   UIT HET CORPUS: de H1 van een echte bestaande pagina, op het moment van
+   toetsen gelezen. Daarmee blijft de toets kloppen als de pagina's veranderen,
+   en wordt hij nog steeds rood zodra `feitenNietElders()` ophoudt het corpus te
+   lezen — want dan komt het gelezen feit er wél door.
+
+   DE KOP MOET LANG GENOEG ZIJN OM EEN SHINGLE TE VORMEN. `SHINGLELENGTE` is
+   vijf, dus een H1 van vier woorden levert geen enkele shingle en kan per
+   definitie niet "elders" staan. De keuze zoekt daarom de eerste H1 met
+   minstens vijf woorden, en meldt het als die er niet is in plaats van groen te
+   staan op een niet-uitgevoerde meting.
+   ========================================================================== */
+function eenBestaandeKop() {
+  for (const p of bestaandePaginas()) {
+    let html;
+    try {
+      html = readFileSync(join(WORTEL, p.bestand ?? p.pad ?? ''), 'utf8');
+    } catch {
+      continue;
+    }
+    const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    if (!m) continue;
+    const kop = tekstVan(m[1]).trim();
+    if (kop.split(/\s+/).filter(Boolean).length >= SHINGLELENGTE) {
+      return { kop, route: p.route };
+    }
+  }
+  return null;
+}
+
 test('feitenNietElders ziet een feit dat al op een bestaande pagina staat', () => {
-  /* "Energie-infrastructuur voor bedrijven in Arnhem" is de h1 van
-     /regios/gelderland/arnhem en staat dus in het corpus. */
+  const gelezen = eenBestaandeKop();
+  assert.ok(gelezen,
+    'geen enkele bestaande pagina levert een H1 van minstens vijf woorden; dan is deze '
+    + 'eigenschap niet gemeten');
   const uit = feitenNietElders([
-    'Energie-infrastructuur voor bedrijven in Arnhem',
+    gelezen.kop,
     'zqx-een-tekst-die-nergens-in-dit-corpus-voorkomt-4821',
   ]);
-  assert.deepEqual(uit, ['zqx-een-tekst-die-nergens-in-dit-corpus-voorkomt-4821']);
+  assert.deepEqual(uit, ['zqx-een-tekst-die-nergens-in-dit-corpus-voorkomt-4821'],
+    `de H1 van ${gelezen.route} ("${gelezen.kop}") staat in het corpus en hoort te vervallen`);
 });
 
 test('feitenNietElders vergelijkt letterlijk en in kleine letters, zonder synonymie', () => {
-  const uit = feitenNietElders(['ENERGIE-INFRASTRUCTUUR VOOR BEDRIJVEN IN ARNHEM']);
+  const gelezen = eenBestaandeKop();
+  assert.ok(gelezen, 'geen bruikbare H1 in het corpus');
+  const uit = feitenNietElders([gelezen.kop.toUpperCase()]);
   assert.deepEqual(uit, [], 'hoofdletters mogen geen nieuw feit maken');
 });
 

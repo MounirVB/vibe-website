@@ -172,7 +172,19 @@ export const SIGNAAL_VOOR_GEGEVEN = Object.freeze({
   ean: Object.freeze([]),
   regelbaar_vermogen: Object.freeze([]),
   eigendomsverhouding: Object.freeze([]),
-  parkmanagement: Object.freeze([]),
+  /* HET GEGEVEN DAT GEMETEN OP SCHIJF STOND (G-87978fa9). Deze post stond op
+     een LEGE lijst — "dit gegeven hebben wij nooit" — terwijl de gebiedskansen
+     van bedrijventerreinen het IBIS-attribuut PARK_MGT dragen: gemeten 840 van
+     3.646 terreinen op JA. `signalen.mjs` maakt daar `terrein_parkmanagement`
+     van, uitsluitend bij een gebiedsrapportage over een gemeente.
+
+     EN UITSLUITEND DAAR, want dat is de grens die dit gegeven heeft. Op
+     objectniveau blijft deze post leeg lezen: zonder terreingrens is niet te
+     zeggen op welk terrein een adres ligt, en dan zou een gemeentelijke stand
+     als uitspraak over één pand gaan lezen — precies de fout die de
+     bedrijvendichtheid heeft gekost. Het signaal bestaat bij een pand dus niet,
+     en de as gegevensvolledigheid blijft daar eerlijk op 'ontbreekt'. */
+  parkmanagement: Object.freeze(['terrein_parkmanagement']),
   uitleesbare_meting: Object.freeze([]),
   bebouwingsbeperkingen: Object.freeze([]),
 });
@@ -811,6 +823,23 @@ export const REGELS = [
       {
         signaal: 'bedrijvendichtheid', voorwaarde: er(),
         waarom: () => 'waar bedrijven dicht bij elkaar zitten, kan één aansluiting of één batterij meerdere partijen bedienen',
+      },
+      /* EN HET GEMETEN TERREINFEIT, dat vóór deze ronde nergens aankwam.
+         `bedrijvendichtheid` erboven is een CBS-afgeleide over de hele
+         gemeente; dit is een vastgesteld feit per terrein uit IBIS, met een
+         teller en een noemer. Daarmee staat er onder 'collectief' niet langer
+         alleen een dichtheid maar de organisatievorm zelf. */
+      {
+        signaal: 'terrein_parkmanagement', voorwaarde: er(),
+        waarom: (s) => `op ${s.waarde?.terreinen_met_parkmanagement} van de ${s.waarde?.terreinen} `
+          + 'bedrijventerreinen in deze gemeente is al een ondernemersvereniging of parkmanagement '
+          + 'geregistreerd; een collectief project heeft daar al een partij om het aan te hangen',
+      },
+      {
+        signaal: 'terreinkans_herstructureringsopgave', voorwaarde: er(),
+        waarom: (s) => `op ${s.waarde?.terreinen} van de ${s.waarde?.terreinen_totaal} `
+          + 'bedrijventerreinen in deze gemeente liggen hectares in een herstructureringsvorm: '
+          + 'een moment waarop de infrastructuur toch opengaat',
       },
     ],
     sluitUit: [],

@@ -58,6 +58,9 @@ import {
   maakGebiedsprofiel, PROFIELVERSIE, migreerVorm, metKenmerken, voorSeo, voorRapportage,
 } from './profiel.mjs';
 import { kenmerkenUitRegisters, leesVerrijkt } from './kenmerkregisters.mjs';
+/* DE ANDERE HELFT VAN DATA-02: het profiel voedt niet alleen SEO maar ook de
+   kwalificatielaag. Zie de tak `--kwalificatie`. */
+import { profielvoorkeur, vragenVoor } from '../kwalificatie.mjs';
 import { meetScope16, toetsScope16, scope16Regels } from './scope16.mjs';
 import {
   SAMENSTELBAAR, NIET_SAMENSTELBAAR, stelSoortSamen, dekking14,
@@ -200,6 +203,200 @@ async function bouwGemeente(feature, bulkZon) {
     profiel: uit.ok ? uit.profiel : null,
     waarom: uit.ok ? null : uit.waarom,
     agg_status: agg.status, agg_waarom: agg.waarom || null,
+  };
+}
+
+/* ============================================================================
+   DE WIJKROUTE — EEN SOORT DIE NIET SAMEN TE STELLEN IS (DATA-02, FC §14)
+   ----------------------------------------------------------------------------
+   §14 vraagt vooraf berekende gebiedsprofielen voor tien entiteitssoorten. Er
+   waren er drie: gemeente (342), provincie (12) en netgebied (4). `wijk` staat
+   in `NIET_SAMENSTELBAAR` en terecht — een wijk is KLEINER dan een gemeente,
+   dus een som over gemeenteprofielen levert haar niet. Dat betekent niet dat
+   zij niet te BOUWEN is; het betekent dat zij een eigen meetroute vraagt, en
+   die staat hier.
+
+   ───────────────────────── GEMETEN OP 6 DECEMBER 2026 ──────────────────────
+   Collectie `wijk_gegeneraliseerd` op api.pdok.nl/cbs/gebiedsindelingen/ogc/v1:
+
+     jaarcode=2026, limit=5     HTTP 200, 922 B, numberReturned 0
+                                DE LAAG HEEFT GEEN JAARGANG 2026. De
+                                gemeentelaag wél, en `haalGrenzen()` vult de
+                                jaarcode daarom met `new Date().getFullYear()`.
+                                Die aanname ZWIJGT hier: nul features leest als
+                                "geen wijken", niet als "verkeerde jaargang".
+                                `meetWijkjaargang()` zoekt daarom terug tot hij
+                                features ziet, en drukt af welke jaargang het
+                                werd.
+     jaarcode=2025, limit=1000  HTTP 200, 1.581.113 B, 2,25 s, 1000 features
+                                MET een `next`-link. Elke feature draagt
+                                `gm_code` ("GM0014"), `statcode` ("WK001400"),
+                                `statnaam` en `jaarcode`.
+     ?gm_code=GM0202            HTTP 400: "unknown query parameter(s) found:
+                                gm_code". De `queryables` van de collectie
+                                noemen ÉÉN filter: `jaarcode`. Er is dus geen
+                                gemeentefilter bij de bron, en de selectie
+                                gebeurt hier op de binnengehaalde pagina's.
+
+   DAARMEE IS DE REDEN IN `NIET_SAMENSTELBAAR.wijk` SCHERPER GEWORDEN en niet
+   zwakker: zij zei "er is geen goedkope landelijke lijst". De LIJST is wel
+   goedkoop — vier pagina's van 1,6 MB — en wat kost, is de pandtelling PER
+   wijk. Gemeten: WK020201 (Arnhem-Centrum) 1.507 panden in 2,2 s. Over alle
+   ~3.400 wijken is dat ruim twee uur aan tellingen, en dat is de reden dat
+   deze route een BATCH per gemeente bouwt en niet het hele land.
+
+   GEEN ZONBULK. `haalZonbulk()` levert per GEMEENTEstatcode; een wijkaandeel
+   daaruit afleiden zou een gemeentegetal over een wijk uitsmeren. Het veld
+   blijft dus leeg met zijn reden, en dat is de eerlijke stand.
+   ========================================================================== */
+const WIJKCOLLECTIE = 'https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections/'
+  + 'wijk_gegeneraliseerd/items';
+const WIJK_CRS = 'http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F28992';
+
+/**
+ * Welke jaargang draagt de wijklaag werkelijk?
+ *
+ * DRIETALLIG. Een jaargang met features is een meting; geen enkele jaargang met
+ * features is `null` en betekent NIET GEMETEN — niet "geen wijken".
+ *
+ * @param {object} [opties]
+ * @param {number} [opties.vanaf]   het jaar waar de zoektocht begint
+ * @param {number} [opties.stappen] hoeveel jaargangen terug maximaal
+ */
+export async function meetWijkjaargang({ vanaf = JAAR, stappen = 3, ophalen = fetch } = {}) {
+  const gezien = [];
+  for (let jaar = vanaf; jaar > vanaf - stappen; jaar -= 1) {
+    const url = `${WIJKCOLLECTIE}?jaarcode=${jaar}&limit=1&f=json`;
+    /* eslint-disable-next-line no-await-in-loop */
+    const r = await ophalen(url, { headers: { accept: 'application/geo+json' } });
+    if (!r.ok) { gezien.push({ jaar, http: r.status }); continue; }
+    /* eslint-disable-next-line no-await-in-loop */
+    const d = await r.json();
+    const n = Array.isArray(d.features) ? d.features.length : 0;
+    gezien.push({ jaar, http: r.status, features: n });
+    if (n > 0) return { ok: true, jaargang: jaar, gezien };
+  }
+  return {
+    ok: false,
+    jaargang: null,
+    gezien,
+    waarom: `geen van de jaargangen ${vanaf}…${vanaf - stappen + 1} draagt een wijkfeature. `
+      + 'Dat is NIET GEMETEN en geen uitspraak dat er geen wijken zijn.',
+  };
+}
+
+/**
+ * De wijkgrenzen van de gevraagde gemeenten.
+ *
+ * DE SELECTIE GEBEURT HIER EN NIET BIJ DE BRON, want de collectie kent alleen
+ * `jaarcode` als filter (gemeten HTTP 400 op `gm_code`). Alle pagina's worden
+ * doorlopen en per feature wordt `gm_code` tegen de gevraagde set gelegd.
+ *
+ * @param {string[]} gemeentecodes  'GM0202' of '0202'
+ */
+export async function haalWijkgrenzen(gemeentecodes, { jaargang = null, ophalen = fetch } = {}) {
+  const gevraagd = new Set(
+    gemeentecodes.map((c) => {
+      const s = naarStatcode(c, { soort: 'gemeente' });
+      return s.ok ? s.statcode : String(c).trim();
+    }),
+  );
+  let jaar = jaargang;
+  const meting = jaar ? { ok: true, jaargang: jaar, gezien: [] } : await meetWijkjaargang({ ophalen });
+  if (!meting.ok) return { ok: false, waarom: meting.waarom, jaargangmeting: meting };
+  jaar = meting.jaargang;
+
+  let url = `${WIJKCOLLECTIE}?jaarcode=${jaar}&limit=1000&f=json&crs=${WIJK_CRS}`;
+  const features = [];
+  let verzoeken = 0;
+  let bytes = 0;
+  let gezien = 0;
+  /* EEN HARDE PAGINAGRENS. Zonder haar is een bron die altijd een `next`-link
+     geeft een oneindige lus, en dat is geen theoretisch geval: de gemeten laag
+     draagt er één op elke pagina. */
+  for (let pagina = 0; pagina < 12 && url; pagina += 1) {
+    /* eslint-disable-next-line no-await-in-loop */
+    const r = await ophalen(url, { headers: { accept: 'application/geo+json' } });
+    verzoeken += 1;
+    if (!r.ok) return { ok: false, waarom: `wijkgrenzen: HTTP ${r.status} op pagina ${pagina + 1}`, verzoeken };
+    /* eslint-disable-next-line no-await-in-loop */
+    const tekst = await r.text();
+    bytes += tekst.length;
+    const d = JSON.parse(tekst);
+    const rij = Array.isArray(d.features) ? d.features : [];
+    gezien += rij.length;
+    for (const f of rij) {
+      if (gevraagd.has(String(f.properties?.gm_code || ''))) features.push(f);
+    }
+    url = (d.links || []).find((l) => l.rel === 'next')?.href || null;
+  }
+  return {
+    ok: true, jaargang: jaar, features, verzoeken, bytes, features_gezien: gezien,
+    jaargangmeting: meting,
+  };
+}
+
+/** Eén wijk: de telling en het profiel. Geen zon — zie de toelichting hierboven. */
+async function bouwWijk(feature) {
+  const p = feature.properties;
+  const s = naarStatcode(p.statcode, { soort: 'wijk' });
+  if (!s.ok) return { ok: false, code: p.statcode, waarom: s.waarom };
+
+  const ent = maakGebied({
+    soort: 'wijk', identificatie: s.statcode, naam: p.statnaam, jaargang: p.jaarcode,
+  });
+  if (!ent.ok) return { ok: false, code: s.statcode, waarom: ent.waarom };
+
+  const t0 = Date.now();
+  const agg = await gebiedsaggregatie({
+    gebied: { soort: 'wijk', naam: p.statnaam, code: s.statcode },
+    polygoon: feature.geometry,
+    max_panden: heeft('diep') ? 500000 : 0,
+  });
+  const ms = Date.now() - t0;
+
+  const metingen = {};
+  if (agg.status === 'GEMETEN' && agg.waarde) {
+    metingen.panden_totaal = {
+      waarde: agg.waarde.panden_totaal ?? null,
+      route: heeft('diep') ? 'bag_wfs_panden' : 'bag_wfs_telling',
+      methode: 'fes:Intersects op bag:pand, geteld met resultType=hits',
+      peildatum: agg.waarde.peildatum,
+    };
+    metingen.bouwjaar = {
+      klassen: (agg.waarde.bouwjaar?.klassen || [])
+        .map((k) => ({ sleutel: k.sleutel, label: k.label, panden: k.panden })),
+      na_peiljaar: agg.waarde.bouwjaar?.na_peiljaar,
+      onbekend: agg.waarde.bouwjaar?.onbekend,
+      peiljaar: agg.waarde.peiljaar,
+      route: heeft('diep') ? 'bag_wfs_panden' : 'bag_wfs_telling',
+      methode: agg.waarde.bouwjaar?.methode === 'UIT_FEATURES'
+        ? 'pand voor pand geteld uit de opgehaalde panden'
+        : 'één telling per klasse bij de bron',
+    };
+    if (agg.waarde.grondvlak?.som_m2 != null) {
+      metingen.grondvlak = {
+        som_m2: agg.waarde.grondvlak.som_m2,
+        panden_gemeten: agg.waarde.grondvlak.panden_gemeten,
+        route: 'bag_wfs_panden',
+        methode: agg.waarde.grondvlak.methode,
+      };
+    }
+  }
+
+  const uit = maakGebiedsprofiel({ gebied: ent.gebied, metingen });
+  return {
+    ok: uit.ok,
+    code: s.statcode,
+    naam: p.statnaam,
+    gemeente: p.gm_code || null,
+    ms,
+    panden: agg.waarde?.panden_totaal ?? null,
+    telling_ok: agg.status === 'GEMETEN' && (agg.waarde?.panden_totaal ?? null) != null,
+    profiel: uit.ok ? uit.profiel : null,
+    waarom: uit.ok ? null : uit.waarom,
+    agg_status: agg.status,
+    agg_waarom: agg.waarom || null,
   };
 }
 
@@ -680,6 +877,225 @@ if (ALS_SCRIPT) {
       console.log(`UITVOER    ${rijen.length} gemeente(n) → ${doelpad}`);
     }
     process.exit(0);
+  }
+
+  /* ============================================================================
+     --kwalificatie: HET PROFIEL VOEDT COMMERCIAL INTELLIGENCE (G-8abea20e)
+     ----------------------------------------------------------------------------
+     DATA-02 eist dat de gebiedsprofielen SEO ÉN Commercial Intelligence voeden.
+     De SEO-kant heeft `--seo-uitvoer`; deze tak is de andere helft, en zij
+     bestaat om dezelfde reden: `profielvoorkeur()` zonder aanroeper is een
+     laag die getoetst wordt en niemand gebruikt — precies de vorm die
+     `voorSeo()` een ronde lang had.
+
+     ZIJ BESLIST NIETS EN BEWEERT NIETS. Zij drukt af welke vragen het profiel
+     naar VOREN haalt en op welk gemeten getal dat rust. Een vraag is geen
+     uitspraak over een pand; het antwoord komt van de aanvrager.
+
+     NUL EXTERNE VERZOEKEN: zij leest de profielmap en, met `--werkmap`, de
+     capaciteitsvoorraad die de scheduler bijhoudt.
+     ========================================================================== */
+  if (heeft('kwalificatie')) {
+    const gevraagd = (vlag('gemeenten') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const map = join(WORTEL, 'gemeente');
+    if (!existsSync(map)) {
+      console.log(`geen profielen: ${map} bestaat niet`);
+      process.exit(1);
+    }
+    const werkmap = vlag('werkmap') || null;
+    const type = vlag('type') || 'bedrijfspand';
+    const intentie = vlag('intentie') || null;
+    const bestanden = readdirSync(map).filter((n) => n.endsWith('.json')).sort()
+      .filter((n) => !gevraagd.length || gevraagd.some((c) => n.startsWith(`${c}@`) || n.startsWith(`GM${c}@`)));
+
+    console.log(`KWALIFICATIE ${bestanden.length} gemeenteprofiel(en) · type ${type}`
+      + `${intentie ? ` · intentie ${intentie}` : ''}`);
+    console.log(`WERKMAP    ${werkmap || '.sync (standaard)'} — §16-10 komt hieruit`);
+    console.log('');
+
+    const zonder = vragenVoor({ vastgoedtype: type, intentie });
+    console.log(`ZONDER PROFIEL  ${zonder.map((v) => v.sleutel).join(' → ')}`);
+    console.log('');
+
+    const perSignaal = {};
+    let verschoven = 0;
+    const rijen = [];
+    for (const naam of bestanden) {
+      const identificatie = naam.replace(/@.*$/, '').replace(/\.json$/, '');
+      const jaargang = /@(\d{4})\./.test(naam) ? Number(naam.match(/@(\d{4})\./)[1]) : null;
+      /* eslint-disable-next-line no-await-in-loop */
+      const r = await leesVerrijkt({ soort: 'gemeente', identificatie, jaargang }, { wortel: WORTEL, werkmap });
+      if (!r.ok) { rijen.push({ identificatie, waarom: r.waarom }); continue; }
+      const proj = voorRapportage(r.profiel);
+      const vk = profielvoorkeur(proj);
+      const met = vragenVoor({ vastgoedtype: type, intentie, gebiedsprofiel: proj });
+      const anders = met.map((v) => v.sleutel).join(',') !== zonder.map((v) => v.sleutel).join(',');
+      if (anders) verschoven += 1;
+      for (const [s, u] of Object.entries(vk.signalen)) {
+        perSignaal[s] = perSignaal[s] || { waar: 0, onwaar: 0, niet_gemeten: 0 };
+        if (u === true) perSignaal[s].waar += 1;
+        else if (u === false) perSignaal[s].onwaar += 1;
+        else perSignaal[s].niet_gemeten += 1;
+      }
+      rijen.push({
+        identificatie,
+        naam: r.profiel.gebied.naam,
+        signalen: vk.signalen,
+        gemeten: vk.gemeten,
+        vragen: met.map((v) => v.sleutel),
+        verschoven: anders,
+      });
+    }
+
+    for (const r of rijen.slice(0, Number(vlag('toon') || 12))) {
+      if (r.waarom) { console.log(`  ${r.identificatie}  onleesbaar: ${r.waarom}`); continue; }
+      const stand = Object.entries(r.signalen)
+        .map(([s, u]) => `${s}=${u === null ? 'NIET GEMETEN' : u}`).join(' · ');
+      console.log(`  ${r.identificatie} ${String(r.naam).padEnd(22)} ${r.verschoven ? 'VERSCHOVEN' : 'gelijk    '}`);
+      console.log(`     ${stand}`);
+      console.log(`     ${r.vragen.join(' → ')}`);
+    }
+    if (rijen.length > Number(vlag('toon') || 12)) {
+      console.log(`  … en nog ${rijen.length - Number(vlag('toon') || 12)}`);
+    }
+    console.log('');
+    console.log('PER SIGNAAL (drietallig):');
+    for (const [s, t] of Object.entries(perSignaal)) {
+      console.log(`  ${s.padEnd(22)} waar ${String(t.waar).padStart(4)} · onwaar ${String(t.onwaar).padStart(4)} · NIET GEMETEN ${String(t.niet_gemeten).padStart(4)}`);
+    }
+    console.log('');
+    console.log(`VERSCHOVEN ${verschoven} van ${rijen.filter((r) => !r.waarom).length} profiel(en) geven een andere vraagvolgorde`);
+    process.exit(0);
+  }
+
+  /* ---- --wijken <gemeentecodes>: een BATCH wijkprofielen ------------------
+     STAAT VOOR `haalGrenzen()`: de gemeentegrenzen zijn hier niet nodig, en de
+     zonbulk ook niet (een gemeentegetal over een wijk uitsmeren mag niet).
+
+     EEN BATCH EN NIET HET HELE LAND, en dat is §27 letterlijk: "Maak concrete
+     publicatiebatches. Geen automatische massapublicatie van alle beschikbare
+     geografische entiteiten." Gemeten kost een wijktelling 2,2 s; over ~3.400
+     wijken is dat ruim twee uur. Welke gemeenten de batch is, zegt de
+     aanroeper — en `--projectgemeenten` levert de set waar wij werkelijk
+     projecten hebben, uit data/bewijs/projecten-geo.json. */
+  if (heeft('wijken')) {
+    let codes = (vlag('wijken') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (heeft('projectgemeenten')) {
+      const pad = join(STANDAARDMAP, '..', 'bewijs', 'projecten-geo.json');
+      const pg = JSON.parse(readFileSync(pad, 'utf8'));
+      codes = Object.keys(pg.per_gemeente || {});
+      console.log(`BATCH     ${codes.length} gemeente(n) met een eigen project, uit ${pad}`);
+    }
+    if (!codes.length) {
+      console.error('geef --wijken <gemeentecodes> of --wijken --projectgemeenten. '
+        + 'Zonder keuze bouwt dit script niets: een landelijke wijkbouw is ruim twee uur '
+        + 'aan tellingen en is een eigen besluit (§27).');
+      process.exit(1);
+    }
+    const g = await haalWijkgrenzen(codes, { jaargang: vlag('wijkjaar') ? Number(vlag('wijkjaar')) : null });
+    if (!g.ok) {
+      console.error(`WIJKGRENZEN niet gehaald: ${g.waarom}`);
+      process.exit(1);
+    }
+    console.log(`WIJKGRENZEN jaargang ${g.jaargang} — ${g.features.length} wijk(en) in `
+      + `${codes.length} gemeente(n), uit ${g.features_gezien} gezien, ${g.verzoeken} verzoek(en), `
+      + `${g.bytes} B`);
+    for (const r of g.jaargangmeting.gezien) {
+      console.log(`            jaarcode ${r.jaar}: HTTP ${r.http}, ${r.features ?? '—'} feature(s)`);
+    }
+    const vanaf = Number(vlag('vanaf') || 0);
+    const doelWijken = g.features.slice(vanaf, vanaf + Number(vlag('aantal') || g.features.length));
+    console.log(`DOEL      ${doelWijken.length} wijk(en)${DROOG ? ' — DROOG, er wordt niets geschreven' : ''}`);
+
+    /* ==========================================================================
+       DE STOPGRENS GELDT VOOR DE BRON EN NIET VOOR DE CODEVORM
+       --------------------------------------------------------------------------
+       GEMETEN OP 6 DECEMBER 2026, en de eerste run liet het meteen zien. De
+       batch stopte na Nijmegen met "5 tellingen op rij mislukt" terwijl er geen
+       enkel verzoek was gedaan: ALLE 82 Amsterdamse wijkcodes van jaargang
+       2025 dragen LETTERS — WK0363AA, WK0363AB, … — en
+       `STELSELS.CBS_STATCODE` beschrijft een wijkcode als "WK + zes cijfers".
+       `naarStatcode()` weigert ze dus, vóór de aggregatie.
+
+       DAT IS EEN ANDERE SOORT UITKOMST dan een telling die mislukt. De
+       stopgrens bestaat omdat de telroute na een tijdslimiet in hetzelfde
+       proces instant blijft falen; een code die niet op een stelsel past, faalt
+       niet in de bron en zal bij een herstart precies zo niet passen. Ze op één
+       teller zetten laat een batch stoppen op een reden die stoppen niet
+       oplost, en meldt bovendien "de bron is niet in orde" over een bron die
+       niets is gevraagd.
+
+       DE CODEVORM IS HIER EEN OVERSLAG MET ZIJN REDEN, en hij staat apart in de
+       uitvoer. Het stelsel zelf WORDT HIER NIET VERRUIMD: welke codes een wijk
+       identificeren, is een contract dat de hele repo draagt, en dat verbreden
+       hoort niet in een profielbouwer.
+       ====================================================================== */
+    const MAX = Number(vlag('max-mislukt') || 5);
+    let opRij = 0;
+    let geslaagd = 0;
+    let ms = 0;
+    const mislukt = [];
+    const overgeslagen = [];
+    for (const [i, f] of doelWijken.entries()) {
+      /* eslint-disable-next-line no-await-in-loop */
+      const r = await bouwWijk(f);
+      ms += r.ms || 0;
+      /* `agg_status` ontbreekt precies dan wanneer de aggregatie niet is
+         UITGEVOERD: `bouwWijk()` keert vóór die stap terug bij een code die op
+         geen stelsel past of een entiteit die niet te maken is. */
+      const voorDeBron = !r.ok && !r.agg_status;
+      let bewaard = '(droog)';
+      if (voorDeBron) {
+        bewaard = `OVERGESLAGEN (codevorm): ${String(r.waarom).slice(0, 60)}`;
+      } else if (!r.ok) {
+        bewaard = `overgeslagen: ${r.waarom || r.agg_waarom}`;
+      } else if (!r.telling_ok) {
+        bewaard = `NIET bewaard: geen pandtelling (${String(r.agg_waarom || r.agg_status).slice(0, 50)})`;
+      } else if (!DROOG && r.profiel) {
+        const b = bewaar(r.profiel);
+        bewaard = b.ok ? 'bewaard' : `NIET bewaard: ${b.waarom}`;
+      }
+      console.log(`  ${String(i + 1).padStart(4)}/${doelWijken.length}  ${r.code} `
+        + `${String(r.naam || '').padEnd(30)} panden ${String(r.panden ?? '—').padStart(7)}  `
+        + `${String(r.ms).padStart(6)} ms  ${bewaard}`);
+      if (voorDeBron) { overgeslagen.push(r); continue; }
+      if (r.telling_ok) { geslaagd += 1; opRij = 0; } else {
+        mislukt.push(r);
+        opRij += 1;
+        if (opRij >= MAX) {
+          console.log('');
+          console.log(`GESTOPT   ${opRij} tellingen op rij mislukt; draai opnieuw in een VERS proces.`);
+          process.exitCode = 1;
+          break;
+        }
+      }
+    }
+    if (!DROOG) {
+      const bi = bewaarIndex(bouwIndex());
+      console.log(`INDEX     ${bi.ok ? `${bi.aantal} profiel(en) → ${bi.pad}` : `niet geschreven: ${bi.waarom}`}`);
+    }
+    console.log('');
+    console.log(`GEBOUWD   ${geslaagd} van ${doelWijken.length} MET pandtelling`);
+    console.log(`TIJD      ${Math.round(ms / 100) / 10} s aan tellingen`);
+    if (overgeslagen.length) {
+      console.log(`OVERGESLAGEN (${overgeslagen.length}) — de CODEVORM, niet de bron:`);
+      const perGemeente = {};
+      for (const r of overgeslagen) {
+        const gm = String(r.code || '').slice(0, 6).replace(/^WK/, 'GM');
+        perGemeente[gm] = (perGemeente[gm] || 0) + 1;
+      }
+      for (const [gm, n] of Object.entries(perGemeente)) {
+        console.log(`  ${gm}  ${n} wijk(en)`);
+      }
+      console.log(`  voorbeeld: ${overgeslagen[0].code} — ${overgeslagen[0].waarom}`);
+    }
+    if (mislukt.length) {
+      console.log(`NIET GEBOUWD (${mislukt.length}):`);
+      for (const r of mislukt.slice(0, 10)) {
+        console.log(`  ${r.code} — ${r.waarom || r.agg_waarom || 'geen pandtelling, geen reden gegeven'}`);
+      }
+    }
+    process.exit(process.exitCode || 0);
   }
 
   /* ---- --dekking14: de dekking van FC §14 over de profielmap, als METING.

@@ -357,10 +357,34 @@ export const BRONREGISTER = {
   ep_online: {
     naam: 'EP-Online (RVO) — energielabels',
     register: 'B', register_b: ['B13', 'C1'], klasse: 'B+C',
-    endpoint: 'https://apikey.ep-online.nl/',
-    /* De AANVRAAGROUTE, gemeten 200. `api.ep-online.nl` resolveert niet; dat is
-       geen storing maar een niet-bestaande host. */
-    adapter: null,
+    /* DE HOST IS GECORRIGEERD OP 6 DECEMBER 2026. Hier stond
+       `https://apikey.ep-online.nl/` als endpoint; dat is de AANVRAAGPAGINA voor
+       een sleutel en niet de API. De API staat op `public.ep-online.nl` en is
+       in deze sessie gemeten:
+
+         GET /swagger/v5/swagger.json        HTTP 200, 27.451 B, OpenAPI 3.0.4,
+                                             "EP-Online Public REST API" v5
+         GET /api/v5/Ping                    HTTP 200, text/plain, "Pong" (4 B)
+         GET /api/v5/PandEnergielabel/
+             AdresseerbaarObject/<16 cijfers> HTTP 401, problem+json,
+                                             "Valid API key required to access
+                                             this resource."
+
+       Dat de Ping ZONDER sleutel 200 geeft, is het verschil dat een preflight
+       nodig heeft: "de dienst is down" en "wij hebben geen sleutel" vragen twee
+       verschillende handelingen. De aanvraagpagina blijft als `activeren_op`
+       staan — daar moet een mens heen. */
+    endpoint: 'https://public.ep-online.nl/api/v5/PandEnergielabel/AdresseerbaarObject/{adresseerbaarObjectId}',
+    activeren_op: 'https://apikey.ep-online.nl/',
+    /* DE LOKALE ADAPTER BESTAAT SINDS DEZE RONDE (G-13e0d5a5). Hier stond
+       `adapter: null`, en dat was de hele grond van dat gat: van de tien punten
+       van §52 bestonden alleen de licentiepoort en het voorbehoudblok.
+       `scripts/rapport/adapters/ep-online.mjs` draagt nu alle tien, met
+       `DEKKING_52` als meetpunt erbij. Wat extern blijft, is uitsluitend de
+       sleutel en de RVO-toestemming; de adapter doet zonder sleutel geen enkel
+       verzoek — de licentiepoort staat vóór de opvraging en niet erna. */
+    adapter: 'energielabel',
+    adapterbestand: 'scripts/rapport/adapters/ep-online.mjs',
     doel: DOEL.KLANTRAPPORT,
     opslag: OPSLAG.GEEN,
     kosten: '€ 0 voor de sleutel; de toestemming kost een brief',
@@ -380,7 +404,13 @@ export const BRONREGISTER = {
       wat: 'gebouwkenmerken draagt een voorbehoudblok met een verwijzing naar ep-online.nl',
       gevolg: 'een ontbrekend label is geen slecht label, en het rapport zegt dat hardop',
     },
-    val: 'zonder sleutel 401. De swagger is wel leesbaar.',
+    val: 'zonder sleutel 401, en de Ping geeft zonder sleutel 200 — de dienst doet het dus. '
+      + 'Het swaggerdocument draagt GEEN `servers`-blok, dus de basis-URL volgt uit de plaats van '
+      + 'het document en staat als configuratie in de adapter. `Energieklasse` is in het schema '
+      + 'VRIJE TEKST (nullable string), geen enum: een waarde die geen labelklasse is, kan er in '
+      + 'staan en wordt door `labelUitRij()` geweigerd. En `Op_basis_van_referentiegebouw` is de '
+      + 'val die §52 bedoelt met "geen onbevestigde energielabels": zo\'n registratie is een label '
+      + 'volgens de regels en geen opname van dít gebouw.',
   },
 
   capaciteitskaart: {

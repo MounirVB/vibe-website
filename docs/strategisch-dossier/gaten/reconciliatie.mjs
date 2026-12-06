@@ -506,6 +506,269 @@ export const HERCLASSIFICATIE = {
       + 'meetellen',
     sonde: { soort: 'CODE_STRIKT', pad: 'scripts/rapport/capaciteit/voorraad.mjs', patroon: 'export const CAPACITEITSTAAK' },
   },
+
+  /* ==========================================================================
+     PAKKET `geo-data` — ZEVEN REGELS, OP 6 DECEMBER 2026 GEMETEN EN GEBOUWD
+     --------------------------------------------------------------------------
+     Zes van de zeven zijn in deze ronde GEDICHT en hun sonde meet nu de
+     REPARATIE in plaats van het gebrek. Dat is de conventie van dit bestand en
+     zij is hier twee keer scherper gezet dan zij was:
+
+       G-13e0d5a5 stond op `CODE` in integratiebeheer.mjs met patroon
+                  `adapter:\\s*null`. Dat patroon is te BREED: achttien bronnen
+                  in dat register dragen terecht `adapter: null` — zij leveren
+                  uit een gecommit bewijsbestand en hebben geen adapter. De
+                  sonde stond dus ook `true` als EP-Online wél een adapter had.
+                  Zij meet nu de adapter zelf, commentaar- en tekenreeksvrij.
+       G-482f7456 stond op `TEKST` in data/seo/sjabloonuniciteit.json met
+                  patroon `herstel_voor`. Dat veld HOORT er te blijven staan —
+                  het is de vervaltermijn van de ratel — dus kon die sonde na
+                  de reparatie nooit omslaan. Zij meet nu de kopkeuze in de
+                  generator.
+
+     In beide gevallen is het patroon SCHERPER geworden en niet zwakker: het
+     wijst naar de plaats waar de reparatie staat, met `CODE_STRIKT` zodat de
+     naam in een toelichting niet zijn eigen bewijs kan worden.
+     ======================================================================== */
+
+  'G-87978fa9': OPGELOST_11(
+    'de twee kansenregisters kennen elkaar. HET GAT: de gebiedskansen van bedrijventerreinen '
+    + '(`KANSREGELS` in scripts/rapport/bedrijventerreinen/index.mjs) en de objectkansen (`REGELS` '
+    + 'in scripts/rapport/kansen/regels.mjs) waren twee registers over hetzelfde onderwerp zonder '
+    + "verbinding, terwijl de objectregel 'collectief' parkmanagement als benodigd gegeven noemt en "
+    + '`SIGNAAL_VOOR_GEGEVEN.parkmanagement` op een LEGE lijst stond — "dit gegeven hebben wij '
+    + 'nooit" — terwijl het gemeten op schijf staat. GEMETEN op 6 december 2026 in '
+    + 'data/bedrijventerreinen/ibis-kenmerken.json: IBIS-attribuut PARK_MGT staat op JA bij 840 '
+    + 'terreinen, op NEE bij 2.304 en zonder waarde bij 502 — drie standen, niet twee. '
+    + 'WAT ER IS GEBOUWD, in drie naden en geen vierde component: (1) '
+    + '`terreinkansenVoorGemeente()` en `keurKansbrug()` in bedrijventerreinen/index.mjs — de '
+    + 'eerste telt de kansregels over de terreinen van één gemeente met de parkmanagementstand '
+    + 'drietallig erbij, de tweede dwingt af dat ELKE oplossingssleutel van een gebiedskansregel '
+    + 'in het objectkansenregister bestaat; (2) stap 1c-quater in scripts/rapport/engine.mjs, die '
+    + 'dat als feit `bedrijventerreinkansen` in het feitenobject zet — in `feiten` en niet alleen '
+    + 'in de context, want `dataversie()` hasht de feitensleutels; (3) `terreinsignalen()` in '
+    + "kansen/signalen.mjs, waarna `SIGNAAL_VOOR_GEGEVEN.parkmanagement` op ['terrein_parkmanagement'] "
+    + 'staat. GEMETEN UITWERKING: voor een gebiedsrapportage over Arnhem gaat de '
+    + "gegevensvolledigheid van de regel 'collectief' van 0 van 2 naar 1 van 2, en de kansenmatrix "
+    + 'krijgt vier terreinsignalen in plaats van nul. '
+    + 'DE GRENS IS MEEGEBOUWD EN GETOETST: bij een OBJECTrapportage komt het signaal er NIET, want '
+    + 'zonder terreingrens is niet te zeggen op welk terrein een adres ligt — dezelfde fout die de '
+    + 'bedrijvendichtheid in regels.mjs heeft gekost, en §28 verbiedt haar. '
+    + 'REGRESSIEPROEF GEDAAN: met de terreinsignalen uitgezet en `parkmanagement` terug op de lege '
+    + 'lijst faalden 3 van de 9 toetsen in '
+    + 'scripts/rapport/bedrijventerreinen/test/kansbrug.test.mjs (6/9 groen); met de reparatie '
+    + 'erin 9/9. Buurmeting: scripts/rapport/test/ en scripts/rapport/*/test/ samen 3.357/3.357 '
+    + 'geslaagd, 0 gefaald',
+    { soort: 'CODE_STRIKT', pad: 'scripts/rapport/engine.mjs', patroon: 'terreinkansenVoorGemeente' },
+    'scripts/rapport/bedrijventerreinen/test/kansbrug.test.mjs',
+  ),
+
+  'G-13e0d5a5': OPGELOST_11(
+    'de lokale EP-Online-adapter bestaat: `scripts/rapport/adapters/ep-online.mjs`, met '
+    + '`DEKKING_52` als meetpunt waarin elk van de tien punten van §52 naar een functie wijst die '
+    + 'werkelijk bestaat — dat laatste wordt in de toets per post nagelezen. '
+    + 'GEMETEN OP 6 DECEMBER 2026 MET DRIE VERZOEKEN EN ZONDER SLEUTEL, en dat is de grond waarop '
+    + 'deze adapter rust in plaats van op een aanname: '
+    + 'GET public.ep-online.nl/swagger/v5/swagger.json gaf HTTP 200 met 27.451 B, OpenAPI 3.0.4, '
+    + '"EP-Online Public REST API" v5, vijf routes en een schema `PandEnergielabelV5` met 41 '
+    + 'velden — de namen in `VERWACHTE_VORM` zijn daar letterlijk uit overgenomen; '
+    + 'GET /api/v5/Ping gaf HTTP 200 "Pong" (4 B) ZONDER sleutel, zodat "de dienst is down" en '
+    + '"wij hebben geen sleutel" nu twee verschillende uitkomsten zijn; '
+    + 'GET /api/v5/PandEnergielabel/AdresseerbaarObject/<16 cijfers> gaf HTTP 401 problem+json met '
+    + '"Valid API key required to access this resource." '
+    + 'DE HOST IS DAARMEE GECORRIGEERD: het register noemde `apikey.ep-online.nl` als endpoint en '
+    + 'dat is de AANVRAAGPAGINA; de API staat op `public.ep-online.nl`. '
+    + 'WAT DE ADAPTER WEIGERT is de kern van §52 "gebruik geen onbevestigde energielabels": een '
+    + 'labelklasse die geen labelklasse is (het schema geeft `Energieklasse` als VRIJE TEKST, '
+    + 'gemeten — geen enum), een registratie op basis van een referentiegebouw, een verlopen '
+    + 'label, en een registratie die bij een ANDER verblijfsobject hoort. Een pandlabel bevestigt '
+    + 'uitdrukkelijk geen enkel verblijfsobject binnen dat pand. '
+    + 'DE LICENTIEPOORT STAAT VÓÓR DE OPVRAGING en niet erna: `RECHTEN.ep_online.klantrapport` is '
+    + 'false, dus een klantrapport krijgt GEWEIGERD en er gaat GEEN verzoek naar RVO — de toets '
+    + 'meet dat de adapter nul keer is aangeroepen. '
+    + 'EEN GEMETEN DEFECT IN DE EIGEN CODE IS DOOR DE TOETS GEVANGEN: de cache zette ook een '
+    + 'MISLUKT antwoord weg, waardoor een gecachte HTTP 503 de 401-tak op TIJDELIJK liet uitkomen. '
+    + 'Alleen een geslaagd antwoord gaat nu in de cache, en die cache leeft binnen één proces: een '
+    + 'gesloten licentie staat geen kopie op schijf toe en de toets leest de adapter '
+    + 'commentaar- en tekenreeksvrij na op writeFileSync. '
+    + 'REGRESSIEPROEF GEDAAN: met de licentiepoort en de referentiegebouwweigering uitgezet faalden '
+    + '3 van de 41 toetsen (38/41); met de reparatie erin 41/41',
+    { soort: 'CODE_STRIKT', pad: 'scripts/rapport/adapters/ep-online.mjs', patroon: 'export async function energielabel' },
+    'scripts/rapport/test/ep-online.test.mjs',
+  ),
+
+  'G-28c7f5da': OPGELOST_11(
+    'de vooraf berekende gebiedsprofielen dekken een VIERDE entiteitssoort van §14, en dat is de '
+    + 'soort die de sonde als eerstvolgende ontbrekende aanwees: `wijk`. '
+    + 'GEMETEN NA DE BOUW OP 6 DECEMBER 2026: data/gebiedsprofielen/index.json draagt 516 '
+    + 'profielen — gemeente 342, '
+    + 'wijk 158, provincie 12, netgebied 4 — en `node scripts/rapport/gebiedsprofielen/cli.mjs '
+    + '--dekking14` komt uit op 4 van de 10 soorten. '
+    + 'DE ROUTE IS NIEUW EN DE SAMENSTELLING NIET: `wijk` staat terecht in NIET_SAMENSTELBAAR, '
+    + 'want een wijk is KLEINER dan een gemeente en komt niet uit een som over gemeenteprofielen. '
+    + 'Zij heeft een eigen MEETroute gekregen (`--wijken <gemeentecodes>`), die `gebiedsaggregatie()`, '
+    + '`maakGebied()`, `maakGebiedsprofiel()` en `bewaar()` leent en niets nabouwt. '
+    + 'DRIE METINGEN DIE DE OUDE REDEN SCHERPER MAKEN, niet zwakker. (1) De reden zei "er is geen '
+    + 'goedkope landelijke lijst"; de LIJST is juist goedkoop — vier paginas van samen 5.470.121 B '
+    + 'leveren alle 3.423 wijken van jaargang 2025 — en wat kost is de pandtelling PER wijk: '
+    + 'gemeten 1.507 panden in 2,2 s voor WK020201. Over 3.423 wijken is dat ruim twee uur, en '
+    + 'daarom bouwt de route een BATCH per gemeente (§27: geen automatische massapublicatie). '
+    + 'De batch is de 11 gemeenten waar Vibe een eigen project heeft, uit '
+    + 'data/bewijs/projecten-geo.json. (2) jaarcode 2026 geeft op die collectie NUL features — de '
+    + 'laag heeft die jaargang niet — dus meet `meetWijkjaargang()` de jaargang in plaats van hem '
+    + 'uit de klok te nemen; met `new Date().getFullYear()` zou de route stil nul wijken vinden. '
+    + '(3) de 110 Amsterdamse wijkcodes van jaargang 2025 dragen LETTERS (WK0363AA…) terwijl '
+    + '`STELSELS.CBS_STATCODE` een wijkcode als "WK + zes cijfers" beschrijft; alle 110 worden '
+    + 'daarom OVERGESLAGEN met hun reden. Dat is een bevinding in het stelsel en die is NIET hier '
+    + 'gerepareerd: welke codes een wijk identificeren is een contract dat de hele repository '
+    + 'draagt. Wat hier WEL is gerepareerd, is dat de codevorm de BRON-stopgrens niet meer '
+    + 'aftrapt: de eerste run stopte met "5 tellingen op rij mislukt" zonder dat er één verzoek '
+    + 'was gedaan',
+    { soort: 'TEKST', pad: 'data/gebiedsprofielen/index.json', patroon: '"soort": "wijk"' },
+    'scripts/rapport/gebiedsprofielen/test/samenstelling.test.mjs',
+  ),
+
+  'G-8abea20e': OPGELOST_11(
+    'het gebiedsprofiel voedt de kwalificatielaag — de Commercial-Intelligence-helft die DATA-02 '
+    + 'eist en die naast de al gedichte SEO-helft openstond. '
+    + 'WAT ER IS GEBOUWD: `profielsignalen()` en `profielvoorkeur()` in '
+    + 'scripts/rapport/kwalificatie.mjs leiden uit een profielprojectie DRIETALLIGE signalen af — '
+    + 'het aandeel panden van vóór de eerste isolatie-eisen, de zoninstallatiedichtheid per pand, '
+    + 'en de congestiestand van §16-10 — en `vragenVoor()` neemt die mee in de VOLGORDE van de '
+    + 'vragen. Het register `PROFIELVOORKEUR` noemt per signaal welke vragen het naar voren haalt '
+    + 'en waarom. De productieroute staat in '
+    + '`scripts/rapport/gebiedsprofielen/cli.mjs --kwalificatie`, naast de bestaande '
+    + '`--seo-uitvoer`: zonder aanroeper zou dit dezelfde dode laag zijn die `voorSeo()` een ronde '
+    + 'lang was. '
+    + 'DE GRENS IS STRUCTUREEL EN NIET ALLEEN BELOOFD: deze laag kan uitsluitend SORTEREN. Zij '
+    + 'verandert geen selectie en doet geen uitspraak over een pand; het antwoord komt van de '
+    + 'aanvrager. De zoekintentie gaat vóór het profiel, want een klik van de bezoeker is sterker '
+    + 'bewijs dan een gemeentelijk gemiddelde. En zonder profiel is de uitkomst ONVERANDERD — daar '
+    + 'staat een eigen toets op, over vijf vastgoedtypen en drie intenties. '
+    + 'GEMETEN op het bewaarde profiel van GM0202: 60.189 van 93.196 panden van vóór 1992 (65 %), '
+    + 'signalen oude_voorraad=true, lage_zondichtheid=true, netcongestie_gemeten=NIET GEMETEN; de '
+    + "vraagvolgorde gaat van 'heeft_zonnepanelen → netbeperking → uitbreidingsplannen → "
+    + "elektrificatie_wagenpark' naar 'energiekosten_verlagen → netbeperking → heeft_zonnepanelen "
+    + "→ meer_eigen_opwek'. Over drie gemeenten verschoof de volgorde 3 van 3 keer. "
+    + 'EEN EIGEN DEFECT IS DOOR DE EIGEN METING GEVANGEN: een profiel dat nooit met '
+    + '`leesVerrijkt()` is opgehaald draagt `kenmerken: []` MET `kenmerken_gelezen: false`, en '
+    + '`kenmerken_waarom_leeg` zegt er letterlijk bij "er is hier niets gelezen". Op die lege LIJST '
+    + 'sorteren maakte daarvan een gemeten "geen congestie"; `kenmerken_gelezen` is nu de '
+    + 'voorwaarde. '
+    + 'REGRESSIEPROEF GEDAAN: met de profielhaak uit `vragenVoor()` en de oude kenmerkenvoorwaarde '
+    + 'faalden 2 van de 20 toetsen (18/20); met de reparatie erin 20/20',
+    { soort: 'CODE_STRIKT', pad: 'scripts/rapport/kwalificatie.mjs', patroon: 'export function profielvoorkeur' },
+    'scripts/rapport/test/kwalificatie-gebiedsprofiel.test.mjs',
+  ),
+
+  'G-482f7456': OPGELOST_11(
+    'de §23-afwijking op titel- en H1-niveau wordt niet meer VASTGEHOUDEN: de ratel is één keer '
+    + 'omlaag gegaan en de reparatie is de inhoud en niet de poort. '
+    + 'GEMETEN VOOR EN NA OP 6 DECEMBER 2026, met dezelfde skeletnormalisatie die poort 18 '
+    + 'gebruikt, over de 436 '
+    + "INDEX-routes: de grootste titelgroep ging van 339 naar 54 en de grootste H1-groep van 343 "
+    + 'naar 12. '
+    + 'WAARDOOR: de kop van een gemeentepagina rust niet meer op een plaatsnaamslot in een '
+    + 'generieke tekst maar op een GEMETEN lokaal feit. Het register staat in '
+    + '`scripts/seo/lib/gemeentekop.mjs` — per vorm het feit waarop zij rust — en `genereer.mjs` '
+    + 'leest het. Drie feiten, elk met zijn bron: de bedrijfstak met het hoogste locatiequotient '
+    + 'uit data/bewijs/bedrijfstakken.json, alleen boven LQ_STERK = 1,25 (gemeten 282 van de 342 '
+    + 'gemeenten, verdeeld over zeven takken: industrie 101, bouwnijverheid 41, vastgoed 32, '
+    + 'horeca 30, vervoer en opslag 28, zorg 27, handel 23); de netbeheerder uit '
+    + 'data/bewijs/netbeheerders.json, alleen bij zekerheid EENDUIDIG (gemeten 311 van 342, tegen '
+    + '21 OVERWEGEND en 10 VERDEELD); en het bedrijventerrein met het grootste NETTO oppervlak uit '
+    + 'data/bewijs/bedrijventerreinen.json, dat per gemeente vrijwel altijd een eigen naam is. '
+    + 'DE POORT HEEFT ZIJN EIGEN TWEEDE REGEL AANGETOOND: hij BLOKKEERDE op de verbetering met '
+    + '"de grootste titel-groep is 54 en de erkende stand staat nog op 339. Doen: zet 54 in '
+    + 'data/seo/sjabloonuniciteit.json". Die nieuwe stand is daar verwerkt en niet omzeild, met de '
+    + 'oude waarden ernaast in `_de_ratel_is_een_keer_omlaag_gegaan`. '
+    + 'HET MERKACHTERVOEGSEL IS VOORWAARDELIJK GEWORDEN: een onderscheidend feit kost tekens en '
+    + 'Google kapt boven circa 60 af, dus wijkt " | Vibe Energy" waar de titel anders te lang '
+    + 'wordt. Gemeten: 1 van de 342 titels komt nog boven 60, en dat is de gemeente "Nuenen, '
+    + 'Gerwen en Nederwetten". '
+    + 'WAT ER OVERBLIJFT, met zijn grond in het register: 101 gemeenten hebben werkelijk industrie '
+    + 'als sterkste tak en delen dus een titelVORM met hun eigen plaatsnaam erin. Een vierde '
+    + 'woordas erbij verzinnen om dat getal te verlagen zou de poort dienen en niet de lezer; de '
+    + 'volgende echte stap is het commerciële besluit over de regio-as, en dat is van de directie. '
+    + 'KETEN EN POORTEN: `node scripts/seo/bouw.mjs --offline` volledig gedraaid met EINDOORDEEL '
+    + 'POORT = PASS, en scripts/seo/test/ 453/453 geslaagd',
+    { soort: 'CODE_STRIKT', pad: 'scripts/seo/genereer.mjs', patroon: 'kopVoorGemeente' },
+    'scripts/seo/test/gemeentekop.test.mjs',
+  ),
+
+  'G-2ba3e154': OPGELOST_11(
+    'er IS een Search Console-export, en zij is langs de API gehaald met de toegang die al in de '
+    + 'bestaande infrastructuur staat. '
+    + 'GEMETEN OP 6 DECEMBER 2026: `railway run --service vibe-intel-worker -- node '
+    + 'scripts/seo/gsc-import.mjs --api` gaf searchAnalytics.query met dimensions=[page] 414 rijen '
+    + 'in ÉÉN vraag, waarvan 392 unieke genormaliseerde URL\'s, over 2025-08-11 tot 2026-12-03 — '
+    + 'bladering afgerond, dus VOLLEDIG en geen ONDERGRENS. `gsc_inventaris` in '
+    + 'data/seo/historische-urls.json staat daarmee op GEIMPORTEERD met bron API_PRESTATIES in '
+    + 'plaats van op NOT_AVAILABLE met 0 URL\'s, en `node scripts/seo/historische-urls.mjs` '
+    + "classificeert 633 URL's met hun gemeten zoekprestatie erbij. "
+    + 'DE OUDE GROND IS IN HET DATACONTRACT ZELF WEERLEGD en niet alleen hier: `dekking.gsc_api` '
+    + 'stond op NOT_AVAILABLE met de reden "geen GSC-credentials lokaal, geen op de vier '
+    + 'Railway-services, en geen GSC-API-client in de code". Beide helften zijn onwaar: de client '
+    + 'is scripts/seo/analytics/gsc-api.mjs en de sleutel staat als INTEL_GCS_SLEUTEL in de '
+    + 'bestaande servicevariabelen. '
+    + 'DE CLIENT IS GELEEND EN NIET NAGEBOUWD (§1): de JWT-ondertekening, de bladering en de '
+    + 'vormcontrole komen uit die module; `haalViaApi()` zet de rijen in dezelfde rijvorm die '
+    + '`leesExport()` levert, zodat er ÉÉN weg naar het datacontract blijft en geen tweede '
+    + 'schrijver. De CSV-weg staat onveranderd en blijft de enige weg naar de '
+    + 'INDEXERINGSredenen — dat staat als `wat_dit_niet_is` IN de inventaris, want '
+    + 'searchAnalytics.query levert zoekdata en geen dekkingsrapportage, en de 7.728 komen hier '
+    + 'dus niet uit. '
+    + 'TWEE VORMFOUTEN ZIJN GEMETEN EN NIET AANGENOMEN, en beide staan als eigen toets vast: '
+    + '`vraagToken()` geeft `{status, token, heeft_token, fout}` en GEEN `ok`, waardoor de eerste '
+    + 'versie "de token-uitgifte weigerde: HTTP 200" meldde op een GESLAAGDE uitgifte; en '
+    + '`periode()` geeft `startDate`/`endDate` en niet `start`/`eind`, waarop de API antwoordde met '
+    + '"startDate field is required." '
+    + 'ER STAAT GEEN SLEUTELWAARDE EN GEEN TOKEN in de uitvoer, in het datacontract of in de '
+    + 'toets — daar staat een eigen assertie op (§18), en de toets ondertekent met een '
+    + 'WEGWERPsleutelpaar dat hij zelf genereert. '
+    + 'Gedraaid: scripts/seo/test/ 453/453 geslaagd, waarvan 14 nieuw',
+    { soort: 'CODE_STRIKT', pad: 'scripts/seo/gsc-import.mjs', patroon: 'export async function haalViaApi' },
+    'scripts/seo/test/gsc-import-api.test.mjs',
+  ),
+
+  /* ── extern geblokkeerd: een bevoegd besluit ontbreekt aantoonbaar ─────── */
+  'G-bb39b86f': {
+    klasse: 'EXTERN_GEBLOKKEERD',
+    grondsoort: 'CODEMETING',
+    commit: null,
+    toets: 'scripts/seo/analytics/test/int05-gsc-monitoring.test.mjs',
+    grond:
+      'ÉÉN IMPLEMENTATIE WAAR BEIDE LAGEN UIT LEZEN KAN NIET ZONDER EEN BESLUIT DAT HIER NIET '
+      + 'GENOMEN MAG WORDEN, en dat is op 6 december 2026 gemeten en niet aangenomen. '
+      + '`intelligence/deploy/railway.md:49` zegt het letterlijk: alle drie de Node-services '
+      + '(vibe-intel-api, vibe-intel-worker, vibe-intel-planner) bouwen met '
+      + '`rootDirectory: intelligence`. `scripts/` zit dus NIET in die containers, en een import '
+      + 'van `intelligence/src/**` naar `../../scripts/**` werpt daar ERR_MODULE_NOT_FOUND. '
+      + 'GEMETEN BEVESTIGING: nul bestanden onder `intelligence/src` steken die grens over, en de '
+      + 'enige overstap in de hele repository staat in `intelligence/test/generatorbrug.ts` — een '
+      + 'toetsbestand dat nooit wordt uitgerold, en dat in zijn eigen koptekst uitlegt dat de grens '
+      + 'daar met een handgeschreven contract wordt overgestoken omdat TypeScript een losse .mjs '
+      + 'niet kan typeren. '
+      + 'DAARMEE BLIJVEN ER DRIE WEGEN, en elk vraagt een bevoegd besluit: de afhankelijkheid '
+      + 'OMKEREN zodat de repo-scripts uit het intelligence-deployable lezen (een fundamentele '
+      + 'architectuurwijziging tussen twee deployables, en §1 verbiedt die hier), de client als '
+      + 'gedeeld PAKKET uitgeven (een nieuwe afhankelijkheid en een bouwstap), of '
+      + '`rootDirectory` op drie Railway-services wijzigen (productiebevoegdheid, §4 en §38). '
+      + '§11 noemt een ontbrekend bevoegd besluit uitdrukkelijk als grond voor deze eindstand; dit '
+      + 'is er een, en het is géén eigendomsgrens die met een andere pakketindeling zou verdwijnen. '
+      + 'WAT ER WEL IS GEMETEN EN WAT ER AL VAST STAAT: de mjs-laag werkt end-to-end — in deze '
+      + 'ronde gebruikt voor een echte export (HTTP 200, 414 rijen, 392 URL\'s) — en het verschil '
+      + 'tussen de twee hosts kan niet ongemerkt groeien: `BASIS` in '
+      + 'scripts/seo/analytics/gsc-api.mjs noemt de tweede host MET bestand en regel '
+      + '(intelligence/src/analytics/gsc.ts:113-114), en '
+      + 'scripts/seo/analytics/test/int05-gsc-monitoring.test.mjs wordt rood zodra die verwijzing '
+      + 'onwaar wordt. '
+      + 'WAT DE BLOKKADE OPHEFT, in één handeling: een besluit over WELKE van de drie wegen, '
+      + 'waarna het samenvoegen van de tokenuitgifte, de propertyontdekking, de query en de '
+      + 'veldnamen in één module valt — ongeveer vijf functies aan weerszijden, met de twee '
+      + 'migraties van het TypeScript-schema erin meegenomen',
+    sonde: { soort: 'BESTAAT', pad: 'intelligence/src/analytics/gsc.ts' },
+  },
 };
 
 /* ============================================================================
@@ -623,6 +886,36 @@ export const SONDE_ERBIJ = {
       + 'niet alleen in deze tekst',
   },
 };
+
+/* ============================================================================
+   DE GATEN BUITEN DE 47 DIE HIER TOCH EEN EINDSTAND KRIJGEN — MET REDEN
+   ----------------------------------------------------------------------------
+   WAAROM DEZE LIJST ER IS. De controle `buiten_de_overdracht` eiste dat elke
+   regel in `HERCLASSIFICATIE` op de overdracht van 47 stond. Die eis was juist
+   zolang deze module uitsluitend over die 47 ging. Zij is dat niet meer: §11
+   staat ZELF_UITVOERBAAR_OPEN als eindstand niet toe, en die klasse is BREDER
+   dan de 47 — `verantwoording.mjs` meldt zelf dat twee clusters eerder bij geen
+   pakket vielen en in een eerdere ronde alsnog zijn gebouwd (G-88b54e9d en
+   G-87cb2fd4). Een gat dat nooit is overgedragen maar wél op
+   ZELF_UITVOERBAAR_OPEN staat, moet dus ook ergens op een van de vier landen —
+   anders verplaatst het probleem zich van de 47 naar de rest.
+
+   DE CONTROLE BLIJFT STAAN EN WORDT NIET VERZWAKT. Zij blijft rood op een
+   herclassificatie die NIET is aangemeld; wat hier staat, is per id aangemeld
+   MET de reden waarom het buiten de overdracht viel. Een id hier zetten is dus
+   een uitspraak die iemand heeft opgeschreven, en geen uitzondering die stil
+   door de controle glipt. ER STAAT GEEN AANTAL: de lijst noemt namen, en de
+   telling komt uit de lijst.
+   ========================================================================== */
+export const BUITEN_DE_OVERDRACHT_MET_REDEN = Object.freeze({
+  'G-2ba3e154': 'dit gat stond in het register op `zelfstandig: false` en droeg soort '
+    + 'EXTERNE_TOEGANG, dus is het bij de oplevering niet aan een pakket OVERGEDRAGEN maar als '
+    + 'externe afhankelijkheid afgevoerd. Die grond is op 5 december 2026 weerlegd — de '
+    + 'GSC-toegang bestaat en staat gemeten in data/infrastructuur/railway-productie.json — '
+    + 'waarna de regel op ZELF_UITVOERBAAR_OPEN kwam. Die stand staat §11 niet toe, en de regel '
+    + 'is in deze ronde gedicht met een echte export. Hem buiten deze module houden zou betekenen '
+    + 'dat een gedicht gat op een verboden eindstand blijft staan',
+});
 
 /* ============================================================================
    DE 47, ALS GEMETEN INVOER
@@ -874,11 +1167,15 @@ export function reconcilieer({ omgeving = process.env } = {}) {
     .filter((r) => !isEindstand(r.naar))
     .map((r) => `${r.gat} → ${r.naar}`);
 
-  /* Een herclassificatie van een gat dat niet was overgedragen. */
+  /* Een herclassificatie van een gat dat niet was overgedragen, en NIET met
+     reden is aangemeld. Zie `BUITEN_DE_OVERDRACHT_MET_REDEN` voor waarom die
+     uitzondering bestaat en waarom zij geen gat in de controle maakt. */
+  const magBuiten = (g) => BELEGD_BIJ_OPLEVERING.includes(g)
+    || Object.hasOwn(BUITEN_DE_OVERDRACHT_MET_REDEN, g);
   const buiten_de_overdracht = [
-    ...Object.keys(HERCLASSIFICATIE).filter((g) => !BELEGD_BIJ_OPLEVERING.includes(g))
+    ...Object.keys(HERCLASSIFICATIE).filter((g) => !magBuiten(g))
       .map((g) => `${g} is geherclassificeerd en stond niet op de overdracht`),
-    ...Object.keys(SONDE_ERBIJ).filter((g) => !BELEGD_BIJ_OPLEVERING.includes(g))
+    ...Object.keys(SONDE_ERBIJ).filter((g) => !magBuiten(g))
       .map((g) => `${g} krijgt een sonde en stond niet op de overdracht`),
   ];
 

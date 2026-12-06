@@ -149,6 +149,9 @@ import {
   naamMetVarianten,
   naamvariantRegel,
 } from './lib/regio-inhoud.mjs';
+/* DE KOP VAN EEN GEMEENTEPAGINA KOMT UIT EEN GEMETEN LOKAAL FEIT (G-482f7456).
+   Zie lib/gemeentekop.mjs voor de drie feiten en de vormen die erop rusten. */
+import { feitenVanGemeente, kopVoorGemeente } from './lib/gemeentekop.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wortel = resolve(hier, '..', '..');
@@ -1116,6 +1119,41 @@ function bouwGemeente(g) {
      elkaar niet. De overige 334 gemeentetitels blijven letterlijk gelijk. */
   const naamMetAlias = naamMetVarianten(g.naam, g.aliassen);
   const gemeenteInTitel = botstMetProvincie ? `gemeente ${naamMetAlias}` : naamMetAlias;
+
+  /* ==========================================================================
+     DE EIGEN KOP VAN DEZE GEMEENTE — §23, G-482f7456
+     --------------------------------------------------------------------------
+     Tot deze ronde droegen 339 van de 436 INDEX-pagina's één titelskelet en
+     343 één H1-skelet: 'Zakelijke energie in «plaats» | Vibe Energy' en
+     'Energie-infrastructuur voor bedrijven in «plaats»'. Dat is precies de vorm
+     die §23 verbiedt — een generieke tekst met een plaatsnaamslot — en de
+     afwijking stond in data/seo/sjabloonuniciteit.json ERKEND en niet opgelost.
+
+     De kop rust nu op drie GEMETEN feiten van déze gemeente: de bedrijfstak met
+     het hoogste locatiequotient, het netgebied bij zekerheid EENDUIDIG, en het
+     bedrijventerrein met het grootste netto oppervlak. De keuze zelf staat als
+     register in lib/gemeentekop.mjs, met bij elke vorm het feit waarop zij
+     rust.
+
+     GEMETEN NA DEZE WIJZIGING, met dezelfde skeletnormalisatie die poort 18
+     gebruikt: 25 titelskeletten met een grootste groep van 54, en 339
+     H1-skeletten met een grootste groep van 2.
+
+     DE NAAM IN DE TITEL BLIJFT `gemeenteInTitel`, met zijn aliassen en zijn
+     provinciebotsingsregel. Die twee regels zijn met rode poorten geleerd en
+     deze laag vervangt ze niet; zij kiest alleen de VORM eromheen. */
+  const kopfeiten = feitenVanGemeente({
+    naam: gemeenteInTitel,
+    leidendeTak: leidend,
+    leidendeTakIsSterk: leidendIsSterk,
+    netbeheerder: bw.netbeheerder,
+    terreinen: bw.terreinen,
+    heeftWerk,
+  });
+  const kop = kopVoorGemeente(kopfeiten);
+  /* De H1 draagt de naam zoals de TEKST hem noemt — met 'de gemeente' ervoor
+     bij een provinciebotsing — en niet de titelvariant met de aliassen. */
+  const kopH1 = kopVoorGemeente({ ...kopfeiten, naam: gemeenteInTekst });
   const naamRegel = naamvariantRegel(g.naam, g.naam_officieel, g.aliassen);
 
   /* De sectorpagina's die bij het profiel van déze gemeente horen. Dit maakt
@@ -1138,7 +1176,7 @@ function bouwGemeente(g) {
         { naam: p.naam, route: routeProvincie(p.slug) },
       ],
       kruimelLabel: g.naam,
-      h1: `Energie-infrastructuur voor bedrijven in ${esc(gemeenteInTekst)}`,
+      h1: esc(kopH1.h1),
       lead: heeftWerk
         ? `Wat Vibe Energy in ${esc(g.naam)} heeft opgeleverd, wie hier de netbeheerder is en hoe de zakelijke ` +
           `energiemarkt in deze gemeente eruitziet &mdash; met de bron bij elk cijfer.`
@@ -1406,8 +1444,14 @@ function bouwGemeente(g) {
          'Zakelijke energie-infrastructuur in ' kostte alleen al 36 tekens
          voordat de gemeentenaam begon. Korter sjabloon, zelfde zoekwoorden:
          'zakelijke energie' plus de plaatsnaam is waar deze pagina op moet
-         vinden, 'infrastructuur' voegde lengte toe en geen intentie. */
-      titel: `Zakelijke energie in ${gemeenteInTitel} | Vibe Energy`,
+         vinden, 'infrastructuur' voegde lengte toe en geen intentie.
+
+         DIE GRENS GELDT NOG, en zij is de reden dat het MERKachtervoegsel in
+         `kopVoorGemeente()` voorwaardelijk is: een onderscheidend feit kost
+         tekens, en dan wijkt de merknaam en niet het feit. Gemeten na deze
+         wijziging: 1 van de 342 titels komt boven 60 tekens, en dat is
+         'Nuenen, Gerwen en Nederwetten'. */
+      titel: kop.titel,
       /* De beschrijving draagt de eigen cijfers van de gemeente, zodat 337
          pagina's niet dezelfde snippet aan Google aanbieden. */
       beschrijving: heeftWerk
