@@ -475,6 +475,119 @@ export async function keurKlanttypen({ klanttypen = KLANTTYPEN } = {}) {
 }
 
 /* ============================================================================
+   DE VEREISTENNAAD — ÉÉN VRAAG, IN DRIE RICHTINGEN GEMETEN
+   ----------------------------------------------------------------------------
+   HET GEMETEN DEFECT, 6 december 2026. De collectieve vereistentabel noemt
+   GROEPEN (`deelnemersopgave`, `collectieve_piek`, …) en de schrijfroutes nemen
+   VELDEN aan (`deelnemers`, `gezamenlijke_piek_kw`, …). Gemeten over beide
+   lijsten: geen enkele groepnaam is ook een aanleversleutel. Wie de
+   vereistentabel las om te weten wat hij moest aanleveren, kreeg zes
+   weigeringen op rij — en het antwoord noemde alleen dat de naam onbekend was.
+
+   EN HET KOSTTE DE DEMONSTRATIE HAAR LAATSTE TWEE STAPPEN. Dezelfde reis droeg
+   twee LIJSTvelden met namen die in geen veldvorm staan (`aansluiting` bij een
+   deelnemer, `locatie`/`punten` bij de laadinfrastructuur). Gemeten vóór de
+   reparatie: 8 van de 10 opgaven aangenomen, dossier op niveau 1, HTTP 409 bij
+   de businesscase, reis tot stap 7. Na de reparatie: 10 van de 10, niveau 3,
+   offerteoverdracht gereed.
+
+   ───────────────────── DRIE EIGENSCHAPPEN, GEEN ENKEL AANTAL ────────────────
+   1. GEEN VEREISTE ZONDER VERVULLER. Een vereiste die geen enkel gegeven kan
+      vervullen, is onbereikbaar — de vorm waarmee `dakconstructie` niveau 3
+      blokkeerde.
+   2. GEEN GROEPNAAM ZONDER WEGWIJZER. Elke naam uit de vereistentabel die de
+      route NIET als sleutel kent, moet een wegwijzer opleveren die uitsluitend
+      sleutels noemt die de route WEL kent. Daarmee meet deze poort de naad en
+      niet het bestaan van twee lijsten: zodra een groepnaam ooit zelf een
+      sleutel wordt, valt hij door de eerste helft van de vraag en niet door de
+      tweede.
+   3. GEEN OPGAVE DIE DE ROUTE WEIGERT. Elke rij die `demonstratie.mjs`
+      werkelijk verstuurt, gaat hier langs dezelfde `valideer()` als de route.
+      De rijen komen UIT dat bestand en staan hier niet in kopie.
+
+   DE AANTALLEN WORDEN AFGEDRUKT EN NIET GETOETST. Veertien keer heeft in deze
+   boom een vastgepind getal de reparatie tegengehouden die het moest bewaken.
+   `gemeten` draagt de getallen voor de lezer; `gebreken` draagt de uitspraak.
+   ========================================================================== */
+export async function keurVereistennaad() {
+  const { GEGEVENSSLEUTELS } = await import('../../api/rapport/niveaus.js');
+  const { valideer } = await import('../rapport/niveaus.mjs');
+  const {
+    COLLECTIEVE_VEREISTEN, sleutelsVoorVereiste, vereistenZonderVervuller, vereistenaamAlsSleutel,
+  } = await import('../rapport/collectief.mjs');
+  /* DE RIJEN UIT DE DEMONSTRATIE ZELF. Een eigen kopie zou haar kopie meten. */
+  const { KLANTEN } = await import('../demonstratie.mjs');
+
+  const gebreken = [];
+
+  /* 1 · geen vereiste zonder vervuller */
+  for (const naam of vereistenZonderVervuller()) {
+    gebreken.push(`vereiste '${naam}' heeft geen enkel gegeven dat haar vervult; zij is langs geen `
+      + 'enkele opgave te halen');
+  }
+
+  /* 2 · geen groepnaam zonder wegwijzer, en de wegwijzer noemt bestaande sleutels */
+  let groepenZonderSleutelnaam = 0;
+  for (const naam of COLLECTIEVE_VEREISTEN) {
+    if (GEGEVENSSLEUTELS.has(naam)) continue;
+    groepenZonderSleutelnaam += 1;
+    const wegwijzer = vereistenaamAlsSleutel(naam);
+    if (!wegwijzer) {
+      gebreken.push(`'${naam}' staat in de vereistentabel, is GEEN aanleversleutel, en levert geen `
+        + 'wegwijzer op; de route weigert hem dan zonder te zeggen welk veld hem vervult');
+      continue;
+    }
+    for (const s of wegwijzer.lever_in_plaats_daarvan) {
+      if (!GEGEVENSSLEUTELS.has(s)) {
+        gebreken.push(`de wegwijzer van '${naam}' verwijst naar '${s}', en dat is zelf geen sleutel `
+          + 'die de schrijfroute aanneemt');
+      }
+    }
+  }
+
+  /* 3 · geen opgave in de demonstratie die de route weigert */
+  let opgaven = 0;
+  let geweigerd = 0;
+  for (const klant of KLANTEN) {
+    for (const [sleutel, waarde] of (klant.niveau2 || [])) {
+      opgaven += 1;
+      if (!GEGEVENSSLEUTELS.has(sleutel)) {
+        geweigerd += 1;
+        const wegwijzer = vereistenaamAlsSleutel(sleutel);
+        gebreken.push(`de reis '${klant.sleutel}' levert '${sleutel}' aan, en de route kent die `
+          + `sleutel niet${wegwijzer ? ` — lever ${wegwijzer.lever_in_plaats_daarvan.join(' of ')}` : ''}`);
+        continue;
+      }
+      const v = valideer(sleutel, waarde);
+      if (!v.ok) {
+        geweigerd += 1;
+        gebreken.push(`de reis '${klant.sleutel}' levert '${sleutel}' aan in een vorm die de `
+          + `validatie weigert: ${v.waarom}`);
+      } else if (v.leeg) {
+        geweigerd += 1;
+        gebreken.push(`de reis '${klant.sleutel}' levert '${sleutel}' LEEG aan; een leeg gegeven `
+          + 'verandert niets en de route weigert hem');
+      }
+    }
+  }
+
+  return {
+    ok: gebreken.length === 0,
+    gebreken,
+    gemeten: {
+      vereisten: COLLECTIEVE_VEREISTEN.length,
+      groepen_zonder_sleutelnaam: groepenZonderSleutelnaam,
+      aanleversleutels: GEGEVENSSLEUTELS.size,
+      opgaven_in_de_demonstratie: opgaven,
+      opgaven_die_de_route_weigert: geweigerd,
+      vereisten_met_hun_velden: Object.fromEntries(
+        COLLECTIEVE_VEREISTEN.map((naam) => [naam, sleutelsVoorVereiste(naam) || []]),
+      ),
+    },
+  };
+}
+
+/* ============================================================================
    DE CONVERSIEKNOPPEN UIT DE GESERVEERDE HTML
    ----------------------------------------------------------------------------
    Dezelfde afbakening als de browserreis: `a[data-conversie]`, in
@@ -1646,6 +1759,16 @@ export async function meetAlles({
       throw new Error(`de klanttypetabel is niet geldig: ${keuring.gebreken.join(' | ')}`);
     }
 
+    /* DE VEREISTENNAAD, VÓÓR DE NEGEN REIZEN. Zie de kop bij
+       `keurVereistennaad()`: een groepnaam zonder wegwijzer of een opgave die de
+       route weigert, is een defect dat de reizen zelf niet laat zien — de reis
+       stopt dan met een nette reden op een niveau dat zij had kunnen halen. */
+    const naad = await keurVereistennaad();
+    if (!naad.ok) {
+      opruimen();
+      throw new Error(`de vereistennaad staat open: ${naad.gebreken.join(' | ')}`);
+    }
+
     const matrix = lees('data/seo/conversie-integratie.json');
     /* HET INTENTIEREGISTER, uit de bron en niet uit een lijst hier; zie de
        toelichting bij stap 8. */
@@ -1662,6 +1785,10 @@ export async function meetAlles({
     meld(`opslag       ${opslag} (wegwerp, buiten de werkboom)`);
     meld('mail en CRM  TESTMODUS — nul berichten naar buiten, nul echte CRM-records');
     meld(`klanttypen   ${keuring.gekeurd} gekeurd tegen VASTGOEDTYPEN, ROLLEN en de kwalificatievragen`);
+    meld(`vereistennaad ${naad.gemeten.groepen_zonder_sleutelnaam} van `
+      + `${naad.gemeten.vereisten} collectieve vereisten heet anders dan haar veld; elk draagt een `
+      + `wegwijzer. ${naad.gemeten.opgaven_in_de_demonstratie} opgaven gekeurd, `
+      + `${naad.gemeten.opgaven_die_de_route_weigert} geweigerd`);
     meld('');
 
     const reizen = [];
@@ -1677,6 +1804,7 @@ export async function meetAlles({
     const uitkomst = {
       gemeten_op: new Date().toISOString(),
       basis,
+      vereistennaad: naad,
       aantal: reizen.length,
       volledig: reizen.filter((r) => r.uitkomst === 'KETEN_VOLLEDIG_DOORLOPEN').length,
       gestopt_met_reden: reizen.filter((r) => r.uitkomst === 'GESTOPT_MET_REDEN').length,

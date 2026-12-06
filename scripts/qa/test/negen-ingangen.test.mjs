@@ -35,7 +35,7 @@ import {
   STAPPEN, STAPSLEUTELS, STAPUITKOMST, KLANTTYPEN, OVERIGE_REIZEN, DEKKINGSBESTAND, WORTEL,
   ingangen, keurKlanttypen, conversieknoppen, afspraakknoppen, reisurl,
   niveau2Voor, leesDekking, meetOverigeReizen, moduleverschillen, keurAttributie,
-  doorloopIngang,
+  doorloopIngang, keurVereistennaad,
 } from '../negen-ingangen.mjs';
 import { INTENTIES } from '../../rapport/intentie.mjs';
 
@@ -701,6 +701,61 @@ describe('de synthetische gegevens van niveau 2', () => {
     assert.ok(s.hoogste_niveau < 3,
       `zonder bestaande_zonnepanelen komt dit dossier toch op niveau ${s.hoogste_niveau}; `
       + 'dan meet de toets hierboven de aanlevering niet');
+  });
+});
+
+/* ==========================================================================
+   DE VEREISTENNAAD — DE POORT DIE DE DEMONSTRATIE MEET
+   --------------------------------------------------------------------------
+   HET GEMETEN DEFECT, 6 december 2026. De parkmanagerreis van
+   `scripts/demonstratie.mjs` droeg twee LIJSTvelden met namen die in geen
+   veldvorm staan: `aansluiting` bij een deelnemer en `locatie`/`punten` bij de
+   laadinfrastructuur. Gemeten: 8 van de 10 opgaven aangenomen, dossier op
+   niveau 1, HTTP 409 bij de businesscase, reis tot stap 7. `deelnemers`
+   vervult `deelnemersopgave`, en die vereiste staat op niveau 2 ÉN 3 — de
+   weigering van één LIJSTveld kostte dus de hele collectieve reis.
+
+   WAAROM DE POORT DE DEMONSTRATIE LEEST EN NIET EEN KOPIE. `keurVereistennaad()`
+   haalt de rijen uit `KLANTEN` in demonstratie.mjs. Een eigen kopie in de poort
+   zou haar kopie keuren; dat is precies hoe deze twee veldvormen onopgemerkt
+   konden blijven terwijl `collectief.test.mjs` de juiste vormen al droeg.
+   ========================================================================== */
+describe('de vereistennaad tussen de vereistentabel en de schrijfroute', () => {
+  test('geen groepnaam zonder wegwijzer, geen opgave die de route weigert', async () => {
+    const r = await keurVereistennaad();
+    assert.equal(r.ok, true, `de vereistennaad staat open: ${r.gebreken.join(' | ')}`);
+    /* DE AANTALLEN WORDEN GELEZEN EN NIET GEPIND: wat moet kloppen is dat er
+       iets te keuren WAS. Een poort die nul opgaven keurt, meldt groen over
+       niets. */
+    assert.ok(r.gemeten.opgaven_in_de_demonstratie > 0,
+      'de poort heeft geen enkele opgave uit de demonstratie gekeurd');
+    assert.ok(r.gemeten.vereisten > 0, 'de collectieve vereistentabel is leeg');
+    assert.equal(r.gemeten.opgaven_die_de_route_weigert, 0);
+  });
+
+  test('de poort valt om op een opgave in een veldvorm die de route weigert', async () => {
+    /* DE TEGENPROEF, met de vorm die hier werkelijk heeft gestaan. Zonder dit
+       geval zou de toets hierboven ook groen staan als de poort nooit iets
+       afkeurt. */
+    const { valideer } = await import('../../rapport/niveaus.mjs');
+    const was = valideer('deelnemers', [{ naam: 'D1', aansluiting: 'eigen' }]);
+    assert.equal(was.ok, false,
+      "de validatie neemt het veld 'aansluiting' bij een deelnemer inmiddels aan; dan meet de "
+      + 'poort hierboven deze naad niet meer');
+    assert.match(String(was.waarom), /onbekend veld/,
+      'de weigering van een onbekend lijstveld noemt niet welk veld het is');
+  });
+
+  test('de wegwijzer van elke vereiste noemt uitsluitend bestaande aanleversleutels', async () => {
+    const { GEGEVENSSLEUTELS } = await import('../../../api/rapport/niveaus.js');
+    const r = await keurVereistennaad();
+    for (const [vereiste, velden] of Object.entries(r.gemeten.vereisten_met_hun_velden)) {
+      assert.ok(velden.length > 0, `'${vereiste}' draagt geen enkel veld`);
+      for (const veld of velden) {
+        assert.ok(GEGEVENSSLEUTELS.has(veld),
+          `'${vereiste}' wijst naar '${veld}', dat de schrijfroute niet aanneemt`);
+      }
+    }
   });
 });
 

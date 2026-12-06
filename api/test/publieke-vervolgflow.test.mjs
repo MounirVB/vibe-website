@@ -192,6 +192,34 @@ describe('aanleveren', () => {
     }
   });
 
+  test('een VEREISTENAAM uit de tabel krijgt het veld dat haar vervult', async () => {
+    /* HET GEMETEN GEBREK, 6 december 2026. De collectieve vereistentabel noemt
+       GROEPEN en deze route neemt VELDEN aan; geen enkele groepnaam is ook een
+       aanleversleutel. Wie `deelnemersopgave` opgaf — de naam die de tabel hem
+       gaf — kreeg 'is geen gegeven dat wij vragen' met zevenentwintig sleutels
+       erachter en geen aanwijzing welke hij nodig had.
+
+       DE PUBLIEKE ROUTE STAAT HIER APART VAN DE INTERNE, en dat is niet
+       dubbelop: dit is de weg waarlangs een parkmanager zelf aanlevert, met een
+       eigen antwoordvorm (`fout: 'onbekend_gegeven'`). Zij deelt uitsluitend de
+       AFBEELDING met de interne route — `vereistenaamAlsSleutel()` — en die ene
+       plek is precies wat hier wordt gemeten. */
+    const { COLLECTIEVE_VEREISTEN, sleutelsVoorVereiste } = await import('../../scripts/rapport/collectief.mjs');
+    for (const naam of COLLECTIEVE_VEREISTEN) {
+      const r = await stuur(vervolgpad(gereed), { sleutel: naam, waarde: 1 });
+      assert.equal(r.status, 422, `'${naam}' hoort geweigerd te worden, niet met ${r.status}`);
+      const j = await r.json();
+      assert.deepEqual(j.lever_in_plaats_daarvan, sleutelsVoorVereiste(naam),
+        `de publieke route noemt voor '${naam}' andere velden dan de ene afbeelding in `
+        + `collectief.mjs: ${JSON.stringify(j).slice(0, 300)}`);
+      for (const veld of j.lever_in_plaats_daarvan) {
+        assert.ok(j.bekend.includes(veld),
+          `de wegwijzer van '${naam}' noemt '${veld}', dat niet in de bekende lijst van `
+          + 'hetzelfde antwoord staat');
+      }
+    }
+  });
+
   test('een waarde die de validatielaag afkeurt, geeft 422 en komt niet in de opslag', async () => {
     const r = await stuur(vervolgpad(gereed), { sleutel: 'jaarverbruik_kwh', waarde: 'geen getal' });
     assert.equal(r.status, 422);

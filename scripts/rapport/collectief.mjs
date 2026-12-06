@@ -362,6 +362,90 @@ export const COLLECTIEF_VERVULT = Object.freeze({
 });
 
 /* ============================================================================
+   DE AFBEELDING VAN VEREISTE NAAR AANLEVERSLEUTEL — ÉÉN PLEK
+   ----------------------------------------------------------------------------
+   GEMETEN NAAD, 6 december 2026, en zij kostte de demonstratie zes weigeringen.
+   De vereistentabel hierboven noemt GROEPEN; de schrijfroutes nemen VELDEN aan.
+   Gemeten over beide lijsten: van de zes groepen die
+   `COLLECTIEVE_NIVEAUVEREISTEN` noemt, is er GEEN ENKELE óók een
+   aanleversleutel. Wie de vereistentabel leest om te weten wat hij moet
+   aanleveren, stuurt dus namen die de route weigert — en het antwoord noemde
+   alleen dat de naam onbekend is, met de hele sleutellijst erachter. Dat is een
+   weigering zonder wegwijzer: de lezer krijgt te horen dat hij het verkeerde
+   woord gebruikt, niet welk woord het juiste is.
+
+     groep (vereistentabel)   veld (de route)
+     ──────────────────────   ───────────────
+     deelnemersopgave     →   deelnemers
+     collectieve_piek     →   gezamenlijke_piek_kw / collectief_transportvermogen_kw
+     collectief_transport →   collectief_transportvermogen_kw
+     collectieve_opwek    →   collectieve_opwek_kwp
+
+   DIE TABEL STAAT HIER NIET TWEE KEER. Zij IS `COLLECTIEF_VERVULT`, en de
+   functies hieronder lezen uitsluitend die ene kaart. Een tweede lijst met
+   dezelfde bedoeling en andere namen is precies het defect dat §15 beschrijft;
+   een afbeelding die op twee plekken staat, is dat opnieuw.
+
+   DRIETALLIG IN HAAR ANTWOORD. `null` betekent 'dit is GEEN vereiste uit de
+   collectieve tabel' en nooit 'deze vereiste heeft geen vervuller'. Dat
+   verschil is hier het hele punt: een aanroeper die `null` als 'geen vervuller'
+   leest, zou van elke tikfout een vereiste zonder vervuller maken.
+   ========================================================================== */
+
+/** Elke naam die de collectieve vereistentabel noemt, afgeleid uit die tabel. */
+export const COLLECTIEVE_VEREISTEN = Object.freeze([
+  ...new Set(Object.values(COLLECTIEVE_NIVEAUVEREISTEN).flat()),
+]);
+
+/**
+ * De aanleversleutels die deze collectieve VEREISTE vervullen.
+ *
+ * @returns {string[]|null} de sleutels, of `null` wanneer `naam` geen vereiste
+ *   uit de collectieve tabel is.
+ */
+export function sleutelsVoorVereiste(naam) {
+  if (typeof naam !== 'string' || !naam) return null;
+  if (!Object.hasOwn(COLLECTIEF_VERVULT, naam)) return null;
+  return [...(COLLECTIEF_VERVULT[naam].gegevens || [])];
+}
+
+/**
+ * Welke collectieve vereisten GEEN enkele vervuller hebben.
+ *
+ * DE EIGENSCHAP EN NIET HET AANTAL. Een lege uitkomst betekent dat elke
+ * vereiste uit de tabel met een aanleversleutel te vervullen is; staat er een
+ * naam in, dan is dat een vereiste die niemand ooit kan aanleveren — de vorm
+ * van het defect waarmee `dakconstructie` niveau 3 onbereikbaar maakte.
+ */
+export function vereistenZonderVervuller() {
+  return COLLECTIEVE_VEREISTEN.filter((naam) => !(sleutelsVoorVereiste(naam) || []).length);
+}
+
+/**
+ * Het antwoordstuk voor een aangeleverde sleutel die in werkelijkheid een
+ * VEREISTENAAM is.
+ *
+ * ÉÉN TEKST VOOR ALLE SCHRIJFROUTES. De publieke route (`POST /r/:id/gegeven`)
+ * en de interne route (`POST /niveaus/:id/gegeven`) weigeren beide op dezelfde
+ * sleutelverzameling; zouden zij hier elk hun eigen wegwijzer formuleren, dan
+ * staat dezelfde afbeelding opnieuw op twee plekken.
+ *
+ * @returns {{vereiste: string, lever_in_plaats_daarvan: string[], waarom: string}|null}
+ *   `null` wanneer de sleutel geen vereistenaam is — dan blijft de bestaande
+ *   weigering onveranderd staan.
+ */
+export function vereistenaamAlsSleutel(naam) {
+  const sleutels = sleutelsVoorVereiste(naam);
+  if (!sleutels || !sleutels.length) return null;
+  return {
+    vereiste: naam,
+    lever_in_plaats_daarvan: sleutels,
+    waarom: `'${naam}' is een VEREISTE uit de collectieve vereistentabel en geen gegeven dat u `
+      + `aanlevert; die vereiste wordt vervuld door ${sleutels.join(' of ')}`,
+  };
+}
+
+/* ============================================================================
    `vereist_voor`, AFGELEID EN NIET OPGESCHREVEN
    ----------------------------------------------------------------------------
    Een gegeven is VEREIST voor niveau n precies wanneer het een vereiste van

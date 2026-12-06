@@ -316,8 +316,32 @@ export const NAMETING = {
       + 'pakt met opzet alleen de LAATSTE primaire knop, en §21 vraagt beoordeling van de primaire én '
       + 'de secundaire CTA. Nagemeten op 5 december 2026: die functie staat er nog en is nog steeds '
       + 'de enige pas; de uitbreiding naar alle primaire knoppen is lokaal werk. Het ROUTEbesluit '
-      + 'voor de 349 regiopagina\'s is een aparte post (G-a31824b2) en een directiebesluit',
-    sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop' },
+      + 'voor de 349 regiopagina\'s is een aparte post (G-a31824b2) en een directiebesluit. '
+      + 'OPNIEUW GEMETEN OP 6 DECEMBER 2026, nu op de uitgeleverde pagina\'s in plaats van op de '
+      + 'functie: 450 dragen een primaire knop, 394 dragen er meer dan één, en op 383 draagt de '
+      + 'LAATSTE de conversieweg terwijl een EERDERE die niet draagt. Waar die eerdere knop heen '
+      + 'wijst, is apart geteld: 349 keer /energieadvies, 20 keer /contact, 14 keer een ANKER op '
+      + 'dezelfde pagina. Die laatste 14 zijn geen gebrek — een anker houdt de bezoeker op de '
+      + 'pagina — dus gaat het gebrek over 369 pagina\'s. De negen commerciële ingangen horen er '
+      + 'niet bij: hun eerste primaire knop wijst naar `#aanvragen` of naar de bewuste '
+      + 'Calendly-uitzondering',
+    /* ══════════ DE SONDE IS GESCHERPT BINNEN WAT DEZE LAAG KAN METEN ════════
+       Zij stond op patroon `laatsteKnop` — een naam die óók in een verwijzing
+       of in een export zou meetellen. Zij meet nu de AANROEP: `laatsteKnop(`,
+       met het commentaar eruit. Een pas die alle primaire knoppen aansluit,
+       heeft die aanroep in de aansluitpas niet meer nodig.
+
+       WAAROM HIER GEEN ARTEFACTSONDE STAAT, en dat is een grens van deze laag
+       en geen nalatigheid. De scherpste meting van dit gebrek is de uitgeleverde
+       HTML — twee primaire knoppen die BEIDE een conversieweg dragen, een vorm
+       die vandaag op geen enkele pagina voorkomt en na de reparatie op 369. Die
+       soort (`AFWEZIG_IN_ARTEFACTEN`) woont in `verantwoording.mjs`, en deze
+       module kent uitsluitend CODE, CODE_STRIKT en AFWEZIG_IN_CODE: zij meet
+       code. Haar die soort hier geven kan alleen door de boomdoorloop te
+       verdubbelen of door `verantwoording.mjs` te importeren — en dat laatste is
+       een kring, want die module importeert deze. De gemeten getallen staan
+       daarom in de grond hierboven en in de bijstelling bij `reconciliatie.mjs`. */
+    sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop\\s*\\(' },
   },
   /* ══════════════ BEIDE HELFTEN GEDICHT, EN DE SONDE HEEFT HET GEMELD ══════
      Deze regel stond op GAT_STAAT_NOG met een sonde die het ADRES-EERST-patroon

@@ -45,6 +45,9 @@ import {
   voorwaardeTekst, GEGEVENSSLEUTELS,
 } from './niveaus.js';
 import { GEGEVENS, NIVEAU, NIVEAULABEL } from '../../scripts/rapport/niveaus.mjs';
+import {
+  COLLECTIEVE_NIVEAUVEREISTEN, sleutelsVoorVereiste, vereistenaamAlsSleutel,
+} from '../../scripts/rapport/collectief.mjs';
 import { businesscase } from '../../scripts/rapport/businesscase.mjs';
 import { naarOfferteregels, nietOpgenomen, dealaanduiding } from '../../scripts/rapport/offerte/contract.mjs';
 import { maakOfferteadapter } from '../../scripts/rapport/offerte/adapter.mjs';
@@ -855,6 +858,30 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
       ])),
       gegevenssoorten: GEGEVENSSLEUTELS.size,
       gegevenssleutels: [...GEGEVENSSLEUTELS],
+      /* ====================================================================
+         DE COLLECTIEVE VEREISTEN MÉT DE SLEUTELS DIE ZE VERVULLEN
+         --------------------------------------------------------------------
+         GEMETEN NAAD, 6 december 2026. Dit antwoord droeg `gegevenssleutels`
+         en nergens de vereistentabel; wie wilde weten WAT een collectief
+         dossier naar niveau 2 of 3 brengt, moest de groepnamen uit
+         `collectief.mjs` halen — en die weigert de schrijfroute, omdat zij
+         velden aanneemt en geen groepen. Gemeten: nul van de zes groepnamen
+         is ook een aanleversleutel.
+
+         DE AFBEELDING WORDT HIER NIET HERHAALD. `sleutelsVoorVereiste()` is
+         de enige plek waar groep naar veld gaat; dit veld leest haar. Een
+         vereiste zonder vervuller zou hier als lege lijst verschijnen en niet
+         stil wegvallen — dat is de stand waarop `vereistenZonderVervuller()`
+         in diezelfde module afdwingt. */
+      collectieve_vereisten: Object.fromEntries(
+        Object.entries(COLLECTIEVE_NIVEAUVEREISTEN).map(([niveau, lijst]) => [
+          niveau,
+          lijst.map((vereiste) => ({
+            vereiste,
+            vervuld_door: sleutelsVoorVereiste(vereiste) || [],
+          })),
+        ]),
+      ),
       /* WAAR DE VERDELING OVER GAAT. Vier velden, en zij horen bij elkaar: een
          percentage zonder noemer is geen meting. `rapportages_totaal` is het
          aantal op schijf, `dossiers_geteld` het aantal dat deze verdeling
@@ -931,9 +958,23 @@ export function maakNiveauRoutes({ nu = () => Date.now(), mail = null, crm = nul
 
     const { sleutel, waarde, door } = req.body || {};
     if (!sleutel || !GEGEVENSSLEUTELS.has(sleutel)) {
+      /* DE WEGWIJZER BIJ EEN VEREISTENAAM. Zie `vereistenaamAlsSleutel()` in
+         `scripts/rapport/collectief.mjs`: de vereistentabel noemt GROEPEN en
+         deze route neemt VELDEN aan, en de twee lijsten delen geen naam. Een
+         weigering die alleen 'onbekend' zegt met 27 sleutels erachter, laat de
+         aanroeper zoeken naar een naam die hij in de tabel juist WEL las. */
+      const wegwijzer = vereistenaamAlsSleutel(sleutel);
       return res.status(422).json({
         ok: false,
-        waarom: `'${String(sleutel).slice(0, 40)}' is geen bekende gegevenssoort`,
+        waarom: wegwijzer
+          ? wegwijzer.waarom
+          : `'${String(sleutel).slice(0, 40)}' is geen bekende gegevenssoort`,
+        ...(wegwijzer
+          ? {
+            vereiste: wegwijzer.vereiste,
+            lever_in_plaats_daarvan: wegwijzer.lever_in_plaats_daarvan,
+          }
+          : {}),
         bekend: [...GEGEVENSSLEUTELS],
       });
     }
