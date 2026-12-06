@@ -29,6 +29,11 @@ export const AFWIJKING = Object.freeze({
   /* richting 1 — het manifest belooft iets dat er niet is */
   ONTBREEKT_IN_ZIP: 'ONTBREEKT_IN_ZIP',
   HASH_WIJKT_AF: 'HASH_WIJKT_AF',
+  /* §35 vraagt het manifest MET bestandsgroottes, en dan hoort die kolom ook
+     te kloppen. Cryptografisch voegt zij niets toe — de hash dekt de inhoud al
+     — maar zij is wél wat een lezer gebruikt, en een onjuist getal in een
+     opleverpakket is een onware uitspraak ongeacht of de hash klopt. */
+  BYTES_WIJKEN_AF: 'BYTES_WIJKEN_AF',
   /* richting 2 — de ZIP draagt iets dat het manifest niet noemt */
   NIET_IN_HET_MANIFEST: 'NIET_IN_HET_MANIFEST',
   TELLING_SLUIT_NIET: 'TELLING_SLUIT_NIET',
@@ -47,10 +52,15 @@ export const AFWIJKING = Object.freeze({
  * @param {string} [o.manifestnaam]  het manifest staat niet in zichzelf
  * @returns {{afwijkingen: Array, richting1: number, richting2: number, sluit: boolean}}
  */
-export function controleerManifest({ regels, inZip, hashVan, manifestnaam = 'MANIFEST.txt' }) {
+export function controleerManifest({
+  regels, inZip, hashVan, bytesVan = null, manifestnaam = 'MANIFEST.txt',
+}) {
   if (!Array.isArray(regels)) throw new TypeError('regels is geen lijst');
   if (!Array.isArray(inZip)) throw new TypeError('inZip is geen lijst');
   if (typeof hashVan !== 'function') throw new TypeError('hashVan is geen functie');
+  if (bytesVan !== null && typeof bytesVan !== 'function') {
+    throw new TypeError('bytesVan is geen functie');
+  }
 
   const afwijkingen = [];
 
@@ -73,6 +83,20 @@ export function controleerManifest({ regels, inZip, hashVan, manifestnaam = 'MAN
         pad: r.pad,
         melding: `HASH WIJKT AF: ${r.pad}`,
       });
+    }
+    /* DE BYTEKOLOM, EN ALLEEN ALS ZIJ TE METEN IS. `bytesVan` is optioneel en
+       `null` betekent NIET GEMETEN — geen stille terugval op "dus goed". Een
+       manifestregel zonder bytes wordt overgeslagen in plaats van als nul
+       gelezen: dat laatste zou elke regel zonder die kolom afkeuren. */
+    if (bytesVan && Number.isFinite(Number(r.bytes))) {
+      const gemeten = bytesVan(r.pad);
+      if (Number.isFinite(Number(gemeten)) && Number(gemeten) !== Number(r.bytes)) {
+        afwijkingen.push({
+          soort: AFWIJKING.BYTES_WIJKEN_AF,
+          pad: r.pad,
+          melding: `BYTES WIJKEN AF: ${r.pad} — manifest ${r.bytes}, werkelijk ${gemeten}`,
+        });
+      }
     }
   }
 

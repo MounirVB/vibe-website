@@ -18,7 +18,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { controleerManifest, AFWIJKING } from '../lib/manifestcontrole.mjs';
 import { zonderCommentaar, zonderTekenreeksen } from '../../qa/statisch.mjs';
@@ -120,6 +120,95 @@ describe('richting 1 · het manifest belooft niets dat er niet is', () => {
     assert.equal(r.sluit, true);
     assert.equal(r.richting1, 0);
     assert.equal(r.richting2, 0);
+  });
+});
+
+/* ============================================================================
+   DE BYTEKOLOM — §35 VRAAGT HET MANIFEST MÉT BESTANDSGROOTTES
+   ----------------------------------------------------------------------------
+   §20 van de vorige opdracht vroeg "Manifest met SHA-256-checksums"; §35 van de
+   Final Activation Order vraagt "Manifest met BESTANDSGROOTTES en
+   SHA-256-checksums". Het manifest schreef die kolom al — `pakket.mjs` legt per
+   regel pad, bytes en hash vast — maar de tweerichtingscontrole keurde haar
+   niet.
+
+   CRYPTOGRAFISCH VOEGT DIT NIETS TOE: de hash dekt de inhoud, dus een verkeerd
+   bytegetal bij een kloppende hash is geen manipulatie maar een schrijffout.
+   Maar de bytekolom is wél wat een lezer gebruikt, en een onjuist getal in een
+   opleverpakket is een onware uitspraak ongeacht of de hash klopt. Daarom
+   gemeten en niet aangenomen.
+   ========================================================================== */
+describe('de bytekolom van het manifest', () => {
+  test('een afwijkend bytegetal wordt gemeld, met beide waarden erbij', () => {
+    const { inZip, hashVan } = maakZip({ 'INHOUD.md': 'abc' });
+    const echteHash = hashVan('INHOUD.md');
+    const r = controleerManifest({
+      regels: [{ pad: 'INHOUD.md', bytes: 999, sha256: echteHash }],
+      inZip,
+      hashVan,
+      bytesVan: () => 3,
+    });
+    assert.equal(r.afwijkingen.length, 1,
+      `verwacht precies één afwijking, kreeg ${JSON.stringify(r.afwijkingen)}`);
+    assert.equal(r.afwijkingen[0].soort, AFWIJKING.BYTES_WIJKEN_AF);
+    /* Beide waarden in de melding: zonder de werkelijke kan niemand zien of het
+       manifest of het bestand is veranderd. */
+    assert.match(r.afwijkingen[0].melding, /999/);
+    assert.match(r.afwijkingen[0].melding, /\b3\b/);
+  });
+
+  test('een kloppend bytegetal levert geen afwijking', () => {
+    /* De spiegel. Zonder dit geval zou een controle die ALTIJD meldt ook groen
+       staan op de toets hierboven. */
+    const { inZip, hashVan } = maakZip({ 'INHOUD.md': 'abc' });
+    const r = controleerManifest({
+      regels: [{ pad: 'INHOUD.md', bytes: 3, sha256: hashVan('INHOUD.md') }],
+      inZip,
+      hashVan,
+      bytesVan: () => 3,
+    });
+    assert.deepEqual(r.afwijkingen, []);
+  });
+
+  test('ZONDER bytesVan wordt de kolom NIET GEMETEN en niet goedgekeurd', () => {
+    /* Drietallig. Een ontbrekende meetfunctie mag geen stille terugval op "dus
+       goed" worden, maar ook geen valse bevinding opleveren: de regel wordt
+       overgeslagen. Dat is zichtbaar doordat een AANTOONBAAR verkeerd
+       bytegetal dan géén afwijking geeft. */
+    const { inZip, hashVan } = maakZip({ 'INHOUD.md': 'abc' });
+    const r = controleerManifest({
+      regels: [{ pad: 'INHOUD.md', bytes: 999, sha256: hashVan('INHOUD.md') }],
+      inZip,
+      hashVan,
+    });
+    assert.deepEqual(r.afwijkingen, [],
+      'zonder bytesVan wordt de bytekolom toch gekeurd; dan hangt de uitslag aan een meting die '
+      + 'niet is gedaan');
+  });
+
+  test('een manifestregel ZONDER bytes wordt overgeslagen en niet als nul gelezen', () => {
+    /* De val die deze uitbreiding opende: `Number(undefined)` is NaN en
+       `NaN !== 0`, maar een naïeve vergelijking met 0 zou elke regel zonder
+       bytekolom afkeuren — en dat zijn alle regels van elk ouder manifest. */
+    const { inZip, hashVan } = maakZip({ 'INHOUD.md': 'abc' });
+    const r = controleerManifest({
+      regels: [{ pad: 'INHOUD.md', sha256: hashVan('INHOUD.md') }],
+      inZip,
+      hashVan,
+      bytesVan: () => 3,
+    });
+    assert.deepEqual(r.afwijkingen, [],
+      'een regel zonder bytekolom wordt afgekeurd; dan is elk ouder manifest ineens onjuist');
+  });
+
+  test('pakket.mjs geeft de bytemeting werkelijk mee', () => {
+    /* Anders bestaat de controle wel en draait zij nooit — de vorm die dit
+       bestand bij `alleBestanden(terug)` al eens heeft gevangen. */
+    const code = readFileSync(join(WORTEL, 'scripts', 'pakket.mjs'), 'utf8');
+    assert.match(code, /bytesVan:/,
+      'pakket.mjs geeft geen bytesVan mee; dan is de bytekolom van het manifest ongekeurd');
+    assert.match(code, /statSync\(vol\)\.size/,
+      'de bytemeting komt niet uit de werkelijke bestandsgrootte van de uitgepakte ZIP');
   });
 });
 

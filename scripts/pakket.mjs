@@ -413,6 +413,16 @@ const controle = controleerManifest({
     const vol = join(terug, pad);
     return existsSync(vol) ? sha256(vol) : null;
   },
+  /* §35 vraagt het manifest MET bestandsgroottes. De hash dekt de inhoud al,
+     dus voegt deze controle cryptografisch niets toe — maar de bytekolom is wat
+     een lezer gebruikt, en een onjuist getal in een opleverpakket is een onware
+     uitspraak ook als de hash klopt. `null` voor een pad dat er niet is: dan
+     meldt richting 1 al ONTBREEKT_IN_ZIP en hoort er geen tweede bevinding
+     over dezelfde regel bij. */
+  bytesVan: (pad) => {
+    const vol = join(terug, pad);
+    return existsSync(vol) ? statSync(vol).size : null;
+  },
 });
 for (const a of controle.afwijkingen) console.log(`  ${a.melding}`);
 const fout = controle.afwijkingen.length;
