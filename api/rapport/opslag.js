@@ -190,6 +190,29 @@ export function schoonAanvraag(a = {}) {
        het terrein wel in de lead en niet in de bewaarde aanvraag, en dan is
        een herbouw van het rapport een andere aanvraag dan het origineel. */
     'bedrijventerrein',
+    /* ══════════ DE OBJECTLIJST, EN ZONDER HAAR LIEGT DE DOCSTRING ═══════════
+       G-13b4726d: *"Een aangeleverde objectlijst wordt niet bewaard, dus er is
+       geen portefeuillehistorie en geen versiebeheer per levering."*
+
+       Dit veld stond hier niet, en daarmee sprak deze functie haar eigen regel
+       tegen. De kop zegt: *"Wat hier staat is wat nodig is om het rapport te
+       kunnen herbouwen."* Een portefeuillerapportage is zonder objectlijst niet
+       te herbouwen — zij komt dan uit op ONVOLDOENDE_DATA met de vraag om een
+       lijst. Een herkansing leverde dus niet "een andere rapportage dan het
+       origineel", zoals de toelichting bij `kwalificatie` waarschuwt, maar
+       GEEN rapportage.
+
+       GEMETEN OP 6 DECEMBER 2026: `portefeuille_csv` komt in api/rapport/
+       opslag.js niet voor, en de aanvraag met lijst levert wel een document —
+       dus ging de lijst na de eerste bouw verloren.
+
+       DE PRIVACYGRENS VAN DEZE FUNCTIE BLIJFT PRECIES WAAR ZIJ LAG:
+       contactgegevens naar het CRM, pand- en gebiedsgegevens naar de
+       rapportopslag. Een objectlijst draagt panden en geen personen — dezelfde
+       klasse als `straat`, `huisnummer` en `postcode`, die hierboven al worden
+       bewaard. De naam van het aangeleverde bestand gaat mee omdat een
+       versiegeschiedenis zonder herkomst van de levering niet na te lopen is. */
+    'portefeuille_csv', 'portefeuille_naam',
   ];
   const uit = {};
   for (const k of toegestaan) if (a[k] !== undefined && a[k] !== null && a[k] !== '') uit[k] = a[k];

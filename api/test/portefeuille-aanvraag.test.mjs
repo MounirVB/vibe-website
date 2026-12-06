@@ -63,7 +63,8 @@ const {
 } = await import('../rapport/aanvraag.js');
 const { VASTGOEDTYPEN } = await import('../../scripts/rapport/contracten.mjs');
 const { maakRapportRoutes } = await import('../rapport/index.js');
-const opslag = await import('../rapport/opslag.js');
+const opslag = await import("../rapport/opslag.js");
+const { schoonAanvraag } = opslag;
 
 const REISJS = readFileSync(resolve(WORTEL, 'aanvraag/aanvraag.js'), 'utf8');
 const REISHTML = readFileSync(resolve(WORTEL, 'aanvraag/index.html'), 'utf8');
@@ -213,6 +214,54 @@ describe('1 · de uitgang van /vastgoedportefeuille is een DOCUMENT', () => {
     assert.ok(f.portefeuille, 'er is geen portefeuille in de feiten');
     assert.equal(f.portefeuille.panden.length, 20,
       `verwachtte 20 objecten, kreeg ${f.portefeuille.panden.length}`);
+  });
+});
+
+/* ==========================================================================
+   1b · DE LIJST WORDT BEWAARD, ANDERS IS HET RAPPORT NIET HERBOUWBAAR
+   --------------------------------------------------------------------------
+   G-13b4726d: *"Een aangeleverde objectlijst wordt niet bewaard, dus er is geen
+   portefeuillehistorie en geen versiebeheer per levering."*
+
+   `schoonAanvraag()` in api/rapport/opslag.js bepaalt wat er van een aanvraag
+   bewaard blijft, en haar eigen kop zegt: *"Wat hier staat is wat nodig is om
+   het rapport te kunnen herbouwen."* `portefeuille_csv` stond niet in die
+   witte lijst — dus sprak de functie haar eigen regel tegen: een
+   portefeuillerapportage is zonder objectlijst niet te herbouwen maar komt uit
+   op ONVOLDOENDE_DATA met de vraag om een lijst.
+
+   DEZE TOETS MEET BEIDE KANTEN, want een witte lijst openzetten is de
+   makkelijkste manier om dit "op te lossen" en meteen de privacygrens weg te
+   halen. De lijst hoort erin; een contactgegeven hoort er nog steeds buiten.
+   ========================================================================== */
+describe('1b · de objectlijst blijft in de bewaarde aanvraag staan', () => {
+  test('de lijst en haar bestandsnaam worden bewaard', () => {
+    const uit = schoonAanvraag({
+      vastgoedtype: 'corporatiebezit', gemeente: 'Rotterdam',
+      portefeuille_csv: 'straat,huisnummer\nKelvinbaan,40\n',
+      portefeuille_naam: 'objectlijst.csv',
+    });
+    assert.equal(uit.portefeuille_csv, 'straat,huisnummer\nKelvinbaan,40\n',
+      'de objectlijst valt uit de bewaarde aanvraag; dan is het rapport niet te herbouwen en is er '
+      + 'geen versiegeschiedenis per levering');
+    assert.equal(uit.portefeuille_naam, 'objectlijst.csv',
+      'de bestandsnaam valt weg; dan is een versiegeschiedenis niet na te lopen');
+  });
+
+  test('en een contactgegeven blijft er NIET in staan', () => {
+    /* De tegenproef. Deze twee velden zijn toegevoegd omdat zij PANDEN dragen
+       en geen personen — dezelfde klasse als straat en huisnummer. Zou de witte
+       lijst daarmee zijn opengezet, dan komt een e-mailadres er ook door, en
+       dan is de scheiding tussen CRM en rapportopslag weg. */
+    const uit = schoonAanvraag({
+      vastgoedtype: 'corporatiebezit', gemeente: 'Rotterdam',
+      portefeuille_csv: 'straat\nKelvinbaan\n', portefeuille_naam: 'objectlijst.csv',
+      email: 'iemand@voorbeeld-domein-dat-niet-bestaat.nl', naam: 'T. Testpersoon',
+      organisatie: 'Proef',
+    });
+    assert.equal(uit.email, undefined, 'een e-mailadres komt door de witte lijst');
+    assert.equal(uit.naam, undefined, 'een naam komt door de witte lijst');
+    assert.equal(uit.organisatie, undefined, 'een organisatie komt door de witte lijst');
   });
 });
 
