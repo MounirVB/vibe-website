@@ -313,11 +313,20 @@ export const BEWAARPLEKKEN = [
   },
   {
     sleutel: 'mailadapter',
-    wat: 'het verzonden bericht met de voornaam in de aanhef en het ontvangeradres',
-    waar: 'api/adapters/mail.js · verzonden[] (testmodus)',
+    wat: 'het verzonden bericht met de voornaam in de aanhef en het ontvangeradres, en sinds §21 '
+      + 'het afleverboek met de ontvanger zolang een herkansing mogelijk is',
+    waar: 'api/adapters/mail.js · verzonden[] (testmodus) en het afleverboek',
     persoonsgegeven: 'naam en e-mailadres',
     gedekt: false,
     hoe: 'alleen leegVerzonden() voor ALLE berichten; geen verwijdering per persoon',
+    /* DE MEETHAAK. Zie `dekking()`: de dekking van deze plek is een EIGENSCHAP
+       van de adapter die er werkelijk is, en geen vaststelling uit een eerdere
+       ronde. */
+    meet: (adapters) => (adapters?.mail === undefined || adapters?.mail === null
+      ? null
+      : typeof adapters.mail.vergeetOntvanger === 'function'),
+    gedekt_hoe: 'mail.vergeetOntvanger({email, naalden}) wist `verzonden` en minimaliseert het '
+      + 'afleverboek, met een nameting over beide plekken',
   },
   {
     sleutel: 'crmadapter_lijst',
@@ -326,14 +335,29 @@ export const BEWAARPLEKKEN = [
     persoonsgegeven: 'naam, e-mailadres, telefoonnummer, organisatie',
     gedekt: false,
     hoe: 'alleen leeg() voor ALLE leads; geen verwijdering per persoon',
+    meet: (adapters) => (adapters?.crm === undefined || adapters?.crm === null
+      ? null
+      : typeof adapters.crm.vergeetAanvrager === 'function'),
+    gedekt_hoe: 'crm.vergeetAanvrager({email, naalden}) zoekt de rapportages van deze persoon op in '
+      + '`geregistreerd` en haalt ze daarna via vergeet() uit elke plek van de adapter',
   },
   {
     sleutel: 'crmadapter_statussen',
-    wat: 'rapport_id → leadstatus',
+    wat: 'rapport_id → leadstatus, en de twee kaarten eromheen (leadIds, idempotentiegrendel)',
     waar: 'api/adapters/crm.js · statussen (Map in een closure)',
     persoonsgegeven: 'geen directe, wel een verwijzing naar een verwijderde aanvraag',
     gedekt: false,
     hoe: 'van buiten de module niet te wissen; alleen leeg() wist alles',
+    /* TWEE FUNCTIES EN NIET ÉÉN. `vergeet(rapport_id)` wist de kaarten voor één
+       rapportage; `vergeetAanvrager()` vindt de rapportages van één persoon. De
+       tweede zonder de eerste dekt deze plek niet, en de eerste zonder de
+       tweede dekt haar alleen als de aanroeper elk rapport_id al kent. */
+    meet: (adapters) => (adapters?.crm === undefined || adapters?.crm === null
+      ? null
+      : typeof adapters.crm.vergeet === 'function'
+        && typeof adapters.crm.vergeetAanvrager === 'function'),
+    gedekt_hoe: 'vergeet(rapport_id) wist statussen, leadIds en bevestigdPerSleutel; '
+      + 'vergeetAanvrager() roept hem aan voor elk rapport_id van de persoon',
   },
   {
     sleutel: 'idempotentiekaart',
@@ -369,8 +393,60 @@ export const BEWAARPLEKKEN = [
   },
 ];
 
-/** Wat deze laag NIET kan wissen, met de naad die daarvoor nodig is. */
+/* ============================================================================
+   DE DEKKING WORDT GEMETEN OP DE ADAPTERS DIE ER ZIJN
+   ----------------------------------------------------------------------------
+   `BEWAARPLEKKEN[].gedekt` is een VASTSTELLING, en een vaststelling verjaart.
+   Dat is hier werkelijk gebeurd: drie regels stonden op `gedekt: false` met
+   `hoe: 'alleen leeg() voor ALLE leads'` terwijl `vergeet(rapport_id)` al
+   bestond, en de verwijderroutine meldde daardoor een rest op een naad die er
+   niet meer was — een AVG-verzoek dat als ONVOLLEDIG werd afgedaan op een
+   opslag die leeg was.
+
+   DUS MEET DE EIGENSCHAP EN PIN DE VINDPLAATS NIET. Een plek met een `meet`-
+   haak vraagt de adapter of hij de verwijdering kan uitvoeren; een plek zonder
+   haak houdt zijn vaststelling, want daar valt niets aan een adapter te vragen
+   (een map op schijf, een externe dienst).
+
+   DRIETALLIG, en de derde stand is de hele reden dat dit een functie is: GEEN
+   ADAPTER MEEGEGEVEN is `null` — NIET GEMETEN — en niet `false`. Zonder dat
+   onderscheid zou een aanroeper die de adapters niet bij de hand heeft, een
+   lijst 'onbereikbare plekken' krijgen die uitsluitend zegt dat hij niet heeft
+   gekeken.
+   ========================================================================== */
+export function dekking({ adapters = null } = {}) {
+  return BEWAARPLEKKEN.map((p) => {
+    if (typeof p.meet !== 'function') return { ...p, gemeten: false };
+    const uit = p.meet(adapters);
+    return {
+      ...p,
+      gemeten: true,
+      gedekt: uit,
+      hoe: uit === true ? (p.gedekt_hoe || p.hoe)
+        : (uit === null
+          ? 'NIET GEMETEN: er is geen adapter meegegeven, dus is deze plek niet bevraagd'
+          : p.hoe),
+    };
+  });
+}
+
+/* ============================================================================
+   WAT DEZE LAAG NIET KAN WISSEN — EN WAAROM DIT EEN FUNCTIE NAAST EEN LIJST IS
+   ----------------------------------------------------------------------------
+   `ONBEREIKBAAR` blijft bestaan en blijft de STATISCHE lijst: zij leest de
+   vaststellingen zonder adapter en is daarmee het antwoord op "wat kan deze
+   laag in het ALGEMEEN niet". Negen lezers buiten dit bestand gebruiken haar
+   zo, en haar vorm veranderen zou die negen stil iets anders geven.
+
+   Wie de werkelijke stand wil, gebruikt `onbereikbaarMet({adapters})`. Dat is
+   wat `verwijderAanvrager()` doet, want daar ZIJN de adapters.
+   ========================================================================== */
 export const ONBEREIKBAAR = BEWAARPLEKKEN.filter((p) => p.gedekt !== true);
+
+/** De onbereikbare plekken, gemeten op de adapters die werkelijk meedoen. */
+export function onbereikbaarMet({ adapters = null } = {}) {
+  return dekking({ adapters }).filter((p) => p.gedekt !== true);
+}
 
 /* ====================================== 4 · DE SLEUTEL VAN EEN AANVRAGER */
 
@@ -594,19 +670,52 @@ export function verwijderAanvrager({
   }
   stappen.push({ stap: 'momentopnamen buiten de opslag', verwijderd: buiten.length, mappen: extraPaden });
 
-  /* 4 · de testadapters. `verzonden` en `geregistreerd` zijn getters die de
-         LEVENDE array teruggeven — gemeten: splice() erop werkt. Dat is geen
-         nette koppeling en daarom staat de naad in ONBEREIKBAAR: mail.js en
-         crm.js horen een eigen `vergeet(email)` te krijgen. */
-  const uitMail = wisUitLijst(adapters.mail?.verzonden, (m) => (
-    (email && String(m.aan || '').toLowerCase() === String(email).toLowerCase())
-    || naalden.some((n) => JSON.stringify(m).toLowerCase().includes(String(n).toLowerCase()))
-  ));
-  const uitCrm = wisUitLijst(adapters.crm?.geregistreerd, (g) => (
-    doelen.includes(g.lead?.rapport_id)
-    || naalden.some((n) => JSON.stringify(g).toLowerCase().includes(String(n).toLowerCase()))
-  ));
-  stappen.push({ stap: 'testadapters in het geheugen', mail: uitMail, crm: uitCrm });
+  /* ==========================================================================
+     4 · DE ADAPTERS — NU VIA HUN EIGEN VERWIJDERING
+     --------------------------------------------------------------------------
+     Hier stond een `splice()` op `adapters.mail.verzonden` en
+     `adapters.crm.geregistreerd`, met de aantekening: *"dat is geen nette
+     koppeling en daarom staat de naad in ONBEREIKBAAR: mail.js en crm.js horen
+     een eigen vergeet(email) te krijgen."* Die twee functies bestaan sinds
+     5 december 2026, en het verschil is niet netheid:
+
+       · `mail.verzonden` was de ENIGE mailplek die van buiten te zien was. Het
+         AFLEVERBOEK van §21 is de tweede, en een verwijdering die alleen de
+         eerste leegt, laat het adres in de tweede staan. Van buiten is dat boek
+         niet te spliceren.
+       · `crm.geregistreerd` was de enige CRM-lijst die van buiten te zien was.
+         `statussen`, `leadIds`, `bevestigdPerSleutel` en de twee
+         doorgiftekaarten staan in dezelfde closure en bleven dus staan — en
+         juist daardoor meldde stap 7 een rest die er niet meer hoefde te zijn.
+
+     DE TERUGVAL BLIJFT STAAN, en dat is met opzet. Een adapter zonder
+     `vergeetOntvanger()`/`vergeetAanvrager()` — een oudere, of een
+     vervangende — wordt op de oude manier behandeld, met `bereikbaar: false`
+     erbij zodat de uitkomst zegt WELKE weg is gelopen. Een naad die stil van
+     weg verandert, is een naad die je niet kunt meten.
+     ======================================================================== */
+  const uitMail = typeof adapters.mail?.vergeetOntvanger === 'function'
+    ? { via: 'mail.vergeetOntvanger()', ...adapters.mail.vergeetOntvanger({ email, naalden }) }
+    : {
+      via: 'splice op mail.verzonden (deze adapter kent geen vergeetOntvanger)',
+      ...wisUitLijst(adapters.mail?.verzonden, (m) => (
+        (email && String(m.aan || '').toLowerCase() === String(email).toLowerCase())
+        || naalden.some((n) => JSON.stringify(m).toLowerCase().includes(String(n).toLowerCase()))
+      )),
+    };
+  const uitCrm = typeof adapters.crm?.vergeetAanvrager === 'function'
+    ? {
+      via: 'crm.vergeetAanvrager()',
+      ...adapters.crm.vergeetAanvrager({ email, naalden, rapportIds: doelen }),
+    }
+    : {
+      via: 'splice op crm.geregistreerd (deze adapter kent geen vergeetAanvrager)',
+      ...wisUitLijst(adapters.crm?.geregistreerd, (g) => (
+        doelen.includes(g.lead?.rapport_id)
+        || naalden.some((n) => JSON.stringify(g).toLowerCase().includes(String(n).toLowerCase()))
+      )),
+    };
+  stappen.push({ stap: 'de adapters ruimen hun eigen plekken op', mail: uitMail, crm: uitCrm });
 
   /* 5 · de wachtrij: wachtende taken en uitzonderingen dragen `contact`. */
   const uitRij = wisUitLijst(wachtrij?.rij, (t) => doelen.includes(t.rapport_id)
@@ -627,14 +736,47 @@ export function verwijderAanvrager({
     ],
   });
 
-  /* 7 · wat van buiten niet te bereiken is, apart gemeten en niet verzwegen. */
+  /* ==========================================================================
+     7 · WAT ER NA ALLES NOG STAAT — GEMETEN, EN NIET MEER AANGENOMEN
+     --------------------------------------------------------------------------
+     Hier stond een lus die voor elk doel `crm.status(id)` las en bij een
+     treffer de naad *"crm.js heeft geen vergeet(rapport_id); de Map zit in een
+     closure"* meldde. Die naad bestond toen die regel werd geschreven, en op
+     5 december 2026 niet meer: `vergeet()` wist `statussen`, `leadIds` en de
+     idempotentiegrendel, en `vergeetAanvrager()` doet dat voor elk rapport_id
+     van één persoon.
+
+     EEN REST OP EEN NAAD DIE NIET BESTAAT, MAAKT EEN VOLLEDIGE VERWIJDERING
+     ONVOLLEDIG — en dat is geen cosmetisch verschil: `uitkomst` is wat een
+     verwerkingsregister en een antwoord aan een betrokkene uit dit systeem
+     lezen. 'ONVOLLEDIG' op een opslag die leeg is, is een onjuiste mededeling
+     over een AVG-verzoek.
+
+     DUS: NOG ÉÉN KEER METEN EN NIETS CONCLUDEREN. Staat er na de opruiming
+     nog een stand, dan is dat een echte rest en gaat hij in de uitkomst, maar
+     dan MET de weg die hem heeft laten staan — `via` uit stap 4 — in plaats
+     van met een naad uit een eerdere ronde.
+     ======================================================================== */
   const resterend = [];
   for (const id of doelen) {
-    if (typeof adapters.crm?.status === 'function' && adapters.crm.status(id)) {
+    if (typeof adapters.crm?.status !== 'function') continue;
+    const stand = adapters.crm.status(id);
+    if (!stand) continue;
+    resterend.push({
+      waar: 'api/adapters/crm.js · statussen',
+      wat: `rapport_id ${id} heeft daar nog de status ${stand}`,
+      naad: `de opruiming liep langs ${uitCrm.via} en die heeft deze stand niet weggehaald`,
+    });
+  }
+  /* En de eigen nameting van de adapters telt mee: zij kennen plekken die van
+     buiten niet te zien zijn, dus is hun `resterend` de enige meting daarover. */
+  for (const [naam, uit] of [['mail', uitMail], ['crm', uitCrm]]) {
+    for (const r of Array.isArray(uit.resterend) ? uit.resterend : []) {
       resterend.push({
-        waar: 'api/adapters/crm.js · statussen',
-        wat: `rapport_id ${id} heeft daar nog de status ${adapters.crm.status(id)}`,
-        naad: 'crm.js heeft geen vergeet(rapport_id); de Map zit in een closure',
+        waar: r.waar || `api/adapters/${naam}.js`,
+        wat: JSON.stringify(r),
+        naad: `${naam}.${naam === 'mail' ? 'vergeetOntvanger' : 'vergeetAanvrager'}() meldt deze plek `
+          + 'zelf als niet schoon',
       });
     }
   }
@@ -647,7 +789,11 @@ export function verwijderAanvrager({
     stappen,
     controle,
     resterend,
-    onbereikbaar: ONBEREIKBAAR.map((p) => ({ waar: p.waar, wat: p.wat, hoe: p.hoe })),
+    /* DE ONBEREIKBARE PLEKKEN WORDEN GEMETEN OP DE ADAPTERS DIE ER WERKELIJK
+       ZIJN, en niet uit het register overgeschreven. Zie `dekking()`. */
+    onbereikbaar: dekking({ adapters })
+      .filter((p) => p.gedekt !== true)
+      .map((p) => ({ waar: p.waar, wat: p.wat, hoe: p.hoe })),
   };
 }
 
@@ -781,11 +927,62 @@ export function toetsSleutelAfdruk({ wortel, bestanden = AFDRUKBESTANDEN }) {
   const treffers = [];
   const gekeurd = [];
   const ontbrekend = [];
+  const inCommentaar = [];
   for (const rel of bestanden) {
     const pad = resolve(wortel, rel);
     if (!existsSync(pad)) { ontbrekend.push(rel); continue; }
     const regels = readFileSync(pad, 'utf8').split('\n');
-    regels.forEach((regel, i) => {
+    /* ========================================================================
+       DEZE POORT LAS ZIJN EIGEN TOELICHTING — GEMETEN OP 5 DECEMBER 2026
+       ------------------------------------------------------------------------
+       `toetsSleutelAfdruk({wortel})` stond op `ok: false` met ÉÉN treffer:
+       scripts/dev-server.mjs regel 225. Die regel is geen code maar de regel
+       uit het blokcommentaar dat de OUDE fout beschrijft:
+
+           GEMETEN: `console.log(... ${RAPPORT_BEHEER_SLEUTEL})` zette de WAARDE
+           op stdout.
+
+       De afdrukregel zelf is daar al jaren gerepareerd. De poort keurde dus de
+       beschrijving van de reparatie af — een valse bevinding, en die is duurder
+       dan een gemiste: wie hem drie keer ziet, kijkt de vierde keer niet meer.
+
+       WAAROM `zonderCommentaar()` HIER NIET KAN, en dat is geen voorkeur.
+       `scripts/qa/statisch.mjs` vervangt een `/* … *\/`-blok door ÉÉN SPATIE;
+       de nieuwe regels erin verdwijnen dus en elk regelnummer ná dat blok
+       schuift op. Deze poort MELDT een regelnummer, en een bevinding die naar
+       de verkeerde regel wijst, is weer een valse bevinding. `zonderTekenreeksen()`
+       kan ook niet: het argument van een `console.log` IS een tekenreeks, en
+       zonder die tekenreeks meet deze poort niets meer.
+
+       DUS WORDT DE STAND BIJGEHOUDEN TERWIJL WE DOOR DE REGELS LOPEN. Dat is
+       geen tweede commentaarstripper maar een scanner die weet waar hij is;
+       hij verandert de bron niet en houdt het regelnummer per definitie gelijk.
+       De overgeslagen regels worden GETELD en teruggegeven, zodat een
+       commentaarblok dat te veel wegneemt op te merken is in plaats van stil
+       de hele meting leeg te maken.
+       ====================================================================== */
+    let blok = false;
+    regels.forEach((ruw, i) => {
+      let regel = ruw;
+      if (blok) {
+        const eind = regel.indexOf('*/');
+        if (eind === -1) {
+          inCommentaar.push({ bestand: rel, regel: i + 1 });
+          return;
+        }
+        regel = regel.slice(eind + 2);
+        blok = false;
+      }
+      /* Een blok dat op deze regel OPENT en niet sluit: de rest is commentaar. */
+      const start = regel.indexOf('/*');
+      if (start !== -1 && regel.indexOf('*/', start + 2) === -1) {
+        blok = true;
+        regel = regel.slice(0, start);
+      }
+      /* En een regelcommentaar, met dezelfde uitzondering als statisch.mjs
+         maakt voor `://` in een URL. */
+      regel = regel.replace(/(^|[^:])\/\/.*$/, '$1');
+      if (regel.trim() === '') return;
       for (const t of keurAfdrukregel(regel)) {
         const rij = { bestand: rel, regel: i + 1, ...t };
         gekeurd.push(rij);
@@ -801,7 +998,15 @@ export function toetsSleutelAfdruk({ wortel, bestanden = AFDRUKBESTANDEN }) {
       }
     });
   }
-  return { ok: treffers.length === 0, treffers, gekeurd, ontbrekend };
+  return {
+    ok: treffers.length === 0,
+    treffers,
+    gekeurd,
+    ontbrekend,
+    /* WAT ER IS OVERGESLAGEN, en niet alleen wat er is gevonden. Een poort die
+       stil 400 regels wegneemt, meet niets en staat groen. */
+    commentaarregels: inCommentaar.length,
+  };
 }
 
 /** Een momentopname wegschrijven voor een toets — nooit in productiecode. */

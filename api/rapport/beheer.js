@@ -175,6 +175,21 @@ export function adapterstand(adapter) {
     modus,
     verzendt,
     aantal: adapter.verzonden?.length ?? adapter.geregistreerd?.length ?? null,
+    /* ========================================================================
+       §21 · DE AFLEVERSTAND ERBIJ — BIJGESCHAKELD, NIET NAGEBOUWD
+       ------------------------------------------------------------------------
+       `aantal` hierboven telt BERICHTEN die zijn aangeboden, en dat was tot
+       5 december 2026 de hele mailmonitoring van dit platform: een mislukte
+       rapportagemail verdween in een `{ok: false}` en het dashboard telde
+       onverstoord verder. De mailadapter draagt sinds §21 een eigen
+       afleverboek met de stand per bericht, de foutklasse en de backlog.
+
+       DIT VELD IS DAAROM GEEN TWEEDE TELLING MAAR DE ENIGE PLEK WAAR DE
+       BESTAANDE wordt doorgegeven. Een adapter zonder `afleverstand()` — de
+       CRM-adapter, of een vervangende mailadapter — levert `null`, en dat
+       leest als NIET GEMETEN en niet als 'nul problemen'.
+       ====================================================================== */
+    aflevering: typeof adapter.afleverstand === 'function' ? adapter.afleverstand() : null,
     waarschuwing: verzendt
       ? null
       : `deze adapter staat op '${modus}' en stuurt niets naar buiten; wat het dashboard als `

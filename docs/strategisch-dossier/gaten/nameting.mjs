@@ -202,21 +202,56 @@ export const NAMETING = {
     sonde: { soort: 'REQUIREMENT_ZONDER_REVIEW', ids: ['SEC-01', 'SEC-02', 'SEC-03', 'SEC-04', 'SEC-05'] },
   },
   'G-d9b84a50': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    /* HET ONDERWERP IS DE OPVOLGING EN DE REPARATIE LIGT IN DE SCHEDULER. De
-       toelichting van het gat wijst zelf de plaats aan: "een taak in de
-       bestaande scheduler die per openstaand dossier plan()/werkAf() draait".
-       Dat bestand is `scripts/sync/scheduler/taken.mjs`, en twee pakketten
-       hetzelfde bestand laten aanraken is precies wat de werkstroomindeling
-       moet voorkomen. */
-    pakket: 'scheduler-en-actualisatie',
-    grond: 'er is geen aanjager die de commerciële opvolging automatisch laat afgaan. Nagemeten op '
-      + '5 december 2026: `werkAf()` en `maakOpvolgwachtrij()` komen buiten `api/rapport/opvolging.js` '
-      + 'alleen in `api/test/opvolging.test.mjs` voor — nul productie-aanroepers — en het taakregister '
-      + 'van de scheduler noemt het woord opvolg niet. Gevolg: de actie HERINNERING_GEGEVENS met een '
-      + 'wachttijd van vijf dagen kan nooit afgaan',
-    sonde: { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/sync/scheduler/taken.mjs', patroon: 'opvolg' },
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'api/test/opvolgronde.test.mjs',
+    /* ========================================================================
+       DE AANJAGER IS GEBOUWD, EN DE OUDE SONDE WEES NAAR HET VERKEERDE BESTAND
+       ------------------------------------------------------------------------
+       De vorige nameting zei: "de toelichting van het gat wijst zelf de plaats
+       aan: een taak in de bestaande scheduler". Die aanwijzing is NAGEMETEN en
+       klopt niet. `scripts/sync/scheduler/taken.mjs` is een register van
+       DATABRONNEN: elke ingang heeft `bron`, `dataset`, `entiteiten`, `ophalen`
+       en `valideren`, en de scheduler doet er wijzigingsdetectie en
+       versiebeheer op. Een opvolgronde haalt geen bron op en heeft geen
+       dataset; haar daar inpassen levert een taak op waarvan de validatie niets
+       kan zeggen en die het halve contract leeg laat.
+
+       DE OUDE SONDE WAS DAARMEE NIET TE BEVREDIGEN ZONDER EEN MISFIT. Zij
+       vroeg het woord `opvolg` in dat register. Dat is les B van deze opdracht
+       van de andere kant: een sonde die een VINDPLAATS pint in plaats van een
+       EIGENSCHAP, houdt de juiste reparatie tegen.
+
+       WAT ER IS GEBOUWD: `api/rapport/opvolgronde.js` loopt langs de dossiers
+       in de opslag en roept de BESTAANDE motor aan — geen tweede opvolgmotor.
+       En de registratie staat in `maakRapportRoutes()`, naast het bestaande
+       interval van `ruimVerlopenOp()`: dat is ook een klok in dit proces en ook
+       geen databron. Dat is de precedent in deze repository zelf.
+       ====================================================================== */
+    grond: 'er was geen aanjager die de commerciële opvolging automatisch laat afgaan: `werkAf()` en '
+      + '`maakOpvolgwachtrij()` kwamen buiten `api/rapport/opvolging.js` alleen in '
+      + '`api/test/opvolging.test.mjs` voor — nul productie-aanroepers. Gevolg: de actie '
+      + 'HERINNERING_GEGEVENS met een wachttijd van vijf dagen kon nooit afgaan. GEBOUWD IN DIT '
+      + 'PAKKET: `api/rapport/opvolgronde.js` — de sweep over de GEREDE, niet-verlopen rapportages, '
+      + 'die per dossier `plan()` en `werkAf()` aanroept en daarna de mailbacklog via '
+      + '`mail.herkansAlles()` opruimt. Zij heeft drie grenzen: een droogloop die plant en niets '
+      + 'uitvoert (§24), een weigering zonder adapters in plaats van per dossier een mislukking te '
+      + 'boeken, en bewaren op schijf ALLEEN wanneer er werkelijk een boeking is — anders zet één '
+      + 'ronde evenveel lege dossiers op schijf als er rapportages zijn. DE PRODUCTIE-AANROEPER staat '
+      + 'in `maakRapportRoutes()`: een eigen interval (OPVOLGING_RONDE_MS, standaard 15 minuten, `0` '
+      + 'zet hem uit) met een grendel tegen overlap, naast het bestaande interval van '
+      + '`ruimVerlopenOp()`. GEMETEN OP DE PRODUCTIESTAND — geen contact in de opslag, `geleverd` '
+      + 'gezet: één ronde brengt de lead van RAPPORTAGE_AANGEVRAAGD naar RAPPORTAGE_GELEVERD, een '
+      + 'tweede ronde biedt niets opnieuw aan, en de interne leadtoewijzing is de enige actie die '
+      + 'zonder adres doorgaat. 12 haken in api/test/opvolgronde.test.mjs, waarvan één op de CODE van '
+      + 'api/rapport/index.js meet dat de aanroeper bestaat — een sweep met alleen een toets als '
+      + 'aanroeper doet in productie niets',
+    /* DE SONDE MEET DE EIGENSCHAP DIE HET GAT NOEMT — "nul productie-aanroepers"
+       — en niet de vindplaats. `AFWEZIG_IN_CODE` is WAAR zolang het gebrek
+       bestaat; `CODE` is waar zolang de reparatie staat. Hier het tweede, op de
+       aanroep en met het commentaar eruit: de toelichting bij de registratie
+       noemt het woord `opvolgronde` vaak. */
+    sonde: { soort: 'CODE', pad: 'api/rapport/index.js', patroon: 'opvolgronde\\s*\\(' },
   },
   'G-daef74dd': {
     uitkomst: 'GAT_STAAT_NOG',
@@ -230,28 +265,44 @@ export const NAMETING = {
     sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop' },
   },
   'G-99a36e74': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'negen-commerciele-ingangen',
-    /* HALF GEDICHT, EN DE CODE ZEGT DAT ZELF. De tweede helft — de route gaf
-       409 vóór `bewaarDossier()`, zodat een tweede POST dezelfde mail opnieuw
-       stuurde — is gerepareerd: `api/rapport/intern-niveaus.js` boekt nu eerst
-       en antwoordt daarna, met `api/test/opvolging-grootboek-na-409.test.mjs`
-       eronder. De EERSTE helft staat er nog, en de reden staat in de code:
-       twee toetsen in een ANDERE werkstroom pinnen het huidige gedrag vast.
-       Dat is les 5 van deze week — een toets die het defect als gemeten gedrag
-       vastlegt, houdt de reparatie tegen. */
-    grond: 'de CRM-fasen van actie 2, 6 en 8 zijn in de productiestand onbereikbaar. Nagemeten op '
-      + '5 december 2026: in de actie RAPPORTAGE_VERSTREKKING weegt `nietAls` nog eerst de ONTVANGER '
-      + 'en dan `geleverd`, en in de productiestand is er geen contact omdat `schoonAanvraag()` het '
-      + 'e-mailadres bij het aanmaken weghaalt. De leadstand blijft daardoor op RAPPORTAGE_AANGEVRAAGD '
-      + 'en `volgendeStatussen()` staat maar één fase vooruit toe. De tweede helft van dit cluster — '
-      + 'de 409 vóór het boeken, waardoor een tweede POST dezelfde mail opnieuw stuurde — IS '
-      + 'gerepareerd; zie api/test/opvolging-grootboek-na-409.test.mjs',
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'api/test/crm-naad.test.mjs',
+    /* ========================================================================
+       GEDICHT IN crm-email-avg OP 5 DECEMBER 2026, EN DE BLOKKADE WAS EEN TOETS
+       ------------------------------------------------------------------------
+       De vorige nameting zei: "de EERSTE helft staat er nog, en de reden staat
+       in de code: twee toetsen in een ANDERE werkstroom pinnen het huidige
+       gedrag vast." §11 heeft de pakketten samengevoegd, dus is er geen andere
+       werkstroom meer — en de toets die het defect als gemeten gedrag vastlegde
+       is aangepast in plaats van gerespecteerd. Dat is les B van deze opdracht:
+       elf keer heeft een toets hier de reparatie tegengehouden die hij moest
+       bewaken.
+       ====================================================================== */
+    grond: 'de CRM-fasen van actie 2, 6 en 8 waren in de productiestand onbereikbaar. GEREPAREERD: in '
+      + 'de actie RAPPORTAGE_VERSTREKKING weegt `nietAls` nu `geleverd` VÓÓR de ontvanger. Is de '
+      + 'rapportage geleverd — en api/rapport/index.js zet dat veld alleen wanneer de mail werkelijk is '
+      + 'uitgegaan — dan geldt het bezwaar tegen de MAILPOOT en niet tegen de twee leadfasen; is er '
+      + 'niets geleverd en geen adres, dan blijft de hele actie geblokkeerd, want dan beschrijft '
+      + 'RAPPORTAGE_GELEVERD niets. DE KEERZIJDE IS MEE GEBOUWD: `voerUit()` weigert nu vóór de '
+      + 'boeking wanneer de CRM-poot de enige is die draait en de adapter die lead niet kent '
+      + '(`geweigerdDoor: onbekende lead`). Zonder die weigering zou de reparatie de aanleiding '
+      + 'opgebruiken met een `onbekend`-mislukking en stond de lead ná zijn registratie alsnog voor '
+      + 'altijd op fase 0 — regel B van de opvolglaag. DE TOETS DIE HET DEFECT VASTPINDE is omgezet: '
+      + '"zonder ontvanger blijft de HELE actie geblokkeerd" is nu "zonder ontvanger EN zonder '
+      + 'levering", en er staan twee haken bij die de productiestand meten. REGRESSIEBEWIJS: met de '
+      + 'oude volgorde teruggezet in `nietAls` gingen 2 van de 51 haken in crm-naad.test.mjs rood '
+      + '(49 pass, 2 fail); teruggezet weer 51/51. De tweede helft van dit cluster — de 409 vóór het '
+      + 'boeken — was al gerepareerd; zie api/test/opvolging-grootboek-na-409.test.mjs',
+    /* DE SONDE MEET DE REPARATIE EN NIET HAAR BESCHRIJVING. `CODE` haalt het
+       commentaar eruit, en dat is hier nodig: de toelichting bij `nietAls`
+       noemt de OUDE volgorde letterlijk om uit te leggen wat er is veranderd.
+       Het patroon zoekt de nieuwe orde — `geleverd` als eerste weging — en is
+       daarmee WAAR zolang de reparatie staat. */
     sonde: {
       soort: 'CODE',
       pad: 'api/rapport/opvolging.js',
-      patroon: 'nietAls:\\s*\\(ctx\\)\\s*=>\\s*geenOntvanger\\(ctx\\)\\s*\\|\\|\\s*\\(ctx\\.geleverd',
+      patroon: 'nietAls:\\s*\\(ctx\\)\\s*=>\\s*\\(ctx\\.geleverd',
     },
   },
   'G-a95b40d7': {

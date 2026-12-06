@@ -852,39 +852,53 @@ export const ACTIES = Object.freeze([
        zonder adres is er geen levering, en dan is RAPPORTAGE_GELEVERD een fase
        die niets beschrijft.
 
-       EN DAAR ZIT EEN OPEN BEVINDING, die deze ronde NIET is gerepareerd en
-       hier staat omdat zij anders alleen in een rapport staat. Het ADRES wordt
-       EERST gewogen. In de productiestand van GET/POST /niveaus/:id/opvolging
-       is er geen contact — `opslag.schoonAanvraag()` haalt het e-mailadres er
-       bij het aanmaken uit — en dan blokkeert deze tekst de HELE actie, ook
-       haar twee leadfasen, terwijl `geleverd` gevuld is. `geleverd` wordt in
-       api/rapport/index.js alleen gezet wanneer de mail WERKELIJK is uitgegaan,
-       dus is de levering dan een feit en beschrijft RAPPORTAGE_GELEVERD wél
-       iets.
+       EN DIE BEVINDING IS OP 5 DECEMBER 2026 GEREPAREERD (§20). Hier stond
+       `geenOntvanger(ctx) || (ctx.geleverd ? {poot: MAIL} : null)`, dus werd
+       het ADRES eerst gewogen. In de productiestand van GET/POST
+       /niveaus/:id/opvolging is er geen contact — `opslag.schoonAanvraag()`
+       haalt het e-mailadres er bij het aanmaken uit — en dan blokkeerde die
+       tekst de HELE actie, ook haar twee leadfasen, terwijl `geleverd` gevuld
+       is. `geleverd` wordt in api/rapport/index.js alleen gezet wanneer de mail
+       WERKELIJK is uitgegaan, dus is de levering dan een feit en beschrijft
+       RAPPORTAGE_GELEVERD wél iets.
 
-       GEMETEN GEVOLG, op een dossier met een bevestigde lead, `geleverd` gezet
-       en geen contact: de leadstand blijft op RAPPORTAGE_AANGEVRAAGD, ook na
-       drie rondes; omdat `volgendeStatussen()` maar één fase vooruit toestaat
-       zijn de fasen van actie 2, 6 en 8 daarna onbereikbaar; en actie 8 — die
-       geen mail heeft en dus wél afgaat — boekt zichzelf als mislukt met
-       'overgang van RAPPORTAGE_AANGEVRAAGD naar GEKWALIFICEERDE_LEAD is niet
-       toegestaan' en gaat volgens regel B nooit meer af.
+       GEMETEN GEVOLG VAN DE OUDE ORDE, op een dossier met een bevestigde lead,
+       `geleverd` gezet en geen contact: de leadstand bleef op
+       RAPPORTAGE_AANGEVRAAGD, ook na drie rondes; omdat `volgendeStatussen()`
+       maar één fase vooruit toestaat waren de fasen van actie 2, 6 en 8 daarna
+       onbereikbaar; en actie 8 — die geen mail heeft en dus wél afgaat — boekte
+       zichzelf als mislukt met 'overgang van RAPPORTAGE_AANGEVRAAGD naar
+       GEKWALIFICEERDE_LEAD is niet toegestaan' en ging volgens regel B nooit
+       meer af. Elke geleverde lead stond zo commercieel stil.
 
-       DE REPARATIE IS `geleverd` EERST WEGEN, en zij is hier niet uitgevoerd om
-       twee redenen die elk buiten deze werkstroom liggen:
-       `api/test/crm-naad.test.mjs` (regel 407) pint het huidige gedrag vast, en
-       `api/test/intern-niveaus.test.mjs` (regel 747) keert bij een leeg plan
-       stil terug en loopt met een opengaande actie vast op een dossier waarvoor
-       nooit een lead is geregistreerd. Beide bestanden horen bij een andere
-       werkstroom. */
-    nietAls: (ctx) => geenOntvanger(ctx)
-      || (ctx.geleverd
-        ? {
-          poot: POOT.MAIL,
-          waarom: `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
-            + 'een tweede levering is dezelfde mail twee keer',
-        }
-        : null),
+       DE NIEUWE ORDE, en zij is geen omkering van het bezwaar maar van de
+       VOLGORDE waarin twee bezwaren worden gewogen:
+
+         · `geleverd` gevuld → de levering is een FEIT. Het bezwaar geldt tegen
+           de MAIL (een tweede levering is dezelfde mail twee keer) en niet
+           tegen de leadfasen. Of er een adres is, doet dan niet meer mee: er
+           gaat toch geen mail, en de twee fasen beschrijven iets dat gebeurd
+           is.
+         · `geleverd` leeg én geen adres → de HELE actie blijft geblokkeerd.
+           Zonder adres is er geen levering, en dan beschrijft
+           RAPPORTAGE_GELEVERD niets. Dat was de goede helft van de oude regel
+           en zij staat er nog.
+
+       EN DE CRM-POOT WORDT NIET VERBRAND OP EEN LEAD DIE NIET BESTAAT. Zie
+       `voerUit()`: gaat alleen de CRM-poot draaien en kent de adapter deze
+       lead niet, dan WEIGERT de actie voordat er iets wordt geboekt, net als
+       bij de lekpoort en de ontvangerpoort. Zonder die weigering zou deze
+       reparatie de aanleiding opgebruiken met een `onbekend`-mislukking, en dan
+       is de lead ná zijn registratie alsnog onbereikbaar — regel B. */
+    nietAls: (ctx) => (ctx.geleverd
+      ? {
+        poot: POOT.MAIL,
+        waarom: `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
+          + 'een tweede levering is dezelfde mail twee keer'
+          + (ctx.ontvanger ? '' : '. Er is bovendien geen e-mailadres bekend; de twee leadfasen '
+            + 'leggen wél vast wat er is gebeurd'),
+      }
+      : geenOntvanger(ctx)),
   },
   {
     sleutel: 'ONTVANGSTBEVESTIGING',
@@ -1567,6 +1581,50 @@ export async function voerUit(regel, opties = {}) {
         + 'Er is niets uitgegaan, dus de actie staat nog open.',
       geweigerdDoor: 'ontbrekende adapter',
     };
+  }
+
+  /* ==========================================================================
+     EEN ACTIE DIE ALLEEN NOG EEN LEADFASE DOET, OP EEN LEAD DIE NIET BESTAAT
+     --------------------------------------------------------------------------
+     Gemeten op 5 december 2026, en zij is de keerzijde van de reparatie in
+     actie 1. Nu `geleverd` vóór het adres wordt gewogen, gaat
+     RAPPORTAGE_VERSTREKKING in de productiestand open met ALLEEN de CRM-poot.
+     Kent de adapter die lead niet — CRM_MODUS op `uit`, een registratie die de
+     succesbepaling afkeurde, of een dossier dat nooit is aangeboden — dan
+     levert `zetStatus()` `onbekend: true` met `ok: false`, en dan zou deze
+     functie de actie BOEKEN als mislukt. Regel B zegt: een afgegane actie gaat
+     niet opnieuw af. De lead zou daarmee ná zijn registratie alsnog voor altijd
+     op fase 0 staan — precies de schade die de reparatie wegneemt.
+
+     DUS WEIGEREN IN PLAATS VAN BOEKEN, en dat is geen nieuwe uitgang maar
+     dezelfde als de lekpoort en de ontvangerpoort twintig regels hieronder: er
+     is niets uitgegaan, dus de actie staat nog open en de aanleiding is niet
+     opgebruikt.
+
+     ZIJ GRIJPT ALLEEN WANNEER DE CRM-POOT DE ENIGE IS DIE DRAAIT. Gaat er ook
+     een bericht of een taak uit, dan is er wél iets gebeurd en hoort de
+     mislukte fase in het grootboek te staan; dan is `onbekend` het signaal aan
+     een beheerder dat er een registratie ontbreekt en niet een reden om niets
+     te doen.
+
+     EEN ADAPTER ZONDER `lees()` LEVERT GEEN WEIGERING. Afwezig is niet
+     onbekend: zo'n adapter kan deze vraag niet beantwoorden, en een poort die
+     een onmeetbare vraag als 'nee' leest, blokkeert op wat zij niet weet. */
+  const alleenCrm = poten(actie).filter((p) => !overgeslagen[p]);
+  if (alleenCrm.length === 1 && alleenCrm[0] === POOT.CRM
+      && typeof adapters.crm?.lees === 'function') {
+    const gelezen = adapters.crm.lees(ctx.rapport_id);
+    if (gelezen?.ok !== true) {
+      return {
+        ok: false,
+        dossier,
+        regel: planregel,
+        waarom: `${actie.sleutel} legt alleen nog een leadfase vast, en dit CRM kent die lead niet: `
+          + `${gelezen?.waarom || 'de leescontrole gaf geen reden'}. Er is niets geboekt, dus de actie `
+          + 'staat nog open zodra de lead is geregistreerd.',
+        geweigerdDoor: 'onbekende lead',
+      };
+    }
   }
 
   let bericht;

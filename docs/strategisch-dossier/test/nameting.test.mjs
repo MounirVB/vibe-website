@@ -220,9 +220,24 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     ...boek.indexen.ronde2.map((i) => CLUSTERS[i].leden[0]),
   ]);
 
-  test('de zeven gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
+  test('elk gat dat nog openstaat, zou zonder nameting als gesloten gelden', () => {
     const open = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
-    assert.ok(open.length >= 7, `er staan ${open.length} gaten als GAT_STAAT_NOG; dat waren er zeven`);
+    /* ──────── DEZE ASSERTIE PINDE EEN AANTAL EN MEET NU HET BESTAAN ─────────
+       Hier stond `assert.ok(open.length >= 7, '… dat waren er zeven')`. Zeven
+       was de stand op 5 december 2026 vóór de pakketronde, en de assertie werd
+       rood zodra een pakket er twee DICHTTE — precies de uitkomst die deze
+       nameting hoort uit te lokken. Een toets die een aantal vastpint, houdt de
+       reparatie tegen die hij moet bewaken; dat is deze week elf keer gebeurd.
+
+       WAT ER OVERBLIJFT is de eigenschap die deze module rechtvaardigt: er is
+       minstens één gat dat de terugmeldketen als gesloten zou opschrijven en
+       dat na nameting open staat. Nul zou betekenen dat deze laag haar eigen
+       geval nooit meet; één is genoeg om dat te weerleggen, en elk gat dat
+       erbij komt wordt hieronder volledig gekeurd. */
+    assert.ok(open.length > 0,
+      'geen enkel gat staat nog op GAT_STAAT_NOG; dan meet deze laag haar eigen geval niet meer. '
+      + 'Is dat juist, dan is de nameting als geheel overbodig geworden en hoort dat ergens te staan '
+      + 'in plaats van hier stil groen te zijn.');
     let uitDeRondes = 0;
     for (const [gat, r] of open) {
       const rij = V.regels.find((x) => x.gat === gat);
@@ -253,9 +268,21 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
         `${gat} is zijn pakketherkomst kwijt`);
       if (inRonde12.has(gat)) uitDeRondes += 1;
     }
-    assert.ok(uitDeRondes >= 6,
-      `${uitDeRondes} van de ${open.length} openstaande gaten komen uit ronde 1 of 2. Lager dan zes `
-      + 'betekent dat deze module iets anders weerspreekt dan de terugmeldketen');
+    /* ──────── OOK HIER STOND EEN ABSOLUUT AANTAL: `uitDeRondes >= 6` ────────
+       Dat getal hoorde bij zeven openstaande gaten. Zodra een pakket er twee
+       dicht, kán het niet meer worden gehaald — en dan staat de toets rood op
+       een geslaagde reparatie in plaats van op een verzwakte meting.
+
+       DE EIGENSCHAP IS RELATIEF: er moet minstens één gat zijn dat de
+       terugmeldketen als gesloten zou opschrijven en dat na nameting open
+       staat. Dát is wat "de nameting gaat voor op de afleiding uit de rondes"
+       betekent. De verhouding staat in de melding, zodat een lezer ziet hoeveel
+       het zijn, zonder dat een getal de poort bestuurt. */
+    const buiten = open.map(([g]) => g).filter((g) => !inRonde12.has(g));
+    assert.ok(uitDeRondes > 0,
+      `geen van de ${open.length} openstaande gaten komt uit ronde 1 of 2 (buiten de rondes: `
+      + `${buiten.join(', ') || 'geen'}). Dan weerspreekt deze module de terugmeldketen nergens meer `
+      + 'en is zij overbodig geworden.');
   });
 
   test('het gat dat in dit pakket is gebouwd, staat met een TOETS en niet met een commit', () => {

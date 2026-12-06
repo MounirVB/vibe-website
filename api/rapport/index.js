@@ -45,6 +45,11 @@ import {
 import { maakMailadapter } from '../adapters/mail.js';
 import { maakCrmAdapter } from '../adapters/crm.js';
 import { naarLead } from './leadmapping.js';
+/* DE OPVOLGRONDE EN DE BESTAANDE GRENSLEZER. Zie de registratie van de
+   opvolgklok in `maakRapportRoutes()`: zonder aanroeper gingen de negen
+   opvolgacties van §12 alleen met de hand af. */
+import { opvolgronde } from './opvolgronde.js';
+import { grensUitOmgeving } from './omgeving.js';
 import { vragenVoor } from '../../scripts/rapport/kwalificatie.mjs';
 import { aanvragerSleutel } from '../../scripts/qa/privacy/bewaarbeleid.mjs';
 import * as integratiestaat from './integratiestaat.js';
@@ -265,6 +270,67 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
     }
   }, 60_000);
   schoonmaak.unref?.();
+
+  /* ==========================================================================
+     DE OPVOLGRONDE — DE AANJAGER DIE G-d9b84a50 MISTE
+     --------------------------------------------------------------------------
+     GEMETEN (nagemeten 5 december 2026): `werkAf()` en `maakOpvolgwachtrij()`
+     hadden buiten api/rapport/opvolging.js en de eigen toets NUL aanroepers.
+     Gevolg: de negen opvolgacties van §12 gingen alleen af wanneer een
+     beheerder ze per dossier met de hand aanzette, en actie 5 —
+     HERINNERING_GEGEVENS, met een wachttijd van VIJF DAGEN — kon nooit afgaan,
+     want niets kwam vijf dagen later terug om te kijken.
+
+     DEZE REGISTRATIE STAAT HIER EN NIET IN HET SCHEDULERREGISTER, en dat is een
+     gemeten keuze. `scripts/sync/scheduler/taken.mjs` is een register van
+     DATABRONNEN: elke ingang heeft `bron`, `dataset`, `entiteiten`, `ophalen`
+     en `valideren`. Een opvolgronde haalt geen bron op en heeft geen dataset;
+     haar daar inpassen zou een taak opleveren waarvan de validatie niets kan
+     zeggen. De precedent staat hierboven: `ruimVerlopenOp()` is ook een
+     interval in dit proces en ook geen databron.
+
+     EEN EIGEN INTERVAL EN NIET DE SCHOONMAAK HIERBOVEN. Die loopt elke minuut
+     en doet synchroon werk; een opvolgronde doet NETWERKWERK bij een live
+     adapter. Ze samenvoegen zou de opruiming laten wachten op een maildienst.
+
+     VIJFTIEN MINUTEN, en de reden dat het een getal met een variabele is: de
+     kortste wachttijd in de tabel is vijf dagen, dus is er geen enkele reden om
+     vaker te kijken dan het beheerscherm verversbaar is. `0` zet de ronde UIT —
+     dat is de stand voor een proces dat alleen rapportages moet bedienen.
+
+     EN ZIJ OVERLAPT ZICHZELF NIET. `bezig` is de grendel: een ronde die langer
+     duurt dan het interval, zou anders tegen zichzelf aan gaan lopen en
+     dezelfde dossiers twee keer plannen. De idempotentiegrendel in het
+     grootboek zou dat opvangen, maar pas NA de adapteraanroep.
+     ======================================================================== */
+  const opvolgIntervalMs = grensUitOmgeving('OPVOLGING_RONDE_MS', 15 * 60_000, { max: 24 * 3600 * 1000 });
+  let opvolgbezig = false;
+  const opvolgklok = process.env.OPVOLGING_RONDE_MS === '0' ? null : setInterval(() => {
+    if (opvolgbezig) {
+      logger('de opvolgronde is overgeslagen; de vorige liep nog', {});
+      return;
+    }
+    opvolgbezig = true;
+    opvolgronde({ adapters: { mail: mailadapter, crm: crmadapter }, door: 'de opvolgronde van de API' })
+      .then((u) => {
+        /* ALLEEN LOGGEN ALS ER IETS IS GEBEURD. Een regel per kwartier over nul
+           dossiers maakt het logboek onleesbaar en verbergt de regel die telt. */
+        if (u.ok && (u.dossiers.geraakt > 0 || (u.herkansingen?.herkanst ?? 0) > 0)) {
+          logger('opvolgronde gelopen', {
+            geraakt: u.dossiers.geraakt,
+            afgegaan: u.acties.afgegaan,
+            geweigerd: u.acties.geweigerd,
+            resterend: u.dossiers.resterend,
+            herkanst: u.herkansingen?.herkanst ?? null,
+            mailmodus: u.adapterstand.mail.modus,
+          });
+        }
+        if (!u.ok) logger('de opvolgronde is niet gelopen', { waarom: u.waarom });
+      })
+      .catch((e) => logger('de opvolgronde is gevallen', { fout: String(e?.message || e) }))
+      .finally(() => { opvolgbezig = false; });
+  }, opvolgIntervalMs);
+  opvolgklok?.unref?.();
 
   const r = express.Router();
 

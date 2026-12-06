@@ -786,6 +786,64 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
     return uit;
   }
 
+  /* ==========================================================================
+     DE OPRUIMING — ÉÉN LEAD UIT ALLE PLEKKEN VAN DEZE ADAPTER
+     --------------------------------------------------------------------------
+     `leeg()` wist ALLES en is daarmee geen opruiming van een acceptatieproef:
+     wie één proeflead weghaalt, hoort de rest van de boekhouding te houden.
+     Deze functie haalt dat ene rapport_id uit elke plek die deze adapter
+     heeft — en dat zijn ze allemaal, want ze staan hier bij elkaar.
+
+     DE IDEMPOTENTIEGRENDEL GAAT MEE WEG, en dat is de helft die je vergeet.
+     Bleef `bevestigdPerSleutel` staan, dan bevestigde de sleutel na het
+     opruimen nog een lead die niet meer bestaat, en kreeg een herkansing
+     `herhaling: true` met een leadId waar niets achter zit.
+
+     ZIJ RAAKT GEEN ANDERE LEAD AAN. Dat staat hier omdat het de enige reden
+     is dat deze functie naast `leeg()` bestaat.
+
+     ZIJ STAAT IN DE CLOSURE EN NIET IN HET OBJECTLITERAAL, zodat
+     `vergeetAanvrager()` haar kan aanroepen zonder `this` — een adapter die
+     wordt gedestructureerd zou daar anders omvallen.
+     ======================================================================== */
+  function vergeetRapportage(rapport_id) {
+    const sleutel = sleutelVoor(rapport_id);
+    const telling = {
+      geregistreerd: 0, afgekeurd: 0, doorgiftes: 0, status: false, leadId: false,
+    };
+    for (let i = geregistreerd.length - 1; i >= 0; i -= 1) {
+      if (geregistreerd[i].lead?.rapport_id === rapport_id) {
+        geregistreerd.splice(i, 1);
+        telling.geregistreerd += 1;
+      }
+    }
+    for (let i = afgekeurd.length - 1; i >= 0; i -= 1) {
+      if (afgekeurd[i].rapport_id === rapport_id) {
+        afgekeurd.splice(i, 1);
+        telling.afgekeurd += 1;
+      }
+    }
+    for (let i = doorgiftes.length - 1; i >= 0; i -= 1) {
+      if (doorgiftes[i].rapport_id === rapport_id) {
+        doorgegevenPerSleutel.delete(doorgiftes[i].idempotentie);
+        doorgiftes.splice(i, 1);
+        telling.doorgiftes += 1;
+      }
+    }
+    telling.status = statussen.delete(rapport_id);
+    telling.leadId = leadIds.delete(rapport_id);
+    const sleutelWeg = bevestigdPerSleutel.delete(sleutel);
+    const iets = telling.geregistreerd > 0 || telling.afgekeurd > 0 || telling.doorgiftes > 0
+      || telling.status || telling.leadId || sleutelWeg;
+    return {
+      ...telling,
+      idempotentiesleutel: sleutelWeg,
+      ok: iets,
+      rapport_id,
+      waarom: iets ? null : `dit CRM had voor rapport_id '${String(rapport_id)}' niets om op te ruimen`,
+    };
+  }
+
   return {
     modus: gekozen,
     get geregistreerd() { return geregistreerd; },
@@ -991,41 +1049,103 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
        ZIJ RAAKT GEEN ANDERE LEAD AAN. Dat staat hier omdat het de enige reden
        is dat deze functie naast `leeg()` bestaat.
        ====================================================================== */
-    vergeet(rapport_id) {
-      const sleutel = sleutelVoor(rapport_id);
-      const telling = {
-        geregistreerd: 0, afgekeurd: 0, doorgiftes: 0, status: false, leadId: false,
+    /* EEN VERWIJZING NAAR DE FUNCTIE IN DE CLOSURE EN GEEN METHODE MET `this`.
+       `vergeetAanvrager()` hieronder roept haar aan; met `this.vergeet()` zou
+       die aanroep breken zodra iemand de adapter destructureert — en dat doet
+       `verwijderAanvrager()` in bewaarbeleid.mjs met `adapters.crm`. */
+    vergeet: vergeetRapportage,
+
+    /* ========================================================================
+       §22 · ÉÉN PERSOON UIT ALLE PLEKKEN VAN DEZE ADAPTER
+       ------------------------------------------------------------------------
+       `vergeet()` hierboven gaat over ÉÉN RAPPORTAGE en is de opruiming van een
+       acceptatieproef. Een AVG-verwijderingsverzoek gaat over een PERSOON, en
+       die kan twee panden hebben laten doorrekenen — zie de toelichting bij
+       `aanvragerSleutel()` in scripts/qa/privacy/bewaarbeleid.mjs. Een
+       verwijdering per rapport_id kent die tweede aanvraag niet, want zij vindt
+       het verband niet: dat zit in de lead, en de lead zit hier.
+
+       DEZE FUNCTIE IS DE NAAD DIE `bewaarbeleid.mjs` ZELF HEEFT OPGESCHREVEN.
+       Daar stond, letterlijk: *"mail.js en crm.js horen een eigen
+       vergeet(email) te krijgen"*, en zolang die er niet was, SPLICEDE die laag
+       `geregistreerd` van buiten — een getter die de levende array teruggeeft.
+       Dat werkte en kon niet weten wat er NOG in deze closure staat:
+       `statussen`, `leadIds`, `bevestigdPerSleutel` en de twee
+       doorgiftekaarten. Vandaar dat zelfs een geslaagde verwijdering daar als
+       ONVOLLEDIG kon lezen.
+
+       ZIJ ZOEKT OP RAPPORT_ID ÉN OP NAALD, en de twee vullen elkaar aan:
+       `geregistreerd` draagt de lead met naam, e-mailadres, telefoonnummer en
+       organisatie; `afgekeurd`, `doorgiftes` en de kaarten dragen uitsluitend
+       een rapport_id. Elk rapport_id dat via een naald wordt gevonden, gaat
+       daarna door `vergeet()` — dus langs de ene plek die ALLE plekken van deze
+       adapter kent, in plaats van die lijst hier een tweede keer op te
+       schrijven.
+
+       EEN LEGE OPDRACHT WIST NIETS, dezelfde grens als in de mailadapter.
+       ====================================================================== */
+    vergeetAanvrager({ email = null, naalden = [], rapportIds = [] } = {}) {
+      const zoek = [email, ...(Array.isArray(naalden) ? naalden : [naalden])]
+        .filter((n) => typeof n === 'string' && n.trim().length > 0)
+        .map((n) => n.trim().toLowerCase());
+      const opgegeven = (Array.isArray(rapportIds) ? rapportIds : [rapportIds]).filter(Boolean);
+      if (zoek.length === 0 && opgegeven.length === 0) {
+        return {
+          ok: false,
+          waarom: 'er is geen e-mailadres, geen naald en geen rapport_id meegegeven; een verwijdering '
+            + 'zonder zoekterm wist alles of niets, en beide zijn fout',
+          gevonden: [], opgeruimd: [], resterend: null,
+        };
+      }
+      const raakt = (waarde) => {
+        if (zoek.length === 0) return false;
+        let tekst;
+        try { tekst = JSON.stringify(waarde ?? null).toLowerCase(); } catch { return false; }
+        return zoek.some((n) => tekst.includes(n));
       };
-      for (let i = geregistreerd.length - 1; i >= 0; i -= 1) {
-        if (geregistreerd[i].lead?.rapport_id === rapport_id) {
-          geregistreerd.splice(i, 1);
-          telling.geregistreerd += 1;
+
+      /* 1 · WELKE RAPPORTAGES HOREN BIJ DEZE PERSOON. Alleen `geregistreerd`
+             draagt het verband; de andere plekken dragen een verwijzing. */
+      const doelen = new Set(opgegeven);
+      for (const rij of geregistreerd) {
+        if (raakt(rij.lead) || raakt(rij.verzoek)) doelen.add(rij.lead?.rapport_id);
+      }
+
+      /* 2 · EN DAN LANGS `vergeet()`, de plek die alle plekken kent. */
+      const opgeruimd = [];
+      for (const id of [...doelen].filter((x) => x !== undefined && x !== null)) {
+        opgeruimd.push(vergeetRapportage(id));
+      }
+
+      /* 3 · DE NAMETING, over elke plek van deze adapter en op de volle
+             inhoud. Zonder deze stap is 'gewist' een belofte. */
+      const resterend = [];
+      for (const [i, rij] of geregistreerd.entries()) {
+        if (raakt(rij) || doelen.has(rij.lead?.rapport_id)) {
+          resterend.push({ waar: 'crm.geregistreerd', index: i });
         }
       }
-      for (let i = afgekeurd.length - 1; i >= 0; i -= 1) {
-        if (afgekeurd[i].rapport_id === rapport_id) {
-          afgekeurd.splice(i, 1);
-          telling.afgekeurd += 1;
+      for (const [i, rij] of afgekeurd.entries()) {
+        if (raakt(rij) || doelen.has(rij.rapport_id)) resterend.push({ waar: 'crm.afgekeurd', index: i });
+      }
+      for (const [i, rij] of doorgiftes.entries()) {
+        if (raakt(rij) || doelen.has(rij.rapport_id)) resterend.push({ waar: 'crm.doorgiftes', index: i });
+      }
+      for (const id of doelen) {
+        if (statussen.has(id)) resterend.push({ waar: 'crm.statussen', rapport_id: id });
+        if (leadIds.has(id)) resterend.push({ waar: 'crm.leadIds', rapport_id: id });
+        if (bevestigdPerSleutel.has(sleutelVoor(id))) {
+          resterend.push({ waar: 'crm.bevestigdPerSleutel', rapport_id: id });
         }
       }
-      for (let i = doorgiftes.length - 1; i >= 0; i -= 1) {
-        if (doorgiftes[i].rapport_id === rapport_id) {
-          doorgegevenPerSleutel.delete(doorgiftes[i].idempotentie);
-          doorgiftes.splice(i, 1);
-          telling.doorgiftes += 1;
-        }
-      }
-      telling.status = statussen.delete(rapport_id);
-      telling.leadId = leadIds.delete(rapport_id);
-      const sleutelWeg = bevestigdPerSleutel.delete(sleutel);
-      const iets = telling.geregistreerd > 0 || telling.afgekeurd > 0 || telling.doorgiftes > 0
-        || telling.status || telling.leadId || sleutelWeg;
       return {
-        ...telling,
-        idempotentiesleutel: sleutelWeg,
-        ok: iets,
-        rapport_id,
-        waarom: iets ? null : `dit CRM had voor rapport_id '${String(rapport_id)}' niets om op te ruimen`,
+        ok: resterend.length === 0,
+        naalden: zoek.length,
+        gevonden: [...doelen],
+        opgeruimd,
+        resterend,
+        waarom: resterend.length === 0 ? null
+          : `${resterend.length} plek(ken) in deze adapter dragen de persoon of zijn rapportage nog`,
       };
     },
   };
