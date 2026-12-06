@@ -1002,16 +1002,26 @@ export function offertedocument(rapport, overdracht, bc, {
         {
           soort: 'kenmerken',
           kop: 'Wie deze offerte heeft goedgekeurd',
+          /* HET VELD `bron` IS EEN BRONNAAM EN GEEN BIJSCHRIFT, en dat is op
+             6 december 2026 gemeten in de portefeuillemodule: daar stond een
+             NOEMER in `bron` en vuurde licentiepoort L1 twee keer BLOKKEREND —
+             "deze bron staat niet in RECHTEN". `ontleed()` leest `r.bron` als
+             de bron van het gegeven. Een datum hoort dus in de WAARDE.
+             Hier stond die fout latent: dit document heeft nog geen route die
+             de licentiepoort draait, dus hij zou pas vuren bij de eerste
+             uitgifte. */
           regels: [
             {
               label: 'Technische goedkeuring',
-              waarde: g.technisch?.door || '—',
-              bron: g.technisch?.op || 'datum niet vastgelegd',
+              waarde: g.technisch?.door
+                ? `${g.technisch.door}${g.technisch.op ? ` · ${g.technisch.op}` : ''}`
+                : '—',
             },
             {
               label: 'Financiële goedkeuring',
-              waarde: g.financieel?.door || '—',
-              bron: g.financieel?.op || 'datum niet vastgelegd',
+              waarde: g.financieel?.door
+                ? `${g.financieel.door}${g.financieel.op ? ` · ${g.financieel.op}` : ''}`
+                : '—',
             },
             { label: 'Overdracht door', waarde: g.overdracht_door || '—' },
             { label: 'Deal', waarde: tekstOf(overdracht.deal) },

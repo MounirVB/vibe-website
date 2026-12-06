@@ -40,6 +40,9 @@ import assert from 'node:assert/strict';
 
 import { verwerkPortefeuille, zonpotentieel, pandsleutel } from '../portefeuille.mjs';
 import { portefeuilleModule } from '../module-portefeuille.mjs';
+import { labelverdelingModule } from '../module-labelverdeling.mjs';
+import { toetsLicenties } from '../licentiepoort.mjs';
+import { renderHtml } from '../render.mjs';
 
 const KOP = 'adres;postcode;plaats;bag_pand_id;dakoppervlak;label;vloeroppervlak;bouwjaar';
 
@@ -137,8 +140,138 @@ test('het potentieel staat in het klantdocument, met zijn noemer', () => {
      een som over de hele lijst. */
   const vermogen = blok.regels.find((r) => /vermogen/i.test(r.label));
   assert.ok(vermogen, 'er staat een vermogensregel');
-  assert.match(vermogen.bron, /van de \d+ panden/);
+  /* DE NOEMER STAAT IN DE WAARDE EN NIET IN `bron`. Dat laatste was mijn
+     eerste versie en het was een echt defect: `licentiepoort.ontleed()` leest
+     `r.bron` als de BRON van het gegeven, en L1 vuurde daarop BLOKKEREND —
+     zie het blok onderaan dit bestand. */
+  assert.match(vermogen.waarde, /van de \d+ panden/);
+  assert.equal(vermogen.bron, undefined, 'een bijschrift hoort niet in het bronveld');
   /* EN GEEN JAAROPBRENGSTREGEL ZOLANG DIE NIET IS OPGEHAALD. */
   assert.equal(blok.regels.some((r) => /jaaropbrengst/i.test(r.label)), false);
   assert.match(blok.voet, /één keer geteld/);
+});
+
+/* ============================================================================
+   DE POORT DIE ONTBRAK — EN ZIJ VOND EEN ECHT DEFECT
+   ----------------------------------------------------------------------------
+   GEMETEN OP 6 DECEMBER 2026, en niet door deze toets maar door
+   `api/test/portefeuille-aanvraag.test.mjs`: elke corporatieaanvraag MET
+   energielabels kwam uit op MISLUKT, "de rapportage kon niet worden opgemaakt".
+   De oorzaak stond in het potentieelblok hierboven: de NOEMER ("over 11 van de
+   20 panden") stond in het veld `bron`, en `licentiepoort.ontleed()` leest dat
+   veld als de BRON van het gegeven. Poort L1 vuurde twee keer BLOKKEREND, en
+   `api/rapport/index.js` weigert de uitgifte bij elke licentiebevinding.
+
+   WAAROM MIJN EIGEN TOETSEN HET NIET ZAGEN: zij draaiden de portefeuilleketen
+   op een lijst ZONDER labels, en dan heeft het blok te weinig regels om de
+   poort te halen. Dat is een poort met een ontbrekende meethaak, en dit blok is
+   die haak: de licentiepoort op een VOLLEDIG gevulde lijst, over het
+   GERENDERDE document, met beide portefeuillemodules erin.
+   ========================================================================== */
+
+const VOL = [
+  KOP,
+  'Westervoortsedijk 73;6827AV;Arnhem;0202100000123456;7317;C;5000;2008',
+  'Vossenbeemd 101;5705CL;Helmond;0794100000111111;7194;D;6000;1999',
+  'Nieuwe Binnenweg 100;3015BD;Rotterdam;0599100000222222;1800;F;2400;1965',
+  'Kerkstraat 1;5431DS;Cuijk;;;;;1960',
+].join('\n');
+
+/** Een rapportobject met uitsluitend de twee portefeuillemodules erin. */
+function documentMetPortefeuille(csv, aanvraag = {}) {
+  const u = verwerkPortefeuille(csv);
+  const feiten = {
+    portefeuille: u,
+    _aanvraag: { vastgoedtype: 'corporatiebezit', rol: 'corporatie', ...aanvraag },
+  };
+  return {
+    status: 'GEREED',
+    titel: 'Proefportefeuille',
+    ondertitel: 'uitsluitend voor deze toets',
+    typelabel: 'Corporatiebezit',
+    gemeente: { naam: 'Arnhem' },
+    generatiedatum: '2026-12-06',
+    dataversie: 'dv2-proefportefeuille',
+    bronnen: [],
+    modules: [
+      { ...portefeuilleModule(feiten), kern: true },
+      { ...labelverdelingModule(feiten), kern: true },
+    ],
+  };
+}
+
+test('de licentiepoort komt schoon door een VOLLEDIG gevulde objectlijst', () => {
+  const doc = documentMetPortefeuille(VOL);
+  const html = renderHtml(doc, { font: false });
+  const uit = toetsLicenties(doc, html);
+  assert.equal(uit.ok, true,
+    `de licentiepoort vond ${uit.bevindingen.length} bevinding(en): ${
+      JSON.stringify(uit.bevindingen).slice(0, 500)}`);
+});
+
+test('geen kenmerkregel van deze modules draagt een bijschrift in het bronveld', () => {
+  /* DE EIGENSCHAP, EN ZIJ IS STRENGER DAN DE POORT HIERBOVEN. Een bijschrift
+     dat toevallig WEL op een RECHTEN-patroon valt, zou L1 halen en toch een
+     bijschrift zijn. Elke bron die deze twee modules op een regel of een stap
+     zetten, moet daarom in de BRONNENLIJST van de module staan — dat is de
+     lijst waarop de licentie werkelijk rust. */
+  const doc = documentMetPortefeuille(VOL);
+  for (const m of doc.modules) {
+    const toegestaan = new Set(m.bronnen || []);
+    for (const b of m.blokken || []) {
+      for (const r of [...(b.regels || []), ...(b.stappen || [])]) {
+        if (!r.bron) continue;
+        assert.ok(toegestaan.has(r.bron),
+          `${m.sleutel}: '${String(r.bron).slice(0, 60)}' staat als bron op een regel maar niet `
+          + 'in m.bronnen; een bijschrift hoort in de waarde of in de voet');
+      }
+    }
+  }
+});
+
+test('de labelverdeling telt de onderkant van de ladder en noemt geen wet', () => {
+  const doc = documentMetPortefeuille(VOL);
+  const m = doc.modules.find((x) => x.sleutel === 'labelverdeling');
+  assert.equal(m.status, 'GEREED');
+  const tekst = JSON.stringify(m);
+  /* ========================================================================
+     GEEN WETTELIJKE BEWERING — EN HET EERSTE PATROON WAS TE BOT
+     ------------------------------------------------------------------------
+     Deze repository heeft die val al een keer gehad met een uitfaseringsplicht
+     die niet bleek te bestaan; de wettelijke kant staat in wetgeving.mjs met
+     haar eigen bronnen.
+
+     MIJN EERSTE PATROON ZOCHT `verplicht|verboden|wettelijk|per 20\d\d` EN
+     VUURDE OP DE DISCLAIMER ZELF — de zin "Welke verplichtingen er gelden,
+     staat in de wetgevingsmodule met de bron erbij" is juist het tegendeel van
+     een bewering. Het patroon is daarom SCHERPER gemaakt en niet zwakker, op
+     twee eigenschappen die een wettelijke bewering WEL heeft en een disclaimer
+     niet:
+
+       1. EEN JAARTAL. Elke regelgevende claim over energielabels draagt een
+          deadline — "per 2029", "uiterlijk 2030". Deze module rekent over een
+          bestand en heeft geen enkel jaartal nodig; één jaartal in haar
+          uitvoer is dus al verdacht.
+       2. EEN GEBIEDENDE WENDING TEGEN DE LEZER. "u moet", "is verplicht",
+          "mag niet" — een bewering OVER de lezer. "Welke verplichtingen er
+          gelden" is een verwijzing en geen bewering.
+     ==================================================================== */
+  assert.equal(/\b(?:19|20)\d\d\b/.test(tekst), false,
+    'de labelverdeling noemt een jaartal; elke regelgevende claim over labels draagt een deadline, '
+    + 'en deze module rekent alleen over het bestand van de aanvrager');
+  assert.equal(/\bu moet\b|\bis verplicht\b|\bbent u verplicht\b|\bmag niet\b|\bdient u\b/i.test(tekst), false,
+    'de labelverdeling doet een gebiedende uitspraak over de lezer; die hoort in de wetgevingsmodule');
+  assert.ok(m.verdeling.onderkant_panden >= 0);
+  /* DE NOEMER STAAT OP HET BLAD, en dat wordt als EIGENSCHAP gemeten en niet
+     op een zinsnede: beide getallen van de breuk — hoeveel panden een leesbaar
+     label dragen en hoeveel er in de lijst staan — komen in de blokken voor.
+     Mijn eerste versie zocht de letterlijke frase "van de n panden" en viel om
+     op "van de 4 in uw bestand", een even goede noemer in andere woorden. */
+  const opHetBlad = JSON.stringify(m.blokken);
+  assert.ok(opHetBlad.includes(String(m.verdeling.met_label)),
+    'het aantal gelabelde panden staat niet op het blad');
+  assert.ok(opHetBlad.includes(String(m.verdeling.van)),
+    'de noemer — het aantal panden in de lijst — staat niet op het blad');
+  assert.notEqual(m.verdeling.met_label, m.verdeling.van,
+    'deze proeflijst hoort een pand ZONDER label te bevatten, anders meet de noemer niets');
 });

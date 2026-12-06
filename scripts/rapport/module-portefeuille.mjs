@@ -168,25 +168,48 @@ function potentieelBlok(p) {
   const kwh = weergave.kwhGetal(som.kwh);
   const dubbelOpPand = (p.tellingen?.dubbel_op_pand ?? 0);
 
+  /* ==========================================================================
+     HET VELD `bron` IS EEN BRONNAAM EN GEEN BIJSCHRIFT
+     --------------------------------------------------------------------------
+     GEMETEN DEFECT, 6 december 2026, en de licentiepoort heeft het gevonden.
+     Mijn eerste versie zette de NOEMER in `bron`: "over 11 van de 20 panden".
+     `gebruikteBronnen()` leest dat veld als de BRON van het gegeven en legt hem
+     langs RECHTEN; poort L1 vuurde met "deze bron staat niet in RECHTEN, dus
+     zijn gebruiksrecht is niet vastgelegd", twee keer, BLOKKEREND. Gevolg over
+     de hele keten: `api/rapport/index.js` weigert de uitgifte bij een
+     licentiebevinding, dus kwam elke corporatieaanvraag MET labels uit op
+     MISLUKT — "de rapportage kon niet worden opgemaakt".
+
+     DIE POORT HEEFT GELIJK. Een bijschrift in een bronveld is een bron die
+     niemand heeft, en precies daarvoor bestaat L1. De noemer hoort in de
+     WAARDE, waar een lezer hem bij het getal ziet staan, en de volledige
+     verantwoording staat al in de voet van dit blok.
+
+     EN HET WAS NIET ZICHTBAAR IN MIJN EIGEN TOETSEN: die draaiden de
+     portefeuilleketen op een lijst ZONDER labels, en dan is de uitkomst van
+     deze module te klein om de poort te halen. `test/portefeuille-potentieel.
+     test.mjs` draait de licentiepoort nu op een VOLLEDIG gevulde lijst.
+     ====================================================================== */
+  const noemer = (n) => `over ${getal(n)} van de ${getal((p.panden || []).length)} panden`;
   const regels = [
     {
       label: 'Opgesteld vermogen, bij elkaar',
-      waarde: kwp === null ? '—' : `${getal(kwp)} kWp`,
-      bron: `over ${getal(som.panden_met_vermogen)} van de ${getal((p.panden || []).length)} panden`,
+      waarde: kwp === null
+        ? '—'
+        : `${getal(kwp)} kWp — ${noemer(som.panden_met_vermogen)}`,
     },
   ];
   if (kwh !== null) {
     regels.push({
       label: 'Jaaropbrengst, bij elkaar',
-      waarde: `${getal(kwh)} kWh per jaar`,
-      bron: `over ${getal(som.panden_met_opbrengst)} van de ${getal((p.panden || []).length)} panden`,
+      waarde: `${getal(kwh)} kWh per jaar — ${noemer(som.panden_met_opbrengst)}`,
     });
   }
   if (som.panden_zonder_waarde.length) {
     regels.push({
       label: 'Panden zonder dakoppervlak',
-      waarde: getal(som.panden_zonder_waarde.length),
-      bron: 'daarvoor rekenen wij geen vermogen en schatten wij er ook geen',
+      waarde: `${getal(som.panden_zonder_waarde.length)} — daarvoor rekenen wij geen vermogen `
+        + 'en schatten wij er ook geen',
     });
   }
 
