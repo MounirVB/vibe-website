@@ -35,7 +35,7 @@ import {
   STAPPEN, STAPSLEUTELS, STAPUITKOMST, KLANTTYPEN, OVERIGE_REIZEN, DEKKINGSBESTAND, WORTEL,
   ingangen, keurKlanttypen, conversieknoppen, afspraakknoppen, reisurl,
   niveau2Voor, leesDekking, meetOverigeReizen, moduleverschillen, keurAttributie,
-  doorloopIngang, keurVereistennaad,
+  doorloopIngang, keurVereistennaad, keurOnthouding,
 } from '../negen-ingangen.mjs';
 import { INTENTIES } from '../../rapport/intentie.mjs';
 
@@ -1029,6 +1029,177 @@ describe('waarom de ene reis verder komt dan de andere', () => {
         { kentDeRoute: () => true },
       );
       assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD');
+    });
+
+    /* ======================================================================
+       EN SINDS 7 DECEMBER 2026 MOET DIE GROND STANDHOUDEN — NIET BESTAAN
+       ----------------------------------------------------------------------
+       HET GEBREK ZAT IN DE POORT. De drie toetsen hierboven meten dat een
+       grond de uitkomst verzet, en de toets hieronder dat het veld werkelijk
+       in de gegevens staat. Geen van beide kon zien of de grond WAAR was: de
+       drempel was "een tekenreeks, lang genoeg". Dat is een sonde die niet
+       onwaar kan worden, en er stond een onware grond achter — hij beweerde
+       dat een portefeuille niveau 2 niet kan halen, en nameten geeft 2.
+
+       `keurOnthouding()` stelt de contrafeitelijke vraag: zou het HELPEN om
+       die gegevens wél op te geven? Deze vier toetsen leggen haar drie
+       uitkomsten vast op ECHTE registertypen, zodat geen van de drie takken
+       alleen in een testdubbel bestaat.
+       ==================================================================== */
+    describe('en de grond moet standhouden onder nameten', () => {
+      /* De modulestanden zoals een portefeuillerapportage en een pandrapportage
+         ze werkelijk opleveren. De dakmodule staat in de eerste NIET, en dat is
+         geen keuze van deze toets: `MODULES` draagt bij `dak`
+         `nietBijEntiteit: ['gebied', 'portefeuille']`. De tweede toets hieronder
+         meet dat die uitsluiting er ook werkelijk staat. */
+      const PORTEFEUILLEMODULES = [
+        { sleutel: 'samenvatting', status: 'GEREED' },
+        { sleutel: 'locatieprofiel', status: 'GEREED' },
+        { sleutel: 'portefeuille', status: 'GEREED' },
+        { sleutel: 'labelverdeling', status: 'GEREED' },
+        { sleutel: 'netbeheerder', status: 'GEREED' },
+      ];
+
+      test('de uitsluiting waar dit alles op rust, staat werkelijk in MODULES', async () => {
+        /* ZONDER DEZE REGEL MEET DE REST VAN DIT BLOK EEN AANNAME. Zou de
+           dakmodule bij een portefeuille gaan draaien, dan is de hele grond
+           vervallen — en dan hoort dat hier te breken en niet stil goed te
+           gaan. Geen aantal en geen regelnummer: de EIGENSCHAP. */
+        const { MODULES } = await import('../../rapport/modules.mjs');
+        const dak = MODULES.find((m) => m.sleutel === 'dak');
+        assert.ok(dak, 'er is geen dakmodule meer; dan meet dit blok iets anders');
+        assert.ok((dak.nietBijEntiteit || []).includes('portefeuille'),
+          'de dakmodule draait nu WEL bij entiteit portefeuille. Dan kan `dakconstructie` daar '
+          + 'vervuld worden, is niveau 3 bereikbaar en is de onthouding van /vastgoedportefeuille '
+          + 'vervallen — weeg haar opnieuw in plaats van deze regel te verzetten.');
+      });
+
+      test('de grond van /vastgoedportefeuille HOUDT STAND, en dat is gemeten', async () => {
+        const o = NEGEN.find((x) => x.url === '/vastgoedportefeuille');
+        assert.ok(o, 'de ingang /vastgoedportefeuille bestaat niet meer; dan meet deze toets niets');
+        const k = await keurOnthouding({
+          vastgoedtype: o.klant.vastgoedtype,
+          modules: PORTEFEUILLEMODULES,
+          kwalificatie: o.klant.kwalificatie,
+        });
+        assert.deepEqual(k.gebreken, [],
+          'de proefwaarden van de keuring komen niet door `valideer()`; dan zegt haar uitkomst niets');
+        assert.equal(k.houdt_stand, true,
+          `met alle ${k.van} gegevens die de route kent komt deze entiteit op niveau `
+          + `${k.hoogste_niveau}. Haalt zij daarmee niveau 3, dan kost de onthouding haar dat niveau `
+          + 'en is zij geen grond maar een gebrek.');
+        /* HET MIST GEEN GEGEVEN MAAR EEN VEREISTE, en dat onderscheid is de hele
+           bevinding van dit pakket: wat hier ontbreekt kan de aanvrager niet
+           aanleveren. De naam komt uit de meting en staat niet in kopie. */
+        assert.ok(Array.isArray(k.mist_op_doelniveau) && k.mist_op_doelniveau.length > 0,
+          'niveau 3 mist niets en is toch niet gehaald; dan meet deze keuring iets anders dan zij zegt');
+      });
+
+      test('en bij een PAND met dakmodule wordt diezelfde keuring FALSE', async () => {
+        /* DE TEGENPROEF, op een echt registertype en niet op een verzinsel.
+           Zonder haar zou `houdt_stand` een veld zijn dat altijd true is — en
+           dan meet de regel hierboven niets. */
+        const k = await keurOnthouding({
+          vastgoedtype: 'bedrijfspand',
+          modules: [...PORTEFEUILLEMODULES, { sleutel: 'dak', status: 'GEREED' }],
+        });
+        assert.equal(k.houdt_stand, false);
+        assert.ok(k.hoogste_niveau >= 3, `een bedrijfspand met alle gegevens komt op ${k.hoogste_niveau}`);
+      });
+
+      test('zonder leesbaar type of zonder gemeten modules is zij NULL en niet TRUE', async () => {
+        /* DRIETALLIG, en de stille terugval is hier het gevaar: zou een
+           onmeetbare keuring `true` teruggeven, dan zou elke onthouding met een
+           tikfout in het vastgoedtype automatisch standhouden. */
+        const a = await keurOnthouding({ vastgoedtype: 'dit-type-bestaat-niet', modules: PORTEFEUILLEMODULES });
+        assert.equal(a.houdt_stand, null);
+        const b = await keurOnthouding({ vastgoedtype: 'corporatiebezit', modules: null });
+        assert.equal(b.houdt_stand, null);
+        const c = await keurOnthouding({ vastgoedtype: 'corporatiebezit', modules: [] });
+        assert.equal(c.houdt_stand, null);
+      });
+
+      test('elke gegevenspost van beide sets levert een proefwaarde die de route AANNEEMT', async () => {
+        /* HET INSTRUMENT ZELF. Komt een proefwaarde niet door `valideer()`, dan
+           vervult zij niets en meldt de keuring `houdt_stand: true` om de
+           verkeerde reden — niet omdat niveau 3 onbereikbaar is, maar omdat
+           haar eigen invoer niet aankwam. Daarom moet dat een GEBREK zijn en
+           geen stilte. Beide sets worden gemeten: individueel en collectief. */
+        for (const t of ['bedrijfspand', 'bedrijventerrein', 'corporatiebezit']) {
+          const k = await keurOnthouding({ vastgoedtype: t, modules: PORTEFEUILLEMODULES });
+          assert.deepEqual(k.gebreken, [], `${t}: ${k.gebreken.join(' | ')}`);
+          assert.equal(k.aangeleverd, k.van,
+            `${t}: ${k.aangeleverd} van ${k.van} posten aangeleverd; een post met een nieuwe vorm `
+            + 'levert geen proefwaarde op en dan meet deze keuring minder dan zij zegt');
+        }
+      });
+
+      test('een WEERLEGDE grond maakt het weer een gebrek — anders is de uitweg zelf het gat', () => {
+        /* ══════ DE REGRESSIETOETS VAN DIT PAKKET ════════════════════════════
+           Zonder de weerleggingstak in `moduleverschillen()` komt hier
+           VASTGELEGDE_ONTHOUDING uit, want het veld `geen_niveau2_grond` staat
+           er. Dat is precies de toestand van vóór deze reparatie: een onware
+           grond die de poort groen hield. */
+        const v = moduleverschillen(
+          [...basis, {
+            ...metReden('/c', 1, ['samenvatting'], ['aansluiting', 'transportvermogen_kw']),
+            geen_niveau2_grond: 'een portefeuille heeft niet één aansluiting',
+            onthouding_keuring: {
+              houdt_stand: false,
+              waarom: 'met alle 17 gegevens komt dit dossier op niveau 3',
+            },
+          }],
+          { kentDeRoute: () => true },
+        );
+        assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD',
+          'een grond die onder nameten wordt weerlegd, houdt de poort nog steeds groen');
+        assert.equal(v[0].onthouding_houdt_stand, false);
+        assert.equal(v[0].onthouding_weerlegd, true);
+        assert.match(v[0].wat, /WEERLEGD/,
+          'de uitspraak zegt niet dat er een grond WAS die is weerlegd; dan leest de volgende lezer '
+          + 'dit als een vergeten gegeven en schrijft hij dezelfde grond opnieuw op');
+      });
+
+      test('een grond die STANDHOUDT blijft een onthouding, met de meting ernaast', () => {
+        const v = moduleverschillen(
+          [...basis, {
+            ...metReden('/c', 1, ['samenvatting'], ['aansluiting', 'transportvermogen_kw']),
+            geen_niveau2_grond: 'een portefeuille heeft niet één aansluiting',
+            onthouding_keuring: { houdt_stand: true, waarom: 'ook met alle 17 gegevens blijft dit op niveau 2' },
+          }],
+          { kentDeRoute: () => true },
+        );
+        assert.equal(v[0].soort, 'VASTGELEGDE_ONTHOUDING');
+        assert.equal(v[0].onthouding_houdt_stand, true);
+        assert.match(v[0].wat, /HOUDT STAND ONDER METING/);
+      });
+
+      test('een grond ZONDER keuring blijft staan en heet NIET GEMETEN, niet weerlegd', () => {
+        /* §G: `null` is nooit stil `false`. Zou een ontbrekende keuring als
+           weerlegging lezen, dan zou elke ronde zonder nameting een onwaar
+           gebrek melden — en dat is de duurste soort bevinding in deze boom. */
+        const v = moduleverschillen(
+          [...basis, {
+            ...metReden('/c', 1, ['samenvatting'], ['aansluiting', 'transportvermogen_kw']),
+            geen_niveau2_grond: 'een portefeuille heeft niet één aansluiting',
+          }],
+          { kentDeRoute: () => true },
+        );
+        assert.equal(v[0].soort, 'VASTGELEGDE_ONTHOUDING');
+        assert.equal(v[0].onthouding_houdt_stand, null);
+        assert.equal(v[0].onthouding_weerlegd, false);
+        assert.match(v[0].wat, /NIET NAGEMETEN/);
+      });
+
+      test('en zonder grond staat er helemaal geen onthoudingsuitspraak', () => {
+        const v = moduleverschillen(
+          [...basis, metReden('/c', 1, ['samenvatting'], ['aansluiting'])],
+          { kentDeRoute: () => true },
+        );
+        assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD');
+        assert.equal(v[0].onthouding_weerlegd, null, 'geen grond hoort NIET GEMETEN te zijn, geen false');
+        assert.ok(!/WEERLEGD/.test(v[0].wat));
+      });
     });
 
     test('het echte klanttype van /vastgoedportefeuille draagt die grond ook werkelijk', () => {
