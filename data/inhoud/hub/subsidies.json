@@ -43,10 +43,10 @@
       "kop": "Per regeling: de voorwaarde die vooraf beslist",
       "rijen": [
         ["EIA — Energie-investeringsaftrek", "Open, zonder sluitingsdatum van de regeling. Voorwaarde: het bedrijfsmiddel moet op de Energielijst staan. Het is een extra aftrek van de fiscale winst, geen uitkering. Gecontroleerd op 10 oktober 2026."],
-        ["Flex-e — subsidie voor flexibel elektriciteitsverbruik", "Voorwaarde: een grootverbruikaansluiting groter dan 3 × 80 ampère. Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026."],
+        ["Flex-e — subsidie voor flexibel elektriciteitsverbruik", "Voorwaarde: een grootverbruikaansluiting groter dan 3 × 80 ampère. Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026."],
         ["SPRILA — private laadinfrastructuur bij bedrijven", "Loket open tot 18 december 2026 om 12:00. Voorwaarde: dit is een laadinfrastructuursubsidie. Een batterij komt alleen in aanmerking in combinatie met laadinfrastructuur op de laadlocatie, maximaal 1.000 kWh per laadlocatie. Gecontroleerd op 10 oktober 2026."],
-        ["SDE++", "Gesloten; opent 27 oktober 2026 en sluit 26 november 2026 om 17:00. Voorwaarde die hier beslist: de SDE++ subsidieert geen energieopslag. Gecontroleerd op 10 oktober 2026."],
-        ["DUMAVA — duurzaam maatschappelijk vastgoed 2025", "Loket open tot 16 oktober 2026 om 17:00, en bijlage 3 bevat de maatregel H.3 Energieopslag. Voorwaarde: de regeling is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Gecontroleerd op 10 oktober 2026."],
+        ["SDE++", "Gesloten; opende 27 oktober 2026 en sloot 26 november 2026 om 17:00. Voorwaarde die hier beslist: de SDE++ subsidieert geen energieopslag. Gecontroleerd op 10 oktober 2026."],
+        ["DUMAVA — duurzaam maatschappelijk vastgoed 2025", "Loket gesloten sinds 16 oktober 2026 om 17:00, en bijlage 3 bevat de maatregel H.3 Energieopslag. Voorwaarde: de regeling is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Gecontroleerd op 10 oktober 2026."],
         ["SCE — Coöperatieve Energieopwekking", "Ronde 2026 gesloten op 1 oktober 2026; RVO schrijft dat de regeling waarschijnlijk begin 2027 weer opent. Voorwaarde: dit is een exploitatiesubsidie voor energiecoöperaties en VvE's voor nieuwe zonne- of windinstallaties, geen investeringssubsidie en geen batterijsubsidie. Gecontroleerd op 10 oktober 2026."]
       ],
       "noot": "Deze tabel is een momentopname, gecontroleerd op 10 oktober 2026. Loketdata en voorwaarden wijzigen tussentijds; de RVO-pagina van de regeling zelf is de enige geldende bron."
@@ -76,7 +76,7 @@
       "lead": "En precies daar is het budget al overtekend.",
       "alineas": [
         "De subsidie voor flexibel elektriciteitsverbruik, Flex-e, is juridisch een subsidiemodule in titel 4.12 van de Regeling nationale EZ-subsidies. Van de regelingen op deze pagina is dit de enige waarin een batterij het hoofddoel van de investering mág zijn in plaats van een bijkomend onderdeel. Gecontroleerd op 10 oktober 2026.",
-        "Twee dingen horen daar in één adem bij. De voorwaarde: u heeft een grootverbruikaansluiting groter dan 3 × 80 ampère. En de stand: het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit op 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026.",
+        "Twee dingen horen daar in één adem bij. De voorwaarde: u heeft een grootverbruikaansluiting groter dan 3 × 80 ampère. En de stand: het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026.",
         "Overtekend betekent dat er meer is aangevraagd dan er budget is. Een aanvraag die daarna binnenkomt staat achteraan in een rij die het budget al heeft opgebruikt, ook al staat het loket formeel nog open. Of er in 2027 een nieuwe openstelling komt, is onbekend. Behandel deze regeling daarom niet als een financieringsbron waarop u een project kunt plannen.",
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen\" rel=\"nofollow noopener\" target=\"_blank\">RVO — Flex-e, subsidie voor flexibiliteitsmaatregelen</a></p>"
       ],
@@ -104,9 +104,9 @@
       "lead": "Niet omdat ze niet bestaan, maar omdat hun voorwaarde elders ligt.",
       "alineas": [
         "<h3>SDE++</h3>",
-        "De SDE++ komt vrijwel altijd ter sprake zodra het over een energie-investering gaat. Voor opslag is dat een doodlopend spoor: de SDE++ subsidieert geen energieopslag. Op 10 oktober 2026 is het loket gesloten; het opent 27 oktober 2026 en sluit 26 november 2026 om 17:00. Gecontroleerd op 10 oktober 2026. Die data zijn dus relevant voor andere plannen, niet voor een batterij.",
+        "De SDE++ komt vrijwel altijd ter sprake zodra het over een energie-investering gaat. Voor opslag is dat een doodlopend spoor: de SDE++ subsidieert geen energieopslag. Op 10 oktober 2026 is het loket gesloten; het opende 27 oktober 2026 en sloot 26 november 2026 om 17:00. Gecontroleerd op 10 oktober 2026. Die data zijn dus relevant voor andere plannen, niet voor een batterij.",
         "<h3>DUMAVA</h3>",
-        "DUMAVA, de Subsidieregeling duurzaam maatschappelijk vastgoed 2025, komt het dichtst bij een echte opslagsubsidie: bijlage 3 bevat de maatregel H.3 Energieopslag. De voorwaarde maakt hem voor de meeste bedrijven onbruikbaar. DUMAVA is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Een gewone commerciële onderneming valt er dus buiten, ongeacht het gebouw of de maatregel. Het loket is open tot 16 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026.",
+        "DUMAVA, de Subsidieregeling duurzaam maatschappelijk vastgoed 2025, komt het dichtst bij een echte opslagsubsidie: bijlage 3 bevat de maatregel H.3 Energieopslag. De voorwaarde maakt hem voor de meeste bedrijven onbruikbaar. DUMAVA is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Een gewone commerciële onderneming valt er dus buiten, ongeacht het gebouw of de maatregel. Het loket is sinds 16 oktober 2026 om 17:00 gesloten. Gecontroleerd op 10 oktober 2026.",
         "<h3>SCE</h3>",
         "De Subsidieregeling Coöperatieve Energieopwekking is een exploitatiesubsidie voor energiecoöperaties en VvE's voor nieuwe zonne- of windinstallaties. Het is geen investeringssubsidie en geen batterijsubsidie. De ronde 2026 is gesloten op 1 oktober 2026; RVO schrijft dat de regeling waarschijnlijk begin 2027 weer opent. Gecontroleerd op 10 oktober 2026.",
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/sde/aanvragen\" rel=\"nofollow noopener\" target=\"_blank\">RVO — SDE++ aanvragen</a> · <a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/dumava\" rel=\"nofollow noopener\" target=\"_blank\">RVO — DUMAVA</a> · <a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/sce\" rel=\"nofollow noopener\" target=\"_blank\">RVO — SCE</a></p>"
@@ -181,15 +181,15 @@
     },
     {
       "vraag": "Kan ik Flex-e nog aanvragen?",
-      "antwoord": "Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit 15 oktober 2026 om 17:00. Een aanvraag komt daarmee in een rij te staan waarin het budget al is verdeeld. Of er in 2027 een nieuwe openstelling komt, is onbekend. Gecontroleerd op 10 oktober 2026."
+      "antwoord": "Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00. Een aanvraag komt daarmee in een rij te staan waarin het budget al is verdeeld. Of er in 2027 een nieuwe openstelling komt, is onbekend. Gecontroleerd op 10 oktober 2026."
     },
     {
       "vraag": "Subsidieert de SDE++ energieopslag?",
-      "antwoord": "Nee. De SDE++ subsidieert geen energieopslag. Het loket is op 10 oktober 2026 gesloten, opent 27 oktober 2026 en sluit 26 november 2026 om 17:00; die data gelden voor andere plannen, niet voor een batterij. Gecontroleerd op 10 oktober 2026."
+      "antwoord": "Nee. De SDE++ subsidieert geen energieopslag. Het loket is op 10 oktober 2026 gesloten, opende 27 oktober 2026 en sloot 26 november 2026 om 17:00; die data gelden voor andere plannen, niet voor een batterij. Gecontroleerd op 10 oktober 2026."
     },
     {
       "vraag": "Komt mijn bedrijf in aanmerking voor DUMAVA?",
-      "antwoord": "Alleen als het om maatschappelijk vastgoed gaat. DUMAVA sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit, dus een gewone commerciële onderneming valt erbuiten — ook al staat de maatregel H.3 Energieopslag in bijlage 3. Het loket is open tot 16 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026."
+      "antwoord": "Alleen als het om maatschappelijk vastgoed gaat. DUMAVA sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit, dus een gewone commerciële onderneming valt erbuiten — ook al staat de maatregel H.3 Energieopslag in bijlage 3. Het loket is sinds 16 oktober 2026 om 17:00 gesloten. Gecontroleerd op 10 oktober 2026."
     },
     {
       "vraag": "Helpt subsidie tegen netcongestie?",
@@ -293,7 +293,7 @@
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "Het Flex-e-onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit 15 oktober 2026 om 17:00.",
+      "tekst": "Het Flex-e-onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00.",
       "bron": "RVO — Flex-e, subsidie voor flexibiliteitsmaatregelen",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
       "bron_datum": "2026-10-10"
@@ -317,13 +317,13 @@
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "Het SDE++-loket is op 10 oktober 2026 gesloten; het opent 27 oktober 2026 en sluit 26 november 2026 om 17:00.",
+      "tekst": "Het SDE++-loket is op 10 oktober 2026 gesloten; het opende 27 oktober 2026 en sloot 26 november 2026 om 17:00.",
       "bron": "RVO — SDE++ aanvragen",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "Het DUMAVA-loket is open tot 16 oktober 2026 om 17:00 en bijlage 3 van de regeling bevat de maatregel H.3 Energieopslag.",
+      "tekst": "Het DUMAVA-loket is sinds 16 oktober 2026 om 17:00 gesloten en bijlage 3 van de regeling bevat de maatregel H.3 Energieopslag.",
       "bron": "RVO — DUMAVA, subsidieregeling duurzaam maatschappelijk vastgoed",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
       "bron_datum": "2026-10-10"
