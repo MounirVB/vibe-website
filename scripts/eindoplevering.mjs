@@ -1298,7 +1298,13 @@ if (IS_HOOFDMODULE) {
   /* --- het opleverblad in de wortel van de ZIP ----------------------------- */
   const naStaat = werkboomstaat();
   const suiteTekst = meting('suite') || '';
-  schrijf(STAGING, '00-OPLEVERING.md', `# Vibe Acquisition Engine — Final Completion Review
+  /* DE KOP VOLGT DE PAKKETNAAM EN NIET DE RONDE WAARIN HIJ IS GESCHREVEN. Hier
+     stond "Final Completion Review" terwijl het pakket inmiddels twee namen
+     verder is; een opleverblad dat een andere ronde noemt dan de ZIP, laat een
+     lezer in het verkeerde dossier zoeken. De naam komt nu uit ZIPNAAM zelf,
+     dus kan hij niet meer achterlopen. */
+  schrijf(STAGING, '00-OPLEVERING.md', `# Vibe Acquisition Engine — ${
+    ZIPNAAM.replace(/^Vibe-Acquisition-Engine-/, '').replace(/\.zip$/, '').replace(/-/g, ' ')}
 
 | wat | waarde |
 |---|---|
@@ -1311,7 +1317,7 @@ if (IS_HOOFDMODULE) {
 | testsuite | ${/tests (\d+)/.exec(suiteTekst)?.[1] || '?'} toetsen in ${/suites (\d+)/.exec(suiteTekst)?.[1] || '?'} suites, ${/fail (\d+)/.exec(suiteTekst)?.[1] || '?'} fouten |
 | metingen | ${metingen.filter((m) => m.status === 'PASS').length} van ${metingen.length} op PASS |
 | onderdelen van §79 | ${echtGevuld.length} GEVULD, ${aangemeld.length} AANGEMELD met een reden, ${mislukt.length} MISLUKT — van ${gevuld.length} |
-| posten van §20 | ${p20 ? `${p20.gevuld} GEVULD, ${p20.leeg} LEEG, ${p20.niet_vastgesteld} NIET VASTGESTELD — ${p20.uitslag}` : 'NIET GEMETEN'} |
+| posten van ${p20 ? p20.paragraaf : 'de opdracht'} | ${p20 ? `${p20.gevuld} GEVULD, ${p20.leeg} LEEG, ${p20.niet_vastgesteld} NIET VASTGESTELD — ${p20.uitslag}` : 'NIET GEMETEN'} |
 | bestanden in dit pakket | zie \`MANIFEST.txt\` |
 
 ## Hoe dit pakket is gemaakt
