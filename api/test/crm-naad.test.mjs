@@ -404,11 +404,32 @@ describe('B-03 · een geleverde rapportage laat de lead niet op fase 0 staan', (
     assert.equal(omgeving.crm.zetStatus('B03D', LEADSTATUS[5]).ok, true);
   });
 
-  test('zonder ontvanger blijft de HELE actie geblokkeerd, en dat is geen inconsequentie', () => {
-    /* Zonder adres is er geen levering, en dan beschrijft RAPPORTAGE_GELEVERD
-       niets. Dit geval staat erbij omdat het pootbezwaar anders stilletjes ook
-       dit bezwaar had kunnen opsplitsen. */
-    const { dossier, basis } = opstelling({ rapport_id: 'B03E', geleverd: GELEVERD });
+  /* ==========================================================================
+     ZONDER ONTVANGER — EN DE TWEE STANDEN DIE DIT GEVAL HEEFT
+     --------------------------------------------------------------------------
+     DEZE TOETS MAT ÉÉN STAND EN LAS ALS TWEE. Hij zette `geleverd: GELEVERD`
+     EN haalde de ontvanger weg, en eiste dat de HELE actie geblokkeerd bleef —
+     met als grond: "zonder adres is er geen levering, en dan beschrijft
+     RAPPORTAGE_GELEVERD niets". Die grond geldt niet op deze opstelling: er
+     WAS een levering, `geleverd` is het bewijs ervan, en
+     `api/rapport/index.js` regel 129 zet dat veld uitsluitend bij
+     `mailUitkomst.ok`.
+
+     EN HET IS PRECIES DE PRODUCTIESTAND. In GET/POST /niveaus/:id/opvolging is
+     er geen contact, want `opslag.schoonAanvraag()` haalt het e-mailadres er
+     bij het aanmaken uit. Deze toets pinde dus de toestand vast waarin de hele
+     commerciële staart stilstond: de leadstand bleef op
+     RAPPORTAGE_AANGEVRAAGD en de fasen van actie 2, 6 en 8 waren onbereikbaar.
+     Zie de toelichting bij `nietAls` van RAPPORTAGE_VERSTREKKING.
+
+     DE TWEE STANDEN STAAN NU APART, en elk met de grond die er werkelijk bij
+     hoort.
+     ======================================================================== */
+  test('zonder ontvanger EN zonder levering blijft de HELE actie geblokkeerd', () => {
+    /* HIER geldt de oorspronkelijke grond wél: er is niets geleverd, dus
+       beschrijft RAPPORTAGE_GELEVERD niets. Het bezwaar is een TEKST en dus
+       tegen de hele actie — het pootbezwaar mag dit niet stil opsplitsen. */
+    const { dossier, basis } = opstelling({ rapport_id: 'B03E', geleverd: null });
     /* `bestemming` OVERRULET het adres van de aanvrager — gemeten in
        maakContext(): `ontvanger: bestemming || email`. Een toets die alleen
        het contact weglaat, meet dus niets zolang de geïsoleerde bestemming er
@@ -419,6 +440,24 @@ describe('B-03 · een geleverde rapportage laat de lead niet op fase 0 staan', (
     assert.ok(g, 'de actie hoort geblokkeerd te staan mét reden');
     assert.match(g.waarom, /geen e-mailadres/);
     assert.equal(typeof g.waarom, 'string', 'een bezwaar tegen de hele actie hoort een tekst te zijn');
+  });
+
+  test('NAAD · zonder ontvanger MAAR MET levering blokkeert alleen de mail, niet de leadfasen', () => {
+    /* DE PRODUCTIESTAND. Zonder deze regel staat de hele keten van §29 vanaf
+       'kwalificatie' stil zodra het proces het adres niet meer kan zien — en
+       dat is in productie altijd. */
+    const { dossier, basis } = opstelling({ rapport_id: 'B03F', geleverd: GELEVERD });
+    const p = plan(dossier, { ...basis, contact: { naam: 'B. Zonderadres' }, bestemming: null });
+    const g = p.geblokkeerd.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+    assert.ok(!g || typeof g.waarom !== 'string',
+      'de actie staat nog als geheel geblokkeerd op een tekstbezwaar; dan blijven haar '
+      + `leadfasen onbereikbaar (${g && g.waarom})`);
+    /* ZIJ STAAT OPEN, want haar twee leadfasen zijn nog te boeken. Welke poot
+       eruit ligt, zegt de regel zelf. */
+    const open = p.open.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+    assert.ok(open,
+      'RAPPORTAGE_VERSTREKKING staat niet open; de twee leadfasen van een GELEVERDE rapportage '
+      + 'zijn dan niet te boeken');
   });
 
   test('weegBezwaar() weigert een bezwaar tegen een poot die de actie niet heeft', () => {

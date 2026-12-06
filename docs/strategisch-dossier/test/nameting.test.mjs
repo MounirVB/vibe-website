@@ -220,9 +220,29 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     ...boek.indexen.ronde2.map((i) => CLUSTERS[i].leden[0]),
   ]);
 
-  test('de zeven gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
+  test('de gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
     const open = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
-    assert.ok(open.length >= 7, `er staan ${open.length} gaten als GAT_STAAT_NOG; dat waren er zeven`);
+    /* ───────── DEZE ASSERTIE PINDE EEN AANTAL EN MEET NU DE EIGENSCHAP ───────
+       Hier stond `open.length >= 7`, met "dat waren er zeven" als boodschap.
+       Dat getal was de stand van 5 december 2026, en op dezelfde dag werd het
+       onjuist door de enige gebeurtenis die dit register WIL zien: een van die
+       zeven is gedicht. G-99a36e74 — de volgorde van twee bezwaren in `nietAls`
+       van RAPPORTAGE_VERSTREKKING — is gerepareerd, zijn eigen sonde werd
+       onwaar, en de regel is daarop van GAT_STAAT_NOG naar
+       GEDICHT_IN_DIT_PAKKET gegaan. De ondergrens van zeven hield die beweging
+       dus tegen in plaats van haar te bewaken.
+
+       WAT DEZE ASSERTIE WERKELIJK NODIG HEEFT is een grendel tegen een LEGE
+       lus: zonder regels zou de lus hieronder niets toetsen en groen zijn. Dat
+       is `> 0`. Het AANTAL hoort in de uitvoer en niet in de eis — het staat
+       hieronder afgedrukt, zodat een lezer de stand ziet zonder dat een
+       reparatie er rood van wordt. Dit is dezelfde correctie die deze toets
+       eerder op de klassenaam heeft ondergaan; zie de toelichting daar. */
+    assert.ok(open.length > 0,
+      'geen enkele regel staat op GAT_STAAT_NOG; dan toetst de lus hieronder niets. Zijn alle '
+      + 'nagemeten gaten gedicht? Dan hoort deze suite te verdwijnen en niet groen te zijn.');
+    console.log(`      ${open.length} van de ${Object.keys(NAMETING).length} nagemeten gaten staan `
+      + 'nog op GAT_STAAT_NOG');
     let uitDeRondes = 0;
     for (const [gat, r] of open) {
       const rij = V.regels.find((x) => x.gat === gat);
@@ -253,9 +273,22 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
         `${gat} is zijn pakketherkomst kwijt`);
       if (inRonde12.has(gat)) uitDeRondes += 1;
     }
-    assert.ok(uitDeRondes >= 6,
-      `${uitDeRondes} van de ${open.length} openstaande gaten komen uit ronde 1 of 2. Lager dan zes `
-      + 'betekent dat deze module iets anders weerspreekt dan de terugmeldketen');
+    /* ───────── OOK HIER: DE EIGENSCHAP, NIET HET AANTAL ─────────────────────
+       Hier stond `uitDeRondes >= 6`. Dat was de stand van 5 december 2026, en
+       hij werd onjuist door het dichten van G-99a36e74 — een van die zes. De
+       ondergrens hield dus dezelfde reparatie tegen als de assertie hierboven,
+       en op dezelfde manier: door een momentopname als eis te dragen.
+
+       WAAROM DEZE MODULE BESTAAT is dat zij de terugmeldketen WEERSPREEKT: zij
+       houdt gaten open die de keten als gesloten zou opschrijven. Die
+       eigenschap is waar zolang er MINSTENS ÉÉN zo'n gat is; bij nul is de
+       nameting een lijst zonder werking en hoort dat te worden gemeld. Het
+       aandeel staat in de uitvoer, waar het mag veranderen. */
+    assert.ok(uitDeRondes > 0,
+      `geen van de ${open.length} openstaande gaten komt uit ronde 1 of 2. Dan weerspreekt deze `
+      + 'module de terugmeldketen nergens meer, en is zij geen nameting maar een lijst.');
+    console.log(`      ${uitDeRondes} van die ${open.length} zouden zonder deze nameting uit de `
+      + 'terugmeldketen als GESLOTEN rollen');
   });
 
   test('het gat dat in dit pakket is gebouwd, staat met een TOETS en niet met een commit', () => {

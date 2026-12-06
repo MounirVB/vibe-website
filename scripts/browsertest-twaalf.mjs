@@ -149,6 +149,39 @@ async function wachtOpPoort() {
   }
 }
 
+/* ============================================================================
+   WAT ÉÉN REIS OVER DE COMMERCIËLE OPVOLGING HEEFT GEMETEN — G-d28d3bd4
+   ----------------------------------------------------------------------------
+   DRIETALLIG, en de derde waarde is de belangrijkste. `null` betekent NIET
+   GEMETEN: in `--snel` draait de rapportagekant niet, en dan is er geen lead en
+   dus geen opvolging om aan te raken. Zou dat als `false` lezen, dan meldt een
+   snelle run een defect dat er niet is; zou het als `true` lezen, dan meldt hij
+   dekking die er niet is. Beide zijn in deze boom al eens gebeurd.
+
+   DE UITKOMST KOMT UIT HET REISVERSLAG en niet uit de stdout van het
+   kindproces: `browsertest-paginareis.mjs` schrijft per reis een JSON met alle
+   stappen, en dat bestand is de bron die niet verschuift als een regel wordt
+   geherformuleerd.
+   ========================================================================== */
+function opvolgingUit(afdrukmap, pagina, mobiel) {
+  const pad = join(afdrukmap, `reis${pagina.replace(/\//g, '-')}${mobiel ? '-mobiel' : ''}.json`);
+  try {
+    const verslag = JSON.parse(readFileSync(pad, 'utf8'));
+    const stap = (verslag.stappen || []).find((s) => /opvolg/i.test(s.wat || ''));
+    if (!stap) return { gemeten: null, wat: 'de reis raakte de opvolging niet' };
+    return {
+      /* UITGEVOERD is iets anders dan GROEN. Een vastgelegd bezwaar is een
+         geldige uitkomst van de laag en geen uitvoering. */
+      gemeten: true,
+      uitgevoerd: /verzet de leadfase/.test(stap.wat) && stap.ok === true,
+      ok: stap.ok === true,
+      wat: `${stap.wat}${stap.extra ? ` — ${stap.extra}` : ''}`,
+    };
+  } catch {
+    return { gemeten: null, wat: 'het reisverslag was niet te lezen' };
+  }
+}
+
 function draaiReis({ pagina, mobiel, email, basis }) {
   return new Promise((klaar) => {
     /* DE AFDRUKKEN BEWAREN, per reis in een eigen map.
@@ -187,6 +220,13 @@ function draaiReis({ pagina, mobiel, email, basis }) {
         totaal: m ? Number(m[2]) : 0,
         /* De laatste regel die een stap meldt, zodat een stranding leesbaar is. */
         laatste: (uit.match(/^\s*[✓✗]\s+\d+.*$/gm) || []).slice(-1)[0]?.trim() || '(geen stap gemeld)',
+        /* WAT DE REIS OVER DE OPVOLGING HEEFT GEMETEN — G-d28d3bd4.
+           Een `17/17` zegt niet of de commerciële opvolging is aangeraakt, en in
+           `--snel` wordt de hele rapportagekant niet gedraaid; dan is de laag
+           NIET GEMETEN en dat is iets anders dan 'in orde'. Het verslag van deze
+           orkestrator is het opleverartefact, dus hoort dat onderscheid hier te
+           staan en niet alleen in de losse reisbestanden. */
+        opvolging: opvolgingUit(afdrukmap, pagina, mobiel),
         uit,
       });
     });
@@ -238,6 +278,15 @@ for (const [k, v] of Object.entries(perFamilie).sort()) {
   console.log(`  ${k.padEnd(14)} ${v.goed}/${v.totaal}`);
 }
 
+/* ---- wat deze run over de commerciële opvolging heeft gemeten (G-d28d3bd4) -- */
+const opvolgGemeten = uitkomsten.filter((u) => u.opvolging?.gemeten === true);
+const opvolgUitgevoerd = opvolgGemeten.filter((u) => u.opvolging.uitgevoerd === true);
+console.log('');
+console.log(`OPVOLGING ${opvolgUitgevoerd.length} van ${uitkomsten.length} reizen voerden een opvolgactie `
+  + `UIT en zagen de leadfase verzetten; ${opvolgGemeten.length - opvolgUitgevoerd.length} kregen een `
+  + `vastgelegd bezwaar; ${uitkomsten.length - opvolgGemeten.length} NIET GEMETEN`
+  + `${SNEL ? ' (--snel: de rapportagekant draait niet)' : ''}`);
+
 const gestrand = uitkomsten.filter((u) => u.geslaagd !== u.totaal || u.totaal === 0);
 if (gestrand.length) {
   console.log('');
@@ -259,11 +308,22 @@ writeFileSync(verslagpad, `${JSON.stringify({
     paginas_aangesloten: aangesloten.length,
   },
   volledig: volledig.length,
+  /* DE OPVOLGING ALS EIGEN POST IN HET VERSLAG — G-d28d3bd4. Tot deze ronde was
+     uit dit artefact niet te lezen of de commerciële opvolging door enige reis
+     was aangeraakt; zij was dat niet. */
+  opvolging: {
+    _wat: 'Per reis: is er een opvolgactie UITGEVOERD en verzette zij de leadfase?',
+    uitgevoerd: opvolgUitgevoerd.length,
+    met_vastgelegd_bezwaar: opvolgGemeten.length - opvolgUitgevoerd.length,
+    niet_gemeten: uitkomsten.length - opvolgGemeten.length,
+    van: uitkomsten.length,
+  },
   reizen: uitkomsten.map((u) => ({
     pagina: u.pagina, familie: u.werkelijke_familie, intentie: u.werkelijk_type,
     implementatie: u.implementatie, dekt: u.dekt,
     viewport: profielVoor({ mobiel: u.mobiel }).naam,
     geslaagd: u.geslaagd, totaal: u.totaal, laatste: u.laatste,
+    opvolging: u.opvolging ?? { gemeten: null, wat: 'geen uitkomst vastgelegd' },
   })),
 }, null, 1)}\n`);
 console.log('');

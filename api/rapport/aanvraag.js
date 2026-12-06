@@ -25,9 +25,67 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { VASTGOEDTYPEN, ROLLEN, VERBODEN_AANVRAAGVELDEN } from '../../scripts/rapport/contracten.mjs';
 import { schoonKwalificatie } from '../../scripts/rapport/kwalificatie.mjs';
+import { schoneNaam } from './uploads.js';
 import { grensUitOmgeving } from './omgeving.js';
 
+/* ============================================================================
+   DE 8 kB — WAT ZIJ IS, WAAROM ZIJ BLIJFT, EN WAT ER WEL MOEST VERANDEREN
+   ----------------------------------------------------------------------------
+   Deze constante beschrijft `express.json({ limit: '8kb' })`. Die regel staat in
+   `api/server.js` en in `scripts/dev-server.mjs`, VÓÓR deze router, en dat is
+   de grens die een bezoeker werkelijk raakt. Zij staat hier als getal omdat
+   deze module haar eigen plafond eruit afleidt; zij ZET haar niet. Verzet
+   iemand de ontleder, dan hoort dit getal mee te verzetten — en dat is precies
+   waarom de afleiding hieronder van deze naam uitgaat en niet van 8192.
+
+   GEMETEN VOORDAT ER IETS IS VERHOOGD, 5 december 2026, op een aanvraagbody
+   zoals `aanvraag/aanvraag.js` hem werkelijk stuurt (type, rol, naam, adres,
+   gemeente, kwalificatie, intentie, herkomst, campagne) met de objectlijst van
+   `data/voorbeeld/portefeuille-voorbeeld.csv` erin:
+
+     body ZONDER objectlijst              519 bytes
+     gemiddelde regel per pand             68 bytes
+      20 panden                          2.076 bytes   onder de grens
+      50 panden                          4.166 bytes   onder de grens
+     100 panden                          7.625 bytes   onder de grens
+     108 panden                          8.164 bytes   onder de grens  ← past
+     109 panden                          8.229 bytes   BOVEN de grens  ← 413
+
+   DE OPDRACHT NOEMDE TWINTIG PANDEN. Die kosten 2.076 bytes: een kwart van de
+   grens. De 8 kB blokkeert een portefeuille van twintig panden dus NIET, en er
+   is geen gemeten grond om haar te verhogen. Zij verhogen zou haar voor ELKE
+   publieke JSON-route tegelijk verhogen — de ontleder staat vóór de hele
+   router — en dat is een grens oprekken op een plek waar niets is gemeten.
+
+   WAT ER WEL FOUT WAS. Bij 109 panden kreeg de aanvrager een 413 ZONDER REDEN:
+   de ontleder weigert het lichaam voordat enige route het ziet, dus kwam er een
+   antwoord uit de foutafhandelaar van de app en niet uit deze keten. Dat is
+   woordelijk bevinding B4 van de schaalbaarheidsreview, die voor de INTERNE
+   portefeuilleroute al tot `portefeuilleOntleedfout` heeft geleid. Deze route
+   krijgt daarom hetzelfde: een EIGEN plafond, strikt onder dat van de ontleder,
+   zodat de weigering een reden draagt en de aanvrager naar de ondertekende
+   aanleverroute wijst — die geen 8 kB kent maar `MAX_UPLOAD_BYTES`.
+
+   De grens is dus niet verhoogd en niet verplaatst; er is een reden bij gezet
+   en een weg naast gelegd die al bestond.
+   ========================================================================== */
 export const MAX_BODY = 8 * 1024;
+
+/* Hoeveel van het lichaam NIET de objectlijst is. Gemeten 519 bytes; hier staat
+   het dubbele, zodat een aanvraag met een lange doelstelling en een volledige
+   kwalificatie niet alsnog bij de ontleder strandt. */
+export const RUIMTE_NAAST_DE_OBJECTLIJST = 1024;
+
+/**
+ * Het plafond dat DEZE route op een meegestuurde objectlijst zet.
+ *
+ * AFGELEID EN NIET GEPIND. Het getal volgt uit `MAX_BODY`; een lijst die er
+ * net onder blijft, past met de rest van het lichaam bij de ontleder. Zou hier
+ * een vast aantal panden of een vast aantal bytes staan, dan loopt dit plafond
+ * uit elkaar met de ontleder zodra iemand die verzet — en dan weigert deze
+ * route iets wat erdoor zou komen, of belooft zij iets wat erbuiten valt.
+ */
+export const MAX_OBJECTLIJST_IN_AANVRAAG = Math.max(0, MAX_BODY - RUIMTE_NAAST_DE_OBJECTLIJST);
 
 /* DE TEMPOGRENZEN, instelbaar via de omgeving.
    Zij stonden hard in deze regel. Dat is om twee redenen onhandig.
@@ -109,6 +167,116 @@ export function leesRol(ruw) {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Gaat een rapportage van dit type over een PORTEFEUILLE en niet over één object? */
+export function isPortefeuilletype(type) {
+  return VASTGOEDTYPEN[type]?.entiteit === 'portefeuille';
+}
+
+/* ============================================================================
+   DE OBJECTLIJST — §29, de laatste schakel van /vastgoedportefeuille
+   ----------------------------------------------------------------------------
+   GEMETEN GEBREK, 5 december 2026. `valideer()` nam `portefeuille_csv` en
+   `portefeuille_naam` niet over. Beide velden staan WEL in `AANVRAAGVELDEN`,
+   `scripts/rapport/engine.mjs` leest ze (stap 1c, entiteit `portefeuille`) en
+   `scripts/rapport/cli.mjs` maakt er al een document mee. De hele motor kon het
+   dus; alleen de publieke deur liet het veld vallen. Gevolg: elke publieke
+   aanvraag met entiteit `portefeuille` kwam uit op ONVOLDOENDE_DATA met de
+   reden "vraagt een objectlijst", en /vastgoedportefeuille leverde een
+   gekwalificeerde lead maar nooit een portefeuillescan.
+
+   DRIE GRENZEN, EN ELK VAN HEN KAN APART FALEN.
+
+   1 · ALLEEN BIJ EEN PORTEFEUILLETYPE. Bij een bedrijfspand betekent een
+       objectlijst niets; zij zou in de bewaarde aanvraag staan en nergens
+       worden gelezen. De weigering is STIL en geen 422, om dezelfde grond als
+       bij `bedrijventerrein` hierboven: het veld is optioneel en wie het type
+       wijzigt, hoort geen fout te krijgen voor een veld dat hij niet meer
+       ziet.
+
+   2 · INHOUD EN NOOIT EEN PAD. `portefeuille_bestand`, `bestandspad`, `pad` en
+       `bestand` staan in `VERBODEN_AANVRAAGVELDEN` en worden hierboven al met
+       422 geweigerd. De engine schrijft bij stap 1c zelf op waarom: een
+       padveld op een publieke route is een willekeurige bestandslezing met een
+       formulier ervoor. Deze functie leest daarom UITSLUITEND tekst.
+
+   3 · EEN EIGEN PLAFOND MET EEN EIGEN ANTWOORD. Zie de kop van dit bestand:
+       zonder dit plafond geeft de JSON-ontleder een 413 zonder reden. Met dit
+       plafond draagt de weigering de maat, de grens en de weg die wél werkt.
+
+   GEEN NUL-BYTES EN GEEN STUURTEKENS IN DE LIJST. De tekst komt uit
+   `JSON.parse`, en die functie zet een JSON-escape voor een stuurteken om in
+   het stuurteken zelf. `verwerkPortefeuille()` splitst op regeleinden en zou
+   zo'n byte doorgeven aan een straatnaam in het rapport. Een lijst met
+   stuurtekens is geen lijst; dat is dezelfde keuring die `uploads.js` op een
+   tekstupload doet.
+   ========================================================================== */
+
+/* Alle stuurtekens BEHALVE tab, regelinvoer en regelterugloop — die drie horen
+   in een CSV. MET CODEPUNTEN GENOTEERD en niet als letterlijk teken: een
+   stuurteken in een reguliere expressie is in een diff onzichtbaar, en die val
+   staat in deze boom op naam (zie `schoneNaam()` in uploads.js). Dit bestand
+   is er bij het schrijven van deze regel zelf nog ingelopen: de eerste versie
+   droeg zeven letterlijke stuurbytes en `file` noemde de module daarna `data`
+   in plaats van tekst. */
+const STUURTEKENS = new RegExp(`[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]`);
+
+export function leesObjectlijst(body = {}, type) {
+  const ruw = body.portefeuille_csv;
+  if (ruw === undefined || ruw === null || ruw === '') return { ok: true };
+
+  /* GRENS 1 · hoort dit veld bij dit type? */
+  if (!isPortefeuilletype(type)) return { ok: true };
+
+  if (typeof ruw !== 'string') {
+    return {
+      ok: false,
+      fout: {
+        ok: false, status: 422, veld: 'portefeuille_csv',
+        fout: 'de objectlijst hoort als tekst te worden meegestuurd, niet als object of getal',
+      },
+    };
+  }
+
+  /* GRENS 3 · het plafond van DEZE route, met de reden en de weg erbij. */
+  const bytes = Buffer.byteLength(ruw, 'utf8');
+  if (bytes > MAX_OBJECTLIJST_IN_AANVRAAG) {
+    return {
+      ok: false,
+      fout: {
+        ok: false, status: 413, veld: 'portefeuille_csv',
+        fout: `de objectlijst is ${bytes} bytes; in de aanvraag zelf is de grens `
+          + `${MAX_OBJECTLIJST_IN_AANVRAAG} bytes. Vraagt u de rapportage aan zonder lijst en levert u `
+          + 'hem daarna aan via de ondertekende documentroute die u bij uw aanvraag krijgt; '
+          + 'daar geldt een ruimer plafond',
+        max_bytes: MAX_OBJECTLIJST_IN_AANVRAAG,
+        /* WAT DE AANVRAGER MOET DOEN, machineleesbaar. Een reis die op tekst
+           moet matchen om te weten dat er een andere weg is, gaat die weg niet
+           vinden. */
+        anders: 'aanleveren via de ondertekende documentroute',
+      },
+    };
+  }
+
+  if (STUURTEKENS.test(ruw)) {
+    return {
+      ok: false,
+      fout: {
+        ok: false, status: 422, veld: 'portefeuille_csv',
+        fout: 'de objectlijst draagt stuurtekens; een lijst hoort gewone tekst te zijn met '
+          + 'één regel per object',
+      },
+    };
+  }
+
+  const uit = { ok: true, csv: ruw };
+  /* DE NAAM IS EEN METAGEGEVEN EN NOOIT EEN PAD, en de schoonmaker die dat
+     afdwingt bestaat al in `uploads.js`. Een tweede sanering ernaast zou een
+     tweede plek zijn waar dezelfde regel kan gaan afwijken. */
+  const naam = schoneNaam(body.portefeuille_naam);
+  if (naam) uit.naam = naam;
+  return uit;
+}
 
 /**
  * Valideert een aanvraag.
@@ -198,6 +366,17 @@ export function valideer(body = {}) {
   const terrein = tekst(body.bedrijventerrein, 120);
   if (terrein && type === 'bedrijventerrein') aanvraag.bedrijventerrein = terrein;
 
+  /* DE OBJECTLIJST. Zie `leesObjectlijst()` hierboven voor de drie grenzen en
+     voor wat er gemeten is. Hij staat HIER en niet verder naar beneden, want een
+     lijst die te groot is hoort geweigerd te worden voordat deze functie een
+     contactobject opbouwt. */
+  const lijst = leesObjectlijst(body, type);
+  if (!lijst.ok) return lijst.fout;
+  if (lijst.csv) {
+    aanvraag.portefeuille_csv = lijst.csv;
+    if (lijst.naam) aanvraag.portefeuille_naam = lijst.naam;
+  }
+
   /* DE OPTIONELE KWALIFICATIE. `schoonKwalificatie()` weigert hard op een
      verboden veld — dat is het punt: wie jaarverbruik hierin smokkelt, krijgt
      422 met de reden, niet een stille verwijdering. Onbekende sleutels en
@@ -242,10 +421,33 @@ export function valideer(body = {}) {
  *
  * Een meegestuurde `Idempotency-Key` wint, want dan weet de client zelf dat
  * het een herhaling is (bijvoorbeeld na een netwerkfout).
+ *
+ * DE OBJECTLIJST HOORT IN DEZE SLEUTEL, en zonder deze regel zou de
+ * portefeuilleschakel een gat hebben gemaakt in plaats van gedicht. De kern
+ * bestond uit type, rol, adres en e-mailadres — en een portefeuilleaanvraag
+ * draagt van die vijf alleen een gemeente. Twee aanvragen van dezelfde
+ * beheerder met TWEE VERSCHILLENDE objectlijsten binnen hetzelfde venster
+ * zouden dus dezelfde sleutel krijgen, en de tweede zou het rapport van de
+ * eerste terugkrijgen: een portefeuillescan over een lijst die de aanvrager
+ * niet heeft gestuurd. Dat is geen dubbele rapportage maar een verwisselde.
+ *
+ * ALLEEN DE HASH, en nooit de lijst zelf: deze sleutel staat in een kaart in
+ * het geheugen van het proces, en daar hoort geen adressenlijst van een klant
+ * in te liggen. `null` wanneer er geen lijst is, zodat een aanvraag zonder
+ * lijst exact dezelfde sleutel houdt als voorheen.
  */
 export function idempotentiesleutel(aanvraag, contact, meegestuurd) {
   if (meegestuurd && /^[\w.-]{8,128}$/.test(meegestuurd)) return `k:${meegestuurd}`;
+  const lijst = typeof aanvraag.portefeuille_csv === 'string'
+    ? createHash('sha256').update(aanvraag.portefeuille_csv).digest('hex').slice(0, 16)
+    : null;
   const kern = JSON.stringify({
+    /* ALLEEN AANWEZIG WANNEER ER EEN LIJST IS. Zou hier onvoorwaardelijk
+       `l: null` staan, dan verandert de sleutel van ELKE bestaande aanvraag —
+       functioneel onschuldig, maar het is een wijziging aan een weg die niets
+       met een portefeuille te maken heeft, en dat soort wijziging hoort niet
+       als bijproduct langs te komen. */
+    ...(lijst ? { l: lijst } : {}),
     t: aanvraag.vastgoedtype, r: aanvraag.rol || null,
     s: aanvraag.straat || null, h: aanvraag.huisnummer || null,
     p: aanvraag.postcode || null, pl: aanvraag.plaats || null,

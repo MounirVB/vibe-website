@@ -103,7 +103,11 @@ describe('de zes stappen van §11, per gat', () => {
   });
 });
 
-describe('de acht herclassificaties dragen bewijs dat bestaat', () => {
+/* DE NAAM NOEMDE EEN AANTAL EN DAT AANTAL IS GEGROEID — er stond "de acht
+   herclassificaties". Elke ronde die een gat dicht, zet er een regel bij; een
+   getal in de naam van een suite veroudert dus bij het werk dat de suite moet
+   bewaken. De eis zelf heeft het nooit geteld, en nu zegt de naam dat ook. */
+describe('de herclassificaties dragen bewijs dat bestaat', () => {
   const gevolgd = new Set(
     execFileSync('git', ['ls-files'], { cwd: WORTEL, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
       .split('\n').filter(Boolean),
@@ -129,6 +133,14 @@ describe('de acht herclassificaties dragen bewijs dat bestaat', () => {
       }
     }
     for (const [gat, r] of Object.entries(SONDE_ERBIJ)) {
+      /* DEZELFDE WACHT ALS BIJ DE LUS HIERBOVEN, en zij ontbrak hier. Niet elke
+         sondesoort draagt een PAD: `AFWEZIG_IN_ARTEFACTEN` leest de hele boom
+         aan .html-bestanden en heeft er met opzet geen — dat is juist waarom die
+         soort bestaat, want "de parameter wordt nergens gevuld" is in één
+         bestand niet te meten. Zonder deze wacht viel de toets op
+         `resolve(WORTEL, undefined)` met een TypeError om, en een toets die
+         omvalt op een geldige soort meet niets over de paden die er wél staan. */
+      if (!r.sonde?.pad) continue;
       assert.ok(existsSync(resolve(WORTEL, r.sonde.pad)), `${gat}: sondepad ${r.sonde.pad} bestaat niet`);
       assert.ok(gevolgd.has(r.sonde.pad), `${gat}: sondepad ${r.sonde.pad} staat niet in git`);
     }

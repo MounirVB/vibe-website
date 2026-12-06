@@ -114,6 +114,46 @@
       van het terrein gaat wel mee, zodat het gesprek daarna daarover gaat.</p>
     </div>
 
+    <!-- ====================================================================
+         DE OBJECTLIJST — §29, de laatste schakel van /vastgoedportefeuille
+
+         GEMETEN GEBREK, 5 december 2026. /vastgoedportefeuille leverde een
+         gekwalificeerde lead met volledige attributie en een werkende
+         ondertekende aanleverroute, maar nooit een portefeuillescan als
+         DOCUMENT. De oorzaak lag niet in de motor: `scripts/rapport/engine.mjs`
+         leest `portefeuille_csv` (stap 1c) en `scripts/rapport/cli.mjs` maakt
+         er al een rapport mee. Deze reis had alleen geen veld om de lijst in
+         te doen, en daarom eindigde elke publieke portefeuilleaanvraag op
+         ONVOLDOENDE_DATA met de reden "vraagt een objectlijst".
+
+         HET VELD IS OPTIONEEL EN BLIJFT DAT. Wie niets aanlevert, krijgt exact
+         wat hij nu krijgt: de vastgelegde vraag plus de ondertekende
+         aanleverroute. /vastgoedportefeuille belooft dat ook letterlijk in zijn
+         eigen vragenlijst ("u hoeft de lijst dus niet klaar te hebben voordat u
+         op de knop drukt"), en die belofte blijft waar.
+
+         DE INHOUD GAAT MEE, NOOIT EEN PAD. Het bestand wordt in de BROWSER
+         gelezen en als tekst meegestuurd. `portefeuille_bestand`, `pad` en
+         `bestand` staan in VERBODEN_AANVRAAGVELDEN: een aanvraag waarvan de
+         server een bestandsnaam leest, is een willekeurige bestandslezing met
+         een formulier ervoor.
+         ==================================================================== -->
+    <div class="aa-veld is-verborgen" id="portefeuilleveld">
+      <label for="portefeuille-bestand">Uw objectlijst <span class="aa-optioneel">optioneel</span></label>
+      <input id="portefeuille-bestand" name="portefeuille-bestand" type="file"
+             accept=".csv,text/csv,text/plain">
+      <p class="aa-hint">Eén regel per object, met in elk geval het adres. Een CSV uit uw eigen
+      systeem is genoeg; kolommen die wij niet kennen laten wij staan. U kunt de lijst ook
+      hieronder plakken.</p>
+      <label for="portefeuille-csv">of plak de lijst <span class="aa-optioneel">in plaats van een bestand</span></label>
+      <textarea id="portefeuille-csv" name="portefeuille-csv" rows="4"
+                placeholder="straat;huisnummer;postcode;plaats;type"></textarea>
+      <p class="aa-hint" id="portefeuille-stand" role="status"></p>
+      <p class="aa-hint">Zonder lijst maken wij geen rapportage over de gemeente met uw naam
+      erop — dat zou een verwisseling zijn. U krijgt dan de vraag terug, met een beveiligde
+      verwijzing waarmee u de lijst later kunt aanleveren.</p>
+    </div>
+
     <div class="aa-veld">
       <label for="rol">In welke rol vraagt u dit aan?</label>
       <select id="rol" name="rol">

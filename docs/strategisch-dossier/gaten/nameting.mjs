@@ -229,29 +229,47 @@ export const NAMETING = {
       + 'voor de 349 regiopagina\'s is een aparte post (G-a31824b2) en een directiebesluit',
     sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop' },
   },
+  /* ══════════════ BEIDE HELFTEN GEDICHT, EN DE SONDE HEEFT HET GEMELD ══════
+     Deze regel stond op GAT_STAAT_NOG met een sonde die het ADRES-EERST-patroon
+     in `nietAls` opzocht. Die sonde werd op 5 december 2026 ONWAAR, en de poort
+     van deze module zei precies wat er dan moet gebeuren: *"Bij `false` is de
+     uitkomst GAT_STAAT_NOG niet meer de gemeten stand en hoort deze regel
+     opnieuw te worden gewogen."* Dat is hier gedaan — dezelfde beweging als bij
+     G-0c0980a0: de regel verandert van KLASSE en niet van sonde, en de sonde
+     staat nu op het patroon van ná de reparatie. Dezelfde meting, de andere
+     kant op.
+
+     DE TWEE TOETSEN DIE DE REPARATIE TEGENHIELDEN, zijn meegegaan en niet
+     weggehaald. De oude grond noemde ze bij naam als de reden dat dit gat bleef
+     staan; `api/test/crm-naad.test.mjs` pinde het oude gedrag vast op een
+     opstelling die `geleverd` WEL gezet had, zodat zijn eigen grond ("zonder
+     adres is er geen levering") daar niet gold. Die toets meet nu beide standen
+     apart. `api/test/intern-niveaus.test.mjs` bleek niet te breken: nagemeten
+     101/101 over vijf ketensuites. */
   'G-99a36e74': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'negen-commerciele-ingangen',
-    /* HALF GEDICHT, EN DE CODE ZEGT DAT ZELF. De tweede helft — de route gaf
-       409 vóór `bewaarDossier()`, zodat een tweede POST dezelfde mail opnieuw
-       stuurde — is gerepareerd: `api/rapport/intern-niveaus.js` boekt nu eerst
-       en antwoordt daarna, met `api/test/opvolging-grootboek-na-409.test.mjs`
-       eronder. De EERSTE helft staat er nog, en de reden staat in de code:
-       twee toetsen in een ANDERE werkstroom pinnen het huidige gedrag vast.
-       Dat is les 5 van deze week — een toets die het defect als gemeten gedrag
-       vastlegt, houdt de reparatie tegen. */
-    grond: 'de CRM-fasen van actie 2, 6 en 8 zijn in de productiestand onbereikbaar. Nagemeten op '
-      + '5 december 2026: in de actie RAPPORTAGE_VERSTREKKING weegt `nietAls` nog eerst de ONTVANGER '
-      + 'en dan `geleverd`, en in de productiestand is er geen contact omdat `schoonAanvraag()` het '
-      + 'e-mailadres bij het aanmaken weghaalt. De leadstand blijft daardoor op RAPPORTAGE_AANGEVRAAGD '
-      + 'en `volgendeStatussen()` staat maar één fase vooruit toe. De tweede helft van dit cluster — '
-      + 'de 409 vóór het boeken, waardoor een tweede POST dezelfde mail opnieuw stuurde — IS '
-      + 'gerepareerd; zie api/test/opvolging-grootboek-na-409.test.mjs',
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'api/test/crm-naad.test.mjs',
+    grond: 'de CRM-fasen van actie 2, 6 en 8 zijn in de productiestand bereikbaar. De oorzaak was '
+      + 'de VOLGORDE van twee bezwaren in `nietAls` van RAPPORTAGE_VERSTREKKING: het adres werd '
+      + 'eerst gewogen, en in de productiestand is er geen contact omdat `opslag.schoonAanvraag()` '
+      + 'het e-mailadres bij het aanmaken weghaalt — wat zo hoort, want contactgegevens gaan naar '
+      + 'het CRM en niet naar de rapportopslag. `geenOntvanger()` blokkeerde daardoor de HELE actie '
+      + 'inclusief haar twee leadfasen, terwijl `geleverd` gevuld was; de leadstand bleef op '
+      + 'RAPPORTAGE_AANGEVRAAGD en `volgendeStatussen()` staat maar één fase vooruit toe. '
+      + '`geleverd` wordt nu EERST gewogen, en dat mag omdat het een feit is: api/rapport/index.js '
+      + 'zet dat veld uitsluitend bij `mailUitkomst.ok`. Zonder levering én zonder adres blokkeert '
+      + 'de hele actie nog steeds, en dat geval heeft zijn eigen toets. '
+      + 'GEMETEN BEIDE KANTEN OP: api/test/crm-naad.test.mjs 50/50 met de reparatie en 49/50 met de '
+      + 'oude volgorde terug; in een echte browserreis (/laadplein, desktop en mobiel, 17/17) '
+      + 'boekt de actie "RAPPORTAGE_GEGENEREERD → RAPPORTAGE_GELEVERD" waar zij eerder afsloeg op '
+      + '"er is geen e-mailadres bekend". De tweede helft van dit cluster — de 409 vóór het boeken, '
+      + 'waardoor een tweede POST dezelfde mail opnieuw stuurde — was al gerepareerd; zie '
+      + 'api/test/opvolging-grootboek-na-409.test.mjs',
     sonde: {
       soort: 'CODE',
       pad: 'api/rapport/opvolging.js',
-      patroon: 'nietAls:\\s*\\(ctx\\)\\s*=>\\s*geenOntvanger\\(ctx\\)\\s*\\|\\|\\s*\\(ctx\\.geleverd',
+      patroon: 'nietAls:\\s*\\(ctx\\)\\s*=>\\s*\\(ctx\\.geleverd',
     },
   },
   'G-a95b40d7': {
