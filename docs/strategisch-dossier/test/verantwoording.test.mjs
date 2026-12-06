@@ -647,6 +647,23 @@ describe('§11 · BELEGD is geen eindstand meer', () => {
     /* Een regel zonder sonde is een classificatie in proza — precies wat de
        koptekst van deze module verbiedt. Vijf van de 47 hadden er geen; twee
        daarvan bleken bij meting gedicht, en de drie andere krijgen er hier een. */
+    /* ══════════ DE DERDE EIS GOLD MAAR ZOLANG HET GAT OPEN STOND ════════════
+       Hier stond onvoorwaardelijk `rij.grond.includes(r.bijstelling)`: de
+       bijstellingstekst uit SONDE_ERBIJ moest woordelijk in de grond van het
+       gat staan. Dat is juist zolang het gat nog OPEN is — de bijstelling is
+       dan de meting die er bij hoort.
+
+       OP 6 DECEMBER 2026 WERD G-fe1d023f GEDICHT en opnieuw geclassificeerd
+       naar AANTOONBAAR_OPGELOST, met een eigen gemeten grond. Toen eiste deze
+       assertie dat de OUDE bijstelling er nog in stond — en dat is verouderd
+       proza eisen van een regel die net is bijgewerkt. Zij werd rood op de
+       reparatie die zij moest bewaken.
+
+       DE EIS IS NU VOORWAARDELIJK EN DAARMEE SCHERPER: zolang het gat open
+       staat, hoort de bijstelling in zijn grond; is het gedicht, dan hoort er
+       een grond te staan die de MEETDATUM van dat dichten draagt. In beide
+       gevallen moet de regel zeggen waarop zij rust. Wat niet mag is een
+       gedicht gat met een grond die niets meet. */
     for (const [gat, r] of Object.entries(SONDE_ERBIJ)) {
       const rij = V.regels.find((x) => x.gat === gat);
       assert.ok(rij, `${gat} staat niet in de verantwoording`);
@@ -655,8 +672,18 @@ describe('§11 · BELEGD is geen eindstand meer', () => {
         `de nieuwe sonde van ${gat} meet zijn gebrek niet; dan is de regel verouderd`);
       assert.ok(r.bijstelling && r.bijstelling.length > 60,
         `${gat} krijgt een sonde zonder dat er staat wat er is gemeten`);
-      assert.ok(rij.grond.includes(r.bijstelling),
-        `de bijstelling van ${gat} komt niet in zijn grond terecht`);
+
+      if (rij.klasse === 'ZELF_UITVOERBAAR_OPEN') {
+        assert.ok(rij.grond.includes(r.bijstelling),
+          `${gat} staat nog OPEN en zijn grond draagt de bijstelling niet; dan is niet te zien `
+          + 'waarop de sonde rust');
+      } else {
+        /* Gedicht of anders geclassificeerd: de bijstelling vervalt, maar de
+           grond moet wél een datum dragen waarop dat is gemeten. */
+        assert.match(rij.grond, /\b\d{1,2} \w+ 20\d\d\b|\b20\d\d-\d\d-\d\d\b/,
+          `${gat} staat op ${rij.klasse} en zijn grond noemt geen meetdatum. Dan is de bijstelling `
+          + 'vervallen zonder dat er iets in de plaats is gekomen.');
+      }
     }
   });
 

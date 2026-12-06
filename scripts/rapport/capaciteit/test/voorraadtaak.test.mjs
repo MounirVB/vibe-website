@@ -117,12 +117,25 @@ describe('de taak is beschreven in de vorm die het taakregister leest', () => {
     assert.ok(BRONREGISTER[taak().bron], `'${taak().bron}' staat niet in BRONREGISTER`);
   });
 
-  test('haar sleutel botst niet met een bestaande taaksleutel', () => {
-    const lijst = Object.values(taakregister());
-    const sleutels = (Array.isArray(lijst) ? lijst : Object.values(lijst)).map((x) => x.sleutel);
-    assert.ok(!sleutels.includes(taak().sleutel),
-      `de sleutel '${taak().sleutel}' bestaat al; twee taken met dezelfde sleutel schrijven naar `
-      + 'dezelfde versiemap');
+  test('haar sleutel komt PRECIES ÉÉN keer in het taakregister voor', () => {
+    /* ══════════ DEZE CONTROLE BEWAAKTE DE STAND VÓÓR REGISTRATIE ════════════
+       Hier stond `assert.ok(!sleutels.includes(taak().sleutel))` — de sleutel
+       mocht nog NIET bestaan, want twee taken met dezelfde sleutel schrijven
+       naar dezelfde versiemap.
+
+       Op 6 december 2026 is de taak geregistreerd, en toen botste haar sleutel
+       met zichzelf. De controle werd rood op precies de registratie die zij
+       voorbereidde.
+
+       DE ZORG ERACHTER BLIJFT GELDIG en wordt nu gemeten zoals zij bedoeld was:
+       precies ÉÉN. Nul betekent dat de taak niet is geregistreerd; twee
+       betekent de botsing waar de oude regel voor waarschuwde. */
+    const sleutels = Object.values(taakregister()).map((x) => x.sleutel);
+    const n = sleutels.filter((s) => s === taak().sleutel).length;
+    assert.equal(n, 1,
+      `de sleutel '${taak().sleutel}' komt ${n} keer in het taakregister voor. Nul betekent dat de `
+      + 'taak niet is aangesloten; twee of meer betekent dat twee taken naar dezelfde versiemap '
+      + 'schrijven.');
   });
 
   test('zij verantwoordt haar externe verzoeken, en dat getal komt uit BESTANDEN', async () => {
@@ -155,16 +168,30 @@ describe('de taak is beschreven in de vorm die het taakregister leest', () => {
 
 /* ========================================================================== */
 describe('de taak is NOG NIET geregistreerd, en dat is zichtbaar', () => {
-  test('het taakregister draagt geen capaciteitstaak — en deze toets slaat om zodra dat verandert', () => {
-    /* DIT IS DE VANGNETREGEL EN GEEN ANKER. Zij noemt het gat; zodra de ene
-       regel in scripts/sync/scheduler/taken.mjs erbij komt, valt zij om met de
-       instructie haar te verwijderen. Zonder die omslag zou zij de reparatie
-       tegenhouden. */
-    const lijst = Object.values(taakregister());
-    const bronnen = (Array.isArray(lijst) ? lijst : Object.values(lijst)).map((x) => x.bron);
-    assert.ok(!bronnen.includes('capaciteitskaart'),
-      'HET TAAKREGISTER DRAAGT NU WÉL EEN CAPACITEITSTAAK. Dat is de reparatie: haal deze toets '
-      + 'weg en vervang hem door een toets die meet dat de taak draait.');
+  test('de capaciteitstaak IS aangesloten, en zij draagt wat een taak uitvoerbaar maakt', () => {
+    /* ══════════ HET VANGNET IS AFGEGAAN EN HEEFT ZIJN WERK GEDAAN ═══════════
+       Hier stond de vangnetregel: *"het taakregister draagt geen
+       capaciteitstaak"*, met de instructie erbij — *"zodra de ene regel in
+       scripts/sync/scheduler/taken.mjs erbij komt, valt zij om; haal deze toets
+       weg en vervang hem door een toets die meet dat de taak draait."*
+
+       Op 6 december 2026 is die regel erbij gekomen en viel het vangnet om,
+       precies zoals het had aangekondigd. Dit is de vervanging die het vroeg:
+       niet de AFWEZIGHEID meten maar de AANSLUITING.
+
+       EN DE VORM VAN DE TAAK HOORT ERBIJ, want een aangesloten taak die niet
+       kan ophalen of valideren is erger dan geen taak: zij draait elke cyclus
+       mee en levert niets. */
+    const cap = Object.values(taakregister()).filter((t) => t.bron === 'capaciteitskaart');
+    assert.equal(cap.length, 1,
+      `${cap.length} taak/taken op bron 'capaciteitskaart'; verwacht precies één`);
+    const t = cap[0];
+    for (const veld of ['sleutel', 'bron', 'tempo', 'ophaalwijze', 'ophalen', 'valideren']) {
+      assert.ok(t[veld] !== undefined && t[veld] !== null,
+        `de capaciteitstaak mist het veld '${veld}'; dan is zij niet uitvoerbaar`);
+    }
+    assert.equal(typeof t.ophalen, 'function');
+    assert.equal(typeof t.valideren, 'function');
   });
 
   test('elke taak is heel en noemt een eigen sleutel — een stille wijziging valt op', () => {
@@ -196,14 +223,38 @@ describe('de taak is NOG NIET geregistreerd, en dat is zichtbaar', () => {
     const lijst = Object.values(register);
     assert.ok(lijst.length >= 1, 'het taakregister is leeg; dan meet dit bestand niets');
 
-    /* Elke taak heel: de acht velden die een taak uitvoerbaar maken. */
+    /* ══════════ `dataset` IS NIET ONVOORWAARDELIJK, EN DAT HAD IK FOUT ══════
+       Deze lus eiste zes velden voor ELKE taak, waaronder `dataset`. Op
+       6 december 2026 werd de capaciteitstaak aangesloten en viel zij daarop
+       om — en de code legt uit waarom dat veld daar juist NIET hoort:
+
+         "GEEN `dataset` EN GEEN `entiteiten`. Er is geen gecommit bestand dat
+          deze taak bijwerkt — de voorraad staat in een genegeerde werkmap —
+          en `entiteitenUit()` zou op een envelop zonder entiteiten gooien."
+
+       Dat is een gemeten keuze met een grond, geen vergeten veld. Mijn eis was
+       te breed: `dataset` hoort bij een taak die een GECOMMIT bestand bijwerkt,
+       en een taak die naar een genegeerde werkmap schrijft heeft er geen.
+
+       De vijf andere velden blijven onvoorwaardelijk — zonder `ophalen` of
+       `valideren` is een taak in geen geval uitvoerbaar. */
     for (const [sleutel, t] of Object.entries(register)) {
       assert.equal(t.sleutel, sleutel,
         `taak '${sleutel}' draagt sleutel '${t.sleutel}'; dan verwijst het register naar zichzelf `
         + 'met twee namen');
-      for (const veld of ['bron', 'dataset', 'tempo', 'ophalen', 'ophaalwijze', 'valideren']) {
+      for (const veld of ['bron', 'tempo', 'ophalen', 'ophaalwijze', 'valideren']) {
         assert.ok(t[veld] !== undefined && t[veld] !== null,
           `taak '${sleutel}' mist het veld '${veld}'; dan is zij niet uitvoerbaar`);
+      }
+      /* Draagt zij een dataset, dan moet die een niet-lege naam zijn; draagt
+         zij er geen, dan hoort zij ook geen entiteiten te hebben — dat is de
+         koppeling die de toelichting in taken.mjs beschrijft. */
+      if (t.dataset !== undefined && t.dataset !== null) {
+        assert.ok(String(t.dataset).length > 0, `taak '${sleutel}' draagt een lege dataset`);
+      } else {
+        assert.equal(t.entiteiten, undefined,
+          `taak '${sleutel}' draagt entiteiten zonder dataset; entiteitenUit() gooit dan op een `
+          + 'envelop zonder entiteiten');
       }
       assert.equal(typeof t.ophalen, 'function', `taak '${sleutel}' kan niet ophalen`);
       assert.equal(typeof t.valideren, 'function',

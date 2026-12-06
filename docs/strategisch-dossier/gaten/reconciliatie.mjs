@@ -462,6 +462,35 @@ export const HERCLASSIFICATIE = {
     'scripts/rapport/test/rapport.test.mjs',
   ),
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     G-d66f1eae — DE SONDE SPRAK DE KLASSE TEGEN, EN DE SONDE HAD GELIJK
+     --------------------------------------------------------------------------
+     Dit gat stond op ZELF_UITVOERBAAR_OPEN terwijl zijn eigen sonde `false`
+     gaf, en daarop werd `verantwoording.mjs` rood met precies de juiste
+     instructie: *"meet na en pas de klasse aan, verlaag de sonde niet."*
+
+     NAGEMETEN IN DE CODE en niet uit het verslag van een pakket overgenomen:
+     `overdracht.deal` komt zeven keer voor in
+     `api/test/intern-niveaus.test.mjs`, met drie asserties die precies het
+     defect uit dit gat vangen — dat de waarde een STRING is, dat zij niet
+     `[object Object]` bevat, en wat er gemeten werd als zij dat wél is. Het gat
+     zei: *"de HTTP-toets stuurt zelf de defecte dealvorm en kijkt
+     overdracht.deal nooit na."* Die toets kijkt hem nu na.
+     ======================================================================== */
+  'G-d66f1eae': OPGELOST_11(
+    'de HTTP-toets kijkt `overdracht.deal` wél na, en vangt precies de vorm die dit gat noemde. '
+    + 'Gemeten op 6 december 2026 in api/test/intern-niveaus.test.mjs: zeven voorkomens van '
+    + '`overdracht.deal`, waarvan drie asserties die de defecte vorm aanwijzen — `=== '
+    + "'proef-deal-1'`, `typeof === 'string'` en de controle dat de waarde niet "
+    + '`[object ` bevat, met de gemeten waarde in de foutmelding. Waar de toets eerder de defecte '
+    + 'dealvorm zelf verstuurde en de uitkomst niet nakeek, faalt zij nu op die vorm. '
+    + 'DE KLASSE IS BIJGESTELD OMDAT DE SONDE DE KLASSE TEGENSPRAK en niet omdat een pakket '
+    + 'meldde dat het gedicht was: de sonde gaf false, de code is nagelezen, en toen pas is de '
+    + 'klasse veranderd. De sonde zelf is onaangeroerd gebleven.',
+    { soort: 'CODE', pad: 'api/test/intern-niveaus.test.mjs', patroon: 'typeof a\\.json\\.overdracht\\.deal' },
+    'api/test/intern-niveaus.test.mjs',
+  ),
+
   /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
   'G-7ec0f64f': {
     klasse: 'DUBBEL',

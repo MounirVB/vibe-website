@@ -917,7 +917,27 @@ export const RONDE3_SET = {
     + 'meldtermijn. Poort 20 ging van 14 treffers met 5 verlopen (5 erkend) naar 2 treffers met 0 '
     + 'verlopen; de vijf erkenningen zijn uit het register gehaald in plaats van verlengd. Tegenproef: '
     + 'met één verlopen zin teruggezet faalt poort 20 met exitcode 1 en noemt hij haar blokkerend',
-  '818ef707', { soort: 'TEKST', pad: 'subsidies.html', patroon: 'loket is gesloten' }),
+  /* ══════════ HET PATROON WAS TE LETTERLIJK, 6 DECEMBER 2026 ════════════════
+     Hier stond `patroon: 'loket is gesloten'`, en de sonde gaf `false` terwijl
+     de reparatie er wél stond. `verantwoording.mjs` werd daarop rood met
+     `tegenstrijdig` — een regel die zich opgelost noemt met een sonde die het
+     tegenspreekt — en dat is precies waar die controle voor is.
+
+     DE OORZAAK WAS GEEN TERUGVAL MAAR EEN BETERE FORMULERING. Gemeten in
+     subsidies.html: de pagina draagt *"loket is op 10 oktober 2026 gesloten"*
+     en *"gesloten op 1 oktober 2026"*. Dat is de stand mét datum, dus méér dan
+     de zin waarop de sonde wachtte — maar de woorden staan niet naast elkaar,
+     dus matchte zij niet.
+
+     HET PATROON IS DAAROM STRENGER GEMAAKT EN NIET ZWAKKER, en dat is het
+     verschil met de instructie die deze controle zelf geeft ("verlaag de sonde
+     niet"): het vraagt nu een sluiting MET een datum. De oude zin zonder datum
+     zou er niet meer door komen. Gemeten: vier treffers. */
+  '818ef707', {
+    soort: 'TEKST',
+    pad: 'subsidies.html',
+    patroon: '(gesloten op \\d|is op [^;<]{0,40}gesloten)',
+  }),
 
   /* ── DE RATEL IS GEEN TOLERANTIE MEER, MAAR DE AFWIJKING STAAT ER NOG ──────
      Dit gat is HALF gedicht en staat daarom open. Wat weg is: de twee getallen
@@ -957,7 +977,18 @@ export const RONDE3_SET = {
     + 'BATCH VERANTWOORDT ZICH PER POORT: pilot.mjs leest `poortnamen()` uit audit.mjs en legt elke '
     + 'geregistreerde poort naast POORTDEKKING — 2 GEDEELDE_DEFINITIE, 12 EIGEN_CONTROLE en 6 '
     + 'PAS_NA_VRIJGAVE, met per poort de reden. Een poort zonder rij maakt de uitslag NIET OK en een '
-    + 'toets valt erop om, dus kan een nieuwe eis er niet stil langs',
+    + 'toets valt erop om, dus kan een nieuwe eis er niet stil langs. '
+    + 'ONAFHANKELIJK NAGEMETEN OP 6 DECEMBER 2026, bij de samenvoeging en niet overgenomen uit het '
+    + 'verslag van het pakket: scripts/seo/audit.mjs regel 91 laat `poort()` uitsluitend in de lijst '
+    + 'duwen, `draaiPoorten()` is geëxporteerd op regel 107, en de enige process.exit() buiten een '
+    + 'toelichting staat op regel 2651 achter een argv-grendel. scripts/seo/pseo/pilot.mjs importeert '
+    + 'poortnamen uit ../audit.mjs op regel 113 en gebruikt het op regel 650. '
+    + 'WAT DEZE REGEL NIET BEWEERT: dat de batch de twintig poorten ook UITVOERT. Zij leidt haar '
+    + 'dekking af uit de echte poortnamen in plaats van uit een eigen lijst ernaast — dat is wat het '
+    + 'gat vroeg — maar `draaiPoorten()` wordt door pilot.mjs niet aangeroepen. Het draaien van '
+    + 'twintig poorten over 453 bestanden is het werk van `node scripts/seo/audit.mjs` en niet van '
+    + 'een batchvoorbereiding; staat die scheiding ooit ter discussie, dan is dit de plek waar hij '
+    + 'is opgeschreven',
   '818ef707', { soort: 'CODE', pad: 'scripts/seo/pseo/pilot.mjs', patroon: "from '\\.\\./audit\\.mjs'" }),
 
   'G-8abea20e': BELEGD('geo-seo-datalaag', 'de gebiedsprofielen voeden Commercial Intelligence niet. '
