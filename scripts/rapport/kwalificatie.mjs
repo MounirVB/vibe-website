@@ -112,16 +112,198 @@ export const INTENTIEVOORKEUR = {
   portefeuillescan: ['energiekosten_verlagen', 'collectief_onderzoeken', 'uitbreidingsplannen'],
 };
 
+/* ==========================================================================
+   HET GEBIEDSPROFIEL VOEDT DE KWALIFICATIE (DATA-02, G-8abea20e)
+   --------------------------------------------------------------------------
+   HET GAT. *"De gebiedsprofielen voeden SEO noch Commercial Intelligence,
+   hoewel §14 en de acceptatie van DATA-02 dat eisen."* De SEO-kant is in een
+   eerdere ronde gedicht — `voorSeo()` heeft een aanroeper — en de
+   kwalificatielaag kende het gebiedsprofiel niet. Deze laag IS de commerciële
+   intelligentie van de eerste klik: welke vier vragen een bezoeker ziet,
+   bepaalt welke oplossing er in het gesprek bovenkomt.
+
+   WAT HET PROFIEL HIER WEL EN NIET DOET.
+
+   HET VERANDERT GEEN ENKELE SELECTIE, alleen de VOLGORDE. Dat is dezelfde
+   grens die de zoekintentie al heeft, en zij staat er met reden: een vraag die
+   niet bij dit vastgoedtype past, mag niet door een gemeentelijk gemiddelde
+   naar binnen worden gehaald. `wanneer()` beslist WELKE vragen er zijn; deze
+   laag beslist in welke orde.
+
+   HET IS GEEN UITSPRAAK OVER HET OBJECT. Dat 64 % van de Arnhemse panden van
+   voor 1992 is — gemeten in het gemeenteprofiel: 60.189 van 93.277 — zegt
+   niets over één pand. Daarom wordt er niets BEWEERD: er wordt een VRAAG naar
+   voren gehaald, en het antwoord komt van de aanvrager. Dat is precies het
+   verschil dat de bedrijvendichtheid in `kansen/regels.mjs` heeft gekost, en
+   het is hier structureel onmogelijk gemaakt: deze laag kan alleen sorteren.
+
+   DRIETALLIG. Een profiel dat er niet is, een veld dat niet gemeten is en een
+   gemeten waarde zijn drie verschillende dingen. `profielsignalen()` geeft
+   daarom per signaal `true`, `false` of `null`, en alleen `true` sorteert.
+   ========================================================================== */
+
+/** Het bouwjaar waaronder een pand doorgaans zonder isolatie-eis is gebouwd.
+    Dezelfde grens als `DREMPEL.BOUWJAAR_SLECHT_GEISOLEERD` in kansen/regels.mjs;
+    hij staat daar met zijn onderbouwing en wordt hier niet opnieuw gekozen. */
+export const BOUWJAARGRENS_SLECHT_GEISOLEERD = 1992;
+
+/** Boven dit aandeel oude panden heet de voorraad in dit gebied OUD. */
+export const AANDEEL_OUDE_VOORRAAD = 0.5;
+
+/** Onder dit aantal zoninstallaties per pand heet de zondichtheid LAAG. */
+export const ZON_PER_PAND_LAAG = 0.35;
+
+/**
+ * Welke vragen een gemeten gebiedssignaal naar voren haalt, en waarom.
+ *
+ * DIT IS EEN WAARDE EN GEEN `if`. Een afnemer moet kunnen lezen WAAROM een
+ * vraag bovenaan staat zonder deze functie te volgen, en een grond in een
+ * `if`-tak is geen grond die een verslag kan noemen.
+ */
+export const PROFIELVOORKEUR = Object.freeze({
+  oude_voorraad: {
+    vragen: Object.freeze(['energiekosten_verlagen', 'netbeperking']),
+    waarom: 'in dit gebied is het merendeel van de panden gebouwd vóór de eerste '
+      + 'isolatie-eisen; de kostenvraag is daar doorgaans de ingang',
+  },
+  lage_zondichtheid: {
+    vragen: Object.freeze(['heeft_zonnepanelen', 'meer_eigen_opwek']),
+    waarom: 'in dit gebied staan weinig zoninstallaties per pand, dus is de kans groot dat '
+      + 'er nog geen opwek is — en dat is een andere eerste vraag dan uitbreiden',
+  },
+  netcongestie_gemeten: {
+    vragen: Object.freeze(['netbeperking', 'minder_netafhankelijk', 'collectief_onderzoeken']),
+    waarom: 'voor dit gebied is een transportbeperking gemeten; dan is de netvraag geen '
+      + 'algemene vraag meer maar de vraag die het gesprek bepaalt',
+  },
+});
+
+/**
+ * De gemeten gebiedssignalen uit een profielprojectie.
+ *
+ * @param {object} projectie de WAARDE van `voorRapportage()` uit
+ *   gebiedsprofielen/profiel.mjs. Een hele projectie (`{status, waarde}`) mag
+ *   ook: dan wordt `waarde` genomen.
+ * @returns {{signalen:object, gemeten:object}} per signaal true/false/null,
+ *   met de getallen waarop de uitslag rust
+ */
+export function profielsignalen(projectie) {
+  const w = projectie && Object.hasOwn(projectie, 'waarde') ? projectie.waarde : projectie;
+  const leeg = {
+    signalen: { oude_voorraad: null, lage_zondichtheid: null, netcongestie_gemeten: null },
+    gemeten: {},
+  };
+  if (!w || typeof w !== 'object') return leeg;
+
+  const uit = { ...leeg.signalen };
+  const gemeten = {};
+
+  /* 1 · de bouwjaarverdeling. De klassen dragen hun grenzen in de SLEUTEL en
+     niet in `van`/`tot` — gemeten: die twee staan op null in het bewaarde
+     profiel. De grens wordt daarom uit de sleutel gelezen, en een sleutel
+     waar geen jaartal in staat, telt NIET mee in de noemer. */
+  const klassen = Array.isArray(w.bouwjaar?.klassen) ? w.bouwjaar.klassen : [];
+  if (klassen.length) {
+    let oud = 0;
+    let geteld = 0;
+    let onleesbaar = 0;
+    for (const k of klassen) {
+      const n = Number(k?.panden);
+      if (!Number.isFinite(n)) continue;
+      const jaren = String(k?.sleutel || '').match(/\d{4}/g);
+      if (!jaren) { onleesbaar += n; continue; }
+      geteld += n;
+      /* HET LAATSTE JAARTAL VAN DE KLASSE, en niet het eerste: '1975–1991'
+         valt heel onder de grens, '1992–2005' niet. Bij 'tot 1945' is het
+         enige jaartal 1945 en dat is het juiste bovenste jaar. */
+      if (Number(jaren[jaren.length - 1]) < BOUWJAARGRENS_SLECHT_GEISOLEERD) oud += n;
+    }
+    if (geteld > 0) {
+      const aandeel = oud / geteld;
+      uit.oude_voorraad = aandeel >= AANDEEL_OUDE_VOORRAAD;
+      gemeten.oude_voorraad = {
+        panden_voor_grens: oud, panden_geteld: geteld, aandeel,
+        grens: BOUWJAARGRENS_SLECHT_GEISOLEERD, drempel: AANDEEL_OUDE_VOORRAAD,
+        ...(onleesbaar ? { panden_zonder_leesbare_klasse: onleesbaar } : {}),
+      };
+    }
+  }
+
+  /* 2 · de zondichtheid. De noemer van de zontrap is een INSTALLATIE en geen
+     pand — dat staat als `let_op` in de trap zelf — dus hier staat
+     INSTALLATIES PER PAND en nooit "aandeel panden met zon". */
+  const trap = (w.zon?.sporten || []).find((s) => s?.trap === 'DAADWERKELIJK_GEINSTALLEERD') || null;
+  const installaties = Number(trap?.noemer?.geteld);
+  const panden = Number(w.panden_totaal);
+  if (Number.isFinite(installaties) && Number.isFinite(panden) && panden > 0) {
+    const dichtheid = installaties / panden;
+    uit.lage_zondichtheid = dichtheid < ZON_PER_PAND_LAAG;
+    gemeten.lage_zondichtheid = {
+      installaties, panden, installaties_per_pand: dichtheid, drempel: ZON_PER_PAND_LAAG,
+      let_op: trap?.let_op || null,
+    };
+  }
+
+  /* 3 · de congestiestand uit §16-10. Zij staat alleen in het profiel wanneer
+     de capaciteitsvoorraad is gelezen; zonder voorraad is dit NIET GEMETEN en
+     niet "geen congestie". */
+  const k10 = (w.kenmerken || []).find((x) => x?.veld16 === 10) || null;
+  const vervallen = (w.kenmerken_niet_gemeten || []).find((x) => x?.sleutel === 'netcongestie') || null;
+  if (k10) {
+    uit.netcongestie_gemeten = true;
+    gemeten.netcongestie_gemeten = {
+      zekerheid: k10.waarde?.zekerheid ?? null,
+      voedingsgebieden: (k10.waarde?.voedingsgebieden || []).length,
+      bron: k10.bron || null,
+    };
+  } else if (vervallen?.register_niet_gelezen === true) {
+    /* null blijft null: het register is niet gelezen. */
+    gemeten.netcongestie_gemeten = { waarom: vervallen.waarom || 'het congestieregister is niet gelezen' };
+  } else if (w.kenmerken_gelezen === true) {
+    /* EEN GEMETEN "NEE" VRAAGT DAT ER IS GELEZEN, en dat was de val. Een
+       profiel dat nooit met `leesVerrijkt()` is opgehaald, draagt `kenmerken:
+       []` — een lege LIJST, niet een lege uitkomst. Gemeten op het bewaarde
+       profiel van GM0202: `kenmerken []`, `kenmerken_gelezen false`, en
+       `kenmerken_waarom_leeg` zegt er letterlijk bij: "Dit is GEEN gebied
+       zonder netbeheerder, zonder sectorverdeling en zonder congestiestand —
+       er is hier niets gelezen." Op de lege lijst sorteren zou daarvan een
+       gemeten "geen congestie" maken. */
+    uit.netcongestie_gemeten = false;
+  } else if (w.kenmerken_waarom_leeg) {
+    gemeten.netcongestie_gemeten = { waarom: w.kenmerken_waarom_leeg };
+  }
+
+  return { signalen: uit, gemeten };
+}
+
+/** De vragen die dit profiel naar voren haalt, in orde, met hun grond. */
+export function profielvoorkeur(projectie) {
+  const { signalen, gemeten } = profielsignalen(projectie);
+  const vragen = [];
+  const gronden = [];
+  for (const [sleutel, post] of Object.entries(PROFIELVOORKEUR)) {
+    if (signalen[sleutel] !== true) continue;
+    gronden.push({ signaal: sleutel, waarom: post.waarom, gemeten: gemeten[sleutel] ?? null });
+    for (const v of post.vragen) if (!vragen.includes(v)) vragen.push(v);
+  }
+  return { vragen, gronden, signalen, gemeten };
+}
+
 /* Hoeveel vragen er hoogstens verschijnen. Meer dan vier is een formulier. */
 export const MAX_VRAGEN = 4;
 
 /**
  * De vragen die bij deze aanvraag horen, in volgorde van relevantie.
  *
- * @param {object} ctx { vastgoedtype, rol, intentie }
+ * @param {object} ctx { vastgoedtype, rol, intentie, gebiedsprofiel }
+ *   `gebiedsprofiel` is OPTIONEEL en verandert uitsluitend de VOLGORDE; zonder
+ *   profiel is de uitkomst byte-identiek aan die van vóór deze laag. Daar staat
+ *   een toets op, want regel 1 van dit bestand is dat overslaan even goed werkt.
  * @returns {Array} de vragen, hoogstens MAX_VRAGEN
  */
-export function vragenVoor({ vastgoedtype = null, rol = null, intentie = null } = {}) {
+export function vragenVoor({
+  vastgoedtype = null, rol = null, intentie = null, gebiedsprofiel = null,
+} = {}) {
   const type = VASTGOEDTYPEN[vastgoedtype] || null;
   const ctx = {
     vastgoedtype,
@@ -145,7 +327,15 @@ export function vragenVoor({ vastgoedtype = null, rol = null, intentie = null } 
   const typeVoorkeur = ctx.collectief === true || ctx.entiteit === 'gebied'
     ? ['collectief_onderzoeken']
     : [];
-  const voorkeur = [...new Set([...(INTENTIEVOORKEUR[intentie] || []), ...typeVoorkeur])];
+  /* HET GEBIEDSPROFIEL STAAT ACHTERAAN IN DE VOORKEUR, en die plaats is de
+     hele afweging. De zoekintentie is wat de bezoeker ZELF heeft aangeklikt en
+     het vastgoedtype is wat hij ZELF heeft opgegeven; een gemeentelijk
+     gemiddelde is zwakker bewijs dan beide. Het profiel breekt dus geen keuze
+     van de bezoeker, het vult alleen de orde van de rest. */
+  const profiel = gebiedsprofiel ? profielvoorkeur(gebiedsprofiel).vragen : [];
+  const voorkeur = [...new Set([
+    ...(INTENTIEVOORKEUR[intentie] || []), ...typeVoorkeur, ...profiel,
+  ])];
   const gesorteerd = [...passend].sort((a, b) => {
     const ia = voorkeur.indexOf(a.sleutel);
     const ib = voorkeur.indexOf(b.sleutel);

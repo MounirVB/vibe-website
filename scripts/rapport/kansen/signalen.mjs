@@ -478,6 +478,83 @@ function sectorhypothesen(feiten, ctx) {
 }
 
 /* ==========================================================================
+   DE TERREINSIGNALEN — DE GEBIEDSKANSEN VAN BEDRIJVENTERREINEN (G-87978fa9)
+   --------------------------------------------------------------------------
+   De gebiedskansen van bedrijventerreinen en deze objectkansen waren twee
+   registers zonder verbinding. `engine.mjs` zet het terreinfeit nu onder
+   `feiten.bedrijventerreinkansen`; deze functie maakt er signalen van, zodat de
+   regels in `regels.mjs` ze bij naam kunnen vragen — dezelfde weg als elk ander
+   gebiedssignaal, geen tweede mechaniek.
+
+   DE FEITSLEUTEL STAAT HIER ALS TEKENREEKS EN NIET ALS IMPORT. `engine.mjs`
+   leest `modules.mjs`, en `modules.mjs` leest deze kansenlaag; een import van
+   de engine hierheen is dus een kring. Dezelfde reden als bij de extra
+   signalen van niveau 2, en de naam staat in `engine.mjs` als `TERREINKANSEN`
+   geëxporteerd zodat een toets de twee naast elkaar kan leggen.
+
+   DRIE SOORTEN SIGNAAL, en de derde is er met opzet:
+
+     terrein_parkmanagement        minstens één terrein in deze gemeente draagt
+                                   PARK_MGT = JA. Dit is het signaal dat de
+                                   objectregel `collectief` als VERVOLGGEGEVEN
+                                   `parkmanagement` nodig had; dat stond op "dit
+                                   gegeven hebben wij nooit".
+     terreinkans_<sleutel>         één signaal per kansregel die in deze
+                                   gemeente op minstens één terrein geldt.
+     terreinkansen_niet_gemeten    er is geen terreinstand. Zonder dit signaal
+                                   is "geen kans" niet te onderscheiden van
+                                   "niet gekeken".
+
+   DE WAARDE DRAAGT ALTIJD DE TELLING, en de tekst noemt haar. "op 1 van de 11
+   bedrijventerreinen in deze gemeente" is een ander getal dan "in deze
+   gemeente", en het verschil is precies wat de kans bruikbaar maakt.
+   ========================================================================== */
+export const TERREINKANSEN_FEIT = 'bedrijventerreinkansen';
+
+function terreinsignalen(feiten) {
+  const uit = [];
+  const f = feiten[TERREINKANSEN_FEIT];
+  if (!f) return uit;
+
+  if (f.status !== STATUS.GEMETEN || !f.waarde) {
+    uit.push(signaal({
+      sleutel: 'terreinkansen_niet_gemeten', familie: FAMILIE.GEBIED, waarde: null,
+      tekst: 'de bedrijventerreinen van dit gebied zijn niet vastgesteld; dit is GEEN uitspraak '
+        + 'dat er geen terrein ligt of dat er geen collectieve kans is',
+      herkomst: BEWIJS.GEEN,
+    }));
+    return uit;
+  }
+
+  const w = f.waarde;
+  const BRON = f.bron || 'IBIS Bedrijventerreinen (Interprovinciaal Overleg)';
+  const noemer = Number(w.terreinen) || 0;
+  const pm = w.parkmanagement || {};
+
+  if (Number(pm.ja) > 0) {
+    uit.push(signaal({
+      sleutel: 'terrein_parkmanagement', familie: FAMILIE.GEBIED,
+      waarde: { terreinen_met_parkmanagement: Number(pm.ja), terreinen: noemer },
+      tekst: `op ${pm.ja} van de ${noemer} bedrijventerreinen in deze gemeente is al een `
+        + 'ondernemersvereniging of parkmanagement geregistreerd; dat is de organisatievorm '
+        + 'waar een collectief project aan gehangen kan worden',
+      herkomst: BEWIJS.GEMETEN, bron: BRON, bron_url: f.bron_url || null,
+    }));
+  }
+
+  for (const k of w.kansen || []) {
+    uit.push(signaal({
+      sleutel: `terreinkans_${k.sleutel}`, familie: FAMILIE.GEBIED,
+      waarde: { terreinen: Number(k.terreinen) || 0, terreinen_totaal: noemer, oplossingen: k.oplossingen },
+      tekst: `op ${k.terreinen} van de ${noemer} bedrijventerreinen in deze gemeente: ${k.wat}`,
+      herkomst: BEWIJS.GEMETEN, bron: BRON, bron_url: f.bron_url || null,
+    }));
+  }
+
+  return uit;
+}
+
+/* ==========================================================================
    DE VERZAMELING
    ========================================================================== */
 
@@ -508,6 +585,9 @@ export function verzamelSignalen(feiten, ctx = {}, extra = []) {
   const alle = [
     ...vastgoedsignalen(feiten, ctx),
     ...gebiedssignalen(feiten),
+    /* DE TERREINSIGNALEN BIJ DE GEBIEDSSIGNALEN, want dat zijn zij: zij gaan
+       over de bedrijventerreinen van dit gebied en niet over het object. */
+    ...terreinsignalen(feiten),
     ...commerciëlesignalen(feiten),
     /* DE EXTRA SIGNALEN NA DE KWALIFICATIE. Beide dragen doorgaans
        AANGELEVERD, en `sterker()` eist STRIKT meer bewijskracht om te

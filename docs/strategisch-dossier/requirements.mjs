@@ -253,7 +253,19 @@ export const REQUIREMENTS = [
       + '(woonplaats, postcodegebied, wijk, buurt), GEEN_GEBIED (vastgoedobject: voor één object is '
       + 'elke noemer 1), BRON_ONBEREIKBAAR (congestiegebied: alle vier kanalen HTTP 401) en '
       + 'ANDERE_BRON (bedrijventerrein: uit het IBIS-register en niet uit een som). '
-      + '`cli.mjs --dekking14` meet dit. 138/138 en 269/269 toetsen groen',
+      + '`cli.mjs --dekking14` meet dit. 138/138 en 269/269 toetsen groen. '
+      + 'OP 6 DECEMBER 2026 IS ER EEN VIERDE SOORT BIJ GEKOMEN (G-28c7f5da): `wijk`. De '
+      + 'profielmap draagt nu 516 profielen — gemeente 342, wijk 158, provincie 12, netgebied 4 — '
+      + 'en `--dekking14` komt uit op 4 van de 10. `wijk` blijft terecht in NIET_SAMENSTELBAAR (een '
+      + 'wijk is kleiner dan een gemeente) en heeft een eigen MEETroute '
+      + '`cli.mjs --wijken <gemeentecodes>`, die een BATCH per gemeente bouwt omdat een '
+      + 'landelijke run ruim twee uur aan tellingen is: gemeten 1.507 panden in 2,2 s voor '
+      + 'WK020201, over 3.423 wijken. TWEE GEMETEN VALLEN STAAN ERBIJ: jaarcode 2026 geeft op de '
+      + 'wijkcollectie NUL features, dus wordt de jaargang gemeten en niet uit de klok genomen; en '
+      + 'de 110 Amsterdamse wijkcodes van jaargang 2025 dragen LETTERS (WK0363AA…) terwijl '
+      + 'STELSELS.CBS_STATCODE een wijkcode als "WK + zes cijfers" beschrijft — die worden '
+      + 'overgeslagen met hun reden, en dat is een OPENSTAANDE bevinding in het stelsel en geen '
+      + 'bronprobleem',
   },
   {
     id: 'DATA-03', herkomst: 'FC §15', prioriteit: PRIORITEIT.P1,
@@ -263,7 +275,20 @@ export const REQUIREMENTS = [
     test: ['scripts/rapport/bedrijventerreinen/test/index.test.mjs', 'scripts/rapport/bedrijventerreinen/test/gebiedsprofiel.test.mjs'],
     review: null,
     afhankelijk: ['DATA-02'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'alle 14 velden van FC paragraaf 15 bestaan; 10 zijn te vullen en 4 wachten op de terreingrens. Register: 3.646 terreinen in 338 gemeenten, 3.646 unieke RIN, uit 37 van de 56 gemeten WFS-attributen. Woonplaats ging van ONTBREEKT naar FEIT: KERN_NAAM bij 3.641 van 3.646. Vijf kansregels op gemeten IBIS-feiten. 74/74 toetsen groen',
+    bewijs: 'alle 14 velden van FC paragraaf 15 bestaan; 10 zijn te vullen en 4 wachten op de terreingrens. Register: 3.646 terreinen in 338 gemeenten, 3.646 unieke RIN, uit 37 van de 56 gemeten WFS-attributen. Woonplaats ging van ONTBREEKT naar FEIT: KERN_NAAM bij 3.641 van 3.646. Vijf kansregels op gemeten IBIS-feiten. 74/74 toetsen groen. '
+      + 'OP 6 DECEMBER 2026 KENNEN DE TWEE KANSENREGISTERS ELKAAR (G-87978fa9). De vijf '
+      + 'gebiedskansregels hingen aan oplossingssleutels die nergens werden nagekeken, en de '
+      + "objectregel 'collectief' noemde parkmanagement als benodigd gegeven terwijl "
+      + 'SIGNAAL_VOOR_GEGEVEN op een LEGE lijst stond — "dit gegeven hebben wij nooit" — terwijl '
+      + 'IBIS-attribuut PARK_MGT gemeten op schijf staat: 840 terreinen JA, 2.304 NEE, 502 zonder '
+      + 'waarde, dus drie standen en niet twee. `keurKansbrug()` dwingt nu af dat elke '
+      + 'oplossingssleutel van een gebiedskansregel in het objectkansenregister bestaat, en '
+      + '`terreinkansenVoorGemeente()` levert de kansen van een gemeente aan de engine, die ze als '
+      + 'feit `bedrijventerreinkansen` in het feitenobject zet. Gemeten voor Arnhem: de '
+      + "gegevensvolledigheid van 'collectief' gaat van 0 van 2 naar 1 van 2 en de kansenmatrix "
+      + 'krijgt vier terreinsignalen in plaats van nul. DE GRENS IS MEEGEBOUWD: bij een '
+      + 'OBJECTrapportage komt het signaal er NIET, want zonder terreingrens is niet te zeggen op '
+      + 'welk terrein een adres ligt. 9/9 nieuwe toetsen groen, 6/9 met de reparatie uit',
   },
   {
     id: 'DATA-04', herkomst: 'FC §16', prioriteit: PRIORITEIT.P1,
@@ -303,7 +328,20 @@ export const REQUIREMENTS = [
       + '(ONTBREKENDE_BRON), elk met hun reden in BEKENDE_GATEN. EN ÉÉN REGEL IN EEN GEDEELD '
       + 'BESTAND: scripts/rapport/engine.mjs regel 598-601 leest het profiel nog met `leesProfiel()` '
       + 'in plaats van `await leesVerrijkt()`; de omliggende functie is al async. 282/282 toetsen '
-      + 'groen',
+      + 'groen. '
+      + 'OP 6 DECEMBER 2026 VOEDT HET PROFIEL OOK COMMERCIAL INTELLIGENCE (G-8abea20e), en dat was '
+      + 'de helft die naast de SEO-kant openstond. `profielsignalen()` en `profielvoorkeur()` in '
+      + 'scripts/rapport/kwalificatie.mjs leiden DRIETALLIGE signalen af — het aandeel panden van '
+      + 'vóór de eerste isolatie-eisen, de zoninstallatiedichtheid per pand en de congestiestand '
+      + 'van §16-10 — en `vragenVoor()` neemt die mee in de VOLGORDE van de kwalificatievragen. De '
+      + 'productieroute is `cli.mjs --kwalificatie`, naast de bestaande `--seo-uitvoer`. '
+      + 'DEZE LAAG KAN UITSLUITEND SORTEREN: geen selectie verandert, geen uitspraak over een pand, '
+      + 'en zonder profiel is de uitkomst ONVERANDERD — daar staat een eigen toets op over vijf '
+      + 'vastgoedtypen en drie intenties. Gemeten op GM0202: 60.189 van 93.196 panden van vóór '
+      + '1992 (65 %), en de vraagvolgorde verschuift. EEN EIGEN DEFECT IS DOOR DE EIGEN METING '
+      + 'GEVANGEN: een profiel dat nooit met `leesVerrijkt()` is opgehaald draagt `kenmerken: []` '
+      + 'MET `kenmerken_gelezen: false`; op die lege LIJST sorteren maakte daarvan een gemeten '
+      + '"geen congestie". 20/20 toetsen groen, 18/20 met de reparatie uit',
   },
   {
     id: 'CAP-01', herkomst: 'FC §17', prioriteit: PRIORITEIT.P0,
@@ -544,7 +582,21 @@ export const REQUIREMENTS = [
       + '(`node scripts/seo/bouw.mjs --offline`): KETEN VOLLEDIG GEDRAAID, EINDOORDEEL POORT = '
       + 'PASS over 20 van 20 poorten, poort 19 met 756 belofteknoppen en 0 blokkerend. '
       + '`scripts/seo/gemeentepoort.mjs`: 337 PUBLICATIEKLAAR, 13 van 13 aspecten 337 goed en 0 '
-      + 'fout. 350/350 toetsen groen in scripts/seo/test/',
+      + 'fout. 350/350 toetsen groen in scripts/seo/test/. '
+      + 'OP 6 DECEMBER 2026 RUST OOK DE KOP OP EEN LOKAAL FEIT (G-482f7456), en dat was het laatste '
+      + 'niveau waarop de plaatsnaam het enige unieke was. GEMETEN VOOR EN NA met de '
+      + 'skeletnormalisatie van poort 18 over de 436 INDEX-routes: de grootste titelgroep ging van '
+      + '339 naar 54 en de grootste H1-groep van 343 naar 12. Het register staat in '
+      + 'scripts/seo/lib/gemeentekop.mjs en noemt per vorm het feit waarop zij rust: de '
+      + 'bedrijfstak met het hoogste locatiequotient boven LQ_STERK = 1,25 (282 van 342 gemeenten, '
+      + 'zeven takken), de netbeheerder bij zekerheid EENDUIDIG (311 van 342) en het '
+      + 'bedrijventerrein met het grootste netto oppervlak — dat laatste is per gemeente vrijwel '
+      + 'uniek en draagt de H1. POORT 18 HEEFT ZIJN EIGEN RATELREGEL AANGETOOND: hij BLOKKEERDE op '
+      + 'de verbetering met "zet 54 in data/seo/sjabloonuniciteit.json", en die stand is daar '
+      + 'verwerkt met de oude waarden ernaast. Het merkachtervoegsel is voorwaardelijk geworden '
+      + 'zodat het FEIT nooit wijkt voor de weergavegrens; gemeten komt 1 van de 342 titels nog '
+      + 'boven 60 tekens, en dat is "Nuenen, Gerwen en Nederwetten". Na de volledige ketenrun: '
+      + 'EINDOORDEEL POORT = PASS en 453/453 toetsen groen in scripts/seo/test/',
   },
   {
     id: 'SEO-04', herkomst: 'FC §24', prioriteit: PRIORITEIT.P1,
@@ -1338,11 +1390,47 @@ export const REQUIREMENTS = [
     id: 'INT-03', herkomst: 'FC §52', prioriteit: PRIORITEIT.P2,
     beschrijving: 'EP-Online tot aan de ontbrekende externe toegang',
     acceptatie: 'geen onbevestigde energielabels in een document',
-    implementatie: ['scripts/rapport/bronnen.mjs'],
-    test: ['scripts/rapport/test/licentiepoort.test.mjs'],
+    implementatie: [
+      'scripts/rapport/bronnen.mjs',
+      /* DE LOKALE ADAPTER IS ER SINDS 6 DECEMBER 2026 (G-13e0d5a5). Tot die dag
+         droeg `integratiebeheer.mjs` `adapter: null` en bestonden van de tien
+         punten van §52 alleen de licentiepoort en het voorbehoudblok. */
+      'scripts/rapport/adapters/ep-online.mjs',
+      'scripts/rapport/integratiebeheer.mjs',
+      'scripts/rapport/engine.mjs',
+    ],
+    test: [
+      'scripts/rapport/test/licentiepoort.test.mjs',
+      'scripts/rapport/test/ep-online.test.mjs',
+    ],
     review: null,
-    afhankelijk: [], status: STATUS.WACHT_OP_ACTIVERING,
-    bewijs: 'RECHTEN.ep_online staat op klantrapport:false en licentiepoort.test.mjs meet dat het veld met de reden wordt geweigerd; 0 energielabels komen zo in een document. De API-sleutel ontbreekt, dus de exacte objectmatching is niet tegen de echte bron gemeten',
+    /* DE STATUS GAAT VAN WACHT_OP_ACTIVERING NAAR MET_TESTADAPTER en niet naar
+       LOKAAL_OPERATIONEEL. Dat onderscheid is de hele eerlijkheid van deze
+       regel: de tien punten van §52 zijn gebouwd en met testantwoorden gemeten,
+       maar er is geen enkel ECHT labelantwoord geweest — zonder sleutel geeft
+       de labelroute HTTP 401. `maakEpOnlineAdapter()` bouwt zijn rijen uit
+       `VERWACHTE_VORM`, de veldnamen die uit het swaggerdocument zijn gelezen,
+       juist zodat een toets niet groen kan worden op een zelfbedachte vorm. */
+    afhankelijk: [], status: STATUS.MET_TESTADAPTER,
+    bewijs: 'de lokale adapter bestaat en draagt alle tien punten van §52, met DEKKING_52 als '
+      + 'meetpunt waarin elke post naar een bestaande functie wijst. GEMETEN OP 6 DECEMBER 2026 '
+      + 'met drie verzoeken en ZONDER sleutel: GET public.ep-online.nl/swagger/v5/swagger.json '
+      + 'HTTP 200 (27.451 B, OpenAPI 3.0.4, v5, vijf routes, PandEnergielabelV5 met 41 velden), '
+      + 'GET /api/v5/Ping HTTP 200 "Pong" — de dienst is dus bereikbaar zonder sleutel — en '
+      + 'GET /api/v5/PandEnergielabel/AdresseerbaarObject/<16 cijfers> HTTP 401 met "Valid API key '
+      + 'required to access this resource." De host in het register is daarop gecorrigeerd: '
+      + 'apikey.ep-online.nl is de aanvraagpagina, public.ep-online.nl is de API. '
+      + 'GEEN ONBEVESTIGDE LABELS, met vier weigeringen die elk een eigen toets hebben: een '
+      + 'labelklasse die geen labelklasse is (het schema geeft Energieklasse als VRIJE TEKST, '
+      + 'gemeten), een registratie op basis van een referentiegebouw, een verlopen label, en een '
+      + 'registratie die bij een ander verblijfsobject hoort — een pandlabel bevestigt geen enkel '
+      + 'verblijfsobject binnen dat pand. De licentiepoort staat VÓÓR de opvraging: '
+      + 'RECHTEN.ep_online.klantrapport is false, dus een klantrapport krijgt GEWEIGERD en de '
+      + 'adapter wordt nul keer aangeroepen — dat laatste is wat de toets meet. '
+      + '41/41 toetsen groen; met de licentiepoort en de referentiegebouwweigering tijdelijk uit '
+      + '38/41. WAT EXTERN BLIJFT: de sleutel RAPPORT_EP_ONLINE_SLEUTEL en de afzonderlijke '
+      + 'RVO-toestemming voor hergebruik in een commercieel rapport. Gebiedsaggregatie is daarom '
+      + 'NIET toegestaan en geeft dat als uitkomst met de grond erbij',
   },
   {
     id: 'INT-04', herkomst: 'FC §53', prioriteit: PRIORITEIT.P2,

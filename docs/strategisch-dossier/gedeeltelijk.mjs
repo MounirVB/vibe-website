@@ -138,10 +138,19 @@ export const CLASSIFICATIE = {
       + 'scripts/rapport/bedrijventerreinen/test/contract.test.mjs samen 45/45 groen in deze '
       + 'werkboom',
     lokale_helft: {
-      wat: 'de tien kenmerken die wél uit de WFS te vullen zijn, plus het importcontract voor de '
-        + 'vier die de terreingrens nodig hebben',
+      wat: 'de tien kenmerken die wél uit de WFS te vullen zijn, het importcontract voor de vier '
+        + 'die de terreingrens nodig hebben, en sinds 6 december 2026 de VERBINDING met het '
+        + 'objectkansenregister',
       stand: 'GEDAAN — 3.646 terreinen in 338 gemeenten; alleen de vier grensafhankelijke '
-        + 'kenmerken blijven leeg, met de reden erbij',
+        + 'kenmerken blijven leeg, met de reden erbij. OP 6 DECEMBER 2026 IS DE VERBINDING '
+        + 'GEBOUWD (G-87978fa9): de vijf gebiedskansregels hingen aan oplossingssleutels die '
+        + 'nergens werden nagekeken, en `keurKansbrug()` dwingt nu af dat elke sleutel in het '
+        + 'objectkansenregister bestaat. Het IBIS-attribuut PARK_MGT — gemeten 840 JA, 2.304 NEE, '
+        + '502 zonder waarde — bereikt via `terreinkansenVoorGemeente()` en de engine de '
+        + "kansenmatrix, waar het vervolggegeven parkmanagement op een LEGE signaallijst stond. "
+        + 'DAT DE VIER GRENSVELDEN LEEG BLIJVEN, blijft de externe helft: zonder terreingrens is '
+        + 'niet te zeggen op welk terrein een adres ligt, en dáárom levert deze brug uitsluitend '
+        + 'een GEBIEDSfeit en geen objectuitspraak',
     },
   },
   /* DE OUDE GROND NOEMDE TWEE DINGEN IN ÉÉN ADEM, en maar één van de twee is
@@ -182,10 +191,19 @@ export const CLASSIFICATIE = {
       + 'draagt 9 velden en GEEN sleutel `kenmerken`. De vier 401-antwoorden van '
       + 'data.partnersinenergie.nl zijn op dezelfde dag gemeten.',
     lokale_helft: {
-      wat: 'de congestiekant: velden 10 en 11 uit de lokale werkkopie, plus de vraag of de '
-        + 'BEWAARDE profielen die kenmerken zelf moeten dragen',
+      wat: 'de congestiekant: velden 10 en 11 uit de lokale werkkopie, de vraag of de BEWAARDE '
+        + 'profielen die kenmerken zelf moeten dragen, en sinds 6 december 2026 de AFNEMERS van '
+        + 'het profiel aan beide zijden',
       stand: 'MEETBAAR GEMAAKT op 5 december; de volledige vulling vraagt de landelijke voorraad '
-        + '(HTTP 401) en de opslagkeuze staat open',
+        + '(HTTP 401) en de opslagkeuze staat open. OP 6 DECEMBER 2026 IS DE TWEEDE AFNEMER '
+        + 'GEBOUWD (G-8abea20e): naast `voorSeo()` leest nu ook de kwalificatielaag het profiel, '
+        + 'via `profielsignalen()` en `profielvoorkeur()` in scripts/rapport/kwalificatie.mjs, met '
+        + '`cli.mjs --kwalificatie` als productieroute. "Commercieel bruikbaar" betekende tot die '
+        + 'dag dat het profiel SEO voedde en Commercial Intelligence niet; nu beide. '
+        + 'DRIETALLIG, en dat is hier geen formaliteit: een profiel dat nooit is verrijkt draagt '
+        + '`kenmerken: []` MET `kenmerken_gelezen: false`, en op die lege lijst sorteren zou van '
+        + 'het ontbrekende congestieregister een gemeten "geen congestie" maken — precies de '
+        + 'verwarring die de 401-antwoorden hierboven veroorzaken',
     },
   },
   /* ==========================================================================
@@ -956,7 +974,24 @@ export const CLASSIFICATIE = {
         + 'EXTERN BLIJFT ALLEEN DE GA4-KANT, en daar is de ontbrekende handeling één schakelaar in '
         + 'een bestaand Vibe-GCP-project en geen nieuwe sleutel; zij staat geïsoleerd in '
         + 'DE_ENE_HANDELING in ga4.mjs. De Calendly-kant staat in de grond hierboven: die boeking '
-        + 'levert geen lead in dit platform, en dat is een tweede externe grond los van Google',
+        + 'levert geen lead in dit platform, en dat is een tweede externe grond los van Google. '
+        + 'OP 6 DECEMBER 2026 IS DIE EXPORT OOK IN HET DATACONTRACT BELAND (G-2ba3e154). De '
+        + 'export van 5 december was een MEETING; `gsc_inventaris` in '
+        + 'data/seo/historische-urls.json stond daarna nog op NOT_AVAILABLE met 0 URL\'s, en '
+        + '`dekking.gsc_api` droeg nog de grond "geen GSC-credentials en geen GSC-API-client in de '
+        + 'code". `scripts/seo/gsc-import.mjs --api` leent de bestaande client en legt de rijen in '
+        + 'hetzelfde datacontract: gemeten 414 rijen in één vraag, 392 unieke genormaliseerde '
+        + 'URL\'s over 2025-08-11 tot 2026-12-03, bladering afgerond dus VOLLEDIG, en '
+        + '`historische-urls.mjs` classificeert 633 URL\'s met hun zoekprestatie. Wat de API NIET '
+        + 'levert staat als `wat_dit_niet_is` IN de inventaris: zoekdata is geen '
+        + 'dekkingsrapportage, dus de 7.728 niet-gevonden URL\'s komen hier niet uit. '
+        + 'EN ÉÉN NAAD BLIJFT AANTOONBAAR GEBLOKKEERD (G-bb39b86f): de twee GSC-lagen — '
+        + 'intelligence/src/analytics/gsc.ts en scripts/seo/analytics/gsc-api.mjs — kunnen niet uit '
+        + 'één implementatie lezen zolang `rootDirectory: intelligence` geldt '
+        + '(intelligence/deploy/railway.md:49), want dan zit `scripts/` niet in die containers. '
+        + 'Gemeten: nul bestanden onder intelligence/src steken die grens over. Dat is geen '
+        + 'eigendomsgrens maar een bevoegd besluit over de architectuur of over drie '
+        + 'servicewijzigingen',
     },
   },
   'PROD-02': {

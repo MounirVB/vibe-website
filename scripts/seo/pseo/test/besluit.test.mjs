@@ -25,7 +25,9 @@ import {
 import { ADVIES } from '../entiteiten.mjs';
 import { dekkingVoor } from '../dekking.mjs';
 import { alleKandidaten } from '../kandidaten.mjs';
-import { PILOTDREMPEL, WORTEL, mainVan, tekstVan } from '../overlap.mjs';
+import {
+  PILOTDREMPEL, WORTEL, mainVan, tekstVan, bestaandePaginas as BESTAANDE,
+} from '../overlap.mjs';
 
 /* ----------------------------------------------------------------- bouwstenen
    Een kandidaat die ALLE poorten haalt, zodat elke toets hieronder precies één
@@ -132,17 +134,52 @@ test('twee eigen feiten is niet genoeg; de drempel van drie wordt afgedwongen', 
   assert.equal(p2EigenInhoud(k3).ok, true);
 });
 
+/* ============================================================================
+   DE KOPPEN KOMEN UIT HET CORPUS EN STAAN HIER NIET OPGESCHREVEN
+   ----------------------------------------------------------------------------
+   HIER STONDEN DRIE LETTERLIJKE KOPPEN: 'Energie-infrastructuur voor bedrijven
+   in Arnhem', 'in Ede' en 'in Nijmegen'. Dat waren GEPINDE VINDPLAATSEN, en op
+   6 december 2026 hebben zij de reparatie tegengehouden die zij moesten
+   bewaken: G-482f7456 gaf elke gemeentepagina een eigen H1 op een gemeten
+   lokaal feit, waar die ene kop eerst op 343 pagina's hetzelfde was. Daarna
+   stonden deze drie teksten nergens meer in het corpus, en de toets werd rood
+   op een corpus dat RIJKER was geworden.
+
+   WAT ER TE BEWAKEN IS, is de eigenschap: een kandidaat wiens "eigen feiten"
+   alle drie al ergens op een bestaande pagina staan, haalt P2 niet. De koppen
+   worden daarom bij het toetsen UIT HET CORPUS gelezen. De toets wordt nog
+   steeds rood zodra P2 ophoudt het corpus te vergelijken — dan komen drie
+   gelezen koppen er wél door.
+   ========================================================================== */
+function bestaandeKoppen(aantal) {
+  const uit = [];
+  for (const p of BESTAANDE()) {
+    let html;
+    try {
+      html = readFileSync(join(WORTEL, p.bestand ?? p.pad ?? ''), 'utf8');
+    } catch {
+      continue;
+    }
+    const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    if (!m) continue;
+    const kop = tekstVan(m[1]).trim();
+    /* Minstens vijf woorden: korter levert geen shingle en kan dus per
+       definitie niet "elders" staan. */
+    if (kop.split(/\s+/).filter(Boolean).length < 5) continue;
+    if (!uit.includes(kop)) uit.push(kop);
+    if (uit.length === aantal) break;
+  }
+  return uit;
+}
+
 test('feiten die wel ergens staan tellen niet mee als eigen inhoud', () => {
-  const k = goedeKandidaat({
-    _stam: 'kop',
-    feiten: [
-      'Energie-infrastructuur voor bedrijven in Arnhem',
-      'Energie-infrastructuur voor bedrijven in Ede',
-      'Energie-infrastructuur voor bedrijven in Nijmegen',
-    ],
-  });
+  const koppen = bestaandeKoppen(3);
+  assert.equal(koppen.length, 3,
+    'er zijn minder dan drie bestaande koppen van vijf woorden; dan is deze eigenschap niet gemeten');
+  const k = goedeKandidaat({ _stam: 'kop', feiten: koppen });
   const uit = p2EigenInhoud(k);
-  assert.equal(uit.ok, false, 'drie koppen van bestaande pagina’s zijn geen eigen inhoud');
+  assert.equal(uit.ok, false,
+    `drie koppen van bestaande pagina’s zijn geen eigen inhoud (gelezen: ${koppen.join(' | ')})`);
 });
 
 test('een bron zonder url of zonder ophaaldatum is geen bron', () => {

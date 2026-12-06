@@ -12,15 +12,50 @@
      --uit <pad>         ander doelbestand (standaard data/seo/historische-urls.json)
      --droog             lees en rapporteer, schrijf niets
 
+     --api               haal de inventaris bij de API in plaats van uit een CSV
+     --dagen <n>         de periode voor --api (standaard 480, ~16 maanden)
+     --property <naam>   de GSC-property (standaard: die uit INTEL_GSC_SITE_URL
+                         of de enige waar het dienstaccount recht op heeft)
+
    WAAROM DIT BESTAAT
 
    Google rapporteert 7.728 niet-gevonden URL's. Die lijst bestaat NERGENS
-   buiten een Search Console-export: er zijn geen GSC-credentials (gemeten op
-   13 oktober 2026, lokaal noch op de vier Railway-services), het Wayback-
-   archief kent voor het hele domein maar 169 URL's op de hoofdhost, en de
-   git-historie bevat geen verloren URL's — alle 318 ooit verwijderde html- en
-   xml-paden bestaan vandaag weer. De enige reproduceerbare weg is dus: de
-   eigenaar exporteert, dit script normaliseert.
+   buiten een Search Console-export: het Wayback-archief kent voor het hele
+   domein maar 169 URL's op de hoofdhost, en de git-historie bevat geen verloren
+   URL's — alle 318 ooit verwijderde html- en xml-paden bestaan vandaag weer.
+
+   ──────────── DE GROND "ER ZIJN GEEN CREDENTIALS" IS WEERLEGD ───────────────
+   Dit bestand zei tot 6 december 2026: *"er zijn geen GSC-credentials (gemeten
+   op 13 oktober 2026, lokaal noch op de vier Railway-services) en geen
+   GSC-API-client in de code"*, en daarom: *"de enige reproduceerbare weg is dus:
+   de eigenaar exporteert, dit script normaliseert."* Beide helften zijn niet
+   meer waar:
+
+     · de client bestaat — `scripts/seo/analytics/gsc-api.mjs`, met JWT-
+       ondertekening, `vraagProperties()` en `haalAlleRijen()`;
+     · de toegang bestaat — `data/infrastructuur/railway-productie.json` draagt
+       onder `google_toegang` de meting van 5 december 2026: token HTTP 200,
+       `GET /webmasters/v3/sites` HTTP 200, property `sc-domain:vibeenergy.nl`
+       op `siteFullUser`. De sleutel staat als `INTEL_GCS_SLEUTEL` in de
+       bestaande servicevariabelen van vibe-intel-worker.
+
+   Daarom is er nu een TWEEDE weg, `--api`, en zij LEENT die client in plaats
+   van een tweede te bouwen (§1). De CSV-weg blijft onveranderd staan: zij is de
+   enige weg naar de INDEXERINGSredenen, en die kent de API niet.
+
+   ──────────── WAT DE API WEL EN NIET LEVERT, EN DAT STAAT IN DE DATA ────────
+   `searchAnalytics.query` met dimensie `page` levert de pagina's waarvoor
+   Google ZOEKDATA heeft: vertoningen, klikken, CTR en positie. Dat is een
+   URL-inventaris en het is NIET de dekkingsrapportage. Een niet-gevonden URL
+   met nul vertoningen staat er dus niet in, en de 7.728 komen hier niet uit.
+   De inventaris draagt daarom `bron: 'API_PRESTATIES'` en een eigen
+   `reden_label`; wie de indexeringsredenen nodig heeft, exporteert nog steeds
+   per reden uit de interface.
+
+   ──────────────────────────── DE SLEUTEL BLIJFT BINNEN ──────────────────────
+   Er wordt nergens een sleutelwaarde afgedrukt of weggeschreven; §18. De
+   uitvoer noemt het dienstaccountDOMEIN en het project, want die staan al in
+   `railway-productie.json`, en verder niets.
 
    HEADERGESTUURD EN WEIGEREND BIJ TWIJFEL
 
@@ -436,12 +471,179 @@ export function leesExport(pad, { reden = null } = {}) {
   };
 }
 
+/* ============================================================================
+   DE API-WEG — DEZELFDE RIJVORM, EEN ANDERE HERKOMST
+   ----------------------------------------------------------------------------
+   Deze functie levert EXACT dezelfde uitkomstvorm als `leesExport()`, zodat de
+   samenvoeging en het schrijven eronder niet weten waar de rijen vandaan komen.
+   Dat is de hele reden dat zij zo is geschreven: twee ingangen en één weg naar
+   het datacontract, in plaats van twee schrijvers die uit elkaar lopen.
+
+   DE PERIODE IS 480 DAGEN EN DAT IS EEN KEUZE. Search Console bewaart ongeveer
+   16 maanden; een kortere periode levert een KLEINERE inventaris en zou als een
+   gekrompen voorraad lezen. De keuze staat in de uitkomst.
+
+   `volledig` KOMT UIT DE BLADERING EN NIET UIT EEN GEVOEL. `haalAlleRijen()`
+   zet hem pas op true als de API minder rijen gaf dan gevraagd; anders heet de
+   telling ONDERGRENS, net als bij een afgekapte CSV.
+   ========================================================================== */
+export const API_DAGEN_STANDAARD = 480;
+
+export async function haalViaApi({
+  dagen = API_DAGEN_STANDAARD, property = null, omgeving = process.env, fetchImpl = fetch,
+} = {}) {
+  /* GELEEND EN NIET NAGEBOUWD. De ondertekening, de bladering en de
+     vormcontrole staan in scripts/seo/analytics/gsc-api.mjs; een tweede
+     JWT-ondertekenaar in deze repository is precies wat §1 verbiedt. */
+  const api = await import('./analytics/gsc-api.mjs');
+
+  const da = api.leesDienstaccount({ omgeving });
+  if (!da.ok) return { ok: false, bestand: 'API', weigering: da.waarom, api: true };
+
+  /* DE VORM IS EERST OPGEVRAAGD EN NIET AANGENOMEN, en dat was nodig:
+     `vraagToken()` geeft `{status, token, heeft_token, fout}` en GEEN `ok`.
+     De eerste versie hier las `tk.ok`, dat is `undefined`, en de weigering
+     meldde toen letterlijk "de token-uitgifte weigerde: HTTP 200" — een
+     geslaagde uitgifte die als mislukking las. `heeft_token` is het veld dat
+     deze client zelf aanbiedt, juist om geen tokenwaarde te hoeven lezen. */
+  const tk = await api.vraagToken(da.sleutel, { fetchImpl });
+  if (!tk.heeft_token) {
+    return {
+      ok: false, bestand: 'API', api: true,
+      weigering: `de token-uitgifte gaf geen token: HTTP ${tk.status} — ${tk.fout || 'geen reden gegeven'}`,
+    };
+  }
+
+  /* DE PROPERTY WORDT GEMETEN EN NIET AANGENOMEN. Staat er één property en is
+     er geen keuze meegegeven, dan is die het; staan er meer, dan moet de
+     aanroeper kiezen — een willekeurige eerste nemen zou een inventaris van een
+     ander domein kunnen opleveren. */
+  const pr = await api.vraagProperties({ token: tk.token, fetchImpl });
+  if (!pr.ok) {
+    return {
+      ok: false, bestand: 'API', api: true,
+      weigering: `de propertylijst weigerde: HTTP ${pr.status} — ${pr.fout || 'geen reden gegeven'}`,
+    };
+  }
+  const beschikbaar = (pr.properties || []).map((p) => p.property || p.siteUrl).filter(Boolean);
+  const gevraagd = property || String(omgeving.INTEL_GSC_SITE_URL ?? '').trim() || null;
+  let gekozen = null;
+  if (gevraagd) {
+    gekozen = beschikbaar.find((p) => p === gevraagd) || null;
+    if (!gekozen) {
+      return {
+        ok: false, bestand: 'API', api: true,
+        weigering: `'${gevraagd}' staat niet in de ${beschikbaar.length} property('s) waar dit `
+          + `dienstaccount recht op heeft: ${beschikbaar.join(', ') || 'geen'}`,
+      };
+    }
+  } else if (beschikbaar.length === 1) {
+    [gekozen] = beschikbaar;
+  } else {
+    return {
+      ok: false, bestand: 'API', api: true,
+      weigering: `er zijn ${beschikbaar.length} property('s) en geen keuze meegegeven; geef `
+        + `--property. Beschikbaar: ${beschikbaar.join(', ') || 'geen'}`,
+    };
+  }
+
+  /* NOG EEN VORM DIE IS OPGEVRAAGD IN PLAATS VAN AANGENOMEN: `periode()` geeft
+     `startDate`/`endDate` en niet `start`/`eind`. Met de verkeerde namen gaf
+     de API "startDate field is required." — een duidelijke weigering, maar wel
+     een die een ronde kost. */
+  const p = api.periode({ dagen });
+  const uit = await api.haalAlleRijen({
+    token: tk.token, property: gekozen, startDate: p.startDate, endDate: p.endDate,
+    dimensions: ['page'], fetchImpl,
+  });
+  if (!uit.ok) {
+    return {
+      ok: false, bestand: 'API', api: true,
+      weigering: `searchAnalytics.query weigerde: ${uit.waarom || 'geen reden gegeven'}`,
+    };
+  }
+
+  const urls = [];
+  const geweigerd = [];
+  const gezien = new Map();
+  for (const [i, rij] of uit.rijen.entries()) {
+    const ruw = Array.isArray(rij.keys) ? rij.keys[0] : null;
+    const n = normaliseerUrl(ruw);
+    if (!n.ok) { geweigerd.push({ regel: i + 1, bestand: 'API', ruw, fout: n.fout }); continue; }
+    if (gezien.has(n.url)) { gezien.set(n.url, gezien.get(n.url) + 1); continue; }
+    gezien.set(n.url, 1);
+    urls.push({
+      url: n.url,
+      ruwe_url: n.ruwe_url,
+      pad: n.pad,
+      query: n.query,
+      buiten_hoofdhost: n.buiten_hoofdhost,
+      had_afsluitende_streep: n.had_afsluitende_streep,
+      had_html_extensie: n.had_html_extensie,
+      /* GEEN INDEXERINGSREDEN, en die staat er met zoveel woorden bij. De API
+         levert zoekdata en geen dekkingsrapportage; hier een reden invullen zou
+         een verzonnen feit zijn. */
+      reden: GEEN_REDEN,
+      staat: 'ONBEKEND',
+      laatst_gecrawld: 'ONBEKEND',
+      klikken: Number.isFinite(rij.clicks) ? rij.clicks : null,
+      vertoningen: Number.isFinite(rij.impressions) ? rij.impressions : null,
+      ctr: Number.isFinite(rij.ctr) ? rij.ctr : null,
+      positie: Number.isFinite(rij.position) ? rij.position : null,
+      bronbestand: 'API',
+      bronprofiel: 'api-prestaties',
+    });
+  }
+
+  return {
+    ok: true,
+    bestand: 'API',
+    api: true,
+    profiel: 'api-prestaties',
+    scheiding: 'n.v.t.',
+    kopregel: 'searchAnalytics.query · dimensions=[page]',
+    gevonden_kolommen: {
+      url: 'keys[0]', klikken: 'clicks', vertoningen: 'impressions', ctr: 'ctr', positie: 'position',
+    },
+    rijen_in_bestand: uit.rijen.length,
+    urls,
+    dubbel: uit.rijen.length - urls.length - geweigerd.length,
+    geweigerd,
+    reden_meegegeven: null,
+    /* DE HERKOMST, en zij gaat mee naar het datacontract. Geen sleutelwaarde:
+       alleen het project en het domein van het dienstaccount, die al in
+       data/infrastructuur/railway-productie.json staan. */
+    api_herkomst: {
+      property: gekozen,
+      properties_beschikbaar: beschikbaar,
+      periode: {
+        start: p.startDate, eind: p.endDate, dagen,
+        eindverschuiving_dagen: api.EINDVERSCHUIVING_DAGEN,
+      },
+      vragen: uit.vragen,
+      volledig: uit.volledig,
+      waarom_niet_volledig: uit.waarom,
+      aggregatie: uit.aggregatie,
+      dienstaccount_project: da.project,
+      dienstaccount_domein: da.domein,
+      rijgrens_per_vraag: api.RIJGRENS_PER_VRAAG,
+      geleend_van: 'scripts/seo/analytics/gsc-api.mjs',
+    },
+  };
+}
+
 /* ================================================================== CLI === */
 function argumenten(argv) {
-  const uit = { bestanden: [], reden: null, totaal: null, voegToe: false, doel: STANDAARD_DOEL, droog: false, hulp: false };
+  const uit = {
+    bestanden: [], reden: null, totaal: null, voegToe: false, doel: STANDAARD_DOEL,
+    droog: false, hulp: false, api: false, dagen: API_DAGEN_STANDAARD, property: null,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--help' || a === '-h') uit.hulp = true;
+    else if (a === '--api') uit.api = true;
+    else if (a === '--dagen') uit.dagen = geheelGetal(argv[++i]) ?? API_DAGEN_STANDAARD;
+    else if (a === '--property') uit.property = argv[++i] ?? null;
     else if (a === '--reden') uit.reden = argv[++i] ?? null;
     else if (a === '--totaal') uit.totaal = geheelGetal(argv[++i]);
     else if (a === '--voeg-toe') uit.voegToe = true;
@@ -477,9 +679,9 @@ HERKENDE EXPORTS`);
   console.log('\nZie docs/seo-historische-urls.md voor hoe je de export maakt.');
 }
 
-function main() {
+async function main() {
   const opt = argumenten(process.argv.slice(2));
-  if (opt.hulp || !opt.bestanden.length) { hulp(); process.exit(opt.hulp ? 0 : 2); }
+  if (opt.hulp || (!opt.bestanden.length && !opt.api)) { hulp(); process.exit(opt.hulp ? 0 : 2); }
   if (opt.onbekendeOptie) { console.error(`onbekende optie: ${opt.onbekendeOptie}`); hulp(); process.exit(2); }
 
   for (const b of opt.bestanden) {
@@ -491,7 +693,12 @@ function main() {
     process.exit(2);
   }
 
-  const uitkomsten = opt.bestanden.map((b) => leesExport(b, { reden: opt.reden }));
+  const uitkomsten = [
+    ...(opt.api
+      ? [await haalViaApi({ dagen: opt.dagen, property: opt.property })]
+      : []),
+    ...opt.bestanden.map((b) => leesExport(b, { reden: opt.reden })),
+  ];
   const geweigerdeBestanden = uitkomsten.filter((u) => !u.ok);
 
   console.log('='.repeat(78));
@@ -515,7 +722,7 @@ function main() {
     }
   }
   if (geweigerdeBestanden.length) {
-    console.error(`\n${geweigerdeBestanden.length} van de ${opt.bestanden.length} bestand(en) geweigerd. Er is niets geschreven.`);
+    console.error(`\n${geweigerdeBestanden.length} van de ${uitkomsten.length} ingang(en) geweigerd. Er is niets geschreven.`);
     process.exit(2);
   }
 
@@ -553,7 +760,24 @@ function main() {
      gezaghebbend totaal meegaf EN wij precies zoveel rijen hebben. Zodra een
      enkele reden op de grens van 1.000 zit, is het geheel ook afgekapt. */
   const raaktGrens = Object.values(perReden).some((n) => n >= GSC_AFKAPGRENS);
-  const afgekapt = raaktGrens || opt.totaal === null || urls.length < opt.totaal;
+  /* ==========================================================================
+     DE API-WEG WORDT NIET OP DE CSV-AFKAPGRENS GEMETEN
+     --------------------------------------------------------------------------
+     `GSC_AFKAPGRENS` is 1.000 en dat is de grens van de INTERFACE-export per
+     reden. `searchAnalytics.query` kent die grens niet: hij levert tot
+     25.000 rijen per vraag en `haalAlleRijen()` bladert door tot de API minder
+     geeft dan gevraagd. De vraag "is deze inventaris afgekapt" heeft dus langs
+     de API een ANDER antwoord, en dat antwoord is gemeten: `volledig`.
+
+     De CSV-regel blijft onveranderd staan. Komen er rijen van beide ingangen,
+     dan geldt de strengste: afgekapt zodra één van de twee dat is.
+     ====================================================================== */
+  const apiRij = uitkomsten.find((u) => u.api) || null;
+  const csvRijen = uitkomsten.filter((u) => !u.api);
+  const csvAfgekapt = csvRijen.length > 0
+    && (raaktGrens || opt.totaal === null || urls.length < opt.totaal);
+  const apiAfgekapt = apiRij ? apiRij.api_herkomst.volledig !== true : false;
+  const afgekapt = apiRij && !csvRijen.length ? apiAfgekapt : (csvAfgekapt || apiAfgekapt);
   const dekking = opt.totaal ? Math.round((urls.length / opt.totaal) * 1000) / 10 : null;
 
   const inventaris = {
@@ -561,17 +785,37 @@ function main() {
     _toelichting:
       'Genormaliseerde Search Console-export, geschreven door scripts/seo/gsc-import.mjs. Niet met de hand wijzigen: een volgende import overschrijft deze sleutel. De rest van dit bestand blijft daarbij ongemoeid.',
     _ingelezen_op: new Date().toISOString().slice(0, 10),
+    bron: apiRij && !csvRijen.length ? 'API_PRESTATIES' : (apiRij ? 'API_PRESTATIES + CSV' : 'CSV'),
+    ...(apiRij ? { api_herkomst: apiRij.api_herkomst } : {}),
+    /* WAT DEZE INVENTARIS NIET IS, en dat hoort in de data en niet alleen in
+       een toelichting: de API levert zoekdata en geen dekkingsrapportage. */
+    ...(apiRij ? {
+      wat_dit_niet_is:
+        'de API-weg levert de pagina\'s waarvoor Google ZOEKDATA heeft (vertoningen, klikken, '
+        + 'CTR, positie) en NIET de dekkingsrapportage. Een niet-gevonden URL zonder vertoningen '
+        + 'staat hier dus niet in, en de 7.728 uit rapportcijfers_eigenaar komen hier niet uit. '
+        + 'Voor de indexeringsredenen is nog steeds een export per reden uit de interface nodig; '
+        + 'die weg staat onverkort in dit script.',
+    } : {}),
     afgekapt,
     telling_label: afgekapt ? 'ONDERGRENS' : 'VOLLEDIG',
-    reden_label: afgekapt
-      ? `Search Console exporteert maximaal ${GSC_AFKAPGRENS} voorbeeld-URL's per reden. ${raaktGrens ? 'Minstens een reden raakt die grens, dus er zijn URL\'s die niet in de export staan. ' : ''}${opt.totaal === null ? 'Er is geen gezaghebbend totaal meegegeven (--totaal), dus is niet vast te stellen hoe groot het deel is dat ontbreekt. ' : `Gezaghebbend totaal ${opt.totaal}, ingelezen ${urls.length}. `}Elke telling uit deze inventaris is daarom een ONDERGRENS.`
-      : `Het aantal ingelezen URL's (${urls.length}) is gelijk aan het gezaghebbende totaal (${opt.totaal}) en geen enkele reden raakt de afkapgrens van ${GSC_AFKAPGRENS}. Deze inventaris is volledig voor de meegegeven redenen.`,
+    reden_label: apiRij && !csvRijen.length
+      ? (apiAfgekapt
+        ? `De API gaf na ${apiRij.api_herkomst.vragen} vraag/vragen nog volle pagina's; de telling `
+          + `is een ONDERGRENS. ${apiRij.api_herkomst.waarom_niet_volledig || ''}`.trim()
+        : `De bladering is afgerond: ${apiRij.api_herkomst.vragen} vraag/vragen en de laatste gaf `
+          + `minder dan de rijgrens van ${apiRij.api_herkomst.rijgrens_per_vraag}. Deze inventaris `
+          + `is volledig VOOR DE PERIODE ${apiRij.api_herkomst.periode.start} tot `
+          + `${apiRij.api_herkomst.periode.eind} en voor pagina's met zoekdata.`)
+      : (afgekapt
+        ? `Search Console exporteert maximaal ${GSC_AFKAPGRENS} voorbeeld-URL's per reden. ${raaktGrens ? 'Minstens een reden raakt die grens, dus er zijn URL\'s die niet in de export staan. ' : ''}${opt.totaal === null ? 'Er is geen gezaghebbend totaal meegegeven (--totaal), dus is niet vast te stellen hoe groot het deel is dat ontbreekt. ' : `Gezaghebbend totaal ${opt.totaal}, ingelezen ${urls.length}. `}Elke telling uit deze inventaris is daarom een ONDERGRENS.`
+        : `Het aantal ingelezen URL's (${urls.length}) is gelijk aan het gezaghebbende totaal (${opt.totaal}) en geen enkele reden raakt de afkapgrens van ${GSC_AFKAPGRENS}. Deze inventaris is volledig voor de meegegeven redenen.`),
     gezaghebbend_totaal: opt.totaal,
     dekking_procent: dekking,
     aantal_urls: urls.length,
     per_reden: perReden,
     ingelezen: uitkomsten.map((u) => ({
-      bestand: basename(u.bestand),
+      bestand: u.api ? 'API' : basename(u.bestand),
       profiel: u.profiel,
       scheidingsteken: u.scheiding,
       kopregel: u.kopregel,
@@ -588,7 +832,16 @@ function main() {
   };
 
   for (const u of uitkomsten) {
-    console.log(`\nINGELEZEN  ${basename(u.bestand)}`);
+    console.log(`\nINGELEZEN  ${u.api ? 'API · searchAnalytics.query' : basename(u.bestand)}`);
+    if (u.api) {
+      const h = u.api_herkomst;
+      console.log(`  property           ${h.property}`);
+      console.log(`  periode            ${h.periode.start} … ${h.periode.eind} (${h.periode.dagen} dagen, `
+        + `eind ${h.periode.eindverschuiving_dagen} dagen terug)`);
+      console.log(`  bladering          ${h.vragen} vraag/vragen · volledig ${h.volledig}`);
+      console.log(`  dienstaccount      project ${h.dienstaccount_project} · domein ${h.dienstaccount_domein}`);
+      console.log(`  client             ${h.geleend_van}`);
+    }
     console.log(`  profiel            ${u.profiel}`);
     console.log(`  scheidingsteken    ${u.scheiding}`);
     console.log(`  kopregel           ${u.kopregel}`);
@@ -624,4 +877,4 @@ function main() {
   process.exit(0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

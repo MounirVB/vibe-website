@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 import * as SAM from '../samenstelling.mjs';
 import { voegProfielenSamen } from '../profiel.mjs';
 import { STANDAARDMAP } from '../opslag.mjs';
+import { SOORTEN_FC14 } from '../../gebieden/stelsels.mjs';
 
 const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const lees = (...p) => JSON.parse(readFileSync(join(WORTEL, ...p), 'utf8'));
@@ -270,14 +271,35 @@ describe('wat NIET samen te stellen is, draagt een reden met een soort', () => {
   });
 
   test('dekking14 meet tegen de TIEN van §14 en niet tegen de tabel', () => {
+    /* ─────────────────── GEEN AANTAL EN GEEN LIJST GEPIND ───────────────────
+       HIER STOND `deepEqual(d.met_profiel.sort(), ['gemeente','netgebied',
+       'provincie'])` MET `soorten_met_profiel === 3` en een vast aantal per
+       soort. Die vorm hield op 6 december 2026 de reparatie tegen die zij moest
+       bewaken: zodra er wijkprofielen bij kwamen — precies wat DATA-02 vraagt —
+       werd deze toets rood op een voorraad die GROTER was geworden.
+
+       WAT ER TE BEWAKEN IS, is de EIGENSCHAP: de dekking wordt tegen de tien
+       soorten van §14 gemeten, `land` hoort er niet bij, elke soort met
+       profielen is er één van de tien, en de telling klopt met de inhoud van
+       `per_soort`. De aantallen worden AFGEDRUKT. */
     const d = SAM.dekking14({ wortel: profielmap });
+    assert.equal(d.soorten_gevraagd, SOORTEN_FC14.length);
     assert.equal(d.soorten_gevraagd, 10);
     assert.ok(!Object.keys(d.per_soort).includes('land'), '`land` staat niet in §14');
-    assert.deepEqual(d.met_profiel.sort(), ['gemeente', 'netgebied', 'provincie']);
-    assert.equal(d.soorten_met_profiel, 3);
-    assert.equal(d.per_soort.gemeente.profielen, 342);
-    assert.equal(d.per_soort.provincie.profielen, 12);
-    assert.equal(d.per_soort.netgebied.profielen, 4);
+
+    /* elke soort met een profiel is een soort van §14 */
+    for (const s of d.met_profiel) {
+      assert.ok(SOORTEN_FC14.includes(s), `'${s}' draagt profielen en staat niet in §14`);
+    }
+    /* en de telling is geen los getal maar de uitkomst van de tabel zelf */
+    const uitTabel = Object.entries(d.per_soort).filter(([, r]) => r.profielen > 0).map(([s]) => s);
+    assert.deepEqual([...d.met_profiel].sort(), uitTabel.sort());
+    assert.equal(d.soorten_met_profiel, uitTabel.length);
+    assert.ok(d.soorten_met_profiel > 0, 'er staan profielen op schijf en de dekking is nul');
+
+    console.log(`      §14-dekking ${d.soorten_met_profiel}/${d.soorten_gevraagd}: `
+      + Object.entries(d.per_soort).filter(([, r]) => r.profielen > 0)
+        .map(([s, r]) => `${s} ${r.profielen}`).join(', '));
   });
 
   test('een lege profielmap geeft nul en niet een worp', () => {

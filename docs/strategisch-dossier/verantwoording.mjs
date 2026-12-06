@@ -119,6 +119,7 @@ import { NAMETING, SONDESOORTEN_EXTRA, UITKOMSTEN as NAMETINGUITKOMSTEN } from '
 import {
   HERCLASSIFICATIE, SONDE_ERBIJ, BELEGD_BIJ_OPLEVERING, EINDSTANDEN_11,
   SONDESOORTEN_EXTRA_11, isEindstand, grondVanOpheffing,
+  BUITEN_DE_OVERDRACHT_MET_REDEN,
 } from './gaten/reconciliatie.mjs';
 /* De matrix wordt hier UITSLUITEND GELEZEN, voor de vraag welk requirement geen
    gat draagt. Deze module verzet geen status; de toets bewijst dat door op de
@@ -1488,9 +1489,21 @@ export function controleer(regels) {
     /* OPENSTAAND WERK — een uitslag, geen veroudering; staat NIET in FOUTLIJSTEN. */
     openstaand_werk: openstaandWerkRegels.map((r) => `${r.gat} (${r.klasse})`
       + `${r.voormalig_pakket ? ` — lag bij ${r.voormalig_pakket}` : ''}`),
+    /* DEZELFDE UITZONDERING ALS AAN DE ANDERE KANT, en zij komt uit dezelfde
+       lijst: `BUITEN_DE_OVERDRACHT_MET_REDEN` in reconciliatie.mjs. §11 staat
+       ZELF_UITVOERBAAR_OPEN niet toe als eindstand, en die klasse is breder dan
+       de 47 overdrachten — dus moet een gat dat nooit is overgedragen maar wél
+       op die klasse stond, ook op een van de vier kunnen landen. Een id dat
+       NIET in die lijst staat, maakt deze verantwoording nog steeds VEROUDERD;
+       de controle is dus niet verzwakt maar van een aanmeldplicht voorzien. */
     buiten_de_overdracht: regels
-      .filter((r) => HERCLASSIFICATIE[r.gat] && !BELEGD_BIJ_OPLEVERING.includes(r.gat))
+      .filter((r) => HERCLASSIFICATIE[r.gat]
+        && !BELEGD_BIJ_OPLEVERING.includes(r.gat)
+        && !Object.hasOwn(BUITEN_DE_OVERDRACHT_MET_REDEN, r.gat))
       .map((r) => `${r.gat} is op §11 geherclassificeerd en stond niet op de overdracht`),
+    buiten_de_overdracht_aangemeld: regels
+      .filter((r) => Object.hasOwn(BUITEN_DE_OVERDRACHT_MET_REDEN, r.gat))
+      .map((r) => `${r.gat}: ${BUITEN_DE_OVERDRACHT_MET_REDEN[r.gat]}`),
     tegenstrijdig: tegenstrijdig.map((r) => `${r.gat} (${r.klasse}): sonde zegt ${r.sonde_uitslag}`),
     zonder_bewijs: zonderBewijs.map((r) => `${r.gat} (${r.klasse})`),
     onbekend_pakket: onbekendPakket.map((r) => `${r.gat} → ${r.pakket}`),

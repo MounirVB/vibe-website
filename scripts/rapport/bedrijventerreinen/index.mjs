@@ -90,6 +90,9 @@ import { RECHTEN, STATUS } from '../bronnen.mjs';
 import { NETVLAK, toetsGeenAansluituitspraak, GELDT_NIET_VOOR } from '../capaciteit/model.mjs';
 import { uitIbisTerrein } from '../gebieden/entiteiten.mjs';
 import { maakGebiedsprofiel } from '../gebiedsprofielen/profiel.mjs';
+/* Het OBJECTkansenregister. Zie `keurKansbrug()` onderaan dit bestand voor
+   waarom de import deze richting op gaat en niet de andere. */
+import { REGEL as OBJECTREGEL } from '../kansen/regels.mjs';
 
 import {
   BRONNAAM, ROUTE, KENMERKENPAD, BEWIJSPAD, IMPORTCONTRACT, ATTRIBUTEN, VALLEN,
@@ -1063,4 +1066,165 @@ export function samenvatting(register) {
     },
     herkomst_van_een_overgenomen_waarde: HERKOMSTKLASSE.VASTGESTELD_FEIT,
   };
+}
+
+/* ============================================================================
+   DE BRUG NAAR HET OBJECTKANSENREGISTER
+   ----------------------------------------------------------------------------
+   HET GAT DAT HIER WERD GEDICHT (G-87978fa9). Er stonden TWEE registers over
+   hetzelfde onderwerp die elkaar niet kenden:
+
+     · `KANSREGELS` hierboven — de GEBIEDSkansen van een bedrijventerrein,
+       afgeleid uit IBIS-attributen, met per kans een lijst `oplossingen`;
+     · `REGELS` in `../kansen/regels.mjs` — de OBJECTkansen, met per oplossing
+       de signalen die haar aanwijzen en de vervolggegevens die zij nog vraagt.
+
+   Twee registers die hetzelfde onderwerp beschrijven en elkaar niet kennen,
+   geven twee antwoorden op één vraag. Het scherpste geval stond in de objectkant
+   zelf: de regel `collectief` noemt `parkmanagement` als benodigd gegeven, en
+   `SIGNAAL_VOOR_GEGEVEN.parkmanagement` stond op een LEGE lijst — "dit gegeven
+   hebben wij nooit". Ondertussen staat het gemeten op schijf: IBIS-attribuut
+   PARK_MGT, gemeten over `data/bedrijventerreinen/ibis-kenmerken.json` op
+   840 terreinen JA, 2.304 NEE en 502 zonder waarde.
+
+   ────────────────────────── DE RICHTING VAN DE IMPORT ───────────────────────
+   Dit bestand leest `REGEL` uit de objectkant en niet omgekeerd. `regels.mjs`
+   importeert alleen `./assen.mjs` en `../contracten.mjs`, en die twee staan al
+   in de importgraaf van dít bestand — de brug voegt dus geen kring toe. De
+   andere richting zou `kansen/regels.mjs` aan `bronnen.mjs`,
+   `capaciteit/model.mjs` en de gebiedsprofielenlaag hangen, voor één
+   sleutelcontrole.
+
+   ─────────────────────── EN DE GRENS DIE HIER GELDT ─────────────────────────
+   §28: verzin geen gegevens. Een terreinfeit is een uitspraak over een TERREIN
+   en nooit over een pand: zonder terreingrens — zie `WACHT_OP_DE_TERREINGRENS`
+   — is niet te zeggen op welk terrein een adres ligt. Deze brug levert daarom
+   uitsluitend een GEBIEDSfeit, met `geldt_voor` erbij, en de aanroeper
+   (`engine.mjs`, stap 1c-quater) draait haar alleen bij een gebiedsrapportage
+   over een gemeente. Dat is dezelfde fout die de bedrijvendichtheid heeft
+   gekost: een gemeentelijk getal dat als objectuitspraak ging lezen.
+   ========================================================================== */
+
+/** Waarover een uitkomst van `terreinkansenVoorGemeente()` gaat — en waarover niet. */
+export const TERREINKANSEN_GELDT_NIET_VOOR = Object.freeze([
+  'een individueel pand, perceel of aansluiting binnen een van deze terreinen',
+  'de vraag op WELK van deze terreinen een opgegeven adres ligt — daarvoor is de '
+  + 'terreingrens nodig, en die ontbreekt',
+  'een terrein waarvan het register geen attribuut draagt: dat is NIET GEMETEN en geen nee',
+]);
+
+/**
+ * Elke `oplossingen`-sleutel van KANSREGELS moet in het objectkansenregister
+ * bestaan.
+ *
+ * DIT IS DE VERBINDING ALS EIGENSCHAP EN NIET ALS AANTAL. Er wordt geen aantal
+ * kansregels en geen aantal oplossingen vastgepind: de controle is dat de twee
+ * registers DEZELFDE woordenlijst gebruiken. Zet iemand een kansregel op
+ * `oplossingen: ['warmtenet']` terwijl de objectkant die oplossing niet kent,
+ * dan is dat hier een bevinding in plaats van een kans die verderop stil
+ * verdampt.
+ *
+ * @param {Map} [objectregister] standaard `REGEL` uit ../kansen/regels.mjs
+ * @returns {{ok:boolean, bevindingen:string[], oplossingen:string[]}}
+ */
+export function keurKansbrug(objectregister = OBJECTREGEL) {
+  const bevindingen = [];
+  const genoemd = new Set();
+  for (const regel of KANSREGELS) {
+    for (const o of regel.oplossingen || []) {
+      genoemd.add(o);
+      if (!objectregister.has(o)) {
+        bevindingen.push(
+          `kansregel '${regel.sleutel}' hangt aan oplossing '${o}', en die staat niet in het `
+          + 'objectkansenregister (REGELS in kansen/regels.mjs). Daarmee kan de gebiedskans nooit '
+          + 'bij een objectoplossing landen.',
+        );
+      }
+    }
+    if (!regel.oplossingen?.length) {
+      bevindingen.push(`kansregel '${regel.sleutel}' noemt geen enkele oplossing en kan dus nergens landen`);
+    }
+  }
+  return { ok: bevindingen.length === 0, bevindingen, oplossingen: [...genoemd].sort() };
+}
+
+/**
+ * De collectieve kansen van ALLE terreinen van één gemeente, bij elkaar.
+ *
+ * Per kansregel: op hoeveel terreinen van deze gemeente zij geldt, en bij welke
+ * oplossingen zij hoort. Plus de parkmanagementstand, DRIETALLIG — `ja`, `nee`
+ * en `niet_gemeten` zijn drie verschillende antwoorden, en het derde is er in
+ * 502 van de 3.646 terreinen.
+ *
+ * Geen netwerk, geen bestandslezing: het register komt van de aanroeper.
+ *
+ * @param {string|number} gemeentecode
+ * @param {{register:object, gemeentenaam?:string}} opties
+ */
+export function terreinkansenVoorGemeente(gemeentecode, { register, gemeentenaam = null } = {}) {
+  if (!register?.ok) {
+    return { ok: false, waarom: register?.waarom || 'er is geen bruikbaar terreinregister meegegeven' };
+  }
+  const code = String(gemeentecode ?? '').trim().padStart(4, '0');
+  const rijen = terreinenVoorGemeente(code, { register });
+  const terugval = register.soort === REGISTERSOORT.BEWIJS_TERUGVAL;
+
+  /* DE TERUGVAL DRAAGT DE ATTRIBUTEN NIET, en dat is een eigen uitkomst. Zonder
+     PARK_MGT, VEROUDERD en VOL is geen enkele kansregel te BEOORDELEN; dan is
+     'geen kans' een leesfout en niet een meting. */
+  if (terugval) {
+    return {
+      ok: false,
+      gemeentecode: code,
+      gemeentenaam,
+      terreinen: rijen.length,
+      registersoort: register.soort,
+      waarom:
+        `het register draait op de terugval (${register.pad}) en die draagt de attributen van de `
+        + 'kansregels niet: ' + register.mist_attributen.join(', ') + '. '
+        + (register.waarom_terugval || 'Draai `node scripts/rapport/bedrijventerreinen/haal.mjs`.'),
+    };
+  }
+
+  const telling = { ja: 0, nee: 0, niet_gemeten: 0 };
+  for (const r of rijen) {
+    if (r.parkmanagement === true) telling.ja += 1;
+    else if (r.parkmanagement === false) telling.nee += 1;
+    else telling.niet_gemeten += 1;
+  }
+
+  const kansen = [];
+  for (const regel of KANSREGELS) {
+    const treffers = rijen.filter((r) => regel.geldt(r));
+    if (!treffers.length) continue;
+    kansen.push(Object.freeze({
+      sleutel: regel.sleutel,
+      wat: regel.wat,
+      terreinen: treffers.length,
+      namen: Object.freeze(treffers.map((r) => r.naam).filter(Boolean).slice(0, 8)),
+      oplossingen: Object.freeze([...regel.oplossingen]),
+    }));
+  }
+
+  return Object.freeze({
+    ok: true,
+    geldt_voor: 'DE BEDRIJVENTERREINEN VAN DEZE GEMEENTE',
+    geldt_niet_voor: TERREINKANSEN_GELDT_NIET_VOOR,
+    gemeentecode: code,
+    gemeentenaam,
+    registersoort: register.soort,
+    register_pad: register.pad,
+    bron: register.bron,
+    bron_url: register.bron_url,
+    bron_datum: register.bron_datum,
+    licentie: register.licentie,
+    credit: register.credit,
+    terreinen: rijen.length,
+    parkmanagement: Object.freeze(telling),
+    kansen: Object.freeze(kansen),
+    /* De oplossingen waar deze gemeente via haar terreinen op uitkomt. Dit is
+       het veld dat de objectkant leest; hij staat hier en niet daar, zodat de
+       afleiding bij de kansregels blijft. */
+    oplossingen: Object.freeze([...new Set(kansen.flatMap((k) => k.oplossingen))].sort()),
+  });
 }

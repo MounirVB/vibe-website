@@ -249,14 +249,42 @@ describe('2 · een bron die niemand gebruikt wordt gemeld', () => {
       + '[\'wetten_overheid\'] toen koop_sru een afnemer kreeg. Komt er een bij of valt er een weg, '
       + 'dan is dat een verschuiving die iemand hoort te zien — en de richting zegt of het goed of '
       + 'slecht nieuws is.');
-    assert.equal(s.bronnen_ongebruikt, 12,
-      `gemeten ${s.bronnen_ongebruikt} ongebruikte bronnen; was 13 tot het subsidieregister koop_sru `
-      + 'ging noemen, en 14 tot de bedrijventerreinenlaag ibis ging lezen');
-    /* De som hard + met voorbehoud wordt al gepind in '13 bronnen hangen
-       nergens'; die bewering staat hier met opzet niet een tweede keer. */
-    assert.equal(s.bronnen_ongebruikt_hard, 11,
-      'een bron die van HARD ongebruikt naar ongebruikt-met-voorbehoud gaat, is beter vastgelegd en '
-      + 'niet slechter aangesloten');
+    /* ======================================================================
+       DE VIERDE VERSCHUIVING, 6 DECEMBER 2026 (G-13e0d5a5), EN ZIJ IS DE
+       VOLGENDE STAP IN DEZELFDE RICHTING. `ep_online` is uit de HARDE lijst
+       gevallen omdat hij een ADAPTER heeft gekregen:
+       `scripts/rapport/adapters/ep-online.mjs`, met de licentiepoort vóór de
+       opvraging. De bron is daarmee niet geOPEND — de sleutel en de
+       RVO-toestemming ontbreken nog, en `energielabel()` geeft GEWEIGERD
+       zonder één verzoek te doen — maar hij hangt niet langer NERGENS, en dat
+       is precies wat deze lijst meet.
+
+       `bronnen_ongebruikt` ging van 12 naar 11 en `..._hard` van 11 naar 10.
+
+       DE PIN STAAT NU OP DE NAMEN EN NIET OP EEN GETAL, en dat is in deze
+       ronde geleerd. Met `=== 11` vertelde de rode toets alleen DAT er iets was
+       verschoven; met de lijst erbij vertelt zij WELKE bron is bewogen, en dat
+       is het verschil tussen een getal bijstellen en een verschuiving lezen.
+       De richting blijft dezelfde: een bron die uit deze lijst valt omdat hij
+       een afnemer of een adapter krijgt, is goed nieuws; een bron die erbij
+       komt, is een afnemer die is weggevallen.
+       ====================================================================== */
+    const hard = [...GRAAF.bronnen.values()]
+      .filter((b) => b.ongebruikt && !(b.register_modules.length || b.ambigu_toegerekend.length))
+      .map((b) => b.bron)
+      .sort();
+    assert.deepEqual(hard, [
+      'ahn', 'dso_ozon', 'enexis_opendata', 'esri_featureservers', 'gsc', 'kvk', 'ndw',
+      'tenderned', 'tennet', 'verrijkte_bag_utiliteit',
+    ], `gemeten: ${JSON.stringify(hard)}. Valt er een naam weg, dan heeft die bron een afnemer of `
+      + 'een adapter gekregen — goed nieuws, verschuif de lijst. Komt er een naam bij, dan is een '
+      + 'afnemer weggevallen en is dat een bevinding. `ep_online` stond hier tot 6 december 2026 '
+      + 'en viel eruit toen adapters/ep-online.mjs er kwam.');
+    /* De telling leest de lijst terug en pint dus niets apart; zonder deze
+       regel zou `samenvatting()` een ander getal kunnen geven dan de lijst
+       hierboven, en dan meten twee plekken hetzelfde verschillend. */
+    assert.equal(s.bronnen_ongebruikt_hard, hard.length);
+    assert.equal(s.bronnen_ongebruikt, hard.length + s.bronnen_ongebruikt_met_voorbehoud.length);
   });
 
   test('een bron zonder voorbehoud houdt de kale MELDING — anders zegt AANDACHT niets', () => {

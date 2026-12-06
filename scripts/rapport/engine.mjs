@@ -42,6 +42,14 @@ import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module
 import { maakGebied } from './gebieden/entiteiten.mjs';
 import { lees as leesProfiel } from './gebiedsprofielen/opslag.mjs';
 import { voorRapportage } from './gebiedsprofielen/profiel.mjs';
+/* DE EP-ONLINE-ADAPTER. Hij doet zonder RVO-toestemming geen enkel verzoek: de
+   licentiepoort staat vóór de opvraging. Zie adapters/ep-online.mjs. */
+import { energielabel as epOnlineLabel } from './adapters/ep-online.mjs';
+/* DE BRUG NAAR DE GEBIEDSKANSEN VAN BEDRIJVENTERREINEN. Beide synchroon en
+   zonder netwerk; zie `terreinkansen()` hieronder. */
+import {
+  laadTerreinregister, terreinkansenVoorGemeente,
+} from './bedrijventerreinen/index.mjs';
 import { VASTGOEDTYPEN, AANVRAAGVELDEN } from './contracten.mjs';
 import { witteLijst } from '../witte-lijst.mjs';
 import { bepaalToerekening } from './toerekening.mjs';
@@ -476,6 +484,88 @@ async function vulPortefeuilleCongestie(feiten, bestanden) {
   };
 }
 
+/* ============================================================================
+   HET TERREINFEIT — DE BRUG TUSSEN DE TWEE KANSENREGISTERS (G-87978fa9)
+   ----------------------------------------------------------------------------
+   WAAROM DIT HIER STAAT. De gebiedskansen van bedrijventerreinen
+   (`KANSREGELS` in bedrijventerreinen/index.mjs) en de objectkansen (`REGELS`
+   in kansen/regels.mjs) waren twee registers over hetzelfde onderwerp die
+   elkaar niet kenden. De objectregel `collectief` noemt `parkmanagement` als
+   benodigd gegeven en de objectkant stond op "dit gegeven hebben wij nooit",
+   terwijl het gemeten op schijf staat: IBIS-attribuut PARK_MGT.
+
+   HET LANDT IN `feiten` EN NIET ALLEEN IN DE CONTEXT, om dezelfde reden als de
+   niveau-2-gegevens hierboven: `dataversie()` hasht de feitensleutels, dus een
+   vernieuwd terreinregister hoort een ander rapportnummer te geven.
+
+   DRIE UITKOMSTEN, EN DE DERDE IS DE REDEN DAT DEZE FUNCTIE BESTAAT:
+
+     GEMETEN   een gebiedsrapportage over een GEMEENTE: het register is op
+               gemeentecode gesleuteld, dus de vraag past bij de sleutel.
+     ONBEKEND  een gebiedsrapportage over een wijk, buurt of woonplaats. Het
+               register kent geen wijkcode en er is geen terreingrens om mee af
+               te snijden, dus de gemeentelijke terreinen zijn NIET de
+               terreinen van die wijk. Een gemeentegetal onder een wijkkop is
+               precies de fout die de bedrijvendichtheid heeft gekost.
+     ONBEKEND  geen register, of het register op zijn terugval — dan dragen de
+               rijen de attributen van de kansregels niet.
+
+   BIJ EEN OBJECTRAPPORTAGE WORDT DEZE FUNCTIE NIET AANGEROEPEN. Zonder
+   terreingrens is niet te zeggen op welk terrein een adres ligt; zie
+   `WACHT_OP_DE_TERREINGRENS`. Een terreinfeit bij een pand zou een
+   gebiedsuitspraak over dat pand doen, en §28 verbiedt dat met zoveel woorden.
+   ========================================================================== */
+export const TERREINKANSEN = 'bedrijventerreinkansen';
+
+function terreinkansen(feiten, gem) {
+  const soort = feiten.gebiedsonderwerp?.soort || null;
+  const bron = 'IBIS Bedrijventerreinen (Interprovinciaal Overleg)';
+  if (!gem?.gemeentecode) {
+    return {
+      status: B.STATUS.ONBEKEND, waarde: null, bron,
+      waarom: 'er is geen gemeentecode, en het terreinregister is op gemeentecode gesleuteld',
+    };
+  }
+  /* `null` hoort hier bij GEMETEN: een gebiedsrapportage waarvan het onderwerp
+     niet is vastgesteld, is eerder al geblokkeerd; staat er geen onderwerp maar
+     wél een gemeente, dan is de gemeente het onderwerp. */
+  if (soort !== null && soort !== 'gemeente') {
+    return {
+      status: B.STATUS.ONBEKEND, waarde: null, bron,
+      waarom:
+        `deze rapportage gaat over ${soort} ${feiten.gebiedsonderwerp?.code || ''}`.trim()
+        + ', en het terreinregister is op gemeentecode gesleuteld. Welke terreinen binnen deze '
+        + 'grens liggen, is pas te zeggen met de terreingrens, en die ontbreekt — zie '
+        + 'WACHT_OP_DE_TERREINGRENS in bedrijventerreinen/index.mjs.',
+      wat_dit_niet_betekent:
+        'dit is GEEN uitspraak dat er in dit gebied geen bedrijventerrein ligt. Er is niets gemeten.',
+    };
+  }
+  let register;
+  try {
+    register = laadTerreinregister();
+  } catch (e) {
+    return {
+      status: B.STATUS.FOUT, waarde: null, bron,
+      waarom: `het terreinregister is niet te lezen: ${e.message}`,
+    };
+  }
+  const uit = terreinkansenVoorGemeente(gem.gemeentecode, {
+    register, gemeentenaam: gem.naam || null,
+  });
+  if (!uit.ok) {
+    return { status: B.STATUS.ONBEKEND, waarde: null, bron, waarom: uit.waarom };
+  }
+  return {
+    status: B.STATUS.GEMETEN,
+    waarde: uit,
+    bron: uit.bron || bron,
+    bron_url: uit.bron_url || null,
+    opgehaald: uit.bron_datum || null,
+    herkomst: B.HERKOMST.VASTGESTELD_FEIT,
+  };
+}
+
 export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
   const type = normaliseerType(aanvraag.vastgoedtype);
   if (type === null) {
@@ -584,6 +674,25 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     feiten.opbrengst = weigert
       ? { status: B.STATUS.GEWEIGERD, waarde: null, waarom: `niet opgevraagd: ${vooruit.dak.waarom}` }
       : await B.opbrengst({ coordinaat: coord, ...pv });
+
+    /* HET ENERGIELABEL — §52, EN DE AANROEP DOET ZONDER TOESTEMMING NIETS.
+       Tot deze ronde stond er geen adapter (G-13e0d5a5) en droeg het rapport
+       uitsluitend een voorbehoudblok. `energielabel()` zet de licentiepoort
+       VÓÓR de opvraging: `RECHTEN.ep_online.klantrapport` staat op false, dus
+       een klantrapport krijgt GEWEIGERD met de licentiegrond en er gaat geen
+       enkel verzoek naar RVO. Staat de toestemming er ooit, dan is de sleutel
+       het enige dat nog ontbreekt, en die staat als `RAPPORT_EP_ONLINE_SLEUTEL`
+       in het activeringsregister.
+
+       HET VELD BESTAAT DUS OOK IN DE GEWEIGERDE STAND, en dat is met opzet: het
+       voorbehoudblok in modules.mjs kan nu de GEMETEN grond lezen in plaats van
+       hem te herhalen, en `dataversie()` dekt het veld mee zodra het een waarde
+       draagt. */
+    feiten.energielabel = await epOnlineLabel({
+      vbo_id: feiten.verblijfsobject?.waarde?.identificatie || aanvraag.vbo_id || null,
+      pand_id: pandId,
+      peildatum: aanvraag.generatiedatum || null,
+    });
   }
 
   /* 1c-bis · de objectlijst, bij een portefeuillerapportage.
@@ -811,6 +920,12 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
         waarom: `de gebiedsaggregatie is niet uitgevoerd: ${e.message}`,
       };
     }
+  }
+
+  /* 1c-quater · de bedrijventerreinen van deze gemeente, met hun collectieve
+     kansen. Zie `terreinkansen()` hieronder voor de grens die hier geldt. */
+  if (VASTGOEDTYPEN[type].entiteit === 'gebied') {
+    feiten[TERREINKANSEN] = terreinkansen(feiten, gem);
   }
 
   /* 1d · lokale bronnen */
