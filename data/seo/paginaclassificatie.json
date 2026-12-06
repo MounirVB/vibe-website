@@ -3127,7 +3127,7 @@
       "cta_oorspronkelijk_volledig": false,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+          "href": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=klimaat&rapportagetype=ems-verkenning",
           "tekst": "Vraag de EMS-verkenning aan"
         },
         {
@@ -3186,7 +3186,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "a213ee1c2e8760d6"
+      "vingerafdruk": "700a0706b4a2b152"
     },
     {
       "url": "/kennis/kw-versus-kwh",

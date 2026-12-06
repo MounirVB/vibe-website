@@ -61,15 +61,67 @@ const pendingRoutes = reg.routes.filter((r) => r.staat === 'PENDING');
 const noindexRoutes = reg.routes.filter((r) => r.staat === 'NOINDEX');
 
 /* ------------------------------------------------------------- hulpstukken */
+
+/* ============================================================================
+   WAAROM DE POORTEN NU WORDEN GEREGISTREERD EN NIET METEEN GEDRAAID
+   ----------------------------------------------------------------------------
+   `poort()` RIEP `fn()` HIER DIRECT AAN. Daardoor deed `import` van dit bestand
+   het hele werk: twintig poorten over 453 bestanden, en daarna `process.exit()`
+   onderaan. Dit bestand was dus niet importeerbaar, en dat had een gemeten
+   gevolg dat §24 en §27 juist verbieden.
+
+   WAT DAT GEVOLG WAS. §24 vraagt de batch door de BESTAANDE publicatiepoorten
+   te halen. Omdat dat niet kon, heeft `pseo/publicatiegereed.mjs` de drie
+   regels van poort 14 OVERGESCHREVEN in een eigen `MOBIELE_REGELS`, met een
+   toets die de broncode van dit bestand als TEKST leest en rood wordt zodra de
+   kopie uiteenloopt. Die toets was een pleister op een koppeling die niet
+   bestond: twee definities van dezelfde eis, met een tekstvergelijking ertussen.
+
+   DE WIJZIGING IS KLEIN EN DE EIS BLIJFT WOORDELIJK GELIJK. `poort()` bewaart
+   nu de functie in plaats van haar uitkomst; `draaiPoorten()` draait ze, met
+   dezelfde try/catch en dezelfde volgorde. De uitvoer van `node audit.mjs`
+   verandert niet — gemeten tegen de uitslag van vóór deze wijziging.
+
+   WAT DIT NIET IS: een herinrichting van de poorten. De twintig poorten blijven
+   staan waar ze stonden, met dezelfde namen, dezelfde `verplicht`-vlag en
+   dezelfde bodies. Alleen het MOMENT van uitvoeren is verzet, zodat een tweede
+   lezer de definities kan hergebruiken in plaats van ze te kopiëren.
+   ========================================================================== */
 const poorten = [];
 function poort(naam, verplicht, fn) {
-  let uitkomst;
-  try {
-    uitkomst = fn();
-  } catch (e) {
-    uitkomst = { ok: false, meting: 'uitzondering', details: [String(e.message)] };
+  poorten.push({ naam, verplicht, fn });
+}
+
+/**
+ * Draai de geregistreerde poorten en geef hun uitslagen terug.
+ *
+ * Een poort die een uitzondering gooit, wordt een FAIL met de boodschap erin —
+ * dat gedrag stond in `poort()` en staat nu hier, woordelijk hetzelfde. Een
+ * poort die omvalt mag de andere negentien niet meesleuren.
+ *
+ * @param {object} [opties]
+ * @param {(p:{naam:string,verplicht:boolean}) => boolean} [opties.filter]
+ *   draai alleen de poorten waarvoor dit waar is; standaard alle.
+ * @returns {Array<{naam:string,verplicht:boolean,ok:boolean,meting:string}>}
+ */
+export function draaiPoorten({ filter = null } = {}) {
+  const uit = [];
+  for (const p of poorten) {
+    if (filter && !filter(p)) continue;
+    let uitkomst;
+    try {
+      uitkomst = p.fn();
+    } catch (e) {
+      uitkomst = { ok: false, meting: 'uitzondering', details: [String(e.message)] };
+    }
+    uit.push({ naam: p.naam, verplicht: p.verplicht, ...uitkomst });
   }
-  poorten.push({ naam, verplicht, ...uitkomst });
+  return uit;
+}
+
+/** De geregistreerde poorten, zonder ze te draaien. */
+export function poortnamen() {
+  return poorten.map((p) => ({ naam: p.naam, verplicht: p.verplicht }));
 }
 
 const een = (re, s) => { const m = s.match(re); return m ? m[1] : null; };
@@ -1117,19 +1169,47 @@ poort('10 Ongedekte en verboden claims', true, () => {
 });
 
 /* ======================================================= 11 · DUPLICAAT */
+/* ============================================================================
+   DE DREMPELS VAN POORT 11 STAAN HIER ALS ÉÉN GEËXPORTEERDE TABEL
+   ----------------------------------------------------------------------------
+   DEZELFDE DUBBELING ALS BIJ POORT 14, EN DEZELFDE OORZAAK. Deze drie waarden
+   stonden als losse getallen in de body hieronder: `5` in de shingle-lus, `0.6`
+   als DREMPEL en `0.85` rechtstreeks in de vergelijking. `pseo/overlap.mjs`
+   droeg ze een tweede keer, als `SHINGLELENGTE` en `POORT11` — met de meting
+   erbij waaruit ze kwamen, maar zonder enige koppeling aan deze poort. Wie hier
+   0,6 naar 0,55 bracht, liet de pseo-laag op 0,6 staan.
+
+   NU IS ER ÉÉN DEFINITIE en importeert `overlap.mjs` haar. De gemeten
+   kalibratiewaarden blijven daar staan: die horen bij het corpus en niet bij de
+   drempel.
+
+   DE SHINGLELENGTE IS NIET INSTELBAAR, en dat staat er met reden: een andere
+   lengte geeft een ander cijfer voor hetzelfde begrip, en dan zijn de gemeten
+   hoogste jaccard en de drempel niet meer met elkaar te vergelijken.
+   ========================================================================== */
+export const POORT11_DREMPELS = Object.freeze({
+  jaccard: 0.6,
+  dekking: 0.85,
+  shingelengte: 5,
+  /* Onder deze omvang is een shingleverzameling te klein om een jaccard
+     betekenis te geven; zulke paren worden niet geteld. */
+  minimale_verzameling: 40,
+});
+
 poort('11 Duplicaat-inhoud tussen gepubliceerde pagina\'s', true, () => {
   const fouten = [];
   const shingles = new Map();
+  const N = POORT11_DREMPELS.shingelengte;
   for (const r of indexRoutes) {
     const s = htmlVan(r.route);
     if (!s) continue;
     const woorden = tekstVan(mainVan(s)).toLowerCase().split(' ').filter(Boolean);
     const set = new Set();
-    for (let i = 0; i + 5 <= woorden.length; i++) set.add(woorden.slice(i, i + 5).join(' '));
+    for (let i = 0; i + N <= woorden.length; i++) set.add(woorden.slice(i, i + N).join(' '));
     shingles.set(r.route, set);
   }
   const lijst = [...shingles.entries()];
-  const DREMPEL = 0.6;
+  const DREMPEL = POORT11_DREMPELS.jaccard;
   let paren = 0;
   /* DE MARGE HOORT IN DE TABELRIJ, NIET ALLEEN IN EEN RELEASENOTITIE.
      De rij meldde tot SEO 3.2 alleen het aantal paren en de drempel. Daarmee
@@ -1146,7 +1226,8 @@ poort('11 Duplicaat-inhoud tussen gepubliceerde pagina\'s', true, () => {
     for (let j = i + 1; j < lijst.length; j++) {
       const [ra, sa] = lijst[i];
       const [rb, sb] = lijst[j];
-      if (sa.size < 40 || sb.size < 40) continue;
+      if (sa.size < POORT11_DREMPELS.minimale_verzameling
+        || sb.size < POORT11_DREMPELS.minimale_verzameling) continue;
       paren += 1;
       let gedeeld = 0;
       const klein = sa.size < sb.size ? sa : sb;
@@ -1159,7 +1240,7 @@ poort('11 Duplicaat-inhoud tussen gepubliceerde pagina\'s', true, () => {
         hoogstePaar = `${ra} ↔ ${rb}`;
       }
       if (dekking > hoogsteDekking) hoogsteDekking = dekking;
-      if (jaccard > DREMPEL || dekking > 0.85) {
+      if (jaccard > DREMPEL || dekking > POORT11_DREMPELS.dekking) {
         fouten.push(`${ra} en ${rb}: jaccard ${jaccard.toFixed(2)}, overlap ${(dekking * 100).toFixed(0)}% van de kleinste`);
       }
     }
@@ -1358,7 +1439,69 @@ poort('13 Conversiepaden', true, () => {
    pixelbreedte en een tabel die niet kan schuiven. Hij meet GEEN werkelijke
    lay-out op een toestel; die acceptatie hoort bij het browserharnas (ACC-04)
    en niet in een SEO-poort die geen browser start.
+
+   DE DRIE REGELS STAAN HIERONDER ALS ÉÉN GEËXPORTEERDE TABEL, en dat is de
+   reparatie van een gemeten dubbeling. `pseo/publicatiegereed.mjs` droeg een
+   eigen `MOBIELE_REGELS` met dezelfde drie patronen, omdat dit bestand niet
+   importeerbaar was; de koppeling tussen de twee was een toets die deze
+   broncode als TEKST las. Nu is er één tabel en importeert de pseo-laag hem.
+   Een verbetering aan een van deze drie regels erft die laag daarmee, in plaats
+   van dat een toets achteraf meldt dat de kopie is uiteengelopen.
    ========================================================================== */
+export const MOBIELE_REGELS = Object.freeze([
+  Object.freeze({
+    sleutel: 'viewport',
+    /* De bron zet deze meta ZONDER spaties na de komma; een afwijkende vorm is
+       een bevinding. */
+    patroon: /<meta name="viewport" content="width=device-width,initial-scale=1">/,
+    moet: true,
+    waarom: 'viewport-meta ontbreekt of wijkt af',
+  }),
+  Object.freeze({
+    sleutel: 'inline_vaste_breedte',
+    patroon: /style="[^"]*width:\s*\d{3,}px/i,
+    moet: false,
+    waarom: 'een inline vaste breedte van drie cijfers of meer laat een telefoon horizontaal schuiven',
+    /* DE DIAGNOSE HOORT BIJ DE REGEL EN NIET BIJ ÉÉN LEZER. Poort 14 meldde de
+       gevonden breedtes erbij; dat is bruikbaarder dan "er is er een". Door die
+       verrijking hier te zetten, krijgt de pseo-laag hem ook, en loopt de
+       boodschap van de twee lezers niet uiteen. */
+    detail: (html) => {
+      const vast = [...html.matchAll(/style="[^"]*width:\s*(\d{3,})px/gi)].map((m) => m[1]);
+      return vast.length ? `${vast.length} inline vaste breedte(s) (${vast.slice(0, 3).join(', ')}px)` : null;
+    },
+  }),
+  Object.freeze({
+    sleutel: 'tabel_zonder_schuif',
+    patroon: /<table/i,
+    moet: false,
+    tenzij: /ve-scroll-x/,
+    waarom: '<table> zonder ve-scroll-x om hem te laten schuiven',
+  }),
+]);
+
+/**
+ * Pas de drie mobiele regels toe op één stuk HTML.
+ *
+ * DRIETALLIG IS HIER NIET NODIG en zou misleiden: HTML die er is, is gemeten.
+ * Een ontbrekend bestand is de zaak van de aanroeper — poort 14 telt die apart
+ * als `zonderBestand` en poort 1 is de poort die pariteit afdwingt.
+ *
+ * @param {string} html
+ * @returns {string[]} de overtreden regels, leeg als er niets mis is
+ */
+export function mobieleBevindingen(html) {
+  const uit = [];
+  for (const r of MOBIELE_REGELS) {
+    const raakt = r.patroon.test(html);
+    if (r.moet) { if (!raakt) uit.push(r.waarom); continue; }
+    if (!raakt) continue;
+    if (r.tenzij && r.tenzij.test(html)) continue;
+    uit.push((r.detail && r.detail(html)) || r.waarom);
+  }
+  return uit;
+}
+
 poort('14 Mobiele regressierisico\'s', true, () => {
   const fouten = [];
   /* ALLE GEPUBLICEERDE EN GEDEPUBLICEERDE PAGINA'S. NOINDEX hoort erbij: die
@@ -1372,12 +1515,11 @@ poort('14 Mobiele regressierisico\'s', true, () => {
     const s = htmlVan(r.route);
     if (!s) { zonderBestand += 1; continue; }
     gemeten += 1;
-    if (!/<meta name="viewport" content="width=device-width,initial-scale=1">/.test(s)) fouten.push(`${r.route}: viewport-meta ontbreekt of wijkt af`);
-    /* Een vaste pixelbreedte in een inline stijl is de klassieke oorzaak van
-       horizontaal schuiven op een telefoon. */
-    const vast = [...s.matchAll(/style="[^"]*width:\s*(\d{3,})px/gi)].map((m) => m[1]);
-    if (vast.length) fouten.push(`${r.route}: ${vast.length} inline vaste breedte(s) (${vast.slice(0, 3).join(', ')}px)`);
-    if (/<table/.test(s) && !/ve-scroll-x/.test(s)) fouten.push(`${r.route}: <table> zonder ve-scroll-x om hem te laten schuiven`);
+    /* DE DRIE REGELS KOMEN UIT MOBIELE_REGELS HIERBOVEN en staan niet meer als
+       drie losse ifs in deze body. Dezelfde patronen, dezelfde volgorde,
+       dezelfde boodschappen — nagemeten tegen de uitslag van vóór de
+       samenvoeging: 453 pagina's, 0 bevindingen. */
+    for (const b of mobieleBevindingen(s)) fouten.push(`${r.route}: ${b}`);
   }
   /* EEN ROUTE ZONDER BESTAND IS HIER GEEN BEVINDING MAAR WEL EEN GETAL. Poort 1
      is de poort die pariteit tussen register en schijf afdwingt; deze poort zou
@@ -1958,27 +2100,122 @@ poort('18 Sjabloonuniciteit van titel en H1 na normalisatie', true, () => {
   const grootsteTitel = Math.max(0, ...[...perTitelSkelet.values()].map((v) => v.length));
   const grootsteH1 = Math.max(0, ...[...perH1Skelet.values()].map((v) => v.length));
 
-  /* De ratel. Deze twee getallen zijn de gemeten stand op 2026-11-29 bij
-     431 INDEX-pagina's, NA de claimreparatie. Verhogen mag alleen met een expliciete reden in de
-     commit, want het betekent dat de site méér op zichzelf gaat lijken. */
-  const MAX_TITEL_SKELETTEN = 339;
-  const MAX_H1_SKELETTEN = 343;
+  /* ==========================================================================
+     DE ERKENDE AFWIJKING STAAT IN EEN REGISTER EN NIET MEER ALS GETAL HIER
+     --------------------------------------------------------------------------
+     HIER STONDEN `MAX_TITEL_SKELETTEN = 339` en `MAX_H1_SKELETTEN = 343`, en
+     dat waren TOLERANTIES: de poort blokkeerde alleen wat er bovenuit kwam. Een
+     afwijking die alleen niet groter mag worden, is een afwijking die blijft —
+     en een getal in een poortbody draagt geen leesdatum en geen termijn, dus
+     kon niemand zien wanneer het was gemeten of wanneer het weg hoorde te zijn.
 
-  if (grootsteTitel > MAX_TITEL_SKELETTEN) {
-    const [k, v] = [...perTitelSkelet.entries()].sort((a, b) => b[1].length - a[1].length)[0];
-    fouten.push(
-      `${v.length} pagina's delen het titelskelet '${k}' (ratel staat op ${MAX_TITEL_SKELETTEN}) [NIEUW — blokkeert]`
-    );
+     DRIE REGELS NU, EN DE TWEEDE IS NIEUW:
+       OMHOOG MAG NIET        groter dan de erkende stand blokkeert — de oude
+                              tolerantie, ongewijzigd.
+       OMLAAG MOET VAST       KLEINER dan de erkende stand blokkeert óók, met de
+                              nieuwe waarde erbij. Zo kan een verbetering niet
+                              stil weglekken en kan deze ratel alleen naar
+                              beneden. Dit is wat de constante niet kon.
+       DE ERKENNING VERVALT   na `herstel_voor` blokkeert de afwijking alsnog.
+
+     DE DERDE REGEL IS BIJGESCHAKELD EN NIET BEDACHT: het is hetzelfde patroon
+     dat `data/seo/vervaldata.json` gebruikt voor verlopen inhoud, met dezelfde
+     veldnaam. Een erkenning zonder termijn is een parkeerplaats.
+
+     WAT DEZE POORT NIET OPLOST, en dat hoort hier te staan: de 339 pagina's
+     delen hun titelsjabloon nog steeds. Het register noemt onder
+     `wat_het_oplossen_werkelijk_vraagt` wat daarvoor nodig is en waarom dat een
+     commercieel besluit over de regio-as is en geen poortwijziging.
+     ========================================================================== */
+  /* DE TWEE SEAMS ZIJN DIE VAN POORT 20, met dezelfde reden en dezelfde vorm:
+     zonder een omschakelbaar register en een omschakelbare peildatum is deze
+     poort alleen te toetsen door het register in de repository te wijzigen, en
+     dan toetst niemand hem. Ontbreekt het register, dan FAALT de poort; is de
+     peildatum onleesbaar, idem. Beide staan in de meting, dus een verkeerde
+     instelling is zichtbaar in plaats van stil. */
+  let erkend = null;
+  let registerfout = null;
+  try {
+    const pad = process.env.SEO_SJABLOONREGISTER
+      ? resolve(process.env.SEO_SJABLOONREGISTER)
+      : resolve(wortel, 'data', 'seo', 'sjabloonuniciteit.json');
+    erkend = JSON.parse(readFileSync(pad, 'utf8')).erkende_afwijking;
+  } catch (e) {
+    registerfout = String(e.message);
   }
-  if (grootsteH1 > MAX_H1_SKELETTEN) {
-    const [k, v] = [...perH1Skelet.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+
+  /* FAAL GESLOTEN. Zonder register is er geen erkende stand, en een poort die
+     groen wordt omdat er niets te vergelijken is, is geen poort. */
+  if (!erkend) {
+    return {
+      ok: false,
+      meting: `data/seo/sjabloonuniciteit.json ontbreekt of is onleesbaar · ${perTitelSkelet.size} `
+        + `titelskeletten en ${perH1Skelet.size} H1-skeletten op ${gemeten} pagina's`,
+      details: [registerfout || 'het register draagt geen erkende_afwijking'],
+    };
+  }
+
+  const ruwPeil = process.env.SEO_SJABLOON_PEILDATUM || null;
+  if (ruwPeil && Number.isNaN(new Date(`${ruwPeil}T12:00:00Z`).getTime())) {
+    return {
+      ok: false,
+      meting: 'peildatum onleesbaar',
+      details: [`SEO_SJABLOON_PEILDATUM="${ruwPeil}" is geen JJJJ-MM-DD-datum`],
+    };
+  }
+  const peil = ruwPeil ? new Date(`${ruwPeil}T12:00:00Z`) : new Date();
+  const herstel = new Date(`${erkend.herstel_voor}T12:00:00Z`);
+  const erkenningVerlopen = !Number.isNaN(herstel.getTime()) && peil > herstel;
+
+  const grenzen = [
+    { wat: 'titel', gemeten: grootsteTitel, erkendOp: erkend.titel?.grootste_groep, kaart: perTitelSkelet },
+    { wat: 'H1', gemeten: grootsteH1, erkendOp: erkend.h1?.grootste_groep, kaart: perH1Skelet },
+  ];
+
+  for (const g of grenzen) {
+    if (typeof g.erkendOp !== 'number') {
+      fouten.push(`het register noemt geen erkende ${g.wat}-stand [NIEUW — blokkeert]`);
+      continue;
+    }
+    const [k, v] = [...g.kaart.entries()].sort((a, b) => b[1].length - a[1].length)[0] || ['', []];
+    if (g.gemeten > g.erkendOp) {
+      fouten.push(
+        `${v.length} pagina's delen het ${g.wat}-skelet '${k}' — de erkende stand is ${g.erkendOp}. `
+        + 'De site gaat méér op zichzelf lijken [NIEUW — blokkeert]'
+      );
+    } else if (g.gemeten < g.erkendOp) {
+      /* DE RATEL KLIKT. Een verbetering die niet wordt vastgezet, kan morgen
+         ongemerkt terugdraaien binnen de oude, ruimere erkenning. */
+      fouten.push(
+        `de grootste ${g.wat}-groep is ${g.gemeten} en de erkende stand staat nog op ${g.erkendOp}. `
+        + `Doen: zet ${g.gemeten} in data/seo/sjabloonuniciteit.json, zodat de verbetering niet kan `
+        + 'terugdraaien [NIEUW — blokkeert]'
+      );
+    }
+  }
+
+  if (erkenningVerlopen) {
     fouten.push(
-      `${v.length} pagina's delen het H1-skelet '${k}' (ratel staat op ${MAX_H1_SKELETTEN}) [NIEUW — blokkeert]`
+      `de ERKENNING is op ${erkend.herstel_voor} verlopen en de afwijking staat er nog: de grootste `
+      + `titelgroep is ${grootsteTitel} van ${gemeten} pagina's. Doen: neem het besluit over de `
+      + 'regio-as dat het register onder wat_het_oplossen_werkelijk_vraagt beschrijft, of verzet de '
+      + 'termijn met een reden [NIEUW — blokkeert]'
     );
   }
 
   for (const [k, v] of [...perTitelSkelet.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5)) {
     if (v.length > 1) advies.push(`${v.length}× titelskelet '${k.slice(0, 70)}'`);
+  }
+  /* DE AFWIJKING WORDT GENOEMD OOK ALS ZIJ NIET BLOKKEERT. Groen mag niet
+     betekenen dat de bevinding verdwijnt; dat is dezelfde regel als in poort 10
+     en poort 20. */
+  if (!fouten.length) {
+    const dagen = Math.ceil((herstel - peil) / 86400000);
+    advies.push(
+      `ERKENDE AFWIJKING (§23): ${grootsteTitel} van ${gemeten} pagina's delen één titelskelet en `
+      + `${grootsteH1} één H1-skelet. Erkend tot ${erkend.herstel_voor} — over ${dagen} dag(en) `
+      + 'blokkeert deze poort. Zie wat_het_oplossen_werkelijk_vraagt in data/seo/sjabloonuniciteit.json'
+    );
   }
 
   const blokkerend = fouten.filter((f) => f.includes('[NIEUW'));
@@ -1986,7 +2223,8 @@ poort('18 Sjabloonuniciteit van titel en H1 na normalisatie', true, () => {
     ok: blokkerend.length === 0,
     meting:
       `${perTitelSkelet.size} titelskeletten en ${perH1Skelet.size} H1-skeletten op ${gemeten} pagina's · ` +
-      `grootste groep ${grootsteTitel} (titel) en ${grootsteH1} (H1) · ratel ${MAX_TITEL_SKELETTEN}/${MAX_H1_SKELETTEN}`,
+      `grootste groep ${grootsteTitel} (titel) en ${grootsteH1} (H1) · erkend tot ${erkend.herstel_voor} ` +
+      `op ${erkend.titel?.grootste_groep}/${erkend.h1?.grootste_groep}`,
     details: fouten,
     advies,
   };
@@ -2361,35 +2599,54 @@ poort('20 Actualiteit van tijdgebonden inhoud', true, () => {
   };
 });
 
-const breedte = 52;
-console.log('');
-console.log('VIBE ENERGY — SEO/GEO-POORT');
-console.log('='.repeat(96));
-console.log(`${'poort'.padEnd(breedte)} ${'uitslag'.padEnd(8)} meting`);
-console.log('-'.repeat(96));
-let gefaald = 0;
-for (const p of poorten) {
-  const uitslag = p.ok ? 'PASS' : 'FAIL';
-  if (!p.ok && p.verplicht) gefaald += 1;
-  console.log(`${p.naam.padEnd(breedte)} ${uitslag.padEnd(8)} ${p.meting}`);
-}
-console.log('-'.repeat(96));
+/* ============================================================================
+   DE UITVOER STAAT ACHTER EEN ARGV-GRENDEL
+   ----------------------------------------------------------------------------
+   `node scripts/seo/audit.mjs` doet precies wat het altijd deed: twintig
+   poorten, dezelfde tabel, dezelfde afsluitregel, exitcode 0 of 1. Wie dit
+   bestand IMPORTEERT krijgt de definities en draait niets — zonder deze grendel
+   zou een import de hele site auditten en daarna het proces afsluiten.
 
-/* Ook een poort die PASS geeft kan bevindingen hebben die niet blokkeren —
-   bijvoorbeeld een verboden claim die al vóór deze release op de site stond.
-   Die worden hier altijd getoond; stilzwijgend doorlaten zou de poort een
-   vals gevoel van schoon geven. */
-for (const p of poorten) {
-  if (p.ok && !(p.advies || []).length && !(p.details || []).length) continue;
+   `scripts/seo/bouw.mjs` start deze poort als SUBPROCES (`execFileSync('node',
+   [...])`, stap 12), dus die weg loopt langs `process.argv[1]` en blijft
+   ongewijzigd. Dat is nagemeten en niet aangenomen.
+   ========================================================================== */
+function rapporteer() {
+  const uitslagen = draaiPoorten();
+  const breedte = 52;
   console.log('');
-  console.log(`### ${p.naam} — ${p.ok ? 'PASS met opmerkingen' : 'FAIL'}`);
-  const d = p.details || [];
-  for (const x of d.slice(0, 40)) console.log(`  · ${x}`);
-  if (d.length > 40) console.log(`  · ... en nog ${d.length - 40} regels`);
-  for (const x of (p.advies || []).slice(0, 15)) console.log(`  [advies] ${x}`);
-  if ((p.advies || []).length > 15) console.log(`  [advies] ... en nog ${p.advies.length - 15} regels`);
+  console.log('VIBE ENERGY — SEO/GEO-POORT');
+  console.log('='.repeat(96));
+  console.log(`${'poort'.padEnd(breedte)} ${'uitslag'.padEnd(8)} meting`);
+  console.log('-'.repeat(96));
+  let gefaald = 0;
+  for (const p of uitslagen) {
+    const uitslag = p.ok ? 'PASS' : 'FAIL';
+    if (!p.ok && p.verplicht) gefaald += 1;
+    console.log(`${p.naam.padEnd(breedte)} ${uitslag.padEnd(8)} ${p.meting}`);
+  }
+  console.log('-'.repeat(96));
+
+  /* Ook een poort die PASS geeft kan bevindingen hebben die niet blokkeren —
+     bijvoorbeeld een verboden claim die al vóór deze release op de site stond.
+     Die worden hier altijd getoond; stilzwijgend doorlaten zou de poort een
+     vals gevoel van schoon geven. */
+  for (const p of uitslagen) {
+    if (p.ok && !(p.advies || []).length && !(p.details || []).length) continue;
+    console.log('');
+    console.log(`### ${p.naam} — ${p.ok ? 'PASS met opmerkingen' : 'FAIL'}`);
+    const d = p.details || [];
+    for (const x of d.slice(0, 40)) console.log(`  · ${x}`);
+    if (d.length > 40) console.log(`  · ... en nog ${d.length - 40} regels`);
+    for (const x of (p.advies || []).slice(0, 15)) console.log(`  [advies] ${x}`);
+    if ((p.advies || []).length > 15) console.log(`  [advies] ... en nog ${p.advies.length - 15} regels`);
+  }
+
+  console.log('');
+  console.log(`EINDOORDEEL POORT = ${gefaald === 0 ? 'PASS' : `FAIL (${gefaald} verplichte poorten)`}`);
+  return gefaald;
 }
 
-console.log('');
-console.log(`EINDOORDEEL POORT = ${gefaald === 0 ? 'PASS' : `FAIL (${gefaald} verplichte poorten)`}`);
-process.exit(gefaald === 0 ? 0 : 1);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exit(rapporteer() === 0 ? 0 : 1);
+}

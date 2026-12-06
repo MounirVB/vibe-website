@@ -36,7 +36,8 @@ import { join } from 'node:path';
 import {
   CONTROLES_24, ARTEFACTCONTROLES, KANDIDAATCONTROLES,
   RECHTENSLEUTELS_PER_FAMILIE, OPLOSSINGSROUTE_PER_PRODUCT,
-  MOBIELE_REGELS, INTERNE_LINKS, ACTUALITEIT, STAMLENGTE,
+  MOBIELE_REGELS, mobieleBevindingen, INTERNE_LINKS, ACTUALITEIT, STAMLENGTE,
+  POORTDEKKING, DEKKINGSSTANDEN, poortverantwoording,
   bronrechtenVan, actualiteitVan, controleerArtefact, controleerKandidaat,
   controleerBatch, interneLinksVoor, indexRoutes, gedeeldeStam, rechtenVan,
 } from '../publicatiegereed.mjs';
@@ -427,30 +428,104 @@ test('een publicatiegereed bestand zonder canonical of met noindex wordt geweige
   assert.match(u.structured_data.waarom, /geen geldige JSON/);
 });
 
-test('de drie mobiele regels zijn DEZELFDE drie die poort 14 van audit.mjs legt', () => {
-  /* Een tweede implementatie naast een bestaande wordt de zwakste, want zij
-     erft geen verbetering. Poort 14 heeft geen export, dus staan de regels in
-     MOBIELE_REGELS — en deze toets leest de CODE van audit.mjs en wordt rood
-     zodra daar een van de drie verandert. Dan hoort deze tabel mee te bewegen.
+test('de mobiele regels zijn niet GELIJK aan die van poort 14 maar DEZELFDE', async () => {
+  /* DEZE TOETS LAS DE BRONCODE VAN audit.mjs ALS TEKST, en dat was een pleister
+     op een koppeling die niet bestond: er waren twee definities van dezelfde
+     drie regels, en deze toets vergeleek ze met een tekstzoekopdracht. Zo'n
+     toets kan alleen melden DAT de kopie is uiteengelopen, nooit voorkomen dat
+     het gebeurt — en hij leest groen op een poort die alleen nog een
+     beschrijving is.
 
-     `zonderCommentaar()` is hier nodig omdat audit.mjs zijn eigen regels ook in
-     prozacommentaar beschrijft; zonder die filter zou de toets groen blijven op
-     een poort die alleen nog een beschrijving is. */
-  const code = zonderCommentaar(readFileSync(join(WORTEL, 'scripts', 'seo', 'audit.mjs'), 'utf8'));
-  assert.ok(
-    code.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
-    'poort 14 toetst de viewport-meta niet meer op deze letterlijke vorm'
+     Er is nu één definitie. audit.mjs exporteert haar, publicatiegereed.mjs
+     importeert haar, en deze toets meet IDENTITEIT in plaats van gelijkenis:
+     hetzelfde object, niet een gelijk uitziend object. Daarmee kan de kopie niet
+     terugkomen zonder dat deze toets omvalt, en dat is sterker dan wat de
+     tekstvergelijking ooit kon.
+
+     GEEN PAD EN GEEN AANTAL IN DE EIS. Welke drie regels het zijn staat in de
+     sleutels; hoeveel het zijn volgt daaruit. Zou er een vierde mobiele regel
+     bij komen, dan hoort deze toets mee te bewegen op de SLEUTELS en niet om te
+     vallen op een getal. */
+  const poort14 = await import(new URL('../../audit.mjs', import.meta.url));
+
+  assert.strictEqual(
+    MOBIELE_REGELS, poort14.MOBIELE_REGELS,
+    'publicatiegereed.mjs draagt weer een EIGEN mobiele regeltabel in plaats van die van poort 14'
   );
-  assert.ok(
-    /style="\[\^"\]\*width:\\s\*\(\\d\{3,\}\)px/.test(code),
-    'poort 14 toetst de inline vaste breedte niet meer'
+  assert.strictEqual(
+    mobieleBevindingen, poort14.mobieleBevindingen,
+    'de mobiele controle is weer nagebouwd in plaats van aan poort 14 gevraagd'
   );
-  assert.ok(
-    code.includes('ve-scroll-x'), 'poort 14 toetst de schuifbare tabel niet meer'
-  );
-  assert.equal(MOBIELE_REGELS.length, 3);
   assert.deepEqual(MOBIELE_REGELS.map((r) => r.sleutel),
     ['viewport', 'inline_vaste_breedte', 'tabel_zonder_schuif']);
+
+  /* EN DE POORT ZELF BESTAAT NOG. Zonder deze regel zou de toets groen blijven
+     als poort 14 uit audit.mjs verdween en alleen de tabel bleef staan: dan
+     deelt de pseo-laag een tabel die de sitepoort niet meer gebruikt. */
+  assert.ok(
+    poort14.poortnamen().some((p) => /^14 /.test(p.naam) && p.verplicht),
+    'poort 14 staat niet meer als verplichte poort in audit.mjs geregistreerd'
+  );
+});
+
+test('elke poort die audit.mjs registreert is in POORTDEKKING verantwoord', async () => {
+  /* DE MEETHAAK ONDER DE VERANTWOORDING. §24 vraagt de bestaande poorten te
+     gebruiken, en de gemeten stand was dat deze engine er eigen poorten naast
+     zette. POORTDEKKING legt per bestaande poort vast hoe de batch zich ertoe
+     verhoudt; zonder deze toets zou een NIEUWE poort in audit.mjs er stil
+     langs kunnen, en dan is de verantwoording weer decoratie.
+
+     GEEN AANTAL. De eis is "elke poort heeft een rij en elke rij een poort",
+     niet "er zijn er twintig". Een poort erbij hoort deze toets rood te maken
+     omdat er een KEUZE ontbreekt, niet omdat een getal is verschoven. */
+  const { poortnamen } = await import(new URL('../../audit.mjs', import.meta.url));
+  const u = poortverantwoording(poortnamen());
+
+  assert.deepEqual(u.zonder_rij, [],
+    'audit.mjs registreert een poort die in POORTDEKKING geen rij heeft — neem een besluit: '
+    + 'neemt de batch die eis over, of is het een eigenschap van de site?');
+  assert.deepEqual(u.zonder_poort, [],
+    'POORTDEKKING draagt een rij voor een poort die audit.mjs niet meer registreert');
+  assert.equal(u.ok, true);
+
+  /* ELKE STAND IS EEN VAN DE DRIE, en een EIGEN_CONTROLE moet een §24-controle
+     noemen die werkelijk bestaat. Anders verwijst de verantwoording naar een
+     meetplek die er niet is — precies wat CONTROLES_24 in zijn eigen kop
+     verbiedt. */
+  const sleutels = new Set(CONTROLES_24.map((c) => c.sleutel));
+  for (const r of u.rijen) {
+    assert.ok(DEKKINGSSTANDEN.includes(r.stand), `poort ${r.poort} heeft stand "${r.stand}"`);
+    assert.ok(r.waarom && r.waarom.length > 40, `poort ${r.poort} draagt geen gemotiveerde reden`);
+    if (r.stand === 'EIGEN_CONTROLE') {
+      assert.ok(sleutels.has(r.controle),
+        `poort ${r.poort} verwijst naar §24-controle "${r.controle}", die niet in CONTROLES_24 staat`);
+    }
+    if (r.stand === 'GEDEELDE_DEFINITIE') {
+      assert.ok(r.symbool, `poort ${r.poort} heet GEDEELDE_DEFINITIE maar noemt geen symbool`);
+    }
+  }
+
+  /* EN DE GEDEELDE DEFINITIES ZIJN WERKELIJK GEDEELD. Een rij die zegt
+     "GEDEELDE_DEFINITIE" terwijl het symbool niet uit audit.mjs komt, zou de
+     sterkste claim van deze tabel tot een bewering maken. */
+  const poort14 = await import(new URL('../../audit.mjs', import.meta.url));
+  for (const r of u.rijen.filter((x) => x.stand === 'GEDEELDE_DEFINITIE')) {
+    assert.ok(r.symbool in poort14,
+      `POORTDEKKING noemt "${r.symbool}" als gedeelde definitie, maar audit.mjs exporteert die niet`);
+  }
+});
+
+test('het importeren van audit.mjs draait de poorten NIET', async () => {
+  /* DE GRENDEL WAAROP DE HELE SAMENVOEGING RUST. audit.mjs draaide zijn poorten
+     bij het laden en sloot daarna het proces af; daarom bestond de kopie. Valt
+     die grendel weg, dan kost elke import van deze module een volledige
+     site-audit en komt de kopie met reden terug. Een geregistreerde maar
+     niet-gedraaide poort heeft geen `ok`; dát is het verschil dat hier telt. */
+  const m = await import(new URL('../../audit.mjs', import.meta.url));
+  assert.ok(m.poortnamen().length > 0, 'audit.mjs registreert geen poorten meer');
+  for (const p of m.poortnamen()) {
+    assert.ok(!('ok' in p), `poort "${p.naam}" is bij het importeren al gedraaid`);
+  }
 });
 
 test('de mobiele controle vuurt werkelijk op elk van de drie regels', () => {

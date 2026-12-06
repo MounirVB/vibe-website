@@ -63,6 +63,9 @@ import {
   verouderdWaarom, MAX_OPHAALDAGEN, MAX_BRONDAGEN,
 } from '../../rapport/netbeheerder-intelligence.mjs';
 import { HOST, url as routeUrl } from '../lib/paden.mjs';
+/* DE BESTAANDE PUBLICATIEPOORT, en niet een kopie ervan. Zie de toelichting bij
+   de heruitvoer van MOBIELE_REGELS verderop. */
+import { MOBIELE_REGELS, mobieleBevindingen } from '../audit.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
@@ -159,6 +162,199 @@ export const ARTEFACTCONTROLES = Object.freeze(
 export const KANDIDAATCONTROLES = Object.freeze(
   CONTROLES_24.filter((c) => c.laag === 'KANDIDAAT').map((c) => c.sleutel)
 );
+
+/* ============================================================================
+   DE VERANTWOORDING TEGENOVER DE BESTAANDE PUBLICATIEPOORTEN
+   ----------------------------------------------------------------------------
+   §24 EN §27 VRAGEN DE BESTAANDE POORTEN TE GEBRUIKEN, en de gemeten stand was
+   dat deze engine er eigen poorten NAAST zette. Die bevinding was juist, en
+   gedeeltelijk onvermijdelijk: de poorten van `scripts/seo/audit.mjs` lopen over
+   `data/seo/routes.json` en over de bestanden in de werkboom. Een batchbestand
+   staat met opzet in geen van beide — `pilot.mjs` schrijft buiten de repository,
+   omdat poort 1 en poort 5 op elk .html in de boom vallen.
+
+   WAT DAARUIT NIET VOLGT is dat deze engine zijn eigen maatstaven mag kiezen.
+   Deze tabel legt per bestaande poort vast hoe de batch zich ertoe verhoudt, en
+   `poortverantwoording()` hieronder meet dat tegen de poorten die audit.mjs
+   WERKELIJK registreert. Komt er een poort bij die hier niet staat, dan valt de
+   toets om en moet iemand kiezen — in plaats van dat de batch stil om een
+   nieuwe eis heen loopt.
+
+   DRIE STANDEN, EN ZIJ ZIJN NIET UITWISSELBAAR
+
+     GEDEELDE_DEFINITIE  de batch gebruikt de EIGEN definitie van die poort,
+                         geïmporteerd uit audit.mjs. Een verbetering daar werkt
+                         hier onmiddellijk door. Dit is de enige stand die
+                         "gebruikt de bestaande poort" mag heten.
+     EIGEN_CONTROLE      de batch meet dezelfde eigenschap met een §24-controle
+                         die in CONTROLES_24 bij naam staat, maar met een eigen
+                         maatstaf. Dit is een ECHTE rest: hij staat hier zodat
+                         hij geteld kan worden, niet zodat hij weggeschreven is.
+     PAS_NA_VRIJGAVE     de poort meet een eigenschap van de SITE — het
+                         routeregister, de sitemap, inkomende links — en die
+                         bestaat voor een batchbestand niet. audit.mjs meet hem
+                         op het moment dat een mens de route vrijgeeft, en dat is
+                         de juiste plek. Geen rest, wel een afhankelijkheid.
+
+   DE STANDEN ZIJN GEMETEN EN NIET TOEGEKEND. Voor elke GEDEELDE_DEFINITIE staat
+   het geïmporteerde symbool erbij, en `test/publicatiegereed.test.mjs` toetst de
+   identiteit ervan. Voor elke EIGEN_CONTROLE staat de §24-sleutel erbij, en die
+   moet in CONTROLES_24 bestaan.
+   ========================================================================== */
+export const POORTDEKKING = Object.freeze([
+  Object.freeze({
+    poort: '1', stand: 'PAS_NA_VRIJGAVE',
+    waarom: 'pariteit tussen data/seo/routes.json en de schijf. Een batchbestand staat in geen van '
+      + 'beide, en met opzet: pilot.mjs schrijft buiten de repository omdat deze poort op elk .html '
+      + 'in de boom valt.',
+  }),
+  Object.freeze({
+    poort: '2', stand: 'PAS_NA_VRIJGAVE',
+    waarom: 'integriteit van de geografische registers zelf. Dat is een eigenschap van de bron, '
+      + 'niet van een kandidaat; de batch leest die registers en wijzigt ze niet.',
+  }),
+  Object.freeze({
+    poort: '3', stand: 'EIGEN_CONTROLE', controle: 'datakwaliteit',
+    waarom: 'lokaal bewijs achter een regionale INDEX-route. P4_RAPPORTAGEDEKKING eist per kandidaat '
+      + 'dat de rapportagemotor over dit onderwerp werkelijk iets levert; dat is dezelfde vraag, met '
+      + 'een eigen maatstaf.',
+  }),
+  Object.freeze({
+    poort: '4', stand: 'EIGEN_CONTROLE', controle: 'structured_data',
+    waarom: 'metadata per pagina. controleerArtefact() leest titel, description en de JSON-LD-graaf '
+      + 'van het artefact; de lengtegrenzen van poort 4 worden hier niet nagemeten.',
+  }),
+  Object.freeze({
+    poort: '5', stand: 'EIGEN_CONTROLE', controle: 'canonicals',
+    waarom: 'canonical en hostconsistentie. Beide lagen rekenen de canonical uit met url() en HOST '
+      + 'van scripts/seo/lib/paden.mjs, dus de VORM is gedeeld; het CONFLICT tussen twee pagina\'s '
+      + 'is pas na vrijgave te zien.',
+  }),
+  Object.freeze({
+    poort: '6', stand: 'EIGEN_CONTROLE', controle: 'structured_data',
+    waarom: 'structured data. Beide lagen bouwen de graaf met scripts/seo/lib/schema.mjs; '
+      + 'controleerArtefact() toetst daarnaast dat de uitgeleverde JSON-LD werkelijk parseert.',
+  }),
+  Object.freeze({
+    poort: '7', stand: 'EIGEN_CONTROLE', controle: 'interne_links',
+    waarom: 'dode en niet-canonieke interne links. De batch meet het AANTAL unieke INDEX-links in '
+      + '<main> tegen een ondergrens die uit de bestaande populatie is gekalibreerd. Of een link '
+      + 'dood is, hangt van het register af en is dus pas na vrijgave volledig te meten.',
+  }),
+  Object.freeze({
+    poort: '8', stand: 'PAS_NA_VRIJGAVE',
+    waarom: 'weespagina\'s. Een batchbestand heeft per definitie geen inkomende statische link, '
+      + 'want de bestaande pagina\'s kennen zijn route nog niet. Dit is precies een eigenschap die '
+      + 'bij vrijgave hoort te worden gemeten.',
+  }),
+  Object.freeze({
+    poort: '9', stand: 'PAS_NA_VRIJGAVE',
+    waarom: 'sitemappariteit. De sitemap volgt uit het routeregister; de batch raakt geen van beide.',
+  }),
+  Object.freeze({
+    poort: '10', stand: 'EIGEN_CONTROLE', controle: 'bronrechten',
+    waarom: 'ongedekte en verboden claims. P2_EIGEN_INHOUD eist per feit een bron met url en '
+      + 'ophaaldatum en P7_BRONRECHTEN een gemeten rechtspositie. De CLAIMTABEL van poort 10 wordt '
+      + 'hier niet toegepast; dat is een echte rest.',
+  }),
+  Object.freeze({
+    poort: '11', stand: 'GEDEELDE_DEFINITIE', symbool: 'POORT11_DREMPELS',
+    waarom: 'duplicaatinhoud. De drempels — jaccard, dekking, shinglelengte en de minimale '
+      + 'verzameling — komen uit audit.mjs zelf en staan niet meer als tweede getal in overlap.mjs.',
+  }),
+  Object.freeze({
+    poort: '12', stand: 'EIGEN_CONTROLE', controle: 'semantische_uniciteit',
+    waarom: 'dubbele titels en koppen. P3_KANNIBALISATIE weigert een kandidaat wiens vraag al door '
+      + 'een bestaande of eerder goedgekeurde pagina wordt gepakt — strenger dan string-identiteit.',
+  }),
+  Object.freeze({
+    poort: '13', stand: 'EIGEN_CONTROLE', controle: 'conversie',
+    waarom: 'conversiepaden. P5_CONVERSIEWEG leest dezelfde propositietabel '
+      + '(scripts/seo/lib/conversiepropositie.mjs) en dezelfde vlaggen als poort 13.',
+  }),
+  Object.freeze({
+    poort: '14', stand: 'GEDEELDE_DEFINITIE', symbool: 'MOBIELE_REGELS',
+    waarom: 'mobiele regressierisico\'s. De drie regels en de functie die ze toepast komen uit '
+      + 'audit.mjs; hier stond tot deze ronde een kopie met een tekstvergelijking ernaast.',
+  }),
+  Object.freeze({
+    poort: '15', stand: 'PAS_NA_VRIJGAVE',
+    waarom: 'projectverwijzingen. Poort 15 kruist de gegenereerde pagina\'s met het projectbewijs '
+      + 'per gemeente. De batchfamilies van vandaag zijn geen gemeentepagina\'s, dus er is voor deze '
+      + 'poort nog niets te verwijzen; komt er een gemeentefamilie, dan hoort deze rij te verschuiven.',
+  }),
+  Object.freeze({
+    poort: '16', stand: 'PAS_NA_VRIJGAVE',
+    waarom: 'nieuwskanaal. Een eigen as met een eigen redactienorm; de batch maakt geen artikelen.',
+  }),
+  Object.freeze({
+    poort: '17', stand: 'EIGEN_CONTROLE', controle: 'datakwaliteit',
+    waarom: 'samengestelde claims: een telling tegen haar opsomming. De batch bouwt zijn tekst uit '
+      + 'de registerrij en telt niet zelf; de patroontabel van poort 17 wordt hier niet toegepast. '
+      + 'Een echte rest, en zij wordt kleiner zodra een familie wél een telling in proza zet.',
+  }),
+  Object.freeze({
+    poort: '18', stand: 'EIGEN_CONTROLE', controle: 'semantische_uniciteit',
+    waarom: 'sjabloonuniciteit van titel en H1 na normalisatie. P6_UNICITEIT meet de HOOFDTEKST '
+      + 'tegen de bestaande pagina\'s en tegen de eerder goedgekeurde kandidaten, en dat is een '
+      + 'strengere eis dan het titelskelet — maar het SKELET zelf wordt in de batch niet gemeten. '
+      + 'Een echte rest, en dezelfde rest die G-482f7456 bij poort 18 benoemt.',
+  }),
+  Object.freeze({
+    poort: '19', stand: 'EIGEN_CONTROLE', controle: 'conversie',
+    waarom: 'commerciële belofte tegen het productregister. P5_CONVERSIEWEG weigert een belofte '
+      + 'zonder vlag die hem mag doen; poort 19 toetst daarnaast de LABELTEKST tegen de '
+      + 'geregistreerde productnamen, en dat doet de batch niet.',
+  }),
+  Object.freeze({
+    poort: '20', stand: 'EIGEN_CONTROLE', controle: 'actualiteit',
+    waarom: 'actualiteit van tijdgebonden inhoud. P8_ACTUALITEIT weigert op een verlopen of te oud '
+      + 'opgehaalde BRON; poort 20 leest een datum in een vooruitkijkende ZIN op de pagina. Die twee '
+      + 'vullen elkaar aan en vervangen elkaar niet.',
+  }),
+]);
+
+/** De drie standen die POORTDEKKING kent. */
+export const DEKKINGSSTANDEN = Object.freeze(['GEDEELDE_DEFINITIE', 'EIGEN_CONTROLE', 'PAS_NA_VRIJGAVE']);
+
+/**
+ * Leg POORTDEKKING naast de poorten die audit.mjs werkelijk registreert.
+ *
+ * GEEN AANTAL IN DE EIS. Deze functie telt wat zij vindt en pint niets vast: een
+ * poort erbij of eraf verandert de getallen, en alleen een poort ZONDER rij of
+ * een rij ZONDER poort is een bevinding. Dat is de eigenschap die telt — elke
+ * bestaande poort is verantwoord — en niet het getal twintig.
+ *
+ * @param {Array<{naam:string,verplicht:boolean}>} poorten  uit audit.poortnamen()
+ * @returns {{ok:boolean, per_stand:object, zonder_rij:string[], zonder_poort:string[], rijen:object[]}}
+ */
+export function poortverantwoording(poorten) {
+  const perNummer = new Map(POORTDEKKING.map((r) => [r.poort, r]));
+  const gezien = new Set();
+  const rijen = [];
+  const zonderRij = [];
+
+  for (const p of poorten) {
+    const nr = (String(p.naam).match(/^(\d+)\s/) || [, null])[1];
+    if (nr === null) { zonderRij.push(`${p.naam} (geen nummer in de naam)`); continue; }
+    const r = perNummer.get(nr);
+    if (!r) { zonderRij.push(p.naam); continue; }
+    gezien.add(nr);
+    rijen.push({ ...r, naam: p.naam, verplicht: p.verplicht });
+  }
+
+  const zonderPoort = POORTDEKKING.filter((r) => !gezien.has(r.poort)).map((r) => r.poort);
+  const perStand = {};
+  for (const s of DEKKINGSSTANDEN) perStand[s] = rijen.filter((r) => r.stand === s).length;
+
+  return {
+    ok: zonderRij.length === 0 && zonderPoort.length === 0,
+    per_stand: perStand,
+    zonder_rij: zonderRij,
+    zonder_poort: zonderPoort,
+    rijen,
+  };
+}
 
 /* ============================================================================
    BRONRECHTEN — CONTROLE 4
@@ -336,33 +532,26 @@ export function actualiteitVan(kandidaat, { nu = null } = {}) {
    DE ARTEFACTCONTROLES — 7 TOT 9, 11 EN 12
    ========================================================================== */
 
-/* De drie regels van poort 14 in scripts/seo/audit.mjs, in dezelfde orde.
-   `test/publicatiegereed.test.mjs` leest de broncode van audit.mjs en wordt rood
-   zodra een van deze drie daar verandert of verdwijnt; dan hoort deze tabel mee
-   te bewegen in plaats van stil uiteen te lopen. */
-export const MOBIELE_REGELS = Object.freeze([
-  Object.freeze({
-    sleutel: 'viewport',
-    /* De bron zet deze meta ZONDER spaties na de komma; een afwijkende vorm is
-       in poort 14 een bevinding en hier dus ook. */
-    patroon: /<meta name="viewport" content="width=device-width,initial-scale=1">/,
-    moet: true,
-    waarom: 'viewport-meta ontbreekt of wijkt af',
-  }),
-  Object.freeze({
-    sleutel: 'inline_vaste_breedte',
-    patroon: /style="[^"]*width:\s*\d{3,}px/i,
-    moet: false,
-    waarom: 'een inline vaste breedte van drie cijfers of meer laat een telefoon horizontaal schuiven',
-  }),
-  Object.freeze({
-    sleutel: 'tabel_zonder_schuif',
-    patroon: /<table/i,
-    moet: false,
-    tenzij: /ve-scroll-x/,
-    waarom: '<table> zonder ve-scroll-x om hem te laten schuiven',
-  }),
-]);
+/* ============================================================================
+   DE MOBIELE REGELS KOMEN UIT audit.mjs ZELF EN STAAN HIER NIET MEER
+   ----------------------------------------------------------------------------
+   HIER STOND EEN KOPIE van de drie regels van poort 14, met een toets die de
+   BRONCODE van audit.mjs als tekst las en rood werd zodra de kopie uiteenliep.
+   Die constructie was geen keuze maar een gevolg: audit.mjs draaide zijn
+   twintig poorten bij het laden en sloot daarna het proces af, dus importeren
+   kon niet.
+
+   DAT IS NU WEG. `poort()` registreert, `draaiPoorten()` draait, en de uitvoer
+   staat achter een argv-grendel. audit.mjs exporteert de tabel, en deze module
+   importeert hem. §24 vraagt de bestaande poorten te GEBRUIKEN; een kopie met
+   een tekstvergelijking ernaast is niet gebruiken.
+
+   DE HERUITVOER BLIJFT STAAN, en met reden: `besluit.mjs`, `pilot.mjs` en
+   test/publicatiegereed.test.mjs importeren `MOBIELE_REGELS` uit DEZE module.
+   Hen allemaal omleiden zou de reparatie groter maken dan het gebrek. Wat
+   verdwijnt is de tweede DEFINITIE, en dat was het gebrek.
+   ========================================================================== */
+export { MOBIELE_REGELS, mobieleBevindingen };
 
 /* DE ONDERGRENS VOOR INTERNE LINKS IS GEMETEN EN NIET GEKOZEN.
    Meetwijze: per INDEX-route in data/seo/routes.json het aantal UNIEKE
@@ -840,12 +1029,9 @@ export function controleerArtefact(html, { kandidaat, publicatiegereed = false, 
   };
 
   /* -- 11 · mobiele werking ------------------------------------------------ */
-  const mobielFouten = [];
-  for (const r of MOBIELE_REGELS) {
-    const treft = r.patroon.test(s);
-    if (r.moet && !treft) mobielFouten.push(r.waarom);
-    if (!r.moet && treft && !(r.tenzij && r.tenzij.test(s))) mobielFouten.push(r.waarom);
-  }
+  /* DE REGELS WORDEN HIER NIET MEER DOORLOPEN maar aan poort 14 zelf gevraagd.
+     Dezelfde lus stond hier en daar; nu is er één. */
+  const mobielFouten = mobieleBevindingen(s);
   uit.mobiele_werking = {
     ok: mobielFouten.length === 0,
     waarom: mobielFouten.length

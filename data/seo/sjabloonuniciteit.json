@@ -1,0 +1,27 @@
+{
+  "_toelichting": "De grootste groep pagina's die ná normalisatie van plaatsnaam en getal hetzelfde titel- of H1-skelet draagt. §23 verbiedt plaatsnaamvervanging in generieke teksten; poort 18 in scripts/seo/audit.mjs meet dat, en dit register legt de stand vast waartegen hij meet.",
+  "_gelezen_door": "poort 18 in scripts/seo/audit.mjs",
+  "_waarom_dit_register_bestaat_en_de_getallen_niet_meer_in_de_poort_staan": "De twee grenzen stonden als MAX_TITEL_SKELETTEN = 339 en MAX_H1_SKELETTEN = 343 in de body van poort 18. Daarmee waren zij een TOLERANTIE: de poort blokkeerde alleen wat er bovenuit kwam, en een afwijking die alleen niet groter mag worden is een afwijking die blijft. Dat is de bevinding die G-482f7456 benoemt. Een getal in een poortbody draagt bovendien geen leesdatum en geen termijn, dus kon niemand zien wanneer het was gemeten of wanneer het weg hoorde te zijn.",
+  "_de_drie_regels_die_de_poort_nu_afdwingt": [
+    "OMHOOG MAG NIET. Komt de gemeten grootste groep boven de erkende stand, dan blokkeert de poort. Dat was de oude tolerantie en die blijft.",
+    "OMLAAG MOET WORDEN VASTGEZET. Is de gemeten grootste groep KLEINER dan de erkende stand, dan blokkeert de poort óók — met de nieuwe waarde erbij. Zo kan een verbetering niet stil weglekken en wordt de ratel werkelijk een ratel: hij kan alleen naar beneden. Dit is de regel die de oude constante niet had.",
+    "DE ERKENNING VERVALT. Na herstel_voor blokkeert de afwijking alsnog, ook als zij niet is gegroeid. Een erkenning zonder termijn is een parkeerplaats; dit is hetzelfde patroon dat data/seo/vervaldata.json gebruikt voor verlopen inhoud, en het is hier bijgeschakeld en niet nagebouwd."
+  ],
+  "_gemeten_op": "2026-12-05",
+  "_gemeten_met": "node scripts/seo/audit.mjs, poort 18, over de INDEX-routes in data/seo/routes.json",
+  "erkende_afwijking": {
+    "titel": {
+      "grootste_groep": 339,
+      "skelet": "zakelijke energie in «plaats» | vibe energy",
+      "van_hoeveel_pagina_s": 436
+    },
+    "h1": {
+      "grootste_groep": 343,
+      "van_hoeveel_pagina_s": 436
+    },
+    "waarom": "De 337 gemeentepagina's en de 12 provinciepagina's dragen één titelsjabloon met een plaatsnaamslot. Dat is precies de vorm die §23 verbiedt, en de afwijking is hier ERKEND en niet opgelost.",
+    "wat_het_oplossen_werkelijk_vraagt": "Een eigen titel en H1 per gemeentepagina, gevoed door een gemeten lokaal feit in plaats van door de plaatsnaam. Dat is geen poortwijziging: het verandert de titel van 339 gepubliceerde pagina's en vraagt een volledige ketenrun van scripts/seo/bouw.mjs. Het raakt daarmee de hele regio-as, en van die as is in deze repository al gemeten wat zij oplevert — 349 pagina's, 29 klikken over 2026-08-28 t/m 2026-11-27, bij 4.014 vertoningen. De keuze tussen 'de as differentiëren' en 'de as inkrimpen' is daarom een COMMERCIEEL besluit over 339 gepubliceerde pagina's en geen bijvangst van een poortreparatie.",
+    "herstel_voor": "2027-03-01",
+    "waarom_die_termijn": "Conservatief gezet en bewust ruim: de afwijking vraagt een besluit over de regio-as plus een ketenrun, en dat is geen handeling van een ochtend. De datum is een startwaarde die de directie kan verzetten; wat zij afdwingt is dat de afwijking niet stilzwijgend blijft staan."
+  }
+}

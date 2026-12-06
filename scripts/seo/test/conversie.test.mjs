@@ -30,12 +30,27 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
-  WORTEL, classificatie, vlaggen, conversieVoor, conversieBlokHtml,
+  WORTEL, classificatie, vlaggen, conversieVoor,
   conversieOverzicht, pagina, normaliseerUrl, geenConversieweg, vlagVoor,
   routeBestaat, noemtProduct, parametersVoor, querystring, routeVan,
   PARAMETERALIASSEN, ATTRIBUTIEPARAMETERS, toegestaneParameters, MAXLENGTE,
   VERBODEN_BELOFTEN, VERBODEN_PARAMETERS, PRODUCTWOORDEN, BESTEMMING,
 } from '../conversie.mjs';
+
+/* ============================================================================
+   TWEE FUNCTIES MET DE NAAM conversieVoor, EN DAT IS GEEN TIKFOUT
+   ----------------------------------------------------------------------------
+   `conversie.mjs` heeft er een die een URL uit de CLASSIFICATIE opzoekt, en
+   `lib/conversiepropositie.mjs` heeft er een die voor een PAGINASOORT een blok
+   bouwt. Verschillende invoer, verschillend werk, dezelfde naam. De tweede is
+   degene die de generatoren gebruiken, dus heet zij hier `blokVoorSoort` —
+   anders zou deze toets de ene aanroepen en over de andere spreken.
+
+   `conversie()` is de renderer die de 400 pagina's op schijf heeft geschreven,
+   en `esc()` is de escapefunctie waarmee de generatoren hem voeden.
+   ========================================================================== */
+import { conversieVoor as blokVoorSoort } from '../lib/conversiepropositie.mjs';
+import { conversie, esc } from '../lib/sjabloon.mjs';
 
 import { MODULES } from '../../rapport/modules.mjs';
 import { AANVRAAGVELDEN, VASTGOEDTYPEN } from '../../rapport/contracten.mjs';
@@ -597,24 +612,79 @@ test('elke ctaUrl draagt het anker, en de parameters staan erin', () => {
 
 /* =============================================================== 6 · HET HTML */
 
-test('het blok draagt de klassen die vibe.css werkelijk heeft', () => {
-  const c = conversieVoor(paginas.find((p) => p.rapportagetype === 'gebiedsrapportage').url);
-  const html = conversieBlokHtml(c);
-  for (const klasse of ['ve-sec ve-sec--xl', 've-wrap', 've-slot ve-slot--dark', 've-slot__inhoud', 've-h2', 've-lead', 've-row', 've-btn ve-btn--primair ve-btn--lg']) {
+/* ============================================================================
+   DEZE TWEE TOETSEN STONDEN OP EEN RENDERER DIE NIETS UITLEVERDE
+   ----------------------------------------------------------------------------
+   Zij riepen `conversieBlokHtml()` uit scripts/seo/conversie.mjs aan. Gemeten
+   over scripts/, api/, aanvraag/ en intelligence/: die functie werd door GEEN
+   generator gebruikt — alleen door deze drie aanroepen. De 400 pagina's op
+   schijf komen van `conversie()` uit scripts/seo/lib/sjabloon.mjs.
+
+   Daarmee bewezen deze twee uitspraken — "het blok draagt de klassen die
+   vibe.css werkelijk heeft" en "het blok lekt geen HTML" — iets over code die
+   niemand draait, terwijl de renderer die het werk doet ze niet droeg. De
+   dubbele renderer is weg (§1) en de toetsen staan nu op `conversie()`.
+   ========================================================================== */
+
+test('het uitgeleverde conversieblok draagt de klassen die vibe.css werkelijk heeft', () => {
+  /* DE INVOER KOMT ZOALS DE GENERATOR HEM GEEFT. genereer.mjs roept
+     `conversie(conversieVoor('gebied', { kop, route, secundair }))` aan; die
+     keten wordt hier nagelopen en niet nagebouwd. */
+  const blok = blokVoorSoort('gebied', {
+    kop: 'Een locatie in Arnhem die niet verder kan?',
+    route: 'regios/gelderland/arnhem',
+    secundair: { route: 'projecten', label: 'Bekijk alle projecten' },
+  });
+  const html = conversie(blok);
+
+  for (const klasse of ['ve-sec ve-sec--xl', 've-wrap', 've-slot ve-slot--dark', 've-slot__inhoud',
+    've-h2', 've-lead', 've-row', 've-btn ve-btn--primair ve-btn--lg',
+    've-btn ve-btn--ghost-dark ve-btn--lg']) {
     assert.ok(html.includes(klasse), `het blok draagt '${klasse}' niet`);
   }
   /* Zoals het blok op de regiopagina's: de ampersand gaat als entiteit mee. */
   assert.ok(html.includes('&amp;'), 'de querystring in de href is niet ge-escaped');
   assert.ok(!/href="[^"]*[^p]&[^a]/.test(html), 'er staat een losse & in een href');
   assert.ok(html.includes('<use href="#ve-i-pijl"/>'), 'het pijlicoon staat er niet');
-  assert.equal(conversieBlokHtml(null), '', 'null hoort leeg te renderen en niet te gooien');
 });
 
-test('het blok lekt geen HTML uit een tekst', () => {
-  const c = conversieVoor(paginas.find((p) => p.rapportagetype).url, { kop: '<script>alert(1)</script>' });
-  const html = conversieBlokHtml(c);
-  assert.ok(!html.includes('<script>'), 'een kop met HTML erin komt ongefilterd in het blok');
-  assert.ok(html.includes('&lt;script&gt;'));
+test('het uitgeleverde blok staat ook WERKELIJK zo op een pagina op schijf', () => {
+  /* DE KOPPELING DIE DE VORIGE TOETS NIET HAD. Een renderer kan de juiste
+     klassen maken en toch niet de renderer zijn die de site heeft gebouwd.
+     Daarom één meting op een bestand: de klassen van het blok staan er, en de
+     conversieknop draagt de herkomstparameters. */
+  const pad = join(WORTEL, 'regios', 'gelderland', 'arnhem.html');
+  const html = readFileSync(pad, 'utf8');
+  assert.ok(html.includes('ve-slot ve-slot--dark'),
+    'regios/gelderland/arnhem.html draagt het conversieblok niet meer');
+  assert.match(html, /href="\/energieadvies\?van=regios%2Fgelderland%2Farnhem&amp;p=gebiedsadvies#aanvraag"/,
+    'de conversieknop op die pagina draagt niet meer de herkomst en de propositie');
+});
+
+test('conversie() escapet NIET zelf — de generator is daartoe verplicht', () => {
+  /* DIT IS EEN CONTRACT EN GEEN GEBREK, en het staat hier opgeschreven omdat de
+     oude toets het tegendeel suggereerde. `conversieBlokHtml()` escapete zijn
+     kop en tekst zelf; `conversie()` interpoleert ze verbatim, want de
+     generatoren geven er al HTML in door — `esc(p.naam)` in de kop, en soms een
+     bewust `<strong>`.
+
+     WIE DEZE FUNCTIE AANROEPT MOET DUS ZELF ESCAPEN. Zonder deze toets zou de
+     volgende lezer aannemen dat de renderer dat doet, en dat is precies hoe een
+     pagina-naam met een aanhalingsteken erin een kapot attribuut oplevert.
+     Daarom beide richtingen gemeten: ongefilterd gaat erdoor, en de
+     GENERATORKETEN levert wel degelijk ge-escapete tekst. */
+  const ruw = conversie({ kop: '<script>alert(1)</script>', tekst: 'x', primair: { route: 'contact', label: 'y' } });
+  assert.ok(ruw.includes('<script>'),
+    'conversie() escapet nu wél zelf. Dat is een verbetering, maar dan horen de generatoren hun '
+    + 'eigen esc()-aanroepen te verliezen, anders staat er &amp;lt; op 400 pagina\'s. Pas beide aan.');
+
+  /* EN DE KETEN DIE WEL LEVERT. `esc()` is de functie die de generator gebruikt;
+     met hem ervoor komt er geen tag door. */
+  const veilig = conversie({
+    kop: esc('<script>alert(1)</script>'), tekst: 'x', primair: { route: 'contact', label: 'y' },
+  });
+  assert.ok(!veilig.includes('<script>'), 'esc() voor de kop houdt de tag niet tegen');
+  assert.ok(veilig.includes('&lt;script&gt;'));
 });
 
 /* ============================================================== 7 · DE VORM */

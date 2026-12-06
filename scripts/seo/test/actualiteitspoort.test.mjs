@@ -79,22 +79,111 @@ function metRegister(doc) {
   return { pad, op: () => rmSync(map, { recursive: true, force: true }) };
 }
 
-/* De vijf verlopen uitspraken en de ene geldige, zoals zij op 4 december 2026
-   op /subsidies staan. Deze lijst is NAGEMETEN met de detector van de poort
-   zelf en niet overgeschreven uit een document. */
-const OP_SUBSIDIES = Object.freeze([
-  'sluit 15 oktober 2026',
-  'sluit op 15 oktober 2026',
-  'open tot 16 oktober 2026',
-  'opent 27 oktober 2026',
-  'sluit 26 november 2026',
-  'open tot 18 december 2026',
-]);
+/* ============================================================================
+   DE UITSPRAKEN WORDEN GEVONDEN EN NIET OPGESCHREVEN
+   ----------------------------------------------------------------------------
+   HIER STOND EEN VASTE LIJST VAN ZES ZINNEN — de stand van /subsidies op
+   4 december 2026, met vijf verlopen loketdata erin. Elke toets in dit bestand
+   rekende daarop, en op de peildatum 2026-12-04 die daarbij hoorde.
+
+   DAARDOOR HIELD DIT BESTAND DE BEVINDING VAST DIE HET MOEST BEWAKEN. Toen de
+   inhoud van /subsidies werd HERSTELD — de drie gesloten loketten staan nu in
+   de verleden tijd, met de stand uit data/subsidies/regelingen.json — werden
+   acht van deze toetsen rood. Niet omdat de poort slechter werkte, maar omdat
+   het gebrek weg was. Een toets die rood wordt op de reparatie van zijn eigen
+   onderwerp, bewaakt de bevinding en niet de eigenschap.
+
+   WAT DE EIGENSCHAPPEN ZIJN, en zij veranderen niet met de inhoud van een
+   pagina: een verlopen uitspraak zonder erkenning maakt de poort rood; met
+   erkenning groen én genoemd; een verlopen erkenning weer rood; een
+   niet-aangemelde uitspraak blokkeert; een aangemelde uitspraak die niet op de
+   pagina staat blokkeert; de poort rekent met de peildatum en waarschuwt
+   vooraf.
+
+   DAAROM WORDT DE LIJST NU GEMETEN met de detector van de poort zelf: een leeg
+   register maakt van elke gedetecteerde uitspraak een bevinding, en daaruit
+   volgen de route, de zin en de datum. De peildatums worden uit die data
+   AFGELEID in plaats van vastgelegd, zodat deze toetsen blijven werken als de
+   site morgen andere of meer tijdgebonden inhoud draagt — en rood worden als de
+   poort niets meer vindt.
+   ========================================================================== */
+
+const MAANDEN = {
+  januari: 1, februari: 2, maart: 3, april: 4, mei: 5, juni: 6,
+  juli: 7, augustus: 8, september: 9, oktober: 10, november: 11, december: 12,
+};
+
+const iso = (d) => d.toISOString().slice(0, 10);
+const plusDagen = (d, n) => new Date(d.getTime() + n * 86400000);
+
+/**
+ * Elke tijdgebonden uitspraak die de poort op de site VINDT, met haar datum.
+ *
+ * Meetwijze: draai de poort met een LEEG register en een peildatum ver in het
+ * verleden. Elke gedetecteerde uitspraak is dan "niet aangemeld" en dus een
+ * bevinding met de letterlijke zin erin; niets is verlopen, dus er komt geen
+ * tweede soort bevinding tussen.
+ */
+function opDeSite() {
+  const r = metRegister({ uitspraken: [] });
+  try {
+    const u = draaiPoort({ register: r.pad, peildatum: '2000-01-01' });
+    const uit = [];
+    for (const b of u.blok) {
+      /* De bevindingsregels komen uit de uitvoer met een opsommingsteken ervoor;
+         `draaiPoort()` trimt wel de witruimte maar niet die punt. */
+      const m = /^(?:·\s*)?([^\s:]+): de uitspraak "([^"]+)".*staat NIET in/.exec(b);
+      if (!m) continue;
+      const d = /(\d{1,2})\s+([a-z]+)\s+(\d{4})/i.exec(m[2]);
+      if (!d) continue;
+      uit.push({
+        route: m[1].replace(/:$/, ''),
+        uitspraak: m[2],
+        datum: new Date(Date.UTC(Number(d[3]), MAANDEN[d[2].toLowerCase()] - 1, Number(d[1]), 12)),
+      });
+    }
+    return uit;
+  } finally { r.op(); }
+}
+
+const SITE = opDeSite();
+const DATA = SITE.map((x) => x.datum).sort((a, b) => a - b);
+const VROEGSTE = DATA[0] || null;
+const LAATSTE = DATA[DATA.length - 1] || null;
+
+/* De drie peildatums, afgeleid van wat er werkelijk staat. */
+const NA_ALLES = LAATSTE ? iso(plusDagen(LAATSTE, 1)) : null;
+const VOOR_ALLES = VROEGSTE ? iso(plusDagen(VROEGSTE, -90)) : null;
+const BINNEN_DERTIG = VROEGSTE ? iso(plusDagen(VROEGSTE, -14)) : null;
+
+/** De aanmeldingen voor het toetsregister, met of zonder erkenning. */
+const aanmeldingen = ({ erkenning = null, bron = 'https://www.rvo.nl/toets' } = {}) =>
+  SITE.map((x) => ({
+    route: x.route,
+    uitspraak: x.uitspraak,
+    onderwerp: 'toets',
+    bron,
+    ...(erkenning ? { erkend_verlopen: { ...erkenning } } : {}),
+  }));
 
 const ERKEND = Object.freeze({
   op: '2026-12-04',
   waarom: 'toetsregister',
   herstel_voor: '2099-01-01',
+});
+
+describe('de detector vindt op deze site werkelijk tijdgebonden inhoud', () => {
+  test('er is minstens één uitspraak om de poort op te meten', () => {
+    /* ZONDER DEZE REGEL IS ELKE TOETS HIERONDER LEEG EN TOCH GROEN. Vindt de
+       detector niets, dan zijn alle volgende uitslagen uitspraken over niets —
+       precies de vorm waarin een poort stil ophoudt te bewaken. */
+    assert.ok(SITE.length > 0,
+      'de detector van poort 20 vindt op de hele site geen enkele tijdgebonden uitspraak meer. '
+      + 'Doen: controleer of het patroon de huidige formuleringen nog dekt, want zonder treffer '
+      + 'kunnen de toetsen hieronder niets aantonen.');
+    console.log(`  gemeten: ${SITE.length} tijdgebonden uitspraak(en), `
+      + `van ${iso(VROEGSTE)} tot ${iso(LAATSTE)}`);
+  });
 });
 
 /* HOEVEEL PAGINA'S ER ZIJN, WORDT GETELD EN NIET OPGESCHREVEN. De twee toetsen
@@ -145,6 +234,101 @@ describe("poort 14 meet de mobiele werking over ALLE bestaande pagina's", () => 
   });
 });
 
+/* ============================================================================
+   POORT 18 — DE ERKENDE AFWIJKING MOET EEN RATEL ZIJN EN GEEN TOLERANTIE
+   ----------------------------------------------------------------------------
+   Poort 18 droeg `MAX_TITEL_SKELETTEN = 339` en `MAX_H1_SKELETTEN = 343` als
+   losse getallen in zijn body. Daarmee blokkeerde hij alleen wat er BOVENUIT
+   kwam: een afwijking die niet groter mag worden, blijft. De stand staat nu in
+   data/seo/sjabloonuniciteit.json met een leesdatum en een termijn, en de poort
+   dwingt drie dingen af. Deze toetsen meten alle drie met een eigen register,
+   via dezelfde subprocesweg en om dezelfde reden als bij poort 20.
+   ========================================================================== */
+function poort18({ register = null, peildatum = null } = {}) {
+  const env = { ...process.env };
+  if (register) env.SEO_SJABLOONREGISTER = register;
+  if (peildatum) env.SEO_SJABLOON_PEILDATUM = peildatum;
+  const uit = spawnSync(process.execPath, [AUDIT], {
+    cwd: WORTEL, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+  });
+  const regels = `${uit.stdout || ''}${uit.stderr || ''}`.split('\n');
+  const tabelregel = regels.find((r) => r.startsWith('18 Sjabloonuniciteit')) || null;
+  const blokStart = regels.findIndex((r) => r.startsWith('### 18 Sjabloonuniciteit'));
+  const blok = [];
+  if (blokStart !== -1) {
+    for (let i = blokStart + 1; i < regels.length; i += 1) {
+      if (regels[i].startsWith('### ') || regels[i].startsWith('EINDOORDEEL')) break;
+      if (regels[i].trim()) blok.push(regels[i].trim());
+    }
+  }
+  return { tabelregel, blok, uitslag: tabelregel && tabelregel.includes(' PASS ') ? 'PASS' : 'FAIL' };
+}
+
+/** Het echte register met één veld overschreven. */
+function metStand(verandering) {
+  const basis = JSON.parse(
+    readFileSync(join(WORTEL, 'data', 'seo', 'sjabloonuniciteit.json'), 'utf8')
+  );
+  const doc = JSON.parse(JSON.stringify(basis));
+  verandering(doc.erkende_afwijking);
+  const map = mkdtempSync(join(tmpdir(), 'vibe-sjabloon-'));
+  const pad = join(map, 'sjabloonuniciteit.json');
+  writeFileSync(pad, JSON.stringify(doc, null, 2));
+  return { pad, op: () => rmSync(map, { recursive: true, force: true }) };
+}
+
+describe('poort 18 houdt de erkende afwijking als ratel vast', () => {
+  test('ongewijzigd is de poort GROEN en noemt hij de afwijking toch', () => {
+    const u = poort18();
+    assert.equal(u.uitslag, 'PASS', u.tabelregel);
+    assert.ok(u.blok.some((b) => b.includes('ERKENDE AFWIJKING')),
+      'GROEN mag NIET betekenen dat de afwijking verdwijnt. Doen: noem haar, zoals poort 10 en 20 '
+      + `dat doen. Gevonden:\n${u.blok.join('\n')}`);
+    assert.ok(u.blok.some((b) => /blokkeert deze poort/i.test(b)),
+      'Doen: zeg wat er na de termijn gebeurt. Een erkenning zonder gevolg is een parkeerplaats.');
+  });
+
+  test('een grotere groep dan erkend BLOKKEERT — de oude tolerantie blijft', () => {
+    /* De gemeten stand verandert niet; de erkende stand gaat omlaag. Dat is
+       hetzelfde verschil als een pagina erbij met hetzelfde sjabloon. */
+    const r = metStand((e) => { e.titel.grootste_groep -= 39; });
+    try {
+      const u = poort18({ register: r.pad });
+      assert.equal(u.uitslag, 'FAIL', u.tabelregel);
+      assert.ok(u.blok.some((b) => b.includes('méér op zichzelf lijken')),
+        `Doen: blokkeer op een groeiende afwijking. Gevonden:\n${u.blok.join('\n')}`);
+    } finally { r.op(); }
+  });
+
+  test('een KLEINERE groep dan erkend blokkeert ook — de ratel moet klikken', () => {
+    /* DIT IS DE REGEL DIE DE CONSTANTE NIET HAD, en zonder haar was dit een
+       tolerantie: een verbetering kon ongemerkt terugdraaien binnen de oude,
+       ruimere erkenning. */
+    const r = metStand((e) => { e.titel.grootste_groep += 61; });
+    try {
+      const u = poort18({ register: r.pad });
+      assert.equal(u.uitslag, 'FAIL', u.tabelregel);
+      assert.ok(u.blok.some((b) => /zodat de verbetering niet kan terugdraaien/.test(b)),
+        'Doen: eis dat een gemeten verbetering wordt vastgezet. Anders kan de afwijking binnen de '
+        + `oude erkenning terugkomen. Gevonden:\n${u.blok.join('\n')}`);
+    } finally { r.op(); }
+  });
+
+  test('een verlopen erkenning blokkeert, ook als de afwijking niet is gegroeid', () => {
+    const u = poort18({ peildatum: '2099-01-01' });
+    assert.equal(u.uitslag, 'FAIL', u.tabelregel);
+    assert.ok(u.blok.some((b) => b.includes('de ERKENNING is op')),
+      `Doen: laat de erkenning VERVALLEN. Gevonden:\n${u.blok.join('\n')}`);
+  });
+
+  test('zonder register faalt de poort en wordt hij niet groen', () => {
+    const u = poort18({ register: join(tmpdir(), 'dit-register-bestaat-niet-vibe-sjabloon.json') });
+    assert.equal(u.uitslag, 'FAIL',
+      'Doen: faal gesloten. Zonder erkende stand is er niets om tegen te meten, en een poort die '
+      + 'groen wordt omdat er niets te vergelijken is, is geen poort.');
+  });
+});
+
 describe('poort 20 bestaat en noemt de peildatum waarmee hij rekent', () => {
   test('de poort staat in de tabel en draagt zijn peildatum in de meting', () => {
     const u = draaiPoort({ peildatum: '2026-12-04' });
@@ -163,19 +347,21 @@ describe('poort 20 bestaat en noemt de peildatum waarmee hij rekent', () => {
 });
 
 describe('een verlopen uitspraak die niet is erkend, maakt de poort ROOD', () => {
-  test('met een register waarin niets is erkend, faalt poort 20 op vijf uitspraken', () => {
-    const r = metRegister({
-      uitspraken: OP_SUBSIDIES.map((uitspraak) => ({ route: 'subsidies', uitspraak, onderwerp: 'toets' })),
-    });
+  test('met een register waarin niets is erkend, faalt poort 20 op elke verlopen uitspraak', () => {
+    /* DE PEILDATUM LIGT NA DE LAATSTE DATUM OP DE SITE, dus is ELKE gevonden
+       uitspraak verlopen. Zo hangt deze toets niet af van welke loketten
+       vandaag dicht zijn: hij maakt de verlopen toestand zelf, met de zinnen
+       die er werkelijk staan. */
+    const r = metRegister({ uitspraken: aanmeldingen() });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-12-04' });
+      const u = draaiPoort({ register: r.pad, peildatum: NA_ALLES });
       assert.equal(u.uitslag, 'FAIL',
-        'Vijf van de zes aangemelde uitspraken zijn op 4 december 2026 verlopen en geen van hen is '
-        + `erkend. Doen: maak de poort dan ROOD. Dat is letterlijk de eis van §22. Regel:\n${u.tabelregel}`);
+        `Op ${NA_ALLES} is elke aangemelde uitspraak verlopen en geen van hen is erkend. `
+        + `Doen: maak de poort dan ROOD. Dat is letterlijk de eis van §22. Regel:\n${u.tabelregel}`);
       const rood = u.blok.filter((b) => b.includes('is VERLOPEN') && b.includes('niet als verlopen erkend'));
-      assert.equal(rood.length, 5,
-        'Flex-e (twee formuleringen), DUMAVA en SDE++ (opening en sluiting) zijn verlopen; SPRILA '
-        + `(18 december 2026) niet. Gevonden:\n${u.blok.join('\n')}`);
+      assert.equal(rood.length, SITE.length,
+        `Elk van de ${SITE.length} gevonden uitspraken hoort als verlopen én onerkend te worden `
+        + `gemeld. Gevonden:\n${u.blok.join('\n')}`);
       assert.equal(u.eindoordeel.includes('FAIL'), true,
         'Doen: laat een verplichte poort het EINDOORDEEL meebepalen. Een rode poort die het '
         + 'eindoordeel niet raakt, is een advies.');
@@ -183,19 +369,12 @@ describe('een verlopen uitspraak die niet is erkend, maakt de poort ROOD', () =>
   });
 
   test('met de erkenningen erin is dezelfde poort GROEN en noemt hij ze toch', () => {
-    const r = metRegister({
-      uitspraken: OP_SUBSIDIES.map((uitspraak) => ({
-        route: 'subsidies',
-        uitspraak,
-        onderwerp: 'toets',
-        ...(uitspraak === 'open tot 18 december 2026' ? {} : { erkend_verlopen: { ...ERKEND } }),
-      })),
-    });
+    const r = metRegister({ uitspraken: aanmeldingen({ erkenning: ERKEND }) });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-12-04' });
+      const u = draaiPoort({ register: r.pad, peildatum: NA_ALLES });
       assert.equal(u.uitslag, 'PASS', `${u.tabelregel}\n${u.blok.join('\n')}`);
       const genoemd = u.blok.filter((b) => b.includes('stond er al vóór deze release'));
-      assert.equal(genoemd.length, 5,
+      assert.equal(genoemd.length, SITE.length,
         'GROEN mag NIET betekenen dat de bevinding verdwijnt. Doen: noem elke erkende verlopen '
         + `uitspraak bij naam, zoals poort 10 dat doet. Gevonden:\n${u.blok.join('\n')}`);
       assert.ok(genoemd.every((b) => /blokkeert vanaf/.test(b)),
@@ -205,37 +384,30 @@ describe('een verlopen uitspraak die niet is erkend, maakt de poort ROOD', () =>
   });
 
   test('een erkenning die zelf is verlopen, maakt de poort alsnog ROOD', () => {
+    /* De erkenning vervalt één dag VOOR de peildatum, en die datum wordt
+       afgeleid en niet vastgelegd. */
+    const verval = iso(plusDagen(new Date(`${NA_ALLES}T12:00:00Z`), -1));
     const r = metRegister({
-      uitspraken: OP_SUBSIDIES.map((uitspraak) => ({
-        route: 'subsidies',
-        uitspraak,
-        onderwerp: 'toets',
-        ...(uitspraak === 'open tot 18 december 2026'
-          ? {}
-          : { erkend_verlopen: { op: '2026-12-04', waarom: 'toets', herstel_voor: '2026-12-01' } }),
-      })),
+      uitspraken: aanmeldingen({
+        erkenning: { op: '2026-12-04', waarom: 'toets', herstel_voor: verval },
+      }),
     });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-12-04' });
+      const u = draaiPoort({ register: r.pad, peildatum: NA_ALLES });
       assert.equal(u.uitslag, 'FAIL',
         'Dit is het verschil tussen erkennen en wegkijken. Doen: laat de erkenning VERVALLEN op '
         + `herstel_voor; daarna blokkeert de bevinding alsnog. Regel:\n${u.tabelregel}`);
-      assert.ok(u.blok.some((b) => b.includes('de ERKENNING is op 2026-12-01')),
+      assert.ok(u.blok.some((b) => b.includes(`de ERKENNING is op ${verval}`)),
         `Doen: zeg dat de ERKENNING is verlopen en niet alleen de inhoud. Gevonden:\n${u.blok.join('\n')}`);
     } finally { r.op(); }
   });
 
   test('een erkenning zonder herstel_voor is blokkerend', () => {
     const r = metRegister({
-      uitspraken: [{
-        route: 'subsidies',
-        uitspraak: 'sluit 15 oktober 2026',
-        onderwerp: 'toets',
-        erkend_verlopen: { op: '2026-12-04', waarom: 'toets' },
-      }],
+      uitspraken: aanmeldingen({ erkenning: { op: '2026-12-04', waarom: 'toets' } }),
     });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-12-04' });
+      const u = draaiPoort({ register: r.pad, peildatum: NA_ALLES });
       assert.equal(u.uitslag, 'FAIL');
       assert.ok(u.blok.some((b) => b.includes('geen geldige herstel_voor-datum')),
         `Doen: eis een termijn. Een erkenning zonder termijn is een parkeerplaats. Gevonden:\n${u.blok.join('\n')}`);
@@ -247,30 +419,25 @@ describe('het register mag geen decoratie worden', () => {
   test('een NIET aangemelde uitspraak op de site is blokkerend', () => {
     const r = metRegister({ uitspraken: [] });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-12-04' });
+      const u = draaiPoort({ register: r.pad, peildatum: VOOR_ALLES });
       assert.equal(u.uitslag, 'FAIL');
       const nietAangemeld = u.blok.filter((b) => b.includes('staat NIET in data/seo/vervaldata.json'));
-      assert.equal(nietAangemeld.length, 6,
-        'Alle zes uitspraken op /subsidies horen te worden gemeld zodra het register leeg is. Doen: '
-        + 'detecteer op de HTML en niet op het register; een poort die alleen zijn eigen register '
-        + `leest, vindt nooit nieuwe tijdgebonden inhoud. Gevonden:\n${u.blok.join('\n')}`);
+      assert.equal(nietAangemeld.length, SITE.length,
+        `Elk van de ${SITE.length} op de site gevonden uitspraken hoort te worden gemeld zodra het `
+        + 'register leeg is. Doen: detecteer op de HTML en niet op het register; een poort die alleen '
+        + `zijn eigen register leest, vindt nooit nieuwe tijdgebonden inhoud. Gevonden:\n${u.blok.join('\n')}`);
     } finally { r.op(); }
   });
 
   test('een aangemelde uitspraak die niet op de pagina staat, is blokkerend', () => {
     const r = metRegister({
       uitspraken: [
-        ...OP_SUBSIDIES.map((uitspraak) => ({
-          route: 'subsidies',
-          uitspraak,
-          onderwerp: 'toets',
-          ...(uitspraak === 'open tot 18 december 2026' ? {} : { erkend_verlopen: { ...ERKEND } }),
-        })),
-        { route: 'subsidies', uitspraak: 'sluit 1 januari 2030', onderwerp: 'een zin die er niet staat' },
+        ...aanmeldingen({ erkenning: ERKEND }),
+        { route: SITE[0].route, uitspraak: 'sluit 1 januari 2030', onderwerp: 'een zin die er niet staat' },
       ],
     });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-12-04' });
+      const u = draaiPoort({ register: r.pad, peildatum: NA_ALLES });
       assert.equal(u.uitslag, 'FAIL');
       assert.ok(u.blok.some((b) => b.includes('sluit 1 januari 2030') && b.includes('staat daar niet')),
         'Zonder deze regel blijft een aanmelding staan nadat de zin is herschreven, en dan houdt de '
@@ -307,68 +474,87 @@ describe('de poort waarschuwt vóórdat hij blokkeert', () => {
        iemand het zag aankomen — en een poort die onverwacht een release
        blokkeert, wordt uitgezet. GEMETEN op 4 december 2026: SPRILA "open tot
        18 december 2026" is over 14 dagen verlopen; dat is precies dit geval. */
-    const u = draaiPoort({ peildatum: '2026-12-04' });
-    assert.equal(u.uitslag, 'PASS', u.tabelregel);
-    const vooraf = u.blok.filter((b) => b.includes('verloopt over'));
-    assert.equal(vooraf.length, 1,
-      'Doen: waarschuw bij een uitspraak die binnen dertig dagen verloopt. Alleen SPRILA (18 '
-      + `december 2026) valt daarbinnen. Gevonden:\n${u.blok.join('\n')}`);
-    assert.match(vooraf[0], /18 december 2026/);
-    assert.match(vooraf[0], /BLOKKEERT deze poort/,
-      'Doen: zeg wat er GEBEURT na die datum. Een waarschuwing zonder gevolg wordt gelezen als een '
-      + 'opmerking.');
-    assert.match(vooraf[0], /rvo\.nl/,
-      'Doen: geef de BRON mee uit het register. Wie de inhoud moet bijwerken, moet weten waar hij '
-      + 'de actuele stand haalt.');
+    const r = metRegister({ uitspraken: aanmeldingen() });
+    try {
+      const u = draaiPoort({ register: r.pad, peildatum: BINNEN_DERTIG });
+      assert.equal(u.uitslag, 'PASS', `${u.tabelregel}\n${u.blok.join('\n')}`);
+      const vooraf = u.blok.filter((b) => b.includes('verloopt over'));
+      assert.ok(vooraf.length >= 1,
+        `Doen: waarschuw bij een uitspraak die binnen dertig dagen verloopt. Op ${BINNEN_DERTIG} `
+        + `ligt de vroegste datum (${iso(VROEGSTE)}) veertien dagen weg. Gevonden:\n${u.blok.join('\n')}`);
+      assert.ok(vooraf.some((b) => b.includes(SITE.find((x) => +x.datum === +VROEGSTE).uitspraak)),
+        `Doen: noem de uitspraak die het eerst verloopt. Gevonden:\n${vooraf.join('\n')}`);
+      assert.match(vooraf[0], /BLOKKEERT deze poort/,
+        'Doen: zeg wat er GEBEURT na die datum. Een waarschuwing zonder gevolg wordt gelezen als een '
+        + 'opmerking.');
+      assert.match(vooraf[0], /rvo\.nl/,
+        'Doen: geef de BRON mee uit het register. Wie de inhoud moet bijwerken, moet weten waar hij '
+        + 'de actuele stand haalt.');
+    } finally { r.op(); }
   });
 
   test('ruim vóór de vervaldatum is er geen waarschuwing — de drempel doet werk', () => {
     /* DE KOPPELING EN NIET DE OMGEVING: dezelfde pagina's en hetzelfde
        register, alleen een andere peildatum. Zonder dit tegenvoorbeeld zou een
        waarschuwing die ALTIJD verschijnt, net zo goed slagen. */
-    const r = metRegister({
-      uitspraken: OP_SUBSIDIES.map((uitspraak) => ({
-        route: 'subsidies', uitspraak, onderwerp: 'toets', bron: 'https://www.rvo.nl/toets',
-      })),
-    });
+    const r = metRegister({ uitspraken: aanmeldingen() });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-09-01' });
+      const u = draaiPoort({ register: r.pad, peildatum: VOOR_ALLES });
       assert.equal(u.uitslag, 'PASS', `${u.tabelregel}\n${u.blok.join('\n')}`);
       assert.equal(u.blok.filter((b) => b.includes('verloopt over')).length, 0,
-        'Op 1 september 2026 ligt de dichtstbijzijnde datum (15 oktober) 44 dagen weg — buiten de '
-        + `drempel van dertig dagen. Gevonden:\n${u.blok.join('\n')}`);
+        `Op ${VOOR_ALLES} ligt de dichtstbijzijnde datum (${iso(VROEGSTE)}) negentig dagen weg — `
+        + `buiten de drempel van dertig dagen. Gevonden:\n${u.blok.join('\n')}`);
     } finally { r.op(); }
   });
 });
 
 describe('de detector onderscheidt vooruitkijken van terugkijken', () => {
   test('een leesdatum en een verleden tijd worden NIET als tijdgebonden gelezen', () => {
-    /* DE VAL DIE DEZE TOETS DICHTHOUDT. /subsidies draagt 24 keer "Gecontroleerd
-       op 10 oktober 2026" en een zin "gesloten op 1 oktober 2026". Dat zijn een
-       LEESDATUM en een VERLEDEN TIJD: beide kloppen. Een detector die ze
-       meeneemt, meldt elke bronregel op de site als verlopen inhoud en wordt
-       dan uitgezet. Het aantal verschillende uitspraken is daarom 6 en niet
-       dertig. */
-    const u = draaiPoort({ peildatum: '2026-12-04' });
-    assert.match(u.tabelregel, /6 verschillend/,
-      'Doen: neem alleen werkwoorden mee die VOORUITKIJKEN. "gecontroleerd op" en "gesloten op" '
-      + `horen er niet bij. Regel:\n${u.tabelregel}`);
+    /* DE VAL DIE DEZE TOETS DICHTHOUDT. /subsidies draagt tientallen keren
+       "Gecontroleerd op <datum>", een zin "gesloten op 1 oktober 2026" en sinds
+       de inhoudsreparatie ook "was open tot en met <datum>". Dat zijn een
+       LEESDATUM en twee VERLEDEN TIJDEN: alle drie kloppen. Een detector die ze
+       meeneemt, meldt elke bronregel op de site als verlopen inhoud en wordt dan
+       uitgezet.
+
+       DE EIGENSCHAP EN NIET HET GETAL. Hier stond `/6 verschillend/`, en dat
+       getal was de stand van /subsidies op 4 december 2026 — het bewoog mee met
+       de inhoud en hield daarmee de oude inhoud vast. Wat de poort moet doen is
+       VEEL MINDER uitspraken vinden dan er datums op de site staan; dat is wat
+       het onderscheid vooruit/terug betekent, en het blijft waar bij elke
+       inhoud. */
+    const u = draaiPoort({ peildatum: BINNEN_DERTIG });
+    const gevonden = Number((/(\d+) verschillend/.exec(u.tabelregel) || [])[1]);
+    assert.equal(gevonden, SITE.length,
+      `de detector vindt ${gevonden} verschillende uitspraken terwijl de meting met een leeg `
+      + `register er ${SITE.length} gaf. Regel:\n${u.tabelregel}`);
+
+    /* HOEVEEL DATUMS ER OP DIE PAGINA STAAN, wordt geteld en niet aangenomen.
+       Zou de detector ze allemaal meenemen, dan stond hier hetzelfde getal. */
+    const pagina = readFileSync(join(WORTEL, `${SITE[0].route}.html`), 'utf8');
+    const alleDatums = [...pagina.matchAll(
+      /\d{1,2}\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\s+\d{4}/gi
+    )].length;
+    assert.ok(alleDatums > gevonden * 2,
+      'Doen: neem alleen werkwoorden mee die VOORUITKIJKEN. "gecontroleerd op", "gesloten op" en '
+      + `"was open tot en met" horen er niet bij. Op /${SITE[0].route} staan ${alleDatums} datums en `
+      + `de poort meldt ${gevonden} uitspraken; dat verschil IS het onderscheid dat deze poort maakt.`);
   });
 
   test('met een peildatum vóór alle data is er niets verlopen en toch wel gemeten', () => {
     /* DE KOPPELING EN NIET DE OMGEVING. Deze toets meet dat de poort met de
-       PEILDATUM rekent: dezelfde pagina's, dezelfde zes uitspraken, nul
-       verlopen. Zonder dit paar zou een groene poort ook kunnen betekenen dat
-       hij niets heeft gelezen. */
-    const r = metRegister({
-      uitspraken: OP_SUBSIDIES.map((uitspraak) => ({ route: 'subsidies', uitspraak, onderwerp: 'toets' })),
-    });
+       PEILDATUM rekent: dezelfde pagina's, dezelfde uitspraken, nul verlopen.
+       Zonder dit paar zou een groene poort ook kunnen betekenen dat hij niets
+       heeft gelezen — en daarom staat het aantal gemeten uitspraken er naast
+       het aantal verlopen. */
+    const r = metRegister({ uitspraken: aanmeldingen() });
     try {
-      const u = draaiPoort({ register: r.pad, peildatum: '2026-10-01' });
+      const u = draaiPoort({ register: r.pad, peildatum: VOOR_ALLES });
       assert.equal(u.uitslag, 'PASS', `${u.tabelregel}\n${u.blok.join('\n')}`);
-      assert.match(u.tabelregel, /6 verschillend/);
+      assert.match(u.tabelregel, new RegExp(`${SITE.length} verschillend`),
+        `de poort hoort dezelfde ${SITE.length} uitspraken te vinden. Regel:\n${u.tabelregel}`);
       assert.match(u.tabelregel, /0 verlopen/,
-        `Op 1 oktober 2026 lag geen van de zes data in het verleden. Regel:\n${u.tabelregel}`);
+        `Op ${VOOR_ALLES} lag geen van de data in het verleden. Regel:\n${u.tabelregel}`);
     } finally { r.op(); }
   });
 });

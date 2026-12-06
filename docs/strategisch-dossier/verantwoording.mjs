@@ -752,9 +752,31 @@ export const RONDE3_SET = {
     + 'subsidiebedrag als eigen post (null zolang het niet is vastgesteld, en null is hier niet nul)',
   'fbb62bc5', { soort: 'CODE', pad: 'api/rapport/intern-niveaus.js', patroon: 'bedrijfsgrootte: body\\.bedrijfsgrootte' }),
 
-  'G-c37d9474': BELEGD('initiatieven-en-subsidies', 'er is geen reviewbewijs en geen commerciële '
-    + 'acceptatie van de GEVULDE toestand van INIT-01; de beoordeling zelf vraagt een mens',
-  { soort: 'AFWEZIG_IN_TEKST', pad: 'docs/strategisch-dossier/commerciele-acceptatie.md', patroon: 'INIT-01' }),
+  /* ── DE TECHNISCHE HELFT IS GEMETEN, DE BEOORDELING VRAAGT EEN LEZER ───────
+     Dit gat had twee helften en de onderste is nu weg. Dat INIT-01 gevuld
+     uitkomt was nergens gemeten; nu wel, met de gemeenten erbij. Wat overblijft
+     is geen code en geen meting maar een OORDEEL over een klantdocument, en dat
+     mag dit dossier niet namens de directie geven — §1 verbiedt de
+     administratieve afsluiting en een groene toets is hier geen lezer.
+
+     DE SONDE IS DAAROM VERLEGD. Zij las "INIT-01 komt in de acceptatie niet
+     voor" en dat is gerepareerd. Zij leest nu de rest: zolang dat document de
+     module als NIET BEOORDEELD IN DE GEVULDE TOESTAND noemt, staat het gat. */
+  'G-c37d9474': EXTERN('er was geen reviewbewijs en geen commerciële acceptatie van de GEVULDE toestand '
+    + 'van INIT-01, en ook niet de meting dat die toestand bestaat. DIE METING IS ER NU: zes van de 342 '
+    + 'gemeenten dragen een gepubliceerd initiatief in data/initiatieven/initiatieven.json, en '
+    + '`initiatievenVoor({ gemeentecode })` geeft daar status GEMETEN met treffers — Twenterand (1700, '
+    + '2 publicaties), Veendam (0047, 2), Medemblik (0420, 2), Groningen (0014, 1), Tytsjerksteradiel '
+    + '(0737, 1) en Gouda (0513, 1); een gemeente zonder initiatief geeft ONBEKEND. DAARMEE IS OOK DE '
+    + 'LEGE METING VERKLAARD: de acceptatie liep op Utrechtseweg 310-B01, en dat adres ligt in ARNHEM '
+    + '(0202) en niet in Utrecht — Arnhem draagt geen initiatief, dus was de lege module de JUISTE '
+    + 'uitkomst voor dat adres en geen storing. De tabel staat in '
+    + 'docs/strategisch-dossier/commerciele-acceptatie.md onder beperking 5. WAT RESTEERT IS GEEN WERK '
+    + 'MAAR EEN OORDEEL: een rapportagerun op een adres in een van die zes gemeenten (dat raakt '
+    + 'scripts/rapport/**, buiten dit pakket) en daarna een MENSELIJKE commerciële beoordeling van dat '
+    + 'document. Of de module in gevulde toestand overtuigt, is een leesoordeel; de grond van dit gat '
+    + 'zei dat al — "de beoordeling zelf vraagt een mens" — en dat is na deze meting nog waar',
+  { soort: 'TEKST', pad: 'docs/strategisch-dossier/commerciele-acceptatie.md', patroon: 'niet beoordeeld in de gevulde toestand' }),
 
   'G-f5af85e1': BELEGD('security-en-release', 'er is geen deploymentconfiguratie voor de acquisitie-engine '
     + 'zelf: railpack.json gebruikt provider staticfile, dus api/, scripts/ en data/ gaan niet mee',
@@ -783,16 +805,68 @@ export const RONDE3_SET = {
      loket is open tot 16 oktober 2026" op een pagina die op 5 december wordt
      gelezen. Deze sonde wordt onwaar zodra die zin verdwijnt, en dan hoort deze
      regel opnieuw te worden gewogen. */
-  'G-bcde8858': BELEGD('initiatieven-en-subsidies', 'het vervalmechanisme is gebouwd en groen, maar de '
-    + 'INHOUD is niet gerepareerd: /subsidies zegt op drie plekken "Het loket is open tot 16 oktober '
-    + '2026", een datum die op de leesdatum is verstreken',
-  { soort: 'TEKST', pad: 'subsidies.html', patroon: 'Het loket is open tot 16 oktober 2026' }),
+  /* ── pakket seo-data, 5 december 2026 ─────────────────────────────────────
+     DE INHOUD IS GEREPAREERD EN NIET OPNIEUW ERKEND. Het vervalmechanisme
+     (poort 20) was al gebouwd; wat ontbrak was de inhoud eronder. De vijf
+     verlopen loketuitspraken op /subsidies staan nu in de verleden tijd, met de
+     loketstand uit data/subsidies/regelingen.json — een register dat op
+     5 december 2026 bij RVO is nagelezen en dus niet is verzonnen. De vijf
+     erkenningen in data/seo/vervaldata.json zijn daarbij WEGGEHAALD en niet
+     verlengd: een erkenning die blijft staan terwijl de zin is herschreven,
+     bewaakt een zin die niet bestaat (bevinding B2 van die poort).
 
-  'G-482f7456': BELEGD('gemeentepaginas', '339 van de 431 titels delen één skelet: de '
-    + 'plaatsnaamvervanging blijft op titel- en H1-niveau als afwijking vastgehouden'),
+     DE SONDE MEET DE REPARATIE EN NIET DE AFWEZIGHEID VAN DE OUDE ZIN. "de zin
+     is weg" zou ook waar zijn als de hele alinea was geschrapt; "het loket is
+     gesloten" staat er alleen als de stand werkelijk is opgeschreven. */
+  'G-bcde8858': OPGELOST('/subsidies presenteerde drie gesloten loketten in de tegenwoordige tijd als open '
+    + 'of aanstaand. De inhoud is hersteld uit data/subsidies/regelingen.json (gelezen 5 december 2026): '
+    + 'Flex-e, SDE++ en DUMAVA staan in de verleden tijd met hun sluitingsdatum, SPRILA staat als het '
+    + 'enige nog open loket met zijn einddatum, en de EIA draagt geen loketclaim meer maar haar '
+    + 'meldtermijn. Poort 20 ging van 14 treffers met 5 verlopen (5 erkend) naar 2 treffers met 0 '
+    + 'verlopen; de vijf erkenningen zijn uit het register gehaald in plaats van verlengd. Tegenproef: '
+    + 'met één verlopen zin teruggezet faalt poort 20 met exitcode 1 en noemt hij haar blokkerend',
+  '818ef707', { soort: 'TEKST', pad: 'subsidies.html', patroon: 'loket is gesloten' }),
 
-  'G-fe1d023f': BELEGD('gemeentepaginas', 'de publicatiebatch loopt niet door de 19 bestaande '
-    + 'publicatiepoorten maar zet zes eigen poorten ernaast'),
+  /* ── DE RATEL IS GEEN TOLERANTIE MEER, MAAR DE AFWIJKING STAAT ER NOG ──────
+     Dit gat is HALF gedicht en staat daarom open. Wat weg is: de twee getallen
+     als tolerantie in de poortbody. Wat er nog staat: 339 pagina's die één
+     titelskelet delen. De sonde is daarom VERPLAATST van de constante naar de
+     erkenning zelf — zij leest waar als er nog een §23-afwijking met een
+     hersteltermijn in het register staat, en dat is precies de rest. */
+  'G-482f7456': BELEGD('gemeentepaginas', '339 van de 436 titels delen één skelet en 343 één H1-skelet: de '
+    + 'plaatsnaamvervanging blijft op titel- en H1-niveau een afwijking. DE TOLERANTIE IS OP 5 DECEMBER '
+    + '2026 WEL OPGEHEVEN: MAX_TITEL_SKELETTEN en MAX_H1_SKELETTEN stonden als losse getallen in de body '
+    + 'van poort 18 en blokkeerden alleen wat er bovenuit kwam. De stand staat nu in '
+    + 'data/seo/sjabloonuniciteit.json met een leesdatum en een hersteltermijn, en poort 18 dwingt drie '
+    + 'dingen af in plaats van één: groeien blokkeert, een gemeten VERBETERING die niet wordt vastgezet '
+    + 'blokkeert óók (de ratel kan alleen omlaag), en na herstel_voor blokkeert de afwijking alsnog. '
+    + 'Alle drie zijn met een eigen proefregister aangetoond te blokkeren, en de ongewijzigde stand is '
+    + 'groen met de afwijking bij naam in de uitslag. WAT OPENSTAAT is de inhoud: een eigen titel en H1 '
+    + 'per gemeentepagina, gevoed door een gemeten lokaal feit. Dat verandert de titel van 339 '
+    + 'gepubliceerde pagina\'s en vraagt een volledige ketenrun, en het raakt daarmee de regio-as '
+    + 'waarvan in deze repository al is gemeten wat zij oplevert (349 pagina\'s, 29 klikken). De keuze '
+    + 'tussen die as differentiëren of inkrimpen is een commercieel besluit en geen poortreparatie; het '
+    + 'register noemt hem onder wat_het_oplossen_werkelijk_vraagt',
+  { soort: 'TEKST', pad: 'data/seo/sjabloonuniciteit.json', patroon: 'herstel_voor' }),
+
+  /* ── DE BATCH STAAT NU OP DE BESTAANDE POORTEN EN NIET MEER ERNAAST ────────
+     audit.mjs draaide zijn twintig poorten bij het laden en sloot daarna het
+     proces af; daardoor kón geen enkele andere module hem gebruiken, en dat is
+     de oorzaak van de dubbelingen die dit gat beschrijft. */
+  'G-fe1d023f': OPGELOST('de publicatiebatch liep niet door de bestaande publicatiepoorten maar zette '
+    + 'eigen poorten ernaast. DE OORZAAK IS WEGGENOMEN: `poort()` in scripts/seo/audit.mjs registreerde '
+    + 'zijn poorten door ze METEEN te draaien, en het bestand sloot af met process.exit() — importeren '
+    + 'was dus onmogelijk. Nu registreert `poort()`, draait `draaiPoorten()` en staat de uitvoer achter '
+    + 'een argv-grendel; de uitvoer van `node scripts/seo/audit.mjs` is byte-identiek aan die van vóór '
+    + 'de wijziging. DAARMEE ZIJN TWEE ECHTE DUBBELINGEN OPGEHEVEN: de drie mobiele regels van poort 14 '
+    + '(pseo/publicatiegereed.mjs droeg een kopie met een toets die de BRONCODE van audit.mjs als tekst '
+    + 'las) en de drie drempels van poort 11 (pseo/overlap.mjs droeg 5, 0.6 en 0.85 een tweede keer). '
+    + 'Beide komen nu uit audit.mjs zelf en de toetsen meten IDENTITEIT in plaats van gelijkenis. EN DE '
+    + 'BATCH VERANTWOORDT ZICH PER POORT: pilot.mjs leest `poortnamen()` uit audit.mjs en legt elke '
+    + 'geregistreerde poort naast POORTDEKKING — 2 GEDEELDE_DEFINITIE, 12 EIGEN_CONTROLE en 6 '
+    + 'PAS_NA_VRIJGAVE, met per poort de reden. Een poort zonder rij maakt de uitslag NIET OK en een '
+    + 'toets valt erop om, dus kan een nieuwe eis er niet stil langs',
+  '818ef707', { soort: 'CODE', pad: 'scripts/seo/pseo/pilot.mjs', patroon: "from '\\.\\./audit\\.mjs'" }),
 
   'G-8abea20e': BELEGD('geo-seo-datalaag', 'de gebiedsprofielen voeden Commercial Intelligence niet. '
     + 'voorSeo() heeft inmiddels wél een SEO-aanroeper -- dat is in ronde 3 nagemeten -- maar de '
@@ -804,10 +878,24 @@ export const RONDE3_SET = {
     + 'conversielink, dus is dit gat NIET gedicht door de parameterherstelling van ronde 3',
   { soort: 'AFWEZIG_IN_ARTEFACTEN', patroon: 'campagne=' }),
 
-  'G-94df4e71': BELEGD('gemeentepaginas', 'twee parallelle conversiepaden: de generator schrijft het '
-    + 'conversieblok met conversieVoor() en de conversiemodule heeft een eigen conversieBlokHtml(). '
-    + 'Gemeten op 5 december: die tweede weg bestaat nog',
-  { soort: 'CODE', pad: 'scripts/seo/conversie.mjs', patroon: 'conversieBlokHtml' }),
+  /* ── DE TWEEDE RENDERER IS WEG, EN DE TOETSEN STAAN NU OP DE ECHTE ─────────
+     Niet de bestemming is verzet — die staat in conversiepropositie.mjs met de
+     uitdrukkelijke grond dat 349 CTA's verleggen een commercieel besluit is —
+     maar de dubbele RENDERER is verwijderd. */
+  'G-94df4e71': OPGELOST('twee parallelle conversiepaden: naast `conversie()` in scripts/seo/lib/'
+    + 'sjabloon.mjs, die de 400 pagina\'s op schijf heeft geschreven, droeg scripts/seo/conversie.mjs '
+    + 'een eigen `conversieBlokHtml()` met dezelfde opmaak — `.ve-sec--xl` > `.ve-slot--dark` > '
+    + '`.ve-h2`/`.ve-lead` en twee knoppen. Gemeten wie die tweede gebruikte: GEEN generator, alleen '
+    + 'drie aanroepen in zijn eigen toetsbestand. Daarmee bewezen twee toetsen ("het blok draagt de '
+    + 'klassen die vibe.css werkelijk heeft" en "het blok lekt geen HTML") iets over onbereikbare code, '
+    + 'terwijl de renderer die het werk doet die uitspraken niet droeg — valse zekerheid en geen '
+    + 'dekking. De functie is verwijderd, met haar nu ongebruikte `ic`- en `esc`-import, en de twee '
+    + 'toetsen staan op `conversie()` met de generatorketen ervoor. Er is één toets bijgekomen die het '
+    + 'ESCAPE-CONTRACT vastlegt: `conversie()` interpoleert verbatim en de aanroeper moet escapen; dat '
+    + 'is gemeten in beide richtingen, zodat de volgende lezer het tegendeel niet aanneemt. En één die '
+    + 'het blok op een bestand op schijf naslaat, zodat een groene renderer niet voor een gebouwde '
+    + 'pagina kan doorgaan',
+  '818ef707', { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/conversie.mjs', patroon: 'conversieBlokHtml' }),
 
   'G-9bb11325': BELEGD('feature-flags-en-dashboard', 'er is geen eigen vlag voor de conversieflow en voor '
     + 'de financiële laag: het vlaggenbestand draagt uitsluitend vlaggen per rapportagetype. Gemeten: '

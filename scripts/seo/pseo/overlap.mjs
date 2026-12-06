@@ -60,14 +60,29 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..', '..');
 export const CLASSIFICATIEPAD = join(WORTEL, 'data', 'seo', 'paginaclassificatie.json');
 
+/* ============================================================================
+   DE DREMPELS KOMEN UIT POORT 11 ZELF EN STAAN HIER NIET MEER ALS GETAL
+   ----------------------------------------------------------------------------
+   HIER STONDEN `5`, `0.6` EN `0.85` ALS LITERALEN, een tweede keer naast
+   dezelfde drie getallen in de body van poort 11 van scripts/seo/audit.mjs. Er
+   was geen koppeling: wie de drempel daar verlaagde, liet deze laag op de oude
+   waarde staan en kreeg twee antwoorden op één vraag. Dat is de dubbeling die
+   §1 verbiedt en die §24 bedoelt met "gebruik de bestaande poorten".
+
+   audit.mjs exporteert nu `POORT11_DREMPELS`; deze module leest hem. De GEMETEN
+   kalibratiewaarden hieronder blijven hier staan, want die horen bij het corpus
+   van deze engine en niet bij de drempel zelf.
+   ========================================================================== */
+import { POORT11_DREMPELS } from '../audit.mjs';
+
 /** De shinglelengte van poort 11. Niet instelbaar: een andere lengte geeft een
     ander cijfer voor hetzelfde begrip. */
-export const SHINGLELENGTE = 5;
+export const SHINGLELENGTE = POORT11_DREMPELS.shingelengte;
 
 /** De drempels van poort 11, met de meting waaruit zij komen. */
 export const POORT11 = Object.freeze({
-  jaccard: 0.6,
-  dekking: 0.85,
+  jaccard: POORT11_DREMPELS.jaccard,
+  dekking: POORT11_DREMPELS.dekking,
   gemeten_hoogste_jaccard: 0.5588,
   gemeten_hoogste_dekking: 0.722,
   gemeten_paren: 92665,
