@@ -264,6 +264,82 @@ const OPGELOST_11 = (grond, sonde, toets = null) => ({
 
 export const HERCLASSIFICATIE = {
   /* ══════════════════════════════════════════════════════════════════════════
+     G-bb39b86f — HET LAATSTE ZELF UITVOERBARE GAT VAN DE 303
+     --------------------------------------------------------------------------
+     Dit gat stond tot 7 december 2026 als EXTERN_GEBLOKKEERD en is bij de
+     hercontrole van de 25 externe blokkades herclassificeerd: §26 noemt een
+     omvangrijke reparatie en een architectuurkeuze uitdrukkelijk GEEN externe
+     blokkade zolang er een veilige toegestane route bestaat. Daarna stond het
+     als ZELF_UITVOERBAAR_OPEN, en dat is het nu niet meer.
+
+     WAT HET GAT VROEG, letterlijk: "één implementatie van de GSC-client waar
+     beide lagen uit lezen". Een gedeelde CONSTANTE was eerder geprobeerd en
+     niet genoeg — die maakte de naad zichtbaar, niet dicht.
+
+     DAT IS ER NU. De drie aanroepen — tokenwissel, sites.list en
+     searchAnalytics.query — stonden tweemaal, met elk een eigen
+     JWT-ondertekenaar, eigen URL-opbouw, eigen host en eigen tijdslimieten.
+     Zij staan nu één keer in `intelligence/src/analytics/gsc-client.ts`, en
+     beide lagen importeren hem: de TS-laag met een relatieve import, de
+     mjs-laag met `../../../intelligence/src/analytics/gsc-client.ts`.
+
+     DE RICHTING IS GEMETEN EN NIET GEKOZEN, langs vier onafhankelijke wegen die
+     alle dezelfde kant op wijzen: `intelligence/railpack.json` bestaat met
+     provider `node` (een railpack in een submap wordt alleen gelezen als dat de
+     bouwwortel is); `deploymentplan.mjs` legt voor de al draaiende
+     vibe-intel-worker root `intelligence` vast; de gemeten inventaris noemt
+     startcommando `npm run worker`, en dat script staat UITSLUITEND in
+     `intelligence/package.json` — vanuit de wortel zou het falen op "Missing
+     script"; en de wortel-railpack is `staticfile` en sluit beide mappen uit.
+     Dus zit `scripts/` niet in de uitrolboom van de intelligence-diensten, en
+     moet de client daar leven en niet in `scripts/`.
+
+     EN ER IS NIETS OMGEZET WAT VANDAAG WERKT. De twee lagen riepen de API via
+     twee verschillende hosts aan, en die horen bij twee standen van een
+     EXTERNE configuratie: `searchconsole.googleapis.com` geeft HTTP 403 tenzij
+     die API in het GCP-project is ingeschakeld, en `www.googleapis.com` is hier
+     gemeten werkend. Welke in productie geldt, is NIET GEMETEN. De hostkeuze is
+     daarom configureerbaar geworden met per laag de HUIDIGE waarde als
+     standaard, inclusief de tijdslimieten die uiteenliepen — en een niet-https
+     waarde valt terug op de standaard MET reden, dus geen stille hostwissel.
+
+     DE OUDE SONDE WAS `{ soort: 'BESTAAT', pad: 'intelligence/src/analytics/
+     gsc.ts' }` ZONDER patroon: dat bestand bestaat en blijft bestaan, dus kon
+     zij nooit onwaar worden. Dat is de vierde van die vorm in deze boom. En de
+     oude TOETS was erger dan de sonde: zij las `BASIS.tweede_host_waar` en
+     eiste dat `gsc.ts` de tweede host nog LETTERLIJK droeg — rood op precies de
+     reparatie die zij had moeten verzilveren, en groen zolang er twee
+     implementaties naast elkaar stonden. Na de reparatie viel zij als enige van
+     de 175 om. Zij is vervangen door vijf eigenschapstoetsen.
+     ======================================================================== */
+  'G-bb39b86f': OPGELOST_11(
+    'de twee parallelle analyticslagen lezen sinds 7 december 2026 uit ÉÉN GSC-client. De drie '
+    + 'aanroepen (tokenwissel, sites.list, searchAnalytics.query) stonden tweemaal met elk een eigen '
+    + 'JWT-ondertekenaar, URL-opbouw, host en tijdslimieten; zij staan nu één keer in '
+    + 'intelligence/src/analytics/gsc-client.ts en beide lagen importeren hem. GEMETEN DAT DE '
+    + 'DUBBELING WEG IS: na het wegstrippen van commentaar draagt geen van beide afnemers nog '
+    + '`createSign(`, `oauth2.googleapis.com` of `encodeURIComponent`. '
+    + 'DE RICHTING IS GEMETEN langs vier onafhankelijke wegen — intelligence/railpack.json met '
+    + 'provider node, deploymentplan.mjs met root `intelligence` voor de al draaiende worker, het '
+    + 'startcommando `npm run worker` dat uitsluitend in intelligence/package.json staat, en de '
+    + 'wortel-railpack die beide mappen uitsluit. scripts/ zit dus niet in de uitrolboom van die '
+    + 'diensten, en daarom leeft de client onder intelligence/. '
+    + 'EN ER IS NIETS OMGEZET WAT WERKT: de twee hosts horen bij twee standen van een externe GCP-'
+    + 'configuratie, en welke in productie geldt is NIET GEMETEN. De hostkeuze is configureerbaar '
+    + 'met per laag de huidige waarde als standaard; een niet-https waarde valt terug op de '
+    + 'standaard MÉT reden. De vier searchAnalytics-lichamen worden per laag samengesteld en zijn '
+    + 'byte voor byte vergeleken, zodat de bytes naar Google identiek blijven. '
+    + 'DE OUDE SONDE KON DIT NIET ZIEN — `BESTAAT` op een bestand dat altijd bestaat — en de oude '
+    + 'TOETS hield de reparatie actief tegen: zij eiste dat gsc.ts de tweede host nog LETTERLIJK '
+    + 'droeg, en viel na de reparatie als enige van 175 om. Vijf eigenschapstoetsen in haar plaats, '
+    + 'waarvan drie aantoonbaar omslaan zonder de reparatie; de twee andere slaan niet om en dat is '
+    + 'zelf een meting: de twee ondertekenaars maakten byte-identieke tokens, dus zet de '
+    + 'samenvoeging niets om.',
+    { soort: 'CODE', pad: 'scripts/seo/analytics/gsc-api.mjs', patroon: 'intelligence/src/analytics/gsc-client' },
+    'scripts/seo/analytics/test/int05-gsc-monitoring.test.mjs',
+  ),
+
+  /* ══════════════════════════════════════════════════════════════════════════
      G-13b4726d — DE OUDE SONDE KON DE REPARATIE NIET ZIEN
      --------------------------------------------------------------------------
      Zijn sonde was `{ soort: 'BESTAAT', pad: 'scripts/rapport/portefeuille.mjs' }`
@@ -2220,6 +2296,28 @@ export const HERCLASSIFICATIE_INGETROKKEN = {
       + 'zoekt op /architectuurkeuze|architectuurbesluit/i, en de grond schreef '
       + '"architectuurwijziging". Gemeten: alle vijf uitsluitingspatronen geven false op die grond, '
       + 'terwijl de grond letterlijk op een architectuurwijziging rust',
+    /* ════════ ACHTERHAALD DEZELFDE DAG, EN DAT IS DE GOEDE RICHTING ════════
+       De intrekking was juist op het moment dat zij werd geschreven: het gat
+       was NIET extern en ook NIET gedicht, en ZELF_UITVOERBAAR_OPEN mag geen
+       eindstand van een herclassificatie zijn. Een paar uur later IS het
+       gedicht — één GSC-client, beide lagen lezen hem — en dan is
+       AANTOONBAAR_OPGELOST wél een toegestane eindstand.
+
+       DE INTREKKING BLIJFT HIER STAAN, want zij draagt de §26-toets waarmee dit
+       gat van EXTERN naar ZELF UITVOERBAAR ging, en dat is de meting die de
+       hele beweging rechtvaardigt. Zonder deze tabel zou dat een lege plek
+       zijn, en een lege plek leest als "hier is nooit over nagedacht".
+
+       WAT NIET MAG, is dat één gat twee uitkomsten draagt zonder dat ergens
+       staat welke geldt. Dit veld is die plek: zolang het er staat, is de
+       herclassificatie de geldende en is de intrekking historie. De toets
+       ernaast eist precies dat — en zij verbiedt óók het omgekeerde: een
+       intrekking die zich achterhaald noemt terwijl er geen herclassificatie
+       is. */
+    achterhaald_door: 'HERCLASSIFICATIE[G-bb39b86f] van 7 december 2026 — één GSC-client in '
+      + 'intelligence/src/analytics/gsc-client.ts waar beide lagen uit lezen. De intrekking '
+      + 'hierboven blijft staan als de meting waarmee dit gat van EXTERN_GEBLOKKEERD naar '
+      + 'zelfstandig uitvoerbaar ging; de herclassificatie is de geldende eindstand.',
   },
 };
 
@@ -2400,11 +2498,31 @@ export function reconcilieer({
     .filter((g) => Object.hasOwn(hercontrole, g))
     .map((g) => `${g} staat in EXTERN_HERCONTROLE én in EXTERN_NA_HERCLASSIFICATIE`);
 
-  /* Een ingetrokken herclassificatie die er nog staat, zou twee uitkomsten
-     voor één gat laten lezen. */
+  /* ════════ ÉÉN GAT, ÉÉN GELDENDE UITKOMST — MAAR WEL MET HISTORIE ══════════
+     Een ingetrokken herclassificatie die er nog staat, zou twee uitkomsten voor
+     één gat laten lezen. Dat is de fout die deze lijst vangt.
+
+     ER IS ÉÉN GEVAL WAARIN ZIJ SAMEN MOGEN BESTAAN, en dat is op 7 december
+     2026 werkelijk gebeurd: een intrekking die juist was toen zij werd
+     geschreven — het gat was niet extern en niet gedicht — en die een paar uur
+     later is ACHTERHAALD doordat het gat wél werd gedicht. De meting waarop de
+     intrekking rust blijft dan waardevol: zij draagt de §26-toets waarmee het
+     gat van extern naar zelf uitvoerbaar ging.
+
+     DE UITWEG IS EEN VELD EN GEEN UITZONDERING IN DEZE CODE: `achterhaald_door`
+     moet zeggen welke uitkomst geldt. Staat het er niet, dan blijft het een
+     fout. En de spiegel hoort erbij: een intrekking die zich achterhaald noemt
+     terwijl er GEEN herclassificatie is, is net zo onleesbaar — dan verwijst
+     zij naar niets. Beide richtingen staan hieronder. */
   const ingetrokken_maar_aanwezig = Object.keys(HERCLASSIFICATIE_INGETROKKEN)
-    .filter((g) => Object.hasOwn(HERCLASSIFICATIE, g))
-    .map((g) => `${g} is als ingetrokken opgeschreven en staat nog in HERCLASSIFICATIE`);
+    .filter((g) => Object.hasOwn(HERCLASSIFICATIE, g)
+      && !HERCLASSIFICATIE_INGETROKKEN[g].achterhaald_door)
+    .map((g) => `${g} is als ingetrokken opgeschreven en staat nog in HERCLASSIFICATIE, zonder `
+      + 'achterhaald_door; dan zijn er twee uitkomsten en is niet te zien welke geldt');
+
+  const achterhaald_zonder_opvolger = Object.entries(HERCLASSIFICATIE_INGETROKKEN)
+    .filter(([g, t]) => t.achterhaald_door && !Object.hasOwn(HERCLASSIFICATIE, g))
+    .map(([g]) => `${g} noemt zich achterhaald door een herclassificatie die er niet is`);
 
   /* Een DUBBEL zonder verwijzing is wat §11 uitdrukkelijk niet toestaat. */
   const dubbel_zonder_verwijzing = Object.entries(HERCLASSIFICATIE)
@@ -2473,6 +2591,7 @@ export function reconcilieer({
     overtreding,
     in_twee_populaties,
     ingetrokken_maar_aanwezig,
+    achterhaald_zonder_opvolger,
     zonder_blokkadepost: d.zonder_blokkadepost,
     blokkadepost_zonder_blokkade: d.blokkadepost_zonder_blokkade,
     dekking_gemeten: d.gemeten,
@@ -2518,7 +2637,7 @@ export function dekking({ klassen = null, extern = null } = {}) {
 export const FOUTLIJSTEN = Object.freeze([
   'geen_eindstand', 'buiten_de_overdracht', 'onbekend_gat',
   'dubbel_zonder_verwijzing', 'soortdrift', 'toegang_bestaat_al', 'overtreding',
-  'in_twee_populaties', 'ingetrokken_maar_aanwezig',
+  'in_twee_populaties', 'ingetrokken_maar_aanwezig', 'achterhaald_zonder_opvolger',
   /* DE DEKKING STAAT HIER OOK IN, en haar NIET-GEMETEN-stand is `null`.
      `verouderd()` leest `(uitslag[k] ?? []).length`, dus zou `null` als "geen
      bevindingen" lezen — een stille terugval op groen. Daarom kijkt

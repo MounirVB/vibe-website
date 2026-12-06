@@ -279,14 +279,55 @@ describe('de ingetrokken herclassificatie', () => {
        terecht. De weg die er is: de post INTREKKEN, waarna de regel in
        verantwoording.mjs (BELEGD bij geo-seo-datalaag) automatisch omzet. Deze
        toets houdt vast dat dat werkelijk gebeurt en niet half. */
-    assert.ok(!HERCLASSIFICATIE['G-bb39b86f'],
-      'de ingetrokken post staat er nog; dan zijn er twee uitkomsten voor één gat');
+    /* ══════════ DE EIGENSCHAP BLIJFT, DE KANT IS OMGESLAGEN ════════════════
+       Hier stond `assert.ok(!HERCLASSIFICATIE['G-bb39b86f'])`: de intrekking
+       gold, dus mocht er geen herclassificatie zijn. Dat was juist zolang het
+       gat OPEN was — §11 staat ZELF_UITVOERBAAR_OPEN niet als eindstand toe, dus
+       kon een herclassificatie die klasse niet zetten en was intrekken de enige
+       weg.
+
+       Een paar uur later IS het gat gedicht (één GSC-client, beide lagen lezen
+       hem) en dan is AANTOONBAAR_OPGELOST wél een toegestane eindstand. Een
+       toets die de KANT pint in plaats van de eigenschap, houdt precies die
+       reparatie tegen — de drieëntwintigste keer in deze boom.
+
+       WAT HIER WORDT GEMETEN IS DE EIGENSCHAP: één gat heeft één GELDENDE
+       uitkomst. Samen bestaan mag, maar dan moet de intrekking met
+       `achterhaald_door` zeggen welke geldt. En de omgekeerde tegenspraak is er
+       nu óók verboden: een intrekking die zich achterhaald noemt zonder dat er
+       een herclassificatie is, verwijst naar niets. Strikter dus, niet milder. */
+    const herc = HERCLASSIFICATIE['G-bb39b86f'];
+    const intr = HERCLASSIFICATIE_INGETROKKEN['G-bb39b86f'];
+    assert.ok(intr, 'de intrekking is verdwenen; dan is de §26-meting die haar droeg een lege plek');
+    assert.ok(herc || !intr.achterhaald_door,
+      'de intrekking noemt zich achterhaald terwijl er geen herclassificatie staat');
+    assert.ok(!herc || intr.achterhaald_door,
+      'het gat draagt een herclassificatie ÉN een intrekking zonder achterhaald_door; dan zijn er '
+      + 'twee uitkomsten en is niet te zien welke geldt');
+
     const r = V.regels.find((x) => x.gat === 'G-bb39b86f');
-    assert.equal(r.klasse, 'ZELF_UITVOERBAAR_OPEN');
-    assert.equal(r.voormalig_pakket, 'geo-seo-datalaag');
-    assert.equal(r.sonde_uitslag, true, 'de sonde van dit gat meet zijn gebrek niet meer');
-    assert.ok(V.openstaand_werk.some((m) => m.startsWith('G-bb39b86f')),
-      'het gat is niet extern meer en staat ook niet als openstaand werk; dan is het verdwenen');
+    assert.ok(r, 'het gat staat niet meer in het register');
+    if (herc) {
+      /* De geldende stand: gedicht. */
+      assert.equal(r.klasse, 'AANTOONBAAR_OPGELOST');
+      assert.ok(!V.openstaand_werk.some((m) => m.startsWith('G-bb39b86f')),
+        'het gat is gedicht en staat nog als openstaand werk');
+      assert.match(intr.achterhaald_door, /gsc-client/,
+        'de intrekking zegt niet WAARDOOR zij is achterhaald');
+    } else {
+      /* De stand van vóór de reparatie, en zij hoort hier te blijven kunnen:
+         zou het gat ooit opnieuw opengaan, dan meet deze tak hem weer. */
+      assert.equal(r.klasse, 'ZELF_UITVOERBAAR_OPEN');
+      /* `voormalig_pakket` bestaat ALLEEN op een terugvalregel: zodra er een
+         herclassificatie is, draagt de regel haar niet meer. Daarom staat zij
+         hier en niet vóór de tweesprong — mijn eerste versie zette haar daar en
+         viel om op `undefined`, en dat is dezelfde geraden veldvorm die in deze
+         sessie al vijf keer is langsgekomen. */
+      assert.equal(r.voormalig_pakket, 'geo-seo-datalaag');
+      assert.equal(r.sonde_uitslag, true, 'de sonde van dit gat meet zijn gebrek niet meer');
+      assert.ok(V.openstaand_werk.some((m) => m.startsWith('G-bb39b86f')),
+        'het gat is niet extern meer en staat ook niet als openstaand werk; dan is het verdwenen');
+    }
   });
 
   test('de intrekking draagt de meting waarop zij rust, met §26 erbij', () => {
