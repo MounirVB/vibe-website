@@ -334,6 +334,55 @@ gedaan, op een machine, met mail en CRM in testmodus. Over conversie, over wat
 een echte aanvrager met de rapportage doet, en over de doorlooptijd onder echte
 belasting staat hier **niets**, omdat er niets is gemeten.
 
+### 5 · INIT-01 is alleen in zijn LEGE toestand beoordeeld
+
+Perspectief 1 hierboven meldt "elf modules GEREED, één LEEG (geen gepubliceerd
+energie-initiatief in dat gebied)". Die ene lege module is **INIT-01**, de
+module Lokale energie-initiatieven, en daarmee is dit document op precies dat
+onderdeel een beoordeling van een leeg vak. Er bestaat in dit dossier geen
+beoordeeld klantdocument waarin INIT-01 inhoud draagt.
+
+**Dat de module WEL gevuld uitkomt, is nu gemeten** en is dus geen aanname. Zes
+van de 342 gemeenten dragen een gepubliceerd initiatief in
+`data/initiatieven/initiatieven.json`; `initiatievenVoor({ gemeentecode })` uit
+`scripts/rapport/initiatieven.mjs` geeft daar `status: GEMETEN` met treffers, en
+voor een gemeente zonder initiatief `status: ONBEKEND`. Gemeten op
+**5 december 2026**:
+
+| gemeentecode | gemeente | status | publicaties |
+| --- | --- | --- | --- |
+| 1700 | Twenterand | GEMETEN | 2 |
+| 0047 | Veendam | GEMETEN | 2 |
+| 0420 | Medemblik | GEMETEN | 2 |
+| 0014 | Groningen | GEMETEN | 1 |
+| 0737 | Tytsjerksteradiel | GEMETEN | 1 |
+| 0513 | Gouda | GEMETEN | 1 |
+| 0202 | Arnhem | ONBEKEND | — |
+
+De demonstratie van perspectief 1 liep op Utrechtseweg 310-B01. Dat adres ligt
+in **Arnhem** (gemeentecode 0202) en niet in Utrecht — de straatnaam leest
+anders dan de gemeente, en dat is precies het soort aanname dat hier niet mag
+blijven staan. Arnhem is de onderste rij: geen gepubliceerd initiatief. De lege
+module was dus **de juiste uitkomst voor dat adres** en geen storing; wat
+ontbreekt is een meting op een van de zes bovenste rijen.
+
+**Wat er nog nodig is, en waarom het hier stopt.** Twee dingen, en alleen het
+tweede is werk:
+
+1. *Een klantdocument op een gedekte gemeente.* Dat is een rapportagerun op een
+   adres in Twenterand, Veendam, Medemblik, Groningen, Tytsjerksteradiel of
+   Gouda. Dat raakt `scripts/rapport/**` en valt buiten het pakket dat deze
+   meting heeft gedaan; de gegevenskant — het register en de dekking — is
+   hierboven aantoonbaar gereed.
+2. *Een menselijke commerciële beoordeling van dat document.* Dit is geen
+   technische stap. Of de module in gevulde toestand commercieel overtuigt,
+   is een oordeel, en dit dossier mag dat niet namens de directie geven. Een
+   groene toets is hier geen vervanging van een lezer.
+
+Tot die beoordeling er is, staat INIT-01 in dit document als **beoordeeld in de
+lege toestand, niet beoordeeld in de gevulde toestand** — en niet als
+geaccepteerd.
+
 ---
 
 ## Eindoordeel

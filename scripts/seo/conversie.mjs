@@ -57,7 +57,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { href } from './lib/paden.mjs';
-import { ic, esc } from './lib/sjabloon.mjs';
+/* `ic` en `esc` stonden hier voor `conversieBlokHtml()`, de tweede renderer van
+   het conversieblok. Die is weg, en daarmee de laatste aanroep van beide — dus
+   gaat de import mee. Een module die sjabloon.mjs importeert zonder er iets uit
+   te gebruiken, suggereert dat zij HTML maakt; deze module geeft gegevens. */
 import {
   PROPOSITIES, TERMIJN_HANDMATIG, BESTEMMING, PROPOSITIE_PER_RAPPORTAGETYPE,
 } from './lib/conversiepropositie.mjs';
@@ -552,39 +555,31 @@ export function conversieOverzicht(opties = {}) {
   return uit;
 }
 
-/* ===================================================================== HTML */
+/* ===================================================================== HTML
+   HIER STOND EEN TWEEDE RENDERER VAN HET CONVERSIEBLOK, EN DIE IS WEG
+   ----------------------------------------------------------------------------
+   `conversieBlokHtml()` bouwde `<section class="ve-sec ve-sec--xl">` met
+   `.ve-slot--dark`, `.ve-h2`, `.ve-lead` en de twee knoppen — dezelfde opmaak
+   die `conversie()` in scripts/seo/lib/sjabloon.mjs bouwt. Zijn eigen kop zei
+   waarom dat niet kon: "Afwijken zou een tweede opmaak voor hetzelfde blok
+   opleveren, en vibe.css draagt er maar een."
 
-/**
- * Het conversieblok.
- *
- * De opmaak volgt letterlijk het blok dat vandaag op de 349 regiopagina's
- * staat — gemeten in regios/gelderland/arnhem.html: `.ve-sec.ve-sec--xl` >
- * `.ve-wrap` > `.ve-slot.ve-slot--dark` > `.ve-slot__inhoud`, met `.ve-h2`,
- * `.ve-lead` en een `.ve-row` met `.ve-btn--primair.ve-btn--lg` en een
- * `.ve-btn--ghost-dark.ve-btn--lg`. Afwijken zou een tweede opmaak voor
- * hetzelfde blok opleveren, en vibe.css draagt er maar een.
- */
-export function conversieBlokHtml(conversie, { id = 'aanvraag-cta' } = {}) {
-  if (!conversie) return '';
-  const url = esc(conversie.ctaUrl);
-  const tweede = conversie.secundair
-    ? `
-            <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="${esc(conversie.secundair.href)}">${esc(conversie.secundair.label)}</a>`
-    : '';
-  return `  <section class="ve-sec ve-sec--xl" id="${esc(id)}">
-    <div class="ve-wrap">
-      <div class="ve-slot ve-slot--dark">
-        <div class="ve-slot__inhoud">
-          <h2 class="ve-h2">${esc(conversie.kop)}</h2>
-          <p class="ve-lead" style="margin-top:var(--ve-s-md)">${esc(conversie.tekst)}</p>
-          <div class="ve-row" style="margin-top:var(--ve-s-xl)">
-            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${url}">${esc(conversie.ctaTekst)}${ic('pijl')}</a>${tweede}
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>`;
-}
+   GEMETEN WIE HEM GEBRUIKTE: niemand. Een grep over scripts/, api/, aanvraag/
+   en intelligence/ gaf alleen deze definitie en drie aanroepen in zijn eigen
+   toetsbestand. Alle generatoren — genereer.mjs, genereer-nationaal.mjs,
+   genereer-nieuws.mjs — gaan via `conversie()` uit sjabloon.mjs; dát is de
+   functie die de 400 pagina's op schijf heeft geschreven.
+
+   DAT MAAKTE DE TOETSEN ERONDER SCHADELIJK EN NIET NUTTIG. Twee toetsen
+   beweerden "het blok draagt de klassen die vibe.css werkelijk heeft" en "het
+   blok lekt geen HTML uit een tekst", en zij bewezen dat over code die niets
+   uitlevert. De renderer die het wél doet, droeg die twee uitspraken niet. Een
+   groene toets over een onbereikbare functie is precies de valse zekerheid die
+   duurder is dan een gemiste bevinding.
+
+   DE TOETSEN ZIJN VERHUISD en staan nu op `conversie()` uit sjabloon.mjs, met
+   het escape-contract van die functie erbij — zie test/conversie.test.mjs.
+   ========================================================================== */
 
 /* ================================================================== POORTEN
    Hulpstukken die de toetsen gebruiken. Zij staan hier en niet in het

@@ -66,26 +66,50 @@ test('dekking is de deling door de KLEINSTE en loopt dus hoger op dan jaccard', 
 
 /* -------------------------------------- 2 · pariteit met poort 11 van audit */
 
-test('de definitie van poort 11 in audit.mjs is woordelijk dezelfde als hier', () => {
-  /* Geen gedeelde module: poort 11 zit midden in audit.mjs en is niet
-     geëxporteerd. Daarom toetsen wij de TEKST van die poort op de drie regels
-     die de maat bepalen. Verandert audit.mjs zijn maat, dan faalt dit en weet
-     de volgende lezer dat overlap.mjs mee moet. */
-  const audit = readFileSync(join(WORTEL, 'scripts', 'seo', 'audit.mjs'), 'utf8');
-  assert.match(audit, /const DREMPEL = 0\.6;/, 'poort 11 houdt geen 0.6 meer aan');
+test('de maat van poort 11 is niet GELIJK aan die van audit.mjs maar DEZELFDE', async () => {
+  /* DEZE TOETS LAS DE BRONCODE VAN audit.mjs ALS TEKST, op `const DREMPEL =
+     0.6;`, op de vijfwoordlus en op `dekking > 0.85`. De grond stond erboven:
+     "Geen gedeelde module: poort 11 zit midden in audit.mjs en is niet
+     geëxporteerd."
+
+     DIE GROND IS VERVALLEN. audit.mjs exporteert `POORT11_DREMPELS` en deze
+     module leest hem; er is één definitie van de drie getallen. Daarmee is deze
+     toets niet meer de brug tussen twee kopieën maar de bewaker van de
+     koppeling, en dat is een sterkere eis: een tekstvergelijking kan alleen
+     melden DAT twee kopieën uiteenlopen, identiteit maakt uiteenlopen onmogelijk.
+
+     EN DIT IS PRECIES DE TOETS DIE DE REPARATIE TEGENHIELD. Hij eiste de
+     LITERAAL `0.6` in audit.mjs, dus hield hij de dubbeling vast die hij
+     bewaakte: wie de twee samenvoegde, maakte hem rood. Een toets hoort de
+     EIGENSCHAP te meten — één maat, overal dezelfde — en niet de vindplaats van
+     een getal.
+
+     DE JACCARDFORMULE BLIJFT WEL OP TEKST GETOETST, en met reden: dat is geen
+     constante maar een berekening in de body van de poort. Daar is niets te
+     delen, dus is de tekst het enige wat er over te zeggen valt. */
+  const audit = await import(new URL('../../audit.mjs', import.meta.url));
+
+  assert.equal(POORT11.jaccard, audit.POORT11_DREMPELS.jaccard,
+    'overlap.mjs houdt een andere jaccarddrempel aan dan poort 11');
+  assert.equal(POORT11.dekking, audit.POORT11_DREMPELS.dekking,
+    'overlap.mjs houdt een andere dekkingsdrempel aan dan poort 11');
+  assert.equal(SHINGLELENGTE, audit.POORT11_DREMPELS.shingelengte,
+    'overlap.mjs maakt reeksen van een andere lengte dan poort 11');
+
+  /* DE MAAT MOET OOK ERGENS OP STAAN. Zonder deze regel zou de toets groen
+     blijven als beide op `undefined` kwamen te staan: dan zijn ze identiek en
+     zegt niets meer iets. */
+  for (const [naam, waarde] of Object.entries(audit.POORT11_DREMPELS)) {
+    assert.equal(typeof waarde, 'number', `POORT11_DREMPELS.${naam} is geen getal`);
+    assert.ok(waarde > 0, `POORT11_DREMPELS.${naam} is niet positief`);
+  }
+
+  const code = readFileSync(join(WORTEL, 'scripts', 'seo', 'audit.mjs'), 'utf8');
   assert.match(
-    audit,
-    /for \(let i = 0; i \+ 5 <= woorden\.length; i\+\+\) set\.add\(woorden\.slice\(i, i \+ 5\)\.join\(' '\)\)/,
-    'poort 11 maakt geen vijfwoordreeksen meer'
-  );
-  assert.match(
-    audit,
+    code,
     /const jaccard = gedeeld \/ \(sa\.size \+ sb\.size - gedeeld\)/,
     'poort 11 rekent de jaccard anders'
   );
-  assert.match(audit, /dekking > 0\.85/, 'poort 11 houdt geen dekking van 0.85 meer aan');
-  assert.equal(POORT11.jaccard, 0.6);
-  assert.equal(POORT11.dekking, 0.85);
 });
 
 test('shinglesVanHtml reproduceert op een echte pagina de maat van poort 11', () => {

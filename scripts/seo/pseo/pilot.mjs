@@ -104,7 +104,13 @@ import { paginaHtml } from './pagina.mjs';
 import { PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11, bestaandePaginas } from './overlap.mjs';
 import {
   CONTROLES_24, controleerBatch, interneLinksVoor, INTERNE_LINKS,
+  POORTDEKKING, poortverantwoording,
 } from './publicatiegereed.mjs';
+/* DE BESTAANDE PUBLICATIEPOORT, RECHTSTREEKS. `poortnamen()` geeft de poorten
+   die audit.mjs registreert ZONDER ze te draaien — zie de argv-grendel daar.
+   Dit is wat §24 bedoelt met de bestaande poorten gebruiken: de lijst waartegen
+   deze batch zich verantwoordt, komt uit de poort zelf en niet uit een kopie. */
+import { poortnamen } from '../audit.mjs';
 import { beoordeelBatches, batchRegels } from './batches.mjs';
 import { registerplafond } from './entiteiten.mjs';
 import { esc } from '../lib/sjabloon.mjs';
@@ -622,6 +628,45 @@ function hoofd() {
     console.log(`  ${c.naam.padEnd(24)} ${String(u.ok).padStart(3)} ok / ${String(u.niet_ok).padStart(3)} niet · ${c.laag.toLowerCase()} · ${c.waar}`);
   }
   console.log(`  BESTANDEN DIE ALLE TWAALF HALEN           ${controle24.publicatiegereed} van ${controle24.kandidaten}`);
+  console.log('');
+
+  /* ==========================================================================
+     DE BATCH TEGENOVER DE BESTAANDE PUBLICATIEPOORTEN
+     --------------------------------------------------------------------------
+     §24 EN §27 VRAGEN DE BESTAANDE POORTEN TE GEBRUIKEN, en de gemeten stand
+     was dat deze engine er eigen poorten NAAST zette zonder dat ergens stond
+     hoe de twee zich verhouden. Daardoor was er geen manier om te zien welke
+     bestaande eis de batch oversloeg.
+
+     DIT BLOK IS DIE VERANTWOORDING, en het leest de poorten uit audit.mjs zelf
+     in plaats van uit een lijst die hier is opgeschreven. Een poort erbij die
+     in POORTDEKKING geen rij heeft, maakt deze uitslag NIET OK — dan moet
+     iemand kiezen of de batch hem overneemt, en kan hij er niet stil langs.
+
+     DE RESTEN WORDEN GETELD EN NIET WEGGESCHREVEN. EIGEN_CONTROLE betekent
+     "dezelfde vraag, eigen maatstaf" en dat is een echte rest; de regels
+     eronder noemen per poort wat er precies niet wordt overgenomen.
+     ========================================================================== */
+  const dekking = poortverantwoording(poortnamen());
+  console.log('DE BATCH TEGENOVER DE BESTAANDE PUBLICATIEPOORTEN VAN scripts/seo/audit.mjs');
+  console.log(`  poorten die audit.mjs registreert          ${dekking.rijen.length}`);
+  console.log(`  GEDEELDE_DEFINITIE (de poort zelf)         ${dekking.per_stand.GEDEELDE_DEFINITIE}`);
+  console.log(`  EIGEN_CONTROLE (zelfde vraag, eigen maat)  ${dekking.per_stand.EIGEN_CONTROLE}`);
+  console.log(`  PAS_NA_VRIJGAVE (eigenschap van de site)   ${dekking.per_stand.PAS_NA_VRIJGAVE}`);
+  for (const r of dekking.rijen) {
+    const bij = r.stand === 'GEDEELDE_DEFINITIE' ? `uit audit.mjs: ${r.symbool}`
+      : r.stand === 'EIGEN_CONTROLE' ? `§24-controle: ${r.controle}` : '—';
+    console.log(`    ${r.naam.padEnd(52)} ${r.stand.padEnd(19)} ${bij}`);
+  }
+  if (!dekking.ok) {
+    for (const n of dekking.zonder_rij) {
+      console.log(`  ONVERANTWOORD — poort "${n}" heeft geen rij in POORTDEKKING`);
+    }
+    for (const n of dekking.zonder_poort) {
+      console.log(`  VEROUDERD — POORTDEKKING draagt rij ${n}, maar audit.mjs registreert die poort niet`);
+    }
+  }
+  console.log(`  uitslag: ${dekking.ok ? 'elke bestaande poort is verantwoord' : 'NIET OK — zie hierboven'}`);
   console.log('');
   console.log(`DE CONCRETE EERSTE PUBLICATIEBATCHES (§24), PER REGISTERRIJ`);
   for (const r of batchRegels(batchuitslag)) console.log(`  ${r}`);
