@@ -2379,8 +2379,21 @@ if (DIT_IS_HET_SCRIPT) {
   const argv = process.argv.slice(2);
   const vlag = (n, d) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d : argv[i + 1]; };
   const alsJson = argv.includes('--json');
+  /* ════════ DE POORT MAG OOK UIT DE OMGEVING KOMEN — 7 december 2026 ════════
+     GEMETEN GEBREK IN DE OPLEVERKETEN. `oplevering.mjs` roept dit script
+     ZONDER vlag aan, dus gold hier altijd 4480. Op deze machine draaien
+     tientallen werkbomen en vaak meerdere sessies; staat 4480 bezet door een
+     ander, dan valt deze BLOKKERENDE meting op de omgeving en weigert de
+     opleverketen een pakket te bouwen. Dat is vandaag werkelijk gebeurd: twee
+     rode metingen, beide op een poort en geen van beide op een defect.
+
+     DE VLAG BLIJFT VOORGAAN en de standaard blijft 4480, dus verandert geen
+     bestaande aanroep. Wat erbij komt is één omgevingssleutel, zodat een
+     ketenaanroep een vrije poort kan meegeven zonder dat dit harnas stil een
+     andere opstelling gaat meten — het weigert een vreemde opstelling nog
+     steeds, en dat is juist de waarde ervan. */
   const r = await meetAlles({
-    poort: Number(vlag('poort', 4480)),
+    poort: Number(vlag('poort', process.env.VIBE_QA_POORT || 4480)),
     alleen: vlag('ingang', null),
     stil: alsJson,
     geduldMs: Number(vlag('geduld', 180000)),

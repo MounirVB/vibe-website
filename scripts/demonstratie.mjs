@@ -50,7 +50,13 @@ const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const vlag = (n, d) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d : argv[i + 1]; };
 const ALS_JSON = argv.includes('--json');
-const POORT = Number(vlag('poort', 4200));
+/* De vlag gaat voor, dan de omgeving, dan 4200. Zie de toelichting bij dezelfde
+   sleutel in scripts/qa/negen-ingangen.mjs: `oplevering.mjs` roept beide
+   scripts zonder vlag aan, en een bezette poort maakte daar een BLOKKERENDE
+   meting rood op de omgeving in plaats van op een defect. Deze demonstratie
+   weigert een vreemde opstelling nog steeds — zij meldt dat ook met zoveel
+   woorden — dus verandert deze sleutel niets aan wat zij meet. */
+const POORT = Number(vlag('poort', process.env.VIBE_DEMO_POORT || 4200));
 const ALLEEN = vlag('klant', null);
 const GEDULD_MS = Number(vlag('geduld', 180000));
 const BASIS = `http://127.0.0.1:${POORT}`;
