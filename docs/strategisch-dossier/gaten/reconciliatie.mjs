@@ -491,6 +491,136 @@ export const HERCLASSIFICATIE = {
     'api/test/intern-niveaus.test.mjs',
   ),
 
+  /* ========================================================================
+     PAKKET mutatie-authority — DRIE GATEN, OP 6 DECEMBER 2026 GEMETEN
+     ------------------------------------------------------------------------
+     Bij alle drie is EERST de sonde gedraaid en pas daarna de klasse gezet.
+     Voormeting op 6 december, basis 0b9c4047: alle drie gaven WAAR, dus stond
+     het gebrek er volgens de oude sonde nog. Bij G-03325e4d bleek die uitslag
+     een MEETFOUT van de sonde zelf en bij de andere twee was zij juist.
+     ==================================================================== */
+
+  /* ── de rekenkern: HET WERK STOND ER AL, DE SONDE KEEK NAAR HET HARNAS ────
+     DIT IS DE DERDE KEER IN DIT DOSSIER dat een sonde naar de verkeerde plaats
+     wijst (zie G-8585b073 en G-9bb11325 bovenaan), en de vorm is telkens
+     dezelfde: de reparatie verhuist naar een eigen module en de sonde blijft
+     op het oude bestand staan.
+
+     De oude sonde stond op AFWEZIG_IN_CODE in `scripts/mutatieproef.mjs` met
+     patroon `terugverdien|annu`, en gaf daar TERECHT `true`: dat bestand is
+     het HARNAS en draagt geen mutatiedata meer. De zeven rekenmutaties M01–M07
+     staan in `scripts/qa/mutatie-aanvullingen.mjs`, dat het harnas op regel 45
+     importeert. GEMETEN, niet aangenomen: `node scripts/mutatieproef.mjs
+     --alleen M01,M02,M03,M04,M05,M06,M07` geeft 7/7 DOOD, kritiek 100 %,
+     EINDOORDEEL PASS.
+
+     WAT ER TOCH NOG ONTBRAK, en daarom is dit geen administratieve afsluiting:
+     de ANKERWACHT dekte deze zeven niet. `scripts/test/oplevering-
+     consistentie.test.mjs` heeft een toets "elke mutatie heeft een anker dat
+     PRECIES ÉÉN keer in zijn bestand staat" en die loopt over `KLASSEN_63` —
+     niet over `AANVULLENDE_MUTATIES`. Een verlopen anker leest in de uitslag
+     als een OVERLEVER, dus als een gat in de toetsen, en stuurt de aandacht
+     naar de verkeerde kant; dat is hier met B08 en K09 al twee keer gebeurd. */
+  'G-03325e4d': OPGELOST_11(
+    'de mutatiedekking raakt de rekenkunde en niet alleen de prijspoort, en dat is in deze sessie '
+    + 'gedraaid en niet overgenomen. `scripts/qa/mutatie-aanvullingen.mjs` draagt M01 tot M07 op de '
+    + 'terugverdientijdformule (de subsidie dubbel afgetrokken), het intervalrekenen van de '
+    + 'besparing, de annuïteitenfactor van de netto contante waarde, het eigengebruiksdeel en twee '
+    + 'dimensioneringsfactoren — precies de vier onderwerpen die dit gat met naam noemt. GEMETEN op '
+    + '6 december 2026: `node scripts/mutatieproef.mjs --alleen M01,M02,M03,M04,M05,M06,M07` geeft '
+    + '7/7 DOOD, groep kritiek 100 %, EINDOORDEEL PASS. DE ANKERWACHT IS IN DEZE RONDE GEBOUWD, want '
+    + 'die ontbrak voor juist deze lijst: `scripts/qa/mutatie-rekenkern.test.mjs` draagt nu de suite '
+    + '"de mutatiedekking raakt de rekenkunde en niet alleen de prijspoort", die (1) eist dat er '
+    + 'minstens één mutatie een BEWERKING verschuift in plaats van een voorwaarde te doden, (2) eist '
+    + 'dat die mutaties niet alle in één module staan, en (3) elk anker PRECIES ÉÉN keer in zijn '
+    + 'bestand narekent. Geen aantal gepind: het onderscheid poort/rekenkunde wordt uit de mutatie '
+    + 'zelf gelezen en de tellingen worden afgedrukt. REGRESSIEPROEF GEDAAN, beide uitslagen: met '
+    + 'M01–M07 uit de lijst gefilterd 10/12 groen (de twee eisen vallen om, "rekenmutaties: 0 van de '
+    + '8"), en met een opzettelijk verlopen anker op M04 11/12 groen met de melding "het anker van '
+    + "'M04' komt 0 keer voor in scripts/rapport/businesscase.mjs\"; met de reparatie erin 12/12.",
+    /* DE SONDE MEET DE MUTATIE ZELF EN NIET HAAR BESCHRIJVING. `sBoven * 2` is
+       de VERVANGENDE code van M01: de subsidie twee keer van de investering af.
+       Die tekenreeks staat nergens anders in de boom, en zij is scherper dan
+       `terugverdien|annu` — dat patroon vond ook elk commentaar en elk
+       `waarom`-veld waarin het woord voorkomt. */
+    { soort: 'CODE', pad: 'scripts/qa/mutatie-aanvullingen.mjs', patroon: 'sBoven \\* 2' },
+    'scripts/qa/mutatie-rekenkern.test.mjs',
+  ),
+
+  /* ── de Authority-ingang: DE UITGANG BESTOND, DE INGANG NIET ─────────────
+     De hub van de bundel droeg sinds 4 december een UITGANG naar de website en
+     zei er zelf bij: *"De INGANG — een plek in de navigatie en in een sitemap
+     — valt buiten deze laag en staat als afhankelijkheid gemeld."* Die ingang
+     is nu gebouwd, en op de plaats die de artefactgrens toelaat.
+
+     WAAROM NIET IN DE SITEMAP, en dit is de enige plaats waar deze regel van
+     de oude sonde afwijkt. De oude sonde stond op AFWEZIG_IN_CODE in
+     `scripts/seo/sitemap.mjs` met patroon `authority|bulletin`. Die sonde leest
+     PUBLICATIE, en publicatie is hier niet zelfstandig uitvoerbaar: het
+     gatenregister zegt het zelf — *"Lokaal linken, sitemap en navigatie zijn
+     zelfstandig uitvoerbaar; de daadwerkelijke publicatie is dat niet"* — en de
+     455 productpagina's dragen alle `noindex, nofollow, noarchive`. Een
+     sitemapregel naar een noindex-pagina in een map die `railpack.json`
+     uitsluit, zou een dode verwijzing op de echte site zijn. §16 vraagt
+     integratie in de LOKALE website en §27 zet de publicatie in een
+     voorbereidingsfase. De sonde is daarom niet verzwakt maar VERPLAATST naar
+     wat §16 werkelijk vraagt, en zij is scherper: zij eist de letterlijke
+     verwijzing en niet het voorkomen van een woord. */
+  'G-384d9d78': OPGELOST_11(
+    'de toegestane Authority-producten zijn daadwerkelijk in de lokale website geïntegreerd, met '
+    + 'een ingang die vanaf een pagina van die website wordt aangewezen. `scripts/authority/'
+    + 'ingang.mjs` scheidt de producten op een EIGENSCHAP en niet op een namenlijst — geactiveerd is '
+    + 'een product waarvan de uitgiftestand niet GESLOTEN is, dat onderdelen heeft en minstens één '
+    + 'kerncijfer met een waarde MÉT bron en meetdatum draagt — en rendert `beheer/'
+    + 'informatieproducten.html` met per product zijn onderdelen en zijn gevulde kerncijfers, elk '
+    + 'met de bron en de meetdatum in dezelfde regel. GEMETEN op 6 december 2026 met `node '
+    + 'scripts/authority/maak-ingang.mjs --schrijf`: GEACTIVEERD = 5 (39 transportvormen, 342 '
+    + 'gemeenteprofielen, 13 wettelijke verplichtingen in twee varianten, 10 bekendmakingen van '
+    + 'collectieve energieprojecten), VOORBEREID = 1, POORT I1–I6 GROEN. De netcongestiemonitor '
+    + 'blijft technische voorbereiding mét de reden erbij — dat is de uitweg die §16 letterlijk '
+    + 'geeft wanneer herpublicatie niet is toegestaan, en poort I2 weigert hem als '
+    + 'informatieproduct. Poort I3 weigert een leeg informatieproduct en I4 meet de bron en de '
+    + 'meetdatum OP DE GERENDERDE TEKST. Over HTTP nagemeten met de ontwikkelserver: '
+    + '/beheer/informatieproducten.html geeft 200 en alle 10 verwijzingen erop geven 200. NIET '
+    + 'GEPUBLICEERD: poort I6 leest de excludelijst van railpack.json en eist dat zowel de ingang '
+    + 'als uitvoer/authority/producten erbuiten valt. REGRESSIEPROEF GEDAAN, beide uitslagen: met de '
+    + 'verwijzing uit beheer/index.html gehaald is de poort ROOD op I5 en scripts/authority/test/'
+    + 'ingang.test.mjs 19/20; met de verwijzing erin GROEN en 20/20.',
+    { soort: 'TEKST', pad: 'beheer/index.html', patroon: 'href="/beheer/informatieproducten\\.html"' },
+    'scripts/authority/test/ingang.test.mjs',
+  ),
+
+  /* ── de browseracceptatie op de property-uitkomst ─────────────────────────
+     De oude sonde stond op AFWEZIG_IN_CODE in `scripts/browsertest-twaalf.mjs`
+     met patroon `property`, en gaf daar terecht `true`. Nagemeten op
+     6 december 2026: `bouwjaar|dakoppervlak|gebouwkenmerk` gaf in de vier
+     browserscripts die dit gat noemt NUL treffers. De reis die het gat vroeg
+     bestaat nu, in een eigen bestand — dezelfde vorm als bij G-8585b073, waar
+     de reis ook niet in `browsertest-twaalf.mjs` werd gebouwd. */
+  'G-b1b4f005': OPGELOST_11(
+    'de browseracceptatie op de property-uitkomst bestaat: `scripts/browsertest/propertyreis.mjs` '
+    + 'wijst het bouwjaar, het oppervlak, het dakoppervlak en de dakweigering bij een appartement '
+    + 'aan IN HET DOCUMENT DAT DE BEZOEKER KRIJGT, op desktop én mobiel. De keten is dicht: de '
+    + 'PAGINA haalt het document met `fetch()` op uit de oorsprong van de site en hasht het in '
+    + '`crypto.subtle`, deze reis hasht dezelfde verwijzing, en de tekstmeting geldt alleen als die '
+    + 'twee vingerafdrukken gelijk zijn — anders zou de tekst van een bestand komen dat de browser '
+    + 'nooit heeft gezien. GEMETEN op 6 december 2026 met `node scripts/browsertest/'
+    + 'propertyreis.mjs`: EINDOORDEEL PASS over 4 gevallen in 2 helften, document in de browser '
+    + 'true (150 kB en 137 kB application/pdf), dezelfde verwijzing ZONDER handtekening HTTP 404, '
+    + 'vingerafdruk gelijk true. Bij het appartement staan alle zes geëiste posten op ja, waaronder '
+    + '"dak hoort bij het gebouw en niet bij één woning" en de grond erbij (30 eenheden onder dit '
+    + 'dak); bij het pand het dakoppervlak en de bron. DE MOTORNAAM KOMT UIT HET PROTOCOL en niet '
+    + 'uit de User-Agent: `Browser.getVersion → product` via `motoren.mjs`. DE TWEEDE MOTOR IS NIET '
+    + 'GEMETEN en dat staat als derde stand in de uitslag: Gecko is op deze machine op acht '
+    + 'kandidaatpaden niet aanwezig. De technische voorbereiding ervoor is er wel — `geckohelft()` '
+    + 'leent `firefox-bidi.mjs` — en een Firefox-USER-AGENT vult die helft uitdrukkelijk niet. '
+    + 'REGRESSIEPROEF GEDAAN, beide uitslagen: met het weigeringspatroon terug op de letterlijke '
+    + 'woorden van toerekening.mjs en zonder woordgrens voor het oppervlaklabel is '
+    + 'scripts/browsertest/test/propertyreis.test.mjs 14/17; met de aangescherpte patronen 17/17.',
+    { soort: 'CODE', pad: 'scripts/browsertest/propertyreis.mjs', patroon: 'dak_geweigerd' },
+    'scripts/browsertest/test/propertyreis.test.mjs',
+  ),
+
   /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
   'G-7ec0f64f': {
     klasse: 'DUBBEL',
