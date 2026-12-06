@@ -166,10 +166,46 @@ export const TOEWIJZING = [
     waarom: 'de prijsstaffels; dit is handelsbeleid en geen websitemateriaal',
   },
   {
+    /* ========================================================================
+       DEZE REGEL STOND OP `NEE` EN DAT MAAKTE DE RELEASE ONSTARTBAAR.
+       ------------------------------------------------------------------------
+       Gemeten op 5 december 2026 door `scripts/release/herkeuring.mjs`, en
+       daarna hard bewezen door de boom van de releasecommit uit te pakken en
+       `node api/server.js` te starten:
+
+         Error [ERR_MODULE_NOT_FOUND]: Cannot find module
+           …/scripts/rapport/financieel/lekpoort.mjs
+           imported from …/scripts/rapport/cli.mjs
+
+       vóór `listen()`. `api/server.js` importeert statisch
+       `api/rapport/intern-niveaus.js`, en die importeert statisch
+       `../../scripts/rapport/financieel/projectprijzen.mjs` en
+       `../../scripts/rapport/financieel/lekpoort.mjs`. Met deze map op NEE
+       draagt de schone release de acquisitie-engine wél en kan hij niet
+       starten — en §25 noemt werkende rapportageaanvragen de eerste
+       commerciële prioriteit.
+
+       EN DE STAND WAS OOK VEILIGHEIDSKUNDIG DE VERKEERDE. `lekpoort.mjs` is
+       de poort die interne prijzen uit een klantdocument houdt;
+       `scripts/rapport/financieel.mjs` — de rekenkern waar zij op zit — stond
+       al op VOORWAARDELIJK en ging dus mee. Een boom met de rekenkern maar
+       zonder zijn lekpoort is niet schoner, hij is onbewaakt.
+
+       WAT HIER NIET VERANDERT: `data/prijzen/**` blijft NEE. Daar staan de
+       waarden, en §3 (A1) zegt *"Publiceer geen interne prijsstaffels"*.
+       Nagemeten op `data/prijzen/prijsstaffels.json`: 32 posten, 14 met een
+       numerieke waarde, en geen van die 14 draagt `zichtbaarheid: INTERN`.
+       Deze vijf modules dragen nul bedragen; zij rekenen met het register dat
+       buiten de release blijft. Het gevolg daarvan staat als V14 in
+       `docs/RELEASE-VOORWAARDEN.md`.
+       ====================================================================== */
     patroon: /^scripts\/rapport\/financieel\//,
     categorie: 'Vertrouwelijke prijsconfiguratie',
-    geschikt: GESCHIKT.NEE,
-    waarom: 'de projectprijzen en de lekpoort die ze binnenhoudt',
+    geschikt: GESCHIKT.VOORWAARDELIJK,
+    waarom: 'de projectprijsmodules en de lekpoort die interne prijzen binnenhoudt; de CODE mag '
+      + 'publiek — zij draagt nul bedragen en rekent met een register — en de WAARDEN niet. Die '
+      + 'staan in data/prijzen/**, en die map blijft NEE. Zonder deze modules start api/server.js '
+      + 'niet: gemeten als ERR_MODULE_NOT_FOUND op lekpoort.mjs vóór listen()',
   },
   {
     patroon: /kostenmodel\.md$/,
