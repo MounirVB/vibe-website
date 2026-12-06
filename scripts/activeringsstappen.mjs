@@ -804,6 +804,47 @@ export const SMOKESET = Object.freeze([
   },
 ]);
 
+/**
+ * De melding van stap 14 in droogloop, als zuivere functie.
+ *
+ * ════════ WAT MET OPZET NIET DRAAIT, HOORT IN DE ZICHTBARE REGEL ════════
+ * GEMETEN OP 6 DECEMBER 2026, EN HET WAS EEN LEESFOUT VAN MIJN EIGEN STAP.
+ * Zij zei "1 smoke(s) gedraaid, 0 gezakt, 0 niet gemeten" terwijl de set er
+ * DRIE telt: `releasebranch.mjs` en `herstelproef.mjs` dragen
+ * `draai_in_droogloop: false`, de eerste omdat zij de releasevoorwaarden op de
+ * boom legt en de tweede omdat zij werkelijk terugzet. Beide uitsluitingen zijn
+ * juist — maar de lezer zag GOED met nul niet-gemeten en kon daaruit alleen
+ * opmaken dat de smokeset slaagde.
+ *
+ * De lijst stond al in `bewijs.niet_gedraaid`, en dat is niet genoeg: een stap
+ * die niet is gedraaid heet NIET GEDRAAID mét reden, en dat hoort in de regel
+ * die iemand leest. De uitslag verandert hier NIET door — een uitsluiting met
+ * grond is geen fout — en juist daarom moet zij zichtbaar zijn in plaats van
+ * weggerekend.
+ *
+ * ZUIVER, zodat een toets de formulering kan meten zonder de smokes te draaien;
+ * die duren minuten en deze functie gaat over de woorden.
+ */
+export function smokeMelding({ gedraaid = [], gezakt = [], afgebroken = [], buitenDroogloop = [], totaal = 0 }) {
+  const uitgesloten = buitenDroogloop.length
+    ? ` ${buitenDroogloop.length} van ${totaal} draait met opzet niet in droogloop`
+    : '';
+  const waarom = buitenDroogloop.length
+    ? ` NIET GEDRAAID, met opzet: ${buitenDroogloop.map((x) => `${x.pad} (${x.wat})`).join('; ')} `
+      + '— deze vragen modus geautoriseerd.'
+    : '';
+  const kern = gezakt.length
+    ? gezakt.map((g) => `${g.pad} → exitcode ${g.code}`).join('; ')
+    : afgebroken.length
+      ? afgebroken.map((g) => `${g.pad} is afgebroken`).join('; ')
+      : 'elke in droogloop gedraaide smoke sluit af met exitcode 0';
+  return {
+    meting: `${gedraaid.length} smoke(s) gedraaid, ${gezakt.length} gezakt, `
+      + `${afgebroken.length} afgebroken;${uitgesloten}`,
+    grond: kern + waarom,
+  };
+}
+
 const stapSmoke = {
   id: 'smoke', nr: 14, naam: 'smoke tests', verandert: false, terugdraai: null,
   meet({ wortel, modus }) {
@@ -832,15 +873,13 @@ const stapSmoke = {
     }
     const gezakt = gedraaid.filter((g) => g.gemeten && g.code !== 0);
     const nietGemeten = gedraaid.filter((g) => !g.gemeten);
+    const buitenDroogloop = SMOKESET.filter((x) => !x.draai_in_droogloop);
     return {
       uitslag: nietGemeten.length > 0 ? null : gezakt.length === 0,
-      meting: `${gedraaid.length} smoke(s) gedraaid, ${gezakt.length} gezakt, ${nietGemeten.length} niet gemeten`,
-      grond: gezakt.length
-        ? gezakt.map((g) => `${g.pad} → exitcode ${g.code}`).join('; ')
-        : nietGemeten.length
-          ? nietGemeten.map((g) => `${g.pad} is afgebroken`).join('; ')
-          : 'elke in droogloop gedraaide smoke sluit af met exitcode 0',
-      bewijs: { gedraaid, niet_gedraaid: SMOKESET.filter((x) => !x.draai_in_droogloop).map((x) => x.pad) },
+      ...smokeMelding({
+        gedraaid, gezakt, afgebroken: nietGemeten, buitenDroogloop, totaal: SMOKESET.length,
+      }),
+      bewijs: { gedraaid, niet_gedraaid: buitenDroogloop.map((x) => x.pad) },
     };
   },
 };

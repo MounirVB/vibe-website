@@ -129,6 +129,63 @@ describe('§24 · het stappenregister dekt de vijftien onderdelen', () => {
     assert.ok(SMOKESET.some((s) => s.draai_in_droogloop),
       'geen enkele smoke draait in droogloop; dan is stap 14 in die modus een presentielijst');
   });
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     WAT MET OPZET NIET DRAAIT, HOORT IN DE REGEL DIE IEMAND LEEST
+     --------------------------------------------------------------------------
+     GEMETEN OP 6 DECEMBER 2026. Stap 14 meldde in droogloop "1 smoke(s)
+     gedraaid, 0 gezakt, 0 niet gemeten" terwijl de set er drie telt. De twee
+     uitsluitingen zijn juist — `releasebranch.mjs` legt de releasevoorwaarden
+     op de boom, `herstelproef.mjs` zet werkelijk terug — maar de lezer zag
+     GOED met nul niet-gemeten en kon daar alleen uit opmaken dat de hele
+     smokeset slaagde. Dat is precies de vorm die hier verboden is: een stap
+     die niet is gedraaid heet NIET GEDRAAID mét reden, nooit GOED.
+
+     Deze toets pint GEEN aantal — zij leidt het verwachte aantal uit SMOKESET
+     zelf af, zodat een smoke erbij of eraf haar niet rood maakt.
+     ======================================================================== */
+  test('de droogloopmelding noemt de smokes die met opzet niet draaien', async () => {
+    /* GEEN ECHTE DRAAI: de smokes zelf duren minuten en deze toets gaat over de
+       FORMULERING. `smokeMelding()` is daarom zuiver, en stap 14 gebruikt haar. */
+    const { smokeMelding } = await import('../activeringsstappen.mjs');
+    const buiten = SMOKESET.filter((s) => !s.draai_in_droogloop);
+    assert.ok(buiten.length > 0,
+      'elke smoke draait in droogloop; dan is er niets uit te sluiten en meet deze toets niets');
+
+    const m = smokeMelding({
+      gedraaid: SMOKESET.filter((s) => s.draai_in_droogloop).map((s) => ({ pad: s.pad, gemeten: true, code: 0 })),
+      gezakt: [],
+      afgebroken: [],
+      buitenDroogloop: buiten,
+      totaal: SMOKESET.length,
+    });
+    const regel = `${m.meting} ${m.grond}`;
+    for (const s of buiten) {
+      assert.ok(regel.includes(s.pad),
+        `de droogloopmelding noemt '${s.pad}' niet, terwijl die met opzet niet draait`);
+      assert.ok(regel.includes(s.wat),
+        `de melding noemt '${s.pad}' wel, maar niet waarom die smoke bestaat`);
+    }
+    assert.match(regel, /NIET GEDRAAID/,
+      'de melding zegt nergens dat er iets niet is gedraaid; dan leest zij als een volledige set');
+    assert.ok(!/0 niet gemeten/.test(m.meting),
+      'de melding zegt "0 niet gemeten" terwijl er smokes buiten de droogloop vallen');
+  });
+
+  test('en draait alles in droogloop, dan staat er geen uitsluiting bij', async () => {
+    /* De tegenproef. Zonder dit geval zou de regel hierboven ook groen staan
+       als `smokeMelding()` die woorden ALTIJD toevoegt — en dan zou elke
+       volledige droogloop onterecht als onvolledig lezen. */
+    const { smokeMelding } = await import('../activeringsstappen.mjs');
+    const m = smokeMelding({
+      gedraaid: [{ pad: 'a.mjs', gemeten: true, code: 0 }],
+      buitenDroogloop: [],
+      totaal: 1,
+    });
+    assert.ok(!/NIET GEDRAAID/.test(`${m.meting} ${m.grond}`),
+      'de melding zegt dat er iets niet is gedraaid terwijl de hele set draaide');
+    assert.ok(!/met opzet niet/.test(m.meting));
+  });
 });
 
 /* ============================================================================
