@@ -15,14 +15,26 @@
    `BRONREGISTER` kent vijfentwintig bronnen, maar van de meeste is in deze
    repository NIET GEMETEN hoe je ze ophaalt: veertien worden door geen enkele
    adapter, module of dataset gelezen (gemeten met `scripts/sync/cli.mjs graaf`:
-   "ONGEBRUIKT (14)"), en enkele mogen wij juridisch niet ophalen —
-   `capaciteitskaart` staat vast op UITGESCHAKELD. Een taakregister dat die
-   bronnen toch opvoert, zou een scheduler opleveren die elke nacht
-   vijfentwintig taken aanbiedt waarvan veertien niets kunnen doen.
+   "ONGEBRUIKT (14)"). Een taakregister dat die bronnen toch opvoert, zou een
+   scheduler opleveren die elke nacht vijfentwintig taken aanbiedt waarvan
+   veertien niets kunnen doen.
+
+   HIER STOND DAARBIJ EEN ONWARE GROND, EN ZIJ IS OP 5 DECEMBER 2026 WEGGEHAALD
+   (G-f8af5d27). De tekst zei dat `capaciteitskaart` "vast op UITGESCHAKELD"
+   staat en dat wij die bron juridisch niet mogen ophalen. Nagemeten:
+   `vaste_status` komt in `scripts/rapport/integratiebeheer.mjs` precies ÉÉN
+   keer voor en die post is TenneT ("Alle rechten zijn voorbehouden"); de post
+   capaciteitskaart draagt er geen. `PER_GEBRUIKSVORM` in
+   scripts/rapport/capaciteit/bron.mjs zet OPVRAGING en INTERNE_VERWERKING op
+   TOEGESTAAN met gemeten grond, en wat ACHTER een besluit staat is uitsluitend
+   OPENBAAR hergebruik op een SEO-pagina. Er was dus geen juridische grens die
+   een taak tegenhield — er was een ontbrekende koppeling.
 
    WAT ER WEL IN STAAT: elke bron die zowel een MODULE raakt als een gecommit
    register op schijf heeft, want alleen dan is er iets te synchroniseren én
-   iets dat omvalt als het niet gebeurt.
+   iets dat omvalt als het niet gebeurt. PLUS, sinds 5 december, de bronnen met
+   een WERKKOPIE of een CONTRACT in plaats van een register — zie "de vier
+   bronnen met een klok en zonder bulkroute" onderaan dit bestand.
 
    DAT CRITERIUM STAAT SINDS 5 DECEMBER 2026 ALS CODE in `aansluiting()`
    onderaan dit bestand, en niet meer als een lijst van vier bronnen met hun
@@ -58,11 +70,31 @@ import { join } from 'node:path';
 import { WORTEL } from './opslag.mjs';
 import { geschrevenDoorEenScript } from '../graaf.mjs';
 import { WORTEL as PROFIELWORTEL } from '../../rapport/gebiedsprofielen/opslag.mjs';
+/* DE CAPACITEITSTAAK WORDT HERGEBRUIKT EN NIET NAGEBOUWD — G-f8af5d27.
+   `scripts/rapport/capaciteit/voorraad.mjs` draagt haar al, met de ophaalweg,
+   de tempogrens en de validatie erin, en zegt in zijn eigen kop: "Eén regel
+   daar (`capaciteit: CAPACITEITSTAAK`) sluit de keten". §1 verbiedt een nieuw
+   component waar een bestaand kan worden hergebruikt. */
+import {
+  CAPACITEITSTAAK, voorraadstand, VOORRAADSTAND, ACTUALISATIE_DAGEN as CAPACITEIT_DAGEN,
+} from '../../rapport/capaciteit/voorraad.mjs';
+import { contractproef, valideerContractproef, ESSENTIEEL as CONTRACTVELDEN } from './bronproef.mjs';
 
 export const OPHAALSOORT = {
   EXTERN: 'EXTERN',
   BESTAND: 'BESTAND',
   SYNTHETISCH: 'SYNTHETISCH',
+  /* EEN VIERDE SOORT, en hij is er op 5 december 2026 bij gekomen met de
+     capaciteitstaak (G-f8af5d27). WERKKOPIE is een lezing van een bestand in de
+     GENEGEERDE werkmap — nul verzoeken, net als BESTAND, maar géén gecommit
+     register in de repository. Dat onderscheid moet bestaan: een toets eist van
+     elke BESTAND-taak dat haar `dataset` bestaat en door haar eigen validatie
+     wordt goedgekeurd, en een werkkopie die nog nooit is opgehaald bestaat met
+     recht niet. Alleen `EXTERN` heeft GEDRAG achter zich (de tempogrens in
+     `verwerkBron()`); de andere drie zijn etiketten in het journaal en in de
+     acceptatietelling, dus voegt deze waarde niets toe aan een bestaande
+     beslissing. */
+  WERKKOPIE: 'WERKKOPIE',
 };
 
 /* De identificatie die bij elk extern verzoek meegaat. Dezelfde regel als in
@@ -705,6 +737,153 @@ export function taakregister({ echtOphalen = false } = {}) {
       ophaalwijze: OPHAALSOORT.BESTAND,
       valideren: valideerTerreinen,
     },
+    /* ======================================================================
+       DE VIER BRONNEN MET EEN KLOK EN ZONDER BULKROUTE — G-f8af5d27
+       ----------------------------------------------------------------------
+       Zie `capaciteitstaak()` en `contracttaak()` onderaan dit bestand voor
+       wat er per taak wordt opgehaald en waarom dat bij deze vier iets anders
+       is dan bij de tien hierboven.
+       ================================================================== */
+    capaciteit_voorraad: capaciteitstaak({ echtOphalen }),
+    ...Object.fromEntries(Object.keys(CONTRACTVELDEN)
+      .map((bron) => [`contract_${bron}`, contracttaak(bron, { echtOphalen })])),
+  };
+}
+
+/* ============================================================================
+   DE CAPACITEITSTAAK — EEN WERKKOPIE IN PLAATS VAN EEN REGISTER
+   ----------------------------------------------------------------------------
+   DE TAAK ZELF KOMT UIT `scripts/rapport/capaciteit/voorraad.mjs` en wordt
+   hier niet nagebouwd; wat deze functie doet is haar in de VORM zetten die
+   `verwerkBron()` leest. Dat is nodig en het is geen smaakkwestie — gemeten op
+   de twee aanroepen in scheduler.mjs:
+
+     · `def.ophalen({ tempo })` wordt AANGEROEPEN; `CAPACITEITSTAAK.ophalen` is
+       een fabriek die `{ werkmap }` neemt en een ophaalfunctie TERUGGEEFT.
+     · `def.valideren(op.waarde)` krijgt de WAARDE; `CAPACITEITSTAAK.valideren`
+       verwacht het hele ophaalobject (`uit.waarde`) en geeft `{ok, waarom}`
+       terug waar `verwacht wordt {ok, fouten, gemeten}` — `val.fouten.join()`
+       zou op `undefined` stuklopen en de hele cyclus laten gooien.
+
+   Die twee naden worden hier gesloten en NIET in voorraad.mjs: dat bestand
+   hoort bij een andere werkstroom en §5 verbiedt het weghalen van bestaand
+   gedrag. De validatieregels zelf worden hergebruikt.
+
+   DE DROGE MODUS HAALT NIETS OP, EN DAT IS DE KERN VAN DEZE TAAK. Eén echte
+   verversing kost zeven verzoeken en haalt een bestand van 47 MB; dat mag niet
+   gebeuren omdat iemand een droge cyclus start of `grondleg` draait. Zonder
+   `echtOphalen` rapporteert deze taak daarom de VOORRAADSTAND — VERS,
+   VEROUDERD of ONTBREEKT, met de ouderdom erbij. Dat is drietallig en geen
+   verzinsel: een ontbrekende werkkopie is iets anders dan een verouderde.
+
+   EEN ONTBREKENDE OF VEROUDERDE VOORRAAD IS GEEN VALIDATIEFOUT. Dat is een
+   FEIT over de gegevens en geen defect in de code; afkeuren zou elke droge
+   cyclus in deze repository rood maken voor iets wat met één opdracht wordt
+   verholpen. De stand reist mee in de versie, dus meldt de wijzigingsdetectie
+   van de scheduler het moment waarop zij van VERS naar VEROUDERD gaat, en
+   draagt het dashboard de reden. WAT WEL WORDT AFGEKEURD is een voorraad die
+   zich vers noemt en leeg is — dezelfde grond die `CAPACITEITSTAAK.valideren`
+   al had: een verse meetdatum boven oude of lege gegevens is de gevaarlijkste
+   uitkomst van deze hele laag.
+   ========================================================================== */
+export function capaciteitstaak({ echtOphalen = false, werkmap = null } = {}) {
+  return {
+    sleutel: CAPACITEITSTAAK.sleutel,
+    bron: CAPACITEITSTAAK.bron,
+    /* GEEN `dataset` EN GEEN `entiteiten`. Er is geen gecommit bestand dat
+       deze taak bijwerkt — de voorraad staat in een genegeerde werkmap — en
+       `entiteitenUit()` zou op een envelop zonder entiteiten gooien. */
+    tempo: CAPACITEITSTAAK.tempo,
+    actualisatie_dagen: CAPACITEIT_DAGEN,
+    ophaalwijze: echtOphalen ? OPHAALSOORT.EXTERN : OPHAALSOORT.WERKKOPIE,
+    ophalen: echtOphalen
+      ? CAPACITEITSTAAK.ophalen({ werkmap })
+      : async () => {
+        const stand = voorraadstand({ werkmap });
+        return {
+          waarde: {
+            _wat: 'De STAND van de capaciteitsvoorraad. Er is niets opgehaald.',
+            soort: 'STAND',
+            stand: stand.stand,
+            ouderdom_dagen: stand.ouderdom_dagen,
+            max_dagen: stand.max_dagen,
+            gemeten_op: stand.gemeten_op || null,
+            bronversie: stand.bronversie || null,
+            waarom: stand.waarom
+              || `de werkkopie is ${stand.ouderdom_dagen} dag(en) oud en daarmee binnen zijn `
+                + `houdbaarheid van ${stand.max_dagen} dag`,
+            opdracht: stand.opdracht || null,
+          },
+          verzoeken: 0,
+          soort: OPHAALSOORT.WERKKOPIE,
+          herkomst: 'scripts/rapport/capaciteit/voorraad.mjs (werkkopie, geen opvraging)',
+        };
+      },
+    valideren: (waarde) => {
+      /* DE DROGE STAND. Drie standen, en geen ervan is een fout. */
+      if (waarde?.soort === 'STAND') {
+        const fouten = [];
+        if (!Object.values(VOORRAADSTAND).includes(waarde.stand)) {
+          fouten.push(`'${waarde.stand}' is geen bekende voorraadstand; bekend zijn `
+            + `${Object.values(VOORRAADSTAND).join(', ')}`);
+        }
+        /* EEN VOORRAAD DIE ZICH VERS NOEMT EN GEEN BRONVERSIE DRAAGT. Zonder
+           bronversie is een bewaarde kopie niet met een verse te vergelijken en
+           kan de invalidatielaag niet zien dat er iets is veranderd. */
+        if (waarde.stand === VOORRAADSTAND.VERS && !waarde.bronversie) {
+          fouten.push('de voorraad heet VERS en draagt geen bronversie; dan is zij niet met een '
+            + 'verse kopie te vergelijken');
+        }
+        return uitkomst(fouten, {
+          stand: waarde.stand,
+          ouderdom_dagen: waarde.ouderdom_dagen,
+          max_dagen: waarde.max_dagen,
+          bronversie: waarde.bronversie || null,
+        });
+      }
+      /* DE ECHTE VERVERSING. De regels komen uit `CAPACITEITSTAAK.valideren`
+         en worden hier alleen in de vorm van dit register gezet: die functie
+         leest `uit.waarde`, deze krijgt de waarde zelf. */
+      const u = CAPACITEITSTAAK.valideren({ waarde });
+      return uitkomst(u.ok ? [] : [u.waarom], {
+        pad: waarde?.pad ?? null,
+        bronversie: waarde?.bronversie ?? null,
+        gemeten_op: waarde?.gemeten_op ?? null,
+        bytes: waarde?.bytes ?? null,
+      });
+    },
+  };
+}
+
+/* ============================================================================
+   DE CONTRACTTAAK — EEN CONTRACT IN PLAATS VAN EEN REGISTER
+   ----------------------------------------------------------------------------
+   `pdok_bag_wfs`, `drie_d_bag` en `pvgis` worden PER AANVRAAG bevraagd en
+   hebben geen bestand om te verversen. Wat er bij hen WEL verandert, is het
+   contract: welke velden zij teruggeven en of die nog gevuld zijn. Zie de kop
+   van `bronproef.mjs` voor de drie gemeten vallen waarom dat ertoe doet — elk
+   van de drie gaf of geeft een antwoord met HTTP 200 en een lege module
+   erachter.
+
+   DE DROGE MODUS KOST NUL VERZOEKEN en meet de EIGEN adapterketen tegen het
+   netwerksurrogaat; de echte modus kost één of twee verzoeken per dertig dagen
+   op het eigen vestigingsadres. Welke van de twee het was, staat in de versie
+   (`soort: ECHT | SYNTHETISCH`) met de reden erbij, zodat een groene droge
+   ronde nooit als bronmeting kan worden gelezen.
+
+   DE FREQUENTIE KOMT UIT HET BRONREGISTER en staat hier niet: `nogActueel()`
+   in scheduler.mjs leest `.actualisatie.dagen` van de BRON, en dat is bij deze
+   drie 30 dagen met grond BELEID.
+   ========================================================================== */
+export function contracttaak(bron, { echtOphalen = false, object = null } = {}) {
+  return {
+    sleutel: `contract_${bron}`,
+    bron,
+    /* Geen `dataset` en geen `entiteiten`: zie de capaciteitstaak hierboven. */
+    tempo: { per_minuut: 6, capaciteit: 2 },
+    ophaalwijze: echtOphalen ? OPHAALSOORT.EXTERN : OPHAALSOORT.SYNTHETISCH,
+    ophalen: async () => contractproef(bron, { echt: echtOphalen, object }),
+    valideren: valideerContractproef,
   };
 }
 

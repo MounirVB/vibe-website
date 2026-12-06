@@ -44,12 +44,20 @@ import { join } from 'node:path';
 import { inhoudshash } from '../../rapport/actualisatie.mjs';
 import { schrijfAtomisch, journaliseer, REGEL } from './opslag.mjs';
 
-/** De vier afgeleide lagen die §34 na de gebiedsprofielen noemt. */
+/**
+ * De afgeleide lagen die §34 na de gebiedsprofielen noemt, plus de opvolgronde.
+ *
+ * DE OPVOLGRONDE IS ER OP 5 DECEMBER 2026 BIJ GEKOMEN — G-d9b84a50. Zij hoort
+ * in deze lijst en niet in `taakregister()`: zij haalt niets op, zij leest de
+ * dossiers die er al zijn. Zie de kop van `opvolgronde.mjs` voor waarom een
+ * brontaak hier de verkeerde vorm zou zijn.
+ */
 export const LAAG = {
   GEOGRAFIE: 'geografie',
   SEO_KANDIDATEN: 'seo-kandidaten',
   AUTHORITY_PRODUCTEN: 'authority-producten',
   DASHBOARD: 'dashboard',
+  OPVOLGING: 'opvolging',
 };
 
 const VEILIG = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$/;

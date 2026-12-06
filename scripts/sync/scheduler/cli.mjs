@@ -153,7 +153,25 @@ switch (opdracht) {
        deze werkboom aan te raken.
        ================================================================== */
     const herbouwUitvoeren = !args.includes('--geen-herbouw');
-    const r = await draaiCyclus({ werkmap, echt, eerbiedigFrequentie, herbouwUitvoeren, log: voortgang });
+    /* ======================================================================
+       EN DEZELFDE PRODUCTIE-INGANG JAAGT DE COMMERCIËLE OPVOLGING AAN —
+       G-d9b84a50.
+       ----------------------------------------------------------------------
+       `werkAf()` en `maakOpvolgwachtrij()` hadden nul productie-aanroepers;
+       elke opvolgactie vroeg een POST met een menselijke naam. Gevolg:
+       `HERINNERING_GEGEVENS` met een wachttijd van vijf dagen kon nooit
+       afgaan. Vanaf hier draait de opvolgronde mee met de cyclus.
+
+       ER GAAT NIETS NAAR BUITEN TENZIJ ER ADAPTERS WORDEN MEEGEGEVEN, en deze
+       ingang geeft er geen: `draaiOpvolgronde()` bouwt dan de geïsoleerde
+       omgeving van §21 — testmodus, een verzendweg die gooit, en één
+       onbereikbaar adres. `--geen-opvolging` zet ook het PLANNEN uit; dat is
+       er voor een beheerder die alleen de bronversies wil bijwerken.
+       ================================================================== */
+    const opvolgingUitvoeren = !args.includes('--geen-opvolging');
+    const r = await draaiCyclus({
+      werkmap, echt, eerbiedigFrequentie, herbouwUitvoeren, opvolgingUitvoeren, log: voortgang,
+    });
     if (alsJson) { json(r); break; }
     drukVerslag(r);
     break;
@@ -566,6 +584,8 @@ switch (opdracht) {
     uit('                       Eerbiedigt .actualisatie.dagen uit BRONREGISTER: een bron die');
     uit('                       nog op tijd is, wordt overgeslagen als NOG_ACTUEEL. Met');
     uit('                       --negeer-frequentie haalt hij ook een actuele bron opnieuw op.');
+    uit('                       Jaagt ook de commerciële opvolgronde aan, in een GEÏSOLEERDE');
+    uit('                       mailomgeving: er gaat niets naar buiten. --geen-opvolging uit.');
     uit('  herverwerk [--echt]  §35: VOLLEDIGE herverwerking — elk geraakt profiel opnieuw,');
     uit('                       ook als de bron ongewijzigd terugkomt. Dit is het spiegelbeeld');
     uit('                       van --negeer-frequentie hierboven: die negeert de peildatum van');
