@@ -11,7 +11,7 @@
    Poorten gemarkeerd als [advies] falen de release niet, maar worden wel
    geteld en benoemd.
    ============================================================================ */
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOST, HOST_APEX, url, href, bestand } from './lib/paden.mjs';
@@ -2647,6 +2647,45 @@ function rapporteer() {
   return gefaald;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/* ============================================================================
+   DE GRENDEL VERGELEEK TWEE PADEN DIE NOOIT GELIJK KONDEN ZIJN
+   ----------------------------------------------------------------------------
+   Hier stond `resolve(process.argv[1]) === fileURLToPath(import.meta.url)`.
+   `resolve()` normaliseert wél `..` en `.` maar volgt GEEN symlinks;
+   `import.meta.url` draagt het pad dat de modulelader heeft gebruikt, en dat IS
+   het opgeloste pad. Zodra ook maar één schakel in het pad een symlink is,
+   lopen die twee uiteen, draait geen enkele poort, komt er geen tabel en geeft
+   het script exit 0. Een poort die zwijgend groen is.
+
+   GEMETEN, EN DIT IS GEEN THEORIE. `mkdtempSync(tmpdir())` geeft op macOS
+   `/var/folders/...`, en `/var` is een symlink naar `/private/var`:
+
+     argv1          /var/folders/.../audit.mjs
+     resolve(argv1) /var/folders/.../audit.mjs
+     meta.url pad   /private/var/folders/.../audit.mjs   → niet gelijk
+
+   `scripts/seo/qa-vijandig.mjs` draait elk scenario in precies zo'n map.
+   Zeventien scenario's lazen daardoor een LEGE auditregel en meldden "poort N
+   bleef GROEN terwijl het defect erin zat" — een onwaar gebrek over poort N,
+   terwijl het gebrek hier zat. De uitslag 3 van 21 is volledig hierdoor
+   verklaard; na deze reparatie vangt elk van de zeventien zijn defect.
+
+   DE OPLOSSING VERGELIJKT TWEE OPGELOSTE PADEN. `realpathSync` aan beide
+   kanten, en in een try: een pad dat niet bestaat is geen hoofdmodule. De eis
+   zelf verandert niet — importeren draait nog steeds niets, `node audit.mjs`
+   draait nog steeds alles — alleen de vergelijking is nu waar wanneer zij waar
+   hoort te zijn.
+   ========================================================================== */
+function isHoofdmodule() {
+  if (!process.argv[1]) return false;
+  const echt = (p) => {
+    try { return realpathSync(p); } catch { return null; }
+  };
+  const start = echt(resolve(process.argv[1]));
+  const dit = echt(fileURLToPath(import.meta.url));
+  return start !== null && start === dit;
+}
+
+if (isHoofdmodule()) {
   process.exit(rapporteer() === 0 ? 0 : 1);
 }
