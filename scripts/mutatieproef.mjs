@@ -561,9 +561,20 @@ const MUTATIES = [
        tabelmargeronde `ruimte`. Een mutatie waarvan het anker niet meer op
        de code past, is DOOD: hij muteert niets en telt in de uitslag als
        overlever, waarmee hij de aandacht naar een toetsgat stuurt dat er
-       niet is. Gemeten: de oude tekst komt 0 keer voor, de nieuwe 1 keer. */
-    van: '  if (vast + (itemH[0] || 0) > ruimte) return [{ blok, hoogte: gemetenH }];',
-    naar: '  return [{ blok, hoogte: gemetenH }];',
+       niet is. Gemeten: de oude tekst komt 0 keer voor, de nieuwe 1 keer.
+
+       EN HIJ VERLIEP OPNIEUW, op 6 december 2026. De wacht is dezelfde — past
+       er na de vaste delen geen enkel item, dan heeft splitsen geen zin — maar
+       haar teruggave loopt sinds RPT-02 via `heel()`, zodat een ongesplitst
+       blok zijn gemeten itemhoogtes en zijn vaste prijs meeneemt.
+
+       LET OP BIJ DE VOLGENDE KEER: `scripts/qa/mutatie-rekenkern.test.mjs`
+       weegt de ankers van `AANVULLENDE_MUTATIES` en NIET die van deze lijst,
+       terwijl regel 594 hieronder bij een dubbele id juist DEZE laat draaien.
+       De ankerwacht stond groen terwijl dit anker nul treffers had; alleen een
+       echte ronde (`--alleen B08`) liet het zien. */
+    van: '  if (vast + (itemH[0] || 0) > ruimte) return heel(vast);',
+    naar: '  return heel(vast);',
   },
 
   /* ---- de integratiestaat --------------------------------------------------- */

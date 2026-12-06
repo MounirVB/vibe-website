@@ -31,7 +31,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { bladenVoor } from '../render.mjs';
+import { bladenVoor, BLADVULLER_BUDGET_MM } from '../render.mjs';
 
 /* Een modulelijst met gemeten hoogtes, zo gevormd dat er gaten vallen: een
    module van 150 mm op een blad van 239 laat 89 mm open, en de module erna is
@@ -78,18 +78,18 @@ describe('de snipperdrempel van de bladvuller', () => {
        drempel helemaal niet leest. */
     const { modules, gemeten } = opstelling();
     const los = bladenVoor(modules, 50, gemeten, { gatDrempelMm: 0 });
-    const strak = bladenVoor(modules, 50, gemeten, { gatDrempelMm: 239 });
+    const strak = bladenVoor(modules, 50, gemeten, { gatDrempelMm: BLADVULLER_BUDGET_MM });
     assert.notDeepEqual(
       los.map((g) => g.map((x) => `${x.module.sleutel}:${Array.isArray(x.blokken) ? x.blokken.length : 'heel'}`)),
       strak.map((g) => g.map((x) => `${x.module.sleutel}:${Array.isArray(x.blokken) ? x.blokken.length : 'heel'}`)),
-      'de indeling verandert niet tussen drempel 0 en drempel 239; dan leest de vuller de drempel niet',
+      'de indeling verandert niet tussen drempel 0 en het hele bladbudget; dan leest de vuller de drempel niet',
     );
   });
 
   test('een lagere drempel maakt het document nooit LANGER', () => {
     const { modules, gemeten } = opstelling();
     let vorige = null;
-    for (const drempel of [239, 120, 90, 70, 50, 40, 30, 20, 10, 0]) {
+    for (const drempel of [BLADVULLER_BUDGET_MM, 120, 90, 70, 50, 40, 30, 20, 10, 0]) {
       const n = bladenVoor(modules, 50, gemeten, { gatDrempelMm: drempel }).length;
       if (vorige !== null) {
         assert.ok(n <= vorige,
@@ -126,11 +126,11 @@ describe('de snipperdrempel van de bladvuller', () => {
        een pagina zonder voetregel en klopt de bladnummering niet meer. Dat mag
        bij geen enkele drempel gebeuren. */
     const { modules, gemeten } = opstelling();
-    for (const drempel of [239, 70, 50, 30, 0]) {
+    for (const drempel of [BLADVULLER_BUDGET_MM, 70, 50, 30, 0]) {
       const bladen = bladenVoor(modules, 50, gemeten, { gatDrempelMm: drempel });
       for (const [i, bezet] of bezetting(bladen, 50).entries()) {
-        assert.ok(bezet <= 239 + 0.5,
-          `drempel ${drempel}: blad ${i + 1} is ${Math.round(bezet)} mm en het budget is 239`);
+        assert.ok(bezet <= BLADVULLER_BUDGET_MM + 0.5,
+          `drempel ${drempel}: blad ${i + 1} is ${Math.round(bezet)} mm en het budget is ${BLADVULLER_BUDGET_MM}`);
       }
     }
   });

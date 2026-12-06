@@ -636,8 +636,74 @@ const BLADHOOGTE_MM = 296 - 17 - 22;  // paginahoogte minus de padding boven en 
    De kosten zijn zichtbaar en aanvaardbaar: ongeveer één blad per twintig.
    Een blad dat overloopt, kost een pagina ZONDER voetregel en een
    bladnummering die niet meer klopt — dat is een zichtbaar defect, en 6 mm
-   witruimte is dat niet. */
-const BUDGET_MM = BLADHOOGTE_MM - 18;
+   witruimte is dat niet.
+
+   ==========================================================================
+   EN DIE 18 mm IS NU GEMETEN IN PLAATS VAN AANGENOMEN
+   --------------------------------------------------------------------------
+   De drie oorzaken hierboven staan er nog, en de meting hierboven uit de
+   geschiedenis ("met 12 mm liepen er vier over") ook — maar die meting is
+   gedaan vóór `kopHoogte()` werd gemeten, vóór `splitsBlok()` de gemeten
+   itemhoogtes kreeg en vóór `voegDelenSamen()` ophield de vaste prijs van een
+   deel k keer te rekenen. Na die drie is de vraag opnieuw gesteld, en nu met
+   een getal erbij.
+
+   DE MEETOPSTELLING, 6 december 2026. Uit elke momentopname is het
+   KERNRAPPORT herbouwd met dezelfde browsermeting waarmee de vuller rekende,
+   en in Chrome is per `.blad` de WERKELIJK bezette hoogte gemeten: van de
+   bovenkant van het eerste kind tot de onderkant van het laatste kind dat
+   niet de voetregel is. Dat is een andere maat dan `pdftotext` geeft — die
+   stopt bij het laagste WOORD en laat de ondermarge van het laatste blok
+   buiten beschouwing — en het is precies de maat waarmee de vuller rekent.
+
+   DE UITKOMST OVER 187 INHOUDSBLADEN, als gepland min werkelijk:
+
+     min 0,0   p05 1,7   mediaan 8,8   p95 15,9   max 22,1 mm
+     bladen waar de vuller TE LAAG schatte: 0 van 187
+
+   De schatting is dus geen schatting met twee staarten maar een BOVENGRENS:
+   zij ligt op geen enkel blad onder de werkelijke hoogte, en op de helft van
+   de bladen ligt zij er bijna negen millimeter boven. Per aantal modulekoppen
+   op het blad: 1 kop mediaan 8,0 · 2 koppen 12,3 · 3 koppen 8,9 — de derde
+   oorzaak hierboven ("twee modulekoppen tellen samen meer marge") wordt door
+   `kopHoogte()` dus al OVERschat en niet onderschat. De eerste oorzaak is
+   gedekt door de 5 %-marge in `splitsBlok()`.
+
+   WAARUIT DE RESERVE DAN WEL IS AFGELEID. Er blijft één post op een blad die
+   de vuller STRUCTUREEL niet kan zien: `getBoundingClientRect()` geeft de
+   hoogte van een blok zonder zijn marges, dus de witruimte TUSSEN twee
+   secties op hetzelfde blad zit in geen enkele blokmeting. Die post is apart
+   gemeten, als het verschil tussen de span van het blad (eerste kind tot
+   laatste kind) en de som van de kindhoogtes:
+
+     0,0 mm minimaal · 4,0 mediaan · 10,0 op p95 · 10,0 maximaal
+
+   DE RESERVE IS DAAROM 10 mm: de gemeten bovengrens van de enige post die de
+   schatting niet draagt, en niet een rond getal met een verhaal eromheen. Zij
+   is geen 18 meer omdat de drie oorzaken die 18 moesten dekken inmiddels
+   gemeten worden in plaats van geschat.
+
+   WAT HAAR BEWIJST, EN NIET WAT HAAR HOOPT. De schermopmaak die hierboven is
+   gemeten is niet de printopmaak van Chrome, en dat verschil ziet alleen de
+   PDF-bladpoort (`naarPdf(..., { verwachteBladen })`), die het geplande
+   bladaantal tegen het werkelijke aantal pagina's legt en een overgelopen blad
+   meldt. Over de twintig momentopnamen is de reeks 18 · 12 · 8 · 4 · 2 · 0 mm
+   afgedrukt en gekeurd: op elke waarde bleef die poort groen. 10 mm ligt
+   binnen dat bewezen bereik en houdt bovendien de gemeten bovengrens van de
+   ongemeten post eronder.
+
+   DE REEKS IS NA TE METEN zonder een kopie van dit bestand, via
+   `opties.bladBudgetMm` op `bladenVoor()`, `bladplanVoor()` en `renderHtml()`.
+   Dat is geen instelling voor productie — geen enkele productieroute geeft hem
+   mee — maar de ingang waarmee de reeks opnieuw te lopen is zodra de inhoud of
+   de stijl verandert.
+   ======================================================================== */
+/* DE GEMETEN BOVENGRENS VAN DE POST DIE DE BLOKMETING NIET DRAAGT: de
+   witruimte tussen twee secties op hetzelfde blad, 10,0 mm over 187
+   inhoudsbladen. Dit getal is de grond onder de reserve en geen keuze. */
+const MARGE_TUSSEN_SECTIES_MM = 10;
+const RESERVE_MM = MARGE_TUSSEN_SECTIES_MM;
+const BUDGET_MM = BLADHOOGTE_MM - RESERVE_MM;
 
 /* GEËXPORTEERD OMDAT DE HAALBAARHEIDSVRAAG HEM NODIG HEEFT. `bandhaalbaarheid()`
    rekent met het TEKSTVLAK van een A4 (258 mm) en dat is juist: zij vraagt wat
@@ -747,23 +813,65 @@ export const splitsbaar = (blok) => {
  *
  * Zonder dit erfde elk vervolgdeel de maat van het gat waarop het eerste deel
  * werd afgesneden.
- */
+ *
+ * ============================================================================
+ * DE VASTE PRIJS VAN EEN DEEL MAG MAAR ÉÉN KEER IN HET SAMENGEVOEGDE BLOK
+ * ----------------------------------------------------------------------------
+ * GEMETEN DEFECT, en het was een STIL defect: `hoogte` was de SOM van de
+ * deelhoogtes. Elk deel draagt zijn eigen vaste prijs — een modulekop en, bij
+ * een tabel, een koprij — en die prijs is terecht zolang de delen op
+ * VERSCHILLENDE bladen staan. Hier worden ze juist weer ÉÉN blok, dus betaalt
+ * het samengevoegde blok die prijs één keer en niet k keer.
+ *
+ * DE MEETWAARDE, op de kansentabel van voorbeeld 07 (Vijzelstraat 68): een
+ * tabel van 9 rijen die de browser op 201,7 mm meet, met 26,6 mm vast en
+ * 18,6 mm voet. Gesplitst op een gat van 60 mm levert zij 8 delen die samen
+ * 387,9 mm meten — 186,2 mm die niemand ooit afdrukt. De vuller zette dat
+ * samengevoegde restblok als één plaatsing van 390 mm op blad 4 van een
+ * document waarvan §30 zegt dat het te lang is; `pdftotext` mat op datzelfde
+ * blad 191 mm. Dat blad was dus voor driekwart vrij en bleef dicht, omdat de
+ * vuller dacht dat het vol was.
+ *
+ * `vast` komt daarom uit `splitsBlok()` mee: Σhoogte − (k−1)·vast is precies
+ * `vast + Σitems + voet`, en dat is het blok zoals het straks wordt afgedrukt.
+ * Is `vast` niet bekend — de splitsing viel terug op de tekenschatting — dan
+ * blijft de som staan. Dan is er niets gemeten, en een gemeten correctie op
+ * een ongemeten getal is een verzinsel.
+ *
+ * DE ITEMHOOGTES REIZEN MEE, om dezelfde reden als bij `stukken` hieronder: een
+ * samengevoegd restblok kan verderop ALSNOG in een gat moeten breken, en zonder
+ * `items` valt die tweede splitsing terug op `(hoogteVan(blok) - 12) / n` —
+ * dezelfde ruwe schatting die eerder de rekenreeks van Westblaak 100 op vier
+ * stappen afkapte en 97,5 mm liet liggen.
+ * ========================================================================== */
 function voegDelenSamen(delen, origineel) {
   if (!delen.length) return null;
   if (delen.length === 1) return delen[0];
   const veld = LIJSTBLOKKEN[origineel.soort];
   const items = delen.flatMap((d) => d.blok[veld] || []);
-  const hoogte = delen.reduce((n, d) => n + d.hoogte, 0);
-  const laatste = delen[delen.length - 1].blok;
+  const som = delen.reduce((n, d) => n + d.hoogte, 0);
+  const vast = delen[0]?.vast;
+  const hoogte = typeof vast === 'number' && Number.isFinite(vast)
+    ? som - (delen.length - 1) * vast
+    : som;
+  const laatste = delen[delen.length - 1];
+  /* DRIETALLIG: `null` is NIET GEMETEN. Ontbreekt bij één deel de gemeten
+     itemreeks, dan is de reeks van het geheel niet gemeten — en niet half. */
+  const itemHoogtes = delen.every((d) => Array.isArray(d.items))
+    ? delen.flatMap((d) => d.items)
+    : null;
   return {
     blok: {
       ...origineel,
       kop: delen[0].blok.kop,
       [veld]: items,
       /* De voet hoort bij het LAATSTE deel; die staat daar al. */
-      voet: laatste.voet,
+      voet: laatste.blok.voet,
     },
     hoogte,
+    items: itemHoogtes,
+    voetH: laatste.voetH,
+    vast,
   };
 }
 
@@ -786,12 +894,24 @@ function voegDelenSamen(delen, origineel) {
  * dan verdeelt de schatting de gemeten blokhoogte naar rato — maar dan splitst
  * de vuller met een ANDERE maat dan waarmee hij pakt, en precies daarop liepen
  * drie van de veertien voorbeeldrapportages één pagina over.
+ *
+ * ELK DEEL DRAAGT ZIJN EIGEN MAATSTAVEN MEE — `items` (de gemeten itemhoogtes
+ * van dít deel, `null` als er niets is gemeten), `voetH` en `vast`. Dat is geen
+ * opsmuk: een deel kan verderop ALSNOG moeten breken en wordt dan opnieuw aan
+ * deze functie aangeboden. Zonder die drie velden begint zij dan van voren af
+ * aan met de ruwe tekenschatting, en `voegDelenSamen()` kan de vaste prijs die
+ * zij k keer heeft gerekend niet meer terugdraaien. Zie de toelichting daar.
  */
 export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemetenVoet = 0) {
   const veld = LIJSTBLOKKEN[blok.soort];
-  if (!veld) return [{ blok, hoogte: gemetenH }];
+  /* EEN ONGESPLITST BLOK HOUDT ZIJN MAATSTAVEN. `vast` is hier NIET GEMETEN —
+     er is niets gesplitst, dus er is geen vaste prijs vastgesteld. */
+  const heel = (vast = null) => [{
+    blok, hoogte: gemetenH, items: gemetenItems ?? null, voetH: gemetenVoet, vast,
+  }];
+  if (!veld) return heel();
   const items = blok[veld] || [];
-  if (items.length < 2) return [{ blok, hoogte: gemetenH }];
+  if (items.length < 2) return heel();
 
   /* EEN GESPLITSTE TABEL IS NIET DEZELFDE TABEL.
      De rijhoogtes zijn gemeten aan de VOLLEDIGE tabel. Knip je hem in
@@ -817,8 +937,9 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
 
   let vast;
   let itemH;
-  if (Array.isArray(gemetenItems) && gemetenItems.length === items.length
-      && gemetenItems.every((h) => typeof h === 'number' && h > 0)) {
+  const isGemeten = Array.isArray(gemetenItems) && gemetenItems.length === items.length
+    && gemetenItems.every((h) => typeof h === 'number' && h > 0);
+  if (isGemeten) {
     itemH = gemetenItems.slice();
     /* Wat er BOVEN de items staat — kop en koprij — is het verschil tussen de
        gemeten blokhoogte, de som van de items en de voetnoot. */
@@ -837,10 +958,14 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
   /* Past er na de vaste delen geen enkel item meer, dan is splitsen zinloos:
      dan is niet het blok te lang maar het blad te klein, en dat is een
      ontwerpfout die een splitser niet moet verbergen. */
-  if (vast + (itemH[0] || 0) > ruimte) return [{ blok, hoogte: gemetenH }];
+  if (vast + (itemH[0] || 0) > ruimte) return heel(vast);
 
   const delen = [];
   let groep = [];
+  /* DE GEMETEN HOOGTES LOPEN MEE MET DE ITEMS, index voor index. Zonder deze
+     tweede lijst is van een DEEL niet te zeggen welke gemeten hoogtes erbij
+     horen, en dan erft een tweede splitsing van dat deel de ruwe schatting. */
+  let groepH = [];
   let hoogte = vast;
   for (let i = 0; i < items.length; i += 1) {
     /* Bij het LAATSTE item moet de voetnoot er ook nog bij. Past dat niet,
@@ -848,13 +973,14 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
        staat in plaats van over de bladrand te hangen. */
     const nodig = itemH[i] + (i === items.length - 1 ? voet : 0);
     if (groep.length && hoogte + nodig > ruimte) {
-      delen.push({ items: groep, hoogte });
-      groep = []; hoogte = vast;
+      delen.push({ items: groep, hoogtes: groepH, hoogte });
+      groep = []; groepH = []; hoogte = vast;
     }
     groep.push(items[i]);
+    groepH.push(itemH[i]);
     hoogte += nodig;
   }
-  if (groep.length) delen.push({ items: groep, hoogte });
+  if (groep.length) delen.push({ items: groep, hoogtes: groepH, hoogte });
 
   /* DE STAART MAG NIET TE KORT ZIJN. Bij een berekening zou de uitkomst
      anders alleen op een blad kunnen belanden. Is dat zo, dan schuift er een
@@ -867,8 +993,12 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
     while (staart.items.length < minimum && ervoor.items.length > 1) {
       const verplaatst = ervoor.items.pop();
       staart.items.unshift(verplaatst);
-      const i = items.indexOf(verplaatst);
-      const h = itemH[i] || 0;
+      /* DE HOOGTE VERHUIST MET HET ITEM, uit `hoogtes` en niet via
+         `items.indexOf()`. Die opzoeking ging op REFERENTIE en gaf −1 zodra
+         een lijst twee identieke items draagt — dan verschoof er een item
+         zonder dat er een millimeter meeging. */
+      const h = ervoor.hoogtes.pop() || 0;
+      staart.hoogtes.unshift(h);
       ervoor.hoogte -= h;
       staart.hoogte += h;
     }
@@ -882,6 +1012,11 @@ export function splitsBlok(blok, gemetenH, ruimteMm, gemetenItems = null, gemete
       voet: i === delen.length - 1 ? blok.voet : undefined,
     },
     hoogte: d.hoogte,
+    /* DRIETALLIG: zonder browsermeting zijn deze hoogtes een SCHATTING, en die
+       mag niet als meting terugkomen bij een tweede splitsing. */
+    items: isGemeten ? d.hoogtes.slice() : null,
+    voetH: gemetenVoet,
+    vast,
   }));
 }
 
@@ -906,6 +1041,15 @@ export function hoogteVanModule(m) {
  */
 export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) {
   const SCHATMARGE = 1.6; // gemeten afwijking van de tekenschatting, zie hierboven
+  /* HET BLADBUDGET, VAN BUITEN NA TE METEN. Zie `RESERVE_MM` hierboven: de
+     reserve is gekozen op het punt waar de PDF-bladpoort groen blijft, en die
+     keuze is alleen te herhalen als de reeks opnieuw gelopen kan worden. Geen
+     productieroute geeft deze optie mee, dus het document rekent altijd met
+     `BUDGET_MM`. Hetzelfde patroon en dezelfde grond als `gatDrempelMm`. */
+  const BUDGET = Number.isFinite(Number(opties.bladBudgetMm))
+    && Number(opties.bladBudgetMm) > 0
+    ? Number(opties.bladBudgetMm)
+    : BUDGET_MM;
   /* ==========================================================================
      DE SNIPPERDREMPEL — EN "DIE DREMPEL IS GEEN KNOP" IS WEERLEGD
      --------------------------------------------------------------------------
@@ -1059,13 +1203,50 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
      keer verdween. */
   const bezet = () => huidig.length > 0 || gebruikt > 0;
 
+  /* ==========================================================================
+     EN ER STAAT GEEN VOORUITBLIK IN DEZE LUS — GEMETEN EN NIET BESLOTEN
+     --------------------------------------------------------------------------
+     RPT-02 noemt als tweede hefboom een begrensde vooruitblik: haal een later,
+     kleiner, zelfstandig blok naar voren om een gat te vullen. Die is gebouwd
+     en nagemeten op 6 december 2026, met de enige wissel die §8 zonder
+     redactionele schade toestaat — één stap, alleen tussen twee buren uit de
+     staart die de renderer zelf maakt (contact, adrestoewijzing,
+     verantwoording, slotsectie), alleen HEEL in het gat, alleen op een bezet
+     blad.
+
+     DE UITKOMST OVER DE TWINTIG MOMENTOPNAMEN: 183 bladen en 12 van de 17
+     documenten binnen hun band — met en zonder de vooruitblik precies
+     hetzelfde, document voor document. Geen enkel bladaantal en geen enkel
+     bandoordeel veranderde.
+
+     WAAROM HIJ NIETS WON, op de gebiedsrapportage Arnhem nagerekend. Hij DEED
+     wat hij moest doen: `_grenzen` (79 mm) kwam vóór de splitsing van
+     `_bronnen` (329 mm) en vulde het gat van 182 mm dat `_contact` overliet.
+     Maar `_bronnen` brak daardoor in DRIE delen in plaats van twee, en elk
+     deel betaalt een modulekop plus een koprij: de splitsprijs ging van 37
+     naar 71 mm en de winst van 79 mm wit ging er volledig aan op. Het
+     document bleef 9 bladen.
+
+     DE REKENSOM DIE HET UITSLUIT, en zij geldt voor de drie documenten die nog
+     boven hun band staan. Arnhem: de romp is 1.284 mm en past bij een budget
+     van 247 mm niet in 5 bladen (1.235), dus zij vraagt er 6. De staart is 473
+     mm en heeft dan 2 bladen à 247 = 494 mm, dus mag de splitsing van
+     `_bronnen` hoogstens 21 mm kosten — en één splitsing van die tabel kost
+     een modulekop van 13 plus een koprij van 23, samen 36. Acht bladen zijn
+     voor dit document bij dit budget dus niet door BETER TE PAKKEN te halen,
+     door geen enkele pakking.
+
+     DAAROM STAAT HIJ ER NIET. Een hefboom die over de hele set nul bladen wint
+     is risico zonder opbrengst, en dit bestand kiest op gemeten winst — zie de
+     snipperdrempel hierboven, die om dezelfde reden WEL is verzet.
+     ====================================================================== */
   for (const m of modules) {
     const h = hoogte(m);
 
     /* Past de module HIER nog helemaal? Dan blijft zij bij elkaar.
        `gebruikt` is nul op een werkelijk leeg blad, dus deze ene test dekt
        beide gevallen — en het voorschot telt nu altijd mee. */
-    if (h <= BUDGET_MM && gebruikt + h <= BUDGET_MM) {
+    if (h <= BUDGET && gebruikt + h <= BUDGET) {
       huidig.push({ module: m, blokken: null, hoogteMm: h });
       gebruikt += h;
       continue;
@@ -1087,7 +1268,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
        én er werkelijk een blok in past. Een gat van twintig millimeter
        opvullen met een halve kop is geen winst; een gat van honderd
        millimeter openlaten is dat evenmin. */
-    const gat = BUDGET_MM - gebruikt;
+    const gat = BUDGET - gebruikt;
     const blokkenVanM = m.blokken || [];
     const eersteBlok = blokkenVanM.length ? blokHoogte(m, 0, schaalVoor(m)) : Infinity;
     /* ========================================================================
@@ -1101,7 +1282,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
        57 mm inhoud en dat is de snipper die de drempel moest voorkomen.
 
        `ruimteNaKop` is daarom de ene maat, en hij is dezelfde maat die de lus
-       hieronder gebruikt (`BUDGET_MM - gebruikt - deelH`, met `deelH` beginnend
+       hieronder gebruikt (`BUDGET - gebruikt - deelH`, met `deelH` beginnend
        op de kophoogte). Daarmee kunnen de twee niet meer uiteenlopen.
        ====================================================================== */
     const ruimteNaKop = gat - kopHoogte(m);
@@ -1121,19 +1302,49 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
        fout bij een module die maar één blok heeft. `_grenzen` is zo'n sectie:
        één stappenblok van drie genummerde stappen, gemeten 79 mm.
 
-       DIT MAAKT GEEN SNIPPERS. `ruimteNaKop >= GAT_DREMPEL_MM` staat er nog,
-       dus er landt altijd minstens een kwart blad INHOUD op dit blad; en
-       `splitsBlok()` geeft één deel terug zodra er na de vaste delen geen
-       enkel item in past, waarna de lus hieronder het blad gewoon sluit.
-
        `bezet()` EN NIET `huidig.length`: een blad met alleen het voorschot
        erop is ook bezet, en juist daar moet de module kunnen breken. Zonder
        dat valt de eerste module van het eerste blad door naar de tak
-       hieronder, die hem ongebroken neerzet — en dan loopt het blad over. */
+       hieronder, die hem ongebroken neerzet — en dan loopt het blad over.
+
+       ------------------------------------------------------------------------
+       EN "DIT MAAKT GEEN SNIPPERS" WAS NIET WAAR — GEMETEN EN GEREPAREERD
+       ------------------------------------------------------------------------
+       Hier stond: *"`ruimteNaKop >= GAT_DREMPEL_MM` staat er nog, dus er landt
+       altijd minstens een kwart blad INHOUD op dit blad."* Die gevolgtrekking
+       klopt niet. `ruimteNaKop` is de BESCHIKBARE ruimte; wat er LANDT wordt
+       begrensd door de itemkorrel van het blok en door de 5 %-marge die
+       `splitsBlok()` op een tabel houdt. Een tabel met rijen van 16,7 mm legt
+       in een ruimte van 34 mm precies één rij neer, en dan draagt het deel 17
+       mm inhoud bij een drempel van 30.
+
+       GEMETEN op de opstelling van test/bladvuller-drempel.test.mjs, drempel
+       30 mm: `b` brak in een gat met 17 mm inhoud en `c` met 21 mm, en het
+       document bleef even lang — 3 bladen bij elke drempel. De breking leverde
+       dus niets op en maakte precies de snipper die de drempel moet weren.
+
+       DE DREMPEL VRAAGT NU WAT ER WERKELIJK LANDT. `splitsBlok()` wordt
+       vooraf gevraagd hoe hoog het eerste deel wordt, en dat deel moet de
+       drempel halen. Dat is dezelfde functie en dezelfde maat die de lus
+       hieronder gebruikt, dus de twee kunnen niet uiteenlopen. Is het eerste
+       blok klein genoeg om HEEL in het gat te passen, dan is er niets te
+       splitsen en blijft die tak zoals zij was. */
+    const eersteDeelHoogte = () => {
+      if (!splitsbaar(blokkenVanM[0])) return 0;
+      const schaalM = schaalVoor(m);
+      const delen = splitsBlok(
+        blokkenVanM[0], eersteBlok, ruimteNaKop,
+        itemHoogtes(m, 0, schaalM),
+        (gemeten?.[`${m.sleutel}#0@voet`] || 0) * schaalM,
+      );
+      /* Eén deel terug betekent: er paste na de vaste delen geen enkel item.
+         Dan is er niets om in dit gat te leggen. */
+      return delen.length > 1 ? delen[0].hoogte : 0;
+    };
     const loontBreken = bezet()
       && blokkenVanM.length >= 1
       && ruimteNaKop >= GAT_DREMPEL_MM
-      && (eersteBlok <= ruimteNaKop || splitsbaar(blokkenVanM[0]));
+      && (eersteBlok <= ruimteNaKop || eersteDeelHoogte() >= GAT_DREMPEL_MM);
 
     /* EEN NIEUW BLAD BEGINNEN MAG ALLEEN ALS DAT WERKELIJK IETS OPLEVERT.
        Staat er een module op dit blad, dan schuift zij naar het volgende en is
@@ -1143,7 +1354,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
        eerste blok past niet in het gat), dan is overlopen onvermijdelijk en
        meldt de PDF-poort het; dat is beter dan het hier stil te laten
        gebeuren. */
-    if (h <= BUDGET_MM && !loontBreken && (huidig.length > 0 || gebruikt === 0)) {
+    if (h <= BUDGET && !loontBreken && (huidig.length > 0 || gebruikt === 0)) {
       nieuwBlad();
       huidig.push({ module: m, blokken: null, hoogteMm: h });
       gebruikt += h;
@@ -1160,7 +1371,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
     /* Eerst de blokken die zelf niet op een blad passen opbreken. Zonder deze
        stap loopt de lus hieronder dood: hij kan een blad sluiten, maar een
        blok dat ook op een LEEG blad niet past heeft daar niets aan. */
-    const ruimte = BUDGET_MM - kopHoogte(m);
+    const ruimte = BUDGET - kopHoogte(m);
     const stukken = [];
     for (let i = 0; i < (m.blokken || []).length; i += 1) {
       const blok = m.blokken[i];
@@ -1191,14 +1402,14 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
        onderweg alsnog in tweeën gaan, en de rest komt dan terug op de lijst. */
     for (let i = 0; i < stukken.length; i += 1) {
       const bh = stukken[i].hoogte;
-      if (gebruikt + deelH + bh > BUDGET_MM) {
+      if (gebruikt + deelH + bh > BUDGET) {
         /* HET GAT DAT OVERBLIJFT. Een stappenlijst van 205 mm paste niet meer
            op een blad waar nog 198 mm vrij was, en ging dus in zijn geheel
            naar het volgende blad. Resultaat: een blad met één kader van 35 mm
            erop en de rest wit. Dat is dezelfde fout als bij hele modules, één
            niveau lager, en hij hoort hetzelfde te worden opgelost: is het gat
            groot genoeg en is het blok een lijst, dan breekt het blok hier. */
-        const ruimteNu = BUDGET_MM - gebruikt - deelH;
+        const ruimteNu = BUDGET - gebruikt - deelH;
         if (ruimteNu >= GAT_DREMPEL_MM && splitsbaar(stukken[i].blok)) {
           const delen = splitsBlok(
             stukken[i].blok, bh, ruimteNu, stukken[i].items || null, stukken[i].voetH || 0,
@@ -1235,7 +1446,7 @@ export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) 
       deelH += bh;
     }
     if (deel.length) {
-      if (huidig.length && gebruikt + deelH > BUDGET_MM) nieuwBlad();
+      if (huidig.length && gebruikt + deelH > BUDGET) nieuwBlad();
       huidig.push({ module: m, blokken: deel, vervolg: !eerste, hoogteMm: deelH });
       gebruikt += deelH;
     }
@@ -1562,10 +1773,18 @@ export const voorschotVan = (rapport) => (rapport.synthetisch ? 26 : 0) + 24;
  * dezelfde gemeten tabel als de indeling, dus de drie getallen horen bij
  * elkaar.
  */
-export function bladplanVoor(rapport, { gemeten = null, bijlage = false, soort = null } = {}) {
+export function bladplanVoor(
+  rapport, { gemeten = null, bijlage = false, soort = null, bladBudgetMm = null } = {},
+) {
   const secties = sectiesVoor(rapport, soort ? { soort } : { bijlage });
   const voorschot = voorschotVan(rapport);
-  const bladen = bladenVoor(secties, voorschot, gemeten);
+  /* HETZELFDE BUDGET VOOR DE INDELING ALS VOOR DE BOEKHOUDING ERNA. Gaf alleen
+     `bladenVoor()` de nagemeten waarde mee, dan rekende `wit` en `verspildMm`
+     nog met `BUDGET_MM` en zou een meetreeks twee onverenigbare getallen
+     opleveren. `null` is NIET MEEGEGEVEN: dan geldt `BUDGET_MM`. */
+  const budget = Number.isFinite(Number(bladBudgetMm)) && Number(bladBudgetMm) > 0
+    ? Number(bladBudgetMm) : BUDGET_MM;
+  const bladen = bladenVoor(secties, voorschot, gemeten, { bladBudgetMm: budget });
 
   /* DE HOOGTE KOMT UIT DE VULLER ZELF (`hoogteMm` per plaatsing) en wordt hier
      NIET nagerekend. Nareken op de oorspronkelijke modulelijst gaat mis zodra
@@ -1576,7 +1795,7 @@ export function bladplanVoor(rapport, { gemeten = null, bijlage = false, soort =
     let bezet = bi === 0 ? voorschot : 0;
     for (const x of groep) bezet += Number(x.hoogteMm) || 0;
     return {
-      bezet, wit: Math.max(0, BUDGET_MM - bezet),
+      bezet, wit: Math.max(0, budget - bezet),
       op: groep.map((x) => ({
         sleutel: x.module.sleutel,
         blokken: Array.isArray(x.blokken) ? x.blokken.length : null,
@@ -1623,13 +1842,13 @@ export function bladplanVoor(rapport, { gemeten = null, bijlage = false, soort =
   const bezetMm = perBlad.reduce((n, b) => n + b.bezet, 0);
   return {
     bladen: bladen.length,
-    budgetMm: BUDGET_MM,
+    budgetMm: budget,
     voorschot,
     bezetMm,
     witMm: perBlad.reduce((n, b) => n + b.wit, 0),
     inhoudMm,
     splitsprijsMm: inhoudMm == null ? null : Math.max(0, bezetMm - inhoudMm),
-    verspildMm: inhoudMm == null ? null : bladen.length * BUDGET_MM - inhoudMm,
+    verspildMm: inhoudMm == null ? null : bladen.length * budget - inhoudMm,
     perBlad,
   };
 }
@@ -1666,7 +1885,13 @@ export function renderHtml(rapport, opties = {}) {
   const geldigDagen = 60;
   const tot = new Date(d.getTime() + geldigDagen * 24 * 3600 * 1000);
   const geldigTot = tot.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const bladen = bladenVoor(secties, voorschot, opties.gemeten || null);
+  /* `bladBudgetMm` REIST MEE, zodat een meetreeks het ECHTE document kan
+     afdrukken en niet alleen het plan. Zonder dit is de PDF-bladpoort — het
+     enige instrument dat het verschil tussen scherm- en printopmaak ziet —
+     niet op een nagemeten reserve toe te passen. Geen productieroute geeft hem
+     mee; zie `RESERVE_MM`. */
+  const bladen = bladenVoor(secties, voorschot, opties.gemeten || null,
+    { bladBudgetMm: opties.bladBudgetMm ?? null });
   const totaalBladen = bladen.length + 1; // de bladen plus het titelblad
   const voet = (n) => `<div class="voet"><span>Vibe Energy · ${esc(rapport.titel)} · ${esc(datum)}</span><span>blad ${n} van ${totaalBladen}</span></div>`;
 
