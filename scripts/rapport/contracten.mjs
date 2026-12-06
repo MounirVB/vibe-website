@@ -635,11 +635,59 @@ export function isAdministratiefKerncijfer(kpi) {
    WIE er wordt aangesproken. Zonder `vullerBudgetMm` is de uitkomst precies
    zoals zij was — zie de drietallige terugval in `bandhaalbaarheid()`.
    ========================================================================== */
-/** De vier uitkomsten van `bandhaalbaarheid()`, plus de niet-meting. */
+/* ============================================================================
+   DE ONDERKANT VAN DE BAND ONTBRAK, EN DAARDOOR MELDDE DIT OORDEEL "BINNEN"
+   OVER EEN DOCUMENT DAT ERBUITEN VIEL
+   ----------------------------------------------------------------------------
+   GEMETEN op 7 december 2026, met de functies zelf en niet met een nabouw:
+
+     bandhaalbaarheid('bedrijfspand', { inhoudMm: 900, budgetMm: 258,
+                                        bladen: 4, vullerBudgetMm: 247 })
+       → oordeel  BINNEN
+       → waarom   "900 mm inhoud past in 4 bladen, binnen de 6–9 van §30"
+
+   Vier is niet binnen zes tot negen. `bandhaalbaarheid()` toetste uitsluitend
+   `bladen > grens.max` en viel voor al het andere door naar BINNEN; de
+   ondergrens die §30 in dezelfde regel noemt, kwam er niet in voor.
+
+   WAAROM DAT MEER KOST DAN EEN GEMISTE MELDING. `binnenBladgrens()` heeft de
+   onderkant wél — hij antwoordt hier ONDER_STREEF met "een rapport dat te kort
+   is, mist waarschijnlijk een module die leeg is gebleven". Die twee
+   uitkomsten komen in `bladgrensBevinding()` in ÉÉN zin terecht, en die zin
+   sprak zichzelf tegen (gemeten, woordelijk):
+
+     "3 inhoudsbladen, en §30 streeft naar minstens 6. Een rapport dat te kort
+      is, mist waarschijnlijk een module die leeg is gebleven (type
+      'bedrijfspand', 4 pagina's) — BINNEN: 900 mm inhoud past in 4 bladen,
+      binnen de 6–9 van §30"
+
+   De tweede helft is de helft die de OORZAAK noemt en dus zegt wat er te doen
+   is, en zij zei: niets. Hetzelfde geldt machineleesbaar — `oordeel` stond op
+   BINNEN en `keurAlles()` telde dat document in de regel `oorzaken` mee als
+   BINNEN, naast een `standen`-regel die ONDER_STREEF zei.
+
+   HIJ MAAKT DE POORT STRENGER EN NOOIT MILDER. Er komt een oordeel BIJ en er
+   verdwijnt er geen: een document dat vóór deze regel BINNEN heette en
+   werkelijk tussen `min` en `max` staat, heet dat nog steeds. Gemeten over de
+   voorbeeldenset van deze ronde verandert geen enkel oordeel (17 getoetste
+   documenten, 12 BINNEN, 3 VERSNIPPERING, 2 TE_VEEL_INHOUD — vóór en na
+   gelijk), want geen van die documenten valt onder zijn ondergrens. Wat de
+   regel dicht is een GAT en geen uitslag.
+
+   `haalbaar` BLIJFT `true`. Dat veld zegt of de inhoud binnen de band PAST, en
+   900 mm past; te kort zijn is geen onhaalbaarheid. En `teVerplaatsenMm` is 0:
+   er hoeft niets naar de bijlage — er MIST inhoud. Dat onderscheid draagt dit
+   oordeel: `TE_VEEL_INHOUD` stuurt de redactie naar de technische bijlage, en
+   een te kort document naar de module die op LEEG is uitgekomen. Dezelfde
+   melding voor allebei zou de ene helft van de gevallen de verkeerde kant op
+   sturen.
+   ========================================================================== */
+/** De vijf uitkomsten van `bandhaalbaarheid()`, plus de niet-meting. */
 export const BANDOORDEEL = witteLijst({
   VERSNIPPERING: 'VERSNIPPERING',   // de inhoud past; het wit niet
   BOVEN_VULBUDGET: 'BOVEN_VULBUDGET', // fysiek haalbaar, niet met dit bladbudget
   TE_VEEL_INHOUD: 'TE_VEEL_INHOUD', // ook bij volle bezetting past het niet
+  TE_WEINIG_INHOUD: 'TE_WEINIG_INHOUD', // onder de ondergrens van §30
   BINNEN: 'BINNEN',                 // het document staat al in de band
   NIET_GEMETEN: 'NIET_GEMETEN',     // er is geen inhoudshoogte meegegeven
 });
@@ -774,6 +822,27 @@ export function bandhaalbaarheid(
             + 'bladvullerwinst nodig'
           : '; hoeveel millimeter de indeling onbenut laat is NIET GEMETEN, want het budget van de '
             + 'bladvuller is niet meegegeven'),
+    };
+  }
+  /* DE ONDERKANT VAN DE BAND — zie de toelichting bij `BANDOORDEEL`. Deze tak
+     staat NA de twee bovenkanttakken en VÓÓR de terugval op BINNEN, want dat
+     is precies de plek waar hij ontbrak: wat niet boven `max` viel, heette
+     BINNEN, ook onder `min`.
+
+     STRIKT OP `Number.isInteger(bladen) && bladen > 0`, net als de takken
+     erboven: zonder gemeten bladaantal is de ONDERgrens niet te toetsen, en
+     dan blijft het oordeel BINNEN zoals het was. Een `bladen: null` als
+     "te kort" lezen zou een gebrek melden dat niemand heeft gemeten. */
+  if (Number.isInteger(bladen) && bladen > 0 && bladen < grens.min) {
+    return {
+      oordeel: BANDOORDEEL.TE_WEINIG_INHOUD, haalbaar: true, minimum, minimumVuller,
+      inhoud: inhoudMm, grens,
+      versnippering, teVerplaatsenMm: 0, verspildMm, verspildToegestaanMm, blokkerend: false,
+      waarom: `${Math.round(inhoudMm)} mm inhoud vult ${bladen} blad${bladen === 1 ? '' : 'en'}, `
+        + `en §30 streeft naar minstens ${grens.min}. Er hoeft hier niets naar de technische `
+        + 'bijlage: er MIST inhoud. Een rapportage die onder haar ondergrens blijft, draagt '
+        + 'doorgaans een module die op LEEG is uitgekomen — die reden staat per module in de '
+        + 'verantwoording, en dáár hoort deze melding te worden opgelost en niet in de bladvuller',
     };
   }
   return {

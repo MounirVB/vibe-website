@@ -787,15 +787,25 @@ export function keurAlles(paden, { vullerBudgetMm = null } = {}) {
      'het is goed', en BOVEN_VULBUDGET van beide: dat is een document waarvan
      de inhoud fysiek in de band past en niet in het budget van de vuller, en
      dus óók in de redactie hoort en niet in de vuller. */
-  const bandoordelen = {
-    [BANDOORDEEL.BINNEN]: 0,
-    [BANDOORDEEL.VERSNIPPERING]: 0,
-    [BANDOORDEEL.BOVEN_VULBUDGET]: 0,
-    [BANDOORDEEL.TE_VEEL_INHOUD]: 0,
-    [BANDOORDEEL.NIET_GEMETEN]: 0,
-  };
+  /* DEZE TABEL MOET ELK OORDEEL UIT `BANDOORDEEL` DRAGEN, en dat is geen
+     netheid maar een gemeten valkuil: de optelling hieronder doet
+     `bandoordelen[sleutel] += 1`, en op een sleutel die hier niet staat is dat
+     `undefined + 1` — dus NaN. De poort zou dan niet omvallen maar `NaN`
+     afdrukken in de regel `oorzaken`, en een telling die NaN is leest als een
+     telling die nul is. Daarom wordt de tabel UIT de witte lijst opgebouwd en
+     niet met de hand bijgehouden: komt er een zevende oordeel bij, dan staat
+     het hier automatisch op nul in plaats van stil NaN te worden. */
+  const bandoordelen = Object.fromEntries(Object.values(BANDOORDEEL).map((k) => [k, 0]));
   for (const r of perBestand) {
-    bandoordelen[r.haalbaarheid?.oordeel || BANDOORDEEL.NIET_GEMETEN] += 1;
+    const oordeel = r.haalbaarheid?.oordeel || BANDOORDEEL.NIET_GEMETEN;
+    /* Een oordeel dat niet in de witte lijst staat, is een programmeerfout en
+       geen uitslag. Hem stil wegtellen zou het document uit de telling laten
+       verdwijnen; dan telt `oorzaken` minder documenten dan `standen`. */
+    if (!(oordeel in bandoordelen)) {
+      throw new Error(`bandhaalbaarheid() gaf het onbekende oordeel '${oordeel}'; `
+        + `BANDOORDEEL kent ${Object.values(BANDOORDEEL).join(', ')}`);
+    }
+    bandoordelen[oordeel] += 1;
   }
   return {
     bestanden: perBestand.length,
