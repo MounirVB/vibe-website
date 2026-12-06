@@ -290,7 +290,22 @@ export const KLANTTYPEN = Object.freeze({
        een pagina die een portefeuillescan belooft. */
     vastgoedtype: 'corporatiebezit',
     rol: 'beheerder',
-    locatie: { straat: 'Kelvinbaan', huisnummer: 40, plaats: 'Nieuwegein' },
+    /* ══════════ EEN GEMEENTE EN GEEN STRAATADRES — §29 ════════════════════
+       Hier stond `{ straat: 'Kelvinbaan', huisnummer: 40, plaats: 'Nieuwegein' }`,
+       en dat was precies de kunstmatige verplichting die §29 verbiedt: het
+       harnas koos één pand voor een rapportage die over een hele portefeuille
+       gaat, en dat adres betekende in het document niets. `corporatiebezit`
+       draagt `entiteit: 'portefeuille'`, en de aanvraagreis vraagt voor dat type
+       sinds 5 december 2026 een gemeente in plaats van een adres op te zoeken.
+       Dit harnas loopt de reis nu zoals zij werkelijk is. */
+    locatie: { gemeente: 'Nieuwegein' },
+    /* DE OBJECTLIJST GAAT MEE IN DE AANVRAAG, want de route kan haar dragen.
+       Zonder lijst eindigt deze ingang op een VASTGELEGDE VRAAG — dat was de
+       stand tot deze ronde — en dan is er een lead maar geen portefeuillescan. */
+    objectlijst: {
+      bestand: 'data/voorbeeld/corporatiebezit-voorbeeld.csv',
+      naam: 'objectlijst.csv',
+    },
     grond: 'h1 "Een portefeuille is geen groot pand. Het is een rangorde."; de conversieknop van deze '
       + 'pagina draagt zelf `type=corporatiebezit`, het enige type in de aanvraagreis met entiteit portefeuille',
     /* `INTENTIEVOORKEUR['portefeuillescan']`: energiekosten_verlagen en
@@ -1059,6 +1074,29 @@ export async function doorloopIngang(ingang, ctx) {
       campagne: 'negen-ingangen',
       ...(intentie ? { intentie } : {}),
       ...(klant.kwalificatie ? { kwalificatie: klant.kwalificatie } : {}),
+      /* ══════════ DE OBJECTLIJST, VOOR EEN INGANG DIE ER EEN VRAAGT ═════════
+         Een rapportage over een portefeuille vraagt een objectlijst; die heeft
+         alleen de eigenaar. Tot 5 december 2026 kon de publieke route dat veld
+         niet dragen — `valideer()` liet het vallen — en kwam deze ingang dus
+         altijd uit op ONVOLDOENDE_DATA met de vraag. Nu de route hem WEL draagt,
+         hoort dit harnas de reis te lopen zoals een klant hem loopt: met de
+         lijst erbij.
+
+         DE INHOUD KOMT UIT `data/voorbeeld/` en is in zijn eigen kop als
+         VERZONNEN gemarkeerd; er staat geen bestaand pand in. En hij reist als
+         TEKST, nooit als pad: `portefeuille_bestand` staat in
+         VERBODEN_AANVRAAGVELDEN en wordt met 422 geweigerd.
+
+         DE AANLEVERSTAP BLIJFT ERNAAST STAAN en wordt niet overbodig: de
+         ondertekende documentroute is ook bij een GEREDE rapportage open
+         (`MAG_AANLEVEREN` = {GEREED, ONVOLDOENDE_DATA}), en zij is de enige
+         plek waar dit harnas die route raakt. */
+      ...(klant.objectlijst
+        ? {
+          portefeuille_csv: readFileSync(resolve(WORTEL, klant.objectlijst.bestand), 'utf8'),
+          portefeuille_naam: klant.objectlijst.naam,
+        }
+        : {}),
     }),
   });
   const id = aanvraag.json?.rapport_id || null;
