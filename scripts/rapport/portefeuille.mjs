@@ -691,7 +691,11 @@ export function ontleedAdresregel(ruw) {
   };
 }
 
-const LABELLADDER = ['A++++', 'A+++', 'A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
+/* GEËXPORTEERD sinds `module-labelverdeling.mjs` bestaat. Eén ladder, want twee
+   ladders lopen uit elkaar en dan scoort hetzelfde label op twee bladen
+   anders — de val die in dit bestand al bij de kolomsynoniemen beschreven
+   staat. */
+export const LABELLADDER = ['A++++', 'A+++', 'A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 export function energielabelNl(ruw) {
   const t = String(ruw ?? '').trim().toUpperCase().replace(/\s/g, '');
@@ -1280,10 +1284,56 @@ export function zonpotentieel(panden) {
         + 'niets om over op te tellen',
   });
 
+  const som = somPotentieel({ potentieel: kop }, perPand);
+
+  /* ==========================================================================
+     HET MACHINELEESBARE VELD, IN DEZELFDE VORM ALS DAT VAN DE DAKMODULE
+     --------------------------------------------------------------------------
+     G-45e6ee0e: *"Er is geen niveau 2, geen niveau 3 en geen
+     offertevoorbereiding over een portefeuille."* `businesscase.mjs · zonUit()`
+     zoekt het veld `zon` op de DAKmodule, en die draait bij entiteit
+     portefeuille niet — terecht: een portefeuille heeft geen één pand waarvan
+     het dak gemeten kan worden.
+
+     WAT ER WEL IS, is het dak dat de eigenaar ZELF heeft aangeleverd. Dat is
+     precies het verschil met een GEBIEDSrapportage, waar `zonUit()` met zoveel
+     woorden weigert: daar zijn de daken die van derden en is er niets gemeten.
+     Hier staat het oppervlak per pand in het bestand van de aanvrager.
+
+     HET OPPERVLAK IS DAT VAN DE MEEGETELDE PANDEN EN NIET VAN DE HELE LIJST.
+     `somPotentieel()` heeft bepaald welke panden meetellen — elk pand één
+     keer, zonder de panden zonder waarde — en die uitkomst stuurt dus ook
+     welke oppervlakken worden opgeteld. Zo kunnen het vermogen en het
+     oppervlak in het document niet uit elkaar lopen.
+
+     EEN KERN EN GEEN TWEEDE REKENREGEL. `rekenZonOpTotaal()` roept `rekenZon()`
+     aan; de uitkomst is per constructie gelijk aan de som van de panden, want
+     de kern is lineair in het oppervlak. Dat is gemeten en niet aangenomen —
+     zie de toets 'het vermogen uit het veld zon is gelijk aan de som over de
+     panden' in scripts/rapport/test/portefeuille-potentieel.test.mjs.
+     ====================================================================== */
+  const meegeteld = new Set(som.panden_meegeteld || []);
+  const oppervlak = perPandUitleg
+    .filter((x) => meegeteld.has(x.sleutel) && typeof x.dakoppervlak_m2 === 'number')
+    .reduce((n, x) => n + x.dakoppervlak_m2, 0);
+
   return {
-    som: somPotentieel({ potentieel: kop }, perPand),
+    som,
     per_pand: perPandUitleg,
     toerekening: kop,
+    oppervlak_m2: oppervlak > 0 ? Math.round(oppervlak * 10) / 10 : null,
+    /* `null` zodra er niets is opgeteld: dan is er geen zonuitkomst en geen
+       lege uitkomst die als nul leest. */
+    zon: oppervlak > 0
+      ? rekenZonOpTotaal({
+        totaal_m2: oppervlak,
+        waarom_vorm: `het dakoppervlak van ${som.panden_meegeteld.length} `
+          + `${som.panden_meegeteld.length === 1 ? 'pand' : 'panden'} uit uw eigen objectlijst, `
+          + 'elk pand één keer opgeteld. De verdeling tussen plat en schuin dakvlak staat niet in '
+          + 'een objectlijst, dus rekent de kern met het totaal — zij markeert dat zelf als '
+          + 'ALLEEN_TOTAAL.',
+      })
+      : null,
     herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
     /* DE BEREKENING IS DEZELFDE ALS DIE VAN DE PANDROUTE, en de versie staat
        erbij zodat een uitgegeven totaal navraagbaar blijft. */

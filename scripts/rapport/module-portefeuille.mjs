@@ -420,5 +420,19 @@ export function portefeuilleModule(feiten) {
       && feiten.portefeuille_congestie.bron) {
     bronnen.push(feiten.portefeuille_congestie.bron);
   }
-  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
+  /* ==========================================================================
+     HET VELD `zon` REIST MEE OP DE MODULE — G-45e6ee0e
+     --------------------------------------------------------------------------
+     `businesscase.mjs · zonUit()` leest dit veld op de DAKmodule en vindt het
+     bij een portefeuille niet, want die module draait daar niet. Door hetzelfde
+     veld hier te dragen, is er een niveau-2- en een niveau-3-weg over een
+     portefeuille — op het dak dat de eigenaar ZELF heeft aangeleverd, en niet
+     op een geschat oppervlak.
+
+     DEZELFDE NAAM EN DEZELFDE VORM, want `zonUit()` leest één veld en kent geen
+     twee varianten. Een tweede veldnaam zou daar een tweede tak afdwingen.
+     ====================================================================== */
+  const mod = { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
+  if (p.potentieel?.zon) mod.zon = p.potentieel.zon;
+  return mod;
 }

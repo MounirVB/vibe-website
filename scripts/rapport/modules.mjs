@@ -27,6 +27,7 @@ import { STATUS, HERKOMST, RECHTEN } from './bronnen.mjs';
    leveren commercieel minder op dan anderhalf blad met zes klassen. */
 import { kansenModule } from './module-kansen.mjs';
 import { portefeuilleModule } from './module-portefeuille.mjs';
+import { labelverdelingModule } from './module-labelverdeling.mjs';
 import { samenvattingModule } from './module-samenvatting.mjs';
 import { tijdlijn, hoogteUitSvg, kansenMatrix } from './design/grafiek.mjs';
 import { COMMERCIEEL, TECHNISCH, KLASSE as KANSKLASSE } from './kansen/assen.mjs';
@@ -1375,6 +1376,24 @@ export const MODULES = ordenNaarVolgorde([
   { sleutel: 'gebouwkenmerken', fn: gebouwkenmerken, minimumset: false, kern: false, nietBijEntiteit: ['gebied', 'portefeuille'] },
   { sleutel: 'dak', fn: dakEnOpbrengst, minimumset: false, kern: true, nietBijEntiteit: ['gebied', 'portefeuille'] },
   { sleutel: 'portefeuille', fn: portefeuilleModule, minimumset: false, kern: true, alleenBijEntiteit: ['portefeuille'] },
+  /* ==========================================================================
+     DE LABELVERDELING — G-9630a74b, DE CORPORATIESPECIFIEKE UITKOMST
+     --------------------------------------------------------------------------
+     Het gat: er was geen corporatiespecifieke invulling, "bijvoorbeeld
+     labelverdeling over het bezit als eigen uitkomst". De portefeuillemodule
+     draagt wel een labelVERDELING als een van drie verdelingen naast
+     vastgoedtype en plaats — één tabel tussen andere tabellen — maar geen
+     uitkomst die voor een corporatie iets zegt.
+
+     ALLEEN BIJ ENTITEIT PORTEFEUILLE, want een labelverdeling vraagt meerdere
+     panden; bij één pand is zij één label en dat staat al in de
+     gebouwkenmerken. De TEKST is corporatiespecifiek zodra het type
+     `corporatiebezit` is of de rol `corporatie` — zie `isCorporatie()`.
+
+     KERN EN GEEN BIJLAGE. Voor een corporatie IS dit het kerncijfer; het naar
+     de technische bijlage verwijzen zou de enige corporatiespecifieke uitkomst
+     uit het kerndocument halen. */
+  { sleutel: 'labelverdeling', fn: labelverdelingModule, minimumset: false, kern: true, alleenBijEntiteit: ['portefeuille'] },
   /* Alleen bij een gebied: bij een pand telt deze module de panden van de
      hele gemeente en dat is niet waar de lezer om vroeg. */
   { sleutel: 'gebied', fn: gebiedModule, minimumset: false, kern: true, alleenBijEntiteit: ['gebied'] },
