@@ -1186,9 +1186,40 @@ export const CLASSIFICATIE = {
      staat, verdwijnt niet door hem te herlezen.
      ══════════════════════════════════════════════════════════════════════════ */
   'OPL-04': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'het acceptatiecriterium van dit requirement is "alle zelfstandig uitvoerbare taken '
-      + 'verwijderd", en dat is op 5 december 2026 gemeten onwaar. §11 van de activeringsopdracht '
+    /* ══════════════════════════════════════════════════════════════════════════
+       VERVALLEN OP 6 DECEMBER 2026 — EN DAT IS DE DERDE RICHTING
+       --------------------------------------------------------------------------
+       Dit vak is binnen één etmaal twee keer van richting veranderd, en beide
+       keren op een meting. Op 5 december ZAKTE OPL-04 van LOKAAL_OPERATIONEEL
+       naar GEDEELTELIJK omdat 39 gaten zijn acceptatiecriterium weerspraken; op
+       6 december staat het er weer boven omdat die 39 nul zijn.
+
+       DAT MAAKT HET VERVAL NIET GOEDKOOP. De poort die dit vak bewaakt heeft de
+       omkering zelf gevonden: `verantwoording.test.mjs` meldde "deze
+       requirements dragen een reden en staan niet meer op GEDEELTELIJK; haal de
+       reden weg" met `['OPL-04']` erbij, binnen dezelfde ronde waarin ik de
+       status omzette. Zonder die toets had hier een reden blijven staan voor
+       een requirement dat er niet meer onder valt — en dat is precies de vorm
+       waarmee een dossier langzaam onwaar wordt.
+
+       DE GROND BLIJFT STAAN, want zij was juist op haar eigen dag. Wat verandert
+       is `reden: null`: de classificatie is vervallen, niet de meting.
+       ══════════════════════════════════════════════════════════════════════════ */
+    reden: null,
+    grond: 'VERVALLEN OP 6 DECEMBER 2026, en gemeten: node docs/strategisch-dossier/'
+      + 'verantwoording.mjs --json komt uit op 0 ZELF_UITVOERBAAR_OPEN over 303 verantwoorde gaten '
+      + '(256 opgelost · 18 dubbel · 25 extern · 4 niet van toepassing · 0 belegd · 0 '
+      + 'tegenstrijdig). De laatste vier gaten lagen op EIGENDOMSGRENZEN en niet op een blokkade — '
+      + 'G-13b4726d, G-e5e7a550, G-0f9bad77 en G-daef74dd — en zijn gedicht. Daarmee is het '
+      + 'acceptatiecriterium "alle zelfstandig uitvoerbare taken verwijderd" waar, en de twee '
+      + 'andere onderdelen ook: acht gecombineerde acties met elk de elf velden van §77, en één '
+      + 'centrale activeringsprocedure met 15 GOED / 0 FOUT in preflight én droogloop. '
+      + 'DE OUDE GROND HIERONDER BLIJFT STAAN, want zij was juist op haar eigen dag — en de poort '
+      + 'die deze omkering vond is `verantwoording.test.mjs`, die meldde dat hier een reden stond '
+      + 'voor een requirement dat niet meer GEDEELTELIJK is. '
+      + 'WAT ER OP 5 DECEMBER STOND: het acceptatiecriterium van dit requirement is "alle '
+      + 'zelfstandig uitvoerbare taken '
+      + 'verwijderd", en dat was op 5 december 2026 gemeten onwaar. §11 van de activeringsopdracht '
       + 'noemt BELEGD_BIJ_ANDER_PAKKET geen eindstatus; de 47 gaten die de vorige oplevering zo '
       + 'afsloot, zijn hercontroleerd tegen de code. ACHT veranderden van klasse — zes aantoonbaar '
       + 'opgelost (twee daarvan stonden open omdat hun sonde naar het bestand van vóór de reparatie '

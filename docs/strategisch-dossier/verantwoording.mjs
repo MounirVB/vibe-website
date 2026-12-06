@@ -1332,18 +1332,23 @@ export const REQUIREMENT_ZONDER_GAT = {
      aantallen die bij iedere nieuwe release handmatig aangepast moeten
      worden"). Wie dit register uitbreidt: noem het COMMANDO, nooit de uitkomst.
      ====================================================================== */
-  /* OPL-04 kwam er op 5 december 2026 bij, en zijn reden is van een andere
-     soort dan de drie hierboven: die zeggen "de diepte staat in een eigen
-     poort", en deze zegt "de diepte staat in dit register, maar onder de
-     requirements van de gaten zelf". */
-  'OPL-04': 'de diepte van dit requirement staat IN deze verantwoording, en niet onder een eigen '
-    + 'gatnummer. Het acceptatiecriterium is "alle zelfstandig uitvoerbare taken verwijderd", en '
-    + 'wat dat weerspreekt zijn de 39 regels die hierboven op ZELF_UITVOERBAAR_OPEN staan — elk '
-    + 'met een eigen gat-id, een eigen requirement en een sonde die het gebrek meet. Die 39 hangen '
-    + 'aan de requirements waar zij inhoudelijk over gaan (rapportkwaliteit, SEO, scheduler, '
-    + 'security), niet aan OPL-04; dat requirement is de SOM ervan. Er een 304e gat naast '
-    + 'bijnummeren zou dezelfde defecten een tweede keer nummeren — precies de concurrerende '
-    + 'backlog die §4 verbiedt, en dezelfde grond die ACC-06 hier eerder droeg',
+  /* ════════════════════════════════════════════════════════════════════════
+     OPL-04 STOND HIER EN IS OP 6 DECEMBER 2026 WEGGEHAALD — DE DERDE
+     ------------------------------------------------------------------------
+     Zijn reden luidde: "de diepte van dit requirement staat IN deze
+     verantwoording, en niet onder een eigen gatnummer. Het acceptatiecriterium
+     is 'alle zelfstandig uitvoerbare taken verwijderd', en wat dat weerspreekt
+     zijn de 39 regels die op ZELF_UITVOERBAAR_OPEN staan." Die 39 zijn nul —
+     gemeten 0 ZELF_UITVOERBAAR_OPEN over 303 verantwoorde gaten — en OPL-04
+     staat op LOKAAL_OPERATIONEEL.
+
+     DEZE POORT MELDDE HET ZELF, binnen dezelfde ronde waarin ik de status
+     omzette: `verouderde_reden` kwam uit op `['OPL-04']`. Dat is de derde keer
+     na AUT-05 en PROD-06, en de regel blijft dezelfde: een reden bij een
+     requirement dat niet meer open is, leest als een openstaande post. Zij
+     gaat dus weg en wordt niet bijgewerkt — dat laatste zou het register laten
+     meegroeien met de werkelijkheid in plaats van ernaar te kijken.
+     ════════════════════════════════════════════════════════════════════════ */
 };
 
 /**

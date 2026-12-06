@@ -1360,14 +1360,27 @@ export async function doorloopIngang(ingang, ctx) {
     bevindingen.push({
       soort: 'RAPPORTAGE_IS_EEN_VRAAG',
       wat: `de eerste rapportage van ${ingang.url} is geen document maar een vraag: ${vraag.waarom}. `
-        + 'Het gevraagde gegeven heeft alleen de klant, en de publieke aanvraagroute kan het niet '
-        + 'dragen — gemeten op 5 december 2026: de inhoud van een objectlijst in de aanvraagbody '
-        + 'geeft HTTP 413 (de publieke JSON-grens staat op 8 kb) en `valideer()` in '
-        + 'api/rapport/aanvraag.js neemt portefeuille_csv en portefeuille_naam niet over (bewijs: '
-        + 'dezelfde dataversie met en zonder een CSV in de body).',
-      waarom_blijft_het_zo: 'de aanvraagreis die dat veld wel kan verzamelen staat in '
-        + 'aanvraag/aanvraag.js en valt buiten dit pakket; de ondertekende documentroute werkt wél '
-        + 'en wordt in de volgende stap gemeten',
+        + 'Het gevraagde gegeven heeft alleen de klant. '
+        /* ════════ EEN HALVE CLAIM IS OP 6 DECEMBER 2026 WEGGEHAALD ══════════
+           Hier stond: "de publieke aanvraagroute kan het niet dragen — `valideer()`
+           in api/rapport/aanvraag.js neemt portefeuille_csv en portefeuille_naam
+           niet over". Dat was waar op 5 december en is het niet meer: beide
+           velden worden sinds 6 december overgenomen (api/rapport/aanvraag.js,
+           na `leesObjectlijst`), en api/test/portefeuille-aanvraag.test.mjs
+           levert er een werkelijk document mee op.
+
+           Een bevinding die een GEREPAREERDE grond als gemeten grens laat
+           lezen, is schadelijker dan geen bevinding: zij stuurt de volgende
+           ronde naar een gat dat al dicht is. Wat WEL staat is de bytegrens, en
+           die is een eigenschap van de publieke route en niet van dit veld. */
+        + 'DE GRENS DIE ER NOG IS, is de omvang en niet het veld: de inhoud van een objectlijst in '
+        + 'de aanvraagbody geeft HTTP 413 zodra zij de publieke JSON-grens van 8 kb overschrijdt. '
+        + 'Het veld zelf wordt sinds 6 december 2026 wél overgenomen, en een aanvraag MET een lijst '
+        + 'binnen die grens levert een document op.',
+      waarom_blijft_het_zo: 'deze ingang levert in zijn eerste rapportage geen lijst mee, en dan is '
+        + 'een vraag het juiste antwoord: zonder objectlijst is er geen portefeuille om over te '
+        + 'rapporteren. De ondertekende documentroute voor een grotere lijst werkt wél en wordt in '
+        + 'de volgende stap gemeten',
     });
   } else {
     stap('rapportage', STAPUITKOMST.GEHAALD,

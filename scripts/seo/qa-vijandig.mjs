@@ -150,7 +150,29 @@ function poortFaalt(r, n) {
    scenario niets over de labelregel. De drie regels van poort 19 worden
    daarom getoetst in scripts/seo/test/commerciele-intentie.test.mjs, met
    fixtures in plaats van een halve keten. */
-const POORTINVENTARIS = 19;
+/* ══════════════════════════════════════════════════════════════════════════════
+   19 → 20 OP 6 DECEMBER 2026, EN DE REDEN HOORT HIER TE STAAN
+   ------------------------------------------------------------------------------
+   Deze poort stond rood met "verwacht 19 verplichte poorten, gevonden 20" en
+   vroeg zelf om de reden: *"Is dit met opzet, werk dan POORTINVENTARIS in dit
+   bestand bij en leg de reden vast."* Dat is het.
+
+   DE TWINTIGSTE IS POORT 20, "Actualiteit van tijdgebonden inhoud", en zij kwam
+   met een eigen commit die zegt wat zij doet: `fix(seo-poort): poort 20
+   waarschuwt dertig dagen vóór hij blokkeert`. Zij is in deze sessie werkelijk
+   gedraaid — zij was de poort die de hele SEO-keten tegenhield zolang vier
+   gesloten subsidieloketten in de tegenwoordige tijd stonden, en zij staat nu
+   op PASS met één waarschuwing over SPRILA, dat over twaalf dagen verloopt.
+
+   EN WAAROM DIT GETAL GEPIND BLIJFT, terwijl een gepind aantal in deze boom
+   vijftien keer een reparatie heeft tegengehouden. Hier is het pinnen juist de
+   FUNCTIE: deze inventaris is een TWEEDE, onafhankelijke telling naast
+   `audit.mjs` zelf, en zij bestaat om te merken dat een poort stil verdwijnt of
+   stil niet-verplicht wordt. Zou zij het aantal uit audit.mjs aflezen, dan zou
+   zij precies datgene niet meer kunnen zien. Wie haar bijwerkt, hoort dus de
+   REDEN erbij te zetten — zoals hier — en niet alleen het getal.
+   ════════════════════════════════════════════════════════════════════════════ */
+const POORTINVENTARIS = 20;
 
 /** Een willekeurig script in de kopie draaien, met de exitcode erbij. */
 function draaiScript(map, pad, env = {}) {
