@@ -87,10 +87,13 @@ export const REDENEN = {
 
        EN DAT IS GEBEURD, dus de slotzin "zij staat nu op nul posten" die hier
        stond, was al onjuist op het moment dat zij werd geschreven: RPT-02 droeg
-       haar toen al. Op 5 december 2026 komt PROD-06 erbij — §59 mist drie
-       onderdelen die alle drie een uitrolbesluit vragen. Het AANTAL hoort niet
-       in dit commentaar: het staat in `per_reden` en verandert met elke ronde.
-       Wat hier hoort te staan is waaróm de zevende reden bestaat. */
+       haar toen al. Op 5 december 2026 kwam PROD-06 erbij, en op 6 december is
+       die weer vervallen: §59 miste drie onderdelen die alle drie een
+       uitrolbesluit heetten te vragen, en van alle drie is die grond nagemeten
+       onjuist gebleken — twee waren draaiende instellingen, de derde was een
+       literal in de poort zelf. Het AANTAL hoort niet in dit commentaar: het
+       staat in `per_reden` en verandert met elke ronde. Wat hier hoort te staan
+       is waaróm de zevende reden bestaat. */
     sleutel: 'ONTWERPBESLUIT',
     wat: 'er is een keuze te maken waarvan de implementatie afhangt',
     door: 'directie',
@@ -939,114 +942,6 @@ export const CLASSIFICATIE = {
       + 'api/test/beheer-vlaggen-en-synchronisaties.test.mjs 16/16, plus drie negatieve proeven: '
       + 'de vlagcontrole uit conversiepropositie.mjs halen maakt de suite 19/1, de invariant '
       + 'schenden laat de module niet laden (0/1), en de `||`-fout terugzetten maakt hem 13/7',
-  },
-  /* ==========================================================================
-     PROD-06 STOND OP ONTWERPBESLUIT, EN DIE GROND IS OP 5 DECEMBER 2026
-     GEMETEN ONJUIST GEBLEKEN OP TWEE VAN DE DRIE ONDERDELEN.
-     --------------------------------------------------------------------------
-     De oude grond zei: scheduler, workers en monitoring vragen alle drie een
-     KEUZE en geen code. Voor scheduler en workers was die keuze "welke host,
-     welk interval, hoeveel instanties". Read-only gemeten met
-     `node scripts/release/infrastructuur.mjs` bestaat die keuze al als
-     draaiende instelling:
-
-       · vibe-intel-planner is een CRON-DIENST met schema `0 * * * *`,
-         1 replica, laatste uitrol SUCCESS en een volgende run binnen het uur;
-       · vibe-intel-worker is een EIGEN DIENST met `npm run worker`, 1 replica
-         en laatste uitrol SUCCESS.
-
-     DE OUDE GROND KEEK NAAR railpack.json EN CONCLUDEERDE "nul diensten". Dat
-     bestand is de configuratie van de STATISCHE site; de dienstdefinities van
-     dit project staan in Railway zelf en die was nooit gelezen. Een grond uit
-     één bestand waar de werkelijkheid in een ander systeem staat, leest als
-     een meting en is er geen.
-
-     EN §9 VAN DE VIERDE OPDRACHT NEEMT DE RESTERENDE KEUZE WEG: *"Kies
-     zelfstandig conservatieve startcapaciteiten en schaalgrenzen."* Daarmee
-     is er niets meer te beslissen. De grenzen staan met hun reden in
-     `CAPACITEIT` van scripts/release/productieconfiguratie.mjs en de
-     dienstdefinities in `voorbereideDiensten()` van deploymentplan.mjs.
-
-     WAT OVERBLIJFT IS MONITORING, EN OOK DAAR IS DE OUDE GROND ONJUIST. Zij
-     zei dat er geen alarmbestemming bestaat buiten deze repository. Gemeten:
-     RESEND_API_KEY staat gezet op twee diensten en INTEL_MAIL_AFZENDER plus
-     INTEL_MAIL_ONTVANGER op vibe-intel-worker. De bestemming IS er. Wat
-     ontbreekt is een alarmPAD in de acquisitiemotor zelf — niets in api/
-     verstuurt een melding wanneer de wachtrij vastloopt of een bron uitvalt.
-     Dat is een ontbrekende LOKALE IMPLEMENTATIE, en §26 van de tweede
-     opdracht zegt het letterlijk: *"Een ontbrekende lokale implementatie is
-     geen externe blokkade."* Daarom staat dit requirement nu op
-     IMPLEMENTATIE en niet meer op ONTWERPBESLUIT.
-
-     DE TWEEDE HELFT VAN DE OUDE SCHEDULERGROND WAS AL VERJAARD en is uit
-     deploymentplan.mjs verwijderd: bevinding 21 staat in
-     scripts/qa/kritieke-bevindingen.json op OPGELOST.
-     ====================================================================== */
-  'PROD-06': {
-    reden: 'IMPLEMENTATIE',
-    grond: 'VAN DE ZESTIEN ONDERDELEN VAN §59 MELDT DE PLANMETING ER 15 VOORBEREID EN 1 NIET, en '
-      + 'dat ene — MONITORING — vroeg code in plaats van een besluit. DIE CODE IS ER NU.\n'
-      + '  HET ALARMPAD BESTAAT SINDS 5 DECEMBER 2026: `api/rapport/alarm.js` bewaakt precies de '
-      + 'twee dingen die de planmeting bij naam noemde — loopt de wachtrij vast (diepte en '
-      + 'uitzonderingenrij uit `wachtrij.toestand()`) en valt er een bron uit met gevolg '
-      + 'RAPPORT_VALT_OM (uit `aandacht()` over de integratiestaat). Vier grenzen, alle vier '
-      + 'instelbaar via `grensUitOmgeving()` en elk met een GROND erbij zoals §9 vraagt; demping '
-      + 'per aanleiding; de verzendweg is de BESTAANDE mailadapter via `stuurOpvolging()` en geen '
-      + 'tweede adapter; `startAlarmwacht()` in api/server.js is de aanroeper, en '
-      + 'GET /api/intern/beheer/alarm toont dezelfde uitslag op het beheerscherm. '
-      + 'api/test/alarm.test.mjs 22/22 groen, waaronder dat er zonder ALARM_ONTVANGER NIETS wordt '
-      + 'aangeboden en dat een mislukte verzending de demping niet zet.\n'
-      + '  WAAROM DIT REQUIREMENT TOCH GEDEELTELIJK BLIJFT, en dit is geen voorbehoud maar een '
-      + 'meting: `scripts/release/deploymentplan.mjs` draagt de stand van de post Monitoring als '
-      + 'LITERAL (`voorbereid: false`) en dat bestand valt buiten dit pakket. De gemeten uitslag van '
-      + 'dat script is daarmee nog 15 van 16, en een getal bijstellen dat ik niet heb gemeten is '
-      + 'precies wat §2 verbiedt. Wat van deze post werkelijk EXTERN overblijft, is twee '
-      + 'dienstinstellingen op de BESTAANDE Railway-dienst vibe-website-api: ALARM_ONTVANGER en '
-      + 'MAIL_MODUS=live. Dat is productiebevoegdheid en geen nieuwe toegang. Railway-tracing blijft '
-      + 'uit: een betaalde laag, en §9 verbiedt onnodige vaste kosten.\n'
-      + '  DE BESTEMMING BESTOND AL en dat is waarom dit nooit extern was — gemeten op 5 december '
-      + '2026: RESEND_API_KEY staat gezet op vibe-website-api EN op vibe-intel-worker, en '
-      + 'INTEL_MAIL_AFZENDER plus INTEL_MAIL_ONTVANGER op vibe-intel-worker (alleen NAMEN gelezen).\n'
-      + 'WAT ER VERANDERDE EN WAAROM. Scheduler en workers stonden hier als ONTWERPBESLUIT met als '
-      + 'grond dat host, interval en schaal nog gekozen moesten worden. Read-only gemeten in het '
-      + 'Railway-project authentic-eagerness: vibe-intel-planner draait als CRON-dienst met `0 * * '
-      + '* *` en 1 replica, en vibe-intel-worker als eigen dienst met 1 replica — beide met stand '
-      + 'SUCCESS. De keuze bestond al. §9 van de vierde opdracht geeft de resterende '
-      + 'capaciteitskeuze expliciet weg, dus is de voorbereiding uitgevoerd: de schedulerdefinitie '
-      + 'voor de acquisitiemotor volgt datzelfde patroon (start `node '
-      + 'scripts/sync/scheduler/cli.mjs cyclus`, cron `0 * * * *`, 1 instantie, SYNC_WERKMAP op een '
-      + 'volume), en de workerpost is gedekt doordat de intelligence-worker al als eigen dienst '
-      + 'draait en de acquisitiemotor met OPZET geen aparte worker heeft — de rapportagewachtrij zit '
-      + 'in het API-proces, wat §9 juist vraagt om vaste infrastructuurkosten te voorkomen.\n'
-      + 'DE OUDE GROND KEEK NAAR HET VERKEERDE BESTAND: hij concludeerde "nul diensten" uit '
-      + 'railpack.json, en dat is de configuratie van de statische site. De dienstdefinities staan '
-      + 'in Railway en waren nooit gelezen.',
-    gemeten_in_deze_sessie: true,
-    hoe_gemeten: 'node scripts/release/infrastructuur.mjs op 5 december 2026 (read-only, '
-      + 'momentopname data/infrastructuur/railway-productie.json): UITSLAG = INVENTARISATIE '
-      + 'VOLLEDIG, zes diensten, waaronder CRON-dienst vibe-intel-planner met `0 * * * *` en '
-      + 'vibe-intel-worker met 1 replica; RESEND_API_KEY gezet op twee diensten en de drie '
-      + 'INTEL_MAIL_*-variabelen op de worker (alleen NAMEN gelezen, nooit een waarde). '
-      + 'node scripts/release/deploymentplan.mjs: UITSLAG = PLAN VOLLEDIG met 16 onderdelen, 15 '
-      + 'VOORBEREID en 1 NIET VOORBEREID, exitcode 0, en drie dienstdefinities waarvan elk '
-      + 'startcommando naar een bestaand bestand wijst. De verouderde helft van de oude '
-      + 'schedulergrond nagemeten in scripts/qa/kritieke-bevindingen.json (bevinding 21, stand '
-      + 'OPGELOST). Toetsen scripts/release/test/deploymentplan.test.mjs 27/27 en '
-      + 'scripts/release/test/manifestcontrole.test.mjs 11/11. DE TOETS DIE DE DRIE NAMEN VASTPINDE '
-      + '(`deepEqual(niet, [Monitoring, Scheduler, Workers])`) werd rood op de reparatie in plaats '
-      + 'van op een defect en is vervangen door de eigenschap.',
-    lokale_helft: {
-      wat: 'de vijftien voorbereide onderdelen met hun paden en bewijsregels, plus drie '
-        + 'machineleesbare dienstdefinities (API, acquisitiescheduler, worker) met root, '
-        + 'installeer- en startcommando, cron, instanties en omgevingsvariabelen, zonder iets uit '
-        + 'te rollen',
-      stand: 'GEDAAN voor alle 16 op 5 december 2026. Vijftien stonden er al; het zestiende — het '
-        + 'alarmpad in api/ — is die dag gebouwd en getoetst (api/rapport/alarm.js, '
-        + 'startAlarmwacht() in api/server.js, GET /api/intern/beheer/alarm, 22/22 groen). De '
-        + 'planMETING in scripts/release/deploymentplan.mjs meldt nog 15 van 16 omdat die stand daar '
-        + 'als literal staat en dat bestand buiten dit pakket valt; wat werkelijk extern overblijft '
-        + 'is ALARM_ONTVANGER en MAIL_MODUS=live op een bestaande dienst',
-    },
   },
   'ACC-04': {
     reden: null,

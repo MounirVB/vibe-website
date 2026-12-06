@@ -66,6 +66,7 @@ const DIT_BESTAND = fileURLToPath(import.meta.url);
 export const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
 export const PRIJSREGISTER = join(WORTEL, 'data', 'prijzen', 'prijsstaffels.json');
 export const MOMENTOPNAME = join(WORTEL, 'data', 'infrastructuur', 'railway-productie.json');
+export const VLAGGENREGISTER = join(WORTEL, 'data', 'seo', 'vlaggen.json');
 
 /** De zeventien posten van §23, uit de opdracht zelf. */
 export function postenUitOpdracht(pad = OPDRACHTEN.FA) {
@@ -541,6 +542,15 @@ export const CONFIGURATIE = Object.freeze({
        toetsen in api/test/alarm.test.mjs meten dat, waaronder dat er zonder
        bestemming NIETS uitgaat.
 
+       EN DAARMEE WAS DIT VELD OP 5 DECEMBER AL BIJGEWERKT TERWIJL DE
+       PLANMETING HAAR OUDE GROND HIELD. Dat is op 6 december 2026 recht
+       getrokken in deploymentplan.mjs zelf: die post droeg zijn stand als
+       LITERAL en kon zijn eigen grond dus niet tegenspreken. Hij komt nu uit
+       `monitoringStand()`, die de modulesluiting van de API afzoekt op een
+       alarmpad, zijn aanroeper in de ingang en een bestemming uit de omgeving
+       — en bij elke run opnieuw kan terugvallen. Twee velden die hetzelfde
+       bedoelden liepen uiteen; nu meet er één en verwijst de ander.
+
        DE VARIABELEN ZIJN DAARMEE ANDERE GEWORDEN. INTEL_MAIL_* hoort bij de
        intelligence-worker en niet bij de acquisitiemotor; die motor gebruikt
        zijn EIGEN mailadapter, en die vraagt MAIL_MODUS en RESEND_API_KEY.
@@ -716,11 +726,280 @@ export function testprijzen({ pad = PRIJSREGISTER } = {}) {
   return { gemeten: true, waarom: null, posten, totaal: (reg.posten ?? []).length, versie: reg.versie ?? null };
 }
 
+/* ============================================================================
+   DE BLOKKADES VAN DE CONVERSIEVLAGGEN — HERMETEN IN PLAATS VAN OPGESCHREVEN
+   ----------------------------------------------------------------------------
+   WAT ER FOUT WAS, EN HET KOST OMZET. `data/seo/vlaggen.json` zet per
+   rapportagetype of de conversieweg dat type BIJ NAAM mag beloven. Drie vlaggen
+   staan uit, en elk draagt een `blokkade` met posten die zeggen WAT er moet
+   gebeuren voordat hij aan kan. Die posten waren TEKST: eenmalig opgeschreven,
+   met een datum erboven, en door geen enkele toets hermeten. Gemeten op
+   6 december 2026 waren er twee van de zeven vervallen zonder dat iemand het
+   zag — en bij één ervan sprak het bestand zichzelf tegen:
+
+     · de bedrijventerrein-post zei dat `terreinnaam` in de aanvraagreis alleen
+       in commentaar voorkomt. Letterlijk waar; de reparatie had het veld
+       `bedrijventerrein` genoemd en verzamelt het wél.
+     · de portefeuille-post zei dat de aanvraagbody geen portefeuillevelden
+       draagt, terwijl het `reden`-veld van DIEZELFDE vlag twee alinea's hoger
+       al "G3_REIS is daarmee gehaald" schreef.
+
+   EEN VLAG DIE UIT BLIJFT STAAN OP EEN VERVALLEN GROND IS EEN CONVERSIEWEG DIE
+   DICHT BLIJFT ZONDER DAT IEMAND HET BESLUIT. §34 noemt organische
+   leadgeneratie en omzetpotentieel als maatstaf; dit is precies de vorm waarin
+   die stil weglekt. Daarom is dit geen documentatiekwestie maar een poort.
+
+   WAT DEZE METING WEL EN NIET ZEGT. Zij zegt UITSLUITEND of de technische
+   belemmering nog meet. Zij zet geen vlag aan en adviseert dat ook niet: of een
+   belofte op de publieke site verschijnt, is een PUBLICATIEBESLUIT van §5 ("Bereid
+   gefaseerde publicatie voor", "Iedere pagina moet zelfstandige informatiewaarde
+   en een contextspecifieke commerciële vervolgstap hebben") en hoort in een
+   publicatiebatch te worden gewogen. Wat deze poort eist, is dat de GROND actueel
+   is — niet dat de uitkomst anders wordt.
+
+   DRIE SOORTEN, EN GEEN ERVAN LEEST EEN TEKST OVER ZICHZELF:
+     AFWEZIG_IN_CODE  het patroon staat niet in de code buiten commentaar. Deze
+                      soort komt uit scripts/qa/statisch.mjs en wordt hier niet
+                      nagebouwd; de dossierpoorten gebruiken dezelfde.
+     AFWEZIG_IN_TEKST idem op een .json — daar is commentaar wegstrepen zinloos.
+     LIJST_ZONDER_TREFFER  geen enkel item in een lijst in een .json draagt deze
+                      waarde in dit veld. Deze soort bestaat omdat
+                      AFWEZIG_IN_TEKST hier een VALSE BEVINDING gaf: de post
+                      "geen pagina vraagt de appartementenrapportage" werd als
+                      VERVALLEN gemeld omdat de naam in de LEGENDA van het
+                      bestand staat — één voorkomen, in de typedefinitie, en op
+                      geen enkele van de pagina's. Een valse bevinding is hier
+                      duurder dan een gemiste: zij zou iemand naar een vlag
+                      sturen die niets bedient. Het veld heet trouwens
+                      `rapportagetype` en niet `cta_gewenst`; dat laatste is een
+                      object met label, href en propositie, en ook dat is pas
+                      gebleken door de vorm op te vragen in plaats van hem aan
+                      te nemen.
+     UITVOER_MIST     de UITVOER van een module mist elk van de genoemde leden.
+                      Sterker dan een grep: een vermelding in commentaar of in
+                      een naburige tekenreeks kan haar niet vervullen.
+     UITVOER_VELD     de UITVOER van een module draagt op dit veldpad deze
+                      waarde. Hiermee is "adapter is null" te meten in plaats
+                      van op te schrijven.
+
+   DRIETALLIG, en de derde stand is hier niet theoretisch: een post MAG
+   `meting: null` dragen met een `waarom_niet_meetbaar` erbij. Eén van de zeven
+   doet dat, en met grond — zijn bewijs staat in vlaggen.json zelf, dus zou een
+   meting de eigen boekhouding lezen en per definitie nooit kunnen vervallen.
+   ========================================================================== */
+
+/** Haalt de waarde op een veldpad uit een object. Geeft `undefined` bij een gat. */
+function waardeOpPad(wortelwaarde, veldpad) {
+  let w = wortelwaarde;
+  for (const stap of veldpad) {
+    if (w === null || typeof w !== 'object') return undefined;
+    w = w[stap];
+  }
+  return w;
+}
+
+/**
+ * Meet één blokkadepost opnieuw.
+ *
+ * SONDECONVENTIE, dezelfde als in docs/strategisch-dossier: `true` betekent DE
+ * BLOKKADE STAAT NOG. `false` is VERVALLEN en `null` is NIET GEMETEN — en dat
+ * laatste is nooit stil een van de andere twee.
+ *
+ * @returns {Promise<{stand: boolean|null, waarom: string}>}
+ */
+export async function meetBlokkade(meting, { wortel = WORTEL } = {}) {
+  if (!meting) return { stand: null, waarom: 'deze post draagt geen meting' };
+  const { zonderCommentaar } = await import('../qa/statisch.mjs');
+  try {
+    switch (meting.soort) {
+      case 'AFWEZIG_IN_CODE': {
+        const pad = join(wortel, meting.pad);
+        if (!existsSync(pad)) return { stand: null, waarom: `${meting.pad} bestaat niet in deze boom` };
+        const code = zonderCommentaar(readFileSync(pad, 'utf8'));
+        const gevonden = new RegExp(meting.patroon).test(code);
+        return {
+          stand: !gevonden,
+          waarom: gevonden
+            ? `/${meting.patroon}/ staat in ${meting.pad} in code buiten commentaar`
+            : `/${meting.patroon}/ staat niet in ${meting.pad} buiten commentaar`,
+        };
+      }
+      case 'AFWEZIG_IN_TEKST': {
+        const pad = join(wortel, meting.pad);
+        if (!existsSync(pad)) return { stand: null, waarom: `${meting.pad} bestaat niet in deze boom` };
+        const gevonden = new RegExp(meting.patroon).test(readFileSync(pad, 'utf8'));
+        return {
+          stand: !gevonden,
+          waarom: gevonden ? `/${meting.patroon}/ staat in ${meting.pad}` : `/${meting.patroon}/ staat niet in ${meting.pad}`,
+        };
+      }
+      case 'LIJST_ZONDER_TREFFER': {
+        const pad = join(wortel, meting.pad);
+        if (!existsSync(pad)) return { stand: null, waarom: `${meting.pad} bestaat niet in deze boom` };
+        const data = JSON.parse(readFileSync(pad, 'utf8'));
+        const lijst = waardeOpPad(data, meting.lijst.split('.'));
+        if (!Array.isArray(lijst)) {
+          return { stand: null, waarom: `${meting.pad} draagt op '${meting.lijst}' geen lijst` };
+        }
+        /* EEN LEGE LIJST IS NIET GEMETEN. Nul items zou anders lezen als "geen
+           item draagt de waarde", en dat is een uitspraak over niets. */
+        if (lijst.length === 0) {
+          return { stand: null, waarom: `${meting.lijst} is leeg; dan is er niets om in te zoeken` };
+        }
+        const treffers = lijst.filter((item) => {
+          const w = waardeOpPad(item, meting.veld.split('.'));
+          return Array.isArray(w) ? w.includes(meting.waarde) : w === meting.waarde;
+        }).length;
+        return {
+          stand: treffers === 0,
+          waarom: treffers === 0
+            ? `geen van de ${lijst.length} items in ${meting.lijst} draagt ${JSON.stringify(meting.waarde)} op ${meting.veld}`
+            : `${treffers} van de ${lijst.length} items in ${meting.lijst} dragen ${JSON.stringify(meting.waarde)} op ${meting.veld}`,
+        };
+      }
+      case 'UITVOER_MIST': {
+        const mod = await import(`file://${join(wortel, meting.module)}`);
+        if (!(meting.uitvoer in mod)) {
+          return { stand: null, waarom: `${meting.module} voert '${meting.uitvoer}' niet uit` };
+        }
+        const u = mod[meting.uitvoer];
+        const leden = Array.isArray(u) ? u.map(String)
+          : (u && typeof u === 'object' ? Object.keys(u) : null);
+        if (leden === null) {
+          return { stand: null, waarom: `${meting.uitvoer} is geen lijst en geen object; er is niets in te missen` };
+        }
+        const aanwezig = (meting.een_van ?? []).filter((n) => leden.includes(n));
+        return {
+          stand: aanwezig.length === 0,
+          waarom: aanwezig.length
+            ? `${meting.uitvoer} draagt ${aanwezig.join(', ')}`
+            : `${meting.uitvoer} draagt geen van ${(meting.een_van ?? []).join(', ')}`,
+        };
+      }
+      case 'UITVOER_VELD': {
+        const mod = await import(`file://${join(wortel, meting.module)}`);
+        if (!(meting.uitvoer in mod)) {
+          return { stand: null, waarom: `${meting.module} voert '${meting.uitvoer}' niet uit` };
+        }
+        const pad = (meting.veldpad ?? []).join('.');
+        /* ======================================================================
+           EEN ONTBREKEND VELDPAD IS NIET GEMETEN EN GEEN GELIJKHEID, EN DEZE
+           REGEL IS DOOR ZIJN EIGEN TOETS GEVONDEN.
+           ----------------------------------------------------------------------
+           Hier stond `if (w === undefined && meting.gelijk !== undefined)`. Die
+           voorwaarde laat precies het geval door dat zij moest vangen: draagt de
+           meting GEEN `gelijk`, dan vergelijkt zij `undefined === undefined` en
+           komt uit op "de blokkade staat nog" — een verdwenen veld dat als een
+           staande belemmering leest, en dus een vlag die dicht blijft op een
+           meting van niets. De negatieve proef in
+           scripts/release/test/productieconfiguratie.test.mjs gaf `true` waar
+           `null` hoorde, en dat is hoe deze fout boven is gekomen.
+
+           TWEE WEIGERINGEN NU, en beide zijn NIET GEMETEN:
+             · de meting legt geen `gelijk` vast → er is geen waarde om tegen te
+               vergelijken. `'gelijk' in meting` en niet `!== undefined`, want
+               JSON kent alleen `null` en dat is een geldige verwachte waarde.
+             · het veldpad bestaat niet → dan is er niets gemeten, wat er ook
+               werd verwacht.
+           ================================================================== */
+        if (!('gelijk' in meting)) {
+          return { stand: null, waarom: `deze meting legt geen verwachte waarde vast voor ${meting.uitvoer}.${pad}` };
+        }
+        const w = waardeOpPad(mod[meting.uitvoer], meting.veldpad ?? []);
+        if (w === undefined) {
+          return { stand: null, waarom: `${meting.uitvoer}.${pad} bestaat niet; dat is geen meting van de waarde` };
+        }
+        const gelijk = w === meting.gelijk;
+        return {
+          stand: gelijk,
+          waarom: gelijk
+            ? `${meting.uitvoer}.${pad} is ${JSON.stringify(meting.gelijk)}`
+            : `${meting.uitvoer}.${pad} is ${JSON.stringify(w)} en niet ${JSON.stringify(meting.gelijk)}`,
+        };
+      }
+      default:
+        return { stand: null, waarom: `voor de soort '${meting.soort}' bestaat hier geen meting` };
+    }
+  } catch (e) {
+    /* EEN FOUT IS NIET GEMETEN. Een module die niet laadt, is geen bewijs dat
+       de blokkade weg is — en ook niet dat hij er is. */
+    return { stand: null, waarom: `de meting kon niet worden uitgevoerd: ${e.message}` };
+  }
+}
+
+/**
+ * Elke blokkadepost van elke UITSTAANDE vlag, opnieuw gemeten.
+ *
+ * ALLEEN DE VLAGGEN DIE UIT STAAN. Een vlag die aan staat heeft geen blokkade
+ * meer te verantwoorden, en zijn poorten worden al door
+ * scripts/seo/test/conversie.test.mjs tegen hun eigen laag gelegd.
+ */
+export async function blokkadestand({ pad = VLAGGENREGISTER, wortel = WORTEL } = {}) {
+  if (!existsSync(pad)) return { gemeten: false, waarom: `het vlaggenregister staat niet op ${pad}`, posten: [] };
+  let reg;
+  try { reg = JSON.parse(readFileSync(pad, 'utf8')); } catch (e) {
+    return { gemeten: false, waarom: `het vlaggenregister is onleesbaar: ${e.message}`, posten: [] };
+  }
+  const posten = [];
+  const vlaggen = [];
+  for (const [vlag, v] of Object.entries(reg.vlaggen ?? {})) {
+    if (v?.aan !== false) continue;
+    const lijst = v.blokkade?.posten ?? [];
+    const grondsoort = v.blokkade?.grondsoort ?? null;
+    const eigen = [];
+    for (const post of lijst) {
+      const uit = await meetBlokkade(post.meting, { wortel });
+      const rij = {
+        vlag,
+        wat: post.wat ?? null,
+        waar: post.waar ?? null,
+        soort: post.meting?.soort ?? null,
+        stand: uit.stand,
+        waarom: uit.waarom,
+        waarom_niet_meetbaar: post.waarom_niet_meetbaar ?? null,
+      };
+      eigen.push(rij);
+      posten.push(rij);
+    }
+    vlaggen.push({
+      vlag,
+      grondsoort,
+      posten: eigen.length,
+      staan: eigen.filter((x) => x.stand === true).length,
+      /* EEN VLAG DIE UIT STAAT OP EEN TECHNISCHE GROND MOET ER ÉÉN HEBBEN DIE
+         NOG MEET. Is dat er geen, dan is de conversieweg dicht zonder dat er
+         een belemmering is — en dat is het verlies dat deze poort moet vinden.
+         Bij `grondsoort: PUBLICATIEBESLUIT` geldt die eis niet: daar IS de
+         uitstand de keuze, en §5 wijst die keuze aan een publicatiebatch toe.
+         `null` is NIET GEMETEN: een vlag zonder grondsoort kan niet worden
+         beoordeeld en wordt apart gemeld in plaats van stil goedgekeurd. */
+      zonder_staande_grond: grondsoort === 'TECHNISCH' && eigen.filter((x) => x.stand === true).length === 0,
+      zonder_grondsoort: grondsoort === null,
+    });
+  }
+  return {
+    gemeten: true,
+    waarom: null,
+    posten,
+    vlaggen,
+    vlag_zonder_staande_grond: vlaggen.filter((v) => v.zonder_staande_grond),
+    vlag_zonder_grondsoort: vlaggen.filter((v) => v.zonder_grondsoort),
+    /* DE DRIE STANDEN, APART. `vervallen` is wat deze poort rood maakt;
+       `niet_meetbaar` is een post die met grond geen meting draagt en is dus
+       geen bevinding. `niet_gemeten_zonder_grond` is er wél een: een post die
+       niet meet EN geen reden geeft waarom niet. */
+    staan: posten.filter((p) => p.stand === true),
+    vervallen: posten.filter((p) => p.stand === false),
+    niet_meetbaar: posten.filter((p) => p.stand === null && p.waarom_niet_meetbaar),
+    niet_gemeten_zonder_grond: posten.filter((p) => p.stand === null && !p.waarom_niet_meetbaar),
+  };
+}
+
 /**
  * De configuratievalidatie.
  *
  * @param {{omgeving?: Record<string,string|undefined>, configuratie?: object,
- *          opdracht?: string, prijsregister?: string}} [opties]
+ *          opdracht?: string, prijsregister?: string, blokkades?: object|null}} [opties]
  *
  * WAT ZIJ WEIGERT, EN DAT IS DE KERN VAN §23:
  *   · een TESTWAARDE in een productieveld        → `testwaarde_in_productie`
@@ -728,13 +1007,21 @@ export function testprijzen({ pad = PRIJSREGISTER } = {}) {
  *   · een STILLE TERUGVAL naar een testconfiguratie, dus een post waarvan de
  *     code zonder de variabele in testmodus belandt → `stille_terugval`
  *   · een testprijs in het prijsregister         → `testprijzen`
+ *   · een conversievlag die uit staat op een VERVALLEN grond → `vervallen_blokkade`
+ *
+ * `blokkades` KOMT ERIN EN WORDT HIER NIET GEMETEN, en dat is met reden: die
+ * meting is asynchroon (zij importeert modules om hun UITVOER te lezen in
+ * plaats van hun tekst) en deze functie is synchroon en wordt door drie andere
+ * scripts zo aangeroepen. Blijft hij `null`, dan staat die categorie op NIET
+ * GEMETEN — en dat blokkeert niet. Een poort die rood wordt omdat een lezer de
+ * meting niet heeft meegegeven, meet de aanroeper en niet de configuratie.
  *
  * WAT ZIJ NIET DOET: activeren. Zij leest de omgeving die zij meekrijgt en
  * raakt geen enkele dienst aan.
  */
 export function valideer({
   omgeving = process.env, configuratie = CONFIGURATIE, opdracht = OPDRACHTEN.FA,
-  prijsregister = PRIJSREGISTER, alleen_aanwezigheid = false,
+  prijsregister = PRIJSREGISTER, alleen_aanwezigheid = false, blokkades = null,
 } = {}) {
   const p = postenUitOpdracht(opdracht);
   if (!p.ok) return { ok: false, waarom: p.waarom, posten: [] };
@@ -821,6 +1108,16 @@ export function valideer({
   const vreemd = Object.keys(configuratie).filter((n) => !p.namen.includes(n));
   const prijzen = testprijzen({ pad: prijsregister });
 
+  /* DE VERVALLEN BLOKKADES. Zij komen van buiten (zie de kop van deze functie)
+     en blokkeren alleen als zij GEMETEN zijn. Een post die niet meet maar wel
+     een grond draagt waarom niet, is geen bevinding; een post die niet meet en
+     die grond ook niet draagt, is dat wel — dan staat er een belemmering zonder
+     dat iemand haar kan nalezen. */
+  const vervallenBlokkades = blokkades?.gemeten === true ? blokkades.vervallen : [];
+  const blokkadeZonderGrond = blokkades?.gemeten === true ? blokkades.niet_gemeten_zonder_grond : [];
+  const vlagZonderGrond = blokkades?.gemeten === true
+    ? [...blokkades.vlag_zonder_staande_grond, ...blokkades.vlag_zonder_grondsoort] : [];
+
   return {
     /* DE POORT IS ROOD BIJ ELKE WEIGERING. §23 laat hier geen ruimte: een
        ontbrekende waarde moet EXACT worden benoemd en een stille terugval naar
@@ -829,7 +1126,9 @@ export function valideer({
        zij een testwaarde is, is geen goedgekeurde waarde. */
     ok: ontbrekend.length === 0 && testwaardeIn.length === 0 && stilleTerugval.length === 0
       && nietBeoordeeld.length === 0 && buitenHetRegister.length === 0 && vreemd.length === 0
-      && prijzen.gemeten === true && prijzen.posten.length === 0 && alleen_aanwezigheid === false,
+      && prijzen.gemeten === true && prijzen.posten.length === 0 && alleen_aanwezigheid === false
+      && vervallenBlokkades.length === 0 && blokkadeZonderGrond.length === 0
+      && vlagZonderGrond.length === 0,
     waardecontrole: alleen_aanwezigheid
       ? 'NIET GEDRAAID — alleen de variabelenamen zijn bekend; draai de poort IN de omgeving zelf '
         + 'met `railway run --service <dienst> -- node scripts/release/productieconfiguratie.mjs`'
@@ -843,6 +1142,12 @@ export function valideer({
     post_buiten_het_register: buitenHetRegister,
     register_noemt_onbekende_post: vreemd,
     testprijzen: prijzen,
+    /* DE HELE UITKOMST GAAT MEE EN NIET ALLEEN DE BEVINDING, zodat een lezer
+       kan zien WELKE blokkades nog staan en niet alleen hoeveel er vervielen. */
+    blokkades: blokkades ?? { gemeten: false, waarom: 'de blokkademeting is niet meegegeven', posten: [] },
+    vervallen_blokkade: vervallenBlokkades,
+    blokkade_zonder_grond: blokkadeZonderGrond,
+    vlag_zonder_grond: vlagZonderGrond,
   };
 }
 
@@ -909,7 +1214,59 @@ if (IS_HOOFDMODULE) {
     if (!m.ok) { console.log(`NIET GEMETEN: ${m.waarom}`); process.exit(1); }
     keuze = { omgeving: m.omgeving, alleen_aanwezigheid: true };
   }
-  const r = valideer(keuze);
+  /* DE BLOKKADEMETING DRAAIT HIER EN WORDT ERIN GEGEVEN. Zij is asynchroon
+     omdat zij modules importeert om hun UITVOER te lezen; `valideer()` blijft
+     synchroon voor de drie scripts die haar zo aanroepen. */
+  const blokkades = await blokkadestand();
+  const r = valideer({ ...keuze, blokkades });
+  if (process.argv.includes('--blokkades')) {
+    console.log('');
+    console.log('DE BLOKKADES VAN DE UITSTAANDE CONVERSIEVLAGGEN — hermeten, niet overgenomen');
+    console.log('='.repeat(96));
+    if (!blokkades.gemeten) { console.log(`  NIET GEMETEN: ${blokkades.waarom}`); process.exit(1); }
+    for (const p of blokkades.posten) {
+      const stand = p.stand === true ? 'STAAT NOG   ' : (p.stand === false ? 'VERVALLEN   ' : 'NIET GEMETEN');
+      console.log(`  ${stand} ${p.vlag} · ${p.wat ?? '(geen post)'}`);
+      console.log(`               ${p.soort ?? 'geen meting'} — ${p.waarom}`);
+      if (p.waarom_niet_meetbaar) console.log(`               grond: ${p.waarom_niet_meetbaar}`);
+    }
+    console.log('');
+    console.log('  PER UITSTAANDE VLAG:');
+    for (const v of blokkades.vlaggen) {
+      console.log(`      ${v.vlag.padEnd(30)} grondsoort ${String(v.grondsoort ?? 'NIET OPGEGEVEN').padEnd(18)}`
+        + ` ${v.staan} van ${v.posten} post(en) staat nog`);
+    }
+    console.log('='.repeat(96));
+    console.log(`  STAAN NOG                 ${blokkades.staan.length}`);
+    console.log(`  VERVALLEN                 ${blokkades.vervallen.length}`);
+    console.log(`  NIET MEETBAAR, MET GROND  ${blokkades.niet_meetbaar.length}`);
+    console.log(`  NIET GEMETEN, GEEN GROND  ${blokkades.niet_gemeten_zonder_grond.length}`);
+    console.log(`  VLAG UIT ZONDER GROND     ${blokkades.vlag_zonder_staande_grond.length}`);
+    console.log(`  VLAG ZONDER GRONDSOORT    ${blokkades.vlag_zonder_grondsoort.length}`);
+    for (const v of blokkades.vlag_zonder_staande_grond) {
+      console.log(`  VLAG UIT ZONDER GROND · ${v.vlag}: grondsoort TECHNISCH en geen enkele post meet nog.`);
+      console.log('        Deze conversieweg is dicht zonder belemmering. Zet de vlag aan in een');
+      console.log('        publicatiebatch, of zet grondsoort op PUBLICATIEBESLUIT met de reden erbij.');
+    }
+    for (const v of blokkades.vlag_zonder_grondsoort) {
+      console.log(`  VLAG ZONDER GRONDSOORT · ${v.vlag}: zonder grondsoort is niet te beoordelen of de`);
+      console.log('        uitstand een belemmering is of een besluit.');
+    }
+    console.log('');
+    console.log('EEN VERVALLEN BLOKKADE ZET GEEN VLAG AAN. Of een belofte op de publieke site');
+    console.log('verschijnt, is een publicatiebesluit van §5 en hoort in een publicatiebatch.');
+    console.log('Wat deze poort eist, is dat de GROND actueel is.');
+    console.log('');
+    const blokkadeOk = blokkades.vervallen.length === 0
+      && blokkades.niet_gemeten_zonder_grond.length === 0
+      && blokkades.vlag_zonder_staande_grond.length === 0
+      && blokkades.vlag_zonder_grondsoort.length === 0;
+    console.log(blokkadeOk
+      ? 'UITSLAG = ELKE UITSTAANDE VLAG STAAT OP EEN GROND DIE NOG MEET'
+      : 'UITSLAG = EEN VLAG STAAT UIT OP EEN GROND DIE NIET MEER MEET — zie hierboven');
+    console.log('');
+    process.exit(blokkadeOk ? 0 : 1);
+  }
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(r, null, 2));
     process.exit(r.ok ? 0 : 1);
@@ -976,7 +1333,24 @@ if (IS_HOOFDMODULE) {
   console.log(`  NIET BEOORDEELDE WAARDEN            ${r.niet_beoordeeld.length}`);
   console.log(`  STILLE TERUGVALLEN NAAR EEN TEST    ${r.stille_terugval.length}`);
   console.log(`  TESTPRIJZEN IN HET PRIJSREGISTER    ${r.testprijzen.gemeten ? r.testprijzen.posten.length : 'NIET GEMETEN'}`);
+  console.log(`  VLAGGEN UIT OP EEN VERVALLEN GROND  ${r.blokkades.gemeten ? r.vervallen_blokkade.length : 'NIET GEMETEN'}`
+    + `${r.blokkades.gemeten ? `  (van ${r.blokkades.posten.length} blokkadeposten; ${r.blokkades.staan.length} staan nog)` : ''}`);
   console.log('');
+  for (const b of r.vervallen_blokkade) {
+    console.log(`  VERVALLEN BLOKKADE · ${b.vlag} · ${b.wat}`);
+    console.log(`        ${b.waar}: ${b.waarom}`);
+    console.log('        deze vlag staat uit op een grond die niet meer meet. Schrijf een actuele grond,');
+    console.log('        of weeg de vlag in een publicatiebatch (§5) — dit is geen besluit van deze poort.');
+  }
+  for (const b of r.blokkade_zonder_grond) {
+    console.log(`  BLOKKADE ZONDER GROND · ${b.vlag} · ${b.wat ?? '(geen post)'}`);
+    console.log(`        ${b.waarom} — en er staat geen reden bij waarom deze post niet meetbaar is`);
+  }
+  for (const v of r.vlag_zonder_grond) {
+    console.log(`  VLAG UIT ZONDER GROND · ${v.vlag} (grondsoort ${v.grondsoort ?? 'NIET OPGEGEVEN'})`);
+    console.log(`        ${v.staan} van ${v.posten} blokkadeposten meet nog; zie `
+      + 'node scripts/release/productieconfiguratie.mjs --blokkades');
+  }
   for (const s of r.stille_terugval) {
     console.log(`  STILLE TERUGVAL · ${s.post} · ${s.variabele} → ${s.naar}`);
     console.log(`        ${s.waar}: ${s.waarom}`);
