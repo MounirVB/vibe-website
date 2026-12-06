@@ -146,8 +146,36 @@ export function blokken(tekst) {
 const MAANDEN = 'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december';
 const DATUM = new RegExp(`(\\b\\d{1,2}\\s+(?:${MAANDEN})(?:\\s+\\d{4})?\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b)`, 'i');
 
+/* ============================================================================
+   EEN REGELAFBREKING MAG EEN DATUM OF EEN MARKERING NIET VERBERGEN
+   ----------------------------------------------------------------------------
+   GEMETEN WAAROM DIT ERBIJ MOEST. `05-stand-final-activation.md` draagt
+   bovenaan de zin "Elk getal hieronder is in die sessie gemeten" — precies de
+   markering die zijn getallen als momentopname aanmerkt. In het bestand staat
+   die zin over twee regels, met een `>` ervoor:
+
+       > ... Elk getal hieronder is in die sessie
+       > gemeten; wat niet is gemeten staat als NIET GEMETEN.
+
+   Een `includes('in die sessie gemeten')` op de ruwe tekst vindt dat niet, en
+   dan meldde deze poort twee verouderingen in een document dat zichzelf
+   uitdrukkelijk als momentopname neerzet. Dezelfde val geldt voor een datum die
+   over een regelafbreking valt ("5 en 6 december / 2026").
+
+   DEZE FUNCTIE HAALT DUS HET CITAATTEKEN EN DE REGELAFBREKINGEN WEG voordat er
+   wordt gezocht. Dat verzwakt niets: het maakt dezelfde tekst leesbaar als wat
+   een mens leest.
+   ========================================================================== */
+export function normaliseer(tekst) {
+  return String(tekst)
+    .split('\n')
+    .map((r) => r.replace(/^\s*>+\s?/, ''))
+    .join(' ')
+    .replace(/\s+/g, ' ');
+}
+
 export function heeftDatum(tekst) {
-  return DATUM.test(tekst);
+  return DATUM.test(normaliseer(tekst));
 }
 
 /* DE MARKEERWOORDEN, en waarom juist deze. Elk van hen zegt dat het getal bij
@@ -172,7 +200,7 @@ export const MARKEERWOORDEN = Object.freeze([
 ]);
 
 export function heeftMarkering(tekst) {
-  const laag = tekst.toLowerCase();
+  const laag = normaliseer(tekst).toLowerCase();
   return MARKEERWOORDEN.some((w) => laag.includes(w));
 }
 
@@ -229,6 +257,33 @@ export function getal(s) {
   const schoon = s.replace(/[^\d]/g, '');
   if (!schoon) return null;
   return Number(schoon);
+}
+
+/* ============================================================================
+   EEN RODE POORT SLUIT MET EEN FOUTCODE AF — EN DAT IS GEEN ONLEESBARE BRON
+   ----------------------------------------------------------------------------
+   GEMETEN WAAROM DIT NODIG WAS. `scripts/release/eindcriteria.mjs --json` drukt
+   geldige JSON af en sluit af met 1 zolang het eindoordeel GEEN_PASS is — zo
+   hoort een poort zich te gedragen. Een `execFileSync` zonder deze opvang gooit
+   daarop, en dan meldde de post Releasevoorwaarden "BRON NIET LEESBAAR" terwijl
+   de bron juist precies deed wat zij moest doen.
+
+   DAT IS DE DUURSTE SOORT MEETFOUT IN DEZE REPOSITORY: een RODE poort die als
+   een ONTBREKENDE meting leest. Het verschil tussen "niet gemeten" en "gemeten
+   en rood" is het hele verschil tussen deze twee uitslagen.
+
+   ALLEEN EEN LEGE OF ONPARSEERBARE UITVOER IS NOG EEN ONLEESBARE BRON, en dan
+   gooit deze functie door met de oorspronkelijke fout erbij.
+   ========================================================================== */
+export function leesJsonOokBijFoutcode(script, args = [], { cwd = WORTEL } = {}) {
+  let uit = null;
+  try {
+    uit = execFileSync('node', [script, ...args], { cwd, maxBuffer: 1e9 }).toString();
+  } catch (e) {
+    uit = e.stdout ? e.stdout.toString() : '';
+    if (!uit.trim()) throw e;
+  }
+  return JSON.parse(uit);
 }
 
 /* ============================================================================
@@ -497,9 +552,16 @@ export const POSTEN = Object.freeze([
          Zonder --volledig blijft hij NIET GEMETEN; een poort die vier minuten
          kost, wordt niet gedraaid en meet daarmee niets. */
       if (!volledig) return { criteria: null, gehaald: null, niet_gehaald: null };
-      const uit = execFileSync('node', [join(WORTEL, 'scripts', 'release', 'eindcriteria.mjs'), '--json'],
-        { cwd: WORTEL, maxBuffer: 1e9 }).toString();
-      const j = JSON.parse(uit);
+      /* EEN POORT DIE ROOD IS, SLUIT MET EEN FOUTCODE AF — EN DAT IS GEEN
+         ONLEESBARE BRON. GEMETEN: `eindcriteria.mjs --json` drukt geldige JSON
+         af en sluit af met 1 zolang het eindoordeel GEEN_PASS is. Een
+         `execFileSync` zonder deze opvang gooit daarop, en dan meldde deze post
+         "BRON NIET LEESBAAR" terwijl de bron juist precies deed wat zij hoort
+         te doen. Dat is de duurste soort meetfout in deze repository: een rode
+         poort die als een ontbrekende meting leest. De uitvoer wordt daarom uit
+         `e.stdout` gehaald, en alleen een LEGE of onparseerbare uitvoer is nog
+         een onleesbare bron. */
+      const j = leesJsonOokBijFoutcode(join(WORTEL, 'scripts', 'release', 'eindcriteria.mjs'), ['--json']);
       return { criteria: j.criteria, gehaald: j.gehaald, niet_gehaald: j.niet_gehaald };
     },
     claimvormen: [

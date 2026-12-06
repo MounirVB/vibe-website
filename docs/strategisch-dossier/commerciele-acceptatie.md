@@ -20,7 +20,7 @@ is. Dat is een vraag over de keten, niet over de markt.
 | mail en CRM | testmodus; nul berichten verzonden, nul CRM-records aangemaakt |
 | rapportages gemaakt | 4, elk op een echt adres uit de BAG |
 | onderdelen van §73 die draaien | 19 van 19 (`scripts/start.mjs --controleer`) |
-| suite | 3.320 toetsen in 567 suites, 0 fouten |
+| suite | 3.320 toetsen in 567 suites, 0 fouten — **momentopname, inmiddels achterhaald**; de suite is sinds 6 december 2026 ruim verdubbeld. Bron: `node scripts/toets.mjs` |
 
 De vier klanttypen van de demonstratie en hoe ver zij komen:
 

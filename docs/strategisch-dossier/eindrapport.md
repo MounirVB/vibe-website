@@ -56,7 +56,7 @@ c513122  V8 weerlegd: de apex weigert geen echte browsers — de meting was stuk
 |---|---|
 | **buildstatus** | **n.v.t. — er is geen buildstap.** De repositorywortel IS de webroot (railpack `staticfile` → Caddy); `railpack.json` bepaalt met zijn exclude-lijst wat er wordt uitgeleverd. Gemeten: 865 publieke en 1.220 interne bestanden. |
 | **typecheckstatus** | **n.v.t. — er is geen typecheck.** Geen TypeScript, geen `tsconfig.json`, en `package.json` draagt alleen `test`, `test:serieel` en `test:lijst`. Wat ervoor in de plaats staat: `scripts/qa/statisch.mjs`, vijf controles in Node — syntaxis, gebroken invoerpaden, dubbele exports, lagen zonder afnemer, en publieke wortelbestanden zonder verwijzing. |
-| **teststatus** | **`node scripts/toets.mjs` is de enige bron.** Laatste eigen meting: 7780 toetsen in 1567 suites — 7775 geslaagd, 0 gefaald, 5 overgeslagen, 232,1 s (6 december 2026). Zie de momentopnamenotitie hieronder voor wat dit getal wel en niet is. |
+| **teststatus** | **`node scripts/toets.mjs` is de enige bron; het getal hiernaast is een momentopname.** Laatste eigen meting, 6 december 2026: 7782 toetsen in 1567 suites — 7777 geslaagd, 0 gefaald, 5 overgeslagen. Elke nieuwe toets maakt dit cijfer achterhaald; dat is normaal en geen fout. |
 
 > **Dit getal is een gedateerde momentopname en geen vaste eigenschap van dit
 > rapport.** Het stond hier tot 6 december 2026 op 3.676 toetsen in 656 suites

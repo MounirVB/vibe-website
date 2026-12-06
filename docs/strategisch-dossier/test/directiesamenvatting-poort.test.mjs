@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os';
 import {
   POSTEN, STATUSLABELS, MARKEERWOORDEN, UITSLAG, ROOD,
   getal, blokken, heeftDatum, heeftMarkering, isMomentopname, documentIsMomentopname,
-  inInlineCode, isOpdracht, keurClaim, meet,
+  inInlineCode, isOpdracht, keurClaim, meet, leesJsonOokBijFoutcode,
 } from '../directiesamenvatting-poort.mjs';
 import { STATUS } from '../requirements.mjs';
 
@@ -157,6 +157,25 @@ describe('de markeerwoorden kunnen de poort niet ontwapenen', () => {
     assert.equal(isMomentopname(bs, 1), true, 'het citaatblok markeert zichzelf wel');
   });
 
+  test('een regelafbreking verbergt een markering of een datum niet', () => {
+    /* GEMETEN: 05-stand-final-activation.md draagt bovenaan "Elk getal
+       hieronder is in die sessie gemeten", in het bestand verdeeld over twee
+       regels met een `>` ervoor. Zonder normalisatie vond deze poort die
+       markering niet en meldde zij twee verouderingen in een document dat
+       zichzelf uitdrukkelijk als momentopname neerzet. */
+    const gewikkeld = '> **STATUS:** samengesteld uit metingen van 5 en 6 december\n'
+      + '> 2026. Elk getal hieronder is in die sessie\n'
+      + '> gemeten; wat niet is gemeten staat als NIET GEMETEN.';
+    assert.equal(heeftDatum(gewikkeld), true,
+      'de datum valt over een regelafbreking en hoort toch gevonden te worden');
+    assert.equal(heeftMarkering(gewikkeld), true,
+      'De markering staat over twee regels met een citaatteken ervoor. Wordt zij niet gevonden, dan '
+      + 'meldt deze poort verouderingen in een document dat zichzelf als momentopname neerzet — en '
+      + 'dan is de enige uitweg het verzwakken van de poort.');
+    const bs = blokken(gewikkeld);
+    assert.equal(isMomentopname(bs, 0), true);
+  });
+
   test('een documentkop mag het hele document markeren', () => {
     const bs = blokken('# Stand\n'
       + '\n'
@@ -243,6 +262,35 @@ describe('de duizendpunt en de aanhaling', () => {
     const gewoon = 'de matrix meet 1 VOLLEDIG_OPERATIONEEL';
     assert.equal(inInlineCode(gewoon, gewoon.indexOf('1 VOLLEDIG')), false,
       'een telling in gewone tekst is wél een claim en moet gekeurd worden');
+  });
+
+  test('een poort die ROOD is en met code 1 afsluit, is GEEN onleesbare bron', () => {
+    /* GEMETEN WAAROM DIT ERBIJ MOEST: eindcriteria.mjs --json drukt geldige
+       JSON af en sluit af met 1 zolang het eindoordeel GEEN_PASS is. Zonder
+       deze opvang meldde de post Releasevoorwaarden "BRON NIET LEESBAAR"
+       terwijl de bron juist precies deed wat zij hoort te doen. Het verschil
+       tussen "niet gemeten" en "gemeten en rood" is hier het hele verschil.
+
+       Er wordt een WEGWERPSCRIPT gebruikt en niet eindcriteria.mjs zelf: die
+       draait de hele suite en kost minuten. Wat hier wordt getoetst is het
+       mechanisme en niet die ene poort. */
+    const map = mkdtempSync(join(tmpdir(), 'vibe-poort12-exit-'));
+    try {
+      const rood = join(map, 'rood.mjs');
+      writeFileSync(rood, "console.log(JSON.stringify({criteria:13,gehaald:10,niet_gehaald:3}));process.exit(1);\n");
+      const j = leesJsonOokBijFoutcode(rood, [], { cwd: map });
+      console.log(`rode poort, exit 1: ${JSON.stringify(j)}`);
+      assert.equal(j.criteria, 13);
+      assert.equal(j.niet_gehaald, 3);
+
+      const stil = join(map, 'stil.mjs');
+      writeFileSync(stil, 'process.exit(2);\n');
+      assert.throws(() => leesJsonOokBijFoutcode(stil, [], { cwd: map }),
+        'Een bron die NIETS afdrukt en faalt, IS onleesbaar en hoort door te gooien. Anders leest '
+        + 'een gebroken bron als een gemeten nul.');
+    } finally {
+      rmSync(map, { recursive: true, force: true });
+    }
   });
 
   test('isOpdracht() leest de klasse uit de NAAM en niet uit een lijst', () => {
