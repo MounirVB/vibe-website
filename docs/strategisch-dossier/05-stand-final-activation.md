@@ -13,6 +13,104 @@ Dat is de reden dat dit document bestaat. De opdracht is **niet** afgerond.
 
 ---
 
+## 0. De hervatting van 6 december 2026
+
+> **Alles in dit hoofdstuk is op 6 december 2026 gemeten op de integratietak,
+> na het samenvoegen van de drie laatste pakketten. De hoofdstukken hierna
+> dragen de stand van 5 december en zijn NIET bijgewerkt — zij zijn bewaard
+> omdat zij vastleggen hoe de uitvoering werd afgebroken.**
+
+De dertien prioriteiten van de hervattingsopdracht zijn langsgelopen. Wat er
+veranderde, in gemeten getallen:
+
+| | 5 december | 6 december |
+|---|---|---|
+| zelf uitvoerbare openstaande gaten | 39 | **0** |
+| verantwoorde gaten | 303 | 303 |
+| aantoonbaar opgelost | 219 | **256** |
+| `BELEGD_BIJ_ANDER_PAKKET` | 0 | 0 |
+| tegenstrijdige classificaties | 0 | 0 |
+| gedeeltelijke requirements | 8 | **7** |
+| waarvan zelf uitvoerbaar | 2 | **1** (RPT-02) |
+| rode releasecriteria | 1 en 3 | **alleen 1** |
+
+**Criterium 3 — "Nul zelfstandig uitvoerbare openstaande gaten" — is GEHAALD**,
+en langs dezelfde poort die hem op 5 december rood meldde. Geen poort is
+gewijzigd om dat te bereiken.
+
+**OPL-04 staat weer op `LOKAAL_OPERATIONEEL`**, en zijn drie
+acceptatie-onderdelen zijn elk nagemeten: nul zelf uitvoerbare taken, acht
+gecombineerde acties met elk de elf velden van §77, en één centrale
+activeringsprocedure met 15 GOED / 0 FOUT in preflight én droogloop.
+
+### De vier laatste gaten lagen op eigendomsgrenzen
+
+Geen van de vier was extern of zwaar; alle vier lagen buiten het eigendom van
+het pakket dat ze vond.
+
+- **G-13b4726d** — de sonde was `BESTAAT` op een bestand dat altijd bestaat,
+  zonder patroon. Zij kon dus niet onwaar worden. De objectlijst wordt bewaard,
+  met een versie per levering en onder de bestaande bewaartermijn.
+- **G-e5e7a550** — `corporatiebezit` is contractgebonden vastgelegd in plaats
+  van aan een toevalligheid te hangen.
+- **G-0f9bad77** — twee poorten van `bedrijventerreinrapportage` zijn
+  gerepareerd. **De vlag blijft UIT**, en dat is de bedoeling: een vlag
+  aanzetten is een publicatiebesluit. Wat verandert is de grond — die was "onze
+  eigen aanvraagketen kan het terrein niet aanduiden" en is nu één externe
+  levering (IBIS, INT-04).
+- **G-daef74dd** — de hero-CTA is op 369 pagina's aangesloten. De oorzaak was
+  één regel: de aansluitpas pakte `alle[alle.length - 1]`.
+
+### Wat nog open staat, en waarom
+
+**RPT-02 is het enige zelf uitvoerbare gedeeltelijke requirement.** Zijn
+*acceptatiecriterium* — "geen essentiële informatie verwijderd om een limiet te
+halen" — is gehaald: er is geen regel geschrapt en geen tabel afgekapt. Zijn
+*beschrijving* — lengtes binnen de band — is dat niet: **1 van de 17** op deze
+boom. Het omzetten op het criterium alleen zou de administratieve acceptatie
+zijn die §32 verbiedt.
+
+De bladvullerronde vond een echte rekenfout (`voegDelenSamen()` telde de vaste
+prijs van een gesplitst blok k keer) en verving een aangenomen reserve van 18 mm
+door een gemeten 10 mm. In de werkboom van dat pakket: 738 → 694 bladen, 9 → 12
+van de 17 binnen de band. **Op de samengevoegde boom meet het anders**, en die
+uitslag geldt: 748 bladen, 1 van de 17. Toegeschreven: 40 van de 42 documenten
+dragen een andere `dataversie` dan de pakketbasislijn, dus zit het verschil in
+de INVOERDATA en niet in de vuller — die is nagemeten aanwezig
+(`BLADVULLER_BUDGET_MM` = 247) en de bladen die er al waren zijn visueel
+identiek. Welke sectie de 54 extra bladen draagt, is **niet gemeten**.
+
+### Eén poort kwam onder een andere vandaan
+
+`scripts/seo/qa-vijandig.mjs` stond rood op zijn poortinventaris (19 verwacht,
+20 gevonden) en deed daarbij `process.exit(1)` **vóór** zijn scenario's. Met de
+inventaris gecorrigeerd — poort 20 is Actualiteit van tijdgebonden inhoud, met
+de reden vastgelegd — draait hij voor het eerst door en meldt: **3 van 21
+scenario's vingen hun defect**. Of die achttien ooit groen waren, is **niet
+gemeten**. Gemeten is dat niets hem draait: hij komt niet voor in
+`scripts/release/**`, `scripts/oplevering.mjs` of `scripts/toets.mjs`, en hangt
+dus aan geen enkel releasecriterium.
+
+### Eén post is aan de directielijst TOEGEVOEGD
+
+**V10** — veertig interne documenten staan al op `origin/main`. Alle veertig
+vallen in de categorie *Interne onderzoeksdossiers* en staan onder `docs/`. Per
+categorie nagemeten: van *Vertrouwelijke prijsconfiguratie*, *Persoonsgegevens*
+en *CRM-configuratie* staat er **nul** op `origin/main`, en de geheimenscan
+vindt geen credentialvorm. Het is dus geen sleutel- of
+persoonsgegevenslek maar openbaarmaking van intern ontwerp- en SEO-materiaal.
+Weghalen uit de historie van een publieke repository is destructief en vraagt
+een expliciete opdracht; een actielijst die alleen maar korter wordt, is geen
+meting.
+
+### De ZIP van §35 is NIET gebouwd
+
+§35 schrijft voor dat de ZIP **na functionele afronding** wordt gemaakt. Met
+RPT-02 open en releasecriterium 1 rood is die voorwaarde niet vervuld. De
+opleverketen is wel gedraaid en de reproduceerbaarheid staat op GEHAALD.
+
+---
+
 ## 1. De uitvoeringslimiet
 
 Ronde 2 van de uitvoering is afgebroken door een **accountlimiet** en niet door
