@@ -1112,6 +1112,48 @@ in de weg — maar het is een DNS-wijziging en die is niet uitgevoerd.
 | **D · gereed voor publieke activering** | **nergens bereikt** — dat vraagt de besluiten uit de directie-actielijst |
 | **E · volledig operationeel in productie** | **nergens bereikt — er is niets uitgerold** |
 
+#### De drie gradaties die de afrondingsopdracht uitdrukkelijk vraagt
+
+> **Gemeten op 7 december 2026.** De afrondingsopdracht vraagt onderscheid
+> tussen *lokaal operationeel*, *extern gevalideerd* en *daadwerkelijk
+> productie-operationeel*. De vijf gradaties hierboven dragen dat onderscheid
+> al; hieronder staat per gradatie wat er vandaag onder valt, met de aanroep
+> waarmee het is gemeten. Elk aantal is op die dag gemeten en wordt **niet met
+> de hand bijgewerkt** — vraag het op bij de bron.
+
+**LOKAAL OPERATIONEEL** — `node docs/strategisch-dossier/requirements.mjs --json`
+telt de statussen. Op 7 december 2026: 60 van de 72 requirements op
+`LOKAAL_OPERATIONEEL`, 4 op `MET_TESTADAPTER` (een zwakkere vorm: de laag draait,
+maar tegen een testadapter en niet tegen de echte dienst), 1 op
+`WACHT_OP_ACTIVERING` en 7 op `GEDEELTELIJK`.
+
+**EXTERN GEVALIDEERD** — en dit is de gradatie die het makkelijkst wordt
+overschat. Gemeten met `node scripts/activeer.mjs --diensten`, dat werkelijke
+leesverzoeken doet en niets verstuurt:
+
+| | uitslag op 7 december 2026 |
+|---|---|
+| open bronnen, bereikbaar met een echt verzoek | PDOK bestuurlijke gebieden **200**, PDOK locatieserver **200**, 3DBAG **200**, PVGIS **200**, IBIS WFS **302** |
+| diensten met volledige configuratie | **0** |
+| diensten met een ontbrekende sleutel | **6** |
+| diensten op gradatie B (gereed voor externe integratietests) | **0** |
+
+Extern gevalideerd is dus **uitsluitend** de vijf open bronnen waarop de keten
+draait. Van de diensten die een sleutel vragen — CRM, e-mail, KvK, DSO/Ozon en
+de analyticskant — is er **met geen enkele ooit gesproken**. Dat staat ook zo in
+gradatie B hierboven: *"adapters bestaan en zijn op een testadapter bewezen; er
+is nooit met de echte dienst gesproken."*
+
+**PRODUCTIE-OPERATIONEEL** — **nul.** Er is niets gepusht en niets uitgerold.
+`activeer.mjs` kan gradatie E ook niet toekennen en zegt dat zelf: *"Dat kan
+alleen in productie worden gemeten, en er is deze ronde niets uitgerold (§78:
+een lokaal PASS is geen productie-PASS)."* Geen enkel requirement staat op
+`VOLLEDIG_OPERATIONEEL`.
+
+Het verschil tussen de eerste en de derde gradatie is daarmee de hele
+directiebeslissing: er is een systeem dat lokaal volledig meet, en er is geen
+systeem dat draait.
+
 #### De uitzonderingen op gradatie A
 
 Gradatie A betekent in het releaseplan *"draait op deze machine, met toetsen"*,
