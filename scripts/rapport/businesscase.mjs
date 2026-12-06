@@ -1135,7 +1135,15 @@ export function eigengebruik({ gegevens, pvuitkomst, parameters = AANNAMES }) {
     deel: Number(deel.toFixed(3)),
     gemeten: false,
     bovengrens_uit_jaartotalen: Number(bovengrens.toFixed(3)),
-    waarom: `uw jaarverbruik (${Math.round(verbruik)} kWh) tegen de opwek (${opwek} kWh) geeft een `
+    /* DE DUIZENDSCHEIDING, EN ZIJ IS GEMETEN EN NIET ESTHETISCH. Deze tekst
+       stond tot 6 december 2026 in geen enkel document: niveau 3 leverde JSON.
+       Zodra `niveaudocument.mjs` haar op een blad zette, vond
+       `bladkeuring.mjs` haar met bevinding `getal_zonder_scheiding` — "1850000
+       kWh" op blad 3 en 4. In een Nederlands klantdocument is dat geen getal
+       maar een reeks cijfers. `toLocaleString('nl-NL')` is dezelfde omzetting
+       die de rest van de rapportage gebruikt. */
+    waarom: `uw jaarverbruik (${Math.round(verbruik).toLocaleString('nl-NL')} kWh) tegen de opwek `
+      + `(${Math.round(opwek).toLocaleString('nl-NL')} kWh) geeft een `
       + `bovengrens van ${Math.round(bovengrens * 100)} %; zonder kwartierdata rekenen wij met de `
       + `lagere van die bovengrens en de ontwerpaanname van ${Math.round(parameters.eigengebruikZonderData.waarde * 100)} %`,
     voorbehoud: 'Twee jaartotalen zeggen niets over gelijktijdigheid. Met kwartierdata wordt dit '

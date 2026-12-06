@@ -55,6 +55,14 @@
       alle drie tegelijk in het geheugen staan.
    ========================================================================== */
 import { HERKOMSTKLASSE, VASTGOEDTYPEN, VERBODEN_AANVRAAGVELDEN } from './contracten.mjs';
+/* DE TOEREKENINGSREGEL WORDT GEBRUIKT EN NIET NAGEBOUWD — zie `zonpotentieel()`
+   onderaan dit bestand voor wat er vóór deze import stond en waarom dat fout
+   was. `somPotentieel()` is de enige optelling in deze repository die "elk pand
+   één keer" als EIGENSCHAP van haar uitkomst afgeeft. */
+import { AAN, maakPotentieel, somPotentieel } from './toerekening.mjs';
+import {
+  rekenZonOpTotaal, vermogenUit, opbrengstUit, BEREKENINGSVERSIE as BEREKENINGSVERSIE_ZON,
+} from './zon/kern.mjs';
 
 export const PORTEFEUILLESTATUS = {
   GEREED: 'GEREED',
@@ -1170,6 +1178,119 @@ export function aggregeer(panden) {
   };
 }
 
+/* ==================================================================== 7b
+   HET ZONPOTENTIEEL VAN DE HELE LIJST — EN DE OPTELLING KOMT UIT toerekening.mjs
+   ----------------------------------------------------------------------------
+   WAT ER ONTBRAK, EN HET WAS GEEN TEKST MAAR EEN GETAL. `aggregeer()` hierboven
+   telt dakOPPERVLAK op. Dat is de vierkante meter en niet de opbrengst: een
+   eigenaar van veertig panden vraagt niet "hoeveel dak heb ik" maar "hoeveel
+   kan daar op". Dat getal stond in geen enkele portefeuillerapportage, terwijl
+   de rekenregel (`rekenZon()`) en de optelregel (`somPotentieel()`) beide
+   bestonden.
+
+   EN DAAR ZAT HET TWEEDE, ZWAARDERE GEBREK. `somPotentieel()` — de functie die
+   het criterium "geen dakoppervlak twee keer toegerekend" als eigenschap van
+   haar uitkomst afgeeft — had NUL productie-aanroepers; alleen haar eigen
+   toetsbestand riep haar aan. De portefeuilleweg ontdubbelde langs een tweede,
+   eigen weg: `voegSamen()` maximeert `dakoppervlak_m2` bij een samenvoeging op
+   BAG-pandidentificatie. Die weg is goed, maar hij werd door de toetsen van de
+   andere weg niet bewaakt — en twee implementaties van dezelfde regel waarvan
+   er één dood is, is precies de stand waarin de levende weg stil kan afwijken.
+
+   DIT BLOK SLUIT DE TWEE OP ELKAAR AAN. De deduplicatie blijft waar zij is; de
+   OPTELLING gaat door `somPotentieel()`. Daarmee draagt de uitkomst dezelfde
+   drie eigenschappen die de pandroute al had: `panden_meegeteld`,
+   `panden_zonder_waarde` en `genegeerd` — en `volledig` is alleen waar als elk
+   pand uit de kop ook een waarde had.
+
+   DRIE DINGEN DIE HIER MET OPZET ZO ZIJN.
+
+   1. DE SLEUTEL IS DE PANDIDENTITEIT EN NIET DE LIJSTINDEX. `somPotentieel()`
+      eist een gesleutelde verzameling, juist omdat een lijst hetzelfde pand
+      twee keer kan bevatten. De sleutel is de BAG-pandidentificatie wanneer die
+      er is, anders de genormaliseerde adressleutel, anders het regelnummer —
+      dezelfde drie waarop de ontdubbelaar zijn panden al uniek houdt.
+   2. ELK PAND KOMT IN DE KOP, ook een pand zonder dak. Alleen de panden MET dak
+      meegeven zou `panden_zonder_waarde` leeg maken en `volledig: true` geven
+      op een lijst waarin de helft geen dakoppervlak draagt — een uitkomst die
+      haar eigen noemer wegpoetst.
+   3. GEEN OPBRENGSTGETAL ZONDER SPECIFIEKE OPBRENGST. `rekenZonOpTotaal()`
+      zonder `kwh_per_kwp_per_jaar` levert status GEEN_OPBRENGST: een vermogen
+      wél, een jaaropbrengst niet. De PVGIS-opbrengst is per PAND en wordt niet
+      uit een CSV afgeleid, dus staat `kwh` hier op null zolang die niet is
+      opgehaald — en null is geen nul.
+   ====================================================================== */
+
+/** De sleutel waarop één pand uit een objectlijst uniek is. */
+export function pandsleutel(pand) {
+  if (!pand) return null;
+  return pand.bag_pand_id
+    || adressleutel(pand.adres)
+    || (pand.regelnummer != null ? `regel-${pand.regelnummer}` : null);
+}
+
+/**
+ * Het zonpotentieel van een objectlijst, opgeteld met `somPotentieel()`.
+ *
+ * @param {object[]} panden  de ONTDUBBELDE panden
+ * @returns {{som: object, per_pand: object[], toerekening: object}}
+ */
+export function zonpotentieel(panden) {
+  const lijst = Array.isArray(panden) ? panden : [];
+
+  const perPand = new Map();
+  const perPandUitleg = [];
+  const sleutels = [];
+  for (const p of lijst) {
+    const sleutel = pandsleutel(p);
+    if (!sleutel || perPand.has(sleutel)) continue;
+    sleutels.push(sleutel);
+    const m2 = p.kenmerken?.dakoppervlak_m2;
+    const zon = typeof m2 === 'number' && Number.isFinite(m2) && m2 > 0
+      ? rekenZonOpTotaal({ totaal_m2: m2 })
+      : null;
+    const kwp = vermogenUit(zon);
+    const kwh = opbrengstUit(zon);
+    perPand.set(sleutel, { kwp, kwh });
+    perPandUitleg.push({
+      sleutel,
+      adres: p.adres || null,
+      dakoppervlak_m2: typeof m2 === 'number' ? m2 : null,
+      kwp,
+      kwh,
+      /* De reden staat erbij zodra er geen vermogen is. Een lege cel in een
+         portefeuilletabel leest als nul. */
+      waarom: kwp === null
+        ? (zon?.waarom || 'in uw bestand staat voor dit pand geen dakoppervlak; wij schatten er geen')
+        : null,
+      status: zon?.status || null,
+      samengevoegd_uit: p.samengevoegd_uit ?? 1,
+    });
+  }
+
+  const kop = maakPotentieel({
+    magToerekenen: sleutels.length > 0,
+    aan: AAN.PORTEFEUILLE,
+    panden: sleutels,
+    waarom: sleutels.length
+      ? `de objectlijst levert ${sleutels.length} ${sleutels.length === 1 ? 'uniek pand' : 'unieke panden'} `
+        + 'na ontdubbeling op BAG-pandidentificatie en genormaliseerd adres; het potentieel is de som '
+        + 'over die panden, elk pand één keer'
+      : 'er is geen pand in deze objectlijst waarvan een identiteit is vast te stellen, dus er is '
+        + 'niets om over op te tellen',
+  });
+
+  return {
+    som: somPotentieel({ potentieel: kop }, perPand),
+    per_pand: perPandUitleg,
+    toerekening: kop,
+    herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
+    /* DE BEREKENING IS DEZELFDE ALS DIE VAN DE PANDROUTE, en de versie staat
+       erbij zodat een uitgegeven totaal navraagbaar blijft. */
+    berekeningsversie: BEREKENINGSVERSIE_ZON,
+  };
+}
+
 /* ======================================================================== 8
    PRIORITEREN
    ====================================================================== */
@@ -1375,6 +1496,11 @@ function bouwUitkomst(kop, dedupeerder, fouten, geldig) {
     totalen: samen.totalen,
     verdelingen: samen.verdelingen,
     adressen: samen.adressen,
+    /* HET ZONPOTENTIEEL VAN DE HELE LIJST. Dit is de PRODUCTIEAANROEPER van
+       `somPotentieel()`: beide ingangen van deze module — `verwerkPortefeuille`
+       en `verwerkPortefeuilleAsync` — komen hier uit, dus is er geen weg naar
+       een portefeuille-uitkomst die de toerekeningsregel overslaat. */
+    potentieel: zonpotentieel(d.panden),
     fouten,
     herkomst: HERKOMSTKLASSE.DOOR_GEBRUIKER_VERSTREKT,
   };

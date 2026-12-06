@@ -26,6 +26,11 @@
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
 import { PORTEFEUILLESTATUS, DEKKINGSDREMPEL } from './portefeuille.mjs';
+/* DE WEERGAVE KOMT UIT DE ZONKERN en wordt hier niet nagebouwd: `kwpGetal()` en
+   `kwhGetal()` ronden precies zoals de pandroute dat doet, dus staat er in een
+   portefeuillerapportage geen vermogen met een andere nauwkeurigheid dan in de
+   rapportage over één pand uit diezelfde lijst. */
+import { weergave } from './zon/kern.mjs';
 
 const NAAM = 'Uw portefeuille';
 const SLEUTEL = 'portefeuille';
@@ -122,6 +127,87 @@ function verdelingenBlokken(p) {
     });
   }
   return uit;
+}
+
+/* ============================================================================
+   HET ZONPOTENTIEEL VAN DE HELE LIJST
+   ----------------------------------------------------------------------------
+   DIT BLOK IS HET COMMERCIËLE GETAL VAN EEN PORTEFEUILLERAPPORTAGE, en het
+   stond er niet. De totalentabel hierboven geeft VIERKANTE METERS dak; een
+   eigenaar van veertig panden vraagt wat daarop kan. `portefeuille.mjs ·
+   zonpotentieel()` rekent dat met dezelfde kern als de pandroute en telt op met
+   `somPotentieel()` — elk pand één keer.
+
+   DRIE DINGEN STAAN ER BIJ, EN GEEN ERVAN IS OPSMUK.
+   1. DE NOEMER. "over 2 van de 3 panden" — zonder noemer leest een som als een
+      som over de hele lijst.
+   2. DE ONTDUBBELING. Staat hetzelfde pand twee keer in het bestand, dan telt
+      het dak één keer, en dat getal staat erbij. Dat is de belofte die
+      `somPotentieel()` afdwingt en die een lezer moet kunnen zien.
+   3. DE JAAROPBRENGST BLIJFT WEG ZOLANG ZIJ NIET IS OPGEHAALD. Een CSV draagt
+      geen specifieke opbrengst per pand; die komt van PVGIS en per pand. Null
+      is hier dus geen nul, en er staat geen kWh-regel in plaats van een regel
+      met een nul erin.
+   ========================================================================== */
+function potentieelBlok(p) {
+  const pot = p?.potentieel;
+  const som = pot?.som;
+  if (!som) return null;
+
+  if (!som.toonbaar) {
+    return {
+      soort: 'voorbehoud',
+      kop: 'Wij kunnen het zonpotentieel van uw lijst nog niet optellen',
+      tekst: `${zonderPunt(som.waarom)}. Vult u per pand het dakoppervlak aan, dan rekenen wij het `
+        + 'vermogen per pand en tellen wij het op — elk pand één keer, ook wanneer er twee adressen '
+        + 'in hetzelfde pand staan.',
+    };
+  }
+
+  const kwp = weergave.kwpGetal(som.kwp);
+  const kwh = weergave.kwhGetal(som.kwh);
+  const dubbelOpPand = (p.tellingen?.dubbel_op_pand ?? 0);
+
+  const regels = [
+    {
+      label: 'Opgesteld vermogen, bij elkaar',
+      waarde: kwp === null ? '—' : `${getal(kwp)} kWp`,
+      bron: `over ${getal(som.panden_met_vermogen)} van de ${getal((p.panden || []).length)} panden`,
+    },
+  ];
+  if (kwh !== null) {
+    regels.push({
+      label: 'Jaaropbrengst, bij elkaar',
+      waarde: `${getal(kwh)} kWh per jaar`,
+      bron: `over ${getal(som.panden_met_opbrengst)} van de ${getal((p.panden || []).length)} panden`,
+    });
+  }
+  if (som.panden_zonder_waarde.length) {
+    regels.push({
+      label: 'Panden zonder dakoppervlak',
+      waarde: getal(som.panden_zonder_waarde.length),
+      bron: 'daarvoor rekenen wij geen vermogen en schatten wij er ook geen',
+    });
+  }
+
+  return {
+    soort: 'kenmerken',
+    kop: 'Wat er op uw daken kan',
+    regels,
+    voet:
+      `${som.waarom.charAt(0).toUpperCase()}${som.waarom.slice(1)} `
+      + (dubbelOpPand
+        ? `${getal(dubbelOpPand)} keer stonden twee adressen in hetzelfde pand; dat dak is één keer `
+          + 'geteld. '
+        : '')
+      + 'Het dakoppervlak komt uit uw eigen bestand en is niet door ons gemeten; '
+      + (kwh === null
+        ? 'de jaaropbrengst staat er niet, omdat die per pand bij de netbeheerder en de '
+          + 'zonnestralingskaart wordt opgehaald en niet uit een oppervlak volgt. '
+        : '')
+      + 'Een vermogen is geen plan: hoeveel er werkelijk op kan, blijkt per pand uit de '
+      + 'dakmeting en de aansluiting.',
+  };
 }
 
 /** De voorrangstabel. Alleen panden die RANGSCHIKBAAR zijn. */
@@ -300,6 +386,11 @@ export function portefeuilleModule(feiten) {
       ],
     },
     totalenBlok(p),
+    /* HET POTENTIEEL STAAT ACHTER DE TOTALEN EN VÓÓR DE VERDELINGEN. De totalen
+       zeggen hoeveel dak er is; dit blok zegt wat daarop kan. Dat is de volgorde
+       waarin een lezer de vraag stelt, en §8 staat het aanpassen van de
+       leesvolgorde uitdrukkelijk toe. */
+    potentieelBlok(p),
     ...verdelingenBlokken(p),
     voorrangBlok(p),
     /* DE NETZIJDE STAAT ACHTER DE VOORRANGSTABEL, met opzet: de lezer heeft dan

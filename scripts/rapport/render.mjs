@@ -31,6 +31,10 @@ import { WORTEL } from './engine.mjs';
 import { MODULESTATUS } from './modules.mjs';
 import { HERKOMST, RECHTEN } from './bronnen.mjs';
 import { gebruikteBronnen, sleutelVoor } from './licentiepoort.mjs';
+/* DE WITTE LIJST VAN DE FINANCIËLE UITGANG. Zie `klantregelHtml()`: dit is de
+   PRODUCTIEAANROEPER die `maakKlantregel()` niet had. */
+import { maakKlantregel } from './financieel/klantregel.mjs';
+import { laadPrijzen } from './financieel.mjs';
 
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -366,7 +370,95 @@ function isLangWoord(c) {
   return String(c || '').split(/\s+/).some((w) => w.length > LANG_WOORD);
 }
 
-function blokHtml(b, meetsleutel = null) {
+/* ============================================================================
+   HET BLOK MET EEN BEDRAG — EN DE WITTE LIJST ERVOOR
+   ----------------------------------------------------------------------------
+   DIT IS DE AANROEPER DIE `maakKlantregel()` NIET HAD. De lekpoort van
+   `financieel/lekpoort.mjs` is een ZWARTE lijst: zij weigert wat verboden is en
+   mist dus wat niemand heeft bedacht. `financieel/klantregel.mjs` legde de
+   sluitende helft ernaast — een WITTE lijst die alleen doorlaat wat op de lijst
+   staat — en die helft had geen productieaanroeper. Gemeten voor deze ronde:
+   `maakKlantregel` kwam buiten zijn eigen map en zijn eigen toetsen nergens
+   voor; de enige verwijzingen waren twee commentaarregels in cli.mjs.
+
+   DE JUISTE PLEK IS HIER EN NIET IN DE ROUTE, en dat staat in de koptekst van
+   `klantregel.mjs` zelf: "een WITTE lijst voor wat de klant ZIET". Wat de klant
+   ziet, is wat deze functie afdrukt. Een poort op de route bewaakt het
+   ANTWOORD; een poort hier bewaakt het DOCUMENT, en dat is het ding dat de deur
+   uit gaat.
+
+   WAT ER GEBEURT BIJ EEN TREFFER: `maakKlantregel()` GOOIT. Dat is met opzet
+   niet afgevangen. Een renderer die een onbekend veld stil weglaat, drukt een
+   bedrag af waarvan niemand weet welke velden er nog bij zaten; een renderer
+   die gooit, levert geen document. Een gebroken schrijfactie is herstelbaar,
+   een uitgeleverd lek niet.
+
+   DE PRIJSVERSIE KOMT MEE IN DE TEKST en niet alleen in het object. Dat is
+   naad 4 uit `financieel/index.mjs` en regel F5 van de lekpoort: "een bedrag in
+   het document draagt de prijsversie waarmee het is berekend". Een prijsversie
+   die alleen in het JSON staat, staat niet in het document.
+   ========================================================================== */
+function klantregelHtml(b, haalRegister, meetsleutel = null) {
+  /* DE WITTE LIJST, VÓÓR DE EERSTE TEKEN HTML. Gooit bij een veld dat er niet
+     op staat, bij een status die geen bedrag mag laten, bij een bedrag zonder
+     prijsversie en bij een goedkeuring zonder naam. */
+  const regel = maakKlantregel(b.regel || {}, {
+    register: haalRegister ? haalRegister() : null,
+    testcontext: b.testcontext === true,
+  });
+
+  const kop = b.kop ? `<h3>${esc(b.kop)}</h3>` : '';
+
+  if (!regel.toonbaar) {
+    /* EEN WEIGERING IS EEN UITKOMST EN GEEN LEGE PLEK. Zij draagt haar reden en
+       haar prijsversie — zonder die versie is niet te zien welke lijst niet
+       toereikend was. */
+    return `${kop}<div class="voorbehoud voorbehoud--weiger"><p>${esc(regel.waarom)}</p>`
+      + `<p class="verwijs">Prijsversie ${esc(regel.prijsversie)}${
+        regel.status ? ` · status ${esc(regel.status)}` : ''}</p>`
+      + (Array.isArray(regel.nodig) && regel.nodig.length
+        ? `<p class="verwijs">Hiervoor is nodig: ${esc(regel.nodig.join('; '))}</p>` : '')
+      + '</div>';
+  }
+
+  const bedrag = regel.bedrag != null
+    ? `${esc(regel.bedrag)}${regel.eenheid ? ` ${esc(regel.eenheid)}` : ''}`
+    : `${esc(regel.onder)} – ${esc(regel.boven)}${regel.eenheid ? ` ${esc(regel.eenheid)}` : ''}`;
+
+  /* De stappen in dezelfde opmaak als een gewone rekenstap: één component, geen
+     tweede opmaak voor hetzelfde soort inhoud. */
+  const stappen = (regel.stappen || []).map((s, j) => `<li class="${s.nadruk ? 'nadruk' : ''}"${
+    meetsleutel ? ` data-sectie="${esc(meetsleutel)}@${j}"` : ''
+  }><span class="wat">${esc(s.wat)}${s.bron ? `<span class="br">${esc(s.bron)}</span>` : ''}</span>`
+    + `<span class="get">${esc(s.getal ?? s.waarde)}</span></li>`).join('');
+
+  /* HET BEDRAG PER ONDERWERP, als eigen regels vóór de uitkomst. Een
+     investering van bijna een miljoen zonder uitsplitsing is een getal waarop
+     niemand kan antwoorden; met de drie onderwerpen eronder is zij een gesprek.
+     De som van deze regels IS de uitkomst — er zit geen opslag tussen. */
+  const perOnderwerp = Object.entries(regel.per_onderwerp || {})
+    .map(([wat, waarde], j) => `<li${
+      meetsleutel ? ` data-sectie="${esc(meetsleutel)}@o${j}"` : ''
+    }><span class="wat">${esc(wat)}</span><span class="get">${
+      typeof waarde === 'number' && Number.isFinite(waarde)
+        ? esc(`€ ${Math.round(waarde).toLocaleString('nl-NL')}`)
+        : esc(waarde)
+    }</span></li>`).join('');
+
+  const g = regel.goedkeuring || {};
+  return `${kop}<div class="reken"><ol>${stappen}${perOnderwerp}`
+    + `<li class="nadruk"><span class="wat">Uitkomst${
+      regel.herkomst ? `<span class="br">${esc(HERKOMSTLABEL[regel.herkomst] || regel.herkomst)}</span>` : ''
+    }</span><span class="get">${bedrag}</span></li></ol></div>`
+    + `<p class="voet-blok"${meetsleutel ? ` data-sectie="${esc(meetsleutel)}@voet"` : ''}>`
+    + `Berekend met prijsversie ${esc(regel.prijsversie)}, vastgesteld op ${esc(g.vastgesteld_op)} `
+    + `door ${esc(g.goedgekeurd_door)}${g.geldig_tot ? `, geldig tot ${esc(g.geldig_tot)}` : ''}. `
+    + `${regel.grondslag ? `${esc(regel.grondslag)} ` : ''}`
+    + `${regel.voorbehoud ? `${esc(regel.voorbehoud)}` : ''}</p>`;
+}
+
+function blokHtml(b, meetsleutel = null, haalRegister = null) {
+  if (b.soort === 'klantregel') return klantregelHtml(b, haalRegister, meetsleutel);
   if (b.soort === 'kenmerken') {
     return `${b.kop ? `<h3>${esc(b.kop)}</h3>` : ''}${regelsHtml(b.regels || [])}`;
   }
@@ -482,11 +574,33 @@ function legeStaatHtml(m) {
 }
 
 /** Een module of een DEEL van een module, als één sectie op een blad. */
-function moduleHtml(m, blokken = null, vervolg = false) {
+function moduleHtml(m, blokken = null, vervolg = false, haalRegister = null) {
   const b = blokken === null ? (m.blokken || []) : blokken;
-  return `<section>${moduleKop(m, vervolg)}${b.map((x) => blokHtml(x)).join('')}${
+  return `<section>${moduleKop(m, vervolg)}${b.map((x) => blokHtml(x, null, haalRegister)).join('')}${
     blokken === null || vervolg === false ? legeStaatHtml(m) : ''
   }</section>`;
+}
+
+/* ============================================================================
+   HET PRIJSREGISTER WORDT ÉÉN KEER PER DOCUMENT GELEZEN
+   ----------------------------------------------------------------------------
+   `maakKlantregel()` leest zonder opgaaf zelf het register, en `laadPrijzen()`
+   leest én valideert het bestand bij ELKE aanroep — er zit geen cache in. Een
+   document met tien bedragen zou dat bestand dus tien keer lezen en tien keer
+   valideren.
+
+   DEZE HOUDER LEEST LUI EN HOOGSTENS ÉÉN KEER. Een document zonder bedrag raakt
+   het register niet aan, en dat is geen optimalisatie maar een eis: op een
+   machine zonder prijsregister gooit `laadPrijzen()`, en een gebiedsrapportage
+   zonder één bedrag mag daar niet op stuklopen.
+   ========================================================================== */
+function maakRegisterhouder(opgegeven = null) {
+  let reg = opgegeven;
+  let geladen = opgegeven !== null && opgegeven !== undefined;
+  return () => {
+    if (!geladen) { reg = laadPrijzen(); geladen = true; }
+    return reg;
+  };
 }
 
 /* ---------------------------------------------------------------- bladen
@@ -1143,7 +1257,11 @@ export function meetHtml(rapport, opties = {}) {
      kernrapport niet voor. Zonder deze parameter viel de bladvuller voor de
      bijlage terug op de schatting; gemeten gevolg: de opmaak telde 5 bladen
      en de PDF werd er 7. */
-  const secties = sectiesVoor(rapport, { bijlage: opties.bijlage === true });
+  const secties = sectiesVoor(rapport, opties);
+  /* DEZELFDE REGISTERHOUDER ALS IN DE RENDERPAS. Een klantregel die in de
+     meetpas zou wegvallen, wordt in de renderpas niet gemeten en valt dan terug
+     op de schatting — en dat is precies het blok waar een getal in staat. */
+  const haalRegister = maakRegisterhouder(opties.register ?? null);
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>meting</title>
 <style>${stijl(fontRegels())}
 /* de bladcontainer wordt één doorlopende kolom met dezelfde binnenbreedte */
@@ -1176,7 +1294,7 @@ export function meetHtml(rapport, opties = {}) {
 </style></head><body><div class="blad">
 ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
     (m.blokken || []).map((b, i) => `<div data-sectie="${esc(m.sleutel)}#${i}">${
-      blokHtml(b, `${m.sleutel}#${i}`)}</div>`).join('')
+      blokHtml(b, `${m.sleutel}#${i}`, haalRegister)}</div>`).join('')
   }${legeStaatHtml(m)}</div>`).join('')}
 </div></body></html>`;
 }
@@ -1197,6 +1315,143 @@ ${secties.map((m) => `<div data-sectie="${esc(m.sleutel)}">${moduleKop(m)}${
 
    Een module levert haar bijlagedeel in het veld `bijlage`. Heeft zij dat
    niet, dan heeft zij niets apart te bieden en staat alles in de kern. */
+
+/* ============================================================================
+   VIER DOCUMENTSOORTEN, ÉÉN RENDERER — §1 VERBIEDT DE TWEEDE
+   ----------------------------------------------------------------------------
+   HET GEMETEN GAT (G-1259d19d): er was geen rapportagedocument voor niveau 2 en
+   niveau 3. `businesscase()` had één productie-aanroeper — de interne route —
+   en die levert JSON. Het woord `businesscase` kwam in dit bestand nul keer
+   voor, en in `uitvoer/voorbeelden-ronde3/` stond geen enkel niveau-2- of
+   niveau-3-document. §3 noemt niveau 3 letterlijk "de technische en financiële
+   businesscase"; zonder document is er niets om aan een klant te geven.
+
+   HET TWEEDE GAT (G-2a00ccd8) IS HETZELFDE GAT, ÉÉN SCHAKEL VERDER: er werd
+   geen offertedocument gerenderd. `naarOfferteregels()` levert regels, de
+   offerteroute levert JSON, en §26 vraagt offerte-integratie.
+
+   WAAROM DIT GEEN NIEUWE RENDERER IS. §1: *"Geen nieuwe componenten wanneer
+   bestaande componenten kunnen worden hergebruikt."* De bladvuller, de
+   printstijl, de fonts, de voetregel, de bladkeuring en de PDF-poort staan hier
+   al en werken. Wat een niveau-2-, niveau-3- of offertedocument NODIG had, was
+   geen tweede renderer maar drie dingen:
+
+     1. EEN EIGEN OMSLAG. De vlag en de ondertitel van het titelblad zeggen wat
+        voor document dit is. Dat stond hier als `alsBijlage ? 'Technische
+        bijlage' : rapport.typelabel` — een tweedeling die geen plaats had voor
+        een derde soort.
+     2. EEN BLOKSOORT VOOR EEN BEDRAG. Zie `klantregelHtml()`.
+     3. EEN SAMENSTELLER die van een businesscase- of offerte-uitkomst modules
+        maakt. Die staat in `niveaudocument.mjs` en niet hier: dit bestand maakt
+        HTML van modules en kent geen domein.
+
+   DE SOORT ZIT IN DE OPTIES EN NIET IN HET RAPPORTOBJECT, en dat is geen smaak.
+   Hetzelfde rapportobject levert een kernrapport EN een technische bijlage; de
+   soort is dus een eigenschap van de RENDERGANG en niet van het rapport.
+
+   `bijlage: true` BLIJFT WERKEN. Elke bestaande aanroeper — cli.mjs, de
+   bijlagepas, de meetpas — houdt zijn antwoord: de oude vlag is de korte weg
+   naar `soort: BIJLAGE`. Twee aanroepers die hetzelfde document op twee namen
+   vragen, zou precies de dubbeling zijn die §1 verbiedt.
+   ========================================================================== */
+export const DOCUMENTSOORT = Object.freeze({
+  RAPPORT: 'RAPPORT',
+  BIJLAGE: 'BIJLAGE',
+  /* Niveau 2 — de individuele energieanalyse van §3. */
+  NIVEAU2: 'NIVEAU2',
+  /* Niveau 3 — de technische en financiële businesscase van §3. */
+  BUSINESSCASE: 'BUSINESSCASE',
+  /* De offerte van §26, met de twee goedkeuringen op het blad. */
+  OFFERTE: 'OFFERTE',
+});
+
+/**
+ * De vlag en de ondertitel per documentsoort.
+ *
+ * `vlag: null` betekent: neem het typelabel van het rapport. Dat is wat een
+ * kernrapport altijd deed en wat het blijft doen.
+ */
+export const DOCUMENTOMSLAG = Object.freeze({
+  [DOCUMENTSOORT.RAPPORT]: Object.freeze({ vlag: null, onder: null }),
+  [DOCUMENTSOORT.BIJLAGE]: Object.freeze({
+    vlag: 'Technische bijlage',
+    onder: 'Technische bijlage bij',
+  }),
+  [DOCUMENTSOORT.NIVEAU2]: Object.freeze({
+    vlag: 'Individuele energieanalyse',
+    onder: 'Individuele energieanalyse bij',
+  }),
+  [DOCUMENTSOORT.BUSINESSCASE]: Object.freeze({
+    vlag: 'Technische en financiële businesscase',
+    onder: 'Technische en financiële businesscase bij',
+  }),
+  [DOCUMENTSOORT.OFFERTE]: Object.freeze({
+    vlag: 'Offerte',
+    onder: 'Offerte bij',
+  }),
+});
+
+/* ============================================================================
+   DE LEADALINEA PER SOORT — EN WAAROM ÉÉN TEKST HIER EEN ONWAARHEID WAS
+   ----------------------------------------------------------------------------
+   Op het eerste inhoudsblad stond ÉÉN vaste alinea: *"Deze rapportage is
+   opgemaakt zonder dat u verbruiksgegevens hoefde aan te leveren."* Dat is waar
+   voor niveau 1 en het is de belofte van dat document.
+
+   VOOR NIVEAU 2 EN NIVEAU 3 IS HET HET TEGENOVERGESTELDE VAN WAAR. Die twee
+   documenten bestaan juist omdát de aanvrager zijn jaarnota, zijn kwartierdata
+   en zijn aansluitgegevens heeft aangeleverd; §3 noemt dat letterlijk hun
+   grondslag. Dezelfde alinea daar afdrukken zou in een klantdocument een
+   bewering zetten die het document zelf weerlegt — en bij een OFFERTE zou zij
+   de twee goedkeuringen die eronder staan tegenspreken.
+
+   HET VOORSCHOT VERANDERT NIET. `voorschotVan()` reserveert 24 mm voor deze
+   alinea; de vier teksten hieronder zijn met opzet van dezelfde orde van lengte
+   zodat de bladvuller zijn marge houdt.
+   ========================================================================== */
+const LEAD = Object.freeze({
+  [DOCUMENTSOORT.RAPPORT]: 'Deze rapportage is opgemaakt <strong>zonder dat u verbruiksgegevens '
+    + 'hoefde aan te leveren</strong>. Alles hieronder komt uit openbare registers, met de bron en '
+    + 'de herkomst per gegeven. Waar een gegeven ontbreekt, staat dat er — wij vullen het niet in '
+    + 'met een schatting.',
+  [DOCUMENTSOORT.BIJLAGE]: 'Deze rapportage is opgemaakt <strong>zonder dat u verbruiksgegevens '
+    + 'hoefde aan te leveren</strong>. Alles hieronder komt uit openbare registers, met de bron en '
+    + 'de herkomst per gegeven. Waar een gegeven ontbreekt, staat dat er — wij vullen het niet in '
+    + 'met een schatting.',
+  [DOCUMENTSOORT.NIVEAU2]: 'Deze analyse rust op <strong>de gegevens die u zelf hebt '
+    + 'aangeleverd</strong>, naast de openbare registers uit de eerste rapportage. Bij elk gegeven '
+    + 'staat of het van u komt of van ons. Wat u niet hebt aangeleverd, staat er als ontbrekend — '
+    + 'wij vullen het niet in met een schatting.',
+  [DOCUMENTSOORT.BUSINESSCASE]: 'Deze businesscase rust op <strong>de gegevens die u zelf hebt '
+    + 'aangeleverd</strong> en op vastgestelde prijzen en rekenparameters. Bij elk bedrag staat de '
+    + 'prijsversie waarmee het is berekend en wie die versie heeft vastgesteld. Een bedrag dat niet '
+    + 'is vastgesteld, staat er niet — ook niet als nul.',
+  [DOCUMENTSOORT.OFFERTE]: 'Deze offerte rust op de businesscase over dit object en op '
+    + '<strong>vastgestelde prijzen</strong>. Elke regel draagt haar hoeveelheid, haar prijs per '
+    + 'eenheid en de grond waarop die hoeveelheid is bepaald. Wat niet is opgenomen, staat apart '
+    + 'vermeld met de reden — zodat niemand het als inbegrepen leest.',
+});
+
+/**
+ * Welke soort document deze rendergang maakt.
+ *
+ * Drietallig in de zin dat een ONBEKENDE soort geen stille terugval krijgt: hij
+ * gooit. Een document dat onder de verkeerde vlag uitgaat, is een document dat
+ * iets anders belooft dan het is, en dat is bij een offerte duurder dan een
+ * gebroken rendergang.
+ */
+export function documentsoortVan(opties = {}) {
+  if (opties.soort) {
+    if (!DOCUMENTOMSLAG[opties.soort]) {
+      throw new TypeError(
+        `renderHtml(): '${opties.soort}' is geen documentsoort. Bekend: ${
+          Object.keys(DOCUMENTOMSLAG).join(', ')}.`,
+      );
+    }
+    return opties.soort;
+  }
+  return opties.bijlage === true ? DOCUMENTSOORT.BIJLAGE : DOCUMENTSOORT.RAPPORT;
+}
 
 /**
  * De secties van het KERNRAPPORT.
@@ -1266,8 +1521,16 @@ export const heeftBijlage = (rapport) => bijlageSecties(rapport).length > 0;
  * Zij is geëxporteerd omdat de bladplanning buiten de HTML-bouw te meten moet
  * zijn; zie `bladplanVoor()`.
  */
-export function sectiesVoor(rapport, { bijlage = false } = {}) {
-  return bijlage
+export function sectiesVoor(rapport, opties = {}) {
+  /* DE SOORT BESLIST OVER DE SECTIES, NIET ALLEEN OVER DE OMSLAG. Een
+     businesscase- of offertedocument draagt zijn eigen modules — die staan al in
+     `rapport.modules` omdat `niveaudocument.mjs` ze daar heeft neergezet — en
+     volgt daarmee dezelfde kern/bijlage-scheiding als een rapportage. Een
+     tweede sectiekeuze ernaast zou betekenen dat de MEETpas en de RENDERpas
+     langs verschillende wegen tot hun lijst komen, en dat is precies het
+     meetgat dat deze functie moest sluiten. */
+  const soort = documentsoortVan(opties);
+  return soort === DOCUMENTSOORT.BIJLAGE
     ? [...bijlageSecties(rapport), ...colofonSecties(rapport)]
     /* De KERN krijgt de verkorte verantwoording: alleen de verplichte
        bronvermeldingen. De volledige staat in de bijlage, waar hij al stond —
@@ -1299,8 +1562,8 @@ export const voorschotVan = (rapport) => (rapport.synthetisch ? 26 : 0) + 24;
  * dezelfde gemeten tabel als de indeling, dus de drie getallen horen bij
  * elkaar.
  */
-export function bladplanVoor(rapport, { gemeten = null, bijlage = false } = {}) {
-  const secties = sectiesVoor(rapport, { bijlage });
+export function bladplanVoor(rapport, { gemeten = null, bijlage = false, soort = null } = {}) {
+  const secties = sectiesVoor(rapport, soort ? { soort } : { bijlage });
   const voorschot = voorschotVan(rapport);
   const bladen = bladenVoor(secties, voorschot, gemeten);
 
@@ -1391,8 +1654,12 @@ export function renderHtml(rapport, opties = {}) {
      hij over naar een negende pagina zonder voetregel. */
   /* HET KERNRAPPORT laat de bijlageblokken weg; `--bijlage` rendert alleen
      die blokken, met hun eigen voorblad en dezelfde verantwoording. */
-  const alsBijlage = opties.bijlage === true;
-  const secties = sectiesVoor(rapport, { bijlage: alsBijlage });
+  const soort = documentsoortVan(opties);
+  const alsBijlage = soort === DOCUMENTSOORT.BIJLAGE;
+  /* HET PRIJSREGISTER LUI, EN HOOGSTENS ÉÉN KEER PER DOCUMENT. Zie
+     `maakRegisterhouder()`. Een document zonder bedrag raakt het niet aan. */
+  const haalRegister = maakRegisterhouder(opties.register ?? null);
+  const secties = sectiesVoor(rapport, { soort });
   const voorschot = voorschotVan(rapport); // testmarkering + inleiding
   /* Een rapportage zonder houdbaarheidsdatum wordt over een jaar nog
      voorgehouden als actueel. De registers veranderen; dit document niet. */
@@ -1409,13 +1676,14 @@ export function renderHtml(rapport, opties = {}) {
        synthetisch. Het is bedoeld voor beoordeling van de rapportagevorm en is geen advies aan een eigenaar.</div>`
     : '';
 
-  /* De bijlage draagt dezelfde omslag met een ANDERE vlag en ondertitel, en
-     hetzelfde rapportnummer. Dat laatste is belangrijk: zo is achteraf vast
-     te stellen dat kern en bijlage bij elkaar horen en uit dezelfde
-     momentopname komen. */
-  const vlagTekst = alsBijlage ? 'Technische bijlage' : rapport.typelabel;
-  const onderTekst = alsBijlage
-    ? `Technische bijlage bij ${rapport.titel} · ${rapport.ondertitel}`
+  /* De bijlage, de businesscase en de offerte dragen dezelfde omslag met een
+     ANDERE vlag en ondertitel, en hetzelfde rapportnummer. Dat laatste is
+     belangrijk: zo is achteraf vast te stellen dat de documenten bij elkaar
+     horen en uit dezelfde momentopname komen. */
+  const omslag = DOCUMENTOMSLAG[soort];
+  const vlagTekst = omslag.vlag || rapport.typelabel;
+  const onderTekst = omslag.onder
+    ? `${omslag.onder} ${rapport.titel} · ${rapport.ondertitel}`
     : rapport.ondertitel;
 
   const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8">
@@ -1440,8 +1708,8 @@ export function renderHtml(rapport, opties = {}) {
 
 ${bladen.map((groep, i) => `<div class="blad">
   ${i === 0 ? synthBlok : ''}
-  ${i === 0 ? `<p class="lead">Deze rapportage is opgemaakt <strong>zonder dat u verbruiksgegevens hoefde aan te leveren</strong>. Alles hieronder komt uit openbare registers, met de bron en de herkomst per gegeven. Waar een gegeven ontbreekt, staat dat er — wij vullen het niet in met een schatting.</p>` : ''}
-  ${groep.map((x) => moduleHtml(x.module, x.blokken, x.vervolg)).join('')}
+  ${i === 0 ? `<p class="lead">${LEAD[soort]}</p>` : ''}
+  ${groep.map((x) => moduleHtml(x.module, x.blokken, x.vervolg, haalRegister)).join('')}
   ${voet(i + 2)}
 </div>`).join('')}
 </body></html>`;

@@ -79,6 +79,35 @@ export const KLANTVELDEN = Object.freeze([
   'boven',
   'stappen',             // de navolgbare opbouw van een PUBLIEKE uitkomst
   'posten',              // de gebruikte prijspostsleutels (publieke posten)
+  /* ==========================================================================
+     `per_onderwerp` — ERBIJ GEZET OP 6 DECEMBER 2026, EN DAT IS EEN BESLUIT
+     --------------------------------------------------------------------------
+     Deze lijst is pas iets waard als zij groeit wanneer de uitkomst groeit, en
+     dat is nu voor het eerst gebeurd met een PRODUCTIEaanroeper erbij:
+     `render.mjs · klantregelHtml()` rendert een klantregel, en de eerste
+     businesscase die daardoor langs deze deur kwam, werd GEWEIGERD op het veld
+     `per_onderwerp`. Dat is precies waarvoor de witte lijst bestaat — en het
+     antwoord is hier het veld TOELATEN en niet de controle omzeilen.
+
+     WAT ER IN STAAT, GEMETEN en niet aangenomen: `uitkomst()` in
+     financieel.mjs zet het veld op dezelfde plek als `stappen` en `posten`, en
+     het draagt het bedrag per ONDERWERP van §8 — gemeten op een opstelling van
+     900 kWp zon, 500 kWh batterij en een EMS:
+
+       {"PV-dimensionering": 900000, "Batterijdimensionering": 200000,
+        "EMS-functionaliteit": 12000}
+
+     Drie publieke bedragen onder drie onderwerpsnamen, en samen het bedrag dat
+     in `bedrag` staat. Dat is de uitsplitsing die een klant vraagt bij een
+     investering van bijna een miljoen, en zij is navolgbaar: de som is het
+     totaal.
+
+     WAT DE DEUR DICHTHOUDT: de SLEUTELS van dit object zijn geen veldnamen van
+     de witte lijst, dus zij worden hier niet getoetst — maar `controleerLek()`
+     onderaan deze functie loopt diep en vindt een interne postnaam waar hij ook
+     staat. Een onderwerp dat 'brutomarge' zou heten, komt dus alsnog niet door.
+     ====================================================================== */
+  'per_onderwerp',
   'voorbehoud',
   'grondslag',
   'markering',

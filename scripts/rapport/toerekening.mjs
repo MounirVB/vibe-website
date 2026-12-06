@@ -206,7 +206,19 @@ function besluitstap({ rol, rolInfo, beschiktOverDak, dakElders, meerEigenaren }
   return null;
 }
 
-function potentieel({ magToerekenen, aan, waarom, panden = [], panden_met_besluit = [], besluit = null }) {
+/**
+ * De potentieelkop: waaraan, over welke panden, en of er gesommeerd wordt.
+ *
+ * GEËXPORTEERD, en dat is geen vooruitziendheid maar een gemeten noodzaak.
+ * `somPotentieel()` hieronder leest uitsluitend dit object, en een aanroeper die
+ * de vorm met de hand nabouwt, bouwt een TWEEDE vorm naast deze — precies de
+ * dubbeling waar G-bba68675 over gaat. Wie wil sommeren over een verzameling
+ * die niet uit `bepaalToerekening()` komt (de objectlijst van een portefeuille
+ * bijvoorbeeld), bouwt zijn kop dus HIER en niet zelf.
+ */
+export function maakPotentieel({
+  magToerekenen, aan, waarom, panden = [], panden_met_besluit = [], besluit = null,
+}) {
   return {
     magToerekenen, aan, waarom,
     panden,
@@ -215,6 +227,8 @@ function potentieel({ magToerekenen, aan, waarom, panden = [], panden_met_beslui
     besluit,
   };
 }
+
+const potentieel = maakPotentieel;
 
 /* ----------------------------------------------------------------- de beslissing */
 
@@ -711,6 +725,24 @@ export function somPotentieel(toerekening, perPand) {
   const zonder = [];
   let kwp = 0;
   let kwh = 0;
+  /* ========================================================================
+     TWEE TELLERS, OMDAT NUL EN NIET-GEMETEN NIET HETZELFDE ZIJN
+     ------------------------------------------------------------------------
+     GEMETEN BIJ HET AANSLUITEN VAN DE PORTEFEUILLEWEG (G-bba68675, 6 december
+     2026): over twee panden met elk een dakoppervlak maar ZONDER specifieke
+     opbrengst gaf deze functie `kwp: 1828.4` en `kwh: 0`. Het vermogen was
+     juist; de nul was een verzinsel. `rekenZonOpTotaal()` levert zonder
+     PVGIS-opbrengst status GEEN_OPBRENGST en `kwh_getoond: null`, en die drie
+     nullen werden hier bij nul opgeteld en als nul afgedrukt — "deze
+     portefeuille levert 0 kWh per jaar" op panden met samen 1.828 kWp.
+
+     DAT GEBREK BESTOND AL EN WAS NIET TE MERKEN, want deze functie had geen
+     productie-aanroeper. Vandaar twee tellers: `kwh` blijft null zolang geen
+     enkel pand een opbrengst leverde, en wordt een getal zodra er één is. Het
+     getal zelf is niet veranderd.
+     ==================================================================== */
+  let kwpGeteld = 0;
+  let kwhGeteld = 0;
   for (const id of p.panden) {
     const w = lees(id);
     const vKwp = getalOf(w?.kwp);
@@ -719,8 +751,8 @@ export function somPotentieel(toerekening, perPand) {
        negatieve E_y leverde in fase 1 een negatieve jaaropbrengst in een
        klantdocument, met EINDOORDEEL PASS. */
     if ((vKwp === null || vKwp < 0) && (vKwh === null || vKwh < 0)) { zonder.push(id); continue; }
-    if (vKwp !== null && vKwp >= 0) kwp += vKwp;
-    if (vKwh !== null && vKwh >= 0) kwh += vKwh;
+    if (vKwp !== null && vKwp >= 0) { kwp += vKwp; kwpGeteld += 1; }
+    if (vKwh !== null && vKwh >= 0) { kwh += vKwh; kwhGeteld += 1; }
     meegeteld.push(id);
   }
 
@@ -735,9 +767,14 @@ export function somPotentieel(toerekening, perPand) {
     /* Afronden NA het optellen. Gemeten in node 24: 100,9 + 30 + 12,3 geeft in
        binaire floats 143,20000000000002. Zonder deze afronding komt dat getal
        zo in een rapport te staan. */
-    kwp: meegeteld.length ? Math.round(kwp * 10) / 10 : null,
-    kwh: meegeteld.length ? Math.round(kwh) : null,
+    kwp: kwpGeteld ? Math.round(kwp * 10) / 10 : null,
+    kwh: kwhGeteld ? Math.round(kwh) : null,
     panden_meegeteld: meegeteld,
+    /* HOEVEEL PANDEN ER ACHTER ELK VAN DE TWEE GETALLEN ZITTEN. Zonder deze
+       twee is `kwp: 1828.4` naast `kwh: null` niet te verklaren, en is ook niet
+       te zien dat een vermogen over MEER panden gaat dan de opbrengst. */
+    panden_met_vermogen: kwpGeteld,
+    panden_met_opbrengst: kwhGeteld,
     panden_zonder_waarde: zonder,
     genegeerd,
     waarom: meegeteld.length

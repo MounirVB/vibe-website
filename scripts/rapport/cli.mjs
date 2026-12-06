@@ -6,6 +6,7 @@
    node scripts/rapport/cli.mjs --type gebied --gemeente Arnhem
    node scripts/rapport/cli.mjs --voorbeelden            # de voorbeeldenset van §33
    node scripts/rapport/cli.mjs --niveauovergangen       # §33: één object op drie niveaus
+   node scripts/rapport/cli.mjs --niveaudocumenten       # het DOCUMENT van niveau 2 en 3
    node scripts/rapport/cli.mjs --uit <momentopname.json>  # herbouw, zonder netwerk
 
    Vlaggen: --map <uit>  --geen-pdf  --zonder <module,module>  --synthetisch
@@ -15,8 +16,13 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { maakRapport, uitMomentopname, bouwContext, WORTEL } from './engine.mjs';
 import {
-  renderHtml, meetHtml, heeftBijlage, bladplanVoor, BLADVULLER_BUDGET_MM,
+  renderHtml, meetHtml, heeftBijlage, bladplanVoor, BLADVULLER_BUDGET_MM, DOCUMENTSOORT,
 } from './render.mjs';
+/* DE DOCUMENTEN VAN NIVEAU 2 EN NIVEAU 3 — G-1259d19d. De samensteller staat in
+   een eigen bestand omdat deze CLI geen domein hoort te kennen; wat hier staat
+   is de aanroep en de poortenorde. */
+import { businesscase } from './businesscase.mjs';
+import { niveau2Document, businesscaseDocument } from './niveaudocument.mjs';
 import { BLADVLAK_BUDGET_MM } from './bladkeuring.mjs';
 import { bandhaalbaarheid } from './contracten.mjs';
 import { meetSectiehoogtes } from './meet.mjs';
@@ -704,6 +710,101 @@ async function een(aanvraag, bestandRuw, map, opties, niveau2 = null) {
   return r;
 }
 
+/* ============================================================================
+   DE DOCUMENTEN VAN NIVEAU 2 EN NIVEAU 3 — DEZELFDE POORTEN, DEZELFDE ORDE
+   ----------------------------------------------------------------------------
+   `een()` hierboven maakt een rapport uit een AANVRAAG. Deze functie legt een
+   AL SAMENGESTELD document vast: een niveau-2-, niveau-3- of offertedocument uit
+   `niveaudocument.mjs`. De rest is identiek en met opzet identiek:
+
+     1. de browsermeting (twee passen, zoals het kernrapport);
+     2. `toetsLek()` VÓÓR de eerste wegschrijving — NAAD 1, en voor een
+        businesscase geldt die naad zwaarder dan voor een rapportage, want hier
+        gaan bedragen de deur uit;
+     3. schrijven;
+     4. de taalpoort en de licentiepoort erna;
+     5. de PDF met zijn bladpoort.
+
+   WAAROM DIT EEN TWEEDE FUNCTIE IS EN GEEN PARAMETER OP `een()`. Die functie
+   draagt de drie ankers die `financieel/test/naden.test.mjs` op NAAD 1 pint
+   (`writeFileSync(htmlPad, html)`, de bijlage, en de JSON-regel) en meet hun
+   ONDERLINGE ORDE met `indexOf` — de eerste treffer. Een herschikking van
+   `een()` om er een document in te kunnen schuiven, verplaatst die ankers en
+   laat een poort vallen op een refactor in plaats van op een lek. De
+   variabelenamen hieronder zijn daarom bewust ANDERS (`docHtmlPad`, `docLek`),
+   zodat de ankers van NAAD 1 naar één plaats blijven wijzen.
+
+   GEEN BANDMETING. §8 geeft paginadoelen voor zes RAPPORTAGEsoorten en noemt
+   een businesscase of een offerte niet; `bandhaalbaarheid()` wordt hier dus niet
+   aangeroepen. Het BLADPLAN wel — dat is een meting en geen streefwaarde.
+   ========================================================================== */
+async function legDocumentVast(doc, bestandRuw, map, opties, soort, { register = null } = {}) {
+  const bestand = veiligeNaam(bestandRuw);
+
+  let gemeten = null;
+  if (!opties.geenPdf) {
+    try { gemeten = await meetSectiehoogtes(meetHtml(doc, { soort, register })); }
+    catch (e) { process.stderr.write(`(meting mislukt, schatting gebruikt: ${e.message}) `); }
+  }
+
+  const uit = renderHtml(doc, { metTelling: true, gemeten, soort, register });
+  mkdirSync(map, { recursive: true });
+  const docHtmlPad = join(map, `${bestand}.html`);
+
+  /* NAAD 1, hier opnieuw: de lekpoort VÓÓR de eerste schrijfactie. */
+  const docJson = JSON.stringify(doc, null, 2);
+  const docLek = toetsLek({ rapport: doc, html: uit.html, json: docJson, naam: bestand });
+  if ((docLek.bevindingen || []).length) {
+    return {
+      bestand, status: 'GEWEIGERD_LEKPOORT',
+      lekbevindingen: docLek.bevindingen,
+      fout: `de lekpoort vond ${docLek.bevindingen.length} bevinding(en); er is niets weggeschreven`,
+    };
+  }
+  writeFileSync(docHtmlPad, uit.html);
+  writeFileSync(join(map, `${bestand}.json`), docJson);
+
+  const t = toets(doc, [platteTekstUit(uit.html)]);
+  const lic = toetsLicenties(doc, uit.html);
+  const plan = bladplanVoor(doc, { gemeten, soort });
+
+  const r = {
+    bestand,
+    type: doc.vastgoedtype || null,
+    documentsoort: soort,
+    status: doc.status,
+    bladplan: {
+      bladen: plan.bladen, inhoudMm: plan.inhoudMm, witMm: plan.witMm,
+      splitsprijsMm: plan.splitsprijsMm, verspildMm: plan.verspildMm, budgetMm: plan.budgetMm,
+    },
+    /* GEEN BAND: §8 noemt voor deze documentsoorten geen paginadoel. `null` is
+       hier NIET GEMETEN en nooit "gehaald". */
+    band: null,
+    licentiepoort: lic.ok ? `PASS (${lic.bronnen.length} bronnen)` : `FAIL — ${lic.bevindingen.length} bevinding(en)`,
+    licentiebevindingen: lic.bevindingen,
+    lekpoort: (docLek.bevindingen || []).length
+      ? `FAIL — ${docLek.bevindingen.length} bevinding(en)`
+      : `PASS (${docLek.getoetst?.zones ?? 0} zones)`,
+    lekbevindingen: docLek.bevindingen || [],
+    dataversie: doc.dataversie,
+    modules: (doc.modules || []).map((m) => `${m.sleutel}=${m.status}`),
+    taalpoorten: t.ok ? `PASS (${t.getoetst} tekstdelen)` : `FAIL — ${t.bevindingen.map((b) => b.code).join(', ')}`,
+    bevindingen: t.bevindingen,
+    html: docHtmlPad,
+    prijsstaat: doc.financieel_klant?.goedkeuring?.staat || null,
+  };
+
+  if (!opties.geenPdf) {
+    const pdfPad = join(map, `${bestand}.pdf`);
+    const { meting, bevindingen } = await naarPdf(resolve(docHtmlPad), resolve(pdfPad), { verwachteBladen: uit.bladen });
+    r.pdf = pdfPad;
+    r.pdfmeting = meting;
+    r.pdfbevindingen = bevindingen;
+    r.bladen = uit.bladen;
+  }
+  return r;
+}
+
 async function hoofd() {
   const map = resolve(String(vlag('map', join(WORTEL, 'uitvoer', 'rapporten'))));
   const opties = { geenPdf: heeft('geen-pdf') };
@@ -721,6 +822,114 @@ async function hoofd() {
     writeFileSync(p, html);
     console.log(`herbouwd uit momentopname · dataversie ${rapport.dataversie} · ${p}`);
     return;
+  }
+
+  /* ==========================================================================
+     `--niveaudocumenten` — HET DOCUMENT VAN NIVEAU 2 EN NIVEAU 3
+     --------------------------------------------------------------------------
+     G-1259d19d: er was geen rapportagedocument voor niveau 2 en niveau 3.
+     `--niveauovergangen` hierboven maakt drie NIVEAU-1-rapportages over één
+     object met per stap een groter gegevenspakket — dat is de OVERGANG. Wat
+     ontbrak is het document dat bij niveau 2 en 3 zelf hoort: de individuele
+     energieanalyse en de businesscase.
+
+     DEZELFDE GEGEVENS, DEZELFDE AANVRAAG. Deze route gebruikt het pakket van
+     stap 3 uit `NIVEAUOVERGANGEN` en bouwt daar `businesscase()` op; de twee
+     documenten komen uit `niveaudocument.mjs` en gaan door `legDocumentVast()`,
+     dat dezelfde poorten in dezelfde orde draait als een kernrapport.
+
+     WAT ER MET HET ECHTE PRIJSREGISTER UITKOMT, en dat is geen tekortkoming
+     maar de regel van §3: het register draagt geen `goedkeuring` op de wortel,
+     dus levert `rekenMetGoedkeuring()` weigeringen en staat er in de
+     businesscase GEEN bedrag — met de reden en de prijsversie erbij. De
+     technische dimensionering staat er volledig in. Zodra de directie de
+     prijslijst vaststelt, draagt hetzelfde document de bedragen.
+
+     GEEN OFFERTEDOCUMENT LANGS DEZE WEG. Een offerte vraagt een CRM-deal en
+     twee menselijke goedkeuringen met naam; die verzinnen om een voorbeeld te
+     kunnen maken zou precies het verzinsel zijn dat §3 verbiedt.
+     `offertedocument()` is er en wordt in
+     `scripts/rapport/test/niveaudocument.test.mjs` end-to-end gerenderd met
+     uitdrukkelijk SYNTHETISCHE namen en prijzen.
+     ====================================================================== */
+  if (heeft('niveaudocumenten')) {
+    const stap = NIVEAUOVERGANGEN.stappen[NIVEAUOVERGANGEN.stappen.length - 1];
+    const { rapport } = await maakRapport(NIVEAUOVERGANGEN.aanvraag, {
+      momentopnameMap: join(map, 'momentopnamen'), niveau2: stap.niveau2,
+    });
+    if (rapport.status !== 'GEREED') {
+      console.error(`het basisrapport kwam niet GEREED: ${rapport.waarom}`);
+      process.exit(2);
+    }
+    const bc = businesscase({ rapport, gegevens: stap.niveau2, op: rapport.generatiedatum });
+    if (!bc.ok) {
+      console.error(`er is geen bruikbare businesscase: ${bc.waarom}`);
+      process.exit(2);
+    }
+
+    /* ======================================================================
+       EIGEN NAMEN, EN DAT IS GEEN SMAAK MAAR EEN GEMETEN NOODZAAK
+       ----------------------------------------------------------------------
+       `scripts/rapport/test/lekpoortnaad.test.mjs` en
+       `financieel/test/naden.test.mjs` zoeken de exitcodefilter van de
+       voorbeeldenlus met een EERSTE-TREFFER-patroon op haar brontekst. Een
+       tweede lus hierboven met dezelfde variabelenamen neemt dat anker over,
+       en dan meet de poort de verkeerde filter. Gemeten op 6 december 2026:
+       beide toetsen vielen daar twee keer op om.
+
+       DE TWEEDE KEER WAS DEZE TOELICHTING ZELF. Nadat de namen waren
+       veranderd, viel de toets opnieuw om — op een regel met het anker
+       VOLUIT IN DIT COMMENTAAR. Dat is de val die in deze repository op
+       `zonderCommentaar()` staat, maar dan van de andere kant: niet een poort
+       die zijn eigen beschrijving leest, maar een beschrijving die iemand
+       anders zijn poort laat mislezen. Het anker staat hier daarom niet meer
+       letterlijk.
+
+       De namen hieronder zijn eigen; de poortlogica is dezelfde.
+       ================================================================== */
+    const documentuitslagen = [];
+    for (const [maker, naam, soort] of [
+      [niveau2Document, '26-niveau2-individuele-energieanalyse', DOCUMENTSOORT.NIVEAU2],
+      [businesscaseDocument, '27-niveau3-businesscase', DOCUMENTSOORT.BUSINESSCASE],
+    ]) {
+      process.stderr.write(`· ${naam} … `);
+      const doc = maker(rapport, bc, { op: rapport.generatiedatum });
+      if (!doc.ok) {
+        console.error(`\n${naam}: ${doc.waarom}`);
+        process.exit(2);
+      }
+      documentuitslagen.push(await legDocumentVast(doc, naam, map, opties, soort));
+      process.stderr.write('klaar\n');
+    }
+
+    console.log('');
+    console.log('NIVEAUDOCUMENTEN — niveau 2 en niveau 3 over één object');
+    for (const u of documentuitslagen) {
+      console.log(`  ${u.bestand}`);
+      /* EEN GEWEIGERD DOCUMENT HEEFT GEEN BLADPLAN. Die uitslag draagt `fout`
+         en `lekbevindingen` en verder niets — hem als een geslaagde uitslag
+         afdrukken levert een leesfout op een echte weigering. */
+      if (u.fout) {
+        console.log(`      ${u.status}: ${u.fout}`);
+        for (const b of (u.lekbevindingen || []).slice(0, 6)) {
+          console.log(`      ${b.code} op ${b.waar}: ${String(b.waarom || b.wat || '').slice(0, 160)}`);
+        }
+        continue;
+      }
+      console.log(`      documentsoort ${u.documentsoort} · ${u.bladen ?? u.bladplan.bladen} bladen · nummer ${u.dataversie}`);
+      console.log(`      taalpoorten ${u.taalpoorten} · licentiepoort ${u.licentiepoort} · lekpoort ${u.lekpoort}`);
+      console.log(`      prijsstaat ${u.prijsstaat ?? 'NIET VAN TOEPASSING (niveau 2 draagt geen bedrag)'}`);
+      if ((u.pdfbevindingen || []).length) {
+        for (const b of u.pdfbevindingen) console.log(`      PDF: ${b}`);
+      }
+    }
+    const stukDocumenten = documentuitslagen.filter((u) => u.status !== 'GEREED'
+      || u.status === 'GEWEIGERD_LEKPOORT'
+      || (u.bevindingen || []).length || (u.licentiebevindingen || []).length
+      || (u.lekbevindingen || []).length || (u.pdfbevindingen || []).length);
+    console.log('');
+    console.log(`EINDOORDEEL = ${stukDocumenten.length ? 'FAIL' : 'PASS'}  (${documentuitslagen.length} documenten, ${stukDocumenten.length} met bevindingen)`);
+    process.exit(stukDocumenten.length ? 1 : 0);
   }
 
   /* ==========================================================================

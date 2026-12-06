@@ -160,6 +160,54 @@ describe('index.mjs · de poort is AANGESLOTEN', () => {
       }],
     ]);
 
+    /* ======================================================================
+       DE DERDE CATEGORIE, 6 DECEMBER 2026 — EEN UITGANG WAARVAN DE POORT DE
+       WITTE LIJST IS
+       ----------------------------------------------------------------------
+       DEZE HAAK HEEFT WEER GEDAAN WAARVOOR HIJ BESTAAT. Hij viel om op twee
+       nieuwe invoerders, met de vraag erbij: *"gaan hier BEDRAGEN naar buiten?"*
+       Voor beide is dat JA, en voor beide is het antwoord NIET de lekpoort.
+
+       WAAROM NIET. De lekpoort kijkt naar een AFGEROND DOCUMENT: zij krijgt
+       html of json en veegt dat langs een ZWARTE lijst. `render.mjs` is de
+       laag die dat document MAAKT; daar de documentpoort in hangen zou
+       betekenen dat de poort zijn eigen invoer keurt, en `cli.mjs` draait hem
+       al op de uitkomst — dat is de goede plaats en die blijft.
+
+       WAT DEZE TWEE WÉL DRAGEN, is de SLUITENDE helft: de WITTE lijst van
+       `klantregel.mjs` en de goedkeuringsroute van `goedkeuring.mjs`. Die twee
+       waren tot deze ronde precies de lagen ZONDER productieaanroeper
+       (G-577352c5), en dat is nu veranderd:
+
+         · `render.mjs` roept `maakKlantregel()` aan vóór het eerste teken HTML
+           van een blok met een bedrag. Een veld dat niet op de lijst staat,
+           een niet-goedgekeurde status en een bedrag zonder prijsversie komen
+           er niet langs — de functie GOOIT en er is dan geen document.
+         · `niveaudocument.mjs` roept `rekenMetGoedkeuring()` aan in plaats van
+           `bereken()`. Dat is naad 3 uit de koptekst van `index.mjs`: wie een
+           bedrag in een klantdocument wil, gaat langs de buitendeur.
+
+       DE EIS IS DAARMEE NIET ZWAKKER MAAR BREDER: er is geen bestand
+       bijgekomen dat géén poort draagt. Elke ingang hieronder moet zijn poort
+       INVOEREN én AANROEPEN, net als in UITGANGEN. Een module die hier wordt
+       bijgezet zonder aanroep, valt om.
+       ================================================================== */
+    const MET_EIGEN_POORT = new Map([
+      ['scripts/rapport/render.mjs', {
+        wat: 'het bedrag in het klantdocument',
+        module: /klantregel\.mjs$/,
+        poort: 'maakKlantregel',
+        reden: 'rendert een blok van soort `klantregel`; de witte lijst staat vóór de HTML',
+      }],
+      ['scripts/rapport/niveaudocument.mjs', {
+        wat: 'de businesscase en de offerte als document',
+        module: /financieel(?:\/index\.mjs)?$/,
+        poort: 'rekenMetGoedkeuring',
+        reden: 'stelt de documenten van niveau 2, niveau 3 en de offerte samen; de bedragen komen '
+          + 'uit de buitendeur en niet uit de motor',
+      }],
+    ]);
+
     /* WIE GEEN UITGANG IS maar wél iets uit deze map gebruikt. Zo'n module
        mag bestaan — zij raakt de poort niet en rekent geen geld — maar zij
        hoort hier met een reden te staan, en zij mag de POORT niet invoeren.
@@ -172,6 +220,7 @@ describe('index.mjs · de poort is AANGESLOTEN', () => {
     const productie = invoerders
       .filter((p) => !/\.test\.mjs$/.test(p))
       .filter((p) => !UITGANGEN.has(p))
+      .filter((p) => !MET_EIGEN_POORT.has(p))
       .filter((p) => !ZONDER_POORT.has(p));
     assert.deepEqual(productie, [],
       'een ANDER productiebestand buiten financieel/ voert deze map in. Stel eerst de vraag: gaan '
@@ -190,6 +239,24 @@ describe('index.mjs · de poort is AANGESLOTEN', () => {
       assert.match(code, new RegExp(`\\b${u.poort}\\s*\\(`),
         `${pad} (${u.wat}) voert ${u.poort} in maar roept hem NIET aan. Een poort die alleen `
         + 'wordt geïmporteerd, meet niets.');
+    }
+
+    /* EN DEZELFDE EIS VOOR DE DERDE CATEGORIE: invoeren is niet genoeg. */
+    for (const [pad, u] of MET_EIGEN_POORT) {
+      const b = BESTANDEN.find((x) => x.pad === pad);
+      assert.ok(b, `${pad} staat in MET_EIGEN_POORT maar bestaat niet; werk de lijst bij`);
+      const code = zonderCommentaar(b.tekst);
+      assert.ok(invoerpaden(b.tekst).some((x) => u.module.test(x)),
+        `${pad} (${u.wat}) voert zijn poortmodule niet in; dan gaat ${u.wat} ongekeurd de deur uit`);
+      assert.match(code, new RegExp(`\\b${u.poort}\\s*\\(`),
+        `${pad} (${u.wat}) voert ${u.poort} in maar roept hem NIET aan. Een poort die alleen `
+        + 'wordt geïmporteerd, meet niets.');
+      /* EN DEZE TWEE MOGEN DE DOCUMENTPOORT NIET INVOEREN. Zouden zij dat doen,
+         dan keurt de poort zijn eigen invoer en staat hij op twee plaatsen in
+         één keten — en dan is niet meer te zeggen welke van de twee hem draagt. */
+      assert.ok(!invoerpaden(b.tekst).some((x) => /lekpoort\.mjs$/.test(x)),
+        `${pad} voert de lekpoort in. Die poort hoort op het AFGERONDE document, en `
+        + `${pad} maakt het document. Zet hem in UITGANGEN als dat verandert.`);
     }
 
     /* EN DE NIET-UITGANGEN MOGEN DE POORT NIET INVOEREN. Zou een module uit
@@ -239,6 +306,46 @@ describe('lekpoort.mjs · wie kijkt naar het klantdocument', () => {
     ['scripts/authority/producten/wetgevingsmonitor.mjs', 'laadPrijzen'],
     ['scripts/rapport/businesscase.mjs', 'bereken,vandaag'],
     ['scripts/rapport/module-subsidies.mjs', 'laadPrijzen'],
+    /* ═════════ DE ZESDE EN DE ZEVENDE, 6 DECEMBER 2026 — EN HIJ VIEL WEER OM ══
+       De haak kondigde aan dat hij bij een zesde invoerder zou omvallen, met
+       dezelfde twee vragen erbij. Dat is gebeurd met de documentlaag van
+       niveau 2, niveau 3 en de offerte (G-1259d19d, G-2a00ccd8, G-577352c5).
+       Beide vragen zijn nagemeten, per bestand.
+
+       DE LIJST IS GESORTEERD OP PAD en deze twee staan daarom hier en niet
+       onderaan — `scripts/rapport/…` komt vóór `scripts/release/…`. Dat is geen
+       nettigheid: de toets vergelijkt een GESORTEERDE lijst, en een regel op de
+       verkeerde plaats laat hem falen op de volgorde in plaats van op de
+       samenstelling.
+
+       `scripts/rapport/niveaudocument.mjs` — `UITKOMSTSLEUTELS`
+         · RENDERT HET EEN DOCUMENT? Het STELT er een samen en levert niets uit:
+           gemeten, nul voorkomens van `writeFileSync` of `appendFileSync`. Het
+           geeft een rapportOBJECT terug in de vorm van `stelSamen()`.
+         · WAAR STAAT DE POORT DAN? Op twee plekken, en beide zijn aangesloten.
+           Deze module haalt haar bedragen uit `rekenMetGoedkeuring()` — de
+           buitendeur, naad 3 — en het DOCUMENT dat eruit komt gaat in
+           `cli.mjs` door `toetsLek()` vóór de eerste wegschrijving, langs
+           precies dezelfde weg als een niveau-1-rapport.
+         · `UITKOMSTSLEUTELS` is een LIJST VAN NAMEN en geen berekening: zij
+           bepaalt over welke zes uitkomsten een blok wordt gemaakt.
+
+       `scripts/rapport/render.mjs` — `laadPrijzen`
+         · RENDERT HET EEN DOCUMENT? Ja, dit is de renderer. Maar hij SCHRIJFT
+           niet: `cli.mjs` schrijft, en daar staat `toetsLek()` ervoor.
+         · WAAR STAAT DE POORT DAN? In dit bestand zelf, en het is de andere
+           helft: `klantregelHtml()` roept `maakKlantregel()` aan vóór het
+           eerste teken HTML van een blok met een bedrag. `laadPrijzen` is
+           daarvoor nodig omdat die witte lijst het REGISTER wil zien, en de
+           houder in render.mjs leest het lui en hoogstens één keer per document.
+         · KLOPT DE KOP VAN lekpoort.mjs NOG? De regel "op het moment van deze
+           meting rendert geen enkele module een businesscase" is NIET MEER WAAR
+           en is in die kop bijgewerkt; de rest van die kop gaat over de vraag
+           waarom een documentpoort naast een objectcontrole nodig blijft, en
+           daar verandert deze aansluiting niets aan — zij voegt een derde laag
+           toe (de witte lijst) en haalt er geen weg. */
+    ['scripts/rapport/niveaudocument.mjs', 'UITKOMSTSLEUTELS'],
+    ['scripts/rapport/render.mjs', 'laadPrijzen'],
     /* ══════════ DE VIJFDE, EN DE HAAK HEEFT GEDAAN WAARVOOR HIJ BESTAAT ══════
        Deze haak kondigde zelf aan dat hij zou omvallen "zodra er een VIERDE
        productiemodule bijkomt", met de opdracht dan twee dingen na te meten:
