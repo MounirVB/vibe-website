@@ -145,6 +145,42 @@ const OPGELOST_11 = (grond, sonde, toets = null) => ({
 });
 
 export const HERCLASSIFICATIE = {
+  /* ══════════════════════════════════════════════════════════════════════════
+     G-13b4726d — DE OUDE SONDE KON DE REPARATIE NIET ZIEN
+     --------------------------------------------------------------------------
+     Zijn sonde was `{ soort: 'BESTAAT', pad: 'scripts/rapport/portefeuille.mjs' }`
+     — zonder patroon. Dat bestand bestaat en blijft bestaan, dus gaf die sonde
+     altijd `true` en bleef dit gat open ongeacht wat er werd gebouwd. Een sonde
+     die niet onwaar KAN worden, meet niets.
+
+     De nieuwe sonde kijkt naar de reparatie zelf en kan wél omslaan: haalt
+     iemand `portefeuille_csv` uit de witte lijst van `schoonAanvraag()`, dan is
+     het gat terug en zegt de sonde dat.
+     ======================================================================== */
+  'G-13b4726d': OPGELOST_11(
+    'een aangeleverde objectlijst wordt bewaard, met een versie per levering en onder de bestaande '
+    + 'bewaartermijn. Het gat vroeg drie dingen en alle drie zijn op 6 december 2026 gemeten. '
+    + 'BEWAARD: `schoonAanvraag()` in api/rapport/opslag.js droeg `portefeuille_csv` niet in haar '
+    + 'witte lijst, terwijl haar eigen kop zegt "wat hier staat is wat nodig is om het rapport te '
+    + 'kunnen herbouwen" — en een portefeuillerapportage is zonder lijst NIET te herbouwen; zij '
+    + 'komt uit op ONVOLDOENDE_DATA. Beide velden staan er nu in, en de privacygrens is onveranderd: '
+    + 'gemeten dat e-mail, naam en organisatie er nog steeds niet door komen. '
+    + 'VERSIE PER LEVERING: gemeten dat een ANDERE lijst een ANDERE idempotentiesleutel geeft '
+    + '(74e1d55f… tegen d83c4968…), dus krijgt een gecorrigeerde levering haar eigen record in '
+    + 'plaats van het vorige te overschrijven. Dat is wat §9 versiebeheer noemt, langs de weg die er '
+    + 'al lag. '
+    + 'TERMIJN EN VERVAL: de bewaarde aanvraag draagt een veld `vervalt` op basis van '
+    + '`BEWAARTERMIJN_MS` (standaard zeven dagen, maximaal een jaar, uit de omgeving met een '
+    + 'gemeten weigering van onzinwaarden), en scripts/qa/privacy/bewaarbeleid.mjs dwingt termijn, '
+    + 'verwijdering op verzoek en scheiding af. De lijst valt daar nu onder omdat zij IN de '
+    + 'bewaarde aanvraag zit — er is dus geen tweede bewaarlaag gebouwd, en §1 verbiedt die ook. '
+    + 'DE OUDE SONDE KON DIT NIET ZIEN: `BESTAAT` op een bestand dat altijd bestaat, zonder '
+    + 'patroon. Zij is vervangen door een sonde op de reparatie, die omslaat zodra iemand het veld '
+    + 'uit de witte lijst haalt.',
+    { soort: 'CODE', pad: 'api/rapport/opslag.js', patroon: "'portefeuille_csv', 'portefeuille_naam'" },
+    'api/test/portefeuille-aanvraag.test.mjs',
+  ),
+
   /* ── gedicht, en de sonde wees naar het bestand van vóór de reparatie ──── */
   'G-8585b073': OPGELOST_11(
     'de browserreis voor het Dashboard bestaat, en niet in het bestand waar de oude sonde keek: '
