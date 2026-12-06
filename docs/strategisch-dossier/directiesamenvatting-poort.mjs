@@ -315,6 +315,11 @@ async function statusvocabulaire() {
    `LOKAAL_OPERATIONEEL`. Wat de toets ernaast bewaakt, is dat ELKE status van
    §75 hier precies één label heeft — dus een achtste status kan niet stil
    buiten deze poort vallen. */
+/* De prozalabels dragen een komma en kunnen een punt of haakje krijgen; een
+   label gaat dus ontsnapt in een patroon. Zonder dit leest "technisch gereed,
+   wacht op externe activering" niet als tekst maar als regexonderdelen. */
+const ontsnap = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const STATUSLABELS = Object.freeze({
   VOLLEDIG_OPERATIONEEL: 'volledig operationeel',
   LOKAAL_OPERATIONEEL: 'lokaal operationeel',
@@ -387,8 +392,39 @@ export const POSTEN = Object.freeze([
       },
       {
         naam: 'N STATUSWAARDE in proza',
-        patroon: /(\d{1,4})\s+(VOLLEDIG_OPERATIONEEL|LOKAAL_OPERATIONEEL|MET_TESTADAPTER|WACHT_OP_ACTIVERING|GEDEELTELIJK|EXTERN_GEBLOKKEERD|NIET_AFGEROND)\b/g,
+        /* UIT STATUSLABELS EN NIET HERHAALD. Hier stond dezelfde zeven namen
+           als letterlijke alternatie, terwijl de toelichting bij
+           `statusvocabulaire()` hierboven juist zegt dat zij niet worden
+           herhaald — een tweede lijst loopt uiteen met de eerste. De toets
+           ernaast bewaakt al dat elke §75-status precies één label in
+           STATUSLABELS heeft, dus zijn de sleutels daarvan de enige lijst die
+           nodig is. Een achtste status valt er nu niet stil buiten. */
+        patroon: new RegExp(`(\\d{1,4})\\s+(${Object.keys(STATUSLABELS).join('|')})\\b`, 'g'),
         uit: (m) => ({ sleutel: m[2], waarde: getal(m[1]) }),
+      },
+      {
+        naam: 'N prozalabel van §75',
+        /* ══════════ DE BLINDE HOEK VAN 6 DECEMBER 2026 ══════════════════════
+           GEMETEN: scopedekking.md droeg de regel "Op 6 december 2026 mat zij
+           72 requirements met 58 lokaal operationeel, 3 met testadapter, 2
+           wachtend op activering en 9 gedeeltelijk", en de bron mat op diezelfde
+           dag 59, 4, 1 en 8. Vier van de vijf getallen fout, en deze poort zei
+           PASS met nul verouderde aantallen — want zij keek alleen naar de
+           HOOFDLETTERvorm `LOKAAL_OPERATIONEEL` en niet naar het prozalabel.
+
+           Een getal in gewone taal is net zo'n handmatig bij te werken
+           vastgepind aantal als een getal in een enum, en §12 verbiedt het om
+           dezelfde reden. De labels komen uit STATUSLABELS, dus is er ook hier
+           geen tweede lijst. */
+        patroon: new RegExp(
+          `(?<!\\d)(\\d{1,4})(?!\\d)\\s+(${Object.values(STATUSLABELS).map(ontsnap).join('|')})\\b`,
+          'gi',
+        ),
+        uit: (m) => {
+          const label = m[2].trim().toLowerCase();
+          const treffer = Object.entries(STATUSLABELS).find(([, l]) => l === label);
+          return treffer ? { sleutel: treffer[0], waarde: getal(m[1]) } : null;
+        },
       },
     ],
   },

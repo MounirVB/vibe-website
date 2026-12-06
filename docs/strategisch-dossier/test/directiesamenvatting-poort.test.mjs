@@ -305,6 +305,86 @@ describe('de duizendpunt en de aanhaling', () => {
 });
 
 /* ============================================================================
+   EEN GETAL IN GEWONE TAAL IS OOK EEN VASTGEPIND GETAL
+   ----------------------------------------------------------------------------
+   DE BLINDE HOEK, GEMETEN OP 6 DECEMBER 2026. scopedekking.md droeg "Op 6
+   december 2026 mat zij 72 requirements met 58 lokaal operationeel, 3 met
+   testadapter, 2 wachtend op activering en 9 gedeeltelijk", en de bron mat op
+   diezelfde dag 59, 4, 1 en 8. Vier van de vijf getallen fout — en deze poort
+   meldde nul verouderde aantallen, want haar statusclaim keek alleen naar de
+   HOOFDLETTERvorm `LOKAAL_OPERATIONEEL`.
+
+   §12 verbiedt een vastgepind aantal dat per release met de hand moet worden
+   bijgewerkt. Of dat aantal naast een enum of naast een prozalabel staat,
+   verandert daar niets aan.
+   ========================================================================== */
+describe('de statusclaim leest beide schrijfwijzen', () => {
+  const statuspost = () => {
+    const p = POSTEN.find((x) => x.sleutel === 'requirementstatussen')
+      || POSTEN.find((x) => x.claimvormen?.some((v) => /statuswaarde|prozalabel/i.test(v.naam)));
+    assert.ok(p, 'geen post met een statusclaimvorm; dan meet deze toets niets');
+    return p;
+  };
+
+  /** Alle treffers van alle claimvormen van deze post op één regel tekst. */
+  const vang = (post, tekst) => {
+    const uit = [];
+    for (const v of post.claimvormen) {
+      const re = new RegExp(v.patroon.source, v.patroon.flags);
+      for (const m of tekst.matchAll(re)) {
+        const r = v.uit(m);
+        if (r) uit.push(r);
+      }
+    }
+    return uit;
+  };
+
+  test('de HOOFDLETTERvorm wordt gevonden — dat kon zij al', () => {
+    const treffers = vang(statuspost(), 'de matrix staat op 53 LOKAAL_OPERATIONEEL en 9 GEDEELTELIJK');
+    assert.deepEqual(
+      treffers.filter((t) => t.sleutel === 'LOKAAL_OPERATIONEEL').map((t) => t.waarde), [53],
+    );
+    assert.deepEqual(treffers.filter((t) => t.sleutel === 'GEDEELTELIJK').map((t) => t.waarde), [9]);
+  });
+
+  test('en het PROZALABEL ook — dat is de reparatie', () => {
+    /* DE REGEL DIE ERDOOR GLIPTE, letterlijk. */
+    const treffers = vang(statuspost(), 'Op 6 december 2026 mat zij 72 requirements met 58 lokaal operationeel');
+    const lo = treffers.filter((t) => t.sleutel === 'LOKAAL_OPERATIONEEL');
+    assert.deepEqual(lo.map((t) => t.waarde), [58],
+      'het prozalabel "58 lokaal operationeel" wordt niet als statusclaim gelezen; dan kan elk '
+      + 'getal in gewone taal verouderen zonder dat deze poort het ziet');
+  });
+
+  test('élke status van §75 is in beide schrijfwijzen te vinden', () => {
+    /* GEEN LIJST IN KOPIE. De statussen komen uit STATUS en de labels uit
+       STATUSLABELS, dus kan een achtste status hier niet stil buiten vallen —
+       en een label dat verandert, verandert de toets mee. */
+    const post = statuspost();
+    for (const naam of Object.values(STATUS)) {
+      const label = STATUSLABELS[naam];
+      assert.ok(label, `status ${naam} heeft geen prozalabel; dan valt zij buiten de poort`);
+
+      const enumVorm = vang(post, `er staan 7 ${naam} in de matrix`);
+      assert.ok(enumVorm.some((t) => t.sleutel === naam && t.waarde === 7),
+        `"7 ${naam}" wordt niet als claim gelezen`);
+
+      const prozaVorm = vang(post, `er staan 7 ${label} in de matrix`);
+      assert.ok(prozaVorm.some((t) => t.sleutel === naam && t.waarde === 7),
+        `"7 ${label}" wordt niet als claim gelezen, terwijl dat de prozavorm van ${naam} is`);
+    }
+  });
+
+  test('en een getal zonder status blijft een getal', () => {
+    /* De tegenproef: zonder dit geval zou een patroon dat ELK getal vangt ook
+       groen staan, en dan meldt de poort claims die er niet zijn. */
+    const treffers = vang(statuspost(), 'er zijn 14 gemeenten en 7 gebieden gemeten');
+    assert.deepEqual(treffers, [],
+      'een getal zonder statuswoord wordt toch als statusclaim gelezen');
+  });
+});
+
+/* ============================================================================
    EN DE POORT MOET OP HET ECHTE DOSSIER IETS VINDEN
    ========================================================================== */
 describe('de poort meet werkelijk iets', () => {

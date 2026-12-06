@@ -46,10 +46,16 @@ in dit document tegen die bron.
 > het totaal komt van drie requirements die op die dag zijn geregistreerd voor
 > paragrafen die een implementatie en een poort hadden maar geen eis: AUT-05
 > (§35), SEC-06 (§45) en PROD-06 (§59). Op 6 december 2026 mat zij 72
-> requirements met 58 lokaal operationeel, 3 met testadapter, 2 wachtend op
-> activering en 9 gedeeltelijk. Twee opeenvolgende dagen, twee andere
-> getallen: dat is precies waarom er in de alinea hierboven geen getal meer
-> staat.
+> requirements, en de verdeling over de statussen staat met opzet NIET meer in
+> deze regel: zij veranderde binnen diezelfde dag nog twee keer. Hier stond
+> "58 lokaal operationeel, 3 met testadapter, 2 wachtend op activering en 9
+> gedeeltelijk", en een paar uur later mat dezelfde bron 59, 4, 1 en 8. Vier van
+> die vijf getallen waren fout terwijl dit document groen stond — want de poort
+> keek naar de HOOFDLETTERvorm `LOKAAL_OPERATIONEEL` en niet naar het
+> prozalabel. Die blinde hoek is dichtgezet; de verdeling vraag je op met
+> `node docs/strategisch-dossier/requirements.mjs --json`. Twee opeenvolgende
+> dagen, twee andere getallen — en binnen één dag nog eens: dat is precies
+> waarom er in de alinea hierboven geen getal meer staat.
 >
 > **De dekkingsclaim hierboven — alle 28 onderdelen aan minstens één
 > requirement — is tegen de 63 van toen gemeten en is NIET opnieuw gemeten.**
