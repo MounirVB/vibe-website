@@ -26,6 +26,11 @@
    ========================================================================== */
 import { MODULESTATUS } from './contracten.mjs';
 import { PORTEFEUILLESTATUS, DEKKINGSDREMPEL } from './portefeuille.mjs';
+/* DE WEERGAVE KOMT UIT DE ZONKERN en wordt hier niet nagebouwd: `kwpGetal()` en
+   `kwhGetal()` ronden precies zoals de pandroute dat doet, dus staat er in een
+   portefeuillerapportage geen vermogen met een andere nauwkeurigheid dan in de
+   rapportage over één pand uit diezelfde lijst. */
+import { weergave } from './zon/kern.mjs';
 
 const NAAM = 'Uw portefeuille';
 const SLEUTEL = 'portefeuille';
@@ -122,6 +127,110 @@ function verdelingenBlokken(p) {
     });
   }
   return uit;
+}
+
+/* ============================================================================
+   HET ZONPOTENTIEEL VAN DE HELE LIJST
+   ----------------------------------------------------------------------------
+   DIT BLOK IS HET COMMERCIËLE GETAL VAN EEN PORTEFEUILLERAPPORTAGE, en het
+   stond er niet. De totalentabel hierboven geeft VIERKANTE METERS dak; een
+   eigenaar van veertig panden vraagt wat daarop kan. `portefeuille.mjs ·
+   zonpotentieel()` rekent dat met dezelfde kern als de pandroute en telt op met
+   `somPotentieel()` — elk pand één keer.
+
+   DRIE DINGEN STAAN ER BIJ, EN GEEN ERVAN IS OPSMUK.
+   1. DE NOEMER. "over 2 van de 3 panden" — zonder noemer leest een som als een
+      som over de hele lijst.
+   2. DE ONTDUBBELING. Staat hetzelfde pand twee keer in het bestand, dan telt
+      het dak één keer, en dat getal staat erbij. Dat is de belofte die
+      `somPotentieel()` afdwingt en die een lezer moet kunnen zien.
+   3. DE JAAROPBRENGST BLIJFT WEG ZOLANG ZIJ NIET IS OPGEHAALD. Een CSV draagt
+      geen specifieke opbrengst per pand; die komt van PVGIS en per pand. Null
+      is hier dus geen nul, en er staat geen kWh-regel in plaats van een regel
+      met een nul erin.
+   ========================================================================== */
+function potentieelBlok(p) {
+  const pot = p?.potentieel;
+  const som = pot?.som;
+  if (!som) return null;
+
+  if (!som.toonbaar) {
+    return {
+      soort: 'voorbehoud',
+      kop: 'Wij kunnen het zonpotentieel van uw lijst nog niet optellen',
+      tekst: `${zonderPunt(som.waarom)}. Vult u per pand het dakoppervlak aan, dan rekenen wij het `
+        + 'vermogen per pand en tellen wij het op — elk pand één keer, ook wanneer er twee adressen '
+        + 'in hetzelfde pand staan.',
+    };
+  }
+
+  const kwp = weergave.kwpGetal(som.kwp);
+  const kwh = weergave.kwhGetal(som.kwh);
+  const dubbelOpPand = (p.tellingen?.dubbel_op_pand ?? 0);
+
+  /* ==========================================================================
+     HET VELD `bron` IS EEN BRONNAAM EN GEEN BIJSCHRIFT
+     --------------------------------------------------------------------------
+     GEMETEN DEFECT, 6 december 2026, en de licentiepoort heeft het gevonden.
+     Mijn eerste versie zette de NOEMER in `bron`: "over 11 van de 20 panden".
+     `gebruikteBronnen()` leest dat veld als de BRON van het gegeven en legt hem
+     langs RECHTEN; poort L1 vuurde met "deze bron staat niet in RECHTEN, dus
+     zijn gebruiksrecht is niet vastgelegd", twee keer, BLOKKEREND. Gevolg over
+     de hele keten: `api/rapport/index.js` weigert de uitgifte bij een
+     licentiebevinding, dus kwam elke corporatieaanvraag MET labels uit op
+     MISLUKT — "de rapportage kon niet worden opgemaakt".
+
+     DIE POORT HEEFT GELIJK. Een bijschrift in een bronveld is een bron die
+     niemand heeft, en precies daarvoor bestaat L1. De noemer hoort in de
+     WAARDE, waar een lezer hem bij het getal ziet staan, en de volledige
+     verantwoording staat al in de voet van dit blok.
+
+     EN HET WAS NIET ZICHTBAAR IN MIJN EIGEN TOETSEN: die draaiden de
+     portefeuilleketen op een lijst ZONDER labels, en dan is de uitkomst van
+     deze module te klein om de poort te halen. `test/portefeuille-potentieel.
+     test.mjs` draait de licentiepoort nu op een VOLLEDIG gevulde lijst.
+     ====================================================================== */
+  const noemer = (n) => `over ${getal(n)} van de ${getal((p.panden || []).length)} panden`;
+  const regels = [
+    {
+      label: 'Opgesteld vermogen, bij elkaar',
+      waarde: kwp === null
+        ? '—'
+        : `${getal(kwp)} kWp — ${noemer(som.panden_met_vermogen)}`,
+    },
+  ];
+  if (kwh !== null) {
+    regels.push({
+      label: 'Jaaropbrengst, bij elkaar',
+      waarde: `${getal(kwh)} kWh per jaar — ${noemer(som.panden_met_opbrengst)}`,
+    });
+  }
+  if (som.panden_zonder_waarde.length) {
+    regels.push({
+      label: 'Panden zonder dakoppervlak',
+      waarde: `${getal(som.panden_zonder_waarde.length)} — daarvoor rekenen wij geen vermogen `
+        + 'en schatten wij er ook geen',
+    });
+  }
+
+  return {
+    soort: 'kenmerken',
+    kop: 'Wat er op uw daken kan',
+    regels,
+    voet:
+      `${som.waarom.charAt(0).toUpperCase()}${som.waarom.slice(1)} `
+      + (dubbelOpPand
+        ? `${getal(dubbelOpPand)} keer stonden twee adressen in hetzelfde pand; dat dak is één keer `
+          + 'geteld. '
+        : '')
+      + 'Het dakoppervlak komt uit uw eigen bestand en is niet door ons gemeten; '
+      + (kwh === null
+        ? 'de jaaropbrengst staat er niet, omdat die per pand bij de netbeheerder en de '
+          + 'zonnestralingskaart wordt opgehaald en niet uit een oppervlak volgt. '
+        : '')
+      + 'Een vermogen is geen plan: hoeveel er werkelijk op kan, blijkt per pand uit de '
+      + 'dakmeting en de aansluiting.',
+  };
 }
 
 /** De voorrangstabel. Alleen panden die RANGSCHIKBAAR zijn. */
@@ -300,6 +409,11 @@ export function portefeuilleModule(feiten) {
       ],
     },
     totalenBlok(p),
+    /* HET POTENTIEEL STAAT ACHTER DE TOTALEN EN VÓÓR DE VERDELINGEN. De totalen
+       zeggen hoeveel dak er is; dit blok zegt wat daarop kan. Dat is de volgorde
+       waarin een lezer de vraag stelt, en §8 staat het aanpassen van de
+       leesvolgorde uitdrukkelijk toe. */
+    potentieelBlok(p),
     ...verdelingenBlokken(p),
     voorrangBlok(p),
     /* DE NETZIJDE STAAT ACHTER DE VOORRANGSTABEL, met opzet: de lezer heeft dan
@@ -329,5 +443,19 @@ export function portefeuilleModule(feiten) {
       && feiten.portefeuille_congestie.bron) {
     bronnen.push(feiten.portefeuille_congestie.bron);
   }
-  return { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
+  /* ==========================================================================
+     HET VELD `zon` REIST MEE OP DE MODULE — G-45e6ee0e
+     --------------------------------------------------------------------------
+     `businesscase.mjs · zonUit()` leest dit veld op de DAKmodule en vindt het
+     bij een portefeuille niet, want die module draait daar niet. Door hetzelfde
+     veld hier te dragen, is er een niveau-2- en een niveau-3-weg over een
+     portefeuille — op het dak dat de eigenaar ZELF heeft aangeleverd, en niet
+     op een geschat oppervlak.
+
+     DEZELFDE NAAM EN DEZELFDE VORM, want `zonUit()` leest één veld en kent geen
+     twee varianten. Een tweede veldnaam zou daar een tweede tak afdwingen.
+     ====================================================================== */
+  const mod = { naam: NAAM, sleutel: SLEUTEL, status: MODULESTATUS.GEREED, blokken, bronnen };
+  if (p.potentieel?.zon) mod.zon = p.potentieel.zon;
+  return mod;
 }

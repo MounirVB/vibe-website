@@ -959,6 +959,12 @@ export const VASTGOEDTYPEN = witteLijst({
    ========================================================================== */
 export const MODULEVOLGORDE = [
   'samenvatting', 'locatieprofiel', 'gebouwkenmerken', 'dak', 'portefeuille',
+  /* `labelverdeling` DIRECT NA `portefeuille`, en dat is de leesvolgorde die §8
+     uitdrukkelijk toestaat aan te passen. Zij leest dezelfde objectlijst en
+     beantwoordt de volgende vraag: de portefeuillemodule zegt WAT er is, deze
+     zegt waar het op de labelladder staat. Ertussen een andere module zetten
+     maakt van twee helften van hetzelfde gesprek twee losse bladen. */
+  'labelverdeling',
   'gebied', 'kansen', 'subsidies', 'infrastructuur', 'wetgeving',
   'initiatieven', 'netbeheerder', 'praktijkcases', 'vervolgstappen',
 ];

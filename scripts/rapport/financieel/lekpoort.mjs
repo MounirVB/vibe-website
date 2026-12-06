@@ -33,12 +33,33 @@
    bestand dat de klant in handen krijgt.
 
    WAT ER WEL VERANDERT, EN DAT IS BINDEND. Een businesscase draagt bedragen,
-   en zodra een module hem RENDERT, moet dat document door deze poort. Op het
-   moment van deze meting rendert geen enkele module een businesscase — hij
-   bestaat als object en wordt door `cli.mjs` noch door `modules.mjs`
-   opgemaakt. Wie dat bouwt, haalt `eisGeenLek()` erbij; de haak in
-   `test/naden.test.mjs` die de invoerlijst pint, is de plek waar die
-   verandering opvalt.
+   en zodra een module hem RENDERT, moet dat document door deze poort.
+
+   DIE VERANDERING IS OP 6 DECEMBER 2026 GEKOMEN, en de haak in
+   `test/naden.test.mjs` heeft haar aangewezen zoals aangekondigd. HIER STOND:
+   *"Op het moment van deze meting rendert geen enkele module een businesscase
+   — hij bestaat als object en wordt door `cli.mjs` noch door `modules.mjs`
+   opgemaakt."* Dat is niet meer waar en de nieuwe stand is deze:
+
+     `scripts/rapport/niveaudocument.mjs`  stelt de documenten van niveau 2,
+                                           niveau 3 en de offerte SAMEN. Hij
+                                           levert niets uit — nul voorkomens
+                                           van `writeFileSync` — en haalt zijn
+                                           bedragen uit `rekenMetGoedkeuring()`.
+     `scripts/rapport/render.mjs`          maakt er HTML van, en draagt met
+                                           `klantregelHtml()` de WITTE lijst:
+                                           `maakKlantregel()` staat vóór het
+                                           eerste teken HTML van een blok met
+                                           een bedrag.
+     `scripts/rapport/cli.mjs`             schrijft het bestand, en daar staat
+                                           `toetsLek()` ervóór — dezelfde weg
+                                           als een niveau-1-rapport.
+
+   DE POORT IS DUS AANGESLOTEN OP HET NIEUWE PAD, en er zijn nu DRIE lagen in
+   plaats van twee: de objectcontrole in de rekenkern, de witte lijst op de
+   uitgaande regel, en deze documentpoort op het bestand. De tabel hieronder
+   verandert daar niets aan — vijf van de zes documentvormige lekken glippen
+   nog steeds langs een objectcontrole, en daarom blijft deze poort de laatste.
 
    DE DOCTRINE IS OP 3 DECEMBER 2026 OMGEDRAAID, en dat is het belangrijkste
    dat in deze kop staat. Hier stond: deze poort hangt op ÉÉN plek. Dat was

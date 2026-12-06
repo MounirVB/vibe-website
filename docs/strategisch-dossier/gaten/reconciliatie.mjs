@@ -246,6 +246,183 @@ export const HERCLASSIFICATIE = {
     'api/test/beheer-vlaggen-en-synchronisaties.test.mjs',
   ),
 
+  /* ==========================================================================
+     HET PAKKET `rapport-acht`, 6 DECEMBER 2026 — VIJF GATEN GEDICHT
+     --------------------------------------------------------------------------
+     Vier van de vijf waren dezelfde soort gat: een laag die BESTAAT en niet is
+     AANGESLOTEN. §1 verbiedt een nieuw component waar een bestaand hergebruikt
+     kan worden, dus is er geen tweede renderer gebouwd — `render.mjs` kent nu
+     vier documentsoorten in plaats van twee.
+
+     DE SONDES ZIJN NIET VERLAAGD en bij vier van de vijf ONGEWIJZIGD gebleven:
+     dezelfde soort, hetzelfde bestand, hetzelfde patroon als in
+     `verantwoording.mjs`, en zij staan nu op `false` omdat het gebrek weg is.
+     Alleen G-45e6ee0e krijgt een andere sonde, en SCHERPER — zie de toelichting
+     daar.
+     ====================================================================== */
+
+  'G-1259d19d': OPGELOST_11(
+    'er is een rapportagedocument voor niveau 2 en niveau 3. `scripts/rapport/niveaudocument.mjs` '
+    + 'stelt ze samen als rapportOBJECT in de vorm van `stelSamen()`, en `render.mjs` maakt er '
+    + 'dezelfde PDF van als van een rapportage: DOCUMENTSOORT draagt vier omslagen en vier '
+    + 'leadalinea\'s, en de bloksoort `klantregel` zet een bedrag op het blad. Geen tweede '
+    + 'renderer — de bladvuller, de printstijl, de fonts, de voetregel, de bladkeuring, de '
+    + 'taalpoort, de licentiepoort, de lekpoort en de PDF-poort zijn dezelfde. '
+    + 'GEMETEN MET ARTEFACTEN, en niet alleen met toetsen: `node scripts/rapport/cli.mjs '
+    + '--niveaudocumenten` levert 26-niveau2-individuele-energieanalyse (6 bladen) en '
+    + '27-niveau3-businesscase (8 bladen), beide met taalpoorten PASS, licentiepoort PASS, '
+    + 'lekpoort PASS en bladkeuring 0 fouten en 0 na te kijken. Elke bladzijde is als afbeelding '
+    + 'bekeken (§30), en dat vond drie defecten die alle drie zijn gerepareerd: zes identieke '
+    + 'weigeringsalinea\'s, veldnamen uit een configuratiebestand in klantproza, en een kop met '
+    + 'een kleine letter. '
+    + 'DE LEADALINEA WAS EEN ONWAARHEID GEWORDEN: "opgemaakt zonder dat u verbruiksgegevens hoefde '
+    + 'aan te leveren" is voor niveau 2 en 3 het tegenovergestelde van waar, want die documenten '
+    + 'bestaan juist omdat de aanvrager zijn gegevens heeft aangeleverd',
+    { soort: 'CODE', pad: 'scripts/rapport/render.mjs', patroon: 'DOCUMENTSOORT.BUSINESSCASE' },
+    'scripts/rapport/test/niveaudocument.test.mjs',
+  ),
+
+  'G-2a00ccd8': OPGELOST_11(
+    'de documentgeneratie wordt hergebruikt voor een offertedocument. `offertedocument()` in '
+    + 'scripts/rapport/niveaudocument.mjs maakt van een aangenomen offerte-overdracht hetzelfde '
+    + 'soort rapportobject, met de offerteregels, de twee menselijke goedkeuringen OP HET BLAD en '
+    + 'de posten die er NIET in zitten met hun reden. '
+    + 'EN DE UITGIFTE IS MEEGEGAAN, want met een tweede documentsoort op dezelfde route komen er '
+    + 'twee eisen bij. (1) DE SOORT ZIT IN DE HANDTEKENING: zonder dat opent een rapportagelink de '
+    + 'offerte van hetzelfde dossier. Achterwaarts compatibel en gemeten: de ondertekende tekst '
+    + 'voor RAPPORT is letterlijk dezelfde als eerst, nagerekend in de toets met de hand in plaats '
+    + 'van uit de module gehaald. (2) EEN OFFERTE GAAT NIET UIT ZONDER TWEE MENSEN — §3 vraagt '
+    + 'menselijke goedkeuring, een halve goedkeuring is er geen en een vinkje is geen naam; de '
+    + 'weigering krijgt 409 en geen 404. '
+    + 'DRIE POORTEN VOOR HET BEDRAG. `offertedocument()` weigert zonder goedgekeurde prijsversie, '
+    + 'weigert wanneer de regels onder een ANDERE versie zijn geprijsd, en weigert wanneer de '
+    + 'klantroute geen investeringsindicatie afgeeft terwijl de motorroute wel regels leverde — '
+    + 'dat laatste was gemeten: met een testregister leverde de overdracht twee regels van samen '
+    + 'EUR 934.000 die de klantroute niet afgeeft. '
+    + 'TEGENPROEF: met de soort uit de handtekening gehaald faalt 7 van de 9 toetsen in '
+    + 'uitgifte-offerte.test.mjs, met de soort erin 9 van de 9',
+    { soort: 'CODE', pad: 'scripts/rapport/uitgifte.mjs', patroon: 'DOCUMENTSOORT.OFFERTE' },
+    'scripts/rapport/test/uitgifte-offerte.test.mjs',
+  ),
+
+  'G-577352c5': OPGELOST_11(
+    'de financiële buitendeur EN de klantregel-witte-lijst hebben een productieaanroeper, en het '
+    + 'zijn de twee juiste. `render.mjs · klantregelHtml()` roept `maakKlantregel()` aan VOOR het '
+    + 'eerste teken HTML van een blok met een bedrag — de witte lijst staat dus op wat er werkelijk '
+    + 'uitgaat, en niet op het antwoord van een route. `niveaudocument.mjs` roept '
+    + '`rekenMetGoedkeuring()` aan in plaats van `bereken()`: dat is naad 3 uit de koptekst van '
+    + 'financieel/index.mjs, en die naad is daarmee gesloten. '
+    + 'DE WITTE LIJST HEEFT METEEN GEWERKT. Bij de eerste businesscase die erlangs kwam weigerde '
+    + 'zij het veld `per_onderwerp`. Dat is niet omzeild: gemeten wat erin staat — drie publieke '
+    + 'bedragen per onderwerp van §8, samen het totaal — en het veld is met een toets op de lijst '
+    + 'gezet, zoals klantregel.mjs dat van zijn eigen lezers eist. '
+    + 'EN DE POORT OP DE POORT IS MEEGEGAAN: `financieel/test/naden.test.mjs` viel om op twee '
+    + 'nieuwe invoerders. Er is een DERDE categorie bijgekomen (MET_EIGEN_POORT) die net zo streng '
+    + 'is als de bestaande: invoeren is niet genoeg, de poort moet worden AANGEROEPEN, en zij mag '
+    + 'de documentpoort juist NIET invoeren',
+    { soort: 'CODE', pad: 'scripts/rapport/render.mjs', patroon: 'maakKlantregel\\(' },
+    'scripts/rapport/test/niveaudocument.test.mjs',
+  ),
+
+  'G-bba68675': OPGELOST_11(
+    '`somPotentieel()` heeft een productieaanroeper, en het is de aanroeper waarvoor zij is '
+    + 'geschreven: het zonpotentieel van een objectlijst. `portefeuille.mjs · zonpotentieel()` '
+    + 'rekent per pand met dezelfde zonkern als de pandroute en telt op met `somPotentieel()` — elk '
+    + 'pand één keer. De aanroep staat in `bouwUitkomst()`, waar BEIDE ingangen van die module op '
+    + 'uitkomen, dus is er geen weg naar een portefeuille-uitkomst die de toerekeningsregel '
+    + 'overslaat. De portefeuillemodule drukt het getal af met zijn noemer. '
+    + 'DE DUBBELING IS DAARMEE NIET VERDUBBELD MAAR OPGEHEVEN: de deduplicatie blijft waar zij was '
+    + '(`voegSamen()` maximeert het dakoppervlak op BAG-pandidentificatie) en de OPTELLING gaat nu '
+    + 'door de functie die "elk pand één keer" als eigenschap van haar uitkomst afgeeft. '
+    + 'EN HET AANSLUITEN VOND EEN GEBREK DAT ALLEEN ZO ZICHTBAAR WERD: `somPotentieel()` gaf '
+    + '`kwh: 0` over panden zonder opgehaalde opbrengst — nul waar NIET GEMETEN hoorde te staan, op '
+    + 'daken van samen 1.828 kWp. Twee tellers in plaats van één; het getal zelf is niet veranderd. '
+    + 'TEGENPROEF: met de aanroep uit `bouwUitkomst()` gehaald faalt 5 van de 7 toetsen, met de '
+    + 'aanroep erin 7 van de 7',
+    { soort: 'CODE', pad: 'scripts/rapport/portefeuille.mjs', patroon: 'somPotentieel\\(' },
+    'scripts/rapport/test/portefeuille-potentieel.test.mjs',
+  ),
+
+  /* ==========================================================================
+     G-45e6ee0e — DE SONDE MAT DE GENOEMDE OORZAAK EN NIET HET GAT
+     --------------------------------------------------------------------------
+     DE OUDE SONDE: `CODE` op scripts/rapport/modules.mjs met patroon
+     `nietBijEntiteit[^\n]*portefeuille`. Zij stond op `true` zolang de
+     uitsluiting van de gebouw- en dakmodule bij entiteit portefeuille er staat.
+
+     DIE UITSLUITING IS JUIST EN BLIJFT STAAN, en dat is gemeten en geen
+     mening. De dakmodule meet het dak van ÉÉN pand uit de 3DBAG; een
+     portefeuille heeft geen één pand. Haar aanzetten zou een dakmeting over één
+     willekeurig pand als dakmeting van de hele portefeuille laten lezen. De
+     oude sonde eiste dus de verwijdering van een regel die hoort te blijven —
+     en zou groen worden van een VERSLECHTERING.
+
+     HET GAT ZELF IS WAT DE EERSTE ZIN ERVAN ZEGT: *"Er is geen niveau 2, geen
+     niveau 3 en geen offertevoorbereiding over een portefeuille."* Dat is nu
+     gedicht, en niet door de uitsluiting weg te halen maar door de tak toe te
+     voegen die ontbrak: `businesscase.mjs · zonUit()` leest het dak dat de
+     EIGENAAR ZELF heeft aangeleverd — per pand, in zijn objectlijst, opgeteld
+     met `somPotentieel()`.
+
+     DE NIEUWE SONDE IS SCHERPER EN NIET ZWAKKER. Zij meet of de businesscase-
+     laag de portefeuilleweg KENT, en dat is precies waar het gat over gaat;
+     de oude mat een regel in een moduleregister die het gat niet veroorzaakte.
+
+     EN DE EERSTE POGING STOND OP `CODE_STRIKT` EN GAF `false` — terecht, en het
+     is de val die punt A van de werkafspraken beschrijft. `zonderTekenreeksen()`
+     haalt tekenreeksen weg, en de modulesleutel IS een tekenreeks: na het
+     strippen staat er `sleutel === ''` en vindt geen enkel patroon met
+     `portefeuille` erin nog iets. Een sonde die daarop groen of rood staat,
+     meet de stripfunctie en niet de code.
+
+     ZIJ STAAT DAAROM OP `CODE`, met een patroon dat ALLEEN in echte code kan
+     voorkomen: de vergelijking én het veld `x.zon` erachter. `zonderCommentaar()`
+     draait er nog steeds overheen, dus deze toelichting kan haar eigen bewijs
+     niet worden.
+
+     EN HET VERSCHIL MET EEN GEBIED IS BEWAARD. Een gebiedsrapportage blijft
+     weigeren — daar zijn de daken die van derden en is er niets gemeten — en er
+     staat een toets op dat verschil.
+     ====================================================================== */
+  'G-45e6ee0e': OPGELOST_11(
+    'een portefeuille levert een PV-dimensionering, een niveau-2-document, een niveau-3-document '
+    + 'en daarmee een offertevoorbereiding. De portefeuillemodule draagt hetzelfde machineleesbare '
+    + 'veld `zon` als de dakmodule, gevuld uit het dakoppervlak dat de eigenaar zelf per pand heeft '
+    + 'aangeleverd en opgeteld met `somPotentieel()` — elk pand één keer. '
+    + 'DE DAKMODULE IS NIET AANGEZET en haar uitsluiting in modules.mjs blijft staan: die module '
+    + 'meet het dak van één pand uit de 3DBAG en een portefeuille heeft geen één pand. Wat ontbrak '
+    + 'was niet die module maar de tak in `zonUit()`. '
+    + 'GEMETEN op een objectlijst van vijf regels waarvan twee adressen in hetzelfde pand: 16.311 '
+    + 'm² over drie panden, 2.055,2 kWp, en exact dezelfde uitkomst met en zonder de dubbele regel. '
+    + 'De herkomst staat in de grond van de dimensionering en noemt de objectlijst — niet "de '
+    + 'rekenkern van uw eerste rapportage", wat een meting zou suggereren die er niet is. '
+    + 'HET VERSCHIL MET EEN GEBIED IS BEWAARD en er staat een toets op: een gebiedsrapportage '
+    + 'weigert nog steeds, want daar zijn de daken die van derden. '
+    + 'TEGENPROEF: met de tak uit `zonUit()` gehaald faalt 2 van de 8 toetsen, met de tak erin 8 '
+    + 'van de 8. Die tegenproef vond bovendien een VALSE GROENE — een toets die twee keer '
+    + '`undefined` vergeleek — en die eist nu eerst dat er een vermogen IS',
+    { soort: 'CODE', pad: 'scripts/rapport/businesscase.mjs', patroon: "x\\.sleutel === 'portefeuille' && x\\.zon" },
+    'scripts/rapport/test/portefeuille-niveaus.test.mjs',
+  ),
+
+  'G-9630a74b': OPGELOST_11(
+    'er is een corporatiespecifieke invulling, en het is precies de invulling die het gat bij name '
+    + 'noemt: `scripts/rapport/module-labelverdeling.mjs` geeft de verdeling over de labelladder '
+    + 'als EIGEN uitkomst, met de onderkant van de ladder apart geteld. Zij staat in `MODULES` op '
+    + '`alleenBijEntiteit: [portefeuille]` en op `kern: true` — voor een corporatie is dit het '
+    + 'kerncijfer en geen bijlage. De TEKST is corporatiespecifiek zodra het vastgoedtype '
+    + '`corporatiebezit` is of de rol `corporatie`, en dat wordt uit het CONTRACT gelezen en niet '
+    + 'uit een naam in een adres. '
+    + 'WAT DIE MODULE MET OPZET NIET DOET: een wettelijke verplichting beweren. Er staat geen '
+    + 'datum, geen uitfasering en geen norm op dat blad; de wettelijke kant staat in wetgeving.mjs '
+    + 'met haar eigen bronnen. Wat er staat is rekenwerk op het bestand van de aanvrager. Deze '
+    + 'repository heeft die val al een keer gehad met een uitfaseringsplicht die niet bleek te '
+    + 'bestaan. Een pand zonder leesbaar label telt niet mee en staat apart, en het aandeel is '
+    + '`null` in plaats van nul wanneer er geen enkel label is gemeten',
+    { soort: 'CODE', pad: 'scripts/rapport/modules.mjs', patroon: "sleutel: 'labelverdeling'" },
+    'scripts/rapport/test/portefeuille-niveaus.test.mjs',
+  ),
+
   'G-49693421': OPGELOST_11(
     'de voorbeelden van de overgang tussen de drie rapportageniveaus bestaan: '
     + '`scripts/rapport/cli.mjs` draagt de opdracht `--niveauovergangen` (§33, één object op drie '

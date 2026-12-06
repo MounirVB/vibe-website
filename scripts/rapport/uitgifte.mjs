@@ -39,7 +39,58 @@ export const REDEN = {
   VERLOPEN: 'VERLOPEN',
   ONGELDIG: 'ONGELDIG',
   GEEN_SLEUTEL: 'GEEN_SLEUTEL',
+  /* Een OFFERTE zonder de twee menselijke goedkeuringen. Zie `DOCUMENTSOORT`
+     hieronder: dit is geen technische fout maar een geweigerde uitgifte. */
+  GEEN_GOEDKEURING: 'GEEN_GOEDKEURING',
 };
+
+/* ============================================================================
+   TWEE SOORTEN DOCUMENT OP ÉÉN UITGIFTEROUTE — EN DAT IS NIET VANZELF VEILIG
+   ----------------------------------------------------------------------------
+   G-2a00ccd8 vroeg een OFFERTEDOCUMENT, en dat bestaat sinds 6 december 2026:
+   `scripts/rapport/niveaudocument.mjs · offertedocument()` stelt hem samen en
+   `render.mjs` maakt er dezelfde PDF van als van een rapportage. Daarmee komt er
+   een tweede soort document op deze uitgifteroute, en dat brengt twee eisen mee
+   die een rapportage niet heeft.
+
+   EIS 1 · DE SOORT ZIT IN DE HANDTEKENING.
+   Zonder dat zou een ontvanger van een RAPPORTAGElink diezelfde link kunnen
+   gebruiken om de OFFERTE op te halen, zodra beide onder hetzelfde id worden
+   uitgegeven. Dat is precies het gat waarvoor punt 2 van de koptekst hierboven
+   bestaat — "twee aanvragen voor hetzelfde pand geven dezelfde dataversie" —
+   maar dan tussen twee documenten van hetzelfde dossier in plaats van tussen
+   twee aanvragers.
+
+   ZIJ IS ACHTERWAARTS COMPATIBEL, en dat is gemeten en geen aanname: voor
+   `RAPPORT` is de ondertekende tekst LETTERLIJK dezelfde als vóór deze
+   wijziging (`v1.<id>.<vervalt>`). Elke link die nu in een mailbox staat,
+   blijft dus geldig. Alleen een OFFERTE krijgt een eigen voorvoegsel, en een
+   rapportagehandtekening valideert daarom nooit als offerte.
+
+   EIS 2 · EEN OFFERTE GAAT NIET UIT ZONDER TWEE MENSEN.
+   §3 van de activeringsopdracht: *"Behoud menselijke goedkeuring voor
+   definitieve commerciële offertes."* `naarOfferteregels()` weigert al zonder
+   een technische ÉN een financiële goedkeuring met naam, en
+   `offertedocument()` drukt beide namen af. Die twee poorten staan vóór het
+   DOCUMENT; deze staat vóór de LINK. Dat is geen dubbeling maar de laatste
+   deur: een document kan op schijf staan en alsnog niet uitgegeven worden.
+
+   WAT DEZE LAAG NIET DOET: beoordelen of de goedkeuringen ECHT zijn. Zij
+   controleert dat er twee namen staan. Wie die namen vastlegt is de
+   offerteketen, en die kent deze module niet — zij geeft een link uit en
+   verstuurt niets.
+   ========================================================================== */
+export const DOCUMENTSOORT = Object.freeze({
+  RAPPORT: 'RAPPORT',
+  OFFERTE: 'OFFERTE',
+});
+
+/* Het voorvoegsel in de ondertekende tekst, per soort. RAPPORT draagt een LEGE
+   tekst en dus exact de oude handtekening; zie EIS 1 hierboven. */
+const SOORTVOORVOEGSEL = Object.freeze({
+  [DOCUMENTSOORT.RAPPORT]: '',
+  [DOCUMENTSOORT.OFFERTE]: 'offerte.',
+});
 
 /** Standaard geldigheidsduur. Lang genoeg voor een e-mail, kort genoeg om te verlopen. */
 export const GELDIG_SECONDEN = 7 * 24 * 60 * 60;
@@ -125,17 +176,46 @@ export function nieuwRapportId() {
   return randomBytes(16).toString('base64url');
 }
 
-function handtekening(rapportId, vervalt, s) {
+function handtekening(rapportId, vervalt, s, soort = DOCUMENTSOORT.RAPPORT) {
+  const voorvoegsel = SOORTVOORVOEGSEL[soort];
+  if (voorvoegsel === undefined) {
+    /* EEN ONBEKENDE SOORT KRIJGT GEEN TERUGVAL. Zou hij op RAPPORT vallen, dan
+       zou een typefout in de soort een offerte als rapportage ondertekenen —
+       en dan is de scheiding uit EIS 1 weg zonder dat iemand het merkt. */
+    throw new TypeError(
+      `uitgifte: '${soort}' is geen documentsoort. Bekend: ${Object.keys(SOORTVOORVOEGSEL).join(', ')}.`,
+    );
+  }
   return createHmac('sha256', s)
-    .update(`v1.${rapportId}.${vervalt}`)
+    .update(`v1.${voorvoegsel}${rapportId}.${vervalt}`)
     .digest('base64url');
 }
 
 /**
- * Maakt een ondertekende verwijzing.
- * @returns {{pad: string, rapport_id: string, vervalt: number} | {fout: string}}
+ * Draagt deze offerte de twee menselijke goedkeuringen die §3 eist?
+ *
+ * Een NAAM en niet een vinkje: `naarOfferteregels()` weigert om dezelfde reden
+ * zonder naam, en `offertedocument()` drukt beide namen op het blad af.
  */
-export function maakVerwijzing(rapportId, { nu = Date.now(), geldigSeconden = null, omgeving } = {}) {
+export function goedkeuringCompleet(goedkeuring) {
+  const naam = (x) => typeof x === 'string' && x.trim().length >= 2;
+  return Boolean(naam(goedkeuring?.technisch?.door) && naam(goedkeuring?.financieel?.door));
+}
+
+/**
+ * Maakt een ondertekende verwijzing.
+ *
+ * @param {string} rapportId
+ * @param {object} [opties]
+ * @param {string} [opties.soort]       uit DOCUMENTSOORT; standaard RAPPORT
+ * @param {object} [opties.goedkeuring] VERPLICHT bij soort OFFERTE:
+ *        `{technisch: {door}, financieel: {door}}`
+ * @returns {{pad: string, rapport_id: string, vervalt: number, soort: string} | {fout: string}}
+ */
+export function maakVerwijzing(rapportId, {
+  nu = Date.now(), geldigSeconden = null, omgeving,
+  soort = DOCUMENTSOORT.RAPPORT, goedkeuring = null,
+} = {}) {
   const s = sleutel(omgeving);
   /* De standaard komt uit de BEWAARTERMIJN en niet meer uit de constante; een
      aanroeper die zelf een duur meegeeft, houdt die duur. Zie besluit V11.2. */
@@ -147,10 +227,22 @@ export function maakVerwijzing(rapportId, { nu = Date.now(), geldigSeconden = nu
         'Zet hem in de omgevingsconfiguratie van het dashboard, niet in de repository.',
     };
   }
+  /* EIS 2 · een offerte gaat niet uit zonder twee mensen. Zie de koptekst bij
+     DOCUMENTSOORT; deze poort staat vóór de LINK en niet vóór het document. */
+  if (soort === DOCUMENTSOORT.OFFERTE && !goedkeuringCompleet(goedkeuring)) {
+    return {
+      fout: REDEN.GEEN_GOEDKEURING,
+      waarom: 'een offerte wordt niet uitgegeven zonder een technische EN een financiële '
+        + 'goedkeuring, elk met de naam van wie hem gaf. Nu: technisch '
+        + `${goedkeuring?.technisch?.door ? `'${goedkeuring.technisch.door}'` : 'ONTBREEKT'}, `
+        + `financieel ${goedkeuring?.financieel?.door ? `'${goedkeuring.financieel.door}'` : 'ONTBREEKT'}.`,
+    };
+  }
   const vervalt = Math.floor(nu / 1000) + duur;
-  const sig = handtekening(rapportId, vervalt, s);
+  const sig = handtekening(rapportId, vervalt, s, soort);
   return {
     rapport_id: rapportId,
+    soort,
     vervalt,
     pad: `/r/${rapportId}?t=${vervalt}&s=${sig}`,
   };
@@ -160,7 +252,9 @@ export function maakVerwijzing(rapportId, { nu = Date.now(), geldigSeconden = nu
  * Toetst een verwijzing.
  * @returns {{ok: boolean, reden: string, rapport_id?: string}}
  */
-export function toetsVerwijzing({ rapportId, t, s: gegeven }, { nu = Date.now(), omgeving } = {}) {
+export function toetsVerwijzing({ rapportId, t, s: gegeven }, {
+  nu = Date.now(), omgeving, soort = DOCUMENTSOORT.RAPPORT,
+} = {}) {
   const k = sleutel(omgeving);
   if (!k) return { ok: false, reden: REDEN.GEEN_SLEUTEL };
   if (!rapportId || !t || !gegeven) return { ok: false, reden: REDEN.ONGELDIG };
@@ -168,9 +262,21 @@ export function toetsVerwijzing({ rapportId, t, s: gegeven }, { nu = Date.now(),
   const vervalt = Number(t);
   if (!Number.isInteger(vervalt)) return { ok: false, reden: REDEN.ONGELDIG };
 
+  /* DE SOORT WORDT HIER GEËIST EN NIET AFGELEID. Een route die een OFFERTE
+     uitserveert, geeft `soort: OFFERTE` mee; een handtekening op een
+     rapportage valideert daar dan niet, en omgekeerd. Zou deze functie de soort
+     zelf proberen te raden — "probeer beide" — dan was de scheiding uit EIS 1
+     weer weg. */
+  let verwacht;
+  try {
+    verwacht = handtekening(rapportId, vervalt, k, soort);
+  } catch {
+    /* Een onbekende soort is geen geldige verwijzing. De melding van
+       `handtekening()` hoort bij de UITGIFTE en niet bij een bezoeker. */
+    return { ok: false, reden: REDEN.ONGELDIG };
+  }
   /* EERST de handtekening, DAARNA de vervaltijd. Andersom zou een aanvaller
      met een willekeurige handtekening kunnen zien of een id nog geldig is. */
-  const verwacht = handtekening(rapportId, vervalt, k);
   const a = Buffer.from(verwacht);
   const b = Buffer.from(String(gegeven));
   /* timingSafeEqual eist gelijke lengte; een lengteverschil is al ongeldig en
@@ -180,7 +286,7 @@ export function toetsVerwijzing({ rapportId, t, s: gegeven }, { nu = Date.now(),
   }
   if (Math.floor(nu / 1000) > vervalt) return { ok: false, reden: REDEN.VERLOPEN };
 
-  return { ok: true, reden: REDEN.GELDIG, rapport_id: rapportId };
+  return { ok: true, reden: REDEN.GELDIG, rapport_id: rapportId, soort };
 }
 
 /* De termijn in woorden. Op de standaard geeft dit letterlijk 'zeven dagen',
@@ -226,6 +332,17 @@ export function meldingBij(reden, { omgeving } = {}) {
         tekst: 'Door een configuratiefout kunnen wij uw rapportage nu niet uitgeven. ' +
           'Dit ligt aan ons en niet aan uw verwijzing.',
         status: 503,
+      };
+    case REDEN.GEEN_GOEDKEURING:
+      /* 409 EN GEEN 404: er is wél een document, het mag alleen nog niet
+         uitgegeven. Een 404 zou de ontvanger laten zoeken naar een link die
+         klopt, terwijl er binnen nog een handtekening moet worden gezet. */
+      return {
+        kop: 'Deze offerte is nog niet vrijgegeven',
+        tekst: 'Een offerte van Vibe Energy gaat pas uit nadat een collega de techniek en een '
+          + 'collega de financiën heeft goedgekeurd. Dat is bij deze offerte nog niet gebeurd. '
+          + 'Wij nemen contact met u op zodra dat wel zo is.',
+        status: 409,
       };
     default:
       return {

@@ -387,7 +387,34 @@ const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
    meer met een eigen factor gerekend.
    ========================================================================== */
 function zonUit(rapport, opbrengstPerKwp) {
-  const m = (rapport?.modules || []).find((x) => x.sleutel === 'dak');
+  /* ==========================================================================
+     DRIE SOORTEN RAPPORTAGE, DRIE ANTWOORDEN — G-45e6ee0e
+     --------------------------------------------------------------------------
+     EEN PAND heeft een dakmodule; die draagt het veld `zon` en daar komt het
+     vermogen vandaan.
+
+     EEN GEBIED heeft er geen, met opzet, en krijgt hieronder een WEIGERING met
+     de juiste reden: de daken zijn die van derden en zijn nergens gemeten.
+
+     EEN PORTEFEUILLE zat tot 6 december 2026 in die tweede categorie, en dat
+     was fout. Het gat zegt het zelf: *"bij entiteit portefeuille draaien de
+     gebouw- en dakmodule niet, dus er is geen dakoppervlak, geen
+     PV-dimensionering en geen businesscase."* Maar een portefeuille HEEFT een
+     dakoppervlak — de eigenaar heeft het zelf aangeleverd, per pand, in zijn
+     objectlijst. Dat is precies het verschil met een gebied: daar is niets
+     gemeten, hier heeft de aanvrager het opgegeven.
+
+     WAT ER NIET IS GEBEURD: de dakmodule alsnog bij entiteit portefeuille laten
+     draaien. Die module meet het dak van ÉÉN pand uit de 3DBAG, en een
+     portefeuille heeft geen één pand. Haar uitsluiting in `modules.mjs` is dus
+     juist en blijft staan; wat ontbrak was niet die module maar deze tak.
+
+     DE PORTEFEUILLEMODULE DRAAGT HETZELFDE VELD `zon`, opgeteld met
+     `somPotentieel()` — elk pand één keer, de panden zonder dakoppervlak apart,
+     en met dezelfde rekenkern en dezelfde versie als de pandroute.
+     ====================================================================== */
+  const m = (rapport?.modules || []).find((x) => x.sleutel === 'dak')
+    || (rapport?.modules || []).find((x) => x.sleutel === 'portefeuille' && x.zon);
   if (!m || m.status !== 'GEREED') {
     /* ========================================================================
        DE WEIGERING VAN EEN COLLECTIEF NOEMT DE JUISTE REDEN — FA §15
@@ -428,7 +455,16 @@ function zonUit(rapport, opbrengstPerKwp) {
     if (m.zon.status !== ZONSTATUS.GEREED && m.zon.status !== ZONSTATUS.GEEN_OPBRENGST) {
       return { ok: false, waarom: m.zon.waarom, zon: m.zon };
     }
-    return { ok: true, zon: m.zon, uit: 'de rekenkern van uw eerste rapportage' };
+    return {
+      ok: true,
+      zon: m.zon,
+      /* DE HERKOMST IN WOORDEN KOMT VAN DE LAAG DIE HEM KENT. Bij een pand is
+         dat de rekenkern van de dakmodule; bij een portefeuille het bestand van
+         de aanvrager, en dan zou "de rekenkern van uw eerste rapportage" een
+         meting suggereren die er niet is. `waarom_vorm` is het veld waarin
+         `rekenZonOpTotaal()` die herkomst meegeeft. */
+      uit: m.zon.waarom_vorm || 'de rekenkern van uw eerste rapportage',
+    };
   }
 
   /* DE TERUGVAL, en zij is uitdrukkelijk geen tweede berekening. Zonder
@@ -1135,7 +1171,15 @@ export function eigengebruik({ gegevens, pvuitkomst, parameters = AANNAMES }) {
     deel: Number(deel.toFixed(3)),
     gemeten: false,
     bovengrens_uit_jaartotalen: Number(bovengrens.toFixed(3)),
-    waarom: `uw jaarverbruik (${Math.round(verbruik)} kWh) tegen de opwek (${opwek} kWh) geeft een `
+    /* DE DUIZENDSCHEIDING, EN ZIJ IS GEMETEN EN NIET ESTHETISCH. Deze tekst
+       stond tot 6 december 2026 in geen enkel document: niveau 3 leverde JSON.
+       Zodra `niveaudocument.mjs` haar op een blad zette, vond
+       `bladkeuring.mjs` haar met bevinding `getal_zonder_scheiding` — "1850000
+       kWh" op blad 3 en 4. In een Nederlands klantdocument is dat geen getal
+       maar een reeks cijfers. `toLocaleString('nl-NL')` is dezelfde omzetting
+       die de rest van de rapportage gebruikt. */
+    waarom: `uw jaarverbruik (${Math.round(verbruik).toLocaleString('nl-NL')} kWh) tegen de opwek `
+      + `(${Math.round(opwek).toLocaleString('nl-NL')} kWh) geeft een `
       + `bovengrens van ${Math.round(bovengrens * 100)} %; zonder kwartierdata rekenen wij met de `
       + `lagere van die bovengrens en de ontwerpaanname van ${Math.round(parameters.eigengebruikZonderData.waarde * 100)} %`,
     voorbehoud: 'Twee jaartotalen zeggen niets over gelijktijdigheid. Met kwartierdata wordt dit '
