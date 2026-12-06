@@ -460,6 +460,59 @@ describe('B-03 · een geleverde rapportage laat de lead niet op fase 0 staan', (
       + 'zijn dan niet te boeken');
   });
 
+  /* ==========================================================================
+     §20 · DE PRODUCTIESTAND — GELEVERD, EN GEEN ADRES MEER IN DE OPSLAG
+     --------------------------------------------------------------------------
+     Dit is de stand van GET/POST /niveaus/:id/opvolging zoals zij werkelijk
+     draait: `opslag.schoonAanvraag()` haalt het e-mailadres eruit bij het
+     aanmaken, dus draagt het dossier geen contact meer — terwijl `geleverd`
+     gevuld is omdat `maakEnBewaar()` de mail wél heeft verstuurd.
+
+     Vóór de reparatie blokkeerde 'geen e-mailadres' hier de HELE actie en bleef
+     elke geleverde lead op fase 0 staan; de fasen van de acties 2, 6 en 8 waren
+     daarna onbereikbaar omdat `volgendeStatussen()` één fase vooruit toestaat.
+     ======================================================================== */
+  test('§20 · geleverd zonder adres legt de twee leadfasen WEL vast', async () => {
+    const { omgeving, dossier, basis } = opstelling({ rapport_id: 'B03F', geleverd: GELEVERD });
+    await omgeving.crm.registreer(proeflead('B03F'));
+    const zonderAdres = { ...basis, contact: { naam: 'B. Zonderadres' }, bestemming: null };
+
+    const p = plan(dossier, zonderAdres);
+    const regel = p.open.find((r) => r.actie === 'RAPPORTAGE_VERSTREKKING');
+    assert.ok(regel,
+      'RAPPORTAGE_VERSTREKKING staat niet open in de productiestand (geleverd, geen adres); dan legt '
+      + `niets de fasen 1 en 2 vast. Geblokkeerd met: ${JSON.stringify(p.geblokkeerd)}`);
+    assert.match(regel.overgeslagen[opvmod.POOT.MAIL], /al geleverd/,
+      'de mailpoot hoort overgeslagen te zijn met de levering als reden');
+
+    const u = await voerUit(regel, { ...zonderAdres, dossier });
+    assert.equal(u.ok, true, u.waarom || JSON.stringify(u.uitkomst));
+    assert.equal(u.uitkomst.mail, undefined, 'er is een mail uitgegaan zonder ontvanger');
+    assert.equal(omgeving.crm.status('B03F'), LEADSTATUS[2],
+      `de lead staat op ${omgeving.crm.status('B03F')} en niet op ${LEADSTATUS[2]}`);
+    assert.equal(omgeving.naarBuiten(), 0, 'de isolatie is doorbroken');
+  });
+
+  test('§20 · en de CRM-poot wordt niet verbrand op een lead die niet bestaat', async () => {
+    /* ZONDER DEZE WEIGERING zou de reparatie hierboven de aanleiding opgebruiken
+       met een `onbekend`-mislukking, en dan staat de lead ná zijn registratie
+       alsnog voor altijd op fase 0 — regel B. */
+    const { omgeving, dossier, basis } = opstelling({ rapport_id: 'B03G', geleverd: GELEVERD });
+    const zonderAdres = { ...basis, contact: { naam: 'B. Zonderadres' }, bestemming: null };
+
+    const een = await voerUit('RAPPORTAGE_VERSTREKKING', { ...zonderAdres, dossier });
+    assert.equal(een.ok, false, 'een actie op een onbekende lead hoort te weigeren');
+    assert.equal(een.geweigerdDoor, 'onbekende lead', `geweigerdDoor was ${een.geweigerdDoor}`);
+    assert.equal(een.boeking, undefined,
+      'de weigering is GEBOEKT; dan is de aanleiding opgebruikt en gaat de actie nooit meer af');
+
+    /* En na de registratie gaat zij wél af — op hetzelfde dossier. */
+    await omgeving.crm.registreer(proeflead('B03G'));
+    const twee = await voerUit('RAPPORTAGE_VERSTREKKING', { ...zonderAdres, dossier });
+    assert.equal(twee.ok, true, twee.waarom || JSON.stringify(twee.uitkomst));
+    assert.equal(omgeving.crm.status('B03G'), LEADSTATUS[2]);
+  });
+
   test('weegBezwaar() weigert een bezwaar tegen een poot die de actie niet heeft', () => {
     /* Anders blokkeert zo'n typefout stil niets, en dat valt pas op bij een
        klant die geen bericht krijgt. */

@@ -243,6 +243,11 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
        een, en zij vuurt zodra de nameting niets meer weerspreekt; dan hoort
        iemand te kijken of de keten eindelijk gelijk heeft of of er een regel
        stil van uitkomst is gewisseld.
+
+     TWEE PAKKETTEN KWAMEN HIER ONAFHANKELIJK UIT, in dezelfde ronde en elk
+     in hun eigen werkboom. Dat staat erbij omdat het iets zegt over het
+     defect en niet over de pakketten: wie de keten van welke kant ook
+     narekent, komt op dezelfde regel uit.
        eerder op de klassenaam heeft ondergaan; zie de toelichting daar. */
     assert.ok(open.length > 0,
       'geen enkele regel staat op GAT_STAAT_NOG; dan toetst de lus hieronder niets. Zijn alle '
@@ -295,6 +300,11 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
        een, en zij vuurt zodra de nameting niets meer weerspreekt; dan hoort
        iemand te kijken of de keten eindelijk gelijk heeft of of er een regel
        stil van uitkomst is gewisseld.
+
+     TWEE PAKKETTEN KWAMEN HIER ONAFHANKELIJK UIT, in dezelfde ronde en elk
+     in hun eigen werkboom. Dat staat erbij omdat het iets zegt over het
+     defect en niet over de pakketten: wie de keten van welke kant ook
+     narekent, komt op dezelfde regel uit.
        aandeel staat in de uitvoer, waar het mag veranderen. */
     assert.ok(uitDeRondes > 0,
       `geen van de ${open.length} openstaande gaten komt uit ronde 1 of 2. Dan weerspreekt deze `

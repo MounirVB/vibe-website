@@ -887,12 +887,27 @@ export const ACTIES = Object.freeze([
        adres is er geen levering") gold daar dus niet; die toets meet nu beide
        standen apart. Dat is in deze boom les nummer twaalf van dezelfde soort:
        een toets die het defect als gemeten gedrag vastlegt, houdt de reparatie
-       tegen die hij moest bewaken. */
+       tegen die hij moest bewaken.
+
+       TWEE PAKKETTEN VONDEN DEZE OMKERING ONAFHANKELIJK VAN ELKAAR, in
+       dezelfde ronde en elk in hun eigen werkboom: `ingangen` via de
+       portefeuillereis en `crm-email-avg` via §20. Beide schreven dezelfde
+       gemeten gevolgen op — de leadstand die op RAPPORTAGE_AANGEVRAAGD bleef,
+       actie 8 die zichzelf als mislukt boekte en volgens regel B nooit meer
+       afging. Dat is geen toeval maar een eigenschap van het defect: wie de
+       keten vanaf welke kant ook uitvoert, komt op dezelfde volgorde uit. */
     nietAls: (ctx) => (ctx.geleverd
       ? {
         poot: POOT.MAIL,
         waarom: `de rapportage is op ${ctx.geleverd} al geleverd door api/rapport/index.js · maakEnBewaar(); `
-          + 'een tweede levering is dezelfde mail twee keer',
+          + 'een tweede levering is dezelfde mail twee keer'
+          /* EN WAT ER ZONDER ADRES NOG WEL GEBEURT, want anders leest deze
+             reden als een volledige blokkade. De mailpoot staat stil, de twee
+             leadfasen niet — dat verschil is de hele reparatie hierboven, en
+             een operator die alleen "dezelfde mail twee keer" ziet, kan niet
+             weten of de commerciële staart doorloopt. */
+          + (ctx.ontvanger ? '' : '. Er is bovendien geen e-mailadres bekend; de twee leadfasen '
+            + 'leggen wél vast wat er is gebeurd'),
       }
       : geenOntvanger(ctx)),
   },
@@ -1577,6 +1592,50 @@ export async function voerUit(regel, opties = {}) {
         + 'Er is niets uitgegaan, dus de actie staat nog open.',
       geweigerdDoor: 'ontbrekende adapter',
     };
+  }
+
+  /* ==========================================================================
+     EEN ACTIE DIE ALLEEN NOG EEN LEADFASE DOET, OP EEN LEAD DIE NIET BESTAAT
+     --------------------------------------------------------------------------
+     Gemeten op 5 december 2026, en zij is de keerzijde van de reparatie in
+     actie 1. Nu `geleverd` vóór het adres wordt gewogen, gaat
+     RAPPORTAGE_VERSTREKKING in de productiestand open met ALLEEN de CRM-poot.
+     Kent de adapter die lead niet — CRM_MODUS op `uit`, een registratie die de
+     succesbepaling afkeurde, of een dossier dat nooit is aangeboden — dan
+     levert `zetStatus()` `onbekend: true` met `ok: false`, en dan zou deze
+     functie de actie BOEKEN als mislukt. Regel B zegt: een afgegane actie gaat
+     niet opnieuw af. De lead zou daarmee ná zijn registratie alsnog voor altijd
+     op fase 0 staan — precies de schade die de reparatie wegneemt.
+
+     DUS WEIGEREN IN PLAATS VAN BOEKEN, en dat is geen nieuwe uitgang maar
+     dezelfde als de lekpoort en de ontvangerpoort twintig regels hieronder: er
+     is niets uitgegaan, dus de actie staat nog open en de aanleiding is niet
+     opgebruikt.
+
+     ZIJ GRIJPT ALLEEN WANNEER DE CRM-POOT DE ENIGE IS DIE DRAAIT. Gaat er ook
+     een bericht of een taak uit, dan is er wél iets gebeurd en hoort de
+     mislukte fase in het grootboek te staan; dan is `onbekend` het signaal aan
+     een beheerder dat er een registratie ontbreekt en niet een reden om niets
+     te doen.
+
+     EEN ADAPTER ZONDER `lees()` LEVERT GEEN WEIGERING. Afwezig is niet
+     onbekend: zo'n adapter kan deze vraag niet beantwoorden, en een poort die
+     een onmeetbare vraag als 'nee' leest, blokkeert op wat zij niet weet. */
+  const alleenCrm = poten(actie).filter((p) => !overgeslagen[p]);
+  if (alleenCrm.length === 1 && alleenCrm[0] === POOT.CRM
+      && typeof adapters.crm?.lees === 'function') {
+    const gelezen = adapters.crm.lees(ctx.rapport_id);
+    if (gelezen?.ok !== true) {
+      return {
+        ok: false,
+        dossier,
+        regel: planregel,
+        waarom: `${actie.sleutel} legt alleen nog een leadfase vast, en dit CRM kent die lead niet: `
+          + `${gelezen?.waarom || 'de leescontrole gaf geen reden'}. Er is niets geboekt, dus de actie `
+          + 'staat nog open zodra de lead is geregistreerd.',
+        geweigerdDoor: 'onbekende lead',
+      };
+    }
   }
 
   let bericht;

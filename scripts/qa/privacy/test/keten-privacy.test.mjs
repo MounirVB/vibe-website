@@ -224,23 +224,56 @@ describe('verwijdering op verzoek, over de hele keten', () => {
        mailadapter, de CRM-lijst, de rij of de uitzonderingen. */
     assert.equal(uit.controle.schoon, true, JSON.stringify(uit.controle.treffers).slice(0, 400));
 
-    /* EN TOCH HEET DE UITKOMST ONVOLLEDIG, want één plek is van buiten niet te
-       bereiken: de statuskaart in `api/adapters/crm.js` zit in een closure.
-       Daar staat na de verwijdering nog `rapport_id → RAPPORTAGE_AANGEVRAAGD`.
-       Dat is geen naam en geen e-mailadres, maar wel een verwijzing naar een
-       aanvraag die op verzoek is gewist.
-
-       DE NAAD: `maakCrmAdapter()` moet een `vergeet(rapport_id)` teruggeven.
+    /* ==========================================================================
+       EN DE UITKOMST IS NU VOLLEDIG — DE NAAD IS GELEGD (§22, 5 december 2026)
+       --------------------------------------------------------------------------
+       Hier stond `assert.equal(uit.uitkomst, 'ONVOLLEDIG')` met de aantekening:
+       *"DE NAAD: maakCrmAdapter() moet een vergeet(rapport_id) teruggeven.
        Zodra die er is, hoort hier VOLLEDIG te staan en MOET deze toets
-       omvallen. Een toets die dat gedrag vastlegt als 'goed' zou de naad
-       onzichtbaar maken; daarom staat de reden hier met naam en toenaam. */
-    assert.equal(uit.uitkomst, 'ONVOLLEDIG');
-    assert.equal(uit.resterend.length, 2, JSON.stringify(uit.resterend));
-    for (const r of uit.resterend) {
-      assert.match(r.waar, /crm\.js/);
-      assert.match(r.naad, /vergeet/);
-    }
-    assert.equal(keten.crm.status(a1.rapport_id), 'RAPPORTAGE_AANGEVRAAGD');
+       omvallen."* Die functie is er, en zij is omgevallen; dit is wat haar
+       instructie zei.
+
+       WAT ER IS BIJGEKOMEN: `crm.vergeetAanvrager({email, naalden})` zoekt de
+       rapportages van ÉÉN PERSOON op in `geregistreerd` en haalt ze daarna via
+       `vergeet()` uit elke plek van de adapter — ook uit `statussen`,
+       `leadIds` en de idempotentiegrendel, die in de closure zitten en van
+       buiten niet te spliceren waren. En `mail.vergeetOntvanger()` doet
+       hetzelfde voor `verzonden` én voor het afleverboek van §21, dat van
+       buiten helemaal niet te bereiken is.
+
+       WAAROM DIT MEER IS DAN EEN ETIKET: `uitkomst` is wat een
+       verwerkingsregister en een antwoord aan een betrokkene uit dit systeem
+       lezen. 'ONVOLLEDIG' op een opslag die leeg is, is een onjuiste
+       mededeling over een AVG-verzoek.
+
+       DEZE HAAK MEET DE EIGENSCHAP EN NIET DE UITKOMSTTEKST ALLEEN: de
+       statuskaart van A is leeg, die van B is ongemoeid, en de verwijdering is
+       dus geen `leeg()` met een andere naam.
+       ======================================================================== */
+    assert.equal(uit.uitkomst, 'VOLLEDIG',
+      `de verwijdering meldt ${uit.uitkomst} terwijl er niets meer staat: ${JSON.stringify(uit.resterend)}`);
+    assert.equal(uit.resterend.length, 0, JSON.stringify(uit.resterend));
+    assert.equal(keten.crm.status(a1.rapport_id), null,
+      'de statuskaart draagt de verwijderde aanvraag nog');
+    assert.equal(keten.crm.status(a2.rapport_id), null);
+    assert.equal(keten.crm.status(b1.rapport_id), 'RAPPORTAGE_AANGEVRAAGD',
+      'de stand van B is ook weg; dan is dit een leeg() en geen verwijdering per persoon');
+
+    /* DE WEG STAAT IN DE UITKOMST, zodat een adapter zonder deze functies niet
+       stil langs de oude splice-weg loopt zonder dat iemand dat ziet. */
+    const stap = uit.stappen.find((s) => /adapters/.test(s.stap));
+    assert.match(stap.crm.via, /vergeetAanvrager/, JSON.stringify(stap.crm).slice(0, 200));
+    assert.match(stap.mail.via, /vergeetOntvanger/, JSON.stringify(stap.mail).slice(0, 200));
+
+    /* EN DE ONBEREIKBARE PLEKKEN ZIJN GEMETEN EN NIET OVERGESCHREVEN: de drie
+       adapterplekken horen er niet meer bij te staan, de externe diensten wel. */
+    const onbereikbaar = uit.onbereikbaar.map((p) => p.waar).join(' | ');
+    assert.ok(!/adapters\/crm\.js/.test(onbereikbaar),
+      `crm.js staat nog als onbereikbaar: ${onbereikbaar}`);
+    assert.ok(!/adapters\/mail\.js/.test(onbereikbaar),
+      `mail.js staat nog als onbereikbaar: ${onbereikbaar}`);
+    assert.match(onbereikbaar, /LEAD_EINDPUNT|Resend/,
+      'een externe dienst is per definitie onbereikbaar en hoort er WEL te staan');
   });
 
   test('er staat daarna NIETS van A meer op schijf of in het geheugen', () => {

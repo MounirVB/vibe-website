@@ -609,19 +609,36 @@ describe('een sleutel hoort niet in de uitvoer van een proces', () => {
     assert.equal(r.length, 1);
   });
 
-  test('de controle leest de echte boom en vindt de afdruk in dev-server.mjs', () => {
+  test('de controle leest de echte boom, en de treffer in dev-server.mjs was VALS', () => {
     const u = bewaar.toetsSleutelAfdruk({ wortel: WORTEL_REPO });
     assert.deepEqual(u.ontbrekend, [], 'de te keuren bestanden moeten bestaan');
-    /* GEMETEN op 916a570 en a40fee0: precies één treffer, in dev-server.mjs. Gaat
-       die regel om, dan valt deze toets om en hoort hij aangepast te worden —
-       dat is de bedoeling, want dan is de bevinding verholpen. */
-    assert.equal(u.treffers.length, 1, JSON.stringify(u.treffers.map((t) => `${t.bestand}:${t.regel}`)));
-    assert.equal(u.treffers[0].bestand, 'scripts/dev-server.mjs');
-    assert.equal(u.treffers[0].variabele, 'RAPPORT_BEHEER_SLEUTEL');
-    assert.equal(u.ok, false);
-    /* Elke treffer moet zeggen wat eraan te doen is; een melding zonder
-       herstelzin leidt tot niets. */
-    assert.match(u.treffers[0].herstel, /aanwezigheid/);
+    /* ========================================================================
+       HIER STOND `assert.equal(u.treffers.length, 1)` MET DE AANTEKENING:
+       *"GEMETEN op 916a570 en a40fee0: precies één treffer, in dev-server.mjs.
+       Gaat die regel om, dan valt deze toets om en hoort hij aangepast te
+       worden — dat is de bedoeling, want dan is de bevinding verholpen."*
+
+       DE BEVINDING IS VERHOLPEN, en niet doordat die regel omging: zij WAS
+       nooit een afdrukregel. Gemeten op 5 december 2026: regel 225 van
+       scripts/dev-server.mjs staat in het blokcommentaar dat de oude fout
+       beschrijft, en de afdrukregel zelf drukt daar al de AANWEZIGHEID af. De
+       poort las dus zijn eigen toelichting — en die valse bevinding werd hier
+       als de verwachte uitkomst vastgelegd.
+
+       `toetsSleutelAfdruk()` slaat commentaar nu over met behoud van het
+       regelnummer. Deze haak meet de twee helften die daarna overblijven:
+       de poort staat GROEN, en zij heeft toch iets GEKEURD. De eigenschappen
+       zelf staan in scripts/qa/privacy/test/sleutelafdruk-leest-code.test.mjs,
+       op bronnen die die toets zelf aanlevert — zodat geen enkele haak meer
+       aan een regelnummer in een echt bestand hangt.
+       ====================================================================== */
+    assert.equal(u.ok, true,
+      `de sleutelafdrukpoort staat rood: ${JSON.stringify(u.treffers.map((t) => `${t.bestand}:${t.regel}`))}`);
+    assert.equal(u.treffers.length, 0);
+    assert.ok(u.gekeurd.length > 0,
+      'er is geen enkele regel gekeurd; dan is deze poort groen op een leeg resultaat');
+    assert.ok(u.commentaarregels > 0,
+      'er zijn nul commentaarregels overgeslagen; dan leest de poort nog steeds zijn eigen tekst');
   });
 
   test('een bestand zonder afdrukregel geeft ok', () => {

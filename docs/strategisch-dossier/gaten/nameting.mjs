@@ -257,21 +257,56 @@ export const NAMETING = {
 
   /* ───────── de keten rekende het als gesloten, en het gat staat nog ───── */
   'G-d9b84a50': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    /* HET ONDERWERP IS DE OPVOLGING EN DE REPARATIE LIGT IN DE SCHEDULER. De
-       toelichting van het gat wijst zelf de plaats aan: "een taak in de
-       bestaande scheduler die per openstaand dossier plan()/werkAf() draait".
-       Dat bestand is `scripts/sync/scheduler/taken.mjs`, en twee pakketten
-       hetzelfde bestand laten aanraken is precies wat de werkstroomindeling
-       moet voorkomen. */
-    pakket: 'scheduler-en-actualisatie',
-    grond: 'er is geen aanjager die de commerciële opvolging automatisch laat afgaan. Nagemeten op '
-      + '5 december 2026: `werkAf()` en `maakOpvolgwachtrij()` komen buiten `api/rapport/opvolging.js` '
-      + 'alleen in `api/test/opvolging.test.mjs` voor — nul productie-aanroepers — en het taakregister '
-      + 'van de scheduler noemt het woord opvolg niet. Gevolg: de actie HERINNERING_GEGEVENS met een '
-      + 'wachttijd van vijf dagen kan nooit afgaan',
-    sonde: { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/sync/scheduler/taken.mjs', patroon: 'opvolg' },
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'api/test/opvolgronde.test.mjs',
+    /* ========================================================================
+       DE AANJAGER IS GEBOUWD, EN DE OUDE SONDE WEES NAAR HET VERKEERDE BESTAND
+       ------------------------------------------------------------------------
+       De vorige nameting zei: "de toelichting van het gat wijst zelf de plaats
+       aan: een taak in de bestaande scheduler". Die aanwijzing is NAGEMETEN en
+       klopt niet. `scripts/sync/scheduler/taken.mjs` is een register van
+       DATABRONNEN: elke ingang heeft `bron`, `dataset`, `entiteiten`, `ophalen`
+       en `valideren`, en de scheduler doet er wijzigingsdetectie en
+       versiebeheer op. Een opvolgronde haalt geen bron op en heeft geen
+       dataset; haar daar inpassen levert een taak op waarvan de validatie niets
+       kan zeggen en die het halve contract leeg laat.
+
+       DE OUDE SONDE WAS DAARMEE NIET TE BEVREDIGEN ZONDER EEN MISFIT. Zij
+       vroeg het woord `opvolg` in dat register. Dat is les B van deze opdracht
+       van de andere kant: een sonde die een VINDPLAATS pint in plaats van een
+       EIGENSCHAP, houdt de juiste reparatie tegen.
+
+       WAT ER IS GEBOUWD: `api/rapport/opvolgronde.js` loopt langs de dossiers
+       in de opslag en roept de BESTAANDE motor aan — geen tweede opvolgmotor.
+       En de registratie staat in `maakRapportRoutes()`, naast het bestaande
+       interval van `ruimVerlopenOp()`: dat is ook een klok in dit proces en ook
+       geen databron. Dat is de precedent in deze repository zelf.
+       ====================================================================== */
+    grond: 'er was geen aanjager die de commerciële opvolging automatisch laat afgaan: `werkAf()` en '
+      + '`maakOpvolgwachtrij()` kwamen buiten `api/rapport/opvolging.js` alleen in '
+      + '`api/test/opvolging.test.mjs` voor — nul productie-aanroepers. Gevolg: de actie '
+      + 'HERINNERING_GEGEVENS met een wachttijd van vijf dagen kon nooit afgaan. GEBOUWD IN DIT '
+      + 'PAKKET: `api/rapport/opvolgronde.js` — de sweep over de GEREDE, niet-verlopen rapportages, '
+      + 'die per dossier `plan()` en `werkAf()` aanroept en daarna de mailbacklog via '
+      + '`mail.herkansAlles()` opruimt. Zij heeft drie grenzen: een droogloop die plant en niets '
+      + 'uitvoert (§24), een weigering zonder adapters in plaats van per dossier een mislukking te '
+      + 'boeken, en bewaren op schijf ALLEEN wanneer er werkelijk een boeking is — anders zet één '
+      + 'ronde evenveel lege dossiers op schijf als er rapportages zijn. DE PRODUCTIE-AANROEPER staat '
+      + 'in `maakRapportRoutes()`: een eigen interval (OPVOLGING_RONDE_MS, standaard 15 minuten, `0` '
+      + 'zet hem uit) met een grendel tegen overlap, naast het bestaande interval van '
+      + '`ruimVerlopenOp()`. GEMETEN OP DE PRODUCTIESTAND — geen contact in de opslag, `geleverd` '
+      + 'gezet: één ronde brengt de lead van RAPPORTAGE_AANGEVRAAGD naar RAPPORTAGE_GELEVERD, een '
+      + 'tweede ronde biedt niets opnieuw aan, en de interne leadtoewijzing is de enige actie die '
+      + 'zonder adres doorgaat. 12 haken in api/test/opvolgronde.test.mjs, waarvan één op de CODE van '
+      + 'api/rapport/index.js meet dat de aanroeper bestaat — een sweep met alleen een toets als '
+      + 'aanroeper doet in productie niets',
+    /* DE SONDE MEET DE EIGENSCHAP DIE HET GAT NOEMT — "nul productie-aanroepers"
+       — en niet de vindplaats. `AFWEZIG_IN_CODE` is WAAR zolang het gebrek
+       bestaat; `CODE` is waar zolang de reparatie staat. Hier het tweede, op de
+       aanroep en met het commentaar eruit: de toelichting bij de registratie
+       noemt het woord `opvolgronde` vaak. */
+    sonde: { soort: 'CODE', pad: 'api/rapport/index.js', patroon: 'opvolgronde\\s*\\(' },
   },
   'G-daef74dd': {
     uitkomst: 'GAT_STAAT_NOG',
