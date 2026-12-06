@@ -172,6 +172,37 @@ const ADRESGRONDEN = [
     patroon: /@(vibeenergy\.nl|vibe-energy\.nl)$/i,
   },
   {
+    /* ══════════ TWEE PROEFGEVALLEN VAN DE TESTADRESDETECTOR ═════════════════
+       GEMETEN OP 7 DECEMBER 2026: de eerste §35-bouw weigerde op precies deze
+       twee, beide gevonden in `24-testresultaten/metingen/suite.txt`. Dat
+       bestand is post 14 van §35 — "Definitieve testresultaten" — en draagt de
+       stdout van de suite, inclusief de TITELS van de toetsen.
+
+       EN DIE TITELS ZIJN HET PUNT. Beide adressen staan in
+       scripts/release/productieconfiguratie: zij zijn de proefgevallen waarmee
+       `testwaarde()` wordt gemeten, en zij meten tegengestelde kanten.
+
+         protest@attest.nl             moet WORDEN DOORGELATEN — "beide helften
+                                       bevatten test" en toch is dit geen
+                                       testomgeving. Een valse-positieve proef.
+         no-reply@test.vibeenergy.nl   moet WORDEN GEWEIGERD — "een testdomein
+                                       in een volledige afzender". De
+                                       tegenproef.
+
+       ZE VERANDEREN IS GEEN OPTIE: dan vernietig ik de twee proeven die de
+       detector eerlijk houden, en dat is een acceptatiecriterium verlagen.
+       Weglaten van het suitebestand is dat ook — §35 eist het.
+
+       WAT DEZE TOELATING NIET IS: een wildcard. Het patroon noemt de twee
+       adressen bij naam en niets anders; `attest.nl` als geheel blijft dus een
+       bevinding, en een derde proefgeval moet hier opnieuw worden afgewogen.
+       Geen van beide is van een AANVRAGER, en daar gaat het verbod over.
+       ==================================================================== */
+    grond: 'proefgeval van de testadresdetector in scripts/release/productieconfiguratie, '
+      + 'zichtbaar in de suitetranscriptie; van geen persoon en van geen aanvrager',
+    patroon: /^(protest@attest\.nl|no-reply@test\.vibeenergy\.nl)$/i,
+  },
+  {
     grond: 'synthetisch toetsadres',
     /* `.invalid` is door RFC 2606 gereserveerd en kan per definitie niet
        bestaan — elk adres erop is synthetisch, ongeacht wat ervoor staat.
