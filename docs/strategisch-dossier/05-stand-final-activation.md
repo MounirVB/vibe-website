@@ -1,15 +1,104 @@
-# Stand van de Final Activation Order — ONVOLTOOID
+# Stand van de Final Activation Order — ÉÉN ROOD CRITERIUM
 
-> **STATUS VAN DIT DOCUMENT:** samengesteld uit metingen van 5 en 6 december
+> **STATUS VAN DIT DOCUMENT:** samengesteld uit metingen van 5, 6 en 7 december
 > 2026, in de werkboom `vibe-wt-fase0` op tak
-> `impl/fase1-rapportengine-20261129`. Elk getal hieronder is in die sessie
-> gemeten; wat niet is gemeten staat als NIET GEMETEN.
+> `impl/fase1-rapportengine-20261129`. Elk getal is gemeten in de sessie waarbij
+> het staat; wat niet is gemeten staat als NIET GEMETEN. De hoofdstukken staan in
+> OMGEKEERDE tijdsorde: **0a** is de stand van 7 december, **0** die van
+> 6 december, en de hoofdstukken daarna leggen vast hoe de uitvoering op
+> 5 december werd afgebroken. Een eerdere stand is hier nooit bijgewerkt — zij is
+> bewaard, want een document waarin alleen de laatste meting staat, laat niet
+> zien hoe het oordeel is bewogen.
 
 §37 van de opdracht noemt vier stopvoorwaarden en schrijft bij de vierde voor:
 *"Bij een uitvoeringslimiet: sla de voortgang veilig op en markeer de opdracht
 als onvoltooid."*
 
-Dat is de reden dat dit document bestaat. De opdracht is **niet** afgerond.
+**Dat was de reden dat dit document ontstond, en die stand is voorbij.** De
+uitvoering is op 6 en 7 december hervat en afgerond tot waar zij zonder externe
+bevoegdheid kon komen: de ZIP van §35 is gebouwd en **twaalf van de dertien
+releasecriteria zijn GEHAALD**. Wat overblijft is één rood criterium op RPT-02 —
+drie rapportages staan één blad boven hun band om een pakkingsgrens in onze
+eigen bladvuller, en dat is geen inhoudelijke noodzaak en geen externe blokkade.
+Daarom staat de opdracht hier niet als afgerond en ook niet meer als
+onvoltooid-door-een-limiet, maar als **één rood criterium met de meting erbij**.
+
+---
+
+## 0a. De afronding van 7 december 2026 — de ZIP is gebouwd
+
+> **Alles in dit hoofdstuk is op 7 december 2026 gemeten op commit `f80ca51a`,
+> en de ZIP is gebouwd in een VERSE werkboom op diezelfde commit — zodat elk
+> resultaat per constructie uit de commit komt en niet uit een langlevende
+> werkboom (§35).**
+
+| | stand op `f80ca51a` |
+|---|---|
+| zelf uitvoerbare openstaande gaten | **0** van 303 |
+| aantoonbaar opgelost | **257** |
+| extern geblokkeerde gaten | 24 |
+| tegenstrijdige classificaties | 0 |
+| releasecriteria | **12 van de 13 GEHAALD** |
+| het ene rode criterium | 1 — "1 van de 7 zijn zelf uitvoerbaar: RPT-02" |
+| testsuite | 8.082 toetsen, 8.080 geslaagd, 0 gefaald, 2 overgeslagen |
+| typecheck | `tsc --noEmit` exitcode 0 |
+| SEO-bouwketen | PASS, en **idempotent** — twee rondes, boom beide keren schoon |
+| adversarial QA | **21 van 21** scenario's vingen hun defect (was 3 van 21) |
+| commerciële reizen | 11 van 12 volledig tot en met offertevoorbereiding |
+| rapportagekwaliteit | 42 documenten, 694 bladen, **12 van 17 binnen de band**, PASS |
+| veilige releasehistorie | 11 van 11 controles GOED |
+| preflight / droogloop | elk 15 GOED, 0 FOUT |
+| rollbackproef | 9 van 9 hersteld, negatieve proef GOED |
+
+**De ZIP:** `Vibe-Acquisition-Engine-Final-Activation.zip`, 31.048.592 bytes,
+SHA-256 `bdb52325…`, 833 bestanden plus manifest. Werkboom vóór én ná het
+bouwen schoon; 37 van de 37 onderdelen GEVULD; §35 op 16 van 16 en §20 van de
+vorige ronde op 20 van 20; het manifest in **beide** richtingen nagerekend
+(833 manifest→ZIP, 834 ZIP→manifest) en daarna onafhankelijk uitgepakt en
+opnieuw nagerekend met 0 afwijkingen.
+
+### Wat deze ronde aan het licht bracht, en het was niet klein
+
+- **Zeventien van de achttien gefaalde adversarial-QA-scenario's waren ONWARE
+  bevindingen.** Eén regel — `resolve(process.argv[1]) === fileURLToPath(
+  import.meta.url)` — kon op macOS binnen een `mkdtempSync(tmpdir())`-map nooit
+  waar zijn, want `/var` is een symlink en `resolve()` volgt die niet. Daardoor
+  draaide in elke scenariokopie **geen enkele poort**, kwam er geen tabel, en
+  gaf het script exit 0. Ik had die 3 van 21 een dag eerder zelf als
+  "pre-existent, geen releasecriterium, buiten scope" gerapporteerd; de
+  afrondingsopdracht noemde dat uitdrukkelijk irrelevant, en dat was de juiste
+  lezing.
+- **De "1 van de 17 binnen de band" die ik meldde, was een artefact van mijn
+  eigen werkboom.** Dezelfde commit geeft daar 748 bladen; een verse checkout
+  geeft 694 en 12 van de 17. De oorzaak is `.sync/` — 118 MB gesynchroniseerde
+  capaciteitsvoorraad die in `.gitignore` staat en **niet in de commit mag**,
+  om een licentiereden die in `capaciteit/voorraad.mjs` staat: de bron geeft
+  geen verklaring over opslag, dus is alleen interne verwerking toegestaan.
+- **Met die capaciteitslaag gevuld verlaten elf documenten hun band** — in
+  productie vult de scheduler haar wél. Per sectie toegeschreven: in de kern
+  groeien `kansen`, `infrastructuur` en `samenvatting` samen ruim vier duizend
+  tekens, precies één blad. Alle drie staan ÓP §8's lijst van tien kernposten,
+  dus is dat een redactionele vraag en geen opnamefout. **Niet gedaan**, met de
+  meting als risico vastgelegd.
+- **Vier meetinstrumenten van mijzelf bleken het defect te zijn**: een sonde die
+  niet onwaar kon worden (`BESTAAT` zonder patroon, de vierde van die vorm), een
+  uitweg die op de aanwezigheid van een tekenreeks van 80 tekens werd gekeurd,
+  een §12-poort die alleen de hoofdletterschrijfwijze van een status zag, en een
+  §35-postenlijst die de opdracht van de vórige ronde las.
+
+### Wat open blijft
+
+**RPT-02 is het enige rode criterium.** Zijn acceptatiecriterium — "geen
+essentiële informatie verwijderd om een limiet te halen" — is gehaald: er is
+geen regel geschrapt en geen tabel afgekapt. Van de vijf documenten buiten hun
+band zijn er **twee** waar §8's eigen kernlijst de band overschrijdt (nagerekend:
+1.630 mm nodig tegen 1.482 mm beschikbaar bij een band van zes bladen) — dat is
+de aantoonbare inhoudelijke noodzaak die de opdracht als uitzondering toestaat.
+De **drie** andere staan op VERSNIPPERING: hun inhoud PAST, de bladvuller krijgt
+haar niet gepakt, en het instrument dat dat zou oplossen is gebouwd, op nul
+winst gemeten en bewust weggelaten. Dat is geen inhoudelijke noodzaak en geen
+externe blokkade, en daarom blijft dit requirement GEDEELTELIJK in plaats van
+dat ik het op de acceptatie alleen omzet.
 
 ---
 
