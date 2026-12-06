@@ -104,9 +104,19 @@ describe('de zes stappen van §11, per gat', () => {
 });
 
 /* DE NAAM NOEMDE EEN AANTAL EN DAT AANTAL IS GEGROEID — er stond "de acht
-   herclassificaties". Elke ronde die een gat dicht, zet er een regel bij; een
-   getal in de naam van een suite veroudert dus bij het werk dat de suite moet
-   bewaken. De eis zelf heeft het nooit geteld, en nu zegt de naam dat ook. */
+   herclassificaties", en de tabel kreeg op 5 december 2026 een negende
+   (G-1940069e). Elke ronde die een gat dicht, zet er een regel bij; een getal
+   in de naam van een suite veroudert dus bij precies het werk dat de suite moet
+   bewaken.
+
+   De controles eronder pinnen niets: zij lopen de tabel af en toetsen per regel
+   een EIGENSCHAP. Het getal stond dus alleen in de titel, waar het onwaar wordt
+   zonder dat iets omvalt — precies de stille veroudering die deze module elders
+   opspoort. Het is er daarom uit.
+
+   TWEE PAKKETTEN VONDEN DIT ONAFHANKELIJK VAN ELKAAR, in dezelfde ronde en elk
+   in hun eigen werkboom. Dat is geen toeval maar een eigenschap van de vorm: een
+   aantal in een naam valt op zodra iemand het aantal verandert. */
 describe('de herclassificaties dragen bewijs dat bestaat', () => {
   const gevolgd = new Set(
     execFileSync('git', ['ls-files'], { cwd: WORTEL, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })

@@ -781,8 +781,17 @@ export const CLASSIFICATIE = {
 
      DE SEARCH CONSOLE-KANT IS DUS NIET EXTERN GEBLOKKEERD. Er valt niets aan
      te vragen: de toegang is er, zij werkt, en de property staat op volledige
-     toegang. Wat daar overblijft is LOKAAL werk — een echte export ophalen en
+     toegang. Wat daar overbleef was LOKAAL werk — een echte export ophalen en
      de kolomnamen van INFERRED naar GEMETEN brengen.
+
+     DAT LOKALE WERK IS OP DIEZELFDE DAG GEDAAN, en deze toelichting zegt dat
+     met zijn eigen meting: `scripts/seo/analytics/gsc-api.mjs` haalde 333
+     pagina's en 821 zoekvragen op over 2026-11-05 t/m 2026-12-02, de vijf
+     API-veldnamen staan als GEMETEN in `KOLOMHERKOMST`, en de daaruit
+     geschreven CSV is door `leesPrestatieExport()` zelf gelezen. Wat NIET is
+     gemeten en dus INFERRED blijft: de kopregel van een CSV die iemand in de
+     interface aanklikt. De API is niet de interface, en die twee onder één
+     stempel zetten zou een gemeten merk op een ongeziene naam plakken.
 
      DE GA4-KANT BLIJFT EXTERN, maar niet om een sleutel. Wat ontbreekt is één
      schakelaar in een BESTAAND Vibe-account. Dat is het verschil dat §18 vraagt
@@ -846,12 +855,24 @@ export const CLASSIFICATIE = {
       wat: 'de hele attributieketen, de inleeslaag voor GSC- en GA4-exports met Nederlandse en '
         + 'Engelse kopregels, de verzinselpoort en het OAuth-contract zonder aanroep — plus, sinds '
         + 'de toegangsmeting, het ophalen van een ECHTE Search Console-export met de sleutel die er '
-        + 'al is, zodat de kolomnamen van INFERRED naar GEMETEN kunnen',
-      stand: 'GEDAAN voor de keten en de inleeslaag; de echte GSC-export is sinds 5 december 2026 '
-        + 'LOKAAL UITVOERBAAR geworden en nog niet gedaan. Extern blijft alleen de GA4-kant, en '
-        + 'daar is de ontbrekende handeling één schakelaar in een bestaand Vibe-GCP-project en geen '
-        + 'nieuwe sleutel. De Calendly-kant staat in de grond hierboven: die boeking levert geen '
-        + 'lead in dit platform, en dat is een tweede externe grond los van Google',
+        + 'al is, zodat de kolomnamen van INFERRED naar GEMETEN kunnen, en de commerciële '
+        + 'monitoring die §28 vraagt',
+      stand: 'GEDAAN, OOK DE ECHTE EXPORT — en dat is de wijziging van 5 december 2026. '
+        + 'scripts/seo/analytics/gsc-api.mjs haalt met de bestaande sleutel een werkelijke export '
+        + 'op (token 200, sites 200 met één property sc-domain:vibeenergy.nl op siteFullUser, '
+        + 'searchAnalytics.query 200 met 333 pagina\'s en 821 zoekvragen over 2026-11-05 t/m '
+        + '2026-12-02, zes verzoeken, geen sleutelwaarde afgedrukt). De vijf namen page, clicks, '
+        + 'impressions, ctr en position staan daarmee als GEMETEN in KOLOMHERKOMST van '
+        + 'prestatie-export.mjs; de Nederlandse kopregels van een handmatige CSV-download blijven '
+        + 'INFERRED, want de API is niet de interface. scripts/seo/analytics/monitoring.mjs draagt '
+        + 'de zeventien metingen van §28, elk met een bron of met ONTBREEKT en een reden — nooit '
+        + 'een nul waar niets is gemeten. scripts/seo/analytics/ga4.mjs draagt de Data '
+        + 'API-client, de methodenaam en de testadapter, zodat er na de schakelaar niets meer te '
+        + 'bouwen valt. Toetsen: scripts/seo/analytics/test 172/172 groen. '
+        + 'EXTERN BLIJFT ALLEEN DE GA4-KANT, en daar is de ontbrekende handeling één schakelaar in '
+        + 'een bestaand Vibe-GCP-project en geen nieuwe sleutel; zij staat geïsoleerd in '
+        + 'DE_ENE_HANDELING in ga4.mjs. De Calendly-kant staat in de grond hierboven: die boeking '
+        + 'levert geen lead in dit platform, en dat is een tweede externe grond los van Google',
     },
   },
   'PROD-02': {

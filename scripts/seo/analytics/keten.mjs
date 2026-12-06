@@ -710,6 +710,30 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
       intentie: meta.aanvraag?.intentie ?? null,
       lead_herkomst_url: lead?.velden?.herkomst_url?.waarde ?? null,
       lead_signalen: lead?.signalen?.length ?? 0,
+      /* ====================================================================
+         DRIE VELDEN DIE §28 NODIG HEEFT, EN DIE HIER AL IN HANDEN WAREN
+         --------------------------------------------------------------------
+         `monitoring.mjs` moet 'succesvolle rapportagegeneratie',
+         'rapportageverstrekking' en 'CRM-leads' kunnen tellen. Alle drie staan
+         in dezelfde `meta` die deze functie toch al leest; ze hier meenemen is
+         goedkoper dan een tweede lezer over dezelfde opslag, en §1 verbiedt
+         die tweede lezer ook.
+
+         `geleverd` IS GEEN STATUS. `api/rapport/index.js:129` zet dit veld
+         ALLEEN wanneer de mail werkelijk is uitgegaan; `status: GEREED` zegt
+         dat de rapportage is opgemaakt. Dat zijn twee feiten en zij worden
+         nooit opgeteld.
+
+         VAN `crm` GAAT HET ID NIET MEE. Het id is een verwijzing in een
+         extern systeem; de telling heeft alleen `ok` en de ADAPTER nodig —
+         en die adapter is het hele punt: `test` betekent dat er geen echt
+         CRM is geraakt, en een telling die dat verzwijgt leest als omzet in
+         een pijplijn die niet bestaat.
+         ==================================================================== */
+      geleverd: meta.geleverd || null,
+      crm: meta.crm
+        ? { ok: meta.crm.ok === true, adapter: meta.crm.adapter ?? null }
+        : null,
       heeft_dossier: Boolean(meta.dossier),
       gesprek: meta.dossier?.gesprek || GESPREK.RAPPORTAGE_VERSTREKT,
       niveau: niveau.niveau,
