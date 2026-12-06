@@ -101,6 +101,48 @@ export const SONDESOORTEN_EXTRA = {
     const re = new RegExp(patroon);
     return !velden.some((v) => re.test(String(v)));
   },
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     DE TWEE OMKERINGEN, EN WAAROM ZIJ MOETEN BESTAAN
+     --------------------------------------------------------------------------
+     DE CONVENTIE VAN `verantwoording.mjs` IS HARD: elke sonde is zo
+     geformuleerd dat `true` betekent DE REGEL STAAT NOG. Voor een OPEN gat meet
+     zij dus het gebrek, en voor een GEDICHT gat de REPARATIE.
+
+     De twee sondes hierboven meten een gebrek in de matrix. Zij zijn de juiste
+     vorm zolang het gat openstaat. Zodra hij is gedicht, slaan zij om naar
+     `false` — en dan meldt `controleer()` de regel als TEGENSTRIJDIG en gaat de
+     verantwoording op VEROUDERD. Dat is gemeten: op 5 december 2026 ging de
+     poort daarop rood toen G-2ba05633 en G-a95b40d7 waren gerepareerd, en zij
+     had gelijk.
+
+     DE VERLEIDING WAS OM DE CONTROLE EEN UITZONDERING TE GEVEN. Dat zou de
+     poort stiller maken en niet beter: één regel voor alle 303 is precies wat
+     haar koptekst als winst noemt. De goede beweging is een sonde die de
+     REPARATIE meet, en dat zijn deze twee. Zij lezen de matrix als DATA, langs
+     dezelfde `REQUIREMENTS`-invoer als hun negatieve tegenhangers, zodat de
+     twee niet uiteen kunnen lopen.
+
+     ER STAAT GEEN AANTAL IN. `REQUIREMENT_MET_REVIEW` eist dat ELK genoemd id
+     er een draagt — niet dat er vijf zijn. Groeit de SEC-reeks, dan blijft de
+     eis dezelfde.
+     ════════════════════════════════════════════════════════════════════════ */
+
+  /** `true` zodra ELK genoemd requirement een reviewverwijzing draagt. */
+  REQUIREMENT_MET_REVIEW: ({ ids }) => {
+    const rijen = ids.map((id) => REQUIREMENTS.find((r) => r.id === id));
+    if (rijen.some((r) => !r)) return null;
+    return rijen.every((r) => typeof r.review === 'string' && r.review.length > 0);
+  },
+
+  /** `true` zodra het requirement het patroon WEL aanwijst. */
+  REQUIREMENT_NOEMT: ({ id, patroon }) => {
+    const r = REQUIREMENTS.find((x) => x.id === id);
+    if (!r) return null;
+    const velden = [...(r.implementatie || []), ...(r.test || []), String(r.bewijs || '')];
+    const re = new RegExp(patroon);
+    return velden.some((v) => re.test(String(v)));
+  },
 };
 
 const lees = (pad) => (existsSync(resolve(WORTEL, pad)) ? readFileSync(resolve(WORTEL, pad), 'utf8') : null);
@@ -189,18 +231,31 @@ export const NAMETING = {
     sonde: { soort: 'CODE', pad: 'api/rapport/index.js', patroon: 'herstelOnderbroken\\(' },
   },
 
-  /* ───────── de keten rekende het als gesloten, en het gat staat nog ───── */
   'G-2ba05633': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'security-en-release',
-    grond: 'reviewbewijs ontbreekt in de matrix voor alle vijf Security-requirements. Nagemeten op '
-      + '5 december 2026 op de matrix als data: SEC-01 tot en met SEC-05 dragen alle vijf '
-      + '`review: undefined`, en 55 van de 63 requirements dragen er geen. §4 eist er per '
-      + 'requirement een; de review IS gedraaid (reviewbevindingen.md voert bevinding 3, 4 en 8c '
-      + 'onder Security op) maar wordt vanuit de matrix nergens aangewezen',
-    sonde: { soort: 'REQUIREMENT_ZONDER_REVIEW', ids: ['SEC-01', 'SEC-02', 'SEC-03', 'SEC-04', 'SEC-05'] },
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'docs/strategisch-dossier/test/matrix.test.mjs',
+    grond: 'reviewbewijs ontbrak in de matrix voor alle vijf Security-requirements. Nagemeten op '
+      + '5 december 2026 op de matrix als data: SEC-01 tot en met SEC-05 droegen alle vijf '
+      + '`review: undefined`, en 55 van de 63 requirements droegen er geen. §4 eist er per '
+      + 'requirement een; de review WAS gedraaid (reviewbevindingen.md voert bevinding 3, 4 en 8c '
+      + 'onder Security op) maar werd vanuit de matrix nergens aangewezen. '
+      + 'GEDICHT IN DIT PAKKET: alle vijf dragen nu een `review` die naar het werkelijke verslag '
+      + 'wijst — SEC-01 tot en met SEC-03 naar uitvoer/reviews-ronde3/21-security.md, SEC-04 naar '
+      + '20-privacy.md, SEC-05 naar 00-eindreview.md. Elke verwijzing is tegen het verslag zelf '
+      + 'gelegd: 21-security.md noemt secretaudit.mjs en geheimenscan.mjs in zijn gebiedsregel en '
+      + 'meet elke /api/intern-route in BEIDE servers; 20-privacy.md is de review op §66; '
+      + '00-eindreview.md voert de apexweigering als V8 op — de claim die SEC-05 heeft weerlegd. '
+      + 'De sonde is omgedraaid naar REQUIREMENT_MET_REVIEW, want voor een gedicht gat hoort zij de '
+      + 'reparatie te meten en niet het gebrek. Het ACCEPTATIEBEWIJS is een toets die zonder deze '
+      + 'reparatie rood zou staan: docs/strategisch-dossier/test/matrix.test.mjs eist per '
+      + 'SEC-requirement een verslag of een reden, en dat was op vijf van de zeven rijen geen van '
+      + 'beide. Diezelfde bundel eist nu ook matrixbreed dat een genoemd reviewverslag BESTAAT — '
+      + 'een verwijzing naar een verdwenen verslag leest als bewijs en is het niet',
+    sonde: { soort: 'REQUIREMENT_MET_REVIEW', ids: ['SEC-01', 'SEC-02', 'SEC-03', 'SEC-04', 'SEC-05'] },
   },
+
+  /* ───────── de keten rekende het als gesloten, en het gat staat nog ───── */
   'G-d9b84a50': {
     uitkomst: 'GAT_STAAT_NOG',
     klasse: 'BELEGD_BIJ_ANDER_PAKKET',
@@ -273,13 +328,15 @@ export const NAMETING = {
     },
   },
   'G-a95b40d7': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'security-en-release',
-    /* DIT GAT GAAT OVER DE MATRIX EN NIET OVER CODE, en dáárom staat het hier
-       en wordt het niet hier gerepareerd: `requirements.mjs` is de centrale
-       matrix, en deze module LEEST haar. Twee pakketten die dezelfde rij
-       bijwerken is precies wat de werkstroomindeling moet voorkomen.
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'scripts/release/test/opslagbackup.test.mjs',
+    /* DIT GAT GING OVER DE MATRIX EN NIET OVER CODE, en de reden dat het eerst
+       NIET hier zou worden gerepareerd was dat `requirements.mjs` de centrale
+       matrix is en twee pakketten dezelfde rij laten aanraken precies is wat de
+       werkstroomindeling moet voorkomen. DIE GROND IS VERVALLEN: de elf
+       pakketten zijn samengevoegd, dus is er geen tweede pakket meer dat deze
+       rij aanraakt, en §11 noemt BELEGD geen eindstatus.
 
        NAGEMETEN, EN ER IS MEER GEDREVEN DAN HET GAT ZEGT. De negen
        "Back-up en herstel"-clusters uit de terugmeldketen zijn alle negen
@@ -287,18 +344,23 @@ export const NAMETING = {
        Capacity-vorm uit het product, de 342 profielen in plaats van 5, de
        dynamische §60-telling, opslagbackup.mjs, herstel-opslaglaag.test.mjs
        en rollback-git.test.mjs bestaan alle). Queueherstel stond nog open en
-       is in dit pakket gebouwd. Dit is de negende, en hij staat nog. */
-    grond: 'de matrix verbindt de bestaande back-upketen niet aan §60. Nagemeten op 5 december 2026 op '
-      + 'PROD-04 als data: `implementatie` noemt uitsluitend `herstelproef.mjs` en `test` uitsluitend '
-      + '`releasepoorten.test.mjs`, terwijl `scripts/release/opslagbackup.mjs`, '
+       is in de vorige ronde gebouwd. Dit was de negende. */
+    grond: 'de matrix verbond de bestaande back-upketen niet aan §60. Nagemeten op 5 december 2026 '
+      + 'op PROD-04 als data: `implementatie` noemde uitsluitend `herstelproef.mjs` en `test` '
+      + 'uitsluitend `releasepoorten.test.mjs`, terwijl `scripts/release/opslagbackup.mjs`, '
       + '`test/herstel-opslaglaag.test.mjs`, `test/rollback-git.test.mjs` en de in CI getoetste '
-      + 'PostgreSQL-keten onder `intelligence/src/ops/` alle bestaan. Het bewijsveld is óók '
-      + 'verouderd: het zegt "zeven onderdelen op HERSTELD 7/7" en "voert geen enkele git-handeling '
+      + 'PostgreSQL-keten onder `intelligence/src/ops/` alle bestaan. Het bewijsveld was óók '
+      + 'verouderd: het zei "zeven onderdelen op HERSTELD 7/7" en "voert geen enkele git-handeling '
       + 'uit", terwijl de proef vandaag NEGEN onderdelen draait (alle PASS) en er een eigen '
-      + 'rollback-git-toets naast staat. Een lezer van alleen PROD-04 concludeert dat er minder is '
-      + 'dan er is',
+      + 'rollback-git-toets naast staat. Een lezer van alleen PROD-04 concludeerde dat er minder is '
+      + 'dan er is. GEDICHT IN DIT PAKKET: PROD-04 noemt nu vijf implementatielagen en acht '
+      + 'toetsen, en het bewijsveld is vervangen door de meting van vandaag — HERSTELD 9/9, '
+      + 'EINDOORDEEL PASS, negatieve proef GOED, plus 42/42 groen over de drie lokale back-uptoetsen '
+      + 'die de rij niet noemde. Dat de intelligence-keten in CI wordt getoetst is in '
+      + '.github/workflows/poort.yml gelezen en niet aangenomen; die vier TypeScript-toetsen zijn in '
+      + 'deze sessie NIET GEDRAAID en staan als BESTAAND opgeschreven',
     sonde: {
-      soort: 'REQUIREMENT_NOEMT_NIET',
+      soort: 'REQUIREMENT_NOEMT',
       id: 'PROD-04',
       patroon: 'opslagbackup|ops/backup|rollback-git|herstel-opslaglaag',
     },

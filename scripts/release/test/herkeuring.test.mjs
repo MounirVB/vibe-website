@@ -403,6 +403,29 @@ describe('3 · de modulegraaf van de dienstdefinitie', () => {
     } finally { rmSync(map, { recursive: true, force: true }); }
   });
 
+  test('een CODEVOORBEELD IN COMMENTAAR is geen import', () => {
+    /* DE VALSE BEVINDING DIE DEZE WEG ZELF HEEFT OPGELEVERD. De eerste versie
+       las de rauwe tekst en meldde `scripts/qa/bestaat-niet.mjs`; de
+       werkelijke inhoud daar is een codevoorbeeld in een blokcommentaar in
+       `scripts/qa/statisch.mjs` — het bestand dat `zonderCommentaar()`
+       levert. Beide vormen van commentaar staan in deze proef, want de regel
+       met `//` wordt per regel verwerkt en die met `/* *\/` over het geheel. */
+    const map = maakBoom({
+      'api/server.js': [
+        '/* voorbeeld: `import { x } from "./bestaat-echt-niet.mjs";` */',
+        '// en ook zo: import { y } from "./ook-niet.mjs";',
+        "import { z } from './bestaat-wel.mjs';",
+      ].join('\n'),
+      'api/bestaat-wel.mjs': 'export const z = 1;\n',
+    });
+    try {
+      const r = sluitModulegraaf({ map, dienst: DIENST });
+      assert.equal(r.uitslag, true,
+        `commentaar werd als import gelezen: ${JSON.stringify(r.details)}`);
+      assert.match(r.meting, /2 module\(s\) gevolgd/);
+    } finally { rmSync(map, { recursive: true, force: true }); }
+  });
+
   test('een dynamische import telt mee', () => {
     const map = maakBoom({ 'api/server.js': "await import('./laat.js');\n" });
     try {

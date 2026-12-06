@@ -34,7 +34,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { REQUIREMENTS, STATUS, PRIORITEIT, controleer, perStatus, WORTEL } from '../requirements.mjs';
@@ -65,6 +65,61 @@ describe('de matrix is intern consistent', () => {
         assert.ok(v in r, `${r.id || '(zonder id)'}: veld '${v}' staat er niet in`);
       }
     }
+  });
+
+  test('een reviewverwijzing wijst naar een bestand dat BESTAAT', () => {
+    /* EEN VERWIJZING NAAR EEN VERDWENEN VERSLAG IS ERGER DAN GEEN VERWIJZING:
+       zij leest als bewijs en is het niet. Deze assertie draait over de hele
+       matrix en pint geen aantal — zij meet de EIGENSCHAP dat elk genoemd
+       verslag te openen is. */
+    const dood = [];
+    for (const r of REQUIREMENTS.filter((x) => typeof x.review === 'string' && x.review.length > 0)) {
+      if (!existsSync(resolve(WORTEL, r.review))) dood.push(`${r.id} → ${r.review}`);
+    }
+    assert.deepEqual(dood, [],
+      'deze requirements wijzen naar een reviewverslag dat niet bestaat. Werk de verwijzing bij, '
+      + 'of zet er een review_aanduiding met de reden in plaats van een dood pad.');
+  });
+
+  test('elke Security-requirement draagt reviewbewijs — een verslag of een reden', () => {
+    /* ════════════════════════════════════════════════════════════════════════
+       DIT IS HET ACCEPTATIEBEWIJS VAN G-2ba05633, EN ZONDER DEZE TOETS WAS DE
+       REPARATIE NIET BEWAAKT.
+       ------------------------------------------------------------------------
+       Het gat: *"reviewbewijs ontbreekt in de matrix voor alle vijf
+       Security-requirements."* SEC-01 tot en met SEC-05 droegen op 5 december
+       2026 alle vijf `review: undefined` zonder `review_aanduiding`, terwijl
+       §4 er per requirement een eist en §66 Security als eigen reviewgebied
+       noemt. De review WAS gedraaid; zij stond alleen nergens aangewezen.
+
+       DEZE TOETS ZOU VÓÓR DIE REPARATIE ROOD ZIJN GEWEEST op vijf regels, en
+       is nu groen op alle zeven — dat is de koppeling die hem iets laat meten
+       in plaats van iets laat bevestigen.
+
+       WAAROM ALLEEN HET SECURITY-GEBIED EN NIET DE HELE MATRIX. Gemeten op
+       5 december 2026: 47 van de 71 requirements dragen noch een `review` noch
+       een `review_aanduiding`. Die stand matrixbreed afdwingen zou de rijen van
+       andere werkstromen rood zetten op werk dat hier niet hoort en niet is
+       gedaan — en §34 vraagt uitdrukkelijk geen nieuwe algemene ronde. Het
+       getal staat hier als gedateerde meting, zodat een volgende ronde weet
+       waar het werk ligt; er wordt niet op geassert.
+
+       TWEE VORMEN ZIJN GELDIG, en dat onderscheid is van de matrix zelf:
+       `review` wijst naar een verslag, `review_aanduiding` zegt waarom er geen
+       APART verslag is. Wat niet mag is NIET EEN VAN DE TWEE — dan is het
+       verschil tussen "niet beoordeeld" en "vergeten op te schrijven"
+       onzichtbaar, en dat is precies de stand waarop dit gat stond.
+       ════════════════════════════════════════════════════════════════════════ */
+    const security = REQUIREMENTS.filter((r) => /^SEC-\d+$/.test(r.id));
+    assert.ok(security.length >= 5,
+      `er zijn ${security.length} SEC-requirements gevonden; te weinig om iets te meten — is het `
+      + 'id-patroon veranderd?');
+    const zonder = security.filter((r) => !(typeof r.review === 'string' && r.review.length > 0)
+      && !(typeof r.review_aanduiding === 'string' && r.review_aanduiding.length > 10));
+    assert.deepEqual(zonder.map((r) => r.id), [],
+      'deze Security-requirements dragen geen reviewbewijs en ook geen reden waarom er geen apart '
+      + 'verslag is. §4 eist er per requirement een, §66 noemt Security als eigen reviewgebied, en '
+      + 'een lezer van de matrix concludeert nu dat er geen onafhankelijke beoordeling IS.');
   });
 
   test('de statussen zijn precies de zeven van §75, en niet meer', () => {

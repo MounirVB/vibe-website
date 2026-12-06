@@ -237,6 +237,12 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
        is `> 0`. Het AANTAL hoort in de uitvoer en niet in de eis — het staat
        hieronder afgedrukt, zodat een lezer de stand ziet zonder dat een
        reparatie er rood van wordt. Dit is dezelfde correctie die deze toets
+       EN WAT DE TOETS WERKELIJK WIL WETEN, scherper gezegd: dat de nameting
+       NUT heeft — dat zij minstens een cluster openhoudt dat de terugmeldketen
+       als gesloten zou opschrijven. Die eigenschap is waar bij zeven en bij
+       een, en zij vuurt zodra de nameting niets meer weerspreekt; dan hoort
+       iemand te kijken of de keten eindelijk gelijk heeft of of er een regel
+       stil van uitkomst is gewisseld.
        eerder op de klassenaam heeft ondergaan; zie de toelichting daar. */
     assert.ok(open.length > 0,
       'geen enkele regel staat op GAT_STAAT_NOG; dan toetst de lus hieronder niets. Zijn alle '
@@ -283,6 +289,12 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
        houdt gaten open die de keten als gesloten zou opschrijven. Die
        eigenschap is waar zolang er MINSTENS ÉÉN zo'n gat is; bij nul is de
        nameting een lijst zonder werking en hoort dat te worden gemeld. Het
+       EN WAT DE TOETS WERKELIJK WIL WETEN, scherper gezegd: dat de nameting
+       NUT heeft — dat zij minstens een cluster openhoudt dat de terugmeldketen
+       als gesloten zou opschrijven. Die eigenschap is waar bij zeven en bij
+       een, en zij vuurt zodra de nameting niets meer weerspreekt; dan hoort
+       iemand te kijken of de keten eindelijk gelijk heeft of of er een regel
+       stil van uitkomst is gewisseld.
        aandeel staat in de uitvoer, waar het mag veranderen. */
     assert.ok(uitDeRondes > 0,
       `geen van de ${open.length} openstaande gaten komt uit ronde 1 of 2. Dan weerspreekt deze `
