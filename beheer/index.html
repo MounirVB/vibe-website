@@ -15,6 +15,16 @@
   <div class="bh-merk">Vibe <span>Energy</span> — beheer</div>
   <div class="bh-kopknoppen">
     <span class="bh-gemeten" id="gemeten"></span>
+    <!-- DE INGANG NAAR DE AUTHORITY-PRODUCTEN — §16, G-384d9d78.
+         Hij staat BUITEN de sleutelpoort en dat is geen vergetelheid: de
+         pagina erachter is een statisch overzicht van de bundel in uitvoer/ en
+         draagt geen enkele waarde uit de beveiligde API. railpack.json sluit
+         `beheer` en `beheer/**` uit van het gepubliceerde artefact, dus deze
+         link bestaat alleen op de lokale website — dat is precies wat §16
+         vraagt, en publicatie is een directiebesluit. Poort I5 in
+         scripts/authority/ingang.mjs MEET dat deze verwijzing hier staat; haal
+         hem weg en die poort wordt rood. -->
+    <a class="ve-btn" href="/beheer/informatieproducten.html">Informatieproducten</a>
     <button type="button" class="ve-btn" id="ververs">Ververs</button>
   </div>
 </header>

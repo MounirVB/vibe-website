@@ -38,11 +38,17 @@
    ========================================================================== */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+import { AANVULLENDE_MUTATIES } from './mutatie-aanvullingen.mjs';
 import { rekenZon } from '../rapport/zon/kern.mjs';
 import { businesscase, dimensioneerPv, eigengebruik, AANNAMES } from '../rapport/businesscase.mjs';
 import { bereken } from '../rapport/financieel.mjs';
 import { projectregister } from '../rapport/financieel/projectprijzen.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /* ─────────────────────────── de fixtures ──────────────────────────────────
    EEN DAK MET EEN ECHTE BANDBREEDTE: 400 m² plat én 400 m² schuin. De kern
@@ -327,5 +333,115 @@ describe('het eigengebruiksdeel blijft onder de grens die twee jaartotalen toest
     assert.equal(eg.deel, AANNAMES.eigengebruikZonderData.waarde,
       'als de bovengrens niet bindt, hoort de ontwerpaanname te gelden en niet 100 %');
     assert.ok(eg.deel < 1, 'een eigengebruiksdeel van 100 % zonder kwartierdata is geen aanname maar een wens');
+  });
+});
+
+/* ============================================================================
+   DE ANKERWACHT — WAT DIT GAT KAN LATEN TERUGKOMEN ZONDER DAT IEMAND HET ZIET
+   ----------------------------------------------------------------------------
+   G-03325e4d IS EEN GAT IN HET BEWIJS EN NIET IN DE CODE, en daarom kan hij
+   terugkomen zonder dat er één regel rekenkunde verandert. Twee manieren, en
+   beide zijn in deze repository al voorgekomen:
+
+     1. HET ANKER VERLOOPT. B08 muteerde een regel in render.mjs die daar niet
+        meer stond; K09 muteerde een regel die naar omgeving.js was verhuisd.
+        Het harnas meldt zo'n mutatie als OVERLEVER — dus als een gat in de
+        toetsen — en de aandacht gaat naar de verkeerde kant. Draagt M04 straks
+        een anker dat businesscase.mjs niet meer heeft, dan staat de
+        annuïteitenfactor weer ongemeten en leest de uitslag als een testgat.
+     2. DE REKENMUTATIE VERDWIJNT EN DE POORTMUTATIES BLIJVEN. Dat is de stand
+        die dit gat beschrijft: K16, K22 en K23/Q02 raken alle drie de
+        PRIJSpoort — mag deze post, is hij goedgekeurd, mag hij naar buiten —
+        en geen van drieën de rekenkunde.
+
+   DE BESTAANDE ANKERWACHT DEKT DEZE MUTATIES NIET. Gemeten op 6 december 2026:
+   `scripts/test/oplevering-consistentie.test.mjs` heeft een ankertoets, en die
+   loopt over `KLASSEN_63` — niet over `AANVULLENDE_MUTATIES`, waar M01 tot M07
+   staan. De bundelcontrole dáár dekt beide lijsten; de ANKERcontrole één.
+
+   ──────────────────── WAT HIERONDER EEN EIGENSCHAP IS ──────────────────────
+   GEEN AANTAL EN GEEN VINDPLAATS. Er staat hier niet "zeven rekenmutaties" en
+   niet "M04 muteert regel 486 van businesscase.mjs". Wat er staat is het
+   ONDERSCHEID dat dit gat benoemt: een POORTmutatie doodt een VOORWAARDE
+   (`if (…)` → `if (false)`), een REKENmutatie verschuift een BEWERKING. Dat
+   onderscheid is uit de mutatie zelf te lezen en veroudert niet wanneer er een
+   achtste bijkomt. De tellingen worden AFGEDRUKT en niet vastgelegd.
+   ========================================================================== */
+
+/** Haalt `if (` en de buitenste haakjes weg: wat blijft staan is de bewerking. */
+function isVoorwaardedoder(naar) {
+  return /^\s*(\}\s*else\s+)?if\s*\(\s*(false|true)\s*\)/.test(naar);
+}
+
+/** Draagt deze tekst een rekenkundige bewerking, en niet alleen een naam? */
+function heeftBewerking(tekst) {
+  return /[*/]|\s[+-]\s|Math\.(min|max|round|abs|floor|ceil|pow|sqrt)\(/.test(tekst);
+}
+
+/**
+ * Een REKENmutatie: zij doodt geen voorwaarde en zij verschuift een bewerking.
+ *
+ * BEIDE KANTEN MOETEN EEN BEWERKING DRAGEN. Een mutatie die een bewerking door
+ * een constante vervangt, zou anders als rekenmutatie lezen terwijl zij de
+ * rekenkunde WEGHAALT in plaats van verschuift — en dan meet de toets eronder
+ * of de module nog rekent, niet of zij goed rekent.
+ */
+function isRekenmutatie(m) {
+  if (m.overslaan) return false;
+  if (isVoorwaardedoder(m.naar)) return false;
+  return heeftBewerking(m.van) && heeftBewerking(m.naar);
+}
+
+describe('de mutatiedekking raakt de rekenkunde en niet alleen de prijspoort', () => {
+  const draaiend = AANVULLENDE_MUTATIES.filter((m) => !m.overslaan);
+  const rekenend = AANVULLENDE_MUTATIES.filter(isRekenmutatie);
+
+  test('er is minstens één mutatie die een BEWERKING verschuift in plaats van een voorwaarde te doden', () => {
+    console.log(`  rekenmutaties: ${rekenend.length} van de ${draaiend.length} draaiende mutaties`);
+    console.log(`  ${rekenend.map((m) => m.id).join(', ') || '—'}`);
+    assert.ok(rekenend.length > 0,
+      'elke draaiende mutatie in deze lijst doodt een voorwaarde. Dat is precies de stand die '
+      + 'G-03325e4d beschrijft: de dekking raakt de prijspoort — mag deze post, is hij '
+      + 'goedgekeurd, mag hij naar buiten — en niet de rekenkunde. Een goedgekeurde prijs die '
+      + 'verkeerd wordt vermenigvuldigd, levert een niveau-3-businesscase met een bedrag dat '
+      + 'niemand kan narekenen, en geen van de poortmutaties zou dat merken.');
+  });
+
+  test('de rekenmutaties staan niet alle in één module', () => {
+    const bestanden = [...new Set(rekenend.map((m) => m.bestand))];
+    console.log(`  rekenkernmodules onder mutatie: ${bestanden.join(', ')}`);
+    assert.ok(bestanden.length > 1,
+      `alle rekenmutaties staan in ${bestanden[0] || 'geen enkel bestand'}. De rekenkunde van `
+      + 'niveau 3 ligt over meer dan één module — de terugverdientijd en het intervalrekenen in '
+      + 'de financiële laag, de annuïteitenfactor, het eigengebruiksdeel en de dimensionering in '
+      + 'de businesscase — en dekking op één module laat de andere ongemeten.');
+  });
+
+  test('elk anker staat PRECIES ÉÉN keer in zijn bestand', () => {
+    /* NUL TREFFERS LEEST ALS EEN OVERLEVER en TWEE verandert een andere plek
+       dan bedoeld. Beide maken van een geslaagde reparatie een valse uitslag. */
+    let gewogen = 0;
+    for (const m of draaiend) {
+      const pad = join(WORTEL, m.bestand);
+      assert.ok(existsSync(pad),
+        `mutatie '${m.id}' wijst naar '${m.bestand}' en dat bestand bestaat niet`);
+      const n = readFileSync(pad, 'utf8').split(m.van).length - 1;
+      assert.equal(n, 1,
+        `het anker van '${m.id}' komt ${n} keer voor in ${m.bestand}. Bij nul treffers landt de `
+        + 'mutatie niet en meldt het harnas een OVERLEVER die niets met de toetsen te maken heeft '
+        + '— zo is B08 hier eerder als testgat gelezen terwijl de code was verhuisd. Bij twee '
+        + 'treffers verandert de mutatie een andere plek dan bedoeld.');
+      gewogen += 1;
+    }
+    console.log(`  ankers nagemeten: ${gewogen}`);
+  });
+
+  test('elke mutatie verandert werkelijk iets, en noemt een bundel die bestaat', () => {
+    for (const m of draaiend) {
+      assert.notEqual(m.naar, m.van,
+        `mutatie '${m.id}' vervangt de tekst door zichzelf; zij kan nooit rood worden`);
+      assert.ok(Array.isArray(m.bundels) && m.bundels.length > 0,
+        `mutatie '${m.id}' noemt geen bundel, en draait dus tegen een lege opdracht`);
+    }
   });
 });
