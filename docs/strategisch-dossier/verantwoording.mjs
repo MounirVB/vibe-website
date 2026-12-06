@@ -1281,13 +1281,15 @@ export function verantwoord() {
  * een meting die al per punt uitvalt — precies de concurrerende backlog die §4
  * verbiedt, en de reden die ACC-06 hier eerder droeg.
  *
- * ER STAAN ER NU TWEE, en de derde is later die dag vervallen in plaats van
- * verplaatst. AUT-05 is op 5 december op LOKAAL_OPERATIONEEL gezet — §35 staat
- * sinds de herlegging van regel 11 op §10 op DRAAIT 13/13 — en een requirement
- * dat niet meer GEDEELTELIJK is, hoort hier niet te staan. Deze poort meldde
- * dat zelf, met `VEROUDERDE REDEN (1): AUT-05`; de regel is daarom weg en niet
- * bijgewerkt. Dat onderscheid is de hele waarde van dit register: een reden die
- * blijft staan nadat zij niet meer geldt, leest als een openstaande post.
+ * ER ZIJN ER TWEE VAN DE DRIE VERVALLEN, elk op een andere dag en geen van
+ * beide door een bijwerking. AUT-05 ging op 5 december naar
+ * LOKAAL_OPERATIONEEL — §35 staat sinds de herlegging van regel 11 op §10 op
+ * DRAAIT 13/13 — en PROD-06 op 6 december, toen alle §59-onderdelen voorbereid
+ * meten. Een requirement dat niet meer GEDEELTELIJK is, hoort hier niet te
+ * staan. Deze poort meldde beide zelf, met `VEROUDERDE REDEN (1)`; de regels
+ * zijn daarom weg en niet bijgewerkt. Dat onderscheid is de hele waarde van dit
+ * register: een reden die blijft staan nadat zij niet meer geldt, leest als een
+ * openstaande post.
  */
 export const REQUIREMENT_ZONDER_GAT = {
   'SEC-06': 'de diepte staat in de twee standen van §45 zelf: `node scripts/release/'
@@ -1297,11 +1299,22 @@ export const REQUIREMENT_ZONDER_GAT = {
     + 'ONTBREKENDE METING van één regel van §45 — of er bestaande private infrastructuur '
     + 'beschikbaar en toegestaan is — en dat is een antwoord van de directie, niet een genummerd '
     + 'defect',
-  'PROD-06': 'de diepte staat per onderdeel in `node scripts/release/deploymentplan.mjs`: 16 '
-    + 'onderdelen van §59, 13 VOORBEREID en 3 NIET VOORBEREID, elk met een pad en een reden. De '
-    + 'drie die niet uitkomen — scheduler, workers en monitoring — vragen een hostkeuze, een '
-    + 'schaalbesluit en een alarmbestemming; dat zijn uitrolbesluiten en geen genummerde defecten, '
-    + 'en zij staan als ONTWERPBESLUIT in gedeeltelijk.mjs',
+  /* ==========================================================================
+     PROD-06 STOND HIER, EN IS OP 6 DECEMBER 2026 VERVALLEN IN PLAATS VAN
+     BIJGEWERKT — dezelfde weg die AUT-05 een dag eerder ging, en om dezelfde
+     reden: dit register draagt uitsluitend requirements die OPEN staan. PROD-06
+     staat op LOKAAL_OPERATIONEEL sinds alle §59-onderdelen voorbereid meten.
+     Deze poort meldde dat zelf met `VEROUDERDE REDEN (1): PROD-06`, en dat is
+     precies de waarde ervan: een reden die blijft staan nadat zij niet meer
+     geldt, leest als een openstaande post.
+
+     ZIJN OUDE REDEN PINDE OOK EEN AANTAL, en dat aantal is twee keer achter de
+     werkelijkheid aan gelopen: zij zei "13 VOORBEREID en 3 NIET VOORBEREID"
+     terwijl de poort op 5 december al één onderdeel open had en op 6 december
+     geen. Dat is de vorm die §12 letterlijk verbiedt ("Gebruik geen vastgepinde
+     aantallen die bij iedere nieuwe release handmatig aangepast moeten
+     worden"). Wie dit register uitbreidt: noem het COMMANDO, nooit de uitkomst.
+     ====================================================================== */
   /* OPL-04 kwam er op 5 december 2026 bij, en zijn reden is van een andere
      soort dan de drie hierboven: die zeggen "de diepte staat in een eigen
      poort", en deze zegt "de diepte staat in dit register, maar onder de

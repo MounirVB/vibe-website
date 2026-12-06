@@ -491,6 +491,70 @@ export const HERCLASSIFICATIE = {
     'api/test/intern-niveaus.test.mjs',
   ),
 
+  /* ==========================================================================
+     G-f8af5d27 — DE SONDE SPRAK DE KLASSE TEGEN, EN ZIJ WAS TE LETTERLIJK
+     --------------------------------------------------------------------------
+     De oude sonde stond op `AFWEZIG_IN_CODE` voor `capaciteitskaart` in
+     scripts/sync/scheduler/taken.mjs en gaf daar `true`: het woord staat in dat
+     bestand alleen in commentaar. Toch is het gat gedicht, en wel op BEIDE
+     helften — dat is op 6 december 2026 nagemeten vóórdat hier iets veranderde:
+
+       · `node scripts/sync/scheduler/cli.mjs aansluiting` geeft
+         capaciteitskaart op AANGESLOTEN met taak `capaciteit_voorraad`, en de
+         drie per-aanvraagbronnen pdok_bag_wfs, drie_d_bag en pvgis elk met hun
+         eigen contracttaak. AAN_TE_SLUITEN is leeg.
+       · Over het gebouwde register geteld: 11 bronnen dragen een
+         actualisatieklok (`actualisatie.dagen > 0`) en daarvan staan er 0
+         zonder taak. Dat is de eerste helft van dit gat, als getal.
+       · Een taak met `bron: 'capaciteitskaart'` bestaat: `capaciteit_voorraad`.
+         Dat is de tweede helft.
+       · `node --test scripts/sync/scheduler/test/klokbronnen.test.mjs` 17/17.
+
+     WAAROM DE SONDE HEM MISTE. De capaciteitstaak is HERGEBRUIKT en niet
+     nagebouwd — §1 verbiedt een nieuw component waar een bestaand kan worden
+     hergebruikt — dus importeert taken.mjs `CAPACITEITSTAAK` en komt de
+     bronnaam `capaciteitskaart` uit scripts/rapport/capaciteit/voorraad.mjs.
+     De reparatie heeft het BETER opgeschreven dan de sonde verwachtte, en een
+     sonde die de bronnaam in het verkeerde bestand zoekt, blijft dan groen
+     melden dat het gat openstaat.
+
+     DE SONDE IS DAAROM SCHERPER GEWORDEN EN NIET ZWAKKER, en dat is te meten.
+     Zij eist nu BEIDE helften als CODE, met twee vooruitblikken en zonder een
+     afstand of een aantal te pinnen: de REGISTRATIE van de capaciteitstaak in
+     het taakregister, én de REGISTRATIE van de contracttaken. Drie tegenproeven
+     op 6 december 2026 gedraaid:
+       · de capaciteitsregel weghalen  → onwaar
+       · de contractregistratie weghalen (de functie laten staan) → onwaar
+       · uitsluitend de bronnaam als losse tekenreeks toevoegen → onwaar
+     Die laatste is precies wat de oude sonde wél had gevuld. En de tweede
+     vooruitblik eist `` `contract_${bron}` `` en niet `contracttaak(bron`: dat
+     tweede matcht ook de FUNCTIEDEFINITIE, en dan zou de sonde groen blijven
+     op een functie die nergens wordt geregistreerd. Die versie is hier
+     geschreven, gemeten, en verworpen.
+     ====================================================================== */
+  'G-f8af5d27': OPGELOST_11(
+    'de vier bronnen met een actualisatieklok staan op het synchronisatiemodel EN het taakregister '
+    + 'draagt een capaciteitstaak — beide helften van dit gat, elk apart gemeten op 6 december 2026. '
+    + 'Over het GEBOUWDE register geteld (en niet uit een tekst gelezen): van de bronnen met '
+    + '`actualisatie.dagen > 0` staat er geen enkele zonder taak, en `aansluiting()` geeft 0 bronnen '
+    + 'op AAN_TE_SLUITEN. De capaciteitstaak is `capaciteit_voorraad` met `bron: capaciteitskaart`, '
+    + 'HERGEBRUIKT uit scripts/rapport/capaciteit/voorraad.mjs in plaats van nagebouwd (§1), met een '
+    + 'droge modus die nul verzoeken doet en een drietallige voorraadstand teruggeeft; de drie '
+    + 'per-aanvraagbronnen pdok_bag_wfs, drie_d_bag en pvgis dragen elk een contracttaak die hun '
+    + 'VELDCONTRACT verst in plaats van een bestand dat niet bestaat. '
+    + 'DE KLASSE IS BIJGESTELD OMDAT DE SONDE DE KLASSE TEGENSPRAK: zij gaf `true` op de afwezigheid '
+    + 'van de bronnaam in taken.mjs, de code is daarna nagelezen en gemeten, en toen pas is de '
+    + 'klasse veranderd. De sonde is daarbij SCHERPER geworden en niet zwakker — zij eist nu beide '
+    + 'REGISTRATIES in plaats van één woord, en drie tegenproeven maken haar onwaar',
+    {
+      soort: 'CODE',
+      pad: 'scripts/sync/scheduler/taken.mjs',
+      patroon: '(?=[\\s\\S]*capaciteit_voorraad:\\s*capaciteitstaak\\()'
+        + '(?=[\\s\\S]*`contract_\\$\\{bron\\}`,\\s*contracttaak\\()',
+    },
+    'scripts/sync/scheduler/test/klokbronnen.test.mjs',
+  ),
+
   /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
   'G-7ec0f64f': {
     klasse: 'DUBBEL',
@@ -603,6 +667,92 @@ export const SONDE_ERBIJ = {
       + 'NODIG OM DE SONDE TE SLUITEN: één campagnenaam uit een werkelijk lopende uitgave, en dan '
       + '`node scripts/seo/integreer-conversie.mjs --campagne <naam>`. Dat bestand valt onder '
       + 'scripts/seo/** en daarmee buiten dit pakket',
+  },
+
+  /* ==========================================================================
+     G-0f9bad77 — DE SONDE BEVESTIGT DE KLASSE, EN DE GROND IS PER VLAG ANDERS
+     GEWORDEN
+     --------------------------------------------------------------------------
+     DIT GAT BLIJFT OPEN, EN DAT IS EEN METING EN GEEN VOORBEHOUD. De drie
+     niveau-1-producten bedrijventerrein, portefeuille en appartementen staan op
+     6 december 2026 nog steeds op `aan: false` in data/seo/vlaggen.json. Ze alle
+     drie aanzetten zou drie beloftes op de publieke site zetten die geen van
+     drieën is gemeten, en dat is precies de administratieve afsluiting die §1
+     verbiedt.
+
+     WAT ER WEL IS GEBEURD, is dat de GROND onder elke vlag nu wordt HERMETEN in
+     plaats van eenmalig opgeschreven — en dat was nodig, want twee van de zeven
+     gronden waren vervallen zonder dat iemand het zag:
+
+       · de bedrijventerrein-post zei dat `terreinnaam` in de aanvraagreis alleen
+         in commentaar voorkomt. Letterlijk waar; de reparatie noemde het veld
+         `bedrijventerrein` en verzamelt het wél, zes keer in code buiten
+         commentaar.
+       · de portefeuille-post zei dat de aanvraagbody geen portefeuillevelden
+         draagt, terwijl het `reden`-veld van DIEZELFDE vlag twee alinea's hoger
+         al "G3_REIS is daarmee gehaald" schreef. Twee velden in één bestand die
+         elkaar tegenspraken.
+
+     Een vlag die uit blijft staan op een vervallen grond is een conversieweg die
+     dicht blijft zonder dat iemand het besluit, en §34 noemt organische
+     leadgeneratie en omzetpotentieel als maatstaf. Daarom draagt elke post nu
+     een machineleesbare `meting` en staat er een poort over:
+     `node scripts/release/productieconfiguratie.mjs --blokkades`. Zij is rood
+     zodra een post niet meer meet, en ook zodra een vlag met grondsoort
+     TECHNISCH geen enkele staande belemmering meer heeft.
+
+     DE GEMETEN STAND PER VLAG OP 6 DECEMBER 2026, en zij is drie keer anders:
+       bedrijventerrein — TWEE belemmeringen meten nog: AANVRAAGVELDEN draagt
+         geen veld waarmee een terrein is aan te duiden, en BRONREGISTER.ibis
+         draagt `adapter: null`. Er is dus geen afbakening, en de naam van dit
+         type belooft er één. Beide liggen in scripts/rapport/** en daarmee
+         BUITEN dit pakket; de IBIS-levering zelf is extern (zie INT-04).
+       portefeuille — ÉÉN belemmering meet nog (VASTGOEDTYPEN.portefeuille draagt
+         `in_aanvraagreis: false`), en de uitstand is verder een
+         PUBLICATIEBESLUIT: §5 vraagt gefaseerde publicatie waarbij iedere pagina
+         zelfstandige informatiewaarde en een contextspecifieke vervolgstap
+         heeft. Dat weegt een publicatiebatch, niet een geslaagde toets.
+       appartementen — G7_BEREIK meet nog: geen van de 453 pagina's draagt dit
+         rapportagetype. Een pagina toevoegen enkel om een vlag te kunnen
+         aanzetten, is de dunne publicatie die §5 verbiedt.
+
+     DE SONDE IS SCHERPER GEWORDEN EN NIET ZWAKKER. Zij stond op het patroon
+     `"aan": false` over het hele bestand, en dat is te RUIM voor dit gat: zij
+     wordt ook waar als een VIERDE, ongenoemd rapportagetype uit gaat — gemeten
+     op 6 december met `zonpotentieel` op false, en de oude sonde gaf daar `true`
+     over een type dat dit gat niet noemt. Zij noemt nu de drie types die het gat
+     bij naam opsomt. Drie tegenproeven: alle drie aan → onwaar; een vierde type
+     uit → onwaar; alleen portefeuille uit → waar. Strikt nauwer dan ervoor.
+     ====================================================================== */
+  'G-0f9bad77': {
+    sonde: {
+      soort: 'TEKST',
+      pad: 'data/seo/vlaggen.json',
+      patroon: '"(bedrijventerreinrapportage|portefeuillescan|appartementenrapportage)":\\s*\\{\\s*"aan":\\s*false',
+    },
+    bijstelling: 'HET GAT STAAT NOG EN DE GROND WORDT NU HERMETEN. De drie niveau-1-producten staan '
+      + 'nog op aan:false; wat op 6 december 2026 is gebouwd, is de MEETHAAK eronder. Elke '
+      + 'blokkadepost in data/seo/vlaggen.json draagt een machineleesbare `meting` '
+      + '(AFWEZIG_IN_CODE, AFWEZIG_IN_TEKST, LIJST_ZONDER_TREFFER, UITVOER_MIST of UITVOER_VELD) en '
+      + '`blokkadestand()` in scripts/release/productieconfiguratie.mjs voert ze bij elke run '
+      + 'opnieuw uit. Gemeten bij het aanzetten van die poort: TWEE van de zeven gronden waren '
+      + 'vervallen — de terreinstap in de aanvraagreis bestaat (onder de naam `bedrijventerrein` in '
+      + 'plaats van `terreinnaam`) en de aanvraagbody draagt portefeuille_csv wél. Beide stonden als '
+      + 'belemmering in het bestand terwijl zij weg waren; zij staan nu onder `vervallen_posten` met '
+      + 'de datum erbij. WAT ER NOG MEET: twee belemmeringen bij bedrijventerrein (geen terreinveld '
+      + 'in AANVRAAGVELDEN, BRONREGISTER.ibis.adapter is null — beide in scripts/rapport/** en dus '
+      + 'buiten dit pakket, en de IBIS-levering is extern), één bij portefeuille '
+      + '(VASTGOEDTYPEN.portefeuille.in_aanvraagreis is false) en één bij appartementen (geen van de '
+      + '453 pagina\'s draagt dit rapportagetype). DE POORT MAAKT GEEN COMMERCIEEL BESLUIT: een '
+      + 'vervallen blokkade zet geen vlag aan. Of een belofte op de publieke site verschijnt, is een '
+      + 'publicatiebesluit van §5 en hoort in een publicatiebatch; wat de poort eist, is dat de '
+      + 'grond actueel is. Daarom draagt elke vlag een `grondsoort`: bij TECHNISCH moet er een '
+      + 'belemmering METEN, bij PUBLICATIEBESLUIT niet. EN ER IS ÉÉN VALSE BEVINDING GEVONDEN IN '
+      + 'MIJN EIGEN EERSTE POGING, die hier staat omdat zij de duurste soort is: de appartementenpost '
+      + 'gemeten met een tekstpatroon over het hele classificatiebestand meldde VERVALLEN, want de '
+      + 'naam staat één keer in de LEGENDA van dat bestand en op geen enkele pagina. De soort '
+      + 'LIJST_ZONDER_TREFFER meet daarom over de pagina\'s; en het veld heet `rapportagetype` en '
+      + 'niet `cta_gewenst`, wat pas bleek door de vorm op te vragen',
   },
 
   'G-daef74dd': {

@@ -37,6 +37,7 @@ import { join } from 'node:path';
 import {
   testwaarde, valideer, postenUitOpdracht, dienstenUitOpdracht, testprijzen,
   omgevingUitMomentopname, CONFIGURATIE, CAPACITEIT, VERBODEN_LABELS,
+  blokkadestand, meetBlokkade,
 } from '../productieconfiguratie.mjs';
 import { OPDRACHTEN } from '../lib/opdrachtlijsten.mjs';
 
@@ -497,5 +498,183 @@ describe('de poort kan NIET GEMETEN zijn, en dat is geen groen', () => {
 
   test('de echte opdracht levert de posten wel', () => {
     assert.equal(postenUitOpdracht(OPDRACHTEN.FA).ok, true);
+  });
+});
+
+/* ============================================================================
+   DE BLOKKADES VAN DE UITSTAANDE CONVERSIEVLAGGEN — HERMETEN, NIET OVERGENOMEN
+   ----------------------------------------------------------------------------
+   WAT HIER FOUT WAS, EN HET KOST OMZET. `data/seo/vlaggen.json` zet per
+   rapportagetype of de conversieweg dat type bij naam mag beloven. Drie vlaggen
+   staan uit, en elk droeg een `blokkade` met posten die zeggen wat er moet
+   gebeuren voordat hij aan kan. Die posten waren TEKST — eenmalig opgeschreven,
+   met een datum erboven, en door geen enkele toets hermeten. Gemeten op
+   6 december 2026 waren er twee vervallen zonder dat iemand het zag, en bij één
+   sprak het bestand zichzelf tegen: de ene post zei dat de aanvraagbody geen
+   portefeuillevelden draagt terwijl het `reden`-veld van dezelfde vlag twee
+   alinea's hoger al "G3_REIS is daarmee gehaald" schreef.
+
+   DE DERDE POST WAS EEN VALSE BEVINDING VAN MIJN EIGEN EERSTE POGING, en die
+   staat hier omdat zij de duurste soort is. Ik mat "geen pagina vraagt de
+   appartementenrapportage" eerst met een tekstpatroon over het hele
+   classificatiebestand, en die meldde VERVALLEN — want de naam staat één keer
+   in de LEGENDA van dat bestand, in de typedefinitie, en op geen enkele van de
+   453 pagina's. Een valse bevinding is hier duurder dan een gemiste: zij zou
+   iemand naar een conversievlag sturen die niets bedient. De soort
+   LIJST_ZONDER_TREFFER bestaat daarom, en zij meet over de PAGINA'S.
+
+   WAT DEZE TOETSEN EISEN, en het is geen van de twee aantallen:
+     1. elke post van elke uitstaande vlag MEET nog, of draagt een grond waarom
+        hij niet meetbaar is;
+     2. een vlag die uit staat op een TECHNISCHE grond heeft minstens één post
+        die nog meet — anders is de conversieweg dicht zonder belemmering;
+     3. en de meting kan AANTOONBAAR vervallen. Zonder die laatste proef is
+        "hermeten" een woord: een poort die altijd STAAT NOG zegt, is niet te
+        onderscheiden van de tekst die zij vervangt.
+   ========================================================================== */
+describe('een conversievlag staat niet uit op een vervallen grond', () => {
+  /** Een wegwerpvlaggenregister met één uitstaande vlag. */
+  function wegwerpregister(blokkade) {
+    const map = mkdtempSync(join(tmpdir(), 'vibe-vlaggen-'));
+    const pad = join(map, 'vlaggen.json');
+    writeFileSync(pad, JSON.stringify({ vlaggen: { proefvlag: { aan: false, blokkade } } }));
+    return { map, pad };
+  }
+
+  test('elke blokkadepost van elke uitstaande vlag meet nog', async () => {
+    const b = await blokkadestand();
+    assert.equal(b.gemeten, true, b.waarom);
+    assert.deepEqual(b.vervallen.map((p) => `${p.vlag}: ${p.wat}`), [],
+      'deze vlaggen staan uit op een grond die niet meer meet');
+    assert.deepEqual(b.niet_gemeten_zonder_grond.map((p) => `${p.vlag}: ${p.wat}`), [],
+      'deze posten meten niet en zeggen niet waarom niet');
+  });
+
+  test('geen vlag staat uit op een technische grond zonder staande belemmering', async () => {
+    const b = await blokkadestand();
+    assert.deepEqual(b.vlag_zonder_staande_grond.map((v) => v.vlag), [],
+      'deze conversiewegen zijn dicht zonder dat er een belemmering meet');
+    assert.deepEqual(b.vlag_zonder_grondsoort.map((v) => v.vlag), [],
+      'zonder grondsoort is niet te beoordelen of de uitstand een belemmering is of een besluit');
+  });
+
+  test('er is minstens één post gemeten — anders toetst het bovenstaande niets', async () => {
+    /* GEEN VASTGEPIND AANTAL, wel een ondergrens tegen een lege lus. Drie
+       toetsen hierboven zijn stil groen op een register zonder uitstaande
+       vlaggen, en dat is in deze repository vijf keer als bewijs gelezen. */
+    const b = await blokkadestand();
+    assert.ok(b.posten.length >= 1, 'er is geen enkele blokkadepost gemeten');
+    assert.ok(b.staan.length >= 1,
+      'geen enkele blokkade staat nog; dan zijn alle drie de vlaggen aan te zetten of is de meting stuk');
+  });
+
+  test('een VERVALLEN post maakt de poort rood — de meting kan terugvallen', async () => {
+    /* DE TEGENPROEF. Zonder deze is niet te zien of `blokkadestand()` ooit iets
+       anders dan STAAT NOG kan zeggen. Het patroon staat met zoveel woorden in
+       dit bestand, dus meet de post zijn eigen afwezigheid ten onrechte. */
+    const w = wegwerpregister({
+      grondsoort: 'TECHNISCH',
+      posten: [{
+        wat: 'een post die aantoonbaar is vervallen',
+        meting: { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/release/productieconfiguratie.mjs', patroon: 'export function valideer' },
+      }],
+    });
+    try {
+      const b = await blokkadestand({ pad: w.pad });
+      assert.equal(b.vervallen.length, 1, 'de meting meldt geen enkele vervallen post');
+      assert.equal(b.staan.length, 0);
+      const r = valideer({ omgeving: {}, blokkades: b });
+      assert.equal(r.ok, false, 'een vervallen blokkade maakt de configuratiepoort niet rood');
+      assert.equal(r.vervallen_blokkade.length, 1);
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('een vlag die uit staat met NUL staande technische gronden maakt de poort rood', async () => {
+    const w = wegwerpregister({ grondsoort: 'TECHNISCH', posten: [] });
+    try {
+      const b = await blokkadestand({ pad: w.pad });
+      assert.equal(b.vlag_zonder_staande_grond.length, 1);
+      const r = valideer({ omgeving: {}, blokkades: b });
+      assert.equal(r.ok, false);
+      assert.equal(r.vlag_zonder_grond.length, 1);
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('bij grondsoort PUBLICATIEBESLUIT is nul staande belemmeringen geen bevinding', async () => {
+    /* §5 WIJST DIT BESLUIT AAN EEN PUBLICATIEBATCH TOE. Een poort die een
+       publicatiekeuze als defect meldt, wordt binnen een week uitgezet. */
+    const w = wegwerpregister({ grondsoort: 'PUBLICATIEBESLUIT', posten: [] });
+    try {
+      const b = await blokkadestand({ pad: w.pad });
+      assert.deepEqual(b.vlag_zonder_staande_grond, []);
+      assert.deepEqual(b.vervallen, []);
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('een vlag zonder grondsoort wordt gemeld en niet stil goedgekeurd', async () => {
+    const w = wegwerpregister({ posten: [] });
+    try {
+      const b = await blokkadestand({ pad: w.pad });
+      assert.equal(b.vlag_zonder_grondsoort.length, 1);
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('een onmeetbare post is NIET GEMETEN en nooit stil VERVALLEN', async () => {
+    /* "IK KON HET NIET LEZEN" IS GEEN BEWIJS DAT DE BLOKKADE WEG IS. Zou een
+       onleesbaar pad als VERVALLEN lezen, dan zou een verplaatst bestand een
+       vlag laten opengaan. */
+    for (const meting of [
+      { soort: 'AFWEZIG_IN_CODE', pad: 'bestaat/niet.js', patroon: 'x' },
+      { soort: 'AFWEZIG_IN_TEKST', pad: 'bestaat/niet.json', patroon: 'x' },
+      { soort: 'LIJST_ZONDER_TREFFER', pad: 'bestaat/niet.json', lijst: 'paginas', veld: 'x', waarde: 'y' },
+      { soort: 'UITVOER_MIST', module: 'scripts/rapport/contracten.mjs', uitvoer: 'BESTAAT_NIET', een_van: ['x'] },
+      { soort: 'UITVOER_VELD', module: 'scripts/rapport/contracten.mjs', uitvoer: 'BESTAAT_NIET', veldpad: ['a'], gelijk: null },
+      { soort: 'EEN_SOORT_DIE_NIET_BESTAAT' },
+    ]) {
+      const uit = await meetBlokkade(meting);
+      assert.equal(uit.stand, null, `${meting.soort} gaf ${uit.stand} in plaats van NIET GEMETEN`);
+      assert.ok(uit.waarom.length > 0, `${meting.soort} zegt niet waarom er niets is gemeten`);
+    }
+  });
+
+  test('een ontbrekend veldpad is NIET GEMETEN en geen gelijkheid op undefined', async () => {
+    /* ZONDER DEZE REGEL MEET EEN VERDWENEN POST ALS EEN STAANDE BLOKKADE:
+       `undefined === undefined` zou als treffer doorgaan. */
+    const uit = await meetBlokkade({
+      soort: 'UITVOER_VELD',
+      module: 'scripts/rapport/contracten.mjs',
+      uitvoer: 'VASTGOEDTYPEN',
+      veldpad: ['bestaat_niet', 'ook_niet'],
+      gelijk: undefined,
+    });
+    assert.equal(uit.stand, null);
+  });
+
+  test('een lege lijst is NIET GEMETEN — nul items is geen uitspraak', async () => {
+    const map = mkdtempSync(join(tmpdir(), 'vibe-lijst-'));
+    try {
+      writeFileSync(join(map, 'leeg.json'), JSON.stringify({ paginas: [] }));
+      const uit = await meetBlokkade(
+        { soort: 'LIJST_ZONDER_TREFFER', pad: 'leeg.json', lijst: 'paginas', veld: 'x', waarde: 'y' },
+        { wortel: map },
+      );
+      assert.equal(uit.stand, null);
+      assert.match(uit.waarom, /leeg/);
+    } finally { rmSync(map, { recursive: true, force: true }); }
+  });
+
+  test('zonder meegegeven blokkademeting blokkeert die categorie niet', () => {
+    /* EEN POORT DIE ROOD WORDT OMDAT DE AANROEPER DE METING NIET MEEGAF, MEET
+       DE AANROEPER. Drie andere scripts roepen valideer() synchroon aan. */
+    const r = valideer({ omgeving: {} });
+    assert.equal(r.blokkades.gemeten, false);
+    assert.deepEqual(r.vervallen_blokkade, []);
+    assert.deepEqual(r.vlag_zonder_grond, []);
+  });
+
+  test('een onleesbaar vlaggenregister is NIET GEMETEN en geen groen', async () => {
+    const b = await blokkadestand({ pad: join(tmpdir(), 'bestaat-niet-xyz.json') });
+    assert.equal(b.gemeten, false);
+    assert.ok(b.waarom.length > 0);
   });
 });

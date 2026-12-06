@@ -1564,12 +1564,27 @@ export const REQUIREMENTS = [
        `docs/strategisch-dossier/releaseplan.md` en `railpack.json`.
 
        HET ACCEPTATIECRITERIUM NOEMT DE ZESTIEN ONDERDELEN VAN DE PARAGRAAF en
-       niet de uitslag van de poort. Die twee lopen uiteen, en dat verschil IS
-       de status: de poort zegt "PLAN VOLLEDIG" omdat elk onderdeel een
-       oordeel draagt, terwijl §59 vraagt dat zij alle zestien zijn
-       VOORBEREID. Dertien zijn het, drie niet. Daarmee is dit GEDEELTELIJK en
-       niet operationeel, met de grond in
-       `docs/strategisch-dossier/gedeeltelijk.mjs`. */
+       niet de uitslag van de poort. Die twee hebben lang uiteengelopen, en dat
+       verschil WAS de status: de poort zei "PLAN VOLLEDIG" omdat elk onderdeel
+       een oordeel droeg, terwijl §59 vraagt dat zij alle zestien zijn
+       VOORBEREID.
+
+       OP 6 DECEMBER 2026 LOPEN ZE NIET MEER UITEEN, EN DE LAATSTE STAP WAS
+       GEEN IMPLEMENTATIE MAAR EEN METING. Van de drie onderdelen die hier als
+       niet-voorbereid stonden, bleken scheduler en workers op 5 december al
+       voorbereid; de derde — monitoring — vroeg code, en die code is die dag
+       gebouwd (`api/rapport/alarm.js`). Wat daarna nog 15 van 16 meldde, was de
+       POORT zelf: zij droeg de stand van die post als LITERAL `false` met een
+       grond die haar eigen repository tegensprak. Een literal kan zijn grond
+       niet tegenspreken, en daarmee hield een meetinstrument een requirement
+       open dat functioneel al af was. Die post komt nu uit `monitoringStand()`.
+
+       DIT REQUIREMENT IS DAARMEE LOKAAL_OPERATIONEEL EN NIET VOLLEDIG. §59
+       vraagt VOORBEREIDEN; het woord uitrollen staat er niet. Er is niets
+       uitgerold, railpack.json is niet gewijzigd, en de twee
+       dienstinstellingen die de monitoring werkelijk laten VERSTUREN
+       (ALARM_ONTVANGER en MAIL_MODUS=live) zijn productiebevoegdheid — net als
+       bij elke andere voorbereide post hier. */
     id: 'PROD-06', herkomst: 'FC §59', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Deploymentvoorbereiding voor de zestien genoemde onderdelen, op bestaande infrastructuur en zonder nieuwe hostingarchitectuur',
     acceptatie: 'alle noodzakelijke deploymentconfiguratie is voorbereid voor websitebuild, API, database, migraties, scheduler, workers, queue, opslag, e-mail, CRM, secrets, monitoring, logging, back-ups, herstel en rollback; bestaande infrastructuur gebruikt waar mogelijk; geen onnodige nieuwe hostingarchitectuur',
@@ -1586,8 +1601,53 @@ export const REQUIREMENTS = [
     ],
     review: null,
     review_aanduiding: 'geen apart reviewverslag: `node scripts/release/deploymentplan.mjs` geeft de stand per onderdeel en `--manifest` de servicedefinitie, met twee toetsbestanden ernaast',
-    afhankelijk: ['PROD-03', 'PROD-04'], status: STATUS.GEDEELTELIJK,
-    bewijs: 'HERMETEN OP 2026-12-05 TEGEN DE ECHTE INFRASTRUCTUUR, en twee van de drie gronden onder '
+    afhankelijk: ['PROD-03', 'PROD-04'], status: STATUS.LOKAAL_OPERATIONEEL,
+    bewijs: 'HERMETEN OP 2026-12-06 EN DE LAATSTE OPENSTAANDE POST BLEEK EEN MEETFOUT. '
+      + '`node scripts/release/deploymentplan.mjs` komt uit op PLAN VOLLEDIG met elk §59-onderdeel '
+      + 'VOORBEREID, 0 NIET VOORBEREID en 0 op NIET GEMETEN; elk genoemd pad bestaat en elk '
+      + 'startcommando van de drie dienstdefinities wijst naar een bestaand bestand. HET AANTAL '
+      + 'STAAT IN DIE UITVOER EN NIET IN DIT VELD — §12 verbiedt een vastgepind aantal dat per '
+      + 'release met de hand moet worden bijgewerkt, en precies dat aantal heeft hier twee keer '
+      + 'achter de werkelijkheid aan gelopen. '
+      + 'WAT DE LAATSTE POST TEGENHIELD. De post Monitoring droeg zijn stand als LITERAL '
+      + '`voorbereid: false` met de grond "er is geen alarmPAD in de acquisitiemotor: niets in api/ '
+      + 'verstuurt een melding". Die grond was onwaar sinds 5 december, toen dat pad werd gebouwd — '
+      + 'en `gedeeltelijk.mjs` schreef die dag zelf op dat PROD-06 alleen nog GEDEELTELIJK bleef '
+      + '"omdat deploymentplan.mjs de stand als LITERAL draagt". Een literal kan zijn eigen grond '
+      + 'niet tegenspreken; daarmee hield een meetinstrument een requirement open dat functioneel al '
+      + 'af was. Dat is dezelfde vorm als G6_LEVERING, dat op FAIL stond terwijl die sleutel in geen '
+      + 'enkel script voorkwam. '
+      + 'DE REPARATIE IS EEN METING EN GEEN NIEUWE WAARDE. `monitoringStand()` leest de '
+      + 'MODULESLUITING van de API — dezelfde bron waar `omgevingUitSluiting()` al uit leest — en '
+      + 'meet er drie eigenschappen in: (M1) er is een module die vanuit de ingang bereikbaar is en '
+      + 'een alarmfunctie uitvoert, (M2) de ingang van het bouwcontract roept die werkelijk aan, '
+      + '(M3) de bestemming komt uit de omgeving en staat niet als adres in de code. Zij pint geen '
+      + 'pad en geen aantal: de module wordt in de sluiting GEVONDEN en de gevonden naam staat in de '
+      + 'uitvoer, niet in een assertie. Drietallig — een onleesbare sluiting of ingang geeft NIET '
+      + 'GEMETEN, en die derde stand maakt de poort rood in plaats van stil als "niet voorbereid" te '
+      + 'lezen. '
+      + 'VIER NEGATIEVE PROEVEN TONEN AAN DAT DE METING KAN TERUGVALLEN, want anders is een literal '
+      + '`false` ingeruild voor een literal `true`: zonder alarmpad in de sluiting, zonder aanroeper '
+      + 'in de ingang, met een ingebakken e-mailadres in plaats van een omgevingsbestemming, en met '
+      + 'een onleesbare sluiting — alle vier op een wegwerpboom, de echte boom onaangeroerd. '
+      + 'TOETSEN: scripts/release/test/deploymentplan.test.mjs 35/35 en '
+      + 'scripts/release/test/manifestcontrole.test.mjs 11/11. '
+      + 'EN DE TOETS DIE DIT VOOR DE DERDE KEER HAD TEGENGEHOUDEN IS VERVANGEN. Zij eiste '
+      + '`r.niet_voorbereid > 0` ("anders is het plan te mooi") en werd daarmee rood op de reparatie '
+      + 'in plaats van op een defect — nadat zij zelf al de vervanging was van een '
+      + '`deepEqual(niet, [Monitoring, Scheduler, Workers])` die om dezelfde reden was gesneuveld. '
+      + 'Een eis die driemaal verschuift was nooit de eigenschap. Wat er staat is nu: geen enkele '
+      + 'stand is een vinkje zonder grond (voorbereid vraagt een bewijscommando, niet-voorbereid '
+      + 'een reden), minstens één post krijgt zijn stand uit een METING, en geen post staat op NIET '
+      + 'GEMETEN. Hoeveel er voorbereid zijn is een UITKOMST en geen eis. '
+      + 'ER IS NIETS UITGEROLD en railpack.json is niet gewijzigd. WAT ER EXTERN OVERBLIJFT is de '
+      + 'ACTIVERING en niet de voorbereiding: ALARM_ONTVANGER en MAIL_MODUS=live op de BESTAANDE '
+      + 'dienst vibe-website-api. Zonder die twee meet de alarmwacht wél en verstuurt zij niet — de '
+      + 'melding is dan voorbereid met de reden erbij, en dat is precies wat §59 van een '
+      + 'voorbereiding vraagt. Railway-tracing blijft uit: een betaalde laag, en §9 verbiedt '
+      + 'onnodige vaste kosten. '
+      + 'DE METING VAN 2026-12-05 DIE HIERONDER STOND, BLIJFT GELDIG EN STAAT ER DAAROM NOG: '
+      + 'HERMETEN OP 2026-12-05 TEGEN DE ECHTE INFRASTRUCTUUR, en twee van de drie gronden onder '
       + 'het vorige bewijsveld bleken ONJUIST. Dat veld zei dat scheduler en workers NIET voorbereid '
       + 'waren omdat er "geen servicedefinitie bestaat die hen als eigen proces uitrolt" en omdat '
       + '"welke host hen draait en met welk interval een uitrolbesluit is". Gemeten met '
@@ -1631,13 +1691,15 @@ export const REQUIREMENTS = [
       + 'echte defecten zijn door die toetsen gevonden en hersteld: grensUitOmgeving() las altijd '
       + 'process.env en negeerde een meegegeven omgeving (nu een parameter, zoals standVan() en '
       + 'toetsTermijnen() al hadden), en meldAlarm() liet een gooiende adapter door. '
-      + 'WAT HIERDOOR NIET VERANDERT: `node scripts/release/deploymentplan.mjs` meldt nog 15 van 16 '
-      + 'VOORBEREID, want de stand van de post Monitoring staat daar als literal en dat bestand valt '
-      + 'buiten dit pakket. Deze status blijft daarom GEDEELTELIJK — een getal bijstellen dat ik niet '
-      + 'heb gemeten, is precies wat §2 verbiedt. WAT ER NOG EXTERN AAN IS: ALARM_ONTVANGER en '
-      + 'MAIL_MODUS=live zetten op de bestaande dienst vibe-website-api (productiebevoegdheid, geen '
-      + 'nieuwe toegang), en Railway-tracing blijft uit omdat dat een betaalde laag is en §9 '
-      + 'onnodige vaste kosten verbiedt',
+      + 'WAT ER OP 5 DECEMBER NIET VERANDERDE, EN OP 6 DECEMBER WEL: '
+      + '`node scripts/release/deploymentplan.mjs` meldde die dag nog één onderdeel NIET '
+      + 'VOORBEREID, want de stand van de post Monitoring stond daar als literal en dat bestand viel '
+      + 'buiten dat pakket. Die literal is op 6 december vervangen door de meting die bovenaan dit '
+      + 'veld staat beschreven. De oude toets die de DRIE NAMEN vastpinde '
+      + '(`deepEqual(niet, [Monitoring, Scheduler, Workers])`) hield de reparatie van 5 december '
+      + 'tegen en was toen vervangen door "minstens één onderdeel draagt een reden in plaats van een '
+      + 'vinkje"; die vervanging hield op haar beurt de reparatie van 6 december tegen en is zelf '
+      + 'vervangen. Dezelfde val, drie keer, in hetzelfde bestand',
   },
   {
     /* ========================================================================

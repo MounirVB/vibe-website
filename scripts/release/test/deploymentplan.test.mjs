@@ -36,7 +36,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
-  meet, PLAN, onderdelenUitOpdracht, serviceDefinitie, omgevingUitSluiting,
+  meet, PLAN, onderdelenUitOpdracht, serviceDefinitie, omgevingUitSluiting, monitoringStand,
 } from '../deploymentplan.mjs';
 import { leesContract } from '../apibouwpoort.mjs';
 
@@ -98,22 +98,69 @@ describe('elke toestand draagt een reden of een bewijs, en elk pad bestaat', () 
       + `ontbrekende paden: ${r.ontbrekende_paden.join(' | ') || 'geen'}`);
   });
 
-  test('er is minstens één onderdeel dat NIET is voorbereid — anders is het plan te mooi', () => {
-    /* VALKUIL 6 EN 8 TEGELIJK. Zouden alle zestien op voorbereid staan, dan is
-       óf de meting onjuist, óf er is een vinkje zonder grond gezet. De drie
-       die niet kunnen, vragen een uitrolbesluit en staan met die reden in het
-       plan; zij horen zichtbaar te blijven. */
+  /* ==========================================================================
+     DEZE TOETS EISTE DAT ER MINSTENS ÉÉN ONDERDEEL NIET VOORBEREID WAS, EN
+     HIELD DAARMEE DE REPARATIE TEGEN DIE ZIJ MOEST BEWAKEN — VOOR DE TWEEDE
+     KEER IN DIT BESTAND.
+     --------------------------------------------------------------------------
+     Zij stond hier als `assert.ok(r.niet_voorbereid > 0)` met de grond "anders
+     is het plan te mooi". Op 6 december 2026 is de post Monitoring van een
+     LITERAL naar een METING gegaan en bleek die post voorbereid: de
+     modulesluiting draagt een alarmpad, de ingang roept het aan en de
+     bestemming komt uit de omgeving. Daarmee komt de teller op 16 van 16 —
+     en deze toets werd rood op de reparatie in plaats van op een defect.
+
+     Een paar regels hieronder stond dezelfde eis al EEN KEER EERDER met
+     dezelfde toelichting ("het plan is niet te mooi"), en die was zelf de
+     vervanging van een `deepEqual(niet, ['Monitoring','Scheduler','Workers'])`
+     die om precies dezelfde reden rood werd. Een eis die driemaal verschuift,
+     was nooit de eigenschap.
+
+     WAT DE EIGENSCHAP WERKELIJK IS. Niet "er moet iets ontbreken" — hoeveel er
+     voorbereid is, is een UITKOMST — maar: GEEN ENKELE STAND MAG EEN VINKJE
+     ZONDER GROND ZIJN. Dat is hier in drie delen gevat, en elk deel kan apart
+     rood worden:
+       1. elke VOORBEREIDE post noemt een bewijscommando (al getoetst),
+       2. elke niet-voorbereide post noemt een reden (al getoetst),
+       3. en een post waarvan de stand een METING is, moet aantoonbaar kunnen
+          terugvallen. Dat laatste staat als negatieve proef bij
+          `monitoringStand()` verderop — zonder die proef is "gemeten" ook maar
+          een woord.
+     Het AANTAL staat in de uitvoer van de poort en in geen enkele assertie.
+     ====================================================================== */
+  test('geen enkele stand is een vinkje zonder grond', () => {
     const r = meet();
-    assert.ok(r.niet_voorbereid > 0,
-      'elk §59-onderdeel heet voorbereid; controleer of de scheduler, de workers en de '
-      + 'monitoring werkelijk een servicedefinitie hebben gekregen');
-    assert.ok(r.voorbereid > r.niet_voorbereid,
-      `${r.voorbereid} voorbereid tegen ${r.niet_voorbereid} niet; dan is §59 niet "waar dat kan" gedaan`);
+    for (const x of r.onderdelen.filter((y) => y.in_plan)) {
+      if (x.voorbereid === true) {
+        assert.ok(String(x.bewijs || '').length > 0,
+          `${x.naam} heet voorbereid zonder een commando waarmee een lezer het zelf kan zien`);
+        assert.ok(String(x.wat || '').length > 40,
+          `${x.naam} heet voorbereid zonder te zeggen WAT er is voorbereid`);
+      } else {
+        assert.ok(String(x.reden || '').length > 0,
+          `${x.naam} staat op ${x.voorbereid === false ? 'NIET VOORBEREID' : 'NIET GEMETEN'} zonder reden`);
+      }
+    }
   });
 
-  test('de som van de toestanden is het aantal §59-onderdelen', () => {
+  test('minstens één post krijgt zijn stand uit een meting en niet uit een opgeschreven waarde', () => {
+    /* ZONDER DIT KAN HET HELE PLAN EEN TEKST ZIJN. Een register waarin elke
+       stand een literal is, kan zijn eigen grond niet tegenspreken — en
+       precies dat heeft hier een requirement een dag lang open gehouden. */
     const r = meet();
-    assert.equal(r.voorbereid + r.niet_voorbereid, r.totaal,
+    assert.ok(r.gemeten_posten.length >= 1,
+      'geen enkele post draagt een `meting`; dan is elke stand in dit plan een opgeschreven waarde');
+  });
+
+  test('geen onderdeel staat op NIET GEMETEN', () => {
+    const r = meet();
+    assert.deepEqual(r.niet_gemeten, [],
+      `deze onderdelen konden niet worden gemeten: ${r.niet_gemeten.join(', ')}`);
+  });
+
+  test('de som van de drie toestanden is het aantal §59-onderdelen', () => {
+    const r = meet();
+    assert.equal(r.voorbereid + r.niet_voorbereid + r.niet_gemeten.length, r.totaal,
       'een onderdeel telt twee keer of nul keer mee');
   });
 });
@@ -170,6 +217,133 @@ describe('de servicedefinitie komt uit ÉÉN bron en wordt niet overgetypt', () 
       'het manifest doet alsof alles is gemeten');
     assert.ok(s.niet_gemeten.some((x) => /rootDirectory|draaiende dienst/.test(x)),
       'het manifest zegt niet dat de instelling van de hostingpartij buiten deze repository valt');
+  });
+});
+
+/* ============================================================================
+   DE ALARMPADMETING KAN TERUGVALLEN — EN ZONDER DEZE PROEVEN IS "GEMETEN" EEN
+   WOORD
+   ----------------------------------------------------------------------------
+   De post Monitoring droeg zijn stand als literal `false` met een grond die
+   gemeten verouderd was, en hield PROD-06 daarmee GEDEELTELIJK. De reparatie
+   is dat die stand nu uit `monitoringStand()` komt. Dat is alleen een
+   verbetering als de meting OOK de andere kant op kan bewegen: anders is een
+   literal `true` ingeruild voor een literal `false`, en dat is de valse
+   bevinding die hier het duurst is.
+
+   VIER PROEVEN, EN ELKE PROEF HAALT PRECIES ÉÉN EIGENSCHAP WEG. De sluiting en
+   het contract worden geïnjecteerd en de echte boom blijft onaangeroerd —
+   dezelfde vorm als de wegwerpopdracht hieronder.
+
+   DE PADEN IN DEZE PROEVEN ZIJN WEGWERPBESTANDEN IN EEN TIJDELIJKE MAP en geen
+   verwijzingen naar de echte modules. Een proef die het echte alarmpad noemt,
+   zou rood worden zodra dat pad verhuist — en dan bewaakt zij de verhuizing in
+   plaats van de eigenschap.
+   ========================================================================== */
+describe('de alarmpadmeting kan terugvallen', () => {
+  /** Een wegwerpboom met één module, waarvan de inhoud de proef bepaalt. */
+  function wegwerpSluiting(inhoudModule, inhoudIngang) {
+    const map = mkdtempSync(join(tmpdir(), 'vibe-alarm-'));
+    mkdirSync(join(map, 'motor'), { recursive: true });
+    writeFileSync(join(map, 'motor', 'laag.js'), inhoudModule);
+    writeFileSync(join(map, 'motor', 'ingang.js'), inhoudIngang);
+    return {
+      map,
+      opties: {
+        wortel: map,
+        sluiting: { modules: ['motor/laag.js', 'motor/ingang.js'], onvindbaar: [] },
+        contract: { ingang: 'motor/ingang.js' },
+      },
+    };
+  }
+
+  const ECHTE_LAAG = "export const ONTVANGER = 'ALARM_ONTVANGER';\n"
+    + 'export function startAlarmwacht(o) { return o; }\n'
+    + 'export async function meldAlarm({ omgeving = process.env } = {}) {\n'
+    + '  const aan = String(omgeving[ONTVANGER] ?? "").trim();\n'
+    + '  if (!aan) return { verstuurd: false };\n'
+    + '  return { verstuurd: true };\n}\n';
+  const ECHTE_INGANG = "import { startAlarmwacht } from './laag.js';\nstartAlarmwacht({});\n";
+
+  test('de proefopstelling zelf meet VOORBEREID — anders bewijst geen enkele proef hieronder iets', () => {
+    const w = wegwerpSluiting(ECHTE_LAAG, ECHTE_INGANG);
+    try {
+      const m = monitoringStand(w.opties);
+      assert.equal(m.voorbereid, true, `de positieve proef meet ${m.voorbereid}: ${m.reden}`);
+      assert.deepEqual(m.bevindingen.configureerbare_paden, ['motor/laag.js']);
+      assert.ok(m.bevindingen.aangeroepen_uit_de_ingang.some((x) => x.startsWith('startAlarmwacht')),
+        'de ingang roept de wacht aan en de meting ziet dat niet');
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('ZONDER alarmpad in de sluiting valt de post terug op NIET VOORBEREID', () => {
+    const w = wegwerpSluiting('export function iets() { return 1; }\n', 'export const x = 1;\n');
+    try {
+      const m = monitoringStand(w.opties);
+      assert.equal(m.voorbereid, false);
+      assert.match(m.reden, /geen alarmPAD/,
+        'de reden zegt niet dat er geen alarmpad is');
+      assert.match(m.reden, /servicedefinitie/,
+        'de reden zegt niet waarom dit geen externe blokkade is');
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('ZONDER aanroeper in de ingang valt de post terug — een laag met nul aanroepers is geen monitoring', () => {
+    const w = wegwerpSluiting(ECHTE_LAAG, 'export const x = 1;\n');
+    try {
+      const m = monitoringStand(w.opties);
+      assert.equal(m.voorbereid, false);
+      assert.match(m.reden, /nul aanroepers/,
+        'de reden zegt niet dat de aanroeper ontbreekt');
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('MET een ingebakken adres in plaats van een bestemming uit de omgeving valt de post terug', () => {
+    /* §23 VERBIEDT EEN TESTMAILADRES IN PRODUCTIE, en een adres in de code is
+       precies dat risico: het is met geen enkele dienstinstelling te wijzigen. */
+    const laag = "export const ONTVANGER = 'ALARM_ONTVANGER';\n"
+      + 'export function startAlarmwacht(o) { return o; }\n'
+      + 'export async function meldAlarm({ omgeving = process.env } = {}) {\n'
+      + '  const aan = omgeving[ONTVANGER] || "qa@voorbeeld.nl";\n'
+      + '  return { verstuurd: Boolean(aan) };\n}\n';
+    const w = wegwerpSluiting(laag, ECHTE_INGANG);
+    try {
+      const m = monitoringStand(w.opties);
+      assert.equal(m.voorbereid, false);
+      assert.match(m.reden, /adres in de code/,
+        'de reden noemt het ingebakken adres niet');
+    } finally { rmSync(w.map, { recursive: true, force: true }); }
+  });
+
+  test('een onleesbare sluiting is NIET GEMETEN en nooit stil NIET VOORBEREID', () => {
+    /* "IK KON HET NIET LEZEN" IS GEEN BEWIJS DAT HET ER NIET IS. Die lezing is
+       in deze repository twee keer als "het bestaat niet" doorgegaan. */
+    const leeg = monitoringStand({ wortel: tmpdir(), sluiting: { modules: [], onvindbaar: [] } });
+    assert.equal(leeg.voorbereid, null);
+    assert.match(leeg.reden, /NIET GEMETEN/);
+
+    const map = mkdtempSync(join(tmpdir(), 'vibe-alarm-'));
+    try {
+      const zonderIngang = monitoringStand({
+        wortel: map,
+        sluiting: { modules: ['bestaat/niet.js'], onvindbaar: [] },
+        contract: { ingang: 'bestaat/ook-niet.js' },
+      });
+      assert.equal(zonderIngang.voorbereid, null);
+      assert.match(zonderIngang.reden, /NIET GEMETEN/);
+    } finally { rmSync(map, { recursive: true, force: true }); }
+  });
+
+  test('een onderdeel op NIET GEMETEN maakt de poort rood', () => {
+    /* DE DERDE STAND MOET DOORWERKEN TOT IN DE UITSLAG. Zou NIET GEMETEN stil
+       bij "niet voorbereid" worden geteld, dan leest een onleesbare meting als
+       een gemeten gebrek; zou hij nergens worden geteld, dan klopt de som niet. */
+    const plan = { ...PLAN, Monitoring: { meting: () => ({ voorbereid: null, reden: 'de proef meet niets' }), waar: [] } };
+    const r = meet({ plan });
+    assert.equal(r.ok, false, 'de poort blijft groen op een onderdeel dat niet is gemeten');
+    assert.deepEqual(r.niet_gemeten, ['Monitoring']);
+    assert.equal(r.voorbereid + r.niet_voorbereid + r.niet_gemeten.length, r.totaal,
+      'de som van de drie standen is niet het aantal onderdelen');
   });
 });
 
@@ -275,19 +449,21 @@ describe('het plan rolt niets uit en wijzigt de wortelconfiguratie niet', () => 
      deze toets werd rood op de reparatie in plaats van op een defect.
 
      DAT IS IN DEZE REPOSITORY NEGEN KEER GEBEURD met een vastgepind aantal of
-     een vastgepinde vindplaats. Daarom toetst zij nu de EIGENSCHAP: er is
-     minstens één onderdeel dat niet is voorbereid (het plan mag niet te mooi
-     zijn), en elk niet-voorbereid onderdeel noemt een reden die zegt waarom het
-     hier niet af te maken is. Het AANTAL staat in de uitvoer van de poort en
-     niet in deze assertie.
+     een vastgepinde vindplaats. Zij werd daarna "er is minstens één onderdeel
+     dat niet is voorbereid", en op 6 december 2026 werd ZIJ rood op de
+     volgende reparatie: de post Monitoring ging van een literal naar een
+     meting en bleek voorbereid. Dezelfde val, één laag abstracter.
+
+     WAT ER OVERBLIJFT IS DE EIGENSCHAP DIE NOOIT VERSCHUIFT: elk
+     niet-voorbereid onderdeel noemt een reden. Of er zo'n onderdeel IS, is
+     een uitkomst en geen eis; de bovenliggende suite toetst in plaats daarvan
+     dat geen stand een vinkje zonder grond is. Het aantal staat in de uitvoer
+     van de poort en niet in een assertie.
      ====================================================================== */
-  test('het plan is niet te mooi: minstens één onderdeel draagt een reden in plaats van een vinkje', () => {
+  test('elk niet-voorbereid onderdeel draagt een reden in plaats van een leegte', () => {
     const r = meet();
-    const niet = r.onderdelen.filter((x) => x.voorbereid === false).map((x) => x.naam).sort();
-    assert.ok(niet.length >= 1,
-      'elk §59-onderdeel heet voorbereid; controleer of dat werkelijk is gemeten en niet is aangenomen');
     assert.deepEqual(r.zonder_reden, [],
-      `deze niet-voorbereide onderdelen dragen geen reden: ${r.zonder_reden.join(', ')}`);
+      `deze onderdelen zijn niet voorbereid en dragen geen reden: ${r.zonder_reden.join(', ')}`);
   });
 
   test('elke VOORBEREIDE dienst heeft een startcommando dat naar een bestaand bestand wijst', () => {
@@ -312,9 +488,19 @@ describe('het plan rolt niets uit en wijzigt de wortelconfiguratie niet', () => 
     }
   });
 
-  test('elke reden noemt WAAROM het een uitrolbesluit is', () => {
+  test('elke reden noemt WAAROM het hier niet is af te maken', () => {
+    /* GEEN LUS OVER EEN LEGE LIJST DIE STIL GROEN IS. Staan alle onderdelen op
+       voorbereid, dan toetst deze lus niets — en een toets die niets toetst,
+       is in deze repository vijf keer als bewijs gelezen. Daarom zegt zij dat
+       nu zelf, met het aantal erbij in plaats van in een assertie. */
     const r = meet();
-    for (const x of r.onderdelen.filter((y) => y.voorbereid === false)) {
+    const niet = r.onderdelen.filter((y) => y.voorbereid === false);
+    if (niet.length === 0) {
+      assert.equal(r.niet_voorbereid, 0,
+        'de teller en de lijst lopen uiteen: er is 0 niet-voorbereid onderdeel in de lijst');
+      return;
+    }
+    for (const x of niet) {
       assert.ok(String(x.reden).length > 60, `${x.naam} draagt een te korte reden`);
       assert.match(x.reden, /uitrolbesluit|buiten deze repository|servicedefinitie/,
         `${x.naam} zegt niet waarom het niet lokaal is af te maken`);

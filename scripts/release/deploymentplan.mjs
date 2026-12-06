@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 
 import { leesContract, moduleSluiting } from './apibouwpoort.mjs';
 import { lijstUitParagraaf } from './lib/opdrachtlijsten.mjs';
+import { zonderCommentaar } from '../qa/statisch.mjs';
 
 const DIT_BESTAND = fileURLToPath(import.meta.url);
 export const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
@@ -71,12 +72,225 @@ export function onderdelenUitOpdracht(pad = OPDRACHTPAD) {
   return { ok: true, namen: l.namen };
 }
 
+/* ============================================================================
+   DE ALARMPADMETING — WAAROM DEZE POST EEN METING IS EN GEEN LITERAL
+   ----------------------------------------------------------------------------
+   DE POST MONITORING STOND HIER ALS `voorbereid: false` MET EEN OPGESCHREVEN
+   GROND, EN DIE GROND IS GEMETEN VEROUDERD. Zij zei: *"er is geen alarmPAD in
+   de acquisitiemotor: niets in api/ verstuurt een melding wanneer de wachtrij
+   vastloopt of een bron uitvalt."* Gemeten op 6 december 2026 in deze werkboom
+   is dat onwaar — en het is onwaar sinds 5 december, toen dat pad is gebouwd.
+   `gedeeltelijk.mjs` schreef het die dag zelf op: PROD-06 bleef GEDEELTELIJK
+   *"omdat deploymentplan.mjs de stand van de post Monitoring als LITERAL
+   draagt"*. Een literal is geen meting, en een requirement dat op een literal
+   open blijft staan, is de administratieve afsluiting van §1 in spiegelbeeld.
+
+   DAAROM MEET DEZE FUNCTIE DE EIGENSCHAP EN NIET DE VINDPLAATS. Zij pint geen
+   pad en geen aantal: de modulelijst komt uit de MODULESLUITING van de API —
+   dezelfde bron waar `omgevingUitSluiting()` al uit leest — en de alarmmodules
+   worden daarin GEVONDEN. Verhuist dat pad, dan verhuist de meting mee. Het
+   aantal gevonden modules staat in de uitvoer en in geen enkele assertie; dat
+   is in deze repository veertien keer verkeerd gegaan.
+
+   DRIE EIGENSCHAPPEN, EN ELK IS APART DRIETALLIG:
+
+     M1 ALARMPAD IN DE SLUITING  een module die vanuit de ingang bereikbaar is
+                                 en een alarmfunctie uitvoert. Bereikbaarheid
+                                 is het punt: een alarmlaag met nul aanroepers
+                                 is in deze repository drie keer voorgekomen.
+     M2 DE AANROEPER             de INGANG van het bouwcontract roept een van
+                                 die uitvoeren werkelijk aan. Zonder aanroeper
+                                 is het een rapportje en geen monitoring.
+     M3 BESTEMMING UIT DE OMGEVING  de bestemming komt uit de omgeving en staat
+                                 niet in de code. §9 vraagt configureerbaar;
+                                 §23 verbiedt een testmailadres in productie,
+                                 en een ingebakken adres IS dat risico.
+
+   WAT ZIJ NIET MEET, en dat staat er zodat niemand haar voor meer houdt dan
+   zij is: of er in productie werkelijk iets AANKOMT. Dat hangt aan
+   ALARM_ONTVANGER en MAIL_MODUS op de dienst, en die twee zijn
+   productiebevoegdheid. Het GEDRAG — dat er zonder bestemming niets wordt
+   aangeboden en dat een mislukte verzending de demping niet zet — staat in de
+   toets die deze post als `bewijs` noemt, net als bij elke andere post hier.
+   ========================================================================== */
+
+/** Een exportnaam die een alarmfunctie aanwijst, uit de code zelf gelezen. */
+const ALARMUITVOER = /^\s*export\s+(?:async\s+)?function\s+([A-Za-z0-9_$]*[Aa]larm[A-Za-z0-9_$]*)\s*\(/gm;
+/** Een omgevingsnaam voor de alarmlaag: de bestemming of een grens. */
+const ALARMVARIABELE = /\bALARM_[A-Z0-9_]+\b/g;
+/** Een lezing uit een omgevingsobject, direct of via een naamconstante. */
+const OMGEVINGSLEZING = /(?:process\.env|omgeving)\s*(?:\.[A-Z]|\[)/;
+/** Een e-mailadres in de code zelf — een ingebakken bestemming. */
+const INGEBAKKEN_ADRES = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+/**
+ * Is er een alarmpad in de acquisitiemotor, en is het configureerbaar?
+ *
+ * DRIETALLIG. `voorbereid: null` betekent NIET GEMETEN en nooit stil `false`:
+ * een modulesluiting die niet te lezen is, is geen bewijs dat er geen
+ * alarmpad is. "Ik kon het niet lezen" is in deze repository twee keer als
+ * "het bestaat niet" gelezen.
+ *
+ * DE SLUITING EN HET CONTRACT ZIJN INJECTEERBAAR, zoals `plan` en `opdracht`
+ * in `meet()`. Dat is hier niet voor het gemak: een meting die niet kan
+ * TERUGVALLEN is niet te onderscheiden van een literal, en de negatieve proef
+ * in scripts/release/test/deploymentplan.test.mjs heeft een sluiting zonder
+ * alarmpad nodig om dat aan te tonen. Zonder injectie zou die proef de echte
+ * boom moeten beschadigen.
+ *
+ * @returns {{voorbereid: boolean|null, wat: string|null, reden: string|null,
+ *            waar: string[], bewijs: string|null, bevindingen: object}}
+ */
+export function monitoringStand({ wortel = WORTEL, sluiting = null, contract = null } = {}) {
+  const s = sluiting || moduleSluiting();
+  if (!s || !Array.isArray(s.modules) || s.modules.length === 0) {
+    return {
+      voorbereid: null,
+      wat: null,
+      reden: 'NIET GEMETEN: de modulesluiting van de API leverde geen modules op, dus is er niets '
+        + 'waarin een alarmpad gezocht kon worden. Dat is geen uitspraak over het alarmpad',
+      waar: [],
+      bewijs: null,
+      bevindingen: { modules_in_sluiting: 0 },
+    };
+  }
+
+  /* M1 — DE ALARMPADEN, GEVONDEN IN DE SLUITING EN NIET OPGESCHREVEN. */
+  const paden = [];
+  for (const rel of s.modules) {
+    let code;
+    try { code = zonderCommentaar(readFileSync(join(wortel, rel), 'utf8')); } catch { continue; }
+    const uitvoeren = [...code.matchAll(ALARMUITVOER)].map((m) => m[1]);
+    if (!uitvoeren.length) continue;
+    const variabelen = [...new Set(code.match(ALARMVARIABELE) || [])].sort();
+    paden.push({
+      module: rel,
+      uitvoeren,
+      variabelen,
+      leest_omgeving: OMGEVINGSLEZING.test(code),
+      ingebakken_adres: INGEBAKKEN_ADRES.test(code) ? 'JA' : 'geen',
+    });
+  }
+
+  /* M2 — DE AANROEPER. De ingang komt uit het bouwcontract en staat hier niet
+     als pad; zo verhuist deze meting mee als de ingang verhuist. */
+  const c = contract || leesContract();
+  const ingang = (c.contract || c).ingang;
+  let aangeroepen = [];
+  let ingangGelezen = false;
+  if (ingang) {
+    try {
+      const code = zonderCommentaar(readFileSync(join(wortel, ingang), 'utf8'));
+      ingangGelezen = true;
+      for (const p of paden) {
+        for (const naam of p.uitvoeren) {
+          if (new RegExp(`\\b${naam}\\s*\\(`).test(code)) aangeroepen.push(`${naam} (${p.module})`);
+        }
+      }
+    } catch { ingangGelezen = false; }
+  }
+  aangeroepen = [...new Set(aangeroepen)].sort();
+
+  /* M3 — DE BESTEMMING UIT DE OMGEVING, zonder ingebakken adres. */
+  const configureerbaar = paden.filter((p) => p.leest_omgeving && p.variabelen.length
+    && p.ingebakken_adres === 'geen');
+
+  const bevindingen = {
+    modules_in_sluiting: s.modules.length,
+    ingang: ingang || null,
+    ingang_gelezen: ingangGelezen,
+    alarmpaden: paden,
+    aangeroepen_uit_de_ingang: aangeroepen,
+    configureerbare_paden: configureerbaar.map((p) => p.module),
+  };
+
+  if (!ingangGelezen) {
+    return {
+      voorbereid: null,
+      wat: null,
+      reden: `NIET GEMETEN: de ingang van het bouwcontract (${ingang || 'onbekend'}) is niet te lezen, `
+        + 'dus is niet vast te stellen of een alarmpad wordt aangeroepen',
+      waar: [],
+      bewijs: null,
+      bevindingen,
+    };
+  }
+
+  if (!paden.length) {
+    return {
+      voorbereid: false,
+      wat: null,
+      reden: `er is geen alarmPAD in de acquisitiemotor: van de ${s.modules.length} modules in de `
+        + 'modulesluiting van de API voert er geen enkele een alarmfunctie uit, dus verstuurt niets '
+        + 'een melding wanneer de wachtrij vastloopt of een bron uitvalt. Dat is een ontbrekende '
+        + 'lokale implementatie in een servicedefinitie en geen ontbrekende toegang: de BESTEMMING '
+        + 'bestaat wél in de bestaande infrastructuur',
+      waar: [],
+      bewijs: null,
+      bevindingen,
+    };
+  }
+
+  if (!aangeroepen.length) {
+    return {
+      voorbereid: false,
+      wat: null,
+      reden: `het alarmpad bestaat (${paden.map((p) => p.module).join(', ')}) maar de ingang `
+        + `${ingang} roept er geen enkele uitvoer van aan. Een alarmlaag met nul aanroepers gaat `
+        + 'alleen af als iemand ernaar vraagt, en dat is een rapportje en geen monitoring — een '
+        + 'ontbrekende lokale implementatie in een servicedefinitie',
+      waar: [],
+      bewijs: null,
+      bevindingen,
+    };
+  }
+
+  if (!configureerbaar.length) {
+    const met = paden.filter((p) => p.ingebakken_adres !== 'geen').map((p) => p.module);
+    return {
+      voorbereid: false,
+      wat: null,
+      reden: 'het alarmpad bestaat en wordt aangeroepen, maar zijn bestemming komt niet uit de '
+        + `omgeving${met.length ? `; ${met.join(', ')} draagt een adres in de code zelf` : ''}. `
+        + '§9 vraagt configureerbare grenzen en §23 verbiedt een testmailadres in productie — een '
+        + 'ingebakken bestemming is precies dat risico, en het wegnemen ervan is een lokale '
+        + 'implementatie in een servicedefinitie',
+      waar: [],
+      bewijs: null,
+      bevindingen,
+    };
+  }
+
+  const grenzen = [...new Set(configureerbaar.flatMap((p) => p.variabelen))].sort();
+  return {
+    voorbereid: true,
+    wat: 'er is een alarmpad in de acquisitiemotor en het wordt vanuit de ingang aangeroepen. '
+      + `GEMETEN over de modulesluiting (${s.modules.length} modules): `
+      + `${configureerbaar.map((p) => p.module).join(', ')} voert `
+      + `${configureerbaar.flatMap((p) => p.uitvoeren).join(', ')} `
+      + `uit, de ingang ${ingang} roept ${aangeroepen.join(' en ')} aan, en de bestemming plus de `
+      + `grenzen komen uit de omgeving (${grenzen.join(', ')}) zonder een adres in de code. `
+      + 'Daarnaast levert Railway logs en metrics per dienst en staat er een /health-route. '
+      + 'WAT HIERMEE NIET IS GEMETEN: of er in productie werkelijk iets aankomt — dat vraagt '
+      + 'ALARM_ONTVANGER en MAIL_MODUS=live op de bestaande dienst, en dat is productiebevoegdheid',
+    reden: null,
+    waar: [...configureerbaar.map((p) => p.module), ingang],
+    bewijs: 'node --test api/test/alarm.test.mjs',
+    bevindingen,
+  };
+}
+
 /* ----------------------------------------------------------------------------
    HET PLAN — per §59-onderdeel
    ----------------------------------------------------------------------------
    `voorbereid: true` betekent: de configuratie bestaat en is te zien met het
    commando in `bewijs`. `voorbereid: false` betekent NIET GEDAAN, met de reden
    erbij — en dat is nadrukkelijk geen vinkje.
+
+   EEN POST MAG IN PLAATS DAARVAN EEN `meting` DRAGEN. Dan is zijn stand geen
+   opgeschreven waarde maar de uitkomst van een functie die in elke run opnieuw
+   draait, en kan hij van VOORBEREID naar NIET VOORBEREID terugvallen zodra de
+   eigenschap verdwijnt. Dat is wat een literal niet kan.
 
    DE PADEN WORDEN GECONTROLEERD. Een plan is pas een voorbereiding als wat
    het noemt er werkelijk staat.
@@ -191,28 +405,35 @@ export const PLAN = Object.freeze({
       + 'van de beheersleutel heeft een runbook dat tegen de code wordt gemeten',
     bewijs: 'node scripts/release/rotatie.mjs',
   },
-  /* MONITORING BLIJFT NIET VOORBEREID, MAAR OM EEN ANDERE REDEN DAN HIER STOND.
-     De oude grond zei: "er is geen alarmbestemming; die bestaat buiten deze
-     repository". Dat is op 5 december 2026 gemeten ONJUIST — de bestemming IS
-     er. RESEND_API_KEY staat gezet op twee Railway-diensten en
-     INTEL_MAIL_AFZENDER plus INTEL_MAIL_ONTVANGER staan op vibe-intel-worker.
-     Wat ontbreekt is geen bestemming en geen toegang: het is een alarmPAD in de
-     acquisitiemotor zelf, en dat is een LOKALE implementatie. Zij valt buiten
-     dit pakket (api/server.js is van een andere werkstroom) en daarom staat
-     deze post op NIET VOORBEREID met de juiste reden in plaats van op een
-     vinkje. */
+  /* ==========================================================================
+     MONITORING IS DE ENIGE POST MET EEN `meting`, EN DAT IS GEEN UITZONDERING
+     MAAR DE REPARATIE VAN WAT HIER FOUT STOND.
+     --------------------------------------------------------------------------
+     Deze post droeg `voorbereid: false` als LITERAL, met de grond *"er is geen
+     alarmPAD in de acquisitiemotor: niets in api/ verstuurt een melding"*. Die
+     grond is op 6 december 2026 nagemeten en onwaar: de modulesluiting van de
+     API draagt een alarmmodule, de ingang roept haar aan, en haar bestemming
+     komt uit de omgeving. Zie `monitoringStand()` hierboven voor de drie
+     eigenschappen en voor wat er met opzet NIET is gemeten.
+
+     EEN LITERAL KAN ZIJN EIGEN GROND NIET TEGENSPREKEN. Dat is de hele reden
+     dat deze post nu een meting draagt en geen nieuwe waarde: zou het alarmpad
+     verdwijnen, uit de sluiting vallen, zijn aanroeper verliezen of zijn
+     bestemming in de code krijgen, dan valt deze post van VOORBEREID terug
+     naar NIET VOORBEREID met de reden erbij. Dat is in
+     scripts/release/test/deploymentplan.test.mjs met vier negatieve proeven
+     vastgelegd.
+
+     WAT ER EXTERN OVERBLIJFT, en dat is geen voorbehoud bij de voorbereiding
+     maar de activering zelf: ALARM_ONTVANGER en MAIL_MODUS=live op de
+     BESTAANDE Railway-dienst vibe-website-api. Zonder die twee meet de
+     alarmwacht wél en verstuurt zij niet — de melding is dan voorbereid met de
+     reden erbij, en dat is precies wat §59 van een voorbereiding vraagt.
+     Railway-tracing blijft uit: een betaalde laag, en §9 wil onnodige vaste
+     kosten voorkomen. */
   Monitoring: {
-    voorbereid: false,
+    meting: monitoringStand,
     waar: ['api/server.js', 'api/rapport/integratiestaat.js'],
-    wat: 'er IS een /health-route (gemeten HTTP 200 in productie) en een interne toestandsroute '
-      + 'achter de sleutelgrendel; Railway levert logs en metrics per dienst',
-    reden: 'er is geen alarmPAD in de acquisitiemotor: niets in api/ verstuurt een melding wanneer '
-      + 'de wachtrij vastloopt of een bron uitvalt. De BESTEMMING bestaat wél — gemeten: '
-      + 'RESEND_API_KEY op twee diensten, plus INTEL_MAIL_AFZENDER en INTEL_MAIL_ONTVANGER op '
-      + 'vibe-intel-worker — dus dit is geen ontbrekende toegang en geen uitrolbesluit maar een '
-      + 'ontbrekende lokale implementatie in een servicedefinitie die buiten dit pakket valt. '
-      + 'Railway-tracing staat daarnaast op alle zes diensten uit; dat aanzetten is een betaalde '
-      + 'laag en §9 wil onnodige vaste kosten voorkomen.',
   },
   Logging: {
     voorbereid: true,
@@ -352,18 +573,49 @@ export function meet({ wortel = WORTEL, opdracht = OPDRACHTPAD, plan = PLAN } = 
 
   const onderdelen = o.namen.map((naam) => {
     if (!Object.hasOwn(plan, naam)) {
-      return { naam, in_plan: false, voorbereid: null, waar: [], ontbrekende_paden: [] };
+      return { naam, in_plan: false, voorbereid: null, gemeten: false, waar: [], ontbrekende_paden: [] };
     }
     const p = plan[naam];
-    const ontbrekend = (p.waar || []).filter((pad) => !existsSync(join(wortel, pad)));
+    /* ======================================================================
+       EEN POST MET EEN `meting` KRIJGT ZIJN STAND UIT DIE FUNCTIE.
+       ----------------------------------------------------------------------
+       De uitkomst VULT de post aan en overschrijft hem niet blind: `waar` uit
+       het plan blijft staan (die paden worden gekeurd), en wat de meting
+       bijdraagt — de gevonden modules, de reden, het bewijs — komt erbovenop.
+       Zo kan een post niet stil zijn padcontrole kwijtraken doordat een meting
+       een lege lijst teruggeeft.
+
+       DRIETALLIG. `voorbereid: null` uit een meting betekent NIET GEMETEN en
+       wordt hier NIET als `false` geteld; hij staat als eigen stand in de
+       uitvoer en maakt de poort rood langs `niet_gemeten`. Een meting die
+       haar invoer niet kon lezen, is geen bewijs dat de eigenschap weg is.
+       ================================================================== */
+    let stand = { voorbereid: p.voorbereid === true, wat: p.wat || null, reden: p.reden || null, bewijs: p.bewijs || null };
+    let bevindingen = null;
+    let extraPaden = [];
+    if (typeof p.meting === 'function') {
+      const m = p.meting({ wortel });
+      stand = {
+        voorbereid: m.voorbereid === true ? true : (m.voorbereid === false ? false : null),
+        wat: m.wat || p.wat || null,
+        reden: m.reden || p.reden || null,
+        bewijs: m.bewijs || p.bewijs || null,
+      };
+      bevindingen = m.bevindingen ?? null;
+      extraPaden = Array.isArray(m.waar) ? m.waar : [];
+    }
+    const paden = [...new Set([...(p.waar || []), ...extraPaden])];
+    const ontbrekend = paden.filter((pad) => !existsSync(join(wortel, pad)));
     return {
       naam,
       in_plan: true,
-      voorbereid: p.voorbereid === true,
-      wat: p.wat || null,
-      waar: p.waar || [],
-      bewijs: p.bewijs || null,
-      reden: p.reden || null,
+      gemeten: typeof p.meting === 'function',
+      voorbereid: stand.voorbereid,
+      wat: stand.wat,
+      waar: paden,
+      bewijs: stand.bewijs,
+      reden: stand.reden,
+      bevindingen,
       ontbrekende_paden: ontbrekend,
     };
   });
@@ -371,8 +623,13 @@ export function meet({ wortel = WORTEL, opdracht = OPDRACHTPAD, plan = PLAN } = 
   const buitenHetPlan = onderdelen.filter((x) => !x.in_plan).map((x) => x.naam);
   const vreemd = Object.keys(plan).filter((n) => !o.namen.includes(n));
   const zonderPad = onderdelen.filter((x) => x.ontbrekende_paden.length);
-  const zonderReden = onderdelen.filter((x) => x.in_plan && !x.voorbereid && !x.reden).map((x) => x.naam);
-  const zonderBewijs = onderdelen.filter((x) => x.in_plan && x.voorbereid && !x.bewijs).map((x) => x.naam);
+  const zonderReden = onderdelen.filter((x) => x.in_plan && x.voorbereid !== true && !x.reden).map((x) => x.naam);
+  const zonderBewijs = onderdelen.filter((x) => x.in_plan && x.voorbereid === true && !x.bewijs).map((x) => x.naam);
+  /* NIET GEMETEN IS EEN EIGEN STAND EN GEEN STILLE NUL. Een post waarvan de
+     meting haar invoer niet kon lezen, hoort de poort rood te maken: anders
+     leest "ik kon het niet nagaan" als "het is niet voorbereid" óf verdwijnt
+     hij uit beide tellingen en klopt de som niet meer. */
+  const nietGemeten = onderdelen.filter((x) => x.in_plan && x.voorbereid === null).map((x) => x.naam);
 
   /* ELKE VOORBEREIDE DIENST MOET NAAR EEN BESTAAND SCRIPT WIJZEN. Een
      servicedefinitie met een startcommando dat niets aanroept, is geen
@@ -388,15 +645,19 @@ export function meet({ wortel = WORTEL, opdracht = OPDRACHTPAD, plan = PLAN } = 
     .filter(Boolean);
 
   return {
-    /* DE POORT GAAT NIET OVER "ALLES VOORBEREID". §59 vraagt voorbereiding
-       waar dat kan, en drie onderdelen kunnen aantoonbaar niet zonder een
-       uitrolbesluit. Wat zij WEL eist: elk onderdeel heeft een toestand, elke
-       toestand heeft een reden of een bewijs, en elk genoemd pad bestaat. */
+    /* DE POORT GAAT NIET OVER "ALLES VOORBEREID", EN NU OOK NIET OVER "NIET
+       ALLES VOORBEREID". §59 vraagt voorbereiding waar dat kan; hoeveel dat
+       zijn is een UITKOMST en geen eis. Wat zij WEL eist: elk onderdeel heeft
+       een toestand, elke toestand heeft een reden of een bewijs, elk genoemd
+       pad bestaat, en geen onderdeel staat op NIET GEMETEN. */
     ok: buitenHetPlan.length === 0 && vreemd.length === 0 && zonderPad.length === 0
-      && zonderReden.length === 0 && zonderBewijs.length === 0 && dienstZonderScript.length === 0,
+      && zonderReden.length === 0 && zonderBewijs.length === 0 && dienstZonderScript.length === 0
+      && nietGemeten.length === 0,
     totaal: onderdelen.length,
     voorbereid: onderdelen.filter((x) => x.voorbereid === true).length,
     niet_voorbereid: onderdelen.filter((x) => x.voorbereid === false).length,
+    niet_gemeten: nietGemeten,
+    gemeten_posten: onderdelen.filter((x) => x.gemeten).map((x) => x.naam),
     onderdelen,
     buiten_het_plan: buitenHetPlan,
     plan_noemt_onbekend_onderdeel: vreemd,
@@ -431,13 +692,17 @@ if (IS_HOOFDMODULE) {
   console.log(`  onderdelen in §59   ${r.totaal}`);
   console.log(`  voorbereid          ${r.voorbereid}`);
   console.log(`  NIET voorbereid     ${r.niet_voorbereid}`);
+  console.log(`  NIET GEMETEN        ${r.niet_gemeten.length}${r.niet_gemeten.length ? ` — ${r.niet_gemeten.join(', ')}` : ''}`);
+  console.log(`  stand uit een METING, niet uit een opgeschreven waarde: ${r.gemeten_posten.join(', ') || 'geen'}`);
   console.log('');
   for (const x of r.onderdelen) {
     if (!x.in_plan) { console.log(`  BUITEN HET PLAN  ${x.naam}`); continue; }
-    console.log(`  ${x.voorbereid ? 'VOORBEREID     ' : 'NIET VOORBEREID'} ${x.naam}`);
-    console.log(`        ${x.voorbereid ? x.wat : x.reden}`);
+    const stand = x.voorbereid === true ? 'VOORBEREID     '
+      : (x.voorbereid === false ? 'NIET VOORBEREID' : 'NIET GEMETEN   ');
+    console.log(`  ${stand} ${x.naam}${x.gemeten ? '  [GEMETEN]' : ''}`);
+    console.log(`        ${x.voorbereid === true ? x.wat : x.reden}`);
     console.log(`        waar: ${x.waar.join(', ')}`);
-    if (x.voorbereid) console.log(`        bewijs: ${x.bewijs}`);
+    if (x.voorbereid === true) console.log(`        bewijs: ${x.bewijs}`);
     for (const pad of x.ontbrekende_paden) console.log(`        ✖ dit pad bestaat niet: ${pad}`);
   }
   console.log('');
@@ -465,6 +730,7 @@ if (IS_HOOFDMODULE) {
     ['PAD IN HET PLAN DAT NIET BESTAAT', r.ontbrekende_paden],
     ['NIET VOORBEREID ZONDER REDEN', r.zonder_reden],
     ['VOORBEREID ZONDER BEWIJS', r.zonder_bewijs],
+    ['ONDERDEEL OP NIET GEMETEN', r.niet_gemeten],
     ['DIENST MET EEN STARTCOMMANDO DAT NIET BESTAAT', r.dienst_zonder_script],
   ]) {
     if (lijst.length) console.log(`  ${kop}: ${lijst.join(' | ')}`);
@@ -472,7 +738,7 @@ if (IS_HOOFDMODULE) {
   console.log('='.repeat(92));
   console.log(r.ok
     ? `UITSLAG = PLAN VOLLEDIG — ${r.voorbereid} van de ${r.totaal} onderdelen voorbereid, `
-      + `${r.niet_voorbereid} met een reden, elk pad bestaat`
+      + `${r.niet_voorbereid} met een reden, 0 op NIET GEMETEN, elk pad bestaat`
     : 'UITSLAG = PLAN ONVOLLEDIG — zie hierboven');
   console.log('');
   console.log('ER IS NIETS UITGEROLD. §59 vraagt VOORBEREIDEN; de uitrol valt onder §5 en');
