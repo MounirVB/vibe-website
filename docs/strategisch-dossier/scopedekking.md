@@ -31,20 +31,30 @@ dat er in deze ronde geen nieuwe functiegebieden hoeven te worden bedacht — wa
 §3 ook uitdrukkelijk verbiedt.
 
 **Alle 28 staan op GEDEELTELIJK_GEDEKT.** Geen enkel onderdeel is volledig af,
-en geen enkel onderdeel is leeg. Dat komt overeen met de matrix zelf: 36
-LOKAAL_OPERATIONEEL en 22 GEDEELTELIJK over 63 requirements.
+en geen enkel onderdeel is leeg. Hoe de matrix er zelf voor staat, is géén
+getal in deze alinea meer: het staat in
+`node docs/strategisch-dossier/requirements.mjs --json`, en
+`node docs/strategisch-dossier/directiesamenvatting-poort.mjs` legt elk aantal
+in dit document tegen die bron.
 
-> **De drie getallen in de regel hierboven zijn een momentopname en zijn
-> achterhaald.** Gemeten op 5 december 2026 met
-> `node docs/strategisch-dossier/requirements.mjs --json`: 66 requirements, 53
-> LOKAAL_OPERATIONEEL, 3 MET_TESTADAPTER, 1 WACHT_OP_ACTIVERING en 9
-> GEDEELTELIJK. Het verschil in het totaal komt van drie requirements die op
-> die dag zijn geregistreerd voor paragrafen die een implementatie en een poort
-> hadden maar geen eis: AUT-05 (§35), SEC-06 (§45) en PROD-06 (§59).
+> **De twee standen hieronder zijn gedateerde momentopnamen en zijn
+> achterhaald; zij staan er omdat zij de NOEMER van deze dekkingsanalyse
+> verklaren.** Deze alinea droeg tot 6 december 2026 de tekst "36
+> LOKAAL_OPERATIONEEL en 22 GEDEELTELIJK over 63 requirements". Op 5 december
+> 2026 mat de matrix 66 requirements met 53 LOKAAL_OPERATIONEEL, 3
+> MET_TESTADAPTER, 1 WACHT_OP_ACTIVERING en 9 GEDEELTELIJK — het verschil in
+> het totaal komt van drie requirements die op die dag zijn geregistreerd voor
+> paragrafen die een implementatie en een poort hadden maar geen eis: AUT-05
+> (§35), SEC-06 (§45) en PROD-06 (§59). Op 6 december 2026 mat zij 72
+> requirements met 58 lokaal operationeel, 3 met testadapter, 2 wachtend op
+> activering en 9 gedeeltelijk. Twee opeenvolgende dagen, twee andere
+> getallen: dat is precies waarom er in de alinea hierboven geen getal meer
+> staat.
+>
 > **De dekkingsclaim hierboven — alle 28 onderdelen aan minstens één
-> requirement — is tegen de 63 van toen gemeten en is NIET opnieuw tegen de 66
-> gemeten.** Zij kan door de drie nieuwe id's alleen ruimer zijn geworden en
-> niet smaller, maar dat is een gevolgtrekking en geen meting.
+> requirement — is tegen de 63 van toen gemeten en is NIET opnieuw gemeten.**
+> Zij kan door de nieuwe id's alleen ruimer zijn geworden en niet smaller, maar
+> dat is een gevolgtrekking en geen meting.
 
 ## Wat de tegenlezer ervan maakte
 

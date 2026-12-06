@@ -55,7 +55,10 @@ vrijwel alles wat is gevonden:
 
 Elk van deze is door mij nagemeten vóór de reparatie, gerepareerd, en daarna
 opnieuw gemeten. De betrokken toetsen zijn opnieuw gedraaid; de volledige suite
-staat op 3.627 toetsen / 647 suites, 3.625 geslaagd, 0 gefaald, 2 overgeslagen.
+stond toen op 3.627 toetsen / 647 suites, 3.625 geslaagd, 0 gefaald, 2
+overgeslagen. **Dat is een momentopname van die reviewronde en is inmiddels
+achterhaald** — de suite is sinds 6 december 2026 ruim verdubbeld; `node
+scripts/toets.mjs` is de bron en dit getal niet.
 
 | # | gebied | bevinding | waar | bewijs na reparatie |
 |---|---|---|---|---|

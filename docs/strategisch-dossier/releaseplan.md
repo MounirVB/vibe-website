@@ -26,6 +26,8 @@ Drie poorten, en alle drie zijn te draaien zonder iets te veranderen:
 | `node scripts/activeer.mjs --modus droogloop` | dezelfde vijftien, nu werkelijk uitgevoerd: de API op een vrije poort, de smoke gedraaid | 15 GOED, 0 FOUT; `GET /health` 200 en de interne route 503 zonder sleutel |
 
 Plus de suite: `node scripts/toets.mjs` → 3.320 toetsen in 567 suites, 0 fouten.
+**Dat is een momentopname en inmiddels achterhaald**: de suite is sinds
+6 december 2026 ruim verdubbeld. Het commando is de bron; dit getal niet.
 
 ---
 

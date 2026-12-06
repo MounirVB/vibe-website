@@ -49,6 +49,16 @@
    of na `OFFERTE_IN_VOORBEREIDING` staat, heeft iemand beweerd dat er een
    offerte is — ervoor is er niets om te bewaren.
 
+   EN DIE VOORWAARDE MAG EEN AANWEZIGE OVERDRACHT NIET WEGSTREPEN. Dat deed zij
+   wel, en daarom sprak deze meting zichzelf in één uitvoer tegen: schakel 6
+   meldde `NIET GEMETEN — geen rapportage waarop deze schakel van toepassing is`
+   terwijl `acquisitiebron_per_eindpunt.offerte` twee vastgelegde overdrachten
+   met herkomst telde. De oorzaak staat bij de meetlus: `POST
+   /niveaus/:id/offerte` bouwt de overdracht en verzet het gesprek NIET, dus
+   ligt de overdracht er terwijl het gesprek nog op `BUSINESSCASE_GEREED`
+   staat. De lus leest nu EERST het veld; de voorwaarde beslist alleen nog of
+   een ONTBREKEND veld verschoonbaar is.
+
    HET TWEEDE FEIT BLIJFT APART. De gesprekstoestand
    `OFFERTE_IN_VOORBEREIDING` wordt door een ANDERE route bewaard
    (`/niveaus/:id/verzet`) en meet iets anders: dat IEMAND het gesprek heeft
@@ -677,8 +687,43 @@ export async function meetKeten({ wortel, nu = Date.now() } = {}) {
     const schakelstand = {};
     for (let i = 0; i < SCHAKELS.length; i += 1) {
       const s = SCHAKELS[i];
-      const nvt = s.voorwaarde ? s.voorwaarde({ meta, lead, rapport, niveau }) : null;
       const waarde = s.lees({ meta, lead, rapport });
+      /* ====================================================================
+         EERST LEZEN, DAN PAS DE VOORWAARDE — EN NOOIT ANDERSOM
+         --------------------------------------------------------------------
+         EEN VOORWAARDE VERSCHOONT EEN ONTBREKEND VELD; ZIJ MAG EEN AANWEZIG
+         VELD NIET WEGSTREPEN. Deze lus deed het omgekeerde: `nvt` werd eerst
+         gerekend en won daarna van `waarde`, dus een schakel waarvan het veld
+         werkelijk in de opslag stond kwam als NIET VAN TOEPASSING door.
+
+         GEMETEN WAAROM DIT EEN DEFECT WAS, in één run over vijf opgeslagen
+         rapportages: schakel 6 meldde
+         `NIET GEMETEN — geen rapportage waarop deze schakel van toepassing is`
+         met 0 gedragen en 5 n.v.t., terwijl DEZELFDE uitvoer in
+         `acquisitiebron_per_eindpunt.offerte.draagt` twee vastgelegde
+         offerte-overdrachten telde die beide `herkomst_url` droegen — en de
+         tabel PER RAPPORTAGE die twee overdrachten er met generatie en
+         regelaantal bij afdrukte. De oorzaak zat niet in de opslag maar in de
+         volgorde hier: `POST /niveaus/:id/offerte` bouwt de overdracht en
+         verzet het gesprek NIET, dus staat het gesprek op
+         BUSINESSCASE_GEREED terwijl de overdracht er al ligt. De voorwaarde
+         op schakel 6 keek naar NA_OFFERTE en streepte hem weg.
+
+         DIT IS EEN SCHERPERE METING EN GEEN ZWAKKERE. De verandering raakt
+         uitsluitend het geval `voorwaarde zegt n.v.t.` + `veld is aanwezig`:
+         dat werd niet-van-toepassing en wordt GEDRAGEN. Een GEBROKEN schakel
+         kan er niet door verdwijnen, want breken doet een schakel juist als
+         het veld ONTBREEKT, en in dat geval beslist de voorwaarde nog
+         onveranderd of dat ontbreken verschoonbaar is.
+
+         De voorwaarde zelf blijft staan zoals zij is: zij is uit de
+         overgangstabel afgeleid en is het enige wat een echt ontbrekend veld
+         van een echte breuk onderscheidt.
+         ================================================================== */
+      const aanwezig = !(waarde === null || waarde === undefined || waarde === '');
+      const nvt = aanwezig
+        ? null
+        : (s.voorwaarde ? s.voorwaarde({ meta, lead, rapport, niveau }) : null);
       schakelstand[s.nr] = nvt ? { nvt } : waarde;
       if (nvt) {
         perSchakel[i].niet_van_toepassing += 1;
