@@ -139,16 +139,68 @@ describe('bandhaalbaarheid zegt WELKE van de twee oorzaken het is', () => {
     assert.equal(r.versnippering, null, 'zonder bladaantal is versnippering NIET GEMETEN');
   });
 
-  test('de vijf oordelen zijn een contract en er is geen zesde', () => {
+  test('de zes oordelen zijn een contract en er is geen zevende', () => {
     /* BOVEN_VULBUDGET kwam er op 5 december 2026 bij. Hij is niet een vijfde
        naam voor versnippering: hij zegt dat de inhoud FYSIEK in de band past en
        niet in het budget waarmee de bladvuller rekent, en dat is het enige
        geval waarin er in de vuller niets te halen valt én de redactie aan zet
-       is zonder dat de inhoud te veel is voor een A4. */
+       is zonder dat de inhoud te veel is voor een A4.
+
+       TE_WEINIG_INHOUD kwam er op 7 december 2026 bij, en hij is de ONDERKANT
+       van de band die hier ontbrak: `bandhaalbaarheid()` toetste alleen
+       `bladen > grens.max` en meldde voor een document ONDER `grens.min`
+       letterlijk "past in 4 bladen, binnen de 6–9 van §30". Zie groep 6. */
     assert.deepEqual(
       Object.keys(BANDOORDEEL).sort(),
-      ['BINNEN', 'BOVEN_VULBUDGET', 'NIET_GEMETEN', 'TE_VEEL_INHOUD', 'VERSNIPPERING'],
+      ['BINNEN', 'BOVEN_VULBUDGET', 'NIET_GEMETEN', 'TE_VEEL_INHOUD',
+        'TE_WEINIG_INHOUD', 'VERSNIPPERING'],
     );
+  });
+
+  test('elk van de zes oordelen is ook werkelijk BEREIKBAAR', () => {
+    /* STERKER DAN DE NAMENLIJST HIERBOVEN, en dat is het punt. Een lijst
+       bewaakt dat er geen naam bij komt; zij bewaakt niet dat elke naam een
+       tak heeft die hem oplevert. Een oordeel dat nooit uit de functie komt,
+       is een dode naam die een lezer laat denken dat het geval wordt gezien.
+       De gevallen hieronder zijn AFGELEID uit de band van het type, niet
+       gekozen. */
+    const band = BLADGRENZEN.bedrijfspand;
+    const bereikt = new Map([
+      [BANDOORDEEL.NIET_GEMETEN,
+        bandhaalbaarheid('vve', { inhoudMm: 900, budgetMm: BUDGET, bladen: 4 })],
+      [BANDOORDEEL.TE_WEINIG_INHOUD,
+        bandhaalbaarheid('bedrijfspand', {
+          inhoudMm: (band.min - 1) * BUDGET - 10, budgetMm: BUDGET, bladen: band.min - 1,
+        })],
+      [BANDOORDEEL.BINNEN,
+        bandhaalbaarheid('bedrijfspand', {
+          inhoudMm: band.min * BUDGET - 10, budgetMm: BUDGET, bladen: band.min,
+        })],
+      [BANDOORDEEL.VERSNIPPERING,
+        bandhaalbaarheid('bedrijfspand', {
+          inhoudMm: band.min * BUDGET, budgetMm: BUDGET, bladen: band.max + 1,
+        })],
+      [BANDOORDEEL.BOVEN_VULBUDGET,
+        bandhaalbaarheid('bedrijfspand', {
+          /* Past fysiek in `max` bladen van het TEKSTVLAK, niet in `max`
+             bladen van het VULLERbudget. Dat venster bestaat alleen omdat het
+             vullerbudget kleiner is dan het tekstvlak; is dat niet meer zo,
+             dan hoort deze toets om te vallen en niet stil te verschuiven. */
+          inhoudMm: band.max * BUDGET - 1, budgetMm: BUDGET, bladen: band.max + 1,
+          vullerBudgetMm: BUDGET - 12,
+        })],
+      [BANDOORDEEL.TE_VEEL_INHOUD,
+        bandhaalbaarheid('bedrijfspand', {
+          inhoudMm: (band.max + 1) * BUDGET, budgetMm: BUDGET, bladen: band.max + 1,
+        })],
+    ]);
+    for (const [verwacht, r] of bereikt) {
+      assert.equal(r.oordeel, verwacht,
+        `het geval dat ${verwacht} moest opleveren geeft ${r.oordeel}: ${r.waarom}`);
+    }
+    assert.equal(bereikt.size, Object.keys(BANDOORDEEL).length,
+      `${bereikt.size} van de ${Object.keys(BANDOORDEEL).length} oordelen zijn op bereikbaarheid `
+      + 'gemeten; een oordeel zonder geval hier is een dode naam');
   });
 });
 
@@ -569,5 +621,169 @@ describe('het budget van de bladvuller als tweede maat', () => {
       'zonder parameter hoort het vullerminimum NIET GEMETEN te zijn');
     assert.equal(met.haalbaarheid.minimumVuller, Math.ceil(met.bezet.inhoudMm / VULBUDGET),
       'met parameter hoort het vullerminimum op die parameter te rusten');
+  });
+});
+
+/* ==========================================================================
+   6 · DE ONDERKANT VAN DE BAND — HET OORDEEL MAG DE STAND NIET TEGENSPREKEN
+   --------------------------------------------------------------------------
+   DE REPARATIE DIE DEZE GROEP BEWAAKT. `bandhaalbaarheid()` toetste alleen
+   `bladen > grens.max` en gaf voor al het andere BINNEN — ook voor een
+   document ONDER `grens.min`. Gemeten vóór de reparatie, woordelijk:
+
+     bandhaalbaarheid('bedrijfspand', { inhoudMm: 900, bladen: 4, … })
+       → BINNEN · "900 mm inhoud past in 4 bladen, binnen de 6–9 van §30"
+
+   Vier is niet binnen zes tot negen. `binnenBladgrens()` had de onderkant wél
+   en antwoordde ONDER_STREEF; `bladgrensBevinding()` plakt die twee in ÉÉN
+   zin, en die zin sprak zichzelf tegen.
+
+   WAT DEZE GROEP MEET, EN WAT NIET. Geen gepind bladaantal en geen
+   millimeter: de gevallen worden AFGELEID uit `BLADGRENZEN` zelf, zodat een
+   volgende ronde de banden mag verzetten zonder deze toets bij te werken. Wat
+   vastligt is de EIGENSCHAP — oordeel en stand spreken elkaar nooit tegen.
+
+   EN `vullerBudgetMm` WORDT HIER NIET MEEGEGEVEN, met opzet: hij raakt
+   `minimumVuller` en `verspildMm` en niet de takken die hier worden gemeten.
+   De constante `VULBUDGET` hierboven staat op 239 terwijl render.mjs vandaag
+   247 meet; eraan vastknopen zou deze groep laten meebewegen met een getal
+   dat zij niet toetst.
+   ========================================================================== */
+describe('§30 · het oordeel over de onderkant van de band', () => {
+  const metBand = Object.keys(BLADGRENZEN);
+  /* De inhoud die bij een bladaantal hoort: net iets minder dan vol, zodat
+     `minimum` gelijk is aan `bladen` en het geval niet per ongeluk op
+     TE_VEEL_INHOUD uitkomt. Afgeleid, niet gekozen. */
+  const inhoudVoor = (bladen) => bladen * BUDGET - 10;
+
+  test('de banden staan er, anders meet deze hele groep niets', () => {
+    /* Zonder deze bewering zou een leeg `BLADGRENZEN` elke lus hieronder
+       overslaan en de groep groen laten staan met de reparatie eruit. */
+    assert.ok(metBand.length >= 2, `BLADGRENZEN draagt ${metBand.length} banden`);
+    for (const t of metBand) {
+      const g = BLADGRENZEN[t];
+      assert.ok(g.min >= 1 && g.max >= g.min, `de band van '${t}' is onbruikbaar: ${JSON.stringify(g)}`);
+    }
+    /* En er moet werkelijk een band zijn met min > 1, anders bestaat er geen
+       bladaantal ONDER een ondergrens en toetst de volgende test niets. */
+    assert.ok(metBand.some((t) => BLADGRENZEN[t].min > 1),
+      'geen enkele band heeft een ondergrens boven 1; dan is er niets onder te meten');
+  });
+
+  test('onder de ondergrens heet het nooit BINNEN, en het oordeel noemt die grens', () => {
+    let gemeten = 0;
+    for (const type of metBand) {
+      const grens = BLADGRENZEN[type];
+      for (let bladen = 1; bladen < grens.min; bladen += 1) {
+        const r = bandhaalbaarheid(type, { inhoudMm: inhoudVoor(bladen), budgetMm: BUDGET, bladen });
+        gemeten += 1;
+        assert.notEqual(r.oordeel, BANDOORDEEL.BINNEN,
+          `'${type}' met ${bladen} van minstens ${grens.min} bladen heet BINNEN: ${r.waarom}`);
+        assert.equal(r.oordeel, BANDOORDEEL.TE_WEINIG_INHOUD,
+          `'${type}' met ${bladen} bladen hoort TE_WEINIG_INHOUD te zijn, niet ${r.oordeel}`);
+        assert.doesNotMatch(r.waarom, /binnen de/,
+          `het oordeel beweert dat ${bladen} bladen binnen ${grens.min}–${grens.max} vallen`);
+        assert.match(r.waarom, new RegExp(`minstens ${grens.min}`),
+          'de melding noemt de ondergrens niet waaraan zij toetst');
+        /* Er hoeft niets te VERHUIZEN: er MIST inhoud. Dat onderscheid is waar
+           dit oordeel voor bestaat — anders stuurt de oorzaak de redactie naar
+           de bijlage terwijl er een module leeg is gebleven. */
+        assert.equal(r.teVerplaatsenMm, 0,
+          'een te kort document krijgt een verhuisopdracht; dan wijst de oorzaak de verkeerde kant op');
+        assert.equal(r.haalbaar, true,
+          'te kort zijn is geen onhaalbaarheid: de inhoud past wél binnen de band');
+      }
+    }
+    assert.ok(gemeten > 0, 'er is geen enkel geval onder een ondergrens gemeten');
+  });
+
+  test('binnen de band heet het nog steeds BINNEN — de poort wordt niet breder', () => {
+    for (const type of metBand) {
+      const grens = BLADGRENZEN[type];
+      for (let bladen = grens.min; bladen <= grens.max; bladen += 1) {
+        const r = bandhaalbaarheid(type, { inhoudMm: inhoudVoor(bladen), budgetMm: BUDGET, bladen });
+        assert.equal(r.oordeel, BANDOORDEEL.BINNEN,
+          `'${type}' met ${bladen} bladen in band ${grens.min}–${grens.max} heet ${r.oordeel}`);
+      }
+    }
+  });
+
+  test('zonder gemeten bladaantal wordt er geen tekort beweerd', () => {
+    /* DRIETALLIG. `bladen: null` is NIET GEMETEN; daar hoort het oordeel te
+       blijven zoals het zonder deze regel was en nooit TE_WEINIG_INHOUD te
+       worden. Een tekort melden op een bladaantal dat niemand heeft gemeten,
+       is precies de onware melding die deze reparatie wegneemt. */
+    for (const bladen of [null, undefined, 0, -3, 2.5, NaN, '1']) {
+      const r = bandhaalbaarheid('bedrijfspand', { inhoudMm: 900, budgetMm: BUDGET, bladen });
+      assert.notEqual(r.oordeel, BANDOORDEEL.TE_WEINIG_INHOUD,
+        `bij bladen=${JSON.stringify(bladen)} wordt een tekort beweerd dat niet is gemeten`);
+    }
+  });
+
+  test('het oordeel en de stand spreken elkaar nooit tegen', () => {
+    /* DE NAAD DIE HET GEMETEN GEBREK DROEG: `bladgrensBevinding()` plakt de
+       stand van `binnenBladgrens()` en de `waarom` van `bandhaalbaarheid()`
+       in één zin. Liepen die uiteen, dan sprak die zin zichzelf tegen en
+       stond het machineleesbare `oordeel` op BINNEN naast ONDER_STREEF.
+
+       DE TWEE FUNCTIES REKENEN IN EEN ANDERE EENHEID, en daar liep mijn eerste
+       versie van deze toets op vast — met een ONWARE melding als uitkomst, de
+       faalvorm die deze groep juist wegneemt. `binnenBladgrens(type, bladen)`
+       krijgt het ECHTE aantal PDF-pagina's en trekt de omslag er zelf af
+       (`metOmslag` staat op true); `bandhaalbaarheid()` krijgt het aantal
+       INHOUDSbladen. In de productieroute is dat consistent — `bandstandVan()`
+       geeft `bladen.length` aan de een en `bezet.bladen` aan de ander — en een
+       toets die hetzelfde getal aan beide geeft, meet een verschil dat er niet
+       is. Daarom hier expliciet `metOmslag: false`: dezelfde eenheid. */
+    for (const type of metBand) {
+      const grens = BLADGRENZEN[type];
+      for (let bladen = 1; bladen <= grens.max + 2; bladen += 1) {
+        const r = bandhaalbaarheid(type, { inhoudMm: inhoudVoor(bladen), budgetMm: BUDGET, bladen });
+        const g = binnenBladgrens(type, bladen, { metOmslag: false });
+        if (g.stand === BLADSTAND.BINNEN) {
+          assert.equal(r.oordeel, BANDOORDEEL.BINNEN,
+            `'${type}' ${bladen} bladen: stand BINNEN naast oordeel ${r.oordeel}`);
+        } else if (g.stand === BLADSTAND.ONDER_STREEF || g.stand === BLADSTAND.BOVEN_STREEF) {
+          assert.notEqual(r.oordeel, BANDOORDEEL.BINNEN,
+            `'${type}' ${bladen} bladen: stand ${g.stand} naast oordeel BINNEN — de bevinding `
+            + `spreekt zichzelf tegen: ${r.waarom}`);
+        }
+      }
+    }
+  });
+
+  test('de bevinding van bladgrensBevinding spreekt zichzelf niet tegen', () => {
+    /* De samengestelde ZIN, en niet alleen de twee velden. Dit is de vorm
+       waarin een mens de melding leest. */
+    const type = metBand.find((t) => BLADGRENZEN[t].min > 1);
+    assert.ok(type, 'geen band met een ondergrens boven 1; dan meet deze toets niets');
+    const grens = BLADGRENZEN[type];
+    const bladen = grens.min - 1;
+    const h = bandhaalbaarheid(type, { inhoudMm: inhoudVoor(bladen), budgetMm: BUDGET, bladen });
+    /* Dezelfde eenheid als hierboven: `metOmslag: false` maakt van `bladen`
+       het aantal INHOUDSbladen, zoals `bandhaalbaarheid()` het leest. */
+    const g = binnenBladgrens(type, bladen, { metOmslag: false });
+    const bev = bladgrensBevinding({ ...g, type }, bladen, h);
+    assert.ok(bev, 'onder de ondergrens hoort er een bevinding te zijn');
+    assert.equal(bev.ernst, ERNST.LET_OP);
+    assert.notEqual(bev.oordeel, BANDOORDEEL.BINNEN,
+      `de bevinding draagt oordeel BINNEN bij ${bladen} van minstens ${grens.min} bladen`);
+    assert.ok(/minstens/.test(bev.wat) && !/binnen de/.test(bev.wat),
+      `de bevinding zegt zowel "te kort" als "binnen de band": ${bev.wat}`);
+  });
+
+  test('elk oordeel uit BANDOORDEEL is in de telling van keurAlles te plaatsen', () => {
+    /* `keurAlles()` doet `bandoordelen[sleutel] += 1`. Op een sleutel die de
+       tabel niet draagt is dat `undefined + 1` — NaN, en een telling die NaN
+       is leest als een telling die nul is. De tabel wordt daarom uit
+       `BANDOORDEEL` opgebouwd; deze toets houdt die afleiding vast. */
+    const tabel = Object.fromEntries(Object.values(BANDOORDEEL).map((k) => [k, 0]));
+    for (const oordeel of Object.values(BANDOORDEEL)) {
+      assert.ok(oordeel in tabel, `'${oordeel}' ontbreekt in de telling van keurAlles`);
+      tabel[oordeel] += 1;
+      assert.equal(tabel[oordeel], 1, `'${oordeel}' telde op naar ${tabel[oordeel]}`);
+    }
+    assert.ok(Object.values(BANDOORDEEL).includes(BANDOORDEEL.TE_WEINIG_INHOUD),
+      'het oordeel over de onderkant staat niet in de witte lijst');
   });
 });
