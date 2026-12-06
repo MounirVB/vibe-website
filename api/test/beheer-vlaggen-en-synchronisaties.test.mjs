@@ -44,7 +44,7 @@ const LEGEMAP = mkdtempSync(join(tmpdir(), 'vibe-vlagroute-leeg-'));
 process.env.RAPPORT_OPSLAG = OPSLAGMAP;
 
 const express = (await import('express')).default;
-const { maakBeheerRoutes, sleutelgrendel } = await import('../rapport/beheer.js');
+const { maakBeheerRoutes, sleutelgrendel, beveiligingsstatus } = await import('../rapport/beheer.js');
 const { maakNiveauRoutes } = await import('../rapport/intern-niveaus.js');
 const opslag = await import('../rapport/opslag.js');
 const { VLAGGEN } = await import('../../scripts/vlaggen.mjs');
@@ -467,5 +467,161 @@ describe('E · een uitgezette vlag is op de ROUTE te merken, niet alleen in de m
     assert.match(bron, /function muteer\(/, 'het scherm heeft geen muteer()');
     assert.match(bron, /waarom/, 'muteer() leest het veld `waarom` niet uit het antwoord');
     assert.match(bron, /dossier-melding/, 'de reden komt nergens op het scherm terecht');
+  });
+});
+
+/* ============================================================================
+   F · DE BEVEILIGINGSSTATUS — §42, HET GAT G-980d850b
+   ----------------------------------------------------------------------------
+   WAT ER STOND. §42 noemt dertien zichtbare grootheden en 'Beveiligingsstatus'
+   is er een van. Het woord `beveilig` kwam in api/rapport/beheer.js precies één
+   keer voor, in de KOPTEKST boven `adapterstand()`. De sonde van dat gat
+   (`AFWEZIG_IN_CODE` op patroon `beveilig`) snijdt commentaar weg vóórdat zij
+   meet, en stond daarom terecht op waar.
+
+   DE ZWAARSTE TOETS HIER IS F4 EN NIET F1. Een grootheid die ALTIJD 'GOED'
+   zegt, is geen meting. F4 zet daarom vier opstellingen neer waarin telkens
+   iets anders werkelijk niet in orde is, en eist dat de stand MEEBEWEEGT.
+   Zonder die tegenproef meet F1 niets: een functie die altijd groen afdrukt,
+   drukt ook op een goede opstelling groen af.
+
+   EN F5 IS DE PRIVACYGRENS. §18: *"Toon geen secrets in logs of rapportages."*
+   Deze route gaat naar een scherm; stond er een sleutelWAARDE in het antwoord,
+   dan stond zij in de browsergeschiedenis van iedere beheerder.
+   ========================================================================== */
+describe('F · de beveiligingsstatus is een METING en geen vast groen', () => {
+  test('F1 · de route hangt achter dezelfde grendel en levert posten', async () => {
+    assert.equal((await vraag('/api/intern/beheer/beveiliging')).status, 401);
+    const a = await vraag('/api/intern/beheer/beveiliging', { headers: metSleutel });
+    assert.equal(a.status, 200);
+    assert.ok(Array.isArray(a.json.posten) && a.json.posten.length > 0, 'geen enkele post');
+    assert.ok(a.json.gemeten_op, 'de uitkomst draagt geen meetmoment');
+  });
+
+  test('F2 · elke post draagt een stand, een naam en een reden — en de stand is drietallig', () => {
+    const u = beveiligingsstatus({
+      omgeving: { RAPPORT_BEHEER_SLEUTEL: 's'.repeat(40), RAPPORT_UITGIFTE_SLEUTEL: 'u'.repeat(40) },
+      mail: { modus: 'test', verzonden: [] },
+      crm: null,
+    });
+    for (const p of u.posten) {
+      assert.ok(p.sleutel && p.naam, `een post zonder sleutel of naam: ${JSON.stringify(p)}`);
+      assert.ok(p.waarom && p.waarom.length > 10, `${p.sleutel} draagt geen bruikbare reden`);
+      assert.ok(p.stand === true || p.stand === false || p.stand === null,
+        `${p.sleutel} heeft stand ${JSON.stringify(p.stand)}; alleen true/false/null mag`);
+    }
+    /* `null` IS NIET `false`. Zonder CRM-adapter is er over leadregistratie
+       geen uitspraak te doen, en dat mag geen bevinding worden. */
+    assert.ok(u.niet_gemeten.includes('registratie_crm'),
+      'een afwezige CRM-adapter hoort NIET GEMETEN te zijn en niet "nee"');
+    assert.ok(!u.aandacht.includes('registratie_crm'));
+  });
+
+  test('F3 · de ontbrekende uitgiftesleutel is de post die de uitgifte BLOKKEERT', () => {
+    const zonder = beveiligingsstatus({
+      omgeving: { RAPPORT_BEHEER_SLEUTEL: 's'.repeat(40) },
+      mail: { modus: 'live', verzonden: [] },
+      crm: { modus: 'live', geregistreerd: [] },
+    });
+    assert.equal(zonder.uitgifte_mogelijk, false,
+      'zonder ondertekeningssleutel komt er geen rapportage bij een aanvrager');
+    assert.ok(zonder.blokkeert_uitgifte.includes('uitgiftesleutel'));
+
+    /* EN MET DE SLEUTEL MOET HET WÉL MOGEN. Zonder deze tegenproef meet de
+       regel hierboven niets: een functie die altijd blokkeert, blokkeert ook
+       terecht. */
+    const met = beveiligingsstatus({
+      omgeving: { RAPPORT_BEHEER_SLEUTEL: 's'.repeat(40), RAPPORT_UITGIFTE_SLEUTEL: 'u'.repeat(40) },
+      mail: { modus: 'live', verzonden: [] },
+      crm: { modus: 'live', geregistreerd: [] },
+    });
+    assert.equal(met.uitgifte_mogelijk, true);
+    assert.deepEqual(met.blokkeert_uitgifte, []);
+    assert.equal(met.stand, 'GOED', `de stand bleef ${met.stand}: ${met.aandacht.join(', ')}`);
+  });
+
+  test('F4 · de stand BEWEEGT MEE met wat er werkelijk mis is', () => {
+    const goed = {
+      omgeving: { RAPPORT_BEHEER_SLEUTEL: 's'.repeat(40), RAPPORT_UITGIFTE_SLEUTEL: 'u'.repeat(40) },
+      mail: { modus: 'live', verzonden: [] },
+      crm: { modus: 'live', geregistreerd: [] },
+    };
+    assert.equal(beveiligingsstatus(goed).stand, 'GOED');
+
+    /* a · de verzending staat in testmodus: gemeten en niet in orde */
+    const een = beveiligingsstatus({ ...goed, mail: { modus: 'test', verzonden: [] } });
+    assert.equal(een.stand, 'AANDACHT');
+    assert.ok(een.aandacht.includes('verzending_mail'));
+
+    /* b · een ONLEESBARE vlagwaarde is een inrichtingsfout en geen besluit */
+    const twee = beveiligingsstatus({
+      ...goed,
+      omgeving: { ...goed.omgeving, VLAG_CONVERSIEFLOW: 'misschien' },
+    });
+    assert.equal(twee.stand, 'AANDACHT');
+    assert.ok(twee.aandacht.includes('onleesbare_vlaggen'),
+      `onleesbaar werd niet gemerkt: ${twee.aandacht.join(', ')}`);
+
+    /* c · een PUBLIEK werkende vlag die aan staat, hoort zichtbaar te zijn */
+    const drie = beveiligingsstatus({
+      ...goed,
+      omgeving: { ...goed.omgeving, VLAG_SEO_PUBLICATIEBATCHES: 'aan' },
+    });
+    assert.ok(drie.aandacht.includes('publieke_vlaggen'),
+      'een publiek werkende vlag die aan staat, verdwijnt van het scherm');
+
+    /* d · een bewaartermijn die niet klopt met de klanttekst */
+    const vier = beveiligingsstatus({
+      ...goed,
+      omgeving: { ...goed.omgeving, RAPPORT_BEWAARTERMIJN_MS: String(3 * 24 * 3600 * 1000) },
+    });
+    assert.ok(vier.aandacht.includes('bewaartermijn'),
+      'een afwijkende bewaartermijn komt niet op het scherm');
+  });
+
+  test('F5 · er staat geen sleutelWAARDE in het antwoord — alleen aanwezigheid (§18)', async () => {
+    const a = await vraag('/api/intern/beheer/beveiliging', { headers: metSleutel });
+    const tekst = JSON.stringify(a.json);
+    assert.ok(!tekst.includes(SLEUTEL), 'het antwoord draagt de geldige beheersleutel');
+    assert.ok(!tekst.includes(SLEUTEL.slice(0, 8)), 'het antwoord draagt een begin van de sleutel');
+
+    const u = beveiligingsstatus({
+      omgeving: {
+        RAPPORT_BEHEER_SLEUTEL: 'geheim-beheer-sleutel-van-ruim-24-tekens',
+        RAPPORT_UITGIFTE_SLEUTEL: 'geheim-uitgifte-sleutel-van-ruim-32-tekens',
+        RESEND_API_KEY: 're_geheimewaarde',
+      },
+    });
+    const dump = JSON.stringify(u);
+    for (const waarde of ['geheim-beheer-sleutel', 'geheim-uitgifte-sleutel', 're_geheimewaarde']) {
+      assert.ok(!dump.includes(waarde), `de waarde '${waarde}' staat in de uitkomst`);
+    }
+    /* DE NAAM MOET ER JUIST WEL IN STAAN, anders is de melding geen instructie. */
+    assert.ok(dump.includes('RAPPORT_UITGIFTE_SLEUTEL'));
+  });
+
+  test('F6 · het SCHERM vraagt de route op, tekent haar en heeft er een vak voor', () => {
+    const bron = schermcode();
+    assert.match(bron, /haal\('\/beveiliging'\)/, 'het scherm vraagt /beveiliging niet op');
+    assert.match(bron, /function tekenBeveiliging\b/, 'tekenBeveiliging bestaat niet');
+    assert.ok(/tekenBeveiliging\(/.test(bron.replace(/function tekenBeveiliging\(/, '')),
+      'tekenBeveiliging wordt nergens aangeroepen');
+    const html = schermhtml();
+    assert.ok(html.includes('id="beveiliging"'), 'het scherm heeft geen vak #beveiliging');
+    assert.ok(html.includes('id="beveiliging-telling"'), 'het scherm heeft geen telling bij #beveiliging');
+    /* DE VELDEN UIT HET ECHTE ANTWOORD, en niet uit een aanname — dezelfde
+       meting als D4, die een veldnaam-typefout vond. */
+    for (const veld of ['uitgifte_mogelijk', 'blokkeert_uitgifte', 'niet_gemeten', 'geheimen']) {
+      assert.ok(bron.includes(veld), `het scherm leest '${veld}' niet uit /beveiliging`);
+    }
+  });
+
+  test('F7 · het woord staat in de CODE en niet alleen in een opmerking', () => {
+    /* DIT IS DE SONDE VAN HET GAT, hier als toets. `zonderCommentaar()` haalt
+       het commentaar weg; stond 'beveilig' alleen in een koptekst, dan valt
+       deze toets om — precies zoals de sonde van G-980d850b dat deed. */
+    const code = zonderCommentaar(readFileSync(join(HIER, '..', 'rapport', 'beheer.js'), 'utf8'));
+    assert.match(code, /beveilig/i,
+      'het woord beveilig staat alleen in commentaar; dan bestaat de grootheid niet');
   });
 });

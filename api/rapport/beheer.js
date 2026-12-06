@@ -37,6 +37,29 @@ import { KLASSEVOLGORDE, KLASSELABEL } from '../../scripts/rapport/kansen/assen.
 import * as netbeheerders from '../../scripts/rapport/netbeheerder-intelligence.mjs';
 import { laadTerreinregister, samenvatting as terreinsamenvatting } from '../../scripts/rapport/bedrijventerreinen/index.mjs';
 import { alleStanden, staatAan, weigering } from '../../scripts/vlaggen.mjs';
+/* ============================================================================
+   DE TWEE LAGEN DIE DE BEVEILIGINGSSTATUS AL METEN — §42
+   ----------------------------------------------------------------------------
+   `sleutel()` uit de uitgiftelaag zegt of een rapportagelink ondertekend KAN
+   worden, en `toetsTermijnen()` beoordeelt de bewaartermijn tegen de vervaltijd
+   van die link en tegen de klanttekst. Beide bestaan, beide zijn getoetst, en
+   beide worden hier GELEZEN en niet nagerekend: een tweede beleid naast een
+   bestaand beleid wordt de zwakste van de twee.
+
+   GEEN VAN DE TWEE DOET IETS BIJ HET IMPORTEREN — gemeten: `bewaarbeleid.mjs`
+   draagt geen uitvoer op modulehoogte. Een QA-module met een opstartlus zou
+   hier niet thuishoren.
+   ========================================================================== */
+import { sleutel as uitgiftesleutel } from '../../scripts/rapport/uitgifte.mjs';
+import { toetsTermijnen, SLEUTELVARIABELEN } from '../../scripts/qa/privacy/bewaarbeleid.mjs';
+/* DE ALARMLAAG WORDT GELEZEN EN NIET NAGEBOUWD. `keurAlarm()` is het oordeel
+   dat de alarmwacht in api/server.js gebruikt; deze route moet exact datzelfde
+   oordeel tonen, anders ziet een beheerder een andere stand dan de laag die
+   meldt. Twee tellingen die hetzelfde heten, is in deze boom drie keer de
+   oorzaak geweest van een onverklaarbaar verschil. */
+import {
+  keurAlarm, GRENZEN as ALARMGRENZEN, ONTVANGERVARIABELE,
+} from './alarm.js';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 /** De wortel van de repository, vanaf dit bestand geteld. */
@@ -285,6 +308,207 @@ export function onderdeelUitBestand({ sleutel, naam, paragraaf, pad, meet }) {
 /** Een JSON-bestand uit de repositorywortel lezen. */
 function leesJson(pad) {
   return JSON.parse(readFileSync(join(WORTEL, pad), 'utf8'));
+}
+
+/* ============================================================================
+   DE BEVEILIGINGSSTATUS — §42, EN HET GAT G-980d850b
+   ----------------------------------------------------------------------------
+   WAT ER STOND, EN WAAROM DAT GEEN GROOTHEID WAS. §42 noemt dertien zichtbare
+   grootheden en 'Beveiligingsstatus' is er een van. Het woord `beveilig` kwam
+   in dit bestand precies één keer voor: in de KOPTEKST boven `adapterstand()`.
+   Het gatenregister meette dat met een sonde die het commentaar eerst
+   wegsnijdt — `AFWEZIG_IN_CODE` op patroon `beveilig` — en die sonde had
+   gelijk: een naam in een opmerking is geen koppeling. Dat is dezelfde val die
+   `scripts/vlaggen.mjs` in eigenschap 1 van zijn kop beschrijft, en zij is in
+   deze repository twaalf keer de oorzaak geweest.
+
+   ───────────────── WAAROM DIT GEEN NIEUWE MEETLAAG IS ───────────────────────
+   Elke post hieronder komt uit een meting die AL BESTAAT en wordt hier alleen
+   samengebracht. Dat is §1 ("geen nieuwe componenten wanneer bestaande
+   componenten kunnen worden hergebruikt") en het is ook de enige manier waarop
+   deze grootheid betrouwbaar kan zijn: een tweede implementatie naast een
+   bestaande wordt de zwakste van de twee.
+
+     sleutelUitOmgeving()          dit bestand, de grendel van het scherm zelf
+     uitgiftesleutel()             scripts/rapport/uitgifte.mjs · sleutel()
+     adapterstand()                dit bestand, hierboven
+     alleStanden()                 scripts/vlaggen.mjs · §57
+     toetsTermijnen()              scripts/qa/privacy/bewaarbeleid.mjs · §22
+
+   ──────────────────────── ER STAAT GEEN WAARDE IN ───────────────────────────
+   §18 is daar hard over: *"Toon geen secrets in logs of rapportages."* Elke
+   post draagt AANWEZIGHEID en nooit inhoud; van een sleutel reist alleen de
+   NAAM van zijn omgevingsvariabele mee, zodat een beheerder weet wat hij moet
+   zetten. `sleutelKlopt()` en de lengtegrens blijven waar ze staan — deze
+   functie beoordeelt, zij vergelijkt niet.
+
+   ───────────────────────────── DRIETALLIG ──────────────────────────────────
+   `stand: null` is NIET GEMETEN en nooit 'fout'. Een server zonder
+   mailadapter kan niet zeggen of er mail uit gaat, en dat als `false` noteren
+   zou van een afwezige laag een storing maken. Daarom drie lijsten:
+   `aandacht` (gemeten en niet in orde), `niet_gemeten` (geen uitspraak) en de
+   rest. Het SAMENVATTENDE oordeel kent daarmee drie standen, en de middelste
+   is de eerlijke: GEDEELTELIJK_GEMETEN betekent dat er posten open staan die
+   deze opstelling niet kan beoordelen.
+
+   ──────────────── DE ERNST IS EEN EIGENSCHAP, GEEN SORTEERGETAL ─────────────
+   `blokkeert_uitgifte` zegt of een rapportage bij deze stand de deur NIET uit
+   kan. Dat is geen opmaak maar het commerciële verschil: een keten waarin de
+   verzending in testmodus staat, meldt elke rapportage als afgehandeld terwijl
+   er niets bij een klant aankomt. Dat is het gat dat §13 en §42 samen willen
+   zien, en het staat daarom in de samenvatting en niet onderin een lijst.
+   ========================================================================== */
+
+/** Alleen de AANWEZIGHEID van een variabele, nooit haar waarde (§18). */
+function gezet(naam, env) {
+  return String(env?.[naam] ?? '').length > 0;
+}
+
+export function beveiligingsstatus({
+  omgeving = process.env, mail = null, crm = null, sleutel = sleutelUitOmgeving(omgeving),
+} = {}) {
+  const posten = [];
+  const post = (p) => { posten.push(p); return p; };
+
+  /* 1 · de grendel van dit scherm zelf */
+  post({
+    sleutel: 'beheersleutel',
+    naam: 'Beheersleutel',
+    stand: Boolean(sleutel),
+    variabele: 'RAPPORT_BEHEER_SLEUTEL',
+    blokkeert_uitgifte: false,
+    waarom: sleutel
+      ? `gezet en ten minste ${MINIMALE_SLEUTEL} tekens lang`
+      : `ontbreekt of is korter dan ${MINIMALE_SLEUTEL} tekens; dan antwoordt elke interne `
+        + 'beheerroute 503 en is dit scherm leeg',
+  });
+
+  /* 2 · de ondertekening van de rapportagelink. ZONDER DEZE SLEUTEL KOMT ER
+     GEEN RAPPORTAGE BIJ EEN KLANT: `maakVerwijzing()` weigert en er is met
+     opzet geen terugval op een vaste waarde. Dat maakt dit de enige post die
+     de uitgifte werkelijk blokkeert. */
+  const uitgifte = uitgiftesleutel(omgeving);
+  post({
+    sleutel: 'uitgiftesleutel',
+    naam: 'Ondertekening van de rapportagelink',
+    stand: Boolean(uitgifte),
+    variabele: 'RAPPORT_UITGIFTE_SLEUTEL',
+    blokkeert_uitgifte: !uitgifte,
+    waarom: uitgifte
+      ? 'gezet; elke rapportagelink wordt ondertekend en een link zonder geldige handtekening geeft 404'
+      : 'ontbreekt of is te kort. Dan maakt de uitgifte GEEN verwijzing en komt er geen rapportage '
+        + 'bij een aanvrager — er is met opzet geen terugval op een vaste sleutel',
+  });
+
+  /* 3 en 4 · gaat er werkelijk iets de deur uit? `adapterstand()` geeft hier
+     drie standen, en de derde (`null`, deze server heeft die adapter niet) mag
+     geen `false` worden. */
+  for (const [slot, naam, adapter, wat] of [
+    ['verzending_mail', 'Verzending van rapportages', mail, 'MAIL_MODUS'],
+    ['registratie_crm', 'Registratie van leads', crm, 'CRM_MODUS'],
+  ]) {
+    const st = adapterstand(adapter);
+    post({
+      sleutel: slot,
+      naam,
+      stand: adapter ? st.verzendt : null,
+      variabele: wat,
+      blokkeert_uitgifte: false,
+      waarom: adapter
+        ? (st.waarschuwing || `de adapter staat op '${st.modus}' en levert werkelijk af`)
+        : 'deze server draagt deze adapter niet; daarover is langs deze weg geen uitspraak te doen',
+    });
+  }
+
+  /* 5 en 6 · de vlaggen. EEN PUBLIEKE VLAG DIE AAN STAAT IS EEN KEUZE en geen
+     storing — maar wel een keuze die een beheerder hoort te zien, want §57
+     vraagt om het voorkomen van onbedoelde publieke activering. Een ONLEESBARE
+     waarde is iets anders: dat is een typefout in de inrichting, en `standVan()`
+     houdt die stand apart juist omdat zij niet als 'uit' mag lezen. */
+  const vlaggen = alleStanden({ omgeving });
+  post({
+    sleutel: 'publieke_vlaggen',
+    naam: 'Publiek werkende vlaggen die aan staan',
+    stand: vlaggen.publiek_en_aan.length === 0,
+    variabele: null,
+    blokkeert_uitgifte: false,
+    lijst: [...vlaggen.publiek_en_aan],
+    waarom: vlaggen.publiek_en_aan.length === 0
+      ? 'geen enkele publiek werkende vlag staat aan; er gaat langs die weg niets onbedoeld naar buiten'
+      : `deze vlaggen werken publiek en staan AAN: ${vlaggen.publiek_en_aan.join(', ')}. Dat kan een `
+        + 'keuze zijn; staat het er niet met opzet, dan publiceert deze opstelling meer dan bedoeld',
+  });
+  post({
+    sleutel: 'onleesbare_vlaggen',
+    naam: 'Vlaggen met een onleesbare waarde',
+    stand: vlaggen.onleesbaar.length === 0,
+    variabele: null,
+    blokkeert_uitgifte: false,
+    lijst: [...vlaggen.onleesbaar],
+    waarom: vlaggen.onleesbaar.length === 0
+      ? 'elke gezette vlagwaarde is leesbaar als aan of als uit'
+      : `in de omgeving staat voor ${vlaggen.onleesbaar.join(', ')} een waarde die geen 'aan' en `
+        + "geen 'uit' is. Die vlag valt terug op zijn standaard — dat is een typefout en geen besluit",
+  });
+
+  /* 7 · de bewaartermijnen. `toetsTermijnen()` vergelijkt de termijn van de
+     DATA met die van de ondertekende verwijzing en met de klanttekst; haar
+     bevindingen dragen hun eigen code (BT1, BT2, BT3). Hier wordt niets
+     nagerekend — dat zou een tweede beleid naast het bestaande zetten. */
+  let termijn = null;
+  try {
+    termijn = toetsTermijnen({ omgeving });
+  } catch {
+    termijn = null;
+  }
+  post({
+    sleutel: 'bewaartermijn',
+    naam: 'Bewaartermijn en vervaltijd van de link',
+    stand: termijn ? termijn.ok : null,
+    variabele: 'RAPPORT_BEWAARTERMIJN_MS',
+    blokkeert_uitgifte: false,
+    lijst: termijn ? termijn.bevindingen.map((b) => b.code) : [],
+    waarom: !termijn
+      ? 'de bewaartermijnen zijn in deze opstelling niet te beoordelen'
+      : (termijn.ok
+        ? `de data vervalt na ${termijn.termijnen.data.dagen} dagen en de ondertekende verwijzing `
+          + 'na dezelfde termijn'
+        : termijn.bevindingen.map((b) => `${b.code}: ${b.waarom}`).join(' | ')),
+  });
+
+  /* 8 · welke geheimen er in deze opstelling staan — ALLEEN DE NAAM. Dit is
+     geen beoordeling: een omgeving zonder RESEND_API_KEY is in testmodus
+     volkomen in orde. Het is de regel waarmee een beheerder de post hierboven
+     kan verklaren zonder een sleutel te openen. */
+  const geheimen = SLEUTELVARIABELEN.map((naam) => ({ naam, gezet: gezet(naam, omgeving) }));
+
+  const aandacht = posten.filter((p) => p.stand === false);
+  const nietGemeten = posten.filter((p) => p.stand === null);
+  const blokkerend = posten.filter((p) => p.blokkeert_uitgifte === true);
+
+  /* DRIE STANDEN, en de middelste is niet 'bijna goed'. Een opstelling met een
+     post die niemand kan beoordelen, is niet GOED — maar ook geen AANDACHT,
+     want er is niets gemeten dat niet in orde is. Die twee door elkaar halen
+     zou of een echte bevinding verbergen of een afwezige adapter als storing
+     melden; beide zijn hier eerder gebeurd. */
+  let stand = 'GOED';
+  if (aandacht.length > 0) stand = 'AANDACHT';
+  else if (nietGemeten.length > 0) stand = 'GEDEELTELIJK_GEMETEN';
+
+  return {
+    stand,
+    uitgifte_mogelijk: blokkerend.length === 0,
+    posten,
+    aandacht: aandacht.map((p) => p.sleutel),
+    niet_gemeten: nietGemeten.map((p) => p.sleutel),
+    blokkeert_uitgifte: blokkerend.map((p) => p.sleutel),
+    geheimen,
+    toelichting:
+      'Elke post komt uit een bestaande meting en niet uit een aanname (DASH-03). Er staat geen '
+      + 'sleutelWAARDE in dit antwoord — alleen of een variabele gezet is en hoe zij heet (§18). '
+      + 'AANDACHT betekent dat er iets is gemeten dat niet in orde is; GEDEELTELIJK_GEMETEN dat '
+      + 'deze opstelling een post niet kan beoordelen, en dat is geen storing.',
+  };
 }
 
 export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel = sleutelUitOmgeving() } = {}) {
@@ -877,6 +1101,72 @@ export function maakBeheerRoutes({ wachtrij, mail, crm, verwerkOpnieuw, sleutel 
         + '`standaard_na_afwijzing` wanneer er een onleesbare waarde stond — dat laatste is een '
         + 'inrichtingsfout en geen besluit. Een publiek werkende vlag staat standaard UIT; dat is '
         + 'een invariant van het register en geen afspraak.',
+    });
+  });
+
+  /* ========================================================================
+     DE BEVEILIGINGSSTATUS — §42, HET GAT G-980d850b
+     ------------------------------------------------------------------------
+     EEN EIGEN ROUTE EN GEEN BLOK IN /overzicht, om dezelfde reden waarom
+     /vlaggen en /synchronisaties er een hebben: dit scherm vult elk paneel met
+     zijn eigen foutafhandeling, en een route die struikelt mag de andere
+     dertien panelen niet meenemen. In /overzicht zou een gooiende
+     `toetsTermijnen()` het hele dashboard leeg laten.
+
+     ZIJ ZIT ACHTER DEZELFDE GRENDEL als de rest: `routes.use(sleutelgrendel())`
+     staat bovenaan deze router, dus deze route erft hem. Dat is geen aanname —
+     api/test/beheer.test.mjs meet van elk intern pad dat het zonder sleutel
+     weigert en nooit 200 geeft.
+     ======================================================================== */
+  routes.get('/beveiliging', (_req, res) => {
+    res.json({
+      ok: true,
+      gemeten_op: new Date().toISOString(),
+      ...beveiligingsstatus({ mail, crm, sleutel }),
+    });
+  });
+
+  /* ========================================================================
+     DE ALARMSTAND — §9 'Monitoring', PROD-06
+     ------------------------------------------------------------------------
+     LEESBAAR OP HET SCHERM EN NIET ALLEEN IN EEN LOGBOEK. De alarmwacht in
+     api/server.js meet elke vijf minuten en meldt alleen bij een alarm; een
+     beheerder die zich afvraagt WAAROM er niets is gemeld, kan dat hier zien —
+     met de grenzen erbij, want een alarm dat niet afgaat is pas te beoordelen
+     als de grens bekend is.
+
+     DEZE ROUTE VERSTUURT NIETS. Zij meet. Een GET die mail stuurt, is een
+     route die door een browservoorlading een bericht de deur uit doet, en dat
+     is in deze boom eerder gebeurd. Het versturen staat bij de wacht.
+     ======================================================================== */
+  routes.get('/alarm', (_req, res) => {
+    let bronnen = null;
+    try {
+      /* `aandacht()` staat al bovenaan dit bestand geimporteerd — dezelfde
+         functie waarmee /overzicht zijn aandachtslijst vult. */
+      bronnen = aandacht(laadIntegratiestaat());
+    } catch {
+      /* NIET GEMETEN, en geen leeg lijstje: `keurAlarm()` leest `null` als
+         'de integratiestaat is niet te lezen' en dat is iets anders dan
+         'geen bron valt om'. */
+      bronnen = null;
+    }
+    const uitslag = keurAlarm({
+      toestand: wachtrij ? wachtrij.toestand() : null,
+      bronnen,
+    });
+    res.json({
+      ok: true,
+      gemeten_op: new Date().toISOString(),
+      ...uitslag,
+      bestemming_gezet: String(process.env[ONTVANGERVARIABELE] ?? '').trim().length > 0,
+      bestemmingsvariabele: ONTVANGERVARIABELE,
+      grensgronden: ALARMGRENZEN.map((g) => ({ naam: g.naam, wat: g.wat, grond: g.grond })),
+      toelichting:
+        'De bewakingen van §9 "Monitoring": loopt de wachtrij vast, en valt er een bron uit met '
+        + 'gevolg RAPPORT_VALT_OM. `null` is NIET GEMETEN en nooit "geen alarm" — een proces zonder '
+        + 'wachtrij meldt niet dat de rij in orde is. Deze route meet; het versturen gebeurt door '
+        + 'de alarmwacht, met demping per aanleiding.',
     });
   });
 

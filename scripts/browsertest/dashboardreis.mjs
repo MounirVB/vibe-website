@@ -4,6 +4,7 @@
    ----------------------------------------------------------------------------
    Gebruik:
      node scripts/browsertest/dashboardreis.mjs [--json] [--gemeente Arnhem]
+         [--geen-afdrukken] [--afdrukmap uitvoer/browserreizen]
 
    WAAROM DIT BESTAAT. Het gatenregister van deze ronde draagt G-8585b073 met
    zoveel woorden: *"er is geen browserreis voor het Dashboard terwijl §64 die
@@ -50,6 +51,25 @@
    de repository, want de ontwikkelserver schrijft daar zijn beheersleutel in.
    Zij beëindigt alleen de PID's die zij zelf heeft gestart, nooit op patroon.
    En zij doet per helft de verzoeken van één gewone gebiedsaanvraag.
+
+   ════════════════ 6 · ZIJ DRUKT HET SCHERM AF — ONDERDEEL 20 ══════════════
+
+   `scripts/eindoplevering.mjs` vult onderdeel 20 van §35 ('Dashboardbeelden')
+   uit `uitvoer/browserreizen/` en pakt daar uitsluitend beeldbestanden met
+   'beheer' of 'dashboard' in de naam op. Er stonden er NUL, dus schreef dat
+   onderdeel een `ONTBREEKT.md` — en `scripts/release/paragraaf20.mjs` leest
+   zo'n aanmelding als AANGEMELD en niet als GEVULD.
+
+   DIT IS DE REIS DIE DIE BEELDEN HOORT TE MAKEN, en niet een apart script: zij
+   is de enige plek in deze boom waar het beheerscherm werkelijk wordt geopend,
+   met de juiste sleutel, ná een echte aanvraag. Een tweede script zou de
+   opstelling (dev-server, wegwerpopslag, sleutel, profiel) moeten nabouwen en
+   daarmee de zwakste van de twee worden.
+
+   VIER MOMENTEN PER HELFT en niet één: de dichte poort, de weigering van een
+   verkeerde sleutel, het geopende dashboard en het geopende dossier. Vier keer
+   hetzelfde open scherm bewijst de helft van wat deze reis meet. De namen,
+   de keuring en de PNG-controle staan in `./afdruk.mjs`.
    ========================================================================== */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -59,6 +79,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { profielVoor, cdpOpdrachten } from './profielen.mjs';
+import { MOMENTEN, maakAfdrukker, keurAfdrukken } from './afdruk.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = resolve(HIER, '..', '..');
@@ -68,6 +89,18 @@ const argv = process.argv.slice(2);
 const ALS_JSON = argv.includes('--json');
 const vlag = (n, d) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d : argv[i + 1]; };
 const GEMEENTE = vlag('gemeente', 'Arnhem');
+/* ----------------------------------------------------------------------------
+   DE AFDRUKMAP
+
+   STANDAARD AAN, met `--geen-afdrukken` eruit. Dat is omgekeerd aan een
+   gewone vlag en met reden: onderdeel 20 was AANGEMELD omdat niemand de
+   afdrukken maakte, en een stand die standaard uit staat laat dat precies zo.
+   De map is `uitvoer/browserreizen/`, want dát is de map waaruit
+   `scripts/eindoplevering.mjs` onderdeel 20 vult — een eigen map ernaast zou
+   beelden opleveren die nergens aankomen.
+-------------------------------------------------------------------------- */
+const AFDRUKKEN = !argv.includes('--geen-afdrukken');
+const AFDRUKMAP = resolve(WORTEL, vlag('afdrukmap', join('uitvoer', 'browserreizen')));
 
 const uit = (s = '') => { if (!ALS_JSON) console.log(s); };
 const wacht = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -89,8 +122,29 @@ const wacht = (ms) => new Promise((r) => { setTimeout(r, ms); });
 export const PANELEN = Object.freeze([
   'kpi', 'wachtrij', 'aandacht', 'rapportages', 'congestie', 'adapters',
   'bronnen', 'uitzonderingen', 'kansen', 'netbeheerders', 'vlaggen',
+  /* `beveiliging` IS ER IN DEZE RONDE BIJ GEKOMEN — §42 'Beveiligingsstatus',
+     het gat G-980d850b. Hem hier erbij zetten is geen administratie: de reis
+     eist van elk paneel in deze lijst dat het INHOUD krijgt, dus valt zij om
+     als de route struikelt of als het scherm haar niet opvraagt. */
+  'beveiliging',
+  /* `alarm` IS ER IN DEZE RONDE BIJ GEKOMEN — §9 'Monitoring', de post die
+     `scripts/release/deploymentplan.mjs` als enige van de zestien §59-posten
+     NIET VOORBEREID meldde. */
+  'alarm',
   'synchronisaties', 'keten', 'overgangen',
 ]);
+
+/* ----------------------------------------------------------------------------
+   DE ZIN WAARMEE EEN PANEEL ZIJN EIGEN FOUT TOONT
+
+   `paneel()` in beheer/beheer.js schrijft bij een struikelende route
+   `dit paneel is niet op te halen: <reden>` IN het vak. Die zin staat hier
+   omdat de reis hem moet herkennen; dat zij in beide bestanden gelijk is, is
+   een EIGENSCHAP die scripts/browsertest/test/dashboardreis.test.mjs tegen de
+   bron van het scherm legt. Haar hier verzinnen zou een bak opleveren die
+   altijd leeg blijft en dus nooit iets vindt.
+-------------------------------------------------------------------------- */
+export const FOUTZIN = 'dit paneel is niet op te halen';
 
 /**
  * Het oordeel over één gemeten helft.
@@ -136,6 +190,13 @@ export function keurDashboardhelft(m) {
   }
   if (!Array.isArray(m.gevuld) || m.gevuld.length === 0) {
     bevindingen.push('geen enkel paneel kreeg inhoud');
+  }
+  /* EEN PANEEL DAT ZIJN EIGEN FOUT TOONT, IS GEEN GEVULD PANEEL. Zie de
+     toelichting bij stap 7: dit is de bak die een struikelende route zichtbaar
+     maakt in plaats van hem als inhoud te tellen. */
+  if (Array.isArray(m.foutpanelen) && m.foutpanelen.length > 0) {
+    bevindingen.push(`${m.foutpanelen.length} paneel(en) tonen hun eigen foutmelding: `
+      + m.foutpanelen.join(' | '));
   }
 
   /* ========================================================================
@@ -186,6 +247,23 @@ export function keurDashboardhelft(m) {
      op verouderde informatie besluiten. */
   if (m.gesprekNa !== null && m.gesprekNa !== 'GEGEVENS_ONTVANGEN') {
     bevindingen.push(`het scherm toont na de overgang '${m.gesprekNa}' en niet GEGEVENS_ONTVANGEN`);
+  }
+
+  /* ========================================================================
+     DE AFDRUKKEN — ONDERDEEL 20 VAN §35
+     ------------------------------------------------------------------------
+     DRIETALLIG, EN DE DERDE STAND IS HIER HET PUNT. `keurAfdrukken()` geeft
+     `stand: null` zodra de reis GEEN afdrukken vroeg, en dan hoort er geen
+     bevinding te komen: `--geen-afdrukken` is een keuze en geen defect. Zou
+     deze regel `!== true` toetsen, dan meldde elke reis zonder afdrukken een
+     bevinding en zou niemand de vlag meer gebruiken.
+
+     DE KEURING ZELF PINT GEEN AANTAL: zij eist per GEVRAAGD moment één
+     leesbare PNG met een naam die de opleverlaag oppakt. Komt er een moment
+     bij, dan schuift de eis mee.
+     ====================================================================== */
+  if (m.afdrukken?.stand === false) {
+    for (const b of m.afdrukken.bevindingen) bevindingen.push(`afdruk: ${b}`);
   }
   return { ok: bevindingen.length === 0, bevindingen };
 }
@@ -318,11 +396,13 @@ async function echteAanvraag({ basis, email }) {
 }
 
 /* ------------------------------------------------------------------ de helft */
-async function helft({ profiel, browser, basis, sleutel, email }) {
+async function helft({ profiel, browser, basis, sleutel, email, afdrukmap = null }) {
   let bro = null;
   const m = {
     profiel: profiel.naam,
+    afdrukken: null,
     poortDicht: null,
+    foutpanelen: null,
     verkeerdeSleutelGeweigerd: null,
     weigeringstekst: null,
     schermOpen: null,
@@ -366,6 +446,20 @@ async function helft({ profiel, browser, basis, sleutel, email }) {
       }
     };
 
+    /* DE AFDRUKKER KRIJGT DE CDP-VERZENDER EN START NIETS. Zie de kop van
+       ./afdruk.mjs: deze reis heeft al een browser, een profiel en een
+       geopend scherm — dat is precies wat een tweede script zou moeten
+       nabouwen. */
+    const afdrukker = maakAfdrukker({
+      s, draai, map: afdrukmap, profiel: profiel.naam,
+      /* DE PIXELRATIO VAN HET PROFIEL GAAT MEE, want hij bepaalt hoe groot
+         het beeld werkelijk wordt. Hem hier weglaten was de oorzaak van de
+         omgevallen bureaubladhelft van 5 december; zie de kop van
+         ./afdruk.mjs bij `schaalVoor()`. */
+      ratio: profiel.pixelratio,
+      aan: Boolean(afdrukmap),
+    });
+
     await s('Page.navigate', { url: `${basis}/beheer/` });
     await wachtTot('document.readyState === "complete" && !!document.querySelector("#sleutel")',
       'het beheerscherm');
@@ -377,6 +471,10 @@ async function helft({ profiel, browser, basis, sleutel, email }) {
       + ' const sc = document.querySelector("#scherm");'
       + ' return !!p && p.offsetParent !== null'
       + ' && !!sc && sc.classList.contains("is-verborgen"); })()');
+    /* AFDRUK NA DE METING EN NIET ERVOOR. Het beeld hoort te tonen wat de
+       meting hierboven zag; een afdruk vóór de meting kan een scherm laten
+       zien dat een tel later alsnog opengaat. */
+    await afdrukker.neem('poort');
 
     /* 2 · een VERKEERDE sleutel wordt geweigerd */
     await draai(`(() => { const i = document.querySelector('#sleutel');
@@ -394,6 +492,7 @@ async function helft({ profiel, browser, basis, sleutel, email }) {
       + ' dicht: !!sc && sc.classList.contains("is-verborgen") }; })()');
     m.weigeringstekst = naVerkeerd.tekst;
     m.verkeerdeSleutelGeweigerd = naVerkeerd.dicht === true && Boolean(naVerkeerd.tekst);
+    await afdrukker.neem('weigering');
 
     /* 3 · de JUISTE sleutel opent het scherm */
     await draai(`(() => { const i = document.querySelector('#sleutel');
@@ -423,18 +522,45 @@ async function helft({ profiel, browser, basis, sleutel, email }) {
       'een hogere rapportagetelling na het verversen', 30000).catch(() => false);
     m.tellingNa = await telling();
 
-    /* 7 · welke panelen inhoud kregen, en welke leeg bleven */
+    /* ======================================================================
+       7 · WELKE PANELEN INHOUD KREGEN, WELKE LEEG BLEVEN — EN WELKE HUN
+           EIGEN FOUTMELDING TONEN
+       ----------------------------------------------------------------------
+       DE DERDE BAK IS ER OP 5 DECEMBER 2026 BIJ GEKOMEN, en zij dicht een
+       valse groene in dit harnas zelf. `paneel()` in beheer/beheer.js vangt
+       per vak zijn eigen fout en zet de REDEN in het vak — goed gedrag, maar
+       daarmee is `textContent` niet leeg en telde zo'n paneel hier als
+       GEVULD. Een dashboard waarvan vier routes struikelen, meldde dus
+       "16 van 16 panelen met inhoud".
+
+       DE TEKST KOMT UIT HET SCHERM EN STAAT HIER NIET TWEE KEER: `FOUTZIN`
+       is één constante die in beide bestanden wordt gebruikt, en
+       scripts/browsertest/test/dashboardreis.test.mjs legt haar tegen de
+       bron van beheer/beheer.js. Twee los opgeschreven zinnen lopen uiteen
+       zodra er één wordt geherformuleerd, en dan meet deze bak niets meer.
+       ====================================================================== */
     const panelen = await draai(`(() => {
-      const uit = { gevuld: [], leeg: [] };
+      const uit = { gevuld: [], leeg: [], fout: [] };
       for (const id of ${JSON.stringify(PANELEN)}) {
         const v = document.getElementById(id);
         if (!v) { uit.leeg.push(id + ' (bestaat niet)'); continue; }
-        ((v.textContent || '').trim() ? uit.gevuld : uit.leeg).push(id);
+        const t = (v.textContent || '').trim();
+        if (!t) { uit.leeg.push(id); continue; }
+        if (t.includes(${JSON.stringify(FOUTZIN)})) {
+          uit.fout.push(id + ': ' + t.slice(0, 120));
+          continue;
+        }
+        uit.gevuld.push(id);
       }
       return uit;
     })()`);
     m.gevuld = panelen.gevuld;
     m.leeg = panelen.leeg;
+    m.foutpanelen = panelen.fout;
+    /* HET BEELD VAN HET VOLLE DASHBOARD, na de echte aanvraag en na het
+       verversen. Dit is het beeld dat §30 ("Controleer iedere pagina
+       visueel") over het beheerscherm beantwoordt. */
+    await afdrukker.neem('overzicht');
 
     /* ======================================================================
        8 · HET DOSSIER VAN DÉZE RAPPORTAGE, en niet "de eerste in de lijst"
@@ -550,6 +676,13 @@ async function helft({ profiel, browser, basis, sleutel, email }) {
       m.tweedeVerzetGelukt = vier.fout === false;
       m.gesprekNa = await gesprekUitScherm();
     }
+
+    /* 9 · het dossier zoals het scherm het NA de overgang toont */
+    await afdrukker.neem('dossier');
+    m.afdrukken = keurAfdrukken({
+      rijen: afdrukker.rijen,
+      gevraagd: afdrukmap ? MOMENTEN.map((x) => x.sleutel) : [],
+    });
   } catch (e) {
     m.fout = e.message;
   } finally {
@@ -594,12 +727,14 @@ if (import.meta.url !== `file://${process.argv[1]}`) {
     uit(`browser   ${browser}`);
     uit(`server    ${basis}`);
     uit(`gemeente  ${GEMEENTE}`);
+    uit(`afdrukken ${AFDRUKKEN ? AFDRUKMAP : 'UIT (--geen-afdrukken)'}`);
     uit('');
 
     for (const profiel of [profielVoor({ mobiel: false }), profielVoor({ mobiel: true })]) {
       const m = await helft({
         profiel, browser, basis, sleutel,
         email: `dashboardreis-${Date.now()}@vibeenergy.nl`,
+        afdrukmap: AFDRUKKEN ? AFDRUKMAP : null,
       });
       helften.push(m);
       const k = keurDashboardhelft(m);
@@ -614,12 +749,19 @@ if (import.meta.url !== `file://${process.argv[1]}`) {
         + `${m.rapport ? `  (${m.rapport.status})` : ''}`);
       uit(`  panelen met inhoud:              ${m.gevuld ? m.gevuld.length : 'NIET GEMETEN'} van ${PANELEN.length}`);
       if (m.leeg?.length) uit(`  leeg gebleven:                   ${m.leeg.join(', ')}`);
+      if (m.foutpanelen?.length) uit(`  EIGEN FOUTMELDING:               ${m.foutpanelen.join(' | ')}`);
       uit(`  dossier van DEZE rapportage:     ${m.dossierGeopend}`);
       uit(`  overgang 1 (mag):                ${m.verzetGelukt}  "${m.verzetmelding || ''}"`);
       uit(`  overgang 2 zonder gegeven:       geweigerd met de voorwaarde: ${m.weigeringMetVoorwaarde}`);
       uit(`                                   "${m.weigeringNiveau || ''}"`);
       uit(`  gegeven vastgelegd:              ${m.gegevenVastgelegd}  "${m.gegevenmelding || ''}"`);
       uit(`  overgang 2 NA het gegeven:       ${m.tweedeVerzetGelukt}  → gesprek: ${m.gesprekNa}`);
+      /* `null` IS HIER NIET NUL. 'afdrukken staan uit' en 'nul van de vier
+         gelukt' zijn twee verschillende mededelingen, en de tweede is een
+         defect. */
+      uit(`  afdrukken (onderdeel 20):        ${m.afdrukken === null || m.afdrukken.stand === null
+        ? 'NIET GEMETEN — afdrukken staan uit'
+        : `${m.afdrukken.gemeten} van ${m.afdrukken.gevraagd} leesbaar`}`);
       uit(`  ${k.ok ? 'GOED' : 'BEVINDING'} — ${k.ok ? 'de reis loopt' : k.bevindingen.join(' | ')}`);
       for (const b of k.bevindingen) bevindingen.push(`[${m.profiel}] ${b}`);
     }
@@ -635,7 +777,14 @@ if (import.meta.url !== `file://${process.argv[1]}`) {
   uit(`EINDOORDEEL DASHBOARDREIS = ${oordeel}`);
 
   if (ALS_JSON) {
-    console.log(JSON.stringify({ gemeente: GEMEENTE, browser, helften, oordeel, bevindingen }, null, 2));
+    console.log(JSON.stringify({
+      gemeente: GEMEENTE,
+      browser,
+      afdrukmap: AFDRUKKEN ? AFDRUKMAP : null,
+      helften,
+      oordeel,
+      bevindingen,
+    }, null, 2));
   }
   process.exit(bevindingen.length ? 1 : 0);
 }

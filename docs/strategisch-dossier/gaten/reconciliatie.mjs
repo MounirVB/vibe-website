@@ -203,6 +203,49 @@ export const HERCLASSIFICATIE = {
     'scripts/rapport/test/bladkeuring.test.mjs',
   ),
 
+  /* ── de centrale vlaggenlaag bestond, en de sonde las het verkeerde bestand ── */
+  'G-9bb11325': OPGELOST_11(
+    'de centrale feature-flaglaag van §57 bestaat, en niet in het bestand waar de oude sonde keek: '
+    + '`scripts/vlaggen.mjs` draagt TWAALF vlaggen, waaronder `conversieflow` '
+    + '(VLAG_CONVERSIEFLOW) en `financiele_berekeningen` (VLAG_FINANCIELE_BEREKENINGEN) — precies de '
+    + 'twee die dit gat met zoveel woorden noemt. Elke vlag noemt het bestand EN de functie waar '
+    + 'zij wordt gelezen, en scripts/test/vlaggen.test.mjs leest die bestanden commentaarvrij na: '
+    + 'gedraaid op 5 december 2026 20/20 groen, waaronder de suite "het genoemde bestand LEEST de '
+    + 'vlag werkelijk, in zijn code". Zelf nagemeten in deze sessie: '
+    + 'scripts/rapport/financieel.mjs:328 doet `staatAan(\'financiele_berekeningen\')` in prijsVoor() '
+    + 'en geeft bij UIT elke prijsopvraging terug als ONTBREEKT, en '
+    + 'scripts/seo/lib/conversiepropositie.mjs:207 doet `staatAan(\'conversieflow\')` in '
+    + 'conversieVoor(). De oude sonde stond op AFWEZIG_IN_TEKST in data/seo/vlaggen.json met '
+    + 'patroon `financ` en gaf daar TERECHT `true`: dat bestand draagt uitsluitend vlaggen per '
+    + 'rapportagetype en is niet het register van §57. Dezelfde vorm als bij G-8585b073 — een sonde '
+    + 'die naar de oude plaats wijst, blijft melden dat het gat openstaat. Om die mis-meting niet '
+    + 'te laten terugkomen draagt data/seo/vlaggen.json nu het veld '
+    + '`_dit_is_niet_het_vlaggenregister_van_57`, dat naar scripts/vlaggen.mjs verwijst',
+    { soort: 'CODE', pad: 'scripts/rapport/financieel.mjs', patroon: "staatAan\\('financiele_berekeningen'\\)" },
+    'scripts/test/vlaggen.test.mjs',
+  ),
+
+  /* ── §42 'Beveiligingsstatus': in deze ronde gebouwd, niet gevonden ────── */
+  'G-980d850b': OPGELOST_11(
+    'beide grootheden bestaan nu als GEMETEN grootheid op het operationele dashboard. '
+    + '"Volgende geplande synchronisatie" stond er al: beheer/beheer.js leest '
+    + '`volgende_synchronisatie.eerstvolgende.moment` uit /synchronisaties, met het aantal bronnen '
+    + 'zonder moment ernaast. "Beveiligingsstatus" is in DEZE ronde gebouwd: '
+    + '`beveiligingsstatus()` in api/rapport/beheer.js brengt zeven posten samen die elk uit een '
+    + 'BESTAANDE meting komen — de beheersleutel (sleutelUitOmgeving), de ondertekening van de '
+    + 'rapportagelink (uitgifte.sleutel), de twee verzendmodi (adapterstand), de publieke en de '
+    + 'onleesbare vlaggen (alleStanden) en de bewaartermijnen (toetsTermijnen) — met een eigen '
+    + 'route GET /api/intern/beheer/beveiliging achter dezelfde grendel en een paneel op het '
+    + 'scherm. Elke post is DRIETALLIG: een server zonder CRM-adapter staat op NIET GEMETEN en '
+    + 'niet op "nee". Er staat geen sleutelWAARDE in het antwoord, alleen aanwezigheid (§18). '
+    + 'Gedraaid op 5 december 2026: api/test/beheer-vlaggen-en-synchronisaties.test.mjs 27/27 '
+    + 'groen, waarvan blok F de zeven nieuwe toetsen. De regressieproef is gedaan: met de '
+    + 'basisversies van api/rapport/beheer.js, beheer/beheer.js en beheer/index.html uit 818ef707 '
+    + 'faalden alle ZEVEN F-toetsen (20/27 groen), en met de reparatie erin 27/27',
+    { soort: 'CODE', pad: 'api/rapport/beheer.js', patroon: 'beveilig' },
+    'api/test/beheer-vlaggen-en-synchronisaties.test.mjs',
+  ),
+
   'G-49693421': OPGELOST_11(
     'de voorbeelden van de overgang tussen de drie rapportageniveaus bestaan: '
     + '`scripts/rapport/cli.mjs` draagt de opdracht `--niveauovergangen` (§33, één object op drie '

@@ -18,7 +18,13 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { keurDashboardhelft, PANELEN } from '../dashboardreis.mjs';
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { keurDashboardhelft, PANELEN, FOUTZIN } from '../dashboardreis.mjs';
+
+const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /** Een helft waarin alles goed ging; elke toets verzet er één veld in. */
 const GOED = Object.freeze({
@@ -32,6 +38,7 @@ const GOED = Object.freeze({
   rapport: { rapport_id: 'x', status: 'GEREED' },
   gevuld: ['kpi', 'wachtrij'],
   leeg: [],
+  foutpanelen: [],
   dossierGeopend: true,
   verzetGelukt: true,
   verzetmelding: 'gelukt: /niveaus/x/verzet',
@@ -49,6 +56,44 @@ describe('een volledige helft is goed', () => {
     const k = keurDashboardhelft(GOED);
     assert.equal(k.ok, true, k.bevindingen.join(' | '));
     assert.deepEqual(k.bevindingen, []);
+  });
+});
+
+/* ============================================================================
+   EEN PANEEL DAT ZIJN EIGEN FOUT TOONT, IS GEEN GEVULD PANEEL
+   ----------------------------------------------------------------------------
+   DIT DICHT EEN VALSE GROENE IN DIT HARNAS ZELF. `paneel()` in beheer/beheer.js
+   vangt per vak zijn eigen fout en zet de reden IN het vak. Dat is goed gedrag
+   — een struikelende route mag de andere vijftien panelen niet meenemen — maar
+   daarmee is `textContent` niet leeg, en stap 7 telde zo'n paneel als GEVULD.
+   Een dashboard waarvan vier routes omvielen, meldde "16 van 16 panelen met
+   inhoud".
+   ========================================================================== */
+describe('een paneel met zijn eigen foutmelding telt niet als inhoud', () => {
+  test('de foutzin staat LETTERLIJK zo in beheer/beheer.js', () => {
+    /* GEEN TWEE LOSSE ZINNEN. Zou iemand de melding in het scherm
+       herformuleren, dan vindt de reis niets meer en wordt deze bak stil leeg
+       — precies de vorm die hier wordt gedicht. Deze toets valt dan om. */
+    const scherm = readFileSync(join(WORTEL, 'beheer', 'beheer.js'), 'utf8');
+    assert.ok(scherm.includes(FOUTZIN),
+      `beheer/beheer.js draagt de zin '${FOUTZIN}' niet meer; dan herkent de reis een fout paneel niet`);
+  });
+
+  test('een fout paneel levert een bevinding, ook met gevulde panelen ernaast', () => {
+    const k = keurDashboardhelft({
+      ...GOED,
+      foutpanelen: ['beveiliging: dit paneel is niet op te halen: de server antwoordde met 500'],
+    });
+    assert.equal(k.ok, false);
+    assert.ok(k.bevindingen.some((b) => /eigen foutmelding/.test(b)), k.bevindingen.join(' | '));
+    assert.ok(k.bevindingen.some((b) => /beveiliging/.test(b)), 'de bevinding noemt het paneel niet');
+  });
+
+  test('geen fout panelen is geen bevinding, en `null` evenmin', () => {
+    assert.equal(keurDashboardhelft({ ...GOED, foutpanelen: [] }).ok, true);
+    /* `null` is NIET GEMETEN — een oudere uitvoer zonder dit veld hoort geen
+       bevinding op te leveren, want zij heeft er geen uitspraak over gedaan. */
+    assert.equal(keurDashboardhelft({ ...GOED, foutpanelen: null }).ok, true);
   });
 });
 

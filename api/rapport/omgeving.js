@@ -66,16 +66,34 @@ function waarschuw(naam, ruw, waarom, gekozen) {
  *
  * @param {string} naam        de naam van de omgevingsvariabele
  * @param {number} standaard   de waarde bij afwezigheid of onleesbaarheid
- * @param {{max?: number, geheel?: boolean}} [opties]
+ * @param {{max?: number, geheel?: boolean, omgeving?: object}} [opties]
  *   `max`    het plafond; een hogere waarde wordt afgetopt in plaats van
  *            afgewezen. Verplicht in de praktijk: zonder plafond kan een
  *            grens worden uitgezet met een heel groot getal.
  *   `geheel` of de uitkomst naar beneden op een heel getal wordt afgerond.
  *            Standaard `true`; `0,5` werd anders een grens van 0.
+ *   `omgeving` de bron van de waarde. Standaard `process.env`, en dat blijft
+ *            het gedrag van elke bestaande aanroeper.
+ *
+ *            DEZE PARAMETER IS ER OMDAT EEN TOETS DE KOPPELING MOET KUNNEN
+ *            METEN ZONDER HAAR EIGEN PROCES VAST TE PINNEN. Dat is in deze
+ *            boom de huisregel — `standVan()` in scripts/vlaggen.mjs,
+ *            `toetsTermijnen()` in scripts/qa/privacy/bewaarbeleid.mjs en
+ *            `sleutel()` in scripts/rapport/uitgifte.mjs nemen alle drie
+ *            dezelfde parameter — en deze functie was de uitzondering. Gevolg,
+ *            gemeten op 5 december 2026: een laag die `{ omgeving }` doorgaf
+ *            kreeg via deze functie toch de waarde uit het PROCES, en een
+ *            toets die een grens in zijn eigen `omgeving` zette, meette de
+ *            standaard. Een tweede lezer ernaast bouwen zou de zwakste van de
+ *            twee worden; daarom één lezer met een bron die te kiezen is.
  * @returns {number}
  */
-export function grensUitOmgeving(naam, standaard, { max = Number.MAX_SAFE_INTEGER, geheel = true } = {}) {
-  const ruw = process.env[naam];
+export function grensUitOmgeving(
+  naam,
+  standaard,
+  { max = Number.MAX_SAFE_INTEGER, geheel = true, omgeving = process.env } = {},
+) {
+  const ruw = omgeving?.[naam];
   if (ruw === undefined || ruw === '') return standaard;
 
   const n = Number(ruw);

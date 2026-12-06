@@ -1,544 +1,598 @@
 {
-  "_toelichting": "Per rapportagetype uit data/seo/paginaclassificatie.json: mag de conversieweg dit type BIJ NAAM beloven, ja of nee. Dit bestand is BELEID en geen uitvoer — `aan` is een besluit. Elke `reden` is wel een meting, en scripts/seo/test/conversie.test.mjs toetst iedere meting opnieuw tegen de laag waar zij uit komt (scripts/rapport/modules.mjs, scripts/rapport/contracten.mjs, scripts/rapport/integratiebeheer.mjs, aanvraag/aanvraag.js en de classificatie). Een vlag die aan staat terwijl een poort faalt, maakt die toets rood.",
-  "_gemeten_op": "2026-11-30",
-  "_grondslag": "worktree vibe-wt-fase0, branch impl/fase1-rapportengine-20261129, HEAD 09af82f",
-  "_poorten": {
-    "G1_MODULES": "elke module die het rapportagetype nodig heeft, staat in MODULES in scripts/rapport/modules.mjs EN wordt door de engine niet geweigerd voor de entiteit van dit type (nietBijEntiteit / alleenBijEntiteit).",
-    "G2_CONTRACT": "elke datavereiste van het type is een veld in AANVRAAGVELDEN in scripts/rapport/contracten.mjs.",
-    "G3_REIS": "de aanvraagreis kan die velden werkelijk verzamelen. Gemeten in aanvraag/aanvraag.js: de body draagt vastgoedtype, rol, naam, email, telefoon, organisatie, doelstelling, vbo_id, pand_id, straat, huisnummer, toevoeging, postcode, plaats en gemeente — en niets anders.",
-    "G4_BRON": "geen module van dit type wordt LEEG of zwaarder door een bron die vandaag geblokkeerd is. Gemeten met integratiebeheer.statusVan() op beginstaat(): van de vijftien niet-leverende bronnen raakt er precies EEN een module, namelijk capaciteitskaart, en die DEGRADEERT alleen netbeheerder met een gebouwde terugval.",
-    "G5_BELOFTE": "de blokkade van G4 haalt niet precies weg wat de NAAM van dit type belooft.",
-    "G6_LEVERING": "er is in deze sessie een rapportage van deze entiteit opgeleverd, en de modulelijst van dit type is een deelverzameling van de modules die daar GEREED werden.",
-    "G7_BEREIK": "ten minste een pagina in de classificatie vraagt dit rapportagetype."
+ "_toelichting": "Per rapportagetype uit data/seo/paginaclassificatie.json: mag de conversieweg dit type BIJ NAAM beloven, ja of nee. Dit bestand is BELEID en geen uitvoer — `aan` is een besluit. Elke `reden` is wel een meting, en scripts/seo/test/conversie.test.mjs toetst iedere meting opnieuw tegen de laag waar zij uit komt (scripts/rapport/modules.mjs, scripts/rapport/contracten.mjs, scripts/rapport/integratiebeheer.mjs, aanvraag/aanvraag.js en de classificatie). Een vlag die aan staat terwijl een poort faalt, maakt die toets rood.",
+ "_dit_is_niet_het_vlaggenregister_van_57": "LEES DIT VOORDAT JE CONCLUDEERT DAT EEN ONDERDEEL GEEN VLAG HEEFT. Dit bestand draagt UITSLUITEND vlaggen per rapportagetype — veertien stuks, één laag van §57 ('Rapportageproducten') en op een fijner niveau dan §57 vraagt. De TWAALF onafhankelijk activeerbare onderdelen van §57 staan in `scripts/vlaggen.mjs`, met per vlag een omgevingsvariabele, een standaard, of zij publiek werkt en het bestand plus de functie waar zij wordt GELEZEN. Daar staan dus ook `conversieflow` (VLAG_CONVERSIEFLOW, aangrijppunt scripts/seo/lib/conversiepropositie.mjs · conversieVoor en scripts/seo/conversie.mjs · conversieVoor) en `financiele_berekeningen` (VLAG_FINANCIELE_BEREKENINGEN, aangrijppunt scripts/rapport/financieel.mjs · prijsVoor). Het gatenregister hield G-9bb11325 vast als 'geen eigen vlag voor de conversieflow en voor de financiële laag' met een sonde op DIT bestand; die sonde keek naar de verkeerde laag. De vlag `rapportageproducten` in dat register staat VOOR dit bestand: staat zij uit, dan komt elke vlag hieronder terug met aan:false en blijft het besluit in `aan_volgens_beleid` leesbaar.",
+ "_gemeten_op": "2026-11-30",
+ "_grondslag": "worktree vibe-wt-fase0, branch impl/fase1-rapportengine-20261129, HEAD 09af82f",
+ "_poorten": {
+  "G1_MODULES": "elke module die het rapportagetype nodig heeft, staat in MODULES in scripts/rapport/modules.mjs EN wordt door de engine niet geweigerd voor de entiteit van dit type (nietBijEntiteit / alleenBijEntiteit).",
+  "G2_CONTRACT": "elke datavereiste van het type is een veld in AANVRAAGVELDEN in scripts/rapport/contracten.mjs.",
+  "G3_REIS": "de aanvraagreis kan die velden werkelijk verzamelen. Gemeten in aanvraag/aanvraag.js: de body draagt vastgoedtype, rol, naam, email, telefoon, organisatie, doelstelling, vbo_id, pand_id, straat, huisnummer, toevoeging, postcode, plaats en gemeente — en niets anders.",
+  "G4_BRON": "geen module van dit type wordt LEEG of zwaarder door een bron die vandaag geblokkeerd is. Gemeten met integratiebeheer.statusVan() op beginstaat(): van de vijftien niet-leverende bronnen raakt er precies EEN een module, namelijk capaciteitskaart, en die DEGRADEERT alleen netbeheerder met een gebouwde terugval.",
+  "G5_BELOFTE": "de blokkade van G4 haalt niet precies weg wat de NAAM van dit type belooft.",
+  "G6_LEVERING": "er is in deze sessie een rapportage van deze entiteit opgeleverd, en de modulelijst van dit type is een deelverzameling van de modules die daar GEREED werden.",
+  "G7_BEREIK": "ten minste een pagina in de classificatie vraagt dit rapportagetype."
+ },
+ "_gemeten_leveringen": {
+  "_toelichting": "De runs waarop G6 rust. Draaien kost netwerk; de uitkomst hieronder is wat er op 2026-11-30 uit kwam. De JSON en HTML staan NIET in de repository — dit is de uitslagregel van de CLI.",
+  "gebied": {
+   "opdracht": "node scripts/rapport/cli.mjs --type gebied --gemeente Arnhem --geen-pdf",
+   "status": "GEREED",
+   "dataversie": "dv1-76e9db6f1cd08936",
+   "gereed": [
+    "samenvatting",
+    "locatieprofiel",
+    "kansen",
+    "subsidies",
+    "infrastructuur",
+    "wetgeving",
+    "netbeheerder",
+    "praktijkcases",
+    "vervolgstappen"
+   ],
+   "leeg": [
+    "initiatieven"
+   ],
+   "taalpoorten": "PASS (113 tekstdelen)",
+   "licentiepoort": "PASS (6 bronnen)"
   },
-  "_gemeten_leveringen": {
-    "_toelichting": "De runs waarop G6 rust. Draaien kost netwerk; de uitkomst hieronder is wat er op 2026-11-30 uit kwam. De JSON en HTML staan NIET in de repository — dit is de uitslagregel van de CLI.",
-    "gebied": {
-      "opdracht": "node scripts/rapport/cli.mjs --type gebied --gemeente Arnhem --geen-pdf",
-      "status": "GEREED",
-      "dataversie": "dv1-76e9db6f1cd08936",
-      "gereed": [
-        "samenvatting",
-        "locatieprofiel",
-        "kansen",
-        "subsidies",
-        "infrastructuur",
-        "wetgeving",
-        "netbeheerder",
-        "praktijkcases",
-        "vervolgstappen"
-      ],
-      "leeg": [
-        "initiatieven"
-      ],
-      "taalpoorten": "PASS (113 tekstdelen)",
-      "licentiepoort": "PASS (6 bronnen)"
-    },
-    "pand": {
-      "opdracht": "node scripts/rapport/cli.mjs --type bedrijfspand --adres \"Utrechtseweg 310 Arnhem\" --geen-pdf",
-      "status": "GEREED",
-      "dataversie": "dv1-edd15de23cdaf1a9",
-      "gereed": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "dak",
-        "kansen",
-        "subsidies",
-        "infrastructuur",
-        "wetgeving",
-        "netbeheerder",
-        "praktijkcases",
-        "vervolgstappen"
-      ],
-      "leeg": [
-        "initiatieven"
-      ],
-      "taalpoorten": "PASS (145 tekstdelen)",
-      "licentiepoort": "PASS (9 bronnen)"
-    },
-    "portefeuille": {
-      "opdracht": "node scripts/rapport/cli.mjs --type corporatiebezit --gemeente Nijmegen --geen-pdf",
-      "status": "ONVOLDOENDE_DATA",
-      "gereed": [],
-      "leeg": [],
-      "waarom": "zonder objectlijst is er geen portefeuille om over te rapporteren"
-    },
-    "verblijfsobject": {
-      "opdracht": null,
-      "status": "NIET GEDRAAID",
-      "gereed": [],
-      "leeg": [],
-      "waarom": "geen enkele pagina in de classificatie vraagt een appartementenrapportage, dus er was geen aanleiding om netwerkverkeer te maken voor een meting die niets zou bedienen"
-    }
+  "pand": {
+   "opdracht": "node scripts/rapport/cli.mjs --type bedrijfspand --adres \"Utrechtseweg 310 Arnhem\" --geen-pdf",
+   "status": "GEREED",
+   "dataversie": "dv1-edd15de23cdaf1a9",
+   "gereed": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "dak",
+    "kansen",
+    "subsidies",
+    "infrastructuur",
+    "wetgeving",
+    "netbeheerder",
+    "praktijkcases",
+    "vervolgstappen"
+   ],
+   "leeg": [
+    "initiatieven"
+   ],
+   "taalpoorten": "PASS (145 tekstdelen)",
+   "licentiepoort": "PASS (9 bronnen)"
   },
-  "_automatische_uitgifte": {
-    "mag": true,
-    "reden": "GEMETEN OP 30 NOVEMBER 2026, en dit is precies wat het vorige veld `wat_het_omzet` als voorwaarde stelde: een geslaagde uitgifte via /api/public/site/rapport op de host die de site bedient. Dezelfde host gaf HTTP 200 op /netcongestie en op /aanvraag/. POST /api/public/site/rapport leverde rapport_id QF9e80JDeiNkwsPk9HyQYw met status IN_BEHANDELING; na afloop stond die op GEREED met elf modules, zonder dat er een mens aan te pas kwam. De ondertekende link gaf HTTP 200 met application/pdf en 178.939 bytes beginnend met %PDF-; dezelfde link zonder handtekening gaf 404.",
-    "gevolg": "De bestemming van een conversieknop is /aanvraag/ en niet meer /energieadvies#aanvraag. Dat laatste is een brochureformulier zonder adresmatching en zonder rapportage; wie daar landt, krijgt menselijke opvolging en geen document. De 393 aangesloten pagina's wezen daar tot deze meting naartoe, en daarmee was de keten uit de opdracht (§62) bij de eerste stap al gebroken.",
-    "wat_het_terugdraait": "een gemeten mislukking van de uitgifte op de host die de site bedient, of een besluit dat de rapportage niet zonder menselijke tussenkomst mag worden verstrekt",
-    "gemeten_op": "2026-11-30"
+  "portefeuille": {
+   "opdracht": "node scripts/rapport/cli.mjs --type corporatiebezit --gemeente Nijmegen --geen-pdf",
+   "status": "ONVOLDOENDE_DATA",
+   "gereed": [],
+   "leeg": [],
+   "waarom": "zonder objectlijst is er geen portefeuille om over te rapporteren"
   },
-  "_openstaand": {
-    "landingspagina_degradeert_de_belofte": "Een knop met een actieve vlag belooft bij naam, bijvoorbeeld \"Vraag de batterijverkenning aan\". Hij landt op /energieadvies#aanvraag, en die pagina zet zijn kop en belofte op de propositie uit de parameter `p`. Voor een rapportagetype bestaat die propositie niet, dus staat er na de klik \"Vraag een energieadvies voor uw pand aan\". Dat belooft MINDER dan de knop en is dus niet misleidend, maar het is wel een naad. Wie de vlaggen op de pagina's toepast, sluit die eerst: of scripts/seo/lib/conversiepropositie.mjs en energieadvies.html krijgen een propositie per actief rapportagetype, of de actieve vlaggen gaan naar /aanvraag zodra de uitgifte daar gemeten is. Gemeten op 2026-11-30: PROPOSITIES kent vier sleutels (gebied, pand, netcongestie, oplossing) en geen enkel rapportagetype.",
-    "verblijfsobject_niet_gemeten": "Er is geen rapportage voor entiteit verblijfsobject gedraaid. Dat blokkeert vandaag niets, want geen pagina vraagt dat type, maar de appartementenrapportage kan niet aan zonder die meting."
-  },
-  "_terugvalproposities": {
-    "_toelichting": "De terugval is de BESTAANDE adviesaanvraag uit scripts/seo/lib/conversiepropositie.mjs. Dit bestand verzint er geen vijfde bij; het noemt alleen welke sleutel bij welke entiteit hoort.",
-    "gebied": "gebied",
-    "pand": "pand",
-    "verblijfsobject": "pand",
-    "portefeuille": "pand",
-    "overig": "oplossing",
-    "_netcongestie_wordt_niet_gebruikt": "PROPOSITIES.netcongestie draagt het label \"Vraag een netcongestie-analyse aan\". Dat is precies de belofte die het document weigert te doen: de netbeheerdermodule zet er een voorbehoud in dat zegt dat de landelijke congestiekaart niet is verwerkt. Deze engine gebruikt die propositie daarom niet, ook niet als terugval. De 22 pagina's die hem in cta_gewenst dragen, vallen terug op \"pand\". Dat is een AFWIJKING van de classificatie en staat hier zodat niemand hem per ongeluk ongedaan maakt."
-  },
-  "vlaggen": {
-    "gebiedsrapportage": {
-      "aan": true,
-      "reden": "Alle zeven modules staan in MODULES, de enige datavereiste is `gemeente` (AANVRAAGVELD, en de aanvraagreis vraagt het met zoveel woorden), geen enkele module hangt aan een geblokkeerde bron behalve de terugvalregel in netbeheerder, en de naam belooft geen congestiestatus. Gemeten: `--type gebied --gemeente Arnhem` levert GEREED met alle zeven modules GEREED, taalpoorten PASS, licentiepoort PASS.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "netbeheerder",
-        "kansen",
-        "subsidies",
-        "praktijkcases",
-        "vervolgstappen"
-      ],
-      "entiteit": "gebied",
-      "datavereisten": [
-        "gemeente"
-      ],
-      "cta_label": "Vraag de gebiedsrapportage aan",
-      "belofte": "U krijgt een rapportage over dit gebied uit openbare registers: wie hier de netbeheerder is, wat de data over dit gebied zegt, welke kansen daaruit volgen en welke subsidieregelingen er gelden.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "gebied"
-    },
-    "vastgoedenergieanalyse": {
-      "aan": true,
-      "reden": "Alle acht modules staan in MODULES en geen ervan wordt voor entiteit `pand` geweigerd. De vijf datavereisten zijn AANVRAAGVELDEN die de aanvraagreis alle vijf verzamelt. Gemeten: `--type bedrijfspand --adres \"Utrechtseweg 310 Arnhem\"` levert GEREED met gebouwkenmerken EN dak GEREED; deze acht modules zijn een deelverzameling daarvan.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "dak",
-        "kansen",
-        "subsidies",
-        "netbeheerder",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "vastgoedtype"
-      ],
-      "cta_label": "Vraag de vastgoedenergieanalyse aan",
-      "belofte": "Wij maken een rapportage over uw pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "zonpotentieel": {
-      "aan": true,
-      "reden": "De dakmodule is de kern van dit type en die werd in de gemeten pandrun GEREED — drie_d_bag en pvgis antwoordden beide. Geen van de zeven modules hangt aan een geblokkeerde bron. `pand_id` is een AANVRAAGVELD en de aanvraagreis stuurt het mee zodra de adreskeuze een pand heeft opgeleverd (aanvraag/aanvraag.js: `if (staat.pand_id) body.pand_id = staat.pand_id`).",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "dak",
-        "kansen",
-        "subsidies",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "pand_id"
-      ],
-      "cta_label": "Vraag de zonpotentieelrapportage aan",
-      "belofte": "Wij meten het dak van uw pand op uit de openbare 3D-basisregistratie en rekenen uit wat een installatie daar aan opbrengst zou geven. Zonder uw verbruik zegt die rapportage niets over uw rekening, en dat staat er ook in.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "laadpleinanalyse": {
-      "aan": true,
-      "reden": "Zes modules, alle zes in MODULES en alle zes GEREED in de gemeten pandrun. De datavereisten zijn vier adresvelden plus `doelstelling`, en dat laatste is een AANVRAAGVELD dat de aanvraagreis als vrij tekstveld uitvraagt.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "netbeheerder",
-        "kansen",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "doelstelling"
-      ],
-      "cta_label": "Vraag de laadpleinanalyse aan",
-      "belofte": "Wij kijken naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past en wat daarvoor nodig is.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "batterijverkenning": {
-      "aan": true,
-      "reden": "Zes modules, alle zes GEREED in de gemeten pandrun. De naam belooft een verkenning van opslag binnen de bestaande aansluiting en geen congestiestatus, dus de terugval in de netbeheerdermodule haalt de belofte niet weg.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "netbeheerder",
-        "kansen",
-        "subsidies",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "doelstelling"
-      ],
-      "cta_label": "Vraag de batterijverkenning aan",
-      "belofte": "Wij zetten op papier wat opslag bij uw pand en uw netbeheerder kan betekenen, welke kansen de data aanwijst en welke regelingen erbij horen. Wat een batterij u oplevert, hangt af van uw verbruiksprofiel; dat vragen wij pas als er iets te rekenen valt.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "ems-verkenning": {
-      "aan": true,
-      "reden": "Vijf modules, alle vijf GEREED in de gemeten pandrun. Energiemanagement gaat over sturen binnen de bestaande aansluiting; de ontbrekende congestiekaart raakt die belofte niet.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "netbeheerder",
-        "kansen",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "doelstelling"
-      ],
-      "cta_label": "Vraag de EMS-verkenning aan",
-      "belofte": "Wij zetten op papier wat energiemanagement binnen uw bestaande aansluiting kan doen, welke kansen de data over uw pand aanwijst en welke vervolgstap daarbij hoort.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "elektrificatieanalyse": {
-      "aan": true,
-      "reden": "Dezelfde vijf modules als de EMS-verkenning, alle vijf GEREED in de gemeten pandrun. De naam belooft een analyse van elektrificatie en niet een congestiestatus.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "netbeheerder",
-        "kansen",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "doelstelling"
-      ],
-      "cta_label": "Vraag de elektrificatieanalyse aan",
-      "belofte": "Wij zetten op papier wat elektrificatie bij uw pand vraagt: wie uw netbeheerder is, welke kansen de data aanwijst en welke stappen in welke volgorde horen.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "subsidieverkenning": {
-      "aan": true,
-      "reden": "Vijf modules, alle vijf GEREED in de gemeten pandrun. De subsidiemodule leest uit een bestand in de repository (rvo_subsidies, levert_uit_bestand) en hangt dus aan geen enkele geblokkeerde bron.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "subsidies",
-        "kansen",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "vastgoedtype"
-      ],
-      "cta_label": "Vraag de subsidieverkenning aan",
-      "belofte": "Wij zoeken uit welke regelingen er voor uw soort pand en uw locatie gelden, wat elke regeling vraagt en welke kansen de data over uw pand aanwijst. Een bedrag noemen wij niet voordat er iets te rekenen valt.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "vve-analyse": {
-      "aan": true,
-      "reden": "Acht modules, alle acht GEREED in de gemeten pandrun. `rol` is een AANVRAAGVELD en de aanvraagreis dwingt een rolkeuze af voordat hij verder laat gaan — vve_bestuurder staat in die lijst.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "dak",
-        "kansen",
-        "subsidies",
-        "netbeheerder",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "rol"
-      ],
-      "cta_label": "Vraag de VvE-analyse aan",
-      "belofte": "Wij maken een rapportage over het complex uit openbare registers: de gebouwkenmerken, het dak, de kansen die de data aanwijst en de regelingen die voor een VvE gelden. Wat van de VvE is en wat van een eigenaar, houden wij gescheiden.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand"
-    },
-    "collectieve-verkenning": {
-      "aan": true,
-      "reden": "Dezelfde zeven modules als de gebiedsrapportage, alle zeven GEREED in de gemeten gebiedsrun. De datavereisten zijn `gemeente` en `plaats`, beide AANVRAAGVELDEN die de aanvraagreis verzamelt.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "netbeheerder",
-        "kansen",
-        "subsidies",
-        "praktijkcases",
-        "vervolgstappen"
-      ],
-      "entiteit": "gebied",
-      "datavereisten": [
-        "gemeente",
-        "plaats"
-      ],
-      "cta_label": "Vraag de collectieve verkenning aan",
-      "belofte": "Wij kijken naar dit gebied als geheel: wie hier de netbeheerder is, welke kansen de data aanwijst wanneer meer partijen samen optrekken, en welke regelingen daarbij horen.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "gebied"
-    },
-    "netcongestieanalyse": {
-      "aan": true,
-      "reden": "AAN sinds 30 november 2026, en de grond daarvoor is een onderscheid dat hier eerder niet werd gemaakt.\n\nWAT ER FOUT WAS. Deze vlag stond uit met als reden dat PER_GEBRUIKSVORM.SEO_PAGINA op GEWEIGERD staat. Dat is een beperking op het HERPUBLICEREN van brongegevens op een openbare pagina, en die werd gebruikt om het AANBIEDEN van een dienst te verbieden. Dat zijn twee verschillende dingen. De kop van scripts/rapport/capaciteit/bron.mjs schrijft ze nu uit als A, B, C en D; deze vlag gaat over A en rust op D.\n\nWAT ER IS GEMETEN, want zonder dat mag een knop niets beloven. Voor Westblaak 100 Rotterdam (3012KM) levert de netbeheerdermodule GEREED met zes blokken en een tabel van vier rijen: afname op middenspanning transparant, afname op TenneT 150 kV ROOD met wachtrij, teruglevering op beide netvlakken transparant — met gebiedsnaam (Rotterdam Centrum, Station Rotterdam Centrum 150 kV) en meetdatum per netvlak (2026-10-30 en 2026-10-19). Daarnaast de transportcapaciteit en de wachtrij per netvlak, de geplande netuitbreidingen, het voorbehoud dat dit over het GEBIED gaat en niet over de aansluiting, en de herkomst met de vernieuwingsdatum.\n\nWAT ONVERKORT BLIJFT GELDEN. Op de OPENBARE pagina staat geen cijfer en geen status uit deze bron: SEO_PAGINA blijft GEWEIGERD en het woord `congestiestatus` blijft verboden in een knoptekst of paginabelofte. De knop noemt de DIENST en belooft geen uitkomst. En §11 van de opdracht blijft staan: een gebiedsstatus wordt nooit een uitspraak over een individuele aansluiting — dat staat met zoveel woorden in de belofte hierboven en in het document zelf.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "netbeheerder",
-        "kansen",
-        "praktijkcases",
-        "vervolgstappen"
-      ],
-      "entiteit": "pand",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "postcode",
-        "plaats",
-        "gemeente"
-      ],
-      "cta_label": "Vraag een netcongestieanalyse aan",
-      "belofte": "Wij zoeken op welk voedingsgebied bij uw adres hoort, welke netbeheerder daar zit, en wat daar in de Capaciteitskaart staat voor afname en voor teruglevering — apart, want dat zijn twee verschillende vragen. U krijgt de transportcapaciteit en de wachtrij per netvlak, de netuitbreidingen die er gepland staan, en de meetdatum van de bron. Over uw eigen aansluiting doen wij geen uitspraak: die hangt aan uw contract en niet aan het gebied.",
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand",
-      "fallback_toelichting": "NIET de propositie `netcongestie`, ook al staat die in cta_gewenst op deze 22 pagina's: haar label belooft dezelfde analyse. De terugval is het pandadvies, dat alleen belooft wat er binnen de bestaande aansluiting mogelijk is.",
-      "wat_de_vlag_omzet": "is omgezet. Zou KLANTRAPPORT ooit op GEWEIGERD komen, dan valt de BELOFTE weg en moet deze vlag terug naar false — het aanbieden blijft dan toegestaan, maar er is niets te leveren."
-    },
-    "bedrijventerreinrapportage": {
-      "aan": false,
-      "reden": "G2_CONTRACT en G3_REIS falen: de datavereisten noemen `terreinnaam` en de classificatie zet daar zelf \"(niet in AANVRAAGVELDEN)\" achter. Er is dus geen veld om een terrein mee aan te duiden. G5_BELOFTE faalt daarnaast: gemeten op 2026-11-30 levert `--type bedrijventerrein --gemeente Arnhem` GEREED met exact dezelfde negen modules als de gebiedsrun — geen terreinmodule, geen terreingrens, geen terreinbron. De bron ibis (IBIS Bedrijventerreinen) staat op NIET_GECONFIGUREERD met adapter null en voedt geen enkele module. Een rapportage die zich bedrijventerreinrapportage noemt maar een gebiedsrapportage met een andere omslag is, belooft een afbakening die er niet is.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "netbeheerder",
-        "kansen",
-        "praktijkcases",
-        "vervolgstappen"
-      ],
-      "entiteit": "gebied",
-      "datavereisten": [
-        "gemeente",
-        "terreinnaam (niet in AANVRAAGVELDEN)"
-      ],
-      "cta_label": null,
-      "belofte": null,
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "FAIL",
-        "G3_REIS": "FAIL",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "FAIL",
-        "G6_LEVERING": "PASS",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "gebied",
-      "wat_de_vlag_omzet": "een terreinbron met een afbakening (ibis of een gelijkwaardige) EN een veld in AANVRAAGVELDEN om een terrein mee aan te duiden"
-    },
-    "portefeuillescan": {
-      "aan": false,
-      "reden": "HERWOGEN OP 6 DECEMBER 2026, en de oude grond is vervallen. Die zei: de twee datavereisten staan wel in AANVRAAGVELDEN maar de aanvraagreis stuurt ze niet mee, en het keuzemenu kent portefeuille niet. GEMETEN NA DE PORTEFEUILLERONDE: aanvraag.js noemt portefeuille_csv tweemaal en portefeuille_naam eenmaal, het keuzemenu kent portefeuille, en api/test/portefeuille-aanvraag.test.mjs draait 23 van 23 — met een echte aanvraag MET lijst die een document oplevert, en een aanvraag ZONDER lijst die de vastgelegde vraag plus een ondertekende aanleverroute geeft. G3_REIS is daarmee gehaald. DE VLAG BLIJFT UIT, en dat is nu een PUBLICATIEBESLUIT en geen ontbrekende implementatie: paragraaf 5 van de activeringsopdracht vraagt GEFASEERDE publicatie waarbij iedere pagina zelfstandige informatiewaarde en een contextspecifieke commerciele vervolgstap heeft. Deze vlag zet een belofte op de publieke site aan; dat hoort in een publicatiebatch te worden gewogen en niet als bijwerking van een geslaagde toets.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "portefeuille",
-        "kansen",
-        "subsidies",
-        "vervolgstappen"
-      ],
-      "entiteit": "portefeuille",
-      "datavereisten": [
-        "portefeuille_naam",
-        "portefeuille_csv"
-      ],
-      "cta_label": null,
-      "belofte": null,
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "NIET_GEMETEN",
-        "G7_BEREIK": "PASS"
-      },
-      "fallback": "pand",
-      "wat_de_vlag_omzet": "een stap in de aanvraagreis waar iemand een objectlijst als TEKST aanlevert (portefeuille_csv), plus `portefeuille` in het keuzemenu voor vastgoedtype",
-      "_poorten_toelichting": "G6_LEVERING staat op NIET_GEMETEN en niet op FAIL: gemeten op 6 december 2026 komt de sleutel G6_LEVERING in geen enkel script van deze repository voor, dus is dit veld een OPGESCHREVEN oordeel en geen berekende poort. FAIL zou een meting suggereren die er niet is."
-    },
-    "appartementenrapportage": {
-      "aan": false,
-      "reden": "G7_BEREIK faalt: geen enkele van de 448 pagina's vraagt dit rapportagetype, dus er is geen conversieweg om aan te zetten. G6_LEVERING staat op NIET GEDRAAID — er is in deze sessie geen rapportage voor entiteit `verblijfsobject` opgeleverd, en zonder pagina die het vraagt is dat ook geen meting die iets bedient. De modules en de velden zijn wel in orde: alle zes modules staan in MODULES en `vbo_id` is een AANVRAAGVELD dat de aanvraagreis meestuurt na een adreskeuze.",
-      "modules": [
-        "samenvatting",
-        "locatieprofiel",
-        "gebouwkenmerken",
-        "kansen",
-        "subsidies",
-        "vervolgstappen"
-      ],
-      "entiteit": "verblijfsobject",
-      "datavereisten": [
-        "straat",
-        "huisnummer",
-        "toevoeging",
-        "postcode",
-        "plaats",
-        "vbo_id"
-      ],
-      "cta_label": null,
-      "belofte": null,
-      "poorten": {
-        "G1_MODULES": "PASS",
-        "G2_CONTRACT": "PASS",
-        "G3_REIS": "PASS",
-        "G4_BRON": "PASS",
-        "G5_BELOFTE": "PASS",
-        "G6_LEVERING": "NIET GEDRAAID",
-        "G7_BEREIK": "FAIL"
-      },
-      "fallback": "pand",
-      "wat_de_vlag_omzet": "een pagina die dit type vraagt, en daarna een gemeten rapportage voor entiteit verblijfsobject"
-    }
+  "verblijfsobject": {
+   "opdracht": null,
+   "status": "NIET GEDRAAID",
+   "gereed": [],
+   "leeg": [],
+   "waarom": "geen enkele pagina in de classificatie vraagt een appartementenrapportage, dus er was geen aanleiding om netwerkverkeer te maken voor een meting die niets zou bedienen"
   }
+ },
+ "_automatische_uitgifte": {
+  "mag": true,
+  "reden": "GEMETEN OP 30 NOVEMBER 2026, en dit is precies wat het vorige veld `wat_het_omzet` als voorwaarde stelde: een geslaagde uitgifte via /api/public/site/rapport op de host die de site bedient. Dezelfde host gaf HTTP 200 op /netcongestie en op /aanvraag/. POST /api/public/site/rapport leverde rapport_id QF9e80JDeiNkwsPk9HyQYw met status IN_BEHANDELING; na afloop stond die op GEREED met elf modules, zonder dat er een mens aan te pas kwam. De ondertekende link gaf HTTP 200 met application/pdf en 178.939 bytes beginnend met %PDF-; dezelfde link zonder handtekening gaf 404.",
+  "gevolg": "De bestemming van een conversieknop is /aanvraag/ en niet meer /energieadvies#aanvraag. Dat laatste is een brochureformulier zonder adresmatching en zonder rapportage; wie daar landt, krijgt menselijke opvolging en geen document. De 393 aangesloten pagina's wezen daar tot deze meting naartoe, en daarmee was de keten uit de opdracht (§62) bij de eerste stap al gebroken.",
+  "wat_het_terugdraait": "een gemeten mislukking van de uitgifte op de host die de site bedient, of een besluit dat de rapportage niet zonder menselijke tussenkomst mag worden verstrekt",
+  "gemeten_op": "2026-11-30"
+ },
+ "_openstaand": {
+  "landingspagina_degradeert_de_belofte": "Een knop met een actieve vlag belooft bij naam, bijvoorbeeld \"Vraag de batterijverkenning aan\". Hij landt op /energieadvies#aanvraag, en die pagina zet zijn kop en belofte op de propositie uit de parameter `p`. Voor een rapportagetype bestaat die propositie niet, dus staat er na de klik \"Vraag een energieadvies voor uw pand aan\". Dat belooft MINDER dan de knop en is dus niet misleidend, maar het is wel een naad. Wie de vlaggen op de pagina's toepast, sluit die eerst: of scripts/seo/lib/conversiepropositie.mjs en energieadvies.html krijgen een propositie per actief rapportagetype, of de actieve vlaggen gaan naar /aanvraag zodra de uitgifte daar gemeten is. Gemeten op 2026-11-30: PROPOSITIES kent vier sleutels (gebied, pand, netcongestie, oplossing) en geen enkel rapportagetype.",
+  "verblijfsobject_niet_gemeten": "Er is geen rapportage voor entiteit verblijfsobject gedraaid. Dat blokkeert vandaag niets, want geen pagina vraagt dat type, maar de appartementenrapportage kan niet aan zonder die meting."
+ },
+ "_terugvalproposities": {
+  "_toelichting": "De terugval is de BESTAANDE adviesaanvraag uit scripts/seo/lib/conversiepropositie.mjs. Dit bestand verzint er geen vijfde bij; het noemt alleen welke sleutel bij welke entiteit hoort.",
+  "gebied": "gebied",
+  "pand": "pand",
+  "verblijfsobject": "pand",
+  "portefeuille": "pand",
+  "overig": "oplossing",
+  "_netcongestie_wordt_niet_gebruikt": "PROPOSITIES.netcongestie draagt het label \"Vraag een netcongestie-analyse aan\". Dat is precies de belofte die het document weigert te doen: de netbeheerdermodule zet er een voorbehoud in dat zegt dat de landelijke congestiekaart niet is verwerkt. Deze engine gebruikt die propositie daarom niet, ook niet als terugval. De 22 pagina's die hem in cta_gewenst dragen, vallen terug op \"pand\". Dat is een AFWIJKING van de classificatie en staat hier zodat niemand hem per ongeluk ongedaan maakt."
+ },
+ "vlaggen": {
+  "gebiedsrapportage": {
+   "aan": true,
+   "reden": "Alle zeven modules staan in MODULES, de enige datavereiste is `gemeente` (AANVRAAGVELD, en de aanvraagreis vraagt het met zoveel woorden), geen enkele module hangt aan een geblokkeerde bron behalve de terugvalregel in netbeheerder, en de naam belooft geen congestiestatus. Gemeten: `--type gebied --gemeente Arnhem` levert GEREED met alle zeven modules GEREED, taalpoorten PASS, licentiepoort PASS.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "netbeheerder",
+    "kansen",
+    "subsidies",
+    "praktijkcases",
+    "vervolgstappen"
+   ],
+   "entiteit": "gebied",
+   "datavereisten": [
+    "gemeente"
+   ],
+   "cta_label": "Vraag de gebiedsrapportage aan",
+   "belofte": "U krijgt een rapportage over dit gebied uit openbare registers: wie hier de netbeheerder is, wat de data over dit gebied zegt, welke kansen daaruit volgen en welke subsidieregelingen er gelden.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "gebied"
+  },
+  "vastgoedenergieanalyse": {
+   "aan": true,
+   "reden": "Alle acht modules staan in MODULES en geen ervan wordt voor entiteit `pand` geweigerd. De vijf datavereisten zijn AANVRAAGVELDEN die de aanvraagreis alle vijf verzamelt. Gemeten: `--type bedrijfspand --adres \"Utrechtseweg 310 Arnhem\"` levert GEREED met gebouwkenmerken EN dak GEREED; deze acht modules zijn een deelverzameling daarvan.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "dak",
+    "kansen",
+    "subsidies",
+    "netbeheerder",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "vastgoedtype"
+   ],
+   "cta_label": "Vraag de vastgoedenergieanalyse aan",
+   "belofte": "Wij maken een rapportage over uw pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "zonpotentieel": {
+   "aan": true,
+   "reden": "De dakmodule is de kern van dit type en die werd in de gemeten pandrun GEREED — drie_d_bag en pvgis antwoordden beide. Geen van de zeven modules hangt aan een geblokkeerde bron. `pand_id` is een AANVRAAGVELD en de aanvraagreis stuurt het mee zodra de adreskeuze een pand heeft opgeleverd (aanvraag/aanvraag.js: `if (staat.pand_id) body.pand_id = staat.pand_id`).",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "dak",
+    "kansen",
+    "subsidies",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "pand_id"
+   ],
+   "cta_label": "Vraag de zonpotentieelrapportage aan",
+   "belofte": "Wij meten het dak van uw pand op uit de openbare 3D-basisregistratie en rekenen uit wat een installatie daar aan opbrengst zou geven. Zonder uw verbruik zegt die rapportage niets over uw rekening, en dat staat er ook in.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "laadpleinanalyse": {
+   "aan": true,
+   "reden": "Zes modules, alle zes in MODULES en alle zes GEREED in de gemeten pandrun. De datavereisten zijn vier adresvelden plus `doelstelling`, en dat laatste is een AANVRAAGVELD dat de aanvraagreis als vrij tekstveld uitvraagt.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "netbeheerder",
+    "kansen",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "doelstelling"
+   ],
+   "cta_label": "Vraag de laadpleinanalyse aan",
+   "belofte": "Wij kijken naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past en wat daarvoor nodig is.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "batterijverkenning": {
+   "aan": true,
+   "reden": "Zes modules, alle zes GEREED in de gemeten pandrun. De naam belooft een verkenning van opslag binnen de bestaande aansluiting en geen congestiestatus, dus de terugval in de netbeheerdermodule haalt de belofte niet weg.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "netbeheerder",
+    "kansen",
+    "subsidies",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "doelstelling"
+   ],
+   "cta_label": "Vraag de batterijverkenning aan",
+   "belofte": "Wij zetten op papier wat opslag bij uw pand en uw netbeheerder kan betekenen, welke kansen de data aanwijst en welke regelingen erbij horen. Wat een batterij u oplevert, hangt af van uw verbruiksprofiel; dat vragen wij pas als er iets te rekenen valt.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "ems-verkenning": {
+   "aan": true,
+   "reden": "Vijf modules, alle vijf GEREED in de gemeten pandrun. Energiemanagement gaat over sturen binnen de bestaande aansluiting; de ontbrekende congestiekaart raakt die belofte niet.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "netbeheerder",
+    "kansen",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "doelstelling"
+   ],
+   "cta_label": "Vraag de EMS-verkenning aan",
+   "belofte": "Wij zetten op papier wat energiemanagement binnen uw bestaande aansluiting kan doen, welke kansen de data over uw pand aanwijst en welke vervolgstap daarbij hoort.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "elektrificatieanalyse": {
+   "aan": true,
+   "reden": "Dezelfde vijf modules als de EMS-verkenning, alle vijf GEREED in de gemeten pandrun. De naam belooft een analyse van elektrificatie en niet een congestiestatus.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "netbeheerder",
+    "kansen",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "doelstelling"
+   ],
+   "cta_label": "Vraag de elektrificatieanalyse aan",
+   "belofte": "Wij zetten op papier wat elektrificatie bij uw pand vraagt: wie uw netbeheerder is, welke kansen de data aanwijst en welke stappen in welke volgorde horen.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "subsidieverkenning": {
+   "aan": true,
+   "reden": "Vijf modules, alle vijf GEREED in de gemeten pandrun. De subsidiemodule leest uit een bestand in de repository (rvo_subsidies, levert_uit_bestand) en hangt dus aan geen enkele geblokkeerde bron.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "subsidies",
+    "kansen",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "vastgoedtype"
+   ],
+   "cta_label": "Vraag de subsidieverkenning aan",
+   "belofte": "Wij zoeken uit welke regelingen er voor uw soort pand en uw locatie gelden, wat elke regeling vraagt en welke kansen de data over uw pand aanwijst. Een bedrag noemen wij niet voordat er iets te rekenen valt.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "vve-analyse": {
+   "aan": true,
+   "reden": "Acht modules, alle acht GEREED in de gemeten pandrun. `rol` is een AANVRAAGVELD en de aanvraagreis dwingt een rolkeuze af voordat hij verder laat gaan — vve_bestuurder staat in die lijst.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "dak",
+    "kansen",
+    "subsidies",
+    "netbeheerder",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "rol"
+   ],
+   "cta_label": "Vraag de VvE-analyse aan",
+   "belofte": "Wij maken een rapportage over het complex uit openbare registers: de gebouwkenmerken, het dak, de kansen die de data aanwijst en de regelingen die voor een VvE gelden. Wat van de VvE is en wat van een eigenaar, houden wij gescheiden.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand"
+  },
+  "collectieve-verkenning": {
+   "aan": true,
+   "reden": "Dezelfde zeven modules als de gebiedsrapportage, alle zeven GEREED in de gemeten gebiedsrun. De datavereisten zijn `gemeente` en `plaats`, beide AANVRAAGVELDEN die de aanvraagreis verzamelt.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "netbeheerder",
+    "kansen",
+    "subsidies",
+    "praktijkcases",
+    "vervolgstappen"
+   ],
+   "entiteit": "gebied",
+   "datavereisten": [
+    "gemeente",
+    "plaats"
+   ],
+   "cta_label": "Vraag de collectieve verkenning aan",
+   "belofte": "Wij kijken naar dit gebied als geheel: wie hier de netbeheerder is, welke kansen de data aanwijst wanneer meer partijen samen optrekken, en welke regelingen daarbij horen.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "gebied"
+  },
+  "netcongestieanalyse": {
+   "aan": true,
+   "reden": "AAN sinds 30 november 2026, en de grond daarvoor is een onderscheid dat hier eerder niet werd gemaakt.\n\nWAT ER FOUT WAS. Deze vlag stond uit met als reden dat PER_GEBRUIKSVORM.SEO_PAGINA op GEWEIGERD staat. Dat is een beperking op het HERPUBLICEREN van brongegevens op een openbare pagina, en die werd gebruikt om het AANBIEDEN van een dienst te verbieden. Dat zijn twee verschillende dingen. De kop van scripts/rapport/capaciteit/bron.mjs schrijft ze nu uit als A, B, C en D; deze vlag gaat over A en rust op D.\n\nWAT ER IS GEMETEN, want zonder dat mag een knop niets beloven. Voor Westblaak 100 Rotterdam (3012KM) levert de netbeheerdermodule GEREED met zes blokken en een tabel van vier rijen: afname op middenspanning transparant, afname op TenneT 150 kV ROOD met wachtrij, teruglevering op beide netvlakken transparant — met gebiedsnaam (Rotterdam Centrum, Station Rotterdam Centrum 150 kV) en meetdatum per netvlak (2026-10-30 en 2026-10-19). Daarnaast de transportcapaciteit en de wachtrij per netvlak, de geplande netuitbreidingen, het voorbehoud dat dit over het GEBIED gaat en niet over de aansluiting, en de herkomst met de vernieuwingsdatum.\n\nWAT ONVERKORT BLIJFT GELDEN. Op de OPENBARE pagina staat geen cijfer en geen status uit deze bron: SEO_PAGINA blijft GEWEIGERD en het woord `congestiestatus` blijft verboden in een knoptekst of paginabelofte. De knop noemt de DIENST en belooft geen uitkomst. En §11 van de opdracht blijft staan: een gebiedsstatus wordt nooit een uitspraak over een individuele aansluiting — dat staat met zoveel woorden in de belofte hierboven en in het document zelf.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "netbeheerder",
+    "kansen",
+    "praktijkcases",
+    "vervolgstappen"
+   ],
+   "entiteit": "pand",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "postcode",
+    "plaats",
+    "gemeente"
+   ],
+   "cta_label": "Vraag een netcongestieanalyse aan",
+   "belofte": "Wij zoeken op welk voedingsgebied bij uw adres hoort, welke netbeheerder daar zit, en wat daar in de Capaciteitskaart staat voor afname en voor teruglevering — apart, want dat zijn twee verschillende vragen. U krijgt de transportcapaciteit en de wachtrij per netvlak, de netuitbreidingen die er gepland staan, en de meetdatum van de bron. Over uw eigen aansluiting doen wij geen uitspraak: die hangt aan uw contract en niet aan het gebied.",
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand",
+   "fallback_toelichting": "NIET de propositie `netcongestie`, ook al staat die in cta_gewenst op deze 22 pagina's: haar label belooft dezelfde analyse. De terugval is het pandadvies, dat alleen belooft wat er binnen de bestaande aansluiting mogelijk is.",
+   "wat_de_vlag_omzet": "is omgezet. Zou KLANTRAPPORT ooit op GEWEIGERD komen, dan valt de BELOFTE weg en moet deze vlag terug naar false — het aanbieden blijft dan toegestaan, maar er is niets te leveren."
+  },
+  "bedrijventerreinrapportage": {
+   "aan": false,
+   "reden": "G2_CONTRACT en G3_REIS falen: de datavereisten noemen `terreinnaam` en de classificatie zet daar zelf \"(niet in AANVRAAGVELDEN)\" achter. Er is dus geen veld om een terrein mee aan te duiden. G5_BELOFTE faalt daarnaast: gemeten op 2026-11-30 levert `--type bedrijventerrein --gemeente Arnhem` GEREED met exact dezelfde negen modules als de gebiedsrun — geen terreinmodule, geen terreingrens, geen terreinbron. De bron ibis (IBIS Bedrijventerreinen) staat op NIET_GECONFIGUREERD met adapter null en voedt geen enkele module. Een rapportage die zich bedrijventerreinrapportage noemt maar een gebiedsrapportage met een andere omslag is, belooft een afbakening die er niet is.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "netbeheerder",
+    "kansen",
+    "praktijkcases",
+    "vervolgstappen"
+   ],
+   "entiteit": "gebied",
+   "datavereisten": [
+    "gemeente",
+    "terreinnaam (niet in AANVRAAGVELDEN)"
+   ],
+   "cta_label": null,
+   "belofte": null,
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "FAIL",
+    "G3_REIS": "FAIL",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "FAIL",
+    "G6_LEVERING": "PASS",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "gebied",
+   "wat_de_vlag_omzet": "een terreinbron met een afbakening (ibis of een gelijkwaardige) EN een veld in AANVRAAGVELDEN om een terrein mee aan te duiden",
+   "blokkade": {
+    "_toelichting": "WAAR DE WIJZIGING MOET LANDEN, met bestand en symbool, zodat deze vlag niet stil uit blijft staan nadat de belemmering is weggenomen. Gemeten op 2026-12-05 in deze werkboom: alle drie de posten staan er nog.",
+    "gemeten_op": "2026-12-05",
+    "posten": [
+     {
+      "wat": "`terreinnaam` als veld in AANVRAAGVELDEN",
+      "waar": "scripts/rapport/contracten.mjs · AANVRAAGVELDEN",
+      "gemeten": "AANVRAAGVELDEN draagt portefeuille_csv en portefeuille_naam en GEEN terreinnaam"
+     },
+     {
+      "wat": "een stap in de aanvraagreis die een terrein aanduidt",
+      "waar": "aanvraag/aanvraag.js",
+      "gemeten": "het woord terreinnaam komt in dat bestand alleen in commentaar voor"
+     },
+     {
+      "wat": "een terreinbron met een afbakening",
+      "waar": "scripts/rapport/integratiebeheer.mjs · BRONREGISTER.ibis",
+      "gemeten": "ibis staat op NIET_GECONFIGUREERD met adapter null en voedt geen module"
+     }
+    ]
+   }
+  },
+  "portefeuillescan": {
+   "aan": false,
+   "reden": "HERWOGEN OP 6 DECEMBER 2026, en de oude grond is vervallen. Die zei: de twee datavereisten staan wel in AANVRAAGVELDEN maar de aanvraagreis stuurt ze niet mee, en het keuzemenu kent portefeuille niet. GEMETEN NA DE PORTEFEUILLERONDE: aanvraag.js noemt portefeuille_csv tweemaal en portefeuille_naam eenmaal, corporatiebezit staat in TYPEN_GEBIED (verhuisd uit TYPEN_PAND, omdat een portefeuille een gemeente vraagt en geen straatadres), en api/test/portefeuille-aanvraag.test.mjs draait 23 van 23 — met een echte aanvraag MET lijst die een document oplevert, en een aanvraag ZONDER lijst die de vastgelegde vraag plus een ondertekende aanleverroute geeft. G3_REIS is daarmee gehaald. DE VLAG BLIJFT UIT, en dat is nu een PUBLICATIEBESLUIT en geen ontbrekende implementatie: paragraaf 5 van de activeringsopdracht vraagt GEFASEERDE publicatie waarbij iedere pagina zelfstandige informatiewaarde en een contextspecifieke commerciele vervolgstap heeft. Deze vlag zet een belofte op de publieke site aan; dat hoort in een publicatiebatch te worden gewogen en niet als bijwerking van een geslaagde toets.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "portefeuille",
+    "kansen",
+    "subsidies",
+    "vervolgstappen"
+   ],
+   "entiteit": "portefeuille",
+   "datavereisten": [
+    "portefeuille_naam",
+    "portefeuille_csv"
+   ],
+   "cta_label": null,
+   "belofte": null,
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "NIET_GEMETEN",
+    "G7_BEREIK": "PASS"
+   },
+   "fallback": "pand",
+   "wat_de_vlag_omzet": "een stap in de aanvraagreis waar iemand een objectlijst als TEKST aanlevert (portefeuille_csv), plus `portefeuille` in het keuzemenu voor vastgoedtype",
+   "blokkade": {
+    "_toelichting": "De VELDEN bestaan al — portefeuille_csv en portefeuille_naam staan in AANVRAAGVELDEN — dus hier ontbreekt uitsluitend de REIS. Gemeten op 2026-12-05: beide posten staan er nog.",
+    "gemeten_op": "2026-12-05",
+    "posten": [
+     {
+      "wat": "`portefeuille` in het keuzemenu voor vastgoedtype",
+      "waar": "aanvraag/aanvraag.js, en het contract in scripts/rapport/contracten.mjs · VASTGOEDTYPEN.portefeuille",
+      "gemeten": "VASTGOEDTYPEN.portefeuille draagt in_aanvraagreis: false, met de toelichting dat de resterende stap in aanvraag/aanvraag.js staat"
+     },
+     {
+      "wat": "een stap die een objectlijst als tekst verzamelt (portefeuille_csv)",
+      "waar": "aanvraag/aanvraag.js",
+      "gemeten": "de aanvraagbody draagt geen van beide portefeuillevelden"
+     }
+    ]
+   },
+   "_poorten_toelichting": "G6_LEVERING staat op NIET_GEMETEN en niet op FAIL: gemeten op 6 december 2026 komt de sleutel G6_LEVERING in geen enkel script van deze repository voor, dus is dit veld een OPGESCHREVEN oordeel en geen berekende poort. FAIL zou een meting suggereren die er niet is."
+  },
+  "appartementenrapportage": {
+   "aan": false,
+   "reden": "G7_BEREIK faalt: geen enkele van de 448 pagina's vraagt dit rapportagetype, dus er is geen conversieweg om aan te zetten. G6_LEVERING staat op NIET GEDRAAID — er is in deze sessie geen rapportage voor entiteit `verblijfsobject` opgeleverd, en zonder pagina die het vraagt is dat ook geen meting die iets bedient. De modules en de velden zijn wel in orde: alle zes modules staan in MODULES en `vbo_id` is een AANVRAAGVELD dat de aanvraagreis meestuurt na een adreskeuze.",
+   "modules": [
+    "samenvatting",
+    "locatieprofiel",
+    "gebouwkenmerken",
+    "kansen",
+    "subsidies",
+    "vervolgstappen"
+   ],
+   "entiteit": "verblijfsobject",
+   "datavereisten": [
+    "straat",
+    "huisnummer",
+    "toevoeging",
+    "postcode",
+    "plaats",
+    "vbo_id"
+   ],
+   "cta_label": null,
+   "belofte": null,
+   "poorten": {
+    "G1_MODULES": "PASS",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
+    "G4_BRON": "PASS",
+    "G5_BELOFTE": "PASS",
+    "G6_LEVERING": "NIET GEDRAAID",
+    "G7_BEREIK": "FAIL"
+   },
+   "fallback": "pand",
+   "wat_de_vlag_omzet": "een pagina die dit type vraagt, en daarna een gemeten rapportage voor entiteit verblijfsobject",
+   "blokkade": {
+    "_toelichting": "DE VOLGORDE IS HIER DE HELE ZAAK, en zij is andersom dan bij de twee andere uitstaande vlaggen: de modules en de velden zijn in orde, er is alleen geen VRAAG. Eerst een pagina die het type vraagt, dan een gemeten levering; een levering zonder pagina bedient niets en een pagina zonder levering belooft iets wat niet is gemeten. Gemeten op 2026-12-05: beide posten staan er nog.",
+    "gemeten_op": "2026-12-05",
+    "posten": [
+     {
+      "wat": "ten minste een pagina die `appartementenrapportage` in cta_gewenst draagt",
+      "waar": "data/seo/paginaclassificatie.json, geschreven door scripts/seo/classificeer.mjs",
+      "gemeten": "G7_BEREIK faalt: geen van de 448 pagina's vraagt dit type"
+     },
+     {
+      "wat": "een gemeten rapportage voor entiteit verblijfsobject",
+      "waar": "scripts/rapport/cli.mjs, en de uitslag hoort in `_gemeten_leveringen.verblijfsobject`",
+      "gemeten": "die post staat op NIET GEDRAAID — er was geen pagina om te bedienen, dus geen aanleiding voor netwerkverkeer"
+     }
+    ]
+   }
+  }
+ }
 }
