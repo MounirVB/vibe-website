@@ -258,6 +258,86 @@ describe('OPL-04 · directie-actielijst met elf velden per actie', () => {
       + 'verantwoording is niet te zien of de lijst minimaal is.');
   });
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     ELKE ACTIE MOET AANTOONBAAR NIET ZELF UITVOERBAAR ZIJN
+     --------------------------------------------------------------------------
+     De toets hierboven kijkt of het document ZEGT dat er iets is weggehaald, en
+     geeft in haar eigen toelichting toe dat zij niet meet wat er staat. De
+     afrondingsopdracht vraagt scherper: "De directie-actielijst bevat
+     uitsluitend handelingen die aantoonbaar niet zelfstandig uitgevoerd kunnen
+     worden."
+
+     DAT IS WEL TE METEN, langs de regel die §77 al eist: elke actie draagt een
+     `Benodigde toegang`. Precies twee soorten horen daar te staan, en zij zijn
+     beide buiten het bereik van deze boom:
+
+       EXTERNE TOEGANG   een sleutel, een pushrecht, een hostingomgeving, een
+                         bronhouder, een licentievoorwaarde — iets dat iemand
+                         anders moet verstrekken.
+       EEN BESLUIT       "geen technische toegang; dit is een besluit" — een
+                         prijs- of redactiekeuze die niet van toegang maar van
+                         bevoegdheid afhangt.
+
+     Een actie zonder zo'n regel, of met een regel die iets LOKAALS noemt, is
+     zelf uitvoerbaar en hoort niet op deze lijst. DRIETALLIG: een regel die in
+     geen van beide soorten valt is NIET VASTGESTELD en maakt deze toets rood —
+     niet omdat zij fout is, maar omdat zij niet te classificeren is en een
+     onclassificeerbare actie niet door iemand anders is uit te voeren.
+     ======================================================================== */
+  test('elke actie draagt een benodigde toegang die buiten deze boom ligt', () => {
+    const koppen = [...lijst.matchAll(/^## (A\d+)[^\n]*$/gm)].map((m) => ({
+      naam: m[1], index: m.index,
+    }));
+    assert.ok(koppen.length >= 5,
+      `${koppen.length} genummerde acties gevonden; §36 vraagt gecombineerde acties en dit is te `
+      + 'weinig om een lijst te zijn');
+
+    /* De twee soorten, elk met de woorden die hen aanwijzen. Deze lijsten staan
+       hier en niet in het document: een document dat zijn eigen keurwoorden
+       aanlevert, keurt zichzelf. */
+    const EXTERN = /sleutel|pushrecht|hostingomgeving|bronhouder|licentievoorwaarden|Railway|eigendom|contact met|DNS|abonnement|account/i;
+    const BESLUIT = /geen technische toegang/i;
+
+    const onclassificeerbaar = [];
+    const zonderRegel = [];
+    for (const [i, k] of koppen.entries()) {
+      const eind = i + 1 < koppen.length ? koppen[i + 1].index : lijst.length;
+      const blok = lijst.slice(k.index, eind);
+      const regel = /\*\*Benodigde toegang\.\*\*([\s\S]*?)(?:\n\n|$)/.exec(blok);
+      if (!regel) { zonderRegel.push(k.naam); continue; }
+      const tekst = regel[1];
+      if (!EXTERN.test(tekst) && !BESLUIT.test(tekst)) onclassificeerbaar.push(k.naam);
+    }
+
+    assert.deepEqual(zonderRegel, [],
+      `deze acties dragen geen "Benodigde toegang": ${zonderRegel.join(', ')}. Zonder die regel is `
+      + 'niet aantoonbaar dat de actie niet zelfstandig kon worden gedaan, en §77 eist haar.');
+    assert.deepEqual(onclassificeerbaar, [],
+      `de benodigde toegang van deze acties valt in geen van beide soorten: `
+      + `${onclassificeerbaar.join(', ')}. Dan is NIET VASTGESTELD of zij buiten deze boom ligt — `
+      + 'en een actie die niemand anders kan uitvoeren, hoort niet op een directielijst.');
+  });
+
+  test('en de spiegel: een verzonnen actie met een LOKALE toegang valt door', () => {
+    /* Zonder dit geval zou een patroon dat alles goedkeurt ook groen staan. De
+       tekst hieronder is met opzet een plausibele maar LOKALE handeling. */
+    const nep = [
+      '## A9 · Een lokale map aanmaken',
+      '',
+      '**Exacte reden.** Er moet een map bij.',
+      '',
+      '**Benodigde toegang.** Een terminal in deze werkboom.',
+      '',
+    ].join('\n');
+    const EXTERN = /sleutel|pushrecht|hostingomgeving|bronhouder|licentievoorwaarden|Railway|eigendom|contact met|DNS|abonnement|account/i;
+    const BESLUIT = /geen technische toegang/i;
+    const regel = /\*\*Benodigde toegang\.\*\*([\s\S]*?)(?:\n\n|$)/.exec(nep);
+    assert.ok(regel, 'de spiegel vindt haar eigen toegangsregel niet; dan meet zij niets');
+    assert.equal(EXTERN.test(regel[1]) || BESLUIT.test(regel[1]), false,
+      'een actie met een puur lokale toegang wordt toch goedgekeurd; dan keurt de toets hierboven '
+      + 'elke actie goed en meet zij niets');
+  });
+
   test('er is één centrale activeringsprocedure, en zij bestaat als script', () => {
     /* Het derde acceptatiecriterium. Een procedure die alleen als tekst
        bestaat, is niet te draaien. */
