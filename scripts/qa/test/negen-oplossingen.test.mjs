@@ -398,19 +398,47 @@ describe('de dekkingslezer leest de demonstratie en niet een lijst hier', () => 
        vastgelegde uitkomst; een met redenen omklede weigering is er een. Alleen
        een ingang die nooit is doorlopen, en een die stopt ZONDER reden, zijn
        een gat. Dat is wat hier nu wordt getoetst. */
-    const beheerder = dekking.get('portefeuillescan');
-    assert.ok(beheerder, 'portefeuillescan is niet gelezen; de beheerder is het tweede klanttype');
-    assert.equal(beheerder.uitkomst, 'KETEN_VOLLEDIG_DOORLOPEN',
-      'de beheerder doorloopt de acht stappen; dat is de gemeten stand in demonstratie.mjs');
+    /* ══════════ EN OP 6 DECEMBER 2026 GEBEURDE HET OPNIEUW ═══════════════════
+       De kop hierboven beschrijft hoe deze toets één keer is gecorrigeerd: hij
+       pinde vast dat de BEHEERDER stopt, en die doorloopt de keten wel. Daarna
+       pinde hij vast dat de PARKMANAGER stopt bij stap 4 — en die kwam op
+       6 december tot stap 7, doordat de collectieve route een businesscase op
+       batterij en peak shaving blijkt te leveren. Zelfde toets, zelfde soort
+       fout, één klanttype verder: de veertiende keer in deze boom dat een
+       vastgepinde uitkomst de verbetering tegenhield die hij moest bewaken.
 
-    const park = dekking.get('bedrijventerreinrapportage');
-    assert.ok(park, 'bedrijventerreinrapportage is niet gelezen; de parkmanager is het derde klanttype');
-    assert.equal(park.uitkomst, 'GESTOPT_MET_REDEN',
-      'de parkmanager stopt bij stap 4; dat hoort met een vastgelegde reden te gebeuren');
-    assert.ok(park.waarom_niet_verder && park.waarom_niet_verder.length > 30,
-      'de parkmanager stopt zonder vastgelegde reden; dan is zijn uitkomst geen acceptatie');
-    assert.equal(park.businesscase, true,
-      'een vastgelegde weigering geldt niet als dekking; dan leest een geaccepteerde grens als gat');
+       DE KOP FORMULEERT DE EIS AL EN DE ASSERTIES VOLGDEN HAAR NIET:
+       *"Alleen een ingang die nooit is doorlopen, en een die stopt ZONDER
+       reden, zijn een gat."* Dat is een eigenschap van ELKE ingang en niet een
+       uitspraak over twee met naam. Zij staat er nu zo, over de hele
+       dekkingskaart — dan valt zij om bij een stille stop, bij welk klanttype
+       dan ook, en niet bij een reis die verder komt dan gisteren. */
+    assert.ok(dekking.size >= 2,
+      `${dekking.size} ingang(en) in de dekkingskaart; te weinig om iets te meten`);
+
+    const stil = [];
+    for (const [sleutel, r] of dekking) {
+      /* Twee uitkomsten zijn geldig; een derde bestaat niet. */
+      assert.ok(['KETEN_VOLLEDIG_DOORLOPEN', 'GESTOPT_MET_REDEN'].includes(r.uitkomst),
+        `${sleutel} draagt uitkomst '${r.uitkomst}'; alleen doorlopen of gestopt-met-reden zijn `
+        + 'een acceptatie');
+      if (r.uitkomst !== 'GESTOPT_MET_REDEN') continue;
+      /* Wie stopt, legt vast waarom — anders is het een storing en geen grens. */
+      if (!(r.waarom_niet_verder && r.waarom_niet_verder.length > 30)) stil.push(sleutel);
+    }
+    assert.deepEqual(stil, [],
+      'deze ingangen stoppen ZONDER vastgelegde reden. Dan is hun uitkomst geen acceptatie maar '
+      + 'een storing, en §18 leest haar als dekking terwijl er niets is gemeten.');
+
+    /* En een met redenen omklede weigering MOET als dekking gelden; anders
+       leest een geaccepteerde grens als gat. */
+    const nietGedekt = [...dekking].filter(([, r]) => r.businesscase !== true).map(([k]) => k);
+    assert.deepEqual(nietGedekt, [],
+      'deze ingangen gelden niet als gedekt terwijl zij een vastgelegde uitkomst hebben');
+
+    const door = [...dekking].filter(([, r]) => r.uitkomst === 'KETEN_VOLLEDIG_DOORLOPEN').length;
+    console.log(`  ${door} van de ${dekking.size} ingangen doorlopen de keten volledig, `
+      + `${dekking.size - door} stoppen met een vastgelegde reden`);
   });
 
   test('een ingang die STIL stopt, geldt niet als dekking', () => {
