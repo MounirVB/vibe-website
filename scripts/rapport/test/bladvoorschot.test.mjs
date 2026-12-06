@@ -33,7 +33,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { bladenVoor } from '../render.mjs';
+import { bladenVoor, BLADVULLER_BUDGET_MM } from '../render.mjs';
 
 /** Een module met een gemeten hoogte en n blokken. */
 function mod(sleutel, blokken = 2) {
@@ -53,7 +53,14 @@ function gemetenVan(sleutel, totaal, blokhoogtes) {
   return uit;
 }
 
-const BUDGET = 239;   // BLADHOOGTE_MM (257) minus de speling (18)
+/* HET BUDGET KOMT UIT DE VULLER EN STAAT HIER NIET VASTGEPIND. Hier stond
+   `const BUDGET = 239`. Die 239 was de bladhoogte minus een RESERVE, en die
+   reserve is in deze repository een nagemeten grootheid: zodra zij op grond van
+   een meting verschuift, viel deze toets om op precies de verbetering die zij
+   moest bewaken — "de grens zit op BUDGET minus voorschot" werd gemeten tegen
+   een grens die niet meer bestond. De EIGENSCHAP is dat de grens op het budget
+   van de vuller min het voorschot ligt; het getal erachter is zijn zaak. */
+const BUDGET = BLADVULLER_BUDGET_MM;
 const VOORSCHOT = 50; // de banner (26) plus de leadalinea (24)
 
 describe('het voorschot telt mee bij de EERSTE module', () => {
@@ -103,7 +110,7 @@ describe('het voorschot telt mee bij de EERSTE module', () => {
   });
 
   test('de grens zit precies op BUDGET minus voorschot', () => {
-    const grens = BUDGET - VOORSCHOT; // 189
+    const grens = BUDGET - VOORSCHOT; // geen getal: wat de vuller er zelf van maakt
     const past = bladenVoor([mod('a', 3)], VOORSCHOT, gemetenVan('a', grens, [63, 63, 63]));
     assert.equal(past[0][0].blokken, null, `${grens} mm hoort er precies naast te passen`);
 

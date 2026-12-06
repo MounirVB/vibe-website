@@ -50,12 +50,18 @@
  */
 export const AANVULLENDE_MUTATIES = [
   /* ---- B08, heranker: de bladvulling ---------------------------------- */
+  /* OPNIEUW VERANKERD OP 6 DECEMBER 2026. De regel die deze mutatie treft is
+     dezelfde — de wacht die zegt "past er na de vaste delen geen enkel item,
+     dan heeft splitsen geen zin" — maar haar teruggave gaat sinds RPT-02 via
+     `heel()`, zodat een ongesplitst blok zijn gemeten itemhoogtes en zijn
+     vaste prijs meeneemt. De ankerwacht in mutatie-rekenkern.test.mjs meldde
+     dit meteen als 0 treffers; dat is precies waarvoor zij er is. */
   {
     id: 'B08', groep: 'belangrijk', bundels: ['rapport'],
     waarom: 'een lijstblok wordt nooit gesplitst en loopt dus over',
     bestand: 'scripts/rapport/render.mjs',
-    van: '  if (vast + (itemH[0] || 0) > ruimte) return [{ blok, hoogte: gemetenH }];',
-    naar: '  return [{ blok, hoogte: gemetenH }];',
+    van: '  if (vast + (itemH[0] || 0) > ruimte) return heel(vast);',
+    naar: '  return heel(vast);',
   },
 
   /* ---- Q01 vervangt B01: de taalpoorten --------------------------------- */

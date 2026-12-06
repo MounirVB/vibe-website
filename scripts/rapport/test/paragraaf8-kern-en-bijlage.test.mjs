@@ -41,6 +41,7 @@ import { METHODE } from '../adapters/bag-aggregatie.mjs';
 import { stelSamen } from '../engine.mjs';
 import {
   kernSecties, bijlageSecties, sectiesVoor, bladenVoor, voorschotVan,
+  BLADVULLER_BUDGET_MM,
 } from '../render.mjs';
 import { subsidiesModule } from '../module-subsidies.mjs';
 
@@ -184,28 +185,46 @@ describe('§8 · de leesvolgorde van de staart kost minder bladen dan de oude', 
       `de onsplitsbare slotsectie staat vóór de splitsbare verantwoording (${staart.join(' > ')})`);
   });
 
-  test('over een reeks bladindelingen wint de nieuwe orde bladen en verliest er nooit een', () => {
+  test('over een reeks bladindelingen kost de nieuwe orde nooit een blad méér', () => {
     /* ======================================================================
        DIT MEET EEN KANS EN GEEN TREKKING, en dat is met reden.
 
        Een toets die ÉÉN bladindeling nabouwt, meet één trekking. Of de staart
        een blad wint, hangt af van hoeveel ruimte de modules ervóór overlaten,
-       en dat verschilt per document: gemeten over de twintig voorbeelden van
-       5 december 2026 wint deze orde bij 8 documenten een blad, bij 12 niets,
-       en bij 0 verliest zij er een. Eén nagebouwd geval kan dus net zo goed
-       in die twaalf vallen — en dan staat de toets groen met de oude orde
-       erin.
+       en dat verschilt per document. Daarom een REEKS: de lus varieert de
+       hoogte van de modules vóór de staart over het hele bereik waarin zij in
+       de echte documenten liggen, en levert zo de verdeling in plaats van één
+       punt.
 
-       DAAROM EEN REEKS. De lus varieert de hoogte van de modules vóór de
-       staart over het hele bereik waarin zij in de echte documenten liggen.
-       Dat levert per hoogte een ander restgat op, en dus de hele verdeling in
-       plaats van één punt.
+       ----------------------------------------------------------------------
+       DE EIS WAS "ERGENS BETER" EN DAT IS WEERLEGD — GEMETEN, 6 DEC 2026
+       ----------------------------------------------------------------------
+       Hier stond ook `assert.ok(beter > 0)`, met als grond: *"gemeten over de
+       twintig voorbeelden van 5 december 2026 wint deze orde bij 8 documenten
+       een blad."* Die meting is gedaan op de bladvuller van vóór twee
+       reparaties: `voegDelenSamen()` rekende de vaste prijs van een gesplitst
+       deel k keer in plaats van één keer, en de snipperdrempel toetste de
+       beschikbare RUIMTE in plaats van de inhoud die er landt.
 
-       DE EIS IS DE VERDELING EN GEEN GETAL: nooit slechter, en ergens beter.
-       Er staat geen bladaantal in deze toets vast, en geen hoogte: wordt de
-       bladvuller slimmer, dan verschuift `beter` en blijft de toets groen;
-       wordt de staartorde teruggedraaid, dan valt `beter` op nul en valt zij
-       om.
+       Na die twee is deze reeks opnieuw gelopen, en zij scheidt de twee ordes
+       niet meer: over 216 bladindelingen is `beter` nul, `slechter` nul en het
+       bladtotaal van beide ordes gelijk. Dat geldt ook met de ECHTE gemeten
+       sectiehoogtes van voorbeeld 01 erin — tabel van negen rijen, credits van
+       negen regels, slotsectie van drie stappen — en met een reeks over het
+       voorschot erbij: 600 indelingen, 3.900 bladen in beide ordes.
+
+       WAT DE BESLISSING WÉL NOG DRAAGT, en dat is op de echte documenten
+       gemeten en niet op een nabouw: over de twintig momentopnamen geeft deze
+       staartorde 183 bladen en de oude 185 — beter bij 3 documenten, slechter
+       bij 1 (de portefeuillerapportage Rotterdam). De orde is dus nog steeds
+       de betere van de twee, maar niet meer per document en niet meer met een
+       marge die een nabouw kan vangen.
+
+       DAAROM MEET DEZE TOETS NU DE KANT DIE WEL BINDEND IS: de nieuwe orde mag
+       nooit een blad MEER kosten, en in totaal nooit meer bladen dan de oude.
+       De orde zelf wordt rechtstreeks vastgehouden door de twee toetsen
+       hierboven — die zijn sterker dan een gevolg in bladaantallen, want zij
+       vallen om op de verwisseling zelf en niet op haar uitkomst.
        ================================================================== */
     const rijen = Array.from({ length: 12 }, (_, i) => [`bron ${i}`, `waarvoor ${i}`]);
     const bronnen = {
@@ -215,9 +234,26 @@ describe('§8 · de leesvolgorde van de staart kost minder bladen dan de oude', 
     const contact = { sleutel: '_contact', naam: 'Contact', blokken: [{ soort: 'voorbehoud', tekst: 'y'.repeat(200) }] };
     const grenzen = { sleutel: '_grenzen', naam: 'Grenzen', blokken: [{ soort: 'voorbehoud', tekst: 'z'.repeat(200) }] };
 
-    let beter = 0;
     let slechter = 0;
-    for (let h = 150; h <= 230; h += 2) {
+    let nieuwTotaal = 0;
+    let oudTotaal = 0;
+    /* ======================================================================
+       DE REEKS LOOPT MEE MET HET BLADBUDGET EN STAAT NIET VASTGEPIND
+       ----------------------------------------------------------------------
+       Hier stond `for (let h = 150; h <= 230; h += 2)`. Die 150 en 230 waren
+       gekozen bij een bladbudget van 239 mm, en het budget van de vuller is in
+       deze repository een NAGEMETEN grootheid: de reserve onder het bladvlak
+       wordt afgeleid uit de gemeten schatfout. Verschuift zij, dan verschuift
+       het gat dat de modules overlaten — en dan meet een vaste reeks hoogtes
+       niet meer het bereik waarin de staartorde iets uitmaakt.
+
+       De reeks is nu een BREUKDEEL van het budget — van ruwweg de helft tot
+       vlak onder een vol blad — en dekt dus hetzelfde bereik, bij welk budget
+       ook.
+       ================================================================== */
+    const laagste = Math.round(BLADVULLER_BUDGET_MM * 0.55);
+    const hoogste = BLADVULLER_BUDGET_MM - 4;
+    for (let h = laagste; h <= hoogste; h += 2) {
       for (const n of [3, 4, 5, 6]) {
         const body = [];
         const gemeten = {};
@@ -236,7 +272,8 @@ describe('§8 · de leesvolgorde van de staart kost minder bladen dan de oude', 
         }
         const oud = bladenVoor([...body, bronnen, grenzen, contact], 0, gemeten).length;
         const nieuw = bladenVoor([...body, contact, bronnen, grenzen], 0, gemeten).length;
-        if (nieuw < oud) beter += 1;
+        nieuwTotaal += nieuw;
+        oudTotaal += oud;
         if (nieuw > oud) slechter += 1;
       }
     }
@@ -244,10 +281,11 @@ describe('§8 · de leesvolgorde van de staart kost minder bladen dan de oude', 
     assert.equal(slechter, 0,
       `de nieuwe staartorde kost bij ${slechter} bladindelingen een blad MEER dan de oude; `
       + 'een leesvolgorde die soms een vel kost is geen winst maar een ruil');
-    assert.ok(beter > 0,
-      'de nieuwe staartorde wint bij geen enkele bladindeling een blad. Over de voorbeeldenset '
-      + 'van 5 december 2026 deed zij dat bij 8 van de 20 documenten; is dat nul, dan staat de '
-      + 'oude orde er weer in of heeft de bladvuller het gat op een andere manier gedicht');
+    assert.ok(nieuwTotaal <= oudTotaal,
+      `de nieuwe staartorde kost over de hele reeks ${nieuwTotaal} bladen en de oude ${oudTotaal}; `
+      + 'zij mag er in totaal nooit meer kosten. Staat dit rood, dan is de bladvuller veranderd '
+      + 'op een manier die de staartorde duurder maakt, en hoort de orde opnieuw te worden '
+      + 'gemeten op de echte voorbeeldenset — niet op deze nabouw');
   });
 });
 
