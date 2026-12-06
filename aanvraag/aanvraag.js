@@ -982,6 +982,58 @@
         melding('#contact-melding', (uit.body && uit.body.fout) || 'Er ontbreekt iets in uw aanvraag.', 'fout', 'invoer');
         return;
       }
+      /* ======================================================================
+         413 · HET LICHAAM IS TE GROOT — EN DEZE PAGINA GOOIDE DE REDEN WEG
+         ----------------------------------------------------------------------
+         DE AFSPRAAK STOND AL IN DEZE PAGINA. Bij het objectlijstveld staat met
+         zoveel woorden dat de maat hier NIET wordt gekeurd, omdat *"de
+         weigering dáár de maat, de grens én de weg die wél werkt draagt"*. Die
+         afspraak was maar half nagekomen: er was geen tak voor 413, dus viel
+         het antwoord door naar de laatste regel hieronder.
+
+         GEMETEN IN DE ECHTE REIS, 7 december 2026, Chrome op /aanvraag/ met
+         type Corporatiebezit en een geplakte objectlijst van 7.384 bytes: de
+         bezoeker kreeg *"Er ging iets mis. Probeert u het nog eens, of belt u
+         ons."* — terwijl de server in hetzelfde antwoord letterlijk schreef
+         hoe het wél kon: "Vraagt u de rapportage aan zonder lijst en levert u
+         hem daarna aan via de ondertekende documentroute die u bij uw aanvraag
+         krijgt." Een beheerder met vierhonderd woningen werd zo naar de
+         telefoon gestuurd voor iets wat hij zelf in twee stappen kon doen.
+
+         TWEE GEVALLEN, EN BEIDE ZIJN GEMETEN. Welke van de twee het is, zegt
+         het antwoord zelf met `veld` — niet deze pagina door te raden.
+
+           MET `veld`   de route zelf weigerde, boven `MAX_OBJECTLIJST_IN_
+                        AANVRAAG`. Haar zin noemt de maat, de grens en de
+                        andere weg; dan is die zin de beste die wij kunnen
+                        tonen en verzinnen wij er geen eigen tekst naast.
+                        Gemeten: een lijst van 7.174 bytes.
+           ZONDER `veld` de JSON-ontleder weigerde vóór de route, dus is er
+                        geen vindplaats en geen reden. Gemeten op twee manieren
+                        bereikbaar: een lijst van 7.979 bytes, en — zónder
+                        lijst — een doelstelling van 9.000 tekens.
+
+         WAT WIJ IN HET TWEEDE GEVAL ZEGGEN, RUST OP WAT DEZE PAGINA WEET en
+         niet op een gok: `body.portefeuille_csv` zit hier in de hand, dus is
+         het geen aanname dat er een lijst mee ging. Zonder lijst noemen wij de
+         toelichting, het enige veld van dit formulier dat zo groot kan worden
+         — de rest is begrensd of een adresveld. Een oorzaak die wij niet
+         hebben gemeten, noemen wij niet.
+         ==================================================================== */
+      if (uit.status === 413) {
+        if (uit.body && uit.body.veld && uit.body.fout) {
+          melding('#contact-melding', uit.body.fout, 'fout', 'invoer');
+          return;
+        }
+        melding('#contact-melding', body.portefeuille_csv
+          ? 'Uw aanvraag is te groot om in één keer te versturen. Haalt u de objectlijst hier '
+            + 'weg en vraagt u de rapportage zonder lijst aan; u krijgt bij uw aanvraag een '
+            + 'beveiligde link waarmee u de lijst daarna kunt aanleveren.'
+          : 'Uw aanvraag is te groot om te versturen. Maakt u uw toelichting korter; het '
+            + 'gesprek erover voeren wij liever met u.',
+        'fout', 'invoer');
+        return;
+      }
       /* Een 404, een mislukt transport of een antwoord dat geen JSON is, is
          een storing van ons en geen "er ging iets mis" dat de bezoeker laat
          raden of hij zelf iets verkeerd deed. */
