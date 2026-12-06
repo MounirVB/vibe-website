@@ -17,7 +17,7 @@
             --houd laat de tijdelijke mappen staan om in te kijken.
    ============================================================================ */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -30,24 +30,84 @@ const HOUD = process.argv.includes('--houd');
    achter: geen enkele poort leest een mp4 of een webp uit. */
 const NODIG = ['data', 'scripts', 'docs', 'vibe', 'img', 'assets', 'api', 'intelligence'];
 
-function versKopie(naam) {
+/* ============================================================================
+   DE KOPIE MISTE TWEE MAPPEN, EN DAARDOOR WAS ZIJ GEEN KOPIE
+   ----------------------------------------------------------------------------
+   Hier stond een GEPINDE lijst geneste mappen: `['regios', 'kennis',
+   'sectoren', 'toepassingen']`. Die lijst was ooit volledig en is dat niet meer
+   gebleven. Gemeten op een schone kopie van ce1512b0, met `node audit.mjs` erin:
+
+     poort  7  FAIL  405 dode links naar '/aanvraag?van=…'
+     poort 13  FAIL  aanvraag.html ontbreekt terwijl een conversiepropositie
+                     ernaar wijst [NIEUW — blokkeert]
+     EINDOORDEEL POORT = FAIL (2 verplichte poorten)
+
+   terwijl dezelfde audit in de ECHTE boom 20 van 20 op PASS zet en exit 0
+   geeft. `aanvraag/index.html` en `beheer/` staan in git maar niet in de
+   gepinde lijst, dus bestonden ze in geen enkele kopie. Twee gevolgen, en het
+   tweede is het ergste:
+
+     1. poort 7 en 13 stonden in élke kopie al rood — om een reden die geen
+        enkel scenario injecteert. Een scenario voor poort 7 was daarmee een
+        sonde die niet onwaar kon worden.
+     2. het EINDOORDEEL stond in élke kopie al op FAIL, dus de tweede en derde
+        eis van `poortFaalt()` (eindoordeel FAIL, exit ≠ 0) waren gratis.
+
+   DE LIJST WORDT NU UIT DE BRON AFGELEID. Welke mappen webbestanden dragen
+   staat in `git ls-files` en niet in dit bestand; wie morgen een map toevoegt
+   hoeft hier niets bij te werken. `uitvoer/` blijft er met opzet BUITEN: dat is
+   58 MB gegenereerd rapportmateriaal dat in `UITGESLOTEN_MAPPEN` van
+   classificeer.mjs staat en door geen enkele poort wordt gelezen — nagemeten
+   met grep op 'uitvoer' in audit.mjs, bouw-routes.mjs, genereer.mjs en
+   sitemap.mjs: nul leesplekken. Eenentwintig keer 58 MB kopiëren voor nul
+   meting is duurder dan de meting waard is, en dat is hier de enige reden.
+   ========================================================================== */
+const NIET_NODIG = ['uitvoer'];
+const WEBBESTAND = /\.(html|txt|xml|json|css|js)$/;
+
+/** Elk door git gevolgd bestand in de wortel, als padenlijst. */
+function gevolgdeBestanden() {
+  return execFileSync('git', ['-C', wortel, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    .split('\0')
+    .filter(Boolean);
+}
+
+/**
+ * De geneste mappen die webbestanden dragen en nog niet via NODIG meekomen.
+ * Afgeleid uit git, niet uit het hoofd.
+ */
+export function genesteWebmappen(bestanden) {
+  const uit = new Set();
+  for (const f of bestanden) {
+    const i = f.indexOf('/');
+    if (i < 0) continue;
+    const top = f.slice(0, i);
+    if (NODIG.includes(top) || NIET_NODIG.includes(top)) continue;
+    if (!WEBBESTAND.test(f)) continue;
+    uit.add(top);
+  }
+  return [...uit].sort();
+}
+
+export function versKopie(naam) {
   const map = mkdtempSync(join(tmpdir(), `vibe-vijandig-${naam}-`));
   for (const d of NODIG) {
     const bron = resolve(wortel, d);
     if (existsSync(bron)) cpSync(bron, join(map, d), { recursive: true });
   }
+  const bestanden = gevolgdeBestanden();
   /* De HTML in de wortel: nodig voor herstel-bestaand, stubdetectie en de
      duplicaat- en linkpoorten. */
-  for (const f of execFileSync('git', ['-C', wortel, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    .split('\0')
-    .filter(Boolean)) {
+  for (const f of bestanden) {
     if (f.includes('/')) continue;
-    if (!/\.(html|txt|xml|json|css|js)$/.test(f)) continue;
+    if (!WEBBESTAND.test(f)) continue;
     const bron = resolve(wortel, f);
     if (existsSync(bron)) cpSync(bron, join(map, f));
   }
-  /* De geneste gegenereerde HTML. */
-  for (const d of ['regios', 'kennis', 'sectoren', 'toepassingen']) {
+  /* De geneste gegenereerde HTML, en de met de hand geschreven mappen die
+     poort 7 en 13 nodig hebben. Hele map, want een scenario mag ook een
+     ongevolgd gegenereerd bestand aantreffen. */
+  for (const d of genesteWebmappen(bestanden)) {
     const bron = resolve(wortel, d);
     if (existsSync(bron)) cpSync(bron, join(map, d), { recursive: true });
   }
@@ -80,7 +140,7 @@ function draai(map, script, env = {}) {
 }
 
 /** Draait de hele keten offline en geeft de auditbevinding terug. */
-function ketenEnAudit(map) {
+export function ketenEnAudit(map) {
   draai(map, 'bouw-routes.mjs');
   draai(map, 'genereer.mjs');
   draai(map, 'sitemap.mjs');
@@ -101,9 +161,42 @@ function ketenEnAudit(map) {
    Een vijandig scenario is daarom pas geslaagd als DRIE dingen kloppen:
    de rij van poort n staat op FAIL, het EINDOORDEEL is FAIL, en de exitcode
    is niet nul. Dat is wat CI werkelijk afgaat. */
-function poortFaalt(r, n) {
+/* ============================================================================
+   EN EEN VIERDE EIS, DIE ER NIET WAS: DAT ER IETS IS GEMETEN
+   ----------------------------------------------------------------------------
+   Deze functie kende twee uitkomsten — de poort faalde, of hij "bleef GROEN
+   terwijl het defect erin zat". Die tweede formulering is een OORDEEL OVER
+   POORT N, en zij werd ook afgegeven als audit.mjs helemaal niets had gedaan.
+
+   GEMETEN OP ce1512b0: audit.mjs droeg een argv-grendel die
+   `resolve(process.argv[1])` vergeleek met `fileURLToPath(import.meta.url)`.
+   In een `mkdtempSync(tmpdir())`-map lopen die twee op macOS uiteen (`/var` is
+   een symlink naar `/private/var`), dus draaide geen enkele poort, kwam er geen
+   tabel, en gaf het script exit 0. Zeventien scenario's meldden toen "poort N
+   bleef GROEN" — zeventien onware gebreken over zeventien poorten die niet
+   eens zijn aangeroepen. Dat kost meer dan een gemiste bevinding: het stuurt
+   het werk naar de verkeerde laag.
+
+   Daarom eerst de vraag of er een TABEL is. Is die er niet, dan is de uitkomst
+   NIET GEMETEN en wordt er geen woord over poort n gezegd.
+   ========================================================================== */
+export function heeftPoorttabel(uit) {
+  return /^VIBE ENERGY — SEO\/GEO-POORT$/m.test(uit) && /^EINDOORDEEL POORT = /m.test(uit);
+}
+
+export function poortFaalt(r, n) {
   const uit = typeof r === 'string' ? r : r.uit;
   const code = typeof r === 'string' ? null : r.code;
+  if (!heeftPoorttabel(uit)) {
+    return {
+      ok: false,
+      gemeten: false,
+      waarom:
+        `NIET GEMETEN — audit.mjs leverde geen poorttabel (exit ${code ?? '?'}). Er is dus niets bekend over `
+        + `poort ${n}; dit zegt iets over de keten in de kopie en niet over de poort. `
+        + `Eerste regels: ${String(uit).trim().split('\n').slice(0, 3).join(' | ') || '(geen uitvoer)'}`,
+    };
+  }
   const rijFaalt = new RegExp(`^\\s*${n}\\s+\\S.*\\sFAIL\\s`, 'm').test(uit);
   const eindFaalt = /EINDOORDEEL POORT = FAIL/.test(uit);
   const codeFaalt = code === null ? null : code !== 0;
@@ -140,16 +233,26 @@ function poortFaalt(r, n) {
    noemden een product dat in geen register stond, en één noemde een
    geregistreerd product op een contextvrije bestemming.
 
-   WAAROM POORT 19 HIER GEEN EIGEN SCENARIO HEEFT, en dat is een meting en geen
-   nalatigheid. `ketenEnAudit()` en het `naKeten`-pad draaien bouw-routes,
-   genereer en sitemap — en NIET stap 9 van scripts/seo/bouw.mjs, de
-   conversie-integratie. Zonder die stap draagt elke nationale pagina de
-   terugvalknop uit haar inhoudsbestand, en die wijst naar het historische
-   /contact zonder parameters. Poort 19 staat in deze kopieën dus al rood om
-   een ANDERE reden dan het scenario zou injecteren, en dan bewijst het
-   scenario niets over de labelregel. De drie regels van poort 19 worden
-   daarom getoetst in scripts/seo/test/commerciele-intentie.test.mjs, met
-   fixtures in plaats van een halve keten. */
+   WAAROM POORT 19 HIER GEEN EIGEN SCENARIO HEEFT: hij wordt met fixtures
+   getoetst in scripts/seo/test/commerciele-intentie.test.mjs, in plaats van met
+   een halve keten.
+
+   HIER STOND EEN REDEN DIE NIET KLOPT, en zij is op 2026-12-07 nagemeten en
+   weerlegd. Er stond: "`ketenEnAudit()` draait niet stap 9 van bouw.mjs, de
+   conversie-integratie, dus staat poort 19 in deze kopieën al rood om een
+   andere reden." Het eerste deel is waar — de keten hier draait bouw-routes,
+   genereer en sitemap en niet stap 9 — maar de gevolgtrekking is onjuist.
+   GEMETEN in een schone kopie: poort 19 staat op PASS met '418 belofteknoppen
+   getoetst · 0 blokkerend', en de nulmeting hieronder eist dat ook, want alle
+   20 poorten staan er groen.
+
+   DE OORZAAK, en die is zelf een bevinding: poort 19 leest
+   `data/seo/paginaclassificatie.json` en niet de HTML. Dat bestand staat in
+   git in zijn geïntegreerde vorm, dus de kopie draagt de knoppen van ná stap 9
+   ook als de pagina's op schijf van vóór stap 9 zijn. Poort 19 kan het verschil
+   dus niet zien. Dat is een grens van die poort en geen reden om hier geen
+   scenario te hebben; hij is doorgegeven als bevinding en niet in deze ronde
+   gewijzigd, want een poort van HTML laten lezen is een andere opdracht. */
 /* ══════════════════════════════════════════════════════════════════════════════
    19 → 20 OP 6 DECEMBER 2026, EN DE REDEN HOORT HIER TE STAAN
    ------------------------------------------------------------------------------
@@ -172,7 +275,7 @@ function poortFaalt(r, n) {
    zij precies datgene niet meer kunnen zien. Wie haar bijwerkt, hoort dus de
    REDEN erbij te zetten — zoals hier — en niet alleen het getal.
    ════════════════════════════════════════════════════════════════════════════ */
-const POORTINVENTARIS = 20;
+export const POORTINVENTARIS = 20;
 
 /** Een willekeurig script in de kopie draaien, met de exitcode erbij. */
 function draaiScript(map, pad, env = {}) {
@@ -240,7 +343,7 @@ function eenPendingGemeente(map) {
 }
 
 /* ========================================================== de scenario's */
-const SCENARIOS = [
+export const SCENARIOS = [
   {
     naam: 'PENDING-route krijgt stiekem een bestand',
     waarom:
@@ -686,45 +789,102 @@ const SCENARIOS = [
   {
     naam: 'nog een pagina krijgt hetzelfde titelskelet',
     waarom:
-      'Poort 12 toetst string-identiteit, dus een sjabloon met een plaatsnaamslot haalt hem altijd. Gemeten: na ' +
-      'normalisatie van de plaatsnaam delen 339 van de 431 pagina\'s een titelskelet. Poort 18 houdt dat getal als ' +
-      'ratel vast. Dit scenario duwt er een bij en eist dat de ratel klikt.',
+      'Poort 12 toetst string-identiteit, dus een sjabloon met een plaatsnaamslot haalt hem altijd: ' +
+      '"Batterijopslag Vught" is niet gelijk aan "Batterijopslag Waalre". Poort 18 normaliseert de plaatsnaam weg ' +
+      'en houdt de grootste skeletgroep als ratel vast. Gemeten op 2026-12-07 in een schone kopie van ce1512b0: ' +
+      '118 titelskeletten op 436 pagina\'s, grootste groep 54, erkende stand 54. Dit scenario duwt er één bij en ' +
+      'eist dat de ratel klikt.',
     poort: 18,
     naKeten: true,
     breek(map) {
-      /* Twee eisen aan het doelwit, en ze botsen bijna:
-         - het SKELET moet gelijk worden aan de dominante groep, anders klikt
-           de ratel niet;
-         - de STRING moet uniek blijven, anders vuurt poort 12 (string-
-           identiteit) en bewijst dit scenario niets over poort 18.
+      /* ======================================================================
+         DIT SCENARIO PINDE DE TITEL DIE HET DOMINANTE SKELET ÉÉN RELEASE LANG
+         WAS, EN WAS DAARNA STIL NUTTELOOS
+         ----------------------------------------------------------------------
+         Hier stond letterlijk `'Zakelijke energie in ' + ongebruikt.naam +
+         ' | Vibe Energy'`. Dat WAS het dominante skelet toen dit scenario werd
+         geschreven; nagemeten in de git-historie:
 
-         Daarom een pagina van een ANDER soort dan gemeente/provincie — die
-         dragen het dominante skelet al, en dan verandert de mutatie niets
-         (gemeten: 'de <title> is niet gevonden' omdat was === wordt) — met de
-         naam van een gemeente die NIET is gepubliceerd. Die naam staat dus in
-         geen enkele andere titel. */
+           ccb8fcfc  regios/drenthe/assen.html
+                     <title>Zakelijke energie in Assen | Vibe Energy</title>
+           ce1512b0  regios/drenthe/assen.html
+                     <title>Zakelijke energie voor handel in Assen | Vibe Energy</title>
+
+         De gemeentepagina's kregen een eigen titel per bedrijfstak, en vanaf
+         dat moment vormde de gepinde zin een EIGEN skelet van één lid in plaats
+         van de dominante groep te laten groeien. De ratel klikte dus niet en
+         poort 18 bleef — terecht — groen. Gemeten uitslag vóór deze reparatie:
+         'poort 18 bleef GROEN terwijl het defect erin zat'.
+
+         DE INVARIANT IS ONGEWIJZIGD: één pagina extra met het DOMINANTE
+         titelskelet moet poort 18 rood maken. Alleen de herkomst van dat skelet
+         verandert: hij komt nu uit de MEETWAARDE van poort 18 zelf — de
+         adviesregels `N× titelskelet '…'` in de audituitvoer van de schone
+         keten — in plaats van uit een literal in dit bestand. Een tweede
+         implementatie van `skelet()` zou hier de verkeerde reparatie zijn: dan
+         meet dit scenario zijn eigen normalisatie en niet die van de poort.
+         ====================================================================== */
+      const a0 = draai(map, 'audit.mjs');
+      if (!heeftPoorttabel(a0.uit)) {
+        throw new Error(`audit.mjs leverde geen poorttabel (exit ${a0.code}); het dominante skelet is niet te meten`);
+      }
+      const skeletten = [...a0.uit.matchAll(/^\s*\[advies\] (\d+)× titelskelet '(.+)'\s*$/gm)].map((m) => ({
+        n: Number(m[1]),
+        skelet: m[2],
+      }));
+      if (!skeletten.length) {
+        throw new Error('poort 18 noemt geen titelskeletten in zijn adviesregels; is zijn uitvoer gewijzigd?');
+      }
+      const dominant = skeletten.reduce((a, b) => (b.n > a.n ? b : a));
+      if (!dominant.skelet.includes('«plaats»')) {
+        throw new Error(`het dominante titelskelet '${dominant.skelet}' heeft geen «plaats»-slot om te vullen`);
+      }
+
+      /* Een gemeente die NIET is gepubliceerd: haar naam staat in geen enkele
+         andere titel, dus blijft de STRING uniek en vuurt poort 12 niet. Namen
+         korter dan vier tekens laat `skelet()` met opzet staan — die zouden
+         niet naar «plaats» normaliseren en dan meet dit scenario niets. */
       const reg = lees(map, 'data', 'seo', 'routes.json');
-      const doelwit = reg.routes.find(
-        (r) => r.staat === 'INDEX' && ['kennis', 'toepassing', 'sector'].includes(r.subsoort)
-      );
-      if (!doelwit) throw new Error('geen kennis-, toepassing- of sectorpagina op INDEX; scenario niet uitvoerbaar');
-
       const geo = lees(map, 'data', 'geo', 'gemeenten.json');
       const gepubliceerd = new Set(
         reg.routes.filter((r) => r.subsoort === 'gemeente' && r.staat === 'INDEX').map((r) => r.gemeentecode)
       );
-      const ongebruikt = geo.gemeenten.find((g) => !gepubliceerd.has(g.gemeentecode));
-      if (!ongebruikt) throw new Error('alle gemeenten zijn gepubliceerd; geen ongebruikte plaatsnaam beschikbaar');
-
-      const doel = resolve(map, doelwit.route + '.html');
-      if (!existsSync(doel)) throw new Error(doelwit.route + '.html is niet gegenereerd; scenario niet uitvoerbaar');
-      const was = readFileSync(doel, 'utf8');
-      const wordt = was.replace(
-        /<title>[^<]*<\/title>/,
-        '<title>Zakelijke energie in ' + ongebruikt.naam + ' | Vibe Energy</title>'
+      const ongebruikt = geo.gemeenten.find(
+        (g) => !gepubliceerd.has(g.gemeentecode) && String(g.naam).length >= 4 && !/\d/.test(g.naam)
       );
+      if (!ongebruikt) throw new Error('geen ongebruikte plaatsnaam van vier tekens of meer beschikbaar');
+
+      const nieuweTitel = dominant.skelet
+        .split('«plaats»').join(ongebruikt.naam)
+        .split('«getal»').join('7');
+
+      /* Het doelwit mag het dominante skelet nog NIET dragen, anders verandert
+         de mutatie de grootste groep niet en bewijst zij niets. Dat is een
+         premisse en geen aanname: hij wordt hier per kandidaat gemeten. */
+      const alsPatroon = new RegExp(
+        '^' + dominant.skelet.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          .split('«plaats»').join('.+')
+          .split('«getal»').join('[\\d.,]+') + '$'
+      );
+      let doelwit = null;
+      for (const r of reg.routes) {
+        if (r.staat !== 'INDEX' || !['kennis', 'toepassing', 'sector'].includes(r.subsoort)) continue;
+        const pad = resolve(map, r.route + '.html');
+        if (!existsSync(pad)) continue;
+        const titel = ((readFileSync(pad, 'utf8').match(/<title>([^<]*)<\/title>/) || [])[1] || '')
+          .toLowerCase().replace(/\s+/g, ' ').trim();
+        if (!titel || alsPatroon.test(titel)) continue;
+        doelwit = { route: r.route, pad };
+        break;
+      }
+      if (!doelwit) {
+        throw new Error('geen kennis-, toepassing- of sectorpagina die het dominante titelskelet nog niet draagt');
+      }
+
+      const was = readFileSync(doelwit.pad, 'utf8');
+      const wordt = was.replace(/<title>[^<]*<\/title>/, `<title>${nieuweTitel}</title>`);
       if (wordt === was) throw new Error('de <title> van ' + doelwit.route + ' is niet gevonden of al identiek');
-      writeFileSync(doel, wordt);
+      writeFileSync(doelwit.pad, wordt);
     }
   },
 
@@ -757,29 +917,62 @@ const SCENARIOS = [
 /* De poortinventaris van audit.mjs toetsen vóór de scenario's draaien: een
    verdwenen of niet-verplichte poort is een verzwakking van de keten en
    hoort niet stil te gebeuren. */
-{
+export function poortinventaris() {
   const s = readFileSync(resolve(wortel, 'scripts', 'seo', 'audit.mjs'), 'utf8');
   /* `(?:[^'\\]|\\.)+` en niet `[^']+`: drie poortnamen dragen een ontsnapte
      apostrof ("Weespagina\'s"), en daar stopte een naïeve klasse. Gemeten:
      die regex vond 13 van de 16 poorten en deze toets riep vals alarm. */
   const decl = [...s.matchAll(/^poort\('((?:[^'\\]|\\.)+)',\s*(true|false),/gm)].map((m) => ({ naam: m[1], verplicht: m[2] === 'true' }));
   const nietVerplicht = decl.filter((d) => !d.verplicht);
+  const klachten = [];
   if (decl.length !== POORTINVENTARIS || nietVerplicht.length) {
-    console.log('VIJANDIGE QA = FAIL  (poortinventaris)');
-    console.log(`  verwacht ${POORTINVENTARIS} verplichte poorten, gevonden ${decl.length} waarvan ${nietVerplicht.length} niet-verplicht`);
-    for (const d of nietVerplicht) console.log(`  · niet verplicht: ${d.naam}`);
-    console.log('  Is dit met opzet, werk dan POORTINVENTARIS in dit bestand bij en leg de reden vast.');
-    process.exit(1);
+    klachten.push(`verwacht ${POORTINVENTARIS} verplichte poorten, gevonden ${decl.length} waarvan ${nietVerplicht.length} niet-verplicht`);
+    for (const d of nietVerplicht) klachten.push(`niet verplicht: ${d.naam}`);
+    klachten.push('Is dit met opzet, werk dan POORTINVENTARIS in dit bestand bij en leg de reden vast.');
   }
-  console.log(`poortinventaris: ${decl.length} poorten, alle verplicht`);
+  return { ok: klachten.length === 0, aantal: decl.length, nietVerplicht: nietVerplicht.map((d) => d.naam), klachten };
 }
 
-/* ================================================================ draaien */
-console.log('VIJANDIGE QA — elk scenario MOET de poort rood krijgen');
-console.log('='.repeat(92));
+/* ============================================================================
+   DE NULMETING: IS DE KOPIE SCHOON VOORDAT ER IETS WORDT GESLOOPT?
+   ----------------------------------------------------------------------------
+   Dit ontbrak, en het is de controle waaronder alles vandaan kwam. Elk scenario
+   leunt op één aanname die nooit is getoetst: dat de kopie zonder defect
+   GROEN is. Was zij dat niet, dan zijn er twee uitkomsten en geen van beide is
+   een meting over de poort:
 
-const uitslagen = [];
-for (const sc of SCENARIOS) {
+     · de kopie is LEEG-GROEN (geen tabel, exit 0) → elk scenario meldt een
+       onwaar gebrek over zijn poort. Zeventien keer gebeurd op ce1512b0;
+     · de kopie is AL ROOD op poort X → het scenario voor poort X is een sonde
+       die niet onwaar kan worden, en de eisen "eindoordeel FAIL" en "exit ≠ 0"
+       zijn voor élk scenario gratis. Twee poorten (7 en 13) stonden zo rood.
+
+   Deze nulmeting kost één extra kopie en één extra ketenrun. Zij eist vier
+   dingen die alle vier onwaar kunnen worden: een tabel, evenveel rijen als de
+   poortinventaris zegt, EINDOORDEEL PASS, en exit 0. Faalt zij, dan draaien de
+   scenario's NIET: een uitslag die op een vervuilde kopie is gemeten is geen
+   uitslag, en hem alsnog afdrukken is precies hoe hier eenentwintig keer werk
+   de verkeerde kant op is gestuurd.
+   ========================================================================== */
+export function nulmeting({ houd = false } = {}) {
+  const map = versKopie('nulmeting');
+  const a = ketenEnAudit(map);
+  const rijen = [...a.uit.matchAll(/^\s*(\d+)\s+\S.*\s(PASS|FAIL)\s/gm)];
+  const rood = rijen.filter((m) => m[2] === 'FAIL').map((m) => m[1]);
+  const klachten = [];
+  if (!heeftPoorttabel(a.uit)) klachten.push(`audit.mjs leverde geen poorttabel (exit ${a.code})`);
+  else {
+    if (rijen.length !== POORTINVENTARIS) klachten.push(`${rijen.length} poortrijen in de tabel, inventaris zegt ${POORTINVENTARIS}`);
+    if (rood.length) klachten.push(`de schone kopie staat al rood op poort ${rood.join(', ')}`);
+    if (!/EINDOORDEEL POORT = PASS/.test(a.uit)) klachten.push('het EINDOORDEEL van de schone kopie is niet PASS');
+    if (a.code !== 0) klachten.push(`audit.mjs gaf exit ${a.code} op een schone kopie`);
+  }
+  if (!houd) rmSync(map, { recursive: true, force: true });
+  return { ok: klachten.length === 0, rijen: rijen.length, rood, code: a.code, klachten, kopie: houd ? map : null };
+}
+
+/** Eén scenario in een verse kopie draaien en zijn uitslag teruggeven. */
+export function draaiScenario(sc, { houd = false } = {}) {
   const map = versKopie(sc.naam.replace(/[^a-z0-9]+/gi, '-').slice(0, 24));
   let uitslag;
   try {
@@ -804,27 +997,84 @@ for (const sc of SCENARIOS) {
   } catch (e) {
     uitslag = { ok: false, waarom: `scenario wierp een uitzondering: ${e.message}` };
   }
-  uitslagen.push({ ...sc, ...uitslag });
-  console.log(`  ${uitslag.ok ? 'GOED' : 'FOUT'}  ${sc.naam}`);
-  console.log(`        ${uitslag.waarom}`);
-  if (!HOUD) rmSync(map, { recursive: true, force: true });
-  else console.log(`        kopie: ${map}`);
+  if (!houd) rmSync(map, { recursive: true, force: true });
+  return { ...uitslag, kopie: houd ? map : null };
 }
 
-const fout = uitslagen.filter((u) => !u.ok);
-console.log('='.repeat(92));
-console.log(`VIJANDIGE QA = ${fout.length ? 'FAIL' : 'PASS'}  (${uitslagen.length - fout.length}/${uitslagen.length} scenario's vingen hun defect)`);
-if (fout.length) {
-  console.log('\nDeze poorten bleven groen terwijl er een echt defect in zat:');
+/* ================================================================ draaien */
+/* ============================================================================
+   DE UITVOER STAAT ACHTER EEN HOOFDMODULEGRENDEL, EN DIE VERGELIJKT ECHTE
+   PADEN
+   ----------------------------------------------------------------------------
+   `node scripts/seo/qa-vijandig.mjs` doet precies wat het deed: inventaris,
+   nulmeting, eenentwintig scenario's, dezelfde regels, exitcode 0 of 1. Wie dit
+   bestand IMPORTEERT krijgt de machinerie en draait niets — dat is wat
+   `scripts/seo/test/vijandige-qa.test.mjs` nodig heeft om stukken ervan in de
+   reguliere suite te laten meelopen zonder ze na te bouwen.
+
+   `realpathSync` aan beide kanten, en niet `resolve()`. Dat is dezelfde fout
+   die in audit.mjs de hele uitvoer liet verdwijnen zodra het pad een symlink
+   droeg; die wordt hier niet herhaald.
+   ========================================================================== */
+export function isHoofdmodule() {
+  if (!process.argv[1]) return false;
+  const echt = (p) => {
+    try { return realpathSync(p); } catch { return null; }
+  };
+  const start = echt(resolve(process.argv[1]));
+  const dit = echt(fileURLToPath(import.meta.url));
+  return start !== null && start === dit;
+}
+
+function hoofd() {
+  const inv = poortinventaris();
+  if (!inv.ok) {
+    console.log('VIJANDIGE QA = FAIL  (poortinventaris)');
+    for (const k of inv.klachten) console.log(`  ${k}`);
+    return 1;
+  }
+  console.log(`poortinventaris: ${inv.aantal} poorten, alle verplicht`);
+
+  const nul = nulmeting({ houd: HOUD });
+  if (nul.kopie) console.log(`nulmeting kopie: ${nul.kopie}`);
+  if (!nul.ok) {
+    console.log('VIJANDIGE QA = FAIL  (nulmeting)');
+    for (const k of nul.klachten) console.log(`  · ${k}`);
+    console.log('  De scenario\'s zijn NIET gedraaid: op een vervuilde kopie meet geen enkel scenario zijn poort.');
+    return 1;
+  }
+  console.log(`nulmeting: schone kopie, ${nul.rijen} poortrijen, alle PASS, exit 0`);
+
+  console.log('VIJANDIGE QA — elk scenario MOET de poort rood krijgen');
+  console.log('='.repeat(92));
+
+  const uitslagen = [];
+  for (const sc of SCENARIOS) {
+    const uitslag = draaiScenario(sc, { houd: HOUD });
+    uitslagen.push({ ...sc, ...uitslag });
+    console.log(`  ${uitslag.ok ? 'GOED' : 'FOUT'}  ${sc.naam}`);
+    console.log(`        ${uitslag.waarom}`);
+    if (uitslag.kopie) console.log(`        kopie: ${uitslag.kopie}`);
+  }
+
+  const fout = uitslagen.filter((u) => !u.ok);
+  console.log('='.repeat(92));
+  console.log(`VIJANDIGE QA = ${fout.length ? 'FAIL' : 'PASS'}  (${uitslagen.length - fout.length}/${uitslagen.length} scenario's vingen hun defect)`);
+  if (!fout.length) return 0;
+  /* De oude kop zei "Deze poorten bleven groen". Dat is één van de drie
+     mogelijke uitkomsten, en hij werd ook boven een NIET GEMETEN gezet. */
+  console.log('\nDeze scenario\'s hebben hun defect NIET gevangen:');
   for (const f of fout) {
     console.log(`  · ${f.naam}`);
     console.log(`      uitkomst : ${String(f.waarom).split('\n')[0]}`);
-    console.log(`      waarom dit telt: ${f.waarom === undefined ? '' : f.waarom === null ? '' : ''}${f.poort ? `poort ${f.poort} · ` : ''}${sluitAf(f)}`);
+    console.log(`      waarom dit telt: ${f.poort ? `poort ${f.poort} · ` : ''}${f.waarom === undefined ? '' : ''}${sluitAf(f)}`);
   }
-  process.exit(1);
+  return 1;
 }
 
 function sluitAf(f) {
   const sc = SCENARIOS.find((s) => s.naam === f.naam);
   return sc ? sc.waarom : '';
 }
+
+if (isHoofdmodule()) process.exit(hoofd());
