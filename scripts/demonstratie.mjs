@@ -156,17 +156,77 @@ const KLANTEN = [
     landingspagina: '/sectoren/bedrijventerreinen',
     aanvraag: { gemeente: 'Arnhem', vastgoedtype: 'gebied', rol: 'parkmanager' },
     kwalificatie: null,
-    /* GEEN VOLLEDIGE KETEN, en dat is een GEMETEN grens en geen tekortkoming.
-       Bij entiteit `gebied` draaien `gebouwkenmerken` en `dak` niet — dat
-       staat in `modules.mjs` als `nietBijEntiteit: ['gebied','portefeuille']`.
-       Zonder dakoppervlak is er geen bovengrens voor zonnestroom, dus geen
-       PV-dimensionering en geen businesscase. Een gebiedsrapportage is een
-       INGANG naar de panden erin, en dat is wat deze stap laat zien. */
-    waarom_niet_verder:
-      'bij entiteit `gebied` draaien de gebouw- en dakmodule niet — gemeten regel in modules.mjs: '
-      + "nietBijEntiteit: ['gebied','portefeuille'] op de sleutels `gebouwkenmerken` en `dak`. "
-      + 'Zonder dakoppervlak is er geen bovengrens voor zonnestroom en dus geen businesscase. Een '
-      + 'gebiedsrapportage is de ingang naar de panden in dat gebied, niet zelf een businesscase.',
+    /* ══════════ DE GROND HIER WAS HALF VERLOPEN, 6 DECEMBER 2026 ════════════
+       Hier stond geen volledige keten, met als grond: *"zonder dakoppervlak is
+       er geen bovengrens voor zonnestroom en dus geen businesscase."*
+
+       DE EERSTE HELFT KLOPT NOG EN IS OPZET. Bij entiteit `gebied` draaien
+       `gebouwkenmerken` en `dak` niet — `modules.mjs` draagt
+       `nietBijEntiteit: ['gebied','portefeuille']` — en §15 zegt dat een
+       collectief niet van een irrelevante dakmodule mag AFHANGEN, niet dat er
+       een dakoppervlak verzonnen mag worden. De daken op een bedrijventerrein
+       zijn die van de DEELNEMERS; hun oppervlak staat per pand in de 3DBAG.
+
+       DE TWEEDE HELFT — "dus geen businesscase" — IS WEERLEGD. De collectieve
+       route levert een businesscase op batterij en peak shaving, zonder enige
+       zonmaat. `COLLECTIEVE_NIVEAUVEREISTEN` vraagt daarvoor collectieve
+       gegevens en geen pandgegevens: `collectieve_piek`, `collectief_transport`,
+       `collectieve_opwek` en `deelnemersopgave`.
+
+       WAT HIERONDER WORDT AANGELEVERD ZIJN DE CIJFERS VAN HET COLLECTIEF ZELF
+       en niet die van een deelnemer. Een bedrijventerrein met een
+       groepstransportovereenkomst heeft één gelijktijdige piek en één
+       contractgrens — dat is precies de vorm die §15 bij naam noemt. Per
+       deelnemer een aansluiting verzinnen zou §15 juist overtreden; dat gebeurt
+       hier niet. Alle waarden zijn SYNTHETISCH, zoals bij elke andere reis in
+       deze demonstratie. */
+    volledigeKeten: true,
+    /* ══════════ DE SLEUTELS KOMEN UIT GEGEVENSSLEUTELS EN NIET UIT DE
+                  VEREISTENTABEL — EEN NAAD DIE MIJ ZES WEIGERINGEN KOSTTE ════
+       Mijn eerste poging gebruikte de namen uit `COLLECTIEVE_NIVEAUVEREISTEN`
+       in `scripts/rapport/collectief.mjs`: `collectieve_piek`,
+       `collectief_transport`, `collectieve_opwek`, `deelnemersopgave`. Gemeten
+       uitkomst: 0 van de 6 aangeleverd — alle zes geweigerd.
+
+       DE ROUTE ACCEPTEERT ANDERE NAMEN. `GEGEVENSSLEUTELS` in
+       `api/rapport/intern-niveaus.js` draagt 27 sleutels, waarvan tien
+       collectief, en zij heten `gezamenlijke_piek_kw`,
+       `collectief_transportvermogen_kw`, `collectieve_opwek_kwp` en
+       `deelnemers`. De vereistentabel noemt dus GROEPEN en de route noemt
+       VELDEN, en de twee lijsten delen geen enkele naam.
+
+       Wie de vereistentabel leest om te weten wat hij moet aanleveren, krijgt
+       namen die de route stil weigert. Dat is als bevinding opgeschreven; hier
+       staan de namen die de route werkelijk aanneemt. */
+    /* EN DE WAARDEN KOMEN UIT DE KEUZELIJSTEN VAN `valideer()`, niet uit mijn
+       hoofd. Mijn tweede poging gaf `true`, `false` en een vrije tekst mee, en
+       de validator weigerde alle drie met de lijst erbij: `bestaat` /
+       `in_aanvraag` / `niet_aanwezig` / `onbekend` voor de
+       groepstransportovereenkomst, `aanwezig` / `in_aanbouw` / `niet_aanwezig`
+       / `onbekend` voor de EMS-sturing, en vijf standen voor de zeggenschap.
+       `deelnemers` en `collectieve_laadinfrastructuur` vragen een LIJST.
+
+       DIE VALIDATOR IS GOED EN DE WEIGERINGEN WAREN JUIST — nagemeten:
+       `collectieve_opwek_kwp: 0` en `collectieve_batterij_kwh: 0` komen er WEL
+       door met `ok=true, leeg=false`. Nul wordt dus correct van leeg
+       onderscheiden, en dat is precies het onderscheid dat de opdracht
+       uitdrukkelijk eist. */
+    niveau2: [
+      ['deelnemers', [
+        { naam: 'Deelnemer 1 (synthetisch)', aansluiting: 'eigen' },
+        { naam: 'Deelnemer 2 (synthetisch)', aansluiting: 'eigen' },
+      ]],
+      ['gezamenlijk_verbruik_kwh', 4200000],
+      ['gezamenlijke_piek_kw', 900],
+      ['collectief_transportvermogen_kw', 750],
+      ['groepstransportovereenkomst', 'bestaat'],
+      ['collectieve_zeggenschap', 'parkmanagement_met_mandaat'],
+      ['collectieve_opwek_kwp', 0],
+      ['collectieve_batterij_kwh', 0],
+      ['collectieve_laadinfrastructuur', [{ locatie: 'entree', punten: 8 }]],
+      ['gezamenlijke_ems_sturing', 'niet_aanwezig'],
+    ],
+    piek_kw: 900,
   },
   {
     sleutel: 'vve',
@@ -233,22 +293,67 @@ const KLANTEN = [
        gebouwmodules niet, dus er is geen verblijfsobject waaruit de gemeente
        volgt. Mijn eerste versie liet dat weg en de uitvoer noemde toen een
        reden die de toelichting hierboven niet dekte. */
+    /* ══════════ DEZE REIS STRANDDE OP EEN VERLOPEN PREMISSE ═════════════════
+       Hier stond `volledigeKeten: false` met als grond: *"de publieke
+       aanvraagreis verzamelt geen objectlijst (in_aanvraagreis: false), dus
+       elke publieke aanvraag van dit type eindigt op ONVOLDOENDE_DATA."*
+
+       DAT WAS WAAR TOEN HET WERD OPGESCHREVEN EN IS HET NIET MEER. Nagemeten
+       op 6 december 2026 in `aanvraag/aanvraag.js`: de reis verzamelt
+       `portefeuille_csv` én `portefeuille_naam`, en `corporatiebezit` staat in
+       `TYPEN_GEBIED` — verhuisd uit `TYPEN_PAND`, omdat een portefeuille een
+       gemeente vraagt en geen straatadres. `api/test/portefeuille-aanvraag.
+       test.mjs` meet die route met 23 toetsen.
+
+       EEN DEMONSTRATIE DIE EEN REIS LAAT STRANDEN OP EEN GEREPAREERDE GROND,
+       is de vorm die deze opdracht administratieve schijnacceptatie noemt: de
+       uitvoer zegt "weigering" en dat leest als een gemeten grens, terwijl het
+       een niet-bijgewerkte aanname is. Deze reis loopt nu met een objectlijst,
+       zoals een corporatiebestuurder hem vandaag werkelijk loopt.
+
+       HET ADRES IS ERUIT en de gemeente blijft. Bij entiteit `portefeuille`
+       draaien de gebouwmodules niet, dus volgt er uit een straatadres geen
+       verblijfsobject; het adres betekende in het document niets. Dat is
+       dezelfde correctie die het ingangenharnas heeft gemaakt. */
     aanvraag: {
-      straat: 'Westblaak', huisnummer: 180, plaats: 'Rotterdam', gemeente: 'Rotterdam',
+      gemeente: 'Rotterdam',
       vastgoedtype: 'corporatiebezit', rol: 'eigenaar',
+      /* DE LIJST REIST ALS TEKST, nooit als pad: `portefeuille_bestand` staat
+         in VERBODEN_AANVRAAGVELDEN en wordt met 422 geweigerd. De inhoud komt
+         uit `data/voorbeeld/` en is in zijn eigen kop als VERZONNEN gemerkt. */
+      objectlijst: {
+        bestand: 'data/voorbeeld/corporatiebezit-voorbeeld.csv',
+        naam: 'objectlijst.csv',
+      },
     },
     kwalificatie: null,
-    volledigeKeten: false,
+    volledigeKeten: true,
+    /* ══════════ NIVEAU 2 BLIJFT LEEG, EN DAT IS EEN GEMETEN GRENS ═══════════
+       De andere klanttypen dragen hier synthetische niveau-2-gegevens: één
+       aansluiting, één transportvermogen, één jaarverbruik. Een VvE heeft dat
+       — één collectieve aansluiting voor de algemene ruimten.
+
+       EEN PORTEFEUILLE VAN TWINTIG OBJECTEN HEEFT DAT NIET. Er is geen enkele
+       aansluiting die de portefeuille beschrijft; er zijn twintig aansluitingen
+       met twintig transportvermogens. Hier één waarde invullen zou een
+       portefeuillebusinesscase opleveren die over één pand gaat, en dat is de
+       verwisseling waar `contracten.mjs` bij dit type uitdrukkelijk voor
+       waarschuwt: *"dan zou dat document over de gemeente gaan en niet over het
+       bezit van een corporatie."*
+
+       DE REIS STOPT DAAROM OP STAP 7 met een reden die de ontbrekende velden
+       bij naam noemt. Dat is iets anders dan waar zij vóór 6 december 2026
+       stond — GESTRAND op ONVOLDOENDE_DATA bij stap 4, omdat de rapportage er
+       helemaal niet kwam. Nu komt het document er, wordt de lead geregistreerd,
+       en vraagt pas de businesscase gegevens die alleen de eigenaar heeft. */
     niveau2: [],
     piek_kw: null,
     waarom_niet_verder:
-      '`corporatiebezit` draagt in contracten.mjs entiteit `portefeuille`, en de engine weigert een '
-      + 'portefeuillerapportage zonder objectlijst. De publieke aanvraagreis verzamelt geen '
-      + 'objectlijst (in_aanvraagreis: false), dus elke publieke aanvraag van dit type eindigt op '
-      + 'ONVOLDOENDE_DATA. De weg die WEL bestaat, loopt achter de beheersleutel langs de '
-      + 'portefeuilleroute — zie het klanttype vastgoedbeheerder hierboven. Een '
-      + 'corporatiespecifieke uitkomst (bijvoorbeeld een labelverdeling over het bezit) bestaat '
-      + 'niet.',
+      'de portefeuillescan en de lead zijn er; de businesscase van niveau 3 vraagt per object een '
+      + 'aansluiting en een transportvermogen, en een portefeuille heeft die niet als één waarde. '
+      + 'Een enkele aansluiting invullen zou een businesscase over één pand opleveren en hem als '
+      + 'portefeuillebusinesscase presenteren. De ontbrekende velden staan bij naam in de uitvoer; '
+      + 'zij komen van de eigenaar en niet uit een register.',
   },
 ];
 
@@ -530,11 +635,35 @@ async function keten(klant, sleutel, opslagPad = null) {
   }
 
   const merk = `demo-${klant.sleutel}-${Date.now().toString(36)}`;
+
+  /* ==========================================================================
+     DE OBJECTLIJST REIST ALS TEKST EN NOOIT ALS PAD
+     --------------------------------------------------------------------------
+     Een klanttype met entiteit `portefeuille` vraagt een objectlijst; die heeft
+     alleen de eigenaar. De aanvraagreis verzamelt dat veld sinds 5 december
+     2026, en deze demonstratie hoort de reis te lopen zoals een klant hem
+     loopt — met de lijst erbij.
+
+     `portefeuille_bestand` staat in VERBODEN_AANVRAAGVELDEN en wordt met 422
+     geweigerd, dus gaat de INHOUD mee en niet de vindplaats. Het `objectlijst`-
+     object zelf gaat er daarom UIT: zou het meespreiden, dan stuurt deze
+     demonstratie een veld dat de route niet kent, en dat valt stil weg in
+     plaats van op te vallen. */
+  const { objectlijst, ...locatieZonderLijst } = locatie;
+  let lijstvelden = {};
+  if (objectlijst) {
+    lijstvelden = {
+      portefeuille_csv: readFileSync(resolve(WORTEL, objectlijst.bestand), 'utf8'),
+      portefeuille_naam: objectlijst.naam,
+    };
+  }
+
   const aanvraag = await haal('/api/public/site/rapport', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'Idempotency-Key': merk },
     body: JSON.stringify({
-      ...locatie,
+      ...locatieZonderLijst,
+      ...lijstvelden,
       naam: 'Demonstratie (synthetisch)',
       email: `${merk}@voorbeeld.invalid`,
       organisatie: 'Vibe Energy — demonstratie',

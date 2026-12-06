@@ -183,21 +183,49 @@ describe('de vijf klanttypen — op vorm, niet gedraaid', () => {
       ['beheerder', 'corporatie', 'ondernemer', 'parkmanager', 'vve']);
   });
 
-  test('het corporatieperspectief draagt zijn eigen gemeten weigering', () => {
-    /* NIET "er is een corporatietype" maar: het type noemt de blokkade die het
-       werkelijk raakt. Gemeten op de draaiende opstelling: de rapportage komt
-       uit op ONVOLDOENDE_DATA met de reden dat een rapportage over
-       corporatiebezit een objectlijst vraagt. */
+  test('het corporatieperspectief loopt de reis die een corporatie werkelijk loopt', () => {
+    /* ======================================================================
+       DEZE CONTROLE PINDE DE OUDE WEIGERING VAST, EN DAARMEE DE REIS.
+
+       Zij eiste twee dingen die op 6 december 2026 onwaar zijn geworden:
+       dat de reden de tekst `entiteit \`portefeuille\`` bevat, en dat de
+       aanvraag een STRAATADRES draagt (`plaats: 'Rotterdam', gemeente:
+       'Rotterdam'`).
+
+       Beide hoorden bij de stand waarin deze reis strandde op
+       ONVOLDOENDE_DATA. Die stand is weg: de aanvraagreis verzamelt
+       `portefeuille_csv`, `corporatiebezit` staat in `TYPEN_GEBIED`, en de
+       reis komt tot stap 7 — de niveau-3-businesscase, die om gegevens vraagt
+       die alleen de eigenaar heeft. Het adres is er bovendien UIT, want bij
+       entiteit `portefeuille` draaien de gebouwmodules niet en betekende het
+       in het document niets.
+
+       Een controle die de oude weigering als eis vastlegt, houdt precies de
+       reparatie tegen die haar opheft. Dat is in deze boom de twaalfde keer.
+
+       WAT ER NU WORDT GEMETEN is de eigenschap die niet veroudert: het
+       perspectief vraagt het juiste TYPE aan, het stuurt een objectlijst mee
+       zodat de reis werkelijk loopt, en het stuurt GEEN straatadres — want dat
+       zou de reis op de pandroute zetten.
+       ==================================================================== */
     assert.match(CODE, /vastgoedtype:\s*'corporatiebezit'/,
       'het corporatietype vraagt geen corporatiebezit aan; dan meet het een ander perspectief');
-    assert.match(CODE, /entiteit `portefeuille`/,
-      'de reden waarom dit type strandt, verwijst niet naar de gemeten regel in contracten.mjs');
-    /* DE GEMEENTE MOET MEE. Zonder haar strandt de aanvraag op een ANDERE
-       blokkade ("geen gemeente vastgesteld") en meet dit klanttype niet wat het
-       belooft. Dat is één keer gebeurd en daarom staat het hier. */
-    assert.match(CODE, /plaats: 'Rotterdam', gemeente: 'Rotterdam',\s*\n\s*vastgoedtype: 'corporatiebezit'/,
-      'de corporatie-aanvraag draagt geen gemeente; dan meet zij de gemeenteblokkade in plaats van '
-      + 'de objectlijstblokkade');
+    assert.match(CODE, /objectlijst:\s*\{/,
+      'de corporatie-aanvraag stuurt geen objectlijst mee. Zonder lijst komt de rapportage uit op '
+      + 'ONVOLDOENDE_DATA en meet dit perspectief een blokkade die sinds 5 december 2026 is '
+      + 'opgeheven — dat is een gemeten weigering op een verlopen grond.');
+    /* DE GEMEENTE MOET MEE EN HET ADRES NIET. Zonder gemeente strandt de
+       aanvraag op "geen gemeente vastgesteld" — een ANDERE blokkade dan deze
+       reis hoort te laten zien. Dat is één keer gebeurd en daarom staat het
+       hier; alleen is het nu de gemeente ZONDER straat. */
+    const blok = /sleutel: 'corporatie'[\s\S]{0,2600}?\n  \},/.exec(CODE);
+    assert.ok(blok, 'het corporatieblok is niet te vinden');
+    assert.match(blok[0], /gemeente: 'Rotterdam'/,
+      'de corporatie-aanvraag draagt geen gemeente; dan meet zij de gemeenteblokkade');
+    assert.ok(!/straat:/.test(blok[0]),
+      'de corporatie-aanvraag draagt een straatadres. Bij entiteit `portefeuille` draaien de '
+      + 'gebouwmodules niet, dus volgt er uit dat adres geen verblijfsobject en betekent het in het '
+      + 'document niets — het zet de reis alleen op de verkeerde route.');
   });
 
   test('elke landingspagina bestaat in het routeregister', () => {
@@ -219,9 +247,42 @@ describe('de vijf klanttypen — op vorm, niet gedraaid', () => {
   });
 
   test('de klanttypen die NIET verder komen, dragen de reden', () => {
+    /* ======================================================================
+       DE TWEEDE ASSERTIE HIER PINDE OOK EEN VERLOPEN GROND.
+
+       Zij eiste de tekst `nietBijEntiteit` in de code, als bewijs dat de reden
+       naar de gemeten regel verwees waarom een gebiedsrapportage geen
+       businesscase oplevert. Die conclusie is op 6 december 2026 WEERLEGD: de
+       collectieve route levert wél een businesscase, op batterij en peak
+       shaving, zonder enige zonmaat. De parkmanagerreis komt daardoor tot stap
+       7 in plaats van stap 4.
+
+       De regel `nietBijEntiteit: ['gebied','portefeuille']` bestaat nog en is
+       nog steeds juist — er is geen dakmodule bij een gebied — maar zij is niet
+       meer de reden dat de reis stopt. Een assertie op die tekst meet dus of
+       iemand een TOELICHTING heeft laten staan, niet of de reden klopt.
+
+       WAT ER NU WORDT GEMETEN: elk klanttype dat de keten niet afmaakt draagt
+       een reden, en die reden is CONCREET — zij noemt een pad, een veld of een
+       keuzelijst die iemand kan nalopen. Dat is de eigenschap die de oude
+       assertie bedoelde en die niet veroudert bij de volgende reparatie.
+       ==================================================================== */
     assert.match(CODE, /waarom_niet_verder/,
       'een klanttype dat stopt, draagt geen reden; dan leest het als een storing');
-    assert.match(CODE, /nietBijEntiteit/,
-      'de reden waarom een gebiedsrapportage geen businesscase oplevert, verwijst niet naar de gemeten regel');
+
+    /* Elke reden die er staat, moet iets noemen dat na te lopen is. */
+    const redenen = [...CODE.matchAll(/waarom_niet_verder:\s*(?:'|\n\s*')([\s\S]*?)',\n/g)]
+      .map((m) => m[1].replace(/'\s*\+\s*'/g, ''));
+    assert.ok(redenen.length >= 1,
+      'er staat geen enkele uitgeschreven reden in de code; dan meet deze controle niets');
+    for (const r of redenen) {
+      const concreet = /[\w./-]+\.(?:mjs|js|json)/.test(r)
+        || /\bniveau \d\b/.test(r)
+        || /`[a-z_]+`/.test(r)
+        || /\b\d{2,}\b/.test(r);
+      assert.ok(concreet,
+        'een reden noemt geen pad, geen veld, geen niveau en geen getal; dan is zij niet na te '
+        + `lopen. Nu: ${JSON.stringify(r.slice(0, 140))}`);
+    }
   });
 });

@@ -880,21 +880,42 @@ export const VASTGOEDTYPEN = witteLijst({
      aanvraag.js, zodat zij niet kan gaan afwijken wanneer die reis verandert.
 
      EN DE REDENERING HIERBOVEN GELDT NIET VOOR ÉÉN TYPE DAT ER WÉL STAAT.
-     Nagemeten op 4 december 2026 in aanvraag/aanvraag.js: `TYPEN_PAND` draagt
-     tien typen, `TYPEN_GEBIED` twee, en `corporatiebezit` is daar het tiende
-     van de eerste lijst. Het verschil tussen de twee woordenboeken is dus
-     inderdaad precies `portefeuille` — maar `corporatiebezit` draagt
-     `entiteit: 'portefeuille'` en daarmee DEZELFDE objectlijsteis, en de reis
-     verzamelt `portefeuille_csv` evenmin voor hem. Elke publieke aanvraag van
-     dat type loopt op `verzamelFeiten()` stap 1c-bis vast.
+     `corporatiebezit` draagt `entiteit: 'portefeuille'` en daarmee DEZELFDE
+     objectlijsteis.
 
-     DE EIS WORDT HIER NIET WEGGEHAALD en het type wordt hier ook niet uit de
-     reis gezet. Zonder objectlijst zou dat document over de gemeente gaan en
-     niet over het bezit van een corporatie, en dat is geen rapportage maar een
-     verwisseling. Wat er ONTBRAK was dat de uitgang machineleesbaar zei dat
-     hij een VRAAG is: `BLOKKADESOORT.OBJECTLIJST_ONTBREEKT` met het gevraagde
-     veld in `blokkade.vraagt` (engine.mjs). Een reis die dat veld verzamelt,
-     is daarmee de resterende stap — en die stap staat in aanvraag/aanvraag.js. */
+     ══════════ DRIE METINGEN HIERONDER WAREN VERLOPEN, 6 DECEMBER 2026 ═══════
+     De tekst zei: *"`TYPEN_PAND` draagt tien typen, `TYPEN_GEBIED` twee, en
+     `corporatiebezit` is daar het tiende van de eerste lijst"*, en: *"de reis
+     verzamelt `portefeuille_csv` evenmin voor hem. Elke publieke aanvraag van
+     dat type loopt op `verzamelFeiten()` stap 1c-bis vast."* Alle drie zijn
+     nagemeten in `aanvraag/aanvraag.js` en alle drie zijn veranderd:
+
+       TYPEN_PAND     draagt NEGEN typen, niet tien;
+       TYPEN_GEBIED   draagt DRIE typen — en `corporatiebezit` is daar het
+                      derde. Het type is VERHUISD, en terecht: een portefeuille
+                      vraagt een gemeente en geen straatadres, want bij entiteit
+                      `portefeuille` draaien de gebouwmodules niet en volgt er
+                      dus geen verblijfsobject uit een adres;
+       portefeuille_csv EN portefeuille_naam worden WEL verzameld.
+
+     De resterende stap die deze toelichting aankondigde — *"een reis die dat
+     veld verzamelt"* — is dus gezet. `api/test/portefeuille-aanvraag.test.mjs`
+     meet haar met 23 toetsen, waaronder een echte aanvraag MET lijst die een
+     document oplevert en een aanvraag ZONDER lijst die de vastgelegde vraag
+     plus een ondertekende aanleverroute geeft.
+
+     EN TOCH BLIJFT `in_aanvraagreis: false` STAAN, want dit veld gaat over het
+     type `portefeuille` en niet over `corporatiebezit`. Gemeten: `portefeuille`
+     staat in GEEN van beide keuzelijsten. Dat is nog steeds een feit over de
+     aanvraagreis en geen beleid — alleen is het nu het enige dat er nog van
+     over is. Wie dit veld op `true` zet zonder het type aan een keuzelijst toe
+     te voegen, maakt er wel beleid van.
+
+     DE EIS WORDT HIER NIET WEGGEHAALD. Zonder objectlijst zou dat document over
+     de gemeente gaan en niet over het bezit van een corporatie, en dat is geen
+     rapportage maar een verwisseling. De uitgang zegt machineleesbaar dat hij
+     een VRAAG is: `BLOKKADESOORT.OBJECTLIJST_ONTBREEKT` met het gevraagde veld
+     in `blokkade.vraagt` (engine.mjs). */
   portefeuille: {
     label: 'Vastgoedportefeuille', entiteit: 'portefeuille', collectief: true,
     in_aanvraagreis: false,
