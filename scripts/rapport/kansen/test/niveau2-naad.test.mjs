@@ -41,7 +41,7 @@ import assert from 'node:assert/strict';
 import { FINANCIEEL } from '../assen.mjs';
 import { verzamelSignalen } from '../signalen.mjs';
 import { REGELS, REGEL, keurRegels } from '../regels.mjs';
-import { kansenmatrix } from '../matrix.mjs';
+import { kansenmatrix, financieelOordeel } from '../matrix.mjs';
 import { STATUS } from '../../bronnen.mjs';
 import { GEGEVENS } from '../../niveaus.mjs';
 
@@ -304,6 +304,79 @@ describe('de as gegevensvolledigheid leeft', () => {
       const n = mod.gegevensAanwezig(r, sig);
       assert.ok(n >= 0 && n <= r.nodig.length,
         `${r.sleutel}: ${n} van de ${r.nodig.length} — een teller buiten zijn noemer`);
+    }
+  });
+});
+
+/* ============================================================================
+   DE VIER ECHTE UITKOMSTEN VAN DE FINANCIËLE AS
+   ----------------------------------------------------------------------------
+   HET GEMETEN GAT: `RENDABEL`, `WAARSCHIJNLIJK`, `MARGINAAL` en
+   `NIET_RENDABEL` bestonden in `assen.mjs` en werden nergens toegekend. Vier
+   van de zeven standen van deze as waren dood, en de as waarop §11 en §41 de
+   Opportunity Matrix laten rusten, kon dus nooit iets anders zeggen dan "wij
+   weten het niet" of "er is geen prijs".
+
+   WAT DEZE BUNDEL TOETST, en het is niet een drempel: dat elk van de vier
+   standen BEREIKBAAR is uit de twee grootheden die de rekenkern oplevert, en
+   dat de as kantelt zodra er voor een oplossing is gerekend. Een toets op een
+   getal ("rendabel vanaf 7 jaar") zou een staffel vastleggen die niemand heeft
+   vastgesteld — precies wat dit gat openhield.
+   ========================================================================== */
+describe('het financiële oordeel kent de vier uitkomsten toe', () => {
+  test('alle vier de standen zijn bereikbaar, elk uit een eigen rekenuitkomst', () => {
+    const bereikt = new Map();
+    /* RENDABEL: positieve netto contante waarde en terugverdientijd binnen de
+       levensduur. MARGINAAL: wel binnen de levensduur, geen positieve NCW.
+       WAARSCHIJNLIJK: binnen de levensduur, NCW niet berekend. NIET_RENDABEL:
+       de terugverdientijd gaat over de levensduur heen. */
+    for (const geval of [
+      { terugverdientijdJaar: 8, nettoContanteWaarde: 42000, levensduurJaar: 15, verwacht: FINANCIEEL.RENDABEL },
+      { terugverdientijdJaar: 13, nettoContanteWaarde: -3000, levensduurJaar: 15, verwacht: FINANCIEEL.MARGINAAL },
+      { terugverdientijdJaar: 11, nettoContanteWaarde: null, levensduurJaar: 15, verwacht: FINANCIEEL.WAARSCHIJNLIJK },
+      { terugverdientijdJaar: 21, nettoContanteWaarde: -80000, levensduurJaar: 15, verwacht: FINANCIEEL.NIET_RENDABEL },
+    ]) {
+      const uit = financieelOordeel(geval);
+      assert.ok(uit, `${geval.verwacht} levert geen oordeel op`);
+      assert.equal(uit.status, geval.verwacht);
+      assert.ok(uit.waarom && uit.waarom.length > 20, 'een oordeel zonder reden is geen oordeel');
+      bereikt.set(uit.status, true);
+    }
+    for (const stand of [FINANCIEEL.RENDABEL, FINANCIEEL.WAARSCHIJNLIJK, FINANCIEEL.MARGINAAL, FINANCIEEL.NIET_RENDABEL]) {
+      assert.ok(bereikt.get(stand), `${stand} is onbereikbaar en daarmee een dode stand`);
+    }
+  });
+
+  test('zonder terugverdientijd of zonder levensduur is er GEEN oordeel, en geen milde stand', () => {
+    /* DRIETALLIG. `null` is NIET GEMETEN. Een terugval op ONBEKEND binnen deze
+       functie zou de as een stand geven die niet uit een berekening komt. */
+    assert.equal(financieelOordeel({ terugverdientijdJaar: null, levensduurJaar: 15 }), null);
+    assert.equal(financieelOordeel({ terugverdientijdJaar: 8, levensduurJaar: null }), null);
+    assert.equal(financieelOordeel({ terugverdientijdJaar: 0, levensduurJaar: 15 }), null);
+    assert.equal(financieelOordeel(), null);
+  });
+
+  test('de as KANTELT zodra er voor die oplossing is gerekend, en alleen voor die oplossing', () => {
+    /* DE NAAD. Zonder `rendement` blijft de as staan waar zij stond; met een
+       rendement voor één oplossing verandert UITSLUITEND die oplossing. Een
+       toets op de gevulde toestand alleen zou niet zien of de andere
+       oplossingen stil meeverschuiven. */
+    const f = feiten();
+    const ctx = { vastgoedtype: 'kantoorpand', rol: 'eigenaar', niveau2: NIVEAU2 };
+    const zonder = kansenmatrix(f, ctx, {});
+    const met = kansenmatrix(f, ctx, {
+      rendement: { zon: { terugverdientijdJaar: 7.5, nettoContanteWaarde: 51000, levensduurJaar: 15 } },
+    });
+    const zonZonder = zonder.kansen.find((k) => k.sleutel === 'zon');
+    const zonMet = met.kansen.find((k) => k.sleutel === 'zon');
+    assert.notEqual(zonMet.financieel, zonZonder.financieel,
+      'de as verandert niet terwijl er voor zon is gerekend; dan is het rendement niet aangesloten');
+    assert.equal(zonMet.financieel, FINANCIEEL.RENDABEL);
+    for (const k of met.kansen) {
+      if (k.sleutel === 'zon') continue;
+      const oud = zonder.kansen.find((x) => x.sleutel === k.sleutel);
+      assert.equal(k.financieel, oud.financieel,
+        `${k.sleutel} verschuift mee terwijl er alleen voor zon is gerekend`);
     }
   });
 });

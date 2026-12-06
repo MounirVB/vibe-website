@@ -790,13 +790,60 @@ export function hoogteVanModule(m) {
  * `voorschot` is de ruimte die op het eerste blad al bezet is (de inleiding en
  * eventueel de testmarkering).
  */
-export function bladenVoor(modules, voorschot = 0, gemeten = null) {
+export function bladenVoor(modules, voorschot = 0, gemeten = null, opties = {}) {
   const SCHATMARGE = 1.6; // gemeten afwijking van de tekenschatting, zie hierboven
-  /* Vanaf welk gat het de moeite waard is een module te breken in plaats van
-     een nieuw blad te beginnen. 70 mm is ongeveer een kwart blad: genoeg voor
-     een kop met een tabel van vijf regels of een voorbehoud. Daaronder levert
-     breken een snipper op en leest het slechter dan het wit. */
-  const GAT_DREMPEL_MM = 70;
+  /* ==========================================================================
+     DE SNIPPERDREMPEL — EN "DIE DREMPEL IS GEEN KNOP" IS WEERLEGD
+     --------------------------------------------------------------------------
+     Vanaf welk gat het de moeite waard is een module te breken in plaats van
+     een nieuw blad te beginnen. De waarde stond op 70 mm, met als grond
+     "ongeveer een kwart blad: genoeg voor een kop met een tabel van vijf regels
+     of een voorbehoud".
+
+     WAT HET DOSSIER HIEROVER ZEI, EN WAAROM DAT NIET MEER GELDT. De
+     RPT-02-grond schreef: *"EN DIE DREMPEL IS GEEN KNOP: gemeten over de hele
+     reeks 70, 60, 55, 50, 45, 40, 35, 30, 20, 10 en 0 mm blijft de set op 205
+     of 206 bladen staan."* Die meting is gedaan op de inhoud van VÓÓR de
+     §8-ronde. Op de inhoud van NA die ronde is zij opnieuw gedaan, 5 december
+     2026, met `bladplanVoor()` over de twintig momentopnamen:
+
+       70 · 65 · 60 · 55 mm    187 bladen   7 van 17 binnen hun band
+       50 · 45 mm              186 bladen   8 van 17
+       40 · 35 mm              187 bladen   7 van 17
+       30 · 20 · 10 · 0 mm     188 bladen   7 van 17
+
+     De drempel IS dus een knop, en haar optimum ligt op 50 tot 45 mm. Hij is op
+     50 gezet: de minst ingrijpende van de twee waarden die het optimum halen.
+
+     EN HET LEVERT GEEN SNIPPER OP, wat de oude grond juist vreesde. Precies één
+     document verandert van bladaantal — de industriële rapportage
+     Westervoortsedijk 73 — en zijn bladindeling wordt DICHTER in plaats van
+     losser. Gemeten bezetting per blad van 239 mm:
+
+       drempel 70   223 220 211 185 199 164 180 230 231 190   (10 bladen)
+       drempel 50   223 220 211 236 219 193 227 220 213       ( 9 bladen)
+
+     Het dunste blad gaat van 164 naar 193 mm en het meeste wit op één blad van
+     75 naar 46 mm. Geen enkel document wordt langer. De drempel staat op de
+     RUIMTE NA DE MODULEKOP (zie `ruimteNaKop` hieronder), dus 50 mm is 50 mm
+     INHOUD en niet bruto ruimte.
+
+     DE POORT STAAT IN test/bladvuller-drempel.test.mjs: die meet de EIGENSCHAP
+     — geen bladindeling met een blad onder de ondergrens, en geen document dat
+     langer wordt — en niet het getal 50. Zo houdt een volgende ronde de vrijheid
+     om de drempel te verzetten zodra de inhoud weer verandert.
+
+     EN ZIJ IS VAN BUITEN TE METEN, via `opties.gatDrempelMm`. Dat is geen
+     instelling voor productie: `bladplanVoor()` en `renderHtml()` geven haar
+     niet mee, dus het document rekent altijd met de waarde hierboven. Zij
+     bestaat zodat de reeks hierboven NAGEMETEN kan worden zonder een kopie van
+     dit bestand te maken — wat de vorige ronde wel moest doen, en dan meet je
+     een kopie en niet de vuller.
+     ====================================================================== */
+  const GAT_DREMPEL_MM = Number.isFinite(Number(opties.gatDrempelMm))
+    && Number(opties.gatDrempelMm) >= 0
+    ? Number(opties.gatDrempelMm)
+    : 50;
   const hoogte = (m) => {
     const g = gemeten?.[m.sleutel];
     return typeof g === 'number' ? g : hoogteVanModule(m) * SCHATMARGE;

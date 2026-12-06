@@ -1,0 +1,15 @@
+{
+  "status": "ONVOLDOENDE_DATA",
+  "waarom": "een rapportage over corporatiebezit vraagt een objectlijst, en die is er niet. Zonder lijst zou dit document over de gemeente gaan en niet over uw bezit",
+  "blokkade": {
+    "soort": "OBJECTLIJST_ONTBREEKT",
+    "vraagt": [
+      "portefeuille_csv"
+    ],
+    "waarom": "een rapportage over corporatiebezit vraagt een objectlijst, en die is er niet. Zonder lijst zou dit document over de gemeente gaan en niet over uw bezit"
+  },
+  "vastgoedtype": "corporatiebezit",
+  "modules": [],
+  "dataversie": "dv2-32069a03ea58ef2d",
+  "generatiedatum": "2026-12-05"
+}

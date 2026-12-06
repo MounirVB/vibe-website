@@ -500,7 +500,7 @@ function afgerond(n, decimalen) {
  * ondergrens af als was het de uitkomst, en dat is te gunstig of te somber
  * zonder dat de lezer het ziet.
  */
-function uitkomst(reg, { onder, boven, status, eenheid, decimalen = 0, stappen = [], posten = [], voorbehoud = null, grondslag = null, synthetisch = false }) {
+function uitkomst(reg, { onder, boven, status, eenheid, decimalen = 0, stappen = [], posten = [], voorbehoud = null, grondslag = null, synthetisch = false, perOnderwerp = null }) {
   const o = afgerond(onder, decimalen);
   const b = afgerond(boven, decimalen);
   const u = {
@@ -514,6 +514,7 @@ function uitkomst(reg, { onder, boven, status, eenheid, decimalen = 0, stappen =
   else { u.onder = o; u.boven = b; }
   if (stappen.length) u.stappen = stappen;
   if (posten.length) u.posten = posten;
+  if (perOnderwerp && Object.keys(perOnderwerp).length) u.per_onderwerp = perOnderwerp;
   if (voorbehoud) u.voorbehoud = voorbehoud;
   if (grondslag) u.grondslag = grondslag;
   if (synthetisch) stempel(u, 'markering', MARKERING_SYNTHETISCH);
@@ -624,9 +625,50 @@ function aantalStations(d) {
   return getalOfNul(d.aantal);                                   // 0 blijft 0
 }
 
+/* ============================================================================
+   DE INVESTERING PER §8-ONDERWERP — HET BEDRAG BESTOND EN WAS NIET BEREIKBAAR
+   ----------------------------------------------------------------------------
+   §8 niveau 3 noemt twintig onderwerpen en vraagt per onderwerp dimensionering
+   ÉN waardering. `investeringsindicatie()` rekent de vier installatiedelen al
+   afzonderlijk uit — elke `stap()` hieronder draagt zijn eigen bedrag — maar
+   gaf alleen het TOTAAL terug als getal. `onderwerpdekking()` in
+   businesscase.mjs kon daardoor voor PV, batterij, Laadpleinontwerp en EMS
+   niets anders melden dan GEDIMENSIONEERD: er stond een maat en geen bedrag,
+   terwijl het bedrag een regel eerder was uitgerekend.
+
+   GEMETEN op 5 december 2026 met een volledige businesscase plus laadplan
+   (4 AC-duopalen, 2 × AC 43 kW, 1 × DC 150 kW): `zonder_waardering` stond op
+   negen van de twintig, en vier van die negen waren deze vier.
+
+   DIT IS GEEN NIEUWE REKENLAAG EN GEEN NIEUWE PRIJS. De posten, de staffels en
+   de bedragen zijn exact dezelfde; er komt uitsluitend een SLEUTEL bij waaronder
+   het al berekende bedrag te vinden is. Een tweede berekening naast deze zou de
+   fout zijn die §1 verbiedt.
+
+   DE SLEUTELS ZIJN DE ONDERWERPNAMEN VAN §8 en niet die van `ONTSLUIT`, omdat
+   dit de kaart IS van post naar §8-onderwerp. `test/businesscase.test.mjs`
+   toetst dat elke sleutel hier een onderwerp uit `ONDERWERPEN_NIVEAU3` is;
+   zonder die poort kan hier een naam staan die aan de andere kant nooit wordt
+   opgezocht, en dan is dit veld een belofte en geen koppeling.
+   ========================================================================== */
+export const ONDERWERP_PER_INSTALLATIEDEEL = Object.freeze({
+  pv: 'PV-dimensionering',
+  batterij: 'Batterijdimensionering',
+  laden: 'Laadpleinontwerp',
+  ems: 'EMS-functionaliteit',
+});
+
 function investeringsindicatie(reg, invoer, op, testcontext) {
   const m = mandje(reg, op, testcontext);
   const stappen = [];
+  /* Per installatiedeel het bedrag dat hieronder wordt opgeteld. Een deel dat
+     niet is opgegeven komt er NIET in met een nul: nul euro investering en
+     "niet opgegeven" zijn twee verschillende uitspraken, en de eerste leest als
+     een gemeten bedrag. */
+  const perDeel = {};
+  const boek = (deel, bedrag) => {
+    perDeel[deel] = (perDeel[deel] || 0) + bedrag;
+  };
   let onder = 0;
   let boven = 0;
 
@@ -652,6 +694,7 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
     if (p.bruikbaar && pBoven.bruikbaar) {
       onder += kwp * p.waarde;
       boven += kwpBoven * pBoven.waarde;
+      boek('pv', kwp * p.waarde);
       stappen.push(stap(`Zonnestroom, ${nl(kwp, 1)} kWp bij ${euro(p.waarde)} per kWp`, kwp * p.waarde, 'euro', p.bron));
     }
   }
@@ -660,6 +703,7 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
     if (p.bruikbaar) {
       onder += kwh * p.waarde;
       boven += kwh * p.waarde;
+      boek('batterij', kwh * p.waarde);
       stappen.push(stap(`Batterijopslag, ${nl(kwh)} kWh bij ${euro(p.waarde)} per kWh`, kwh * p.waarde, 'euro', p.bron));
     }
   }
@@ -668,6 +712,7 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
     if (p.bruikbaar) {
       onder += acStations * p.waarde;
       boven += acStations * p.waarde;
+      boek('laden', acStations * p.waarde);
       stappen.push(stap(`${nl(acStations)} AC-laadstations bij ${euro(p.waarde)} per station`, acStations * p.waarde, 'euro', p.bron));
     }
   }
@@ -676,6 +721,7 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
     if (p.bruikbaar) {
       onder += dcKw * p.waarde;
       boven += dcKw * p.waarde;
+      boek('laden', dcKw * p.waarde);
       stappen.push(stap(`DC-laden, ${nl(dcKw)} kW bij ${euro(p.waarde)} per kW`, dcKw * p.waarde, 'euro', p.bron));
     }
   }
@@ -684,6 +730,7 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
     if (p.bruikbaar) {
       onder += p.waarde;
       boven += p.waarde;
+      boek('ems', p.waarde);
       stappen.push(stap('Energiemanagement, per locatie', p.waarde, 'euro', p.bron));
     }
   }
@@ -696,10 +743,22 @@ function investeringsindicatie(reg, invoer, op, testcontext) {
     return weigerOmPrijzen(reg, m, 'Er is geen investeringsindicatie omdat niet alle benodigde prijzen zijn vastgesteld —');
   }
 
+  /* DE KAART WORDT HIER GELEGD EN NIET AAN DE ANDERE KANT GERADEN. `perDeel`
+     draagt de sleutels van de installatiedelen; `ONDERWERP_PER_INSTALLATIEDEEL`
+     zet ze om naar de onderwerpnaam van §8. Zou de lezer die omzetting doen,
+     dan staan er twee kaarten en loopt er één achter. */
+  const perOnderwerp = {};
+  for (const [deel, bedrag] of Object.entries(perDeel)) {
+    const onderwerp = ONDERWERP_PER_INSTALLATIEDEEL[deel];
+    if (!onderwerp) continue;
+    perOnderwerp[onderwerp] = afgerond(bedrag, 0);
+  }
+
   return uitkomst(reg, {
     onder, boven, status: statusVan(m), eenheid: 'euro', stappen,
     posten: m.gebruikt().map((p) => p.sleutel),
     synthetisch: m.synthetisch(),
+    perOnderwerp,
     grondslag: 'Een indicatie op basis van de vastgestelde prijsstaffel, exclusief btw en exclusief werk dat pas na een opname op locatie bekend is: kabeltracé, dakconstructie, meterkast en eventuele verzwaring.',
   });
 }

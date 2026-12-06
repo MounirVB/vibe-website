@@ -1,0 +1,849 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "supermarkt",
+      "straat": "Nieuwe Aamsestraat",
+      "huisnummer": "44a",
+      "postcode": "6662NJ",
+      "plaats": "Elst",
+      "rol": "ondernemer",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "adres": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vbo_id": "1734010000027673",
+        "nummeraanduiding_id": "1734200000012129",
+        "gemeentecode": "1734",
+        "gemeentenaam": "Overbetuwe",
+        "provincienaam": "Gelderland",
+        "postcode": "6662NJ",
+        "straat": "Nieuwe Aamsestraat",
+        "huisnummer": 44,
+        "woonplaats": "Elst",
+        "coordinaat": "POINT(5.86432008 51.91557375)",
+        "adressen_met_dit_huisnummer": 2,
+        "kandidaten": [
+          {
+            "vbo_id": "1734010000027673",
+            "straatnaam": "Nieuwe Aamsestraat",
+            "huisnummer": 44,
+            "huisletter": "a",
+            "huisnummertoevoeging": null,
+            "postcode": "6662NJ",
+            "woonplaatsnaam": "Elst",
+            "gemeentenaam": "Overbetuwe"
+          },
+          {
+            "vbo_id": "1734010000006855",
+            "straatnaam": "Nieuwe Aamsestraat",
+            "huisnummer": 44,
+            "huisletter": null,
+            "huisnummertoevoeging": null,
+            "postcode": "6662NJ",
+            "woonplaatsnaam": "Elst",
+            "gemeentenaam": "Overbetuwe"
+          }
+        ]
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK Locatieserver",
+      "bron_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Nieuwe%20Aamsestraat%2044a%206662NJ%20Elst&fq=type:adres&rows=20&fl=type,weergavenaam,gemeentecode,gemeentenaam,provincienaam,adresseerbaarobject_id,nummeraanduiding_id,pandid,centroide_ll,postcode,huisnummer,huisletter,huisnummertoevoeging,straatnaam,woonplaatsnaam&wt=json",
+      "matchkwaliteit": "B",
+      "waarom": "2 verschillende adressen in dezelfde gemeente passen bij de vraag",
+      "reden": "MEERDERE_RESULTATEN",
+      "conflict": [],
+      "voorbehouden": [],
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": false,
+        "publiek": false,
+        "licentie": "GEEN licentieverklaring gevonden. Uitsluitend als resolver gebruiken; de getoonde gegevens komen uit de BAG."
+      }
+    },
+    "gemeente": {
+      "gemeentecode": "1734",
+      "naam": "Overbetuwe",
+      "naam_officieel": "Overbetuwe",
+      "slug": "overbetuwe",
+      "slug_afwijkt_reden": null,
+      "aliassen": [],
+      "provinciecode": "PV25",
+      "provincie": "Gelderland",
+      "provincie_slug": "gelderland",
+      "centroide": {
+        "lon": 5.77833014,
+        "lat": 51.92430329
+      }
+    },
+    "gemeenteNaamGelicentieerd": true,
+    "geoBron": {
+      "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+      "endpoint": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+      "ophaaldatum": "2026-11-29",
+      "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0"
+    },
+    "verblijfsobject": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "1734010000027673",
+        "pand_id": "1734101000013949",
+        "oppervlakte_m2": 831,
+        "gebruiksdoel": "winkelfunctie",
+        "status": "Verblijfsobject in gebruik",
+        "pandstatus": "Pand in gebruik",
+        "bouwjaar": 2006,
+        "adresregel": "Nieuwe Aamsestraat 44a, 6662NJ Elst",
+        "postcode": "6662NJ",
+        "woonplaats": "Elst"
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E1734010000027673%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "pand": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "1734101000013949",
+        "bouwjaar": 2006,
+        "status": "Pand in gebruik",
+        "gebruiksdoel": "winkelfunctie",
+        "oppervlakte_min": 831,
+        "oppervlakte_max": 1244,
+        "aantal_verblijfsobjecten": 2
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK BAG WFS (bag:pand)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E1734101000013949%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "dak": {
+      "status": "GEMETEN",
+      "waarde": {
+        "collectieversie": "2.0",
+        "opp_dak_plat_m2": 2052.87,
+        "opp_dak_schuin_m2": 0,
+        "opp_dak_totaal_m2": 2052.9,
+        "dak_type": "slanted",
+        "bouwlagen": null,
+        "hoogte_boven_maaiveld_m": 4.1,
+        "hoogte_dak_nap_m": 13.4,
+        "opp_grondvlak_m2": 2052.8,
+        "glasdak": false,
+        "kas": false,
+        "extrusie": "standard",
+        "doosdeksel": false,
+        "kwaliteit_ok": true,
+        "nodata_hoogte": false,
+        "bouwjaar": 2006
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "3DBAG",
+      "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.1734101000013949",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC BY 4.0",
+        "credit": "© 3DBAG door tudelft3d en 3DGI",
+        "credit_print": "© 3DBAG door tudelft3d en 3DGI — 3dbag.nl. Gegevens bewerkt door Vibe Energy."
+      },
+      "voorbehoud": "Het dakoppervlak komt uit een landelijk 3D-model en is geen opmeting. Het attribuut voor plat dak kan afwijken van de gemodelleerde dakvlakken. Een dakoppervlak zegt niets over de technische geschiktheid voor zonnepanelen: dakconstructie, obstakels, schaduw en de aansluiting bepalen dat."
+    },
+    "opbrengst": {
+      "status": "GEMETEN",
+      "waarde": {
+        "kwh_per_kwp_per_jaar": 956,
+        "aannames": {
+          "hellingshoek_graden": 12,
+          "azimut_graden": 0,
+          "systeemverlies_procent": 14,
+          "modelversie": "PVGIS-SARAH3",
+          "jaren": "2005–2023"
+        },
+        "modelversie": "PVGIS-SARAH3"
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PVGIS (JRC, Europese Commissie)",
+      "bron_url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=51.91557375&lon=5.86432008&peakpower=1&loss=14&angle=12&aspect=0&outputformat=json",
+      "herkomst": "INDICATIEVE_SCHATTING",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "EC-hergebruiksbesluit 2011/833/EU, CC BY 4.0 — met voorbehoud: geen licentietekst op de bron zelf",
+        "credit": "Eigen berekening van Vibe Energy op basis van PVGIS (JRC, Europese Commissie)",
+        "voorwaarde": "uitsluitend als eigen berekening presenteren, nooit als herpublicatie van de stralingsreeks"
+      },
+      "voorbehoud": "Een indicatie bij de genoemde aannames. Een andere hellingshoek of oriëntatie verandert de uitkomst met tientallen procenten; dit is geen opbrengstgarantie en geen dimensionering."
+    },
+    "netbeheerder": {
+      "status": "GEMETEN",
+      "waarde": {
+        "netbeheerder": "Liander",
+        "zekerheid": "EENDUIDIG",
+        "aandeel_grootste": 100,
+        "verdeling": [
+          {
+            "label": "Liander",
+            "aandeel": 100
+          }
+        ],
+        "alternatieven": []
+      },
+      "opgehaald": null,
+      "bron": "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+      "bron_url": null,
+      "herkomst": "AFGELEID",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).",
+        "credit": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+      },
+      "voorbehoud": "De netbeheerder is per gemeente bepaald. Een gemeente kan door meer dan één netbeheerder worden bediend; controleer uw eigen aansluiting voordat u een aanvraag doet."
+    },
+    "projecten": {
+      "status": "GEMETEN",
+      "waarde": {
+        "niveau": "provincie",
+        "projecten": [
+          {
+            "slug": "project-arnhem-60",
+            "route": "project-arnhem-60",
+            "titel": "Woningportefeuille Arnhem",
+            "plaats": "Arnhem",
+            "plaats_is_gemeente": true,
+            "sector": "Woningportefeuille",
+            "segment": "residentieel",
+            "opgeleverd": "2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "60 zonnepanelen | Per straat uitgevoerd | Aanpassing per woning | 60 Zonnepanelen, Keulse Slag en Lacomblestraat | 12 Woningen in die deelopdracht | 2024 Uitgevoerd",
+            "gemeente": "Arnhem"
+          },
+          {
+            "slug": "project-formupgrade",
+            "route": "project-formupgrade",
+            "titel": "Formupgrade, Arnhem",
+            "plaats": "Arnhem",
+            "plaats_is_gemeente": true,
+            "sector": "Bedrijfspand",
+            "segment": "zakelijk",
+            "opgeleverd": "Maart 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [
+              "zonnepanelen-bedrijven"
+            ],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "67 zonnepanelen | Eén omvormer | SCIOS Scope 12 | 67 Zonnepanelen, 450 Wp | 30 kWp Opgesteld vermogen | Mrt 2024 Opgeleverd",
+            "gemeente": "Arnhem"
+          },
+          {
+            "slug": "project-ratio-16",
+            "route": "project-ratio-16",
+            "titel": "Ratio 16, Duiven",
+            "plaats": "Duiven",
+            "plaats_is_gemeente": true,
+            "sector": "Commercieel vastgoed",
+            "segment": "zakelijk",
+            "opgeleverd": "Juli 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zakelijke-batterij",
+              "zonnepanelen-bedrijven",
+              "laadplein",
+              "ems",
+              "netcongestie"
+            ],
+            "families_zakelijk": [
+              "zakelijke-batterij",
+              "zonnepanelen-bedrijven",
+              "laadplein",
+              "ems",
+              "netcongestie"
+            ],
+            "familie_aanleiding": {
+              "zakelijke-batterij": "batterij",
+              "zonnepanelen-bedrijven": "zonnepane",
+              "laadplein": "laadplein",
+              "ems": "Capaciteitsregie",
+              "netcongestie": "Transportvermogen"
+            },
+            "assetlijst": "216 zonnepanelen | 157 kWh batterijopslag | 132 kW laadplein | Capaciteitsregie | 51 kW Transportvermogen, ongewijzigd | 216 Zonnepanelen, 430 Wp | 157 kWh Batterijopslag | 132 kW Laadplein, 12 plekken",
+            "gemeente": "Duiven"
+          },
+          {
+            "slug": "project-van-beethovenstraat",
+            "route": "project-van-beethovenstraat",
+            "titel": "Van Beethovenstraat, Nijmegen",
+            "plaats": "Nijmegen",
+            "plaats_is_gemeente": true,
+            "sector": "Wooncomplex",
+            "segment": "residentieel",
+            "opgeleverd": "Juni 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "284 zonnepanelen | Enkele maanden | 284 Zonnepanelen | Juni 2024 Opgeleverd",
+            "gemeente": "Nijmegen"
+          },
+          {
+            "slug": "project-burchtstraat",
+            "route": "project-burchtstraat",
+            "titel": "Burchtstraat, Nijmegen",
+            "plaats": "Nijmegen",
+            "plaats_is_gemeente": true,
+            "sector": "Wooncomplex",
+            "segment": "residentieel",
+            "opgeleverd": "Oktober 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "190 zonnepanelen | 52 woningen | Inbedrijfname oktober 2024 | 52 Woningen | 190 Zonnepanelen, 480 Wp | Okt 2024 Inbedrijfname",
+            "gemeente": "Nijmegen"
+          },
+          {
+            "slug": "project-kwakkenbergflat",
+            "route": "project-kwakkenbergflat",
+            "titel": "Kwakkenbergflat, Nijmegen",
+            "plaats": "Nijmegen",
+            "plaats_is_gemeente": true,
+            "sector": "Wooncomplex",
+            "segment": "residentieel",
+            "opgeleverd": "Maart 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "56 zonnepanelen | Zes micro-omvormers | ValkPro+ onderconstructie | 56 Zonnepanelen, 450 Wp | 25,2 kWp Opgesteld vermogen | Mrt 2024 Opgeleverd",
+            "gemeente": "Nijmegen"
+          },
+          {
+            "slug": "project-piersonstraat",
+            "route": "project-piersonstraat",
+            "titel": "Piersonstraat 75-77, Nijmegen",
+            "plaats": "Nijmegen",
+            "plaats_is_gemeente": true,
+            "sector": "Wooncomplex",
+            "segment": "residentieel",
+            "opgeleverd": "Juli 2025",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "70 zonnepanelen | Oost-westopstelling | Driefasig teruggeleverd | 70 Zonnepanelen, 480 Wp | 33,6 kWp Opgesteld vermogen | Juli 2025 Opgeleverd",
+            "gemeente": "Nijmegen"
+          },
+          {
+            "slug": "project-ketsheuvel",
+            "route": "project-ketsheuvel",
+            "titel": "Ketsheuvel, Renkum",
+            "plaats": "Renkum",
+            "plaats_is_gemeente": true,
+            "sector": "Wooncomplex",
+            "segment": "residentieel",
+            "opgeleverd": "December 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "160 zonnepanelen | Twee weken | 160 Zonnepanelen | Dec 2024 Opgeleverd",
+            "gemeente": "Renkum"
+          },
+          {
+            "slug": "project-bart-crumstraat",
+            "route": "project-bart-crumstraat",
+            "titel": "Bart Crumstraat 20, Heelsum",
+            "plaats": "Heelsum",
+            "plaats_is_gemeente": false,
+            "sector": "Wooncomplex",
+            "segment": "residentieel",
+            "opgeleverd": "November 2024",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "15 zonnepanelen | Huawei 5 kW, driefasig | ValkPro+ onderconstructie | 15 Zonnepanelen, 450 Wp | 6,75 kWp Opgesteld vermogen | Nov 2024 Opgeleverd",
+            "gemeente": "Renkum"
+          },
+          {
+            "slug": "project-nieuw-schoonoord",
+            "route": "project-nieuw-schoonoord",
+            "titel": "Nieuw-Schoonoord, Velp",
+            "plaats": "Velp",
+            "plaats_is_gemeente": false,
+            "sector": "Woningportefeuille",
+            "segment": "residentieel",
+            "opgeleverd": "Maart 2025",
+            "status": "opgeleverd",
+            "families": [
+              "zonnepanelen-bedrijven"
+            ],
+            "families_zakelijk": [],
+            "familie_aanleiding": {
+              "zonnepanelen-bedrijven": "zonnepane"
+            },
+            "assetlijst": "300 zonnepanelen | Drie omvormers | Conformiteitsverklaring | 300 Zonnepanelen, 450 Wp | 3 Omvormers | Mrt 2025 Opgeleverd",
+            "gemeente": "Rheden"
+          }
+        ]
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "Eigen projectregister",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen gegevens"
+      },
+      "voorbehoud": "Deze projecten liggen in dezelfde provincie, niet in deze gemeente."
+    },
+    "congestie": {
+      "status": "ONBEKEND",
+      "waarde": null,
+      "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+      "waarom": "er is nog geen capaciteitsvoorraad opgehaald. Draai `node scripts/sync/cli.mjs capaciteit-vernieuwen`; de rapportage haalt met opzet niet zelf op, want dat zou per rapportage zes bestanden bij de bron opvragen.",
+      "wat_dit_niet_betekent": "dit is GEEN uitspraak dat er in dit gebied geen congestie is. Er is niets gemeten."
+    },
+    "vestigingen": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vestigingen": 7230
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,Value&$top=1000&$count=true",
+      "opgehaald": "2026-10-10",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "bedrijfstakken": {
+      "status": "GEMETEN",
+      "waarde": {
+        "totaal_cbs": 7230,
+        "totaal_secties": 7230,
+        "afronding_verschil": 0,
+        "takken": [
+          {
+            "sbi": "403300",
+            "letter": "M",
+            "naam": "specialistische zakelijke diensten",
+            "vestigingen": 1430,
+            "aandeel_pct": 19.8,
+            "lq": 0.95,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "354200",
+            "letter": "G",
+            "naam": "handel",
+            "vestigingen": 1140,
+            "aandeel_pct": 15.8,
+            "lq": 1.22,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "422400",
+            "letter": "Q",
+            "naam": "gezondheids- en welzijnszorg",
+            "vestigingen": 780,
+            "aandeel_pct": 10.8,
+            "lq": 1.02,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "350000",
+            "letter": "F",
+            "naam": "bouwnijverheid",
+            "vestigingen": 690,
+            "aandeel_pct": 9.5,
+            "lq": 0.91,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "435500",
+            "letter": "S",
+            "naam": "overige dienstverlening",
+            "vestigingen": 430,
+            "aandeel_pct": 5.9,
+            "lq": 1.11,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "419000",
+            "letter": "P",
+            "naam": "onderwijs",
+            "vestigingen": 390,
+            "aandeel_pct": 5.4,
+            "lq": 0.92,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "410200",
+            "letter": "N",
+            "naam": "verhuur en overige zakelijke diensten",
+            "vestigingen": 375,
+            "aandeel_pct": 5.2,
+            "lq": 0.97,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "307500",
+            "letter": "C",
+            "naam": "industrie",
+            "vestigingen": 320,
+            "aandeel_pct": 4.4,
+            "lq": 1.26,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "391600",
+            "letter": "J",
+            "naam": "informatie en communicatie",
+            "vestigingen": 315,
+            "aandeel_pct": 4.4,
+            "lq": 0.83,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "301000",
+            "letter": "A",
+            "naam": "landbouw, bosbouw en visserij",
+            "vestigingen": 295,
+            "aandeel_pct": 4.1,
+            "lq": 1.33,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "428100",
+            "letter": "R",
+            "naam": "cultuur, sport en recreatie",
+            "vestigingen": 285,
+            "aandeel_pct": 3.9,
+            "lq": 0.71,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "396300",
+            "letter": "K",
+            "naam": "financiële dienstverlening",
+            "vestigingen": 250,
+            "aandeel_pct": 3.5,
+            "lq": 1.23,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "383100",
+            "letter": "H",
+            "naam": "vervoer en opslag",
+            "vestigingen": 190,
+            "aandeel_pct": 2.6,
+            "lq": 0.93,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "389100",
+            "letter": "I",
+            "naam": "horeca",
+            "vestigingen": 165,
+            "aandeel_pct": 2.3,
+            "lq": 0.66,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "402000",
+            "letter": "L",
+            "naam": "verhuur en handel van onroerend goed",
+            "vestigingen": 145,
+            "aandeel_pct": 2,
+            "lq": 1.19,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "346600",
+            "letter": "D",
+            "naam": "energievoorziening",
+            "vestigingen": 10,
+            "aandeel_pct": 0.1,
+            "lq": 1.46,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "417400",
+            "letter": "O",
+            "naam": "openbaar bestuur en overheidsdiensten",
+            "vestigingen": 10,
+            "aandeel_pct": 0.1,
+            "lq": 0.94,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "305700",
+            "letter": "B",
+            "naam": "delfstoffenwinning",
+            "vestigingen": 5,
+            "aandeel_pct": 0.1,
+            "lq": 3.01,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "348000",
+            "letter": "E",
+            "naam": "waterbedrijven en afvalbeheer",
+            "vestigingen": 5,
+            "aandeel_pct": 0.1,
+            "lq": 0.58,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440000",
+            "letter": "T",
+            "naam": "huishoudens",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440900",
+            "letter": "U",
+            "naam": "extraterritoriale organisaties",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          }
+        ],
+        "periode": "2026JJ00"
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&$top=1000&$skip=0&$count=true",
+      "opgehaald": "2026-10-12",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "_geweigerd": [
+      {
+        "bron": "Capaciteitskaart Netbeheer Nederland",
+        "reden": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "veld": "congestiestatus"
+      },
+      {
+        "bron": "EP-Online",
+        "reden": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+        "veld": "energielabel"
+      }
+    ],
+    "_bronhashes": {
+      "data/geo/gemeenten.json": "8ebd12ccdf81",
+      "data/geo/bron.json": "1a45e674233a",
+      "data/bewijs/netbeheerders.json": "bf0effcd665c",
+      "data/bewijs/projecten-geo.json": "53e501755bec",
+      "data/bewijs/vestigingen.json": "80cdd51c4ec0",
+      "data/bewijs/bedrijfstakken.json": "955de24da2eb",
+      "data/geo/bestuurlijke-gebieden.json": "e50544434670",
+      "scripts/projecten.json": "69c930bd5e1e"
+    },
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "supermarkt",
+      "entiteit": "pand",
+      "collectief": false,
+      "rol": "ondernemer",
+      "panden": [
+        {
+          "pand_id": "1734101000013949",
+          "via": "pand",
+          "eigen_verblijfsobjecten": 1
+        }
+      ],
+      "dak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "panden": [
+          "1734101000013949"
+        ],
+        "dubbel_overgeslagen": 1,
+        "aantal_verblijfsobjecten": 2,
+        "genegeerd": {
+          "zoektreffers": 2,
+          "waarom": "een telling van zoektreffers is geen telling van verblijfsobjecten in een pand. Gemeten op Utrechtseweg 310 Arnhem: 20 treffers, terwijl het gevonden pand één verblijfsobject heeft. De complexvraag wordt uitsluitend op bag:pand beantwoord."
+        },
+        "waarom": "het dak hoort bij het pand, en deze rapportage gaat over dat pand. Het pand telt 2 verblijfsobjecten; dat verandert niets aan de dakvraag, want het dak is van het pand en niet van een eenheid."
+      },
+      "oppervlak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "basis": "pand_per_eenheid",
+        "m2": null,
+        "m2_min": 831,
+        "m2_max": 1244,
+        "waarom": "de Basisregistratie geeft hier een oppervlakteband per eenheid en geen pandtotaal. Wij tellen die band niet op tot één getal en rekenen het oppervlak van één eenheid niet aan het hele pand toe."
+      },
+      "potentieel": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "waarom": "het dakpotentieel hoort bij het pand waar deze rapportage over gaat.",
+        "panden": [
+          "1734101000013949"
+        ],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": {
+          "nodig": true,
+          "rol": "ondernemer",
+          "beschikt_over_dak": false,
+          "stap": "U beslist als ondernemer over uw eigen installaties en uw eigen aansluiting, en niet over het dak. Het potentieel staat hier om het gesprek te openen; het besluit vraagt de eigenaar."
+        }
+      }
+    },
+    "_generatiedatum": "2026-12-05"
+  },
+  "aanvraag": {
+    "vastgoedtype": "supermarkt",
+    "straat": "Nieuwe Aamsestraat",
+    "huisnummer": "44a",
+    "postcode": "6662NJ",
+    "plaats": "Elst",
+    "rol": "ondernemer",
+    "synthetisch": true
+  },
+  "gemeten": {
+    "samenvatting": 219.15,
+    "samenvatting#0": 37.25,
+    "samenvatting#1": 35.32,
+    "samenvatting#2": 86.5,
+    "samenvatting#2@0": 9.86,
+    "samenvatting#2@1": 15.06,
+    "samenvatting#2@2": 15.06,
+    "samenvatting#2@3": 14.92,
+    "samenvatting#2@voet": 4.64,
+    "samenvatting#3": 46.71,
+    "dak": 156.41,
+    "dak#0": 46.71,
+    "dak#1": 58.1,
+    "dak#2": 30.12,
+    "dak#3": 8.1,
+    "kansen": 392.66,
+    "kansen#0": 109.82,
+    "kansen#1": 181.44,
+    "kansen#1@0": 15.06,
+    "kansen#1@1": 15.06,
+    "kansen#1@2": 15.06,
+    "kansen#1@3": 20.25,
+    "kansen#1@4": 15.06,
+    "kansen#1@5": 25.45,
+    "kansen#1@6": 15.06,
+    "kansen#1@7": 14.92,
+    "kansen#1@voet": 18.57,
+    "kansen#2": 88.03,
+    "kansen#2@0": 18.64,
+    "kansen#2@1": 18.64,
+    "kansen#2@2": 18.64,
+    "kansen#2@3": 18.38,
+    "infrastructuur": 193.68,
+    "infrastructuur#0": 83.69,
+    "infrastructuur#0@0": 9.86,
+    "infrastructuur#0@1": 9.73,
+    "infrastructuur#0@voet": 37.14,
+    "infrastructuur#1": 56.1,
+    "infrastructuur#2": 40.51,
+    "praktijkcases": 129.39,
+    "praktijkcases#0": 116.02,
+    "vervolgstappen": 179.54,
+    "vervolgstappen#0": 72.18,
+    "vervolgstappen#1": 93.99,
+    "vervolgstappen#1@0": 33.4,
+    "vervolgstappen#1@1": 23.56,
+    "vervolgstappen#1@2": 23.3,
+    "_contact": 64.53,
+    "_contact#0": 51.16,
+    "_reproductie": 53.89,
+    "_reproductie#0": 40.51,
+    "_bronnen": 338.49,
+    "_bronnen#0": 205.34,
+    "_bronnen#0@0": 20.25,
+    "_bronnen#0@1": 15.06,
+    "_bronnen#0@2": 9.86,
+    "_bronnen#0@3": 15.06,
+    "_bronnen#0@4": 15.06,
+    "_bronnen#0@5": 18.59,
+    "_bronnen#0@6": 27.88,
+    "_bronnen#0@7": 30.65,
+    "_bronnen#0@8": 15.06,
+    "_bronnen#0@9": 14.92,
+    "_bronnen#1": 119.78,
+    "_bronnen#1@0": 8.5,
+    "_bronnen#1@1": 13,
+    "_bronnen#1@2": 8.5,
+    "_bronnen#1@3": 13,
+    "_bronnen#1@4": 8.5,
+    "_bronnen#1@5": 8.5,
+    "_bronnen#1@6": 13,
+    "_bronnen#1@7": 8.5,
+    "_bronnen#1@8": 8.24,
+    "_bronnen#1@voet": 9.29,
+    "_grenzen": 78.87,
+    "_grenzen#0": 65.5,
+    "_grenzen#0@0": 18.64,
+    "_grenzen#0@1": 23.56,
+    "_grenzen#0@2": 23.3
+  },
+  "generatiedatum": "2026-12-05"
+}

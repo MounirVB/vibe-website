@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { STATUS, HERKOMST, RECHTEN, capaciteitskaart, netbeheerder, projecten } from '../bronnen.mjs';
 import { MODULES, MODULESTATUS, dakEnOpbrengst, gebouwkenmerken, netbeheerderModule, praktijkcases } from '../modules.mjs';
 import { stelSamen, dataversie, VASTGOEDTYPEN, lokaleBronnen, normaliseerType, hellingVoorDak, verzamelFeiten, weigertOpbrengst } from '../engine.mjs';
-import { VERBODEN_AANVRAAGVELDEN } from '../contracten.mjs';
+import { VERBODEN_AANVRAAGVELDEN, bladsoortVan } from '../contracten.mjs';
 import { toets, TAALPOORTEN, plat } from '../taalpoorten.mjs';
 import { renderHtml, bladenVoor, hoogteVanModule } from '../render.mjs';
 import { meetPdf, keurPdf, A4_PT } from '../pdf.mjs';
@@ -1094,4 +1094,85 @@ describe('gaten die de mutatieproef vond', () => {
     const f = await verzamelFeiten({ vastgoedtype: 'gebied', gemeente: 'Arnhem' });
     assert.equal(f.opbrengst, undefined, 'een gebiedsrapportage hoort geen opbrengst op te halen');
   });
+});
+
+/* ============================================================================
+   NIV-01 · ELK VASTGOEDTYPE UIT HET CONTRACT, EN NIET ALLEEN DE ZES BEKENDE
+   ----------------------------------------------------------------------------
+   HET GEMETEN GAT: geen toets in de bundels die NIV-01 noemt raakte
+   bedrijventerrein, vve, industrie, logistiek, supermarkt, winkelcentrum of
+   corporatiebezit. De gemeten dekking was bedrijfspand, appartement, gebied,
+   portefeuille en complex — en kantoorpand via een eigen voorbeeld. Twee van
+   de ontbrekende zeven (bedrijventerrein en vve) zijn §8-niveau-1-producten
+   met een gegenereerd voorbeeld en zonder toets.
+
+   WAAROM DIT GEEN ZEVEN LOSSE TOETSEN ZIJN. Zeven toetsen pinnen de dekking op
+   dertien, en een veertiende type valt er dan stil buiten — precies de val
+   waarvoor `BLADSOORT` en `BLADREGEL_ZONDER_GETAL` in contracten.mjs al een
+   eigen poort hebben gekregen. Deze bundel loopt over `VASTGOEDTYPEN` zelf.
+   Komt er een type bij, dan wordt het meteen gemeten; wie het niet wil meten,
+   moet het uit het contract halen.
+
+   WAT ER PER TYPE WORDT GEMETEN, en het zijn eigenschappen en geen getallen:
+     1. het rapport komt tot stand en draagt modules;
+     2. de ENTITEITSMODULES passen bij de entiteit van het type — een gebied
+        krijgt de gebiedsmodule, een portefeuille de portefeuillemodule, een
+        pand of verblijfsobject de gebouw- en dakmodule — en de modules van een
+        ANDERE entiteit staan er niet. Dat is de naad waarop `nietBijEntiteit`
+        werkt;
+     3. §30 kent het type: `bladsoortVan()` geeft een soort en geen null;
+     4. het document rendeert en komt door de drie taalpoorten.
+   ========================================================================== */
+describe('NIV-01 · elk vastgoedtype levert een rapportage', () => {
+  /** Welke modules de entiteit van een type hoort te dragen. */
+  const ENTITEITSMODULES = {
+    gebied: ['gebied'],
+    portefeuille: ['portefeuille'],
+    pand: ['gebouwkenmerken', 'dak'],
+    verblijfsobject: ['gebouwkenmerken', 'dak'],
+  };
+
+  for (const [type, info] of Object.entries(VASTGOEDTYPEN)) {
+    test(`${type} (${info.entiteit}) levert een rapportage met de modules van zijn entiteit`, () => {
+      const f = feitenBasis();
+      f._aanvraag = { ...f._aanvraag, vastgoedtype: type };
+      const r = stelSamen(f, { generatiedatum: '2026-12-05' });
+
+      assert.ok(Array.isArray(r.modules) && r.modules.length > 0,
+        `type '${type}' levert geen enkele module op`);
+
+      const sleutels = r.modules.map((m) => m.sleutel);
+      const verwacht = ENTITEITSMODULES[info.entiteit];
+      assert.ok(verwacht, `entiteit '${info.entiteit}' staat niet in deze toets; vul haar aan`);
+      for (const s of verwacht) {
+        assert.ok(sleutels.includes(s),
+          `type '${type}' is entiteit '${info.entiteit}' en mist de module '${s}'. Aanwezig: ${sleutels.join(', ')}`);
+      }
+      /* En de modules van een ANDERE entiteit horen er niet te staan: een
+         pandrapportage met een gebiedsmodule zou het dak van het gebied tonen,
+         en een gebiedsrapportage met een dakmodule het dak van één pand. */
+      for (const [entiteit, modules] of Object.entries(ENTITEITSMODULES)) {
+        if (entiteit === info.entiteit) continue;
+        for (const s of modules) {
+          if (verwacht.includes(s)) continue;
+          assert.ok(!sleutels.includes(s),
+            `type '${type}' (entiteit ${info.entiteit}) draagt '${s}', de module van entiteit ${entiteit}`);
+        }
+      }
+
+      /* §30 kent elk type, onder zijn eigen naam of als tweede naam van een
+         genoemde soort. Null betekent dat de bandmeting dit type overslaat. */
+      assert.ok(bladsoortVan(type),
+        `§30 kent type '${type}' niet; dan wordt zijn lengte nooit tegen een band gelegd`);
+
+      /* Het document rendeert en komt door de taalpoorten. Een type dat een
+         verkoopzin of een verboden gevolgtrekking oplevert, is commercieel
+         onbruikbaar — en dat zou tot nu toe bij zeven van de dertien typen
+         niemand hebben gemeten. */
+      const html = renderHtml(r, { font: false });
+      assert.ok(html.includes('<!doctype html>'), `type '${type}' rendert geen document`);
+      const t = toets(r, [plat(html)]);
+      assert.ok(t.ok, `type '${type}': taalpoort ${t.bevindingen.map((b) => b.code).join(', ')}`);
+    });
+  }
 });
