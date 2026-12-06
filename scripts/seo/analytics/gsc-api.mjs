@@ -44,46 +44,79 @@
    buiten zonder `--meet`. `fetchImpl` is een parameter: de toetsen geven een
    eigen functie mee en raken het netwerk niet.
    ========================================================================== */
-import crypto from 'node:crypto';
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import {
+  GSC_AFNEMERS, GSC_HOSTEN, GSC_PROFIELEN, GSC_SCOPE, GSC_TOKEN_URL,
+  haalSites, kiesBasis, vraagSearchAnalytics, wisselToken,
+} from '../../../intelligence/src/analytics/gsc-client.ts';
 
 const HIER = dirname(new URL(import.meta.url).pathname);
 export const PROJECTWORTEL = resolve(HIER, '..', '..', '..');
 export const METINGMAP = join(PROJECTWORTEL, 'data', 'seo', 'analytics');
 
 /* ============================================================================
-   DE TWEE BASIS-URL'S DIE DEZE REPOSITORY DRAAGT — ÉÉN GEMETEN, ÉÉN GELEZEN
+   ÉÉN CLIENT, TWEE LAGEN — DE NAAD VAN G-bb39b86f IS GEDICHT
    ----------------------------------------------------------------------------
-   Dit is de naad van G-bb39b86f (twee parallelle analyticslagen) in zijn
-   kleinste, meetbare vorm: dezelfde API wordt in deze repository via twee
-   verschillende hosts aangeroepen.
+   HIER STOND EEN GEDEELDE CONSTANTE EN DIE WAS NIET GENOEG. `BASIS` benoemde
+   de tweede host met bestand en regelnummer, en een toets werd rood zodra die
+   verwijzing onwaar werd. Dat maakte de naad ZICHTBAAR; dicht was zij niet.
+   Er bleven twee JWT-ondertekenaars, twee URL-opbouwen en twee stellen
+   tijdslimieten voor dezelfde drie API-aanroepen.
 
-     www.googleapis.com/webmasters/v3        scripts/release/infrastructuur.mjs
-                                             GEMETEN 5 december 2026: HTTP 200
-     searchconsole.googleapis.com/webmasters/v3
-                                             intelligence/src/analytics/gsc.ts
-                                             regels 113-114 (SITES_URL, ZOEK_URL)
+   De aanroepen staan nu één keer, in `intelligence/src/analytics/gsc-client.ts`,
+   en deze laag leest daaruit. De kop van dat bestand draagt de vier metingen
+   waarom de client daar leeft en niet hier: `scripts/` zit niet in de
+   uitrolboom van de intelligence-diensten, dus kan het veilig ÉÉN kant op
+   lezen en niet terug.
 
-   Deze laag gebruikt de GEMETEN host en noemt de andere, in plaats van een
-   derde te kiezen. Het samenvoegen van de twee lagen zelf is hier NIET gedaan —
-   zie de verantwoording bij G-bb39b86f — maar de naad staat nu op één plek
-   benoemd in plaats van op twee plekken ongemerkt.
+   HET GEDRAG VAN DEZE LAAG IS ONVERANDERD. `GSC_PROFIELEN.scripts` draagt de
+   host die hier stond — www.googleapis.com, GEMETEN werkend op 5 december
+   2026 — en de tijdslimieten die hier stonden: token 25s, sites 25s, query
+   60s. Zonder `SEO_GSC_BASIS_URL` of `GSC_BASIS_URL` verandert er niets.
+
+   DE TWEE HOSTEN ZIJN GEEN SMAAKVERSCHIL en daarom is `BASIS` niet simpelweg
+   weg. Zij horen bij twee standen van een EXTERNE configuratie: de TS-host
+   geeft HTTP 403 tenzij searchconsole.googleapis.com in het GCP-project aan
+   staat. Of de productiedienst die API intussen wél heeft ingeschakeld, is
+   NIET GEMETEN. Daarom zet deze eenmaking geen van beide lagen om; zij maakt
+   het omzetten alleen mogelijk, als handeling met een eigen variabele.
    ========================================================================== */
+const PROFIEL = GSC_PROFIELEN.scripts;
+
+/** De basis-URL van DEZE laag, met de herkomst erbij. Geen moduleconstante. */
+export function basisUrl(omgeving = process.env) {
+  return kiesBasis('scripts', omgeving);
+}
+
 export const BASIS = Object.freeze({
-  gebruikt: 'https://www.googleapis.com/webmasters/v3',
+  /* BLIJFT EEN TEKENREEKS, want er zijn lezers die hem zo gebruiken. Dit is de
+     PROFIELSTANDAARD; wat er werkelijk wordt aangeroepen komt uit
+     `basisUrl()`, want een variabele kan hem omzetten en een moduleconstante
+     zou die omzetting niet kunnen zien. */
+  gebruikt: PROFIEL.basis,
   herkomst: 'GEMETEN op 5 december 2026 — token HTTP 200, GET /sites HTTP 200, '
     + 'searchAnalytics/query HTTP 200',
-  tweede_host_in_deze_repository: 'https://searchconsole.googleapis.com/webmasters/v3',
-  tweede_host_waar: 'intelligence/src/analytics/gsc.ts:113-114 (SITES_URL, ZOEK_URL)',
-  waarom_niet_een_derde:
-    'een derde basis-URL kiezen zou de naad verbreden. Deze laag gebruikt de host die in deze '
-    + 'repository is GEMETEN en noemt de andere erbij, zodat het verschil niet ongemerkt groeit.',
+  /* DE NAAD IS GEDICHT EN DIT VELD ZEGT WAAR DE ENE CLIENT STAAT, niet meer
+     waar een tweede implementatie staat. Een regelnummer staat er met opzet
+     NIET meer bij: een sonde op een regelnummer veroudert bij de eerste
+     bewerking, en de eigenschap die telt is dat beide lagen dit bestand
+     importeren. */
+  client: 'intelligence/src/analytics/gsc-client.ts',
+  afnemers: GSC_AFNEMERS,
+  tweede_host_in_deze_repository: GSC_HOSTEN.SEARCHCONSOLE,
+  tweede_host_waar: 'intelligence/src/analytics/gsc-client.ts (GSC_HOSTEN.SEARCHCONSOLE, '
+    + 'de standaard van GSC_PROFIELEN.intelligence)',
+  waarom_twee_profielen:
+    'de twee hosten horen bij twee standen van een EXTERNE configuratie en niet bij een '
+    + 'voorkeur. De TS-laag meet op searchconsole.googleapis.com HTTP 403 tenzij die API in het '
+    + 'GCP-project aan staat; of dat in de uitgerolde dienst inmiddels zo is, is NIET GEMETEN. '
+    + 'Beide lagen houden daarom hun huidige host als standaard, en omzetten is een handeling.',
+  omzetsleutel_deze_laag: PROFIEL.sleutel,
 });
 
-export const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-export const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
+export const TOKEN_URL = GSC_TOKEN_URL;
+export const SCOPE = GSC_SCOPE;
 
 /* ============================================================================
    DE VELDNAMEN VAN DE API — GEMETEN, MET DATUM EN WIJZE
@@ -190,10 +223,16 @@ export function leesDienstaccount({ omgeving = process.env } = {}) {
   };
 }
 
-const b64url = (b) => Buffer.from(b).toString('base64url');
-
 /**
  * Een toegangstoken voor één scope. Geeft de STATUS terug en nooit de sleutel.
+ *
+ * DE ONDERTEKENING STAAT IN DE ENE CLIENT. Wat hier blijft is de UITKOMSTVORM
+ * van deze laag, en die blijft letterlijk gelijk: `{status, token,
+ * heeft_token, fout}` en GEEN `ok`. Dat is geen schoonheidsfout maar een
+ * gemeten contract — `scripts/seo/gsc-import.mjs` schrijft in zijn eigen
+ * commentaar op dat het eerst `tk.ok` las, `undefined` kreeg en toen
+ * "de token-uitgifte weigerde: HTTP 200" meldde. Dat veld er nu stil bij
+ * zetten zou die val heropenen.
  *
  * @param {object} sleutel  het ontlede dienstaccount
  * @param {object} [opties]
@@ -201,42 +240,41 @@ const b64url = (b) => Buffer.from(b).toString('base64url');
  * @param {Function} [opties.fetchImpl]  injecteerbaar; de toetsen raken geen netwerk
  */
 export async function vraagToken(sleutel, { scope = SCOPE, fetchImpl = fetch, nu = Date.now() } = {}) {
-  const sec = Math.floor(nu / 1000);
-  const kop = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const lijf = b64url(JSON.stringify({
-    iss: sleutel.client_email, scope, aud: TOKEN_URL, iat: sec, exp: sec + 3600,
-  }));
-  const sig = crypto.createSign('RSA-SHA256').update(`${kop}.${lijf}`)
-    .sign(sleutel.private_key).toString('base64url');
-  const a = await fetchImpl(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${kop}.${lijf}.${sig}`,
-    }),
-    signal: AbortSignal.timeout(25_000),
-  });
-  const j = await a.json().catch(() => ({}));
+  const u = await wisselToken(
+    { clientEmail: sleutel.client_email, privateKey: sleutel.private_key },
+    {
+      scope,
+      /* `nu` IS HIER IN MILLISECONDEN EN IN DE CLIENT IN SECONDEN, en die
+         omrekening staat daarom op de grens en niet in beide lagen. Elke
+         aanroeper van deze functie geeft nog steeds milliseconden mee. */
+      nuSeconden: Math.floor(nu / 1000),
+      fetchImpl,
+      tijdslimietMs: PROFIEL.tijdslimiet.token,
+    },
+  );
   return {
-    status: a.status,
-    token: j.access_token ?? null,
+    status: u.status,
+    token: u.token,
     /* GEEN TOKEN AFDRUKKEN. `heeft_token` is wat een logregel nodig heeft. */
-    heeft_token: Boolean(j.access_token),
-    fout: j.error_description ?? j.error ?? null,
+    heeft_token: u.heeftToken,
+    fout: u.fout,
   };
 }
 
 /** De properties waar dit dienstaccount bij mag. */
-export async function vraagProperties({ token, fetchImpl = fetch, basis = BASIS.gebruikt } = {}) {
-  const r = await fetchImpl(`${basis}/sites`, {
-    headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(25_000),
+export async function vraagProperties(
+  { token, fetchImpl = fetch, basis = null, omgeving = process.env } = {},
+) {
+  const b0 = basis ?? basisUrl(omgeving).basis;
+  const a = await haalSites({
+    token, basis: b0, fetchImpl, tijdslimietMs: PROFIEL.tijdslimiet.sites,
   });
-  const b = await r.json().catch(() => ({}));
+  const b = a.lijf ?? {};
   return {
-    status: r.status,
-    ok: r.status === 200,
+    status: a.status,
+    ok: a.status === 200,
     properties: (b.siteEntry ?? []).map((s) => ({ property: s.siteUrl, machtiging: s.permissionLevel })),
-    fout: r.status === 200 ? null : String(b?.error?.message ?? '').slice(0, 300),
+    fout: a.status === 200 ? null : String(b?.error?.message ?? '').slice(0, 300),
   };
 }
 
@@ -268,17 +306,23 @@ export function keurRijvorm(rij, { metDimensie }) {
 
 export async function vraagPrestaties({
   token, property, startDate, endDate, dimensions = [], rowLimit = RIJGRENS_PER_VRAAG,
-  startRow = 0, type = 'web', fetchImpl = fetch, basis = BASIS.gebruikt,
+  startRow = 0, type = 'web', fetchImpl = fetch, basis = null, omgeving = process.env,
 } = {}) {
   if (!property) throw new Error('vraagPrestaties() vraagt een property; zonder property is er niets te vragen');
-  const url = `${basis}/sites/${encodeURIComponent(property)}/searchAnalytics/query`;
-  const r = await fetchImpl(url, {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, startRow, type }),
-    signal: AbortSignal.timeout(60_000),
+  /* HET LICHAAM WORDT HIER SAMENGESTELD, met dezelfde zes velden in dezelfde
+     volgorde als voorheen. De andere laag vraagt iets anders — vijf dimensies
+     en `dataState` in plaats van `type` en `startRow` — en dat is zijn vraag
+     en niet een naad. Zou de client het lichaam bouwen, dan zou de eenmaking
+     stil de vraag van een van beide lagen veranderen. */
+  const r = await vraagSearchAnalytics({
+    token,
+    basis: basis ?? basisUrl(omgeving).basis,
+    property,
+    vraag: { startDate, endDate, dimensions, rowLimit, startRow, type },
+    fetchImpl,
+    tijdslimietMs: PROFIEL.tijdslimiet.query,
   });
-  const b = await r.json().catch(() => ({}));
+  const b = r.lijf ?? {};
   if (r.status !== 200) {
     return {
       ok: false, status: r.status, rijen: [], aggregatie: null,
@@ -453,8 +497,17 @@ export function maakGscAdapter({ properties = [], perVraag = new Map(), tokenSta
   };
   const fetchImpl = async (url, opties = {}) => {
     aanroepen.push({ url: String(url), methode: opties.method ?? 'GET' });
+    /* `text()` STAAT ERBIJ OMDAT DE ECHTE API HEM HEEFT. De ene client leest
+       het antwoord via `text()` wanneer dat bestaat — de TS-laag heeft de
+       ruwe tekst nodig om een 403 van Google te kunnen classificeren — en
+       valt op `json()` terug wanneer niet. Een adapter die alleen `json()`
+       aanbiedt, zou dus de TERUGVALWEG toetsen en niet de weg die in
+       productie wordt gelopen. */
     const antwoord = (status, lijf) => ({
-      status, ok: status === 200, json: async () => lijf,
+      status,
+      ok: status === 200,
+      json: async () => lijf,
+      text: async () => JSON.stringify(lijf),
     });
     if (String(url) === TOKEN_URL) {
       return tokenStatus === 200
@@ -501,12 +554,22 @@ export function maakGscAdapter({ properties = [], perVraag = new Map(), tokenSta
    ========================================================================== */
 export async function meetEchteExport({
   omgeving = process.env, fetchImpl = fetch, dagen = 28, nu = Date.now(),
-  property = null, basis = BASIS.gebruikt,
+  property = null, basis = null,
 } = {}) {
   const p = periode({ dagen, nu });
+  /* DE HOST STAAT IN DE UITKOMST MET ZIJN HERKOMST, en dat is niet decoratie:
+     na de eenmaking kan een variabele hem omzetten, en een meting die alleen
+     de URL noemt laat de lezer niet zien of dat de standaard van deze laag
+     was of iemands ingreep. `geweigerd` is de derde uitkomst: een gezette
+     maar onbruikbare waarde valt terug op de standaard MET de reden erbij. */
+  const keuze = basisUrl(omgeving);
+  const gebruikteBasis = basis ?? keuze.basis;
   const uit = {
     gemeten_op: new Date(nu).toISOString().slice(0, 10),
-    basis_url: basis,
+    basis_url: gebruikteBasis,
+    basis_herkomst: basis ? 'MEEGEGEVEN' : keuze.herkomst,
+    basis_geweigerd: basis ? null : keuze.geweigerd,
+    gedeelde_client: 'intelligence/src/analytics/gsc-client.ts',
     periode: p,
     eindverschuiving_waarom: EINDVERSCHUIVING_WAAROM,
     sleutel_aanwezig: null,
@@ -544,7 +607,7 @@ export async function meetEchteExport({
     return uit;
   }
 
-  const lijst = await vraagProperties({ token: t.token, fetchImpl, basis });
+  const lijst = await vraagProperties({ token: t.token, fetchImpl, basis: gebruikteBasis });
   uit.vragen += 1;
   uit.properties = lijst.properties;
   if (!lijst.ok) {
@@ -580,7 +643,10 @@ export async function meetEchteExport({
     return uit;
   }
 
-  const vraag = { token: t.token, property: uit.property, fetchImpl, basis, startDate: p.startDate, endDate: p.endDate };
+  const vraag = {
+    token: t.token, property: uit.property, fetchImpl, basis: gebruikteBasis,
+    startDate: p.startDate, endDate: p.endDate,
+  };
 
   /* 1 — HET GEZAGHEBBENDE TOTAAL. Zonder dimensies, dus byProperty. */
   const totaal = await vraagPrestaties({ ...vraag, dimensions: [], rowLimit: 1 });
@@ -801,4 +867,31 @@ sleutelwaarde afgedrukt.`);
   process.exit(m.gelukt === true ? 0 : 1);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+/* ============================================================================
+   DE HOOFDMODULEGRENDEL — MET realpathSync AAN BEIDE KANTEN
+   ----------------------------------------------------------------------------
+   HIER STOND `pathToFileURL(process.argv[1])` TEGEN `import.meta.url`, EN DAT
+   IS DEZELFDE VORM DIE IN DEZE BOOM ZEVENTIEN ONWARE BEVINDINGEN HEEFT
+   GEDRAGEN. Node geeft `import.meta.url` als het ECHTE pad en `process.argv[1]`
+   zoals de aanroeper het typte. Loopt er één symlink in het pad — en deze boom
+   draait met `node_modules` als symlink en met ~55 werkbomen — dan zijn de twee
+   tekenreeksen verschillend terwijl het hetzelfde bestand is, en draait `main()`
+   niet. De spiegelfout is even erg: twee verschillende bestanden die via een
+   link hetzelfde pad noemen.
+
+   `realpathSync` AAN BEIDE KANTEN lost beide op, en de `try` eromheen is geen
+   versiering: `realpathSync` gooit op een pad dat niet bestaat, en dan is de
+   juiste uitkomst "dit is niet het hoofdmodule" en niet een harde fout bij het
+   importeren van deze module door een ander script.
+   ========================================================================== */
+function isHoofdmodule() {
+  const argv1 = process.argv[1];
+  if (!argv1) return false;
+  try {
+    return realpathSync(new URL(import.meta.url).pathname) === realpathSync(argv1);
+  } catch {
+    return false;
+  }
+}
+
+if (isHoofdmodule()) await main();

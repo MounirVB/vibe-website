@@ -101,20 +101,62 @@
    periode volledig is.
    ============================================================ */
 
-import { createSign } from "node:crypto";
 import type pg from "pg";
 import { eenRij, metOrganisatie, rijen, type Pool } from "../kern/db.ts";
 import { IntelFout } from "../kern/fouten.ts";
 import { maakLogger } from "../kern/log.ts";
+import {
+  GSC_PROFIELEN,
+  GSC_SCOPE,
+  haalSites,
+  kiesBasis,
+  vraagSearchAnalytics,
+  wisselToken,
+} from "./gsc-client.ts";
 
 const log = maakLogger("gsc");
 
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const SITES_URL = "https://searchconsole.googleapis.com/webmasters/v3/sites";
-const ZOEK_URL = "https://searchconsole.googleapis.com/webmasters/v3/sites";
+/* ============================================================
+   DE AANROEP ZELF STAAT NIET MEER HIER — EN DAT IS G-bb39b86f
+   ------------------------------------------------------------
+   Hier stonden TOKEN_URL, SITES_URL en ZOEK_URL, plus een eigen
+   JWT-ondertekenaar en een eigen URL-opbouw. Dezelfde drie aanroepen
+   stonden een tweede keer in `scripts/seo/analytics/gsc-api.mjs`, met een
+   ANDERE basis-URL en andere tijdslimieten. Beide lagen lezen nu uit
+   `./gsc-client.ts`; zie de kop daarvan voor de meting die de richting van
+   deze afhankelijkheid bepaalt.
+
+   HET GEDRAG VAN DEZE DIENST IS ONVERANDERD, en dat is de voorwaarde
+   waaronder dit mocht. `GSC_PROFIELEN.intelligence` draagt de host en de
+   drie tijdslimieten die hier stonden: searchconsole.googleapis.com,
+   token 20s, sites 30s, query 60s. De lichamen van de twee
+   searchAnalytics-vragen worden hieronder nog steeds HIER samengesteld,
+   met dezelfde velden in dezelfde volgorde, dus is de JSON byte-identiek.
+
+   OMZETTEN NAAR DE ANDERE HOST IS EEN HANDELING EN NOOIT EEN NEVENEFFECT:
+   `INTEL_GSC_BASIS_URL` zet alleen deze laag om, `GSC_BASIS_URL` beide.
+   Zonder die variabelen gebeurt er niets. Welke het was, staat in
+   `gscHost()` en gaat mee in de blokkadereden van `sites.list`, zodat een
+   403 niet aan de verkeerde host wordt toegeschreven.
+   ============================================================ */
+
+const PROFIEL = GSC_PROFIELEN.intelligence;
 
 /** Alleen lezen. Deze module schrijft nooit naar Search Console. */
-export const GSC_BEREIK = "https://www.googleapis.com/auth/webmasters.readonly";
+export const GSC_BEREIK = GSC_SCOPE;
+
+/**
+ * De basis-URL die DEZE laag gebruikt, met de herkomst erbij.
+ *
+ * GEEN MODULECONSTANTE. De variabele wordt bij elke aanroep opnieuw
+ * gelezen; een waarde die op importmoment wordt vastgezet, is in een
+ * worker die uren draait niet te meten en in een toets niet te zetten.
+ */
+export function gscHost(
+  omgeving: Record<string, string | undefined> = process.env,
+): ReturnType<typeof kiesBasis> {
+  return kiesBasis("intelligence", omgeving);
+}
 
 /** De bronnaam in intel.zoekvraag_metingen en intel.indexatie_status. */
 export const GSC_BRON = "gsc";
@@ -276,58 +318,49 @@ export function gscToegang(): GscToegang {
   };
 }
 
-function base64url(b: Buffer | string): string {
-  return Buffer.from(b).toString("base64url");
-}
-
 /**
  * Wisselt de sleutel om voor een toegangstoken met de GSC-leesscope.
  *
- * Dezelfde JWT-bearer-stroom als ops/gcsopslag.ts, met één verschil dat
- * telt: de scope. Een token is een uur geldig en wordt niet bewaard.
+ * DE ONDERTEKENING EN DE AANROEP STAAN IN `gsc-client.ts`. Wat hier
+ * blijft, is wat van DEZE laag is: een mislukking is een `IntelFout` met
+ * `herhaalbaar` op de status, en niet een uitkomstobject. De twee
+ * foutteksten zijn LETTERLIJK onveranderd gelaten — de mjs-laag leest
+ * zijn uitkomst anders, en een gelijkgetrokken melding zou in de ene laag
+ * een andere tekst in de logs opleveren dan er vandaag staat.
+ *
+ * ÉÉN GEVAL GEEFT EEN ANDERE FOUTTEKST DAN VOORHEEN, en het staat hier
+ * omdat het niet verzwegen hoort te worden: een HTTP 200 met een lijf dat
+ * GEEN geldige JSON is. Voorheen gooide `antwoord.json()` dan een
+ * `SyntaxError`; nu wordt `uit.token` null en gooit de regel hieronder
+ * `IntelFout("netwerk", "GSC-token: de respons bevatte geen
+ * access_token")`. Beide eindigen in `synchroniseerGsc()` in dezelfde
+ * `blokkade("token", …, "fout")`; alleen de tekst erin verschilt. Of dat
+ * geval ooit is voorgekomen, is NIET GEMETEN.
  */
 export async function gscToken(
   toegang: Extract<GscToegang, { soort: "sleutel" }>,
   nu: number = Math.floor(Date.now() / 1000),
 ): Promise<string> {
-  const kop = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const lading = base64url(
-    JSON.stringify({
-      iss: toegang.clientEmail,
-      scope: GSC_BEREIK,
-      aud: TOKEN_URL,
-      iat: nu,
-      exp: nu + 3600,
-    }),
+  const uit = await wisselToken(
+    { clientEmail: toegang.clientEmail, privateKey: toegang.privateKey },
+    { scope: GSC_BEREIK, nuSeconden: nu, tijdslimietMs: PROFIEL.tijdslimiet.token },
   );
-  const tekenaar = createSign("RSA-SHA256");
-  tekenaar.update(`${kop}.${lading}`);
-  const jwt = `${kop}.${lading}.${base64url(tekenaar.sign(toegang.privateKey))}`;
-
-  const antwoord = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: jwt,
-    }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!antwoord.ok) {
+  /* DE HELE 2xx-REEKS, zoals `Response.ok` hier deed. Zie dezelfde noot in
+     `ontdekProperties()`: de client geeft de STATUS en elke laag houdt zijn
+     eigen grens, zodat de eenmaking geen enkele grens verschuift. */
+  if (uit.status < 200 || uit.status >= 300) {
     /* De fouttekst van Google kan de private key niet bevatten, maar wel
        het e-mailadres van het dienstaccount; dat is geen geheim. */
-    const tekst = (await antwoord.text()).slice(0, 300);
     throw new IntelFout(
       "netwerk",
-      `GSC-token geweigerd (HTTP ${antwoord.status}): ${tekst}`,
-      { herhaalbaar: antwoord.status >= 500 },
+      `GSC-token geweigerd (HTTP ${uit.status}): ${uit.tekst.slice(0, 300)}`,
+      { herhaalbaar: uit.status >= 500 },
     );
   }
-  const body = (await antwoord.json()) as { access_token?: string };
-  if (!body.access_token) {
+  if (uit.token === null) {
     throw new IntelFout("netwerk", "GSC-token: de respons bevatte geen access_token");
   }
-  return body.access_token;
+  return uit.token;
 }
 
 export type Property = {
@@ -363,11 +396,13 @@ export function propertySoort(siteUrl: string): "domein" | "url_prefix" {
  * oplossen; zie de kop.
  */
 export async function ontdekProperties(token: string): Promise<PropertyUitkomst> {
-  const antwoord = await fetch(SITES_URL, {
-    headers: { authorization: `Bearer ${token}` },
-    signal: AbortSignal.timeout(30_000),
+  const host = gscHost();
+  const antwoord = await haalSites({
+    token,
+    basis: host.basis,
+    tijdslimietMs: PROFIEL.tijdslimiet.sites,
   });
-  const tekst = await antwoord.text();
+  const tekst = antwoord.tekst;
 
   if (antwoord.status === 403) {
     /* TWEE HEEL VERSCHILLENDE 403'EN, en ze mogen niet op één hoop.
@@ -395,7 +430,12 @@ export async function ontdekProperties(token: string): Promise<PropertyUitkomst>
     };
   }
 
-  if (!antwoord.ok) {
+  /* DE HELE 2xx-REEKS EN NIET ALLEEN 200, want dat is wat `Response.ok`
+     deed en wat hier dus al die tijd gold. `GscAntwoord.ok` van de client
+     is strikter (precies 200), en die stilletjes overnemen zou een 204
+     van "geslaagd, geen properties" naar "fout" verschuiven. De client
+     geeft daarom de STATUS, en elke laag houdt zijn eigen grens. */
+  if (antwoord.status < 200 || antwoord.status >= 300) {
     return {
       soort: "fout",
       status: antwoord.status,
@@ -624,24 +664,24 @@ export async function haalZoekvragen(
   opties: { readonly maxRijen?: number } = {},
 ): Promise<ZoekvraagOogst> {
   const limiet = Math.min(opties.maxRijen ?? RIJEN_PER_VERZOEK, RIJEN_PER_VERZOEK);
-  const url = `${ZOEK_URL}/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-  const antwoord = await fetch(url, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${token}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
+  /* HET LICHAAM WORDT HIER SAMENGESTELD EN NIET IN DE CLIENT, met dezelfde
+     vijf velden in dezelfde volgorde als voorheen. Daarmee is de JSON die
+     naar Google gaat byte-identiek aan wat deze dienst vandaag verstuurt. */
+  const antwoord = await vraagSearchAnalytics({
+    token,
+    basis: gscHost().basis,
+    property: siteUrl,
+    vraag: {
       startDate: vanaf,
       endDate: tot,
       dimensions: ["date", "query", "page", "country", "device"],
       rowLimit: limiet,
       dataState: "final",
-    }),
-    signal: AbortSignal.timeout(60_000),
+    },
+    tijdslimietMs: PROFIEL.tijdslimiet.query,
   });
-  const tekst = await antwoord.text();
-  if (!antwoord.ok) {
+  const tekst = antwoord.tekst;
+  if (antwoord.status < 200 || antwoord.status >= 300) {
     throw new IntelFout(
       "netwerk",
       `GSC searchAnalytics gaf HTTP ${antwoord.status}: ${tekst.slice(0, 300)}`,
@@ -736,15 +776,18 @@ export async function haalPropertyTotaal(
   vanaf: string,
   tot: string,
 ): Promise<PropertyTotaal | null> {
-  const url = `${ZOEK_URL}/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-  const antwoord = await fetch(url, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ startDate: vanaf, endDate: tot, dataState: "final" }),
-    signal: AbortSignal.timeout(60_000),
+  const antwoord = await vraagSearchAnalytics({
+    token,
+    basis: gscHost().basis,
+    property: siteUrl,
+    /* DRIE VELDEN EN GEEN DIMENSIES — onveranderd. Een dimensie erbij zou
+       van dit gezaghebbende propertytotaal een gedimensioneerde som maken,
+       en dat is precies het getal dat deze functie NIET is. */
+    vraag: { startDate: vanaf, endDate: tot, dataState: "final" },
+    tijdslimietMs: PROFIEL.tijdslimiet.query,
   });
-  const tekst = await antwoord.text();
-  if (!antwoord.ok) {
+  const tekst = antwoord.tekst;
+  if (antwoord.status < 200 || antwoord.status >= 300) {
     throw new IntelFout(
       "netwerk",
       `GSC propertytotaal gaf HTTP ${antwoord.status}: ${tekst.slice(0, 300)}`,

@@ -752,18 +752,195 @@ describe('met een opslag is de trechter gemeten — en de verstrekking is niet d
 });
 
 /* ==========================================================================
-   DE NAAD TUSSEN DE TWEE ANALYTICSLAGEN — BENOEMD, NIET WEGGEPOETST
+   ÉÉN GSC-CLIENT WAAR BEIDE LAGEN UIT LEZEN — G-bb39b86f
+   --------------------------------------------------------------------------
+   HIER STOND EEN TOETS OP DE BESCHRIJVING VAN DE NAAD en niet op de naad.
+   Zij las `BASIS.tweede_host_waar`, knipte het pad eraf en controleerde dat
+   de TypeScript-laag de tweede host nog letterlijk droeg. Die toets werd rood
+   zodra de VERWIJZING onwaar werd — dus ook bij de reparatie die hem had
+   moeten verzilveren, en groen zolang er netjes TWEE implementaties naast
+   elkaar stonden. Een meetinstrument dat de reparatie tegenhoudt.
+
+   WAT HIER NU WORDT GETOETST IS DE EIGENSCHAP, in vier vormen, en geen
+   aantal en geen vindplaats:
+
+     1 BEIDE LAGEN IMPORTEREN DEZELFDE CLIENT. Niet "er bestaat een bestand
+       dat gsc-client heet" — dat zou net zo onweerlegbaar zijn als de oude
+       sonde — maar: elk van de afnemers die de client zelf noemt, draagt
+       werkelijk een import van die client.
+     2 ER IS PRECIES ÉÉN JWT-ONDERTEKENAAR EN ÉÉN URL-OPBOUW. Geen laag
+       draagt nog `createSign` of het pad `/searchAnalytics/query` zelf.
+       Hieraan is de reparatie niet te ONTLOPEN door de import erbij te
+       zetten en de eigen aanroep te laten staan.
+     3 DE TOKENBYTES ZIJN IDENTIEK. Het JWT dat deze laag werkelijk
+       verstuurt, is byte voor byte dat van `maakJwt()` van de client. Twee
+       ondertekenaars met een andere koporde of een andere `aud` zouden hier
+       uit elkaar lopen; één ondertekenaar kan dat niet.
+     4 ER IS GEEN GEDRAGSWIJZIGING. Zonder variabele houdt elke laag zijn
+       EIGEN host — de mjs-laag www.googleapis.com, de TS-laag
+       searchconsole.googleapis.com — en de tijdslimieten die er stonden.
+       Juist die ongelijkheid is wat deze eenmaking moest BEWAREN.
+
+   ZONDER DE REPARATIE FAALT DEZE SUITE, en dat is nagemeten en niet
+   aangenomen; de uitslagen van beide richtingen staan in het eindrapport.
    ======================================================================== */
-describe('de twee analyticslagen staan op één plek benoemd', () => {
-  test('de tweede basis-URL bestaat werkelijk in de TypeScript-laag', () => {
-    const pad = join(WORTEL_REPO, BASIS.tweede_host_waar.split(':')[0]);
-    assert.ok(existsSync(pad), `${pad} bestaat niet; dan is deze verwijzing onwaar geworden`);
-    const inhoud = readFileSync(pad, 'utf8');
-    assert.ok(inhoud.includes(BASIS.tweede_host_in_deze_repository),
-      `${pad} draagt ${BASIS.tweede_host_in_deze_repository} niet meer. Doen: werk BASIS bij of haal `
-      + 'de verwijzing weg. Een naad die verkeerd beschreven staat, is erger dan een naad die '
-      + 'beschreven staat.');
-    assert.ok(BASIS.herkomst.includes('GEMETEN'),
-      'De host die deze laag gebruikt, hoort de gemeten host te zijn.');
+describe('één GSC-client waar beide lagen uit lezen', () => {
+  const CLIENTPAD = 'intelligence/src/analytics/gsc-client.ts';
+
+  /* EEN WEGWERPSLEUTEL, hier gemaakt en nergens bewaard. Een toets die een
+     echte dienstaccountsleutel nodig heeft, is geen toets maar een meting —
+     en een sleutel in een testbestand is onomkeerbaar. */
+  let pemCache = null;
+  const pem = async () => {
+    if (pemCache === null) {
+      const { generateKeyPairSync } = await import('node:crypto');
+      pemCache = generateKeyPairSync('rsa', { modulusLength: 2048 })
+        .privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+    }
+    return pemCache;
+  };
+
+  test('1 · elke afnemer die de client noemt, importeert de client ook werkelijk', () => {
+    assert.ok(existsSync(join(WORTEL_REPO, CLIENTPAD)),
+      `${CLIENTPAD} bestaat niet; dan is er geen ene client om uit te lezen`);
+    assert.ok(Array.isArray(BASIS.afnemers) && BASIS.afnemers.length >= 2,
+      'de client noemt minder dan twee afnemers; dan is hij niet gedeeld maar van één laag');
+
+    for (const afnemer of BASIS.afnemers) {
+      const pad = join(WORTEL_REPO, afnemer);
+      assert.ok(existsSync(pad), `${afnemer} staat als afnemer maar bestaat niet`);
+      const inhoud = readFileSync(pad, 'utf8');
+      /* HET IMPORTPAD IS RELATIEF EN PER LAAG ANDERS, dus wordt op de
+         BESTANDSNAAM gezocht in een importregel en niet op een vast pad. Een
+         vermelding in commentaar telt niet: er moet `from '<iets>gsc-client.ts'`
+         staan. */
+      assert.match(inhoud, /from\s+['"][^'"]*gsc-client\.ts['"]/,
+        `${afnemer} noemt zich afnemer van de ene GSC-client maar importeert hem niet. `
+        + 'Doen: haal de eigen aanroep weg en lees uit ' + CLIENTPAD + '.');
+    }
+  });
+
+  test('2 · geen afnemer draagt nog een eigen ondertekenaar of een eigen URL-opbouw', () => {
+    for (const afnemer of BASIS.afnemers) {
+      const inhoud = readFileSync(join(WORTEL_REPO, afnemer), 'utf8');
+      /* COMMENTAAR ERUIT, want deze bestanden BESCHRIJVEN juist wat er niet
+         meer in staat. Zonder deze stap leest de uitleg als de fout — precies
+         de val waar `CODE_STRIKT` in de gatenadministratie voor bestaat. */
+      const code = inhoud
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+      assert.doesNotMatch(code, /createSign\s*\(/,
+        `${afnemer} ondertekent zijn eigen JWT; dan zijn er twee ondertekenaars voor één API`);
+      assert.doesNotMatch(code, /oauth2\.googleapis\.com/,
+        `${afnemer} draagt de token-URL zelf; die hoort één keer in ${CLIENTPAD} te staan`);
+      /* `encodeURIComponent` IS DE MARKER VAN DE URL-OPBOUW EN NIET
+         `/searchAnalytics/query` ZELF, en dat onderscheid is gemeten en niet
+         gekozen. Die tekenreeks staat in `maakGscAdapter()` als ROUTEFILTER
+         (`String(url).includes(...)`) en in twee herkomstvelden als tekst; een
+         toets daarop werd rood op een testadapter die juist bewijst dat de
+         client de URL bouwt. Wie de property ESCAPET, bouwt de URL — en dat
+         hoort op één plek te gebeuren. */
+      assert.doesNotMatch(code, /encodeURIComponent/,
+        `${afnemer} escapet de property zelf en bouwt dus zijn eigen Search Console-URL. `
+        + `Doen: laat ${CLIENTPAD} die URL maken (sitesUrl/queryUrl).`);
+    }
+  });
+
+  test('3 · het JWT dat deze laag verstuurt, is byte voor byte dat van de ene client', async () => {
+    const { maakJwt, GSC_SCOPE, GSC_TOKEN_URL } = await import(`../../../../${CLIENTPAD}`);
+    const sleutel = await pem();
+    const EMAIL = 'dienst@voorbeeld.iam.gserviceaccount.com';
+
+    /* EEN VASTE KLOK, want een JWT draagt `iat` en `exp`. Zonder vaste klok
+       zou deze vergelijking op een secondegrens af en toe falen, en een toets
+       die soms faalt is geen meting. */
+    const NU_MS = 1_765_000_000_000;
+    let verstuurd = null;
+    const fetchImpl = async (url, opties) => {
+      verstuurd = { url: String(url), body: String(opties.body) };
+      return { status: 200, ok: true, json: async () => ({ access_token: 'x' }) };
+    };
+
+    const uit = await vraagToken(
+      { client_email: EMAIL, private_key: sleutel },
+      { fetchImpl, nu: NU_MS },
+    );
+    assert.equal(uit.heeft_token, true, 'de testadapter gaf een token en de laag zag het niet');
+    assert.equal(verstuurd.url, GSC_TOKEN_URL,
+      'deze laag draagt een eigen token-URL; die hoort uit de ene client te komen');
+
+    const verwacht = maakJwt(
+      { clientEmail: EMAIL, privateKey: sleutel },
+      { scope: GSC_SCOPE, nuSeconden: Math.floor(NU_MS / 1000) },
+    );
+    assert.equal(new URLSearchParams(verstuurd.body).get('assertion'), verwacht,
+      'het verstuurde JWT wijkt af van dat van de ene client; dan ondertekent deze laag nog zelf');
+  });
+
+  test('4 · zonder variabele houdt elke laag zijn EIGEN host en zijn eigen tijdslimieten', async () => {
+    const { GSC_HOSTEN, GSC_PROFIELEN, kiesBasis } = await import(`../../../../${CLIENTPAD}`);
+
+    /* DE TWEE HOSTEN BLIJVEN VERSCHILLEND, en dat is de eis en niet een
+       restant. Zij horen bij twee standen van een EXTERNE configuratie;
+       gelijktrekken zou in de uitgerolde dienst een stille gedragswijziging
+       zijn, en die is erger dan een naad die blijft bestaan. */
+    assert.equal(kiesBasis('scripts', {}).basis, GSC_HOSTEN.WWW);
+    assert.equal(kiesBasis('intelligence', {}).basis, GSC_HOSTEN.SEARCHCONSOLE);
+    assert.equal(kiesBasis('scripts', {}).herkomst, 'PROFIEL_STANDAARD');
+    assert.notEqual(GSC_PROFIELEN.scripts.basis, GSC_PROFIELEN.intelligence.basis);
+
+    /* En de tijdslimieten die per laag verschilden, verschillen nog. Eén
+       waarde kiezen zou in de ene richting een aanroep laten afbreken die
+       vandaag nog slaagt. */
+    assert.equal(GSC_PROFIELEN.scripts.tijdslimiet.sites, 25_000);
+    assert.equal(GSC_PROFIELEN.intelligence.tijdslimiet.sites, 30_000);
+
+    /* DE OMZETTING IS MOGELIJK — anders is "configureerbaar" een bewering. */
+    assert.equal(
+      kiesBasis('scripts', { [GSC_PROFIELEN.scripts.sleutel]: 'https://elders.example/v3' }).basis,
+      'https://elders.example/v3');
+    assert.equal(
+      kiesBasis('scripts', { [GSC_PROFIELEN.scripts.sleutel]: 'https://elders.example/v3' }).herkomst,
+      'EIGEN_VARIABELE');
+    /* En zij raakt ALLEEN die laag: de eigen sleutel van de ene laag mag de
+       andere niet verzetten. */
+    assert.equal(
+      kiesBasis('intelligence', { [GSC_PROFIELEN.scripts.sleutel]: 'https://elders.example/v3' }).basis,
+      GSC_HOSTEN.SEARCHCONSOLE);
+
+    /* EEN ONBRUIKBARE WAARDE WORDT GEWEIGERD MET EEN REDEN en wordt nooit
+       stil aangeroepen. Drie uitkomsten en niet twee. */
+    const slecht = kiesBasis('scripts', { [GSC_PROFIELEN.scripts.sleutel]: 'webmasters/v3' });
+    assert.equal(slecht.basis, GSC_HOSTEN.WWW);
+    assert.equal(slecht.herkomst, 'PROFIEL_STANDAARD');
+    assert.match(String(slecht.geweigerd), /https:\/\//);
+  });
+
+  test('5 · de meting zegt WELKE host zij gebruikte, waar die vandaan kwam, en uit welke client', async () => {
+    const { fetchImpl, aanroepen } = maakGscAdapter({
+      properties: [{ siteUrl: 'sc-domain:x.nl', permissionLevel: 'siteOwner' }],
+    });
+    const m = await meetEchteExport({
+      omgeving: {
+        INTEL_GCS_SLEUTEL: JSON.stringify({
+          client_email: 'a@b.iam.gserviceaccount.com', private_key: await pem(),
+        }),
+      },
+      fetchImpl,
+      nu: Date.UTC(2026, 11, 7),
+    });
+    assert.equal(m.gelukt, true, `de ronde liep niet af: ${m.waarom}`);
+    assert.equal(m.basis_url, 'https://www.googleapis.com/webmasters/v3');
+    assert.equal(m.basis_herkomst, 'PROFIEL_STANDAARD');
+    assert.equal(m.basis_geweigerd, null);
+    assert.equal(m.gedeelde_client, CLIENTPAD,
+      'de meting noemt niet uit welke client zij leest; dan is de eenmaking niet na te lopen');
+
+    /* EN DE URL'S DIE ER WERKELIJK UITGINGEN, dragen de host van DEZE laag.
+       Het veld hierboven is een bewering; dit is de meting ernaast. */
+    for (const a of aanroepen.filter((x) => !x.url.startsWith('https://oauth2.'))) {
+      assert.ok(a.url.startsWith('https://www.googleapis.com/webmasters/v3'),
+        `er ging een verzoek naar ${a.url} en dat is niet de host van deze laag`);
+    }
   });
 });
