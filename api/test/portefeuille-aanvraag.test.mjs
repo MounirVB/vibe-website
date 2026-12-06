@@ -66,8 +66,15 @@ const { maakRapportRoutes } = await import('../rapport/index.js');
 const opslag = await import("../rapport/opslag.js");
 const { schoonAanvraag } = opslag;
 
+const { zonderCommentaar } = await import('../../scripts/qa/statisch.mjs');
+
 const REISJS = readFileSync(resolve(WORTEL, 'aanvraag/aanvraag.js'), 'utf8');
 const REISHTML = readFileSync(resolve(WORTEL, 'aanvraag/index.html'), 'utf8');
+/* DE ROUTE ALS TEKST, commentaarvrij. Zij wordt hieronder op ÉÉN eigenschap
+   gelezen; de tekenreeksen blijven er met opzet in staan, want een typenaam in
+   `type === '…'` IS daar het gedrag — dat is precies waarom
+   `zonderTekenreeksen()` hier niet wordt gebruikt. */
+const ROUTEJS = zonderCommentaar(readFileSync(resolve(WORTEL, 'api/rapport/aanvraag.js'), 'utf8'));
 
 /* ----------------------------------------------------------------------------
    DE OBJECTLIJST
@@ -405,6 +412,58 @@ describe('6 · de reis en het contract lopen niet uit elkaar', () => {
         `VASTGOEDTYPEN kent portefeuilletype '${t}', en TYPEN_MET_OBJECTLIJST in aanvraag.js niet. `
         + 'Dan vraagt de reis voor dat type geen lijst en eindigt hij op ONVOLDOENDE_DATA.');
     }
+  });
+
+  test('G-e5e7a550 · de route kent die typen uit het CONTRACT en niet uit een eigen lijst', () => {
+    /* ══════════ HET GAT ZEI "DE ROUTE KENT HET WOORD NIET" ═══════════════════
+       G-e5e7a550: *"het type corporatiebezit staat wel in de publieke
+       keuzelijst maar draagt dezelfde entiteit portefeuille en dus dezelfde
+       objectlijsteis"*, met als sonde dat `corporatiebezit` nul keer in
+       api/rapport/aanvraag.js voorkomt. Dat is gemeten en waar — en het is
+       precies de GOEDE uitkomst, niet het gebrek. `isPortefeuilletype()`
+       beslist op `VASTGOEDTYPEN[type].entiteit`, dus geldt de objectlijsteis
+       voor ELK type dat het contract portefeuille noemt, ook voor een type dat
+       er morgen bij komt.
+
+       WAT DEZE TOETS DAAROM BEWAAKT, is de andere richting: dat niemand die
+       beslissing met een typenaam gaat NAMAKEN. Een `type === 'corporatiebezit'`
+       in deze route zou een tweede lijst zijn die hetzelfde bedoelt, en twee
+       lijsten die hetzelfde bedoelen lopen uiteen — dat is in deze boom bij
+       `terreinnaam` tegen `bedrijventerrein` gemeten gebeurd. De namen komen
+       uit het contract en staan niet in deze toets: wordt er een
+       portefeuilletype toegevoegd, dan dekt deze regel het mee.
+
+       GEEN AANTAL EN GEEN REGELNUMMER. Wat hier faalt, faalt op de naam die het
+       contract draagt, en de boodschap noemt die naam.
+
+       ──────── MIJN EERSTE PATROON WAS TE RUIM, EN DAT STAAT HIER ────────────
+       Het zocht eerst naar de typenaam ERGENS in de route, met woordgrenzen.
+       Dat gaf een treffer op `portefeuille` — en terecht, want dat woord is
+       hier drie verschillende dingen: een TYPENAAM, de ENTITEITNAAM waarop de
+       route juist wél hoort te beslissen, en het voorvoegsel van de velden
+       `portefeuille_csv` en `portefeuille_naam`. Een patroon dat die drie niet
+       scheidt, verbiedt de reparatie die het moest bewaken. Daarom staat er nu
+       de VERGELIJKING: `type` tegen een letterlijke typenaam, in beide
+       richtingen. Dat is nauwer dan "de naam staat er" en het is precies de
+       vorm die het gat afwijst. */
+    const vergelijkingen = portefeuilletypen.filter((t) => (
+      new RegExp(`type\\s*[=!]==?\\s*['"\`]${t}['"\`]`).test(ROUTEJS)
+      || new RegExp(`['"\`]${t}['"\`]\\s*[=!]==?\\s*type`).test(ROUTEJS)
+    ));
+    assert.deepEqual(vergelijkingen, [],
+      `api/rapport/aanvraag.js vergelijkt het vastgoedtype met deze letterlijke typenamen: `
+      + `${vergelijkingen.join(', ')}. Dan hangt de objectlijsteis aan een opsomming in de route in `
+      + 'plaats van aan VASTGOEDTYPEN[type].entiteit in het contract, en een type dat er later bij '
+      + 'komt valt stil buiten de eis — de aanvraag wordt aangenomen, de lijst verdwijnt en de '
+      + 'rapportage komt uit op ONVOLDOENDE_DATA. Beslis op de entiteit uit het contract.');
+
+    /* EN DE KEERZIJDE, want zonder haar blijft de regel hierboven ook groen in
+       een route die de beslissing hélemaal niet meer neemt. De afleiding zelf
+       moet er staan: het contract wordt op `type` opgezocht en op zijn
+       entiteit gelezen. */
+    assert.match(ROUTEJS, /VASTGOEDTYPEN\[type\]\??\.entiteit/,
+      'api/rapport/aanvraag.js leidt de portefeuillebeslissing niet uit VASTGOEDTYPEN[type].entiteit '
+      + 'af; dan is er geen contract meer waar de regel hierboven naar verwijst');
   });
 
   test('en de route beoordeelt dezelfde typen als het contract', () => {
