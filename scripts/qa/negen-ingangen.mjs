@@ -76,6 +76,16 @@ import { kiesConversieknop, contextGebreken } from '../browsertest/conversiekeuz
    hieronder: dit harnas las `van=` en dat is een parameter die Calendly
    aantoonbaar weggooit. De gemeten waarheid staat op één plek. */
 import { herkomstUit } from '../seo/lib/boekingsherkomst.mjs';
+/* DRIETALLIG, en daarom statisch: `niveau2Voor()` is synchroon en moet weten of
+   dit klanttype een COLLECTIEVE entiteit is. `null` betekent NIET GEMETEN en
+   houdt de individuele keten aan — zo staat het ook in `stand()`. */
+import { isCollectief } from '../rapport/collectief.mjs';
+/* De sleutels die de AANLEVERROUTE kent. `moduleverschillen()` legt de
+   `nog_nodig` van een weigering hiertegen aan, en dat moet synchroon kunnen —
+   gemeten dat een statische named import uit deze CJS-module werkt (27
+   sleutels). Elders in dit bestand staat dezelfde set achter een
+   `await import`; die aanroepen blijven zoals zij zijn. */
+import { GEGEVENSSLEUTELS } from '../../api/rapport/niveaus.js';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = resolve(HIER, '../..');
@@ -316,6 +326,21 @@ export const KLANTTYPEN = Object.freeze({
        een aansluiting die niet bestaat. Het gegeven dat deze reis wél nodig
        heeft, is de objectlijst hieronder. */
     piek_kw: null,
+    /* ══════════ EN DAAROM BLIJFT DEZE REIS OP NIVEAU 1 — 6 december 2026 ═════
+       DE POORT VROEG HIEROM. `moduleverschillen()` meldde na haar reparatie
+       dat de aanleverroute alle vijftien gevraagde gegevens KENT, en dat zij
+       dit dus als een gebrek van het harnas las. Mechanisch is dat waar.
+       Maar de reden dat zij hier ontbreken is dezelfde §11 van de regel
+       hierboven, en die reden hoorde in de GEGEVENS te staan en niet als
+       uitzondering in de poort — anders is zij geen poort meer. Een klanttype
+       zonder dit veld blijft een gebrek. */
+    geen_niveau2_grond:
+      'een portefeuille heeft niet één aansluiting, en §11 en §29 verbieden om er een op te geven: '
+      + 'dat is de kunstmatige verplichting waarom het straatadres van deze ingang op 5 december 2026 '
+      + 'is weggehaald. De aanleverroute kent `aansluiting` en `transportvermogen_kw` wél als sleutel, '
+      + 'maar er is geen portefeuillebrede vereistenset waarlangs een portefeuille niveau 2 kan halen; '
+      + 'die bouwen zou nieuwe architectuur zijn en valt buiten deze opdracht. Wat deze ingang WEL '
+      + 'aanlevert is de objectlijst, en die draagt de gegevens per object.',
     /* WAT DEZE INGANG AANLEVERT ALS DE RAPPORTAGE EROM VRAAGT. Zie
        `AANLEVERBAAR` en stap 6b. Het bestand is het voorbeeldbestand van de
        repository en draagt in zijn eigen kop dat de gegevens VERZONNEN zijn. */
@@ -377,6 +402,55 @@ export const KLANTTYPEN = Object.freeze({
 export function niveau2Voor(klant) {
   if (klant.piek_kw === null) return [];
   const piek = klant.piek_kw;
+
+  /* ══════════ EEN COLLECTIEVE ENTITEIT HEEFT GEEN AANSLUITING — §11 ═════════
+     GEMETEN OP 6 DECEMBER 2026, EN HET KOSTTE DE DUURSTE REIS VAN DE TWAALF.
+     /energy-hubs bleef op niveau 1 met een geweigerde businesscase en een
+     NIET_VAN_TOEPASSING op de offertevoorbereiding. De weigering noemde
+     `deelnemers`, `gezamenlijke_piek_kw`, `collectief_transportvermogen_kw` en
+     `collectieve_opwek_kwp`, en alle vier staan in `GEGEVENSSLEUTELS` — de
+     route KENT ze dus; dit harnas leverde ze alleen niet aan.
+
+     `bedrijventerrein` meet `isCollectief` op `true`, en `stand()` leidt een
+     collectieve aanvraag langs `COLLECTIEVE_NIVEAUVEREISTEN`. De zes
+     pandsleutels hieronder ontsluiten die vereisten niet, en dat is geen
+     omissie in de route: `aansluiting: '3x63A'` en `transportvermogen_kw` zijn
+     uitspraken over ÉÉN aansluiting, en een bedrijventerrein heeft die niet.
+     Precies de kunstmatige verplichting die §11 verbiedt, en die de
+     /vastgoedportefeuille-ingang hierboven al om dezelfde reden weigert.
+
+     DAAROM VERVANGEN EN NIET AANVULLEN. De collectieve opgaven zijn dezelfde
+     tien die `demonstratie.mjs` werkelijk verstuurt — dat is de reis die op 5
+     december van niveau 1 naar niveau 3 met offerteoverdracht ging — maar de
+     GETALLEN zijn hier geschaald naar de omvang van dit klanttype, want een
+     harnas waarin elke ingang hetzelfde antwoord geeft meet niets. De
+     keuzelijstwaarden komen uit `valideer()` en niet uit mijn hoofd: vijf
+     weigeringen op rij hebben dat gisteren bewezen. */
+  if (isCollectief(klant.vastgoedtype) === true) {
+    const deelnemers = Math.max(2, Math.round(piek / 300));
+    return [
+      ['deelnemers', Array.from({ length: deelnemers }, (_, i) => ({
+        naam: `Deelnemer ${i + 1} (synthetisch)`,
+        soort: i % 2 === 0 ? 'logistiek' : 'productie',
+        eigen_aansluiting: true,
+        doet_mee: true,
+      }))],
+      ['gezamenlijk_verbruik_kwh', Math.round(piek * 4700)],
+      ['gezamenlijke_piek_kw', piek],
+      ['collectief_transportvermogen_kw', Math.round(piek * 0.83)],
+      ['groepstransportovereenkomst', 'bestaat'],
+      ['collectieve_zeggenschap', 'parkmanagement_met_mandaat'],
+      /* NUL IS GEMETEN EN NIET LEEG, en dat onderscheid is nagemeten: beide
+         velden komen met 0 door `valideer()` met `ok: true, leeg: false`. */
+      ['collectieve_opwek_kwp', klant.kwalificatie?.heeft_zonnepanelen === true ? Math.round(piek * 0.3) : 0],
+      ['collectieve_batterij_kwh', 0],
+      ['collectieve_laadinfrastructuur', [
+        { soort: 'ac', aantal: Math.max(2, Math.round(piek / 110)), vermogen_kw: 22, gedeeld_met: 'alle deelnemers' },
+      ]],
+      ['gezamenlijke_ems_sturing', 'niet_aanwezig'],
+    ];
+  }
+
   const jaar = Math.round(piek * 1600);
   /* De bestaande opwek volgt de kwalificatie van dit klanttype en spreekt hem
      niet tegen: wie in het formulier zegt dat er geen panelen liggen, levert
@@ -1063,6 +1137,12 @@ export async function doorloopIngang(ingang, ctx) {
     rapportagetype: ingang.rapportagetype,
     klanttype: `${ingang.klant.vastgoedtype}/${ingang.klant.rol}`,
     klanttype_grond: ingang.klant.grond,
+    /* DE VASTGELEGDE ONTHOUDING GAAT MEE NAAR DE POORT, zodat
+       `moduleverschillen()` het verschil kan zien tussen "dit harnas is
+       vergeten de gegevens aan te leveren" en "dit klanttype geeft ze met
+       grond niet op". Geen veld betekent geen grond, en dan is een niveau dat
+       blijft hangen gewoon een gebrek. */
+    geen_niveau2_grond: ingang.klant.geen_niveau2_grond ?? null,
     stappen,
     bevindingen,
     modules: modulestanden,
@@ -1674,11 +1754,61 @@ export function keurAttributie({
    bij een gestrande reis ontbreekt, is de kandidaat-oorzaak — en dat is een
    waarneming over deze ronde, geen bewering over de code.
    ========================================================================== */
-export function moduleverschillen(reizen) {
+export function moduleverschillen(reizen, { kentDeRoute = null } = {}) {
   const gereedVan = (r) => new Set((r.modules || []).filter((m) => m.status === 'GEREED').map((m) => m.sleutel));
   const gehaald = reizen.filter((r) => (r.niveau ?? 0) >= 3 && (r.modules || []).length);
   const niet = reizen.filter((r) => (r.niveau ?? 0) < 3 && (r.modules || []).length);
   if (!gehaald.length || !niet.length) return [];
+
+  /* ══════════ WAT DE ROUTE KENT, EN WAAROM DAT HIER EERST KOMT ══════════════
+     DEZE FUNCTIE DEED OP 6 DECEMBER 2026 EEN VALSE BEVINDING, en dat is de
+     duurste soort: zij meldde over /energy-hubs "wat hier ontbreekt kan de
+     aanvrager niet leveren — het is een module die bij deze entiteit niet
+     draait". De weigering noemde `deelnemers`, `gezamenlijke_piek_kw`,
+     `collectief_transportvermogen_kw` en `collectieve_opwek_kwp`, en alle vier
+     staan in `GEGEVENSSLEUTELS`. De aanvrager KON ze leveren; het harnas gaf
+     ze niet mee. De moduleverschillen waren een CORRELATIE (`dak` en
+     `gebouwkenmerken` draaien nu eenmaal niet op een gebied) en de functie las
+     ze als oorzaak.
+
+     Daarom kijkt zij nu eerst naar de `nog_nodig`-sleutels van de weigering
+     zelf. Drie uitkomsten, en zij sluiten elkaar uit:
+
+       DOOR_HET_HARNAS_NIET_AANGELEVERD  de route kent de sleutels wél, en dit
+                                         klanttype geeft geen grond om ze weg te
+                                         laten. Een gebrek van het harnas.
+       VASTGELEGDE_ONTHOUDING            de route kent ze wél, maar dit
+                                         klanttype legt VAST waarom het ze niet
+                                         opgeeft. Zie hieronder.
+       AANVRAGER_KAN_DIT_NIET_LEVEREN    de route kent ze niet. Pas dan mag de
+                                         oude conclusie staan.
+       OORZAAK_NIET_IN_DE_GEGEVENS       er is geen `nog_nodig`; dan zegt deze
+                                         functie dat zij het niet weet.
+
+     DE VIERDE UITKOMST KWAM UIT DE EERSTE METING NA DE REPARATIE, en dat is
+     precies wat een herstelde poort hoort te doen. Zij meldde over
+     /vastgoedportefeuille: "de weigering noemt 15 gegeven(s) waarvan de route
+     15 WEL kent — een gebrek van DIT HARNAS". Mechanisch waar: `aansluiting`
+     en `transportvermogen_kw` staan in `GEGEVENSSLEUTELS`. Maar een
+     PORTEFEUILLE heeft niet één aansluiting, en §11 en §29 verbieden juist om
+     er een op te geven: dat is de kunstmatige verplichting waarom het
+     straatadres van deze ingang op 5 december is weggehaald. De aanleverroute
+     kent geen portefeuillebrede vereistenset, en die bouwen zou nieuwe
+     architectuur zijn — buiten deze opdracht.
+
+     De onthouding mag dus, MAAR ZIJ MOET VASTLIGGEN. `geen_niveau2_grond` op
+     het klanttype is de enige uitweg, en dat is met opzet een veld in de
+     gegevens en geen uitzondering in deze functie: een klanttype zonder grond
+     blijft een gebrek van het harnas, en de poort kan dus nog steeds rood.
+
+     `kentDeRoute` is injecteerbaar zodat een toets beide takken kan meten
+     zonder de route te hoeven draaien; `null` betekent NIET GEMETEN en dan
+     valt zij terug op `GEGEVENSSLEUTELS` van de route zelf. */
+  const nogNodigVan = (r) => {
+    const stap = (r.stappen || []).find((s) => s.sleutel === 'businesscase' && Array.isArray(s.nog_nodig));
+    return (stap?.nog_nodig || []).map((x) => x.sleutel || x);
+  };
+  const kent = kentDeRoute ?? ((s) => GEGEVENSSLEUTELS.has(s));
 
   /* De modules die bij ELKE geslaagde reis gereed zijn. Niet "bij een van de" —
      dan zou een module die één keer toevallig gereed was de oorzaak heten. */
@@ -1690,18 +1820,52 @@ export function moduleverschillen(reizen) {
   return niet.map((r) => {
     const eigen = gereedVan(r);
     const mist = [...overal].filter((m) => !eigen.has(m));
+    const nogNodig = nogNodigVan(r);
+    const welBekend = nogNodig.filter((s) => kent(s));
+    const nietBekend = nogNodig.filter((s) => !kent(s));
+
+    /* DE SLEUTELS VAN DE WEIGERING GAAN VOOR DE MODULECORRELATIE. */
+    const onthouding = r.geen_niveau2_grond || null;
+    const soort = nogNodig.length === 0
+      ? 'OORZAAK_NIET_IN_DE_GEGEVENS'
+      : welBekend.length
+        ? (onthouding ? 'VASTGELEGDE_ONTHOUDING' : 'DOOR_HET_HARNAS_NIET_AANGELEVERD')
+        : 'AANVRAGER_KAN_DIT_NIET_LEVEREN';
+
+    const kop = `deze reis bleef op niveau ${r.niveau ?? '—'} staan`;
+    const modulezin = mist.length
+      ? ` Van de modules die bij alle ${gehaald.length} reizen die niveau 3 haalden GEREED zijn, `
+        + `ontbreken hier: ${mist.join(', ')} — een CORRELATIE, en of dat de oorzaak is, zegt de `
+        + 'regel hierboven.'
+      : ' Zij draagt dezelfde gerede modules als de reizen die niveau 3 haalden.';
+
+    const uitspraak = {
+      DOOR_HET_HARNAS_NIET_AANGELEVERD:
+        `${kop}, en de weigering noemt ${nogNodig.length} gegeven(s) waarvan de route `
+        + `${welBekend.length} WEL kent: ${welBekend.join(', ')}. Dit is dus een gebrek van DIT HARNAS `
+        + 'en geen grens van de ingang: de aanvrager kan deze gegevens aanleveren.',
+      AANVRAGER_KAN_DIT_NIET_LEVEREN:
+        `${kop}, en geen van de ${nogNodig.length} gegeven(s) die de weigering noemt `
+        + `(${nietBekend.join(', ')}) is een sleutel die de aanleverroute kent. Wat hier ontbreekt kan `
+        + 'de aanvrager dus niet leveren.',
+      VASTGELEGDE_ONTHOUDING:
+        `${kop}, en dat is een VASTGELEGDE onthouding en geen gebrek: de route kent de `
+        + `${welBekend.length} gevraagde gegeven(s), maar dit klanttype geeft ze met grond niet op — `
+        + `${onthouding}`,
+    };
     return {
       url: r.url,
       niveau: r.niveau ?? null,
+      soort,
+      nog_nodig: nogNodig,
+      kent_de_route: welBekend,
+      kent_de_route_niet: nietBekend,
       mist_modules: mist,
       vergeleken_met: gehaald.map((g) => g.url),
-      wat: mist.length
-        ? `deze reis bleef op niveau ${r.niveau ?? '—'} staan. Van de modules die bij alle `
-          + `${gehaald.length} reizen die niveau 3 haalden GEREED zijn, ontbreken hier: ${mist.join(', ')}. `
-          + 'De vijf kerngegevens van niveau 2 zijn wél aangeleverd, dus wat hier ontbreekt kan de '
-          + 'aanvrager niet leveren — het is een module die bij deze entiteit niet draait.'
-        : `deze reis bleef op niveau ${r.niveau ?? '—'} staan terwijl zij dezelfde gerede modules `
-          + 'draagt als de reizen die niveau 3 haalden; de oorzaak zit dus niet in de modules.',
+      wat: (soort === 'OORZAAK_NIET_IN_DE_GEGEVENS'
+        ? `${kop}, en er is geen vastgelegde \`nog_nodig\` bij de weigering. Deze functie kan de `
+          + 'oorzaak dus niet in de gegevens aanwijzen en doet daar geen uitspraak over.'
+        : uitspraak[soort]) + modulezin,
     };
   });
 }

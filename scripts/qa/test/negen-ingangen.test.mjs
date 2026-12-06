@@ -632,10 +632,18 @@ describe('de attributiekeuring — de meetstap van de hele reis', () => {
 describe('de synthetische gegevens van niveau 2', () => {
   test('elke sleutel is een bestaand §8-gegeven', async () => {
     const { GEGEVENS } = await import('../../rapport/niveaus.mjs');
-    const bekend = new Set(GEGEVENS.map((g) => g.sleutel));
+    /* TWEE REGISTERS, want er zijn twee ketens. Een COLLECTIEVE entiteit levert
+       `deelnemers` en `gezamenlijke_piek_kw` aan, en die staan met opzet niet
+       in het individuele §8-register: zij horen bij `COLLECTIEVE_GEGEVENS`.
+       Gemeten op 6 december 2026 dat alle tien collectieve opgaven van dit
+       harnas in dat register staan. Zou hier alleen `GEGEVENS` staan, dan kon
+       dit harnas geen collectieve reis aanleveren — en dat was de stand. */
+    const { COLLECTIEVE_GEGEVENS } = await import('../../rapport/collectief.mjs');
+    const bekend = new Set([...GEGEVENS, ...COLLECTIEVE_GEGEVENS].map((g) => g.sleutel ?? g));
     for (const o of NEGEN) {
       for (const [sleutel] of niveau2Voor(o.klant)) {
-        assert.ok(bekend.has(sleutel), `${o.url} levert '${sleutel}' aan, en dat gegeven bestaat niet`);
+        assert.ok(bekend.has(sleutel),
+          `${o.url} levert '${sleutel}' aan, en dat gegeven staat in geen van beide registers`);
       }
     }
   });
@@ -682,6 +690,19 @@ describe('de synthetische gegevens van niveau 2', () => {
         /* MET OPZET GEEN KWALIFICATIE: wat hier wordt gemeten is de
            aanlevering en niet de vragenlijst van de ingang. */
         kwalificatie: null,
+        /* ════════ EN MET OPZET WÉL HET VASTGOEDTYPE — 6 december 2026 ═══════
+           HIER STOND DIT VELD NIET, EN DAAROM STOND DEZE TOETS GROEN TERWIJL
+           DE ECHTE REIS ROOD WAS. `stand()` leidt een COLLECTIEVE aanvraag
+           langs `COLLECTIEVE_NIVEAUVEREISTEN`, en zonder `vastgoedtype` weet
+           zij niet dat dit er een is: zij nam dus de individuele keten.
+           Nagemeten over /energy-hubs met de zes pandsleutels van vóór de
+           reparatie: ZONDER `vastgoedtype` niveau 3, MÉT `vastgoedtype`
+           niveau 1 met vier collectieve gegevens nog nodig. De echte reis
+           over de opstelling gaf dat tweede antwoord — een geweigerde
+           businesscase en een offertevoorbereiding die niet van toepassing
+           was. Een toets die een andere route neemt dan de productiecode is
+           geen toets. */
+        vastgoedtype: o.klant.vastgoedtype ?? null,
       });
       assert.ok(s.hoogste_niveau >= NIVEAU.BUSINESSCASE,
         `${o.url} komt met de aangeleverde gegevens op niveau ${s.hoogste_niveau} en niet op `
@@ -695,9 +716,27 @@ describe('de synthetische gegevens van niveau 2', () => {
     /* Zonder dit geval zou de toets hierboven ook groen staan als `stand()`
        alles op niveau 3 zet. */
     const { stand } = await import('../../rapport/niveaus.mjs');
-    const klant = NEGEN.find((o) => o.klant.piek_kw !== null).klant;
-    const zonder = Object.fromEntries(niveau2Voor(klant).filter(([s]) => s !== 'bestaande_zonnepanelen'));
-    const s = stand({ aangeleverd: zonder, rapport: { modules: [{ sleutel: 'dak', status: 'GEREED' }] }, kwalificatie: null });
+    const { isCollectief } = await import('../../rapport/collectief.mjs');
+    /* ════════ EN HET MOET EEN INDIVIDUEEL KLANTTYPE ZIJN — 6 december 2026 ═══
+       Hier stond `NEGEN.find((o) => o.klant.piek_kw !== null)`, en dat is sinds
+       deze ronde /energy-hubs: een COLLECTIEF klanttype, dat `bestaande_zonne-
+       panelen` niet aanlevert. Deze tegenproef filterde dan een sleutel weg die
+       er niet in zat en meette dus niets — groen om de verkeerde reden. Zij
+       kiest nu het eerste klanttype dat gegevens aanlevert EN niet collectief
+       is, en geeft het vastgoedtype mee zoals de toets hierboven. */
+    const gekozen = NEGEN.find((o) => o.klant.piek_kw !== null && isCollectief(o.klant.vastgoedtype) !== true);
+    assert.ok(gekozen, 'geen enkel individueel klanttype levert gegevens aan; dan toetst deze tegenproef niets');
+    const klant = gekozen.klant;
+    const paren = niveau2Voor(klant);
+    assert.ok(paren.some(([s]) => s === 'bestaande_zonnepanelen'),
+      'het gekozen klanttype levert bestaande_zonnepanelen niet aan; dan filtert deze tegenproef niets weg');
+    const zonder = Object.fromEntries(paren.filter(([s]) => s !== 'bestaande_zonnepanelen'));
+    const s = stand({
+      aangeleverd: zonder,
+      rapport: { modules: [{ sleutel: 'dak', status: 'GEREED' }] },
+      kwalificatie: null,
+      vastgoedtype: klant.vastgoedtype ?? null,
+    });
     assert.ok(s.hoogste_niveau < 3,
       `zonder bestaande_zonnepanelen komt dit dossier toch op niveau ${s.hoogste_niveau}; `
       + 'dan meet de toets hierboven de aanlevering niet');
@@ -904,7 +943,127 @@ describe('waarom de ene reis verder komt dan de andere', () => {
       reis('/c', 1, ['samenvatting', 'dak']),
     ]);
     assert.deepEqual(v[0].mist_modules, []);
-    assert.match(v[0].wat, /de oorzaak zit dus niet in de modules/);
+    /* OP DE EIGENSCHAP EN NIET OP DE ZIN. Hier stond een `assert.match` op
+       "de oorzaak zit dus niet in de modules", en die zin is op 6 december 2026
+       met de uitspraak zelf veranderd. Een toets die een formulering pint,
+       houdt de herformulering tegen die zij moet bewaken. */
+    assert.equal(v[0].soort, 'OORZAAK_NIET_IN_DE_GEGEVENS');
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     DE VALSE BEVINDING VAN 6 DECEMBER 2026
+     --------------------------------------------------------------------------
+     `moduleverschillen()` meldde over /energy-hubs: "wat hier ontbreekt kan de
+     aanvrager niet leveren — het is een module die bij deze entiteit niet
+     draait." De weigering noemde vier COLLECTIEVE gegevens, en alle vier staan
+     in `GEGEVENSSLEUTELS`: de aanvrager kon ze leveren, het harnas gaf ze niet
+     mee. Een poort die een onwaar gebrek meldt, kost meer dan een poort die er
+     een mist — zij stuurt het werk de verkeerde kant op.
+
+     Deze drie toetsen leggen de drie uitkomsten vast. `kentDeRoute` wordt
+     geïnjecteerd zodat de takken meetbaar zijn zonder de route te draaien; de
+     vierde toets meet dat de ONGEÏNJECTEERDE vorm dezelfde kant kiest, want
+     anders zou alleen het testdubbel bewezen zijn.
+     ======================================================================== */
+  describe('de nog_nodig-sleutels gaan voor de modulecorrelatie', () => {
+    const metReden = (url, niveau, modules, nogNodig) => ({
+      ...reis(url, niveau, modules),
+      stappen: [{ sleutel: 'businesscase', nog_nodig: nogNodig }],
+    });
+    const basis = [reis('/a', 3, ['samenvatting', 'dak']), reis('/b', 3, ['samenvatting', 'dak'])];
+
+    test('kent de route de sleutels, dan is het een gebrek van het HARNAS', () => {
+      const v = moduleverschillen(
+        [...basis, metReden('/c', 1, ['samenvatting'], ['deelnemers', 'gezamenlijke_piek_kw'])],
+        { kentDeRoute: () => true },
+      );
+      assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD');
+      assert.deepEqual(v[0].kent_de_route, ['deelnemers', 'gezamenlijke_piek_kw']);
+      /* En de modulecorrelatie mag er staan, maar niet als oorzaak. */
+      assert.deepEqual(v[0].mist_modules, ['dak']);
+      assert.match(v[0].wat, /CORRELATIE/);
+    });
+
+    test('kent de route ze niet, dan — en alleen dan — kan de aanvrager het niet leveren', () => {
+      const v = moduleverschillen(
+        [...basis, metReden('/c', 1, ['samenvatting'], ['terreingrens_polygoon'])],
+        { kentDeRoute: () => false },
+      );
+      assert.equal(v[0].soort, 'AANVRAGER_KAN_DIT_NIET_LEVEREN');
+      assert.deepEqual(v[0].kent_de_route_niet, ['terreingrens_polygoon']);
+    });
+
+    test('één bekende sleutel is genoeg om het een harnasgebrek te maken', () => {
+      /* Anders zou één onbekende sleutel ertussen de hele bevinding op de
+         aanvrager schuiven, en dat was precies de fout. */
+      const v = moduleverschillen(
+        [...basis, metReden('/c', 1, ['samenvatting'], ['deelnemers', 'terreingrens_polygoon'])],
+        { kentDeRoute: (s) => s === 'deelnemers' },
+      );
+      assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD');
+      assert.deepEqual(v[0].kent_de_route, ['deelnemers']);
+      assert.deepEqual(v[0].kent_de_route_niet, ['terreingrens_polygoon']);
+    });
+
+    test('een VASTGELEGDE grond maakt het een onthouding en geen gebrek', () => {
+      /* DE VIERDE UITKOMST, en zij kwam uit de eerste meting NA de reparatie.
+         /vastgoedportefeuille blijft op niveau 1 omdat een portefeuille niet
+         één aansluiting heeft — §11 — en niet omdat het harnas iets vergat.
+         Die grond staat bij het KLANTTYPE en niet als uitzondering hier. */
+      const v = moduleverschillen(
+        [...basis, {
+          ...metReden('/c', 1, ['samenvatting'], ['aansluiting', 'transportvermogen_kw']),
+          geen_niveau2_grond: 'een portefeuille heeft niet één aansluiting',
+        }],
+        { kentDeRoute: () => true },
+      );
+      assert.equal(v[0].soort, 'VASTGELEGDE_ONTHOUDING');
+      assert.match(v[0].wat, /niet één aansluiting/);
+    });
+
+    test('en ZONDER die grond blijft het een gebrek — anders is de poort geen poort', () => {
+      /* De tegenproef op de regel hierboven. Zonder dit geval zou elk gat met
+         een leeg veld kunnen worden weggewuifd. */
+      const v = moduleverschillen(
+        [...basis, metReden('/c', 1, ['samenvatting'], ['aansluiting', 'transportvermogen_kw'])],
+        { kentDeRoute: () => true },
+      );
+      assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD');
+    });
+
+    test('het echte klanttype van /vastgoedportefeuille draagt die grond ook werkelijk', () => {
+      /* EN NIET IN KOPIE. Zou de grond uit de gegevens verdwijnen, dan valt
+         die ingang terug op DOOR_HET_HARNAS_NIET_AANGELEVERD en meldt de poort
+         een gebrek dat er niet is — of omgekeerd blijft een echt gebrek
+         onzichtbaar. Daarom toetst dit de GEGEVENS en niet de poort. */
+      const o = NEGEN.find((x) => x.url === '/vastgoedportefeuille');
+      assert.ok(o, 'de ingang /vastgoedportefeuille bestaat niet meer; dan meet deze toets niets');
+      assert.equal(typeof o.klant.geen_niveau2_grond, 'string');
+      assert.ok(o.klant.geen_niveau2_grond.length > 80,
+        'de grond is te kort om een onthouding te verantwoorden');
+      assert.equal(o.klant.piek_kw, null,
+        'dit klanttype draagt wél een piekvermogen; dan is de grond voor de onthouding vervallen');
+    });
+
+    test('en zonder injectie leest zij de ECHTE sleutels van de aanleverroute', async () => {
+      const { GEGEVENSSLEUTELS } = await import('../../../api/rapport/niveaus.js');
+      /* DE VIER UIT DE ECHTE WEIGERING. Zij staan hier niet in kopie van een
+         verwachting: de toets meet eerst dat de route ze kent, en pas dan dat
+         de poort dat ook zo noemt. */
+      const vier = ['deelnemers', 'gezamenlijke_piek_kw', 'collectief_transportvermogen_kw', 'collectieve_opwek_kwp'];
+      for (const s of vier) {
+        assert.ok(GEGEVENSSLEUTELS.has(s), `de aanleverroute kent '${s}' niet; dan meet deze toets iets anders`);
+      }
+      const v = moduleverschillen([...basis, metReden('/energy-hubs', 1, ['samenvatting'], vier)]);
+      assert.equal(v[0].soort, 'DOOR_HET_HARNAS_NIET_AANGELEVERD',
+        'de poort noemt de vier collectieve gegevens weer iets wat de aanvrager niet kan leveren');
+
+      /* DE TEGENPROEF, met een sleutel die de route aantoonbaar NIET kent. */
+      const onbekend = 'terreingrens_polygoon';
+      assert.ok(!GEGEVENSSLEUTELS.has(onbekend), `de route kent '${onbekend}' wél; kies een andere sleutel`);
+      const w = moduleverschillen([...basis, metReden('/x', 1, ['samenvatting'], [onbekend])]);
+      assert.equal(w[0].soort, 'AANVRAGER_KAN_DIT_NIET_LEVEREN');
+    });
   });
 });
 
