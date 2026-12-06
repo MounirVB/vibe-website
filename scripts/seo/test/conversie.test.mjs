@@ -116,12 +116,38 @@ test('de lijst REISVELDEN klopt nog met aanvraag/aanvraag.js', () => {
     const gezien = AANVRAAGJS.includes(`body.${veld}`) || new RegExp(`\\b${veld}:`).test(AANVRAAGJS);
     assert.ok(gezien, `REISVELDEN noemt '${veld}', maar aanvraag.js stuurt dat veld niet mee`);
   }
-  /* De keerzijde: twee velden die de reis NIET verzamelt. Zodra dat verandert,
-     hoort portefeuillescan opnieuw gewogen te worden en niet stil aan te
-     blijven staan. */
+  /* ════════ DE TRIPWIRE IS AFGEGAAN, EN DIT IS DE HERWEGING ════════════════
+     Hier stond: `assert.ok(!AANVRAAGJS.includes(veld))` voor
+     `portefeuille_csv` en `portefeuille_naam`, met de opdracht erbij — *"Zodra
+     dat verandert, hoort portefeuillescan opnieuw gewogen te worden en niet
+     stil aan te blijven staan."*
+
+     OP 6 DECEMBER 2026 IS DAT VERANDERD. Gemeten: `aanvraag.js` noemt
+     `portefeuille_csv` tweemaal en `portefeuille_naam` eenmaal, het keuzemenu
+     kent `portefeuille`, en `api/test/portefeuille-aanvraag.test.mjs` draait
+     23/23 — waaronder een echte aanvraag MET lijst die een document oplevert
+     en een aanvraag ZONDER lijst die de vastgelegde vraag plus een
+     ondertekende aanleverroute geeft.
+
+     DE HERWEGING IS GEEN OMKERING VAN DE ASSERTIE MAAR EEN ANDERE EIS. De
+     tripwire bewaakte één ding: dat de vlag niet stil UIT blijft staan op een
+     grond die niet meer waar is. Dat is nu de eis, en die veroudert niet:
+
+       de reden van de vlag mag niet beweren dat de reis een veld niet
+       verzamelt, terwijl aanvraag.js het wél verzamelt.
+
+     Of de vlag AAN moet, blijft een publicatiebesluit — §5 van de
+     activeringsopdracht vraagt GEFASEERDE publicatie met zelfstandige
+     informatiewaarde per pagina, en dat is niet iets wat een toets vaststelt.
+     Wat een toets wél kan vaststellen is dat de grond onder het besluit klopt. */
+  const vlag = VL.vlaggen.portefeuillescan;
+  assert.ok(vlag, 'de vlag portefeuillescan bestaat niet meer; dan is deze controle zijn grond kwijt');
   for (const veld of ['portefeuille_csv', 'portefeuille_naam']) {
-    assert.ok(!AANVRAAGJS.includes(veld),
-      `aanvraag.js verzamelt '${veld}' nu wel — weeg de vlag portefeuillescan opnieuw`);
+    if (!AANVRAAGJS.includes(veld)) continue;
+    assert.ok(!new RegExp(`de aanvraagreis verzamelt (?:ze|${veld}) niet`).test(vlag.reden || ''),
+      `aanvraag.js verzamelt '${veld}' WEL, maar de reden van de vlag portefeuillescan beweert nog `
+      + 'van niet. Weeg de vlag opnieuw en werk de reden bij; een vlag die uit staat op een '
+      + 'achterhaalde grond, blijft stil uit staan.');
   }
 });
 
@@ -460,8 +486,36 @@ test('de aanvraagreis leest de namen die deze engine uitgeeft', () => {
 
      De naad zelf wordt nu getoetst in
      scripts/rapport/test/conversienaad.test.mjs, van beide kanten. */
-  assert.ok(/\['van', 'rapportagetype', 'type', 'rol', 'gebied'\]/.test(AANVRAAGJS),
-    'de aanvraagreis leest een andere set parameters dan deze engine uitgeeft');
+  /* ══════════ DEZE CONTROLE PINDE DE LIJST, EN HIELD DAARMEE §14 TEGEN ══════
+     Hier stond de letterlijke array `['van', 'rapportagetype', 'type', 'rol',
+     'gebied']`. Op 6 december 2026 kwam `campagne` erbij — precies wat §14
+     van de activeringsopdracht eist: *"Behoud de oorspronkelijke zoekintentie,
+     bronpagina, CAMPAGNEPARAMETERS en commerciële context door de volledige
+     keten."* De controle werd dus rood op de verbetering die zij moest
+     bewaken; de negende keer dat een vastgepinde waarde dat hier doet.
+
+     DE EIS IS INSLUITING EN GEEN GELIJKHEID. Wat moet gelden: elke parameter
+     die deze engine UITGEEFT en die de reis nodig heeft, wordt door de reis
+     GELEZEN. Een parameter die de reis extra leest, is geen fout — dat is
+     ruimte voor een volgende. Wat wél een fout is, is een parameter die de
+     engine uitgeeft en die nergens landt; dat is stil verlies van herkomst. */
+  /* DE JUISTE LUS VINDEN, en niet de eerste die op een lijst lijkt. Mijn eerste
+     versie pakte `['focusin', 'keydown'].forEach` — ook een array met een
+     forEach, honderden regels eerder. Een regex die "een lijst gevolgd door
+     forEach" zoekt, vindt de verkeerde zodra er een tweede bestaat. Daarom:
+     alle kandidaten, en dan die met de parameters erin. */
+  const kandidaten = [...AANVRAAGJS.matchAll(/\[((?:'[a-z_]+',\s*)+'[a-z_]+')\]\.forEach/g)]
+    .map((m) => [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]));
+  const sleutels = kandidaten.find((l) => l.includes('van') && l.includes('rapportagetype'));
+  assert.ok(sleutels,
+    'de lus die de herkomstparameters uit de querystring leest is niet gevonden in aanvraag.js. '
+    + `Wel gevonden: ${kandidaten.map((l) => l.join('/')).join(' | ') || 'geen enkele lijst'}`);
+  for (const nodig of ['van', 'rapportagetype', 'type', 'rol', 'gebied']) {
+    assert.ok(sleutels.includes(nodig),
+      `de aanvraagreis leest '${nodig}' niet, en deze engine geeft die wel uit — dan verdwijnt die `
+      + `herkomst stil. Gelezen: ${sleutels.join(', ')}`);
+  }
+  console.log(`  de reis leest ${sleutels.length} parameters: ${sleutels.join(', ')}`);
   /* `van` draagt een ROUTENAAM zonder schuine streep; de API eist voor
      herkomst_url een pad en weigert de rest stil. De reis zet er daarom een
      slash voor. Gemeten toen dat ontbrak: de lead van een paginareis vanaf

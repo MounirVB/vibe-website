@@ -124,6 +124,25 @@ before(async () => {
   app.use('/api/public/site', keten.routes);
   app.use('/', keten.uitgifteRoutes);
   await new Promise((k) => { server = app.listen(0, '127.0.0.1', k); });
+  /* ════════════ EEN IDLE-TIJDSLIMIET WERD HIER EEN FOUTE UITSLAG ═══════════
+     GEMETEN op 6 december 2026: de toets "een aanvraag ZONDER lijst geeft de
+     vastgelegde vraag" viel om met `ECONNRESET` na 1,6 ms, terwijl hij ALLEEN
+     gedraaid 1/1 slaagt en de secties eromheen 12 en 23 seconden duren en wel
+     slagen.
+
+     DE OORZAAK IS GEEN DEFECT IN DE ROUTE. `leesObjectlijst()` geeft bij een
+     ontbrekende lijst netjes `{ ok: true }` terug; dat is nagemeten. Wat er
+     gebeurt is dit: Node's globale fetch-agent houdt de verbinding open,
+     `http.Server` sluit een inactieve verbinding na vijf seconden
+     (`keepAliveTimeout`), en de eerstvolgende `fetch` na een trage buurtoets
+     hergebruikt die dode socket — reset bij de eerste leesactie.
+
+     Dat is dezelfde klasse als een stopwatch als eis: een tijdslimiet die
+     dicht bij de duur van de BUURTOETS ligt, bepaalt de uitslag. Een
+     toetsserver hoort geen verbinding te verbreken omdat de vorige meting lang
+     duurde, dus staat de idle-limiet hier uit. */
+  server.keepAliveTimeout = 0;
+  server.headersTimeout = 0;
   basis = `http://127.0.0.1:${server.address().port}`;
 });
 

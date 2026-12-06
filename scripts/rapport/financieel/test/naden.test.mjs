@@ -239,6 +239,30 @@ describe('lekpoort.mjs · wie kijkt naar het klantdocument', () => {
     ['scripts/authority/producten/wetgevingsmonitor.mjs', 'laadPrijzen'],
     ['scripts/rapport/businesscase.mjs', 'bereken,vandaag'],
     ['scripts/rapport/module-subsidies.mjs', 'laadPrijzen'],
+    /* ══════════ DE VIJFDE, EN DE HAAK HEEFT GEDAAN WAARVOOR HIJ BESTAAT ══════
+       Deze haak kondigde zelf aan dat hij zou omvallen "zodra er een VIERDE
+       productiemodule bijkomt", met de opdracht dan twee dingen na te meten:
+       klopt de kop van `lekpoort.mjs` nog, en rendert het nieuwe pad een
+       document dat door `eisGeenLek()` moet?
+
+       OP 6 DECEMBER 2026 KWAM `scripts/release/herkeuring.mjs` erbij — de
+       onafhankelijke tweede keuring van de schone releasecommit die §4 van de
+       activeringsopdracht vraagt. Beide vragen zijn nagemeten:
+
+         · RENDERT HET EEN DOCUMENT? Nee. De module draagt geen enkele
+           `writeFileSync` of `appendFileSync` — gemeten, niet aangenomen — en
+           levert een OORDEEL en geen bestand. `eisGeenLek()` geldt dus niet;
+           een poort die niets uitlevert, kan niets lekken.
+         · KLOPT DE KOP VAN lekpoort.mjs NOG? Ja. Die kop gaat over de vraag of
+           de OBJECTcontrole in het pad zit en waarom de documentpoort daarmee
+           niet overbodig wordt. Deze invoer verandert daar niets aan: zij
+           gebruikt `valideerRegister()` om een blob als prijsregister te
+           HERKENNEN ongeacht de bestandsnaam — inhoud in plaats van pad, wat
+           een onafhankelijke keuring juist moet doen.
+
+       Daarom staat hij hier als vijfde regel en niet als uitzondering. De haak
+       blijft precies zo scherp: bij een ZESDE invoerder valt hij weer om. */
+    ['scripts/release/herkeuring.mjs', 'valideerRegister'],
   ];
 
   test('precies deze productiemodules voeren financieel.mjs in, met deze clausules', () => {
