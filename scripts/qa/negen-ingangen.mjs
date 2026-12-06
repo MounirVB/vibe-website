@@ -333,13 +333,36 @@ export const KLANTTYPEN = Object.freeze({
        Maar de reden dat zij hier ontbreken is dezelfde §11 van de regel
        hierboven, en die reden hoorde in de GEGEVENS te staan en niet als
        uitzondering in de poort — anders is zij geen poort meer. Een klanttype
-       zonder dit veld blijft een gebrek. */
+       zonder dit veld blijft een gebrek.
+
+       ───────── EN OP 7 DECEMBER IS DIE GROND NAGEMETEN, NIET GELEZEN ─────────
+       De vorige versie van deze tekst zei: *"er is geen portefeuillebrede
+       vereistenset waarlangs een portefeuille niveau 2 kan halen"*. Dat is
+       weerlegd. Gemeten met alle 17 §8-gegevens aangeleverd en de modulestanden
+       van een echte portefeuillerapportage: `hoogste_niveau` = 2. Niveau 2 is
+       dus wél bereikbaar — alleen langs één opgegeven aansluiting, en dát is wat
+       §11 verbiedt. Wat ONbereikbaar is, is niveau 3, en om een andere reden:
+       `NIVEAUVEREISTEN[3]` eist `dakconstructie`, en de enige vervuller daarvan
+       is de dakmodule, die bij entiteit portefeuille per constructie niet
+       draait. Dat is dezelfde naad die §15 voor een gebied repareerde, hier
+       ongerepareerd — zie de kop van scripts/rapport/collectief.mjs, die het
+       zelf zegt en naar déze ingang verwijst.
+
+       DE ONTHOUDING BLIJFT DUS STAAN, MAAR KOST NIETS. Opgeven van de verboden
+       aansluitgegevens zou deze reis op niveau 2 brengen en niet op niveau 3; de
+       offertevoorbereiding blijft er even onbereikbaar. `keurOnthouding()` meet
+       dat elke ronde na, en weerlegt zij de grond, dan wordt de poort rood. */
     geen_niveau2_grond:
       'een portefeuille heeft niet één aansluiting, en §11 en §29 verbieden om er een op te geven: '
       + 'dat is de kunstmatige verplichting waarom het straatadres van deze ingang op 5 december 2026 '
       + 'is weggehaald. De aanleverroute kent `aansluiting` en `transportvermogen_kw` wél als sleutel, '
-      + 'maar er is geen portefeuillebrede vereistenset waarlangs een portefeuille niveau 2 kan halen; '
-      + 'die bouwen zou nieuwe architectuur zijn en valt buiten deze opdracht. Wat deze ingang WEL '
+      + 'en GEMETEN OP 7 DECEMBER 2026 zou opgeven ervan deze ingang nog steeds geen niveau 3 '
+      + 'brengen: met alle 17 §8-gegevens aangeleverd en de gemeten modulestanden van een '
+      + 'portefeuillerapportage erbij komt `stand()` uit op niveau 2, en niveau 3 mist dan nog '
+      + '`dakconstructie`. Die vereiste is bij deze entiteit onvervulbaar — haar enige vervuller is '
+      + 'de dakmodule, en die draagt `nietBijEntiteit: [gebied, portefeuille]`. Een portefeuillebrede '
+      + 'vereistenset bestaat niet: scripts/rapport/niveaus.mjs noemt het woord portefeuille nul keer. '
+      + 'Die bouwen zou nieuwe architectuur zijn en valt buiten deze opdracht. Wat deze ingang WEL '
       + 'aanlevert is de objectlijst, en die draagt de gegevens per object.',
     /* WAT DEZE INGANG AANLEVERT ALS DE RAPPORTAGE EROM VRAAGT. Zie
        `AANLEVERBAAR` en stap 6b. Het bestand is het voorbeeldbestand van de
@@ -546,6 +569,155 @@ export async function keurKlanttypen({ klanttypen = KLANTTYPEN } = {}) {
     }
   }
   return { ok: gebreken.length === 0, gebreken, gekeurd: Object.keys(klanttypen).length };
+}
+
+/* ============================================================================
+   HOUDT EEN VASTGELEGDE ONTHOUDING STAND ONDER METING? — 7 DECEMBER 2026
+   ----------------------------------------------------------------------------
+   HET GEBREK DAT HIER WERD GEREPAREERD ZAT IN DE POORT ZELF. `geen_niveau2_grond`
+   is sinds 6 december de uitweg waarlangs een klanttype gegevens MAG weglaten
+   zonder dat `moduleverschillen()` een gebrek meldt. Maar de poort keurde die
+   uitweg op de AANWEZIGHEID VAN EEN TEKENREEKS: een veld dat bestaat, met een
+   lengte. Dat is een sonde die niet onwaar kan worden — precies de vorm die in
+   deze boom al twee keer een reparatie heeft tegengehouden. Elke tekst had het
+   gedaan, en een onware tekst dus ook.
+
+   EN ER STOND EEN ONWARE IN. De grond van /vastgoedportefeuille beweerde: *"er
+   is geen portefeuillebrede vereistenset waarlangs een portefeuille niveau 2
+   kan halen"*. GEMETEN met alle zeventien §8-gegevens aangeleverd en de
+   modulestanden van de ECHTE portefeuillerapportage erbij: `hoogste_niveau` komt
+   uit op 2. Niveau 2 is dus wél bereikbaar; wat onbereikbaar is, is niveau 3 —
+   en om een andere reden dan de grond noemde. De poort kon dat niet zien.
+
+   ──────────────────── WAT DEZE FUNCTIE METEN MOET ───────────────────────────
+   Niet "is er een grond" maar: ZOU HET HELPEN. Zij levert alles aan wat de
+   aanleverroute voor DEZE entiteit kent — ook de gegevens die het klanttype met
+   grond weglaat — en kijkt of niveau 3 dan binnen bereik komt.
+
+     houdt_stand: false  met die gegevens HAALT deze entiteit niveau 3. De
+                         onthouding kost de ingang dus haar niveau en is geen
+                         grond maar een gebrek: zij moet opnieuw worden gewogen.
+     houdt_stand: true   zelfs MET die gegevens blijft niveau 3 buiten bereik.
+                         De onthouding kost niets, en de reden dat de ingang
+                         blijft staan ligt niet bij de aangeleverde gegevens.
+     houdt_stand: null   NIET GEMETEN. Geen leesbaar vastgoedtype, geen gemeten
+                         modulelijst, of de proefwaarden zijn niet te bouwen.
+                         Nooit een stille terugval op true.
+
+   DIT IS EEN MEETOPSTELLING EN GEEN REIS. De §11-gegevens die hier worden
+   aangeleverd (`aansluiting`, `transportvermogen_kw`) gaan nergens naartoe: er
+   wordt geen route aangeroepen, geen dossier geschreven en geen rapportage
+   gemaakt. De vraag is contrafeitelijk — "wat zou er gebeuren als" — en juist
+   daarom mag zij gesteld worden zonder §11 te schenden. Zou het antwoord JA
+   zijn, dan is dat een bevinding over de ingang en niet een reden om die
+   gegevens alsnog op te geven.
+
+   DE MODULESTANDEN KOMEN UIT DE REIS EN NIET UIT EEN REGEL HIER. `MODULES` in
+   scripts/rapport/modules.mjs draagt `nietBijEntiteit` en `alleenBijEntiteit`, en
+   `stelSamen()` in engine.mjs past die drie filters toe. Wie dat hier naschrijft,
+   meet zijn eigen kopie van die selectie en niet de productieroute — dezelfde
+   klasse fout als een toets die een andere weg neemt dan de echte reis. Daarom
+   neemt deze functie de GEMETEN modulelijst van de rapportage van déze reis als
+   invoer, en weigert zij te meten als die er niet is.
+   ========================================================================== */
+export async function keurOnthouding({
+  vastgoedtype = null, modules = null, kwalificatie = null, doelniveau = 3,
+} = {}) {
+  const niet = (waarom) => ({
+    houdt_stand: null, waarom, vastgoedtype, collectief: null,
+    hoogste_niveau: null, mist_op_doelniveau: null, aangeleverd: null, van: null, gebreken: [],
+  });
+
+  const { VASTGOEDTYPEN } = await import('../rapport/contracten.mjs');
+  if (!vastgoedtype || !Object.hasOwn(VASTGOEDTYPEN, vastgoedtype)) {
+    return niet(`NIET GEMETEN: '${vastgoedtype}' staat niet in VASTGOEDTYPEN, dus is er geen `
+      + 'gegevensset en geen vereistenset om langs te meten');
+  }
+  if (!Array.isArray(modules) || modules.length === 0) {
+    return niet('NIET GEMETEN: er is geen gemeten modulelijst van de rapportage van deze reis. '
+      + 'Zonder die lijst zou deze functie de moduleselectie van engine.mjs moeten naschrijven, en '
+      + 'dan meet zij haar eigen kopie in plaats van de productieroute');
+  }
+
+  const { gegevensVoor, valideer, stand, VORM } = await import('../rapport/niveaus.mjs');
+  const collectief = isCollectief(vastgoedtype);
+  const set = gegevensVoor(collectief);
+
+  /* DE PROEFWAARDE KOMT UIT DE POST ZELF — geen tabel met waarden in dit
+     bestand. Een keuzelijstwaarde uit `keuzes`, een getal uit `bandbreedte`, een
+     formaat uit `formaten`. Zo kan er geen tweede lijst ontstaan die uiteenloopt
+     met de gegevensposten, en verplaatst een nieuwe post zich mee. */
+  const proefwaarde = (g) => {
+    if (g.vorm === VORM.GETAL) {
+      const [onder, boven] = g.bandbreedte || [];
+      const midden = Math.round((Number(onder) + Number(boven)) / 2);
+      if (Number.isFinite(midden) && midden > 0) return midden;
+      return Number.isFinite(Number(boven)) && Number(boven) > 0 ? Number(boven) : 1;
+    }
+    /* NEE EN NIET JA. Een ja/nee-post vervult zijn vereiste door GEANTWOORD te
+       zijn; `false` is daar een gemeten waarde en geen lege — dat is in
+       `valideer()` nagemeten. `true` zou hier bovendien een bewering over een
+       installatie zijn die niemand heeft gemeten. */
+    if (g.vorm === VORM.JA_NEE) return false;
+    if (g.vorm === VORM.KEUZE) return (g.keuzes || [])[0] ?? null;
+    /* EEN LEGE LIJST IS EEN ANTWOORD. `valideer()` geeft er `ok: true` op zonder
+       `leeg`, dus vervult zij haar vereiste — en zij verzint geen deelnemer, geen
+       voertuig en geen installatie die niet bestaat. */
+    if (g.vorm === VORM.LIJST) return [];
+    if (g.vorm === VORM.BESTAND) {
+      const uit = { naam: `proef.${(g.formaten || [])[0] ?? 'pdf'}`, bytes: 1024 };
+      if (Array.isArray(g.verwacht_regels) && g.verwacht_regels.length) {
+        [uit.regels] = g.verwacht_regels;
+      }
+      return uit;
+    }
+    return null;
+  };
+
+  const aangeleverd = {};
+  const gebreken = [];
+  for (const g of set) {
+    const w = proefwaarde(g);
+    const v = valideer(g.sleutel, w);
+    /* EEN PROEFWAARDE DIE DE ROUTE WEIGERT, OF DIE ALS LEEG LEEST, VERVULT
+       NIETS — en dan zou deze functie `houdt_stand: true` melden om de verkeerde
+       reden: niet omdat niveau 3 onbereikbaar is, maar omdat haar eigen invoer
+       niet aankwam. Dat is een gebrek van dit instrument en het hoort luid te
+       zijn, niet stil. */
+    if (!v.ok) { gebreken.push(`${g.sleutel}: de route weigert de proefwaarde — ${v.waarom}`); continue; }
+    if (v.leeg) { gebreken.push(`${g.sleutel}: de proefwaarde leest als LEEG en vervult dus niets`); continue; }
+    aangeleverd[g.sleutel] = w;
+  }
+  if (gebreken.length) {
+    return {
+      ...niet(`NIET GEMETEN: ${gebreken.length} van de ${set.length} gegevensposten levert geen `
+        + 'geldige proefwaarde op; dan zegt de uitkomst niets over het niveau'),
+      gebreken,
+    };
+  }
+
+  const s = stand({ aangeleverd, rapport: { vastgoedtype, modules }, kwalificatie, doelniveau });
+  const doel = (s.haalbaar || []).find((h) => h.niveau === Number(doelniveau)) || null;
+  const haalt = Number(s.hoogste_niveau) >= Number(doelniveau);
+  return {
+    houdt_stand: !haalt,
+    vastgoedtype,
+    collectief,
+    aangeleverd: Object.keys(aangeleverd).length,
+    van: set.length,
+    hoogste_niveau: s.hoogste_niveau ?? null,
+    mist_op_doelniveau: doel?.mist ?? null,
+    gebreken: [],
+    waarom: haalt
+      ? `met alle ${set.length} gegevens die de aanleverroute voor entiteit `
+        + `'${collectief === true ? 'collectief' : vastgoedtype}' kent, en met de gemeten modulestanden `
+        + `van deze reis, komt dit dossier op niveau ${s.hoogste_niveau} — niveau ${doelniveau} IS dus `
+        + 'bereikbaar. De onthouding kost deze ingang haar niveau en is daarmee geen grond maar een gebrek.'
+      : `ook MET alle ${set.length} gegevens die de aanleverroute kent, en met de gemeten modulestanden `
+        + `van deze reis, blijft dit dossier op niveau ${s.hoogste_niveau}. Voor niveau ${doelniveau} `
+        + `ontbreekt dan nog: ${(doel?.mist || []).join(', ') || '(niets — zie hoogste_niveau)'}. `
+        + 'Dat is geen gegeven dat de aanvrager kan aanleveren, dus kost de onthouding niets.',
+  };
 }
 
 /* ============================================================================
@@ -1136,6 +1308,11 @@ export async function doorloopIngang(ingang, ctx) {
     url: ingang.url,
     rapportagetype: ingang.rapportagetype,
     klanttype: `${ingang.klant.vastgoedtype}/${ingang.klant.rol}`,
+    /* HET TYPE OOK APART, en niet alleen in de samengestelde naam hierboven.
+       `keurOnthouding()` heeft het los nodig, en een poort die een typenaam uit
+       een samengestelde tekenreeks moet terugsplitsen, leest bij de eerste rol
+       met een schuine streep erin iets anders. */
+    vastgoedtype: ingang.klant.vastgoedtype,
     klanttype_grond: ingang.klant.grond,
     /* DE VASTGELEGDE ONTHOUDING GAAT MEE NAAR DE POORT, zodat
        `moduleverschillen()` het verschil kan zien tussen "dit harnas is
@@ -1814,6 +1991,22 @@ export function moduleverschillen(reizen, { kentDeRoute = null } = {}) {
      gegevens en geen uitzondering in deze functie: een klanttype zonder grond
      blijft een gebrek van het harnas, en de poort kan dus nog steeds rood.
 
+     ══════ EN SINDS 7 DECEMBER 2026 MOET DIE GROND OOK STANDHOUDEN ═══════════
+     Een veld dat bestaat met een tekst erin was nog geen meting: elke tekst
+     haalde die drempel, en een ONWARE tekst dus ook. Er stond er een — zie de
+     kop van `keurOnthouding()`. De reis draagt daarom nu naast de grond ook de
+     UITKOMST van die keuring, drietallig, in `onthouding_keuring`:
+
+       houdt_stand: true   zelfs met alle gegevens die de route kent, blijft
+                           niveau 3 buiten bereik → de onthouding kost niets en
+                           blijft VASTGELEGDE_ONTHOUDING.
+       houdt_stand: false  met die gegevens HAALT deze entiteit niveau 3 → de
+                           grond is weerlegd, en dit valt terug op
+                           DOOR_HET_HARNAS_NIET_AANGELEVERD. Dát is het gebrek.
+       null / geen veld    NIET GEMETEN. De onthouding blijft staan en de
+                           uitspraak zegt dat zij niet is nagemeten — nooit een
+                           stille terugval op "houdt stand".
+
      `kentDeRoute` is injecteerbaar zodat een toets beide takken kan meten
      zonder de route te hoeven draaien; `null` betekent NIET GEMETEN en dan
      valt zij terug op `GEGEVENSSLEUTELS` van de route zelf. */
@@ -1838,7 +2031,14 @@ export function moduleverschillen(reizen, { kentDeRoute = null } = {}) {
     const nietBekend = nogNodig.filter((s) => !kent(s));
 
     /* DE SLEUTELS VAN DE WEIGERING GAAN VOOR DE MODULECORRELATIE. */
-    const onthouding = r.geen_niveau2_grond || null;
+    const grond = r.geen_niveau2_grond || null;
+    /* DRIETALLIG GELEZEN, en `undefined` is hier hetzelfde als `null`: geen
+       keuring is NIET GEMETEN. Alleen een expliciete `false` weerlegt. */
+    const keuring = r.onthouding_keuring ?? null;
+    const standVanDeGrond = keuring === null || keuring.houdt_stand === null
+      ? null : keuring.houdt_stand === true;
+    const weerlegd = standVanDeGrond === false;
+    const onthouding = grond && !weerlegd ? grond : null;
     const soort = nogNodig.length === 0
       ? 'OORZAAK_NIET_IN_DE_GEGEVENS'
       : welBekend.length
@@ -1856,7 +2056,14 @@ export function moduleverschillen(reizen, { kentDeRoute = null } = {}) {
       DOOR_HET_HARNAS_NIET_AANGELEVERD:
         `${kop}, en de weigering noemt ${nogNodig.length} gegeven(s) waarvan de route `
         + `${welBekend.length} WEL kent: ${welBekend.join(', ')}. Dit is dus een gebrek van DIT HARNAS `
-        + 'en geen grens van de ingang: de aanvrager kan deze gegevens aanleveren.',
+        + 'en geen grens van de ingang: de aanvrager kan deze gegevens aanleveren.'
+        /* EEN WEERLEGDE GROND IS EEN ANDER GEBREK DAN EEN ONTBREKENDE, en wie
+           dat niet leest, gaat de grond opnieuw opschrijven in plaats van hem
+           te wegen. */
+        + (weerlegd
+          ? ' EN DE VASTGELEGDE GROND IS WEERLEGD, niet weggevallen: het klanttype draagt wél een '
+            + `\`geen_niveau2_grond\`, maar nameten weerlegt hem — ${keuring.waarom}`
+          : ''),
       AANVRAGER_KAN_DIT_NIET_LEVEREN:
         `${kop}, en geen van de ${nogNodig.length} gegeven(s) die de weigering noemt `
         + `(${nietBekend.join(', ')}) is een sleutel die de aanleverroute kent. Wat hier ontbreekt kan `
@@ -1864,7 +2071,13 @@ export function moduleverschillen(reizen, { kentDeRoute = null } = {}) {
       VASTGELEGDE_ONTHOUDING:
         `${kop}, en dat is een VASTGELEGDE onthouding en geen gebrek: de route kent de `
         + `${welBekend.length} gevraagde gegeven(s), maar dit klanttype geeft ze met grond niet op — `
-        + `${onthouding}`,
+        + `${onthouding}`
+        /* DRIETALLIG, OOK IN DE TEKST. `null` zegt hier NIET GEMETEN en doet niet
+           alsof de grond is nagemeten. */
+        + (standVanDeGrond === null
+          ? ' DE GROND IS NIET NAGEMETEN: er is geen uitkomst van `keurOnthouding()` bij deze reis, '
+            + 'dus staat er geen meting naast deze tekst.'
+          : ` EN DIE GROND HOUDT STAND ONDER METING: ${keuring.waarom}`),
     };
     return {
       url: r.url,
@@ -1874,6 +2087,9 @@ export function moduleverschillen(reizen, { kentDeRoute = null } = {}) {
       kent_de_route: welBekend,
       kent_de_route_niet: nietBekend,
       mist_modules: mist,
+      /* DRIETALLIG NAAR BUITEN: true/false/null, waar `null` NIET GEMETEN is. */
+      onthouding_houdt_stand: standVanDeGrond,
+      onthouding_weerlegd: grond ? weerlegd : null,
       vergeleken_met: gehaald.map((g) => g.url),
       wat: (soort === 'OORZAAK_NIET_IN_DE_GEGEVENS'
         ? `${kop}, en er is geen vastgelegde \`nog_nodig\` bij de weigering. Deze functie kan de `
@@ -1977,6 +2193,23 @@ export async function meetAlles({
       meld('');
     }
 
+    /* ══════════ DE VASTGELEGDE ONTHOUDINGEN NAMETEN — 7 DECEMBER 2026 ════════
+       Hier en niet in `moduleverschillen()`, want die functie is synchroon en
+       deze keuring leest de niveaulaag. De uitkomst reist als veld op de reis
+       mee, zodat de poort hem drietallig kan lezen en een toets hem kan
+       injecteren zonder de hele opstelling te draaien. */
+    for (const r of reizen) {
+      if (!r.geen_niveau2_grond) continue;
+      r.onthouding_keuring = await keurOnthouding({
+        vastgoedtype: r.vastgoedtype ?? null,
+        modules: r.modules ?? null,
+        kwalificatie: lijst.find((o) => o.url === r.url)?.klant?.kwalificatie ?? null,
+      });
+      meld(`onthouding   ${r.url}: grond ${r.onthouding_keuring.houdt_stand === null
+        ? 'NIET GEMETEN' : (r.onthouding_keuring.houdt_stand ? 'HOUDT STAND' : 'WEERLEGD')} `
+        + `— ${r.onthouding_keuring.waarom}`);
+    }
+
     const overige = meetOverigeReizen();
     const uitkomst = {
       gemeten_op: new Date().toISOString(),
@@ -2014,6 +2247,25 @@ export async function meetAlles({
       });
     }
     uitkomst.moduleverschillen = moduleverschillen(reizen);
+    /* ══════════ EEN WEERLEGDE GROND IS EEN RODE UITKOMST ══════════════════════
+       Geteld en niet aangenomen. `geen_niveau2_grond` is de enige uitweg uit een
+       gebrek, en een ONWARE uitweg is erger dan geen uitweg: zij stuurt het werk
+       de verkeerde kant op. Daarom staat hij naast `gestrand` in de exitcode van
+       de CLI. Een onthouding die NIET is nagemeten telt hier niet mee — dat is
+       NIET GEMETEN en staat apart. */
+    uitkomst.onthoudingen = reizen
+      .filter((r) => r.geen_niveau2_grond)
+      .map((r) => ({
+        url: r.url,
+        vastgoedtype: r.vastgoedtype ?? null,
+        houdt_stand: r.onthouding_keuring?.houdt_stand ?? null,
+        hoogste_niveau_met_alle_gegevens: r.onthouding_keuring?.hoogste_niveau ?? null,
+        mist_op_niveau_3: r.onthouding_keuring?.mist_op_doelniveau ?? null,
+        waarom: r.onthouding_keuring?.waarom ?? null,
+        gebreken: r.onthouding_keuring?.gebreken ?? [],
+      }));
+    uitkomst.onthoudingen_weerlegd = uitkomst.onthoudingen.filter((o) => o.houdt_stand === false).length;
+    uitkomst.onthoudingen_niet_gemeten = uitkomst.onthoudingen.filter((o) => o.houdt_stand === null).length;
 
     if (schrijfLedger) {
       const ledgerpad = resolve(WORTEL, DEKKINGSBESTAND);
@@ -2081,6 +2333,19 @@ function regels(r) {
   }
   uit.push('');
   uit.push('-'.repeat(100));
+  uit.push(`VASTGELEGDE ONTHOUDINGEN — ${(r.onthoudingen || []).length} gegrond weggelaten gegevensset(s), nagemeten`);
+  uit.push('-'.repeat(100));
+  if (!(r.onthoudingen || []).length) {
+    uit.push('  GEEN. Geen klanttype draagt een `geen_niveau2_grond`, dus is er geen onthouding te keuren.');
+  }
+  for (const o of (r.onthoudingen || [])) {
+    const stand = o.houdt_stand === null ? 'NIET GEMETEN' : (o.houdt_stand ? 'HOUDT STAND' : 'WEERLEGD — DIT IS ROOD');
+    uit.push(`  ${o.url} · ${o.vastgoedtype || '—'} · ${stand}`);
+    uit.push(`      ${o.waarom || '(geen uitkomst)'}`);
+    for (const g of (o.gebreken || [])) uit.push(`      instrumentgebrek: ${g}`);
+  }
+  uit.push('');
+  uit.push('-'.repeat(100));
   uit.push('DE DRIE INGANGEN VAN §13 — BESTAAT ER EEN EIGEN, CONTEXTSPECIFIEKE INGANG?');
   uit.push('-'.repeat(100));
   for (const o of r.overige_genoemde_reizen) {
@@ -2123,7 +2388,10 @@ if (DIT_IS_HET_SCRIPT) {
   });
   if (alsJson) console.log(JSON.stringify(r, null, 2));
   else for (const regel of regels(r)) console.log(regel);
-  /* ALLEEN EEN GESTRANDE REIS BLOKKEERT. Een reis die stopt met een
-     vastgelegde reden is acceptatie — zie de kop van STAPUITKOMST. */
-  if (r.gestrand > 0) process.exitCode = 1;
+  /* EEN GESTRANDE REIS BLOKKEERT, EN EEN WEERLEGDE ONTHOUDING OOK. Een reis die
+     stopt met een vastgelegde reden is acceptatie — zie de kop van STAPUITKOMST.
+     Maar een vastgelegde reden die onder nameten NIET standhoudt, is geen
+     acceptatie: dan is de uitweg uit het gebrek zelf het gebrek. NIET GEMETEN
+     blokkeert niet; dat is een derde uitkomst en geen rood. */
+  if (r.gestrand > 0 || r.onthoudingen_weerlegd > 0) process.exitCode = 1;
 }
