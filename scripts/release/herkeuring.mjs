@@ -70,6 +70,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { zonderCommentaar } from '../qa/statisch.mjs';
 import { mapInhoud, GEHEIMSLEUTEL } from './secretaudit.mjs';
 import { REGISTER as OORDEELSREGISTER, OORDEEL } from './historieregister.mjs';
 import { valideerRegister } from '../rapport/financieel.mjs';
@@ -896,6 +897,23 @@ export function sluitModulegraaf({ map, dienst }) {
     if (!existsSync(vol)) { ontbreekt.push({ pad, door: 'ingang' }); continue; }
     let tekst;
     try { tekst = readFileSync(vol, 'utf8'); } catch { continue; }
+    /* HET COMMENTAAR ERUIT, EN DAT IS DE CORRECTIE VAN EEN GEMETEN VALSE
+       BEVINDING. Mijn eerste versie las de rauwe tekst en meldde
+       `scripts/qa/bestaat-niet.mjs` als ontbrekende import. De werkelijke
+       inhoud daar, in `scripts/qa/statisch.mjs` regel 164, is een CODEVOORBEELD
+       IN EEN BLOKCOMMENTAAR:
+
+         `'a.mjs': "import { x } from './bestaat-niet.mjs';"`
+
+       Een poort die zijn eigen beschrijving leest, meet niets — en hier las zij
+       de beschrijving van een ánder bestand. De functie die dat voorkomt staat
+       in precies dat bestand, en wordt daarom hergebruikt in plaats van
+       nagemaakt.
+
+       DE TEKENREEKSEN BLIJVEN STAAN, met opzet: de importspecifier IS een
+       tekenreeks. `zonderTekenreeksen()` zou hier alles wegnemen wat er te
+       meten valt. */
+    tekst = zonderCommentaar(tekst);
     for (const re of IMPORTVORM) {
       const herbruik = new RegExp(re.source, re.flags);
       let m;

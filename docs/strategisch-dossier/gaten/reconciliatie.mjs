@@ -235,6 +235,65 @@ export const HERCLASSIFICATIE = {
     sonde: { soort: 'CODE_STRIKT', pad: 'scripts/release/opslagbackup.mjs', patroon: 'export function externeBestemming' },
   },
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     G-f5af85e1 VAN security-en-release, GEDICHT OP 5 DECEMBER 2026
+     --------------------------------------------------------------------------
+     DE TWEE ANDERE GATEN VAN DAT PAKKET STAAN HIER MET OPZET NIET.
+     G-2ba05633 en G-a95b40d7 gingen over de REQUIREMENTMATRIX, en die twee
+     zijn op 5 december 2026 nagemeten; hun eindstand staat daarom in
+     `gaten/nameting.mjs` op GEDICHT_IN_DIT_PAKKET, met hun eigen omgedraaide
+     sonde eronder. Ze hier NOG EENS opschrijven zou de nameting overschrijven
+     — de reconciliatie gaat in `verantwoording.mjs` vóór — en dan zou de
+     boekhouding van de terugmeldketen twee regels kwijt zijn zonder dat
+     iemand ziet waar ze zijn gebleven. Eén gat, één plaats.
+     ════════════════════════════════════════════════════════════════════════ */
+
+  /* ── EN DE SONDE VAN DEZE ENE IS VERVANGEN, met de grond erbij ─────────── */
+  'G-f5af85e1': {
+    klasse: 'AANTOONBAAR_OPGELOST',
+    grondsoort: 'CODEMETING',
+    commit: null,
+    toets: 'scripts/release/test/herkeuring.test.mjs',
+    /* DE OUDE SONDE MAT HET VERKEERDE DING, en dat moet erbij staan — anders
+       leest een vervangen sonde als een verzwakte sonde.
+
+       Zij stond op `{ soort: 'TEKST', pad: 'railpack.json', patroon:
+       'staticfile' }` en gaf `true`. Dat is waar en het is geen gebrek:
+       `provider: staticfile` is de JUISTE instelling voor de statische
+       website, en zij hoort daar te blijven staan. Een sonde die groen wordt
+       zodra iemand die regel weghaalt, zou een reparatie belonen die de site
+       breekt.
+
+       HET GEBREK WAS DE AFWEZIGHEID van een tweede configuratie: er bestond
+       GEEN bestand dat de acquisitiedienst uitrolbaar beschrijft — geen
+       api/railpack.json, geen railway.json, geen Procfile, geen Dockerfile.
+       Dat is letterlijk wat V10 in docs/RELEASE-VOORWAARDEN.md vraagt vast te
+       leggen. De nieuwe sonde meet die afwezigheid. */
+    grond: 'er is nu een uitrolconfiguratie voor de acquisitie-engine zelf: `api/dienst.json` legt '
+      + 'per dienst de wortel, de ingang, het startcommando, de insluitlijst, het gezondheidspad en '
+      + 'de omgevingsnamen vast. De waarden komen uit de meting van '
+      + '`node scripts/release/deploymentplan.mjs --manifest` en niet uit een aanname. '
+      + 'HET BESTAND KAN NIET VEROUDEREN ZONDER DAT EEN POORT ROOD WORDT, en dat is het verschil '
+      + 'met documentatie: `scripts/release/herkeuring.mjs` neemt `diensten[].ingang` als noemer en '
+      + 'sluit de modulegraaf in de boom van de releasecommit. Gemeten op 5 december 2026 op die '
+      + 'boom: 142 modules gevolgd vanaf 2 ingangen, 0 statische import komt niet uit, en '
+      + '`node api/server.js` draaide 12 seconden uit de uitgepakte boom zonder te vallen. '
+      + 'VOOR de reparatie van de §45-classificatie gaf diezelfde proef 5 ontbrekende imports en '
+      + 'ERR_MODULE_NOT_FOUND vóór listen(); dat is V13. `railpack.json` is NIET gewijzigd — '
+      + 'provider staticfile is de juiste instelling voor de statische website. Wat hier niet is '
+      + 'gedaan en ook niet kan: de Railway-dienst op deze definitie zetten; dat is een '
+      + 'productiehandeling en staat als zodanig in het bestand',
+    /* `TEKST` EN NIET `CODE`: dit is een .json, en daar is "commentaar eruit"
+       zinloos en soms schadelijk — `zonderCommentaar()` zou een `/* … *\/` in
+       een tekstveld opeten. En `TEKST` en niet `AFWEZIG_IN_TEKST`, want een
+       gedicht gat hoort zijn REPARATIE te meten. */
+    sonde: {
+      soort: 'TEKST',
+      pad: 'api/dienst.json',
+      patroon: '"ingang"\\s*:\\s*"api/server\\.js"',
+    },
+  },
+
   /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
   'G-7ec0f64f': {
     klasse: 'DUBBEL',

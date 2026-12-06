@@ -1027,14 +1027,47 @@ export const REQUIREMENTS = [
     bewijs: 'het overzicht levert wachtrijtoestand met herkansingen-in-de-wacht, p50 en p90 doorlooptijd, rapportages per status, bronoverzicht met aandachtslijst, adapterstanden en de congestietelling per richting en netvlak. Daar is deze ronde de COMMERCIELE KETEN bij gekomen: 8 gesprekstoestanden, de verdeling per toestand en per niveau, 17 gegevenssoorten, per dossier de toestand en het aantal aangeleverde gegevens, en de volledige overgangstabel met per overgang de voorwaarde. Gemeten op de draaiende opstelling: 8 toestanden, 17 gegevenssoorten, 2 eindstanden zonder uitgang',
   },
 
-  /* ==================================================== H · SECURITY ===== */
+  /* ==========================================================================
+     H · SECURITY — EN HET REVIEWBEWIJS DAT HIER VIJF KEER ONTBRAK
+     --------------------------------------------------------------------------
+     G-2ba05633: *"reviewbewijs ontbreekt in de matrix voor alle vijf
+     Security-requirements."* Nagemeten op 5 december 2026 op deze matrix als
+     data: SEC-01 tot en met SEC-05 droegen alle vijf `review: null` zonder
+     `review_aanduiding`, terwijl §4 per requirement reviewbewijs eist en §66
+     Security als eigen reviewgebied noemt.
+
+     DE REVIEW WAS GEDRAAID. Zij stond alleen nergens aangewezen, en dat is
+     erger dan het lijkt: een lezer van deze matrix concludeert dat er geen
+     onafhankelijke beoordeling IS. Vijf verwijzingen zijn hieronder
+     toegevoegd, en elk is tegen het verslag zelf gelegd in plaats van
+     aangenomen:
+
+       SEC-01  21-security.md noemt `scripts/release/secretaudit.mjs` in zijn
+               gebiedsregel
+       SEC-02  21-security.md noemt `intelligence/ops/geheimenscan.mjs` in zijn
+               gebiedsregel; bevinding 4 van reviewbevindingen.md is de
+               PEM-poort die niet kon afgaan
+       SEC-03  21-security.md meet elke `/api/intern`-route in BEIDE servers
+               uit de bron; bevinding 8c is de eigen zwakkere grendel op
+               `/api/intern/rapportage/toestand`
+       SEC-04  20-privacy.md is de review op §66 privacy/AVG
+       SEC-05  00-eindreview.md voert de apexweigering als V8 op onder de drie
+               blokkerende voorwaarden — precies de claim die SEC-05 daarna met
+               een echte Chrome heeft WEERLEGD
+
+     WAAROM HIER GEEN `review_aanduiding` IN PLAATS VAN EEN `review` STAAT. Die
+     sleutel bestaat voor een requirement waar GEEN apart reviewverslag van is;
+     voor deze vijf is er wel een. Een aanduiding zou de poort tevreden stellen
+     zonder de lezer bij het verslag te brengen.
+     ======================================================================== */
   {
     id: 'SEC-01', herkomst: 'FC §43', prioriteit: PRIORITEIT.P0,
     beschrijving: 'Beheersleutel in commit 23def60: blootstelling verifiëren zonder de sleutel te openbaren, rotatie volledig voorbereiden',
     acceptatie: 'geen destructieve historiewijziging; een veilige releasebranch zonder secrets; rotatie als productievoorwaarde wanneer blootstelling vaststaat',
-    implementatie: ['scripts/release/secretaudit.mjs', 'scripts/release/releasebranch.mjs'],
-    test: ['scripts/release/test/secretaudit.test.mjs', 'scripts/release/test/releasepoorten.test.mjs'],
-    review: null,
+    implementatie: ['scripts/release/secretaudit.mjs', 'scripts/release/releasebranch.mjs', 'scripts/release/historieoordeel.mjs', 'scripts/release/rotatie.mjs'],
+    test: ['scripts/release/test/secretaudit.test.mjs', 'scripts/release/test/releasepoorten.test.mjs', 'scripts/release/test/historieoordeel.test.mjs', 'scripts/release/test/rotatie.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/21-security.md',
+    review_aanduiding: 'gebied 21 — de gebiedsregel noemt scripts/release/secretaudit.mjs',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de secretaudit draait vijf vragen en de releasepoort hergebruikt haar. Gemeten: 0 treffers in de werkboom, 1 in de LOKALE historie (commit 23def60), detectieproef GOED. Dat sleutelbestand staat op geen enkele remote tak, is geen voorouder van origin/main en HEAD loopt er ruim tachtig commits op voor: het blokkeert een PUSH en niet deze branch. Historie herschrijven is onomkeerbaar en vraagt een expliciete opdracht',
   },
@@ -1042,9 +1075,10 @@ export const REQUIREMENTS = [
     id: 'SEC-02', herkomst: 'FC §44', prioriteit: PRIORITEIT.P0,
     beschrijving: 'Secret scanning in lokale controle, CI, releasecontrole, buildartefact en ZIP-generatie, met een synthetische detectieproef',
     acceptatie: 'een synthetisch secret wordt werkelijk gedetecteerd; geen echt secret als fixture',
-    implementatie: ['intelligence/ops/geheimenscan.mjs', 'scripts/pakket.mjs', 'scripts/release/secretaudit.mjs'],
-    test: ['scripts/release/test/secretaudit.test.mjs'],
-    review: null,
+    implementatie: ['intelligence/ops/geheimenscan.mjs', 'scripts/pakket.mjs', 'scripts/release/secretaudit.mjs', 'scripts/release/herkeuring.mjs'],
+    test: ['scripts/release/test/secretaudit.test.mjs', 'scripts/release/test/geheimenscan-detectieproef.test.mjs', 'scripts/release/test/geheimenscan-pem.test.mjs', 'scripts/release/test/herkeuring.test.mjs'],
+    review: 'uitvoer/reviews-ronde3/21-security.md',
+    review_aanduiding: 'gebied 21 — de gebiedsregel noemt intelligence/ops/geheimenscan.mjs; bevinding 4 van reviewbevindingen.md is de PEM-poort die niet kon afgaan',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'de detectieproef probeert 8 synthetische vormen en vindt ze alle 8; zij draagt geen echt geheim en raakt geen bestandssysteem. Zij vond twee ECHTE defecten: het Google-patroon miste een sleutel die op een streepje eindigt (exact 35 tekens plus \\b kan niet terugvallen), en twee valse meldingen op .env.voorbeeld en op INTEL_AI_MAX_TOKENS_UIT. 14 toetsen, zes runs achter elkaar groen',
   },
@@ -1054,7 +1088,8 @@ export const REQUIREMENTS = [
     acceptatie: 'elk punt afzonderlijk negatief getest',
     implementatie: ['api/rapport/index.js', 'api/server.js', 'api/rapport/foutmuur.js'],
     test: ['api/test/sec47-adversarieel.test.mjs', 'api/test/sec47-foutmuur.test.mjs'],
-    review: null,
+    review: 'uitvoer/reviews-ronde3/21-security.md',
+    review_aanduiding: 'gebied 21 — meet elke /api/intern-route in BEIDE servers uit de bron; bevinding 8c van reviewbevindingen.md is de eigen zwakkere grendel op /api/intern/rapportage/toestand',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'ALLE VEERTIEN PUNTEN VAN PARAGRAAF 47 DRAGEN EEN NEGATIEVE PROEF, gemeten op 5 december 2026: api/test/sec47-adversarieel.test.mjs geeft 42/42 groen tegen een ECHT gestarte api/server.js, en zijn laatste suite leest de veertien punten uit paragraaf 47 van de opdracht zelf en eist per punt minstens één proef — een matrix met zijn eigen noemer kan niet rood worden. TWEE BEWERINGEN IN HET VORIGE BEWIJSVELD ZIJN WEERLEGD. (1) "Van de veertien punten zijn er vijf getest, de overige negen niet": nagemeten, alle veertien staan gedekt en de dekkingstoets is groen. (2) "/api/intern/rapportage/toestand draagt een EIGEN zwakkere grendel en dat is NIET gerepareerd": nagemeten op de code, die route hangt achter de gedeelde sleutelgrendel() (api/server.js) en reviewbevindingen.md noemt haar bij de HERSTELDE bevindingen, nummer 8c. Zonder sleutel 401, met een foute sleutel van de juiste lengte 401, met de juiste 200. WAT WEL OPEN STOND EN NU DICHT IS, gevonden door adversarieel te meten in plaats van het bewijsveld te lezen: GET /r/%ZZ gaf op de productieserver HTTP 400 met de HTML-foutpagina van express erin — URIError uit decode_param, met een volledige stacktrace, de gebruikersnaam van de machine en het pad naar api/node_modules/express. Zonder sleutel, zonder handtekening, zonder bestaand rapport-id. Hetzelfde op /r/%ZZ/inzage en /r/%ZZ/gegeven, en een geldig ondertekend id dat de vorm van geldigId() niet haalt gaf 500 met het pad van opslag.js. Oorzaak: de twee bestaande foutafhandelaars zitten te diep (een op de router van /api/public/site, een VOOR alle routes bij express.json()), en scripts/dev-server.mjs droeg het vangnet wel en api/server.js niet. Gerepareerd met api/rapport/foutmuur.js, één muur die beide servers inhangen. api/test/sec47-foutmuur.test.mjs: 26/26 groen met de reparatie, 15/26 zonder (11 rood). De eerste suite meet de KOPPELING — twee express-apps die alleen verschillen in de vraag of de muur is ingehangen, met per geval een andere eis.'
   },
@@ -1064,7 +1099,8 @@ export const REQUIREMENTS = [
     acceptatie: 'geen definitieve juridische besluiten; uitsluitend synthetische klantgegevens in tests',
     implementatie: ['scripts/qa/privacy/', 'api/rapport/uploads.js', 'api/rapport/opslag.js', 'api/server.js'],
     test: ['scripts/qa/privacy/test/bewaarbeleid.test.mjs', 'scripts/qa/privacy/test/keten-privacy.test.mjs', 'api/test/sec46-uploads.test.mjs', 'api/test/privacy-doelbinding-en-inzage.test.mjs'],
-    review: null,
+    review: 'uitvoer/reviews-ronde3/20-privacy.md',
+    review_aanduiding: 'gebied 20 — de onafhankelijke review op §66 privacy/AVG, met de opdracht de implementatie te laten falen en niet samen te vatten',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'ELF VAN DE ELF VOORZIENINGEN VAN §46 BESTAAN, nagemeten op 5 december 2026. HET VORIGE BEWIJSVELD NOEMDE DRIE GATEN; TWEE VAN DE DRIE WAREN AL GEDICHT. (1) GEGEVENSINZAGE bestaat: GET /r/:id/inzage in api/server.js geeft per bewaard veld de waarde plus het doel, de twee termijnen en met zoveel woorden wat er NIET is bewaard, achter dezelfde ondertekende verwijzing als de PDF; api/test/privacy-doelbinding-en-inzage.test.mjs 36/36 groen. (2) PSEUDONIMISERING bestaat EN is aangesloten: api/rapport/index.js:323 roept noteerAanvragerSleutel() aan op de enige plek waar het e-mailadres nog in handen is — direct na maakAan(), want schoonAanvraag() laat het adres daarna vallen — en schrijft aanvrager_sleutel plus sleutel uit dezelfde ene HMAC-berekening, zodat opzoeken en verwijderen niet uiteen kunnen lopen; api/test/aanvragersleutel-bij-aanmaken.test.mjs is groen. (3) VEILIGE DOCUMENTUPLOADS ontbrak werkelijk, en is deze ronde gebouwd. Gemeten gat vooraf: geen multipart-ontleder, geen multer, geen req.files, en dossier.uploads werd op [] gezet met NUL schrijvers over api/ en scripts/; scripts/rapport/niveaus.mjs keurde alleen de metadata die de aanroeper MELDDE en schreef zelf op dat het inlezen "op één plek hoort te staan — in de route". Die plek bestaat nu: api/rapport/uploads.js keurt zeven grenzen (prototypeloze witte lijst van soorten, de BYTES moeten bij de beweerde soort passen met een echte UTF-8 heen-en-terugvergelijking, de clientnaam wordt nooit een pad, een byteplafond uit grensUitOmgeving(), een aantalplafond, nul bytes is geen bestand, en regels: null is NIET GEMETEN tegenover 0 is geteld), api/rapport/opslag.js bewaart in de rapportagemap met rechten 0600 zodat verwijder() en ruimVerlopenOp() de documenten MEENEMEN, en api/rapport/index.js draagt POST/GET /r/:id/upload achter de ondertekende verwijzing met een tempogrens op POGINGEN. De inzage noemt de documenten; zonder die rubriek is de inzage onvolledig zodra er uploads bestaan. BEWIJS: api/test/sec46-uploads.test.mjs 36/36 groen, met twee tegenproeven — bytecontrole uit geeft 33/36, en de uploadmap NAAST de rapportagemap geeft 31/36 met beide bewaarbeleidkoppelingen rood. Plus de bestaande 3 privacytoetsbestanden met 93 toetsen over bewaartermijn, verval en nul externe verzoeken. HET CONCEPTBELEID BLIJFT EEN DIRECTIEBESLUIT: het staat als V11 in docs/RELEASE-VOORWAARDEN.md en §46 verbiedt een definitief juridisch besluit namens de directie.',
   },
@@ -1080,7 +1116,8 @@ export const REQUIREMENTS = [
     acceptatie: 'geen DNS- of hostingwijziging uitgevoerd; het bezoekersgedrag met een echte browser gemeten; voorgestelde wijziging met controle en terugval opgeschreven',
     implementatie: ['docs/RELEASE-VOORWAARDEN.md', 'scripts/seo/qa-host.mjs', 'scripts/seo/lib/echte-browser.mjs'],
     test: ['scripts/seo/test/hostregels.test.mjs', 'scripts/seo/test/qa-host-conclusie.test.mjs'],
-    review: null,
+    review: 'uitvoer/reviews-ronde3/00-eindreview.md',
+    review_aanduiding: 'de eindreview voert de apexweigering als V8 op onder de drie blokkerende voorwaarden voor productiegereedheid — precies de claim die dit requirement daarna met een echte Chrome heeft WEERLEGD. Het reviewbewijs wijst hier dus naar een bevinding die is omgekeerd, en dat is wat er hoort te staan',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
     bewijs: 'WEERLEGD met een echte Chrome via CDP: https://vibeenergy.nl/ geeft 301 (nginx) naar https://www.vibeenergy.nl/ en daar 200 (railway-hikari). Een bezoeker komt dus binnen. De 403/400 treft alleen fetch met een gespoofde volledige browser-UA — een botfilter bij de hoster; volledige browserkoppen hielpen niet, een UA van 117 tekens kreeg 301, dus geen versie- of lengtegrens. Read-only vastgesteld: A 213.249.67.37, NS nsn1/nsn2.mijndomein.nl, reverse server027.mijndomeinhosting.nl, eigen Lets Encrypt CN=vibeenergy.nl notAfter 24 jan 2027, tegenover CNAME 5x4susef.up.railway.app op www. qa-host.mjs is verbouwd: de UA-matrix schrijft niet meer in de bevindingen, sectie 5 meet met een echte browser en draagt het oordeel, zonder browser is het NIET GEMETEN, en nul antwoorden is een mislukte meting en geen weigering. EINDOORDEEL HOST = PASS. 9 toetsen in qa-host-conclusie.test.mjs pinnen dat vast. Overgebleven aanbeveling (niet blokkerend): apex naar Railway, DNS-wijziging dus niet uitgevoerd',
   },
@@ -1293,14 +1330,86 @@ export const REQUIREMENTS = [
     bewijs: 'de negen controles van FC paragraaf 58 staan op GOED 9/9 over 865 publieke en 1.220 interne bestanden. De poort maakt GEEN branch en commit niets; zij drukt het commando af. Twee mutatieproeven bewijzen dat zij meet: een geplante interne route zonder grendel maakt controle 9 rood, en een geplant machinepad in een gevolgd bestand maakt controle 7 rood. Controle 9 vond een ECHT gat: /api/intern/rapportage/testadapters gaf de volledige HTML van elk bericht en de velden van elke lead terug zonder sleutelcontrole',
   },
   {
+    /* ========================================================================
+       G-a95b40d7 — DE MATRIX WEES MINDER AAN DAN ER BESTAAT.
+       ------------------------------------------------------------------------
+       Het gat: *"de matrix verbindt de bestaande back-upketen niet aan §60."*
+       Nagemeten op 5 december 2026 op deze rij als data: `implementatie`
+       noemde uitsluitend `herstelproef.mjs` en `test` uitsluitend
+       `releasepoorten.test.mjs`, terwijl er vier andere lagen bestaan die
+       §60 wél afdekken. Een lezer van alleen deze rij concludeert dat er
+       minder is dan er is — en bij een back-upvoorziening is dat de
+       gevaarlijke kant om zich te vergissen.
+
+       EN HET BEWIJSVELD WAS VEROUDERD. Het zei "zeven onderdelen op HERSTELD
+       7/7" en "voert geen enkele git-handeling uit". Gemeten op 5 december
+       2026 draait de proef NEGEN onderdelen, alle PASS, en er staat een eigen
+       rollback-git-toets naast die op een wegwerpkloon wél een echte
+       git-handeling doet. Dat laatste is geen tegenspraak maar een
+       arbeidsverdeling, en die hoort er te staan.
+
+       WAT ER IS TOEGEVOEGD, en elk stuk is in deze sessie gemeten en niet
+       overgenomen:
+         · scripts/release/opslagbackup.mjs met opslagbackup.test.mjs
+         · scripts/release/test/herstel-opslaglaag.test.mjs — de heen-en-
+           terugweg door api/rapport/opslag.js zelf, op een wegwerpmap
+         · scripts/release/test/rollback-git.test.mjs — de ECHTE git-rollback,
+           op een wegwerpkloon
+         · intelligence/src/ops/backup.ts en intelligence/src/cli/backup.ts,
+           met intelligence/test/integratie/backup-restore.test.ts en
+           intelligence/test/eenheid/backupernst.test.ts. Dat die keten in CI
+           wordt getoetst is niet aangenomen: `.github/workflows/poort.yml`
+           installeert in de intelligence-job een PostgreSQL 17-CLIENT met als
+           reden in het bestand zelf *"De back-uptoetsen vielen daar op de
+           eerste CI-run precies over"*.
+         · scripts/sync/backup.mjs met scripts/sync/test/backup.test.mjs
+
+       WAT NIET IS GEMETEN IN DEZE SESSIE: de vier intelligence-toetsen zijn
+       TypeScript en vragen `npm ci` in `intelligence/`; zij staan hier als
+       BESTAAND en niet als GEDRAAID.
+       ====================================================================== */
     id: 'PROD-04', herkomst: 'FC §60', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Back-up en herstel met een daadwerkelijk uitgevoerde herstelproef',
     acceptatie: 'een beschreven procedure zonder testbewijs is onvoldoende',
-    implementatie: ['scripts/release/herstelproef.mjs'],
-    test: ['scripts/release/test/releasepoorten.test.mjs'],
-    review: null,
+    implementatie: [
+      'scripts/release/herstelproef.mjs',
+      'scripts/release/opslagbackup.mjs',
+      'scripts/sync/backup.mjs',
+      'intelligence/src/ops/backup.ts',
+      'intelligence/src/cli/backup.ts',
+    ],
+    test: [
+      'scripts/release/test/releasepoorten.test.mjs',
+      'scripts/release/test/opslagbackup.test.mjs',
+      'scripts/release/test/herstel-opslaglaag.test.mjs',
+      'scripts/release/test/rollback-git.test.mjs',
+      'scripts/release/test/herstelproef-dekking.test.mjs',
+      'scripts/sync/test/backup.test.mjs',
+      'intelligence/test/integratie/backup-restore.test.ts',
+      'intelligence/test/eenheid/backupernst.test.ts',
+    ],
+    review: 'uitvoer/reviews-ronde3/22-release-engineering.md',
+    review_aanduiding: 'gebied 22 — release engineering, het gebied waaronder de back-up- en rollbackketen valt',
     afhankelijk: [], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'zeven onderdelen op HERSTELD 7/7, elk met een stukmaak-stap ertussen zodat de vergelijking werkelijk iets meet, en een vingerafdruk op INHOUD en niet op aantal bestanden. De negatieve proef MISLUKT zoals zij hoort: een beschadigde back-up levert een afwijkende vingerafdruk. De proef werkt uitsluitend in wegwerpmappen en voert geen enkele git-handeling uit',
+    bewijs: 'NEGEN onderdelen op HERSTELD 9/9, gemeten op 5 december 2026 met '
+      + '`node scripts/release/herstelproef.mjs`: EINDOORDEEL PASS, NIET GEDRAAID 0, MISLUKT 0, '
+      + 'NEGATIEVE PROEF GOED. Elk onderdeel heeft een stukmaak-stap ertussen zodat de vergelijking '
+      + 'werkelijk iets meet, en de vingerafdruk gaat over INHOUD en niet over het aantal '
+      + 'bestanden; het release-rollbackonderdeel draait op 73 bestanden met een ondergrens van 5. '
+      + 'De negatieve proef MISLUKT zoals zij hoort: een beschadigde back-up levert een afwijkende '
+      + 'vingerafdruk. HET VORIGE BEWIJSVELD WAS OP TWEE PUNTEN VEROUDERD. (1) Het zei "zeven '
+      + 'onderdelen 7/7"; er zijn er negen. (2) Het zei "voert geen enkele git-handeling uit" — dat '
+      + 'geldt voor herstelproef.mjs, die de boomtoestand op een KOPIE terugzet omdat er meerdere '
+      + 'sessies in deze werkboom werken, maar NIET voor de keten als geheel: '
+      + 'scripts/release/test/rollback-git.test.mjs doet de echte git-rollback op een wegwerpkloon. '
+      + 'De drie lokale back-uptoetsen die deze rij eerder niet noemde zijn in dezelfde sessie '
+      + 'gedraaid: opslagbackup.test.mjs, herstel-opslaglaag.test.mjs en rollback-git.test.mjs '
+      + 'samen 42/42 groen. De vier intelligence-toetsen bestaan en zijn in deze sessie NIET '
+      + 'GEDRAAID — zij zijn TypeScript en vragen npm ci in intelligence/; de CI-job installeert er '
+      + 'een PostgreSQL 17-client voor, met die reden in poort.yml zelf. WAT DE PROEF NIET DEKT, uit '
+      + 'haar eigen uitvoer: de databaseproef draait op een wegwerpcluster met nagebootste rijen en '
+      + 'de 60 echte migraties zijn niet toegepast, en een back-up naar een EXTERNE bestemming is '
+      + 'niet geproefd omdat die bestemming en haar sleutel niet bestaan',
   },
   {
     id: 'PROD-05', herkomst: 'FC §74', prioriteit: PRIORITEIT.P1,

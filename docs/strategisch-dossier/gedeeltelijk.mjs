@@ -704,11 +704,24 @@ export const CLASSIFICATIE = {
      ====================================================================== */
   'SEC-06': {
     reden: 'EXTERNE_TOEGANG',
-    grond: 'VIER VAN DE VIJF REGELS VAN §45 ZIJN GEMETEN EN GEHAALD: 2.980 van de 2.980 gevolgde '
-      + 'bestanden zijn beoordeeld met 0 onbeoordeeld en 0 dode regels, het onderscheid loopt over '
-      + 'de negen categorieën die uit §45 zelf worden gelezen, de veilige scheiding is VOORBEREID '
-      + 'als gekeurde boom (2.307 toegelaten, 673 geweigerd, zes controles op GOED) zonder dat er '
-      + 'een tak is gemaakt, en er is niets gepusht. DE VIJFDE REGEL IS NIET GEMETEN: "Gebruik '
+    grond: 'VIER VAN DE VIJF REGELS VAN §45 ZIJN GEMETEN EN GEHAALD: elk gevolgd bestand is '
+      + 'beoordeeld met 0 onbeoordeeld en 0 dode regels (gemeten op 5 december 2026: 3.025 van de '
+      + '3.025), het onderscheid loopt over de negen categorieën die uit §45 zelf worden gelezen, '
+      + 'de veilige scheiding is VOORBEREID als gekeurde boom (2.358 toegelaten, 667 geweigerd, '
+      + 'zeven controles op GOED) zonder dat er een tak is gemaakt, en er is niets gepusht. '
+      + 'DRIE DINGEN ZIJN OP 5 DECEMBER 2026 BIJ DE EERDERE STAND GEKOMEN, en de aantallen zijn '
+      + 'daardoor BEWOGEN in plaats van bijgesteld. (1) De classificatie is GECORRIGEERD: '
+      + '`scripts/rapport/financieel/**` stond op NEE en staat nu op ALLEEN_ZONDER_WAARDEN, omdat '
+      + 'de schone boom met die map op NEE de acquisitiedienst NIET KAN STARTEN — gemeten als '
+      + 'ERR_MODULE_NOT_FOUND op lekpoort.mjs vóór listen(), opgeschreven als V13 in '
+      + 'docs/RELEASE-VOORWAARDEN.md. Een boom met de rekenkern en zonder zijn lekpoort is niet '
+      + 'schoner maar onbewaakt; de WAARDEN blijven buiten de release, want data/prijzen/** blijft '
+      + 'NEE. (2) Controle 5 van schonebranch.mjs vroeg "nul ouders" en meet nu "elke commit in de '
+      + 'keten draagt een boom die §45 toelaat" — dezelfde eis, in de vorm die ook een VERVOLGrelease '
+      + 'kan keuren. (3) Er is een ONAFHANKELIJKE tweede keuring bijgekomen, '
+      + '`scripts/release/herkeuring.mjs`, die de boom langs een andere noemer meet dan de '
+      + 'classificatie die hem heeft gebouwd; §4 (A2) vraagt die controle met zoveel woorden. '
+      + 'DE VIJFDE REGEL IS NIET GEMETEN: "Gebruik '
       + 'bestaande private infrastructuur wanneer beschikbaar en toegestaan" komt buiten de '
       + 'opdrachttekst in geen enkel bestand van deze werkboom voor. DE BESCHIKBAARHEIDSHELFT IS OP '
       + '5 DECEMBER 2026 WÉL GEMETEN, en daarmee is deze regel niet langer in zijn geheel NIET '
@@ -723,12 +736,22 @@ export const CLASSIFICATIE = {
       + 'verboden handelingen van §5.',
     gemeten_in_deze_sessie: true,
     hoe_gemeten: 'node scripts/release/classificatie.mjs op 5 december 2026 in deze werkboom: '
-      + 'UITSLAG = CLASSIFICATIE VOLLEDIG, 2.980 gevolgd, 9 categorieën, 0 ongeclassificeerd, 673 '
+      + 'UITSLAG = CLASSIFICATIE VOLLEDIG, 3.025 gevolgd, 9 categorieën, 0 ongeclassificeerd, 667 '
       + 'niet geschikt en gevolgd, 40 daarvan al op origin/main (uit het JSON-veld '
       + '`niet_geschikt_en_gepusht`, bestand voor bestand nagelezen). node '
-      + 'scripts/release/schonebranch.mjs: EINDOORDEEL SCHONE BOOM GEBOUWD EN GEKEURD op basis '
-      + '4e435ead, 2.307 toegelaten / 673 niet meegegaan / 0 onbeoordeeld, zes controles GOED, '
-      + 'wortelcommit met 0 ouders, geen tak gemaakt. De vijfde regel gezocht met git grep over de '
+      + 'scripts/release/schonebranch.mjs: EINDOORDEEL SCHONE BOOM GEBOUWD EN GEKEURD, '
+      + '2.358 toegelaten / 667 niet meegegaan / 0 onbeoordeeld, zeven controles GOED, '
+      + 'wortelcommit met 0 ouders, geen tak gemaakt. '
+      + 'EN DE ONAFHANKELIJKE TWEEDE KEURING, langs een andere noemer: node '
+      + 'scripts/release/herkeuring.mjs leest de twaalf posten van §4 uit de opdracht zelf en legt '
+      + 'ze op de INHOUD van de boom — 0 ongedekte posten, 0 ONEENS in de kruisloop met '
+      + 'schonebranch.mjs, 1 post op NIET GEMETEN met grond (databronrechten), en 2 BEVINDINGEN die '
+      + 'als V15 zijn opgeschreven: de twee pandadressen met huisnummertoevoeging die V12 zelf een '
+      + 'persoonsgegeven noemt, staan nog in vijf bestanden van de boom. Met '
+      + '--startproef: de modulegraaf sluit (142 modules vanaf 2 ingangen, 0 open import) en '
+      + 'node api/server.js draaide 12 s uit de uitgepakte boom zonder te vallen; met de '
+      + 'classificatiecorrectie TERUGGEDRAAID gaf diezelfde proef 5 open imports en '
+      + 'ERR_MODULE_NOT_FOUND. De vijfde regel gezocht met git grep over de '
       + 'GEVOLGDE bestanden: vóór deze registratie 1 treffer, en dat is regel 1223 van '
       + 'docs/strategisch-dossier/01-opdracht-final-completion.md zelf. Toetsen '
       + 'scripts/release/test/classificatie.test.mjs 18/18 en '
@@ -736,13 +759,18 @@ export const CLASSIFICATIE = {
       + 'voor §19 stap 1 en 2: `gh auth status` geeft ingelogd als MounirVB met de scopes gist, '
       + 'read:org, repo en workflow; `gh repo list --visibility private` geeft 16 private '
       + 'repositories. De zeven stappen staan in scripts/release/externetoegang.mjs en worden door '
-      + 'scripts/release/test/externetoegang.test.mjs 17/17 gemeten',
+      + 'scripts/release/test/externetoegang.test.mjs 17/17 gemeten. Toetsen van de keuringslaag '
+      + 'op 5 december 2026: scripts/release/test/herkeuring.test.mjs 35/35 en '
+      + 'scripts/release/test/schonebranch.test.mjs met de drie nieuwe vervolgproeven erbij',
     lokale_helft: {
-      wat: 'de volledige classificatie van elk gevolgd bestand over de negen categorieën, plus de '
-        + 'gebouwde en gekeurde schone boom die de 673 geweigerde bestanden niet draagt en ook '
-        + 'niet in zijn historie heeft',
-      stand: 'GEDAAN op 5 december 2026 — 2.980 van 2.980 beoordeeld en zes controles op GOED; wat '
-        + 'overblijft is de BESTEMMING voor de 673, en die is hier niet te kiezen',
+      wat: 'de volledige classificatie van elk gevolgd bestand over de negen categorieën, de '
+        + 'gebouwde en gekeurde schone boom die de geweigerde bestanden niet draagt en ook niet in '
+        + 'zijn historie heeft, de ONAFHANKELIJKE herkeuring van die boom langs een andere noemer, '
+        + 'en de herhaalbare weg om nieuwe geaccepteerde wijzigingen op te nemen (--vervolg) zonder '
+        + 'een bestaande tak te forceren',
+      stand: 'GEDAAN op 5 december 2026 — elk gevolgd bestand beoordeeld (3.025), zeven controles '
+        + 'op GOED, en de boom start werkelijk; wat overblijft is de BESTEMMING voor de 667, en die '
+        + 'is hier niet te kiezen',
     },
   },
   'INT-04': {

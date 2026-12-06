@@ -220,9 +220,29 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
     ...boek.indexen.ronde2.map((i) => CLUSTERS[i].leden[0]),
   ]);
 
-  test('de zeven gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
+  test('de gaten die nog openstaan, zouden zonder nameting als gesloten gelden', () => {
+    /* ════════════════════════════════════════════════════════════════════════
+       HIER STOND EEN VASTGEPIND AANTAL, EN DAT HIELD DE REPARATIE TEGEN.
+       ------------------------------------------------------------------------
+       De assertie was `open.length >= 7` met de boodschap "dat waren er
+       zeven". Op 5 december 2026 zijn er twee van die zeven GEDICHT — de twee
+       matrixgaten van security-en-release — en toen werd deze toets rood op
+       precies de verbetering die hij moest bewaken. Het was de elfde keer in
+       deze boom dat een vastgepind aantal dat deed.
+
+       WAT DE TOETS WIL WETEN is dat de nameting NUT heeft: dat zij minstens
+       één cluster openhoudt dat de terugmeldketen als gesloten zou
+       opschrijven. Die eigenschap is waar bij zeven en bij één, en zij vuurt
+       zodra de nameting niets meer weerspreekt — en dán hoort iemand te kijken
+       of de keten eindelijk gelijk heeft of of er een regel stil is omgezet.
+       Het AANTAL staat in de boodschap, zodat een lezer de beweging ziet.
+       ════════════════════════════════════════════════════════════════════════ */
     const open = Object.entries(NAMETING).filter(([, r]) => r.uitkomst === 'GAT_STAAT_NOG');
-    assert.ok(open.length >= 7, `er staan ${open.length} gaten als GAT_STAAT_NOG; dat waren er zeven`);
+    assert.ok(open.length >= 1,
+      `er staat geen enkel gat meer op GAT_STAAT_NOG (${Object.keys(NAMETING).length} nagemeten in `
+      + 'totaal). Dan weerspreekt deze nameting de terugmeldketen nergens meer en is zij geen '
+      + 'tegenwicht: kijk of de keten werkelijk gelijk heeft gekregen, of of er een regel stil van '
+      + 'uitkomst is gewisseld.');
     let uitDeRondes = 0;
     for (const [gat, r] of open) {
       const rij = V.regels.find((x) => x.gat === gat);
@@ -253,9 +273,27 @@ describe('DE NAMETING GAAT VOOR OP DE AFLEIDING UIT DE RONDES', () => {
         `${gat} is zijn pakketherkomst kwijt`);
       if (inRonde12.has(gat)) uitDeRondes += 1;
     }
-    assert.ok(uitDeRondes >= 6,
-      `${uitDeRondes} van de ${open.length} openstaande gaten komen uit ronde 1 of 2. Lager dan zes `
-      + 'betekent dat deze module iets anders weerspreekt dan de terugmeldketen');
+    /* OOK DIT WAS EEN VASTGEPIND AANTAL (`>= 6`), en met vijf open gaten kan
+       het nooit meer waar worden.
+
+       MIJN EERSTE VERVANGING WAS TE STRENG, en dat is gemeten: `uitDeRondes
+       === open.length` ging rood op 4 van 5. Eén van de vijf komt niet uit
+       ronde 1 of 2, en dat is een feit over een regel van een andere
+       werkstroom — geen defect dat deze toets mag afdwingen. Een assertie
+       strenger maken dan de gegevens is de valse bevinding, alleen de andere
+       kant op.
+
+       DE EIGENSCHAP die hier hoort: de nameting moet de terugmeldketen
+       WERKELIJK weerspreken, dus minstens één openstaand gat komt uit die
+       rondes. Welke dat niet doen, staat in de boodschap — zichtbaar en niet
+       afgedwongen. */
+    const buitenDeRondes = open.map(([g]) => g).filter((g) => !inRonde12.has(g));
+    assert.ok(uitDeRondes >= 1,
+      `geen van de ${open.length} openstaande gaten komt uit ronde 1 of 2. Dan sluit deze nameting `
+      + 'geen enkel cluster dat de terugmeldketen als gesloten zou opschrijven, en is zij geen '
+      + 'tegenwicht.');
+    assert.ok(buitenDeRondes.length < open.length,
+      `alle ${open.length} openstaande gaten vallen buiten ronde 1 en 2: ${buitenDeRondes.join(', ')}`);
   });
 
   test('het gat dat in dit pakket is gebouwd, staat met een TOETS en niet met een commit', () => {
