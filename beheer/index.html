@@ -149,6 +149,29 @@
       <div class="bh-paneel" id="vlaggen"></div>
     </section>
 
+    <!-- §9 'Monitoring': de bewakingen van de alarmwacht, met hun grenzen -->
+    <section>
+      <h2>Monitoring <span class="bh-telling" id="alarm-telling"></span></h2>
+      <p class="bh-lead">Wat de alarmwacht bewaakt: loopt de wachtrij vast, en valt er een bron uit
+      met gevolg <strong>RAPPORT_VALT_OM</strong>. De grens staat erbij, want een alarm dat niet
+      afgaat is pas te beoordelen als je weet waar het wél afgaat. <em>Niet gemeten</em> is geen
+      stilte: een proces zonder wachtrij meldt niet dat de rij in orde is. Dit scherm meet; het
+      versturen doet de wacht, met demping per aanleiding.</p>
+      <div class="bh-paneel" id="alarm"></div>
+    </section>
+
+    <!-- §42 'Beveiligingsstatus': de posten die bepalen of er werkelijk iets
+         bij een klant aankomt, elk uit een bestaande meting -->
+    <section>
+      <h2>Beveiligingsstatus <span class="bh-telling" id="beveiliging-telling"></span></h2>
+      <p class="bh-lead">Per post de <strong>gemeten</strong> stand, niet een aanname. Er staat geen
+      sleutelwaarde op dit scherm — alleen of een variabele gezet is en hoe zij heet. <em>Niet
+      gemeten</em> is geen storing: een server zonder CRM-adapter kan daarover niets zeggen. De
+      post <strong>Ondertekening van de rapportagelink</strong> is de enige die de uitgifte
+      werkelijk blokkeert: zonder die sleutel komt er geen rapportage bij een aanvrager.</p>
+      <div class="bh-paneel" id="beveiliging"></div>
+    </section>
+
     <!-- de synchronisatielaag: wat de scheduler per cyclus heeft vastgelegd -->
     <section>
       <h2>Synchronisaties <span class="bh-telling" id="synchronisaties-telling"></span></h2>

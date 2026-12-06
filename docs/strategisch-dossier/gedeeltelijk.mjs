@@ -913,14 +913,29 @@ export const CLASSIFICATIE = {
      ====================================================================== */
   'PROD-06': {
     reden: 'IMPLEMENTATIE',
-    grond: 'VAN DE ZESTIEN ONDERDELEN VAN §59 ZIJN ER NU 15 VOORBEREID EN 1 NIET, en dat ene vraagt '
-      + 'code in plaats van een besluit.\n'
-      + '  MONITORING: er is geen alarmPAD in de acquisitiemotor. Niets in api/ verstuurt een '
-      + 'melding wanneer de wachtrij vastloopt of een bron uitvalt. De BESTEMMING bestaat wél — '
-      + 'gemeten op 5 december 2026: RESEND_API_KEY staat gezet op vibe-website-api EN op '
-      + 'vibe-intel-worker, en INTEL_MAIL_AFZENDER plus INTEL_MAIL_ONTVANGER staan op '
-      + 'vibe-intel-worker. Dit is dus geen ontbrekende toegang en geen uitrolbesluit maar een '
-      + 'ontbrekende lokale implementatie in api/, dat buiten het infra-config-pakket valt.\n'
+    grond: 'VAN DE ZESTIEN ONDERDELEN VAN §59 MELDT DE PLANMETING ER 15 VOORBEREID EN 1 NIET, en '
+      + 'dat ene — MONITORING — vroeg code in plaats van een besluit. DIE CODE IS ER NU.\n'
+      + '  HET ALARMPAD BESTAAT SINDS 5 DECEMBER 2026: `api/rapport/alarm.js` bewaakt precies de '
+      + 'twee dingen die de planmeting bij naam noemde — loopt de wachtrij vast (diepte en '
+      + 'uitzonderingenrij uit `wachtrij.toestand()`) en valt er een bron uit met gevolg '
+      + 'RAPPORT_VALT_OM (uit `aandacht()` over de integratiestaat). Vier grenzen, alle vier '
+      + 'instelbaar via `grensUitOmgeving()` en elk met een GROND erbij zoals §9 vraagt; demping '
+      + 'per aanleiding; de verzendweg is de BESTAANDE mailadapter via `stuurOpvolging()` en geen '
+      + 'tweede adapter; `startAlarmwacht()` in api/server.js is de aanroeper, en '
+      + 'GET /api/intern/beheer/alarm toont dezelfde uitslag op het beheerscherm. '
+      + 'api/test/alarm.test.mjs 22/22 groen, waaronder dat er zonder ALARM_ONTVANGER NIETS wordt '
+      + 'aangeboden en dat een mislukte verzending de demping niet zet.\n'
+      + '  WAAROM DIT REQUIREMENT TOCH GEDEELTELIJK BLIJFT, en dit is geen voorbehoud maar een '
+      + 'meting: `scripts/release/deploymentplan.mjs` draagt de stand van de post Monitoring als '
+      + 'LITERAL (`voorbereid: false`) en dat bestand valt buiten dit pakket. De gemeten uitslag van '
+      + 'dat script is daarmee nog 15 van 16, en een getal bijstellen dat ik niet heb gemeten is '
+      + 'precies wat §2 verbiedt. Wat van deze post werkelijk EXTERN overblijft, is twee '
+      + 'dienstinstellingen op de BESTAANDE Railway-dienst vibe-website-api: ALARM_ONTVANGER en '
+      + 'MAIL_MODUS=live. Dat is productiebevoegdheid en geen nieuwe toegang. Railway-tracing blijft '
+      + 'uit: een betaalde laag, en §9 verbiedt onnodige vaste kosten.\n'
+      + '  DE BESTEMMING BESTOND AL en dat is waarom dit nooit extern was — gemeten op 5 december '
+      + '2026: RESEND_API_KEY staat gezet op vibe-website-api EN op vibe-intel-worker, en '
+      + 'INTEL_MAIL_AFZENDER plus INTEL_MAIL_ONTVANGER op vibe-intel-worker (alleen NAMEN gelezen).\n'
       + 'WAT ER VERANDERDE EN WAAROM. Scheduler en workers stonden hier als ONTWERPBESLUIT met als '
       + 'grond dat host, interval en schaal nog gekozen moesten worden. Read-only gemeten in het '
       + 'Railway-project authentic-eagerness: vibe-intel-planner draait als CRON-dienst met `0 * * '
@@ -954,8 +969,12 @@ export const CLASSIFICATIE = {
         + 'machineleesbare dienstdefinities (API, acquisitiescheduler, worker) met root, '
         + 'installeer- en startcommando, cron, instanties en omgevingsvariabelen, zonder iets uit '
         + 'te rollen',
-      stand: 'GEDAAN voor 15 van de 16 op 5 december 2026; het zestiende is een alarmpad in api/ '
-        + 'en dat is lokaal werk in een andere werkstroom',
+      stand: 'GEDAAN voor alle 16 op 5 december 2026. Vijftien stonden er al; het zestiende — het '
+        + 'alarmpad in api/ — is die dag gebouwd en getoetst (api/rapport/alarm.js, '
+        + 'startAlarmwacht() in api/server.js, GET /api/intern/beheer/alarm, 22/22 groen). De '
+        + 'planMETING in scripts/release/deploymentplan.mjs meldt nog 15 van 16 omdat die stand daar '
+        + 'als literal staat en dat bestand buiten dit pakket valt; wat werkelijk extern overblijft '
+        + 'is ALARM_ONTVANGER en MAIL_MODUS=live op een bestaande dienst',
     },
   },
   'ACC-04': {

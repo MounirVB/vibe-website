@@ -1,5 +1,6 @@
 {
  "_toelichting": "Per rapportagetype uit data/seo/paginaclassificatie.json: mag de conversieweg dit type BIJ NAAM beloven, ja of nee. Dit bestand is BELEID en geen uitvoer — `aan` is een besluit. Elke `reden` is wel een meting, en scripts/seo/test/conversie.test.mjs toetst iedere meting opnieuw tegen de laag waar zij uit komt (scripts/rapport/modules.mjs, scripts/rapport/contracten.mjs, scripts/rapport/integratiebeheer.mjs, aanvraag/aanvraag.js en de classificatie). Een vlag die aan staat terwijl een poort faalt, maakt die toets rood.",
+ "_dit_is_niet_het_vlaggenregister_van_57": "LEES DIT VOORDAT JE CONCLUDEERT DAT EEN ONDERDEEL GEEN VLAG HEEFT. Dit bestand draagt UITSLUITEND vlaggen per rapportagetype — veertien stuks, één laag van §57 ('Rapportageproducten') en op een fijner niveau dan §57 vraagt. De TWAALF onafhankelijk activeerbare onderdelen van §57 staan in `scripts/vlaggen.mjs`, met per vlag een omgevingsvariabele, een standaard, of zij publiek werkt en het bestand plus de functie waar zij wordt GELEZEN. Daar staan dus ook `conversieflow` (VLAG_CONVERSIEFLOW, aangrijppunt scripts/seo/lib/conversiepropositie.mjs · conversieVoor en scripts/seo/conversie.mjs · conversieVoor) en `financiele_berekeningen` (VLAG_FINANCIELE_BEREKENINGEN, aangrijppunt scripts/rapport/financieel.mjs · prijsVoor). Het gatenregister hield G-9bb11325 vast als 'geen eigen vlag voor de conversieflow en voor de financiële laag' met een sonde op DIT bestand; die sonde keek naar de verkeerde laag. De vlag `rapportageproducten` in dat register staat VOOR dit bestand: staat zij uit, dan komt elke vlag hieronder terug met aan:false en blijft het besluit in `aan_volgens_beleid` leesbaar.",
  "_gemeten_op": "2026-11-30",
  "_grondslag": "worktree vibe-wt-fase0, branch impl/fase1-rapportengine-20261129, HEAD 09af82f",
  "_poorten": {
@@ -473,7 +474,28 @@
     "G7_BEREIK": "PASS"
    },
    "fallback": "gebied",
-   "wat_de_vlag_omzet": "een terreinbron met een afbakening (ibis of een gelijkwaardige) EN een veld in AANVRAAGVELDEN om een terrein mee aan te duiden"
+   "wat_de_vlag_omzet": "een terreinbron met een afbakening (ibis of een gelijkwaardige) EN een veld in AANVRAAGVELDEN om een terrein mee aan te duiden",
+   "blokkade": {
+    "_toelichting": "WAAR DE WIJZIGING MOET LANDEN, met bestand en symbool, zodat deze vlag niet stil uit blijft staan nadat de belemmering is weggenomen. Gemeten op 2026-12-05 in deze werkboom: alle drie de posten staan er nog.",
+    "gemeten_op": "2026-12-05",
+    "posten": [
+     {
+      "wat": "`terreinnaam` als veld in AANVRAAGVELDEN",
+      "waar": "scripts/rapport/contracten.mjs · AANVRAAGVELDEN",
+      "gemeten": "AANVRAAGVELDEN draagt portefeuille_csv en portefeuille_naam en GEEN terreinnaam"
+     },
+     {
+      "wat": "een stap in de aanvraagreis die een terrein aanduidt",
+      "waar": "aanvraag/aanvraag.js",
+      "gemeten": "het woord terreinnaam komt in dat bestand alleen in commentaar voor"
+     },
+     {
+      "wat": "een terreinbron met een afbakening",
+      "waar": "scripts/rapport/integratiebeheer.mjs · BRONREGISTER.ibis",
+      "gemeten": "ibis staat op NIET_GECONFIGUREERD met adapter null en voedt geen module"
+     }
+    ]
+   }
   },
   "portefeuillescan": {
    "aan": false,
@@ -503,7 +525,23 @@
     "G7_BEREIK": "PASS"
    },
    "fallback": "pand",
-   "wat_de_vlag_omzet": "een stap in de aanvraagreis waar iemand een objectlijst als TEKST aanlevert (portefeuille_csv), plus `portefeuille` in het keuzemenu voor vastgoedtype"
+   "wat_de_vlag_omzet": "een stap in de aanvraagreis waar iemand een objectlijst als TEKST aanlevert (portefeuille_csv), plus `portefeuille` in het keuzemenu voor vastgoedtype",
+   "blokkade": {
+    "_toelichting": "De VELDEN bestaan al — portefeuille_csv en portefeuille_naam staan in AANVRAAGVELDEN — dus hier ontbreekt uitsluitend de REIS. Gemeten op 2026-12-05: beide posten staan er nog.",
+    "gemeten_op": "2026-12-05",
+    "posten": [
+     {
+      "wat": "`portefeuille` in het keuzemenu voor vastgoedtype",
+      "waar": "aanvraag/aanvraag.js, en het contract in scripts/rapport/contracten.mjs · VASTGOEDTYPEN.portefeuille",
+      "gemeten": "VASTGOEDTYPEN.portefeuille draagt in_aanvraagreis: false, met de toelichting dat de resterende stap in aanvraag/aanvraag.js staat"
+     },
+     {
+      "wat": "een stap die een objectlijst als tekst verzamelt (portefeuille_csv)",
+      "waar": "aanvraag/aanvraag.js",
+      "gemeten": "de aanvraagbody draagt geen van beide portefeuillevelden"
+     }
+    ]
+   }
   },
   "appartementenrapportage": {
    "aan": false,
@@ -537,7 +575,23 @@
     "G7_BEREIK": "FAIL"
    },
    "fallback": "pand",
-   "wat_de_vlag_omzet": "een pagina die dit type vraagt, en daarna een gemeten rapportage voor entiteit verblijfsobject"
+   "wat_de_vlag_omzet": "een pagina die dit type vraagt, en daarna een gemeten rapportage voor entiteit verblijfsobject",
+   "blokkade": {
+    "_toelichting": "DE VOLGORDE IS HIER DE HELE ZAAK, en zij is andersom dan bij de twee andere uitstaande vlaggen: de modules en de velden zijn in orde, er is alleen geen VRAAG. Eerst een pagina die het type vraagt, dan een gemeten levering; een levering zonder pagina bedient niets en een pagina zonder levering belooft iets wat niet is gemeten. Gemeten op 2026-12-05: beide posten staan er nog.",
+    "gemeten_op": "2026-12-05",
+    "posten": [
+     {
+      "wat": "ten minste een pagina die `appartementenrapportage` in cta_gewenst draagt",
+      "waar": "data/seo/paginaclassificatie.json, geschreven door scripts/seo/classificeer.mjs",
+      "gemeten": "G7_BEREIK faalt: geen van de 448 pagina's vraagt dit type"
+     },
+     {
+      "wat": "een gemeten rapportage voor entiteit verblijfsobject",
+      "waar": "scripts/rapport/cli.mjs, en de uitslag hoort in `_gemeten_leveringen.verblijfsobject`",
+      "gemeten": "die post staat op NIET GEDRAAID — er was geen pagina om te bedienen, dus geen aanleiding voor netwerkverkeer"
+     }
+    ]
+   }
   }
  }
 }

@@ -530,18 +530,39 @@ export const CONFIGURATIE = Object.freeze({
   },
   Monitoring: {
     dienst: '(alle diensten)',
+    /* ========================================================================
+       HET ALARMPAD BESTAAT SINDS 5 DECEMBER 2026, en dit veld zei het
+       tegendeel. Het stond hier als *"de acquisitiemotor heeft nog geen
+       alarmpad naar deze bestemming"* — dezelfde grond waarop
+       `scripts/release/deploymentplan.mjs` deze post NIET VOORBEREID meldde.
+       Die grond is vervallen: `api/rapport/alarm.js` meet de wachtrij en de
+       bronnen, `startAlarmwacht()` wordt in api/server.js aangeroepen, en
+       GET /api/intern/beheer/alarm toont de stand op het beheerscherm. 22
+       toetsen in api/test/alarm.test.mjs meten dat, waaronder dat er zonder
+       bestemming NIETS uitgaat.
+
+       DE VARIABELEN ZIJN DAARMEE ANDERE GEWORDEN. INTEL_MAIL_* hoort bij de
+       intelligence-worker en niet bij de acquisitiemotor; die motor gebruikt
+       zijn EIGEN mailadapter, en die vraagt MAIL_MODUS en RESEND_API_KEY.
+       Wat erbij komt is één bestemming: ALARM_ONTVANGER. Zonder die
+       variabele is de melding voorbereid en niet verstuurd — met die reden
+       in de uitkomst, en dat is wat §19 stap 6 vraagt.
+       ====================================================================== */
     bestaand: 'Railway levert logs en metrics per dienst. GEMETEN: tracingEnabled en '
       + 'autoInstrumentationEnabled staan op ALLE zes diensten uit. Een alarmBESTEMMING bestaat '
-      + 'wél in de bestaande infrastructuur: RESEND_API_KEY plus INTEL_MAIL_AFZENDER en '
-      + 'INTEL_MAIL_ONTVANGER staan gezet op vibe-intel-worker.',
+      + 'wél in de bestaande infrastructuur: RESEND_API_KEY staat gezet op vibe-website-api en op '
+      + 'vibe-intel-worker. Het alarmPAD in de acquisitiemotor bestaat sinds 5 december 2026: '
+      + 'api/rapport/alarm.js bewaakt de wachtrijdiepte, de uitzonderingenrij en bronnen met gevolg '
+      + 'RAPPORT_VALT_OM, met vier instelbare grenzen en demping per aanleiding; startAlarmwacht() '
+      + 'draait in api/server.js en GET /api/intern/beheer/alarm toont de stand op het beheerscherm.',
     variabelen: [
-      V('INTEL_MAIL_ONTVANGER', 'email', 'de bestemming van een alarm'),
-      V('INTEL_MAIL_AFZENDER', 'email', 'de afzender van een alarm'),
-      { naam: 'INTEL_MAIL_ACTIEF', soort: 'modus', waarvoor: 'of de alarmmail werkelijk uitgaat', verplicht: true, productiewaarde: 'true' },
+      V('ALARM_ONTVANGER', 'email', 'de interne bestemming van een alarm uit de acquisitiemotor'),
     ],
     terugval: null,
-    activering: 'de acquisitiemotor heeft nog geen alarmpad naar deze bestemming; dat is een '
-      + 'LOKALE implementatie en geen ontbrekende toegang',
+    activering: 'ALARM_ONTVANGER zetten op vibe-website-api, plus MAIL_MODUS=live op diezelfde '
+      + 'dienst. Zonder die twee meet de alarmwacht wél en verstuurt zij niet — de melding is dan '
+      + 'voorbereid met de reden erbij. Beide zijn dienstinstellingen op een BESTAANDE Railway-dienst '
+      + 'en geen nieuwe toegang; het aanzetten van tracing is een budgetbesluit en blijft uit (§9).',
   },
   'Back-ups': {
     dienst: 'Postgres',
@@ -662,11 +683,21 @@ export const CAPACITEIT = Object.freeze({
     gemeten: 'vibe-intel-api draait met numReplicas 1',
   },
   Monitoring: {
-    grens: 'Railway-logs en -metrics, tracing UIT', variabele: 'de tracinginstelling van de dienst', plafond: 'tracing aan vraagt een budgetbesluit',
+    grens: 'een alarmmeting per 5 minuten, demping 1 uur per aanleiding; tracing UIT',
+    variabele: 'ALARM_WACHT_MS en ALARM_DEMPING_MS (plus de tracinginstelling van de dienst)',
+    plafond: 'ALARM_WACHT_MS max 24 uur, ALARM_DEMPING_MS max 7 dagen; tracing aan vraagt een budgetbesluit',
+    /* §9 VRAAGT CONSERVATIEVE STARTCAPACITEITEN EN CONFIGUREERBAARHEID, en
+       bij een alarmlaag is 'conservatief' RUIM en niet scherp: een alarm dat
+       bij de eerste vertraging afgaat, wordt binnen een week weggefilterd en
+       meldt daarna niets meer. De grond per grens staat in api/rapport/alarm.js
+       bij GRENZEN, en die lijst is de bron van deze regel. */
     waarom: 'logs en metrics zitten in het bestaande plan en kosten niets extra. Auto-instrumentatie '
       + 'en tracing zijn een betaalde laag en §9 wil onnodige vaste kosten voorkomen; zij staan '
-      + 'daarom uit tot er een gemeten noodzaak is.',
-    gemeten: 'tracingEnabled en autoInstrumentationEnabled false op alle zes diensten',
+      + 'daarom uit tot er een gemeten noodzaak is. Het alarmpad kost niets extra: het meet in het '
+      + 'API-proces dat er toch al draait en verstuurt langs de bestaande mailadapter, met demping '
+      + 'per aanleiding zodat een bron die uren uitligt niet uren meldt.',
+    gemeten: 'tracingEnabled en autoInstrumentationEnabled false op alle zes diensten; de vier '
+      + 'alarmgrenzen staan in api/rapport/alarm.js met hun grond en zijn alle vier instelbaar',
   },
 });
 

@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { witteLijst } from "../scripts/witte-lijst.mjs";
 import { maakRapportRoutes } from "./rapport/index.js";
 import { maakBeheerRoutes, sleutelgrendel } from "./rapport/beheer.js";
+import { startAlarmwacht } from "./rapport/alarm.js";
 import { maakNiveauRoutes } from "./rapport/intern-niveaus.js";
 import { foutmuur } from "./rapport/foutmuur.js";
 import { toetsVerwijzing, meldingBij, REDEN } from "../scripts/rapport/uitgifte.mjs";
@@ -400,6 +401,32 @@ app.use("/api/intern/beheer", maakBeheerRoutes({
   crm: rapportage.crm,
   verwerkOpnieuw: rapportage.verwerkOpnieuw,
 }));
+
+/* ---------------------------------------------------------------------------
+   DE ALARMWACHT — §9 'Monitoring', PROD-06
+   ---------------------------------------------------------------------------
+   GEMETEN GAT. `node scripts/release/deploymentplan.mjs` meldde van de zestien
+   §59-onderdelen precies één NIET VOORBEREID, met de grond: *"er is geen
+   alarmPAD in de acquisitiemotor: niets in api/ verstuurt een melding wanneer
+   de wachtrij vastloopt of een bron uitvalt."* De BESTEMMING bestond wél —
+   RESEND_API_KEY staat op twee Railway-diensten — dus was dit een ontbrekende
+   lokale implementatie en geen externe blokkade.
+
+   HIER, EN NIET IN EEN EIGEN DIENST. §9 zegt *"Hergebruik bestaande services
+   wanneer dit technisch verantwoord is"* en *"Voorkom onnodige vaste
+   infrastructuurkosten."* De wachtrij zit in dit proces, de mailadapter zit in
+   dit proces; een aparte monitoringdienst zou beide over het netwerk moeten
+   bevragen en een vaste container kosten om minder te weten.
+
+   DEZELFDE ADAPTERS ALS DE KETEN, uit dezelfde fabriek — om dezelfde reden als
+   bij de beheermount hierboven: een tweede wachtrij zou een andere toestand
+   bewaken dan de keten die de rapportages maakt.
+
+   ER GAAT HIERDOOR NIETS NAAR BUITEN. De mailadapter staat standaard in
+   testmodus en achter de vlag `email`, en zonder `ALARM_ONTVANGER` is er geen
+   bestemming. Alle drie moeten tegelijk staan voordat er een bericht vertrekt.
+   ------------------------------------------------------------------------- */
+startAlarmwacht({ wachtrij: rapportage.wachtrij, mail: rapportage.mail });
 
 /* ---------------------------------------------------------------------------
    DE COMMERCIËLE KETEN NA DE RAPPORTAGE — ACHTER DEZELFDE GRENDEL

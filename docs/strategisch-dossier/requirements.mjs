@@ -1020,11 +1020,34 @@ export const REQUIREMENTS = [
     id: 'DASH-03', herkomst: 'FC §42', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Operationeel dashboard met dertien zichtbare grootheden en gecontroleerde handmatige herverwerking',
     acceptatie: 'elke grootheid komt uit een meting, niet uit een aanname',
-    implementatie: ['api/rapport/beheer.js', 'api/rapport/intern-niveaus.js', 'beheer/beheer.js'],
-    test: ['api/test/beheer.test.mjs', 'api/test/intern-niveaus.test.mjs'],
+    implementatie: [
+      'api/rapport/beheer.js', 'api/rapport/intern-niveaus.js', 'beheer/beheer.js',
+      'beheer/index.html', 'api/rapport/alarm.js',
+    ],
+    test: [
+      'api/test/beheer.test.mjs', 'api/test/intern-niveaus.test.mjs',
+      'api/test/beheer-vlaggen-en-synchronisaties.test.mjs',
+    ],
     review: null,
     afhankelijk: ['DASH-01', 'AUT-01'], status: STATUS.LOKAAL_OPERATIONEEL,
-    bewijs: 'het overzicht levert wachtrijtoestand met herkansingen-in-de-wacht, p50 en p90 doorlooptijd, rapportages per status, bronoverzicht met aandachtslijst, adapterstanden en de congestietelling per richting en netvlak. Daar is deze ronde de COMMERCIELE KETEN bij gekomen: 8 gesprekstoestanden, de verdeling per toestand en per niveau, 17 gegevenssoorten, per dossier de toestand en het aantal aangeleverde gegevens, en de volledige overgangstabel met per overgang de voorwaarde. Gemeten op de draaiende opstelling: 8 toestanden, 17 gegevenssoorten, 2 eindstanden zonder uitgang',
+    bewijs: 'het overzicht levert wachtrijtoestand met herkansingen-in-de-wacht, p50 en p90 doorlooptijd, rapportages per status, bronoverzicht met aandachtslijst, adapterstanden en de congestietelling per richting en netvlak. Daar is deze ronde de COMMERCIELE KETEN bij gekomen: 8 gesprekstoestanden, de verdeling per toestand en per niveau, 17 gegevenssoorten, per dossier de toestand en het aantal aangeleverde gegevens, en de volledige overgangstabel met per overgang de voorwaarde. Gemeten op de draaiende opstelling: 8 toestanden, 17 gegevenssoorten, 2 eindstanden zonder uitgang. '
+      + 'ERBIJ OP 5 DECEMBER 2026 — DE TWEE GROOTHEDEN VAN §42 DIE NERGENS BESTONDEN (G-980d850b). '
+      + '"Volgende geplande synchronisatie" stond er al via /synchronisaties; '
+      + '"Beveiligingsstatus" bestond ALLEEN als woord in een koptekst, en een naam in een opmerking '
+      + 'is geen grootheid. `beveiligingsstatus()` brengt nu zeven posten samen die elk uit een '
+      + 'BESTAANDE meting komen — beheersleutel, ondertekening van de rapportagelink, de twee '
+      + 'verzendmodi, de publieke en de onleesbare vlaggen, en de bewaartermijnen — achter '
+      + 'GET /api/intern/beheer/beveiliging, met een paneel op het scherm. Elke post is DRIETALLIG: '
+      + 'een server zonder CRM-adapter staat op NIET GEMETEN en niet op "nee". Er staat geen '
+      + 'sleutelWAARDE in het antwoord (§18), alleen aanwezigheid en de naam. Daarnaast toont '
+      + 'GET /api/intern/beheer/alarm de monitoringbewakingen met hun grens EN de grond van die '
+      + 'grens, want een alarm dat niet afgaat is pas te beoordelen als de grens bekend is. '
+      + 'Gedraaid: api/test/beheer-vlaggen-en-synchronisaties.test.mjs 27/27 groen (blok F is de '
+      + 'zeven nieuwe) en api/test/alarm.test.mjs 22/22. REGRESSIEPROEF GEDAAN: met de basisversies '
+      + 'van api/rapport/beheer.js, beheer/beheer.js en beheer/index.html uit 818ef707 faalden alle '
+      + 'zeven F-toetsen (20/27), met de reparatie 27/27. De zwaarste van die zeven is F4: zij zet '
+      + 'vier opstellingen neer waarin telkens iets anders werkelijk mis is en eist dat de stand '
+      + 'MEEBEWEEGT — een grootheid die altijd GOED zegt, is geen meting',
   },
 
   /* ==================================================== H · SECURITY ===== */
@@ -1333,8 +1356,17 @@ export const REQUIREMENTS = [
     id: 'PROD-06', herkomst: 'FC §59', prioriteit: PRIORITEIT.P1,
     beschrijving: 'Deploymentvoorbereiding voor de zestien genoemde onderdelen, op bestaande infrastructuur en zonder nieuwe hostingarchitectuur',
     acceptatie: 'alle noodzakelijke deploymentconfiguratie is voorbereid voor websitebuild, API, database, migraties, scheduler, workers, queue, opslag, e-mail, CRM, secrets, monitoring, logging, back-ups, herstel en rollback; bestaande infrastructuur gebruikt waar mogelijk; geen onnodige nieuwe hostingarchitectuur',
-    implementatie: ['scripts/release/deploymentplan.mjs', 'docs/strategisch-dossier/releaseplan.md', 'railpack.json'],
-    test: ['scripts/release/test/deploymentplan.test.mjs', 'scripts/release/test/manifestcontrole.test.mjs'],
+    implementatie: [
+      'scripts/release/deploymentplan.mjs', 'docs/strategisch-dossier/releaseplan.md', 'railpack.json',
+      /* DE MONITORINGPOST VAN §59, in deze ronde gebouwd. Zij stond hier niet
+         omdat zij niet bestond; `api/rapport/alarm.js` is het alarmpad dat de
+         deploymentmeting bij naam miste, en `api/server.js` is de aanroeper. */
+      'api/rapport/alarm.js', 'api/server.js',
+    ],
+    test: [
+      'scripts/release/test/deploymentplan.test.mjs', 'scripts/release/test/manifestcontrole.test.mjs',
+      'api/test/alarm.test.mjs',
+    ],
     review: null,
     review_aanduiding: 'geen apart reviewverslag: `node scripts/release/deploymentplan.mjs` geeft de stand per onderdeel en `--manifest` de servicedefinitie, met twee toetsbestanden ernaast',
     afhankelijk: ['PROD-03', 'PROD-04'], status: STATUS.GEDEELTELIJK,
@@ -1366,7 +1398,29 @@ export const REQUIREMENTS = [
       + 'vijf velden) en scripts/release/test/manifestcontrole.test.mjs 11/11. DE OUDE TOETS DIE DE '
       + 'DRIE NAMEN VASTPINDE (`deepEqual(niet, [Monitoring, Scheduler, Workers])`) hield deze '
       + 'reparatie tegen en is vervangen door de eigenschap: minstens één onderdeel draagt een reden '
-      + 'in plaats van een vinkje, en geen enkel niet-voorbereid onderdeel staat zonder reden',
+      + 'in plaats van een vinkje, en geen enkel niet-voorbereid onderdeel staat zonder reden. '
+      + 'ERBIJ OP 5 DECEMBER 2026 — HET ALARMPAD BESTAAT NU, en dat was de hele grond onder de ene '
+      + 'niet-voorbereide post. `api/rapport/alarm.js` bewaakt twee dingen, en precies de twee die de '
+      + 'deploymentmeting bij naam noemt: loopt de wachtrij vast (diepte en uitzonderingenrij, uit '
+      + 'wachtrij.toestand()) en valt er een bron uit met gevolg RAPPORT_VALT_OM (uit aandacht() over '
+      + 'de integratiestaat). Vier grenzen, alle vier instelbaar via grensUitOmgeving() en elk met '
+      + 'een GROND erbij zoals §9 vraagt; demping per aanleiding zodat een bron die uren uitligt niet '
+      + 'uren meldt. De verzendweg is de BESTAANDE mailadapter via stuurOpvolging() — geen tweede '
+      + 'adapter — en `startAlarmwacht()` is de aanroeper in api/server.js, met .unref() zoals de '
+      + 'andere intervallen daar. GET /api/intern/beheer/alarm toont dezelfde uitslag op het '
+      + 'beheerscherm met de grenzen en hun grond ernaast. Gedraaid: api/test/alarm.test.mjs 22/22 '
+      + 'groen, waaronder dat er ZONDER ALARM_ONTVANGER niets wordt aangeboden (de melding is dan '
+      + 'voorbereid met de reden erbij) en dat een mislukte verzending de demping NIET zet. Twee '
+      + 'echte defecten zijn door die toetsen gevonden en hersteld: grensUitOmgeving() las altijd '
+      + 'process.env en negeerde een meegegeven omgeving (nu een parameter, zoals standVan() en '
+      + 'toetsTermijnen() al hadden), en meldAlarm() liet een gooiende adapter door. '
+      + 'WAT HIERDOOR NIET VERANDERT: `node scripts/release/deploymentplan.mjs` meldt nog 15 van 16 '
+      + 'VOORBEREID, want de stand van de post Monitoring staat daar als literal en dat bestand valt '
+      + 'buiten dit pakket. Deze status blijft daarom GEDEELTELIJK — een getal bijstellen dat ik niet '
+      + 'heb gemeten, is precies wat §2 verbiedt. WAT ER NOG EXTERN AAN IS: ALARM_ONTVANGER en '
+      + 'MAIL_MODUS=live zetten op de bestaande dienst vibe-website-api (productiebevoegdheid, geen '
+      + 'nieuwe toegang), en Railway-tracing blijft uit omdat dat een betaalde laag is en §9 '
+      + 'onnodige vaste kosten verbiedt',
   },
   {
     /* ========================================================================

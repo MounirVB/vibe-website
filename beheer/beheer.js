@@ -652,6 +652,151 @@
   }
 
   /* ==========================================================================
+     DE MONITORING — §9, DE ALARMWACHT
+     --------------------------------------------------------------------------
+     DE GRENS STAAT NAAST DE STAND, en dat is hier geen opmaak. 'geen alarm'
+     zonder de grens is geen mededeling: een wachtrij van 24 taken is in orde
+     bij een grens van 25 en een storing bij een grens van 10. Een beheerder
+     die zich afvraagt waarom er niets is gemeld, hoort dat hier te kunnen
+     nazien in plaats van in de code.
+
+     DRIE MERKJES, want `null` is NIET GEMETEN. Een proces zonder wachtrij
+     meldt niet dat de rij in orde is.
+     ======================================================================== */
+  function tekenAlarm(a) {
+    const vak = $('#alarm');
+    vak.replaceChildren();
+
+    const bewakingen = Array.isArray(a.bewakingen) ? a.bewakingen : [];
+    const nietGemeten = Array.isArray(a.niet_gemeten) ? a.niet_gemeten : [];
+    $('#alarm-telling').textContent = a.alarm === true
+      ? `ALARM — ${(a.redenen || []).length} storing(en)`
+      : (a.alarm === false ? 'geen alarm' : 'niet gemeten');
+
+    const kop = el('div', 'bh-cel-actie');
+    kop.appendChild(merk(
+      jaNee(a.alarm, { ja: 'alarm', nee: 'geen alarm', onbekend: 'niet gemeten' }),
+      a.alarm === true ? 'rood' : (a.alarm === false ? 'groen' : 'oranje'),
+    ));
+    /* DE BESTEMMING, want een alarm zonder bestemming is een voorbereide
+       melding en geen verstuurde. Dat onderscheid hoort op het scherm. */
+    kop.appendChild(merk(
+      a.bestemming_gezet ? 'bestemming gezet' : `${a.bestemmingsvariabele || 'ALARM_ONTVANGER'} ontbreekt`,
+      a.bestemming_gezet ? 'groen' : 'oranje',
+    ));
+    if (nietGemeten.length) {
+      kop.appendChild(el('span', 'bh-waarom', `niet gemeten: ${nietGemeten.join(', ')}`));
+    }
+    vak.appendChild(kop);
+
+    vak.appendChild(tabel(
+      ['Bewaking', 'Stand', 'Waarom'],
+      bewakingen.map((b) => [
+        b.bewaking,
+        merk(
+          jaNee(b.alarm, { ja: 'ALARM', nee: 'in orde', onbekend: 'niet gemeten' }),
+          b.alarm === true ? 'rood' : (b.alarm === false ? 'groen' : 'oranje'),
+        ),
+        String(b.waarom || '—').slice(0, 260),
+      ]),
+      { leeg: 'er is geen bewaking gemeld' },
+    ));
+
+    /* DE GRENZEN MET HUN GROND. §9 vraagt deze configureerbaar te maken; dan
+       hoort ook leesbaar te zijn waarom zij staan waar zij staan. */
+    const gronden = Array.isArray(a.grensgronden) ? a.grensgronden : [];
+    const nu = a.grenzen && typeof a.grenzen === 'object' ? a.grenzen : {};
+    vak.appendChild(tabel(
+      ['Grens', 'Nu', 'Wat zij begrenst', 'Waarom deze waarde'],
+      gronden.map((g) => [g.naam, nl(nu[g.naam]), g.wat, String(g.grond || '—').slice(0, 300)]),
+      { leeg: 'er zijn geen grenzen gemeld' },
+    ));
+
+    if (a.toelichting) vak.appendChild(el('p', 'bh-lead', a.toelichting));
+  }
+
+  /* ==========================================================================
+     DE BEVEILIGINGSSTATUS — §42, HET GAT G-980d850b
+     --------------------------------------------------------------------------
+     'Beveiligingsstatus' is een van de dertien grootheden van §42 en bestond
+     nergens: het woord `beveilig` kwam in api/rapport/beheer.js precies één
+     keer voor, in een KOPTEKST. De sonde van dat gat snijdt commentaar weg
+     voordat zij meet, en daarom stond hij terecht open.
+
+     DRIE MERKJES EN NIET TWEE, en dat is hier het hele punt. `null` is NIET
+     GEMETEN: een server zonder CRM-adapter kan niet zeggen of er leads worden
+     geregistreerd, en dat als 'nee' tonen zou van een afwezige laag een
+     storing maken. `jaNee()` bestaat op dit scherm al precies daarvoor.
+
+     DE BLOKKERENDE POST STAAT BOVENAAN EN NIET OP ZIJN PLAATS IN DE LIJST.
+     Zonder `RAPPORT_UITGIFTE_SLEUTEL` komt er geen rapportage bij een
+     aanvrager — dat is geen detail onderaan een tabel maar de eerste vraag van
+     een beheerder die zich afvraagt waarom er niets aankomt.
+     ======================================================================== */
+  function tekenBeveiliging(b) {
+    const vak = $('#beveiliging');
+    vak.replaceChildren();
+
+    const posten = Array.isArray(b.posten) ? b.posten : [];
+    const aandacht = Array.isArray(b.aandacht) ? b.aandacht : [];
+    const nietGemeten = Array.isArray(b.niet_gemeten) ? b.niet_gemeten : [];
+    $('#beveiliging-telling').textContent = `${b.stand || '—'}`
+      + `${aandacht.length ? ` — ${aandacht.length} met aandacht` : ''}`;
+
+    /* DE SAMENVATTING, met de uitgiftevraag erbij. */
+    const kop = el('div', 'bh-cel-actie');
+    kop.appendChild(merk(
+      String(b.stand || 'onbekend').toLowerCase().replace(/_/g, ' '),
+      b.stand === 'GOED' ? 'groen' : (b.stand === 'AANDACHT' ? 'rood' : 'oranje'),
+    ));
+    kop.appendChild(merk(
+      b.uitgifte_mogelijk === false ? 'uitgifte GEBLOKKEERD' : 'uitgifte mogelijk',
+      b.uitgifte_mogelijk === false ? 'rood' : 'groen',
+    ));
+    if (nietGemeten.length) {
+      kop.appendChild(el('span', 'bh-waarom', `${nietGemeten.length} post(en) niet gemeten in deze opstelling`));
+    }
+    vak.appendChild(kop);
+
+    vak.appendChild(tabel(
+      ['Post (§42)', 'Stand', 'Variabele', 'Waarom'],
+      posten.map((p) => {
+        const stand = el('div', 'bh-cel-actie');
+        stand.appendChild(merk(
+          jaNee(p.stand, { ja: 'in orde', nee: 'aandacht', onbekend: 'niet gemeten' }),
+          p.stand === true ? 'groen' : (p.stand === false ? 'rood' : 'oranje'),
+        ));
+        if (p.blokkeert_uitgifte === true) stand.appendChild(merk('blokkeert uitgifte', 'rood'));
+        if (Array.isArray(p.lijst) && p.lijst.length) {
+          stand.appendChild(el('span', 'bh-waarom', p.lijst.join(', ')));
+        }
+        return [
+          p.naam,
+          stand,
+          /* GEEN WAARDE, ALLEEN DE NAAM — dezelfde regel als in de
+             vlaggen- en de bronnentabel hierboven. */
+          p.variabele || '—',
+          String(p.waarom || '—').slice(0, 260),
+        ];
+      }),
+      { leeg: 'er is geen beveiligingspost gemeld' },
+    ));
+
+    /* DE GEHEIMEN, UITSLUITEND ALS AANWEZIGHEID. §18: geen secret in een
+       rapportage. Deze tabel is de verklaring onder de posten hierboven —
+       zonder RESEND_API_KEY kan de mailadapter niet live staan, en dat is in
+       een testopstelling volkomen in orde. */
+    if (Array.isArray(b.geheimen) && b.geheimen.length) {
+      vak.appendChild(tabel(
+        ['Omgevingsvariabele', 'Gezet'],
+        b.geheimen.map((g) => [g.naam, jaNee(g.gezet)]),
+      ));
+    }
+
+    if (b.toelichting) vak.appendChild(el('p', 'bh-lead', b.toelichting));
+  }
+
+  /* ==========================================================================
      DE SYNCHRONISATIELAAG — HET GAT G-4f531efe
      --------------------------------------------------------------------------
      `scripts/sync/scheduler/lagen.mjs` berekende de volledige operationele
@@ -1242,6 +1387,14 @@
 
     await paneel('#vlaggen', async () => {
       tekenVlaggen(await haal('/vlaggen'));
+    });
+
+    await paneel('#alarm', async () => {
+      tekenAlarm(await haal('/alarm'));
+    });
+
+    await paneel('#beveiliging', async () => {
+      tekenBeveiliging(await haal('/beveiliging'));
     });
 
     await paneel('#synchronisaties', async () => {
