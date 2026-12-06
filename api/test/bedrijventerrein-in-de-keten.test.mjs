@@ -35,7 +35,7 @@ import assert from 'node:assert/strict';
 import { valideer } from '../rapport/aanvraag.js';
 import { naarLead } from '../rapport/leadmapping.js';
 import { schoonAanvraag } from '../rapport/opslag.js';
-import { HERKOMSTKLASSE, VASTGOEDTYPEN } from '../../scripts/rapport/contracten.mjs';
+import { AANVRAAGVELDEN, HERKOMSTKLASSE, VASTGOEDTYPEN } from '../../scripts/rapport/contracten.mjs';
 
 const TERREIN = 'Kleefse Waard';
 const basis = {
@@ -85,6 +85,37 @@ describe('valideer() en het bedrijventerrein', () => {
     assert.equal(v.ok, true);
     assert.ok(v.aanvraag.bedrijventerrein.length < lang.length,
       'de naam is niet afgekapt');
+  });
+
+  test('§64 · het veld dat deze keten draagt, staat ook in het AANVRAAGCONTRACT', () => {
+    /* ══════════ DE VIJFDE LAAG, EN ZIJ ONTBRAK TOT 6 DECEMBER 2026 ═══════════
+       De vier lagen hierboven waren groen terwijl `AANVRAAGVELDEN` dit veld
+       niet kende. Dat is geen schoonheidsfout: de poort G2_CONTRACT van de
+       vlag `bedrijventerreinrapportage` in data/seo/vlaggen.json legt de
+       DATAVEREISTEN van een rapportagetype tegen juist die lijst, en die poort
+       bleef daardoor falen terwijl het veld door vier schakels reisde. De vlag
+       stond dus uit op een gebrek dat alleen in een lijst bestond.
+
+       DE EIGENSCHAP EN NIET DE PLAATS. Er staat geen aantal velden en geen
+       positie in de lijst — zie de kop van dit bestand. Wat hier wordt
+       getoetst is de SLUITING tussen drie lagen die elk apart kunnen
+       verschuiven: wat de route AANNEEMT, wat het contract VERKLAART, en wat
+       het rapportagetype VRAAGT. De naam `bedrijventerrein` komt uit de route
+       zelf, niet uit een lijstje hier: de toets leidt hem af uit de aanvraag
+       die `valideer()` teruggeeft. Wordt het veld ooit anders gespeld, dan
+       verschuift deze toets mee en blijft hij meten wat hij moet meten. */
+    const v = valideer({ ...basis, vastgoedtype: 'bedrijventerrein', bedrijventerrein: TERREIN });
+    assert.equal(v.ok, true, v.fout);
+    const aangenomen = Object.keys(v.aanvraag).filter((k) => v.aanvraag[k] === TERREIN);
+    assert.equal(aangenomen.length, 1,
+      'de route neemt het terrein onder geen of onder meer dan één naam aan; dan toetst de regel '
+      + 'hieronder niet wat de route werkelijk doet');
+    assert.ok(AANVRAAGVELDEN.includes(aangenomen[0]),
+      `de route neemt '${aangenomen[0]}' aan en bewaart het, maar AANVRAAGVELDEN in `
+      + 'scripts/rapport/contracten.mjs verklaart dat veld niet. Dan draagt de implementatie een '
+      + 'veld dat het contract niet kent, en elke poort die de datavereisten van een '
+      + 'rapportagetype tegen dat contract legt — G2_CONTRACT in data/seo/vlaggen.json — faalt op '
+      + 'een gebrek dat er niet is.');
   });
 
   test('het vastgoedtype bedrijventerrein is een GEBIED, en dit veld belooft niets anders', () => {

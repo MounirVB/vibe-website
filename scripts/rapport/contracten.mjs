@@ -1144,6 +1144,30 @@ export const AANVRAAGVELDEN = [
   /* De objectlijst bij een portefeuillerapportage, als TEKST. Nooit als pad —
      zie VERBODEN_AANVRAAGVELDEN hieronder. */
   'portefeuille_csv', 'portefeuille_naam',
+  /* ══════════ WAAR DE AANVRAGER HET OVER HEEFT BIJ EEN BEDRIJVENTERREIN ═════
+     DIT VELD BESTOND IN DE IMPLEMENTATIE EN NIET IN DIT CONTRACT, en dat is
+     precies één waarheid te veel. Gemeten op 6 december 2026: `aanvraag/
+     aanvraag.js` verzamelt `bedrijventerrein`, `api/rapport/aanvraag.js`
+     neemt het over bij het vastgoedtype `bedrijventerrein`, `api/rapport/
+     opslag.js` bewaart het als gebiedsaanduiding en `api/rapport/
+     leadmapping.js` zet het in de lead MET een eigen signaal — vier schakels
+     op een veld dat deze lijst niet kende. Daardoor viel poort G2_CONTRACT van
+     de vlag `bedrijventerreinrapportage` (data/seo/vlaggen.json): haar
+     datavereiste wees naar een veld dat het contract niet had.
+
+     DE RICHTING IS MET OPZET DEZE KANT OP. De route is de gemeten werkelijkheid
+     en de lijst liep achter; het veld hier weghalen zou vier werkende schakels
+     slopen om een lijst gelijk te krijgen.
+
+     HET REKENT NIETS OM, en dat scheelt het van `gebiedscode` hierboven.
+     `bedrijventerrein` draagt `entiteit: 'gebied'`, dus gaat het document over
+     de gemeente; dit veld noteert waar de aanvrager het over heeft zodat de
+     opvolging dat weet. `scripts/rapport/engine.mjs` leest het niet.
+
+     EN HET IS GEEN LOCATIE. Een terreinnaam staat niet in een
+     basisregistratie; `heeftLocatie()` in de route blijft er dus buiten, zoals
+     daar met zoveel woorden staat. */
+  'bedrijventerrein',
   /* De OPTIONELE kwalificatie (paragraaf 10). Een object met uitsluitend
      booleans op sleutels uit `kwalificatie.mjs`; `schoonKwalificatie()`
      bewaakt dat. Hij is nooit verplicht — overslaan levert dezelfde

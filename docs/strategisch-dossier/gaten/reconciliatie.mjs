@@ -1211,6 +1211,134 @@ export const HERCLASSIFICATIE = {
       + 'migraties van het TypeScript-schema erin meegenomen',
     sonde: { soort: 'BESTAAT', pad: 'intelligence/src/analytics/gsc.ts' },
   },
+
+  /* ==========================================================================
+     PAKKET `vlag-corporatie` — TWEE REGELS, 6 DECEMBER 2026
+     --------------------------------------------------------------------------
+     DEZE TWEE STONDEN OPEN OMDAT ZIJ BUITEN HET EIGENDOM VAN HUN PAKKET LAGEN
+     en niet omdat zij extern of zwaar waren. De meting was al gedaan; wat
+     ontbrak was de reparatie.
+
+     EEN VLAG AANZETTEN IS GEEN REPARATIE, en dat onderscheid draagt deze hele
+     regel. §5 vraagt gefaseerde publicatie waarbij iedere pagina zelfstandige
+     informatiewaarde en een contextspecifieke vervolgstap heeft; dat weegt een
+     publicatiebatch en niet een geslaagde toets. Wat hier dus is gebeurd, is
+     iets anders: per vlag is gemeten WAAROM zij uit staat, en elke grond die
+     een GEBREK IN ONZE EIGEN KETEN was, is weggenomen. Wat overblijft is per
+     vlag een besluit of een externe levering.
+
+     DRIE KEER ANDERS, en dat is de uitkomst en geen voorbehoud:
+       bedrijventerreinrapportage  G2_CONTRACT en G3_REIS — de twee poorten die
+         het gat bij naam noemt — HALEN nu. G3_REIS haalde al en stond nog op
+         FAIL; G2_CONTRACT is gerepareerd. Wat die vlag nog dicht houdt is
+         G5_BELOFTE op BRONREGISTER.ibis.adapter = null: de IBIS-levering, en
+         die is extern (INT-04).
+       portefeuillescan  stond al op PUBLICATIEBESLUIT. Hier is bijgeschreven
+         dat het PRODUCT wél aan te vragen is — langs `corporatiebezit`, zie
+         G-e5e7a550 hieronder — zodat de laatste staande post niet leest als
+         "de conversieweg is dicht".
+       appartementenrapportage  G7_BEREIK faalt: geen pagina vraagt dit type.
+         Een pagina toevoegen enkel om een vlag aan te kunnen zetten is de
+         dunne publicatie die §5 verbiedt. Dat is een besluit.
+
+     EN G6_LEVERING IS NAGEMETEN OVER ALLE VEERTIEN VLAGGEN. Die sleutel komt
+     in geen enkel script van deze repository voor, dus is het veld een
+     opgeschreven oordeel en geen berekende poort. GEMETEN: geen enkele vlag
+     draagt hem op FAIL — portefeuillescan was op 6 december al op NIET_GEMETEN
+     gezet. Wat er wél stond was een TWEEDE SPELLING voor diezelfde stand
+     ("NIET GEDRAAID" bij appartementenrapportage); die is gelijkgetrokken, met
+     de grond ernaast in een eigen `_poorten_toelichting`. Twee namen voor één
+     stand zijn twee waarheden.
+     ======================================================================== */
+
+  'G-0f9bad77': OPGELOST_11(
+    'DE DRIE VLAGGEN STAAN NOG UIT, EN GEEN ENKELE MEER OP EEN GEBREK IN ONZE EIGEN '
+    + 'AANVRAAGKETEN — dat laatste is wat dit gat vroeg. Het gat noemt bij '
+    + '`bedrijventerreinrapportage` twee falende poorten, G2_CONTRACT en G3_REIS, en noemt ze '
+    + 'terecht: een contract dat niet klopt en een reis die een veld niet verzamelt zijn code en '
+    + 'geen besluit. BEIDE HALEN NU. '
+    + 'G3_REIS HAALDE AL EN STOND NOG OP FAIL. Gemeten op 2026-12-06: aanvraag/aanvraag.js verzamelt het terrein '
+    + 'onder de naam `bedrijventerrein`, api/rapport/aanvraag.js neemt het over bij precies dit '
+    + 'vastgoedtype, api/rapport/opslag.js bewaart het als gebiedsaanduiding en '
+    + 'api/rapport/leadmapping.js zet het in de lead MET een eigen signaal. De oude grond pinde de '
+    + 'spelling `terreinnaam`, die nergens bestaat — letterlijk waar en inhoudelijk onjuist. '
+    + 'G2_CONTRACT IS GEREPAREERD, en dat is de enige implementatiewijziging van deze regel. Die '
+    + 'poort legt de datavereisten van een rapportagetype tegen AANVRAAGVELDEN in '
+    + 'scripts/rapport/contracten.mjs, en die lijst kende het veld niet: vier schakels droegen een '
+    + 'veld dat het contract niet verklaarde. `bedrijventerrein` staat nu in AANVRAAGVELDEN, de '
+    + 'datavereiste van het type heet in scripts/seo/classificeer.mjs en in '
+    + 'data/seo/vlaggen.json zo, en de markering `(niet in AANVRAAGVELDEN)` is daarmee vervallen. '
+    + 'DE RICHTING IS MET OPZET DEZE KANT OP: de route is de gemeten werkelijkheid en de lijst liep '
+    + 'achter; het veld uit de route halen zou vier werkende schakels slopen om een lijst gelijk te '
+    + 'krijgen. '
+    + 'WAT DE DRIE VLAGGEN NU DICHT HOUDT, per vlag gemeten met '
+    + '`node scripts/release/productieconfiguratie.mjs --blokkades`: bij bedrijventerrein één '
+    + 'EXTERNE levering (BRONREGISTER.ibis draagt adapter null — INT-04), bij portefeuillescan een '
+    + 'PUBLICATIEBESLUIT van §5, en bij appartementen G7_BEREIK, waar een pagina toevoegen enkel om '
+    + 'een vlag te kunnen aanzetten de dunne publicatie is die §5 verbiedt. Die poort staat op '
+    + 'UITSLAG = ELKE UITSTAANDE VLAG STAAT OP EEN GROND DIE NOG MEET, met nul vervallen posten. '
+    + 'EN DRIE GEPINDE LITERALEN ZIJN ERUIT, elk een meting die zichzelf had overleefd: de '
+    + 'veldenlijst onder `_poorten.G3_REIS` sloot af met "en niets anders" en miste er inmiddels '
+    + 'vier; de reden van appartementenrapportage noemde 448 pagina\'s terwijl de classificatie er '
+    + 'meer draagt; en de reden van portefeuillescan pinde "23 van 23" toetsen terwijl die suite er '
+    + 'meer draait. Elk is vervangen door de laag die het getal zelf bijhoudt. '
+    + 'DE SONDE MEET NU DE REPARATIE EN NIET DE UITSTAND, zoals de conventie van dit bestand voor '
+    + 'een gedicht gat vraagt. Zij is bovendien ANKERVAST gemaakt: `[^\\]]*` kan het sluitende haakje '
+    + 'van de array niet oversteken, dus moet de treffer BINNEN AANVRAAGVELDEN liggen. Dat was nodig: '
+    + 'een eerste poging zocht `\'bedrijventerrein\'` in het hele bestand en gaf TWEE treffers — de '
+    + 'tweede is een regel in een ander register op regel 538 — en bleef daardoor ook groen ZONDER '
+    + 'de reparatie. Beide richtingen zijn nagemeten: met de contractregel waar, zonder haar onwaar',
+    { soort: 'CODE', pad: 'scripts/rapport/contracten.mjs', patroon: "AANVRAAGVELDEN\\s*=\\s*\\[[^\\]]*'bedrijventerrein'" },
+    'api/test/bedrijventerrein-in-de-keten.test.mjs',
+  ),
+
+  'G-e5e7a550': OPGELOST_11(
+    'DE ROUTE KENT HET TYPE UIT HET CONTRACT, EN DAT IS GEMETEN IN PLAATS VAN AANGENOMEN. Het gat '
+    + 'zei: *"het type corporatiebezit staat wel in de publieke keuzelijst maar draagt dezelfde '
+    + 'entiteit portefeuille en dus dezelfde objectlijsteis; elke publieke aanvraag van dat type '
+    + 'eindigt onvermijdelijk op ONVOLDOENDE_DATA"*, met als sonde dat het woord `corporatiebezit` '
+    + 'nul keer in api/rapport/aanvraag.js voorkomt. '
+    + 'DE EERSTE HELFT IS WEERLEGD. Gedraaid op 6 december 2026: '
+    + 'api/test/portefeuille-aanvraag.test.mjs doet een ECHTE aanvraag van type `corporatiebezit` '
+    + 'met twintig objecten over POST /api/public/site/rapport en komt uit op GEREED MET de '
+    + 'portefeuillemodule in de uitkomst; een aanvraag ZONDER lijst geeft de vastgelegde vraag plus '
+    + 'een ondertekende aanleverroute. Volledige suite groen. '
+    + 'DE TWEEDE HELFT — DE SONDE — WAS DE GOEDE UITKOMST EN LAS ALS HET GEBREK. Dat is nagemeten en '
+    + 'het antwoord is eenduidig: `isPortefeuilletype()` beslist op '
+    + '`VASTGOEDTYPEN[type]?.entiteit`, dus via HET CONTRACT en niet via een eigen lijst met '
+    + 'typenamen. Er is geen tweede lijst: VASTGOEDTYPEN draagt `corporatiebezit` met entiteit '
+    + '`portefeuille`, `scripts/rapport/engine.mjs` beslist bij stap 1c-bis op dezelfde uitdrukking, '
+    + 'en de route noemt geen enkel portefeuilletype bij naam. Juist DAAROM komt het woord er niet '
+    + 'in voor, en juist daarom geldt de objectlijsteis ook voor een portefeuilletype dat er morgen '
+    + 'bij komt. De keuzelijst van de reis en `in_aanvraagreis` in het contract zeggen hetzelfde, en '
+    + 'dat wordt in dezelfde suite gekruist. '
+    + 'WAT ER IS GEBOUWD is de grendel op de andere richting, want die ontbrak: niets hield tegen '
+    + 'dat iemand die beslissing met een typenaam gaat NAMAKEN, en een tweede lijst die hetzelfde '
+    + 'bedoelt loopt uiteen — in deze boom gemeten gebeurd bij `terreinnaam` tegen '
+    + '`bedrijventerrein`. De toets weigert nu een vergelijking van `type` met een letterlijke '
+    + 'portefeuilletypenaam, in beide richtingen, en eist daarnaast dat de afleiding uit het '
+    + 'contract er WERKELIJK staat — zonder die keerzijde zou de regel ook groen blijven in een '
+    + 'route die de beslissing helemaal niet meer neemt. De typenamen komen uit VASTGOEDTYPEN en '
+    + 'staan niet in de toets, dus dekt zij een type dat er later bij komt mee. '
+    + 'MIJN EERSTE PATROON WAS TE RUIM EN DAT STAAT ERBIJ: het zocht de typenaam ERGENS in de route '
+    + 'en gaf een treffer op `portefeuille` — terecht, want dat woord is daar drie dingen tegelijk: '
+    + 'een typenaam, de ENTITEITNAAM waarop de route juist wél hoort te beslissen, en het '
+    + 'voorvoegsel van `portefeuille_csv` en `portefeuille_naam`. Een patroon dat die drie niet '
+    + 'scheidt, verbiedt de reparatie die het moest bewaken. '
+    + 'ÉÉN GEBREK IS GEMETEN EN NIET GEREPAREERD, en het valt buiten deze regel: `schoonAanvraag()` '
+    + 'in api/rapport/opslag.js draagt een EIGEN veldenlijst naast AANVRAAGVELDEN, en die twee lopen '
+    + 'al uiteen — `pv`, `gebiedsoort` en `gebiedscode` staan in het contract en niet in de opslag. '
+    + 'Dat is dezelfde vorm van twee waarheden, maar ze samenvoegen verlegt de privacygrens tussen '
+    + 'CRM en rapportopslag die daar met zoveel woorden staat, en dat is een besluit en geen '
+    + 'reparatie. Het staat hier gemeld zodat het niet opnieuw hoeft te worden gevonden. '
+    + 'DE SONDE IS SCHERPER EN NIET ZWAKKER. Zij stond op de AFWEZIGHEID van een woord, en die kon '
+    + 'ook waar zijn in een route die de beslissing nergens neemt. Zij meet nu de AFLEIDING zelf, '
+    + 'met CODE_STRIKT — commentaar én tekenreeksen eruit — zodat geen enkele toelichting in dat '
+    + 'bestand zijn eigen bewijs kan worden. Beide richtingen nagemeten: met de afleiding waar, en '
+    + 'met de afleiding vervangen door een opsomming van typenamen onwaar',
+    { soort: 'CODE_STRIKT', pad: 'api/rapport/aanvraag.js', patroon: 'VASTGOEDTYPEN\\[type\\]\\??\\.entiteit' },
+    'api/test/portefeuille-aanvraag.test.mjs',
+  ),
 };
 
 /* ============================================================================
@@ -1317,10 +1445,31 @@ export const SONDE_ERBIJ = {
   },
 
   /* ==========================================================================
-     G-0f9bad77 — DE SONDE BEVESTIGT DE KLASSE, EN DE GROND IS PER VLAG ANDERS
-     GEWORDEN
+     G-0f9bad77 — DEZE REGEL IS GESCHIEDENIS EN NIET MEER DE EINDSTAND
      --------------------------------------------------------------------------
-     DIT GAT BLIJFT OPEN, EN DAT IS EEN METING EN GEEN VOORBEHOUD. De drie
+     G-0f9bad77 IS OP 6 DECEMBER 2026 NAAR EEN EINDSTAND GEGAAN en staat sinds
+     die meting in `HERCLASSIFICATIE` hierboven, als AANTOONBAAR_OPGELOST van
+     de grondsoort CODEMETING. Zijn eindstand staat DAAR en niet hier; twee
+     tabellen met een grond voor hetzelfde gat zouden twee waarheden zijn, en
+     `verantwoording.mjs` leest `HERCLASSIFICATIE` bovendien vóór deze tabel —
+     deze sonde draait dus niet meer.
+
+     WAT ER BEWAARD BLIJFT is wat de ronde van die ochtend heeft gemeten: dat
+     de GROND onder elke vlag wordt hermeten in plaats van eenmalig
+     opgeschreven, en dat twee van de zeven gronden vervallen waren zonder dat
+     iemand het zag. Die meting is de aanleiding van de reparatie die daarna is
+     gebouwd, en het zou de verkeerde kant op zijn om haar weg te halen omdat
+     zij heeft gewerkt. Lees de regel hieronder dus als de stand van 6 december
+     vóór de reparatie — niet als de huidige.
+
+     WAT ER VAN DEZE TEKST ACHTERHAALD IS, met zoveel woorden: de twee
+     belemmeringen bij bedrijventerrein zijn er één geworden. De post over
+     AANVRAAGVELDEN is niet vervallen maar GEREPAREERD — het veld
+     `bedrijventerrein` is aan dat contract toegevoegd — en wat overblijft is
+     de IBIS-levering, die extern is. G2_CONTRACT en G3_REIS staan daarmee op
+     PASS.
+     --------------------------------------------------------------------------
+     DE STAND VAN 6 DECEMBER 2026, 'S OCHTENDS. De drie
      niveau-1-producten bedrijventerrein, portefeuille en appartementen staan op
      6 december 2026 nog steeds op `aan: false` in data/seo/vlaggen.json. Ze alle
      drie aanzetten zou drie beloftes op de publieke site zetten die geen van

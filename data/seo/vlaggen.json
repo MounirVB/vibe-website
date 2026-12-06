@@ -6,7 +6,7 @@
  "_poorten": {
   "G1_MODULES": "elke module die het rapportagetype nodig heeft, staat in MODULES in scripts/rapport/modules.mjs EN wordt door de engine niet geweigerd voor de entiteit van dit type (nietBijEntiteit / alleenBijEntiteit).",
   "G2_CONTRACT": "elke datavereiste van het type is een veld in AANVRAAGVELDEN in scripts/rapport/contracten.mjs.",
-  "G3_REIS": "de aanvraagreis kan die velden werkelijk verzamelen. Gemeten in aanvraag/aanvraag.js: de body draagt vastgoedtype, rol, naam, email, telefoon, organisatie, doelstelling, vbo_id, pand_id, straat, huisnummer, toevoeging, postcode, plaats en gemeente — en niets anders.",
+  "G3_REIS": "de aanvraagreis kan die velden werkelijk verzamelen, gemeten in aanvraag/aanvraag.js. HIER STOND DE VELDENLIJST ZELF, afgesloten met \"en niets anders\", en die lijst is op 2026-12-06 driemaal onwaar gebleken: de reis verzamelt sindsdien ook `portefeuille_csv`, `portefeuille_naam`, `bedrijventerrein` en `campagne`. Een opgeschreven lijst naast een reis die verandert, wordt de verouderde van de twee en leest intussen als een meting. De lijst staat daarom niet meer hier. Wat deze poort toetst, toetst scripts/seo/test/conversie.test.mjs tegen aanvraag/aanvraag.js, en de volledige keten van URL tot lead staat per veld in api/test/portefeuille-aanvraag.test.mjs en api/test/bedrijventerrein-in-de-keten.test.mjs.",
   "G4_BRON": "geen module van dit type wordt LEEG of zwaarder door een bron die vandaag geblokkeerd is. Gemeten met integratiebeheer.statusVan() op beginstaat(): van de vijftien niet-leverende bronnen raakt er precies EEN een module, namelijk capaciteitskaart, en die DEGRADEERT alleen netbeheerder met een gebouwde terugval.",
   "G5_BELOFTE": "de blokkade van G4 haalt niet precies weg wat de NAAM van dit type belooft.",
   "G6_LEVERING": "er is in deze sessie een rapportage van deze entiteit opgeleverd, en de modulelijst van dit type is een deelverzameling van de modules die daar GEREED werden.",
@@ -63,7 +63,8 @@
    "status": "ONVOLDOENDE_DATA",
    "gereed": [],
    "leeg": [],
-   "waarom": "zonder objectlijst is er geen portefeuille om over te rapporteren"
+   "waarom": "zonder objectlijst is er geen portefeuille om over te rapporteren",
+   "en_met_lijst": "DEZE CEL MEET EEN RUN ZONDER LIJST EN NIET HET PRODUCT, en dat onderscheid is op 2026-12-06 bijgeschreven omdat de uitkomst ONVOLDOENDE_DATA anders leest als \"een portefeuillescan komt er niet\". Dezelfde opdracht MET een objectlijst levert wel: api/test/portefeuille-aanvraag.test.mjs doet een echte aanvraag van type corporatiebezit met twintig objecten over POST /api/public/site/rapport en eist GEREED MET de portefeuillemodule in de uitkomst. De opdracht hierboven is met opzet niet herschreven — hij is nog steeds een juiste meting van een aanvraag zonder lijst, en dat is de weigering die de aanvrager dan hoort te krijgen."
   },
   "verblijfsobject": {
    "opdracht": null,
@@ -448,7 +449,7 @@
   },
   "bedrijventerreinrapportage": {
    "aan": false,
-   "reden": "G2_CONTRACT en G3_REIS falen: de datavereisten noemen `terreinnaam` en de classificatie zet daar zelf \"(niet in AANVRAAGVELDEN)\" achter. Er is dus geen veld om een terrein mee aan te duiden. G5_BELOFTE faalt daarnaast: gemeten op 2026-11-30 levert `--type bedrijventerrein --gemeente Arnhem` GEREED met exact dezelfde negen modules als de gebiedsrun — geen terreinmodule, geen terreingrens, geen terreinbron. De bron ibis (IBIS Bedrijventerreinen) staat op NIET_GECONFIGUREERD met adapter null en voedt geen enkele module. Een rapportage die zich bedrijventerreinrapportage noemt maar een gebiedsrapportage met een andere omslag is, belooft een afbakening die er niet is.",
+   "reden": "HERWOGEN OP 6 DECEMBER 2026, en twee van de drie falende poorten zijn GEREPAREERD in plaats van opnieuw opgeschreven. De oude grond zei: G2_CONTRACT en G3_REIS falen, want de datavereisten noemen `terreinnaam` en de classificatie zet daar zelf \"(niet in AANVRAAGVELDEN)\" achter, dus is er geen veld om een terrein mee aan te duiden. DAT WAS EEN GEPINDE SPELLING EN GEEN ONTBREKENDE FUNCTIE. Gemeten: de aanvraagreis verzamelt het terrein onder de naam `bedrijventerrein`, api/rapport/aanvraag.js neemt het over bij precies dit vastgoedtype, api/rapport/opslag.js bewaart het als gebiedsaanduiding en api/rapport/leadmapping.js zet het in de lead met een eigen signaal. Vier werkende schakels op een veld dat het CONTRACT niet kende — dat laatste is in deze ronde rechtgezet: `bedrijventerrein` staat in AANVRAAGVELDEN, de datavereiste heet hier en in de classificatie zo, en de markering is daarmee vervallen. G2_CONTRACT en G3_REIS staan daarom op PASS, gemeten door api/test/bedrijventerrein-in-de-keten.test.mjs over de hele keten en door scripts/seo/test/conversie.test.mjs tegen het contract. G5_BELOFTE FAALT NOG, en op een grond die deze boom niet kan wegnemen: gemeten op 2026-11-30 levert `--type bedrijventerrein --gemeente Arnhem` GEREED met exact dezelfde modules als de gebiedsrun — geen terreinmodule, geen terreingrens, geen terreinbron — en de bron ibis (IBIS Bedrijventerreinen) staat op NIET_GECONFIGUREERD met adapter null. Een rapportage die zich bedrijventerreinrapportage noemt maar een gebiedsrapportage met een andere omslag is, belooft een afbakening die er niet is. DE VLAG BLIJFT DUS UIT, en de grond is nu één EXTERNE levering (INT-04) in plaats van een gebrek in onze eigen aanvraagketen.",
    "modules": [
     "samenvatting",
     "locatieprofiel",
@@ -460,23 +461,23 @@
    "entiteit": "gebied",
    "datavereisten": [
     "gemeente",
-    "terreinnaam (niet in AANVRAAGVELDEN)"
+    "bedrijventerrein"
    ],
    "cta_label": null,
    "belofte": null,
    "poorten": {
     "G1_MODULES": "PASS",
-    "G2_CONTRACT": "FAIL",
-    "G3_REIS": "FAIL",
+    "G2_CONTRACT": "PASS",
+    "G3_REIS": "PASS",
     "G4_BRON": "PASS",
     "G5_BELOFTE": "FAIL",
     "G6_LEVERING": "PASS",
     "G7_BEREIK": "PASS"
    },
    "fallback": "gebied",
-   "wat_de_vlag_omzet": "een terreinbron met een afbakening (ibis of een gelijkwaardige) EN een veld in AANVRAAGVELDEN om een terrein mee aan te duiden",
+   "wat_de_vlag_omzet": "een terreinbron met een afbakening (ibis of een gelijkwaardige). Het tweede deel van deze voorwaarde — een veld in AANVRAAGVELDEN om een terrein mee aan te duiden — is op 2026-12-06 geleverd en staat onder `vervallen_posten`.",
    "blokkade": {
-    "_toelichting": "WAAR DE WIJZIGING MOET LANDEN, met bestand en symbool, zodat deze vlag niet stil uit blijft staan nadat de belemmering is weggenomen. ELKE POST DRAAGT SINDS 2026-12-06 EEN `meting`, en dat is de reparatie van precies het gebrek dat deze toelichting beschreef: tot die dag was een post een TEKST die eenmalig was opgeschreven en door niets werd hergemeten. Van de drie posten die hier stonden was er op 6 december ÉÉN vervallen zonder dat iemand het zag; die staat nu onder `vervallen_posten`. De poort staat in scripts/release/productieconfiguratie.mjs (`--blokkades`) en wordt rood zodra een post in `posten` niet meer meet.",
+    "_toelichting": "WAAR DE WIJZIGING MOET LANDEN, met bestand en symbool, zodat deze vlag niet stil uit blijft staan nadat de belemmering is weggenomen. ELKE POST DRAAGT SINDS 2026-12-06 EEN `meting`, en dat is de reparatie van precies het gebrek dat deze toelichting beschreef: tot die dag was een post een TEKST die eenmalig was opgeschreven en door niets werd hergemeten. HET AANTAL POSTEN STAAT HIER NIET — die telling komt uit de lijsten zelf, en een getal ernaast wordt de verouderde van de twee. Wat er over de posten valt te zeggen staat per post in zijn eigen `gemeten`-veld; een post die niet meer meet verhuist naar `vervallen_posten` met de datum erbij. Twee soorten verhuizing zijn hier langsgekomen en zij zijn NIET hetzelfde: een post die VERVIEL omdat hij een spelling pinde die de reparatie niet koos, en een post die is GEREPAREERD omdat de meting een werkelijk gat aanwees. De poort staat in scripts/release/productieconfiguratie.mjs (`--blokkades`) en wordt rood zodra een post in `posten` niet meer meet.",
     "gemeten_op": "2026-12-06",
     "grondsoort": "TECHNISCH",
     "vervallen_posten": [
@@ -490,20 +491,21 @@
        "pad": "aanvraag/aanvraag.js",
        "patroon": "bedrijventerrein|terreinnaam"
       }
-     }
-    ],
-    "posten": [
+     },
      {
       "wat": "een veld in AANVRAAGVELDEN waarmee een terrein kan worden aangeduid",
       "waar": "scripts/rapport/contracten.mjs · AANVRAAGVELDEN",
-      "gemeten": "STAAT NOG, en scherper opgeschreven dan eerst. De oude post eiste de NAAM `terreinnaam`; gemeten op 2026-12-06 accepteert api/rapport/aanvraag.js het veld onder de naam `bedrijventerrein` en bewaart het bij type bedrijventerrein. Maar het CONTRACT draagt geen van beide namen: AANVRAAGVELDEN kent 21 velden en geen ervan duidt een terrein aan. De meting vraagt daarom naar een veld dat de FUNCTIE heeft en niet naar één spelling — zo valt zij ook als het veld anders gaat heten.",
-      "meting": {
+      "vervallen_op": "2026-12-06",
+      "gemeten": "GEREPAREERD IN PLAATS VAN HERMETEN, en dat is het verschil met de post hierboven. De meting vroeg naar een veld met de FUNCTIE van een terreinaanduiding en die was er niet: AANVRAAGVELDEN droeg geen van `terreinnaam`, `bedrijventerrein`, `terrein`, `terrein_naam` of `bedrijventerreinnaam`, terwijl api/rapport/aanvraag.js het veld onder de naam `bedrijventerrein` accepteert, opslag.js het bewaart en leadmapping.js het in de lead zet. Vier schakels droegen een veld dat het contract niet kende — één waarheid te veel. `bedrijventerrein` staat nu in AANVRAAGVELDEN en de datavereiste van dit type heet in de classificatie zo; daarmee haalt G2_CONTRACT. De keten staat achter elkaar in api/test/bedrijventerrein-in-de-keten.test.mjs, met het contract als eigen toets erbij.",
+      "was_meting": {
        "soort": "UITVOER_MIST",
        "module": "scripts/rapport/contracten.mjs",
        "uitvoer": "AANVRAAGVELDEN",
        "een_van": ["terreinnaam", "bedrijventerrein", "terrein", "terrein_naam", "bedrijventerreinnaam"]
       }
-     },
+     }
+    ],
+    "posten": [
      {
       "wat": "een terreinbron met een afbakening",
       "waar": "scripts/rapport/integratiebeheer.mjs · BRONREGISTER.ibis",
@@ -521,7 +523,7 @@
   },
   "portefeuillescan": {
    "aan": false,
-   "reden": "HERWOGEN OP 6 DECEMBER 2026, en de oude grond is vervallen. Die zei: de twee datavereisten staan wel in AANVRAAGVELDEN maar de aanvraagreis stuurt ze niet mee, en het keuzemenu kent portefeuille niet. GEMETEN NA DE PORTEFEUILLERONDE: aanvraag.js noemt portefeuille_csv tweemaal en portefeuille_naam eenmaal, corporatiebezit staat in TYPEN_GEBIED (verhuisd uit TYPEN_PAND, omdat een portefeuille een gemeente vraagt en geen straatadres), en api/test/portefeuille-aanvraag.test.mjs draait 23 van 23 — met een echte aanvraag MET lijst die een document oplevert, en een aanvraag ZONDER lijst die de vastgelegde vraag plus een ondertekende aanleverroute geeft. G3_REIS is daarmee gehaald. DE VLAG BLIJFT UIT, en dat is nu een PUBLICATIEBESLUIT en geen ontbrekende implementatie: paragraaf 5 van de activeringsopdracht vraagt GEFASEERDE publicatie waarbij iedere pagina zelfstandige informatiewaarde en een contextspecifieke commerciele vervolgstap heeft. Deze vlag zet een belofte op de publieke site aan; dat hoort in een publicatiebatch te worden gewogen en niet als bijwerking van een geslaagde toets.",
+   "reden": "HERWOGEN OP 6 DECEMBER 2026, en de oude grond is vervallen. Die zei: de twee datavereisten staan wel in AANVRAAGVELDEN maar de aanvraagreis stuurt ze niet mee, en het keuzemenu kent portefeuille niet. GEMETEN NA DE PORTEFEUILLERONDE: aanvraag.js noemt portefeuille_csv tweemaal en portefeuille_naam eenmaal, corporatiebezit staat in TYPEN_GEBIED (verhuisd uit TYPEN_PAND, omdat een portefeuille een gemeente vraagt en geen straatadres), en api/test/portefeuille-aanvraag.test.mjs draait volledig groen — met een echte aanvraag MET lijst die een document oplevert, en een aanvraag ZONDER lijst die de vastgelegde vraag plus een ondertekende aanleverroute geeft. HET AANTAL TOETSEN STAAT HIER NIET MEER: er stond '23 van 23' en de suite draait er sinds de campagneschakel meer, dus pinde dat getal een stand die de suite zelf bijhoudt. G3_REIS is gehaald. EN HET PRODUCT IS OOK WERKELIJK AAN TE VRAGEN, wat een andere vraag is dan of de vlag aan staat: het keuzemenu biedt `corporatiebezit` aan en dat type draagt in contracten.mjs entiteit `portefeuille` — dezelfde entiteit, dezelfde modules en dezelfde objectlijsteis als dit rapportagetype. Dat is gemeten op het gedrag en niet op een naam: `isPortefeuilletype()` in api/rapport/aanvraag.js beslist op `VASTGOEDTYPEN[type].entiteit` en niet op een eigen lijst met typenamen, en de engine doet bij stap 1c-bis hetzelfde. Een corporatiebestuurder die vandaag de reis loopt, krijgt dus een portefeuillescan; zie gat G-e5e7a550. DE VLAG BLIJFT UIT, en dat is een PUBLICATIEBESLUIT en geen ontbrekende implementatie: paragraaf 5 van de activeringsopdracht vraagt GEFASEERDE publicatie waarbij iedere pagina zelfstandige informatiewaarde en een contextspecifieke commerciele vervolgstap heeft. Deze vlag zet een belofte op de publieke site aan; dat hoort in een publicatiebatch te worden gewogen en niet als bijwerking van een geslaagde toets.",
    "modules": [
     "samenvatting",
     "locatieprofiel",
@@ -569,7 +571,7 @@
      {
       "wat": "`portefeuille` in het keuzemenu voor vastgoedtype",
       "waar": "aanvraag/aanvraag.js, en het contract in scripts/rapport/contracten.mjs · VASTGOEDTYPEN.portefeuille",
-      "gemeten": "STAAT NOG, gemeten op 2026-12-06 op de uitvoer zelf: VASTGOEDTYPEN.portefeuille draagt in_aanvraagreis: false. Dat veld is het contract over het keuzemenu, en zolang het false is, verschijnt dit type daar niet.",
+      "gemeten": "STAAT NOG, gemeten op 2026-12-06 op de uitvoer zelf: VASTGOEDTYPEN.portefeuille draagt in_aanvraagreis: false. Dat veld is het contract over het keuzemenu, en zolang het false is, verschijnt dit TYPE daar niet. WAT DEZE POST NIET ZEGT, en dat is op 2026-12-06 bijgeschreven omdat de oude formulering ruimer las dan de meting: hij gaat over één TYPENAAM en niet over het PRODUCT. Het product is wel aan te vragen — `corporatiebezit` staat in het keuzemenu en draagt dezelfde entiteit `portefeuille`, dus dezelfde modules en dezelfde objectlijsteis, en api/test/portefeuille-aanvraag.test.mjs levert daarmee een document op. Deze post blijft staan omdat de regel waar hij over gaat nog meet, niet omdat de conversieweg dicht zou zijn; dat de vlag uit staat is het publicatiebesluit uit `reden`.",
       "meting": {
        "soort": "UITVOER_VELD",
        "module": "scripts/rapport/contracten.mjs",
@@ -584,7 +586,7 @@
   },
   "appartementenrapportage": {
    "aan": false,
-   "reden": "G7_BEREIK faalt: geen enkele van de 448 pagina's vraagt dit rapportagetype, dus er is geen conversieweg om aan te zetten. G6_LEVERING staat op NIET GEDRAAID — er is in deze sessie geen rapportage voor entiteit `verblijfsobject` opgeleverd, en zonder pagina die het vraagt is dat ook geen meting die iets bedient. De modules en de velden zijn wel in orde: alle zes modules staan in MODULES en `vbo_id` is een AANVRAAGVELD dat de aanvraagreis meestuurt na een adreskeuze.",
+   "reden": "G7_BEREIK faalt, en op 2026-12-06 opnieuw gemeten: geen enkele pagina in data/seo/paginaclassificatie.json draagt dit rapportagetype, dus er is geen conversieweg om aan te zetten. HET AANTAL PAGINA'S STAAT HIER NIET MEER — er stond 448 en de classificatie draagt er inmiddels meer; een getal naast een rekenende meting wordt de verouderde van de twee, en de meting staat als LIJST_ZONDER_TREFFER onder `blokkade.posten`. G6_LEVERING staat op NIET_GEMETEN: er is geen rapportage voor entiteit `verblijfsobject` opgeleverd, en zonder pagina die het type vraagt is dat ook geen meting die iets bedient. DAT VELD IS GEEN BEREKENDE POORT — zie `_poorten_toelichting` — en stond hier als \"NIET GEDRAAID\", een tweede spelling voor dezelfde stand; die is gelijkgetrokken met de stand die portefeuillescan al droeg. De modules en de velden zijn wel in orde: alle zes modules staan in MODULES en `vbo_id` is een AANVRAAGVELD dat de aanvraagreis meestuurt na een adreskeuze. DE VLAG BLIJFT UIT OP §5: een pagina toevoegen enkel om deze vlag aan te kunnen zetten, is de dunne publicatie zonder zelfstandige informatiewaarde die die paragraaf verbiedt. Dat is een publicatiebesluit en hoort in een publicatiebatch.",
    "modules": [
     "samenvatting",
     "locatieprofiel",
@@ -610,11 +612,12 @@
     "G3_REIS": "PASS",
     "G4_BRON": "PASS",
     "G5_BELOFTE": "PASS",
-    "G6_LEVERING": "NIET GEDRAAID",
+    "G6_LEVERING": "NIET_GEMETEN",
     "G7_BEREIK": "FAIL"
    },
    "fallback": "pand",
    "wat_de_vlag_omzet": "een pagina die dit type vraagt, en daarna een gemeten rapportage voor entiteit verblijfsobject",
+   "_poorten_toelichting": "G6_LEVERING staat op NIET_GEMETEN en niet op FAIL of \"NIET GEDRAAID\": gemeten op 6 december 2026 komt de sleutel G6_LEVERING in geen enkel script van deze repository voor, dus is dit veld een OPGESCHREVEN oordeel en geen berekende poort. Hier stond \"NIET GEDRAAID\" — dezelfde stand onder een tweede naam, en twee spellingen voor één stand zijn twee waarheden. De grond onder deze stand staat in `blokkade.posten` bij de post over entiteit verblijfsobject, inclusief waarom zij NIET MEETBAAR is zolang geen pagina het type vraagt.",
    "blokkade": {
     "_toelichting": "DE VOLGORDE IS HIER DE HELE ZAAK, en zij is andersom dan bij de twee andere uitstaande vlaggen: de modules en de velden zijn in orde, er is alleen geen VRAAG. Eerst een pagina die het type vraagt, dan een gemeten levering; een levering zonder pagina bedient niets en een pagina zonder levering belooft iets wat niet is gemeten. Gemeten op 2026-12-06: de eerste post staat er nog, en de tweede is met opzet NIET MEETBAAR — zie zijn eigen veld.",
     "gemeten_op": "2026-12-06",
@@ -635,7 +638,7 @@
      {
       "wat": "een gemeten rapportage voor entiteit verblijfsobject",
       "waar": "scripts/rapport/cli.mjs, en de uitslag hoort in `_gemeten_leveringen.verblijfsobject`",
-      "gemeten": "STAAT NOG: die post staat op NIET GEDRAAID — er was geen pagina om te bedienen, dus geen aanleiding voor netwerkverkeer.",
+      "gemeten": "STAAT NOG: deze levering is NIET GEDRAAID — er was geen pagina om te bedienen, dus geen aanleiding voor netwerkverkeer. De POORT G6_LEVERING draagt daarvoor de stand NIET_GEMETEN; dat is dezelfde zaak en niet een tweede.",
       "meting": null,
       "waarom_niet_meetbaar": "HET BEWIJS VOOR DEZE CLAIM STAAT IN DIT BESTAND ZELF (`_gemeten_leveringen.verblijfsobject.status`), en een meting die de eigen boekhouding leest, kan per definitie niet vervallen: de claim en het bewijs zijn dezelfde cel. Dat is de poort die zijn eigen beschrijving leest, en die meet niets. Deze post hangt bovendien AAN de eerste: zolang geen pagina dit type vraagt, bedient een levering niets en is er geen aanleiding voor netwerkverkeer. Hij wordt meetbaar zodra de eerste post vervalt, en staat tot dan op NIET GEMETEN in plaats van op een cijfer dat niemand kan weerleggen."
      }

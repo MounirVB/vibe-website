@@ -188,7 +188,16 @@ export const RAPPORTAGETYPEN = witteLijst({
     label: 'Bedrijventerreinrapportage',
     entiteit: 'gebied',
     modules: ['samenvatting', 'locatieprofiel', 'netbeheerder', 'oplossingen', 'praktijkcases', 'vervolgstappen'],
-    datavereisten: ['gemeente', 'terreinnaam (niet in AANVRAAGVELDEN)'],
+    /* DE NAAM IS GECORRIGEERD EN DE MARKERING IS DAARDOOR VERVALLEN. Hier
+       stond `terreinnaam (niet in AANVRAAGVELDEN)`, en dat was op 6 december
+       2026 nog letterlijk waar en inhoudelijk onjuist: de aanvraagreis
+       verzamelt het terrein onder de naam `bedrijventerrein`, de publieke
+       route neemt het over bij dit vastgoedtype en de lead draagt het. De
+       markering pinde dus een SPELLING die nergens bestond, en poort
+       G2_CONTRACT van de vlag `bedrijventerreinrapportage` bleef daarop
+       falen terwijl het veld er was. `bedrijventerrein` staat nu in
+       AANVRAAGVELDEN van contracten.mjs; de markering hoort er daarom af. */
+    datavereisten: ['gemeente', 'bedrijventerrein'],
   },
   vastgoedenergieanalyse: {
     label: 'Vastgoedenergieanalyse',

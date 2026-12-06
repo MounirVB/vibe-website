@@ -75,6 +75,7 @@
       "gebouwkenmerken",
       "dak",
       "portefeuille",
+      "labelverdeling",
       "gebied",
       "kansen",
       "subsidies",
@@ -135,7 +136,7 @@
         ],
         "datavereisten": [
           "gemeente",
-          "terreinnaam (niet in AANVRAAGVELDEN)"
+          "bedrijventerrein"
         ]
       },
       "vastgoedenergieanalyse": {
@@ -52690,7 +52691,7 @@
       "canonical_klopt": true,
       "datavereisten": [
         "gemeente",
-        "terreinnaam (niet in AANVRAAGVELDEN)"
+        "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
