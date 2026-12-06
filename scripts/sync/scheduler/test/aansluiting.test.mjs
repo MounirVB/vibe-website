@@ -79,7 +79,16 @@ describe('§35 · elke bron heeft een stand en een grond', () => {
     const a = stand();
     let gemeten = 0;
     for (const r of a.rijen.filter((x) => x.stand === AANSLUITING.AANGESLOTEN)) {
-      if (!r.modules || !r.datasets) continue;
+      /* `registers` EN NIET `datasets`, en dat is de reparatie van 5 december
+         2026. AAN_TE_SLUITEN vraagt een module ÉN een REGISTER VAN DE BRON
+         ZELF; `aansluiting()` test daar ook op. `datasets` telt daarnaast onze
+         eigen gebiedsprofielen die een bron bij naam NOEMEN — bij
+         `pdok_bag_wfs` zijn dat alle 358 — en die zijn geen register. Met
+         `datasets` in de filter eiste deze proef AAN_TE_SLUITEN van een bron
+         die met recht op GEEN_BULKROUTE hoort te komen, en werd zij rood zodra
+         die bron een taak kreeg. Een toets die de aansluiting tegenhoudt die
+         hij moet bewaken, meet de verkeerde eigenschap. */
+      if (!r.modules || !r.registers) continue;
       const zonder = Object.fromEntries(
         Object.entries(volledig).filter(([, def]) => def.bron !== r.bron)
       );

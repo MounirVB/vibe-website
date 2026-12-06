@@ -984,12 +984,23 @@ export async function draaiLagen(o, {
   bronbinding = [],
   peildatum = null,
   nu = Date.now(),
-  lagen = { geografie: true, seo: true, authority: true, dashboard: true },
+  lagen = {
+    geografie: true, seo: true, authority: true, opvolging: true, dashboard: true,
+  },
   /* MAG DE GEOGRAFISCHE HERBEREKENING EEN PROFIEL BEWAREN? Dezelfde opzet als
      `herbouwUitvoeren` in de scheduler, en de scheduler geeft diezelfde vlag
      hier door: de standaard raakt de gecommitte profielen niet aan en de
      productie-ingang (`cli.mjs cyclus`) zet hem aan. */
   geografieSchrijven = false,
+  /* MAG DE OPVOLGRONDE WERKELIJK ACTIES LATEN AFGAAN? Zelfde opzet als
+     `geografieSchrijven`, en om een zwaardere reden — zie de laag zelf. */
+  opvolgingUitvoeren = false,
+  /* `null` = de geïsoleerde omgeving van §21 bouwen. Een aanroeper met
+     productiebevoegdheid geeft hier `{mail, crm}` mee. */
+  opvolgadapters = null,
+  /* De haak waarmee een aanroeper MET CRM-toegang het e-mailadres per dossier
+     aanlevert. De rapportopslag draagt er geen; zie `opvolgronde.mjs`. */
+  opvolgOntvangerBron = null,
   gebiedsprofielmap = GEBIEDSPROFIELMAP,
   haken = {},
   log = () => {},
@@ -1056,6 +1067,47 @@ export async function draaiLagen(o, {
       ? `${uit.authority.momentopname.producten.length} producten, poort ${uit.authority.momentopname.poort}`
         + `${uit.authority.ongewijzigd ? ' (ongewijzigd)' : ''}`
       : `MISLUKT — ${uit.authority.waarom}`}`);
+  }
+
+  /* ==========================================================================
+     DE OPVOLGRONDE — DE AANJAGER DIE ONTBRAK (G-d9b84a50)
+     --------------------------------------------------------------------------
+     VÓÓR DE DASHBOARDLAAG en na de drie andere, en dat is dezelfde regel als
+     daar: de dashboardlaag leest momentopnamen, dus alles wat hij ooit zou
+     willen tonen moet er al staan.
+
+     `opvolgingUitvoeren` STAAT UIT en de productie-ingang zet hem aan —
+     dezelfde opzet als `geografieSchrijven` hierboven, en om een zwaardere
+     reden: uitvoeren betekent dat er opvolgacties AFGAAN en in het dossier
+     worden geboekt. Met de vlag uit PLANT deze laag alleen, en dat is op zich
+     al een meetwaarde: hoeveel dossiers hebben een actie die nú open staat.
+
+     ZONDER ADAPTERS BOUWT `draaiOpvolgronde()` DE GEÏSOLEERDE OMGEVING van
+     §21. Er gaat dan niets naar buiten en de uitkomst draagt `naar_buiten: 0`
+     als bewijs. Een cyclus mag geen echte klantcommunicatie veroorzaken omdat
+     iemand hem heeft aangezet.
+     ====================================================================== */
+  if (lagen.opvolging) {
+    let momentopname = null;
+    let fout = null;
+    const t0 = Date.now();
+    try {
+      const { draaiOpvolgronde } = await import('./opvolgronde.mjs');
+      momentopname = await draaiOpvolgronde({
+        nu, uitvoeren: opvolgingUitvoeren, adapters: opvolgadapters,
+        ontvangerBron: opvolgOntvangerBron, log,
+      });
+    } catch (e) { fout = e; }
+    uit.opvolging = voerAfgeleideUit(o, LAAG.OPVOLGING, `${cyclusId}-opvolging`, () => {
+      if (fout) throw fout;
+      return { laag: LAAG.OPVOLGING, ...momentopname };
+    }, { bronhashes: {}, haak: haken.naOpvolgingStage || null, vanaf: t0 });
+    log(`opvolging: ${uit.opvolging.ok
+      ? `${uit.opvolging.momentopname.dossiers_gezien} dossier(s), `
+        + `${uit.opvolging.momentopname.open} openstaande actie(s), `
+        + `${uit.opvolging.momentopname.uitgevoerd} uitgevoerd`
+        + `${uit.opvolging.ongewijzigd ? ' (ongewijzigd)' : ''}`
+      : `MISLUKT — ${uit.opvolging.waarom}`}`);
   }
 
   if (lagen.dashboard) {

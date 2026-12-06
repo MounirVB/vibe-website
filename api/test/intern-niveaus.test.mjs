@@ -715,6 +715,66 @@ describe('de offertevoorbereiding', () => {
     assert.equal(a.json.verstuurd, false);
     assert.equal(a.json.in_crm, false);
     assert.match(a.json.waarom_niet, /expliciete opdracht/);
+
+    /* ====================================================================
+       HET DEALVELD ZELF, EN DAT STOND HIER NIET — G-d66f1eae.
+       --------------------------------------------------------------------
+       Deze toets stuurde de deal als OBJECT — precies de vorm die een CRM
+       teruggeeft — en keek daarna nooit na WAT er in de overdracht belandde.
+       Negenenveertig groene toetsen bewezen daarmee het dealveld niet.
+
+       DE VAL STAAT IN `contract.mjs` MET DE METING ERBIJ: `String({id: 42})`
+       levert de letterlijke tekst `[object Object]`, en twee verschillende
+       deals vielen daarmee op één adaptersleutel samen — de offerte van de
+       ene klant kwam als generatie van de andere terug. De route hoort de
+       aanduiding uit het object te LEZEN; dit is de haak die dat vastlegt.
+       ==================================================================== */
+    assert.equal(a.json.overdracht.deal, 'proef-deal-1',
+      'de overdracht hoort de dealAANDUIDING te dragen en niet het dealobject.\n'
+      + `Gemeten: ${JSON.stringify(a.json.overdracht.deal)}. Staat hier "[object Object]" of een `
+      + 'object, dan vallen twee verschillende deals op één offerte samen.');
+    assert.equal(typeof a.json.overdracht.deal, 'string',
+      'het dealveld is in de offerteomgeving één verwijzing naar één deal en dus primitief');
+    assert.equal(String(a.json.overdracht.deal).includes('[object '), false,
+      'een al verongelukte objectconversie wijst geen deal aan');
+  });
+
+  test('twee VERSCHILLENDE dealobjecten leveren twee verschillende offertes op', async () => {
+    /* DE NEGATIEVE PROEF VAN DE HAAK HIERBOVEN, en zij meet het GEVOLG in
+       plaats van de vorm. Zolang de aanduiding uit het object wordt gelezen,
+       zijn dit twee deals; wordt het object naar tekst omgezet, dan zijn het
+       twee keer `[object Object]` en komt de tweede overdracht terug als een
+       generatie van de eerste. */
+    const een = await vraag(`/api/intern/beheer/niveaus/${rapportId}/offerte`, {
+      method: 'POST', headers: metSleutel,
+      body: METPRIJZEN({ deal: { id: 'proef-deal-A', naam: 'Deal A' } }),
+    });
+    const twee = await vraag(`/api/intern/beheer/niveaus/${rapportId}/offerte`, {
+      method: 'POST', headers: metSleutel,
+      body: METPRIJZEN({ deal: { id: 'proef-deal-B', naam: 'Deal B' } }),
+    });
+    assert.equal(een.status, 200, JSON.stringify(een.json).slice(0, 300));
+    assert.equal(twee.status, 200, JSON.stringify(twee.json).slice(0, 300));
+    assert.equal(een.json.overdracht.deal, 'proef-deal-A');
+    assert.equal(twee.json.overdracht.deal, 'proef-deal-B');
+    assert.notEqual(een.json.overdracht.deal, twee.json.overdracht.deal,
+      'twee verschillende deals horen twee verschillende aanduidingen op te leveren. Vallen zij '
+      + 'samen, dan krijgt de ene klant de offerte van de andere — dat is op 3 december 2026 '
+      + 'werkelijk gemeten.');
+  });
+
+  test('een dealobject ZONDER bruikbare aanduiding wordt geweigerd, met de reden', async () => {
+    /* DE DERDE KANT: de route mag niet zelf een aanduiding verzinnen. Een
+       object zonder id, deal_id of crm_deal_id hoort 422 te geven en niet een
+       overdracht op een naam of op een index. */
+    const a = await vraag(`/api/intern/beheer/niveaus/${rapportId}/offerte`, {
+      method: 'POST', headers: metSleutel,
+      body: METPRIJZEN({ deal: { naam: 'alleen een naam' } }),
+    });
+    assert.equal(a.status, 422,
+      `een dealobject zonder aanduiding hoort te worden geweigerd; gemeten ${a.status} met `
+      + JSON.stringify(a.json).slice(0, 200));
+    assert.match(a.json.waarom, /aanduiding|deal/i, 'en de reden hoort de deal te noemen');
   });
 
   test('elke offerteregel draagt een prijs per eenheid boven nul', async () => {

@@ -660,9 +660,21 @@ export function invalidatieplan(bronsleutel, {
   }
 
   /* ---- 3 · de datasets en pagina's, via de graaf ---- */
+  /* DE TERUGVAL DRAAGT DE VOLLE VORM VAN `herbouwketen()`, en dat was tot
+     5 december 2026 niet zo: `overgeslagen` en `bibliotheken` ontbraken.
+     Zolang elke taak in het taakregister een eigen gecommit register had, werd
+     die tak nooit bereikt. Zodra een bron ZONDER eigen dataset een taak kreeg
+     (G-f8af5d27: de capaciteitswerkkopie en de drie contractproeven), kwam
+     `plan.overgeslagen` als `undefined` bij `verwerkBron()` aan en gooide
+     `plan.overgeslagen.map()` — gemeten: drie van de veertien taken mislukten
+     met "Cannot read properties of undefined (reading 'map')" en het
+     cyclusoordeel werd FAIL met drie dode letters. Een terugval die een VELD
+     minder heeft dan de echte uitkomst, is geen terugval maar een tweede vorm. */
   const keten = eigenDatasets.length
     ? herbouwketen(eigenDatasets, { graaf: g })
-    : { stappen: [], keuringen: [], rondes: 0, afgekapt: false };
+    : {
+      stappen: [], keuringen: [], overgeslagen: [], bibliotheken: [], rondes: 0, afgekapt: false,
+    };
 
   /* STAP NUL: wie HAALT deze dataset op? Dat is het script dat hem schrijft,
      en het moet vóór de herbouw draaien. Zonder deze stap begint het plan bij

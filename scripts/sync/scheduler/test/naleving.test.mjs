@@ -208,19 +208,44 @@ describe('§10 · elke geldige eindstand is te bereiken én te verlaten', () => 
   });
 
   test('PER_AANVRAAG vuurt op een GEMETEN adapter en niet op het ontbreken van een register', () => {
-    const n = stand();
-    const perAanvraag = n.rijen.filter((r) => r.eindstand === NALEVING.PER_AANVRAAG);
-    assert.ok(perAanvraag.length > 0, 'geen enkele bron wordt per aanvraag bevraagd; dan meet deze proef niets');
-    for (const r of perAanvraag) {
-      assert.ok(r.adapters > 0 || BRONREGISTER[r.bron].adapter,
-        `${r.bron} heet per aanvraag bevraagd en draagt geen adapter; dan is dat geen gemeten route`);
-    }
+    /* DEZE PROEF STOND OP DE LEVENDE STAND EN DAT KON NIET BLIJVEN. Zij eiste
+       `perAanvraag.length > 0` uit de werkelijke nalevingsstand, en werd daarmee
+       rood op 5 december 2026 toen de vier per-aanvraagbronnen een eigen taak
+       kregen (G-f8af5d27): zij zijn nu AUTOMATISCH, en die stand komt vóór
+       PER_AANVRAAG. Een toets die een categorie LEEG verbiedt, houdt precies de
+       aansluiting tegen die hij hoort te bewaken.
+
+       HET MECHANISME WORDT WEL GEMETEN, en nu op een geconstrueerd geval in
+       plaats van op de populatie: een bron met een gemeten adapter en zonder
+       eigen register, zonder taak. Dat is per definitie de PER_AANVRAAG-stand,
+       en de stand blijft zo bereikbaar zodra een nieuwe adapterbron wordt
+       gebouwd. */
+    const bron = 'pdok_bag_wfs';
+    assert.ok(BRONREGISTER[bron]?.adapter,
+      `${bron} hoort een adapter in het bronregister te dragen; anders meet deze proef iets anders`);
+
+    /* ZONDER TAAK, en met de echte graaf: de 358 datasets die de graaf aan deze
+       bron hangt zijn alle 358 onze eigen gebiedsprofielen, dus `registers` is
+       nul en dit is precies het geval dat PER_AANVRAAG beschrijft. */
+    const zonderTaak = Object.fromEntries(
+      Object.entries(taakregister()).filter(([, def]) => def.bron !== bron)
+    );
+    const metAdapter = naleving({ register: BRONREGISTER, graaf: GRAAF, taken: zonderTaak })
+      .rijen.find((x) => x.bron === bron);
+    assert.equal(metAdapter.eindstand, NALEVING.PER_AANVRAAG,
+      `${bron} draagt een gemeten adapter en geen register van zichzelf; zonder taak hoort dat `
+      + `PER_AANVRAAG te zijn en het is '${metAdapter.eindstand}' — ${metAdapter.grond}`);
+    assert.equal(metAdapter.naleeft, true);
+    assert.ok(metAdapter.adapters > 0 || BRONREGISTER[bron].adapter,
+      'per aanvraag bevraagd zonder adapter is geen gemeten route');
+
     /* DE NEGATIEVE PROEF, EN ZIJ MEET HET DEFECT DAT DEZE LAAG MOEST VOORKOMEN:
        zonder adapter is "geen register" géén eindstand. Dezelfde bron, met zijn
        adapters weggehaald, hoort op NIET_GEMETEN te komen. */
-    const zonderAdapter = graafMet(perAanvraag[0].bron, { modules: [{ module: 'samenvatting', via_datasets: [] }] });
-    const register = { ...BRONREGISTER, [perAanvraag[0].bron]: { ...BRONREGISTER[perAanvraag[0].bron], adapter: null } };
-    const r = naleving({ register, graaf: zonderAdapter }).rijen.find((x) => x.bron === perAanvraag[0].bron);
+    const zonderAdapter = graafMet(bron, { modules: [{ module: 'samenvatting', via_datasets: [] }] });
+    const register = { ...BRONREGISTER, [bron]: { ...BRONREGISTER[bron], adapter: null } };
+    const r = naleving({ register, graaf: zonderAdapter, taken: zonderTaak })
+      .rijen.find((x) => x.bron === bron);
     assert.equal(r.eindstand, NALEVING.NIET_GEMETEN,
       'zonder gemeten adapter is "geen register" geen geldige eindstand maar een niet-meting');
     assert.equal(r.naleeft, null);

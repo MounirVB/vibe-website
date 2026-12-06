@@ -463,7 +463,7 @@ function bewaarDossier(id, dossier) {
    DE TERUGVAL OP DE META IS GEEN GEMAK. Een rapportage die MISLUKT is of nog
    IN_BEHANDELING, heeft geen `rapport.json`; dan is de meta alles wat er is, en
    dan hoort de niveaulaag te zien dat de modules er niet zijn. */
-function rapportUit(meta) {
+export function rapportUit(meta) {
   if (!meta) return null;
   const vol = opslag.leesRapport(meta.rapport_id);
   if (vol) return vol;
@@ -491,7 +491,7 @@ function rapportUit(meta) {
 
    De kwalificatie staat in `meta.aanvraag.kwalificatie`: `schoonAanvraag()`
    bewaart haar met opzet, omdat het geen contactgegeven is. */
-function kwalificatieUit(meta) {
+export function kwalificatieUit(meta) {
   return meta?.aanvraag?.kwalificatie ?? null;
 }
 

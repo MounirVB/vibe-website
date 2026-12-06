@@ -123,8 +123,19 @@ describe('bevinding 22 · een cyclus die niets kon doen, heet niet PASS', () => 
       + `Gemeten oordeel_waarom: ${JSON.stringify(tweede.oordeel_waarom)}`);
     assert.ok(tweede.oordeel_waarom.some((x) => /opgegeven-lijst/.test(x)),
       'en het oordeel hoort zijn reden te NOEMEN');
-    assert.equal(tweede.lagen_gedraaid.length, 4,
-      'de vier afgeleide lagen draaien wél; een opgegeven bron laat het dashboard niet verouderen');
+    /* HET AANTAL STAAT HIER MET OPZET NIET MEER. Deze regel pinde "4" vast en
+       werd rood toen de opvolgronde als vijfde laag bijkwam (G-d9b84a50) — een
+       toets die de uitbreiding tegenhield die hij hoorde te bewaken. De
+       EIGENSCHAP is: elke GEVRAAGDE laag heeft ook gedraaid. Beide lijsten
+       komen uit dezelfde meting (`schakel.gelezen` tegenover wat `draaiLagen()`
+       teruggaf), dus beweegt deze toets mee met een laag die erbij komt én
+       wordt hij rood zodra een gevraagde laag stil overslaat. */
+    assert.deepEqual([...tweede.lagen_gedraaid].sort(), [...tweede.lagen_gevraagd].sort(),
+      'ELKE GEVRAAGDE AFGELEIDE LAAG DRAAIT WÉL; een opgegeven bron laat het dashboard niet '
+      + `verouderen. Gevraagd: ${JSON.stringify(tweede.lagen_gevraagd)}; `
+      + `gedraaid: ${JSON.stringify(tweede.lagen_gedraaid)}`);
+    assert.ok(tweede.lagen_gedraaid.length > 0,
+      'nul gedraaide lagen zou deze vergelijking triviaal waar maken; dat is bevinding 23 zelf');
 
     /* EN HET DASHBOARD ZEGT HETZELFDE. Het beeld in `dashboardstaat.json` komt
        uit het cyclusobject dat `draaiLagen()` meekrijgt; stond daar nog
@@ -215,9 +226,17 @@ describe('bevinding 23 · een deelobject zet niet alle lagen uit', () => {
 
     assert.deepEqual(r.lagen_uitgezet, ['authority'],
       'alleen de laag die de aanroeper noemt, hoort uit te staan');
-    assert.deepEqual([...r.lagen_gedraaid].sort(), ['dashboard', 'geografie', 'seo'],
-      'EEN DEELOBJECT IS EEN UITZONDERING OP DE STANDAARD EN GEEN VERVANGING ERVAN. Gemeten: '
-      + `${JSON.stringify(r.lagen_gedraaid)}`);
+    /* DE NAMENLIJST STAAT HIER MET OPZET NIET MEER. Zij was `['dashboard',
+       'geografie', 'seo']` en werd rood toen de opvolgronde bijkwam. De
+       EIGENSCHAP is tweeledig en dekt hetzelfde: alle ANDERE gevraagde lagen
+       hebben gedraaid, en de uitgezette niet. */
+    assert.deepEqual([...r.lagen_gedraaid].sort(), [...r.lagen_gevraagd].sort(),
+      'EEN DEELOBJECT IS EEN UITZONDERING OP DE STANDAARD EN GEEN VERVANGING ERVAN. Gemeten '
+      + `gevraagd: ${JSON.stringify(r.lagen_gevraagd)}; gedraaid: ${JSON.stringify(r.lagen_gedraaid)}`);
+    assert.equal(r.lagen_gedraaid.includes('authority'), false,
+      'en de laag die de aanroeper uitzette, hoort niet te hebben gedraaid');
+    assert.ok(r.lagen_gedraaid.length >= 3,
+      'met één laag uit horen de andere te hebben gedraaid; nul zou bevinding 23 zelf zijn');
     assert.equal(r.lagen.authority, undefined, 'de uitgezette laag hoort niet in het verslag te staan');
     assert.equal(r.lagen.geografie.ok, true);
     assert.equal(r.lagen.dashboard.ok, true);
@@ -235,19 +254,36 @@ describe('bevinding 23 · een deelobject zet niet alle lagen uit', () => {
     assert.equal(r.oordeel, 'PASS', `reden: ${JSON.stringify(r.oordeel_waarom)}`);
   });
 
-  test('alle vier expliciet uit is hetzelfde als afgeleideLagen: false, en dat is geen defect', async () => {
+  test('ELKE laag expliciet uit is hetzelfde als afgeleideLagen: false, en dat is geen defect', async () => {
     const werkmap = verseMap();
     await grondleg({ werkmap });
+
+    /* DE LAAGNAMEN WORDEN GEMETEN EN NIET OPGESCHREVEN. Hier stond een lijst
+       van vier namen, en die werd rood toen de opvolgronde bijkwam. Eén droge
+       cyclus levert de namen die `draaiLagen()` werkelijk OPVRAAGT
+       (`lagen_gevraagd` komt uit `schakel.gelezen`); daarmee zet de tweede
+       cyclus er precies zoveel uit als er zijn. */
+    const meting = await draaiCyclus({
+      werkmap,
+      graaf: GRAAF,
+      cyclusId: cyclusnaam(),
+      register: alleen(taakregister(), 'bestuurlijke_gebieden'),
+      herberekenProfielen: false,
+    });
+    const namen = [...meting.lagen_gevraagd].sort();
+    assert.ok(namen.length >= 4, `er horen minstens vier afgeleide lagen te zijn; gemeten ${namen.length}`);
+
     const r = await draaiCyclus({
       werkmap,
       graaf: GRAAF,
       cyclusId: cyclusnaam(),
       register: alleen(taakregister(), 'bestuurlijke_gebieden'),
-      afgeleideLagen: { geografie: false, seo: false, authority: false, dashboard: false },
+      afgeleideLagen: Object.fromEntries(namen.map((n) => [n, false])),
       herberekenProfielen: false,
     });
     assert.deepEqual(r.lagen_gedraaid, []);
-    assert.deepEqual([...r.lagen_uitgezet].sort(), ['authority', 'dashboard', 'geografie', 'seo']);
+    assert.deepEqual([...r.lagen_uitgezet].sort(), namen,
+      `elke gemeten laagnaam hoort als uitgezet te staan; gemeten ${JSON.stringify(r.lagen_uitgezet)}`);
     assert.match(r.lagen_niet_gedraaid, /met opzet uitgezet/);
     assert.equal(r.oordeel, 'PASS',
       'een aanroeper die alle lagen uitzet, heeft hetzelfde gezegd als `false`; dat is een keuze');

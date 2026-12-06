@@ -536,6 +536,26 @@ export async function draaiCyclus({
      journaalregel per stap. Zie de kop van `scripts/sync/invalidatie.mjs`.
      ====================================================================== */
   herbouwUitvoeren = false,
+  /* ==========================================================================
+     DE OPVOLGRONDE WERKELIJK LATEN AFGAAN — G-d9b84a50
+     --------------------------------------------------------------------------
+     DEZELFDE OPZET ALS `herbouwUitvoeren`: de standaard staat uit, de
+     productie-ingang (`cli.mjs cyclus`) zet hem aan. Met de vlag uit PLANT de
+     opvolglaag alleen — zij telt wat open staat en raakt geen dossier aan.
+
+     WAAROM DE STANDAARD UIT MOET STAAN, en dat is geen voorzichtigheid maar de
+     grens van §21 en §38: een opvolgactie die afgaat, wordt in het dossier
+     GEBOEKT en gaat daarna nooit meer af (regel B in opvolging.js). Een
+     acceptatierun die de opvolging stil laat afgaan, verbruikt dus eenmalige
+     commerciële momenten van echte dossiers. De rapportopslag staat bovendien
+     BUITEN de wegwerpwerkmap waarin elke toets draait.
+
+     `opvolgadapters` BLIJFT `null` TENZIJ EEN AANROEPER ANDERS ZEGT. Dan bouwt
+     de ronde zelf `maakGeisoleerdeOmgeving()` en gaat er niets naar buiten.
+     ====================================================================== */
+  opvolgingUitvoeren = false,
+  opvolgadapters = null,
+  opvolgOntvangerBron = null,
   slotHoudbaarheidMs = SLOT.houdbaarheid_ms,
   log = () => {},
 } = {}) {
@@ -1014,6 +1034,15 @@ export async function draaiCyclus({
            de repositoriewortel bijwerken — en dus niet twee schakelaars die
            uiteen kunnen lopen. */
         geografieSchrijven: herbouwUitvoeren,
+        /* DE OPVOLGRONDE HEEFT EEN EIGEN VLAG EN LEENT DIE VAN DE HERBOUW NIET
+           — G-d9b84a50. `herbouwUitvoeren` gaat over afgeleide BESTANDEN in de
+           repositoriewortel; dit gaat over commerciële acties die afgaan en in
+           een dossier worden geboekt. Eén vlag voor beide zou betekenen dat wie
+           de afgeleide datasets wil bijwerken, ongemerkt ook de opvolging laat
+           afgaan. */
+        opvolgingUitvoeren,
+        opvolgadapters,
+        opvolgOntvangerBron,
         haken,
         log,
         cyclus: {
