@@ -57,6 +57,92 @@ function besteBewijs(lijst) {
 }
 
 /* ==========================================================================
+   HET FINANCIËLE OORDEEL — DE VIER UITKOMSTEN DIE NERGENS WERDEN TOEGEKEND
+   --------------------------------------------------------------------------
+   GEMETEN op 5 december 2026: `FINANCIEEL.RENDABEL`, `WAARSCHIJNLIJK`,
+   `MARGINAAL` en `NIET_RENDABEL` bestonden in `assen.mjs` en werden door
+   `financieleAs()` nooit toegekend — die kende uitsluitend GEEN_VERBRUIK,
+   GEEN_PRIJS en ONBEKEND. Vier van de zeven standen van een as die §11 en §41
+   als eigen as eisen, waren dus dood.
+
+   WAAROM ER GEEN STAFFEL NODIG IS, en dat was de grond waarop dit gat bleef
+   staan ("er is geen vastgestelde rendabiliteitsstaffel"). Een staffel zou een
+   nieuw besluit zijn: vanaf welke terugverdientijd heet iets rendabel? Dat
+   besluit wordt hier NIET genomen. In plaats daarvan oordeelt deze functie met
+   de twee grootheden die de rekenkern al oplevert en met de aanname die daar
+   al is vastgesteld:
+
+     de NETTO CONTANTE WAARDE  rekent de disconteringsvoet al mee. Is zij
+                               positief, dan is de investering rendabel BIJ DIE
+                               VOET — dat is geen drempel maar een rekenuitkomst.
+     de TERUGVERDIENTIJD       tegen de LEVENSDUUR waarmee de kern rekent
+                               (`AANNAMES.levensduurJaar`). Wordt de investering
+                               niet terugverdiend binnen de levensduur van de
+                               installatie, dan is zij niet rendabel — ook dat
+                               is geen drempel maar een vergelijking.
+
+   DAARTUSSEN LIGGEN DE TWEE MIDDENSTANDEN, en zij zijn niet hetzelfde:
+
+     MARGINAAL      de investering komt binnen de levensduur terug, maar de
+                    netto contante waarde is niet positief: bij de gekozen
+                    disconteringsvoet levert zij niets op.
+     WAARSCHIJNLIJK de terugverdientijd past binnen de levensduur en er is GEEN
+                    netto contante waarde berekend. Dan is er een gunstig
+                    signaal en geen oordeel — en dat is precies wat dit woord
+                    zegt.
+
+   DRIETALLIG. Zonder terugverdientijd geeft deze functie `null` en niet een
+   stand: dan is er niets gemeten en houdt de as de stand die zij zonder dit
+   oordeel had.
+   ========================================================================== */
+export function financieelOordeel({
+  terugverdientijdJaar = null, nettoContanteWaarde = null, levensduurJaar = null,
+} = {}) {
+  const tvt = Number(terugverdientijdJaar);
+  const levensduur = Number(levensduurJaar);
+  if (!Number.isFinite(tvt) || tvt <= 0) return null;
+  if (!Number.isFinite(levensduur) || levensduur <= 0) return null;
+
+  /* `Number(null)` IS NUL EN NIET NaN, en dat is hier een gemeten val: met
+     `Number.isFinite(Number(null))` las een niet-berekende netto contante
+     waarde als nul, en nul is niet positief — dus kwam een oplossing op
+     MARGINAAL terecht terwijl er niets was berekend. Het verschil tussen
+     "de NCW is niet positief" en "er is geen NCW" is precies het verschil
+     tussen MARGINAAL en WAARSCHIJNLIJK. */
+  const heeftNcw = nettoContanteWaarde !== null && nettoContanteWaarde !== undefined
+    && nettoContanteWaarde !== '' && Number.isFinite(Number(nettoContanteWaarde));
+  const ncw = heeftNcw ? Number(nettoContanteWaarde) : null;
+
+  if (tvt > levensduur) {
+    return {
+      status: FINANCIEEL.NIET_RENDABEL,
+      waarom: `de terugverdientijd is ${tvt} jaar en de levensduur waarmee wij rekenen is `
+        + `${levensduur} jaar; de investering komt binnen die levensduur niet terug`,
+    };
+  }
+  if (heeftNcw && ncw > 0) {
+    return {
+      status: FINANCIEEL.RENDABEL,
+      waarom: `de netto contante waarde is positief (${Math.round(ncw)} euro) en de terugverdientijd `
+        + `van ${tvt} jaar past binnen de levensduur van ${levensduur} jaar`,
+    };
+  }
+  if (heeftNcw) {
+    return {
+      status: FINANCIEEL.MARGINAAL,
+      waarom: `de investering komt in ${tvt} jaar terug, binnen de levensduur van ${levensduur} jaar, `
+        + `maar de netto contante waarde is niet positief (${Math.round(ncw)} euro): bij de gekozen `
+        + 'disconteringsvoet levert zij niets op',
+    };
+  }
+  return {
+    status: FINANCIEEL.WAARSCHIJNLIJK,
+    waarom: `de terugverdientijd van ${tvt} jaar past binnen de levensduur van ${levensduur} jaar. `
+      + 'Er is geen netto contante waarde berekend, dus is dit een gunstig signaal en nog geen oordeel',
+  };
+}
+
+/* ==========================================================================
    DE FINANCIËLE AS
    --------------------------------------------------------------------------
    Zolang de prijsstaffel ontbreekt, is deze as voor elke oplossing hetzelfde.
@@ -64,8 +150,23 @@ function besteBewijs(lijst) {
    verschil commercieel telt: GEEN_PRIJS is een blokkade bij Vibe Energy,
    GEEN_VERBRUIK is een blokkade bij de klant. De eerste lost de directie op,
    de tweede lost een jaarnota op.
+
+   EN ZODRA ER VOOR DEZE OPLOSSING IS GEREKEND, geldt het oordeel hierboven.
+   `rendement` is per OPLOSSINGSSLEUTEL en komt van de aanroeper die de
+   businesscase heeft; deze module rekent niets uit. Staat er voor deze
+   oplossing niets, dan verandert er niets — de twee lege standen blijven wat
+   zij waren.
    ========================================================================== */
-function financieleAs(regel, sig, prijzenBeschikbaar) {
+function financieleAs(regel, sig, prijzenBeschikbaar, rendement = null) {
+  /* HET GEREKENDE OORDEEL GAAT VOOR, en wel vóór de verbruikspoort: wie een
+     terugverdientijd heeft, heeft per definitie een verbruik gehad om haar uit
+     te rekenen. Zou deze tak eronder staan, dan zou een doorgerekende
+     oplossing nog steeds GEEN_VERBRUIK melden. */
+  const gerekend = rendement?.[regel.sleutel] || null;
+  if (gerekend) {
+    const oordeel = financieelOordeel(gerekend);
+    if (oordeel) return oordeel;
+  }
   /* EEN JAARVERBRUIK VAN NUL IS GEEN VERBRUIK — en dat is met een toets
      gemeten en niet bedacht. `niveaus.valideer()` keurt een getal buiten zijn
      bandbreedte met opzet GOED en markeert het alleen (een logistiek centrum
@@ -230,7 +331,10 @@ function waaromTekst({ klasse, uitgesloten, aangetoond, plausibel, regel }) {
 /**
  * @param {object} feiten  het feitenobject van de engine
  * @param {object} ctx     { vastgoedtype, rol, entiteit, collectief, intentie }
- * @param {object} opties  { prijzenBeschikbaar }
+ * @param {object} opties  { prijzenBeschikbaar, rendement }
+ *   `rendement` is per oplossingssleutel `{terugverdientijdJaar,
+ *   nettoContanteWaarde, levensduurJaar}` — de uitkomst van een doorrekening
+ *   die de AANROEPER heeft gemaakt. Deze module rekent niets.
  */
 export function kansenmatrix(feiten, ctx = {}, opties = {}) {
   if (!feiten || typeof feiten !== 'object') {
@@ -242,6 +346,8 @@ export function kansenmatrix(feiten, ctx = {}, opties = {}) {
      nodig, dus hier komen de twee lijsten samen. */
   const sig = verzamelSignalen(feiten, ctx, niveau2signalen(feiten, ctx));
   const prijzenBeschikbaar = Boolean(opties.prijzenBeschikbaar);
+  const rendement = opties.rendement && typeof opties.rendement === 'object' && !Array.isArray(opties.rendement)
+    ? opties.rendement : null;
 
   const kansen = REGELS.map((regel) => {
     const uitgesloten = treffers(regel.sluitUit, sig);
@@ -250,7 +356,7 @@ export function kansenmatrix(feiten, ctx = {}, opties = {}) {
 
     const tech = regel.technisch(sig);
     const coll = regel.collectief(sig, ctx);
-    const fin = financieleAs(regel, sig, prijzenBeschikbaar);
+    const fin = financieleAs(regel, sig, prijzenBeschikbaar, rendement);
     const urg = urgentieAs(regel, sig);
 
     const bewijs = besteBewijs([...aangetoond, ...plausibel, ...uitgesloten]);

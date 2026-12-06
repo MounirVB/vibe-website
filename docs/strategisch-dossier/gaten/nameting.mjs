@@ -365,47 +365,64 @@ export const NAMETING = {
       patroon: 'opslagbackup|ops/backup|rollback-git|herstel-opslaglaag',
     },
   },
+  /* ══════════════════════════════════════════════════════════════════════════
+     GEDICHT IN DE RAPPORTRONDE VAN 5 DECEMBER 2026
+     --------------------------------------------------------------------------
+     Deze twee stonden hier op GAT_STAAT_NOG met een sonde die het gebrek mat.
+     Het gebrek is in het pakket `rapport` weggewerkt, dus meten die sondes nu
+     `false` — en een sonde die zijn eigen regel tegenspreekt, hoort niet te
+     blijven staan: `controleer()` in verantwoording.mjs maakt daar terecht rood
+     op. Hun uitkomst gaat naar GEDICHT_IN_DIT_PAKKET en hun sonde meet de
+     REPARATIE. De volledige grond, met de tegenproef en beide uitslagen, staat
+     in `reconciliatie.mjs`; die laag gaat hier bovendien voor.
+     ══════════════════════════════════════════════════════════════════════════ */
   'G-634882c2': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'rapportkwaliteit',
-    grond: 'tien van de twintig onderwerpen van §8 niveau 3 worden niet gedimensioneerd of gewaardeerd. '
-      + 'Nagemeten op 5 december 2026, en de grond is op twee punten BIJGESTELD omdat er werk is '
-      + 'gedaan: vier van de tien (klimaat, carport, flexibiliteit, collectief) staan nu expliciet in '
-      + '`OPLOSSINGEN_ZONDER_REKENPAD` met de prijspost die ervoor nodig is, en verdwijnen dus niet '
-      + 'meer stil — die helft wacht op de prijsstaffel en daarmee op G-fa3833fe. Laadpleinontwerp en '
-      + 'dynamische load balancing hebben nog geen enkel pad in de rekenlaag',
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    toets: 'scripts/rapport/test/businesscase.test.mjs',
+    grond: 'tien van de twintig onderwerpen van §8 niveau 3 werden niet gedimensioneerd of '
+      + 'gewaardeerd. Nagemeten op 5 december 2026 waren dat er negen; na de rapportronde van '
+      + 'dezelfde dag VIER. Twee reparaties, beide zonder nieuwe prijs: `investeringsindicatie()` '
+      + 'geeft haar al berekende bedragen terug per §8-onderwerp (`per_onderwerp`), waardoor PV, '
+      + 'batterij, Laadpleinontwerp, EMS en — via de vermogensbesparing — Peak shaving van '
+      + 'GEDIMENSIONEERD naar GEWAARDEERD gaan; en `dimensioneerLaadbalancering()` rekent het '
+      + 'gelijktijdige laadvermogen tegen het gecontracteerde transportvermogen, waarmee Dynamische '
+      + 'load balancing van ONTBREEKT naar GEDIMENSIONEERD gaat. Wat overblijft — klimaat, carport, '
+      + 'flexibiliteit — wacht op een prijspost en staat in `OPLOSSINGEN_ZONDER_REKENPAD` met de '
+      + 'post die ervoor nodig is',
     sonde: {
-      soort: 'AFWEZIG_IN_CODE',
-      pad: 'scripts/rapport/financieel.mjs',
-      patroon: 'load.?balancing|laadpleinontwerp',
+      soort: 'CODE_STRIKT',
+      pad: 'scripts/rapport/businesscase.mjs',
+      patroon: 'export function dimensioneerLaadbalancering',
     },
   },
   'G-e24bb945': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'rapportkwaliteit',
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
     /* UIT DE RONDE-3-SET EN NIET UIT RONDE 1 OF 2. Deze regel stond al in
        `verantwoording.mjs`, met de grond uit de terugmelding van ronde 3 en
        zonder sonde. Dat is een andere grond dan "de ronde heeft niets
        teruggemeld", en daarom staat zij hier. */
     keten: 'RONDE3',
-    /* DEZE REGEL STOND AL IN `verantwoording.mjs`, ZONDER SONDE. Daarmee was
-       haar grondsoort TERUGMELDKETEN: de tekst van ronde 3, niet nagemeten.
-       Hij staat hier omdat de nameting hem een meting geeft — en omdat de
-       FORMULERING van het gat inmiddels onwaar is geworden terwijl de grond
-       het niet is: het register zegt dat de vier uitkomsten "nergens in de
-       repository" voorkomen, en dat is niet meer zo. Zij staan in
-       `kansen/assen.mjs`. Wat er niet is, is de TOEKENNING. */
-    grond: 'de vier uitkomsten van de financiële as worden nergens toegekend. Nagemeten op 5 december '
-      + '2026: `FINANCIEEL.RENDABEL`, `WAARSCHIJNLIJK`, `MARGINAAL` en `NIET_RENDABEL` bestaan wél — '
-      + 'in `scripts/rapport/kansen/assen.mjs` — maar `financieleAs()` in `kansen/matrix.mjs` kent '
-      + 'uitsluitend GEEN_VERBRUIK, GEEN_PRIJS en ONBEKEND toe. Er is geen vastgestelde '
-      + 'rendabiliteitsstaffel om de andere vier aan te hangen',
+    toets: 'scripts/rapport/kansen/test/niveau2-naad.test.mjs',
+    /* DE FORMULERING VAN HET GAT WAS AL ÉÉN KEER ONWAAR GEWORDEN terwijl de
+       grond het niet was: het register zei dat de vier uitkomsten "nergens in
+       de repository" voorkwamen, en zij stonden in `kansen/assen.mjs`. Wat er
+       niet was, was de TOEKENNING. Die is er nu. */
+    grond: 'de vier uitkomsten van de financiële as worden toegekend. Nagemeten op 5 december 2026 '
+      + 'kende `financieleAs()` uitsluitend GEEN_VERBRUIK, GEEN_PRIJS en ONBEKEND toe; sinds de '
+      + 'rapportronde van dezelfde dag kent `financieelOordeel()` in `kansen/matrix.mjs` '
+      + 'FINANCIEEL.RENDABEL, WAARSCHIJNLIJK, MARGINAAL en NIET_RENDABEL toe. De grond waarop dit '
+      + 'gat bleef staan — "er is geen vastgestelde rendabiliteitsstaffel om de andere vier aan te '
+      + 'hangen" — is daarmee vervallen EN NIET OMZEILD: er komt geen staffel bij. Het oordeel rust '
+      + 'op de netto contante waarde (die de disconteringsvoet al meerekent) en op de '
+      + 'terugverdientijd tegen `AANNAMES.levensduurJaar`, twee grootheden die de rekenkern al '
+      + 'oplevert. `businesscase()` is de productieaanroeper: het oordeel over het pakket staat in '
+      + 'de uitkomst, met een marginaal oordeel per oplossing die een scenario isoleert',
     sonde: {
-      soort: 'AFWEZIG_IN_CODE',
+      soort: 'CODE_STRIKT',
       pad: 'scripts/rapport/kansen/matrix.mjs',
-      patroon: 'FINANCIEEL\\.RENDABEL|FINANCIEEL\\.MARGINAAL',
+      patroon: 'FINANCIEEL\\.RENDABEL',
     },
   },
 

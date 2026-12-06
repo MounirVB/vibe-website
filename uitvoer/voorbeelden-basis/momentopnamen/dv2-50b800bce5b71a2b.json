@@ -1,0 +1,685 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "kantoorpand",
+      "straat": "Vijzelstraat",
+      "huisnummer": 68,
+      "plaats": "Amsterdam",
+      "rol": "ondernemer",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "adres": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vbo_id": "0363010012103776",
+        "nummeraanduiding_id": "0363200012105372",
+        "gemeentecode": "0363",
+        "gemeentenaam": "Amsterdam",
+        "provincienaam": "Noord-Holland",
+        "postcode": "1017HL",
+        "straat": "Vijzelstraat",
+        "huisnummer": 68,
+        "woonplaats": "Amsterdam",
+        "coordinaat": "POINT(4.89189408 52.36310111)",
+        "adressen_met_dit_huisnummer": 1,
+        "kandidaten": []
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK Locatieserver",
+      "bron_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Vijzelstraat%2068%20Amsterdam&fq=type:adres&rows=20&fl=type,weergavenaam,gemeentecode,gemeentenaam,provincienaam,adresseerbaarobject_id,nummeraanduiding_id,pandid,centroide_ll,postcode,huisnummer,huisletter,huisnummertoevoeging,straatnaam,woonplaatsnaam&wt=json",
+      "matchkwaliteit": "A",
+      "waarom": "één passende treffer in gemeente Amsterdam (de geocoder meldde 629821 treffers in totaal; 20 beoordeeld)",
+      "reden": null,
+      "conflict": [],
+      "voorbehouden": [],
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": false,
+        "publiek": false,
+        "licentie": "GEEN licentieverklaring gevonden. Uitsluitend als resolver gebruiken; de getoonde gegevens komen uit de BAG."
+      }
+    },
+    "gemeente": {
+      "gemeentecode": "0363",
+      "naam": "Amsterdam",
+      "naam_officieel": "Amsterdam",
+      "slug": "amsterdam",
+      "slug_afwijkt_reden": null,
+      "aliassen": [],
+      "provinciecode": "PV27",
+      "provincie": "Noord-Holland",
+      "provincie_slug": "noord-holland",
+      "centroide": {
+        "lon": 4.91978668,
+        "lat": 52.36648685
+      }
+    },
+    "gemeenteNaamGelicentieerd": true,
+    "geoBron": {
+      "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+      "endpoint": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+      "ophaaldatum": "2026-11-29",
+      "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0"
+    },
+    "verblijfsobject": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "0363010012103776",
+        "pand_id": "0363100012165685",
+        "oppervlakte_m2": 11505,
+        "gebruiksdoel": "kantoorfunctie",
+        "status": "Verblijfsobject in gebruik",
+        "pandstatus": "Pand in gebruik",
+        "bouwjaar": 1973,
+        "adresregel": "Vijzelstraat 68, 1017HL Amsterdam",
+        "postcode": "1017HL",
+        "woonplaats": "Amsterdam"
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0363010012103776%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "pand": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "0363100012165685",
+        "bouwjaar": 1973,
+        "status": "Pand in gebruik",
+        "gebruiksdoel": "kantoorfunctie,overige gebruiksfunctie",
+        "oppervlakte_min": 7,
+        "oppervlakte_max": 11505,
+        "aantal_verblijfsobjecten": 14
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK BAG WFS (bag:pand)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0363100012165685%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "dak": {
+      "status": "GEMETEN",
+      "waarde": {
+        "collectieversie": "2.0",
+        "opp_dak_plat_m2": 4136.45,
+        "opp_dak_schuin_m2": 542.21,
+        "opp_dak_totaal_m2": 4678.7,
+        "dak_type": "slanted",
+        "bouwlagen": null,
+        "hoogte_boven_maaiveld_m": 27.4,
+        "hoogte_dak_nap_m": 28.4,
+        "opp_grondvlak_m2": 3867.8,
+        "glasdak": false,
+        "kas": false,
+        "extrusie": "standard",
+        "doosdeksel": false,
+        "kwaliteit_ok": true,
+        "nodata_hoogte": false,
+        "bouwjaar": 1973
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "3DBAG",
+      "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0363100012165685",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC BY 4.0",
+        "credit": "© 3DBAG door tudelft3d en 3DGI",
+        "credit_print": "© 3DBAG door tudelft3d en 3DGI — 3dbag.nl. Gegevens bewerkt door Vibe Energy."
+      },
+      "voorbehoud": "Het dakoppervlak komt uit een landelijk 3D-model en is geen opmeting. Het attribuut voor plat dak kan afwijken van de gemodelleerde dakvlakken. Een dakoppervlak zegt niets over de technische geschiktheid voor zonnepanelen: dakconstructie, obstakels, schaduw en de aansluiting bepalen dat."
+    },
+    "opbrengst": {
+      "status": "GEMETEN",
+      "waarde": {
+        "kwh_per_kwp_per_jaar": 942,
+        "aannames": {
+          "hellingshoek_graden": 12,
+          "azimut_graden": 0,
+          "systeemverlies_procent": 14,
+          "modelversie": "PVGIS-SARAH3",
+          "jaren": "2005–2023"
+        },
+        "modelversie": "PVGIS-SARAH3"
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PVGIS (JRC, Europese Commissie)",
+      "bron_url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=52.36310111&lon=4.89189408&peakpower=1&loss=14&angle=12&aspect=0&outputformat=json",
+      "herkomst": "INDICATIEVE_SCHATTING",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "EC-hergebruiksbesluit 2011/833/EU, CC BY 4.0 — met voorbehoud: geen licentietekst op de bron zelf",
+        "credit": "Eigen berekening van Vibe Energy op basis van PVGIS (JRC, Europese Commissie)",
+        "voorwaarde": "uitsluitend als eigen berekening presenteren, nooit als herpublicatie van de stralingsreeks"
+      },
+      "voorbehoud": "Een indicatie bij de genoemde aannames. Een andere hellingshoek of oriëntatie verandert de uitkomst met tientallen procenten; dit is geen opbrengstgarantie en geen dimensionering."
+    },
+    "netbeheerder": {
+      "status": "GEMETEN",
+      "waarde": {
+        "netbeheerder": "Liander",
+        "zekerheid": "EENDUIDIG",
+        "aandeel_grootste": 100,
+        "verdeling": [
+          {
+            "label": "Liander",
+            "aandeel": 100
+          }
+        ],
+        "alternatieven": []
+      },
+      "opgehaald": null,
+      "bron": "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+      "bron_url": null,
+      "herkomst": "AFGELEID",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).",
+        "credit": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+      },
+      "voorbehoud": "De netbeheerder is per gemeente bepaald. Een gemeente kan door meer dan één netbeheerder worden bediend; controleer uw eigen aansluiting voordat u een aanvraag doet."
+    },
+    "projecten": {
+      "status": "GEMETEN",
+      "waarde": {
+        "niveau": "gemeente",
+        "projecten": [
+          {
+            "slug": "project-hedin-amsterdam",
+            "titel": "Hedin Amsterdam",
+            "kop": "Groeien binnen 215 kW.",
+            "plaats": "Amsterdam",
+            "sector": "Automotive",
+            "sectorFilter": "automotive",
+            "opgeleverd": "Maart 2026",
+            "beeld": "assets/projects/hedin-amsterdam",
+            "beeldAlt": "Vestiging van Hedin Automotive in Amsterdam",
+            "lead": "Een nieuwbouwlocatie die niet binnen de beschikbare netcapaciteit te realiseren was. Met opslag en sturing kwam er alsnog ruimte voor grootschalig laden.",
+            "uitdaging": "Bij Hedin Amsterdam was de beperkte netaansluiting van 215 kW een rem op de groei. Het gebouw verbruikte gemiddeld 160 tot 170 kWh per uur en bereikte bij piekbelasting de maximale capaciteit, waarna uitval ontstond. Netverzwaring was alleen op de lange termijn mogelijk.",
+            "aanpak": "Met een geïntegreerde oplossing van zonnepanelen, 460 kWh batterijopslag en slimme energiesturing is het vraagstuk lokaal opgelost. Binnen de bestaande aansluiting van 215 kW ontstond ruimte voor grootschalig laden, eigen opwek en reservecapaciteit, zonder netverzwaring.",
+            "resultaat": "Hedin Amsterdam heeft extra capaciteit en kan gecontroleerd groeien zonder afhankelijk te zijn van netuitbreiding. Het complete energiesysteem werd in vier weken gerealiseerd en is direct inzetbaar voor gebruikers en bedrijfswagens.",
+            "componenten": [
+              {
+                "icoon": "accu",
+                "titel": "460 kWh batterijopslag",
+                "tekst": "Vangt de piekbelasting op die eerder tot uitval leidde."
+              },
+              {
+                "icoon": "laadpaal",
+                "titel": "20 laadplekken",
+                "tekst": "Grootschalig laden voor gebruikers en bedrijfswagens."
+              },
+              {
+                "icoon": "zon",
+                "titel": "Zonnepanelen",
+                "tekst": "Eigen opwek op locatie, gekoppeld aan opslag en verbruik."
+              },
+              {
+                "icoon": "hub",
+                "titel": "Realtime sturing",
+                "tekst": "Slim netbeheer dat het verbruik binnen de aansluiting houdt."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "215 kW",
+                "label": "Bestaande netaansluiting",
+                "accent": true
+              },
+              {
+                "waarde": "460 kWh",
+                "label": "Batterijopslag"
+              },
+              {
+                "waarde": "20",
+                "label": "Laadplekken"
+              },
+              {
+                "waarde": "4 weken",
+                "label": "Realisatietijd"
+              }
+            ],
+            "voor": [
+              "De aansluiting van 215 kW was een knelpunt voor de nieuwbouw.",
+              "Bij piekbelasting werd de maximale capaciteit bereikt en ontstond uitval.",
+              "Netverzwaring was alleen op lange termijn mogelijk."
+            ],
+            "na": [
+              "Ruimte voor grootschalig laden binnen diezelfde 215 kW.",
+              "Eigen opwek en reservecapaciteit op locatie.",
+              "Gecontroleerd kunnen groeien zonder te wachten op het net."
+            ],
+            "gerelateerd": [
+              "project-hedin-alkmaar",
+              "project-ratio-16"
+            ],
+            "statement": "De nieuwbouw hoefde niet te wachten tot het net toe was."
+          }
+        ]
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "Eigen projectregister",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen gegevens"
+      }
+    },
+    "congestie": {
+      "status": "ONBEKEND",
+      "waarde": null,
+      "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+      "waarom": "er is nog geen capaciteitsvoorraad opgehaald. Draai `node scripts/sync/cli.mjs capaciteit-vernieuwen`; de rapportage haalt met opzet niet zelf op, want dat zou per rapportage zes bestanden bij de bron opvragen.",
+      "wat_dit_niet_betekent": "dit is GEEN uitspraak dat er in dit gebied geen congestie is. Er is niets gemeten."
+    },
+    "vestigingen": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vestigingen": 216360
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,Value&$top=1000&$count=true",
+      "opgehaald": "2026-10-10",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "bedrijfstakken": {
+      "status": "GEMETEN",
+      "waarde": {
+        "totaal_cbs": 216360,
+        "totaal_secties": 216375,
+        "afronding_verschil": 15,
+        "takken": [
+          {
+            "sbi": "403300",
+            "letter": "M",
+            "naam": "specialistische zakelijke diensten",
+            "vestigingen": 54560,
+            "aandeel_pct": 25.2,
+            "lq": 1.21,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "428100",
+            "letter": "R",
+            "naam": "cultuur, sport en recreatie",
+            "vestigingen": 23585,
+            "aandeel_pct": 10.9,
+            "lq": 1.96,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "354200",
+            "letter": "G",
+            "naam": "handel",
+            "vestigingen": 20175,
+            "aandeel_pct": 9.3,
+            "lq": 0.72,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "422400",
+            "letter": "Q",
+            "naam": "gezondheids- en welzijnszorg",
+            "vestigingen": 19200,
+            "aandeel_pct": 8.9,
+            "lq": 0.84,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "391600",
+            "letter": "J",
+            "naam": "informatie en communicatie",
+            "vestigingen": 18555,
+            "aandeel_pct": 8.6,
+            "lq": 1.63,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "419000",
+            "letter": "P",
+            "naam": "onderwijs",
+            "vestigingen": 13195,
+            "aandeel_pct": 6.1,
+            "lq": 1.04,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "410200",
+            "letter": "N",
+            "naam": "verhuur en overige zakelijke diensten",
+            "vestigingen": 12230,
+            "aandeel_pct": 5.7,
+            "lq": 1.05,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "389100",
+            "letter": "I",
+            "naam": "horeca",
+            "vestigingen": 11805,
+            "aandeel_pct": 5.5,
+            "lq": 1.58,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "350000",
+            "letter": "F",
+            "naam": "bouwnijverheid",
+            "vestigingen": 10715,
+            "aandeel_pct": 5,
+            "lq": 0.47,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "383100",
+            "letter": "H",
+            "naam": "vervoer en opslag",
+            "vestigingen": 9445,
+            "aandeel_pct": 4.4,
+            "lq": 1.55,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "435500",
+            "letter": "S",
+            "naam": "overige dienstverlening",
+            "vestigingen": 8380,
+            "aandeel_pct": 3.9,
+            "lq": 0.72,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "396300",
+            "letter": "K",
+            "naam": "financiële dienstverlening",
+            "vestigingen": 5645,
+            "aandeel_pct": 2.6,
+            "lq": 0.93,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "307500",
+            "letter": "C",
+            "naam": "industrie",
+            "vestigingen": 4170,
+            "aandeel_pct": 1.9,
+            "lq": 0.55,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "402000",
+            "letter": "L",
+            "naam": "verhuur en handel van onroerend goed",
+            "vestigingen": 3915,
+            "aandeel_pct": 1.8,
+            "lq": 1.07,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "301000",
+            "letter": "A",
+            "naam": "landbouw, bosbouw en visserij",
+            "vestigingen": 245,
+            "aandeel_pct": 0.1,
+            "lq": 0.04,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "417400",
+            "letter": "O",
+            "naam": "openbaar bestuur en overheidsdiensten",
+            "vestigingen": 190,
+            "aandeel_pct": 0.1,
+            "lq": 0.6,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "348000",
+            "letter": "E",
+            "naam": "waterbedrijven en afvalbeheer",
+            "vestigingen": 170,
+            "aandeel_pct": 0.1,
+            "lq": 0.65,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "346600",
+            "letter": "D",
+            "naam": "energievoorziening",
+            "vestigingen": 160,
+            "aandeel_pct": 0.1,
+            "lq": 0.78,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "305700",
+            "letter": "B",
+            "naam": "delfstoffenwinning",
+            "vestigingen": 20,
+            "aandeel_pct": 0,
+            "lq": 0.4,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440900",
+            "letter": "U",
+            "naam": "extraterritoriale organisaties",
+            "vestigingen": 10,
+            "aandeel_pct": 0,
+            "lq": 1.01,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440000",
+            "letter": "T",
+            "naam": "huishoudens",
+            "vestigingen": 5,
+            "aandeel_pct": 0,
+            "lq": 12.07,
+            "lq_publiceerbaar": false
+          }
+        ],
+        "periode": "2026JJ00"
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&$top=1000&$skip=0&$count=true",
+      "opgehaald": "2026-10-12",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "_geweigerd": [
+      {
+        "bron": "Capaciteitskaart Netbeheer Nederland",
+        "reden": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "veld": "congestiestatus"
+      },
+      {
+        "bron": "EP-Online",
+        "reden": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+        "veld": "energielabel"
+      }
+    ],
+    "_bronhashes": {
+      "data/geo/gemeenten.json": "8ebd12ccdf81",
+      "data/geo/bron.json": "1a45e674233a",
+      "data/bewijs/netbeheerders.json": "bf0effcd665c",
+      "data/bewijs/projecten-geo.json": "53e501755bec",
+      "data/bewijs/vestigingen.json": "80cdd51c4ec0",
+      "data/bewijs/bedrijfstakken.json": "955de24da2eb",
+      "data/geo/bestuurlijke-gebieden.json": "e50544434670",
+      "scripts/projecten.json": "69c930bd5e1e"
+    },
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "kantoorpand",
+      "entiteit": "pand",
+      "collectief": false,
+      "rol": "ondernemer",
+      "panden": [
+        {
+          "pand_id": "0363100012165685",
+          "via": "pand",
+          "eigen_verblijfsobjecten": 1
+        }
+      ],
+      "dak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "panden": [
+          "0363100012165685"
+        ],
+        "dubbel_overgeslagen": 1,
+        "aantal_verblijfsobjecten": 14,
+        "genegeerd": {
+          "zoektreffers": 1,
+          "waarom": "een telling van zoektreffers is geen telling van verblijfsobjecten in een pand. Gemeten op Utrechtseweg 310 Arnhem: 20 treffers, terwijl het gevonden pand één verblijfsobject heeft. De complexvraag wordt uitsluitend op bag:pand beantwoord."
+        },
+        "waarom": "het dak hoort bij het pand, en deze rapportage gaat over dat pand. Het pand telt 14 verblijfsobjecten; dat verandert niets aan de dakvraag, want het dak is van het pand en niet van een eenheid."
+      },
+      "oppervlak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "basis": "pand_per_eenheid",
+        "m2": null,
+        "m2_min": 7,
+        "m2_max": 11505,
+        "waarom": "de Basisregistratie geeft hier een oppervlakteband per eenheid en geen pandtotaal. Wij tellen die band niet op tot één getal en rekenen het oppervlak van één eenheid niet aan het hele pand toe."
+      },
+      "potentieel": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "waarom": "het dakpotentieel hoort bij het pand waar deze rapportage over gaat.",
+        "panden": [
+          "0363100012165685"
+        ],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": {
+          "nodig": true,
+          "rol": "ondernemer",
+          "beschikt_over_dak": false,
+          "stap": "U beslist als ondernemer over uw eigen installaties en uw eigen aansluiting, en niet over het dak. Het potentieel staat hier om het gesprek te openen; het besluit vraagt de eigenaar."
+        }
+      }
+    },
+    "_generatiedatum": "2026-12-05"
+  },
+  "aanvraag": {
+    "vastgoedtype": "kantoorpand",
+    "straat": "Vijzelstraat",
+    "huisnummer": 68,
+    "plaats": "Amsterdam",
+    "rol": "ondernemer",
+    "synthetisch": true
+  },
+  "gemeten": {
+    "samenvatting": 229.54,
+    "samenvatting#0": 37.25,
+    "samenvatting#1": 45.71,
+    "samenvatting#2": 86.5,
+    "samenvatting#2@0": 9.86,
+    "samenvatting#2@1": 15.06,
+    "samenvatting#2@2": 15.06,
+    "samenvatting#2@3": 14.92,
+    "samenvatting#2@voet": 4.64,
+    "samenvatting#3": 46.71,
+    "dak": 185.65,
+    "dak#0": 75.96,
+    "dak#1": 58.1,
+    "dak#2": 30.12,
+    "dak#3": 8.1,
+    "kansen": 397.93,
+    "kansen#0": 113.47,
+    "kansen#1": 201.69,
+    "kansen#1@0": 15.06,
+    "kansen#1@1": 20.25,
+    "kansen#1@2": 15.06,
+    "kansen#1@3": 15.06,
+    "kansen#1@4": 20.25,
+    "kansen#1@5": 15.06,
+    "kansen#1@6": 25.45,
+    "kansen#1@7": 15.06,
+    "kansen#1@8": 14.92,
+    "kansen#1@voet": 18.57,
+    "kansen#2": 69.39,
+    "kansen#2@0": 18.64,
+    "kansen#2@1": 18.64,
+    "kansen#2@2": 18.38,
+    "infrastructuur": 193.68,
+    "infrastructuur#0": 83.69,
+    "infrastructuur#0@0": 9.86,
+    "infrastructuur#0@1": 9.73,
+    "infrastructuur#0@voet": 37.14,
+    "infrastructuur#1": 56.1,
+    "infrastructuur#2": 40.51,
+    "initiatieven": 74.38,
+    "initiatieven#0": 61.01,
+    "initiatieven#0@0": 20.12,
+    "initiatieven#0@voet": 13.93,
+    "praktijkcases": 52.96,
+    "praktijkcases#0": 39.59,
+    "vervolgstappen": 179.54,
+    "vervolgstappen#0": 72.18,
+    "vervolgstappen#1": 93.99,
+    "vervolgstappen#1@0": 33.4,
+    "vervolgstappen#1@1": 23.56,
+    "vervolgstappen#1@2": 23.3,
+    "_contact": 64.53,
+    "_contact#0": 51.16,
+    "_reproductie": 53.89,
+    "_reproductie#0": 40.51,
+    "_bronnen": 353.55,
+    "_bronnen#0": 220.39,
+    "_bronnen#0@0": 20.25,
+    "_bronnen#0@1": 15.06,
+    "_bronnen#0@2": 9.86,
+    "_bronnen#0@3": 15.06,
+    "_bronnen#0@4": 15.06,
+    "_bronnen#0@5": 18.59,
+    "_bronnen#0@6": 27.88,
+    "_bronnen#0@7": 30.65,
+    "_bronnen#0@8": 15.06,
+    "_bronnen#0@9": 15.06,
+    "_bronnen#0@10": 14.92,
+    "_bronnen#1": 119.78,
+    "_bronnen#1@0": 8.5,
+    "_bronnen#1@1": 13,
+    "_bronnen#1@2": 8.5,
+    "_bronnen#1@3": 13,
+    "_bronnen#1@4": 8.5,
+    "_bronnen#1@5": 8.5,
+    "_bronnen#1@6": 13,
+    "_bronnen#1@7": 8.5,
+    "_bronnen#1@8": 8.24,
+    "_bronnen#1@voet": 9.29,
+    "_grenzen": 78.87,
+    "_grenzen#0": 65.5,
+    "_grenzen#0@0": 18.64,
+    "_grenzen#0@1": 23.56,
+    "_grenzen#0@2": 23.3
+  },
+  "generatiedatum": "2026-12-05"
+}

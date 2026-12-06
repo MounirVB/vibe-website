@@ -48,6 +48,11 @@ import { bereken, vandaag } from './financieel.mjs';
 import { HERKOMSTKLASSE, PRIJSSTATUS } from './contracten.mjs';
 import { stand as niveaustand, NIVEAU, ALLE_GEGEVENS, ONTSLUIT } from './niveaus.mjs';
 import { collectieveRekeninvoer } from './collectief.mjs';
+/* HET FINANCIËLE OORDEEL KOMT UIT DE AS WAAR HET HOORT en wordt hier niet
+   nagebouwd. `kansen/matrix.mjs` bezit de as `FINANCIEEL`; deze module bezit de
+   getallen. Een tweede oordeelsfunctie hier zou binnen één wijziging uiteen
+   lopen met de as die het rapport afdrukt. */
+import { financieelOordeel } from './kansen/matrix.mjs';
 /* DE PV-DIMENSIONERING REKENT NIET MEER ZELF. Zij had een eigen
    `bruikbaarDeel` en `kwpPerM2`, las het dakoppervlak uit de GEDRUKTE TEKST
    van blad 4 terug en rekende daar opnieuw mee. Gevolg, gemeten: de offerte
@@ -236,6 +241,23 @@ export const SCENARIO_ASSEN = Object.freeze({
   batterij: Object.freeze({ waarden: [true, false], waarom: 'met of zonder de gedimensioneerde batterij' }),
   ems: Object.freeze({ waarden: [true, false], waarom: 'met of zonder energiemanagementsysteem' }),
   eigengebruiksdeel: Object.freeze({ min: 0.01, max: 1, waarom: 'het deel van de opwek dat zelf wordt gebruikt' }),
+});
+
+/* ============================================================================
+   WELKE SCENARIO-AS WELKE OPLOSSING ISOLEERT
+   ----------------------------------------------------------------------------
+   De kaart tussen `SCENARIO_ASSEN` hierboven en de oplossingssleutels van
+   `ONTSLUIT`. Zij staat hier op ÉÉN plaats, zodat een as die bijkomt niet aan
+   twee kanten hoeft te worden bijgeschreven.
+
+   `pv_deel` en `eigengebruiksdeel` staan er NIET in, en dat is de hele reden
+   dat dit een kaart is en geen afleiding uit de naam: die twee VERSCHUIVEN een
+   ingang en zetten geen oplossing uit. Het verschil met een half dak is de
+   helft van de zon, en dat is geen oordeel over zon.
+   ========================================================================== */
+export const OPLOSSING_PER_SCENARIOAS = Object.freeze({
+  batterij: ONTSLUIT.BATTERIJ,
+  ems: ONTSLUIT.EMS,
 });
 
 export const SCENARIOS_STANDAARD = Object.freeze([
@@ -851,6 +873,170 @@ export function dimensioneerLaden({ gegevens, laadplan = null }) {
 }
 
 /* ============================================================================
+   DYNAMISCHE LOAD BALANCING — HET ONDERWERP ZONDER ENKEL PAD
+   ----------------------------------------------------------------------------
+   §8 niveau 3 noemt "Dynamische load balancing" als eigen onderwerp. GEMETEN op
+   5 december 2026: in `businesscase.mjs` en `financieel.mjs` samen kwam het
+   woord nergens voor behalve in de melding van `onderwerpdekking()` die zei dat
+   het er niet was, en die melding stond op ONTBREEKT zodra er een laadplan was.
+   Negen van de twintig onderwerpen droegen geen waardering; dit was er een van.
+
+   WAT HIER WEL KAN WORDEN GEREKEND, EN WAT NIET. De DIMENSIONERING vraagt geen
+   prijs en geen nieuwe bron: het gelijktijdige laadvermogen volgt uit het
+   laadplan, de gemeten piek uit de kwartierdata en het gecontracteerde
+   transportvermogen uit de opgaaf van de klant. Die drie staan alle drie al in
+   deze module. Wat er boven het contract uitkomt, IS het vermogen dat gestuurd
+   moet worden — en dat is het antwoord op de vraag die een klant met een
+   laadplein als eerste stelt: past dit op mijn aansluiting?
+
+   DE WAARDERING kan hier NIET en dat staat erbij in plaats van weggelaten. Er
+   is geen post voor laadsturing in het prijsregister en er is geen vastgestelde
+   vergoeding voor vermeden verzwaring; een bedrag zou dus verzonnen zijn. Het
+   onderwerp komt daarmee op GEDIMENSIONEERD met de benodigde post, langs
+   dezelfde weg als `OPLOSSINGEN_ZONDER_REKENPAD` hieronder.
+
+   HET VERMOGEN PER STATIONSOORT WORDT UIT DE SLEUTEL GELEZEN en staat hier niet
+   als tabel. `ac_43kw_duo` is twee laadpunten van 43 kW op één station, dus
+   86 kW. Een tabel met vier getallen zou bij een vijfde soort — `ac_22kw_enkel`
+   bestaat in de markt — stil achterlopen en dan rekent deze functie met een
+   vermogen dat niemand heeft bijgewerkt. De sleutel IS de specificatie.
+   ========================================================================== */
+/** Het aansluitvermogen van één station van deze soort, uit de soortnaam. */
+export function stationsvermogenKw(soort) {
+  const m = /^ac_(\d+)kw_(enkel|duo)$/.exec(String(soort || ''));
+  if (!m) return null;
+  return Number(m[1]) * (m[2] === 'duo' ? 2 : 1);
+}
+
+export const POST_LAADSTURING = 'laadsturing_investering_per_locatie';
+
+export function dimensioneerLaadbalancering({ ladenuitkomst, piekuitkomst, gegevens = {} }) {
+  if (!ladenuitkomst?.ok) {
+    /* GEEN LAADPLAN IS GEEN GAT IN DIT ONDERWERP. Zonder plan is er geen
+       laadvermogen om te verdelen; de reden waarom er geen plan is, staat al in
+       `dimensies.laden` en hoort hier niet een tweede keer. */
+    return ladenuitkomst?.niet_van_toepassing
+      ? {
+        ok: false, oplossing: 'laadbalancering', niet_van_toepassing: true,
+        waarom: 'er is geen laadvraag en geen laadplan, dus er is geen laadvermogen om te verdelen',
+      }
+      : {
+        ok: false, oplossing: 'laadbalancering',
+        waarom: 'zonder laadplan is er geen gelijktijdig laadvermogen om tegen de aansluiting te '
+          + 'leggen; wat er aan stations komt, is een ontwerpkeuze',
+        ontbreekt: ladenuitkomst?.ontbreekt || ['een laadplan'],
+      };
+  }
+
+  /* Het gelijktijdige vermogen van het PLAN: elk station op zijn volle
+     aansluitvermogen. Dat is met opzet de bovengrens — load balancing bestaat
+     juist omdat die bovengrens niet gelijktijdig hoeft te worden geleverd. */
+  const onbekendeSoorten = [];
+  let planKw = 0;
+  for (const [soort, n] of Object.entries(ladenuitkomst.ac || {})) {
+    const kw = stationsvermogenKw(soort);
+    if (kw === null) { onbekendeSoorten.push(soort); continue; }
+    planKw += kw * n;
+  }
+  for (const d of ladenuitkomst.dc || []) planKw += d.vermogen_kw * d.aantal;
+  if (onbekendeSoorten.length) {
+    /* EEN SOORT WAARVAN HET VERMOGEN NIET UIT DE SLEUTEL TE LEZEN IS, MAG NIET
+       STIL OP NUL. Dan is het gelijktijdige vermogen te laag en leest 'dit past
+       op uw aansluiting' terwijl dat niet is gemeten. */
+    return {
+      ok: false, oplossing: 'laadbalancering',
+      waarom: `van ${onbekendeSoorten.join(', ')} is het aansluitvermogen niet uit de soortnaam te `
+        + 'lezen, dus is het gelijktijdige laadvermogen niet vast te stellen',
+      ontbreekt: [`het aansluitvermogen per station van ${onbekendeSoorten.join(', ')}`],
+    };
+  }
+
+  /* Wat er al staat, telt mee in de gelijktijdigheid: de aansluiting draagt
+     bestaande én nieuwe laadpunten. Een regel zonder vermogen_kw telt hier NIET
+     als nul mee maar wordt gemeld. */
+  const bestaandeRegels = Array.isArray(gegevens.laadinfrastructuur?.waarde)
+    ? gegevens.laadinfrastructuur.waarde : [];
+  let bestaandKw = 0;
+  let bestaandZonderVermogen = 0;
+  for (const r of bestaandeRegels) {
+    const kw = Number(r?.vermogen_kw);
+    const n = Number.isInteger(Number(r?.aantal)) && Number(r.aantal) > 0 ? Number(r.aantal) : 1;
+    if (!Number.isFinite(kw) || kw <= 0) { bestaandZonderVermogen += 1; continue; }
+    bestaandKw += kw * n;
+  }
+
+  const laadvermogenKw = Number((planKw + bestaandKw).toFixed(1));
+  const tv = piekuitkomst?.ok ? piekuitkomst.transportvermogen_kw : null;
+  const piekKw = piekuitkomst?.ok ? piekuitkomst.piek_kw : null;
+
+  const grond = [
+    `${planKw} kW gelijktijdig uit het laadplan (${ladenuitkomst.stations} station(s) op vol vermogen)`,
+    ...(bestaandKw ? [`${bestaandKw} kW uit de bestaande laadvoorzieningen, door u opgegeven`] : []),
+    ...(piekKw === null ? [] : [`${piekKw} kW gemeten piek van het pand`]),
+    ...(tv === null ? [] : [`${tv} kW gecontracteerd transportvermogen, door u opgegeven`]),
+  ];
+  const voorbehoud = 'Vol vermogen per station is een BOVENGRENS en geen voorspelling. Hoeveel er '
+    + 'werkelijk gelijktijdig wordt geladen, hangt af van het laadgedrag; dat is precies wat '
+    + 'dynamische sturing afvlakt. Of de aansluiting het toestaat, bepaalt de netberekening.'
+    + (bestaandZonderVermogen
+      ? ` ${bestaandZonderVermogen} opgegeven laadvoorziening(en) dragen geen vermogen_kw en zitten `
+        + 'dus NIET in het gelijktijdige vermogen hierboven.'
+      : '');
+
+  /* DRIETALLIG. Zonder gecontracteerd transportvermogen is er geen grens om
+     tegen te leggen, en dan is het te sturen vermogen NIET GEMETEN — niet nul.
+     Nul zou lezen als 'er hoeft niets gestuurd te worden'. */
+  if (tv === null) {
+    return {
+      ok: true, oplossing: 'laadbalancering',
+      laadvermogen_kw: laadvermogenKw,
+      bestaand_kw: bestaandKw,
+      plan_kw: planKw,
+      piek_kw: piekKw,
+      transportvermogen_kw: null,
+      te_sturen_kw: null,
+      past_op_aansluiting: null,
+      waarom_geen_grens: 'zonder gecontracteerd transportvermogen is er geen grens waartegen het '
+        + 'gelijktijdige laadvermogen te leggen is; hoeveel er gestuurd moet worden is daarmee NIET '
+        + 'GEMETEN en niet nul',
+      benodigde_post: `een post \`${POST_LAADSTURING}\` in het prijsregister, voor de waardering van `
+        + 'de sturing zelf',
+      grond, voorbehoud,
+      herkomst: HERKOMSTKLASSE.BEREKEND,
+    };
+  }
+
+  /* De gelijktijdige belasting van de aansluiting is de piek van het pand PLUS
+     het laadvermogen. Is de piek niet gemeten, dan is dit het laadvermogen
+     alleen — en dan is de uitkomst een ONDERgrens, wat erbij staat. */
+  const samenKw = Number(((piekKw || 0) + laadvermogenKw).toFixed(1));
+  const teSturen = Number(Math.max(0, samenKw - tv).toFixed(1));
+  return {
+    ok: true, oplossing: 'laadbalancering',
+    laadvermogen_kw: laadvermogenKw,
+    bestaand_kw: bestaandKw,
+    plan_kw: planKw,
+    piek_kw: piekKw,
+    transportvermogen_kw: tv,
+    gelijktijdig_kw: samenKw,
+    te_sturen_kw: teSturen,
+    past_op_aansluiting: teSturen === 0,
+    ondergrens: piekKw === null,
+    benodigde_post: `een post \`${POST_LAADSTURING}\` in het prijsregister, voor de waardering van `
+      + 'de sturing zelf',
+    grond: [
+      ...grond,
+      `${samenKw} kW gelijktijdig tegen ${tv} kW contract${piekKw === null ? ' (zonder gemeten piek: een ONDERGRENS)' : ''}`,
+      teSturen === 0
+        ? 'het plan blijft binnen het contract; dynamische sturing is dan een beheersmaatregel en geen voorwaarde'
+        : `${teSturen} kW moet dynamisch worden gestuurd, anders past dit laadplan niet op deze aansluiting`,
+    ],
+    voorbehoud,
+    herkomst: HERKOMSTKLASSE.BEREKEND,
+  };
+}
+
+/* ============================================================================
    DE VIER OPLOSSINGEN ZONDER REKENPAD — EXPLICIET IN PLAATS VAN STIL
    ----------------------------------------------------------------------------
    §8 niveau 3 noemt twintig onderwerpen. Vier daarvan hebben in de hele
@@ -1210,6 +1396,42 @@ function uitDimensie(dim, maat) {
   return { status: S.ONTBREEKT, waarom: dim?.waarom || 'niet gedimensioneerd', ontbreekt: dim?.ontbreekt || [] };
 }
 
+/* ============================================================================
+   DIMENSIE PLUS BEDRAG — WAAROM DEZE TWEEDE LEZING NODIG WAS
+   ----------------------------------------------------------------------------
+   §8 vraagt per onderwerp dimensionering ÉN waardering, en `uitDimensie()`
+   hierboven kan alleen het eerste zien: zij kijkt in `uit.dimensies`, en daar
+   staat geen geld. Het bedrag stond in `uit.financieel.investeringsindicatie`,
+   maar uitsluitend als TOTAAL over alle installatiedelen — dus kon geen enkel
+   installatieonderwerp GEWAARDEERD worden terwijl zijn bedrag een regel eerder
+   was uitgerekend. Gemeten op 5 december 2026: vier van de negen onderwerpen
+   zonder waardering waren PV, batterij, Laadpleinontwerp en EMS.
+
+   `investeringsindicatie()` draagt sinds dezelfde dag `per_onderwerp` — de
+   bedragen die zij al had, onder de onderwerpnaam van §8. Deze lezing voegt ze
+   samen: een maat uit de dimensie, een bedrag uit de investering.
+
+   DRIETALLIG IN DE PRAKTIJK. Is er een maat en geen bedrag, dan blijft de stand
+   GEDIMENSIONEERD met de reden waarom de investering niet toonbaar is. Een
+   bedrag van nul wordt niet als waardering gelezen: `per_onderwerp` bevat een
+   deel pas als er werkelijk een bedrag voor is geboekt.
+   ========================================================================== */
+function uitDimensieMetBedrag(dim, maat, onderwerp, investering) {
+  const basis = uitDimensie(dim, maat);
+  if (basis.status !== S.GEDIMENSIONEERD) return basis;
+  const bedrag = investering?.toonbaar ? investering.per_onderwerp?.[onderwerp] : null;
+  if (typeof bedrag !== 'number') {
+    return {
+      ...basis,
+      waarom: investering?.toonbaar
+        ? `er is een dimensionering en geen bedrag voor dit onderdeel in de investeringsindicatie`
+        : (investering?.waarom || 'er is geen investeringsindicatie'),
+      ontbreekt: investering?.ontbrekende_posten || basis.ontbreekt || [],
+    };
+  }
+  return { status: S.GEWAARDEERD, bewijs: `${basis.bewijs}, ${bedrag} euro investering` };
+}
+
 /**
  * De dekking van de twintig onderwerpen, GEMETEN aan een uitkomst.
  *
@@ -1218,39 +1440,78 @@ function uitDimensie(dim, maat) {
 export function onderwerpdekking(uit) {
   const d = uit.dimensies || {};
   const f = uit.financieel || {};
+  const inv = f.investeringsindicatie;
   const lees = {
-    'PV-dimensionering': () => uitDimensie(d.pv, (x) => `${x.kwp_nieuw} kWp nieuw vermogen`),
-    Batterijdimensionering: () => uitDimensie(d.batterij, (x) => `${x.kwh} kWh opslag`),
-    'Peak shaving': () => uitDimensie(d.peakshaving, (x) => `${x.vermogensbesparing_kw} kW af te toppen`),
+    'PV-dimensionering': () => uitDimensieMetBedrag(d.pv, (x) => `${x.kwp_nieuw} kWp nieuw vermogen`, 'PV-dimensionering', inv),
+    Batterijdimensionering: () => uitDimensieMetBedrag(d.batterij, (x) => `${x.kwh} kWh opslag`, 'Batterijdimensionering', inv),
+    /* PEAK SHAVING WORDT GEWAARDEERD DOOR DE VERMOGENSBESPARING, en dat is geen
+       tweede berekening: `uit.vermogensbesparing` rekent precies de kW die deze
+       dimensie aftopt tegen het netbeheertarief. Die twee stonden los van
+       elkaar in de uitkomst, waardoor Peak shaving als onwaardeerbaar las
+       terwijl het bedrag ernaast stond. */
+    'Peak shaving': () => {
+      const basis = uitDimensie(d.peakshaving, (x) => `${x.vermogensbesparing_kw} kW af te toppen`);
+      if (basis.status !== S.GEDIMENSIONEERD) return basis;
+      const v = uit.vermogensbesparing;
+      if (!v?.toonbaar || typeof v.bedrag !== 'number') {
+        return {
+          ...basis,
+          waarom: v?.waarom_geen_bedrag || v?.waarom || 'de afgetopte kW zijn niet gewaardeerd',
+          ontbreekt: v?.benodigde_post ? [v.benodigde_post] : (v?.ontbreekt || []),
+        };
+      }
+      return { status: S.GEWAARDEERD, bewijs: `${basis.bewijs}, ${v.bedrag} euro per jaar minder netbeheerkosten` };
+    },
     /* EMS IS GEEN DIMENSIE MAAR EEN JA/NEE, en dat is precies de bevinding:
        de laag weet of er een EMS komt en wat het kost, maar niet WAT het doet.
        Een investering zonder functionele dimensionering is hier dus
        GEDIMENSIONEERD en niet GEWAARDEERD — ook al staat het bedrag in de
        investeringsindicatie. */
+    /* EMS: DE FUNCTIONELE DIMENSIONERING ONTBREEKT NOG, EN HET BEDRAG NIET MEER.
+       Het EMS kost geld per locatie en dat bedrag staat sinds 5 december onder
+       zijn eigen onderwerp in de investeringsindicatie. Wat er nog niet is, is
+       WELKE sturing het overneemt — en dat blijft hier staan, want zonder die
+       dimensionering telt het effect nergens mee in de besparing. */
     'EMS-functionaliteit': () => {
       if (uit.invoer?.ems !== true) {
         return { status: S.NIET_VAN_TOEPASSING, waarom: 'er is al een energiemanagementsysteem, of er is niets over opgegeven' };
       }
+      const bedrag = inv?.toonbaar ? inv.per_onderwerp?.['EMS-functionaliteit'] : null;
+      const nogNodig = ['een functionele dimensionering van het EMS (welke sturing, op welk vermogen, met welk effect)'];
+      if (typeof bedrag !== 'number') {
+        return {
+          status: S.GEDIMENSIONEERD,
+          bewijs: 'opgenomen als investering per locatie',
+          waarom: 'de laag kent het EMS als ja/nee. Er staat geen bedrag voor dit onderdeel in de '
+            + `investeringsindicatie: ${inv?.waarom || 'die is niet toonbaar'}`,
+          ontbreekt: nogNodig,
+        };
+      }
       return {
-        status: S.GEDIMENSIONEERD,
-        bewijs: 'opgenomen als investering per locatie',
-        waarom: 'de laag kent het EMS als ja/nee en als investering per locatie. WELKE functies het '
-          + 'overneemt — piekaftopping, laadsturing, flexibiliteit — is niet gedimensioneerd en '
-          + 'telt dus ook niet mee in de besparing.',
-        ontbreekt: ['een functionele dimensionering van het EMS (welke sturing, op welk vermogen, met welk effect)'],
+        status: S.GEWAARDEERD,
+        bewijs: `energiemanagement per locatie, ${bedrag} euro investering`,
+        waarom: 'het bedrag staat erin; WELKE functies het EMS overneemt — piekaftopping, '
+          + 'laadsturing, flexibiliteit — is niet gedimensioneerd en telt dus ook niet mee in de '
+          + 'besparing.',
+        ontbreekt: nogNodig,
       };
     },
-    Laadpleinontwerp: () => uitDimensie(d.laden, (x) => `${x.stations} station(s)`),
-    /* LOAD BALANCING is geen eigen oplossing in `ONTSLUIT` maar een functie van
-       het EMS; zij heeft in de rekenlaag geen eigen pad en geen eigen post. */
-    'Dynamische load balancing': () => (d.laden?.ok
-      ? {
-        status: S.ONTBREEKT,
-        waarom: 'er is een laadplan, maar de rekenlaag kent geen dynamische load balancing: er is '
-          + 'geen dimensionering van het gelijktijdige laadvermogen en geen post voor de sturing.',
-        ontbreekt: ['een dimensionering van het gelijktijdige laadvermogen en een prijspost voor laadsturing'],
-      }
-      : { status: S.NIET_VAN_TOEPASSING, waarom: 'zonder laadplan is er geen laadvermogen om te verdelen' }),
+    Laadpleinontwerp: () => uitDimensieMetBedrag(d.laden, (x) => `${x.stations} station(s)`, 'Laadpleinontwerp', inv),
+    /* LOAD BALANCING IS GEDIMENSIONEERD EN NIET GEWAARDEERD, en dat verschil is
+       het hele punt: het gelijktijdige laadvermogen tegen de aansluiting is te
+       RÉKENEN uit gegevens die er al zijn, de sturing zelf heeft geen prijspost.
+       Zie `dimensioneerLaadbalancering()`. */
+    'Dynamische load balancing': () => {
+      const basis = uitDimensie(d.laadbalancering, (x) => (x.te_sturen_kw === null
+        ? `${x.laadvermogen_kw} kW gelijktijdig laadvermogen, zonder contractgrens om tegen te leggen`
+        : `${x.laadvermogen_kw} kW gelijktijdig laadvermogen, ${x.te_sturen_kw} kW te sturen`));
+      if (basis.status !== S.GEDIMENSIONEERD) return basis;
+      return {
+        ...basis,
+        waarom: 'de sturing zelf heeft geen prijspost, dus staat hier een maat en geen bedrag',
+        ontbreekt: [d.laadbalancering.benodigde_post],
+      };
+    },
     Klimaatoplossingen: () => uitDimensie(d.klimaat, () => 'gedimensioneerd'),
     'Solar carports': () => uitDimensie(d.carport, () => 'gedimensioneerd'),
     Flexibiliteit: () => uitDimensie(d.flexibiliteit, () => 'gedimensioneerd'),
@@ -1405,6 +1666,7 @@ export function businesscase({
   const peak = dimensioneerPeakshaving({ piekuitkomst: pk, batterij: bat });
   const eg = eigengebruik({ gegevens, pvuitkomst: pv, parameters: parameterwaarden });
   const laden = dimensioneerLaden({ gegevens, laadplan });
+  const laadbalancering = dimensioneerLaadbalancering({ ladenuitkomst: laden, piekuitkomst: pk, gegevens });
 
   /* WELKE OPLOSSINGEN DE AANGELEVERDE GEGEVENS ONTSLUITEN. De kaart staat in
      `niveaus.mjs`: elk gegeven van §8 noemt zelf wat het ontsluit. Zo bepaalt
@@ -1425,7 +1687,7 @@ export function businesscase({
   const zonderPad = dimensioneerZonderRekenpad({ ontsloten });
 
   const dimensies = {
-    pv, piek: pk, batterij: bat, peakshaving: peak, eigengebruik: eg, laden,
+    pv, piek: pk, batterij: bat, peakshaving: peak, eigengebruik: eg, laden, laadbalancering,
     klimaat: zonderPad[ONTSLUIT.KLIMAAT],
     carport: zonderPad[ONTSLUIT.CARPORT],
     flexibiliteit: zonderPad[ONTSLUIT.FLEX],
@@ -1644,6 +1906,97 @@ export function businesscase({
     voorwaarden: financieringsvoorwaarden,
   });
 
+  /* ============================================================================
+     HET FINANCIËLE OORDEEL — OVER HET PAKKET, EN MARGINAAL PER OPLOSSING
+     ----------------------------------------------------------------------------
+     GEMETEN GAT: de vier echte uitkomsten van de financiële as
+     (`FINANCIEEL.RENDABEL`, `WAARSCHIJNLIJK`, `MARGINAAL`, `NIET_RENDABEL`)
+     werden nergens in de repository toegekend. `financieelOordeel()` in
+     `kansen/matrix.mjs` kent ze toe; hier staan de twee aanroepen die haar een
+     PRODUCTIEaanroeper geven.
+
+     TWEE OORDELEN EN NIET ÉÉN, omdat het twee verschillende vragen zijn:
+
+       het PAKKET   de terugverdientijd en de netto contante waarde van alles
+                    samen. Dat is wat de rekenkern oplevert, en dus het enige
+                    oordeel dat zonder meer te geven is.
+       MARGINAAL    wat ÉÉN oplossing toevoegt. Een scenario dat precies één
+                    oplossing uitzet, levert dat verschil: ΔInvestering gedeeld
+                    door ΔBesparing is de terugverdientijd van dat ene deel. Dat
+                    is de vraag die een klant werkelijk stelt — "is die batterij
+                    het waard?" — en zij is te rekenen zonder nieuwe aanname.
+
+     WAT HIER NIET GEBEURT: een pakketoordeel aan een afzonderlijke oplossing
+     hangen. Dat zou de batterij rendabel noemen omdat de zonnepanelen dat zijn.
+     Een oplossing waarvoor geen scenario haar isoleert, krijgt dus GEEN eigen
+     oordeel — en dat is `null`, niet een mildere stand.
+
+     DE AS-SLEUTELS KOMEN UIT `SCENARIO_ASSEN` en de oplossingssleutels uit
+     `ONTSLUIT`; de kaart tussen die twee staat hieronder op één plaats. Een
+     scenario dat MEER dan één as verschuift, isoleert niets en levert geen
+     oordeel: dan is het verschil niet aan één oplossing toe te schrijven.
+     ======================================================================== */
+  const financieelOordeelPakket = financieelOordeel({
+    terugverdientijdJaar: financieel.terugverdientijd?.toonbaar ? financieel.terugverdientijd.bedrag : null,
+    nettoContanteWaarde: ncw.toonbaar ? ncw.bedrag : null,
+    levensduurJaar: parameterwaarden.levensduurJaar.waarde,
+  });
+
+  const financieelPerOplossing = (() => {
+    const uitkomsten = {};
+    const basisInv = financieel.investeringsindicatie?.toonbaar ? financieel.investeringsindicatie.bedrag : null;
+    const basisBesp = financieel.besparing?.toonbaar ? financieel.besparing.bedrag : null;
+    if (basisInv === null || basisBesp === null) return uitkomsten;
+    for (const beschrijving of sc.scenarios) {
+      const assen = Object.keys(beschrijving).filter((k) => k !== 'naam');
+      if (assen.length !== 1) continue;
+      const as = assen[0];
+      const oplossing = OPLOSSING_PER_SCENARIOAS[as];
+      /* UITSLUITEN EN NIET VERSCHUIVEN. `pv_deel: 0.5` zet de zon niet uit maar
+         halveert haar; het verschil is dan de helft van de zon en niet de zon.
+         Alleen een as die de oplossing op `false` zet, isoleert haar. */
+      if (!oplossing || beschrijving[as] !== false) continue;
+      const s = scenarios.find((x) => x.naam === beschrijving.naam);
+      if (!s?.toonbaar || typeof s.investering !== 'number' || typeof s.besparing_per_jaar !== 'number') continue;
+      const dInv = basisInv - s.investering;
+      const dBesp = basisBesp - s.besparing_per_jaar;
+      if (!(dInv > 0)) continue;
+      if (!(dBesp > 0)) {
+        /* GEEN BESPARINGSVERSCHIL IS GEEN TERUGVERDIENTIJD, en ook geen nul. Dit
+           is precies de stand van de batterij zolang de netbeheerkosten per kW
+           niet zijn vastgesteld: zij kost geld en brengt in dit model niets op.
+           NIET_RENDABEL zou dan een uitspraak zijn over het register en niet
+           over de oplossing. */
+        uitkomsten[oplossing] = {
+          status: null,
+          marginale_investering: Math.round(dInv),
+          marginale_besparing_per_jaar: Math.round(dBesp),
+          waarom: `het verschil met het scenario '${beschrijving.naam}' is ${Math.round(dInv)} euro `
+            + 'investering en geen meetbare besparing. Dan is er geen terugverdientijd te rekenen, en '
+            + 'is dit geen oordeel over de oplossing maar over wat er aan waardering ontbreekt',
+        };
+        continue;
+      }
+      const tvt = Number((dInv / dBesp).toFixed(1));
+      const factor = (1 - (1 + parameterwaarden.disconteringsvoet.waarde)
+        ** -parameterwaarden.levensduurJaar.waarde) / parameterwaarden.disconteringsvoet.waarde;
+      const oordeel = financieelOordeel({
+        terugverdientijdJaar: tvt,
+        nettoContanteWaarde: Math.round(dBesp * factor - dInv),
+        levensduurJaar: parameterwaarden.levensduurJaar.waarde,
+      });
+      uitkomsten[oplossing] = {
+        ...(oordeel || { status: null, waarom: 'het marginale verschil levert geen oordeel op' }),
+        uit_scenario: beschrijving.naam,
+        marginale_investering: Math.round(dInv),
+        marginale_besparing_per_jaar: Math.round(dBesp),
+        terugverdientijd_jaar: tvt,
+        herkomst: HERKOMSTKLASSE.BEREKEND,
+      };
+    }
+    return uitkomsten;
+  })();
+
   const ontbreekt = [...new Set([
     ...(pv.ontbreekt || []), ...(pk.ontbreekt || []), ...(bat.ontbreekt || []),
     ...(peak.ontbreekt || []), ...(eg.ontbreekt || []),
@@ -1659,6 +2012,14 @@ export function businesscase({
     netto_contante_waarde: ncw,
     vermogensbesparing,
     financiering: financieringsuitkomst,
+    /* DE VIER UITKOMSTEN VAN DE FINANCIËLE AS, toegekend. `pakket` is het
+       oordeel over alles samen, `per_oplossing` het marginale oordeel voor elke
+       oplossing die een scenario isoleert. Beide zijn drietallig: `null` is
+       NIET GEMETEN en geen mild oordeel. */
+    financieel_oordeel: {
+      pakket: financieelOordeelPakket,
+      per_oplossing: financieelPerOplossing,
+    },
     scenarios,
     gevoeligheid,
     /* DE PARAMETERS WAARMEE IS GEREKEND, en niet de ontwerpwaarden. Stond hier

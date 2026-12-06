@@ -445,7 +445,7 @@ describe('de uitkomst zegt zelf welk onderwerp van §8 niveau 3 er in staat', ()
     }
   });
 
-  test('laadpleinontwerp wordt GEDIMENSIONEERD zodra er een laadplan is', () => {
+  test('laadpleinontwerp is gedekt zodra er een laadplan is', () => {
     const zonder = geval();
     const een = zonder.onderwerpen.regels.find((r) => r.onderwerp === 'Laadpleinontwerp');
     assert.equal(een.status, ONDERWERPSTATUS.ONTBREEKT,
@@ -453,7 +453,18 @@ describe('de uitkomst zegt zelf welk onderwerp van §8 niveau 3 er in staat', ()
 
     const met = geval({ laadplan: { ac_11kw_duo: 3, dc: [{ vermogen_kw: 60, aantal: 1 }] } });
     const twee = met.onderwerpen.regels.find((r) => r.onderwerp === 'Laadpleinontwerp');
-    assert.equal(twee.status, ONDERWERPSTATUS.GEDIMENSIONEERD);
+    /* DE EIGENSCHAP EN NIET DE KLASSE. Hier stond `GEDIMENSIONEERD` vastgepind,
+       en dat was precies het GEBREK dat deze haak moest bewaken: §8 vraagt
+       dimensionering ÉN waardering, en de dimensionering alleen was het halve
+       antwoord. Sinds `investeringsindicatie()` haar bedragen per §8-onderwerp
+       teruggeeft, is dit onderwerp GEWAARDEERD — en dan hield deze haak de
+       reparatie tegen die zij bewaakte.
+       Wat zij wél hoort te toetsen: met een plan is het onderwerp niet langer
+       ONTBREEKT, en er staat een maat bij. */
+    assert.notEqual(twee.status, ONDERWERPSTATUS.ONTBREEKT,
+      'met een laadplan hoort dit onderwerp gedekt te zijn');
+    assert.notEqual(twee.status, ONDERWERPSTATUS.NIET_VAN_TOEPASSING);
+    assert.match(String(twee.bewijs), /station/, 'de dekking hoort het aantal stations te noemen');
     assert.equal(met.dimensies.laden.stations, 4, 'drie duopalen zijn drie stations, plus één DC-station');
     /* EN DE INVESTERING BEWEEGT MEE: `{bestaand: n}` leverde nul laadstappen op
        omdat de rekenkern `ac_*` en `dc` leest en niet `bestaand`. */

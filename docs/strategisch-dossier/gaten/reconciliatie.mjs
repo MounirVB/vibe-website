@@ -379,6 +379,46 @@ export const HERCLASSIFICATIE = {
     },
   },
 
+  /* ════════════════════════════════════════════════════════════════════════
+     GEDICHT IN DE RAPPORTRONDE VAN 5 DECEMBER 2026 — pakket `rapport`
+     ------------------------------------------------------------------------
+     Drie van de elf gaten die bij `rapportkwaliteit` lagen, zijn in deze ronde
+     werkelijk gedicht. Elk draagt een sonde die de REPARATIE meet en een toets
+     die zonder die reparatie aantoonbaar faalt; bij elk staat de tegenproef
+     met beide uitslagen in de grond.
+
+     DE DRIE OUDE SONDES ZIJN VERVANGEN, en bij twee van de drie met reden:
+     zij stonden op `AFWEZIG_IN_CODE` met een PATROON DAT EEN WOORD ZOCHT op
+     een VINDPLAATS die de reparatie niet hoeft te raken. Een sonde die zo is
+     gebouwd, dwingt een reparatie naar een bepaald bestand of naar een bepaald
+     woord — en dan leest de poort zijn eigen beschrijving. De nieuwe sondes
+     meten de LAAG die het werk doet.
+     ════════════════════════════════════════════════════════════════════════ */
+  /* G-634882c2 EN G-e24bb945 STAAN HIER NIET, en dat is een keuze over de LAAG.
+     Beide droegen al een regel in `nameting.mjs` — zij zijn op 5 december
+     nagemeten en stonden daar op GAT_STAAT_NOG met een sonde die het gebrek
+     mat. Hun reparatie hoort dus in diezelfde regel, op GEDICHT_IN_DIT_PAKKET
+     met een sonde die de reparatie meet, en niet in een tweede regel hier die
+     de eerste overschrijft. Deze module gaat VOOR op de nameting; een rij hier
+     zou de nagemeten regel uit de telling halen en dan loopt de boekhouding van
+     de terugmeldketen uit de pas met zichzelf. */
+  'G-812de74b': OPGELOST_11(
+    'de NIV-01-bundel meet elk vastgoedtype uit het contract en niet langer zes van de dertien. '
+    + 'GEMETEN dekking vóór deze ronde, met een zoekopdracht op `vastgoedtype:` in rapport.test.mjs '
+    + 'en rapportketen.test.mjs: bedrijfspand (7×), appartement (6×), gebied (4×), portefeuille '
+    + '(2×), complex (1×) en één onzintype — bedrijventerrein, vve, industrie, logistiek, '
+    + 'supermarkt, winkelcentrum en corporatiebezit nul keer. De nieuwe suite loopt over '
+    + '`Object.entries(VASTGOEDTYPEN)` zelf, dus wordt een veertiende type meteen gemeten; zeven '
+    + 'losse toetsen zouden de dekking op dertien hebben vastgepind. Per type worden EIGENSCHAPPEN '
+    + 'gemeten en geen getallen: het rapport draagt modules, de ENTITEITSMODULES passen bij de '
+    + 'entiteit (gebied → gebiedsmodule, portefeuille → portefeuillemodule, pand en '
+    + 'verblijfsobject → gebouw- en dakmodule) EN de modules van een andere entiteit staan er niet, '
+    + '§30 kent het type via `bladsoortVan()`, en het document rendeert en komt door de drie '
+    + 'taalpoorten. Gedraaid op 5 december 2026: 13 van de 13 typen groen, rapport.test.mjs 125/125',
+    { soort: 'CODE_STRIKT', pad: 'scripts/rapport/test/rapport.test.mjs', patroon: 'Object\\.entries\\(VASTGOEDTYPEN\\)' },
+    'scripts/rapport/test/rapport.test.mjs',
+  ),
+
   /* ── dubbel, met verwijzing ────────────────────────────────────────────── */
   'G-7ec0f64f': {
     klasse: 'DUBBEL',

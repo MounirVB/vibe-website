@@ -32,8 +32,11 @@ import assert from 'node:assert/strict';
 import {
   businesscase, dimensioneerPv, piek, dimensioneerBatterij,
   dimensioneerPeakshaving, eigengebruik, AANNAMES,
+  onderwerpdekking, ONDERWERPEN_NIVEAU3, ONDERWERPSTATUS,
+  dimensioneerLaadbalancering, stationsvermogenKw, LAADSOORTEN,
 } from '../businesscase.mjs';
 import { projectregister, watOntbreekt, eisProjectcontext, CONTEXT } from '../financieel/projectprijzen.mjs';
+import { ONDERWERP_PER_INSTALLATIEDEEL } from '../financieel.mjs';
 import { HERKOMSTKLASSE } from '../contracten.mjs';
 
 /* Een niveau-1 rapportage met een gemeten dak van 800 m². */
@@ -371,5 +374,208 @@ describe('de volledige businesscase', () => {
     });
     assert.ok(uit.nog_nodig.length > 0, 'wat er nog nodig is, hoort in de uitkomst te staan');
     assert.ok(uit.ontsluit_nog.length > 0, 'en met het gevolg erbij');
+  });
+});
+
+/* ============================================================================
+   §8 NIVEAU 3 — DIMENSIONERING ÉN WAARDERING PER ONDERWERP
+   ----------------------------------------------------------------------------
+   HET GAT DAT DEZE HAAK BEWAAKT, en het was er een van de soort "de
+   functionaliteit bestaat en is niet aangesloten": `investeringsindicatie()`
+   rekende de vier installatiedelen al afzonderlijk uit en gaf alleen het TOTAAL
+   terug, waardoor `onderwerpdekking()` voor PV, batterij, Laadpleinontwerp en
+   EMS niets anders kon melden dan GEDIMENSIONEERD. Hetzelfde gold voor Peak
+   shaving, waarvan het bedrag in `uit.vermogensbesparing` naast de dimensie
+   stond zonder dat de dekking die twee bij elkaar bracht.
+
+   WAT HIER NIET WORDT GETOETST: een AANTAL gewaardeerde onderwerpen. Dat getal
+   verschuift bij elke prijspost die de directie vaststelt, en een haak die het
+   vastpint houdt juist de volgende reparatie tegen. Getoetst wordt de
+   EIGENSCHAP: een onderwerp met een maat én een bedrag staat op GEWAARDEERD, en
+   geen enkel onderwerp met beide staat nog in `zonder_waardering`.
+   ========================================================================== */
+describe('de twintig onderwerpen van §8 niveau 3', () => {
+  const PRIJZEN_MET_LADEN = {
+    ...PROEFPRIJZEN,
+    laadstation_ac_investering_per_stuk: 2400,
+    laadstation_dc_investering_per_kw: 650,
+  };
+  const MET_LAADVRAAG = {
+    ...VOLLEDIG,
+    laadinfrastructuur: [{ soort: 'ac', aantal: 2, vermogen_kw: 11 }],
+  };
+  const volledigGeval = () => businesscase({
+    rapport: RAPPORT, gegevens: MET_LAADVRAAG, analyse: { piek_kw: 310 },
+    opbrengstPerKwp: 950, register: proefregister(PRIJZEN_MET_LADEN),
+    bedrijfsgrootte: 'mkb',
+    netbeheertarief: { euro_per_kw_per_jaar: 42, door: 'de toetssuite', bron: 'tariefblad van de netbeheerder' },
+    financieringsvoorwaarden: { rentevoet: 0.055, looptijd_jaar: 10, door: 'de toetssuite' },
+    laadplan: { ac_11kw_duo: 4, ac_43kw_enkel: 2, dc: [{ vermogen_kw: 150, aantal: 1 }] },
+  });
+
+  test('elke sleutel van per_onderwerp is een onderwerp van §8', () => {
+    /* DE KOPPELING, EN NIET DE INHOUD. Staat hier een naam die aan de andere
+       kant nooit wordt opgezocht, dan is `per_onderwerp` een belofte en geen
+       koppeling — en dan valt een onderwerp stil terug op GEDIMENSIONEERD. */
+    for (const naam of Object.values(ONDERWERP_PER_INSTALLATIEDEEL)) {
+      assert.ok(ONDERWERPEN_NIVEAU3.includes(naam),
+        `'${naam}' staat niet in ONDERWERPEN_NIVEAU3; dan wordt dit bedrag nooit gevonden`);
+    }
+    const uit = volledigGeval();
+    assert.equal(uit.ok, true, uit.waarom);
+    const per = uit.financieel.investeringsindicatie.per_onderwerp;
+    assert.ok(per && Object.keys(per).length > 0, 'de investeringsindicatie draagt geen bedrag per onderwerp');
+    for (const [naam, bedrag] of Object.entries(per)) {
+      assert.ok(ONDERWERPEN_NIVEAU3.includes(naam), `'${naam}' is geen §8-onderwerp`);
+      assert.equal(typeof bedrag, 'number');
+      assert.ok(bedrag > 0, `'${naam}' staat op ${bedrag}; een deel zonder bedrag hoort er niet in te staan`);
+    }
+    /* En de som van de delen IS het totaal: anders boekt deze kaart iets op een
+       onderwerp dat niet in de investering zit, of mist zij een deel. */
+    const som = Object.values(per).reduce((n, b) => n + b, 0);
+    const totaal = uit.financieel.investeringsindicatie.bedrag;
+    assert.ok(Math.abs(som - totaal) <= 4,
+      `de delen tellen op tot ${som} en het totaal is ${totaal}`);
+  });
+
+  test('een onderwerp met een maat EN een bedrag staat op GEWAARDEERD', () => {
+    const uit = volledigGeval();
+    const d = onderwerpdekking(uit);
+    const per = uit.financieel.investeringsindicatie.per_onderwerp || {};
+    let nagemeten = 0;
+    for (const [deel, naam] of Object.entries(ONDERWERP_PER_INSTALLATIEDEEL)) {
+      if (typeof per[naam] !== 'number') continue;
+      const r = d.regels.find((x) => x.onderwerp === naam);
+      assert.equal(r.status, ONDERWERPSTATUS.GEWAARDEERD,
+        `'${naam}' (${deel}) draagt ${per[naam]} euro en leest als ${r.status}`);
+      assert.ok(!d.zonder_waardering.includes(naam),
+        `'${naam}' staat in zonder_waardering terwijl er een bedrag voor is`);
+      nagemeten += 1;
+    }
+    assert.ok(nagemeten >= 2, `er zijn maar ${nagemeten} onderdelen nagemeten; dan meet deze haak te weinig`);
+  });
+
+  test('de laadbalancering is AANGESLOTEN op de businesscase en op de dekking', () => {
+    /* DE NAAD EN NIET DE FUNCTIE. De eenheidstoetsen hieronder roepen
+       `dimensioneerLaadbalancering()` rechtstreeks aan; die blijven groen ook
+       als niemand haar aanroept. Dit is de haak die meet dat zij in de
+       uitkomst terechtkomt en dat `onderwerpdekking()` haar leest — precies de
+       soort naad waarop `somPotentieel()` en de lekpoort hier zijn omgevallen. */
+    const uit = volledigGeval();
+    assert.ok(uit.dimensies.laadbalancering, 'de dimensie staat niet in de uitkomst');
+    assert.equal(uit.dimensies.laadbalancering.ok, true, uit.dimensies.laadbalancering.waarom);
+    const r = onderwerpdekking(uit).regels.find((x) => x.onderwerp === 'Dynamische load balancing');
+    assert.notEqual(r.status, ONDERWERPSTATUS.ONTBREEKT,
+      'met een laadplan en een contractvermogen is het te sturen vermogen te rekenen');
+    assert.match(String(r.bewijs), /kW/, 'de dekking hoort het gemeten vermogen te noemen');
+    assert.ok(r.ontbreekt.length, 'de prijspost die voor de waardering nodig is, hoort erbij te staan');
+  });
+
+  test('Peak shaving wordt gewaardeerd door de vermogensbesparing, en zonder tarief niet', () => {
+    const met = volledigGeval();
+    const a = onderwerpdekking(met).regels.find((r) => r.onderwerp === 'Peak shaving');
+    assert.equal(a.status, ONDERWERPSTATUS.GEWAARDEERD, a.waarom);
+    assert.match(String(a.bewijs), /netbeheerkosten/);
+
+    /* ZONDER TARIEF GEEN BEDRAG, en dan is de stand GEDIMENSIONEERD met de post
+       die ervoor nodig is. Een nul zou lezen als "de aftopping levert niets op". */
+    const zonder = businesscase({
+      rapport: RAPPORT, gegevens: MET_LAADVRAAG, analyse: { piek_kw: 310 },
+      opbrengstPerKwp: 950, register: proefregister(PRIJZEN_MET_LADEN),
+    });
+    const b = onderwerpdekking(zonder).regels.find((r) => r.onderwerp === 'Peak shaving');
+    assert.equal(b.status, ONDERWERPSTATUS.GEDIMENSIONEERD);
+    assert.ok(b.ontbreekt.length, 'zonder bedrag hoort hier te staan wat er nodig is');
+  });
+});
+
+/* ============================================================================
+   DYNAMISCHE LOAD BALANCING — DE DIMENSIE DIE GEEN PRIJS NODIG HEEFT
+   ========================================================================== */
+describe('de dimensionering van dynamische load balancing', () => {
+  const ladenOk = {
+    ok: true, oplossing: 'laden', stations: 7,
+    ac: { ac_11kw_duo: 4, ac_43kw_enkel: 2 },
+    dc: [{ vermogen_kw: 150, aantal: 1 }],
+  };
+
+  test('het vermogen per stationsoort komt uit de soortnaam', () => {
+    /* GEEN TABEL MET VIER GETALLEN. `ac_43kw_duo` is twee laadpunten van 43 kW
+       op één station; de sleutel IS de specificatie. Elke bekende soort moet
+       langs deze weg een vermogen opleveren, anders rekent de balancering met
+       een stil weggevallen station. */
+    for (const soort of LAADSOORTEN) {
+      const kw = stationsvermogenKw(soort);
+      assert.equal(typeof kw, 'number', `'${soort}' levert geen vermogen op`);
+      assert.ok(kw > 0);
+    }
+    assert.equal(stationsvermogenKw('ac_11kw_duo'), stationsvermogenKw('ac_11kw_enkel') * 2);
+    assert.equal(stationsvermogenKw('iets_anders'), null);
+  });
+
+  test('het te sturen vermogen is de piek plus het laadvermogen boven het contract', () => {
+    /* MET DE HAND: 4 duopalen × 22 + 2 × 43 = 174, plus 150 DC = 324 kW plan.
+       Bestaand 2 × 11 = 22. Samen 346 kW laadvermogen; met een piek van 310 kW
+       staat er 656 kW tegen een contract van 250 — dus 406 kW te sturen. */
+    const uit = dimensioneerLaadbalancering({
+      ladenuitkomst: ladenOk,
+      piekuitkomst: { ok: true, piek_kw: 310, transportvermogen_kw: 250 },
+      gegevens: { laadinfrastructuur: { waarde: [{ soort: 'ac', aantal: 2, vermogen_kw: 11 }] } },
+    });
+    assert.equal(uit.ok, true);
+    assert.equal(uit.plan_kw, 324);
+    assert.equal(uit.bestaand_kw, 22);
+    assert.equal(uit.laadvermogen_kw, 346);
+    assert.equal(uit.te_sturen_kw, 406);
+    assert.equal(uit.past_op_aansluiting, false);
+    assert.ok(uit.benodigde_post.includes('laadsturing'), 'de post die voor de waardering nodig is, hoort erbij');
+  });
+
+  test('zonder contractvermogen is het te sturen vermogen NIET GEMETEN en niet nul', () => {
+    const uit = dimensioneerLaadbalancering({
+      ladenuitkomst: ladenOk,
+      piekuitkomst: { ok: true, piek_kw: 310, transportvermogen_kw: null },
+      gegevens: {},
+    });
+    assert.equal(uit.ok, true);
+    assert.equal(uit.te_sturen_kw, null, 'nul zou lezen als: er hoeft niets gestuurd te worden');
+    assert.equal(uit.past_op_aansluiting, null);
+    assert.ok(uit.waarom_geen_grens);
+  });
+
+  test('een laadplan dat binnen het contract blijft, hoeft niet gestuurd te worden', () => {
+    const uit = dimensioneerLaadbalancering({
+      ladenuitkomst: { ok: true, oplossing: 'laden', stations: 1, ac: { ac_11kw_enkel: 1 }, dc: [] },
+      piekuitkomst: { ok: true, piek_kw: 100, transportvermogen_kw: 250 },
+      gegevens: {},
+    });
+    assert.equal(uit.te_sturen_kw, 0);
+    assert.equal(uit.past_op_aansluiting, true);
+  });
+
+  test('zonder laadplan is dit onderwerp geen gat maar niet van toepassing', () => {
+    const nvt = dimensioneerLaadbalancering({
+      ladenuitkomst: { ok: false, niet_van_toepassing: true, waarom: 'geen laadvraag' },
+      piekuitkomst: { ok: true, piek_kw: 100, transportvermogen_kw: 250 },
+    });
+    assert.equal(nvt.niet_van_toepassing, true);
+
+    const gat = dimensioneerLaadbalancering({
+      ladenuitkomst: { ok: false, waarom: 'geen plan', ontbreekt: ['een laadplan'] },
+      piekuitkomst: { ok: true, piek_kw: 100, transportvermogen_kw: 250 },
+    });
+    assert.equal(gat.ok, false);
+    assert.ok(gat.ontbreekt.length);
+  });
+
+  test('een bestaande laadvoorziening zonder vermogen telt NIET stil als nul mee', () => {
+    const uit = dimensioneerLaadbalancering({
+      ladenuitkomst: { ok: true, oplossing: 'laden', stations: 1, ac: { ac_11kw_enkel: 1 }, dc: [] },
+      piekuitkomst: { ok: true, piek_kw: 100, transportvermogen_kw: 250 },
+      gegevens: { laadinfrastructuur: { waarde: [{ soort: 'ac', aantal: 3 }] } },
+    });
+    assert.equal(uit.bestaand_kw, 0);
+    assert.match(uit.voorbehoud, /dragen geen vermogen_kw/,
+      'een regel zonder vermogen hoort benoemd te worden in plaats van weggelaten');
   });
 });
