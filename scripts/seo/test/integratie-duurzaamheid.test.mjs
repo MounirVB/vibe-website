@@ -32,8 +32,11 @@
    ========================================================================== */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import {
+  readFileSync, existsSync, readdirSync, mkdtempSync, rmSync,
+} from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 import { WORTEL, conversieOverzicht } from '../conversie.mjs';
@@ -271,4 +274,134 @@ test('en de aansluitrichting meldt dat ook', () => {
   assert.match(uit, /DROOGLOOP/);
   assert.match(uit, /--schrijf/);
   assert.match(uit, /AANGESLOTEN = \d+ van \d+/);
+});
+
+/* ============================================================================
+   DE HERO-CTA — DE PAS WERKTE OP ÉÉN KNOP PER PAGINA (G-daef74dd)
+   ----------------------------------------------------------------------------
+   `laatsteKnop()` gaf `alle[alle.length - 1]` terug, dus sloot deze pas per
+   definitie precies één primaire knop aan, hoeveel er ook stonden. Gemeten op
+   6 december 2026 over de uitgeleverde pagina's: 394 dragen meer dan één
+   primaire knop, en op 383 droeg de LAATSTE de conversieweg terwijl een EERDERE
+   die niet droeg — 349 keer naar /energieadvies, 20 keer naar /contact, 14 keer
+   naar een anker op de eigen pagina. De bezoeker die bovenaan klikte, kwam dus
+   op een brochureformulier terecht zonder herkomst, intentie, paginatype,
+   product of rapportagetype; de hele attributie van die lead was weg.
+
+   DE EIGENSCHAP DIE HIER WORDT GETOETST, EN NIET DE VINDPLAATS. Er staat geen
+   pagina bij naam en geen aantal: de meting loopt elke uitgeleverde .html af en
+   eist dat op een pagina die de conversieweg draagt, GEEN primaire knop vóór de
+   dragende knop naar een ANDERE pagina wijst zonder die weg. Dat is dezelfde
+   regel die `scripts/browsertest/conversiekeuze.mjs` voor de browserreis
+   hanteert: de gevolgde knop is de EERSTE in documentorde.
+
+   DE ENIGE UITZONDERING IS EEN ANKER OP DE EIGEN PAGINA, en dat is een meting
+   en geen vrijstelling: 14 pagina's laten hun eerste primaire knop naar
+   `#aanvragen` of `#aanvraag` wijzen, en die houdt de bezoeker op de pagina en
+   voert hem naar het aanvraagblok eronder. Negen van die pagina's zijn de
+   commerciële ingangen. Een knop naar een ankerpunt op dezelfde pagina is geen
+   weggelopen conversie.
+   ========================================================================== */
+
+const PRIMAIRE_KNOP = /<a\s+class="ve-btn ve-btn--primair[^"]*"([^>]*)>/g;
+
+/** Elke uitgeleverde .html in de boom, als pad. */
+function uitgeleverdeHtml() {
+  const over = new Set(['node_modules', '.git', 'uitvoer', 'intelligence', 'coverage', 'docs', 'api', 'scripts']);
+  const uit = [];
+  const zoek = (map) => {
+    for (const item of readdirSync(map, { withFileTypes: true })) {
+      if (item.name.startsWith('.') || over.has(item.name)) continue;
+      const pad = join(map, item.name);
+      if (item.isDirectory()) { zoek(pad); continue; }
+      if (item.name.endsWith('.html')) uit.push(pad);
+    }
+  };
+  zoek(WORTEL);
+  return uit;
+}
+
+test('geen pagina laat een EERDERE primaire knop zonder conversieweg achter', () => {
+  const bestanden = uitgeleverdeHtml();
+  assert.ok(bestanden.length > 300,
+    `er zijn maar ${bestanden.length} uitgeleverde pagina's gevonden; dan meet deze poort niets`);
+
+  const gebreken = [];
+  let metMeerdereDragende = 0;
+  for (const pad of bestanden) {
+    const html = readFileSync(pad, 'utf8');
+    const knoppen = [...html.matchAll(PRIMAIRE_KNOP)].map((m) => ({
+      draagt: /\bdata-conversie="/.test(m[1]),
+      href: (m[1].match(/\bhref="([^"]*)"/) || [])[1] || '',
+    }));
+    const laatsteDragende = knoppen.reduce((n, k, i) => (k.draagt ? i : n), -1);
+    if (laatsteDragende < 0) continue;
+    if (knoppen.filter((k) => k.draagt).length > 1) metMeerdereDragende += 1;
+    for (const k of knoppen.slice(0, laatsteDragende)) {
+      /* Een anker op de eigen pagina is geen weggelopen conversie. */
+      if (k.draagt || k.href.startsWith('#')) continue;
+      gebreken.push(`${pad.slice(WORTEL.length + 1)} → ${k.href}`);
+    }
+  }
+
+  /* DE TEGENPROEF OP DE METING ZELF. Zou de verzameling leeg zijn, dan stond de
+     lijst hieronder ook leeg en bewees zij niets; deze eis maakt dat verschil
+     zichtbaar. */
+  assert.ok(metMeerdereDragende > 0,
+    'geen enkele pagina draagt de conversieweg op meer dan één primaire knop; dan is de hero-CTA '
+    + 'niet aangesloten en meet de lijst hieronder niets');
+
+  assert.deepEqual(gebreken.slice(0, 15), [],
+    `${gebreken.length} pagina('s) dragen de conversieweg op een LATERE primaire knop terwijl een `
+    + 'EERDERE naar een andere pagina wijst zonder die weg. Dat is de hero-CTA die niet is '
+    + 'aangesloten: wie bovenaan klikt, verliest herkomst, intentie, paginatype, product en '
+    + 'rapportagetype. Herstel met:\n'
+    + '    node scripts/seo/integreer-conversie.mjs --schrijf --json data/seo/conversie-integratie.json\n'
+    + `Eerste gebreken: ${gebreken.slice(0, 15).join(', ')}`);
+});
+
+test('de terugdraai weegt ELKE aangesloten knop en niet alleen de laatste', () => {
+  /* DE ANDERE HELFT VAN DEZELFDE EIGENSCHAP, en zonder haar laat een terugdraai
+     resten staan. Gemeten op 6 december 2026 met de terugdraai van vóór deze
+     ronde: hij meldde 400 teruggedraaide pagina's en liet op 369 van hen de
+     hero aangesloten achter, waardoor de boom na een heen-en-terugronde niet
+     byte-identiek was.
+
+     DE DROOGLOOP IS VEILIG: `--terug` zonder `--schrijf` raakt geen bestand aan
+     (zie de twee toetsen hierboven). De matrix gaat naar een tijdelijke map en
+     niet naar data/seo, zodat deze toets de ketenuitslag niet overschrijft. */
+  const map = mkdtempSync(join(tmpdir(), 'vibe-terugdraai-'));
+  try {
+    const uitpad = join(map, 'terug.json');
+    execFileSync('node', [join(WORTEL, 'scripts', 'seo', 'integreer-conversie.mjs'),
+      '--terug', '--json', uitpad], { cwd: WORTEL, stdio: ['ignore', 'ignore', 'pipe'] });
+    const m = JSON.parse(readFileSync(uitpad, 'utf8'));
+    const terug = (m.paginas || []).filter((p) => p.uitkomst === 'TERUGGEDRAAID');
+    assert.ok(terug.length > 0, 'de terugdraai zou geen enkele pagina terugdraaien');
+
+    /* Elke rij noemt hoeveel knoppen zij zou terugdraaien, en op schijf staan er
+       precies zoveel met het merk van deze pas. Zonder deze gelijkheid kan de
+       terugdraai een knop overslaan zonder dat iets opvalt. */
+    const afwijkend = [];
+    for (const rij of terug) {
+      const pad = padVoorUrl(rij.url);
+      if (!existsSync(pad)) continue;
+      const opSchijf = [...readFileSync(pad, 'utf8').matchAll(PRIMAIRE_KNOP)]
+        .filter((x) => /\bdata-conversie="/.test(x[1])).length;
+      if (rij.teruggedraaide_knoppen !== opSchijf) {
+        afwijkend.push(`${rij.url}: de terugdraai weegt ${rij.teruggedraaide_knoppen} knop(pen), `
+          + `op schijf staan er ${opSchijf} aangesloten`);
+      }
+    }
+    assert.deepEqual(afwijkend.slice(0, 15), [],
+      `${afwijkend.length} pagina('s) laten knoppen staan bij een terugdraai; dan is de pas niet `
+      + `omkeerbaar. ${afwijkend.slice(0, 15).join(' · ')}`);
+
+    const meerdere = terug.filter((p) => (p.teruggedraaide_knoppen || 0) > 1).length;
+    assert.ok(meerdere > 0,
+      'geen enkele pagina zou meer dan één knop terugdraaien; dan draait deze toets over een boom '
+      + 'waarin de hero-CTA niet is aangesloten en bewijst zij niets');
+  } finally {
+    rmSync(map, { recursive: true, force: true });
+  }
 });

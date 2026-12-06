@@ -1121,6 +1121,22 @@ export function verantwoord() {
       ?? NAMETING_REGELS[hoofd] ?? NIET_ZELFSTANDIG[hoofd] ?? RONDE3_SET[hoofd] ?? null;
 
     let regel = expliciet;
+
+    /* ──────── EEN GAT KAN IN BEIDE TABELLEN STAAN, EN DAN RUST HET OP BEIDE ──
+       De `??`-ketting hierboven KIEST, en dat is juist: de §11-regel gaat voor.
+       Maar zij liet daarmee ook het MERK `nameting` vallen, en dat merk is geen
+       classificatie — het zegt alleen dat deze regel op een nameting rust en
+       niet op een ronde die niets terugmeldde.
+
+       GEMETEN GEVOLG, op 6 december 2026 en op de eerste overlap die ooit
+       bestond: G-daef74dd stond op GAT_STAAT_NOG in de nameting en is in het
+       pakket `heroknop` gedicht, waarna hij een §11-regel kreeg. Hij verdween
+       daarop uit `nagemeten` (12 in plaats van 13) en uit `per_nameting`, en de
+       toets die de twee tellingen naast elkaar legt werd rood — op een regel die
+       méér bewijs had gekregen in plaats van minder. Het merk gaat daarom mee. */
+    if (HERCLASSIFICATIE[hoofd] && NAMETING_REGELS[hoofd]) {
+      regel = { ...regel, nameting: NAMETING_REGELS[hoofd].nameting };
+    }
     if (!regel) {
       const r = ronde.get(i);
       if (r === 1 || r === 2) {

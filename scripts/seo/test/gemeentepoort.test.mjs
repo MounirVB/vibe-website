@@ -224,12 +224,30 @@ describe('elk aspect wordt rood op zijn eigen defect', () => {
   });
 
   test('7 · de aanvraagknop is geen aanvraagknop meer', () => {
-    /* `#aanvraag` eraf: de knop gaat dan naar de advieslandingspagina zonder op
-       het formulier uit te komen. De herkomst blijft meegedragen, dus
-       rapportcontext blijft staan — dat is precies waarom het twee aspecten
-       zijn. */
-    const html = B.html.replace(/#aanvraag/g, '');
+    /* De knop gaat naar de advieslandingspagina zonder op het formulier uit te
+       komen. De herkomst blijft meegedragen, dus rapportcontext blijft staan —
+       dat is precies waarom het twee aspecten zijn.
+
+       DE MUTATIE WAS `#aanvraag` ERAF, EN DAT WERD EEN NO-OP. Sinds de
+       aansluitpas ook de hero-CTA aansluit, wijzen de primaire knoppen van deze
+       pagina naar `/aanvraag?…` — en die bestemming IS het formulier, dus heeft
+       zij geen anker. Een mutatie die alleen het anker weghaalde, raakte daarna
+       nog uitsluitend de bewaarde `data-cta-origineel` en dus niets dat dit
+       aspect meet. Een mutatietoets die zijn eigen defect niet meer plant, meet
+       niets; gemeten op 6 december 2026 bleef het aspect groen.
+
+       DE MUTATIE PLANT NU HET ECHTE DEFECT: elke primaire knop naar de
+       advieslandingspagina, zonder anker. Dat is de toestand waarin de bezoeker
+       op een brochureformulier landt in plaats van op de aanvraagreis. Beide
+       stappen zijn nodig: alleen de bestemming verzetten laat het anker staan,
+       en alleen het anker weghalen laat de bestemming staan. */
+    const html = B.html
+      .replaceAll(/(<a class="ve-btn ve-btn--primair[^"]*" )href="\/aanvraag\?/g, '$1href="/energieadvies?')
+      .replaceAll('#aanvraag', '');
     assert.notEqual(html, B.html);
+    assert.ok(!/class="ve-btn ve-btn--primair[^"]*" href="\/aanvraag/.test(html),
+      'er staat nog een primaire knop naar het aanvraagformulier; de mutatie plant zijn defect niet');
+    assert.ok(!html.includes('#aanvraag'), 'het anker staat er nog, en dan komt de knop alsnog op een formulier uit');
     alleenDitAspect(meet({ html }), 'conversiecomponent');
   });
 

@@ -308,11 +308,32 @@ export const NAMETING = {
        noemt het woord `opvolgronde` vaak. */
     sonde: { soort: 'CODE', pad: 'api/rapport/index.js', patroon: 'opvolgronde\\s*\\(' },
   },
+  /* ══════════════ GEDICHT OP 6 DECEMBER 2026, EN DE SONDE HEEFT HET GEMELD ══
+     Deze regel stond op GAT_STAAT_NOG met een sonde op de AANROEP
+     `laatsteKnop(`. Die sonde werd op 6 december 2026 ONWAAR, en de poort van
+     deze module zegt wat er dan moet gebeuren: bij `false` is GAT_STAAT_NOG
+     niet meer de gemeten stand en hoort de regel opnieuw te worden gewogen.
+     Dezelfde beweging als bij G-99a36e74 en G-634882c2: de regel verandert van
+     KLASSE en de sonde meet dezelfde eigenschap de andere kant op.
+
+     DE SONDE IS NIET VERLAAGD. Zij draagt HETZELFDE patroon — `laatsteKnop\s*\(`
+     — en leest het nu met `AFWEZIG_IN_CODE`: waar zolang de pas die aanroep
+     NIET meer doet. Er is geen tweede patroon bijgekomen en geen patroon
+     weggehaald. De POSITIEVE kant van dezelfde reparatie staat in
+     `reconciliatie.mjs`, op de functie die een REEKS knoppen herschrijft; die
+     twee kunnen niet samen groen staan op een enkele herbenoeming.
+
+     DE VOLLEDIGE GROND, met de tegenproef en beide uitslagen, staat in
+     `reconciliatie.mjs`; die laag gaat hier bovendien voor. */
   'G-daef74dd': {
-    uitkomst: 'GAT_STAAT_NOG',
-    klasse: 'BELEGD_BIJ_ANDER_PAKKET',
-    pakket: 'negen-commerciele-ingangen',
-    grond: 'de hero-CTA is niet aangesloten: `laatsteKnop()` in `scripts/seo/integreer-conversie.mjs` '
+    uitkomst: 'GEDICHT_IN_DIT_PAKKET',
+    klasse: 'AANTOONBAAR_OPGELOST',
+    /* `pakket` IS ERUIT, en dat is geen verlies van herkomst. Dat veld zegt bij
+       wie een gat BELEGD is; dit gat is niet meer belegd maar gebouwd, en de
+       zeven andere GEDICHT_IN_DIT_PAKKET-regels dragen het daarom ook niet. Waar
+       het heeft gelegen — `negen-commerciele-ingangen` — staat in de grond. */
+    toets: 'scripts/seo/test/integratie-duurzaamheid.test.mjs',
+    grond: 'de hero-CTA was niet aangesloten: `laatsteKnop()` in `scripts/seo/integreer-conversie.mjs` '
       + 'pakt met opzet alleen de LAATSTE primaire knop, en §21 vraagt beoordeling van de primaire én '
       + 'de secundaire CTA. Nagemeten op 5 december 2026: die functie staat er nog en is nog steeds '
       + 'de enige pas; de uitbreiding naar alle primaire knoppen is lokaal werk. Het ROUTEbesluit '
@@ -324,24 +345,41 @@ export const NAMETING = {
       + 'dezelfde pagina. Die laatste 14 zijn geen gebrek — een anker houdt de bezoeker op de '
       + 'pagina — dus gaat het gebrek over 369 pagina\'s. De negen commerciële ingangen horen er '
       + 'niet bij: hun eerste primaire knop wijst naar `#aanvragen` of naar de bewuste '
-      + 'Calendly-uitzondering',
-    /* ══════════ DE SONDE IS GESCHERPT BINNEN WAT DEZE LAAG KAN METEN ════════
-       Zij stond op patroon `laatsteKnop` — een naam die óók in een verwijzing
-       of in een export zou meetellen. Zij meet nu de AANROEP: `laatsteKnop(`,
-       met het commentaar eruit. Een pas die alle primaire knoppen aansluit,
-       heeft die aanroep in de aansluitpas niet meer nodig.
+      + 'Calendly-uitzondering. Dit gat was BELEGD bij `negen-commerciele-ingangen`, dat de meting '
+      + 'deed maar `scripts/seo/**` niet mocht wijzigen. '
+      + 'GEDICHT OP 6 DECEMBER 2026 IN HET PAKKET `heroknop`: `laatsteKnop()` is weg en de pas gaat '
+      + 'ELKE primaire knop langs die `magAansluiten()` goedkeurt. Nagemeten over dezelfde boom: de '
+      + 'pas meldt 369 AANGESLOTEN waar hij er vóór de reparatie 399 ONGEWIJZIGD meldde, en op de '
+      + 'uitgeleverde pagina\'s ging "beide primaire knoppen dragen de conversieweg" van 0 naar 369 '
+      + 'terwijl de resterende 14 eerdere knoppen alle een ANKER op de eigen pagina zijn. De negen '
+      + 'commerciële ingangen staan in de diff niet: `magAansluiten()` keurt een anker en een '
+      + 'Calendly-bestemming niet goed',
+    /* ══════════ DE SONDE DRAAGT HETZELFDE PATROON, DE ANDERE KANT OP ════════
+       Zij stond op `CODE` met patroon `laatsteKnop\s*\(` — de AANROEP, met het
+       commentaar eruit — en was daarmee waar zolang de pas op één knop per
+       pagina werkte. Zij draagt NU HETZELFDE PATROON met `AFWEZIG_IN_CODE`:
+       waar zolang die aanroep er niet meer is. Geen tweede patroon, geen
+       verlaagde eis; dezelfde meting, de richting die bij de nieuwe klasse
+       hoort.
+
+       EN ZIJ STAAT NIET ALLEEN. Een sonde die alleen de AFWEZIGHEID van een
+       naam meet, zou ook groen staan na een herbenoeming. De POSITIEVE helft —
+       de functie die een REEKS knoppen herschrijft — staat in
+       `reconciliatie.mjs`, en dat is de laag die in `verantwoording.mjs` vóór
+       deze gaat. De twee zijn samen niet met een rename te bevredigen.
 
        WAAROM HIER GEEN ARTEFACTSONDE STAAT, en dat is een grens van deze laag
        en geen nalatigheid. De scherpste meting van dit gebrek is de uitgeleverde
        HTML — twee primaire knoppen die BEIDE een conversieweg dragen, een vorm
-       die vandaag op geen enkele pagina voorkomt en na de reparatie op 369. Die
+       die vóór de reparatie op geen enkele pagina voorkwam en erna op 369. Die
        soort (`AFWEZIG_IN_ARTEFACTEN`) woont in `verantwoording.mjs`, en deze
        module kent uitsluitend CODE, CODE_STRIKT en AFWEZIG_IN_CODE: zij meet
        code. Haar die soort hier geven kan alleen door de boomdoorloop te
        verdubbelen of door `verantwoording.mjs` te importeren — en dat laatste is
-       een kring, want die module importeert deze. De gemeten getallen staan
-       daarom in de grond hierboven en in de bijstelling bij `reconciliatie.mjs`. */
-    sonde: { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop\\s*\\(' },
+       een kring, want die module importeert deze. Die meting staat daarom in de
+       toets `scripts/seo/test/integratie-duurzaamheid.test.mjs`, die haar over
+       de hele boom uitvoert, en haar uitslag in de grond hierboven. */
+    sonde: { soort: 'AFWEZIG_IN_CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'laatsteKnop\\s*\\(' },
   },
   /* ══════════════ BEIDE HELFTEN GEDICHT, EN DE SONDE HEEFT HET GEMELD ══════
      Deze regel stond op GAT_STAAT_NOG met een sonde die het ADRES-EERST-patroon

@@ -1375,6 +1375,86 @@ export const HERCLASSIFICATIE = {
     { soort: 'CODE_STRIKT', pad: 'api/rapport/aanvraag.js', patroon: 'VASTGOEDTYPEN\\[type\\]\\??\\.entiteit' },
     'api/test/portefeuille-aanvraag.test.mjs',
   ),
+
+  /* ==========================================================================
+     HET PAKKET `heroknop`, 6 DECEMBER 2026 — DE HERO-CTA IS AANGESLOTEN
+     --------------------------------------------------------------------------
+     DIT GAT STOND OP ZELF_UITVOERBAAR_OPEN OM EEN EIGENDOMSGRENS EN NIET OM EEN
+     BLOKKADE. De regel in `SONDE_ERBIJ` hieronder schreef dat zelf op: "de
+     reparatie is de aansluitpas in `scripts/seo/integreer-conversie.mjs`, en dat
+     pad staat uitdrukkelijk buiten dit pakket". Die grens is opgeheven en het
+     werk is gedaan; de bijstelling daar is daarop bijgewerkt, want twee regels
+     met een andere waarheid over hetzelfde gat zijn erger dan één verouderde.
+
+     GEEN NIEUW COMPONENT (§1). Er is geen tweede pas gebouwd: dezelfde pas gaat
+     nu alle primaire knoppen langs in plaats van alleen de laatste, met dezelfde
+     bescherming (`magAansluiten()`), dezelfde chirurgie en dezelfde
+     terugdraaiweg. Er zijn twee hulpfuncties bijgekomen die de bestaande
+     chirurgie per knop aanroepen, en één die een REEKS knoppen in één doorloop
+     vervangt.
+     ====================================================================== */
+  'G-daef74dd': OPGELOST_11(
+    'DE HERO-CTA IS AANGESLOTEN, en de oorzaak was de ene regel die het gat aanwees: '
+    + '`laatsteKnop(html)` in scripts/seo/integreer-conversie.mjs gaf `alle[alle.length - 1]` terug, '
+    + 'dus werkte de aansluitpas per definitie op precies ÉÉN knop per pagina. Die functie is weg; '
+    + 'de pas weegt nu ELKE primaire knop met `magAansluiten()` en schrijft ze alle. '
+    + 'GEMETEN OP 6 DECEMBER 2026, driemaal en op drie lagen. (1) DE PAS: over dezelfde boom meldde '
+    + 'de versie van vóór de reparatie 399 ONGEWIJZIGD en 1 BIJGEWERKT — niets meer te doen — en de '
+    + 'nieuwe 369 AANGESLOTEN, 30 ONGEWIJZIGD en 1 BIJGEWERKT. (2) DE ARTEFACTEN: "twee primaire '
+    + 'knoppen die BEIDE de conversieweg dragen" ging van 0 pagina\'s naar 369, en "de laatste draagt '
+    + 'hem terwijl een eerdere dat niet doet" van 383 naar 14 — en die 14 zijn precies de pagina\'s '
+    + 'waar de eerdere knop een ANKER op de eigen pagina is. (3) DE NEGEN COMMERCIËLE INGANGEN STAAN '
+    + 'NIET IN DE DIFF: `magAansluiten()` keurt een anker en een Calendly-bestemming niet goed, dus '
+    + 'bleven de acht met `#aanvragen` en de vier met een afspraakknop byte-identiek. '
+    + 'DE DRIE EIGENSCHAPPEN VAN DE PAS ZIJN GEMETEN EN NIET AANGENOMEN. CHIRURGISCH: de diff van '
+    + 'een regiopagina raakt één regel en zet daarin alleen de href, drie data-attributen en de '
+    + 'knoptekst; witruimte, klassen en de pijl-SVG staan er onveranderd. OMKEERBAAR: een echte '
+    + 'ronde over de hele boom — alles terug, alles aan, alles terug — gaf een BYTE-IDENTIEKE boom '
+    + '(sha256 over 460 bestanden, 2606013e…), en een tweede aansluitronde liet geen enkel byte '
+    + 'veranderen (547489…). DE NEVENROUTE houdt haar eigen merk `data-conversie-neven` en wordt niet '
+    + 'als primair werk gelezen. '
+    + 'DE TEGENPROEF OP DE TERUGDRAAI, en die was nodig: met de terugdraai van vóór deze ronde op een '
+    + 'volledig aangesloten boom meldde de pas 400 teruggedraaide pagina\'s en liet hij op 369 van hen '
+    + 'de hero aangesloten staan — de boom week af van de teruggedraaide stand. Daarom draait de '
+    + 'terugdraai nu ook over alle knoppen. '
+    + 'DE REGRESSIETOETS FAALT ZONDER DE REPARATIE, in beide richtingen gedraaid: '
+    + 'scripts/seo/test/integratie-duurzaamheid.test.mjs geeft 12/12 met de reparatie en 10/12 '
+    + 'zonder haar, met als meldingen "geen enkele pagina draagt de conversieweg op meer dan één '
+    + 'primaire knop" en "400 pagina(\'s) laten knoppen staan bij een terugdraai". '
+    + 'EN ÉÉN POORT PINDE EEN BESTEMMING IN PLAATS VAN EEN EIGENSCHAP, wat de reparatie eerst '
+    + 'tegenhield: aspect 7 en 8 van scripts/seo/gemeentepoort.mjs zochten `href="/energieadvies?…"` '
+    + 'met `#aanvraag` en werden op 337 gemeentepagina\'s onwaar zodra de hero naar `/aanvraag?…` met '
+    + 'acht parameters wees — de reis die deze repository zelf als de gemeten reis opschrijft. Die '
+    + 'meetregel is SCHERPER geworden en niet zwakker: zij weegt nu alleen een PRIMAIRE knop (eerst '
+    + 'telde elke `<a href>` op de pagina mee) en meet of de knop op het FORMULIER uitkomt, waarbij '
+    + 'een primaire knop naar `/energieadvies?…` ZONDER anker nog net zo rood is als voorheen. '
+    + 'De mutatietoets erbij plantte zijn defect niet meer — `#aanvraag` weghalen raakte na de '
+    + 'reparatie alleen de bewaarde herkomst — en plant het nu wel. '
+    + 'DE SEO-KETEN BLIJFT GROEN EN IDEMPOTENT: `node scripts/seo/bouw.mjs --offline` geeft '
+    + 'EINDOORDEEL POORT = PASS, en een tweede ronde laat geen enkel bestand veranderen',
+    /* DE SONDE MEET DE REPARATIE POSITIEF, en de NEGATIEVE helft — de afwezigheid
+       van de aanroep `laatsteKnop(` — staat met HETZELFDE patroon als voorheen in
+       `gaten/nameting.mjs`. Twee richtingen van één eigenschap, zodat een
+       herbenoeming niet volstaat: `vervangKnoppen()` is de functie die een REEKS
+       knoppen in één doorloop herschrijft, en een pas die één knop per pagina
+       pakt heeft haar niet nodig.
+
+       `CODE` EN NIET `CODE_STRIKT`, EN DAT IS GEMETEN EN NIET GEKOZEN. De
+       strikte variant haalt ook TEKENREEKSEN weg, en `zonderTekenreeksen()`
+       leest het aanhalingsteken in een regexliteral als het begin van een
+       string: dit bestand doet `.replace(/href="[^"]*"/, …)`, en vanaf dat punt
+       slikt de stripper de rest van de regel én de eerstvolgende declaraties
+       op. Gemeten op 6 december 2026 over deze module: na `zonderTekenreeksen()`
+       zijn `function teruggedraaideKnop`, `function vervangKnoppen` en zelfs de
+       al jaren bestaande `function paginas` verdwenen, terwijl `function
+       knopstand` en `function splitsInhoud` er nog staan. CODE_STRIKT zou hier
+       dus `false` geven op een reparatie die er wél staat — een valse bevinding.
+       Het patroon zelf verliest er niets bij: het woord `function` staat in dit
+       bestand in geen enkele tekenreeks, en het commentaar is er met `CODE` al
+       uit, dus telt deze grond zelf niet mee. */
+    { soort: 'CODE', pad: 'scripts/seo/integreer-conversie.mjs', patroon: 'function vervangKnoppen' },
+    'scripts/seo/test/integratie-duurzaamheid.test.mjs',
+  ),
 };
 
 /* ============================================================================
@@ -1447,12 +1527,18 @@ export const SONDE_ERBIJ = {
      soort BESLUIT. Zijn regel staat daar en niet hier; twee tabellen met een
      grond voor hetzelfde gat zouden twee waarheden zijn.
 
-     G-daef74dd BLIJFT OPEN, en wat hier bij komt is de GEMETEN OMVANG in plaats
-     van een herhaling van de grond. De reparatie is de aansluitpas in
-     `scripts/seo/integreer-conversie.mjs`, en dat pad staat uitdrukkelijk
-     buiten dit pakket. Dat is een eigendomsgrens en geen externe blokkade — en
-     het als opgelost of als niet van toepassing wegschrijven zou de
-     administratieve afsluiting zijn die §1 verbiedt.
+     G-daef74dd IS OP 6 DECEMBER 2026 GEDICHT en staat sinds die meting in
+     `HERCLASSIFICATIE` hierboven, als AANTOONBAAR_OPGELOST met een eigen sonde
+     en een eigen toets. Zijn regel hieronder draagt daarom niet meer de GEMETEN
+     OMVANG van een openstaand gebrek maar de uitkomst van de reparatie; de
+     eigendomsgrens die hem openhield — `scripts/seo/**` lag buiten het pakket
+     dat hem vond — is opgeheven door het pakket `heroknop`.
+
+     WAT HIER NIET GEBEURT, is de regel weghalen. `verantwoording.mjs` zet de
+     sonde van deze tabel uitsluitend bij een BELEGD-regel, dus heeft zij op een
+     gedichte regel geen werking meer — maar de toets ernaast eist van elke
+     SONDE_ERBIJ-regel dat haar grond een MEETDATUM draagt zodra zij niet meer
+     open staat, en die eis hoort gehaald te worden en niet omzeild.
      ======================================================================== */
 
   'G-4ceabb9d': {
@@ -1591,42 +1677,39 @@ export const SONDE_ERBIJ = {
     /* ══════════ HIER STAAT GEEN SONDE, EN DAT IS DE REGEL VAN DEZE TABEL ════
        `verantwoording.mjs` zet de sonde van SONDE_ERBIJ uitsluitend wanneer de
        regel er zelf GEEN heeft: *"een sonde die erbij komt, vervangt er geen"*.
-       G-daef74dd heeft er wel een — hij komt uit de nameting — dus zou een
-       sonde hier NOOIT draaien en alleen maar lezen als een actieve meting.
-       Die ene plek is `gaten/nameting.mjs`; daar is zij op 6 december 2026
-       gescherpt van de naam `laatsteKnop` naar de AANROEP `laatsteKnop(`, en
-       daar staat ook waarom de scherpste meting — de uitgeleverde HTML — op die
-       laag niet kan wonen. */
-    bijstelling: 'DE OMVANG IS OP 6 DECEMBER 2026 GEMETEN EN ZIJ IS SCHERPER DAN DE GRONDTEKST. '
-      + 'Over de uitgeleverde pagina\'s: 450 dragen een primaire knop, 394 dragen er meer dan één, '
-      + 'en op 383 draagt de LAATSTE primaire knop de conversieweg terwijl een EERDERE die niet '
-      + 'draagt. Waar die eerdere knop naartoe wijst, is apart geteld: 349 keer naar '
-      + '/energieadvies, 20 keer naar /contact en 14 keer naar een ANKER op dezelfde pagina. '
+       G-daef74dd heeft er twee — de positieve in `HERCLASSIFICATIE` hierboven en
+       de negatieve in `gaten/nameting.mjs` — dus zou een sonde hier NOOIT
+       draaien en alleen maar lezen als een actieve meting. */
+    bijstelling: 'DE OMVANG IS OP 6 DECEMBER 2026 GEMETEN, EN DAARNA IS HET GAT OP DIEZELFDE DAG '
+      + 'GEDICHT. DE OMVANG EERST, want zij was scherper dan de grondtekst. Over de uitgeleverde '
+      + 'pagina\'s: 451 dragen een primaire knop, 394 dragen er meer dan één, en op 383 droeg de '
+      + 'LAATSTE primaire knop de conversieweg terwijl een EERDERE die niet droeg. Waar die eerdere '
+      + 'knop naartoe wees, is apart geteld: 349 keer naar /energieadvies, 20 keer naar /contact en '
+      + '14 keer naar een ANKER op dezelfde pagina. '
       + 'DIE LAATSTE 14 ZIJN GEEN GEBREK, en dat is een correctie op de grondtekst: een anker '
       + 'houdt de bezoeker op de pagina en voert hem naar het aanvraagblok eronder. Het gebrek '
-      + 'gaat dus over 369 pagina\'s en niet over alle 383. '
-      + 'EN DE NEGEN COMMERCIËLE INGANGEN HOREN NIET BIJ DIE 369. Per ingang nagemeten: elke '
+      + 'ging dus over 369 pagina\'s en niet over alle 383. '
+      + 'EN DE NEGEN COMMERCIËLE INGANGEN HOORDEN NIET BIJ DIE 369. Per ingang nagemeten: elke '
       + 'oplossingspagina draagt twee primaire knoppen, en bij de acht met een aanvraagformulier '
       + 'wijst de eerste naar `#aanvragen` — een anker. Bij de vier Calendly-pagina\'s draagt geen '
       + 'enkele primaire knop een conversieweg; dat is de bewuste uitzondering die het harnas al '
       + 'als HERKOMST_NIET_DOOR_DE_PAGINA meldt. Een tweede bevinding in '
       + 'scripts/qa/negen-ingangen.mjs is daarom NIET toegevoegd: zij zou op acht pagina\'s een '
       + 'anker als gebrek melden en op vier een bestaande bevinding verdubbelen. De 369 staan op '
-      + 'regio-, sector- en kennispagina\'s, en die draagt geen reisharnas. '
-      + 'WAAROM HET HIER NIET IS GEDICHT: de aansluitpas staat in '
-      + '`scripts/seo/integreer-conversie.mjs`, en `scripts/seo/**` valt buiten dit pakket. Dat is '
-      + 'een eigendomsgrens en geen externe blokkade, dus blijft deze regel ZELF_UITVOERBAAR_OPEN '
-      + 'in plaats van EXTERN_GEBLOKKEERD. '
-      + 'DE SONDE IS WEL GESCHERPT, in `gaten/nameting.mjs` waar zij woont: van de naam '
-      + '`laatsteKnop` naar de AANROEP `laatsteKnop(`, met het commentaar eruit. De scherpste '
-      + 'meting zou de uitgeleverde HTML zijn — twee primaire knoppen die BEIDE een conversieweg '
-      + 'dragen, een vorm die vandaag op nul pagina\'s voorkomt en na de reparatie op 369; beide '
-      + 'richtingen van dat patroon zijn op 6 december 2026 nagemeten, inclusief een gefabriceerde '
-      + 'gerepareerde pagina met 50.000 tekens tussen de twee knoppen, in 44 ms over 459 '
-      + 'bestanden. Zij kan daar niet staan: de nametinglaag kent uitsluitend CODE, CODE_STRIKT en '
-      + 'AFWEZIG_IN_CODE, en de artefactsoort woont in verantwoording.mjs — die module importeert '
-      + 'de nameting, dus zou de andere richting een kring zijn. Het getal staat daarom hier. '
-      + 'DAT DE BROWSERACCEPTATIE DE EIS AL DRAAGT, maakt de reparatie meetbaar zodra zij komt: '
+      + 'regio-, sector- en kennispagina\'s, en die dragen geen reisharnas. '
+      + 'WAAROM HET TOEN NIET WAS GEDICHT: de aansluitpas staat in '
+      + '`scripts/seo/integreer-conversie.mjs`, en `scripts/seo/**` viel buiten het pakket dat de '
+      + 'meting deed. Dat was een eigendomsgrens en geen externe blokkade, en daarom bleef de regel '
+      + 'ZELF_UITVOERBAAR_OPEN in plaats van EXTERN_GEBLOKKEERD. '
+      + 'OP 6 DECEMBER 2026 IS DIE GRENS OPGEHEVEN EN IS HET WERK GEDAAN, in het pakket `heroknop`: '
+      + '`laatsteKnop()` is weg, de pas weegt elke primaire knop met `magAansluiten()`, en de '
+      + 'nameting over dezelfde boom geeft nu 369 AANGESLOTEN waar de oude pas 399 ONGEWIJZIGD gaf. '
+      + 'Op de artefacten ging "beide primaire knoppen dragen de conversieweg" van 0 naar 369 '
+      + 'pagina\'s en bleven de 14 ankerpagina\'s en de negen ingangen byte-identiek. De volledige '
+      + 'grond, met de omkeerbaarheidsproef over de hele boom en de tegenproef op de regressietoets, '
+      + 'staat in `HERCLASSIFICATIE` hierboven; deze regel verwijst ernaar in plaats van haar te '
+      + 'herhalen. '
+      + 'DAT DE BROWSERACCEPTATIE DE EIS AL DROEG, maakte de reparatie meteen meetbaar: '
       + '`scripts/browsertest-paginareis.mjs` meldt per reis "de gevolgde knop is de EERSTE in '
       + 'documentorde, niet de laatste" en keurt daarnaast ELKE conversieknop op de '
       + 'contextparameters',
