@@ -493,7 +493,28 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         kruimelLabel: j.kruimel_label || j.og_titel || j.h1,
         h1: j.h1,
         lead: normaliseerHrefs(j.lead, motor),
-        naLead: heroBeeld,
+        /* DE BRONREGEL ONDER DE LEAD — HET AFBOUWPAD VAN DE RATEL IN POORT 10.
+           Die poort telt nationale pagina's met een sectie die een cijfer
+           draagt zonder zichtbare bronregel, en noemt in zijn eigen
+           faalboodschap het afbouwpad: "een bronveld voor de opening, het
+           directe antwoord en de FAQ — een renderwijziging, niet een
+           inhoudelijke". Dit is de opening-helft daarvan.
+
+           Het mechanisme is niet nieuw: `genereer.mjs` zet op de
+           gemeentepagina's al een `bronregel()` in `naLead`, in precies deze
+           vorm. Wat ontbrak, was dat een inhoudsbestand hem kon meegeven.
+
+           GEMETEN AANLEIDING: de lead van een datagestuurde pagina draagt
+           juist de cijfers die de lezer zoekt — loketdata, budget,
+           percentages — en zonder dit veld kon de pagina haar bron bij die
+           cijfers niet laten zien. Drie nieuwe subsidiepagina's brachten de
+           teller daardoor van 54 naar 57 tegen een ratel van 55. De keuze was
+           de ratel voor de derde keer op één dag verhogen, of de pagina's hun
+           bron laten tonen. Zonder `lead_bronnen` blijft de uitvoer
+           byte-identiek aan die van vóór deze wijziging. */
+        naLead: [heroBeeld, j.lead_bronnen ? bronregel(j.lead_bronnen) : '']
+          .filter(Boolean)
+          .join('\n      ') || null,
         /* `anker` geldt voor ELKE actiesoort. Het gold eerst alleen voor de
            ghost-variant, dus een primaire actie met een anker en zonder route
            rendeerde `href(undefined)` en daarmee een dode link naar
@@ -512,6 +533,15 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
             vraag: j.direct_antwoord.vraag,
             antwoord: normaliseerHrefs(j.direct_antwoord.antwoord, motor),
             voorbehoud: j.direct_antwoord.voorbehoud ? normaliseerHrefs(j.direct_antwoord.voorbehoud, motor) : j.direct_antwoord.voorbehoud,
+            /* `directAntwoord()` KON DIT AL, en de generator gaf het nooit
+               door. De sjabloonfunctie draagt sinds haar eerste versie een
+               `bronnen`-parameter met het commentaar erboven: "Het directe
+               antwoord is de alinea die een antwoordmachine letterlijk
+               overneemt. Staat er een cijfer in, dan moet de bron MEE — anders
+               reist het getal los van zijn herkomst de wereld in." Precies
+               dat gebeurde: de renderer kon de bron tonen, de aanroep liet hem
+               vallen. Dit is één regel en geen nieuw vermogen. */
+            bronnen: j.direct_antwoord.bronnen,
           })
         : '',
       /* De canvasband: het enige moment op een gegenereerde pagina dat niet
@@ -534,6 +564,12 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
           }),
           kop: j.og_titel || j.h1,
           tekst: esc(j.beschrijving || ''),
+          /* De canvasband draagt de `beschrijving`, en op een datagestuurde
+             pagina draagt die beschrijving juist de cijfers waarvoor de lezer
+             komt. Dezelfde bron als de lead, want het is dezelfde bewering in
+             kortere vorm. Zonder dit was de canvasband op alle drie de nieuwe
+             subsidiepagina's een treffer van poort 10. */
+          bronnen: j.lead_bronnen,
         }),
       }),
       bandProjecten.length
@@ -549,6 +585,10 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         ? faqSectie({
             kop: j.faq_kop || 'Veelgestelde vragen',
             vragen: j.faq.map((v) => ({ vraag: v.vraag, antwoord: normaliseerHrefs(v.antwoord, motor) })),
+            /* De derde plek van het afbouwpad van poort 10. Een FAQ-antwoord
+               draagt vaak precies het getal dat de lezer zocht, en een
+               antwoordmachine neemt zo'n antwoord los van de pagina over. */
+            bronnen: j.faq_bronnen,
           })
         : '',
       verwant(verwantGroepen),

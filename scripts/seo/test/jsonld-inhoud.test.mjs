@@ -817,7 +817,7 @@ describe('de bronregel-eis geldt op ALLE routes, met een vastgepinde ratel voor 
        inhoudelijke; die staat in audit.mjs bij de ratel zelf. */
     assert.equal(
       Number(ratel[1]),
-      55,
+      54,
       'de ratel wijkt af van de stand die op 7 december 2026 is gemeten. Omhoog mag alleen met een\n'
       + 'reden in de commit; dat zou betekenen dat er een pagina met een los cijfer is bijgekomen.'
     );

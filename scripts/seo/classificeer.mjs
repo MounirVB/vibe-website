@@ -489,6 +489,14 @@ const ROUTEBESLUITEN = {
     'h1 "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen"; de pagina '
     + 'draagt de loketdata, het budget van 122,5 miljoen euro en de overtekening per categorie, '
     + 'en vraagt de lezer om zijn investering te laten doorrekenen'],
+  'subsidies/flex-e': ['kennis', 'subsidieverkenning', null,
+    'h1 "Flex-e — subsidie voor flexibiliteitsmaatregelen, en waar die regeling nu staat"; de '
+    + 'pagina draagt de loketperiode, 40 procent tot 300.000 euro en een budget dat op 16 oktober '
+    + '2026 op nul stond, en vraagt om de flexibiliteit zonder regeling door te rekenen'],
+  'subsidies/eia': ['kennis', 'subsidieverkenning', null,
+    'h1 "EIA — energie-investeringsaftrek: een aftrekpost van 40 procent, geen subsidie van 40 '
+    + 'procent"; de pagina legt het verschil tussen aftrekpost en uitkering uit en benoemt vijf '
+    + 'velden die op de bron niet stonden'],
   'kennis/terugleverbeperking': ['kennis', 'zonpotentieel', null,
     'h1 "Terugleverbeperking: wat u werkelijk kwijtraakt"; knop "Laat uw afregelverlies doorrekenen"'],
   'kennis/transportvermogen-versus-aansluitwaarde': ['kennis', 'netcongestieanalyse', null,

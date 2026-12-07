@@ -747,7 +747,18 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    aansluitgrenzen, laden met een beperkte aansluiting, batterij
    dimensioneren, hoe een subsidieregeling werkt, laadpalen). Zij draagt er nu
    zeven, en `gegenereerd_laagste` staat weer op 6 bij kennis/kw-versus-kwh.
-   Een ondergrens die was meegezakt had deze pagina als geslaagd gemeld. */
+   Een ondergrens die was meegezakt had deze pagina als geslaagd gemeld.
+
+   ──── ACHTSTE BIJWERKING, DEZELFDE DAG — TWEE SUBSIDIEPAGINA'S ERBIJ ────────
+   `/subsidies/flex-e` en `/subsidies/eia` zijn gepubliceerd, uit
+   data/inhoud/subsidie/. Één waarde beweegt:
+
+     gegenereerd_aantal   403 -> 405
+
+   De mediaan blijft 42, de laagste blijft 6 op kennis/kw-versus-kwh en de
+   hoogste blijft 68 op regios/noord-brabant/tilburg. Beide nieuwe pagina's
+   dragen meer dan de ondergrens van zes interne INDEX-links in <main>; dat is
+   te zien aan `gegenereerd_laagste`, die niet beweegt. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-07',
@@ -756,7 +767,7 @@ export const INTERNE_LINKS = Object.freeze({
   gegenereerd_mediaan: 42,
   gegenereerd_hoogste: 68,
   gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
-  gegenereerd_aantal: 403,
+  gegenereerd_aantal: 405,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

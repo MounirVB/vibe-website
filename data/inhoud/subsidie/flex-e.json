@@ -1,0 +1,213 @@
+{
+  "route": "subsidies/flex-e",
+  "type": "subsidie",
+  "titel": "Flex-e: subsidie flexibiliteit | Vibe Energy",
+  "beschrijving": "Flex-e flexibiliteitsmaatregelen: loket gesloten sinds 15 oktober 2026, 40 procent tot 300.000 euro, en nul euro budget over op 16 oktober.",
+  "og_titel": "Flex-e — subsidie voor flexibiliteitsmaatregelen",
+  "h1": "Flex-e — subsidie voor flexibiliteitsmaatregelen, en waar die regeling nu staat",
+  "lead": "Flex-e subsidieerde flexibiliteitsmaatregelen bij grootverbruikers met 40 procent van de subsidiabele kosten. Het loket van dat onderdeel sloot op 15 oktober 2026 om 17:00 uur, en een dag later was er nul euro van het budget over. Hieronder staat wat de regeling bood, wat er met uw plan nog wel kan, en wat de bron niet zegt.",
+  "lead_bronnen": [
+    {
+      "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+      "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "datum": "2026-12-05"
+    }
+  ],
+  "data_pagina": "subsidies",
+  "kruimels": [
+    {
+      "naam": "Subsidies",
+      "route": "subsidies"
+    }
+  ],
+  "kruimel_label": "Flex-e",
+  "gepubliceerd": "2026-12-07",
+  "gewijzigd": "2026-12-07",
+  "direct_antwoord": {
+    "vraag": "Kan ik Flex-e voor flexibiliteitsmaatregelen nog aanvragen?",
+    "antwoord": "Nee, niet op dit moment. Het onderdeel flexibiliteitsmaatregelen van Flex-e was geopend van 6 mei 2026 09:00 tot 15 oktober 2026 17:00 uur en staat sindsdien als tijdelijk gesloten voor aanvragen. Op 16 oktober 2026 was van het budget van 16.150.573 euro nul euro beschikbaar: 15.689.843 euro was verleend en 19.790.045 euro lag nog in behandeling. Beide subcategorieen waren overtekend. De regeling gaf 40 procent van de subsidiabele kosten, met een maximum van 300.000 euro per aanvraag en 50.000 euro voor een landbouwonderneming, bij een minimum van 25.000 euro.",
+    "voorbehoud": "Dit antwoord zegt niet of en wanneer het loket opnieuw opengaat; de bron noemt geen nieuwe openstelling. Het zegt ook niet of de aanvragen die in behandeling waren zijn toegekend, en niet of een eventuele volgende ronde dezelfde percentages en maxima draagt. De regelingstekst in de Staatscourant is niet gelezen: de bedragen hierboven komen van de voorlichtingspagina.",
+    "bronnen": [
+      {
+        "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+        "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+        "datum": "2026-12-05"
+      }
+    ]
+  },
+  "secties": [
+    {
+      "soort": "tekst",
+      "kop": "Flex-e flexibiliteitsmaatregelen in cijfers",
+      "alineas": [
+        "<table><tbody><tr><th scope=\"row\">Bestuurslaag</th><td>Rijk. Flex-e wordt uitgevoerd door RVO.</td></tr><tr><th scope=\"row\">Loketstand</th><td>Tijdelijk gesloten voor aanvragen. Stand per 5 december 2026.</td></tr><tr><th scope=\"row\">Open geweest</th><td>6 mei 2026 09:00 tot 15 oktober 2026 17:00.</td></tr><tr><th scope=\"row\">Subsidiepercentage</th><td>40 procent van de subsidiabele kosten.</td></tr><tr><th scope=\"row\">Maximum per aanvraag</th><td>300.000 euro. Voor een landbouwonderneming 50.000 euro.</td></tr><tr><th scope=\"row\">Minimum per aanvraag</th><td>25.000 euro.</td></tr><tr><th scope=\"row\">Budget</th><td>16.150.573 euro. Op 16 oktober 2026 was daarvan nul euro beschikbaar.</td></tr><tr><th scope=\"row\">Doelgroep</th><td>Grootverbruikers: een elektriciteitsaansluiting groter dan 3x80 ampère en een contract met een meetbedrijf dat het verbruik vastlegt voor leverancier en netbeheerder.</td></tr><tr><th scope=\"row\">Volgende ronde</th><td>Niet bekend. De bron noemt geen nieuwe openstelling.</td></tr></tbody></table>"
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+          "datum": "2026-12-05"
+        },
+        {
+          "naam": "RVO — Flex-e, hoofdpagina",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat een gesloten loket wel en niet betekent",
+      "alineas": [
+        "Een gesloten loket betekent dat er nu geen aanvraag kan worden ingediend. Het betekent niet dat de maatregel zelf zijn waarde verliest. Flexibiliteit op een grootverbruikaansluiting — een batterij die de piek wegneemt, laden dat meebeweegt met het profiel, processen die op het juiste kwartier schakelen — levert zijn rendement uit de netkosten en de inkoopprijs, niet uit de subsidie. De subsidie verkort de terugverdientijd; zij veroorzaakt hem niet.",
+        "Dat onderscheid is bij Flex-e scherper dan bij de meeste regelingen, want de cijfers laten zien hoe krap het was: er lag 19.790.045 euro in behandeling op een budget van 16.150.573 euro, waarvan al 15.689.843 euro was verleend. Wie zijn plan ophing aan deze regeling, had ook bij een open loket een reële kans op niets. Een businesscase die alleen met subsidie rond komt, is geen businesscase."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Welke maatregelen onder flexibiliteit vallen",
+      "alineas": [
+        "Flex-e bestaat uit drie onderdelen: een flexibiliteitsscan, een haalbaarheidsstudie en het treffen van flexibiliteitsmaatregelen. Deze pagina gaat over het derde onderdeel, omdat daarvan bedragen en datums zijn gelezen. Alle drie stonden op 5 december 2026 op tijdelijk gesloten.",
+        "Welke maatregelen in uw situatie flexibiliteit opleveren, volgt uit het kwartiersprofiel van uw aansluiting en niet uit een lijst. <a href=\"/kennis/peak-shaving\">Peak shaving</a> neemt de piek weg die uw gecontracteerde transportvermogen bepaalt; een <a href=\"/systeem-energieopslag\">batterij of energieopslagsysteem</a> maakt ruimte binnen wat u al heeft, en creëert geen extra transportvermogen. Een <a href=\"/kennis/ems-energiemanagementsysteem\">energiemanagementsysteem</a> stuurt die ruimte aan.",
+        "Zit uw knelpunt niet in de piek maar in de netgrens zelf, dan is dat een ander vraagstuk: zie <a href=\"/kennis/transportvermogen-versus-aansluitwaarde\">de drie grenzen op één aansluiting</a> en <a href=\"/toepassingen/geen-extra-transportvermogen\">geen extra transportvermogen beschikbaar</a>."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat hier niet staat",
+      "alineas": [
+        "Of en wanneer het loket opnieuw opengaat. De bron noemt geen nieuwe openstelling, en wij vullen dat niet in.",
+        "Of de aanvragen die op 16 oktober 2026 in behandeling waren zijn toegekend. Het register legde die stand vast; de uitkomst staat er niet in.",
+        "De regelingstekst in de Staatscourant. De bedragen op deze pagina komen van de voorlichtingspagina van RVO, en dat is een voorlichtingspagina en geen regeling. Volgens de bron was herverdeling van budget uit andere onderdelen nog mogelijk; wat daarvan is gekomen, is niet gemeten."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+          "datum": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "faq_kop": "Vragen over Flex-e",
+  "faq": [
+    {
+      "vraag": "Is Flex-e nu open?",
+      "antwoord": "Nee. Het onderdeel flexibiliteitsmaatregelen was open van 6 mei 2026 tot 15 oktober 2026 17:00 uur en staat sindsdien als tijdelijk gesloten. Alle drie de onderdelen stonden op 5 december 2026 zo."
+    },
+    {
+      "vraag": "Hoeveel subsidie gaf Flex-e?",
+      "antwoord": "40 procent van de subsidiabele kosten, met een maximum van 300.000 euro per aanvraag en 50.000 euro voor een landbouwonderneming. Het minimum was 25.000 euro per aanvraag."
+    },
+    {
+      "vraag": "Wie kwam ervoor in aanmerking?",
+      "antwoord": "Grootverbruikers: organisaties met een elektriciteitsaansluiting groter dan 3x80 ampère en een contract met een meetbedrijf dat het verbruik vastlegt voor de energieleverancier en de netbeheerder."
+    },
+    {
+      "vraag": "Heeft het zin om nu al een plan te maken?",
+      "antwoord": "Dat hangt niet van de regeling af. Of een flexibiliteitsmaatregel rendeert, volgt uit uw kwartiersprofiel, uw netkosten en uw inkoopprijs. Komt daar geen werkbare opstelling uit, dan zeggen wij dat — ook als er subsidie zou zijn."
+    }
+  ],
+  "faq_bronnen": [
+    {
+      "naam": "RVO — Flex-e, flexibiliteitsmaatregelen",
+      "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "datum": "2026-12-05"
+    }
+  ],
+  "verwant": [
+    {
+      "kop": "Verder over subsidies en financiering",
+      "items": [
+        {
+          "route": "subsidies",
+          "naam": "Alle regelingen"
+        },
+        {
+          "route": "subsidies/sprila",
+          "naam": "SPRILA — laadinfra en batterijen"
+        },
+        {
+          "route": "kennis/subsidiemechanismen",
+          "naam": "Hoe een subsidieregeling werkt"
+        }
+      ]
+    },
+    {
+      "kop": "Waar flexibiliteit vandaan komt",
+      "items": [
+        {
+          "route": "kennis/peak-shaving",
+          "naam": "Peak shaving"
+        },
+        {
+          "route": "kennis/businesscase-batterij",
+          "naam": "Businesscase batterij"
+        },
+        {
+          "route": "toepassingen/batterij-slim-inzetten",
+          "naam": "Een batterij slim inzetten"
+        }
+      ]
+    }
+  ],
+  "conversie": {
+    "kop": "Rendeert flexibiliteit bij u zonder subsidie?",
+    "tekst": "Wij rekenen door wat uw kwartiersprofiel aan piek draagt, wat een batterij of een laadregeling daar wegneemt, en wat dat aan netkosten en inkoop oplevert. Komt het er zonder regeling niet uit, dan zeggen we dat.",
+    "primair": {
+      "route": "energieadvies",
+      "label": "Vraag een energieadvies aan",
+      "query": {
+        "van": "subsidies/flex-e",
+        "rapportagetype": "subsidieverkenning",
+        "p": "subsidie",
+        "intentie": "Flex-e flexibiliteitsmaatregelen",
+        "paginatype": "subsidie"
+      }
+    },
+    "secundair": {
+      "route": "subsidies",
+      "label": "Alle regelingen"
+    }
+  },
+  "claims": [
+    {
+      "tekst": "Het onderdeel flexibiliteitsmaatregelen van Flex-e was geopend van 6 mei 2026 09:00 tot 15 oktober 2026 17:00 en stond op 5 december 2026 als tijdelijk gesloten voor aanvragen.",
+      "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Flex-e flexibiliteitsmaatregelen gaf 40 procent van de subsidiabele kosten, met een maximum van 300.000 euro per aanvraag en 50.000 euro voor een landbouwonderneming, bij een minimum van 25.000 euro.",
+      "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Het budget van Flex-e flexibiliteitsmaatregelen was 16.150.573 euro; op 16 oktober 2026 was 15.689.843 euro verleend, lag 19.790.045 euro in behandeling en was nul euro beschikbaar.",
+      "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "De doelgroep van Flex-e zijn grootverbruikers: een elektriciteitsaansluiting groter dan 3x80 ampère en een contract met een meetbedrijf dat het verbruik vastlegt voor de energieleverancier en de netbeheerder.",
+      "bron": "RVO — Flex-e, hoofdpagina",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e",
+      "bron_datum": "2026-12-05"
+    }
+  ]
+}
