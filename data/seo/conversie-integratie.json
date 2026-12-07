@@ -5,7 +5,7 @@
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
-  "AANGESLOTEN": 398,
+  "AANGESLOTEN": 399,
   "ONGEWIJZIGD": 2
  },
  "campagne": null,
@@ -4681,6 +4681,17 @@
    "tekst": "Vraag de subsidieverkenning aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/subsidies/sprila",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "subsidieverkenning",
+   "aan": true,
+   "van": "/energieadvies?van=subsidies%2Fsprila&amp;rapportagetype=subsidieverkenning&amp;p=subsidie&amp;intentie=SPRILA%20aanvragen%20voorwaarden&amp;paginatype=subsidie",
+   "naar": "/aanvraag?van=subsidies%2Fsprila&p=oplossingadvies&intentie=SPRILA%3A%20subsidie%20laadinfra%20en%20batterij&paginatype=kennis&product=batterij&rapportagetype=subsidieverkenning",
+   "tekst": "Vraag de subsidieverkenning aan",
+   "primaire_knoppen": 1,
+   "aangesloten_knoppen": 1
   },
   {
    "url": "/systeem-ems",

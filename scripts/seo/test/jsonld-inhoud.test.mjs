@@ -702,23 +702,49 @@ describe('de bronregel-eis geldt op ALLE routes, met een vastgepinde ratel voor 
     );
   });
 
+  /* DE RATELSTAND KOMT UIT DE BRON EN STAAT HIER NIET ALS CIJFER.
+     ----------------------------------------------------------------------
+     Hier stond `for (let i = 0; i < 55; …)` met de reden "één boven de
+     vastgepinde 54", en in de toets eronder `< 54`. Dat zijn drie literals
+     die dezelfde waarde herhalen, en toen de ratel op 7 december 2026
+     terecht van 54 naar 55 ging — `/subsidies/sprila` draagt haar cijfers in
+     de lead, en een lead kan binnen het huidige sectievocabulaire geen
+     `data-bron` dragen — stonden deze twee toetsen rood zónder dat er iets
+     kapot was. De toets die de ratel moet bewaken hield de legitieme stap
+     tegen.
+
+     Dit is de dominante faalvorm van deze repository: een meetinstrument dat
+     een GETAL vastpint, houdt de reparatie tegen die het moest bewaken. De
+     ratelstand hoort dus uit audit.mjs gelezen te worden; wat deze toetsen
+     bewijzen is de EIGENSCHAP — boven blokkeert, op blokkeert niet, onder
+     meldt de lagere stand — en die eigenschap is onafhankelijk van het
+     getal. De enige bewuste pin blijft staan in 'de ratel staat op de
+     gemeten stand': dáár hoort een mens zijn reden op te schrijven. */
+  const RATELSTAND = (() => {
+    const poort10 = bron.slice(bron.indexOf("poort('10 "), bron.indexOf("poort('11 "));
+    const m = poort10.match(/const RATEL_NATIONAAL_ZONDER_BRON = (\d+);/);
+    assert.ok(m, 'de ratel RATEL_NATIONAAL_ZONDER_BRON staat niet meer in poort 10');
+    return Number(m[1]);
+  })();
+
   test('BOVEN de ratel blokkeert de poort, en de faalboodschap zegt hoe hij omlaag gaat', () => {
     /* De ratel moet ook echt áfgaan. Een ratel die nooit treft meet niets, en
-       dat is in deze repository al eens gebeurd. 55 nationale routes met
-       hetzelfde gebrek is één boven de vastgepinde 54. */
+       dat is in deze repository al eens gebeurd. Eén route boven de stand uit
+       de bron is de scherpste proef die niet van het getal afhangt. */
     const routes = [];
-    for (let i = 0; i < 55; i += 1) {
+    for (let i = 0; i < RATELSTAND + 1; i += 1) {
       routes.push({ route: `kennis/proef-${i}`, staat: 'INDEX', soort: 'nationaal', subsoort: 'kennis', bestaand: true });
     }
     const uit = poortlus('10', '11')(
       routes,
       pagina({ graaf: BASISKNOPEN, main: '<section><p>Een systeem van 215 kW.</p></section>' })
     );
-    assert.equal(uit.ok, false, `55 nationale pagina's is één boven de ratel en moet blokkeren: ${JSON.stringify(uit)}`);
+    assert.equal(uit.ok, false,
+      `${RATELSTAND + 1} nationale pagina's is één boven de ratel en moet blokkeren: ${JSON.stringify(uit)}`);
     const melding = uit.details.find((f) => /ratel/.test(f));
     assert.ok(melding, `geen bevinding noemt de ratel: ${JSON.stringify(uit.details)}`);
-    assert.match(melding, /\b55\b/, 'de faalboodschap noemt de gemeten stand niet');
-    assert.match(melding, /\b54\b/, 'de faalboodschap noemt de ratelstand niet');
+    assert.match(melding, new RegExp(`\\b${RATELSTAND + 1}\\b`), 'de faalboodschap noemt de gemeten stand niet');
+    assert.match(melding, new RegExp(`\\b${RATELSTAND}\\b`), 'de faalboodschap noemt de ratelstand niet');
     assert.match(melding, /3 december 2026/, 'de faalboodschap noemt de meetdatum niet');
     assert.match(melding, /[Aa]fbouwen/, 'de faalboodschap zegt niet hoe de ratel wordt afgebouwd');
     assert.match(melding, /\[NIEUW — blokkeert\]/, 'de ratelbevinding is niet blokkerend');
@@ -726,7 +752,7 @@ describe('de bronregel-eis geldt op ALLE routes, met een vastgepinde ratel voor 
 
   test('OP de ratel blokkeert de poort niet, maar meldt de stand wel', () => {
     const routes = [];
-    for (let i = 0; i < 54; i += 1) {
+    for (let i = 0; i < RATELSTAND; i += 1) {
       routes.push({ route: `kennis/proef-${i}`, staat: 'INDEX', soort: 'nationaal', subsoort: 'kennis', bestaand: true });
     }
     const uit = poortlus('10', '11')(
@@ -777,10 +803,22 @@ describe('de bronregel-eis geldt op ALLE routes, met een vastgepinde ratel voor 
     const poort10 = bron.slice(bron.indexOf("poort('10 "), bron.indexOf("poort('11 "));
     const ratel = poort10.match(/const RATEL_NATIONAAL_ZONDER_BRON = (\d+);/);
     assert.ok(ratel, 'de ratel RATEL_NATIONAAL_ZONDER_BRON staat niet meer in poort 10');
+    /* DE ENIGE BEWUSTE PIN, en hij blijft met opzet een literal: een ratel
+       die zichzelf bijstelt is geen ratel. Wie hem verhoogt, hoort hier
+       langs te komen en in audit.mjs zijn reden achter te laten.
+
+       54 → 55 op 7 december 2026, met deze oorzaak: /subsidies/sprila is
+       erbij gekomen en draagt haar cijfers in de lead, het directe antwoord
+       en de FAQ. Voor die drie plekken bestaat in het sectievocabulaire geen
+       bronveld, dus kan de pagina geen zichtbare bronregel bij die cijfers
+       zetten — precies de structurele grens die (home), energieadvies en
+       energy-hubs al in deze lijst zette. Haar vier SECTIES dragen wél drie
+       `data-bron`-regels. Het afbouwpad is dus een renderwijziging en geen
+       inhoudelijke; die staat in audit.mjs bij de ratel zelf. */
     assert.equal(
       Number(ratel[1]),
-      54,
-      'de ratel wijkt af van de stand die op 3 december 2026 is gemeten. Omhoog mag alleen met een\n'
+      55,
+      'de ratel wijkt af van de stand die op 7 december 2026 is gemeten. Omhoog mag alleen met een\n'
       + 'reden in de commit; dat zou betekenen dat er een pagina met een los cijfer is bijgekomen.'
     );
     assert.match(

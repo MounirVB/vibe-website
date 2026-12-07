@@ -377,10 +377,10 @@
     "geografie_plaats": "Niveau \"plaats\" betekent: de pagina gaat over een plaats die geen eigen gemeente is. \"naam\" noemt dan de gemeente waarin die plaats ligt volgens data/geo/plaatsresolutie.json, zodat de naam controleerbaar blijft; \"plaats\" noemt de plaats zoals de pagina hem noemt."
   },
   "samenvatting": {
-    "aantal_paginas": 453,
+    "aantal_paginas": 454,
     "per_paginatype": {
       "gemeente": 337,
-      "kennis": 19,
+      "kennis": 20,
       "overig": 18,
       "project": 16,
       "sector": 16,
@@ -396,9 +396,9 @@
     },
     "per_product": {
       "aansluiting": 400,
-      "laden": 381,
+      "laden": 382,
+      "batterij": 380,
       "zon": 380,
-      "batterij": 379,
       "ems": 48,
       "peakshaving": 16,
       "collectief": 14,
@@ -420,7 +420,7 @@
       "elektrificatieanalyse": 4,
       "portefeuillescan": 4,
       "collectieve-verkenning": 3,
-      "subsidieverkenning": 2,
+      "subsidieverkenning": 3,
       "bedrijventerreinrapportage": 1,
       "vve-analyse": 1
     },
@@ -438,10 +438,10 @@
       "vve": 1,
       "winkelcentrum": 1
     },
-    "zonder_vastgoedcontext": 73,
+    "zonder_vastgoedcontext": 74,
     "per_geografieniveau": {
       "gemeente": 351,
-      "land": 70,
+      "land": 71,
       "geen": 18,
       "provincie": 12,
       "plaats": 2
@@ -449,7 +449,7 @@
     "per_publicatiestatus": {
       "bestaand-te-verbeteren": 427,
       "bestaand": 25,
-      "bestaand-zonder-conversieweg": 1
+      "bestaand-zonder-conversieweg": 2
     },
     "zonder_conversieweg": 19,
     "zonder_conversieweg_urls": [
@@ -52605,6 +52605,104 @@
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
       "vingerafdruk": "03274d654d571c85"
+    },
+    {
+      "url": "/subsidies/sprila",
+      "bestand": "subsidies/sprila.html",
+      "titel": "SPRILA: subsidie laadinfra en batterij | Vibe Energy",
+      "h1": "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen",
+      "beschrijving": "SPRILA 2026 in cijfers: loket open tot 18 december 2026, totaalbudget 122,5 miljoen euro, en twee van de drie categorieen al overtekend.",
+      "paginatype": "kennis",
+      "paginatype_grond": "h1 \"SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen\"; de pagina draagt de loketdata, het budget van 122,5 miljoen euro en de overtekening per categorie, en vraagt de lezer om zijn investering te laten doorrekenen",
+      "intentie_primair": "SPRILA: subsidie laadinfra en batterij",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "batterij",
+        "laden"
+      ],
+      "product_herkomst": {
+        "batterij": "titel",
+        "laden": "titel"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=subsidies%2Fsprila&p=oplossingadvies&intentie=SPRILA%3A%20subsidie%20laadinfra%20en%20batterij&paginatype=kennis&product=batterij&rapportagetype=subsidieverkenning",
+          "tekst": "Vraag de subsidieverkenning aan"
+        },
+        {
+          "href": "/subsidies",
+          "tekst": "Alle regelingen"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=subsidies%2Fsprila&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype subsidieverkenning vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=subsidieverkenning naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "subsidieverkenning",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "subsidies",
+        "kansen",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van subsidieverkenning, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/subsidies/sprila",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "a3c87f0e2c1afbf8"
     },
     {
       "url": "/systeem-ems",

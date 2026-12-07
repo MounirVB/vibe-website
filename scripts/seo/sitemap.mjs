@@ -206,9 +206,16 @@ writeFileSync(resolve(wortel, 'sitemap.xml'), xml);
    rest blijft letterlijk staan.
    ========================================================================== */
 const robotsPad = resolve(wortel, 'robots.txt');
+/* HET DERDE ARGUMENT is het aantal <loc>-regels dat de sitemapbestanden samen
+   dragen: de paginaregels PLUS de verwijzingen in de index. Dat is de
+   grootheid die robots.txt in zijn toelichting noemt en die
+   scripts/geo/test/robots-llms.test.mjs natelt, en zij wordt hier berekend uit
+   wat dit script net zelf heeft weggeschreven — niet met de hand bijgehouden.
+   Zonder dit hield één gepubliceerde pagina die poort rood. */
 const robotsUit = robotsMetSitemap(
   existsSync(robotsPad) ? readFileSync(robotsPad, 'utf8') : null,
   `Sitemap: ${HOST}/sitemap.xml`,
+  totaalUrls + deelbestanden.length,
 );
 const robotsHoe = robotsUit.hoe;
 if (!existsSync(robotsPad) || readFileSync(robotsPad, 'utf8') !== robotsUit.inhoud) {

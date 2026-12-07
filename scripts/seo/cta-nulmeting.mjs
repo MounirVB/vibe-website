@@ -60,6 +60,26 @@ export const HERKOMST = {
      draagt geen `data-conversie`. Een eerste versie van dit bestand zette
      hier GIT_BOOM, en dat was een onwaar label: er was geen boom gelezen. */
   ONAANGETAST: 'ONAANGETAST',
+  /* NA_DE_NULMETING is de grond voor een pagina die op de nulmetingscommit
+     NIET BESTOND. Zij is nodig omdat het model hierboven stilzwijgend aannam
+     dat de paginavoorraad vast staat: elke pagina bestond vóór de integratie
+     en is daarna hoogstens herschreven. Een pagina die ná de integratie wordt
+     GEBOREN valt dan tussen de gronden in. ONAANGETAST past niet — die eist
+     dat de pagina geen `data-conversie` draagt, en een nieuwe pagina draagt
+     haar conversieweg vanaf de eerste regel. ONBEKEND past ook niet: dat zegt
+     "niet te reconstrueren", terwijl hier juist exact bekend is wat er stond,
+     namelijk niets.
+
+     De lijst is daarom [] en niet null. "Nul knoppen" is voor een pagina die
+     niet bestond geen aanname maar de letterlijke stand, en die lege lijst is
+     narekenbaar: het bestand komt niet voor in `_boom_sha`.
+
+     ZONDER DEZE GROND BLOKKEERT DE NULMETING ELKE NIEUWE PAGINA. Dat is geen
+     theorie: `subsidies/sprila.html` liep erop vast. De poort die eist dat de
+     nulmeting geen aangesloten knop draagt is juist — maar met alleen de drie
+     oude gronden kon een nieuwe pagina óf die poort breken (ONAANGETAST met
+     haar echte knoppen) óf de classificatie op 'onbekend' zetten. */
+  NA_DE_NULMETING: 'NA_DE_NULMETING',
   ONBEKEND: 'ONBEKEND',
 };
 
@@ -144,6 +164,17 @@ export function bouwNulmeting({ boom = null, wortel = WORTEL, boomSha = null } =
     if (boom) {
       const uit = uitGitBoom(bestand, boom);
       if (uit) { stand = uit; herkomst = HERKOMST.GIT_BOOM; volledig = true; }
+      else if (!existsSync(join(boom, bestand))) {
+        /* De pagina bestaat NU wel en in de boom niet. Dan is haar
+           oorspronkelijke stand niet onbekend maar leeg, en dat is hier
+           gemeten en niet aangenomen: het bestand komt in die boom niet voor.
+           Deze tak staat vóór de attribuut- en de huidige-schijftak, want
+           beide zouden een stand uit het HEDEN invullen voor een pagina die
+           toen niet bestond. */
+        stand = { knoppen: [], heeft_formulier: false, doorverwijzing: null };
+        herkomst = HERKOMST.NA_DE_NULMETING;
+        volledig = true;
+      }
     }
     if (!stand && isAangesloten) {
       const uit = uitDataAttribuut(bestand, wortel);
@@ -191,6 +222,7 @@ export function bouwNulmeting({ boom = null, wortel = WORTEL, boomSha = null } =
       GIT_BOOM: 'gelezen uit een boom zonder data-conversie; de integratie had daar nog niet gelopen',
       DATA_CTA_ORIGINEEL: 'gelezen uit data-cta-origineel; betrouwbaar maar alleen voor de ENE herschreven knop',
       ONAANGETAST: 'van de huidige schijf gelezen, en dat mag: de pagina draagt geen data-conversie en is dus nooit herschreven',
+      NA_DE_NULMETING: 'de pagina bestaat niet in _boom_sha; haar oorspronkelijke stand is dus leeg en niet onbekend',
       ONBEKEND: 'niet te reconstrueren; er is niets ingevuld',
     },
     paginas,

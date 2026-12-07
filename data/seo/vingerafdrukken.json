@@ -5,7 +5,7 @@
     "scripts/seo/herstel-bestaand.mjs — de handgeschreven wortelpaginas"
   ],
   "_samenvoegen": "Elke schrijver werkt uitsluitend zijn EIGEN routes bij en laat de rest staan. Een route die uit de site verdwijnt blijft daarom achter; dat is onschadelijk, want sitemap.mjs zoekt alleen INDEX-routes op.",
-  "aantal": 437,
+  "aantal": 438,
   "routes": {
     "": {
       "hash": "d2cac0761d19380d",
@@ -1684,7 +1684,11 @@
       "gewijzigd": "2026-12-07"
     },
     "subsidies": {
-      "hash": "e00f168011cafd94",
+      "hash": "e6fa3300246f7143",
+      "gewijzigd": "2026-12-07"
+    },
+    "subsidies/sprila": {
+      "hash": "d069c539f0d7dda6",
       "gewijzigd": "2026-12-07"
     },
     "systeem-energieopslag": {

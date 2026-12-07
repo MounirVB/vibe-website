@@ -723,16 +723,40 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    DE ONDERGRENS BEWEEGT OPNIEUW NIET, en de gegenereerde pagina's evenmin: 402
    pagina's, laagste 6 op kennis/kw-versus-kwh, hoogste 68 op
    regios/noord-brabant/tilburg, mediaan 45. Hun <main> draagt geen
-   afspraakknop. */
+   afspraakknop.
+
+   ──── ZEVENDE BIJWERKING, 7 december 2026 — ÉÉN GEPUBLICEERDE PAGINA ───────
+   `/subsidies/sprila` is erbij gekomen, gegenereerd uit
+   data/inhoud/subsidie/sprila.json. Twee waarden bewegen:
+
+     gegenereerd_aantal   402 -> 403
+     gegenereerd_mediaan   45 ->  42
+
+   DE MEDIAAN VERSCHUIFT DRIE PUNTEN DOOR ÉÉN PAGINA, en dat is geen fout maar
+   een rekenkundig gevolg van de pariteit: bij 402 waarden was de mediaan het
+   gemiddelde van de 201e en de 202e (42 en 48, samen 45), bij 403 is zij de
+   202e alleen — en dat is 42. Rond de mediaan liggen de waarden dus dun; wie
+   deze beweging voor een inhoudelijke verschuiving aanziet, zoekt een oorzaak
+   die er niet is.
+
+   DE ONDERGRENS HEEFT GEWERKT, en dat is de reden dat deze bijwerking hier in
+   deze vorm staat. Bij de eerste meting droeg de nieuwe pagina 2 interne
+   INDEX-links in <main> en werd zij daarmee de nieuwe `gegenereerd_laagste` —
+   twee tegen een ondergrens van zes. Dat getal is niet verlaagd: de PAGINA is
+   aangevuld met de verbanden die zij inhoudelijk al had (laadplein, de drie
+   aansluitgrenzen, laden met een beperkte aansluiting, batterij
+   dimensioneren, hoe een subsidieregeling werkt, laadpalen). Zij draagt er nu
+   zeven, en `gegenereerd_laagste` staat weer op 6 bij kennis/kw-versus-kwh.
+   Een ondergrens die was meegezakt had deze pagina als geslaagd gemeld. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-07',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 45,
+  gegenereerd_mediaan: 42,
   gegenereerd_hoogste: 68,
   gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
-  gegenereerd_aantal: 402,
+  gegenereerd_aantal: 403,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.
