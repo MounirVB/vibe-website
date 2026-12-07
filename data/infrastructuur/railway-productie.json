@@ -111,6 +111,9 @@
           "RAILWAY_SERVICE_VIBE_WEBSITE_API_URL",
           "RAILWAY_SERVICE_VIBE_WEBSITE_URL",
           "RAILWAY_STATIC_URL",
+          "RAPPORT_BEHEER_SLEUTEL",
+          "RAPPORT_PERSOONSSLEUTEL",
+          "RAPPORT_UITGIFTE_SLEUTEL",
           "RESEND_API_KEY"
         ]
       }
@@ -240,7 +243,7 @@
       "startcommando": "npm run planner",
       "replicas": 1,
       "cron": "0 * * * *",
-      "volgende_cronrun": "2026-12-07T07:00:00Z",
+      "volgende_cronrun": "2026-12-07T09:00:00Z",
       "dienstdomeinen": [],
       "eigen_domeinen": [],
       "laatste_uitrol": {
