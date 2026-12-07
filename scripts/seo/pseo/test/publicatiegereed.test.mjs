@@ -591,14 +591,51 @@ test('de ondergrens voor interne links is de LAAGSTE waarde van de gegenereerde 
   for (const r of idx) {
     const html = bestandVan(r.route);
     if (!html) continue;
-    (r.bestaand ? bestaand : gegenereerd).push(tel(html));
+    (r.bestaand ? bestaand : gegenereerd).push({ route: r.route, n: tel(html) });
   }
+  const gn = gegenereerd.map((x) => x.n);
+  const bn = bestaand.map((x) => x.n);
   assert.equal(gegenereerd.length, INTERNE_LINKS.gegenereerd_aantal);
   assert.equal(bestaand.length, INTERNE_LINKS.bestaand_aantal);
-  assert.equal(Math.min(...gegenereerd), INTERNE_LINKS.gegenereerd_laagste);
-  assert.equal(Math.max(...gegenereerd), INTERNE_LINKS.gegenereerd_hoogste);
-  assert.equal(Math.max(...bestaand), INTERNE_LINKS.bestaand_hoogste,
-    'de met de hand geschreven pagina’s dragen hun navigatie niet meer buiten <main>');
+  assert.equal(Math.min(...gn), INTERNE_LINKS.gegenereerd_laagste);
+  assert.equal(Math.max(...gn), INTERNE_LINKS.gegenereerd_hoogste);
+  assert.equal(Math.max(...bn), INTERNE_LINKS.bestaand_hoogste,
+    'de met de hand geschreven pagina’s tellen een ander aantal interne INDEX-links in <main> '
+    + 'dan de meting van 7 december 2026; zie het blok boven INTERNE_LINKS voor de reden van de '
+    + 'ene die zij sinds de eigen planner wél dragen');
+
+  /* DE MEDIAAN WORDT SINDS 7 DECEMBER 2026 OOK GEASSERT, en dat is de
+     correctie van een gemeten fout in deze bundel zelf. `gegenereerd_mediaan`
+     stond vier dagen op 48 terwijl de meting 45 gaf — op ab8daa16 (waar de 48
+     werd gepind), op 60edaea5 en vandaag. Het getal stond in de constante, het
+     stond in het commentaar, en geen enkele toets las het. Een ijkgetal dat
+     niemand assert, drijft weg zonder dat iets rood wordt. */
+  const mediaan = (a) => {
+    const s = [...a].sort((x, y) => x - y);
+    return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+  };
+  assert.equal(mediaan(gn), INTERNE_LINKS.gegenereerd_mediaan,
+    'de gemeten mediaan wijkt af van het gepinde getal; hermeet hem met de methode van deze '
+    + 'toets en schrijf de oude en de nieuwe waarde erbij, zoals het blok boven INTERNE_LINKS doet');
+
+  /* EN DE ROUTES BIJ DE TWEE UITERSTEN, want een getal zonder vindplaats maakt
+     de volgende hermeting weer een zoektocht. */
+  assert.ok(
+    gegenereerd.filter((x) => x.n === INTERNE_LINKS.gegenereerd_laagste)
+      .some((x) => x.route === INTERNE_LINKS.gegenereerd_laagste_route),
+    `de laagste waarde staat niet meer op ${INTERNE_LINKS.gegenereerd_laagste_route}`,
+  );
+  assert.ok(
+    gegenereerd.filter((x) => x.n === INTERNE_LINKS.gegenereerd_hoogste)
+      .some((x) => x.route === INTERNE_LINKS.gegenereerd_hoogste_route),
+    `de hoogste waarde staat niet meer op ${INTERNE_LINKS.gegenereerd_hoogste_route}`,
+  );
+  assert.deepEqual(
+    bestaand.filter((x) => x.n === INTERNE_LINKS.bestaand_hoogste).map((x) => x.route).sort(),
+    [...INTERNE_LINKS.bestaand_hoogste_routes].sort(),
+    'een andere met-de-hand geschreven pagina draagt nu het hoogste aantal interne links',
+  );
+
   assert.equal(INTERNE_LINKS.ondergrens, INTERNE_LINKS.gegenereerd_laagste,
     'de ondergrens is niet meer de laagste gemeten waarde');
 });

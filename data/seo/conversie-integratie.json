@@ -4,20 +4,23 @@
  "telling": {
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 2,
-  "AANGESLOTEN": 424,
-  "ONGEWIJZIGD": 2
+  "ONGEWIJZIGD": 28,
+  "AANGESLOTEN": 398
  },
  "campagne": null,
  "afspraakknoppen": {
-  "paginas": 0,
-  "knoppen": 0
+  "paginas": 5,
+  "knoppen": 5
  },
  "paginas": [
   {
    "url": "/404",
    "uitkomst": "UITGEZONDERD",
    "paginatype": "overig",
-   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg"
+   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Aoverig&amp;utm_content=404&amp;utm_term=Pagina%20niet%20gevonden"
   },
   {
    "url": "/algemene-voorwaarden",
@@ -71,14 +74,8 @@
   },
   {
    "url": "/energy-hubs",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "collectieve-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=energy-hubs&p=gebiedsadvies&type=gebied&intentie=energy%20hub&paginatype=oplossing&product=zon&rapportagetype=collectieve-verkenning",
-   "tekst": "Vraag de collectieve verkenning aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "collectieve-verkenning"
   },
   {
    "url": "/exploitatie-zonder-investering",
@@ -88,69 +85,33 @@
   },
   {
    "url": "/",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=index&p=netcongestie&intentie=merknavigatie&paginatype=home&product=zon&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan",
-   "primaire_knoppen": 3,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/industrie-logistiek",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "elektrificatieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=industrie-logistiek&p=oplossingadvies&type=logistiek&intentie=logistiek%2C%20transport%2C%20koeling&paginatype=sector&product=zon&rapportagetype=elektrificatieanalyse",
-   "tekst": "Vraag de elektrificatieanalyse aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "elektrificatieanalyse"
   },
   {
    "url": "/industrie-recreatie",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "collectieve-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=industrie-recreatie&p=gebiedsadvies&type=gebied&intentie=recreatie%2C%20parken%2C%20hotels&paginatype=sector&product=zon&rapportagetype=collectieve-verkenning",
-   "tekst": "Vraag de collectieve verkenning aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "collectieve-verkenning"
   },
   {
    "url": "/industrie-residentieel",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "portefeuillescan",
-   "aan": false,
-   "van": "/contact",
-   "naar": "/aanvraag?van=industrie-residentieel&p=pandadvies&type=corporatiebezit&intentie=woningportefeuilles&paginatype=sector&product=zon&rapportagetype=portefeuillescan",
-   "tekst": "Vraag een energieadvies voor uw pand aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "portefeuillescan"
   },
   {
    "url": "/industrie-vastgoed",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "vastgoedenergieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=industrie-vastgoed&p=pandadvies&type=kantoorpand&intentie=kantoren%20en%20commercieel%20vastgoed&paginatype=sector&product=zon&rapportagetype=vastgoedenergieanalyse",
-   "tekst": "Vraag de vastgoedenergieanalyse aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "vastgoedenergieanalyse"
   },
   {
    "url": "/industrie-vve",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "vve-analyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=industrie-vve&p=pandadvies&type=vve&intentie=VvE%20en%20wooncomplexen&paginatype=sector&product=zon&rapportagetype=vve-analyse",
-   "tekst": "Vraag de VvE-analyse aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "vve-analyse"
   },
   {
    "url": "/kennis",
@@ -307,7 +268,10 @@
    "url": "/kennis/normen-en-keuringen",
    "uitkomst": "UITGEZONDERD",
    "paginatype": "kennis",
-   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg"
+   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "GEZET",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Akennis&amp;utm_content=kennis%2Fnormen-en-keuringen&amp;utm_term=relevante%20normen%20en%20keuringen"
   },
   {
    "url": "/kennis/peak-shaving",
@@ -394,14 +358,8 @@
   },
   {
    "url": "/microgrids",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "ems-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=microgrids&p=oplossingadvies&intentie=microgrid&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning",
-   "tekst": "Vraag de EMS-verkenning aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/netcongestie-check",
@@ -430,7 +388,10 @@
    "url": "/nieuws",
    "uitkomst": "UITGEZONDERD",
    "paginatype": "nieuws",
-   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg"
+   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "GEZET",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Anieuws&amp;utm_content=nieuws&amp;utm_term=Nieuws%20%26%20inzichten%20over%20de%20energiemarkt"
   },
   {
    "url": "/oplossing-energielabel",
@@ -472,7 +433,10 @@
    "url": "/over-ons",
    "uitkomst": "UITGEZONDERD",
    "paginatype": "overig",
-   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg"
+   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Aoverig&amp;utm_content=over-ons&amp;utm_term=over%20Vibe"
   },
   {
    "url": "/privacy",
@@ -482,185 +446,92 @@
   },
   {
    "url": "/project-arnhem-60",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "portefeuillescan",
-   "aan": false,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-arnhem-60&p=pandadvies&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=portefeuillescan",
-   "tekst": "Vraag een energieadvies voor uw pand aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "portefeuillescan"
   },
   {
    "url": "/project-bart-crumstraat",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-bart-crumstraat&p=oplossingadvies&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-burchtstraat",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-burchtstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-dormio-medemblik",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "collectieve-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-dormio-medemblik&p=gebiedsadvies&type=gebied&gebied=Medemblik&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik&paginatype=project&product=aansluiting&rapportagetype=collectieve-verkenning",
-   "tekst": "Vraag de collectieve verkenning aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "collectieve-verkenning"
   },
   {
    "url": "/project-formupgrade",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-formupgrade&p=oplossingadvies&type=bedrijfspand&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-hazenweg-61",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-hazenweg-61&p=netcongestie&type=kantoorpand&gebied=Hengelo%20(O)&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo&paginatype=project&product=zon&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/project-hedin-alkmaar",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/project-hedin-amsterdam",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-hedin-amsterdam&p=netcongestie&gebied=Amsterdam&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/project-ketsheuvel",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-ketsheuvel&p=oplossingadvies&type=complex&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-kwakkenbergflat",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-kwakkenbergflat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-nieuw-schoonoord",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-nieuw-schoonoord&p=oplossingadvies&type=complex&gebied=Rheden&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-piersonstraat",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-piersonstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-purmerend",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-purmerend&p=oplossingadvies&type=bedrijfspand&gebied=Purmerend&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-ratio-16",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "netcongestieanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-ratio-16&p=netcongestie&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
-   "tekst": "Vraag een netcongestieanalyse aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "netcongestieanalyse"
   },
   {
    "url": "/project-schouwburgring",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-schouwburgring&p=oplossingadvies&type=complex&gebied=Tilburg&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/project-van-beethovenstraat",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "zonpotentieel",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=project-van-beethovenstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
-   "tekst": "Vraag de zonpotentieelrapportage aan",
-   "primaire_knoppen": 1,
-   "aangesloten_knoppen": 1
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "zonpotentieel"
   },
   {
    "url": "/projecten",
    "uitkomst": "UITGEZONDERD",
    "paginatype": "overzicht",
-   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg"
+   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Aoverzicht&amp;utm_content=projecten&amp;utm_term=projectoverzicht"
   },
   {
    "url": "/regios",
@@ -4679,14 +4550,8 @@
   },
   {
    "url": "/systeem-laadpalen",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "laadpleinanalyse",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=systeem-laadpalen&p=oplossingadvies&intentie=zakelijke%20laadpalen&paginatype=oplossing&product=laden&rapportagetype=laadpleinanalyse",
-   "tekst": "Vraag de laadpleinanalyse aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "laadpleinanalyse"
   },
   {
    "url": "/systeem-zonnepanelen",
@@ -4838,14 +4703,8 @@
   },
   {
    "url": "/vibe-control",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "ems-verkenning",
-   "aan": true,
-   "van": "/contact",
-   "naar": "/aanvraag?van=vibe-control&p=oplossingadvies&intentie=EMS&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning",
-   "tekst": "Vraag de EMS-verkenning aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "ems-verkenning"
   },
   {
    "url": "/waarom-vibe",

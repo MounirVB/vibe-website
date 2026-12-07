@@ -53,6 +53,7 @@ import { conversieVoor, normaliseerUrl } from './conversie.mjs';
    dus wie er één functie uit importeert, draait de hele pas over 450 pagina's.
    Een toets kan die drie functies daarom niet uit dit bestand halen. */
 import { verrijkBoekingen, draaiBoekingenTerug } from './lib/boekingspas.mjs';
+import { magAansluiten, hrefAlsPad } from './lib/aansluitbaar.mjs';
 
 const WORTEL = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const KLASSIFICATIE = join(WORTEL, 'data', 'seo', 'paginaclassificatie.json');
@@ -136,102 +137,19 @@ function splitsInhoud(inhoud) {
 /* ==========================================================================
    WELKE KNOPPEN WIJ WEL EN NIET AANRAKEN
    --------------------------------------------------------------------------
-   GEMETEN over de 448 pagina's, naar waar de primaire knop vandaag wijst:
+   DE TABEL EN DE VRAAG STAAN SINDS 7 DECEMBER 2026 IN `lib/aansluitbaar.mjs`,
+   en niet meer hier. De reden staat in de kop van dat bestand: dit bestand is
+   een CLI met uitvoerende code op het hoogste niveau, dus kon geen enkele
+   toets de vraag stellen zonder de hele pas over 450 pagina's te draaien. De
+   poort in scripts/seo/test/integratie-duurzaamheid.test.mjs gebruikte daarom
+   een proxy, en die proxy meldde na de samenvoeging met origin/main een
+   gebrek dat niet bestond.
 
-      350  /energieadvies      de aanvraagreis — hier hoort de context bij
-       46  /contact            een generiek contactformulier
-       28  calendly.com        een afspraak inplannen
-        4  (geen primaire knop)
-       20  een andere interne pagina
-        1  #aanvraag           de aanvraagpagina zelf
-
-   DE EERSTE TWEE GROEPEN WORDEN AANGESLOTEN. Bij `/energieadvies` ontbreekt
-   alleen de context; bij `/contact` is een generiek contactformulier volgens
-   de opdracht (§53) geen aanvaardbare enige vervolgstap.
-
-   DE DERDE GROEP NIET. Een Calendly-afspraak is een BEWUSTE commerciële
-   keuze van wie die pagina schreef, en voor sommige pagina's een sterkere
-   conversie dan een formulier. Die vervangen door een rapportageaanvraag is
-   een commercieel besluit en geen integratie; het staat in de uitslag als
-   uitzondering met reden, zodat directie het kan wegen.
-
-   DE VIERDE EN VIJFDE GROEP OOK NIET. Een knop naar `/laadplein` of
-   `/vibe-control` is navigatie binnen de site en geen conversiepunt; hem
-   omleiden naar een aanvraagformulier haalt een stap uit de reis weg.
-
-   De aanvraagpagina zelf blijft ongemoeid: haar knop wijst naar haar eigen
-   `#aanvraag`, en die naar zichzelf laten wijzen met een querystring maakt
-   een lus.
-
-   ───────────── `/aanvraag` STAAT HIER SINDS 4 DECEMBER 2026 BIJ ─────────────
-   Deze tabel kende de EIGEN BESTEMMING van deze pas niet als aansluitbare
-   HERKOMST, en dat kostte 349 pagina's hun context.
-
-   Wat er gebeurde. De generator is op 4 december opnieuw gedraaid — de
-   gecommitte HTML liep ruim achter. Sindsdien levert hij op een regiopagina
-   zelf een knop naar `/aanvraag?van=…&p=pandadvies`: de juiste BESTEMMING, maar
-   de propositie van de PANDpagina en zonder de zes contextparameters. Deze pas
-   keek naar die knop, vond `/aanvraag` niet in de tabel hierboven, en zette de
-   pagina op BEWUSTE UITZONDERING met de grond "navigatie binnen de site".
-
-   Gemeten gevolg: pagina's met `data-conversie` liepen van 395 terug naar 46.
-   Op `regios/drenthe/assen` ging de knop van acht parameters naar twee — `type`,
-   `gebied`, `intentie`, `paginatype`, `product` en `rapportagetype` vielen weg,
-   en daarmee de hele attributie van die lead.
-
-   DE REGEL DIE HIERUIT VOLGT. Een pas die een bestemming SCHRIJFT, moet die
-   bestemming ook als herkomst kunnen LEZEN. Anders is hij niet idempotent zodra
-   een andere schrijver diezelfde bestemming gaat produceren — en dat is precies
-   wat de generator ging doen. De pas blijft `data-conversie` als merk van eigen
-   werk gebruiken; dit patroon gaat over een knop die er nog niet staat.
-
-   Dit is GEEN commercieel besluit. De bestemming `/aanvraag` met acht
-   parameters is wat de 349 gecommitte pagina's al droegen vóór de
-   generatieronde; deze regel brengt die stand terug in plaats van een nieuwe te
-   kiezen. */
-const AANSLUITBAAR = [
-  { patroon: /^\/energieadvies(\?|#|$)/, groep: 'aanvraagreis' },
-  { patroon: /^\/aanvraag(\?|$)/, groep: 'aanvraagreis zonder context' },
-  { patroon: /^\/contact(\?|#|$)/, groep: 'generiek contact' },
-];
-
-/**
- * De href als PAD, opgelost tegen de pagina waarin hij staat.
- *
- * GEMETEN GAT, en het kostte twee pagina's. De patronen hierboven eisen een
- * leidende streep, en `systeem-energieopslag.html` en
- * `systeem-zonnepanelen.html` dragen `href="contact"` — relatief, zonder
- * streep. Beide knoppen heten "Vraag een opslaganalyse aan" en "Vraag een
- * dakanalyse aan": zij VRAGEN om de rapportageroute. Ze vielen in de uitslag
- * onder "navigatie binnen de site (contact)", en dat was onwaar.
- *
- * Een relatieve href mag NIET blind als wortelpad worden gelezen. Vanaf
- * `/kennis/ems-energiemanagementsysteem` wijst `contact` naar
- * `/kennis/contact` en niet naar `/contact`; dat is een andere pagina, en die
- * aansluiten zou een knop omleiden die ergens anders heen gaat. Daarom wordt
- * de href opgelost tegen de MAP van de pagina, net als een browser doet.
- */
-export function hrefAlsPad(href, paginaUrl = '/') {
-  const h = String(href || '').trim();
-  if (!h || /^[a-z][a-z0-9+.-]*:/i.test(h) || h.startsWith('//') || h.startsWith('#')) return h;
-  if (h.startsWith('/')) return h;
-  /* De map van de pagina: /systeem-zonnepanelen → /, /kennis/x → /kennis/ */
-  const basis = String(paginaUrl || '/').replace(/[^/]*$/, '');
-  const samen = (basis.startsWith('/') ? basis : `/${basis}`) + h;
-  /* `..` en `.` wegwerken zonder een URL-object, want de invoer is geen URL. */
-  const uit = [];
-  for (const deel of samen.split('/')) {
-    if (deel === '' || deel === '.') continue;
-    if (deel === '..') { uit.pop(); continue; }
-    uit.push(deel);
-  }
-  return `/${uit.join('/')}`;
-}
-
-function magAansluiten(href, paginaUrl = '/') {
-  const pad = hrefAlsPad(href, paginaUrl);
-  return AANSLUITBAAR.find((a) => a.patroon.test(pad))?.groep || null;
-}
+   ER IS GEEN TWEEDE KOPIE. Deze pas en die poort stellen nu dezelfde vraag aan
+   dezelfde tabel; `hrefAlsPad` wordt hier doorgegeven zodat bestaande
+   invoerpaden blijven werken.
+   ========================================================================== */
+export { hrefAlsPad, AANSLUITBAAR } from './lib/aansluitbaar.mjs';
 
 /* ==========================================================================
    DE NEVENROUTE — BESLUIT VAN 5 DECEMBER 2026 OVER DE VIER OPLOSSINGSPAGINA'S
@@ -527,8 +445,42 @@ for (const p of paginas()) {
      NIET AFHANKELIJK VAN DE VLAG `conversieflow` om dezelfde reden: die vlag
      gaat over het aanbieden van een conversieBLOK, en hier wordt geen blok
      aangeboden. Er komen meetparameters bij een link die er al staat.
-     ====================================================================== */
-  const boeking = verrijkBoekingen(opSchijf, p, { campagne: campagneVlag });
+
+     ══ MAAR WEL AFHANKELIJK VAN WIE DE KNOP OWNT, SINDS 7 DECEMBER 2026 ═══════
+     Tot die dag waren de twee passen disjunct DOOR DE BESTEMMING: de
+     afspraakknop wees naar een externe dienst, en `magAansluiten()` keurt een
+     externe bestemming nooit goed. Sinds de planner op het EIGEN plannerpad
+     draait, staat diezelfde bestemming in de aansluitbare tabel als "generiek
+     contact" — en dan willen beide passen dezelfde knop.
+
+     GEMETEN wat dat kostte: /kennis/klimaatinstallatie-en-koellast droeg na één
+     ketenrun `/contact?utm_…` (deze pas verrijkte eerst) en na een TWEEDE run
+     `/aanvraag?…` (de aansluiting nam hem alsnog). Twee runs om één vast punt
+     te halen, en het grootboek van lib/vingerafdruk.mjs verschoof in de eerste
+     run mee — precies het gedrag dat dat grootboek moet uitsluiten.
+
+     DE AANSLUITING GAAT VOOR, en dat is geen willekeur. Zij vervangt de
+     BESTEMMING en dat is een besluit over de reis; deze verrijking zet alleen
+     meetparameters op een link die blijft staan. Een knop die naar de
+     aanvraagreis gaat, hoort haar acht contextparameters te dragen en niet een
+     utm-staart naar een pagina waar hij toch niet meer naartoe gaat. */
+  let conv = null;
+  /* DE CAMPAGNE GAAT OOK DE EIGEN KETEN IN, en niet alleen de afspraaklink.
+     `campagne` is een AANVRAAGVELD: via `/aanvraag?campagne=…` landt hij in
+     `aanvraag.campagne`, en vandaar in de lead, de businesscase en de
+     offerte-overdracht. Dat is de helft van §14 die een afspraak NIET kan
+     leveren, want uit een boeking komt geen rapportage-aanvraag. */
+  try { conv = conversieVoor(url, { campagne: campagneVlag }); } catch { conv = null; }
+
+  const boeking = verrijkBoekingen(opSchijf, p, {
+    campagne: campagneVlag,
+    /* Alleen een PRIMAIRE knop op een pagina MET een conversieweg kan door de
+       aansluiting worden overgenomen. Een ghost-knop (404.html) en elke knop
+       op een pagina zonder weg blijven dus van deze pas. */
+    overslaan: (href, attributen) => !!conv
+      && /ve-btn--primair/.test(attributen)
+      && !!magAansluiten(href, url),
+  });
   const origineel = boeking.html;
   const boek = (boeking.gewijzigd || boeking.ongewijzigd)
     ? {
@@ -538,14 +490,6 @@ for (const p of paginas()) {
     }
     : {};
   const schrijfBoeking = () => { if (SCHRIJF && origineel !== opSchijf) writeFileSync(pad, origineel); };
-
-  let conv = null;
-  /* DE CAMPAGNE GAAT OOK DE EIGEN KETEN IN, en niet alleen de Calendly-link.
-     `campagne` is een AANVRAAGVELD: via `/aanvraag?campagne=…` landt hij in
-     `aanvraag.campagne`, en vandaar in de lead, de businesscase en de
-     offerte-overdracht. Dat is de helft van §14 die Calendly NIET kan leveren,
-     want uit een Calendly-boeking komt geen lead in dit platform. */
-  try { conv = conversieVoor(url, { campagne: campagneVlag }); } catch { conv = null; }
 
   if (!conv) {
     schrijfBoeking();
