@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "websiteVersie": "aad5bec94f55e1a5942fe528231234802a21185f633770398e2e4577eab49deb",
+  "websiteVersie": "5785cb68fb404689b951f6311f6a33488f8ed03dc8cc4dcc8375d2c8c32d9521",
   "routesGegenereerd": "2026-11-10",
   "aantalPaginas": 431,
   "paginas": [
@@ -238,11 +238,15 @@
       "soort": "overig",
       "titel": "Plan een gesprek | Vibe Energy",
       "h1": "Plan een gesprek.",
-      "tekst": "Plan een gesprek | Vibe Energy\n\nPlan een gesprek.\n\nVertel ons waar uw locatie tegenaan loopt. Met uw verbruiksgegevens en groeiplannen\nrekenen wij door wat er binnen de bestaande aansluiting mogelijk is — en wij zeggen het\neerlijk wanneer dat weinig is.\n\nStuur uw vraag\n\nVelden met een * zijn verplic",
-      "woorden": 243,
-      "vingerafdruk": "53939d6a23fabfc29e047dbefa63269d0dc8f6074175ec2516a946966615227b",
+      "tekst": "Plan een gesprek | Vibe Energy\n\nPlan een gesprek.\n\nVertel ons waar uw locatie tegenaan loopt. Met uw verbruiksgegevens en groeiplannen\nrekenen wij door wat er binnen de bestaande aansluiting mogelijk is — en wij zeggen het\neerlijk wanneer dat weinig is.\n\nZet zelf een online gesprek in de agenda\n\nEen",
+      "woorden": 309,
+      "vingerafdruk": "95b554904a04f1c3c620ac50e4b1dd51928799133fed5b7b419a6a41323d7afb",
       "voorbehoud": null,
       "secties": [
+        {
+          "kop": "Zet zelf een online gesprek in de agenda",
+          "tekst": ""
+        },
         {
           "kop": "Stuur uw vraag",
           "tekst": ""
@@ -253,6 +257,7 @@
         }
       ],
       "sectiekoppen": [
+        "Zet zelf een online gesprek in de agenda",
         "Stuur uw vraag",
         "Wat er daarna gebeurt"
       ],
@@ -290,8 +295,8 @@
       "titel": "Cookiebeleid | Vibe Energy",
       "h1": "Cookiebeleid",
       "tekst": "Cookiebeleid | Vibe Energy\n\nCookiebeleid\n\nWelke cookies vibeenergy.nl plaatst, waarvoor ze dienen en hoe u uw keuze op elk moment\nkunt wijzigen.\n\nCookie-instellingen openen\n\nWat cookies zijn\nCookies zijn kleine bestanden die een website op uw apparaat plaatst. Wij gebruiken\ndaarnaast vergelijkbare t",
-      "woorden": 433,
-      "vingerafdruk": "e660b8233d3795e9ea1eb4ca9036616925aedf69a357c78d6a5790f8f6d2883d",
+      "woorden": 484,
+      "vingerafdruk": "ec33f1899505a275f2ebeb0eec4fd12fac7890360260cb6a35236bc299f37acf",
       "voorbehoud": null,
       "secties": [
         {
@@ -4108,8 +4113,8 @@
       "titel": "Privacyverklaring | Vibe Energy",
       "h1": "Privacyverklaring",
       "tekst": "Privacyverklaring | Vibe Energy\n\nPrivacyverklaring\nHoe wij omgaan met uw persoonsgegevens, conform de Algemene Verordening Gegevensbescherming.\n\n1. Inleiding\nVibe Energy B.V. hecht groot belang aan de bescherming van uw persoonsgegevens. In deze privacyverklaring leggen wij uit welke gegevens wij ve",
-      "woorden": 543,
-      "vingerafdruk": "f73f41fbc6483e8e09099c02d8c525dabf4e2b831f152a4857373935ac2f302a",
+      "woorden": 661,
+      "vingerafdruk": "7f3d5fb6c1ba179a829fcc66091dde8c4910b5a2794ccc1d56607a2d6e79e5e0",
       "voorbehoud": null,
       "secties": [
         {
@@ -42279,5 +42284,5 @@
       ]
     }
   ],
-  "inhoudsHash": "8415617b8aa1bfc4e9a3ac57977da8d34f65d3d6dc4a234deaa54149abdf2816"
+  "inhoudsHash": "0d464d01839798bf32dbbc01c71ca43b139fb0a22b2f6a4bdfb70e6789982e6a"
 }

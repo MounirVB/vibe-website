@@ -1280,7 +1280,71 @@ poort('12 Kannibalisatie: dubbele titels en koppen', true, () => {
 /* ======================================================= 13 · CONVERSIE */
 poort('13 Conversiepaden', true, () => {
   const fouten = [];
-  const BOEKING = 'calendly.com/vibeenergy-sales/30min';
+  /* ══ WAAROM DEZE POORT OVER DE HELE SITE KIJKT ═════════════════════════════
+     Tot december 2026 liep het boeken via een externe planner. Die URL stond op
+     42 plekken: één constante in vibe/chrome.js, 40 harde hrefs in 30
+     bestanden, en een eigen copy in de projectgenerator. En hij was niet op één
+     plek te wisselen: chrome.js herkende een boekingsknop aan `href.indexOf()`,
+     dus wie alleen de constante veranderde liet 40 links stil naar de oude
+     dienst navigeren.
+
+     Daarom toetst deze poort twee dingen in plaats van één: dat de eigen
+     planner er staat, en dat NERGENS nog een externe planner wordt aangeboden.
+     Het formulier en het eindpunt worden op bestaan getoetst, niet op werking —
+     dat laatste kan een statische audit niet. */
+  const EXTERNE_PLANNER = /calendly\.com|cal\.com\/|savvycal\.com|acuityscheduling\.com|youcanbook\.me|setmore\.com/i;
+
+  const contact = htmlVan('contact');
+  if (!contact) fouten.push('contact.html ontbreekt');
+  else {
+    if (!/<form/.test(contact)) fouten.push('contact.html heeft geen <form>');
+    if (!/api\/public\/site\/lead/.test(contact)) fouten.push('contact.html noemt het lead-endpoint niet');
+    /* De planner is een houder PLUS zijn script PLUS een anker: een houder
+       zonder script is een lege kaart, een script zonder houder doet niets, en
+       zonder anker kan de kanalenkaart er niet naartoe wijzen. */
+    /* Ankervast op het attribuut zelf. Een losse /data-boeking/ matcht ook
+       `data-boekingX`, en dan houdt een hernoemd attribuut de poort groen
+       terwijl vibe/boeking.js zijn houder niet meer vindt. Gemeten met een
+       mutatie: zonder deze grens bleef poort 13 PASS. */
+    if (!/data-boeking(?![-\w])/.test(contact)) fouten.push('contact.html draagt de planner-houder [data-boeking] niet');
+    /* Op de SCRIPTTAG, niet op de bestandsnaam. contact.html noemt de module
+       ook in twee commentaarblokken, en daardoor bleef deze toets groen toen de
+       tag met een mutatie werd weggehaald — gemeten, niet bedacht. Dezelfde
+       klasse fout als bij poort 16, die zijn eigen patroon in commentaar vond. */
+    if (!/<script[^>]+src="vibe\/boeking\.js"/.test(contact)) fouten.push('contact.html laadt vibe/boeking.js niet');
+    if (!/id="plan"/.test(contact)) fouten.push('contact.html mist het anker id="plan" van de planner');
+  }
+
+  /* Het boekingseindpunt hoort in de module te staan, niet in de pagina's. */
+  const modulePad = resolve(wortel, 'vibe', 'boeking.js');
+  if (!existsSync(modulePad)) fouten.push('vibe/boeking.js ontbreekt');
+  else if (!/api\/public\/site\/afspraak/.test(readFileSync(modulePad, 'utf8'))) {
+    fouten.push('vibe/boeking.js noemt het afspraak-eindpunt niet');
+  }
+
+  /* Geen externe planner meer in iets wat de bezoeker bereikt. De drie
+     codebestanden staan er met de hand bij: alleHtml() kijkt niet naar JS. */
+  const codeOok = ['vibe/chrome.js', 'vibe/boeking.js', 'scripts/maak-projecten.mjs'];
+  for (const f of [...htmlBestanden, ...codeOok]) {
+    const p = resolve(wortel, f);
+    if (!existsSync(p)) continue;
+    if (EXTERNE_PLANNER.test(readFileSync(p, 'utf8'))) {
+      fouten.push(`${f}: verwijst nog naar een externe planner`);
+    }
+  }
+
+  /* ══ BEIDE KANTEN GEHOUDEN BIJ DE SAMENVOEGING VAN 7 DECEMBER 2026 ═══════
+     `origin/main` bracht de poort op de EIGEN planner mee (hierboven): de
+     houder, het script, het anker, het afspraak-eindpunt, en het verbod op
+     elke externe planner. Deze tak bracht de BESTEMMINGENcontrole mee
+     (hieronder): elke bestemming waar een conversiepropositie naartoe wijst
+     moet zelf converteren.
+
+     Zij meten verschillende dingen en staan er daarom allebei. Wat NIET is
+     meegekomen is de constante `BOEKING` met de Calendly-URL uit deze tak:
+     commit e8654306 heeft die dienst er met opzet uit gehaald, en de poort
+     hierboven verbiedt hem nu actief. Een constante die de eigen poort zou
+     afkeuren, hoort niet in de poort. */
 
   /* Elke bestemming waar een conversiepropositie naartoe wijst MOET zelf
      converteren: een formulier én het lead-endpoint. Zonder die eis zou deze
@@ -1391,7 +1455,14 @@ poort('13 Conversiepaden', true, () => {
        faalde op 'geen link naar een conversiebestemming' terwijl het de
        bestemming IS. */
     const isZelfBestemming = bestemmingen.includes(r.route);
-    const heeftPad = isZelfBestemming || paden.some((re) => re.test(m)) || m.includes(BOEKING);
+    /* DE DERDE TAK IS OP 7 DECEMBER 2026 VERVANGEN, en de reden komt van
+       `origin/main`: hier stond `m.includes(BOEKING)` met een externe
+       plannerURL. Commit e8654306 heeft die dienst eruit gehaald en de
+       planner op /contact gezet, dus IS een link naar contact de
+       boekingsweg — en de poort hierboven verbiedt elke externe planner
+       actief. De eis is daarmee niet zwakker geworden maar juister. */
+    const heeftPad = isZelfBestemming || paden.some((re) => re.test(m))
+      || /href="\/?contact"/.test(m);
     if (!heeftPad) fouten.push(`${r.route}: geen link naar een conversiebestemming en geen boekings-CTA in <main>`);
     /* En een bestemmingspagina moet zijn eigen formulier BEREIKBAAR maken: een
        aanvraagblok onderaan een pagina van 2.590 woorden is formeel aanwezig en
@@ -1408,7 +1479,7 @@ poort('13 Conversiepaden', true, () => {
     ok: fouten.length === 0,
     meting:
       `${commercieel.length} commerciële pagina's getoetst · ${bestemmingen.length} conversiebestemming(en) ` +
-      `(${bestemmingen.join(', ')}) met formulier en lead-endpoint · ${Object.keys(PROPOSITIES).length} proposities` +
+      `(${bestemmingen.join(', ')}) met formulier en lead-endpoint · planner op /contact · ${Object.keys(PROPOSITIES).length} proposities` +
       (blokkerend.length ? ` · ${blokkerend.length} blokkerend` : ''),
     details: fouten,
   };

@@ -218,7 +218,14 @@ describe("kansen opslaan", () => {
   });
 
   test("een gegunde aanbesteding staat niet in de werkvoorraad", async () => {
-    const werk = await leesWerkvoorraad(db.pool, organisatieId);
+    /* VANDAAG meegeven, niet de echte klok. `leesWerkvoorraad` filtert op
+       `sluit_op >= peildatum`, en kenmerk 599611 verzet zijn termijn in deze
+       fixture naar 2026-12-02. Zonder peildatum liep deze toets dus gegarandeerd
+       rood zodra die datum voorbij was — gemeten op 2026-12-03: 1 kans in plaats
+       van 2. De functie documenteert deze parameter zelf als "expliciet zodat
+       toetsen niet aan de klok hangen"; twee van de drie aanroepen hier gaven
+       hem alleen niet mee. */
+    const werk = await leesWerkvoorraad(db.pool, organisatieId, 50, VANDAAG);
     const opdrachtgevers = werk.map((w) => w.opdrachtgever);
     assert.ok(
       !opdrachtgevers.some((o) => /Limburg/i.test(o)),
@@ -229,7 +236,7 @@ describe("kansen opslaan", () => {
 
   test("de werkvoorraad toont Nederlandse labels, niet de enum", async () => {
     /* §27: een technische enumwaarde is geen label voor een mens. */
-    for (const w of await leesWerkvoorraad(db.pool, organisatieId)) {
+    for (const w of await leesWerkvoorraad(db.pool, organisatieId, 50, VANDAAG)) {
       assert.ok(w.fase_label, `${w.opdrachtgever} mist een faselabel`);
       assert.notEqual(w.fase_label, w.fase, "het label mag niet de ruwe enumwaarde zijn");
       assert.ok(

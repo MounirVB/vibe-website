@@ -12,9 +12,11 @@ behalve waar expliciet UNKNOWN, NOT_AVAILABLE of PENDING_USER_ACTION staat.
 | Microsoft Clarity | `xthcjvmbj7` | `_clarity.js`, laadt pas na toestemming voor analytische cookies |
 | Meta Pixel | `1164445461468919` | **alleen op `index.html`**, niet op de andere pagina's |
 | Toestemming | `_consent.js`, geladen vóór GTM | eerste `<script>` in elke `<head>` |
-| Boekingen | Calendly `vibeenergy-sales/30min` | `vibe/chrome.js`, popup laadt pas bij de eerste klik |
+| Boekingen | eigen planner op `/contact` — `GET`/`POST https://dashboard.vibeenergy.nl/api/public/site/afspraak` | `vibe/boeking.js`; geen externe planner meer, dus ook geen cookies van een derde bij het plannen. Poort 13 in `scripts/seo/audit.mjs` toetst dat er nergens nog een externe planner staat; `npm run qa:boeking` loopt de planner in een browser door |
+| Boekings-CTA | `/contact` | `BOEKING` in `vibe/chrome.js` en in `scripts/maak-projecten.mjs`; dezelfde waarde op beide plekken |
 | Leadformulier | `POST https://dashboard.vibeenergy.nl/api/public/site/lead` | `contact.html` |
 | Brochure-API | `POST /api/brochure` (Express, Resend) | `api/server.js` |
+| dataLayer-events | `vibe_lead` (vragenformulier) en `vibe_afspraak` (planner) | `contact.html` en `vibe/boeking.js`; beide vuren pas ná een door het platform bevestigde schrijfactie, niet op HTTP 200 |
 | Hosting | Railway, railpack-provider `staticfile` (Caddy) | responsheaders `server: railway-hikari` + de CSP uit de railpack-template |
 
 **Geen GA4-meet-id in de codebase.** Er staat geen `G-XXXXXXX` in enig bestand. Of er een GA4-property

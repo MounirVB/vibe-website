@@ -395,7 +395,7 @@
       "nieuws": 1
     },
     "per_product": {
-      "aansluiting": 400,
+      "aansluiting": 403,
       "laden": 381,
       "zon": 380,
       "batterij": 379,
@@ -408,7 +408,7 @@
       "noodstroom": 2,
       "warmtepomp": 1
     },
-    "zonder_product": 7,
+    "zonder_product": 6,
     "per_rapportagetype": {
       "gebiedsrapportage": 351,
       "netcongestieanalyse": 22,
@@ -556,7 +556,7 @@
           "tekst": "Naar de homepage"
         },
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=404&utm_term=Pagina%20niet%20gevonden",
+          "href": "/contact",
           "tekst": "Plan een gesprek"
         }
       ],
@@ -566,8 +566,8 @@
       "cta_secundair": null,
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=404&utm_term=Pagina%20niet%20gevonden",
+      "conversiestatus_actueel": "GENERIEK",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -588,7 +588,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "9650d8c4658c2e1b"
+      "vingerafdruk": "64c92536541ed98f"
     },
     {
       "url": "/algemene-voorwaarden",
@@ -1245,8 +1245,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=energy-hubs&utm_term=energy%20hub",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=energy-hubs&p=gebiedsadvies&type=gebied&intentie=energy%20hub&paginatype=oplossing&product=zon&rapportagetype=collectieve-verkenning",
+          "tekst": "Vraag de collectieve verkenning aan"
         },
         {
           "href": "#bewijs",
@@ -1255,10 +1255,6 @@
         {
           "href": "project-nieuw-schoonoord",
           "tekst": "Bekijk het project"
-        },
-        {
-          "href": "/aanvraag?van=energy-hubs&p=gebiedsadvies&type=gebied&intentie=energy%20hub&paginatype=oplossing&product=zon&rapportagetype=collectieve-verkenning",
-          "tekst": "Vraag de collectieve verkenning aan"
         },
         {
           "href": "projecten",
@@ -1315,7 +1311,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "44b275514de1d4de"
+      "vingerafdruk": "a278b426a94050be"
     },
     {
       "url": "/exploitatie-zonder-investering",
@@ -1467,8 +1463,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=index&utm_term=merknavigatie",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=index&p=netcongestie&intentie=merknavigatie&paginatype=home&product=zon&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "projecten",
@@ -1512,12 +1508,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=index&utm_term=merknavigatie",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=netcongestieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -1548,7 +1544,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "9d83c751400c0533"
+      "vingerafdruk": "de913262dfeab955"
     },
     {
       "url": "/industrie-logistiek",
@@ -1616,8 +1612,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aelektrificatieanalyse&utm_content=industrie-logistiek&utm_term=logistiek%2C%20transport%2C%20koeling",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=industrie-logistiek&p=oplossingadvies&type=logistiek&intentie=logistiek%2C%20transport%2C%20koeling&paginatype=sector&product=zon&rapportagetype=elektrificatieanalyse",
+          "tekst": "Vraag de elektrificatieanalyse aan"
         },
         {
           "href": "#cases",
@@ -1653,12 +1649,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aelektrificatieanalyse&utm_content=industrie-logistiek&utm_term=logistiek%2C%20transport%2C%20koeling",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=elektrificatieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -1687,7 +1683,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "2f7394677d253a11"
+      "vingerafdruk": "597edfcdfaa976a7"
     },
     {
       "url": "/industrie-recreatie",
@@ -1753,8 +1749,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=industrie-recreatie&utm_term=recreatie%2C%20parken%2C%20hotels",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=industrie-recreatie&p=gebiedsadvies&type=gebied&intentie=recreatie%2C%20parken%2C%20hotels&paginatype=sector&product=zon&rapportagetype=collectieve-verkenning",
+          "tekst": "Vraag de collectieve verkenning aan"
         },
         {
           "href": "#dormio",
@@ -1790,12 +1786,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=industrie-recreatie&utm_term=recreatie%2C%20parken%2C%20hotels",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=collectieve-verkenning naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -1823,7 +1819,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "9d9b68d92df42a9e"
+      "vingerafdruk": "154329ce9ffec08f"
     },
     {
       "url": "/industrie-residentieel",
@@ -1881,8 +1877,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=industrie-residentieel&utm_term=woningportefeuilles",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=industrie-residentieel&p=pandadvies&type=corporatiebezit&intentie=woningportefeuilles&paginatype=sector&product=zon&rapportagetype=portefeuillescan",
+          "tekst": "Vraag een energieadvies voor uw pand aan"
         },
         {
           "href": "#complexen",
@@ -1914,12 +1910,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=industrie-residentieel&utm_term=woningportefeuilles",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=portefeuillescan naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -1946,7 +1942,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "ddd6a46c4cc36bab"
+      "vingerafdruk": "8a66faf37684ae27"
     },
     {
       "url": "/industrie-vastgoed",
@@ -2008,8 +2004,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avastgoedenergieanalyse&utm_content=industrie-vastgoed&utm_term=kantoren%20en%20commercieel%20vastgoed",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=industrie-vastgoed&p=pandadvies&type=kantoorpand&intentie=kantoren%20en%20commercieel%20vastgoed&paginatype=sector&product=zon&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
         },
         {
           "href": "#panden",
@@ -2041,12 +2037,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avastgoedenergieanalyse&utm_content=industrie-vastgoed&utm_term=kantoren%20en%20commercieel%20vastgoed",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -2078,7 +2074,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "e8caa3de7adfcda7"
+      "vingerafdruk": "48a19ce0f3de08e5"
     },
     {
       "url": "/industrie-vve",
@@ -2140,8 +2136,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avve-analyse&utm_content=industrie-vve&utm_term=VvE%20en%20wooncomplexen",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=industrie-vve&p=pandadvies&type=vve&intentie=VvE%20en%20wooncomplexen&paginatype=sector&product=zon&rapportagetype=vve-analyse",
+          "tekst": "Vraag de VvE-analyse aan"
         },
         {
           "href": "#complexen",
@@ -2173,12 +2169,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Avve-analyse&utm_content=industrie-vve&utm_term=VvE%20en%20wooncomplexen",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vve-analyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -2210,7 +2206,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "b444b2803b3d4087"
+      "vingerafdruk": "3429a91d7901c437"
     },
     {
       "url": "/kennis",
@@ -4717,16 +4713,12 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aems-verkenning&utm_content=microgrids&utm_term=microgrid",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=microgrids&p=oplossingadvies&intentie=microgrid&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning",
+          "tekst": "Vraag de EMS-verkenning aan"
         },
         {
           "href": "#bewijs",
           "tekst": "Bekijk gerealiseerde locaties"
-        },
-        {
-          "href": "/aanvraag?van=microgrids&p=oplossingadvies&intentie=microgrid&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning",
-          "tekst": "Vraag de EMS-verkenning aan"
         },
         {
           "href": "energy-hubs",
@@ -4784,7 +4776,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "fc4572475286a906"
+      "vingerafdruk": "8b521aaae5894f93"
     },
     {
       "url": "/netcongestie-check",
@@ -5676,7 +5668,7 @@
           "tekst": "De sturing"
         },
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=over-ons&utm_term=over%20Vibe",
+          "href": "/contact",
           "tekst": "Plan een gesprek"
         },
         {
@@ -5694,8 +5686,8 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=over-ons&utm_term=over%20Vibe",
+      "conversiestatus_actueel": "GENERIEK",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -5716,7 +5708,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "143c14ed7921f2bd"
+      "vingerafdruk": "55d32f029f0b3630"
     },
     {
       "url": "/privacy",
@@ -5822,8 +5814,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=project-arnhem-60&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-arnhem-60&p=pandadvies&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=portefeuillescan",
+          "tekst": "Vraag een energieadvies voor uw pand aan"
         },
         {
           "href": "projecten",
@@ -5847,12 +5839,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aportefeuillescan&utm_content=project-arnhem-60&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=portefeuillescan naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -5879,7 +5871,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "106448c6ceb39dcc"
+      "vingerafdruk": "78387436760105f5"
     },
     {
       "url": "/project-bart-crumstraat",
@@ -5925,8 +5917,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-bart-crumstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-bart-crumstraat&p=oplossingadvies&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -5950,12 +5942,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-bart-crumstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -5986,7 +5978,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "ef9811399c21ca16"
+      "vingerafdruk": "e4c67f51f9f1b054"
     },
     {
       "url": "/project-burchtstraat",
@@ -6034,8 +6026,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-burchtstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-burchtstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -6059,12 +6051,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-burchtstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6095,7 +6087,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "fe695b4679079d6d"
+      "vingerafdruk": "14a950418e4df439"
     },
     {
       "url": "/project-dormio-medemblik",
@@ -6141,8 +6133,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=project-dormio-medemblik&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-dormio-medemblik&p=gebiedsadvies&type=gebied&gebied=Medemblik&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik&paginatype=project&product=aansluiting&rapportagetype=collectieve-verkenning",
+          "tekst": "Vraag de collectieve verkenning aan"
         },
         {
           "href": "projecten",
@@ -6166,12 +6158,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Acollectieve-verkenning&utm_content=project-dormio-medemblik&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=collectieve-verkenning naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6199,7 +6191,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "d562778b52d0ffe1"
+      "vingerafdruk": "8f5c762fabae0db6"
     },
     {
       "url": "/project-formupgrade",
@@ -6245,8 +6237,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-formupgrade&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-formupgrade&p=oplossingadvies&type=bedrijfspand&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -6270,12 +6262,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-formupgrade&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6306,7 +6298,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "777d61ad9050cf67"
+      "vingerafdruk": "b60a5142b139067c"
     },
     {
       "url": "/project-hazenweg-61",
@@ -6315,7 +6307,7 @@
       "h1": "Opslag, opwek, laden en noodstroom in één pand.",
       "beschrijving": "Een kantoorpand van circa 4.500 m² aan de Hazenweg 61 in Hengelo, waar opslag, opwek, laden en noodstroom onder één energiemanagementsysteem samenkomen.",
       "paginatype": "project",
-      "paginatype_grond": "projectpagina; gemeten producten in titel, h1 en beschrijving: zon, batterij, laden, ems, noodstroom; vastgoedsignaal \"kantoorpand\"",
+      "paginatype_grond": "projectpagina; gemeten producten in titel, h1 en beschrijving: zon, batterij, laden, ems, noodstroom, aansluiting; vastgoedsignaal \"kantoorpand\"",
       "intentie_primair": "bewijs van een gerealiseerd systeem in Hengelo",
       "intentie_secundair": [],
       "intentie_bron": "h1 en beschrijving van de projectpagina",
@@ -6326,14 +6318,16 @@
         "batterij",
         "laden",
         "ems",
-        "noodstroom"
+        "noodstroom",
+        "aansluiting"
       ],
       "product_herkomst": {
         "zon": "titel",
         "batterij": "titel",
         "laden": "titel",
         "ems": "beschrijving",
-        "noodstroom": "titel"
+        "noodstroom": "titel",
+        "aansluiting": "knoptekst"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -6360,8 +6354,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hazenweg-61&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-hazenweg-61&p=netcongestie&type=kantoorpand&gebied=Hengelo%20(O)&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo&paginatype=project&product=zon&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "projecten",
@@ -6385,12 +6379,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hazenweg-61&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=netcongestieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6421,7 +6415,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "ab0a6597e04a6346"
+      "vingerafdruk": "823aadb9dc1b25a2"
     },
     {
       "url": "/project-hedin-alkmaar",
@@ -6430,15 +6424,19 @@
       "h1": "Meer vermogen, in vier dagen.",
       "beschrijving": "De stroomvoorziening moest worden versterkt zodat het pand ook bij hoge vraag voldoende vermogen houdt. De installatie stond er in vier dagen.",
       "paginatype": "project",
-      "paginatype_grond": "projectpagina; gemeten producten in titel, h1 en beschrijving: geen; geen vastgoedtype genoemd",
+      "paginatype_grond": "projectpagina; gemeten producten in titel, h1 en beschrijving: aansluiting; geen vastgoedtype genoemd",
       "intentie_primair": "bewijs van een gerealiseerd systeem in Alkmaar",
       "intentie_secundair": [],
       "intentie_bron": "h1 en beschrijving van de projectpagina",
       "doelgroep": "bedrijven in Alkmaar",
       "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Alkmaar\"",
-      "product": [],
-      "product_herkomst": {},
-      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "product": [
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "aansluiting": "knoptekst"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
         "niveau": "gemeente",
         "naam": "Alkmaar",
@@ -6463,8 +6461,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-alkmaar&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "projecten",
@@ -6488,12 +6486,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-alkmaar&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=netcongestieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6524,7 +6522,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "69056b87bf728247"
+      "vingerafdruk": "9be57a9e6ca1d49d"
     },
     {
       "url": "/project-hedin-amsterdam",
@@ -6533,7 +6531,7 @@
       "h1": "Groeien binnen 215 kW.",
       "beschrijving": "Een nieuwbouwlocatie die niet binnen de beschikbare netcapaciteit te realiseren was. Met opslag en sturing kwam er alsnog ruimte voor grootschalig laden.",
       "paginatype": "project",
-      "paginatype_grond": "projectpagina; gemeten producten in titel, h1 en beschrijving: batterij, laden, ems; geen vastgoedtype genoemd",
+      "paginatype_grond": "projectpagina; gemeten producten in titel, h1 en beschrijving: batterij, laden, ems, aansluiting; geen vastgoedtype genoemd",
       "intentie_primair": "bewijs van een gerealiseerd systeem in Amsterdam",
       "intentie_secundair": [],
       "intentie_bron": "h1 en beschrijving van de projectpagina",
@@ -6542,12 +6540,14 @@
       "product": [
         "batterij",
         "laden",
-        "ems"
+        "ems",
+        "aansluiting"
       ],
       "product_herkomst": {
         "batterij": "beschrijving",
         "laden": "beschrijving",
-        "ems": "beschrijving"
+        "ems": "beschrijving",
+        "aansluiting": "knoptekst"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -6574,8 +6574,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-amsterdam&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-hedin-amsterdam&p=netcongestie&gebied=Amsterdam&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "projecten",
@@ -6599,12 +6599,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-hedin-amsterdam&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=netcongestieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6635,7 +6635,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "8d87dfe78c2f2cac"
+      "vingerafdruk": "f1a4303155ce68ed"
     },
     {
       "url": "/project-ketsheuvel",
@@ -6683,8 +6683,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-ketsheuvel&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-ketsheuvel&p=oplossingadvies&type=complex&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -6708,12 +6708,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-ketsheuvel&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6744,7 +6744,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "549ca16678f3190f"
+      "vingerafdruk": "8769ad5081ae5a42"
     },
     {
       "url": "/project-kwakkenbergflat",
@@ -6792,8 +6792,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-kwakkenbergflat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-kwakkenbergflat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -6817,12 +6817,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-kwakkenbergflat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6853,7 +6853,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "676629f24b07efcb"
+      "vingerafdruk": "31c4ecb7c00d7690"
     },
     {
       "url": "/project-nieuw-schoonoord",
@@ -6901,8 +6901,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-nieuw-schoonoord&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-nieuw-schoonoord&p=oplossingadvies&type=complex&gebied=Rheden&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -6926,12 +6926,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-nieuw-schoonoord&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -6962,7 +6962,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "4b40352a59105bfa"
+      "vingerafdruk": "3a29cb4c414a1dcc"
     },
     {
       "url": "/project-piersonstraat",
@@ -7010,8 +7010,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-piersonstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-piersonstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -7035,12 +7035,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-piersonstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -7071,7 +7071,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "904b40057a87d1ff"
+      "vingerafdruk": "4f868584c8137ef4"
     },
     {
       "url": "/project-purmerend",
@@ -7117,8 +7117,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-purmerend&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-purmerend&p=oplossingadvies&type=bedrijfspand&gebied=Purmerend&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -7142,12 +7142,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-purmerend&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -7178,7 +7178,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "07c047c9a7770c67"
+      "vingerafdruk": "5454753992bbbd77"
     },
     {
       "url": "/project-ratio-16",
@@ -7228,8 +7228,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-ratio-16&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-ratio-16&p=netcongestie&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
+          "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
           "href": "projecten",
@@ -7253,12 +7253,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Anetcongestieanalyse&utm_content=project-ratio-16&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=netcongestieanalyse naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -7289,7 +7289,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "19ef38da2a909089"
+      "vingerafdruk": "1cfceb63b5f7ec22"
     },
     {
       "url": "/project-schouwburgring",
@@ -7335,8 +7335,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-schouwburgring&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-schouwburgring&p=oplossingadvies&type=complex&gebied=Tilburg&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -7360,12 +7360,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-schouwburgring&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -7396,7 +7396,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "8a14e75fc85a4a84"
+      "vingerafdruk": "43a0d06c1038a620"
     },
     {
       "url": "/project-van-beethovenstraat",
@@ -7444,8 +7444,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-van-beethovenstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=project-van-beethovenstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
           "href": "projecten",
@@ -7469,12 +7469,12 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Azonpotentieel&utm_content=project-van-beethovenstraat&utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
-      "implementatiestatus": "BEWUST_ANDERS",
-      "implementatiestatus_grond": "de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
@@ -7505,7 +7505,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "b9ab21bc494694a9"
+      "vingerafdruk": "bdbd8faac596a045"
     },
     {
       "url": "/projecten",
@@ -7565,7 +7565,7 @@
           "tekst": "Bekijk Ratio 16, Duiven"
         },
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverzicht&utm_content=projecten&utm_term=projectoverzicht",
+          "href": "/contact",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7583,8 +7583,8 @@
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "EXTERN_MET_HERKOMST",
-      "conversiestatus_actueel_grond": "de enige weg is extern en draagt de bronpagina mee: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverzicht&utm_content=projecten&utm_term=projectoverzicht",
+      "conversiestatus_actueel": "GENERIEK",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -7605,7 +7605,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "34dfa31c04bd961d"
+      "vingerafdruk": "a57b62de2dbdb643"
     },
     {
       "url": "/regios",
@@ -52894,8 +52894,8 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Alaadpleinanalyse&utm_content=systeem-laadpalen&utm_term=zakelijke%20laadpalen",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=systeem-laadpalen&p=oplossingadvies&intentie=zakelijke%20laadpalen&paginatype=oplossing&product=laden&rapportagetype=laadpleinanalyse",
+          "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
           "href": "#projecten",
@@ -52908,10 +52908,6 @@
         {
           "href": "project-ratio-16",
           "tekst": "Bekijk het project"
-        },
-        {
-          "href": "/aanvraag?van=systeem-laadpalen&p=oplossingadvies&intentie=zakelijke%20laadpalen&paginatype=oplossing&product=laden&rapportagetype=laadpleinanalyse",
-          "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
           "href": "projecten",
@@ -52970,7 +52966,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "47ef1199ee52c20e"
+      "vingerafdruk": "26ab9c4a1b6ec25a"
     },
     {
       "url": "/systeem-zonnepanelen",
@@ -54687,16 +54683,12 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=type%3Aems-verkenning&utm_content=vibe-control&utm_term=EMS",
-          "tekst": "Plan een gesprek"
+          "href": "/aanvraag?van=vibe-control&p=oplossingadvies&intentie=EMS&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning",
+          "tekst": "Vraag de EMS-verkenning aan"
         },
         {
           "href": "#orkestratie",
           "tekst": "Hoe het werkt"
-        },
-        {
-          "href": "/aanvraag?van=vibe-control&p=oplossingadvies&intentie=EMS&paginatype=oplossing&product=zon&rapportagetype=ems-verkenning",
-          "tekst": "Vraag de EMS-verkenning aan"
         },
         {
           "href": "systeem-energieopslag",
@@ -54754,7 +54746,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "8ac52712039b25a3"
+      "vingerafdruk": "22293354a390cc46"
     },
     {
       "url": "/waarom-vibe",

@@ -14,7 +14,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="description" content="Stuur uw verbruiksgegevens en plannen. Wij rekenen door wat er binnen uw bestaande aansluiting mogelijk is. Reactie binnen één werkdag.">
 <!--SEO-FOUNDATION-->
 <link rel="canonical" href="https://www.vibeenergy.nl/contact">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.vibeenergy.nl/#org","name":"Vibe Energy","legalName":"Vibe Energy B.V.","url":"https://www.vibeenergy.nl/","logo":"https://www.vibeenergy.nl/assets/vibe-energy-logo-dark.svg","email":"info@vibeenergy.nl","telephone":"+31850600489","vatID":"NL865924910B01","address":{"@type":"PostalAddress","streetAddress":"Utrechtseweg 310 B46","postalCode":"6812 AR","addressLocality":"Arnhem","addressCountry":"NL"},"areaServed":{"@type":"Country","name":"Nederland"}},{"@type":"WebSite","@id":"https://www.vibeenergy.nl/#website","url":"https://www.vibeenergy.nl/","name":"Vibe Energy","publisher":{"@id":"https://www.vibeenergy.nl/#org"},"inLanguage":"nl-NL"},{"@type":"WebPage","@id":"https://www.vibeenergy.nl/contact#webpage","url":"https://www.vibeenergy.nl/contact","name":"Plan een gesprek | Vibe Energy","description":"Stuur uw verbruiksgegevens en plannen. Wij rekenen door wat er binnen uw bestaande aansluiting mogelijk is. Reactie binnen één werkdag.","isPartOf":{"@id":"https://www.vibeenergy.nl/#website"},"inLanguage":"nl-NL","breadcrumb":{"@id":"https://www.vibeenergy.nl/contact#kruimels"},"dateModified":"2026-12-05"},{"@type":"BreadcrumbList","@id":"https://www.vibeenergy.nl/contact#kruimels","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.vibeenergy.nl/"},{"@type":"ListItem","position":2,"name":"Plan een gesprek","item":"https://www.vibeenergy.nl/contact"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.vibeenergy.nl/#org","name":"Vibe Energy","legalName":"Vibe Energy B.V.","url":"https://www.vibeenergy.nl/","logo":"https://www.vibeenergy.nl/assets/vibe-energy-logo-dark.svg","email":"info@vibeenergy.nl","telephone":"+31850600489","vatID":"NL865924910B01","address":{"@type":"PostalAddress","streetAddress":"Utrechtseweg 310 B46","postalCode":"6812 AR","addressLocality":"Arnhem","addressCountry":"NL"},"areaServed":{"@type":"Country","name":"Nederland"}},{"@type":"WebSite","@id":"https://www.vibeenergy.nl/#website","url":"https://www.vibeenergy.nl/","name":"Vibe Energy","publisher":{"@id":"https://www.vibeenergy.nl/#org"},"inLanguage":"nl-NL"},{"@type":"WebPage","@id":"https://www.vibeenergy.nl/contact#webpage","url":"https://www.vibeenergy.nl/contact","name":"Plan een gesprek | Vibe Energy","description":"Stuur uw verbruiksgegevens en plannen. Wij rekenen door wat er binnen uw bestaande aansluiting mogelijk is. Reactie binnen één werkdag.","isPartOf":{"@id":"https://www.vibeenergy.nl/#website"},"inLanguage":"nl-NL","breadcrumb":{"@id":"https://www.vibeenergy.nl/contact#kruimels"},"dateModified":"2026-12-04"},{"@type":"BreadcrumbList","@id":"https://www.vibeenergy.nl/contact#kruimels","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.vibeenergy.nl/"},{"@type":"ListItem","position":2,"name":"Plan een gesprek","item":"https://www.vibeenergy.nl/contact"}]}]}</script>
 <!--/SEO-FOUNDATION-->
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/svg+xml" href="assets/vibe-mark.svg">
@@ -32,6 +32,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="vibe/tokens.css">
 <link rel="stylesheet" href="vibe/vibe.css">
 <script src="vibe/chrome.js" defer></script>
+<script src="vibe/attributie.js" defer></script>
+<script src="vibe/boeking.js" defer></script>
 <style>
   /* Honeypot: onzichtbaar voor mensen, zichtbaar voor bots. */
   .ct-honing{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -44,6 +46,57 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     border-radius:var(--ve-r-btn);background:var(--ve-canvas-mid);color:var(--ve-action-ink);
   }
   .ct-kanaal__ic svg{width:22px;height:22px}
+
+  /* ------------------------------------------------------------- planner
+     De dagen en tijden van de eigen boekingsmodule (vibe/boeking.js). Alleen
+     deze pagina draagt hem, dus de regels staan hier en niet in vibe/vibe.css:
+     dat bestand wordt door 397 gegenereerde pagina's geladen en elke regel
+     erin is een visuele basislijn die dan opnieuw moet worden gemeten. */
+  .bk-laden{color:var(--ve-text-muted);margin-top:var(--ve-s-lg)}
+  .bk-dagen{display:flex;flex-wrap:wrap;gap:var(--ve-s-sm);margin-top:var(--ve-s-lg)}
+  .bk-dag,.bk-slot{
+    font:inherit;cursor:pointer;background:var(--ve-surface);color:var(--ve-text);
+    border:1px solid var(--ve-line);border-radius:var(--ve-r-btn);padding:.55rem .85rem;
+    /* 44px is de raakdrempel die dit huis op drie plekken zelf uitspreekt.
+       Nagerekend kwam .bk-slot op 43,6px — vier tienden eronder, en daarmee het
+       enige nieuwe onderdeel dat de eigen norm niet haalde. */
+    min-height:44px;
+  }
+  .bk-dag{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;text-align:left}
+  .bk-dag:hover,.bk-slot:hover{border-color:var(--ve-edge-control)}
+  .bk-dag:focus-visible,.bk-slot:focus-visible{outline:2px solid var(--ve-action);outline-offset:2px}
+  .bk-dag--aan{background:var(--ve-canvas-mid);border-color:var(--ve-action);color:var(--ve-action-ink)}
+  .bk-dag__n{font-size:var(--ve-body-sm-size);color:var(--ve-text-muted)}
+  .bk-dag--aan .bk-dag__n{color:var(--ve-action-ink)}
+  .bk-sloten{display:flex;flex-wrap:wrap;gap:var(--ve-s-sm);margin-top:var(--ve-s-md)}
+  .bk-slot{min-width:5.25rem;text-align:center;font-variant-numeric:tabular-nums}
+  .bk-slot--aan{background:var(--ve-action);border-color:var(--ve-action);color:var(--ve-on-action)}
+  .bk-formulier{margin-top:var(--ve-s-xl);padding-top:var(--ve-s-xl);border-top:1px solid var(--ve-line)}
+  .bk-gekozen{font-weight:var(--ve-w-med)}
+  /* Honeypot: onzichtbaar voor mensen, zichtbaar voor bots. */
+  .bk-honing{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .bk-status{margin-top:var(--ve-s-md);font-size:var(--ve-body-size)}
+  .bk-status--fout{color:var(--ve-error)}
+  .bk-terugval__wegen,.bk-klaar p{margin-top:var(--ve-s-sm)}
+  /* De drie blokken die boeking.js opbouwt dragen .ve-body/.ve-small/.ve-h4, en
+     die zetten allemaal margin:0 — zonder deze regels raken de alinea's elkaar. */
+  .bk-intro,.bk-privacy{margin-top:var(--ve-s-md)}
+  .bk-terugval p{margin-top:var(--ve-s-sm)}
+
+  /* ── telefoon ──────────────────────────────────────────────────────────────
+     Op 390px is de kaartbreedte 292px (375px viewport min 2×1,5rem padding en
+     de wrap-marge). Drie tijdknoppen van 84px passen daar met twee gaten van
+     8px precies in; vier niet. De flex-wrap vangt dat, maar de knoppen zijn dan
+     ongelijk breed. Daarom op smal: drie gelijke kolommen voor de tijden, en de
+     dagen volle breedte scrollbaar in plaats van wikkelend — dan blijft de
+     dagkeuze één rij en kan hij nooit horizontaal uit de pagina lopen. */
+  @media (max-width:559px){
+    .bk-dagen{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.25rem;
+      scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+    .bk-dag{flex:0 0 auto}
+    .bk-sloten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .bk-slot{min-width:0}
+  }
 </style>
 </head>
 
@@ -85,6 +138,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         rekenen wij door wat er binnen de bestaande aansluiting mogelijk is — en wij zeggen het
         eerlijk wanneer dat weinig is.
       </p>
+    </div>
+  </section>
+
+  <!-- PLANNER — de eigen agenda; vibe/boeking.js vult deze houder.
+       Staat vóór het vragenformulier omdat dit de snelste weg is: een moment
+       kiezen kost de bezoeker één klik en levert een vastgezet gesprek op,
+       waar het formulier een belofte van één werkdag oplevert. -->
+  <section class="ve-sec ve-sec--lg ve-sec--flush-t ve-sec--flush-b" id="plan">
+    <div class="ve-wrap">
+      <div class="ve-kaart ve-kaart--ruim">
+        <h2 class="ve-h3">Zet zelf een online gesprek in de agenda</h2>
+        <p class="ve-small" style="margin-top:.5rem">
+          Een gesprek met een specialist, via Google Meet. U kiest het moment uit onze
+          werkelijke agenda; de planner noemt de duur en de uitnodiging met de
+          Meet-link volgt direct.
+        </p>
+        <div data-boeking>
+          <noscript>
+            <p class="ve-body" style="margin-top:var(--ve-s-lg)">
+              Voor het kiezen van een moment is JavaScript nodig. Bel
+              <a class="ve-link" href="tel:+31850600489">+31 85 060 0489</a> of stuur het
+              formulier hieronder &mdash; dan stellen wij een moment voor.
+            </p>
+          </noscript>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -198,7 +277,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 <div>
                   <h3 class="ve-h4">Zelf een moment kiezen</h3>
                   <p class="ve-small" style="margin-top:.25rem">
-                    <a class="ve-link" href="https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1&amp;utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Acontact&amp;utm_content=contact&amp;utm_term=contact%20en%20aanvraag" data-boekingsherkomst="contact" data-boeking-origineel="https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1">Plan een half uur in de agenda</a>
+                    <a class="ve-link" href="#plan">Kies een moment in onze agenda</a><br>
+                    Online, via Google Meet.
                   </p>
                 </div>
               </div>
@@ -265,6 +345,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     data.site = 'vibe';
     data.page_url = location.href;
     data.referrer = document.referrer || '';
+    /* De herkomstbag, uit vibe/attributie.js — zie daar waarom hij de
+       cookiekeuze respecteert. Zonder dit veld bleef `marketing_lead_bronnen`
+       voor dit formulier leeg, precies zoals bij de planner. */
+    if (window.VIBE_ATTRIBUTIE) data.attributie = window.VIBE_ATTRIBUTIE();
+    data.landing_page = location.href;
     data.metadata = { form_id: 'contact', elapsed_ms: Date.now() - START, company: honing };
 
     fetch(EINDPUNT, {

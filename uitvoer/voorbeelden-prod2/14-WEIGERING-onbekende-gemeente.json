@@ -1,0 +1,13 @@
+{
+  "status": "ONVOLDOENDE_DATA",
+  "waarom": "de gemeente uit de aanvraag staat niet in het gemeenteregister",
+  "blokkade": {
+    "soort": "GEEN_GEMEENTE",
+    "vraagt": [],
+    "waarom": "de gemeente uit de aanvraag staat niet in het gemeenteregister"
+  },
+  "vastgoedtype": "bedrijfspand",
+  "modules": [],
+  "dataversie": "dv2-9d43d7e460645830",
+  "generatiedatum": "2026-12-07"
+}

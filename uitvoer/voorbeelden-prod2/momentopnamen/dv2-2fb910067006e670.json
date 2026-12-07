@@ -1,0 +1,2052 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "vve",
+      "straat": "Van Beethovenstraat",
+      "huisnummer": "4A-20",
+      "postcode": "6521EN",
+      "plaats": "Nijmegen",
+      "rol": "vve_bestuurder",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "adres": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vbo_id": "0268010000100170",
+        "nummeraanduiding_id": "0268200000101675",
+        "gemeentecode": "0268",
+        "gemeentenaam": "Nijmegen",
+        "provincienaam": "Gelderland",
+        "postcode": "6521EN",
+        "straat": "van Beethovenstraat",
+        "huisnummer": 4,
+        "woonplaats": "Nijmegen",
+        "coordinaat": "POINT(5.87228433 51.83728646)",
+        "adressen_met_dit_huisnummer": 20,
+        "kandidaten": [
+          {
+            "vbo_id": "0268010000100170",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "20",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100138",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "4",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100141",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "1",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100146",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "10",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100147",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "11",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100136",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "12",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100135",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "13",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100134",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "14",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100133",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "15",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100132",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "16",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100131",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "17",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100172",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "18",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          }
+        ]
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "PDOK Locatieserver",
+      "bron_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Van%20Beethovenstraat%204A-20%206521EN%20Nijmegen&fq=type:adres&rows=20&fl=type,weergavenaam,gemeentecode,gemeentenaam,provincienaam,adresseerbaarobject_id,nummeraanduiding_id,pandid,centroide_ll,postcode,huisnummer,huisletter,huisnummertoevoeging,straatnaam,woonplaatsnaam&wt=json",
+      "matchkwaliteit": "B",
+      "waarom": "20 verschillende adressen in dezelfde gemeente passen bij de vraag",
+      "reden": "MEERDERE_RESULTATEN",
+      "conflict": [],
+      "voorbehouden": [],
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": false,
+        "publiek": false,
+        "licentie": "GEEN licentieverklaring gevonden. Uitsluitend als resolver gebruiken; de getoonde gegevens komen uit de BAG."
+      }
+    },
+    "gemeente": {
+      "gemeentecode": "0268",
+      "naam": "Nijmegen",
+      "naam_officieel": "Nijmegen",
+      "slug": "nijmegen",
+      "slug_afwijkt_reden": null,
+      "aliassen": [],
+      "provinciecode": "PV25",
+      "provincie": "Gelderland",
+      "provincie_slug": "gelderland",
+      "centroide": {
+        "lon": 5.83679287,
+        "lat": 51.83850928
+      }
+    },
+    "gemeenteNaamGelicentieerd": true,
+    "geoBron": {
+      "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+      "endpoint": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+      "ophaaldatum": "2026-11-29",
+      "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0"
+    },
+    "verblijfsobject": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "0268010000100170",
+        "pand_id": "0268100000093498",
+        "oppervlakte_m2": 46,
+        "gebruiksdoel": "woonfunctie",
+        "status": "Verblijfsobject in gebruik",
+        "pandstatus": "Pand in gebruik",
+        "bouwjaar": 2022,
+        "adresregel": "van Beethovenstraat 4A-20, 6521EN Nijmegen",
+        "postcode": "6521EN",
+        "woonplaats": "Nijmegen"
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268010000100170%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "pand": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "0268100000093498",
+        "bouwjaar": 2022,
+        "status": "Pand in gebruik",
+        "gebruiksdoel": "woonfunctie",
+        "oppervlakte_min": 38,
+        "oppervlakte_max": 68,
+        "aantal_verblijfsobjecten": 30
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "PDOK BAG WFS (bag:pand)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "dak": {
+      "status": "GEMETEN",
+      "waarde": {
+        "collectieversie": "2.0",
+        "opp_dak_plat_m2": 758.58,
+        "opp_dak_schuin_m2": 0.06,
+        "opp_dak_totaal_m2": 758.6,
+        "dak_type": "multiple horizontal",
+        "bouwlagen": null,
+        "hoogte_boven_maaiveld_m": 6,
+        "hoogte_dak_nap_m": 43.1,
+        "opp_grondvlak_m2": 757.3,
+        "glasdak": false,
+        "kas": false,
+        "extrusie": "standard",
+        "doosdeksel": false,
+        "kwaliteit_ok": true,
+        "nodata_hoogte": false,
+        "bouwjaar": 2022
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "3DBAG",
+      "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0268100000093498",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC BY 4.0",
+        "credit": "© 3DBAG door tudelft3d en 3DGI",
+        "credit_print": "© 3DBAG door tudelft3d en 3DGI — 3dbag.nl. Gegevens bewerkt door Vibe Energy."
+      },
+      "voorbehoud": "Het dakoppervlak komt uit een landelijk 3D-model en is geen opmeting. Het attribuut voor plat dak kan afwijken van de gemodelleerde dakvlakken. Een dakoppervlak zegt niets over de technische geschiktheid voor zonnepanelen: dakconstructie, obstakels, schaduw en de aansluiting bepalen dat."
+    },
+    "opbrengst": {
+      "status": "GEMETEN",
+      "waarde": {
+        "kwh_per_kwp_per_jaar": 943,
+        "aannames": {
+          "hellingshoek_graden": 12,
+          "azimut_graden": 0,
+          "systeemverlies_procent": 14,
+          "modelversie": "PVGIS-SARAH3",
+          "jaren": "2005–2023"
+        },
+        "modelversie": "PVGIS-SARAH3"
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "PVGIS (JRC, Europese Commissie)",
+      "bron_url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=51.83728646&lon=5.87228433&peakpower=1&loss=14&angle=12&aspect=0&outputformat=json",
+      "herkomst": "INDICATIEVE_SCHATTING",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "EC-hergebruiksbesluit 2011/833/EU, CC BY 4.0 — met voorbehoud: geen licentietekst op de bron zelf",
+        "credit": "Eigen berekening van Vibe Energy op basis van PVGIS (JRC, Europese Commissie)",
+        "voorwaarde": "uitsluitend als eigen berekening presenteren, nooit als herpublicatie van de stralingsreeks"
+      },
+      "voorbehoud": "Een indicatie bij de genoemde aannames. Een andere hellingshoek of oriëntatie verandert de uitkomst met tientallen procenten; dit is geen opbrengstgarantie en geen dimensionering."
+    },
+    "energielabel": {
+      "status": "GEWEIGERD",
+      "waarde": null,
+      "bron": "EP-Online (RVO) — energielabels",
+      "bron_url": "https://public.ep-online.nl/api/v5/PandEnergielabel/AdresseerbaarObject/%7BadresseerbaarObjectId%7D",
+      "soort": "LICENTIE",
+      "waarom": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+      "wat_er_nodig_is": "afzonderlijke toestemming van RVO voor hergebruik in een commercieel rapport"
+    },
+    "netbeheerder": {
+      "status": "GEMETEN",
+      "waarde": {
+        "netbeheerder": "Liander",
+        "zekerheid": "EENDUIDIG",
+        "aandeel_grootste": 100,
+        "verdeling": [
+          {
+            "label": "Liander",
+            "aandeel": 100
+          }
+        ],
+        "alternatieven": []
+      },
+      "opgehaald": null,
+      "bron": "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+      "bron_url": null,
+      "herkomst": "AFGELEID",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).",
+        "credit": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+      },
+      "voorbehoud": "De netbeheerder is per gemeente bepaald. Een gemeente kan door meer dan één netbeheerder worden bediend; controleer uw eigen aansluiting voordat u een aanvraag doet."
+    },
+    "projecten": {
+      "status": "GEMETEN",
+      "waarde": {
+        "niveau": "gemeente",
+        "projecten": [
+          {
+            "slug": "project-van-beethovenstraat",
+            "titel": "Van Beethovenstraat, Nijmegen",
+            "kop": "Een wooncomplex collectief verduurzaamd.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Juni 2024",
+            "beeld": "assets/projects/beethovenstraat",
+            "beeldAlt": "Wooncomplex aan de Van Beethovenstraat in Nijmegen met zonnepanelen op het dak",
+            "lead": "Een wooncomplex aan de Van Beethovenstraat in Nijmegen, collectief voorzien van eigen opwek.",
+            "uitdaging": "De bewoners van het complex wilden hun energiekosten verlagen en hun woningen verduurzamen. De opgave was een oplossing die financieel aantrekkelijk is én de energieprestatie van het complex verbetert, zonder ingrijpende aanpassingen aan de woningen zelf.",
+            "aanpak": "Vibe Energy ontwierp en installeerde een zonne-energie-installatie voor het complex. Met in totaal 284 zonnepanelen is het beschikbare dakoppervlak benut.",
+            "resultaat": "Het complex is voorzien van 284 zonnepanelen, opgeleverd in juni 2024 na een traject van enkele maanden, zonder ingrijpende aanpassingen aan de woningen.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "284 zonnepanelen",
+                "tekst": "Collectief geëngineerd over het hele dakoppervlak."
+              },
+              {
+                "icoon": "tijd",
+                "titel": "Enkele maanden",
+                "tekst": "Van voorbereiding tot oplevering in juni 2024."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "284",
+                "label": "Zonnepanelen",
+                "accent": true
+              },
+              {
+                "waarde": "Juni 2024",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Onbenut dakoppervlak boven het complex.",
+              "Geen collectieve opwek aanwezig."
+            ],
+            "na": [
+              "284 panelen in bedrijf voor het complex.",
+              "Eigen groene stroom voor de bewoners."
+            ],
+            "gerelateerd": [
+              "project-burchtstraat",
+              "project-nieuw-schoonoord"
+            ],
+            "statement": "Eén dak, één installatie, voor het hele complex."
+          },
+          {
+            "slug": "project-burchtstraat",
+            "titel": "Burchtstraat, Nijmegen",
+            "kop": "52 woningen verduurzaamd.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Oktober 2024",
+            "beeld": "assets/projects/burchtstraat",
+            "beeldAlt": "Wooncomplex aan de Burchtstraat in Nijmegen met zonnepanelen op het dak",
+            "lead": "Een wooncomplex in het centrum van Nijmegen, collectief voorzien van eigen opwek.",
+            "uitdaging": "De bewoners van het complex wilden hun energiekosten verlagen en hun woningen verduurzamen, met een oplossing die financieel aantrekkelijk is en tegelijk de energieprestatie verbetert — zonder ingrijpende aanpassingen aan de woningen.",
+            "aanpak": "Vibe Energy ontwierp en installeerde een zonne-energie-installatie die past bij de woonomgeving. Met in totaal 190 zonnepanelen van 480 Wp is het beschikbare dakoppervlak benut.",
+            "resultaat": "52 woningen voorzien van eigen opwek. De aansluitingen zijn op 28 oktober 2024 in bedrijf gesteld, zonder ingrijpende aanpassingen aan de woningen.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "190 zonnepanelen",
+                "tekst": "Panelen van 480 Wp over het beschikbare dakoppervlak."
+              },
+              {
+                "icoon": "woning",
+                "titel": "52 woningen",
+                "tekst": "Als één complex aangepakt in plaats van per woning."
+              },
+              {
+                "icoon": "tijd",
+                "titel": "Inbedrijfname oktober 2024",
+                "tekst": "De aansluitingen zijn op 28 oktober 2024 in bedrijf gesteld."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "52",
+                "label": "Woningen",
+                "accent": true
+              },
+              {
+                "waarde": "190",
+                "label": "Zonnepanelen, 480 Wp"
+              },
+              {
+                "waarde": "Okt 2024",
+                "label": "Inbedrijfname"
+              }
+            ],
+            "voor": [
+              "Onbenut dakoppervlak boven 52 woningen.",
+              "Verduurzaming moest zonder ingrepen in de woningen."
+            ],
+            "na": [
+              "190 panelen van 480 Wp in bedrijf voor het complex.",
+              "Eigen groene stroom voor de bewoners.",
+              "In bedrijf sinds 28 oktober 2024."
+            ],
+            "gerelateerd": [
+              "project-van-beethovenstraat",
+              "project-ketsheuvel"
+            ],
+            "statement": "Een complex in de binnenstad, collectief van eigen stroom voorzien."
+          },
+          {
+            "slug": "project-kwakkenbergflat",
+            "titel": "Kwakkenbergflat, Nijmegen",
+            "kop": "56 panelen op een woongebouw.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Maart 2024",
+            "beeld": "assets/projects/kwakkenbergflat",
+            "beeldAlt": "Rijen zonnepanelen op het platte dak van de Kwakkenbergflat in Nijmegen, met bomen op de achtergrond",
+            "galerij": [
+              {
+                "basis": "assets/projects/kwakkenbergflat-1",
+                "alt": "De panelenrijen op het platte dak, schuin van opzij gezien"
+              },
+              {
+                "basis": "assets/projects/kwakkenbergflat-2",
+                "alt": "Het dakvlak met de geplaatste panelen en de bosrand erachter"
+              },
+              {
+                "basis": "assets/projects/kwakkenbergflat-3",
+                "alt": "De omvormer tegen de buitenmuur van het gebouw"
+              }
+            ],
+            "lead": "Een woongebouw in Nijmegen, collectief voorzien van 56 zonnepanelen op het platte dak.",
+            "uitdaging": "De Kwakkenbergflat in Nijmegen heeft een plat dak dat onbenut was. De opgave was dat dakvlak inzetten voor eigen opwek, zonder ingrepen in de woningen.",
+            "aanpak": "Vibe Energy plaatste 56 zonnepanelen van 450 Wp, samen 25,2 kWp, op een geballaste Van der Valk ValkPro+-onderconstructie. De panelen zijn aangesloten op zes APsystems micro-omvormers en één Huawei-omvormer van 17 kW.",
+            "resultaat": "De installatie is begin maart 2024 opgeleverd.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "56 zonnepanelen",
+                "tekst": "Panelen van 450 Wp, samen 25,2 kWp."
+              },
+              {
+                "icoon": "meter",
+                "titel": "Zes micro-omvormers",
+                "tekst": "APsystems micro-omvormers, aangevuld met één Huawei van 17 kW."
+              },
+              {
+                "icoon": "woning",
+                "titel": "ValkPro+ onderconstructie",
+                "tekst": "Geballaste opstelling op het platte dak."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "56",
+                "label": "Zonnepanelen, 450 Wp",
+                "accent": true
+              },
+              {
+                "waarde": "25,2 kWp",
+                "label": "Opgesteld vermogen"
+              },
+              {
+                "waarde": "Mrt 2024",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Een plat dak dat onbenut was.",
+              "Geen collectieve opwek op het gebouw."
+            ],
+            "na": [
+              "56 panelen in bedrijf, samen 25,2 kWp.",
+              "Geballaste opstelling, zonder ingrepen in de woningen."
+            ],
+            "gerelateerd": [
+              "project-bart-crumstraat",
+              "project-piersonstraat"
+            ],
+            "statement": "Een plat dak boven de woningen, nu goed voor 25,2 kWp."
+          },
+          {
+            "slug": "project-piersonstraat",
+            "titel": "Piersonstraat 75-77, Nijmegen",
+            "kop": "70 panelen oost-west op het dak.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Juli 2025",
+            "beeld": "assets/projects/piersonstraat",
+            "beeldAlt": "Zonnepanelen op het platte dak aan de Piersonstraat in Nijmegen, met de stad op de achtergrond",
+            "galerij": [
+              {
+                "basis": "assets/projects/piersonstraat-1",
+                "alt": "De panelenrijen op het dakvlak, met woningen en bomen erachter"
+              },
+              {
+                "basis": "assets/projects/piersonstraat-2",
+                "alt": "Het langgerekte dakvlak met de panelen, met de stadssilhouet op de achtergrond"
+              },
+              {
+                "basis": "assets/projects/piersonstraat-3",
+                "alt": "Drie omvormers naast elkaar aan de wand, met bekabeling"
+              }
+            ],
+            "lead": "Een wooncomplex aan de Piersonstraat 75-77 in Nijmegen, voorzien van zeventig zonnepanelen in een oost-westopstelling.",
+            "uitdaging": "Het platte dak aan de Piersonstraat 75-77 in Nijmegen moest zo veel mogelijk panelen dragen zonder dat de rijen elkaar beschaduwen.",
+            "aanpak": "Vibe Energy plaatste zeventig zonnepanelen van 480 Wp, samen 33,6 kWp, in een oost-westopstelling op een geballaste constructie. Die opstelling benut het dakvlak vollediger dan een opstelling op het zuiden.",
+            "resultaat": "De installatie is eind juni, begin juli 2025 opgeleverd en levert driefasig terug.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "70 zonnepanelen",
+                "tekst": "Panelen van 480 Wp, samen 33,6 kWp."
+              },
+              {
+                "icoon": "gebied",
+                "titel": "Oost-westopstelling",
+                "tekst": "Benut het dakvlak vollediger dan een opstelling op het zuiden."
+              },
+              {
+                "icoon": "meter",
+                "titel": "Driefasig teruggeleverd",
+                "tekst": "De installatie levert driefasig terug op de aansluiting."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "70",
+                "label": "Zonnepanelen, 480 Wp",
+                "accent": true
+              },
+              {
+                "waarde": "33,6 kWp",
+                "label": "Opgesteld vermogen"
+              },
+              {
+                "waarde": "Juli 2025",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Een plat dakvlak dat onbenut was.",
+              "Beperkte ruimte voor een opstelling op het zuiden."
+            ],
+            "na": [
+              "70 panelen in bedrijf, samen 33,6 kWp.",
+              "Oost-westopstelling over het hele dakvlak."
+            ],
+            "gerelateerd": [
+              "project-kwakkenbergflat",
+              "project-burchtstraat"
+            ],
+            "statement": "Oost-west, zodat het hele dakvlak meedoet."
+          }
+        ]
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "Eigen projectregister",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen gegevens"
+      }
+    },
+    "congestie": {
+      "status": "GEMETEN",
+      "waarde": {
+        "postcode": "6521EN",
+        "gemeentecode": "0268",
+        "gemeentenaam": "Nijmegen",
+        "provincie": "Gelderland",
+        "gebieden": [
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS WINSELINGSEWEG 10-1i",
+            "naam": "OS WINSELINGSEWEG 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS WINSELINGSEWEG 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30"
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Nijmegen 150",
+            "naam": "Station Nijmegen 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Nijmegen 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19"
+          }
+        ],
+        "per_richting": {
+          "AFNAME": {
+            "netvlakken": [
+              {
+                "netvlak": "MIDDENSPANNING_RNB",
+                "richting": "AFNAME",
+                "status": {
+                  "soort": "GEMETEN",
+                  "kleur": "ROOD",
+                  "code": 3,
+                  "legenda": "Tekort aan transportcapaciteit met wachtrij",
+                  "definitie": "Er is een tekort aan transportcapaciteit. Geen (extra) congestiemanagement mogelijk voor nieuwe aanvragen, mogelijk kunnen alternatieve transportrechten wel.",
+                  "congestie": true,
+                  "wachtrij_volgens_legenda": true,
+                  "waarom": null
+                },
+                "gebied_id": "OS WINSELINGSEWEG 10-1i",
+                "gebied_naam": "OS WINSELINGSEWEG 10-1i",
+                "gebiedssoort": "VOEDINGSGEBIED",
+                "beheerder": "Liander",
+                "vernieuwd_op": "2026-10-30",
+                "geldt_voor_netvlak_waarom": "Deze kleur gaat over het middenspanningsnet van de regionale netbeheerder. TenneT kan op hetzelfde adres een andere status hebben."
+              },
+              {
+                "netvlak": "HOOGSPANNING_TENNET",
+                "richting": "AFNAME",
+                "status": {
+                  "soort": "GEMETEN",
+                  "kleur": "ROOD",
+                  "code": 3,
+                  "legenda": "Tekort aan transportcapaciteit met wachtrij",
+                  "definitie": "Er is een tekort aan transportcapaciteit. Geen (extra) congestiemanagement mogelijk voor nieuwe aanvragen, mogelijk kunnen alternatieve transportrechten wel.",
+                  "congestie": true,
+                  "wachtrij_volgens_legenda": true,
+                  "waarom": null
+                },
+                "gebied_id": "Station Nijmegen 150",
+                "gebied_naam": "Station Nijmegen 150",
+                "gebiedssoort": "CONGESTIEGEBIED",
+                "beheerder": "TenneT",
+                "vernieuwd_op": "2026-10-19",
+                "geldt_voor_netvlak_waarom": "Deze kleur gaat over het hoogspanningsnet van TenneT. De regionale netbeheerder kan op hetzelfde adres een andere status hebben."
+              }
+            ],
+            "afgeleid": {
+              "soort": "GEMETEN",
+              "herkomst": "AFGELEID",
+              "kleur": "ROOD",
+              "code": 3,
+              "bepalend_netvlak": "MIDDENSPANNING_RNB",
+              "richting": "AFNAME",
+              "netvlakken": [
+                "MIDDENSPANNING_RNB",
+                "HOOGSPANNING_TENNET"
+              ],
+              "onbekende_netvlakken": [],
+              "volledig": true,
+              "waarom": "Afgeleid uit de netvlakken afzonderlijk, met de regel die de bron publiceert: \"Als er in een gebied congestie is bij TenneT, maar niet bij de netbeheerder, dan is er in het gebied nog steeds sprake van congestie.\" De strengste van de netvlakken bepaalt daarom de uitkomst.",
+              "voorbehoud": "Dit is een afleiding van Vibe Energy en niet de overzichtslaag van de capaciteitskaart zelf; die laag zit niet in de brondata-export."
+            }
+          },
+          "TERUGLEVERING": {
+            "netvlakken": [
+              {
+                "netvlak": "MIDDENSPANNING_RNB",
+                "richting": "TERUGLEVERING",
+                "status": {
+                  "soort": "GEMETEN",
+                  "kleur": "TRANSPARANT",
+                  "code": 0,
+                  "legenda": "Transportcapaciteit beschikbaar zonder wachtrij",
+                  "definitie": "De netbeheerder heeft (nog) geen tekort aan transportcapaciteit.",
+                  "congestie": false,
+                  "wachtrij_volgens_legenda": false,
+                  "waarom": null
+                },
+                "gebied_id": "OS WINSELINGSEWEG 10-1i",
+                "gebied_naam": "OS WINSELINGSEWEG 10-1i",
+                "gebiedssoort": "VOEDINGSGEBIED",
+                "beheerder": "Liander",
+                "vernieuwd_op": "2026-10-30",
+                "geldt_voor_netvlak_waarom": "Deze kleur gaat over het middenspanningsnet van de regionale netbeheerder. TenneT kan op hetzelfde adres een andere status hebben."
+              },
+              {
+                "netvlak": "HOOGSPANNING_TENNET",
+                "richting": "TERUGLEVERING",
+                "status": {
+                  "soort": "GEMETEN",
+                  "kleur": "ROOD",
+                  "code": 3,
+                  "legenda": "Tekort aan transportcapaciteit met wachtrij",
+                  "definitie": "Er is een tekort aan transportcapaciteit. Geen (extra) congestiemanagement mogelijk voor nieuwe aanvragen, mogelijk kunnen alternatieve transportrechten wel.",
+                  "congestie": true,
+                  "wachtrij_volgens_legenda": true,
+                  "waarom": null
+                },
+                "gebied_id": "Station Nijmegen 150",
+                "gebied_naam": "Station Nijmegen 150",
+                "gebiedssoort": "CONGESTIEGEBIED",
+                "beheerder": "TenneT",
+                "vernieuwd_op": "2026-10-19",
+                "geldt_voor_netvlak_waarom": "Deze kleur gaat over het hoogspanningsnet van TenneT. De regionale netbeheerder kan op hetzelfde adres een andere status hebben."
+              }
+            ],
+            "afgeleid": {
+              "soort": "GEMETEN",
+              "herkomst": "AFGELEID",
+              "kleur": "ROOD",
+              "code": 3,
+              "bepalend_netvlak": "HOOGSPANNING_TENNET",
+              "richting": "TERUGLEVERING",
+              "netvlakken": [
+                "MIDDENSPANNING_RNB",
+                "HOOGSPANNING_TENNET"
+              ],
+              "onbekende_netvlakken": [],
+              "volledig": true,
+              "waarom": "Afgeleid uit de netvlakken afzonderlijk, met de regel die de bron publiceert: \"Als er in een gebied congestie is bij TenneT, maar niet bij de netbeheerder, dan is er in het gebied nog steeds sprake van congestie.\" De strengste van de netvlakken bepaalt daarom de uitkomst.",
+              "voorbehoud": "Dit is een afleiding van Vibe Energy en niet de overzichtslaag van de capaciteitskaart zelf; die laag zit niet in de brondata-export."
+            }
+          }
+        },
+        "capaciteit": {
+          "AFNAME": {
+            "aanwezig": {
+              "soort": "GEMETEN",
+              "waarde": 65,
+              "eenheid": "MW",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "benodigd": {
+              "soort": "GEMETEN",
+              "waarde": 48,
+              "eenheid": "MW",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "unieke_verzoeken": {
+              "soort": "GEMETEN",
+              "waarde": 54,
+              "eenheid": "aantal",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "wachtrij": {
+              "soort": "GEMETEN",
+              "waarde": 11.3545,
+              "eenheid": "MW",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "verwachte_oplossing": {
+              "stand": "ONBEKEND",
+              "soort": "ONBEKEND",
+              "jaar": null,
+              "richting": "AFNAME",
+              "waarom": "de bron geeft voor afname geen jaar waarin de congestie is opgelost (kolom jaartal_opgelost_afname is leeg). Gemeten: dat geldt voor 533 van 1.701 rijen bij afname en 914 bij teruglevering."
+            },
+            "aantoonbaar_opgelost": {
+              "opgelost": null,
+              "soort": "ONBEKEND",
+              "waarom": "de bron geeft geen verwacht oplossingsjaar voor deze richting; zonder dat jaar is een oplossing niet aan te tonen, ook niet bij een transparante kleur",
+              "kleur": "ROOD"
+            },
+            "jaar_van_de_getallen": 2026,
+            "bron_van_de_getallen": "voedingsgebieden.csv — de huidige stand zoals de bron die publiceert",
+            "congestie_url": "https://www.liander.nl/grootzakelijk/capaciteit-op-het-net/congestieonderzoeken"
+          },
+          "TERUGLEVERING": {
+            "aanwezig": {
+              "soort": "GEMETEN",
+              "waarde": 98,
+              "eenheid": "MW",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "benodigd": {
+              "soort": "GEMETEN_NUL",
+              "waarde": 0,
+              "eenheid": "MW",
+              "niveau": "VOEDINGSGEBIED",
+              "voorbehoud": "een nul in megawatt kan een afronding zijn: de bron rondt een totaal van minder dan 0,5 MW af naar 0. Lees dit als \"minder dan een halve megawatt\", niet als \"niets\".",
+              "waarom": null
+            },
+            "unieke_verzoeken": {
+              "soort": "GEMETEN",
+              "waarde": 16,
+              "eenheid": "aantal",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "wachtrij": {
+              "soort": "GEMETEN",
+              "waarde": 2.724,
+              "eenheid": "MW",
+              "niveau": "VOEDINGSGEBIED",
+              "waarom": null
+            },
+            "verwachte_oplossing": {
+              "stand": "ONBEKEND",
+              "soort": "ONBEKEND",
+              "jaar": null,
+              "richting": "TERUGLEVERING",
+              "waarom": "de bron geeft voor teruglevering geen jaar waarin de congestie is opgelost (kolom jaartal_opgelost_invoeding is leeg). Gemeten: dat geldt voor 533 van 1.701 rijen bij afname en 914 bij teruglevering."
+            },
+            "aantoonbaar_opgelost": {
+              "opgelost": null,
+              "soort": "ONBEKEND",
+              "waarom": "de bron geeft geen verwacht oplossingsjaar voor deze richting; zonder dat jaar is een oplossing niet aan te tonen, ook niet bij een transparante kleur",
+              "kleur": "TRANSPARANT"
+            },
+            "jaar_van_de_getallen": 2026,
+            "bron_van_de_getallen": "voedingsgebieden.csv — de huidige stand zoals de bron die publiceert",
+            "congestie_url": "https://www.liander.nl/grootzakelijk/capaciteit-op-het-net/congestieonderzoeken"
+          }
+        },
+        "capaciteit_hoogspanning_tennet": {
+          "AFNAME": {
+            "congestiegebied": "Flevopolder, Utrecht en Gelderland",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "aanwezig": {
+              "soort": "GEMETEN",
+              "waarde": 3000,
+              "eenheid": "MW",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "benodigd": {
+              "soort": "GEMETEN",
+              "waarde": 4549,
+              "eenheid": "MW",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "unieke_verzoeken": {
+              "soort": "GEMETEN",
+              "waarde": 18,
+              "eenheid": "aantal",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "wachtrij": {
+              "soort": "GEMETEN",
+              "waarde": 3932,
+              "eenheid": "MW",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "verwachte_oplossing": {
+              "stand": "VERWACHT",
+              "soort": "GEMETEN",
+              "jaar": 2035,
+              "richting": "AFNAME",
+              "verstreken": false,
+              "waarom": "de netbeheerder verwacht dat het knelpunt voor afname in 2035 is opgelost.",
+              "voorbehoud": "De genoemde datum geeft zicht op het verwachte moment waarop er weer transportcapaciteit kan worden aangeboden aan klanten op de wachtlijst. De bron: \"De genoemde datum biedt geen garanties.\" In delen van het gebied kan eerder capaciteit vrijkomen, en er kunnen nieuwe knelpunten ontstaan."
+            },
+            "info_van_de_netbeheerder": "Congestie einddatum kan voor sommige delen in een voedingsgebied afwijken van verwacht moment van laatst benodigde netuitbreiding",
+            "congestie_url": "https://www.tennet.eu/nl/de-elektriciteitsmarkt/congestiemanagement/onderzoeken-naar-congestiemanagement/congestieonderzoek-gelderland",
+            "jaar_van_de_getallen": 2026,
+            "optelbaar_bij_de_rnb_getallen": false,
+            "optelbaar_waarom": "NIET optellen bij de getallen van de regionale netbeheerder. De bron: \"De wachtrij op de TenneT kaartlaag betreft enkel TenneT klanten. … Hier zit geen overlap in.\" Het zijn twee netvlakken met twee verschillende klantengroepen."
+          },
+          "TERUGLEVERING": {
+            "congestiegebied": "Flevopolder, Utrecht en Gelderland",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "aanwezig": {
+              "soort": "GEMETEN",
+              "waarde": 2613,
+              "eenheid": "MW",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "benodigd": {
+              "soort": "GEMETEN",
+              "waarde": 4654,
+              "eenheid": "MW",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "unieke_verzoeken": {
+              "soort": "GEMETEN",
+              "waarde": 15,
+              "eenheid": "aantal",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "wachtrij": {
+              "soort": "GEMETEN",
+              "waarde": 5033,
+              "eenheid": "MW",
+              "niveau": "CONGESTIEGEBIED",
+              "waarom": null
+            },
+            "verwachte_oplossing": {
+              "stand": "VERWACHT",
+              "soort": "GEMETEN",
+              "jaar": 2035,
+              "richting": "TERUGLEVERING",
+              "verstreken": false,
+              "waarom": "de netbeheerder verwacht dat het knelpunt voor teruglevering in 2035 is opgelost.",
+              "voorbehoud": "De genoemde datum geeft zicht op het verwachte moment waarop er weer transportcapaciteit kan worden aangeboden aan klanten op de wachtlijst. De bron: \"De genoemde datum biedt geen garanties.\" In delen van het gebied kan eerder capaciteit vrijkomen, en er kunnen nieuwe knelpunten ontstaan."
+            },
+            "info_van_de_netbeheerder": "Congestie einddatum kan voor sommige delen in een voedingsgebied afwijken van verwacht moment van laatst benodigde netuitbreiding",
+            "congestie_url": "https://www.tennet.eu/nl/de-elektriciteitsmarkt/congestiemanagement/onderzoeken-naar-congestiemanagement/congestieonderzoek-gelderland",
+            "jaar_van_de_getallen": 2026,
+            "optelbaar_bij_de_rnb_getallen": false,
+            "optelbaar_waarom": "NIET optellen bij de getallen van de regionale netbeheerder. De bron: \"De wachtrij op de TenneT kaartlaag betreft enkel TenneT klanten. … Hier zit geen overlap in.\" Het zijn twee netvlakken met twee verschillende klantengroepen."
+          }
+        },
+        "netuitbreidingen": {
+          "aantal": 28,
+          "per_sleutelruimte": {
+            "VOEDINGSGEBIED": 0,
+            "TENNET_CONGESTIEGEBIED": 28
+          },
+          "per_stand": {
+            "GEPLAND": 13,
+            "BEVESTIGD": 14,
+            "IN_UITVOERING": 1
+          },
+          "uitbreidingen": [
+            {
+              "naam": "Lelystad 380 kV verzwaren 380/150 kV netwerk",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "IN_UITVOERING",
+              "stand_waarom": "Realisatie (TenneT) of uitvoeringsfase (RNB): \"In deze fase gaat de 'schop in de grond'.\"",
+              "fase_uit_bron": "inProgress",
+              "opleverjaar": 2030,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2030 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Zutphen-Lochem 150 kV verzwaren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2031,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2031 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Eerbeek 150 kV vervangen station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2036,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2036 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Bilthoven 150 kV realiseren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2036,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2036 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Ulft 150 kV vervangen station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2036,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2036 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Woudhuis-Eerbeek 150 kV realiseren 3e circuit",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2036,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2036 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Dodewaard-Ede 150 kV verzwaren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2036,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2036 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Nijmegen-Dodewaard 150 kV verzwaren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2037,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2037 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Kromme Rijn-Bilthoven 150 kV realiseren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2037,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2037 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Kromme Rijn 150 kV realiseren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2037,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2037 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Langerak-Zutphen 150 kV verzwaren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2038,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2038 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Netversterking Rivierenland 380 kV",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2039,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2039 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Almere Oost 150 kV realiseren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2041,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2041 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Zeewolde-Almere 150 kV realiseren 3e en 4e circuit",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2041,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2041 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Almere 380 kV realiseren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "BEVESTIGD",
+              "stand_waarom": "Basisontwerp (TenneT) of definitie- en ontwerpfase (RNB): \"In deze fase komt men tot een investeringsbesluit.\" Het besluit is genomen; de uitvoering is nog niet begonnen.",
+              "fase_uit_bron": "approved",
+              "opleverjaar": 2041,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2041 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Oudenrijn 150 kV vervangen station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2030,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2030 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Oudenrijn 150 kV vervangen station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2030,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2030 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Zevenaar 150 kV inlussen Nijmegen-Langerak",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2030,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2030 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Lelystad 150 kV verzwaren 380/150 kV netwerk",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2031,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2031 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Amersfoort Noord 150 kV realiseren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2033,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2033 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Dodewaard-Druten 150 kV realiseren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2034,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2034 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Druten-Dodewaard-Zaltbommel-Tiel 150 kV verzwaren verbinding",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2034,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2034 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Utrecht Noord 150 kV realiseren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2035,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2035 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Breukelen Kortrijk 150 kV verzwaren 380/150 kV netwerk",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2035,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2035 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Breukelen Kortrijk 380 kV verzwaren station",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2035,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2035 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Dodewaard 380 kV verzwaren netwerk",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2037,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2037 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Dodewaard 150 kV verzwaren 380/150 kV netwerk",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2037,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2037 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            },
+            {
+              "naam": "Doetinchem 380 kV verzwaren 380/150 kV netwerk",
+              "gebied_id": "Flevopolder, Utrecht en Gelderland",
+              "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+              "stand": "GEPLAND",
+              "stand_waarom": "Studie (TenneT) of initiatiefase (RNB): \"in deze fase voert de netbeheerder een studie uit naar mogelijke oplossingen voor het knelpunt\". Er is nog geen investeringsbesluit.",
+              "fase_uit_bron": "scheduled",
+              "opleverjaar": 2038,
+              "opleverkwartaal": "4",
+              "einddatum_tekst": "2038 - Q4",
+              "verstreken": false,
+              "verstreken_waarom": null,
+              "netbeheerder": "TenneT",
+              "netbeheerder_sleutel": "tennet",
+              "bron_soort": "INVESTERINGSPLAN",
+              "bron_naspeurbaar": true,
+              "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+              "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+              "herkomst": "VASTGESTELD_FEIT"
+            }
+          ],
+          "eerstvolgende": {
+            "naam": "Lelystad 380 kV verzwaren 380/150 kV netwerk",
+            "gebied_id": "Flevopolder, Utrecht en Gelderland",
+            "gebied_sleutelruimte": "TENNET_CONGESTIEGEBIED",
+            "stand": "IN_UITVOERING",
+            "stand_waarom": "Realisatie (TenneT) of uitvoeringsfase (RNB): \"In deze fase gaat de 'schop in de grond'.\"",
+            "fase_uit_bron": "inProgress",
+            "opleverjaar": 2030,
+            "opleverkwartaal": "4",
+            "einddatum_tekst": "2030 - Q4",
+            "verstreken": false,
+            "verstreken_waarom": null,
+            "netbeheerder": "TenneT",
+            "netbeheerder_sleutel": "tennet",
+            "bron_soort": "INVESTERINGSPLAN",
+            "bron_naspeurbaar": true,
+            "bron_waarom": "het project staat in een gepubliceerd investeringsplan en is daar met zijn code terug te vinden. Dat is de hardste verwijzing die deze bron geeft.",
+            "voorbehoud": "De beoogde inbedrijfname is een indicatie en geen garantie; er kunnen geen rechten aan worden ontleend. Eén verzwaring lost niet altijd de volledige congestie op, en een netuitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren.",
+            "herkomst": "VASTGESTELD_FEIT"
+          },
+          "leeg_waarom": null
+        },
+        "veroudering": {
+          "liander": {
+            "soort": "GEMETEN",
+            "dagen": 38,
+            "verouderd": false,
+            "waarom": null
+          },
+          "tennet": {
+            "soort": "GEMETEN",
+            "dagen": 49,
+            "verouderd": false,
+            "waarom": null
+          }
+        },
+        "dekking_netuitbreidingen": {
+          "liander": {
+            "dekking": "ALLEEN_BESTAANDE_KNELPUNTEN",
+            "volledig": false,
+            "waarom": "Liander publiceert op de capaciteitskaart alleen de netuitbreidingen die een BESTAAND knelpunt moeten oplossen. Uitbreidingen voor verwachte toekomstige knelpunten staan er niet in. Een lege lijst betekent hier dus niet dat er niets gepland staat."
+          },
+          "tennet": {
+            "dekking": "BESTAANDE_EN_VERWACHTE_KNELPUNTEN",
+            "volledig": true,
+            "waarom": "deze netbeheerder publiceert zowel de uitbreidingen voor huidige knelpunten als die voor verwachte toekomstige knelpunten. Een lege lijst is hier een betekenisvol leeg resultaat."
+          }
+        },
+        "volledigheid": {
+          "netvlakken": [
+            "MIDDENSPANNING_RNB",
+            "HOOGSPANNING_TENNET"
+          ],
+          "ontbrekende_netvlakken": [],
+          "onbekende_cellen": [],
+          "volledig": true,
+          "waarom": null
+        },
+        "bronversie": "d74d341675eb-a3fa45fd30b5-50299cc4ce37-82f11f5a342d-993ebf417dd5-0c14ffc8f027",
+        "geldt_voor": "GEBIED",
+        "geldt_niet_voor": [
+          "de aansluitwaarde of het gecontracteerde transportvermogen van een individuele aansluiting",
+          "de positie van een aanvraag in de wachtrij of de wachttijd",
+          "een garantie dat teruglevering of extra afname mogelijk is",
+          "de vraag of ú op dit adres capaciteit krijgt — dat kan alleen uw netbeheerder op uw EAN zeggen"
+        ],
+        "niet_opgehaald": []
+      },
+      "opgehaald": "2026-12-07",
+      "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+      "bron_url": "https://capaciteitskaart.netbeheernederland.nl/",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": false,
+        "licentie": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "credit": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+        "voorwaarde": "altijd met de meetdatum en de vernieuwingsdatum van de netbeheerder erbij, altijd met de disclaimer van de bron, nooit op een openbare pagina, en nooit als trainingsdata (robots.txt: ai-train=no).",
+        "bron_url": "https://capaciteitskaart.netbeheernederland.nl/",
+        "per_gebruiksvorm": {
+          "COMMERCIELE_DIENSTAANBIEDING": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "DEZE VORM VRAAGT GEEN TOESTEMMING VAN DE BRONHOUDER, en dat is geen aanname maar het onderscheid A/C uit de kop van dit bestand. Het aanbieden van een analyse is een dienst van Vibe Energy; de voorwaarden van de bron gaan over de GEGEVENS. Een beperking op openbare herpublicatie beperkt dus niet het recht om de dienst aan te bieden.",
+            "voorwaarde": "de knop noemt de DIENST en geen uitkomst: geen cijfer, geen status, geen kleur, en nooit een uitspraak over een individuele aansluiting (§11). En de belofte moet waarmaakbaar zijn — zij rust op KLANTRAPPORT hieronder, niet op deze regel. Valt KLANTRAPPORT weg, dan valt de belofte weg, ook al blijft het aanbieden toegestaan."
+          },
+          "OPVRAGING": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "GEMETEN. robots.txt geeft `User-agent: * / Allow: /`, en /info/algemene-info/ biedt de export zelf aan. Een eigen fetcher onder zijn eigen naam mag dus ophalen.",
+            "voorwaarde": "uitsluitend via /api/download/, read-only, en met een eigen User-Agent. Nooit via de Esri-FeatureServer en nooit onder de naam van een crawler die op Disallow staat."
+          },
+          "INTERNE_VERWERKING": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "GEMETEN, letterlijk: \"Het is mogelijk om een export van de brondata te maken. Zodat u die bijvoorbeeld in uw GIS-systeem kunt gebruiken voor nadere analyse.\"",
+            "voorwaarde": null
+          },
+          "OPSLAG": {
+            "uitkomst": "ONBEVESTIGD",
+            "grond": "NIET GEMETEN. De bron zegt niets over bewaren. Zij verbiedt het niet en zij staat het niet toe; een export aanbieden veronderstelt wel dat het bestand ergens landt.",
+            "voorwaarde": "bewaar alleen wat een rapportage nodig heeft, altijd met de ophaaldatum en de bronversie ernaast, zodat een bewaarde regel nooit als een actuele meting kan lezen."
+          },
+          "HISTORISCHE_MOMENTOPNAME": {
+            "uitkomst": "ONBEVESTIGD",
+            "grond": "NIET GEMETEN. De bron publiceert uitsluitend de huidige stand en belooft niets over eerdere standen. Zij zegt zelfs het omgekeerde: \"De kaart wordt dus niet altijd volledig ge-update.\"",
+            "voorwaarde": "INTERN. Een momentopname dient om te zien DAT de bron is veranderd; zij mag nooit naar buiten als \"de situatie in maand X\", want wij weten niet of de bron toen klopte."
+          },
+          "KLANTRAPPORT": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "ONZE REDENERING op twee gemeten feiten: de bron biedt de export aan voor nadere analyse, en het fase-0-register legt vast dat het dataproduct in de open omgeving staat met restricted: false. Er is GEEN licentieverklaring en GEEN verbod gemeten.",
+            "voorwaarde": "altijd met bronvermelding, met de meetdatum, met de disclaimer van de bron, en altijd als analyse van ons en niet als uitspraak van de netbeheerder."
+          },
+          "COMMERCIELE_HERPUBLICATIE": {
+            "uitkomst": "GEWEIGERD",
+            "grond": "GEEN TOESTEMMING GEMETEN. De export in bulk opnieuw aanbieden is een ander werk dan een analyse erop. Zonder licentie doen wij dat niet.",
+            "voorwaarde": null
+          },
+          "SEO_PAGINA": {
+            "uitkomst": "GEWEIGERD",
+            "grond": "GEEN TOESTEMMING GEMETEN, en een openbare pagina per regio is de dataset in stukken opnieuw uitgeven. Het directiebesluit over de capaciteitskaart verandert dit niet: het besluit gaat over ons voorbehoud, niet over de ontbrekende licentie van de bronhouder.",
+            "voorwaarde": "op een OPENBARE pagina komt geen cijfer, geen kleur, geen status en geen wachtrij uit deze bron. Dat is wat hier geweigerd is. Het verbiedt NIET dat de knop de dienst bij naam noemt: `netcongestieanalyse` is een dienstnaam en geen gegeven, en die vlag staat aan op grond van COMMERCIELE_DIENSTAANBIEDING (het recht om aan te bieden) en KLANTRAPPORT (de leverbaarheid). Het woord `congestiestatus` blijft daarom verboden in een knoptekst en een paginabelofte; zie VERBODEN_BELOFTEN in scripts/seo/conversie.mjs.\n\nGEMETEN OP 30 NOVEMBER 2026 over alle HTML buiten aanvraag/ en uitvoer/. Nul pagina's dragen een legendastring van de bron (\"Transportcapaciteit beschikbaar zonder wachtrij\", \"Tekort aan transportcapaciteit met wachtrij\"), nul dragen een gebiedsnaam uit de bron (\"Rotterdam Centrum\", \"Station Rotterdam Centrum 150 kV\"), en nul van de 423 knopteksten bevat een verboden woord.\n\nWAT ER WEL STAAT, en dat is precies het omgekeerde: op 347 pagina's staat de zin \"Wij kennen <gemeente> daarom geen congestiestatus toe\", en op drie uitlegpagina's staat de definitie \"Netcongestie is een tekort aan transportcapaciteit op het elektriciteitsnet\". Dat is eigen tekst over het onderwerp en geen waarde uit de dataset. Wie hier op het WOORD grept in plaats van op de WAARDE, leest 347 overtredingen die er geen zijn."
+          },
+          "DATAVISUALISATIE": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "volgt KLANTRAPPORT: een grafiek van de getallen is een weergave van onze analyse.",
+            "voorwaarde": "niet publiek, en de legenda draagt dezelfde kleurdefinities als de bron — een eigen kleurschaal over dezelfde codes maakt er een andere bewering van."
+          },
+          "AFGELEIDE_ANALYSE": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "volgt INTERNE_VERWERKING; de bron noemt \"nadere analyse\" met zoveel woorden.",
+            "voorwaarde": "een afgeleide draagt HERKOMST.AFGELEID en nooit VASTGESTELD_FEIT, ook niet wanneer de bron de combinatieregel zelf heeft gepubliceerd."
+          },
+          "AI_TRAINING": {
+            "uitkomst": "GEWEIGERD",
+            "grond": "GEMETEN en uitdrukkelijk: robots.txt draagt `Content-Signal: ai-train=no` met de tekst \"ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790\".",
+            "voorwaarde": null
+          }
+        }
+      },
+      "herkomst": "VASTGESTELD_FEIT",
+      "bronversie": "d74d341675eb-a3fa45fd30b5-50299cc4ce37-82f11f5a342d-993ebf417dd5-0c14ffc8f027",
+      "disclaimer_bron": "De capaciteitskaart is met grote zorg samengesteld. Desondanks kunnen geen garanties worden gegeven voor de volledigheid, juistheid of actualiteit van de informatie op deze kaart. U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.",
+      "afrading_bron": "Het wordt afgeraden om puur op basis van de capaciteitskaart investeringen te doen waarbij extra vermogen nodig is.",
+      "voorbehoud": "De capaciteitskaart geeft gebiedsinformatie per voedingsgebied en per congestiegebied. Zij zegt niets over uw aansluiting: niet over uw aansluitwaarde, niet over uw gecontracteerde transportvermogen, niet over uw plaats in een wachtrij en niet of teruglevering op uw aansluiting mogelijk is. Alleen uw netbeheerder kan dat op uw EAN-nummer zeggen."
+    },
+    "vestigingen": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vestigingen": 25190
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,Value&$top=1000&$count=true",
+      "opgehaald": "2026-10-10",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "bedrijfstakken": {
+      "status": "GEMETEN",
+      "waarde": {
+        "totaal_cbs": 25190,
+        "totaal_secties": 25195,
+        "afronding_verschil": 5,
+        "takken": [
+          {
+            "sbi": "403300",
+            "letter": "M",
+            "naam": "specialistische zakelijke diensten",
+            "vestigingen": 5410,
+            "aandeel_pct": 21.5,
+            "lq": 1.03,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "422400",
+            "letter": "Q",
+            "naam": "gezondheids- en welzijnszorg",
+            "vestigingen": 4565,
+            "aandeel_pct": 18.1,
+            "lq": 1.71,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "354200",
+            "letter": "G",
+            "naam": "handel",
+            "vestigingen": 2755,
+            "aandeel_pct": 10.9,
+            "lq": 0.85,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "419000",
+            "letter": "P",
+            "naam": "onderwijs",
+            "vestigingen": 2000,
+            "aandeel_pct": 7.9,
+            "lq": 1.36,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "428100",
+            "letter": "R",
+            "naam": "cultuur, sport en recreatie",
+            "vestigingen": 1940,
+            "aandeel_pct": 7.7,
+            "lq": 1.38,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "350000",
+            "letter": "F",
+            "naam": "bouwnijverheid",
+            "vestigingen": 1610,
+            "aandeel_pct": 6.4,
+            "lq": 0.61,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "391600",
+            "letter": "J",
+            "naam": "informatie en communicatie",
+            "vestigingen": 1490,
+            "aandeel_pct": 5.9,
+            "lq": 1.13,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "410200",
+            "letter": "N",
+            "naam": "verhuur en overige zakelijke diensten",
+            "vestigingen": 1270,
+            "aandeel_pct": 5,
+            "lq": 0.94,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "435500",
+            "letter": "S",
+            "naam": "overige dienstverlening",
+            "vestigingen": 1220,
+            "aandeel_pct": 4.8,
+            "lq": 0.9,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "389100",
+            "letter": "I",
+            "naam": "horeca",
+            "vestigingen": 925,
+            "aandeel_pct": 3.7,
+            "lq": 1.06,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "307500",
+            "letter": "C",
+            "naam": "industrie",
+            "vestigingen": 590,
+            "aandeel_pct": 2.3,
+            "lq": 0.67,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "396300",
+            "letter": "K",
+            "naam": "financiële dienstverlening",
+            "vestigingen": 485,
+            "aandeel_pct": 1.9,
+            "lq": 0.69,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "383100",
+            "letter": "H",
+            "naam": "vervoer en opslag",
+            "vestigingen": 460,
+            "aandeel_pct": 1.8,
+            "lq": 0.65,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "402000",
+            "letter": "L",
+            "naam": "verhuur en handel van onroerend goed",
+            "vestigingen": 310,
+            "aandeel_pct": 1.2,
+            "lq": 0.73,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "301000",
+            "letter": "A",
+            "naam": "landbouw, bosbouw en visserij",
+            "vestigingen": 65,
+            "aandeel_pct": 0.3,
+            "lq": 0.08,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "348000",
+            "letter": "E",
+            "naam": "waterbedrijven en afvalbeheer",
+            "vestigingen": 50,
+            "aandeel_pct": 0.2,
+            "lq": 1.65,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "417400",
+            "letter": "O",
+            "naam": "openbaar bestuur en overheidsdiensten",
+            "vestigingen": 30,
+            "aandeel_pct": 0.1,
+            "lq": 0.81,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "346600",
+            "letter": "D",
+            "naam": "energievoorziening",
+            "vestigingen": 15,
+            "aandeel_pct": 0.1,
+            "lq": 0.63,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "305700",
+            "letter": "B",
+            "naam": "delfstoffenwinning",
+            "vestigingen": 5,
+            "aandeel_pct": 0,
+            "lq": 0.86,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440000",
+            "letter": "T",
+            "naam": "huishoudens",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440900",
+            "letter": "U",
+            "naam": "extraterritoriale organisaties",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          }
+        ],
+        "periode": "2026JJ00"
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&$top=1000&$skip=0&$count=true",
+      "opgehaald": "2026-10-12",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "_geweigerd": [
+      {
+        "bron": "Capaciteitskaart Netbeheer Nederland",
+        "reden": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "veld": "congestiestatus"
+      },
+      {
+        "bron": "EP-Online",
+        "reden": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+        "veld": "energielabel"
+      }
+    ],
+    "_bronhashes": {
+      "data/geo/gemeenten.json": "8ebd12ccdf81",
+      "data/geo/bron.json": "1a45e674233a",
+      "data/bewijs/netbeheerders.json": "bf0effcd665c",
+      "data/bewijs/projecten-geo.json": "53e501755bec",
+      "data/bewijs/vestigingen.json": "80cdd51c4ec0",
+      "data/bewijs/bedrijfstakken.json": "955de24da2eb",
+      "data/geo/bestuurlijke-gebieden.json": "e50544434670",
+      "scripts/projecten.json": "69c930bd5e1e"
+    },
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "vve",
+      "entiteit": "pand",
+      "collectief": true,
+      "rol": "vve_bestuurder",
+      "panden": [
+        {
+          "pand_id": "0268100000093498",
+          "via": "pand",
+          "eigen_verblijfsobjecten": 1
+        }
+      ],
+      "dak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "panden": [
+          "0268100000093498"
+        ],
+        "dubbel_overgeslagen": 1,
+        "aantal_verblijfsobjecten": 30,
+        "genegeerd": {
+          "zoektreffers": 20,
+          "waarom": "een telling van zoektreffers is geen telling van verblijfsobjecten in een pand. Gemeten op Utrechtseweg 310 Arnhem: 20 treffers, terwijl het gevonden pand één verblijfsobject heeft. De complexvraag wordt uitsluitend op bag:pand beantwoord."
+        },
+        "waarom": "deze rapportage gaat over het pand zelf — de vereniging of het complex — en het dak hoort bij het pand. Er is hier geen eenheid waaraan het dak ten onrechte zou kunnen toevallen."
+      },
+      "oppervlak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "basis": "pand_per_eenheid",
+        "m2": null,
+        "m2_min": 38,
+        "m2_max": 68,
+        "waarom": "de Basisregistratie geeft hier een oppervlakteband per eenheid en geen pandtotaal. Wij tellen die band niet op tot één getal en rekenen het oppervlak van één eenheid niet aan het hele pand toe."
+      },
+      "potentieel": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "waarom": "het dakpotentieel hoort bij het pand waar deze rapportage over gaat.",
+        "panden": [
+          "0268100000093498"
+        ],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": null
+      }
+    },
+    "_generatiedatum": "2026-12-07"
+  },
+  "aanvraag": {
+    "vastgoedtype": "vve",
+    "straat": "Van Beethovenstraat",
+    "huisnummer": "4A-20",
+    "postcode": "6521EN",
+    "plaats": "Nijmegen",
+    "rol": "vve_bestuurder",
+    "synthetisch": true
+  },
+  "gemeten": {
+    "samenvatting": 239.15,
+    "samenvatting#0": 46.86,
+    "samenvatting#1": 45.71,
+    "samenvatting#2": 86.5,
+    "samenvatting#2@0": 9.86,
+    "samenvatting#2@1": 15.06,
+    "samenvatting#2@2": 15.06,
+    "samenvatting#2@3": 14.92,
+    "samenvatting#2@voet": 4.64,
+    "samenvatting#3": 46.71,
+    "dak": 126.28,
+    "dak#0": 46.71,
+    "dak#1": 58.1,
+    "dak#2": 8.1,
+    "kansen": 523.06,
+    "kansen#0": 106.17,
+    "kansen#1": 259.39,
+    "kansen#1@0": 20.25,
+    "kansen#1@1": 9.86,
+    "kansen#1@2": 30.65,
+    "kansen#1@3": 41.04,
+    "kansen#1@4": 35.84,
+    "kansen#1@5": 20.25,
+    "kansen#1@6": 20.25,
+    "kansen#1@7": 35.71,
+    "kansen#1@voet": 18.57,
+    "kansen#2": 88.03,
+    "kansen#2@0": 18.64,
+    "kansen#2@1": 18.64,
+    "kansen#2@2": 18.64,
+    "kansen#2@3": 18.38,
+    "kansen#3": 56.1,
+    "infrastructuur": 285.61,
+    "infrastructuur#0": 165.22,
+    "infrastructuur#0@0": 25.45,
+    "infrastructuur#0@1": 25.45,
+    "infrastructuur#0@2": 25.45,
+    "infrastructuur#0@3": 25.32,
+    "infrastructuur#0@voet": 32.5,
+    "infrastructuur#1": 66.5,
+    "infrastructuur#2": 40.51,
+    "praktijkcases": 78.82,
+    "praktijkcases#0": 65.44,
+    "vervolgstappen": 179.54,
+    "vervolgstappen#0": 72.18,
+    "vervolgstappen#1": 93.99,
+    "vervolgstappen#1@0": 33.4,
+    "vervolgstappen#1@1": 23.56,
+    "vervolgstappen#1@2": 23.3,
+    "_contact": 64.53,
+    "_contact#0": 51.16,
+    "_reproductie": 53.89,
+    "_reproductie#0": 40.51,
+    "_bronnen": 374.16,
+    "_bronnen#0": 223.91,
+    "_bronnen#0@0": 20.25,
+    "_bronnen#0@1": 15.06,
+    "_bronnen#0@2": 9.86,
+    "_bronnen#0@3": 15.06,
+    "_bronnen#0@4": 15.06,
+    "_bronnen#0@5": 18.59,
+    "_bronnen#0@6": 46.45,
+    "_bronnen#0@7": 30.65,
+    "_bronnen#0@8": 15.06,
+    "_bronnen#0@9": 14.92,
+    "_bronnen#1": 136.88,
+    "_bronnen#1@0": 8.5,
+    "_bronnen#1@1": 17.1,
+    "_bronnen#1@2": 13,
+    "_bronnen#1@3": 8.5,
+    "_bronnen#1@4": 13,
+    "_bronnen#1@5": 8.5,
+    "_bronnen#1@6": 8.5,
+    "_bronnen#1@7": 13,
+    "_bronnen#1@8": 8.5,
+    "_bronnen#1@9": 8.24,
+    "_bronnen#1@voet": 9.29,
+    "_grenzen": 78.87,
+    "_grenzen#0": 65.5,
+    "_grenzen#0@0": 18.64,
+    "_grenzen#0@1": 23.56,
+    "_grenzen#0@2": 23.3
+  },
+  "generatiedatum": "2026-12-07"
+}
