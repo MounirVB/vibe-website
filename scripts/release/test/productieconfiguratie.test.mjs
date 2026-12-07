@@ -37,7 +37,7 @@ import { join } from 'node:path';
 import {
   testwaarde, valideer, postenUitOpdracht, dienstenUitOpdracht, testprijzen,
   omgevingUitMomentopname, CONFIGURATIE, CAPACITEIT, VERBODEN_LABELS,
-  blokkadestand, meetBlokkade,
+  blokkadestand, meetBlokkade, terugvalAfgedekt,
 } from '../productieconfiguratie.mjs';
 import { OPDRACHTEN } from '../lib/opdrachtlijsten.mjs';
 
@@ -320,14 +320,88 @@ describe('valideer() benoemt ontbrekende waarden EXACT', () => {
 });
 
 describe('valideer() weigert een stille terugval naar een testconfiguratie', () => {
-  test('CRM_MODUS en MAIL_MODUS niet gezet is een STILLE TERUGVAL, geen ontbrekende waarde alleen', () => {
+  /* ==========================================================================
+     DEZE TOETS IS VAN RICHTING VERANDERD, EN DAT IS DE REPARATIE ZELF
+     --------------------------------------------------------------------------
+     Zij eiste dat een niet-gezette CRM_MODUS als STILLE TERUGVAL werd gemeld.
+     Dat was juist zolang er niets die terugval tegenhield: de adapter kwam in
+     testmodus, de aanvraagroute gaf HTTP 202 en er werd geen lead vastgelegd.
+
+     `api/rapport/productiegrendel.js` houdt die terugval nu tegen — de route
+     SLUIT in productie zodra CRM_MODUS ontbreekt — en dan is de terugval niet
+     meer STIL. Blijven eisen dat hij wordt gemeld, zou eisen dat deze poort
+     rood blijft na haar eigen reparatie.
+
+     WAT ER IN DE PLAATS MOET GELDEN, en wat hieronder wordt getoetst:
+       1 · de melding verdwijnt alleen bij een GEMETEN dekking;
+       2 · een terugval zonder gemeten dekking wordt WÉL gemeld;
+       3 · een niet-meting geldt NOOIT als dekking.
+     Punt 3 is het punt: een `gemeten: false` die als dekking zou gelden, is
+     precies de niet-meting die hier eerder een sonde heeft omgeslagen.
+     ======================================================================== */
+  test('de melding verdwijnt ALLEEN bij een gemeten dekking door de grendel', () => {
     const r = valideer({ omgeving: {} });
     const vars = r.stille_terugval.map((s) => s.variabele);
-    assert.ok(vars.includes('CRM_MODUS'), 'de terugval van de CRM-adapter naar testmodus wordt niet gemeld');
-    assert.ok(vars.includes('MAIL_MODUS'), 'de terugval van de mailadapter naar testmodus wordt niet gemeld');
-    for (const s of r.stille_terugval) {
-      assert.ok(String(s.waar).length > 5, `${s.variabele} zegt niet WAAR de terugval zit`);
-      assert.ok(String(s.waarom).length > 40, `${s.variabele} zegt niet waarom dat erg is`);
+    assert.ok(!vars.includes('CRM_MODUS'),
+      'CRM_MODUS wordt nog als stille terugval gemeld terwijl de grendel haar afdekt');
+    assert.ok(!vars.includes('MAIL_MODUS'));
+
+    /* EN DE DEKKING MOET ECHT GEMETEN ZIJN, niet aangenomen. */
+    for (const naam of ['CRM', 'E-mail', 'Rapportageopslag']) {
+      const post = r.posten.find((p) => p.naam === naam);
+      assert.ok(post, `post ${naam} staat niet in de uitkomst`);
+      assert.equal(post.terugval_is_testconfiguratie, true,
+        `${naam} ontkent nu dat haar terugval een testconfiguratie IS; die terugval bestaat nog in de code`);
+      assert.equal(post.terugval_dekking_gemeten, true, `de dekking van ${naam} is niet GEMETEN`);
+      assert.equal(post.terugval_afgedekt, true, `de terugval van ${naam} is niet afgedekt`);
+      assert.ok(String(post.terugval_dekking_waarom).length > 20,
+        `${naam} zegt niet waarom haar terugval is afgedekt`);
+    }
+  });
+
+  test('een terugval ZONDER gemeten dekking wordt wél gemeld — en een niet-meting dekt niets', () => {
+    /* DIT IS DE UITZETPROEF IN TOETSVORM. Zonder deze toets zou de regel
+       hierboven groen blijven als de grendel zou verdwijnen: wie de dekking
+       niet meet, meldt niets. */
+    for (const kapot of [
+      () => ({ gemeten: true, afgedekt: false, waarom: 'de route blijft open zonder de variabele' }),
+      () => ({ gemeten: false, afgedekt: false, waarom: 'de grendel gaf geen uitspraak' }),
+      /* EEN NIET-METING DIE ZICHZELF AFGEDEKT NOEMT mag nooit dekken. */
+      () => ({ gemeten: false, afgedekt: true, waarom: 'beweert dekking zonder meting' }),
+    ]) {
+      const r = valideer({ omgeving: {}, dekkingsmeting: kapot });
+      const vars = r.stille_terugval.map((s) => s.variabele);
+      for (const naam of ['CRM_MODUS', 'MAIL_MODUS', 'RAPPORT_OPSLAG']) {
+        assert.ok(vars.includes(naam),
+          `zonder gemeten dekking hoort ${naam} als stille terugval terug te komen (${kapot().waarom})`);
+      }
+      for (const s of r.stille_terugval) {
+        assert.ok(String(s.waar).length > 5, `${s.variabele} zegt niet WAAR de terugval zit`);
+        assert.ok(String(s.waarom).length > 40, `${s.variabele} zegt niet waarom dat erg is`);
+      }
+    }
+  });
+
+  test('de dekkingsmeting zelf wordt ONWAAR zodra de grendel de route openlaat', () => {
+    /* DE SONDE MOET KUNNEN OMVALLEN. Een grendel die altijd OPEN geeft, dekt
+       niets af; een grendel die altijd DICHT geeft, zegt niets over een
+       ontbrekende variabele en mag dus ook niet als dekking gelden. */
+    const altijdOpen = () => ({ open: true, gebreken: [] });
+    const altijdDicht = () => ({ open: false, gebreken: [] });
+    for (const variabele of ['CRM_MODUS', 'MAIL_MODUS', 'RAPPORT_OPSLAG']) {
+      const open = terugvalAfgedekt(variabele, { grendel: altijdOpen });
+      assert.equal(open.afgedekt, false, `een altijd-open grendel dekte ${variabele} toch af`);
+
+      const dicht = terugvalAfgedekt(variabele, { grendel: altijdDicht });
+      assert.equal(dicht.afgedekt, false,
+        `een altijd-dichte grendel dekte ${variabele} af zonder haar te noemen`);
+      assert.equal(dicht.gemeten, false, 'een altijd-dichte grendel geeft geen bruikbare meting');
+
+      /* EN DE ECHTE GRENDEL MOET HET WÉL DOEN. Zonder deze helft meet de
+         toets alleen dat nep-grendels falen. */
+      const echt = terugvalAfgedekt(variabele);
+      assert.equal(echt.gemeten, true, `de echte grendel gaf geen meting voor ${variabele}`);
+      assert.equal(echt.afgedekt, true, `de echte grendel dekt ${variabele} niet af`);
     }
   });
 

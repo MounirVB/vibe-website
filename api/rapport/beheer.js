@@ -37,6 +37,11 @@ import { KLASSEVOLGORDE, KLASSELABEL } from '../../scripts/rapport/kansen/assen.
 import * as netbeheerders from '../../scripts/rapport/netbeheerder-intelligence.mjs';
 import { laadTerreinregister, samenvatting as terreinsamenvatting } from '../../scripts/rapport/bedrijventerreinen/index.mjs';
 import { alleStanden, staatAan, weigering } from '../../scripts/vlaggen.mjs';
+/* DE PRODUCTIEGRENDEL WORDT HIER GELEZEN EN NIET NAGEREKEND — dezelfde regel
+   als voor de twee lagen hieronder. De grendel beslist of de aanvraagroute open
+   is; dit scherm maakt die beslissing alleen zichtbaar (§23). */
+import { keurAanvraagroute } from './productiegrendel.js';
+import { OMGEVINGSVARIABELE } from './omgeving.js';
 /* ============================================================================
    DE TWEE LAGEN DIE DE BEVEILIGINGSSTATUS AL METEN — §42
    ----------------------------------------------------------------------------
@@ -474,6 +479,46 @@ export function beveiligingsstatus({
         ? `de data vervalt na ${termijn.termijnen.data.dagen} dagen en de ondertekende verwijzing `
           + 'na dezelfde termijn'
         : termijn.bevindingen.map((b) => `${b.code}: ${b.waarom}`).join(' | ')),
+  });
+
+  /* 9 · DE PRODUCTIEGRENDEL. §23 verbiedt stille terugval naar een
+     testconfiguratie, en deze post is de plek waar die eis ZICHTBAAR wordt —
+     "de fout is zichtbaar in de interne monitoring" is de helft van de eis, en
+     zonder deze regel bestond die helft niet.
+
+     DE VRAAG VAN DEZE POST IS PRECIES AFGEBAKEND, en dat is met opzet: valt
+     DEZE opstelling stil terug op een testconfiguratie waar dat niet mag? In
+     een verklaarde ontwikkel- of testomgeving is testmodus de JUISTE stand, dus
+     dan is het antwoord `true` en niet `null`. Een `null` zou van elke
+     ontwikkeldraai een half gemeten opstelling maken, en dat is precies de
+     onware bevinding die een grootheid onbruikbaar maakt.
+
+     EEN BESLUIT IS GEEN GEBREK. Staat de route dicht doordat een vlag UIT
+     staat, dan is er niets mis ingericht; `aanvraagroute_open` draagt die stand
+     apart, net zoals `publieke_vlaggen` een keuze apart houdt van een storing. */
+  const grendel = keurAanvraagroute({ omgeving });
+  post({
+    sleutel: 'productiegrendel',
+    naam: 'Stille terugval naar een testconfiguratie',
+    stand: grendel.gebreken.length === 0,
+    variabele: OMGEVINGSVARIABELE,
+    blokkeert_uitgifte: false,
+    lijst: grendel.gebreken.map((g) => `${g.soort}:${g.variabele}`),
+    aanvraagroute_open: grendel.open,
+    grendel_geldt: grendel.geldt,
+    besluiten: grendel.besluiten.map((b) => b.vlag),
+    waarom: grendel.gebreken.length
+      ? `de publieke aanvraagroute is GESLOTEN omdat ${grendel.grond}, en deze configuratie is niet `
+        + `volledig: ${grendel.gebreken.map((g) => `${g.variabele} (${g.soort})`).join(', ')}. `
+        + 'Zolang dit zo staat wordt geen enkele aanvraag bevestigd'
+      : (grendel.geldt
+        ? (grendel.open
+          ? `${grendel.grond}, en CRM_MODUS, MAIL_MODUS en RAPPORT_OPSLAG staan alle drie goed; `
+            + 'er is geen stille terugval naar een testconfiguratie'
+          : `${grendel.grond}, de configuratie is in orde, maar de aanvraagroute staat dicht door `
+            + `een BESLUIT: ${grendel.besluiten.map((b) => b.vlag).join(', ')} staat uit`)
+        : `${grendel.grond}. In een niet-productieopstelling is testmodus de juiste stand, dus `
+          + 'hier valt niets stil terug waar dat niet hoort'),
   });
 
   /* 8 · welke geheimen er in deze opstelling staan — ALLEEN DE NAAM. Dit is
