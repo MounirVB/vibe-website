@@ -1,0 +1,197 @@
+{
+  "route": "subsidies/eia",
+  "type": "subsidie",
+  "titel": "EIA: energie-investeringsaftrek | Vibe Energy",
+  "beschrijving": "De EIA is een aftrekpost van 40 procent en geen uitkering. Wat dat fiscaal oplevert hangt af van uw belastingtarief, en dat staat hier niet.",
+  "og_titel": "EIA — de energie-investeringsaftrek, nuchter uitgelegd",
+  "h1": "EIA — energie-investeringsaftrek: een aftrekpost van 40 procent, geen subsidie van 40 procent",
+  "lead": "De energie-investeringsaftrek laat een deel van de investeringskosten van een energiezuinig bedrijfsmiddel van de fiscale winst aftrekken. Dat deel is 40 procent. Dat is geen 40 procent subsidie, en het verschil is groot genoeg om een businesscase te kantelen. Hieronder staat wat de regeling is, waarom die twee niet hetzelfde zijn, en wat van deze regeling niet is gemeten.",
+  "lead_bronnen": [
+    {
+      "naam": "RVO — Energie-investeringsaftrek (EIA)",
+      "url": "https://www.rvo.nl/subsidies-financiering/eia",
+      "datum": "2026-12-05"
+    }
+  ],
+  "data_pagina": "subsidies",
+  "kruimels": [
+    {
+      "naam": "Subsidies",
+      "route": "subsidies"
+    }
+  ],
+  "kruimel_label": "EIA",
+  "gepubliceerd": "2026-12-07",
+  "gewijzigd": "2026-12-07",
+  "direct_antwoord": {
+    "vraag": "Hoeveel levert de EIA op bij een energie-investering?",
+    "antwoord": "De EIA laat 40 procent van de investeringskosten van een energiezuinig bedrijfsmiddel van de fiscale winst aftrekken. Het is een aftrekpost en geen uitkering: wat die 40 procent u oplevert, hangt af van het belastingtarief dat op uw winst van toepassing is: de aftrek wordt vermenigvuldigd met dat tarief, en dat tarief is lager dan honderd procent. Een aftrek van 40 procent levert dus altijd minder op dan 40 procent van de investering. Welk tarief op uw winst geldt, staat niet in het register waarop deze pagina rust, en wij noemen er daarom geen.",
+    "voorbehoud": "Dit antwoord is geen fiscaal advies en noemt geen tarief dat op uw situatie van toepassing is. Het zegt ook niet wat het minimale investeringsbedrag per bedrijfsmiddel is, wat het maximum per kalenderjaar is, binnen welke termijn na het aangaan van de investeringsverplichting u moet aanmelden, of welk jaarbudget de regeling heeft. Die vier gegevens stonden niet op de gelezen pagina.",
+    "bronnen": [
+      {
+        "naam": "RVO — Energie-investeringsaftrek (EIA)",
+        "url": "https://www.rvo.nl/subsidies-financiering/eia",
+        "datum": "2026-12-05"
+      }
+    ]
+  },
+  "secties": [
+    {
+      "soort": "tekst",
+      "kop": "De EIA in cijfers, en wat er niet is gemeten",
+      "alineas": [
+        "<table><tbody><tr><th scope=\"row\">Bestuurslaag</th><td>Rijk. De EIA wordt uitgevoerd door RVO.</td></tr><tr><th scope=\"row\">Soort regeling</th><td>Fiscaal. Een aftrekpost op de fiscale winst, geen uitkering.</td></tr><tr><th scope=\"row\">Aftrekpercentage</th><td>40 procent van de investeringskosten van een energiezuinig bedrijfsmiddel.</td></tr><tr><th scope=\"row\">Loketstand</th><td>Niet gemeten. De EIA kent een aanmeldtermijn per investering en geen aanvraagronde; de gelezen pagina noemt geen openstellingsperiode.</td></tr><tr><th scope=\"row\">Minimum per bedrijfsmiddel</th><td>Niet gemeten — staat niet op de gelezen pagina.</td></tr><tr><th scope=\"row\">Maximum per kalenderjaar</th><td>Niet gemeten — staat niet op de gelezen pagina.</td></tr><tr><th scope=\"row\">Aanmeldtermijn</th><td>Niet gemeten — staat niet op de gelezen pagina.</td></tr><tr><th scope=\"row\">Jaarbudget</th><td>Niet gemeten — staat niet op de gelezen pagina.</td></tr></tbody></table>",
+        "Die vijf keer 'niet gemeten' staan er met opzet in plaats van een plausibel getal. Drie subpaden van de bron zijn geprobeerd om ze alsnog te vinden — de voorwaarden, het aanvragen en het aanvraagproces — en alle drie gaven HTTP 404. De ontbrekende velden zijn dus niet elders binnen dat domein gemeten, en wij vullen ze niet in."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Energie-investeringsaftrek (EIA)",
+          "url": "https://www.rvo.nl/subsidies-financiering/eia",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Waarom 40 procent aftrek geen 40 procent subsidie is",
+      "alineas": [
+        "Een subsidie verlaagt uw investering met een bedrag. Een aftrekpost verlaagt uw fiscale winst met een bedrag, en wat u daarvan terugziet is dat bedrag maal het belastingtarief dat op die winst van toepassing is. Dezelfde 40 procent levert bij een hoger tarief meer op dan bij een lager, en bij een onderneming zonder fiscale winst in dat jaar in beginsel niets op dat moment.",
+        "Dat verschil is geen detail. Wie in een terugverdienmodel 40 procent van de investeringssom aftrekt terwijl de regeling een aftrekpost is, rekent de investering tientallen procenten te gunstig. Het is precies de fout die een businesscase van negatief naar positief lijkt te duwen zonder dat er iets aan de installatie verandert.",
+        "Wat de EIA bij u oplevert, is dus een vraag voor uw fiscalist en niet voor een energiepagina. Wat wij wel kunnen uitrekenen, is de kant ervóór: welke installatie op uw aansluiting past en wat die aan netkosten en inkoop scheelt. Pas als die kant staat, is er iets om een fiscaal voordeel op te zetten."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Energie-investeringsaftrek (EIA)",
+          "url": "https://www.rvo.nl/subsidies-financiering/eia",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Welke investeringen hierbij in beeld komen",
+      "alineas": [
+        "De EIA gaat over energiezuinige bedrijfsmiddelen. Welke middelen dat zijn, staat op de energielijst van de uitvoerende dienst; die lijst is voor deze pagina niet gelezen en wordt hier dus niet samengevat.",
+        "De investeringen waar wij aan rekenen, liggen in drie richtingen: opwek met <a href=\"/systeem-zonnepanelen\">zonnepanelen</a>, opslag met een <a href=\"/systeem-energieopslag\">batterij of energieopslagsysteem</a>, en sturing met een <a href=\"/kennis/ems-energiemanagementsysteem\">energiemanagementsysteem</a>. Welke daarvan bij u iets oplevert, hangt af van uw kwartiersprofiel en van wat uw aansluiting aankan — zie <a href=\"/kennis/transportvermogen-versus-aansluitwaarde\">de drie grenzen op één aansluiting</a>.",
+        "Draagt uw plan laadinfrastructuur, dan is er een regeling die daar specifiek op zit en die wél met bedragen en datums is gemeten: <a href=\"/subsidies/sprila\">SPRILA</a>."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat hier niet staat",
+      "alineas": [
+        "Geen tarief, geen rekenvoorbeeld met uw winst en geen fiscaal advies. Het belastingtarief dat op uw winst van toepassing is, staat niet in het regelingenregister dat deze pagina leest.",
+        "Geen energielijst. Of een specifiek bedrijfsmiddel in aanmerking komt, staat op de lijst van de uitvoerende dienst en niet hier.",
+        "Geen aanmeldtermijn en geen bedragen per eenheid. De vier velden uit de tabel hierboven die 'niet gemeten' heten, zijn geprobeerd en niet gevonden; drie subpaden van de bron gaven HTTP 404."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — Energie-investeringsaftrek (EIA)",
+          "url": "https://www.rvo.nl/subsidies-financiering/eia",
+          "datum": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "faq_kop": "Vragen over de EIA",
+  "faq": [
+    {
+      "vraag": "Is de EIA een subsidie?",
+      "antwoord": "Nee. Het is een fiscale aftrekpost: een deel van de investeringskosten van een energiezuinig bedrijfsmiddel mag van de fiscale winst worden afgetrokken. Er wordt geen bedrag uitgekeerd."
+    },
+    {
+      "vraag": "Hoeveel mag ik aftrekken?",
+      "antwoord": "40 procent van de investeringskosten van een energiezuinig bedrijfsmiddel. Wat dat netto oplevert, hangt af van het belastingtarief op uw winst; dat tarief staat niet in het register waarop deze pagina rust."
+    },
+    {
+      "vraag": "Wat is de aanvraagtermijn?",
+      "antwoord": "Niet gemeten. De EIA kent een aanmeldtermijn per investering en geen aanvraagronde, maar die termijn stond niet op de pagina die op 5 december 2026 is gelezen. Drie subpaden die hem mogelijk droegen gaven HTTP 404."
+    },
+    {
+      "vraag": "Kan ik de EIA met een andere regeling combineren?",
+      "antwoord": "Dat is niet gemeten en staat hier dus niet. Of twee regelingen op dezelfde investering mogen, hangt af van de voorwaarden van beide; wij noemen geen combinatie die wij niet in de bron hebben gelezen."
+    }
+  ],
+  "faq_bronnen": [
+    {
+      "naam": "RVO — Energie-investeringsaftrek (EIA)",
+      "url": "https://www.rvo.nl/subsidies-financiering/eia",
+      "datum": "2026-12-05"
+    }
+  ],
+  "verwant": [
+    {
+      "kop": "Verder over subsidies en financiering",
+      "items": [
+        {
+          "route": "subsidies",
+          "naam": "Alle regelingen"
+        },
+        {
+          "route": "subsidies/sprila",
+          "naam": "SPRILA — laadinfra en batterijen"
+        },
+        {
+          "route": "kennis/subsidiemechanismen",
+          "naam": "Hoe een subsidieregeling werkt"
+        }
+      ]
+    },
+    {
+      "kop": "Waar het rendement vandaan komt",
+      "items": [
+        {
+          "route": "kennis/businesscase-batterij",
+          "naam": "Businesscase batterij"
+        },
+        {
+          "route": "kennis/terugleverbeperking",
+          "naam": "Terugleverbeperking"
+        },
+        {
+          "route": "energieadvies",
+          "naam": "Energieadvies"
+        }
+      ]
+    }
+  ],
+  "conversie": {
+    "kop": "Wat levert uw investering op vóór de fiscale kant?",
+    "tekst": "Wij rekenen door welke installatie op uw aansluiting past en wat die aan netkosten en inkoop scheelt. Dat is de basis waar een aftrekpost op komt; zonder die basis is de EIA een percentage over niets.",
+    "primair": {
+      "route": "energieadvies",
+      "label": "Vraag een energieadvies aan",
+      "query": {
+        "van": "subsidies/eia",
+        "rapportagetype": "subsidieverkenning",
+        "p": "subsidie",
+        "intentie": "EIA energie-investeringsaftrek",
+        "paginatype": "subsidie"
+      }
+    },
+    "secundair": {
+      "route": "subsidies",
+      "label": "Alle regelingen"
+    }
+  },
+  "claims": [
+    {
+      "tekst": "De EIA laat 40 procent van de investeringskosten van een energiezuinig bedrijfsmiddel van de fiscale winst aftrekken.",
+      "bron": "RVO — Energie-investeringsaftrek (EIA)",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/eia",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "De EIA is een fiscale regeling: een aftrekpost op de fiscale winst en geen uitkering, waarvan het voordeel afhangt van het belastingtarief dat op die winst van toepassing is.",
+      "bron": "RVO — Energie-investeringsaftrek (EIA)",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/eia",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Drie subpaden van de EIA-bron zijn op 5 december 2026 geprobeerd en gaven HTTP 404: de voorwaarden, het aanvragen en het aanvraagproces.",
+      "bron": "RVO — Energie-investeringsaftrek (EIA)",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/eia",
+      "bron_datum": "2026-12-05"
+    }
+  ]
+}

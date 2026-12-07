@@ -277,6 +277,14 @@
         {
           "route": "subsidies/sprila",
           "naam": "SPRILA"
+        },
+        {
+          "route": "subsidies/flex-e",
+          "naam": "Flex-e — flexibiliteitsmaatregelen"
+        },
+        {
+          "route": "subsidies/eia",
+          "naam": "EIA — energie-investeringsaftrek"
         }
       ]
     },

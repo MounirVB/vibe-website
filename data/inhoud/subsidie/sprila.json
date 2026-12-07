@@ -6,6 +6,13 @@
   "og_titel": "SPRILA: subsidie voor laadinfra en batterijen",
   "h1": "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen",
   "lead": "SPRILA is de rijksregeling voor private laadinfrastructuur en stationaire batterijen bij bedrijven. Het loket staat open tot 18 december 2026 12:00 uur. Het totaalbudget is 122,5 miljoen euro, en op 20 november 2026 waren twee van de drie categorieen al overtekend. Hieronder staat wat daarover is gelezen, en wat er niet in de bron staat.",
+  "lead_bronnen": [
+    {
+      "naam": "RVO — SPRILA aanschaf",
+      "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "datum": "2026-12-05"
+    }
+  ],
   "data_pagina": "subsidies",
   "kruimels": [
     {
@@ -19,7 +26,14 @@
   "direct_antwoord": {
     "vraag": "Wat is SPRILA en tot wanneer kan een bedrijf aanvragen?",
     "antwoord": "SPRILA is de Subsidieregeling private laadinfrastructuur, een rijksregeling voor laadinfrastructuur en stationaire batterijen op eigen terrein. Het loket is geopend op 20 januari 2026 om 09:00 uur en sluit op 18 december 2026 om 12:00 uur. Het totaalbudget is 122,5 miljoen euro. Aanvragen kan iedere partij die economische activiteiten uitvoert; overheidsinstellingen zijn uitgesloten. Op 20 november 2026 waren twee van de drie categorieen overtekend: laadinfrastructuur met 2.263.602 euro en stationaire batterijen met 817.810 euro boven hun budget.",
-    "voorbehoud": "Dit antwoord zegt niet of een aanvraag wordt toegekend. Dat beslist de uitvoerende dienst op de volledige aanvraag en binnen het budget van dat moment. Het zegt ook niet hoeveel van de overtekende aanvragen uiteindelijk geld krijgt, en niet of de ronde die RVO eind januari 2027 verwacht dezelfde bedragen draagt."
+    "voorbehoud": "Dit antwoord zegt niet of een aanvraag wordt toegekend. Dat beslist de uitvoerende dienst op de volledige aanvraag en binnen het budget van dat moment. Het zegt ook niet hoeveel van de overtekende aanvragen uiteindelijk geld krijgt, en niet of de ronde die RVO eind januari 2027 verwacht dezelfde bedragen draagt.",
+    "bronnen": [
+      {
+        "naam": "RVO — SPRILA aanschaf",
+        "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+        "datum": "2026-12-05"
+      }
+    ]
   },
   "secties": [
     {
@@ -94,6 +108,13 @@
     {
       "vraag": "Komt er een nieuwe ronde?",
       "antwoord": "RVO verwacht een ronde eind januari 2027. Of die dezelfde budgetten, bedragen en categorieen draagt, staat niet in de bron die wij op 5 december 2026 hebben gelezen."
+    }
+  ],
+  "faq_bronnen": [
+    {
+      "naam": "RVO — SPRILA aanschaf",
+      "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "datum": "2026-12-05"
     }
   ],
   "verwant": [

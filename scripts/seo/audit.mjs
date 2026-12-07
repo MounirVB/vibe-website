@@ -1130,10 +1130,32 @@ poort('10 Ongedekte en verboden claims', true, () => {
      bronveld voor de opening, het directe antwoord en de FAQ — een
      renderwijziging, niet een inhoudelijke.
 
-     DE RATEL BLIJFT EEN RATEL. Omlaag mag altijd; dit is de enige stap omhoog
+     DE RATEL BLIJFT EEN RATEL. Omlaag mag altijd; dit was de enige stap omhoog
      en zij staat hier met haar oorzaak, zodat de volgende lezer niet hoeft te
-     raden welke pagina erbij kwam. */
-  const RATEL_NATIONAAL_ZONDER_BRON = 55;
+     raden welke pagina erbij kwam.
+
+     ──── EN DIE STAP OMHOOG IS DEZELFDE DAG TERUGGEDRAAID: 55 -> 54 ─────────
+     Het afbouwpad dat hierboven als "een renderwijziging, niet een
+     inhoudelijke" wordt genoemd, is op 7 december 2026 gebouwd. Drie plekken
+     konden hun bron niet tonen, en alle drie kunnen het nu:
+
+       · de opening — `lead_bronnen` in het inhoudsbestand gaat als
+         `bronregel()` in `naLead`, precies zoals genereer.mjs dat op de
+         gemeentepagina's al deed;
+       · het directe antwoord — `directAntwoord()` had de parameter `bronnen`
+         vanaf zijn eerste versie; de generator gaf hem alleen nooit door;
+       · de FAQ — `faqSectie()` kreeg dezelfde parameter.
+     En de canvasband erbij, die de `beschrijving` hergebruikt en daarmee op
+     een datagestuurde pagina dezelfde cijfers draagt.
+
+     GEMETEN GEVOLG, met dezelfde methode als de stand hierboven: DRIE nieuwe
+     subsidiepagina's zijn erbij gekomen (sprila, flex-e, eia) en de teller
+     staat op 54 in plaats van 57. Netto één LAGER dan vóór deze pagina's,
+     want /subsidies/sprila droeg haar cijfers eerst wél ongedekt. De ratel
+     gaat daarom terug naar 54: dat is de stand van de pagina's die het
+     afbouwpad nog niet gebruiken, en elke pagina die het wél gebruikt hoort
+     er niet meer bij te staan. */
+  const RATEL_NATIONAAL_ZONDER_BRON = 54;
   const nationaalZonderBron = [];
 
   for (const r of indexRoutes) {

@@ -64,6 +64,22 @@ export const PUBLIEKE_MAPPEN = [
   'regios',       // 15 regiopagina's
   'sectoren',     // 11 sectorpagina's
   'toepassingen', // 10 toepassingspagina's
+  /* `subsidies` DRAAGT ÉÉN HTML IN DE WORTEL EN NU OOK EEN MAP. De hub
+     /subsidies is altijd subsidies.html in de wortel geweest en viel daarmee
+     onder de extensieregel; op 7 december 2026 kwamen er drie pagina's per
+     regeling bij — subsidies/sprila, subsidies/flex-e en subsidies/eia — en
+     dan is er een MAP, en een map vraagt hier een besluit.
+     Het besluit is PUBLIEK, en om dezelfde reden als `kennis` en
+     `toepassingen`: het zijn gegenereerde publieke pagina's met een canonical,
+     een INDEX-regel in data/seo/routes.json en een plek in
+     sitemap-nationaal.xml. Zij dragen uitsluitend wat RVO publiceert, met
+     bron-URL en brondatum erbij; de bedragen per eenheid uit de interne
+     prijsconfiguratie staan er met zoveel woorden NIET in.
+     De poort noemde dit zelf: "ONGEDEKT subsidies/ <- voeg toe aan
+     INTERNE_WORTELPADEN". Dat de poort de interne lijst voorstelt en niet de
+     publieke is de veilige standaard — hij kan niet weten wat een nieuwe map
+     is — en daarom hoort het besluit hier met zijn grond te staan. */
+  'subsidies',    // de pagina's per subsidieregeling
   'vibe',         // vibe.css en chrome.js: de huisstijllaag
 ];
 

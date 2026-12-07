@@ -11053,6 +11053,39 @@
       "aangesloten_bij_meting": true
     },
     {
+      "url": "/subsidies/eia",
+      "bestand": "subsidies/eia.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Gemeten met `git cat-file -e 1fcc9b1:subsidies/eia.html`, dat antwoordt: \"exists on disk, but not in '1fcc9b1'\". Haar oorspronkelijke knoppenlijst is daarom leeg en niet onbekend. Zij is op 7 december 2026 gegenereerd uit data/inhoud/subsidie/eia.json en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou hier een onwaar label zijn."
+    },
+    {
+      "url": "/subsidies/flex-e",
+      "bestand": "subsidies/flex-e.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Gemeten met `git cat-file -e 1fcc9b1:subsidies/flex-e.html`, dat antwoordt: \"exists on disk, but not in '1fcc9b1'\". Haar oorspronkelijke knoppenlijst is daarom leeg en niet onbekend. Zij is op 7 december 2026 gegenereerd uit data/inhoud/subsidie/flex-e.json en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou hier een onwaar label zijn."
+    },
+    {
+      "url": "/subsidies/sprila",
+      "bestand": "subsidies/sprila.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Gemeten met `git cat-file -e 1fcc9b1:subsidies/sprila.html`, dat antwoordt: \"exists on disk, but not in '1fcc9b1'\". Haar oorspronkelijke knoppenlijst is daarom leeg en niet onbekend. Zij is op 7 december 2026 gegenereerd uit data/inhoud/subsidie/sprila.json en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou hier een onwaar label zijn: die grond eist dat de pagina geen data-conversie draagt. Toegevoegd omdat _regel bijkomende pagina's toestaat en wijzigingen aan bestaande regels verbiedt.",
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true
+    },
+    {
       "url": "/systeem-ems",
       "bestand": "systeem-ems.html",
       "herkomst": "GIT_BOOM",
@@ -11492,17 +11525,6 @@
       "heeft_formulier_oorspronkelijk": false,
       "doorverwijzing_oorspronkelijk": "/over-ons",
       "aangesloten_bij_meting": false
-    },
-    {
-      "url": "/subsidies/sprila",
-      "bestand": "subsidies/sprila.html",
-      "herkomst": "NA_DE_NULMETING",
-      "volledig": true,
-      "cta_oorspronkelijk": [],
-      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Gemeten met `git cat-file -e 1fcc9b1:subsidies/sprila.html`, dat antwoordt: \"exists on disk, but not in '1fcc9b1'\". Haar oorspronkelijke knoppenlijst is daarom leeg en niet onbekend. Zij is op 7 december 2026 gegenereerd uit data/inhoud/subsidie/sprila.json en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou hier een onwaar label zijn: die grond eist dat de pagina geen data-conversie draagt. Toegevoegd omdat _regel bijkomende pagina's toestaat en wijzigingen aan bestaande regels verbiedt.",
-      "heeft_formulier_oorspronkelijk": false,
-      "doorverwijzing_oorspronkelijk": null,
-      "aangesloten_bij_meting": true
     }
   ]
 }

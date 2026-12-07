@@ -17,9 +17,10 @@ zodat er nooit twee mensen of processen in dezelfde pagina zitten.
 | `og_titel` | ja | zonder merkstaart, max 60 tekens |
 | `h1` | ja | één H1, mag afwijken van de titel, geen merknaam |
 | `lead` | ja | 1–3 zinnen, 180–400 tekens |
+| `lead_bronnen` | nee | `[{naam, url, datum}]`. Rendert als zichtbare bronregel direct onder de lead. **Zet dit zodra de lead een cijfer draagt**: poort 10 van `scripts/seo/audit.mjs` telt een sectie met een cijfer zonder zichtbare bronregel, en de lead valt daaronder |
 | `kruimels` | ja | `[{naam, route}]` zonder Home en zonder de pagina zelf |
 | `kruimel_label` | ja | korte naam van deze pagina in het kruimelpad |
-| `direct_antwoord` | ja | `{vraag, antwoord, voorbehoud}` — zie hieronder |
+| `direct_antwoord` | ja | `{vraag, antwoord, voorbehoud, bronnen?}` — zie hieronder. `bronnen` heeft dezelfde vorm als `lead_bronnen` en hoort erin zodra het antwoord een cijfer noemt: dit is de alinea die een antwoordmachine letterlijk overneemt, dus het getal mag niet los van zijn herkomst reizen |
 | `secties` | ja | minstens 3 |
 | `faq` | nee | `[{vraag, antwoord}]`, alleen als de vragen ook zichtbaar op de pagina staan |
 | `verwant` | ja | `[{kop, items:[{route, naam}]}]` |

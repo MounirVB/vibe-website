@@ -5,7 +5,7 @@
   "UITGEZONDERD": 25,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
-  "AANGESLOTEN": 399,
+  "AANGESLOTEN": 401,
   "ONGEWIJZIGD": 2
  },
  "campagne": null,
@@ -4681,6 +4681,28 @@
    "tekst": "Vraag de subsidieverkenning aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/subsidies/eia",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "subsidieverkenning",
+   "aan": true,
+   "van": "/energieadvies?van=subsidies%2Feia&amp;rapportagetype=subsidieverkenning&amp;p=subsidie&amp;intentie=EIA%20energie-investeringsaftrek&amp;paginatype=subsidie",
+   "naar": "/aanvraag?van=subsidies%2Feia&p=oplossingadvies&intentie=EIA%3A%20energie-investeringsaftrek&paginatype=kennis&rapportagetype=subsidieverkenning",
+   "tekst": "Vraag de subsidieverkenning aan",
+   "primaire_knoppen": 1,
+   "aangesloten_knoppen": 1
+  },
+  {
+   "url": "/subsidies/flex-e",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "subsidieverkenning",
+   "aan": true,
+   "van": "/energieadvies?van=subsidies%2Fflex-e&amp;rapportagetype=subsidieverkenning&amp;p=subsidie&amp;intentie=Flex-e%20flexibiliteitsmaatregelen&amp;paginatype=subsidie",
+   "naar": "/aanvraag?van=subsidies%2Fflex-e&p=oplossingadvies&intentie=Flex-e%3A%20subsidie%20flexibiliteit&paginatype=kennis&product=flexibiliteit&rapportagetype=subsidieverkenning",
+   "tekst": "Vraag de subsidieverkenning aan",
+   "primaire_knoppen": 1,
+   "aangesloten_knoppen": 1
   },
   {
    "url": "/subsidies/sprila",

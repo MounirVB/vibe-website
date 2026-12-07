@@ -387,7 +387,16 @@ ${fasen
     Dit is het enige sectietype dat een pagina een visuele gebeurtenis geeft
     die niet de slotband is — KP-04 vraagt om minstens twee moduswissels en
     een gegenereerde pagina had er nul. */
-export function canvasband({ id, img, kop, tekst, voet = '', verhouding = '21x9', variant = 've-sec--lg ve-sec--dark' }) {
+/* `bronnen` IS EEN EIGEN PARAMETER EN GEEN TEKST IN `voet`, en dat is geen
+   smaak: `voet` gaat door `esc()`, dus de `<a>` van een bronregel zou daar als
+   letterlijke tekens op de pagina belanden. De canvasband draagt de
+   `beschrijving` van het inhoudsbestand, en die beschrijving draagt op een
+   datagestuurde pagina juist de cijfers — loketdata, budget, percentages.
+   Zonder deze parameter is dat een sectie met een cijfer zonder zichtbare
+   bronregel, en dat is precies wat poort 10 van audit.mjs telt. Gemeten op
+   7 december 2026: de canvasband was op alle drie de nieuwe subsidiepagina's
+   een treffer van die poort. */
+export function canvasband({ id, img, kop, tekst, voet = '', bronnen = null, verhouding = '21x9', variant = 've-sec--lg ve-sec--dark' }) {
   if (!img) return '';
   /* Zonder kop en tekst is dit een kale beeldbreuk: alleen het beeld in de
      canvaslijst, met het onderschrift eronder. Dat is de vorm voor pagina's
@@ -420,7 +429,11 @@ export function canvasband({ id, img, kop, tekst, voet = '', verhouding = '21x9'
           <div class="ve-media ve-media--${verhouding}" style="border-radius:0;box-shadow:none">
           ${img}${overlay}
           </div>
-        </div>${voet ? `\n        <p class="ve-canvas__voet">${esc(voet)}</p>` : ''}
+        </div>${voet ? `\n        <p class="ve-canvas__voet">${esc(voet)}</p>` : ''}${
+    bronnen && bronnen.length
+      ? `\n        <div class="ve-canvas__voet">${bronregel(bronnen)}</div>`
+      : ''
+  }
       </div>
     </div>
   </section>`;
@@ -921,7 +934,13 @@ ${rijen.map(([t, w]) => `          <dt class="ve-small">${t}</dt>\n          <dd
 }
 
 /** Zichtbare FAQ. De JSON-LD mag alleen deze vragen bevatten. */
-export function faqSectie({ kop, vragen }) {
+/* `bronnen` HOORT HIER OM DE DERDE PLEK VAN HET AFBOUWPAD TE DEKKEN.
+   Poort 10 van audit.mjs noemt in zijn eigen faalboodschap waar de bronregel
+   ontbreekt: "een bronveld voor de opening, het directe antwoord en de FAQ".
+   Een FAQ-antwoord draagt vaak precies het getal dat de lezer zocht — een
+   loketdatum, een percentage, een maximum — en een antwoordmachine neemt zo'n
+   antwoord los van de pagina over. Dan hoort de bron mee. */
+export function faqSectie({ kop, vragen, bronnen = null }) {
   return `  <section class="ve-sec ve-sec--lg" id="vragen">
     <div class="ve-wrap">
       <div class="ve-head">
@@ -936,7 +955,11 @@ ${vragen
         </details>`
   )
   .join('\n')}
-      </div>
+      </div>${
+    bronnen && bronnen.length
+      ? `\n      <div style="margin-top:var(--ve-s-lg)">${bronregel(bronnen)}</div>`
+      : ''
+  }
     </div>
   </section>`;
 }

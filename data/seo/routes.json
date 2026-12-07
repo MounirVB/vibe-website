@@ -1,20 +1,20 @@
 {
   "_toelichting": "Gegenereerd door scripts/seo/bouw-routes.mjs. Niet met de hand bijwerken. PENDING betekent: geen bestand, geen sitemapregel, geen canonical, geen interne link.",
   "_gegenereerd": "2026-12-07",
-  "_routeset": "90850234b945c409",
+  "_routeset": "86a94441e6f0ecd4",
   "_datum_regel": "Release 3.1: _gegenereerd is NIET de wandklok. Hij schuift alleen op als _routeset verandert, en dat is een hash over elke route met zijn staat. Dezelfde routeset geeft dus altijd hetzelfde bestand, ook over maanden heen. Zie de toelichting onderaan bouw-routes.mjs.",
   "samenvatting": {
-    "totaal_kandidaten": 4707,
-    "index": 437,
+    "totaal_kandidaten": 4709,
+    "index": 439,
     "pending": 4253,
     "noindex": 17,
     "nationaal": {
-      "totaal": 104,
-      "index": 87,
+      "totaal": 106,
+      "index": 89,
       "pending": 0,
       "noindex": 17,
       "bestaand": 51,
-      "nieuw_index": 53
+      "nieuw_index": 55
     },
     "regio": {
       "totaal": 4603,
@@ -53371,6 +53371,24 @@
       "reden": "Inhoudsbestand aanwezig; de inhoudspoorten worden door scripts/seo/audit.mjs afgedwongen.",
       "bezit": "subsidies en regelingen",
       "prioriteit": 1,
+      "bestaand": false
+    },
+    {
+      "route": "subsidies/eia",
+      "soort": "nationaal",
+      "subsoort": "subsidie",
+      "staat": "INDEX",
+      "reden": "Regeling geverifieerd: elke claim draagt een bron-URL en een brondatum.",
+      "bezit": "EIA — energie-investeringsaftrek: een aftrekpost van 40 procent, geen subsidie van 40 procent",
+      "bestaand": false
+    },
+    {
+      "route": "subsidies/flex-e",
+      "soort": "nationaal",
+      "subsoort": "subsidie",
+      "staat": "INDEX",
+      "reden": "Regeling geverifieerd: elke claim draagt een bron-URL en een brondatum.",
+      "bezit": "Flex-e — subsidie voor flexibiliteitsmaatregelen, en waar die regeling nu staat",
       "bestaand": false
     },
     {

@@ -47,10 +47,10 @@
    WAT 'MINSTENS DERTIG' IN PSEO-02 BETEKENT: EEN OPEN KEUZE, NIET AAN DEZE
    MODULE. De backlogregel heet 'Lokale pilot met minstens dertig
    kandidaatpaginas' (docs/autonoom/backlog.mjs, status TODO). Gemeten uitkomst
-   van dit script op 2026-12-07: 91 kandidaten beoordeeld, 10 door alle acht
+   van dit script op 2026-12-07: 91 kandidaten beoordeeld, 8 door alle acht
    poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 91 ≥ 30, en
    `test/besluit.test.mjs` houdt die ondergrens vast. Onder de lezing 'dertig
-   PAGINA'S die door alle poorten komen' niet: 10 < 30. Dit script kiest niet
+   PAGINA'S die door alle poorten komen' niet: 8 < 30. Dit script kiest niet
    tussen die twee lezingen en verlaagt geen drempel om aan een getal te komen —
    dat zou precies de engine opleveren die pagina's maakt omdat het kan. Beide
    getallen staan in de uitvoer, zodat de keuze zichtbaar bij een mens ligt.
@@ -91,8 +91,8 @@
    `registerplafond()` in entiteiten.mjs rekent dat per rij uit en de uitvoer
    van dit script noemt de rijen zonder familie bij naam. Op 5 december 2026 is
    er één bijgekomen — `subsidieregeling`, op data/subsidies/regelingen.json —
-   en die bracht de telling van 8 naar 11. Op 7 december 2026 staat zij op 10,
-   doordat één van die elf — /subsidies/sprila — werkelijk is gepubliceerd en
+   en die bracht de telling van 8 naar 11. Op 7 december 2026 staat zij op 8,
+   doordat drie van die elf — sprila, flex-e en eia — werkelijk zijn gepubliceerd en
    P3_KANNIBALISATIE haar eigen kandidaat sindsdien met URL_BESTAAT weigert;
    zie het blok bij `BATCHSTAND` hieronder, want een daling die een VERVULDE
    kans betekent leest anders dan een daling door een defect.
@@ -139,7 +139,7 @@ export const WORTEL = join(HIER, '..', '..', '..');
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
   kandidaten: 91,
-  door_alle_poorten: 10,
+  door_alle_poorten: 8,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -214,14 +214,27 @@ export const BATCHSTAND = Object.freeze({
      kijken of de weigering URL_BESTAAT heet — dan is de kans vervuld en niet
      verloren. Zakt het om een andere reden, dan is er wél iets kapot.
 
-     `alle_twaalf_publicatiegereed` gaat 9 -> 8 en dat volgt uit hetzelfde
-     feit: /subsidies/sprila ZAT bij de negen die alle twaalf §24-controles
-     haalden. Hier stond eerst dat zij er niet bij zat; dat was een aanname en
-     de toets weerlegde hem met 8 !== 9. De overige tien kandidaten zijn
-     ongemoeid, dus de daling is precies die ene vervulde kans en niets
-     anders. */
+     ──── 10 -> 8, DEZELFDE DAG — DE TWEEDE EN DERDE VERVULDE KANS ──────────
+     /subsidies/flex-e en /subsidies/eia zijn óók gepubliceerd, uit
+     data/inhoud/subsidie/. Beide waren goedgekeurde kandidaten, en
+     P3_KANNIBALISATIE weigert ze nu met URL_BESTAAT, net als sprila. Drie van
+     de oorspronkelijke elf kansen zijn daarmee benut, en 8 is wat er van die
+     elf resteert. De acht die overblijven staan bij naam in de uitvoer van
+     dit script: netbeheerders/enexis, twee transportvormen en vijf
+     verplichtingen. Elk daarvan vraagt zijn eigen redactionele
+     inhoudsbestand; de poorten keuren ze goed, maar zij schrijven de tekst
+     niet.
+
+     `alle_twaalf_publicatiegereed` gaat 9 -> 8 -> 7. Eerst omdat
+     /subsidies/sprila bij de negen zat die alle twaalf §24-controles haalden
+     (hier stond eerst dat zij er niet bij zat; dat was een aanname en de
+     toets weerlegde hem met 8 !== 9), en daarna omdat één van flex-e en eia
+     er ook bij zat. Die twee brachten de batch van 10 naar 8 en de
+     twaalf-controlestand van 8 naar 7, dus precies één van beide haalde alle
+     twaalf. De daling is in alle drie de stappen een VERVULDE kans en geen
+     defect; de weigering heet URL_BESTAAT. */
   alle_twaalf_pilot: 0,
-  alle_twaalf_publicatiegereed: 8,
+  alle_twaalf_publicatiegereed: 7,
   gemeten_op: '2026-12-07',
 });
 
@@ -339,7 +352,7 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1472,
-  door_alle_poorten: 10,
+  door_alle_poorten: 8,
   eerste_weigering_p1: 1407,
   per_familie: Object.freeze({
     netbeheerder: 7,
