@@ -634,6 +634,27 @@ if (IS_HOOFDMODULE) {
     if (process.argv.includes('--schrijf')) {
       const m = leesMomentopname();
       if (!m.ok) { console.error(`NIET GESCHREVEN: ${m.waarom}`); process.exit(1); }
+      /* ══════ EEN NIET-METING MAG EEN METING NOOIT OVERSCHRIJVEN ═══════════
+         GEMETEN OP 7 DECEMBER 2026, en ik deed het zelf. Zonder de GCP-sleutel
+         in DEZE shell geeft `meetGoogleToegang()` `sleutel_aanwezig: false` met
+         overal null — dat is NIET GEMETEN en geen uitslag. Weggeschreven over
+         de meting van 5 december (sleutel aanwezig, token 200, accountSummaries
+         403) sloeg dat een sonde om: G-d573064f zoekt `accountsummaries_status:
+         403` en vond die niet meer, waarop het register die externe blokkade
+         als TEGENSTRIJDIG meldde. Een gat dat extern geblokkeerd is, leek
+         opgelost doordat ik de blokkade niet kon meten.
+
+         Dit is dezelfde fout als het platform beoordelen aan de omgeving van
+         deze shell, en zij is deze week al twee keer eerder langsgekomen. De
+         regel is drietallig en hoort hier afgedwongen: alleen een WERKELIJKE
+         meting mag een werkelijke meting vervangen. */
+      const bestaand = m.opname.google_toegang;
+      if (g.sleutel_aanwezig !== true && bestaand && bestaand.sleutel_aanwezig === true) {
+        console.error('NIET GESCHREVEN: deze meting draagt geen sleutel en is dus NIET GEMETEN, '
+          + `terwijl de momentopname een echte meting van ${bestaand.gemeten_op} draagt. Een `
+          + 'niet-meting overschrijft een meting niet. Draai dit met de sleutel in de omgeving.');
+        process.exit(1);
+      }
       m.opname.google_toegang = g;
       writeFileSync(MOMENTOPNAME, `${JSON.stringify(m.opname, null, 2)}\n`);
       console.error(`google_toegang bijgewerkt in ${MOMENTOPNAME}`);
@@ -642,6 +663,24 @@ if (IS_HOOFDMODULE) {
   }
   if (process.argv.includes('--meet')) {
     const o = await meetLive({ proeven: PROEVEN });
+    /* ══════════ EEN VERSE METING MAG EEN ANDERE NIET WEGGOOIEN ══════════════
+       GEMETEN OP 7 DECEMBER 2026, en het kostte vijf rode toetsen. `--meet`
+       schreef een VOLLEDIG NIEUWE momentopname, en `google_toegang` hoort daar
+       niet bij: die sectie komt uit `--google --schrijf`, een aparte meting met
+       een eigen sleutel. Eén verversing van de Railway-stand liet die sectie
+       dus stil verdwijnen, en `scripts/sync/test/kanalen.test.mjs` meldde
+       terecht "de momentopname draagt geen google_toegang.gsc" — een kanaal met
+       configuratie dat op NIET_GEMETEN belandde.
+
+       DE SECTIE REIST NU MEE, met haar EIGEN `gemeten_op` erin, zodat zichtbaar
+       blijft dat zij van een ander moment is dan de rest van deze opname. Dat
+       is iets anders dan haar opnieuw meten: wie haar wil verversen, draait
+       `--google --schrijf`. Overschrijven doet die laatste nog steeds, want
+       daar is hij voor. */
+    const vorig = leesMomentopname();
+    if (vorig.ok && vorig.opname?.google_toegang && !o.google_toegang) {
+      o.google_toegang = vorig.opname.google_toegang;
+    }
     writeFileSync(MOMENTOPNAME, `${JSON.stringify(o, null, 2)}\n`);
     console.log(`momentopname geschreven: ${MOMENTOPNAME}`);
     console.log(`  diensten ${o.diensten.length} · http-proeven ${o.http.length} · railway gelezen ${o.railway.gemeten}`);
