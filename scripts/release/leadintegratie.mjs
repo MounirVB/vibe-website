@@ -73,6 +73,21 @@ const vlag = (naam, standaard = null) => {
   return i === -1 ? standaard : (argv[i + 1] ?? standaard);
 };
 
+/* ── DE HERKOMSTPAGINA IS EEN ARGUMENT EN GEEN LITERAL ───────────────────────
+   Dit harnas had `/netcongestie` en `intentie: 'netcongestie'` vast in
+   `proeflead()` staan. Daarmee bewijst het de attributieketen van precies ÉÉN
+   pagina, en van geen enkele nieuwe — terwijl §3 van de achtste opdracht van
+   IEDERE nieuwe landingspagina commerciële attributie eist en §6 vraagt die
+   werkend te meten. Een harnas dat zijn meetpunt vastpint, kan de vraag die
+   het moet beantwoorden niet stellen.
+
+   `--van <route>` en `--intentie <tekst>` vullen de twee velden die de
+   attributie dragen; zonder beide blijft het gedrag letterlijk zoals het was,
+   zodat eerdere metingen vergelijkbaar blijven. De route gaat mee zoals de
+   publieke CTA hem meegeeft: met een leidende slash en zonder host. */
+const VAN = vlag('van', '/netcongestie');
+const INTENTIE = vlag('intentie', 'netcongestie');
+
 /* De ontvangende route. Geen vaste waarde met een stille terugval: wie een
    andere omgeving wil toetsen, geeft hem mee en ziet hem in de uitvoer terug. */
 const EINDPUNT = vlag('eindpunt', process.env.LEAD_EINDPUNT
@@ -104,8 +119,8 @@ function proeflead(merk) {
     rapport_id: `ACCEPTATIE-${merk}`,
     correlatie: `cor-${merk}`,
     aanvraag: {
-      vastgoedtype: 'kantoorpand', rol: 'eigenaar', intentie: 'netcongestie',
-      doelstelling: 'uitbreiden', herkomst_url: '/netcongestie',
+      vastgoedtype: 'kantoorpand', rol: 'eigenaar', intentie: INTENTIE,
+      doelstelling: 'uitbreiden', herkomst_url: VAN,
       campagne: 'acceptatieproef',
     },
     contact: PROEFCONTACT,
