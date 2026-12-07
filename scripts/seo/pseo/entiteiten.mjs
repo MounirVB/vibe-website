@@ -53,7 +53,7 @@
    goedgekeurde prijs; een indicatief bedrag van een derde op een Vibe-pagina
    leest als een Vibe-prijs.
    ========================================================================== */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -139,19 +139,107 @@ export const ADVIES = Object.freeze({
   ONGEMETEN: 'ONGEMETEN',
 });
 
+/* ============================================================================
+   DE DIRECTIEBESLUITEN — EEN BESLUIT IS GEEN METING
+   ----------------------------------------------------------------------------
+   `entiteitregister.json` vermengde twee dingen die niet hetzelfde zijn: een
+   MEtING (`zoekvraag_oordeel`, `commercieel`) en een BESLUIT (`advies`). Op
+   7 december 2026 heeft de directie twee van die besluiten omgedraaid
+   (§1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md:
+   "Bedrijventerreinen: ACTIEF ONTWIKKELEN", "Gemeenten: ACTIEF VERRIJKEN").
+
+   DAT ADVIES IS NIET IN HET REGISTER GEWIJZIGD, en dat is geen omzichtigheid
+   maar een eis van het register zelf. Het is een KOPIE van een meting uit een
+   andere werkboom, en `test/entiteitregister.test.mjs` legt elke rij naast de
+   bron-CSV plus elke rij naast de vijf velden die `_toelichting` belooft. Een
+   advies daar wijzigen zou de kopie laten liegen over haar bron — terwijl §1
+   juist zegt: "Behoud deze resultaten als historische nulmeting."
+
+   Het besluit staat daarom in `data/directiebesluiten.json`, met per besluit
+   de opdracht, de regel eruit, de datum, het oorspronkelijke advies en de
+   reden waarom de meting haar rol als afwijzingsgrond verliest. `adviesVoor()`
+   geeft beide terug: `advies` is wat er nú geldt, `rij` is onverkort de
+   oorspronkelijke meting, en `besluit` zegt waar het verschil vandaan komt.
+   Niets gaat verloren en een lezer ziet altijd allebei.
+
+   EEN BESLUIT ZONDER HERKOMST WORDT GEWEIGERD. Zonder alle vijf velden gooit
+   deze lezer, want een override die niet narekenbaar is, is erger dan geen
+   override: zij ziet er precies zo uit als een stille verzwakking van een
+   poort.
+   ========================================================================== */
+export const DIRECTIEBESLUITENPAD = join(HIER, 'data', 'directiebesluiten.json');
+
+const BESLUIT_VERPLICHT = Object.freeze(
+  ['registerrij', 'advies_was', 'advies_wordt', 'opdracht', 'datum']
+);
+
+/* DE CACHE IS PER PAD EN NIET ÉÉN WAARDE, en dat is met een toets gevonden.
+   Een `let _besluiten = null` die het pad-argument negeert, geeft bij een
+   TWEEDE aanroep met een ander pad stil de eerste lijst terug. De toets die
+   bewijst dat een besluit zonder herkomst wordt geweigerd, kreeg daardoor geen
+   uitzondering: hij gaf een eigen bestand mee en kreeg het echte register.
+   Een weigering die niet vuurt omdat de invoer nooit is gelezen, meet niets.
+   `entiteitregister()` heeft hetzelfde patroon met een `herlaad()` ernaast; een
+   Map per pad is hier eenvoudiger en heeft geen tweede functie nodig. */
+const _besluitenPerPad = new Map();
+
+export function directiebesluiten(pad = DIRECTIEBESLUITENPAD) {
+  if (_besluitenPerPad.has(pad)) return _besluitenPerPad.get(pad);
+  if (!existsSync(pad)) { _besluitenPerPad.set(pad, new Map()); return _besluitenPerPad.get(pad); }
+  const json = JSON.parse(readFileSync(pad, 'utf8'));
+  const uit = new Map();
+  for (const b of json.besluiten || []) {
+    const mist = BESLUIT_VERPLICHT.filter((v) => !b[v]);
+    if (mist.length) {
+      throw new Error(
+        `directiebesluiten.json: besluit over '${b.registerrij || '(zonder registerrij)'}' mist `
+        + `${mist.join(', ')}. Een besluit zonder herkomst is niet narekenbaar en wordt geweigerd.`
+      );
+    }
+    if (!Object.hasOwn(ADVIES, b.advies_wordt)) {
+      throw new Error(
+        `directiebesluiten.json: '${b.advies_wordt}' is geen advies dat de poort kent `
+        + `(${Object.keys(ADVIES).join(', ')})`
+      );
+    }
+    uit.set(b.registerrij, b);
+  }
+  _besluitenPerPad.set(pad, uit);
+  return uit;
+}
+
 /**
  * Het advies voor een registerrij.
  *
  * Een rij die niet bestaat levert ONGEMETEN op en NOOIT een standaardadvies.
  * Dat is de hele reden dat dit register er is: de geografische as is gebouwd
  * zonder dat de vraag ernaar was gemeten, en pas achteraf bleek dat 349
- * pagina's samen 29 klikken opleverden.
+ * pagina's samen 29 klikken opleverden. Dat getal is sinds 7 december 2026
+ * historische nulmeting en geen afwijzingsgrond meer — zie het blok hierboven.
+ *
+ * Levert `{advies, rij, besluit}`. `advies` is wat er nú geldt, `rij` is de
+ * oorspronkelijke meting en `besluit` is null wanneer er niets is overruled.
  */
 export function adviesVoor(registerrij) {
-  if (!registerrij) return { advies: ADVIES.ONGEMETEN, rij: null };
+  if (!registerrij) return { advies: ADVIES.ONGEMETEN, rij: null, besluit: null };
   const rij = entiteitregister().adviezen.find((a) => a.naam === registerrij);
-  if (!rij) return { advies: ADVIES.ONGEMETEN, rij: null };
-  return { advies: rij.advies, rij };
+  if (!rij) return { advies: ADVIES.ONGEMETEN, rij: null, besluit: null };
+
+  const besluit = directiebesluiten().get(registerrij) || null;
+  if (!besluit) return { advies: rij.advies, rij, besluit: null };
+
+  /* DE TEGENPROEF OP HET BESLUIT ZELF. Staat er `advies_was: AFWIJZEN` terwijl
+     de meting ondertussen op iets anders staat, dan is het besluit genomen over
+     een andere stand dan die er nu is en mag het niet stil doorwerken. Dit
+     betrapt een register dat na het besluit is bijgewerkt. */
+  if (besluit.advies_was !== rij.advies) {
+    throw new Error(
+      `directiebesluiten.json: het besluit over '${registerrij}' gaat uit van advies `
+      + `'${besluit.advies_was}', maar het register zegt nu '${rij.advies}'. Het besluit is dus `
+      + 'genomen over een andere stand. Leg het opnieuw voor in plaats van het door te laten.'
+    );
+  }
+  return { advies: besluit.advies_wordt, rij, besluit };
 }
 
 /* ============================================================================
@@ -1779,8 +1867,15 @@ export function alleEntiteiten({
     const bouwer = FAMILIEBOUWERS[f];
     if (!bouwer) throw new Error(`onbekende familie '${f}'`);
     for (const e of bouwer({ profielenmap, ...(steekproef[f] || {}) })) {
-      const { advies, rij } = adviesVoor(e.registerrij);
-      uit.push({ ...e, advies, adviesrij: rij });
+      /* `adviesbesluit` REIST MEE OMDAT P1 ANDERS EEN BESLUIT ALS METING
+         RAPPORTEERT. Die poort geeft zijn uitkomst terug onder de sleutel
+         `meting`, en met een directiebesluit is `advies` niet meer de meting
+         maar wat er geldt. De meting staat in `adviesrij` en het besluit
+         hier; P1 noemt beide. Zonder dit veld zou het besluitverslag van een
+         kandidaat zeggen "de meting zegt BOUWEN" terwijl de meting AFWIJZEN
+         zegt — precies het soort stille onwaarheid waar dit register tegen is. */
+      const { advies, rij, besluit } = adviesVoor(e.registerrij);
+      uit.push({ ...e, advies, adviesrij: rij, adviesbesluit: besluit });
     }
   }
   return uit;

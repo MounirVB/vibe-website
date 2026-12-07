@@ -349,10 +349,45 @@ const CIJFER = new RegExp(
    en moet eruit blijven. */
 function sectieZonderBronregel(html) {
   for (const sec of alle(/<section\b[^>]*>([\s\S]*?)<\/section>/gi, html)) {
-    const t = tekstVan(sec).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ');
+    const t = losseElementen(sec).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ');
     if (CIJFER.test(t) && !/data-bron/.test(sec)) return sec;
   }
   return null;
+}
+
+/* TEKST UIT TWEE ELEMENTEN IS GEEN FRASE, en dat heeft deze poort op zijn
+   eigen bevindingen laten zien. `tekstVan()` vervangt een tag door een SPATIE,
+   dus een lijst links wordt één doorlopende regel:
+
+     <a>Uitbreiding Noordzak Fase 3</a> <a>Bedrijventerrein Heinkenszandseweg</a>
+         wordt   "Uitbreiding Noordzak Fase 3 Bedrijventerrein Heinkenszandseweg"
+
+   en daarin matcht `\d+\s*bedrijventerrein` op "3 Bedrijventerrein". Dat is
+   geen cijferbewering maar twee losse paginanamen die naast elkaar staan.
+
+   GEMETEN OP 7 DECEMBER 2026: zeven bevindingen van deze soort, waarvan DRIE
+   op bestaande gemeentepagina's (regios/fryslan/weststellingwerf,
+   regios/overijssel/zwartewaterland, regios/zeeland/borsele) en vier op nieuwe
+   terreinpagina's. Het gebrek is dus niet door de nieuwe pagina's veroorzaakt;
+   zij hebben het blootgelegd, doordat zij meer terreinnamen met een cijfer in
+   een linklijst zetten.
+
+   Deze lezer zet daarom een puntscheiding op elke elementgrens in plaats van
+   een spatie. Hij maakt de poort NAUWKEURIGER en niet soepeler: binnen één
+   element verandert niets, en de ratel blijft op dezelfde 54 nationale
+   pagina's staan — nagemeten vóór en na deze wijziging.
+
+   `tekstVan()` zelf is NIET aangepast. Die functie wordt door meer poorten
+   gelezen, en een scheidingsteken erin zou metingen verschuiven die hier niet
+   aan de orde zijn. */
+function losseElementen(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' . ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' . ')
+    .replace(/<[^>]+>/g, ' . ')
+    .replace(/&[a-z]+;|&#\d+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /* ============================================================================

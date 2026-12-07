@@ -361,6 +361,50 @@ for (const g of gemeenten) {
   }
 }
 
+/* ============================================================================
+   REGIONAAL: EEN PAGINA PER BEDRIJVENTERREIN
+   ----------------------------------------------------------------------------
+   §3 van de negende directieopdracht (docs/strategisch-dossier/
+   12-opdracht-strategische-correctie.md). De staat komt NIET uit deze lus maar
+   uit `data/seo/terreinselectie.json`, en dat is met reden: dat besluit is
+   gemeten op de WERKELIJK gerenderde tekst van elke kandidaat, en die kan deze
+   registerbouwer niet zien. `scripts/seo/kies-terreinen.mjs` schrijft het,
+   deze lus leest het, en `genereer-terreinen.mjs` rendert de INDEX-routes.
+
+   DEZE LUS VERZINT GEEN STAAT. Ontbreekt het selectiebestand, dan komt er geen
+   enkele terreinroute in het register — en dus ook geen pagina. Dat is de
+   veilige kant: een route zonder besluit zou een pagina opleveren waarvan
+   niemand heeft gemeten of zij van haar buren verschilt.
+   ========================================================================== */
+const terreinselectiePad = resolve(wortel, 'data', 'seo', 'terreinselectie.json');
+let terreinrijen = 0;
+let terreinenIndex = 0;
+if (existsSync(terreinselectiePad)) {
+  const sel = JSON.parse(readFileSync(terreinselectiePad, 'utf8'));
+  for (const t of sel.terreinen || []) {
+    terreinrijen += 1;
+    if (t.staat === 'INDEX') terreinenIndex += 1;
+    zet({
+      route: t.route,
+      soort: 'regio',
+      subsoort: 'bedrijventerrein',
+      gemeentecode: t.gemeentecode || null,
+      rin: t.rin,
+      staat: t.staat,
+      reden: t.staat === 'INDEX'
+        ? `Gekozen in data/seo/terreinselectie.json: ${t.eigen_feiten} onderscheidende `
+          + `registervelden, ${t.woorden} woorden, hoogste overlap jaccard ${t.hoogste_jaccard} / `
+          + `dekking ${t.hoogste_dekking} tegen de eerder gekozen terreinen (drempel `
+          + `${sel.drempel.jaccard} / ${sel.drempel.dekking}).`
+        : t.waarom,
+    });
+  }
+  console.log(`bedrijventerreinen: ${terreinenIndex} INDEX van ${terreinrijen} uit de selectie`);
+} else {
+  console.log('bedrijventerreinen: GEEN selectiebestand, dus geen terreinroutes. '
+    + 'Draai eerst: node scripts/seo/kies-terreinen.mjs --schrijf');
+}
+
 /* ---- bestaande doorverwijsstubs: NOINDEX met reden ---- */
 const stubs = readdirSync(wortel)
   .filter((f) => f.endsWith('.html'))

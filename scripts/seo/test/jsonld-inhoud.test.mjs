@@ -135,6 +135,13 @@ const MODULENAMEN = [
   ['faqbevindingen', 'function'],
   ['claimbevindingen', 'function'],
   ['sectieZonderBronregel', 'function'],
+  /* `losseElementen` is op 7 december 2026 bijgekomen en MOET hier staan: de
+     omgeving hieronder wordt uit de bron gesneden, en een hulpstuk dat er niet
+     in staat laat `sectieZonderBronregel()` omvallen op een
+     ReferenceError — zeven toetsen rood, en geen van die zeven over het
+     gedrag dat zij meten. Zie het blok bij die functie in audit.mjs voor wat
+     zij doet: tekst uit twee elementen is geen frase. */
+  ['losseElementen', 'function'],
 ];
 
 const aanwezigeNamen = MODULENAMEN.filter(([n, s]) => staatErin(n, s));

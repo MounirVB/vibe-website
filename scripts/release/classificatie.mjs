@@ -362,7 +362,7 @@ export const TOEWIJZING = [
      §45-regel. Zo is vergeten onmogelijk en blijft de grens een mensenbesluit.
      Gemeten: die controle wees subsidies/sprila.html bij naam aan. */
   {
-    patroon: /^(regios|sectoren|toepassingen|kennis|subsidies)\//,
+    patroon: /^(regios|sectoren|toepassingen|kennis|subsidies|bedrijventerreinen)\//,
     categorie: 'Publieke websitecode',
     geschikt: GESCHIKT.JA,
     waarom: 'de gegenereerde publieke pagina\'s',

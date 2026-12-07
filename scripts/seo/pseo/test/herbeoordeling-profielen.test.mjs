@@ -224,13 +224,46 @@ describe('de batch zelf is niet verschoven, en dat is de eerlijke uitkomst', () 
     assert.equal(som + v.door_alle_poorten, v.kandidaten);
   });
 
-  test('het entiteitregister blijft de poort voor de andere geografische families', () => {
-    /* GEEN DREMPEL VERLAGEN OM AAN EEN GETAL TE KOMEN. De gemeente-, woonplaats-
-       en bedrijventerreinfamilies vallen om op P1_VRAAGBEWIJS, en dat is het
-       REGISTERADVIES en geen gegevenstekort. Een rijker profiel verandert daar
-       niets aan, en dat hoort zo. */
-    assert.equal(adviesVoor(FAMILIES.gemeente.registerrij).advies, ADVIES.UITSTELLEN);
-    assert.equal(adviesVoor(FAMILIES.provincie.registerrij).advies, ADVIES.PROEF);
+  test('het entiteitregister blijft de poort, en een afwijking komt uit een VASTGELEGD besluit', () => {
+    /* GEEN DREMPEL VERLAGEN OM AAN EEN GETAL TE KOMEN. Dat blijft de eis. Maar
+       hier stond `adviesVoor(FAMILIES.gemeente.registerrij).advies ===
+       ADVIES.UITSTELLEN` als letterlijke waarde, en op 7 december 2026 heeft de
+       directie dat advies omgedraaid (§1 van
+       docs/strategisch-dossier/12-opdracht-strategische-correctie.md). De toets
+       werd daardoor rood zonder dat er een drempel was verlaagd — hij pinde de
+       BESLISSING in plaats van de eigenschap.
+
+       De eigenschap die telt, en die hier nu wordt gemeten, is scherper dan het
+       oude getal: het geldende advies mag ALLEEN afwijken van de meting wanneer
+       er een vastgelegd directiebesluit onder ligt, mét opdracht en datum. Een
+       stille verzwakking van de poort — iemand die het register aanpast of
+       `adviesVoor()` laat doorlaten — valt daar nog steeds door, want dan is er
+       een afwijking zonder besluit. */
+    for (const familie of ['gemeente', 'provincie', 'bedrijventerrein', 'woonplaats']) {
+      const rij = FAMILIES[familie] && FAMILIES[familie].registerrij;
+      if (!rij) continue;
+      const uit = adviesVoor(rij);
+      assert.ok(uit.rij, `${familie}: '${rij}' heeft geen rij in het entiteitregister`);
+
+      if (uit.advies === uit.rij.advies) {
+        assert.equal(uit.besluit, null,
+          `${familie}: het advies is gelijk aan de meting maar er staat tóch een besluit`);
+        continue;
+      }
+      assert.ok(uit.besluit,
+        `${familie}: het geldende advies is '${uit.advies}' en de meting '${uit.rij.advies}', `
+        + 'zonder vastgelegd directiebesluit. Dat is een stille verzwakking van de poort.');
+      assert.equal(uit.besluit.advies_was, uit.rij.advies);
+      assert.equal(uit.besluit.advies_wordt, uit.advies);
+      assert.ok(uit.besluit.opdracht.startsWith('docs/'),
+        `${familie}: het besluit wijst niet naar een vastgelegd opdrachtdocument`);
+      assert.match(uit.besluit.datum, /^\d{4}-\d{2}-\d{2}$/);
+    }
+
+    /* En de meting zelf is niet aangeraakt — dat is wat §1 bedoelt met
+       "Behoud deze resultaten als historische nulmeting". */
+    assert.equal(adviesVoor(FAMILIES.gemeente.registerrij).rij.advies, ADVIES.UITSTELLEN);
+    assert.equal(adviesVoor(FAMILIES.provincie.registerrij).rij.advies, ADVIES.PROEF);
   });
 
   test('de acht poorten van het besluit zijn nog steeds acht', () => {

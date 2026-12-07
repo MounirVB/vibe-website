@@ -339,7 +339,7 @@
   "_fase": "volledig (geen --fase opgegeven)",
   "publicatiebatches": {
     "_toelichting": "VOORSTEL en geen vrijgave. bouw-routes.mjs leest alleen `vrijgegeven` en `vastgehouden`; dit blok verandert geen enkele route. Geschreven door scripts/seo/gemeente-batches.mjs uit de uitslagen van gemeente-inhoud.mjs en gemeentepoort.mjs — niet met de hand bijwerken.",
-    "_gemeten_op": "2026-12-05",
+    "_gemeten_op": "2026-12-07",
     "_ordening": "Batch 1 is de elf gemeenten met een opgeleverd project. Batch 2 tot 4 volgen de gemeten onderscheidingsgraad uit gemeente-inhoud.mjs, hoogste eerst, in drie gelijke delen.",
     "_activeren": "node scripts/seo/gemeente-batches.mjs --activeer <n> --bevestig. LET OP: alle vrijgegeven gemeenten staan nu in `vrijgegeven`, dus activeren van een deel HAALT de rest weg en verwijdert hun pagina bij de volgende ketenrun.",
     "geweigerd": [],
@@ -539,7 +539,7 @@
         "aantal": 11,
         "graad_bereik": [
           11.792,
-          17.787
+          17.847
         ],
         "routes": [
           "regios/gelderland/arnhem",
@@ -561,8 +561,8 @@
         "grond": "De hoogste gemeten onderscheidingsgraad van de gemeenten zonder eigen werk.",
         "aantal": 109,
         "graad_bereik": [
-          10.631,
-          16.784
+          10.642,
+          16.822
         ],
         "routes": [
           "regios/drenthe/assen",
@@ -581,6 +581,7 @@
           "regios/fryslan/ooststellingwerf",
           "regios/fryslan/sudwest-fryslan",
           "regios/fryslan/terschelling",
+          "regios/fryslan/weststellingwerf",
           "regios/gelderland/apeldoorn",
           "regios/gelderland/barneveld",
           "regios/gelderland/beuningen",
@@ -597,6 +598,7 @@
           "regios/gelderland/oost-gelre",
           "regios/gelderland/scherpenzeel",
           "regios/gelderland/tiel",
+          "regios/gelderland/west-betuwe",
           "regios/gelderland/west-maas-en-waal",
           "regios/gelderland/winterswijk",
           "regios/gelderland/zaltbommel",
@@ -615,7 +617,6 @@
           "regios/noord-brabant/altena",
           "regios/noord-brabant/breda",
           "regios/noord-brabant/cranendonck",
-          "regios/noord-brabant/eindhoven",
           "regios/noord-brabant/geertruidenberg",
           "regios/noord-brabant/halderberge",
           "regios/noord-brabant/land-van-cuijk",
@@ -635,7 +636,6 @@
           "regios/noord-holland/velsen",
           "regios/noord-holland/zaanstad",
           "regios/overijssel/almelo",
-          "regios/overijssel/borne",
           "regios/overijssel/deventer",
           "regios/overijssel/enschede",
           "regios/overijssel/haaksbergen",
@@ -682,8 +682,8 @@
         "grond": "Het middendeel van de rangorde.",
         "aantal": 109,
         "graad_bereik": [
-          8.66,
-          10.63
+          8.679,
+          10.638
         ],
         "routes": [
           "regios/drenthe/meppel",
@@ -696,7 +696,6 @@
           "regios/fryslan/tytsjerksteradiel",
           "regios/fryslan/vlieland",
           "regios/fryslan/waadhoeke",
-          "regios/fryslan/weststellingwerf",
           "regios/gelderland/aalten",
           "regios/gelderland/bronckhorst",
           "regios/gelderland/culemborg",
@@ -711,7 +710,6 @@
           "regios/gelderland/overbetuwe",
           "regios/gelderland/putten",
           "regios/gelderland/voorst",
-          "regios/gelderland/west-betuwe",
           "regios/gelderland/westervoort",
           "regios/groningen/eemsdelta",
           "regios/groningen/het-hogeland",
@@ -730,6 +728,7 @@
           "regios/noord-brabant/bernheze",
           "regios/noord-brabant/boekel",
           "regios/noord-brabant/drimmelen",
+          "regios/noord-brabant/eindhoven",
           "regios/noord-brabant/etten-leur",
           "regios/noord-brabant/gilze-en-rijen",
           "regios/noord-brabant/goirle",
@@ -749,7 +748,6 @@
           "regios/noord-brabant/valkenswaard",
           "regios/noord-brabant/vught",
           "regios/noord-brabant/waalre",
-          "regios/noord-holland/aalsmeer",
           "regios/noord-holland/amstelveen",
           "regios/noord-holland/bergen-nh",
           "regios/noord-holland/dijk-en-waard",
@@ -757,6 +755,7 @@
           "regios/noord-holland/huizen",
           "regios/noord-holland/texel",
           "regios/noord-holland/zandvoort",
+          "regios/overijssel/borne",
           "regios/overijssel/dalfsen",
           "regios/overijssel/dinkelland",
           "regios/overijssel/losser",
@@ -791,6 +790,7 @@
           "regios/zuid-holland/lisse",
           "regios/zuid-holland/molenlanden",
           "regios/zuid-holland/nissewaard",
+          "regios/zuid-holland/oegstgeest",
           "regios/zuid-holland/papendrecht",
           "regios/zuid-holland/teylingen",
           "regios/zuid-holland/vlaardingen",
@@ -803,8 +803,8 @@
         "grond": "De laagste gemeten onderscheidingsgraad. Deze pagina's halen de poort wel, maar leunen het zwaarst op het gedeelde sjabloon; op dertien van hen is de naam van het grootste bedrijventerrein het enige feit dat geen andere gemeente heeft.",
         "aantal": 108,
         "graad_bereik": [
-          6.514,
-          8.66
+          6.556,
+          8.671
         ],
         "routes": [
           "regios/drenthe/aa-en-hunze",
@@ -862,6 +862,7 @@
           "regios/noord-brabant/veldhoven",
           "regios/noord-brabant/woensdrecht",
           "regios/noord-brabant/zundert",
+          "regios/noord-holland/aalsmeer",
           "regios/noord-holland/blaricum",
           "regios/noord-holland/castricum",
           "regios/noord-holland/den-helder",
@@ -910,7 +911,6 @@
           "regios/zuid-holland/leiderdorp",
           "regios/zuid-holland/leidschendam-voorburg",
           "regios/zuid-holland/noordwijk",
-          "regios/zuid-holland/oegstgeest",
           "regios/zuid-holland/sliedrecht",
           "regios/zuid-holland/voorschoten",
           "regios/zuid-holland/waddinxveen",
