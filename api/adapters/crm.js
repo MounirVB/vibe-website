@@ -275,6 +275,223 @@ export function dossierProjectie(dossier) {
 }
 
 /* ============================================================================
+   WAT DE ONTVANGENDE ROUTE WERKELIJK BEWAART — GEMETEN, NIET AANGENOMEN
+   ----------------------------------------------------------------------------
+   Tot 7 december 2026 stond in dit bestand vijf keer dat de leadroute
+   ONGEMETEN was: "er is geen toegang tot dashboard.vibeenergy.nl". Die toegang
+   is er wel — de route staat in de broncode van het dashboard — en zodra je
+   hem leest, blijkt dit lichaam voor een contract gebouwd dat de route niet
+   heeft. Gemeten op `origin/main` van costa-select-dashboard, bestanden
+   `app/api/public/site/lead/route.ts` en `lib/site-lead/contract.ts`:
+
+   1 · DE AANVRAAG WERD VOLLEDIG AFGEWEZEN. `keurWebsitelead()` eist voor merk
+       `vibe` bij soort `contact` een NIET-LEEG `bericht` (contract.ts r282:
+       "bericht: schrijf kort waar we je mee kunnen helpen"). Dit lichaam droeg
+       geen enkel `bericht`-veld, dus gaf de route HTTP 422 en belandde ELKE
+       lead in `afgekeurd`. Met `CRM_MODUS=live` zou de keten dus nul leads
+       hebben vastgelegd en wel een lijst mislukte pogingen — het ergste geval,
+       want de aanvrager kreeg zijn rapportage en de verkoop zag niets.
+
+   2 · ALLES IN `metadata` BEHALVE TWEE VELDEN WORDT GENEGEERD. De route leest
+       uit `metadata` uitsluitend `company` (de honeypot) en `elapsed_ms` (de
+       tijdsdrempel) — die twee stonden goed — plus `form_id`. De projecties
+       `velden`, `herkomst`, `assen`, `signalen` en `dossier` worden door
+       `keurWebsitelead()` niet gelezen en komen niet in `maak_website_lead()`
+       terecht. Zij reizen dus mee zonder ergens aan te komen. Wat de opvolger
+       WEL leest, is `notitieVan(lead)`, en die is opgebouwd uit `bedrijf`,
+       `telefoon`, `postcode`/`huisnummer`, `product`, `onderwerp`, `bericht`
+       en `antwoorden`. Daarom gaat de inhoud die een verkoper nodig heeft nu
+       naar `bericht` — de enige plek waar vrije tekst de opvolger bereikt.
+
+   3 · DE ATTRIBUTIE KWAM NIET AAN. De route leest de herkomst uit `attributie`
+       (de canonieke bag, snake_case), uit `utm`, en uit `referrer`,
+       `landing_page` en `page_url` op het HOOGSTE niveau. Campagne en
+       herkomst-URL stonden alleen in `metadata.velden`, dus bewaarde §7c van
+       de route nul marketingherkomst. §29 van de opdracht eist juist dat de
+       campagneattributie tot in de CRM-lead komt.
+
+   4 · HET LICHAAM HEEFT EEN HARDE GRENS: `MAX_BODY_BYTES = 20000`, en daarboven
+       geeft de route HTTP 400 zonder iets te schrijven. Gemeten op een
+       realistische lead: 3.836 bytes zonder dossier en 8.358 met een LEEG
+       dossier — een gevuld dossier kan daar ruim over. Zie `pastBinnenGrens()`.
+
+   5 · WAT DE ROUTE WEL TERUGGEEFT, is `{ ok, requestId, leadId, hergebruikt,
+       bevestiging }` op het CRM-pad en `aanvraagId` op het scaninbox-pad. Merk
+       VIBE gaat NIET naar de scaninbox (`INBOX_ENTITEITCODES = ['VIBEHOME']`),
+       dus `leadId` is voor ons de juiste sleutel — wat `leesLeadId()` al las.
+   ========================================================================== */
+
+/** De grens van de ontvangende route, gemeten in contract.ts (MAX_BODY_BYTES). */
+export const LICHAAMSGRENS_BYTES = 20000;
+
+/** De grens die `schoon(body.bericht, 2000)` aan de vrije tekst stelt. */
+export const BERICHTGRENS = 2000;
+
+/* ============================================================================
+   DE TEKST DIE DE OPVOLGER WERKELIJK LEEST
+   ----------------------------------------------------------------------------
+   DRIE EISEN DIE ELKAAR BIJTEN, EN HOE ZE HIER ZIJN OPGELOST.
+
+   EEN · HIJ MOET DETERMINISTISCH ZIJN. De route rekent zijn
+   idempotentiesleutel over e-mailadres, soort, product, onderwerp EN dit
+   bericht (met witruimte genormaliseerd). Twee gevolgen, allebei gewenst:
+   dezelfde rapportage twee keer aanbieden levert één lead op, en twee
+   verschillende rapportages van dezelfde persoon leveren er twee. Daarom mag
+   hier NIETS in staan dat per poging verschilt — geen tijdstip, geen
+   correlatie-id. Zou de correlatie meereizen, dan maakte elke herkansing een
+   NIEUWE lead aan, precies de dubbeling die §7 verbiedt.
+
+   TWEE · HIJ WORDT STIL AFGEKAPT OP 2000 TEKENS. Daarom kapt deze functie
+   zelf, per sectie, en zet er een regel onder die zegt wat is weggelaten. Een
+   halve zin die eindigt in niets leest als een storing; een genoemde grens
+   leest als een grens.
+
+   DRIE · `schoon()` VERWIJDERT ALLES TUSSEN `<` EN `>`. Een regel als
+   "oppervlakte < 500 m2" zou de rest van die regel opeten tot het volgende
+   `>`. De twee tekens worden daarom vervangen voordat zij de route bereiken,
+   en niet erna — erna is er niets meer te vervangen.
+   ========================================================================== */
+
+/** Haalt de twee tekens weg die `schoon()` als HTML-tag zou wegvreten. */
+const zonderPuntbrackets = (s) => String(s).replace(/</g, '(').replace(/>/g, ')');
+
+/**
+ * Stelt de begeleidende tekst van de lead samen uit de lead zelf.
+ *
+ * APART EXPORTEERBAAR, zodat een toets de TEKST kan keuren zonder een verzoek
+ * te bouwen en zonder een route te bellen — en zodat de determinismeregel
+ * hierboven toetsbaar is in plaats van toegezegd.
+ */
+export function berichtVoorLead(lead, { grens = BERICHTGRENS } = {}) {
+  const v = lead?.velden || {};
+  const w = (naam) => {
+    const x = v[naam]?.waarde;
+    return x === null || x === undefined || x === '' ? null : x;
+  };
+  const regel = (label, waarde) => (waarde === null ? null : `${label}: ${waarde}`);
+
+  /* DE SECTIES IN VASTE VOLGORDE, van onmisbaar naar toelichtend. Wat niet
+     meer past, valt aan de ACHTERKANT weg; de eerste sectie past altijd. */
+  const secties = [
+    {
+      naam: 'de aanvraag',
+      regels: [
+        'Rapportage-aanvraag via de Vibe Report Engine.',
+        regel('Rapportagetype', w('rapportagetype')),
+        regel('Vastgoedtype', w('vastgoedtype')),
+        regel('Rol van de aanvrager', w('aanvragersrol')),
+        regel('Doelstelling', w('doelstelling')),
+        regel('Bedrijventerrein', w('bedrijventerrein')),
+      ],
+    },
+    {
+      naam: 'het object',
+      regels: [
+        regel('Adres', w('adres')),
+        regel('Gemeente', [w('gemeente'), w('provincie')].filter(Boolean).join(', ') || null),
+        regel('Bouwjaar', w('bouwjaar')),
+        regel('Gebruiksdoel', w('gebruiksdoel')),
+        regel('Oppervlakte', w('oppervlakte')),
+        regel('Netbeheerder', w('netbeheerder')),
+        regel('Dakoppervlak', w('dakoppervlak')),
+      ],
+    },
+    {
+      naam: 'de rapportagesleutels',
+      regels: [
+        regel('Rapportnummer', w('rapportnummer')),
+        /* HET RAPPORT-ID IS STABIEL PER RAPPORTAGE en hoort daarom WEL in deze
+           tekst: hij maakt twee aanvragen van dezelfde persoon over twee
+           panden tot twee leads in plaats van één. De correlatie staat er met
+           opzet niet bij; zie de determinismeregel hierboven. */
+        regel('Rapport-id', lead?.rapport_id ?? null),
+      ],
+    },
+    {
+      naam: 'de kwalificatie',
+      regels: Object.entries(lead?.assen || {}).map(([naam, as]) => {
+        const label = naam.replace(/_/g, ' ');
+        const uitleg = as?.uitleg ? ` — ${as.uitleg}` : '';
+        return `- ${label}: ${as?.waarde ?? 'onbekend'}${uitleg}`;
+      }),
+      kop: 'Kwalificatie:',
+    },
+    {
+      naam: 'de signalen',
+      regels: (lead?.signalen || []).map((s) => `- ${typeof s === 'string' ? s : (s?.tekst || s?.signaal || JSON.stringify(s))}`),
+      kop: 'Signalen:',
+    },
+  ];
+
+  const stukken = [];
+  const weggelaten = [];
+  let lengte = 0;
+  for (const s of secties) {
+    const regels = s.regels.filter(Boolean);
+    if (regels.length === 0) continue;
+    const blok = [s.kop, ...regels].filter(Boolean).join('\n');
+    /* +2 voor de lege regel tussen twee blokken, en 120 gereserveerd voor de
+       slotregel die de weglating benoemt. Zonder die reservering zou de
+       mededeling over de afkapping zelf worden afgekapt. */
+    const kost = blok.length + (stukken.length > 0 ? 2 : 0);
+    if (lengte + kost > grens - 120) { weggelaten.push(s.naam); continue; }
+    stukken.push(blok);
+    lengte += kost;
+  }
+  if (weggelaten.length > 0) {
+    stukken.push(`(Niet meegestuurd wegens de tekstgrens van ${grens} tekens: `
+      + `${weggelaten.join(', ')}. De volledige rapportage staat onder het rapportnummer hierboven.)`);
+  }
+  return zonderPuntbrackets(stukken.join('\n\n')).slice(0, grens);
+}
+
+/**
+ * Past dit verzoeklichaam binnen de grens van de route?
+ *
+ * EEN EIGEN FUNCTIE EN GEEN REGEL IN `registreer()`, omdat het antwoord
+ * MEETBAAR hoort te zijn zonder iets te versturen. Hij geeft de gemeten
+ * grootte terug en niet alleen een oordeel: 'te groot' zonder getal laat de
+ * volgende lezer opnieuw meten.
+ */
+export function pastBinnenGrens(verzoek, { grens = LICHAAMSGRENS_BYTES } = {}) {
+  const bytes = Buffer.byteLength(JSON.stringify(verzoek), 'utf8');
+  return { ok: bytes <= grens, bytes, grens };
+}
+
+/** De projecties die de ontvangende route aantoonbaar NIET leest. */
+const NIET_GELEZEN_PROJECTIES = Object.freeze(['velden', 'herkomst', 'assen', 'signalen', 'dossier']);
+
+/**
+ * Brengt een te groot lichaam binnen de grens, zonder iets te verliezen wat
+ * aankomt.
+ *
+ * DIT IS GEEN WILLEKEURIGE VERKLEINING. Precies de vijf projecties die
+ * `keurWebsitelead()` niet leest gaan eruit; wat de route WEL leest — naam,
+ * e-mail, telefoon, bedrijf, postcode, product, onderwerp, bericht, de
+ * attributie, de honeypot, de tijdsdrempel en het form_id — blijft volledig
+ * staan. Er verdwijnt dus niets uit de lead die de opvolger ziet.
+ *
+ * WAT ERVOOR IN DE PLAATS KOMT, is de mededeling DAT het is gebeurd, in het
+ * lichaam zelf. Een verkleining die zichzelf niet opschrijft, laat de volgende
+ * lezer denken dat de keten deze velden nooit heeft gestuurd.
+ */
+export function verkleinVerzoek(verzoek, { grens = LICHAAMSGRENS_BYTES } = {}) {
+  const eerst = pastBinnenGrens(verzoek, { grens });
+  if (eerst.ok) return { verzoek, verkleind: false, ...eerst };
+  const uit = { ...verzoek, metadata: { ...verzoek.metadata } };
+  const weg = [];
+  for (const sleutel of NIET_GELEZEN_PROJECTIES) {
+    if (Object.hasOwn(uit.metadata, sleutel)) { delete uit.metadata[sleutel]; weg.push(sleutel); }
+  }
+  uit.metadata.ingekort = {
+    waarom: `het lichaam was ${eerst.bytes} bytes en de route neemt er ${grens}`,
+    weggelaten: weg,
+  };
+  const daarna = pastBinnenGrens(uit, { grens });
+  return { verzoek: uit, verkleind: true, weggelaten: weg, bytes: daarna.bytes, grens, ok: daarna.ok };
+}
+
+/* ============================================================================
    DE VELDEN DIE AL EEN EIGEN PLEK IN HET VERZOEK HEBBEN
    ----------------------------------------------------------------------------
    Gemeten gat (B-07): de lead draagt 23 velden, `metadata.herkomst` droeg alle
@@ -295,6 +512,16 @@ export const VELDEN_MET_EIGEN_PLEK = Object.freeze({
   telefoon: 'verzoek.telefoon',
   rapportagetype: 'verzoek.metadata.propositie',
   rapportnummer: 'verzoek.metadata.rapportnummer',
+  /* DRIE VELDEN DIE ER PER 7 DECEMBER BIJ KOMEN, omdat de route ze op hun
+     eigen plek WEL bewaart en in `metadata.velden` niet. `organisatie` heet
+     aan de ontvangende kant `bedrijf` — `notitieVan()` zet hem als eerste
+     regel boven de notitie. `postcode` gaat via `bewaarIntakevelden()` naar
+     het planbare leadveld waar de slotmotor zijn werkgebied uit haalt; zonder
+     postcode geen werkgebied, dus geen adviseurs en geen tijden. */
+  organisatie: 'verzoek.bedrijf',
+  postcode: 'verzoek.postcode',
+  huisnummer: 'verzoek.huisnummer',
+  huisnummertoevoeging: 'verzoek.toevoeging',
 });
 
 /**
@@ -311,13 +538,27 @@ export function naarVerzoek(lead, {
      dossier' zijn twee verschillende antwoorden. */
   dossier = null,
   /* §50: "onderdrukking van echte notificaties". Dit veld VRAAGT die
-     onderdrukking en legt vast dat wij het hebben gevraagd. Of de ontvangende
-     route hem honoreert, is ONGEMETEN — er is geen toegang tot die route — en
-     daarom staat het als verzoek in het lichaam en niet als vaststelling in
-     een toelichting. */
+     onderdrukking en legt vast dat wij het hebben gevraagd.
+     ------------------------------------------------------------------------
+     GEMETEN OP 7 DECEMBER 2026: DE ROUTE HONOREERT HEM NIET. Het woord
+     `onderdruk_notificaties` komt in `route.ts` en in `contract.ts` NUL keer
+     voor. De route bepaalt de uitvoeringsmodus SERVER-AUTORITATIEF uit de
+     ondertekende kopregel `x-vibe-qa` (`bepaalContext()`), en leest met opzet
+     niets uit het lichaam — `body.isTest` heeft daar geen enkel gezag. Een
+     verzoek zonder geldige kopregel is dus PRODUCTIE: de lead wordt als echte
+     lead vastgelegd en `meldWebsitelead()` stuurt de interne melding.
+
+     DAT VERANDERT WAT EEN GECONTROLEERDE INTEGRATIETEST IS. Een synthetische
+     testlead die met dit veld wordt aangeboden, is NIET geïsoleerd. Isolatie
+     vereist een geldig, vers HMAC-token uit `QA_HARNESS_SECRET`, en dat
+     geheim staat aan de dashboardkant. Dit veld blijft staan omdat het
+     vastlegt wat wij hebben gevraagd, maar het is geen isolatiemiddel en mag
+     nooit als zodanig worden gelezen. */
   onderdrukMeldingen = false,
   /* Staat deze registratie in een acceptatieproef? Dan hoort de ontvangende
-     kant dat te kunnen zien zonder onze kopregels te hoeven kennen. */
+     kant dat te kunnen zien zonder onze kopregels te hoeven kennen.
+     Ook dit veld leest de route niet — zie hierboven. Het blijft in het
+     lichaam staan als vastlegging aan ONZE kant en niet als afspraak. */
   acceptatie = false,
 } = {}) {
   const v = lead.velden || {};
@@ -329,14 +570,61 @@ export function naarVerzoek(lead, {
     herkomst: x?.herkomst ?? null,
     bron: x?.bron ?? null,
   }]);
+  /* DE DRIE VRIJE TEKSTVELDEN, op de lengte die de route ze geeft. Zelf kappen
+     en niet door `schoon()` laten kappen: dan staat de grens hier zichtbaar in
+     plaats van onzichtbaar aan de andere kant van het netwerk. */
+  const kap = (x, max) => (x === null || x === undefined || x === ''
+    ? null : zonderPuntbrackets(x).slice(0, max));
+  const rapportagetype = v.rapportagetype?.waarde || null;
+  const herkomstUrl = v.herkomst_url?.waarde || null;
+
   return {
     lead_type: TOEGESTANE_SOORTEN.includes(lead_type) ? lead_type : 'contact',
     site: SITE,
     page_url: pagina || `${process.env.PUBLIEKE_BASIS || 'https://www.vibeenergy.nl'}/aanvraag`,
+    /* `referrer` en `landing_page` LEEST DE ROUTE OP DIT NIVEAU. `referrer`
+       blijft null zolang de keten hem niet kent — null is 'niet gemeten' en
+       `page_url` invullen zou de pagina van het formulier als verwijzer
+       opschrijven. De herkomst-URL is wél bekend en hoort bij `landing_page`. */
     referrer: null,
+    landing_page: kap(herkomstUrl, 200),
     naam: v.naam?.waarde || null,
     email: v.email?.waarde || null,
     telefoon: v.telefoon?.waarde || null,
+    /* `bedrijf` staat in de notitie bovenaan en in de leadtitel van soort
+       `netcongestie`; de lead noemt hetzelfde veld `organisatie`. */
+    bedrijf: kap(v.organisatie?.waarde, 120),
+    /* HET PLANBARE ADRES — drie velden die de route via
+       `bewaarIntakevelden()` als leadveld wegschrijft, en waar de slotmotor
+       zijn werkgebied, zijn adviseurs en zijn tijden uit haalt. Alle drie
+       komen als gemeten BAG-feit uit het rapportobject; zij worden NERGENS uit
+       de adresregel terugontleed. De lengtes zijn die van de route: postcode
+       8, huisnummer 12, toevoeging 12 (en die laatste houdt daar alleen
+       letters, cijfers, spatie en streepje over). */
+    postcode: kap(v.postcode?.waarde, 8),
+    huisnummer: kap(v.huisnummer?.waarde, 12),
+    toevoeging: kap(v.huisnummertoevoeging?.waarde, 12),
+    /* `product` leest de route voor ELKE soort en `notitieVan()` zet hem als
+       "Interesse: ..." in de notitie. Het rapportagetype is wat de aanvrager
+       vroeg, dus dat is het product. */
+    product: kap(rapportagetype, 60),
+    /* `onderwerp` en `bericht` bestaan alleen voor soort `contact`; bij de
+        andere soorten negeert de route ze. Zij gaan onvoorwaardelijk mee: een
+        veld dat per soort verdwijnt zou hier een tweede soortenlijst
+        betekenen, en de route heeft die al. */
+    onderwerp: kap(rapportagetype ? `Rapportage-aanvraag — ${rapportagetype}` : 'Rapportage-aanvraag', 80),
+    bericht: berichtVoorLead(lead),
+    /* DE ATTRIBUTIEBAG, met de sleutels die `keurWebsitelead()` werkelijk
+       leest. Alleen wat de keten MEET: de aanvraag kent een campagne en een
+       herkomst-URL en geen utm_source, utm_medium, utm_term of utm_content.
+       Die vier blijven dus weg in plaats van met een verzonnen waarde mee te
+       reizen — `schoon()` maakt van een ontbrekende sleutel een lege tekst, en
+       dat is precies het juiste antwoord. */
+    attributie: {
+      utm_campaign: kap(v.campagne?.waarde, 120),
+      landing_page: kap(herkomstUrl, 200),
+      last_touch_page: kap(herkomstUrl, 200),
+    },
     metadata: {
       form_id: 'rapportage-aanvraag',
       propositie: v.rapportagetype?.waarde || null,
@@ -399,11 +687,16 @@ export function naarVerzoek(lead, {
    `true` werd 'true', `[1,2]` werd '1,2'. De lege tekst is het ergste geval,
    want precies die waarde werd geweigerd zodra de route hem zélf stuurde.
 
-   WAT HIER NIET WORDT VERZONNEN: de vorm die de route werkelijk gebruikt. Er
-   is geen toegang tot `dashboard.vibeenergy.nl`, dus is die ONGEMETEN. Deze
-   poort weigert daarom wat aantoonbaar geen identificatie KAN zijn — een
-   lijst, een object, een booleaanse waarde, niets, een lege tekst, een getal
-   dat geen getal is — en schrijft geen formaat voor dat wij niet kennen.
+   DE VORM IS PER 7 DECEMBER 2026 GEMETEN, en hij blijft ruim toegestaan. De
+   route geeft op het CRM-pad `leadId: rij.lead_id` terug, uit de
+   databasefunctie `maak_website_lead()` — dus de sleutel die deze poort al
+   las, staat er en heet zo. WELK FORMAAT die kolom heeft, is nog steeds
+   ongemeten (dat staat in het databaseschema en niet in de route), en daarom
+   weigert deze poort nog altijd alleen wat aantoonbaar geen identificatie KAN
+   zijn — een lijst, een object, een booleaanse waarde, niets, een lege tekst,
+   een getal dat geen getal is — en schrijft geen formaat voor dat wij niet
+   kennen. Op het scaninbox-pad heet het veld `aanvraagId`, maar dat pad geldt
+   alleen voor entiteit VIBEHOME (`INBOX_ENTITEITCODES`) en niet voor VIBE.
 
    0 EN -1 PASSEREN, en dat is een keuze met een reden. Zij werden tot nu toe
    geweigerd omdat 0 FALSY is en niet omdat hij misvormd is; dat is precies de
@@ -488,12 +781,16 @@ export function beoordeelAntwoord(httpOk, body) {
    commerciële fase vast die geen enkel systeem buiten dit proces ooit ontving
    en die bij een herstart weg was.
 
-   WAT HIER NIET WORDT VERZONNEN, en dat is dezelfde grens als bij
-   `leesLeadId()`: de VORM die de echte statusroute gebruikt. Er is geen
-   toegang tot `dashboard.vibeenergy.nl`, dus is die ONGEMETEN. Wat hier staat
-   is het verzoek dat wij zelf kunnen verantwoorden — welke lead, welke fase,
-   waarvandaan, wanneer — en een succesbepaling die hergebruikt wat het
-   leadcontract al afdwingt in plaats van een tweede waarheid te maken.
+   DE STATUSROUTE BESTAAT NIET, en dat is op 7 december 2026 gemeten in plaats
+   van aangenomen. In de dashboardbron staat onder `app/api/public/site/lead/`
+   uitsluitend `route.ts`; er is geen `status/`-route. De terugval
+   `${LEAD_EINDPUNT}/status` wijst dus naar een pad dat niet bestaat, en een
+   andere waarde in `LEAD_STATUS_EINDPUNT` zou naar een tweede niet-bestaand
+   pad wijzen. Wat hier staat is daarmee een verzoek dat wij KUNNEN
+   verantwoorden — welke lead, welke fase, waarvandaan, wanneer — en dat pas
+   iets aflevert zodra die route aan de dashboardkant wordt gebouwd. De
+   succesbepaling hergebruikt wat het leadcontract al afdwingt in plaats van
+   een tweede waarheid te maken.
 
    DE lead_id GAAT MEE EN NIET ALLEEN HET rapport_id. Het rapport_id is ONZE
    sleutel; de ontvangende kant kent de lead onder het `leadId` dat zij zelf
@@ -860,7 +1157,13 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
     },
 
     async registreer(lead, opties = {}) {
-      const verzoek = naarVerzoek(lead, opties);
+      /* DE LICHAAMSGRENS WORDT IN BEIDE MODI TOEGEPAST, en dat is de hele
+         reden dat hij hier staat en niet in de livetak. De route weigert een
+         lichaam boven 20.000 bytes met HTTP 400 en schrijft dan NIETS; zou de
+         verkleining alleen live gebeuren, dan zag geen enkel harnas haar en
+         was de eerste echte aanvraag met een gevuld dossier de ontdekking. */
+      const klein = verkleinVerzoek(naarVerzoek(lead, opties));
+      const verzoek = klein.verzoek;
       const idem = sleutelVoor(lead?.rapport_id);
 
       /* ======================================================================
@@ -872,6 +1175,20 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
          twee verschillende leadId's op — de ontdubbeling was volledig
          uitbesteed aan een eindpunt waar deze repository geen toegang tot
          heeft, en in testmodus was zij daarmee aantoonbaar afwezig.
+
+         EN DAT UITBESTEDEN WERKTE OOK NIET, zo bleek op 7 december 2026: de
+         route LEEST de kopregel `Idempotency-Key` nul keer. Zij rekent haar
+         eigen sleutel over de INHOUD van de lead — e-mailadres, soort,
+         product, postcode, huisnummer, toevoeging, onderwerp, bericht,
+         antwoorden en interesses — en geeft `hergebruikt: true` terug bij een
+         herhaling. Twee ontdubbelingen naast elkaar dus, met verschillende
+         sleutels, en dat is hier geen probleem maar wel iets om te weten: de
+         onze dekt 'dezelfde rapportage opnieuw aanbieden' binnen dit proces,
+         die van de route dekt 'dezelfde inhoud opnieuw ontvangen' over
+         processen heen. Daarom mag `bericht` niets dragen wat per poging
+         verschilt; zie `berichtVoorLead()`. De kopregel blijft meegaan omdat
+         hij niets kost en een volgende versie van die route hem kan gaan
+         lezen — maar hij is geen werkzaam bestanddeel.
 
          EEN AFGEKEURDE POGING BLOKKEERT NIETS. Alleen een BEVESTIGDE lead
          wordt teruggegeven; anders was een herkansing na een storing voorgoed
@@ -1171,16 +1488,21 @@ export function maakCrmAdapter({ modus, verstuur, verstuurStatus } = {}) {
      3. statusdoorgifte — beweegt de fase, en komt dat terug
      4. opruimen        — de proeflead weer weg, uit elke plek
 
-   WAT HIER ONGEMETEN BLIJFT en niet wordt verzonnen: of de ontvangende route
-   `onderdruk_notificaties` honoreert en of zij een verwijdering kent. Er is
-   geen toegang tot `dashboard.vibeenergy.nl`. Stap 4 ruimt op wat DEZE adapter
-   bewaart; de uitkomst draagt dat voorbehoud met zich mee, zodat een groene
-   proef niet als 'het record is aan de andere kant weg' leest.
+   WAT OP 7 DECEMBER 2026 IS GEMETEN, en het voorbehoud daarmee SCHERPER maakt
+   in plaats van kleiner: de route honoreert `onderdruk_notificaties` NIET —
+   het woord komt in haar broncode nul keer voor — en zij kent geen
+   verwijderroute. De enige isolatie die zij kent, is de ondertekende kopregel
+   `x-vibe-qa` uit `QA_HARNESS_SECRET`, en die bepaalt serverzijdig of de lead
+   als test wordt weggeschreven. Stap 4 ruimt dus op wat DEZE adapter bewaart
+   en kan aan de andere kant niets opruimen; de uitkomst draagt dat voorbehoud
+   mee, zodat een groene proef niet als 'het record is aan de andere kant weg'
+   leest.
    ========================================================================== */
 export const ACCEPTATIE_VOORBEHOUD =
-  'Deze proef meet de adapterkant. Of de ontvangende route onderdruk_notificaties honoreert en '
-  + 'of zij een verwijdering kent, is ONGEMETEN: er is geen toegang tot die route. Stap 4 ruimt op '
-  + 'wat deze adapter bewaart, niet wat de andere kant bewaart.';
+  'Deze proef meet de adapterkant. GEMETEN aan de ontvangende route: zij leest '
+  + 'onderdruk_notificaties niet en kent geen verwijderroute; isolatie loopt daar uitsluitend via de '
+  + 'ondertekende kopregel x-vibe-qa. Stap 4 ruimt op wat deze adapter bewaart, niet wat de andere '
+  + 'kant bewaart.';
 
 export async function acceptatieproef(adapter, {
   lead, dossier = null, opdracht = null, naar = LEADSTATUS[1],

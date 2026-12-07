@@ -79,6 +79,17 @@ export function naarLead({ rapport_id, aanvraag, contact, rapport, correlatie })
 
     /* 9–12 · waar gaat het over */
     adres: V(rapport?.adres?.adresregel, F, 'BAG'),
+    /* DE POSTCODE APART, NAAST DE ADRESREGEL — en dat is geen dubbeling.
+       Gemeten aan de ontvangende leadroute: zij schrijft `postcode` als
+       PLANBAAR leadveld weg (`bewaarIntakevelden`), en daar haalt de
+       slotmotor het werkgebied uit; zonder postcode geen werkgebied, dus geen
+       adviseurs en geen voorgestelde tijden. Uit de adresregel komt hij daar
+       niet: die is vrije tekst voor een mens. Hij staat als eigen veld in het
+       rapportobject (`adres.postcode`, bag:verblijfsobject, CC0), dus is dit
+       een projectie van een gemeten feit en geen ontleding van een string. */
+    postcode: V(rapport?.adres?.postcode, F, 'BAG'),
+    huisnummer: V(rapport?.adres?.huisnummer, F, 'BAG'),
+    huisnummertoevoeging: V(rapport?.adres?.toevoeging, F, 'BAG'),
     /* HET BEDRIJVENTERREIN IS DOOR DE AANVRAGER VERSTREKT en staat daarom op
        `G` en niet op `F`. Dat onderscheid is hier het hele punt: `gemeente`
        hieronder komt uit Bestuurlijke Gebieden en is een vastgesteld feit, de

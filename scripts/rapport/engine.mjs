@@ -1366,6 +1366,14 @@ export function stelSamen(feiten, { uit = [], generatiedatum, niveau2 = null } =
         postcode: feiten.verblijfsobject.waarde.postcode,
         woonplaats: feiten.verblijfsobject.waarde.woonplaats,
         vbo_id: feiten.verblijfsobject.waarde.identificatie,
+        /* HUISNUMMER EN TOEVOEGING KOMEN ER PER 7 DECEMBER BIJ, en blijven
+           binnen dezelfde grens: ook zij komen uit bag:verblijfsobject en niet
+           uit de Locatieserver. Zij staan hier omdat de CRM-leadroute ze als
+           planbaar adresveld bewaart; zonder huisnummer leest de notitie van
+           de opvolger als 'Adres: 6812AR' en kan de planner geen afspraak op
+           een pand zetten. Zie `huisnummerUitBag()` in bronnen.mjs. */
+        huisnummer: feiten.verblijfsobject.waarde.huisnummer ?? null,
+        toevoeging: feiten.verblijfsobject.waarde.toevoeging ?? null,
       }
       : null,
     pand_id: feiten.verblijfsobject?.waarde?.pand_id || null,

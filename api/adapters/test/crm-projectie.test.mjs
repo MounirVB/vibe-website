@@ -412,8 +412,25 @@ describe('G-3f6ecb47 · de adapter kan lezen en opruimen', () => {
     assert.equal(uit.onderdruk_notificaties, true);
     const verzoek = uit.stappen[0].verzoek;
     assert.equal(verzoek.metadata.onderdruk_notificaties, true);
-    assert.match(uit.voorbehoud, /ongemeten|niet gemeten/i,
-      'de proef hoort te zeggen dat het gedrag van de ontvangende route ongemeten is');
+    /* ======================================================================
+       DEZE TOETS PINDE EEN WOORD EN NIET EEN EIGENSCHAP, en hield daarmee
+       precies de meting tegen die hij hoorde af te dekken. Hij eiste de tekst
+       'ongemeten'. Op 7 december 2026 IS het gedrag van de ontvangende route
+       gemeten — zij leest `onderdruk_notificaties` niet — en toen werd het
+       voorbehoud schérper: van 'wij weten het niet' naar 'zij doet het niet,
+       en isolatie loopt via een ondertekende kopregel'. Dat is een betere
+       mededeling, en de toets ging erop rood.
+
+       WAT HIER NU WORDT GETOETST is de EIGENSCHAP die waar moet blijven: het
+       voorbehoud benoemt de ontvangende route en zegt wat deze proef NIET
+       dekt. Hoe dat onder woorden komt, mag verbeteren.
+       ==================================================================== */
+    assert.match(uit.voorbehoud, /route/i,
+      'het voorbehoud benoemt de ontvangende route niet');
+    assert.match(uit.voorbehoud, /onderdruk_notificaties/,
+      'het voorbehoud zegt niets over de onderdrukking die deze proef vraagt');
+    assert.match(uit.voorbehoud, /niet wat de andere kant bewaart/i,
+      'het voorbehoud zegt niet dat het opruimen alleen deze kant dekt');
   });
 
   test('de proef WEIGERT in livemodus zonder een benoemde opdracht', async () => {

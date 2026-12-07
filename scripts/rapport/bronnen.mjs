@@ -499,13 +499,34 @@ function fesFilter(veld, waarde) {
 }
 
 /** Een adresregel uit BAG-velden. `Utrechtseweg 310-B01, 6812AR Arnhem`. */
-export function adresUitBag(f) {
+/**
+ * Het huisnummer en de toevoeging als APARTE velden, uit dezelfde BAG-feature.
+ *
+ * ══ WAAROM DIT EEN EIGEN FUNCTIE IS ════════════════════════════════════════
+ *
+ * De leadroute van het dashboard bewaart `huisnummer` en `toevoeging` als
+ * planbare leadvelden; daar haalt de slotmotor zijn werkgebied uit. Die twee
+ * zaten tot nu toe alleen SAMENGEVOEGD in de adresregel, en de enige manier om
+ * ze daar weer uit te krijgen was de regel ontleden — een tweede adreswaarheid
+ * naast de BAG, die bij 'Plein 1944 12' aantoonbaar de verkeerde kant kiest.
+ *
+ * `adresUitBag()` GEBRUIKT DEZE FUNCTIE, en dat is het punt: de regel die een
+ * mens leest en de velden die een planner krijgt komen uit één berekening en
+ * kunnen dus niet uiteenlopen.
+ */
+export function huisnummerUitBag(f) {
   const nummer = [
     f.huisnummer,
     f.huisletter && String(f.huisletter).trim() ? String(f.huisletter).trim() : '',
   ].filter((x) => x !== null && x !== undefined && x !== '').join('');
-  const toev = f.toevoeging && String(f.toevoeging).trim() ? `-${String(f.toevoeging).trim()}` : '';
-  const links = [f.openbare_ruimte, `${nummer}${toev}`].filter(Boolean).join(' ').trim();
+  const toev = f.toevoeging && String(f.toevoeging).trim() ? String(f.toevoeging).trim() : '';
+  return { huisnummer: nummer || null, toevoeging: toev || null };
+}
+
+export function adresUitBag(f) {
+  const { huisnummer: nummer, toevoeging } = huisnummerUitBag(f);
+  const toev = toevoeging ? `-${toevoeging}` : '';
+  const links = [f.openbare_ruimte, `${nummer || ''}${toev}`].filter(Boolean).join(' ').trim();
   const rechts = [f.postcode, f.woonplaats].filter(Boolean).join(' ').trim();
   return [links, rechts].filter(Boolean).join(', ') || null;
 }
@@ -557,6 +578,12 @@ export async function verblijfsobject(vboId) {
     adresregel: adresUitBag(f),
     postcode: f.postcode || null,
     woonplaats: f.woonplaats || null,
+    /* HUISNUMMER EN TOEVOEGING APART, uit dezelfde feature en dezelfde
+       berekening als de adresregel hierboven. Zie `huisnummerUitBag()`: zij
+       zijn nodig als planbaar leadveld en mogen niet uit de regel worden
+       terugontleed. Ook deze velden komen uit bag:verblijfsobject en vallen
+       dus onder CC0 — er komt geen bron bij. */
+    ...huisnummerUitBag(f),
   }, {
     bron: 'PDOK BAG WFS (bag:verblijfsobject)', bron_url: url,
     herkomst: HERKOMST.VASTGESTELD_FEIT, mag: RECHTEN.pdok_bag_wfs,
