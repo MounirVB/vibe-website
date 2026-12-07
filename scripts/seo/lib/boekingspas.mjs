@@ -132,10 +132,18 @@ export function boekingscontext(p, { campagne = null } = {}) {
  *
  * @param {string} html   de pagina zoals zij op schijf staat
  * @param {object} p      het paginarecord uit data/seo/paginaclassificatie.json
- * @param {function} [overslaan]  `(href, attributen) => boolean`. Waar voor een
- *        knop die een ANDERE pas gaat vervangen; die blijft dan onaangeroerd en
- *        telt als `overgeslagen`. Deze module beslist dat niet zelf: zij kent
- *        de conversiecomponent niet.
+ * @param {function} [overslaan]  `(href, attributen, tekst) => boolean`. Waar
+ *        voor een knop die een ANDERE pas gaat vervangen; die blijft dan
+ *        onaangeroerd en telt als `overgeslagen`. Deze module beslist dat niet
+ *        zelf: zij kent de conversiecomponent niet.
+ *
+ *        DE KNOPTEKST GAAT MEE, en dat is er op 7 december 2026 bijgekomen met
+ *        een gemeten reden. Sinds de planner op het EIGEN plannerpad draait, is
+ *        de bestemming niet meer genoeg om te weten WELKE pas een knop hoort te
+ *        krijgen: `/contact` is zowel de planner als de plek waar een generieke
+ *        contactknop heen wijst, en alleen de tekst scheidt die twee. Zonder
+ *        dit derde argument kon de aanroeper de afspraakknop niet uitzonderen
+ *        en bleef die zonder herkomst achter.
  * @returns {{html: string, gewijzigd: number, ongewijzigd: number,
  *            overgeslagen: number, urls: string[]}}
  */
@@ -152,7 +160,7 @@ export function verrijkBoekingen(html, p, { campagne = null, overslaan = null } 
   let ongewijzigd = 0;
   let overgeslagen = 0;
   const urls = [];
-  const nieuw = html.replace(BOEKINGSLINK, (heel, ws, voor, href, na) => {
+  const nieuw = html.replace(BOEKINGSLINK, (heel, ws, voor, href, na, positie, heleHtml) => {
     /* EEN TEKSTLINK NAAR DE PLANNER IS GEEN AFSPRAAKKNOP, en dat wordt GETELD
        en niet stil weggelaten: `overgeslagen` is het getal waarmee een
        aanroeper kan zien dat er wél naar de planner wordt gelinkt zonder dat
@@ -163,7 +171,17 @@ export function verrijkBoekingen(html, p, { campagne = null, overslaan = null } 
        niet en hoort die ook niet te kennen. Zie de aanroep in
        scripts/seo/integreer-conversie.mjs voor de gemeten reden — zonder deze
        grens had de keten twee runs nodig om één vast punt te halen. */
-    if (overslaan && overslaan(href, voor + na)) { overgeslagen += 1; return heel; }
+    /* DE TEKST VAN DEZE KNOP, uit het document en niet uit het patroon. Het
+       patroon dekt met opzet alleen de openingstag — het moet ook links vinden
+       waarvan de inhoud opmaak draagt — dus wordt de tekst hier uit de HTML
+       geknipt: vanaf het einde van de tag tot de sluittag, zonder de SVG die
+       bij het ontwerp hoort. */
+    const inhoud = String(heleHtml || '').slice(positie + heel.length);
+    const eind = inhoud.indexOf('</a>');
+    const ruw = eind === -1 ? '' : inhoud.slice(0, eind);
+    const svg = ruw.indexOf('<svg');
+    const tekst = (svg === -1 ? ruw : ruw.slice(0, svg)).replace(/\s+/g, ' ').trim();
+    if (overslaan && overslaan(href, voor + na, tekst)) { overgeslagen += 1; return heel; }
     /* DE OORSPRONKELIJKE HREF KOMT UIT HET BEWAARVELD ALS DAT ER STAAT. Zonder
        deze regel zou een tweede run de al verrijkte URL als basis nemen; die
        is dankzij `zonderUtm()` gelijk aan de oorspronkelijke, maar erop
@@ -186,7 +204,7 @@ export function verrijkBoekingen(html, p, { campagne = null, overslaan = null } 
 /** Zet elke verrijkte afspraakknop terug naar zijn oorspronkelijke href. */
 export function draaiBoekingenTerug(html) {
   let aantal = 0;
-  const nieuw = html.replace(BOEKINGSLINK, (heel, ws, voor, href, na) => {
+  const nieuw = html.replace(BOEKINGSLINK, (heel, ws, voor, href, na, positie, heleHtml) => {
     const al = /data-boeking-origineel="([^"]*)"/.exec(voor + na);
     if (!al) return heel;
     aantal += 1;

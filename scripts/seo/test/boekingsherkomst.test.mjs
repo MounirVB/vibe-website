@@ -277,10 +277,34 @@ describe('de herkomst leest terug naar de pagina waar de knop staat', () => {
     const uit = herkomstUit(boekingsUrl(BASIS, boekingsherkomst(ctx)));
     assert.equal(uit.draagt, true, uit.grond);
     assert.equal(uit.bronpagina, ctx.route);
-    assert.equal(uit.rapportagetype, ctx.rapportagetype);
     assert.equal(uit.zoekintentie, ctx.zoekintentie);
     assert.equal(uit.campagne, null, 'er is geen campagne meegegeven en er staat er een');
     assert.deepEqual(uit.vreemde_parameters, []);
+    /* ======================================================================
+       HET RAPPORTAGETYPE STAAT NIET MEER OP DE LINK, EN DAT IS DE REPARATIE
+       ----------------------------------------------------------------------
+       Hier stond `assert.equal(uit.rapportagetype, ctx.rapportagetype)`. Dat
+       klopte zolang `utm_campaign` drie betekenissen multiplexeerde met een
+       prefix — een noodzaak van de oude EXTERNE boeker, die alleen zijn eigen
+       vijf velden terugmeldde en waarbij WIJ de enige lezer waren.
+
+       Sinds de planner intern draait, leest `vibe/attributie.js` dit veld ruw
+       uit de URL en zet het ongewijzigd in de bag die naar het CRM gaat. Elke
+       afspraak vanaf een pagina zonder echte campagne leverde daar een lead op
+       met campagne `type:vastgoedenergieanalyse`. Het veld draagt daarom alleen
+       nog een ECHTE campagne; het rapportagetype is een eigenschap van de
+       PAGINA en staat in data/seo/paginaclassificatie.json, per bronpagina op
+       te zoeken.
+
+       GETOETST BLIJFT DAT HET VELD LEEG IS EN NIET IETS ANDERS. Een lege
+       waarde is informatie; een interne classificatie in een marketingveld is
+       een onwaarheid die later als feit wordt gelezen.
+       ==================================================================== */
+    assert.equal(uit.rapportagetype, null,
+      'het rapportagetype staat weer in utm_campaign; via vibe/attributie.js belandt die waarde '
+      + 'als campagnenaam in het CRM');
+    assert.equal(uit.paginatype, null,
+      'het paginatype staat weer in utm_campaign; zie de toelichting hierboven');
   });
 
   test('een ECHTE campagne gaat vóór het rapportagetype en blijft als campagne leesbaar', () => {
@@ -346,11 +370,20 @@ describe('de herkomst leest terug naar de pagina waar de knop staat', () => {
       assert.equal(uit.bronpagina, routeVan(k.url),
         `${k.bestand} wijst zijn boeking toe aan '${uit.bronpagina}' in plaats van aan `
         + `'${routeVan(k.url)}'; dan komt de omzet bij de verkeerde pagina terecht`);
-      if (k.pagina?.rapportagetype) {
-        assert.equal(uit.rapportagetype, k.pagina.rapportagetype,
-          `${k.bestand} draagt rapportagetype '${uit.rapportagetype}' terwijl de classificatie `
-          + `'${k.pagina.rapportagetype}' zegt`);
-      }
+      /* HET RAPPORTAGETYPE HOORT HIER NIET MEER TE STAAN, en dat is de
+         omgekeerde eis van wat er stond. Zie de toelichting bij 'wat erin
+         gaat, komt eruit' hierboven: `utm_campaign` draagt alleen nog een
+         ECHTE campagne, omdat `vibe/attributie.js` dit veld ruw uit de URL
+         leest en ongewijzigd naar het CRM doorzet. Een rapportagetype in dat
+         veld komt daar aan als campagnenaam.
+
+         WAT WEL MOET BLIJVEN GELDEN is de bronpagina hierboven — de eis van
+         §14 — en dat het rapportagetype uit de CLASSIFICATIE komt en niet uit
+         een querystring. Die classificatie is per bronpagina op te zoeken, en
+         `uit.bronpagina` is net gecontroleerd. */
+      assert.equal(uit.rapportagetype, null,
+        `${k.bestand} draagt rapportagetype '${uit.rapportagetype}' in utm_campaign; via `
+        + 'vibe/attributie.js belandt die waarde als campagnenaam in het CRM');
     }
     assert.deepEqual(zonder, [],
       `${zonder.length} van de ${knoppen.length} afspraakknoppen draagt geen herkomst; een `

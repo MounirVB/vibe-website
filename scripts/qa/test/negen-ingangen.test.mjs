@@ -27,6 +27,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { PLANNER_PAD } from '../../seo/lib/boekingsherkomst.mjs';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -238,36 +239,55 @@ describe('de reisurl komt uit een register', () => {
     assert.match(r.waarom, /geen vastgelegde zouZijn-URL/);
   });
 
-  test('de afspraakknoppen worden gemeten op het veld dat de DIENST terugmeldt', () => {
+  test('de afspraakknoppen worden gemeten op het veld dat de BOEKING terugmeldt', () => {
     /* DIT IS DE GRENS DIE DE OPDRACHT VRAAGT TE BENOEMEN, en de regel erachter
-       is op 5 december 2026 gecorrigeerd. Hier stond: "een href die `van=`
-       draagt, hoort als dragend te worden gelezen". Dat was onjuist — gemeten
-       in Calendly's eigen OpenAPI-schema draagt `Invitee.tracking` uitsluitend
-       de vijf utm-velden plus salesforce_uuid, en `van` staat er niet bij.
+       is twee keer gecorrigeerd.
 
-       Beide uitslagen staan hier, want een meting die maar één uitslag kan
-       geven, meet niets. En de DERDE staat er ook: `null` voor een href die
-       geen afspraakbestemming is. */
-    const metHerkomst = afspraakknoppen(
-      '<a href="https://calendly.com/x/30min?hide_gdpr_banner=1&amp;utm_content=energy-hubs">Plan</a>',
-    );
-    assert.equal(metHerkomst.length, 1);
+       5 DECEMBER 2026. Hier stond: "een href die `van=` draagt, hoort als
+       dragend te worden gelezen". Dat was onjuist — in het OpenAPI-schema van
+       de toenmalige EXTERNE boeker draagt `Invitee.tracking` uitsluitend de
+       vijf utm-velden plus salesforce_uuid, en `van` staat er niet bij.
+
+       7 DECEMBER 2026. De fixtures droegen de URL van die externe dienst, en
+       die bestaat niet meer: commit e8654306 zette de eigen planner op het
+       plannerpad en `grep -rl calendly --include='*.html' .` geeft 0. Het
+       patroon in `afspraakknoppen()` vond dus nul knoppen en deze toets
+       verwachtte er één — zij viel om op precies de reparatie die zij hoorde
+       af te dekken. De vijf utm-namen blijven het vervoermiddel, nu omdat
+       `vibe/attributie.js` precies die namen uit de URL leest.
+
+       Alle drie de uitslagen staan hier, want een meting die maar één uitslag
+       kan geven, meet niets: dragend, niet-dragend, en `null` voor een href
+       die geen afspraakbestemming is. */
+    const knop = (href) => `<a class="ve-btn ve-btn--primair" href="${href}">Plan een gesprek</a>`;
+
+    const metHerkomst = afspraakknoppen(knop(`${PLANNER_PAD}?utm_content=energy-hubs`));
+    assert.equal(metHerkomst.length, 1,
+      'de afspraakknop op het plannerpad wordt niet gevonden; dan meet dit harnas niets');
     assert.equal(metHerkomst[0].draagt_herkomst, true,
-      'een Calendly-href MET utm_content wordt niet als dragend gelezen; dan kan deze meting nooit '
+      'een plannerlink MET utm_content wordt niet als dragend gelezen; dan kan deze meting nooit '
       + 'groen worden terwijl de hele site die parameter sinds deze ronde draagt');
     assert.equal(metHerkomst[0].bronpagina, 'energy-hubs');
 
-    const zonder = afspraakknoppen('<a href="https://calendly.com/x/30min?hide_gdpr_banner=1">Plan</a>');
+    const zonder = afspraakknoppen(knop(PLANNER_PAD));
+    assert.equal(zonder.length, 1);
     assert.equal(zonder[0].draagt_herkomst, false, zonder[0].grond);
 
     /* HET VALSE POSITIEF DAT DEZE TOETS EERDER ZELF AFDWONG. `van=` komt niet
        terug uit de boeking; een poort die er groen op wordt, maakt elke andere
        uitslag onbetrouwbaar. */
-    const valsPositief = afspraakknoppen('<a href="https://calendly.com/x/30min?van=energy-hubs">Plan</a>');
+    const valsPositief = afspraakknoppen(knop(`${PLANNER_PAD}?van=energy-hubs`));
     assert.equal(valsPositief[0].draagt_herkomst, false,
-      '`van=` wordt als herkomst gelezen terwijl Calendly die parameter niet terugmeldt');
+      '`van=` wordt als herkomst gelezen terwijl de boeking die parameter niet terugmeldt');
     assert.deepEqual(valsPositief[0].vreemde_parameters, ['van'],
-      'de parameter die de dienst weggooit, wordt niet gemeld');
+      'de parameter die de boeking weggooit, wordt niet gemeld');
+
+    /* EEN TEKSTLINK NAAR DE PLANNER IS GEEN AFSPRAAKKNOP. Gemeten over de
+       uitgeleverde pagina's: 52 links naar het plannerpad, waarvan 48
+       tekstlinks in de terugvalnavigatie. Zonder deze grens meldde dit harnas
+       er 48 per pagina als afspraakknop zonder herkomst. */
+    assert.deepEqual(afspraakknoppen(`<a href="${PLANNER_PAD}">Contact</a>`), [],
+      'een tekstlink naar de planner wordt als afspraakknop gelezen');
 
     /* EN DE PAGINA'S ZELF, als de harnasfixtures er een dragen: elke
        afspraakknop hoort nu herkomst te dragen. Geen gepind aantal — de

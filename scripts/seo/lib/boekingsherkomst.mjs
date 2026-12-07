@@ -197,6 +197,61 @@ export const PLANNER_PAD = '/contact';
 /** Het anker van de planner op die pagina. Alleen voor de leesbaarheid. */
 export const PLANNER_ANKER = 'plan';
 
+/* ============================================================================
+   DE TEKST ONDER EEN AFSPRAAKKNOP — EN WAAROM ZIJ NODIG IS NAAST HET PAD
+   ----------------------------------------------------------------------------
+   `/contact` is sinds commit e8654306 TWEE dingen tegelijk: de pagina waar de
+   eigen planner op staat, en de plek waar een gewone 'neem contact op'-
+   verwijzing heen gaat. Voor de meetlaag maakt dat niets uit — `isBoekingsUrl()`
+   vraagt alleen of een URL de planner BEREIKT. Voor de conversielaag maakt het
+   alles uit: zij mag een generieke contactknop wél naar de aanvraagroute
+   verleggen en de AFSPRAAKKNOP niet.
+
+   GEMETEN WAT HET VERSCHIL KOSTTE, op 7 december 2026 na de samenvoeging.
+   `scripts/seo/integreer-conversie.mjs` sloot de afspraakknop uit met een
+   patroon op de DIENSTNAAM van de oude externe planner. Toen main die dienst
+   verving door `/contact`, vond dat patroon niets meer, en stond `/contact` in
+   de aansluitbare lijst als 'generiek contact'. Uitkomst, geteld over de
+   uitgeleverde pagina's: op 26 pagina's was de knop 'Plan een gesprek'
+   herschreven naar `/aanvraag?...`, met de oorspronkelijke bestemming nog
+   netjes in `data-cta-origineel="/contact"`. De planner was van die pagina's
+   verdwenen — de productiefunctie die §8 van de opdracht vraagt te BEHOUDEN,
+   stilgezet door een uitsluiting die aan een vertrokken dienstnaam hing.
+
+   DE REGEL IS TEGEN DE WERKELIJKHEID GEVALIDEERD en niet beredeneerd. De
+   verzameling pagina's waar main `calendly` in `/contact` veranderde is 29;
+   deze regel wijst er 26 aan plus de 3 die de conversiepas toch al uitzondert
+   (/404, /over-ons, /projecten) — samen exact 29, met nul valse treffers. De
+   elf andere omgezette `/contact`-knoppen dragen teksten als 'Laat uw profiel
+   doorrekenen' en 'Vraag een opslaganalyse aan': die VRAGEN om de
+   rapportageroute en horen omgezet te blijven.
+
+   DEZE LIJST IS EEN TWEEDE PLEK MET DEZELFDE WAARDE, net als PLANNER_PAD
+   hierboven, en met dezelfde bescherming: de toetsbundel leest de teksten die
+   `vibe/chrome.js` onder zijn eigen afspraakknoppen zet en vergelijkt ze
+   hiermee.
+   ========================================================================== */
+export const PLANNERKNOPTEKSTEN = Object.freeze(['Plan een gesprek']);
+
+/**
+ * Is dit de primaire afspraakknop naar de eigen planner?
+ *
+ * TWEE VOORWAARDEN, EN BEIDE NODIG. De bestemming moet de planner bereiken én
+ * de tekst moet die van een afspraakknop zijn. Alleen de bestemming zou elke
+ * contactverwijzing uitsluiten van de conversiepas; alleen de tekst zou een
+ * knop met diezelfde woorden naar een ANDERE pagina uitsluiten.
+ *
+ * DE VERGELIJKING IS OP GENORMALISEERDE TEKST en niet op de ruwe inhoud: de
+ * knop staat in de opmaak met inspringing en soms met een pijl-SVG erachter,
+ * en die witruimte hoort geen verschil te maken.
+ */
+export function isAfspraakknop(href, tekst) {
+  if (!isBoekingsUrl(href)) return false;
+  const t = String(tekst == null ? '' : tekst).trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!t) return false;
+  return PLANNERKNOPTEKSTEN.some((x) => x.toLowerCase() === t);
+}
+
 /* De historische EXTERNE bestemming. Zij staat hier alleen nog om de nulmeting
    van 5 december 2026 te kunnen LEZEN; poort 13 van scripts/seo/audit.mjs
    verbiedt haar actief in alles wat een bezoeker bereikt. */
@@ -233,16 +288,45 @@ export function boekingsherkomst(ctx = {}) {
   prm.utm_source = UTM_SOURCE;
   prm.utm_medium = UTM_MEDIUM;
 
-  /* DE DRIE SOORTEN, EN DE VOORRANG IS NIET WILLEKEURIG. Een meegegeven
-     campagne is de OORSPRONKELIJKE acquisitiebron; het rapportagetype en het
-     paginatype zijn eigenschappen van de pagina waar hij toevallig landde.
-     §14 vraagt de oorspronkelijke bron te bewaren, dus die gaat voor. */
+  /* ══════════ `utm_campaign` DRAAGT ALLEEN NOG EEN ECHTE CAMPAGNE ══════════
+     WAT HIER STOND, EN WAAROM HET WERKTE ZOLANG DE PLANNER EXTERN WAS. Drie
+     soorten konden in dit ene veld staan — `campagne:`, `type:` en `pagina:` —
+     met een prefix om ze te kunnen onderscheiden. Die multiplexing was een
+     noodzaak van de oude externe boeker: die meldde precies vijf eigen
+     trackingvelden terug en geen enkel veld van ons, dus moest alles wat wij
+     wilden weten in die vijf passen. WIJ waren ook de enige lezer: de waarde
+     kwam via de boeking bij ons terug en `herkomstUit()` pelde de prefix eraf.
+
+     GEMETEN OP 7 DECEMBER 2026, EN DAARMEE VERVIEL DE NOODZAAK ÉN BEGON DE
+     SCHADE. De planner draait op het EIGEN plannerpad, dus is de afspraaklink
+     interne navigatie — en op die pagina leest `vibe/attributie.js` r94
+     `utm_campaign` RUW uit de URL, met voorrang boven de schone waarde die de
+     GTM-container bij binnenkomst in `sessionStorage` zet. Die bag gaat
+     ongewijzigd naar de leadroute en belandt in het CRM als `utmCampaign`.
+     Uitkomst: elke afspraak vanaf een pagina zonder echte campagne leverde een
+     lead op met campagne `pagina:overig` of `type:netcongestieanalyse`, en een
+     afspraak MET een advertentiecampagne leverde `campagne:netcongestie-q4` op
+     terwijl de juiste waarde een regel verderop stond. Een marketingveld vol
+     interne classificaties maakt de vraag 'welke advertentie leverde deze lead
+     op' onbeantwoordbaar — precies wat §14 wil beantwoorden.
+
+     WAT ER IN DE PLAATS KOMT: NIETS, en dat is het antwoord en geen gat. De
+     BRONPAGINA — de eis van §14 — staat in `utm_content` en blijft daar. De
+     zoekintentie staat in `utm_term`. Het rapportagetype en het paginatype zijn
+     eigenschappen van de PAGINA; zij staan in data/seo/paginaclassificatie.json
+     en zijn daar per bronpagina op te zoeken, dus ze op de link zetten voegde
+     geen kennis toe en kostte het campagneveld. Een eigen parameter ervoor
+     zetten zou ze uit het marketingveld halen en alsnog een tweede
+     parameterwoordenboek op een afspraaklink zetten; blok 1 van de toetsbundel
+     verbiedt dat met reden.
+
+     `herkomstUit()` BLIJFT DE PREFIX LEZEN. De nulmeting van 5 december en de
+     pagina's die nog niet opnieuw zijn gegenereerd dragen hem veertig keer;
+     een lezer die hem niet meer kent, zou die stand als campagne `type:x`
+     terugmelden. Lezen en schrijven zijn hier dus met opzet niet symmetrisch.
+     ══════════════════════════════════════════════════════════════════════ */
   const campagne = kort(ctx.campagne);
-  const rapportagetype = kort(ctx.rapportagetype);
-  const paginatype = kort(ctx.paginatype);
-  if (campagne) prm.utm_campaign = `campagne:${campagne}`;
-  else if (rapportagetype) prm.utm_campaign = `type:${rapportagetype}`;
-  else if (paginatype) prm.utm_campaign = `pagina:${paginatype}`;
+  if (campagne) prm.utm_campaign = campagne;
 
   prm.utm_content = route;
 

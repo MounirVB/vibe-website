@@ -75,7 +75,7 @@ import { kiesConversieknop, contextGebreken } from '../browsertest/conversiekeuz
 /* WIE WEET WAT EEN AFSPRAKENBOEKER TERUGMELDT. Zie `afspraakknoppen()`
    hieronder: dit harnas las `van=` en dat is een parameter die Calendly
    aantoonbaar weggooit. De gemeten waarheid staat op één plek. */
-import { herkomstUit } from '../seo/lib/boekingsherkomst.mjs';
+import { herkomstUit, PLANNER_PAD } from '../seo/lib/boekingsherkomst.mjs';
 /* DRIETALLIG, en daarom statisch: `niveau2Voor()` is synchroon en moet weten of
    dit klanttype een COLLECTIEVE entiteit is. `null` betekent NIET GEMETEN en
    houdt de individuele keten aan — zo staat het ook in `stand()`. */
@@ -893,8 +893,24 @@ export function conversieknoppen(html) {
    ========================================================================== */
 export function afspraakknoppen(html) {
   const uit = [];
-  for (const m of String(html).matchAll(/<a\s[^>]*href="(https?:\/\/[^"]*calendly[^"]*)"/g)) {
-    const href = m[1].replace(/&amp;/g, '&');
+  /* ══════════ EEN SONDE DIE NIET MEER KON AFGAAN ══════════════════════════
+     Hier stond een patroon op de URL van de oude EXTERNE boeker. Sinds commit
+     e8654306 de eigen planner op het plannerpad zette, staat die URL nergens
+     meer in de HTML — gemeten: `grep -rl calendly --include='*.html' . | wc -l`
+     geeft 0 — en dus vond deze lus NUL knoppen en meldde dit harnas stil dat
+     er geen afspraakknoppen zijn. Een sonde die nul treffers heeft, keurt alles
+     goed.
+
+     Het patroon volgt nu `PLANNER_PAD` uit lib/boekingsherkomst.mjs, met
+     dezelfde klassegrens als de pas daar: `class="ve-btn"` scheidt een
+     afspraakKNOP van de contactverwijzing in de voetnavigatie. */
+  const padInPatroon = PLANNER_PAD.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const AFSPRAAK = new RegExp(
+    `<a\\s([^>]*?)href="(${padInPatroon}(?:[?#][^"]*)?)"([^>]*)>`, 'g',
+  );
+  for (const m of String(html).matchAll(AFSPRAAK)) {
+    if (!/class="ve-btn[^"]*"/.test(m[1] + m[3])) continue;
+    const href = m[2].replace(/&amp;/g, '&');
     const h = herkomstUit(href);
     uit.push({
       href,

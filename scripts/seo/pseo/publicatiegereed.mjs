@@ -694,7 +694,36 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    getal in een constante dat door geen enkele toets wordt gelezen, drijft weg
    zonder dat iets rood wordt; dat is hier vier dagen gebeurd. Het staat nu
    gecorrigeerd op de meting, met deze regel erbij zodat de volgende lezer weet
-   dat de waarde is nagemeten en niet overgenomen. */
+   dat de waarde is nagemeten en niet overgenomen.
+
+   ──── ZESDE BIJWERKING, DEZELFDE DAG — DE AFSPRAAKKNOP IS TERUGGEZET ────────
+   De vijfde bijwerking hierboven telde twee bestaande pagina's die hun eerste
+   getelde interne link wonnen. Dat getal was juist op het moment van meten en
+   het was een MOMENTOPNAME van een halve toestand: op dat moment had
+   `scripts/seo/integreer-conversie.mjs` de afspraakknop op 26 pagina's al
+   herschreven naar de aanvraagroute, omdat zijn uitsluiting nog aan de naam
+   van de vertrokken externe dienst hing. Alleen de 3 pagina's die die pas toch
+   al uitzondert hielden hun `/contact`-knop — vandaar 'over-ons en projecten'
+   plus /404, dat geen INDEX-route is en dus niet meetelt.
+
+   Met die uitsluiting hersteld (zie `isAfspraakknop()` in
+   lib/boekingsherkomst.mjs) staat de knop weer op alle 29 pagina's waar main
+   hem zette, en winnen er dus veel meer hun eerste getelde link:
+
+     bestaand_hoogste         1 -> 1   (ongewijzigd: nog steeds één link)
+     bestaand_hoogste_routes  2 -> 28  pagina's op dat maximum
+
+   GEMETEN met de methode van de toets zelf, op de werkboom na één volledige
+   ketenrun. `/aanvraag` is géén INDEX-route en telde dus niet mee; `/contact`
+   is dat wel. Het MAXIMUM beweegt daarom niet — één is nog steeds één — maar de
+   verzameling pagina's die het halen, groeit van 2 naar 28. Dat is precies de
+   reden dat die verzameling hier staat en niet alleen het getal: zonder de
+   routes was deze verschuiving onzichtbaar gebleven.
+
+   DE ONDERGRENS BEWEEGT OPNIEUW NIET, en de gegenereerde pagina's evenmin: 402
+   pagina's, laagste 6 op kennis/kw-versus-kwh, hoogste 68 op
+   regios/noord-brabant/tilburg, mediaan 45. Hun <main> draagt geen
+   afspraakknop. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-07',
@@ -706,7 +735,20 @@ export const INTERNE_LINKS = Object.freeze({
   gegenereerd_aantal: 402,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
-  bestaand_hoogste_routes: Object.freeze(['over-ons', 'projecten']),
+  /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.
+     Een `.length`-toets zou meebewegen met elke pagina die erbij komt; deze
+     lijst maakt zichtbaar WELKE pagina's hun afspraakknop dragen, en dus ook
+     wanneer er één stil uitvalt. */
+  bestaand_hoogste_routes: Object.freeze([
+    '', 'energy-hubs', 'industrie-logistiek', 'industrie-recreatie',
+    'industrie-residentieel', 'industrie-vastgoed', 'industrie-vve', 'microgrids',
+    'over-ons', 'project-arnhem-60', 'project-bart-crumstraat', 'project-burchtstraat',
+    'project-dormio-medemblik', 'project-formupgrade', 'project-hazenweg-61',
+    'project-hedin-alkmaar', 'project-hedin-amsterdam', 'project-ketsheuvel',
+    'project-kwakkenbergflat', 'project-nieuw-schoonoord', 'project-piersonstraat',
+    'project-purmerend', 'project-ratio-16', 'project-schouwburgring',
+    'project-van-beethovenstraat', 'projecten', 'systeem-laadpalen', 'vibe-control',
+  ]),
 });
 
 let _indexRoutes = null;

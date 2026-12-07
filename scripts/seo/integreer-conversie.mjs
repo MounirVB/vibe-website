@@ -54,6 +54,7 @@ import { conversieVoor, normaliseerUrl } from './conversie.mjs';
    Een toets kan die drie functies daarom niet uit dit bestand halen. */
 import { verrijkBoekingen, draaiBoekingenTerug } from './lib/boekingspas.mjs';
 import { magAansluiten, hrefAlsPad } from './lib/aansluitbaar.mjs';
+import { isAfspraakknop, PLANNER_PAD } from './lib/boekingsherkomst.mjs';
 
 const WORTEL = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const KLASSIFICATIE = join(WORTEL, 'data', 'seo', 'paginaclassificatie.json');
@@ -195,7 +196,21 @@ export { hrefAlsPad, AANSLUITBAAR } from './lib/aansluitbaar.mjs';
       `--terug --schrijf` in zijn geheel weer verwijderd.
    ========================================================================== */
 const NEVENROUTE_PAGINATYPEN = ['oplossing'];
-const IS_CALENDLY = /^https?:\/\/(www\.)?calendly\.com/;
+
+/* ============================================================================
+   HIER STOND `IS_CALENDLY`, EN DIE REGEL DEED MEER WERK DAN HIJ LEEK TE DOEN
+   ----------------------------------------------------------------------------
+   Hij hield de primaire afspraakknop buiten deze pas, met de reden die
+   hieronder nog staat: vervangen door een formulier is een besluit voor
+   directie. Toen origin/main de externe planner verving door de EIGEN planner
+   op /contact, vond dat patroon niets meer — en omdat `/contact` in de
+   aansluitbare lijst staat als 'generiek contact', herschreef deze pas de
+   afspraakknop op 26 pagina's naar /aanvraag.
+
+   `isAfspraakknop()` uit lib/boekingsherkomst.mjs weegt de bestemming ÉN de
+   knoptekst, en is daar tegen mains werkelijke wijziging gevalideerd. Zie de
+   toelichting bij `PLANNERKNOPTEKSTEN` in dat bestand.
+   ========================================================================== */
 
 /**
  * De ghost-klasse die bij DEZE rij hoort.
@@ -213,11 +228,11 @@ function ghostklasseNa(html, vanaf) {
   return m ? m[1] : 've-btn ve-btn--ghost ve-btn--lg';
 }
 
-function waaromNiet(href) {
+function waaromNiet(href, tekst = null) {
   const h = String(href || '');
-  if (IS_CALENDLY.test(h)) {
-    return 'de knop boekt een afspraak via Calendly; dat is een bewuste commerciële keuze '
-      + 'en vervangen door een formulier is een besluit voor directie';
+  if (isAfspraakknop(h, tekst)) {
+    return `de knop boekt een afspraak in de eigen planner op ${PLANNER_PAD}; dat is een bewuste `
+      + 'commerciële keuze en vervangen door een formulier is een besluit voor directie';
   }
   if (/^https?:/.test(h)) return `de knop wijst naar een externe bestemming (${h.replace(/^https?:\/\/([^/]+).*/, '$1')})`;
   if (h === '#aanvraag') return 'dit is de aanvraagpagina zelf; naar zichzelf verwijzen met context maakt een lus';
@@ -264,9 +279,19 @@ function knopstand(m, url) {
   const deel = splitsInhoud(m[2]);
   const bewaardeHref = alAangesloten ? attribuut(attrs, 'data-cta-origineel') : attribuut(attrs, 'href');
   const bewaardeTekst = alAangesloten ? attribuut(attrs, 'data-cta-tekst-origineel') : deel.tekst;
+  /* DE AFSPRAAKKNOP IS GEEN AANSLUITBARE KNOP, en die weging hoort HIER omdat
+     zij de TEKST nodig heeft; `magAansluiten()` ziet alleen de href. Zie de
+     toelichting hierboven bij de plek waar `IS_CALENDLY` stond. */
+  const afspraak = isAfspraakknop(bewaardeHref, bewaardeTekst);
   return {
-    m, attrs, alAangesloten, deel, bewaardeHref, bewaardeTekst,
-    groep: magAansluiten(bewaardeHref, url),
+    m, attrs, alAangesloten, deel, bewaardeHref, bewaardeTekst, afspraak,
+    groep: afspraak ? null : magAansluiten(bewaardeHref, url),
+    /* MOET DEZE PAS ZIJN EIGEN WERK INTREKKEN? Dat is waar wanneer hij de knop
+       eerder heeft aangesloten en hij hem nu uitzondert. Zonder deze stand
+       meldt de pas de knop als 'bewuste uitzondering' terwijl hij op schijf nog
+       naar /aanvraag wijst — een uitslag die zegt dat de planner er staat
+       terwijl hij er niet staat. Gemeten geval: 26 pagina's. */
+    trekIn: alAangesloten && afspraak,
   };
 }
 
@@ -345,6 +370,10 @@ function bestandVoor(url) {
    DE PAS
    ========================================================================== */
 const uitkomsten = [];
+/* De pagina's waar deze pas zijn EIGEN eerdere aansluiting heeft ingetrokken.
+   Apart van `uitkomsten`, want het is geen uitkomst van deze run maar een
+   correctie op een vorige — en dat verschil hoort in de uitslag te staan. */
+const ingetrokken = [];
 
 for (const p of paginas()) {
   const url = p.url || p;
@@ -472,14 +501,43 @@ for (const p of paginas()) {
      leveren, want uit een boeking komt geen rapportage-aanvraag. */
   try { conv = conversieVoor(url, { campagne: campagneVlag }); } catch { conv = null; }
 
-  const boeking = verrijkBoekingen(opSchijf, p, {
+  /* ══════════ EERST INTREKKEN WAT DEZE PAS NIET HAD MOGEN AANSLUITEN ══════
+     Een pas die zijn eigen werk niet kan INTREKKEN wanneer de uitsluitingsregel
+     verscherpt, laat het defect staan en meldt het alleen. Dat is precies wat
+     er gebeurde: na de samenvoeging met origin/main zondert deze pas de
+     afspraakknop weer uit, maar op schijf wees hij nog naar de aanvraagroute —
+     geteld over de uitgeleverde pagina's: 26.
+
+     DIT IS GEEN TWEEDE TERUGDRAAIRICHTING. `--terug` trekt ALLES in; dit trekt
+     uitsluitend de knoppen in die de pas vandaag zou uitzonderen, met dezelfde
+     `teruggedraaideKnop()` als `--terug`, dus byte-identiek inclusief de
+     oorspronkelijke tekst.
+
+     EN HIJ STAAT VÓÓR `verrijkBoekingen()`, niet erna. Dat is geen ordening uit
+     smaak: de ingetrokken knop wijst daarna naar het plannerpad, en alleen als
+     de verrijking hem in DEZELFDE run nog ziet, draagt hij meteen zijn
+     herkomst. Erna zou de keten twee runs nodig hebben om één vast punt te
+     halen — precies het gedrag dat de toelichting hierboven gemeten heeft. */
+  const standenVoor = primaireKnoppen(opSchijf).map((k) => knopstand(k, url));
+  const inTeTrekken = standenVoor.filter((s) => s.trekIn);
+  const naIntrekking = inTeTrekken.length
+    ? vervangKnoppen(opSchijf, inTeTrekken, teruggedraaideKnop)
+    : opSchijf;
+  if (inTeTrekken.length) ingetrokken.push({ url, aantal: inTeTrekken.length });
+
+  const boeking = verrijkBoekingen(naIntrekking, p, {
     campagne: campagneVlag,
     /* Alleen een PRIMAIRE knop op een pagina MET een conversieweg kan door de
        aansluiting worden overgenomen. Een ghost-knop (404.html) en elke knop
-       op een pagina zonder weg blijven dus van deze pas. */
-    overslaan: (href, attributen) => !!conv
+       op een pagina zonder weg blijven dus van deze pas.
+       EN DE AFSPRAAKKNOP BLIJFT VAN DEZE PAS. Hij staat op het plannerpad, dus
+       `magAansluiten()` keurt hem goed als 'generiek contact' — maar de
+       aansluiting zondert hem uit, en dan zou deze grens hem aan een pas geven
+       die hem niet aanraakt. Resultaat: een afspraakknop zonder herkomst. */
+    overslaan: (href, attributen, tekst) => !!conv
       && /ve-btn--primair/.test(attributen)
-      && !!magAansluiten(href, url),
+      && !!magAansluiten(href, url)
+      && !isAfspraakknop(href, tekst),
   });
   const origineel = boeking.html;
   const boek = (boeking.gewijzigd || boeking.ongewijzigd)
@@ -533,7 +591,7 @@ for (const p of paginas()) {
        De primaire knop blijft precies zoals hij is; er komt een route bij.
        Zie de toelichting bij NEVENROUTE_PAGINATYPEN hierboven. */
     const mag = NEVENROUTE_PAGINATYPEN.includes(p.paginatype)
-      && IS_CALENDLY.test(String(bewaardeHref || ''))
+      && isAfspraakknop(bewaardeHref, afsluitende.bewaardeTekst)
       && conv.aan === true;
     if (mag && NEVEN_KNOP.test(origineel)) {
       /* DE REDEN HOORT ERBIJ, en die regel is op 5 december 2026 bij de
@@ -566,7 +624,7 @@ for (const p of paginas()) {
         url, uitkomst: 'BEWUSTE_UITZONDERING',
         paginatype: p.paginatype || null,
         huidigeCta: bewaardeHref,
-        waarom: `${waaromNiet(hrefAlsPad(bewaardeHref, url))}. Een nevenroute is niet toegevoegd: `
+        waarom: `${waaromNiet(hrefAlsPad(bewaardeHref, url), afsluitende.bewaardeTekst)}. Een nevenroute is niet toegevoegd: `
           + 'deze pagina draagt al een verwijzing naar /aanvraag, en een tweede knop naar dezelfde '
           + 'bestemming is geen route maar ruis',
         zouZijn: conv.ctaUrl,
@@ -604,7 +662,7 @@ for (const p of paginas()) {
       url, uitkomst: 'BEWUSTE_UITZONDERING',
       paginatype: p.paginatype || null,
       huidigeCta: bewaardeHref,
-      waarom: waaromNiet(hrefAlsPad(bewaardeHref, url)),
+      waarom: waaromNiet(hrefAlsPad(bewaardeHref, url), afsluitende.bewaardeTekst),
       zouZijn: conv.ctaUrl,
       ...boek,
     });
@@ -705,6 +763,15 @@ const boekingsknoppen = metBoeking.reduce(
   (n, u) => n + (u.boekingsknoppen || u.boekingsherkomst_teruggedraaid || 0), 0,
 );
 if (metBoeking.length) {
+if (ingetrokken.length) {
+  const n = ingetrokken.reduce((t, x) => t + x.aantal, 0);
+  console.log(`\n  INGETROKKEN — ${n} knop(pen) op ${ingetrokken.length} pagina('s) stonden `
+    + 'aangesloten terwijl deze pas hen uitzondert; hun oorspronkelijke bestemming en tekst zijn '
+    + 'teruggezet. Dit is een CORRECTIE op een eerdere run en geen nieuwe uitkomst.');
+  for (const x of ingetrokken.slice(0, 5)) console.log(`         ${x.url} (${x.aantal})`);
+  if (ingetrokken.length > 5) console.log(`         … en nog ${ingetrokken.length - 5}`);
+}
+
   console.log(`\n  AFSPRAAKKNOPPEN — ${boekingsknoppen} op ${metBoeking.length} pagina's`);
   if (TERUG) {
     console.log('    herkomst teruggedraaid naar de oorspronkelijke bestemming');

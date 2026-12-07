@@ -3,14 +3,15 @@
  "modus": "aansluiten",
  "telling": {
   "UITGEZONDERD": 25,
-  "BEWUSTE_UITZONDERING": 2,
-  "ONGEWIJZIGD": 28,
-  "AANGESLOTEN": 398
+  "BEWUSTE_UITZONDERING": 24,
+  "NEVENROUTE_ONGEWIJZIGD": 4,
+  "AANGESLOTEN": 398,
+  "ONGEWIJZIGD": 2
  },
  "campagne": null,
  "afspraakknoppen": {
-  "paginas": 5,
-  "knoppen": 5
+  "paginas": 31,
+  "knoppen": 41
  },
  "paginas": [
   {
@@ -20,7 +21,7 @@
    "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
    "boekingsknoppen": 1,
    "boekingsherkomst": "ONGEWIJZIGD",
-   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Aoverig&amp;utm_content=404&amp;utm_term=Pagina%20niet%20gevonden"
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=404&amp;utm_term=Pagina%20niet%20gevonden"
   },
   {
    "url": "/algemene-voorwaarden",
@@ -74,8 +75,14 @@
   },
   {
    "url": "/energy-hubs",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "collectieve-verkenning"
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
+   "paginatype": "oplossing",
+   "rapportagetype": "collectieve-verkenning",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=energy-hubs&amp;utm_term=energy%20hub",
+   "waarom": "de primaire knop boekt een afspraak via Calendly en blijft onaangeroerd — dat is een bewuste commerciële keuze en vervangen is een besluit voor directie. Er is een NEVENROUTE naast gezet: een tweede knop naar /aanvraag met de volledige context (rapportagetype collectieve-verkenning, herkomst /energy-hubs). Daarmee is de reis vanaf deze pagina te meten zonder de commerciële keuze te wijzigen; welke van de twee routes primair hoort te zijn, is NIET besloten.",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=energy-hubs&amp;utm_term=energy%20hub"
   },
   {
    "url": "/exploitatie-zonder-investering",
@@ -85,33 +92,69 @@
   },
   {
    "url": "/",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "home",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=index&amp;utm_term=merknavigatie",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=index&p=netcongestie&intentie=merknavigatie&paginatype=home&product=zon&rapportagetype=netcongestieanalyse",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=index&amp;utm_term=merknavigatie"
   },
   {
    "url": "/industrie-logistiek",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "elektrificatieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "sector",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-logistiek&amp;utm_term=logistiek%2C%20transport%2C%20koeling",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=industrie-logistiek&p=oplossingadvies&type=logistiek&intentie=logistiek%2C%20transport%2C%20koeling&paginatype=sector&product=zon&rapportagetype=elektrificatieanalyse",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-logistiek&amp;utm_term=logistiek%2C%20transport%2C%20koeling"
   },
   {
    "url": "/industrie-recreatie",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "collectieve-verkenning"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "sector",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-recreatie&amp;utm_term=recreatie%2C%20parken%2C%20hotels",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=industrie-recreatie&p=gebiedsadvies&type=gebied&intentie=recreatie%2C%20parken%2C%20hotels&paginatype=sector&product=zon&rapportagetype=collectieve-verkenning",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-recreatie&amp;utm_term=recreatie%2C%20parken%2C%20hotels"
   },
   {
    "url": "/industrie-residentieel",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "portefeuillescan"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "sector",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-residentieel&amp;utm_term=woningportefeuilles",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=industrie-residentieel&p=pandadvies&type=corporatiebezit&intentie=woningportefeuilles&paginatype=sector&product=zon&rapportagetype=portefeuillescan",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-residentieel&amp;utm_term=woningportefeuilles"
   },
   {
    "url": "/industrie-vastgoed",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "vastgoedenergieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "sector",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-vastgoed&amp;utm_term=kantoren%20en%20commercieel%20vastgoed",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=industrie-vastgoed&p=pandadvies&type=kantoorpand&intentie=kantoren%20en%20commercieel%20vastgoed&paginatype=sector&product=zon&rapportagetype=vastgoedenergieanalyse",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-vastgoed&amp;utm_term=kantoren%20en%20commercieel%20vastgoed"
   },
   {
    "url": "/industrie-vve",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "vve-analyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "sector",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-vve&amp;utm_term=VvE%20en%20wooncomplexen",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=industrie-vve&p=pandadvies&type=vve&intentie=VvE%20en%20wooncomplexen&paginatype=sector&product=zon&rapportagetype=vve-analyse",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=industrie-vve&amp;utm_term=VvE%20en%20wooncomplexen"
   },
   {
    "url": "/kennis",
@@ -271,7 +314,7 @@
    "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
    "boekingsknoppen": 1,
    "boekingsherkomst": "GEZET",
-   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Akennis&amp;utm_content=kennis%2Fnormen-en-keuringen&amp;utm_term=relevante%20normen%20en%20keuringen"
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=kennis%2Fnormen-en-keuringen&amp;utm_term=relevante%20normen%20en%20keuringen"
   },
   {
    "url": "/kennis/peak-shaving",
@@ -358,8 +401,14 @@
   },
   {
    "url": "/microgrids",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "ems-verkenning"
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
+   "paginatype": "oplossing",
+   "rapportagetype": "ems-verkenning",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=microgrids&amp;utm_term=microgrid",
+   "waarom": "de primaire knop boekt een afspraak via Calendly en blijft onaangeroerd — dat is een bewuste commerciële keuze en vervangen is een besluit voor directie. Er is een NEVENROUTE naast gezet: een tweede knop naar /aanvraag met de volledige context (rapportagetype ems-verkenning, herkomst /microgrids). Daarmee is de reis vanaf deze pagina te meten zonder de commerciële keuze te wijzigen; welke van de twee routes primair hoort te zijn, is NIET besloten.",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=microgrids&amp;utm_term=microgrid"
   },
   {
    "url": "/netcongestie-check",
@@ -391,7 +440,7 @@
    "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
    "boekingsknoppen": 1,
    "boekingsherkomst": "GEZET",
-   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Anieuws&amp;utm_content=nieuws&amp;utm_term=Nieuws%20%26%20inzichten%20over%20de%20energiemarkt"
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=nieuws&amp;utm_term=Nieuws%20%26%20inzichten%20over%20de%20energiemarkt"
   },
   {
    "url": "/oplossing-energielabel",
@@ -436,7 +485,7 @@
    "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
    "boekingsknoppen": 1,
    "boekingsherkomst": "ONGEWIJZIGD",
-   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Aoverig&amp;utm_content=over-ons&amp;utm_term=over%20Vibe"
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=over-ons&amp;utm_term=over%20Vibe"
   },
   {
    "url": "/privacy",
@@ -446,83 +495,179 @@
   },
   {
    "url": "/project-arnhem-60",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "portefeuillescan"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-arnhem-60&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-arnhem-60&p=pandadvies&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=portefeuillescan",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-arnhem-60&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem"
   },
   {
    "url": "/project-bart-crumstraat",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-bart-crumstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-bart-crumstraat&p=oplossingadvies&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-bart-crumstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Heelsum"
   },
   {
    "url": "/project-burchtstraat",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-burchtstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-burchtstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-burchtstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen"
   },
   {
    "url": "/project-dormio-medemblik",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "collectieve-verkenning"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-dormio-medemblik&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-dormio-medemblik&p=gebiedsadvies&type=gebied&gebied=Medemblik&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik&paginatype=project&product=aansluiting&rapportagetype=collectieve-verkenning",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-dormio-medemblik&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik"
   },
   {
    "url": "/project-formupgrade",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-formupgrade&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-formupgrade&p=oplossingadvies&type=bedrijfspand&gebied=Arnhem&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-formupgrade&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Arnhem"
   },
   {
    "url": "/project-hazenweg-61",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hazenweg-61&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-hazenweg-61&p=netcongestie&type=kantoorpand&gebied=Hengelo%20(O)&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo&paginatype=project&product=zon&rapportagetype=netcongestieanalyse",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hazenweg-61&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Hengelo"
   },
   {
    "url": "/project-hedin-alkmaar",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hedin-alkmaar&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hedin-alkmaar&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar"
   },
   {
    "url": "/project-hedin-amsterdam",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hedin-amsterdam&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-hedin-amsterdam&p=netcongestie&gebied=Amsterdam&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hedin-amsterdam&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Amsterdam"
   },
   {
    "url": "/project-ketsheuvel",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-ketsheuvel&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-ketsheuvel&p=oplossingadvies&type=complex&gebied=Renkum&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-ketsheuvel&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Renkum"
   },
   {
    "url": "/project-kwakkenbergflat",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-kwakkenbergflat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-kwakkenbergflat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-kwakkenbergflat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen"
   },
   {
    "url": "/project-nieuw-schoonoord",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-nieuw-schoonoord&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-nieuw-schoonoord&p=oplossingadvies&type=complex&gebied=Rheden&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-nieuw-schoonoord&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Velp"
   },
   {
    "url": "/project-piersonstraat",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-piersonstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-piersonstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-piersonstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen"
   },
   {
    "url": "/project-purmerend",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-purmerend&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-purmerend&p=oplossingadvies&type=bedrijfspand&gebied=Purmerend&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-purmerend&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Purmerend"
   },
   {
    "url": "/project-ratio-16",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "netcongestieanalyse"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-ratio-16&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-ratio-16&p=netcongestie&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-ratio-16&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven"
   },
   {
    "url": "/project-schouwburgring",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-schouwburgring&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-schouwburgring&p=oplossingadvies&type=complex&gebied=Tilburg&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-schouwburgring&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Tilburg"
   },
   {
    "url": "/project-van-beethovenstraat",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "zonpotentieel"
+   "uitkomst": "BEWUSTE_UITZONDERING",
+   "paginatype": "project",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-van-beethovenstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen",
+   "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
+   "zouZijn": "/aanvraag?van=project-van-beethovenstraat&p=oplossingadvies&type=complex&gebied=Nijmegen&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen&paginatype=project&product=zon&rapportagetype=zonpotentieel",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-van-beethovenstraat&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Nijmegen"
   },
   {
    "url": "/projecten",
@@ -531,7 +676,7 @@
    "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
    "boekingsknoppen": 1,
    "boekingsherkomst": "ONGEWIJZIGD",
-   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_campaign=pagina%3Aoverzicht&amp;utm_content=projecten&amp;utm_term=projectoverzicht"
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=projecten&amp;utm_term=projectoverzicht"
   },
   {
    "url": "/regios",
@@ -4550,8 +4695,14 @@
   },
   {
    "url": "/systeem-laadpalen",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "laadpleinanalyse"
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
+   "paginatype": "oplossing",
+   "rapportagetype": "laadpleinanalyse",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=systeem-laadpalen&amp;utm_term=zakelijke%20laadpalen",
+   "waarom": "de primaire knop boekt een afspraak via Calendly en blijft onaangeroerd — dat is een bewuste commerciële keuze en vervangen is een besluit voor directie. Er is een NEVENROUTE naast gezet: een tweede knop naar /aanvraag met de volledige context (rapportagetype laadpleinanalyse, herkomst /systeem-laadpalen). Daarmee is de reis vanaf deze pagina te meten zonder de commerciële keuze te wijzigen; welke van de twee routes primair hoort te zijn, is NIET besloten.",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=systeem-laadpalen&amp;utm_term=zakelijke%20laadpalen"
   },
   {
    "url": "/systeem-zonnepanelen",
@@ -4703,8 +4854,14 @@
   },
   {
    "url": "/vibe-control",
-   "uitkomst": "ONGEWIJZIGD",
-   "rapportagetype": "ems-verkenning"
+   "uitkomst": "NEVENROUTE_ONGEWIJZIGD",
+   "paginatype": "oplossing",
+   "rapportagetype": "ems-verkenning",
+   "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=vibe-control&amp;utm_term=EMS",
+   "waarom": "de primaire knop boekt een afspraak via Calendly en blijft onaangeroerd — dat is een bewuste commerciële keuze en vervangen is een besluit voor directie. Er is een NEVENROUTE naast gezet: een tweede knop naar /aanvraag met de volledige context (rapportagetype ems-verkenning, herkomst /vibe-control). Daarmee is de reis vanaf deze pagina te meten zonder de commerciële keuze te wijzigen; welke van de twee routes primair hoort te zijn, is NIET besloten.",
+   "boekingsknoppen": 2,
+   "boekingsherkomst": "ONGEWIJZIGD",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=vibe-control&amp;utm_term=EMS"
   },
   {
    "url": "/waarom-vibe",
