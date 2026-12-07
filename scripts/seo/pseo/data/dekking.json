@@ -1,0 +1,125 @@
+{
+  "_toelichting": "De GEMETEN rapportagedekking per entiteit. Dit bestand is de enige grond waarop scripts/seo/pseo/besluit.mjs poort P4 laat passeren. Een entiteit die hier niet staat, heeft geen dekking — er is geen standaardwaarde. Niet met de hand bijwerken: draai `node scripts/seo/pseo/dekking.mjs --meet` en daarna `--verifieer`.",
+  "_gemeten_op": "2026-12-03",
+  "_gemeten_met": "scripts/rapport/engine.mjs via scripts/seo/pseo/dekking.mjs --meet",
+  "_externe_verzoeken_totaal": 7,
+  "_hosts": [
+    "api.3dbag.nl",
+    "api.pdok.nl",
+    "re.jrc.ec.europa.eu",
+    "service.pdok.nl"
+  ],
+  "per_entiteit": {
+    "gebied": {
+      "meetgeval": "gebied-arnhem",
+      "waarom_dit_geval": "de gebiedsrapportage is de enige rapportage over een gebied; Arnhem is de gemeente waarop ook data/seo/vlaggen.json zijn G6-meting deed",
+      "aanvraag": {
+        "vastgoedtype": "gebied",
+        "gemeente": "Arnhem",
+        "rol": "ondernemer",
+        "synthetisch": true
+      },
+      "status": "GEREED",
+      "waarom": null,
+      "dataversie": "dv2-1e5eb181b1c61a04",
+      "vastgoedtype": "gebied",
+      "gereed": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "leeg": [
+        "initiatieven"
+      ],
+      "geweigerd": [],
+      "niet_relevant": [],
+      "momentopname": "scripts/seo/pseo/data/momentopnamen/dv2-1e5eb181b1c61a04.json",
+      "externe_verzoeken": 2,
+      "bereik": "één gemeten geval. Dit zegt dat de motor deze entiteit bedient, niet dat elk adres of elke gemeente een rapport oplevert."
+    },
+    "pand": {
+      "meetgeval": "pand-utrechtseweg-310-arnhem",
+      "waarom_dit_geval": "BAG: kantoorfunctie, één verblijfsobject. Hetzelfde adres dat vlaggen.json voor de pandrun gebruikte, zodat de twee metingen vergelijkbaar zijn",
+      "aanvraag": {
+        "vastgoedtype": "kantoorpand",
+        "straat": "Utrechtseweg",
+        "huisnummer": "310",
+        "plaats": "Arnhem",
+        "rol": "eigenaar",
+        "synthetisch": true
+      },
+      "status": "GEREED",
+      "waarom": null,
+      "dataversie": "dv2-6759184d44be973b",
+      "vastgoedtype": "kantoorpand",
+      "gereed": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "leeg": [
+        "initiatieven"
+      ],
+      "geweigerd": [],
+      "niet_relevant": [],
+      "momentopname": "scripts/seo/pseo/data/momentopnamen/dv2-6759184d44be973b.json",
+      "externe_verzoeken": 5,
+      "bereik": "één gemeten geval. Dit zegt dat de motor deze entiteit bedient, niet dat elk adres of elke gemeente een rapport oplevert."
+    },
+    "portefeuille": {
+      "meetgeval": "portefeuille-nijmegen-zonder-objectlijst",
+      "waarom_dit_geval": "de weigering hoort óók gemeten te zijn. Zonder objectlijst is een corporatierapportage een gemeenterapportage met een andere omslag, en de motor weigert dat. Deze run raakt het netwerk niet: de blokkade valt vóór de adresstap",
+      "aanvraag": {
+        "vastgoedtype": "corporatiebezit",
+        "gemeente": "Nijmegen",
+        "rol": "corporatie",
+        "synthetisch": true
+      },
+      "status": "ONVOLDOENDE_DATA",
+      "waarom": "een rapportage over corporatiebezit vraagt een objectlijst, en die is er niet. Zonder lijst zou dit document over de gemeente gaan en niet over uw bezit",
+      "dataversie": "dv2-9206ac6d409d0207",
+      "vastgoedtype": "corporatiebezit",
+      "gereed": [],
+      "leeg": [],
+      "geweigerd": [],
+      "niet_relevant": [],
+      "momentopname": "scripts/seo/pseo/data/momentopnamen/dv2-9206ac6d409d0207.json",
+      "externe_verzoeken": 0,
+      "bereik": "één gemeten geval. Dit zegt dat de motor deze entiteit bedient, niet dat elk adres of elke gemeente een rapport oplevert."
+    },
+    "pand-onvolledig": {
+      "meetgeval": "pand-zonder-gemeente",
+      "waarom_dit_geval": "een aanvraag zonder plaats en zonder gemeente. De motor hoort hier ONVOLDOENDE_DATA te geven; dat is de ondergrens waar de poort op rust",
+      "aanvraag": {
+        "vastgoedtype": "bedrijfspand",
+        "synthetisch": true
+      },
+      "status": "ONVOLDOENDE_DATA",
+      "waarom": "er is geen gemeente vastgesteld en geen gemeente opgegeven",
+      "dataversie": "dv2-2bc13c1d44a109d3",
+      "vastgoedtype": "bedrijfspand",
+      "gereed": [],
+      "leeg": [],
+      "geweigerd": [],
+      "niet_relevant": [],
+      "momentopname": "scripts/seo/pseo/data/momentopnamen/dv2-2bc13c1d44a109d3.json",
+      "externe_verzoeken": 0,
+      "bereik": "één gemeten geval. Dit zegt dat de motor deze entiteit bedient, niet dat elk adres of elke gemeente een rapport oplevert."
+    }
+  }
+}

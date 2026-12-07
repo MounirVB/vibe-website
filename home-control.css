@@ -1,0 +1,376 @@
+/* ============================================================
+   Vibe Energy — Homepage SECTIE 5: VIBE.CONTROL
+   Reconstructie van de goedgekeurde desktopreferentie.
+   De referentie is gerenderd op 1536 px breed; sectie 5 beslaat
+   daarin y 512..987 van het geleverde beeld (476 ref-px hoog).
+
+   SCHAAL — identiek aan sectie 4, want het is hetzelfde canvas:
+   horizontaal verankerd op de containermarges van de site
+   (links 70px bij 1774 viewport), inhoudsbreedte 1401 ref-px =
+   1638 site-px -> x1,16917.  1 referentie-px = 0,0659058cqw.
+   Controle: kophoogte 32ref x1,16917 = 37,4px kaphoogte.
+
+   Eigen namespace .vh-ctrl-* — raakt sectie 1 t/m 4 niet aan.
+   ============================================================ */
+
+.vh-ctrl{
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 33.171cqw;                  /* 476 ref + 32px lucht naar sectie 6 */
+  overflow: hidden;
+  background: #EFF7FE;
+  font-family: 'Urbanist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  --ct-blauw:var(--vibe-blauw);
+  --ct-navy:var(--vibe-navy);
+  --ct-body:var(--vibe-body-zacht);
+  --ct-sub:var(--vibe-sub);
+  --ct-badge: #D8ECFE;
+  --ct-scr:   #011731;
+}
+
+/* zachte blauwe nadruk links, achter de apparaten */
+.vh-ctrl::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(7.0% 9.5%, 62% 4%, 62% 96%, 6.6% 88%, -0.6% 46%);
+  background: linear-gradient(100deg,
+    rgba(186,220,252,.52) 0%,
+    rgba(192,224,252,.16) 30%,
+    rgba(200,228,252,0)   52%);
+}
+
+/* ------------------------------------------------------------
+   APPARAATCOMPOSITIE — dashboard met telefoon ervoor
+   ------------------------------------------------------------ */
+.vh-ctrl-devices{ position: absolute; inset: 0; z-index: 1 }
+
+.vh-ctrl-dash{
+  position: absolute;
+  left: 11.3924cqw;                   /* ref 182 */
+  top: 3.4273cqw;                     /* ref 52 */
+  width: 38.6189cqw;                  /* ref 587 */
+  height: 24.0530cqw;                 /* ref 366 */
+  border-radius: .7329cqw;
+  background: var(--ct-scr);
+  border: 1px solid rgba(120,175,240,.20);
+  box-shadow: 0 1.10cqw 2.20cqw -0.92cqw rgba(26,86,156,.30), 0 .22cqw .55cqw -0.30cqw rgba(26,86,156,.20);
+  overflow: hidden;
+}
+.vh-ctrl-phone{
+  position: absolute;
+  left: 4.4081cqw;                    /* ref 76 */
+  top: 9.0925cqw;                     /* ref 138 */
+  width: 8.3032cqw;                   /* ref 126 */
+  height: 17.1364cqw;                 /* ref 260 */
+  border-radius: 1.0541cqw;
+  background: #050E1B;
+  border: .115cqw solid #16202F;
+  box-shadow: 0 .80cqw 1.60cqw -0.66cqw rgba(26,86,156,.34), 0 .16cqw .42cqw -0.22cqw rgba(26,86,156,.22);
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* --- schermen: gedeelde bouwstenen --- */
+.vh-ctrl-scr{ height: 100%; display: flex; flex-direction: column; color: #C8D8EC }
+.vh-ctrl-bar{
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .62cqw .85cqw;
+  border-bottom: 1px solid rgba(120,175,240,.14);
+  font-size: .455cqw;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #7E93AE;
+  flex: none;
+}
+.vh-ctrl-bar .live{ display: inline-flex; align-items: center; gap: .32cqw; color: #3E9BFF }
+.vh-ctrl-bar .live i{
+  width: .28cqw; height: .28cqw; border-radius: 50%;
+  background: #3E9BFF; box-shadow: 0 0 .45cqw #3E9BFF;
+  animation: vhCtrlPuls 1.8s ease-in-out infinite;
+}
+@keyframes vhCtrlPuls{ 0%,100%{opacity:1} 50%{opacity:.35} }
+
+.vh-ctrl-merk{ display: flex; align-items: center; gap: .42cqw }
+.vh-ctrl-merk svg{ width: 1.02cqw; height: 1.02cqw; display: block; flex: none }
+.vh-ctrl-merk b{ font-size: .52cqw; font-weight: 700; letter-spacing: .04em; color: #E6EFFA; line-height: 1 }
+.vh-ctrl-merk b span{ display: block; font-weight: 400; font-size: .84em; letter-spacing: .16em; color: #7E93AE }
+
+/* --- dashboardscherm --- */
+.vh-ctrl-dash-body{ flex: 1; display: grid; grid-template-columns: 7.4cqw 1fr; min-height: 0 }
+.vh-ctrl-rail{
+  border-right: 1px solid rgba(120,175,240,.12);
+  padding: .9cqw .8cqw;
+  display: flex; flex-direction: column; gap: .78cqw;
+}
+.vh-ctrl-rail a{
+  display: flex; align-items: center; gap: .45cqw;
+  font-size: .50cqw; color: #7E93AE; text-decoration: none; line-height: 1;
+}
+.vh-ctrl-rail a svg{ width: .62cqw; height: .62cqw; flex: none; display: block; opacity: .8 }
+.vh-ctrl-rail a.aan{ color: #E6EFFA }
+.vh-ctrl-rail a.aan svg{ opacity: 1; color: #3E9BFF }
+
+.vh-ctrl-main{ padding: .9cqw 1.0cqw; display: flex; flex-direction: column; min-height: 0 }
+.vh-ctrl-kop{ font-size: .80cqw; font-weight: 600; color: #E6EFFA; line-height: 1; margin: 0 }
+.vh-ctrl-kop + span{ display: block; margin-top: .34cqw; font-size: .47cqw; color: #6F86A2 }
+
+.vh-ctrl-tiles{ display: grid; grid-template-columns: repeat(3, 1fr); gap: .62cqw; margin-top: .85cqw }
+.vh-ctrl-tile{
+  border: 1px solid rgba(120,175,240,.16);
+  border-radius: .32cqw;
+  background: rgba(10,34,66,.55);
+  padding: .58cqw .62cqw;
+}
+.vh-ctrl-tile span{ display: block; font-size: .44cqw; color: #6F86A2; line-height: 1 }
+.vh-ctrl-tile b{ display: block; margin-top: .38cqw; font-size: .80cqw; font-weight: 700; color: #E6EFFA; line-height: 1 }
+
+.vh-ctrl-flow{ display: grid; grid-template-columns: 1fr 5.2cqw 1fr; gap: .5cqw; align-items: center; margin-top: .72cqw; flex: 1; min-height: 0 }
+.vh-ctrl-col{ display: flex; flex-direction: column; gap: .42cqw }
+.vh-ctrl-node{
+  display: flex; align-items: center; gap: .45cqw;
+  padding: .40cqw .48cqw;
+  border: 1px solid rgba(120,175,240,.16);
+  border-radius: .28cqw;
+  background: rgba(10,34,66,.45);
+  transition: border-color .3s, background .3s, box-shadow .3s;
+}
+.vh-ctrl-node svg{ width: .72cqw; height: .72cqw; flex: none; display: block; color: #3E9BFF }
+.vh-ctrl-node .tx{ min-width: 0; line-height: 1.25 }
+.vh-ctrl-node .tx b{ display: block; font-size: .47cqw; font-weight: 600; color: #E6EFFA }
+.vh-ctrl-node .tx span{ display: block; font-size: .43cqw; color: #6F86A2 }
+.vh-ctrl-col.r .vh-ctrl-node{ flex-direction: row-reverse; text-align: right }
+.vh-ctrl-node.hot{
+  border-color: rgba(62,155,255,.75);
+  background: rgba(0,115,254,.14);
+  box-shadow: 0 0 .9cqw rgba(62,155,255,.28);
+}
+.vh-ctrl-mid{ position: relative; align-self: stretch }
+.vh-ctrl-mid svg{ position: absolute; inset: 0; width: 100%; height: 100% }
+.vh-ctrl-hub{
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 2.6cqw; height: 2.6cqw; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(0,115,254,.32), rgba(0,115,254,.06));
+  border: 1px solid rgba(62,155,255,.7);
+  font-size: .50cqw; font-weight: 700; letter-spacing: .04em; color: #7FBBFF;
+  box-shadow: 0 0 1.1cqw rgba(0,115,254,.30);
+  z-index: 2;
+}
+.vh-ctrl-stroom{ stroke: rgba(62,155,255,.34); stroke-dasharray: 3 6; fill: none; animation: vhCtrlStroom 1.1s linear infinite }
+.vh-ctrl-stroom.uit{ stroke: rgba(62,155,255,.62) }
+@keyframes vhCtrlStroom{ to{ stroke-dashoffset: -18 } }
+
+.vh-ctrl-foot{
+  display: flex; align-items: center; justify-content: space-between; gap: .8cqw;
+  padding: .55cqw .85cqw;
+  border-top: 1px solid rgba(120,175,240,.14);
+  font-size: .44cqw; letter-spacing: .06em; color: #5F758F;
+  flex: none;
+}
+.vh-ctrl-foot .tk{ color: #9CB2CC }
+
+/* --- telefoonscherm --- */
+.vh-ctrl-phone .vh-ctrl-bar{ padding: .55cqw .55cqw; font-size: .40cqw }
+.vh-ctrl-phone-body{ flex: 1; padding: .62cqw .55cqw; display: flex; flex-direction: column; gap: .45cqw; min-height: 0 }
+.vh-ctrl-phone .vh-ctrl-node{ padding: .42cqw .45cqw; gap: .4cqw }
+.vh-ctrl-phone .vh-ctrl-node svg{ width: .68cqw; height: .68cqw }
+.vh-ctrl-phone .vh-ctrl-node .tx b{ font-size: .44cqw }
+.vh-ctrl-phone .vh-ctrl-node .tx span{ font-size: .40cqw }
+.vh-ctrl-phone-tab{
+  flex: none; display: flex; justify-content: space-around; align-items: center;
+  padding: .45cqw 0 .55cqw;
+  border-top: 1px solid rgba(120,175,240,.12);
+}
+.vh-ctrl-phone-tab i{ width: .5cqw; height: .5cqw; border-radius: .12cqw; background: rgba(140,175,215,.35); display: block }
+.vh-ctrl-phone-tab i.aan{ background: #3E9BFF }
+
+/* ------------------------------------------------------------
+   RECHTERKOLOM
+   ------------------------------------------------------------ */
+.vh-ctrl-copy{
+  position: absolute;
+  z-index: 3;
+  left: 55.350cqw;                    /* ref 849 */
+  top: 2.3450cqw;
+  right: 3.7204cqw;
+}
+.vh-ctrl-eyebrow{
+  margin: 0;
+  font-size: .9470cqw;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .022em;
+  color: var(--ct-blauw);
+}
+.vh-ctrl-kop2{
+  margin: 1.1500cqw 0 0;
+  font-family: inherit;
+  font-size: 3.0440cqw;
+  line-height: 3.0327cqw;
+  font-weight: 700;
+  letter-spacing: -.012em;
+  color: var(--ct-navy);
+}
+.vh-ctrl-kop2 .vh-ctrl-accent{ color: var(--ct-blauw) }
+.vh-ctrl-lead{
+  margin: .9481cqw 0 0;
+  font-size: 1.1387cqw;
+  line-height: 1.5841cqw;
+  font-weight: 400;
+  color: var(--ct-body);
+}
+
+.vh-ctrl-feats{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* was 4x202px = 16px buiten de sectie */
+  margin-top: .9075cqw;
+}
+.vh-ctrl-feat{ min-width: 0 }
+.vh-ctrl-feat-ic{
+  width: 2.3730cqw; height: 2.3730cqw;
+  border-radius: .42cqw;
+  display: grid; place-items: center;
+  background: var(--ct-badge);
+  color: var(--ct-blauw);
+}
+.vh-ctrl-feat-ic svg{ width: 1.24cqw; height: 1.24cqw; display: block }
+.vh-ctrl-feat b{
+  display: block;
+  margin-top: .6690cqw;
+  font-size: .9470cqw;
+  line-height: 1.0147cqw;
+  font-weight: 700;
+  color: var(--ct-navy);
+}
+.vh-ctrl-feat b + span{
+  display: block;
+  margin-top: .1920cqw;
+  font-size: .9470cqw;
+  line-height: 1.2514cqw;
+  font-weight: 400;
+  color: var(--ct-sub);
+}
+
+.vh-ctrl-cta{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1274cqw;
+  margin-top: 1.3867cqw;
+  width: 13.7767cqw;
+  height: 2.8355cqw;
+  border-radius: .6595cqw;
+  background: var(--ct-blauw);
+  color: #fff;
+  font-size: .9583cqw;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s ease;
+}
+.vh-ctrl-cta:hover{ background: #005FE0 }
+.vh-ctrl-cta svg{ width: 1.1838cqw; height: 1.1838cqw; flex: none; display: block }
+
+@media (prefers-reduced-motion: reduce){
+  .vh-ctrl-stroom{ animation: none; stroke-dasharray: none }
+  .vh-ctrl-bar .live i{ animation: none }
+}
+
+/* ============================================================
+   TIJDELIJKE MOBIELE VANGRAIL — geen mobiel ontwerp, alleen
+   voorkomen dat kleine schermen overlopen.
+   ============================================================ */
+/* ============================================================
+   MOBIEL / TABLET — sectie 5 (fase 14)
+   Kop eerst, dan de console over de volle breedte (rail weg zodat
+   de interface leesbaar blijft), dan de vier kenmerken als lijst.
+   ============================================================ */
+@media (max-width: 1199px){
+  .vh-ctrl{ height: auto; padding: var(--m-sec-y) 0 }
+  .vh-ctrl::before{ display: none }
+
+  /* tekst boven de console */
+  /* console eerst: het product zelf opent de sectie, daarna de uitleg */
+  .vh-ctrl-devices{ position: static; order: 1; padding: 0 var(--m-gutter) }
+  .vh-ctrl-copy{ position: static; order: 2; padding: 26px var(--m-gutter) 0 }
+  .vh-ctrl{ display: flex; flex-direction: column }
+
+  .vh-ctrl-eyebrow{ font-size: var(--m-eyebrow); letter-spacing: .14em }
+  .vh-ctrl-kop2{ font-size: var(--m-h2); line-height: 1.08; margin-top: 14px; letter-spacing: -.018em }
+  .vh-ctrl-kop2 br{ display: none }
+  .vh-ctrl-lead{ font-size: var(--m-lead); line-height: 1.55; margin-top: 16px; max-width: 36ch }
+  .vh-ctrl-lead br{ display: none }
+
+  /* console: volle breedte, rail verborgen, alles leesbaar */
+  .vh-ctrl-dash{
+    position: static; width: auto; height: auto;
+    border-radius: var(--m-radius);
+    box-shadow: 0 18px 40px -22px rgba(26,86,156,.45);
+  }
+  .vh-ctrl-phone{ display: none }
+  .vh-ctrl-bar{ padding: 12px 14px; font-size: 10px; letter-spacing: .12em }
+  .vh-ctrl-bar .live i{ width: 6px; height: 6px }
+  .vh-ctrl-merk svg{ width: 20px; height: 20px }
+  .vh-ctrl-merk b{ font-size: 12px }
+  .vh-ctrl-merk b span{ font-size: .8em }
+  .vh-ctrl-dash-body{ grid-template-columns: 1fr }
+  .vh-ctrl-rail{ display: none }
+  .vh-ctrl-main{ padding: 16px 14px 18px }
+  .vh-ctrl-kop{ font-size: 15px }
+  .vh-ctrl-kop + span{ font-size: 11px; margin-top: 5px }
+  .vh-ctrl-tiles{ gap: 8px; margin-top: 14px }
+  .vh-ctrl-tile{ padding: 10px; border-radius: 8px }
+  .vh-ctrl-tile span{ font-size: 10px }
+  .vh-ctrl-tile b{ font-size: 15px; margin-top: 6px }
+  .vh-ctrl-flow{ grid-template-columns: 1fr; gap: 10px; margin-top: 16px }
+  .vh-ctrl-mid{ display: none }               /* stroomlijnen hebben geen ruimte */
+  /* De linkerkolom herhaalt Zon, Net en Accu die als tegel al boven de
+     stroomlijst staan. Op desktop staan ze links en rechts van de EMS-hub,
+     op mobiel vielen ze recht onder hun eigen tegels. Nu tonen de tegels de
+     bronnen en de lijst de verbruikers; dat scheelt ruim 190 px. */
+  .vh-ctrl-col.l{ display: none }
+  .vh-ctrl-col{ gap: 8px }
+  .vh-ctrl-col.r .vh-ctrl-node{ flex-direction: row; text-align: left }
+  .vh-ctrl-node{ padding: 10px 11px; gap: 10px; border-radius: 8px }
+  .vh-ctrl-node svg{ width: 16px; height: 16px }
+  .vh-ctrl-node .tx b{ font-size: 13px }
+  .vh-ctrl-node .tx span{ font-size: 11.5px }
+  .vh-ctrl-foot{ padding: 11px 14px; font-size: 10px }
+
+  /* kenmerken als rustige lijst */
+  .vh-ctrl-feats{ order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; margin: 28px var(--m-gutter) 0 }
+  .vh-ctrl-feat{ width: auto }
+  .vh-ctrl-feat-ic{ width: 36px; height: 36px; border-radius: 9px }
+  .vh-ctrl-feat-ic svg{ width: 19px; height: 19px }
+  .vh-ctrl-feat b{ font-size: 15.5px; line-height: 20px; margin-top: 11px }
+  .vh-ctrl-feat b + span{ font-size: 14px; line-height: 19px; margin-top: 5px }
+  .vh-ctrl-feat span br{ display: none }
+  .vh-ctrl-cta{
+    order: 4;
+    width: calc(100% - 2 * var(--m-gutter));
+    height: var(--m-btn-h);
+    margin: 26px var(--m-gutter) 0;
+    padding: 0 20px;
+    font-size: 16px; border-radius: 10px;
+    justify-content: space-between;
+  }
+  .vh-ctrl-cta svg{ width: 19px; height: 19px }
+}
+
+@media (min-width: 768px) and (max-width: 1199px){
+  .vh-ctrl-dash-body{ grid-template-columns: 150px 1fr }
+  .vh-ctrl-rail{ display: flex; padding: 16px 14px }
+  .vh-ctrl-rail a{ font-size: 12px; gap: 9px }
+  .vh-ctrl-rail a svg{ width: 15px; height: 15px }
+  .vh-ctrl-flow{ grid-template-columns: 1fr 70px 1fr }
+  .vh-ctrl-mid{ display: block }
+  .vh-ctrl-col.r .vh-ctrl-node{ flex-direction: row-reverse; text-align: right }
+  .vh-ctrl-feats{ grid-template-columns: repeat(4, 1fr) }
+  .vh-ctrl-cta{ width: auto; min-width: 280px }
+}

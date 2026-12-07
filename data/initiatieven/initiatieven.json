@@ -1,0 +1,624 @@
+{
+  "versie": "1.0.0",
+  "_toelichting": "Openbare initiatieven van ANDERE organisaties, afgeleid uit officiele bekendmakingen via KOOP SRU. Dit is NIET het eigen projectregister van Vibe; dat staat in scripts/projecten.json en data/bewijs/projecten-geo.json. Elk initiatief hier draagt zijn eigen brontekst, en alles wat dit register beweert moet daarin letterlijk terug te vinden zijn. scripts/rapport/initiatieven.mjs toetst dat bij het LADEN met acht poorten; een regel die een poort niet haalt, komt niet door laadInitiatieven().",
+  "_tier": "MACHINAAL AFGELEIDE KANDIDATEN. Geen van deze regels is door een mens tegen de publicatie zelf gelezen. De naam is de ONGEWIJZIGDE titel van de bekendmaking, de initiatiefnemer staat niet in het SRU-record, en plaats en terrein zijn leeg omdat het record ze niet draagt. Wat per regel nog moet gebeuren, staat in het veld \"redactie\".",
+  "_dubbelingen": "Dit register bewaart PUBLICATIES, geen samengevoegde initiatieven. Twenterand en Veendam publiceerden elk twee keer over hetzelfde initiatief (aanvraag, daarna vergunning). Tel deze regels niet zonder mogelijkeDubbelingen() erbij.",
+  "herkomst_per_veld": {
+    "naam": "VASTGESTELD_FEIT — de titel van de bekendmaking, ongewijzigd",
+    "status": "AFGELEID — uit woorden die letterlijk in brontekst staan; zie status_bewijs",
+    "soort": "AFGELEID — uit woorden die letterlijk in brontekst staan; zie soort_bewijs",
+    "locatie_gemeentecode": "AFGELEID — gemeentenaam uit de bron, opgezocht in data/geo/gemeenten.json",
+    "betrokken_organisaties": "VASTGESTELD_FEIT — uitsluitend namen die letterlijk in brontekst staan",
+    "relevante_oplossingen": "AFGELEID — per SOORT vastgelegd in OPLOSSINGEN_PER_SOORT, niet per initiatief bedacht",
+    "potentiele_doelgroep": "AFGELEID — per SOORT vastgelegd in DOELGROEP_PER_SOORT",
+    "mogelijke_vervolgstap": "AFGELEID — per SOORT vastgelegd in VERVOLGSTAP_PER_SOORT",
+    "vibe_betrokken": "VASTGESTELD_FEIT — altijd false; betrokkenheid vraagt een slug uit het eigen projectregister en poort I3 toetst die"
+  },
+  "licentie": "CC0 1.0 — officiele publicaties via het KOOP-repository (repository.overheid.nl)",
+  "credit": "Officiele bekendmakingen, via KOOP (repository.overheid.nl) — CC0 1.0",
+  "voorwaarde": "altijd met de publicatie-identificatie en de publicatiedatum erbij, en met een directe link naar de publicatie",
+  "metingen": [
+    {
+      "bestand": "koop-sru-energiehub.xml",
+      "url": "https://repository.overheid.nl/sru?operation=searchRetrieve&version=2.0&maximumRecords=8&startRecord=1&query=c.product-area%3D%3Dofficielepublicaties%20AND%20dt.title%20any%20%22energiehub%20energyhub%20energiehubs%22",
+      "cql": "c.product-area==officielepublicaties AND dt.title any \"energiehub energyhub energiehubs\"",
+      "numberOfRecords": 49,
+      "opgehaald": "2026-11-30",
+      "http_status": 200,
+      "bytes": 37124
+    },
+    {
+      "bestand": "koop-sru-warmteprogramma.xml",
+      "url": "https://repository.overheid.nl/sru?operation=searchRetrieve&version=2.0&maximumRecords=4&startRecord=1&query=c.product-area%3D%3Dofficielepublicaties%20AND%20dt.title%20any%20%22warmteprogramma%22",
+      "cql": "c.product-area==officielepublicaties AND dt.title any \"warmteprogramma\"",
+      "numberOfRecords": 156,
+      "opgehaald": "2026-11-30",
+      "http_status": 200,
+      "bytes": 17553
+    }
+  ],
+  "afgeleid_totaal": 12,
+  "opgenomen": 10,
+  "geweigerd": [
+    {
+      "sleutel": "gmb-2026-511159",
+      "naam": "Aanvraag voor een vergunning voor realiseren van auto-laadstations en EOS op Energyhub Middenmeer op de locatie Hoornseweg Middenmeer, zaaknummer Z-648998",
+      "bevindingen": [
+        "I7: \"null\" is geen soort uit SOORTEN"
+      ]
+    },
+    {
+      "sleutel": "gmb-2024-195463",
+      "naam": "Inzage concept Warmteprogramma en concept Programma Duurzaamheid",
+      "bevindingen": [
+        "I7: \"null\" is geen soort uit SOORTEN"
+      ]
+    }
+  ],
+  "initiatieven": [
+    {
+      "sleutel": "gmb-2025-468361",
+      "naam": "Verleende omgevingsvergunning uitgebreide procedure, Postbus 525 7300AM Apeldoorn, Rusluieweg - VZV00 K 1589 - Vriezenveen, Rusluieweg - VZV00 K 1589 - Vriezenveen Energiehub Twenterand Mobiliteit onbemand tankstation , oprichten Energiehub Twenterand mobiliteit Vriezenveen, datum besluit 23-10-2025",
+      "soort": "energy-hub",
+      "locatie": {
+        "gemeentecode": "1700",
+        "gemeentenaam": "Twenterand",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Twenterand"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Twenterand"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2025-11-05",
+      "laatste_actualisatie": "2025-11-05",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2025-468361.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2025-468361"
+      },
+      "relevante_oplossingen": [
+        "batterij",
+        "ems",
+        "aansluiting",
+        "collectief",
+        "flexibiliteit"
+      ],
+      "potentiele_doelgroep": "Bedrijven op of nabij de locatie die tegen een grens van hun aansluiting aanlopen",
+      "mogelijke_vervolgstap": "Vraag de publicatie op bij de bekendmakende organisatie en ga na of uw aansluiting binnen het gebied valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Verleende omgevingsvergunning uitgebreide procedure, Postbus 525 7300AM Apeldoorn, Rusluieweg - VZV00 K 1589 - Vriezenveen, Rusluieweg - VZV00 K 1589 - Vriezenveen Energiehub Twenterand Mobiliteit onbemand tankstation , oprichten Energiehub Twenterand mobiliteit Vriezenveen, datum besluit 23-10-2025 · oprichten Energiehub Twenterand mobiliteit Vriezenveen · Ruimte en infrastructuur | Organisatie en beleid · omgevingsvergunning · Twenterand · Twenterand · ruimtelijke ordening · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "verleende"
+        ],
+        "fragment": "verleende omgevingsvergunning uitgebreide procedure, postbus 525 7300am apeldoorn, rusluieweg - vzv00 k 1589 - vriezenveen, rusluieweg - vzv00 k 1589 - vriezenveen energiehub twenterand mobiliteit onbemand tankstation , oprichten energiehub twenterand mobiliteit vriezenveen, datum besluit 23-10-2025 · oprichten energiehub twenterand mobiliteit vriezenveen · ruimte en infrastructuur | organisatie en beleid · omgevingsvergunning · twenterand · twenterand · ruimtelijke ordening · gemeenteblad",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "energiehub"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2024-3103",
+      "naam": "Ontvangen aanvraag - omgevingsvergunning, Billitonweg. Energiehub fase 1 Veendam",
+      "soort": "energy-hub",
+      "locatie": {
+        "gemeentecode": "0047",
+        "gemeentenaam": "Veendam",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Veendam"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Veendam"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2024-01-02",
+      "laatste_actualisatie": "2024-01-02",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2024-3103.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2024-3103"
+      },
+      "relevante_oplossingen": [
+        "batterij",
+        "ems",
+        "aansluiting",
+        "collectief",
+        "flexibiliteit"
+      ],
+      "potentiele_doelgroep": "Bedrijven op of nabij de locatie die tegen een grens van hun aansluiting aanlopen",
+      "mogelijke_vervolgstap": "Vraag de publicatie op bij de bekendmakende organisatie en ga na of uw aansluiting binnen het gebied valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Ontvangen aanvraag - omgevingsvergunning, Billitonweg. Energiehub fase 1 Veendam · Gemeente - omgevingsvergunning - Energiehub fase 1 Veendam - Billitonweg · Recht | Organisatie en beleid · omgevingsvergunning · Veendam · Veendam · Locatie · Veendam · ruimtelijke ordening · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "ontvangen aanvraag",
+          "aanvraag"
+        ],
+        "fragment": "ontvangen aanvraag - omgevingsvergunning, billitonweg.",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "energiehub"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "prb-2025-11430",
+      "naam": "Openstellingsbesluit Uitvoeringsregeling subsidie stimulering energiehubs Noord-Holland 2025",
+      "soort": "regionaal-programma",
+      "locatie": {
+        "gemeentecode": null,
+        "gemeentenaam": null,
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Noord-Holland"
+      ],
+      "geografische_dekking": {
+        "niveau": "PROVINCIE",
+        "gebied": "Noord-Holland"
+      },
+      "status": "ONBEKEND",
+      "publicatiedatum": "2025-07-14",
+      "laatste_actualisatie": "2025-07-14",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Provinciaal blad)",
+        "url": "https://zoek.officielebekendmakingen.nl/prb-2025-11430.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "prb-2025-11430"
+      },
+      "relevante_oplossingen": [],
+      "potentiele_doelgroep": "Partijen die binnen de omschrijving van de regeling vallen",
+      "mogelijke_vervolgstap": "Lees de regeling en ga na of uw organisatie binnen de omschrijving valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Openstellingsbesluit Uitvoeringsregeling subsidie stimulering energiehubs Noord-Holland 2025 · Financiën | Organisatie en beleid · ander besluit van algemene strekking · Noord-Holland · Noord-Holland · Noord-Holland · Provinciaal blad",
+      "status_bewijs": {
+        "woorden": [],
+        "fragment": null,
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "openstellingsbesluit",
+          "uitvoeringsregeling"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "status: dit is een regeling en geen plan op een plek; een voortgangsstatus is er niet uit af te leiden. Lees de regeling om vast te stellen of zij open staat.",
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "prb-2026-5774",
+      "naam": "Regeling van Gedeputeerde Staten van de provincie Noord-Brabant van 18 maart 2025, houdende regels omtrent het verstrekken van bijdragen voor het verrichten van haalbaarheidsstudies naar het oprichten van energiehubs (Bijdrageregeling haalbaarheidsstudies energiehubs Noord-Brabant)",
+      "soort": "regionaal-programma",
+      "locatie": {
+        "gemeentecode": null,
+        "gemeentenaam": null,
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Noord-Brabant"
+      ],
+      "geografische_dekking": {
+        "niveau": "PROVINCIE",
+        "gebied": "Noord-Brabant"
+      },
+      "status": "ONBEKEND",
+      "publicatiedatum": "2026-04-07",
+      "laatste_actualisatie": "2026-04-07",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Provinciaal blad)",
+        "url": "https://zoek.officielebekendmakingen.nl/prb-2026-5774.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "prb-2026-5774"
+      },
+      "relevante_oplossingen": [],
+      "potentiele_doelgroep": "Partijen die binnen de omschrijving van de regeling vallen",
+      "mogelijke_vervolgstap": "Lees de regeling en ga na of uw organisatie binnen de omschrijving valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Regeling van Gedeputeerde Staten van de provincie Noord-Brabant van 18 maart 2025, houdende regels omtrent het verstrekken van bijdragen voor het verrichten van haalbaarheidsstudies naar het oprichten van energiehubs (Bijdrageregeling haalbaarheidsstudies energiehubs Noord-Brabant) · Financiën | Organisatie en beleid · algemeen verbindend voorschrift (verordening) · Noord-Brabant · Noord-Brabant · Noord-Brabant · Provinciaal blad",
+      "status_bewijs": {
+        "woorden": [],
+        "fragment": null,
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "bijdrageregeling"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "status: dit is een regeling en geen plan op een plek; een voortgangsstatus is er niet uit af te leiden. Lees de regeling om vast te stellen of zij open staat.",
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2024-297593",
+      "naam": "Ontvangen aanvraag - aanvr. beschikking behandelen, M1501,1502 en 807 (nabij Bilitonweg 1). Energiehub Veendam - fase 1",
+      "soort": "energy-hub",
+      "locatie": {
+        "gemeentecode": "0047",
+        "gemeentenaam": "Veendam",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Veendam"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Veendam"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2024-07-09",
+      "laatste_actualisatie": "2024-07-09",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2024-297593.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2024-297593"
+      },
+      "relevante_oplossingen": [
+        "batterij",
+        "ems",
+        "aansluiting",
+        "collectief",
+        "flexibiliteit"
+      ],
+      "potentiele_doelgroep": "Bedrijven op of nabij de locatie die tegen een grens van hun aansluiting aanlopen",
+      "mogelijke_vervolgstap": "Vraag de publicatie op bij de bekendmakende organisatie en ga na of uw aansluiting binnen het gebied valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Ontvangen aanvraag - aanvr. beschikking behandelen, M1501,1502 en 807 (nabij Bilitonweg 1). Energiehub Veendam - fase 1 · Gemeente - aanvr. beschikking behandelen - Energiehub Veendam - fase 1 - M1501,1502 en 807 (nabij Bilitonweg 1) · Recht | Organisatie en beleid · omgevingsvergunning · Veendam · Veendam · Locatie · Veendam · ruimtelijke ordening · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "ontvangen aanvraag",
+          "aanvraag"
+        ],
+        "fragment": "ontvangen aanvraag - aanvr.",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "energiehub"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2024-297781",
+      "naam": "Kennisgeving aanvraag omgevingsvergunning reguliere procedure, het bouwen van een energyhub, Verzoeklocatie 2024061600064, Winschoterweg, Noorddijk kad. G, perc. 2576 Groningen",
+      "soort": "energy-hub",
+      "locatie": {
+        "gemeentecode": "0014",
+        "gemeentenaam": "Groningen",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Groningen"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Groningen"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2024-07-08",
+      "laatste_actualisatie": "2024-07-08",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2024-297781.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2024-297781"
+      },
+      "relevante_oplossingen": [
+        "batterij",
+        "ems",
+        "aansluiting",
+        "collectief",
+        "flexibiliteit"
+      ],
+      "potentiele_doelgroep": "Bedrijven op of nabij de locatie die tegen een grens van hun aansluiting aanlopen",
+      "mogelijke_vervolgstap": "Vraag de publicatie op bij de bekendmakende organisatie en ga na of uw aansluiting binnen het gebied valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Kennisgeving aanvraag omgevingsvergunning reguliere procedure, het bouwen van een energyhub, Verzoeklocatie 2024061600064, Winschoterweg, Noorddijk kad. G, perc. 2576 Groningen · Ruimte en infrastructuur | Organisatie en beleid · omgevingsvergunning · Groningen · Groningen · Winschoterweg, Noorddijk kad. G, perc. 2576 Groningen · Groningen · milieu · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "aanvraag"
+        ],
+        "fragment": "kennisgeving aanvraag omgevingsvergunning reguliere procedure, het bouwen van een energyhub, verzoeklocatie 2024061600064, winschoterweg, noorddijk kad.",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "energyhub"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2024-436255",
+      "naam": "Ingediende aanvraag uitgebreide omgevingsvergunning, TR-Z2024-001602, Rusluieweg - VZV00 K 1589 - Vriezenveen, oprichten Energiehub Twenterand Mobiliteit onbemand tankstation.",
+      "soort": "energy-hub",
+      "locatie": {
+        "gemeentecode": "1700",
+        "gemeentenaam": "Twenterand",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Twenterand"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Twenterand"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2024-10-23",
+      "laatste_actualisatie": "2024-10-23",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2024-436255.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2024-436255"
+      },
+      "relevante_oplossingen": [
+        "batterij",
+        "ems",
+        "aansluiting",
+        "collectief",
+        "flexibiliteit"
+      ],
+      "potentiele_doelgroep": "Bedrijven op of nabij de locatie die tegen een grens van hun aansluiting aanlopen",
+      "mogelijke_vervolgstap": "Vraag de publicatie op bij de bekendmakende organisatie en ga na of uw aansluiting binnen het gebied valt.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Ingediende aanvraag uitgebreide omgevingsvergunning, TR-Z2024-001602, Rusluieweg - VZV00 K 1589 - Vriezenveen, oprichten Energiehub Twenterand Mobiliteit onbemand tankstation. · oprichten Energiehub Twenterand mobiliteit Vriezenveen · Ruimte en infrastructuur | Organisatie en beleid · omgevingsvergunning · Twenterand · Twenterand · Gebiedsmarkering · Twenterand · bouwen · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "ingediende aanvraag",
+          "aanvraag"
+        ],
+        "fragment": "ingediende aanvraag uitgebreide omgevingsvergunning, tr-z2024-001602, rusluieweg - vzv00 k 1589 - vriezenveen, oprichten energiehub twenterand mobiliteit onbemand tankstation.",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "energiehub"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2026-129332",
+      "naam": "Ontwerp Warmteprogramma Tytsjerksteradiel 2026, Warmteprogramma Tytsjerksteradiel, Burgum",
+      "soort": "warmteprogramma",
+      "locatie": {
+        "gemeentecode": "0737",
+        "gemeentenaam": "Tytsjerksteradiel",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Tytsjerksteradiel"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Tytsjerksteradiel"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2026-03-25",
+      "laatste_actualisatie": "2026-03-25",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2026-129332.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2026-129332"
+      },
+      "relevante_oplossingen": [
+        "warmtepomp",
+        "klimaat",
+        "ems"
+      ],
+      "potentiele_doelgroep": "Eigenaren van gebouwen in de wijken die het programma aanwijst",
+      "mogelijke_vervolgstap": "Vraag het programma op bij de gemeente en zoek op welke wijk uw pand staat.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Ontwerp Warmteprogramma Tytsjerksteradiel 2026, Warmteprogramma Tytsjerksteradiel, Burgum · Bestuur | Organisatie en beleid · omgevingsvergunning · Tytsjerksteradiel · Tytsjerksteradiel · Burgum, Tytsjerksteradiel, Fryslân · Tytsjerksteradiel · bouwen · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "ontwerp"
+        ],
+        "fragment": "ontwerp warmteprogramma tytsjerksteradiel 2026, warmteprogramma tytsjerksteradiel, burgum · bestuur | organisatie en beleid · omgevingsvergunning · tytsjerksteradiel · tytsjerksteradiel · burgum, tytsjerksteradiel, fryslân · tytsjerksteradiel · bouwen · gemeenteblad",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "warmteprogramma"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2026-340779",
+      "naam": "Kennisgeving start participatie Participatieplan warmteprogramma Gouda 2027",
+      "soort": "warmteprogramma",
+      "locatie": {
+        "gemeentecode": "0513",
+        "gemeentenaam": "Gouda",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Gouda"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Gouda"
+      },
+      "status": "IN_VOORBEREIDING",
+      "publicatiedatum": "2026-07-16",
+      "laatste_actualisatie": "2026-07-16",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2026-340779.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2026-340779"
+      },
+      "relevante_oplossingen": [
+        "warmtepomp",
+        "klimaat",
+        "ems"
+      ],
+      "potentiele_doelgroep": "Eigenaren van gebouwen in de wijken die het programma aanwijst",
+      "mogelijke_vervolgstap": "Vraag het programma op bij de gemeente en zoek op welke wijk uw pand staat.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Kennisgeving start participatie Participatieplan warmteprogramma Gouda 2027 · Bekendmaking van Gemeente Gouda · Ruimte en infrastructuur | Organisatie en beleid · overige overheidsinformatie · Gouda · Gouda · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [
+          "start participatie",
+          "participatieplan"
+        ],
+        "fragment": "kennisgeving start participatie participatieplan warmteprogramma gouda 2027 · bekendmaking van gemeente gouda · ruimte en infrastructuur | organisatie en beleid · overige overheidsinformatie · gouda · gouda · gemeenteblad",
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "warmteprogramma"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    },
+    {
+      "sleutel": "gmb-2026-70926",
+      "naam": "Kennisgeving warmteprogramma Gemeente Medemblik",
+      "soort": "warmteprogramma",
+      "locatie": {
+        "gemeentecode": "0420",
+        "gemeentenaam": "Medemblik",
+        "plaats": null,
+        "terrein": null
+      },
+      "betrokken_organisaties": [
+        "Medemblik"
+      ],
+      "geografische_dekking": {
+        "niveau": "GEMEENTE",
+        "gebied": "Medemblik"
+      },
+      "status": "ONBEKEND",
+      "publicatiedatum": "2026-02-13",
+      "laatste_actualisatie": "2026-02-13",
+      "bron": {
+        "naam": "KOOP SRU (officiële publicaties, Gemeenteblad)",
+        "url": "https://zoek.officielebekendmakingen.nl/gmb-2026-70926.html",
+        "opgehaald": "2026-11-30",
+        "http_status": 200,
+        "identificatie": "gmb-2026-70926"
+      },
+      "relevante_oplossingen": [
+        "warmtepomp",
+        "klimaat",
+        "ems"
+      ],
+      "potentiele_doelgroep": "Eigenaren van gebouwen in de wijken die het programma aanwijst",
+      "mogelijke_vervolgstap": "Vraag het programma op bij de gemeente en zoek op welke wijk uw pand staat.",
+      "vibe_betrokken": false,
+      "vibe_project_slug": null,
+      "brontekst": "Kennisgeving warmteprogramma Gemeente Medemblik · Natuur en milieu | Energie · ruimtelijk plan of omgevingsdocument · Medemblik · Gemeenteblad",
+      "status_bewijs": {
+        "woorden": [],
+        "fragment": null,
+        "botsing": null
+      },
+      "soort_bewijs": {
+        "woorden": [
+          "warmteprogramma"
+        ],
+        "botsing": null
+      },
+      "redactie": [
+        "de tekst draagt geen statuswoord; lees de publicatie en stel de status vast",
+        "naam: kort de titel in aan de hand van de publicatie zelf, en neem geen woord op dat er niet staat",
+        "plaats en terrein: het record draagt ze niet; lees ze uit de publicatie of laat ze leeg",
+        "betrokken_organisaties: het record noemt alleen de bekendmakende organisatie, niet de initiatiefnemer"
+      ]
+    }
+  ]
+}

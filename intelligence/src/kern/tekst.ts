@@ -1,0 +1,498 @@
+/* ============================================================
+   KERN — normalisatie, hashing en wijzigingsdetectie
+   ------------------------------------------------------------
+   De inhoudshash bepaalt of een bron echt veranderd is. Normaliseren
+   gebeurt daarom streng: zonder dat tikt elke bron met een
+   tijdstempel of sessie-id in de HTML elke ronde als "gewijzigd" aan
+   en genereert het platform eindeloos werk en modelkosten.
+   ============================================================ */
+
+import { createHash } from "node:crypto";
+
+export function sha256hex(waarde: string): string {
+  return createHash("sha256").update(waarde, "utf8").digest("hex");
+}
+
+const BLOK_TAGS =
+  /<\/?(p|div|br|li|ul|ol|h[1-6]|tr|td|th|table|section|article|header|footer|blockquote|pre)\b[^>]*>/gi;
+
+const ENTITEITEN: Readonly<Record<string, string>> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&apos;": "'",
+  "&nbsp;": " ",
+  "&euro;": "€",
+  "&hellip;": "…",
+  "&ndash;": "–",
+  "&mdash;": "—",
+  /* Nederlandse bronnen gebruiken deze volop: geinstalleerd, energie,
+     cooperatie. Zonder deze regels bleef '&iuml;' letterlijk staan. */
+  "&iuml;": "ï",
+  "&euml;": "ë",
+  "&eacute;": "é",
+  "&egrave;": "è",
+  "&uuml;": "ü",
+  "&ouml;": "ö",
+  "&auml;": "ä",
+  "&oacute;": "ó",
+  "&iacute;": "í",
+  /* DE CIRCONFLEXFAMILIE, en 'ecirc' is GEMETEN: hij komt twee keer
+     voor in de productieteksten (crêpe, enquête, hêtre in
+     bedrijfsnamen). Hij stond er niet, en de eigen toets 'alle acht
+     gemeten entiteitsnamen' zakte daarop. De andere drie staan erbij
+     omdat een familie met één gat dezelfde fout opnieuw oplevert. */
+  "&ecirc;": "ê",
+  "&acirc;": "â",
+  "&icirc;": "î",
+  "&ocirc;": "ô",
+  "&ucirc;": "û",
+  "&ccedil;": "ç",
+  "&deg;": "°",
+  "&rsquo;": "’",
+  "&lsquo;": "‘",
+  "&ldquo;": "“",
+  "&rdquo;": "”",
+  "&bull;": "•",
+  "&middot;": "·",
+  "&times;": "×",
+  "&sup2;": "²",
+  "&sup3;": "³",
+  "&frac12;": "½",
+};
+
+/* ------------------------------------------------------------------
+   DE TEKENS DIE MARKUP OPENEN EN SLUITEN
+
+   Een tweede decodeerslag mag deze twee NOOIT opleveren.
+
+   TWEE, EN NIET VIJF — EN DAT WAS EEN CORRECTIE OP MIJN EERSTE OPZET.
+   Ik had hier ook '&', '"' en "'" staan, en toen zakte de bestaande
+   toets 'htmlNaarTekst pakt DUBBEL geencodeerde entiteiten uit':
+
+     in  : De Autoriteit Consument &amp;amp; Markt
+     uit : De Autoriteit Consument &amp; Markt     (fout)
+     hoort: De Autoriteit Consument & Markt
+
+   Terecht gezakt. De gevaarlijke uitkomst van een tweede slag is
+   MARKUP, en markup wordt geopend door '<' en gesloten door '>'. Een
+   ampersand in proza is geen structuur maar een letter — 'Consument &
+   Markt' is precies wat de bron bedoelde. Een aanhalingsteken evenmin:
+   `ruwe_tekst` is geen HTML-attribuut, en publiceer.ts escapet bij de
+   uitvoer.
+
+   Het gevaar zat dus bij twee tekens en niet bij vijf, en een te brede
+   grens kostte een geldige decodering. Zie de toelichting bij
+   decodeerEntiteiten() voor de geforceerde meting.
+   ------------------------------------------------------------------ */
+const MARKUPTEKENS: ReadonlySet<string> = new Set(["<", ">"]);
+
+/**
+ * Decodeert HTML-entiteiten, en doet dat tot de tekst niet meer
+ * verandert.
+ *
+ * WAAROM HERHAALD: meerdere feeds leveren DUBBEL geencodeerde tekst.
+ * Gemeten in de uitspraaklaag: 'De Autoriteit Consument &amp;amp;amp;
+ * Markt' en 'ge&amp;amp;iuml;nstalleerd'. Een enkele slag maakt daar
+ * '&amp;amp;' en '&amp;iuml;' van — nog steeds een entiteit, en zo
+ * stond het ook in de database. Wie die tekst op een pagina zet, zet er
+ * letterlijk '&amp;iuml;' op.
+ *
+ * Begrensd op drie slagen: genoeg voor dubbel en driedubbel geencodeerde
+ * invoer, en het sluit een reeks uit die zich blijft uitpakken. Een bron
+ * die een letterlijke '&amp;amp;' WIL tonen verliest die hier; dat komt
+ * in deze feeds niet voor en is het alternatief niet waard.
+ *
+ * ------------------------------------------------------------------
+ * NA DE EERSTE SLAG GEEN MARKUPTEKENS MEER — GEMETEN OP 6 NOVEMBER
+ * 2026, EN DIT IS EEN ECHTE REPARATIE.
+ *
+ * Deze functie werd tot vandaag nergens buiten dit bestand aangeroepen
+ * (gemeten: `grep -rn decodeerEntiteiten src/` gaf één treffer, de
+ * definitie zelf). Zodra de collector hem WEL gebruikt — en dat is de
+ * reparatie die §5 vraagt — wordt zijn herhaalde slag een
+ * aanvalsvlak. Geforceerd en gemeten met de toenmalige code:
+ *
+ *   in : tekst &amp;amp;lt;script&amp;amp;gt;alert(1)&amp;amp;lt;/script&amp;amp;gt; einde
+ *   uit: tekst <script>alert(1)</script> einde
+ *
+ * Dat is geen cosmetisch verschil. htmlNaarTekst() strijkt tags weg
+ * VOORDAT er wordt gedecodeerd, dus markup die ná het decoderen
+ * ontstaat, overleeft in `ruwe_tekst` — en een bron die in zijn tekst
+ * over '&lt;script&gt;' schrijft, krijgt daarmee een andere betekenis
+ * dan hij schreef.
+ *
+ * DE REGEL: de EERSTE slag decodeert alles, want dat is de gewone,
+ * bedoelde decodering van één keer geëncodeerde tekst. Elke VOLGENDE
+ * slag decodeert alles BEHALVE de twee tekens die markup openen en
+ * sluiten: '<' en '>'.
+ *
+ * Daarmee wordt 'ge&amp;amp;iuml;nstalleerd' nog steeds
+ * 'geïnstalleerd' en 'Consument &amp;amp; Markt' nog steeds
+ * 'Consument & Markt', terwijl '&amp;amp;lt;script&amp;amp;gt;' blijft
+ * staan als '&lt;script&gt;': leesbaar als wat de bron bedoelde, en
+ * geen markup.
+ */
+/* De naamtabel zonder de '&' en de ';', voor de scanner hieronder. */
+const ENTITEIT_PER_NAAM: ReadonlyMap<string, string> = new Map(
+  Object.entries(ENTITEITEN).map(([ent, teken]) => [
+    ent.replace(/^&/, "").replace(/;$/, "").toLowerCase(),
+    teken,
+  ]),
+);
+
+const ENTITEIT_PATROON = /&(#\d{1,7}|#x[0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]{1,8});/g;
+
+export function decodeerEntiteiten(tekst: string): string {
+  let s = tekst;
+  for (let slag = 0; slag < 3; slag++) {
+    const eersteSlag = slag === 0;
+    /* ÉÉN SCAN PER SLAG, EN DAT IS DE ECHTE REPARATIE.
+       ----------------------------------------------------------------
+       Hier stond een reeks losse `split().join()`-vervangingen, één per
+       entiteit. Die zijn NIET atomair: '&amp;' wordt in de eerste
+       vervanging '&', en de LATERE vervanging van '&lt;' in dezelfde
+       slag pakt de zojuist ontstane entiteit alsnog op. Geforceerd en
+       gemeten met de eigen meethaak:
+
+         in : tekst &amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;
+         uit: tekst <script>alert(1)</script>
+
+       Een dubbel geëscapete markupreeks werd dus in ÉÉN slag tot echte
+       markup, nog voordat de slagbegrenzing eraan toe kwam. Mijn
+       "de eerste slag decodeert alles"-ontwerp berustte op de aanname
+       dat een slag atomair is, en dat was onwaar.
+
+       String.replace() met één patroon scant links naar rechts en kijkt
+       nooit terug naar wat hij zelf heeft geschreven. Daarmee is een
+       slag wél atomair: '&amp;lt;' wordt '&lt;' en blijft dat tot de
+       volgende slag, waar de markupgrens hem tegenhoudt. */
+    const volgende = s.replace(ENTITEIT_PATROON, (heel, naam: string) => {
+      const teken = naam.startsWith("#x") || naam.startsWith("#X")
+        ? String.fromCodePoint(Number.parseInt(naam.slice(2), 16))
+        : naam.startsWith("#")
+          ? String.fromCodePoint(Number.parseInt(naam.slice(1), 10))
+          : ENTITEIT_PER_NAAM.get(naam.toLowerCase());
+      if (teken === undefined) return heel;
+      /* Na de eerste slag geen markuptekens meer; zie MARKUPTEKENS. */
+      if (!eersteSlag && MARKUPTEKENS.has(teken)) return heel;
+      return teken;
+    });
+    if (volgende === s) break;
+    s = volgende;
+  }
+  return s;
+}
+
+/**
+ * De tekst zoals hij in `ruwe_tekst` hoort te staan: entiteiten
+ * gedecodeerd, witruimte genormaliseerd.
+ *
+ * BESTAAT OMDAT ÉÉN ONTBREKENDE AANROEP DE HELE KETEN RAAKTE.
+ * verzamelen.ts deed `normaliseerTekst(samenvatting + tekst)` — alleen
+ * witruimte — en nooit `decodeerEntiteiten`. Gemeten gevolg in
+ * productie op 6 november 2026:
+ *
+ *   intel.uitspraken 1: 'De Autoriteit Consument &amp;amp; Markt (ACM)
+ *                        heeft een aangepast voorstel gepubliceerd'
+ *   intel.uitspraken 6: 'De warmtepomp moet uiterlijk 31 december 2026
+ *                        zijn ge&amp;iuml;nstalleerd'
+ *
+ * 32 bronversies over drie bronnen (rvo-opendata-artikelen, solar365,
+ * warmte365) met entiteiten in de tekst; 36 keer '&nbsp;', 12 keer
+ * '&amp;', 8 keer '&rsquo;' en '&euml;', 4 keer '&iuml;' en '&eacute;'.
+ *
+ * Twee aanroepers (de RSS-weg en de PDF-weg) die allebei hun eigen
+ * combinatie van normaliseren en decoderen kiezen, lopen uiteen. Eén
+ * functie, één orde: decoderen vóór normaliseren, want een gedecodeerde
+ * '&nbsp;' is een harde spatie en die hoort de witruimteregel nog te
+ * zien.
+ */
+export function brontekst(ruw: string): string {
+  return normaliseerTekst(decodeerEntiteiten(ruw));
+}
+
+/** Zet HTML om naar platte tekst zonder de blokstructuur te verliezen. */
+export function htmlNaarTekst(html: string): string {
+  let s = html;
+  s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ");
+  s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ");
+  s = s.replace(/<!--[\s\S]*?-->/g, " ");
+  s = s.replace(BLOK_TAGS, "\n");
+  s = s.replace(/<[^>]+>/g, " ");
+  return normaliseerTekst(decodeerEntiteiten(s));
+}
+
+/** Witruimte normaliseren, onzichtbare tekens weg, regels trimmen. */
+export function normaliseerTekst(tekst: string): string {
+  return tekst
+    .replace(/\r\n?/g, "\n")
+    // Zachte afbreekstreepjes, zero-width- en richtingstekens: weg.
+    .replace(/[\u00ad\u200b-\u200f\u2028\u2029\u2060\ufeff]/g, "")
+    // Harde, smalle en typografische spaties naar een gewone spatie.
+    .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .split("\n")
+    .map((r) => r.trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * Verwijdert wat per ophaling verandert zonder dat de inhoud verandert.
+ * Alleen voor de hash: de opgeslagen tekst blijft ongemoeid.
+ */
+export function voorHash(tekst: string): string {
+  return normaliseerTekst(tekst)
+    // ISO-tijdstempels en klokjes
+    .replace(/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?/g, "«tijd»")
+    .replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, "«klok»")
+    // cache-busters en sessie-id's in URL's
+    .replace(/([?&])(v|ver|t|ts|cache|_|sid|session|nocache)=[^&\s"']+/gi, "$1$2=«x»")
+    // csrf-/nonce-achtige lange hexreeksen
+    .replace(/\b[0-9a-f]{32,}\b/gi, "«hex»")
+    .toLowerCase();
+}
+
+export function inhoudHash(titel: string, tekst: string): string {
+  return sha256hex(`${voorHash(titel)} ${voorHash(tekst)}`);
+}
+
+function tokens(tekst: string): string[] {
+  return voorHash(tekst)
+    .split(/[^\p{L}\p{N}€%.,-]+/u)
+    .filter((t) => t.length > 1);
+}
+
+/**
+ * Verschilratio tussen twee teksten: 0 = identiek, 1 = niets gemeen.
+ * Multiset-gebaseerd, zodat herhaling meetelt.
+ */
+export function verschilRatio(a: string, b: string): number {
+  const ta = tokens(a);
+  const tb = tokens(b);
+  if (ta.length === 0 && tb.length === 0) return 0;
+  if (ta.length === 0 || tb.length === 0) return 1;
+
+  const telA = new Map<string, number>();
+  for (const t of ta) telA.set(t, (telA.get(t) ?? 0) + 1);
+
+  let gemeen = 0;
+  for (const t of tb) {
+    const n = telA.get(t);
+    if (n && n > 0) {
+      telA.set(t, n - 1);
+      gemeen += 1;
+    }
+  }
+  const noemer = ta.length + tb.length;
+  return Math.max(0, Math.min(1, 1 - (2 * gemeen) / noemer));
+}
+
+export type WijzigingSoort = "nieuw" | "materieel" | "cosmetisch";
+
+/** Drempel waarboven een wijziging als materieel geldt. */
+export const MATERIEEL_DREMPEL = 0.08;
+
+/**
+ * Cijfers en datums zijn in deze markt het hele verhaal. Verandert er
+ * een getal, dan is dat materieel, ook als de ratio laag blijft.
+ */
+function getallen(tekst: string): string[] {
+  const uit = tekst.match(/\d+(?:[.,]\d+)*\s*(?:%|mw|mwh|kw|kwh|kv|mva|euro|€|ct)?/gi);
+  return (uit ?? []).map((g) => g.replace(/\s+/g, "").toLowerCase()).sort();
+}
+
+/* ============================================================
+   TERMIJNEN — het defect dat `getallen()` niet kon zien
+   ------------------------------------------------------------
+   GEMETEN, NIET VERMOED. Tijdens de toetsen op de volledige-tekstlaag
+   kwam dit eruit:
+
+     oud:   "Het besluit treedt in werking op 1 januari 2027."
+     nieuw: "Het besluit treedt in werking op 1 juli 2027."
+
+     -> wijziging_soort = 'cosmetisch'
+
+   Twee redenen tegelijk, en elk was al genoeg:
+
+     1 `getallen()` haalt uit beide teksten exact ["1", "2027"]. De
+       maand zit in een WOORD, en woorden kijkt hij niet aan.
+     2 de verschilratio is een multiset over tokens; in een tekst van
+       tientallen woorden waarin er ÉÉN verandert blijft hij ruim onder
+       de drempel van 0,08.
+
+   Een verschoven ingangsdatum is in deze markt geen opmaakwijziging.
+   Hij bepaalt of een subsidie nog openstaat, vanaf wanneer een tarief
+   geldt en of een claim nog geldig is. En 'cosmetisch' betekent in dit
+   platform dat de laag erboven de versie mag overslaan — zo'n wijziging
+   verdween dus stil.
+
+   WAT HIERONDER WORDT GEVOLGD. Niet "alle woorden", maar de dragers van
+   een termijn: maandnamen, numerieke datums, kwartalen en geschreven
+   duren met hun eenheid. Smal genoeg om geen ruis te maken, breed
+   genoeg voor ingangsdatums, einddatums en subsidieperiodes.
+
+   DE RICHTING IS VEILIG. Deze as kan een wijziging alleen van
+   'cosmetisch' naar 'materieel' tillen, nooit andersom. Te vaak
+   opmerken kost één versierij; te weinig opmerken laat een verschoven
+   wettelijke termijn ongemerkt door.
+   ============================================================ */
+
+/** Maandnamen naar nummer, zodat 'januari' en 'jan' hetzelfde tellen. */
+const MAAND_NUMMER: Readonly<Record<string, string>> = {
+  januari: "01", jan: "01",
+  februari: "02", feb: "02",
+  maart: "03", mrt: "03",
+  april: "04", apr: "04",
+  mei: "05",
+  juni: "06", jun: "06",
+  juli: "07", jul: "07",
+  augustus: "08", aug: "08",
+  september: "09", sep: "09", sept: "09",
+  oktober: "10", okt: "10",
+  november: "11", nov: "11",
+  december: "12", dec: "12",
+};
+
+/**
+ * Geschreven getallen, maar ALLEEN met een termijneenheid erachter.
+ *
+ * 'een' is anders het meest voorkomende woord van de taal en zou elke
+ * zinswijziging materieel maken. 'een jaar' is een termijn; 'een
+ * regeling' is dat niet.
+ */
+const WOORD_NUMMER: Readonly<Record<string, string>> = {
+  een: "1", één: "1", twee: "2", drie: "3", vier: "4", vijf: "5",
+  zes: "6", zeven: "7", acht: "8", negen: "9", tien: "10",
+  elf: "11", twaalf: "12", vijftien: "15", twintig: "20", dertig: "30",
+  eerste: "1", tweede: "2", derde: "3", vierde: "4",
+};
+
+const MAANDEN_ALT = Object.keys(MAAND_NUMMER).join("|");
+const WOORDEN_ALT = Object.keys(WOORD_NUMMER).join("|");
+const TERMIJN_EENHEID = "jaar|jaren|maand|maanden|week|weken|dag|dagen|kwartaal|kwartalen";
+
+/**
+ * De termijnen in een tekst, genormaliseerd en gesorteerd.
+ *
+ * GEEXPORTEERD omdat hij zelfstandig te toetsen hoort te zijn: de
+ * uitslag van `bepaalWijziging` is een booleaan, en daaraan is niet te
+ * zien WELKE termijn veranderde.
+ *
+ * Werkt op `voorHash()` en niet op de ruwe tekst, en dat is geen
+ * detail: die functie vervangt eerst volledige ISO-tijdstempels door
+ * een plaatshouder, zodat een pagina met een klokje in de voettekst
+ * niet bij elke ophaling een 'gewijzigde termijn' oplevert.
+ */
+export function termijnen(tekst: string): string[] {
+  const t = voorHash(tekst);
+  const uit: string[] = [];
+
+  /* 1 · datums met een maandnaam: '1 januari 2027', 'januari 2027',
+         'per 1 juli'. Dag en jaar zijn optioneel, want een verschoven
+         maand zonder jaartal is even materieel. */
+  const metMaand = new RegExp(
+    `(?:(\\d{1,2})\\s+)?\\b(${MAANDEN_ALT})\\b(?:\\s+(\\d{4}))?`,
+    "gu",
+  );
+  for (const m of t.matchAll(metMaand)) {
+    const dag = m[1] === undefined ? "??" : m[1].padStart(2, "0");
+    const maand = MAAND_NUMMER[m[2]!]!;
+    const jaar = m[3] ?? "????";
+    uit.push(`d:${jaar}-${maand}-${dag}`);
+  }
+
+  /* 2 · numerieke datums in beide schrijfwijzen. */
+  for (const m of t.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/gu)) {
+    uit.push(`d:${m[1]}-${m[2]}-${m[3]}`);
+  }
+  for (const m of t.matchAll(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/gu)) {
+    uit.push(`d:${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`);
+  }
+
+  /* 3 · kwartalen, cijfermatig en geschreven. */
+  for (const m of t.matchAll(/\bq([1-4])\b(?:\s+(\d{4}))?/gu)) {
+    uit.push(`k:${m[2] ?? "????"}-${m[1]}`);
+  }
+  for (const m of t.matchAll(
+    new RegExp(`\\b(${WOORDEN_ALT})\\s+kwartaal\\b(?:\\s+van\\s+(\\d{4}))?`, "gu"),
+  )) {
+    uit.push(`k:${m[2] ?? "????"}-${WOORD_NUMMER[m[1]!]!}`);
+  }
+
+  /* 4 · duren: '5 jaar', 'vijf jaar', 'zes weken'. */
+  for (const m of t.matchAll(new RegExp(`\\b(\\d{1,4})\\s+(${TERMIJN_EENHEID})\\b`, "gu"))) {
+    uit.push(`t:${m[1]}-${m[2]}`);
+  }
+  for (const m of t.matchAll(
+    new RegExp(`\\b(${WOORDEN_ALT})\\s+(${TERMIJN_EENHEID})\\b`, "gu"),
+  )) {
+    uit.push(`t:${WOORD_NUMMER[m[1]!]!}-${m[2]}`);
+  }
+
+  return uit.sort();
+}
+
+export function bepaalWijziging(
+  vorigeTekst: string | null,
+  nieuweTekst: string,
+): {
+  soort: WijzigingSoort;
+  ratio: number;
+  getalWijziging: boolean;
+  termijnWijziging: boolean;
+} {
+  if (vorigeTekst === null) {
+    return { soort: "nieuw", ratio: 1, getalWijziging: false, termijnWijziging: false };
+  }
+  const ratio = verschilRatio(vorigeTekst, nieuweTekst);
+  const getalWijziging =
+    getallen(vorigeTekst).join("|") !== getallen(nieuweTekst).join("|");
+  const termijnWijziging =
+    termijnen(vorigeTekst).join("|") !== termijnen(nieuweTekst).join("|");
+  const soort: WijzigingSoort =
+    ratio >= MATERIEEL_DREMPEL || getalWijziging || termijnWijziging
+      ? "materieel"
+      : "cosmetisch";
+  return { soort, ratio, getalWijziging, termijnWijziging };
+}
+
+/** Stabiele sleutel voor dedup van gebeurtenissen over bronnen heen. */
+export function gebeurtenisSleutel(
+  onderwerp: string,
+  titel: string,
+  datum: Date | null,
+): string {
+  const kern = voorHash(titel)
+    .replace(/[^\p{L}\p{N} ]+/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 3)
+    .slice(0, 12)
+    .sort()
+    .join("-");
+  const dag = datum ? datum.toISOString().slice(0, 10) : "zonder-datum";
+  return sha256hex(`${onderwerp} ${kern} ${dag}`).slice(0, 32);
+}
+
+/** Kort een tekst af op een woordgrens. */
+export function kort(tekst: string, maxTekens: number): string {
+  const t = normaliseerTekst(tekst);
+  if (t.length <= maxTekens) return t;
+  const afgekapt = t.slice(0, maxTekens);
+  const ruimte = afgekapt.lastIndexOf(" ");
+  return `${(ruimte > maxTekens * 0.6 ? afgekapt.slice(0, ruimte) : afgekapt).trimEnd()}…`;
+}
+
+export function slug(tekst: string): string {
+  return normaliseerTekst(tekst)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}

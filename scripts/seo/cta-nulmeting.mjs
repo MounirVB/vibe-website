@@ -1,0 +1,325 @@
+#!/usr/bin/env node
+/* ============================================================================
+   CTA-NULMETING — de onveranderlijke historische stand, vóór elke integratie
+   ----------------------------------------------------------------------------
+   Gebruik:
+     node scripts/seo/cta-nulmeting.mjs --boom <pad>            droogloop
+     node scripts/seo/cta-nulmeting.mjs --boom <pad> --schrijf   schrijf het weg
+     node scripts/seo/cta-nulmeting.mjs --controle              vergelijk met schijf
+
+   WAAROM DIT BESTAAT, en het is geen administratie.
+
+   `data/seo/paginaclassificatie.json` droeg in `cta_huidig` de knoppen zoals
+   zij OP DIT MOMENT op schijf staan. Een toets eist dat dat bestand gelijk is
+   aan een verse generatorrun. Zodra de conversie-integratie 395 knoppen had
+   herschreven, nam de volgende generatorrun die herschreven knoppen over als
+   "huidige CTA" — en daarmee legde de classificatie haar eigen uitvoer vast
+   als beginsituatie.
+
+   DE SCHADE IS CONCREET EN GEMETEN. Het veld `publicatiestatus` leidt zijn
+   waarde af uit `cta_huidig`. Na de integratie kon het dus niet meer
+   uitdrukken dat een pagina verbetering NODIG had: de pagina was immers al
+   verbeterd. Van "349 pagina's zijn aangesloten" naar "349 pagina's waren al
+   goed" is één generatorrun, zonder dat één toets omvalt.
+
+   DIT BESTAND IS DE TEGENHANGER. Het legt per pagina vast wat er stond
+   VOORDAT deze repository er een knop in herschreef, met de commit erbij
+   waaruit dat is gelezen. Het wordt NIET door de classificatiegenerator
+   geschreven; `classificeer.mjs` leest het alleen.
+
+   DE HERKOMST STAAT ER PER PAGINA BIJ, en dat is de kern van de afspraak:
+
+     GIT_BOOM          gelezen uit een uitgepakte git-boom waarin geen enkele
+                       pagina `data-conversie` draagt. Dit is de sterkste
+                       grond: de integratie had daar nog niet gelopen.
+     DATA_CTA_ORIGINEEL  gelezen uit het attribuut dat de integratiepas zelf
+                       heeft achtergelaten. Betrouwbaar, maar zwakker: het
+                       bewaart alleen de href en de tekst van de ENE knop die
+                       is herschreven, niet de hele knoppenlijst.
+     ONBEKEND          niet te reconstrueren. Er wordt dan NIETS ingevuld.
+                       Een verzonnen beginsituatie is erger dan een lege.
+
+   WAT HIER MET OPZET NIET GEBEURT: een beginsituatie afleiden uit de huidige
+   stand wanneer de pagina aangesloten is. Dat is precies de cirkel die dit
+   bestand doorbreekt.
+   ========================================================================== */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+import { leesPagina, zoekPaginas, urlVoor, WORTEL } from './classificeer.mjs';
+
+export const NULMETINGPAD = join(WORTEL, 'data', 'seo', 'cta-nulmeting.json');
+
+/** De gronden waarop een oorspronkelijke stand kan zijn vastgesteld. */
+export const HERKOMST = {
+  GIT_BOOM: 'GIT_BOOM',
+  DATA_CTA_ORIGINEEL: 'DATA_CTA_ORIGINEEL',
+  /* ONAANGETAST is een eigen grond en niet hetzelfde als GIT_BOOM, ook al
+     levert het dezelfde waarde op. Hier is van de HUIDIGE schijf gelezen, en
+     dat mag alleen wanneer de pagina bewijsbaar niet is aangeraakt — zij
+     draagt geen `data-conversie`. Een eerste versie van dit bestand zette
+     hier GIT_BOOM, en dat was een onwaar label: er was geen boom gelezen. */
+  ONAANGETAST: 'ONAANGETAST',
+  ONBEKEND: 'ONBEKEND',
+};
+
+/* Het attribuut dat de integratiepas achterlaat. Deze lezer staat hier en
+   niet in integreer-conversie.mjs, omdat die pas SCHRIJFT en dit LEEST; de
+   naam van het attribuut is het enige dat zij delen. */
+const KNOP_MET_ORIGINEEL =
+  /<a\b[^>]*class="[^"]*\bve-btn\b[^"]*"[^>]*data-cta-origineel="([^"]*)"[^>]*>/i;
+const TEKST_ORIGINEEL = /data-cta-tekst-origineel="([^"]*)"/i;
+
+function ontdoe(s) {
+  return String(s == null ? '' : s)
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+/**
+ * De oorspronkelijke knoppen van één pagina uit een BOOM zonder integratie.
+ *
+ * Er wordt hard geweigerd wanneer die boom wél integratie draagt: dan is hij
+ * geen nulmeting en zou deze functie de herschreven knop als oorspronkelijk
+ * vastleggen.
+ */
+export function uitGitBoom(bestand, boom) {
+  const pad = join(boom, bestand);
+  if (!existsSync(pad)) return null;
+  const html = readFileSync(pad, 'utf8');
+  if (html.includes('data-conversie=')) {
+    throw new Error(
+      `${bestand} in ${boom} draagt al data-conversie; die boom is geen nulmeting`,
+    );
+  }
+  const p = leesPagina(bestand, boom);
+  return {
+    knoppen: p.knoppen.map((k) => ({ href: k.href, tekst: k.tekst })),
+    heeft_formulier: p.heeft_formulier,
+    doorverwijzing: p.doorverwijzing || null,
+  };
+}
+
+/**
+ * De oorspronkelijke knop uit het attribuut dat de pas heeft achtergelaten.
+ *
+ * Dit levert ÉÉN knop en niet de lijst — en dat verschil wordt in het
+ * resultaat benoemd, zodat niemand een gedeeltelijke reconstructie voor een
+ * volledige aanziet.
+ */
+export function uitDataAttribuut(bestand, wortel = WORTEL) {
+  const pad = join(wortel, bestand);
+  if (!existsSync(pad)) return null;
+  const html = readFileSync(pad, 'utf8');
+  const m = KNOP_MET_ORIGINEEL.exec(html);
+  if (!m) return null;
+  const tag = m[0];
+  const tekst = (TEKST_ORIGINEEL.exec(tag) || [])[1];
+  return {
+    knoppen: [{ href: ontdoe(m[1]), tekst: tekst == null ? null : ontdoe(tekst) }],
+    volledig: false,
+  };
+}
+
+/**
+ * De nulmeting voor alle pagina's.
+ *
+ * `boom` is een uitgepakte git-boom van vóór de integratie, of null. Zonder
+ * boom valt elke aangesloten pagina terug op het attribuut, en elke
+ * niet-aangesloten pagina op haar huidige stand — want daar HEEFT niets
+ * ingegrepen, en dan is de huidige stand de oorspronkelijke.
+ */
+export function bouwNulmeting({ boom = null, wortel = WORTEL, boomSha = null } = {}) {
+  const paginas = [];
+  for (const bestand of zoekPaginas(wortel)) {
+    const url = urlVoor(bestand);
+    const nu = readFileSync(join(wortel, bestand), 'utf8');
+    const isAangesloten = nu.includes('data-conversie=');
+
+    let herkomst = HERKOMST.ONBEKEND;
+    let stand = null;
+    let volledig = false;
+
+    if (boom) {
+      const uit = uitGitBoom(bestand, boom);
+      if (uit) { stand = uit; herkomst = HERKOMST.GIT_BOOM; volledig = true; }
+    }
+    if (!stand && isAangesloten) {
+      const uit = uitDataAttribuut(bestand, wortel);
+      if (uit) { stand = uit; herkomst = HERKOMST.DATA_CTA_ORIGINEEL; volledig = false; }
+    }
+    if (!stand && !isAangesloten) {
+      /* NIET AANGESLOTEN betekent: deze repository heeft hier niets
+         herschreven. De huidige stand IS dan de oorspronkelijke, en dat is
+         geen cirkel — het is de afwezigheid van een ingreep. */
+      const p = leesPagina(bestand, wortel);
+      stand = {
+        knoppen: p.knoppen.map((k) => ({ href: k.href, tekst: k.tekst })),
+        heeft_formulier: p.heeft_formulier,
+        doorverwijzing: p.doorverwijzing || null,
+      };
+      herkomst = HERKOMST.ONAANGETAST;
+      volledig = true;
+    }
+
+    paginas.push({
+      url,
+      bestand,
+      herkomst,
+      volledig,
+      /* Bij ONBEKEND blijft dit met opzet null in plaats van een lege lijst:
+         "geen knoppen" en "niet vastgesteld" zijn twee verschillende
+         beweringen, en een lege lijst leest als de eerste. */
+      cta_oorspronkelijk: stand ? stand.knoppen : null,
+      heeft_formulier_oorspronkelijk: stand && 'heeft_formulier' in stand ? stand.heeft_formulier : null,
+      doorverwijzing_oorspronkelijk: stand && 'doorverwijzing' in stand ? stand.doorverwijzing : null,
+      aangesloten_bij_meting: isAangesloten,
+    });
+  }
+  paginas.sort((a, b) => a.url.localeCompare(b.url, 'nl'));
+
+  return {
+    _wat: 'De CTA-stand van elke pagina VOORDAT de conversie-integratie er een knop in herschreef.',
+    _regel:
+      'Dit bestand wordt NIET door scripts/seo/classificeer.mjs geschreven. Het is de '
+      + 'historische nulmeting en mag alleen veranderen wanneer er pagina\'s BIJ komen, '
+      + 'nooit voor een pagina die er al in staat. scripts/seo/test/cta-nulmeting.test.mjs '
+      + 'bewaakt dat.',
+    _boom_sha: boomSha,
+    _herkomsten: {
+      GIT_BOOM: 'gelezen uit een boom zonder data-conversie; de integratie had daar nog niet gelopen',
+      DATA_CTA_ORIGINEEL: 'gelezen uit data-cta-origineel; betrouwbaar maar alleen voor de ENE herschreven knop',
+      ONAANGETAST: 'van de huidige schijf gelezen, en dat mag: de pagina draagt geen data-conversie en is dus nooit herschreven',
+      ONBEKEND: 'niet te reconstrueren; er is niets ingevuld',
+    },
+    paginas,
+  };
+}
+
+/** De nulmeting van schijf, of null. */
+export function leesNulmeting(pad = NULMETINGPAD) {
+  if (!existsSync(pad)) return null;
+  return JSON.parse(readFileSync(pad, 'utf8'));
+}
+
+/**
+ * De nulmeting als Map van url naar record.
+ * Hiermee leest `classificeer.mjs` de oorspronkelijke stand op.
+ */
+export function nulmetingPerUrl(pad = NULMETINGPAD) {
+  const n = leesNulmeting(pad);
+  if (!n) return new Map();
+  return new Map(n.paginas.map((p) => [p.url, p]));
+}
+
+/**
+ * Welke records een NIEUWE bouw zou veranderen ten opzichte van de schijf.
+ *
+ * Dit is de kern van de bewaking: een bestaand record mag NOOIT veranderen.
+ * Een pagina die erbij komt mag wel. De uitkomst scheidt die twee.
+ */
+/**
+ * Een stabiele serialisatie: dezelfde velden geven dezelfde string, ongeacht
+ * de volgorde waarin zij in het object staan.
+ *
+ * GEMETEN DEFECT, gevonden door de toets 'en de volgorde van de sleutels mag
+ * niet uitmaken'. `vergelijk()` gebruikte `JSON.stringify` en die is
+ * volgorde-GEVOELIG: twee records met dezelfde inhoud in een andere
+ * sleutelvolgorde kwamen eruit als GEWIJZIGD.
+ *
+ * WAT DAT KOST, en het is meer dan een onnauwkeurigheid: de CLI WEIGERT bij
+ * een gewijzigd record. Een run die niets verandert zou dus worden geweigerd,
+ * en dan is de voor de hand liggende reactie om de weigering uit te zetten —
+ * waarmee de hele bewaking van de nulmeting verdwijnt. Een poort die om de
+ * verkeerde reden rood staat, wordt uitgezet.
+ */
+function stabiel(waarde) {
+  if (Array.isArray(waarde)) return `[${waarde.map(stabiel).join(',')}]`;
+  if (waarde && typeof waarde === 'object') {
+    return `{${Object.keys(waarde).sort()
+      .map((k) => `${JSON.stringify(k)}:${stabiel(waarde[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(waarde ?? null);
+}
+
+export function vergelijk(nieuw, oud) {
+  const oudPer = new Map((oud?.paginas || []).map((p) => [p.url, p]));
+  const nieuwPer = new Map((nieuw?.paginas || []).map((p) => [p.url, p]));
+  const bijgekomen = [];
+  const verdwenen = [];
+  const gewijzigd = [];
+  for (const [url, p] of nieuwPer) {
+    const o = oudPer.get(url);
+    if (!o) { bijgekomen.push(url); continue; }
+    /* HET HELE RECORD, en volgorde-ONAFHANKELIJK. Elk veld telt mee: de
+       herkomst is de gevaarlijkste, want zij zegt hoe betrouwbaar de
+       reconstructie is. Een stille verschuiving van GIT_BOOM naar
+       DATA_CTA_ORIGINEEL maakt een volledige meting een gedeeltelijke. */
+    if (stabiel(p) !== stabiel(o)) gewijzigd.push(url);
+  }
+  for (const url of oudPer.keys()) if (!nieuwPer.has(url)) verdwenen.push(url);
+  return { bijgekomen, verdwenen, gewijzigd };
+}
+
+/* ============================================================== opdrachtregel */
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const argv = process.argv.slice(2);
+  const vlag = (n) => { const i = argv.indexOf(`--${n}`); return i === -1 ? null : argv[i + 1]; };
+  const SCHRIJF = argv.includes('--schrijf');
+  const CONTROLE = argv.includes('--controle');
+  const boom = vlag('boom');
+  const sha = vlag('sha');
+
+  const oud = leesNulmeting();
+
+  if (CONTROLE) {
+    if (!oud) {
+      console.error(`CONTROLE: ${relative(WORTEL, NULMETINGPAD)} bestaat niet.`);
+      process.exit(1);
+    }
+    const nieuw = bouwNulmeting({ boom, boomSha: sha || oud._boom_sha });
+    const v = vergelijk(nieuw, oud);
+    console.log(`CONTROLE tegen ${relative(WORTEL, NULMETINGPAD)}`);
+    console.log(`  pagina's op schijf  ${oud.paginas.length}`);
+    console.log(`  pagina's nu         ${nieuw.paginas.length}`);
+    console.log(`  BIJGEKOMEN ${v.bijgekomen.length}`);
+    for (const u of v.bijgekomen.slice(0, 10)) console.log(`    ${u}`);
+    console.log(`  VERDWENEN  ${v.verdwenen.length}`);
+    console.log(`  GEWIJZIGD  ${v.gewijzigd.length}`);
+    for (const u of v.gewijzigd.slice(0, 10)) console.log(`    ${u}`);
+    if (v.gewijzigd.length) {
+      console.error('\nAFGEKEURD: een bestaand record van de nulmeting is veranderd. '
+        + 'Dat mag niet — de nulmeting is historisch.');
+      process.exit(1);
+    }
+    console.log(v.bijgekomen.length ? 'CONTROLE = alleen bijgekomen pagina\'s' : 'CONTROLE = GELIJK');
+    process.exit(0);
+  }
+
+  const nieuw = bouwNulmeting({ boom, boomSha: sha });
+  const tel = {};
+  for (const p of nieuw.paginas) tel[p.herkomst] = (tel[p.herkomst] || 0) + 1;
+  console.log(`pagina's            ${nieuw.paginas.length}`);
+  for (const [k, v] of Object.entries(tel).sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${String(v).padStart(4)}  ${k}`);
+  }
+  console.log(`  ${String(nieuw.paginas.filter((p) => !p.volledig).length).padStart(4)}  waarvan GEDEELTELIJK (alleen de herschreven knop)`);
+
+  if (oud) {
+    const v = vergelijk(nieuw, oud);
+    console.log(`verschil met schijf  bijgekomen ${v.bijgekomen.length} · gewijzigd ${v.gewijzigd.length} · verdwenen ${v.verdwenen.length}`);
+    if (v.gewijzigd.length && SCHRIJF) {
+      console.error('WEIGERING: dit zou bestaande historische records overschrijven:');
+      for (const u of v.gewijzigd.slice(0, 20)) console.error(`  ${u}`);
+      process.exit(1);
+    }
+  }
+
+  if (SCHRIJF) {
+    writeFileSync(NULMETINGPAD, `${JSON.stringify(nieuw, null, 1)}\n`);
+    console.log(`geschreven naar ${relative(WORTEL, NULMETINGPAD)}`);
+  } else {
+    console.log('DROOGLOOP — er is NIETS geschreven. Draai met --schrijf om dit uit te voeren.');
+  }
+}

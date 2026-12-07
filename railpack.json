@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "staticfile",
+  "exclude": [
+    ".github",
+    ".github/**",
+    ".gitignore",
+    "api",
+    "api/**",
+    "beheer",
+    "beheer/**",
+    "data",
+    "data/**",
+    "docs",
+    "docs/**",
+    "intelligence",
+    "intelligence/**",
+    "package-lock.json",
+    "package.json",
+    "railpack.json",
+    "scripts",
+    "scripts/**",
+    "uitvoer",
+    "uitvoer/**"
+  ]
+}

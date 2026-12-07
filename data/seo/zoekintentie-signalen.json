@@ -1,0 +1,50 @@
+{
+  "_toelichting": "Per intentiesleutel de zoekwoorden die die intentie SIGNALEREN. Dit register bestaat zodat een prestatie-export van het tabblad Zoekopdrachten een uitvoerpad heeft: dat tabblad draagt zoektermen en GEEN pagina, dus het is onbruikbaar voor pagina-attributie en bruikbaar voor zoekintentie. scripts/seo/analytics/prestatie-export.mjs leest dit bestand; er staat geen tweede lijst in de code.",
+  "_sleutels_komen_uit": "INTENTIES in scripts/rapport/intentie.mjs. De sleutels hieronder MOETEN daar bestaan — er is geen tweede intentievocabulaire. classificeerZoekterm() weigert een sleutel die daar niet in staat, in plaats van hem stil te accepteren.",
+  "_herkomst_van_de_woorden": "INFERRED uit de eigen sitestructuur en de eigen paginatitels (netcongestie, laadplein, energy-hubs, microgrids, systeem-energieopslag, systeem-zonnepanelen, industrie-vve, toepassingen/meerdere-locaties, sectoren/bedrijventerreinen). Er is in dit project GEEN Search Console-verbinding en dus GEEN gemeten zoekterm; geen enkel woord hieronder komt uit een echte export. Zodra er een export is, hoort deze lijst te worden aangevuld met de ECHTE termen uit die export en niet omzeild.",
+  "_wat_een_onbekende_term_wordt": "ONGECLASSIFICEERD met de reden erbij, nooit een gok. Een zoekterm die geen enkel signaalwoord draagt, krijgt intentie null; een term die signalen van twee intenties draagt, krijgt MEERDUIDIG met alle kandidaten erbij. Beide blijven uit de intentietelling, en hun aandeel staat in de dekking — anders leest een telling over een derde van de termen als een telling over alles.",
+  "_geen_zoekvolume": "Dit bestand noemt geen volume, geen klik en geen positie. Die getallen komen uitsluitend uit een meegegeven export; dit register bevat alleen woorden.",
+  "signalen": {
+    "zonpotentieel": [
+      "zonnepanelen", "zonnepaneel", "zonnestroom", "zon op dak", "zonne-energie",
+      "pv-installatie", "pv installatie", "teruglevering", "terugleverbeperking", "salderen",
+      "saldering", "dakbelasting zonnepanelen"
+    ],
+    "laadpleinanalyse": [
+      "laadplein", "laadpalen", "laadpaal", "laadinfrastructuur", "laadstation",
+      "snellader", "snelladen", "laadpunten", "laadpunt"
+    ],
+    "netcongestieanalyse": [
+      "netcongestie", "transportvermogen", "aansluitwaarde", "netverzwaring",
+      "zwaardere aansluiting", "wachtlijst netbeheerder", "congestiegebied",
+      "capaciteitstarief", "piekbelasting", "contracted transport capacity"
+    ],
+    "batterijverkenning": [
+      "batterij", "batterijopslag", "energieopslag", "accu", "bess",
+      "batterijcontainer", "opslagsysteem", "batterij bedrijf"
+    ],
+    "ems-verkenning": [
+      "ems", "energiemanagement", "energiemanagementsysteem", "energiebeheer",
+      "energiehandel", "flexmarkt", "flexmarkten", "onbalansmarkt", "imbalansmarkt",
+      "day-ahead", "dynamisch contract"
+    ],
+    "elektrificatieanalyse": [
+      "elektrificatie", "warmtepomp", "elektrisch wagenpark", "wagenpark verduurzamen",
+      "zero-emissiezone", "zero emissie zone", "van gas los", "gasloos bedrijfspand"
+    ],
+    "vve-analyse": [
+      "vve", "vereniging van eigenaren", "appartementencomplex", "appartementsgebouw"
+    ],
+    "collectieve-verkenning": [
+      "energiehub", "energy hub", "energy hubs", "microgrid", "microgrids",
+      "collectief inkopen energie", "samen energie opwekken", "energiedelen"
+    ],
+    "portefeuillescan": [
+      "vastgoedportefeuille", "meerdere locaties", "portefeuille verduurzamen",
+      "paris proof", "energielabel portefeuille"
+    ],
+    "bedrijventerreinrapportage": [
+      "bedrijventerrein", "bedrijvenpark", "industrieterrein", "bedrijvenvereniging"
+    ]
+  }
+}

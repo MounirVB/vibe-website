@@ -1,0 +1,64 @@
+{
+  "versie": "1",
+  "opgehaald": "2026-11-30",
+  "periode": { "vanaf": "2026-09-01", "tot": "2026-11-30" },
+  "vertalingen": [
+    {
+      "sleutel": "stcrt-2026-35262",
+      "publicatiedatum": "2026-10-08",
+      "type": "overige overheidsinformatie",
+      "titel": "Terinzagelegging van een ontwerpbesluit tot wijziging van de codes elektriciteit, ACM",
+      "bron_url": "https://repository.overheid.nl/frbr/officielepublicaties/stcrt/2026/stcrt-2026-35262/1/html/stcrt-2026-35262.html",
+      "opgehaald": "2026-11-30",
+      "redactienota": "Het kenmerk ACM/UIT/1123313 staat in de TEKST en niet in de titel; de SRU-metadata geeft het dus niet. Zonder de tekst zou poort A1 op de publicatie-id moeten terugvallen. Handeling is GEEN_ACTIE: de zienswijzetermijn sloot op 18 november 2026 en de voorgenomen datum is 1 januari 2028, dus er is vandaag niets te doen. Dat is het bericht, niet een leeg veld.",
+      "item": {
+        "besluit": "De ACM legde een ontwerpbesluit ter inzage dat \"vanaf 1 januari 2028 tijdsafhankelijke transporttarieven voor elektriciteit voor aangeslotenen met een grote aansluiting\" invoert. Tijdsafhankelijk wil in de woorden van het ontwerp zeggen dat het transporttarief van het tijdstip afhangt.",
+        "voor_wie": "Bedrijven met een grootverbruikaansluiting op een regionaal elektriciteitsnet. De ACM noemt als doelgroep \"aangeslotenen met een grote aansluiting op de distributiesystemen voor elektriciteit\".",
+        "handeling": "Dit besluit vraagt vandaag geen actie.",
+        "bron": {
+          "kenmerk": "ACM/UIT/1123313",
+          "datum": "2026-10-08",
+          "link": "https://zoek.officielebekendmakingen.nl/stcrt-2026-35262.html"
+        }
+      }
+    },
+    {
+      "sleutel": "stcrt-2026-37487",
+      "publicatiedatum": "2026-10-22",
+      "type": "algemeen verbindend voorschrift (ministeriële regeling)",
+      "titel": "Regeling van de Minister van Klimaat en Groene Groei van 20 oktober 2026, nr. WJZ/108353422, tot wijziging van de Regeling openstelling EZ-, LVVN- en KGG-subsidies 2026",
+      "bron_url": "https://repository.overheid.nl/frbr/officielepublicaties/stcrt/2026/stcrt-2026-37487/1/html/stcrt-2026-37487.html",
+      "opgehaald": "2026-11-30",
+      "redactienota": "De enige van de drie die werkelijk geldt. De werkingsbepaling is \"treedt in werking met ingang van de dag na de datum van uitgifte\", dus 2026-10-23, afgeleid uit de publicatiedatum en niet uit een genoemde datum. De regeling werkt daarnaast terug tot 22 april 2026; die datum is GEEN ingangsdatum en staat daarom apart. De ophoging zelf raakt een ronde die al gesloten is (22 april tot 28 mei 2026) — daarom staat de bruikbare handeling bij STUDI, waarvan de termijn een jaar opschuift.",
+      "item": {
+        "besluit": "De minister van Klimaat en Groene Groei wijzigde de Regeling openstelling EZ-, LVVN- en KGG-subsidies 2026 voor \"de ophoging van de subsidieplafonds van de EKOO Elektriciteit en EKOO Industrie\". Voor onderdeel A Elektriciteit gaat het plafond van € 7.000.000 naar € 8.678.465, voor onderdeel C Industrie van € 7.000.000 naar € 8.379.313.",
+        "voor_wie": "Ondernemingen die in 2026 subsidie aanvroegen uit de EKOO-modules Elektriciteit of Industrie. De regeling gaat over \"projecten die niet of nog niet in grootschalige consortia kunnen worden opgepakt\", dus niet over de grote consortia van de MOOI-regeling.",
+        "handeling": "Voor \"Studies voor duurzame industrie (STUDI), Programmalijnen 1 tot en met 3\" loopt de openstelling na deze wijziging tot en met 31 maart 2027 in plaats van 31 maart 2026. Wie daarvoor een aanvraag wil indienen, heeft daar een jaar langer voor.",
+        "bron": {
+          "kenmerk": "stcrt-2026-37487",
+          "datum": "2026-10-22",
+          "link": "https://zoek.officielebekendmakingen.nl/stcrt-2026-37487.html"
+        }
+      }
+    },
+    {
+      "sleutel": "stcrt-2026-31135",
+      "publicatiedatum": "2026-09-04",
+      "type": "overige overheidsinformatie",
+      "titel": "Terinzagelegging van een ontwerpbesluit tot wijziging van de codes elektriciteit, Autoriteit Consument en Markt",
+      "bron_url": "https://repository.overheid.nl/frbr/officielepublicaties/stcrt/2026/stcrt-2026-31135/1/html/stcrt-2026-31135.html",
+      "opgehaald": "2026-11-30",
+      "redactienota": "Deze tekst draagt GEEN ACM/UIT-kenmerk, ook niet in de tekst — alleen een zaaknummer ACM/26/201355. Poort A1 valt daarom terug op de publicatie-id, die een document aanwijst dat een lezer kan opvragen. Er staat ook geen ingangsdatum in: leesIngangsdatum geeft NIET_GEVONDEN. Dat maakt de rechtskracht niet onzeker, want een ontwerp is nooit geldend; maar de voorgenomen datum zeggen wij niet, omdat de bron hem niet noemt.",
+      "item": {
+        "besluit": "De ACM legde een ontwerpbesluit ter inzage waarmee zij \"de Systeemcode Elektriciteit 2026\" wijzigt. Het gaat om het tijdstip waarop de biedprijsladder voor balanceringsenergie wordt gepubliceerd; een ingangsdatum staat niet in de kennisgeving.",
+        "voor_wie": "Partijen die balanceringsenergie aanbieden of inkopen op het landelijke net. Het ontwerp volgt op \"het codewijzigingsvoorstel van de gezamenlijke systeembeheerders tot wijziging van het publicatietijdstip van de biedprijsladder voor balanceringsenergie\".",
+        "handeling": "Dit besluit vraagt vandaag geen actie.",
+        "bron": {
+          "kenmerk": "stcrt-2026-31135",
+          "datum": "2026-09-04",
+          "link": "https://zoek.officielebekendmakingen.nl/stcrt-2026-31135.html"
+        }
+      }
+    }
+  ]
+}

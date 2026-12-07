@@ -1,0 +1,200 @@
+{
+  "route": "kennis/klimaatinstallatie-en-koellast",
+  "type": "kennis",
+  "titel": "Koellast en klimaatinstallatie uitgelegd | Vibe Energy",
+  "beschrijving": "Koeling en ventilatie leggen een vlakke bodem onder uw verbruik. Waarom piekafvlakking op de bodem niet werkt, en waar thermische massa wel een buffer is.",
+  "og_titel": "Koellast en klimaat: bodem, piek en buffer",
+  "h1": "Koellast, ventilatie en klimaat: de vlakke bodem onder uw piek",
+  "lead": "Een klimaatinstallatie is zelden de scherpste piek in een bedrijfspand, maar vaak wel de hoogste bodem. Koeling draait door als er niemand is, ventilatoren volgen het gebruik van de ruimte en niet de energievraag. Dat verandert welke ingreep werkt — en welke niets oplevert.",
+  "data_pagina": "kennis",
+  "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
+  "kruimel_label": "Klimaat en koellast",
+  "gepubliceerd": "2026-12-05",
+  "gewijzigd": "2026-12-05",
+
+  "acties": [
+    { "soort": "primair", "route": "contact", "label": "Laat uw koellast doorrekenen" },
+    { "soort": "ghost", "anker": "#buffer", "label": "Direct naar de thermische buffer" }
+  ],
+
+  "direct_antwoord": {
+    "vraag": "Wat doet een klimaatinstallatie met het vermogen van een bedrijfsaansluiting?",
+    "antwoord": "Een klimaatinstallatie — koeling, vriesinstallatie, luchtbehandeling en elektrische verwarming — levert vooral een hoge en vlakke basislast en niet één scherpe piek. Compressoren en ventilatoren draaien door, hun vermogen beweegt mee met de buitentemperatuur en met het gebruik van de ruimte, en in een koel- of vrieshuis zakt het verbruik 's nachts niet naar nul. Dat onderscheid bepaalt welke ingreep werkt: piekafvlakking werkt op wat er bovenop de bodem komt, niet op de bodem zelf. Een pand waar de piek ruim boven de basislast uitkomt heeft een gelijktijdigheidsprobleem en dat is met sturing en opslag te verkleinen; een pand waar de piek nauwelijks boven de basislast uitkomt heeft dat niet, en daar is de koeling zelf het vraagstuk. Welk van de twee het is, staat niet in een jaarverbruik in kWh maar in het kwartiersprofiel van de aansluiting.",
+    "voorbehoud": "Deze uitleg gaat over het elektrische vermogen op de aansluiting. Zij zegt niets over het koelmiddel, de koudetechnische inrichting, de luchtbehandelingseisen van een ruimte of de temperatuurgrenzen die uw product stelt. Die grenzen stelt uw installatie en uw kwaliteitsbeleid, niet een energieplan."
+  },
+
+  "secties": [
+    {
+      "soort": "specs",
+      "kop": "Vier lasten die 'klimaat' heten en zich anders gedragen",
+      "rijen": [
+        ["Koeling en vries", "Bepaalt de bodem. Het vermogen beweegt mee met de buitentemperatuur en met wat er door de deuren gaat. Er zit geen nacht in waarin het verbruik naar nul zakt."],
+        ["Luchtbehandeling", "Het debiet volgt uit het gebruik van de ruimte, niet uit de energievraag. Het vermogen volgt uit debiet en drukval en niet uit de bezetting op dat moment."],
+        ["Comfortkoeling", "Piekt op warme middagen, vaak samen met de drukte en met de hoogste zonopbrengst op het dak."],
+        ["Elektrische verwarming", "Piekt op koude ochtenden bij een lage bezetting. Zie <a class=\"ve-link\" href=\"/kennis/warmtepomp-en-piekvermogen\">warmtepomp en piekvermogen</a>."],
+        ["Wat ze gemeen hebben", "Thermische massa. Dat is precies waarom een deel ervan in de tijd te schuiven is — en waarom dat schuiven een smalle band heeft."]
+      ],
+      "noot": "De hoogste kwartierwaarde en het jaarverbruik zijn twee verschillende getallen; <a class=\"ve-link\" href=\"/kennis/kw-versus-kwh\">kW versus kWh</a> legt uit waarom het tweede het eerste wegmiddelt."
+    },
+    {
+      "soort": "tekst",
+      "kop": "Bodem en piek zijn twee verschillende vraagstukken",
+      "lead": "Piekafvlakking werkt op wat er bovenop de basislast komt, niet op de basislast zelf.",
+      "variant": "ve-sec--paper ve-sec--line-y",
+      "alineas": [
+        "In een kantoor valt de last na werktijd terug op verlichting, serverruimte en wat klimaat. Juist die uren maken piekafvlakking mogelijk: ze zijn het moment waarop een batterij bijlaadt, en ze maken het verschil tussen de hoogste kwartierwaarde en het etmaalgemiddelde groot. In een pand met een zware koellast bestaan die uren nauwelijks. De installatie werkt permanent tegen warmte-inval, en een vrieshuis legt die bodem nog hoger dan een koelhuis omdat het temperatuurverschil met buiten groter is.",
+        "De vorm van bodem en piek samen bepaalt welke ingreep werkt. Komt de piek ruim boven de basislast uit, dan is er een gelijktijdigheidsprobleem: laders, docks, een startende transportbaan of een opening die alles in één kwartier aanzet. Dat is met sturing en opslag te verkleinen. Komt de piek nauwelijks boven de basislast uit, dan is er geen gelijktijdigheidsprobleem en is de koeling zelf de vraag — dan helpt alleen minder koelen, beter isoleren of meer vermogen.",
+        "Dat onderscheid is niet te zien in een jaarverbruik in kWh. Dat getal middelt precies de informatie weg die het ontwerp bepaalt. Het staat in het kwartiersprofiel van de aansluiting, en per installatiedeel alleen in uw eigen submetering."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "buffer",
+      "kop": "Koeling is zelf een buffer — binnen de band van het product",
+      "alineas": [
+        "Een gevulde koelcel is opgeslagen energie. Door vóór de piek extra te koelen en de installatie erna te laten uitlopen, verschuift u vermogen in de tijd zonder iets aan te schaffen. In de industrie werkt dat net zo: de thermische massa is de buffer, binnen de temperatuurgrenzen die het product toestaat.",
+        "Maar die buffer is beperkt en eenzijdig. Uit koude kunt u alleen koeling halen; een batterij levert elke elektrische last, ook de laadpiek en een startende transportbaan. De marge is bovendien smal en varieert met uw voorraad: een koel- of vriesinstallatie kan beperkt voorlopen of nalopen binnen de toegestane producttemperatuur, en daarbuiten zit een risico dat niet bij een energierekening hoort.",
+        "Een thermische buffer is daarom zelden een vervanging van opslag en vaak een aanvulling. Hij is goedkoop en de eerste stap die niets kost; een batterij is duurder en neutraal. Welke combinatie het wordt, volgt uit uw eigen profiel en uw eigen temperatuurband. Het is een rekensom, geen principe."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Een netbeheerder betaalt voor planbare koeling",
+      "variant": "ve-sec--sunken ve-sec--line-y",
+      "alineas": [
+        "Dat koeling in de tijd te schuiven is, is niet alleen een intern voordeel. Liander biedt in zijn congestiegebieden een vorm aan die letterlijk <em>Gepland koelen</em> heet: koel- en vrieshuizen met minimaal 200 kW flexibel koelvermogen die enige uren kunnen voor- of nakoelen, kunnen een dag vooraf gevraagd worden minder te verbruiken en krijgen daar een vergoeding voor. De afspraken worden vastgelegd in een capaciteitssturingscontract en het gecontracteerde transportvermogen verandert daarbij niet.",
+        "Dat is geen algemeen aanbod en hoort ook niet als zoiets gepresenteerd te worden: het geldt alleen voor koel- en vrieshuizen, alleen binnen het verzorgingsgebied van Liander en alleen waar congestie is afgekondigd. Andere netbeheerders kennen eigen flexvormen met eigen voorwaarden, en koel- en vrieshuizen worden daar soms als doelgroep genoemd.",
+        "Wat deze vorm wel laat zien: de band waarbinnen uw koeling kan schuiven, is bedrijfseconomisch iets waard zodra iemand hem heeft gemeten. Daarvoor zijn drie gegevens nodig — het flexibele koelvermogen in kW, hoeveel uur aaneengesloten u kunt afschalen, en binnen welke temperatuurbandbreedte voor- of nakoelen mag."
+      ],
+      "bronnen": [
+        {
+          "naam": "Gepland koelen, Liander",
+          "url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/gepland-koelen",
+          "datum": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Waar klimaat géén regelknop is",
+      "alineas": [
+        "Een energiemanagementsysteem kan lasten sturen die vermogen kunnen inleveren of in de tijd kunnen opschuiven zonder dat het eindresultaat verandert. Een deel van de klimaatinstallatie valt daarbuiten, en dat is een ontwerpkeuze die vooraf hoort te worden gemaakt.",
+        "<h3>Drie groepen die niet in het bereik van de regeling horen</h3>",
+        "<ul><li><strong>Een vastgelegd ventilatiedebiet.</strong> Waar het debiet volgt uit het gebruik van de ruimte, is dat geen regelknop. Een regelsysteem hoort die groep dan niet in zijn bereik te hebben.</li><li><strong>Koeling met een kwaliteits- of hygiënegrens.</strong> Uitstel verandert het product, en dan is het geen energiediscussie meer.</li><li><strong>Veiligheidsfuncties.</strong> Afzuiging van dampen en stof, rookgasafvoer en de bijbehorende besturing komen in geen enkel scenario in de begrenzing.</li></ul>",
+        "Wat er na die lijst overblijft, is kleiner dan het lijkt — en dat is precies de reden om eerst te bepalen wat onder geen enkele voorwaarde begrensd mag worden, en pas daarna wat er te sturen valt. Leg het resultaat vast op papier en niet alleen in de instellingen: een rangorde die uitsluitend in de software staat, is onvindbaar op het moment dat iemand zich afvraagt waarom de koeling vanmorgen later aansloeg."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Waarom u submetering nodig heeft om hier iets over te zeggen",
+      "variant": "ve-sec--paper ve-sec--line-y",
+      "alineas": [
+        "De hoofdmeting zegt wat de aansluiting zag. Zij zegt niet welk installatiedeel de piek maakte. Zodra er meer dan één beïnvloedbare verbruiker achter de meter zit — klimaat, koeling, laadpunten, een productielijn — heeft u een eigen meting per groep of per installatie nodig om een afwijking ergens aan toe te kunnen schrijven.",
+        "Zonder die meting weet u dát er een piek was en niet welk deel hem maakte. Het verschil is niet academisch: een afkapgrens kiezen voor een piek die van de laders komt, levert een ander systeem op dan dezelfde grens voor een piek die van de koelinstallatie komt. In het eerste geval is er flexibiliteit, in het tweede nauwelijks.",
+        "En de meetperiode doet mee. Voor een gebouw met een klimaatinstallatie is een vol jaar de ondergrens, omdat verwarmen en koelen tegengesteld op het weer reageren. Voor een productielocatie is het minstens één volledige productiecyclus, met de seizoenspieken erin."
+      ]
+    },
+    {
+      "soort": "kaarten",
+      "kop": "Waar koellast de aansluiting bepaalt",
+      "lead": "Drie soorten panden waarin de klimaatinstallatie het profiel zet.",
+      "kaarten": [
+        {
+          "kop": "Koeling die nooit stopt",
+          "tekst": "Een distributiecentrum of koelhuis heeft het grootste dak van het terrein en tegelijk het minst flexibele verbruik.",
+          "route": "sectoren/opslag-en-distributie",
+          "label": "Opslag en distributie"
+        },
+        {
+          "kop": "Koeling, licht en laden op één winkelaansluiting",
+          "tekst": "In food loopt de koeling de nacht door, en de zwaarste koellast valt op de uren met de hoogste bezoekersaantallen.",
+          "route": "sectoren/retail",
+          "label": "Retail"
+        },
+        {
+          "kop": "Processen sturen met een EMS",
+          "tekst": "Welke lasten kunnen inleveren of schuiven, en welke groepen met opzet buiten de regeling blijven.",
+          "route": "toepassingen/processen-sturen-met-ems",
+          "label": "Processen sturen"
+        }
+      ]
+    }
+  ],
+
+  "faq_kop": "Vragen over koellast en klimaat",
+  "faq": [
+    {
+      "vraag": "Kan ik mijn piek afvlakken als de koeling dag en nacht doorloopt?",
+      "antwoord": "Dat hangt af van het verschil tussen de piek en de basislast. Piekafvlakking werkt op wat er bovenop de bodem komt. Komt de piek nauwelijks boven de basislast uit, dan is er weinig af te vlakken en is de koeling zelf het vraagstuk. Komt hij er ruim boven uit, dan is er een gelijktijdigheidsprobleem en is er wel wat te winnen."
+    },
+    {
+      "vraag": "Is een thermische buffer een alternatief voor een batterij?",
+      "antwoord": "Zelden. Een thermische buffer schuift uitsluitend koeling in de tijd, wordt begrensd door de temperatuurband van het product en varieert met uw voorraad. Hij is goedkoop en daarom vaak de eerste stap, maar hij doet niets aan een laadpiek of aan een startende transportbaan."
+    },
+    {
+      "vraag": "Mag een EMS mijn ventilatie terugregelen?",
+      "antwoord": "Niet waar het debiet volgt uit het gebruik van de ruimte. Dan is het geen regelknop en hoort die groep niet in het bereik van het regelsysteem te zitten. Wat wel te sturen is, verschilt per pand en hoort vooraf te worden vastgelegd door de mensen die weten wat niet mag wegvallen."
+    },
+    {
+      "vraag": "Hoe weet ik welk deel van mijn piek van de koeling komt?",
+      "antwoord": "Uit submetering achter de hoofdmeting, per groep of per installatie. De hoofdmeting zegt wat de aansluiting zag en niet welk installatiedeel de piek maakte. Zonder die meting is een afkapgrens kiezen een gok."
+    },
+    {
+      "vraag": "Levert flexibel koelen geld op?",
+      "antwoord": "Dat kan, maar het is nergens een algemeen aanbod. Liander kent in zijn congestiegebieden de vorm Gepland koelen voor koel- en vrieshuizen die enige uren kunnen voor- of nakoelen; de ondergrens aan flexibel koelvermogen en de overige voorwaarden staan hierboven, met de bronregel erbij. Andere netbeheerders hebben eigen flexvormen met eigen voorwaarden. Of uw locatie in aanmerking komt, hangt af van uw netbeheerder, van de vraag of er congestie is afgekondigd en van wat u aantoonbaar kunt afschalen."
+    },
+    {
+      "vraag": "Hoe lang moet ik meten voordat dit te beoordelen is?",
+      "antwoord": "Voor een gebouw met een klimaatinstallatie is een vol jaar de ondergrens, omdat verwarmen en koelen tegengesteld op het weer reageren. Voor een productielocatie minstens één volledige productiecyclus met de seizoenspieken erin. Korter kan, mits u opschrijft welke toestanden ontbreken en wat u daardoor niet kunt aantonen."
+    }
+  ],
+
+  "verwant": [
+    {
+      "kop": "Verder in de kennisbank",
+      "items": [
+        { "route": "kennis/warmtepomp-en-piekvermogen", "naam": "Warmtepomp en piekvermogen" },
+        { "route": "kennis/peak-shaving", "naam": "Peak shaving" },
+        { "route": "kennis/energieprestatie-meten", "naam": "Energieprestatie meten" },
+        { "route": "kennis/ems-energiemanagementsysteem", "naam": "Wat een EMS doet" },
+        { "route": "kennis/kw-versus-kwh", "naam": "kW versus kWh" },
+        { "route": "kennis/transportvermogen-versus-aansluitwaarde", "naam": "Transportvermogen en aansluitwaarde" }
+      ]
+    },
+    {
+      "kop": "Per sector",
+      "items": [
+        { "route": "sectoren/productie-en-industrie", "naam": "Productie en industrie" },
+        { "route": "sectoren/opslag-en-distributie", "naam": "Opslag en distributie" },
+        { "route": "sectoren/retail", "naam": "Retail" },
+        { "route": "sectoren/horeca", "naam": "Horeca" },
+        { "route": "sectoren/zorgvastgoed", "naam": "Zorgvastgoed" }
+      ]
+    },
+    {
+      "kop": "Per situatie",
+      "items": [
+        { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" },
+        { "route": "toepassingen/processen-sturen-met-ems", "naam": "Processen sturen met een EMS" },
+        { "route": "toepassingen/bestaande-aansluiting-optimaliseren", "naam": "Een bestaande aansluiting optimaliseren" },
+        { "route": "klimaat-en-koeling", "naam": "Klimaat en koeling" }
+      ]
+    }
+  ],
+
+  "conversie": {
+    "kop": "Eerst meten welk deel van de piek van de koeling komt",
+    "tekst": "Stuur het kwartiersprofiel van uw aansluiting, en als u ze heeft de submetingen per installatiedeel. Daaruit volgt hoe hoog uw bodem is, hoe ver de piek erboven uitkomt en welk deel van de klimaatinstallatie binnen uw eigen temperatuurband in de tijd te schuiven is.",
+    "primair": { "route": "contact", "label": "Laat uw koellast doorrekenen" },
+    "secundair": { "route": "kennis", "label": "Terug naar de kennisbank" }
+  },
+
+  "claims": [
+    {
+      "tekst": "Liander biedt de vorm Gepland koelen aan voor koel- en vrieshuizen met minimaal 200 kW flexibel koelvermogen die enige uren kunnen voor- of nakoelen, binnen een Liander congestiegebied, vastgelegd in een capaciteitssturingscontract en zonder wijziging van het gecontracteerde transportvermogen.",
+      "bron": "Gepland koelen, Liander",
+      "bron_url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/gepland-koelen",
+      "bron_datum": "2026-11-30"
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+/* ============================================================
+   Vibe Energy — Homepage SECTIE 9: FOOTER
+   Reconstructie van de goedgekeurde desktopreferentie.
+
+   SCHAAL — de referentie is 2103 x 748 px, hetzelfde canvas als
+   sectie 8: 1 referentie-px = 1774/2103 = 0,84356 site-px
+   -> 1 referentie-px = 0,047551cqw. Footerhoogte 748 ref = 631 site.
+
+   Eigen namespace .vh-footer-* — uitsluitend voor de homepage.
+   De gedeelde footer uit _footer.js (35 pagina's) blijft ongewijzigd;
+   op de homepage wordt hij verborgen, zodat geen andere pagina verandert.
+   ============================================================ */
+
+.vh-footer{
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 35.5681cqw;                   /* 748 ref-px */
+  overflow: hidden;
+  background: linear-gradient(115deg,
+    #EDF6FD 0%, #F7FBFE 26%, #FDFEFF 46%, #F6FAFE 74%, #EFF7FD 100%);
+  font-family: 'Urbanist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #1B2740;
+
+  --ft-blauw:var(--vibe-blauw);
+  --ft-navy:  #0C1B33;
+  --ft-body:var(--vibe-body);
+  --ft-lijn:  #DCE7F2;
+}
+.vh-footer a{ color: inherit; text-decoration: none }
+/* De gedeelde footer uit _footer.js wordt na deze footer in de body gezet.
+   Deze zusterselector bestaat alleen waar .vh-footer staat: uitsluitend de
+   homepage. Geen enkele andere pagina verandert hierdoor. */
+.vh-footer ~ footer.ftr.v1a{ display: none !important }
+
+/* ------------------------------------------------------------
+   BEELDWIG rechts — chevron met de punt naar links
+   Bovenrand (1846,0) helling -0,5486 tot de punt (1688,296),
+   onderrand helling +0,6493 tot (1889,623).
+   ------------------------------------------------------------ */
+.vh-footer-wig{
+  position: absolute;
+  left: 80.2663cqw;                     /* ref 1688 */
+  top: 0;
+  width: 19.7337cqw;                    /* ref 415 */
+  height: 29.6244cqw;                   /* ref 623 */
+  clip-path: polygon(
+    38.07% 0,      /* 1846,0   */
+    100% 0,
+    100% 100%,
+    48.43% 100%,   /* 1889,623 */
+    0 47.51%       /* 1688,296 */
+  );
+  overflow: hidden;
+  background: #DCE8F4;
+  z-index: 1;
+}
+.vh-footer-wig img{
+  /* uitsnede op het zonnecarport en de skyline aan de rechterkant */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 54%;
+  display: block;
+}
+/* leesbaarheidsscrim voor de notitie; de referentie heeft daar een donkere
+   schemerlucht, deze echte opname is op dat punt licht */
+.vh-footer-wig::after{
+  content: '';
+  position: absolute;
+  inset: 0 0 42% 0;
+  background: linear-gradient(180deg, rgba(10,38,74,.46) 0%, rgba(10,38,74,.16) 58%, rgba(10,38,74,0) 100%);
+  pointer-events: none;
+}
+/* handgeschreven notitie uit de referentie — zie index.html */
+.vh-footer-note{
+  position: absolute;
+  left: 87.1cqw;
+  top: 4.7cqw;
+  width: 8.4cqw;
+  font-size: 1.0147cqw;
+  line-height: 1.2402cqw;
+  font-weight: 500;
+  color: #FFFFFF;
+  font-family: 'Urbanist', system-ui, sans-serif;
+  /* de notitie ligt op een lichte lucht; zonder stevige schaduw is hij onleesbaar */
+  text-shadow: 0 .06cqw .34cqw rgba(2,26,58,.62), 0 .02cqw .10cqw rgba(2,26,58,.48);
+  z-index: 2;
+  pointer-events: none;
+}
+.vh-footer-note svg{
+  display: block;
+  width: 2.3cqw;
+  height: 1.5cqw;
+  margin: .40cqw 0 0 .6cqw;
+  color: rgba(255,255,255,.92);
+}
+
+/* ------------------------------------------------------------
+   MERKKOLOM
+   ------------------------------------------------------------ */
+.vh-footer-merk{
+  position: absolute;
+  left: 4.7551cqw;                      /* ref 100 */
+  top: 5.9439cqw;                       /* ref 125 */
+  width: 21.0cqw;
+  z-index: 3;
+}
+.vh-footer-logo{ display: flex; align-items: center; gap: .6657cqw }
+.vh-footer-logo-badge{ width: 3.5188cqw; height: 3.5188cqw; display: block; flex: none }
+.vh-footer-logo-tekst{ display: flex; flex-direction: column; line-height: 1 }
+.vh-footer-logo-vibe{
+  font-size: 1.8069cqw;
+  line-height: 1.7113cqw;
+  font-weight: 700;
+  letter-spacing: .012em;
+  color: var(--ft-navy);
+}
+.vh-footer-logo-energy{
+  font-size: 1.5220cqw;
+  line-height: 1.7113cqw;
+  font-weight: 400;
+  letter-spacing: .075em;
+  color: var(--ft-navy);
+}
+.vh-footer-tag{
+  margin: 1.3072cqw 0 0;
+  font-size: 1.0260cqw;                 /* 18,2 px */
+  line-height: 1.4265cqw;               /* regelafstand 30 ref-px */
+  font-weight: 400;
+  color: var(--ft-body);
+}
+.vh-footer-contact{
+  margin: 1.9285cqw 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .6765cqw;
+}
+.vh-footer-contact li{ display: flex; align-items: flex-start; gap: 1.3767cqw }
+.vh-footer-contact svg{
+  width: .9500cqw; height: 1.1400cqw; flex: none;
+  margin-top: .18cqw; color: var(--ft-blauw); display: block;
+}
+.vh-footer-contact span, .vh-footer-contact a{
+  font-size: .9019cqw;                  /* 16 px */
+  line-height: 1.1274cqw;
+  font-weight: 400;
+  color: var(--ft-body);
+  transition: color .18s ease;
+}
+.vh-footer-contact a:hover{ color: var(--ft-blauw) }
+
+/* ------------------------------------------------------------
+   NAVIGATIEKOLOMMEN
+   ------------------------------------------------------------ */
+.vh-footer-nav{
+  position: absolute;
+  top: 7.7500cqw;                       /* koppen op ref y 163 */
+  z-index: 3;
+}
+.vh-footer-nav--1{ left: 25.6775cqw }   /* ref 540 */
+.vh-footer-nav--2{ left: 38.4636cqw }   /* ref 809 */
+.vh-footer-nav--3{ left: 50.4041cqw }   /* ref 1060 */
+.vh-footer-nav b{
+  display: block;
+  font-size: 1.1274cqw;                 /* 20 px */
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.004em;
+  color: var(--ft-navy);
+}
+.vh-footer-nav ul{
+  margin: 1.0710cqw 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .6963cqw;                        /* steek 32,35 site-px */
+}
+.vh-footer-nav ul a{
+  font-size: .9696cqw;                  /* 17,2 px */
+  line-height: 1.1274cqw;
+  font-weight: 400;
+  color: var(--ft-body);
+  white-space: nowrap;
+  transition: color .18s ease;
+}
+.vh-footer-nav ul a:hover{ color: var(--ft-blauw) }
+
+/* ------------------------------------------------------------
+   "BLIJF OP DE HOOGTE"-BLOK
+   ------------------------------------------------------------ */
+.vh-footer-nb{
+  position: absolute;
+  left: 61.3583cqw;                     /* ref 1290 */
+  top: 7.7500cqw;
+  width: 18.0cqw;
+  z-index: 3;
+}
+.vh-footer-nb b{
+  display: block;
+  font-size: 1.2740cqw;                 /* 22,6 px */
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.004em;
+  color: var(--ft-navy);
+}
+.vh-footer-nb p{
+  margin: .6483cqw 0 0;
+  font-size: .8568cqw;                  /* 15,2 px */
+  line-height: 1.4265cqw;
+  font-weight: 400;
+  color: var(--ft-body);
+}
+.vh-footer-nb-cta{
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  margin-top: .8173cqw;
+  width: 17.0011cqw;                    /* ref 1290..1647 */
+  height: 3.3289cqw;                    /* ref 70 */
+  padding: 0 1.1274cqw 0 1.2402cqw;
+  border-radius: .5637cqw;
+  background: var(--ft-blauw);
+  color: #fff;
+  font-size: .9019cqw;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background .2s ease;
+}
+.vh-footer-nb-cta:hover{ background: #005FE0 }
+.vh-footer-nb-cta svg{ width: 1.0147cqw; height: 1.0147cqw; flex: none; display: block }
+.vh-footer-nb ul{
+  margin: 1.2854cqw 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .9583cqw;                        /* steek 39,5 ref-px */
+}
+.vh-footer-nb ul li{
+  display: flex;
+  align-items: center;
+  gap: 1.1274cqw;
+  font-size: .8681cqw;
+  line-height: 1;
+  color: var(--ft-body);
+}
+.vh-footer-nb ul svg{ width: .9019cqw; height: .9019cqw; flex: none; color: var(--ft-blauw); display: block }
+
+/* ------------------------------------------------------------
+   LEGAL BAR
+   ------------------------------------------------------------ */
+.vh-footer-lijn{
+  position: absolute;
+  left: 4.7551cqw;
+  right: 4.7551cqw;
+  top: 29.4816cqw;                      /* ref 620 */
+  height: 1px;
+  background: var(--ft-lijn);
+  z-index: 3;
+}
+.vh-footer-legal{
+  position: absolute;
+  left: 4.7551cqw;                      /* ref 100 */
+  right: 4.7551cqw;
+  top: 30.9556cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.0cqw;
+  font-size: .8455cqw;                  /* 15 px */
+  line-height: 1.2402cqw;
+  font-weight: 400;
+  color: #6A768F;
+  z-index: 3;
+}
+.vh-footer-legal-rechts{
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+}
+.vh-footer-legal a{ transition: color .18s ease }
+.vh-footer-legal a:hover{ color: var(--ft-blauw) }
+.vh-footer-legal .reg{ color: #8A93A8 }
+
+/* ============================================================
+   TIJDELIJKE MOBIELE VANGRAIL — geen mobiel ontwerp, alleen
+   voorkomen dat kleine schermen overlopen.
+   ============================================================ */
+/* ============================================================
+   MOBIEL / TABLET — sectie 9 (fase 14)
+   Merk -> propositie -> contact -> drie navigatiegroepen ->
+   contactblok -> smalle beeldband -> juridische regel.
+   Niets verstopt: adres, telefoon, e-mail en KvK/BTW blijven zichtbaar.
+   ============================================================ */
+@media (max-width: 1199px){
+  .vh-footer{ height: auto; padding: var(--m-sec-y) 0 26px; display: flex; flex-direction: column }
+  .vh-footer-merk{ position: static; width: auto; padding: 0 var(--m-gutter); order: 1 }
+  .vh-footer-nav{ position: static; order: 2 }
+  .vh-footer-nb{ order: 3 }
+  .vh-footer-wig{ order: 4 }
+  .vh-footer-lijn{ order: 5 }
+  .vh-footer-legal{ order: 6 }
+
+  .vh-footer-logo-badge{ width: 42px; height: 42px }
+  .vh-footer-logo-vibe{ font-size: 21px; line-height: 20px }
+  .vh-footer-logo-energy{ font-size: 17.5px; line-height: 20px }
+  .vh-footer-tag{ font-size: var(--m-body); line-height: 22px; margin-top: 13px; max-width: 34ch }
+  .vh-footer-tag br{ display: none }
+  .vh-footer-contact{ margin-top: 18px; gap: 11px }
+  .vh-footer-contact li{ gap: 12px; align-items: flex-start }
+  .vh-footer-contact svg{ width: 16px; height: 19px; margin-top: 2px }
+  .vh-footer-contact span, .vh-footer-contact a{ font-size: 15px; line-height: 21px }
+  .vh-footer-contact a{ min-height: 30px; display: inline-flex; align-items: center }
+
+  /* Drie volledig uitgeklapte linklijsten onder elkaar maakten de footer de
+     op een na langste sectie van de mobiele pagina. Twee kolommen met
+     compactere regels halveren die hoogte; elke link blijft een raakdoel
+     van 44 px hoog omdat de regelhoogte en padding samen daarop uitkomen. */
+  .vh-footer-navs{
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 18px;
+    padding: 26px var(--m-gutter) 0;
+  }
+  .vh-footer-nav{ padding: 0 }
+  .vh-footer-nav--3{ grid-column: 1 / -1 }
+  .vh-footer-nav b{ font-size: 15.5px }
+  .vh-footer-nav ul{ margin-top: 8px; gap: 0 }
+  .vh-footer-nav--3 ul{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+  .vh-footer-nav ul a{
+    display: flex; align-items: center;
+    min-height: 40px; padding: 2px 0;
+    font-size: 14.5px; line-height: 19px; white-space: normal;
+  }
+
+  .vh-footer-nb{
+    position: static; width: auto;
+    margin: 24px var(--m-gutter) 0;
+    padding: 20px 20px 22px;
+    border-radius: var(--m-radius);
+    background: #F3F8FE;
+    border: 1px solid #E1ECF8;
+  }
+  .vh-footer-nb b{ font-size: 18.5px }
+  .vh-footer-nb p{ font-size: var(--m-body); line-height: 22px; margin-top: 12px }
+  .vh-footer-nb p br{ display: none }
+  .vh-footer-nb-cta{
+    width: 100%; height: var(--m-btn-h); margin-top: 18px;
+    font-size: 16px; border-radius: 10px; padding: 0 20px;
+    justify-content: space-between;
+  }
+  .vh-footer-nb-cta svg{ width: 19px; height: 19px }
+  /* Sectie 8 toont vlak hierboven al "Vrijblijvend advies / Binnen 48 uur
+     contact / Maatwerkoplossingen". Deze tweede checklist herhaalt dat op
+     nog geen scherm afstand; op mobiel vervalt hij. */
+  .vh-footer-nb ul{ display: none }
+
+  /* De beeldband toont dezelfde batterijkasten als sectie 2 en 7 en draagt
+     op mobiel geen informatie; hij rekte de footer met ruim 160 px. */
+  .vh-footer-wig{ display: none }
+  .vh-footer-wig-ongebruikt{
+    position: static; width: auto; height: 132px;
+    margin: 28px var(--m-gutter) 0;
+    clip-path: none; border-radius: var(--m-radius-img);
+  }
+  .vh-footer-wig img{
+    position: static; width: 100%; height: 100%;
+    object-fit: cover; object-position: 46% 56%;
+  }
+  .vh-footer-wig::after{ inset: 0 }
+  /* de notitie hoort op de wig; die is mobiel te smal, dus weg */
+  .vh-footer-note{ display: none }
+
+  .vh-footer-lijn{ position: static; margin: 24px var(--m-gutter) 0 }
+  .vh-footer-legal{
+    position: static; padding: 18px var(--m-gutter) 0;
+    flex-direction: column; align-items: flex-start; gap: 14px;
+    font-size: 13px; line-height: 20px;
+  }
+  .vh-footer-legal-rechts{ flex-wrap: wrap; gap: 4px 18px }
+  .vh-footer-legal-rechts a{ min-height: 42px; display: inline-flex; align-items: center }
+}
+
+@media (min-width: 768px) and (max-width: 1199px){
+  .vh-footer-merk{ max-width: 420px }
+  .vh-footer-nav{ display: inline-block; width: 33%; vertical-align: top; padding-right: 20px }
+  .vh-footer-nav--1{ padding-left: var(--m-gutter) }
+  .vh-footer-nb{ max-width: 460px }
+  .vh-footer-wig{ height: 180px }
+  .vh-footer-legal{ flex-direction: row; align-items: center; justify-content: space-between }
+  /* tablet: merkblok en navigatie naast elkaar, contactblok over de breedte */
+  /* 768-999: merkblok boven, navigatie eronder over de volle breedte -
+     de kolommen zijn anders te smal en elke link breekt af.
+     Vanaf 1000 px staan merk en navigatie wél naast elkaar. */
+  .vh-footer{ box-sizing: border-box;
+              display: grid; grid-template-columns: minmax(0, 1fr);
+              padding: var(--m-sec-y) var(--m-gutter) 26px; align-items: start }
+  /* rasteritems krimpen standaard niet onder hun inhoud; zonder deze regel
+     duwen de lange navigatielabels de footer buiten het scherm */
+  .vh-footer > *{ min-width: 0 }
+  .vh-footer-navs > *{ min-width: 0 }
+  .vh-footer-merk{ padding: 0 }
+  .vh-footer-navs{ padding: 26px 0 0; grid-template-columns: repeat(3, 1fr); gap: 24px 22px }
+  .vh-footer-nav--3{ grid-column: auto }
+  .vh-footer-nav--3 ul{ grid-template-columns: 1fr }
+  .vh-footer-nb{ grid-column: 1 / -1; margin: 28px 0 0 }
+  .vh-footer-nb-cta{ box-sizing: border-box; width: auto; min-width: 260px }
+  .vh-footer-lijn{ grid-column: 1 / -1; margin: 26px 0 0 }
+  .vh-footer-legal{ grid-column: 1 / -1; padding: 18px 0 0; flex-direction: row;
+                    align-items: center; justify-content: space-between }
+}
+
+@media (min-width: 1000px) and (max-width: 1199px){
+  .vh-footer{ grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: 36px }
+  .vh-footer-navs{ padding: 0 }
+  .vh-footer-nb{ grid-column: 1 / -1 }
+}

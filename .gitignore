@@ -1,0 +1,156 @@
+# `node_modules/` MET slash matcht alleen een MAP, en dat is hier een keer duur
+# geweest. Ik had in elke agent-worktree een symlink `node_modules` naar de
+# hoofdboom gezet om de afhankelijkheden te delen. Een symlink is geen map, dus
+# viel hij buiten dit patroon; een agent committe hem met `git add -A`, en bij
+# het mergen schreef git die symlink in de HOOFDBOOM. Daar wees hij naar zijn
+# eigen pad: een kring. De echte map was weg, `ls` gaf "Too many levels of
+# symbolic links" en geen enkele module liet zich meer oplossen.
+#
+# Zonder slash matcht het patroon beide vormen. Dat is wat hier nodig is: niet
+# "de map node_modules hoort niet in de repository" maar "niets met deze naam
+# hoort erin", en een symlink hoort er het minst van alles in.
+node_modules
+node_modules/
+.DS_Store
+review/
+new-pages/
+
+# De werkmap van de synchronisatiescheduler. Wegwerpstaat per cyclus:
+# stages, journaal en profielen. Hoort niet in de repository.
+.sync/
+
+# RAPPORTOPSLAG VAN HET BROWSERHARNAS — nooit in de werkboom.
+# Gemeten op 1 december 2026: scripts/browsertest-twaalf.mjs zette
+# RAPPORT_OPSLAG op uitvoer/browserreizen/opslag, de ontwikkelserver schreef
+# daar zijn BEHEERSLEUTEL in, en een `git add -A` nam 243 bestanden mee in
+# commit 23def60 — de sleutel plus 48 reisrapporten met PDF, HTML en JSON.
+# De opslag gaat sindsdien naar een wegwerpmap buiten de werkboom; deze regel
+# is het tweede vangnet voor wie hem met --opslag toch hierheen wijst.
+uitvoer/browserreizen/opslag/
+
+# DE STANDAARDOPSLAG VAN DE API — en dit is het derde vangnet, niet het eerste.
+# `api/rapport/opslag.js` koos als standaard `join(HIER, '..', '..',
+# '.rapporten')`, met in de regel erboven de belofte: "Buiten de repository,
+# zodat ze niet in git komen". Die belofte was ONWAAR — dat pad IS de
+# repowortel — en op 3 december 2026 mat een onafhankelijke privacyreview dat
+# `git check-ignore .rapporten` met exitcode 1 antwoordde: niet genegeerd.
+#
+# Een server die zonder RAPPORT_OPSLAG draait, schrijft daar dus PDF's, HTML en
+# JSON met het adres van een pand in, en bij een woonadres is dat een
+# persoonsgegeven. Precies dat is in commit 23def60 al één keer gebeurd, via
+# een ander pad. Een bewaartermijn geldt niet in git: een verwijderde map is
+# daar nog steeds te lezen.
+#
+# `scripts/test/opslagpad.test.mjs` toetst dat deze regel werkt.
+.rapporten/
+
+# DE BLADBEELDEN — 398 PNG's, samen 45 MB, en regenereerbaar met één commando.
+# Zij bestaan zodat een MENS de rapportbladen kan bekijken; dat is de eis van
+# §33 die een meting niet kan vervangen. Maar een afbeelding in de repository
+# is 45 MB die bij elke generatieronde opnieuw verandert, en een ZIP van 22 MB
+# zou er 67 worden.
+#
+# Gemeten op 4 december 2026: een `git add -A` van de integratieverantwoordelijke
+# nam ze mee voordat deze regel bestond — 398 bestanden in één commit. Daarom
+# staat de regel hier en niet alleen in de uitleg van het script.
+#
+# De BASISLIJN (`basislijn.json`) is wél klein en wordt wél gevolgd: dat is de
+# vingerafdruk per blad, en die is het hele punt van de voorziening.
+uitvoer/bladbeeld/bladen/
+uitvoer/bladbeeld/index.html
+
+# ---------------------------------------------------------------------------
+# GEGENEREERD OPLEVERMATERIAAL — regenereerbaar, en samen 53 MB
+# ---------------------------------------------------------------------------
+# De voorbeeldrapportages (11 MB PDF+HTML), de samengestelde opleverboom
+# (27 MB, een KOPIE van materiaal dat er al staat) en de schermafdrukken van
+# de browserreizen (15 MB PNG). Alle drie zijn met één commando opnieuw te
+# maken:
+#
+#   node scripts/rapport/cli.mjs --voorbeelden --map uitvoer/voorbeelden-ronde3
+#   node scripts/browsertest-twaalf.mjs
+#   node scripts/oplevering-ronde3.mjs
+#
+# De ZIP is de oplevering en staat buiten de repository; het MANIFEST daarin
+# draagt per bestand de SHA-256, dus de inhoud is narekenbaar zonder dat de
+# bytes in de geschiedenis hoeven te staan.
+#
+# WAT WEL MEEGAAT: de reviews en de ruwe meetuitslagen (samen 392 kB tekst).
+# Dat is het materiaal waar een lezer later op terug moet kunnen komen; een
+# PDF kan hij opnieuw laten maken, een meting van 2 december niet.
+uitvoer/voorbeelden-ronde3/
+uitvoer/oplevering-ronde3/
+uitvoer/browserreizen/afdrukken/
+
+# DE EINDOPLEVERING VAN §79 — en deze regel is NOODZAKELIJK, niet netjes.
+# ---------------------------------------------------------------------------
+# `scripts/eindoplevering.mjs` WEIGERT bij een vuile werkboom, want §80 eist dat
+# het pakket uit de definitieve gecontroleerde commit komt. Maar het script
+# schrijft zelf 744 bestanden in `uitvoer/eindoplevering/` — en daarmee zou het
+# de boom die het net schoon verklaarde, vuil maken. Dat is niet op te lossen
+# door minder te schrijven; de staging IS het pakket.
+#
+# Dus: de staging en de uitpakcontrole staan hierbuiten. De identiteit van het
+# pakket is de COMMIT-SHA plus het MANIFEST met per bestand een SHA-256, en die
+# twee staan beide IN de ZIP. De bytes hoeven niet in de geschiedenis.
+#
+#   node scripts/eindoplevering.mjs
+uitvoer/eindoplevering/
+uitvoer/eindoplevering-controle/
+uitvoer/demonstratie/
+uitvoer/schaalbaarheid/
+
+# DE UITVOER VAN HET HARNAS VAN DE NEGEN INGANGEN — om twee redenen genegeerd.
+#
+# PRIVACY. `reizen.json` draagt per reis de titel van de rapportage, en die is
+# het adres van het pand ("Utrechtseweg 310-B01"). Negen echte pandadressen in
+# de geschiedenis is precies de fout van commit 23def60, langs een ander pad.
+# `dekking.json` draagt met opzet geen adres — maar hij hoort bij hetzelfde
+# journaal en is even reproduceerbaar, dus hij staat hier ook.
+#
+# EN HET IS EEN METING EN GEEN VOORRAAD. `dekking.json` is de ledger die de
+# §18-poort leest. Zou hij gevolgd worden, dan zou een gecommitte uitslag van
+# vorige week dekking melden voor een reis die vandaag misschien strandt —
+# een poort die haar eigen oude uitvoer leest, meet niets. Daarom: zonder
+# ledger valt de poort terug op de demonstratie en meldt zij haar dekkingsgat;
+# met ledger leest zij de meting. Die koppeling is wat
+# scripts/qa/test/negen-ingangen.test.mjs toetst, met en zonder ledger.
+#
+#   node scripts/qa/negen-ingangen.mjs --poort 4480
+uitvoer/ingangen/
+
+# DE OPLEVER-ZIP, PER KLASSE EN NIET PER NAAM.
+#
+# Hier stond één exacte naam: `…-Final-Completion-Review.zip`, de ZIP van ronde
+# 3. Elke ronde krijgt van de opdracht een NIEUWE naam — ronde 4
+# `…-Final-Acceptance-Review`, ronde 5 `…-Production-Ready-Review` — en de
+# nieuwe naam viel dus buiten deze regel.
+#
+# GEMETEN OP 5 DECEMBER 2026, en het gevolg is erger dan een vuile `git status`:
+# `eindoplevering.mjs` legt een kopie van de ZIP in `uitvoer/`, en de
+# §80-controle die het script als EERSTE doet eist een schone werkboom met
+# `git status --porcelain` — dat telt ongevolgde bestanden mee. Het pakket liet
+# dus zijn eigen kopie achter als enige vuile post, en de VOLGENDE opleverrun
+# zou daarop weigeren. Een opleverscript dat zichzelf blokkeert zodra het één
+# keer heeft gedraaid.
+#
+# Daarom de klasse en niet de naam: elke ronde valt er nu onder, ook de volgende
+# die nog geen naam heeft. `scripts/release/test/paragraaf20.test.mjs` toetst de
+# koppeling — de naam die `eindoplevering.mjs` bouwt, moet door deze regel
+# worden gedekt.
+uitvoer/Vibe-Acquisition-Engine-*.zip
+
+# De uitvoer van `scripts/oplevering.mjs`. Gegenereerd, 19,6 MB, en volledig
+# reproduceerbaar uit de commit die in `oplevering.json` staat — dat bestand
+# noemt de SHA, de tak en of de boom schoon was.
+#
+# Waarom genegeerd en niet gecommit: het PAKKET is de oplevering, niet de map
+# eromheen. De ZIP draagt een MANIFEST met de SHA-256 per bestand, en die wordt
+# na het inpakken uit de ZIP teruggelezen en opnieuw gehasht. Wie het pakket
+# heeft, kan elk bestand narekenen; wie de commit heeft, kan de map opnieuw
+# maken. Twintig megabyte meetartefacten in de historie voegt daar niets aan toe.
+#
+# En het is de vorm waarmee het eerder is misgegaan: een `git add -A` nam 398
+# PNG's en een bestand met zesentwintig pandadressen mee. Een gegenereerde map
+# die niet genegeerd is, wacht op die fout.
+uitvoer/oplevering/

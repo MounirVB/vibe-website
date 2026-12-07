@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<script src="_consent.js"></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KM2V7VQ3');</script>
+<script src="_clarity.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zonne-energie — opwek die op uw eigen locatie landt | Vibe Energy</title>
+<meta name="description" content="Een dak levert pas rendement als de opgewekte stroom ook benut wordt. Vibe ontwerpt de opstelling — plat dak, schuin dak, carport of veld — op uw verbruiksprofiel en brengt opwek, opslag en verbruik onder één sturing.">
+<!--SEO-FOUNDATION-->
+<link rel="canonical" href="https://www.vibeenergy.nl/systeem-zonnepanelen">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.vibeenergy.nl/#org","name":"Vibe Energy","legalName":"Vibe Energy B.V.","url":"https://www.vibeenergy.nl/","logo":"https://www.vibeenergy.nl/assets/vibe-energy-logo-dark.svg","email":"info@vibeenergy.nl","telephone":"+31850600489","vatID":"NL865924910B01","address":{"@type":"PostalAddress","streetAddress":"Utrechtseweg 310 B46","postalCode":"6812 AR","addressLocality":"Arnhem","addressCountry":"NL"},"areaServed":{"@type":"Country","name":"Nederland"}},{"@type":"WebSite","@id":"https://www.vibeenergy.nl/#website","url":"https://www.vibeenergy.nl/","name":"Vibe Energy","publisher":{"@id":"https://www.vibeenergy.nl/#org"},"inLanguage":"nl-NL"},{"@type":"WebPage","@id":"https://www.vibeenergy.nl/systeem-zonnepanelen#webpage","url":"https://www.vibeenergy.nl/systeem-zonnepanelen","name":"Zonne-energie — opwek die op uw eigen locatie landt","description":"Een dak levert pas rendement als de opgewekte stroom ook benut wordt. Vibe ontwerpt de opstelling — plat dak, schuin dak, carport of veld — op uw verbruiksprofiel en brengt opwek, opslag en verbruik onder één sturing.","isPartOf":{"@id":"https://www.vibeenergy.nl/#website"},"inLanguage":"nl-NL","breadcrumb":{"@id":"https://www.vibeenergy.nl/systeem-zonnepanelen#kruimels"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","@id":"https://www.vibeenergy.nl/systeem-zonnepanelen#kruimels","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.vibeenergy.nl/"},{"@type":"ListItem","position":2,"name":"Zonne-energie","item":"https://www.vibeenergy.nl/systeem-zonnepanelen"}]}]}</script>
+<!--/SEO-FOUNDATION-->
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/svg+xml" href="assets/vibe-mark.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Energy">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Zonne-energie — opwek die op uw eigen locatie landt">
+<meta property="og:description" content="Een dak levert pas rendement als de opgewekte stroom ook benut wordt. De opstelling volgt uw verbruiksprofiel, niet het maximale aantal panelen.">
+<meta property="og:url" content="https://www.vibeenergy.nl/systeem-zonnepanelen">
+<meta property="og:image" content="https://www.vibeenergy.nl/assets/zonnepanelen-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.vibeenergy.nl/assets/zonnepanelen-hero.jpg">
+<meta name="theme-color" content="#0052FF">
+<link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vibe/tokens.css">
+<link rel="stylesheet" href="vibe/vibe.css">
+<script src="vibe/chrome.js" defer></script>
+<style>
+  /* Unieke compositie voor deze pagina: de keten van dak tot benutte kWh.
+     Bewust geen kaarten — alleen een haarlijn, de stappen eronder en één
+     blauw merkteken op de stap waar de sturing ingrijpt. */
+  .zn-keten{position:relative}
+  .zn-keten__rij{list-style:none;margin:0;padding:0;display:grid;gap:var(--ve-s-xl)}
+  .zn-keten__stap{position:relative}
+  .zn-keten__stap h3{margin:0}
+  .zn-keten__stap p{margin-top:.5rem}
+  .zn-keten__merk{
+    display:block;width:10px;height:10px;border-radius:var(--ve-r-pill);
+    background:var(--ve-line-strong);margin-bottom:var(--ve-s-md);
+  }
+  .zn-keten__stap--nu .zn-keten__merk{
+    background:var(--ve-action);box-shadow:0 0 0 5px rgba(0,82,255,.14);
+  }
+  .zn-keten__stap--nu h3{color:var(--ve-action-ink)}
+  @media (min-width:900px){
+    .zn-keten{padding-top:var(--ve-s-xl)}
+    /* de haarlijn waarop de stappen staan */
+    .zn-keten::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:var(--ve-line-strong);
+    }
+    .zn-keten__rij{grid-template-columns:repeat(4,1fr);gap:var(--ve-s-2xl)}
+    .zn-keten__merk{position:absolute;top:calc(var(--ve-s-xl) * -1 - 5px);left:0;margin:0}
+    /* dunne verbinder tussen twee stappen */
+    .zn-keten__stap:not(:last-child)::after{
+      content:'';position:absolute;top:calc(var(--ve-s-xl) * -1);left:10px;
+      width:calc(100% + var(--ve-s-2xl) - 10px);height:1px;background:transparent;
+    }
+  }
+</style>
+</head>
+
+<body data-pagina="systeem-zonnepanelen">
+
+<noscript data-chrome-fallback>
+  <nav aria-label="Hoofdnavigatie">
+    <a href="/">Home</a> &middot;
+    <a href="/netcongestie">Netcongestie</a> &middot;
+    <a href="/systeem-energieopslag">Energieopslag</a> &middot;
+    <a href="/systeem-zonnepanelen">Zonne-energie</a> &middot;
+    <a href="/systeem-laadpalen">Laadinfrastructuur</a> &middot;
+    <a href="/laadplein">Laadplein</a> &middot;
+    <a href="/vibe-control">VIBE.CONTROL</a> &middot;
+    <a href="/microgrids">Microgrids</a> &middot;
+    <a href="/energy-hubs">Energy Hubs</a> &middot;
+    <a href="/sectoren">Sectoren</a> &middot;
+    <a href="/toepassingen">Toepassingen</a> &middot;
+    <a href="/kennis">Kennisbank</a> &middot;
+    <a href="/nieuws">Nieuws</a> &middot;
+    <a href="/subsidies">Subsidies</a> &middot;
+    <a href="/regios">Regio's</a> &middot;
+    <a href="/projecten">Projecten</a> &middot;
+    <a href="/over-ons">Over Vibe</a> &middot;
+    <a href="/contact">Plan een gesprek</a> &middot;
+    <a href="/privacy">Privacyverklaring</a> &middot;
+    <a href="/algemene-voorwaarden">Algemene voorwaarden</a> &middot;
+    <a href="/cookiebeleid">Cookiebeleid</a>
+  </nav>
+</noscript>
+
+<main id="hoofdinhoud">
+
+  <!-- 1 · TYPE A — MONUMENTALE OPENING -->
+  <section class="ve-sec ve-sec--flush-t" style="padding-top:var(--ve-s-2xl)">
+    <div class="ve-wrap">
+      <h1 class="ve-display" style="max-width:52rem">
+        Een dak levert pas rendement als de opwek ook benut wordt.
+      </h1>
+      <p class="ve-lead ve-measure-wide" style="margin-top:var(--ve-s-lg)">
+        Panelen leggen is het makkelijke deel. De waarde ontstaat pas wanneer de opgewekte stroom
+        op uw eigen locatie landt — teruglevering levert immers steeds minder op. Daarom ontwerpen
+        we de opstelling op uw verbruik en brengen we opwek, opslag en verbruik onder één sturing.
+      </p>
+      <div class="ve-row" style="margin-top:var(--ve-s-xl)">
+        <a class="ve-btn ve-btn--primair ve-btn--lg" href="#aanvragen">
+          Vraag de zonpotentieelrapportage aan
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg>
+        </a>
+        <a class="ve-btn ve-btn--ghost ve-btn--lg" href="#bewijs">Bekijk gerealiseerde daken</a>
+      </div>
+
+      <div class="ve-media ve-media--21x9 ve-media--diep ve-media--overlay-onder" style="margin-top:var(--ve-s-2xl)">
+        <img src="assets/zonnepanelen-hero-2400.webp"
+             srcset="assets/zonnepanelen-hero-960.webp 960w,
+                     assets/zonnepanelen-hero-1600.webp 1600w,
+                     assets/zonnepanelen-hero-2400.webp 2400w"
+             sizes="(min-width:1200px) 1216px, 100vw" width="2400" height="1800"
+             alt="Rijen zonnepanelen op het witte platte dak van een bedrijfspand, met bomen en windturbines aan de horizon"
+             fetchpriority="high" decoding="async">
+        <div class="ve-overlay">
+          <h2 class="ve-overlay__t">Ontworpen op het verbruik eronder</h2>
+          <p class="ve-overlay__d">
+            De opstelling volgt het dak, de oriëntatie en het profiel van de locatie — niet het
+            maximale aantal panelen dat er fysiek op past.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · HET PROBLEEM — GESPIEGELDE SPLIT: BEELD LINKS IN DE BREEDSTE KOLOM -->
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+    <div class="ve-wrap">
+      <div class="ve-split ve-split--7-5 ve-split--swap">
+        <div>
+          <h2 class="ve-h2">Het dak ligt er al. De opbrengst landt alleen zelden waar hij hoort.</h2>
+          <p class="ve-lead" style="margin-top:var(--ve-s-md)">
+            Opwek en verbruik vallen op een bedrijfslocatie zelden samen. Precies daar lekt het
+            rendement van een zonnedak weg.
+          </p>
+          <div class="ve-rails" style="margin-top:var(--ve-s-xl)">
+            <div class="ve-rail">
+              <h3 class="ve-h4">Teruglevering loopt terug</h3>
+              <p class="ve-body" style="margin-top:.3rem">
+                Wat u niet zelf gebruikt, gaat het net op tegen een vergoeding die steeds verder
+                terugloopt. Dezelfde kWh is op uw eigen locatie meer waard.
+              </p>
+            </div>
+            <div class="ve-rail">
+              <h3 class="ve-h4">De zon schijnt niet op uw piek</h3>
+              <p class="ve-body" style="margin-top:.3rem">
+                De opwek piekt midden op de dag, terwijl het pand, het proces en de laadpunten hun
+                vermogen op heel andere momenten vragen. Zonder buffer verdwijnt dat verschil.
+              </p>
+            </div>
+            <div class="ve-rail">
+              <h3 class="ve-h4">Het dak wordt volgelegd in plaats van ontworpen</h3>
+              <p class="ve-body" style="margin-top:.3rem">
+                Een opstelling die alleen op het maximale aantal panelen mikt, levert vooral meer
+                momenten op waarop de opwek nergens heen kan.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="ve-media ve-media--4x3 ve-media--lijn">
+            <img src="assets/home/s6-verhaal-1600.webp"
+                 srcset="assets/home/s6-verhaal-420.webp 420w,
+                         assets/home/s6-verhaal-800.webp 800w,
+                         assets/home/s6-verhaal-1600.webp 1600w"
+                 sizes="(min-width:1024px) 660px, 100vw" width="1600" height="1109"
+                 alt="Luchtfoto van een bedrijventerrein waar op een deel van het witte platte dak zonnepanelen liggen, met campers en auto's op het terrein eromheen"
+                 loading="lazy" decoding="async">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · HET MONUMENT — VOLBREED FOTOGRAFISCH MOMENT
+       Eén keer per pagina breekt de fotografie uit de container naar de volle
+       viewportbreedte. Dit is dat moment; het beeld staat in een eigen ve-wrap. -->
+  <section class="ve-sec ve-sec--lg">
+    <div class="ve-wrap">
+      <div class="ve-media ve-media--16x9 ve-media--vol ve-media--diep">
+        <img src="assets/bouwblok-zonnedaken-1800.webp"
+             srcset="assets/bouwblok-zonnedaken-640.webp 640w,
+                     assets/bouwblok-zonnedaken-1200.webp 1200w,
+                     assets/bouwblok-zonnedaken-1800.webp 1800w"
+             sizes="100vw" width="1800" height="1013"
+             alt="Loodrechte luchtfoto van een stedelijk bouwblok waarvan vrijwel elk dakvlak met zonnepanelen is belegd, met een groen binnenterrein en geparkeerde auto's langs de straat ernaast"
+             loading="lazy" decoding="async">
+        <div class="ve-media__voet">
+          <p class="ve-small" style="max-width:52ch">
+            Hoe dichter opwek en verbruik bij elkaar liggen, hoe minder er het terrein af hoeft.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ve-wrap">
+      <div class="ve-bijschrift">
+        <p class="ve-small ve-measure">
+          Welke opstelling op uw locatie past, volgt uit het dak, de oriëntatie en wat er onder dat
+          dak gebeurt.
+        </p>
+        <a class="ve-link" href="systeem-energieopslag">Over energieopslag
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · TYPE H — DE REDACTIONELE UITSPRAAK, 144px LUCHT OP OBSIDIAAN
+       De positionering van de pagina: Vibe tekent geen zonnedak los van de
+       opslag en de sturing die de opwek bruikbaar maken. -->
+  <section class="ve-sec ve-sec--3xl ve-sec--dark">
+    <div class="ve-wrap">
+      <h2 class="ve-display" style="max-width:50rem">
+        Opwek is pas iets waard als er iets onder staat dat hem opvangt.
+      </h2>
+      <p class="ve-lead ve-measure-wide" style="margin-top:var(--ve-s-lg)">
+        Panelen zijn het zichtbare deel van de installatie, niet het hele verhaal. Wat een dak
+        oplevert, hangt af van de last die er direct onder zit, van de buffer die het overschot
+        vasthoudt en van de regelaar die per moment kiest waar de stroom heen gaat. Een zonnedak
+        dat los staat van de rest van de installatie laat waarde liggen. Daarom tekenen wij de
+        opwek, de opslag en de sturing op uw locatie als één systeem.
+      </p>
+      <div class="ve-row" style="margin-top:var(--ve-s-xl)">
+        <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="systeem-energieopslag">
+          Over energieopslag
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg>
+        </a>
+        <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="vibe-control">
+          Over VIBE.CONTROL
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · TYPE G — VAN DAK TOT BENUTTE KWH -->
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+    <div class="ve-wrap">
+      <div class="ve-head ve-head--center ve-head--deep">
+        <h2 class="ve-h2">Van dak tot benutte kWh.</h2>
+        <p class="ve-lead">
+          Opwek staat nooit op zichzelf. Elke opgewekte kWh gaat direct naar het pand, de opslag
+          in, of — als restpost — het net op.
+        </p>
+      </div>
+
+      <div class="zn-keten">
+        <ol class="zn-keten__rij">
+          <li class="zn-keten__stap">
+            <span class="zn-keten__merk"></span>
+            <h3 class="ve-h4">Opwek op het dak</h3>
+            <p class="ve-small">Hoeveel er vrijkomt en op welk moment van de dag, volgt uit de opstelling en de oriëntatie.</p>
+          </li>
+          <li class="zn-keten__stap zn-keten__stap--nu">
+            <span class="zn-keten__merk"></span>
+            <h3 class="ve-h4">Sturing weegt af</h3>
+            <p class="ve-small">Per moment bepaalt de regelaar waar de opgewekte stroom het meest waard is.</p>
+          </li>
+          <li class="zn-keten__stap">
+            <span class="zn-keten__merk"></span>
+            <h3 class="ve-h4">Overschot naar opslag</h3>
+            <p class="ve-small">Wat het pand op dat moment niet vraagt, gaat de batterij in in plaats van het net op.</p>
+          </li>
+          <li class="zn-keten__stap">
+            <span class="zn-keten__merk"></span>
+            <h3 class="ve-h4">Benut op de locatie</h3>
+            <p class="ve-small">Gebouw, proces en laadpunten gebruiken de stroom op het moment dat ze erom vragen.</p>
+          </li>
+        </ol>
+      </div>
+
+      <p class="ve-small" style="margin-top:var(--ve-s-2xl);max-width:46rem">
+        Teruglevering levert steeds minder op; eigen verbruik is waardevoller.
+        <a class="ve-link" href="vibe-control" style="margin-left:.4rem">Over de sturing
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 · DE OPSTELLING — SPLIT MET BEELD RECHTS, KEUZES ALS PIJLERLIJST -->
+  <section class="ve-sec ve-sec--lg">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Plat dak, schuin dak, carport of veld.</h2>
+        <p class="ve-lead">
+          De opstelling is een ontwerpkeuze, geen standaardpakket. Wat er ligt, wat het draagt en
+          wat er onder gebeurt, bepaalt samen hoe het vermogen over de dag verdeeld raakt.
+        </p>
+      </div>
+
+      <div class="ve-split ve-split--5-7 ve-split--top">
+        <div>
+          <div class="ve-pijlers">
+            <div class="ve-pijler">
+              <span class="ve-pijler__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-kantoor"/></svg></span>
+              <div>
+                <h3 class="ve-h4">Plat dak</h3>
+                <p class="ve-body">
+                  Hellingshoek en rijafstand bepalen hoe de opbrengst over de dag verdeeld wordt.
+                </p>
+              </div>
+            </div>
+            <div class="ve-pijler">
+              <span class="ve-pijler__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-woning"/></svg></span>
+              <div>
+                <h3 class="ve-h4">Schuin dak</h3>
+                <p class="ve-body">
+                  Ligt vast in oriëntatie en vraagt daarom om een andere indeling.
+                </p>
+              </div>
+            </div>
+            <div class="ve-pijler">
+              <span class="ve-pijler__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-laadpaal"/></svg></span>
+              <div>
+                <h3 class="ve-h4">Carport</h3>
+                <p class="ve-body">
+                  Combineert opwek met overkapping, precies boven de plekken waar ook geladen
+                  wordt.
+                </p>
+              </div>
+            </div>
+            <div class="ve-pijler">
+              <span class="ve-pijler__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-gebied"/></svg></span>
+              <div>
+                <h3 class="ve-h4">Veldopstelling</h3>
+                <p class="ve-body">
+                  De uitweg waar het dak vol is of de constructie het gewicht niet draagt.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="ve-body" style="margin-top:var(--ve-s-lg)">
+            Welke het wordt, volgt uit het dak, de constructie en het verbruiksprofiel eronder —
+            in die volgorde.
+          </p>
+        </div>
+
+        <div>
+          <div class="ve-media ve-media--3x2 ve-media--lijn">
+            <img src="assets/home/s3-project-1850.webp"
+                 srcset="assets/home/s3-project-960.webp 960w,
+                         assets/home/s3-project-1850.webp 1850w,
+                         assets/home/s3-project-2560.webp 2560w"
+                 sizes="(min-width:1024px) 660px, 100vw" width="2560" height="1440"
+                 alt="Luchtfoto van een autobedrijf waarvan het platte dak in schuine rijen vol zonnepanelen ligt, met een vol parkeerterrein ervoor en windturbines aan de horizon"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="ve-kaart ve-kaart--sunken" style="margin-top:var(--ve-s-lg)">
+            <h3 class="ve-h4">Dynamische vermogensregeling</h3>
+            <p class="ve-body" style="margin-top:.5rem">
+              Waar de aansluiting de begrenzing vormt, regelt het systeem het vermogen dynamisch
+              terug in plaats van de installatie af te schakelen. Aan de Edisonweg in Purmerend
+              is die regeling toegepast.
+            </p>
+            <div class="ve-kaart__voet">
+              <span>Dak, constructie en profiel bepalen de keuze</span>
+              <a class="ve-link" href="#aanvragen">Vraag de zonpotentieelrapportage aan
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · TYPE F — PROJECTBEWIJS -->
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="bewijs">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Daken die inmiddels draaien.</h2>
+        <p class="ve-lead">
+          Gerealiseerde installaties, met de opgave zoals die is opgeleverd.
+        </p>
+      </div>
+
+      <div class="ve-cols ve-cols--3 ve-cols--gap-xl">
+        <a class="ve-proj" href="project-purmerend">
+          <div class="ve-proj__vlak">
+            <img src="assets/projects/purmerend-1200.webp"
+                 srcset="assets/projects/purmerend-640.webp 640w, assets/projects/purmerend-1200.webp 1200w"
+                 sizes="(min-width:768px) 380px, 100vw" width="1200" height="675"
+                 alt="Luchtfoto van een bedrijfspand op een bedrijventerrein in Purmerend met zonnepanelen op het donkere dak"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="ve-proj__tekst">
+            <span class="ve-proj__sector">Purmerend · juli 2023</span>
+            <h3 class="ve-proj__t">Edisonweg 16</h3>
+            <p class="ve-proj__d">
+              216 zonnepanelen en 97,7 kW opgesteld vermogen, met dynamische vermogensregeling.
+              Het energielabel ging 3 stappen vooruit.
+            </p>
+            <span class="ve-proj__voet">Bekijk het project →</span>
+          </div>
+        </a>
+
+        <a class="ve-proj" href="project-schouwburgring">
+          <div class="ve-proj__vlak">
+            <img src="assets/projects/schouwburgring-2-1200.webp"
+                 srcset="assets/projects/schouwburgring-2-640.webp 640w, assets/projects/schouwburgring-2-1200.webp 1200w"
+                 sizes="(min-width:768px) 380px, 100vw" width="1200" height="675"
+                 alt="Luchtfoto recht boven een langgerekt dak in het centrum van Tilburg dat over vrijwel de hele lengte met zonnepanelen is belegd, met een glazen passage ernaast"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="ve-proj__tekst">
+            <span class="ve-proj__sector">Tilburg · december 2023</span>
+            <h3 class="ve-proj__t">Schouwburgring</h3>
+            <p class="ve-proj__d">
+              534 zonnepanelen boven 160 woningen, als één complex aangepakt.
+            </p>
+            <span class="ve-proj__voet">Bekijk het project →</span>
+          </div>
+        </a>
+
+        <a class="ve-proj" href="project-van-beethovenstraat">
+          <div class="ve-proj__vlak">
+            <img src="assets/projects/beethovenstraat-1200.webp"
+                 srcset="assets/projects/beethovenstraat-640.webp 640w, assets/projects/beethovenstraat-1200.webp 1200w"
+                 sizes="(min-width:768px) 380px, 100vw" width="1200" height="675"
+                 alt="Luchtfoto van een woongebouw in Nijmegen met zonnepanelen op de platte daken en balkons aan de voorzijde"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="ve-proj__tekst">
+            <span class="ve-proj__sector">Nijmegen · juni 2024</span>
+            <h3 class="ve-proj__t">Van Beethovenstraat</h3>
+            <p class="ve-proj__d">
+              302 zonnepanelen over 62 woningen, met energielabel +4.
+            </p>
+            <span class="ve-proj__voet">Bekijk het project →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · FAQ -->
+  <section class="ve-sec ve-sec--lg">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Goed om te weten.</h2>
+      </div>
+      <div class="ve-faq">
+        <details>
+          <summary>Hoeveel panelen passen er op ons dak?
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Dat is niet de vraag waarmee wij beginnen. Eerst kijken we naar uw verbruiksprofiel en
+            pas daarna naar wat het dak aankan. Een dak volleggen levert vooral meer momenten op
+            waarop de opwek nergens heen kan.</p>
+        </details>
+        <details>
+          <summary>Loont teruglevering nog?
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Teruglevering levert steeds minder op, terwijl dezelfde kWh op uw eigen locatie zijn
+            volle waarde houdt. Daarom richten wij het ontwerp op eigen verbruik en kijken we direct
+            naar de rol die opslag daarin kan spelen.</p>
+        </details>
+        <details>
+          <summary>Wat als de aansluiting de opwek begrenst?
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Dan regelt het systeem het vermogen dynamisch terug in plaats van de installatie af te
+            schakelen. Die dynamische vermogensregeling passen wij toe; aan de Edisonweg in
+            Purmerend draait zij.</p>
+        </details>
+        <details>
+          <summary>Welke opstelling is voor ons de juiste?
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Plat dak, schuin dak, carport of veld — de keuze volgt uit de constructie, de
+            oriëntatie en wat er onder het dak gebeurt. Bij een carport valt de opwek bijvoorbeeld
+            samen met de plek waar ook geladen wordt.</p>
+        </details>
+        <details>
+          <summary>Moeten wij zelf investeren?
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Niet per se. Naast een reguliere koop is exploitatie mogelijk: Vibe investeert, bouwt
+            en beheert de installatie, en u betaalt voor het gebruik ervan. Of dat in uw situatie
+            uitkomt, beoordelen we per locatie.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · TYPE I — AFSLUITING -->
+  <section id="aanvragen" class="ve-sec ve-sec--lg ve-sec--flush-b" style="padding-bottom:var(--ve-s-3xl)">
+    <div class="ve-wrap">
+      <div class="ve-slot">
+        <div class="ve-slot__inhoud">
+          <h2 class="ve-h2">Wat uw dak oplevert, hangt af van wat eronder gebeurt.</h2>
+          <p class="ve-lead" style="margin-top:var(--ve-s-md)">
+            Stuur ons uw verbruiksgegevens en een beeld van het dak. Wij rekenen door welke
+            opstelling past en hoeveel van de opwek u daadwerkelijk zelf gaat gebruiken.
+          </p>
+          <div class="ve-row" style="margin-top:var(--ve-s-xl)">
+            <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=systeem-zonnepanelen&amp;p=oplossingadvies&amp;intentie=zonnepanelen%20voor%20bedrijven&amp;paginatype=oplossing&amp;product=zon&amp;rapportagetype=zonpotentieel" data-conversie="zonpotentieel" data-cta-origineel="contact" data-cta-tekst-origineel="Vraag een dakanalyse aan">
+              Vraag de zonpotentieelrapportage aan
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg>
+            </a>
+            <a class="ve-btn ve-btn--ghost ve-btn--lg" href="projecten">Bekijk alle projecten</a>
+          </div>
+          <p class="ve-small" style="margin-top:var(--ve-s-lg)">Reactie binnen één werkdag. Vrijblijvend.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div data-chrome-footer></div>
+
+</body>
+</html>

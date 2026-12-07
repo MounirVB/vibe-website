@@ -1,0 +1,127 @@
+{
+  "_toelichting": "ARCHITECTUUR VAN HET NIEUWSKANAAL. Release 1 legde dit contract vast zonder er iets van te implementeren. Release 2.1 heeft het geïmplementeerd: de toestandsmachine, de generator, de poort en de QA staan er. Er is nog NUL artikel gepubliceerd, en dat is de bedoelde uitkomst — publiceren vraagt een menselijke goedkeuring die in deze release niet is gegeven.",
+  "_status": "GEÏMPLEMENTEERD IN RELEASE 2.1 — NUL GEPUBLICEERDE ARTIKELEN",
+  "_vastgesteld": "2026-10-10",
+  "_geimplementeerd": "2026-10-10",
+  "_waar": {
+    "toestandsmachine": "scripts/seo/bouw-routes.mjs — weigerNieuws(), zes poorten uit dit contract",
+    "generator": "scripts/seo/genereer-nieuws.mjs — hub, artikelpagina's, afgeleide navigatie",
+    "structured_data": "scripts/seo/lib/schema.mjs — nieuwsartikel() met citation en isBasedOn",
+    "navigatie": "scripts/seo/lib/sjabloon.mjs — voorwaardelijk item, zetNavToets()",
+    "poort": "scripts/seo/audit.mjs — poort 16, plus poort 10 en 13 uitgebreid naar nieuws",
+    "qa": "scripts/seo/qa-nieuws.mjs — toetsen met twee fixtures die daarna worden opgeruimd",
+    "schrijvende_kant": "intelligence/src/site/nieuwsregister.ts",
+    "redactienorm": "intelligence/docs/REDACTIENORM.md — de canonieke tekst van de vier voorwaarden, sinds 6 november 2026 niet meer op de publieke pagina"
+  },
+
+  "routereservering": {
+    "wortel": "nieuws",
+    "artikel": "nieuws/<slug>",
+    "waarom_nu_vastleggen": "Het padsegment 'nieuws' wordt hier geclaimd zodat geen latere oplossing, sector of gemeente dezelfde slug krijgt. De slugbotsingspoort in scripts/seo/bouw-routes.mjs kan er dan op toetsen.",
+    "staat_in_release_1": "PENDING — geen bestand, geen sitemapregel, geen interne link.",
+    "staat_in_release_2_1": "PENDING — de hub komt pas op INDEX zodra er minstens één goedgekeurd artikel is. Een lege nieuwshub wordt niet gepubliceerd."
+  },
+
+  "_correctie_op_dit_contract": {
+    "wat": "Onder publicatiepoorten_voor_release_2 stond dat poort 10 van audit.mjs het cijfer-met-bron al afdekt.",
+    "waarom_onjuist": "Poort 10 toetste de zichtbare bronregel per sectie alleen voor soort 'regio'. Een nationale pagina en dus ook een nieuwsbericht viel erbuiten.",
+    "opgelost": "Poort 10 is in Release 2.1 uitgebreid naar subsoort 'nieuws', met een bredere cijferdefinitie (bedragen, percentages, vermogens, energie) en blokkerend in plaats van adviserend."
+  },
+
+  "_correctie_op_dit_contract_2": {
+    "wat": "Onder herbruikbaar_uit_release_1 staat: 'scripts/seo/audit.mjs — de vijftien poorten gelden ongewijzigd voor een nieuwsartikel'. Die regel is twee keer onjuist en blijft hier staan zoals Release 1 hem besloot; deze correctie draagt wat er in plaats daarvan geldt.",
+    "waarom_onjuist": "(1) De telling. Er zijn er zestien, niet vijftien: grep -c '^poort(' scripts/seo/audit.mjs geeft 16 (gemeten 13 oktober 2026). (2) 'Ongewijzigd' is precies wat ze niet golden. De zestiende poort IS dit kanaal en bestond in Release 1 niet, en poort 10 en poort 13 zijn voor subsoort 'nieuws' uitgebreid — zie _waar.poort in dit bestand, en audit.mjs regel 525 (poort 10 filtert nu op soort 'regio' OF subsoort 'nieuws') en regel 624 (poort 13 neemt 'nieuws' en 'nieuws-hub' op in de subsoorten die een conversiepad moeten dragen). Het nieuwskanaal heeft de poorten dus niet geerfd, het heeft ze veranderd. Dat is geen detail: wie deze regel leest als 'niets aan de poorten te doen' bouwt een artikel dat op poort 16 blokkeert.",
+    "opgelost": "Wat uit Release 1 wel ongewijzigd geldt voor een nieuwsartikel: poort 1 tot en met 9, 11, 12, 14 en 15. Uitgebreid voor nieuws: poort 10 (cijfer met bron, blokkerend) en poort 13 (conversiepad). Nieuw in Release 2.1: poort 16 (nieuwskanaal)."
+  },
+
+  "_correctie_op_dit_contract_3": {
+    "wat": "Onder routereservering stond: 'staat_in_release_2_1: PENDING — de hub komt pas op INDEX zodra er minstens een goedgekeurd artikel is. Een lege nieuwshub wordt niet gepubliceerd.' Die regel is op 28 oktober 2026 HERZIEN door de eigenaar van de site. De oude tekst blijft staan zodat het eerdere standpunt vindbaar is, maar hij geldt niet meer.",
+    "waarom_herzien": "De redactionele grond onder de oude regel was: een overzichtspagina zonder artikelen is een dunne pagina die niets toevoegt. Dat argument gaat op voor een hub die zijn waarde ONTLEENT aan zijn lijst. Het gaat niet op voor een kanaal dat zijn waarde ontleent aan de NORM die het aankondigt: welke bronsoorten dragen, dat elk cijfer een peildatum krijgt, en dat een mens elk bericht vrijgeeft. Die norm is nu de inhoud van de pagina en die is op dag nul al waar. Een 404 op /nieuws is bovendien zelf een defect in de ogen van een bezoeker die de link in de navigatie ziet staan of de URL geraden heeft.",
+    "wat_NIET_verandert": "Geen enkele publicatiepoort voor een ARTIKEL wordt versoepeld. weigerNieuws() blijft alle twaalf voorwaarden toetsen, GOEDGEKEURD blijft een menselijke handeling met naam en datum, en er wordt geen artikel verzonnen of automatisch gepubliceerd om de pagina te vullen. De herziening raakt UITSLUITEND de hub, en uitsluitend de vraag of die bij nul artikelen zichtbaar mag zijn.",
+    "hoe_afgedwongen": "De hub komt niet vanzelf op INDEX bij nul artikelen. Hij komt daar alleen door een expliciete sleutel 'nieuws' in data/seo/publicatiebesluit.json — dezelfde menselijke handtekening die de 326 regiopagina's vrijgaf. Haal die sleutel weg en de hub valt terug op PENDING en dus op 404. Het principe uit bouw-routes.mjs regel 10-12 — een route gaat NOOIT automatisch naar INDEX — blijft daarmee onaangetast.",
+    "opgelost": "scripts/seo/bouw-routes.mjs (de hubstaat leest nu ook het publicatiebesluit), scripts/seo/genereer-nieuws.mjs (bouwHub rendert een lege staat in plaats van een fout), scripts/seo/audit.mjs poort 16 (erkent de vrijgegeven lege hub), intelligence/ops/publicatiecontract.mjs (idem), scripts/seo/qa-nieuws.mjs (toetst de lege staat als eigen fase)."
+  },
+
+  "_correctie_op_dit_contract_4": {
+    "wat": "De redactienorm — de vier voorwaarden waaronder een bericht verschijnt — stond sinds de activering van de lege hub als ZICHTBARE TEKST op de publieke pagina /nieuws, en poort 16 eiste daar de sectie id=\"redactienorm\". Dat is op 6 november 2026 herzien door de eigenaar van de site.",
+    "waarom_herzien": "Een bezoeker die nieuws zoekt, kreeg het redactieproces te lezen: vrijgave door een mens, claimcontrole, 'deze pagina wordt niet automatisch gevuld'. Dat is interne werking in de etalage. De norm zelf is niet versoepeld en niet ingetrokken; hij staat op de verkeerde plek. De publieke pagina hoort te tonen waar het kanaal over gaat en welke inhoud er is.",
+    "wat_NIET_verandert": "Geen enkele publicatiepoort is versoepeld. weigerNieuws() toetst onverkort alle voorwaarden, GOEDGEKEURD blijft een menselijke handeling met naam en datum, de hub staat alleen op INDEX door de sleutel 'nieuws' in publicatiebesluit.json, en er wordt geen bericht verzonnen om de pagina te vullen.",
+    "waar_de_norm_nu_staat": "intelligence/docs/REDACTIENORM.md. Die map reist mee in de container van de Railway-service vibe-intel-api en wordt niet door de website geserveerd — gemeten 6 november 2026: https://www.vibeenergy.nl/intelligence/docs/RUNBOOK.md geeft HTTP 404, net als /docs/seo-architectuur.md, /package.json en /data/seo/publicatiebesluit.json.",
+    "hoe_afgedwongen": "Poort 16 is MEEVERHUISD, niet geschrapt, en op drie punten strenger: (1) hij eist dat intelligence/docs/REDACTIENORM.md bestaat en alle vier de VOORWAARDE-markeringen draagt, blokkerend; (2) hij eist dat de publieke hub de interne werking NIET toont (vijf letterlijke zinsneden uit het publicatieproces, blokkerend); (3) de uitgangentelling op de lege hub leest nu alleen <main> in plaats van het hele bestand — de noscript-navigatie voldeed er eerder in haar eentje al aan. De eis dat de lege hub iets publieks draagt is behouden als sectie id=\"onderwerpen\". Het aantal poorten blijft zestien en alle zestien blijven verplicht.",
+    "opgelost": "scripts/seo/audit.mjs (poort 16), scripts/seo/qa-nieuws.mjs (de lege-staatfase en FASE C), scripts/seo/genereer-nieuws.mjs (legeStaat en bouwHub), intelligence/docs/REDACTIENORM.md (nieuw)."
+  },
+
+  "_correctie_op_dit_contract_5": {
+    "wat": "Onder artikelschema.redactionele_staat._regel stond: 'Een artikel komt nooit automatisch op GOEDGEKEURD; daar hoort een mens aan te pas.' Onder artikelschema.goedgekeurd_door stond: 'Leeg betekent niet vrijgegeven.' En publicatiepoorten_voor_release_2 opent met 'Redactionele staat is GOEDGEKEURD, met een naam en een datum erbij.' Die drie regels zijn HERZIEN voor de autonome nieuwsredactie. De oude tekst blijft staan zodat het eerdere standpunt vindbaar is, maar hij geldt niet meer in deze letterlijke vorm.",
+    "waarom_herzien": "Het platform mag LAAGRISICO-artikelen zelf vrijgeven onder een vastgesteld publicatiebeleid; hoog risico blijft bij een mens. De goedkeuring door beleid zet goedkeuring_soort op 'beleid' en noemt de beleidsversie in goedkeurend_beleid, en laat goedgekeurd_door MET OPZET LEEG — zie intelligence/db/migraties/0052_goedkeuring_door_beleid.sql: een nepgebruiker die 'systeem' heet maakt elke latere lezing van 'was hier een mens bij' onbetrouwbaar, voor alle rijen, ook de echte. Een lege naam is daar dus het ANTWOORD en niet een gebrek. De oude poort toetste alleen een niet-lege naam en zou een beleidsgoedkeuring weigeren op precies de eigenschap die hem eerlijk maakt.",
+    "wat_nu_geldt": "Een nieuwsartikel mag alleen op INDEX staan met een VERANTWOORDE goedkeuring, en dat is er precies een van twee. A een MENS: goedkeuring_soort 'mens' (of afwezig, voor bestanden van voor deze regel) met een niet-lege goedgekeurd_door en een geldige goedgekeurd_op. B het BELEID: goedkeuring_soort 'beleid' met een niet-lege goedkeurend_beleid, een geldige goedgekeurd_op, geen naam in goedgekeurd_door, en een risico_klasse die niet 'hoog' is.",
+    "wat_NIET_verandert": "Geen enkele andere publicatiepoort is versoepeld. Een leeg of ontbrekend goedkeuringsveld blijft een FOUT en geen waarschuwing; een onbekende goedkeuring_soort ook. De combinatie beleid plus risico_klasse 'hoog' is een harde fout: de database verbiedt hem op twee niveaus (publicatiebeleid_hoog_risico_nooit_automatisch en inhoud_versies_beleid_nooit_hoog_risico) en de poorten weigeren hem ook, want een JSON-bestand in deze repository kan met de hand zijn geschreven en komt nooit langs die constraints. Bestaande bestanden met alleen goedgekeurd_door blijven onverkort geldig. De generator slaat een artikel zonder A of B over, dus zonder verantwoorde goedkeuring bestaat de pagina niet.",
+    "hoe_afgedwongen": "Op drie plekken, en elk met een eigen gevolg. (1) scripts/seo/bouw-routes.mjs, weigerNieuws() via onverantwoordeGoedkeuring() — de GENERATOR maakt de pagina niet; dat is de harde stop. (2) intelligence/ops/publicatiecontract.mjs, stap 1 en 2 via zijn eigen onverantwoordeGoedkeuring() — een required check op main, dus een PR die de regel sloopt loopt stuk. Die kopie is OPZET: een poort die de functie van de generator importeert kan per definitie geen fout in die functie meer zien. (3) intelligence/src/site/nieuwsregister.ts schrijft goedkeuring_soort, goedkeurend_beleid en risico_klasse in het record, zodat de poorten iets hebben om op te meten.",
+    "bewijs": "intelligence/test/integratie/publicatiecontract-goedkeuring.test.ts draait BEIDE scripts echt als kindproces, in een wegwerpboom, op zeven gevallen: mens PASS, beleid laagrisico PASS, beleid met risico hoog FAIL, GOEDGEKEURD zonder enige goedkeuring FAIL, beleid zonder goedkeurend_beleid FAIL, een bestand van voor deze regel (zonder de drie velden) PASS, en een met de hand op INDEX gezette route FAIL. Gemeten 9 november 2026: 18 van 18 groen, en de twee gemuteerde varianten (de oude naam-eis terug in de generator, de hoog-risicoweigering uit de poort) maken er 5 rood — de toets hangt dus aan het gedrag en niet aan de uitvoer."
+  },
+
+  "_activeringsstap_die_een_mens_moet_doen": "vibe/chrome.js draagt de zichtbare navigatie en kan het routeregister niet lezen. Zodra de hub op INDEX komt, moet daar met de hand een /nieuws-link bij. Poort 16 FAALT zolang dat niet is gebeurd, zodat het kanaal niet live kan staan zonder dat een bezoeker het kan vinden.",
+
+  "artikelschema": {
+    "route": "nieuws/<slug>",
+    "type": "nieuws",
+    "titel": "string, 40-60 tekens",
+    "beschrijving": "string, 110-158 tekens",
+    "h1": "string",
+    "lead": "string",
+    "gepubliceerd": "ISO-datum. Verplicht en onveranderlijk na publicatie.",
+    "gewijzigd": "ISO-datum. Moet een ECHTE inhoudelijke wijziging markeren, niet een herbouw.",
+    "redactionele_staat": {
+      "_enum": ["CONCEPT", "TER_REDACTIE", "GOEDGEKEURD", "GEPUBLICEERD", "INGETROKKEN"],
+      "_regel": "Alleen GOEDGEKEURD mag door de publicatietoestandsmachine naar INDEX. Een artikel komt nooit automatisch op GOEDGEKEURD; daar hoort een mens aan te pas, net zoals data/seo/publicatiebesluit.json dat nu voor regio's regelt."
+    },
+    "goedgekeurd_door": "string — wie het heeft vrijgegeven. Leeg betekent niet vrijgegeven; zie _correctie_op_dit_contract_5 voor de tweede goedkeuringsvorm, waarbij leeg juist het antwoord is.",
+    "goedkeuring_soort": "'mens' of 'beleid'. Afwezig leest als 'mens', voor de bestanden van voor _correctie_op_dit_contract_5.",
+    "goedkeurend_beleid": "string of null — de versie van intel.publicatiebeleid die de automatische goedkeuring toestond. Verplicht bij goedkeuring_soort 'beleid', zodat na te rekenen is ONDER WELKE REGELS er is gepubliceerd.",
+    "risico_klasse": "'laag', 'midden' of 'hoog' uit intel.inhoud_versies. Reist mee omdat de poorten hem nodig hebben en niet omdat de pagina hem toont: 'beleid' plus 'hoog' is een harde fout en zonder dit veld is die regel op een met de hand geschreven JSON niet na te meten.",
+    "goedgekeurd_op": "ISO-datum",
+    "bronnen": [
+      {
+        "naam": "string",
+        "url": "string — de primaire bron, niet een artikel dat erover schrijft",
+        "datum": "ISO-datum waarop de bron is geraadpleegd",
+        "soort": { "_enum": ["WETGEVING", "TOEZICHTHOUDER", "NETBEHEERDER", "STATISTIEK", "MARKTPARTIJ", "EIGEN_MEETDATA"] }
+      }
+    ],
+    "claims": "zelfde vorm als in data/inhoud/SCHEMA.md: elk cijfer met bron_url en bron_datum",
+    "onderwerp_eigenaar": "route van de nationale pagina die dit onderwerp bezit, bv 'netcongestie'. Een nieuwsartikel bezit NOOIT zelf een commerciële zoekintentie; het leent die van zijn eigenaar en linkt ernaartoe.",
+    "oplossing_links": ["route"],
+    "regio_links": ["gemeentecode of provinciecode uit data/geo"],
+    "secties": "zelfde sectiesoorten als data/inhoud/SCHEMA.md"
+  },
+
+  "publicatiepoorten_voor_release_2": [
+    "Redactionele staat is GOEDGEKEURD, met een naam en een datum erbij.",
+    "Minstens één bron van soort WETGEVING, TOEZICHTHOUDER, NETBEHEERDER of STATISTIEK. Een marktpartij alleen is niet genoeg.",
+    "Elk cijfer in de tekst staat in `claims` met bron_url en bron_datum — poort 10 van audit.mjs dekt dit al af.",
+    "De onderwerp-eigenaar bestaat en staat op INDEX, zodat het artikel niet zelf een commerciële intentie claimt.",
+    "Een regio_link verwijst naar een bestaande gemeentecode of provinciecode uit data/geo; de geografische scope van elk feit wordt genoteerd zoals in data/bewijs.",
+    "De duplicaatpoort (11) geldt onverkort: een artikel dat 60 procent van zijn tekst met een ander artikel deelt, is geen tweede artikel."
+  ],
+
+  "canonieke_keuze": {
+    "regel": "Een nieuwsartikel is zelfverwijzend canoniek. Het mag NOOIT canonicaliseren naar zijn onderwerp-eigenaar, want dan is het geen artikel maar een duplicaat.",
+    "veroudering": "Een artikel met een status- of deadlineclaim veroudert. Het schema dwingt daarom een `bron_datum` af en de pagina hoort die datum zichtbaar te tonen, zoals /subsidies dat nu doet."
+  },
+
+  "wat_release_2_NIET_mag_doen": [
+    "Automatisch publiceren zonder menselijke goedkeuring.",
+    "Een artikel genereren uit een samenvatting van een ander artikel; dat maakt de site een tweede bron voor een getal dat hij niet heeft gemeten.",
+    "De bestaande commerciële pagina's laten kannibaliseren door een nieuwsartikel op dezelfde term.",
+    "Deadlines of budgetten van regelingen in een artikel zetten zonder zichtbare peildatum.",
+    "De capaciteitskaartdata van Netbeheer Nederland overnemen: daar zit geen open licentie op, alleen een disclaimer (gemeten 10 oktober 2026)."
+  ],
+
+  "herbruikbaar_uit_release_1": [
+    "scripts/seo/lib/sjabloon.mjs — paginaskelet, direct antwoord met bronregel, FAQ, verwante links",
+    "scripts/seo/lib/schema.mjs — voeg een NewsArticle- of Article-bouwer toe naast artikel()",
+    "scripts/seo/lib/links.mjs — de linkmotor filtert PENDING en meet weespagina's",
+    "scripts/seo/bouw-routes.mjs — de toestandsmachine; voeg een tak toe die de redactionele staat leest",
+    "scripts/seo/audit.mjs — de vijftien poorten gelden ongewijzigd voor een nieuwsartikel"
+  ]
+}

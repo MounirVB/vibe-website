@@ -1,0 +1,425 @@
+/* ============================================================
+   Vibe Energy — Homepage SECTIE 8: FINAL CTA
+   Reconstructie van de goedgekeurde desktopreferentie.
+
+   SCHAAL — de referentie is 2103 x 748 px. Twee onafhankelijke
+   typografische ankers wijzen dezelfde schaal aan:
+     eyebrow-kaphoogte 14 ref  -> 11,8 site (sectie 7: 12)
+     lead-inkthoogte   24 ref  -> 20,2 site (sectie 7: 20)
+   Dus 1 referentie-px = 1774/2103 = 0,84356 site-px
+   -> 1 referentie-px = 0,047551cqw. Sectiehoogte 748 ref = 631 site.
+
+   Eigen namespace .vh-final-* — raakt sectie 1 t/m 7 niet aan.
+   ============================================================ */
+
+.vh-final{
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 35.5681cqw;                   /* 748 ref-px */
+  overflow: hidden;
+  background: #FAFCFD;
+  font-family: 'Urbanist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  --fi-blauw:var(--vibe-blauw);
+  --fi-navy:var(--vibe-navy);
+  --fi-body:var(--vibe-body);
+  --fi-tint:  #E8F3FE;
+}
+
+/* ------------------------------------------------------------
+   VIBE-GEOMETRIE — chevron-wig links van de foto
+   Buitenrand: (1027,0) helling -0,6375 tot de punt (760,417),
+   daarna helling +0,709 tot (995,748).
+   Binnenrand valt samen met de linkerrand van de foto.
+   ------------------------------------------------------------ */
+.vh-final-wig{
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    48.83% 0,      /* 1027,0   */
+    60.06% 0,      /* 1263,0   */
+    47.31% 55.75%, /*  995,417 */
+    58.49% 100%,   /* 1230,748 */
+    47.31% 100%,   /*  995,748 */
+    36.14% 55.75%  /*  760,417 */
+  );
+  background: linear-gradient(180deg,
+    #BEDCF9 0%, #D8EAFB 17%, #EAF3FD 38%, #F2F9FE 56%, #F1F9FE 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------
+   FOTO — chevron met de punt naar links
+   ------------------------------------------------------------ */
+.vh-final-foto{
+  position: absolute;
+  left: 47.31%;                         /* punt op ref x 995 */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  clip-path: polygon(
+    24.19% 0,      /* 1263,0   */
+    100% 0,
+    100% 100%,
+    21.21% 100%,   /* 1230,748 */
+    0 55.75%       /*  995,417 */
+  );
+  background: #E3ECF4;
+  z-index: 2;
+}
+.vh-final-foto::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(200deg, rgba(8,32,60,.62) 0%, rgba(8,32,60,.38) 44%, rgba(8,32,60,.58) 100%);
+  pointer-events: none;
+}
+.vh-final-foto img{
+  /* uitsnede op de batterijkasten (bron 2000x1501) */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Bij 50%/46% vulde de parkeerplaats het beeld en was de zonnecarport
+     nauwelijks zichtbaar. Deze uitsnede zet de carportrijen en de skyline
+     in beeld, wat de sectie inhoudelijk laat kloppen. */
+  object-position: 78% 56%;
+  display: block;
+}
+
+/* blauw merkvlak rechtsonder, over de foto heen */
+.vh-final-blauw{
+  position: absolute;
+  right: 0;
+  top: 36.50%;                          /* ref y 273 */
+  width: 16.55%;                        /* ref 2103-1755 */
+  height: 63.50%;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(205deg,
+    rgba(11,113,226,.88) 0%, rgba(1,92,208,.92) 48%, rgba(1,68,141,.94) 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+/* handgeschreven notitie uit de referentie — zie index.html */
+.vh-final-note{
+  position: absolute;
+  left: 90.49%;                         /* ref x 1903 */
+  top: 70.05%;                          /* ref y 524 */
+  width: 9.0cqw;
+  font-size: 1.1274cqw;
+  line-height: 1.3529cqw;
+  font-weight: 500;
+  color: rgba(255,255,255,.95);
+  text-shadow: 0 .05cqw .24cqw rgba(2,40,88,.30);
+  z-index: 4;
+  pointer-events: none;
+}
+.vh-final-note svg{
+  display: block;
+  width: 2.6cqw;
+  height: 1.7cqw;
+  margin: .45cqw 0 0 1.5cqw;
+  color: rgba(255,255,255,.92);
+}
+
+/* ------------------------------------------------------------
+   LINKERKOLOM
+   ------------------------------------------------------------ */
+.vh-final-copy{
+  position: absolute;
+  left: 4.9929cqw;                      /* ref 105 */
+  top: 3.8047cqw;
+  width: 38.0000cqw;
+  z-index: 5;
+}
+.vh-final-eyebrow{
+  margin: 0;
+  font-size: .9244cqw;                  /* 16,4 px -> kaphoogte 11,8 */
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .134em;
+  color: var(--fi-blauw);
+}
+.vh-final-kop{
+  margin: .8513cqw 0 0;
+  font-family: inherit;
+  font-size: 3.7205cqw;                 /* 56,2 -> 66 px: grootste H2 van de pagina */
+  line-height: 3.6000cqw;
+  font-weight: 700;                     /* gelijk aan de rest */
+  letter-spacing: -.016em;
+  color: var(--fi-navy);
+}
+.vh-final-kop .vh-final-accent{ color: var(--fi-blauw) }
+.vh-final-lead{
+  margin: .8454cqw 0 0;
+  font-size: 1.1613cqw;                 /* 20,6 px */
+  line-height: 1.6178cqw;               /* regelafstand 28,7 site-px */
+  font-weight: 400;
+  color: var(--fi-body);
+}
+
+/* --- twee acties --- */
+.vh-final-acties{
+  display: flex;
+  align-items: center;
+  gap: .9986cqw;                        /* ref 21 */
+  margin-top: 1.4772cqw;
+}
+.vh-final-cta{
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 17.7366cqw;                    /* ref 373 */
+  height: 3.5663cqw;                    /* ref 75 */
+  padding: 0 1.4655cqw 0 1.6911cqw;
+  border-radius: .6657cqw;
+  background: var(--fi-blauw);
+  color: #fff;
+  font-size: .9583cqw;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s ease;
+}
+.vh-final-cta:hover{ background: #005FE0 }
+.vh-final-cta2{
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 15.0737cqw;                    /* ref 317 */
+  height: 3.5663cqw;
+  padding: 0 1.4655cqw 0 1.6911cqw;
+  border-radius: .6657cqw;
+  border: 1px solid #C9DEF6;
+  background: #FFFFFF;
+  color: var(--fi-blauw);
+  font-size: .9583cqw;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .2s ease, background .2s ease;
+}
+.vh-final-cta2:hover{ border-color: var(--fi-blauw); background: #F6FAFF }
+.vh-final-cta svg, .vh-final-cta2 svg{ width: 1.1274cqw; height: 1.1274cqw; flex: none; display: block }
+
+/* --- drie bewijsitems --- */
+.vh-final-vdl{
+  position: absolute;
+  left: 4.9453cqw;                      /* ref 104 */
+  top: 27.4369cqw;                      /* ref 577 */
+  width: 46.3622cqw;                    /* ref 975 */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 326fr 355fr 294fr; /* tegels op ref 104 / 430 / 785 */
+  z-index: 5;
+}
+.vh-final-vd{
+  display: flex;
+  align-items: flex-start;
+  gap: .9986cqw;                        /* ref 21 */
+  min-width: 0;
+}
+.vh-final-vd-ic{
+  flex: none;
+  width: 3.3761cqw;                     /* ref 71 */
+  height: 3.2810cqw;                    /* ref 69 */
+  border-radius: .6657cqw;
+  display: grid;
+  place-items: center;
+  background: var(--fi-tint);
+  color: var(--fi-blauw);
+}
+.vh-final-vd-ic svg{ width: 1.5220cqw; height: 1.5220cqw; display: block }
+.vh-final-vd-tx{ min-width: 0; padding-top: .5637cqw }
+.vh-final-vd-tx b{
+  display: block;
+  font-size: .8568cqw;                  /* 15,2 px */
+  line-height: 1;
+  font-weight: 700;
+  color: #0C1424;
+}
+.vh-final-vd-tx b + span{
+  display: block;
+  margin-top: .5637cqw;
+  font-size: .8060cqw;                  /* 14,3 px */
+  line-height: 1;
+  font-weight: 400;
+  color: var(--fi-body);
+}
+
+/* ------------------------------------------------------------
+   AFSPRAAKKAART — zwevend over de foto
+   ------------------------------------------------------------ */
+.vh-final-kaart{
+  position: absolute;
+  left: 59.3912cqw;                     /* ref 1249 */
+  top: 16.3575cqw;                      /* ref 344 */
+  width: 17.1659cqw;                    /* ref 361 */
+  height: 15.3590cqw;                   /* ref 323 */
+  box-sizing: border-box;
+  padding: 1.4265cqw 1.4655cqw 1.7876cqw 1.8069cqw;
+  border-radius: .7608cqw;
+  background: #fff;
+  box-shadow: 0 1.20cqw 2.60cqw -1.00cqw rgba(9,38,78,.30),
+              0 .24cqw .62cqw -.30cqw rgba(9,38,78,.18);
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+}
+.vh-final-kaart-ic{
+  flex: none;
+  width: 3.2335cqw;                     /* ref 68 */
+  height: 3.2335cqw;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fi-blauw);
+  color: #fff;
+}
+.vh-final-kaart-ic svg{ width: 1.5220cqw; height: 1.5220cqw; display: block }
+.vh-final-kaart b{
+  display: block;
+  margin-top: .5918cqw;
+  font-size: 1.1838cqw;                 /* 21 px */
+  line-height: 1.3529cqw;
+  font-weight: 700;
+  color: #0C1424;
+}
+.vh-final-kaart p{
+  margin: .6425cqw 0 0;
+  font-size: .9244cqw;                  /* 16,4 px */
+  line-height: 1.2402cqw;
+  font-weight: 400;
+  color: #4A5578;
+}
+.vh-final-kaart-link{
+  display: inline-flex;
+  align-items: center;
+  gap: .8455cqw;
+  margin-top: auto;
+  font-size: .9188cqw;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fi-blauw);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity .2s ease;
+}
+.vh-final-kaart-link:hover{ opacity: .78 }
+.vh-final-kaart-link svg{ width: 1.0147cqw; height: 1.0147cqw; flex: none; display: block }
+
+/* ============================================================
+   TIJDELIJKE MOBIELE VANGRAIL — geen mobiel ontwerp, alleen
+   voorkomen dat kleine schermen overlopen.
+   ============================================================ */
+/* ============================================================
+   MOBIEL / TABLET — sectie 8 (fase 14)
+   Conversieclimax: grote slotkop -> korte tekst -> Plan een
+   gesprek -> projecten -> bewijs -> beeld met de afspraakkaart
+   die er half overheen valt. Blauwe Vibe-wig blijft het slotaccent.
+   ============================================================ */
+@media (max-width: 1199px){
+  .vh-final{ height: auto; padding: var(--m-sec-y) 0 calc(var(--m-sec-y) + 6px); display: flex; flex-direction: column }
+  .vh-final-wig, .vh-final-note{ display: none }
+  .vh-final-copy{ position: static; width: auto; padding: 0 var(--m-gutter); order: 1 }
+  .vh-final-vdl{ order: 2 }
+  .vh-final-foto{ order: 3 }
+  .vh-final-kaart{ order: 4 }
+  /* De knop "Plan een gesprek" staat 400 px hoger in dezelfde sectie en opent
+     dezelfde Calendly. De kaart houdt zijn geruststellende tekst, maar niet
+     nog een tweede knop naar dezelfde actie. */
+  .vh-final-kaart-link{ display: none }
+  .vh-final-blauw{ order: 5 }
+
+  .vh-final-eyebrow{ font-size: var(--m-eyebrow); letter-spacing: .14em }
+  .vh-final-kop{
+    margin-top: 14px;
+    font-size: clamp(32px, 8.6vw, 41px);      /* slotkop, net onder de hero */
+    line-height: 1.05;
+    letter-spacing: -.02em;
+  }
+  .vh-final-kop br{ display: none }
+  .vh-final-lead{ font-size: var(--m-lead); line-height: 1.55; margin-top: 15px; max-width: 34ch }
+  .vh-final-lead br{ display: none }
+  .vh-final-acties{ margin-top: 20px; gap: 10px; flex-direction: column; align-items: stretch }
+  .vh-final-cta, .vh-final-cta2{
+    width: 100%; height: var(--m-btn-h); padding: 0 20px;
+    font-size: 16px; border-radius: 10px; justify-content: space-between;
+  }
+  .vh-final-cta svg, .vh-final-cta2 svg{ width: 19px; height: 19px }
+
+  .vh-final-vdl{
+    position: static; width: auto;
+    margin: 26px var(--m-gutter) 0;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .vh-final-vd{ gap: 13px }
+  .vh-final-vd-ic{ width: 40px; height: 40px; border-radius: 10px }
+  .vh-final-vd-ic svg{ width: 20px; height: 20px }
+  .vh-final-vd-tx{ padding-top: 1px }
+  .vh-final-vd-tx b{ font-size: 15.5px; line-height: 20px }
+  .vh-final-vd-tx b + span{ font-size: 14px; line-height: 19px; margin-top: 3px }
+
+  .vh-final-foto{
+    position: relative; left: auto; top: auto; right: auto; bottom: auto;
+    width: auto; height: 204px;
+    margin: 24px var(--m-gutter) 0;
+    clip-path: none; border-radius: var(--m-radius-img); overflow: hidden;
+  }
+  .vh-final-foto img{
+    position: static; width: 100%; height: 100%;
+    /* horizon iets hoger: skyline en carportrijen komen beide in de zichtbare
+       band boven de afspraakkaart, minder leeg asfalt achter de kaart */
+    object-fit: cover; object-position: 76% 44%;
+  }
+  .vh-final-foto::after{
+    background: linear-gradient(196deg, rgba(8,32,60,.46) 0%, rgba(8,32,60,.24) 52%, rgba(8,32,60,.52) 100%);
+  }
+  /* blauwe slotwig hoort bij het beeld zelf, niet als los vlak */
+  .vh-final-blauw{ display: none }
+  .vh-final-foto::before{
+    content: '';
+    position: absolute;
+    right: 0; bottom: 0;
+    width: 44%; height: 58%;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(200deg, rgba(0,115,254,.92) 0%, rgba(0,60,150,.94) 100%);
+    z-index: 2;
+  }
+  .vh-final-kaart{
+    /* relatief i.p.v. statisch: de foto is vervangen inhoud en tekent zich
+       anders over de kaartachtergrond heen */
+    position: relative; left: auto; top: auto;
+    width: auto; height: auto;
+    margin: -34px var(--m-gutter) 0;
+    margin-left: calc(var(--m-gutter) + 14px);
+    padding: 18px 18px 20px; border-radius: var(--m-radius);
+    z-index: 3;
+  }
+  .vh-final-kaart-ic{ width: 44px; height: 44px }
+  .vh-final-kaart-ic svg{ width: 21px; height: 21px }
+  .vh-final-kaart b{ font-size: 18.5px; line-height: 24px; margin-top: 14px }
+  .vh-final-kaart b br{ display: none }
+  .vh-final-kaart p{ font-size: var(--m-body); line-height: 21px; margin-top: 10px }
+  .vh-final-kaart p br{ display: none }
+  .vh-final-kaart-link{ font-size: 15.5px; margin-top: 16px; min-height: 44px; align-items: center }
+  .vh-final-kaart-link svg{ width: 17px; height: 17px }
+}
+
+@media (min-width: 768px) and (max-width: 1199px){
+  .vh-final-kop{ font-size: clamp(42px, 5.6vw, 52px) }
+  .vh-final-acties{ flex-direction: row; align-items: center }
+  .vh-final-cta, .vh-final-cta2{ width: auto; min-width: 250px }
+  .vh-final-vdl{ grid-template-columns: repeat(3, 1fr); gap: 20px }
+  .vh-final-foto{ height: 340px }
+  .vh-final-kaart{ max-width: 430px }
+}

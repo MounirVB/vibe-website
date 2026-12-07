@@ -1,0 +1,490 @@
+/* ============================================================
+   Vibe Energy — Homepage SECTIE 6: SOCIAL PROOF + KLANTVERHAAL
+   Reconstructie van de goedgekeurde desktopreferentie.
+
+   SCHAAL — de referentie is 1774 x 887 px, exact het canvas van
+   sectie 1 en 2. Dus 1:1 met de site op 1774 px breed:
+   1 referentie-px = 100/1774 = 0,0563698cqw.
+   Controle: kop deel A meet 38 px kaphoogte in de referentie en
+   staat hier op 2,9875cqw = 53 px -> kaphoogte 38 px.
+
+   Eigen namespace .vh-proof-* — raakt sectie 1 t/m 5 niet aan.
+   ============================================================ */
+
+.vh-proof{
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 50cqw;                        /* 887 ref-px */
+  overflow: hidden;
+  background: #FAFCFE;
+  font-family: 'Urbanist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  --pf-blauw:var(--vibe-blauw);
+  --pf-navy:var(--vibe-navy);
+  --pf-body:  #54607A;
+  --pf-sub:   #7C88A2;
+  --pf-slate: #5F769E;
+  --pf-strip: #01234C;
+}
+/* ------------------------------------------------------------
+   DEEL A — logostrook   |   DEEL B — klantverhaal
+   ------------------------------------------------------------ */
+.vh-proof-a{
+  position: absolute; left: 0; right: 0; top: 0;
+  /* Was 17,7cqw met alle inhoud in de bovenste helft; de rechterhelft bleef
+     leeg. De band is nu één rij: kop links, organisaties rechts, en de
+     vrijgekomen hoogte gaat naar deel B. */
+  height: 13.6000cqw;
+  background: #FAFCFE;
+}
+.vh-proof-b{
+  position: absolute; left: 0; right: 0; top: 13.6000cqw; bottom: 0;
+  background: linear-gradient(112deg,
+    #EDF7FE 0%, #F2F9FE 26%, #ECF6FE 60%, #E3F1FE 100%);
+}
+/* zachte diagonale accentvorm rechts, achter de citaatkaart */
+.vh-proof-wig{
+  position: absolute;
+  right: 0;
+  top: 8.0000cqw;
+  width: 4.7914cqw;                     /* ref 85 */
+  height: 7.4972cqw;                    /* ref 133 */
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background: #B8DCFB;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   DEEL A — kop, link en logostrook
+   ------------------------------------------------------------ */
+.vh-proof-head{
+  position: absolute;
+  left: 4.3968cqw;                      /* ref 78 */
+  top: 3.3000cqw;
+  z-index: 2;
+}
+.vh-proof-eyebrow{
+  margin: 0;
+  font-size: .8681cqw;                  /* 15,4 px -> kaphoogte 11 */
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .133em;
+  color: var(--pf-blauw);
+}
+.vh-proof-kop{
+  margin: 1.0710cqw 0 0;
+  font-family: inherit;
+  font-size: 2.9875cqw;                 /* 53 px -> kaphoogte 38 */
+  line-height: 2.9312cqw;               /* regelafstand 52 ref-px */
+  font-weight: 700;
+  letter-spacing: -.012em;
+  color: var(--pf-navy);
+}
+.vh-proof-kop .vh-proof-accent{ color: var(--pf-blauw) }
+
+.vh-proof-alle{
+  position: absolute;
+  right: 4.2841cqw;
+  top: 9.2000cqw;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5220cqw;                       /* ref 27 */
+  font-size: 1.0429cqw;                 /* 18,5 px */
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pf-slate);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.vh-proof-alle:hover{ color: var(--pf-blauw) }
+.vh-proof-alle svg{ width: 1.5784cqw; height: 1.5784cqw; flex: none; display: block }
+
+.vh-proof-logos{
+  position: absolute;
+  left: auto;
+  right: 4.2841cqw;
+  top: 3.3000cqw;
+  min-height: 3.7204cqw;                /* ref 66 */
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 1.1274cqw;
+  z-index: 2;
+}
+.vh-proof-org{
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .2254cqw;
+  padding: .9583cqw 1.4655cqw;
+  border: 1px solid rgba(16,28,58,.12);
+  border-radius: .5637cqw;
+  background: #FFF;
+  text-decoration: none;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.vh-proof-org:hover{
+  border-color: rgba(0,115,254,.42);
+  box-shadow: 0 .68cqw 1.58cqw -.9cqw rgba(26,86,156,.30);
+  transform: translateY(-1px);
+}
+/* naam in onze eigen letter - nadrukkelijk GEEN nagebouwd logo */
+.vh-proof-org b{
+  font-size: 1.0147cqw;                 /* 18 px */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  color: #101C3A;
+}
+.vh-proof-org span{
+  font-size: .7891cqw;                  /* 14 px */
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #5B6B86;
+}
+
+/* ------------------------------------------------------------
+   DEEL B — verhaalkolom links
+   ------------------------------------------------------------ */
+.vh-proof-story{
+  position: absolute;
+  left: 4.3968cqw;                      /* ref 78 */
+  top: 4.2000cqw;                       /* deel B werd hoger */
+  width: 30.0000cqw;
+  z-index: 3;
+}
+.vh-proof-eyb2{
+  margin: 0;
+  font-size: 1.0147cqw;                 /* 18 px -> kaphoogte 13 */
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .101em;
+  color: var(--pf-blauw);
+}
+.vh-proof-kop2{
+  margin: 1.1274cqw 0 0;
+  font-family: inherit;
+  font-size: 2.6493cqw;                 /* 52 -> 47 px: duidelijk secundair aan de sectiekop */
+  line-height: 2.4804cqw;
+  font-weight: 700;
+  letter-spacing: -.014em;
+  color: var(--pf-navy);
+}
+.vh-proof-kop2 .vh-proof-accent{ color: var(--pf-blauw) }
+.vh-proof-lead{
+  margin: 1.2966cqw 0 0;
+  font-size: 1.1274cqw;                 /* 20 px */
+  line-height: 1.6347cqw;               /* regelafstand 29 ref-px */
+  font-weight: 400;
+  color: var(--pf-body);
+}
+.vh-proof-cta{
+  /* Stond in de flow van .vh-proof-story; daardoor viel de knop op mobiel
+     tussen de casetekst en het bewijs. Nu een eigen kind van deel B, op
+     desktop exact op de oude plek vastgezet (gemeten: 4,5078 / 21,2223cqw). */
+  position: absolute;
+  left: 4.5078cqw;
+  top: 21.2223cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  margin: 0;
+  width: 17.4746cqw;                    /* ref 310 */
+  height: 3.7768cqw;                    /* ref 67 */
+  padding: 0 1.1274cqw 0 .8455cqw;
+  border-radius: .5637cqw;
+  background: var(--pf-blauw);
+  color: #fff;
+  font-size: .9583cqw;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s ease;
+}
+.vh-proof-cta:hover{ background: #005FE0 }
+.vh-proof-cta svg{ width: 1.1838cqw; height: 1.1838cqw; flex: none; display: block }
+
+/* ------------------------------------------------------------
+   DEEL B — projectfoto met Vibe-diagonaal
+   ------------------------------------------------------------ */
+.vh-proof-foto{
+  position: absolute;
+  left: 30.8681cqw;                     /* ref 547,6 */
+  top: 2.6000cqw;
+  width: 41.3980cqw;                    /* ref 734,4 */
+  height: 31.4000cqw;                   /* meegegroeid met deel B */
+  clip-path: polygon(17.55% 0, 100% 0, 100% 100%, 0 100%);
+  overflow: hidden;
+  z-index: 1;
+}
+.vh-proof-foto img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 46%;
+  display: block;
+}
+
+/* ------------------------------------------------------------
+   DEEL B — citaatkaart
+   ------------------------------------------------------------ */
+.vh-proof-kaart{
+  position: absolute;
+  left: 69.8985cqw;                     /* ref 1240 */
+  top: 4.8000cqw;
+  width: 25.2537cqw;                    /* ref 448 */
+  height: 21.0823cqw;                   /* ref 374 */
+  box-sizing: border-box;
+  padding: 2.1430cqw 1.8047cqw 1.9739cqw 2.3685cqw;
+  border-radius: .9019cqw;
+  background: #FCFDFE;
+  box-shadow: 0 1.35cqw 2.70cqw -1.10cqw rgba(26,86,156,.22),
+              0 .28cqw .68cqw -0.34cqw rgba(26,86,156,.14);
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+.vh-proof-badge{
+  display: block;
+  font-size: .7328cqw;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--pf-blauw);
+}
+.vh-proof-quote{
+  display: block;
+  width: 2.1420cqw;                     /* ref 38 */
+  height: 1.5784cqw;                    /* ref 28 */
+  color: var(--pf-blauw);
+  flex: none;
+}
+.vh-proof-citaat{
+  margin: 1.0148cqw 0 0;
+  font-size: 1.1274cqw;                 /* 20 px */
+  line-height: 1.4938cqw;               /* regelafstand 26,5 ref-px */
+  font-weight: 400;
+  color: #16243F;
+}
+.vh-proof-cijfers{
+  margin: auto 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .9019cqw 1.1274cqw;
+}
+.vh-proof-cijfers dt{
+  font-size: 1.1838cqw;                 /* 21 px */
+  font-weight: 700;
+  line-height: 1.15;
+  color: #0073FE;
+}
+.vh-proof-cijfers dd{
+  margin: .1691cqw 0 0;
+  font-size: .7891cqw;                  /* 14 px */
+  line-height: 1.25;
+  color: var(--pf-sub);
+}
+
+/* ------------------------------------------------------------
+   DEEL B — uitgelicht project (donkere strook)
+   ------------------------------------------------------------ */
+.vh-proof-strip{
+  position: absolute;
+  left: 35.6257cqw;                     /* ref 632 */
+  top: 25.2000cqw;
+  width: 35.4566cqw;                    /* ref 629 */
+  height: 6.9899cqw;                    /* ref 124 */
+  box-sizing: border-box;
+  padding: .9583cqw 1.2402cqw .9583cqw 1.0147cqw;
+  border-radius: 1.1274cqw;
+  background: var(--pf-strip);
+  display: flex;
+  align-items: center;
+  gap: 1.1274cqw;
+  text-decoration: none;
+  z-index: 3;
+  transition: background .2s ease;
+}
+.vh-proof-strip:hover{ background: #042B5C }
+.vh-proof-strip-fig{
+  flex: none;
+  width: 5.5242cqw;                     /* ref 98 */
+  height: 5.1297cqw;                    /* ref 91 */
+  border-radius: .5637cqw;
+  overflow: hidden;
+}
+.vh-proof-strip-fig img{ width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; display: block }
+.vh-proof-strip-tx{ flex: 1; min-width: 0 }
+.vh-proof-strip-eyb{
+  display: block;
+  font-size: .6313cqw;                  /* 11,2 px */
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .22em;
+  color: #0097FE;
+}
+.vh-proof-strip-tx b{
+  display: block;
+  margin-top: .6765cqw;
+  font-size: 1.2402cqw;                 /* 22 px */
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.vh-proof-strip-tx span.spec{
+  display: block;
+  margin-top: .5637cqw;
+  font-size: .8455cqw;                  /* 15 px */
+  line-height: 1;
+  font-weight: 400;
+  color: #C3D2E6;
+}
+.vh-proof-strip-cta{
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1838cqw;
+  font-size: .9019cqw;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+}
+.vh-proof-strip-cta span{ text-decoration: underline; text-underline-offset: .2255cqw }
+.vh-proof-strip-cta svg{ width: 1.1838cqw; height: 1.1838cqw; display: block }
+
+/* ------------------------------------------------------------
+   DEEL B — bladerknoppen
+   ------------------------------------------------------------ */
+
+/* ============================================================
+   TIJDELIJKE MOBIELE VANGRAIL — geen mobiel ontwerp, alleen
+   voorkomen dat kleine schermen overlopen.
+   ============================================================ */
+/* ============================================================
+   MOBIEL / TABLET — sectie 6 (fase 14)
+   Klantnamen -> kop -> projectbeeld -> resultaatkaart -> strook.
+   Geen carrousel (er is één onderbouwd verhaal), geen lege slots.
+   ============================================================ */
+@media (max-width: 1199px){
+  .vh-proof{ height: auto; display: flex; flex-direction: column }
+  .vh-proof-a{ position: static; height: auto; padding: var(--m-sec-y) var(--m-gutter) 0 }
+  .vh-proof-b{
+    position: static;
+    padding: 26px var(--m-gutter) var(--m-sec-y);
+    display: flex;
+    flex-direction: column;
+  }
+  /* volgorde: verhaal -> foto -> cijfers -> projectlink -> één afsluitende actie */
+  .vh-proof-story{ order: 1 }
+  .vh-proof-foto { order: 2 }
+  .vh-proof-kaart{ order: 3 }
+  .vh-proof-strip{ order: 4 }
+  .vh-proof-cta  { position: static; order: 5 }
+  .vh-proof-wig{ display: none }
+
+  .vh-proof-head{ position: static }
+  .vh-proof-eyebrow{ font-size: var(--m-eyebrow); letter-spacing: .14em }
+  .vh-proof-kop{ font-size: var(--m-h2); line-height: 1.08; margin-top: 14px; letter-spacing: -.018em }
+  .vh-proof-kop br{ display: none }
+  /* Deze sectie had op mobiel drie projectacties onder elkaar: deze tekstlink,
+     de knop "Bekijk alle projecten" en de projectstrook. De tekstlink vervalt;
+     de knop staat onderaan als afsluiting van het verhaal. */
+  .vh-proof-alle{ display: none }
+  /* twee geverifieerde klantnamen als compacte rij, geen lege logostrook */
+  .vh-proof-logos{
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 18px;
+    min-height: 0;
+  }
+  .vh-proof-org{
+    gap: 3px;
+    padding: 12px 13px;
+    border-radius: 12px;
+  }
+  .vh-proof-org b{ font-size: 14.5px }
+  .vh-proof-org span{ font-size: 12px; white-space: normal }
+
+  .vh-proof-story{ position: static; width: auto }
+  .vh-proof-eyb2{ font-size: var(--m-eyebrow); letter-spacing: .14em }
+  .vh-proof-kop2{ font-size: 25px; line-height: 1.14; margin-top: 12px }
+  .vh-proof-kop2 br{ display: none }
+  .vh-proof-lead{ font-size: var(--m-body); line-height: 23px; margin-top: 14px; max-width: 38ch }
+  .vh-proof-lead br{ display: none }
+  .vh-proof-cta{
+    box-sizing: border-box;
+    width: 100%; height: var(--m-btn-h); margin: 20px 0 0; padding: 0 20px;
+    font-size: 16px; border-radius: 10px; justify-content: space-between;
+  }
+  .vh-proof-cta svg{ width: 19px; height: 19px }
+
+  .vh-proof-foto{
+    position: static; width: auto; height: 220px; margin-top: 26px;
+    clip-path: none; border-radius: var(--m-radius-img); overflow: hidden;
+  }
+  .vh-proof-kaart{
+    /* relatief, niet statisch: de foto is vervangen inhoud en werd anders
+       over de kaartachtergrond heen getekend, waardoor de badge op de foto
+       belandde in plaats van op de witte kaart */
+    position: relative; z-index: 2;
+    left: auto; top: auto;
+    width: auto; height: auto;
+    margin-top: -28px; margin-left: 16px;
+    padding: 20px; border-radius: var(--m-radius);
+  }
+  .vh-proof-quote{ display: none }
+  .vh-proof-badge{ font-size: 10.5px; letter-spacing: .16em }
+  .vh-proof-citaat{ font-size: var(--m-body); line-height: 23px; margin-top: 12px }
+  .vh-proof-citaat br{ display: none }
+  .vh-proof-cijfers{
+    margin-top: 16px;
+    gap: 12px 14px;
+  }
+  .vh-proof-cijfers dt{ font-size: 19px }
+  .vh-proof-cijfers dd{ font-size: 12.5px; margin-top: 2px }
+
+  .vh-proof-strip{
+    position: static; width: auto; height: auto; margin-top: 18px;
+    padding: 14px; gap: 14px; border-radius: var(--m-radius); flex-wrap: wrap;
+  }
+  .vh-proof-strip-fig{ width: 74px; height: 68px; border-radius: 10px }
+  .vh-proof-strip-eyb{ font-size: 10px }
+  .vh-proof-strip-tx b{ font-size: 18px; margin-top: 8px }
+  .vh-proof-strip-tx span.spec{ font-size: 13.5px; margin-top: 8px }
+  .vh-proof-strip-cta{ font-size: 14.5px; gap: 10px; width: 100%; justify-content: flex-end; min-height: 32px }
+  .vh-proof-strip-cta svg{ width: 16px; height: 16px }
+}
+
+@media (min-width: 768px) and (max-width: 1199px){
+  .vh-proof-foto{ height: 320px }
+  .vh-proof-kaart{ max-width: 460px; margin-left: 24px }
+  .vh-proof-cta{ width: auto; min-width: 280px }
+  .vh-proof-lead{ max-width: 52ch }
+  /* tablet: bewijs naast beeld in plaats van eronder, zoals op desktop */
+  .vh-proof-b{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 22px;
+    align-items: start;
+  }
+  .vh-proof-story{ grid-column: 1 / -1 }
+  .vh-proof-foto { grid-column: 1; margin-top: 24px; height: 300px }
+  .vh-proof-kaart{ grid-column: 2; margin: 24px 0 0; max-width: none }
+  .vh-proof-strip{ grid-column: 1 / -1 }
+  .vh-proof-cta  { width: auto; min-width: 280px }
+  /* op desktop staan de kaarten rechts naast de kop; vanaf tablet staan ze
+     eronder en horen ze links uit te lijnen met de kop */
+  .vh-proof-logos{ grid-template-columns: repeat(2, minmax(0, 300px)); gap: 14px; justify-content: start }
+  .vh-proof-org{ padding: 14px 16px }
+}

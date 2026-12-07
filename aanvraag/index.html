@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energierapportage aanvragen — Vibe Energy</title>
+<meta name="description" content="Vraag een energierapportage aan voor uw pand of gebied. Opgemaakt uit openbare registers, zonder dat u verbruiksgegevens hoeft aan te leveren.">
+<meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="/vibe/tokens.css">
+<link rel="stylesheet" href="/vibe/vibe.css">
+<link rel="stylesheet" href="/aanvraag/aanvraag.css">
+</head>
+<body>
+
+<main class="aa" id="aa">
+
+  <!-- ============================================ voortgang -->
+  <nav class="aa-stappen" aria-label="Voortgang">
+    <ol>
+      <li data-stap="locatie" class="is-nu"><span class="aa-stapnr">1</span><span class="aa-staplabel">Locatie</span></li>
+      <li data-stap="object"><span class="aa-stapnr">2</span><span class="aa-staplabel">Uw pand</span></li>
+      <li data-stap="contact"><span class="aa-stapnr">3</span><span class="aa-staplabel">Contact</span></li>
+      <li data-stap="klaar"><span class="aa-stapnr">4</span><span class="aa-staplabel">Rapportage</span></li>
+    </ol>
+  </nav>
+
+  <!-- ============================================ 1 · locatie -->
+  <section class="aa-stap is-nu" data-stap="locatie">
+    <h1>Waarover wilt u een rapportage?</h1>
+    <p class="aa-lead">Wij maken hem op uit openbare registers. <strong>U hoeft geen kwartierdata,
+    aansluitwaarde of jaarverbruik aan te leveren</strong> — die vragen wij pas als er iets te
+    rekenen valt.</p>
+
+    <div class="aa-keuze" role="radiogroup" aria-label="Soort rapportage">
+      <button type="button" class="aa-kaart is-gekozen" data-soort="pand" role="radio" aria-checked="true">
+        <strong>Een pand of woning</strong>
+        <span>U weet het adres. Wij kijken naar het gebouw, het dak en de netbeheerder.</span>
+      </button>
+      <button type="button" class="aa-kaart" data-soort="gebied" role="radio" aria-checked="false">
+        <strong>Een gebied</strong>
+        <span>Een gemeente of bedrijventerrein. Voor wie over meer dan één pand gaat.</span>
+      </button>
+    </div>
+
+    <div class="aa-veld" data-voor="pand">
+      <label for="adres">Adres</label>
+      <input id="adres" name="adres" type="text" autocomplete="street-address"
+             placeholder="Utrechtseweg 310, Arnhem" enterkeyhint="search">
+      <p class="aa-hint">Straat, huisnummer en plaats. De postcode mag ook.</p>
+    </div>
+
+    <div class="aa-veld is-verborgen" data-voor="gebied">
+      <label for="gemeente">Gemeente</label>
+      <input id="gemeente" name="gemeente" type="text" autocomplete="address-level2"
+             placeholder="Arnhem" enterkeyhint="search">
+    </div>
+
+    <div class="aa-melding" id="locatie-melding" role="status" aria-live="polite"></div>
+
+    <div class="aa-knoppen">
+      <button type="button" class="ve-btn ve-btn--primair" id="zoek">Zoek mijn locatie</button>
+    </div>
+  </section>
+
+  <!-- ============================================ 1b · kandidaten -->
+  <section class="aa-stap" data-stap="kandidaten">
+    <h1>Welk adres bedoelt u?</h1>
+    <p class="aa-lead" id="kandidaten-reden">Er passen meerdere adressen bij uw vraag. Wij kiezen er
+    geen voor u — dan zou de rapportage over het verkeerde pand kunnen gaan.</p>
+    <ul class="aa-kandidaten" id="kandidaten" role="listbox" aria-label="Gevonden adressen"></ul>
+    <div class="aa-knoppen">
+      <button type="button" class="ve-btn" id="kandidaten-terug">Ander adres invullen</button>
+    </div>
+  </section>
+
+  <!-- ============================================ 2 · object en rol -->
+  <section class="aa-stap" data-stap="object">
+    <h1>Over welk soort vastgoed gaat het?</h1>
+    <p class="aa-lead" id="object-adres"></p>
+
+    <div class="aa-veld">
+      <label for="vastgoedtype">Vastgoedtype</label>
+      <select id="vastgoedtype" name="vastgoedtype"></select>
+      <p class="aa-hint" id="type-hint"></p>
+    </div>
+
+    <!-- ====================================================================
+         HET TERREINVELD — §64, de reis die geen veld had
+
+         De browseracceptatie van §64 noemt de BEDRIJVENTERREINRAPPORTAGE als
+         eigen reis. Die reis was tot 5 december 2026 niet te lopen, om precies
+         één reden: dit formulier kende geen veld om een terrein aan te duiden.
+         Wie op /sectoren/bedrijventerreinen op de knop drukte, kwam hier met
+         `type=bedrijventerrein` in de URL, koos dat type in de lijst hierboven
+         en kon daarna alleen een GEMEENTE hebben ingetypt. Het terrein zelf
+         bestond nergens in de keten; gemeten op een lead van 5 december 2026
+         stond er geen veld `bedrijventerrein` in.
+
+         WAT ER WEL EN NIET WORDT BELOOFD, en dat staat er met opzet letterlijk
+         onder. `bedrijventerrein` is in scripts/rapport/contracten.mjs een
+         vastgoedtype met `entiteit: 'gebied'`: de rapportage wordt opgemaakt
+         over de GEMEENTE. Het terreinregister waarschuwt zelf dat een
+         gemeentegetal geen terreingetal is — gemiddeld een factor elf mis. Dit
+         veld voegt dus geen rekenlaag toe en doet ook niet alsof: het noteert
+         WELK terrein u bedoelt, zodat de opvolging daarover gaat. Een veld dat
+         meer zou suggereren, zou een belofte zijn.
+         ==================================================================== -->
+    <div class="aa-veld is-verborgen" id="terreinveld">
+      <label for="bedrijventerrein">Welk bedrijventerrein? <span class="aa-optioneel">optioneel</span></label>
+      <input id="bedrijventerrein" name="bedrijventerrein" type="text" maxlength="120"
+             autocomplete="off" placeholder="Kleefse Waard">
+      <p class="aa-hint">De rapportage wordt opgemaakt over de hele gemeente. Over een
+      afzonderlijk terrein rekenen wij niet — een gemeentegetal is geen terreingetal. De naam
+      van het terrein gaat wel mee, zodat het gesprek daarna daarover gaat.</p>
+    </div>
+
+    <!-- ====================================================================
+         DE OBJECTLIJST — §29, de laatste schakel van /vastgoedportefeuille
+
+         GEMETEN GEBREK, 5 december 2026. /vastgoedportefeuille leverde een
+         gekwalificeerde lead met volledige attributie en een werkende
+         ondertekende aanleverroute, maar nooit een portefeuillescan als
+         DOCUMENT. De oorzaak lag niet in de motor: `scripts/rapport/engine.mjs`
+         leest `portefeuille_csv` (stap 1c) en `scripts/rapport/cli.mjs` maakt
+         er al een rapport mee. Deze reis had alleen geen veld om de lijst in
+         te doen, en daarom eindigde elke publieke portefeuilleaanvraag op
+         ONVOLDOENDE_DATA met de reden "vraagt een objectlijst".
+
+         HET VELD IS OPTIONEEL EN BLIJFT DAT. Wie niets aanlevert, krijgt exact
+         wat hij nu krijgt: de vastgelegde vraag plus de ondertekende
+         aanleverroute. /vastgoedportefeuille belooft dat ook letterlijk in zijn
+         eigen vragenlijst ("u hoeft de lijst dus niet klaar te hebben voordat u
+         op de knop drukt"), en die belofte blijft waar.
+
+         DE INHOUD GAAT MEE, NOOIT EEN PAD. Het bestand wordt in de BROWSER
+         gelezen en als tekst meegestuurd. `portefeuille_bestand`, `pad` en
+         `bestand` staan in VERBODEN_AANVRAAGVELDEN: een aanvraag waarvan de
+         server een bestandsnaam leest, is een willekeurige bestandslezing met
+         een formulier ervoor.
+         ==================================================================== -->
+    <div class="aa-veld is-verborgen" id="portefeuilleveld">
+      <label for="portefeuille-bestand">Uw objectlijst <span class="aa-optioneel">optioneel</span></label>
+      <input id="portefeuille-bestand" name="portefeuille-bestand" type="file"
+             accept=".csv,text/csv,text/plain">
+      <p class="aa-hint">Eén regel per object, met in elk geval het adres. Een CSV uit uw eigen
+      systeem is genoeg; kolommen die wij niet kennen laten wij staan. U kunt de lijst ook
+      hieronder plakken.</p>
+      <label for="portefeuille-csv">of plak de lijst <span class="aa-optioneel">in plaats van een bestand</span></label>
+      <textarea id="portefeuille-csv" name="portefeuille-csv" rows="4"
+                placeholder="straat;huisnummer;postcode;plaats;type"></textarea>
+      <p class="aa-hint" id="portefeuille-stand" role="status"></p>
+      <p class="aa-hint">Zonder lijst maken wij geen rapportage over de gemeente met uw naam
+      erop — dat zou een verwisseling zijn. U krijgt dan de vraag terug, met een beveiligde
+      verwijzing waarmee u de lijst later kunt aanleveren.</p>
+    </div>
+
+    <div class="aa-veld">
+      <label for="rol">In welke rol vraagt u dit aan?</label>
+      <select id="rol" name="rol">
+        <option value="">— kiest u een rol —</option>
+      </select>
+      <p class="aa-hint">Uw rol bepaalt waar de rapportage de nadruk op legt. Een VvE-bestuurder
+      krijgt andere vervolgstappen dan een huurder.</p>
+    </div>
+
+    <div class="aa-veld">
+      <label for="doelstelling">Waar gaat het u om? <span class="aa-optioneel">optioneel</span></label>
+      <textarea id="doelstelling" name="doelstelling" rows="3"
+                placeholder="Bijvoorbeeld: wij willen het wagenpark elektrificeren maar krijgen geen extra aansluitvermogen."></textarea>
+    </div>
+
+    <div class="aa-knoppen">
+      <button type="button" class="ve-btn" data-terug="locatie">Terug</button>
+      <button type="button" class="ve-btn ve-btn--primair" id="naar-contact">Verder</button>
+    </div>
+  </section>
+
+  <!-- ============================================ 3 · contact -->
+  <!-- ====================================================== 3 · kwalificatie
+       OPTIONEEL EN OVERSLAANBAAR. De vragen komen van de server, zodat er
+       één lijst bestaat; staat de route niet, dan verschijnt deze stap
+       helemaal niet en gaat 'Verder' rechtstreeks naar contact.
+
+       De knop 'Overslaan' staat VOOR 'Verder' en is net zo zichtbaar. Een
+       overslaanknop die je moet zoeken, is geen overslaanknop. -->
+  <section class="aa-stap" data-stap="kwalificatie">
+    <h2 class="aa-kop" id="kwal-kop">Een paar korte vragen — u mag ze overslaan</h2>
+    <p class="aa-lead">Deze antwoorden hoeven wij niet te hebben. Zij maken de rapportage wel
+      scherper: wat u hier bevestigt, hoeven wij niet als aanname te noteren. Elke vraag
+      mag onbeantwoord blijven.</p>
+
+    <div class="aa-kwal" id="kwal-vragen"></div>
+
+    <div class="aa-acties">
+      <button type="button" class="ve-btn" data-terug="object">Terug</button>
+      <button type="button" class="ve-btn" id="kwal-overslaan">Overslaan</button>
+      <button type="button" class="ve-btn ve-btn--primair" id="kwal-verder">Verder</button>
+    </div>
+  </section>
+
+  <section class="aa-stap" data-stap="contact">
+    <h1>Waar mogen wij de rapportage naartoe sturen?</h1>
+    <p class="aa-lead">U krijgt een link die zeven dagen werkt. Wij sturen de rapportage niet als
+    bijlage: een PDF met het adres van een pand blijft jaren in een mailbox staan.</p>
+
+    <form id="contactformulier" novalidate>
+      <div class="aa-rij">
+        <div class="aa-veld">
+          <label for="naam">Uw naam <span aria-hidden="true">*</span></label>
+          <input id="naam" name="naam" type="text" autocomplete="name" required>
+        </div>
+        <div class="aa-veld">
+          <label for="organisatie">Organisatie <span class="aa-optioneel">optioneel</span></label>
+          <input id="organisatie" name="organisatie" type="text" autocomplete="organization">
+        </div>
+      </div>
+      <div class="aa-rij">
+        <div class="aa-veld">
+          <label for="email">E-mailadres <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required inputmode="email">
+        </div>
+        <div class="aa-veld">
+          <label for="telefoon">Telefoon <span class="aa-optioneel">optioneel</span></label>
+          <input id="telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel">
+        </div>
+      </div>
+
+      <!-- honeypot: verborgen voor mensen, zichtbaar voor bots -->
+      <div class="aa-honing" aria-hidden="true">
+        <label for="website">Laat dit veld leeg</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="aa-melding" id="contact-melding" role="status" aria-live="polite"></div>
+
+      <div class="aa-knoppen">
+        <button type="button" class="ve-btn" data-terug="object">Terug</button>
+        <button type="submit" class="ve-btn ve-btn--primair" id="verstuur">Vraag de rapportage aan</button>
+      </div>
+      <p class="aa-klein">Wij gebruiken uw gegevens om deze rapportage te maken en op te volgen.
+      De rapportage zelf vervalt na zeven dagen.</p>
+    </form>
+  </section>
+
+  <!-- ============================================ 4 · status -->
+  <section class="aa-stap" data-stap="klaar">
+    <div id="status-bezig">
+      <h1>Wij maken uw rapportage</h1>
+      <p class="aa-lead">Dit duurt meestal een paar seconden. Wij halen uw pand op bij de
+      Basisregistratie, kijken naar het dak en zoeken uit wie uw netbeheerder is.</p>
+      <div class="aa-voortgang" role="status" aria-live="polite">
+        <div class="aa-balk"><span></span></div>
+        <p id="status-tekst">Bezig…</p>
+      </div>
+    </div>
+
+    <div id="status-klaar" class="is-verborgen">
+      <h1>Uw rapportage is klaar</h1>
+      <p class="aa-lead" id="klaar-titel"></p>
+      <div class="aa-knoppen">
+        <a class="ve-btn ve-btn--primair" id="open-pdf" href="#" target="_blank" rel="noopener">Open uw rapportage</a>
+      </div>
+      <p class="aa-klein" id="klaar-vervalt"></p>
+
+      <div class="aa-vervolg">
+        <h2>Wat u hierna kunt doen</h2>
+        <!-- ================================================================
+             DE TWEEDE PUNT VOLGT DE SOORT RAPPORTAGE — §15
+
+             "Een opname op locatie. Dakconstructie, obstakels, schaduw en de
+             meterkast" is de vervolgstap van een PAND. Bij een
+             gebiedsrapportage over een bedrijventerrein of een energy hub is
+             er geen dak en geen meterkast; de vervolgstap is dan de
+             COLLECTIEVE technische analyse, en die vraagt iets anders: wie er
+             meedoen, wat de gezamenlijke piek is en of er een
+             groepstransportovereenkomst ligt. `zetVervolgtaal()` in
+             aanvraag.js zet de juiste tekst; de pandtekst staat hier als
+             uitgangspunt omdat dat de meest voorkomende reis is.
+             ================================================================ -->
+        <ul>
+          <li><strong>Doorsturen.</strong> <span id="vervolg-delen">De rapportage is bedoeld om
+            intern te delen — met uw directie, uw VvE of uw vastgoedbeheerder.</span></li>
+          <li><strong id="vervolg-stap-kop">Een opname op locatie.</strong>
+            <span id="vervolg-stap">Dakconstructie, obstakels, schaduw en de meterkast zijn op
+            afstand niet vast te stellen. Die opname is kosteloos.</span></li>
+        </ul>
+        <p>Bellen kan ook: <a href="tel:+31850600489"><strong>+31 85 060 0489</strong></a>.</p>
+      </div>
+    </div>
+
+    <div id="status-leeg" class="is-verborgen">
+      <h1>Wij kunnen hier geen rapportage van maken</h1>
+      <p class="aa-lead" id="leeg-reden"></p>
+      <p>Een rapportage die niets zegt, is geen rapportage. Wij sturen daarom liever niets dan een
+      document met lege velden. Belt u gerust: <a href="tel:+31850600489"><strong>+31 85 060 0489</strong></a>.</p>
+      <div class="aa-knoppen">
+        <button type="button" class="ve-btn" data-terug="locatie">Een ander adres proberen</button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         DE OVERGANG NAAR HET VOLGENDE NIVEAU — §15 en §9
+
+         §15: "Ondersteun de overgang van gebiedsverkenning naar collectieve
+         technische analyse en businesscase."
+
+         WAT HIER STAAT, KOMT VOLLEDIG VAN DE SERVER. `GET /r/:id/gegeven`
+         (ondertekend; het pad komt als `vervolg` uit het statusantwoord) levert
+         het haalbare niveau, de voortgang en de lijst gegevens die het volgende
+         niveau nog nodig heeft — met per gegeven de REDEN en wat het ontsluit.
+         Deze pagina draagt dus geen tweede lijst: zou zij die wel dragen, dan
+         zou zij een collectief om individuele pandgegevens vragen zodra de
+         server-side set verandert, en dat is precies het gat van §15.
+
+         HET IS EEN LEESBLOK EN GEEN TWEEDE FORMULIER. De aanlevering zelf gaat
+         via `POST /r/:id/gegeven` en via de documentenupload hieronder; wat hier
+         ontbrak was dat een aanvrager KON WETEN wat de vervolgstap vraagt. Een
+         route die alleen uit de broncode te kennen is, heeft nul gebruikers.
+         ====================================================================== -->
+    <div class="aa-vervolgniveau is-verborgen" id="vervolgblok">
+      <h2 id="vervolg-niveau-kop">De vervolgstap</h2>
+      <p class="aa-lead" id="vervolg-niveau"></p>
+      <p class="aa-hint" id="vervolg-voortgang"></p>
+      <ul class="aa-vervolglijst" id="vervolg-lijst"></ul>
+      <p class="aa-klein" id="vervolg-slot"></p>
+    </div>
+
+    <!-- ======================================================================
+         DE GEGEVENSUPLOAD — §64, en een belofte die geen knop had
+
+         Bij "Wat u hierna kunt doen" stond "Een jaarnota aanleveren" als tekst
+         in een lijstje, en er was geen enkele manier om dat te doen. De route
+         bestaat (`POST /r/:id/upload`, §46) en het publieke statusantwoord
+         noemt hem zelf in het veld `documenten` — met de toelichting dat elke
+         browser hem kan bedienen. Alleen: geen enkele pagina deed dat. §64
+         noemt gegevensupload als eigen reis, en die reis had geen oppervlak.
+
+         DIT BLOK STAAT NAAST BEIDE UITKOMSTEN en niet binnen `#status-klaar`.
+         `MAG_AANLEVEREN` in api/rapport/index.js is `{GEREED,
+         ONVOLDOENDE_DATA}`: de server biedt het documentenpad óók aan wanneer
+         er te weinig gegevens waren. Juist dán is aanleveren het punt — "zonder
+         verbruik is er geen terugverdientijd" is precies de reden waarom een
+         rapportage leeg blijft. Stond dit blok in `#status-klaar`, dan was de
+         knop onzichtbaar in het enige geval waarin hij het meest doet.
+
+         GEEN MULTIPART, want de route neemt het bestand als RUW lichaam aan
+         met zijn inhoudssoort in de kopregel. Zie api/rapport/index.js voor de
+         grond daarachter: één tekstontleder minder op het aanvaloppervlak.
+
+         DE GRENZEN KOMEN VAN DE SERVER, niet uit deze pagina. Zou hier een
+         tweede lijst met toegestane soorten staan, dan zou zij achter de route
+         aan gaan lopen en zou de bezoeker een weigering krijgen voor iets wat
+         de pagina net toestond. -->
+    <div class="aa-upload is-verborgen" id="uploadblok">
+      <h2>Een document aanleveren</h2>
+      <p class="aa-lead" id="upload-waarvoor">Heeft u een jaarnota, kwartierdata of een
+      installatieschema? Dan kunnen wij de eerste doorrekening maken. Zonder verbruik is er
+      geen terugverdientijd.</p>
+      <div class="aa-veld">
+        <label for="upload-bestand">Uw document</label>
+        <input id="upload-bestand" type="file">
+        <p class="aa-hint" id="upload-grenzen"></p>
+      </div>
+      <div class="aa-melding" id="upload-melding" role="status" aria-live="polite"></div>
+      <div class="aa-knoppen">
+        <button type="button" class="ve-btn ve-btn--primair" id="upload-verstuur">Stuur dit document mee</button>
+      </div>
+      <ul class="aa-uploads" id="upload-lijst"></ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- =====================================================================
+     DE ENE CONFIGURATIE VAN DE PUBLIEKE API — §11
+
+     Hier staat, per hostnaam waarop deze pagina wordt geserveerd, waar de
+     publieke API staat. Dit is de ENIGE plek; `aanvraag.js` verzint niets en
+     heeft geen terugval. Het blok is DATA (`type="application/json"`) en
+     wordt niet uitgevoerd, dus er kan geen logica in sluipen.
+
+     TWEE GELDIGE WAARDEN, en een derde bestaat niet:
+       "zelfde-origin"            de API komt via een reverse proxy op DEZELFDE
+                                  origin uit als deze pagina (variant 1 uit
+                                  docs/RELEASE-VOORWAARDEN.md V9). Geen CORS.
+       "https://<host>"           een eigen API-origin (variant 2). Vraagt CORS
+                                  op de API voor de origin van deze pagina;
+                                  `api/server.js` laat www en de apex al toe.
+                                  Een ORIGIN, dus zonder pad: het pad
+                                  /api/public/site zet de pagina er zelf achter.
+
+     EEN LEGE WAARDE, `null` OF EEN ONBEKENDE HOST IS GEEN KEUZE. De pagina
+     weigert dan te starten en zegt dat het een inrichtingsfout is. Zij zegt
+     NOOIT dat het adres van de bezoeker niet bestaat — dat was het gemeten
+     defect: de lege terugval stuurde elk verzoek naar de statische host, die
+     404 met text/html gaf, en de voorkant las dat als "geen treffer".
+
+     www.vibeenergy.nl STAAT HIER OP `null` EN DAT IS MET OPZET. Welke van de
+     twee varianten productie wordt, is een hostingbesluit en staat in
+     docs/RELEASE-VOORWAARDEN.md V9 aan de directie. Zolang hier `null` staat
+     faalt `node scripts/release/apipoort.mjs` met de reden erbij, en krijgt
+     een bezoeker op die host een technische melding in plaats van een onware
+     uitspraak over zijn adres.
+
+     STAGING ONTBREEKT: er is in deze repository geen staging-origin voor de
+     publieke site aangetroffen. Komt die er, dan is het één regel hieronder.
+     ===================================================================== -->
+<script id="vibe-api-configuratie" type="application/json">
+{
+  "localhost": "zelfde-origin",
+  "127.0.0.1": "zelfde-origin",
+  "[::1]": "zelfde-origin",
+  "www.vibeenergy.nl": null
+}
+</script>
+<script src="/aanvraag/aanvraag.js"></script>
+</body>
+</html>
