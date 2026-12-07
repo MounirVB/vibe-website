@@ -61,6 +61,25 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
 import { OPDRACHTEN, lijstUitParagraaf } from './lib/opdrachtlijsten.mjs';
+/* ============================================================================
+   DE GRENDEL WORDT GEMETEN EN NIET GELOOFD
+   ----------------------------------------------------------------------------
+   Hier stond per post een handgezette `is_testconfiguratie: true`. Dat is een
+   BEWERING over andermans code, en een poort die haar eigen bewering naleest
+   meet niets — dezelfde val als een vlagnaam in een opmerking, die in deze
+   repository twaalf keer de oorzaak is geweest. Zodra iemand de terugval in
+   `api/adapters/crm.js` zou wegnemen, bleef deze poort rood; zodra iemand de
+   GRENDEL zou wegnemen, bleef zij groen zodra het vinkje was omgezet. Beide
+   kanten fout.
+
+   DAAROM VRAAGT DEZE POORT HET DE GRENDEL ZELF. `terugvalAfgedekt()` bouwt een
+   verklaarde productieomgeving waarin alles goed staat, haalt dan precies één
+   variabele weg, en kijkt of `keurAanvraagroute()` de route sluit ÉN die
+   variabele bij naam noemt. Haal de grendel weg en deze meting wordt onwaar,
+   en dan komt de bevinding terug. Dat is het verschil tussen een sonde en een
+   vinkje.
+   ========================================================================== */
+import { keurAanvraagroute } from '../../api/rapport/productiegrendel.js';
 
 const DIT_BESTAND = fileURLToPath(import.meta.url);
 export const WORTEL = resolve(dirname(DIT_BESTAND), '..', '..');
@@ -321,6 +340,30 @@ export const CONFIGURATIE = Object.freeze({
     variabelen: [
       V('APP_ORIGIN', 'url', 'de herkomst die de API in CORS toelaat; staat gezet'),
       V('PUBLIEKE_BASIS', 'url', 'de basis-URL in page_url en in de rapportagelink', { voorstel: 'https://www.vibeenergy.nl' }),
+      /* ====================================================================
+         DE OMGEVINGSVERKLARING, EN WAAROM ZIJ VERPLICHT IS
+         --------------------------------------------------------------------
+         `api/rapport/productiegrendel.js` sluit de aanvraagroute zodra deze
+         variabele `productie` zegt en CRM_MODUS, MAIL_MODUS of RAPPORT_OPSLAG
+         ontbreekt. Maar een grendel die op een VERKLARING afgaat, hangt aan
+         die verklaring: een uitrol die zowel `VIBE_OMGEVING` als `CRM_MODUS`
+         vergeet, komt er langs. De grendel kan dat zelf niet dichtzetten —
+         een dichte standaard zou veertien bestaande harnassen buiten dit
+         pakket rood maken, en dat staat in de kop van dat bestand uitgelegd.
+
+         DAAROM SLUIT DEZE POORT DIE HELFT. Zij draait vóór activering en
+         meldt NIET GEREED zolang de verklaring ontbreekt, en zij benoemt haar
+         exact (§23: "ontbrekende waarden moeten exact worden benoemd"). De
+         grendel en dit register sluiten samen; één van de twee alleen is niet
+         genoeg. Verdwijnt deze regel, dan valt die helft weg. */
+      {
+        naam: 'VIBE_OMGEVING', soort: 'merk', verplicht: true,
+        waarvoor: 'de omgeving waarin de acquisitiemotor WEET dat zij draait; zonder haar kan geen '
+          + 'enkele productiegrendel onderscheiden of een ontbrekende CRM_MODUS een fout is of '
+          + 'een ontwikkeldraai',
+        toegestaan: ['productie'],
+        voorstel: 'productie',
+      },
     ],
     terugval: {
       variabele: 'PUBLIEKE_BASIS',
@@ -1019,9 +1062,82 @@ export async function blokkadestand({ pad = VLAGGENREGISTER, wortel = WORTEL } =
  * WAT ZIJ NIET DOET: activeren. Zij leest de omgeving die zij meekrijgt en
  * raakt geen enkele dienst aan.
  */
+/* ============================================================================
+   IS DEZE TERUGVAL NOG STIL? — DE SONDE, EN HOE ZIJ ONWAAR WORDT
+   ----------------------------------------------------------------------------
+   Een verklaarde productieomgeving waarin ALLES goed staat, met precies één
+   variabele weggehaald. Sluit de grendel dan de aanvraagroute, en noemt hij
+   die variabele bij naam, dan is de terugval niet meer stil: de code komt niet
+   langs de grendel heen in testmodus, en de fout is zichtbaar.
+
+   DE OPSLAGBESTEMMING MOET BUITEN DE REPOWORTEL LIGGEN, anders meet deze sonde
+   per ongeluk het opslagGEBREK in plaats van het gebrek onder toets. `/var/lib`
+   is hier geen bewering over de echte inrichting — het is een pad dat
+   aantoonbaar niet onder de repowortel ligt, en dat is het enige wat de sonde
+   ervan nodig heeft.
+
+   DRIETALLIG. `gemeten: false` betekent dat de grendel geen uitspraak gaf; dan
+   geldt de terugval als NOG STIL. Een niet-meting mag nooit als dekking
+   gelden — dat is precies de fout waarmee hier eerder een sonde is omgeslagen.
+   ========================================================================== */
+export const GRENDELPROEF_OPSLAG = '/var/lib/vibe-rapportages-proef';
+
+export function terugvalAfgedekt(variabele, { grendel = keurAanvraagroute } = {}) {
+  const basis = {
+    VIBE_OMGEVING: 'productie',
+    CRM_MODUS: 'live',
+    MAIL_MODUS: 'live',
+    RAPPORT_OPSLAG: GRENDELPROEF_OPSLAG,
+  };
+  /* EERST DE TEGENPROEF: met alles goed hoort de route OPEN te staan. Zonder
+     deze helft zou een grendel die ALTIJD sluit, elke terugval als afgedekt
+     laten lezen — en dat is een sonde die niet onwaar kan worden. */
+  let heel;
+  let zonder;
+  try {
+    heel = grendel({ omgeving: { ...basis } });
+    const kaal = { ...basis };
+    delete kaal[variabele];
+    zonder = grendel({ omgeving: kaal });
+  } catch (e) {
+    return {
+      gemeten: false, afgedekt: false,
+      waarom: `de grendel gaf geen uitspraak: ${e.message}`,
+    };
+  }
+  if (heel?.open !== true) {
+    return {
+      gemeten: false, afgedekt: false,
+      waarom: 'de grendel sluit de route zelfs met een volledige productieconfiguratie, dus zijn '
+        + 'uitspraak over een ONTBREKENDE variabele zegt niets',
+    };
+  }
+  const genoemd = (zonder?.gebreken ?? []).some((g) => g.variabele === variabele);
+  if (zonder?.open === false && genoemd) {
+    return {
+      gemeten: true, afgedekt: true,
+      waarom: `zonder ${variabele} sluit de productiegrendel de publieke aanvraagroute en noemt hij `
+        + `${variabele} bij naam; de terugval is dus niet meer stil`,
+    };
+  }
+  return {
+    gemeten: true, afgedekt: false,
+    waarom: zonder?.open === false
+      ? `de route gaat wel dicht zonder ${variabele}, maar de grendel noemt die variabele niet, dus `
+        + 'is niet vastgesteld dat hij op déze terugval afgaat'
+      : `zonder ${variabele} blijft de publieke aanvraagroute OPEN; de terugval is nog stil`,
+  };
+}
+
 export function valideer({
   omgeving = process.env, configuratie = CONFIGURATIE, opdracht = OPDRACHTEN.FA,
   prijsregister = PRIJSREGISTER, alleen_aanwezigheid = false, blokkades = null,
+  /* DE DEKKINGSMETING IS EEN PARAMETER, zodat een toets de KOPPELING kan meten
+     in plaats van zijn eigen proces vast te pinnen — dezelfde huisregel als
+     `omgeving` bij `standVan()` en `grensUitOmgeving()`. Zonder deze parameter
+     kon niet worden getoetst wat er gebeurt als de grendel GEEN dekking geeft,
+     en dat is precies de kant die moet blijven werken. */
+  dekkingsmeting = terugvalAfgedekt,
 } = {}) {
   const p = postenUitOpdracht(opdracht);
   if (!p.ok) return { ok: false, waarom: p.waarom, posten: [] };
@@ -1089,11 +1205,23 @@ export function valideer({
        terugval op een conservatieve standaard is geen testconfiguratie, en een
        gezette variabele maakt de terugval onbereikbaar. */
     const tv = c.terugval;
+    /* IS DE TERUGVAL AFGEDEKT? GEMETEN, niet aangenomen. Zie `terugvalAfgedekt()`
+       hierboven: deze regel is wat deze poort van een vinkje onderscheidt. De
+       meting staat ook in `posten`, zodat een lezer kan zien WAAROM een post
+       niet meer wordt gemeld in plaats van alleen dát hij weg is. */
+    const dekking = tv?.is_testconfiguratie ? dekkingsmeting(tv.variabele) : null;
     if (tv?.is_testconfiguratie) {
       const gezet = omgeving[tv.variabele] !== undefined && String(omgeving[tv.variabele]).trim() !== '';
-      if (!gezet) {
+      /* BEIDE VOORWAARDEN, EN DAT IS GEEN DUBBELOP. Een uitkomst die
+         `afgedekt: true` zegt bij `gemeten: false` is een BEWERING en geen
+         meting, en een niet-meting die als dekking geldt, is precies hoe hier
+         eerder een sonde is omgeslagen. Alleen een GEMETEN dekking dekt. */
+      const afgedekt = dekking?.gemeten === true && dekking?.afgedekt === true;
+      if (!gezet && !afgedekt) {
         stilleTerugval.push({
-          post: naam, dienst: c.dienst, variabele: tv.variabele, naar: tv.naar, waar: tv.waar, waarom: tv.waarom,
+          post: naam, dienst: c.dienst, variabele: tv.variabele, naar: tv.naar, waar: tv.waar,
+          waarom: tv.waarom,
+          grendel: dekking?.waarom ?? 'de grendeldekking is niet gemeten',
         });
       }
     }
@@ -1102,6 +1230,9 @@ export function valideer({
       naam, dienst: c.dienst ?? null, bestaand: c.bestaand ?? null,
       activering: c.activering ?? null, regels,
       terugval_is_testconfiguratie: tv?.is_testconfiguratie === true,
+      terugval_afgedekt: dekking === null ? null : dekking.afgedekt,
+      terugval_dekking_gemeten: dekking === null ? null : dekking.gemeten,
+      terugval_dekking_waarom: dekking?.waarom ?? null,
     });
   }
 

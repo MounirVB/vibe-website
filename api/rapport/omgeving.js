@@ -118,6 +118,80 @@ export function grensUitOmgeving(
   return uit;
 }
 
+/* ============================================================================
+   DE OMGEVINGSNAAM — WAARIN DEZE CODE WEET DAT ZIJ IN PRODUCTIE DRAAIT
+   ----------------------------------------------------------------------------
+   §23 verbiedt stille fallbacks naar testconfiguraties. Dat verbod is niet
+   handhaafbaar zolang de code niet WEET of zij in productie draait: zonder dat
+   besef is een ontbrekende `CRM_MODUS` niet van een ontwikkeldraai te
+   onderscheiden, en dan is 'val terug op test' zelfs de juiste keuze.
+
+   DEZE LES IS AL EEN KEER BETAALD, één subsysteem verderop.
+   `intelligence/src/kern/config.ts` leest `INTEL_OMGEVING` met 'ontwikkel' als
+   standaard, en `intelligence/src/dashboard/server.ts` (startWeigering) schreef
+   op wat dat kostte: ontbrak de variabele in een productie-uitrol, dan verloor
+   het sessiekoekje `; Secure`, bleef HSTS weg én vuurde de TLS-weigering niet
+   meer — want die eist `omgeving === "productie"`. Drie beschermingen vielen
+   stil terug op de onveilige kant, en geen van de drie meldde dat.
+
+   DRIETALLIG, EN DE DERDE STAND IS HET HELE PUNT.
+     'ontwikkel' | 'test' | 'productie'   een gelezen, erkende naam
+     null met bron 'standaard'            er stond NIETS — niet gemeten
+     null met bron 'onleesbaar'           er stond iets dat geen naam is
+
+   ER IS MET OPZET GEEN STANDAARD 'ontwikkel'. Die standaard is precies de
+   stille terugval die §23 verbiedt: wie hem invult, verklaart een
+   productie-uitrol zonder variabele tot ontwikkeldraai en zet daarmee elke
+   productiegrendel uit. De grendel in `productiegrendel.js` behandelt
+   'niet gemeten' daarom als 'mogelijk productie' — niet als ontwikkel.
+
+   EN EEN ONLEESBARE WAARDE IS GEEN 'ontwikkel'. `VIBE_OMGEVING=prod` is een
+   typefout, niet een ontwikkelomgeving. Dezelfde regel als `standVan()` in
+   scripts/vlaggen.mjs: alleen de erkende woorden worden gelezen, al het andere
+   valt op met één waarschuwing.
+   ========================================================================== */
+
+/** De drie erkende omgevingsnamen. Niets anders. */
+export const OMGEVINGEN = Object.freeze(['ontwikkel', 'test', 'productie']);
+
+/** De variabele die de omgeving benoemt. Eén naam, op één plek. */
+export const OMGEVINGSVARIABELE = 'VIBE_OMGEVING';
+
+/**
+ * Welke omgeving dit is, met de herkomst van die uitspraak erbij.
+ *
+ * @param {{omgeving?: object}} [opties] `omgeving` vervangt `process.env`, zodat
+ *   een toets de koppeling kan meten zonder zijn eigen proces vast te pinnen —
+ *   dezelfde parameter als `grensUitOmgeving()` hierboven en `standVan()` in
+ *   scripts/vlaggen.mjs.
+ * @returns {{naam: string|null, bron: 'omgeving'|'standaard'|'onleesbaar',
+ *   ruw: string|null, productie: boolean, zeker: boolean}}
+ *   `productie` is ALLEEN waar bij een gelezen 'productie'. `zeker` zegt of er
+ *   een erkende naam is gelezen; is die onwaar, dan is de omgeving NIET GEMETEN
+ *   en mag geen enkele grendel aannemen dat dit geen productie is.
+ */
+export function omgevingsnaam({ omgeving = process.env } = {}) {
+  const ruw = omgeving?.[OMGEVINGSVARIABELE];
+  if (ruw === undefined || ruw === null || String(ruw).trim() === '') {
+    return { naam: null, bron: 'standaard', ruw: null, productie: false, zeker: false };
+  }
+  const genormaliseerd = String(ruw).trim().toLowerCase();
+  if (OMGEVINGEN.includes(genormaliseerd)) {
+    return {
+      naam: genormaliseerd,
+      bron: 'omgeving',
+      ruw: String(ruw),
+      productie: genormaliseerd === 'productie',
+      zeker: true,
+    };
+  }
+  waarschuw(
+    OMGEVINGSVARIABELE, ruw, `geen van de erkende namen ${OMGEVINGEN.join(', ')}`,
+    'de stand NIET GEMETEN, waarmee de productiegrendel dicht blijft',
+  );
+  return { naam: null, bron: 'onleesbaar', ruw: String(ruw), productie: false, zeker: false };
+}
+
 /** Alleen voor toetsen: de meldstand leegmaken. */
 export function _vergeetMeldingen() {
   gemeld.clear();

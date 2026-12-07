@@ -115,7 +115,8 @@
     "RESEND_STUB",
     "RESEND_STUB_FAIL",
     "SYNC_WERKMAP",
-    "TMPDIR"
+    "TMPDIR",
+    "VIBE_OMGEVING"
   ],
   "niet_gemeten": [
     "npm ci --prefix api in een verse boom — dat vraagt het npm-register en is een netwerkmeting",

@@ -50,6 +50,9 @@ import { naarLead } from './leadmapping.js';
    opvolgacties van §12 alleen met de hand af. */
 import { opvolgronde } from './opvolgronde.js';
 import { grensUitOmgeving } from './omgeving.js';
+/* DE PRODUCTIEGRENDEL — §23, "geen stille fallbacks naar testconfiguraties".
+   Zonder hem bevestigt POST /rapport een aanvraag die niemand verwerkt. */
+import { keurAanvraagroute } from './productiegrendel.js';
 import { vragenVoor } from '../../scripts/rapport/kwalificatie.mjs';
 /* DEZELFDE WEGWIJZER ALS DE INTERNE SCHRIJFROUTE, uit dezelfde ene plek. Zie
    `vereistenaamAlsSleutel()` in `scripts/rapport/collectief.mjs`: twee routes
@@ -395,6 +398,44 @@ export function maakRapportRoutes({ mail, crm, log } = {}) {
   /* ------------------------------------------------- POST /rapport */
   r.post('/rapport', async (req, res) => {
     const correlatie = nieuweCorrelatie();
+    /* ========================================================================
+       DE PRODUCTIEGRENDEL STAAT VÓÓR ALLES, EN DAT IS DE HELE BEDOELING
+       ------------------------------------------------------------------------
+       §23: geen stille terugval naar een testconfiguratie. Deze route gaf tot
+       nu toe HTTP 202 met een rapport_id terwijl `CRM_MODUS` ontbrak — dus
+       zonder dat er ook maar één lead werd vastgelegd, en zonder dat iemand
+       dat als fout zag. Een aanvraag die niet kan worden verwerkt, wordt niet
+       bevestigd.
+
+       HIJ STAAT BOVEN `valideer()` EN BOVEN `opslag.maakAan()`. Een gesloten
+       route moet gesloten ANTWOORDEN, wat er ook in de body staat, en zij mag
+       niets achterlaten: `maakAan()` schrijft een meta.json met straat,
+       huisnummer en plaats, en bij een woonadres is dat een persoonsgegeven.
+       Dezelfde les als bij de volle wachtrij hieronder — een weigering laat
+       niets achter.
+
+       DE REDEN IS TWEEDELIG. De bezoeker krijgt een tekst zonder één
+       variabelenaam; het logboek krijgt de namen en de soorten, nooit een
+       waarde. Zie de kop van productiegrendel.js. */
+    const grendel = keurAanvraagroute();
+    if (!grendel.open) {
+      logger('aanvraagroute GESLOTEN; de aanvraag is niet aangenomen', {
+        correlatie,
+        grond: grendel.grond,
+        gebreken: grendel.gebreken.map((g) => ({ variabele: g.variabele, soort: g.soort })),
+        besluiten: grendel.besluiten.map((b) => b.vlag),
+        reden: grendel.interne_reden,
+      });
+      /* 503 EN NIET 500: er is niets stuk, de dienst is niet ingericht. Met een
+         Retry-After, dezelfde vorm als de drukteweigering hieronder, zodat een
+         client weet dat dit een tijdelijke stand is en geen afgewezen aanvraag. */
+      res.setHeader('Retry-After', '3600');
+      return res.status(503).json({
+        ok: false,
+        fout: 'aanvraagroute_gesloten',
+        waarom: grendel.publieke_reden,
+      });
+    }
     const v = valideer(req.body || {});
     if (!v.ok) {
       if (v.stil) return res.json({ ok: true, rapport_id: null, status: 'IN_BEHANDELING' });
