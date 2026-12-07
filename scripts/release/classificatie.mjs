@@ -348,8 +348,21 @@ export const TOEWIJZING = [
     geschikt: GESCHIKT.JA,
     waarom: 'de assets, de afbeeldingen, het ontwerpsysteem en de aanvraagreis',
   },
+  /* DEZE LIJST BLIJFT EXPLICIET, en dat is een keuze met een reden.
+     `subsidies` kwam er op 7 december 2026 bij, toen /subsidies/sprila als
+     eerste pagina in een nieuwe map werd gepubliceerd. De verleiding is om
+     hier een afgeleide regel te zetten — bijvoorbeeld "elk pad dat als INDEX
+     in data/seo/routes.json staat" — zodat er nooit meer een map bij hoeft.
+     Dat is hier NIET gedaan: die regel zou de vertrouwelijkheidsgrens laten
+     bepalen door een gegenereerd registerbestand, en wie dat register vult,
+     bepaalt dan wat er naar buiten mag.
+     De kosten van expliciet blijven zijn één regel per nieuwe paginamap, en
+     die kosten zijn afgedekt: controle 3 van schonebranch.mjs ("geen enkel
+     gevolgd bestand is onbeoordeeld") maakt de release ROOD op elk pad zonder
+     §45-regel. Zo is vergeten onmogelijk en blijft de grens een mensenbesluit.
+     Gemeten: die controle wees subsidies/sprila.html bij naam aan. */
   {
-    patroon: /^(regios|sectoren|toepassingen|kennis)\//,
+    patroon: /^(regios|sectoren|toepassingen|kennis|subsidies)\//,
     categorie: 'Publieke websitecode',
     geschikt: GESCHIKT.JA,
     waarom: 'de gegenereerde publieke pagina\'s',
