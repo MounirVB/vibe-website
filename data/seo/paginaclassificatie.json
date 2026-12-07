@@ -556,7 +556,7 @@
           "tekst": "Naar de homepage"
         },
         {
-          "href": "/contact",
+          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=404&utm_term=Pagina%20niet%20gevonden",
           "tekst": "Plan een gesprek"
         }
       ],
@@ -567,7 +567,7 @@
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=404&utm_term=Pagina%20niet%20gevonden, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -588,7 +588,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "64c92536541ed98f"
+      "vingerafdruk": "798869196d5d7e7a"
     },
     {
       "url": "/algemene-voorwaarden",
@@ -3760,7 +3760,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact",
+          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Akennis&utm_content=kennis%2Fnormen-en-keuringen&utm_term=relevante%20normen%20en%20keuringen",
           "tekst": "Laat uw dossier nalopen"
         },
         {
@@ -3779,7 +3779,7 @@
       "conversiestatus_oorspronkelijk": "GENERIEK",
       "conversiestatus_oorspronkelijk_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
       "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Akennis&utm_content=kennis%2Fnormen-en-keuringen&utm_term=relevante%20normen%20en%20keuringen, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -3800,7 +3800,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "4e7eebddd928104e"
+      "vingerafdruk": "d0e29fad43e74ef8"
     },
     {
       "url": "/kennis/peak-shaving",
@@ -5114,7 +5114,7 @@
           "tekst": "Naar de kennisbank"
         },
         {
-          "href": "/contact",
+          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Anieuws&utm_content=nieuws&utm_term=Nieuws%20%26%20inzichten%20over%20de%20energiemarkt",
           "tekst": "Plan een adviesgesprek"
         },
         {
@@ -5133,7 +5133,7 @@
       "conversiestatus_oorspronkelijk": "GENERIEK",
       "conversiestatus_oorspronkelijk_grond": "er is een weg naar /contact, /energieadvies, maar zonder enige context over de pagina",
       "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact, /energieadvies, maar zonder enige context over de pagina",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Anieuws&utm_content=nieuws&utm_term=Nieuws%20%26%20inzichten%20over%20de%20energiemarkt, /energieadvies, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -5154,7 +5154,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "1c1d900b4b90e82a"
+      "vingerafdruk": "c1d397da1af1d19e"
     },
     {
       "url": "/oplossing-energielabel",
@@ -5668,7 +5668,7 @@
           "tekst": "De sturing"
         },
         {
-          "href": "/contact",
+          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=over-ons&utm_term=over%20Vibe",
           "tekst": "Plan een gesprek"
         },
         {
@@ -5687,7 +5687,7 @@
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverig&utm_content=over-ons&utm_term=over%20Vibe, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -5708,7 +5708,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "55d32f029f0b3630"
+      "vingerafdruk": "9d44584c6482f9c2"
     },
     {
       "url": "/privacy",
@@ -6461,7 +6461,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse",
+          "href": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&product=aansluiting&rapportagetype=netcongestieanalyse",
           "tekst": "Vraag een netcongestieanalyse aan"
         },
         {
@@ -6522,7 +6522,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "9be57a9e6ca1d49d"
+      "vingerafdruk": "83b9a220b462d78e"
     },
     {
       "url": "/project-hedin-amsterdam",
@@ -7565,7 +7565,7 @@
           "tekst": "Bekijk Ratio 16, Duiven"
         },
         {
-          "href": "/contact",
+          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverzicht&utm_content=projecten&utm_term=projectoverzicht",
           "tekst": "Plan een gesprek"
         },
         {
@@ -7584,7 +7584,7 @@
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact, maar zonder enige context over de pagina",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_campaign=pagina%3Aoverzicht&utm_content=projecten&utm_term=projectoverzicht, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
       "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "implementatiestatus": "NIET_VAN_TOEPASSING",
@@ -7605,7 +7605,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "a57b62de2dbdb643"
+      "vingerafdruk": "f7f195fcb27ce15e"
     },
     {
       "url": "/regios",

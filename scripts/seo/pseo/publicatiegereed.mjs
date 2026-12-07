@@ -657,17 +657,56 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    de ondergrens van 6. De twee aantallen (402 en 34) en `bestaand_hoogste`
    zijn ongewijzigd. Opnieuw gemeten met de methode van de toets zelf, over
    data/seo/routes.json en de bestanden op schijf, en niet bijgeteld. */
+/* VIJFDE BIJWERKING, 7 DECEMBER 2026 — DE PLANNER IS NAAR BINNEN VERHUISD, EN
+   DE ONDERGRENS BEWEEGT OPNIEUW NIET.
+   De samenvoeging met origin/main bracht de eigen planner op /contact mee en
+   haalde de externe dienst eruit (commit e8654306). Op de met-de-hand
+   geschreven pagina's stond die externe afspraakknop IN <main>; hij is nu een
+   link naar `/contact`, en /contact IS een INDEX-route. Twee van de 34
+   bestaande pagina's winnen daarmee hun eerste getelde interne link:
+
+     bestaand_hoogste       0 -> 1   (/over-ons en /projecten)
+
+   GEMETEN EN NIET BIJGETELD, met de methode van de toets zelf en met de oude
+   inhoud uit `git show <commit>:<pad>`, zodat beide kanten met dezelfde lat
+   zijn geteld:
+
+     commit 60edaea5 (vóór de samenvoeging)  ->  bestaand max 0
+     commit dce8c86d (erna)                  ->  bestaand max 1
+     verschil, per soort: 2x  weg: —  bij: /contact
+
+   DE LAAGSTE BLIJFT 6 EN DE ROUTE BLIJFT kennis/kw-versus-kwh. Deze wijziging
+   raakt de gegenereerde pagina's niet: hun <main> is in die samenvoeging alleen
+   op JSON-LD veranderd en niet op één link. Zou de ondergrens hier zakken, dan
+   was dat een bevinding en geen bijwerking.
+
+   ──────── EN ÉÉN GEPIND GETAL WAS AL ONWAAR VOORDAT DEZE RONDE BEGON ────────
+   `gegenereerd_mediaan` stond op 48. Hermeten met dezelfde methode:
+
+     commit ab8daa16 (waar de 48 werd gepind)  ->  mediaan 45
+     commit 60edaea5 (vóór de samenvoeging)    ->  mediaan 45
+     werkboom op dce8c86d                      ->  mediaan 45
+
+   Vijfenveertig, op alle drie. `data/seo/routes.json` is tussen ab8daa16 en nu
+   ongewijzigd, dus het verschil zit niet in de ijkpopulatie: de 48 was bij het
+   pinnen al fout. Zij kwam door omdat de toets de MEDIAAN niet assert — hij
+   assert de twee aantallen, de laagste, de hoogste en `bestaand_hoogste`. Een
+   getal in een constante dat door geen enkele toets wordt gelezen, drijft weg
+   zonder dat iets rood wordt; dat is hier vier dagen gebeurd. Het staat nu
+   gecorrigeerd op de meting, met deze regel erbij zodat de volgende lezer weet
+   dat de waarde is nagemeten en niet overgenomen. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
-  gemeten_op: '2026-12-06',
+  gemeten_op: '2026-12-07',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 48,
+  gegenereerd_mediaan: 45,
   gegenereerd_hoogste: 68,
   gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
   gegenereerd_aantal: 402,
   bestaand_aantal: 34,
-  bestaand_hoogste: 0,
+  bestaand_hoogste: 1,
+  bestaand_hoogste_routes: Object.freeze(['over-ons', 'projecten']),
 });
 
 let _indexRoutes = null;

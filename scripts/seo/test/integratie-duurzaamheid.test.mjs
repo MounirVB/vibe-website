@@ -40,6 +40,11 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 import { WORTEL, conversieOverzicht } from '../conversie.mjs';
+/* DE VRAAG "MAG DEZE KNOP WORDEN AANGESLOTEN" KOMT UIT DE TABEL VAN DE PAS, en
+   niet uit een tweede lijst in deze bundel. Zij staat sinds 7 december 2026 in
+   een eigen module, juist omdat `integreer-conversie.mjs` zijn pas op
+   moduleniveau draait en dus niet te importeren is. */
+import { magAansluiten } from '../lib/aansluitbaar.mjs';
 
 const MANIFESTPAD = join(WORTEL, 'data', 'seo', 'gegenereerd.json');
 const MATRIXPAD = join(WORTEL, 'data', 'seo', 'conversie-integratie.json');
@@ -295,12 +300,35 @@ test('en de aansluitrichting meldt dat ook', () => {
    regel die `scripts/browsertest/conversiekeuze.mjs` voor de browserreis
    hanteert: de gevolgde knop is de EERSTE in documentorde.
 
-   DE ENIGE UITZONDERING IS EEN ANKER OP DE EIGEN PAGINA, en dat is een meting
-   en geen vrijstelling: 14 pagina's laten hun eerste primaire knop naar
-   `#aanvragen` of `#aanvraag` wijzen, en die houdt de bezoeker op de pagina en
-   voert hem naar het aanvraagblok eronder. Negen van die pagina's zijn de
-   commerciële ingangen. Een knop naar een ankerpunt op dezelfde pagina is geen
-   weggelopen conversie.
+   DE UITZONDERING IS EEN BESTEMMING DIE DE PAS ZELF AFWIJST, en zij is een
+   meting en geen vrijstelling.
+
+   ÉÉN: EEN ANKER OP DE EIGEN PAGINA. 14 pagina's laten hun eerste primaire knop
+   naar `#aanvragen` of `#aanvraag` wijzen, en die houdt de bezoeker op de
+   pagina en voert hem naar het aanvraagblok eronder. Negen van die pagina's
+   zijn de commerciële ingangen.
+
+   TWEE: NAVIGATIE BINNEN DE SITE, en deze tweede is op 7 december 2026
+   toegevoegd nadat de poort een gebrek meldde dat niet bestond. GEMETEN op
+   commit dce8c86d, na de samenvoeging met origin/main:
+
+     index.html  knop 0  /aanvraag?van=index&…   data-conversie   (hero)
+     index.html  knop 1  project-ratio-16        geen             (projectkaart)
+     index.html  knop 2  /aanvraag?van=index&…   data-conversie   (afsluiting)
+
+   De poort meldde knop 1. Onwaar: de hero bovenaan DRAAGT de volledige
+   conversieweg, dus verliest niemand zijn herkomst, en knop 1 is navigatie naar
+   een projectpagina die zelf een conversieweg draagt. `magAansluiten()` keurt
+   zo'n bestemming met opzet af en de pas laat de knop staan — zie de kop van
+   scripts/seo/lib/aansluitbaar.mjs. Een poort die dat een gebrek noemt, houdt
+   de reparatie tegen die zij moet bewaken.
+
+   DE EIS ZAKT HIERDOOR NIET. Wat nog steeds een gebrek is: een EERDERE
+   primaire knop naar een bestemming die de pas WEL zou aansluiten
+   (/energieadvies, /aanvraag, /contact) zonder dat hij de weg draagt. Dat is
+   precies het defect G-daef74dd waarvoor deze poort is gebouwd — 349 keer naar
+   /energieadvies en 20 keer naar /contact. De vraag komt uit dezelfde tabel
+   als die van de pas, dus er is geen tweede kopie die kan gaan afwijken.
    ========================================================================== */
 
 const PRIMAIRE_KNOP = /<a\s+class="ve-btn ve-btn--primair[^"]*"([^>]*)>/g;
@@ -337,9 +365,14 @@ test('geen pagina laat een EERDERE primaire knop zonder conversieweg achter', ()
     const laatsteDragende = knoppen.reduce((n, k, i) => (k.draagt ? i : n), -1);
     if (laatsteDragende < 0) continue;
     if (knoppen.filter((k) => k.draagt).length > 1) metMeerdereDragende += 1;
+    const url = `/${pad.slice(WORTEL.length + 1).replace(/\.html$/, '').replace(/^index$/, '')}`;
     for (const k of knoppen.slice(0, laatsteDragende)) {
+      if (k.draagt) continue;
       /* Een anker op de eigen pagina is geen weggelopen conversie. */
-      if (k.draagt || k.href.startsWith('#')) continue;
+      if (k.href.startsWith('#')) continue;
+      /* EN EEN BESTEMMING DIE DE PAS ZELF AFWIJST OOK NIET. De vraag komt uit
+         de tabel van de pas en niet uit een tweede lijst hier; zie de kop. */
+      if (!magAansluiten(k.href, url)) continue;
       gebreken.push(`${pad.slice(WORTEL.length + 1)} → ${k.href}`);
     }
   }

@@ -52,17 +52,57 @@
    dat bestand halen. Hier staan zij los en zonder bijwerking.
    ========================================================================== */
 import { esc } from './sjabloon.mjs';
-import { boekingsherkomst, boekingsUrl } from './boekingsherkomst.mjs';
+import { boekingsherkomst, boekingsUrl, PLANNER_PAD } from './boekingsherkomst.mjs';
 import { routeVan } from '../conversie.mjs';
 
-/* DE WITRUIMTE NA `<a` WORDT APART GEVANGEN, en dat is geen kleinigheid: de
+/* ══ 7 DECEMBER 2026 · DE BESTEMMING IS EEN EIGEN PAGINA GEWORDEN ════════════
+   De externe planner is eruit (commit e8654306) en de boeking loopt nu over
+   `vibe/boeking.js` op het plannerpad. Dit patroon keek naar de externe host en
+   vond daarom NUL knoppen — gemeten in de droogloop van
+   scripts/seo/integreer-conversie.mjs op commit dce8c86d:
+
+     "afspraakknoppen": { "paginas": 0, "knoppen": 0 }
+
+   Drie pagina's die hun herkomst op 5 december wél kregen, droegen hem daarna
+   niet meer. Gemeten met `git show 60edaea5:<bestand>`:
+
+     over-ons    utm_content=over-ons   · utm_campaign=pagina:overig     -> weg
+     projecten   utm_content=projecten  · utm_campaign=pagina:overzicht  -> weg
+     404         utm_content=404        · utm_campaign=pagina:overig     -> weg
+
+   DE EIS IS DAARMEE NIET VERVALLEN, alleen de bestemming is verhuisd. Dit
+   patroon volgt die verhuizing en leest het pad uit `PLANNER_PAD`, zodat er
+   één bron is.
+
+   ══ EN WAAROM `class="ve-btn"` ERBIJ STAAT ══════════════════════════════════
+   De externe host was eenduidig: wie naar calendly.com linkte, bood een
+   afspraak aan. Een INTERN pad is dat niet. Gemeten over de webwortel:
+
+     href="/contact" in *.html                      52
+       waarvan met class="ve-btn" (een KNOP)          4
+       waarvan tekstlink in de terugvalnavigatie     48
+
+   Die achtenveertig staan in de navigatierij die onder <noscript> en in de
+   voet werkt — "Subsidies · Regio's · Projecten · Over Vibe · Contact". Dat is
+   NAVIGATIE en geen conversiepropositie. Ze verrijken zou achtenveertig
+   tekstlinks per pagina van een utm-staart voorzien, elke interne klik als
+   campagne laten lezen en de voet onleesbaar maken. De klasse is hier dus geen
+   opmaakvraag maar de grens tussen een knop en een kruimel.
+
+   DE WITRUIMTE NA `<a` WORDT APART GEVANGEN, en dat is geen kleinigheid: de
    terugdraai moet het bestand BYTE-IDENTIEK achterlaten. Zou de witruimte in
    de reconstructie een vaste spatie worden, dan verschilt elk bestand waarin
    de knop over twee regels staat na `--terug` van het origineel — precies de
    val die de hoofdpas eerder op 377 bestanden heeft gemeten. Daarom wordt de
    href OP ZIJN PLEK vervangen en worden de twee attributen er ACHTER gezet;
    de rest van de attribuutstring blijft letterlijk staan. */
-export const BOEKINGSLINK = /<a(\s+)([^>]*?)href="(https?:\/\/(?:www\.)?calendly\.com[^"]*)"([^>]*)>/g;
+const PAD_IN_PATROON = PLANNER_PAD.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const BOEKINGSLINK = new RegExp(
+  `<a(\\s+)([^>]*?)href="(${PAD_IN_PATROON}(?:[?#][^"]*)?)"([^>]*)>`, 'g',
+);
+
+/** Een afspraakKNOP en niet een kruimel in de navigatierij. Zie de kop. */
+export const AFSPRAAKKNOP_KLASSE = /class="ve-btn[^"]*"/;
 
 /* Mijn twee attributen weg, met de witruimte ervoor. Niet die van de hoofdpas
    en niet die van de nevenroute: elke pas draait zijn eigen werk terug. */
@@ -92,19 +132,38 @@ export function boekingscontext(p, { campagne = null } = {}) {
  *
  * @param {string} html   de pagina zoals zij op schijf staat
  * @param {object} p      het paginarecord uit data/seo/paginaclassificatie.json
- * @returns {{html: string, gewijzigd: number, ongewijzigd: number, urls: string[]}}
+ * @param {function} [overslaan]  `(href, attributen) => boolean`. Waar voor een
+ *        knop die een ANDERE pas gaat vervangen; die blijft dan onaangeroerd en
+ *        telt als `overgeslagen`. Deze module beslist dat niet zelf: zij kent
+ *        de conversiecomponent niet.
+ * @returns {{html: string, gewijzigd: number, ongewijzigd: number,
+ *            overgeslagen: number, urls: string[]}}
  */
-export function verrijkBoekingen(html, p, { campagne = null } = {}) {
+export function verrijkBoekingen(html, p, { campagne = null, overslaan = null } = {}) {
   const prm = boekingsherkomst(boekingscontext(p, { campagne }));
   /* ZONDER BRONPAGINA GEEN HALVE HERKOMST. `boekingsherkomst()` geeft dan
      `null`, en een knop met alleen utm_source=vibeenergy.nl zegt niets wat de
      referrer niet al zegt. */
-  if (!prm) return { html, gewijzigd: 0, ongewijzigd: 0, urls: [] };
+  if (!prm) {
+    return { html, gewijzigd: 0, ongewijzigd: 0, overgeslagen: 0, urls: [] };
+  }
 
   let gewijzigd = 0;
   let ongewijzigd = 0;
+  let overgeslagen = 0;
   const urls = [];
   const nieuw = html.replace(BOEKINGSLINK, (heel, ws, voor, href, na) => {
+    /* EEN TEKSTLINK NAAR DE PLANNER IS GEEN AFSPRAAKKNOP, en dat wordt GETELD
+       en niet stil weggelaten: `overgeslagen` is het getal waarmee een
+       aanroeper kan zien dat er wél naar de planner wordt gelinkt zonder dat
+       deze pas er iets aan doet. Zie de kop voor de meting (48 van de 52). */
+    if (!AFSPRAAKKNOP_KLASSE.test(voor + na)) { overgeslagen += 1; return heel; }
+    /* EEN KNOP DIE EEN ANDERE PAS GAAT VERVANGEN, BLIJFT VAN DIE PAS. De
+       aanroeper weet dat en deze module niet: zij kent de conversiecomponent
+       niet en hoort die ook niet te kennen. Zie de aanroep in
+       scripts/seo/integreer-conversie.mjs voor de gemeten reden — zonder deze
+       grens had de keten twee runs nodig om één vast punt te halen. */
+    if (overslaan && overslaan(href, voor + na)) { overgeslagen += 1; return heel; }
     /* DE OORSPRONKELIJKE HREF KOMT UIT HET BEWAARVELD ALS DAT ER STAAT. Zonder
        deze regel zou een tweede run de al verrijkte URL als basis nemen; die
        is dankzij `zonderUtm()` gelijk aan de oorspronkelijke, maar erop
@@ -121,7 +180,7 @@ export function verrijkBoekingen(html, p, { campagne = null } = {}) {
     gewijzigd += 1;
     return herbouwd;
   });
-  return { html: nieuw, gewijzigd, ongewijzigd, urls };
+  return { html: nieuw, gewijzigd, ongewijzigd, overgeslagen, urls };
 }
 
 /** Zet elke verrijkte afspraakknop terug naar zijn oorspronkelijke href. */

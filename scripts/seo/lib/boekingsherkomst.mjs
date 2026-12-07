@@ -77,23 +77,64 @@
                   Is er geen van de drie, dan komt het slot er NIET: een leeg
                   campagneveld is informatie, een verzonnen campagnenaam niet.
 
-   ───────────── DE INVARIANT DIE DE POPUP IN LEVEN HOUDT ─────────────────────
+   ───────────── DE INVARIANT DIE DE BESTEMMING IN LEVEN HOUDT ────────────────
    `vibe/chrome.js` herkent een boekingsknop aan zijn bestemming en niet aan
-   zijn tekst (dat was L-12, 28 elementen op 16 pagina's). Die herkenning doet
-   een PREFIXVERGELIJKING. De verrijkte URL moet dus met de oorspronkelijke URL
-   BEGINNEN, anders opent de Calendly-popup niet meer en navigeert elke knop
-   weg van de site.
+   zijn tekst (dat was L-12, 28 elementen op 16 pagina's).
 
-   Daarom VOEGT dit bestand toe en herschrijft het nooit: de basis blijft
-   letterlijk staan, de utm-parameters komen erachter. `test/boekingsherkomst
-   .test.mjs` pint die eigenschap, want zij breekt stil en op alle veertig
-   knoppen tegelijk.
+   TOT 7 DECEMBER 2026 deed die herkenning een PREFIXVERGELIJKING op de hele
+   URL, en daarmee hing de popup aan de vorm van de querystring. Die binding is
+   met de externe dienst verdwenen — zie de dagtekening onderaan deze kop.
+
+   WAT ERVOOR IN DE PLAATS GELDT en zwaarder weegt: de verrijking mag het PAD
+   niet verleggen. Daarom VOEGT dit bestand toe en herschrijft het nooit: de
+   basis blijft letterlijk staan, de utm-parameters komen erachter.
+   `test/boekingsherkomst.test.mjs` toetst die eigenschap, want zij breekt stil
+   en op alle knoppen tegelijk.
 
    WAT DIT BESTAND NIET WEET: de site. Geen bestand wordt gelezen, geen
    classificatie geraadpleegd, geen route genormaliseerd. De aanroeper levert
    de route aan — dezelfde keuze als in lib/ctastatus.mjs, en om dezelfde
    reden: twee lagen die elk hun eigen paden normaliseren, gaan op een dag
    uiteenlopen.
+
+   ══ 7 DECEMBER 2026 · DE PLANNER IS NAAR BINNEN VERHUISD ════════════════════
+   De externe dienst is er uit. `vibe/boeking.js` draait de planner nu op
+   /contact, de boeking landt in het eigen platform en zet het moment met een
+   Meet-link in de agenda van de adviseur. Gemeten op commit dce8c86d, in de
+   werkboom van deze tak:
+
+     grep -rl calendly --include='*.html' . | wc -l        ->  0
+     grep -c 'var BOEKING' vibe/chrome.js                  ->  1   ('/contact')
+     grep -o 'href="/contact[^"]*"' *.html | wc -l         ->  52
+       waarvan met class="ve-btn" (een afspraakKNOP)       ->   4
+       waarvan tekstlink in de terugvalnavigatie           ->  48
+
+   DRIE DINGEN VERANDEREN HIERDOOR, EN ÉÉN NIET.
+
+   1. DE BESTEMMING. `isBoekingsUrl()` herkent nu het INTERNE plannerpad. De
+      externe vorm blijft hij óók herkennen, en dat is geen heimwee: de
+      nulmeting van 5 december in data/seo/*-nulmeting draagt veertig externe
+      afspraakknoppen, en `scripts/seo/classificeer.mjs` leest die stand met
+      `draagtHerkomst()` terug. Zou deze functie de externe vorm afwijzen, dan
+      kwam die nulmeting terug als `null` (NIET GEMETEN) en was het verschil
+      tussen vóór en ná deze ronde niet meer leesbaar.
+
+   2. DE PREFIXINVARIANT IS WEG. `vibe/chrome.js` bond een popup aan
+      `href.indexOf(BOEKING) === 0`; die binding bestaat niet meer en een
+      afspraakknop is gewone navigatie. Wat ervoor in de plaats komt en wél
+      moet blijven gelden: de verrijking mag het PAD niet verleggen. Een URL
+      waarvan het pad niet meer het plannerpad is, wijst de bezoeker naar een
+      andere pagina — dat is erger dan een popup die niet opent.
+
+   3. DE VIJF UTM-NAMEN BLIJVEN HET VERVOERMIDDEL. Zij zijn hier niet gekozen
+      om Calendly te plezieren maar omdat `vibe/attributie.js` precies die
+      namen uit de URL leest en in de bag zet die `vibe/boeking.js` met de
+      boeking meestuurt (`utm_content` is daar de bronpagina). De namen staan
+      daarom nog steeds in `CALENDLY_UTM`: zij zijn gemeten in het schema van
+      die dienst, en dat de meting daar begon maakt haar niet onwaar.
+
+   WAT NIET VERANDERT is de eis. De bronpagina moet bij de boeking terug te
+   vinden zijn. Dat was de hele reden van §14 en het is dezelfde reden nu.
    ========================================================================== */
 import { HOST } from './paden.mjs';
 
@@ -139,6 +180,27 @@ export const MAXLENGTE_UTM = 60;
 
 /** De drie soorten die in `utm_campaign` kunnen staan, in volgorde van voorrang. */
 export const CAMPAGNESOORTEN = Object.freeze(['campagne', 'type', 'pagina']);
+
+/**
+ * Het pad van de EIGEN planner.
+ *
+ * DIT IS EEN TWEEDE PLEK MET DEZELFDE WAARDE, en die staat er bewust: een
+ * ES-module kan `var BOEKING` uit een browserscript niet importeren. Daarom
+ * leest `scripts/seo/test/boekingsherkomst.test.mjs` de constante UIT
+ * `vibe/chrome.js` en vergelijkt hem met deze — dezelfde afspraak die daar al
+ * voor `UTM_SOURCE`, `UTM_MEDIUM` en de vijf utm-namen geldt. Zonder die toets
+ * kunnen de twee uiteenlopen en herkent deze laag de knoppen van de site niet
+ * meer als afspraakknop.
+ */
+export const PLANNER_PAD = '/contact';
+
+/** Het anker van de planner op die pagina. Alleen voor de leesbaarheid. */
+export const PLANNER_ANKER = 'plan';
+
+/* De historische EXTERNE bestemming. Zij staat hier alleen nog om de nulmeting
+   van 5 december 2026 te kunnen LEZEN; poort 13 van scripts/seo/audit.mjs
+   verbiedt haar actief in alles wat een bezoeker bereikt. */
+const EXTERNE_PLANNER = /^https?:\/\/(www\.)?calendly\.com\//i;
 
 function kort(waarde) {
   const t = String(waarde == null ? '' : waarde).trim().replace(/\s+/g, ' ');
@@ -212,11 +274,14 @@ export function zonderUtm(url) {
 /**
  * De verrijkte boekings-URL.
  *
- * DE BASIS BLIJFT VOORAAN STAAN. Dat is geen opmaakvoorkeur maar de invariant
- * uit de kop van dit bestand: `vibe/chrome.js` herkent een boekingsknop met
- * een prefixvergelijking, dus een URL die niet met de oorspronkelijke begint,
- * opent de popup niet meer. Daarom worden bestaande utm-parameters eerst
- * weggehaald (idempotentie) en komen de nieuwe er ACHTER.
+ * DE BASIS BLIJFT VOORAAN STAAN, en sinds 7 december 2026 om een ANDERE reden
+ * dan toen deze functie werd geschreven. Zij stond er voor de popupbinding van
+ * `vibe/chrome.js` (`href.indexOf(BOEKING) === 0`); die binding is weg. Wat
+ * blijft is zwaarder: het PAD mag niet verleggen. Een verrijking die de basis
+ * herschrijft, stuurt de bezoeker naar een andere pagina dan de planner — en
+ * dat is geen gemiste meting maar een gemiste afspraak. Daarom worden
+ * bestaande utm-parameters eerst weggehaald (idempotentie) en komen de nieuwe
+ * er ACHTER.
  *
  * @param {string} basis      de bestaande href, letterlijk zoals hij in de
  *        pagina staat. Zo blijft een afwijkend Calendly-event behouden.
@@ -304,9 +369,14 @@ export function herkomstUit(url) {
   const uit = { ...leeg, vreemde_parameters: [] };
 
   /* VREEMDE PARAMETERS WORDEN GEMELD EN NIET GELEZEN. Een `van=` op een
-     Calendly-link komt aantoonbaar niet terug uit de boeking (zie de kop);
-     hem hier als herkomst lezen zou een attributie bevestigen die in de
-     praktijk nergens aankomt. */
+     afspraaklink komt aantoonbaar niet terug uit de boeking: `vibe/attributie
+     .js` leest uitsluitend de vijf utm-velden, `gclid` en `fbclid` uit de URL,
+     en wat daar niet in staat komt nooit in de bag die `vibe/boeking.js`
+     meestuurt. Hem hier als herkomst lezen zou een attributie bevestigen die
+     in de praktijk nergens aankomt.
+
+     `hide_gdpr_banner` blijft overgeslagen: dat is de parameter van de oude
+     externe vorm, en de nulmeting van 5 december draagt hem veertig keer. */
   for (const naam of Object.keys(q)) {
     if (naam === 'hide_gdpr_banner') continue;
     if (!CALENDLY_DOORGEEFVELDEN.includes(naam)) uit.vreemde_parameters.push(naam);
@@ -345,7 +415,7 @@ export function herkomstUit(url) {
     uit.grond = 'de afspraakbestemming draagt geen utm_content, dus de bronpagina is bij de '
       + 'boeking niet terug te vinden'
       + (uit.vreemde_parameters.length
-        ? `; wel ${uit.vreemde_parameters.length} parameter(s) die Calendly niet terugmeldt: `
+        ? `; wel ${uit.vreemde_parameters.length} parameter(s) die de boeking niet terugmeldt: `
           + uit.vreemde_parameters.join(', ')
         : '');
   }
@@ -353,15 +423,51 @@ export function herkomstUit(url) {
 }
 
 /**
+ * De bestemming als PAD, met de eigen host eraf.
+ *
+ * EEN AFSPRAAKKNOP KOMT IN DRIE VORMEN voor en alle drie wijzen naar dezelfde
+ * pagina: `/contact` (de statische knoppen en wat `vibe/chrome.js` rendert),
+ * `/contact?utm_content=…` (verrijkt) en de volledig uitgeschreven vorm met de
+ * eigen host ervoor (een canonical, een sitemap, een gemeten href uit een
+ * browserreis). Ze op de VOLLEDIGE string vergelijken zou de derde vorm laten
+ * vallen, en dan meldt een poort een gat dat er niet is.
+ *
+ * `UTM_SOURCE` is hier de bron van de hostnaam, en niet een tweede literal:
+ * die waarde komt zelf uit `HOST` in lib/paden.mjs.
+ */
+export function plannerPadVan(url) {
+  const s = String(url == null ? '' : url).trim();
+  if (!s) return '';
+  const host = UTM_SOURCE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const zonderHost = s.replace(new RegExp(`^https?://(www\\.)?${host}`, 'i'), '');
+  /* Een lege staart na de host is de wortel en niet een leeg antwoord. */
+  if (zonderHost === '') return s === zonderHost ? '' : '/';
+  return zonderHost;
+}
+
+/**
  * Is dit een afspraakbestemming?
  *
- * OP HOST EN NIET OP DE VOLLEDIGE URL, want de volledige URL is precies wat
- * deze laag verandert. De oude vergelijking in `vibe/chrome.js` keek naar de
- * hele string; dat werkt zolang de parameters erachter komen (en dat is de
- * invariant hierboven) maar het is geen bruikbare vraag voor een poort.
+ * OP HET PAD EN NIET OP DE VOLLEDIGE URL, want de volledige URL is precies wat
+ * deze laag verandert: de utm-parameters komen erachter. De oude vergelijking
+ * in `vibe/chrome.js` keek naar de hele string; die binding bestaat niet meer
+ * (zie de kop van dit bestand) en voor een poort was zij nooit een bruikbare
+ * vraag.
+ *
+ * ANKERVAST OP HET SEGMENT. `/contactformulier` is een ANDERE pagina, en een
+ * patroon zonder grens zou hem als planner lezen — precies de klasse fout die
+ * poort 13 van audit.mjs met `data-boeking(?![-\w])` al een keer heeft
+ * gemeten.
  */
 export function isBoekingsUrl(url) {
-  return /^https?:\/\/(www\.)?calendly\.com\//i.test(String(url || '').trim());
+  const s = String(url == null ? '' : url).trim();
+  if (!s) return false;
+  /* De historische externe vorm, uitsluitend om de nulmeting te kunnen lezen. */
+  if (EXTERNE_PLANNER.test(s)) return true;
+  const pad = plannerPadVan(s);
+  if (!pad.startsWith(PLANNER_PAD)) return false;
+  const staart = pad.slice(PLANNER_PAD.length);
+  return staart === '' || staart[0] === '?' || staart[0] === '#' || staart[0] === '/';
 }
 
 /** Draagt deze href herkomst? true / false / null, waar null NIET VAN TOEPASSING is. */
