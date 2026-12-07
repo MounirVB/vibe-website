@@ -471,6 +471,24 @@ const ROUTEBESLUITEN = {
     'h1 "Peak shaving: de piek afvlakken in plaats van inkopen"; knop "Laat uw pieken doorrekenen"'],
   'kennis/subsidiemechanismen': ['kennis', 'subsidieverkenning', null,
     'h1 "Hoe een subsidieregeling werkt, en wanneer hij geld oplevert"; knop "Laat uw investering doorrekenen"'],
+  /* EEN REGELING MET EEN EIGEN PAGINA. `_subsidiepaginas` in
+     data/seo/nationaal-doel.json zegt dat routes onder /subsidies/<regeling>
+     daar NIET vooraf worden vastgelegd, en noemt de voorwaarde waaronder zij
+     er wél in komen: "een handmatig geverifieerd inhoudsbestand dat aantoont
+     dat de regeling bestaat, met bron-URL en brondatum". Dat bestand is
+     data/inhoud/subsidie/sprila.json; alle vijf claims daarin dragen
+     bron_url https://www.rvo.nl/.../sprila-aanschaf met brondatum 2026-12-05.
+     Het besluit staat hier en niet in nationaal-doel.json omdat dát register
+     zichzelf uitdrukkelijk NIET de plek voor deze routes noemt.
+     `kennis` en niet `overzicht`: de pagina behandelt één regeling met haar
+     eigen cijfers en verwijst voor de rest naar de hub, zij somt geen
+     regelingen op. Zonder dit besluit viel zij op paginatype `overig` met
+     rapportagetype null — en dan levert conversieVoor() null en staat een
+     commerciële landingspagina buiten de conversielaag. */
+  'subsidies/sprila': ['kennis', 'subsidieverkenning', null,
+    'h1 "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen"; de pagina '
+    + 'draagt de loketdata, het budget van 122,5 miljoen euro en de overtekening per categorie, '
+    + 'en vraagt de lezer om zijn investering te laten doorrekenen'],
   'kennis/terugleverbeperking': ['kennis', 'zonpotentieel', null,
     'h1 "Terugleverbeperking: wat u werkelijk kwijtraakt"; knop "Laat uw afregelverlies doorrekenen"'],
   'kennis/transportvermogen-versus-aansluitwaarde': ['kennis', 'netcongestieanalyse', null,

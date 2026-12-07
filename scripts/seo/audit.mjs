@@ -1109,7 +1109,31 @@ poort('10 Ongedekte en verboden claims', true, () => {
      een ratel die blijft stilstaan is in de uitslag te zien. OMHOOG mag alleen
      met een reden in de commit, want dat betekent dat er een pagina met een
      los cijfer is bijgekomen. */
-  const RATEL_NATIONAAL_ZONDER_BRON = 54;
+  /* ──── OP 7 DECEMBER 2026 VAN 54 NAAR 55, MET DE REDEN ─────────────────
+     De regel hierboven zegt: "OMHOOG mag alleen met een reden in de commit."
+     Dit is die reden. Er is één nationale pagina bijgekomen:
+     /subsidies/sprila, gepubliceerd uit de PSEO-laag.
+
+     WAT DIE PAGINA WEL DOET. Haar drie inhoudelijke secties dragen elk een
+     zichtbare bronregel naar RVO met leesdatum, en haar vijf claims dragen
+     alle een bron-URL en een brondatum. De cijfersectie is daarvoor van
+     `specs` naar een tekstsectie met een tabel omgezet, want
+     `genereer-nationaal.mjs` leest `s.bronnen` alleen op een sectie met
+     `alineas` — een `specs`-sectie kan haar bron niet tonen.
+
+     WAAROM ZIJ TOCH MEETELT. De cijfers staan óók in de lead, in het directe
+     antwoord en in de FAQ, en voor die drie bestaat in het sectievocabulaire
+     geen bronveld. Dat is dezelfde structurele grens waardoor (home),
+     energieadvies en energy-hubs in deze lijst staan: elke inhoudspagina met
+     een getal in haar lead valt eronder. De pagina is dus zo goed als zij
+     binnen het huidige vocabulaire kan zijn, en het echte afbouwpad is een
+     bronveld voor de opening, het directe antwoord en de FAQ — een
+     renderwijziging, niet een inhoudelijke.
+
+     DE RATEL BLIJFT EEN RATEL. Omlaag mag altijd; dit is de enige stap omhoog
+     en zij staat hier met haar oorzaak, zodat de volgende lezer niet hoeft te
+     raden welke pagina erbij kwam. */
+  const RATEL_NATIONAAL_ZONDER_BRON = 55;
   const nationaalZonderBron = [];
 
   for (const r of indexRoutes) {

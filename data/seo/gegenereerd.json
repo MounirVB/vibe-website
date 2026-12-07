@@ -1,7 +1,7 @@
 {
   "_toelichting": "Administratie van de vorige generatorrun. Nodig om een bestand op te ruimen zodra zijn route van INDEX naar PENDING gaat.",
-  "_gegenereerd": "2026-12-05",
-  "aantal": 402,
+  "_gegenereerd": "2026-12-07",
+  "aantal": 403,
   "bestanden": [
     "energieadvies.html",
     "kennis.html",
@@ -392,6 +392,7 @@
     "sectoren/zorgvastgoed.html",
     "solar-carports.html",
     "subsidies.html",
+    "subsidies/sprila.html",
     "toepassingen.html",
     "toepassingen/batterij-slim-inzetten.html",
     "toepassingen/bestaande-aansluiting-optimaliseren.html",

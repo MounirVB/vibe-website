@@ -39,6 +39,39 @@ Disallow: /uitvoer/
 __SITEMAP__
 `;
 
+/* HET AANTAL SITEMAP-URL'S IN DE TOELICHTINGSREGEL.
+   --------------------------------------------------------------------------
+   robots.txt noemt in een commentaarregel hoeveel URL's de sitemaps samen
+   dragen, als argument waarom /llms.txt er is. Dat getal stond er MET DE HAND
+   in, en `scripts/geo/test/robots-llms.test.mjs` eist dat het klopt met de
+   sitemaps zoals die op schijf staan.
+
+   GEMETEN GEVOLG: één gepubliceerde pagina (/subsidies/sprila, 7 december
+   2026) bracht de sitemaps van 438 naar 439 URL's en maakte die poort rood.
+   De poort had geen fout gevonden — hij hield een geslaagde publicatie tegen,
+   omdat een statisch bestand een getal droeg dat met elke publicatie
+   verandert. Dat is precies de faalvorm die deze repository vaker heeft
+   gezien, en zij zou zich bij ELKE volgende pagina herhalen.
+
+   De schrijver van de sitemaps KENT dat aantal — hij heeft ze net zelf
+   geschreven. Dus werkt hij die regels bij, en niets anders: de vervanging
+   grijpt alleen op commentaarregels waarin een getal direct vóór een van de
+   twee vaste formuleringen staat. Een robots.txt zonder zo'n regel wordt niet
+   aangevuld; dit bewaakt bestaande beweringen en voegt er geen nieuwe toe.
+
+   HET ZIJN TWEE REGELS EN GEEN ÉÉN, en dat is gemeten en niet aangenomen:
+   robots.txt noemt het aantal zowel bij de Disallow-groep ("van de 438 URL's
+   in de drie sitemaps valt er NUL onder een van deze zeven regels") als bij
+   de verwijzing naar /llms.txt ("de 438 sitemap-URL's"). De poort telt de
+   eerste formulering na. Een vervanging die er maar één raakt, laat een
+   onware bewering staan én houdt de poort rood. */
+const URL_AANTAL_REGELS = /^(\s*#[^\n]*?)(\d[\d.]*)(\s*(?:sitemap-URL|URL's in de drie sitemaps))/gm;
+
+export function metUrlAantal(bestaand, urlAantal) {
+  if (urlAantal == null || !Number.isFinite(urlAantal)) return bestaand;
+  return bestaand.replace(URL_AANTAL_REGELS, (_m, voor, _oud, na) => `${voor}${urlAantal}${na}`);
+}
+
 /**
  * Werkt de sitemapverwijzing in een robots.txt bij, en laat de rest staan.
  *
@@ -54,11 +87,11 @@ __SITEMAP__
  * terugval die minder dekt dan het bestand dat hij vervangt, is een stille
  * verslechtering.
  */
-export function robotsMetSitemap(bestaand, sitemapregel) {
+export function robotsMetSitemap(bestaand, sitemapregel, urlAantal = null) {
   if (bestaand === null || bestaand === undefined) {
     return { inhoud: TERUGVAL_ROBOTS.replace('__SITEMAP__', sitemapregel), hoe: 'nieuw aangelegd' };
   }
-  const regels = bestaand.split('\n');
+  const regels = metUrlAantal(bestaand, urlAantal).split('\n');
   const treffers = regels
     .map((r, i) => [r, i])
     .filter(([r]) => /^\s*Sitemap\s*:/i.test(r));

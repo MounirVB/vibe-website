@@ -24,6 +24,43 @@
         "waar": "data/subsidies/regelingen.json, sleutel sprila",
         "wat": "loket OPEN, open_van 2026-01-20, open_tot 2026-12-18. De uitspraak op de pagina is op de leesdatum juist."
       }
+    },
+    {
+      "route": "subsidies/sprila",
+      "uitspraak": "open tot 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-07",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila, via scripts/seo/pseo/entiteiten.mjs",
+        "wat": "loket OPEN, open_van 2026-01-20 09:00, open_tot 2026-12-18 12:00. De drie uitspraken op de nieuwe pagina /subsidies/sprila zeggen hetzelfde als de hubpagina /subsidies en zijn op de leesdatum juist. Zij vervallen op 2026-12-18 en de poort blokkeert daarna, tenzij de uitspraak als verlopen wordt erkend of de inhoud is bijgewerkt met de ronde die RVO eind januari 2027 verwacht."
+      }
+    },
+    {
+      "route": "subsidies/sprila",
+      "uitspraak": "sluit op 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-07",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila, via scripts/seo/pseo/entiteiten.mjs",
+        "wat": "loket OPEN, open_van 2026-01-20 09:00, open_tot 2026-12-18 12:00. De drie uitspraken op de nieuwe pagina /subsidies/sprila zeggen hetzelfde als de hubpagina /subsidies en zijn op de leesdatum juist. Zij vervallen op 2026-12-18 en de poort blokkeert daarna, tenzij de uitspraak als verlopen wordt erkend of de inhoud is bijgewerkt met de ronde die RVO eind januari 2027 verwacht."
+      }
+    },
+    {
+      "route": "subsidies/sprila",
+      "uitspraak": "aanvragen kan tot 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-07",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila, via scripts/seo/pseo/entiteiten.mjs",
+        "wat": "loket OPEN, open_van 2026-01-20 09:00, open_tot 2026-12-18 12:00. De drie uitspraken op de nieuwe pagina /subsidies/sprila zeggen hetzelfde als de hubpagina /subsidies en zijn op de leesdatum juist. Zij vervallen op 2026-12-18 en de poort blokkeert daarna, tenzij de uitspraak als verlopen wordt erkend of de inhoud is bijgewerkt met de ronde die RVO eind januari 2027 verwacht."
+      }
     }
-  ]
+  ],
+  "_de_drie_erbij_op_7_december_2026": "De pagina /subsidies/sprila is op 7 december 2026 gepubliceerd uit de PSEO-laag. Zij draagt drie uitspraken met dezelfde datum als de hubpagina /subsidies, en poort 20 eist dat elke uitspraak in de tegenwoordige of toekomende tijd hier staat met haar nagemeten stand. Dat is geen formaliteit: zonder deze regels zou een datum die voorbijgaat stil op de pagina blijven staan."
 }

@@ -47,10 +47,10 @@
    WAT 'MINSTENS DERTIG' IN PSEO-02 BETEKENT: EEN OPEN KEUZE, NIET AAN DEZE
    MODULE. De backlogregel heet 'Lokale pilot met minstens dertig
    kandidaatpaginas' (docs/autonoom/backlog.mjs, status TODO). Gemeten uitkomst
-   van dit script op 2026-12-05: 91 kandidaten beoordeeld, 11 door alle acht
+   van dit script op 2026-12-07: 91 kandidaten beoordeeld, 10 door alle acht
    poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 91 ≥ 30, en
    `test/besluit.test.mjs` houdt die ondergrens vast. Onder de lezing 'dertig
-   PAGINA'S die door alle poorten komen' niet: 11 < 30. Dit script kiest niet
+   PAGINA'S die door alle poorten komen' niet: 10 < 30. Dit script kiest niet
    tussen die twee lezingen en verlaagt geen drempel om aan een getal te komen —
    dat zou precies de engine opleveren die pagina's maakt omdat het kan. Beide
    getallen staan in de uitvoer, zodat de keuze zichtbaar bij een mens ligt.
@@ -91,7 +91,11 @@
    `registerplafond()` in entiteiten.mjs rekent dat per rij uit en de uitvoer
    van dit script noemt de rijen zonder familie bij naam. Op 5 december 2026 is
    er één bijgekomen — `subsidieregeling`, op data/subsidies/regelingen.json —
-   en die bracht de telling van 8 naar 11.
+   en die bracht de telling van 8 naar 11. Op 7 december 2026 staat zij op 10,
+   doordat één van die elf — /subsidies/sprila — werkelijk is gepubliceerd en
+   P3_KANNIBALISATIE haar eigen kandidaat sindsdien met URL_BESTAAT weigert;
+   zie het blok bij `BATCHSTAND` hieronder, want een daling die een VERVULDE
+   kans betekent leest anders dan een daling door een defect.
    ========================================================================== */
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
@@ -135,7 +139,7 @@ export const WORTEL = join(HIER, '..', '..', '..');
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
   kandidaten: 91,
-  door_alle_poorten: 11,
+  door_alle_poorten: 10,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -191,10 +195,34 @@ export const BATCHSTAND = Object.freeze({
          /verplichtingen/energiebesparingsplicht-activiteit, en die haalde de
          ondergrens al.
      §22 verbiedt in beide gevallen een link bijzetten om aan een aantal te
-     komen, dus staat daar NIET_PUBLICATIEGEREED met de reden erbij. */
+     komen, dus staat daar NIET_PUBLICATIEGEREED met de reden erbij.
+
+     ──── 11 -> 10 OP 7 DECEMBER 2026 — DE EERSTE VERVULDE KANS ──────────────
+     `door_alle_poorten` ging van 11 naar 10, en dat is GEEN verslechtering.
+     De elfde kandidaat WAS /subsidies/sprila. Die pagina is op 7 december
+     2026 werkelijk gepubliceerd — niet als pseo-artefact maar via de
+     inhoudsmachine, uit data/inhoud/subsidie/sprila.json — en sindsdien
+     weigert P3_KANNIBALISATIE haar eigen kandidaat met zoveel woorden:
+
+       /subsidies/sprila — P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT
+       met /subsidies/sprila
+
+     Dat is de poort die precies doet wat hij moet doen: voor een URL die al
+     bestaat hoort de engine geen tweede pagina te genereren. Het getal meet
+     dus voortaan de RESTERENDE kansen, en dat het zakt is het bewijs dat er
+     één is benut. Wie het ziet dalen en een regressie vermoedt, moet eerst
+     kijken of de weigering URL_BESTAAT heet — dan is de kans vervuld en niet
+     verloren. Zakt het om een andere reden, dan is er wél iets kapot.
+
+     `alle_twaalf_publicatiegereed` gaat 9 -> 8 en dat volgt uit hetzelfde
+     feit: /subsidies/sprila ZAT bij de negen die alle twaalf §24-controles
+     haalden. Hier stond eerst dat zij er niet bij zat; dat was een aanname en
+     de toets weerlegde hem met 8 !== 9. De overige tien kandidaten zijn
+     ongemoeid, dus de daling is precies die ene vervulde kans en niets
+     anders. */
   alle_twaalf_pilot: 0,
-  alle_twaalf_publicatiegereed: 9,
-  gemeten_op: '2026-12-05',
+  alle_twaalf_publicatiegereed: 8,
+  gemeten_op: '2026-12-07',
 });
 
 /* ============================================================================
@@ -311,7 +339,7 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1472,
-  door_alle_poorten: 11,
+  door_alle_poorten: 10,
   eerste_weigering_p1: 1407,
   per_familie: Object.freeze({
     netbeheerder: 7,
