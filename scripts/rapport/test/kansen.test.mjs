@@ -370,3 +370,55 @@ describe('de kwalificatie verrijkt zonder te verplichten', () => {
     assert.equal(nood.klasse, KLASSE.NIET_RELEVANT);
   });
 });
+
+/* ============================================================================
+   HET URGENTIEBLOK HERHAALT ZICHZELF NIET
+   ----------------------------------------------------------------------------
+   GEZIEN OP BLAD 6 VAN EEN PRODUCTIERAPPORTAGE, 7 december 2026, bij de
+   visuele controle die §1 van de activeringsopdracht voorschrijft. Het blok
+   "Waarom dit niet kan wachten" droeg vier zinnen die alle vier begonnen met
+   "de netbeheerder meldt in dit gebied een beperking op…". Een `new Set` ving
+   ze niet: zij zijn niet identiek, want het gebied heeft één congestiestand
+   maar elke kansregel benoemt hem met een eigen staart.
+
+   WAT HIER WORDT GETOETST IS DE EIGENSCHAP en niet de zin: een reden die als
+   TEKST in een andere voorkomt, hoort te verdwijnen. Geen enkele toets
+   hieronder noemt een Nederlandse formulering uit de regelmodules — die zou
+   verouderen zodra iemand een reden herschrijft, en dat is in deze boom de
+   meest voorkomende oorzaak van een toets die de reparatie tegenhoudt.
+   ========================================================================== */
+describe('de urgentieredenen worden ontdubbeld', () => {
+  test('een reden die in een andere staat, verdwijnt — en de langste blijft', async () => {
+    const { ontdubbelRedenen } = await import('../module-kansen.mjs');
+    const kort = 'er is een beperking';
+    const lang = `${kort}; en daarom vraagt dit een andere route`;
+    const uit = ontdubbelRedenen([kort, lang]);
+    assert.deepEqual(uit, [lang],
+      'de korte variant blijft staan naast de lange die hem letterlijk bevat; dan herhaalt het '
+      + 'urgentieblok zichzelf');
+  });
+
+  test('en de spiegel: twee redenen die niets delen, blijven allebei', () => {
+    /* Zonder dit geval zou een ontdubbeling die ALLES weggooit ook groen staan,
+       en dan verdwijnt een echte tweede reden uit het document. */
+    const uit = ontdubbelRedenenHulp(['de afname knelt', 'de teruglevering knelt']);
+    assert.equal(uit.length, 2);
+  });
+
+  test('de volgorde is lang naar kort, zodat de informatieve variant vooropstaat', () => {
+    const uit = ontdubbelRedenenHulp(['kort hier', 'een duidelijk langere reden hier']);
+    assert.equal(uit[0], 'een duidelijk langere reden hier');
+  });
+
+  test('leeg, null en dubbel leveren geen lege zin op', () => {
+    /* Drietallig in de praktijk: `urgentieReden` mag null zijn — de fixture in
+       dit bestand draagt dat geval zelf — en een null die als zin in het
+       document belandt, is een lege bewering. */
+    assert.deepEqual(ontdubbelRedenenHulp([]), []);
+    assert.deepEqual(ontdubbelRedenenHulp([null, undefined]), []);
+    assert.deepEqual(ontdubbelRedenenHulp(['a', 'a']), ['a']);
+  });
+});
+
+/** Dezelfde functie, één keer geladen voor de synchrone toetsen hierboven. */
+const { ontdubbelRedenen: ontdubbelRedenenHulp } = await import('../module-kansen.mjs');

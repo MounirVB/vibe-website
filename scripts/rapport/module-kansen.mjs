@@ -181,6 +181,43 @@ function onvoldoendeblok(kansen) {
    een adviseur of een technisch inkoper, en die heeft de tabel in deze vorm
    juist wel nodig.
    ========================================================================== */
+/**
+ * De urgentieredenen voor het blok "Waarom dit niet kan wachten", ontdubbeld.
+ *
+ * ══════════ EEN REDEN DIE IN EEN ANDERE STAAT, VOEGT NIETS TOE ══════════════
+ * GEZIEN OP BLAD 6 VAN DE PRODUCTIERAPPORTAGE, 7 december 2026, bij de visuele
+ * controle die §1 van de activeringsopdracht voorschrijft. Dat blok droeg vier
+ * zinnen die alle vier begonnen met "de netbeheerder meldt in dit gebied een
+ * beperking op…". In een document dat commercieel overtuigend moet zijn, leest
+ * dat als machinewerk.
+ *
+ * `new Set` ving ze niet, want zij zijn niet IDENTIEK: het gebied heeft één
+ * congestiestand, maar verschillende kansregels benoemen hem elk met een eigen
+ * staart. Twee ervan verhielden zich als deeltekst tot elkaar — de korte
+ * variant uit kansen/matrix.mjs staat letterlijk in de langere uit
+ * kansen/regels.mjs.
+ *
+ * DEZE ONTDUBBELING KENT GEEN NEDERLANDS. Zij laat een reden vallen die ALS
+ * TEKST in een andere voorkomt en houdt de langste. Geen woordpatroon, geen
+ * lijst van zinnen — die zouden verouderen zodra iemand een reden
+ * herformuleert, en dat is in deze boom drieëntwintig keer de oorzaak geweest.
+ *
+ * WAT ZIJ NIET OPLOST, en dat staat zo in het activeringsverslag: een gebied
+ * met een beperking in BEIDE richtingen levert daarnaast de twee enkelzijdige
+ * redenen op ("op afname" en "op teruglevering"). Die zijn geen deeltekst van
+ * de gecombineerde en blijven dus staan — vier zinnen worden er drie en geen
+ * twee. Dat laatste vraagt een signaalsleutel per reden in kansen/regels.mjs
+ * én kansen/matrix.mjs, en dat is een wijziging over twee regelmodules: geen
+ * "eenvoudig af te werken pakkingsprobleem" in de zin van §1.
+ */
+export function ontdubbelRedenen(redenen) {
+  const uniek = [...new Set((redenen || []).filter(Boolean))]
+    /* De langste eerst, zodat een deeltekst altijd ná zijn omhulsel staat en
+       de informatieve variant degene is die blijft. */
+    .sort((a, b) => b.length - a.length);
+  return uniek.filter((r, i) => !uniek.some((ander, j) => j < i && ander.includes(r)));
+}
+
 export function kansenBijlage(kansen) {
   return {
     soort: 'tabel',
@@ -292,7 +329,33 @@ export function kansenModule(feiten, ctx = {}) {
        "…staat achter in de rij Dat raakt optimalisatie…" — twee zinnen zonder
        punt ertussen, beginnend met een kleine letter. Een zinsdeel wordt hier
        een zin, en dat gebeurt op één plek zodat elke volgende reden het erft. */
-    const redenen = [...new Set(dringend.map((k) => k.urgentieReden))].map(alsZin);
+    /* ══════════ EEN REDEN DIE IN EEN ANDERE STAAT, VOEGT NIETS TOE ══════════
+       GEZIEN OP BLAD 6 VAN DE PRODUCTIERAPPORTAGE, 7 december 2026, bij de
+       visuele controle die §1 van de activeringsopdracht voorschrijft. Het
+       blok "Waarom dit niet kan wachten" droeg vier zinnen die alle vier
+       begonnen met "de netbeheerder meldt in dit gebied een beperking op…".
+       Dat leest als machinewerk in een document dat commercieel overtuigend
+       moet zijn.
+
+       `new Set` ving ze niet, want zij zijn niet IDENTIEK: het gebied heeft
+       één congestiestand, maar verschillende kansregels benoemen hem elk met
+       een eigen staart. Twee ervan verhielden zich als deeltekst tot elkaar —
+       de korte variant uit kansen/matrix.mjs staat letterlijk in de langere
+       uit kansen/regels.mjs.
+
+       DEZE ONTDUBBELING IS STRUCTUREEL EN KENT GEEN NEDERLANDS: zij laat een
+       reden vallen die ALS TEKST in een andere voorkomt, en houdt de langste.
+       Geen patroon op woorden, geen lijst van zinnen — die zouden verouderen
+       zodra iemand een reden herformuleert.
+
+       WAT ZIJ NIET OPLOST, en dat staat in het activeringsverslag: een gebied
+       met een beperking in BEIDE richtingen levert daarnaast nog de twee
+       enkelzijdige redenen op ("op afname" en "op teruglevering"). Die zijn
+       geen deeltekst van de gecombineerde en blijven dus staan. Dat vraagt een
+       sleutel per signaal in kansen/regels.mjs én kansen/matrix.mjs, en dat is
+       een wijziging over twee regelmodules — geen "eenvoudig af te werken
+       pakkingsprobleem" in de zin van §1. */
+    const redenen = ontdubbelRedenen(dringend.map((k) => k.urgentieReden)).map(alsZin);
     blokken.push({
       soort: 'voorbehoud',
       kop: 'Waarom dit niet kan wachten',

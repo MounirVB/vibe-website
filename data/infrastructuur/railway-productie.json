@@ -1,5 +1,5 @@
 {
-  "gemeten_op": "2026-12-05",
+  "gemeten_op": "2026-12-07",
   "gemeten_met": "scripts/release/infrastructuur.mjs --meet",
   "toelichting": "Uitsluitend leescommando's. Van omgevingsvariabelen staan ALLEEN namen in dit bestand.",
   "railway": {
@@ -240,7 +240,7 @@
       "startcommando": "npm run planner",
       "replicas": 1,
       "cron": "0 * * * *",
-      "volgende_cronrun": "2026-12-05T21:00:00Z",
+      "volgende_cronrun": "2026-12-07T06:00:00Z",
       "dienstdomeinen": [],
       "eigen_domeinen": [],
       "laatste_uitrol": {
@@ -338,7 +338,7 @@
       "Volume: postgres-volume",
       "Attached to: Postgres",
       "Mount path: /var/lib/postgresql/data",
-      "Storage used: 372MB/5000MB",
+      "Storage used: 373MB/5000MB",
       "Status: Ready"
     ]
   },
@@ -426,30 +426,5 @@
       "status": 405,
       "type": null
     }
-  ],
-  "google_toegang": {
-    "gemeten_op": "2026-12-05",
-    "sleutel_aanwezig": true,
-    "site_url_aanwezig": true,
-    "json_leesbaar": true,
-    "gcp_project": "vibe-energy-509410",
-    "dienstaccount_domein": "vibe-energy-509410.iam.gserviceaccount.com",
-    "gsc": {
-      "token_status": 200,
-      "sites_status": 200,
-      "properties": [
-        {
-          "property": "sc-domain:vibeenergy.nl",
-          "machtiging": "siteFullUser"
-        }
-      ],
-      "reden": null
-    },
-    "ga4": {
-      "token_status": 200,
-      "accountsummaries_status": 403,
-      "aantal_accounts": null,
-      "reden": "Google Analytics Admin API has not been used in project 982954656950 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/analyticsadmin.googleapis.com/overview?project=982954656950 then retry. If you enabled this API recently, wait a few minutes for the act"
-    }
-  }
+  ]
 }
