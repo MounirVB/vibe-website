@@ -168,6 +168,9 @@ const projBron = lees('data', 'bewijs', 'projecten-geo.json');
 const takBron = lees('data', 'bewijs', 'bedrijfstakken.json');
 
 const register = new Map(reg.routes.map((r) => [r.route, r]));
+const { alleTerreinen: alleTerreinenSeo } = await import('./lib/terreinen.mjs');
+const { naamNet: terreinNaamNet } = await import('./genereer-terreinen.mjs');
+
 const motor = new Linkmotor(register);
 
 /* De voorwaardelijke navigatie-items (nu: /nieuws) mogen alleen in de
@@ -504,6 +507,29 @@ function projectenVanProvincie(p) {
   return gemeentenMetProject(p).flatMap((x) =>
     (projBron.per_gemeente[x.g.gemeentecode] || []).map((pr) => ({ ...pr, gemeente: x.g.naam }))
   );
+}
+
+/* DE TERREINROUTES VAN ÉÉN GEMEENTE, uit dezelfde brug die de terreinpagina's
+   zelf bouwt. Hier wordt niets nagerekend: `alleTerreinen()` levert de route en
+   de naam, en `verwantBlok()` filtert op INDEX. De lijst wordt ÉÉN keer
+   opgebouwd en per gemeente opgezocht; over 337 gemeenten zou een lus per
+   gemeente het register 337 keer lezen. */
+const terreinenPerGemeente = (() => {
+  const uit = new Map();
+  try {
+    const lijst = alleTerreinenSeo({ gemeenten });
+    for (const t of lijst) {
+      if (!uit.has(t.gemeente.gemeentecode)) uit.set(t.gemeente.gemeentecode, []);
+      uit.get(t.gemeente.gemeentecode).push({ route: t.route, naam: terreinNaamNet(t.naam) });
+    }
+  } catch (e) {
+    console.log(`bedrijventerreinen: geen terreinlijst (${e.message}); de gemeentepagina's krijgen geen terreinlinks`);
+  }
+  return uit;
+})();
+
+function terreinroutesVan(g) {
+  return terreinenPerGemeente.get(g.gemeentecode) || [];
 }
 
 /** De verwante-blokken, altijd gefilterd op INDEX. */
@@ -1391,6 +1417,20 @@ function bouwGemeente(g) {
         })
       : '',
     verwantBlok(route, [
+      /* DE BEDRIJVENTERREINEN VAN DEZE GEMEENTE, MET NAAM EN LINK.
+         §2 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md
+         vraagt de gemeentepagina's te verrijken met onder meer
+         "Bedrijventerreinen". Zij noemden de zes grootste al in de lopende
+         tekst; wat ontbrak was de LINK naar de pagina per terrein.
+
+         Dit lost tegelijk een gemeten gebrek op. Poort 8 (weespagina's) vond
+         114 terreinpagina's zonder inkomende statische link: een terreinpagina
+         linkt naar haar zes grootste buren, dus het zevende en volgende
+         terrein van een gemeente werd door niemand aangehaald. De
+         gemeentepagina is de natuurlijke ouder en haalt ze nu alle aan.
+         `verwantBlok()` filtert zelf op INDEX, dus een terrein dat de selectie
+         niet heeft gehaald komt er niet in. */
+      { kop: `Bedrijventerreinen in ${g.naam}`, items: terreinroutesVan(g) },
       { kop: `Oplossingen in ${g.naam}`, items: fams.map((f) => ({ route: f.route, naam: f.naam })) },
       /* Profielgestuurd: de sectoren en toepassingen die bij de bedrijvigheid
          van DEZE gemeente horen. Dit is de keten sector -> toepassing -> regio
@@ -1639,6 +1679,21 @@ for (const g of gemeenten) {
    vorm daar uit het inhoudsbestand komt en niet uit het bewijs. */
 const { bouwNationaal } = await import('./genereer-nationaal.mjs');
 const nat = bouwNationaal({ register, motor, schrijf, reg });
+
+/* De bedrijventerreinen — eigen module, zelfde vorm als bouwNationaal. §3 van
+   docs/strategisch-dossier/12-opdracht-strategische-correctie.md. Welke
+   terreinen een pagina krijgen, staat in data/seo/terreinselectie.json en is
+   daar gemeten op de werkelijk gerenderde tekst; deze aanroep rendert alleen
+   de routes die in het register op INDEX staan.
+
+   KOMT NA bouwNationaal: een terreinpagina linkt naar /laadplein,
+   /systeem-energieopslag en de kennispagina's, en de linkmotor moet die al
+   gezien hebben. */
+const { bouwTerreinen } = await import('./genereer-terreinen.mjs');
+const terr = bouwTerreinen({ motor, schrijf, reg, gemeenten });
+if (terr.geschreven.length) {
+  console.log(`bedrijventerreinen: ${terr.geschreven.length} pagina('s) geschreven`);
+}
 
 /* Het nieuwskanaal. Eigen module omdat een nieuwsartikel zijn navigatie en
    bronnenlijst afleidt uit de contractvelden in plaats van ze uit te typen.

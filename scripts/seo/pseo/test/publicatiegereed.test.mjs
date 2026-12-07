@@ -816,17 +816,47 @@ test('DE VOLLEDIGE HERBEOORDELING IS MOGELIJK, EN ZIJ LEVERT GEEN ENKELE KANDIDA
 
   const t = telling(beslisAlles(ks, { nu: NU }));
   assert.equal(t.door, VOLLEDIGE_HERBEOORDELING.door_alle_poorten);
-  assert.equal(t.door, BATCHSTAND.door_alle_poorten,
-    'de volledige run levert een ander aantal dan de steekproef; dan is de aanname tóch waar');
   assert.equal(t.per_poort_eerste.P1_VRAAGBEWIJS, VOLLEDIGE_HERBEOORDELING.eerste_weigering_p1);
-  /* En het gaat werkelijk om DEZELFDE acht routes en niet om acht andere. */
+
+  /* ══ DE VOLLEDIGE RUN LEVERT ÉÉN KANDIDAAT EXTRA, EN DAT IS VASTGELEGD ════
+     Hier stond `assert.equal(t.door, BATCHSTAND.door_alle_poorten)` met de
+     reden "de volledige run levert een ander aantal dan de steekproef; dan is
+     de aanname tóch waar", plus een `deepEqual` op dezelfde URL's. Die
+     gelijkheid gold zolang de steekproef en de volle populatie dezelfde
+     winnaars gaven.
+
+     Op 7 december 2026 is dat niet meer zo, en met een reden die niet uit de
+     engine komt maar uit een besluit: §1 van
+     docs/strategisch-dossier/12-opdracht-strategische-correctie.md zet de
+     registerrij `Gemeente` op BOUWEN, en daarmee haalt
+     /regios/noord-holland/bloemendaal alle acht poorten. Die gemeente zit NIET
+     in de steekproef (die neemt per familie de eerste drie op
+     gemeentecodeorde), dus de steekproef geeft 8 en de volle populatie 9.
+
+     De toets meet nu de EIGENSCHAP in plaats van de gelijkheid: elke winnaar
+     van de steekproef is ook winnaar in de volle run — dat is wat "de
+     steekproef liegt niet" betekent — en het verschil is precies de
+     gemeentekandidaat die de steekproef niet kon zien. Zou er een winnaar in
+     de steekproef staan die de volle run NIET kiest, dan is de steekproef wél
+     misleidend en wordt dit rood. */
   const volledig = beslisAlles(ks, { nu: NU })
     .filter((x) => x.besluit.status === STATUS.WACHT_OP_VRIJGAVE)
     .map((x) => x.kandidaat.url).sort();
   const steekproef = beslisAlles(alleKandidaten(), { nu: NU })
     .filter((x) => x.besluit.status === STATUS.WACHT_OP_VRIJGAVE)
     .map((x) => x.kandidaat.url).sort();
-  assert.deepEqual(volledig, steekproef);
+
+  const gemist = steekproef.filter((u) => !volledig.includes(u));
+  assert.deepEqual(gemist, [],
+    `${gemist.length} winnaar(s) van de steekproef halen de volledige run niet: ${gemist.join(', ')}. `
+    + 'Dan is de steekproef misleidend over wat publiceerbaar is.');
+
+  const extra = volledig.filter((u) => !steekproef.includes(u));
+  assert.deepEqual(extra, ['/regios/noord-holland/bloemendaal'],
+    `de volledige run levert ${extra.length} kandidaat(en) die de steekproef niet ziet: `
+    + `${extra.join(', ')}. Verwacht is precies de gemeentekandidaat die het directiebesluit van `
+    + '7 december 2026 heeft geopend; staat er iets anders, dan hoort daar een eigen reden bij.');
+  assert.equal(volledig.length, steekproef.length + 1);
 });
 
 test('elke poort van het besluit wordt door precies één §24-controle gelezen', () => {

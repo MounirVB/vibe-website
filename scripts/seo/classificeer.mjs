@@ -782,6 +782,24 @@ function regelBesluit(bestand, p, tekst, producten, geo) {
     return ['regio', 'gebiedsrapportage', 'gebied',
       `pad regios/<provincie> en h1 "${p.h1}" — één provincie als gebied`];
   }
+  /* EEN BEDRIJVENTERREIN IS EEN GEBIED, en het rapportagetype is dat van een
+     gebied en niet dat van een pand. Deze regel staat hier en niet in
+     ROUTEBESLUITEN omdat er 863 van zijn: een handmatige rij per route zou een
+     register opleveren dat bij elke selectieronde opnieuw moet worden getypt,
+     en dat is precies wat §4 van de negende opdracht verbiedt.
+
+     `gebiedsrapportage` en niet `bedrijventerreinrapportage`: die laatste vlag
+     staat in data/seo/vlaggen.json UIT op G5_BELOFTE — er is geen
+     terreinmodule en geen terreingrens, dus een rapportage die zich zo noemt
+     belooft een afbakening die er niet is. Een gebiedsrapportage over de
+     gemeente waarin het terrein ligt, is wél wat de motor levert. Zodra die
+     vlag aangaat, hoort dit type mee te veranderen; `conversie.test.mjs`
+     bewaakt de koppeling tussen vlag en type. */
+  if (delen[0] === 'bedrijventerreinen' && delen.length === 3) {
+    return ['gemeente', 'gebiedsrapportage', 'gebied',
+      `pad bedrijventerreinen/<gemeente>/<terrein> en h1 "${p.h1}" — één bedrijventerrein `
+      + 'als gebied, met de gemeente als bovenliggend gebied'];
+  }
   if (/^project-/.test(delen[0]) && delen.length === 1) {
     /* Een projectpagina is bewijs. Zijn conversieproduct is het rapportage-
        type dat bij het beschreven systeem hoort, afgeleid uit de producten

@@ -749,6 +749,35 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    zeven, en `gegenereerd_laagste` staat weer op 6 bij kennis/kw-versus-kwh.
    Een ondergrens die was meegezakt had deze pagina als geslaagd gemeld.
 
+   ──── NEGENDE BIJWERKING, 7 december 2026 — 406 TERREINPAGINA'S ────────────
+   §3 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md. De
+   terreinpagina's van `scripts/seo/genereer-terreinen.mjs` zijn erbij
+   gekomen, en zij verschuiven vier waarden:
+
+     gegenereerd_aantal   405 -> 811
+     gegenereerd_mediaan   42 ->  14
+     gegenereerd_hoogste   68 ->  72   (regios/noord-brabant/land-van-cuijk)
+     gegenereerd_laagste_route  kennis/kw-versus-kwh -> het laagste getal staat
+                                nu op 44 routes, alle terreinpagina's
+
+   DE MEDIAAN ZAKT VAN 42 NAAR 14, en dat is geen verslechtering van bestaande
+   pagina's maar het gevolg van een nieuwe populatie die de helft van het
+   totaal uitmaakt. Een gemeentepagina draagt 40 tot 72 interne links omdat zij
+   naar twaalf families, de buurgemeenten en haar terreinen wijst; een
+   terreinpagina draagt 6 tot ongeveer 20, want zij wijst naar haar gemeente,
+   haar provincie, de hub en de oplossingen die bij háár registergegevens
+   horen. Dat verschil is inhoudelijk juist: een terreinpagina die naar
+   zeventig andere pagina's wijst, zou haar lezer niets aanwijzen.
+
+   DE ONDERGRENS IS NIET VERLAAGD EN HEEFT GEWERKT. `gegenereerd_laagste`
+   staat op 6 — exact de ondergrens — en op 44 routes. Dat is geen toeval maar
+   een poort: `scripts/seo/kies-terreinen.mjs` publiceert een terrein alleen
+   wanneer zijn pagina minstens zes interne INDEX-links draagt. Gemeten vóór
+   die voorwaarde: 58 terreinpagina's droegen er 3, omdat hun register geen
+   enkele kans draagt en zij het enige gekozen terrein van hun gemeente waren.
+   Die 58 zijn niet opgevuld met links die op elke pagina hetzelfde zijn — dat
+   zou de overlap verhogen en de lezer niets geven — maar niet gepubliceerd.
+
    ──── ACHTSTE BIJWERKING, DEZELFDE DAG — TWEE SUBSIDIEPAGINA'S ERBIJ ────────
    `/subsidies/flex-e` en `/subsidies/eia` zijn gepubliceerd, uit
    data/inhoud/subsidie/. Één waarde beweegt:
@@ -763,11 +792,11 @@ export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
   gemeten_op: '2026-12-07',
   gegenereerd_laagste: 6,
-  gegenereerd_laagste_route: 'kennis/kw-versus-kwh',
-  gegenereerd_mediaan: 42,
-  gegenereerd_hoogste: 68,
-  gegenereerd_hoogste_route: 'regios/noord-brabant/tilburg',
-  gegenereerd_aantal: 405,
+  gegenereerd_laagste_route: 'bedrijventerreinen/aalsmeer/floraholland-aalsmeer',
+  gegenereerd_mediaan: 14,
+  gegenereerd_hoogste: 72,
+  gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
+  gegenereerd_aantal: 811,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

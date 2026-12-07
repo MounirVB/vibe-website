@@ -7,7 +7,10 @@
      2 haal-bewijs         netwerk; heeft data/geo nodig
      3 haal-bedrijfstakken netwerk; heeft data/geo nodig
      4 haal-netbeheerder   netwerk; heeft data/geo nodig
-     5 bouw-routes         heeft data/geo + data/bewijs + data/inhoud nodig
+     5 kies-terreinen      rendert elke terreinkandidaat en meet de overlap;
+                            schrijft data/seo/terreinselectie.json
+     6 bouw-routes         heeft data/geo + data/bewijs + data/inhoud +
+                            data/seo/terreinselectie.json nodig
      6 genereer            heeft data/seo/routes.json nodig; schrijft de HTML
      7 herstel-bestaand    werkt op de bestaande HTML; moet NA genereer, omdat
                            hij het manifest gebruikt om gegenereerde bestanden
@@ -75,6 +78,12 @@ const stappen = [
 
      Draai hem dus met opzet, en commit de uitkomst:
        node scripts/seo/vrijgeven-r31.mjs [--fase 1] [--droog] */
+  /* DE TERREINSELECTIE KOMT VÓÓR bouw-routes, want die leest haar uitkomst.
+     §4 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md:
+     "Het systeem moet niet afhankelijk zijn van handmatige opdrachten om
+     nieuwe pagina's te publiceren." Daarom staat deze stap IN de keten en niet
+     ernaast. Gemeten duur: 49 s voor 3.646 kandidaten, twee drempels. */
+  { naam: 'kies-terreinen', netwerk: false, args: ['--schrijf'], toelichting: 'welke bedrijventerreinen een eigen pagina krijgen' },
   { naam: 'bouw-routes', netwerk: false },
   { naam: 'genereer', netwerk: false },
   { naam: 'herstel-bestaand', netwerk: false },

@@ -308,13 +308,29 @@ test('publicatiestatus hangt aan de NULMETING en niet aan de actuele knoppen', (
      De assertie is niet het GETAL maar de VERHOUDING: na de integratie staat
      395 pagina's op implementatiestatus AANGESLOTEN, en als publicatiestatus
      daaraan hing, zou 'bestaand-te-verbeteren' bijna leeg zijn. */
-  const teVerbeteren = paginas.filter((p) => p.publicatiestatus === 'bestaand-te-verbeteren').length;
-  const aangesloten = paginas.filter((p) => p.implementatiestatus === 'AANGESLOTEN').length;
+  /* DE NOEMER IS DE POPULATIE DIE BIJ DE NULMETING BESTOND, en dat is een
+     correctie van 7 december 2026. De verhouding hierboven gold toen ELKE
+     pagina ouder was dan de integratie. Sinds er pagina's BIJKOMEN — 3
+     subsidiepagina's en 463 bedrijventerreinpagina's — is dat niet meer waar:
+     een pagina die ná de nulmeting is geboren kan per definitie niet
+     'bestaand-te-verbeteren' zijn, want er was niets om te verbeteren. Hun
+     nulmetingsherkomst is NA_DE_NULMETING.
+
+     Zij meetellen in de noemer maakte de toets rood zonder dat er iets kapot
+     was: 427 te verbeteren tegen 870 aangesloten. De EIGENSCHAP die deze toets
+     bewaakt is onveranderd en wordt nu gemeten op de pagina's waarover zij iets
+     zegt. Zou `publicatiestatus` weer uit de actuele knoppen worden afgeleid,
+     dan zakt deze verhouding nog net zo hard in. */
+  const vanVoorDeNulmeting = paginas.filter((p) => p.cta_oorspronkelijk_herkomst !== 'NA_DE_NULMETING');
+  const teVerbeteren = vanVoorDeNulmeting.filter((p) => p.publicatiestatus === 'bestaand-te-verbeteren').length;
+  const aangesloten = vanVoorDeNulmeting.filter((p) => p.implementatiestatus === 'AANGESLOTEN').length;
+  assert.ok(vanVoorDeNulmeting.length > 400,
+    `maar ${vanVoorDeNulmeting.length} pagina's bestonden bij de nulmeting; dan meet deze toets niets`);
   assert.ok(aangesloten > 300, `er zijn maar ${aangesloten} aangesloten pagina's; dan meet deze toets niets`);
   assert.ok(teVerbeteren > aangesloten * 0.8,
-    `${teVerbeteren} pagina's staan op 'bestaand-te-verbeteren' terwijl er ${aangesloten} zijn `
-    + 'aangesloten. Dat wijst erop dat publicatiestatus weer uit de ACTUELE knoppen wordt '
-    + 'afgeleid in plaats van uit de nulmeting.');
+    `${teVerbeteren} van de ${vanVoorDeNulmeting.length} pagina's van vóór de nulmeting staan op `
+    + `'bestaand-te-verbeteren' terwijl er ${aangesloten} zijn aangesloten. Dat wijst erop dat `
+    + 'publicatiestatus weer uit de ACTUELE knoppen wordt afgeleid in plaats van uit de nulmeting.');
 
   /* En elke grond noemt de nulmeting of het ontbreken van een propositie. */
   for (const p of paginas) {

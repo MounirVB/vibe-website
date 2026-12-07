@@ -871,14 +871,22 @@ ${rijen
 }
 
 /** Een tekstsectie met kop. `prose` is al opgemaakte HTML. */
-export function tekstsectie({ id, kop, lead, prose, variant = '' }) {
+/* `bronnen` IS DE VIJFDE BOUWSTEEN DIE HEM KRIJGT, en daarmee is de rij
+   compleet: directAntwoord(), faqSectie(), canvasband(), specs() en nu
+   tekstsectie(). Poort 10 van audit.mjs zoekt een `data-bron`-alinea BINNEN de
+   `<section>` die een cijfer draagt, en een tekstsectie is de plek waar een
+   gegenereerde pagina haar cijfers in lopende tekst zet. Zonder deze parameter
+   moest elke aanroeper `bronregel()` zelf aan zijn prose plakken — vijf keer
+   dezelfde handeling op vijf plekken, en één vergeten plek is een blokkerende
+   bevinding per pagina. */
+export function tekstsectie({ id, kop, lead, prose, variant = '', bronnen = null }) {
   return `  <section class="ve-sec ve-sec--lg ${variant}"${id ? ` id="${id}"` : ''}>
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">${kop}</h2>${lead ? `\n        <p class="ve-lead">${lead}</p>` : ''}
       </div>
       <div class="ve-prose">
-${prose}
+${prose}${bronnen && bronnen.length ? `\n        ${bronregel(bronnen)}` : ''}
       </div>
     </div>
   </section>`;
@@ -920,14 +928,24 @@ ${cellen}
 }
 
 /** Definitielijst met harde specificaties. rijen: [[term, waarde]] */
-export function specs({ kop, rijen, noot }) {
+/* `bronnen` HOORT HIER OM DEZELFDE REDEN ALS BIJ directAntwoord() EN faqSectie().
+   Een specificatieblok is per definitie een blok CIJFERS, en poort 10 van
+   audit.mjs zoekt een `data-bron`-alinea binnen de `<section>` die een cijfer
+   draagt. `noot` rendert gewone tekst en telt daar niet mee. Gemeten op
+   7 december 2026: zonder deze parameter leverde elke terreinpagina met een
+   cijfertabel één blokkerende bevinding op — 863 in één ketenrun. */
+export function specs({ kop, rijen, noot, bronnen = null }) {
   return `  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop">${ic('meter')}<h2 class="ve-h4">${kop}</h2></div>
         <dl>
 ${rijen.map(([t, w]) => `          <dt class="ve-small">${t}</dt>\n          <dd class="ve-body">${w}</dd>`).join('\n')}
-        </dl>${noot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${noot}</p>` : ''}
+        </dl>${noot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${noot}</p>` : ''}${
+    bronnen && bronnen.length
+      ? `\n        <div style="margin-top:var(--ve-s-md)">${bronregel(bronnen)}</div>`
+      : ''
+  }
       </div>
     </div>
   </section>`;

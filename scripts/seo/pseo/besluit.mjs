@@ -270,6 +270,35 @@ export function p1Vraagbewijs(k, { proefPlekken = new Map() } = {}) {
     };
   }
   if (k.advies === ADVIES.BOUWEN) {
+    /* EEN BESLUIT WORDT NIET ALS METING GERAPPORTEERD. Sinds 7 december 2026
+       kan een directiebesluit het advies van een registerrij overrulen (zie
+       data/directiebesluiten.json en `adviesVoor()` in entiteiten.mjs). Die
+       twee zijn niet hetzelfde ding, en deze poort geeft zijn uitkomst terug
+       onder de sleutel `meting`. Zou hij hier alleen `k.advies` noemen, dan
+       stond er "het entiteitregister adviseert BOUWEN" bij een rij die
+       AFWIJZEN meet — en dan is de nulmeting die §1 van de opdracht juist wil
+       behouden, uit het verslag verdwenen. Daarom staan ze hier beide, met de
+       opdracht erbij die het besluit geeft. */
+    if (k.adviesbesluit) {
+      const b = k.adviesbesluit;
+      return {
+        ok: true,
+        waarom: `een DIRECTIEBESLUIT laat '${k.registerrij}' bouwen (${b.opdrachtregel || b.opdracht}, `
+          + `${b.datum}). De METING onder die rij staat onveranderd op ${b.advies_was} met `
+          + `zoekvraag ${k.adviesrij ? k.adviesrij.zoekvraag_oordeel : 'onbekend'} en commercieel `
+          + `${k.adviesrij ? k.adviesrij.commercieel : 'onbekend'}; zij is historische nulmeting en `
+          + 'geen afwijzingsgrond meer. De overige poorten blijven onverkort gelden',
+        meting: {
+          advies: b.advies_was,
+          registerrij: k.registerrij,
+          zoekvraag_oordeel: k.adviesrij ? k.adviesrij.zoekvraag_oordeel : null,
+          commercieel: k.adviesrij ? k.adviesrij.commercieel : null,
+        },
+        besluit: {
+          advies: k.advies, opdracht: b.opdracht, regel: b.opdrachtregel || null, datum: b.datum,
+        },
+      };
+    }
     return {
       ok: true,
       waarom: `het entiteitregister adviseert BOUWEN voor '${k.registerrij}': zoekvraag aangetoond, `

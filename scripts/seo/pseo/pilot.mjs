@@ -225,6 +225,29 @@ export const BATCHSTAND = Object.freeze({
      inhoudsbestand; de poorten keuren ze goed, maar zij schrijven de tekst
      niet.
 
+     ──── 8 -> 9 OP 7 DECEMBER 2026 — HET GEMEENTEBESLUIT OPENT ÉÉN ROUTE ───
+     §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md zet
+     de registerrij `Gemeente` van UITSTELLEN op BOUWEN. Gevolg, gemeten over
+     de volledige herbeoordeling van 1.472 kandidaten: er komt ÉÉN kandidaat
+     bij die alle acht poorten haalt, en dat is
+     /regios/noord-holland/bloemendaal.
+
+     WAAROM JUIST DIE ENE. 337 van de 342 gemeenten hebben al een pagina, en
+     voor die 337 weigert P3_KANNIBALISATIE de kandidaat terecht met
+     URL_BESTAAT — §2 van de opdracht zegt met zoveel woorden "Behoud
+     bestaande URL's waar mogelijk". Bloemendaal is een van de vijf zonder
+     pagina, en haalt als enige van die vijf ook P2, P4 tot P8.
+
+     DEZE KANDIDAAT WORDT NIET GEPUBLICEERD, en dat is geen tegenspraak maar
+     twee registers met twee verschillende vragen. `scripts/seo/bouw-routes.mjs`
+     registreert een gemeentepagina op de BEWIJSscore van die gemeente — een
+     gerealiseerd project, bedrijventerreinen, een CBS-vestigingscijfer — en
+     Bloemendaal haalt die drempel niet. De pSEO-poorten zeggen "deze pagina
+     zou kwalitatief kunnen"; de bewijsdrempel zegt "er is hier geen aantoonbaar
+     lokaal verhaal". Dat laatste is een inhoudelijk oordeel en het blijft
+     staan. Het getal 9 hoort daarom in het verslag onder de RESTERENDE
+     publicatiekansen (§11) en niet onder de gepubliceerde pagina's.
+
      `alle_twaalf_publicatiegereed` gaat 9 -> 8 -> 7. Eerst omdat
      /subsidies/sprila bij de negen zat die alle twaalf §24-controles haalden
      (hier stond eerst dat zij er niet bij zat; dat was een aanname en de
@@ -352,8 +375,31 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1472,
-  door_alle_poorten: 8,
-  eerste_weigering_p1: 1407,
+  door_alle_poorten: 9,
+  /* 1407 -> 727 OP 7 DECEMBER 2026, EN HET VERSCHIL IS EXACT TE VERANTWOORDEN.
+     §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md geeft
+     de registerrijen `Bedrijventerrein (IBIS)` en `Gemeente` vrij. P1 weigerde
+     die twee families als eerste; nu niet meer:
+
+       bedrijventerrein  338 kandidaten
+       gemeente          342 kandidaten
+       samen             680
+
+       1.407 − 680 = 727   en dat is wat er gemeten wordt.
+
+     De 727 die overblijven zijn de families die P1 nog steeds weert, en die
+     weigering is onveranderd: gemeente×product (342, geen rij in het
+     register), netbeheerder×gemeente (AFWIJZEN), woonplaats (geen rij) en
+     vastgoedtype (UITSTELLEN). Daar is geen besluit over genomen en er is dus
+     niets aan verzwakt.
+
+     WAAR DIE 680 NU OMVALLEN, en dat is het inhoudelijke antwoord op de vraag
+     of het besluit de poorten heeft uitgehold: P3_KANNIBALISATIE weigert er
+     359 (van 15 naar 359 — de 337 bestaande gemeentepagina's plus de
+     terreinroutes die al bestaan) en P5_CONVERSIEWEG 324 (van 9 naar 324 — de
+     vlag `bedrijventerreinrapportage` staat UIT op G5_BELOFTE). Niet één van
+     die 680 is door een open poort geglipt. */
+  eerste_weigering_p1: 727,
   per_familie: Object.freeze({
     netbeheerder: 7,
     transportvorm: 39,

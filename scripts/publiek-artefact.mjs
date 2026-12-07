@@ -80,6 +80,14 @@ export const PUBLIEKE_MAPPEN = [
      publieke is de veilige standaard — hij kan niet weten wat een nieuwe map
      is — en daarom hoort het besluit hier met zijn grond te staan. */
   'subsidies',    // de pagina's per subsidieregeling
+  /* `bedrijventerreinen` kwam er op 7 december 2026 bij met de terreinpagina's
+     uit §3 van de negende opdracht. Zelfde grond als `subsidies` hierboven:
+     gegenereerde publieke pagina's met canonical, INDEX-regel en
+     sitemapvermelding, die uitsluitend IBIS-gegevens dragen — CC-0, met de
+     credit en het peiljaar erbij. De selectie staat in
+     data/seo/terreinselectie.json en dat bestand valt onder `data`, dus
+     INTERN. */
+  'bedrijventerreinen', // de pagina's per bedrijventerrein
   'vibe',         // vibe.css en chrome.js: de huisstijllaag
 ];
 
