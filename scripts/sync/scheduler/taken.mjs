@@ -604,8 +604,18 @@ export function valideerTerreinen(waarde) {
  *
  * De sleutel van elke ingang is de TAAKSLEUTEL; `bron` is de sleutel uit
  * `BRONREGISTER`. Zie de kop: twee taken kunnen dezelfde bron hebben.
+ *
+ * `werkmap` GAAT MEE OMDAT ÉÉN TAAK EEN WERKKOPIE SCHRIJFT en niet een versie
+ * in de versieopslag van de scheduler. Dertien van de veertien taken geven
+ * hun uitkomst aan `verwerkBron()`, die hem onder `o.werkmap` stageert; de
+ * capaciteitstaak schrijft zelf naar `voorraadpad(werkmap)`. Zonder deze
+ * parameter was dat argument altijd `null` — gemeten: `taakregister.length`
+ * was 0 en `capaciteitstaak({ echtOphalen })` kreeg geen werkmap — en dan
+ * schreef een cyclus die met `--werkmap` in een wegwerpmap draait zijn
+ * werkkopie alsnog in de echte. `null` blijft `null`: dan kiest
+ * `voorraadpad()` zelf, en die leest `SYNC_WERKMAP`.
  */
-export function taakregister({ echtOphalen = false } = {}) {
+export function taakregister({ echtOphalen = false, werkmap = null } = {}) {
   return {
     bestuurlijke_gebieden: {
       sleutel: 'bestuurlijke_gebieden',
@@ -744,7 +754,7 @@ export function taakregister({ echtOphalen = false } = {}) {
        wat er per taak wordt opgehaald en waarom dat bij deze vier iets anders
        is dan bij de tien hierboven.
        ================================================================== */
-    capaciteit_voorraad: capaciteitstaak({ echtOphalen }),
+    capaciteit_voorraad: capaciteitstaak({ echtOphalen, werkmap }),
     ...Object.fromEntries(Object.keys(CONTRACTVELDEN)
       .map((bron) => [`contract_${bron}`, contracttaak(bron, { echtOphalen })])),
   };
