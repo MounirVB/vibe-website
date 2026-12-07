@@ -31,7 +31,12 @@ import { staatAan, weigering } from '../../scripts/vlaggen.mjs';
    standaard en zet de grens niet uit. */
 import { grensUitOmgeving } from '../rapport/omgeving.js';
 
-const VAN = process.env.MAIL_VAN || 'Vibe Energy <no-reply@vibeenergy.nl>';
+/* DE STANDAARDAFZENDER IS HET GEMETEN ACTIEVE KANAAL. Hier stond
+   `no-reply@vibeenergy.nl`, met een streepje dat het echte kanaal niet heeft;
+   zie de meting in api/server.js bij FROM. Een afzender die in geen enkele
+   kanaalconfiguratie voorkomt, is een verzonnen adres — en §5 verbiedt dat
+   met zoveel woorden. */
+const VAN = process.env.MAIL_VAN || 'Vibe Energy <noreply@vibeenergy.nl>';
 const SALES = 'sales@vibeenergy.nl'; // vast, niet overschrijfbaar vanuit een verzoek
 const BASIS = process.env.PUBLIEKE_BASIS || 'https://www.vibeenergy.nl';
 

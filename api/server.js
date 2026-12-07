@@ -2,7 +2,7 @@
    VIBE ENERGY — Brochure-API
    ------------------------------------------------------------
    POST /api/brochure
-   Valideert de aanvraag, mailt de lead naar sales@vibeenergy.nl
+   Valideert de aanvraag, mailt de lead naar het interne advieskanaal
    en stuurt de bezoeker een mail met de brochurelink, via Resend.
 
    ENV:
@@ -146,8 +146,37 @@ app.disable("x-powered-by");
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const STUB = process.env.RESEND_STUB === "1";
 const SITE = "https://www.vibeenergy.nl";
-const FROM = "Vibe Energy <no-reply@vibeenergy.nl>";
-const SALES = "sales@vibeenergy.nl"; // vast, niet overschrijfbaar vanuit de client
+/* ══════════ DE TWEE ADRESSEN ZIJN GEMETEN, NIET GEKOZEN ════════════════════
+   Hier stond `no-reply@vibeenergy.nl` als afzender en `sales@vibeenergy.nl`
+   als interne bestemming. Beide zijn op 7 december 2026 nagemeten tegen de
+   mailkanalen die het Vibe-platform voor entiteit VIBE ACTIEF heeft staan
+   (tabel `mail_kanalen`, gelezen met de service-role sleutel van de dienst
+   costa-select-dashboard):
+
+     code      afzender_adres            actief
+     noreply   noreply@vibeenergy.nl     true
+     sales     advies@vibeenergy.nl      true
+     default   info@vibeenergy.nl        true
+     finance   facturen@vibeenergy.nl    true
+
+   Geen van de twee adressen hierboven stond erbij: `no-reply@` draagt een
+   streepje dat het echte kanaal niet heeft, en de interne bestemming heet
+   `advies@` en niet `sales@`. §5 van de opdracht zegt: "Hergebruik een
+   aantoonbaar bestaande goedgekeurde interne alarmbestemming. Verzin geen
+   e-mailadres." Deze twee waren verzonnen — aannemelijk, en daarom erger dan
+   zichtbaar fout.
+
+   WAT DIT WEL EN NIET AANTOONT. `mail_kanalen` is een KANAALconfiguratie en
+   geen postbusinventaris: dat `advies@vibeenergy.nl` een actief kanaal is, is
+   gemeten; dat `sales@vibeenergy.nl` geen bestaande postbus IS, is NIET
+   gemeten. Resend verifieert bovendien het DOMEIN en niet de postbus, dus de
+   oude afzender zou technisch hebben verzonden. Het verschil zit in wat er
+   daarna gebeurt: een antwoord op een afzender die niemand leest en een
+   leadmelding naar een bestemming die in geen enkele configuratie voorkomt,
+   verdwijnen beide stil. Deze twee waarden zijn daarom de gemeten actieve
+   kanalen, en de meting staat erbij zodat zij narekenbaar is. */
+const FROM = "Vibe Energy <noreply@vibeenergy.nl>";
+const SALES = "advies@vibeenergy.nl"; // vast, niet overschrijfbaar vanuit de client
 
 const ALLOWED_ORIGINS = (process.env.APP_ORIGIN || "https://www.vibeenergy.nl,https://vibeenergy.nl")
   .split(",").map((s) => s.trim()).filter(Boolean);

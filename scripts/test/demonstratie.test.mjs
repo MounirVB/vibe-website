@@ -32,7 +32,29 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BRON = readFileSync(join(WORTEL, 'scripts', 'demonstratie.mjs'), 'utf8');
 const CODE = BRON.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const POORT = 4298;
+/* ══════════ EEN VRIJE POORT, EN NIET EEN GEKOZEN GETAL ═════════════════════
+   Hier stond `const POORT = 4298`. Een vast getal werkt zolang niemand anders
+   het heeft, en dat is op deze machine geen gegeven: er draaien tientallen
+   werkbomen en vaak meer dan één sessie. Gemeten op 7 december 2026: deze
+   bundel viel in de VOLLEDIGE suite één keer om op zes toetsen tegelijk en
+   draaide daarna drie keer op rij groen in isolatie. Dat is geen regressie maar
+   een poort die bezet was — en een suite die op zo'n botsing kan omvallen,
+   levert een groen dat niets zegt.
+
+   DE POORT WORDT DAAROM BIJ HET STARTEN OPGEVRAAGD: poort 0 laat het
+   besturingssysteem een vrije poort kiezen, de bundel leest welke dat was en
+   geeft die door. Dezelfde constructie staat in api/test/api.test.mjs. */
+import { createServer } from 'node:net';
+
+const POORT = await new Promise((klaar, mis) => {
+  const s = createServer();
+  s.unref();
+  s.on('error', mis);
+  s.listen(0, '127.0.0.1', () => {
+    const { port } = s.address();
+    s.close(() => klaar(port));
+  });
+});
 let uitkomst;
 
 before(() => {

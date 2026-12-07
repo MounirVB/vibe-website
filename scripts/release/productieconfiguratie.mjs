@@ -487,7 +487,10 @@ export const CONFIGURATIE = Object.freeze({
       + 'mailadapter staat in TESTMODUS en verstuurt niets.',
     variabelen: [
       V('MAIL_MODUS', 'modus', 'de enige schakelaar tussen test en live', { productiewaarde: 'live', voorstel: 'live' }),
-      V('MAIL_VAN', 'email', 'de afzender van een rapportagemail', { voorstel: 'Vibe Energy <no-reply@vibeenergy.nl>' }),
+      /* HET VOORSTEL IS GEMETEN. Het stond op `no-reply@vibeenergy.nl`; de
+         mailkanalen van entiteit VIBE dragen `noreply@vibeenergy.nl` zonder
+         streepje. Zie de meting in api/server.js bij FROM. */
+      V('MAIL_VAN', 'email', 'de afzender van een rapportagemail', { voorstel: 'Vibe Energy <noreply@vibeenergy.nl>' }),
       V('RESEND_API_KEY', 'sleutel', 'de sleutel van de e-mailprovider', { minimaal: 20 }),
       { naam: 'RESEND_STUB', soort: 'vlag', verplicht: false, mag_niet_bestaan: true, waarvoor: 'de stubstand die elke e-mail afvangt' },
       { naam: 'RESEND_STUB_FAIL', soort: 'vlag', verplicht: false, mag_niet_bestaan: true, waarvoor: 'de stubstand die elke e-mail laat mislukken' },
@@ -609,7 +612,23 @@ export const CONFIGURATIE = Object.freeze({
       + 'RAPPORT_VALT_OM, met vier instelbare grenzen en demping per aanleiding; startAlarmwacht() '
       + 'draait in api/server.js en GET /api/intern/beheer/alarm toont de stand op het beheerscherm.',
     variabelen: [
-      V('ALARM_ONTVANGER', 'email', 'de interne bestemming van een alarm uit de acquisitiemotor'),
+      /* EEN VOORSTEL DAT GEMETEN IS EN NIET BEDACHT. §5 zegt: "Hergebruik een
+         aantoonbaar bestaande goedgekeurde interne alarmbestemming. Verzin
+         geen e-mailadres." Deze post droeg daarom tot nu toe GEEN voorstel —
+         beter geen dan een verzonnen. Op 7 december 2026 is de bestemming
+         gemeten in plaats van bedacht: de tabel `mail_kanalen` van het
+         Vibe-platform draagt voor entiteit VIBE een ACTIEF kanaal `sales` met
+         `advies@vibeenergy.nl`, en dat is het adres waar de leadroute van het
+         dashboard zijn interne websitemeldingen vandaag al naartoe stuurt
+         (`resolveMailVersending(entiteitId, 'sales')` in
+         lib/communicatie/kanalen.ts). Een bestaande, goedgekeurde, in gebruik
+         zijnde interne bestemming dus — precies wat §5 vraagt.
+
+         WAT NIET IS GEMETEN: of daar een postbus achter zit die iemand leest.
+         `mail_kanalen` is een kanaalconfiguratie. Het voorstel staat daarom
+         als voorstel en niet als vaststelling. */
+      V('ALARM_ONTVANGER', 'email', 'de interne bestemming van een alarm uit de acquisitiemotor',
+        { voorstel: 'advies@vibeenergy.nl' }),
     ],
     terugval: null,
     activering: 'ALARM_ONTVANGER zetten op vibe-website-api, plus MAIL_MODUS=live op diezelfde '

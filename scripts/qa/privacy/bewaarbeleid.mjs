@@ -877,12 +877,29 @@ export function toetsBestandsnamen({ wortel }) {
    Dat gaf op 916a570 precies deze vier namen, en de toets `de lijst dekt elke
    geheime variabele in de boom` herhaalde die meting groen op a40fee0. Komt er
    een vijfde naam bij, dan valt die toets om en wordt deze lijst bijgewerkt in
-   plaats van stil te verouderen. */
+   plaats van stil te verouderen.
+
+   EN DAT IS OP 7 DECEMBER 2026 GEBEURD, met twee namen tegelijk. Deze toets
+   viel om met "niet in SLEUTELVARIABELEN: QA_HARNESS_SECRET,
+   SUPABASE_SERVICE_ROLE_KEY" — precies waarvoor hij is gebouwd. Beide komen uit
+   `scripts/release/leadintegratie.mjs`, de gecontroleerde integratietest van de
+   leadketen, en beide zijn werkelijk geheim:
+
+     QA_HARNESS_SECRET          ondertekent de testcontextkopregel van het
+                                Vibe-platform. Wie hem heeft, kan schrijfacties
+                                als test markeren en dus buiten CRM en
+                                rapportage houden.
+     SUPABASE_SERVICE_ROLE_KEY  omzeilt RLS volledig.
+
+   Zij staan nu in deze lijst, zodat controle 9 ook voor hen meet dat geen
+   enkele afdrukregel hun WAARDE naar stdout schrijft. */
 export const SLEUTELVARIABELEN = [
   'RAPPORT_BEHEER_SLEUTEL',
   'BEHEER_SLEUTEL',
   'RAPPORT_UITGIFTE_SLEUTEL',
   'RESEND_API_KEY',
+  'QA_HARNESS_SECRET',
+  'SUPABASE_SERVICE_ROLE_KEY',
 ];
 
 /** De bestanden die bij het opstarten iets naar stdout schrijven. */
