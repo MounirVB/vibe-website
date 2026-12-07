@@ -17,10 +17,20 @@
    ontbreken noemt: dat de capaciteitskaart "vast op UITGESCHAKELD" staat. Dat
    is onwaar en wordt hier aangetoond in plaats van beweerd.
 
-   WAT DEZE TOETSEN NIET DOEN: zij registreren de taak niet. Het taakregister
-   is een bestand van een andere werkstroom. Zij meten DAT de taak nog niet is
-   geregistreerd en dat de beschrijving klaarstaat — en zij slaan om zodra die
-   ene regel erbij komt. Zo is dit een vangnet en geen anker.
+   DE EERSTE MEETREGEL HIERBOVEN IS INMIDDELS ACHTERHAALD, en zij blijft staan
+   als datum en niet als stand: op 5/6 december is de taak aangesloten.
+   NAGEMETEN 2026-12-07: `taakregister()` levert VEERTIEN taken, waarvan precies
+   één op bron 'capaciteitskaart'. Wat in dit bestand "nog niet geregistreerd"
+   heette, is dus verjaard; de toetsen eronder meten sindsdien de AANSLUITING.
+
+   WAT ER NA DIE AANSLUITING OVERBLEEF is iets anders dan een ontbrekende regel:
+   er is geen DIENST die het register draait. Gemeten 2026-12-07 —
+   `vibe-intel-planner` draait aantoonbaar elk uur (vijftien opeenvolgende
+   vensters in `railway logs`), maar dat is `intelligence/src/cli/planner.ts`
+   met negentien eigen taaksoorten en geen capaciteitsvoorraad.
+
+   WAT DEZE TOETSEN NIET DOEN: zij registreren niets en zij zetten niets. Zij
+   meten de VORM van de taak en de drie standen van de voorraad.
 
    EN ZIJ SCHRIJVEN NIET IN DE WERKBOOM: elke voorraadfixture gaat naar een
    eigen map onder `os.tmpdir()`, die na de toets wordt opgeruimd.
@@ -167,7 +177,12 @@ describe('de taak is beschreven in de vorm die het taakregister leest', () => {
 });
 
 /* ========================================================================== */
-describe('de taak is NOG NIET geregistreerd, en dat is zichtbaar', () => {
+/* DE TITEL VAN DIT BLOK ZEI "de taak is NOG NIET geregistreerd", terwijl de
+   toets eronder sinds 6 december juist de AANSLUITING meet en groen staat. Een
+   blokkop die het tegendeel beweert van wat hij uitvoert, is de vorm waarin in
+   deze boom een verjaarde vaststelling overleeft. Gemeten 2026-12-07:
+   `taakregister()` levert 14 taken en precies één op bron 'capaciteitskaart'. */
+describe('de capaciteitstaak is aangesloten, en dat is meetbaar', () => {
   test('de capaciteitstaak IS aangesloten, en zij draagt wat een taak uitvoerbaar maakt', () => {
     /* ══════════ HET VANGNET IS AFGEGAAN EN HEEFT ZIJN WERK GEDAAN ═══════════
        Hier stond de vangnetregel: *"het taakregister draagt geen

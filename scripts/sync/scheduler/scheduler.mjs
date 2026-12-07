@@ -561,7 +561,11 @@ export async function draaiCyclus({
 } = {}) {
   const gestart = Date.now();
   const o = opslag({ werkmap });
-  const reg = register || taakregister({ echtOphalen: echt });
+  /* DE WERKMAP GAAT MEE NAAR HET REGISTER. `o.werkmap` is hier al bepaald
+     (regel hierboven) en de capaciteitstaak schrijft zijn werkkopie zelf, niet
+     via `verwerkBron()`. Zonder dit argument schreef een cyclus met
+     `--werkmap <wegwerpmap>` die ene uitkomst alsnog in de echte werkmap. */
+  const reg = register || taakregister({ echtOphalen: echt, werkmap: o.werkmap });
   /* DE TEMPOGRENS HANGT AAN DE TAAK EN NIET AAN DE BRON. Twee taken van
      dezelfde bron die elk hun eigen register lezen, doen elk hun eigen
      verzoeken; één emmer voor beide zou de grens halveren zonder dat iemand

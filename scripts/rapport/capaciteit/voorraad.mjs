@@ -32,16 +32,63 @@
    voorraad houdt dus GEEN reeks bij, alleen de laatste stand.
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 import { laadBestanden } from './index.mjs';
 
 const WORTEL = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 
+/* ============================================================================
+   WAAR DE VOORRAAD STAAT — EN WAAROM DAT `SYNC_WERKMAP` MOET VOLGEN
+   ----------------------------------------------------------------------------
+   HIER STOND `join(WORTEL, '.sync')` ALS VASTE TERUGVAL, en dat was precies
+   één woord van de waarheid af: "dezelfde map als de scheduler". De scheduler
+   bepaalt zijn werkmap in `scripts/sync/scheduler/opslag.mjs` met
+   `process.env.SYNC_WERKMAP || join(WORTEL, '.sync')`. Deze functie liet de
+   eerste helft van die regel weg.
+
+   GEMETEN op 2026-12-07 in deze werkboom, met `SYNC_WERKMAP` naar een map
+   buiten de repository (volumesimulatie):
+
+     SYNC_WERKMAP       /…/T/volumesim-ZqonYR
+     STANDAARD_WERKMAP  /…/T/volumesim-ZqonYR
+     voorraadpad()      <repo>/.sync/capaciteit/voorraad.json
+     voorraad ONDER de werkmap van de scheduler?  NEE
+
+   WAT DAT KOST ZODRA §11 WORDT UITGEVOERD. Het deploymentplan zet de
+   scheduler neer als CRON-dienst met `SYNC_WERKMAP` op een VOLUME, juist
+   omdat een container bij elke uitrol verdwijnt. Met de oude regel schreef
+   `vernieuwVoorraad()` de werkkopie dan nog steeds in de container: na de
+   eerstvolgende uitrol of herstart staat de voorraad weer op ONTBREEKT en is
+   de toestand terug die deze hele laag moest wegnemen — zeven dagen oud bij
+   een houdbaarheid van één dag. Een uurlijkse taak die zijn uitkomst op een
+   vluchtige plek legt, is geen synchronisatie.
+
+   DE OMGEVING WORDT PER AANROEP GELEZEN EN NIET BIJ HET IMPORTEREN. Dat is
+   een bewust verschil met `STANDAARD_WERKMAP`, die bij import vastligt: deze
+   functie is de ENIGE weg naar het pad voor zowel de schrijver
+   (`vernieuwVoorraad`) als elke lezer (`leesVoorraad`, `bestandenUitVoorraad`,
+   `voorraadstand`), en een bij import bevroren waarde zou een proces dat de
+   variabele later zet stil op de oude plek laten kijken.
+
+   EN DEZE MODULE IMPORTEERT DE SCHEDULER NIET. De rapportagelaag mag niet aan
+   de synchronisatielaag hangen — `scripts/rapport/engine.mjs` leest deze
+   voorraad en heeft met de scheduler niets te maken. Dat de twee dezelfde map
+   kiezen wordt daarom GEMETEN in
+   `scripts/rapport/capaciteit/test/werkmap.test.mjs` en niet door een import
+   afgedwongen.
+   ========================================================================== */
+
+/** De werkmap die de scheduler gebruikt, langs dezelfde regel als hij. */
+export function standaardWerkmap({ omgeving = process.env } = {}) {
+  return omgeving.SYNC_WERKMAP || join(WORTEL, '.sync');
+}
+
 /** Waar de voorraad staat. Dezelfde map als de scheduler, en die is genegeerd. */
 export function voorraadpad(werkmap = null) {
-  return join(werkmap || join(WORTEL, '.sync'), 'capaciteit', 'voorraad.json');
+  return join(werkmap || standaardWerkmap(), 'capaciteit', 'voorraad.json');
 }
 
 /* De voorraad wordt per proces ÉÉN keer van schijf gelezen. Een rapportage
@@ -79,14 +126,77 @@ export function _vergeetVoorraad() {
   _gelezenVan = null;
 }
 
+/* ============================================================================
+   DE WERKKOPIE MAG NIET IN GIT KUNNEN BELANDEN — EN DAT IS NU MEETBAAR
+   ----------------------------------------------------------------------------
+   `PER_GEBRUIKSVORM.OPSLAG` van deze bron staat op ONBEVESTIGD. Daarom staat
+   `.sync/` in .gitignore en daarom noemt de kop van dit bestand de werkmap
+   "een map die niet in de repository staat". Zolang het pad een VASTE
+   puntmap was, was dat een eigenschap van de code.
+
+   SINDS DE WERKMAP UIT `SYNC_WERKMAP` KOMT, IS HET DAT NIET MEER. Wie die
+   variabele op `data/geo` zet, laat deze functie een werkkopie van een bron
+   met ONBEVESTIGDE opslagrechten in een GEVOLGD pad schrijven, en één
+   `git add -A` zet hem dan in de geschiedenis — waar geen bewaartermijn
+   geldt. Dat is precies het gat dat in commit 23def60 al één keer op een
+   ander pad is opengevallen.
+
+   DUS WORDT HET GEMETEN EN NIET AANGENOMEN, met `git check-ignore`: dezelfde
+   meting die `scripts/test/opslagpad.test.mjs` voor `.rapporten` doet.
+
+   DRIETALLIG, en de derde stand is de reden dat dit een functie is:
+     true   het pad ligt BUITEN de repository, of git negeert het
+     false  het pad ligt BINNEN de repository en git negeert het NIET
+     null   het pad ligt binnen de repository en git kon geen antwoord geven
+            (geen git, geen repository) — NIET GEMETEN, en dat is geen
+            vrijbrief en geen weigering
+
+   ALLEEN `false` WEIGERT. Een `null` laten weigeren zou de verversing stilzetten
+   op elke machine zonder git, en dat is een poort die een ONWAAR gebrek meldt.
+   De reden reist in beide gevallen mee in de uitkomst.
+   ========================================================================== */
+export function werkkopieMagHier(pad = voorraadpad(), { wortel = WORTEL } = {}) {
+  const vol = resolve(pad);
+  const w = resolve(wortel);
+  if (vol !== w && !vol.startsWith(w + sep)) {
+    return { ok: true, waarom: 'het pad ligt buiten de repository; git kan het niet volgen' };
+  }
+  let uit;
+  try {
+    uit = spawnSync('git', ['-C', w, 'check-ignore', '-q', vol], { encoding: 'utf8' });
+  } catch (e) {
+    return { ok: null, waarom: `git check-ignore kon niet draaien: ${e.message}` };
+  }
+  if (uit.error) return { ok: null, waarom: `git check-ignore kon niet draaien: ${uit.error.message}` };
+  if (uit.status === 0) return { ok: true, waarom: 'het pad ligt in de repository en git negeert het' };
+  if (uit.status === 1) {
+    return {
+      ok: false,
+      waarom:
+        `${vol} ligt IN de repository en git negeert het niet. De capaciteitskaart staat op `
+        + 'OPSLAG=ONBEVESTIGD, dus mag een werkkopie daar niet komen: één `git add -A` zet hem in '
+        + 'de geschiedenis, en daar geldt geen bewaartermijn. Zet SYNC_WERKMAP op een pad buiten '
+        + 'de repository (op Railway: het mountpad van het volume) of voeg het pad toe aan '
+        + '.gitignore.',
+    };
+  }
+  return { ok: null, waarom: `git check-ignore gaf exitcode ${uit.status}; dat is geen antwoord` };
+}
+
 /**
  * De voorraad vernieuwen. DIT is de enige plek die het netwerk raakt, en zij
  * wordt aangeroepen door de scheduler of met de hand — nooit door een
  * rapportage.
+ *
+ * DE PLEKCONTROLE STAAT VÓÓR `laadBestanden()`, en niet erna. Eén verversing
+ * kost zeven verzoeken en haalt 47 MB op; die kosten maken om daarna te
+ * weigeren is een bron belasten voor niets.
  */
 export async function vernieuwVoorraad({ werkmap = null } = {}) {
-  const bestanden = await laadBestanden();
   const pad = voorraadpad(werkmap);
+  const plek = werkkopieMagHier(pad);
+  if (plek.ok === false) throw new Error(`de werkkopie mag hier niet staan: ${plek.waarom}`);
+  const bestanden = await laadBestanden();
   mkdirSync(dirname(pad), { recursive: true });
 
   const voorraad = {
@@ -157,10 +267,27 @@ export function ouderdomInDagen({ werkmap = null, nu = Date.now() } = {}) {
    WAT DEZE EXPORT IS, EN WAT ZIJ NIET IS. Zij is de BESCHRIJVING van de taak
    in de vorm die het taakregister leest: een sleutel, een bron, een
    ophaalfunctie, een validatie en een tempogrens. Zij REGISTREERT zichzelf
-   niet — `scripts/sync/scheduler/taken.mjs` is een bestand van een andere
-   werkstroom en wordt hier niet gewijzigd. Eén regel daar (`capaciteit:
-   CAPACITEITSTAAK`) sluit de keten; zolang die regel er niet is, blijft de
-   voorraad handwerk en zegt `voorraadstand()` dat hardop.
+   niet; dat doet `scripts/sync/scheduler/taken.mjs`.
+
+   DIE KETEN IS INMIDDELS GESLOTEN, en de regel hierboven die het tegendeel
+   beweerde is op 2026-12-07 weggehaald. Zij zei: "zolang die regel er niet is,
+   blijft de voorraad handwerk". NAGEMETEN met `taakregister({ echtOphalen:
+   false })`: het register levert 14 taken en `capaciteit_voorraad` is er één
+   van; de droge ophaling geeft `soort WERKKOPIE` met herkomst
+   "scripts/rapport/capaciteit/voorraad.mjs (werkkopie, geen opvraging)".
+   `capaciteitstaak()` onderaan taken.mjs hergebruikt deze export sinds
+   5 december 2026 (G-f8af5d27).
+
+   WAT DAARMEE NOG NIET GESLOTEN IS, want dat is iets anders: er is geen
+   RAILWAY-DIENST die dit register draait. Gemeten op 2026-12-07 —
+   `vibe-intel-planner` heeft cron `0 * * * *` en draait aantoonbaar (vijftien
+   opeenvolgende vensters in `railway logs`, laatste 2026-12-07T06), maar zijn
+   startcommando is `npm run planner` → `intelligence/src/cli/planner.ts`, en
+   dat plan draagt negentien taaksoorten waarvan géén de capaciteitsvoorraad
+   is. `scripts/sync/scheduler/cli.mjs` heeft geen npm-script en de
+   staticfile-build van `vibe-website` sluit `scripts/**` uit. De voorraad
+   blijft dus handwerk tot die dienst bestaat — niet omdat de koppeling
+   ontbreekt, maar omdat niets het register aanroept.
 
    WAAROM DE OPHAALSOORT HIER 'EXTERN' IS EN NIET 'BESTAND'. De zes bestaande
    taken lezen óf een gecommitte kopie (nul verzoeken) óf een open dienst. Deze
