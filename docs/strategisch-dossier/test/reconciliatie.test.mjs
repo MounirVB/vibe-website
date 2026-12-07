@@ -167,8 +167,24 @@ describe('de herclassificaties dragen bewijs dat bestaat', () => {
 
 describe('de hercontrole van de 22 externe gaten', () => {
   test('alle 22 staan erin, elk id bestaat, en elk gat maar één keer', () => {
+    /* ══════════ 22 IS EEN FEIT OVER §11 EN NIET OVER VANDAAG ═══════════════
+       Hier stond `assert.equal(ids.length, 22)`. Dat getal is een feit over de
+       oplevering en blijft waar; dat alle 22 vandaag nog extern geblokkeerd
+       zijn, is dat niet. Op 7 december 2026 zijn G-af4edfb2 en G-482ef1a1
+       weggevallen: hun toegang is bij de productieactivering geconfigureerd en
+       de keten is in productie gedraaid, en de reconciliatie meldde dat zelf
+       met `toegang_bestaat_al`. De SOM wordt daarom getoetst — zo mag de
+       verzameling krimpen wanneer een blokkade werkelijk vervalt, maar niet
+       stil: wie een gat uit de hercontrole haalt zonder het in
+       HERCLASSIFICATIE op te schrijven, laat de som dalen en maakt dit rood. */
     const ids = Object.keys(EXTERN_HERCONTROLE);
-    assert.equal(ids.length, 22, '§11 noemt 22 extern geblokkeerde gaten');
+    const verhuisd = Object.entries(HERCLASSIFICATIE)
+      .filter(([, r]) => r.klasse === 'AANTOONBAAR_OPGELOST' && r.grondsoort === 'CODEMETING'
+        && String(r.sonde?.pad || '').startsWith('data/infrastructuur/'))
+      .map(([g]) => g);
+    assert.equal(ids.length + verhuisd.length, 22,
+      '§11 noemt 22 extern geblokkeerde gaten; de hercontrole plus de gaten die op een '
+      + 'configuratiemeting zijn weggevallen, moeten dat getal nog steeds opleveren');
     assert.equal(new Set(ids).size, ids.length);
     assert.deepEqual(U.onbekend_gat, []);
     /* En geen gat staat zowel op de overdracht als op de externe hercontrole;
@@ -249,15 +265,41 @@ describe('de eigen foutlijsten vinden iets', () => {
   });
 
   test('een OVERTREDING leest niet als een opgeheven blokkade', () => {
-    /* G-482ef1a1 staat omgekeerd: `CRM_MODUS` MAG niet gezet zijn. Dezelfde
-       meting, de andere betekenis — en ze door elkaar halen zou een overtreding
-       als vooruitgang laten lezen. */
-    const alles = new Proxy({}, { get: () => 'live', has: () => true });
-    const v = reconcilieer({ omgeving: alles });
-    assert.ok(v.overtreding.length > 0, 'CRM_MODUS gezet geeft geen overtreding');
+    /* ══════════ HET MECHANISME, EN NIET DE POST DIE HET GEBRUIKTE ══════════
+       Hier stond deze toets op G-482ef1a1, de enige post met `omgekeerd: true`:
+       `CRM_MODUS` MAG niet gezet zijn. Op 7 december 2026 is die post terecht
+       naar HERCLASSIFICATIE verhuisd — de integratie is in productie
+       gevalideerd en de directie heeft de activering toegestaan — en toen
+       meette deze toets niets meer, zonder dat iets rood werd. Dat is dezelfde
+       vorm als een sonde die zijn eigen vindplaats pint.
+
+       De omgekeerde meting wordt daarom met een EIGEN proefpost getoetst. Zij
+       blijft werken voor elke post die hem morgen nodig heeft, en de toets
+       hangt niet meer aan welk gat hem vandaag gebruikt. */
+    const post = {
+      'G-proef-omgekeerd': {
+        soort: 'SLEUTEL', variabelen: ['PROEF_MAG_NIET'], omgekeerd: true,
+        alternatief: 'proefpost: deze variabele MAG niet gezet zijn',
+      },
+    };
+    const v = reconcilieer({ omgeving: { PROEF_MAG_NIET: 'live' }, hercontrole: post });
+    assert.ok(v.overtreding.length > 0, 'een gezette omgekeerde variabele geeft geen overtreding');
     assert.ok(verouderd(v), 'een gemeten overtreding maakt deze uitslag niet rood');
-    assert.ok(v.toegang_bestaat_al.length > 0,
-      'met alle sleutels gezet valt geen blokkade om; dan leest de sonde de omgeving niet');
+    assert.deepEqual(v.toegang_bestaat_al, [],
+      'een omgekeerde post leest als opgeheven blokkade; dan is een overtreding vooruitgang');
+
+    /* En de gewone richting, met dezelfde proefpost zonder `omgekeerd`: dan is
+       een gezette variabele WEL een opgeheven blokkade en geen overtreding. */
+    const gewoon = {
+      'G-proef-gewoon': {
+        soort: 'SLEUTEL', variabelen: ['PROEF_MAG_WEL'],
+        alternatief: 'proefpost: deze variabele mag gewoon gezet zijn',
+      },
+    };
+    const w = reconcilieer({ omgeving: { PROEF_MAG_WEL: 'gezet' }, hercontrole: gewoon });
+    assert.deepEqual(w.overtreding, []);
+    assert.ok(w.toegang_bestaat_al.length > 0,
+      'een gewone post met zijn variabele gezet meldt geen opgeheven blokkade');
   });
 
   test('de grond van een opgeheven overdracht noemt het pakket en §11', () => {

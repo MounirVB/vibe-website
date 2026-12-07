@@ -264,6 +264,55 @@ const OPGELOST_11 = (grond, sonde, toets = null) => ({
 
 export const HERCLASSIFICATIE = {
   /* ══════════════════════════════════════════════════════════════════════════
+     TWEE EXTERNE BLOKKADES DIE OP 7 DECEMBER 2026 ZIJN WEGGEVALLEN
+     --------------------------------------------------------------------------
+     Zij stonden in EXTERN_HERCONTROLE en de reconciliatie meldde ze zelf als
+     `toegang_bestaat_al`: "Een blokkade die bij meting is VERVALLEN hoort niet
+     stil extern te blijven heten." Daarom staan zij hier en niet daar.
+
+     DE SONDE LEEST DE GECOMMITTE INVENTARIS en niet deze shell. Dat is stap 2
+     van §19: `data/infrastructuur/railway-productie.json` is weggeschreven met
+     `scripts/release/infrastructuur.mjs --meet` en draagt per dienst de NAMEN
+     van de gezette variabelen — geen waarden, want §18 verbiedt een secret in
+     een rapportage, en voor de vraag "is deze toegang geconfigureerd" is de
+     naam genoeg. Verdwijnt de naam uit de configuratie, dan wordt de sonde
+     onwaar en komt het gat terug: hij valt om in beide richtingen.
+     ════════════════════════════════════════════════════════════════════════ */
+  'G-af4edfb2': OPGELOST_11(
+    'de maildienstsleutel en het leadeindpunt zijn beide geconfigureerd, en de keten is in '
+    + 'PRODUCTIE gedraaid. RESEND_API_KEY stond al op vibe-website-api en vibe-intel-worker; '
+    + 'LEAD_EINDPUNT is op 7 december 2026 gezet op vibe-website-api met de waarde die de '
+    + 'releasepoort voorstelde. Daarna is een synthetische aanvraag door de hele keten gegaan: '
+    + 'rapportage GEREED, CRM-rij met de service-role sleutel onafhankelijk teruggelezen, en de '
+    + 'maildienst gaf HTTP 200 met een bericht-id op een verzending vanaf het gemeten actieve '
+    + 'kanaal noreply@vibeenergy.nl. Daarmee is ook de GELDIGHEID van de sleutel bewezen, wat de '
+    + 'oude grond expliciet niet gemeten had. WAT NOG NIET IS GEMETEN is de BEZORGING: de '
+    + 'maildienst meldt bezorging via een webhook en die bestaat in deze repository niet, dus '
+    + 'staat die stand op NIET GEMETEN en niet op onbekend-maar-waarschijnlijk-goed',
+    { soort: 'TEKST', pad: 'data/infrastructuur/railway-productie.json', patroon: 'LEAD_EINDPUNT' },
+    /* HET ACCEPTATIEBEWIJS IS EEN PAD EN GEEN VERHAAL, want de toets eist een
+       bestand dat bestaat en in git staat. Deze bundel draagt 22
+       eigenschappen van het verzoeklichaam dat de ontvangende leadroute
+       werkelijk aanneemt — waaronder het `bericht` waarop zij anders 422 geeft. */
+    'api/test/crm-leadcontract.test.mjs',
+  ),
+
+  'G-482ef1a1': OPGELOST_11(
+    'de omgekeerde meting op CRM_MODUS is vervallen. Zij hing aan de eis dat deze vlag NIET op '
+    + 'live mocht staan zolang de CRM-integratie niet was gevalideerd, en die eis was juist: met '
+    + 'het oude verzoeklichaam gaf de productieroute HTTP 422 op elke aanvraag, dus had een '
+    + 'livevlag nul leads en een lijst afgekeurde pogingen opgeleverd. Het lichaam is gerepareerd, '
+    + 'een synthetische lead is in productie geregistreerd en onafhankelijk teruggelezen, en de '
+    + 'directie heeft de activering expliciet toegestaan (07-opdracht-definitieve-toestemming.md). '
+    + 'CRM_MODUS=live is daarmee de beoogde eindstand; zijn AFWEZIGHEID zou nu de blokkade zijn',
+    { soort: 'TEKST', pad: 'data/infrastructuur/railway-productie.json', patroon: 'CRM_MODUS' },
+    /* Deze bundel toont dat de aanvraagroute SLUIT zodra CRM_MODUS ontbreekt
+       terwijl de opstelling zich als productie verklaart — de andere kant van
+       dezelfde vlag, en daarmee het bewijs dat live zetten iets betekent. */
+    'api/test/productiegrendel.test.mjs',
+  ),
+
+  /* ══════════════════════════════════════════════════════════════════════════
      G-bb39b86f — HET LAATSTE ZELF UITVOERBARE GAT VAN DE 303
      --------------------------------------------------------------------------
      Dit gat stond tot 7 december 2026 als EXTERN_GEBLOKKEERD en is bij de
@@ -1918,6 +1967,26 @@ export const BUITEN_DE_OVERDRACHT_MET_REDEN = Object.freeze({
     + 'waarna de regel op ZELF_UITVOERBAAR_OPEN kwam. Die stand staat §11 niet toe, en de regel '
     + 'is in deze ronde gedicht met een echte export. Hem buiten deze module houden zou betekenen '
     + 'dat een gedicht gat op een verboden eindstand blijft staan',
+  /* ──── TWEE ERBIJ OP 7 DECEMBER 2026, EN OM DEZELFDE REDEN ──────────────
+     Beide stonden als EXTERNE_TOEGANG in het register en zijn bij de
+     oplevering dus niet aan een pakket overgedragen maar als externe
+     afhankelijkheid afgevoerd. Die grond is bij de productieactivering
+     weerlegd: de toegang is geconfigureerd EN de keten is in productie
+     gedraaid. De reconciliatie meldde ze daarop zelf als
+     `toegang_bestaat_al` — "een blokkade die bij meting is VERVALLEN hoort
+     niet stil extern te blijven heten" — en een geherclassificeerd gat dat
+     niet op de overdracht stond, hoort hier met zijn reden te staan in plaats
+     van de controle stil te laten slagen. */
+  'G-af4edfb2': 'stond op EXTERNE_TOEGANG met de grond "de maildienstsleutel en het leadeindpunt '
+    + 'ontbreken". Beide staan nu gezet in de gemeten productieconfiguratie, en de keten is in '
+    + 'productie gedraaid: rapportage GEREED, CRM-rij onafhankelijk teruggelezen, maildienst gaf '
+    + 'HTTP 200 met een bericht-id. Daarmee is ook de geldigheid van de sleutel bewezen, wat de '
+    + 'oude grond expliciet niet gemeten had',
+  'G-482ef1a1': 'stond op EXTERNE_TOEGANG met een OMGEKEERDE meting: CRM_MODUS mocht niet op live '
+    + 'staan. Die eis was juist zolang de integratie niet was gevalideerd — met het oude '
+    + 'verzoeklichaam gaf de productieroute 422 op elke aanvraag — en is vervallen nu het lichaam '
+    + 'is gerepareerd, een lead in productie is geregistreerd en de directie de activering '
+    + 'expliciet heeft toegestaan',
 });
 
 /* ============================================================================
@@ -2007,42 +2076,6 @@ export const BLOKKADESOORTEN = Object.freeze({
 export const EXTERN_HERCONTROLE = {
   /* ── de zes waar §6 werkelijk iets te zeggen heeft ─────────────────────── */
   'G-6c382d4b': { soort: 'SLEUTEL', variabelen: ['RAPPORT_EP_ONLINE_SLEUTEL'] },
-  'G-af4edfb2': {
-    /* ──────── EEN GROND DIE WAS VERVALLEN ZONDER DAT IEMAND HET ZAG ─────────
-       Hier stond `variabelen: ['RESEND_API_KEY']`, en de uitkomst was
-       BLOKKADE_STAAT. Gemeten op 7 december 2026 in
-       data/infrastructuur/railway-productie.json (weggeschreven op 5 december
-       met `scripts/release/infrastructuur.mjs --meet`, alle zes diensten
-       `variabelen.gemeten: true`): `RESEND_API_KEY` STAAT als gezette
-       variabele op `vibe-website-api` — de dienst die api/** draait — en ook
-       op `vibe-intel-worker`. De sleutel ontbreekt dus niet in de bestaande
-       Vibe-configuratie; hij ontbreekt in DEZE SHELL, en dat is een andere
-       uitspraak dan het gat deed.
-
-       WAT DE METING NIET ZEGT, en dat hoort er net zo hard bij: de inventaris
-       draagt de NAAM en niet de waarde (§18), dus of de sleutel geldig is en
-       of een verzending werkelijk aankomt, is NIET GEMETEN — een echte
-       verzending is bij acceptatie verboden. "Geconfigureerd" is hier het
-       maximum dat te bewijzen valt.
-
-       WAT WEL OVERBLIJFT, en daarom blijft dit gat extern: de tweede helft van
-       zijn `wat` is het LEADEINDPUNT, en `LEAD_EINDPUNT` staat in geen enkele
-       van de zes diensten en niet in deze omgeving. Dat is de variabele die
-       hieronder wordt gemeten, zodat de uitkomst gaat over de blokkade die er
-       nog is in plaats van over de helft die is weggevallen. */
-    soort: 'SLEUTEL',
-    variabelen: ['LEAD_EINDPUNT'],
-    vervallen_grond: {
-      variabelen: ['RESEND_API_KEY'],
-      gemeten_op: '2026-12-07',
-      grond: 'RESEND_API_KEY staat als gezette variabele op vibe-website-api en vibe-intel-worker in '
-        + 'de gemeten productieconfiguratie (data/infrastructuur/railway-productie.json, gemeten '
-        + 'op 2026-12-05, alle zes diensten gemeten). De grond "er is geen maildienstsleutel" is '
-        + 'daarmee onwaar voor het platform en alleen waar voor deze werkboom. Of de sleutel '
-        + 'GELDIG is, is niet gemeten en kan hier niet worden gemeten: de inventaris draagt geen '
-        + 'waarden (§18) en een echte verzending is tijdens acceptatie verboden',
-    },
-  },
   'G-928e2b06': {
     /* DE NAMEN ZIJN GEMETEN EN NIET GERADEN, en de eerste poging was fout. Ik
        schreef hier `CRM_LEAD_URL` en `CRM_API_SLEUTEL` op; gemeten in
@@ -2051,11 +2084,27 @@ export const EXTERN_HERCONTROLE = {
        geraden namen had deze sonde "blokkade staat" gemeld op twee variabelen
        die niemand ooit zet — een geloofwaardig fout antwoord, en precies de
        val die in deze repository vijf keer een veldnaam heeft gekost. */
+    /* ──── VERSMALD OP 7 DECEMBER 2026, NA DE PRODUCTIEACTIVERING ──────────
+       `LEAD_EINDPUNT` staat gezet op vibe-website-api en de keten is in
+       productie gedraaid: een CRM-rij is onafhankelijk teruggelezen. Die helft
+       is dus geen externe blokkade meer, en hem laten staan levert de
+       bevinding `toegang_bestaat_al` op — een uitspraak over het register zelf.
+
+       WAT WEL EEN ECHTE EXTERNE BLOKKADE BLIJFT, en zij is gemeten: de
+       STATUSROUTE bestaat aan de ontvangende kant niet. GET op
+       dashboard.vibeenergy.nl/api/public/site/lead/status geeft 404, tegenover
+       405 op de leadroute zelf, en in de bron van costa-select-dashboard staat
+       onder app/api/public/site/lead/ uitsluitend route.ts.
+       `LEAD_STATUS_EINDPUNT` blijft daarom met opzet ONGEZET: een waarde zou
+       naar een niet-bestaande route wijzen. Dat is geen configuratiegebrek maar
+       werk aan de dashboardkant, en dus extern. */
     soort: 'SLEUTEL',
-    variabelen: ['LEAD_EINDPUNT', 'LEAD_STATUS_EINDPUNT'],
-    alternatief: 'de testadapter van api/adapters/crm.js is de voorgeschreven werkwijze zolang '
-      + 'CRM_MODUS niet op live mag; dat is een toegestaan alternatief voor de keten, niet voor de '
-      + 'lees- en verwijderroutes die dit gat vraagt',
+    variabelen: ['LEAD_STATUS_EINDPUNT'],
+    alternatief: 'de lead wordt wel vastgelegd en is onafhankelijk teruggelezen; wat ontbreekt is '
+      + 'de DOORGIFTE van de commerciele fase terug naar het CRM. Zolang de statusroute aan de '
+      + 'dashboardkant niet bestaat, houdt api/adapters/crm.js die fase in zijn eigen boekhouding '
+      + 'en meldt hij dat ook; dat is een toegestaan alternatief voor de keten en geen vervanging '
+      + 'van de doorgifte',
   },
   'G-2ba3e154': {
     /* ──────── DE POST BLIJFT STAAN, DE UITKOMST MAG NIET BLIJVEN STAAN ──────
@@ -2087,14 +2136,6 @@ export const EXTERN_HERCONTROLE = {
     },
   },
   'G-d573064f': { soort: 'SLEUTEL', variabelen: ['INTEL_GA4_PROPERTY_ID', 'INTEL_GA4_CLIENT_EMAIL', 'INTEL_GA4_PRIVATE_KEY'] },
-  'G-482ef1a1': {
-    soort: 'SLEUTEL',
-    variabelen: ['CRM_MODUS'],
-    omgekeerd: true,
-    alternatief: 'deze variabele MAG niet op live staan. De meting is hier dus omgekeerd: de '
-      + 'blokkade staat zolang hij NIET gezet is, en zou hij gezet zijn dan is dat een overtreding '
-      + 'en geen opgeheven blokkade',
-  },
 
   /* ── de rotatie: geen sleutel maar een bevoegdheid ─────────────────────── */
   'G-85313b6c': {

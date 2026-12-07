@@ -86,7 +86,7 @@
       "eigen_domeinen": [],
       "laatste_uitrol": {
         "stand": "SUCCESS",
-        "op": "2026-12-07T10:34:13.776Z",
+        "op": "2026-12-07T11:22:12.972Z",
         "commit": "64000c2c5dc2f61da500c1a426181259bd72769b",
         "tak": "release/productie-20261207"
       },
@@ -99,8 +99,10 @@
         "namen": [
           "ALARM_ONTVANGER",
           "APP_ORIGIN",
+          "CRM_MODUS",
           "LEAD_EINDPUNT",
           "LEAD_SITE",
+          "MAIL_MODUS",
           "MAIL_VAN",
           "PUBLIEKE_BASIS",
           "RAILWAY_ENVIRONMENT",
@@ -129,6 +131,7 @@
           "RAPPORT_TIJDSLIMIET_MS",
           "RAPPORT_UITGIFTE_SLEUTEL",
           "RESEND_API_KEY",
+          "SYNC_WERKMAP",
           "VIBE_OMGEVING"
         ]
       }
@@ -258,7 +261,7 @@
       "startcommando": "npm run planner",
       "replicas": 1,
       "cron": "0 * * * *",
-      "volgende_cronrun": "2026-12-07T11:00:00Z",
+      "volgende_cronrun": "2026-12-07T12:00:00Z",
       "dienstdomeinen": [],
       "eigen_domeinen": [],
       "laatste_uitrol": {

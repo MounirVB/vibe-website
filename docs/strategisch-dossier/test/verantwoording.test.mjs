@@ -762,9 +762,34 @@ describe('§11 · BELEGD is geen eindstand meer', () => {
     assert.ok(!String(uit).includes('geheim'));
   });
 
-  test('de hercontrole van de externe gaten dekt alle 22 en meet alleen waar dat kan', () => {
+  test('de hercontrole dekt alle 22 van §11 — ook de twee die zijn weggevallen', () => {
+    /* ══════════ EEN GEPIND GETAL DAT EEN FEIT OVER DE OPLEVERING IS ════════
+       Hier stond `assert.equal(u.extern_hercontroleerd, 22)`. Dat getal is een
+       feit over §11 van de oplevering en blijft waar; wat NIET waar blijft, is
+       dat alle 22 vandaag nog extern geblokkeerd zijn.
+
+       Op 7 december 2026 zijn er twee weggevallen omdat hun toegang bij de
+       productieactivering is geconfigureerd EN de keten in productie is
+       gedraaid: G-af4edfb2 en G-482ef1a1. De reconciliatie meldde dat zelf met
+       `toegang_bestaat_al` — "een blokkade die bij meting is VERVALLEN hoort
+       niet stil extern te blijven heten" — dus zijn zij naar HERCLASSIFICATIE
+       verhuisd, met hun grond en met een sonde op de gecommitte inventaris.
+
+       DE SOM BLIJFT 22 EN DAAROM TOETST DEZE REGEL DE SOM. Zo blijft het feit
+       over §11 overeind en mag de verzameling krimpen wanneer een blokkade
+       werkelijk vervalt — maar niet stil: een gat dat uit de hercontrole
+       verdwijnt zonder in HERCLASSIFICATIE op te duiken, laat de som dalen en
+       maakt deze toets rood. */
     const u = reconcilieer({ omgeving: {} });
-    assert.equal(u.extern_hercontroleerd, 22, '§11 noemt 22 extern geblokkeerde gaten');
+    const verhuisd = ['G-af4edfb2', 'G-482ef1a1'];
+    for (const g of verhuisd) {
+      assert.ok(Object.hasOwn(HERCLASSIFICATIE, g),
+        `${g} is uit de externe hercontrole gehaald zonder in HERCLASSIFICATIE op te duiken`);
+      assert.equal(HERCLASSIFICATIE[g].klasse, 'AANTOONBAAR_OPGELOST');
+    }
+    assert.equal(u.extern_hercontroleerd + verhuisd.length, 22,
+      '§11 noemt 22 extern geblokkeerde gaten; de hercontrole plus de verhuisde moeten dat getal '
+      + 'nog steeds opleveren');
     assert.deepEqual(u.soortdrift, [],
       'een blokkade van een soort die de omgeving niet meet, draagt toch variabelen — of omgekeerd');
     assert.deepEqual(u.onbekend_gat, [], 'een gat-id bestaat niet in het register');
@@ -781,8 +806,44 @@ describe('§11 · BELEGD is geen eindstand meer', () => {
     const v2 = reconcilieer({ omgeving: alles });
     assert.ok(v2.toegang_bestaat_al.length > 0,
       'met alle sleutels gezet valt geen enkele blokkade om; dan leest de sonde de omgeving niet');
-    assert.ok(v2.overtreding.length > 0,
-      'CRM_MODUS gezet hoort als OVERTREDING te lezen en niet als opgeheven blokkade');
+    /* ══════════ HET OMGEKEERDE MECHANISME, GETOETST OP ZICHZELF ════════════
+       Hier stond `assert.ok(v2.overtreding.length > 0)` met de grond "CRM_MODUS
+       gezet hoort als OVERTREDING te lezen". Die regel toetste het MECHANISME
+       via de enige registerpost die het gebruikte, G-482ef1a1 — en toen die
+       post op 7 december 2026 terecht naar HERCLASSIFICATIE verhuisde, was het
+       mechanisme ongetoetst zonder dat iets rood werd. Dat is dezelfde vorm als
+       een sonde die zijn eigen vindplaats pint.
+
+       De omgekeerde meting wordt daarom nu met een EIGEN post getoetst, los van
+       welk gat hem vandaag gebruikt. Zij blijft bestaan in de code, en als er
+       morgen weer een post is die hem nodig heeft, werkt hij. */
+    const proef = reconcilieer({
+      omgeving: { PROEF_MAG_NIET: 'gezet' },
+      hercontrole: {
+        'G-proef-omgekeerd': {
+          soort: 'SLEUTEL', variabelen: ['PROEF_MAG_NIET'], omgekeerd: true,
+          alternatief: 'proefpost: deze variabele MAG niet gezet zijn',
+        },
+      },
+    });
+    assert.ok(proef.overtreding.length > 0,
+      'een omgekeerde post met zijn variabele GEZET leest niet als OVERTREDING; dan is het '
+      + 'omgekeerde mechanisme stil buiten werking');
+    assert.deepEqual(proef.toegang_bestaat_al, [],
+      'een omgekeerde post leest als opgeheven blokkade in plaats van als overtreding');
+
+    /* En de andere kant: NIET gezet is bij een omgekeerde post geen overtreding. */
+    const proef2 = reconcilieer({
+      omgeving: {},
+      hercontrole: {
+        'G-proef-omgekeerd': {
+          soort: 'SLEUTEL', variabelen: ['PROEF_MAG_NIET'], omgekeerd: true,
+          alternatief: 'proefpost: deze variabele MAG niet gezet zijn',
+        },
+      },
+    });
+    assert.deepEqual(proef2.overtreding, [],
+      'een omgekeerde post zonder zijn variabele meldt een overtreding; dan meet hij niets');
   });
 });
 

@@ -1,5 +1,11 @@
 # DE TOESTAND VÓÓR DE OMZETTING — 7 december 2026
 
+**Status van dit document:** EIGEN METING, geschreven op 7 december 2026. Elke waarde hieronder is
+in die sessie gemeten met `railway status --json`, `railway variables --json`, `curl` en
+`git diff --stat`; er is niets gereconstrueerd, niets uit een eerder document overgenomen en niets
+geschat. Waar een stand niet te meten was, staat dat erbij. Het document is geschreven VOORDAT er
+één dienst was omgezet, zodat de terugweg narekenbaar is en niet uit het geheugen moet komen.
+
 > §2 van `07-opdracht-definitieve-toestemming.md`: *"Leg vóór iedere wijziging
 > vast: huidige branch, huidige deployment, huidige configuratie, healthstatus,
 > afhankelijkheden, rollbackmogelijkheid."*

@@ -164,34 +164,45 @@ describe('stap 2 van §19 — de bestaande Vibe-configuratie', () => {
     for (const n of inv.namen) assert.match(n, /^[A-Z][A-Z0-9_]*$/, `${n} is geen variabelenaam`);
   });
 
-  test('de maildienstsleutel STAAT in de productieconfiguratie — de oude grond was vervallen', () => {
-    /* ─────────────────── DE METING DIE DEZE RONDE OPLEVERDE ─────────────────
-       `G-af4edfb2` meette `RESEND_API_KEY` en meldde BLOKKADE_STAAT, met de
-       grond "er is geen maildienstsleutel". Die naam staat op twee van de zes
-       gemeten Railway-diensten, waaronder vibe-website-api — de dienst die
-       api/** draait. De blokkade ging dus over deze shell en niet over het
-       platform.
+  test('G-af4edfb2 is niet langer extern — de toegang bestaat en de keten heeft gedraaid', () => {
+    /* ══════════ WAT DEZE TOETS WAS, EN WAAROM HIJ IS VERPLAATST ════════════
+       Hij heette "de maildienstsleutel STAAT in de productieconfiguratie — de
+       oude grond was vervallen" en toetste de post van G-af4edfb2 BINNEN
+       EXTERN_HERCONTROLE: de grond was vervallen, maar het gat heette nog
+       extern. Dat is op 7 december 2026 niet meer waar, en de reconciliatie
+       zei het zelf met `toegang_bestaat_al`: "een blokkade die bij meting is
+       VERVALLEN hoort niet stil extern te blijven heten."
 
-       DEZE TOETS VALT OM IN BEIDE RICHTINGEN: verdwijnt de sleutel uit de
-       configuratie, dan is de oude grond weer waar en hoort de post terug. */
+       Het gat staat daarom in HERCLASSIFICATIE als AANTOONBAAR_OPGELOST, met
+       een sonde op de gecommitte inventaris. Deze toets volgt die verhuizing
+       en houdt dezelfde strengheid: hij valt om in BEIDE richtingen.
+         · verdwijnt een van de twee namen uit de configuratie, dan is de grond
+           weer waar en hoort het gat terug in de externe hercontrole;
+         · staat het gat nog in EXTERN_HERCONTROLE, dan zijn er twee uitkomsten
+           voor één gat. */
     const inv = productievariabelen();
     assert.ok(inv.namen.has('RESEND_API_KEY'),
-      'RESEND_API_KEY staat niet meer in de gemeten productieconfiguratie; dan is de vervallen '
-      + 'grond van G-af4edfb2 niet langer vervallen en hoort zijn post opnieuw bekeken te worden');
-    const post = EXTERN_HERCONTROLE['G-af4edfb2'];
-    assert.ok(!post.variabelen.includes('RESEND_API_KEY'),
-      'de post meet nog een sleutel die al in de bestaande configuratie staat');
-    assert.ok(post.vervallen_grond && post.vervallen_grond.variabelen.includes('RESEND_API_KEY'),
-      'de vervallen grond is weggehaald in plaats van opgeschreven');
-    assert.match(post.vervallen_grond.gemeten_op, /^20\d\d-\d\d-\d\d$/);
-    assert.ok(post.vervallen_grond.grond.length > 150);
+      'RESEND_API_KEY staat niet meer in de gemeten productieconfiguratie; dan is de grond van '
+      + 'G-af4edfb2 niet langer vervallen en hoort zijn post terug in de externe hercontrole');
+    assert.ok(inv.namen.has('LEAD_EINDPUNT'),
+      'LEAD_EINDPUNT staat niet meer in de gemeten productieconfiguratie; zelfde gevolg');
 
-    /* En wat van dit gat overblijft staat nog: het leadeindpunt is nergens
-       geconfigureerd, niet in deze omgeving en niet op een dienst. */
-    assert.ok(!inv.namen.has('LEAD_EINDPUNT'),
-      'LEAD_EINDPUNT staat in de productieconfiguratie; dan is ook die helft vervallen');
+    assert.equal(EXTERN_HERCONTROLE['G-af4edfb2'], undefined,
+      'G-af4edfb2 staat nog in de externe hercontrole EN in HERCLASSIFICATIE; dan zijn er twee '
+      + 'uitkomsten voor één gat');
+    const her = HERCLASSIFICATIE['G-af4edfb2'];
+    assert.ok(her, 'G-af4edfb2 is uit de externe hercontrole gehaald zonder herclassificatie');
+    assert.equal(her.klasse, 'AANTOONBAAR_OPGELOST');
+    assert.ok(her.grond.length > 150, 'de grond is te kort om een reden te zijn');
+    assert.match(her.grond, /GEREED|teruggelezen/,
+      'de grond noemt de productiemeting niet; dan is "opgelost" een bewering');
+    assert.equal(her.sonde.pad, 'data/infrastructuur/railway-productie.json',
+      'de sonde leest niet de gecommitte inventaris; dan meet zij deze shell');
+    assert.ok(her.toets, 'een opgelost gat zonder acceptatiebewijs');
+
+    /* En de stand van het gat is niet langer BLOKKADE_STAAT. */
     assert.equal(reconcilieer({ omgeving: {} }).extern
-      .find((x) => x.gat === 'G-af4edfb2').stand, 'BLOKKADE_STAAT');
+      .find((x) => x.gat === 'G-af4edfb2'), undefined);
   });
 
   test('de GESCHERPTE meting keurt de OUDE post af — en de oude meting deed dat niet', () => {
