@@ -30,7 +30,7 @@ import { join } from 'node:path';
 
 import {
   verdeel, keur, bouw, perBestand, VERBODEN_VOOROUDERS, voorbereiden,
-  MACHINEPADEN, MACHINEPAD_ERE,
+  MACHINEPADEN, MACHINEPAD_ERE, draagtNietOpenbaarRecht,
 } from '../schonebranch.mjs';
 import { GESCHIKT } from '../classificatie.mjs';
 
@@ -320,5 +320,78 @@ describe('3 · een machinepad is absoluut; assets/home is dat niet', () => {
        dus hoort er GEEN_VOOROUDER te staan en niet NIET_GEMETEN — het verschil
        tussen "hij staat er niet in" en "ik kon niet kijken". */
     for (const v of uit.voorouders) assert.equal(v.uitslag, 'GEEN_VOOROUDER', JSON.stringify(v));
+  });
+});
+
+/* ==========================================================================
+   DE VOORWAARDE VAN `ALLEEN_ZONDER_WAARDEN`, EN WAAROM ZIJ WORDT AFGEDWONGEN
+   --------------------------------------------------------------------------
+   Op 7 december 2026, vlak voor de eerste echte push naar de PUBLIEKE
+   repository MounirVB/vibe-website, ging deze categorie ongemoeid mee met haar
+   waarden erin. De voorwaarde was gedelegeerd aan controle 3 van
+   releasebranch.mjs, en die doorzoekt `set.publiek` — git ls-files MINUS de
+   exclude-lijst van railpack.json, dus zonder scripts/, data/, api/ en
+   uitvoer/. Gemeten: 873 van 3.767 bestanden. Drie momentopnamen met een
+   congestiestand en een Locatieserver-gegeven gingen zo bijna mee.
+   ========================================================================== */
+describe('5 · een brongegeven dat zichzelf als niet-openbaar merkt', () => {
+  test('de toets kijkt naar het RECHT dat de data draagt, niet naar een veldnaam', () => {
+    assert.equal(draagtNietOpenbaarRecht('{"mag":{"publiek":false}}'), true);
+    assert.equal(draagtNietOpenbaarRecht('{"mag": { "publiek" : false }}'), true);
+    assert.equal(draagtNietOpenbaarRecht('{"mag":{"publiek":true}}'), false);
+    assert.equal(draagtNietOpenbaarRecht('{}'), false);
+    assert.equal(draagtNietOpenbaarRecht(null), false);
+    assert.equal(draagtNietOpenbaarRecht(undefined), false);
+    /* EEN VELDNAAM IS GEEN RECHT. Een bestand dat het woord MIDDENSPANNING_RNB
+       draagt zonder `publiek:false`, is code die met die data werkt en niet de
+       data zelf — precies het onderscheid dat controle 3 vier keer eerder
+       verkeerd heeft gemaakt. */
+    assert.equal(draagtNietOpenbaarRecht('const NETVLAK = "MIDDENSPANNING_RNB";'), false);
+  });
+
+  test('een VOORWAARDELIJK bestand MET waarden wordt geweigerd', () => {
+    const uit = verdeel(
+      [{ pad: 'data/x/momentopname.json', categorie: 'Interne commerciële intelligence', geschikt: GESCHIKT.VOORWAARDELIJK }],
+      { lees: () => '{"feiten":{"congestie":{"mag":{"publiek":false}}}}' },
+    );
+    assert.deepEqual(uit.mee, []);
+    assert.deepEqual(uit.nietOpenbaar, ['data/x/momentopname.json']);
+    assert.equal(uit.geweigerd.length, 1);
+    assert.match(uit.geweigerd[0].categorie, /publiek:false/,
+      'de weigeringsgrond zegt niet WAAROM; dan is zij niet te onderscheiden van een '
+      + 'categorie die het pad al afkeurt');
+  });
+
+  test('een VOORWAARDELIJK bestand ZONDER waarden gaat gewoon mee', () => {
+    /* Dat is de hele reden dat de categorie niet op NEE is gezet: een
+       momentopname zonder waarden is wel geschikt. */
+    const uit = verdeel(
+      [{ pad: 'data/x/momentopname.json', categorie: 'Interne commerciële intelligence', geschikt: GESCHIKT.VOORWAARDELIJK }],
+      { lees: () => '{"feiten":{"congestie":{"mag":{"publiek":true}}}}' },
+    );
+    assert.deepEqual(uit.mee, ['data/x/momentopname.json']);
+    assert.deepEqual(uit.nietOpenbaar, []);
+  });
+
+  test('een TOETSbestand wordt niet op zijn inhoud afgekeurd', () => {
+    /* Een fixture is geen brongegeven. Zonder deze grens meldt de poort elke
+       toets die een rechtenobject nabouwt, en dat is het valse alarm dat haar
+       onbruikbaar maakt. */
+    const uit = verdeel(
+      [{ pad: 'api/test/iets.test.mjs', categorie: 'Toetsen', geschikt: GESCHIKT.VOORWAARDELIJK }],
+      { lees: () => '{"mag":{"publiek":false}}' },
+    );
+    assert.deepEqual(uit.mee, ['api/test/iets.test.mjs']);
+  });
+
+  test('zonder lezer meet verdeel() de PADEN en niet de inhoud', () => {
+    /* De bestaande toetsen van deze module roepen `verdeel()` zonder lezer
+       aan. Dat moet blijven werken, en het is geen stille terugval: alleen
+       `voorbereiden()` publiceert, en die geeft de lezer altijd mee. */
+    const uit = verdeel(
+      [{ pad: 'data/x/momentopname.json', categorie: 'x', geschikt: GESCHIKT.VOORWAARDELIJK }],
+    );
+    assert.deepEqual(uit.mee, ['data/x/momentopname.json']);
+    assert.deepEqual(uit.nietOpenbaar, []);
   });
 });

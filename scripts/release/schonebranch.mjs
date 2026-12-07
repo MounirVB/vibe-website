@@ -54,8 +54,10 @@
 
    DE KEURING DRAAIT OP DE GEBOUWDE COMMIT EN NIET OP DE WERKBOOM. Dat is het
    verschil met elke bestaande poort hier: zij meten de boom die er al staat.
-   Zes vragen, elk met zijn eigen uitslag, en alle zes gesteld aan
-   `git ls-tree` van de nieuwe commit.
+   Zeven vragen, elk met zijn eigen uitslag, en alle zeven gesteld aan
+   `git ls-tree` van de nieuwe commit. De zevende kwam er op 7 december 2026
+   bij, vlak voor de eerste echte push, en zij vond meteen drie bestanden; zie
+   het blok boven `draagtNietOpenbaarRecht()`.
 
    ══════════════════════ `--vervolg` — DE HERHAALBARE WEG ═════════════════════
    §4 (A2) vraagt niet alleen een schone release maar ook: *"zorg dat alle
@@ -123,11 +125,14 @@ function git(args, opties = {}) {
    zij kiest, per uitslag, of het bestand MEEGAAT.
 
      JA                    -> mee
-     ALLEEN_ZONDER_WAARDEN -> mee. De naam zegt het: geschikt zolang er geen
-                              waarden in staan, en dat staat niet aan dit
-                              script om te beoordelen — het is de vraag die
-                              controle 1 en 3 van releasebranch.mjs en
-                              secretaudit.mjs al stellen, op de inhoud.
+     ALLEEN_ZONDER_WAARDEN -> mee ALS de inhoud werkelijk geen niet-openbaar
+                              brongegeven draagt, en anders GEWEIGERD. De naam
+                              zegt het: geschikt zolang er geen waarden in
+                              staan. Tot 7 december 2026 stond hier dat die
+                              vraag "niet aan dit script" was en bij controle 1
+                              en 3 van releasebranch.mjs hoorde. Dat was onjuist
+                              en het kostte bijna een publicatie; zie het blok
+                              boven `draagtNietOpenbaarRecht()`.
      NEE                   -> NIET mee
      null (geen regel)     -> NIET mee, en dat is een BEVINDING en geen keuze.
                               Een bestand dat geen enkele regel dekt, is
@@ -135,13 +140,86 @@ function git(args, opties = {}) {
                               publieke repository is precies wat §45 verbiedt.
                               Het wordt daarom geweigerd EN apart gemeld.
 -------------------------------------------------------------------------- */
-export function verdeel(perBestand) {
+/* ============================================================================
+   DE VOORWAARDE VAN `ALLEEN_ZONDER_WAARDEN` WORDT NU AFGEDWONGEN
+   ----------------------------------------------------------------------------
+   HET GAT, GEMETEN OP 7 DECEMBER 2026 VLAK VOOR DE EERSTE PUSH. De toelichting
+   hierboven zei: "ALLEEN_ZONDER_WAARDEN -> mee. De naam zegt het: geschikt
+   zolang er geen waarden in staan, en dat staat niet aan dit script om te
+   beoordelen — het is de vraag die controle 1 en 3 van releasebranch.mjs en
+   secretaudit.mjs al stellen, op de inhoud."
+
+   Die uitbesteding klopte niet. Controle 3 van releasebranch.mjs doorzoekt
+   `set.publiek`, en dat is `git ls-files` MINUS de exclude-lijst van
+   railpack.json — dus minus `api/**`, `data/**`, `docs/**`, `intelligence/**`,
+   `scripts/**` en `uitvoer/**`. Gemeten: 873 bestanden doorzocht van 3.767
+   gevolgde. Die poort meet de WEBSITEBUNDEL, want dat was de enige
+   blootstelling die er was.
+
+   EEN PUSH NAAR EEN PUBLIEKE GIT-REPOSITORY IS EEN ANDERE BLOOTSTELLING.
+   `MounirVB/vibe-website` is PUBLIC (gemeten met `gh repo view`), dus elk
+   bestand in de boom is wereldwijd leesbaar — ook de 1.228 die de website niet
+   serveert. De voorwaarde werd dus gedelegeerd aan een poort die er niet naar
+   kon kijken, en drie bestanden gingen mee die dat niet mogen:
+
+     scripts/seo/pseo/data/momentopnamen/dv2-1e5eb181b1c61a04.json
+     scripts/seo/pseo/data/momentopnamen/dv2-6759184d44be973b.json
+     uitvoer/rapporten/momentopnamen/dv1-58be9e8ad2d892c6.json
+
+   DE TOETS IS HET RECHT DAT DE DATA ZELF DRAAGT, en dat is sterker dan een
+   patroon op een veldnaam en sterker dan een lijst die kan verouderen. Elk
+   brongegeven in deze repository draagt een `mag`-object uit `RECHTEN` in
+   scripts/rapport/bronnen.mjs. In die drie bestanden staat
+   `feiten.congestie.mag.publiek = false` ("Capaciteitskaart elektriciteitsnet,
+   Netbeheer Nederland — GEEN licentieverklaring op de bron") en
+   `feiten.*.mag.publiek = false` voor de PDOK Locatieserver, die evenmin een
+   licentie draagt. De bestanden zeggen zélf dat zij niet openbaar mogen.
+
+   Nagemeten over beide bomen: `origin/main` draagt er NUL van de 798
+   tekstbestanden, de schone boom DRIE van de 1.607. Deze push zou die drie dus
+   nieuw publiek maken; dat is geen bestaande toestand die wordt voortgezet.
+
+   WAT ER NIET GEBEURT: de categorie omzetten naar NEE. Een momentopname ZONDER
+   waarden is wel geschikt — dat is precies wat ALLEEN_ZONDER_WAARDEN zegt — en
+   een categorie die alles weigert, zou een latere lezer verkeerd voorlichten.
+   Geweigerd wordt het BESTAND dat de waarden werkelijk draagt.
+   ========================================================================== */
+
+/** Draagt deze inhoud een brongegeven dat zichzelf als niet-openbaar merkt? */
+export function draagtNietOpenbaarRecht(tekst) {
+  return /"publiek"\s*:\s*false/.test(String(tekst ?? ''));
+}
+
+/** De vormen waarvan de inhoud wordt gelezen. Een PDF draagt geen `mag`-veld. */
+const INHOUD_TE_LEZEN = /\.(?:json|md|txt|js|mjs|cjs|ts|html?|csv|xml)$/i;
+
+/** Een toetsbestand draagt fixtures en geen brongegeven. Zie controle 3. */
+const isToetsbestand = (p) => /(^|\/)(test|__tests__)\//.test(p) || /\.test\.[a-z]+$/.test(p);
+
+export function verdeel(perBestand, { lees = null } = {}) {
   const mee = [];
   const geweigerd = [];
   const onbeoordeeld = [];
+  /* De voorwaardelijke bestanden die op hun INHOUD zijn afgekeurd. Apart, want
+     dit is een andere uitslag dan 'de categorie keurt dit pad af' en een lezer
+     hoort te zien welke van de twee het was. */
+  const nietOpenbaar = [];
   for (const b of perBestand) {
-    if (b.geschikt === GESCHIKT.JA || b.geschikt === GESCHIKT.VOORWAARDELIJK) {
+    if (b.geschikt === GESCHIKT.JA) {
       mee.push(b.pad);
+    } else if (b.geschikt === GESCHIKT.VOORWAARDELIJK) {
+      /* ZONDER LEZER GAAT HIJ MEE, en dat is met opzet geen stille terugval:
+         `voorbereiden()` geeft de lezer altijd mee. Een losse aanroep van
+         `verdeel()` zonder lezer meet de PADEN en niet de inhoud, en dat is
+         precies wat de bestaande toetsen van deze module doen. */
+      const tekst = (lees && INHOUD_TE_LEZEN.test(b.pad) && !isToetsbestand(b.pad))
+        ? lees(b.pad) : null;
+      if (tekst !== null && draagtNietOpenbaarRecht(tekst)) {
+        nietOpenbaar.push(b.pad);
+        geweigerd.push({ ...b, categorie: `${b.categorie} — inhoud draagt publiek:false` });
+      } else {
+        mee.push(b.pad);
+      }
     } else if (b.geschikt === GESCHIKT.NEE) {
       geweigerd.push(b);
     } else {
@@ -149,7 +227,10 @@ export function verdeel(perBestand) {
       geweigerd.push({ ...b, categorie: b.categorie ?? 'ONGECLASSIFICEERD' });
     }
   }
-  return { mee: mee.sort(), geweigerd, onbeoordeeld: onbeoordeeld.sort() };
+  return {
+    mee: mee.sort(), geweigerd, onbeoordeeld: onbeoordeeld.sort(),
+    nietOpenbaar: nietOpenbaar.sort(),
+  };
 }
 
 /* ----------------------------------------------------------------------------
@@ -434,6 +515,38 @@ export function keur({ commit, geweigerd, onbeoordeeld, mee }) {
     details: treffers.slice(0, 10),
   });
 
+  /* 7 · GEEN BRONGEGEVEN DAT ZICHZELF ALS NIET-OPENBAAR MERKT.
+     ----------------------------------------------------------------------
+     Deze controle meet de GEBOUWDE BOOM en niet de selectie die hem maakte,
+     en dat is het hele punt: `verdeel()` weigert zulke bestanden nu wel, maar
+     een poort die alleen de eigen selectie nameet, keurt zijn eigen uitkomst
+     goed. De vraag wordt daarom opnieuw gesteld aan `git ls-tree` van de
+     commit die werkelijk gepusht zou worden.
+
+     WAAROM OP HET RECHT EN NIET OP EEN PATROON. Een patroon op een veldnaam
+     (`MIDDENSPANNING_RNB`) vindt de Capaciteitskaart en niet de Locatieserver,
+     en loopt achter op elke bron die erbij komt. Het `mag`-object dat elk
+     brongegeven in deze repository draagt, kent zijn eigen recht; `publiek:
+     false` is dat recht, uitgesproken door de data zelf.
+
+     NAGEMETEN BIJ HET ZETTEN: origin/main draagt er NUL van 798
+     tekstbestanden; de boom van 7 december 2026 droeg er DRIE van 1.607, alle
+     drie momentopnamen met een congestiestand of een Locatieserver-gegeven. */
+  const nietOpenbaarInBoom = [];
+  const teLezen = [...boomSet].filter((p) => INHOUD_TE_LEZEN.test(p) && !isToetsbestand(p));
+  for (const pad of teLezen) {
+    const blob = git(['cat-file', 'blob', `${commit}:${pad}`]);
+    if (!blob.ok) continue;
+    if (draagtNietOpenbaarRecht(blob.uit)) nietOpenbaarInBoom.push(pad);
+  }
+  controles.push({
+    sleutel: 'geen-nietopenbaar-brongegeven',
+    naam: 'geen brongegeven dat zichzelf als niet-openbaar merkt (mag.publiek = false)',
+    goed: nietOpenbaarInBoom.length === 0,
+    meting: `${nietOpenbaarInBoom.length} treffer(s) over ${teLezen.length} leesbare bestanden`,
+    details: nietOpenbaarInBoom.slice(0, 10),
+  });
+
   return { controles, voorouders, inBoom: boomSet.size };
 }
 
@@ -459,7 +572,18 @@ export function perBestand({ wortel = WORTEL } = {}) {
 }
 
 export function voorbereiden({ basis = 'HEAD', datum = new Date(), vervolgOp = null } = {}) {
-  const { mee, geweigerd, onbeoordeeld } = verdeel(perBestand({ wortel: WORTEL }));
+  /* DE LEZER LEEST UIT DE COMMIT EN NIET VAN SCHIJF. De boom wordt uit `basis`
+     gebouwd, dus is de inhoud van die commit de inhoud die gepubliceerd wordt;
+     de werkboom kan afwijken en heeft hier geen gezag. Dat is dezelfde regel
+     die eerder in deze ronde is geleerd toen een meting uit de werkboom een
+     andere uitkomst gaf dan dezelfde meting uit de commit. */
+  const uitCommit = (pad) => {
+    const r = git(['show', `${basis}:${pad}`]);
+    return r.ok ? r.uit : null;
+  };
+  const {
+    mee, geweigerd, onbeoordeeld, nietOpenbaar,
+  } = verdeel(perBestand({ wortel: WORTEL }), { lees: uitCommit });
   const basisSha = git(['rev-parse', basis]).uit;
   const dag = datum.toISOString().slice(0, 10);
 
