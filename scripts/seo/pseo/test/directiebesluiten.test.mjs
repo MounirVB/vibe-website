@@ -111,29 +111,123 @@ test('adviesVoor() geeft het BESLUIT als advies en de METING als rij', () => {
   }
 });
 
-test('een rij ZONDER besluit blijft onveranderd, en dat is de tegenproef', () => {
-  /* Zonder deze kant zou een lezer die altijd BOUWEN teruggeeft ook groen
-     blijven, en dan is het register uitgezet in plaats van overruled. */
-  const reg = registerJson();
-  const metBesluit = new Set(besluitenJson().besluiten.map((b) => b.registerrij));
-  const zonder = reg.adviezen.filter((a) => !metBesluit.has(a.naam));
-  assert.ok(zonder.length > 40, `maar ${zonder.length} rijen zonder besluit; dat kan niet kloppen`);
+test('ZONDER vastgelegd besluit blijft elke rij onveranderd, en dat is de tegenproef', () => {
+  /* DIT IS DE KANT DIE HET VERSCHIL MEET tussen een lezer die een besluit
+     UITVOERT en een lezer die altijd BOUWEN teruggeeft. Die twee zijn van
+     buiten niet te onderscheiden zolang het echte bestand het overkoepelende
+     besluit draagt — dus krijgt `adviesVoor()` hier een bestand ZONDER dat
+     besluit mee. Valt hij dan terug op de meting, dan voert hij uit; geeft hij
+     ook dan BOUWEN, dan is het register uitgezet in plaats van overruled.
 
-  let afwijkend = [];
-  for (const a of zonder) {
+     Tot 8 december 2026 stond hier geen pad en mat deze toets het echte
+     bestand. §1 van de elfde opdracht zette daarna ALLE rijen op BOUWEN, en de
+     toets werd rood op precies de eigenschap die hij moest bewaken. Het
+     antwoord is niet de eis laten vallen maar de invoer beheersen. */
+  const map = mkdtempSync(join(tmpdir(), 'vibe-tegenproef-'));
+  try {
+    const schoon = join(map, 'directiebesluiten.json');
+    const j = besluitenJson();
+    delete j._overkoepelend;
+    writeFileSync(schoon, JSON.stringify(j));
+
+    const reg = registerJson();
+    const metBesluit = new Set(j.besluiten.map((b) => b.registerrij));
+    const zonder = reg.adviezen.filter((a) => !metBesluit.has(a.naam));
+    assert.ok(zonder.length > 40, `maar ${zonder.length} rijen zonder besluit; dat kan niet kloppen`);
+
+    const afwijkend = [];
+    for (const a of zonder) {
+      const uit = adviesVoor(a.naam, schoon);
+      if (uit.advies !== a.advies) afwijkend.push(`${a.naam}: ${a.advies} -> ${uit.advies}`);
+      if (uit.besluit !== null) afwijkend.push(`${a.naam}: draagt een besluit dat niet is vastgelegd`);
+    }
+    assert.deepEqual(afwijkend.slice(0, 5), [],
+      `${afwijkend.length} rij(en) zonder besluit zijn tóch veranderd`);
+
+    /* En een rij die niet bestaat blijft dan ONGEMETEN; zonder besluit maakt
+       deze lezer daar geen standaardadvies van. */
+    const onbekend = adviesVoor('Deze rij bestaat niet in enig register', schoon);
+    assert.equal(onbekend.advies, ADVIES.ONGEMETEN);
+    assert.equal(onbekend.besluit, null);
+    assert.equal(adviesVoor(null, schoon).advies, ADVIES.ONGEMETEN);
+
+    /* Eén stap verder: `van_kracht: false` moet net zo werken als afwezig.
+       Anders is het veld een vorm zonder werking. */
+    const uit = join(map, 'uit.json');
+    writeFileSync(uit, JSON.stringify({
+      ...j,
+      _overkoepelend: { van_kracht: false, advies_wordt: 'BOUWEN', opdracht: 'docs/x.md', datum: '2026-12-08' },
+    }));
+    assert.equal(adviesVoor('Deze rij bestaat niet in enig register', uit).advies, ADVIES.ONGEMETEN);
+    const eersteZonder = zonder[0];
+    assert.equal(adviesVoor(eersteZonder.naam, uit).advies, eersteZonder.advies);
+  } finally {
+    rmSync(map, { recursive: true, force: true });
+  }
+});
+
+test('het OVERKOEPELENDE besluit werkt door op elke rij, ook op een rij die niet bestaat', () => {
+  /* §1 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md:
+     "Alle relevante entiteitstypen en paginafamilies vallen vanaf nu onder
+     ACTIEF ONTWIKKELEN" en "Een ontbrekende registerrij is geen reden om een
+     relevante categorie niet te onderzoeken of ontwikkelen."
+
+     Deze toets meet drie dingen die elk een eigen faalscenario hebben: het
+     besluit staat met zijn herkomst op schijf, het werkt door op ELKE rij in
+     het register, en het werkt ook door op een rij die er niet in staat. Bij
+     dat laatste blijft `rij` null — het besluit mag geen meting voorwenden
+     die niet bestaat. */
+  const o = besluitenJson()._overkoepelend;
+  assert.ok(o, '_overkoepelend staat niet in het besluitenbestand');
+  assert.equal(o.van_kracht, true);
+  for (const veld of ['advies_wordt', 'opdracht', 'opdrachtregel', 'datum', 'wat_het_doet', 'wat_het_NIET_doet']) {
+    assert.ok(o[veld], `_overkoepelend: veld '${veld}' ontbreekt`);
+  }
+  assert.ok(o.opdracht.startsWith('docs/'));
+  assert.match(o.datum, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(Object.hasOwn(ADVIES, o.advies_wordt), `onbekend advies '${o.advies_wordt}'`);
+
+  /* Het opdrachtdocument bestaat werkelijk — net als bij een rijbesluit. */
+  const wortel = join(ENTITEITREGISTERPAD, '..', '..', '..', '..', '..');
+  const tekst = readFileSync(join(wortel, o.opdracht), 'utf8');
+  assert.ok(tekst.length > 500, `${o.opdracht} is te kort om een opdracht te zijn`);
+
+  const afwijkend = [];
+  for (const a of registerJson().adviezen) {
     const uit = adviesVoor(a.naam);
-    if (uit.advies !== a.advies) afwijkend.push(`${a.naam}: ${a.advies} -> ${uit.advies}`);
-    if (uit.besluit !== null) afwijkend.push(`${a.naam}: draagt een besluit dat niet is vastgelegd`);
+    if (uit.advies !== o.advies_wordt) afwijkend.push(`${a.naam}: ${uit.advies}`);
+    /* De METING blijft onverkort leesbaar; dat is wat §1 bedoelt met "Behoud
+       de historische metingen en adviezen intact als onderzoeksbewijs". */
+    assert.equal(uit.rij.advies, a.advies, `${a.naam}: de meting in het antwoord is veranderd`);
+    assert.ok(uit.rij.zoekvraag_oordeel, `${a.naam}: de zoekvraagmeting is niet meer leesbaar`);
   }
   assert.deepEqual(afwijkend.slice(0, 5), [],
-    `${afwijkend.length} rij(en) zonder besluit zijn tóch veranderd`);
+    `${afwijkend.length} rij(en) volgen het overkoepelende besluit niet`);
 
-  /* En een rij die niet bestaat blijft ONGEMETEN; een besluit maakt daar geen
-     standaardadvies van. */
   const onbekend = adviesVoor('Deze rij bestaat niet in enig register');
-  assert.equal(onbekend.advies, ADVIES.ONGEMETEN);
-  assert.equal(onbekend.besluit, null);
-  assert.equal(adviesVoor(null).advies, ADVIES.ONGEMETEN);
+  assert.equal(onbekend.advies, o.advies_wordt);
+  assert.equal(onbekend.rij, null, 'het besluit wendt een meting voor die niet bestaat');
+  assert.equal(onbekend.besluit.advies_was, ADVIES.ONGEMETEN);
+
+  /* EN EEN OVERKOEPELEND BESLUIT ZONDER HERKOMST WORDT GEWEIGERD. Het raakt
+     méér rijen dan een rijbesluit, dus de eis is niet lichter. */
+  const map = mkdtempSync(join(tmpdir(), 'vibe-overkoepelend-'));
+  try {
+    const pad = join(map, 'directiebesluiten.json');
+    writeFileSync(pad, JSON.stringify({ besluiten: [], _overkoepelend: { van_kracht: true, advies_wordt: 'BOUWEN' } }));
+    assert.throws(() => adviesVoor('Gemeente', pad), /mist .*opdracht|opdracht, datum/,
+      'een overkoepelend besluit zonder opdracht en datum hoort geweigerd te worden');
+
+    const pad2 = join(map, 'tweede.json');
+    writeFileSync(pad2, JSON.stringify({
+      besluiten: [],
+      _overkoepelend: { van_kracht: true, advies_wordt: 'DOORLATEN', opdracht: 'docs/x.md', datum: '2026-12-08' },
+    }));
+    assert.throws(() => adviesVoor('Gemeente', pad2), /geen advies dat de poort kent/,
+      'een advies dat de poort niet kent hoort geweigerd te worden');
+  } finally {
+    rmSync(map, { recursive: true, force: true });
+  }
 });
 
 test('een besluit zonder herkomst wordt GEWEIGERD, met een reden', () => {

@@ -65,30 +65,46 @@ export function plafondVoor(advies) {
  *        er twee plekken waar een uitslag ontstaat en kon de ene groen zijn
  *        terwijl de andere rood is.
  */
+/* DE BATCHSLEUTEL VOOR EEN FAMILIE DIE GEEN REGISTERRIJ HEEFT.
+   ----------------------------------------------------------------------------
+   Tot 8 december 2026 gooide deze functie wanneer een goedgekeurde kandidaat
+   geen registerrij droeg, met de grond dat P1 hem hoort te weigeren. Die grond
+   is vervallen: §1 van
+   docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md zegt "Een
+   ontbrekende registerrij is geen reden om een relevante categorie niet te
+   onderzoeken of ontwikkelen", en P1 laat zo'n kandidaat nu door op een
+   VASTGELEGD besluit.
+
+   HIJ VALT NIET STIL IN EEN BATCH '(geen)'. Deze sleutel zegt in zijn naam wat
+   er aan de hand is, en de batch draagt het besluit waarop hij bestaat. Zonder
+   besluit staat de uitzondering hieronder er nog precies zo: dan is er een
+   kandidaat goedgekeurd die P1 had moeten weigeren, en dat is een defect. */
+export const ZONDER_REGISTERRIJ = '(geen registerrij — overkoepelend directiebesluit)';
+
 export function beoordeelBatches(rijen, controle) {
   const perUrl = new Map((controle?.per_kandidaat || []).map((k) => [k.url, k]));
   const batches = new Map();
 
   for (const r of rijen) {
     const k = r.kandidaat;
-    /* EEN KANDIDAAT ZONDER REGISTERRIJ HOORT HIER NIET TE KUNNEN KOMEN, want
-       P1 weigert hem. Hij stil in een batch '(geen)' laten vallen zou die
-       weigering onzichtbaar maken; daarom gooit deze regel. */
-    if (!k.registerrij) {
+    if (!k.registerrij && !k.adviesbesluit) {
       throw new Error(
-        `kandidaat ${k.url} is goedgekeurd zonder registerrij; P1_VRAAGBEWIJS hoort dat te weigeren`
+        `kandidaat ${k.url} is goedgekeurd zonder registerrij en zonder vastgelegd besluit; `
+        + 'P1_VRAAGBEWIJS hoort dat te weigeren'
       );
     }
-    if (!batches.has(k.registerrij)) {
-      batches.set(k.registerrij, {
-        registerrij: k.registerrij,
+    const sleutel = k.registerrij || ZONDER_REGISTERRIJ;
+    if (!batches.has(sleutel)) {
+      batches.set(sleutel, {
+        registerrij: sleutel,
         advies: k.advies,
         plafond: plafondVoor(k.advies),
+        besluit: k.registerrij ? null : (k.adviesbesluit?.opdracht || null),
         families: new Set(),
         leden: [],
       });
     }
-    const b = batches.get(k.registerrij);
+    const b = batches.get(sleutel);
     b.families.add(k.familie);
     const u = perUrl.get(k.url);
     if (!u) {
@@ -121,6 +137,7 @@ export function beoordeelBatches(rijen, controle) {
       registerrij: b.registerrij,
       advies: b.advies,
       plafond: b.plafond,
+      besluit: b.besluit,
       families: [...b.families].sort(),
       pagina_aantal: b.leden.length,
       stand: nietGereed.length ? BATCHSTAND_NAAM.NIET_PUBLICATIEGEREED : BATCHSTAND_NAAM.PUBLICATIEGEREED,

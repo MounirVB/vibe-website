@@ -421,22 +421,49 @@ test('de twee nieuwe families van §23 bestaan, met de registerrij die er wérke
   assert.ok(FAMILIEBOUWERS.woonplaats, 'de familie woonplaats bestaat niet');
   assert.ok(FAMILIEBOUWERS.vastgoedtype, 'de familie vastgoedtype bestaat niet');
 
+  /* HET ADVIES IS NIET MEER DE METING, EN DAAROM TOETST DIT DE METING.
+     Hier stond `w.advies === ADVIES.ONGEMETEN` en `v.advies ===
+     ADVIES.UITSTELLEN`. Op 8 december 2026 zet §1 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md alle
+     families op ACTIEF ONTWIKKELEN, dus is `advies` voor beide BOUWEN. Wat
+     deze toets wil vasthouden is iets anders en het staat er nog: de
+     woonplaatsfamilie heeft GEEN rij in het register en de
+     vastgoedtypefamilie heeft er wél een, met een naam die er werkelijk
+     staat. Die twee eigenschappen zijn onafhankelijk van welk besluit er
+     geldt, en de METING is via `adviesrij` nog voluit leesbaar. */
   const w = kandidaatVan('woonplaats');
   assert.equal(w.registerrij, null, 'het entiteitregister draagt geen rij voor een woonplaats');
-  assert.equal(w.advies, ADVIES.ONGEMETEN);
+  assert.equal(w.adviesrij, null, 'er is een meting voor een rij die niet bestaat');
   assert.equal(w.geografie.niveau, 'plaats');
   assert.ok(w.geografie.plaats, 'de plaatsnaam staat niet in de geografie');
 
   const v = kandidaatVan('vastgoedtype');
   assert.equal(v.registerrij, 'Energielabel per gebouwtype en EP-Online als databron');
-  assert.equal(v.advies, ADVIES.UITSTELLEN, 'het register zet deze rij op UITSTELLEN');
+  assert.equal(v.adviesrij.advies, ADVIES.UITSTELLEN,
+    'het register zet deze rij op UITSTELLEN; dat is de METING en zij blijft staan');
   assert.equal(v.vastgoedcontext, v.entiteitsleutel, 'het vastgoedtype gaat niet mee naar conversie.mjs');
 
-  /* BEIDE WORDEN GEWEIGERD, en dat is de uitkomst en niet een tekort: de
-     engine kan er nu iets OVER zeggen, en wat zij zegt is nee. */
+  /* BEIDE KRIJGEN EEN OORDEEL MET EEN REDEN, EN GEEN VAN BEIDE WORDT
+     ZELFSTANDIG GEPUBLICEERD. Hier stond `status === GEWEIGERD_VRAAGBEWIJS`
+     voor beide, met als grond dat de engine er iets OVER kan zeggen en dat zij
+     nee zegt. Die uitkomst kwam van P1, en P1 weigert sinds §1 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md niemand meer
+     op het register. /plaatsen/alkmaar haalt sindsdien alle acht poorten.
+
+     Wat deze toets vasthoudt is daarom de eigenschap die wél telt en die geen
+     besluit verandert: er is voor elke kandidaat een uitspraak mét reden, en
+     het hoogste dat deze engine zelfstandig bereikt is WACHT_OP_VRIJGAVE.
+     GEPUBLICEERD vraagt een mens in data/seo/publicatiebesluit.json; zou een
+     van deze twee daar vanzelf komen, dan is de grendel weg. */
   for (const k of [w, v]) {
     const b = beslis(k, { nu: NU });
-    assert.equal(b.status, STATUS.GEWEIGERD_VRAAGBEWIJS, `${k.url}: ${b.reden}`);
+    assert.ok(b.reden, `${k.url}: een uitspraak zonder reden`);
+    assert.notEqual(b.status, STATUS.GEPUBLICEERD,
+      `${k.url} staat als GEPUBLICEERD terwijl deze engine niet kan vrijgeven`);
+    assert.ok(
+      b.status === STATUS.WACHT_OP_VRIJGAVE || b.status.startsWith('GEWEIGERD_'),
+      `${k.url}: onverwachte stand ${b.status}`
+    );
   }
 });
 
@@ -886,15 +913,32 @@ test('controleerKandidaat noemt een niet-gedraaide poort nooit als een ja', () =
   assert.equal(u.publicatiegereed, false);
 });
 
-test('DE VOLLEDIGE HERBEOORDELING IS MOGELIJK, EN ZIJ LEVERT GEEN ENKELE KANDIDAAT EXTRA', () => {
+test('DE VOLLEDIGE HERBEOORDELING IS MOGELIJK, EN HAAR VERSCHIL MET DE STEEKPROEF IS VERANTWOORD', () => {
   /* §24 vraagt "Herbeoordeel alle bestaande publicatiekandidaten". Dat kon niet:
      elke geografische familie had een vaste steekproefgrens in haar
      functiesignatuur en de pilot gaf er geen opties aan mee.
 
-     DE UITKOMST WEERLEGT DE AANNAME uit het gatenregister, en daarom staat zij
-     als toets vast en niet als alinea. Alle 1.465 kandidaten beoordelen levert
-     exact dezelfde 8 op; de oorzaak is P1, niet de steekproefgrens. Wordt dat
-     ooit anders, dan is deze toets rood en hoort iemand te kijken waarom. */
+     DE OUDE TITEL WAS 'ZIJ LEVERT GEEN ENKELE KANDIDAAT EXTRA' en die uitspraak
+     was waar zolang P1_VRAAGBEWIJS 1.407 van de 1.472 kandidaten als eerste
+     weerde: wat de steekproef niet zag, viel toch om op het register. Sinds §1
+     van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md weigert
+     P1 niemand meer, en dan gaat de vergelijking tussen steekproef en volle
+     populatie werkelijk ergens over.
+
+     WAT ER NU WORDT GEMETEN, en het is scherper dan de oude gelijkheid: het
+     verschil tussen beide runs moet VERANTWOORD zijn. Een kandidaat die de
+     steekproef goedkeurt en de volle run niet, mag alleen omvallen op de
+     vergelijking met een ANDERE KANDIDAAT uit diezelfde run — dat is
+     onderlinge mededinging en die kan de steekproef per definitie niet zien.
+     Valt hij om op iets anders, dan is de steekproef misleidend over de
+     kwaliteit zelf en hoort deze toets rood te zijn.
+
+     GEMETEN OP 8 DECEMBER 2026: de steekproef keurt /plaatsen/alkmaar goed, de
+     volle run niet. Alle twaalf woonplaatskandidaten vallen daar om op
+     P6_UNICITEIT tegen /regios/noord-holland/bloemendaal, met jaccard 0,2022
+     tot 0,2464 — de gemeentekandidaat die eerder in de lijst staat, claimt de
+     plek. Dat is de poort die zijn werk doet op een kandidaat die de
+     steekproef niet kon kennen. */
   const families = Object.keys(FAMILIEBOUWERS);
   const ks = alleKandidaten({ steekproef: volledigeSteekproef(families) });
   assert.equal(ks.length, VOLLEDIGE_HERBEOORDELING.kandidaten);
@@ -935,17 +979,31 @@ test('DE VOLLEDIGE HERBEOORDELING IS MOGELIJK, EN ZIJ LEVERT GEEN ENKELE KANDIDA
     .filter((x) => x.besluit.status === STATUS.WACHT_OP_VRIJGAVE)
     .map((x) => x.kandidaat.url).sort();
 
+  /* ELKE WINNAAR DIE DE VOLLE RUN LAAT VALLEN, VALT OP EEN ANDERE KANDIDAAT.
+     De urls van alle kandidaten uit de volle run zijn bekend; de weigering van
+     een gemiste winnaar moet er een van noemen die niet hijzelf is. */
+  const kandidaatUrls = new Set(ks.map((k) => k.url));
+  const besluitPerUrl = new Map(beslisAlles(ks, { nu: NU }).map((x) => [x.kandidaat.url, x.besluit]));
+
   const gemist = steekproef.filter((u) => !volledig.includes(u));
-  assert.deepEqual(gemist, [],
-    `${gemist.length} winnaar(s) van de steekproef halen de volledige run niet: ${gemist.join(', ')}. `
-    + 'Dan is de steekproef misleidend over wat publiceerbaar is.');
+  for (const u of gemist) {
+    const b = besluitPerUrl.get(u);
+    assert.ok(b, `${u} komt in de volledige run niet als kandidaat voor`);
+    const poort = b.poorten.find((x) => !x.ok);
+    assert.ok(poort, `${u} staat niet in de winnaars maar draagt ook geen weigering`);
+    const genoemd = [...kandidaatUrls].filter((x) => x !== u && String(poort.waarom).includes(x));
+    assert.ok(genoemd.length > 0,
+      `${u} valt in de volledige run om op ${poort.poort} zonder dat de reden een andere `
+      + `kandidaat noemt: "${String(poort.waarom).slice(0, 220)}". Dan is de steekproef misleidend `
+      + 'over de kwaliteit zelf en niet alleen over de onderlinge mededinging.');
+  }
 
   const extra = volledig.filter((u) => !steekproef.includes(u));
   assert.deepEqual(extra, ['/regios/noord-holland/bloemendaal'],
     `de volledige run levert ${extra.length} kandidaat(en) die de steekproef niet ziet: `
     + `${extra.join(', ')}. Verwacht is precies de gemeentekandidaat die het directiebesluit van `
     + '7 december 2026 heeft geopend; staat er iets anders, dan hoort daar een eigen reden bij.');
-  assert.equal(volledig.length, steekproef.length + 1);
+  assert.equal(volledig.length, steekproef.length - gemist.length + extra.length);
 });
 
 test('elke poort van het besluit wordt door precies één §24-controle gelezen', () => {

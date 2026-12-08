@@ -177,6 +177,19 @@ let _classificatie = null;
 let _paginas = null;
 let _shingles = null;
 let _corpustekst = null;
+let _corpusteksten = null;
+
+/* DE SCHEIDING TUSSEN TWEE PAGINA'S IN DE CORPUSSTRING, en zij is met opzet een
+   stuurcode en geen spatie. `feitenNietElders()` vraagt of een feit LETTERLIJK
+   ergens staat; met een spatie als scheiding kan een feit over de grens van
+   twee pagina's heen matchen, en dan is het 'niet nieuw' om een reden die geen
+   enkele pagina draagt. Deze byte komt in geen paginatekst voor.
+
+   ZIJ STOND HIER AL, maar als onzichtbare byte midden in een stringliteral:
+   `' \u0001 '` zag eruit als twee spaties. Drie wijzigingen op dat blok
+   mislukten op een tekst die identiek leek. Dezelfde bytes, nu leesbaar. */
+const CORPUSSCHEIDING = ' \u0001 ';
+let _eigenRoutes = null;
 
 export function classificatie(pad = CLASSIFICATIEPAD) {
   if (!_classificatie) _classificatie = JSON.parse(readFileSync(pad, 'utf8'));
@@ -189,6 +202,111 @@ export function herlaad() {
   _paginas = null;
   _shingles = null;
   _corpustekst = null;
+  _corpusteksten = null;
+  _eigenRoutes = null;
+}
+
+/* ============================================================================
+   DE EIGEN PAGINA — WAT DEZE MOTOR ZELF HEEFT GEPUBLICEERD
+   ----------------------------------------------------------------------------
+   HET DEFECT DAT HIERMEE WORDT GEREPAREERD, en het is gemeten. Zodra een
+   pSEO-kandidaat is gepubliceerd, staat zijn pagina in het corpus. De volgende
+   selectieronde vergelijkt hem dan met ZICHZELF, en drie poorten weigeren hem
+   om precies dat:
+
+     P2_EIGEN_INHOUD   "0 van de 6 feiten komen nergens in de 870 bestaande
+                        pagina's voor" — zijn feiten staan op zijn eigen pagina.
+     P3_KANNIBALISATIE  URL_BESTAAT met zijn eigen route.
+     P6_UNICITEIT       jaccard 0,5849 met zichzelf.
+
+   Gemeten gevolg op 7 december 2026: acht gepubliceerde pagina's, waarvan vijf
+   zichzelf de ronde erna afkeurden, met verwijdering van de bestanden. De
+   selectie verschoof over vier runs 8 → 3 → 7 → 3 zonder dat er één gegeven
+   was veranderd. Dat is geen kwaliteitscontrole; dat is een motor die zijn
+   eigen uitvoer niet kan vasthouden.
+
+   §6 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md draagt
+   de definitieve reparatie op: "Een gepubliceerde pagina mag niet worden
+   afgekeurd uitsluitend omdat haar eigen URL al bestaat, haar eigen feiten in
+   het corpus voorkomen, haar eigen tekst onderdeel is van de overlapmeting" en
+   "Sluit de eigen canonieke entiteit en URL uit bij relevante vergelijkingen."
+
+   WAT 'EIGEN' PRECIES BETEKENT, en waarom het niet 'dezelfde url' is. Zou de
+   uitsluiting op URL-gelijkheid alleen werken, dan zou een kandidaat die
+   botst met een BESTAANDE pagina van een andere generator (de 337
+   gemeentepagina's van genereer.mjs) zichzelf ook uitsluiten — en juist die
+   weigering is gewenst: §4 van de opdracht zegt "Behoud bestaande URL's waar
+   mogelijk", en P3 die daar URL_BESTAAT geeft, bewijst dat dat gebeurt.
+
+   Daarom komt de identiteit uit de registers die DEZE MOTOR ZELF schrijft:
+   `data/seo/kandidaatselectie.json` en `data/seo/terreinselectie.json`, beide
+   met `staat: 'INDEX'`. Een route die daar staat, is door deze poorten
+   gekomen en door deze motor gepubliceerd. Een route die daar NIET staat, is
+   van iemand anders en blijft een botsing.
+
+   DIT ZET GEEN POORT UIT. Wat overblijft is de vergelijking met alle ANDERE
+   pagina's, en die is onverkort streng: verandert de brondata, veroudert de
+   tekst, of ontstaat er een tweede pagina over hetzelfde gebied, dan weigeren
+   P2, P3 en P6 nog precies zo. §6 eist die herbeoordeling ook met zoveel
+   woorden, en noemt `_bevroren` expliciet géén permanente vrijstelling.
+   ========================================================================== */
+
+/** De selectieregisters die deze motor zelf schrijft. */
+export const EIGEN_SELECTIEREGISTERS = Object.freeze([
+  { pad: 'data/seo/kandidaatselectie.json', lijst: 'kandidaten' },
+  { pad: 'data/seo/terreinselectie.json', lijst: 'terreinen' },
+]);
+
+/** Van '/a/b' en 'a/b' naar 'a/b'. */
+export function routeVan(url) {
+  return String(url || '').replace(/^\/+/, '').replace(/\/+$/, '');
+}
+
+/**
+ * De routes die deze motor zelf op INDEX heeft gezet, met de bron erbij.
+ *
+ * @returns {Map<string, {familie: string|null, register: string}>}
+ */
+export function eigenGepubliceerdeRoutes({ wortel = WORTEL } = {}) {
+  if (_eigenRoutes) return _eigenRoutes;
+  _eigenRoutes = new Map();
+  for (const r of EIGEN_SELECTIEREGISTERS) {
+    const pad = join(wortel, r.pad);
+    if (!existsSync(pad)) continue;
+    let json;
+    try {
+      json = JSON.parse(readFileSync(pad, 'utf8'));
+    } catch (e) {
+      /* EEN ONLEESBAAR REGISTER WORDT NIET STIL OVERGESLAGEN. Zou dat gebeuren,
+         dan valt de uitsluiting weg en keuren alle gepubliceerde pagina's
+         zichzelf weer af — precies het defect dat hier wordt gerepareerd,
+         terug als stille regressie. */
+      throw new Error(`${r.pad} is niet te lezen: ${e.message}`);
+    }
+    for (const k of json[r.lijst] || []) {
+      if (k.staat !== 'INDEX') continue;
+      _eigenRoutes.set(routeVan(k.route), { familie: k.familie || null, register: r.pad });
+    }
+  }
+  return _eigenRoutes;
+}
+
+/**
+ * De pagina's in het corpus die DEZE KANDIDAAT ZELF zijn.
+ *
+ * Levert een Set van corpus-url's. Leeg wanneer deze kandidaat nog niet door
+ * deze motor is gepubliceerd — en dan verandert er niets aan de meting.
+ */
+export function eigenPaginas(kandidaat, { wortel = WORTEL, tegen = null } = {}) {
+  const route = routeVan(kandidaat.url || kandidaat.route);
+  if (!route) return new Set();
+  if (!eigenGepubliceerdeRoutes({ wortel }).has(route)) return new Set();
+
+  const uit = new Set();
+  for (const p of tegen || bestaandePaginas()) {
+    if (routeVan(p.url) === route) uit.add(p.url);
+  }
+  return uit;
 }
 
 /** De bestaande pagina's uit de classificatie, met hun bestand op schijf. */
@@ -283,17 +401,36 @@ export function corpusShingles({ wortel = WORTEL } = {}) {
  * niet in de titel. De classificatie leest met opzet alleen de metavelden —
  * daar gaat het om SIGNALEN, hier om HERHALING, en dat is een andere vraag.
  */
-export function corpusTekst({ wortel = WORTEL } = {}) {
-  if (_corpustekst === null) {
+export function corpusTekst({ wortel = WORTEL, uitgezonderd = null } = {}) {
+  if (uitgezonderd && uitgezonderd.size) {
+    /* MET EEN UITSLUITING WORDT HET CORPUS OPNIEUW SAMENGESTELD en niet uit de
+       grote string geknipt. Knippen zou ook een TWEEDE pagina met dezelfde
+       tekst verwijderen, en dan zou een feit dat op een ANDERE pagina staat als
+       nieuw tellen. Dit kost één samenvoeging per kandidaat en gebeurt alleen
+       voor kandidaten die al een eigen gepubliceerde pagina hebben. */
     const delen = [];
+    for (const [url, tekst] of corpusTeksten({ wortel })) {
+      if (!uitgezonderd.has(url)) delen.push(tekst);
+    }
+    return delen.join(CORPUSSCHEIDING);
+  }
+  if (_corpustekst === null) {
+    _corpustekst = [...corpusTeksten({ wortel }).values()].join(CORPUSSCHEIDING);
+  }
+  return _corpustekst;
+}
+
+/** Dezelfde zichtbare tekst, maar PER URL, zodat één pagina eruit kan blijven. */
+export function corpusTeksten({ wortel = WORTEL } = {}) {
+  if (!_corpusteksten) {
+    _corpusteksten = new Map();
     for (const p of bestaandePaginas()) {
       const pad = join(wortel, p.bestand);
       if (!existsSync(pad)) continue;
-      delen.push(tekstVan(mainVan(readFileSync(pad, 'utf8'))).toLowerCase());
+      _corpusteksten.set(p.url, tekstVan(mainVan(readFileSync(pad, 'utf8'))).toLowerCase());
     }
-    _corpustekst = delen.join('  ');
   }
-  return _corpustekst;
+  return _corpusteksten;
 }
 
 /**
@@ -310,13 +447,22 @@ export function corpusTekst({ wortel = WORTEL } = {}) {
  *        want geen van hen lijkt op een BESTAANDE pagina.
  * @returns {{url: string|null, jaccard: number, dekking: number, paren: number}}
  */
-export function hoogsteOverlap(kandidaatShingles, { wortel = WORTEL, minShingles = 0, extra = null } = {}) {
+export function hoogsteOverlap(
+  kandidaatShingles,
+  { wortel = WORTEL, minShingles = 0, extra = null, uitgezonderd = null } = {}
+) {
   let hoogste = { url: null, jaccard: 0, dekking: 0, paren: 0 };
   let hoogsteDekking = { url: null, dekking: 0 };
   const bron = extra
     ? new Map([...corpusShingles({ wortel }), ...extra])
     : corpusShingles({ wortel });
+  const overgeslagen = [];
   for (const [url, set] of bron) {
+    /* DE EIGEN GEPUBLICEERDE PAGINA DOET NIET MEE. Zij is de kandidaat zelf en
+       levert jaccard tot 1,0 op; zie het blok DE EIGEN PAGINA hierboven en §6
+       van de elfde opdracht. Wat zij overslaat wordt geteld en teruggegeven,
+       want een uitsluiting die niemand ziet, is niet te controleren. */
+    if (uitgezonderd && uitgezonderd.has(url)) { overgeslagen.push(url); continue; }
     if (set.size < minShingles) continue;
     hoogste.paren += 1;
     const j = jaccard(kandidaatShingles, set);
@@ -331,6 +477,7 @@ export function hoogsteOverlap(kandidaatShingles, { wortel = WORTEL, minShingles
     paren: hoogste.paren,
     hoogste_dekking_url: hoogsteDekking.url,
     hoogste_dekking: hoogsteDekking.dekking,
+    eigen_overgeslagen: overgeslagen,
   };
 }
 
@@ -343,8 +490,13 @@ export function hoogsteOverlap(kandidaatShingles, { wortel = WORTEL, minShingles
  * richting: wie twijfelt of een feit nieuw is, krijgt hier 'niet nieuw' te
  * horen zolang de letters al ergens staan.
  */
-export function feitenNietElders(feiten, { wortel = WORTEL } = {}) {
-  const corpus = corpusTekst({ wortel });
+export function feitenNietElders(feiten, { wortel = WORTEL, uitgezonderd = null } = {}) {
+  /* MET EEN EIGEN GEPUBLICEERDE PAGINA WORDT DIE PAGINA UIT HET CORPUS GELATEN.
+     Anders staat elk feit van deze kandidaat 'al ergens' — namelijk op zijn
+     eigen pagina — en weigert P2 hem met '0 van de 6 feiten komen nergens
+     voor'. §6 van de elfde opdracht: "Een gepubliceerde pagina mag niet worden
+     afgekeurd uitsluitend omdat haar eigen feiten in het corpus voorkomen." */
+  const corpus = corpusTekst({ wortel, uitgezonderd });
   const uit = [];
   for (const f of feiten) {
     const t = String(f).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -434,11 +586,21 @@ export const KERNSIGNAAL_BAND = Object.freeze({
     + 'en faalt bij afwijking.',
 });
 
-export function kannibalisatie(kandidaat, { wortel = WORTEL, tegen = null } = {}) {
+export function kannibalisatie(
+  kandidaat,
+  { wortel = WORTEL, tegen = null, uitgezonderd = null } = {}
+) {
   const bevindingen = [];
   const kandShingles = shingles(kernsignaal(kandidaat), KERNSIGNAAL_SHINGLELENGTE);
 
   for (const p of tegen || bestaandePaginas()) {
+    /* DE EIGEN GEPUBLICEERDE PAGINA KANNIBALISEERT ZICHZELF NIET. Zij zou alle
+       drie de regels tegelijk raken: gelijke url, gelijk aanbod op hetzelfde
+       gebied, en een kernsignaal van jaccard 1,0. §6 van de elfde opdracht
+       sluit juist dat uit. Een pagina van een ANDERE generator op dezelfde url
+       staat niet in de eigen registers en blijft dus wél een botsing — dat is
+       de weigering die de 337 bestaande gemeente-URL's beschermt. */
+    if (uitgezonderd && uitgezonderd.has(p.url)) continue;
     if (p.url === kandidaat.url) {
       bevindingen.push({
         regel: 'URL_BESTAAT',

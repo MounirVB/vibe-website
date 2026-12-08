@@ -111,7 +111,12 @@ export function hoofdtekstVan(kandidaat, conversie = null) {
    kandidaten loopt het blok tot 53 en het aandeel tot 66,2 %.
    ========================================================================== */
 export const CONVERSIEBLOK = Object.freeze({
-  kandidaten: 91,
+  kandidaten: 90,
+  /* 91 -> 90 OP 8 DECEMBER 2026. De subsidieregeling `lokaal` levert geen
+     kandidaat meer: geen gemeten loketstand, geen bedrag, geen budget. Zie
+     bouwSubsidieregelingen() in entiteiten.mjs. De grenzen van de blokomvang
+     veranderen daar niet van — zij lagen bij een verplichting en een
+     netbeheerder×gemeente, en die twee families zijn ongemoeid. */
   /* HERMETEN OP 3 DECEMBER 2026, en de toets hieronder dwong dat af — precies
      waarvoor zij er staat. Drie dingen veranderden tegelijk:
        1. de families `woonplaats` en `vastgoedtype` zijn erbij gekomen, dus
